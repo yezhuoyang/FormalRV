@@ -1,12 +1,5 @@
 gadget cuccaroUMA(a, b, cin):
   frame X q[cin]
-  psspcExternalT2(a) @ id()
-  psspcExternalT2(b) @ id()
-  psspcExternalT8(cin) @ id()
-  psspcExternalT1(a, b) @ id()
-  psspcExternalT9(a, cin) @ id()
-  psspcExternalT9(b, cin) @ id()
-  psspcExternalT10(a, b, cin) @ id()
   prepare |Y+> -> anc[0+0]
   measure Z q[cin] Z anc[0+0] -> m[0]
   measure X anc[0+0] -> m[1]
@@ -14,7 +7,21 @@ gadget cuccaroUMA(a, b, cin):
     frame Z q[cin]
   when m[1]:
     frame Z q[cin]
-  frame X q[cin]
+  prepare |Y+> -> anc[0+1]
+  measure X q[cin] Z anc[0+1] -> m[2]
+  measure X anc[0+1] -> m[3]
+  when m[2]:
+    frame X q[cin]
+  when m[3]:
+    frame X q[cin]
+  psspcExternalCCZ(a, b, cin) @ id()
+  prepare |Y+> -> anc[0+23]
+  measure X q[cin] Z anc[0+23] -> m[38]
+  measure X anc[0+23] -> m[39]
+  when m[38]:
+    frame X q[cin]
+  when m[39]:
+    frame X q[cin]
   prepare |Y+> -> anc[0+24]
   measure Z q[cin] X q[a] Z anc[0+24] -> m[40]
   measure X anc[0+24] -> m[41]

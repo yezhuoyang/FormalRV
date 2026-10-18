@@ -48,7 +48,7 @@ let source_frontier path text file (frontier:P.measurement_frontier) =
         | Qppm_ast.MapShift e->`Assoc["kind",`String "shift";"offset",expression e])])frontier.calls);
     "unsupported_full_program_obligations",strings[
       "Logical Q/Anc locations need an explicit architecture allocation; none is inferred by this inventory";
-      "Symbolic quantum operands and record-selected factors are not lowered by the current GB adapter";
+      "Symbolic single-data Pauli measurements/frames can use explicit Code_layout family bindings; full-stage bindings, selected factors and symbolic Anc/engine placement remain unresolved";
       "Nonconsecutive active blocks need a disclosed transport/bridge protocol";
       "The whole workload is not composed into a GB physical program; the Jones component emitter handles its Y preparations, measurements, frames and guards under explicit entry conditions";
       "Resident shared-block engine and memory access protocols are not implemented by detached encoded-state factory contracts";
@@ -101,15 +101,45 @@ let source_readout path text (frontier:P.measurement_frontier) =
     "logical_operator",`String(Code.oper_pretty t.logical);"checked_physical_rows",`Int rows;
     "physical_unit",`String(Sysc_ir.unit_pretty unit_)]
 
+let source_symbolic_contract path text file (frontier:P.measurement_frontier) =
+  let call=List.find(fun(s:P.call_site)->s.caller="program" && s.callee="mzDescending")frontier.calls in
+  let body=P.bind_symbolic_call file (Qppm_ast.Call(call.callee,call.arguments,call.map)) in
+  let census=Qppm_ast.census Qppm_ast.census_zero body in
+  `Assoc[
+    "program",`String path;"program_joined_md5",`String(Digest.to_hex(Digest.string text));
+    "gadget",`String call.callee;"caller",`String call.caller;
+    "actual_arguments",`List(List.map expression call.arguments);
+    "actual_map",`String(Qppm_ast.map_pretty call.map);
+    "bound_source_static_counts",counts["measurements",census.c_measp;"frames",census.c_framep;
+      "record_guards",census.c_cond];
+    "physical_emitter",`String "Pinnacle_pauli.bind_symbolic_call / lower_symbolic_data";
+    "lowering",strings[
+      "Existing L3 desugaring and L4 Code_layout.resolve select a family, block quotient and logical residue under the explicit requires contract";
+      "Every modulo-k residue selects its own C2-checked GB physical measurement template; frames reuse the declared-normalizer helper";
+      "The entire actual source loop, symbolic physical block base, source C destination and measured-outcome X correction remain in System IR";
+      "Both symbolic parameter branches and positive measured-outcome guards are preserved; helper-private groups are allocated by existing C4/P5"];
+    "required_entry_conditions",strings[
+      "Caller supplies actual GB families, logical ranges and physical family bases; no paper allocation is inferred";
+      "The exact supplied requires contract must establish nonempty logical ranges, source membership, nonnegative physical bases and disjoint physical family spans";
+      "Input parent blocks are in their codespaces, source C records are in bounds, and decoding returns ideal cycle-compatible outcomes"];
+    "explicit_refusals",strings[
+      "Unproved family membership or physical overlap; captured layout/call parameters; nonidentity call maps";
+      "Record-selected factors; symbolic Anc/engine placement; private M records without a scoped placement";
+      "Joint products, preparations, rotations, nested calls and unsupported controls in this symbolic data route"];
+    "regression_scope",`String "Complete retained mzDescending caller body on actual GB254, 14 exhaustive residue templates, block-boundary and source-record checks, existing C4/P5; exact run output is in Resource/Reports/PhysicalTests.log";
+    "paper_placement_supplied",`Bool false;"complete_physical_program",`Bool false;
+    "resource_vm_verdict",`Null]
+
 let () =
   if Array.length Sys.argv<>2 && Array.length Sys.argv<>3 then invalid_arg "export_pinnacle_pauli OUTPUT.json [PINNACLE.qppm]";
-  let frontier,readout,jones=if Array.length Sys.argv=3 then begin
+  let frontier,readout,jones,symbolic=if Array.length Sys.argv=3 then begin
     let path=Sys.argv.(2) in
     let text=Artifact_io.read_file path in
     let file=Qppm_parse.parse_file text in
     let frontier=P.measurement_frontier file in
-    source_frontier path text file frontier,source_readout path text frontier,source_jones_contract path text file
-  end else `Null,`Null,`Null in
+    source_frontier path text file frontier,source_readout path text frontier,source_jones_contract path text file,
+      source_symbolic_contract path text file frontier
+  end else `Null,`Null,`Null,`Null in
   let cases=List.map(fun distance->
     let c=Pinnacle.code distance in
     let logical={Code.negative=true;sites=[0,Code.PY;c.k/2,Code.PY]} in
@@ -123,12 +153,13 @@ let () =
       "distance_thresholded_cut_bound",`String "Every cut has boundary >= min(side size, complement size, parent distance), by checked cyclic graph transport, finite chain-size dynamic programming and contraction";
       "distance_preservation_of_composed_graph",`String "not certified";
       "physical_unit",`String(Sysc_ir.unit_pretty unit_)]) [10;16;24] in
-  let json=`Assoc["schema",`String "pinnacle-arbitrary-pauli-v3";
+  let json=`Assoc["schema",`String "pinnacle-arbitrary-pauli-v4";
     "source",`String "arXiv:2511.15989v1 II.2.2 and arXiv:2602.11457v2 processing blocks";
     "scope",`String "Existing physical IR, ideal codespace input, cycle-compatible decoded readouts; no circuit-noise, real-time decoder, complete engine, full-program or VM theorem";
     "bridge_topology",`String "Explicit chain implementation of the paper's bridging/merging recipe: one perfect matching between adjacent seed gadgets; overlaps contracted after bridging; parallel edges and loops retained";
     "actual_source_frontier",frontier;
     "actual_source_readout",readout;
     "actual_jones_helper_contract",jones;
+    "actual_symbolic_data_contract",symbolic;
     "cases",`List cases] in
   let out=open_out_bin Sys.argv.(1) in Yojson.Safe.pretty_to_channel out json;output_char out '\n';close_out out

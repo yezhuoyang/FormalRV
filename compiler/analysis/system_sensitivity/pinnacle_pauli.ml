@@ -257,9 +257,9 @@ let active_measurement ~physical_base family logical =
   let local={logical with sites=List.map(fun(q,p)->q-first*family.k,p)logical.sites} in
   make_packed ~blocks:(last-first+1) family local,physical_base+first*family.n
 
-let relocate_measurement ~physical_base ?destination unit_ =
+let relocate_measurement_idx ~physical_base ?destination unit_ =
   let open Sysc_ir in
-  let q=function QD(Gexpr.Lit i)->QD(Gexpr.Lit(physical_base+i))|x->x in
+  let q=function QD(Gexpr.Lit i)->QD(Gexpr.fold(Gexpr.Add(physical_base,Gexpr.Lit i)))|x->x in
   let rec relocate=function
     | Seq(a,b)->Seq(relocate a,relocate b)
     | For(v,lo,hi,p)->For(v,lo,hi,relocate p)
@@ -273,6 +273,9 @@ let relocate_measurement ~physical_base ?destination unit_ =
     | (Skip|Def _|IDef _|Op(Decode _)) as p->p
     | _->invalid_arg "unexpected operation in checked Pinnacle unit relocation" in
   {unit_ with ubody=relocate unit_.ubody}
+
+let relocate_measurement ~physical_base ?destination unit_ =
+  relocate_measurement_idx ~physical_base:(Gexpr.Lit physical_base) ?destination unit_
 
 let measure_placed ~name ~rounds ~physical_base ~blocks ~placement ~destination family factors =
   check_placement ~physical_base ~blocks ~placement family;
@@ -451,6 +454,126 @@ let lower_measp ~name ~rounds ~logical_base ~physical_base ~blocks family ast =
   let placement=List.init (Gexpr.checked_mul blocks family.Pinnacle.k)(fun logical->
     {register=Qppm_ast.Q;index=Gexpr.checked_add logical_base logical;logical}) in
   lower_measp_placed ~name ~rounds ~physical_base ~blocks ~placement family ast
+
+(* A supplied physical-family binding is a caller contract, not a paper layout.
+   L4 owns logical-family admission. All k residues receive checked templates;
+   physical block addresses, source loops and measured controls stay symbolic. *)
+type symbolic_family =
+  { layout : Code_layout.family; physical_base : Gexpr.idx; family : Pinnacle.code }
+
+type symbolic_physical =
+  { units : Sysc_ir.unit_ list; required : Requires.t;
+    checked_template_rows : int; measurement_templates : int;
+    layout_obligations : string list }
+
+let bind_symbolic_call (file:Qppm_ast.qppm_file) = function
+  | Qppm_ast.Call(name,args,Qppm_ast.MapId)->
+      let g=match Qppm_ast.find_gadget file name with Some g->g
+        | None->invalid_arg "Pinnacle symbolic call has no source definition" in
+      if List.length args<>List.length g.gparams ||
+         List.length(List.sort_uniq compare g.gparams)<>List.length g.gparams then
+        invalid_arg "Pinnacle symbolic call arity or duplicate parameters";
+      let scope=g.gparams @ List.concat_map(Qppm_scope.expr [])args in
+      (match Qppm_scope.body scope g.gbody with Some _->
+        invalid_arg "Pinnacle symbolic call substitution would capture a source loop binder"|None->());
+      Qppm_ast.map_exprs (Prog.subst_e(List.combine g.gparams args)) g.gbody
+  | _->invalid_arg "Pinnacle symbolic call requires an explicit identity data map"
+
+let lower_symbolic_data ~name ~rounds ~families ~requires body =
+  let open Gexpr in
+  let module V=Lower_ir in
+  let module S=Sysc_ir in
+  if families=[] then invalid_arg "Pinnacle symbolic lowering needs an explicit family binding";
+  let layout=List.map(fun f->f.layout)families in
+  let facts=Code_layout.facts_of_requires requires in
+  let le a b=Nat_inequality.le ~hyps:facts ~monus:true a b in
+  let ambient=List.concat_map(fun f->List.concat_map S.expr_vars
+    [f.layout.lo;f.layout.hi;f.physical_base])families @
+    List.concat_map(fun(a,b)->S.expr_vars a @ S.expr_vars b)facts in
+  (match Qppm_scope.body ambient body with Some _->
+    invalid_arg "Pinnacle symbolic placement contract would capture a source loop binder"|None->());
+  List.iter(fun f->
+    if f.layout.code<>packed_code ~blocks:1 f.family then
+      invalid_arg "Pinnacle symbolic family does not match the published checked GB basis";
+    if not(le (Lit 0) f.physical_base) then
+      invalid_arg "Pinnacle symbolic physical base is not nonnegative";
+    if not(le (Add(f.layout.lo,Lit 1)) f.layout.hi) then
+      invalid_arg "Pinnacle symbolic requires do not establish a nonempty family")families;
+  let finish f=Add(f.physical_base,Mul(Lit f.family.n,Code_layout.blocks f.layout)) in
+  List.iteri(fun i a->List.iteri(fun j b->if i<j &&
+    not(le (finish a) b.physical_base || le (finish b) a.physical_base) then
+      invalid_arg "Pinnacle symbolic physical families may overlap")families)families;
+  (* The library's obligation state is process-global. Keep this component's
+     obligations and facts separate from any surrounding compiler invocation. *)
+  let saved= !Code_layout.obligations,!Code_layout.carried,!Code_layout.unreadable,!Code_layout.facts in
+  let selected,layout_obligations=Fun.protect ~finally:(fun()->
+    let o,c,u,f=saved in Code_layout.obligations:=o;Code_layout.carried:=c;
+    Code_layout.unreadable:=u;Code_layout.facts:=f) (fun()->
+    Code_layout.reset_obligations ();Code_layout.facts:=[];
+    Code_layout.with_facts facts(fun()->
+      Code_layout.validate layout;
+      let first=List.hd layout in
+      let env={Lower_select.code=first.code;
+        data={Rules1.fam=first.name;base=first.lo;per_block=first.code.k};
+        layout=Some layout;wire_off=Lit 0;zero_off=true;binders=[];
+        placement=Data_footprint.Global;placements=(fun _->Data_footprint.Global)} in
+      Lower_select.select env (Lower_desugar.desugar body),!Code_layout.obligations)) in
+  let helpers=ref [] and rows=ref 0 and templates=ref 0 in
+  let cache=Hashtbl.create 8 in
+  let source_band (s:Qppm_ast.csite)=
+    if s.creg<>Qppm_ast.C then invalid_arg "Pinnacle symbolic data route needs scoped private M placement";
+    S.BS(s.creg,of_gexpr s.cidx) in
+  let operand = function
+    | V.Data(f,None) when f.Qec_ast.lsel=None->
+        let family=match List.find_opt(fun b->b.layout.name=f.lfam)families with
+          Some b->b|None->invalid_arg "Pinnacle symbolic L4 family is absent" in
+        family,f,fold(Add(family.physical_base,Mul(Lit family.family.n,f.patch)))
+    | V.Unmapped(message,_)|V.Bad message->invalid_arg("Pinnacle symbolic placement: "^message)
+    | V.Port _->invalid_arg "Pinnacle symbolic Anc/engine placement is not supplied"
+    | V.Data _->invalid_arg "Pinnacle symbolic record-selected factor is not supplied" in
+  let helper family kind measure =
+    let key=family.layout.name,kind,measure in
+    match Hashtbl.find_opt cache key with Some n->n|None->
+    let n=name^"_"^family.layout.name^"_"^(if measure then "measure" else "frame")^
+      Qppm_ast.pkind_pretty kind in
+    let u=if not measure then
+      { (Sysc_expand.frame_helper family.layout.code kind ~port:false []) with S.uname=n }
+    else begin
+      let arms=List.init family.family.k(fun j->
+        let arm=n^"_"^string_of_int j in
+        let t=make family.family (Code.uniform(A.code_pauli kind)[j]) in
+        let unit_,checked=measurement ~name:arm ~rounds t in
+        rows:= !rows+checked;incr templates;
+        let unit_=relocate_measurement_idx ~physical_base:(Var "pinnacle_dbase")
+          ~destination:(S.BS(Qppm_ast.C,Var "pinnacle_destination")) unit_ in
+        helpers:= !helpers @ [{unit_ with S.uformals=["pinnacle_dbase";"pinnacle_destination"]}];
+        j,S.Call(arm,[Var "dbase";Var "destination"])) in
+      {S.uname=n;uformals=["sel";"dbase";"destination"];uprogram=false;
+        ubody=S.Cases(Var "sel",arms)}
+    end in
+    helpers:= !helpers@[u];Hashtbl.add cache key n;n in
+  let frame fs=match fs with
+    | [f]->let family,f,base=operand f in
+        S.Call(helper family f.lkind false,[f.logical;base])
+    | _->invalid_arg "Pinnacle symbolic frame needs one data factor" in
+  let rec lower = function
+    | V.Skip|V.Dead->S.Skip
+    | V.Seq(a,b)->let a=lower a in let b=lower b in S.seq a b
+    | V.For(v,lo,hi,b,_)->S.For(v,lo,hi,lower b)
+    | V.If(e,a,b)->let a=lower a in let b=lower b in S.Cases(e,[0,b;1,a])
+    | V.When(s,b)->S.Guard([source_band s],lower b)
+    | V.Leaf(V.Measure{operands=[f];dst;_})->
+        let family,f,base=operand f in
+        ignore(source_band dst);
+        S.Call(helper family f.lkind true,[f.logical;base;of_gexpr dst.cidx])
+    | V.Leaf(V.Frame fs)->frame fs
+    | V.Leaf(V.CondFrame(s,fs))->S.Guard([source_band s],frame fs)
+    | V.Stop m|V.Leaf(V.Refused{message=m;_})->invalid_arg("Pinnacle symbolic source: "^m)
+    | _->invalid_arg "Pinnacle symbolic route requires single-data Pauli measurements/frames and supported source controls" in
+  let ubody=lower selected in
+  let formals=List.sort_uniq compare (ambient @ Qppm_scope.free [] body) in
+  {units= !helpers @ [{S.uname=name;uformals=formals;uprogram=false;ubody}];
+   required=requires;checked_template_rows= !rows;measurement_templates= !templates;layout_obligations}
 
 (* A structural inventory of the entire parsed stage. Each source node is
    visited once, including unreachable declarations and both parameter arms.

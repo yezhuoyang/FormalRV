@@ -108,18 +108,21 @@
   },
   "partial_psspc": {
     "status": "implemented_with_explicit_unresolved_boundaries",
-    "delegated_static_T_sites": 28,
+    "delegated_static_T_sites": 0,
+    "delegated_static_CCZ_sites": 4,
+    "external_ccz_four_t_synthesis": true,
     "delegated_static_symbolic_rotation_sites": 1,
-    "remaining_static_data_quarters": 84,
+    "remaining_static_data_quarters": 90,
     "remaining_bodies": 13,
-    "regression_checks_passed": 49882,
-    "qppm_joined_utf8_bytes": 1784789,
-    "qppm_md5": "445f2ddbebe821afe136322bd3a6ac7a",
-    "qec_joined_utf8_bytes": 11515879,
-    "qec_md5": "3d9a503464a9b406ef21beb95ba4288c",
-    "qec_layout_obligations": 124,
+    "regression_checks_passed": 51647,
+    "qppm_joined_utf8_bytes": 1755152,
+    "qppm_md5": "9ae2d646eb98297cea5253f1d1ab5a72",
+    "qec_joined_utf8_bytes": 11328264,
+    "qec_md5": "38fb2ef7c79c1c762b25c0a3771e206b",
+    "qec_layout_obligations": 122,
     "quantified_table_preconditions_not_carried_to_qec": 7,
-    "scope": "actual-source scoped primitive synthesis through ordinary QEC, exact regeneration, component and allocation controls; not full PSSPC packing, kernel-certified traversal, sampled paper execution or resource admission",
+    "scope": "actual-source four-T external CCZ and scoped primitive rotation synthesis through ordinary QEC, exact regeneration, component and allocation controls; not full PSSPC packing, kernel-certified traversal, sampled paper execution or resource admission",
+    "ccz_boundary": "Three data-coupling parity measurements and four T states per recognized CCZ; ancillary synthesis/readout and scheduling are separate. Source-level kickback/Jones branch checks and emitted-helper structural/allocation checks are distinct. The opaque helper boundaries increase the static quarter remainder from the unchanged default's 84 to 90.",
     "receipt": "PSSPC.json",
     "scoped_certified_word_policy": true,
     "synthesis_mode": "one ordered symbolic position loop on each private ancilla; existing certified word data and syntax",
@@ -139,12 +142,11 @@
     "strict_elimination_receipt": "PSSPCStrictRefusal.log",
     "system_lowering_receipt": "PSSPCSystemRefusal.log",
     "qec_generation_exact_byte_comparison": "pass: independently regenerated using the same flags; shared-reader joined installed stage compared byte-for-byte with fc.exe /b, exit 0",
-    "qec_sha256": "b40e8192b201e16b5b1a29c1c4cf8e226bad5d4a87a4fd0b497d2f00960604e1",
+    "qec_sha256": "49e1b76e7d04071f2664ad25e8f86369100fd3852baf4215bcabcb42b372b89b",
     "qec_driver": "prepare_qec --code surface --distance 13 --requires --entry-contract",
     "materialization_boundaries": {
       "region exit": 17,
-      "symbolic wire separation is unresolved": 1,
-      "call boundary": 2
+      "call boundary": 8
     },
     "entry_contract": {
       "carrier": "qecEntryContract0",
@@ -194,36 +196,40 @@
       "vm_reexecuted": false,
       "new_roots": "separately inspected for the same organization"
     },
-    "physical_regressions": "Beverland frame/helper and entry-contract checks rerun; Pinnacle primitive and Jones helper checks recorded in its own report. No new Lean build or full-paper VM run."
+    "physical_regressions": "Beverland frame/CCZ/rotation and exact-requirement checks rerun; Pinnacle default d10, Jones source-contract and complete symbolic data-readout checks rerun. Prior entry-wrapper and full Jones receipts remain historical. No new Lean build or full-paper VM run."
   },
   "public_input_contract_probe": {
     "captured_on": "2026-10-18",
     "driver": "check_qec_requires",
     "stage": "Resource/Inputs/PSSPC/Beverland2022.qec",
-    "stage_joined_md5": "3d9a503464a9b406ef21beb95ba4288c",
+    "stage_joined_md5": "38fb2ef7c79c1c762b25c0a3771e206b",
     "supplied_inputs": {
       "bits": 2048,
       "g": 7,
       "wExp": 5,
-      "wMul": 5
+      "wMul": 5,
+      "N": "RSA-2048 challenge modulus; exact decimal in PublicKnown.inputs",
+      "gInv": "derived inverse of 7 modulo N; exact decimal in PublicKnown.inputs"
     },
-    "scope": "Partial probe with four disclosed native-integer scalars; the known RSA modulus exceeds this evaluator. Missing algorithm and machine inputs remain unbound; not a sampled execution or complete source-contract discharge.",
+    "scope": "Partial probe with six public or derived inputs, evaluated as bounded exact naturals through the shared index traversal. Missing algorithm and machine inputs remain unbound; not a sampled execution or complete source-contract discharge.",
+    "evaluator_tests_receipt": "ExactRequiresTests.log",
+    "parser_limit": "Native constant folding still refuses literal 2^2048; the actual parameterized 2^bits parses and evaluates exactly at bits=2048.",
     "exit_code": 3,
-    "hold": 55,
+    "hold": 61,
     "fail": 0,
-    "not_decidable": 262,
+    "not_decidable": 256,
     "program_requires_present": false,
     "source_contract_transport_complete": false,
     "receipt": "PublicRequires.log",
     "readable_entry_clauses_carried": 33,
     "entry_carrier": "qecEntryContract0",
     "negative_control": {
-      "change": "bits=2047; other three bindings unchanged",
+      "change": "bits=2047; other five bindings unchanged",
       "exit_code": 1,
-      "hold": 54,
-      "fail": 1,
-      "not_decidable": 262,
-      "failed_clause": "bits = 2048",
+      "hold": 59,
+      "fail": 2,
+      "not_decidable": 256,
+      "failed_clauses": ["bits = 2048", "N < 2^bits"],
       "receipt": "PublicRequires.log"
     }
   }

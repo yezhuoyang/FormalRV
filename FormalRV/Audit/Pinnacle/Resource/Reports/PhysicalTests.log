@@ -49,3 +49,16 @@ GB126 arbitrary Pauli 4: 4 seed gadgets, 36 merged vertices, 90 edges, 433 physi
 GB126 packed adjacent blocks and parsed MeasP -> physical placement/record adapter passed
 Whole-stage measurement frontier: source controls, call graph, selectors, record registers and missing dependencies passed
 Actual Jones source contract: preparation dominance, unique private records and conditional/prior-use T refusal controls passed
+
+2026-10-18 symbolic dispatch continuation: build exit 0. Command: pinnacle_pauli_cases.exe --jones-contract-only --symbolic --source ../FormalRV/Audit/Pinnacle/Pinnacle.qppm
+GB126 arbitrary Pauli 0: 1 seed gadgets, 10 merged vertices, 15 edges, 283 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 arbitrary Pauli 1: 2 seed gadgets, 19 merged vertices, 40 edges, 333 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 arbitrary Pauli 2: 4 seed gadgets, 36 merged vertices, 90 edges, 433 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 arbitrary Pauli 3: 4 seed gadgets, 36 merged vertices, 90 edges, 433 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 arbitrary Pauli 4: 4 seed gadgets, 36 merged vertices, 90 edges, 433 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 packed adjacent blocks and parsed MeasP -> physical placement/record adapter passed
+Whole-stage measurement frontier: source controls, call graph, selectors, record registers and missing dependencies passed
+Actual Jones source contract: preparation dominance, unique private records and conditional/prior-use T refusal controls passed
+Actual retained mzDescending call: compiling symbolic GB254 loop with explicit family contract...
+Actual mzDescending PASS: 14 exhaustive GB254 residue templates, 3962 C2 rows; source loop, symbolic block addresses/records and measured guards preserved; all arms C4/P5. MD5 2a5fda53f06922e0aae5488e36bec4f3. Explicit caller layout contract only; no full-paper placement/engine/VM claim.
+Symbolic dispatch continuation test process exit: 0.

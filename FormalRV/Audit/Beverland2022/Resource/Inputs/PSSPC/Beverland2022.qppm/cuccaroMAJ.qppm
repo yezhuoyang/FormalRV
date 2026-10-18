@@ -1,13 +1,6 @@
 gadget cuccaroMAJ(a, b, cin):
   frame Z q[cin]
   frame X q[a] X q[b] X q[cin]
-  psspcExternalT3(a, cin) @ id()
-  psspcExternalT3(b, cin) @ id()
-  psspcExternalT4(a, b, cin) @ id()
-  psspcExternalT1(a, b) @ id()
-  psspcExternalT5(a, b, cin) @ id()
-  psspcExternalT6(a, b, cin) @ id()
-  psspcExternalT7(a, b, cin) @ id()
   prepare |Y+> -> anc[0+0]
   measure Z q[cin] X q[b] Z anc[0+0] -> m[0]
   measure X anc[0+0] -> m[1]
@@ -45,7 +38,21 @@ gadget cuccaroMAJ(a, b, cin):
     frame Z q[cin]
   when m[9]:
     frame Z q[cin]
-  frame X q[cin]
+  prepare |Y+> -> anc[0+5]
+  measure X q[cin] Z anc[0+5] -> m[10]
+  measure X anc[0+5] -> m[11]
+  when m[10]:
+    frame X q[cin]
+  when m[11]:
+    frame X q[cin]
+  psspcExternalCCZ(a, b, cin) @ id()
+  prepare |Y+> -> anc[0+27]
+  measure X q[cin] Z anc[0+27] -> m[46]
+  measure X anc[0+27] -> m[47]
+  when m[46]:
+    frame X q[cin]
+  when m[47]:
+    frame X q[cin]
   prepare |Y+> -> anc[0+28]
   measure Z q[cin] Z anc[0+28] -> m[48]
   measure X anc[0+28] -> m[49]

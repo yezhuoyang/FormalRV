@@ -1,3 +1,0 @@
-spec psspcExternalT2:
-  resource   { meas: 10, frame: 10, magicT: 1, synthEps: 0 }
-

@@ -5,5 +5,5 @@ spec powerProduct:
   ensures   {{ Σ z < 2^dim . α(z)
   * |setReg(z, ppBase, 2^k, ppWord(k, getReg(z, addrBase, k)))⟩_q[0, dim) }}
   outcomes  none
-  resource   { meas: 6+(k-1)·((2^(k-1)-1)·78+6), frame: 1+(8+(k-1)·((2^(k-1)-1)·79+8)), magicT: (k-1)·((2^(k-1)-1)·7), synthEps: 0 }
+  resource   { meas: 6+(k-1)·(6+(2^(k-1)-1)·104), frame: 1+(8+(k-1)·(8+(2^(k-1)-1)·121)), magicT: (k-1)·((2^(k-1)-1)·4), synthEps: 0 }
 

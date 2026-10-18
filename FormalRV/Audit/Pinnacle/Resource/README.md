@@ -33,6 +33,7 @@ The checks cover the five published processing-block sizes, distinct processing/
 | Actual GB code families and ideal Pauli measurement | Existing code declarations and physical instructions suffice for checked components |
 | In-block Y reset, Pauli frames and complete Jones helper | Existing physical instructions lower one grounded actual helper call through C4 routing and P5 allocation, under explicit codespace, placement, ideal-decoder and four preloaded-T input conditions; no engine or paper timing result |
 | Logical operands and record destinations | Explicit Q/Anc placements and symbolic C/M destinations can be preserved; full architecture placement, selected operands and transport remain integration work |
+| Complete symbolic data-readout loop | The actual program call to `mzDescending` retains its loop, symbolic block addresses, C records and outcome-conditioned reset. All 14 GB254 logical residues have C2-checked templates (3,962 rows), and every arm passes C4/P5 under an explicit caller layout contract |
 | Shared engine and maintained memory | The detached encoded-state factory interface does not describe resident states inside a shared GB block; a service/ownership interface remains to be resolved |
 | Timing model | A deterministic VM bound does not certify expected time under stochastic rejection/retry |
 | Paper resource result | No complete QEC/System listing or resource-VM verdict |

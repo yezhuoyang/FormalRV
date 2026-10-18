@@ -7,12 +7,27 @@ They are a partial implementation of the transformations in
 They retain unresolved Clifford operations as executable operations. They do not
 reproduce the paper's complete PSSPC schedule or two-tile data-block packing.
 
-The compiler recognizes the ordinary source compiler's T-injection capsules and
-delegates their rotations to generated external-ancilla helpers. Each helper
-uses one T state, joint Pauli measurement, synthesis-ancilla Clifford corrections,
-and a final data Pauli correction. Existing call scoping allocates the helper's
-private ancillas and records. The algorithm wires receive no non-Pauli Clifford correction
-from that helper.
+The opt-in `--external-ccz` route recognizes the ordinary source compiler's
+seven-injection CCZ cores and replaces each with one external synthesis helper.
+It prepares three private synthesis qubits in `|+>`, measures their individual
+Z parities with the three data wires, and corrects the copied bits on the
+synthesis qubits. It applies CCZ there as H, the existing Jones four-T Toffoli
+helper, then H. Finally, X readouts select Pauli Z corrections on the data.
+All non-Pauli synthesis takes place on private ancillas. The actual emitted
+Jones body is reused with disjoint private ancilla and record addresses; no
+CCZ factory or new service syntax is assumed.
+
+Each recognized CCZ uses four T states and three data/synthesis parity
+measurements. This does **not** establish three total logical timesteps: the
+helper also executes synthesis and ancilla readouts. The paper's assumption
+that synthesis takes no additional time still requires a physical schedule.
+The recognizer checks unselected Z axes, private measurement records, prior
+writes and name collisions. Its input remains compiler-generated P6 capsules;
+it is not an equivalence checker for arbitrary hand-authored shared records.
+
+Other T capsules retain the existing one-T external helper. Existing call
+scoping allocates every helper's private ancillas and records. The default
+without `--external-ccz` is unchanged and remains a comparison route.
 
 The actual recycled-register feedback also contains a symbolic-angle rotation.
 After frame transport, the compiler moves that request into an external helper:
@@ -40,10 +55,12 @@ path still explicitly refuses a private-ancilla operand.
 
 Depths zero and greater than 32 truncate exactly as in the existing word policy.
 The source synthesis/truncation error obligation remains necessary. Physical
-services, external CCZ synthesis and fast-block placement remain open.
+services and fast-block placement remain open. Jones's primitive certificate
+and bounded branch tests do not certify this complete OCaml recognition,
+relocation and composition traversal.
 
 The shared `Pbc_frame` pass then transports compile-time Clifford frames through
-measurements, Pauli corrections, and the known helper calls. It uses the existing
+measurements, Pauli corrections, and the known single-rotation helper calls. It uses the existing
 signed Pauli algebra and only proven wire separations, including unconditional
 inequalities parsed from the existing source contracts. Unknown aliases, general
 calls, and final quantum interfaces materialize the frame. Conditional frames are
@@ -51,28 +68,35 @@ not discarded. The transformation introduces no language syntax or machine defau
 At materialization, the existing Clifford merger combines equal rotations while
 retaining their Pauli corrections and distinct surviving private capsules. Loop
 and branch inequalities are used only in their valid scope; shadowed loop facts
-are removed. These changes reduce the previous 90-site remainder to 84.
+are removed. The default route retains 84 data-quarter sites. The new CCZ
+helper is conservatively treated as a general call boundary, so frames stop
+there and six previously merged quarters survive. The installed four-T route
+therefore retains 90 data-quarter sites; it improves synthesis faithfulness
+without claiming complete Clifford transport.
 
-The current source has 28 static T-injection sites and one symbolic feedback
-rotation site, all delegated to external helpers. Its transformed bodies retain
-84 static data-quarter sites in 13 bodies. These are syntactic sites, not executed
-RSA gate counts. The machine-readable inventory is [PSSPC.json](../../Reports/PSSPC.json).
+The current source has four recognized seven-T CCZ cores and one symbolic
+feedback rotation site. With both options enabled, it has no separately
+delegated T sites: the four CCZ helpers each use four T states. Its transformed
+bodies retain 90 static data-quarter sites in 13 bodies. These are syntactic
+sites, not executed RSA gate counts. The machine-readable inventory is [PSSPC.json](../../Reports/PSSPC.json).
 Strict mode refuses to write a stage while this remainder is nonzero. The checked
 stages here use the explicit `--materialize-boundaries` mode.
 The report also records the expanded source and generated QPPM byte fingerprints;
 these identify the artifacts and are not semantic or resource certificates.
 The report identifies the bodies responsible for every materialization boundary.
-Both remaining call boundaries occur inside the recursive `unaryQROMSegCoh`;
-expanding unrelated leaf gadgets does not resolve them.
+The four-T route reports eight call-boundary events across `cuccaroMAJ`,
+`cuccaroUMA`, `unaryQROMSegCoh` and `powerProduct`. Recursive unary-QROM and
+conditional/global frame transport remain open; merely supplying a CCZ helper
+does not discharge those interfaces.
 
 | Evidence | Result and boundary |
 |---|---|
-| [Frame and helper tests](../../Reports/PSSPCTests.log) | 49,882 checks pass, including signed Pauli conjugation, coherent kickback amplitudes, both rotation signs, ordered certified-word selection, private capsules, scoped inequalities and mutation controls |
+| [Frame and helper tests](../../Reports/PSSPCTests.log) | 51,647 checks pass, including all 128 branches of the source-level kickback/Jones instrument on eight coherent columns, omitted-correction controls, the actual emitted helper's private slots, both allocators, signed Pauli conjugation, ordered certified words and scoped inequalities |
 | [Actual-source generation](../../Reports/PSSPCGeneration.log) | Complete parametric source transformed and parsed; unresolved operations retained |
 | [Exact regeneration](../../Reports/PSSPCCheck.log) | Shared stage reader compares the generated QPPM text exactly |
-| [QEC generation and exact regeneration](../../Reports/PSSPCQec.log) | 11,515,879 bytes of ordinary distance-13 surface QEC; 33 readable program clauses carried by an entry gadget. The 124 layout obligations, seven rich source-predicate projection gaps and conditional/AutoCCZ L4/L5 proof boundary remain |
+| [QEC generation and exact regeneration](../../Reports/PSSPCQec.log) | Ordinary distance-13 surface QEC with readable program clauses carried by an entry gadget; the receipt records the current bytes and layout obligations. Rich source-predicate projection gaps and the conditional/AutoCCZ L4/L5 proof boundary remain |
 | [Entry-contract tests](../../Reports/EntryContractTests.log) | Both allocation paths preserve exact expanded System IR and resource totals on preparation, record overwrite, parity, nested placement and zero/one/multiple loop trips; invalid contract scopes are refused |
-| [Public-input probe and negative control](../../Reports/PublicRequires.log) | Four disclosed scalars leave 262 conditions undecidable; changing only `bits` to 2047 fails the carried entry requirement |
+| [Public-input probe and negative control](../../Reports/PublicRequires.log) | Four disclosed scalars leave undecidable conditions; the receipt records their count. Changing only `bits` to 2047 fails the carried entry requirement |
 | [System lowering](../../Reports/PSSPCSystemRefusal.log) | Refuses the published machine declaration because `react` is missing; no system listing or VM verdict is produced |
 
 The tests check the implemented transformation; they are not a Lean proof of the
@@ -103,16 +127,16 @@ resource estimator chooses measurement outcomes to make dynamic layers explicit.
 The selected outcome trace and original Rust/QIR implementation are not provided
 by the pinned public sample. The audit preserves symbolic inputs and does not
 invent either. Completing the full PSSPC lane requires justified global transport
-across the instantiated calls and loops, external synthesis for the remaining
-non-Clifford forms, the two-tile packing/surgery realization, and the missing
+across the instantiated calls and loops, scheduling the executed synthesis
+protocols, the two-tile packing/surgery realization, and the missing
 classical and routing service inputs.
 
 From the repository root, after building the named OCaml executables:
 
 ```text
 beverland_psspc_cases.exe
-prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --materialize-boundaries --scoped-synthesis -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json
-prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --materialize-boundaries --scoped-synthesis --check -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json
+prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --materialize-boundaries --scoped-synthesis --external-ccz -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json
+prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --materialize-boundaries --scoped-synthesis --external-ccz --check -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json
 prepare_qec.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --code surface --distance 13 --requires --entry-contract -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec
 check_qec_requires.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec --inputs FormalRV/Audit/Beverland2022/Resource/Inputs/PublicKnown.inputs
 main.exe lower FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC --machine FormalRV/Audit/Beverland2022/Resource/Inputs/paper_ns_e4.machine --check

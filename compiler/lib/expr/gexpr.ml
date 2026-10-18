@@ -85,35 +85,100 @@ let checked_pow base exponent =
 
 (* ── §3.  Evaluation — for the witness points and for testing only. ───────── *)
 
-let rec idx_eval (env : string -> int) : idx -> int = function
-  | Lit n -> n
+(* One expression traversal, with the arithmetic selected by the consumer.
+   Compiler witnesses keep the original checked machine-integer operations;
+   concrete requirement checking can retain large input values exactly. *)
+type 'a idx_arithmetic =
+  { literal : int -> 'a
+  ; add : 'a -> 'a -> 'a
+  ; sub : 'a -> 'a -> 'a
+  ; mul : 'a -> 'a -> 'a
+  ; pow : 'a -> 'a -> 'a
+  ; div : 'a -> 'a -> 'a
+  ; rem : 'a -> 'a -> 'a
+  ; maximum : 'a -> 'a -> 'a
+  ; index_text : 'a -> string
+  ; enumeration_bound : 'a -> int }
+
+let rec idx_eval_with arithmetic env : idx -> 'a = function
+  | Lit n -> arithmetic.literal n
   | Var v -> env v
-  | Add (a, b) -> checked_add (idx_eval env a) (idx_eval env b)
-  | Sub (a, b) -> max 0 (idx_eval env a - idx_eval env b)   (* MONUS *)
-  | Mul (a, b) -> checked_mul (idx_eval env a) (idx_eval env b)
-  | Pow (a, b) ->
-      checked_pow (idx_eval env a) (idx_eval env b)
-  | Div (a, b) ->
-      let x = idx_eval env a and y = idx_eval env b in
-      if y = 0 then failwith "index division by zero" else x / y
-  | Mod (a, b) ->
-      let x = idx_eval env a and y = idx_eval env b in
-      if y = 0 then failwith "index remainder by zero" else x mod y
+  | Add (a, b) -> arithmetic.add (idx_eval_with arithmetic env a) (idx_eval_with arithmetic env b)
+  | Sub (a, b) -> arithmetic.sub (idx_eval_with arithmetic env a) (idx_eval_with arithmetic env b)
+  | Mul (a, b) -> arithmetic.mul (idx_eval_with arithmetic env a) (idx_eval_with arithmetic env b)
+  | Pow (a, b) -> arithmetic.pow (idx_eval_with arithmetic env a) (idx_eval_with arithmetic env b)
+  | Div (a, b) -> arithmetic.div (idx_eval_with arithmetic env a) (idx_eval_with arithmetic env b)
+  | Mod (a, b) -> arithmetic.rem (idx_eval_with arithmetic env a) (idx_eval_with arithmetic env b)
   (* ★ KEYED BY THE PRINTED ELEMENT, so a witness can bind `tSynth[2]` and an
      unbound one raises exactly as an unbound scalar does - the checkers already
      report that as an aborted walk rather than collecting fewer sites. *)
-  | Arr (nm, e) -> env (Printf.sprintf "%s[%d]" nm (idx_eval env e))
+  | Arr (nm, e) -> env (nm ^ "[" ^ arithmetic.index_text (idx_eval_with arithmetic env e) ^ "]")
   | TableMax (nm, bound) ->
-      let upper = idx_eval env bound in
+      let upper = arithmetic.enumeration_bound (idx_eval_with arithmetic env bound) in
       let rec go i acc = if i >= upper then acc else
-        go (i+1) (max acc (env (Printf.sprintf "%s[%d]" nm i))) in
-      go 0 0
+        go (i+1) (arithmetic.maximum acc (env (Printf.sprintf "%s[%d]" nm i))) in
+      go 0 (arithmetic.literal 0)
   | Sum (w, n, b) ->
-      let upper = idx_eval env n in
+      let upper = arithmetic.enumeration_bound (idx_eval_with arithmetic env n) in
       let rec go i acc = if i >= upper then acc else
-        go (i+1) (checked_add acc (idx_eval (fun x -> if x = w then i else env x) b)) in
-      go 0 0
+        go (i+1) (arithmetic.add acc (idx_eval_with arithmetic
+          (fun x -> if x = w then arithmetic.literal i else env x) b)) in
+      go 0 (arithmetic.literal 0)
   | IfLt _ | RecBand _ -> failwith "index evaluation: no index image"
+
+let native_idx_arithmetic =
+  { literal = Fun.id
+  ; add = checked_add
+  ; sub = (fun x y -> max 0 (x - y))
+  ; mul = checked_mul
+  ; pow = checked_pow
+  ; div = (fun x y -> if y = 0 then failwith "index division by zero" else x / y)
+  ; rem = (fun x y -> if y = 0 then failwith "index remainder by zero" else x mod y)
+  ; maximum = max
+  ; index_text = string_of_int
+  ; enumeration_bound = Fun.id }
+
+let idx_eval env e = idx_eval_with native_idx_arithmetic env e
+
+(* Resource ceilings are refusals, never approximate values. In particular,
+   reject a power before allocating an oversized result. The lower bit bound
+   permits at most a factor of two in the temporary result's bit size. *)
+let idx_eval_z ?(max_bits = 1_000_000) ?(limit = 1_000_000) env e =
+  if max_bits < 1 || limit < 0 then invalid_arg "idx_eval_z: invalid resource limit";
+  let checked z =
+    if Z.sign z < 0 then raise (Refused "negative natural index value");
+    if Z.numbits z > max_bits then
+      raise (Refused (Printf.sprintf "natural index exceeds the %d-bit evaluator limit" max_bits));
+    z in
+  let binary op x y = checked (op x y) in
+  let power x y =
+    if Z.equal y Z.zero then Z.one else
+    if Z.equal x Z.zero || Z.equal x Z.one then x else begin
+      let lower_bits = Z.mul (Z.of_int (Z.numbits x - 1)) y in
+      if Z.geq lower_bits (Z.of_int max_bits) then
+        raise (Refused (Printf.sprintf "natural index power exceeds the %d-bit evaluator limit" max_bits));
+      checked (Z.pow x (Z.to_int y))
+    end in
+  let enumeration_bound z =
+    if Z.gt z (Z.of_int limit) then
+      raise (Refused (Printf.sprintf "index enumeration bound %s exceeds the limit %d" (Z.to_string z) limit));
+    Z.to_int z in
+  let arithmetic =
+    { literal = (fun n -> checked (Z.of_int n))
+    ; add = binary Z.add
+    ; sub = (fun x y -> Z.max Z.zero (Z.sub x y))
+    ; mul = (fun x y ->
+        if not (Z.equal x Z.zero || Z.equal y Z.zero)
+           && Z.numbits x > max_bits - Z.numbits y + 1 then
+          raise (Refused (Printf.sprintf "natural index multiplication exceeds the %d-bit evaluator limit" max_bits));
+        binary Z.mul x y)
+    ; pow = power
+    ; div = (fun x y -> if Z.equal y Z.zero then failwith "index division by zero" else Z.div x y)
+    ; rem = (fun x y -> if Z.equal y Z.zero then failwith "index remainder by zero" else Z.rem x y)
+    ; maximum = Z.max
+    ; index_text = Z.to_string
+    ; enumeration_bound } in
+  idx_eval_with arithmetic (fun name -> checked (env name)) e
 
 (* ── §4.  Iverson brackets, built from lit/add/sub/mul ALONE.
 

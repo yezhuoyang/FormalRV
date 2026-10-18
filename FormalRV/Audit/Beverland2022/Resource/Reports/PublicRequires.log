@@ -92,17 +92,7 @@ readout: 7 conjuncts
                       [vacuous: `readout` is not called from the program at these inputs]
   holds               wBase + (qecParam81 + qecParam82 - 1)/qecParam82*(qecParam83 + 1) ≤ qecParam84
                       [vacuous: `readout` is not called from the program at these inputs]
-psspcExternalT0: no requires
-psspcExternalT1: no requires
-psspcExternalT2: no requires
-psspcExternalT3: no requires
-psspcExternalT4: no requires
-psspcExternalT5: no requires
-psspcExternalT6: no requires
-psspcExternalT7: no requires
-psspcExternalT8: no requires
-psspcExternalT9: no requires
-psspcExternalT10: no requires
+psspcExternalCCZ: no requires
 psspcExternalRotation0: no requires
 geShiftUp: 2 conjuncts
   holds               0 < s
@@ -465,10 +455,10 @@ cosetPrepFromZero: 10 conjuncts
                       [not every call of `cosetPrepFromZero` was enumerated: a call whose arguments are not decided: no input binds `ctrl`]
   not decidable here  qecParam1 ≤ qecParam0
                       [proved at every call site of `cosetPrepFromZero` (3) from the calling unit's own preconditions and the ranges of the loops around the call; callers: bvRecycled, gePrepareRunways (by evaluation: not every call of `cosetPrepFromZero` was enumerated: a call whose arguments are not decided: no input binds `ctrl`); but not every precondition of bvRecycled is established]
-  not decidable here  k < N
-                      [not every call of `cosetPrepFromZero` was enumerated: a call whose arguments are not decided: no input binds `ctrl`]
-  not decidable here  N%2 = 1
-                      [not every call of `cosetPrepFromZero` was enumerated: a call whose arguments are not decided: no input binds `ctrl`]
+  holds               k < N
+                      [at the 2 values of (N, k) over the call sites of `cosetPrepFromZero` (not every call of `cosetPrepFromZero` was enumerated: a call whose arguments are not decided: no input binds `ctrl`)]
+  holds               N%2 = 1
+                      [at the 1 value of (N) over the call sites of `cosetPrepFromZero` (not every call of `cosetPrepFromZero` was enumerated: a call whose arguments are not decided: no input binds `ctrl`)]
   not decidable here  N*Ninv%2^qecParam0 = 1
                       [not every call of `cosetPrepFromZero` was enumerated: a call whose arguments are not decided: no input binds `ctrl`]
   not decidable here  Ninv < 2^qecParam0
@@ -639,7 +629,7 @@ qecEntryContract0: 33 conjuncts
   not decidable here  ehL ≤ nA
                       [no input binds `nA`]
   not decidable here  2^(nA - ehL) ≤ (N - 1)/2
-                      [no input binds `N`]
+                      [no input binds `ehL`]
   not decidable here  numMults = (nA + ehL + wExp - 1)/wExp
                       [no input binds `ehL`]
   not decidable here  numWinMul = (bits + cm + wMul - 1)/wMul
@@ -670,27 +660,26 @@ qecEntryContract0: 33 conjuncts
                       [no input binds `expWire`]
   not decidable here  expWire + wExp ≤ ctrl
                       [no input binds `ctrl`]
-  not decidable here  N%2 = 1
-                      [no input binds `N`]
-  not decidable here  N < 2^bits
-                      [the evaluator refused: natural index multiplication overflow or negative operand]
+  holds               N%2 = 1
+  holds               N < 2^bits
   not decidable here  N*Ninv%2^(bits + cm) = 1
-                      [no input binds `Ninv`]
+                      [no input binds `cm`]
   not decidable here  Ninv < 2^(bits + cm)
                       [no input binds `cm`]
   holds               1 < g
-  not decidable here  g < N
-                      [no input binds `N`]
-  not decidable here  g*gInv%N = 1
-                      [no input binds `gInv`]
+  holds               g < N
+  holds               g*gInv%N = 1
 program: no requires
-summary: 55 hold, 0 fail, 262 not decidable here
+summary: 61 hold, 0 fail, 256 not decidable here
 
-Partial public-input probe exit: 3 (missing inputs remain undecidable).
-Negative control: same inputs except bits=2047.
-Input bindings: bits=2047, g=7, wExp=5, wMul=5.
-Excerpt from independent check_qec_requires run:
-qecEntryContract0:
-  fails               bits = 2048
-summary: 54 hold, 1 fail, 262 not decidable here
-Negative-control exit: 1. The source-size requirement is enforced at entry.
+Public probe exit: 3. Joined QEC MD5: 38fb2ef7c79c1c762b25c0a3771e206b.
+Six inputs: bits=2048, g=7, wExp=5, wMul=5, RSA-2048 N, derived gInv.
+Negative control: bits=2047; the other five bindings unchanged. Exit: 1.
+
+> compiler\_scratch\audit-continuation-20261017\PublicRequiresWrongBits.log:615:  fails               bits = 2048
+  compiler\_scratch\audit-continuation-20261017\PublicRequiresWrongBits.log:616:                      [2047 = 2048 is false]
+> compiler\_scratch\audit-continuation-20261017\PublicRequiresWrongBits.log:665:  fails               N < 2^bits
+  compiler\_scratch\audit-continuation-20261017\PublicRequiresWrongBits.log:666:                      [25195908475657893494027183240048398571429282126204032027777137836043662020707595556264018525880784406918290641249515082189298559149176184502808489120072844992687392807287776735971418347270261896375014971824691165077613379859095700097330459748808428401797429100642458691817195118746121515172654632282216869987549182422433637259085141865462043576798423387184774447920739934236584823824281198163815010674810451660377306056201619676256133844143603833904414952634432190114657544454178424020924616515723350778707749817125772467962926386356373289912154831438167899885040445364023527381951378636564391212010397122822120720357 < 16158503035655503650357438344334975980222051334857742016065172713762327569433945446598600705761456731844358980460949009747059779575245460547544076193224141560315438683650498045875098875194826053398028819192033784138396109321309878080919047169238085235290822926018152521443787945770532904303776199561965192760957166694834171210342487393282284747428088017663161029038902829665513096354230157075129296432088558362971801859230928678799175576150822952201848806616643615613562842355410104862578550863465661734839271290328348967522998634176499319107762583194718667771801067716614802322659239302476074096777926805529798115328 is false]
+> compiler\_scratch\audit-continuation-20261017\PublicRequiresWrongBits.log:675:summary: 59 hold, 2 fail, 256 not decidable here
+
+

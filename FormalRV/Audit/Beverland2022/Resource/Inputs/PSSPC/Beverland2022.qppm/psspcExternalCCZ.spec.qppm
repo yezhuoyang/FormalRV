@@ -1,0 +1,3 @@
+spec psspcExternalCCZ:
+  resource   { meas: 96, frame: 112, magicT: 4, synthEps: 0 }
+

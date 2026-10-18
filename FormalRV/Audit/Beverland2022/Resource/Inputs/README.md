@@ -47,12 +47,24 @@ The authored source fixes the disclosed input size, generator and two five-bit w
 coset padding and exponent lengths remain parameters. There is no guessed `execution.inputs`
 claiming to instantiate the original Rust trace.
 
-[PublicKnown.inputs](PublicKnown.inputs) supplies the four disclosed, native-integer
-source scalars to the existing QEC requirements checker. It is a partial probe,
-not a complete execution input: padding, exponent widths, derived geometry,
-lookup tables and machine services remain unbound. The public RSA challenge
-modulus is known, but exceeds this checker's native-integer evaluator; omitting
-it from this probe must not be described as an undisclosed paper parameter.
+[PublicKnown.inputs](PublicKnown.inputs) supplies the disclosed input size,
+generator and window sizes, the RSA-2048 challenge modulus, and the generator's
+derived modular inverse to the existing QEC requirements checker. The modulus
+is transcribed from [RSA Laboratories' archived challenge list](https://web.archive.org/web/20061209135708/http://www.rsasecurity.com/rsalabs/node.asp?id=2093);
+the published decimal length and digit sum are recorded in `PaperPoint.json`.
+The inverse is computed with Zarith from `g=7` and this modulus, then checked
+by the carried modular identity. It is derived input, not an additional
+published algorithm parameter.
+
+The checker uses bounded exact integers through the same expression traversal
+as the compiler's native-integer evaluator. Expression arithmetic and enumeration
+limits produce an undecidable result; oversized input values are rejected before
+checking. Neither case truncates a value or accepts an untested requirement.
+The requirement parser's native constant folding still refuses literal
+`2^2048`; the actual source's parameterized `2^bits` is preserved and evaluates
+exactly when `bits=2048`. This remains a partial probe: padding, exponent widths,
+derived geometry, lookup tables and machine services are unbound. The
+padding-dependent `Ninv` is distinct from `gInv` and remains unbound.
 
 [PSSPC](PSSPC/README.md) contains compiler-generated stages of this same source
 after external T synthesis and compile-time Clifford-frame transport. It retains

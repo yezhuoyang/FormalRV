@@ -44,9 +44,19 @@ input snapshot.
 | In-block Y reset and logical frames | Logical-Y measurement plus an outcome-conditioned logical X correction; target anticommutation, stabilizer preservation and every spectator's logical X/Z centralizer are checked. Wrong correction and spectator-changing mutations are rejected |
 | Actual Jones physical helper | Complete installed helper: 32 Y resets, 72 measurements, 85 Pauli frames and 73 source-record guards. GB254 exits normally after 104 measurement protocols, 38,818 C2 physical rows, C4 routing/lifetimes/bounds and P5 allocation. GB510 completed the same assertions with 74,995 rows, then was interrupted during optional scratch-text rendering; no normal-exit/export claim for that run. Both use an explicit three-block test placement, parent codespace inputs, ideal decoding and four independent preloaded T cells; no engine, paper layout, timing or VM result |
 | Physical scheduling | Complete component units schedule with a labeled test machine; this is not the paper's machine or full workload |
+| Complete symbolic data-readout loop | The actual retained program call to `mzDescending` lowers without sampling its loop. All 14 GB254 logical residues have checked templates (3,962 C2 rows); symbolic block addresses, C destinations and outcome-conditioned X reset are preserved, and all dispatch arms pass C4/P5. The caller must supply layout, record bounds, codespace inputs and ideal decoding; no full-paper placement or VM result |
 | Full QEC/System/VM chain | Open; no full `.qec`, `.sysprog` or VM verdict |
 
 The current joint build receipt is retained in [Beverland2022/Resource/Reports/LeanBuild.log](../../../Beverland2022/Resource/Reports/LeanBuild.log).
+
+The new symbolic-data route reuses existing desugaring, code-family resolution,
+normalizer frames, physical checking and allocation. Regression checks cover
+three consecutive blocks, parameter alternatives and measured-outcome guards;
+missing or crossing bounds, overlapping physical families, variable capture,
+selected operands, unplaced Anc operands and unscoped M records are rejected.
+The default distance-10 physical cases and actual Jones source-contract checks
+were rerun successfully. The full Jones physical run was not repeated for this
+change. Exact output is in [PhysicalTests.log](PhysicalTests.log).
 
 The arbitrary-Pauli physical regressions, placement adapter, new reset/frame
 checks and source-linked export were rerun at the 2026-10-18 executable

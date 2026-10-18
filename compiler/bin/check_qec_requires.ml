@@ -4,7 +4,8 @@
 
    Every conjunct of every unit's `requires` line (a gadget's carried precondition, `Requires`;
    a program's, if a `.qec` states one) is evaluated with the compiler's own index evaluator
-   (`Gexpr.idx_eval`) at the inputs, and reported as one of
+   (`Gexpr.idx_eval_z`, sharing `idx_eval`'s expression traversal) at the inputs,
+   and reported as one of
 
      holds                the conjunct is true at the inputs
      fails                it is false, at the printed point
@@ -37,7 +38,8 @@
 
    What is not decidable here: a quantifier over a larger range; any read of a `bound[...]`
    table (it stands for every table within its bounds, so no value is known); a name no input
-   binds; a value outside OCaml's machine integers; a conjunct outside the clause language of
+   binds; arithmetic exceeding the evaluator's explicit million-bit ceiling;
+   a conjunct outside the clause language of
    `Requires` (the `.qec` reader drops it; it is listed here); calls that could not all be
    enumerated, unless the values over the call sites or a proof at the call sites decide it
    (above).
@@ -50,16 +52,18 @@ open Gexpr
 exception Undecidable of string
 let undecidable fmt = Printf.ksprintf (fun s -> raise (Undecidable s)) fmt
 
-type cell = Small of int | Big
-type input = Scalar of cell | Table of cell array | Bounded of int option * string * string
+type input = Scalar of Z.t | Table of Z.t array | Bounded of Z.t * string * string
 
 let fail_input fmt = Printf.ksprintf (fun s -> prerr_endline ("check_qec_requires: " ^ s); exit 2) fmt
 
-let natural (what : string) (s : string) : cell =
+let natural (what : string) (s : string) : Z.t =
   let s = String.trim s in
   if s = "" || not (String.for_all (fun c -> c >= '0' && c <= '9') s) then
     fail_input "%s: `%s` is not a decimal natural number" what s;
-  match int_of_string_opt s with Some v -> Small v | None -> Big
+  if String.length s > 1_000_000 then fail_input "%s: input exceeds the evaluator's size limit" what;
+  let value = Z.of_string s in
+  if Z.numbits value > 1_000_000 then fail_input "%s: input exceeds the evaluator's million-bit limit" what;
+  value
 
 let read_inputs (path : string) : (string, input) Hashtbl.t =
   let t = Hashtbl.create 64 in
@@ -81,8 +85,9 @@ let read_inputs (path : string) : (string, input) Hashtbl.t =
         (if starts "bound[" then
            (match inner "bound[" with
             | [ extent; lower; upper ] ->
-                ignore (natural at lower); ignore (natural at upper);
-                Bounded ((match natural at extent with Small v -> Some v | Big -> None), lower, upper)
+                if Z.gt (natural at lower) (natural at upper) then
+                  fail_input "%s: bounded table lower endpoint exceeds its upper endpoint" at;
+                Bounded (natural at extent, lower, upper)
             | _ -> fail_input "%s: a bounded table is bound[extent,lower,upper]" at)
          else if starts "[" then
            Table (Array.of_list (List.map (natural at) (match inner "[" with [ "" ] -> [] | l -> l)))
@@ -143,24 +148,21 @@ let () =
   let bound = read_inputs inputs in
   List.iter (fun (name, v) ->
     if Hashtbl.mem bound name then fail_input "the input `%s` rebinds a witness scalar of the .qec" name;
-    Hashtbl.replace bound name (Scalar (Small v))) file.Qec_ast.witness;
+    Hashtbl.replace bound name (Scalar (Z.of_int v))) file.Qec_ast.witness;
   (* the evaluator's environment: locals, then the inputs; `T[i]` is a table read *)
-  let lookup (locals : (string * int) list) (name : string) : int =
+  let lookup (locals : (string * Z.t) list) (name : string) : Z.t =
     match List.assoc_opt name locals with
     | Some v -> v
     | None ->
-        let small what = function
-          | Small v -> v
-          | Big -> undecidable "%s is outside the evaluator's machine integers" what in
         match String.index_opt name '[' with
         | Some i when name.[String.length name - 1] = ']' ->
             let t = String.sub name 0 i in
-            let k = int_of_string (String.sub name (i + 1) (String.length name - i - 2)) in
+            let k = Z.of_string (String.sub name (i + 1) (String.length name - i - 2)) in
             (match Hashtbl.find_opt bound t with
              | Some (Table cells) ->
-                 if k < 0 || k >= Array.length cells then
+                 if Z.sign k < 0 || Z.geq k (Z.of_int (Array.length cells)) then
                    undecidable "%s is outside the supplied table (%d entries)" name (Array.length cells);
-                 small name cells.(k)
+                 cells.(Z.to_int k)
              | Some (Bounded (_, lower, upper)) ->
                  undecidable "`%s` is a bound[...] table (every table with entries in [%s, %s]): no value of %s is an input"
                    t lower upper name
@@ -168,31 +170,19 @@ let () =
              | None -> undecidable "no input binds the table `%s`" t)
         | _ ->
             (match Hashtbl.find_opt bound name with
-             | Some (Scalar c) -> small ("the input `" ^ name ^ "`") c
+             | Some (Scalar c) -> c
              | Some _ -> undecidable "`%s` is a table input, read as a scalar" name
              | None -> undecidable "no input binds `%s`" name) in
   let points = ref 0 in
-  let rec eval (locals : (string * int) list) (e : idx) : int =
-    (* a sum or a table maximum is itself an enumeration *)
-    let rec guard (e : idx) = match e with
-      | Lit _ | Var _ -> ()
-      | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> guard a; guard b
-      | Arr (_, a) -> guard a
-      | TableMax (t, n) | Sum (t, n, _) ->
-          let upper = eval locals n in
-          if upper > limit then
-            undecidable "%s over %d entries, more than the limit %d"
-              (match e with TableMax _ -> "a maximum of `" ^ t ^ "`" | _ -> "a sum") upper limit
-      | IfLt _ | RecBand _ -> undecidable "an expression with no index image" in
-    guard e;
-    try idx_eval (lookup locals) e with
+  let eval (locals : (string * Z.t) list) (e : idx) : Z.t =
+    try idx_eval_z ~limit (lookup locals) e with
     | Refused m -> undecidable "the evaluator refused: %s" m
     | Failure m -> undecidable "the evaluator failed: %s" m in
   let rel_holds (r : Requires.rel) a b = match r with
-    | Requires.Lt -> a < b | Requires.Le -> a <= b | Requires.Ne -> a <> b | Requires.Eq -> a = b in
-  let show locals = String.concat ", " (List.map (fun (v, x) -> Printf.sprintf "%s=%d" v x) (List.rev locals)) in
+    | Requires.Lt -> Z.lt a b | Requires.Le -> Z.leq a b | Requires.Ne -> not (Z.equal a b) | Requires.Eq -> Z.equal a b in
+  let show locals = String.concat ", " (List.map (fun (v, x) -> Printf.sprintf "%s=%s" v (Z.to_string x)) (List.rev locals)) in
   (* one clause under [locals]: every point of its quantifiers *)
-  let clause_at (locals : (string * int) list) (c : Requires.clause) : verdict =
+  let clause_at (locals : (string * Z.t) list) (c : Requires.clause) : verdict =
     let unknown = ref None in
     let atom locals (a : Requires.atom) = rel_holds a.Requires.rel (eval locals a.Requires.lhs) (eval locals a.Requires.rhs) in
     let exception Counter of string in
@@ -212,8 +202,8 @@ let () =
                 (match List.filter (fun (v, _) -> List.mem_assoc v c.Requires.qvars) locals with
                  | [] -> "" | bound -> "at " ^ show bound ^ ": ")
                 (String.concat " and " (List.map (fun (a : Requires.atom) ->
-                   Printf.sprintf "%d %s %d is false" (eval locals a.Requires.lhs) (Requires.rel_text a.Requires.rel)
-                     (eval locals a.Requires.rhs)) c.Requires.disj))))
+                   Printf.sprintf "%s %s %s is false" (Z.to_string (eval locals a.Requires.lhs)) (Requires.rel_text a.Requires.rel)
+                     (Z.to_string (eval locals a.Requires.rhs))) c.Requires.disj))))
       end in
     let rec quantify locals = function
       | [] -> (try point locals with Undecidable m -> if !unknown = None then unknown := Some m)
@@ -221,23 +211,23 @@ let () =
           (match eval locals b with
            | exception Undecidable m -> if !unknown = None then unknown := Some m
            | upper ->
-               if upper > limit then begin
+               if Z.gt upper (Z.of_int limit) then begin
                  if !unknown = None then
-                   unknown := Some (Printf.sprintf "the quantifier over %s < %d has more than %d values: not decided by enumeration"
-                                      v upper limit)
+                   unknown := Some (Printf.sprintf "the quantifier over %s < %s has more than %d values: not decided by enumeration"
+                                      v (Z.to_string upper) limit)
                end else
                  let i = ref 0 in
-                 while !i < upper && not !stop do
-                   quantify ((v, !i) :: locals) rest; incr i
+                 while !i < Z.to_int upper && not !stop do
+                   quantify ((v, Z.of_int !i) :: locals) rest; incr i
                  done) in
     match quantify locals c.Requires.qvars with
     | () -> (match !unknown with Some m -> Unknown m | None -> Holds "")
     | exception Counter m -> Fails m in
   (* ---- the calls reached from the program at the inputs ---- *)
   let gadget name = List.find_opt (fun (g : Qec_ast.gadget) -> g.Qec_ast.gname = name) file.Qec_ast.gadgets in
-  let instances : (string, (string * int) list list) Hashtbl.t = Hashtbl.create 16 in
+  let instances : (string, (string * Z.t) list list) Hashtbl.t = Hashtbl.create 16 in
   let unreached : (string, string) Hashtbl.t = Hashtbl.create 16 in
-  let seen : (string * int list, unit) Hashtbl.t = Hashtbl.create 1024 in
+  let seen : (string * Z.t list, unit) Hashtbl.t = Hashtbl.create 1024 in
   let sites = ref 0 in
   let rec callees (p : Qec_ast.prog) : string list = match p with
     | Qec_ast.Skip | Qec_ast.Stmt _ -> []
@@ -254,7 +244,7 @@ let () =
     List.iter add (callees p); !out in
   let lose (p : Qec_ast.prog) (why : string) =
     List.iter (fun n -> if not (Hashtbl.mem unreached n) then Hashtbl.replace unreached n why) (reach p) in
-  let rec walk (locals : (string * int) list) (p : Qec_ast.prog) : unit = match p with
+  let rec walk (locals : (string * Z.t) list) (p : Qec_ast.prog) : unit = match p with
     | Qec_ast.Skip | Qec_ast.Stmt _ -> ()
     | Qec_ast.Seq (a, b) -> walk locals a; walk locals b
     | Qec_ast.Guard (_, b) -> walk locals b
@@ -263,10 +253,11 @@ let () =
           (match eval locals lo, eval locals hi with
            | exception Undecidable m -> lose b ("a call under a loop whose bounds are not decided: " ^ m)
            | lo, hi ->
-               if hi - lo > limit then
-                 lose b (Printf.sprintf "a call under a loop of %d trips, more than the limit %d" (hi - lo) limit)
-               else for i = lo to hi - 1 do
-                   if !sites <= limit then walk ((v, i) :: locals) b
+               let trips = Z.max Z.zero (Z.sub hi lo) in
+               if Z.gt trips (Z.of_int limit) then
+                 lose b (Printf.sprintf "a call under a loop of %s trips, more than the limit %d" (Z.to_string trips) limit)
+               else for offset = 0 to Z.to_int trips - 1 do
+                   if !sites <= limit then walk ((v, Z.add lo (Z.of_int offset)) :: locals) b
                  done)
     | Qec_ast.Call (n, args) ->
         (match gadget n with
@@ -323,15 +314,15 @@ let () =
      recursion, more tuples than the limit). *)
   let scalars (unit_name : string) : string list = match gadget unit_name with
     | Some g -> Qec_call_arguments.scalar_names g.Qec_ast.gformals | None -> [] in
-  let value_memo : (string * string list, (string * int) list list option) Hashtbl.t = Hashtbl.create 64 in
-  let rec values (u : string) (fs : string list) : (string * int) list list option =
+  let value_memo : (string * string list, (string * Z.t) list list option) Hashtbl.t = Hashtbl.create 64 in
+  let rec values (u : string) (fs : string list) : (string * Z.t) list list option =
     let fs = List.sort_uniq compare fs in
     if fs = [] || gadget u = None then Some [ [] ] else
     match Hashtbl.find_opt value_memo (u, fs) with
     | Some r -> r
     | None ->
         Hashtbl.replace value_memo (u, fs) None;   (* a recursion is not decided *)
-        let out : ((string * int) list, unit) Hashtbl.t = Hashtbl.create 64 in
+        let out : ((string * Z.t) list, unit) Hashtbl.t = Hashtbl.create 64 in
         let exception Give_up in
         let at_site (caller, (bound : (string * idx) list), (loops : (string * idx * idx) list)) =
           let exprs = List.map (fun f -> match List.assoc_opt f bound with
@@ -362,9 +353,12 @@ let () =
                   | (v, lo, hi, enumerate) :: rest ->
                       let l = eval locals lo and h = eval locals hi in
                       if enumerate then begin
-                        if h - l > limit then raise Give_up;
-                        for i = l to h - 1 do trips ((v, i) :: locals) rest done
-                      end else if h > l then trips locals rest in
+                        let count = Z.max Z.zero (Z.sub h l) in
+                        if Z.gt count (Z.of_int limit) then raise Give_up;
+                        for offset = 0 to Z.to_int count - 1 do
+                          trips ((v, Z.add l (Z.of_int offset)) :: locals) rest
+                        done
+                      end else if Z.gt h l then trips locals rest in
                 trips env chosen) envs in
         let r =
           match Hashtbl.find_opt site_loops u with
@@ -386,7 +380,9 @@ let () =
      alternative has to be proved. *)
   let fresh = ref 0 in
   let bound_inputs : (string, int) Hashtbl.t = Hashtbl.create 64 in
-  Hashtbl.iter (fun name v -> match v with Scalar (Small k) -> Hashtbl.replace bound_inputs name k | _ -> ()) bound;
+  Hashtbl.iter (fun name v -> match v with
+    | Scalar k when Z.fits_int k -> Hashtbl.replace bound_inputs name (Z.to_int k)
+    | _ -> ()) bound;
   let proved_at_sites (u : string) (c : Requires.clause) : string list option =
     let requires_of (unit_name : string) : Requires.t = match gadget unit_name with
       | Some g -> g.Qec_ast.grequires | None -> [] in

@@ -24,10 +24,11 @@ logical expression alone does not establish full-stack support.
 | Boundary exercised by the actual source | Finding |
 |---|---|
 | Recycled exponent wires, conditional feedback and scoped helper ancillas | Expressed in the existing source and logical syntax |
-| PSSPC frame elimination | Shared Clifford reduction and scoped separation facts reduce the remainder from 90 to 84 static data-quarter sites in 13 bodies; strict compilation still refuses incomplete elimination |
+| External CCZ synthesis | All four static seven-T cores use the shared four-T Jones construction on private ancillas; the three data-coupling measurements are explicit. No new factory service or syntax is introduced |
+| PSSPC frame elimination | The installed CCZ path leaves 90 static data-quarter sites in 13 bodies. The default path retains 84; the additional opaque CCZ call boundaries explain the increase. Strict compilation still refuses incomplete elimination |
 | Private-ancilla rotation synthesis | The scoped path executes the existing certified word policy on a live private ancilla and reaches QEC; literal disjoint-write analysis fixes the loop-entry blocker, with formal certification of the refinement still open |
 | QEC contract transport | An opt-in ordinary entry gadget carries 33 readable program clauses using existing syntax; seven rich source predicates remain outside the projection. Both allocation paths pass exact expanded-IR comparisons |
-| Published inputs and machine services | The four disclosed scalar inputs give 55 holds, zero failures and 262 undecidable conditions. A wrong RSA size is rejected. System lowering refuses the missing reaction-time input |
+| Published inputs and machine services | Six public or derived inputs, including the exact RSA modulus and generator inverse, give 61 holds, zero failures and 256 undecidable conditions. A wrong RSA size fails two clauses. System lowering refuses the missing reaction-time input |
 | Paper resource result | No admitted full System listing or resource-VM verdict |
 
 These tests identify compiler and contract-interface work without establishing

@@ -28,6 +28,111 @@ let external_t (r : rot_sym) =
     MeasP([anc X 0],m 9);
     Cond(m 9,FrameP r.raxis)]
 
+(* Appendix D's three-qubit diagonal phase kickback. The three data/synthesis
+   parities copy Z-basis labels into private plus states. Correcting the copy
+   bits before synthesis leaves only Pauli corrections on the algorithm.
+   The existing Jones helper performs all four T injections on synthesis
+   qubits; no opaque CCZ factory or new service contract is introduced. *)
+let external_ccz axes =
+  let wires=List.filter_map(function
+    | [{reg=Q;kind=Z;sel=None;qubit}] -> Some(Prog.fold_e qubit)
+    | _ -> None) axes in
+  if List.length axes<>3 || List.length wires<>3 ||
+     List.length(List.sort_uniq compare wires)<>3 then
+    invalid_arg "external CCZ requires three distinct unselected data Z singletons";
+  let anc kind i={qubit=Lit i;kind;reg=Anc;sel=None}
+  and m i=Ppmc.m_at (Lit 0) i in
+  let plus=List.init 3 (fun i -> seq_all[
+    PrepMagic(YPlus,Lit i);
+    Ppmc.quarter_rot (Lit(3+i)) (Lit(2*i))
+      {rneg=true;rexp=Lit 2;raxis=[anc Z i]}]) in
+  let couple=List.mapi (fun i axis -> seq_all[
+    MeasP(axis@[anc Z i],m(6+i));Cond(m(6+i),FrameP[anc X i])]) axes in
+  let hadamard base records =
+    let rotations=List.map(fun r->{r with raxis=List.map(fun f->{f with reg=Anc}) r.raxis})
+      (Ppmc.h_rots_sym(Lit 2)) in
+    let p,_,_=Ppmc.rots_to_ppm_from (Lit base) (Lit records) rotations in p in
+  let helper,_=Jones_toffoli.helper () in
+  let formals=List.map(fun name->Var name) Jones_toffoli.params in
+  (* The shared mapper handles precisely this fixed generated shape. Refuse a
+     future Jones implementation with other constructors before shifting any
+     expression that could instead denote an exponent, bound, or call argument. *)
+  let rec supported = function
+    | App(a,b) -> supported a;supported b
+    | Cond(_,b) -> supported b
+    | MeasP _ | FrameP _ | PrepMagic _ | Nop -> ()
+    | _ -> invalid_arg "unsupported constructor in the shared Jones helper" in
+  supported helper.gbody;
+  (* All of this fixed helper's expressions are wire/record addresses. Its
+     data formals stay put; every private address receives the same offset,
+     disjoint from the wrapper's Anc[0..11] and M[0..23]. *)
+  let shifted=Qppm_ast.map_exprs (fun e->
+    if List.mem e formals then e else Prog.fold_e(Add(Lit 24,e))) helper.gbody in
+  let factor f=if f.reg=Anc then f else
+    match List.find_index ((=) f.qubit) formals with
+    | Some i -> {f with reg=Anc;qubit=Lit i}
+    | None -> invalid_arg "unexpected data operand in the shared Jones helper" in
+  let synthesis=Stream_z.map_stmt factor
+    (fun _->invalid_arg "unexpected unlowered measurement in the shared Jones helper") shifted in
+  let release=List.mapi(fun i axis -> seq_all[
+    MeasP([anc X i],m(9+i));Cond(m(9+i),FrameP axis)]) axes in
+  seq_all(plus @ couple @ [hadamard 6 12;synthesis;hadamard 9 18] @ release)
+
+(* Reuse the ordinary compiler's exact seven-injection recognizer. This pass
+   consumes generated P6 capsules, whose auxiliary outcomes are private, just
+   like the existing external-T and Clifford-frame passes. *)
+let delegate_ccz source =
+  let name="psspcExternalCCZ" in
+  let used_calls=List.fold_left(fun names g->Qppm_call_scope.Names.union names
+    (Qppm_call_scope.callees g.gbody))
+    (Option.fold ~none:Qppm_call_scope.Names.empty ~some:Qppm_call_scope.callees source.prog_body)
+    source.gadgets in
+  if List.exists(fun g->g.gname=name)source.gadgets || Qppm_call_scope.Names.mem name used_calls then
+    invalid_arg "external CCZ helper name collides with a source gadget or call";
+  let sites=ref 0 in
+  let unselected_core p =
+    let writes=Hashtbl.create 48 in
+    let plain fs=List.for_all(fun f->f.sel=None)fs in
+    let rec private_capsule = function
+      | App(a,b) -> private_capsule a && private_capsule b
+      | Cond(s,b) -> s.creg=M && Hashtbl.mem writes (Prog.fold_e s.cidx) && private_capsule b
+      | MeasP(fs,s) ->
+          let index=Prog.fold_e s.cidx in
+          if s.creg<>M || not(plain fs) || Hashtbl.mem writes index then false
+          else (Hashtbl.add writes index ();true)
+      | FrameP fs -> plain fs
+      | PrepMagic _ | Nop -> true
+      | _ -> false in
+    let rec go n p=if n=0 then true else match Rules1.take_injection p with
+      | Some(axis,negative,rest) when List.for_all(fun f->f.reg=Q && f.kind=Z && f.sel=None)axis ->
+          (* The existing recognizer consumes five injection items, plus the
+             six-item negative correction. Check their private provenance too:
+             its factor equality deliberately ignores runtime selectors. *)
+          (match Rules1.spine_take (if negative then 11 else 5) p with
+           | Some(items,_) -> List.for_all private_capsule items && go(n-1)rest
+           | None -> false)
+      | _ -> false in go 7 p in
+  let rec walk p =
+    let p=Passes.flat p in
+    match Rules1.match_ccz p with
+    | Some(a,b,c,rest) when unselected_core p ->
+        incr sites;Ppmc.app_s(Call(name,[a.qubit;b.qubit;c.qubit],MapId))(walk rest)
+    | _ -> match p with
+      | App(a,b) -> App(walk a,walk b)
+      | Cond(s,b) -> Cond(s,walk b) | CondNot(s,b) -> CondNot(s,walk b)
+      | Ite(g,a,b) -> Ite(g,walk a,walk b)
+      | ForRange(v,l,h,b) -> ForRange(v,l,h,walk b)
+      | ForRangeH(v,l,h,b) -> ForRangeH(v,l,h,walk b)
+      | ForRangeDown(v,h,b) -> ForRangeDown(v,h,walk b)
+      | Embed(e,b) -> Embed(e,walk b)
+      | p -> p in
+  let gadgets=List.map(fun g->{g with gbody=walk g.gbody})source.gadgets in
+  let prog_body=Option.map walk source.prog_body in
+  let params=["psspcCczA";"psspcCczB";"psspcCczC"] in
+  let helpers=if !sites=0 then [] else [{gname=name;gparams=params;
+    gbody=external_ccz(List.map(fun qubit->[{qubit=Var qubit;kind=Z;reg=Q;sel=None}])params)}] in
+  {source with gadgets=gadgets@helpers;prog_body},!sites
+
 (* The certified policy can also run inside the helper that owns its target.
    A single symbolic position loop preserves item order. QPPM has no constant
    table declarations, so its finite policy data are expressed using existing
@@ -195,11 +300,14 @@ type result = {
   precondition_separations : (string * int) list;
   synthesis_sites : int;
   scoped_synthesis : bool;
+  ccz_synthesis : bool;
+  ccz_sites : int;
   boundaries_by_body : (string * (string * int) list) list;
 }
 
-let transform ?(preconditions=[]) ?(scoped_synthesis=false) source =
-  let delegation=delegate_t source in
+let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=false) source =
+  let diagonal,ccz_sites=if ccz_synthesis then delegate_ccz source else source,0 in
+  let delegation=delegate_t diagonal in
   let report=ref Pbc_frame.empty_report and remaining=ref [] and boundaries=ref [] in
   let body name p =
     let clauses=Option.value ~default:[] (List.assoc_opt name preconditions) in
@@ -218,7 +326,7 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) source =
       (Option.fold ~none:Qppm_call_scope.Names.empty ~some:Qppm_call_scope.callees prog_body) gadgets in
   let helpers=List.filter (fun g -> Qppm_call_scope.Names.mem g.gname calls) (delegation.helpers ()) in
   let transformed,synthesis_sites=delegate_synthesis ~scoped_synthesis {source with gadgets=gadgets@helpers;prog_body} in
-  {source;transformed;frame_report= !report;synthesis_sites;scoped_synthesis;
+  {source;transformed;frame_report= !report;synthesis_sites;scoped_synthesis;ccz_synthesis;ccz_sites;
    boundaries_by_body=List.rev !boundaries;
    remaining=List.rev !remaining;delegated_sites=delegation.delegated_sites;
    precondition_separations=List.filter_map (fun (name,clauses) ->
@@ -237,10 +345,10 @@ let require_eliminated result =
 (* Reuse the ordinary source compiler, specification/resource assembler and
    parser. Only the generated bodies are transformed; authored source is never
    rewritten, and the generated helper contracts stay unspecified. *)
-let compile ?(scoped_synthesis=false) source_path =
+let compile ?(scoped_synthesis=false) ?(ccz_synthesis=false) source_path =
   let expanded=Progc.load_prog source_path in
   let generated=Progc.compile_unit source_path in
-  let result=transform ~scoped_synthesis ~preconditions:(Requires.of_qppm_text generated) (Qppm_parse.parse_file generated) in
+  let result=transform ~scoped_synthesis ~ccz_synthesis ~preconditions:(Requires.of_qppm_text generated) (Qppm_parse.parse_file generated) in
   let file=Progc.elaborate (Prog.parse_file expanded) in
   let file={file with Prog.fpreamble=Prog.header_preamble
     (String.split_on_char '\n' (Artifact_io.read_file source_path))} in
@@ -268,6 +376,10 @@ let report_json r =
     "delegated_static_T_sites",`Int r.delegated_sites;
     "delegated_static_symbolic_rotation_sites",`Int r.synthesis_sites;
     "scoped_certified_synthesis",`Bool r.scoped_synthesis;
+    "external_ccz_four_t_synthesis",`Bool r.ccz_synthesis;
+    "delegated_static_CCZ_sites",`Int r.ccz_sites;
+    "external_ccz_boundary",`String
+      "three data/synthesis parity measurements and four T states per recognized CCZ, with all non-Pauli synthesis on private ancillas; this is an executed protocol, not the paper's assumed zero additional synthesis time or a fast-block schedule";
     "certified_word_source_sha256",`String Clifford_t_words.source_sha256;
     "source_synthesis_error_expression",`String(Prog.pretty source_counts.synth_eps);
     "synthesis_error_boundary",`String
@@ -293,7 +405,8 @@ let report_json r =
     "proof_boundary",`String "shared signed Pauli algebra and regression tests; FrameConjugation.lean proves matrix rules, not this OCaml traversal";
     "open_work",`List (List.map (fun s -> `String s) [
       "conditional/noncommuting runtime frames and recursive/parametric boundary transport";
-      (if r.scoped_synthesis then "external CCZ synthesis, physical services and explicit two-tile PSSPC layout/surgery realization"
+      (if r.scoped_synthesis && r.ccz_synthesis then "physical synthesis services and explicit two-tile PSSPC layout/surgery realization"
+       else if r.scoped_synthesis then "external CCZ synthesis, physical services and explicit two-tile PSSPC layout/surgery realization"
        else "concrete external synthesis words/services, external CCZ synthesis and explicit two-tile PSSPC layout/surgery realization");
       "unpublished original Rust/QIR trace and algorithm parameters, not invented by this transformation";
       "decoder, reaction, routing and data-transfer service inputs absent from the selected published hardware point"])]

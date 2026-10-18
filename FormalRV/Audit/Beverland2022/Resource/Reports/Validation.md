@@ -4,7 +4,7 @@ The target is the gate-based nanosecond, physical-error `10^-4` RSA-2048 point o
 [2211.07629v1, Appendix F](https://arxiv.org/html/2211.07629v1). The audit is incomplete.
 
 The current executable checkpoint carries the actual authored program through
-scoped private-ancilla synthesis and a readable entry-contract carrier to ordinary
+private-ancilla four-T CCZ synthesis, scoped rotation synthesis and a readable entry-contract carrier to ordinary
 surface-code QEC. It introduces no
 new syntax and does not establish the paper's PSSPC packing or a resource-VM
 verdict. Further whole-algorithm proof work is deferred while the executable
@@ -132,16 +132,25 @@ The physical transformation and generated stages below were rerun on 2026-10-18.
 
 The [PSSPC implementation](../Inputs/PSSPC/README.md) transforms the full authored
 parametric source using the existing languages and signed Pauli algebra. It
-delegates 28 static T-injection sites and the actual symbolic feedback rotation to
-external-ancilla helpers. Both rotation signs and every outcome branch retain the
+recognizes all four static seven-T CCZ cores and delegates them to one shared
+four-T Jones helper on private ancillas; no separate T-injection sites remain.
+The actual symbolic feedback rotation still uses its external-ancilla helper.
+The CCZ wrapper performs three data/synthesis parity measurements, copy-bit
+corrections, ancilla-only synthesis and measured release. Source-level coherent
+branch tests and emitted-helper allocation tests cover different parts of this
+construction; neither establishes the paper's assumed zero extra synthesis
+time, two-tile packing or complete schedule.
+Both rotation signs and every tested outcome branch retain the
 coherent data action; existing allocation rebases the synthesis service's local
 workspace after its live target and parity records. The conservative
-Clifford-frame traversal leaves 84 static data-quarter sites in 13 bodies at
-unresolved interfaces; these are syntactic counts, not RSA execution counts.
+Clifford-frame traversal leaves 90 static data-quarter sites in 13 bodies at
+unresolved interfaces. The default path still has 84; opaque CCZ calls add
+boundaries and prevent six prior cancellations. These are syntactic counts,
+not RSA execution counts.
 Strict mode refuses this remainder. The retained stages use the explicitly named
 boundary-materialization mode.
 
-All 49,882 signed-frame, branch-amplitude, ordered-word, scope and negative-control
+All 51,647 signed-frame, branch-amplitude, ordered-word, scope and negative-control
 checks pass. The scoped synthesis mode replaces the private-ancilla request with
 an ordered loop over the existing certified Clifford/T word policy. Both
 allocators preserve the live target when literal preparation slots are disjoint;
@@ -159,12 +168,12 @@ retains Pauli corrections from paired quarter rotations, and preserves a distinc
 private capsule for each surviving quarter. Separation facts are scoped to their
 source requirements, branches and loops. Tests cover shadowing, unsupported loop
 headers and noncommuting barriers. The materialization inventory records 17 region-exit
-boundaries, one unresolved-alias site and two recursive call sites; boundary counts
+boundaries and eight call boundaries; boundary counts
 are not counts of retained operations.
 
 Exact QPPM and independent QEC regeneration pass. The generated scoped stage is
-1,784,789 bytes; ordinary distance-13 QEC generation with `--entry-contract`
-produces 11,515,879 bytes with 124 outstanding
+1,755,152 bytes; ordinary distance-13 QEC generation with `--entry-contract`
+produces 11,328,264 bytes with 122 outstanding
 layout obligations and seven rich table predicates not carried through the
 current expression projection. Bounded quantification itself is supported.
 The new opt-in entry wrapper carries 33 readable program clauses on one ordinary
@@ -183,14 +192,24 @@ The word policy intentionally truncates depth zero and depths greater than 32;
 its source error-budget obligation remains explicit. Resource counters sum
 alternative primitive items and outcome branches conservatively. These results
 must not be interpreted as the paper's sampled trace or exact resource cost.
-The [partial-input contract probe](PublicRequires.log) supplies the four disclosed
-native-integer scalars in [PublicKnown.inputs](../Inputs/PublicKnown.inputs):
-`bits=2048`, `g=7`, `wExp=5`, and `wMul=5`. It reports 55 holds, zero failures and
-262 undecidable conditions, exit 3. Changing only `bits` to 2047 produces one
-failure at the carried `bits = 2048` clause, exit 1. The probe checks only predicates
-that survived into QEC; missing inputs and dropped assumptions are not certified.
-The public RSA challenge modulus is known but exceeds the checker's native-integer
-evaluator. This diagnostic is not a paper-point instantiation.
+The [partial-input contract probe](PublicRequires.log) supplies six inputs in
+[PublicKnown.inputs](../Inputs/PublicKnown.inputs): `bits=2048`, `g=7`, `wExp=5`,
+`wMul=5`, the public RSA-2048 challenge modulus and the derived inverse of 7
+modulo that modulus. It reports 61 holds, zero failures and 256 undecidable
+conditions, exit 3. Changing only `bits` to 2047 fails both `bits = 2048` and
+`N < 2^bits`, giving 59 holds, two failures and 256 undecidable conditions,
+exit 1. The probe checks only predicates that survived into QEC; missing inputs
+and dropped assumptions are not certified. This is not a full paper-point
+instantiation.
+
+The requirement checker now uses bounded exact arithmetic through the same
+expression traversal as the native evaluator. Scalar inputs, table elements,
+call formals and finite loops with large starting indices retain their exact
+values; arithmetic or enumeration ceilings produce explicit refusals. Existing
+native overflow checks and the [exact-integer regressions](ExactRequiresTests.log)
+pass. Native requirement-parser constant folding still refuses a literal
+`2^2048`; the actual source's parameterized `2^bits` is parsed and evaluated
+exactly. No new expression syntax or Lean refinement theorem is introduced.
 
 The public Appendix D description uses selected measurement outcomes to expose
 dynamic layers. Its sampled outcome trace is unavailable in the retained public

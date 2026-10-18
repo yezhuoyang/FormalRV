@@ -119,5 +119,14 @@
       "path": "Library/2211.07629/estimation-factoring.ipynb",
       "file_sha256": "aa3c8c41f819acfbc2d1cb732893bca34240b800f14394c3dd9e4fe64233937e"
     }
-  ]
+  ],
+  "public_modulus_source": {
+    "authority": "RSA Laboratories, The RSA Challenge Numbers",
+    "archived_url": "https://web.archive.org/web/20061209135708/http://www.rsasecurity.com/rsalabs/node.asp?id=2093",
+    "locator": "RSA-2048 decimal value",
+    "published_decimal_digits": 617,
+    "published_decimal_digit_sum": 2738,
+    "binding": "PublicKnown.inputs: N",
+    "paper_selection": "2211.07629v1 Appendix F selects this challenge integer and generator 7; padding, exponent widths and execution trace remain unfixed"
+  }
 }

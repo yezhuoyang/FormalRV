@@ -251,3 +251,108 @@ let () =
       let out=open_out_bin path in output_string out(Sysc_ir.unit_pretty asc);close_out out;
       Printf.printf "Optional allocated-component text written to %s\n%!" path)
     end
+
+let () =
+  if Array.exists((=)"--symbolic")Sys.argv then begin
+    let open Qppm_ast in
+    let open Gexpr in
+    let source=let rec find=function "--source"::p::_->p|_::xs->find xs
+      | []->invalid_arg "--symbolic needs --source" in find(Array.to_list Sys.argv) in
+    let text=Artifact_io.read_file source in
+    let file=Qppm_parse.parse_file text in
+    let frontier=P.measurement_frontier file in
+    let call=List.find(fun(s:P.call_site)->s.caller="program" && s.callee="mzDescending")frontier.calls in
+    let body=P.bind_symbolic_call file (Call(call.callee,call.arguments,call.map)) in
+    let c=Pinnacle.code 16 in
+    let code=P.packed_code ~blocks:1 c in
+    let binding={P.layout={Code_layout.name="Processing";code;lo=Lit 0;hi=Var "pnTop"};
+      physical_base=Var "physicalBase";family=c} in
+    let requires=List.concat_map Requires.parse ["1 <= pnTop";"1 <= f";"pnAcc + f <= pnTop"] in
+    let lower ?(families=[binding]) ?(requires=requires) body=
+      P.lower_symbolic_data ~name:"ActualMZDescending" ~rounds:2 ~families ~requires body in
+    Printf.printf "Actual retained mzDescending call: compiling symbolic GB%d loop with explicit family contract...\n%!" c.n;
+    let result=lower body in
+    require "all code logical residues have checked physical measurement templates"
+      (result.measurement_templates=c.k && result.checked_template_rows>0);
+    require "caller preconditions are retained exactly" (result.required=requires);
+    let top=List.hd(List.rev result.units) in
+    let binder,trip=match top.ubody with
+      | Sysc_ir.For(v,Lit 0,Var "f",b)->v,b
+      | _->failwith "actual retained measurement loop changed or was sampled" in
+    require "actual caller scalars remain symbolic formals"
+      (List.for_all(fun p->List.mem p top.uformals)["f";"pnAcc";"pnRead";"pnTop";"physicalBase"]);
+    for q=0 to 3*c.k-1 do
+      let grounded=Sysc_opt.subst_prog [binder,Lit q;"pnAcc",Lit 0;"pnRead",Lit 137;
+        "pnTop",Lit 100;"physicalBase",Lit 103]trip in
+      match grounded with
+      | Sysc_ir.Seq(Sysc_ir.Call(_, [Lit residue;Lit base;Lit destination]),
+          Sysc_ir.Guard([Sysc_ir.BS(C,Lit read)],Sysc_ir.Call(_, [Lit residue';Lit base'])))->
+          require "symbolic quotient/remainder preserve every block boundary and source record"
+            (residue=q mod c.k && base=103+c.n*(q/c.k) && destination=237+q &&
+             read=destination && residue'=residue && base'=base)
+      | _->failwith "measurement and outcome-conditioned correction must remain separate"
+    done;
+    let dispatch=List.find(fun(u:Sysc_ir.unit_)->
+      List.length u.uformals=3 && List.mem "sel" u.uformals)result.units in
+    require "symbolic selector dispatch covers exactly all valid code residues"
+      (match dispatch.ubody with Sysc_ir.Cases(Var "sel",arms)->
+        List.map fst arms=List.init c.k Fun.id|_->false);
+    require "every measurement helper forwards its source destination without private-record capture"
+      (List.for_all(fun(u:Sysc_ir.unit_)->
+        if List.mem "pinnacle_destination" u.uformals then
+          List.exists(function Sysc_ir.Parity(_,_,_,_,Sysc_ir.BS(C,Var "pinnacle_destination"),_)->true|_->false)
+            (Sysc_ir.ops_of u.ubody) else true)result.units);
+    let branches=lower(Ite(PIsZero(Var "choice"),FrameP[
+      {qubit=Var "pnAcc";kind=X;reg=Q;sel=None}],Cond({creg=C;cidx=Var "pnRead"},
+      FrameP[{qubit=Var "pnAcc";kind=Z;reg=Q;sel=None}]))) in
+    require "parameter alternatives and runtime outcome controls remain distinct"
+      (match (List.hd(List.rev branches.units)).ubody with
+        | Sysc_ir.Cases(_,[(0,Sysc_ir.Guard([Sysc_ir.BS(C,Var "pnRead")],Sysc_ir.Call _));
+            (1,Sysc_ir.Call _)])->true|_->false);
+    let bad body=ignore(lower body) in
+    rejects "unproved logical family bounds fail closed" (fun()->
+      ignore(lower ~requires:(Requires.parse "1 <= pnTop") body));
+    rejects "empty family contract fails closed" (fun()->ignore(lower ~requires:[] body));
+    rejects "negative physical family base fails closed" (fun()->
+      ignore(lower ~families:[{binding with physical_base=Lit (-1)}] body));
+    let a={binding with layout={binding.layout with hi=Lit c.k};physical_base=Lit 0} in
+    let b={a with layout={a.layout with name="Other";lo=Lit c.k;hi=Lit(2*c.k)}} in
+    rejects "distinct logical families cannot silently alias physical blocks" (fun()->
+      ignore(lower ~families:[a;b] ~requires:[] Nop));
+    let b={b with physical_base=Lit c.n} in
+    require "disjoint supplied physical families retain the same logical layout admission"
+      ((lower ~families:[a;b] ~requires:[] Nop).measurement_templates=0);
+    let cross=ForRange("cross",Lit 0,Lit(2*c.k),
+      MeasP([{qubit=Var "cross";kind=Z;reg=Q;sel=None}],{creg=C;cidx=Var "cross"})) in
+    require "a source loop crossing unresolved family alternatives fails closed"
+      (try ignore(lower ~families:[a;b] ~requires:[] cross);false
+       with Invalid_argument _|Code_layout.Invalid _->true);
+    rejects "loop variables cannot capture the supplied physical base" (fun()->
+      ignore(lower ~families:[{binding with physical_base=Var binder}] body));
+    rejects "call arguments cannot be captured by a source loop binder" (fun()->
+      ignore(P.bind_symbolic_call file(Call("mzDescending",[Lit 3;Var binder;Lit 1;Lit 0],MapId))));
+    let factor={qubit=Var "pnAcc";kind=Z;reg=Q;sel=None} in
+    let dst={creg=C;cidx=Var "pnRead"} in
+    rejects "selected operands remain explicit unsupported obligations" (fun()->
+      bad(MeasP([{factor with sel=Some dst}],dst)));
+    rejects "unbound Anc operands are never assigned a data family" (fun()->
+      bad(MeasP([{factor with reg=Anc}],dst)));
+    rejects "unscoped M destinations cannot alias caller records" (fun()->
+      bad(MeasP([factor],{dst with creg=M})));
+    Sysc.reset_pass_state ();
+    let routed=List.map(Sysc_syscall.unit_ ~limit:2)result.units in
+    List.iter(fun u->Sysc_check.syscalls u;
+      require "symbolic component C4 group bounds" (Sysc_check.group_bounds u=[]))routed;
+    let allocated=Sysc_alloc.file ~qec_syn:(Lit 0) ~qec_rec:(Lit 0)routed in
+    require "P5 retains the actual full source loop"
+      (List.exists(fun(u:Sysc_ir.unit_)->u.uname=top.uname &&
+        Sysc_ir.fold_prog(fun found->function Sysc_ir.For(_,Lit 0,Var "f",_)->true|_->found)false u.ubody)
+        allocated.aunits);
+    require "P5 allocates every physical group in all finite dispatch arms"
+      (List.for_all(fun(u:Sysc_ir.unit_)->
+        not(Sysc_ir.fold_prog(fun yes->function Sysc_ir.Def _|Sysc_ir.IDef _->true|_->yes)false u.ubody) &&
+        List.for_all(function Sysc_ir.QG _->false|_->true)
+          (List.concat_map Sysc_ir.op_qubits(Sysc_ir.ops_of u.ubody)))allocated.aunits);
+    Printf.printf "Actual mzDescending PASS: %d exhaustive GB%d residue templates, %d C2 rows; source loop, symbolic block addresses/records and measured guards preserved; all arms C4/P5. MD5 %s. Explicit caller layout contract only; no full-paper placement/engine/VM claim.\n%!"
+      result.measurement_templates c.n result.checked_template_rows (Digest.to_hex(Digest.string text))
+  end

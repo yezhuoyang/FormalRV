@@ -1,0 +1,393 @@
+---- nonempty (exit 0)
+check_qec_requires: requires_fixture.qec at nonempty.inputs (limit 1000000)
+
+coldpair: 2 conjuncts
+
+  holds               0 < hot
+
+  holds               hot < hot + 2*m
+
+program: no requires
+
+summary: 2 hold, 0 fail, 0 not decidable here
+
+---- cold_empty (exit 1)
+check_qec_requires: requires_fixture.qec at cold_empty.inputs (limit 1000000)
+
+coldpair: 2 conjuncts
+
+  holds               0 < hot
+
+  fails               hot < hot + 2*m
+
+                      [3 < 3 is false]
+
+program: no requires
+
+summary: 1 hold, 1 fail, 0 not decidable here
+
+---- hot_empty (exit 1)
+check_qec_requires: requires_fixture.qec at hot_empty.inputs (limit 1000000)
+
+coldpair: 2 conjuncts
+
+  fails               0 < hot
+
+                      [0 < 0 is false]
+
+  holds               hot < hot + 2*m
+
+program: no requires
+
+summary: 1 hold, 1 fail, 0 not decidable here
+
+---- unbound (exit 0)
+check_qec_requires: requires_fixture.qec at unbound.inputs (limit 1000000)
+
+coldpair: 2 conjuncts
+
+  holds               0 < hot
+
+  holds               hot < hot + 2*m
+
+                      [proved at every call site of `coldpair` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: program (by evaluation: no input binds `m`)]
+
+program: no requires
+
+summary: 2 hold, 0 fail, 0 not decidable here
+
+proofs: 1 of the conjuncts that hold are proved at call sites, from the callers' preconditions
+
+---- more (exit 1)
+check_qec_requires: requires_more.qec at more.inputs (limit 1000000)
+
+coldpair: 9 conjuncts
+
+  holds               0 < hot
+
+  holds               hot < hot + 2*m
+
+  holds               rv_database < hot + 2*m
+
+                      [at the 5 distinct calls of `coldpair` from the program]
+
+  fails               hot + 2*m < rv_database + 2
+
+                      [at the call coldpair(rv_database=11, rv_ancillabase=13825, rv_logicalancillabase=0, rv_synbase=13704, rv_recbase=114): 13 < 13 is false]
+
+  holds               (∀ i < 2000000 . i < hot + 2000000)
+
+                      [proved at every call site of `coldpair` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: program (by evaluation: the quantifier over i < 2000000 has more than 1000000 values: not decided by enumeration)]
+
+  not decidable here  (∀ i < 2000000 . U[i] < 5)
+
+                      [the quantifier over i < 2000000 has more than 1000000 values: not decided by enumeration]
+
+  holds               (∀ i < hot . U[i] < 5)
+
+  not decidable here  (∀ i < hot . T[i] < 5)
+
+                      [`T` is a bound[...] table (every table with entries in [0, 4]): no value of T[0] is an input]
+
+  holds               (∀ i < hot . i < hot)
+
+program: no requires
+
+summary: 6 hold, 1 fail, 2 not decidable here
+
+proofs: 1 of the conjuncts that hold are proved at call sites, from the callers' preconditions
+
+---- limit (exit 0)
+check_qec_requires: requires_fixture.qec at limit.inputs (limit 2)
+
+coldpair: 2 conjuncts
+
+  holds               0 < hot
+
+  holds               hot < hot + 2*m
+
+program: no requires
+
+summary: 2 hold, 0 fail, 0 not decidable here
+
+---- limit_more (exit 3)
+check_qec_requires: requires_more.qec at limit_more.inputs (limit 2)
+
+coldpair: 9 conjuncts
+
+  holds               0 < hot
+
+  holds               hot < hot + 2*m
+
+  holds               rv_database < hot + 2*m
+
+                      [proved at every call site of `coldpair` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: program (by evaluation: not every call of `coldpair` was enumerated: a call under a loop of 5 trips, more than the limit 2)]
+
+  not decidable here  hot + 2*m < rv_database + 2
+
+                      [not every call of `coldpair` was enumerated: a call under a loop of 5 trips, more than the limit 2]
+
+  holds               (∀ i < 2000000 . i < hot + 2000000)
+
+                      [proved at every call site of `coldpair` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: program (by evaluation: the quantifier over i < 2000000 has more than 2 values: not decided by enumeration)]
+
+  not decidable here  (∀ i < 2000000 . U[i] < 5)
+
+                      [the quantifier over i < 2000000 has more than 2 values: not decided by enumeration]
+
+  not decidable here  (∀ i < hot . U[i] < 5)
+
+                      [the quantifier over i < 3 has more than 2 values: not decided by enumeration]
+
+  not decidable here  (∀ i < hot . T[i] < 5)
+
+                      [the quantifier over i < 3 has more than 2 values: not decided by enumeration]
+
+  holds               (∀ i < hot . i < hot)
+
+                      [proved at every call site of `coldpair` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: program (by evaluation: the quantifier over i < 3 has more than 2 values: not decided by enumeration)]
+
+program: no requires
+
+summary: 5 hold, 0 fail, 4 not decidable here
+
+proofs: 3 of the conjuncts that hold are proved at call sites, from the callers' preconditions
+
+---- sites (exit 3)
+check_qec_requires: requires_sites.qec at sites.inputs (limit 3)
+
+leaf: 2 conjuncts
+
+  holds               x = 5
+
+                      [at the 1 value of (x) over the call sites of `leaf` (not every call of `leaf` was enumerated: a call under a loop of 10 trips, more than the limit 3)]
+
+  not decidable here  x < 5
+
+                      [false at x=5, values of a call site: 5 < 5 is false; that site may not be reached (not every call of `leaf` was enumerated: a call under a loop of 10 trips, more than the limit 3)]
+
+step: 1 conjunct
+
+  holds               y < m
+
+                      [proved at every call site of `step` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: program (by evaluation: not every call of `step` was enumerated: a call under a loop of 10 trips, more than the limit 3)]
+
+program: no requires
+
+summary: 2 hold, 0 fail, 1 not decidable here
+
+proofs: 1 of the conjuncts that hold are proved at call sites, from the callers' preconditions
+
+---- values (exit 0)
+check_qec_requires: requires_values.qec at values.inputs (limit 100)
+
+leaf: 1 conjunct
+
+  holds               1 ≤ x
+
+                      [at the 4 values of (x) over the call sites of `leaf` (not every call of `leaf` was enumerated: more than 100 distinct calls)]
+
+program: no requires
+
+summary: 1 hold, 0 fail, 0 not decidable here
+
+---- chain (exit 0)
+check_qec_requires: requires_chain.qec at chain.inputs (limit 3)
+
+leaf: 1 conjunct
+
+  holds               x < m
+
+                      [proved at every call site of `leaf` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: mid (by evaluation: not every call of `leaf` was enumerated: a call under a loop of 10 trips, more than the limit 3)]
+
+mid: 1 conjunct
+
+  holds               n ≤ m
+
+                      [proved at every call site of `mid` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: program (by evaluation: not every call of `mid` was enumerated: a call under a loop of 10 trips, more than the limit 3)]
+
+program: no requires
+
+summary: 2 hold, 0 fail, 0 not decidable here
+
+proofs: 2 of the conjuncts that hold are proved at call sites, from the callers' preconditions
+
+---- chain_open (exit 3)
+check_qec_requires: requires_chain_open.qec at chain_open.inputs (limit 3)
+
+leaf: 1 conjunct
+
+  not decidable here  x < m
+
+                      [proved at every call site of `leaf` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: mid (by evaluation: not every call of `leaf` was enumerated: a call under a loop of 10 trips, more than the limit 3); but not every precondition of mid is established]
+
+mid: 2 conjuncts
+
+  holds               n ≤ m
+
+                      [proved at every call site of `mid` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: program (by evaluation: not every call of `mid` was enumerated: a call under a loop of 10 trips, more than the limit 3)]
+
+  not decidable here  n < 5
+
+                      [not every call of `mid` was enumerated: a call under a loop of 10 trips, more than the limit 3]
+
+program: no requires
+
+summary: 1 hold, 0 fail, 2 not decidable here
+
+proofs: 1 of the conjuncts that hold are proved at call sites, from the callers' preconditions
+
+---- large (exit 0)
+check_qec_requires: requires_large.qec at large.inputs (limit 4)
+
+leaf: 2 conjuncts
+
+  holds               N ≤ x
+
+                      [at the 2 distinct calls of `leaf` from the program]
+
+  holds               x < N + 2
+
+                      [at the 2 distinct calls of `leaf` from the program]
+
+entry: 3 conjuncts
+
+  holds               2^(bits - 1) ≤ N
+
+  holds               N < 2^bits
+
+  holds               N%2 = 1
+
+program: no requires
+
+summary: 5 hold, 0 fail, 0 not decidable here
+
+---- large_false (exit 1)
+check_qec_requires: requires_large.qec at large_false.inputs (limit 1000000)
+
+leaf: 2 conjuncts
+
+  holds               N ≤ x
+
+                      [at the 2 distinct calls of `leaf` from the program]
+
+  holds               x < N + 2
+
+                      [at the 2 distinct calls of `leaf` from the program]
+
+entry: 3 conjuncts
+
+  holds               2^(bits - 1) ≤ N
+
+  fails               N < 2^bits
+
+                      [32317006071311007300714876688669951960444102669715484032130345427524655138867890893197201411522913463688717960921898019494119559150490921095088152386448283120630877367300996091750197750389652106796057638384067568276792218642619756161838094338476170470581645852036305042887575891541065808607552399123930385521914333389668342420684974786564569494856176035326322058077805659331026192708460314150258592864177116725943603718461857357598351152301645904403697613233287231227125684710820209725157101726931323469678542580656697935045997268352998638215525166389437335543602135433229604645318478604952148193555853611059596230657 < 32317006071311007300714876688669951960444102669715484032130345427524655138867890893197201411522913463688717960921898019494119559150490921095088152386448283120630877367300996091750197750389652106796057638384067568276792218642619756161838094338476170470581645852036305042887575891541065808607552399123930385521914333389668342420684974786564569494856176035326322058077805659331026192708460314150258592864177116725943603718461857357598351152301645904403697613233287231227125684710820209725157101726931323469678542580656697935045997268352998638215525166389437335543602135433229604645318478604952148193555853611059596230656 is false]
+
+  holds               N%2 = 1
+
+program: no requires
+
+summary: 4 hold, 1 fail, 0 not decidable here
+
+---- large_missing (exit 3)
+check_qec_requires: requires_large.qec at large_missing.inputs (limit 1000000)
+
+leaf: 2 conjuncts
+
+  not decidable here  N ≤ x
+
+                      [proved at every call site of `leaf` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: entry (by evaluation: not every call of `leaf` was enumerated: a call under a loop whose bounds are not decided: no input binds `N`); but not every precondition of entry is established]
+
+  not decidable here  x < N + 2
+
+                      [proved at every call site of `leaf` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: entry (by evaluation: not every call of `leaf` was enumerated: a call under a loop whose bounds are not decided: no input binds `N`); but not every precondition of entry is established]
+
+entry: 3 conjuncts
+
+  not decidable here  2^(bits - 1) ≤ N
+
+                      [no input binds `N`]
+
+  not decidable here  N < 2^bits
+
+                      [no input binds `N`]
+
+  not decidable here  N%2 = 1
+
+                      [no input binds `N`]
+
+program: no requires
+
+summary: 0 hold, 0 fail, 5 not decidable here
+
+---- large_power (exit 3)
+check_qec_requires: requires_power_limit.qec at large_power.inputs (limit 1000000)
+
+leaf: 2 conjuncts
+
+  holds               N ≤ x
+
+                      [at the 2 distinct calls of `leaf` from the program]
+
+  holds               x < N + 2
+
+                      [at the 2 distinct calls of `leaf` from the program]
+
+entry: 1 conjunct
+
+  not decidable here  2^N = 0
+
+                      [the evaluator refused: natural index power exceeds the 1000000-bit evaluator limit]
+
+program: no requires
+
+summary: 2 hold, 0 fail, 1 not decidable here
+
+---- large_table (exit 0)
+check_qec_requires: requires_large_table.qec at large_table.inputs (limit 1000000)
+
+leaf: 2 conjuncts
+
+  holds               N ≤ x
+
+                      [at the 2 distinct calls of `leaf` from the program]
+
+  holds               x < N + 2
+
+                      [at the 2 distinct calls of `leaf` from the program]
+
+entry: 1 conjunct
+
+  holds               T[0] = N
+
+program: no requires
+
+summary: 3 hold, 0 fail, 0 not decidable here
+
+---- large_index (exit 3)
+check_qec_requires: requires_large_index.qec at large_index.inputs (limit 1000000)
+
+leaf: 2 conjuncts
+
+  holds               N ≤ x
+
+                      [at the 2 distinct calls of `leaf` from the program]
+
+  holds               x < N + 2
+
+                      [at the 2 distinct calls of `leaf` from the program]
+
+entry: 1 conjunct
+
+  not decidable here  T[N] = 0
+
+                      [T[32317006071311007300714876688669951960444102669715484032130345427524655138867890893197201411522913463688717960921898019494119559150490921095088152386448283120630877367300996091750197750389652106796057638384067568276792218642619756161838094338476170470581645852036305042887575891541065808607552399123930385521914333389668342420684974786564569494856176035326322058077805659331026192708460314150258592864177116725943603718461857357598351152301645904403697613233287231227125684710820209725157101726931323469678542580656697935045997268352998638215525166389437335543602135433229604645318478604952148193555853611059596230656] is outside the supplied table (1 entries)]
+
+program: no requires
+
+summary: 2 hold, 0 fail, 1 not decidable here
+
+---- reversed_bound (exit 2)
+check_qec_requires: reversed_bound.inputs:2: bounded table lower endpoint exceeds its upper endpoint
+
+check_qec_requires: native refusals, bounded exact naturals, families, calls, quantifier limits and tables passed

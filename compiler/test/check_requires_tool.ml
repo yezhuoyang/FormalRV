@@ -153,4 +153,87 @@ let () =
   check "chain: with a conjunct of the caller open, the proof that rests on the caller is not counted"
     (code = 3 && has out "not decidable here  n < 5" && has out "not decidable here  x < m"
      && has out "but not every precondition of mid is established");
-  print_endline "check_qec_requires: nonempty and empty families, calls, quantifier limit and bounded tables passed"
+  (* The compiler's native witness evaluator keeps its refusal behavior; the
+     exact instance uses that same traversal, with bounded arithmetic. *)
+  let native e = Gexpr.idx_eval (fun _ -> failwith "unbound test name") e in
+  let refused f = match f () with
+    | _ -> false | exception Gexpr.Refused _ -> true in
+  let failed message f = match f () with
+    | _ -> false | exception Failure m -> m = message in
+  check "native literal behavior is unchanged" (native (Gexpr.Lit (-1)) = -1);
+  check "native addition still refuses overflow"
+    (refused (fun () -> native Gexpr.(Add (Lit max_int, Lit 1))));
+  check "native multiplication still refuses negative operands"
+    (refused (fun () -> native Gexpr.(Mul (Lit (-1), Lit 0))));
+  check "native division by zero diagnostic is unchanged"
+    (failed "index division by zero" (fun () -> native Gexpr.(Div (Lit 1, Lit 0))));
+  check "native remainder by zero diagnostic is unchanged"
+    (failed "index remainder by zero" (fun () -> native Gexpr.(Mod (Lit 1, Lit 0))));
+  let two2048 = Z.shift_left Z.one 2048 in
+  let exact ?(max_bits = 1_000_000) ?(limit = 1_000_000) e =
+    Gexpr.idx_eval_z ~max_bits ~limit (function
+      | "N" -> Z.pred two2048
+      | "T[0]" -> Z.pred two2048 | "T[1]" -> two2048
+      | name -> failwith ("unbound test name " ^ name)) e in
+  check "exact power retains a 2049-bit result"
+    (Z.equal (exact Gexpr.(Pow (Lit 2, Lit 2048))) two2048);
+  check "large multiplication, division and remainder stay exact"
+    (Z.equal (exact Gexpr.(Mod (Add (Mul (Var "N", Lit 7), Lit 3), Var "N"))) (Z.of_int 3));
+  check "large table maximum retains exact table values"
+    (Z.equal (exact Gexpr.(TableMax ("T", Lit 2))) two2048);
+  check "bounded sums preserve lexical binding"
+    (Z.equal (exact Gexpr.(Sum ("i", Lit 2, Sum ("j", Var "i", Var "i")))) Z.one);
+  check "nested enumerations enforce their own bound"
+    (refused (fun () -> exact ~limit:2 Gexpr.(Sum ("i", Lit 1, Sum ("j", Lit 3, Var "i")))));
+  check "oversized power refuses before materializing it"
+    (refused (fun () -> exact ~max_bits:128 Gexpr.(Pow (Lit 2, Lit max_int))));
+  check "oversized multiplication refuses"
+    (refused (fun () -> exact ~max_bits:8 Gexpr.(Mul (Lit 255, Lit 255))));
+  check "large exponent with unit base is harmless"
+    (Z.equal (exact Gexpr.(Pow (Lit 1, Var "N"))) Z.one);
+  check "exact negative input refuses"
+    (refused (fun () -> exact (Gexpr.Lit (-1))));
+  check "exact division by zero stays undecidable"
+    (failed "index division by zero" (fun () -> exact Gexpr.(Div (Lit 1, Lit 0))));
+  (* A public-scale natural reaches the carried entry predicate, and also a
+     formal through a two-trip loop whose starting index exceeds max_int.
+     These are compiler fixtures, not a substitute paper workload. *)
+  let large_src = "params N, bits\ncode surface d=1\ngadget leaf(x):\n  frame X data[0]\n\
+                   gadget entry():\n  for N <= i < N + 2:\n    leaf(i)\n\
+                   program[q: 1, c: 1]:\n  entry()\n" in
+  let large_lowered = (Rules1.compile (Code.of_name "surface" 1) (Qppm_parse.parse_file large_src)).Rules1.file in
+  let large_qec predicate = Qec_print.render { large_lowered with Qec_ast.gadgets =
+      List.map (fun g -> with_requires "entry" predicate
+        (with_requires "leaf" ("N <= x" ^ conj ^ "x < N + 2") g)) large_lowered.Qec_ast.gadgets } in
+  (* Keep the paper's parameterized power: the source contract parser's
+     native constant folder still refuses an oversized literal power. *)
+  write "requires_large.qec" (large_qec (String.concat conj ["2^(bits - 1) <= N"; "N < 2^bits"; "N % 2 = 1"]));
+  let code, out = run ~limit:["--limit"; "4"] "large" "requires_large.qec"
+      ("bits=2048\nN=" ^ Z.to_string (Z.pred two2048) ^ "\n") in
+  check "large input and formal loop values are decided exactly"
+    (code = 0 && has out "summary: 5 hold, 0 fail, 0 not decidable here"
+     && has out "at the 2 distinct calls of `leaf` from the program");
+  let code, out = run "large_false" "requires_large.qec"
+      ("bits=2048\nN=" ^ Z.to_string (Z.succ two2048) ^ "\n") in
+  check "a false 2048-bit upper bound fails instead of becoming unknown"
+    (code = 1 && has out "fails               N < 2^bits" && has out "summary: 4 hold, 1 fail, 0 not decidable here");
+  let code, out = run "large_missing" "requires_large.qec" "bits=2048\n" in
+  check "a missing large input is still unknown"
+    (code = 3 && has out "no input binds `N`");
+  write "requires_power_limit.qec" (large_qec "2^N = 0");
+  let code, out = run "large_power" "requires_power_limit.qec" ("N=" ^ Z.to_string two2048 ^ "\n") in
+  check "a huge input exponent produces an explicit resource refusal"
+    (code = 3 && has out "natural index power exceeds the 1000000-bit evaluator limit");
+  write "requires_large_table.qec" (large_qec "T[0] = N");
+  let code, out = run "large_table" "requires_large_table.qec"
+      ("N=" ^ Z.to_string two2048 ^ "\nT=[" ^ Z.to_string two2048 ^ "]\n") in
+  check "large table elements are exact" (code = 0 && has out "holds               T[0] = N");
+  write "requires_large_index.qec" (large_qec "T[N] = 0");
+  let code, out = run "large_index" "requires_large_index.qec"
+      ("N=" ^ Z.to_string two2048 ^ "\nT=[0]\n") in
+  check "large table indices are checked before native conversion"
+    (code = 3 && has out "outside the supplied table (1 entries)");
+  let code, out = run "reversed_bound" "requires_large_index.qec" "N=1\nT=bound[2,5,4]\n" in
+  check "bounded input tables reject reversed endpoints"
+    (code = 2 && has out "bounded table lower endpoint exceeds its upper endpoint");
+  print_endline "check_qec_requires: native refusals, bounded exact naturals, families, calls, quantifier limits and tables passed"

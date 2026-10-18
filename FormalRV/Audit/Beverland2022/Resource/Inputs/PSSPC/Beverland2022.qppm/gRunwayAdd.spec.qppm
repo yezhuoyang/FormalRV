@@ -9,5 +9,5 @@ spec gRunwayAdd:
   * |runwaySumWord(bits, gSep, pieceLen, runBase, outBase,
   runwayClearWord(bits, gSep, pieceLen, outBase, z))⟩_q[0, dim) }}
   outcomes  none
-  resource   { meas: ((bits+gSep-1)/gSep)·(pieceLen·164+pieceLen·164), frame: ((bits+gSep-1)/gSep)·(pieceLen·174+pieceLen·174), magicT: ((bits+gSep-1)/gSep)·(pieceLen·14+pieceLen·14), synthEps: 0 }
+  resource   { meas: ((bits+gSep-1)/gSep)·(pieceLen·224+pieceLen·224), frame: ((bits+gSep-1)/gSep)·(pieceLen·264+pieceLen·264), magicT: ((bits+gSep-1)/gSep)·(pieceLen·8+pieceLen·8), synthEps: 0 }
 

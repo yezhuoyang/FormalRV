@@ -32,6 +32,32 @@ intervening blocks are refused. Regression tests also check that substitution of
 a destination parameter does not capture the physical parity loop's binder.
 This is a physical backend entry point, not a full paper System stage.
 
+`lower_symbolic_data` removes the literal-operand restriction for single-data
+Pauli measurements and frames. It consumes explicit `Code_layout` families and
+physical bases through the existing L3/L4 passes. The family-relative quotient
+selects the physical block; the modulo-`k` residue selects one of all `k`
+C2-checked measurement templates. Frames reuse the declared-normalizer helper.
+The source loop, symbolic block address, source `C` destination and runtime
+outcome guard remain in the System IR. Both parameter branches are retained.
+The returned caller contract keeps the supplied `requires` and layout
+obligations. Nonempty ranges, family membership and disjoint physical spans
+must be established under that contract; an unresolved crossing between
+families is refused. Call/layout parameters cannot capture loop binders.
+Selected factors, symbolic `Anc` placement, unscoped private `M` records,
+joint products and unsupported source operations remain explicit refusals.
+
+The actual program call `mzDescending(f, pnAcc, 1, pnTop + pnRead)` now has a
+complete symbolic component regression on GB254. Its full loop writes
+`c[pnTop + pnRead + i]` and retains the outcome-conditioned logical X reset.
+All 14 residue templates pass C2, totaling 3,962 physical check rows, and all
+arms pass existing C4 routing/group checks and P5 allocation. Tests check
+addresses across three blocks, both parameter alternatives and the measured
+guard, plus missing bounds, overlap, capture and unsupported-placement
+controls. The regression process exits normally. The family binding is an
+explicit compiler-test contract, not a disclosed paper allocation. Codespace
+inputs, in-bounds source records and ideal cycle-compatible decoding remain
+entry conditions; no whole-program physical stage or VM result follows.
+
 The same adapter now implements an in-block `YPlus` reset by measuring logical
 Y and applying logical X for the negative outcome. The correction anticommutes
 with that Y, commutes with the parent stabilizers, and commutes with both logical
@@ -94,3 +120,10 @@ distance 24 selects the other processing family. Optional `--emit-jones PATH`
 writes the allocated component only to a compiler scratch path. The joined
 source fingerprint and exact entry contract are retained in
 `LogicalPaulis.json` under `actual_jones_helper_contract`.
+
+For symbolic integration, run `pinnacle_pauli_cases.exe --jones-contract-only
+--symbolic --source ../FormalRV/Audit/Pinnacle/Pinnacle.qppm` from `compiler/`.
+This also runs the default distance-10 component regressions. The unchanged
+joined-source fingerprint, exact actual call and conditional backend interface
+are recorded under `actual_symbolic_data_contract`; the normal-exit receipt is
+in [PhysicalTests.log](../Reports/PhysicalTests.log).
