@@ -248,6 +248,32 @@ let resolves_by_itself fs tb name =
 (** Placement of every gadget of an admitted source under layout [fs]. *)
 let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string -> placement =
   let tb = table gs in
+  (* Layout, source contracts and ambient facts are fixed during this assignment;
+     only placement modes change between steps. Keep this decision local to the
+     invocation, and cache only returned answers so exceptions still propagate. *)
+  let self_resolving = Hashtbl.create 16 in
+  let resolves_cached name = match Hashtbl.find_opt self_resolving name with
+    | Some answer -> answer
+    | None ->
+        let answer = resolves_by_itself fs tb name in
+        Hashtbl.add self_resolving name answer;
+        answer in
+  (* Every caller supplies [ts] from this table's canonical [footprint]. The
+     callee's formals and footprint, layout, contracts and ambient facts remain
+     fixed; a site's caller, actuals, offset and binders complete its identity.
+     Mode changes decide whether to ask, not the result of the same question. *)
+  let site_results = Hashtbl.create 32 in
+  let site_cached ctx ~callee ts ~actuals ~off ~binders =
+    let key = ctx, callee, actuals, off, binders in
+    match Hashtbl.find_opt site_results key with
+    | Some result -> result
+    | None ->
+        let formals = (Hashtbl.find tb.gadgets callee).gparams in
+        let result = Code_layout.with_facts
+            (site_facts ctx ~callee ~formals ~actuals)
+            (fun () -> site_family fs ~callee ~formals ts ~actuals ~off ~binders) in
+        Hashtbl.add site_results key result;
+        result in
   let modes = Hashtbl.create 16 in
   List.iter (fun g -> Hashtbl.replace modes g.gname Global) gs;
   let mode name = Option.value ~default:Global (Hashtbl.find_opt modes name) in
@@ -256,9 +282,10 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
     List.map (fun g -> (Some g.gname, Lower_desugar.desugar g.gbody)) gs in
   let contexts = List.map (fun (c, b) -> (c, events b)) contexts in
   let contexts = reachable_contexts tb body contexts in
-  let step () =
+  let step () = Compile_profile.stage "footprint-step" (fun () ->
     let reqs = Hashtbl.create 16 in
     let require h r = Hashtbl.replace reqs h (r :: Option.value ~default:[] (Hashtbl.find_opt reqs h)) in
+    Compile_profile.stage "footprint-requirements" (fun () ->
     List.iter (fun (ctx, evs) ->
       let ctx_mode = match ctx with None -> Global | Some g -> mode g in
       List.iter (function
@@ -277,15 +304,13 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
                        h (pp off) (describe_context ctx) h m))
                    | Known [] -> require h Empty
                    | Known ts ->
-                       (match Code_layout.with_facts
-                                (site_facts ctx ~callee:h ~formals:callee.gparams ~actuals)
-                                (fun () -> site_family fs ~callee:h ~formals:callee.gparams ts ~actuals ~off ~binders) with
+                       (match site_cached ctx ~callee:h ts ~actuals ~off ~binders with
                         | Ok f -> require h (Need (f, Printf.sprintf "its call at offset %s in %s"
                             (pp off) (describe_context ctx)))
                         | Error m -> require h (Fail (m ^ " (in " ^ describe_context ctx ^ ")"))))
-        | _ -> ()) evs) contexts;
+        | _ -> ()) evs) contexts);
     let changed = ref false in
-    List.iter (fun g ->
+    List.iter (fun g -> Compile_profile.stage ("footprint-classify " ^ g.gname) (fun () ->
       let rs = List.rev (Option.value ~default:[] (Hashtbl.find_opt reqs g.gname)) in
       let fails = List.filter_map (function Fail m -> Some m | _ -> None) rs in
       let needs = List.filter_map (function Need (f, w) -> Some (f, w) | _ -> None) rs in
@@ -302,15 +327,12 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
                is inside F under the caller's and the callee's `requires` (the admission of a
                call of a placed gadget, `Zero`), so every operand of every call maps by F. *)
             let zeros = List.filter_map (function Zero (c, a, b, u) -> Some (c, a, b, u) | _ -> None) rs in
-            if zeros = [] || resolves_by_itself fs tb g.gname then Global else
+            if zeros = [] || resolves_cached g.gname then Global else
             (match footprint tb g.gname with
              | Unknown _ -> Global
              | Known ts ->
                  let site (_, actuals, binders, unit) =
-                   Code_layout.with_facts
-                     (site_facts unit ~callee:g.gname ~formals:g.gparams ~actuals)
-                     (fun () -> site_family fs ~callee:g.gname ~formals:g.gparams ts ~actuals
-                                  ~off:(Lit 0) ~binders) in
+                   site_cached unit ~callee:g.gname ts ~actuals ~off:(Lit 0) ~binders in
                  let results = List.map site zeros in
                  match results with
                  | Ok f :: rest when List.for_all (function
@@ -325,9 +347,7 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
                 let zero_ok (ctx, actuals, binders, unit) =
                   match footprint tb g.gname with
                   | Known ts ->
-                      (match Code_layout.with_facts
-                               (site_facts unit ~callee:g.gname ~formals:g.gparams ~actuals)
-                               (fun () -> site_family fs ~callee:g.gname ~formals:g.gparams ts ~actuals ~off:(Lit 0) ~binders) with
+                      (match site_cached unit ~callee:g.gname ts ~actuals ~off:(Lit 0) ~binders with
                        | Ok f' when f'.Code_layout.name = f.name -> None
                        | Ok f' -> Some (Printf.sprintf
                            "layout: gadget `%s` is placed in %s by %s, but its unshifted call in %s lies in %s"
@@ -343,8 +363,8 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
                 | Some m -> Refused m
                 | None -> Placed f in
       if not (same_placement next (mode g.gname)) then
-        (changed := true; Hashtbl.replace modes g.gname next)) gs;
-    !changed in
+        (changed := true; Hashtbl.replace modes g.gname next))) gs;
+    !changed) in
   let rec fix n =
     if step () then
       if n = 0 then

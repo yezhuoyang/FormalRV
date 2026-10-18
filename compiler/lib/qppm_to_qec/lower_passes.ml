@@ -212,7 +212,8 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
   let analysis = Qppm_admission.selected_source selected in
   let f = Qppm_admission.source analysis in
   (* facts of each gadget's formals at its call sites, over the admitted source's names *)
-  Option.iter (fun fs -> Site_facts.compute fs f) layout;
+  Option.iter (fun fs -> Compile_profile.stage "layout site facts"
+    (fun () -> Site_facts.compute fs f)) layout;
   Code_layout.reset_obligations ();
   (* A family-local synthesis item copy (Clone_by_family.synth_items) of family F: each wire formal
      w is a wire of F, w + 1 <= k * (F's block count), so its block w / k is one of F's.  It is the copy's
@@ -268,7 +269,8 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
   (* S3 + S4.  Under a layout, Data_footprint first places every gadget. *)
   let placements = match layout with
     | None -> (fun _ -> Data_footprint.Global)
-    | Some fs -> Data_footprint.assign fs f.gadgets f.prog_body in
+    | Some fs -> Compile_profile.stage "layout final placement"
+        (fun () -> Data_footprint.assign fs f.gadgets f.prog_body) in
   (* A GADGET PLACED IN A FAMILY states where its data base is: every wire of its footprint, at its data
      base, lies in the family, so `family.lo <= rv_database + (the footprint's lowest wire)`.  Carried
      as a `requires` conjunct of the gadget, it lets a reader of the `.qec` (the staged compiler's
@@ -583,10 +585,12 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
 
 (** Public entry, same contract as `Rules1.compile`. *)
 let compile ?fam ?layout code source =
+  let run () =
   (* a gadget two families need is cloned, one copy per family (Clone_by_family); unchanged otherwise *)
   let source = match layout with
     | Some fs ->
-        let cloned, log = try Clone_by_family.apply fs source with
+        let cloned, log = try Compile_profile.stage "layout clone families"
+          (fun () -> Clone_by_family.apply fs source) with
           | Clone_by_family.Refused why -> refuse "%s" why in
         List.iter (Printf.eprintf "Clone by family: %s\n%!") log;
         cloned
@@ -596,7 +600,10 @@ let compile ?fam ?layout code source =
   R.with_source_register (fun () ->
     try compile_analyzed ?fam ?layout code analysis with
     | R.Refuse1 why -> refuse "%s"
-        (Qppm_hygiene.source_diagnostic source (Qppm_admission.source analysis) why))
+        (Qppm_hygiene.source_diagnostic source (Qppm_admission.source analysis) why)) in
+  match layout with
+  | None -> run ()
+  | Some _ -> Gexpr.with_physical_fold_cache run
 
 (** The program body's VQEC as L3 and L4 produce it inside [compile], for fragment censuses
     (test/r1_corpus_oracle.ml --census).  [None] for a file without a body. *)

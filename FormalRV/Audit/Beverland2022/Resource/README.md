@@ -9,14 +9,19 @@ PSSPC generation and exact regeneration pass: 1,770,512 bytes, MD5
 and one unresolved symbolic separation. This improves frame recovery without
 establishing full PSSPC packing or supplying missing machine services.
 
-The installed QEC uses the existing `--opt reset-read` and
-`--opt fuse-hcxh` options on the complete installed PSSPC QPPM. It recognizes
-three transported reset protocols, proves all three separation obligations,
-performs two H–CX–H-to-CZ fusions, and retains source records for later feedback.
-Compilation exits successfully with parser readback in 11.6413328 seconds,
-emitting 8,552,775 bytes. It carries requirements on 43 gadgets and 33 readable
-entry clauses. The source's 76 quarter sites and 126 QEC layout obligations remain; this is
-physical protocol selection, not full PSSPC packing or a System/VM result.
+The installed QEC adds the existing `--opt fuse-cx`, `--opt fuse-cz` and
+`--opt fuse-h` options to `--opt reset-read --opt fuse-hcxh` on the complete
+PSSPC QPPM. These select lattice-surgery protocols for recognized CNOT, CZ and
+Hadamard sequences. Installation completes with parser readback in 8.1014996
+seconds, emitting 8,290,931 bytes, byte-identical to the initial scratch run.
+The compiler reports 26 CX, six CZ, four H and six reset selection events;
+these include allocation retries and are not executed gate counts. Three actual
+reset applications retain source records and have proved separation obligations.
+Requirements remain on 43 gadgets, with 33 readable entry clauses. The 76 QPPM
+quarter sites and 126 QEC layout obligations remain. File size is not a physical
+resource estimate; this is protocol selection, not full PSSPC packing or a
+System/VM result. The previous 8,552,775-byte stage's missing-`react` refusal is
+retained as historical evidence; the unchanged machine preflight was not rerun.
 
 The historical run repeated with compiler commit `53467af1` applies
 the existing `--opt fuse-hcxh` option to the then-installed PSSPC QPPM, using
@@ -74,7 +79,7 @@ requirements.
 | External CCZ synthesis | All four static seven-T cores use the shared four-T Jones construction on private ancillas; the three data-coupling measurements are explicit. No new factory service or syntax is introduced |
 | PSSPC frame elimination | The existing frame pass repeats only when another pass strictly removes quarter sites, reusing the same CCZ transport registry. Shared Pauli recovery at materialization reduces reported region exits from 19 to 18; complete source generation and exact regeneration pass. There remain 76 quarter sites in 13 bodies, two recursive unary-QROM call boundaries, one unresolved separation and output frames. Strict mode still refuses incomplete PSSPC elimination; this is a paper-fidelity optimization gap, not an ordinary compiler failure |
 | Private-ancilla rotation synthesis | The scoped path executes the existing certified word policy on a live private ancilla and reaches QEC; literal disjoint-write analysis fixes the loop-entry blocker, with formal certification of the refinement still open |
-| Existing reset-read and H–CX–H fusion | Complete PSSPC source compiles with `--opt reset-read --opt fuse-hcxh`: three reset applications with three proved separation obligations, two CZ fusions, parser readback and exit 0 in 11.6413328 seconds. The installed QEC is 8,552,775 bytes; file size is not a physical resource estimate |
+| Existing Clifford protocol fusions | Complete PSSPC source compiles with reset-read, fuse-hcxh, fuse-cx, fuse-cz and fuse-h: parser readback and exit 0 in 8.1014996 seconds, producing 8,290,931 bytes. Reported CX26/CZ6/H4/reset6 selection events include retries; three actual reset applications have proved separation. Installed and scratch results are byte-identical. File size is not a physical resource estimate |
 | QEC contract transport | An opt-in ordinary entry gadget carries 33 readable program clauses using existing syntax; seven rich source predicates remain outside the projection. Both allocation paths pass exact expanded-IR comparisons |
 | Published inputs and machine services | Six public or derived inputs, including the exact RSA modulus and generator inverse, gave 61 holds, zero failures and 256 undecidable conditions on the earlier QEC identified in the probe receipt; this probe was not rerun on the installed Pauli-recovery stage. The previous checkpoint's wrong-RSA-size control failed two clauses. System lowering refuses the missing reaction-time input |
 | Paper resource result | No admitted full System listing or resource-VM verdict |

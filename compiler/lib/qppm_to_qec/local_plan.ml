@@ -55,11 +55,12 @@ let measurement_resources p : Resource_frame.t =
    is interpreted as permission to enlarge an allocation. *)
 type measurement_implementation =
   { resources : Resource_frame.t
-  ; body : start:Resource_frame.t -> depth:int -> prog }
+  ; body : start:Resource_frame.t -> depth:int -> prog
+  ; binding : start:Resource_frame.t -> depth:int -> csel }
 
 let measurement_provider :
-    (measurement_protocol -> string -> Qppm_ast.csite -> measurement_implementation option) ref =
-  ref (fun _ _ _ -> None)
+    (measurement_protocol -> string -> Qppm_ast.csite -> source_store:bool -> measurement_implementation option) ref =
+  ref (fun _ _ _ ~source_store:_ -> None)
 let source_bindings = ref false
 
 let with_measurement_provider provider run =
@@ -74,8 +75,11 @@ type measurement =
   ; syndrome : band; parent : band; destination : Qppm_ast.csite
   ; start : Resource_frame.t; implementation : measurement_implementation option }
 
-let place_measurement ?(source_store=false) ~(start:Resource_frame.t) ~block_name ~destination protocol =
-  let implementation = if source_store then !measurement_provider protocol block_name destination else None in
+let place_measurement ?source_store ~(start:Resource_frame.t) ~block_name ~destination protocol =
+  (* An absent flag denotes an anonymous compiler-internal measurement. An
+     explicit false is a real source leaf whose result stays in private records. *)
+  let implementation = Option.bind source_store (fun source_store ->
+    !measurement_provider protocol block_name destination ~source_store) in
   let widths = match implementation with
     | None -> measurement_resources protocol
     | Some {resources=requested;_} ->
@@ -99,7 +103,7 @@ let measurement_finish p = p.finish
 
 let measurement_binding ~depth p =
   p.destination,(match p.implementation with
-    | Some _ -> SelSrc(p.destination.creg,fold(of_gexpr p.destination.cidx))
+    | Some implementation -> implementation.binding ~start:p.start ~depth
     | None -> SelBits(CRec,{lo=fold(Sub(p.merged.mout.hi,Lit 2));hi=p.merged.mout.hi},depth))
 
 let measurement_body ?(depth=0) p = match p.implementation with

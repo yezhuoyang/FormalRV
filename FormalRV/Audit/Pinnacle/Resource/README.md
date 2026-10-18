@@ -17,7 +17,30 @@ with required contracts and full resource validation: **819 qubits** and
 Its record and routing diagnostics are zero. This is a full-stack component
 result using the actual helper, not a whole-paper result.
 
-The complete-source run at `31f32476` passes with **51 native measurement
+The unchanged `cxCascade` helper now also passes the standard compiler and
+independent resource VM. Three private logical-ancilla singleton readouts use
+the sparse provider and share one checked 283-row extraction unit; its three
+joint measurements remain serial canonical merges. For the explicit
+two-trip, two-block diagnostic caller, the fixture bounds are **1,073 qubits**
+and **8,508,500 ns**, with zero record/routing diagnostics. The test adds an
+explicit `factory_y` contract to supply the helper's actual Y preparations;
+those services are regression assumptions, not paper inputs. The
+[validation record](Reports/Validation.md) gives the exact caller, service
+contract, remaining commutation side condition and scope.
+
+The current private-readout extension compiles the complete source with **942
+native measurement sites**: 51 dispatched sites produce 714 residue arms and
+891 fixed singleton sites use the existing exact providers. This includes the
+65 sites previously handled by the top-level postpass; they are not additional
+sites. Serial merges decrease from 1,715 to **889**. These are static body
+counts, not executed RSA operations. Compilation and parser readback pass in
+298.3449255 seconds and produce 53,966,266 bytes. The existing surgery admission
+accepts all 54 gadgets and 56 declarations in 13.3931622 seconds. The
+single-family assignment, 580 layout obligations, source predicate projection
+gaps and missing full-paper System/VM result remain explicit. The generated
+diagnostic stays in scratch.
+
+The preceding complete-source run at `31f32476` passes with **51 native measurement
 sites and 714 exact residue arms**, up from 8 sites and 112 arms at the previous
 checkpoint. The existing top-level pass also retains 65 authored graph sites;
 residual serial merge sites fall from 1,758 to **1,715**. These are static
@@ -143,6 +166,7 @@ The checks cover the five published processing-block sizes, distinct processing/
 | In-block Y reset, Pauli frames and complete Jones helper | Existing physical instructions lower one grounded actual helper call through C4 routing and P5 allocation, under explicit codespace, placement, ideal-decoder and four preloaded-T input conditions; no engine or paper timing result |
 | Logical operands and record destinations | Explicit Q/Anc placements and symbolic C/M destinations can be preserved; full architecture placement, selected operands and transport remain integration work |
 | Complete symbolic data-readout loop | The actual program call to `mzDescending` retains its loop, symbolic block addresses, C records and outcome-conditioned reset. All 14 GB254 logical residues have C2-checked templates (3,962 rows), and every arm passes C4/P5 under an explicit caller layout contract |
+| Private logical-ancilla readouts | The unchanged `cxCascade` retains its symbolic loop and corrections. Three singleton sites share one 283-row sparse extraction unit; three joint sites stay canonical. Standard System and independent VM pass under the explicit diagnostic caller, fixture Y service and no background maintenance |
 | Shared engine and maintained memory | The detached encoded-state factory interface does not describe resident states inside a shared GB block; a service/ownership interface remains to be resolved |
 | Timing model | A deterministic VM bound does not certify expected time under stochastic rejection/retry |
 | Paper resource result | No paper-faithful QEC/System listing or resource-VM verdict; the complete diagnostic QEC does not establish the paper's architecture or timing |

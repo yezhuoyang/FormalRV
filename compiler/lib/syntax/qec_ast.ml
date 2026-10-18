@@ -920,6 +920,27 @@ let rec shift_lanc (base : idx) (above : int) (p : prog) : prog =
           { m with mfan = Option.map (fun fn -> { fn with ffactor = f fn.ffactor }) m.mfan }) m)
     | Extract (r, Some si) ->
         Extract (r, Some { si with eparents = Option.map t si.eparents })
+    | Surgery s ->
+        (* A slot has no separate depth tag: recover it from the exact original
+           product factors bound to that slot, before moving either side. *)
+        let originals=List.concat s.products @
+          (match s.pfam with None->[]|Some(_,_,_,xs)->xs) in
+        let block (fam,patch) =
+          if fam<>areg_pretty ALogical then fam,patch else
+          let depths=List.filter_map(fun (x:lfactor) ->
+            if x.lfam=fam && fold x.patch=fold patch then Some x.bound_depth else None) originals
+            |> List.sort_uniq compare in
+          match depths with
+          | [depth] -> fam,(if depth>above then Add(base,patch) else patch)
+          | _ -> invalid_arg "shift_lanc: surgery slot has no unambiguous product binding depth" in
+        let bfam=match s.bfam with
+          | Some(_,_,_,fam,_) when fam=areg_pretty ALogical ->
+              invalid_arg "shift_lanc: logical-ancilla block family has no binding depth"
+          | bfam -> bfam in
+        Surgery {s with products=List.map t s.products;blocks=List.map block s.blocks;bfam;
+          pfam=Option.map(fun(v,lo,hi,xs)->v,lo,hi,t xs)s.pfam}
+    | SplitSurgery (ps,pfam,w,rd) ->
+        SplitSurgery(List.map t ps,Option.map(fun(v,lo,hi,xs)->v,lo,hi,t xs)pfam,w,rd)
     | CondMerge (l, t1, t2) -> CondMerge (l, t t1, t t2)
     | MergeBatch (ts, m) -> MergeBatch (List.map t ts, m)
     | Split (Some s) -> Split (Some { s with yields = t s.yields })

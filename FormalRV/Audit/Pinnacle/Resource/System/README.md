@@ -18,6 +18,19 @@ with required contracts and full resource validation: **819 qubits** and
 Its record and routing diagnostics are zero. This is a full-stack component
 result using the actual helper, not a whole-paper result.
 
+The unchanged `cxCascade` helper also passes standard QPPM/QEC/System and the
+independent resource VM at the diagnostic caller `cxCascade(2,1,0,1,14)` on
+28 logical data wires. Its three private logical-ancilla X readouts use the
+exact sparse X0 provider, sharing one checked 283-row extraction unit. Its
+three joint measurements remain serial canonical merges, with the existing
+source commutation side condition. The symbolic loop and all original
+outcome-conditioned corrections are retained. The fixture upper bounds are
+**1,073 qubits** and **8,508,500 ns**; record and routing diagnostics are zero.
+This run uses the same fixture machine plus an explicit test-only `factory_y`
+contract and `maintenance none`. It does not establish the paper's shared
+engine, bank assignment or machine costs; exact assumptions and receipts are
+in the [validation record](../Reports/Validation.md).
+
 Native lowering now selects the checked graph protocol and reserves its full
 syndrome/outcome/split-readout envelope before loop frames and call summaries.
 Both lowerers use the existing source cells for kept outcomes, including
@@ -37,7 +50,19 @@ production compiler with an existing fixture machine; it does not supply the
 paper's machine services or establish a full-program resource result. The full
 paper still has no admitted `.sysprog` or resource VM verdict.
 
-The complete-source run at `31f32476` passes with **51 native measurement
+The current private-readout extension compiles the complete source with **942
+native measurement sites**: 51 dispatched sites produce 714 residue arms and
+891 fixed singleton sites use the existing exact providers. This includes the
+65 sites previously handled by the top-level postpass; they are not additional
+sites. Serial merges decrease from 1,715 to **889**. These are static body
+counts, not executed RSA operations. Compilation and parser readback pass in
+298.3449255 seconds and produce 53,966,266 bytes. The existing surgery admission
+accepts all 54 gadgets and 56 declarations in 13.3931622 seconds. The
+single-family assignment, 580 layout obligations, source predicate projection
+gaps and missing full-paper System/VM result remain explicit. The generated
+diagnostic stays in scratch.
+
+The preceding complete-source run at `31f32476` passes with **51 native measurement
 sites and 714 exact residue arms**, up from 8 sites and 112 arms at the previous
 checkpoint. The existing top-level pass also retains 65 authored graph sites;
 residual serial merge sites fall from 1,758 to **1,715**. These are static
@@ -162,7 +187,12 @@ stores and per-trip allocation, and all three private surgery namespaces
 relocate through the existing shifters. The System and independent VM receipts
 above cover that complete helper. Full-source coverage and bank assignment
 remain separate obligations. `cxCascade` and Jones additionally require genuine
-multi-slot/ancilla products, outside the present one-slot data provider catalog.
+multi-slot products, outside the present one-slot provider catalog. Private
+logical-ancilla singleton readouts with a literal logical index now use that
+catalog before allocation. Their decoded one-bit outcome remains an ordinary
+private result binding, and surgery targets, slots and split factors relocate
+with the original port's binding depth. Anonymous compiler-internal
+measurements remain outside provider selection; ambiguous slot depths refuse.
 
 The [published hardware ledger](../Inputs/Hardware/Published.json) leaves
 primitive timings, decoder throughput/latency, service capacities and shared

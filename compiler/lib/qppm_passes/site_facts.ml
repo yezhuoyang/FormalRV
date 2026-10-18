@@ -108,19 +108,19 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                   match cand with
                   | `Lo ((f : Code_layout.family), p) ->
                       Code_layout.by_trip_facts ~binders (value p actuals)
-                        (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true f.lo w)
+                        (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true f.lo w)
                   | `Hi1 ((f : Code_layout.family), p) ->
                       Code_layout.by_trip_facts ~binders (value p actuals)
-                        (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true w f.hi)
+                        (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true w f.hi)
                   | `Hi1s ((f : Code_layout.family), p) ->
                       Code_layout.by_trip_facts ~binders (Add (value p actuals, Lit 1))
-                        (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true w f.hi)
+                        (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true w f.hi)
                   | `Hi2s ((f : Code_layout.family), p, q) ->
                       Code_layout.by_trip_facts ~binders (Add (Add (value p actuals, value q actuals), Lit 1))
-                        (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true w f.hi)
+                        (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true w f.hi)
                   | `Hi2 ((f : Code_layout.family), p, q) ->
                       Code_layout.by_trip_facts ~binders (Add (value p actuals, value q actuals))
-                        (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true w f.hi)
+                        (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true w f.hi)
                   | `HiEndpoint ((f : Code_layout.family), e, globals) ->
                       (* A caller local must not reinterpret an ambient read.
                          Admission already checks call scope; keep this guard
@@ -131,7 +131,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                       if List.exists (fun name -> List.mem name locals) globals then false else
                       (try Code_layout.by_trip_facts ~binders
                         (subst_idx (List.combine g.gparams actuals) e)
-                        (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true w f.hi)
+                        (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true w f.hi)
                        with Refused _ | Match_failure _ -> false))) ss in
             let kept = List.filter_map (fun cand ->
               if not (holds cand) then None else

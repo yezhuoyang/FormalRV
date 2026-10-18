@@ -160,7 +160,8 @@ let synth_items (fs : Code_layout.t) (file : qppm_file) : qppm_file * string lis
         let n = Rotation_synthesis.item_name shape code in
         if List.mem n declared then Some n else None) (Rotation_synthesis.codes neg)) found) in
   if items = [] then (file, []) else begin
-    let placements = D.assign fs gs file.prog_body in
+    let placements = Compile_profile.stage "clone-synth-assign"
+        (fun () -> D.assign fs gs file.prog_body) in
     let tb = D.table gs in
     let bodies =
       (match file.prog_body with Some b -> [ (None, Lower_desugar.desugar b) ] | None -> []) @
@@ -228,7 +229,8 @@ let apply (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
   let rec round n (file : qppm_file) =
     if n = 0 then file else
     let gs = file.gadgets in
-    let placements = D.assign fs gs file.prog_body in
+    let placements = Compile_profile.stage "clone-round-assign"
+        (fun () -> D.assign fs gs file.prog_body) in
     let tb = D.table gs in
     let contexts =
       (match file.prog_body with Some b -> [ (None, D.events (Lower_desugar.desugar b)) ] | None -> []) @
@@ -236,6 +238,7 @@ let apply (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
     let contexts = D.reachable_contexts tb file.prog_body contexts in
     (* the families each gadget is needed in, in order of first need *)
     let demand : (string, Code_layout.family list) Hashtbl.t = Hashtbl.create 16 in
+    Compile_profile.stage "clone-round-demand" (fun () ->
     List.iter (fun (ctx, evs) ->
       List.iter (function
         | D.Site (h, actuals, off, binders) when Hashtbl.mem tb.D.gadgets h ->
@@ -245,7 +248,7 @@ let apply (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
                  if not (List.exists (fun (g : Code_layout.family) -> g.name = f.Code_layout.name) old) then
                    Hashtbl.replace demand h (old @ [ f ])
              | None -> ())
-        | _ -> ()) evs) contexts;
+        | _ -> ()) evs) contexts);
     let to_clone = List.filter_map (fun g ->
       match placements g.gname, Hashtbl.find_opt demand g.gname with
       | D.Refused _, Some (_ :: _ :: _ as fams) -> Some (g, fams)

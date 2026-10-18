@@ -7,27 +7,30 @@ redundant corrections in the actual QROM and power-product bodies and produces
 a 1,770,512-byte QPPM stage; exact regeneration passes. The 76 residual quarter
 sites across 13 bodies remain, so this is not complete PSSPC Clifford elimination.
 
-The installed QEC uses the existing `--opt reset-read` and
-`--opt fuse-hcxh` options. The shared reset matcher now recognizes the
-Clifford-transported ordering `measure X; conditional Z; H` and reuses the
-existing destructive X read, zero preparation and decode. Both lowering paths
-preserve the source outcome; the older path now calls its existing source-store
-helper. The complete installed PSSPC source compiles and passes parser readback
-in **11.6413328 seconds**, emitting **8,552,775 bytes**. The compiler reports
-three reset applications, with all three separation conditions proved, and two
-CZ fusions. Its raw six reset selection events include lowering retries and
-are not six distinct protocols or an executed gate count.
+The installed QEC adds the existing `--opt fuse-cx`, `--opt fuse-cz` and
+`--opt fuse-h` passes to `--opt reset-read --opt fuse-hcxh`. Recognized CNOT, CZ
+and Hadamard quarter sequences use the existing lattice-surgery protocols.
+The complete PSSPC source compiles and passes parser readback in
+**8.1014996 seconds**, emitting **8,290,931 bytes**. Installation is byte-identical
+to the initial scratch compilation, which took 6.9672661 seconds. The raw pass
+counters are CX26/CZ6/H4/reset6, including allocation retries; these are not
+distinct executed gates. Three actual reset applications have all three
+separation conditions proved and preserve the source outcome for later feedback.
 
 The authored source is unchanged; generated Pauli corrections are simplified.
 Its 76 residual quarter sites remain in QPPM, and
 126 layout obligations remain in QEC. This advances physical protocol selection,
 not the paper's complete PSSPC packing. The missing machine services, including
-`react`, still prevent a full System/VM result. A fresh direct System attempt on
-this installed QEC exits 1 in 1.8650253 seconds at that missing input, before
-scheduling or point admission, and produces no System artifact. The exact invocation, compiler
-fingerprint and output hash are retained in [DirectCompiler.log](DirectCompiler.log).
+`react`, still prevent a full System/VM result. The preceding 8,552,775-byte
+Pauli-recovery stage's direct System attempt exited 1 in 1.8650253 seconds at that
+missing input, before scheduling or point admission, with no System artifact.
+That unchanged machine preflight was not rerun for the current fused stage.
+The exact invocations, compiler fingerprints and stage hashes are retained in
+[DirectCompiler.log](DirectCompiler.log). File-size reduction is not a physical
+resource-cost result.
 
-The historical first reset-read run took 7.9912905 seconds and emitted
+The historical Pauli-recovery QEC run took 11.6413328 seconds and emitted
+8,552,775 bytes using only reset-read and fuse-hcxh. The first reset-read run took 7.9912905 seconds and emitted
 8,552,894 bytes before this Pauli simplification.
 The historical preceding complete-source run repeats `prepare_qec --opt fuse-hcxh` with compiler
 commit `53467af1` on the installed PSSPC QPPM and the existing
@@ -64,7 +67,7 @@ the joint Lean receipt below remains the previous proof checkpoint.
 
 | Check | Result and scope |
 |---|---|
-| Current complete PSSPC QPPM with `--opt reset-read --opt fuse-hcxh` | Exit 0, parser readback, 11.6413328 seconds; installed QEC is 8,552,775 bytes. Three reset applications have proved separation, and two CZ fusions apply. There are 48 source gadgets after entry wrapping, 43 carrying requirements, 33 readable entry clauses and 126 open layout obligations. Byte reduction is not a resource-cost result; exact invocation and fingerprints are in `DirectCompiler.log` |
+| Current complete PSSPC QPPM with reset-read, fuse-hcxh, fuse-cx, fuse-cz and fuse-h | Exit 0, parser readback, 8.1014996 seconds; installed QEC is 8,290,931 bytes and matches the initial scratch result exactly. Raw CX26/CZ6/H4/reset6 selection events include retries; three reset applications have proved separation. There are 48 source gadgets after entry wrapping, 43 carrying requirements, 33 readable entry clauses and 126 open layout obligations. Byte reduction is not a resource-cost result; exact invocation and fingerprints are in `DirectCompiler.log` |
 | Recorded direct-pipeline `progc` checkpoint | Complete source generated 167,627 bytes / 2,121 lines, exit 0; source remains parametric. Earlier root-stage `--check` was line-identical |
 | Recorded direct-pipeline `prepare_qec --code surface --distance 13 --requires` checkpoint | Generated 1,610,481 bytes, exit 0; fresh output byte-identical to the shared-reader joined canonical root QEC |
 | Recorded direct QEC `--entry-contract` checkpoint | Generated 1,621,638 bytes, exit 0; 42 original source gadgets plus one entry wrapper (43 total), 33 readable top-level clauses carried and 114 layout obligations. At that checkpoint the only text changes added the entry wrapper and redirected the entry call |
@@ -73,7 +76,7 @@ the joint Lean receipt below remains the previous proof checkpoint.
 | Initial Lean dedicated build | Earlier source-binding checkpoint passed, exit 0, 3,718 jobs |
 | Current joint Lean build | Pinnacle and Beverland targets passed together, exit 0, 4,251 jobs, including the complete cleanup sweep, chronological record ledger, readout-window channel and actual source-cycle proof; current receipt in `LeanBuild.log` |
 | Coupled QPPM-to-System frontend (`main.exe qec`) | Fresh QPPM run refused at machine preflight, before R2: `missing required machine input react`; exit 1 |
-| Current direct QEC-to-System compiler (`qec_sys_staged`) | Installed 8,552,775-byte PSSPC QEC with the published partial machine, `--opt derive-contracts` and `PublicKnown.inputs` refused missing `react`, exit 1 in 1.8650253 seconds. Scheduling and point admission were not reached; no output, machine values or system specifications were invented |
+| Historical direct QEC-to-System compiler (`qec_sys_staged`) | The preceding 8,552,775-byte PSSPC QEC with the published partial machine, `--opt derive-contracts` and `PublicKnown.inputs` refused missing `react`, exit 1 in 1.8650253 seconds. Scheduling and point admission were not reached. The current fused QEC was not retried against the unchanged incomplete machine; no output, machine values or system specifications were invented |
 | Resource VM | Not run: no admitted system listing or complete concrete inputs |
 
 A further public-artifact check on 18 October 2026 did not recover those
@@ -275,14 +278,16 @@ Boundary and capsule counts are not executed RSA operation counts.
 
 Full-source QPPM generation and ordinary QEC lowering pass. The generated scoped
 stage is 1,770,512 bytes (MD5 `156d99b0ab28d0c6351f10750bcb01b2`);
-ordinary distance-13 QEC generation with `--entry-contract --opt reset-read --opt fuse-hcxh` produces 8,552,775
+ordinary distance-13 QEC generation with `--entry-contract` and the existing
+reset-read, fuse-hcxh, fuse-cx, fuse-cz and fuse-h options produces 8,290,931
 bytes, 48 source gadgets including the entry wrapper, and 43 gadgets carrying
 requirements. There are 126 outstanding layout obligations and seven unique
 rich table predicates not carried through the
 current expression projection. Bounded quantification itself is supported.
 Current QPPM/QEC generation and parser readback pass. The current QPPM exact
 `--check` passes after Pauli recovery, with byte-identical output.
-Independent second QEC regeneration belongs to a previous checkpoint.
+The current installation exactly matches the initial scratch QEC compilation
+through the shared stage reader; both invocations parsed their emitted output.
 The new opt-in entry wrapper carries 33 readable program clauses on one ordinary
 gadget with an unchanged body and identity call. Both allocation paths pass exact
 expanded-System-IR and resource-total comparisons, including nested placement,
@@ -292,12 +297,13 @@ repeated program predicates on the wrapper, rather than nine distinct gaps.
 The wrapper adds a call/fuel level and has no new Lean refinement certificate.
 See [entry tests](EntryContractTests.log) and [generation receipt](PSSPCQec.log).
 The existing
-conditional/AutoCCZ and reset-read proof boundaries also remain. Fresh direct
-`qec_sys_staged` on the current installed PSSPC QEC refuses the missing `react`
-input before point admission or scheduling. Its joined-byte SHA256 is
-`299c71b24949d4f525836686e9a225bc3ee2d394b835f3ae9fb44e9bc0c18ca9`
-and MD5 is `90c66a7fc9db8898f43602e38665af57`. The earlier `ac6e412b`
-System refusal remains historical evidence. No system listing or VM verdict exists.
+conditional/AutoCCZ and reset-read proof boundaries also remain. The current
+installed QEC's joined-byte SHA256 is
+`47b8efb1716d17a6f9b5f0bfed8c05b0fb12d64d551f03dd4776c224fb70f937`
+and MD5 is `85af7df92669252ae5aed0f9e58360a6`. The preceding Pauli-recovery
+stage's missing-`react` refusal and the earlier `ac6e412b` refusal are historical
+evidence; the current fused stage was not retried against the unchanged incomplete
+machine. No system listing or VM verdict exists.
 
 The word policy intentionally truncates depth zero and depths greater than 32;
 its source error-budget obligation remains explicit. Resource counters sum

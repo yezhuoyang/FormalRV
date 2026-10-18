@@ -17,11 +17,15 @@ decrease from 19 to 18; the 76 static quarter sites in 13 bodies remain.
 The standard QEC compiler's existing `--opt reset-read` recognizes the
 transported reset ordering `measure X; conditional Z; H`. It emits the existing
 destructive X read, zero preparation and decode, retaining source outcomes for
-later feedback. The complete installed QPPM compiles with this option and
-`--opt fuse-hcxh` in 11.6413328 seconds, producing the installed 8,552,775-byte
-QEC with exit 0 and parser readback. Three reset applications have three proved
-separation obligations, and two H–CX–H sequences become CZ operations. The QEC
-carries requirements on 43 gadgets and 33 readable entry clauses. The QPPM's 76
+later feedback. The complete installed QPPM now compiles with this option,
+`--opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h` in 8.1014996 seconds,
+producing the installed 8,290,931-byte QEC with exit 0 and parser readback.
+The installed result is byte-identical to the initial scratch compilation.
+Reported CX26/CZ6/H4/reset6 selection events include allocation retries and are
+not executed gate counts; three reset applications have proved separation
+obligations. Existing CNOT, CZ and Hadamard lattice-surgery protocols replace
+recognized quarter sequences. File size is not a physical resource estimate.
+The QEC carries requirements on 43 gadgets and 33 readable entry clauses. The QPPM's 76
 static quarter sites and the QEC's 126 layout obligations remain. This protocol
 selection does not complete fast-block packing or supply the missing machine
 services. See [the compiler receipt](../../Reports/DirectCompiler.log).
@@ -139,7 +143,7 @@ open.
 | [Frame and helper tests](../../Reports/PSSPCTests.log) | Passes, including direct nonadjacent Pauli recovery, final/cumulative accounting, retained quantum-output frames and opaque-call boundaries; existing signed CCZ, coherent synthesis and allocator cases remain |
 | [Actual-source generation](../../Reports/PSSPCGeneration.log) | Complete parametric source transformed and parsed; 1,770,512 bytes, MD5 `156d99b0ab28d0c6351f10750bcb01b2`; unresolved operations retained |
 | [Exact QPPM regeneration](../../Reports/PSSPCCheck.log) | Passes on the current Pauli-recovery source: the shared stage reader confirms byte-identical generated QPPM |
-| [QEC generation and parser readback](../../Reports/PSSPCQec.log) | Passes with exit 0 in 11.6413328 seconds: 8,552,775 bytes, 48 source gadgets including the entry, 43 carrying requirements, 126 layout obligations and 33 readable entry clauses. Existing reset-read and fuse-hcxh produce three reset applications with three proved separation obligations and two CZ fusions. Independent second QEC regeneration is previous-checkpoint evidence. Seven unique rich source-predicate projection gaps and the conditional/AutoCCZ L4/L5 proof boundary remain |
+| [QEC generation and parser readback](../../Reports/PSSPCQec.log) | Passes with exit 0 in 8.1014996 seconds: 8,290,931 bytes, 48 source gadgets including the entry, 43 carrying requirements, 126 layout obligations and 33 readable entry clauses. Existing Clifford fusions report CX26/CZ6/H4/reset6 selection events including retries; three reset applications have three proved separation obligations. Installed and scratch compilation results are byte-identical through the shared reader. Seven unique rich source-predicate projection gaps and the conditional/AutoCCZ L4/L5 proof boundary remain |
 | [Entry-contract tests](../../Reports/EntryContractTests.log) | Both allocation paths preserve exact expanded System IR and resource totals on preparation, record overwrite, parity, nested placement and zero/one/multiple loop trips; invalid contract scopes are refused |
 | [Public-input probe and historical negative control](../../Reports/PublicRequires.log) | Six public or derived inputs gave 61 holds, zero failures and 256 undecidable conditions on the earlier QEC identified in the probe receipt; this probe was not rerun on the installed Pauli-recovery stage. The previous checkpoint's control changed only `bits` to 2047 and failed two carried requirements |
 | [Historical System lowering](../../Reports/PSSPCSystemRefusal.log) | Direct `qec_sys_staged` at `ac6e412b` refused the published machine declaration because `react` was missing, before point admission or scheduling. That machine declaration is unchanged; [validation](../../Reports/Validation.md) records subsequent preflight runs. No system listing or VM verdict exists |
@@ -182,7 +186,7 @@ From the repository root, after building the named OCaml executables:
 beverland_psspc_cases.exe
 prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --materialize-boundaries --scoped-synthesis --external-ccz -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json
 prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --materialize-boundaries --scoped-synthesis --external-ccz --check -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json
-prepare_qec.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --code surface --distance 13 --requires --entry-contract --opt reset-read --opt fuse-hcxh -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec
+prepare_qec.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --code surface --distance 13 --requires --entry-contract --opt reset-read --opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec
 check_qec_requires.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec --inputs FormalRV/Audit/Beverland2022/Resource/Inputs/PublicKnown.inputs
 main.exe lower FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC --machine FormalRV/Audit/Beverland2022/Resource/Inputs/paper_ns_e4.machine --check
 ```

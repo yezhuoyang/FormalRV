@@ -807,3 +807,35 @@ Raw System output: S/BeverlandPauliFrameSystem.log
 The exact Pauli recovery combines actual QROM/powerProduct corrections and reduces repeated-pass work; it does not reduce the 76-quarter inventory across 13 bodies. Final-pass events are 76 absorbed, 64 materialized, 12 eliminated; cumulative accepted-pass events are 90/76/14. There are 18 region exits, 2 call boundaries and 1 unresolved symbolic separation. These are transformation events, not executed RSA costs.
 Existing focused harness: exit 0, 51708 checks; exact stdout copied to PSSPCTests.log.
 The public partial machine is unchanged. No missing algorithm or machine inputs were invented; this is not complete PSSPC packing or a full-stack resource verdict.
+
+
+2026-10-18 — Complete-source existing Clifford fusion passes
+Working directory: C:/Users/yezhu/.codex/worktrees/audit-logical-checkpoint/FormalRV
+Executable: compiler/_scratch/audit-continuation-20261017/native_build/default/bin/prepare_qec.exe
+Executable SHA256: 9C6D04EED177D9CB1503CD001C480C67855551D3EAF23EEC59FE91CAFEDDBA79
+No executable rebuild, source change, new syntax, machine binding or compiler implementation was required.
+
+Command: compiler/_scratch/audit-continuation-20261017/native_build/default/bin/prepare_qec.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --code surface --distance 13 --requires --entry-contract --opt reset-read --opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h -o compiler/_scratch/audit-continuation-20261017/BeverlandExistingFusions.qec
+Scratch compilation: exit 0; elapsed 6.9672661 seconds.
+Raw output: compiler/_scratch/audit-continuation-20261017/BeverlandExistingFusions.log
+
+Installed with the same command, changing only -o to FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec
+Installation: exit 0; elapsed 8.1014996 seconds.
+Raw output: FormalRV/Audit/Beverland2022/Resource/Reports/PSSPCQec.log
+Both prepare_qec invocations parse the complete emitted text before the existing artifact writer installs it.
+Shared read_program comparison: installed joined text equals scratch joined text exactly.
+Joined installed/scratch QEC UTF-8 bytes: 8290931
+Joined installed/scratch QEC MD5: 85af7df92669252ae5aed0f9e58360a6
+Joined installed/scratch QEC SHA256: 47b8efb1716d17a6f9b5f0bfed8c05b0fb12d64d551f03dd4776c224fb70f937
+The preceding installed stage was 8552775 bytes; file-size difference is not a physical resource estimate.
+QPPM unchanged: 1770512 bytes; MD5 156d99b0ab28d0c6351f10750bcb01b2.
+
+Current compiler summary:
+48 source gadgets; 43 carrying requires; 33 readable entry clauses; 126 open layout obligations.
+Fused (pass chain): cx 26, cz 6, h 4, reset-read 6.
+Raw fusion counters include allocation retries; they are not unique sites or executed gate counts.
+Reset-read: 3 applications; all 3 separation obligations proved.
+The unchanged logical QPPM retains 76 data-quarter sites in 13 bodies.
+
+Scope: existing lattice-surgery protocols replace recognized quarter sequences in the complete program. This does not establish complete PSSPC Clifford elimination, two-tile packing, source correctness, physical error rates, a sampled paper schedule or resource-VM admission.
+No System/missing-react preflight or public-input probe was repeated for this fused stage. Earlier refusals and partial probes above remain historical evidence. Published algorithm and machine inputs remain unfilled; no complete System listing or VM verdict exists.

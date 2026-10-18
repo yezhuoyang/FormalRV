@@ -8,7 +8,7 @@
 - [SystemRefusal.log](SystemRefusal.log): production refusal of missing machine inputs.
 - [PublicRequires.log](PublicRequires.log): 2026-10-18 partial-input contract probe;
   six public or derived inputs were supplied. Exit 3, 61 conditions hold and 256
-  remain undecidable. The earlier wrong-size negative control is labeled historical. This checks retained QEC conditions, not missing source conditions
+  remain undecidable. This probe and the earlier wrong-size negative control are historical; neither was rerun on the current fused QEC. This checks retained QEC conditions, not missing source conditions
   or a complete paper instance.
 - [SourceEffectsTests.log](SourceEffectsTests.log): shared allocator regressions
   for literal disjoint preparations, unknown/overlapping writes and inherited
@@ -23,4 +23,4 @@
 - [DirectCompiler.log](DirectCompiler.log): actual full-source QEC and System-stage attempts; no full-paper VM verdict.
 - [PSSPC.json](PSSPC.json): current OCaml-generated partial PSSPC diagnostics.
 - [PSSPCQec.log](PSSPCQec.log): current complete-source QEC generation, including outstanding layout obligations.
-- [PSSPCSystemRefusal.log](PSSPCSystemRefusal.log): direct System compilation of the current generated stage refuses missing `react`.
+- [PSSPCSystemRefusal.log](PSSPCSystemRefusal.log): historical `ac6e412b` direct System refusal of missing `react`; the later Pauli-recovery stage's refusal is in `DirectCompiler.log`. The current fused QEC was not sent through the unchanged machine preflight again.

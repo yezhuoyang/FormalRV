@@ -450,7 +450,7 @@ let authored_graph_test () =
        List.exists(fun s->has s "1 source measurements, 2 exact residue arms")log))
     [Qec_lowering.R1 "native source selector test";Qec_lowering.Chain];
   let inherited_calls=ref 0 in
-  Local_plan.with_measurement_provider (fun _ _ _ -> incr inherited_calls;None) (fun () ->
+  Local_plan.with_measurement_provider (fun _ _ _ ~source_store:_ -> incr inherited_calls;None) (fun () ->
     (match native_run Qec_lowering.Chain [SPart paired_w.part;SSystem paired_w.system] Fun.id with
      | _ -> check "symbolic dispatch refuses an incomplete residue catalog" false
      | exception Surgery_generator.Refused why ->
@@ -458,13 +458,47 @@ let authored_graph_test () =
     ignore(Qec_lowering.compile_with Qec_lowering.Chain paired native_source);
     check "native provider hook is restored after refusal" (!inherited_calls>0));
   check "native source-binding policy is restored after lowering" (not(Local_plan.uses_source_bindings()));
+  (* Actual private source leaves have a decoded-band binding, unlike anonymous
+     compiler measurements. Their logical ports and outcomes follow loop pitch. *)
+  let private_source=Qppm_parse.parse_file (String.concat "\n" [
+    "gadget privateRead(n):";"  for 0 <= i < n:";
+    "    prepare |Y+> -> anc[i]";"    measure X anc[i] -> m[i]";
+    "    when m[i]:";"      frame Z q[0]";
+    "program[q: 4, c: 0]:";"  privateRead(2)";""]) in
+  let private_source={private_source with Qppm_ast.codes_decl=[paired]} in
+  List.iter(fun lowering ->
+    let result,log=native_run ~source:private_source lowering native_decls Fun.id in
+    let file=result.Rules1.file in
+    let rec statements=function Stmt s->[s]|Seq(a,b)->statements a @ statements b
+      |ForRange(_,_,_,b)|Guard(_,b)->statements b|_->[] in
+    let ss=List.concat_map(fun(g:gadget)->statements g.gbody)file.gadgets in
+    check "private logical-port readout selects one fixed graph without residue dispatch"
+      (List.exists(fun s->has s "1 source measurements, 0 exact residue arms, 1 fixed singleton sites")log &&
+       (Qec_print.count_file file).merges=0);
+    check "private readout correction consumes the one-bit decoded outcome"
+      (List.exists(function CondFrame([SelBits(CRec,b,_)],_)->
+        Gexpr.fold(Gexpr.Sub(b.hi,b.lo))=Gexpr.Lit 1|_->false)ss &&
+       not(List.exists(function StoreSrc _->true|_->false)ss));
+    check "loop relocation keeps the private graph target and slot together"
+      (List.exists(function Surgery {products=[[x]];blocks=[(fam,patch)];_}->
+        fam="LogicalAncilla" && x.lfam=fam && Gexpr.fold x.patch=Gexpr.fold patch &&
+        List.exists(fun v->String.starts_with ~prefix:"i" v || String.starts_with ~prefix:"map" v)
+          (Code_layout.free_vars [] patch)
+        |_->false)ss);
+    let roundtrip=Qec_text_input.parse(Qec_print.render file) in
+    (match Qec_operand_families.validate roundtrip,Qec_scalar_scope.validate roundtrip,
+      Qec_surgery_certificate.validate roundtrip with
+     | Ok (),Ok (),Ok ()->()
+     | a,b,c->List.iter(function Error why->Printf.printf "private graph admission: %s\n" why|Ok ()->())[a;b;c];
+         check "private graph passes existing admissions after readback" false))
+    [Qec_lowering.R1 "native private readout test";Qec_lowering.Chain];
   (* A source measurement at an explicit kept destination may use a provider;
      the anonymous internal M[0] measurement manifest must never invoke it. *)
   let f={lfam="LogicData";patch=Gexpr.Lit 0;logical=Gexpr.Mod(Gexpr.Var "q",Gexpr.Lit 2);
     lkind=Qppm_ast.X;bound_depth=0;lsel=None} in
   let p=Local_plan.measurement_protocol ~code:paired ~commuting:true [f] in
   let invoked=ref 0 in
-  Local_plan.with_measurement_provider (fun _ _ _ -> incr invoked;None) (fun () ->
+  Local_plan.with_measurement_provider (fun _ _ _ ~source_store:_ -> incr invoked;None) (fun () ->
     ignore(Local_plan.place_measurement ~start:{syndrome=Gexpr.Lit 0;physical=Gexpr.Lit 0;records=Gexpr.Lit 0;logical=Gexpr.Lit 0;source=Gexpr.Lit 0} ~block_name:"internal"
       ~destination:{Qppm_ast.creg=Qppm_ast.M;cidx=Gexpr.Lit 0} p));
   check "synthetic internal measurement cannot select the source provider" (!invoked=0);
@@ -492,6 +526,18 @@ let authored_graph_test () =
      List.exists(function Stmt(CondFrame([SelSrc(Qppm_ast.C,Gexpr.Lit 7)],_))->true|_->false)items);
   check "native graph record census includes syndrome and split outcomes"
     ((totals_of shifted).t_bits=Gexpr.Lit 35);
+  let port depth={(List.hd target) with lfam="LogicalAncilla";patch=Gexpr.Lit 3;bound_depth=depth} in
+  let port_body depth=seq_all(Surgery_windows_pass.gwindow_body ~shape ~wname:"PortRelocated"
+    ~target:[port depth] ~blocks:["LogicalAncilla",Gexpr.Lit 3] ~rounds:(Gexpr.Lit 3)
+    ~sanc:one ~chk:checks ~syn ~sout:one ~rd) in
+  List.iter(fun depth->
+    let moved=shift_lanc (Gexpr.Lit 10) 1 (port_body depth) in
+    let expected=if depth>1 then Gexpr.Add(Gexpr.Lit 10,Gexpr.Lit 3) else Gexpr.Lit 3 in
+    let ss=Surgery_windows_pass.flatten moved in
+    check "logical-port surgery target, slot and split share the producer depth"
+      (List.exists(function Stmt(Surgery {products=[[x]];blocks=[(_,patch)];_})->
+        x.patch=expected && patch=expected|_->false)ss &&
+       List.exists(function Stmt(SplitSurgery([[x]],_,_,_))->x.patch=expected|_->false)ss)) [0;2];
   let old={lo=Gexpr.Lit 4;hi=Gexpr.Lit 6} and moved={lo=Gexpr.Lit 20;hi=Gexpr.Lit 21} in
   let untouched={lo=Gexpr.Lit 30;hi=Gexpr.Lit 31} in
   let factor={lfam="LogicData";patch=Gexpr.Lit 0;logical=Gexpr.Lit 0;lkind=Qppm_ast.X;

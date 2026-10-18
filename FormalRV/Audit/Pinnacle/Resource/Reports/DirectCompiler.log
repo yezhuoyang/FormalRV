@@ -5688,3 +5688,108 @@ Pinnacle selector geometry facts: facts=15 binders=3 lower=true upper=true famil
 Pinnacle selector complete hook: facts=76 binders=3 lower=true upper=true family=true
 
 Focused selector resolution passes with both15geometry and76complete-hook facts;39existing layout refusal controls pass. Complete banked program remains open.
+
+
+2026-10-18 — Private logical-ancilla graph readouts in the complete source
+{
+  "command": "compiler/_build_audit_fullstack_20261018/default/bin/prepare_qec.exe FormalRV/Audit/Pinnacle/Pinnacle.qppm --code PinnacleGB254 --distance 16 --codes-from FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes --requires --entry-contract --opt synth-rotations --opt merge-windows -o compiler/_scratch/audit-continuation-20261017/PinnaclePrivatePlan254.qec",
+  "exit_code": 0,
+  "elapsed_seconds": 298.3449255,
+  "binary_sha256": "9550597504A69FAC0D36FCB5474CCCB496414DB65C5577A6E71F34469C48DECF",
+  "joined_utf8_bytes": 53966266,
+  "md5": "7595d9214af82aa780fd4fdbb911ddcf",
+  "sha256": "9bdb63b2b7e74227c8244e2e2d26c41a2eee094fbd79004eb853f78af81cc229",
+  "native_sites": 942,
+  "residue_arms": 714,
+  "fixed_singleton_sites": 891,
+  "postpass_additional_sites": 0,
+  "serial_merges": 889,
+  "layout_obligations": 580,
+  "source_gadgets": 54,
+  "gadgets_with_requires": 48,
+  "surgery_admission": {
+    "exit_code": 0,
+    "elapsed_seconds": 13.3931622
+  },
+  "surgery_declarations": 56
+}
+Raw output: compiler/_scratch/audit-continuation-20261017/PinnaclePrivatePlan254.log
+Certificate output: compiler/_scratch/audit-continuation-20261017/PinnaclePrivatePlan254Certificate.log
+The 891 fixed sites include the65 previously handled by the top-level graph postpass; those are not counted again. Exact catalog reuse, private one-bit result bindings and scoped slot/product/split relocation use existing syntax. Single-family GB254 diagnostic only; not the paper memory/processing layout, complete physical protocol coverage or full-System resource verdict. Layout-only caching changes were made after this binary snapshot and do not run on this single-family invocation.
+
+Actual unchanged cxCascade full-stack component:
+Command: compiler/_build_audit_fullstack_20261018/default/analysis/system_sensitivity/pinnacle_code_cases.exe --cascade-source FormalRV/Audit/Pinnacle/Pinnacle.qppm --emit-readout-sys compiler/_scratch/audit-continuation-20261017/PinnaclePrivateCascade.sysprog
+Exit0; elapsed5.7671818s. Raw output: compiler/_scratch/audit-continuation-20261017/PinnaclePrivateCascade.log
+Caller cxCascade(2,1,0,1,14), q28/c0; symbolic original helper retained. Three private X singleton sites share one283-row graph extraction unit; three canonical joint merges remain with their source commutation condition. QEC82048bytes MD5 1f796d396602f58d7ac32631b43e37f4. C5 905proved/0open; L3 19proved/0open over15decodebands; C4 11units; C6 89segments and8476spanends; noC1fallback/capacity residual.
+{
+  "command": "compiler\\_scratch\\audit-continuation-20261017\\vm_build\\default\\resource_vm.exe compiler\\_scratch\\audit-continuation-20261017\\PinnaclePrivateCascade.sysprog --json --validate-resources --require-specs --provenance",
+  "working_directory": "C:\\Users\\yezhu\\.codex\\worktrees\\audit-logical-checkpoint\\FormalRV",
+  "exit_code": 0,
+  "elapsed_seconds": 0.5498615,
+  "vm_sha256": "259211B617607D28CA594C5D78CEBB9EA40992D3C0F22FB6B6261E4C463BF136",
+  "sysprog_sha256": "A4BD27CFE331653C89F2F67918609C9CB8EE6127CFA826DF73CFE17AEAD7CD2A",
+  "stdout": "compiler\\_scratch\\audit-continuation-20261017\\PinnaclePrivateCascadeVM.json",
+  "stderr": "compiler\\_scratch\\audit-continuation-20261017\\PinnaclePrivateCascadeVM.stderr.log"
+}
+
+{
+  "status": "RESOURCE_VALIDATED",
+  "full_resource_validation": true,
+  "allocation_lifetimes": "checked_compositionally",
+  "peak_qubits_upper_bound": 1073,
+  "runtime_upper_bound_ns": 8508500,
+  "protocol_findings": {
+    "complete": true,
+    "gate_without_route": {
+      "count": 0,
+      "first_line": null,
+      "bound": "upper",
+      "first": null
+    },
+    "read_before_decode": {
+      "count": 0,
+      "first_line": null,
+      "bound": "upper",
+      "registers": {},
+      "first": null
+    },
+    "read_unwritten": {
+      "count": 0,
+      "first_line": null,
+      "bound": "upper",
+      "registers": {},
+      "first": null
+    },
+    "syndrome_never_decoded": {
+      "count": 0,
+      "first_line": null,
+      "bound": "upper",
+      "syndrome_bits_written": 84064,
+      "syndrome_bits_decoded": 84064,
+      "first": null
+    },
+    "record_overwrite": {
+      "count": 0,
+      "first_line": null,
+      "bound": "frame_sum",
+      "first": null
+    },
+    "record_rewritten_before_read": {
+      "count": 0,
+      "first_line": null,
+      "bound": "frame_sum",
+      "pairs_not_compared": 0,
+      "first": null
+    },
+    "would_refuse_require_specs": null,
+    "comment_lines": {
+      "count": 0,
+      "first_line": null
+    },
+    "untracked_ports": 0,
+    "scope": "Report only: rules this VM does not enforce; nothing here refuses and no other field depends on it. count: record bits, or gate executions; first_line: the least line of a counted finding. first: the first item of that line, null at count 0: line, unit (the gadget holding the line, or program), statement (the listing line without its time stamp, at most 240 bytes), callee (when the statement is a call); register, address, bits (the first offending cells in the listing's operand syntax reg[lo:hi], as the frame that counts them holds them: numbers at program scope, a loop's binder and a gadget's formals inside a body; for a gate its operands and qubits); operand (the statement's own clause that names the cells, as written); via (for cells of a statement inside a gadget that are counted at program scope: the program statement they came through, with its callee); port (for cells of a call's or loop's port: the whole port); inside (another statement the cells originate at, when the VM keeps it). bound exact: the program has no loop, guard, case or call and was compared cell by cell. gate_without_route (C4's rule of the staged compiler, on each frame's own statements): a two-qubit gate with no route statement of its frame that holds every operand, is complete by the gate's start and was not ended by a later route, allocation or release of one of its qubits or by a child that uses one; a frame's count times its calls and trips, guards as taken, the larger of alternatives; bound upper for this rule (a containment not shown counts); the compiler's local-rounds exemption is not applied. read_unwritten: cells a statement reads for which no write complete by the read is found among the other statements and children of its frame, nor of any enclosing frame up to the program; a loop's reads leave as the hull over its trips unless an earlier trip writes them. read_before_decode: the same for a value read (parity, frame update, guard) and a decode or a parity's output. Both bound upper under two conventions of this VM: a producer under a guard or in a case arm counts as run, and a producer port that is a hull (a loop whose trips leave gaps, a group of more than 4096 pieces) counts for all its cells; a cell written again keeps an earlier decode's credit. syndrome_never_decoded: cells of a syndrome write for which no decode input whose read is not before the write's completion is found among the other statements and children of its frame, nor of any enclosing frame up to the program (a loop's pending writes leave as the hull over its trips unless a later trip decodes them); bound upper under the same two conventions, a decode in place of a producer; a cell decoded and written again is counted. syndrome_bits_written, syndrome_bits_decoded: the syndrome bits that statements write and that decodes read, per execution (guards as taken, the larger of alternatives). record_overwrite: record bits outside source registers written by two statements or children of one frame (same address shape), or again by a later trip of a loop (stride below width), summed over walked frames times calls and trips (bound frame_sum: not a bound). record_rewritten_before_read: record bits (of source registers too) that are read (a value read or a decode's input) after something written LATER in the program has written the same cells again, so that the read sees that value and not the one the program had written before it. In a frame: the read's cells that a write (for a value read also a decode) of a later statement or child holds, of the same address shape and issued by the read's last time (the refusing checks make it complete by the first); not the cells that a statement before the reader produces in full after that producer is complete. In a loop whose trips have a period: per read port of the body the bits that later trips' write ports of the same address shape and stride have written again by the read's first time, over the trips that have such a later trip. Summed over walked frames times calls and trips (bound frame_sum: a child's port is a hull of cells with one time window, a child's read port counts its cells once whatever the number of reads behind it, and a guard counts as taken; writes and decodes are compared apart, so a later owner's write is not hidden by an earlier owner's decode that completes after it. Cells of different address shapes are not compared: pairs_not_compared counts the pairs of a read and a group of producers of another shape that the bounds do not show apart, in every frame walked, and above 0 the count may miss reads. By default the count is a rule (RECORD_REWRITTEN; --no-record-order only counts) and those pairs are decided: under an obligation checked where a gadget's formals are numbers, or by cutting the loops whose indices tell the shapes apart). would_refuse_require_specs: the first refusal the checks of --require-specs reach in this run, or null. comment_lines: lines of the listing holding #. untracked_ports above 0: record ports dropped where a site could not be moved or compared; the record counts may then miss reads. Null counts: the walk did not complete, or --bounds-only."
+  },
+  "scope": "Resource admission for the printed schedule: physical register bounds, compositional allocation/release identities, exclusive qubit use, machine capacities, and gadget/program upper budgets. Factory internals are the authored service contract. Conservative loop/call envelopes and all-taken guards. Does not certify quantum semantics, classical record causality/SSA, declarative protocol interfaces, lower bounds, or optimality."
+}
+Fixture-only assumptions: existing10000qubit machine; maintenance none; factory_y output254qubits,workspace2,latency500ns,gates1,decoders1,classical8bits/us,routing2qubits/us. Machine magic_state_latency_ns135000 remains. No paper machine input was supplied or changed. The VM validates resource bounds under these authored service assumptions, not factory internals, quantum semantics, noisy decoding, the mixed-bank assignment or the full paper.
+Focused surgery_windows regressions pass both lowerers, one-bit private result binding, source-store exclusion, inherited-depth relocation and parse/admission. Mixed-code layout suite passes39 refusal controls after exact site memo reuse. Duplication guard passes10 categories; audit-layout check passes4 older roots/61stored receipts without re-executing their VM runs.

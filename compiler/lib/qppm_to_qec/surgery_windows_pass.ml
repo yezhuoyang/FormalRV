@@ -1034,61 +1034,74 @@ let native_graph_lowerer ~catalog:(codes,declarations) lower =
         Hashtbl.add alternatives key shapes; shapes in
   fun ~quiet ->
     let emitted=Hashtbl.create 16 and next=ref 0 in
-    let provide (p:Local_plan.measurement_protocol) block_name (dst:Qppm_ast.csite) =
+    let provide (p:Local_plan.measurement_protocol) block_name (dst:Qppm_ast.csite) ~source_store =
       match p.target with
-      | [f] when f.lfam <> "LogicalAncilla" && f.lsel=None &&
-                 List.mem f.lkind [Qppm_ast.X;Qppm_ast.Z] && List.mem dst.creg !Rules1.store_regs ->
-          (match List.assoc_opt f.lfam p.codes,fold_ f.logical with
-           | Some code,Mod(_,Lit k) when k=code.Code.k && k>1 && has_authored_graph env code.name ->
-               if p.phase<>None then failwith "native graph readout: phased parent extraction is unsupported";
-               let declared=List.find_opt (fun (c:Code.block) -> c.name=code.name) codes in
-               if declared<>Some code then failwith "native graph readout: native code differs from its provider catalog";
-               let ss=shapes code f.lkind in
-               let rounds=match lit p.rounds with Some n when n>0 -> n
-                 | _ -> failwith "native graph readout: rounds must be a positive literal" in
-               let resources : Resource_frame.t =
-                 {syndrome=Lit(List.fold_left (fun n s -> max n (checked_mul rounds s.rows)) 0 ss);
-                  physical=Lit(List.fold_left (fun n s -> max n (checked_add s.anc s.rows)) 0 ss);
-                  records=Lit(List.fold_left (fun n s -> max n (checked_add 1 s.anc)) 0 ss);
-                  logical=Lit 0;source=Lit 0} in
-               incr next;
-               let id= !next in
-               let name=block_name ^ "NativeGraph" ^ string_of_int id in
-               let body ~(start:Resource_frame.t) ~depth =
-                 let branch j sh =
-                   let target=[{f with logical=Lit j;lsel=None}] in
-                   let sanc=Local_plan.band start.physical (Lit sh.anc) in
-                   let chk=Local_plan.band sanc.hi (Lit sh.rows) in
-                   let syn=Local_plan.band start.syndrome (Lit(checked_mul rounds sh.rows)) in
-                   let sout=Local_plan.band start.records (Lit 1) in
-                   let rd=Local_plan.band sout.hi (Lit sh.anc) in
-                   let wname=name ^ "Arm" ^ string_of_int j in
-                   Hashtbl.replace emitted wname id;
-                   let body=seq(gwindow_body ~shape:sh ~wname ~target ~blocks:[f.lfam,f.patch]
-                       ~rounds:p.rounds ~sanc ~chk ~syn ~sout ~rd @
-                     [Stmt(StoreSrc(dst.creg,fold_(of_gexpr dst.cidx),SelBits(CRec,sout,depth)))]) in
-                   (* Source parsers reserve rv_: neither a source formal nor a
-                      source loop binder can capture this unused arm binder. *)
-                   ForRange("rv_nativeGraphChoice" ^ string_of_int id ^ "_" ^ string_of_int j,
-                     Lit 0,fold_(idx_equal f.logical (Lit j)),body) in
-                 seq(List.mapi branch ss) in
-               Some {Local_plan.resources;body}
+      | [f] when f.lsel=None && List.mem f.lkind [Qppm_ast.X;Qppm_ast.Z] ->
+          (match List.assoc_opt f.lfam p.codes with
+           | Some code when has_authored_graph env code.name ->
+               let choices = match fold_ f.logical with
+                 | Lit j when f.lfam="LogicalAncilla" && j>=0 && j<code.Code.k ->
+                     Some(false,[j,gshape env [code,[f.lkind,j]]])
+                 | Mod(_,Lit k) when f.lfam<>"LogicalAncilla" && source_store && k=code.Code.k && k>1 ->
+                     Some(true,List.mapi(fun j sh->j,sh)(shapes code f.lkind))
+                 | _ -> None in
+               Option.map (fun (dispatch,ss) ->
+                 if p.phase<>None then failwith "native graph readout: phased parent extraction is unsupported";
+                 let declared=List.find_opt (fun (c:Code.block) -> c.name=code.name) codes in
+                 if declared<>Some code then failwith "native graph readout: native code differs from its provider catalog";
+                 let rounds=match lit p.rounds with Some n when n>0 -> n
+                   | _ -> failwith "native graph readout: rounds must be a positive literal" in
+                 let resources : Resource_frame.t =
+                   {syndrome=Lit(List.fold_left (fun n (_,s) -> max n (checked_mul rounds s.rows)) 0 ss);
+                    physical=Lit(List.fold_left (fun n (_,s) -> max n (checked_add s.anc s.rows)) 0 ss);
+                    records=Lit(List.fold_left (fun n (_,s) -> max n (checked_add 1 s.anc)) 0 ss);
+                    logical=Lit 0;source=Lit 0} in
+                 incr next;
+                 let id= !next in
+                 let name=block_name ^ "NativeGraph" ^ string_of_int id in
+                 let output (start:Resource_frame.t)=Local_plan.band start.records (Lit 1) in
+                 let binding ~(start:Resource_frame.t) ~depth =
+                   if source_store then SelSrc(dst.creg,fold_(of_gexpr dst.cidx))
+                   else SelBits(CRec,output start,depth) in
+                 let body ~(start:Resource_frame.t) ~depth =
+                   let branch (j,sh) =
+                     let target=[{f with logical=Lit j;lsel=None}] in
+                     let sanc=Local_plan.band start.physical (Lit sh.anc) in
+                     let chk=Local_plan.band sanc.hi (Lit sh.rows) in
+                     let syn=Local_plan.band start.syndrome (Lit(checked_mul rounds sh.rows)) in
+                     let sout=output start in
+                     let rd=Local_plan.band sout.hi (Lit sh.anc) in
+                     let wname=name ^ "Arm" ^ string_of_int j in
+                     Hashtbl.replace emitted wname (id,dispatch);
+                     let store=if source_store then
+                       [Stmt(StoreSrc(dst.creg,fold_(of_gexpr dst.cidx),SelBits(CRec,sout,depth)))] else [] in
+                     let body=seq(gwindow_body ~shape:sh ~wname ~target ~blocks:[f.lfam,f.patch]
+                         ~rounds:p.rounds ~sanc ~chk ~syn ~sout ~rd @ store) in
+                     if not dispatch then body else
+                     (* Source parsers reserve rv_: source names cannot capture
+                        this unused arm binder. Private literal readouts need no arm. *)
+                     ForRange("rv_nativeGraphChoice" ^ string_of_int id ^ "_" ^ string_of_int j,
+                       Lit 0,fold_(idx_equal f.logical (Lit j)),body) in
+                   seq(List.map branch ss) in
+                 {Local_plan.resources;body;binding}) choices
            | _ -> None)
       | _ -> None in
     let lowered=Local_plan.with_measurement_provider provide (fun () -> lower ~quiet) in
     (* Native lowering may retry as it discovers kept source registers. Count
        only the selected bodies that survive in the final emitted file. *)
-    let sites=Hashtbl.create 16 and arms=ref 0 in
+    let sites=Hashtbl.create 16 and fixed=Hashtbl.create 16 and arms=ref 0 in
     let rec count = function
       | Stmt(Surgery s) -> (match Hashtbl.find_opt emitted s.wname with
-          | Some id -> incr arms;Hashtbl.replace sites id () | None -> ())
+          | Some (id,dispatch) -> Hashtbl.replace sites id ();
+              if dispatch then incr arms else Hashtbl.replace fixed id ()
+          | None -> ())
       | Seq(a,b) -> count a;count b
       | ForRange(_,_,_,b) | Guard(_,b) -> count b
       | _ -> () in
     count lowered.Rules1.file.body;
     List.iter (fun (g:gadget) -> count g.gbody) lowered.file.gadgets;
-    lowered,[Printf.sprintf "native graph readouts: %d source measurements, %d exact residue arms; native allocation, source stores and source loops retained"
-       (Hashtbl.length sites) !arms]
+    lowered,[Printf.sprintf "native graph readouts: %d source measurements, %d exact residue arms, %d fixed singleton sites; native allocation, result bindings and source loops retained"
+       (Hashtbl.length sites) !arms (Hashtbl.length fixed)]
 
 (* ── the pass over a file ─────────────────────────────────────────────────────────────────────────────── *)
 

@@ -3,6 +3,43 @@
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
 
+The existing actual-source harness now also selects the unchanged `cxCascade`
+helper with `--cascade-source FormalRV/Audit/Pinnacle/Pinnacle.qppm`. Its
+diagnostic caller is `cxCascade(2,1,0,1,14)` with `q=28`, `c=0`: two disjoint
+GB254 data blocks, not the paper's mixed memory/processing layout. The source
+body and symbolic loop are retained, and its readable precondition is carried
+with the existing entry dimension binding `dim=28`. Three private X readouts
+select the exact single-slot graph provider; three joint measurements remain
+serial canonical merges. Those joint measurements retain the existing
+commuting-required source side condition. No multi-slot graph admission is
+claimed.
+
+This run emits 82,048 QEC bytes, MD5 `1f796d396602f58d7ac32631b43e37f4`, and
+passes the existing surgery admission. Its three graph sites reuse one
+283-row extraction unit, rather than emitting 849 distinct checked rows.
+System proves 905 allocation separations and 19 decode-readiness obligations
+over 15 decode bands, with none open; C4 checks 11 units, C6 checks 89 scheduled
+segments and 8,476 span ends, and C1 reports no fallback or qubit-bound
+violation. The round helper exports syndrome records for its caller to decode.
+The independent VM returns `RESOURCE_VALIDATED` with full resource validation,
+required contracts and compositional allocation: **1,073 physical qubits** and
+**8,508,500 ns** as upper bounds. All record/routing diagnostics are zero,
+including uncompared record pairs and untracked ports.
+
+The cascade run uses the existing 10,000-qubit fixture machine plus a test-only
+`factory_y` contract: 254 output qubits, two workspace qubits, 500 ns minimum
+latency, one gate and one decoder, 8 bits/us classical bandwidth and 2 qubits/us
+routing bandwidth. The non-width service values reuse the existing entry
+contract regression fixture; 254 is the actual encoded-block width. The
+machine's 135,000 ns magic-state hold remains in force. These values are not
+published Pinnacle services or a model of its resident shared engine. The
+listing explicitly declares `maintenance none`. It is 636,460 bytes, MD5
+`7dbc715805f2f603df4751bca2816058`; the compiler harness takes 5.7671818 seconds
+and the independent VM 0.5498615 seconds. Exact commands and binary/listing
+hashes are retained in [DirectCompiler.log](DirectCompiler.log). This is a
+full-stack component result under explicit test services, not a whole-paper
+resource result or a quantum/noisy-decoder correctness proof.
+
 The actual parsed `mzDescending` helper now reaches System through the shared
 compiler with all fourteen GB254 residue protocols. Its complete symbolic loop,
 source outcome stores and outcome-conditioned resets are retained. The existing
@@ -56,9 +93,14 @@ existing `Cases`, sharing the maximum workspace. Both lowering paths pass the
 focused surgery tests, ordinary measurement-manifest tests and incomplete
 catalog/synthetic-record refusal controls. The actual helper rerun takes
 6.4679612 seconds through System, then 1.0312085 seconds in the independent VM.
-The helper resource bounds above are unchanged. No new syntax or machine inputs
-are introduced; this does not extend the graph provider to logical ancillas,
-selected measurements or arbitrary multi-factor products.
+The helper resource bounds above are unchanged. No new syntax or paper machine
+inputs are introduced. The subsequent private-singleton extension uses the
+same planner for literal logical-ancilla X/Z targets and ordinary one-bit
+private outcome bindings. Both lowerers pass the focused source-result,
+readback-admission and logical-port relocation tests, including unchanged
+inherited ports. Anonymous internal measurements, selected targets, symbolic
+logical-ancilla indices and arbitrary multi-factor products remain outside
+this extension.
 
 The complete-source run at `31f32476` passes with **51 native measurement
 sites and 714 exact residue arms**, up from 8 sites and 112 arms at the previous
@@ -290,7 +332,7 @@ input snapshot.
 | Actual Jones physical helper | Complete installed helper: 32 Y resets, 72 measurements, 85 Pauli frames and 73 source-record guards. GB254 exits normally after 104 measurement protocols, 38,818 C2 physical rows, C4 routing/lifetimes/bounds and P5 allocation. GB510 completed the same assertions with 74,995 rows, then was interrupted during optional scratch-text rendering; no normal-exit/export claim for that run. Both use an explicit three-block test placement, parent codespace inputs, ideal decoding and four independent preloaded T cells; no engine, paper layout, timing or VM result |
 | Physical scheduling | Complete component units schedule with a labeled test machine; this is not the paper's machine or full workload |
 | Complete symbolic data-readout loop | The actual retained program call to `mzDescending` lowers without sampling its loop. All 14 GB254 logical residues have checked templates (3,962 C2 rows); symbolic block addresses, C destinations and outcome-conditioned X reset are preserved, and all dispatch arms pass C4/P5. The caller must supply layout, record bounds, codespace inputs and ideal decoding; no full-paper placement or VM result |
-| Full paper QEC/System/VM chain | Open; the complete diagnostic QEC mixes 51 native measurement sites/714 residue arms and 65 authored graph sites with 1,715 residual serial merges and is not promoted as the paper's complete implementation. No paper-faithful full `.qec`, `.sysprog` or VM verdict |
+| Full paper QEC/System/VM chain | Open; the complete diagnostic QEC contains 942 native measurement sites (714 residue arms and 891 fixed singleton sites), with 889 residual serial merges and is not promoted as the paper's complete implementation. No paper-faithful full `.qec`, `.sysprog` or VM verdict |
 
 The current joint build receipt is retained in [Beverland2022/Resource/Reports/LeanBuild.log](../../../Beverland2022/Resource/Reports/LeanBuild.log).
 
