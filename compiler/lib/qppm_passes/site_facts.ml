@@ -8,6 +8,7 @@
 
      F.lo <= p        p <= F.hi        p + q <= F.hi        (F a family; p, q formals added together
                                                            in a wire or its bounded endpoint)
+     endpoint + 1 <= F.hi                                 (declared globals and at least one formal)
 
    SOUNDNESS.  A candidate is kept only if it is proved at every reachable call site, under the
    caller's own facts and the trip facts of the loops around the site; the gadget body runs only
@@ -63,7 +64,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
       | None | Some [] -> ()
       | Some ss ->
           (* Keep single-base candidates tied to actual wires. Bounded endpoints
-             only propose additional pairs: base+i with i<n exposes base+(n-1).
+             propose pairs and upper bounds: base+i with i<n exposes base+(n-1).
              These are guesses, still proved at EVERY site below; an endpoint
              never supplies a fact by itself. Reuse the footprint's binder
              elimination and omit endpoints whose expressions are unsupported. *)
@@ -73,21 +74,32 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
           let wires = List.map fst accesses in
           let endpoints = List.filter_map (fun (w, binders) ->
             if binders=[] then None else
-            try Option.map Code_layout.plain (Code_layout.term_of ~binders w)
+            try Option.map (fun term -> Code_layout.plain term,
+              List.map (fun (v,_,_) -> v) binders) (Code_layout.term_of ~binders w)
             with Refused _ -> None) accesses in
+          let upper_endpoints = List.sort_uniq compare (List.filter_map (fun (endpoint, locals) ->
+            try
+              let e=fold(Add(endpoint,Lit 1)) in
+              let names=List.sort_uniq compare (Qppm_scope.expr [] e) in
+              if not(List.exists (fun name -> List.mem name g.gparams) names) ||
+                 List.exists (fun name -> List.mem name locals || Code_layout.is_fresh name ||
+                   not(List.mem name g.gparams || List.mem name file.params)) names then None
+              else Some(e,List.filter (fun name -> not(List.mem name g.gparams)) names)
+            with Refused _ | Match_failure _ -> None) endpoints) in
           let bases e = List.filter (fun p -> additive p e) g.gparams in
           let singles = List.sort_uniq compare (List.concat_map bases wires) in
-          if singles = [] then () else begin
+          if singles = [] && upper_endpoints = [] then () else begin
             let pairs = List.sort_uniq compare (List.concat_map (fun e ->
               let b = bases e in
-              List.concat_map (fun p -> List.filter_map (fun q -> if p < q then Some (p, q) else None) b) b) (wires @ endpoints)) in
+              List.concat_map (fun p -> List.filter_map (fun q -> if p < q then Some (p, q) else None) b) b) (wires @ List.map fst endpoints)) in
             let candidates =
               List.concat_map (fun (f : Code_layout.family) ->
                 (if fold f.lo = Lit 0 then [] else List.map (fun p -> `Lo (f, p)) singles)
                 @ List.map (fun p -> `Hi1 (f, p)) singles
                 @ List.map (fun p -> `Hi1s (f, p)) singles
                 @ List.map (fun (p, q) -> `Hi2 (f, p, q)) pairs
-                @ List.map (fun (p, q) -> `Hi2s (f, p, q)) pairs) fs in
+                @ List.map (fun (p, q) -> `Hi2s (f, p, q)) pairs
+                @ List.map (fun (e, globals) -> `HiEndpoint (f, e, globals)) upper_endpoints) fs in
             let value p actuals = List.assoc p (List.combine g.gparams actuals) in
             let holds cand =
               List.for_all (fun (ctx, actuals, binders) ->
@@ -108,7 +120,19 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                         (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true w f.hi)
                   | `Hi2 ((f : Code_layout.family), p, q) ->
                       Code_layout.by_trip_facts ~binders (Add (value p actuals, value q actuals))
-                        (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true w f.hi))) ss in
+                        (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true w f.hi)
+                  | `HiEndpoint ((f : Code_layout.family), e, globals) ->
+                      (* A caller local must not reinterpret an ambient read.
+                         Admission already checks call scope; keep this guard
+                         for callers of the fact analysis itself as well. *)
+                      let caller_formals=Option.fold ~none:[] ~some:(fun name ->
+                        (Hashtbl.find tb.D.gadgets name).gparams) ctx in
+                      let locals=caller_formals @ List.map(fun (v,_,_)->v)binders in
+                      if List.exists (fun name -> List.mem name locals) globals then false else
+                      (try Code_layout.by_trip_facts ~binders
+                        (subst_idx (List.combine g.gparams actuals) e)
+                        (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true w f.hi)
+                       with Refused _ | Match_failure _ -> false))) ss in
             let kept = List.filter_map (fun cand ->
               if not (holds cand) then None else
               Some (match cand with
@@ -116,7 +140,8 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                 | `Hi1 (f, p) -> (Var p, f.Code_layout.hi)
                 | `Hi1s (f, p) -> (Add (Var p, Lit 1), f.Code_layout.hi)
                 | `Hi2s (f, p, q) -> (Add (Add (Var p, Var q), Lit 1), f.Code_layout.hi)
-                | `Hi2 (f, p, q) -> (Add (Var p, Var q), f.Code_layout.hi))) candidates in
+                | `Hi2 (f, p, q) -> (Add (Var p, Var q), f.Code_layout.hi)
+                | `HiEndpoint (f, e, _) -> (e, f.Code_layout.hi))) candidates in
             if kept <> [] then Hashtbl.replace table g.gname kept
           end);
       if Sys.getenv_opt "FORMALRV_SITE_FACTS_LOG" = Some "1" then

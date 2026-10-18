@@ -473,6 +473,34 @@ Processor steane d=3 wires=[2,3)
   refused_with "endpoint candidates must hold at every incompatible reachable site" "cannot establish a single code family"
     (fun () -> ignore (Lower_passes.compile ~layout:clone_layout surface
       (cascade_src "  cascade(2, 0, 4) @ id()\n  cascade(2, 4, 0) @ id()\n")));
+  let global_span = "gadget globalSpan(count):\n  for 0 <= i < count:\n    measure Z data[n+i] -> c[0]\n" in
+  let global_src extra body = site_src (global_span ^ extra ^
+    "program[q: top, c: 1]:\n" ^ body) in
+  let global_endpoint = fold(Add(Add(Var "n",Sub(Var "count",Lit 1)),Lit 1)),Var "top" in
+  with_requires "spec program:\n  requires n + 2 <= top\n" (fun () ->
+    let src=global_src "" "  globalSpan(2) @ id()\n" in
+    Site_facts.compute facts_layout src;
+    check "global bank base plus trip-only formal yields a proved endpoint fact"
+      (List.mem global_endpoint (Site_facts.facts_of "globalSpan"));
+    let lowered=Lower_passes.compile ~layout:facts_layout surface src in
+    let families=List.concat_map (fun (g : Qec_ast.gadget) ->
+      if g.gname<>"globalSpan" then [] else List.map(fun (f : lfactor)->f.lfam)
+        (List.concat_map Qec_operand_families.factors (statements g.gbody))) lowered.Rules1.file.gadgets in
+    check "a global bank span lowers without inventing a local base formal"
+      (lowered.Rules1.refusals=[] && lowered.unresolved=[] && drops_lost lowered.drops=0 &&
+       List.sort_uniq compare families=["Cold"]);
+    let invalid=global_src "" "  globalSpan(2) @ id()\n  globalSpan(3) @ id()\n" in
+    Site_facts.compute facts_layout invalid;
+    check "one unproved call removes the global endpoint candidate"
+      (not(List.mem global_endpoint (Site_facts.facts_of "globalSpan")));
+    refused_with "a global endpoint must hold at every call" "cannot establish a single code family"
+      (fun () -> ignore(Lower_passes.compile ~layout:facts_layout surface invalid));
+    List.iter(fun (extra,body) ->
+      Site_facts.compute facts_layout (global_src extra body);
+      check "standalone endpoint discovery refuses a caller-shadowed global"
+        (not(List.mem global_endpoint (Site_facts.facts_of "globalSpan"))))
+      ["gadget outer(n):\n  globalSpan(2) @ id()\n", "  outer(0) @ id()\n";
+       "", "  for 0 <= n < 2:\n    globalSpan(2) @ id()\n"]);
   check "no stale facts after the tests" (!Code_layout.facts = [] && !Code_layout.requires_source None = []);
   (* ── 2026-10-02: unproved layout obligations as executable `requires` conjuncts ── *)
   let has_clause (g : gadget) text = List.exists (fun c -> Requires.clause_text c = text) g.grequires in

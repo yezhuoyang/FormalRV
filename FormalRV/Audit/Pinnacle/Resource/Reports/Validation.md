@@ -14,14 +14,25 @@ single-family diagnostic below, and that diagnostic does not establish the
 paper's separate banks.
 
 The existing call-site analysis now reuses bounded footprint endpoints to propose
-base-plus-loop-length bounds that were absent from its candidate set. It still
+base-plus-loop-length bounds and exact upper endpoints with global bases. It still
 requires the existing inequality prover to establish each bound at every reachable
 call. The focused multi-code test passes, including correct mixed-bank loops and
-refusals for overruns or incompatible calls (37 refusal controls in the existing
-suite). This compiler improvement alone does not establish whole-source admission.
+refusals for overruns, incompatible calls and caller-shadowed globals (38 refusal
+controls in the existing suite). Endpoint discovery excludes undeclared names and
+residual loop names and preserves natural subtraction. This compiler improvement alone does not establish whole-source admission.
 
-The standard OCaml `prepare_qec` compiler has now processed the complete
-installed Pinnacle QPPM source with the actual `PinnacleGB254 [[254,14,16]]`
+The complete-source retry at `700d81af` uses the same GB254 bank layout,
+`--specialize w1=7 --requires --entry-contract --opt synth-rotations`, and
+`--opt clone-by-value`. It reaches 91 gadgets before family analysis but exits
+1 without a QEC artifact. The refusal advances from `cBase+i` to the processing
+target `pnR+i` in `cxCascade__tBase_e4d7e13`. The loop-bound analysis retains
+three call-site facts for this clone instead of two. Its candidate pairs still
+exclude the global base `pnR` combined with the formal trip length, so this run
+does not establish the complete cascade or banked-program admission. The
+[compiler receipt](DirectCompiler.log) records this latest outcome.
+
+The earlier standard OCaml `prepare_qec` run processed the complete
+installed Pinnacle QPPM source in a single family with the actual `PinnacleGB254 [[254,14,16]]`
 catalog and `--requires --entry-contract --opt synth-rotations`. It emits a
 40,947,470-byte QEC file with 54 gadgets: the original 48, one entry wrapper
 and five rotation items. Parser readback passes and the process exits 0.

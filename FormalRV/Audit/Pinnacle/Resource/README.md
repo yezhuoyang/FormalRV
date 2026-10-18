@@ -2,8 +2,8 @@
 
 [Paper guide](../README.md) · [Current validation](Reports/Validation.md) · [Initial equation report](Reports/FirstMilestone.md)
 
-The standard OCaml compiler now lowers the complete installed Pinnacle QPPM
-source with its entry contract and rotation-synthesis items, using the actual
+The standard OCaml compiler lowers the complete installed Pinnacle QPPM
+source in a single family with its entry contract and rotation-synthesis items, using the actual
 `PinnacleGB254 [[254,14,16]]` declarations. The 40,947,470-byte QEC output
 contains 54 gadgets: the original 48, one entry wrapper and five rotation
 items. Parser readback succeeds and the process exits 0. The [direct compiler
@@ -11,11 +11,15 @@ receipt](Reports/DirectCompiler.log) records the invocation and outcome.
 This uses the existing `--requires --entry-contract --opt synth-rotations`
 path and the declarations-only code catalog, without changing the source.
 
-A subsequent attempt with the source-grounded [memory/processing layout](Inputs/README.md)
-and public `w1=7` exits 1 before emitting QEC. The shared `cxCascade` helper
-has control operands in different banks at different call sites; the compiler
-cannot resolve its generic control address. This is a concrete compiler placement
-limitation, retained in the same receipt, rather than an admitted banked execution.
+The latest complete-source attempt at `700d81af` uses the source-grounded
+[memory/processing layout](Inputs/README.md), public `w1=7`, the same entry and
+synthesis options, and `--opt clone-by-value`. It reaches 91 gadgets before
+family analysis but exits 1 without QEC. The refusal advances from the generic
+control address `cBase+i` to the processing target `pnR+i` in
+`cxCascade__tBase_e4d7e13`. Loop-bound inference retains three call-site facts
+for this clone, up from two, but its candidate pairs still omit a global base
+plus a formal trip length. The cascade and complete banked execution remain
+unadmitted; the earlier single-family output is still only a generic diagnostic.
 
 The wrapper carries 59 readable program clauses. It binds semantic `dim` to
 `pnTop + (pnTop + pnRecords)`, the parsed QPPM `q+c` logical contract width;

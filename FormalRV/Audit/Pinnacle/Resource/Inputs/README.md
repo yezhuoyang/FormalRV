@@ -39,6 +39,15 @@ call in `pnLoop1`: it could not establish a single family for
 the source equations, but compiler admission must also preserve each call's
 bank information: this shared helper serves both memory-to-processing and
 processing-only calls. See the [direct compiler receipt](../Reports/DirectCompiler.log).
+
+At `700d81af`, the full-source retry adds `--opt clone-by-value` to the same
+layout, `w1=7`, `--requires`, entry-contract and synthesis options. It reaches
+91 gadgets before family analysis, then exits 1 without QEC at the processing
+target `pnR+i` in `cxCascade__tBase_e4d7e13`. Loop-bound inference now retains
+three call-site facts for that clone instead of two; global-base-plus-formal-length
+endpoints are still absent from its candidate pairs. This advances the observed
+refusal but does not admit the complete cascade or the banked program.
+
 This input does not supply
 physical addresses, memory-port measurements or transfers, resident engine
 allocation, ancilla lifetimes, a machine contract or a VM result. In particular,
