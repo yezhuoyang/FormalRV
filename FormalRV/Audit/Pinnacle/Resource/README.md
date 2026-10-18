@@ -11,15 +11,16 @@ receipt](Reports/DirectCompiler.log) records the invocation and outcome.
 This uses the existing `--requires --entry-contract --opt synth-rotations`
 path and the declarations-only code catalog, without changing the source.
 
-The latest complete-source attempt at `700d81af` uses the source-grounded
+The latest complete-source attempt at `219d11c7` uses the source-grounded
 [memory/processing layout](Inputs/README.md), public `w1=7`, the same entry and
 synthesis options, and `--opt clone-by-value`. It reaches 91 gadgets before
-family analysis but exits 1 without QEC. The refusal advances from the generic
-control address `cBase+i` to the processing target `pnR+i` in
-`cxCascade__tBase_e4d7e13`. Loop-bound inference retains three call-site facts
-for this clone, up from two, but its candidate pairs still omit a global base
-plus a formal trip length. The cascade and complete banked execution remain
-unadmitted; the earlier single-family output is still only a generic diagnostic.
+family analysis but exits 1 without QEC. Exact endpoint inference retains five
+call-site facts for `cxCascade__tBase_e4d7e13`, up from three at `700d81af`.
+The refusal moves past the earlier `cBase+i` and `pnR+i` operands to a compact
+register-selector expression in `pnLoop1`. Resolving that symbolic selector
+is the next observed compiler boundary; this does not establish support for
+the entire cascade or banked program. The earlier single-family output remains
+only a generic diagnostic.
 
 The wrapper carries 59 readable program clauses. It binds semantic `dim` to
 `pnTop + (pnTop + pnRecords)`, the parsed QPPM `q+c` logical contract width;

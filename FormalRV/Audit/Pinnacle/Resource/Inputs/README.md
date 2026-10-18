@@ -43,10 +43,11 @@ processing-only calls. See the [direct compiler receipt](../Reports/DirectCompil
 At `700d81af`, the full-source retry adds `--opt clone-by-value` to the same
 layout, `w1=7`, `--requires`, entry-contract and synthesis options. It reaches
 91 gadgets before family analysis, then exits 1 without QEC at the processing
-target `pnR+i` in `cxCascade__tBase_e4d7e13`. Loop-bound inference now retains
-three call-site facts for that clone instead of two; global-base-plus-formal-length
-endpoints are still absent from its candidate pairs. This advances the observed
-refusal but does not admit the complete cascade or the banked program.
+target `pnR+i` in `cxCascade__tBase_e4d7e13`, with three retained call-site facts.
+The `219d11c7` retry of that same command uses exact endpoint inference and
+retains five facts for this clone. It advances past both earlier cascade
+operands to a compact register-selector expression in `pnLoop1`, but still
+exits 1 without QEC. The complete cascade and banked program are not admitted.
 
 This input does not supply
 physical addresses, memory-port measurements or transfers, resident engine

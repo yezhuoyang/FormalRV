@@ -21,15 +21,29 @@ refusals for overruns, incompatible calls and caller-shadowed globals (38 refusa
 controls in the existing suite). Endpoint discovery excludes undeclared names and
 residual loop names and preserves natural subtraction. This compiler improvement alone does not establish whole-source admission.
 
-The complete-source retry at `700d81af` uses the same GB254 bank layout,
+The complete-source retry at `219d11c7` uses the same GB254 bank layout,
 `--specialize w1=7 --requires --entry-contract --opt synth-rotations`, and
 `--opt clone-by-value`. It reaches 91 gadgets before family analysis but exits
-1 without a QEC artifact. The refusal advances from `cBase+i` to the processing
-target `pnR+i` in `cxCascade__tBase_e4d7e13`. The loop-bound analysis retains
-three call-site facts for this clone instead of two. Its candidate pairs still
-exclude the global base `pnR` combined with the formal trip length, so this run
-does not establish the complete cascade or banked-program admission. The
-[compiler receipt](DirectCompiler.log) records this latest outcome.
+1 without a QEC artifact. Exact endpoint inference retains five call-site facts
+for `cxCascade__tBase_e4d7e13`, compared with three in the `700d81af` run that
+refused its processing target `pnR+i`. The latest refusal moves past both that
+operand and the earlier `cBase+i` to a compact register-selector expression in
+`pnLoop1`. Its symbolic family resolution is the next observed compiler
+boundary; neither the entire cascade nor the banked program is established.
+The [compiler receipt](DirectCompiler.log) records the outcome; the raw log is
+`compiler/_scratch/audit-continuation-20261017/PinnacleBankEndpoints254.log`.
+
+Inspection localizes the next failure to division folding in the shared
+`compiler/lib/expr/gexpr.ml`. In the reported selector, both `7/denominator`
+and `13/denominator` have denominator `14 + (D - 1 - i)` over natural indices;
+they therefore contribute zero, reducing this particular address to
+`pnA + (D - 1 - i)`. The current folder handles literal/literal division and
+division by one; no existing preparation option performs this lower-bound
+simplification. This observation is not a completed compiler change or a claim
+that every selector is handled. The code map marks the shared file in flight
+(the recorded claim names its `BoundedIndexMemo` section); the repository's
+path-ownership rule requires coordination before editing it. No duplicate
+paper-specific simplifier or source-stage rewrite was introduced.
 
 The earlier standard OCaml `prepare_qec` run processed the complete
 installed Pinnacle QPPM source in a single family with the actual `PinnacleGB254 [[254,14,16]]`
