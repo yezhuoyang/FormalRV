@@ -793,9 +793,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
             (List.find_opt (fun (u : unit_) -> u.uname = name) units) in
         List.map (fun (u : unit_) ->
           let run () =
-            let before = !Sysc_opt.distance_cuts in
+            let before = !Sysc_opt.distance_cuts + !Sysc_opt.depth_cuts in
             let body = Sysc_opt.distance_loops callee u.ubody in
-            if !Sysc_opt.distance_cuts > before then
+            if !Sysc_opt.distance_cuts + !Sysc_opt.depth_cuts > before then
               Sysc_opt.distance_units := u.uname :: !Sysc_opt.distance_units;
             { u with ubody = body } in
           match Hashtbl.find_opt Sysc_expand.unit_requires u.uname with
@@ -807,9 +807,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                 (fun () -> Sysc_lin.with_facts ~ge ~ne run)) units)
     else units in
   if List.mem "distance-loops" opts then
-    Printf.eprintf "[sysc] distance-loops: %d nests cut, %d calls of an empty walk written at its first empty index, %d cuts not taken (a proof or the work census disagreed)
+    Printf.eprintf "[sysc] distance-loops: %d nests cut, %d loops cut at the depth their walks are empty, %d calls of an empty walk written at its first empty index, %d cuts not taken (a proof or the work census disagreed)
 %!"
-      !Sysc_opt.distance_cuts !Sysc_opt.distance_empty_calls !Sysc_opt.distance_refused;
+      !Sysc_opt.distance_cuts !Sysc_opt.depth_cuts !Sysc_opt.distance_empty_calls
+      (!Sysc_opt.distance_refused + !Sysc_opt.depth_refused);
   (* optional: a loop of one call printed as ranges of its index (after distance-loops, which
      gives a callee the forms the ranges separate).  The points are found at the parameter
      point, in a unit whose formals have one value each over its call sites; they decide the

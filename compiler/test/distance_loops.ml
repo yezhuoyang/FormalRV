@@ -134,4 +134,46 @@ let () =
   same "a unit that is not a word walk gives no distance" (nest ~g:"plain" ());
   same "an inner loop whose bound is not the outer index plus a constant stays" (nest ~hi:(Mul (Lit 2, Var "i")) ());
   same "an inner loop that does not read the outer index stays" (nest ~hi:(Var "n") ());
-  print_endline "ok   distance loops: the nest is cut at the last distance with a word; same operations in the same order at n = 0..9; far calls at the first empty index; a nest over a window; controls"
+  (* The depth form: a loop whose walks are called at its own index plus a literal, the
+     semi-classical inverse QFT over the depths of its rotations, `for 1 <= d < j % m + 1:
+     walk(d + 2, base + j - d)` (Jacinto2026's and Zhou2025's readout).  tA is empty from 5 on, so
+     the depths from 3 on are empty walks. *)
+  let depth ?(g = "walkA") ?(lo = Lit 1) ?(arg = Add (Var "d", Lit 2)) ?(hi = Add (Mod (Var "j", Var "m"), Lit 1)) () =
+    For ("j", Lit 0, Var "n",
+         seq_all [ For ("d", lo, hi, Call (g, [ arg; Add (Var "base", Sub (Var "j", Var "d")) ]))
+                 ; Op (G1 ("H", QD (Add (Var "base", Var "j")))) ]) in
+  let inner (p : prog) = match p with
+    | For (_, _, _, b) -> List.filter_map (function For (_, lo, hi, b) -> Some (fold lo, fold hi, b) | _ -> None) (items b)
+    | _ -> [] in
+  let d0 = depth () in
+  let dc = cut d0 in
+  check "one loop is cut at the depth its walks are empty"
+    (!Sysc_opt.depth_cuts = 1 && !Sysc_opt.depth_refused = 0 && !Sysc_opt.distance_cuts = 0 && !Sysc_opt.distance_empty_calls = 1);
+  (match inner dc with
+   | [ (Lit 1, (Sub (h, Sub (h', Lit 3)) as m), near); (m', hi, far) ] when h = h' && m' = m ->
+       (* the listing's census joins two ranges that meet at min(H, literal), lo <= m <= hi proved
+          without a context (Sysc_listing.range_pair) *)
+       check "near and far meet at min(hi, 3), in order" (Sysc_prove.geq m (Lit 1) && Sysc_prove.geq hi m);
+       check "a near call reads the depth" (List.sort_uniq compare (args_of near) = [ "d + 2" ]);
+       check "a far call reads the first empty index" (List.sort_uniq compare (args_of far) = [ "5" ])
+   | _ -> failwith "distance loops: a near loop from 1 to min(hi, 3) and a far loop from there expected");
+  let dw = depth ~lo:(Var "a") () in
+  let dwc = cut dw in
+  check "a symbolic lower bound (no literal meeting point) is left" (dwc = dw && !Sysc_opt.depth_cuts = 0 && !Sysc_opt.depth_refused = 1);
+  for n = 0 to 9 do for m = 1 to 7 do for a = 0 to 4 do
+    let env = [ ("m", m); ("a", a) ] in
+    let calls0, ops0 = run ~env d0 n and calls1, ops1 = run ~env dc n in
+    let callsw0, opsw0 = run ~env dw n and callsw1, opsw1 = run ~env dwc n in
+    check (Printf.sprintf "the cut depth loop runs the same operations at n = %d, m = %d" n m)
+      (ops0 = ops1 && List.length calls0 = List.length calls1);
+    check (Printf.sprintf "so does the one from a = %d at n = %d, m = %d" a n m)
+      (opsw0 = opsw1 && List.length callsw0 = List.length callsw1)
+  done done done;
+  check "the depth loop makes far calls at n = 9, m = 7" (List.length (fst (run ~env:[ ("m", 7); ("a", 0) ] d0 9)) > 9);
+  let same_depth label p =
+    let r = cut p in
+    check label (r = p && !Sysc_opt.depth_cuts = 0) in
+  same_depth "a table whose last entry is not zero has no empty depth" (depth ~g:"walkFull" ());
+  same_depth "a walk not called at the index plus a literal stays" (depth ~arg:(Mul (Lit 2, Var "d")) ());
+  same_depth "a loop that ends before its first empty depth stays" (depth ~hi:(Lit 3) ());
+  print_endline "ok   distance loops: the nest is cut at the last distance with a word; same operations in the same order at n = 0..9; far calls at the first empty index; a nest over a window; a loop cut at the depth its walks are empty; controls"

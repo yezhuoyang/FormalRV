@@ -600,12 +600,81 @@ let cut_inner ~(tag : string) (v : string) (lo : idx) (hi : idx) (d : int) (body
     then rename_groups (fun g -> if defines_group g body then g ^ tag else g) near_body else near_body in
   (For (v, lo, far_hi, body), For (v, Lit 0, Lit d, near_body))
 
+(* `distance-loops`, the depth form (2026-10-18).  A loop whose trips call word walks at its own
+   index plus a literal,
+
+     for lo <= v < hi:  B(v)          with a walk called at `v + c`
+
+   (a semi-classical inverse QFT written over the depths of its rotations, `Rz(q, d)` for
+   1 <= d < j % n + 1), is cut where every such call is empty.  With b = K - c the least index
+   from which the call `v + c` reaches its walk's first empty index K (the largest over the
+   calls) and B = max(lo, b), a literal:
+
+     for lo <= v < min(hi, B):  B(v)                                          near, as it was
+     for min(hi, B) <= v < hi:  B(v), each walk empty at every trip written at K      far
+
+   The two loops run the same trips in the same order for every hi, and meet at min(hi, B),
+   the bound by which the listing's census (L2, `Sysc_listing.range_pair`) joins two ranges of one
+   loop.  Every far trip has v >= B (where hi <= B the far loop is empty), so a call is rewritten
+   when its index is at least K over [B, hi).  In the far loop the calls no longer read the table
+   at an index that moves with the trip: its trips are alike, and its span is its trip count
+   times one trip.  Checked: each rewritten call's index (`empty_walks_at_first`: Sysc_lin and
+   Sysc_prove), at least one call rewritten, and the work census of the two loops equal to the
+   original's.  Counted in [depth_cuts]; a candidate not taken (B not a literal, a proof or the
+   census) in [depth_refused]. *)
+let depth_cuts = ref 0
+let depth_refused = ref 0
+
+(* The least index b from which every walk called at `v + c` is empty (b = K - c), over the
+   body's calls; None when it calls none so. *)
+let depth_bound callee (v : string) (body : prog) : int option =
+  let f = Sysc_lin.form_of in
+  fold_prog (fun acc -> function
+    | Call (g, args) ->
+        (match walk_of callee g with
+         | Some (k, zero_from) when k < List.length args ->
+             (match (try Some (Sysc_lin.fsub (f (List.nth args k)) (f (Var v))) with _ -> None) with
+              | Some ([], c) -> let b = zero_from - c in Some (match acc with Some x -> max x b | None -> b)
+              | _ -> acc)
+         | _ -> acc)
+    | _ -> acc) None body
+
+let cut_by_depth callee (v : string) (lo : idx) (hi : idx) (body : prog) : prog option =
+  let mentions e = List.mem v (expr_vars e) in
+  if mentions lo || mentions hi then None else
+  match depth_bound callee v body with
+  | None -> None
+  | Some b ->
+      let bb = fold (Add (lo, Sub (Lit b, lo))) in          (* max lo b *)
+      let near_hi = fold (Sub (hi, Sub (hi, bb))) in      (* min hi bb *)
+      (match bb, fold (Sub (hi, bb)) with
+       | _, Lit 0 -> None                                   (* the far loop has no trip *)
+       | Lit _, _ ->
+           let n = !depth_cuts + 1 in
+           let far_body = if defines body
+             then rename_groups (fun g -> if defines_group g body then Printf.sprintf "%s#depth%d" g n else g) body
+             else body in
+           let near = For (v, lo, near_hi, body) in
+           if not (same_census (For (v, lo, hi, body)) (seq_all [ near; For (v, near_hi, hi, far_body) ])) then
+             (incr depth_refused; None)
+           else
+             let fbody, rewritten = empty_walks_at_first callee v bb hi far_body in
+             if rewritten = 0 || keep_far () then (incr depth_refused; None)
+             else begin
+               incr depth_cuts;
+               distance_empty_calls := !distance_empty_calls + rewritten;
+               Some (seq_all [ near; For (v, near_hi, hi, fbody) ])
+             end
+       | _ -> incr depth_refused; None)
+
 let rec distance_loops (callee : string -> (string list * prog) option) (p : prog) : prog =
   match p with
   | Seq _ -> seq_all (List.rev (List.rev_map (distance_loops callee) (items p)))
   | For (t, olo, ohi, obody) ->
       let obody = distance_loops callee obody in
-      (match cut_by_distance callee t olo ohi obody with Some q -> q | None -> For (t, olo, ohi, obody))
+      (match cut_by_distance callee t olo ohi obody with
+       | Some q -> q
+       | None -> (match cut_by_depth callee t olo ohi obody with Some q -> q | None -> For (t, olo, ohi, obody)))
   | Guard (bs, body) -> Guard (bs, distance_loops callee body)
   | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, distance_loops callee a)) arms)
   | Skip | Op _ | Call _ | Def _ | IDef _ -> p
@@ -1018,6 +1087,8 @@ let reset () =
   presence_split_refused := 0;
   distance_cuts := 0;
   distance_refused := 0;
+  depth_cuts := 0;
+  depth_refused := 0;
   distance_empty_calls := 0;
   distance_units := [];
   range_cuts := 0;

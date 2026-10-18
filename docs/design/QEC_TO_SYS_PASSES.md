@@ -866,6 +866,36 @@ because the second loop's frame starts at an extent that is a product of truncat
 n: on textbook Shor C5 leaves 4 allocation separations of `qftInv` not proved (0 before; 3,389
 proved) and C6 leaves 1,090 overlapping loops unverified (574 before; 0 not proved in either).
 Neither is a refusal; exclusive use and lifetimes at the point are the VM's own checks, which pass.
+
+**The depth form (2026-10-18; general, part of `distance-loops`).** A semi-classical inverse QFT
+written over the depths of its rotations, `for 1 <= d < j % n + 1: when c[j - d]: Rz(q, d)`
+(Jacinto2026's and Zhou2025's readout; Beverland2022's `.qec` has one such loop), lowers to a loop
+whose trips call a word walk at its own index plus a literal, `walk(d + c)`, not at a distance to
+an outer index. Its far trips are empty walks as well, but the nest rule does not see them, and a
+reader of the listing sums the walk's table at an index that moves with the outer loops (the VM
+then cuts the window loop into single windows). `Sysc_opt.cut_by_depth` cuts such a loop at
+B = max(lo, K − c), K the walk's first empty index, when B is a literal:
+
+    for lo <= v < min(hi, B):  B(v)                        near, as it was
+    for min(hi, B) <= v < hi:  B(v) with walk(K, ...)      far
+
+- The two loops run the same trips in the same order for every hi. Every far trip has v >= B
+  (where hi <= B the far loop is empty), so a call is rewritten when `v + c >= K` is decided by
+  `Sysc_lin` and proved by `Sysc_prove` over [B, hi) (`empty_walks_at_first`, as for the nest).
+- The work census of the two loops equals the original's at sampled valuations; a candidate not
+  taken (B not a literal, a proof, the census) is counted with the cuts not taken.
+- L2: the loops meet at min(hi, B) = hi − (hi − B), the form by which `Sysc_listing.range_pair`
+  joins two ranges of one loop (as for `call-ranges`); with lo <= min(hi, B) <= hi proved there,
+  they are counted as the one loop of the demand.
+- A unit with a depth cut is recorded with the units of nest cuts, so that `call-ranges` may cut
+  a loop that calls it.
+- Test: `compiler/test/distance_loops.ml` runs a depth loop before and after the cut at n = 0..9,
+  m = 1..7 (same operations, same number of calls), checks the meeting bound L2 needs, and leaves
+  alone a table with no empty walk, a call not at the index plus a literal, a loop that ends before
+  its first empty depth and a symbolic lower bound.
+- Measured: Jacinto2026's two readout loops are cut (`[sysc] distance-loops: ... 2 loops cut at the
+  depth their walks are empty`). GE2021's readout is the nest form; no recorded listing has the
+  depth form, so none changes.
 The same bounds make C5 slower, since it falls back on its search where the prover does not separate
 two frames: 0.14 s to 2.3 s on textbook Shor (the whole compile 8 min 42 s to 9 min 54 s, the
 scheduler taking the rest), and 9 s to 204 s on the cut read loop of the Cain–Xu transform (that
