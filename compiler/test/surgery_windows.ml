@@ -316,6 +316,83 @@ let fixup_test ?(trips = 12) ?(complete = false) () =
 "
     trips (if complete then ", orbits completed by dummy products" else "")
 
+(* An authored cyclic support graph, imported without any workload. The extra
+   Steane check is the product of two declared Z checks, so it preserves the
+   code and closes the triangle on the logical X support {0,1,2}. *)
+let authored_graph_test () =
+  let open Qec_ast in
+  let code = { Code.steane with name = "CycleSteane";
+    stabs = Code.steane.stabs @ [Code.uniform Code.PZ [0;1;4;5]] } in
+  let w = Surgery_generator.generate ~name:"AuthoredCycle" code [[Qppm_ast.X,0]] in
+  let decls = [SPart w.part; SSystem w.system] in
+  let text = String.concat "\n" ("codes:" :: Qec_print.code_lines code @
+    List.concat_map Qec_print.surgery_decl_lines decls) ^ "\n" in
+  let codes, imported = Qec_text_input.parse_catalog text in
+  check "declarations-only catalog preserves code and graph rows" (codes = [code] && imported = decls);
+  let refuse_catalog label suffix =
+    match Qec_text_input.parse_catalog (text ^ suffix) with
+    | _ -> check label false
+    | exception Qec_text_input.Error _ -> () in
+  refuse_catalog "catalog rejects extraneous top-level content" "params hidden\n";
+  refuse_catalog "catalog does not drop canonical templates"
+    "  dropped = canonical_product base=CycleSteane factors=1 requires=unused\n";
+  let source ~in_gadget code letter =
+    let body = ["  measure " ^ letter ^ " q[0] -> m[0]";
+      "  when m[0]:"; "    frame X q[0]"] in
+    let lines = if in_gadget then ["gadget readOne():"] @ body @
+      ["program[q: 1, c: 1]:"; "  readOne()"; ""]
+      else ["program[q: 1, c: 1]:"] @ body @ [""] in
+    let f = Qppm_parse.parse_file (String.concat "\n" lines) in
+    {f with Qppm_ast.codes_decl = [code]} in
+  let run ?(in_gadget=true) code imported letter =
+    let lower ~quiet:_ = Qec_lowering.compile_with (Qec_lowering.R1 "authored graph test") code (source ~in_gadget code letter) in
+    let old = !(Optional_passes.merge_windows.cell) in
+    Optional_passes.merge_windows.cell := true;
+    Fun.protect ~finally:(fun () -> Optional_passes.merge_windows.cell := old)
+      (fun () -> Surgery_windows_pass.lower_with_windows ~lower ~syms:imported) in
+  let result, log = run code imported "X" in
+  let f = Qec_text_input.parse (Qec_print.render result.Rules1.file) in
+  check "authored provider survives complete QEC readback" (f.fsurgery = decls);
+  check "the exact authored product replaces its serial merge" ((Qec_print.count_file f).merges = 0);
+  let has text part = let n = String.length part in
+    let rec go i = i+n <= String.length text && (String.sub text i n = part || go (i+1)) in go 0 in
+  check "coverage reports one exact authored graph site" (List.exists (fun s -> has s "1 exact authored graph sites; 0 serial") log);
+  (match Qec_operand_families.validate f, Qec_scalar_scope.validate f, Qec_surgery_certificate.validate f with
+   | Ok (), Ok (), Ok () -> ()
+   | a,b,c -> List.iter (function Error why -> Printf.printf "authored graph admission: %s\n" why | Ok () -> ()) [a;b;c];
+       check "full authored graph QEC is admitted" false);
+  let graph = Option.get (Qec_surgery_certificate.graph_of_part codes w.part) in
+  let shape = Surgery_windows_pass.gshape (Surgery_windows_pass.genv f) [code,[Qppm_ast.X,0]] in
+  check "provider reserves cycle rows in addition to base and vertex rows"
+    (Array.length graph.gd_cycles = 1 && shape.sys = w.system.sname &&
+     shape.rows = Array.length graph.gd_base + Array.length graph.gd_new + Array.length graph.gd_cycles);
+  let unmatched, log = run code imported "Z" in
+  check "uncovered catalog product stays serial with an explicit refusal"
+    ((Qec_print.count_file unmatched.file).merges = 1 && List.exists (fun s -> has s "generic replacement refused") log);
+  let generic, _ = run code [] "Z" in
+  check "codes without authored graph providers retain generic lowering"
+    ((Qec_print.count_file generic.file).merges = 0);
+  (* Two interleaved copies supply a real order-two symmetry as well as an
+     authored graph. That symmetry must not bypass exact-provider selection. *)
+  let copy bit (row:Code.oper) = {row with sites=List.map (fun (q,p) -> 2*q+bit,p) row.sites} in
+  let paired = {code with name="CyclePairs"; n=2*code.n; k=2*code.k;
+    stabs=List.concat_map (fun row -> [copy 0 row;copy 1 row]) code.stabs;
+    log_x=List.concat_map (fun row -> [copy 0 row;copy 1 row]) code.log_x;
+    log_z=List.concat_map (fun row -> [copy 0 row;copy 1 row]) code.log_z} in
+  let paired_w = Surgery_generator.generate ~name:"AuthoredPairs" paired [[Qppm_ast.X,0]] in
+  let sym = {yname="exchange";ycode=paired.name;yorder=2;ystride=1} in
+  Qec_surgery_certificate.check_symmetry [paired] sym;
+  let paired_result, paired_log = run ~in_gadget:false paired [SSym sym;SPart paired_w.part;SSystem paired_w.system] "X" in
+  check ("an admitted symmetry cannot bypass an authored graph provider: " ^ String.concat "; " paired_log)
+    ((Qec_print.count_file paired_result.file).merges=0 &&
+     List.exists (fun s -> has s "1 exact authored graph sites; 0 serial") paired_log);
+  (match Qec_surgery_certificate.validate paired_result.file with
+   | Ok () -> () | Error m -> check ("combined symmetry/provider output is admitted: " ^ m) false);
+  (match Surgery_windows_pass.append_declarations decls [SPart {w.part with psites=w.part.psites+1}] with
+   | _ -> check "conflicting catalog declarations are refused" false
+   | exception Failure m -> check "conflicting catalog declarations name the conflict" (has m "conflicting surgery part"));
+  Printf.printf "surgery windows: declarations-only graph catalog, exact provider and full row reservation, readback admission, unmatched-product refusal and generic fallback passed\n"
+
 let () =
   let shapes = [ { Surgery_windows.k = 1480; ell = 91; nfree = 16 }; { k = 37; ell = 4; nfree = 8 };
                  { k = 20; ell = 3; nfree = 4 } ] in
@@ -347,4 +424,5 @@ let () =
   two_body_test "Z";
   two_body_test "X";
   fixup_test ();
-  fixup_test ~trips:4 ~complete:true ()
+  fixup_test ~trips:4 ~complete:true ();
+  authored_graph_test ()

@@ -2264,9 +2264,10 @@ let band_len = function
 
    A window `SYS W = surgery P.. on B.. with ancilla[..) -> c[..)` binds the system's slots to blocks; its
    ancilla band (already allocated) holds every slot's part ancilla in slot order, then the bridges.  A slot's
-   rows in a round are the code's checks in declared order (a deformed check times Z on its ancilla site),
-   then the part's new checks (data site, X on its ancilla sites, X on every bridge that names it), so a
-   round measures rows = sum over slots of (checks + new checks) rows, slot after slot.
+   baseline rows in a round are the code's checks in declared order (a deformed check times Z on all
+   its declared ancilla sites), then the part's new checks (data site, X on its ancilla sites, X on every
+   bridge that names it).  The explicit larger check band selects the certified one-slot graph protocol:
+   its cycle rows follow the new checks, and its physical recovery replaces logical split frames.
 
    First form: the rounds are written in the unit (one fresh check qubit per row and round, as
    `check_circuit` writes a check); the per-part helpers of form B' are the scale step.
@@ -2323,10 +2324,11 @@ let slot_major_windows (slots : int) (rounds : idx) : bool =
 
 type window =
   { w_sys : Qec_ast.surgery_system
-  ; w_slots : window_slot array
+  ; mutable w_slots : window_slot array
   ; w_group : string; w_off : idx      (* the window band: group and offset *)
   ; w_parts : int                      (* the parts' ancilla; the bridges follow *)
-  ; w_anc : int; w_rows : int
+  ; w_anc : int; mutable w_rows : int
+  ; mutable w_graph : Qec_surgery_certificate.graph_descriptor option
   ; w_out : Qec_ast.band
   ; w_targets : Qec_ast.ltarget list   (* the statement's products, in outcome order *)
   ; mutable w_syn : (idx * Qec_ast.band) option   (* extracted: rounds, syndrome band *)
@@ -2370,6 +2372,34 @@ let find_window (e : env) (w : string) : window =
 
 (* per part name: the code's checks with the part's deforms (open_window), shared by every slot of the part *)
 let deformed_checks : (string, Code.oper array) Hashtbl.t = Hashtbl.create 8
+
+(* One registration path for the baseline and explicitly selected graph rounds.  C2 later
+   checks these same rows against the emitted circuit; declaration and index mistakes fail here. *)
+let register_window_unit (e : env) wname (part : Qec_ast.surgery_part)
+    ~n ~(base : Code.oper array) ~(news : Code.oper array) ~unit ~nb ~port =
+  let nrows = Array.length base + Array.length news in
+  (match Hashtbl.find_opt window_units unit with
+       | Some u when u.wu_rows <> nrows || u.wu_n <> n || u.wu_bridges <> nb ->
+           refuse "%s: window `%s`: round unit `%s` has two shapes" e.unit_name wname unit
+       | Some _ -> ()
+       | None ->
+           (* the unit's rows commute, as placed in it (pairs sharing a qubit): a deform or bridge site
+              on the wrong row or qubit shows here.  Rows of two slots share only bridge sites, where
+              both carry X, so the units' checks cover the window. *)
+           let at = Hashtbl.create 1024 in
+           let arr = Array.append base news in
+           Array.iteri (fun r (h : Code.oper) ->
+               let odd = Hashtbl.create 16 in
+               List.iter (fun (q, p) -> List.iter (fun (r', p') ->
+                   if p' <> p then Hashtbl.replace odd r' (not (Option.value ~default:false (Hashtbl.find_opt odd r'))))
+                   (Hashtbl.find_all at q)) h.Code.sites;
+               Hashtbl.iter (fun r' flip -> if flip then
+                   refuse "%s: window `%s`: rows %d and %d of part `%s` anticommute (a lowering or declaration error)"
+                     e.unit_name wname r' r part.Qec_ast.pname) odd;
+               List.iter (fun (q, p) -> Hashtbl.add at q (r, p)) h.Code.sites) arr;
+           Hashtbl.replace window_units unit
+             { wu_rows = nrows; wu_n = n; wu_pancilla = part.Qec_ast.pancilla; wu_bridges = nb; wu_port = port
+             ; wu_facts = [] })
 
 let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast.ltarget list)
     ~(blocks : (string * idx) list) ~(sanc : Qec_ast.band) ~(sout : Qec_ast.band) : prog =
@@ -2424,13 +2454,15 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
       let base = match Hashtbl.find_opt deformed_checks part.Qec_ast.pname with
         | Some b -> b
         | None ->
-            let deforms = Hashtbl.create 64 in
-            List.iter (function
-                | Qec_ast.PrDeform (j, k) -> if not (Hashtbl.mem deforms j) then Hashtbl.replace deforms j k
-                | _ -> ()) part.Qec_ast.prows;
-            let b = Array.of_list (List.mapi (fun i (h : Code.oper) -> match Hashtbl.find_opt deforms i with
-                | Some k -> { h with Code.sites = sorted (h.Code.sites @ [ (anc k, Code.PZ) ]) }
-                | None -> h) code.Code.stabs) in
+            let pairs = List.filter_map (function Qec_ast.PrDeform (j, k) -> Some (j, k) | _ -> None)
+                part.Qec_ast.prows in
+            let deforms =
+              try Surgery_algebra.group_deformations ~checks:(List.length code.Code.stabs)
+                  ~ancilla:part.Qec_ast.pancilla pairs
+              with Invalid_argument m -> refuse "%s: window `%s`: %s" e.unit_name wname m in
+            let b = Array.of_list (List.mapi (fun i (h : Code.oper) ->
+                { h with Code.sites = sorted (h.Code.sites @ List.map (fun k -> (anc k, Code.PZ)) deforms.(i)) })
+                code.Code.stabs) in
             Hashtbl.replace deformed_checks part.Qec_ast.pname b; b in
       let news = List.map2 (fun (neg, site, ancs) (_, js) ->
           { Code.negative = neg
@@ -2445,28 +2477,7 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
           if js = [] then None else Some (Printf.sprintf "_n%db%s" i (String.concat "b" (List.map string_of_int js)))) pattern) in
       let unit = Printf.sprintf "surgeryRound_%s%s%s" part.Qec_ast.pname (if port then "_port" else "") shape in
       let nb = List.length !bsites in
-      (match Hashtbl.find_opt window_units unit with
-       | Some u when u.wu_rows <> nrows || u.wu_n <> n || u.wu_bridges <> nb ->
-           refuse "%s: window `%s`: round unit `%s` has two shapes" e.unit_name wname unit
-       | Some _ -> ()
-       | None ->
-           (* the unit's rows commute, as placed in it (pairs sharing a qubit): a deform or bridge site
-              on the wrong row or qubit shows here.  Rows of two slots share only bridge sites, where
-              both carry X, so the units' checks cover the window. *)
-           let at = Hashtbl.create 1024 in
-           let arr = Array.append base (Array.of_list news) in
-           Array.iteri (fun r (h : Code.oper) ->
-               let odd = Hashtbl.create 16 in
-               List.iter (fun (q, p) -> List.iter (fun (r', p') ->
-                   if p' <> p then Hashtbl.replace odd r' (not (Option.value ~default:false (Hashtbl.find_opt odd r'))))
-                   (Hashtbl.find_all at q)) h.Code.sites;
-               Hashtbl.iter (fun r' flip -> if flip then
-                   refuse "%s: window `%s`: rows %d and %d of part `%s` anticommute (a lowering or declaration error)"
-                     e.unit_name wname r' r part.Qec_ast.pname) odd;
-               List.iter (fun (q, p) -> Hashtbl.add at q (r, p)) h.Code.sites) arr;
-           Hashtbl.replace window_units unit
-             { wu_rows = nrows; wu_n = n; wu_pancilla = part.Qec_ast.pancilla; wu_bridges = nb; wu_port = port
-             ; wu_facts = [] });
+      register_window_unit e wname part ~n ~base ~news:(Array.of_list news) ~unit ~nb ~port;
       let x = { ws_part = part; ws_factor = f; ws_n = n; ws_checks = List.length code.Code.stabs
               ; ws_aoff = !aoff; ws_roff = !roff; ws_bsites = Array.of_list (List.map fst !bsites); ws_unit = unit
               ; ws_base = base; ws_news = Array.of_list news } in
@@ -2477,7 +2488,7 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
   let g, off = anc_group e sanc in
   Hashtbl.replace windows (e.unit_name, wname)
     { w_sys = s; w_slots = slots; w_group = g; w_off = off; w_parts; w_anc; w_rows = !roff; w_out = sout; w_targets = products
-    ; w_syn = None; w_decoded = false };
+    ; w_graph = None; w_syn = None; w_decoded = false };
   Skip
 
 let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) (s : Qec_ast.band) : prog =
@@ -2487,6 +2498,28 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
   (match fold rounds with
    | Lit r when r >= 1 -> ()
    | r -> refuse "%s: window `%s` is extracted over %s rounds; a literal count of at least 1 is required" e.unit_name wname (pp r));
+  (* The check-band width is the existing serialized protocol selector: baseline rows retain
+     legacy split frames; the exact larger width selects the admitted graph cycles and physical
+     recovery.  Admission and lowering use one descriptor, never code-name/provider state. *)
+  let check_rows = match fold (width_of u) with
+    | Lit n -> n
+    | n -> refuse "%s: window `%s`: symbolic check-band width %s" e.unit_name wname (pp n) in
+  let parts = Array.to_list (Array.map (fun x -> x.ws_part) w.w_slots) in
+  let codes = Array.to_list (Array.map (fun x -> factor_code e x.ws_factor) w.w_slots) in
+  let graph =
+    try Qec_surgery_certificate.select_graph_protocol ~codes ~parts ~system:w.w_sys ~check_rows ()
+    with Qec_surgery_certificate.Invalid m -> refuse "%s: window `%s`: %s" e.unit_name wname m in
+  (match graph with
+   | None -> ()
+   | Some g ->
+       let x = w.w_slots.(0) in
+       let news = Array.append g.Qec_surgery_certificate.gd_new g.gd_cycles in
+       let unit = x.ws_unit ^ "_graph" in
+       register_window_unit e wname x.ws_part ~n:x.ws_n ~base:g.gd_base ~news ~unit ~nb:0
+         ~port:(is_port x.ws_factor);
+       w.w_slots <- [| { x with ws_base = g.gd_base; ws_news = news; ws_roff = 0; ws_unit = unit } |];
+       w.w_rows <- Array.length g.gd_base + Array.length news;
+       w.w_graph <- Some g);
   require_width "surgery check band" u (Lit w.w_rows);
   require_width "surgery syndrome band" s (fold (Mul (rounds, Lit w.w_rows)));
   w.w_syn <- Some (rounds, s);
@@ -2774,7 +2807,9 @@ let check_window_product (e : env) (wname : string) (w : window) (slot_of_block 
   if not same then
     refuse "%s: window `%s`: the rows product %d reads do not multiply to its declared product (a lowering index error)" e.unit_name wname j
 
-let decode_window (e : env) (rounds : idx) (wname : string) (w : window) : prog =
+let decode_window ?(joint_split = false) (e : env) (rounds : idx) (wname : string) (w : window) : prog =
+  if w.w_graph <> None && not joint_split then
+    refuse "%s: graph window `%s` requires adjacent syndrome decode, outcome decode and split" e.unit_name wname;
   let r, s = Option.get w.w_syn in
   if not (lit_eq r rounds) then refuse "%s: window `%s` is decoded over %s rounds, extracted over %s" e.unit_name wname (pp rounds) (pp r);
   if w.w_decoded then refuse "%s: window `%s` decoded twice" e.unit_name wname;
@@ -2812,12 +2847,13 @@ let decode_window (e : env) (rounds : idx) (wname : string) (w : window) : prog 
         (BQ (Rec, fold (Add (w.w_out.Qec_ast.lo, Lit j)), Lit 1)) in
   let products = List.filter_map (function Qec_ast.SrProduct (j, l) -> Some (j, l) | _ -> None) w.w_sys.Qec_ast.srows in
   let decodes =
-    if not slot_major then [ Op (Decode (rounds, [ BQ (Syn, s.Qec_ast.lo, width_of s) ], None)) ]
+    if joint_split then []
+    else if not slot_major then [ Op (Decode (rounds, [ BQ (Syn, s.Qec_ast.lo, width_of s) ], None)) ]
     else Array.to_list (Array.map (fun (x : window_slot) ->
         Op (Decode (rounds, [ BQ (Syn, fold (Add (s.Qec_ast.lo, Lit (x.ws_roff * rl))), Lit (rl * slot_rows x)) ], None))) w.w_slots) in
   seq_all (decodes @ List.map outcome products)
 
-let split_window (e : env) (wname : string) (b : Qec_ast.band) : prog =
+let split_window ?graph_outcome (e : env) (wname : string) (b : Qec_ast.band) : prog =
   let w = find_window e wname in
   if w.w_syn = None then refuse "%s: window `%s` is split before its extraction" e.unit_name wname;
   if not w.w_decoded then refuse "%s: window `%s`: its syndrome band is not decoded before its split" e.unit_name wname;
@@ -2831,6 +2867,27 @@ let split_window (e : env) (wname : string) (b : Qec_ast.band) : prog =
       [ For (v, Lit 0, Lit w.w_anc, Op (Meas (Sys_ast.BZ, QG (w.w_group, fold (Add (w.w_off, Var v))),
                                              BQ (Rec, fold (Add (b.Qec_ast.lo, Var v)), Lit 1)))) ] in
   let decode = Op (Decode (Lit 1, [ BQ (Rec, b.Qec_ast.lo, Lit w.w_anc) ], None)) in
+  (* Graph recovery restores the parent code and the complete target-centralizer state.
+     It replaces, rather than follows, the declared logical `by` corrections.  Each edge's
+     physical Pauli is conditioned on its own decoded Z readout; no guessed decoder value. *)
+  match w.w_graph with
+  | Some g ->
+      let x = w.w_slots.(0) in
+      let rounds, syndrome = Option.get w.w_syn in
+      let outcomes = match graph_outcome with
+        | Some p -> p
+        | None -> refuse "%s: graph window `%s` has no adjacent joint-decode bundle" e.unit_name wname in
+      (* The adjacent source decode/decode/split bundle observes no outcome between its
+         statements.  One joint decoder consumes the history and edge readouts, then the
+         logical parity and its decode become visible before physical recovery. *)
+      let joint_decode = Op (Decode (rounds,
+          [ BQ (Syn, syndrome.Qec_ast.lo, width_of syndrome); BQ (Rec, b.Qec_ast.lo, Lit w.w_anc) ], None)) in
+      let recovery = Array.to_list (Array.mapi (fun edge (row : Code.oper) ->
+          let sites = List.map (fun (q, p) -> (block_qubit e x.ws_factor q, paxis_of p)) row.Code.sites in
+          if sites = [] then Skip else Op (Frame ([ bit (x.ws_aoff + edge) ], sites)))
+          g.Qec_surgery_certificate.gd_recovery) in
+      seq_all (reads @ [ joint_decode; outcomes ] @ recovery)
+  | None ->
   (* one frame row: the parity of its readout bits, then its logical rows' frame on that record *)
   let frame_row (factors : Qec_ast.lfactor list) (bits : int list) =
     let bits = odd_bits bits in
@@ -3123,6 +3180,19 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
       let rec flat = function
         | Qec_ast.Seq (a, b) -> flat a @ flat b | Qec_ast.Skip -> [] | x -> [ x ] in
       let rec go acc = function
+        | Qec_ast.Stmt (Qec_ast.Decode (rounds, Some (Qec_ast.CSyn, syn)))
+          :: Qec_ast.Stmt (Qec_ast.Decode (_, Some (Qec_ast.CRec, out)) as out_decode)
+          :: Qec_ast.Stmt (Qec_ast.SplitSurgery (_, _, split_name, readout)) :: rest
+          when (match window_of_syndrome e syn with Some (_, w) -> w.w_graph <> None | None -> false) ->
+            let name, w = Option.get (window_of_syndrome e syn) in
+            if name <> split_name || not (lit_eq out.Qec_ast.lo w.w_out.Qec_ast.lo)
+                || not (lit_eq out.Qec_ast.hi w.w_out.Qec_ast.hi) then
+              refuse "%s: graph window `%s` requires its own adjacent outcome decode and split" e.unit_name name;
+            let pre = flush_pending e in
+            let outcome = decode_window ~joint_split:true e rounds name w in
+            let outcome = seq outcome (expand_stmt e out_decode) in
+            let body = split_window ~graph_outcome:outcome e name readout in
+            go (body :: pre :: acc) rest
         | a :: b :: rest when readout_pair a b <> None ->
             let s, rx, ry = Option.get (readout_pair a b) in
             let pre = flush_pending e in

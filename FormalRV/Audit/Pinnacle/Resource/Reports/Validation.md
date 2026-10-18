@@ -3,6 +3,31 @@
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
 
+The coordinated sparse-provider integration now passes the standard compiler
+on the actual GB254 declared Z0 seed: QPPM lowering, exact provider selection,
+QEC serialization/admission and System C2/L3/C4/C6 checks. Its extraction has
+254 parent, 16 vertex and 13 cycle rows, with 28 edge-qubit readouts and
+physical recovery. The existing `pinnacle_code_cases.exe --providers` completes
+in 3.39 seconds; all 28 declared single X/Z providers round-trip. This uses the
+existing fixture machine solely to exercise compilation. It supplies neither
+the paper's service settings nor a full-program VM result.
+
+The shared surgery-certificate, surgery-window and staged-window harnesses
+also pass, including malformed graph/band controls and legacy protocols.
+The [System guide](../System/README.md) records the precise supported shape,
+serialized protocol selection, joint decoder requirement and remaining scope.
+No language syntax was added. The generated code catalog now retains all five
+code families and adds 28 GB254 parts with 28 systems (114,612 bytes,
+SHA256 `ac1204eb79442efbc5a3107e19063d975c3985eda2dd7d912a4c96b1ae750597`).
+
+The latest bank-layout full-source retry at `53467af1` exits 1 after
+1266.9051819 seconds with no QEC artifact. It still refuses the 16-term
+`pnLoop1` selected address reported at `08cf1d49`. Although the focused
+arithmetic/layout regression passes with its explicit hypotheses, the actual
+source context has not been shown sufficient. This run precedes the sparse
+provider changes and uses the earlier codes-only catalog. Its exact invocation,
+catalog fingerprint and complete output are in [DirectCompiler.log](DirectCompiler.log).
+
 The source-grounded two-bank layout was also attempted at checkpoint `5b1041c3`,
 with public `w1=7` and otherwise symbolic parameters. The compiler exited 1
 without producing QEC: `cxCascade`'s control wire could not be assigned to a

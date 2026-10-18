@@ -52,6 +52,16 @@ let equal p q = p.e = q.e && Bytes.equal p.x q.x && Bytes.equal p.z q.z
 let zero_on p lo hi =
   let ok = ref true in for i = lo to hi - 1 do if get p.x i || get p.z i then ok := false done; !ok
 
+let oper_of_ps nq p =
+  let sites = List.filter_map (fun q -> match get p.x q, get p.z q with
+      | false, false -> None | true, false -> Some (q, Code.PX)
+      | false, true -> Some (q, Code.PZ) | true, true -> Some (q, Code.PY)) (List.init nq Fun.id) in
+  let ys = List.length (List.filter (fun (_, p) -> p = Code.PY) sites) in
+  match (p.e - ys) land 3 with
+  | 0 -> {Code.negative = false; sites}
+  | 2 -> {Code.negative = true; sites}
+  | _ -> invalid_arg "non-Hermitian Pauli cannot be an explicit check"
+
 (* ---- GF(2) rank of bit rows (x then z), optionally eliminating chosen columns first ---- *)
 let row_bits nq p =
   let b = Bytes.make ((2 * nq + 7) / 8) '\000' in
@@ -154,4 +164,81 @@ let solver m (rows : Bytes.t list) : solver =
       Some x
     end in
   { rank = np; nz; solve; parity }
+
+(* Repeated deformations of one parent multiply distinct edge Z factors into
+   one row. Duplicate pairs are malformed, not silently canceled. *)
+let group_deformations ~checks ~ancilla pairs =
+  if checks < 0 || ancilla < 0 then invalid_arg "negative deformation dimension";
+  let grouped = Array.make checks [] in
+  List.iter (fun (i, k) ->
+      if i < 0 || i >= checks then invalid_arg "deformation parent index out of range";
+      if k < 0 || k >= ancilla then invalid_arg "deformation ancilla index out of range";
+      if List.mem k grouped.(i) then invalid_arg "duplicate parent/ancilla deformation pair";
+      grouped.(i) <- k :: grouped.(i)) pairs;
+  Array.map (List.sort compare) grouped
+
+(* Graph-edge Z readouts obey the cycle parities. A spanning tree recovers
+   vertex potentials with root zero; the product of vertex data Paulis along
+   each tree cut restores their signs. Shared with the Pinnacle component.
+   Parallel edges and loops retain their original indices; loops need no
+   correction. This constructs recovery, not a codespace certificate. *)
+let graph_recovery ~data_qubits ~(vertex_data : Code.oper array) ~edges =
+  let width = Array.length vertex_data in
+  if data_qubits < 0 || width = 0 then invalid_arg "empty graph recovery";
+  Array.iter (fun (op : Code.oper) -> List.iter (fun (q, _) ->
+      if q < 0 || q >= data_qubits then invalid_arg "graph recovery data index out of range") op.sites) vertex_data;
+  List.iter (fun (a, b) -> if a < 0 || a >= width || b < 0 || b >= width then
+      invalid_arg "graph recovery vertex index out of range") edges;
+  let parents = Array.make width (-1) and tree_edges = Array.make width (-1) in
+  parents.(0) <- 0;
+  let queue = Queue.create () in
+  Queue.add 0 queue;
+  while not (Queue.is_empty queue) do
+    let v = Queue.take queue in
+    List.iteri (fun e (a, b) ->
+        let next = if a = v then b else if b = v then a else -1 in
+        if next >= 0 && parents.(next) = -1 then begin
+          parents.(next) <- v; tree_edges.(next) <- e; Queue.add next queue
+        end) edges
+  done;
+  if Array.exists ((=) (-1)) parents then invalid_arg "disconnected graph recovery";
+  let corrections = Array.init (List.length edges) (fun _ -> mk data_qubits) in
+  for v = 1 to width - 1 do
+    let letter = of_oper data_qubits vertex_data.(v) and u = ref v in
+    while !u <> 0 do
+      mul_into corrections.(tree_edges.(!u)) letter;
+      u := parents.(!u)
+    done
+  done;
+  Array.to_list corrections
+
+type graph_frame = {
+  preserved : ps list; readout_masks : int list list; corrections : ps list
+}
+
+(* Lift the complete logical centralizer through the graph's incidence. The
+   caller checks these witnesses against its actual merged rows and decoder
+   contract; this is the construction previously used by Pinnacle.split_frame. *)
+let graph_frame ~(code : Code.block) ~target ~vertex_data ~edges =
+  let n = code.n and edge_count = List.length edges in
+  let logical = List.map (of_oper n) (code.log_x @ code.log_z) in
+  let target = of_oper n target in
+  let anti = List.mapi (fun j row -> j, row) logical
+    |> List.filter_map (fun (j, row) -> if commute target row then None else Some j) in
+  let product coefficients =
+    let p = mk n in
+    List.iteri (fun j row -> if get coefficients j then mul_into p row) logical;
+    p.e <- popcount_and p.x p.z land 3; p in
+  let preserved = List.map product (null_space (2 * code.k) [bits_of (2 * code.k) anti]) in
+  let incidence = Array.to_list (Array.mapi (fun v _ -> bits_of edge_count
+      (List.mapi (fun e (a, b) -> e, ((a = v) <> (b = v))) edges
+       |> List.filter_map (fun (e, yes) -> if yes then Some e else None))) vertex_data) in
+  let sol = solver edge_count incidence in
+  let readout_masks = List.map (fun row ->
+      let flips = Array.to_list (Array.mapi (fun v op -> v, not (commute row (of_oper n op))) vertex_data)
+        |> List.filter_map (fun (v, yes) -> if yes then Some v else None) in
+      match sol.solve flips with
+      | Some z -> ones edge_count z
+      | None -> invalid_arg "graph centralizer row has no edge lift") preserved in
+  {preserved; readout_masks; corrections = graph_recovery ~data_qubits:n ~vertex_data ~edges}
 

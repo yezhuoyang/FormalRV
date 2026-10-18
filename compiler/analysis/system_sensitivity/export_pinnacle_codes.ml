@@ -61,8 +61,16 @@ let export_gadgets path blocks =
     "codes",`List rows])
 
 let () =
+  if Array.length Sys.argv=4 && Sys.argv.(1)="--sparse-providers" then begin
+    let family=Pinnacle.code (int_of_string Sys.argv.(2)) in
+    let text,providers=Pinnacle_pauli.declared_seed_catalog ~blocks:(Pinnacle_code.all ()) family in
+    Artifact_io.write_file Sys.argv.(3) text;
+    Printf.printf "Wrote %d exact declared X/Z sparse providers for GB%d; full-source coverage and machine admission remain separate\n"
+      (List.length providers) family.n;
+    exit 0
+  end;
   if Array.length Sys.argv<>3 && Array.length Sys.argv<>4 then begin
-    prerr_endline "usage: export_pinnacle_codes CATALOG.codes REPORT.json [GADGETS.json]"; exit 2
+    prerr_endline "usage: export_pinnacle_codes CATALOG.codes REPORT.json [GADGETS.json]\n       export_pinnacle_codes --sparse-providers DISTANCE CATALOG.codes"; exit 2
   end;
   let blocks=Pinnacle_code.all () in
   let text=Pinnacle_code.checked_catalog blocks in

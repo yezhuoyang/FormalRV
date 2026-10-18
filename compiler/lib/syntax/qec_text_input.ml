@@ -590,6 +590,48 @@ let rec block families templates indentation lines =
         seq_all(List.rev acc),rest in
   read [] lines
 
+(* The same codes-section reader serves complete QEC files and external catalogs.
+   Keep canonical templates separate: a catalog must not silently discard them. *)
+let code_declarations rows =
+  let surgery = ref [] in
+  let rows = match rows with [] -> [] | r0 :: _ ->
+    let ind0 = r0.P.ind in
+    let rec sep keep = function
+      | [] -> List.rev keep
+      | (c:P.line) :: cs when c.ind = ind0 && prefix "symmetry " c.txt ->
+          surgery := at c (fun () -> symmetry_decl c.txt) :: !surgery;
+          sep keep cs
+      | (c:P.line) :: cs when c.ind = ind0 && (prefix "part " c.txt || prefix "system " c.txt) ->
+          let rec take acc = function
+            | (d:P.line) :: ds when d.ind > ind0 -> take (d :: acc) ds
+            | ds -> List.rev acc, ds in
+          let body, more = take [] cs in
+          let syms = List.filter_map (function SSym y -> Some y | _ -> None) !surgery in
+          surgery := at c (fun () -> surgery_decl ~syms c.txt (List.map (fun (d:P.line) -> d.txt) body)) :: !surgery;
+          sep keep more
+      | c :: cs -> sep (c :: keep) cs in
+    sep [] rows in
+  let templates, rows = List.partition (fun c ->
+    List.length (split " = canonical_product base=" c.P.txt) = 2
+    || List.length (split " = canonical_batch base=" c.P.txt) = 2) rows in
+  let codes = P.parse_codes_block rows in
+  if codes = [] then bad "empty codes declaration";
+  if List.exists (fun c -> c.Code.name = Qec_families.operand_base) codes then
+    bad "reserved operand-code descriptor name";
+  codes, List.rev !surgery, templates
+
+(** Exactly one declarations-only codes section; no program, settings, or
+    canonical merge templates are inferred or discarded. *)
+let parse_catalog text =
+  match P.layout text with
+  | (header:P.line) :: rows when header.ind = 0 && header.txt = "codes:" &&
+      List.for_all (fun (row:P.line) -> row.ind > 0) rows ->
+      at header (fun () ->
+        let codes, surgery, templates = code_declarations rows in
+        if templates <> [] then bad "declarations-only catalog cannot contain canonical merge templates";
+        codes, surgery)
+  | _ -> bad "declarations-only catalog requires exactly one codes section"
+
 let parse text =
   let params=ref [] and witness=ref [] and codes=ref [] and gadgets=ref [] in
   let merged=ref [] in
@@ -616,29 +658,10 @@ let parse text =
           let rec take acc = function c::cs when c.P.ind>0 -> take(c::acc)cs
             | cs -> List.rev acc,cs in
           let rows,rest=take [] rest in
-          (* `part` / `system` blocks: a header at the section's indentation and its deeper rows *)
-          let rows=match rows with [] -> [] | r0::_ ->
-            let ind0=r0.P.ind in
-            let rec sep keep acc = function
-              | [] -> List.rev keep
-              | (c:P.line)::cs when c.P.ind=ind0 && prefix "symmetry " c.txt ->
-                  surgery:=at c (fun () -> symmetry_decl c.txt) :: !surgery;
-                  sep keep acc cs
-              | (c:P.line)::cs when c.P.ind=ind0 && (prefix "part " c.txt || prefix "system " c.txt) ->
-                  let body,more=let rec b acc = function (d:P.line)::ds when d.P.ind>ind0 -> b (d::acc) ds
-                    | ds -> List.rev acc,ds in b [] cs in
-                  let syms=List.filter_map (function SSym y -> Some y | _ -> None) !surgery in
-                  surgery:=at c (fun () -> surgery_decl ~syms c.txt (List.map (fun (d:P.line) -> d.txt) body)) :: !surgery;
-                  sep keep acc more
-              | c::cs -> sep (c::keep) acc cs in
-            sep [] [] rows in
-          let templates,rows=List.partition (fun c ->
-            List.length(split " = canonical_product base=" c.P.txt)=2
-            || List.length(split " = canonical_batch base=" c.P.txt)=2) rows in
-          codes:=P.parse_codes_block rows;
+          let parsed_codes, parsed_surgery, templates = code_declarations rows in
+          codes := parsed_codes;
+          surgery := List.rev parsed_surgery;
           declared_codes:= !codes;
-          if List.exists(fun c->c.Code.name=Qec_families.operand_base) !codes then
-            bad "reserved operand-code descriptor name";
           merged:=List.map (fun (row:P.line) -> at row (fun () ->
             (* Scratch: a joint-measurement template (SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B). *)
             if List.length(split " = canonical_batch base=" row.txt)=2 then begin

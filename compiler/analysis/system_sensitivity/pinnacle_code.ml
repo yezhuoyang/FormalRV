@@ -429,60 +429,12 @@ let extraction_round ~name g : Sysc_ir.unit_ =
 
 (* Splitting measures all edge data in Z. The incidence solver lifts the
    entire logical centralizer of the target, not just canonical labels. *)
-type split_frame = {
-  preserved : A.ps list; readout_masks : int list list; corrections : A.ps list
-}
+type split_frame = A.graph_frame
 
 let split_frame g =
-  let n=g.code.n and edge_count=List.length g.edges in
-  let logical=List.map(A.of_oper n)(g.code.log_x@g.code.log_z) in
-  let target=A.of_oper n g.seed in
-  let anti=List.mapi(fun j row->j,row) logical
-    |> List.filter_map(fun(j,row)->if A.commute target row then None else Some j) in
-  let product coefficients =
-    let p=A.mk n in
-    List.iteri(fun j row->if A.get coefficients j then A.mul_into p row) logical;
-    p.A.e <- A.popcount_and p.A.x p.A.z land 3; p in
-  let preserved=List.map product(A.null_space (2*g.code.k) [A.bits_of (2*g.code.k) anti]) in
-  let incidence=List.init(Array.length g.vertices)(fun v -> A.bits_of edge_count
-    (List.mapi(fun e pair->e,pair) g.edges
-     |> List.filter_map(fun(e,(a,b))->if (a=v) <> (b=v) then Some e else None))) in
-  let solver=A.solver edge_count incidence in
-  let readout_masks=List.map(fun row ->
-    let flips=Array.to_list(Array.mapi(fun v op ->
-      let p=A.of_oper n op in
-      v,not(A.commute row p)) g.vertex_data)
-      |> List.filter_map(fun(v,flip)->if flip then Some v else None) in
-    match solver.solve flips with Some z->A.ones edge_count z
-      | None->failwith "Pinnacle split: centralizer row has no edge lift") preserved in
-  (* Z readouts satisfy every cycle parity. A tree fixes their vertex
-     potential, with root potential zero. Applying seed letters at those
-     vertices restores parent check signs as well as logical signs. *)
-  let width=Array.length g.vertices in
-  let parents=Array.make width (-1) and tree_edges=Array.make width (-1) in
-  parents.(0)<-0;
-  let queue=Queue.create() in Queue.add 0 queue;
-  while not(Queue.is_empty queue) do
-    let v=Queue.take queue in
-    List.iteri(fun e (a,b)->
-      let next=if a=v then b else if b=v then a else -1 in
-      if next>=0 && parents.(next)= -1 then begin
-        parents.(next)<-v;tree_edges.(next)<-e;Queue.add next queue
-      end)g.edges
-  done;
-  if Array.exists((=) (-1))parents then failwith "Pinnacle split: disconnected graph";
-  let corrections=Array.init edge_count(fun _->A.mk n) in
-  for v=1 to width-1 do
-    let letter=A.of_oper n g.vertex_data.(v) and u=ref v in
-    while !u<>0 do
-      A.mul_into corrections.(tree_edges.(!u)) letter;
-      u:=parents.(!u)
-    done
-  done;
-  let corrections=Array.to_list corrections in
-  {preserved;readout_masks;corrections}
+  A.graph_frame ~code:g.code ~target:g.seed ~vertex_data:g.vertex_data ~edges:g.edges
 
-let check_split_frame g frame =
+let check_split_frame g (frame : split_frame) =
   let refuse s=invalid_arg("Pinnacle split: "^s) in
   let n=g.code.n and count=List.length g.edges in
   if List.length frame.preserved<>2*g.code.k-1 ||
@@ -661,18 +613,19 @@ let schedule_extraction_round ~machine ~name g =
 let schedule_seed_measurement ~machine ~name ~rounds g =
   schedule_physical_unit ~machine ~data_qubits:g.code.n (seed_measurement ~name ~rounds g)
 
-let render blocks =
-  String.concat "\n" ("codes:" :: List.concat_map Qec_print.code_lines blocks) ^ "\n"
+let render ?(surgery=[]) blocks =
+  String.concat "\n" ("codes:" :: List.concat_map Qec_print.code_lines blocks @
+    List.concat_map (fun d->Qec_print.surgery_decl_lines d) surgery) ^ "\n"
 
-(* QEC and QPPM share Qppm_parse.parse_codes_block. The full QEC program
-   reader rightly requires a program; this declarations-only catalog uses
-   the existing file reader that permits declarations without a workload. *)
-let parse text = (Qppm_parse.parse_file text).Qppm_ast.codes_decl
+(* Reuse the shared declarations-only reader, including catalogs with sparse
+   providers; callers needing those declarations use parse_catalog directly. *)
+let parse text = fst (Qec_text_input.parse_catalog text)
 
-let checked_catalog blocks =
-  let text = render blocks in
-  let reread = parse text in
-  if reread <> blocks then failwith "Pinnacle code catalog changed in parser roundtrip";
+let checked_catalog ?(surgery=[]) blocks =
+  let text = render ~surgery blocks in
+  let reread,declared = Qec_text_input.parse_catalog text in
+  if reread <> blocks || declared <> surgery then
+    failwith "Pinnacle code catalog changed in parser roundtrip";
   List.iter (fun block ->
     let report = Code.check_wf block in
     if not report.wf_ok then failwith (String.concat "; " report.wf_notes)) reread;

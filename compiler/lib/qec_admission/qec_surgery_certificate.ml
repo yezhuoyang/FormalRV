@@ -141,14 +141,11 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
   tiles "initialised" inits; tiles "read" reads;
   let news = List.filter_map (function PrNew (neg, site, anc) -> Some (neg, site, anc) | _ -> None) pt.prows in
   let deforms = List.filter_map (function PrDeform (i, k) -> Some (i, k) | _ -> None) pt.prows in
-  List.iter (fun (i, k) ->
-      if i >= nstab then refuse "part `%s`: deform %d, but code `%s` has %d checks" pt.pname i code.name nstab;
-      if k >= a then refuse "part `%s`: deform %d Z[a.%d] outside the ancilla" pt.pname i k) deforms;
-  let is_def = Array.make (max nstab 1) false in
-  List.iter (fun (j, _) -> if j >= 0 && j < nstab then is_def.(j) <- true) deforms;
-  let deformed i = i >= 0 && i < nstab && is_def.(i) in
-  List.iteri (fun i (j, _) -> List.iteri (fun i' (j', _) -> if i < i' && j = j' then
-      refuse "part `%s`: base check %d deformed twice" pt.pname j) deforms) deforms;
+  let grouped = try group_deformations ~checks:nstab ~ancilla:a deforms
+    with Invalid_argument m -> refuse "part `%s`: %s" pt.pname m in
+  let deformed i = i >= 0 && i < nstab && grouped.(i) <> [] in
+  let def_groups = Array.to_list (Array.mapi (fun i ks -> i, ks) grouped)
+    |> List.filter (fun (_, ks) -> ks <> []) in
   List.iter (fun (_, site, anc) ->
       (match site with Some (_, q) when q >= n -> refuse "part `%s`: data site %d outside the code's %d qubits" pt.pname q n | _ -> ());
       List.iter (fun k -> if k >= a then refuse "part `%s`: X[a.%d] outside the ancilla" pt.pname k) anc) news;
@@ -159,7 +156,8 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
       List.iter (fun k -> add_letter p (n + k) Code.PX) anc;
       if neg then p.e <- (p.e + 2) land 3; p) news in
   let base = List.map (of_oper nq) code.stabs in
-  let deformed_rows = List.map (fun (i, k) -> let p = copy (List.nth base i) in add_letter p (n + k) Code.PZ; p) deforms in
+  let deformed_rows = List.map (fun (i, ks) -> let p = copy (List.nth base i) in
+      List.iter (fun k -> add_letter p (n + k) Code.PZ) ks; p) def_groups in
   let kept = List.filteri (fun i _ -> not (deformed i)) base in
   (* A-S2. With a declared symmetry (O6, step 3) the merged rows are first checked to be invariant, positionally:
      the new check at the shifted index is the image of the new check, and every deformed check maps to a
@@ -190,7 +188,9 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
   let note q r = on_qubit.(q) <- r :: on_qubit.(q) in
   let kept_base = List.filteri (fun i _ -> not (deformed i)) (List.mapi (fun i o -> (i, o)) code.stabs) in
   List.iteri (fun j (_, (o : Code.oper)) -> List.iter (fun (q, _) -> note q (`Kept j)) o.sites) kept_base;
-  List.iteri (fun j (i, k) -> List.iter (fun (q, _) -> note q (`Def j)) (List.nth code.stabs i).sites; note (n + k) (`Def j)) deforms;
+  List.iteri (fun j (i, ks) ->
+      List.iter (fun (q, _) -> note q (`Def j)) (List.nth code.stabs i).sites;
+      List.iter (fun k -> note (n + k) (`Def j)) ks) def_groups;
   List.iteri (fun j (_, site, anc) ->
       (match site with Some (_, q) -> note q (`New j) | None -> ());
       List.iter (fun k -> note (n + k) (`New j)) anc) news;
@@ -309,6 +309,106 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
   acc_report ("part " ^ pt.pname);
   { part = pt; code; gives; nq; newsv = Array.of_list (List.map (fun (_, site, _) -> site) news)
   ; ancv = Array.of_list (List.map (fun (_, _, anc) -> anc) news); f_row; lrows; by_f; gcls }
+
+(* The optional graph protocol is selected by its larger, serialized extraction
+   check band, never by a code/part name. Legacy base+new widths keep their old
+   protocol. This first slice covers one connected, positive graph measurement
+   with distinct data vertices and no system bridges. *)
+type graph_descriptor = {
+  gd_base : Code.oper array; gd_new : Code.oper array;
+  gd_cycles : Code.oper array; gd_recovery : Code.oper array
+}
+
+let graph_of_part ?(syms=[]) codes (pt : surgery_part) =
+  if pt.pfamily <> None || pt.pcokernel <= 0 then None else
+  let v = check_part ~syms codes pt in
+  let code = v.code and a = pt.pancilla in
+  let n = code.n and width = Array.length v.newsv in
+  try
+    if width < 2 then raise Exit;
+    let vertex_data = Array.map (function
+        | Some (l, q) -> Code.uniform (code_pauli l) [q]
+        | None -> raise Exit) v.newsv in
+    let sites = Array.to_list (Array.map (fun (o : Code.oper) -> fst (List.hd o.sites)) vertex_data) in
+    if List.length (List.sort_uniq compare sites) <> width then raise Exit;
+    let news = List.filter_map (function PrNew (neg, _, _) -> Some neg | _ -> None) pt.prows in
+    if List.exists Fun.id news then raise Exit;
+    Array.iter (fun ks -> if List.length ks <> List.length (List.sort_uniq compare ks) then raise Exit) v.ancv;
+    let gives = List.filter_map (function PrGives (g, neg, ops, ns, bs) -> Some (g, neg, ops, ns, bs) | _ -> None) pt.prows in
+    let target = match gives with
+      | [(_, false, ops, ns, [])] when List.sort compare ns = List.init width Fun.id ->
+          oper_of_ps n (product_of_rows n code ops)
+      | _ -> raise Exit in
+    let edges = List.init a (fun k ->
+        match List.init width Fun.id |> List.filter (fun i -> List.mem k v.ancv.(i)) with
+        | [x; y] -> x, y | _ -> raise Exit) in
+    let frame = try graph_frame ~code ~target ~vertex_data ~edges with
+      | Invalid_argument m when m = "disconnected graph recovery" -> raise Exit
+      | Invalid_argument m -> refuse "part `%s`: %s" pt.pname m in
+    let grouped = group_deformations ~checks:(List.length code.stabs) ~ancilla:a
+        (List.filter_map (function PrDeform (i, k) -> Some (i, k) | _ -> None) pt.prows) in
+    let gd_base = Array.of_list (List.mapi (fun i (o : Code.oper) ->
+        {o with sites = List.sort compare (o.sites @ List.map (fun k -> n+k, Code.PZ) grouped.(i))}) code.stabs) in
+    let gd_new = Array.mapi (fun i (o : Code.oper) ->
+        {o with sites = List.sort compare (o.sites @ List.map (fun k -> n+k, Code.PX) v.ancv.(i))}) vertex_data in
+    let incidence = Array.to_list (Array.map (bits_of a) v.ancv) in
+    let gd_cycles = Array.of_list (List.map (fun b -> Code.uniform Code.PZ
+        (List.map ((+) n) (ones a b))) (null_space a incidence)) in
+    if Array.length gd_cycles <> pt.pcokernel then refuse "part `%s`: graph cycle count mismatch" pt.pname;
+    let checks = Array.to_list gd_base @ Array.to_list gd_new @ Array.to_list gd_cycles in
+    let merged_rank, consistent = Code.symplectic_analysis (n+a) checks in
+    if not consistent || merged_rank <> n+a-code.k+1 then refuse "part `%s`: graph merged rank or signs are invalid" pt.pname;
+    let checks = List.map (of_oper (n+a)) checks in
+    Array.iter (fun op -> let p = of_oper (n+a) op in
+        if not (List.for_all (commute p) checks) then refuse "part `%s`: graph cycle does not commute" pt.pname) gd_cycles;
+    if List.length frame.preserved <> 2*code.k-1 then refuse "part `%s`: graph target is not one logical measurement" pt.pname;
+    let parent = List.map (of_oper n) code.stabs in
+    let full_rank = rank (List.map (row_bits n) (parent @ frame.preserved)) (2*n) in
+    if full_rank <> n+code.k-1 then refuse "part `%s`: graph logical centralizer is incomplete" pt.pname;
+    List.iter2 (fun row mask ->
+        let lift = of_oper (n+a) (oper_of_ps n row) in
+        List.iter (fun k -> add_letter lift (n+k) Code.PZ) mask;
+        if not (List.for_all (commute lift) checks) then refuse "part `%s`: graph logical lift does not commute" pt.pname)
+      frame.preserved frame.readout_masks;
+    let target = of_oper n target in
+    List.iter (fun correction -> if not (commute target correction) then
+        refuse "part `%s`: graph recovery flips measured target" pt.pname) frame.corrections;
+    (* Incidence generators span every cycle-compatible edge-readout word.
+       Check restored parent signs and every surviving logical sign on them. *)
+    Array.iteri (fun i op ->
+        let word = v.ancv.(i) in
+        let correction = mk n in
+        List.iter (fun k -> mul_into correction (List.nth frame.corrections k)) word;
+        let letter = of_oper n op in
+        if not (List.for_all (fun p -> commute correction p = commute letter p) parent) then
+          refuse "part `%s`: graph recovery does not restore parent signs" pt.pname;
+        List.iter2 (fun row mask ->
+            let sign = List.fold_left (fun b k -> b <> List.mem k mask) false word in
+            if not (commute row correction) <> sign then
+              refuse "part `%s`: graph recovery has the wrong logical sign" pt.pname)
+          frame.preserved frame.readout_masks) vertex_data;
+    Some {gd_base; gd_new; gd_cycles;
+          gd_recovery = Array.of_list (List.map (oper_of_ps n) frame.corrections)}
+  with Exit -> None
+
+let select_graph_protocol ?(syms=[]) ~codes ~parts ~(system : surgery_system) ~check_rows () =
+  let baseline = List.fold_left (fun sum (p : surgery_part) ->
+      let c = match List.find_opt (fun (c : Code.block) -> c.name = p.pcode) codes with
+        | Some c -> c | None -> refuse "graph protocol names undeclared code `%s`" p.pcode in
+      sum + List.length c.stabs + List.length (List.filter (function PrNew _ -> true | _ -> false) p.prows)) 0 parts in
+  if check_rows = baseline then None else
+  let bad () = refuse "system `%s`: check width %d selects neither legacy rows nor a supported graph protocol" system.sname check_rows in
+  match parts with
+  | [p] when system.sbridges = 0 && system.smeasures = 1 && system.sfamily = None ->
+      let rows = List.sort compare system.srows in
+      let supported = List.exists (function
+          | PrGives (g, _, _, _, _) -> rows = List.sort compare [SrSlot (0,1,p.pname); SrProduct (0,[(0,g)])]
+          | _ -> false) p.prows in
+      if not supported then bad () else
+      (match graph_of_part ~syms codes p with
+       | Some graph when check_rows = baseline + Array.length graph.gd_cycles -> Some graph
+       | _ -> bad ())
+  | _ -> bad ()
 
 (* ---- systems and statements ---- *)
 (* echelon bases over GF(2): [add] keeps a vector if it is independent, [reduce] clears every pivot *)
@@ -589,7 +689,7 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
   acc_report "A-S6 completeness";
   (slots, products)
 
-let check_statements (systems : (string * (surgery_system * ((int * string) list * (int * (int * int) list) list))) list)
+let check_statements ?(syms=[]) (systems : (string * (surgery_system * ((int * string) list * (int * (int * int) list) list))) list)
     (parts : (string * part_view) list) (body : prog) =
   let open_ = Hashtbl.create 4 and geom = Hashtbl.create 4 and extracted = Hashtbl.create 4 in
   let rec walk = function
@@ -650,19 +750,26 @@ let check_statements (systems : (string * (surgery_system * ((int * string) list
            bridged new checks are rows like the others *)
         let rows = List.fold_left (fun acc (_, p) -> let v = List.assoc p parts in
                                     acc + List.length v.code.stabs + Array.length v.newsv) 0 slots in
-        Hashtbl.replace geom x.wname (x.sanc, rows);
+        let slot_views = List.map (fun (_, p) -> List.assoc p parts) slots in
+        Hashtbl.replace geom x.wname (x.sanc, rows, sys, slot_views);
         Hashtbl.replace open_ x.wname (Array.to_list xproducts, anc, `Open)
     | Stmt (ExtractSurgery (w, rounds, using, syn)) ->
         (match Hashtbl.find_opt open_ w with
          | Some (ps, anc, `Open) ->
              (* A-T3, extraction: one check qubit per merged row, disjoint from the window's ancilla band, and
                 one syndrome bit per merged row per round *)
-             let sanc, rows = Hashtbl.find geom w in
+             let sanc, baseline, sys, slot_views = Hashtbl.find geom w in
              let width (b : band) = fold (Sub (b.hi, b.lo)) in
              let same a b = fold (Sub (a, b)) = Lit 0 && fold (Sub (b, a)) = Lit 0 in
              let le a b = fold (Sub (a, b)) = Lit 0 in
-             if width using <> Lit rows then
-               refuse "extract surgery `%s`: the check band is %s qubits, the window has %d merged rows" w (Gexpr.pp (width using)) rows;
+             let rows = match width using with
+               | Lit rows ->
+                   ignore (select_graph_protocol ~syms
+                     ~codes:(List.map (fun v -> v.code) slot_views)
+                     ~parts:(List.map (fun v -> v.part) slot_views)
+                     ~system:sys ~check_rows:rows ()); rows
+               | actual -> refuse "extract surgery `%s`: the check band is %s qubits, the window has %d legacy rows"
+                   w (Gexpr.pp actual) baseline in
              if not (le using.hi sanc.lo || le sanc.hi using.lo) then
                refuse "extract surgery `%s`: the check band is not provably disjoint from the window's ancilla band" w;
              if not (same (width syn) (Mul (rounds, Lit rows))) then
@@ -704,7 +811,7 @@ let validate (f : qec_file) : (unit, string) result =
     let systems = List.filter_map (function
         | SSystem s -> Some (s.sname, (s, timed ("system " ^ s.sname) (fun () -> check_system parts s))) | _ -> None) f.fsurgery in
     timed "statements" (fun () ->
-        check_statements systems parts f.body;
-        List.iter (fun g -> check_statements systems parts g.gbody) f.gadgets);
+        check_statements ~syms systems parts f.body;
+        List.iter (fun g -> check_statements ~syms systems parts g.gbody) f.gadgets);
     Ok ()
   with Invalid m -> Error m

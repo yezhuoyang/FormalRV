@@ -123,3 +123,81 @@ let () =
   expect_refused "A-T6 a block family binding one block twice" (replace "ALL b from 0 to 2 . LogicData[b]" "ALL b from 0 to 2 . LogicData[0]" family);
   expect_refused "A-T4 a split family that is not the surgery's products" (replace "ALL v from 0 to 2 . Z[LogicData[0][v]] = split" "ALL v from 1 to 3 . Z[LogicData[0][v]] = split" family);
   Printf.printf "surgery certificate: accepted as written and as families (printed back as families); %d planted defects refused\n" !refused
+
+(* A triangle graph whose parent check needs BOTH edge deformations. Each
+   fragment alone anticommutes with a vertex check; the combined row commutes.
+   The full check-band width explicitly selects its one cycle and physical
+   recovery. This is a compiler fixture, not a paper workload. *)
+let graph_text = String.concat "\n" [
+  "codes:";
+  "  ThreeTwoOne [[3,2,1]]:";
+  "    stab Z[0]Z[2]";
+  "    logX[0] X[0]X[1]X[2]";
+  "    logX[1] X[1]";
+  "    logZ[0] Z[0]";
+  "    logZ[1] Z[0]Z[1]";
+  "  part Triangle on ThreeTwoOne sites=3 ancilla=3 cokernel=1:";
+  "    init |0> a[0,3)";
+  "    new X[0] X[a.0]X[a.2]";
+  "    new X[1] X[a.0]X[a.1]";
+  "    new X[2] X[a.1]X[a.2]";
+  "    deform 0 Z[a.0]";
+  "    deform 0 Z[a.1]";
+  "    gives[0] X[0] = new[0] new[1] new[2]";
+  "    by Z[1] a[0]";
+  "    read Z a[0,3)";
+  "  system Triangle1 measures=1 bridges=0:";
+  "    slot 0 Triangle";
+  "    product[0] 0.gives[0]";
+  "program[LogicData: 1, c: 4, ancilla: 8] (ThreeTwoOne[1] LogicData):";
+  "  alloc ancilla[0,3)";
+  "  Triangle1 W = surgery X[LogicData[0][0]] on LogicData[0] with ancilla[0,3) -> c[0,1) commuting=proved distinct=proved";
+  "  extract surgery W rounds=2 using ancilla[3,8) -> syndrome[0,10)";
+  "  decode rounds=2 syndrome[0,10)";
+  "  decode rounds=2 c[0,1)";
+  "  X[LogicData[0][0]] = split W -> c[1,4)"; ""]
+
+let () =
+  let require label yes = if not yes then failwith ("graph certificate: " ^ label) in
+  require "combined deformation and graph width accepted" (verdict graph_text = `Ok);
+  let file = Qec_text_input.parse graph_text in
+  require "graph code well formed" (List.for_all (fun c -> (Code.check_wf c).wf_ok) file.codes);
+  let part = List.find_map (function Qec_ast.SPart p -> Some p | _ -> None) file.fsurgery |> Option.get in
+  let system = List.find_map (function Qec_ast.SSystem s -> Some s | _ -> None) file.fsurgery |> Option.get in
+  let graph = Qec_surgery_certificate.select_graph_protocol ~codes:file.codes
+      ~parts:[part] ~system ~check_rows:5 () |> Option.get in
+  require "all graph rows and edge recoveries retained"
+    (Array.length graph.gd_base = 1 && Array.length graph.gd_new = 3 &&
+     Array.length graph.gd_cycles = 1 && Array.length graph.gd_recovery = 3);
+  require "both edge factors appear in one parent row"
+    (graph.gd_base.(0).sites = [0,Code.PZ; 2,Code.PZ; 3,Code.PZ; 4,Code.PZ]);
+  require "cycle is positive Z on all triangle edges"
+    (graph.gd_cycles.(0) = Code.uniform Code.PZ [3;4;5]);
+  require "physical tree recovery restores non-normalizer parent signs"
+    (graph.gd_recovery = [|Code.uniform Code.PX [1]; Code.uniform Code.PX []; Code.uniform Code.PX [2]|]);
+  require "legacy width does not select graph recovery"
+    (Qec_surgery_certificate.select_graph_protocol ~codes:file.codes ~parts:[part]
+      ~system ~check_rows:4 () = None);
+  let legacy = replace "using ancilla[3,8)" "using ancilla[3,7)" graph_text
+    |> replace "syndrome[0,10)" "syndrome[0,8)"
+    |> replace "syndrome[0,10)" "syndrome[0,8)" in
+  require "legacy graph-sized part retains baseline schedule" (verdict legacy = `Ok);
+  require "serialized full width survives print/readback" (verdict (Qec_print.render file) = `Ok);
+  let reversed = replace "    deform 0 Z[a.0]\n    deform 0 Z[a.1]"
+      "    deform 0 Z[a.1]\n    deform 0 Z[a.0]" graph_text |> Qec_text_input.parse in
+  let reversed_part = List.find_map (function Qec_ast.SPart p -> Some p | _ -> None) reversed.fsurgery |> Option.get in
+  require "combined deformation order is irrelevant"
+    (Qec_surgery_certificate.graph_of_part reversed.codes reversed_part = Some graph);
+  expect_refused "combined deformation cannot omit its second factor"
+    (replace "    deform 0 Z[a.1]\n" "" graph_text);
+  expect_refused "duplicate deformation pair"
+    (replace "    deform 0 Z[a.1]" "    deform 0 Z[a.1]\n    deform 0 Z[a.1]" graph_text);
+  expect_refused "deformation parent outside code"
+    (replace "deform 0 Z[a.1]" "deform 1 Z[a.1]" graph_text);
+  expect_refused "deformation edge outside part"
+    (replace "deform 0 Z[a.1]" "deform 0 Z[a.3]" graph_text);
+  expect_refused "graph check band is neither complete nor legacy"
+    (replace "using ancilla[3,8)" "using ancilla[3,9)" graph_text);
+  expect_refused "graph syndrome band cannot use legacy row stride"
+    (replace "syndrome[0,10)" "syndrome[0,8)" graph_text);
+  print_endline "graph certificate: grouped deformations, exact width policy, cycles, physical recovery and roundtrip passed"

@@ -11,13 +11,7 @@ type component = { sector : string; shift : int; gadget : C.seed_gadget }
 type t = { family : Pinnacle.code; logical : Code.oper; components : component list;
            contraction : int array; gadget : C.seed_gadget }
 
-let oper_of_pauli n p =
-  let sites=List.filter_map(fun q->match Surgery_generator.letter_at p q with
-    | None->None | Some axis->Some(q,A.code_pauli axis)) (List.init n Fun.id) in
-  let canonical=A.of_oper n {Code.negative=false;sites} in
-  let delta=(p.A.e-canonical.A.e) land 3 in
-  if delta land 1<>0 then invalid_arg "Pinnacle Pauli is not Hermitian";
-  {Code.negative=delta=2;sites}
+let oper_of_pauli = A.oper_of_ps
 
 let logical_target (code:Code.block) (logical:Code.oper) =
   let ops=List.map(fun(q,p)->(match p with Code.PX->Qppm_ast.X|Code.PY->Qppm_ast.Y|Code.PZ->Qppm_ast.Z),q)logical.sites in
@@ -212,6 +206,63 @@ let check t =
     if lower<min t.family.distance(min size(total-size)) then
       invalid_arg "Pinnacle chain fails distance-thresholded expansion")
     (chain_cut_bounds ~width ~components:(List.length t.components))
+
+(* Serialize a checked sparse seed through the production surgery declarations.
+   Only an exact positive declared X/Z row is admitted here: a representative
+   equal merely modulo parent stabilizers needs a different gives certificate. *)
+let declared_seed_provider ~name family ~axis ~logical =
+  let open Qec_ast in
+  if axis=Qppm_ast.Y then invalid_arg "Pinnacle seed provider requires one X/Z row";
+  let t=make family (Code.uniform (A.code_pauli axis) [logical]) in
+  check t;
+  let g=t.gadget and code=t.gadget.code in
+  if List.length t.components<>1 || g.seed.negative ||
+     not(A.equal (A.of_oper code.n g.seed) (A.product_of_rows code.n code [axis,logical])) then
+    invalid_arg "Pinnacle seed provider requires an exact positive declared row";
+  let edges=List.length g.edges in
+  let news=List.map(fun (op:Code.oper)->
+    let data,anc=List.partition(fun(q,_)->q<code.n)op.sites in
+    let site=match data with
+      | [q,p]->Some((match p with Code.PX->Qppm_ast.X|Code.PY->Qppm_ast.Y|Code.PZ->Qppm_ast.Z),q)
+      | _->invalid_arg "Pinnacle seed provider needs one data letter per vertex" in
+    let anc=List.map(fun(q,p)->
+      if p<>Code.PX then invalid_arg "Pinnacle seed vertex has a non-X edge";
+      q-code.n)anc in
+    PrNew(op.negative,site,anc))g.vertex_checks in
+  let deforms=List.mapi(fun i (op:Code.oper)->
+    List.filter_map(fun(q,p)->if q<code.n then None else begin
+      if p<>Code.PZ then invalid_arg "Pinnacle parent deformation has a non-Z edge";
+      Some(PrDeform(i,q-code.n)) end)op.sites)g.parent_checks |> List.concat in
+  let frame=C.split_frame g in
+  let bys=List.map2(fun row mask->
+    let coordinates=C.logical_coordinates code (oper_of_pauli code.n row) in
+    let ops=List.init (2*code.k) Fun.id |> List.filter_map(fun j->
+      if coordinates land (1 lsl j)=0 then None else
+      Some((if j<code.k then Qppm_ast.X else Qppm_ast.Z),j mod code.k)) in
+    PrBy(ops,mask))frame.preserved frame.readout_masks in
+  let part={pname=name;pcode=code.name;psites=Array.length g.vertices;
+    pancilla=edges;pcokernel=List.length g.gauge_checks;pfamily=None;
+    prows=[PrInit(0,edges)] @ news @ deforms @
+      [PrGives(0,false,[axis,logical],List.init (List.length news) Fun.id,[])] @
+      bys @ [PrRead(0,edges)]} in
+  let system={sname=name^"Sys";smeasures=1;sbridges=0;sfamily=None;
+    srows=[SrSlot(0,1,name);SrProduct(0,[0,0])]} in
+  ignore(Qec_surgery_certificate.check_part [code] part);
+  ({Surgery_generator.part;system},g)
+
+let declared_seed_catalog ?blocks family =
+  let code=packed_code ~blocks:1 family in
+  let blocks=match blocks with
+    | None->[code]
+    | Some blocks when List.exists ((=) code) blocks->blocks
+    | Some _->invalid_arg "Pinnacle provider catalog omits its exact code" in
+  let providers=List.concat_map(fun axis->List.init code.k(fun logical->
+    let name=Printf.sprintf "%sSeed%s%d" code.name (Qppm_ast.pkind_pretty axis) logical in
+    fst(declared_seed_provider ~name family ~axis ~logical))) [Qppm_ast.X;Qppm_ast.Z] in
+  let declarations=List.concat_map(fun (w:Surgery_generator.window)->
+    [Qec_ast.SPart w.part;Qec_ast.SSystem w.system])providers in
+  let text=C.checked_catalog ~surgery:declarations blocks in
+  text,providers
 
 let measurement ~name ~rounds t =
   check t;

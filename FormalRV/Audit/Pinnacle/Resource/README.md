@@ -11,18 +11,21 @@ receipt](Reports/DirectCompiler.log) records the invocation and outcome.
 This uses the existing `--requires --entry-contract --opt synth-rotations`
 path and the declarations-only code catalog, without changing the source.
 
-The latest complete-source attempt at `08cf1d49` uses the source-grounded
+The latest complete-source attempt at `53467af1` uses the source-grounded
 [memory/processing layout](Inputs/README.md), public `w1=7`, the same entry and
-synthesis options, and `--opt clone-by-value`. It reaches 91 gadgets before
-family analysis but exits 1 after 767.1283806 seconds without QEC. Exact endpoint inference retains five
-call-site facts for `cxCascade__tBase_e4d7e13`, up from three at `700d81af`.
-The shared division fold passes the fixed-selector failure reported at
-`219d11c7`. The next refusal is another selected-register address in `pnLoop1`,
-using the 16-term natural sum `t = sum(r=1..16, 1 - (i % 2^r))` to select
-among `pnR+t`, `pnB+t-7` and `pnA+t-13`. Family resolution for this address
-remains open; this does not establish support for
-the entire cascade or banked program. The earlier single-family output remains
-only a generic diagnostic.
+synthesis options, and `--opt clone-by-value`. It reaches 91 gadgets but exits
+1 after 1266.9051819 seconds without QEC. The selected-register address in
+`pnLoop1` remains unresolved in its actual source context, even though the
+focused arithmetic/layout regression passes with explicit hypotheses.
+The earlier single-family output remains a generic diagnostic.
+
+The approved shared compiler integration now supports exact GB254 single X/Z
+sparse providers using existing syntax. All 28 providers round-trip, and actual
+Z0 compiles from QPPM through admitted QEC to System with all 283 extraction
+rows and physical recovery. The existing OCaml harness uses its labeled
+fixture machine. This establishes the production component path; complete
+source coverage, engine sharing, paper services and VM admission remain open.
+See the [System guide](System/README.md) for scope and decoder requirements.
 
 The wrapper carries 59 readable program clauses. It binds semantic `dim` to
 `pnTop + (pnTop + pnRecords)`, the parsed QPPM `q+c` logical contract width;
@@ -73,7 +76,7 @@ The checks cover the five published processing-block sizes, distinct processing/
 | Standard full-source QPPM→QEC compilation | Actual GB254 catalog, 54 gadgets (48 original, one entry, five rotation items) and 40,947,470 output bytes; parser readback and process exit 0. Diagnostic generic canonical-protocol QEC remains in scratch with 580 layout obligations and two retained rotation requests |
 | Program contract and rotation synthesis | 59 readable entry clauses; semantic `dim` bound to parsed QPPM `q+c`. Existing synthesis policy supplies five System-consumed items for two requests over one axis, depths 1–32; deeper words are empty. Rich-contract projection gaps and full approximation obligations remain explicit |
 | Serial arithmetic, compact measured lookup and Jones helper | Expressed with existing source and logical syntax |
-| Actual GB code families and ideal Pauli measurement | Existing code declarations and physical instructions suffice for checked components |
+| Actual GB code families and sparse measurement | All five code families and 28 GB254 single X/Z providers use existing declarations. Actual Z0 reaches standard QPPM/QEC/System compilation with 283 extraction rows and physical recovery; fixture machine only |
 | In-block Y reset, Pauli frames and complete Jones helper | Existing physical instructions lower one grounded actual helper call through C4 routing and P5 allocation, under explicit codespace, placement, ideal-decoder and four preloaded-T input conditions; no engine or paper timing result |
 | Logical operands and record destinations | Explicit Q/Anc placements and symbolic C/M destinations can be preserved; full architecture placement, selected operands and transport remain integration work |
 | Complete symbolic data-readout loop | The actual program call to `mzDescending` retains its loop, symbolic block addresses, C records and outcome-conditioned reset. All 14 GB254 logical residues have C2-checked templates (3,962 rows), and every arm passes C4/P5 under an explicit caller layout contract |

@@ -2,10 +2,13 @@
 
 [Resource audit](../README.md) · [Hardware inputs](../Inputs/Hardware/README.md)
 
-The full paper has no admitted `.sysprog` or resource VM verdict yet. This
-directory is reserved for the same system evidence used by the established
-audits: exact input snapshots, compiler settings, generated listing provenance,
-VM admission and explicit physical assumptions.
+The standard compiler now lowers an actual GB254 declared Z0 sparse measurement
+from QPPM through QEC to System, passing the existing C2/L3/C4/C6 checks. The
+`pinnacle_code_cases.exe --providers` run passes in 3.39 seconds, including
+roundtrip checks for all 28 declared single-X/Z providers. This exercises the
+production compiler with an existing fixture machine; it does not supply the
+paper's machine services or establish a full-program resource result. The full
+paper still has no admitted `.sysprog` or resource VM verdict.
 
 The following connections must be established before promoting a result:
 
@@ -17,79 +20,79 @@ The following connections must be established before promoting a result:
 | Physical schedule to machine | Complete authored service timings/capacities, explicit rejection policy, matching input and output payloads |
 | System result | Full-listing VM admission at the stated RSA-2048 input, with source/stage provenance and remaining error-model assumptions |
 
-The existing surgery declaration represents vertex and deformed checks but
-does not directly represent the additional Z-only cycle checks of the cited
-measurement gadget. Existing physical system primitives can express those
-checks. The [sparse-gadget implementation](../QEC/README.md) uses those primitives
-for a complete ideal seed-measurement protocol, with explicit decoder obligations
-and checked outcome parity and split recovery. Overlapping logical Pauli gadgets
-now have checked physical contractions, signed parity and spectator recovery;
-the installed QFT data-readout node is linked to 560 checked physical rows.
-Integration with the full logical program, memory and the shared engine remains open.
-Its test-machine schedule is not the paper's full physical schedule.
+## Standard compiler integration (tested, 2026-10-18)
 
-## Standard compiler integration route (inspection, 2026-10-18)
+The existing `Surgery`, `ExtractSurgery` and `SplitSurgery` statements carry the
+protocol without new syntax. `prepare_qec` retains authored parts and systems,
+and `--opt merge-windows` selects an exact matching sparse provider.
+`Qec_surgery_certificate` and `Sysc_expand` share a checked descriptor for the
+parent, vertex and cycle rows and physical split recovery. The existing
+`check_circuit`, `window_certs` and `Sysc_templates.check_window` paths check the
+emitted extraction circuit.
 
-The existing `Surgery`, `ExtractSurgery` and `SplitSurgery` statements are the
-appropriate production interface. Their `part`/`system` declarations already
-describe vertex incidence, parent-check deformation, bridges, logical outcome
-products and split frames. The standard staged compiler consumes these through
-`Sysc_expand.open_window`, `extract_window`, `decode_window` and `split_window`;
-`check_circuit`, `window_certs` and `Sysc_templates.check_window` provide the
-existing physical circuit and C2 validation path. This inspection did not change
-the compiler or run a new compilation.
+[PinnacleCodes.codes](../Inputs/PinnacleCodes.codes) retains all five code
+families and adds 28 GB254 parts and 28 one-slot systems. The extended catalog
+is 114,612 bytes, SHA256
+`ac1204eb79442efbc5a3107e19063d975c3985eda2dd7d912a4c96b1ae750597`.
+The logical representatives use published sparse seeds; the added graph edges
+are the retained independently checked augmentation witnesses within published
+budgets, not an author-supplied edge list.
 
-There is a concrete reuse point for the cycle checks. A part's existing
-`pcokernel` is checked by `Qec_surgery_certificate.check_part` as
-`ancilla - rank(PrNew incidence)`. `Pinnacle_code.gadget_from_edges` constructs
-the Z-only cycle operators from the null space of that same vertex-edge
-incidence. These operators have eigenvalue +1 after the declared edge `|0>`
-preparation and commute with the vertex checks and Z deformations. Their
-stabilization is therefore entailed by the ideal preparation and check shapes;
-**repeatedly extracting them is not a schedule specified by the present
-declarations**. Deriving and extracting a chosen basis would be an additional
-compiler policy, with explicit syndrome, workspace and timing costs. The basis
-and edge ordering must match the retained construction, rather than assuming
-that every basis has the same circuit cost. No new language syntax is proposed.
+Protocol selection is explicit in the serialized extraction width. The exact
+legacy width (parent plus vertex rows) retains legacy behavior. The exact
+larger width adds the checked cycle basis and selects graph recovery; other
+widths refuse. This graph mode requires one connected part with nonzero cycle
+rank, one positive logical product, one slot and no bridges or symmetry-family
+binding. Unsupported system rows or shapes refuse. Distinct deformation edges
+are grouped by parent to construct `S_i * product_k Z[a.k]`; repeated identical
+pairs, invalid indices and noncommuting checks remain invalid.
 
-The smallest coordinated production change is to make a single-seed graph
-part usable at actual full-program measurement sites, then retain explicit
-refusals for the remaining shapes. It requires all of the following existing
-interfaces, rather than a separate audit-only compiler:
+The tested GB254 Z0 provider has 28 edge qubits, 16 vertex rows and 13 cycle
+rows. Appending the cycles after the 254 parent and 16 vertex rows gives
+**283 C2-checked extraction rows per round**, with matching syndrome strides and
+unchanged logical-outcome indices. Its descriptor derives the cycle basis from
+the declared incidence and checks spanning-tree physical recovery against the
+parent checks and the surviving logical centralizer. Physical recovery replaces
+the logical split frames in this mode; it is not applied twice.
 
-| Existing interface | Required connection |
-|---|---|
-| `prepare_qec` catalog import | It currently retains imported `SSym` entries only; authored `SPart`/`SSystem` entries are not selected as measurement implementations. |
-| `Surgery_windows_pass.gshape` and `lower_with_windows` | Select a matching checked graph part instead of always calling `Surgery_generator.build`/`generate_system`; reserve and propagate its exact bands through the existing tail mechanism. |
-| `Qec_surgery_certificate` and surgery row counts | Check the chosen cycle basis and count all extracted rows consistently with the declared graph and resulting bands. |
-| `Sysc_expand` window helpers and existing C2 path | Extract those rows and preserve the required outcome parity and split recovery using the existing physical primitives. |
+Graph lowering requires the adjacent source sequence
+`Decode(syndrome); Decode(outcome); SplitSurgery`, with matching bands and round
+counts and no intervening observation, control or call. The backend first reads
+the split edges, submits the complete merged-syndrome history and edge records
+to one joint decoder, forms and decodes the logical outcome, then applies the
+certified physical recovery. Bare or nonadjacent graph decoding refuses. The
+decoder must provide corrected, cycle-compatible split outcomes; the algebraic
+certificate does not implement or prove a noisy decoder. This mixed
+syndrome/record decode remains a batch job even with `stream-decodes`, whose
+current streaming path accepts syndrome-only bands. For this provider the
+joint input is `283 * rounds + 28` bits (4,556 bits at 16 rounds), before the
+separate logical-outcome decode.
 
-`--opt surgery-windows` currently requires a symmetry that permutes declared
-logical basis rows. Pinnacle's cyclic orbit of nonzero sector products is not
-such a basis-row orbit: for GB254 its order is 127 while the entire code has 14
-logical qubits. `--opt merge-windows` avoids that symmetry requirement, but
-currently handles only top-level, unguarded groups with literal X/Z logical
-indices and literal record bands. Neither option presently accepts the sparse
-provider or establishes coverage of the full Pinnacle source.
+The existing surgery-certificate, surgery-window and staged-window harnesses
+cover exact provider selection, catalog roundtrip, grouped deformations, cycle
+rows, decoder bands, every-round strides, physical recovery and legacy
+behavior. Negative controls reject malformed graphs, incorrect widths/strides
+and an intervening use before split. See the [validation record](../Reports/Validation.md).
 
-Complete composite measurements have further boundaries. The checked
-`Pinnacle_pauli.construct` can attach several Z-edge factors to one parent
-check, whereas `PrDeform` permits one and admission rejects duplicate
-deformations. Cyclic representatives can agree with a requested logical product
-only modulo parent stabilizers; `PrGives` requires an exact signed row product
-using new and kept base checks. Finally, `PrBy` names logical-row frames, whereas
-the checked sparse protocol also restores parent-check signs with physical
-data-Pauli corrections. These obligations must be connected explicitly; omitting
-cycle extraction or substituting the generic support graph is not the paper's
-sparse construction. Resident magic-engine state sharing remains separate.
+## Remaining full-program obligations
 
-The surgery generator/pass, surgery admission/algebra and staged window backend
-are actively claimed by other sessions in
-[the ownership map](../../../../../docs/codemap/owners.json). Work in the
-currently assigned Pinnacle modules or catalog importer alone cannot complete
-this integration. Changes to those shared paths require coordination with their
-owners; no such edits were made by this investigation.
+This production integration covers the selected single-seed measurement shape.
+It does not establish the full Pinnacle source's family placement, symbolic
+measurement dispatch, composite/bridged measurements, maintained memory or
+resident magic-engine schedule. The most recent full bank-layout run precedes
+this provider integration and still refuses a selected address in `pnLoop1`;
+its outcome is retained in [DirectCompiler.log](../Reports/DirectCompiler.log).
+The broader [sparse-gadget components](../QEC/README.md), including signed
+composite parity and spectator recovery, remain component evidence.
 
-The [published hardware ledger](../Inputs/Hardware/Published.json) deliberately
-keeps unspecified machine services open. An equation replay or a checked
-individual seed gadget is not a full-program timing result.
+The [published hardware ledger](../Inputs/Hardware/Published.json) leaves
+primitive timings, decoder throughput/latency, service capacities and shared
+engine delivery obligations explicit. The standard machine parser requires
+concrete quantities and a complete declaration. Existing symbolic program
+parameters and VM `--inputs` cannot bind omitted machine services. The optional
+`decoder_latency_model` permits a function of job input size with concrete
+coefficients, not unknown hardware parameters. The paper's ten-cycle reaction
+assumption is not the decoder latency after all inputs arrive, and its resident
+engine does not supply the current detached-output factory contract. No
+invented machine values or rejection-adjusted worst-case delays are used to
+turn this integration test into a paper resource claim.

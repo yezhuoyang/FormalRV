@@ -1,6 +1,9 @@
 open Formalrv_compile
 
 let require name condition = if not condition then failwith name
+let compiler_fixture_machine =
+  "machine { qubits: 10000 total, factories: 1 total, max_parallel_gates: 64 total, decoders: 4 total, classical_data_bandwidth: 8192 bits/us, qubit_routing_bandwidth: 1024 qubits/us, ancilla_bandwidth: 1024 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }"
+
 let () =
   let blocks = Pinnacle_code.all () in
   let catalog = Pinnacle_code.checked_catalog blocks in
@@ -66,6 +69,50 @@ let () =
         require "one-site seed corruption is detected"
           (not (List.for_all (Code.commutes broken) block.stabs))) Pinnacle.codes blocks;
   Printf.printf "Pinnacle codes: five stabilizer families, four published sparse seed sets, complete sector orbits, paired bases, parser roundtrip and negative controls passed\n%!";
+  if Array.exists ((=) "--providers") Sys.argv then begin
+    let family=Pinnacle.code 16 in
+    let catalog,providers=Pinnacle_pauli.declared_seed_catalog family in
+    let codes,declarations=Qec_text_input.parse_catalog catalog in
+    require "actual GB254 catalog has all declared single X/Z providers"
+      (List.length providers=28 && List.length declarations=56);
+    let code=List.hd codes in
+    let w,g=Pinnacle_pauli.declared_seed_provider ~name:"PinnacleGB254SeedZ0"
+      family ~axis:Qppm_ast.Z ~logical:0 in
+    let graph=match Qec_surgery_certificate.graph_of_part codes w.part with
+      | Some graph->graph | None->failwith "actual sparse graph provider was not admitted" in
+    require "actual GB254 sparse provider keeps all 283 extraction rows"
+      (Array.length graph.gd_base=254 && Array.length graph.gd_new=16 &&
+       Array.length graph.gd_cycles=13 && w.part.pancilla=28);
+    let same_rows xs ys=List.length xs=List.length ys && List.for_all2(fun a b->
+      Surgery_algebra.equal (Surgery_algebra.of_oper g.data_qubits a)
+        (Surgery_algebra.of_oper g.data_qubits b))xs ys in
+    require "production descriptor agrees with actual parent, vertex and cycle checks"
+      (same_rows (Array.to_list graph.gd_base) g.parent_checks &&
+       same_rows (Array.to_list graph.gd_new) g.vertex_checks &&
+       same_rows (Array.to_list graph.gd_cycles) g.gauge_checks);
+    let frame=Pinnacle_code.split_frame g in
+    Pinnacle_code.check_split_frame g frame;
+    require "production recovery agrees with the checked actual seed"
+      (same_rows (Array.to_list graph.gd_recovery)
+        (List.map (Pinnacle_pauli.oper_of_pauli code.n) frame.corrections));
+    let input=Qppm_parse.parse_file "program[q: 14, c: 0]:\n  measure Z q[0] -> m[0]\n" in
+    let input={input with Qppm_ast.codes_decl=codes} in
+    let lower ~quiet:_=Qec_lowering.compile_with (Qec_lowering.R1 "actual sparse provider test") code input in
+    let prior= !(Optional_passes.merge_windows.cell) in
+    let lowered,log=Fun.protect ~finally:(fun()->Optional_passes.merge_windows.cell:=prior)
+      (fun()->Optional_passes.merge_windows.cell:=true;
+        Surgery_windows_pass.lower_with_windows ~lower ~syms:declarations) in
+    let qec=Qec_text_input.parse (Qec_print.render lowered.Rules1.file) in
+    require "actual provider source reaches admitted QEC through the shared pass"
+      (Qec_surgery_certificate.validate qec=Ok ());
+    let spec_text="spec program:\n  resource { qubits_min: 1 total, qubits: 10000 total, runtime_min: 1 ns, runtime: 100000000000000 ns }\n" in
+    let out=Sysc.compile ~maintain:false ~keep_ir:false ~opts:[]
+      ~machine:(Sysc_machine.of_text compiler_fixture_machine) ~spec_text qec in
+    require "actual sparse provider physical rows pass the existing C2 checker"
+      (List.exists(fun line->String.starts_with ~prefix:"C2 surgery windows: 283 emitted rows" line)out.Sysc.report);
+    List.iter print_endline log;
+    Printf.printf "Pinnacle GB254: 28 exact X/Z providers roundtrip; actual Z0 reaches production QEC/System with 283 C2 rows; fixture machine only, no full-paper VM verdict\n%!"
+  end;
   if Array.exists ((=) "--gadgets") Sys.argv then
     List.iter (fun distance ->
       let c=Pinnacle.code distance in
@@ -103,8 +150,7 @@ let () =
       require "altered bridge is rejected"
         (try Pinnacle_code.check_bridge corrupt;false with Invalid_argument _->true);
       (* This service fixture tests compiler mechanics; it is not paper hardware. *)
-      let machine=Sysc_machine.of_text
-        "machine { qubits: 10000 total, factories: 1 total, max_parallel_gates: 64 total, decoders: 4 total, classical_data_bandwidth: 8192 bits/us, qubit_routing_bandwidth: 1024 qubits/us, ancilla_bandwidth: 1024 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }" in
+      let machine=Sysc_machine.of_text compiler_fixture_machine in
       let body,span=Pinnacle_code.schedule_extraction_round ~machine ~name:"pinnacleSeedRound" left in
       require "physical extraction is nonempty" (body<>Sys_ast.Skip);
       require "physical extraction has finite positive span"

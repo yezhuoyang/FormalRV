@@ -103,13 +103,12 @@ let () = try
      are serialized into the generated QEC. Conflicting names never shadow. *)
   let code_inputs=List.map(fun path -> path,Artifact_io.read_file path) !code_paths in
   let catalogs=List.map(fun (_,text) ->
-    (* A declarations-only catalog is exactly one codes section, with no
-       workload or other top-level content. The row grammar is shared with
-       full QEC; complete QEC imports still use their strict file reader. *)
+    (* Declarations-only catalogs use the complete QEC reader's codes-section
+       grammar, including authored parts/systems. No dummy workload is added. *)
     match Qppm_parse.layout text with
     | (header:Qppm_parse.line)::rows when header.ind=0 && header.txt="codes:" &&
         rows<>[] && List.for_all(fun (row:Qppm_parse.line)->row.ind>0)rows ->
-        Qppm_parse.parse_codes_block rows,[]
+        Qec_text_input.parse_catalog text
     | _->let catalog=Qec_text_input.parse text in catalog.Qec_ast.codes,catalog.fsurgery)
       code_inputs in
   let declared=List.fold_left(fun declared (codes,_) ->
@@ -121,9 +120,11 @@ let () = try
       | None -> declared @ [code]) declared codes)
       input.Qppm_ast.codes_decl catalogs in
   let input={input with Qppm_ast.codes_decl=declared} in
-  (* the code symmetries of the --codes-from files (`symmetry NAME of CODE shift=m labels=c`), for --opt surgery-windows *)
-  let code_symmetries=List.concat_map (fun (_,surgery) ->
-    List.filter (function Qec_ast.SSym _ -> true | _ -> false) surgery) catalogs in
+  let code_surgery=List.fold_left (fun acc (_,surgery) ->
+    Surgery_windows_pass.append_declarations acc surgery) [] catalogs in
+  (* Symmetry-driven copies use only symmetries; exact graph providers do not
+     require an orbit assumption. All authored declarations remain in QEC. *)
+  let code_symmetries=List.filter (function Qec_ast.SSym _ -> true | _ -> false) code_surgery in
   (* Specialisation by residue (--opt split-residues): a choice by `e mod k` on a gadget's formals becomes a
      literal at each call, through copies of the gadget and loops unrolled in order. With --opt window-copies and
      --point FILE (the VM's inputs format), also the copies at the point where the surgery-windows pass finds
@@ -190,6 +191,8 @@ let () = try
     Printf.printf "  (%s)\n%!" Qec_lowering.reset_read_status;
   let lower ~quiet =
     let lowered=Qec_lowering.compile_with lowering ?layout code input in
+    let lowered={lowered with Rules1.file={lowered.file with Qec_ast.fsurgery=
+      Surgery_windows_pass.append_declarations lowered.file.fsurgery code_surgery}} in
     (* --requires: each gadget spec's precondition, carried into the .qec (Qec_requires) before
        the spacelike rewrite, whose trips inherit it *)
     let lowered=if not !carry_requires then lowered else begin
@@ -217,7 +220,7 @@ let () = try
      output. A window's bands go in a tail of its gadget's frame: the source is lowered twice, the second time
      with each gadget's tail reserved (Surgery_windows_pass.lower_with_windows). *)
   let lowered=if not (Surgery_windows_pass.enabled ()) then lower ~quiet:false else begin
-    let lowered,log=Surgery_windows_pass.lower_with_windows ~lower ~syms:code_symmetries in
+    let lowered,log=Surgery_windows_pass.lower_with_windows ~lower ~syms:[] in
     List.iter (Printf.eprintf "%s\n%!") log;
     lowered end in
   if lowered.Rules1.refusals<>[] then

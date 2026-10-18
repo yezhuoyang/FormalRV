@@ -372,6 +372,19 @@ let diag = Sys.getenv_opt "FORMALRV_WINDOW_LOG" <> None
 (* a window shape: its declarations, system name, ancilla (parts and bridges) and merged rows of one round *)
 type shape = { decls : surgery_decl list; sys : string; anc : int; rows : int }
 
+(* Imported declarations remain serialized, including when no window is selected.
+   Neither an imported provider nor a generated shape may shadow another declaration. *)
+let append_declarations existing added =
+  let key = function
+    | SPart p -> "part", p.pname | SSystem s -> "system", s.sname
+    | SSym y -> "symmetry", y.yname | SPlace p -> "placement", p.plfam in
+  List.fold_left (fun acc d ->
+    match List.find_opt (fun old -> key old = key d) acc with
+    | None -> acc @ [d]
+    | Some old when old = d -> acc
+    | Some _ -> let kind, name = key d in
+        failwith (Printf.sprintf "conflicting surgery %s declaration: %s" kind name)) existing added
+
 (* shapes are generated once per process: [plan] and [apply] see the same shapes under the same names *)
 let shape_cache : (string, shape) Hashtbl.t = Hashtbl.create 8
 
@@ -835,18 +848,59 @@ let unit_rewrite env (cur : cursor) (body0 : prog) : (prog * cursor) option =
    whose other record bits are read, or whose records are not literal, stays serial. Bands come from the unit's
    tail as in the orbit mode. Not trusted: Qec_surgery_certificate checks every window. *)
 
-type genv = { mutable gorder : string list; mutable gused : string list; mutable gcount : int
+type genv = { gproviders : (string * (Qppm_ast.pkind * int) list *
+                            Qec_surgery_certificate.graph_descriptor option Lazy.t * shape Lazy.t) list
+            ; ggraphs : (surgery_part * Qec_surgery_certificate.graph_descriptor option Lazy.t) list
+            ; mutable gorder : string list; mutable gused : string list; mutable gcount : int; mutable gauthored : int
             ; mutable glog : string list; mutable gunit : string }
 
-let genv () = { gorder = []; gused = []; gcount = 0; glog = []; gunit = "program" }
+let genv (file : qec_file) =
+  let parts = List.filter_map (function SPart p -> Some p | _ -> None) file.fsurgery in
+  let syms = List.filter_map (function SSym y -> Some y | _ -> None) file.fsurgery in
+  let graphs = List.map (fun p -> p, lazy (Qec_surgery_certificate.graph_of_part ~syms file.codes p)) parts in
+  let providers = List.filter_map (function
+    | SSystem s when s.smeasures = 1 && s.sbridges = 0 && s.sfamily = None ->
+        (match List.filter_map (function SrSlot (a,b,p) -> Some (a,b,p) | _ -> None) s.srows,
+               List.filter_map (function SrProduct (g,ps) -> Some (g,ps) | _ -> None) s.srows with
+         | [(0,1,pname)], [(0,[(0,g)])] ->
+             Option.bind (List.find_opt (fun p -> p.pname = pname) parts) (fun p ->
+               match List.filter_map (function PrGives (j,false,ops,_,_) when j = g -> Some ops | _ -> None) p.prows with
+               | [ops] -> Some (p.pcode, List.sort compare ops, List.assoc p graphs, lazy (
+                   match Lazy.force (List.assoc p graphs) with
+                   | None -> raise (Surgery_generator.Refused ("authored provider " ^ s.sname ^ ": unsupported graph shape"))
+                   | Some graph ->
+                       let rows = Array.length graph.gd_base + Array.length graph.gd_new + Array.length graph.gd_cycles in
+                       (match Qec_surgery_certificate.select_graph_protocol ~syms ~codes:file.codes ~parts:[p] ~system:s ~check_rows:rows () with
+                        | Some _ -> ()
+                        | None -> raise (Surgery_generator.Refused ("authored provider " ^ s.sname ^ ": unsupported graph system")));
+                       { decls = []; sys = s.sname; anc = p.pancilla; rows }))
+               | _ -> None)
+         | _ -> None)
+    | _ -> None) file.fsurgery in
+  { gproviders = providers; ggraphs = graphs; gorder = []; gused = []; gcount = 0; gauthored = 0; glog = []; gunit = "program" }
+
+let has_authored_graph env code =
+  List.exists (fun (p,graph) -> String.lowercase_ascii p.pcode = String.lowercase_ascii code &&
+    Lazy.force graph <> None) env.ggraphs
 
 (* the code of each family a unit names, from its formals (a gadget's or the program's) *)
 let family_codes (file : qec_file) (formals : formal list) : (string * Code.block) list =
   let find c = List.find_opt (fun (b : Code.block) -> String.lowercase_ascii b.name = String.lowercase_ascii c) file.codes in
   List.filter_map (function FFam (c, _, fam) -> Option.map (fun b -> (fam, b)) (find c) | _ -> None) formals
 
-(* the window of one product over [slots] (code, halves), generated once per shape *)
+(* Prefer an exact authored cyclic graph. A catalog that supplies such a graph
+   for a code must cover its requested product explicitly; generated fallback
+   remains available only for codes without authored graph providers. *)
 let gshape (env : genv) (slots : (Code.block * (Qppm_ast.pkind * int) list) list) : shape =
+  let provider = match slots with
+    | [(code,ops)] -> List.find_opt (fun (name,want,graph,_) ->
+        String.lowercase_ascii name = String.lowercase_ascii code.Code.name && List.sort compare ops = want && Lazy.force graph <> None) env.gproviders
+    | _ -> None in
+  match provider with
+  | Some (_,_,_,shape) -> Lazy.force shape
+  | None ->
+  if List.exists (fun ((c:Code.block),_) -> has_authored_graph env c.name) slots then
+    raise (Surgery_generator.Refused "authored graph catalog has no exact one-slot provider for this product; generic replacement refused");
   let key = "M|" ^ String.concat ";" (List.map (fun ((c : Code.block), h) ->
       c.name ^ ":" ^ String.concat "," (List.map (fun (l, i) -> Qppm_ast.pkind_pretty l ^ string_of_int i) h)) slots) in
   if not (List.mem key env.gorder) then env.gorder <- env.gorder @ [ key ];
@@ -910,10 +964,11 @@ let gunit_rewrite (env : genv) codes (cur : cursor) (body : prog) : (prog * curs
              if not reads_ok then (serial_note "its records are read outside its outcome band"; g.items)
              else
                (match (try Ok (gshape env (List.map (fun (_, c, h) -> (c, h)) slots))
-                       with Surgery_generator.Refused why -> Error why) with
+                       with Surgery_generator.Refused why | Qec_surgery_certificate.Invalid why -> Error why) with
                 | Error why -> serial_note why; g.items
                 | Ok sh ->
                     env.gcount <- env.gcount + 1;
+                    if sh.decls = [] then env.gauthored <- env.gauthored + 1;
                     if not (List.mem sh.sys env.gused) then env.gused <- env.gused @ [ sh.sys ];
                     let wname = Printf.sprintf "%s_%d" sh.sys env.gcount in
                     let sanc = take cur `P sh.anc in
@@ -923,7 +978,8 @@ let gunit_rewrite (env : genv) codes (cur : cursor) (body : prog) : (prog * curs
                     let rd = take cur `R sh.anc in
                     let target = List.map (fun (f : lfactor) -> { f with bound_depth = 0; lsel = None }) t in
                     moved := (out, sout) :: !moved;
-                    env.glog <- Printf.sprintf "window %s: %s, %d slot(s)" wname env.gunit (List.length slots) :: env.glog;
+                    env.glog <- Printf.sprintf "window %s: %s, %d slot(s)%s" wname env.gunit (List.length slots)
+                        (if sh.decls = [] then ", exact authored graph provider" else ", generated provider") :: env.glog;
                     [ Stmt (Alloc (APhys, sanc));
                       Stmt (Surgery { sys = sh.sys; wname; products = [ target ]
                                     ; blocks = List.map (fun (b, _, _) -> b) slots; pfam = None; bfam = None
@@ -933,7 +989,7 @@ let gunit_rewrite (env : genv) codes (cur : cursor) (body : prog) : (prog * curs
                       Stmt (Decode (rounds, Some (CSyn, syn)));
                       Stmt (Decode (rounds, Some (CRec, sout)));
                       Stmt (SplitSurgery ([ target ], None, wname, rd)) ])
-         | _ -> g.items)
+         | _ -> serial_note "its record bands or logical operands are symbolic or unsupported"; g.items)
     | _ -> g.items in
   let rewritten = seq (List.concat_map one (groups (flatten body))) in
   if !moved = [] then begin
@@ -983,6 +1039,11 @@ let make_env (file : qec_file) : (env, string) result =
                        ; label = Array.init (2 * k) (fun j -> if j < k then sym_label stride m j 1 else k + sym_label stride m (j - k) 1)
                        ; sym_name = y.yname; stride } in
            let port_code = Option.bind (List.find_map (function FFam (c, _, "LogicalAncilla") -> Some c | _ -> None) file.prog_formals) find in
+           let providers = genv file in
+           if has_authored_graph providers code.name ||
+               (match port_code with Some c -> has_authored_graph providers c.name | None -> false) then
+             Error "surgery-windows: an authored graph provider requires exact merge-window selection; orbit generation is disabled for its code"
+           else
            Ok { code; port_code; orbits = { Surgery_windows.k; ell = m; nfree = stride }; shift; data; db_zero = db_zero file
               ; cap = cap (); order = []; used = []; count = 0; log = []; unit_name = "program" })
   | _ -> Error "surgery-windows: the data family's code declares no symmetry; nothing changed"
@@ -993,7 +1054,7 @@ let widths (c : cursor) : Recursive_contract.resources =
 
 (* merge-group mode over a file: the tails ([gplan]) and the windows in them ([gapply]) *)
 let gplan (file : qec_file) : (string * Recursive_contract.resources) list * string list =
-  let env = genv () in
+  let env = genv file in
   let needs = List.filter_map (fun (g : gadget) ->
       env.gunit <- g.gname;
       match gunit_rewrite env (family_codes file (g.gformals @ file.prog_formals)) { phys = 0; syn = 0; recs = 0; logi = 0 } g.gbody with
@@ -1077,12 +1138,12 @@ let rec apply ?(tails : string -> (Recursive_contract.resources * Recursive_cont
                  { file with body = b; prog_formals; prog_c = grow file.prog_c (max cur.syn cur.recs); prog_anc = grow file.prog_anc cur.phys }) in
       let decls = List.concat_map (fun key -> let s = Hashtbl.find shape_cache key in
                                     if List.mem s.sys env.used then s.decls else []) env.order in
-      ({ file with fsurgery = file.fsurgery @ decls },
+      ({ file with fsurgery = append_declarations file.fsurgery decls },
        List.rev env.log @ [ Printf.sprintf "surgery-windows: %d windows of %d shapes" env.count (List.length env.used) ])
 
 (* merge-group mode: windows in every gadget whose tail R1 reserved, and in the program body after its own bands *)
 and gapply ~tails (file : qec_file) : qec_file * string list =
-  let env = genv () in
+  let env = genv file in
   let as_int e = match lit e with Some n -> n | None -> -1 in
   let gadgets = List.map (fun (g : gadget) ->
       env.gunit <- g.gname;
@@ -1114,15 +1175,17 @@ and gapply ~tails (file : qec_file) : qec_file * string list =
              { file with body = b; prog_c = grow file.prog_c (max cur.syn cur.recs); prog_anc = grow file.prog_anc cur.phys }) in
   let decls = List.concat_map (fun key -> let s = Hashtbl.find shape_cache key in
                                 if List.mem s.sys env.gused then s.decls else []) env.gorder in
-  ({ file with fsurgery = file.fsurgery @ decls },
-   List.rev env.glog @ [ Printf.sprintf "merge-windows: %d windows of %d shapes" env.gcount (List.length env.gused) ])
+  ({ file with fsurgery = append_declarations file.fsurgery decls },
+   List.rev env.glog @ [ Printf.sprintf "merge-windows: %d windows of %d shapes" env.gcount (List.length env.gused);
+     Printf.sprintf "merge-windows coverage: %d exact authored graph sites; %d serial merge sites remain (static bodies, calls not expanded; nested/guarded or unsupported sites remain serial)"
+       env.gauthored (Qec_print.count_file file).merges ])
 
-(** The pass as prepare_qec runs it: [lower ~quiet] lowers the whole source with R1, [syms] are the code
-    symmetries to declare in the output. The first lowering is planned; when a gadget's windows need a tail the
+(** The pass as prepare_qec runs it: [lower ~quiet] lowers the whole source, and [syms] carries additional
+    authored surgery declarations (the original symmetry-only callers remain supported). The first lowering is planned; when a gadget's windows need a tail the
     source is lowered again with the tails reserved (Rules1.tail_reserve, emptied again afterwards) and the
-    windows are placed there. A lowering that does not record tails (the verified chain) gets no gadget window. *)
+    windows are placed there. A lowering that does not record tails gets no gadget window. *)
 let lower_with_windows ~(lower : quiet:bool -> Rules1.result) ~(syms : surgery_decl list) : Rules1.result * string list =
-  let with_syms (l : Rules1.result) = { l.Rules1.file with fsurgery = l.Rules1.file.fsurgery @ syms } in
+  let with_syms (l : Rules1.result) = { l.Rules1.file with fsurgery = append_declarations l.Rules1.file.fsurgery syms } in
   Hashtbl.reset Rules1.tail_reserve;
   Hashtbl.reset Rules1.tail_start;
   let first = lower ~quiet:false in

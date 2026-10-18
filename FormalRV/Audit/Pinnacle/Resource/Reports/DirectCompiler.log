@@ -1,3 +1,857 @@
+Production sparse-provider integration - 2026-10-18
+No new DSL syntax. Existing shared compiler/algebra/certificate paths used.
+Generated catalog command:
+compiler/_build_audit_fullstack_20261018/default/analysis/system_sensitivity/export_pinnacle_codes.exe --sparse-providers 16 FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes
+Catalog: 114612 bytes; SHA256 ac1204eb79442efbc5a3107e19063d975c3985eda2dd7d912a4c96b1ae750597.
+Catalog contains all five code families plus 28 GB254 single X/Z parts and 28 systems.
+
+Actual GB254 production component command:
+compiler/_build_audit_fullstack_20261018/default/analysis/system_sensitivity/pinnacle_code_cases.exe --providers
+Result: exit 0; 3.39 seconds (runner display rounded to 2 decimal places).
+The existing harness's labeled fixture machine is used. This is QPPM/QEC/System component evidence, not a full RSA program, paper machine or VM verdict. Extra graph edges are the existing independently checked augmentation witnesses within published budgets, not author-supplied edge lists.
+
+Focused shared tests: surgery_certificate.exe, staged_surgery_window.exe and surgery_windows.exe all exit 0. Staged test 6.37 s; final surgery_windows 2.1093696 s. Legacy cases and graph refusal controls pass.
+Mandatory check_duplication.py: all ten categories pass, 27.8 s; no baseline changes.
+
+--- actual GB254 production component stdout/stderr ---
+Pinnacle codes: five stabilizer families, four published sparse seed sets, complete sector orbits, paired bases, parser roundtrip and negative controls passed
+[sysc] C2: 0 helper checks, 0 merges, 0 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+window PinnacleGB254SeedZ0Sys_1: program, 1 slot(s), exact authored graph provider
+merge-windows: 1 windows of 1 shapes
+merge-windows coverage: 1 exact authored graph sites; 0 serial merge sites remain (static bodies, calls not expanded; nested/guarded or unsupported sites remain serial)
+Pinnacle GB254: 28 exact X/Z providers roundtrip; actual Z0 reaches production QEC/System with 283 C2 rows; fixture machine only, no full-paper VM verdict
+
+--- SurgeryGraphCertificateTests.log ---
+the design's windows are accepted
+refused A-S2 a new check of the wrong letter: part `BothZ`: new check 1 anticommutes with deformed check 0
+refused A-S2 the deformed check missing: part `BothZ`: new check 0 anticommutes with kept check 0
+refused A-S3 a gives row off by one check: part `BothZ`: gives[0]: the product of the named checks is not the declared logical string
+refused A-S3 a gives row with the wrong sign: part `BothZ`: gives[0]: right string, wrong sign (phase i^0, declared i^2)
+refused A-S4 a window measuring an undeclared logical: part `BothZ`: not exact: the merged code measures more than the declared products (ranks 2, 1, 2)
+refused A-S5 a wrong cokernel: part `BothZ`: cokernel=1, recomputed 0
+refused A-S5 a wrong site count: part `BothZ`: sites=2, recomputed 3
+refused A-S6 a wrong frame row: part `OnlyZ0`: frame row `by` X[0] is wrong at new check 1
+refused A-S6 a missing frame row: part `OnlyZ0`: frame rows incomplete: the preserved operator X[1] is flipped by the window and no `by` row covers it
+refused A-T6 two slots bound to one block: surgery `W1`: slots 0 and 1 bound to one block
+refused A-T1 statement products not the system's: surgery `W1`: product 0 is not the system's product[0] under the `on` binding
+refused A-T3 an extraction check band narrower than the merged rows: system `TwoZ`: check width 5 selects neither legacy rows nor a supported graph protocol
+refused A-T3 an extraction check band overlapping the window's ancilla: extract surgery `W1`: the check band is not provably disjoint from the window's ancilla band
+refused A-T3 a syndrome band that is not rounds x rows: extract surgery `W1`: the syndrome band is not rounds x 8 merged rows
+refused A-T4 split before the decode of the syndrome band: split of `W1` before the decode of its syndrome band
+refused A-T4 a decode of the syndrome band over other rounds: decode of `W1`'s syndrome over 3 rounds, the extraction has 2
+refused A-T3 a wrong outcome band: surgery `W1`: outcome band width is not 2
+refused A-T4 split before extraction: split of `W1` before its extraction
+refused A-S5 bridges= without its bridge rows: system `TwoZ`: bridges=1 but 0 bridge rows
+refused A-S4 system: a product across slots with no bridge measures each half: system `TwoZ`: not exact: the merged system measures more than its products (ranks 2, 1, 2)
+refused A-T1 a product family one too long: surgery `W0`: 3 products for a system that measures 2
+refused A-T6 a block family binding one block twice: surgery `W1`: slots 0 and 1 bound to one block
+refused A-T4 a split family that is not the surgery's products: split of `W0` does not return its surgery's products
+surgery certificate: accepted as written and as families (printed back as families); 23 planted defects refused
+refused combined deformation cannot omit its second factor: part `Triangle`: new check 1 anticommutes with deformed check 0
+refused duplicate deformation pair: part `Triangle`: duplicate parent/ancilla deformation pair
+refused deformation parent outside code: part `Triangle`: deformation parent index out of range
+refused deformation edge outside part: part `Triangle`: deformation ancilla index out of range
+refused graph check band is neither complete nor legacy: system `Triangle1`: check width 6 selects neither legacy rows nor a supported graph protocol
+refused graph syndrome band cannot use legacy row stride: extract surgery `W`: the syndrome band is not rounds x 5 merged rows
+graph certificate: grouped deformations, exact width policy, cycles, physical recovery and roundtrip passed
+
+--- StagedGraphWindowTests.log ---
+ok   a layered window whose rows' gates cross is refused
+[sysc] C2: 0 helper checks, 0 merges, 0 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 0 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 0 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 2 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 2 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 0 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 0 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 0 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 0 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 0 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 0 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 2 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 2 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 2 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 2 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 2 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 2 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 1 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 1 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 2 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 0 helper checks, 0 merges, 2 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+ok   a layered window whose rows keep one order is accepted
+ok   graph fixture has a nonzero cycle space
+ok   C2 checks the appended cycle rows in the emitted graph unit
+ok   graph split does not also emit logical by-row corrections
+ok   graph window keeps its full ancilla Z readout band
+ok   C2 checks the appended cycle rows in the emitted graph unit
+ok   graph split does not also emit logical by-row corrections
+ok   graph window keeps its full ancilla Z readout band
+ok   split emits exactly the certified edge-conditioned physical recoveries
+ok   graph split jointly decodes extraction history and new edge readouts before recovery
+ok   every graph extraction round uses the full row stride
+ok   graph extraction refuses a non-protocol check-band width
+ok   graph extraction refuses a syndrome band with the old row stride
+ok   graph joint decode refuses an intervening outcome observation: Formalrv_compile.Sysc_ir.Refused("surgeryWindow: graph window `W` requires adjacent syndrome decode, outcome decode and split")
+ok   baseline width keeps the legacy row count
+ok   one block 0: compiled; C4 and C6 hold
+ok   one block 0: C2 simulated the emitted rows of its round units
+ok   one block 0: 1 outcome parities and 1 frame-row parities
+ok   one block 0: 1 Z readouts of the window ancilla
+ok   one block 0: 1 frame updates
+ok   one block 0: the program's record register covers the readout band
+ok   one block 0 layered: compiled; C4 and C6 hold
+ok   one block 0 layered: C2 simulated the emitted rows of its round units
+ok   one block 0 layered: 1 outcome parities and 1 frame-row parities
+ok   one block 0 layered: 1 Z readouts of the window ancilla
+ok   one block 0 layered: 1 frame updates
+ok   one block 0 layered: the program's record register covers the readout band
+ok   one block 1: compiled; C4 and C6 hold
+ok   one block 1: C2 simulated the emitted rows of its round units
+ok   one block 1: 2 outcome parities and 0 frame-row parities
+ok   one block 1: 1 Z readouts of the window ancilla
+ok   one block 1: 0 frame updates
+ok   one block 1: the program's record register covers the readout band
+ok   a split whose syndrome band is never decoded is refused
+ok   a decode over other rounds than the extraction is refused
+ok   one block 1 layered: compiled; C4 and C6 hold
+ok   one block 1 layered: C2 simulated the emitted rows of its round units
+ok   one block 1 layered: 2 outcome parities and 0 frame-row parities
+ok   one block 1 layered: 1 Z readouts of the window ancilla
+ok   one block 1 layered: 0 frame updates
+ok   one block 1 layered: the program's record register covers the readout band
+ok   one block 2: compiled; C4 and C6 hold
+ok   one block 2: C2 simulated the emitted rows of its round units
+ok   one block 2: 2 outcome parities and 0 frame-row parities
+ok   one block 2: 1 Z readouts of the window ancilla
+ok   one block 2: 0 frame updates
+ok   one block 2: the program's record register covers the readout band
+ok   one block 2 layered: compiled; C4 and C6 hold
+ok   one block 2 layered: C2 simulated the emitted rows of its round units
+ok   one block 2 layered: 2 outcome parities and 0 frame-row parities
+ok   one block 2 layered: 1 Z readouts of the window ancilla
+ok   one block 2 layered: 0 frame updates
+ok   one block 2 layered: the program's record register covers the readout band
+ok   one block 3: compiled; C4 and C6 hold
+ok   one block 3: C2 simulated the emitted rows of its round units
+ok   one block 3: 1 outcome parities and 0 frame-row parities
+ok   one block 3: 2 Z readouts of the window ancilla
+ok   one block 3: 0 frame updates
+ok   one block 3: the program's record register covers the readout band
+ok   one block 3 layered: compiled; C4 and C6 hold
+ok   one block 3 layered: C2 simulated the emitted rows of its round units
+ok   one block 3 layered: 1 outcome parities and 0 frame-row parities
+ok   one block 3 layered: 2 Z readouts of the window ancilla
+ok   one block 3 layered: 0 frame updates
+ok   one block 3 layered: the program's record register covers the readout band
+ok   bridged 0: compiled; C4 and C6 hold
+ok   bridged 0: C2 simulated the emitted rows of its round units
+ok   bridged 0: 1 outcome parities and 3 frame-row parities
+ok   bridged 0: 3 Z readouts of the window ancilla
+ok   bridged 0: 4 frame updates
+ok   bridged 0: the program's record register covers the readout band
+ok   bridged 0 layered: compiled; C4 and C6 hold
+ok   bridged 0 layered: C2 simulated the emitted rows of its round units
+ok   bridged 0 layered: 1 outcome parities and 3 frame-row parities
+ok   bridged 0 layered: 3 Z readouts of the window ancilla
+ok   bridged 0 layered: 4 frame updates
+ok   bridged 0 layered: the program's record register covers the readout band
+ok   a window over symbolic rounds is refused under layered-windows and parallel-decode
+ok   bridged 1: compiled; C4 and C6 hold
+ok   bridged 1: C2 simulated the emitted rows of its round units
+ok   bridged 1: 2 outcome parities and 2 frame-row parities
+ok   bridged 1: 4 Z readouts of the window ancilla
+ok   bridged 1: 4 frame updates
+ok   bridged 1: the program's record register covers the readout band
+ok   bridged 1 layered: compiled; C4 and C6 hold
+ok   bridged 1 layered: C2 simulated the emitted rows of its round units
+ok   bridged 1 layered: 2 outcome parities and 2 frame-row parities
+ok   bridged 1 layered: 4 Z readouts of the window ancilla
+ok   bridged 1 layered: 4 frame updates
+ok   bridged 1 layered: the program's record register covers the readout band
+ok   bridged 2: compiled; C4 and C6 hold
+ok   bridged 2: C2 simulated the emitted rows of its round units
+ok   bridged 2: 2 outcome parities and 4 frame-row parities
+ok   bridged 2: 4 Z readouts of the window ancilla
+ok   bridged 2: 6 frame updates
+ok   bridged 2: the program's record register covers the readout band
+ok   bridged 2 layered: compiled; C4 and C6 hold
+ok   bridged 2 layered: C2 simulated the emitted rows of its round units
+ok   bridged 2 layered: 2 outcome parities and 4 frame-row parities
+ok   bridged 2 layered: 4 Z readouts of the window ancilla
+ok   bridged 2 layered: 6 frame updates
+ok   bridged 2 layered: the program's record register covers the readout band
+ok   bridged 3: compiled; C4 and C6 hold
+ok   bridged 3: C2 simulated the emitted rows of its round units
+ok   bridged 3: 1 outcome parities and 1 frame-row parities
+ok   bridged 3: 5 Z readouts of the window ancilla
+ok   bridged 3: 2 frame updates
+ok   bridged 3: the program's record register covers the readout band
+ok   bridged 3 layered: compiled; C4 and C6 hold
+ok   bridged 3 layered: C2 simulated the emitted rows of its round units
+ok   bridged 3 layered: 1 outcome parities and 1 frame-row parities
+ok   bridged 3 layered: 5 Z readouts of the window ancilla
+ok   bridged 3 layered: 2 frame updates
+ok   bridged 3 layered: the program's record register covers the readout band
+ok   bridged 4: compiled; C4 and C6 hold
+ok   bridged 4: C2 simulated the emitted rows of its round units
+ok   bridged 4: 4 outcome parities and 6 frame-row parities
+ok   bridged 4: 6 Z readouts of the window ancilla
+ok   bridged 4: 10 frame updates
+ok   bridged 4: the program's record register covers the readout band
+ok   bridged 4 layered: compiled; C4 and C6 hold
+ok   bridged 4 layered: C2 simulated the emitted rows of its round units
+ok   bridged 4 layered: 4 outcome parities and 6 frame-row parities
+ok   bridged 4 layered: 6 Z readouts of the window ancilla
+ok   bridged 4 layered: 10 frame updates
+ok   bridged 4 layered: the program's record register covers the readout band
+
+--- GraphProviderTests.log ---
+surgery windows: 3150 progressions equal to the brute-force oracle; orbit sets literal
+  window WZ0Sys_1: 6 products of block 0, trips 0 .. 5
+  window WZ0Sys_2: 6 products of block 1, trips 6 .. 11
+  surgery-windows: 2 windows of 1 shapes
+surgery windows pass: toy loop windowed per block (one shape, generated once), frames read the window records, admitted
+surgery windows pass: mod and div within one multiple are affine
+surgery windows: 15680 operand-form pairs decided as the trip enumeration does
+  surgery-windows: gadget toyAdd reserves a tail of 312 ancilla qubits, 504 syndrome bits, 84 record bits and 36 LogicalAncilla blocks
+  window WZP1Sys_1: 6 products of block 0, trips 0 .. 5, each with its port
+  window WZP1Sys_2: 6 products of block 1, trips 6 .. 11, each with its port
+  window WZP1Sys_3: 6 products of block 2, trips 0 .. 5, each with its port
+  window WZP1Sys_4: 6 products of block 3, trips 6 .. 11, each with its port
+  surgery-windows: 4 windows of 1 shapes
+[sysc] C2: 12 helper checks, 4 merges, 18 representative alternatives, 2 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 6 helper checks, 2 merges, 24 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 12 helper checks, 4 merges, 18 representative alternatives, 2 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 6 helper checks, 2 merges, 24 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 6 helper checks, 9 merges, 36 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+[sysc] C2: 6 helper checks, 12 merges, 36 representative alternatives, 0 dispatched merges                   (0 parametric), 0 unverified, 0 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+surgery windows pass: two-body windows (Z on the data, Z on the CCZ port) through R1's reserved tail, admitted and compiled
+  surgery-windows: gadget toyAdd reserves a tail of 312 ancilla qubits, 504 syndrome bits, 84 record bits and 36 LogicalAncilla blocks
+  window WXP2Sys_1: 6 products of block 0, trips 0 .. 5, each with its port
+  window WXP2Sys_2: 6 products of block 1, trips 6 .. 11, each with its port
+  window WXP2Sys_3: 6 products of block 2, trips 0 .. 5, each with its port
+  window WXP2Sys_4: 6 products of block 3, trips 6 .. 11, each with its port
+  surgery-windows: 4 windows of 1 shapes
+surgery windows pass: two-body windows (X on the data, Z on the CCZ port) through R1's reserved tail, admitted and compiled
+surgery windows pass: uniform fix-ups give the fix-up's data measurements windows (12 trips); admitted and compiled
+surgery windows pass: uniform fix-ups give the fix-up's data measurements windows (4 trips, orbits completed by dummy products); admitted and compiled
+surgery windows: declarations-only graph catalog, exact provider and full row reservation, readback admission, unmatched-product refusal and generic fallback passed
+
+
+Complete bank-layout retry with quotient selectors at 53467af1 - 2026-10-18
+Working directory: C:/Users/yezhu/.codex/worktrees/audit-logical-checkpoint/FormalRV
+Environment: FORMALRV_SITE_FACTS_LOG=1 (existing diagnostic only)
+Executable source checkpoint: 53467af11bb61d01a54190a1dfbaff60773c5e3c; executable built before the sparse-provider edits.
+Code catalog used by this run: 57932 bytes, SHA256 b74025d812f1533446d9414b3f870511e9412a14773a774d5822a522c8dd62e7 (codes only, before provider extension).
+
+Exact command:
+compiler/_build_audit_fullstack_20261018/default/bin/prepare_qec.exe FormalRV/Audit/Pinnacle/Pinnacle.qppm --code PinnacleGB254 --distance 16 --codes-from FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes --layout FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleGB254.layout --specialize w1=7 --requires --entry-contract --opt synth-rotations --opt clone-by-value -o compiler/_scratch/audit-continuation-20261017/PinnacleBankQuotient254.qec
+
+Completed process result: exit 1 after 1266.9051819 seconds (runner stopwatch).
+Output file: absent; no QEC/System artifact was installed.
+Raw stdout/stderr source: compiler/_scratch/audit-continuation-20261017/PinnacleBankQuotient254.log
+
+The focused exact 16-term selector and Code_layout.resolve regression pass with the test's explicit hypotheses. This complete-source run still refuses that selected pnLoop1 address in its actual context. The focused result therefore does not establish full-source bank admission. The whole program reaches 91 source gadgets and retains five facts for cxCascade__tBase_e4d7e13; source-level context transport remains unresolved. No sparse-provider or machine result is attributed to this run.
+
+--- actual complete 53467af1 retry stdout/stderr ---
+Optional passes: synth-rotations, clone-by-value
+Reading complete QPPM source FormalRV/Audit/Pinnacle/Pinnacle.qppm
+Entry contract: 59 readable program clauses carried by qecEntryContract0; source body retained in one identity call. Unreadable clauses remain explicit projection gaps.
+Entry contract: semantic dim bound to parsed QPPM q+c = pnTop + (pnTop + pnRecords); this is a logical contract width, not physical qubit capacity. Original gadget dimension scopes are unchanged.
+Rotation synthesis: 2 requests over 1 axis shapes; 5 item gadgets of the certified Clifford+T words (depths 1-32; deeper requests are empty)
+Specialized declared scalar w1=7; output represents this parameter slice, not all source inputs.
+Propagated constants through 4 retained gadget interfaces using all in-file call sites.
+Split residues: jonesFourT called with jA_v0, jB_v1, jTarget_v2: copy jonesFourT__jA_v0_jB_v1_jTarget_v2
+Split residues: mxDescending called with base_ee2db91: copy mxDescending__base_ee2db91
+Split residues: jonesFourT called with jA_ee2db91, jB_e552c69, jTarget_ed6a8f9: copy jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9
+Split residues: cxCascade called with tBase_e4d7e13: copy cxCascade__tBase_e4d7e13
+Split residues: powerProductRelease called with k_v4, qecParam27_e373bae, qecParam28_ed6a8f9: copy powerProductRelease__k_v4_qecParam27_e373bae_qecParam28_ed6a8f9
+Split residues: powerProductRelease called with k_v3, qecParam27_e4d7e13, qecParam28_ee2db91: copy powerProductRelease__k_v3_qecParam27_e4d7e13_qecParam28_ee2db91
+Split residues: powerProduct called with qecParam25_e373bae, qecParam26_ed6a8f9: copy powerProduct__qecParam25_e373bae_qecParam26_ed6a8f9
+Split residues: powerProduct called with qecParam25_e4d7e13, qecParam26_ee2db91: copy powerProduct__qecParam25_e4d7e13_qecParam26_ee2db91
+Split residues: mzDescending called with base_e552c69: copy mzDescending__base_e552c69
+Split residues: jonesFourT called with jA_ee2db91, jB_ed6a8f9, jTarget_e5fdbb1: copy jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1
+Split residues: cxCascade called with tBase_e54dd25: copy cxCascade__tBase_e54dd25
+Split residues: cxCascade called with tBase_e7f9684: copy cxCascade__tBase_e7f9684
+Split residues: mxDescending called with base_ed6a8f9: copy mxDescending__base_ed6a8f9
+Split residues: accYSwapG called with aBase_e4d7e13, yBase_ed6a8f9: copy accYSwapG__aBase_e4d7e13_yBase_ed6a8f9
+Split residues: cxCascade called with cBase_e552c69, tBase_e7f9684: copy cxCascade__cBase_e552c69_tBase_e7f9684
+Split residues: powerProductRelease called with k_e4dcef2, qecParam27_ec392bf, qecParam28_e8f71cc: copy powerProductRelease__k_e4dcef2_qecParam27_ec392bf_qecParam28_e8f71cc
+Split residues: powerProductRelease called with k_e32800, qecParam27_e7f9684, qecParam28_ee2db91: copy powerProductRelease__k_e32800_qecParam27_e7f9684_qecParam28_ee2db91
+Split residues: pnVentApply called with pp_ee2db91, w_e3c3fad: copy pnVentApply__pp_ee2db91_w_e3c3fad
+Split residues: pnPhase called with addr_e7f9684, pp_ee2db91, w_e3c3fad: copy pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad
+Split residues: jonesFourT called with jA_e9c8adb, jB_e336529, jTarget_e71acd9: copy jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9
+Split residues: mzDescending called with base_e9bfaa7: copy mzDescending__base_e9bfaa7
+Split residues: mxDescending called with base_e4d7e13: copy mxDescending__base_e4d7e13
+Split residues: cxCascade called with tBase_ed6a8f9: copy cxCascade__tBase_ed6a8f9
+Split residues: powerProductRelease called with k_eac4234, qecParam27_ea2d520, qecParam28_ed1608b: copy powerProductRelease__k_eac4234_qecParam27_ea2d520_qecParam28_ed1608b
+Split residues: powerProductRelease called with k_e99d4b4, qecParam27_ed6a8f9, qecParam28_ee2db91: copy powerProductRelease__k_e99d4b4_qecParam27_ed6a8f9_qecParam28_ee2db91
+Split residues: pnVentApply called with pp_ee2db91, w_e3c8e94: copy pnVentApply__pp_ee2db91_w_e3c8e94
+Split residues: pnPhase called with addr_ed6a8f9, pp_ee2db91, w_e3c8e94: copy pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94
+Split residues: jonesFourT called with jA_e1637cf, jB_ebe1745, jTarget_e607099: copy jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099
+Split residues: jonesFourT called with jA_ee2db91, jB_e85fffb, jTarget_ed6a8f9: copy jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9
+Split residues: jonesFourT called with jA_ee86c7e, jB_e96e913, jTarget_e89924d: copy jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d
+Split residues: mzDescending called with base_e699234: copy mzDescending__base_e699234
+Split residues: cxCascade called with cBase_e4d7e13, tBase_ed6a8f9: copy cxCascade__cBase_e4d7e13_tBase_ed6a8f9
+Split residues: cxCascade called with cBase_ed6a8f9, tBase_e4d7e13: copy cxCascade__cBase_ed6a8f9_tBase_e4d7e13
+Split residues: powerProduct called with qecParam25_ec392bf, qecParam26_e8f71cc: copy powerProduct__qecParam25_ec392bf_qecParam26_e8f71cc
+Split residues: powerProduct called with qecParam25_e7f9684, qecParam26_ee2db91: copy powerProduct__qecParam25_e7f9684_qecParam26_ee2db91
+Split residues: powerProduct called with qecParam25_ea2d520, qecParam26_ed1608b: copy powerProduct__qecParam25_ea2d520_qecParam26_ed1608b
+Split residues: powerProduct called with qecParam25_ed6a8f9, qecParam26_ee2db91: copy powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91
+Preparing QEC using PinnacleGB254 [[254,14,16]], 91 source gadgets
+Lowering with the pass chain (multi-family layout: L4/L5 Lean proof pending, not verified end to end)
+Clone by family: synthesis item synthItemZ3 is called only through its copies and is dropped
+Clone by family: synthesis item synthItemZ5 is called only through its copies and is dropped
+Clone by family: synthesis item synthItemZ7 is called only through its copies and is dropped
+Clone by family: synthesis item synthItemZ11 is called only through its copies and is dropped
+Clone by family: synthesis item synthItemZ21 is called only through its copies and is dropped
+site-facts: pplConstantWrite 0.00 s, 0 facts
+site-facts: pplWordFanout 0.00 s, 0 facts
+site-facts: pplCompactLookup 0.00 s, 0 facts
+site-facts: accYSwapG 0.00 s, 0 facts
+site-facts: addConstNoCarry 0.00 s, 0 facts
+site-facts: conditionalAddPNC 0.00 s, 0 facts
+site-facts: cxCascade 0.00 s, 0 facts
+site-facts: finalCxCascade 0.00 s, 0 facts
+site-facts: gGradientPrep 0.00 s, 0 facts
+site-facts: gLoop2 0.00 s, 0 facts
+site-facts: gLoop2Step 0.00 s, 0 facts
+site-facts: gQftMeasure 0.00 s, 0 facts
+site-facts: gQftStage 0.00 s, 0 facts
+site-facts: gUnloop2 0.00 s, 0 facts
+site-facts: gUnloop2Step 0.00 s, 0 facts
+site-facts: gidneyAddNoCarry 0.00 s, 0 facts
+site-facts: gidneyCompare 0.00 s, 0 facts
+site-facts: gidneyFirst 0.00 s, 0 facts
+site-facts: gidneyForward 0.00 s, 0 facts
+site-facts: gidneyForwardProp 0.00 s, 0 facts
+site-facts: gidneyInterior 0.00 s, 0 facts
+site-facts: gidneyLast 0.00 s, 0 facts
+site-facts: gidneyMeasFirstRev 0.00 s, 0 facts
+site-facts: gidneyMeasInteriorRev 0.00 s, 0 facts
+site-facts: gidneyModAddBackRec 0.00 s, 0 facts
+site-facts: gidneyModAddSub 0.00 s, 0 facts
+site-facts: mxDescending 0.00 s, 0 facts
+site-facts: mzDescending 0.00 s, 0 facts
+site-facts: powerProduct 0.00 s, 0 facts
+site-facts: powerProductRelease 0.00 s, 0 facts
+site-facts: prepConst 0.00 s, 0 facts
+site-facts: prepMaskedP 0.00 s, 0 facts
+site-facts: pnVentApply 0.00 s, 0 facts
+site-facts: pnPhase 0.00 s, 0 facts
+site-facts: pnLoop1 0.02 s, 0 facts
+site-facts: pnTailPhase 0.00 s, 0 facts
+site-facts: pnForwardStep 0.00 s, 0 facts
+site-facts: pnResidueForward 0.00 s, 0 facts
+site-facts: pnReverseStep 0.03 s, 0 facts
+site-facts: pnResidueReverse 0.00 s, 0 facts
+site-facts: pnAccumulate 0.02 s, 0 facts
+site-facts: pnPrimeStep 0.00 s, 0 facts
+site-facts: pnReverseHalfA 0.00 s, 0 facts
+site-facts: pnReverseHalfB 0.00 s, 0 facts
+site-facts: pnReverseRound 0.00 s, 0 facts
+site-facts: pnReverseRounds 0.00 s, 0 facts
+site-facts: pnAllPrimes 0.00 s, 0 facts
+site-facts: jonesFourT 0.22 s, 0 facts
+site-facts: qecEntryContract0 0.00 s, 0 facts
+site-facts: jonesFourT__jA_v0_jB_v1_jTarget_v2 0.00 s, 0 facts
+site-facts: mxDescending__base_ee2db91 0.02 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e4d7e13 0.58 s, 5 facts
+site-facts: powerProductRelease__k_v4_qecParam27_e373bae_qecParam28_ed6a8f9 0.00 s, 0 facts
+site-facts: powerProductRelease__k_v3_qecParam27_e4d7e13_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: powerProduct__qecParam25_e373bae_qecParam26_ed6a8f9 0.05 s, 2 facts
+site-facts: powerProduct__qecParam25_e4d7e13_qecParam26_ee2db91 0.02 s, 2 facts
+site-facts: mzDescending__base_e552c69 0.05 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e54dd25 0.78 s, 2 facts
+site-facts: cxCascade__tBase_e7f9684 0.64 s, 2 facts
+site-facts: mxDescending__base_ed6a8f9 0.03 s, 1 facts
+site-facts: accYSwapG__aBase_e4d7e13_yBase_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__cBase_e552c69_tBase_e7f9684 0.05 s, 2 facts
+site-facts: powerProductRelease__k_e4dcef2_qecParam27_ec392bf_qecParam28_e8f71cc 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e32800_qecParam27_e7f9684_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9 0.00 s, 0 facts
+site-facts: mzDescending__base_e9bfaa7 0.05 s, 1 facts
+site-facts: mxDescending__base_e4d7e13 0.02 s, 1 facts
+site-facts: cxCascade__tBase_ed6a8f9 0.33 s, 2 facts
+site-facts: powerProductRelease__k_eac4234_qecParam27_ea2d520_qecParam28_ed1608b 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e99d4b4_qecParam27_ed6a8f9_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d 0.00 s, 0 facts
+site-facts: mzDescending__base_e699234 0.00 s, 1 facts
+site-facts: cxCascade__cBase_e4d7e13_tBase_ed6a8f9 0.05 s, 0 facts
+site-facts: cxCascade__cBase_ed6a8f9_tBase_e4d7e13 0.05 s, 0 facts
+site-facts: powerProduct__qecParam25_ec392bf_qecParam26_e8f71cc 0.11 s, 1 facts
+site-facts: powerProduct__qecParam25_e7f9684_qecParam26_ee2db91 0.08 s, 1 facts
+site-facts: powerProduct__qecParam25_ea2d520_qecParam26_ed1608b 0.08 s, 1 facts
+site-facts: powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91 0.06 s, 1 facts
+site-facts: pplConstantWrite 0.00 s, 0 facts
+site-facts: pplWordFanout 0.00 s, 0 facts
+site-facts: pplCompactLookup 0.00 s, 0 facts
+site-facts: accYSwapG 0.00 s, 0 facts
+site-facts: addConstNoCarry 0.00 s, 0 facts
+site-facts: conditionalAddPNC 0.00 s, 0 facts
+site-facts: cxCascade 0.00 s, 0 facts
+site-facts: finalCxCascade 0.00 s, 0 facts
+site-facts: gGradientPrep 0.00 s, 0 facts
+site-facts: gLoop2 0.00 s, 0 facts
+site-facts: gLoop2Step 0.00 s, 0 facts
+site-facts: gQftMeasure 0.00 s, 0 facts
+site-facts: gQftStage 0.00 s, 0 facts
+site-facts: gUnloop2 0.00 s, 0 facts
+site-facts: gUnloop2Step 0.00 s, 0 facts
+site-facts: gidneyAddNoCarry 0.00 s, 0 facts
+site-facts: gidneyCompare 0.00 s, 0 facts
+site-facts: gidneyFirst 0.00 s, 0 facts
+site-facts: gidneyForward 0.00 s, 0 facts
+site-facts: gidneyForwardProp 0.00 s, 0 facts
+site-facts: gidneyInterior 0.00 s, 0 facts
+site-facts: gidneyLast 0.00 s, 0 facts
+site-facts: gidneyMeasFirstRev 0.00 s, 0 facts
+site-facts: gidneyMeasInteriorRev 0.00 s, 0 facts
+site-facts: gidneyModAddBackRec 0.00 s, 0 facts
+site-facts: gidneyModAddSub 0.00 s, 0 facts
+site-facts: mxDescending 0.00 s, 0 facts
+site-facts: mzDescending 0.00 s, 0 facts
+site-facts: powerProduct 0.00 s, 0 facts
+site-facts: powerProductRelease 0.00 s, 0 facts
+site-facts: prepConst 0.00 s, 0 facts
+site-facts: prepMaskedP 0.00 s, 0 facts
+site-facts: pnVentApply 0.00 s, 0 facts
+site-facts: pnPhase 0.00 s, 0 facts
+site-facts: pnLoop1 0.01 s, 0 facts
+site-facts: pnTailPhase 0.00 s, 0 facts
+site-facts: pnForwardStep 0.02 s, 0 facts
+site-facts: pnResidueForward 0.00 s, 0 facts
+site-facts: pnReverseStep 0.02 s, 0 facts
+site-facts: pnResidueReverse 0.00 s, 0 facts
+site-facts: pnAccumulate 0.01 s, 0 facts
+site-facts: pnPrimeStep 0.00 s, 0 facts
+site-facts: pnReverseHalfA 0.00 s, 0 facts
+site-facts: pnReverseHalfB 0.00 s, 0 facts
+site-facts: pnReverseRound 0.00 s, 0 facts
+site-facts: pnReverseRounds 0.00 s, 0 facts
+site-facts: pnAllPrimes 0.00 s, 0 facts
+site-facts: jonesFourT 0.20 s, 0 facts
+site-facts: qecEntryContract0 0.00 s, 0 facts
+site-facts: jonesFourT__jA_v0_jB_v1_jTarget_v2 0.00 s, 0 facts
+site-facts: mxDescending__base_ee2db91 0.02 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e4d7e13 0.42 s, 5 facts
+site-facts: powerProductRelease__k_v4_qecParam27_e373bae_qecParam28_ed6a8f9 0.00 s, 0 facts
+site-facts: powerProductRelease__k_v3_qecParam27_e4d7e13_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: powerProduct__qecParam25_e373bae_qecParam26_ed6a8f9 0.03 s, 2 facts
+site-facts: powerProduct__qecParam25_e4d7e13_qecParam26_ee2db91 0.02 s, 2 facts
+site-facts: mzDescending__base_e552c69 0.03 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e54dd25 0.64 s, 2 facts
+site-facts: cxCascade__tBase_e7f9684 0.56 s, 2 facts
+site-facts: mxDescending__base_ed6a8f9 0.02 s, 1 facts
+site-facts: accYSwapG__aBase_e4d7e13_yBase_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__cBase_e552c69_tBase_e7f9684 0.06 s, 2 facts
+site-facts: powerProductRelease__k_e4dcef2_qecParam27_ec392bf_qecParam28_e8f71cc 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e32800_qecParam27_e7f9684_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9 0.00 s, 0 facts
+site-facts: mzDescending__base_e9bfaa7 0.03 s, 1 facts
+site-facts: mxDescending__base_e4d7e13 0.03 s, 1 facts
+site-facts: cxCascade__tBase_ed6a8f9 0.31 s, 2 facts
+site-facts: powerProductRelease__k_eac4234_qecParam27_ea2d520_qecParam28_ed1608b 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e99d4b4_qecParam27_ed6a8f9_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d 0.00 s, 0 facts
+site-facts: mzDescending__base_e699234 0.02 s, 1 facts
+site-facts: cxCascade__cBase_e4d7e13_tBase_ed6a8f9 0.05 s, 0 facts
+site-facts: cxCascade__cBase_ed6a8f9_tBase_e4d7e13 0.05 s, 0 facts
+site-facts: powerProduct__qecParam25_ec392bf_qecParam26_e8f71cc 0.09 s, 1 facts
+site-facts: powerProduct__qecParam25_e7f9684_qecParam26_ee2db91 0.08 s, 1 facts
+site-facts: powerProduct__qecParam25_ea2d520_qecParam26_ed1608b 0.06 s, 1 facts
+site-facts: powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91 0.08 s, 1 facts
+site-facts: pplConstantWrite 0.00 s, 0 facts
+site-facts: pplWordFanout 0.00 s, 0 facts
+site-facts: pplCompactLookup 0.00 s, 0 facts
+site-facts: accYSwapG 0.00 s, 0 facts
+site-facts: addConstNoCarry 0.00 s, 0 facts
+site-facts: conditionalAddPNC 0.00 s, 0 facts
+site-facts: cxCascade 0.00 s, 0 facts
+site-facts: finalCxCascade 0.00 s, 0 facts
+site-facts: gGradientPrep 0.00 s, 0 facts
+site-facts: gLoop2 0.00 s, 0 facts
+site-facts: gLoop2Step 0.00 s, 0 facts
+site-facts: gQftMeasure 0.00 s, 0 facts
+site-facts: gQftStage 0.00 s, 0 facts
+site-facts: gUnloop2 0.00 s, 0 facts
+site-facts: gUnloop2Step 0.00 s, 0 facts
+site-facts: gidneyAddNoCarry 0.00 s, 0 facts
+site-facts: gidneyCompare 0.00 s, 0 facts
+site-facts: gidneyFirst 0.00 s, 0 facts
+site-facts: gidneyForward 0.00 s, 0 facts
+site-facts: gidneyForwardProp 0.00 s, 0 facts
+site-facts: gidneyInterior 0.00 s, 0 facts
+site-facts: gidneyLast 0.00 s, 0 facts
+site-facts: gidneyMeasFirstRev 0.00 s, 0 facts
+site-facts: gidneyMeasInteriorRev 0.00 s, 0 facts
+site-facts: gidneyModAddBackRec 0.00 s, 0 facts
+site-facts: gidneyModAddSub 0.00 s, 0 facts
+site-facts: mxDescending 0.00 s, 0 facts
+site-facts: mzDescending 0.00 s, 0 facts
+site-facts: powerProduct 0.00 s, 0 facts
+site-facts: powerProductRelease 0.00 s, 0 facts
+site-facts: prepConst 0.00 s, 0 facts
+site-facts: prepMaskedP 0.00 s, 0 facts
+site-facts: pnVentApply 0.00 s, 0 facts
+site-facts: pnPhase 0.00 s, 0 facts
+site-facts: pnLoop1 0.00 s, 0 facts
+site-facts: pnTailPhase 0.00 s, 0 facts
+site-facts: pnForwardStep 0.01 s, 0 facts
+site-facts: pnResidueForward 0.02 s, 0 facts
+site-facts: pnReverseStep 0.02 s, 0 facts
+site-facts: pnResidueReverse 0.00 s, 0 facts
+site-facts: pnAccumulate 0.03 s, 0 facts
+site-facts: pnPrimeStep 0.00 s, 0 facts
+site-facts: pnReverseHalfA 0.00 s, 0 facts
+site-facts: pnReverseHalfB 0.00 s, 0 facts
+site-facts: pnReverseRound 0.00 s, 0 facts
+site-facts: pnReverseRounds 0.00 s, 0 facts
+site-facts: pnAllPrimes 0.00 s, 0 facts
+site-facts: jonesFourT 0.26 s, 0 facts
+site-facts: qecEntryContract0 0.00 s, 0 facts
+site-facts: jonesFourT__jA_v0_jB_v1_jTarget_v2 0.00 s, 0 facts
+site-facts: mxDescending__base_ee2db91 0.02 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e4d7e13 0.45 s, 5 facts
+site-facts: powerProductRelease__k_v4_qecParam27_e373bae_qecParam28_ed6a8f9 0.00 s, 0 facts
+site-facts: powerProductRelease__k_v3_qecParam27_e4d7e13_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: powerProduct__qecParam25_e373bae_qecParam26_ed6a8f9 0.02 s, 2 facts
+site-facts: powerProduct__qecParam25_e4d7e13_qecParam26_ee2db91 0.03 s, 2 facts
+site-facts: mzDescending__base_e552c69 0.02 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e54dd25 0.69 s, 2 facts
+site-facts: cxCascade__tBase_e7f9684 0.55 s, 2 facts
+site-facts: mxDescending__base_ed6a8f9 0.03 s, 1 facts
+site-facts: accYSwapG__aBase_e4d7e13_yBase_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__cBase_e552c69_tBase_e7f9684 0.06 s, 2 facts
+site-facts: powerProductRelease__k_e4dcef2_qecParam27_ec392bf_qecParam28_e8f71cc 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e32800_qecParam27_e7f9684_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9 0.00 s, 0 facts
+site-facts: mzDescending__base_e9bfaa7 0.03 s, 1 facts
+site-facts: mxDescending__base_e4d7e13 0.02 s, 1 facts
+site-facts: cxCascade__tBase_ed6a8f9 0.31 s, 2 facts
+site-facts: powerProductRelease__k_eac4234_qecParam27_ea2d520_qecParam28_ed1608b 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e99d4b4_qecParam27_ed6a8f9_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d 0.00 s, 0 facts
+site-facts: mzDescending__base_e699234 0.02 s, 1 facts
+site-facts: cxCascade__cBase_e4d7e13_tBase_ed6a8f9 0.05 s, 0 facts
+site-facts: cxCascade__cBase_ed6a8f9_tBase_e4d7e13 0.05 s, 0 facts
+site-facts: powerProduct__qecParam25_ec392bf_qecParam26_e8f71cc 0.09 s, 1 facts
+site-facts: powerProduct__qecParam25_e7f9684_qecParam26_ee2db91 0.08 s, 1 facts
+site-facts: powerProduct__qecParam25_ea2d520_qecParam26_ed1608b 0.05 s, 1 facts
+site-facts: powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91 0.08 s, 1 facts
+site-facts: pplConstantWrite 0.00 s, 0 facts
+site-facts: pplWordFanout 0.00 s, 0 facts
+site-facts: pplCompactLookup 0.00 s, 0 facts
+site-facts: accYSwapG 0.00 s, 0 facts
+site-facts: addConstNoCarry 0.00 s, 0 facts
+site-facts: conditionalAddPNC 0.00 s, 0 facts
+site-facts: cxCascade 0.00 s, 0 facts
+site-facts: finalCxCascade 0.00 s, 0 facts
+site-facts: gGradientPrep 0.00 s, 0 facts
+site-facts: gLoop2 0.00 s, 0 facts
+site-facts: gLoop2Step 0.00 s, 0 facts
+site-facts: gQftMeasure 0.00 s, 0 facts
+site-facts: gQftStage 0.00 s, 0 facts
+site-facts: gUnloop2 0.00 s, 0 facts
+site-facts: gUnloop2Step 0.00 s, 0 facts
+site-facts: gidneyAddNoCarry 0.00 s, 0 facts
+site-facts: gidneyCompare 0.00 s, 0 facts
+site-facts: gidneyFirst 0.00 s, 0 facts
+site-facts: gidneyForward 0.00 s, 0 facts
+site-facts: gidneyForwardProp 0.00 s, 0 facts
+site-facts: gidneyInterior 0.00 s, 0 facts
+site-facts: gidneyLast 0.00 s, 0 facts
+site-facts: gidneyMeasFirstRev 0.00 s, 0 facts
+site-facts: gidneyMeasInteriorRev 0.00 s, 0 facts
+site-facts: gidneyModAddBackRec 0.00 s, 0 facts
+site-facts: gidneyModAddSub 0.00 s, 0 facts
+site-facts: mxDescending 0.00 s, 0 facts
+site-facts: mzDescending 0.00 s, 0 facts
+site-facts: powerProduct 0.00 s, 0 facts
+site-facts: powerProductRelease 0.00 s, 0 facts
+site-facts: prepConst 0.00 s, 0 facts
+site-facts: prepMaskedP 0.00 s, 0 facts
+site-facts: pnVentApply 0.00 s, 0 facts
+site-facts: pnPhase 0.00 s, 0 facts
+site-facts: pnLoop1 0.00 s, 0 facts
+site-facts: pnTailPhase 0.00 s, 0 facts
+site-facts: pnForwardStep 0.02 s, 0 facts
+site-facts: pnResidueForward 0.00 s, 0 facts
+site-facts: pnReverseStep 0.01 s, 0 facts
+site-facts: pnResidueReverse 0.00 s, 0 facts
+site-facts: pnAccumulate 0.02 s, 0 facts
+site-facts: pnPrimeStep 0.00 s, 0 facts
+site-facts: pnReverseHalfA 0.00 s, 0 facts
+site-facts: pnReverseHalfB 0.00 s, 0 facts
+site-facts: pnReverseRound 0.00 s, 0 facts
+site-facts: pnReverseRounds 0.00 s, 0 facts
+site-facts: pnAllPrimes 0.00 s, 0 facts
+site-facts: jonesFourT 0.22 s, 0 facts
+site-facts: qecEntryContract0 0.00 s, 0 facts
+site-facts: jonesFourT__jA_v0_jB_v1_jTarget_v2 0.00 s, 0 facts
+site-facts: mxDescending__base_ee2db91 0.01 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e4d7e13 0.47 s, 5 facts
+site-facts: powerProductRelease__k_v4_qecParam27_e373bae_qecParam28_ed6a8f9 0.00 s, 0 facts
+site-facts: powerProductRelease__k_v3_qecParam27_e4d7e13_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: powerProduct__qecParam25_e373bae_qecParam26_ed6a8f9 0.03 s, 2 facts
+site-facts: powerProduct__qecParam25_e4d7e13_qecParam26_ee2db91 0.03 s, 2 facts
+site-facts: mzDescending__base_e552c69 0.03 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e54dd25 0.67 s, 2 facts
+site-facts: cxCascade__tBase_e7f9684 0.58 s, 2 facts
+site-facts: mxDescending__base_ed6a8f9 0.02 s, 1 facts
+site-facts: accYSwapG__aBase_e4d7e13_yBase_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__cBase_e552c69_tBase_e7f9684 0.06 s, 2 facts
+site-facts: powerProductRelease__k_e4dcef2_qecParam27_ec392bf_qecParam28_e8f71cc 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e32800_qecParam27_e7f9684_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9 0.00 s, 0 facts
+site-facts: mzDescending__base_e9bfaa7 0.03 s, 1 facts
+site-facts: mxDescending__base_e4d7e13 0.02 s, 1 facts
+site-facts: cxCascade__tBase_ed6a8f9 0.33 s, 2 facts
+site-facts: powerProductRelease__k_eac4234_qecParam27_ea2d520_qecParam28_ed1608b 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e99d4b4_qecParam27_ed6a8f9_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d 0.00 s, 0 facts
+site-facts: mzDescending__base_e699234 0.02 s, 1 facts
+site-facts: cxCascade__cBase_e4d7e13_tBase_ed6a8f9 0.03 s, 0 facts
+site-facts: cxCascade__cBase_ed6a8f9_tBase_e4d7e13 0.05 s, 0 facts
+site-facts: powerProduct__qecParam25_ec392bf_qecParam26_e8f71cc 0.09 s, 1 facts
+site-facts: powerProduct__qecParam25_e7f9684_qecParam26_ee2db91 0.08 s, 1 facts
+site-facts: powerProduct__qecParam25_ea2d520_qecParam26_ed1608b 0.06 s, 1 facts
+site-facts: powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91 0.06 s, 1 facts
+site-facts: pplConstantWrite 0.00 s, 0 facts
+site-facts: pplWordFanout 0.00 s, 0 facts
+site-facts: pplCompactLookup 0.00 s, 0 facts
+site-facts: accYSwapG 0.00 s, 0 facts
+site-facts: addConstNoCarry 0.00 s, 0 facts
+site-facts: conditionalAddPNC 0.00 s, 0 facts
+site-facts: cxCascade 0.00 s, 0 facts
+site-facts: finalCxCascade 0.00 s, 0 facts
+site-facts: gGradientPrep 0.00 s, 0 facts
+site-facts: gLoop2 0.00 s, 0 facts
+site-facts: gLoop2Step 0.00 s, 0 facts
+site-facts: gQftMeasure 0.00 s, 0 facts
+site-facts: gQftStage 0.00 s, 0 facts
+site-facts: gUnloop2 0.00 s, 0 facts
+site-facts: gUnloop2Step 0.00 s, 0 facts
+site-facts: gidneyAddNoCarry 0.00 s, 0 facts
+site-facts: gidneyCompare 0.00 s, 0 facts
+site-facts: gidneyFirst 0.00 s, 0 facts
+site-facts: gidneyForward 0.00 s, 0 facts
+site-facts: gidneyForwardProp 0.00 s, 0 facts
+site-facts: gidneyInterior 0.00 s, 0 facts
+site-facts: gidneyLast 0.00 s, 0 facts
+site-facts: gidneyMeasFirstRev 0.00 s, 0 facts
+site-facts: gidneyMeasInteriorRev 0.00 s, 0 facts
+site-facts: gidneyModAddBackRec 0.00 s, 0 facts
+site-facts: gidneyModAddSub 0.00 s, 0 facts
+site-facts: mxDescending 0.00 s, 0 facts
+site-facts: mzDescending 0.00 s, 0 facts
+site-facts: powerProduct 0.00 s, 0 facts
+site-facts: powerProductRelease 0.00 s, 0 facts
+site-facts: prepConst 0.00 s, 0 facts
+site-facts: prepMaskedP 0.00 s, 0 facts
+site-facts: pnVentApply 0.00 s, 0 facts
+site-facts: pnPhase 0.00 s, 0 facts
+site-facts: pnLoop1 0.00 s, 0 facts
+site-facts: pnTailPhase 0.00 s, 0 facts
+site-facts: pnForwardStep 0.02 s, 0 facts
+site-facts: pnResidueForward 0.00 s, 0 facts
+site-facts: pnReverseStep 0.02 s, 0 facts
+site-facts: pnResidueReverse 0.00 s, 0 facts
+site-facts: pnAccumulate 0.02 s, 0 facts
+site-facts: pnPrimeStep 0.00 s, 0 facts
+site-facts: pnReverseHalfA 0.00 s, 0 facts
+site-facts: pnReverseHalfB 0.00 s, 0 facts
+site-facts: pnReverseRound 0.00 s, 0 facts
+site-facts: pnReverseRounds 0.00 s, 0 facts
+site-facts: pnAllPrimes 0.00 s, 0 facts
+site-facts: jonesFourT 0.23 s, 0 facts
+site-facts: qecEntryContract0 0.00 s, 0 facts
+site-facts: jonesFourT__jA_v0_jB_v1_jTarget_v2 0.00 s, 0 facts
+site-facts: mxDescending__base_ee2db91 0.02 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e4d7e13 0.47 s, 5 facts
+site-facts: powerProductRelease__k_v4_qecParam27_e373bae_qecParam28_ed6a8f9 0.00 s, 0 facts
+site-facts: powerProductRelease__k_v3_qecParam27_e4d7e13_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: powerProduct__qecParam25_e373bae_qecParam26_ed6a8f9 0.02 s, 2 facts
+site-facts: powerProduct__qecParam25_e4d7e13_qecParam26_ee2db91 0.03 s, 2 facts
+site-facts: mzDescending__base_e552c69 0.03 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e54dd25 0.61 s, 2 facts
+site-facts: cxCascade__tBase_e7f9684 0.55 s, 2 facts
+site-facts: mxDescending__base_ed6a8f9 0.02 s, 1 facts
+site-facts: accYSwapG__aBase_e4d7e13_yBase_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__cBase_e552c69_tBase_e7f9684 0.06 s, 2 facts
+site-facts: powerProductRelease__k_e4dcef2_qecParam27_ec392bf_qecParam28_e8f71cc 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e32800_qecParam27_e7f9684_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9 0.00 s, 0 facts
+site-facts: mzDescending__base_e9bfaa7 0.03 s, 1 facts
+site-facts: mxDescending__base_e4d7e13 0.01 s, 1 facts
+site-facts: cxCascade__tBase_ed6a8f9 0.33 s, 2 facts
+site-facts: powerProductRelease__k_eac4234_qecParam27_ea2d520_qecParam28_ed1608b 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e99d4b4_qecParam27_ed6a8f9_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d 0.00 s, 0 facts
+site-facts: mzDescending__base_e699234 0.02 s, 1 facts
+site-facts: cxCascade__cBase_e4d7e13_tBase_ed6a8f9 0.05 s, 0 facts
+site-facts: cxCascade__cBase_ed6a8f9_tBase_e4d7e13 0.03 s, 0 facts
+site-facts: powerProduct__qecParam25_ec392bf_qecParam26_e8f71cc 0.11 s, 1 facts
+site-facts: powerProduct__qecParam25_e7f9684_qecParam26_ee2db91 0.08 s, 1 facts
+site-facts: powerProduct__qecParam25_ea2d520_qecParam26_ed1608b 0.06 s, 1 facts
+site-facts: powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91 0.06 s, 1 facts
+site-facts: pplConstantWrite 0.00 s, 0 facts
+site-facts: pplWordFanout 0.00 s, 0 facts
+site-facts: pplCompactLookup 0.00 s, 0 facts
+site-facts: accYSwapG 0.00 s, 0 facts
+site-facts: addConstNoCarry 0.00 s, 0 facts
+site-facts: conditionalAddPNC 0.00 s, 0 facts
+site-facts: cxCascade 0.00 s, 0 facts
+site-facts: finalCxCascade 0.00 s, 0 facts
+site-facts: gGradientPrep 0.00 s, 0 facts
+site-facts: gLoop2 0.00 s, 0 facts
+site-facts: gLoop2Step 0.00 s, 0 facts
+site-facts: gQftMeasure 0.00 s, 0 facts
+site-facts: gQftStage 0.00 s, 0 facts
+site-facts: gUnloop2 0.00 s, 0 facts
+site-facts: gUnloop2Step 0.00 s, 0 facts
+site-facts: gidneyAddNoCarry 0.00 s, 0 facts
+site-facts: gidneyCompare 0.00 s, 0 facts
+site-facts: gidneyFirst 0.00 s, 0 facts
+site-facts: gidneyForward 0.00 s, 0 facts
+site-facts: gidneyForwardProp 0.00 s, 0 facts
+site-facts: gidneyInterior 0.00 s, 0 facts
+site-facts: gidneyLast 0.00 s, 0 facts
+site-facts: gidneyMeasFirstRev 0.00 s, 0 facts
+site-facts: gidneyMeasInteriorRev 0.00 s, 0 facts
+site-facts: gidneyModAddBackRec 0.00 s, 0 facts
+site-facts: gidneyModAddSub 0.00 s, 0 facts
+site-facts: mxDescending 0.00 s, 0 facts
+site-facts: mzDescending 0.00 s, 0 facts
+site-facts: powerProduct 0.00 s, 0 facts
+site-facts: powerProductRelease 0.00 s, 0 facts
+site-facts: prepConst 0.00 s, 0 facts
+site-facts: prepMaskedP 0.00 s, 0 facts
+site-facts: pnVentApply 0.00 s, 0 facts
+site-facts: pnPhase 0.00 s, 0 facts
+site-facts: pnLoop1 0.00 s, 0 facts
+site-facts: pnTailPhase 0.00 s, 0 facts
+site-facts: pnForwardStep 0.02 s, 0 facts
+site-facts: pnResidueForward 0.00 s, 0 facts
+site-facts: pnReverseStep 0.02 s, 0 facts
+site-facts: pnResidueReverse 0.00 s, 0 facts
+site-facts: pnAccumulate 0.02 s, 0 facts
+site-facts: pnPrimeStep 0.00 s, 0 facts
+site-facts: pnReverseHalfA 0.00 s, 0 facts
+site-facts: pnReverseHalfB 0.00 s, 0 facts
+site-facts: pnReverseRound 0.00 s, 0 facts
+site-facts: pnReverseRounds 0.00 s, 0 facts
+site-facts: pnAllPrimes 0.00 s, 0 facts
+site-facts: jonesFourT 0.23 s, 0 facts
+site-facts: qecEntryContract0 0.00 s, 0 facts
+site-facts: jonesFourT__jA_v0_jB_v1_jTarget_v2 0.00 s, 0 facts
+site-facts: mxDescending__base_ee2db91 0.02 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e4d7e13 0.48 s, 5 facts
+site-facts: powerProductRelease__k_v4_qecParam27_e373bae_qecParam28_ed6a8f9 0.00 s, 0 facts
+site-facts: powerProductRelease__k_v3_qecParam27_e4d7e13_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: powerProduct__qecParam25_e373bae_qecParam26_ed6a8f9 0.02 s, 2 facts
+site-facts: powerProduct__qecParam25_e4d7e13_qecParam26_ee2db91 0.03 s, 2 facts
+site-facts: mzDescending__base_e552c69 0.03 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e54dd25 0.67 s, 2 facts
+site-facts: cxCascade__tBase_e7f9684 0.56 s, 2 facts
+site-facts: mxDescending__base_ed6a8f9 0.03 s, 1 facts
+site-facts: accYSwapG__aBase_e4d7e13_yBase_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__cBase_e552c69_tBase_e7f9684 0.05 s, 2 facts
+site-facts: powerProductRelease__k_e4dcef2_qecParam27_ec392bf_qecParam28_e8f71cc 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e32800_qecParam27_e7f9684_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9 0.00 s, 0 facts
+site-facts: mzDescending__base_e9bfaa7 0.03 s, 1 facts
+site-facts: mxDescending__base_e4d7e13 0.02 s, 1 facts
+site-facts: cxCascade__tBase_ed6a8f9 0.31 s, 2 facts
+site-facts: powerProductRelease__k_eac4234_qecParam27_ea2d520_qecParam28_ed1608b 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e99d4b4_qecParam27_ed6a8f9_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d 0.00 s, 0 facts
+site-facts: mzDescending__base_e699234 0.02 s, 1 facts
+site-facts: cxCascade__cBase_e4d7e13_tBase_ed6a8f9 0.03 s, 0 facts
+site-facts: cxCascade__cBase_ed6a8f9_tBase_e4d7e13 0.05 s, 0 facts
+site-facts: powerProduct__qecParam25_ec392bf_qecParam26_e8f71cc 0.09 s, 1 facts
+site-facts: powerProduct__qecParam25_e7f9684_qecParam26_ee2db91 0.08 s, 1 facts
+site-facts: powerProduct__qecParam25_ea2d520_qecParam26_ed1608b 0.06 s, 1 facts
+site-facts: powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91 0.08 s, 1 facts
+QEC input preparation refused: Formalrv_compile.Rules1.Refuse1("program body: call `qecEntryContract0`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 call `pnAllPrimes`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 call `pnPrimeStep`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 call `pnLoop1`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 layout: cannot establish a single code family for wire (1 - (1 - 7/(1 - qecSpecial32%2 + (1 - qecSpecial32%4) + (1 - qecSpecial32%8) + (1 - qecSpecial32%16) + (1 - qecSpecial32%32) + (1 - qecSpecial32%64) + (1 - qecSpecial32%128) + (1 - qecSpecial32%256) + (1 - qecSpecial32%512) + (1 - qecSpecial32%1024) + (1 - qecSpecial32%2048) + (1 - qecSpecial32%4096) + (1 - qecSpecial32%8192) + (1 - qecSpecial32%16384) + (1 - qecSpecial32%32768) + (1 - qecSpecial32%65536) + 1)))*(pnR + (1 - qecSpecial32%2 + (1 - qecSpecial32%4) + (1 - qecSpecial32%8) + (1 - qecSpecial32%16) + (1 - qecSpecial32%32) + (1 - qecSpecial32%64) + (1 - qecSpecial32%128) + (1 - qecSpecial32%256) + (1 - qecSpecial32%512) + (1 - qecSpecial32%1024) + (1 - qecSpecial32%2048) + (1 - qecSpecial32%4096) + (1 - qecSpecial32%8192) + (1 - qecSpecial32%16384) + (1 - qecSpecial32%32768) + (1 - qecSpecial32%65536))) + (1 - 7/(1 - qecSpecial32%2 + (1 - qecSpecial32%4) + (1 - qecSpecial32%8) + (1 - qecSpecial32%16) + (1 - qecSpecial32%32) + (1 - qecSpecial32%64) + (1 - qecSpecial32%128) + (1 - qecSpecial32%256) + (1 - qecSpecial32%512) + (1 - qecSpecial32%1024) + (1 - qecSpecial32%2048) + (1 - qecSpecial32%4096) + (1 - qecSpecial32%8192) + (1 - qecSpecial32%16384) + (1 - qecSpecial32%32768) + (1 - qecSpecial32%65536) + 1) - (1 - 13/(1 - qecSpecial32%2 + (1 - qecSpecial32%4) + (1 - qecSpecial32%8) + (1 - qecSpecial32%16) + (1 - qecSpecial32%32) + (1 - qecSpecial32%64) + (1 - qecSpecial32%128) + (1 - qecSpecial32%256) + (1 - qecSpecial32%512) + (1 - qecSpecial32%1024) + (1 - qecSpecial32%2048) + (1 - qecSpecial32%4096) + (1 - qecSpecial32%8192) + (1 - qecSpecial32%16384) + (1 - qecSpecial32%32768) + (1 - qecSpecial32%65536) + 1)))*(pnB + (1 - qecSpecial32%2 + (1 - qecSpecial32%4) + (1 - qecSpecial32%8) + (1 - qecSpecial32%16) + (1 - qecSpecial32%32) + (1 - qecSpecial32%64) + (1 - qecSpecial32%128) + (1 - qecSpecial32%256) + (1 - qecSpecial32%512) + (1 - qecSpecial32%1024) + (1 - qecSpecial32%2048) + (1 - qecSpecial32%4096) + (1 - qecSpecial32%8192) + (1 - qecSpecial32%16384) + (1 - qecSpecial32%32768) + (1 - qecSpecial32%65536)) - 7) + (1 - 13/(1 - qecSpecial32%2 + (1 - qecSpecial32%4) + (1 - qecSpecial32%8) + (1 - qecSpecial32%16) + (1 - qecSpecial32%32) + (1 - qecSpecial32%64) + (1 - qecSpecial32%128) + (1 - qecSpecial32%256) + (1 - qecSpecial32%512) + (1 - qecSpecial32%1024) + (1 - qecSpecial32%2048) + (1 - qecSpecial32%4096) + (1 - qecSpecial32%8192) + (1 - qecSpecial32%16384) + (1 - qecSpecial32%32768) + (1 - qecSpecial32%65536) + 1))*(pnA + (1 - qecSpecial32%2 + (1 - qecSpecial32%4) + (1 - qecSpecial32%8) + (1 - qecSpecial32%16) + (1 - qecSpecial32%32) + (1 - qecSpecial32%64) + (1 - qecSpecial32%128) + (1 - qecSpecial32%256) + (1 - qecSpecial32%512) + (1 - qecSpecial32%1024) + (1 - qecSpecial32%2048) + (1 - qecSpecial32%4096) + (1 - qecSpecial32%8192) + (1 - qecSpecial32%16384) + (1 - qecSpecial32%32768) + (1 - qecSpecial32%65536) - 13)); use a fixed range or bounded loop")
+
+
 Complete bank-layout retry with division folding at 08cf1d49 - 2026-10-18
 Working directory: C:/Users/yezhu/.codex/worktrees/audit-logical-checkpoint/FormalRV
 Environment: FORMALRV_SITE_FACTS_LOG=1 (existing diagnostic only)
