@@ -2539,18 +2539,46 @@ type rec_event={rtime:Z.t;rlast:Z.t;rissue:Z.t;rowner:int;rkind:int;rsite:site;r
    events covering them; a group of more than 4096 pieces becomes its hull.
    A hull ends at the last cell of its pieces, also where every piece's constant part ends
    below 0 (an address with positive symbolic terms). *)
+(* A summary's pieces of one (register, address shape), more than it keeps one by one, as at most
+   [summary_intervals] intervals of cells: sorted by their first cell, overlapping or touching
+   pieces united, then the smallest gaps between neighbours closed until that many remain (the
+   largest gaps are kept as cuts).  Each interval holds every cell of its pieces and carries
+   [join] of their times, so it only widens the pieces it replaces, as the single hull it
+   replaces did; it is that hull with the empty stretches between far apart pieces left out.  A
+   call whose records lie in two frames far apart (a gadget's .qec records and its invented ones)
+   otherwise reads, in the summary, every cell between them, including cells a concurrent call
+   writes (Jacinto2026's coset rounds: a false RECORD_NOT_READY). *)
+let summary_intervals = 16
+let cluster_pieces (join : 'a -> 'a -> 'a) (ps : (site * 'a) list) : (site * 'a) list =
+ let sorted=List.stable_sort (fun ((a:site),_) ((b:site),_)->Z.compare a.base.c b.base.c) ps in
+ let runs=List.rev (List.fold_left (fun acc ((s:site),p)->
+   let lo=s.base.c and hi=Z.add s.base.c s.count in
+   match acc with
+   | (t,l,h,q)::rest when Z.leq lo h -> (t,l,Z.max h hi,join q p)::rest
+   | _ -> (s,lo,hi,p)::acc) [] sorted) in
+ let n=List.length runs in
+ let runs=if n<=summary_intervals then runs else (
+   let arr=Array.of_list runs in
+   let gaps=Array.init (n-1) (fun i->let (_,_,h,_)=arr.(i) and (_,l,_,_)=arr.(i+1) in (Z.sub l h,i)) in
+   Array.sort (fun (a,i) (b,j)->let c=Z.compare b a in if c<>0 then c else compare i j) gaps;
+   let cut=Array.make (n-1) false in
+   for j=0 to summary_intervals-2 do cut.(snd gaps.(j))<-true done;
+   let out=ref [] and cur=ref arr.(0) in
+   for i=1 to n-1 do
+     if cut.(i-1) then (out:= !cur:: !out; cur:=arr.(i))
+     else (let (t,l,h,q)= !cur and (_,_,h2,q2)=arr.(i) in cur:=(t,l,Z.max h h2,join q q2))
+   done;
+   List.rev (!cur:: !out)) in
+ List.map (fun ((t:site),lo,hi,q)->({t with base={t.base with c=lo};count=Z.sub hi lo},q)) runs
+let join_window (f,l) (f',l')=(Z.min f f',Z.max l l')
 let rec_pieces late items =
  let w=window_sites (List.map(fun (s,t)->(s,t,t))items) in
  let groups=Hashtbl.create 8 in
  List.iter(fun ((s:site),f,l)->let key=s.reg,s.base.terms in
    Hashtbl.replace groups key ((s,if late then l else f)::Option.value ~default:[] (Hashtbl.find_opt groups key)))w;
  Hashtbl.fold(fun _ ps acc->
-   if List.length ps<=4096 then List.rev_append ps acc else (
-     let lo=List.fold_left(fun a ((s:site),_)->Z.min a s.base.c)(fst (List.hd ps)).base.c ps
-     and hi=List.fold_left(fun a ((s:site),_)->Z.max a (Z.add s.base.c s.count))(let s=fst (List.hd ps) in Z.add s.base.c s.count) ps
-     and t=List.fold_left(fun a (_,t)->if late then Z.max a t else Z.min a t)(snd (List.hd ps)) ps in
-     let s=fst (List.hd ps) in
-     ({s with base={s.base with c=lo};count=Z.sub hi lo},t)::acc))groups []
+   if List.length ps<=4096 then List.rev_append ps acc
+   else List.rev_append (cluster_pieces (if late then Z.max else Z.min) ps) acc)groups []
 (* Fix R: read pieces with the window (earliest, latest) of the reads covering them. *)
 let rec_windows items =
  let w=window_sites items in
@@ -2558,26 +2586,16 @@ let rec_windows items =
  List.iter(fun ((s:site),f,l)->let key=s.reg,s.base.terms in
    Hashtbl.replace groups key ((s,(f,l))::Option.value ~default:[] (Hashtbl.find_opt groups key)))w;
  Hashtbl.fold(fun _ ps acc->
-   if List.length ps<=4096 then List.rev_append ps acc else (
-     let lo=List.fold_left(fun a ((s:site),_)->Z.min a s.base.c)(fst (List.hd ps)).base.c ps
-     and hi=List.fold_left(fun a ((s:site),_)->Z.max a (Z.add s.base.c s.count))(let s=fst (List.hd ps) in Z.add s.base.c s.count) ps
-     and f=List.fold_left(fun a (_,(f,_))->Z.min a f)(fst (snd (List.hd ps))) ps
-     and l=List.fold_left(fun a (_,(_,l))->Z.max a l)(snd (snd (List.hd ps))) ps in
-     let s=fst (List.hd ps) in
-     ({s with base={s.base with c=lo};count=Z.sub hi lo},(f,l))::acc))groups []
-(* Fix A3: one port per (register, shape): the hull of the pieces and the widest window. *)
+   if List.length ps<=4096 then List.rev_append ps acc
+   else List.rev_append (cluster_pieces join_window ps) acc)groups []
+(* Fix A3: few ports per (register, shape): at most [summary_intervals] intervals of the pieces,
+   each with the widest window of its pieces (it was their single hull). *)
 let rec_windows_coarse items =
  let w=window_sites items in
  let groups=Hashtbl.create 8 in
  List.iter(fun ((s:site),f,l)->let key=s.reg,s.base.terms in
    Hashtbl.replace groups key ((s,(f,l))::Option.value ~default:[] (Hashtbl.find_opt groups key)))w;
- Hashtbl.fold(fun _ ps acc->
-   let lo=List.fold_left(fun a ((s:site),_)->Z.min a s.base.c)(fst (List.hd ps)).base.c ps
-   and hi=List.fold_left(fun a ((s:site),_)->Z.max a (Z.add s.base.c s.count))(let s=fst (List.hd ps) in Z.add s.base.c s.count) ps
-   and f=List.fold_left(fun a (_,(f,_))->Z.min a f)(fst (snd (List.hd ps))) ps
-   and l=List.fold_left(fun a (_,(_,l))->Z.max a l)(snd (snd (List.hd ps))) ps in
-   let s=fst (List.hd ps) in
-   ({s with base={s.base with c=lo};count=Z.sub hi lo},(f,l))::acc)groups []
+ Hashtbl.fold(fun _ ps acc->List.rev_append (cluster_pieces join_window ps) acc)groups []
 (* Protocol findings on records (report only). Cells of [t] outside the union of [covers], which
    credits only cells of the same register and address shape: [pf_cover_table] sorts and merges the
    covering intervals once, [pf_minus_table] cuts them out of [t] by binary search. *)
@@ -5836,8 +5854,18 @@ let interpret source =
           arms in
         let joined arms =
         let ss=List.map snd arms in
-        let start=List.fold_left (fun a s -> Z.min a s.start) (List.hd ss).start ss
-        and finish=List.fold_left (fun a s -> Z.max a s.finish) (List.hd ss).finish ss in
+        (* The join's span is that of the arms that do something.  An arm with no operation,
+           call or loop holds nothing and takes no time; a `skip` arm walks to a summary at the
+           frame's time 0, and taken with the others it put the join's start there, so a loop
+           whose body is such a case was charged from its frame's base and abutting trips were
+           counted as overlapping (Jacinto2026's flat phase lookup: trips exactly one period
+           long, charged as two at once).  When every arm is empty the span is theirs, as
+           before; an empty arm's own span is 0. *)
+        let idle (s:summary)=Z.equal s.start s.finish && s.peak=0 && Z.equal s.ops Z.zero
+          && Z.equal s.calls Z.zero && Z.equal s.loops Z.zero in
+        let spanning=match List.filter (fun s -> not (idle s)) ss with [] -> ss | l -> l in
+        let start=List.fold_left (fun a s -> Z.min a s.start) (List.hd spanning).start spanning
+        and finish=List.fold_left (fun a s -> Z.max a s.finish) (List.hd spanning).finish spanning in
         let zmax f=List.fold_left (fun a s -> Z.max a (f s)) Z.zero ss in
         (* Review fix B: the arms' port times are on the frame clock; [absorb] adds [start]. *)
         let rel x=Z.sub x start in
@@ -5849,7 +5877,8 @@ let interpret source =
           rwrites=merge (fun s->List.map (fun (x,a)->(x,rel a)) s.ports.rwrites);rdecodes=merge (fun s->List.map (fun (x,a)->(x,rel a)) s.ports.rdecodes);
           pf=pf_join (List.map (fun s->(pf_map Fun.id rel s.ports.pf,List.map (fun (x,a)->(x,rel a)) s.ports.rwrites)) ss)} in
         let spans=List.map (fun (label,s) -> label,
-          (match s.exact with Some w->Symsum.add (Symsum.of_z (Z.sub s.start start)) w
+          (if idle s && spanning!=ss then Symsum.of_z Z.zero else
+           match s.exact with Some w->Symsum.add (Symsum.of_z (Z.sub s.start start)) w
            | None->Symsum.of_z (Z.sub s.finish start))) arms in
         let combined=cm_alternatives line ss {(List.hd ss) with start;finish;
           (* design T: one arm runs; the join holds at most the largest of the arms' tails at each

@@ -285,3 +285,46 @@ See `out/RESULTS_G.txt`.
   - Gidney2025 `PaperMachine_q1M` (the only paper listings with skip-arm cases): every result field
     identical to the recorded `vm_paper_q1M_9dabe3ba.json` (994,486 qubits, same runtime and
     services); CPU 560 s → 614 s, the extra closed walk of each in-place arm.
+
+## Addendum 2026-10-18: record summaries as intervals, and a `case` join's span (user decision 2026-10-18)
+
+Two over-refusals of the Jacinto2026 listing (`FormalRV/Audit/Jacinto2026/Resource/Reports/Validation.md`),
+each a widening that a summary made where the walk itself was exact.
+
+- **Record summaries as intervals.** A frame's record reads and writes leave it as ports per
+  (register, address shape). A group of more than 4,096 pieces became ONE hull (`rec_pieces`,
+  `rec_windows`), and covered reads always did (`rec_windows_coarse`, fix A3). A call whose records
+  lie in two frames far apart (a gadget's `.qec` records and its invented ones, `rv_qrec` and `rv_ic`)
+  then read, in its port, every cell between them, among them cells a concurrent call writes: the
+  "cell inside the hull rewritten by an enclosing statement" over-refusal listed under fix A3. In
+  Jacinto2026's coset initialiser, round 0's late measurement `c[rv_ic + 1892]` lies inside round 1's
+  hull and was refused `RECORD_NOT_READY`. Now such a group becomes at most 16 intervals
+  (`cluster_pieces`): the pieces sorted, overlapping or touching ones united, and the smallest gaps
+  closed until 16 remain. Each interval holds every cell of its pieces and the widest time window of
+  them, so it only widens the pieces, as the single hull did; it is that hull without its largest
+  empty stretches. Fixtures: `call_record_frames_apart.c.sysprog` (validated; refused before) and
+  `.v` (the late write on a cell the next call reads: refused `RECORD_NOT_READY`, as before).
+- **A `case` join's span.** A `case` whose selector is exact at every point and that is its frame's
+  only statement is joined (`joined`): its span ran from the earliest arm's start. A `skip` arm walks
+  to a summary at its frame's time 0, so the join, and a loop whose body it is, were placed at the
+  frame's base: a loop of such trips, each exactly one period long, was charged as if every trip began
+  at its base, and its trips as overlapping. In Jacinto2026's phase lookup that doubled the peak of
+  `jcUnlookup` (119,138 measured against the derived contract 70,956). Now the span is that of the arms
+  that do something (an operation, a call, a loop, or a peak); an empty arm's span is 0; when every
+  arm is empty the span is theirs, as before. An empty arm holds nothing and takes no time, so only
+  idle time leaves the span. Fixtures: `loop_case_skip_arm.c.sysprog` (peak 6; 10 before) and
+  `loop_case_skip_arm_overlap.c.sysprog` (the arm's span longer than the period: peak 10, as before).
+- **Gate** (base: the tree's VM before the change, built from `b2e1ff91`):
+  - `vm_equiv` over the repository's listings up to 3 MiB, 624 listings × 5 configurations: 3,110
+    pairs identical; the 10 that differ are the two new `.c` fixtures in each configuration, as
+    intended;
+  - the VM suite (`dune test` in `ftq_vm/ocaml`): 3,263 rows and cases, 0 failures; `tail_loops`,
+    `wires_differ` and `machine points` unchanged;
+  - GidneyEkera2021's paper point re-executed: every field identical to the recorded verdict apart
+    from `cpu_seconds` (660 → 444 s), the VM source hash and paths;
+  - GidneyEkera2021's 60 sensitivity verdicts re-executed (`--json --require-specs`, 3 h 10 min at 3
+    in parallel): all 60 identical apart from `cpu_seconds` and paths. The 61 stored `vm.json` were
+    then rewritten with the new runs' output, their stored path strings kept, so that their
+    `provenance.vm_source_sha1` names this VM; `scripts/check_audit_layout.py` passes (61 verdicts
+    consistent), and `point_folder verify --rerun` passes at level 3 for the paper point and
+    `decoders_10000`.

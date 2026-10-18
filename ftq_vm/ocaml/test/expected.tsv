@@ -66,3 +66,8 @@ syndrome_rewritten_pending.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_
 syndrome_rewritten_pending.c.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.syndrome_never_decoded.count=0 protocol_findings.syndrome_never_decoded.first=null
 loop_decode_next_trip.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.syndrome_never_decoded.count=1 protocol_findings.syndrome_never_decoded.first_line=11 protocol_findings.syndrome_never_decoded.bound=upper only:syndrome_never_decoded protocol_findings.syndrome_never_decoded.first.address=syndrome[3] protocol_findings.syndrome_never_decoded.first.via.line=9
 loop_decode_next_trip.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+call_record_frames_apart.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=2 runtime_upper_bound_ns=3200 protocol_findings.complete=true no-findings
+call_record_frames_apart.c.sysprog	plain	--exact-footprints	status=RESOURCE_VALIDATED no-findings
+call_record_frames_apart.v.sysprog	plain	-	status=ERROR code=RECORD_NOT_READY line=17
+loop_case_skip_arm.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=6 runtime_upper_bound_ns=2500 protocol_findings.complete=true no-findings
+loop_case_skip_arm_overlap.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=10 runtime_upper_bound_ns=2600 protocol_findings.complete=true no-findings
