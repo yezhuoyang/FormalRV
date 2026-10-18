@@ -2731,6 +2731,9 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                     List.iter (fun e ->
                       k6_where := Printf.sprintf "spans %s: a trip of the loop over %s" name v;
                       let ok = holds (fun () -> Sysc_prove.geq ~ctx:!ctx per e)
+                        (* with no context at all: a bound that holds everywhere holds on the
+                           range, and the range's facts can make the prover split too deep *)
+                        || holds (fun () -> Sysc_prove.geq per e)
                         || (dy_facts <> [] && holds (fun () -> Sysc_prove.geq ~ctx:!ctx (abs per) (abs e)))
                         (* an end that never decreases in the loop index is at most its value at
                            the last trip, `hi - 1` (the context holds `lo <= v < hi`) *)
@@ -2741,6 +2744,10 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                         || geq_by_bounds (fun x y -> holds (fun () -> Sysc_prove.geq ~ctx:!ctx x y)) per e in
                       if span_tracing name then
                         Printf.eprintf "[span] %s: trip of %s: %s <= step %s: %b\n%!" name v (pp (fold e)) (pp (fold per)) ok;
+                      (* a goal not proved: a sampled valuation where the end exceeds the step, if any *)
+                      if span_tracing name && not ok then
+                        Printf.eprintf "[span]   sampled violation: %s\n%!"
+                          (match Sysc_prove.sample_violation per e with None -> "none" | Some m -> m);
                       if ok then rep.span_proved <- rep.span_proved + 1
                       else rep.span_open <- Printf.sprintf "%s: a trip of the loop over `%s` ends at %s, not proved within its step %s"
                           name v (pp (fold e)) (pp (fold per)) :: rep.span_open) l)) !fits;

@@ -6,7 +6,13 @@
    non-zero at 1..4 the last distance with a word is 2.  Checked by running both programs: at
    every n the cut nest executes the same operations in the same order; with the far calls kept
    as they are it makes the same calls with the same arguments; the pass counts what it did; and
-   it leaves alone a nest it has no reason or no right to cut. *)
+   it leaves alone a nest it has no reason or no right to cut.
+
+   Also `scaled-presences` (with `presence-split`, Sysc_opt.split_at_presence): a window loop
+   `for m < n: hadamards(min(w, a - m*w)); for i < min(w, a - m*w): H(m*w + i)`, the min written
+   as its presences as R1 writes it, is cut at the ceiling (a - 1)/w clipped to [0, n): run before
+   and after at a = 1..13, w = 1..4, n = 0..7, the same operations in the same order; cut only with
+   the option; the near loop's window is the constant w. *)
 open Formalrv_compile
 open Gexpr
 open Sysc_ir
@@ -22,7 +28,9 @@ let walk name table : unit_ =
   ; ubody = For ("rv_word", Lit 0, Arr (table, Var "e"), Op (G1 ("H", QD (Var "w0")))) }
 
 let units = [ walk "walkA" "tA"; walk "walkFull" "tFull"
-            ; { uname = "plain"; uformals = [ "e"; "w0" ]; uprogram = false; ubody = Op (G1 ("S", QD (Var "w0"))) } ]
+            ; { uname = "plain"; uformals = [ "e"; "w0" ]; uprogram = false; ubody = Op (G1 ("S", QD (Var "w0"))) }
+            ; { uname = "hadamards"; uformals = [ "e" ]; uprogram = false
+              ; ubody = For ("k", Lit 0, Var "e", Op (G1 ("X", QD (Var "k")))) } ]
 let callee name = Option.map (fun (u : unit_) -> (u.uformals, u.ubody)) (List.find_opt (fun (u : unit_) -> u.uname = name) units)
 
 let dist = Add (Sub (Var "i", Var "s"), Lit 2)
@@ -176,4 +184,46 @@ let () =
   same_depth "a table whose last entry is not zero has no empty depth" (depth ~g:"walkFull" ());
   same_depth "a walk not called at the index plus a literal stays" (depth ~arg:(Mul (Lit 2, Var "d")) ());
   same_depth "a loop that ends before its first empty depth stays" (depth ~hi:(Lit 3) ());
-  print_endline "ok   distance loops: the nest is cut at the last distance with a word; same operations in the same order at n = 0..9; far calls at the first empty index; a nest over a window; a loop cut at the depth its walks are empty; controls"
+  (* `scaled-presences`: a window loop's partial last window *)
+  let presence x = Sub (Lit 1, Sub (Lit 1, x)) in
+  let y = Sub (Sub (Var "a", Mul (Var "m", Var "w")), Var "w") in
+  let win = Add (Mul (presence y, Var "w"), Mul (presence (Sub (Lit 1, y)), Sub (Var "a", Mul (Var "m", Var "w")))) in
+  let window = For ("m", Lit 0, Var "n",
+    seq_all [ Call ("hadamards", [ win ]); For ("i", Lit 0, win, Op (G1 ("H", QD (Add (Mul (Var "m", Var "w"), Var "i"))))) ]) in
+  let split ~scaled p =
+    Sysc_opt.reset ();
+    Sysc_opt.scaled_presences := scaled;
+    Sysc_opt.split_pre := [ (Var "w", Lit 1); (Var "a", Lit 1) ];
+    let f = Sysc_lin.form_of in
+    let r = Sysc_lin.with_facts ~ge:[ Sysc_lin.fadd (f (Var "w")) ([], -1); Sysc_lin.fadd (f (Var "a")) ([], -1) ]
+        (fun () -> Sysc_opt.presence_split p) in
+    Sysc_opt.split_pre := [];
+    let cuts = !Sysc_opt.presence_splits in
+    Sysc_opt.reset ();
+    r, cuts in
+  let off, off_cuts = split ~scaled:false window in
+  check "without scaled-presences the window loop stays" (off = window && off_cuts = 0);
+  let on, on_cuts = split ~scaled:true window in
+  check "with it the loop is cut once" (on_cuts = 1);
+  (match items on with
+   | [ For ("m", Lit 0, b, near); For ("m", b', Var "n", _) ] when b = b' ->
+       check "the near loop's window is the constant w"
+         (List.exists (function Call ("hadamards", [ Var "w" ]) -> true | _ -> false) (items near))
+   | _ -> failwith "distance loops: a near loop and a far loop meeting at the clipped ceiling expected");
+  (* a plain presence a - (m + 1) in a loop to a (its breakpoint a - 1 in range) is cut as before,
+     the same with the option as without it *)
+  let plain = For ("m", Lit 0, Var "a",
+    For ("i", Lit 0, presence (Sub (Var "a", Add (Var "m", Lit 1))), Op (G1 ("H", QD (Var "m"))))) in
+  let p_off, c_off = split ~scaled:false plain and p_on, c_on = split ~scaled:true plain in
+  check "a plain presence is cut, and the option leaves its cut as it was" (c_off = 1 && c_on = 1 && p_on = p_off);
+  for a = 1 to 13 do for n = 0 to 7 do
+    check (Printf.sprintf "the plain cut runs the same operations at a = %d, n = %d" a n)
+      (run ~env:[ ("a", a) ] plain n = run ~env:[ ("a", a) ] p_off n)
+  done done;
+  for a = 1 to 13 do for w = 1 to 4 do for n = 0 to 7 do
+    let env = [ ("a", a); ("w", w) ] in
+    let c0, o0 = run ~env window n and c1, o1 = run ~env on n in
+    check (Printf.sprintf "the cut window loop runs the same operations at a = %d, w = %d, n = %d" a w n)
+      (o0 = o1 && c0 = c1)
+  done done done;
+  print_endline "ok   distance loops: the nest is cut at the last distance with a word; same operations in the same order at n = 0..9; far calls at the first empty index; a nest over a window; a loop cut at the depth its walks are empty; a window loop cut at its partial last window (scaled-presences); controls"

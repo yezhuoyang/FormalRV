@@ -815,6 +815,39 @@ Checked in the pass:
 - Control: `SYSC_SPLIT_MUTATE=1` plants a cut one trip late with forced presences. The census
   check does not take it.
 
+**The scaled form, `scaled-presences` (with `presence-split`, 2026-10-18; general).** A window
+loop's partial last window, `for 0 <= m < n: ... min(w, a - m*w) ...` (Zhou2025's exponent
+windows; R1 writes the min as the presences `[y >= 1]*w + [y = 0]*(a - m*w)`, y = a - m*w - w),
+has a presence of a scaled index: x = a − (c·v + k) or (c·v + k) − a with c ≥ 1 symbolic (proved
+from the unit's preconditions) and c, k free of v. The option takes it as a breakpoint too:
+- x is read with its subtracted terms gathered (`a - p - q` = `a - (p + q)`, an identity of
+  truncated subtraction), so `a - m*w - w` is `a - (w*m + w)`.
+- The breakpoint is the ceiling b = ⌈(m₀ − k)/c⌉, written `((m₀ − k) + c − 1)/c`, or
+  `(m₀ − 1)/c` when k = c (m₀ = a, or a + 1 for the increasing form). Each piece gets the fact
+  that reads it without a truncated subtraction: below b, c·v + k + 1 ≤ m₀; from b on,
+  c·v + k ≥ m₀ (where m₀ ≤ k, b = 0 and the piece below is empty). Both are given to `Sysc_lin`
+  and to the second proof.
+- When b is not proved within [lo, hi) (the window count is a parameter of its own, not tied to
+  the loop's bound), the cut is at min(hi, max(lo, b)): every trip below it is below b, every
+  trip from it on is at least b, and a piece where neither holds has no trip.
+- The near loop's window is the constant w, so its trips are alike and the span checks see one
+  trip; the far loop holds the partial window.
+- The other checks are those of the pass. Off by default, so no recorded listing changes.
+- L2 (the listing's demand): the listing then holds two sums where the `.qec` demand holds one
+  whose body has the presences. When an entry is not proved as it stands, the demand's sum is
+  split the way the loop was (`Sysc_opt.split_sums`): Σ v < n . B is Σ v < p . B|below +
+  Σ v < n − p . B|from p on (v := p + v), p the same cut point. The two ranges partition [0, n),
+  and each piece's presences are decided by the pass's own procedure (`range_decisions`: Sysc_lin
+  under the piece's range and the ceiling fact, proved again by Sysc_prove under the unit's
+  preconditions). A presence's complement `1 − y` reads y's breakpoint. Only a fallback: an entry
+  proved as it stands is judged as before.
+- C6 (declared spans) also tries a trip's end against its step with no context: a bound that
+  holds everywhere holds on the loop's range, and the range's facts can make the prover split too
+  deep (Zhou2025's near window loop).
+- Test: `compiler/test/distance_loops.ml` runs the window loop before and after the cut at
+  a = 1..13, w = 1..4, n = 0..7 (the same operations and calls in the same order), and checks that
+  the loop stays without the option and that the near window is the constant w.
+
 **`distance-loops` (after `presence-split`, 2026-10-12; F74).** A nest whose inner trips call
 word walks at the distance to the outer index,
 
