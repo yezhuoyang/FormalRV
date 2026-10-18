@@ -273,7 +273,7 @@
   },
   {
    "sweep_name": "a_dec_9493",
-   "folder": null,
+   "folder": "decoders_9493",
    "panel": "(a) decoder pool",
    "axis": "decoders",
    "x": 9493,
@@ -306,7 +306,7 @@
   },
   {
    "sweep_name": "b_cbw_13900000",
-   "folder": null,
+   "folder": "classical_bandwidth_13900000",
    "panel": "(b) syndrome transport",
    "axis": "classical bandwidth (100 Gbit/s lanes)",
    "x": 139.0,
@@ -496,7 +496,7 @@
   },
   {
    "sweep_name": "a_dec_9600",
-   "folder": null,
+   "folder": "decoders_9600",
    "panel": "(a) decoder pool",
    "axis": "decoders",
    "x": 9600,
@@ -2718,7 +2718,7 @@
   },
   {
    "sweep_name": "e_pargates_x0.76",
-   "folder": null,
+   "folder": "gates_in_flight_x0.76",
    "panel": "(e) routing and reset",
    "axis": "gates in flight (× paper point)",
    "x": 0.76,
@@ -2909,5 +2909,1275 @@
    "vm_message": null
   }
  ],
- "pending": []
+ "pending": [],
+ "baseline": {
+  "runtime_ns": 1229886185045626,
+  "runtime_days": 14.234793808398448,
+  "peak_qubits": 17737805,
+  "status": "RESOURCE_VALIDATED",
+  "folder": "Resource/Reports/PaperPoint"
+ },
+ "groups": [
+  {
+   "title": "Capacities",
+   "axes": [
+    "max_parallel_gates",
+    "factories",
+    "decoders"
+   ]
+  },
+  {
+   "title": "Transport",
+   "axes": [
+    "classical_data_bandwidth",
+    "qubit_routing_bandwidth",
+    "ancilla_bandwidth"
+   ]
+  },
+  {
+   "title": "Primitive timing",
+   "axes": [
+    "reset_ns",
+    "route_latency_ns",
+    "pauli_frame_update_ns",
+    "ge21_clock"
+   ]
+  },
+  {
+   "title": "Decoding, magic-state supply and clock",
+   "axes": [
+    "ge21_decoder_bandwidth",
+    "ge21_decoder_latency",
+    "ge21_decoder_latency_pool",
+    "ge21_factory_latency",
+    "ge21_clock_rates"
+   ]
+  }
+ ],
+ "axes": [
+  {
+   "id": "max_parallel_gates",
+   "field": "max_parallel_gates",
+   "title": "Maximum parallel gates",
+   "unit": "gates",
+   "baseline_value": 8936928,
+   "coupling": null,
+   "points": [
+    {
+     "value": 6792065,
+     "multiplier": 0.76,
+     "outcome": "compiler_refusal",
+     "sweep_name": "e_pargates_x0.76",
+     "folder": "Resource/Sensitivity/gates_in_flight_x0.76",
+     "headroom": {
+      "gate-headroom": 35327
+     },
+     "reason": "first plan: VM `max_parallel_gates: reservation 6827392 exceeds limit 6792065`; re-plan with {'gate-headroom': 35327}: compiler one operation demands 94640 of max_parallel_gates, above the machine's 73666"
+    },
+    {
+     "value": 7149542,
+     "multiplier": 0.8,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_pargates_x0.8",
+     "folder": "Resource/Sensitivity/gates_in_flight_x0.8",
+     "headroom": {
+      "gate-headroom": 89268
+     },
+     "runtime_ns": 1893342621290414,
+     "runtime_days": 21.91368774641683,
+     "peak_qubits": 14516087,
+     "change_pct": 53.94453928435461
+    },
+    {
+     "value": 8043235,
+     "multiplier": 0.9,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_pargates_x0.9",
+     "folder": "Resource/Sensitivity/gates_in_flight_x0.9",
+     "headroom": {
+      "gate-headroom": 89373
+     },
+     "runtime_ns": 1281936947495274,
+     "runtime_days": 14.837233188602708,
+     "peak_qubits": 16435637,
+     "change_pct": 4.232160917208527
+    },
+    {
+     "value": 8936928,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    }
+   ]
+  },
+  {
+   "id": "factories",
+   "field": "factories",
+   "title": "Magic-state factories",
+   "unit": "factories",
+   "baseline_value": 28,
+   "coupling": null,
+   "points": [
+    {
+     "value": 1,
+     "multiplier": 0.035714,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_fact_1",
+     "folder": "Resource/Sensitivity/factories_1",
+     "runtime_ns": 2388152544767426,
+     "runtime_days": 27.64065445332669,
+     "peak_qubits": 15351367,
+     "change_pct": 94.176711130293
+    },
+    {
+     "value": 2,
+     "multiplier": 0.071429,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_fact_2",
+     "folder": "Resource/Sensitivity/factories_2",
+     "runtime_ns": 1878938559776786,
+     "runtime_days": 21.74697407149058,
+     "peak_qubits": 15351367,
+     "change_pct": 52.77336900138296
+    },
+    {
+     "value": 4,
+     "multiplier": 0.142857,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_fact_4",
+     "folder": "Resource/Sensitivity/factories_4",
+     "runtime_ns": 1798574259721346,
+     "runtime_days": 20.8168317097378,
+     "peak_qubits": 15351367,
+     "change_pct": 46.23908143619184
+    },
+    {
+     "value": 7,
+     "multiplier": 0.25,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_fact_7",
+     "folder": "Resource/Sensitivity/factories_7",
+     "runtime_ns": 1588173248130186,
+     "runtime_days": 18.381634816321597,
+     "peak_qubits": 15351367,
+     "change_pct": 29.13172514993885
+    },
+    {
+     "value": 14,
+     "multiplier": 0.5,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_fact_14",
+     "folder": "Resource/Sensitivity/factories_14",
+     "runtime_ns": 1288330968098642,
+     "runtime_days": 14.911238056697245,
+     "peak_qubits": 15657397,
+     "change_pct": 4.752048097104833
+    },
+    {
+     "value": 21,
+     "multiplier": 0.75,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_fact_21",
+     "folder": "Resource/Sensitivity/factories_21",
+     "runtime_ns": 1243245407416330,
+     "runtime_days": 14.389414437689005,
+     "peak_qubits": 16869693,
+     "change_pct": 1.0862161501723255
+    },
+    {
+     "value": 28,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    },
+    {
+     "value": 42,
+     "multiplier": 1.5,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_fact_42",
+     "folder": "Resource/Sensitivity/factories_42",
+     "headroom": {
+      "decoder-headroom": 74
+     },
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "peak_qubits": 17737805,
+     "change_pct": 0.0
+    },
+    {
+     "value": 56,
+     "multiplier": 2.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_fact_56",
+     "folder": "Resource/Sensitivity/factories_56",
+     "headroom": {
+      "decoder-headroom": 74
+     },
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "peak_qubits": 17737805,
+     "change_pct": 0.0
+    }
+   ]
+  },
+  {
+   "id": "decoders",
+   "field": "decoders",
+   "title": "Decoder workers",
+   "unit": "decoders",
+   "baseline_value": 12276,
+   "coupling": null,
+   "points": [
+    {
+     "value": 9493,
+     "multiplier": 0.773297,
+     "outcome": "compiler_refusal",
+     "sweep_name": "a_dec_9493",
+     "folder": "Resource/Sensitivity/decoders_9493",
+     "reason": "one operation demands 91 of decoders, above the machine's 0"
+    },
+    {
+     "value": 9600,
+     "multiplier": 0.782014,
+     "outcome": "compiler_refusal",
+     "sweep_name": "a_dec_9600",
+     "folder": "Resource/Sensitivity/decoders_9600",
+     "reason": "one operation demands 130 of decoders, above the machine's 107"
+    },
+    {
+     "value": 9800,
+     "multiplier": 0.798306,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "a_dec_9800",
+     "folder": "Resource/Sensitivity/decoders_9800",
+     "headroom": {
+      "decoder-headroom": 38
+     },
+     "runtime_ns": 2025560295094101,
+     "runtime_days": 23.443984896922466,
+     "peak_qubits": 15351367,
+     "change_pct": 64.69493841976583
+    },
+    {
+     "value": 10000,
+     "multiplier": 0.814598,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "a_dec_10000",
+     "folder": "Resource/Sensitivity/decoders_10000",
+     "headroom": {
+      "decoder-headroom": 63
+     },
+     "runtime_ns": 1896572073720577,
+     "runtime_days": 21.951065668062235,
+     "peak_qubits": 15351367,
+     "change_pct": 54.20712068980744
+    },
+    {
+     "value": 10500,
+     "multiplier": 0.855327,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "a_dec_10500",
+     "folder": "Resource/Sensitivity/decoders_10500",
+     "headroom": {
+      "decoder-headroom": 125
+     },
+     "runtime_ns": 1562663602815620,
+     "runtime_days": 18.086384291847455,
+     "peak_qubits": 15351367,
+     "change_pct": 27.057578320358864
+    },
+    {
+     "value": 11000,
+     "multiplier": 0.896057,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "a_dec_11000",
+     "folder": "Resource/Sensitivity/decoders_11000",
+     "headroom": {
+      "decoder-headroom": 127
+     },
+     "runtime_ns": 1295976997509498,
+     "runtime_days": 14.999733767471042,
+     "peak_qubits": 16001581,
+     "change_pct": 5.373734030634725
+    },
+    {
+     "value": 11500,
+     "multiplier": 0.936787,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "a_dec_11500",
+     "folder": "Resource/Sensitivity/decoders_11500",
+     "headroom": {
+      "decoder-headroom": 127
+     },
+     "runtime_ns": 1274513675281818,
+     "runtime_days": 14.751315686132152,
+     "peak_qubits": 16435637,
+     "change_pct": 3.628587000880601
+    },
+    {
+     "value": 12276,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    },
+    {
+     "value": 14000,
+     "multiplier": 1.140437,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "a_dec_14000",
+     "folder": "Resource/Sensitivity/decoders_14000",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "peak_qubits": 17737805,
+     "change_pct": 0.0
+    },
+    {
+     "value": 16000,
+     "multiplier": 1.303356,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "a_dec_16000",
+     "folder": "Resource/Sensitivity/decoders_16000",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "peak_qubits": 17737805,
+     "change_pct": 0.0
+    },
+    {
+     "value": 20000,
+     "multiplier": 1.629195,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "a_dec_20000",
+     "folder": "Resource/Sensitivity/decoders_20000",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "peak_qubits": 17737805,
+     "change_pct": 0.0
+    },
+    {
+     "value": 24552,
+     "multiplier": 2.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "a_dec_24552",
+     "folder": "Resource/Sensitivity/decoders_24552",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "peak_qubits": 17737805,
+     "change_pct": 0.0
+    }
+   ]
+  },
+  {
+   "id": "classical_data_bandwidth",
+   "field": "classical_data_bandwidth",
+   "title": "Classical data bandwidth",
+   "unit": "bits/us",
+   "baseline_value": 17873856,
+   "coupling": null,
+   "points": [
+    {
+     "value": 13900000,
+     "multiplier": 0.777672,
+     "outcome": "compiler_refusal",
+     "sweep_name": "b_cbw_13900000",
+     "folder": "Resource/Sensitivity/classical_bandwidth_13900000",
+     "reason": "one operation demands 132496 of classical_data_bandwidth, above the machine's 78192"
+    },
+    {
+     "value": 14300000,
+     "multiplier": 0.800051,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "b_cbw_14300000",
+     "folder": "Resource/Sensitivity/classical_bandwidth_14300000",
+     "headroom": {
+      "classical-headroom": 46300
+     },
+     "runtime_ns": 2049235821484086,
+     "runtime_days": 23.718007193102846,
+     "peak_qubits": 14290629,
+     "change_pct": 66.61995609033238
+    },
+    {
+     "value": 15200000,
+     "multiplier": 0.850404,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "b_cbw_15200000",
+     "folder": "Resource/Sensitivity/classical_bandwidth_15200000",
+     "headroom": {
+      "classical-headroom": 136776
+     },
+     "runtime_ns": 1598759541567555,
+     "runtime_days": 18.50416136073559,
+     "peak_qubits": 15133469,
+     "change_pct": 29.992479060836395
+    },
+    {
+     "value": 16100000,
+     "multiplier": 0.900757,
+     "outcome": "vm_refusal",
+     "sweep_name": "b_cbw_16100000",
+     "folder": "Resource/Sensitivity/classical_bandwidth_16100000",
+     "headroom": {
+      "classical-headroom": 184352
+     },
+     "reason": "classical_data_bandwidth: reservation 16100448 exceeds limit 16100000"
+    },
+    {
+     "value": 17000000,
+     "multiplier": 0.95111,
+     "outcome": "vm_refusal",
+     "sweep_name": "b_cbw_17000000",
+     "folder": "Resource/Sensitivity/classical_bandwidth_17000000",
+     "headroom": {
+      "classical-headroom": 131808
+     },
+     "reason": "classical_data_bandwidth: reservation 17043936 exceeds limit 17000000"
+    },
+    {
+     "value": 17873856,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    },
+    {
+     "value": 26810784,
+     "multiplier": 1.5,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "b_cbw_26810784",
+     "folder": "Resource/Sensitivity/classical_bandwidth_26810784",
+     "runtime_ns": 1229886184849812,
+     "runtime_days": 14.234793806132084,
+     "peak_qubits": 17737805,
+     "change_pct": -1.5921308715860505e-08
+    },
+    {
+     "value": 35747712,
+     "multiplier": 2.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "b_cbw_35747712",
+     "folder": "Resource/Sensitivity/classical_bandwidth_35747712",
+     "runtime_ns": 1229886184849812,
+     "runtime_days": 14.234793806132084,
+     "peak_qubits": 17737805,
+     "change_pct": -1.5921308715860505e-08
+    },
+    {
+     "value": 71495424,
+     "multiplier": 4.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "b_cbw_71495424",
+     "folder": "Resource/Sensitivity/classical_bandwidth_71495424",
+     "runtime_ns": 1229886184849812,
+     "runtime_days": 14.234793806132084,
+     "peak_qubits": 17737805,
+     "change_pct": -1.5921308715860505e-08
+    }
+   ]
+  },
+  {
+   "id": "qubit_routing_bandwidth",
+   "field": "qubit_routing_bandwidth",
+   "title": "Qubit-routing bandwidth",
+   "unit": "qubits/us",
+   "baseline_value": 1862784,
+   "coupling": null,
+   "points": [
+    {
+     "value": 186278,
+     "multiplier": 0.1,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_rbw_x0.1",
+     "folder": "Resource/Sensitivity/routing_bandwidth_x0.1",
+     "runtime_ns": 1579583638031324,
+     "runtime_days": 18.282218032769954,
+     "peak_qubits": 17737805,
+     "change_pct": 28.43331824015285
+    },
+    {
+     "value": 931392,
+     "multiplier": 0.5,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_rbw_x0.5",
+     "folder": "Resource/Sensitivity/routing_bandwidth_x0.5",
+     "runtime_ns": 1229886203973256,
+     "runtime_days": 14.23479402746824,
+     "peak_qubits": 17737805,
+     "change_pct": 1.5389741037097338e-06
+    },
+    {
+     "value": 1862784,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    }
+   ]
+  },
+  {
+   "id": "ancilla_bandwidth",
+   "field": "ancilla_bandwidth",
+   "title": "Ancilla preparation bandwidth",
+   "unit": "qubits/us",
+   "baseline_value": 35747712,
+   "coupling": null,
+   "points": [
+    {
+     "value": 28598170,
+     "multiplier": 0.8,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_ancbw_x0.8",
+     "folder": "Resource/Sensitivity/ancilla_bandwidth_x0.8",
+     "headroom": {
+      "ancilla-headroom": 306342
+     },
+     "runtime_ns": 1373249409836385,
+     "runtime_days": 15.894090391624827,
+     "peak_qubits": 17737805,
+     "change_pct": 11.656625347445516
+    },
+    {
+     "value": 32172941,
+     "multiplier": 0.9,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_ancbw_x0.9",
+     "folder": "Resource/Sensitivity/ancilla_bandwidth_x0.9",
+     "headroom": {
+      "ancilla-headroom": 368659
+     },
+     "runtime_ns": 1258558826864842,
+     "runtime_days": 14.56665308871345,
+     "peak_qubits": 17737805,
+     "change_pct": 2.3313248142674547
+    },
+    {
+     "value": 35747712,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    }
+   ]
+  },
+  {
+   "id": "reset_ns",
+   "field": "reset_ns",
+   "title": "Reset duration",
+   "unit": "ns",
+   "baseline_value": 250,
+   "coupling": null,
+   "points": [
+    {
+     "value": 250,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    },
+    {
+     "value": 500,
+     "multiplier": 2.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_reset_500",
+     "folder": "Resource/Sensitivity/reset_500",
+     "runtime_ns": 1308412489881997,
+     "runtime_days": 15.143663077337928,
+     "peak_qubits": 17737805,
+     "change_pct": 6.3848432311204295
+    },
+    {
+     "value": 1000,
+     "multiplier": 4.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_reset_1000",
+     "folder": "Resource/Sensitivity/reset_1000",
+     "runtime_ns": 1465465099562096,
+     "runtime_days": 16.961401615302037,
+     "peak_qubits": 17737805,
+     "change_pct": 19.1545296939595
+    }
+   ]
+  },
+  {
+   "id": "route_latency_ns",
+   "field": "route_latency_ns",
+   "title": "Routing latency",
+   "unit": "ns",
+   "baseline_value": 100,
+   "coupling": null,
+   "points": [
+    {
+     "value": 1,
+     "multiplier": 0.01,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_route_1",
+     "folder": "Resource/Sensitivity/route_latency_1",
+     "runtime_ns": 3820360420190240,
+     "runtime_days": 44.21713449294259,
+     "peak_qubits": 15351367,
+     "change_pct": 210.6271512472118
+    },
+    {
+     "value": 3,
+     "multiplier": 0.03,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_route_3",
+     "folder": "Resource/Sensitivity/route_latency_3",
+     "runtime_ns": 2034180915238980,
+     "runtime_days": 23.54376059304375,
+     "peak_qubits": 15351367,
+     "change_pct": 65.39586670481354
+    },
+    {
+     "value": 10,
+     "multiplier": 0.1,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_route_10",
+     "folder": "Resource/Sensitivity/route_latency_10",
+     "runtime_ns": 1429894241922332,
+     "runtime_days": 16.549701874101064,
+     "peak_qubits": 17737805,
+     "change_pct": 16.262322425329636
+    },
+    {
+     "value": 30,
+     "multiplier": 0.3,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_route_30",
+     "folder": "Resource/Sensitivity/route_latency_30",
+     "runtime_ns": 1202677806644884,
+     "runtime_days": 13.919882021352825,
+     "peak_qubits": 17737805,
+     "change_pct": -2.212267991263972
+    },
+    {
+     "value": 100,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    },
+    {
+     "value": 300,
+     "multiplier": 3.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_route_300",
+     "folder": "Resource/Sensitivity/route_latency_300",
+     "headroom": {
+      "classical-headroom": 158688
+     },
+     "runtime_ns": 1389546351042310,
+     "runtime_days": 16.082712396323032,
+     "peak_qubits": 17737805,
+     "change_pct": 12.981702529715044
+    },
+    {
+     "value": 1000,
+     "multiplier": 10.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_route_1000",
+     "folder": "Resource/Sensitivity/route_latency_1000",
+     "headroom": {
+      "classical-headroom": 158688
+     },
+     "runtime_ns": 2084480663166275,
+     "runtime_days": 24.125933601461515,
+     "peak_qubits": 17737805,
+     "change_pct": 69.4856555437238
+    },
+    {
+     "value": 3000,
+     "multiplier": 30.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_route_3000",
+     "folder": "Resource/Sensitivity/route_latency_3000",
+     "headroom": {
+      "classical-headroom": 158688
+     },
+     "runtime_ns": 4213522612537181,
+     "runtime_days": 48.767622830291444,
+     "peak_qubits": 17737805,
+     "change_pct": 242.5945151486411
+    },
+    {
+     "value": 10000,
+     "multiplier": 100.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "e_route_10000",
+     "folder": "Resource/Sensitivity/route_latency_10000",
+     "headroom": {
+      "classical-headroom": 158688
+     },
+     "runtime_ns": 11665169435326148,
+     "runtime_days": 135.01353513108967,
+     "peak_qubits": 17737805,
+     "change_pct": 848.4755237651033
+    }
+   ]
+  },
+  {
+   "id": "pauli_frame_update_ns",
+   "field": "pauli_frame_update_ns",
+   "title": "Pauli-frame update latency",
+   "unit": "ns",
+   "baseline_value": 40,
+   "coupling": null,
+   "points": [
+    {
+     "value": 10,
+     "multiplier": 0.25,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "c_frame_10",
+     "folder": "Resource/Sensitivity/frame_update_10",
+     "headroom": {
+      "classical-headroom": 128992
+     },
+     "runtime_ns": 1165172387578244,
+     "runtime_days": 13.485791522896342,
+     "peak_qubits": 17737805,
+     "change_pct": -5.2617712316998855
+    },
+    {
+     "value": 20,
+     "multiplier": 0.5,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "c_frame_20",
+     "folder": "Resource/Sensitivity/frame_update_20",
+     "runtime_ns": 1186743290319994,
+     "runtime_days": 13.735454749074005,
+     "peak_qubits": 17737805,
+     "change_pct": -3.5078770092885847
+    },
+    {
+     "value": 40,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    },
+    {
+     "value": 80,
+     "multiplier": 2.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "c_frame_80",
+     "folder": "Resource/Sensitivity/frame_update_80",
+     "runtime_ns": 1316170938177335,
+     "runtime_days": 15.233459932608044,
+     "peak_qubits": 17737805,
+     "change_pct": 7.015669757157905
+    },
+    {
+     "value": 160,
+     "multiplier": 4.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "c_frame_160",
+     "folder": "Resource/Sensitivity/frame_update_160",
+     "runtime_ns": 1488741481702108,
+     "runtime_days": 17.230804186366992,
+     "peak_qubits": 17737805,
+     "change_pct": 21.04709360946917
+    },
+    {
+     "value": 400,
+     "multiplier": 10.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "c_frame_400",
+     "folder": "Resource/Sensitivity/frame_update_400",
+     "runtime_ns": 2006457484519552,
+     "runtime_days": 23.22288755230963,
+     "peak_qubits": 17737805,
+     "change_pct": 63.14172066621897
+    },
+    {
+     "value": 1000,
+     "multiplier": 25.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "c_frame_1000",
+     "folder": "Resource/Sensitivity/frame_update_1000",
+     "runtime_ns": 3300810085853610,
+     "runtime_days": 38.20382043812049,
+     "peak_qubits": 17737805,
+     "change_pct": 168.38337774573486
+    }
+   ]
+  },
+  {
+   "id": "ge21_clock",
+   "field": "ge21_clock",
+   "title": "Gate, measurement and reset times",
+   "unit": "x baseline",
+   "baseline_value": 1,
+   "coupling": "gate1q_ns, gate2q_ns, measure_ns and reset_ns scaled together, rounded to whole ns",
+   "points": [
+    {
+     "value": 1,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    },
+    {
+     "value": 1.25,
+     "multiplier": 1.25,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "f_clock_1.25",
+     "folder": "Resource/Sensitivity/clock_x1.25",
+     "runtime_ns": 1348520559901212,
+     "runtime_days": 15.607876850708472,
+     "peak_qubits": 17737805,
+     "change_pct": 9.645963691443926
+    },
+    {
+     "value": 1.5,
+     "multiplier": 1.5,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "f_clock_1.5",
+     "folder": "Resource/Sensitivity/clock_x1.5",
+     "runtime_ns": 1474892862754510,
+     "runtime_days": 17.070519244843865,
+     "peak_qubits": 17737805,
+     "change_pct": 19.921085437657382
+    },
+    {
+     "value": 2,
+     "multiplier": 2.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "f_clock_2",
+     "folder": "Resource/Sensitivity/clock_x2",
+     "runtime_ns": 1745459807752996,
+     "runtime_days": 20.20208110825227,
+     "peak_qubits": 17737805,
+     "change_pct": 41.92043369348386
+    },
+    {
+     "value": 3,
+     "multiplier": 3.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "f_clock_3",
+     "folder": "Resource/Sensitivity/clock_x3",
+     "runtime_ns": 2345127937611867,
+     "runtime_days": 27.142684463100313,
+     "peak_qubits": 17737805,
+     "change_pct": 90.67845188657584
+    },
+    {
+     "value": 4,
+     "multiplier": 4.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "f_clock_4",
+     "folder": "Resource/Sensitivity/clock_x4",
+     "runtime_ns": 2951043683167169,
+     "runtime_days": 34.1555981848052,
+     "peak_qubits": 17737805,
+     "change_pct": 139.94445332010068
+    }
+   ]
+  },
+  {
+   "id": "ge21_decoder_bandwidth",
+   "field": "ge21_decoder_bandwidth",
+   "title": "Per-decoder bandwidth",
+   "unit": "bits/us",
+   "baseline_value": 728,
+   "coupling": null,
+   "points": [
+    {
+     "value": 728,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    },
+    {
+     "value": 1456,
+     "multiplier": 2.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "a_decbw_1456",
+     "folder": "Resource/Sensitivity/decoder_bandwidth_1456",
+     "runtime_ns": 1117793291454493,
+     "runtime_days": 12.937422354797373,
+     "peak_qubits": 17737805,
+     "change_pct": -9.114086730470483
+    },
+    {
+     "value": 2912,
+     "multiplier": 4.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "a_decbw_2912",
+     "folder": "Resource/Sensitivity/decoder_bandwidth_2912",
+     "headroom": {
+      "classical-headroom": 184790
+     },
+     "runtime_ns": 1047817676890171,
+     "runtime_days": 12.127519408451054,
+     "peak_qubits": 17737805,
+     "change_pct": -14.803687558186585
+    },
+    {
+     "value": 7280,
+     "multiplier": 10.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "a_decbw_7280",
+     "folder": "Resource/Sensitivity/decoder_bandwidth_7280",
+     "headroom": {
+      "classical-headroom": 184790
+     },
+     "runtime_ns": 1041904064488795,
+     "runtime_days": 12.059074820472164,
+     "peak_qubits": 17737805,
+     "change_pct": -15.284513546256095
+    }
+   ]
+  },
+  {
+   "id": "ge21_decoder_latency",
+   "field": "ge21_decoder_latency",
+   "title": "Decoder latency",
+   "unit": "ns",
+   "baseline_value": 10000,
+   "coupling": null,
+   "points": [
+    {
+     "value": 1000,
+     "multiplier": 0.1,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "c_declat_1000",
+     "folder": "Resource/Sensitivity/decode_latency_1000",
+     "runtime_ns": 1139190384108476,
+     "runtime_days": 13.185073890144398,
+     "peak_qubits": 17737805,
+     "change_pct": -7.374324717192049
+    },
+    {
+     "value": 2000,
+     "multiplier": 0.2,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "c_declat_2000",
+     "folder": "Resource/Sensitivity/decode_latency_2000",
+     "runtime_ns": 1148891088924085,
+     "runtime_days": 13.297350566250984,
+     "peak_qubits": 17737805,
+     "change_pct": -6.585576544104055
+    },
+    {
+     "value": 5000,
+     "multiplier": 0.5,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "c_declat_5000",
+     "folder": "Resource/Sensitivity/decode_latency_5000",
+     "runtime_ns": 1178766448322682,
+     "runtime_days": 13.64313018891993,
+     "peak_qubits": 17737805,
+     "change_pct": -4.1564607639728575
+    },
+    {
+     "value": 10000,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    },
+    {
+     "value": 10500,
+     "multiplier": 1.05,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "c_declat_10500",
+     "folder": "Resource/Sensitivity/decode_latency_10500",
+     "runtime_ns": 1234997951310419,
+     "runtime_days": 14.293957769796517,
+     "peak_qubits": 17737805,
+     "change_pct": 0.41562921243833983
+    }
+   ]
+  },
+  {
+   "id": "ge21_decoder_latency_pool",
+   "field": "ge21_decoder_latency_pool",
+   "title": "Decoder latency with the decoder pool scaled",
+   "unit": "ns",
+   "baseline_value": 10000,
+   "coupling": "decoders = 9,493 * ceil(latency / 10.75 us) + 2,783: the idle blocks' decodes overlap ceil(latency / window) deep, and the paper point's 2,783 decoders above the maintenance floor stay",
+   "points": [
+    {
+     "value": 10000,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    },
+    {
+     "value": 20000,
+     "multiplier": 2.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "c_declat_20000_dec21769",
+     "folder": "Resource/Sensitivity/decode_latency_20000_decoders_21769",
+     "runtime_ns": 1332125718492828,
+     "runtime_days": 15.418121741815138,
+     "peak_qubits": 17737805,
+     "change_pct": 8.312926406552744
+    },
+    {
+     "value": 30000,
+     "multiplier": 3.0,
+     "outcome": "vm_refusal",
+     "sweep_name": "c_declat_30000_dec31262",
+     "folder": "Resource/Sensitivity/decode_latency_30000_decoders_31262",
+     "headroom": {
+      "decoder-headroom": 55
+     },
+     "reason": "decoders: reservation 31317 exceeds limit 31262"
+    },
+    {
+     "value": 50000,
+     "multiplier": 5.0,
+     "outcome": "vm_refusal",
+     "sweep_name": "c_declat_50000_dec50248",
+     "folder": "Resource/Sensitivity/decode_latency_50000_decoders_50248",
+     "headroom": {
+      "decoder-headroom": 345
+     },
+     "reason": "decoders: reservation 50284 exceeds limit 50248"
+    },
+    {
+     "value": 100000,
+     "multiplier": 10.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "c_declat_100000_dec97713",
+     "folder": "Resource/Sensitivity/decode_latency_100000_decoders_97713",
+     "headroom": {
+      "decoder-headroom": 1300
+     },
+     "runtime_ns": 2419187109153939,
+     "runtime_days": 27.999850800392814,
+     "peak_qubits": 16113921,
+     "change_pct": 96.70007993985172
+    }
+   ]
+  },
+  {
+   "id": "ge21_factory_latency",
+   "field": "ge21_factory_latency",
+   "title": "Factory latency (28 factories)",
+   "unit": "ns",
+   "baseline_value": 135000,
+   "coupling": "magic_state_latency_ns; GE2021 has no separate factory contract, so the field is the factories' latency",
+   "points": [
+    {
+     "value": 13500,
+     "multiplier": 0.1,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_magic_13500",
+     "folder": "Resource/Sensitivity/magic_latency_13500",
+     "runtime_ns": 1081548838080126,
+     "runtime_days": 12.517926366668124,
+     "peak_qubits": 17737805,
+     "change_pct": -12.061062947869194
+    },
+    {
+     "value": 33750,
+     "multiplier": 0.25,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_magic_33750",
+     "folder": "Resource/Sensitivity/magic_latency_33750",
+     "runtime_ns": 1096835926538376,
+     "runtime_days": 12.694860260860834,
+     "peak_qubits": 17737805,
+     "change_pct": -10.818095212795164
+    },
+    {
+     "value": 67500,
+     "multiplier": 0.5,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_magic_67500",
+     "folder": "Resource/Sensitivity/magic_latency_67500",
+     "runtime_ns": 1122314407302126,
+     "runtime_days": 12.989750084515347,
+     "peak_qubits": 17737805,
+     "change_pct": -8.746482321005121
+    },
+    {
+     "value": 101250,
+     "multiplier": 0.75,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_magic_101250",
+     "folder": "Resource/Sensitivity/magic_latency_101250",
+     "runtime_ns": 1167520637731876,
+     "runtime_days": 13.512970344118935,
+     "peak_qubits": 17737805,
+     "change_pct": -5.070838917621989
+    },
+    {
+     "value": 135000,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    },
+    {
+     "value": 202500,
+     "multiplier": 1.5,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_magic_202500",
+     "folder": "Resource/Sensitivity/magic_latency_202500",
+     "runtime_ns": 1354626169890566,
+     "runtime_days": 15.678543632992662,
+     "peak_qubits": 17737805,
+     "change_pct": 10.142400684036668
+    },
+    {
+     "value": 270000,
+     "multiplier": 2.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_magic_270000",
+     "folder": "Resource/Sensitivity/magic_latency_270000",
+     "runtime_ns": 1479426558938066,
+     "runtime_days": 17.12299258030169,
+     "peak_qubits": 17737805,
+     "change_pct": 20.289712733311394
+    },
+    {
+     "value": 405000,
+     "multiplier": 3.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_magic_405000",
+     "folder": "Resource/Sensitivity/magic_latency_405000",
+     "runtime_ns": 1729027337033066,
+     "runtime_days": 20.011890474919745,
+     "peak_qubits": 17737805,
+     "change_pct": 40.584336831860824
+    },
+    {
+     "value": 540000,
+     "multiplier": 4.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_magic_540000",
+     "folder": "Resource/Sensitivity/magic_latency_540000",
+     "runtime_ns": 1978628115128066,
+     "runtime_days": 22.9007883695378,
+     "peak_qubits": 17737805,
+     "change_pct": 60.87896093041027
+    },
+    {
+     "value": 1350000,
+     "multiplier": 10.0,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "d_magic_1350000",
+     "folder": "Resource/Sensitivity/magic_latency_1350000",
+     "runtime_ns": 3476232783698066,
+     "runtime_days": 40.23417573724613,
+     "peak_qubits": 17737805,
+     "change_pct": 182.6467055217069
+    }
+   ]
+  },
+  {
+   "id": "ge21_clock_rates",
+   "field": "ge21_clock_rates",
+   "title": "Faster clock, rate services scaled",
+   "unit": "x baseline",
+   "baseline_value": 1,
+   "coupling": "gate, measurement and reset times and decoder latency times s; per-decoder, classical and ancilla bandwidth divided by s",
+   "points": [
+    {
+     "value": 0.5,
+     "multiplier": 0.5,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "f_clock_0.5_scaled",
+     "folder": "Resource/Sensitivity/clock_x0.5_scaled",
+     "runtime_ns": 822591922140295,
+     "runtime_days": 9.520739839586748,
+     "peak_qubits": 17737805,
+     "change_pct": -33.116419052241106
+    },
+    {
+     "value": 0.8,
+     "multiplier": 0.8,
+     "outcome": "vm_resource_validated",
+     "sweep_name": "f_clock_0.8_scaled",
+     "folder": "Resource/Sensitivity/clock_x0.8_scaled",
+     "headroom": {
+      "classical-headroom": 218400
+     },
+     "runtime_ns": 1228025277672496,
+     "runtime_days": 14.213255528616852,
+     "peak_qubits": 15205571,
+     "change_pct": -0.1513072832069362
+    },
+    {
+     "value": 1,
+     "multiplier": 1.0,
+     "baseline": true,
+     "outcome": "vm_resource_validated",
+     "runtime_ns": 1229886185045626,
+     "runtime_days": 14.234793808398448,
+     "change_pct": 0.0,
+     "peak_qubits": 17737805,
+     "folder": "Resource/Reports/PaperPoint"
+    }
+   ]
+  }
+ ],
+ "outcome_counts": {
+  "compiler_refusal": 4,
+  "vm_resource_validated": 69,
+  "vm_refusal": 4
+ }
 }

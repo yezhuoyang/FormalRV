@@ -6,7 +6,7 @@
 
 The listing of record runs **14.23 days** on the machine behind the paper's title estimate (19,248,768 qubits, peak 17,737,805). Each machine point below changes one service of that machine and is compiled and walked again: **69 points are validated by the independent VM** (in every one its runtime bound equals the compiler's: 69 of 69); 4 keep the VM's refusal (a residual above the machine that re-planning does not remove); 3 are below a floor where no schedule exists; 1 has no admissible re-plan.
 
-These are measured schedules of one compiler (upper bounds on what the machine needs; a better scheduler could do better), not the analytic slowdown model `max(1, D/S)` of the ResourceVC figure. The axes are the figure's six panels.
+These are measured schedules of one compiler (upper bounds on what the machine needs; a better scheduler could do better). The panels below follow the six service axes of the ResourceVC sensitivity figure. The JSON's `baseline`, `groups` and `axes` are the figure data in the Gidney 2025 study's format; `Resource/Tools/Sensitivity/plot_atlas.py` draws from them the atlas and the two SI tables (`formalrv_ge21_sensitivity_*`).
 
 ![GE2021 runtime against each service](SENSITIVITY_2026_10_15.png)
 
@@ -18,7 +18,7 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 
 - **Re-planning.** When the VM refuses a plan with `CAPACITY_NOT_ADMITTED` (a reservation above the machine), the point is compiled again with `<service>-headroom=K`, K the excess the VM reported; the scheduler holds K units back and the listing keeps the machine. Re-planning stops when the excess does not shrink, and the VM's refusal is kept.
 
-- **Floors.** Background maintenance of the 9,493 idle `d = 27` blocks (1,075 ns rounds, a 10-round decode window) needs 9,493 decoders, 13,821,808 bits/µs of syndrome bandwidth, 27,643,616 ancilla qubits/µs and 6,683,072 gates in flight; with the largest single operation on top (130 decoders, 132,496 bits/µs) no schedule exists below about 9,623 decoders or 139.5 lanes.
+- **Floors.** Background maintenance of the 9,493 idle `d = 27` blocks (1,075 ns rounds, a 10-round decode window) needs 9,493 decoders, 13,821,808 bits/µs of syndrome bandwidth, 27,643,616 ancilla qubits/µs and 6,683,072 gates in flight; with the largest single operation on top (130 decoders, 132,496 bits/µs) no schedule exists below about 9,623 decoders or 139.5 lanes. A refused machine keeps a folder with the compiler's `REFUSED` record (`qec_sys_staged --report` at 033ebb09, which adds only that record to 5d5a84ae: the refusal and the md5 of the machine and the inputs) and no listing.
 
 ## Results by panel
 
@@ -29,8 +29,8 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 | bits/µs per decoder | 1456 (728) | [decoder_bandwidth_1456](../Sensitivity/decoder_bandwidth_1456) | RESOURCE_VALIDATED | 12.94 | -9% | 17,737,805 | — |
 | bits/µs per decoder | 2912 (728) | [decoder_bandwidth_2912](../Sensitivity/decoder_bandwidth_2912) | RESOURCE_VALIDATED | 12.13 | -15% | 17,737,805 | `classical-headroom=184790` |
 | bits/µs per decoder | 7280 (728) | [decoder_bandwidth_7280](../Sensitivity/decoder_bandwidth_7280) | RESOURCE_VALIDATED | 12.06 | -15% | 17,737,805 | `classical-headroom=184790` |
-| decoders | 9493 (12276) | a_dec_9493 | compile refused: one operation demands 91 of decoders, above the machine's 0 | — | — | — | — |
-| decoders | 9600 (12276) | a_dec_9600 | compile refused: one operation demands 130 of decoders, above the machine's 107 | — | — | — | — |
+| decoders | 9493 (12276) | [decoders_9493](../Sensitivity/decoders_9493) | compile refused: one operation demands 91 of decoders, above the machine's 0 | — | — | — | — |
+| decoders | 9600 (12276) | [decoders_9600](../Sensitivity/decoders_9600) | compile refused: one operation demands 130 of decoders, above the machine's 107 | — | — | — | — |
 | decoders | 9800 (12276) | [decoders_9800](../Sensitivity/decoders_9800) | RESOURCE_VALIDATED | 23.44 | +65% | 15,351,367 | `decoder-headroom=38` |
 | decoders | 10000 (12276) | [decoders_10000](../Sensitivity/decoders_10000) | RESOURCE_VALIDATED | 21.95 | +54% | 15,351,367 | `decoder-headroom=63` |
 | decoders | 10500 (12276) | [decoders_10500](../Sensitivity/decoders_10500) | RESOURCE_VALIDATED | 18.09 | +27% | 15,351,367 | `decoder-headroom=125` |
@@ -45,7 +45,7 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 
 | axis | value (paper point) | point | verdict | runtime (days) | vs paper point | peak qubits | re-plan |
 |---|---|---|---|---|---|---|---|
-| classical bandwidth (100 Gbit/s lanes) | 139.0 (178.7) | b_cbw_13900000 | compile refused: one operation demands 132496 of classical_data_bandwidth, above the machine's 78192 | — | — | — | — |
+| classical bandwidth (100 Gbit/s lanes) | 139.0 (178.7) | [classical_bandwidth_13900000](../Sensitivity/classical_bandwidth_13900000) | compile refused: one operation demands 132496 of classical_data_bandwidth, above the machine's 78192 | — | — | — | — |
 | classical bandwidth (100 Gbit/s lanes) | 143.0 (178.7) | [classical_bandwidth_14300000](../Sensitivity/classical_bandwidth_14300000) | RESOURCE_VALIDATED | 23.72 | +67% | 14,290,629 | `classical-headroom=46300` |
 | classical bandwidth (100 Gbit/s lanes) | 152.0 (178.7) | [classical_bandwidth_15200000](../Sensitivity/classical_bandwidth_15200000) | RESOURCE_VALIDATED | 18.50 | +30% | 15,133,469 | `classical-headroom=136776` |
 | classical bandwidth (100 Gbit/s lanes) | 161.0 (178.7) | [classical_bandwidth_16100000](../Sensitivity/classical_bandwidth_16100000) | ERROR CAPACITY_NOT_ADMITTED | — | — | — | `classical-headroom=184352` |
@@ -101,7 +101,7 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 |---|---|---|---|---|---|---|---|
 | ancilla bandwidth (× paper point) | 0.8 (1) | [ancilla_bandwidth_x0.8](../Sensitivity/ancilla_bandwidth_x0.8) | RESOURCE_VALIDATED | 15.89 | +12% | 17,737,805 | `ancilla-headroom=306342` |
 | ancilla bandwidth (× paper point) | 0.9 (1) | [ancilla_bandwidth_x0.9](../Sensitivity/ancilla_bandwidth_x0.9) | RESOURCE_VALIDATED | 14.57 | +2% | 17,737,805 | `ancilla-headroom=368659` |
-| gates in flight (× paper point) | 0.76 (1) | e_pargates_x0.76 | VM refused, re-plan refused by the compiler: first plan: VM `max_parallel_gates: reservation 6827392 exceeds limit 6792065`; re-plan with {'gate-headroom': 35327}: compiler one operation demands 94640 of max_parallel_gates, above the machine's 73666 | — | — | — | `gate-headroom=35327` |
+| gates in flight (× paper point) | 0.76 (1) | [gates_in_flight_x0.76](../Sensitivity/gates_in_flight_x0.76) | VM refused, re-plan refused by the compiler: first plan: VM `max_parallel_gates: reservation 6827392 exceeds limit 6792065`; re-plan with {'gate-headroom': 35327}: compiler one operation demands 94640 of max_parallel_gates, above the machine's 73666 | — | — | — | `gate-headroom=35327` |
 | gates in flight (× paper point) | 0.8 (1) | [gates_in_flight_x0.8](../Sensitivity/gates_in_flight_x0.8) | RESOURCE_VALIDATED | 21.91 | +54% | 14,516,087 | `gate-headroom=89268` |
 | gates in flight (× paper point) | 0.9 (1) | [gates_in_flight_x0.9](../Sensitivity/gates_in_flight_x0.9) | RESOURCE_VALIDATED | 14.84 | +4% | 16,435,637 | `gate-headroom=89373` |
 | reset (ns) | 500 (250) | [reset_500](../Sensitivity/reset_500) | RESOURCE_VALIDATED | 15.14 | +6% | 17,737,805 | — |
@@ -153,8 +153,12 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 
 - **`gePrepareRunways`'s derived contract does not respond to headroom past a point.** On four machines the VM's reservation, the background maintenance plus that contract (the compiler's root precheck names both), stays above the machine by a residual that more headroom does not shrink: 448 bits/µs at 161 lanes (2,278,640 + 13,821,808), 43,936 bits/µs at 170 lanes (3,222,128 + 13,821,808), 55 decoders at 30 µs decode latency (2,838 + 28,479 of 31,262) and 36 decoders at 50 µs (2,819 + 47,465 of 50,248). The points keep the VM's refusal. (Commit 13b39d0b named `gExpAllMeasure`; the precheck names `gePrepareRunways`.)
 
+  *Why headroom does not help.* The contract's classical bandwidth is a whole number of maintained `d = 27` blocks at 1,456 bits/µs each: 2,584 blocks (3,762,304) wherever bandwidth is plentiful, 2,213 blocks (3,222,128) at 170 lanes, 1,565 (2,278,640) at 161 lanes. `derive-contracts` (sysc.ml, C1 `services`) adds the maintenance of the patches a gadget holds at once (`printed_patch_peaks` × the block load) to P6's printed peak after scheduling. P6 itself places that maintenance only in a pipelined loop's trips, and the planning margin (`Sysc_schedule.capacity_of`) only lowers what P6 plans with. So no margin changes how many runway patches are held at once, and the VM, which charges the contract on top of the background maintenance, refuses by the same residual on every re-plan (170 lanes: 17,043,936 at headroom 0, 43,936, 87,872 and 131,808). A fix belongs to the compiler lane: charge the held patches' maintenance in the gadget's plan (so the margin bounds them), or have C6 check the derived contract plus the reserve against the machine and re-plan with fewer patches held.
+
+- **Refused compiles had no record.** `qec_sys_staged --report` wrote only on success, so a machine below a floor could not become a point folder. Fixed in 033ebb09 (test `staged_refusal_report`); the four refused machines now have folders.
+
 - **Routing non-monotonicity** (above).
 
 ## Reproduce
 
-A point's folder holds everything to check it: `point_folder verify Resource/Sensitivity/<point> --root=. --rerun=<resource_vm>` runs the VM again on its listing and machine. To compile a point again: `qec_sys_staged GE2021.qec --machine <point>/GE2021.machine --maintenance background --point Resource/Inputs/RuntimeGap/execution.inputs --opt <the options in its compile.report.json>`.
+A point's folder holds everything to check it: `point_folder verify Resource/Sensitivity/<point> --root=. --rerun=<resource_vm>` runs the VM again on its listing and machine. To compile a point again: `qec_sys_staged GE2021.qec --machine <point>/GE2021.machine --maintenance background --point Resource/Inputs/RuntimeGap/execution.inputs --opt <the options in its compile.report.json>`. A refused point's record names no options: they are the paper point's 25 (`scripts/regenerate_paper_listings.py`), plus the `gate-headroom=35327` of the re-plan at gates in flight ×0.76. The atlas and SI tables: `python Resource/Tools/Sensitivity/plot_atlas.py` (reads this folder's JSON).

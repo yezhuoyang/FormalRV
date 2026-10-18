@@ -1,8 +1,8 @@
 # GE2021 machine-parameter sensitivity: the machine points
 
-Each folder is one machine point of the sweep behind the ResourceVC sensitivity figure (six service axes): the paper point's machine (`Resource/Inputs/RuntimeGap/paper_title.machine`, 14.23 days, [paper point](../Reports/PaperPoint)) with one service changed. A folder holds the point's machine (`GE2021.machine`), the reference to the execution inputs, the listing (`GE2021.sysprog/`, its machine member equal to the machine file), the compiler's report and the independent VM's verdict (default mode, `--json --validate-resources --require-specs`). Installed and checked by `point_folder install` (ftq_vm/ocaml/points); `point_folder verify DIR --root=. --rerun=RESOURCE_VM` runs the VM again.
+Each folder is one machine point of the sweep behind the ResourceVC sensitivity figure (six service axes): the paper point's machine (`Resource/Inputs/RuntimeGap/paper_title.machine`, 14.23 days, [paper point](../Reports/PaperPoint)) with one service changed. A folder holds the point's machine (`GE2021.machine`), the reference to the execution inputs, the listing (`GE2021.sysprog/`, its machine member equal to the machine file), the compiler's report and the independent VM's verdict (default mode, `--json --validate-resources --require-specs`); a machine the compiler refuses keeps only the machine, the inputs reference and the compiler's `REFUSED` record (`qec_sys_staged --report`: the refusal and the md5 of the machine and the inputs). Installed and checked by `point_folder install` (ftq_vm/ocaml/points); `point_folder verify DIR --root=. --rerun=RESOURCE_VM` runs the VM again.
 
-Every listing is compiled by the staged compiler at 5d5a84ae from `GE2021.qec` with the paper point's 25 options. Where the VM refused the first plan with `CAPACITY_NOT_ADMITTED` (a reservation above the machine), the point was compiled again with the compiler's `<service>-headroom=K` option, K the excess the VM reported (Sysc_schedule.headroom: K units of the service are held back from what the scheduler plans with; the listing keeps the machine). Re-planning stops when the excess does not shrink; the point then keeps the VM's refusal.
+Every listing is compiled by the staged compiler at 5d5a84ae from `GE2021.qec` with the paper point's 25 options. Where the VM refused the first plan with `CAPACITY_NOT_ADMITTED` (a reservation above the machine), the point was compiled again with the compiler's `<service>-headroom=K` option, K the excess the VM reported (Sysc_schedule.headroom: K units of the service are held back from what the scheduler plans with; the listing keeps the machine). Re-planning stops when the excess does not shrink; the point then keeps the VM's refusal. A refused compile's record is written by the same compiler at 033ebb09, which adds only that record (`--report` on a refusal).
 
 | panel | point | verdict | change from the paper point | runtime (days, VM) | peak qubits (VM) | re-plan | note |
 |---|---|---|---|---|---|---|---|
@@ -18,7 +18,10 @@ Every listing is compiled by the staged compiler at 5d5a84ae from `GE2021.qec` w
 | (a) decoder pool | decoders_16000 | RESOURCE_VALIDATED | `decoders` 16,000 | 14.23 | 17,737,805 | — |  |
 | (a) decoder pool | decoders_20000 | RESOURCE_VALIDATED | `decoders` 20,000 | 14.23 | 17,737,805 | — |  |
 | (a) decoder pool | decoders_24552 | RESOURCE_VALIDATED | `decoders` 24,552 | 14.23 | 17,737,805 | — |  |
+| (a) decoder pool | decoders_9493 | REFUSED | `decoders` 9,493 | — | — | — | one operation demands 91 of decoders, above the machine's 0 |
+| (a) decoder pool | decoders_9600 | REFUSED | `decoders` 9,600 | — | — | — | one operation demands 130 of decoders, above the machine's 107 |
 | (a) decoder pool | decoders_9800 | RESOURCE_VALIDATED | `decoders` 9,800 | 23.44 | 15,351,367 | `decoder-headroom=38` |  |
+| (b) syndrome transport | classical_bandwidth_13900000 | REFUSED | `classical_data_bandwidth` 13,900,000 | — | — | — | one operation demands 132496 of classical_data_bandwidth, above the machine's 78192 |
 | (b) syndrome transport | classical_bandwidth_14300000 | RESOURCE_VALIDATED | `classical_data_bandwidth` 14,300,000 | 23.72 | 14,290,629 | `classical-headroom=46300` |  |
 | (b) syndrome transport | classical_bandwidth_15200000 | RESOURCE_VALIDATED | `classical_data_bandwidth` 15,200,000 | 18.50 | 15,133,469 | `classical-headroom=136776` |  |
 | (b) syndrome transport | classical_bandwidth_16100000 | ERROR CAPACITY_NOT_ADMITTED | `classical_data_bandwidth` 16,100,000 | — | — | `classical-headroom=184352` | classical_data_bandwidth: reservation 16100448 exceeds limit 16100000 |
@@ -59,6 +62,7 @@ Every listing is compiled by the staged compiler at 5d5a84ae from `GE2021.qec` w
 | (d) magic-state service | magic_latency_67500 | RESOURCE_VALIDATED | `magic_state_latency_ns` 67,500 | 12.99 | 17,737,805 | — |  |
 | (e) routing and reset | ancilla_bandwidth_x0.8 | RESOURCE_VALIDATED | `ancilla_bandwidth` ×0.8 | 15.89 | 17,737,805 | `ancilla-headroom=306342` |  |
 | (e) routing and reset | ancilla_bandwidth_x0.9 | RESOURCE_VALIDATED | `ancilla_bandwidth` ×0.9 | 14.57 | 17,737,805 | `ancilla-headroom=368659` |  |
+| (e) routing and reset | gates_in_flight_x0.76 | REFUSED | `max_parallel_gates` ×0.76 | — | — | `gate-headroom=35327` | the VM refused the first plan (`max_parallel_gates: reservation 6827392 exceeds limit 6792065`); the re-plan is refused by the compiler: one operation demands 94640 of max_parallel_gates, above the machine's 73666 |
 | (e) routing and reset | gates_in_flight_x0.8 | RESOURCE_VALIDATED | `max_parallel_gates` ×0.8 | 21.91 | 14,516,087 | `gate-headroom=89268` |  |
 | (e) routing and reset | gates_in_flight_x0.9 | RESOURCE_VALIDATED | `max_parallel_gates` ×0.9 | 14.84 | 16,435,637 | `gate-headroom=89373` |  |
 | (e) routing and reset | reset_1000 | RESOURCE_VALIDATED | `reset_ns` 1,000 | 16.96 | 17,737,805 | — |  |
@@ -81,13 +85,6 @@ Every listing is compiled by the staged compiler at 5d5a84ae from `GE2021.qec` w
 | (f) QEC clock | clock_x3 | RESOURCE_VALIDATED | gate, measure and reset times ×3 | 27.14 | 17,737,805 | — |  |
 | (f) QEC clock | clock_x4 | RESOURCE_VALIDATED | gate, measure and reset times ×4 | 34.16 | 17,737,805 | — |  |
 
-## Machines with no admissible listing (no folder)
+## Refused machines
 
-Below these floors the background maintenance of the 9,493 idle `d = 27` blocks and the largest single operation already exceed the service, so no schedule exists; the compiler refuses before scheduling. At gates in flight ×0.76 the compiler's first plan was refused by the VM, and holding the excess back leaves less than the largest operation needs, so the re-plan is refused by the compiler.
-
-| sweep point | change from the paper point | refusal |
-|---|---|---|
-| a_dec_9493 | `decoders` 9,493 | one operation demands 91 of decoders, above the machine's 0 |
-| b_cbw_13900000 | `classical_data_bandwidth` 13,900,000 | one operation demands 132496 of classical_data_bandwidth, above the machine's 78192 |
-| a_dec_9600 | `decoders` 9,600 | one operation demands 130 of decoders, above the machine's 107 |
-| e_pargates_x0.76 | `max_parallel_gates` ×0.76 | the VM refused the first plan (`max_parallel_gates: reservation 6827392 exceeds limit 6792065`); the re-plan with {'gate-headroom': 35327} is refused by the compiler: one operation demands 94640 of max_parallel_gates, above the machine's 73666 |
+Below these floors the background maintenance of the 9,493 idle `d = 27` blocks and the largest single operation already exceed the service, so no schedule exists and the compiler refuses before scheduling (the `REFUSED` rows; the refusal names the service left after maintenance). At gates in flight ×0.76 the compiler's first plan was refused by the VM, and holding the excess back leaves less than the largest operation needs, so the re-plan is refused by the compiler.
