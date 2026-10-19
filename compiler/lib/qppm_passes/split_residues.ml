@@ -413,7 +413,11 @@ let apply (file : qppm_file) : qppm_file * string list =
           | CondNot (c', _) -> CondNot (c', body env x) | other -> other)
       | Embed (off, x) -> Embed ((sfold env off), body env x)
       | leaf -> map_exprs (fun e -> (sfold env e)) leaf
-    and subst_body v e x = map_exprs (fun a -> fold (subst_idx [ (v, e) ] a)) x in
+    (* a body expression may hold a conditional or a record band (a width `if 5 < n then 5 else n`), which
+       `subst_idx` refuses as outside the index language; only then the whole-language substitution, which
+       gives the same expression wherever `subst_idx` succeeds *)
+    and subst_body v e x = map_exprs (fun a -> fold (match subst_idx [ (v, e) ] a with
+        | r -> r | exception Gexpr.Refused _ -> Stream_z.subst_g [ (v, e) ] a)) x in
     let gadgets = List.map (fun g -> current_formals := g.gparams; { g with gbody = body [] g.gbody }) file.gadgets in
     current_formals := [];
     let prog_body = Option.map (body []) file.prog_body in

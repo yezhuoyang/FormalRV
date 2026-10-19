@@ -66,6 +66,31 @@ let () =
   done;
   check "undecided residue: the call keeps the source gadget"
     (match kept.prog_body with Some (Call ("choose", _, _)) -> true | _ -> false);
+  (* Beverland's bvRecycled shape: a loop split by residue whose body holds conditional widths and addresses
+     (`if 2 < t - m then 2 else t - m`), which the index-only substitution refuses; the copies substitute
+     through the conditional *)
+  let conditional = parse (String.concat "\n" [
+    "params n, t";
+    "gadget leaf(b):";
+    "  frame X data[b]";
+    "gadget choose(m):";
+    "  leaf(m mod 2)";
+    "gadget wide(w):";
+    "  for 0 <= i < w:";
+    "    frame Z data[4 + i]";
+    "program[q: 8, c: 1]:";
+    "  for 0 <= m < n:";
+    "    choose(m)";
+    "    frame X data[(if 2 < t - m then 2 else t - m)]";
+    "    wide((if 2 < t - m then 2 else t - m))";
+    "" ]) in
+  let split, log3 = Split_residues.apply conditional in
+  check "conditional body: the loop is split by residue"
+    (List.exists (fun l -> contains l "unrolled by 2 in order") log3);
+  for n = 0 to 5 do for t = 0 to 4 do
+    check (Printf.sprintf "conditional body: same trace at n = %d, t = %d" n t)
+      (Qppm_oracle.execute conditional [ ("n", n); ("t", t) ] 0 = Qppm_oracle.execute split [ ("n", n); ("t", t) ] 0)
+  done done;
   (* Negative record guards are structural: discover their addresses/calls and
      specialize the guarded body without reversing or consuming the condition. *)
   let options = [Optional_passes.clone_by_value; Optional_passes.window_copies;

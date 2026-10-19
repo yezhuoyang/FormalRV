@@ -626,3 +626,48 @@ source contracts confirms `bits = 2048` and `g = 7` and `wExp = 5` and
 preserve the selected instance. They do not supply missing `cm`, `nA`, `ehL`,
 tables or machine services. No copy-limit increase is proposed.
 Completion remains **37.5% (3/8), change 0 percentage points**.
+
+## Conditional-substitution repair (19 October 2026)
+
+After the negated-condition repair, the full-source clone-by-value run stopped
+on `Gexpr.Refused("a conditional (IfLt) has no index image ...")`. A backtrace
+shows the residue-split copies of `bvRecycled`'s loop over `m` substituting
+into conditional widths through the index-only `Gexpr.subst_idx`.
+
+The repair is confined to `subst_body` in
+`compiler/lib/qppm_passes/split_residues.ml`. It keeps `subst_idx`, and only on
+its refusal (only `IfLt` and `RecBand` refuse) substitutes with the existing
+whole-language `Stream_z.subst_g`, which covers every expression constructor,
+`TableMax` included, and shadows `Sum` binders. It adds no second
+substitution. The handler names `Gexpr.Refused`, not the pass's own `Refused`.
+It was made at the user's direction of 19 October 2026 ("reuse existing
+general-expression infrastructure for a narrow repair"). The file and its tests
+remain claimed by the surgery-pass lane in `docs/codemap/owners.json`.
+
+`compiler/test/split_residues.ml` gains one case of the actual shape: a loop
+split by `m mod 2` whose body has a conditional frame address and a
+conditional call width. It checks identical `Qppm_oracle` traces at
+n = 0..5 and t = 0..4. Built from the unchanged pass it fails with the
+production exception (exit 2); with the repair it passes. The existing
+`split_residues`, `qppm_specialize` and `multicode_layout` suites pass.
+`stream_z` fails ("the straddling call was lowered without the pass") both with
+and without the change, built from unchanged `HEAD` source, so the failure is
+pre-existing. All ten duplication categories pass (79.0 seconds). An
+independent read-only review finds no blocker and names the two latent gaps
+recorded in [Validation.md](../../Reports/Validation.md).
+
+Installed source SHA256 values: pass
+`c19d118abb8ee9d40d8a4316957ec3d9645e2662783f7b0d234c5c1b188045ce`, tests
+`4e07c86a8b27a62cd2df30ab50ea44a78e80cf3f7dd2c8c88fc7678caa71fda0`; test
+executable `7f42416ab441784fc5f0514e4316195867e05bd2c59498945d1576a9efef5bcc`.
+Build command (private build directory, ignored):
+
+```text
+opam exec --switch=default -- dune build --root compiler --build-dir _build_audit_beverland_20261019b -j 2 bin/prepare_qec.exe test/split_residues.exe
+```
+
+The full-source result is in [Validation.md](../../Reports/Validation.md):
+the run now completes preparation and allocation and stops at the known
+`gRunwayAdd` Data placement boundary. These tests verify the repair's
+regression case, not full-paper compilation or semantics.
+Completion remains **37.5% (3/8), change 0 percentage points**.

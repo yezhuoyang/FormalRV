@@ -1015,3 +1015,68 @@ No new repair or syntax is installed. Completion remains **37.5% (3/8), delta 0*
 The portable next-agent checkpoint is
 [the two-paper handoff](../../../Resource/Reports/PINNACLE_BEVERLAND_HANDOFF_2026-10-19.md).
 All production runs are terminal; there is no active compiler to monitor.
+
+
+### Conditional-substitution repair and full-source result (19 October 2026)
+
+With backtraces enabled (`OCAMLRUNPARAM=b`), the unchanged `3ced7fb9`
+executable (`ffd9c293...`) reproduces the refusal in 2.5 seconds and prints its
+stack: `Split_residues.apply` -> `body`, in the residue-split copies of a loop
+(`List.init k`, logged as "loop over qecSpecial26 unrolled by 2 in order") ->
+`subst_body` -> `Gexpr.subst_idx` -> `no_index_image`. The loop is
+`bvRecycled`'s `for 0 <= m < numMults`, split by `m mod 2`. Its body holds the
+conditional widths `if 5 < nA+ehL-m*5 then 5 else nA+ehL-m*5`. This confirms
+the path identified statically in the preceding section.
+
+The repair changes one function. `subst_body` keeps `Gexpr.subst_idx` and only
+when that refuses (it refuses only `IfLt` and `RecBand`) substitutes with the
+existing whole-language `Stream_z.subst_g`, which covers `TableMax` and shadows
+`Sum` binders. Every input that compiled before gets the same expression. The
+handler names `Gexpr.Refused`, so the pass's own copy and unroll budget
+refusals are not caught. No syntax, option, budget or source change. The
+[PSSPC guide](../Inputs/PSSPC/README.md#conditional-substitution-repair-19-october-2026)
+records scope, tests and fingerprints.
+
+`BeverlandIfLtSubstTwoQubit13` repeats the `BeverlandNegativeGuardsTwoQubit13`
+command with only the output prefix changed. Executable SHA256
+`397c8a43746084de614faa9f5f6ee861a87e4b71d15cdfc457c8fb70754677d9` is unchanged
+after the run; the shared-reader input SHA256 is
+`7062527a576675ee5da3947117078c64052e74a6d332a6ce4ee22a57164667e6`.
+It exits naturally with **exit 1 after 69.2025032 wall seconds**, 66.140625
+sampled CPU seconds and 790,441,984 bytes peak private memory. The
+1,200-second / 4-GiB caps are not reached. There is no QEC, System or VM output.
+
+The `IfLt` refusal is gone. Clone-by-value makes 74 copies; preparation,
+call-site inference and gadget resolution/allocation complete. Lowering
+(`Rules1`) then refuses a placement:
+
+> `cuccaroMAJ` is placed in Data by its call in
+> `relocMajChain__accBase_e7b2b82_n_ecde9b7_qecParam17_e21d47c`, but its
+> unshifted call in `relocMajChain__n_ecde9b7` is not provably inside it: the
+> data wires `[qecParam17 + (2048 + cm)]` of `cuccaroMAJ` are not provably
+> inside one code family.
+
+Reading the actual source: with `bits = gSep = 2048`, the loop
+`0 <= p < (bits+gSep-1)/gSep` in `gRunwayAdd` has exactly one trip (logged
+"loop over qecSpecial42 unrolled completely (1 trips)"). Its call
+`relocAdder(pieceLen, runBase, outBase)` is therefore live with symbolic bases
+and becomes `relocAdder__n_ecde9b7`. The `k = 0` arm of `relocMajChain` then
+calls `cuccaroMAJ(addBase+n, ...)` with `addBase = outBase` symbolic and
+`n = 2048+cm`. This is the boundary recorded above for
+`BeverlandInferredTwoQubit13` without clone-by-value (the data endpoint
+`outBase + qecParam56` of `relocAdder` in `gRunwayAdd`), now reached through the
+copy. The copy chain is read from the copy log and the source, not from a
+logged call stack.
+
+Two latent gaps of the same pass remain; this program does not reach them and
+neither is changed. (1) In the complete-unroll branch (clone-by-value or window
+copies, at most 16 literal trips), substituting a literal can make a conditional
+argument closed. It then becomes an `Eq` copy fact whose name is printed with
+`Gexpr.pp`, which has no `IfLt` arm (`Match_failure`); before the repair such an
+input stopped earlier with `Gexpr.Refused`. (2) Window-copy mode evaluates a
+closed argument at the point with bare `subst_idx` in `call_facts`.
+
+`BeverlandIfLtBacktrace` and `BeverlandIfLtSubstTwoQubit13` (`.run.json`,
+`.stdout.log`, `.trace.log`) in the existing scratch directory retain commands,
+hashes and refusals. Pinnacle's focused diagnostics ran concurrently; timings
+are diagnostic. Completion remains **37.5% (3/8), change 0 percentage points**.
