@@ -371,3 +371,15 @@ The raw program is also rendered once to test whether it is empty and later
 rendered for output. This is a candidate for measurement, not evidence that
 rendering dominates. The existing normalizer cannot simplify that first raw
 render. No complete expanded artifact or full-paper VM result is inferred.
+
+An exact local patch is prepared on 19 October as
+`compiler/_scratch/audit-continuation-20261017/BeverlandAssembly.pending.patch`.
+It targets `progc.ml` SHA256
+`f02b195b2b2b6a85966d7f68a5618ccbebf98a0f3d264dfdfbc1c5ee780c7657`;
+the production file is unchanged. Independent read-only review finds no
+correctness blocker in retaining each final `counts_with` result for its
+unit and specification or in the existing profiling wrappers. Count trees
+may remain live longer, so neither runtime nor memory improvement is claimed.
+The patch is **unapplied, unbuilt and untested** pending shared-file
+coordination. Before applying it, reconcile the target revision and preserve
+any other session's changes. Completion remains **37.5% (3/8), change 0 points**.

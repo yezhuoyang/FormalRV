@@ -46,6 +46,17 @@ inputs and contract obligations of milestone 5 can be fully admitted.
 
 ## Detailed evidence
 
+### Prepared assembler follow-up (19 October 2026)
+
+The [existing assembler proposal](../Inputs/PSSPC/README.md#proposed-final-assembly-follow-up-not-implemented)
+now has an exact local patch against the recorded `progc.ml` revision. It
+reuses final-memo counts for unit/specification emission and adds existing
+phase profiling. Independent read-only review finds no correctness blocker,
+but retaining count trees longer could affect memory. The claimed production
+file remains unchanged: the patch is unapplied, unbuilt and untested while
+shared-file coordination is pending. No new compiler result follows from this
+preparation. Completion remains **37.5% (3/8), change 0 percentage points**.
+
 ### Public implementation follow-up (19 October 2026)
 
 Microsoft's [Calculating resource estimates for cryptanalysis](https://quantum.microsoft.com/en-us/insights/blogs/calculating-resource-estimates-for-cryptanalysis)
