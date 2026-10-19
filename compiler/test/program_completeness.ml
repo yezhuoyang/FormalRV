@@ -89,8 +89,65 @@ let compile ?factory m fields source =
 
 let rejects name action =
   let refused = try action (); false with
-    | Failure _ | Qppm_parse.Parse_error _ | Rules2.Refuse2 _ -> true in
+    | Failure _ | Qppm_parse.Parse_error _ | Qppm_admission.Refused _ | Rules2.Refuse2 _ -> true in
   check ("accepted " ^ name) refused
+
+let closed_program_controls () =
+  let header = "code surface d=3\n" in
+  let leaf = "gadget leaf():\n  frame Z data[0]\n" in
+  let live = "gadget live():\n  leaf()\n" in
+  let unused = "gadget exported():\n  frame X data[0]\n" in
+  let live_spec = "spec live:\n  keep this live contract\n" in
+  let dead_spec = "spec exported:\n  remove this contract with its gadget\n" in
+  let global_spec = "spec other:\n  preserve this unrelated specification\n" in
+  let entry = "program[q: 1, c: 0]:\n  live()\n" in
+  let entry_spec = "spec program:\n  preserve this program contract\n" in
+  let text = String.concat "" [header;unused;dead_spec;leaf;live_spec;live;global_spec;entry;entry_spec] in
+  let projected,dropped = Data_footprint.closed_program text in
+  check "closed projection removes only dead gadget and matching spec blocks"
+    (dropped = ["exported"] && projected = String.concat ""
+      [header;leaf;live_spec;live;global_spec;entry;entry_spec]);
+  let original = Qppm_parse.parse_file text and selected = Qppm_parse.parse_file projected in
+  let full_q,full_s = compile Rules2.default_machine [] original in
+  let selected_q,selected_s = compile Rules2.default_machine [] selected in
+  check "default whole-program output keeps exported declarations"
+    (List.exists (fun (g : Qec_ast.gadget) -> g.gname = "exported") full_q.gadgets);
+  check "closed compilation preserves actual entry and transitive callee bodies"
+    (selected_q.body = full_q.body && selected_s.body = full_s.body &&
+     selected_q.gadgets = List.filter (fun (g : Qec_ast.gadget) -> g.gname <> "exported") full_q.gadgets &&
+     selected_s.gadgets = List.filter (fun (g : Sys_ast.gadget) -> g.gname <> "exported") full_s.gadgets);
+  let graph = header ^ "params flag\n" ^ leaf ^
+    "gadget left():\n  right()\ngadget right():\n  left()\n" ^
+    "gadget guarded():\n  leaf()\ngadget emptyLoop():\n  leaf()\n" ^ unused ^
+    "program[q: 1, c: 1]:\n  if 0 = 0:\n    left()\n  else:\n    leaf()\n  for 0 <= i < 0:\n    emptyLoop()\n  for 0 <= j < 0 headfirst:\n    emptyLoop()\n  for 0 > k >= 0:\n    emptyLoop()\n  when c[0]:\n    guarded()\n  when !c[0]:\n    guarded()\n  @ shift(flag):\n    leaf()\n" in
+  let retained,dropped = Data_footprint.closed_program graph in
+  check "closed closure retains recursion, both arms, guards, embeds and zero-trip calls"
+    (dropped = ["exported"] && List.map (fun (g : Qppm_ast.gadget) -> g.gname)
+      (Qppm_parse.parse_file retained).gadgets = ["leaf";"left";"right";"guarded";"emptyLoop"]);
+  let tb = Data_footprint.table original.gadgets in
+  let contexts = [None,[Data_footprint.Site("live",[],Lit 0,[])];
+    Some "live",[Data_footprint.Site("leaf",[],Lit 0,[])];Some "leaf",[];
+    Some "exported",[Data_footprint.Site("absent",[],Lit 0,[])]] in
+  check "placement closure retains its original event and library policy"
+    (Data_footprint.reachable_contexts tb original.prog_body contexts = List.filter
+       (fun (name,_) -> name <> Some "exported") contexts &&
+     Data_footprint.reachable_contexts tb None contexts = contexts);
+  let empty = header ^ unused ^ dead_spec ^ "program[q: 1, c: 0]:\n" ^ entry_spec in
+  let empty',removed = Data_footprint.closed_program empty in
+  check "explicit empty program keeps its contract and removes all uncalled exports"
+    (removed = ["exported"] && empty' = header ^ "program[q: 1, c: 0]:\n" ^ entry_spec);
+  List.iter (fun (label,bad) ->
+    if label <> "closed duplicate declaration" then ignore (Qppm_parse.parse_file bad);
+    rejects label (fun () -> ignore (Data_footprint.closed_program bad)))
+    [ "closed library", header ^ leaf;
+      "closed missing transitive callee", header ^ live ^ entry;
+      "closed missing callee in literal dead branch", header ^ "program[q: 1, c: 0]:\n  if 0 = 0:\n    frame Z data[0]\n  else:\n    absent()\n";
+      "closed duplicate declaration", header ^ leaf ^ leaf ^ entry;
+      "closed duplicate formals in dead declaration", header ^ "gadget dead(n,n):\nprogram[q: 1, c: 0]:\n";
+      "closed reserved identifier in dead declaration", header ^ "gadget rv_dead():\nprogram[q: 1, c: 0]:\n";
+      "closed captured scalar in dead declaration", header ^ "params n\ngadget leaf():\n  frame Z data[n]\ngadget outer(n):\n  leaf()\nprogram[q: 1, c: 0]:\n";
+      "closed program specification collision", header ^ "gadget program():\nprogram[q: 1, c: 0]:\n" ^ entry_spec ];
+  print_endline "Closed-program controls passed: conservative closure, exact block/spec retention, defaults, library and invalid-input refusals."
 
 let controls () =
   let source = Qppm_parse.parse_file (String.concat "\n"
@@ -176,7 +233,20 @@ let corpus root =
 
 let () =
   controls ();
+  closed_program_controls ();
   match Array.to_list Sys.argv with
   | [_] -> ()
+  | [_; "--closed-program-source"; path] ->
+      let before = Artifact_io.read_file path in
+      let original = Qppm_parse.parse_file before in
+      let projected,dropped = Data_footprint.closed_program before in
+      let selected = Qppm_parse.parse_file projected in
+      Printf.printf "Closed program census: %d declarations, %d retained, %d removed; %d source bytes, %d projected bytes.\nRetained: %s\nRemoved: %s\n%!"
+        (List.length original.gadgets) (List.length selected.gadgets) (List.length dropped)
+        (String.length before) (String.length projected)
+        (String.concat ", " (List.map (fun (g : Qppm_ast.gadget) -> g.gname) selected.gadgets))
+        (String.concat ", " dropped);
+      check "source changed during closed-program census" (Artifact_io.read_file path = before);
+      print_endline "Read-only projection census; no artifact written and no placement or resource admission claimed."
   | [_; root] -> corpus root
-  | _ -> failwith "usage: program_completeness [Examples-directory]"
+  | _ -> failwith "usage: program_completeness [Examples-directory | --closed-program-source INPUT.qppm]"

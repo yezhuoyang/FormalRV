@@ -147,13 +147,17 @@ Before committing to a full implementation, spend **2–5 days per shortlisted p
 
 ### Compute cost
 
-Existing run records suggest reconstruction and proof work dominate replay cost. These observations are not forecasts for new architectures:
+Existing run records separate reconstruction effort from replay cost. The new audits also expose compiler scalability costs before a complete replay is available. These observations are not forecasts for new architectures:
 
 | Existing artifact | Recorded time and memory | Evidence |
 |---|---|---|
 | GE2021 regeneration | About 25 minutes, 9 GB | [Paper guide, reproduction section](../../FormalRV/Audit/GidneyEkera2021/README.md) |
 | Gidney2025 current point | QEC about 2.5 min/0.7 GB; listing 4 min/2 GB; VM 5 min/6 GB | [Point recipe](../../FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/README.md) |
 | Cain–Xu large artifact | Compile about 13 min/10 GB; an initial modular-exponentiation VM traversal took 46 min | [Paper guide](../../FormalRV/Audit/CainXu2026/README.md); this traversal is not an entire successful replay |
+| Pinnacle banked QEC attempt, 19 October | 3,602.15 s wall / 3,564.11 s sampled CPU; 1.19 GB peak private memory | [Validation receipt](../../FormalRV/Audit/Pinnacle/Resource/Reports/Validation.md#current-production-run-after-exact-floor-constants-19-october-2026). All six required bank bounds and placement pass; wall cap during selection, no QEC output or VM result. |
+| Beverland expanded PSSPC attempt, 18 October | 1,200.67 s wall; 1.40 GB combined peak memory | [Validation receipt](../../FormalRV/Audit/Beverland2022/Resource/Reports/Validation.md#bounded-qrom-source-expansion-18-october-2026). Transformation completes; final assembly reaches wall cap, no expanded stage or VM result. |
+
+The two new rows are single bounded attempts, not total compute spent or successful replay prices. Both audits remain **37.5% (3/8 delivery milestones), change 0 percentage points**; these timings do not imply a percentage of effort remaining.
 
 The code map also records roughly 30 GB for some full Cain–Xu replays. Start with one large replay at a time on a 32–64 GB host and measure each new prototype. No compute-dollar estimate is justified without a chosen host/rate and actual run profile. A complete new semantic proof has a different cost profile from a resource replay.
 

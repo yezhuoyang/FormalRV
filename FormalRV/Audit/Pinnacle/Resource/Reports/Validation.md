@@ -58,6 +58,36 @@ concrete input and contract obligations in milestone 5, remains the next test.
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
 
+### Closed-program compiler preparation (19 October 2026)
+
+The opt-in `prepare_qec --closed-program` mode reuses existing conservative
+call reachability and source-block handling. It keeps both conditional arms,
+guarded bodies, zero-trip loop bodies and recursive dependencies. Original
+name/scope admission, the source-file guard and every downstream compiler check
+remain active. Default compilation continues to export all declarations; the
+option refuses a library without a program body. No program-language syntax
+or authored source changes are introduced.
+
+The existing OCaml completeness harness and actual-source census pass in
+**7.4170333 seconds**. Pinnacle has **48 declared gadgets, 22 reachable and
+26 unused**. The working projection is 3,717,543 bytes; the installed source
+remains 3,799,911 bytes. Removed declarations include `gQftMeasure`,
+`gidneyCompare` and imported GE arithmetic helpers. All actual `pn*` routines,
+`powerProduct`, `powerProductRelease` and `jonesFourT` remain. This census is
+not banked QEC admission.
+
+The driver/harness build passes in 10.6493804 seconds. A small existing
+`CallLoop.qppm` CLI smoke emits and reads back a 1,684-byte QEC artifact in
+0.7758436 seconds, removing only its unused wrapper. Independent code review
+finds no blocker; the repository duplication guard passes in 22.9 seconds.
+Receipts use `ClosedProgram*` in the existing audit scratch directory.
+
+The next actual banked run uses the same source, layout, code catalog and
+options plus `--closed-program`. Its wall ceiling is 10,800 seconds and its
+memory ceiling remains 4 GiB: the existing record-retention mechanism may need
+another placement/selection pass. This is a run budget, not an expected finish
+time or an admitted artifact. Completion remains **37.5% (3/8), change 0 points**.
+
 ### Current production run after exact floor constants (19 October 2026)
 
 The whole-source banked compiler launched from **`69ad040a`**, using the
@@ -84,7 +114,7 @@ run, not a compiler refusal or a successful banked artifact. The completed
 layout and six propagated bounds are narrower evidence.
 
 The trace also selects unreachable imported declarations such as `gQftMeasure`
-and `gidneyCompare`. The next compiler change reuses existing call reachability
+and `gidneyCompare`. The subsequent compiler change above reuses existing call reachability
 under an explicit `--closed-program` CLI option; default library compilation
 keeps all exports. This introduces no program-language syntax and does not
 remove any reachable call or downstream admission check.

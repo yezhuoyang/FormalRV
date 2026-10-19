@@ -219,18 +219,48 @@ let reachable_contexts (tb : table) (body : ast option) contexts =
   match body with
   | None -> contexts
   | Some _ ->
-      let reached = Hashtbl.create 16 in
-      let rec visit name =
-        if not (Hashtbl.mem reached name) then begin
-          Hashtbl.replace reached name ();
-          match List.assoc_opt (Some name) contexts with
-          | Some evs -> List.iter (function Site (h, _, _, _) when Hashtbl.mem tb.gadgets h -> visit h | _ -> ()) evs
-          | None -> ()
-        end in
-      (match List.assoc_opt None contexts with
-       | Some evs -> List.iter (function Site (h, _, _, _) when Hashtbl.mem tb.gadgets h -> visit h | _ -> ()) evs
-       | None -> ());
-      List.filter (fun (c, _) -> match c with None -> true | Some g -> Hashtbl.mem reached g) contexts
+      let module Names = Qppm_call_scope.Names in
+      let calls ctx = Option.value ~default:[] (List.assoc_opt ctx contexts)
+        |> List.fold_left (fun names -> function
+          | Site (h, _, _, _) when Hashtbl.mem tb.gadgets h -> Names.add h names
+          | _ -> names) Names.empty in
+      let reached = Qppm_call_scope.reachable ~callees:(fun g -> calls (Some g)) (calls None) in
+      List.filter (fun (c, _) -> match c with None -> true | Some g -> Names.mem g reached) contexts
+
+(** Explicit closed-program projection, before specialization or entry wrapping.
+    It does not preserve the removed gadgets as exported library entrypoints.
+    Keep the original name/scope checks, all syntactic call edges and surviving
+    source blocks; in particular, no arithmetic failure may erase an edge. *)
+let closed_program source =
+  let refuse why = raise (Qppm_admission.Refused ("closed program: " ^ why)) in
+  let file = Qppm_parse.parse_file source in
+  let body = match file.prog_body with Some b -> b
+    | None -> refuse "a program body is required; libraries retain all declarations" in
+  ignore (Qppm_admission.normalize (Qppm_admission.check_names file));
+  let module Names = Qppm_call_scope.Names in
+  let blocks = Program_source.blocks source in
+  let program_names = List.fold_left (fun names block ->
+    match Program_source.head_kind block with
+    | Program_source.Program (Some name) -> Names.add name names
+    | _ -> names) (Names.singleton "program") blocks in
+  if List.exists (fun g -> Names.mem g.gname program_names) file.gadgets then
+    refuse "a gadget shares the program specification name";
+  let tb = table file.gadgets in
+  let reached = Qppm_call_scope.reachable (Qppm_call_scope.callees body)
+      ~callees:(fun name -> match Hashtbl.find_opt tb.gadgets name with
+        | Some g -> Qppm_call_scope.callees g.gbody
+        | None -> refuse ("reachable callee `" ^ name ^ "` is not declared")) in
+  let dropped = List.filter_map (fun g ->
+    if Names.mem g.gname reached then None else Some g.gname) file.gadgets in
+  let removed = Names.of_list dropped in
+  let text = if dropped = [] then source else
+    String.concat "" (List.filter (fun block -> match Program_source.head_kind block with
+      | Program_source.Gadget name | Program_source.Spec name -> not (Names.mem name removed)
+      | _ -> true) blocks) in
+  let expected = { file with gadgets = List.filter (fun g -> Names.mem g.gname reached) file.gadgets } in
+  if Qppm_parse.parse_file text <> expected then
+    refuse "source block filtering changed more than the unreachable declarations";
+  text, dropped
 
 (* Whether each operand of gadget [name] places itself in a family under the gadget's own facts
    (so the gadget can keep the global layout).  An unbounded footprint is not judged here. *)

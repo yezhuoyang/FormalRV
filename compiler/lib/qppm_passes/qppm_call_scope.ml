@@ -14,6 +14,20 @@ let rec callees = function
   | Cond (_,b) | CondNot (_,b) | Embed (_,b) -> callees b
   | _ -> Names.empty
 
+(** Name closure shared by source projection and placement contexts. The caller
+    supplies its edges: source projection keeps every syntactic call, whereas
+    placement uses only the events supported by its existing analysis. *)
+let reachable ~callees roots =
+  let rec visit seen pending =
+    match Names.choose_opt pending with
+    | None -> seen
+    | Some name ->
+        let pending = Names.remove name pending in
+        if Names.mem name seen then visit seen pending
+        else visit (Names.add name seen) (Names.union pending (callees name))
+  in
+  visit Names.empty roots
+
 let footprints (f : qppm_file) =
   let rows = List.map (fun g ->
     let formals = Names.of_list g.gparams in

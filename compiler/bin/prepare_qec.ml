@@ -8,7 +8,7 @@ let () = try
   let usage () =
     prerr_endline ("Optional passes, off by default (--opt NAME; docs/design/QPPM_TO_QEC_PASSES.md, 8.5):\n"
       ^ Optional_passes.describe ());
-    failwith "usage: prepare_qec input.qppm --code NAME --distance D [--layout FILE] [--codes-from FILE.qec|FILE.codes] [--specialize NAME=NAT] [--point FILE] [--opt NAME]... [--r1] [--requires] [--entry-contract] -o output.qec" in
+    failwith "usage: prepare_qec input.qppm --code NAME --distance D [--layout FILE] [--codes-from FILE.qec|FILE.codes] [--specialize NAME=NAT] [--point FILE] [--opt NAME]... [--r1] [--requires] [--entry-contract] [--closed-program] -o output.qec" in
   let source,arguments=match Array.to_list Sys.argv with
     | _::source::arguments -> source,arguments | _ -> usage () in
   let code_name=ref None and distance=ref None and target=ref None and layout_path=ref None in
@@ -16,6 +16,7 @@ let () = try
   let bindings=ref [] in
   let carry_requires=ref false in
   let entry_contract=ref false in
+  let closed_program=ref false in
   let point_path=ref None in
   (* Retired 2026-09-28 (docs/design/QPPM_TO_QEC_PASSES.md §8.8, Q3): the source record
      register reads every record whose latest writer a static lookup cannot name, soundly and
@@ -43,6 +44,7 @@ let () = try
     | "--r1"::rest -> Qec_lowering.force_r1 := true; options rest
     | "--requires"::rest -> carry_requires := true; options rest
     | "--entry-contract"::rest -> entry_contract := true; carry_requires := true; options rest
+    | "--closed-program"::rest -> closed_program := true; options rest
     | "--point"::value::rest -> set "--point" point_path value; options rest
     | "--opt"::name::rest ->
         (match Optional_passes.select name with Ok () -> () | Error message -> failwith message);
@@ -66,9 +68,15 @@ let () = try
   let source_before=Artifact_io.read_file source in
   let target_before=Artifact_io.read_optional target in
   Printf.printf "Reading complete QPPM source %s\n%!" source;
+  let working_source=if not !closed_program then source_before else begin
+    let text,dropped=Data_footprint.closed_program source_before in
+    Printf.eprintf "Closed program: retained the program call closure; removed %d unreachable gadget declarations and their matching specs. Removed gadgets are not exported: %s\n%!"
+      (List.length dropped) (String.concat ", " dropped);
+    text
+  end in
   let contract_source,input,entry_binding=if not !entry_contract then
-      source_before,Qppm_parse.parse_file source_before,None
-    else let wrapped=Qppm_entry_contract.wrap source_before in
+      working_source,Qppm_parse.parse_file working_source,None
+    else let wrapped=Qppm_entry_contract.wrap working_source in
       Printf.eprintf "Entry contract: %d readable program clauses carried by %s; source body retained in one identity call. Unreadable clauses remain explicit projection gaps.\n%!"
         wrapped.parsed_clauses wrapped.entry;
       Option.iter (fun width -> Printf.eprintf

@@ -1046,6 +1046,31 @@ definitions) and `lower_alloc.ml` (`Local_plan`, `Resource_frame`, `slot_width`,
 
 ### 8.5 The tricks inside R1: inventory and placement
 
+**Closed-program input projection (opt-in).** `prepare_qec --closed-program`
+compiles only the program entry and its conservative transitive call closure.
+This explicitly gives up exporting the other gadgets; without the option,
+whole-program and library compilation keep their existing behavior. A library
+with no program body is refused in this mode. An explicit program header with
+an empty body is still an entry and can have an empty gadget closure.
+
+`Data_footprint.closed_program` checks the original parsed names and scope, then
+uses the shared `Qppm_call_scope.reachable` closure and `callees` traversal.
+Both conditional arms, runtime guards, zero-trip loop bodies, embeds and
+recursive calls count as edges. Missing reachable callees and ambiguous program
+specification names are refused. Placement's `reachable_contexts` reuses the
+same closure with its existing event edges; those more selective events are
+not used for source pruning.
+
+The driver applies this projection before entry-contract wrapping,
+specialization and synthesis. `Program_source.blocks/head_kind` removes only
+unreachable gadget blocks and their matching named specs, preserving surviving
+text and order, the program contract and all other declarations. Reparsing must
+match the original AST with exactly those gadgets removed. The original input
+bytes remain the provenance and unchanged-input guard; the source stage is not
+rewritten. All subsequent admission and lowering checks still run. This is an
+OCaml compiler option, with controls in `test/program_completeness.ml`, not a
+new source-language construct or a claimed compiler-correctness theorem.
+
 Every trick becomes an optional pass on exactly one IR. It is:
 
 - selected by a command-line option (`prepare_qec --opt NAME`), not an environment variable;
