@@ -544,5 +544,66 @@ executable SHA256 is
 `245cdc7363cac318c986522873abadea88cc245754bed04b33be74820b57498f`.
 Independent review finds no material blocker. The live Pinnacle driver retains
 its original executable hash. Tests and source edits run concurrently with it;
-timings are diagnostic. Full-source compilation remains the next check.
+timings are diagnostic. The subsequent complete-source results and next
+refusals are recorded in [Validation.md](../../Reports/Validation.md).
+Completion remains **37.5% (3/8), change 0 percentage points**.
+
+
+## Prepared negated-condition repair (not applied)
+
+The complete `--opt clone-by-value` attempt reaches an existing-construct bug
+before placement: `Split_residues.addr_exprs` omits `CondNot` and raises a
+pattern-match failure. No existing earlier normalization option safely removes
+the negative guards around these measurement/rotation bodies. The source uses
+already-supported syntax; changing that syntax is unnecessary.
+
+The prepared repair is confined to existing traversal behavior:
+
+1. Visit a `CondNot` body in `addr_exprs`, `window_sites.has_candidate`,
+   `window_sites.go`, `calls`, and `relevance.window_loops`, just as for `Cond`.
+2. In `apply.body`, reuse `Qppm_ast.map_exprs` to specialize the record index
+   and reconstruct `CondNot` around the recursively rewritten body. Preserve
+   negative polarity, local scope, order, limits and all source contracts.
+3. Extend the existing OCaml trace interpreter with the corresponding negative
+   record branch and extend its existing split-residue suite with both record
+   outcomes, nested calls, address-relevant loops and window relevance. No
+   second interpreter or Python checker is introduced.
+
+The coordinated paths are `compiler/lib/qppm_passes/split_residues.ml`,
+`compiler/test/qppm_oracle.ml`, and `compiler/test/split_residues.ml`. All are
+claimed by the existing surgery-pass lane in `docs/codemap/owners.json`.
+The earlier approved loop-bound change does not cover this newly identified
+constructor omission. The patch remains unapplied, unbuilt and untested until
+this separate shared-file change is coordinated. After approval, reconcile
+current targets, run the focused existing tests, then repeat the actual compiler
+command once with unchanged inputs and caps.
+
+The concrete diff is retained as
+`compiler/_scratch/audit-continuation-20261017/BeverlandNegativeGuards.pending.patch`.
+It is 8,572 bytes, SHA256
+`1592925b1049eeffe8ce5f4e162efc05f5288c17224d842c631ff09f4ded7342`;
+`git apply --check` passes against the current targets. This checks applicability,
+not compilation or correctness. Target SHA256 values before application are:
+
+- `compiler/lib/qppm_passes/split_residues.ml`:
+  `421b75bf484ba78b52c3374e6445f105ed9ff0e1d2b0c5b42e5994f67807c5a7`.
+- `compiler/test/qppm_oracle.ml`:
+  `6b7d0e49f7bede8e67ebf2552932bcd633255b6a0e565a2d09db422f3c29bd5`.
+- `compiler/test/split_residues.ml`:
+  `a74ee52cbd05af14ad54cb993388687fe1cbf8df75c4a1b00bfcba88f6577327`.
+
+The local-scope regression uses a separate constant-index guard so that valid
+residue unrolling from the separate modulus-index fixture does not obscure the
+scope property being checked. Trace fixtures use the existing interpreter;
+the local-scope fixture is structurally inspected, not executed with its unread
+record. Independent static review finds no material issue. Runtime validation
+remains pending with application of the patch.
+
+If the existing copy budget subsequently refuses the symbolic QROM recursion,
+the already supported scalar specialization may use the explicitly fixed
+`wExp=5` and `wMul=5` alongside `bits=2048`. Shared-reader inspection of both
+source contracts confirms `bits = 2048` and `g = 7` and `wExp = 5` and
+`wMul = 5`; `PublicKnown.inputs` and `PaperPoint.json` agree. These values
+preserve the selected instance. They do not supply missing `cm`, `nA`, `ehL`,
+tables or machine services. No copy-limit increase is proposed.
 Completion remains **37.5% (3/8), change 0 percentage points**.

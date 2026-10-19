@@ -853,8 +853,41 @@ transitive footprints. Independent review finds no material blocker.
 The focused result resolves the measured wrapper-placement question, not the
 whole compiler pipeline. No QEC, System or VM output is produced by that mode.
 All missing instance/machine inputs and fast-block physical obligations remain.
-A separate production build will test the full source while preserving the
+The separate production result below tests the full source while preserving the
 running Pinnacle executable. Completion remains **37.5% (3/8), change 0 points**.
+
+
+### Full-source result after the inference repair
+
+`BeverlandInferredTwoQubit13` uses committed source
+`ebba08208db757e2e98877938a1fd7757e17302e` and a separate production build,
+leaving the live Pinnacle executable untouched. The build passes in
+41.5391471 wall seconds. The full compiler exits naturally with **exit 1 after
+51.3365009 wall seconds**, 49.21875 sampled CPU seconds, 667,942,912 bytes peak
+private memory and 670,961,664 bytes peak working set. Neither the 300-second
+nor 4-GiB cap is reached. There is **no QEC artifact**, readback, System or VM result.
+
+The preceding `geFoldOne` boundary is resolved. The next unproved call is
+`relocAdder` inside `gRunwayAdd`: its data endpoint
+`outBase + qecParam56` is not established inside Data. The complete inference
+phase takes 22.094 CPU seconds; each round retains 28 facts for `geFoldOne`
+and six for `gRunwayAdd`. Selection is reused on the existing retention retry.
+These observations establish the changed refusal location, not complete layout
+admission or independently valid exported helper contracts.
+
+```text
+compiler/_build_audit_beverland_20261019/default/bin/prepare_qec.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --closed-program --specialize bits=2048 --code surface --distance 13 --codes-from FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.codes --layout FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.layout --requires --entry-contract --opt reset-read --opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h -o compiler/_scratch/audit-continuation-20261017/BeverlandInferredTwoQubit13.qec
+```
+
+`FORMALRV_PROFILE=1 FORMALRV_SITE_FACTS_LOG=1`; executable SHA256 before/after:
+`faa7a555c6a87418ddc05312c1ac8f706b1733780b52d37a907b26fabc4e3820`.
+Input/catalog/layout hashes remain those of `BeverlandPublicBitsTwoQubit13`.
+The matching `.run.json`, `.stdout.log`, `.trace.log`, `Build.json` and
+`Build.log` in the existing scratch directory retain full provenance. Both
+Beverland processes have ended. Pinnacle continues concurrently with its
+original `c50d97b3...` executable; timings are diagnostic. No unchanged retry,
+fixture System schedule or paper-root artifact is installed.
+Completion remains **37.5% (3/8), change 0 percentage points**.
 
 
 ### Next physical protocol boundary
@@ -876,4 +909,61 @@ representations before implementation. Mixed twist rows already fit `Code.oper`,
 but their physical circuit, changing-code transition and recovery remain open.
 This is a reuse plan, not an implemented physical protocol or a demonstrated
 need for new language syntax. Any syntax extension still requires user approval.
+Completion remains **37.5% (3/8), change 0 percentage points**.
+
+
+### Supported System continuation and public-input boundary
+
+The existing next entry is `qec_sys_staged.exe`, using
+`Resource/Inputs/paper_ns_e4.machine` and `PublicKnown.inputs` with
+`--opt derive-contracts --point`. A fresh QEC artifact is required first.
+The current machine declaration cannot start that compilation: the first
+mandatory missing field is `decoder_latency_ns`. The other eight mandatory
+missing values are `route_latency_ns`, `reset_ns`, `pauli_frame_update_ns`,
+`decoders`, `max_parallel_gates`, `classical_data_bandwidth`,
+`qubit_routing_bandwidth` and `ancilla_bandwidth`. The public factory footprint
+and period also do not supply a full workspace/traffic/delivery contract.
+
+This is read-only inspection of the existing admission path, not another
+negative run. `Sysc_machine.t` requires concrete integer timings/capacities;
+symbolic System contracts cannot replace missing machine services. No fixture
+or default machine may be presented as the paper's. Once QEC is emitted,
+existing `Sysc_admit.admit` can perform structural/code admission without a
+machine, but that alone emits no schedule and establishes no VM result.
+
+Separate implementation gaps also remain: the staged destructive data-readout
+and existing-qubit preparation paths currently require `k=1`, whereas the actual
+data patch has `k=2`. A native nondestructive logical operation must preserve the
+other encoded qubit. The pure-Z seam described above is a candidate for
+that integration. Existing System gates, measurements, syndrome records and
+frames can express its circuit; the current `SPart` provider cannot directly
+represent replacement of a pair of parent checks by their product. This is a
+provider/lowering gap, not an established need for new language syntax.
+Completion remains **37.5% (3/8), change 0 percentage points**.
+
+
+### Existing address specialization: negated-condition traversal failure
+
+`BeverlandAddressTwoQubit13` adds only the existing `--opt clone-by-value` to
+the preceding command, changing its output prefix. It reuses the same
+`ebba0820` executable and actual inputs, with no new build, guessed values or
+limit increase. The compiler exits naturally with **exit 1 after 3.1269323 wall
+seconds**, 2.015625 sampled CPU seconds and 63,086,592 bytes peak private memory
+(66,052,096 working set). The 300-second / 4-GiB limits are not reached.
+There is no QEC, System or VM output.
+
+The run reaches a concrete implementation omission before placement:
+`Split_residues.addr_exprs` at line 150 has no `CondNot` case and raises a
+pattern-match failure. The fresh production build had independently emitted
+that exact non-exhaustiveness warning. This is not an address-copy limit or a
+new-language-syntax issue. No existing earlier driver option safely removes
+these negative guards; the later QEC frame-only rewrite does not cover the
+measurement and rotation bodies used here.
+
+The narrowly prepared repair must preserve the negative guard across six
+existing traversals, including nested-call and loop-bound relevance and body
+rewriting. It is not applied to the claimed shared file pending coordination.
+The PSSPC guide records the concrete patch/test scope. The matching `.run.json`,
+`.stdout.log` and `.trace.log` retain command, unchanged hashes and refusal;
+the compiler and supervisor have ended. Pinnacle continues concurrently.
 Completion remains **37.5% (3/8), change 0 percentage points**.

@@ -255,12 +255,19 @@ At the 07:55 Pacific checkpoint, initial clone assignment (560.219 CPU seconds),
 clone-demand collection (400.563), complete inference (495.656) and final placement
 (560.563) have finished. All three Jones rounds retain all six required Processing
 bounds. Gadget selection is running; no QEC artifact, admission, System schedule
-or VM result has been produced.
+or VM result has been produced. A subsequent observation at 3,408 elapsed
+seconds (3,357.578125 sampled CPU seconds) reaches `pnPrimeStep`, after
+`pnLoop1`, `pnForwardStep`, `pnResidueForward`, `pnReverseStep`,
+`pnResidueReverse` and `pnAccumulate` selection markers. The last two phases
+take 23.906 and 214.531 CPU seconds. These markers may retain unresolved
+operands for allocation; they do not establish admission.
 
 The executable and paper inputs are frozen. Subsequent source edits and the
 separate `general_code` test-only build for Beverland's two-qubit constructor
 are concurrent. Later Beverland specialization runs and call-site inference work
-also occur concurrently; none relinks the running driver. Exact run provenance
+also occur concurrently. The separate Beverland production build at `ebba0820`
+takes 41.5391471 seconds, followed by its full-source attempts; none relinks
+the running Pinnacle driver. Exact run provenance
 is the launch revision and hashes, not the later working-tree state. Timings
 are diagnostic. Completion remains **37.5% (3/8), change 0 percentage points**.
 
