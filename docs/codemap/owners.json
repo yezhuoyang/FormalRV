@@ -191,8 +191,8 @@
  {
   "session": "codex-audit-integration-20261018",
   "lane": "Pinnacle exact source bank-bound diagnosis and two-paper run evidence",
-  "rule": "The ecf5f7d0 production run has ended. Root owns final reports/registry, Nat_inequality and its existing tests plus Code_layout.prove_le for exact-context diagnosis and reuse of the existing certificate checker. Do not edit Sysc_lin or shared pipeline paths. Retain scratch/private build after previous cleanup rejection.",
-  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle and Beverland entries only), compiler/test/{multicode_layout,nat_inequality}.ml, compiler/lib/inputs/code_layout.ml, compiler/lib/expr/nat_inequality.ml",
+  "rule": "The exact-context certificate fix and regressions are installed in 8d7dc06c; compiler/test claims released. Root owns the two-paper reports and registry entries during the frozen-binary production retry. Do not edit shared pipeline paths. Retain scratch/private build after previous cleanup rejection.",
+  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle and Beverland entries only)",
   "since": "2026-10-18"
  }
 ]
