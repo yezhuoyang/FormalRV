@@ -147,7 +147,20 @@ let factor_family (fs : Code_layout.t) (placement : D.placement) ~off ~binders (
                 with Code_layout.Invalid _ | Gexpr.Refused _ -> None)
            | exception Gexpr.Refused _ -> None)
 
-let synth_items (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
+(* Only a successfully completed terminal cloning round supplies this handoff.
+   Identity checks keep it local to the same immutable source/layout and fact
+   context; round exhaustion or rollback never supplies a prepared result. *)
+type prepared_assignment = {
+  source : qppm_file;
+  layout : Code_layout.t;
+  facts : (idx * idx) list;
+  requires_source : string option -> Requires.t;
+  site_facts : string -> (idx * idx) list;
+  clone_origin : (string * string) list;
+  placements : string -> D.placement;
+}
+
+let synth_items ?prepared (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
   let gs = file.gadgets in
   let declared = List.map (fun g -> g.gname) gs in
   let found = List.concat_map (fun g -> Rotation_synthesis.requests [] g.gbody) gs
@@ -160,8 +173,15 @@ let synth_items (fs : Code_layout.t) (file : qppm_file) : qppm_file * string lis
         let n = Rotation_synthesis.item_name shape code in
         if List.mem n declared then Some n else None) (Rotation_synthesis.codes neg)) found) in
   if items = [] then (file, []) else begin
-    let placements = Compile_profile.stage "clone-synth-assign"
-        (fun () -> D.assign fs gs file.prog_body) in
+    let placements = match prepared with
+      | Some p when p.source == file && p.layout == fs
+          && p.facts == !Code_layout.facts
+          && p.requires_source == !Code_layout.requires_source
+          && p.site_facts == !Code_layout.site_facts
+          && p.clone_origin == !Code_layout.clone_origin ->
+          Compile_profile.stage "clone-synth-assign-reuse" (fun () -> p.placements)
+      | _ -> Compile_profile.stage "clone-synth-assign"
+          (fun () -> D.assign fs gs file.prog_body) in
     let tb = D.table gs in
     let bodies =
       (match file.prog_body with Some b -> [ (None, Lower_desugar.desugar b) ] | None -> []) @
@@ -227,10 +247,16 @@ let apply (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
   let log = ref [] in
   let say fmt = Printf.ksprintf (fun s -> log := s :: !log) fmt in
   let rec round n (file : qppm_file) =
-    if n = 0 then file else
+    if n = 0 then file, None else
     let gs = file.gadgets in
+    let facts = !Code_layout.facts
+    and requires_source = !Code_layout.requires_source
+    and site_facts = !Code_layout.site_facts
+    and clone_origin = !Code_layout.clone_origin in
     let placements = Compile_profile.stage "clone-round-assign"
         (fun () -> D.assign fs gs file.prog_body) in
+    let prepared = { source=file; layout=fs; facts; requires_source;
+                     site_facts; clone_origin; placements } in
     let tb = D.table gs in
     let contexts =
       (match file.prog_body with Some b -> [ (None, D.events (Lower_desugar.desugar b)) ] | None -> []) @
@@ -262,7 +288,7 @@ let apply (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
       | D.Refused _, Some (_ :: _ :: _ as fams) -> Some (g, fams)
       | D.Global, Some (_ :: _ :: _ as fams) when not (D.resolves_by_itself fs tb g.gname) -> Some (g, fams)
       | _ -> None) gs in
-    if to_clone = [] then file else begin
+    if to_clone = [] then file, Some prepared else begin
       let names = ref (List.map (fun g -> g.gname) gs) in
       let fresh base =
         let rec go k = let c = if k = 0 then base else Printf.sprintf "%s_%d" base k in
@@ -314,8 +340,10 @@ let apply (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
       List.iter (fun n -> say "source %s is no longer called and is dropped" n) dropped;
       let file' = { file' with gadgets = List.filter (fun g -> not (List.mem g.gname dropped)) file'.gadgets } in
       round (n - 1) file' end in
-  let file' = try round max_rounds file with _ -> Code_layout.clone_origin := !Code_layout.pre_clone_origin; log := []; file in
+  let file', prepared = try round max_rounds file with _ ->
+    Code_layout.clone_origin := !Code_layout.pre_clone_origin;
+    log := []; file, None in
   (* the synthesis items, after the call sites have their copies (a `Refused` propagates) *)
-  let file', synth_log = synth_items fs file' in
+  let file', synth_log = synth_items ?prepared fs file' in
   last_log := List.rev !log @ synth_log;
   (file', !last_log)

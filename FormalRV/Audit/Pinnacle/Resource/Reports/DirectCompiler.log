@@ -6275,3 +6275,15 @@ PinnacleLookupOptInSites254 uses the unchanged full-source --pinnacle-sites comm
 Fixed1200-second cap reached:1201.0834944wall seconds, last sampledCPU1185.984375, peak478302208bytes, native exit-1. First clone assignment597.828CPU; demand507.000CPU. Subsequent classification stopped at pnReverseRound before Site_facts.compute. No final Jones-bound snapshot or new banked admission; no whole-source speedup established.
 Receipt prefix compiler/_scratch/audit-continuation-20261017/PinnacleLookupOptInSites254 (.run.json,.stdout.log,.trace.log); owned PID57104 is gone.
 Completion37.5%(3/8),delta0.
+
+2026-10-18 retained clone-demand measurement
+PinnacleCloneDemandSites254 runs the ordinary complete-source bank diagnostic on committed44b92973. BinarySHA309178F3A6D56CD93502A1092DE2445514781B816AEFFE6C223AC33CF21772FA; input/catalog/layout unchanged.
+First clone assignment571.422CPU with62330452593allocatedwords; demand416.016CPU, then immediate clone-synth-assign with no intervening cloning round. Largest retained demands: pnTailPhase to specialized powerProductRelease k4/k3 35.094/33.531CPU; full six-query table is in the receipt.
+Owned process stopped deliberately during repeated pnReverseHalfB classification:1072.9944629wall seconds, monitorCPU1060.484375, later pre-stopCPU1060.671875, peak455802880bytes, exit-1/interrupted. No Site_facts snapshot or banked QEC/System/VM result. Phase timings do not establish a complete-source speedup.
+Receipt prefix compiler/_scratch/audit-continuation-20261017/PinnacleCloneDemandSites254 (.run.json,.stdout.log,.trace.log,.stop.json).
+Completion37.5%(3/8),delta0.
+
+2026-10-18 guarded final-assignment reuse
+Clone_by_family hands only a successful normal no-clone terminal assignment to synth_items. Reuse requires identical file/layout and unchanged ambient facts, source-contract hook, site-fact hook and clone origins captured before assignment. Round exhaustion, rollback and context changes retain fresh D.assign; all synthesis checks remain.
+BuildPASS7.5204996s; ordinary full multicode suitePASS1.1233682s with39 refusal controls. Existing synth_multicode buildPASS6.4818856s/testPASS1.3665301s with YokedSurface2D_d3_w4.qec; three clone-synth-assign-reuse markers, copied bodies/formals, QEC readback, System calls and cross-family controls pass. Logs PinnacleAssignmentReuse{Build,Tests,SynthBuild,SynthTests}.log. Duplication guardPASS all10categories22.2s.
+No whole-source runtime or bank-admission result inferred. Completion37.5%(3/8),delta0.

@@ -30,6 +30,20 @@ Keep the denominator fixed; explain any agreed scope change before rescoring.
 A passing component or an optimization within an open milestone can advance
 the audit while leaving this coarse percentage unchanged.
 
+## What the current result establishes about the language
+
+| Requirement | Evidence and remaining boundary |
+|---|---|
+| Parameterized algorithm and surface-code lowering | The complete authored source compiles through the logical and matching-family QEC stages using existing syntax. It is not the unavailable original Rust/QIR trace. |
+| PSSPC implementation | The actual expanded source completes allocation and frame transformation. Final assembly has not emitted an expanded stage, so complete Clifford elimination and two-tile packing are not established. |
+| Contracts across stages | Readable requirements are carried; seven rich-predicate projection gaps remain. The complete source contract has not been transported. |
+| Whole machine and numerical target | Original algorithm inputs and machine-service settings remain missing. A complete System/VM result cannot be inferred from the published resource totals. |
+
+No new syntax has been required for the implemented pieces. The assembly
+timeout is a compiler scalability problem, not a completed test of the
+paper's entire architecture. Milestone 4 remains open before the missing
+inputs and contract obligations of milestone 5 can be fully admitted.
+
 ## Detailed evidence
 
 ### Bounded QROM source expansion (18 October 2026)

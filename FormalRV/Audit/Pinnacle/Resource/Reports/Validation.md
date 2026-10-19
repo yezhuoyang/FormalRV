@@ -39,6 +39,20 @@ Keep the denominator fixed; explain any agreed scope change before rescoring.
 A passing component or an optimization within an open milestone can advance
 the audit while leaving this coarse percentage unchanged.
 
+## What the current result establishes about the language
+
+| Requirement | Evidence and remaining boundary |
+|---|---|
+| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. Exact previously failing bank-address forms pass focused bounds checks; whole-source propagation is still unconfirmed. |
+| Paper code families and physical measurements | The actual GB families and checked single-slot protocols are represented. The documented two-slot extension reuses existing declarations, but production matching, certificates and System lowering remain unimplemented. |
+| Contracts across stages | Readable requirements are carried; the reported rich-predicate projection gaps remain. Successful parsing does not establish complete contract transport. |
+| Whole architecture and resources | A complete paper layout, shared engine, maintained memory and machine services are not established. Existing helper fixtures do not demonstrate that every paper feature can yet pass the full compiler/VM chain. |
+
+No new syntax has been required for the implemented pieces. The measured
+cloning cost is a compiler scalability problem; it is not evidence that the
+entire paper is expressible and admitted. Completing milestone 4, then the
+concrete input and contract obligations in milestone 5, remains the next test.
+
 ## Detailed evidence
 
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
@@ -189,6 +203,15 @@ The receipt preserves the original launch commit and records compatibility
 with **`35ce7ec8`** after exact source-hash comparisons. The source/catalog/layout
 are unchanged. This run does not establish an end-to-end speed improvement.
 
+Historical matching profiler labels locate the regression more precisely.
+The completed `bb02c604` baseline has the same input/catalog/layout hashes and
+command; its first assignment/demand phases take 118.172/136.344 CPU seconds,
+compared with 597.828/507.000 at the later `35ce7ec8` checkpoint. First-pass
+`jonesFourT` classification rises from 38.125 to 129.594 CPU seconds, while
+`pnVentApply__pp_ee2db91_w_e3c3fad` rises from 1.578 to 35.578. Allocation also
+increases. This identifies concrete profiling targets, not which arithmetic
+rule causes the cost, and is not a measurement of the subsequent change.
+
 The next narrow change reuses the existing cloning pass: it omits demand
 queries for callees already classified `Placed` or `Free`, whose answers the
 fixed-round `to_clone` selection discards. All `Global`/`Refused` sites remain
@@ -202,6 +225,40 @@ unchanged single-family sources, generated-QEC readback and 39 refusal controls.
 The build passes in 9.4783945 seconds. Receipts use `PinnacleCloneDemandBuild`
 and `PinnacleCloneDemandTests`; these establish regression behavior, not a
 whole-source speed improvement.
+
+The actual `44b92973` run, `PinnacleCloneDemandSites254`, completes its first
+assignment in **571.422 CPU seconds** with the same 62,330,452,593 allocated
+words as the preceding assignment. Demand collection takes **416.016 CPU
+seconds**, versus 507.000 in the prior run. Its largest retained queries are
+the two `pnTailPhase` calls to the specialized release helper (35.094 and
+33.531 CPU seconds); the receipt records the full names and next four costs.
+The trace then enters `clone-synth-assign` directly, without another cloning
+round. The owned process is stopped deliberately during that repeated
+classification at `pnReverseHalfB`: **1,072.9944629 wall seconds**, last
+monitor CPU 1,060.484375 seconds and peak working memory 455,802,880 bytes.
+A separate pre-stop sample is 1,060.671875 CPU seconds. Exit -1/interrupted;
+no site-fact snapshot or banked result. This is a phase-cost comparison, not
+a completed full-source speed measurement. Binary SHA256 is
+`309178f3a6d56cd93502a1092de2445514781b816aeffe6c223ac33cf21772fa`;
+the original `44b92973` launch provenance is retained.
+
+The synthesis phase now reuses the completed final-round assignment only when
+cloning terminates normally without changing that source. The handoff checks
+physical identity of the source and layout plus unchanged ambient facts,
+source-contract hook, site-fact hook and clone origins, all captured before
+the assignment. Exhausted rounds, exception rollback or a changed context
+retain the existing fresh assignment. No global cache, syntax or admission
+rule is added; synthesis still checks every axis, family and naming collision.
+
+The ordinary multicode suite passes in **1.1233682 seconds** after a
+7.5204996-second build. The existing `synth_multicode` suite passes in
+**1.3665301 seconds** after a 6.4818856-second build, using its existing Yoked
+fixture. It records three `clone-synth-assign-reuse` events and checks copied
+bodies/formals, QEC readback, System calls and cross-family refusals. Receipts
+are `PinnacleAssignmentReuse{Build,Tests,SynthBuild,SynthTests}.log` in the
+retained scratch directory. The duplication guard passes all ten categories
+in 22.2 seconds. These are regression results; whole-source propagation and
+runtime remain to be measured on this revision.
 
 Completion remains **37.5% (3/8), change 0 percentage points**.
 
