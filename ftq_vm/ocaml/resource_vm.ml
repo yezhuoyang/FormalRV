@@ -1142,7 +1142,17 @@ let rec seval line env bounds e =
         | _ when Symsum.is_const a && Symsum.is_const b ->
             let int x = Q.num (Symsum.const_value x) in
             Symsum.of_z (zbin line op (int a) (int b))
-        | _ -> fail line "NONUNIFORM_LOOP" ("symbolic operator "^String.make 1 op^" has no closed form here"))
+        | _ ->
+          (* No closed form over the region: a power whose exponent, or a quotient or remainder
+             whose divisor, varies (`(t + 1) % 2^(k + 1)` under a loop over k). The operand is a
+             nonaffine operand on the symbols it varies with: the loop that owns one cuts its
+             range until the operand is fixed (exact trips at worst), and the parametric walk
+             that owns a parameter keeps it concrete, as for every nonaffine operand. With no
+             symbol to name (a fixed operand outside the rules above) the refusal stands. *)
+          let symbols = List.sort_uniq compare (List.concat_map (fun v -> match lookup_var env v with
+              | Some (a:affine) -> List.map fst a.terms | None -> []) (expr_free [] [] y)) in
+          if symbols=[] then fail line "NONUNIFORM_LOOP" ("symbolic operator "^String.make 1 op^" has no closed form here")
+          else refuse_on_params line symbols)
 let () = symbolic_sum := (fun line env bounds e -> let p = seval line env bounds e in
   if Symsum.is_const p then Some (Q.num (Symsum.const_value p)) else None)
 (* A symbolic quantity whose value is fixed over the region, as an exact natural. *)

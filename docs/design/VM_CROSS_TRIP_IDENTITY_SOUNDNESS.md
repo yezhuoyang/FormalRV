@@ -328,3 +328,36 @@ each a widening that a summary made where the walk itself was exact.
     `provenance.vm_source_sha1` names this VM; `scripts/check_audit_layout.py` passes (61 verdicts
     consistent), and `point_folder verify --rerun` passes at level 3 for the paper point and
     `decoders_10000`.
+
+## Addendum 2026-10-18 (2): an operator with no closed form is a nonaffine operand (user decision 2026-10-18)
+
+The symbolic evaluator (`seval`) gives a power a closed form only for a fixed exponent, and a
+quotient or remainder only for a fixed positive divisor. Any other such operator refused with
+"symbolic operator ^ has no closed form here", a reason no loop rule takes: the walk ended there
+although cutting the loop that moves the operand would have fixed it. Found on Jacinto2026's
+unary iteration, `case 1 − (1 − (t + 1) % 2^(k + 1))` under `for k < hq − 1` (4 trips at the
+paper's window, 1 at the small point), and general to any power or remainder of a loop index.
+
+- **The rule.** Such an operator is now refused as a nonaffine operand on the symbols of its
+  exponent or divisor (`refuse_on_params`, the form every other nonaffine operand has). The loop
+  that owns one of them cuts its range until the operand is fixed, down to exact trips (the
+  existing exact split, nothing merged, widened or sampled), and a parametric walk that owns a
+  parameter among them keeps it at the caller's values. With no symbol to name the refusal is as
+  before.
+- **Why it is sound.** No new value is computed: the refusal is the same, only named, and every
+  rule that takes it was already sound for any nonaffine operand (each region or trip is walked
+  again with every check, exact in the symbol it fixes).
+- **Fixtures.** `loop_power_selector.c.sysprog` (a selector `(t + 1) % 2^(k + 1)` under a loop over
+  k: validated, peak 3, 31,200 ns; refused before), `loop_power_selector_formal.c.sysprog` (the same
+  under a loop bound that is a gadget formal: validated at its declared 32,000 ns; refused before),
+  `loop_power_selector.v.sysprog` (two selected trips holding one ancilla at once:
+  `DOUBLE_ALLOCATION`, found on the split; before, the operator's refusal hid it).
+- **Gate** (base: the VM of commit 2fbb4a7c):
+  - `vm_equiv` over the repository's listings up to 3 MiB, 627 listings × 5 configurations:
+    3,120 pairs identical, the 15 that differ are the three new fixtures in each configuration,
+    as intended; no work counter changed;
+  - the VM suite: 3,266 rows and cases, 0 failures;
+  - GidneyEkera2021's 61 stored verdicts re-executed (5 h 50 min, two at a time): every verdict
+    the same up to its CPU time and the VM source hash (57 validated, the 4 recorded
+    `CAPACITY_NOT_ADMITTED` refusals refused as recorded); the 61 `vm.json` refreshed to this VM,
+    and `point_folder verify` passes on all 61.
