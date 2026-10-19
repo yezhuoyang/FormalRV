@@ -498,3 +498,51 @@ instance parameters/trace and machine services. Reuse `Local_plan` and the
 existing `SPart`/`SSystem` machinery for those protocols. Generic surgery and
 capacity-based routing alone do not establish planar geometry or paper timing.
 Completion remains **37.5% (3/8), change 0 percentage points**.
+
+
+## Call-only helper placement repair (19 October 2026)
+
+The public-size full-source attempt still refused the unshifted `relocAdder`
+call in `geFoldOne`. Existing `Site_facts` only proposed bounds from direct
+wire accesses, so the call-only runway wrappers had no candidates even when
+all their call sites lay in the actual specialized empty loops.
+
+The shared inference now reuses `Data_footprint` endpoints to propose bounds
+for call-only wrappers. Every candidate must hold at every reachable call site.
+For a literal empty range, the existing arithmetic prover may certify a
+contradiction from renamed trip facts; that proof is cached per site. Arity and
+ambient-name checks remain required. Unknown footprints, missing program roots
+and unreachable helpers provide no facts. This changes no syntax, source loops,
+write summaries, helper contracts or lowering rules. The inferred facts are
+whole-program call-context facts, not standalone helper-contract certificates.
+
+The existing `multicode_layout` suite passes in 1.281 seconds, including new
+forward/reverse empty-loop cases and live-call, library, scope, arity, recursion
+and private-bound-name controls. The test-only build passes; its total wall time was not measured.
+Its actual-source mode reads the unchanged installed PSSPC program through
+`Artifact_io`, uses the existing closed projection and `bits=2048` specialization,
+and selects ordinary surface-13 private ancillas with the genuine two-qubit Data
+layout. It passes in 30.832 seconds: `geFoldOne` and `geUnfoldOne` have known
+51/52-term footprints, retain their empty-loop callers and each obtain 28 proved
+call-context facts. Both exact calls to `relocAdder` now place in Data. This is
+focused placement evidence; no complete QEC, System or VM artifact is emitted.
+
+```text
+compiler/_build_audit_fullstack_20261018/default/test/multicode_layout.exe --beverland-sites FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.codes FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.layout
+```
+
+The actual-source and suite logs are `BeverlandEmptySitesActual.log` and
+`BeverlandEmptySitesTests.log` in the existing audit scratch directory. Exact
+measured durations are 1.2806707 seconds for the suite and 30.8324683 seconds
+for the actual-source mode;
+`FORMALRV_PROFILE=1 FORMALRV_SITE_FACTS_LOG=1` is enabled for the actual-source
+mode. Source SHA256 (`site_facts.ml`):
+`d87d13fa25cabfc07052fff66910682ac9b45638d176e9623d3220d8a95458a8`;
+test-source SHA256:
+`a0136818b40f76c318bc50255217e30a495b82239ac5f000e961fc1259204039`. Test
+executable SHA256 is
+`245cdc7363cac318c986522873abadea88cc245754bed04b33be74820b57498f`.
+Independent review finds no material blocker. The live Pinnacle driver retains
+its original executable hash. Tests and source edits run concurrently with it;
+timings are diagnostic. Full-source compilation remains the next check.
+Completion remains **37.5% (3/8), change 0 percentage points**.

@@ -251,12 +251,16 @@ in 18.2518237 seconds; its SHA256 is
 It uses the same canonical 3,799,911-byte QPPM, catalog, layout and options,
 with unchanged 10,800-second / 4-GiB caps. The new output/receipt prefix is
 `compiler/_scratch/audit-continuation-20261017/PinnacleFiniteBanked254`.
-At this report it is running initial clone preparation; no QEC artifact,
-admission, System schedule or VM result has been produced.
+At the 07:55 Pacific checkpoint, initial clone assignment (560.219 CPU seconds),
+clone-demand collection (400.563), complete inference (495.656) and final placement
+(560.563) have finished. All three Jones rounds retain all six required Processing
+bounds. Gadget selection is running; no QEC artifact, admission, System schedule
+or VM result has been produced.
 
 The executable and paper inputs are frozen. Subsequent source edits and the
 separate `general_code` test-only build for Beverland's two-qubit constructor
-are concurrent, and do not relink the running driver. Exact run provenance
+are concurrent. Later Beverland specialization runs and call-site inference work
+also occur concurrently; none relinks the running driver. Exact run provenance
 is the launch revision and hashes, not the later working-tree state. Timings
 are diagnostic. Completion remains **37.5% (3/8), change 0 percentage points**.
 

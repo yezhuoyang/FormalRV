@@ -807,6 +807,56 @@ benchmarks. Residual data quarters, physical corridor/extraction and missing
 trace/machine services remain separate open obligations.
 
 
+### Public RSA-size specialization: measured result (19 October 2026)
+
+`BeverlandPublicBitsTwoQubit13` adds only `--closed-program --specialize bits=2048`
+to the preceding full-source command, changing the output prefix to the same
+name. It retains the genuine two-qubit catalog/layout, all five lowering options,
+`--requires --entry-contract`, and the frozen production driver. No value is
+supplied for `cm`, `nA` or `ehL`, and clone-by-value is not enabled.
+
+The compiler exits naturally with **exit 1 after 39.627883 wall seconds**,
+38.125 sampled CPU seconds, 646,467,584 bytes peak private memory and
+642,052,096 bytes peak working set. The 300-second / 4-GiB limits are not reached.
+It emits **no QEC artifact**; no readback, System or VM result follows.
+The refusal is again the `relocAdder` call inside `geFoldOne`, now naming
+`qecParam36`. Public-size specialization does not close this placement boundary.
+
+The existing projection removes exactly nine declarations: `gePrepareRunways`,
+`geInsertRunways`, `geInsertRunway`, `geShiftUp`, `geSubRunway`, `mulInPlaceConst`,
+`holdCtrl`, `readout` and `psspcExternalCCZ`. It propagates constants through
+16 retained gadget interfaces. The syntactically reachable `geFoldOne` remains.
+The entry wrapper carries 33 readable clauses; unreadable clauses remain
+explicit projection gaps. No removal of live program behavior is inferred.
+
+Launch revision is `cbfd4eb0c79be78f11c48efa34501822d68c3dfb`; executable source
+remains `93d4b5b725109ec1a242f45b28aac514a5491ae4`, with unchanged SHA256
+`c50d97b30a364e61450ec1d97844a29e471dbf56e89e9d6642c9a76278c15009` before
+and after the run. Source/catalog/layout hashes match the preceding attempt.
+`FORMALRV_PROFILE=1 FORMALRV_SITE_FACTS_LOG=1` supplies diagnostics.
+The `.run.json`, `.stdout.log` and `.trace.log` under the matching scratch
+prefix retain exact command, fingerprints, removed names and refusal.
+The compiler and supervisor have ended. Pinnacle runs concurrently; these
+are diagnostic timings. Completion remains **37.5% (3/8), change 0 points**.
+
+
+### Call-only inference repair: focused actual-source result
+
+The [PSSPC guide](../Inputs/PSSPC/README.md#call-only-helper-placement-repair-19-october-2026)
+records the implemented shared `Site_facts` repair, unchanged source/effect
+boundary, commands and test provenance. The existing multi-code suite passes
+in 1.281 seconds, and the real-source placement diagnostic passes in 30.832
+seconds. It obtains 28 proved call-context facts for each actual runway wrapper
+and places both retained `relocAdder` calls in Data, using known 51/52-term
+transitive footprints. Independent review finds no material blocker.
+
+The focused result resolves the measured wrapper-placement question, not the
+whole compiler pipeline. No QEC, System or VM output is produced by that mode.
+All missing instance/machine inputs and fast-block physical obligations remain.
+A separate production build will test the full source while preserving the
+running Pinnacle executable. Completion remains **37.5% (3/8), change 0 points**.
+
+
 ### Next physical protocol boundary
 
 Read-only review finds reusable square surface-check scheduling in

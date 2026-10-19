@@ -71,12 +71,25 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
           let accesses = List.sort_uniq compare (List.filter_map
               (function D.Access (w, binders) -> Some (w, binders) | _ -> None)
               (D.events (Lower_desugar.desugar g.gbody))) in
-          let wires = List.map fst accesses in
+          (* Call-only wrappers have no direct Access events. Reuse their
+             transitive footprint only to propose candidates: its bounds and
+             largest-trip equations are NOT added to the hypothesis context.
+             [plain] removes those private largest-trip names using h-1;
+             the ordinary scope filter below still rejects any escaped name. *)
+          let transitive = if accesses <> [] then [] else
+            match D.footprint tb g.gname with
+            | D.Unknown _ -> []
+            | D.Known terms -> List.filter_map (fun term ->
+                try Some (term.Code_layout.tlo, Code_layout.plain term)
+                with Refused _ -> None) terms in
+          let wires = List.map fst accesses @
+            List.concat_map (fun (lo,hi) -> [lo;hi]) transitive in
           let endpoints = List.filter_map (fun (w, binders) ->
             if binders=[] then None else
             try Option.map (fun term -> Code_layout.plain term,
               List.map (fun (v,_,_) -> v) binders) (Code_layout.term_of ~binders w)
-            with Refused _ -> None) accesses in
+            with Refused _ -> None) accesses @
+            List.map (fun (_,hi) -> hi,[]) transitive in
           let upper_endpoints = List.sort_uniq compare (List.filter_map (fun (endpoint, locals) ->
             try
               let e=fold(Add(endpoint,Lit 1)) in
@@ -108,9 +121,38 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                 | `Hi2s (f, p, q) -> (Add (Add (Var p, Var q), Lit 1), f.Code_layout.hi)
                 | `Hi2 (f, p, q) -> (Add (Var p, Var q), f.Code_layout.hi)
                 | `HiEndpoint (f, e, _) -> (e, f.Code_layout.hi) in
+            (* One proof per site, shared by its candidate queries. A literal
+               empty trip supplies v+1<=0; proving 1<=0 with the existing
+               arithmetic establishes vacuity without erasing the source loop
+               or changing its record/port effects. Previous-round facts are
+               the only inferred premises visible here. *)
+            let ss = List.map (fun (ctx,actuals,binders) ->
+              ctx,actuals,binders,lazy (
+                (* Keep ordinary sites on their existing proof path. Literal
+                   empty ranges are only an applicability test; the renamed
+                   trip facts must still certify the contradiction below. *)
+                List.exists (fun (_,lo,hi) ->
+                  try match fold lo,fold hi with
+                  | Lit lo,Lit hi -> lo>=0 && hi>=0 && hi<=lo
+                  | _ -> false
+                  with Refused _ -> false) binders &&
+                Code_layout.with_facts (Code_layout.facts_of_unit ctx) (fun () ->
+                  Code_layout.by_trip_facts ~binders (Lit 1)
+                    (fun ~hyps one -> Code_layout.prove_le ~hyps
+                      ~monus:true ~finite:true one (Lit 0))))) ss in
             let holds cand =
-              List.for_all (fun (ctx, actuals, binders) ->
-                let proved = if List.length actuals <> List.length g.gparams then false else
+              List.for_all (fun (ctx, actuals, binders, impossible) ->
+                (* A vacuous trip does not excuse malformed arity or a caller
+                   local capturing an ambient read in an endpoint candidate. *)
+                let scope_ok = match cand with
+                  | `HiEndpoint (_,_,globals) ->
+                      let caller_formals=Option.fold ~none:[] ~some:(fun name ->
+                        (Hashtbl.find tb.D.gadgets name).gparams) ctx in
+                      let locals=caller_formals @ List.map(fun(v,_,_)->v)binders in
+                      not(List.exists (fun name -> List.mem name locals) globals)
+                  | _ -> true in
+                let proved = if List.length actuals <> List.length g.gparams || not scope_ok then false else
+                Lazy.force impossible ||
                 Code_layout.with_facts (Code_layout.facts_of_unit ctx) (fun () ->
                   match cand with
                   | `Lo ((f : Code_layout.family), p) ->
@@ -128,14 +170,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                   | `Hi2 ((f : Code_layout.family), p, q) ->
                       Code_layout.by_trip_facts ~binders (Add (value p actuals, value q actuals))
                         (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true ~finite:true w f.hi)
-                  | `HiEndpoint ((f : Code_layout.family), e, globals) ->
-                      (* A caller local must not reinterpret an ambient read.
-                         Admission already checks call scope; keep this guard
-                         for callers of the fact analysis itself as well. *)
-                      let caller_formals=Option.fold ~none:[] ~some:(fun name ->
-                        (Hashtbl.find tb.D.gadgets name).gparams) ctx in
-                      let locals=caller_formals @ List.map(fun (v,_,_)->v)binders in
-                      if List.exists (fun name -> List.mem name locals) globals then false else
+                  | `HiEndpoint ((f : Code_layout.family), e, _) ->
                       (try Code_layout.by_trip_facts ~binders
                         (subst_idx (List.combine g.gparams actuals) e)
                         (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true ~finite:true w f.hi)

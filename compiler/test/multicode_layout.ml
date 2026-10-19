@@ -33,14 +33,18 @@ let canon f = Canon_emit.enable (); Fun.protect ~finally:Canon_emit.disable f
 (* Inspect the real source's call-site facts through the same preparation,
    cloning and admission APIs as prepare_qec, without allocating a QEC program. *)
 let () =
-  if (Array.length Sys.argv = 5 && Sys.argv.(1) = "--pinnacle-sites") ||
+  let beverland=Array.length Sys.argv=5 && Sys.argv.(1)="--beverland-sites" in
+  if beverland || (Array.length Sys.argv = 5 && Sys.argv.(1) = "--pinnacle-sites") ||
      (Array.length Sys.argv = 6 && Sys.argv.(1) = "--pinnacle-footprint") then begin
     let source = Artifact_io.read_file Sys.argv.(2) in
+    let source=if beverland then fst(Data_footprint.closed_program source) else source in
     let wrapped = Qppm_entry_contract.wrap source in
-    let input, report = Qppm_specialize.apply ~bindings:["w1",7] wrapped.file in
-    Optional_passes.synth_rotations.cell := true;
-    Optional_passes.clone_by_value.cell := true;
-    let input, synthesis = Rotation_synthesis.apply input in
+    let input, report = Qppm_specialize.apply
+      ~bindings:(if beverland then ["bits",2048] else ["w1",7]) wrapped.file in
+    Optional_passes.synth_rotations.cell := not beverland;
+    Optional_passes.clone_by_value.cell := not beverland;
+    let input, synthesis_items = if beverland then input,0 else
+      let input,r=Rotation_synthesis.apply input in input,r.items in
     let codes, _ = Qec_text_input.parse_catalog (Artifact_io.read_file Sys.argv.(3)) in
     let declared = List.fold_left (fun acc (code:Code.block) ->
       match List.find_opt (fun (other:Code.block) ->
@@ -50,11 +54,11 @@ let () =
       | Some _ -> failwith ("conflicting external code declaration: " ^ code.name))
         input.Qppm_ast.codes_decl codes in
     let input = {input with Qppm_ast.codes_decl=declared} in
-    let input, split_log = Split_residues.apply input in
+    let input, split_log = if beverland then input,[] else Split_residues.apply input in
     List.iter (Printf.printf "Split residues: %s\n%!") split_log;
     let layout = Code_layout.parse ~declared (Artifact_io.read_file Sys.argv.(4))
       |> Code_layout.specialize report.specialized in
-    let code = (List.hd layout).Code_layout.code in
+    let code = if beverland then Code.rotated_surface 13 else (List.hd layout).Code_layout.code in
     let formals = Qec_requires.source_formals wrapped.source in
     Code_layout.requires_source := Code_layout.requires_hook
       ~gadget_bind:(fun g -> List.map (fun (n,v) -> n,Lit v)
@@ -92,12 +96,61 @@ let () =
         Printf.printf "Focused source footprint only; no complete bank admission.\n%!";
         exit 0
       end;
-      Printf.printf "Pinnacle call-site diagnostic: %d source gadgets, %d synthesized items; no QEC allocation\n%!"
-        (List.length input.gadgets) synthesis.items;
+      Printf.printf "%s call-site diagnostic: %d source gadgets, %d synthesized items; no QEC allocation\n%!"
+        (if beverland then "Beverland" else "Pinnacle") (List.length input.gadgets) synthesis_items;
       let input, clone_log = Clone_by_family.apply layout input in
       List.iter (Printf.printf "Clone by family: %s\n%!") clone_log;
       let selected = Qppm_admission.select code (Qppm_admission.prepare input) in
       let admitted = Qppm_admission.source (Qppm_admission.selected_source selected) in
+      if beverland then begin
+        let original=admitted and effects=Qppm_effects.infer admitted.gadgets in
+        let tb=Data_footprint.table admitted.gadgets in
+        let footprint name = match Data_footprint.footprint tb name with
+          | Data_footprint.Known terms ->
+              Printf.printf "Actual wrapper footprint %s: Known %d terms\n%!" name (List.length terms);
+              List.iter(fun term -> Printf.printf "  %s\n%!"
+                (Code_layout.pp_term term)) terms;
+              terms
+          | Data_footprint.Unknown why -> failwith(name ^ ": unknown footprint: " ^ why) in
+        List.iter(fun name->ignore(footprint name)) ["geFoldOne";"geUnfoldOne"];
+        List.iter(fun(name,descending)->
+          let g=Hashtbl.find tb.gadgets name in
+          match g.Qppm_ast.gbody,descending with
+          | Qppm_ast.ForRange(_,lo,hi,_),false ->
+              check "actual forward runway remains a literal empty loop"
+                (fold(of_gexpr lo)=Lit 0 && fold(of_gexpr hi)=Lit 0)
+          | Qppm_ast.ForRangeDown(_,hi,_),true ->
+              check "actual reverse runway remains a literal empty loop" (fold(of_gexpr hi)=Lit 0)
+          | _ -> failwith "actual runway source loop shape changed")
+          ["geFoldRunways",false;"geUnfoldRunways",true];
+        Site_facts.compute layout admitted;
+        List.iter(fun name ->
+          let facts=Site_facts.facts_of name in
+          Printf.printf "Actual wrapper %s inferred %d facts\n%!" name (List.length facts);
+          check "actual call-only wrapper has proved wire bounds" (facts<>[]);
+          let g=Hashtbl.find tb.gadgets name in
+          let calls=Data_footprint.events(Lower_desugar.desugar g.Qppm_ast.gbody)
+            |> List.filter_map(function
+              | Data_footprint.Site(h,args,off,binders) when h="relocAdder" -> Some(args,off,binders)
+              | _ -> None) in
+          check "actual wrapper retains its adder call" (List.length calls=1);
+          let callee=Hashtbl.find tb.gadgets "relocAdder" in
+          let terms=match Data_footprint.footprint tb "relocAdder" with
+            | Data_footprint.Known terms->terms | Data_footprint.Unknown why->failwith why in
+          List.iter(fun(actuals,off,binders)->
+            let result=Code_layout.with_facts
+              (Data_footprint.site_facts (Some name) ~callee:"relocAdder"
+                ~formals:callee.Qppm_ast.gparams ~actuals)
+              (fun()->Data_footprint.site_family layout ~callee:"relocAdder"
+                ~formals:callee.gparams terms ~actuals ~off ~binders) in
+            match result with Ok family->check "actual adder call places in Data" (family.name="Data")
+              | Error why->failwith(name ^ ": " ^ why)) calls)
+          ["geFoldOne";"geUnfoldOne"];
+        check "actual source and source-write effects are unchanged"
+          (admitted=original && Qppm_effects.infer admitted.gadgets=effects);
+        Printf.printf "Actual Beverland wrapper placement passed; all source loops/contracts retained; no full QEC, System or VM result.\n%!";
+        exit 0
+      end;
       let jones = List.filter (fun (g:Qppm_ast.gadget) ->
         Code_layout.origin_of g.gname = "jonesFourT") admitted.gadgets in
       let contexts = (match admitted.prog_body with
@@ -1141,6 +1194,82 @@ Processor steane d=3 wires=[2,3)
   end;
   Printf.printf "Multi-code layout: PPM -> typed QEC -> SysProg; mixed widths/checks/distances, packed/non-CSS and same-code families, loops, conditional frames, retained calls, encoded preparation, chain = R1 on literal layouts, symbolic ranges with placed calls and %d refusal controls passed\n" !rejection_count
 
+
+(* A call-only wrapper remains in both literal-empty runway directions. Its
+   wire bounds are proved at all sites, without deleting source effects. *)
+let () =
+  let saved_requires= !Code_layout.requires_source and saved_site= !Code_layout.site_facts
+    and saved_facts= !Code_layout.facts in
+  Fun.protect ~finally:(fun()->Code_layout.requires_source:=saved_requires;
+    Code_layout.site_facts:=saved_site; Code_layout.facts:=saved_facts) @@ fun()->
+  Code_layout.requires_source:=(fun _->[]); Code_layout.facts:=[];
+  let layout=Code_layout.parse ~declared:[] "Data surface d=3 wires=[0,4)\n" in
+  let code=Code.resolve ~declared:[] "surface" 3 in
+  let source gap extra = Qppm_parse.parse_file (
+    "params bits, base\ncode surface d=3\ngadget leaf(q):\n  measure Z data[q] -> c[0]\n" ^
+    "gadget wrapper(b):\n  leaf(b) @ id()\n" ^
+    "gadget runway(n, sep, b):\n  for 0 <= p < (n+sep-1)/sep-1:\n    wrapper(b+p) @ id()\n" ^
+    "gadget reverse(n, sep, b):\n  for (n+sep-1)/sep-1 > p >= 0:\n    wrapper(b+p) @ id()\n" ^
+    "program[q: 4, c: 1]:\n  leaf(0) @ shift(1)\n  runway(bits," ^ gap ^ ",base) @ id()\n" ^
+    "  reverse(bits," ^ gap ^ ",base) @ id()\n" ^ extra) in
+  let specialized source=fst(Qppm_specialize.apply ~bindings:["bits",2048] source) in
+  let good=specialized(source "bits" "") in
+  let original=good and effects=Qppm_effects.infer good.gadgets in
+  let gadget file name=List.find(fun(g:Qppm_ast.gadget)->g.gname=name)file.Qppm_ast.gadgets in
+  check "specialization retains empty forward runway body"
+    (match (gadget good "runway").gbody with Qppm_ast.ForRange(_,lo,hi,b)->
+      fold(of_gexpr lo)=Lit 0 && fold(of_gexpr hi)=Lit 0 && b<>Qppm_ast.Nop | _->false);
+  check "specialization retains empty reverse runway body"
+    (match (gadget good "reverse").gbody with Qppm_ast.ForRangeDown(_,hi,b)->
+      fold(of_gexpr hi)=Lit 0 && b<>Qppm_ast.Nop | _->false);
+  Site_facts.compute layout good;
+  check "empty sites prove call-only wrapper endpoint"
+    (Site_facts.facts_of "wrapper" <> []);
+  let result=Lower_passes.compile ~layout code good in
+  check "empty forward/backward wrappers no longer poison the live shared leaf"
+    (result.refusals=[] && result.unresolved=[] && drops_lost result.drops=0);
+  check "inference preserves source loops and all record/port effects"
+    (good=original && Qppm_effects.infer good.gadgets=effects);
+  List.iter(fun(label,bad)->
+    Site_facts.compute layout bad;
+    check (label ^ ": no unproved wrapper bound") (Site_facts.facts_of "wrapper"=[]);
+    rejected label (fun()->ignore(Lower_passes.compile ~layout code bad)))
+    ["a nonempty runway still needs placement",specialized(source "1024" "");
+     "an additional live unbounded site still needs placement",specialized(source "bits" "  wrapper(base) @ id()\n")];
+  Site_facts.compute layout {good with prog_body=None};
+  check "libraries infer no call-site facts" (Site_facts.facts_of "wrapper"=[]);
+  Site_facts.compute layout {good with prog_body=Some Qppm_ast.Nop};
+  check "unreachable wrappers infer no call-site facts" (Site_facts.facts_of "wrapper"=[]);
+  let malformed=Qppm_parse.parse_file
+    "code surface d=3\ngadget leaf(q):\n  measure Z data[q] -> c[0]\ngadget wrapper(b):\n  leaf(b)\nprogram[q: 4, c: 1]:\n  for 0 <= i < 0:\n    wrapper()\n" in
+  Site_facts.compute layout malformed;
+  check "empty trips do not waive call arity" (Site_facts.facts_of "wrapper"=[]);
+  let captured=Qppm_parse.parse_file
+    "params ambient\ncode surface d=3\ngadget leaf(q):\n  measure Z data[q] -> c[0]\ngadget wrapper(b):\n  leaf(b+ambient)\ngadget caller(ambient):\n  for 0 <= i < 0:\n    wrapper(0)\nprogram[q: 4, c: 1]:\n  caller(3)\n" in
+  Site_facts.compute layout captured;
+  check "empty trips do not waive endpoint ambient-name capture"
+    (not(List.exists(fun(a,b)->mentions "ambient" a || mentions "ambient" b)
+      (Site_facts.facts_of "wrapper")));
+  let recursive=Qppm_parse.parse_file
+    "code surface d=3\ngadget leaf(q):\n  measure Z data[q] -> c[0]\ngadget wrapper(b):\n  leaf(b)\n  wrapper(b+1)\nprogram[q: 4, c: 1]:\n  for 0 <= i < 0:\n    wrapper(i)\n" in
+  check "recursive changing-argument footprint is unknown"
+    (match Data_footprint.footprint (Data_footprint.table recursive.gadgets) "wrapper" with
+     | Data_footprint.Unknown _->true | _->false);
+  Site_facts.compute layout recursive;
+  check "unknown footprint supplies no wrapper candidates" (Site_facts.facts_of "wrapper"=[]);
+  let ranged=Qppm_parse.parse_file
+    "params base, width\ncode surface d=3\ngadget leaf(q):\n  measure Z data[q] -> c[0]\ngadget wrapper(b,w):\n  for 0 <= j < w:\n    leaf(b+j)\nprogram[q: 4, c: 1]:\n  for 0 <= i < 0:\n    wrapper(base,width)\n" in
+  let terms=match Data_footprint.footprint (Data_footprint.table ranged.gadgets) "wrapper" with
+    | Data_footprint.Known terms->terms | Data_footprint.Unknown why->failwith why in
+  check "transitive wrapper footprint has largest-trip equations"
+    (List.exists(fun term->term.Code_layout.eqs<>[])terms);
+  Site_facts.compute layout ranged;
+  let facts=Site_facts.facts_of "wrapper" in
+  check "plain endpoint proposes a proved transitive range bound" (facts<>[]);
+  check "private largest-trip names never escape as inferred facts"
+    (List.for_all(fun(a,b)->List.for_all(fun name->not(Code_layout.is_fresh name))
+      (Qppm_scope.expr [] a @ Qppm_scope.expr [] b))facts);
+  print_endline "multi-code empty call sites: preserved forward/reverse loops and effects, transitive endpoints, live/library/arity/capture/recursive controls"
 
 (* Retention retries repeat resolution/allocation, but reuse layout selection.  The
    uncached entry point below is the same implementation, not a second evaluator. *)
