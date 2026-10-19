@@ -191,8 +191,8 @@
  {
   "session": "codex-audit-integration-20261018",
   "lane": "Pinnacle exact source bank-bound diagnosis and two-paper run evidence",
-  "rule": "Root reuses existing interval facts in Code_layout; audit_capabilities extends the actual-source upper-mask diagnostic in multicode_layout only. Production retry remains frozen at ce275f04 until its supervised stop; do not rebuild prepare_qec while it runs. Existing installed fixes/catalog remain unchanged. Shared backend coordination pending. Retain scratch/private build after previous cleanup rejection.",
-  "paths": "compiler/lib/inputs/code_layout.ml, compiler/test/{nat_inequality,multicode_layout}.ml, compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle and Beverland entries only)",
+  "rule": "Interval reuse and all eight actual accumulator upper bounds are installed and pushed in e5d90c53; code/test claims released. feedback_integration supervises the next production retry with unchanged source/catalog/layout; keep its executable/dependencies frozen. Root owns reports/registry. Shared backend coordination remains pending. Retain scratch/private build after previous cleanup rejection.",
+  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle and Beverland entries only)",
   "since": "2026-10-18"
  }
 ]
