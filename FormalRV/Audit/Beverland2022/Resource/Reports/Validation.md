@@ -71,6 +71,23 @@ not established. This evidence does not supply the missing trace, defaults or
 machine services; no artifact or numerical claim changes.
 Completion remains **37.5% (3/8), change 0 percentage points**.
 
+The historical sample is also pinned to Microsoft's
+[11 November 2022 commit `f7d76cc`](https://github.com/microsoft/Quantum/tree/f7d76cc28219b577404437b993a8fdfdc0dad33e/samples/azure-quantum/resource-estimation).
+Its [factoring notebook](https://github.com/microsoft/Quantum/blob/f7d76cc28219b577404437b993a8fdfdc0dad33e/samples/azure-quantum/resource-estimation/estimation-factoring.ipynb)
+inserts precomputed counts through `__quantum__qis__applyunimplemented__body`:
+12,581 qubits, 3,731,607,428 CCZs and 1,078,154,040 measurements. It is not the
+generating circuit. Complete repository-tree responses for
+[11 November](https://api.github.com/repos/microsoft/Quantum/git/trees/f7d76cc28219b577404437b993a8fdfdc0dad33e?recursive=1)
+and [10 December 2022](https://api.github.com/repos/microsoft/Quantum/git/trees/1cb6e1ba6d3b1e865ba7fafe9551275f1b106959?recursive=1)
+each contain 894 entries, with `truncated=false`, and no `.rs`, `.bc`, `.ll`
+or `Cargo.toml` paths. The adjacent QIR notebook builds a two-qubit controlled-S
+example; the CLI factoring source uses Q#, a 31-bit input and generator 11.
+Neither supplies the selected RSA-2048 implementation.
+[Application-samples PR #743](https://github.com/microsoft/Quantum/pull/743)
+adds no external artifact link in its description or discussion. This bounded
+historical search recovers no original trace, `cm`, `nA`, `ehL` or machine-service
+bindings; it does not establish that no public artifact exists elsewhere.
+
 ### Bounded QROM source expansion (18 October 2026)
 
 **Current boundary:** the expanded source completes allocation and the PSSPC

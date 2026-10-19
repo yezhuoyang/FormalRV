@@ -291,3 +291,27 @@ still need execution after coordination and release of the production-run
 build freeze. Three-slot products, physical placement and missing hardware
 services remain outside this proposal. Completion remains **37.5% (3/8),
 change 0 percentage points**.
+
+### Remaining reachable measurement coverage
+
+A read-only review of the joined source and the existing closed-program census
+finds the following coverage boundary. The census retains 22 of 48 gadgets;
+these are reachable program shapes, not unused library examples.
+
+| Reachable shape | Current boundary and reusable implementation |
+|---|---|
+| Singleton data or private-ancilla X/Z | Existing native provider, subject to family placement and outcome binding. |
+| One data factor and one prepared ancilla | Pending exact ZZ/XZ pair selection; includes the second and third `cxCascade` measurements. |
+| Two prepared ancillas | Jones uses ZZ/XZ pairs. The pending selector requires one data factor; the next extension must resolve both live ports and their binding depths. |
+| Two data factors and one ancilla | The first `cxCascade` measurement, and occurrences in `powerProduct`, `pnVentApply`, `pnTailPhase` and Jones. Distinct data blocks need a three-slot graph; a shared data block needs a composite product within one slot. Neither case is covered by the pending pair slice. |
+| One data factor and two ancillas | Four Jones measurements require three resolved slots and combined cycle extraction/recovery. |
+
+These operations fit existing `MeasP`, `SPart`, `SSystem`, `SrBridge` and joint
+product syntax. The gaps are in compiler integration and physical bindings.
+Reuse `Pinnacle_pauli.construct`, `make_packed`, `lower_measp_placed` and
+`lower_jones_call`; connect their checked algebra to symbolic slot selection,
+resource reservation and the production decoder/recovery path. The complete
+Jones component already preserves measurements, guards and private records,
+but requires preloaded T cells 4, 10, 16 and 22. It does not implement their
+preparation, delivery or rejected-attempt schedule. Closing the pending pair
+integration alone will therefore not complete milestone 4.
