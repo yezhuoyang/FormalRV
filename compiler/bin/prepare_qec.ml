@@ -208,7 +208,10 @@ let () = try
           ~placed:!(Optional_passes.placed_requires.cell) ~source:contract_source lowered.Rules1.file in
       let file=match entry_binding with None -> file | Some (entry,dimension) ->
         let file=Qppm_entry_contract.bind_dimension ~entry ~dimension file in
-        Qppm_entry_contract.specialize ~entry ~bindings:report.specialized file in
+        Qppm_entry_contract.specialize ~entry ~bindings:report.specialized file
+          ~on_drop:(fun clause -> if not quiet then Printf.eprintf
+            "requires: gadget %s: conjunct not carried (its specialized constants leave the native integers): %s\n%!"
+            entry (Requires.clause_text clause)) in
       if not quiet then Printf.eprintf "Carried requires: %d gadgets\n%!" n;
       {lowered with Rules1.file=file} end in
     (* window copies (Split_residues): each copy's values at the point, as `requires x = v`, in the names R1's

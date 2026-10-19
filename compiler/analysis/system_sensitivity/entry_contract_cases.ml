@@ -185,12 +185,16 @@ let specialization_controls () =
     check "specialization refuses a global that shadows a quantified binder"
       (try ignore (Qppm_entry_contract.specialize ~entry:shadowed.entry ~bindings shadowed_file);
            false with Failure _ -> true);
-    let overflow = Qppm_entry_contract.wrap (contract_source "n*n < 5") in
+    let overflow = Qppm_entry_contract.wrap (contract_source "n*n < 5 ∧ 1 <= n") in
     let overflow_file = attached lowering overflow in
-    check "specialization refuses overflowing contract arithmetic"
-      (try ignore (Qppm_entry_contract.specialize ~entry:overflow.entry
-           ~bindings:["n",max_int] overflow_file); false
-       with Gexpr.Refused _ -> true)) lowerers
+    let dropped = ref [] in
+    let kept = Qppm_entry_contract.specialize ~entry:overflow.entry ~bindings:["n",max_int]
+        ~on_drop:(fun clause -> dropped := Requires.clause_text clause :: !dropped) overflow_file in
+    check "specialization reports exactly the overflowing conjunct"
+      (List.length !dropped = 1 && String.length (List.hd !dropped) > 0);
+    check "specialization keeps the conjuncts that still fold"
+      (entry_requires overflow.entry kept = Requires.subst ["n",Gexpr.Lit max_int]
+         (List.tl (List.assoc "program" (Requires.of_qppm_text (contract_source "n*n < 5 ∧ 1 <= n")))))) lowerers
 
 let dimension_controls () =
   let source = {|params n

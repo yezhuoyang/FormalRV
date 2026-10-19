@@ -1136,6 +1136,40 @@ the `cuccaroMAJ` placement refusal is gone. The next refusal is in
 The offset `v - k*wMul` lies in `[0, wMul)` by the loop bounds, but `k*wMul` is
 nonlinear while `wMul` is symbolic, and the formal `wMul` shadows the contract's
 `wMul = 5`. `PublicKnown.inputs` fixes `bits=2048, g=7, wExp=5, wMul=5`, so the
-existing `--specialize wExp=5 --specialize wMul=5` is the next run, under way at
-this checkpoint. No QEC, System or VM output. Completion remains
+existing `--specialize wExp=5 --specialize wMul=5` is the next run (below). No QEC, System or VM output. Completion remains
+**37.5% (3/8), change 0 percentage points**.
+
+
+### Public window sizes: lowering completes; entry-contract overflow (19 October 2026)
+
+`BeverlandPublicWindowsTwoQubit13` adds only the public `--specialize wExp=5
+--specialize wMul=5` (from `PublicKnown.inputs`, which fixes `bits=2048, g=7,
+wExp=5, wMul=5`) to the preceding command, on the `827e9914` driver
+`5679801aca12daf5ae3d5eb81d04db6bbc3ce9d502d9c7ad116c48a381312e1e` (unchanged
+after the run; its receipt's `launch_head` was read at exit). A first attempt
+with an 1,800-second cap stopped at the cap during gadget resolution; the
+receipt run uses 7,200 seconds and 4 GiB. It exits naturally with **exit 1 after
+4,284.79 wall seconds**, 4,043.23 sampled CPU seconds and 3,118,878,720 bytes
+peak private memory; Pinnacle compiled concurrently.
+
+The `geCopyFoldedWindow` boundary is passed (its copy resolves and allocates),
+and lowering of the whole program completes. Inference takes 83.05 CPU seconds.
+Compile time is now dominated by resolving the eight `gMultiplyAddRwLoaded`
+copies, 238 to 389 CPU seconds each with an identical 101.85 G-word allocation:
+the same work is repeated per copy, a scalability problem, not a refusal.
+Readable requirements are carried; the quantified table clauses are reported as
+not carried, as before.
+
+The refusal is then `Gexpr.Refused("natural index multiplication overflow or
+negative operand")`, from `Qppm_entry_contract.specialize`. Substituting
+`bits=2048` into the carried program contract folds `N < 2^bits` to `2^2048`.
+The entry specialization deliberately refused there (a tested control), whereas
+`Code_layout.requires_hook` drops such a conjunct. By user decision of
+19 October 2026, an entry-contract conjunct whose specialized constants leave
+the native integers is now dropped and reported as an explicit projection gap
+(`conjunct not carried (its specialized constants leave the native integers)`);
+the other conjuncts stay and the shadowed-binder refusal is unchanged. The
+existing `entry_contract_cases` control now checks that exactly the overflowing
+conjunct is reported and the rest kept; the suite passes in 8 seconds. The
+full-source retry follows. No QEC, System or VM output yet. Completion remains
 **37.5% (3/8), change 0 percentage points**.
