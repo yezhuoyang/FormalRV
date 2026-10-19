@@ -127,7 +127,7 @@ The monitor records interruption, not a six-fact result or admission failure.
 This identifies unnecessary early proof searches as a performance concern;
 the focused bound successes alone do not make that implementation ready.
 
-The final implementation restricts early monus promotion to subtractions
+The first scoped implementation restricts early monus promotion to subtractions
 containing selector syntax, with existing `FoldMemo` caches scoped to the
 query or immutable hypothesis state. The original final monus search remains.
 The remaining slowdown is isolated to exhaustive scalar enumeration: the
@@ -144,7 +144,7 @@ of the current hypotheses, so their membership supplies the premises directly.
 Every value must still pass; no missing bound, source assumption or parameter
 value is invented. This changes no language syntax.
 
-The final focused suite passes in **11.1825662 seconds**, including the exact
+That focused suite passes in **11.1825662 seconds**, including the exact
 rank/trailing-bit operands, residue/product bounds, finite-domain controls,
 7,315 unconditional accepted facts at 36 assignments and 39,193 conditional
 accepted facts. The actual one-unit footprint inspection now finishes in
@@ -155,6 +155,25 @@ or bank admission. Its existing harness mode reuses source preparation,
 requirements and `Data_footprint` APIs. Logs use the `PinnacleLookupScopedBuild`,
 `PinnacleLookupScopedTests` and `PinnacleLookupScopedFootprint` scratch prefixes.
 Temporary trace/feature-disable switches have been removed.
+
+The complete-source retry with this committed implementation (`fcbb931e`),
+`PinnacleLookupScopedSites254`, still shows materially slower footprint
+classification overall, despite fixing the focused helper. It is stopped
+before site-fact inference after **611.7622772 wall seconds**, with last
+supervisor samples of 604.234375 CPU seconds and 345,026,560 bytes peak memory.
+The separate pre-stop sample is 604.890625 CPU seconds. Binary SHA256 is
+`dcfc516abc4f100100395c1556da9a381054e4bda1d3a3b176c13c4635cdf765`.
+The receipt preserves launch provenance and records `fcbb931e` compatibility
+after checking the three changed production-source hashes. There is still no
+new six-fact result or banked admission from this interrupted run.
+
+The final policy also places early monus promotion behind the same explicit
+`finite` option. Ordinary footprint/PBC search therefore retains the original
+ordering, while the six `Site_facts` candidate forms get both refinements.
+No additional option or language syntax is added. The final focused suite
+passes in **11.7557814 seconds**, retaining both exact lookup bounds and all
+previous arithmetic/refusal controls. The build passes in 50.4333767 seconds;
+receipts are `PinnacleLookupOptInBuild.log` and `PinnacleLookupOptInTests.log`.
 
 Completion remains **37.5% (3/8), change 0 percentage points**.
 

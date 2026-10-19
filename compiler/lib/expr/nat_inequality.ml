@@ -314,8 +314,9 @@ let split_limit = 8
 let case_budget = 128
 
 (** [monus]: also case every monus of the goal (b <= a, or a < b), for callers that decide a
-    bound under facts (family membership). [finite] additionally permits a small exhaustive
-    scalar check; call-site bound inference opts in, ordinary footprint search does not. *)
+    bound under facts (family membership). [finite] additionally permits early proved-monus
+    selection and a small exhaustive scalar check; call-site bound inference opts in,
+    ordinary footprint search retains its original order. *)
 let le ?(hyps=[]) ?(monus=false) ?(finite=false) left right =
   if (try le_core ~hyps ~wide:monus left right with Refused _ -> false) then true else
   let cases = ref case_budget in
@@ -342,7 +343,7 @@ let le ?(hyps=[]) ?(monus=false) ?(finite=false) left right =
        order and must not incur a wide side query at every visited node. Cached
        syntax supplies applicability only, never a fact or a proof query. *)
     let promotions=FoldMemo.create 16 in
-    let before_descend e = if not monus then None else match e with
+    let before_descend e = if not (monus && finite) then None else match e with
       | Sub(a,b) -> (match FoldMemo.find_opt promotions e with
           | Some answer -> answer
           | None ->
