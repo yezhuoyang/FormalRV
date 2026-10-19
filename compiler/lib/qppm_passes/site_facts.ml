@@ -68,9 +68,9 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
              These are guesses, still proved at EVERY site below; an endpoint
              never supplies a fact by itself. Reuse the footprint's binder
              elimination and omit endpoints whose expressions are unsupported. *)
+          let own_events = D.events (Lower_desugar.desugar g.gbody) in
           let accesses = List.sort_uniq compare (List.filter_map
-              (function D.Access (w, binders) -> Some (w, binders) | _ -> None)
-              (D.events (Lower_desugar.desugar g.gbody))) in
+              (function D.Access (w, binders) -> Some (w, binders) | _ -> None) own_events) in
           (* Call-only wrappers have no direct Access events. Reuse their
              transitive footprint only to propose candidates: its bounds and
              largest-trip equations are NOT added to the hypothesis context.
@@ -101,7 +101,44 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
             with Refused _ | Match_failure _ -> None) endpoints) in
           let bases e = List.filter (fun p -> additive p e) g.gparams in
           let singles = List.sort_uniq compare (List.concat_map bases wires) in
-          if singles = [] && upper_endpoints = [] then () else begin
+          (* A formal that is no wire base but scales one (`pnR + k*w3` in a call's actuals) is bounded by
+             the range its callers pass: `k + 1 <= W3b`.  Proposed, for an actual that is a sum or difference
+             of names and literals over a caller binder (`k`, `W3a-1-x`), from that binder's globals-only
+             upper bound and from the actual's leading minuend; or from the caller's previous-round bound on
+             a formal it passes on.  Like every candidate, proved at EVERY site below. *)
+          let scalars =
+            let names e = try Some (List.sort_uniq compare (Qppm_scope.expr [] e))
+              with Refused _ | Match_failure _ -> None in
+            let keep_fold e = try fold e with Refused _ -> e in
+            let names_in v e = match names e with Some ns -> List.mem v ns | None -> false in
+            let rec unit_affine = function
+              | Var _ | Lit _ -> true
+              | Add (x, y) | Sub (x, y) -> unit_affine x && unit_affine y
+              | _ -> false in
+            let rec minuend = function Sub (x, _) -> minuend x | e -> e in
+            let actuals_here = List.concat_map (function D.Site (_, args, _, _) -> args | _ -> []) own_events in
+            let scaled = List.filter (fun p -> not (List.mem p singles) &&
+                List.exists (fun e -> names_in p e && not (additive p e)) (actuals_here @ wires)) g.gparams in
+            let global h = match names h with
+              | Some ns -> if List.for_all (fun name -> List.mem name file.params && not (List.mem name g.gparams)) ns
+                  then Some ns else None
+              | None -> None in
+            List.sort_uniq compare (List.concat_map (fun (ctx, actuals, binders) ->
+              if List.length actuals <> List.length g.gparams then [] else
+              List.concat_map (fun p ->
+                let a = keep_fold (List.assoc p (List.combine g.gparams actuals)) in
+                let over = List.filter (fun (v, _, _) -> names_in v a) binders in
+                let from_binders = if over = [] || not (unit_affine a) then [] else
+                  List.map (fun (_, _, hi) -> keep_fold hi) over
+                  @ (match a with Sub _ -> [ minuend a ] | _ -> []) in
+                let from_caller = match a, ctx with
+                  | Var q, Some caller -> List.filter_map (function
+                      | Add (Var q', Lit 1), rhs when q' = q -> Some rhs | _ -> None)
+                      (Option.value ~default:[] (Hashtbl.find_opt previous caller))
+                  | _ -> [] in
+                List.filter_map (fun h -> Option.map (fun ns -> (p, h, ns)) (global h))
+                  (from_binders @ from_caller)) scaled) ss) in
+          if singles = [] && upper_endpoints = [] && scalars = [] then () else begin
             let pairs = List.sort_uniq compare (List.concat_map (fun e ->
               let b = bases e in
               List.concat_map (fun p -> List.filter_map (fun q -> if p < q then Some (p, q) else None) b) b) (wires @ List.map fst endpoints)) in
@@ -112,7 +149,8 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                 @ List.map (fun p -> `Hi1s (f, p)) singles
                 @ List.map (fun (p, q) -> `Hi2 (f, p, q)) pairs
                 @ List.map (fun (p, q) -> `Hi2s (f, p, q)) pairs
-                @ List.map (fun (e, globals) -> `HiEndpoint (f, e, globals)) upper_endpoints) fs in
+                @ List.map (fun (e, globals) -> `HiEndpoint (f, e, globals)) upper_endpoints) fs
+              @ List.map (fun (p, h, globals) -> `HiScalar (p, h, globals)) scalars in
             let value p actuals = List.assoc p (List.combine g.gparams actuals) in
             let conclusion = function
                 | `Lo (f, p) -> (f.Code_layout.lo, Var p)
@@ -120,7 +158,8 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                 | `Hi1s (f, p) -> (Add (Var p, Lit 1), f.Code_layout.hi)
                 | `Hi2s (f, p, q) -> (Add (Add (Var p, Var q), Lit 1), f.Code_layout.hi)
                 | `Hi2 (f, p, q) -> (Add (Var p, Var q), f.Code_layout.hi)
-                | `HiEndpoint (f, e, _) -> (e, f.Code_layout.hi) in
+                | `HiEndpoint (f, e, _) -> (e, f.Code_layout.hi)
+                | `HiScalar (p, h, _) -> (Add (Var p, Lit 1), h) in
             (* One proof per site, shared by its candidate queries. A literal
                empty trip supplies v+1<=0; proving 1<=0 with the existing
                arithmetic establishes vacuity without erasing the source loop
@@ -145,7 +184,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                 (* A vacuous trip does not excuse malformed arity or a caller
                    local capturing an ambient read in an endpoint candidate. *)
                 let scope_ok = match cand with
-                  | `HiEndpoint (_,_,globals) ->
+                  | `HiEndpoint (_,_,globals) | `HiScalar (_,_,globals) ->
                       let caller_formals=Option.fold ~none:[] ~some:(fun name ->
                         (Hashtbl.find tb.D.gadgets name).gparams) ctx in
                       let locals=caller_formals @ List.map(fun(v,_,_)->v)binders in
@@ -174,6 +213,10 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                       (try Code_layout.by_trip_facts ~binders
                         (subst_idx (List.combine g.gparams actuals) e)
                         (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true ~finite:true w f.hi)
+                       with Refused _ | Match_failure _ -> false)
+                  | `HiScalar (p, h, _) ->
+                      (try Code_layout.by_trip_facts ~binders (Add (value p actuals, Lit 1))
+                        (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true ~finite:true w h)
                        with Refused _ | Match_failure _ -> false)) in
                 (* Diagnostics observe the existing failed decision; they add no
                    facts and do not turn a refused bound into an assumption. *)
@@ -200,7 +243,16 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
     sites, hence valid wherever the caller runs). *)
 let compute (fs : Code_layout.t) (file : qppm_file) : unit =
   Hashtbl.reset table;
-  for _ = 1 to 3 do round fs file done
+  let snapshot () = List.sort compare (Hashtbl.fold (fun g facts acc -> (g, facts) :: acc) table []) in
+  let before = ref [] in
+  for _ = 1 to 3 do before := snapshot (); round fs file done;
+  (* A bound proved in the last round may reach a callee one wrapper deeper (a range passed down
+     `pnReverseRound -> pnReverseHalfA -> pnReverseStep` to a cascade).  Continue only while a round
+     changes the table, at most three more; a table already stable after three rounds is unchanged. *)
+  let extra = ref 0 in
+  while !extra < 3 && snapshot () <> !before do
+    before := snapshot (); round fs file; incr extra
+  done
 
 (** The largest literal value a formal takes over all reachable call sites of its gadget, when every
     site passes a closed literal; used to bound a count (a record count) that mentions a formal. *)

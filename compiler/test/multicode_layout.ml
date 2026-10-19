@@ -1271,6 +1271,60 @@ let () =
       (Qppm_scope.expr [] a @ Qppm_scope.expr [] b))facts);
   print_endline "multi-code empty call sites: preserved forward/reverse loops and effects, transitive endpoints, live/library/arity/capture/recursive controls"
 
+(* Pinnacle's cascade shape: `step(k)` (`pnForwardStep`, which also touches wires of its own, so no
+   call-only endpoint is proposed for it) passes `pnR + k*w3` and the width `min(w3, ell - k*w3)` to a
+   cascade.  The base's range is the caller's loop range of `k`, which the program contract ties to `ell`
+   through `W3b = (ell+w3-1)//w3`; it reaches the cascade's endpoint through a proved `k + 1 <= W3b` at
+   every site, one round per wrapper, and lowering then places the cascade inside its register. *)
+let () =
+  let saved_requires= !Code_layout.requires_source and saved_site= !Code_layout.site_facts
+    and saved_facts= !Code_layout.facts in
+  Fun.protect ~finally:(fun()->Code_layout.requires_source:=saved_requires;
+    Code_layout.site_facts:=saved_site; Code_layout.facts:=saved_facts) @@ fun()->
+  Code_layout.facts:=[];
+  let params=["ell";"w3";"W3b";"pnR";"top"] in
+  let and_ = " \xe2\x88\xa7 " in
+  Code_layout.requires_source := Code_layout.requires_hook ~params ~formals_of:(fun _ -> []) ~bind:[]
+    (Requires.of_qppm_text ("spec program:\n  requires 2 <= w3" ^ and_ ^ "w3 <= 6" ^ and_ ^ "2*w3 <= ell" ^ and_
+      ^ "W3b = (ell+w3-1)//w3" ^ and_ ^ "pnR + ell + 1 <= top\n"));
+  check "the program contract reaches the wrapper's facts"
+    (let facts = Code_layout.facts_of_unit (Some "step") in
+     List.mem (Lit 2, Var "w3") facts && List.mem (Var "w3", Lit 6) facts);
+  let layout=Code_layout.parse ~declared:[]
+    "Low surface d=3 wires=[0, pnR)\nReg surface d=3 wires=[pnR, pnR + ell)\nHigh surface d=3 wires=[pnR + ell, top)\n" in
+  let code=Code.resolve ~declared:[] "surface" 3 in
+  let source extra body = Qppm_parse.parse_file (
+    "params ell, w3, W3b, pnR, top\ncode surface d=3\n" ^
+    "gadget cascade(n, cBase):\n  for 0 <= i < n:\n    measure Z data[cBase+i] -> c[0]\n" ^
+    "gadget step(k):\n  measure Z data[top-1] -> c[0]\n  cascade((if w3 < ell-k*w3 then w3 else ell-k*w3), pnR+k*w3) @ id()\n" ^
+    extra ^ "program[q: top, c: 1]:\n" ^ body) in
+  let ranged = "formal + 1 <= W3b" in
+  let has_range ?(formal = "k") name = List.mem (Add (Var formal, Lit 1), Var "W3b") (Site_facts.facts_of name) in
+  let families result = List.sort_uniq compare (List.concat_map (fun (g : Qec_ast.gadget) ->
+    if g.gname <> "cascade" then [] else List.map (fun (f : Qec_ast.lfactor) -> f.lfam)
+      (List.concat_map Qec_operand_families.factors (statements g.gbody))) result.Rules1.file.gadgets) in
+  let good = source "gadget mid(k):\n  step(k) @ id()\ngadget half(j):\n  step(j) @ id()\ngadget revRound(j):\n  half(j) @ id()\n"
+    ("  for 0 <= k < W3b:\n    step(k) @ id()\n  for 0 <= x < W3b:\n    step(W3b-1-x) @ id()\n  for 0 <= k < W3b:\n    mid(k) @ id()\n"
+     ^ "  for 0 <= x < W3b-2:\n    revRound(W3b-1-x) @ id()\n") in
+  Site_facts.compute layout good;
+  check ("the wrapper proves " ^ ranged ^ " at forward, reverse and passed-on sites") (has_range "step");
+  check ("a passed-on formal proves " ^ ranged ^ " from its own loop") (has_range "mid");
+  check ("a reversed actual proves " ^ ranged ^ " from its leading minuend, past a shorter loop") (has_range ~formal:"j" "revRound");
+  check ("the reversed range is passed down one wrapper per round") (has_range ~formal:"j" "half");
+  check "the cascade endpoint is proved inside its register at every site"
+    (List.exists (fun (_, hi) -> hi = fold (Add (Var "pnR", Var "ell"))) (Site_facts.facts_of "cascade"));
+  let lowered = Lower_passes.compile ~layout code good in
+  check "the cascade lowers inside its register"
+    (lowered.Rules1.refusals = [] && lowered.unresolved = [] && families lowered = ["Reg"]);
+  List.iter (fun (label, bad) ->
+    Site_facts.compute layout bad;
+    check (label ^ ": no unproved scalar range") (not (has_range "step"));
+    rejected label (fun () -> ignore (Lower_passes.compile ~layout code bad)))
+    ["a site past the caller range proves no range", source "" "  for 0 <= k < W3b + 1:\n    step(k) @ id()\n";
+     "a caller shadowing the bound's global proves no range",
+       source "gadget outer(W3b):\n  for 0 <= k < W3b:\n    step(k) @ id()\n" "  outer(W3b + 1) @ id()\n"];
+  print_endline "multi-code scalar caller ranges: forward/reverse/passed-on and four-deep reversed wrapper bounds place a scaled cascade; past-range and shadowed-global controls"
+
 (* Retention retries repeat resolution/allocation, but reuse layout selection.  The
    uncached entry point below is the same implementation, not a second evaluator. *)
 let () =

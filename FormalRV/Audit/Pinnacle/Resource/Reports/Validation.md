@@ -315,6 +315,74 @@ trip proofs, then reuse later-round endpoint inference. This is an unimplemented
 proposal, requiring ownership review before changes. Completion remains
 **37.5% (3/8), change 0 percentage points**.
 
+### Caller-range inference for the cascade (19 October 2026)
+
+The existing focused mode
+`multicode_layout.exe --pinnacle-footprint SOURCE CODES LAYOUT cxCascade__tBase_e7f9684`
+replays the production preparation (entry wrapper, `w1=7`, rotation synthesis,
+clone-by-value) without selection or allocation. It exits 0 in 20.26 wall
+seconds and 198,303,744 bytes peak private memory. The clone is not
+self-resolving, and all 8 reachable calls (in `pnForwardStep` and
+`pnReverseStep`) report `not placed` under the facts available at those sites.
+This confirms the refusal without a long run; it is not admission.
+
+The program contract supplies everything the bound needs: `2 <= w3 <= 6`,
+`2*w3 <= ell` and `W3a = W3b = (ell+w3-1)//w3`. With `k + 1 <= W3b` and `w3`
+enumerated over its declared domain (the policy `Site_facts` already uses for
+its candidates), `k*w3 <= ell-1` follows, and both arms of
+`n = min(w3, ell-k*w3)` keep the cascade endpoint at most `pnR+ell`. What was
+missing is a candidate: `Site_facts` proposed only family-relative bounds, and
+`pnForwardStep` has wires of its own, so the call-only endpoint candidates of
+`ebba0820` do not apply to it.
+
+`compiler/lib/qppm_passes/site_facts.ml` now proposes, for a formal that scales
+a wire rather than being its base (`pnR + k*w3`), the candidate
+`p + 1 <= H`. `H` is either the globals-only upper bound of a caller loop binder
+or the leading minuend of the actual (`W3a-1-x` gives `W3a`), when the actual
+is a sum or difference of names and literals over that binder; or `H` is the
+caller's own previous-round bound on a formal it passes on. As for every
+candidate, the fact is kept only if it is proved at every reachable site under
+the caller's facts and trip facts, with the existing scope check against a
+caller or binder shadowing a name of `H`. A reversed range passed through
+`pnReverseRound -> pnReverseHalfA -> pnReverseStep` reaches the cascade in a
+fourth round, so `compute` keeps its three rounds and then continues only while
+a round changes the table, at most three more. A table already stable after
+three rounds is unchanged. No syntax, option, source premise or parameter value
+is added.
+
+A new block in the existing `multicode_layout` suite has the actual shape:
+`step(k)` measures a wire of its own and calls a cascade with
+`(if w3 < ell-k*w3 then w3 else ell-k*w3)` and `pnR+k*w3`, under the actual
+contract. It has forward, reverse (`W3b-1-x`), passed-on and four-deep reversed
+call chains. With the unchanged inference the program refuses with the
+production text (`cannot establish a single code family for wire cBase + i`),
+and the new block fails at its first range check. With the change, `k + 1 <= W3b`
+is proved at every site, the cascade endpoint is proved inside its register,
+and lowering places the cascade there. Controls: a site past the caller range
+and a caller shadowing `W3b` infer no range and still refuse. The whole suite
+passes in 3 seconds. `cell_decode`, `family_extents`, `merge_phase`,
+`multicode_sys`, `synth_multicode`, `fuse_fanout_chain`, `nat_inequality`,
+`reset_read_check`, `surgery_semantics` and `transfer_protocol` pass; `stream_z`
+fails with its pre-existing `HEAD` message. All ten duplication categories pass.
+
+One limitation is recorded rather than changed. A gadget placed by a placed
+caller requires every other unshifted call site to be proved inside the family
+by the ordinary footprint policy (no finite enumeration). A probe of a topology
+where `step` is also called from a call-only chain shows such a refusal, and it
+is identical under the unchanged inference. Facts can therefore expose that
+pre-existing strictness elsewhere; only the production run below can show
+whether the actual program meets it.
+
+Source SHA256: inference
+`ceea39679a3c5d8cf1e4a4c4c00295382be5c2abd5352bc7d40dfa1048f046f0`, tests
+`0387b89b7352d6b54a244ac29ec5263a72caeba02632f4499eedad3a35c2a201`; test
+executable `ab985594c43850654daa4a8e91d3ca2fdb1428d09513db336806aeb6e8cb238f`,
+production driver `940e6d4b60c0c31456135cd5bc6bdb83bc51177019f7c382e35e00f147950002`,
+both from the private build directory `_build_audit_pinnacle_20261019`.
+Scratch receipts: `PinnacleCascadeFootprint` and `ScalarRange_*.log`. These are
+focused results, not banked QEC admission. Completion remains
+**37.5% (3/8), change 0 percentage points**.
+
 ### Historical production run after exact floor constants (19 October 2026)
 
 The whole-source banked compiler launched from **`69ad040a`**, using the
