@@ -334,3 +334,38 @@ an intermediate arithmetic-checker revision, so this is diagnostic evidence,
 not a result reproducible from the final committed sources. The timing cannot
 be attributed to canonical spelling alone. Completion remains **37.5% (3/8),
 change 0 percentage points**.
+
+## Proposed final-assembly follow-up (not implemented)
+
+The final `BeverlandFinalCanon` attempt is tied to committed compiler
+`fcbb931e`. Default exact regeneration passes in 2.4413664 seconds. The full
+expanded transformation finishes (outlined frame: 191.484 CPU seconds), but
+final assembly reaches 1,200.6664879 wall seconds with 1,397,616,640 bytes peak
+combined memory and emits no expanded QPPM or result JSON. The validation
+record contains executable/source provenance and exact monitor results.
+Completion remains **37.5% (3/8), change 0 percentage points**.
+
+The expanded source reaches the ordinary `Progc.assemble` path after its
+transformation. The existing profiler does not identify the subphase consuming
+the remaining time. `compiler/lib/prog_to_qppm/progc.ml` is claimed by another
+session in the code map, so the following narrow changes require coordination.
+This proposal changes no syntax, resource rule or required admission step.
+
+1. Use the existing `Compile_profile.stage` markers around memo construction,
+   program/unit counting, the library-emptiness render, continuity calculation,
+   per-gadget rendering, specification rendering and final joining. Retain the
+   existing profiler switch and exact execution order; add no second assembler.
+2. Reuse each gadget's already-computed final-memo counts from the `units` list
+   when emitting its resource specification. The current assembler computes
+   those same counts twice with the same memo. Do not substitute a stored
+   `build_memo` entry: recursive entries represent bounded unrollings and need
+   not equal a further `counts_with` call on that final memo.
+3. Preserve recursive/ceiling labels, synthesis-error accounting, inherited
+   specifications and mandatory parser readback. Compare the existing default
+   artifact exactly, then run the actual expanded source once with profiling.
+   Any further optimization must follow the measured subphase.
+
+The raw program is also rendered once to test whether it is empty and later
+rendered for output. This is a candidate for measurement, not evidence that
+rendering dominates. The existing normalizer cannot simplify that first raw
+render. No complete expanded artifact or full-paper VM result is inferred.

@@ -47,9 +47,10 @@ the audit while leaving this coarse percentage unchanged.
 ### Bank-bound diagnosis on the corrected source (18 October 2026)
 
 **Current boundary:** all five previously failing address forms pass focused
-compiler bound checks, but their whole-source propagation remains unconfirmed. The
-first retry exposed a runtime regression and was interrupted. No banked QEC
-or whole-paper System/VM result follows from those focused checks.
+compiler bound checks, but their whole-source propagation remains unconfirmed.
+The final scoped-search retry reaches its 1,200-second limit during cloning,
+before address-bound inference. No banked QEC or whole-paper System/VM result
+follows from those focused checks.
 
 The ordinary three-round `multicode_layout --pinnacle-sites` diagnostic completes
 naturally in **444.3793849 seconds**, using the installed 3,799,911-byte QPPM.
@@ -174,6 +175,33 @@ No additional option or language syntax is added. The final focused suite
 passes in **11.7557814 seconds**, retaining both exact lookup bounds and all
 previous arithmetic/refusal controls. The build passes in 50.4333767 seconds;
 receipts are `PinnacleLookupOptInBuild.log` and `PinnacleLookupOptInTests.log`.
+
+The final whole-source attempt with that policy, `PinnacleLookupOptInSites254`,
+reaches its fixed wall limit after **1,201.0834944 seconds**. The last sampled
+CPU time is 1,185.984375 seconds and peak sampled working memory is
+478,302,208 bytes; the terminated process returns -1. The first clone
+assignment completes in **597.828 CPU seconds**, followed by **507.000 CPU
+seconds** in clone-demand collection. Subsequent classification stops at
+`pnReverseRound`, before `Site_facts.compute`; no final Jones-bound snapshot
+is produced. Binary SHA256 is
+`2cf024f096b6d2a093948e55f41945d560a73937b1e8ed1d31a475f65fc07e55`.
+The receipt preserves the original launch commit and records compatibility
+with **`35ce7ec8`** after exact source-hash comparisons. The source/catalog/layout
+are unchanged. This run does not establish an end-to-end speed improvement.
+
+The next narrow change reuses the existing cloning pass: it omits demand
+queries for callees already classified `Placed` or `Free`, whose answers the
+fixed-round `to_clone` selection discards. All `Global`/`Refused` sites remain
+in source order. Existing opt-in profiler markers identify each retained
+caller/callee query. No cache scope, placement rule, syntax or downstream
+admission check changes. Skipping an irrelevant query may avoid an incidental
+exception that previously rolled this optional pass back; malformed-input
+exception identity is not claimed. The existing full layout regression suite
+passes in **1.0548975 seconds**, including clone naming, transitive calls,
+unchanged single-family sources, generated-QEC readback and 39 refusal controls.
+The build passes in 9.4783945 seconds. Receipts use `PinnacleCloneDemandBuild`
+and `PinnacleCloneDemandTests`; these establish regression behavior, not a
+whole-source speed improvement.
 
 Completion remains **37.5% (3/8), change 0 percentage points**.
 

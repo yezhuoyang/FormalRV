@@ -191,8 +191,8 @@
  {
   "session": "codex-audit-integration-20261018",
   "lane": "Pinnacle and Beverland full-source run evidence",
-  "rule": "fcbb931e committed and pushed. Narrow follow-up: Pinnacle agent scopes early selector promotion to the existing finite option after actual footprint regression; root owns reports/registry. Retain scratch/private build after previous cleanup rejection.",
-  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle, Beverland and shared-core entries only), compiler/lib/expr/nat_inequality.ml (scope early promotion to existing finite option), compiler/test/nat_inequality.ml",
+  "rule": "Committed through 35ce7ec8. After the fixed final run ends, root owns the narrow clone-demand skip for already Placed/Free callees and existing per-site profiling; no cache redesign or admission changes. Root owns run reports/registry. Retain scratch/private build after previous cleanup rejection.",
+  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, compiler/lib/qppm_passes/clone_by_family.ml, compiler/test/multicode_layout.ml, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle, Beverland and qppm-to-qec pass-chain entries only)",
   "since": "2026-10-18"
  }
 ]

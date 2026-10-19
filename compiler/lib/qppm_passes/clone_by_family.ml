@@ -241,8 +241,16 @@ let apply (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
     Compile_profile.stage "clone-round-demand" (fun () ->
     List.iter (fun (ctx, evs) ->
       List.iter (function
-        | D.Site (h, actuals, off, binders) when Hashtbl.mem tb.D.gadgets h ->
-            (match site_family_of fs tb placements ctx ~callee:h ~actuals ~off ~binders with
+        | D.Site (h, actuals, off, binders)
+          when Hashtbl.mem tb.D.gadgets h
+            && (match placements h with
+                | D.Global | D.Refused _ -> true
+                | D.Placed _ | D.Free -> false) ->
+            (* Only these callee modes can enter [to_clone] below. Placements
+               stay fixed during this scan; retain their sites in source order. *)
+            (match Compile_profile.stage
+                (Printf.sprintf "clone-demand %s -> %s" (D.describe_context ctx) h)
+                (fun () -> site_family_of fs tb placements ctx ~callee:h ~actuals ~off ~binders) with
              | Some f ->
                  let old = Option.value ~default:[] (Hashtbl.find_opt demand h) in
                  if not (List.exists (fun (g : Code_layout.family) -> g.name = f.Code_layout.name) old) then

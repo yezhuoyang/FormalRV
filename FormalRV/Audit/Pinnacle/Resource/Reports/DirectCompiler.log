@@ -6269,3 +6269,9 @@ Receipts: compiler/_scratch/audit-continuation-20261017/PinnacleLookupScoped{Bui
 PinnacleLookupScopedSites254 uses the unchanged full input and ordinary three rounds; executableSHA256 DCFC516ABC4F100100395C1556DA9A381054E4BDA1D3A3B176C13C4635CDF765. Source hashes match committed fcbb931e, recorded separately from original launch commit. Whole-footprint slowdown remains; owned PID23480 is stopped before Site_facts after611.7622772wall seconds. Last supervisorCPU604.234375; later pre-stopCPU604.890625; peak345026560bytes; exit-1/interrupted. No six-bound result.
 The final two-line policy places early proved-monus promotion behind the existing finite option too. Original ordinary footprint/PBC ordering is restored; Site_facts' six individual candidates retain both refinements. No new syntax or weakened checks.
 Final buildPASS50.4333767s; focused suitePASS11.7557814s, exact rank/ctz bounds and all prior arithmetic/refusal controls retained. Receipts PinnacleLookupOptInBuild.log and PinnacleLookupOptInTests.log. Completion37.5%(3/8),delta0.
+
+2026-10-18 final scoped-search full-source cap
+PinnacleLookupOptInSites254 uses the unchanged full-source --pinnacle-sites command above. Binary SHA256 2CF024F096B6D2A093948E55F41945D560A73937B1E8ED1D31A475F65FC07E55. Receipt preserves launch commit d65f9629 and verifies compatible commit35ce7ec8 by exact source hashes.
+Fixed1200-second cap reached:1201.0834944wall seconds, last sampledCPU1185.984375, peak478302208bytes, native exit-1. First clone assignment597.828CPU; demand507.000CPU. Subsequent classification stopped at pnReverseRound before Site_facts.compute. No final Jones-bound snapshot or new banked admission; no whole-source speedup established.
+Receipt prefix compiler/_scratch/audit-continuation-20261017/PinnacleLookupOptInSites254 (.run.json,.stdout.log,.trace.log); owned PID57104 is gone.
+Completion37.5%(3/8),delta0.

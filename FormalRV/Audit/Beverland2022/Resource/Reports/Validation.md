@@ -3,8 +3,8 @@
 ## Completion percentage
 
 **Full-stack implementation milestone completion: 37.5% (3 of 8 complete), as of
-18 October 2026.** This is the initial reporting baseline, using the same eight
-milestones for Pinnacle and Beverland2022. Each completed milestone contributes
+18 October 2026; change since the previous report: 0 percentage points.**
+The same eight milestones apply to Pinnacle and Beverland2022. Each completed milestone contributes
 12.5 percentage points; partial and open milestones contribute zero.
 
 This measures delivery milestones, not engineering effort, time remaining,
@@ -207,6 +207,31 @@ Its arguments add `--canon` to the preceding expanded command, with the
 shared `Nat_inequality` revision, so this is diagnostic evidence, not a
 final-source reproduction. The timing difference cannot be attributed to the
 normalizer alone. The monitor receipt records this integration boundary.
+
+The final expanded canonical attempt uses the settled compiler sources later
+committed at **`fcbb931e`**. Its default exact-regeneration check passes in
+**2.4413664 seconds**, preserving the installed stage. The actual expanded run
+then completes the outlined frame pass in **191.484 CPU seconds**
+(74,879,414,831 allocated words), CCZ/T delegation in 55.703/0.047 CPU seconds,
+and the full PSSPC transformation. Mandatory final assembly reaches the
+**1,200-second wall limit**: **1,200.6664879 wall seconds**, 1,170.1875 compiler
+CPU seconds plus 16.921875 normalizer CPU seconds, and **1,397,616,640 bytes**
+peak combined sampled memory. Monitor124/native-1; the 4 GiB limit is not hit.
+Both processes exit, and no expanded QPPM or result JSON exists. No parser
+readback or downstream expanded-source QEC result follows.
+
+The binary SHA256 is
+`1ac3460ceb3228c674cf6c9328a3e054b0242a16e6e25cb827aa97d4ab3655c9`.
+Arguments match the preceding canonical run, using the `BeverlandFinalCanon`
+scratch prefix. Its monitor receipt retains the launch hashes and verifies
+all seven recorded source files against `fcbb931e`: five match checkout-filter
+bytes and two match the raw LF Git blobs. This is a reproducible committed
+compiler checkpoint; the later Pinnacle-only search-policy change was not
+in that executable. The final exact-check receipts use
+`BeverlandFinalCanonDefaultCheck`. No further blind retry is made. The
+[assembly follow-up](../Inputs/PSSPC/README.md#proposed-final-assembly-follow-up-not-implemented)
+specifies profiling and count reuse in the existing assembler; that shared
+file's ownership requires coordination before implementation.
 
 Completion remains **37.5% (3/8), change 0 percentage points**. Complete PSSPC
 elimination and two-tile packing remain open; default artifacts remain the
