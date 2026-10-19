@@ -1173,3 +1173,21 @@ existing `entry_contract_cases` control now checks that exactly the overflowing
 conjunct is reported and the rest kept; the suite passes in 8 seconds. The
 full-source retry follows. No QEC, System or VM output yet. Completion remains
 **37.5% (3/8), change 0 percentage points**.
+
+### Entry-gap retry: lowering passes its checks; emission exceeds 4 GiB (19 October 2026)
+
+`BeverlandEntryGapTwoQubit13` repeats `BeverlandPublicWindowsTwoQubit13` on the
+committed `8d261cd8` driver
+`ccfd29b3be9ad1eb7f1775633722237acefdda41ef3408421115b0a7f5e2b209` (unchanged
+after the run), with 7,200-second / 4-GiB caps. The entry-contract step reports
+exactly one gap, `conjunct not carried (its specialized constants leave the
+native integers): N < 2^bits`, and continues. Resolution and allocation of all
+gadgets complete (5,238.45 CPU seconds, about 1.22 T words allocated); 92 gadgets
+carry requires; the incomplete-lowering and unresolved-record checks pass, and the
+layout notes are printed. The runner then stops the compiler at the **4-GiB memory
+cap** after 6,690.48 wall seconds (5,546.72 sampled CPU seconds, 4,368,265,216
+bytes private): a cap event during QEC text rendering (`Qec_print.render`) or
+parser readback, not a compiler refusal. No QEC artifact is written. A retry with
+a 12-GiB cap and `FORMALRV_QEC_DUMP` (to tell rendering from readback) is under
+way; Pinnacle compiles concurrently. Completion remains
+**37.5% (3/8), change 0 percentage points**.
