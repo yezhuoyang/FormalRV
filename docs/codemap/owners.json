@@ -187,12 +187,5 @@
   "rule": "in flight: do not move, rename or delete",
   "paths": "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog, FormalRV/Audit/GidneyEkera2021/{README.md,Resource/README.md}, FormalRV/Audit/GidneyEkera2021/Semantic/Compilation/StochasticSuccess.lean, FormalRV/Audit/GidneyEkera2021/Resource/{Sensitivity,Tools/gap_study}/**, FormalRV/Audit/GidneyEkera2021/Resource/Reports/{GapStudy_2026_10_08,PaperPoint,SENSITIVITY_2026_10_15.md}/**, scripts/regenerate_paper_listings.py (the GE2021 entry)",
   "since": "2026-10-15"
- },
- {
-  "session": "codex-audit-integration-20261018",
-  "lane": "Pinnacle closed-program production retry and two-paper run evidence",
-  "rule": "Root owns registry/reports. feedback_integration supervises PinnacleFiniteBanked254 at93d4b5b7; runtime executable and paper inputs freeze after launch. The genuine two-qubit constructor and narrow call-only/empty-site inference fix are installed with focused actual-source tests and independent review; code/test/input claims are released with their commits. Test-only builds did not relink prepare_qec. A separate claimed Beverland build may compile the committed fix for one full-source run. Beverland assembler and shared backend coordination remain pending. Retain prior scratch/private build after previous cleanup rejection. User-approved three-file CondNot repair is installed with both existing OCaml suites passing and an independent applied-diff review; these narrow source/test claims release with its commit. The separate Beverland build will retry the actual source. Surgery-lane ownership remains unchanged.",
-  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle, Beverland, shared expression/input and production QPPM-to-QEC entries only), compiler/_build_audit_beverland_20261019/**",
-  "since": "2026-10-18"
  }
 ]

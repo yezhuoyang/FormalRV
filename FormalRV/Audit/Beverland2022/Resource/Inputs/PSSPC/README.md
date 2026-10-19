@@ -575,8 +575,10 @@ claimed by the existing surgery-pass lane in `docs/codemap/owners.json`.
 The user separately approved this three-file change on 19 October 2026.
 All target fingerprints matched before the prepared patch was applied. The
 existing focused test suites build and pass, and independent review confirms
-that the applied diff matches the approved patch exactly. The next step is the
-actual full-source compiler command with unchanged inputs and caps.
+that the applied diff matches the approved patch exactly. The next step at that checkpoint was the
+actual full-source compiler command with unchanged inputs and caps. That run
+now confirms the CondNot crash is gone and stops on an IfLt index-substitution
+boundary; see the latest result in [Validation.md](../../Reports/Validation.md).
 
 The concrete diff is retained as
 `compiler/_scratch/audit-continuation-20261017/BeverlandNegativeGuards.pending.patch`.

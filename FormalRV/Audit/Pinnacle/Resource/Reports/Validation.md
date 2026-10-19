@@ -242,7 +242,7 @@ commands are retained in [DirectCompiler.log](DirectCompiler.log). The canonical
 the subsequent running attempt is recorded below. Completion
 remains **37.5% (3/8), change 0 percentage points**.
 
-### Running banked retry with selected-address fallback (19 October 2026)
+### Completed banked retry with selected-address fallback (19 October 2026)
 
 `PinnacleFiniteBanked254` starts at 07:20:09 Pacific from committed source
 `93d4b5b725109ec1a242f45b28aac514a5491ae4`. The production-driver build passes
@@ -254,8 +254,8 @@ with unchanged 10,800-second / 4-GiB caps. The new output/receipt prefix is
 At the 07:55 Pacific checkpoint, initial clone assignment (560.219 CPU seconds),
 clone-demand collection (400.563), complete inference (495.656) and final placement
 (560.563) have finished. All three Jones rounds retain all six required Processing
-bounds. Gadget selection is running; no QEC artifact, admission, System schedule
-or VM result has been produced. A subsequent observation at 3,408 elapsed
+bounds. At that checkpoint gadget selection is running with no QEC artifact,
+admission, System schedule or VM result. A subsequent observation at 3,408 elapsed
 seconds (3,357.578125 sampled CPU seconds) reaches `pnPrimeStep`, after
 `pnLoop1`, `pnForwardStep`, `pnResidueForward`, `pnReverseStep`,
 `pnResidueReverse` and `pnAccumulate` selection markers. The last two phases
@@ -270,6 +270,50 @@ takes 41.5391471 seconds, followed by its full-source attempts; none relinks
 the running Pinnacle driver. Exact run provenance
 is the launch revision and hashes, not the later working-tree state. Timings
 are diagnostic. Completion remains **37.5% (3/8), change 0 percentage points**.
+
+The attempt subsequently exits naturally with **exit 1 after 4,231.1891729 wall
+seconds**, 4,167.1875 sampled CPU seconds, 2,476,941,312 bytes peak private memory
+and 2,468,003,840 bytes peak working set. Neither limit is reached. The executable
+hash remains unchanged, both compiler and supervisor have ended, and no QEC,
+System or VM artifact is emitted. The complete selection phase takes 1,795.984
+CPU seconds; its successful phase return does not imply placement admission.
+The allocation retry reuses selection in 0 CPU seconds (36 allocated words).
+
+The first reported refusal now follows
+`program -> qecEntryContract0 -> pnAllPrimes -> pnPrimeStep -> pnResidueForward
+-> pnForwardStep -> cxCascade__tBase_e7f9684`: the allocator cannot establish one
+code family for `cBase + qecSpecial155`. This moves beyond the prior `pnLoop1`
+selected-address refusal. It does not establish that every later obligation is
+resolved. The exact trace and finalized receipt remain at the same scratch prefix.
+No unchanged retry is started; the next step is to inspect that helper's actual
+call bounds using existing compiler analysis. Completion remains **37.5% (3/8),
+change 0 percentage points**.
+
+### Read-only diagnosis of the cascade refusal
+
+The actual `pnForwardStep` call passes
+`cBase = pnR + k*w3`, `n = min(w3, ell-k*w3)` and `tBase = pnB+ell+1`.
+Its own contract only carries `pnTop <= dim`; the bounds
+`j in [2,W3a)` and `k in [0,W3b)` belong to its caller `pnResidueForward`,
+where `W3a = W3b = (ell+w3-1)//w3`. In the failed run, `Site_facts` records
+zero facts for `pnForwardStep` and two for the failing cascade clone in every
+round. The identities of those two facts are not logged.
+
+Static inspection indicates missing caller-range propagation: existing candidate
+discovery does not propose the relevant scalar bounds for `k`/`j` under products.
+Without the actual caller range, an unconditional cascade endpoint bound need
+not hold for arbitrary `k`, even when its body has zero trips. This is not an
+observed executed out-of-bounds access. No existing flag restores that missing
+caller context, and no new language syntax is indicated.
+
+The existing `multicode_layout.exe --pinnacle-footprint SOURCE CODES LAYOUT
+cxCascade__tBase_e7f9684` mode is the next narrow diagnostic route. It has not
+been run for this refusal; it exercises production call-footprint analysis, not
+full admission. A candidate subsequent repair would infer scoped scalar bounds
+such as `j+1 <= W3a` and `k+1 <= W3b` at every actual wrapper call using existing
+trip proofs, then reuse later-round endpoint inference. This is an unimplemented
+proposal, requiring ownership review before changes. Completion remains
+**37.5% (3/8), change 0 percentage points**.
 
 ### Historical production run after exact floor constants (19 October 2026)
 
@@ -1505,3 +1549,8 @@ Reproduction entry points, using the repository OCaml 5 environment, are
 `compiler/analysis/system_sensitivity`. The semantic guide gives source generation
 and Lean build commands; the QEC guide gives export commands and precise scope.
 Generated stages must be read through the shared program-stage readers.
+
+
+The portable next-agent checkpoint is
+[the two-paper handoff](../../../Resource/Reports/PINNACLE_BEVERLAND_HANDOFF_2026-10-19.md).
+All production runs are terminal; completion remains **37.5% (3/8), delta 0**.

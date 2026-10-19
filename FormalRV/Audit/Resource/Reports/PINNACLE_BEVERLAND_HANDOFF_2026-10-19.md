@@ -1,0 +1,213 @@
+# Pinnacle and Beverland2022 handoff — 19 October 2026
+
+## Current state
+
+**Pinnacle: 37.5% (3/8). Beverland2022: 37.5% (3/8). Change: 0 points each.**
+These are fixed delivery milestones, not effort, confidence or time remaining.
+The first three cover authored sources and diagnostic compiler stages. Neither
+paper has a paper-faithful admitted full System listing or resource-VM verdict.
+Component tests, single-family diagnostics and equation replay do not close one.
+
+The user requested consolidation for a fresh agent. All production compilers
+and supervisors are closed; no run remains to be watched. No new syntax was
+introduced. No Lean work was performed in the latest continuations.
+
+## Workspace and source of truth
+
+- Worktree: `C:/Users/yezhu/.codex/worktrees/audit-logical-checkpoint/FormalRV`.
+- Branch: `codex/audit-logical-checkpoint`.
+- Remote: `https://github.com/yezhuoyang/FormalRV`.
+- Last implementation: pushed `3ced7fb94392794df74de98dc6304dc1db1923d7`,
+  `Preserve negated record guards in address specialization`. The commit
+  containing this handoff adds documentation, not compiler behavior.
+- The main checkout `C:/Users/yezhu/Documents/FormalRV` has unrelated work.
+  Do not implement or stage there. Only this session's ownership row was changed.
+- Manuscript: `C:/Users/yezhu/Documents/ResourceVC`, clean at pushed `d7c3ecf`
+  on `main`. `appendix_details.tex` contains the representative literature/layer
+  table: 26 studies (11 Oratomic-corpus entries plus 15 others), not 26 audits
+  and not an exhaustive literature claim. Do not redo it without new evidence.
+
+Read the current [Pinnacle validation](../../Pinnacle/Resource/Reports/Validation.md),
+[Beverland validation](../../Beverland2022/Resource/Reports/Validation.md),
+[PSSPC guide](../../Beverland2022/Resource/Inputs/PSSPC/README.md), and
+[Pinnacle System plan](../../Pinnacle/Resource/System/README.md).
+Older evidence in those files is explicitly separate from the current frontier.
+
+## User requirements and operating rules
+
+- Prioritize full-stack results and language adequacy. Reuse existing OCaml
+  compiler, VM, analyses and tests. Avoid extended semantic proofs and repeated
+  checks without a new concern.
+- No new syntax without user approval. Public evidence only; missing inputs
+  stay explicit. No toy workload, substitute code family, guessed machine
+  service or hand-edited generated program stage under a paper name.
+- Every progress report includes percentage, completed milestones, change and
+  next open milestone. Each completed milestone earns 12.5%; partial earns zero.
+- Commit/push explicit paths for continuation from another computer. Preserve
+  other sessions' work; never stage the entire shared tree.
+- Read `AGENTS.md` and `docs/codemap/README.md`; query the map before new files,
+  claim paths before edits, and coordinate with existing owners. The outgoing
+  session releases its claims with this handoff; other owners remain in force.
+- Read program folders only with `Artifact_io.read_file`,
+  `FormalRV.ProgramSource.readText`, or
+  `scripts.program_sources.read_program/read_program_bytes`.
+- New judging/evaluation code must be OCaml. Follow required duplication checks
+  for definition changes. Broad Lean builds are unnecessary for these fixes.
+- Scratch/private builds remain local and ignored. A previous automatic
+  approval review rejected their cleanup; do not retry that deletion. Retain
+  evidence, and inspect hashes before reusing any old executable.
+
+## Installed changes to reuse
+
+- The logical implementations and earlier proof checkpoint are already committed.
+- `Code.two_qubit_surface` constructs the actual six-boundary 2d-by-d, k=2 patch.
+  At d=13 it has 338 data qubits and 336 independent checks. Existing algebra,
+  logical/boundary and catalog tests pass. This is not a distance proof or a
+  fast-block schedule. Private ancillas remain ordinary surface-13. Inputs are
+  `TwoQubitSurface13.codes` and `.layout` in the PSSPC directory.
+- `ebba0820`: Site_facts uses known transitive footprints for call-only helper
+  candidates and existing contradiction proofs at literal empty call sites.
+  Every reachable call is checked; unknown footprints provide no facts.
+  Existing tests and the actual Beverland helper diagnostic pass. This resolves
+  the earlier `geFoldOne -> relocAdder` refusal.
+- `3ced7fb9`: user-approved six-traversal CondNot repair in
+  `compiler/lib/qppm_passes/split_residues.ml`, one branch in existing
+  `compiler/test/qppm_oracle.ml`, and tests in existing `test/split_residues.ml`.
+  Polarity, scope, order, budgets and syntax are preserved. Independent applied
+  diff review passed. Test build: 7.4527738 s. Existing split-residue and
+  specialization suites: PASS in 0.5926537 s and 0.4968852 s. All ten duplication
+  categories pass. This precise approval is fulfilled; do not ask again for
+  the installed patch or treat it as authorization for unrelated changes.
+
+## Pinnacle frontier
+
+Last run: `PinnacleFiniteBanked254`, source
+`93d4b5b725109ec1a242f45b28aac514a5491ae4`, frozen executable SHA256
+`c50d97b30a364e61450ec1d97844a29e471dbf56e89e9d6642c9a76278c15009`.
+The current source contains later Beverland changes absent from that binary.
+
+```text
+compiler/_build_audit_fullstack_20261018/default/bin/prepare_qec.exe FormalRV/Audit/Pinnacle/Pinnacle.qppm --closed-program --code PinnacleGB254 --distance 16 --codes-from FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes --layout FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleGB254.layout --specialize w1=7 --requires --entry-contract --opt synth-rotations --opt clone-by-value --opt merge-windows -o compiler/_scratch/audit-continuation-20261017/PinnacleFiniteBanked254.qec
+```
+
+Natural exit 1 after **4,231.1891729 wall seconds**, 4,167.1875 sampled CPU;
+peak private memory 2,476,941,312 bytes. Neither 10,800-second nor 4-GiB cap was
+reached. No QEC/System/VM artifact. All three Jones rounds retained 6/6 required
+Processing bounds. Complete selection took 1,795.984 CPU seconds; its retry
+reused selection (0 CPU seconds, 36 allocated words). Phase return is not admission.
+
+Final refusal follows `program -> qecEntryContract0 -> pnAllPrimes -> pnPrimeStep
+-> pnResidueForward -> pnForwardStep -> cxCascade__tBase_e7f9684`: no single
+code family established for `cBase + qecSpecial155`. The previous `pnLoop1`
+selected-address refusal is no longer the first reported failure.
+
+Read-only diagnosis: actual cascade inputs are `cBase=pnR+k*w3`,
+`n=min(w3,ell-k*w3)`, `tBase=pnB+ell+1`. Actual caller loops provide
+`j in [2,W3a)`, `k in [0,W3b)`, `W3a=W3b=(ell+w3-1)//w3`, but
+`pnForwardStep` itself only requires `pnTop<=dim`. Site_facts records zero
+wrapper facts and two cascade-clone facts (identities not logged). Candidate
+discovery misses scalar ranges under multiplication. For unrestricted k, an
+unconditional endpoint bound can fail even when n=0; this is not evidence of
+an executed source overrun.
+
+Next narrow route, not yet run for this failure:
+`multicode_layout.exe --pinnacle-footprint SOURCE CODES LAYOUT cxCascade__tBase_e7f9684`.
+Investigate propagation of actual wrapper scalar ranges using existing
+every-call/trip proofs before repeating the long compilation. Do not invent
+wrapper assumptions or label the static diagnosis a tested repair.
+
+Architecture remains open: complete PBC/frame elimination, bank admission,
+shared-engine production/delivery, maintained memory, two-slot protocols,
+concrete optimizer/input tables and machine/factory/error contracts.
+
+## Beverland2022 frontier
+
+Last run: `BeverlandNegativeGuardsTwoQubit13`, source `3ced7fb9`; separate
+production build PASS in 6.0101843 s. Executable SHA256:
+`ffd9c2937eddc3449e8314d586588135a5adabf69e5e6e8025d05c01bb919682`.
+
+```text
+compiler/_build_audit_beverland_20261019/default/bin/prepare_qec.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --closed-program --specialize bits=2048 --code surface --distance 13 --codes-from FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.codes --layout FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.layout --requires --entry-contract --opt reset-read --opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h --opt clone-by-value -o compiler/_scratch/audit-continuation-20261017/BeverlandNegativeGuardsTwoQubit13.qec
+```
+
+Natural exit 1 after **3.7100354 wall seconds**, 2.0 sampled CPU; peak private
+memory 61,448,192 bytes. No QEC/System/VM; neither 300-second nor 4-GiB cap reached.
+The CondNot crash is gone. New refusal before inference, after bits specialization
+and propagation through 16 interfaces:
+`Gexpr.Refused("a conditional (IfLt) has no index image and must not reach the index language")`.
+
+Static review identifies a concrete matching path:
+`Split_residues.apply -> loop substitution -> subst_body -> Gexpr.subst_idx`.
+`Gexpr.subst_idx` explicitly refuses IfLt. The actual `bvRecycled` source contains
+conditional widths such as `min(5,nA+ehL-5m)`. The first executed stack is NOT
+confirmed because the receipt lacks a backtrace. A separate latent issue is Eq
+clone naming via index-only `Gexpr.pp`; its missing IfLt arm would cause a
+different exception. Do not confuse that with the observed Refused.
+
+Next: capture the exact stack using existing runtime diagnostics (verify that
+the caught exception actually exposes the backtrace), then coordinate a narrow
+general-expression substitution/printing repair. Existing `Prog.subst_e` and
+`Prog.pretty` support IfLt, but any reuse must preserve TableMax and binder
+behavior. No repair is implemented or approved for this new boundary.
+
+Public contracts and `PublicKnown.inputs` fix bits=2048, g=7, wExp=5, wMul=5.
+Existing scalar specialization may use these values without guessing. Source
+equalities also fix W=2048, gSep=2048, tSize=1024. No safe option was found that
+removes symbolic nA/ehL-dependent conditions. These parameters and cm remain
+missing, as do tables. Preserve default copy/unroll budgets: 256 copies,
+2,048 total unrolled trips, maximum 16 for a short literal loop.
+
+Other gaps: 73 quarter sites; planar fast-block measurement-ancilla region and
+extraction schedule; k=2 prep/readout preserving the spectator logical qubit.
+Existing System gates can express candidate circuits, but providers/lowering
+lack needed combined-parent transitions. A pure-Z seam from Litinski Figure 40a
+is a derived, unexecuted candidate, not a validated physical protocol.
+
+After faithful QEC, reuse `qec_sys_staged.exe` with the paper machine and
+`--opt derive-contracts --point PublicKnown.inputs`. Current machine inputs
+omit decoder_latency_ns, route_latency_ns, reset_ns, pauli_frame_update_ns,
+decoders, max_parallel_gates, classical_data_bandwidth, qubit_routing_bandwidth,
+ancilla_bandwidth. No default/fixture substitutes. Machine-free Sysc_admit is
+structural admission, not System scheduling or a VM result.
+
+## Unapplied proposals and approval boundaries
+
+Local `compiler/_scratch/audit-continuation-20261017/` retains:
+
+- `BeverlandAssembly.pending.patch`: assembly profiling/memo reuse; shared
+  progc.ml coordination pending. Previous expanded-source run hit a one-hour
+  cap after transformation, before assembly completed.
+- `PinnacleGraphPair.pending.patch` and `PinnacleTwoSlotSelection.pending.patch`:
+  two-slot backend/selection proposals, unapplied/unbuilt/untested. Concrete
+  plans/hashes are in the Pinnacle System README. Coordination pending;
+  preserve the newer two-qubit code constructor when reconciling.
+- `BeverlandNegativeGuards.pending.patch`: historical preparation of installed
+  3ced7fb9. Do not apply it twice.
+
+Scratch patches/receipts are local-only, not guaranteed on another computer.
+Tracked plans and validation reports are the portable record. Earlier approvals
+covered narrow division, loop-bound, empty-arm allocator and earlier coordinated
+Pinnacle changes; they are not blanket approval for new shared-file changes.
+
+## Toolchain and evidence
+
+Use default opam under `C:/Users/yezhu/AppData/Local/opam`; set OPAMROOT to that
+path and OPAM_SWITCH_PREFIX to its `default` directory. Prepend `default/bin`
+and `.cygwin/root/bin` to PATH. Use existing dune targets with bounded jobs:
+
+```text
+opam exec --switch=default -- dune build --root compiler --build-dir _build_audit_beverland_20261019 -j 2 bin/prepare_qec.exe
+```
+
+Receipts use `FORMALRV_PROFILE=1 FORMALRV_SITE_FACTS_LOG=1`; Pinnacle also uses
+`FORMALRV_SITE_FACTS_TRACE=jonesFourT`. Some work was concurrent; timings are
+diagnostic. The authored joined QPPM bytes remain unchanged:
+
+| Stage | Bytes | SHA256 |
+|---|---:|---|
+| Pinnacle/Pinnacle.qppm | 3,799,911 | ae2a8cace3dafcbd8ee5ac50830cb2406b49a14686ad2f38b50ced36dd935a55 |
+| Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm | 1,769,793 | 7062527a576675ee5da3947117078c64052e74a6d332a6ce4ee22a57164667e6 |
+
+Start at the two concrete compiler boundaries and advance actual programs toward
+QEC admission, System generation and VM validation. Do not redo old proofs or
+the literature table, and do not claim full-stack completion from a component.

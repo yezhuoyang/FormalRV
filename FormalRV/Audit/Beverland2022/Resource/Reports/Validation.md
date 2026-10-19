@@ -964,8 +964,54 @@ The narrowly prepared repair must preserve the negative guard across six
 existing traversals, including nested-call and loop-bound relevance and body
 rewriting. After separate user approval, the exact three-file patch is applied
 and the existing split-residue and specialization suites both pass. The PSSPC
-guide records the concrete scope, fingerprints and focused test results. A fresh
-production build and full-source retry remain the next check. The matching `.run.json`,
+guide records the concrete scope, fingerprints and focused test results. The
+subsequent production build and full-source result are recorded below. The matching `.run.json`,
 `.stdout.log` and `.trace.log` retain command, unchanged hashes and refusal;
 the compiler and supervisor have ended. Pinnacle continues concurrently.
 Completion remains **37.5% (3/8), change 0 percentage points**.
+
+
+### Full-source result after the approved negated-condition repair
+
+`BeverlandNegativeGuardsTwoQubit13` uses committed source
+`3ced7fb94392794df74de98dc6304dc1db1923d7`. Its separate production-driver build
+passes in 6.0101843 wall seconds; executable SHA256 is
+`ffd9c2937eddc3449e8314d586588135a5adabf69e5e6e8025d05c01bb919682`.
+The command is the preceding `BeverlandAddressTwoQubit13` command with only the
+output prefix changed. Input, code catalog, layout and options are unchanged.
+
+The compiler exits naturally with **exit 1 after 3.7100354 wall seconds**,
+2.0 sampled CPU seconds, 61,448,192 bytes peak private memory and 64,753,664
+bytes peak working set. Neither the 300-second nor 4-GiB limit is reached.
+The missing `CondNot` pattern-match failure is resolved. The next refusal is
+`Gexpr.Refused("a conditional (IfLt) has no index image and must not reach the index language")`,
+after public-bits specialization and constant propagation through 16 interfaces.
+No QEC, System or VM output is produced. This run does not establish which
+specific conditional reached that refusal; the next investigation must identify
+its producer and consumer before changing normalization or inputs.
+
+The matching `Build.json`, `Build.log`, `.run.json`, `.stdout.log` and `.trace.log`
+under the existing scratch prefix retain command and source/input fingerprints.
+The executable hash is unchanged after execution; both compiler and supervisor
+are closed. Pinnacle had ended before this separate production build/run.
+No unchanged retry or further compiler change is made at this checkpoint.
+Completion remains **37.5% (3/8), change 0 percentage points**.
+
+
+### Conditional-expression diagnosis for the next agent
+
+Read-only inspection identifies a concrete path matching the latest exception:
+loop rewriting in `Split_residues.apply` invokes `subst_body`, which uses
+`Gexpr.subst_idx`; that index substitution explicitly refuses `IfLt`. The
+actual `bvRecycled` source retains conditional widths such as
+`min(5,nA+ehL-5m)`. The first executed stack is not yet confirmed by a backtrace.
+The Eq-copy naming path also uses index-only `Gexpr.pp` without an IfLt case,
+but that would cause a different exception and is not established as the current
+first failure. Existing general-expression helpers are candidates for reuse;
+TableMax and binder behavior must remain intact. No safe existing option was
+found that removes the symbolic nA/ehL-dependent conditions without guessing.
+No new repair or syntax is installed. Completion remains **37.5% (3/8), delta 0**.
+
+The portable next-agent checkpoint is
+[the two-paper handoff](../../../Resource/Reports/PINNACLE_BEVERLAND_HANDOFF_2026-10-19.md).
+All production runs are terminal; there is no active compiler to monitor.
