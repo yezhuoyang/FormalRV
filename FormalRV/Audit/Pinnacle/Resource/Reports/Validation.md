@@ -43,7 +43,7 @@ the audit while leaving this coarse percentage unchanged.
 
 | Requirement | Evidence and remaining boundary |
 |---|---|
-| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. Exact previously failing bank-address forms pass focused bounds checks; whole-source propagation is still unconfirmed. |
+| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. Focused bounds checks pass, but the production run retains only one of the six required generic Jones Processing bounds. |
 | Paper code families and physical measurements | The actual GB families and checked single-slot protocols are represented. The documented two-slot extension reuses existing declarations, but production matching, certificates and System lowering remain unimplemented. |
 | Contracts across stages | Readable requirements are carried; the reported rich-predicate projection gaps remain. Successful parsing does not establish complete contract transport. |
 | Whole architecture and resources | A complete paper layout, shared engine, maintained memory and machine services are not established. Existing helper fixtures do not demonstrate that every paper feature can yet pass the full compiler/VM chain. |
@@ -58,13 +58,110 @@ concrete input and contract obligations in milestone 5, remains the next test.
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
 
+### Production banked compilation (18 October 2026)
+
+The actual `prepare_qec` run on committed **`ecf5f7d0`** reaches the fixed
+one-hour limit during `pnForwardStep` selection. It emits **no QEC artifact**
+and reports **no terminal compiler refusal**. The supervisor's successful exit
+only records that it enforced the limit; the compiler child exits -1. This is
+a bounded incomplete run, not banked admission or a System/VM result.
+
+| Measurement | Production result |
+|---|---|
+| Elapsed time | 3,601.0010519 seconds |
+| Last sampled compiler CPU | 3,563.015625 seconds |
+| Peak working memory / private memory | 842,407,936 / 838,209,536 bytes |
+| First clone assignment / demand | 553.015 / 403.485 CPU seconds |
+| Final assignment reuse | Observed: 0.000 CPU seconds, 36 allocated words |
+| Site-fact rounds | All three complete; one generic Jones fact retained in each |
+| Last completed paper selections | `pnPhase`, `pnLoop1`, `pnTailPhase` |
+| Last active stage | `qec select pnForwardStep` |
+
+The retained generic fact is **`m <= jA`**. This identification uses the actual
+singleton Jones accesses, the 15 candidates constructed by `Site_facts`, all
+14 failed-candidate records in each round, and the one-fact count; it is not
+inferred from the count alone. The other five required Processing bounds
+remain unproved in this run. In particular, `m <= jB` fails at `pnAccumulate`
+and `m <= jTarget` at `pnReverseStep`. The earlier completed diagnostic retained
+`m <= jB` instead; the focused improvements have not preserved every earlier
+whole-source success.
+
+| Required bound still missing | First failing source context |
+|---|---|
+| `m <= jB` | `pnAccumulate`, residue index in `[0,f)` |
+| `m <= jTarget` | `pnReverseStep`, residue index in `[0,ell)` |
+| `jA+1 <= pnTop` | Mapped `pnPhase`, upper-half product for width `2*w3` |
+| `jB+1 <= pnTop` | `pnReverseStep`, trailing-bit lookup for width `2*w3` |
+| `jTarget+1 <= pnTop` | Mapped `pnPhase`, upper-half product for width `2*w3` |
+
+The existing source selector diagnostic extracts `pnReverseStep` after the
+same rotation synthesis, residue splitting and admission normalization. Its
+three Jones targets are identical up to binder names; the third exactly matches
+the production failure. The full contract supplies 76 facts, or 78 with loop
+bounds. The lower bound remains unproved with either ordinary or opted-in finite
+search (1.141 and 1.468 CPU seconds respectively). The diagnostic completes in
+7.4453032 wall seconds; exit 0 records inspection, not admission.
+
+The focused test's premises all occur in the source. Thus changing search mode
+alone does not resolve the difference between the selected geometry context and
+the full contract. This baseline comparison adds no premise. Receipts use prefix
+`PinnaclePreparedResidueContext`; the preceding unprepared comparison is retained
+separately because its extra mapping selector did not match production.
+
+The unchanged input is 3,799,911 bytes, SHA256
+`ae2a8cace3dafcbd8ee5ac50830cb2406b49a14686ad2f38b50ced36dd935a55`.
+The production executable SHA256 is
+`11b3332863603ee211b159c2b68f5dc70a192c899f393c10e29e5f524a4e62f7`.
+The exact command, catalog/layout fingerprints, phase trace and fixed
+3,600-second / 4-GiB limits are retained under scratch prefix
+`PinnacleAssignmentReuseBanked254`; `DirectCompiler.log` records the command.
+The observed reuse removes the identified redundant assignment, but this
+unfinished run does not establish a whole-source speedup.
+
+Completion remains **37.5% (3/8), change 0 percentage points**. Paper protocols
+and architecture remain the next open milestone; no generated stage is installed
+from this run.
+
+### Reusing the existing arithmetic certificate checker (18 October 2026)
+
+The source-based comparison isolates the missing step: for the actual quotient
+numerator `n=(3*i+2)/3` and denominator `d=D-ell-1`, the full context proves
+`1<=d` but loses `n+1<=2*d`. The same target and quotient bound pass with the
+focused geometry subset. All 18 selected contract facts are checked as exact
+members of the 76 source facts; the two loop facts give contexts of 20 and 78
+facts respectively. This diagnoses proof-search sensitivity, not a missing
+source premise. The pre-fix receipt is `PinnacleResidueSubgoals`.
+
+`Nat_inequality` now reuses `Sysc_lin.simplex_alone` and its existing exact
+certificate recheck on already-linearized forms. The adapter uses local
+structural atom identities and checked integer conversion, rejecting out-of-range
+coefficients and `min_int`. It adds no arithmetic evaluator, global fact cache,
+source premise or language syntax. The existing call-site `finite=true` opt-in
+enables the certificate route, including its quotient and monus side queries;
+ordinary footprint queries retain their previous path. Up to two pivot-limited
+simplex attempts can precede the existing walk in each opted-in core query, so
+this adds bounded work rather than preserving the original total work budget.
+
+The actual prepared source now proves **`n+1<=2*d` in 0.031 CPU seconds** and
+**`m<=jTarget` in 0.063 CPU seconds**, with all 78 facts. Both are assertions in
+the existing selector test. The run completes in **9.1306311 wall seconds**;
+ordinary mode remains unresolved. The Nat regression suite also passes in
+**10.5954826 seconds**, covering atom/context isolation, integer-range refusal,
+opaque monus, the expanded residue context and prior arithmetic controls.
+Receipts use `PinnacleCertifiedContext` and `PinnacleCertifiedContextNat`;
+the exact source diagnostic binary SHA256 is
+`16c40a03e301728e99ab91fe4c8be16752dde128319699099652e2d007901527`.
+
+This closes the identified source witness. It does not establish that every
+reachable Jones call is placed or that the whole banked QEC is admitted; those
+require the production retry. Completion remains **37.5% (3/8), change 0
+percentage points**. No generated Audit stage changes in this fix.
+
 ### Bank-bound diagnosis on the corrected source (18 October 2026)
 
-**Current boundary:** all five previously failing address forms pass focused
-compiler bound checks, but their whole-source propagation remains unconfirmed.
-The final scoped-search retry reaches its 1,200-second limit during cloning,
-before address-bound inference. No banked QEC or whole-paper System/VM result
-follows from those focused checks.
+**Historical diagnosis:** the focused checks and the successive cloning retries
+below preceded the production run above. They did not themselves establish
+whole-source propagation, banked QEC or a whole-paper System/VM result.
 
 The ordinary three-round `multicode_layout --pinnacle-sites` diagnostic completes
 naturally in **444.3793849 seconds**, using the installed 3,799,911-byte QPPM.
@@ -81,8 +178,8 @@ It still retains only **one of six** shared `jonesFourT` Processing-bank facts:
 
 Correcting product placement changes the former direct `powerProduct` witness
 to the mapped `pnPhase` witness; it does not itself close these arithmetic
-bounds. The complete banked compile is held until this diagnostic's underlying
-failures are resolved. The direct compiler log records command and fingerprints;
+bounds. At this checkpoint the complete banked compile was held while those
+failures were investigated. The direct compiler log records command and fingerprints;
 raw receipts use `PinnacleMappedProductSites254` in the audit scratch directory.
 A subsequent narrow `Nat_inequality` fix lets the existing quotient-selector
 rule use current hypotheses to prove a positive divisor; its hypothesis-free
@@ -257,8 +354,8 @@ fixture. It records three `clone-synth-assign-reuse` events and checks copied
 bodies/formals, QEC readback, System calls and cross-family refusals. Receipts
 are `PinnacleAssignmentReuse{Build,Tests,SynthBuild,SynthTests}.log` in the
 retained scratch directory. The duplication guard passes all ten categories
-in 22.2 seconds. These are regression results; whole-source propagation and
-runtime remain to be measured on this revision.
+in 22.2 seconds. These are regression results; the production measurement on
+this revision is recorded above.
 
 Completion remains **37.5% (3/8), change 0 percentage points**.
 

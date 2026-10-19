@@ -4,6 +4,37 @@ open Gexpr
 let require label yes = if not yes then failwith("natural inequality: " ^ label)
 let () =
   let x=Var "x" and y=Var "y" and base=Var "base" in
+  let z=Var "z" in
+  let certificate=Nat_inequality.linear_certificate in
+  let xy=Z.of_int (-1),[y,Z.one;x,Z.minus_one] in
+  let yz=Z.of_int (-2),[z,Z.one;y,Z.minus_one] in
+  let xz=Z.of_int (-3),[z,Z.one;x,Z.minus_one] in
+  require "linear certificate combines two authored inequalities" (certificate [xy;yz] xz);
+  require "linear certificate refuses the reversed conclusion"
+    (not(certificate [xy;yz] (Z.of_int (-1),[x,Z.one;z,Z.minus_one])));
+  require "linear certificate refuses a missing link" (not(certificate [yz] xz));
+  require "linear certificate does not reverse an authored fact"
+    (not(certificate [Z.of_int (-1),[x,Z.one;y,Z.minus_one];yz] xz));
+  let half=Div(x,Lit 2) and third=Div(x,Lit 3) in
+  let bound atom=Z.of_int (-5),[atom,Z.one] in
+  require "linear certificate accepts an exact opaque atom bound"
+    (certificate [bound half] (bound half));
+  require "linear certificate keeps differently shaped quotient atoms distinct"
+    (not(certificate [bound half] (bound third)));
+  require "linear certificate cannot retain facts from an earlier context"
+    (not(certificate [] (bound half)) && not(certificate [bound third] (bound half)));
+  require "linear certificate does not confuse user names with local atom IDs"
+    (not(certificate [bound (Var "0")] (bound (Var "1"))));
+  require "linear certificate leaves natural monus opaque"
+    (not(certificate [] (Z.zero,[x,Z.one;y,Z.minus_one;Sub(x,y),Z.minus_one])));
+  List.iter (fun coefficient ->
+    let constant=coefficient,[x,Z.one] and term=Z.zero,[x,coefficient] in
+    require "linear certificate refuses an unrepresentable constant even in a direct hypothesis"
+      (not(certificate [constant] constant));
+    require "linear certificate refuses an unrepresentable coefficient even in a direct hypothesis"
+      (not(certificate [term] term)))
+    [Z.succ(Z.of_int max_int);Z.pred(Z.of_int min_int);Z.of_int min_int];
+  Printf.printf "natural inequalities: checked linear certificates, context/atom isolation, coefficient refusals and opaque monus passed\n%!";
   require "power lower bound" (Nat_inequality.le (Add(x,Lit 1)) (Pow(Lit 2,x)));
   require "monus cannot be canceled without evidence"
     (not(Nat_inequality.le (Add(Sub(x,y),y)) x));
@@ -152,6 +183,12 @@ let () =
         else Code_layout.prove_le ~hyps ~monus:true (Var "m") wire) in
     require "pnRes direct call-site lower bound" (decide false);
     require "pnRes direct call-site upper bound" (decide true));
+  let expanded_residue_facts=residue_facts @ Code_layout.facts_of_requires (Requires.parse
+    "f <= 59 ∧ ell <= 25 ∧ D <= 2*ell + 2 ∧ 3*D <= m ∧ w3 <= 6 ∧ 2*w3 <= ell ∧ pnTop <= dim") in
+  require "pnRes certificate path retains its lower bound with additional source width facts"
+    (Code_layout.with_facts expanded_residue_facts (fun () ->
+      Code_layout.by_trip_facts ~binders:["i",Lit 0,ell] residue
+        (fun ~hyps wire -> Code_layout.prove_le ~hyps ~monus:true ~finite:true m wire)));
   List.iter (fun (index,q) ->
     let eval=idx_eval (function
       | "i"->index | "D"->30 | "ell"->18 | "w3"->2 | "f"->24

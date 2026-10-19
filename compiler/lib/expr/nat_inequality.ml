@@ -21,6 +21,28 @@ let minus a b = plus a (scale Z.minus_one b)
 let nonnegative_coefficients (constant, terms) =
   Z.sign constant>=0 && List.for_all(fun(_,k)->Z.sign k>=0) terms
 
+(* Reuse the System checker's exact certificate admission on these already
+   linearized natural atoms. Local names are injective across the whole query;
+   no printed-expression identity or shared fact context is used. The adapter
+   refuses coefficients outside the checker's machine-integer input range,
+   including min_int, whose negation would overflow during tableau setup. *)
+let linear_certificate hypotheses goal =
+  let atoms=Hashtbl.create 32 in
+  let name atom = match Hashtbl.find_opt atoms atom with
+    | Some name -> name
+    | None -> let name=string_of_int(Hashtbl.length atoms) in
+        Hashtbl.add atoms atom name; name in
+  let coefficient n =
+    if not(Z.fits_int n) then raise Exit;
+    let k=Z.to_int n in if k=min_int then raise Exit else k in
+  let form (constant,terms) =
+    List.map(fun(atom,k)->name atom,coefficient k)terms,coefficient constant in
+  try
+    let goal=form goal in
+    let hypotheses=List.map form hypotheses in
+    Sysc_lin.simplex_alone hypotheses goal
+  with Exit -> false
+
 (* [hyps] are facts [a <= b] the caller states (a program's `requires`).  A hypothesis is a
    linear form h = b - a >= 0, used only to discharge a goal [d >= 0] that the naturals alone
    cannot: d >= 0 holds when d - h >= 0 does (d = (d - h) + h).  Hypotheses combine with
@@ -43,7 +65,7 @@ let derived (hyps : (idx * idx) list) : (idx * idx) list =
     let next = step frontier in go (n - 1) next (acc @ next) in
   go 3 hyps hyps
 
-let rec le_core ?(hyps=[]) ?(wide=false) ?(powers=true) left right =
+let rec le_core ?(hyps=[]) ?(wide=false) ?(powers=true) ?(certificates=false) left right =
   let hyps = derived hyps in
   let budget=ref (if hyps=[] then 512 else 20000) in
   let tick () = decr budget;if !budget<0 then raise Exit in
@@ -109,7 +131,7 @@ let rec le_core ?(hyps=[]) ?(wide=false) ?(powers=true) left right =
     | None when !exponent_queries = 0 -> false
     | None ->
         tick (); decr exponent_queries;
-        let answer=le_core ~hyps ~wide:true ~powers:false a b in
+        let answer=le_core ~hyps ~wide:true ~powers:false ~certificates a b in
         Hashtbl.add exponent_answers (a,b) answer; answer in
   (* Some hypothesis of any solution has a negative coefficient on each negative atom x of the
      goal (the goal's -x can only be cancelled by one), so the search branches only on the
@@ -186,6 +208,12 @@ let rec le_core ?(hyps=[]) ?(wide=false) ?(powers=true) left right =
     if List.exists (fun h -> tick (); nonnegative_coefficients (minus goal h)) (Lazy.force forms)
     then true else
       let bounded = lower_monus goal in
+      (* Extra valid facts can exhaust the bounded walk before its useful
+         chain. An independently rechecked certificate avoids that ordering
+         dependence. Only opted-in call-site inference uses this additional
+         bounded search; ordinary footprint queries keep their previous path. *)
+      (certificates && (linear_certificate (Lazy.force forms) (lower_div goal) ||
+        (bounded <> goal && linear_certificate (Lazy.force forms) (lower_div bounded)))) ||
       (bounded <> goal && deepen bounded 0) || deepen goal 0 in
   try
     let goal = minus (linear right) (linear left) in
@@ -209,7 +237,7 @@ let is_bracket = function
 
 (* A conditional node: `IfLt`, or the Iverson bracket `1 - (1 - d)` (1 iff d >= 1, else 0) that the
    index language writes for a comparison (`Gexpr.lt_i`). *)
-let branch_of ?(hyps=[]) (e : idx) : branch option =
+let branch_of ?(hyps=[]) ?(certificates=false) (e : idx) : branch option =
   (* For d > 0, 1 - n/d is zero exactly when d <= n. Split the
      inner predicate even beneath its complement, so every occurrence and
      its complement share one case. A possibly-zero divisor is not admitted. *)
@@ -218,7 +246,7 @@ let branch_of ?(hyps=[]) (e : idx) : branch option =
     | Sub (Lit 1, (Sub (Lit 1, Div (n, d)) as node)) -> Some (node, n, d)
     | _ -> None in
   match quotient with
-  | Some (node, n, d) when le_core (Lit 1) d || le_core ~hyps ~wide:true (Lit 1) d ->
+  | Some (node, n, d) when le_core (Lit 1) d || le_core ~hyps ~wide:true ~certificates (Lit 1) d ->
       Some { node; then_ = (Lit 0, [d, n]); else_ = (Lit 1, [Add (n, Lit 1), d])
            ; positive = Some (d, n); settled = false }
   | _ -> match e with
@@ -227,21 +255,21 @@ let branch_of ?(hyps=[]) (e : idx) : branch option =
       let d = (match e with Sub (_, Sub (_, d)) -> d | _ -> assert false) in
       Some { node = e; then_ = (Lit 1, [ Lit 1, d ]); else_ = (Lit 0, [ d, Lit 0 ]); positive = None; settled = false }
   | Div (_, Lit _) -> None   (* literal divisors use the existing linear core *)
-  | Div (n, d) when le_core ~hyps ~wide:true (Lit 1) d ->
+  | Div (n, d) when le_core ~hyps ~wide:true ~certificates (Lit 1) d ->
       (* These exact intervals prove a raw quotient, including occurrences
          outside a zero predicate. No fact-dependent identity enters Gexpr.fold.
          le_core is bounded and never calls this branch traversal recursively. *)
       let value =
-        if le_core ~hyps ~wide:true (Add (n, Lit 1)) d then Some (Lit 0)
-        else if le_core ~hyps ~wide:true d n &&
-                le_core ~hyps ~wide:true (Add (n, Lit 1)) (Mul (Lit 2, d))
+        if le_core ~hyps ~wide:true ~certificates (Add (n, Lit 1)) d then Some (Lit 0)
+        else if le_core ~hyps ~wide:true ~certificates d n &&
+                le_core ~hyps ~wide:true ~certificates (Add (n, Lit 1)) (Mul (Lit 2, d))
         then Some (Lit 1) else None in
       Option.map (fun value ->
         { node = e; then_ = (value, []); else_ = (value, [])
         ; positive = None; settled = true }) value
   | _ -> None
 
-let find_branch ?(hyps=[]) ?(before_descend=(fun _ -> None)) =
+let find_branch ?(hyps=[]) ?(certificates=false) ?(before_descend=(fun _ -> None)) =
   (* A finder closes over one immutable hypothesis state. Repeated raw
      quotients, including unsuccessful interval proofs, share exact-syntax
      answers across the goal and its hypotheses. A new branch gets a new finder. *)
@@ -250,9 +278,9 @@ let find_branch ?(hyps=[]) ?(before_descend=(fun _ -> None)) =
     let direct = match e with
       | Div _ -> (match FoldMemo.find_opt quotients e with
           | Some answer -> answer
-          | None -> let answer=branch_of ~hyps e in
+          | None -> let answer=branch_of ~hyps ~certificates e in
               FoldMemo.replace quotients e answer; answer)
-      | _ -> branch_of ~hyps e in
+      | _ -> branch_of ~hyps ~certificates e in
     match direct with
     | Some b -> Some b
     | None -> match before_descend e with
@@ -268,18 +296,18 @@ let find_branch ?(hyps=[]) ?(before_descend=(fun _ -> None)) =
    occurrence whose b <= a is already proved; otherwise keep the innermost,
    leftmost order. The same two cases introduce q + b = a or the value zero. *)
 let monus_counter = ref 0
-let rec find_monus ?(hyps=[]) ?(proved_only=false) ?(descend=true) (e : idx) : branch option =
+let rec find_monus ?(hyps=[]) ?(certificates=false) ?(proved_only=false) ?(descend=true) (e : idx) : branch option =
   let outer = match e with
     | Sub (a, b) when not (is_bracket e) && (match a, b with Lit _, Lit _ -> false | _ -> true) -> Some (a, b)
     | _ -> None in
   let proved = match outer with
-    | Some (a, b) -> le_core ~hyps ~wide:true b a
+    | Some (a, b) -> le_core ~hyps ~wide:true ~certificates b a
     | None -> false in
   let inner = if proved || not descend then None else match e with
     | Lit _ | Var _ | RecBand _ | Sum _ | IfLt _ -> None
     | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
-        (match find_monus ~hyps ~proved_only a with Some r -> Some r | None -> find_monus ~hyps ~proved_only b)
-    | Arr (_, x) | TableMax (_, x) -> find_monus ~hyps ~proved_only x in
+        (match find_monus ~hyps ~certificates ~proved_only a with Some r -> Some r | None -> find_monus ~hyps ~certificates ~proved_only b)
+    | Arr (_, x) | TableMax (_, x) -> find_monus ~hyps ~certificates ~proved_only x in
   match inner, outer with
   | Some r, _ -> Some r
   | None, Some (a, b) when not proved_only || proved ->
@@ -315,10 +343,10 @@ let case_budget = 128
 
 (** [monus]: also case every monus of the goal (b <= a, or a < b), for callers that decide a
     bound under facts (family membership). [finite] additionally permits early proved-monus
-    selection and a small exhaustive scalar check; call-site bound inference opts in,
+    selection, existing exact linear certificates and a small exhaustive scalar check; call-site bound inference opts in,
     ordinary footprint search retains its original order. *)
 let le ?(hyps=[]) ?(monus=false) ?(finite=false) left right =
-  if (try le_core ~hyps ~wide:monus left right with Refused _ -> false) then true else
+  if (try le_core ~hyps ~wide:monus ~certificates:finite left right with Refused _ -> false) then true else
   let cases = ref case_budget in
   let selector_syntax=FoldMemo.create 32 in
   let rec has_selector e = match FoldMemo.find_opt selector_syntax e with
@@ -336,7 +364,7 @@ let le ?(hyps=[]) ?(monus=false) ?(finite=false) left right =
   let rec go depth hyps left right =
     (* A selected branch may already be linear enough. Prove it before
        splitting unrelated inner monus terms and consuming the case budget. *)
-    if depth > 0 && (try le_core ~hyps ~wide:monus left right with Refused _ -> false)
+    if depth > 0 && (try le_core ~hyps ~wide:monus ~certificates:finite left right with Refused _ -> false)
     then (decr cases; !cases >= 0) else
     (* Keep outer selector cases first. Promote only a proved Sub containing
        another selector: plain subtraction already has the original fallback
@@ -348,10 +376,10 @@ let le ?(hyps=[]) ?(monus=false) ?(finite=false) left right =
           | Some answer -> answer
           | None ->
               let answer = if has_selector a || has_selector b
-                then find_monus ~hyps ~proved_only:true ~descend:false e else None in
+                then find_monus ~hyps ~certificates:finite ~proved_only:true ~descend:false e else None in
               FoldMemo.replace promotions e answer; answer)
       | _ -> None in
-    let find = find_branch ~hyps ~before_descend in
+    let find = find_branch ~hyps ~certificates:finite ~before_descend in
     let found = match find left with
       | Some n -> Some n
       | None -> match find right with
@@ -360,10 +388,10 @@ let le ?(hyps=[]) ?(monus=false) ?(finite=false) left right =
             match find a with Some n -> Some n | None -> find b) hyps with
           | Some n -> Some n
           | None when monus ->
-              (match find_monus ~hyps left with Some n -> Some n | None -> find_monus ~hyps right)
+              (match find_monus ~hyps ~certificates:finite left with Some n -> Some n | None -> find_monus ~hyps ~certificates:finite right)
           | None -> None in
     match found with
-    | None -> decr cases; !cases >= 0 && (try le_core ~hyps ~wide:monus left right with Refused _ -> false)
+    | None -> decr cases; !cases >= 0 && (try le_core ~hyps ~wide:monus ~certificates:finite left right with Refused _ -> false)
     | Some br ->
         depth < split_limit &&
         (let case (value, facts) =
@@ -374,7 +402,7 @@ let le ?(hyps=[]) ?(monus=false) ?(finite=false) left right =
          (* a monus whose subtrahend is provably at most its minuend is the difference: the other
             case (the monus 0, a < b) is infeasible and needs no proof *)
          let always = match br.positive with
-           | Some (b, a) -> (try le_core ~hyps ~wide:monus b a with Refused _ -> false)
+           | Some (b, a) -> (try le_core ~hyps ~wide:monus ~certificates:finite b a with Refused _ -> false)
            | None -> false in
          case br.then_ && (br.settled || always || case br.else_)) in
   go 0 hyps left right ||

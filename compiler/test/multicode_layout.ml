@@ -129,7 +129,10 @@ let () =
    retain the geometry-only placement despite unrelated nonlinear facts.
    This checks the real operand and its loop scopes, not full paper lowering. *)
 let () =
-  if Array.length Sys.argv = 3 && Sys.argv.(1) = "--pinnacle-selector" then begin
+  if (Array.length Sys.argv = 3 || Array.length Sys.argv = 4) &&
+     Sys.argv.(1) = "--pinnacle-selector" then begin
+    if Array.length Sys.argv = 4 && Sys.argv.(3) <> "pnReverseStep" then
+      failwith "--pinnacle-selector optional source gadget must be pnReverseStep";
     let source = Artifact_io.read_file Sys.argv.(2) in
     let wrapped = Qppm_entry_contract.wrap source in
     let file, report = Qppm_specialize.apply ~bindings:["w1",7] wrapped.file in
@@ -140,6 +143,83 @@ let () =
       ~params:file.Qppm_ast.params
       ~formals_of:(fun g -> Option.value ~default:[] (List.assoc_opt g formals))
       ~bind:["w1",Lit 7] (Requires.of_qppm_text wrapped.source) in
+    let minimal = Code_layout.facts_of_requires (Requires.parse
+      "24 <= f ∧ 18 <= ell ∧ f + 3 <= D ∧ pnAcc = m ∧ pnD = pnAcc + f ∧ pnR = pnD + D ∧ pnA = pnR + ell ∧ pnB = pnA + D ∧ pnTop = pnB + D + 1") in
+    if Array.length Sys.argv = 4 then begin
+      Optional_passes.synth_rotations.cell := true;
+      Optional_passes.clone_by_value.cell := true;
+      let file,synthesis = Rotation_synthesis.apply file in
+      let file,split_log = Split_residues.apply file in
+      let file = Qppm_admission.source (Qppm_admission.prepare file) in
+      Printf.printf "Source preparation: synthesized_items=%d gadgets=%d; no family cloning or call-site inference\n%!"
+        synthesis.items (List.length file.gadgets);
+      List.iter (Printf.printf "Split residues: %s\n%!") split_log;
+      let g = List.find (fun (g:Qppm_ast.gadget) -> g.gname = Sys.argv.(3)) file.gadgets in
+      let jones = List.find (fun (g:Qppm_ast.gadget) -> g.gname = "jonesFourT") file.gadgets in
+      let candidates = List.filter_map (function
+        | Data_footprint.Site (name,args,off,([_,lo,hi] as binders))
+          when name=jones.gname && fold off=Lit 0 && fold lo=Lit 0 && fold hi=Var "ell" ->
+            Some (List.assoc "jTarget" (List.combine jones.gparams args),binders)
+        | _ -> None) (Data_footprint.events (Lower_desugar.desugar g.gbody)) in
+      let wire,binders = match candidates with
+        | candidate::_ -> candidate
+        | [] -> failwith "source pnReverseStep has no Jones target in a single [0,ell) loop" in
+      let actual = Code_layout.facts_of_requires (hook (Some g.gname)) in
+      Printf.printf "Pinnacle exact source selector: source=%s source_md5=%s gadget=%s origin=%s callee=%s formal=jTarget matching_calls=%d selected_call=1\n%!"
+        Sys.argv.(2) (Digest.to_hex (Digest.string source)) g.gname (Code_layout.origin_of g.gname)
+        jones.gname (List.length candidates);
+      List.iteri (fun i (target,bs) -> Printf.printf "Matching source call %d: target=%s; binders=%s\n%!"
+        (i+1) (pp target) (String.concat "; " (List.map (fun (v,lo,hi) ->
+          v ^ " in [" ^ pp lo ^ "," ^ pp hi ^ ")") bs))) candidates;
+      Printf.printf "Source operand: %s\nSource binders: %s\nContract facts: %d\n%!"
+        (pp wire) (String.concat "; " (List.map (fun (v,lo,hi) ->
+          v ^ " in [" ^ pp lo ^ "," ^ pp hi ^ ")") binders)) (List.length actual);
+      Code_layout.with_facts actual (fun () ->
+        ignore (Code_layout.by_trip_facts ~binders wire (fun ~hyps w ->
+          Printf.printf "Scoped operand: %s\nScoped facts: %d\n%!" (pp w) (List.length hyps);
+          List.iter (fun (a,b) -> Printf.printf "  %s <= %s\n" (pp a) (pp b)) hyps;
+          let expected = minimal @ Code_layout.facts_of_requires (Requires.parse
+            "2 <= w3 ∧ ell + 4*w3 <= D ∧ 3*ell + 4 <= 2*D") in
+          let selected = List.map (fun fact -> match List.find_opt ((=) fact) actual with
+            | Some source_fact -> source_fact
+            | None -> failwith ("focused residue fact is absent from source: " ^
+                pp (fst fact) ^ " <= " ^ pp (snd fact))) expected in
+          let scoped_subset = List.filter (fun fact -> not (List.mem fact actual)) hyps @ selected in
+          Printf.printf "Focused source subset: %d contract facts, all exact members; %d scoped facts\n%!"
+            (List.length selected) (List.length scoped_subset);
+          let rec quotients acc expression =
+            let acc = match expression with
+              | Div(n,d) when (match fold d with Lit _ -> false | _ -> true) &&
+                  not (List.mem (n,d) acc) -> (n,d)::acc
+              | _ -> acc in
+            List.fold_left quotients acc (Sys_expression_sharing.children expression) in
+          let divisions = List.rev (quotients [] w) in
+          Printf.printf "Unique variable-denominator source quotients: %d\n%!" (List.length divisions);
+          List.iter (fun (context,hyps) ->
+            let measure ?(required=false) label prove =
+              let started = Sys.time () and allocated = Gc.allocated_bytes () in
+              let result = try string_of_bool (prove ()) with Refused why -> "refused: " ^ why in
+              Printf.printf "%s %s result=%s cpu=%.6fs allocated=%.0f words\n%!"
+                context label result (Sys.time () -. started) ((Gc.allocated_bytes () -. allocated) /. 8.);
+              if required then check ("actual source " ^ label) (result="true") in
+            List.iteri (fun index (n,d) ->
+              Printf.printf "%s quotient %d: n=%s; d=%s\n%!" context (index+1) (pp n) (pp d);
+              List.iter (fun (label,a,b) ->
+                measure (label ^ " core-wide") (fun () -> Nat_inequality.le_core ~hyps ~wide:true a b);
+                measure (label ^ " layout-monus") (fun () -> Code_layout.prove_le ~hyps ~monus:true a b);
+                if context="complete hook" && label="n+1<=2*d" then
+                  measure ~required:true (label ^ " layout-monus-finite")
+                    (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite:true a b))
+                ["1<=d",Lit 1,d;"n+1<=d",Add(n,Lit 1),d;
+                 "d<=n",d,n;"n+1<=2*d",Add(n,Lit 1),Mul(Lit 2,d)]) divisions;
+            List.iter (fun finite -> measure ~required:(finite && context="complete hook")
+              ("m<=jTarget finite=" ^ string_of_bool finite)
+              (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite (Var "m") w)) [false;true])
+            ["complete hook",hyps;"source focused subset",scoped_subset];
+          true)));
+      Printf.printf "Exact source call-bound comparison only; no complete-program QEC/System/VM verdict.\n%!";
+      exit 0
+    end;
     let g = List.find (fun (g:Qppm_ast.gadget) -> g.gname = "pnLoop1") file.gadgets in
     let contains text word =
       let rec find i = i + String.length word <= String.length text &&
@@ -147,8 +227,6 @@ let () =
     let wire, binders = List.find_map (function
       | Data_footprint.Access (w,bs) when contains (pp w) "65536" && contains (pp w) "pnR" -> Some(w,bs)
       | _ -> None) (Data_footprint.events (Lower_desugar.desugar g.gbody)) |> Option.get in
-    let minimal = Code_layout.facts_of_requires (Requires.parse
-      "24 <= f ∧ 18 <= ell ∧ f + 3 <= D ∧ pnAcc = m ∧ pnD = pnAcc + f ∧ pnR = pnD + D ∧ pnA = pnR + ell ∧ pnB = pnA + D ∧ pnTop = pnB + D + 1") in
     let actual = Code_layout.facts_of_requires (hook (Some g.gname)) in
     let banks = Code_layout.parse ~declared:[]
       "Memory steane d=3 wires=[0,m)\nProcessing surface d=3 wires=[m,pnTop)\n" in
