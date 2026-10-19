@@ -1325,6 +1325,40 @@ let () =
        source "gadget outer(W3b):\n  for 0 <= k < W3b:\n    step(k) @ id()\n" "  outer(W3b + 1) @ id()\n"];
   print_endline "multi-code scalar caller ranges: forward/reverse/passed-on and four-deep reversed wrapper bounds place a scaled cascade; past-range and shadowed-global controls"
 
+(* Beverland's runway shape: a call-only chain `outer -> wrapper` reaches a bounded leaf over its base
+   and also a recursive lookup whose changing arguments make the whole footprint unknown.  The bounded
+   part still proposes the base's bound, proved at every site; a site past the bound proves nothing. *)
+let () =
+  let saved_requires= !Code_layout.requires_source and saved_site= !Code_layout.site_facts
+    and saved_facts= !Code_layout.facts in
+  Fun.protect ~finally:(fun()->Code_layout.requires_source:=saved_requires;
+    Code_layout.site_facts:=saved_site; Code_layout.facts:=saved_facts) @@ fun()->
+  Code_layout.facts:=[];
+  Code_layout.requires_source := Code_layout.requires_hook ~params:["base";"top"] ~formals_of:(fun _ -> []) ~bind:[]
+    (Requires.of_qppm_text "spec program:\n  requires base + 1 <= top\n");
+  let layout=Code_layout.parse ~declared:[] "Data surface d=3 wires=[0, top)\n" in
+  let source body = Qppm_parse.parse_file (
+    "params base, top\ncode surface d=3\n" ^
+    "gadget leaf(q):\n  measure Z data[q] -> c[0]\n" ^
+    "gadget lookup(a):\n  measure Z data[0] -> c[0]\n  lookup(a+1) @ id()\n" ^
+    "gadget wrapper(b, a):\n  leaf(b) @ id()\n  lookup(a) @ id()\n" ^
+    "gadget outer(b):\n  wrapper(b, 0) @ id()\n" ^
+    "program[q: top, c: 1]:\n" ^ body) in
+  let good = source "  outer(base) @ id()\n" in
+  let tb = Data_footprint.table good.Qppm_ast.gadgets in
+  check "a recursive lookup leaves the wrappers' footprint unknown"
+    (List.for_all (fun name -> match Data_footprint.footprint tb name with
+       | Data_footprint.Unknown _ -> true | Data_footprint.Known _ -> false) ["wrapper"; "outer"]);
+  check "the bounded part keeps the leaf's wire over the base"
+    (List.exists (fun (t : Code_layout.term) -> t.Code_layout.tlo = Var "b") (Data_footprint.bounded_part tb "outer"));
+  let has_bound name = List.mem (Add (Var "b", Lit 1), Var "top") (Site_facts.facts_of name) in
+  Site_facts.compute layout good;
+  check "the bounded part proposes the base bound, proved at the program's site" (has_bound "outer");
+  check "the bound reaches the wrapper one round later" (has_bound "wrapper");
+  Site_facts.compute layout (source "  outer(top) @ id()\n");
+  check "a site past the bound proves no base bound" (not (has_bound "outer") && not (has_bound "wrapper"));
+  print_endline "multi-code bounded parts: an unknown recursive lookup leaves the bounded leaf's base bound proposed and proved; past-bound control"
+
 (* Retention retries repeat resolution/allocation, but reuse layout selection.  The
    uncached entry point below is the same implementation, not a second evaluator. *)
 let () =

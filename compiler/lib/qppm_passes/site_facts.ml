@@ -75,13 +75,21 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
              transitive footprint only to propose candidates: its bounds and
              largest-trip equations are NOT added to the hypothesis context.
              [plain] removes those private largest-trip names using h-1;
-             the ordinary scope filter below still rejects any escaped name. *)
+             the ordinary scope filter below still rejects any escaped name.
+             One unbounded callee (a recursive lookup) makes the whole footprint
+             unknown; its bounded part (`Data_footprint.bounded_part`) still
+             proposes. *)
           let transitive = if accesses <> [] then [] else
-            match D.footprint tb g.gname with
-            | D.Unknown _ -> []
-            | D.Known terms -> List.filter_map (fun term ->
+            let bounded = D.bounded_part tb g.gname in
+            (if Sys.getenv_opt "FORMALRV_SITE_FACTS_TRACE" = Some g.gname then
+               match D.footprint tb g.gname with
+               | D.Unknown why -> Printf.eprintf
+                   "site-facts candidates: %s footprint unknown (%s); %d terms from its bounded part\n%!"
+                   g.gname why (List.length bounded)
+               | D.Known _ -> ());
+            List.filter_map (fun term ->
                 try Some (term.Code_layout.tlo, Code_layout.plain term)
-                with Refused _ -> None) terms in
+                with Refused _ -> None) bounded in
           let wires = List.map fst accesses @
             List.concat_map (fun (lo,hi) -> [lo;hi]) transitive in
           let endpoints = List.filter_map (fun (w, binders) ->
@@ -247,10 +255,11 @@ let compute (fs : Code_layout.t) (file : qppm_file) : unit =
   let before = ref [] in
   for _ = 1 to 3 do before := snapshot (); round fs file done;
   (* A bound proved in the last round may reach a callee one wrapper deeper (a range passed down
-     `pnReverseRound -> pnReverseHalfA -> pnReverseStep` to a cascade).  Continue only while a round
-     changes the table, at most three more; a table already stable after three rounds is unchanged. *)
+     `pnReverseRound -> pnReverseHalfA -> pnReverseStep` to a cascade, a base down the six wrappers of
+     Beverland's runway adder).  Continue only while a round changes the table, at most six more; a
+     table already stable after three rounds is unchanged. *)
   let extra = ref 0 in
-  while !extra < 3 && snapshot () <> !before do
+  while !extra < 6 && snapshot () <> !before do
     before := snapshot (); round fs file; incr extra
   done
 

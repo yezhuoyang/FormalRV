@@ -1080,3 +1080,62 @@ closed argument at the point with bare `subst_idx` in `call_facts`.
 `.stdout.log`, `.trace.log`) in the existing scratch directory retain commands,
 hashes and refusals. Pinnacle's focused diagnostics ran concurrently; timings
 are diagnostic. Completion remains **37.5% (3/8), change 0 percentage points**.
+
+
+### Base facts through the runway wrappers (19 October 2026)
+
+`BeverlandScalarRangeTwoQubit13` repeats `BeverlandIfLtSubstTwoQubit13` on the
+committed `61c4f23c` driver (`940e6d4b...`), which has the scalar caller-range
+candidates and continues inference while facts change. It exits 1 after
+96.17 seconds (893,599,744 bytes peak private memory) with the same `cuccaroMAJ`
+refusal, so neither change reaches this boundary. Inference traces
+(`FORMALRV_SITE_FACTS_TRACE`) then follow `outBase` down the runway path:
+`bvRecycled -> gMultiplicationRwLoaded__...outBase_e2d32bf... ->
+gMultiplyAddRwLoaded__... -> gLaRwAtLoaded__... -> gLaRunwayAt__... ->
+gRunwayAdd__qecParam56_ecde9b7 -> relocAdder__n_ecde9b7 -> relocMajChain__n_ecde9b7`.
+Every wrapper on it calls only other gadgets, and the recursive lookup
+`unaryQROMSegCoh__...` below them ("changes its placement or arguments") makes
+each whole footprint unknown. A call-only wrapper with an unknown footprint got
+no candidate at all, so the bound
+`outBase + (2048+cm) + 1 <= ctrl + 1` was never proposed. The source contract
+does imply it: `outBase + bits + cm <= addBase`,
+`addBase + bits + cm + 1 <= addrZone`,
+`addrZone + zoneStride(wExp, wMul) <= expWire` and `expWire + wExp <= ctrl`.
+The gadgets name their formals after these parameters, so the contract reaches
+them only through call-site facts.
+
+`compiler/lib/qppm_passes/data_footprint.ml` gains `bounded_part`, documented
+as a proposal-only subset: the footprint when it is known, otherwise the bounded
+wires and the callees' bounded parts instantiated at each call, skipping an
+unbounded wire, a recursive call and an unknown part. `footprint` and placement
+are unchanged. `Site_facts` proposes a call-only wrapper's candidates from it,
+and every candidate is still proved at every reachable site. The extra inference
+rounds now go to at most six beyond the first three, still only while a round
+changes the table; facts move one wrapper per round and this chain is seven
+deep. A new `multicode_layout` block (an unknown recursive lookup beside a
+bounded leaf, under a call-only chain) fails on the `61c4f23c` inference and
+passes now, with a past-bound control. The whole suite and `cell_decode`,
+`family_extents`, `merge_phase`, `multicode_sys`, `synth_multicode`,
+`fuse_fanout_chain`, `nat_inequality`, `reset_read_check`, `surgery_semantics`,
+`transfer_protocol`, `split_residues` and `qppm_specialize` pass; `stream_z`
+fails with its pre-existing message. All ten duplication categories pass.
+
+`BeverlandBoundedPartTwoQubit13` (same command and inputs; driver
+`5679801aca12daf5ae3d5eb81d04db6bbc3ce9d502d9c7ad116c48a381312e1e`, unchanged
+after the run) exits naturally with **exit 1 after 420.83 wall seconds**,
+389.31 sampled CPU seconds and 2,195,546,112 bytes peak private memory, below
+the 1,800-second / 4-GiB caps; two other compiles ran concurrently. Inference
+takes 8 rounds and 308.78 CPU seconds (185.05 in an uncontended run with the
+same 21.58 G words allocated), against 20.39 before. Facts now reach the
+whole chain (70, 52, 46, 50, 13, 13 facts down to `relocAdder__n_ecde9b7`), and
+the `cuccaroMAJ` placement refusal is gone. The next refusal is in
+`geCopyFoldedWindow__qecParam47_ecde9b7`, reached through `gLaRwAtLoaded__...`:
+
+> cannot establish a single code family for wire `addrBase + qecSpecial40 - k*wMul`
+
+The offset `v - k*wMul` lies in `[0, wMul)` by the loop bounds, but `k*wMul` is
+nonlinear while `wMul` is symbolic, and the formal `wMul` shadows the contract's
+`wMul = 5`. `PublicKnown.inputs` fixes `bits=2048, g=7, wExp=5, wMul=5`, so the
+existing `--specialize wExp=5 --specialize wMul=5` is the next run, under way at
+this checkpoint. No QEC, System or VM output. Completion remains
+**37.5% (3/8), change 0 percentage points**.

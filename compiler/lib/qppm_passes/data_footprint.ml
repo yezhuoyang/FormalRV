@@ -91,12 +91,13 @@ let instantiate ~formals ~actuals ~off ~binders (t : Code_layout.term) =
 
 type table =
   { gadgets : (string, gadget) Hashtbl.t
-  ; memo : (string, footprint) Hashtbl.t }
+  ; memo : (string, footprint) Hashtbl.t
+  ; bounded : (string, Code_layout.term list) Hashtbl.t }
 
 let table (gs : gadget list) =
   let gadgets = Hashtbl.create 16 in
   List.iter (fun g -> Hashtbl.replace gadgets g.gname g) gs;
-  { gadgets; memo = Hashtbl.create 16 }
+  { gadgets; memo = Hashtbl.create 16; bounded = Hashtbl.create 16 }
 
 let rec footprint ?(stack = []) (tb : table) (name : string) : footprint =
   match Hashtbl.find_opt tb.memo name with
@@ -155,6 +156,41 @@ let instantiate_raw ~formals ~actuals ~off (t : Code_layout.term) =
   let sub e = fold (subst_idx env e) in
   { Code_layout.tlo = fold (Add (off, sub t.tlo)); thi = fold (Add (off, sub t.thi))
   ; eqs = List.map (fun (v, h) -> v, sub h) t.eqs }
+
+(** The bounded part of a gadget's footprint, for PROPOSING call-site facts only (`Site_facts`): the
+    footprint itself when it is known; otherwise the terms of the gadget's bounded wires and of its
+    callees' bounded parts, each instantiated at its call, skipping an unbounded wire, a recursive call
+    and an unknown part (one recursive lookup below a wrapper makes its whole footprint unknown).  It is
+    a subset of the data the gadget touches, never a placement or a bound on it. *)
+let rec bounded_part ?(stack = []) (tb : table) (name : string) : Code_layout.term list =
+  match footprint tb name with
+  | Known ts -> ts
+  | Unknown _ ->
+  match Hashtbl.find_opt tb.bounded name, Hashtbl.find_opt tb.gadgets name with
+  | Some ts, _ -> ts
+  | None, None -> []
+  | None, Some g ->
+      let terms = Hashtbl.create 64 and order = ref [] in
+      let add t = if not (Hashtbl.mem terms t) && Hashtbl.length terms < limit then begin
+          Hashtbl.add terms t (); order := t :: !order end in
+      List.iter (function
+        | Opaque _ -> ()
+        | Access (w, binders) ->
+            (match (try Code_layout.term_of ~binders w with Refused _ | Code_layout.Invalid _ -> None) with
+             | Some t -> add t | None -> ())
+        | Site (h, actuals, off, binders) when h <> name && not (List.mem h stack) ->
+            (match Hashtbl.find_opt tb.gadgets h with
+             | Some callee when List.length callee.gparams = List.length actuals ->
+                 List.iter (fun t ->
+                   match (try instantiate ~formals:callee.gparams ~actuals ~off ~binders t
+                          with Refused _ | Code_layout.Invalid _ -> None) with
+                   | Some t -> add t | None -> ())
+                   (bounded_part ~stack:(name :: stack) tb h)
+             | _ -> ())
+        | Site _ -> ()) (events (Lower_desugar.desugar g.gbody));
+      let ts = List.rev !order in
+      Hashtbl.replace tb.bounded name ts;
+      ts
 
 (** The family that contains every term of a callee's footprint at a call site. *)
 let site_family (fs : Code_layout.t) ~callee ~formals (ts : Code_layout.term list) ~actuals ~off
