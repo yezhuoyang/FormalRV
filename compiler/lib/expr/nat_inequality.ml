@@ -372,7 +372,7 @@ let case_budget = 128
     bound under facts (family membership). [finite] additionally permits early proved-monus
     selection, existing exact linear certificates and a small exhaustive scalar check; call-site bound inference opts in,
     ordinary footprint search retains its original order. *)
-let le ?(hyps=[]) ?(monus=false) ?(finite=false) left right =
+let rec le ?(hyps=[]) ?(monus=false) ?(finite=false) left right =
   if (try le_core ~hyps ~wide:monus ~certificates:finite left right with Refused _ -> false) then true else
   let cases = ref case_budget in
   let selector_syntax=FoldMemo.create 32 in
@@ -436,8 +436,13 @@ let le ?(hyps=[]) ?(monus=false) ?(finite=false) left right =
             an arbitrary address under the impossible positive-quotient arm.
             Reuse the current facts and core; ordinary search keeps its order. *)
          let never = finite && not always && (match br.positive with
-           | Some (b, a) -> (try le_core ~hyps ~wide:monus ~certificates:finite
-               (Add(a,Lit 1)) b with Refused _ -> false)
+           | Some (b, a) ->
+               (try le_core ~hyps ~wide:monus ~certificates:finite
+                  (Add(a,Lit 1)) b with Refused _ -> false) ||
+               (* a monus inside the arm's condition (`mx + (my - 1)` under `1 <= my`) is
+                  decided only by casing it: one full search, without enumeration, so this
+                  check is not re-entered *)
+               (monus && le ~hyps ~monus:true (Add(a,Lit 1)) b)
            | None -> false) in
          if never then case br.else_
          else case br.then_ && (br.settled || always || case br.else_)) in

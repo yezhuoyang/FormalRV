@@ -490,6 +490,30 @@ on the `ce2af038` prover and pass now. The `pnLoop1` and release selectors, the
 layout suites (`stream_z` keeps its pre-existing failure) and all ten duplication
 categories pass. Completion remains **37.5% (3/8), change 0 percentage points**.
 
+### All program-body operands resolve (19 October 2026)
+
+Rather than wait for one production refusal per run, a temporary probe applied
+the production per-wire resolution (`Code_layout.resolve` under the entry
+wrapper's actual contract facts) to all 56 program-body accesses of the prepared
+source. After `cbe4f3fe`, 52 resolve and 4 fail, all in the selector's own-index
+arm: `t = mx + my - 1` and `t = mx + my - 1 - v`, `v in [1, my)`, which is below
+`m` (contract `mx + my = m`, `1 <= my`), so the quotient is 0 and the wire is `t`,
+in Memory. Each sub-goal proves alone; the bracket's impossible positive arm
+was not ruled out because that check used only the linear core, which does not
+case the monus `my - 1`. In finite mode the check now retries once with the
+full search (monus cased, no enumeration, so it does not re-enter itself). All
+56 accesses then resolve, at unchanged sweep cost (74.3 against 76.4 CPU
+seconds).
+
+The `qecEntryContract0` branch of `--pinnacle-selector` now also requires every
+program-body operand to resolve. A `nat_inequality` case of the own-index shape
+proves the bound and, without `1 <= my`, refuses it; it fails on the `cbe4f3fe`
+prover. The `pnLoop1` and release selectors, the layout suites (`stream_z` keeps
+its pre-existing failure) and all ten duplication categories pass. The
+production retry from `cbe4f3fe`, which lacked this change, was stopped by the
+assistant after 20 minutes so the retry could start from this commit; it is not
+a compiler result. Completion remains **37.5% (3/8), change 0 percentage points**.
+
 ### Historical production run after exact floor constants (19 October 2026)
 
 The whole-source banked compiler launched from **`69ad040a`**, using the

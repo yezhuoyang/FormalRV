@@ -433,6 +433,17 @@ let () =
     (not (Nat_inequality.le ~finite:true (Mod (Add (Mul (Lit 2, iv), Lit 1), Lit 3)) (Lit 1)));
   require "the ordinary policy does not use these rules"
     (not (Nat_inequality.le (Mod (t3, Lit 3)) (Lit 1)));
+  (* the selector's own-index arm: t = mx + (my - 1) < m under mx + my = m and 1 <= my, so the
+     quotient bracket's positive arm is impossible; ruling it out needs the monus cased *)
+  let mxv = Var "mx" and myv = Var "my" and mv = Var "m" in
+  let ti = Add (mxv, Sub (myv, Lit 1)) in
+  let qi = Div (ti, mv) in
+  let own = Add (Mul (Sub (Lit 1, qi), ti), Mul (qi, Var "pnD")) in
+  let own_hyps = [ Add (mxv, myv), mv; mv, Add (mxv, myv); Lit 1, mxv; Lit 1, myv ] in
+  require "the own-index arm of the selector stays below m"
+    (Nat_inequality.le ~hyps:own_hyps ~monus:true ~finite:true (Add (own, Lit 1)) mv);
+  require "without 1 <= my the own-index arm is not proved below m"
+    (not (Nat_inequality.le ~hyps:(List.filteri (fun k _ -> k <> 3) own_hyps) ~monus:true ~finite:true (Add (own, Lit 1)) mv));
   (* soundness of the finite-policy rules: every accepted fact holds at all assignments *)
   let mod_atoms = [ Lit 0; Lit 1; x; y; Mod (Add (Mul (Lit 3, x), Lit 1), Lit 3); Mod (x, Lit 3); Div (Add (Mul (Lit 3, x), Lit 2), Lit 3);
                     Mul (Sub (Lit 1, Mod (Add (Mul (Lit 2, x), Lit 2), Lit 2)), y); Mul (Mod (x, Lit 2), y) ] in

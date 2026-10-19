@@ -313,7 +313,17 @@ let () =
           Code_layout.with_facts [] (fun () ->
             rejected "gradient-register operand cannot invent missing geometry"
               (fun () -> ignore (Code_layout.resolve banks ~binders wire)))) candidates;
-        Printf.printf "Gradient-register operands resolved; short-bank and missing-geometry controls refused. No complete-program QEC/System/VM verdict.\n%!";
+        (* every program-body operand resolves under the actual contract (the own-index arm of the
+           same selector, `t = mx + my - 1 - v`, lies in Memory) *)
+        let unresolved = List.filter_map (function
+          | Data_footprint.Access (w, binders) ->
+              (match Code_layout.with_facts actual (fun () -> Code_layout.resolve banks ~binders w) with
+               | _ -> None
+               | exception (Code_layout.Invalid m) -> Some m)
+          | _ -> None) (Data_footprint.events (Lower_desugar.desugar g.gbody)) in
+        Printf.printf "Program-body operands unresolved: %d\n%!" (List.length unresolved);
+        check "every program-body operand resolves" (unresolved = []);
+        Printf.printf "Gradient-register and all program-body operands resolved; short-bank and missing-geometry controls refused. No complete-program QEC/System/VM verdict.\n%!";
         exit 0
       end;
       if origin = "powerProductRelease" then begin
