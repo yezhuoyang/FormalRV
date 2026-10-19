@@ -109,8 +109,9 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
             with Refused _ | Match_failure _ -> None) endpoints) in
           let bases e = List.filter (fun p -> additive p e) g.gparams in
           let singles = List.sort_uniq compare (List.concat_map bases wires) in
-          (* A formal that is no wire base but scales one (`pnR + k*w3` in a call's actuals) is bounded by
-             the range its callers pass: `k + 1 <= W3b`.  Proposed, for an actual that is a sum or difference
+          (* A formal that is no wire base but scales one (`pnR + k*w3` in a call's actuals), or that the
+             gadget passes on to a callee (`j` of `pnReverseRound`), is bounded by the range its callers
+             pass: `k + 1 <= W3b`.  Proposed, for an actual that is a sum or difference
              of names and literals over a caller binder (`k`, `W3a-1-x`), from that binder's globals-only
              upper bound and from the actual's leading minuend; or from the caller's previous-round bound on
              a formal it passes on.  Like every candidate, proved at EVERY site below. *)
@@ -126,7 +127,8 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
             let rec minuend = function Sub (x, _) -> minuend x | e -> e in
             let actuals_here = List.concat_map (function D.Site (_, args, _, _) -> args | _ -> []) own_events in
             let scaled = List.filter (fun p -> not (List.mem p singles) &&
-                List.exists (fun e -> names_in p e && not (additive p e)) (actuals_here @ wires)) g.gparams in
+                (List.exists (names_in p) actuals_here ||
+                 List.exists (fun e -> names_in p e && not (additive p e)) wires)) g.gparams in
             let global h = match names h with
               | Some ns -> if List.for_all (fun name -> List.mem name file.params && not (List.mem name g.gparams)) ns
                   then Some ns else None

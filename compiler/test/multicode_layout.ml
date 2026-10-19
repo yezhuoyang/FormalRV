@@ -1303,13 +1303,13 @@ let () =
   let families result = List.sort_uniq compare (List.concat_map (fun (g : Qec_ast.gadget) ->
     if g.gname <> "cascade" then [] else List.map (fun (f : Qec_ast.lfactor) -> f.lfam)
       (List.concat_map Qec_operand_families.factors (statements g.gbody))) result.Rules1.file.gadgets) in
-  let good = source "gadget mid(k):\n  step(k) @ id()\ngadget half(j):\n  step(j) @ id()\ngadget revRound(j):\n  half(j) @ id()\n"
+  let good = source "gadget mid(k):\n  step(k) @ id()\ngadget half(j):\n  step(j) @ id()\ngadget revRound(j):\n  measure Z data[top-1] -> c[0]\n  half(j) @ id()\n"
     ("  for 0 <= k < W3b:\n    step(k) @ id()\n  for 0 <= x < W3b:\n    step(W3b-1-x) @ id()\n  for 0 <= k < W3b:\n    mid(k) @ id()\n"
      ^ "  for 0 <= x < W3b-2:\n    revRound(W3b-1-x) @ id()\n") in
   Site_facts.compute layout good;
   check ("the wrapper proves " ^ ranged ^ " at forward, reverse and passed-on sites") (has_range "step");
   check ("a passed-on formal proves " ^ ranged ^ " from its own loop") (has_range "mid");
-  check ("a reversed actual proves " ^ ranged ^ " from its leading minuend, past a shorter loop") (has_range ~formal:"j" "revRound");
+  check ("a reversed actual proves " ^ ranged ^ " from its leading minuend, past a shorter loop, for a formal only passed on by a gadget with wires of its own") (has_range ~formal:"j" "revRound");
   check ("the reversed range is passed down one wrapper per round") (has_range ~formal:"j" "half");
   check "the cascade endpoint is proved inside its register at every site"
     (List.exists (fun (_, hi) -> hi = fold (Add (Var "pnR", Var "ell"))) (Site_facts.facts_of "cascade"));

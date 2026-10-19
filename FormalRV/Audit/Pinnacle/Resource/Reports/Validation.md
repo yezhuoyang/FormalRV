@@ -370,8 +370,8 @@ caller requires every other unshifted call site to be proved inside the family
 by the ordinary footprint policy (no finite enumeration). A probe of a topology
 where `step` is also called from a call-only chain shows such a refusal, and it
 is identical under the unchanged inference. Facts can therefore expose that
-pre-existing strictness elsewhere; only the production run below can show
-whether the actual program meets it.
+pre-existing strictness elsewhere; the production result below does not meet
+it.
 
 Source SHA256: inference
 `ceea39679a3c5d8cf1e4a4c4c00295382be5c2abd5352bc7d40dfa1048f046f0`, tests
@@ -382,6 +382,42 @@ both from the private build directory `_build_audit_pinnacle_20261019`.
 Scratch receipts: `PinnacleCascadeFootprint` and `ScalarRange_*.log`. These are
 focused results, not banked QEC admission. Completion remains
 **37.5% (3/8), change 0 percentage points**.
+
+### Production result with caller ranges, and passed-on formals (19 October 2026)
+
+`PinnacleScalarRangeBanked254` runs the handoff command unchanged (same
+canonical QPPM, catalog, layout and options) on the `61c4f23c` driver
+`940e6d4b60c0c31456135cd5bc6bdb83bc51177019f7c382e35e00f147950002`, unchanged
+before and after; the output prefix is new and the caps stay 10,800 seconds /
+4 GiB. It exits naturally with **exit 1 after 6,222.27 wall seconds**, 5,885.64
+sampled CPU seconds and 2,617,020,416 bytes peak private memory; Beverland
+compiles ran concurrently, so timings are diagnostic. Clone families take
+1,306.11 CPU seconds, call-site inference 743.88 (three rounds; the table was
+already stable) and gadget selection 2,335.73. There is no QEC, System or VM
+output.
+
+The `cxCascade__tBase_e7f9684` refusal is gone: that clone now has 7 facts at
+every round after the first. The first refusal moves to its sibling:
+
+`program -> qecEntryContract0 -> pnAllPrimes -> pnPrimeStep -> pnResidueForward
+-> pnForwardStep -> cxCascade__tBase_e54dd25`: cannot establish a single code
+family for `cBase + qecSpecial155`.
+
+This is the `j` cascade (`cBase = pnD + j*w3`). `pnForwardStep` has both forward
+ranges (2 facts), but `pnReverseStep` has only `k` (1 fact) and `pnReverseRound`
+none. `pnReverseRound` has wires of its own and passes `j` on unchanged to
+`pnReverseHalfA/B`; it uses `j` scaled only in a record index, so the candidate
+filter (a formal scaled in a wire or call actual) never proposed its range
+`j + 1 <= W3a`, from the actual `W3a-1-x` of `pnReverseRounds`.
+
+The filter now also admits a formal the gadget passes on in any call actual;
+proposals still need a sum-or-difference actual over a caller binder, or a
+caller fact, and are proved at every site. The regression's reversed chain now
+starts at a gadget with a wire of its own, as `pnReverseRound` does: it fails on
+the `827e9914` inference at its first range check and passes with the change.
+The layout suites pass as before (`stream_z` keeps its pre-existing failure);
+all ten duplication categories pass. The production retry follows. Completion
+remains **37.5% (3/8), change 0 percentage points**.
 
 ### Historical production run after exact floor constants (19 October 2026)
 
