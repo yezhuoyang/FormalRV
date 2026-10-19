@@ -5,7 +5,7 @@ module C = Pinnacle_code
 let require label ok=if not ok then failwith label
 let rejects label f=require label (try f();false with Invalid_argument _->true)
 let () =
-  let distances=if Array.exists((=)"--jones-only")Sys.argv then []
+  let distances=if Array.exists(fun arg->arg="--jones-only" || arg="--two-slot-providers")Sys.argv then []
     else if Array.exists((=)"--full")Sys.argv then [10;16;24] else [10] in
   List.iter(fun distance->
     let c=Pinnacle.code distance in
@@ -130,6 +130,80 @@ let () =
         (MeasP([{qubit=Gexpr.Lit 4;kind=Z;reg=Q;sel=None};
           {qubit=Gexpr.Lit 7;kind=Z;reg=Anc;sel=None}],{creg=C;cidx=Gexpr.Lit 0}))));
     Printf.printf "GB%d packed adjacent blocks and parsed MeasP -> physical placement/record adapter passed\n%!" c.n)distances
+
+let () =
+  match Array.to_list Sys.argv |> List.find_index ((=)"--two-slot-providers") with
+  | None->()
+  | Some at->
+    if at+1>=Array.length Sys.argv then invalid_arg "--two-slot-providers needs the actual Pinnacle QPPM source";
+    let source=Artifact_io.read_file Sys.argv.(at+1) in
+    let file=Qppm_parse.parse_file source in
+    let cascade=match Qppm_ast.find_gadget file "cxCascade" with
+      | Some g->g | None->failwith "actual source has no cxCascade" in
+    let frontier=P.measurement_frontier {file with gadgets=[cascade];prog_body=None} in
+    let products=List.filter_map(fun(site:P.measurement_site)->
+      match site.factors with
+      | [a;b] when a.reg=Qppm_ast.Q && b.reg=Qppm_ast.Anc && a.sel=None && b.sel=None ->
+          Some(site,a.kind,b.kind)
+      | _->None)frontier.measurements in
+    require "actual cxCascade has exactly the positive ZZ and XZ two-factor product shapes"
+      (List.map(fun(_,a,b)->a,b)products=[Qppm_ast.Z,Qppm_ast.Z;Qppm_ast.X,Qppm_ast.Z]);
+    let family=Pinnacle.code 16 in
+    let code=P.packed_code ~blocks:1 family in
+    let refused label f=require label (try f();false with Qec_surgery_certificate.Invalid _->true) in
+    List.iteri(fun index ((site:P.measurement_site),la,ra)->
+      (* These labels exercise two declared seed rows, including the opposite
+         logical sector. They are not a placement of the source's symbolic
+         operands or an assertion about physical family adjacency. *)
+      let li=if index=0 then 0 else code.k/2 and ri=code.k-1 in
+      let name=Printf.sprintf "PinnacleGB254Pair%s%s" (Qppm_ast.pkind_pretty la) (Qppm_ast.pkind_pretty ra) in
+      let window,g=P.declared_seed_pair_provider ~name family ~left:(la,li) ~right:(ra,ri) in
+      let open Qec_ast in
+      let parts=window.Surgery_generator.parts and system=window.bsystem in
+      require "two-slot provider retains two original-code parts"
+        (List.length parts=2 && List.for_all(fun p->p.pcode=code.name)parts);
+      require "GB254 matching retains all part edges and global cycles"
+        (system.sbridges=16 && List.length g.edges=72 && List.length g.gauge_checks=41 &&
+         List.length g.parent_checks=508 && List.length g.vertex_checks=32);
+      require "two slots measure their joint positive product"
+        (List.filter_map(function SrProduct(j,refs)->Some(j,refs)|_->None)system.srows=[0,[0,0;1,0]]);
+      require "serialized bridge incidence is the existing perfect matching"
+        (List.filter_map(function SrBridge(b,sites)->Some(b,sites)|_->None)system.srows=
+          List.init 16(fun v->v,[0,v;1,v]));
+      let declarations=List.map(fun p->SPart p)parts @ [SSystem system] in
+      let catalog=C.checked_catalog ~surgery:declarations [code] in
+      let codes,reread=Qec_text_input.parse_catalog catalog in
+      require "two-slot catalog roundtrip retains original code, slots, products and masks"
+        (codes=[code] && reread=declarations);
+      let views=List.map(fun p->p.pname,Qec_surgery_certificate.check_part codes p)parts in
+      ignore(Qec_surgery_certificate.check_system views system);
+      refused "without bridges the joint provider incorrectly measures both halves" (fun()->
+        ignore(Qec_surgery_certificate.check_system views {system with sbridges=0;
+          srows=List.filter(function SrBridge _|SrBy _->false|_->true)system.srows}));
+      refused "duplicate bridge endpoint is rejected" (fun()->
+        ignore(Qec_surgery_certificate.check_system views {system with srows=List.map(function
+          | SrBridge(0,sites)->SrBridge(0,List.hd sites::sites) | row->row)system.srows}));
+      let frame_row=List.find(function SrBy(_,bits)->List.exists(function SbBridge _->true|_->false)bits|_->false)system.srows in
+      let damaged=match frame_row with
+        | SrBy(ops,bits)->
+          let removed=ref false in
+          SrBy(ops,List.filter(fun bit->match bit with
+            | SbBridge _ when not !removed->removed:=true;false | _->true)bits)
+        | _->assert false in
+      refused "corrupted cross-slot bridge readout mask is rejected" (fun()->
+        ignore(Qec_surgery_certificate.check_system views {system with
+          srows=List.map(fun row->if row=frame_row then damaged else row)system.srows}));
+      refused "cross-slot logical frame coverage is required" (fun()->
+        ignore(Qec_surgery_certificate.check_system views {system with
+          srows=List.filter(function SrBy _->false|_->true)system.srows}));
+      refused "catalog construction does not enable the unsupported two-slot cycle protocol" (fun()->
+        ignore(Qec_surgery_certificate.select_graph_protocol ~codes ~parts ~system
+          ~check_rows:(List.length g.parent_checks+List.length g.vertex_checks+List.length g.gauge_checks) ()));
+      Printf.printf "GB254 source cxCascade product %s%s, outcome %s[%s]: two declared slots, 16 matching bridges, 41 global cycles; catalog algebra/readback and corruption controls passed. No source placement or two-slot System admission.\n%!"
+        (Qppm_ast.pkind_pretty la) (Qppm_ast.pkind_pretty ra)
+        (Qppm_ast.creg_pretty site.destination.creg) (Prog.pretty site.destination.cidx))products;
+    Printf.printf "Actual source joined MD5 %s; source operands/loops were inspected, not grounded or compiled by this catalog test.\n%!"
+      (Digest.to_hex(Digest.string source))
 
 let () =
   let open Qppm_ast in

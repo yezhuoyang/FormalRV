@@ -264,6 +264,60 @@ let declared_seed_catalog ?blocks family =
   let text=C.checked_catalog ~surgery:declarations blocks in
   text,providers
 
+(* Two distinct slots of the same published code, each carrying one exact
+   positive seed row. The packed graph is only an algebra view: the serialized
+   catalog keeps the two original code slots and does not supply placement or
+   adjacency. Its matching edges are the existing paper construction, not the
+   generic system generator's choice of bridges. The multi-slot cycle protocol
+   still needs separate production admission and lowering support. These SrBy
+   witnesses span the full packed centralizer and overlap the parts' PrBy rows;
+   executing both collections in the legacy split path is not evidence for the
+   graph recovery. This builder is not added to the ordinary provider catalog. *)
+let declared_seed_pair_provider ~name family ~left:(la,li) ~right:(ra,ri) =
+  let open Qec_ast in
+  let lw,lg=declared_seed_provider ~name:(name^"Slot0") family ~axis:la ~logical:li
+  and rw,rg=declared_seed_provider ~name:(name^"Slot1") family ~axis:ra ~logical:ri in
+  let code=lg.code and width=Array.length lg.vertices in
+  if rg.code<>code || Array.length rg.vertices<>width then
+    invalid_arg "Pinnacle seed pair needs equal-width parts of the same code";
+  let t=make_packed ~blocks:2 family
+    {Code.negative=false;sites=[li,A.code_pauli la;code.k+ri,A.code_pauli ra]} in
+  check t;
+  let g=t.gadget and le=List.length lg.edges and re=List.length rg.edges in
+  let matching=List.init width(fun v->v,width+v) in
+  if List.length t.components<>2 ||
+     g.vertices<>Array.append lg.vertices (Array.map ((+)code.n) rg.vertices) ||
+     g.edges<>lg.edges @ List.map(fun(a,b)->width+a,width+b)rg.edges @ matching then
+    invalid_arg "Pinnacle seed pair differs from the checked two-component matching";
+  let frame=C.split_frame g in
+  C.check_split_frame g frame;
+  let bys=List.map2(fun row mask->
+    let physical=oper_of_pauli g.code.n row in
+    let ops=List.init 2(fun slot->
+      let local={physical with sites=List.filter_map(fun(q,p)->
+        if q/code.n=slot then Some(q mod code.n,p) else None)physical.sites} in
+      let coordinates=C.logical_coordinates code local in
+      List.init (2*code.k) Fun.id |> List.filter_map(fun j->
+        if coordinates land (1 lsl j)=0 then None else
+        Some(slot,(if j<code.k then Qppm_ast.X else Qppm_ast.Z),j mod code.k)))
+      |> List.concat in
+    let bits=List.map(fun edge->
+      if edge<le then SbAnc(0,edge)
+      else if edge<le+re then SbAnc(1,edge-le)
+      else SbBridge(edge-le-re))mask in
+    SrBy(ops,bits))frame.preserved frame.readout_masks in
+  let parts=[lw.part;rw.part] in
+  let bsystem={sname=name^"Sys";smeasures=1;sbridges=width;sfamily=None;
+    srows=[SrSlot(0,1,lw.part.pname);SrSlot(1,2,rw.part.pname);
+      SrProduct(0,[0,0;1,0])] @
+      List.init width(fun v->SrBridge(v,[0,v;1,v])) @ bys} in
+  let views=List.map(fun p->p.pname,Qec_surgery_certificate.check_part [code] p)parts in
+  ignore(Qec_surgery_certificate.check_system views bsystem);
+  (* Reuse the ordinary serializer and declarations reader; never publish the
+     packed algebra code as a replacement for the two participating slots. *)
+  ignore(C.checked_catalog ~surgery:(List.map(fun p->SPart p)parts @ [SSystem bsystem]) [code]);
+  ({Surgery_generator.parts;bsystem},g)
+
 let measurement ~name ~rounds t =
   check t;
   let unit_=C.seed_measurement ~name ~rounds t.gadget in

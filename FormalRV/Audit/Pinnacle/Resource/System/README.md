@@ -174,12 +174,33 @@ The symbolic-quotient change uses the existing natural-index checker and
 requires proved positive-divisor and numerator bounds before substitution.
 Overall completion remains **37.5% (3/8), change 0 points**.
 
-## Proposed two-slot graph integration (not implemented)
+## Two-slot catalog and pending graph integration
 
-The next production graph extension can reuse the current language. It needs
-coordinated changes to shared files claimed by other sessions; the earlier
-single-slot integration does not establish this extension. Completion remains
-**37.5% (3/8), change 0 percentage points**.
+The catalog construction below is implemented in the existing analysis code.
+Production graph admission and lowering still need coordinated changes to
+shared files claimed by other sessions. Completion remains **37.5% (3/8),
+change 0 percentage points**.
+
+`Pinnacle_pauli.declared_seed_pair_provider` reuses the checked seed parts,
+`make_packed`, split-frame masks and the existing catalog serializer. The
+serialized system keeps two original-code slots, one joint positive product
+and the published matching edges. The packed code is an internal algebra
+view; it supplies no physical placement or adjacency. Ordinary catalog output
+is unchanged.
+
+The focused `pinnacle_pauli_cases --two-slot-providers` run extracts the actual
+`cxCascade` ZZ/XZ measurement shapes through the shared program reader. Both
+GB254 catalog cases pass `check_part`, `check_system`, parser roundtrip and
+corrupted/missing bridge and frame controls in **3.4102703 seconds**. They have
+16 bridge edges, 72 total graph-edge ancillas and 41 global cycle checks:
+581 complete extraction rows including parent and vertex checks. The graph
+selector still refuses the unsupported two-slot cycle protocol, as required by
+the test. Receipts are `PinnacleSeedPair` in the existing audit scratch directory.
+
+System-level `SrBy` masks are parity certificates here. They overlap the parts'
+`PrBy` corrections; executing both legacy correction paths is not the physical
+graph recovery. The coordinated backend must recover once. These catalog
+results do not establish symbolic source placement, a schedule or a VM result.
 
 The first source witness is the actual `cxCascade` second measurement,
 `Z q[cBase+cStride*i] Z anc[3*i+1] -> m[6*i+2]`; its third measurement is
@@ -187,7 +208,7 @@ The first source witness is the actual `cxCascade` second measurement,
 preparations, outcomes and conditional corrections. The first measurement can
 span three slots and is outside this initial extension.
 
-1. Extend the existing seed catalog in
+1. **Implemented and tested independently:** extend the existing seed catalog in
    `compiler/analysis/system_sensitivity/pinnacle_pauli.ml` with an exact
    two-slot `SSystem`, one positive product and explicitly checked `SrBridge`
    edges. Reuse the checked seed parts and graph/readout-mask machinery.

@@ -44,7 +44,7 @@ the audit while leaving this coarse percentage unchanged.
 | Requirement | Evidence and remaining boundary |
 |---|---|
 | Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. The latest production inference retains three of the six required generic Jones Processing bounds; bank admission remains incomplete. |
-| Paper code families and physical measurements | The actual GB families and checked single-slot protocols are represented. The documented two-slot extension reuses existing declarations, but production matching, certificates and System lowering remain unimplemented. |
+| Paper code families and physical measurements | The actual GB families, checked single-slot protocols and two-slot seed-catalog algebra are represented. Two-slot production matching, cycle-complete admission and System lowering remain unimplemented. |
 | Contracts across stages | Readable requirements are carried; the reported rich-predicate projection gaps remain. Successful parsing does not establish complete contract transport. |
 | Whole architecture and resources | A complete paper layout, shared engine, maintained memory and machine services are not established. Existing helper fixtures do not demonstrate that every paper feature can yet pass the full compiler/VM chain. |
 
@@ -57,6 +57,30 @@ concrete input and contract obligations in milestone 5, remains the next test.
 
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
+
+### Independent two-slot seed catalog (18 October 2026)
+
+The existing analysis implementation now constructs a two-slot GB254 catalog
+from exact positive seed rows and the published matching topology. The actual
+`cxCascade` ZZ/XZ measurement shapes are extracted through the shared reader;
+test seed labels remain explicit component inputs, not a grounding of the
+source's symbolic operands. Existing part/system algebra, parser roundtrip and
+corrupted bridge/frame controls pass in **3.4102703 seconds**, with 92,176,384
+bytes peak working memory. The 180-second/2-GiB limits are not reached.
+
+Each tested graph has 16 matching bridges, 72 edge ancillas and 41 global cycle
+checks, for 581 parent/vertex/cycle extraction rows. The existing graph selector
+still rejects this unsupported two-slot cycle protocol. System readout masks
+overlap part correction masks; production recovery must replace those legacy
+correction paths and apply recovery once. No physical placement, adjacency,
+two-slot System execution or VM result is inferred. The ordinary exported
+catalog remains unchanged. See the [integration plan](../System/README.md#two-slot-catalog-and-pending-graph-integration).
+
+The separate analysis build/test ran while `PinnacleExactHalfBanked254` was in
+progress; its production executable hash stayed unchanged. These timings are
+diagnostic, not a controlled performance comparison. Receipts and source hashes
+are under `PinnacleSeedPair`, with commands in `DirectCompiler.log`.
+Completion remains **37.5% (3/8), change 0 percentage points**.
 
 ### Focused exact-division correction (18 October 2026)
 
