@@ -7,14 +7,14 @@
  "layer": "qppm",
  "label": "Gidney2025.qppm",
  "mode": "check",
- "source_revision": "9facfbfb0f401ecf3c2af39d148bbdf612b418d9",
+ "source_revision": "fd2b3ef8353ff6ab8569673de9d14990118b7701",
  "uncommitted_sources": [
   "compiler/analysis/system_sensitivity/dune",
   "compiler/analysis/system_sensitivity/pinnacle_code.ml",
   "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
   "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
  ],
- "producing_executable_md5": "8cb44288ead1b62553b1d2314f7876fe",
+ "producing_executable_md5": "f88286ce41ec381c1a9d1ac4feff6e62",
  "artifacts": [
   {
    "path": "FormalRV/Audit/Gidney2025/Gidney2025.qppm",
@@ -265,9 +265,9 @@
  ],
  "certificate": {
   "file": "compiler/_scratch/hrs-2026-10-19/cert/Gidney2025.qppm.cert (not installed: regenerate with export_hierarchy --hrs generate)",
-  "md5": "e32b6157e20239e03c0357bdef938583",
-  "unit_schedules": 2440,
-  "checked": 2440
+  "md5": "3a707bec7bdfe72082510437f5e0c6e3",
+  "unit_schedules": 491,
+  "checked": 491
  },
  "result": {
   "runtime": {
@@ -285,7 +285,7 @@
   }
  },
  "failures": [],
- "cpu_seconds": 55.672000000000004,
+ "cpu_seconds": 56.734,
  "detail": {
   "longest_path_ticks": 180005157892,
   "coverage": {
@@ -302,9 +302,9 @@
    "unit_forms": 130,
    "unit_instances": 4594,
    "unit_applications_computed": 12725,
-   "memo_hits": 10346,
-   "certificates_checked": 2440,
-   "certificates": 2440,
+   "memo_hits": 12295,
+   "certificates_checked": 491,
+   "certificates": 491,
    "longest_unit_alone_ticks": 12779,
    "unit_gadgets": [
     "accYSwapG",
@@ -341,9 +341,9 @@
   }
  },
  "generation": {
-  "producing_executable_md5": "8cb44288ead1b62553b1d2314f7876fe",
-  "cpu_seconds": 64.68799999999999,
-  "certificate_md5": "e32b6157e20239e03c0357bdef938583",
+  "producing_executable_md5": "f88286ce41ec381c1a9d1ac4feff6e62",
+  "cpu_seconds": 56.781000000000006,
+  "certificate_md5": "3a707bec7bdfe72082510437f5e0c6e3",
   "runtime": {
    "exact_ns": "180005157892000",
    "seconds": 180005.157892,

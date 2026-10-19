@@ -7,14 +7,14 @@
  "layer": "prog",
  "label": "Gidney2025.prog",
  "mode": "check",
- "source_revision": "a773f837f82faa495d0accd0330383a9fbd9b22d",
+ "source_revision": "fd2b3ef8353ff6ab8569673de9d14990118b7701",
  "uncommitted_sources": [
   "compiler/analysis/system_sensitivity/dune",
   "compiler/analysis/system_sensitivity/pinnacle_code.ml",
   "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
   "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
  ],
- "producing_executable_md5": "8cb44288ead1b62553b1d2314f7876fe",
+ "producing_executable_md5": "f88286ce41ec381c1a9d1ac4feff6e62",
  "artifacts": [
   {
    "path": "FormalRV/Audit/Gidney2025/Gidney2025.prog",
@@ -186,9 +186,9 @@
  ],
  "certificate": {
   "file": "compiler/_scratch/hrs-2026-10-19/cert/Gidney2025.prog.cert (not installed: regenerate with export_hierarchy --hrs generate)",
-  "md5": "aed0f9bcd4d5433d7ea05bfb99cbbea7",
-  "unit_schedules": 2193,
-  "checked": 2193
+  "md5": "47deae7e918d069ca4da7e9aebbb5f13",
+  "unit_schedules": 185,
+  "checked": 185
  },
  "result": {
   "runtime": {
@@ -217,9 +217,9 @@
    "unit_forms": 153,
    "unit_instances": 4455,
    "unit_applications_computed": 12544,
-   "memo_hits": 10741,
-   "certificates_checked": 2193,
-   "certificates": 2193,
+   "memo_hits": 12749,
+   "certificates_checked": 185,
+   "certificates": 185,
    "longest_unit_alone_ticks": 875,
    "unit_gadgets": [
     "accYSwapG",
@@ -244,9 +244,9 @@
   }
  },
  "generation": {
-  "producing_executable_md5": "8cb44288ead1b62553b1d2314f7876fe",
-  "cpu_seconds": 0.719,
-  "certificate_md5": "aed0f9bcd4d5433d7ea05bfb99cbbea7",
+  "producing_executable_md5": "f88286ce41ec381c1a9d1ac4feff6e62",
+  "cpu_seconds": 0.5,
+  "certificate_md5": "47deae7e918d069ca4da7e9aebbb5f13",
   "runtime": {
    "exact_ns": "13471868200000",
    "seconds": 13471.8682,

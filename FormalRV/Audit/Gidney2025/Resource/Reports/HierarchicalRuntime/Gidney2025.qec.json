@@ -7,14 +7,14 @@
  "layer": "qec",
  "label": "Gidney2025.qec",
  "mode": "check",
- "source_revision": "a773f837f82faa495d0accd0330383a9fbd9b22d",
+ "source_revision": "fd2b3ef8353ff6ab8569673de9d14990118b7701",
  "uncommitted_sources": [
   "compiler/analysis/system_sensitivity/dune",
   "compiler/analysis/system_sensitivity/pinnacle_code.ml",
   "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
   "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
  ],
- "producing_executable_md5": "8cb44288ead1b62553b1d2314f7876fe",
+ "producing_executable_md5": "f88286ce41ec381c1a9d1ac4feff6e62",
  "artifacts": [
   {
    "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/Gidney2025.qec",
@@ -218,9 +218,9 @@
  ],
  "certificate": {
   "file": "compiler/_scratch/hrs-2026-10-19/cert/Gidney2025.qec.cert (not installed: regenerate with export_hierarchy --hrs generate)",
-  "md5": "abf6e550c947aef65f67ce3c32eca013",
-  "unit_schedules": 893,
-  "checked": 893
+  "md5": "9815ef1aa5f8a0bdfa130c50e769bc0a",
+  "unit_schedules": 404,
+  "checked": 404
  },
  "result": {
   "runtime": {
@@ -238,7 +238,7 @@
   }
  },
  "failures": [],
- "cpu_seconds": 11.797,
+ "cpu_seconds": 15.469,
  "detail": {
   "longest_path_ticks": 220685566460,
   "coverage": {
@@ -254,9 +254,9 @@
    "unit_forms": 95,
    "unit_instances": 13679,
    "unit_applications_computed": 1655309,
-   "memo_hits": 1654416,
-   "certificates_checked": 893,
-   "certificates": 893,
+   "memo_hits": 1654905,
+   "certificates_checked": 404,
+   "certificates": 404,
    "longest_unit_alone_ticks": 12197,
    "unit_gadgets": [
     "accYSwapG",
@@ -283,9 +283,9 @@
   }
  },
  "generation": {
-  "producing_executable_md5": "8cb44288ead1b62553b1d2314f7876fe",
-  "cpu_seconds": 13.313,
-  "certificate_md5": "abf6e550c947aef65f67ce3c32eca013",
+  "producing_executable_md5": "f88286ce41ec381c1a9d1ac4feff6e62",
+  "cpu_seconds": 14.859,
+  "certificate_md5": "9815ef1aa5f8a0bdfa130c50e769bc0a",
   "runtime": {
    "exact_ns": "220685566460000",
    "seconds": 220685.56646,
