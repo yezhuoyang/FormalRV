@@ -190,9 +190,9 @@
  },
  {
   "session": "codex-audit-integration-20261018",
-  "lane": "Pinnacle closed-program compiler selection and two-paper run evidence",
-  "rule": "Exact-floor production retry capped at 3602.1542206 s after all six bank bounds and placement passed; no QEC. audit_capabilities owns the five closed-program compiler/doc files under this claim; root owns reports/registry. Shared backend coordination pending. Retain scratch/private build after previous cleanup rejection.",
-  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle, Beverland and QPPM-to-QEC entries only), compiler/lib/qppm_passes/{qppm_call_scope,data_footprint}.ml, compiler/bin/prepare_qec.ml, compiler/test/program_completeness.ml, docs/design/QPPM_TO_QEC_PASSES.md, docs/reference/SHOR_AUDIT_LITERATURE_2026-10-17.md",
+  "lane": "Pinnacle closed-program production retry and two-paper run evidence",
+  "rule": "Closed-program compiler change installed/pushed in 9487074f; code, tests and literature claims released. feedback_integration supervises the next production run with frozen binary/dependencies. Root owns reports/registry. Shared backend coordination pending. Retain scratch/private build after previous cleanup rejection.",
+  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle and Beverland entries only)",
   "since": "2026-10-18"
  }
 ]
