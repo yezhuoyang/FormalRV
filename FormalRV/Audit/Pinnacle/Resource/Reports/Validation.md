@@ -419,6 +419,42 @@ The layout suites pass as before (`stream_z` keeps its pre-existing failure);
 all ten duplication categories pass. The production retry follows. Completion
 remains **37.5% (3/8), change 0 percentage points**.
 
+### Reverse range in production; the release operand (19 October 2026)
+
+`PinnacleReverseRangeBanked254` runs the unchanged handoff command on the
+`b55ce66d` driver `efa6f3340df16c722939c7c4cb79273a3b5232cc6b3682bbe969336528a478bb`
+(unchanged after the run; receipt recorded at launch). It exits naturally with
+**exit 1 after 9,865.58 wall seconds**, 8,548.72 sampled CPU seconds and
+3,295,141,888 bytes peak private memory, under the 10,800-second / 4-GiB caps;
+Beverland compiled concurrently. Clone families take 1,651.53 CPU seconds,
+call-site inference **2,865.61** (up from 743.88: more candidates and rounds)
+and gadget selection 2,549.22. No QEC, System or VM output.
+
+Both cascade refusals are gone: no `pnAllPrimes` path refuses. The first refusal
+is now `program -> qecEntryContract0 -> pnTailPhase ->
+powerProductRelease__k_v4_qecParam6_e373bae_qecParam7_ed6a8f9`: no single family
+for `pnB + qecSpecial7 + 2^(3 - qecSpecial6)`. This is the `k = 4`, `ppBase = pnB`
+release copy; with `u < 4` and `1 <= v < 2^(3-u)` the wire is at most `pnB + 15`,
+and the contract gives `pnTop = pnB + D + 1` with `2^(w1 - w1//2) <= D` and
+`f + 3 <= D`, `24 <= f`. The bound holds; the prover did not find it.
+
+The existing focused `--pinnacle-selector` mode gains a release branch: it
+replays the actual preparation, extracts the one matching access (its binders
+`v in [1, 2^(3-u))`, `u in [0, 4)`) and proves it under the actual hook facts.
+It reproduces the failure in 9 seconds (upper bound false under both policies).
+The finite check of `Nat_inequality.le` enumerates a small binder only from a
+hypothesis `v <= literal`, while a loop gives the trip fact `u + 1 <= 4`. It now
+also reads `v + c <= hi` as `v <= hi - c`, the exact natural consequence; the
+lower bound must still be a hypothesis. With it the actual upper bound proves,
+`Code_layout.resolve` places the operand in Processing, and a bank ending at
+`pnB + 8` and an empty fact context both still refuse (23 seconds). A new
+`nat_inequality` case of the same shape proves `+ 1 <= 16`, refuses `<= 15`, and
+does not enumerate without the trip fact; it fails on the previous prover. The
+`nat_inequality`, `multicode_layout` and layout suites pass (`stream_z` keeps its
+pre-existing failure); all ten duplication categories pass. The wider
+enumeration can add inference time; the production retry follows with a
+14,400-second cap. Completion remains **37.5% (3/8), change 0 percentage points**.
+
 ### Historical production run after exact floor constants (19 October 2026)
 
 The whole-source banked compiler launched from **`69ad040a`**, using the

@@ -432,8 +432,13 @@ let le ?(hyps=[]) ?(monus=false) ?(finite=false) left right =
      Bounds come from this hypothesis context, and substitution respects Sum
      binders through the existing index substitution. No bound is guessed. *)
   (try finite && !cases > 0 &&
-   let intervals = List.filter_map (function
-     | Var name, Lit hi when hi >= 0 && (mentions name left || mentions name right) ->
+   (* An upper bound is `v <= hi`, or a loop's trip fact `v + c <= hi` (`v <= hi - c`). *)
+   let upper = function
+     | Var name, Lit hi -> Some (name, hi)
+     | (Add (Var name, Lit c) | Add (Lit c, Var name)), Lit hi when c >= 0 -> Some (name, hi - c)
+     | _ -> None in
+   let intervals = List.filter_map (fun bound -> match upper bound with
+     | Some (name, hi) when hi >= 0 && (mentions name left || mentions name right) ->
          let lows = List.filter_map (function
            | Lit lo, Var other when other=name && lo>=0 -> Some lo
            | _ -> None) hyps in
@@ -448,8 +453,9 @@ let le ?(hyps=[]) ?(monus=false) ?(finite=false) left right =
    match intervals with
    | [] -> false
    | (name,lo,hi)::_ ->
-       (* Both bounds are exact members of [hyps]; their maximum lower bound
-          is one of those members, so no additional proof search is needed. *)
+       (* The lower bound is a member of [hyps] (their maximum is one of them) and the
+          upper bound is one or the exact natural consequence `v <= hi - c` of one, so no
+          additional proof search is needed. *)
        List.for_all (fun value ->
          let sub e = let e=subst_idx [name,Lit value] e in
            try fold e with Refused _ -> e in

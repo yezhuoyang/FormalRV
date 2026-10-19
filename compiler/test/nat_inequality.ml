@@ -404,6 +404,18 @@ let () =
   require "a descending wire stays below top: a + w - (z + 1) + 1 <= top" (Nat_inequality.le ~hyps:dh ~monus:true desc top);
   require "without the link to top it is not proved"
     (not (Nat_inequality.le ~hyps:(List.filteri (fun k _ -> k < 2) dh) ~monus:true desc top));
+  (* Pinnacle's release operand: a loop's trip fact `u + 1 <= 4` bounds the small binder that the
+     finite check enumerates, so `v + 2^(3-u)` under `v + 1 <= 2^(3-u)` stays below 16, and not 15 *)
+  let uv = Var "u" and vv = Var "v" in
+  let pw = Pow (Lit 2, Sub (Lit 3, uv)) in
+  let trip = [ Lit 0, uv; Add (uv, Lit 1), Lit 4; Lit 1, vv; Add (vv, Lit 1), pw ] in
+  require "a trip fact u + 1 <= 4 bounds the enumerated binder: v + 2^(3-u) + 1 <= 16"
+    (Nat_inequality.le ~hyps:trip ~monus:true ~finite:true (Add (Add (vv, pw), Lit 1)) (Lit 16));
+  require "the trip-bounded enumeration refuses the false bound 15"
+    (not (Nat_inequality.le ~hyps:trip ~monus:true ~finite:true (Add (Add (vv, pw), Lit 1)) (Lit 15)));
+  require "without the trip fact the binder is not enumerated"
+    (not (Nat_inequality.le ~hyps:(List.filteri (fun k _ -> k <> 1) trip) ~monus:true ~finite:true
+           (Add (Add (vv, pw), Lit 1)) (Lit 16)));
   (* soundness: every accepted fact over conditionals, monus and quotients holds at all assignments *)
   let cond_atoms = [ Lit 0; Lit 1; Lit 3; x; y; Sub (x, y); IfLt (x, y, x, y); IfLt (x, Lit 3, Lit 2, y); Div (x, Lit 2) ] in
   let cond_terms = cond_atoms @ List.concat_map (fun a -> List.concat_map (fun b -> [ Add (a, b); Sub (a, b) ]) cond_atoms) cond_atoms in

@@ -277,6 +277,45 @@ let () =
         Printf.printf "Exact source operand resolved by both selectors; altered-bank and missing-geometry controls refused. No complete-program QEC/System/VM verdict.\n%!";
         exit 0
       end;
+      if origin = "powerProductRelease" then begin
+        (* The release helper's power-indexed operand `ppBase + v + 2^(k-1-u)` at the actual
+           `pnTailPhase` copy: its range follows from the binder ranges and the contract. *)
+        let rec has_binder_power = function
+          | Pow (Lit 2, e) -> (match fold e with Lit _ -> false | _ -> true)
+          | e -> List.exists has_binder_power (Sys_expression_sharing.children e) in
+        let candidates = List.filter_map (function
+          | Data_footprint.Access (w, binders)
+            when mentions "pnB" w && has_binder_power w && List.length binders = 2 -> Some (w, binders)
+          | _ -> None) (Data_footprint.events (Lower_desugar.desugar g.gbody)) |> List.sort_uniq compare in
+        Printf.printf "Source release operands: gadget=%s matching_operands=%d\n%!" g.gname (List.length candidates);
+        check "release operand found" (candidates <> []);
+        let actual = Code_layout.facts_of_requires (hook (Some origin)) in
+        let banks = Code_layout.parse ~declared:[]
+          "Memory steane d=3 wires=[0,m)\nProcessing surface d=3 wires=[m,pnTop)\n" in
+        List.iter (fun (wire, binders) ->
+          Printf.printf "Operand: %s\nBinders: %s\n%!" (pp wire)
+            (String.concat "; " (List.map (fun (v,lo,hi) -> v ^ " in [" ^ pp lo ^ "," ^ pp hi ^ ")") binders));
+          Code_layout.with_facts actual (fun () ->
+            ignore (Code_layout.by_trip_facts ~binders wire (fun ~hyps w ->
+              List.iter (fun finite ->
+                measure ~required:finite "complete hook" ("release lower finite=" ^ string_of_bool finite)
+                  (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite (Var "m") w);
+                measure ~required:finite "complete hook" ("release upper finite=" ^ string_of_bool finite)
+                  (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite (Add (w, Lit 1)) (Var "pnTop")))
+                [false; true];
+              true));
+            let family, _, _ = Code_layout.resolve banks ~binders wire in
+            check "release operand resolves in Processing" (family = "Processing");
+            let short = List.map (fun (f : Code_layout.family) ->
+              if f.name = "Processing" then {f with hi = Add (Var "pnB", Lit 8)} else f) banks in
+            rejected "release operand cannot use a bank ending inside its range"
+              (fun () -> ignore (Code_layout.resolve short ~binders wire)));
+          Code_layout.with_facts [] (fun () ->
+            rejected "release operand cannot invent missing geometry"
+              (fun () -> ignore (Code_layout.resolve banks ~binders wire)))) candidates;
+        Printf.printf "Release operands resolved; short-bank and missing-geometry controls refused. No complete-program QEC/System/VM verdict.\n%!";
+        exit 0
+      end;
       if origin <> "pnReverseStep" then begin
         let accumulation = origin = "pnAccumulate" in
         let lower_accumulation=accumulation && not upper_mask in
