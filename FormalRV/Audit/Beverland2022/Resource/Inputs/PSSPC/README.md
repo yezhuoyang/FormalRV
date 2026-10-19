@@ -549,7 +549,7 @@ refusals are recorded in [Validation.md](../../Reports/Validation.md).
 Completion remains **37.5% (3/8), change 0 percentage points**.
 
 
-## Prepared negated-condition repair (not applied)
+## Approved negated-condition repair (19 October 2026)
 
 The complete `--opt clone-by-value` attempt reaches an existing-construct bug
 before placement: `Split_residues.addr_exprs` omits `CondNot` and raises a
@@ -557,7 +557,7 @@ pattern-match failure. No existing earlier normalization option safely removes
 the negative guards around these measurement/rotation bodies. The source uses
 already-supported syntax; changing that syntax is unnecessary.
 
-The prepared repair is confined to existing traversal behavior:
+The installed repair is confined to existing traversal behavior:
 
 1. Visit a `CondNot` body in `addr_exprs`, `window_sites.has_candidate`,
    `window_sites.go`, `calls`, and `relevance.window_loops`, just as for `Cond`.
@@ -572,18 +572,18 @@ The prepared repair is confined to existing traversal behavior:
 The coordinated paths are `compiler/lib/qppm_passes/split_residues.ml`,
 `compiler/test/qppm_oracle.ml`, and `compiler/test/split_residues.ml`. All are
 claimed by the existing surgery-pass lane in `docs/codemap/owners.json`.
-The earlier approved loop-bound change does not cover this newly identified
-constructor omission. The patch remains unapplied, unbuilt and untested until
-this separate shared-file change is coordinated. After approval, reconcile
-current targets, run the focused existing tests, then repeat the actual compiler
-command once with unchanged inputs and caps.
+The user separately approved this three-file change on 19 October 2026.
+All target fingerprints matched before the prepared patch was applied. The
+existing focused test suites build and pass, and independent review confirms
+that the applied diff matches the approved patch exactly. The next step is the
+actual full-source compiler command with unchanged inputs and caps.
 
 The concrete diff is retained as
 `compiler/_scratch/audit-continuation-20261017/BeverlandNegativeGuards.pending.patch`.
 It is 8,572 bytes, SHA256
 `1592925b1049eeffe8ce5f4e162efc05f5288c17224d842c631ff09f4ded7342`;
-`git apply --check` passes against the current targets. This checks applicability,
-not compilation or correctness. Target SHA256 values before application are:
+`git apply --check` passed against the pre-application targets. Target SHA256
+values before application were:
 
 - `compiler/lib/qppm_passes/split_residues.ml`:
   `421b75bf484ba78b52c3374e6445f105ed9ff0e1d2b0c5b42e5994f67807c5a7`.
@@ -596,8 +596,25 @@ The local-scope regression uses a separate constant-index guard so that valid
 residue unrolling from the separate modulus-index fixture does not obscure the
 scope property being checked. Trace fixtures use the existing interpreter;
 the local-scope fixture is structurally inspected, not executed with its unread
-record. Independent static review finds no material issue. Runtime validation
-remains pending with application of the patch.
+record. The test-only build passes in 7.4527738 wall seconds. The complete
+existing `split_residues` suite passes in 0.5926537 seconds; the other existing
+consumer of the shared oracle, `qppm_specialize`, passes in 0.4968852 seconds.
+No production driver is rebuilt by these test targets. Logs are
+`BeverlandNegativeGuardsTestsBuild.log`,
+`BeverlandNegativeGuards-split_residues.log` and
+`BeverlandNegativeGuards-qppm_specialize.log` in the existing scratch directory.
+Independent applied-diff review finds no material concern. Pre-edit and
+pre-commit duplication checks pass all ten categories. These tests verify the
+repair's bounded regression cases, not full-paper compilation or semantics.
+
+Installed source SHA256 values are `dfbc29927ef8875f966bc68591ee0e92538b6c53f18d23cd428959ef4a7f3612`
+(production pass), `6df59b8e157c96adb602e55b2094bee6b03b1d55082c0850c6da45e0bd6a5aa8`
+(shared oracle), and `b4c4aa721676cb92cf9dd1e3c7139a6cb465091aebd378cd2b1d249fd6dae5e8`
+(split-residue tests). Test executable SHA256 values are
+`98b2ce657023b16d76a268d35d3e43a673bef5fa4f9ce44d9c0c28f9af972371`
+and `875cee84e1cb1e8e0865bf29029882918ad9983d6d94f00ac3533272a45a50f6`,
+respectively. All work is concurrent with the frozen Pinnacle run; durations
+are diagnostic, not controlled comparisons.
 
 If the existing copy budget subsequently refuses the symbolic QROM recursion,
 the already supported scalar specialization may use the explicitly fixed

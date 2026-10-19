@@ -66,6 +66,83 @@ let () =
   done;
   check "undecided residue: the call keeps the source gadget"
     (match kept.prog_body with Some (Call ("choose", _, _)) -> true | _ -> false);
+  (* Negative record guards are structural: discover their addresses/calls and
+     specialize the guarded body without reversing or consuming the condition. *)
+  let options = [Optional_passes.clone_by_value; Optional_passes.window_copies;
+    Optional_passes.split_residues] in
+  let saved = List.map (fun (o:Optional_passes.t) -> o, !(o.cell)) options in
+  Fun.protect ~finally:(fun () -> List.iter (fun (o,value) -> o.Optional_passes.cell := value) saved)
+    (fun () ->
+      let open Gexpr in
+      List.iter (fun (o:Optional_passes.t) -> o.cell := false) options;
+      Optional_passes.clone_by_value.cell := true;
+      let helpers = String.concat "\n" [
+        "params n, base";
+        "gadget leaf(a):";
+        "  when !c[a mod 2]:";
+        "    frame X data[a]";
+        "gadget span(width, b):";
+        "  when !c[0]:";
+        "    for 0 <= i < width:";
+        "      leaf(b+i) @ id()";
+        "" ] in
+      let guarded = parse (helpers ^ String.concat "\n" [
+        "program[q: 8, c: 2]:";
+        "  measure Z data[0] -> c[0]";
+        "  measure Z data[1] -> c[1]";
+        "  span(2, 2) @ id()"; "" ]) in
+      let rel = Split_residues.relevance guarded in
+      List.iter (fun (g,p) -> check ("negative guard address/bound relevance " ^ g ^ "." ^ p)
+        (List.mem 0 (List.assoc p (Hashtbl.find rel g))))
+        ["leaf","a"; "span","b"; "span","width"];
+      let rewritten, _ = Split_residues.apply guarded in
+      for bits = 0 to 3 do
+        check (Printf.sprintf "negative guards preserve both record outcomes (%d)" bits)
+          (Qppm_oracle.execute guarded ["n",2;"base",2] bits =
+           Qppm_oracle.execute rewritten ["n",2;"base",2] bits)
+      done;
+      let span = match Split_residues.calls (Option.get rewritten.prog_body) with
+        | [name,[Lit 2;Lit 2]] when name <> "span" -> Option.get(find_gadget rewritten name)
+        | _ -> check "negative-guard caller specializes" false; Option.get(find_gadget rewritten "span") in
+      check "negative outer guard survives loop specialization"
+        (match span.gbody with CondNot({creg=C;cidx=Lit 0},_) -> true | _ -> false);
+      let leaves = Split_residues.calls span.gbody in
+      check "negative guard retains two ordered nested calls" (List.length leaves=2);
+      List.iter2 (fun (name,args) wire ->
+        check "nested negative-guard leaf specializes in order" (name<>"leaf" && args=[Lit wire]);
+        check "specialized guard keeps negative polarity and its mapped record index"
+          (match (Option.get(find_gadget rewritten name)).gbody with
+           | CondNot({creg=C;cidx=Lit record},FrameP [f]) ->
+               record=wire mod 2 && f.reg=Q && f.kind=X && f.qubit=Lit wire && f.sel=None
+           | _ -> false)) leaves [2;3];
+      let local = parse (String.concat "\n" [
+        "params n, base";
+        "gadget localLeaf(a):";
+        "  when !c[0]:";
+        "    frame X data[a]";
+        "gadget localSpan(width, b):";
+        "  when !c[0]:";
+        "    for 0 <= i < width:";
+        "      localLeaf(b+i) @ id()";
+        "program[q: n+4, c: 2]:";
+        "  for 0 <= base < n:";
+        "    when !c[0]:";
+        "      localSpan(base, base) @ id()"; "" ]) in
+      let local, _ = Split_residues.apply local in
+      check "negative guards do not turn a caller-local bound into a global clone fact"
+        (match local.prog_body with
+         | Some(ForRange(v,Lit 0,Var "n",CondNot({creg=C;cidx=Lit 0},Call("localSpan",[Var a;Var b],MapId)))) ->
+             v=a && a=b
+         | _ -> false);
+      let window = Option.get(find_gadget (parse
+        "gadget window(k,b):\n  for 0 <= i < k:\n    when !c[0]:\n      measure X data[b+i] Z anc[0] -> c[1]\n") "window") in
+      let positive = match window.gbody with
+        | ForRange(v,lo,hi,CondNot(c,b)) -> ForRange(v,lo,hi,Cond(c,b))
+        | _ -> check "negative window fixture" false; Nop in
+      let sites=Split_residues.window_sites window.gbody in
+      check "negative guards preserve window candidates, addresses and enclosing bounds"
+        (sites=Split_residues.window_sites positive && List.mem (Var "k") sites &&
+         List.mem (Add(Var "b",Var "i")) sites));
   (* the pins of a window copy (Split_residues.attach_pins) name the copy's formals as R1 lowered them: a formal
      that shadows a program parameter is renamed by the hygiene (`m` -> `qecParamN`), and a pin written with the
      source name would state a fact about the parameter (CainXu M9, 2026-10-09: `numMults = 3029` read as the

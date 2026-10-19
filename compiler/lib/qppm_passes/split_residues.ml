@@ -150,7 +150,7 @@ let rec addr_exprs (b : ast) : expr list =
   match b with
   | Nop -> []
   | App (a, c) -> addr_exprs a @ addr_exprs c
-  | ForRange (_, _, _, x) | ForRangeH (_, _, _, x) | ForRangeDown (_, _, x) | Cond (_, x) -> addr_exprs x
+  | ForRange (_, _, _, x) | ForRangeH (_, _, _, x) | ForRangeDown (_, _, x) | Cond (_, x) | CondNot (_, x) -> addr_exprs x
   | Ite (_, x, y) -> addr_exprs x @ addr_exprs y
   | Embed (off, x) -> off :: addr_exprs x
   | Call (_, _, MapShift e) -> [ e ]
@@ -173,7 +173,7 @@ let window_sites (b : ast) : expr list =
     | MeasP (fs, _) -> (match List.filter (fun (f : pfactor) -> f.reg = Q) fs with
         | [ f ] -> List.mem f.kind Surgery_windows.window_letters | _ -> false)
     | App (x, y) | Ite (_, x, y) -> has_candidate x || has_candidate y
-    | Cond (_, x) | Embed (_, x) -> has_candidate x
+    | Cond (_, x) | CondNot (_, x) | Embed (_, x) -> has_candidate x
     | _ -> false in
   (* in a loop around such a product, every data address of the loop's body counts too: the surgery-windows pass
      splits the loop by its statements only when it can tell every operand of a trip from every other's *)
@@ -189,7 +189,7 @@ let window_sites (b : ast) : expr list =
     | ForRangeDown (_, hi, x) ->
         if has_candidate x then out := hi :: addr_exprs x @ !out;
         go (hi :: bounds) true x
-    | Cond (_, x) -> go bounds inloop x
+    | Cond (_, x) | CondNot (_, x) -> go bounds inloop x
     | Embed (off, x) -> go (off :: bounds) inloop x
     | _ -> () in
   go [] false b; !out
@@ -204,7 +204,7 @@ let rec calls (b : ast) : (string * expr list) list =
   match b with
   | Call (nm, args, _) -> [ (nm, args) ]
   | App (a, c) -> calls a @ calls c
-  | ForRange (_, _, _, x) | ForRangeH (_, _, _, x) | ForRangeDown (_, _, x) | Cond (_, x) | Embed (_, x) -> calls x
+  | ForRange (_, _, _, x) | ForRangeH (_, _, _, x) | ForRangeDown (_, _, x) | Cond (_, x) | CondNot (_, x) | Embed (_, x) -> calls x
   | Ite (_, x, y) -> calls x @ calls y
   | _ -> []
 
@@ -249,7 +249,7 @@ let relevance (file : qppm_file) : (string, (string * int list) list) Hashtbl.t 
     | App (x, y) | Ite (_, x, y) -> window_loops g loops x; window_loops g loops y
     | ForRange (v, lo, hi, x) | ForRangeH (v, lo, hi, x) -> window_loops g ((v, [ lo; hi ]) :: loops) x
     | ForRangeDown (v, hi, x) -> window_loops g ((v, [ hi ]) :: loops) x
-    | Cond (_, x) | Embed (_, x) -> window_loops g loops x
+    | Cond (_, x) | CondNot (_, x) | Embed (_, x) -> window_loops g loops x
     | _ -> () in
   while !changed do
     changed := false;
@@ -409,6 +409,8 @@ let apply (file : qppm_file) : qppm_file * string list =
           | Ite (p', _, _) -> Ite (p', body env x, body env y) | other -> other)
       | Cond (c, x) -> (match map_exprs (fun e -> (sfold env e)) (Cond (c, Nop)) with
           | Cond (c', _) -> Cond (c', body env x) | other -> other)
+      | CondNot (c, x) -> (match map_exprs (fun e -> (sfold env e)) (CondNot (c, Nop)) with
+          | CondNot (c', _) -> CondNot (c', body env x) | other -> other)
       | Embed (off, x) -> Embed ((sfold env off), body env x)
       | leaf -> map_exprs (fun e -> (sfold env e)) leaf
     and subst_body v e x = map_exprs (fun a -> fold (subst_idx [ (v, e) ] a)) x in

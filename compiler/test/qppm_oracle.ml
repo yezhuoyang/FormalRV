@@ -34,6 +34,7 @@ let execute file values bits =
     | Ite(p,a,b)->let selected=match p with PIsZero x->expr env x=0 | PNonzero x->expr env x<>0
         | PTestBit(x,k)->expr env x land (1 lsl expr env k)<>0 in walk fuel env offset (if selected then a else b)
     | Cond(s,b)->if Hashtbl.find records (s.creg,expr env s.cidx) then walk fuel env offset b
+    | CondNot(s,b)->if not (Hashtbl.find records (s.creg,expr env s.cidx)) then walk fuel env offset b
     | Embed(e,b)->walk fuel env (offset+expr env e) b
     | Call(name,args,map)->let g=Option.get(find_gadget file name) in
         let args=List.map(expr env) args in

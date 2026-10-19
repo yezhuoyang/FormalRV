@@ -962,8 +962,10 @@ measurement and rotation bodies used here.
 
 The narrowly prepared repair must preserve the negative guard across six
 existing traversals, including nested-call and loop-bound relevance and body
-rewriting. It is not applied to the claimed shared file pending coordination.
-The PSSPC guide records the concrete patch/test scope. The matching `.run.json`,
+rewriting. After separate user approval, the exact three-file patch is applied
+and the existing split-residue and specialization suites both pass. The PSSPC
+guide records the concrete scope, fingerprints and focused test results. A fresh
+production build and full-source retry remain the next check. The matching `.run.json`,
 `.stdout.log` and `.trace.log` retain command, unchanged hashes and refusal;
 the compiler and supervisor have ended. Pinnacle continues concurrently.
 Completion remains **37.5% (3/8), change 0 percentage points**.
