@@ -337,14 +337,63 @@ not a result reproducible from the final committed sources. The timing cannot
 be attributed to canonical spelling alone. Completion remains **37.5% (3/8),
 change 0 percentage points**.
 
+## Latest expanded-source terminal run (19 October 2026)
+
+The unchanged executable is given a longer fixed budget in `BeverlandLongCanon`.
+The full outlined PSSPC transformation completes, with the actual depth-10
+frame pass taking **181.844 CPU seconds**, but final ordinary `Progc.assemble`
+reaches the **3,600-second wall cap** before emitting an artifact. Final parser
+readback is not reached. There is no expanded QPPM, report JSON or new
+expanded-source QEC/System/VM result; the installed default stages are unchanged.
+
+The monitor records **3,600.2759985 wall seconds**, **3,506.703125 compiler CPU
+seconds**, **58.234375 normalizer CPU seconds**, and **3,237,249,024 bytes** peak
+combined sampled working set. The fixed **4,294,967,296-byte** combined working
+memory cap is not reached. Monitor verdict 124/native exit -1 records wall-cap
+termination; the supervisor closes both owned processes and exits 0. This is
+neither a natural compiler refusal nor a user or assistant-directed early stop.
+The run spans `2026-10-19T04:20:57.6579574-07:00` to
+`2026-10-19T05:20:57.9141554-07:00`.
+
+Reproduction command from the isolated worktree, with `FORMALRV_PROFILE=1`:
+
+```text
+compiler/_build_audit_fullstack_20261018/default/analysis/system_sensitivity/prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --canon --scoped-synthesis --external-ccz --materialize-boundaries --expand-qrom --report compiler/_scratch/audit-continuation-20261017/BeverlandLongCanon.json -o compiler/_scratch/audit-continuation-20261017/BeverlandLongCanon.qppm
+```
+
+The host launch revision is `abb7a18e42db1ca11db7081c49183e297ba6c721`, but the
+existing executable is compatible with recorded compiler revision
+`fcbb931ef4e0a2c167c2cff26d84b81d636ec2db`. It was **not rebuilt from the host
+launch tree**. The seven recorded source fingerprints are verified against
+that compatible revision; this is not a whole-repository source manifest.
+Executable and normalizer hashes match before and after the run:
+
+| Input or executable | SHA256 |
+|---|---|
+| `prepare_beverland_psspc.exe` | `1ac3460ceb3228c674cf6c9328a3e054b0242a16e6e25cb827aa97d4ab3655c9` |
+| `.lake/build/bin/nexpr_canon.exe` | `04ac9e446e1a807da36ba76f475dee49ef7dd247e8f3da66ace0c83218aaff99` |
+| Shared-reader authored entry, `Beverland2022.prog` | `1f7c577b36b26e1c28ca6c04547e50de23c140dccefc8c37c0369e33247172c4` |
+
+The authored entry is 8,001 bytes and imports GE arithmetic; this byte count
+does not describe the entire imported source closure. Full evidence remains in
+`compiler/_scratch/audit-continuation-20261017/BeverlandLongCanon.monitor.json`,
+`.stdout.log` and `.trace.log`. The frozen Pinnacle production run executes in
+parallel, with documentation and read-only evidence work also occurring. No
+OCaml build/test, production dependency edit or pending assembler patch is
+applied during this run. Later documentation commits do not alter launch
+provenance. Timings are diagnostic, not a controlled comparative benchmark.
+Completion remains **37.5% (3/8), change 0 percentage points**.
+
 ## Proposed final-assembly follow-up (not implemented)
 
-The final `BeverlandFinalCanon` attempt is tied to committed compiler
+The historical `BeverlandFinalCanon` attempt is tied to committed compiler
 `fcbb931e`. Default exact regeneration passes in 2.4413664 seconds. The full
 expanded transformation finishes (outlined frame: 191.484 CPU seconds), but
 final assembly reaches 1,200.6664879 wall seconds with 1,397,616,640 bytes peak
 combined memory and emits no expanded QPPM or result JSON. The validation
 record contains executable/source provenance and exact monitor results.
+The later one-hour attempt above uses that same executable and also ends
+inside final assembly; neither run identifies a dominant assembly subphase.
 Completion remains **37.5% (3/8), change 0 percentage points**.
 
 The expanded source reaches the ordinary `Progc.assemble` path after its

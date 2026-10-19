@@ -166,6 +166,64 @@ let () =
       let origin = Code_layout.origin_of g.gname in
       check "--upper-mask selects the actual pnAccumulate caller"
         (not upper_mask || origin="pnAccumulate");
+      if origin="pnLoop1" then begin
+        let rec has_last_bit = function
+          | Mod(Div(Var _,Lit 32768),Lit 2) -> true
+          | e -> List.exists has_last_bit (Sys_expression_sharing.children e) in
+        let rec has_source_index = function
+          | Sub(Add(Lit 7,p),Lit 2) when has_last_bit p -> true
+          | e -> List.exists has_source_index (Sys_expression_sharing.children e) in
+        let candidates=List.filter_map(function
+          | Data_footprint.Access(w,binders) when has_source_index w &&
+              List.exists(fun(_,lo,hi)->fold lo=Lit 1 && fold hi=Lit 128)binders ->
+              Some(w,binders)
+          | _ -> None)(Data_footprint.events(Lower_desugar.desugar g.gbody))
+          |> List.sort_uniq compare in
+        Printf.printf "Source pnLoop1 popcount access: matching_operands=%d expected=1\n%!"
+          (List.length candidates);
+        check "exact selected popcount source operand" (List.length candidates=1);
+        let wire,binders=List.hd candidates in
+        let actual=Code_layout.facts_of_requires(hook(Some origin)) in
+        Printf.printf "Pinnacle exact source selector: source=%s source_md5=%s gadget=%s\nOperand: %s\nBinders: %s\n%!"
+          Sys.argv.(2) (Digest.to_hex(Digest.string source)) g.gname (pp wire)
+          (String.concat "; " (List.map(fun(v,lo,hi)->v ^ " in [" ^ pp lo ^ "," ^ pp hi ^ ")")binders));
+        Code_layout.with_facts actual(fun () ->
+          ignore(Code_layout.by_trip_facts ~binders wire(fun ~hyps w ->
+            Printf.printf "Scoped operand: %s\nScoped facts: %d\n%!" (pp w) (List.length hyps);
+            List.iter(fun(a,b)->Printf.printf "  %s <= %s\n" (pp a) (pp b))hyps;
+            List.iter(fun finite ->
+              measure ~required:finite "complete hook" ("popcount lower finite=" ^ string_of_bool finite)
+                (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite (Var "m") w);
+              measure ~required:finite "complete hook" ("popcount upper finite=" ^ string_of_bool finite)
+                (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite (Add(w,Lit 1)) (Var "pnTop")))
+              [false;true];
+            true)));
+        let banks=Code_layout.parse ~declared:[]
+          "Memory steane d=3 wires=[0,m)\nProcessing surface d=3 wires=[m,pnTop)\n" in
+        Code_layout.with_facts actual(fun () ->
+          let family,patch,logical=Code_layout.resolve banks ~binders wire in
+          check "source popcount final resolution" (family="Processing");
+          let factor : Qppm_ast.pfactor={reg=Qppm_ast.Q;kind=Qppm_ast.X;qubit=wire;sel=None} in
+          let ctx={(Rules1.ctx_of_code Code.steane) with Rules1.layout=Some banks;c_binders=binders} in
+          let env={(Lower_passes.selection_env ctx ~gadget:false) with Lower_select.binders=binders} in
+          (match Lower_select.operand env factor with
+           | Lower_ir.Data(f,None) ->
+               check "source popcount chain selection"
+                 (f.lfam=family && f.patch=patch && f.logical=logical)
+           | _ -> failwith "source popcount operand was not selected");
+          let f=Rules1.of_factor ctx factor in
+          check "source popcount R1 selection"
+            (f.lfam=family && f.patch=patch && f.logical=logical);
+          let short=List.map(fun(f:Code_layout.family)->
+            if f.name="Processing" then {f with hi=Var "pnR"} else f)banks in
+          rejected "source popcount cannot use a bank ending before the lookup"
+            (fun () -> ignore(Code_layout.resolve short ~binders wire)));
+        Code_layout.with_facts [](fun () ->
+          rejected "source popcount cannot invent missing geometry"
+            (fun () -> ignore(Code_layout.resolve banks ~binders wire)));
+        Printf.printf "Exact source operand resolved by both selectors; altered-bank and missing-geometry controls refused. No complete-program QEC/System/VM verdict.\n%!";
+        exit 0
+      end;
       if origin <> "pnReverseStep" then begin
         let accumulation = origin = "pnAccumulate" in
         let lower_accumulation=accumulation && not upper_mask in

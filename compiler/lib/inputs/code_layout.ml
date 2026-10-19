@@ -422,7 +422,7 @@ let place f wire =
    and an empty loop has no trip to bound, so this is the same statement `inside` makes.
    It is tried only after `term_of` has failed. *)
 let pf = ref 0
-let inside_by_facts fs ~binders wire =
+let inside_by_facts ?(finite=false) fs ~binders wire =
   let env = ref [] and bound = ref [] in
   List.iter (fun (v, lo, hi) ->
     let lo = fold (subst_idx !env lo) and hi = fold (subst_idx !env hi) in
@@ -433,7 +433,7 @@ let inside_by_facts fs ~binders wire =
   let w = fold (subst_idx !env wire) in
   let hyps = !bound @ !facts in
   List.find_opt (fun f ->
-    try prove_le ~hyps ~monus:true f.lo w && prove_le ~hyps ~monus:true (Add (w, Lit 1)) f.hi
+    try prove_le ~hyps ~monus:true ~finite f.lo w && prove_le ~hyps ~monus:true ~finite (Add (w, Lit 1)) f.hi
     with Refused _ -> false) fs
 
 (** The same decision for a term whose binders are not eliminated yet: [term] speaks of the loop
@@ -495,6 +495,12 @@ let outside_by_facts ~binders wire ~lo ~hi =
 
 let defaulted_wires = ref 0
 let resolve ?(allow_default=false) fs ~binders wire =
+  (* Direct resolution gets one last bounded proof attempt after the
+     ordinary family search fails. Whole-footprint classification still uses
+     [family_of]/[inside_term_by_facts] with its original proof policy. *)
+  let by_facts () = match inside_by_facts fs ~binders wire with
+    | Some f -> Some f
+    | None -> inside_by_facts ~finite:true fs ~binders wire in
   let integer_binders=List.map (fun(v,lo,hi)->v,(lo,hi)) binders in
   let range=interval integer_binders wire in
   let literal_hit=match range with
@@ -506,13 +512,13 @@ let resolve ?(allow_default=false) fs ~binders wire =
   | None when range<>None && is_literal fs ->
       (* the integer interval is too wide (a loop bound with a conditional, correlated binders):
          the symbolic decision may still place the wire *)
-      (match inside_by_facts fs ~binders wire with
+      (match by_facts () with
        | Some f -> place f wire
        | None -> bad "layout: wire expression %s crosses a family boundary or is out of range" (pp wire))
   | None ->
       match (match Option.bind (term_of ~binders wire) (family_of fs) with
           | Some f -> Some f
-          | None -> inside_by_facts fs ~binders wire) with
+          | None -> by_facts ()) with
       | Some f -> place f wire
       | None when range<>None ->
           bad "layout: wire expression %s crosses a family boundary or is out of range" (pp wire)

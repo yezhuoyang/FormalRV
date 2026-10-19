@@ -46,6 +46,34 @@ inputs and contract obligations of milestone 5 can be fully admitted.
 
 ## Detailed evidence
 
+### Latest expanded-source run: final assembly reaches the one-hour cap (19 October 2026)
+
+`BeverlandLongCanon` completes the full outlined PSSPC transformation, including
+the depth-10 frame pass in **181.844 CPU seconds**, but the mandatory final
+`Progc.assemble` does not finish. The fixed 3,600-second wall cap is reached at
+**3,600.2759985 seconds**: compiler CPU **3,506.703125 seconds**, normalizer CPU
+**58.234375 seconds**, peak combined sampled working set **3,237,249,024 bytes**.
+The 4-GiB combined compiler/service memory limit is not reached. The supervisor
+stops only the owned compiler and direct normalizer child; both are gone.
+Monitor verdict 124/native exit -1 is a wall-cap outcome, not a natural compiler
+refusal, user stop or assistant-directed early stop.
+
+No expanded QPPM or report JSON is emitted, so final parser readback and any
+new expanded-source QEC/System/VM result are absent. Installed default stages
+are unchanged. This longer bounded attempt uses the same executable and
+normalizer as `BeverlandFinalCanon`, with compatible compiler revision
+**`fcbb931e`**; host launch **`abb7a18e`** is not a claim that this older binary
+was built from that later tree. The executable SHA256 remains
+`1ac3460ceb3228c674cf6c9328a3e054b0242a16e6e25cb827aa97d4ab3655c9`.
+
+The [PSSPC guide](../Inputs/PSSPC/README.md#latest-expanded-source-terminal-run-19-october-2026)
+records the exact command, input and normalizer hashes. Scratch
+`BeverlandLongCanon.monitor.json`, `.stdout.log` and `.trace.log` retain the
+terminal evidence. The parallel frozen Pinnacle production run and
+documentation/read-only work are disclosed; no OCaml rebuild, test or pending
+assembler patch was applied. These timings are diagnostic, not a controlled
+performance comparison. Completion remains **37.5% (3/8), change 0 percentage points**.
+
 ### Prepared assembler follow-up (19 October 2026)
 
 The [existing assembler proposal](../Inputs/PSSPC/README.md#proposed-final-assembly-follow-up-not-implemented)
@@ -264,7 +292,7 @@ shared `Nat_inequality` revision, so this is diagnostic evidence, not a
 final-source reproduction. The timing difference cannot be attributed to the
 normalizer alone. The monitor receipt records this integration boundary.
 
-The final expanded canonical attempt uses the settled compiler sources later
+The historical 1,200-second expanded canonical attempt uses the settled compiler sources later
 committed at **`fcbb931e`**. Its default exact-regeneration check passes in
 **2.4413664 seconds**, preserving the installed stage. The actual expanded run
 then completes the outlined frame pass in **191.484 CPU seconds**
@@ -284,7 +312,8 @@ all seven recorded source files against `fcbb931e`: five match checkout-filter
 bytes and two match the raw LF Git blobs. This is a reproducible committed
 compiler checkpoint; the later Pinnacle-only search-policy change was not
 in that executable. The final exact-check receipts use
-`BeverlandFinalCanonDefaultCheck`. No further blind retry is made. The
+`BeverlandFinalCanonDefaultCheck`. The later unchanged-binary one-hour attempt
+is recorded above; it also stops during final assembly. The
 [assembly follow-up](../Inputs/PSSPC/README.md#proposed-final-assembly-follow-up-not-implemented)
 specifies profiling and count reuse in the existing assembler; that shared
 file's ownership requires coordination before implementation.
@@ -294,7 +323,7 @@ elimination and two-tile packing remain open; default artifacts remain the
 installed implementation evidence below.
 
 
-The latest complete-source run removes a redundant CX in `unaryQROMSegCoh`
+The latest installed complete-source stage removes a redundant CX in `unaryQROMSegCoh`
 after its target is measured in X and corrected to `|+>`. The returned outcome
 and complete guarded correction are retained. The shared pass uses its existing
 generated-CX recognizer and qubit-separation machinery; it rejects observable

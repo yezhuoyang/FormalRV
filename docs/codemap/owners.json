@@ -191,8 +191,8 @@
  {
   "session": "codex-audit-integration-20261018",
   "lane": "Pinnacle closed-program production retry and two-paper run evidence",
-  "rule": "Prepared-selection reuse and focused OCaml regressions installed in 05a15d4c; code/test claims released. Root owns two-paper reports/registry. feedback_integration supervises the frozen PinnacleRetentionBanked254 and BeverlandLongCanon production runs; no compiler edits, builds or tests during those runs. Shared backend coordination remains pending. Retain scratch/private build after previous cleanup rejection.",
-  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle and Beverland entries only)",
+  "rule": "Both prior production runs are terminal. The narrow direct-layout finite fallback passes the actual-source and existing OCaml suite plus independent review; installed code/test claims are released with this commit. Root owns registry/integration; the next full production driver must be rebuilt at the committed source before launch. Beverland assembler and shared backend coordination remain pending. Retain scratch/private build after previous cleanup rejection.",
+  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle, Beverland and shared expression/input entries only)",
   "since": "2026-10-18"
  }
 ]

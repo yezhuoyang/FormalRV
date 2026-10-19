@@ -43,13 +43,14 @@ the audit while leaving this coarse percentage unchanged.
 
 | Requirement | Evidence and remaining boundary |
 |---|---|
-| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. Both latest production inference attempts complete three rounds with all six required generic Jones Processing bounds. The first complete selection pass finishes; final bank admission remains incomplete. |
+| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. The latest banked run retains all six required generic Jones Processing bounds in all three rounds and reuses preparation on its record-retention retry, then naturally refuses a selected address in `pnLoop1`. No banked QEC is emitted. |
 | Paper code families and physical measurements | The actual GB families, checked single-slot protocols and two-slot seed-catalog algebra are represented. Two-slot production matching, cycle-complete admission and System lowering remain unimplemented. |
 | Contracts across stages | Readable requirements are carried; the reported rich-predicate projection gaps remain. Successful parsing does not establish complete contract transport. |
 | Whole architecture and resources | A complete paper layout, shared engine, maintained memory and machine services are not established. Existing helper fixtures do not demonstrate that every paper feature can yet pass the full compiler/VM chain. |
 
-No new syntax has been required for the implemented pieces. The measured
-compiler costs and repeated preparation are scalability problems; they do not
+No new syntax has been required for the implemented pieces. Preparation reuse
+avoids the repeated inference, placement and selection in the latest run, but
+compiler cost and the remaining selected-address refusal do not
 establish that the entire paper is expressible and admitted. Completing milestone 4, then the
 concrete input and contract obligations in milestone 5, remains the next test.
 
@@ -82,7 +83,7 @@ The driver/harness build passes in 10.6493804 seconds. A small existing
 finds no blocker; the repository duplication guard passes in 22.9 seconds.
 Receipts use `ClosedProgram*` in the existing audit scratch directory.
 
-### Current closed-program run: selection complete, retention retry interrupted (19 October 2026)
+### Historical closed-program run: selection complete, retention retry interrupted (19 October 2026)
 
 The actual banked compiler run from **`71715a66`**, with the closed-program
 implementation in `9487074f`, completes its first whole-program placement in
@@ -113,9 +114,9 @@ in `compiler/_scratch/audit-continuation-20261017/` retain the exact command,
 phase measurements and input fingerprints; [DirectCompiler.log](DirectCompiler.log)
 records the durable reproduction receipt. The executable SHA256 remains
 `4237b33323901faa428dd3b113a0341ceaadd16b3d7a65c5c6fb4d8271f443b8`.
-The proposed reuse keeps selected instructions and layout obligations across
-one compilation's source-retention retries, while resolution, allocation and downstream checks
-still run. No production speedup or new artifact is established by that work.
+At this historical checkpoint, preparation reuse was not yet exercised by a
+production run. The subsequent result below records its actual behavior while
+preserving resolution, allocation and downstream checks.
 Concurrent documentation compilation and read-only work are disclosed in the
 receipt; timings are diagnostic. Completion remains **37.5% (3/8), change 0 points**.
 
@@ -142,8 +143,104 @@ Independent review finds no production correctness blocker. The required
 repository duplication guard passes before definitions (27.3 seconds) and
 before commit (21.0 seconds). Focused tests establish preserved regression
 behavior, not a full-paper resource result or measured production speedup.
-The next production run uses the same canonical inputs and options with the
-original 10,800-second / 4-GiB budget. Completion remains **37.5% (3/8), delta 0**.
+The production result below uses the same canonical inputs and options with
+the original 10,800-second / 4-GiB budget. Completion remains **37.5% (3/8), delta 0**.
+
+### Latest banked run: preparation reused, selected address refused (19 October 2026)
+
+`PinnacleRetentionBanked254` exits naturally with compiler **exit 1** after
+**6,700.5601774 wall seconds** and **6,622.359375 sampled CPU seconds**.
+Peak private memory is **2,247,397,376 bytes**, and peak working set is
+**2,249,211,904 bytes**. Neither the unchanged 10,800-second limit nor the
+4-GiB limit is reached; this is not a user stop or assistant-directed stop.
+There is **no banked QEC**, driver readback/admission, System schedule or VM result.
+
+The compile-local reuse is observed: one complete inference attempt
+(528.797 CPU seconds), one final-placement attempt (570.703), and one
+gadget-selection pass (4,489.406). The first resolve/allocation attempt
+(0.625 CPU seconds) requests source-register retention. The retry records
+`qec reuse selection` (0.000 CPU seconds, 53 allocated words), then runs
+resolution/allocation again (0.687 CPU seconds), without repeating inference,
+placement or selection. The exact retained-register request is not logged.
+The 67 selection `DONE` markers include unresolved operands retained as
+`V.Unmapped`; they do not certify that all gadgets or the program were admitted.
+The retry reuses that selection and later surfaces its refusal; the cache
+neither creates nor repairs the selected-address obligation.
+
+All three generic Jones inference rounds retain **6/6 required Processing
+bounds**. Each evaluates 15 candidates, rejects only the six Memory upper
+candidates and retains nine facts: the three lower, three non-strict upper and
+three strict upper Processing bounds. The final refusal follows
+`program → qecEntryContract0 → pnAllPrimes → pnPrimeStep → pnLoop1`:
+the compiler cannot establish a single family for a three-arm selected wire
+using `pnR`, `pnB` and `pnA`. Its index is
+`t = 7 + popc16(qecSpecial19) - 2`, with threshold selectors 7 and 13 and
+addresses `pnR+t`, `pnB+t-7` and `pnA+(t-13)`. This is shorthand for the
+expanded expression retained verbatim in the trace, not an added source
+premise or an inferred source error. Generic Jones bound propagation succeeds;
+the run leaves this selected-address obligation unresolved. The focused fix
+below addresses that exact operand, but has not been tried in a full retry.
+
+Launch commit **`abb7a18e`** contains implementation **`05a15d4c`**. The
+executable SHA256 stays
+`e7a566d6bc611e01a77117486f8b844bf6d97ec7a7b2bdb221bc7fb5825a8171`.
+Canonical source, catalog and layout hashes are unchanged; the exact command,
+hashes and phase accounting are in [DirectCompiler.log](DirectCompiler.log)
+and scratch `PinnacleRetentionBanked254.run.json`, `.stdout.log` and `.trace.log`.
+The parallel `BeverlandLongCanon` production run and documentation/read-only
+work are disclosed. No OCaml rebuild, test or production dependency change
+occurred after launch; later documentation commits do not change provenance.
+Timings are diagnostic, not a controlled speed comparison. Completion remains
+**37.5% (3/8), change 0 percentage points**; whole-paper milestones 4–8 remain open.
+
+### Direct selected-address proof fallback (19 October 2026)
+
+After the production refusal above, `Code_layout.resolve` now tries the
+existing bounded `finite=true` proof policy only when its ordinary family
+search fails. This applies to **all direct `Code_layout.resolve` callers**,
+including Chain and R1 operand selection. Whole-footprint classification
+through `family_of` / `inside_term_by_facts` retains its original policy.
+There is no Nat rule, authored-source, program-stage or syntax change.
+
+The existing source-reader route extracts exactly one matching `pnLoop1`
+popcount access, with its three actual loop binders and **82 scoped facts**;
+it does not reconstruct the failing address or add paper assumptions. The
+ordinary lower bound passes and the ordinary strict upper bound fails. Both
+bounds pass with the existing finite proof policy, including the strict upper
+in 0.141 CPU seconds. Direct resolution and the Chain/R1 selectors agree on
+Processing coordinates. A bank ending before the lookup and missing geometry
+both refuse. These are operand-membership/selector regressions using the
+existing test families, not complete GB254 lowering or paper admission.
+
+The source regression passes with **exit 0 in 21.748052 wall seconds**,
+20.296875 sampled CPU seconds and 210,194,432 bytes sampled peak working set.
+The existing multi-code suite passes with **exit 0 in 0.5207231 seconds**,
+including 39 refusal controls, 17 resolver context/operand controls and retained
+C/M retry comparisons. Both remain below their 180-second / 4-GiB limits;
+resource samples are taken every 500 ms. The preceding proof-only comparison
+also passes in 5.7574465 seconds; it did not yet test production resolution.
+
+The build command is
+`opam exec --switch=default -- dune build --root compiler --build-dir _build_audit_fullstack_20261018 -j 2 test/multicode_layout.exe`.
+From the isolated repository root, the two final commands are:
+
+```text
+compiler/_build_audit_fullstack_20261018/default/test/multicode_layout.exe --pinnacle-selector FormalRV/Audit/Pinnacle/Pinnacle.qppm pnLoop1
+compiler/_build_audit_fullstack_20261018/default/test/multicode_layout.exe
+```
+
+The final test executable SHA256 is
+`4d39be82bfb7441c113e841b0dfd94197af7e285e821ce4204a2fc2bd6c688b6`.
+Independent review finds no blocker, and the precommit duplication guard
+passes all ten categories in 21.0 seconds. A subsequent comment-only wording
+change does not alter the tested executable.
+Scratch receipts use `PinnacleSelectedPopcount{Baseline,Source,Suite}.run.json`
+and matching stdout/stderr logs, with build logs `PinnacleSelectedPopcountBuild.log`
+and `PinnacleSelectedPopcountFinalBuild.log`. Exact source/test hashes and
+commands are retained in [DirectCompiler.log](DirectCompiler.log). The canonical
+3,799,911-byte input is unchanged. **No full banked retry has run with this fix**;
+the latest production result remains the natural refusal above. Completion
+remains **37.5% (3/8), change 0 percentage points**.
 
 ### Historical production run after exact floor constants (19 October 2026)
 
