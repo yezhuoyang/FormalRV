@@ -43,7 +43,7 @@ the audit while leaving this coarse percentage unchanged.
 
 | Requirement | Evidence and remaining boundary |
 |---|---|
-| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. The latest production inference retains four of the six required generic Jones Processing bounds; bank admission remains incomplete. |
+| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. The latest production inference retains five of the six required generic Jones Processing bounds; bank admission remains incomplete. |
 | Paper code families and physical measurements | The actual GB families, checked single-slot protocols and two-slot seed-catalog algebra are represented. Two-slot production matching, cycle-complete admission and System lowering remain unimplemented. |
 | Contracts across stages | Readable requirements are carried; the reported rich-predicate projection gaps remain. Successful parsing does not establish complete contract transport. |
 | Whole architecture and resources | A complete paper layout, shared engine, maintained memory and machine services are not established. Existing helper fixtures do not demonstrate that every paper feature can yet pass the full compiler/VM chain. |
@@ -57,6 +57,76 @@ concrete input and contract obligations in milestone 5, remains the next test.
 
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
+
+### Exact floor constants in the actual reverse bounds (19 October 2026)
+
+The finite-only linear division rule now divides every nonconstant coefficient
+exactly and floors the constant with `Z.fdiv`. This retains the existing
+integer-coefficient machinery and opaque monus fallback, while making
+`(3*i+2)/3=i` available inside hypotheses as well as goals. A positive divisor
+and divisibility of every variable coefficient remain required. Ordinary
+search, source requirements and syntax are unchanged.
+
+The existing Nat harness passes in **11.3962151 seconds**, including negative
+constants, negative coefficients, nondivisible coefficients, zero divisors
+and undecided-underflow refusals. The prepared-source reverse diagnostic
+requires exactly three actual Jones targets and all three strict upper bounds.
+It passes in **10.3177512 seconds** under each original 78-fact context; the
+three required bounds take 0.188 / 0.187 / 0.188 CPU seconds. Both selected
+quotient branches, the existing quotient range and the lower-bound assertions
+also pass. Peak working memory is 203,870,208 bytes; limits are 120 seconds and
+4 GiB. Build and duplication guard pass in 21.7052323 and 23.1 seconds.
+
+Receipts are `PinnacleFloorConstant{Nat,Reverse}.run.json`. Nat source SHA256 is
+`a786db35d59e5d4b9ab5946e6878478d5e4e00020230d4f9ee062fe4280a86ba`;
+actual-source diagnostic executable SHA256 is
+`8c540766fe5c64b22f995f196fd95ba53e73c92a6e102947ba917ae4d6697a98`.
+The unchanged source is 3,799,911 bytes; these working-tree results are based
+on `2428005b`. The concurrent guard is disclosed in the focused receipts.
+
+The preceding `PinnacleGoalMonusReverse` search-order attempt failed, and its
+production-library change was removed. `PinnacleReverseArms` isolated the
+quotient-one branch before this correction. Those exit-2 receipts remain
+historical failures. Whole-source propagation of the successful floor-constant
+change is still pending; the completed production frontier below remains
+**5/6 required bounds**, with no banked QEC or paper System/VM result.
+Completion remains **37.5% (3/8), change 0 percentage points**.
+
+### Current production frontier after interval reuse (19 October 2026)
+
+The banked compiler, launched from **`fdfd5452`** with interval reuse in
+`e5d90c53`, completes three inference rounds. Each retains seven generic Jones
+facts: the three lower bounds, non-strict `jA`/`jB` uppers and strict `jA`/`jB`
+uppers. Thus **5/6 required Processing bounds** propagate, up from 4/6.
+Each round evaluates 15 candidates with eight distinct failures.
+
+Only `jTarget+1<=pnTop` remains unresolved. Its first failing call is
+`pnReverseStep`, with `i` in `[0,ell)`, `n=(3*i+2)/3`, `d=D-ell-1`, and target
+`(1-n/d)*(pnA+ell+1+n)+(n/d)*(pnB+ell+1+(n-d))`. The original source constraints
+suffice for this bound; no stronger source precondition is proposed. The subsequent focused correction above proves all three actual reverse-step
+targets, but has not yet been propagated through another whole-source run.
+
+After all three complete rounds and entry into final placement, the assistant
+stops only the owned compiler. No banked QEC is emitted; this is not a compiler
+refusal, user stop or resource-cap event. Limits remain 3,600 seconds and 4 GiB.
+
+| Measurement | Result |
+|---|---:|
+| Wall time / CPU at stop | 1,538.0077206 / 1,519.578125 seconds |
+| Peak private / working memory | 931,463,168 / 934,318,080 bytes |
+| Initial clone assignment / demand | 574.187 / 409.094 CPU seconds |
+| Reused synthesis assignment | 0.000 CPU seconds, 36 allocated words |
+| Three generic Jones inference rounds | 86.78 / 89.06 / 88.81 CPU seconds |
+| Complete call-site inference | 482.312 CPU seconds |
+
+The source/catalog/layout are unchanged. Production executable SHA256 is
+`aae3b8e4568f53ce24dc469ee28290a7548257b7267ebc27c5f744e0064a03fd`.
+`PinnacleIntervalBanked254.{run,stop}.json` retains the command, launch hashes,
+complete candidate accounting and failing actual operand. Later documentation
+commits and unbuilt search-order edits do not change that launch identity.
+The concurrent repository guard is disclosed; timings are diagnostic.
+No complete paper System/VM result is established.
+Completion remains **37.5% (3/8), change 0 percentage points**.
 
 ### Reused interval bounds on actual accumulator calls (19 October 2026)
 
@@ -88,11 +158,11 @@ These working-tree results are based on `a388509e`; receipts are
 `PinnacleIntervalNat.run.json` and `PinnacleIntervalAllOperands.run.json`, with
 initial extraction-only failures retained under `PinnacleIntervalSource` and
 `PinnacleIntervalScope`. No source assumption, new syntax, authored artifact or
-Nat rule is added. Whole-source propagation remains to be measured; the last
-completed production run below remains **4/6 required bounds**.
+Nat rule is added. The subsequent whole-source run above confirms **5/6 required bounds**;
+focused results alone do not establish complete bank admission.
 Completion remains **37.5% (3/8), change 0 percentage points**.
 
-### Current production frontier after exact-source corrections (18 October 2026)
+### Earlier production frontier after exact-source corrections (18 October 2026)
 
 The banked compiler launched from **`ce275f04`**, with arithmetic changes in
 `2d7799ea`, completes all three inference rounds. Each retains five generic

@@ -77,14 +77,14 @@ let rec le_core ?(hyps=[]) ?(wide=false) ?(powers=true) ?(certificates=false) le
     | Add(a,b) -> plus (linear a) (linear b)
     | Mul(Lit k,a) | Mul(a,Lit k) when k>=0 -> scale (Z.of_int k) (linear a)
     | Div(a,Lit d) as whole when certificates && d>0 ->
-        (* Exact coefficient division, as in Sysc_prove.quotient, on this
-           engine's Z-valued forms. An undecided monus remains an atom of
-           coefficient one, so its truncation cannot be cancelled here. *)
+        (* Divide the integer-valued variable terms exactly and floor the
+           constant, reusing the coefficient treatment of Sysc_prove's
+           quotient/tighten rules on this engine's Z-valued forms. An
+           undecided monus stays an atom, so its truncation is not cancelled. *)
         let constant,terms=linear a in
         let divisor=Z.of_int d in
-        if Z.divisible constant divisor &&
-           List.for_all(fun(_,k)->Z.divisible k divisor)terms then
-          Z.divexact constant divisor,
+        if List.for_all(fun(_,k)->Z.divisible k divisor)terms then
+          Z.fdiv constant divisor,
           List.map(fun(atom,k)->atom,Z.divexact k divisor)terms
         else Z.zero,[whole,Z.one]
     | Sub(a,b) as whole ->

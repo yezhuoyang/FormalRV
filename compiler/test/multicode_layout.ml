@@ -265,6 +265,8 @@ let () =
           when name=jones.gname && fold off=Lit 0 && fold lo=Lit 0 && fold hi=Var "ell" ->
             Some (List.assoc "jTarget" (List.combine jones.gparams args),binders)
         | _ -> None) (Data_footprint.events (Lower_desugar.desugar g.gbody)) in
+      check "source pnReverseStep retains all three scoped Jones targets"
+        (List.length candidates=3);
       let wire,binders = match candidates with
         | candidate::_ -> candidate
         | [] -> failwith "source pnReverseStep has no Jones target in a single [0,ell) loop" in
@@ -314,7 +316,35 @@ let () =
               ("m<=jTarget finite=" ^ string_of_bool finite)
               (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite (Var "m") w)) [false;true])
             ["complete hook",hyps;"source focused subset",scoped_subset];
+          List.iter(fun (n,d) ->
+            let loopvar=List.find_map(function
+              | Add(Var name,Lit 1),Var "ell" when mentions name n -> Some(Var name)
+              | _ -> None)hyps in
+            Option.iter(fun i ->
+              Printf.printf "Source numerator bound: %s <= %s\n%!" (pp n) (pp i);
+              measure "complete hook" "n<=loopvar core-wide-certificates"
+                (fun () -> Nat_inequality.le_core ~hyps ~wide:true ~certificates:true n i);
+              measure "complete hook" "n<=loopvar layout-monus-finite"
+                (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite:true n i))loopvar;
+            List.iter(fun (value,fact) ->
+              let selected=fold(Nat_inequality.replace_node (Div(n,d)) (Lit value) w) in
+              let branch_hyps=fact::hyps in
+              Printf.printf "Conditional source quotient %d upper: %s + 1 <= pnTop; branch fact: %s <= %s\n%!"
+                value (pp selected) (pp(fst fact)) (pp(snd fact));
+              measure "conditional complete hook"
+                (Printf.sprintf "quotient=%d jTarget+1<=pnTop finite=true" value)
+                (fun () -> Code_layout.prove_le ~hyps:branch_hyps ~monus:true ~finite:true
+                  (Add(selected,Lit 1)) (Var "pnTop")))
+              [0,(Add(n,Lit 1),d);1,(d,n)])divisions;
           true)));
+      List.iteri(fun index (target,binders) ->
+        Code_layout.with_facts actual(fun () ->
+          ignore(Code_layout.by_trip_facts ~binders target(fun ~hyps w ->
+            measure ~required:true "complete hook"
+              (Printf.sprintf "source call %d jTarget+1<=pnTop finite=true" (index+1))
+              (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite:true
+                (Add(w,Lit 1)) (Var "pnTop"));
+            true)))) candidates;
       Printf.printf "Exact source call-bound comparison only; no complete-program QEC/System/VM verdict.\n%!";
       exit 0
     end;

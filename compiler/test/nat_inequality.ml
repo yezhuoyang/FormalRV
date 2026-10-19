@@ -45,6 +45,26 @@ let () =
   require "exact division cannot round a remainder upward"
     (not(Nat_inequality.le_core ~certificates:true (Add(x,Lit 1))
       (Div(Add(Mul(Lit 2,x),Lit 1),Lit 2))));
+  let quotient_index=Div(Add(Mul(Lit 3,x),Lit 2),Lit 3) in
+  require "finite exact quotient floors a constant remainder in both directions"
+    (Nat_inequality.le_core ~certificates:true x quotient_index &&
+     Nat_inequality.le_core ~certificates:true quotient_index x);
+  let rounded_power=Div(Sub(Mul(Lit 3,Pow(Lit 2,x)),Lit 1),Lit 3) in
+  let power_minus_one=Sub(Pow(Lit 2,x),Lit 1) in
+  require "finite exact quotient floors a negative constant downward"
+    (Nat_inequality.le_core ~certificates:true rounded_power power_minus_one &&
+     Nat_inequality.le_core ~certificates:true power_minus_one rounded_power);
+  let rounded_difference=Div(Sub(Add(Mul(Lit 3,Pow(Lit 2,x)),Lit 2),Mul(Lit 3,x)),Lit 3) in
+  let power_minus_index=Sub(Pow(Lit 2,x),x) in
+  require "finite exact quotient retains divisible negative coefficients"
+    (Nat_inequality.le_core ~certificates:true rounded_difference power_minus_index &&
+     Nat_inequality.le_core ~certificates:true power_minus_index rounded_difference);
+  require "floor constant does not cancel an undecided underflow at zero"
+    (not(Nat_inequality.le_core ~certificates:true
+      (Add(Div(Sub(Mul(Lit 3,x),Lit 1),Lit 3),Lit 1)) x));
+  require "constant remainder handling does not discard an indivisible variable coefficient"
+    (not(Nat_inequality.le_core ~certificates:true
+      (Div(Add(Add(Mul(Lit 3,x),y),Lit 2),Lit 3)) x));
   require "exact division keeps a possibly truncating numerator opaque"
     (not(Nat_inequality.le_core ~certificates:true x
       (Div(Sub(Mul(Lit 2,x),Mul(Lit 2,y)),Lit 2))));
