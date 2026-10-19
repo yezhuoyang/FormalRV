@@ -206,10 +206,43 @@ let lower_body (c : R.ctx) (declared : string list) (lg : lenv) (body : V.prog) 
 
 (* ── S8: assembly ────────────────────────────────────────────────────────────────────── *)
 
-(** Compile an admitted source through the pass chain.  Same inputs and result as
-    `Rules1.compile_analyzed`.  Lowering-plan capture is not supported by the chain. *)
-let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
-    (analysis : Qppm_admission.analyzed) : R.result =
+(* Only the immutable prelude result is retained across source-register retries.
+   The site-fact hook still refers to Site_facts' current table: this value is local to
+   one public compile: its ordinary retry path performs no intervening layout or
+   site-fact computation.  It is not a cross-compilation cache.  Resolution, allocation and optional VQEC passes are
+   deliberately absent: they observe retained records or maintain attempt counters. *)
+type prepared_selection =
+  { code : Code.block
+  ; fam : string
+  ; layout : Code_layout.t option
+  ; analysis : Qppm_admission.analyzed
+  ; call_signatures : (string * Call_summary.signature) list
+  ; vgadgets : V.gadget list
+  ; vbody : V.prog option
+  ; obligations : string list
+  ; carried : (string option * Requires.clause) list
+  ; unreadable : string list
+  ; site_facts : string -> (idx * idx) list }
+
+let reset_attempt_state () =
+  R.unprepared_total := 0;
+  Hashtbl.reset R.failed;
+  Hashtbl.reset R.pitched;
+  R.bound_obligations := [];
+  Hashtbl.reset R.unresolved_slots
+
+(* Restore the post-selection baseline only when starting a retry.  Do not restore
+   it on return or exception: consumers observe the final attempt's obligations.
+   Monotone fresh names, source-retention demand and surgery tails are not reset. *)
+let restore_selection (p : prepared_selection) =
+  reset_attempt_state ();
+  Code_layout.obligations := p.obligations;
+  Code_layout.carried := p.carried;
+  Code_layout.unreadable := p.unreadable;
+  Code_layout.site_facts := p.site_facts
+
+let prepare_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
+    (analysis : Qppm_admission.analyzed) : prepared_selection =
   let selected = try Qppm_admission.select code analysis with
     | Qppm_admission.Refused why -> refuse "%s" why in
   let code = Qppm_admission.selected_code selected in
@@ -262,14 +295,9 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
   let wf = Code.check_wf code in
   if not wf.Code.wf_ok then
     refuse "declared stabilizer code is not well formed: %s" (String.concat "; " wf.Code.wf_notes);
-  R.unprepared_total := 0;
-  Hashtbl.reset R.failed;
-  Hashtbl.reset R.pitched;
-  R.bound_obligations := [];
-  Hashtbl.reset R.unresolved_slots;
+  reset_attempt_state ();
   let c = { (R.ctx_of_code ~fam code) with layout;
     effects = Qppm_admission.effects analysis; call_signatures } in
-  let declared = Qppm_admission.declared analysis in
   (* S3 + S4.  Under a layout, Data_footprint first places every gadget. *)
   let placements = match layout with
     | None -> (fun _ -> Data_footprint.Global)
@@ -390,6 +418,19 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
         Code_layout.with_facts (Code_layout.facts_of_unit None) (fun () ->
           Lower_select.select (selection_env ~placements c ~gadget:false) (Lower_desugar.desugar b))))
       f.prog_body in
+  { code; fam; layout; analysis; call_signatures; vgadgets; vbody
+  ; obligations = !Code_layout.obligations; carried = !Code_layout.carried
+  ; unreadable = !Code_layout.unreadable; site_facts = !Code_layout.site_facts }
+
+let rec compile_prepared (p : prepared_selection) : R.result =
+  let code = p.code and fam = p.fam and layout = p.layout in
+  let f = Qppm_admission.source p.analysis in
+  (* The selection context is never retained: each allocation attempt starts with
+     fresh mutable context fields and discovers records through the existing resolver. *)
+  let c = { (R.ctx_of_code ~fam code) with layout;
+    effects = Qppm_admission.effects p.analysis; call_signatures = p.call_signatures } in
+  let declared = Qppm_admission.declared p.analysis in
+  let vgadgets = p.vgadgets and vbody = p.vbody in
   (* The optional VQEC passes (Optional_passes). *)
   let readout p =
     if Lower_readout.enabled ~layout then Lower_readout.apply ~code:c.code p else p in
@@ -597,6 +638,10 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
    | Ok () -> () | Error message -> refuse "%s" message);
   result
 
+(** One admitted-source attempt, retaining the existing uncached entry point. *)
+let compile_analyzed ?fam ?layout code analysis =
+  compile_prepared (prepare_analyzed ?fam ?layout code analysis)
+
 (** Public entry, same contract as `Rules1.compile`. *)
 let compile ?fam ?layout code source =
   let run () =
@@ -611,9 +656,23 @@ let compile ?fam ?layout code source =
     | None -> source in
   let analysis = try Qppm_admission.prepare source with
     | Qppm_admission.Refused why -> refuse "%s" why in
+  let prepared = ref None in
   R.with_source_register (fun () ->
-    try compile_analyzed ?fam ?layout code analysis with
-    | R.Refuse1 why -> refuse "%s"
+    try
+      match layout with
+      | None -> compile_analyzed ?fam code analysis
+      | Some _ ->
+          let p = match !prepared with
+            | Some p ->
+                Compile_profile.stage "qec reuse selection" (fun () -> restore_selection p);
+                p
+            | None ->
+                let p = prepare_analyzed ?fam ?layout code analysis in
+                (* A failed prelude is never cached.  First-attempt reset ordering
+                   remains in prepare_analyzed; only later attempts replay it. *)
+                prepared := Some p; p in
+          compile_prepared p
+    with R.Refuse1 why -> refuse "%s"
         (Qppm_hygiene.source_diagnostic source (Qppm_admission.source analysis) why)) in
   match layout with
   | None -> run ()

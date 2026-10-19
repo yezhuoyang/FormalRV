@@ -73,10 +73,10 @@ let () =
   let text = source ~source_record:true ~formals:"i" ~other:"" ~requires:None ~call:"g(2)" () in
   let surface = Code.resolve ~declared:[] "surface" 3 in
   let parsed = Qppm_parse.parse_file text in
-  let compile backend =
+  let compile ?layout ?(input=parsed) backend =
     Optional_passes.reset_read.cell := true;
     Fun.protect ~finally:(fun () -> Optional_passes.reset_read.cell := false) (fun () ->
-      let result=Qec_lowering.compile_with backend surface parsed in
+      let result=Qec_lowering.compile_with backend ?layout surface input in
       let selected=match backend with Qec_lowering.Chain -> List.length !Lower_fuse.reset_reads
         | Qec_lowering.R1 _ -> !Rules1.reset_read_count in
       check (Printf.sprintf "reset-read is selected after source-register retry (%d selections)" selected)
@@ -95,6 +95,19 @@ let () =
         (String.split_on_char '\n' text))) [chain;r1];
   check "both orientations retain identical chain/R1 source stores and protocols"
     (Qec_print.render chain.file = Qec_print.render r1.file);
+  (* R1's layout path does not infer a gadget formal's wire range from its call.
+     Instantiate this fixture's wire at its sole actual i=2 in both backends; its
+     retained cross-gadget source record and both H orientations stay unchanged. *)
+  let fixed = { parsed with Qppm_ast.gadgets = List.map (fun (g : Qppm_ast.gadget) ->
+    if g.gname = "g" then
+      { g with gbody = Qppm_ast.map_exprs (Prog.subst_e ["i", Gexpr.Lit 2]) g.gbody }
+    else g) parsed.gadgets } in
+  let layout = Code_layout.parse ~declared:[] "LogicData surface d=3 wires=[0,8)\n" in
+  let chain_layout = compile ~layout ~input:fixed Qec_lowering.Chain in
+  let r1_layout = compile ~layout ~input:fixed (Qec_lowering.R1 "layout reset-read retry regression") in
+  check "layout retry reruns reset-read and preserves the R1 protocol"
+    (chain_layout.Rules1.refusals = [] && chain_layout.unresolved = []
+     && Qec_print.render chain_layout.file = Qec_print.render r1_layout.file);
   check "a correction body touching the reset wire is not fused"
     (verdicts (source ~formals:"i" ~other:"i" ~requires:None ~call:"g(2)" ()) = []);
   let items=Rules1.flatten_items (List.hd parsed.Qppm_ast.gadgets).gbody in

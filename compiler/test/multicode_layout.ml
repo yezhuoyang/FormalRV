@@ -1082,3 +1082,92 @@ Processor steane d=3 wires=[2,3)
          ".machine",machine_text;".sysspec",packed_spec;".sysprog",canon(fun()->Sys_ast.render packed_sys)]
   end;
   Printf.printf "Multi-code layout: PPM -> typed QEC -> SysProg; mixed widths/checks/distances, packed/non-CSS and same-code families, loops, conditional frames, retained calls, encoded preparation, chain = R1 on literal layouts, symbolic ranges with placed calls and %d refusal controls passed\n" !rejection_count
+
+
+(* Retention retries repeat resolution/allocation, but reuse layout selection.  The
+   uncached entry point below is the same implementation, not a second evaluator. *)
+let () =
+  let surface = Code.resolve ~declared:[] "surface" 3 in
+  let layout = Code_layout.parse ~declared:[]
+    "Data surface d=3 wires=[0,2)\nTail surface d=3 wires=[2,top)\n" in
+  let source = Qppm_parse.parse_file
+    "params top\ncode surface d=3\ngadget emit():\n  measure Z data[0] -> c[0]\n  measure Z data[1] -> m[0]\ngadget observe():\n  when c[0]:\n    frame Z data[0]\n  when m[0]:\n    frame Z data[1]\nprogram[q: top, c: 1]:\n  emit() @ id()\n  observe() @ id()\n" in
+  let saved_requires = !Code_layout.requires_source in
+  let queries = ref 0 in
+  Code_layout.requires_source := (fun _ -> incr queries; []);
+  Fun.protect ~finally:(fun () -> Code_layout.requires_source := saved_requires) @@ fun () ->
+  let state () =
+    (!Code_layout.obligations, !Code_layout.carried, !Code_layout.unreadable,
+     List.map (fun name -> name, !Code_layout.site_facts name) ["emit"; "observe"],
+     !Code_layout.facts) in
+  let run ~cached source =
+    queries := 0;
+    Lower_fuse.reset_counts ();
+    let attempts = ref 0 in
+    let outcome = try
+      let result = if cached then Lower_passes.compile ~layout surface source else
+        Gexpr.with_physical_fold_cache (fun () ->
+          let cloned, _ = Clone_by_family.apply layout source in
+          let analysis = Qppm_admission.prepare cloned in
+          Rules1.with_source_register (fun () ->
+            incr attempts;
+            try Lower_passes.compile_analyzed ~layout surface analysis with
+            | Rules1.Refuse1 why -> Rules1.refuse "%s"
+                (Qppm_hygiene.source_diagnostic cloned (Qppm_admission.source analysis) why))) in
+      Ok result
+    with Rules1.Refuse1 why -> Error why in
+    check "retention namespace/demand reset after success or exception"
+      (!Rules1.store_regs = [] && !Rules1.store_wanted = []);
+    outcome, state (), !attempts, !queries in
+  let compare_run label source =
+    let expected, before, attempts, uncached_queries = run ~cached:false source in
+    let actual, after, _, cached_queries = run ~cached:true source in
+    check (label ^ ": real unresolved source outcomes force retries") (attempts >= 2);
+    check (label ^ ": final attempt keeps exactly the original layout state") (before = after);
+    check (label ^ ": preparation is not repeated on retention retry")
+      (cached_queries < uncached_queries);
+    (match expected, actual with
+     | Ok a, Ok b ->
+         check (label ^ ": exact QEC output and complete resource/refusal ledgers")
+           (Qec_print.render a.Rules1.file = Qec_print.render b.Rules1.file
+            && a.drops = b.drops && a.refusals = b.refusals && a.pitched = b.pitched
+            && a.bounds = b.bounds && a.unresolved = b.unresolved
+            && a.recursion_contracts = b.recursion_contracts
+            && a.recursion_layouts = b.recursion_layouts)
+     | Error a, Error b -> check (label ^ ": exact final refusal") (a = b)
+     | _ -> check (label ^ ": same acceptance/refusal") false);
+    actual in
+  let good = compare_run "C and M retention" source in
+  (match good with
+   | Ok result ->
+       check "both source namespaces survive the repeated allocation"
+         (List.mem (Qppm_ast.C, Lit 0) (Qec_ast.file_source_reads result.Rules1.file)
+          && List.mem (Qppm_ast.M, Lit 0) (Qec_ast.file_source_reads result.file));
+       check "symbolic unused-family obligations survive retries"
+         (List.mem "layout: family Tail is nonempty: 2 < top" !Code_layout.obligations);
+       check "the valid retention fixture has no missing gadgets or producers"
+         (result.refusals = [] && result.unresolved = [])
+   | Error _ -> check "valid retention fixture lowers" false);
+  (* A refused source leaf remains in raw VQEC; it is reached only after the
+     record-dependent calls can be allocated.  Failed suffix state is not hidden. *)
+  let bad = { source with Qppm_ast.prog_body = Option.map
+      (fun body -> Qppm_ast.App (body, Qppm_ast.Gate (Qppm_ast.GateX (Lit 0)))) source.prog_body } in
+  (match compare_run "retention followed by refusal" bad with
+   | Error _ -> () | Ok _ -> check "unsupported gate is still refused" false);
+  let again = compare_run "fresh public invocation after refusal" source in
+  (match good, again with
+   | Ok a, Ok b -> check "no prepared state escapes one public invocation"
+       (Qec_print.render a.Rules1.file = Qec_print.render b.Rules1.file)
+   | _ -> check "valid source lowers again after refusal" false);
+  (* An ordinary no-retry layout call must retain its original output. *)
+  let local = { source with Qppm_ast.gadgets = [List.hd source.gadgets];
+    prog_body = Some (Qppm_ast.Call ("emit", [], Qppm_ast.MapId)) } in
+  let expected, before, attempts, _ = run ~cached:false local in
+  let actual, after, _, _ = run ~cached:true local in
+  check "ordinary layout call has one attempt and identical final obligations"
+    (attempts = 1 && before = after);
+  (match expected, actual with
+   | Ok a, Ok b -> check "no-retry output remains exact"
+       (Qec_print.render a.Rules1.file = Qec_print.render b.Rules1.file)
+   | _ -> check "no-retry source lowers" false);
+  print_endline "multi-code retention: exact C/M retry output, obligations, refusal and invocation scope"
