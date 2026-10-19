@@ -748,3 +748,82 @@ executable through `FORMALRV_POINT_FOLDER`; no VM is re-executed. That check's
 four-paper inventory and 61 stored-verdict consistency checks cover the older
 audits. The two new catalog/layout inputs remain under the existing PSSPC input
 branch; their content is covered by the OCaml catalog readback above.
+
+
+### Full-source attempt with the two-qubit data family
+
+`BeverlandTwoQubit13` uses the complete installed 1,769,793-byte PSSPC source,
+the new catalog and data layout, and the existing production compiler. It
+exits naturally with **exit 1 after 56.9413314 wall seconds**, with 55.390625
+sampled CPU seconds and 777,646,080 bytes peak private memory. Neither the
+1,200-second nor 4-GiB cap is reached. It emits **no QEC artifact** and has no
+parser-readback, System or VM result. Completion remains **37.5% (3/8), delta 0**.
+
+The compiler cannot place every call to `relocAdder` in the data family. The
+path through `ctrlAddConst` establishes placement, while an unshifted call
+inside `geFoldOne` lacks a proved family bound for `qecParam53`. The final
+refusal propagates through `mulAccConstLow`, `mulFromLowConst`,
+`cosetPrepFromZero` and `bvRecycled`. One selection pass (19.500 CPU seconds)
+is reused on the existing record-retention retry; resolve/allocation attempts
+take 0.891 and 0.844 CPU seconds. This measures reuse, not successful admission.
+
+Source inspection finds that the runway helper remains syntactically reachable
+through `gMultiplyAddRwLoaded` and `geFoldRunways`. The particular caller passes
+`gSep=bits`, making its runway loop mathematically empty. Existing conservative
+`--closed-program` retains such syntactic edges, so it alone is not an
+established repair. A proposed retry using only that option was held before
+launch. The public `--specialize bits=2048` binding can propagate `gSep=2048` through
+the actual unique caller chain, without setting `cm`, `nA` or `ehL`. However,
+`Qppm_specialize` retains the loops; `--opt clone-by-value` can eliminate the
+forward literal zero-trip loop through `Split_residues`, while its backward-loop
+case preserves the body. No existing flag-only complete repair is established.
+
+The zero-trip fact is at the caller; the generic `geFoldOne` call to
+`relocAdder` has no enclosing loop binder, so local vacuity reasoning does not
+reach the failing unit. `Qppm_effects.body` also retains empty-loop source writes,
+and `Lower_resolve.loop_entry` uses those summaries for enclosing loops.
+A correct next implementation must preserve this bookkeeping and account for
+separately lowered helper declarations. Merely filtering footprint events or
+deleting the loop early is insufficient. This is a compiler integration boundary;
+no source rewrite, new syntax, relaxed placement rule or guessed input was added.
+
+Exact command from the repository root:
+
+```text
+compiler/_build_audit_fullstack_20261018/default/bin/prepare_qec.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --code surface --distance 13 --codes-from FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.codes --layout FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.layout --requires --entry-contract --opt reset-read --opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h -o compiler/_scratch/audit-continuation-20261017/BeverlandTwoQubit13.qec
+```
+
+`FORMALRV_PROFILE=1`; launch `171cdea959961832efe7f1d1d9acdd18d42a2d81`;
+frozen executable source `93d4b5b725109ec1a242f45b28aac514a5491ae4`;
+executable SHA256 unchanged before/after:
+`c50d97b30a364e61450ec1d97844a29e471dbf56e89e9d6642c9a76278c15009`.
+Shared-reader input SHA256:
+`7062527a576675ee5da3947117078c64052e74a6d332a6ce4ee22a57164667e6`.
+Catalog/layout hashes match the PSSPC guide. The matching `.run.json`,
+`.stdout.log` and `.trace.log` under the scratch prefix above retain full
+provenance and the verbatim refusal. The compiler and its supervisor have
+ended. Pinnacle ran concurrently; timings are diagnostic, not controlled
+benchmarks. Residual data quarters, physical corridor/extraction and missing
+trace/machine services remain separate open obligations.
+
+
+### Next physical protocol boundary
+
+Read-only review finds reusable square surface-check scheduling in
+`Rules2.standard_layers`, generic signed Pauli extraction in
+`Sysc_expand.check_circuit/check_parts`, and resource/outcome plumbing in
+`Local_plan.with_measurement_provider` and the existing surgery-window pass.
+The square scheduler does not yet accept the new rectangular patch. Generic
+controlled-Pauli ladders do not supply a native planar seam or the cited twist
+schedule. Current `SPart` new/deformed-row forms also restrict how many parent
+data operators a new seam row can contain.
+
+The next concrete protocol candidate is the pure-Z parity seam in Litinski
+Figure 40a, between the short Z boundary of the actual two-qubit patch and an
+adjacent ordinary patch, with spectator logicals preserved. Its exact retained,
+replaced and new checks must be derived and checked against existing surgery
+representations before implementation. Mixed twist rows already fit `Code.oper`,
+but their physical circuit, changing-code transition and recovery remain open.
+This is a reuse plan, not an implemented physical protocol or a demonstrated
+need for new language syntax. Any syntax extension still requires user approval.
+Completion remains **37.5% (3/8), change 0 percentage points**.
