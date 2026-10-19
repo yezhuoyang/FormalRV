@@ -76,6 +76,17 @@ let rec le_core ?(hyps=[]) ?(wide=false) ?(powers=true) ?(certificates=false) le
     | Lit _ -> raise Exit
     | Add(a,b) -> plus (linear a) (linear b)
     | Mul(Lit k,a) | Mul(a,Lit k) when k>=0 -> scale (Z.of_int k) (linear a)
+    | Div(a,Lit d) as whole when certificates && d>0 ->
+        (* Exact coefficient division, as in Sysc_prove.quotient, on this
+           engine's Z-valued forms. An undecided monus remains an atom of
+           coefficient one, so its truncation cannot be cancelled here. *)
+        let constant,terms=linear a in
+        let divisor=Z.of_int d in
+        if Z.divisible constant divisor &&
+           List.for_all(fun(_,k)->Z.divisible k divisor)terms then
+          Z.divexact constant divisor,
+          List.map(fun(atom,k)->atom,Z.divexact k divisor)terms
+        else Z.zero,[whole,Z.one]
     | Sub(a,b) as whole ->
         let difference=minus (linear a) (linear b) in
         if nonnegative difference then difference else Z.zero,[whole,Z.one]
@@ -404,7 +415,16 @@ let le ?(hyps=[]) ?(monus=false) ?(finite=false) left right =
          let always = match br.positive with
            | Some (b, a) -> (try le_core ~hyps ~wide:monus ~certificates:finite b a with Refused _ -> false)
            | None -> false in
-         case br.then_ && (br.settled || always || case br.else_)) in
+         (* The complementary strict bound can rule out the first arm too.
+            In particular a proved-zero quotient must not force a proof of
+            an arbitrary address under the impossible positive-quotient arm.
+            Reuse the current facts and core; ordinary search keeps its order. *)
+         let never = finite && not always && (match br.positive with
+           | Some (b, a) -> (try le_core ~hyps ~wide:monus ~certificates:finite
+               (Add(a,Lit 1)) b with Refused _ -> false)
+           | None -> false) in
+         if never then case br.else_
+         else case br.then_ && (br.settled || always || case br.else_)) in
   go 0 hyps left right ||
   (* A small explicitly bounded scalar may be checked exhaustively without
      specializing the source. Try only one occurring variable; each value

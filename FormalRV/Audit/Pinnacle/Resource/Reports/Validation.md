@@ -43,7 +43,7 @@ the audit while leaving this coarse percentage unchanged.
 
 | Requirement | Evidence and remaining boundary |
 |---|---|
-| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. Focused bounds checks pass, but the production run retains only one of the six required generic Jones Processing bounds. |
+| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. The latest production inference retains three of the six required generic Jones Processing bounds; bank admission remains incomplete. |
 | Paper code families and physical measurements | The actual GB families and checked single-slot protocols are represented. The documented two-slot extension reuses existing declarations, but production matching, certificates and System lowering remain unimplemented. |
 | Contracts across stages | Readable requirements are carried; the reported rich-predicate projection gaps remain. Successful parsing does not establish complete contract transport. |
 | Whole architecture and resources | A complete paper layout, shared engine, maintained memory and machine services are not established. Existing helper fixtures do not demonstrate that every paper feature can yet pass the full compiler/VM chain. |
@@ -58,7 +58,115 @@ concrete input and contract obligations in milestone 5, remains the next test.
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
 
-### Production banked compilation (18 October 2026)
+### Focused exact-division correction (18 October 2026)
+
+The existing `finite=true` arithmetic path now divides a linear form by a
+positive literal only when its constant and every coefficient divide exactly.
+This establishes the source's `(2*w3)/2 = w3` relation without flattening an
+undecided monus. Ordinary search, program syntax and source assumptions are
+unchanged. The same installed 3,799,911-byte QPPM supplies all operands and facts.
+
+| Check | Result | Wall seconds |
+|---|---|---:|
+| Existing Nat harness | Pass, including coefficient, monus and refusal controls | 10.8505729 |
+| Three actual `pnAccumulate` Jones `jB` operands, each under 78 facts | All three `m<=jB` bounds pass with `finite=true` | 5.6726161 |
+| Actual `pnReverseStep` residue target | Required full-context quotient and target assertions pass | 8.7266598 |
+| Mapped `pnPhase` upper-half call, each operand under 83 facts | Required exact count of two operands and both `jA+1<=pnTop` / `jTarget+1<=pnTop` assertions pass | 15.9946269 |
+
+All processes exit naturally with code 0 under the same 120-second/4-GiB
+limits. The phase assertions follow an initial successful 15.9543379-second
+inspection; its assertion-only rebuild takes 7.6135413 seconds. In the final
+required run, the two enhanced bounds take 0.282 and 0.218 CPU seconds;
+ordinary-mode comparisons remain false. The duplication guard passes in
+25.1 seconds.
+
+Raw receipts are `PinnacleExactHalf{Nat,Accumulate,Reverse,Phase,Required}.run.json`
+in the existing audit scratch directory, with matching stdout/stderr and build
+logs. Nat source SHA256 is
+`0d0397061840df942e6c7df681167ad981025b84c84f11f09277b5fa1995c718`;
+the final required-phase executable is
+`709727520741967fa3d6c6753bc0008421f1d996195e080eae9a7fcaee47c92e`.
+These are working-tree results based on `6070b857`, separate from its frozen
+production binary below.
+
+The previously failing extracted witnesses now pass locally. This does not
+establish propagation over all generic Jones calls or a banked QEC, System or
+VM result. The last completed production inference still retains **3/6 required
+bounds**. Completion remains **37.5% (3/8), change 0 percentage points**.
+
+### Earlier focused infeasible-branch correction (18 October 2026)
+
+The existing `finite=true` search now skips a conditional's then-arm only when
+its checker proves the complementary strict bound under the current facts.
+Ordinary search remains unchanged; no source assumption is added. This follows
+the incomplete production run below and has not yet been tested through another
+whole-source inference or banked compilation.
+
+The prepared-source diagnostic reads the installed QPPM and reuses rotation
+synthesis, residue splitting, admission normalization and the original contract
+hook. The `PinnacleImpossibleArm` receipts record these focused results:
+
+| Check | Result | Wall seconds |
+|---|---|---:|
+| Existing Nat harness | Pass, including certificate and branch/refusal controls | 10.8365597 |
+| Three actual `pnAccumulate` Jones `jB` operands, each under 78 facts | `m<=jB` true with `finite=true` for all three; ordinary mode remains false | 6.3218221 |
+| Mapped `pnPhase` upper-half `w3` call, under 83 facts | Both `jA+1<=pnTop` and `jTarget+1<=pnTop` remain false in both modes | 7.8711338 |
+| Actual `pnReverseStep` residue target | Existing full-context quotient and target assertions still pass | 8.5228510 |
+
+All four processes exit naturally with code 0. For the accumulation and phase
+inspection modes, this records completion of the comparison: the printed
+Boolean results, not exit 0, describe the bounds. The phase failures at this
+checkpoint are closed locally by the exact-division result above. These checks do not establish propagation to
+every generic Jones call, a new retained-fact count, or a whole-bank result.
+The latest production result therefore remains **3/6 required bounds** below.
+
+These receipts describe working-tree changes based on `6070b857`, with Nat
+source SHA256
+`91bf60f3c324a84543fc53cb88ca49a5b3454b13a001ce752c21579b73003d25`
+and source-diagnostic executable SHA256
+`8db7451eb6bbdb27fc001902297af40947ec31c93072ae01b3f099eda7839fc7`.
+The installed input remains the same 3,799,911-byte stage. Commands, fingerprints
+and raw logs are recorded in `DirectCompiler.log` and scratch receipts
+`PinnacleImpossibleArm{Nat,Accumulate,Phase,Reverse}.run.json`.
+Completion remains **37.5% (3/8), change 0 percentage points**.
+
+### Current production frontier after certificate reuse (18 October 2026)
+
+The actual banked `prepare_qec` retry on committed **`6070b857`** completes
+all three call-site inference rounds. Each retains four generic Jones facts:
+`m<=jA`, `m<=jTarget`, `jB<=pnTop`, and `jB+1<=pnTop`. The non-strict `jB`
+upper bound is redundant for the six required Processing bounds, so coverage
+improves from **1/6 to 3/6**, not 4/6. The retained list follows from all 15
+candidates, the 11 distinct failed candidates and the four-fact count in each
+round.
+
+| Required bound still missing | First failing source context |
+|---|---|
+| `m<=jB` | `pnAccumulate`, residue index in `[0,f)` |
+| `jA+1<=pnTop` | Mapped `pnPhase`, upper-half product for width `2*w3` |
+| `jTarget+1<=pnTop` | The same mapped `pnPhase` call |
+
+After complete inference and entry into final placement, the assistant stops
+the owned compiler to investigate these known failures. Elapsed time is
+**1,420.3145403 seconds**, CPU at stop **1,404.671875 seconds**, peak private
+memory **698,531,840 bytes**, and peak working memory **693,813,248 bytes**.
+Clone assignment takes 568.265 CPU seconds, demand 412.672, and complete
+call-site inference 344.031. Final synthesis assignment is reused (0.000 CPU
+seconds, 36 allocated words).
+
+This is an intentional incomplete run, **not a compiler refusal, user stop or
+resource-cap event**. The original limits remain 3,600 seconds and 4 GiB. It
+emits no QEC artifact and establishes no System/VM result. The stop occurs in
+final footprint classification of `pnReverseHalfB`.
+
+The unchanged source/catalog/layout fingerprints and full phase/candidate
+evidence are retained under `PinnacleCertifiedBanked254`. Its executable SHA256
+is `34ea80b8aa3455e2d5d39a1420aeb5ef110ca8696c6cf51700d5a631a38e61bb`.
+The launch revision and source hashes describe the frozen production binary;
+subsequent source edits for the remaining failures were not part of this run.
+Completion remains **37.5% (3/8), change 0 percentage points**.
+
+### Earlier production banked compilation (18 October 2026)
 
 The actual `prepare_qec` run on committed **`ecf5f7d0`** reaches the fixed
 one-hour limit during `pnForwardStep` selection. It emits **no QEC artifact**
@@ -156,6 +264,15 @@ This closes the identified source witness. It does not establish that every
 reachable Jones call is placed or that the whole banked QEC is admitted; those
 require the production retry. Completion remains **37.5% (3/8), change 0
 percentage points**. No generated Audit stage changes in this fix.
+
+The other recorded failure witnesses also have sufficient authored premises.
+For `pnAccumulate`, `0<=i<f` reduces `(3*i+1)/3` to `i` and its quotient by
+`f` to zero, leaving `jB=pnAcc+i=m+i`. For the two mapped upper-half product
+witnesses, the loop bounds give `address+1<=pnA+2^(w3+1)<=pnB<pnTop`.
+For the trailing-bit witness, the mask range gives `ctz(mask)<2*w3`, hence
+`jB+1<=pnB+ell+2*w3+1<=pnTop` using `ell+4*w3<=D`. These algebraic checks
+explain why the compiler should be able to discharge those particular failures;
+they are not formal verification or evidence for all reachable calls.
 
 ### Bank-bound diagnosis on the corrected source (18 October 2026)
 

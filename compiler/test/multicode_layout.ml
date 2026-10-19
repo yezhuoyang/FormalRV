@@ -131,8 +131,6 @@ let () =
 let () =
   if (Array.length Sys.argv = 3 || Array.length Sys.argv = 4) &&
      Sys.argv.(1) = "--pinnacle-selector" then begin
-    if Array.length Sys.argv = 4 && Sys.argv.(3) <> "pnReverseStep" then
-      failwith "--pinnacle-selector optional source gadget must be pnReverseStep";
     let source = Artifact_io.read_file Sys.argv.(2) in
     let wrapped = Qppm_entry_contract.wrap source in
     let file, report = Qppm_specialize.apply ~bindings:["w1",7] wrapped.file in
@@ -156,6 +154,91 @@ let () =
       List.iter (Printf.printf "Split residues: %s\n%!") split_log;
       let g = List.find (fun (g:Qppm_ast.gadget) -> g.gname = Sys.argv.(3)) file.gadgets in
       let jones = List.find (fun (g:Qppm_ast.gadget) -> g.gname = "jonesFourT") file.gadgets in
+      let measure ?(required=false) context label prove =
+        let started = Sys.time () and allocated = Gc.allocated_bytes () in
+        let result = try string_of_bool (prove ()) with Refused why -> "refused: " ^ why in
+        Printf.printf "%s %s result=%s cpu=%.6fs allocated=%.0f words\n%!"
+          context label result (Sys.time () -. started) ((Gc.allocated_bytes () -. allocated) /. 8.);
+        if required then check ("actual source " ^ label) (result="true") in
+      let origin = Code_layout.origin_of g.gname in
+      if origin <> "pnReverseStep" then begin
+        let accumulation = origin = "pnAccumulate" in
+        check "requested source selector caller is supported"
+          (accumulation || origin = "pnPhase");
+        let rec has_accumulator_quotient = function
+          | Div(_,Var "f") -> true
+          | e -> List.exists has_accumulator_quotient (Sys_expression_sharing.children e) in
+        let matches_scope = function
+          | [_,lo,hi] when accumulation -> fold lo=Lit 0 && fold hi=Var "f"
+          | [_,slo,Pow(Lit 2,Var i);j,ilo,hi] when not accumulation ->
+              i=j && fold slo=Lit 1 && fold ilo=Lit 1 && mentions "w3" hi &&
+              (match hi with Sub(_,Div(_,Lit 2)) -> true | _ -> false)
+          | _ -> false in
+        let candidates = List.concat_map (function
+          | Data_footprint.Site(name,args,off,binders)
+            when name=jones.gname && fold off=Lit 0 && matches_scope binders ->
+              check "source Jones call retains its argument interface"
+                (List.length args=List.length jones.gparams);
+              let actuals=List.combine jones.gparams args in
+              List.filter_map (fun formal ->
+                let wire=List.assoc formal actuals in
+                let matches_operand = if accumulation then
+                    mentions "pnAcc" wire && has_accumulator_quotient wire
+                  else mentions "pnA" wire && mentions "pnB" wire in
+                if matches_operand then Some(formal,wire,binders) else None)
+                (if accumulation then ["jB"] else ["jA";"jTarget"])
+          | _ -> []) (Data_footprint.events (Lower_desugar.desugar g.gbody)) in
+        check "observed production selector operand count is retained"
+          (List.length candidates = if accumulation then 3 else 2);
+        let actual=Code_layout.facts_of_requires (hook (Some origin)) in
+        Printf.printf "Pinnacle exact source selectors: source=%s source_md5=%s gadget=%s origin=%s callee=%s matching_operands=%d\n%!"
+          Sys.argv.(2) (Digest.to_hex (Digest.string source)) g.gname origin jones.gname
+          (List.length candidates);
+        List.iteri (fun index (formal,wire,binders) ->
+          Printf.printf "Source operand %d: formal=%s operand=%s\nSource binders: %s\nContract facts: %d\n%!"
+            (index+1) formal (pp wire) (String.concat "; " (List.map (fun(v,lo,hi) ->
+              v ^ " in [" ^ pp lo ^ "," ^ pp hi ^ ")") binders)) (List.length actual);
+          Code_layout.with_facts actual (fun () ->
+            ignore(Code_layout.by_trip_facts ~binders wire (fun ~hyps w ->
+              let lo,hi,label = if accumulation then Var "m",w,"m<=" ^ formal
+                else Add(w,Lit 1),Var "pnTop",formal ^ "+1<=pnTop" in
+              Printf.printf "Scoped operand: %s\nScoped facts: %d\n%!" (pp w) (List.length hyps);
+              List.iter(fun(a,b)->Printf.printf "  %s <= %s\n" (pp a) (pp b))hyps;
+              List.iter(fun finite -> measure ~required:finite "complete hook"
+                (label ^ " finite=" ^ string_of_bool finite)
+                (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite lo hi)) [false;true];
+              if not accumulation then begin
+                let selector,n,d = match w with
+                  | Add(Mul(Sub(Lit 1,left),_),Mul((Sub(Lit 1,Div(n,d)) as right),_))
+                    when left=right -> right,n,d
+                  | _ -> failwith "source phase operand no longer has the observed complementary selector" in
+                let selected=fold(Nat_inequality.replace_node selector (Lit 1) w) in
+                Printf.printf "Source selector: %s\nSource selected-arm subgoal: %s + 1 <= pnTop\n%!"
+                  (pp selector) (pp selected);
+                let phase_queries = match n with
+                  | Sub(Mul(Lit 2,Var width),half) when width="w3" ->
+                      let trip=List.find_map(function
+                        | (Add(Var _,Lit 1) as trip),upper when upper=n -> Some trip
+                        | _ -> None) hyps |> Option.get in
+                      ["half<=w3",half,Var width;
+                       "w3<=half",Var width,half;
+                       "upper<=w3",n,Var width;
+                       "outer trip<=w3",trip,Var width;
+                       "source power capacity",Add(Pow(Lit 2,half),Pow(Lit 2,n)),Var "D"]
+                  | _ -> failwith "source phase selector no longer uses the observed doubled-width split" in
+                List.iter(fun(subgoal,a,b) ->
+                  Printf.printf "Source phase subgoal %s: %s <= %s\n%!" subgoal (pp a) (pp b);
+                  List.iter(fun finite -> measure "complete hook"
+                    (subgoal ^ " finite=" ^ string_of_bool finite)
+                    (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite a b)) [false;true])
+                  (["selector divisor positive",Lit 1,d;
+                    "selector first arm impossible",Add(n,Lit 1),d;
+                    "selected source arm",Add(selected,Lit 1),Var "pnTop"] @ phase_queries)
+              end;
+              true)))) candidates;
+        Printf.printf "Exact source call-bound comparison only; no complete-program QEC/System/VM verdict.\n%!";
+        exit 0
+      end;
       let candidates = List.filter_map (function
         | Data_footprint.Site (name,args,off,([_,lo,hi] as binders))
           when name=jones.gname && fold off=Lit 0 && fold lo=Lit 0 && fold hi=Var "ell" ->
@@ -196,23 +279,17 @@ let () =
           let divisions = List.rev (quotients [] w) in
           Printf.printf "Unique variable-denominator source quotients: %d\n%!" (List.length divisions);
           List.iter (fun (context,hyps) ->
-            let measure ?(required=false) label prove =
-              let started = Sys.time () and allocated = Gc.allocated_bytes () in
-              let result = try string_of_bool (prove ()) with Refused why -> "refused: " ^ why in
-              Printf.printf "%s %s result=%s cpu=%.6fs allocated=%.0f words\n%!"
-                context label result (Sys.time () -. started) ((Gc.allocated_bytes () -. allocated) /. 8.);
-              if required then check ("actual source " ^ label) (result="true") in
             List.iteri (fun index (n,d) ->
               Printf.printf "%s quotient %d: n=%s; d=%s\n%!" context (index+1) (pp n) (pp d);
               List.iter (fun (label,a,b) ->
-                measure (label ^ " core-wide") (fun () -> Nat_inequality.le_core ~hyps ~wide:true a b);
-                measure (label ^ " layout-monus") (fun () -> Code_layout.prove_le ~hyps ~monus:true a b);
+                measure context (label ^ " core-wide") (fun () -> Nat_inequality.le_core ~hyps ~wide:true a b);
+                measure context (label ^ " layout-monus") (fun () -> Code_layout.prove_le ~hyps ~monus:true a b);
                 if context="complete hook" && label="n+1<=2*d" then
-                  measure ~required:true (label ^ " layout-monus-finite")
+                  measure ~required:true context (label ^ " layout-monus-finite")
                     (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite:true a b))
                 ["1<=d",Lit 1,d;"n+1<=d",Add(n,Lit 1),d;
                  "d<=n",d,n;"n+1<=2*d",Add(n,Lit 1),Mul(Lit 2,d)]) divisions;
-            List.iter (fun finite -> measure ~required:(finite && context="complete hook")
+            List.iter (fun finite -> measure ~required:(finite && context="complete hook") context
               ("m<=jTarget finite=" ^ string_of_bool finite)
               (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite (Var "m") w)) [false;true])
             ["complete hook",hyps;"source focused subset",scoped_subset];

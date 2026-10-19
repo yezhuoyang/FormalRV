@@ -36,6 +36,20 @@ let () =
     [Z.succ(Z.of_int max_int);Z.pred(Z.of_int min_int);Z.of_int min_int];
   Printf.printf "natural inequalities: checked linear certificates, context/atom isolation, coefficient refusals and opaque monus passed\n%!";
   require "power lower bound" (Nat_inequality.le (Add(x,Lit 1)) (Pow(Lit 2,x)));
+  let twice_half=Div(Mul(Lit 2,x),Lit 2) in
+  require "finite core divides an exact linear multiple"
+    (Nat_inequality.le_core ~certificates:true x twice_half);
+  require "exact division includes every coefficient and the constant"
+    (Nat_inequality.le_core ~certificates:true (Add(Add(x,y),Lit 1))
+      (Div(Add(Add(Mul(Lit 2,x),Mul(Lit 2,y)),Lit 2),Lit 2)));
+  require "exact division cannot round a remainder upward"
+    (not(Nat_inequality.le_core ~certificates:true (Add(x,Lit 1))
+      (Div(Add(Mul(Lit 2,x),Lit 1),Lit 2))));
+  require "exact division keeps a possibly truncating numerator opaque"
+    (not(Nat_inequality.le_core ~certificates:true x
+      (Div(Sub(Mul(Lit 2,x),Mul(Lit 2,y)),Lit 2))));
+  require "exact division does not cancel a zero divisor"
+    (not(Nat_inequality.le_core ~certificates:true x (Div(Mul(Lit 2,x),Lit 0))));
   require "monus cannot be canceled without evidence"
     (not(Nat_inequality.le (Add(Sub(x,y),y)) x));
   require "false monus cancellation refused"
@@ -83,6 +97,17 @@ let () =
   require "quotient predicate rejects a zero divisor"
     (Nat_inequality.branch_of (Sub (Lit 1, Div (x, Lit 0))) = None);
   let predicate = Sub (Lit 1, Div (x, Add (y, Lit 1))) in
+  let zero_selected=Add(Mul(predicate,Add(base,x)),
+    Mul(Div(x,Add(y,Lit 1)),Add(base,y))) in
+  require "proved zero quotient skips its impossible positive arm"
+    (Nat_inequality.le ~hyps:[x,y] ~monus:true ~finite:true base zero_selected);
+  require "zero-quotient arm cannot invent a strict address bound"
+    (not(Nat_inequality.le ~hyps:[x,y] ~monus:true ~finite:true
+      (Add(base,Lit 1)) zero_selected));
+  require "quotient zero needs a strict numerator bound"
+    (not(Nat_inequality.le ~hyps:[Lit 1,y;x,y] ~monus:true ~finite:true (Div(x,y)) (Lit 0)));
+  require "strictly negative monus selects its zero arm"
+    (Nat_inequality.le ~hyps:[Add(x,Lit 1),y] ~monus:true ~finite:true (Sub(x,y)) (Lit 0));
   require "complement and predicate share the same case node"
     (match Nat_inequality.branch_of predicate,
       Nat_inequality.branch_of (Sub (Lit 1, predicate)) with
