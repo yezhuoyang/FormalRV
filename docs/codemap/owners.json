@@ -191,8 +191,8 @@
  {
   "session": "codex-audit-integration-20261018",
   "lane": "Pinnacle exact source bank-bound diagnosis and two-paper run evidence",
-  "rule": "Production retry at 6070b857 was stopped after all three inference rounds. Root owns Nat_inequality and its test; audit_capabilities owns only the existing multicode_layout diagnostic and focused Dune runs; feedback_integration owns Pinnacle reports and its area entry. No full retry until the remaining exact phase witnesses pass. Do not edit shared pipeline paths. Retain scratch/private build after previous cleanup rejection.",
-  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle and Beverland entries only), compiler/lib/expr/nat_inequality.ml, compiler/test/{nat_inequality,multicode_layout}.ml",
+  "rule": "Exact source accumulator and phase bound fixes are installed in 2d7799ea; arithmetic and test claims released. Root owns two-paper reports and the next production retry. feedback_integration may build and supervise only the private audit compiler with frozen committed sources. Do not edit shared pipeline paths. Retain scratch/private build after previous cleanup rejection.",
+  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle and Beverland entries only)",
   "since": "2026-10-18"
  }
 ]
