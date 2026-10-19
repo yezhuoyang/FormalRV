@@ -428,5 +428,10 @@ let run lp (plan:Layer_walk.execution_plan) =
 
 let save lp path = Runtime_store.save lp.certificates path
 
+(* A checker over the same forms and instances (the same plan), with its own
+   memo and no certificates until they are loaded. *)
+let checker_of lp = { lp with mode=`Check; memo=Form_key.create 4096; certificates=Hashtbl.create 4096;
+  translations=Hashtbl.copy lp.translations; applied=0; memo_hits=0; checked=0 }
+
 let load lp path =
   Hashtbl.iter (fun k v -> Hashtbl.replace lp.certificates k v) (Runtime_store.load path)

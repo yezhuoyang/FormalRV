@@ -46,7 +46,8 @@ let base_name n =
   let cut c n = match String.index_opt n c with Some i -> String.sub n 0 i | None -> n in
   cut '@' (cut '#' n)
 
-type result = { ticks : int; counts : (string * Z.t) list; json : Yojson.Safe.t }
+type result = { ticks : int; counts : (string * Z.t) list; json : Yojson.Safe.t;
+  plan : Layer_walk.execution_plan }
 
 let summary (lp : Longest_path.t) extra =
   `Assoc ([
@@ -101,7 +102,7 @@ let prog ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~(macros:(string
   if !uncovered>0 then fail (Printf.sprintf "%d Toffolis outside the timed macros have no service" !uncovered);
   let ticks,counts=Longest_path.run lp plan.plan in
   let counts=List.map (fun (k,v) -> contract.services.(k).name,v) counts in
-  {ticks;counts;json=summary lp ["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
+  {ticks;counts;plan=plan.plan;json=summary lp ["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
     "decomposed",`List (List.map (fun s -> `String s) decomposed);
     "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]}
 
@@ -151,7 +152,7 @@ let qppm ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~a
     ["prep:T","t_state_preparation";"rot:T","rotation_t_step"];
   if not (Z.equal (Z.add (get "prep:CCZ" census) (get "prep:AutoCCZ" census)) (get "ccz_state_preparation" counts)) then
     fail "CCZ preparations differ from the census";
-  {ticks;counts;json=summary lp ["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
+  {ticks;counts;plan=plan.plan;json=summary lp ["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
     "decomposed",`List (List.map (fun s -> `String s) decomposed);
     "unresolved_branches",`Int plan.interpreted.stats.unknown_branches;
     "census",`Assoc (List.map (fun (k,v) -> k,`String (Z.to_string v)) census)]}
@@ -225,7 +226,7 @@ let qec ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~ar
   let counts=List.map (fun (k,v) -> (match k with
     | 1 -> "syndrome_or_merge_rounds_events" | 2 -> "readout_events" | 3 -> "decode_events"
     | 4 -> "magic_requests_other" | 5 -> "magic_requests_ccz" | _ -> "ideal_events"),v) counts in
-  {ticks;counts;json=summary lp ["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
+  {ticks;counts;plan=plan.plan;json=summary lp ["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
     "decomposed",`List (List.map (fun s -> `String s) decomposed);
     "data_blocks",`Int (Hashtbl.length blocks);
     "events_on_logical_ancillas_allocated_elsewhere",`Int !outside_uses;

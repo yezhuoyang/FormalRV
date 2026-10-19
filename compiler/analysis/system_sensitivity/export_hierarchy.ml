@@ -699,7 +699,7 @@ let hrs mode spec_path root report_path cert_path =
   let envelope=if paper="gidney2025" then ["Pmod";"Pm1"] else [] in
   let unknown_tables=unknown_tables@List.filter (fun t -> not (List.mem t unknown_tables)) envelope in
   let lp=match mode with
-    | "generate" -> Longest_path.create `Generate
+    | "generate" | "both" -> Longest_path.create `Generate
     | "check" -> let lp=Longest_path.create `Check in Longest_path.load lp cert_path; lp
     | m -> refuse ("unknown --hrs mode "^m) in
   let builder ~point = match paper with
@@ -795,30 +795,86 @@ let hrs mode spec_path root report_path cert_path =
           "cpu_seconds",`Float (Sys.time ()-.started)]));
         Printf.eprintf "%s %s %s: NOT_ESTABLISHED: %s\n%!" mode paper layer_name m;
         exit 2 in
-  let runtime_ns=Q.mul services.tick_ns (Q.of_int r.ticks) in
-  let detail=`Assoc["longest_path_ticks",`Int r.ticks;"coverage",coverage;"engine",r.json] in
+  (* One report: [mode] is generate or check; [lp] the walk's state. *)
+  let report ~mode ~path ~ticks ~(lp:Longest_path.t) ~engine ~seconds =
+    let runtime_ns=Q.mul services.tick_ns (Q.of_int ticks) in
+    let detail=`Assoc["longest_path_ticks",`Int ticks;"coverage",coverage;"engine",engine] in
+    let within=Q.leq runtime_ns spec.bound_ns in
+    let status=match mode,within with
+      | "generate",_ -> "CANDIDATE_GENERATED_NOT_CHECKED"
+      | _,true -> "ESTABLISHED"
+      | _,false -> "NOT_ESTABLISHED" in
+    save path (`Assoc (List.remove_assoc "mode" (common status) @ [
+      "mode",text mode;
+      "certificate",`Assoc["file",text cert_path;"md5",text (if Sys.file_exists cert_path then file_md5 cert_path else "");
+        "unit_schedules",`Int (Hashtbl.length lp.certificates);"checked",`Int lp.checked];
+      "result",`Assoc["runtime",Gap_attribution.quantity runtime_ns;"within_written_bound",`Bool within;
+        "slack",Gap_attribution.quantity (Q.sub spec.bound_ns runtime_ns)];
+      "failures",`List (if within || mode="generate" then [] else
+        [text "the longest path exceeds the written bound"]);
+      "cpu_seconds",`Float seconds;
+      "detail",detail]));
+    Printf.eprintf "%s %s %s: %s ns (%.6f h) against %s ns: %s\n%!" mode paper layer_name (Q.to_string runtime_ns)
+      (Q.to_float runtime_ns /. 3.6e12) (Q.to_string spec.bound_ns) status in
   let seconds=Sys.time ()-.started in
-  if mode="generate" then Longest_path.save lp cert_path;
-  let within=Q.leq runtime_ns spec.bound_ns in
-  let status=match mode,within with
-    | "generate",_ -> "CANDIDATE_GENERATED_NOT_CHECKED"
-    | _,true -> "ESTABLISHED"
-    | _,false -> "NOT_ESTABLISHED" in
-  save report_path (`Assoc (common status @ [
-    "certificate",`Assoc["file",text cert_path;"md5",text (if Sys.file_exists cert_path then file_md5 cert_path else "");
-      "unit_schedules",`Int (Hashtbl.length lp.certificates);"checked",`Int lp.checked];
-    "result",`Assoc["runtime",Gap_attribution.quantity runtime_ns;"within_written_bound",`Bool within;
-      "slack",Gap_attribution.quantity (Q.sub spec.bound_ns runtime_ns)];
-    "failures",`List (if within || mode="generate" then [] else
-      [text "the longest path exceeds the written bound"]);
-    "cpu_seconds",`Float seconds;
-    "detail",detail]));
-  Printf.eprintf "%s %s %s: %s ns (%.6f h) against %s ns: %s\n%!" mode paper layer_name (Q.to_string runtime_ns)
-    (Q.to_float runtime_ns /. 3.6e12) (Q.to_string spec.bound_ns) status
+  match mode with
+  | "both" ->
+      (* Plan once: generate, store the certificate, then check the stored
+         certificate over the same plan with a fresh checker. *)
+      Longest_path.save lp cert_path;
+      report ~mode:"generate" ~path:(Filename.remove_extension report_path^".generate.json") ~ticks:r.ticks ~lp
+        ~engine:r.json ~seconds;
+      let checker=Longest_path.checker_of lp in
+      Longest_path.load checker cert_path;
+      let t0=Sys.time () in
+      let ticks,_=Longest_path.run checker r.plan in
+      if ticks<>r.ticks then refuse (Printf.sprintf "the checked certificate takes %d ticks, the generated %d" ticks r.ticks);
+      report ~mode:"check" ~path:report_path ~ticks ~lp:checker
+        ~engine:(Layer_runtime.summary checker ["walk_cpu_seconds",`Float (Sys.time ()-.t0)]) ~seconds:(Sys.time ()-.started)
+  | _ ->
+      if mode="generate" then Longest_path.save lp cert_path;
+      report ~mode ~path:report_path ~ticks:r.ticks ~lp ~engine:r.json ~seconds
+
+(* A check report against a bound written after the check: the walk is not
+   repeated. The program, inputs, services and certificate must be the ones
+   the check read; the bound is compared with the checked runtime. *)
+let hrs_settle spec_path root report_path cert_path =
+  let open Yojson.Safe.Util in
+  let checked=Yojson.Safe.from_string (Artifact_io.read_file report_path) in
+  if checked |> member "mode" |> to_string <> "check" then refuse "settle needs a check report";
+  let spec_text=Artifact_io.read_file spec_path in
+  let spec=Runtime_spec.parse_spec spec_text in
+  let file_md5 p = Digest.to_hex (Digest.string (Artifact_io.read_file p)) in
+  List.iter (fun a ->
+    let path=a |> member "path" |> to_string in
+    if path<>spec_path then begin
+      let recorded=a |> member "joined_bytes_md5" |> to_string in
+      let now=Digest.to_hex (Digest.string (Artifact_io.read_file (Filename.concat root path))) in
+      if recorded<>now then refuse ("settle: "^path^" changed since the check")
+    end) (checked |> member "artifacts" |> to_list);
+  let cert=checked |> member "certificate" |> member "md5" |> to_string in
+  if file_md5 cert_path<>cert then refuse "settle: the certificate changed since the check";
+  let runtime=Q.of_string (checked |> member "result" |> member "runtime" |> member "exact_ns" |> to_string) in
+  let within=Q.leq runtime spec.bound_ns in
+  let replace k v fields = (k,v)::List.remove_assoc k fields in
+  let fields=to_assoc checked
+    |> replace "status" (`String (if within then "ESTABLISHED" else "NOT_ESTABLISHED"))
+    |> replace "result" (`Assoc["runtime",Gap_attribution.quantity runtime;"within_written_bound",`Bool within;
+         "slack",Gap_attribution.quantity (Q.sub spec.bound_ns runtime)])
+    |> replace "written_specification" (`Assoc (replace "bound" (Gap_attribution.quantity spec.bound_ns)
+         (to_assoc (checked |> member "written_specification"))))
+    |> replace "failures" (`List (if within then [] else [`String "the longest path exceeds the written bound"]))
+    |> replace "settled" (`Assoc["check_report_md5",`String (Digest.to_hex (Digest.string (Artifact_io.read_file report_path)));
+         "spec_md5",`String (Digest.to_hex (Digest.string spec_text));"source_revision",`String (git_head root);
+         "meaning",`String "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"]) in
+  save report_path (`Assoc (List.rev fields));
+  Printf.eprintf "settle %s: %s ns against %s ns: %s\n%!" spec.rlabel (Q.to_string runtime) (Q.to_string spec.bound_ns)
+    (if within then "ESTABLISHED" else "NOT_ESTABLISHED")
 
 let () =
   if Array.length Sys.argv=7 && Sys.argv.(1)="--hrs" then begin
-    hrs Sys.argv.(2) Sys.argv.(3) Sys.argv.(4) Sys.argv.(5) Sys.argv.(6);
+    if Sys.argv.(2)="settle" then hrs_settle Sys.argv.(3) Sys.argv.(4) Sys.argv.(5) Sys.argv.(6)
+    else hrs Sys.argv.(2) Sys.argv.(3) Sys.argv.(4) Sys.argv.(5) Sys.argv.(6);
     exit 0
   end;
   if (Array.length Sys.argv>=6 && Array.length Sys.argv<=10) && Sys.argv.(1)="--verification-scopes" then begin
