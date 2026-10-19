@@ -17,18 +17,21 @@ callers and fixture machines. Their complete receipts are in the
 | `mzDescending` | Fourteen GB254 residue protocols, 3,962 extraction rows, 42 decode-band readiness obligations and 101 allocation separations; VM bounds 819 qubits and 8,841,400 ns | Complete parsed symbolic helper loop, source stores and measured resets; explicit fixture caller, test machine and `maintenance none` |
 | `cxCascade` | Three sparse singleton readouts share one 283-row extraction unit; VM bounds 1,073 qubits and 8,508,500 ns | Actual helper at a two-trip/two-block caller; three joint measurements remain canonical, with the source commutation obligation; test `factory_y` and `maintenance none` |
 | Preceding logical source | Historical single-family QEC diagnostic: 942 native sites, 889 serial merges, 54 gadgets, 56 declarations and 53,966,266 bytes | Parser readback and surgery admission, with 580 layout obligations; no complete System/VM result |
-| Corrected installed logical source | Single-family GB254 QEC generation/readback: 55,347,652 bytes, 1,014 native sites and 955 serial merges | 668 layout obligations; latest complete inference retains 5/6 required Jones bank bounds. No complete banked QEC/System/VM result |
+| Corrected installed logical source | Single-family GB254 QEC generation/readback: 55,347,652 bytes, 1,014 native sites and 955 serial merges | 668 layout obligations; latest three complete inference rounds retain 6/6 required Jones bank bounds. No complete banked QEC/System/VM result |
 | Historical opt-in PBC variant (preceding source) | Complete 6,604,678-byte logical stage; 84,154,159-byte QEC passes parser readback and surgery admission, 53 gadgets/56 declarations | One data family; 1,089 static native sites, 1,034 serial merges and 588 layout obligations. Full frame elimination, synthesis error budget, bank assignment and physical packing remain open |
 
 Component VM runs require contracts and full resource validation, and return
 zero record/routing diagnostics. Their times and qubit counts are fixture
 bounds. They do not estimate the paper's hardware costs. Static QEC counts
-are not executed RSA operation counts. The latest banked retry completes three
-inference rounds and is deliberately stopped after 1,538.0077206 seconds at
-final placement, with only the strict `jTarget` upper still missing at
-`pnReverseStep`. No banked artifact is emitted. The validation
-report preserves earlier refusals separately from this intentional stop and
-from the successful single-family diagnostics.
+are not executed RSA operation counts. The latest banked retry, launched from
+`69ad040a` with the exact floor-constant fix in `be0f7845`, completes three
+inference rounds with all six required generic Jones Processing bounds.
+Final whole-program placement passes, followed by 36 completed gadget selections.
+The run reaches its 3,600-second wall limit during `pnForwardStep` selection
+(3,602.1542206 seconds elapsed). No banked QEC artifact is emitted, so no paper
+System/VM result is established. The validation report preserves
+the preceding 5/6 intentional stop separately from this new inference result
+and from the successful single-family diagnostics.
 
 Native lowering selects the checked graph protocol before forming loop frames,
 call summaries and result bindings. It reserves syndrome, outcome and split

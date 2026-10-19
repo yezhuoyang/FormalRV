@@ -43,20 +43,58 @@ the audit while leaving this coarse percentage unchanged.
 
 | Requirement | Evidence and remaining boundary |
 |---|---|
-| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. The latest production inference retains five of the six required generic Jones Processing bounds; bank admission remains incomplete. |
+| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. All three latest production inference rounds retain all six required generic Jones Processing bounds; final bank admission remains incomplete. |
 | Paper code families and physical measurements | The actual GB families, checked single-slot protocols and two-slot seed-catalog algebra are represented. Two-slot production matching, cycle-complete admission and System lowering remain unimplemented. |
 | Contracts across stages | Readable requirements are carried; the reported rich-predicate projection gaps remain. Successful parsing does not establish complete contract transport. |
 | Whole architecture and resources | A complete paper layout, shared engine, maintained memory and machine services are not established. Existing helper fixtures do not demonstrate that every paper feature can yet pass the full compiler/VM chain. |
 
 No new syntax has been required for the implemented pieces. The measured
-cloning cost is a compiler scalability problem; it is not evidence that the
-entire paper is expressible and admitted. Completing milestone 4, then the
+compiler costs and selection timeout are scalability problems; they do not
+establish that the entire paper is expressible and admitted. Completing milestone 4, then the
 concrete input and contract obligations in milestone 5, remains the next test.
 
 ## Detailed evidence
 
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
+
+### Current production run after exact floor constants (19 October 2026)
+
+The whole-source banked compiler launched from **`69ad040a`**, using the
+floor-constant fix in `be0f7845`, completes all three inference rounds. Each
+evaluates 15 generic Jones candidates, refuses the six Memory upper candidates
+and retains nine Processing facts: the three lower bounds, three non-strict
+upper bounds and three strict upper bounds. Thus **all 6/6 required Processing
+bounds now propagate**, including the reverse target previously unresolved.
+No additional source assumption or language syntax was introduced.
+
+Initial clone assignment and demand take 575.125 and 421.140 CPU seconds.
+Synthesis assignment reuses the existing result in 0.000 CPU seconds with 36
+allocated words. Generic Jones inference takes 103.84 / 105.14 / 104.20 CPU
+seconds; complete call-site inference takes 527.406 CPU seconds. Final
+whole-program layout placement **passes** in 575.015 CPU seconds. The compiler
+then completes 36 gadget selections and reaches `pnForwardStep` selection.
+
+The supervisor stops the run at the predeclared 3,600-second wall limit:
+**3,602.1542206 seconds** elapsed, 3,564.109375 sampled CPU seconds, peak private
+memory 1,189,953,536 bytes and peak working set 1,186,643,968 bytes. The 4-GiB
+memory ceiling is not reached. No QEC output exists, so parser readback,
+System compilation and VM admission cannot follow. This is a bounded incomplete
+run, not a compiler refusal or a successful banked artifact. The completed
+layout and six propagated bounds are narrower evidence.
+
+The trace also selects unreachable imported declarations such as `gQftMeasure`
+and `gidneyCompare`. The next compiler change reuses existing call reachability
+under an explicit `--closed-program` CLI option; default library compilation
+keeps all exports. This introduces no program-language syntax and does not
+remove any reachable call or downstream admission check.
+
+The source/catalog/layout fingerprints remain unchanged. The executable SHA256
+is `a34d5bb20eb5258eff2f6c07df64adf2c56aa0b5d3be4e47cf4afaf7af142912`.
+`PinnacleFloorConstantBanked254.run.json` retains launch identity and measurements.
+Concurrent literature documentation and manuscript preview compilation do not
+change the frozen compiler; timings are diagnostic. Completion remains
+**37.5% (3/8), change 0 percentage points**.
 
 ### Exact floor constants in the actual reverse bounds (19 October 2026)
 
@@ -87,12 +125,13 @@ on `2428005b`. The concurrent guard is disclosed in the focused receipts.
 The preceding `PinnacleGoalMonusReverse` search-order attempt failed, and its
 production-library change was removed. `PinnacleReverseArms` isolated the
 quotient-one branch before this correction. Those exit-2 receipts remain
-historical failures. Whole-source propagation of the successful floor-constant
-change is still pending; the completed production frontier below remains
-**5/6 required bounds**, with no banked QEC or paper System/VM result.
+historical failures. The production retry above now propagates the successful
+floor-constant change through all three complete inference rounds, retaining
+**6/6 required bounds**. The earlier 5/6 receipt below is preserved separately;
+no complete paper System/VM result is established.
 Completion remains **37.5% (3/8), change 0 percentage points**.
 
-### Current production frontier after interval reuse (19 October 2026)
+### Previous production frontier after interval reuse (19 October 2026)
 
 The banked compiler, launched from **`fdfd5452`** with interval reuse in
 `e5d90c53`, completes three inference rounds. Each retains seven generic Jones
@@ -104,7 +143,7 @@ Only `jTarget+1<=pnTop` remains unresolved. Its first failing call is
 `pnReverseStep`, with `i` in `[0,ell)`, `n=(3*i+2)/3`, `d=D-ell-1`, and target
 `(1-n/d)*(pnA+ell+1+n)+(n/d)*(pnB+ell+1+(n-d))`. The original source constraints
 suffice for this bound; no stronger source precondition is proposed. The subsequent focused correction above proves all three actual reverse-step
-targets, but has not yet been propagated through another whole-source run.
+targets; the subsequent production retry above propagates all six required bounds.
 
 After all three complete rounds and entry into final placement, the assistant
 stops only the owned compiler. No banked QEC is emitted; this is not a compiler
