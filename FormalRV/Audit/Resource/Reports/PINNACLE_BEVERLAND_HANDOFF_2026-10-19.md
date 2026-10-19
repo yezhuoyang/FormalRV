@@ -1,6 +1,51 @@
 # Pinnacle and Beverland2022 handoff — 19 October 2026
 
-## Current state
+## Continuation update (19 October 2026, afternoon)
+
+**Pinnacle: 37.5% (3/8). Beverland2022: 37.5% (3/8). Change: 0 points each.**
+The sections after this one describe the morning checkpoint; this section
+supersedes their frontier statements. Commits on this branch since `1d1eaf31`:
+
+| Commit | Change (all tested; details in the paper Validation reports) |
+|---|---|
+| `c76aaa91` | `Split_residues.subst_body` falls back to the existing whole-language `Stream_z.subst_g` only when `Gexpr.subst_idx` refuses a conditional (Beverland `IfLt` refusal). |
+| `61c4f23c` | `Site_facts`: caller-loop ranges `p + 1 <= H` for formals that scale a wire; inference continues while a round changes the table. |
+| `827e9914` | `Data_footprint.bounded_part` (proposal-only subset of an unknown footprint); `Site_facts` proposes from it; up to six extra rounds. |
+| `b55ce66d` | `Site_facts`: also formals a gadget only passes on (`pnReverseRound.j`). |
+| `8d261cd8` | Entry-contract specialization drops and reports a conjunct that overflows native integers (`N < 2^bits`): **user decision of 19 October 2026**. |
+| `ce2af038` | `Nat_inequality.le` finite check reads a trip fact `v + c <= hi` as `v <= hi - c` (Pinnacle release operand). |
+
+**Beverland.** With the public slice `--specialize bits=2048 --specialize wExp=5
+--specialize wMul=5` (from `PublicKnown.inputs`), `BeverlandEmitTwoQubit13`
+emits a full-program QEC on the two-qubit data family: exit 0, 4,413.78 s,
+peak 4.56 GB (a 12-GiB cap; the earlier 4-GiB run stopped at the cap during
+emission), 35,084,557 bytes, SHA256 `2507f1ab...`, built-in parser readback
+passed. It stays in scratch, not installed. Gaps: 144 layout obligations, nine
+quantified table clauses not carried, `N < 2^bits` not carried. Next: System
+generation needs the nine missing machine services (no substitutes), and
+milestone 4 still needs PSSPC packing, the fast-block region/schedule and k=2
+preparation/readout. Compile time is dominated by eight `gMultiplyAddRwLoaded`
+copies resolved separately (238-389 CPU s each, identical allocation).
+
+**Pinnacle.** `PinnacleReverseRangeBanked254` (`b55ce66d`) passes both
+`cxCascade` boundaries and stops at `pnTailPhase -> powerProductRelease__k_v4...`
+(`pnB + v + 2^(3-u)`), which `ce2af038` repairs in the focused
+`--pinnacle-selector` reproduction. The production retry
+`PinnacleTripBoundBanked254` from `ce2af038` (driver `ea76cf52...`, caps
+14,400 s / 6 GiB) was running at this checkpoint. Inference cost rose from 744
+to 2,866 CPU s with these changes; watch the cap.
+
+**Receipts and tools.** All receipts are in
+`compiler/_scratch/audit-continuation-20261017/` (`*.run.json`, `.stdout.log`,
+`.trace.log`); the session's receipt runner records `HEAD` at launch from these
+runs on (earlier receipts note where `launch_head` was read at exit). Private
+builds: `_build_audit_beverland_20261019b`, `_build_audit_beverland_20261019c`,
+`_build_audit_pinnacle_20261019`. `stream_z` fails on unchanged `HEAD`
+("the straddling call was lowered without the pass"); it is not caused by these
+changes. These inference changes affect every layout compile; other papers'
+artifacts were not regenerated.
+
+## Current state (morning checkpoint)
 
 **Pinnacle: 37.5% (3/8). Beverland2022: 37.5% (3/8). Change: 0 points each.**
 These are fixed delivery milestones, not effort, confidence or time remaining.

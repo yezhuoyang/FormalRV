@@ -1187,7 +1187,39 @@ carry requires; the incomplete-lowering and unresolved-record checks pass, and t
 layout notes are printed. The runner then stops the compiler at the **4-GiB memory
 cap** after 6,690.48 wall seconds (5,546.72 sampled CPU seconds, 4,368,265,216
 bytes private): a cap event during QEC text rendering (`Qec_print.render`) or
-parser readback, not a compiler refusal. No QEC artifact is written. A retry with
-a 12-GiB cap and `FORMALRV_QEC_DUMP` (to tell rendering from readback) is under
-way; Pinnacle compiles concurrently. Completion remains
+parser readback, not a compiler refusal. No QEC artifact is written. The 12-GiB
+retry below completes. Completion remains
 **37.5% (3/8), change 0 percentage points**.
+
+
+### First full-program QEC on the two-qubit data family (19 October 2026)
+
+`BeverlandEmitTwoQubit13` repeats `BeverlandEntryGapTwoQubit13` (same `8d261cd8`
+driver `ccfd29b3...`, inputs and options: `--closed-program --specialize bits=2048
+--specialize wExp=5 --specialize wMul=5`, distance 13, the two-qubit catalog and
+layout, `--requires --entry-contract`, reset-read, fuse-hcxh/cx/cz/h,
+clone-by-value) with the memory cap raised from 4 to 12 GiB and
+`FORMALRV_QEC_DUMP` set. It exits **0 after 4,413.78 wall seconds**, 4,254.59
+sampled CPU seconds and **4,555,706,368 bytes** peak private memory, which is why
+the 4-GiB attempt stopped; Pinnacle compiled concurrently. The executable hash is
+unchanged after the run.
+
+The driver writes a **35,084,557-byte QEC** (SHA256
+`2507f1ab58be9b01ef9121f4b410939647b903311f2194330fe0e7a0c2845c9e`, 103 gadgets)
+after its built-in parser readback of the rendered text passes; the dump is
+byte-identical. It is kept in the scratch directory as
+`BeverlandEmitTwoQubit13.qec` and is not installed as a paper stage. Recorded
+gaps: 144 layout obligations, carried as `requires` or notes; nine quantified
+table clauses outside the `.qec` precondition language; and one entry-contract
+conjunct not carried, `N < 2^bits`. 92 gadgets carry requires; fusion makes
+62 CX, 24 CZ and 48 H fusions.
+
+This is the public-slice program (`bits`, `wExp`, `wMul` fixed from
+`PublicKnown.inputs`; `cm`, `nA`, `ehL` and the tables remain symbolic and
+missing) on the genuine two-qubit data family. It is not a paper-faithful
+milestone-4 artifact: PSSPC packing, the fast-block measurement-ancilla region
+and extraction schedule, and k=2 preparation/readout preserving the spectator
+logical are still open. The next stage, `qec_sys_staged`, requires a machine;
+the paper machine declaration lacks nine mandatory services (`decoder_latency_ns`
+first), so no System schedule or VM result can be produced without inventing
+inputs. Completion remains **37.5% (3/8), change 0 percentage points**.
