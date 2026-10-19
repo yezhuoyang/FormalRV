@@ -290,6 +290,19 @@ let () =
         (fun ~hyps wire -> Code_layout.prove_le ~hyps ~monus:true ~finite:true
           (Add(wire,Lit 1)) (Var "pnTop"))));
   Printf.printf "natural inequalities: actual pnLoop1 rank16 and pnAccumulate ctz16 mapped bank bounds passed\n%!";
+  let bits=Add(Mod(x,Lit 2),Mod(Div(y,Lit 2),Lit 2)) in
+  let bounded a b=Code_layout.prove_le ~hyps:[] ~finite:true a b in
+  require "call-site search reuses the existing literal interval for extracted bits"
+    (bounded bits (Lit 2));
+  require "literal interval does not strengthen a two-bit sum to one"
+    (not(bounded bits (Lit 1)));
+  require "zero modulus retains its unbounded dividend"
+    (not(bounded (Mod(x,Lit 0)) (Lit 1)));
+  require "symbolic modulus is not assumed positive or bounded"
+    (not(bounded (Mod(x,y)) (Lit 1)));
+  require "overflowing interval arithmetic cannot supply an inequality"
+    (not(bounded (Add(Mul(Lit max_int,Mod(x,Lit 2)),Lit 1)) (Lit max_int)));
+  Printf.printf "natural inequalities: reused interval bounds and false/zero/symbolic/overflow controls passed\n%!";
   let finite=Mul(x,Sub(Lit 8,x)) in
   require "finite scalar bounds check every allowed value"
     (Nat_inequality.le ~hyps:[Lit 2,x;x,Lit 6] ~monus:true ~finite:true finite (Lit 16));

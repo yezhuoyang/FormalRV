@@ -109,10 +109,29 @@ let callee_facts ~callee ~formals ~actuals =
   let env = List.combine formals actuals in
   facts_of_requires (Requires.subst env (!requires_source (Some (origin_of callee))))
 
+(* Interval reasoning is universal over loop binders, never based on a witness. *)
+let rec interval binders expression =
+  let expression=fold expression in
+  let pair a b f = match interval binders a,interval binders b with
+    | Some(a,b),Some(c,d) -> Some(f a b c d) | _ -> None in
+  match expression with
+  | Lit n when n>=0 -> Some(n,n)
+  | Var v -> (match List.assoc_opt v binders with
+      | Some(lo,hi) -> (match interval (List.remove_assoc v binders) lo,
+          interval (List.remove_assoc v binders) hi with
+          | Some(a,_),Some(_,d) when d>a -> Some(a,d-1) | _ -> None)
+      | None -> None)
+  | Add(a,b) -> pair a b (fun a b c d -> checked_add a c,checked_add b d)
+  | Sub(a,b) -> pair a b (fun a b c d -> max 0 (a-d),max 0 (b-c))
+  | Mul(a,b) -> pair a b (fun a b c d -> checked_mul a c,checked_mul b d)
+  | Div(a,Lit d) when d>0 -> Option.map (fun(a,b)->a/d,b/d) (interval binders a)
+  | Mod(a,Lit d) when d>0 -> Some(0,d-1)
+  | _ -> None
+
 (* A large source contract can exhaust the bounded natural-index search on
    unrelated conditional or nonlinear hypotheses. Try its affine geometry
-   alone first, then the unchanged complete context. Both attempts use only
-   supplied facts: dropping hypotheses cannot invent a placement. *)
+   alone first, then the complete context. Dropping hypotheses cannot invent
+   a placement; finite call-site queries also reuse unconditional intervals. *)
 let prove_le ?(monus=false) ?(finite=false) ~hyps a b =
   let rec affine = function
     | Lit _ | Var _ -> true
@@ -120,8 +139,26 @@ let prove_le ?(monus=false) ?(finite=false) ~hyps a b =
     | Mul(Lit _,a) | Mul(a,Lit _) -> affine a
     | _ -> false in
   let geometry = List.filter (fun (a,b) -> affine a && affine b) hyps in
-  (geometry <> hyps && Nat_inequality.le ~hyps:geometry ~monus ~finite a b)
-  || Nat_inequality.le ~hyps ~monus ~finite a b
+  (* Call-site inference can reuse literal interval bounds on subexpressions,
+     including a complete sum of extracted bits. Keep the original expression
+     in the goal so correlated selector arms still share their conditions.
+     No binder bounds are invented; this interval query is unconditional. *)
+  let bounded = if not finite then [] else
+    let seen=IndexNodes.create 32 and bounds=ref [] in
+    let rec visit e = if not(IndexNodes.mem seen e) then begin
+      IndexNodes.add seen e ();
+      match e with
+      | Lit _ | Var _ -> ()
+      | _ ->
+          match (try interval [] e with Refused _ -> None) with
+          | Some(lo,hi) ->
+              bounds := (e,Lit hi) ::
+                (if lo>0 then (Lit lo,e):: !bounds else !bounds)
+          | None -> List.iter visit (Sys_expression_sharing.children e)
+    end in
+    visit a; visit b; List.rev !bounds in
+  (geometry <> hyps && Nat_inequality.le ~hyps:(bounded @ geometry) ~monus ~finite a b)
+  || Nat_inequality.le ~hyps:(bounded @ hyps) ~monus ~finite a b
 
 let le_facts a b = prove_le ~hyps:!facts a b
 
@@ -303,25 +340,6 @@ let validate_width ?(params=[]) fs width =
   | Some e, Some n when fold(of_gexpr e)=Lit n -> ()
   | Some e, None when (try same (of_gexpr e) last with Refused _ -> false) -> ()
   | _ -> bad "layout: program logical width must equal the fixed mapping's complete wire range"
-
-(* Interval reasoning is universal over loop binders, never based on a witness. *)
-let rec interval binders expression =
-  let expression=fold expression in
-  let pair a b f = match interval binders a,interval binders b with
-    | Some(a,b),Some(c,d) -> Some(f a b c d) | _ -> None in
-  match expression with
-  | Lit n when n>=0 -> Some(n,n)
-  | Var v -> (match List.assoc_opt v binders with
-      | Some(lo,hi) -> (match interval (List.remove_assoc v binders) lo,
-          interval (List.remove_assoc v binders) hi with
-          | Some(a,_),Some(_,d) when d>a -> Some(a,d-1) | _ -> None)
-      | None -> None)
-  | Add(a,b) -> pair a b (fun a b c d -> checked_add a c,checked_add b d)
-  | Sub(a,b) -> pair a b (fun a b c d -> max 0 (a-d),max 0 (b-c))
-  | Mul(a,b) -> pair a b (fun a b c d -> checked_mul a c,checked_mul b d)
-  | Div(a,Lit d) when d>0 -> Option.map (fun(a,b)->a/d,b/d) (interval binders a)
-  | Mod(a,Lit d) when d>0 -> Some(0,d-1)
-  | _ -> None
 
 (* ── Symbolic extremes, binder by binder ────────────────────────────────────────────────
 

@@ -129,8 +129,11 @@ let () =
    retain the geometry-only placement despite unrelated nonlinear facts.
    This checks the real operand and its loop scopes, not full paper lowering. *)
 let () =
-  if (Array.length Sys.argv = 3 || Array.length Sys.argv = 4) &&
+  if (Array.length Sys.argv >= 3 && Array.length Sys.argv <= 5) &&
      Sys.argv.(1) = "--pinnacle-selector" then begin
+    let upper_mask=Array.length Sys.argv=5 in
+    if upper_mask then check "source selector fifth argument is --upper-mask"
+      (Sys.argv.(4)="--upper-mask");
     let source = Artifact_io.read_file Sys.argv.(2) in
     let wrapped = Qppm_entry_contract.wrap source in
     let file, report = Qppm_specialize.apply ~bindings:["w1",7] wrapped.file in
@@ -143,7 +146,7 @@ let () =
       ~bind:["w1",Lit 7] (Requires.of_qppm_text wrapped.source) in
     let minimal = Code_layout.facts_of_requires (Requires.parse
       "24 <= f ∧ 18 <= ell ∧ f + 3 <= D ∧ pnAcc = m ∧ pnD = pnAcc + f ∧ pnR = pnD + D ∧ pnA = pnR + ell ∧ pnB = pnA + D ∧ pnTop = pnB + D + 1") in
-    if Array.length Sys.argv = 4 then begin
+    if Array.length Sys.argv >= 4 then begin
       Optional_passes.synth_rotations.cell := true;
       Optional_passes.clone_by_value.cell := true;
       let file,synthesis = Rotation_synthesis.apply file in
@@ -161,19 +164,24 @@ let () =
           context label result (Sys.time () -. started) ((Gc.allocated_bytes () -. allocated) /. 8.);
         if required then check ("actual source " ^ label) (result="true") in
       let origin = Code_layout.origin_of g.gname in
+      check "--upper-mask selects the actual pnAccumulate caller"
+        (not upper_mask || origin="pnAccumulate");
       if origin <> "pnReverseStep" then begin
         let accumulation = origin = "pnAccumulate" in
+        let lower_accumulation=accumulation && not upper_mask in
         check "requested source selector caller is supported"
           (accumulation || origin = "pnPhase");
         let rec has_accumulator_quotient = function
           | Div(_,Var "f") -> true
           | e -> List.exists has_accumulator_quotient (Sys_expression_sharing.children e) in
         let matches_scope = function
-          | [_,lo,hi] when accumulation -> fold lo=Lit 0 && fold hi=Var "f"
+          | [_,lo,hi] when lower_accumulation -> fold lo=Lit 0 && fold hi=Var "f"
+          | [_,lo,hi] when upper_mask -> fold lo=Lit 1 && fold hi=Pow(Lit 2,Var "w4")
           | [_,slo,Pow(Lit 2,Var i);j,ilo,hi] when not accumulation ->
               i=j && fold slo=Lit 1 && fold ilo=Lit 1 && mentions "w3" hi &&
               (match hi with Sub(_,Div(_,Lit 2)) -> true | _ -> false)
           | _ -> false in
+        let events=Data_footprint.events (Lower_desugar.desugar g.gbody) in
         let candidates = List.concat_map (function
           | Data_footprint.Site(name,args,off,binders)
             when name=jones.gname && fold off=Lit 0 && matches_scope binders ->
@@ -182,14 +190,27 @@ let () =
               let actuals=List.combine jones.gparams args in
               List.filter_map (fun formal ->
                 let wire=List.assoc formal actuals in
-                let matches_operand = if accumulation then
+                let matches_operand = if lower_accumulation then
                     mentions "pnAcc" wire && has_accumulator_quotient wire
                   else mentions "pnA" wire && mentions "pnB" wire in
                 if matches_operand then Some(formal,wire,binders) else None)
-                (if accumulation then ["jB"] else ["jA";"jTarget"])
-          | _ -> []) (Data_footprint.events (Lower_desugar.desugar g.gbody)) in
+                (if lower_accumulation then ["jB"] else ["jA";"jTarget"])
+          | _ -> []) events in
+        let expected_operands=if lower_accumulation then 3 else if upper_mask then 8 else 2 in
+        Printf.printf "Observed source selector extraction: gadget=%s matching_operands=%d expected=%d\n%!"
+          g.gname (List.length candidates) expected_operands;
+        if List.length candidates <> expected_operands then
+          List.iter (function
+            | Data_footprint.Site(name,args,off,binders) when name=jones.gname ->
+                Printf.printf "Observed Jones scope: offset=%s scope_matches=%b binders=%s\n%!"
+                  (pp off) (matches_scope binders)
+                  (String.concat "; " (List.map(fun(v,lo,hi)->
+                    v ^ " in [" ^ pp lo ^ "," ^ pp hi ^ ")")binders));
+                List.iter2(fun formal wire -> if List.mem formal ["jA";"jTarget"] then
+                  Printf.printf "  %s=%s\n%!" formal (pp wire)) jones.gparams args
+            | _ -> ()) events;
         check "observed production selector operand count is retained"
-          (List.length candidates = if accumulation then 3 else 2);
+          (List.length candidates = expected_operands);
         let actual=Code_layout.facts_of_requires (hook (Some origin)) in
         Printf.printf "Pinnacle exact source selectors: source=%s source_md5=%s gadget=%s origin=%s callee=%s matching_operands=%d\n%!"
           Sys.argv.(2) (Digest.to_hex (Digest.string source)) g.gname origin jones.gname
@@ -200,7 +221,7 @@ let () =
               v ^ " in [" ^ pp lo ^ "," ^ pp hi ^ ")") binders)) (List.length actual);
           Code_layout.with_facts actual (fun () ->
             ignore(Code_layout.by_trip_facts ~binders wire (fun ~hyps w ->
-              let lo,hi,label = if accumulation then Var "m",w,"m<=" ^ formal
+              let lo,hi,label = if lower_accumulation then Var "m",w,"m<=" ^ formal
                 else Add(w,Lit 1),Var "pnTop",formal ^ "+1<=pnTop" in
               Printf.printf "Scoped operand: %s\nScoped facts: %d\n%!" (pp w) (List.length hyps);
               List.iter(fun(a,b)->Printf.printf "  %s <= %s\n" (pp a) (pp b))hyps;

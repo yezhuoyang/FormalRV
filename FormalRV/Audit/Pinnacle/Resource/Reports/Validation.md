@@ -1,9 +1,9 @@
-# Implementation validation — 2026-10-18
+# Implementation validation — 2026-10-19
 
 ## Completion percentage
 
 **Full-stack implementation milestone completion: 37.5% (3 of 8 complete), as of
-18 October 2026; change since the previous report: 0 percentage points.**
+19 October 2026; change since the previous report: 0 percentage points.**
 The same eight milestones apply to Pinnacle and Beverland2022. Each completed milestone contributes
 12.5 percentage points; partial and open milestones contribute zero.
 
@@ -43,7 +43,7 @@ the audit while leaving this coarse percentage unchanged.
 
 | Requirement | Evidence and remaining boundary |
 |---|---|
-| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. The latest production inference retains three of the six required generic Jones Processing bounds; bank admission remains incomplete. |
+| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. The latest production inference retains four of the six required generic Jones Processing bounds; bank admission remains incomplete. |
 | Paper code families and physical measurements | The actual GB families, checked single-slot protocols and two-slot seed-catalog algebra are represented. Two-slot production matching, cycle-complete admission and System lowering remain unimplemented. |
 | Contracts across stages | Readable requirements are carried; the reported rich-predicate projection gaps remain. Successful parsing does not establish complete contract transport. |
 | Whole architecture and resources | A complete paper layout, shared engine, maintained memory and machine services are not established. Existing helper fixtures do not demonstrate that every paper feature can yet pass the full compiler/VM chain. |
@@ -57,6 +57,80 @@ concrete input and contract obligations in milestone 5, remains the next test.
 
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
+
+### Reused interval bounds on actual accumulator calls (19 October 2026)
+
+`Code_layout.prove_le` now supplies unconditional bounds from its existing
+`interval []` function to the opted-in finite call-site search. It collects
+maximal bounded subexpressions and preserves the original selector expression,
+so shared branch conditions remain correlated. The interval function is moved
+within its existing file, not duplicated. Ordinary queries are unchanged; zero
+or symbolic modulus and overflowing intervals cannot introduce a bound.
+
+The existing arithmetic harness passes in **11.0309732 seconds**, including
+false tighter bounds, zero/symbolic modulus and overflow controls. The actual
+prepared `pnAccumulate` source contains four Jones calls in two mask-loop
+scopes, hence **eight** `jA`/`jTarget` upper operands. All eight required strict
+upper assertions now pass in **24.0096631 seconds**, under the original 78
+source/trip facts plus mechanically derived unconditional interval bounds.
+Each enhanced proof takes 0.594–0.781 CPU seconds; ordinary comparisons remain
+unresolved. Peak working memory is 204,361,728 bytes, below the 180-second/4-GiB
+limits. The initial diagnostic expected only two operands and stopped before
+any bound check; its count was corrected to require all eight actual operands.
+
+The unchanged installed source SHA256 is
+`ae2a8cace3dafcbd8ee5ac50830cb2406b49a14686ad2f38b50ced36dd935a55`.
+Code-layout source SHA256 is
+`f692876890c2c5fdbc3b2e23a197bfa3b8f8095a7901161e8296dc96b950f1fd`;
+the final actual-source test executable is
+`3cccb20eae93fb8732d456ec5f2932780cf38858d5ae8cea0a3658b5b99a2f2b`.
+These working-tree results are based on `a388509e`; receipts are
+`PinnacleIntervalNat.run.json` and `PinnacleIntervalAllOperands.run.json`, with
+initial extraction-only failures retained under `PinnacleIntervalSource` and
+`PinnacleIntervalScope`. No source assumption, new syntax, authored artifact or
+Nat rule is added. Whole-source propagation remains to be measured; the last
+completed production run below remains **4/6 required bounds**.
+Completion remains **37.5% (3/8), change 0 percentage points**.
+
+### Current production frontier after exact-source corrections (18 October 2026)
+
+The banked compiler launched from **`ce275f04`**, with arithmetic changes in
+`2d7799ea`, completes all three inference rounds. Each retains five generic
+Jones facts: `m<=jA`, `m<=jB`, `m<=jTarget`, `jB<=pnTop`, and `jB+1<=pnTop`.
+The non-strict upper bound is redundant: **4/6 required bounds** now propagate,
+up from 3/6. Each round evaluates 15 candidates and records 10 distinct failures.
+
+The remaining `jA+1<=pnTop` and `jTarget+1<=pnTop` failures now occur in
+`pnAccumulate`, for a mask in `[1,2^w4)`. Its actual three-arm lookup uses
+indices `w4+popcount16(mask)-3` and `w4+popcount16(mask)-2`. This is distinct
+from the earlier residue `jB` and mapped phase witnesses, which no longer
+supply the first failures. Each remainder bit is bounded by the existing
+interval engine; connecting that result to call-site inference is the next step.
+
+After complete inference and entry into final placement, the assistant stops
+only the owned compiler to address these known missing bounds. This is an
+intentional stop, not a compiler refusal, user stop or resource-cap event.
+The unchanged limits are 3,600 seconds and 4 GiB; no banked QEC is emitted.
+
+| Measurement | Result |
+|---|---:|
+| Wall time | 1,455.7775068 seconds |
+| CPU at stop | 1,436.515625 seconds |
+| Peak private / working memory | 731,828,224 / 735,432,704 bytes |
+| Initial clone assignment / demand | 578.891 / 418.859 CPU seconds |
+| Reused synthesis assignment | 0.000 CPU seconds, 36 allocated words |
+| Three generic Jones inference rounds | 53.55 / 55.53 / 53.73 CPU seconds |
+| Complete call-site inference | 378.625 CPU seconds |
+
+The unchanged input is 3,799,911 bytes. The production binary SHA256 is
+`2ce3db0c52ba41ef23fa789a327a7730b255d52e17048731b3fe6ba8fb2dd8f5`.
+`PinnacleExactHalfBanked254.{run,stop}.json` records the command, source/catalog/
+layout hashes, candidate accounting and terminal placement stage. Concurrent
+analysis builds/tests and repository guards are disclosed in that receipt;
+these timings are diagnostic, not a controlled performance comparison.
+Later catalog/documentation commits do not change the launch revision.
+No System schedule or VM result is established.
+Completion remains **37.5% (3/8), change 0 percentage points**.
 
 ### Independent two-slot seed catalog (18 October 2026)
 
@@ -115,16 +189,16 @@ production binary below.
 
 The previously failing extracted witnesses now pass locally. This does not
 establish propagation over all generic Jones calls or a banked QEC, System or
-VM result. The last completed production inference still retains **3/6 required
-bounds**. Completion remains **37.5% (3/8), change 0 percentage points**.
+VM result. The subsequent complete inference reported above retains **4/6
+required bounds**, with the remaining failures at another accumulator lookup. Completion remains **37.5% (3/8), change 0 percentage points**.
 
 ### Earlier focused infeasible-branch correction (18 October 2026)
 
 The existing `finite=true` search now skips a conditional's then-arm only when
 its checker proves the complementary strict bound under the current facts.
 Ordinary search remains unchanged; no source assumption is added. This follows
-the incomplete production run below and has not yet been tested through another
-whole-source inference or banked compilation.
+the earlier production run below. The subsequent exact-division correction and
+whole-source inference above establish the later frontier.
 
 The prepared-source diagnostic reads the installed QPPM and reuses rotation
 synthesis, residue splitting, admission normalization and the original contract
@@ -142,7 +216,7 @@ inspection modes, this records completion of the comparison: the printed
 Boolean results, not exit 0, describe the bounds. The phase failures at this
 checkpoint are closed locally by the exact-division result above. These checks do not establish propagation to
 every generic Jones call, a new retained-fact count, or a whole-bank result.
-The latest production result therefore remains **3/6 required bounds** below.
+The production result at this historical checkpoint was **3/6 required bounds**.
 
 These receipts describe working-tree changes based on `6070b857`, with Nat
 source SHA256
@@ -154,7 +228,7 @@ and raw logs are recorded in `DirectCompiler.log` and scratch receipts
 `PinnacleImpossibleArm{Nat,Accumulate,Phase,Reverse}.run.json`.
 Completion remains **37.5% (3/8), change 0 percentage points**.
 
-### Current production frontier after certificate reuse (18 October 2026)
+### Earlier production frontier after certificate reuse (18 October 2026)
 
 The actual banked `prepare_qec` retry on committed **`6070b857`** completes
 all three call-site inference rounds. Each retains four generic Jones facts:
