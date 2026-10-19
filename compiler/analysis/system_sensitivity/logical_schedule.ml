@@ -148,7 +148,13 @@ module Compose (C : CARRIED) = struct
      always refused. *)
   let run_plan ?(reserve_one_sided=false) ?(on_reserve=fun () -> ())
       ~allowed ~unattached ~macro initial plan =
+    (* A shared call plan is a deterministic function of its entry state. *)
+    let shared=Hashtbl.create 1024 in
     let rec run state = function
+      | Plan_shared(id,p) ->
+          (match Hashtbl.find_opt shared (id,state) with
+          | Some r -> r
+          | None -> let r=run state p in Hashtbl.add shared (id,state) r; r)
       | Plan_empty -> C.empty state
       | Plan_charges charges ->
           List.iter(fun(tag,n)->
@@ -682,6 +688,24 @@ let ge2021_timed ~point =
      "Unavailable tables and the modulus are not instantiated: table-dependent writes and branches take both alternatives. Logical correctness, physical code, layout, routing and failure probability remain premises."];
    sources=["Library/1905.09749/source/main.tex:799-807,869-875";
      "Library/1905.09749/source/anc/estimate_costs.py:197-242,291-310"]}
+
+(* Cain et al. 2026 timed macros (time-efficient architecture, Appendix F).
+   Each Toffoli is one service, priced by the services file; the paper's
+   parallelism P and its batch supply are System assumptions. *)
+let cainxu_timed ~point:_ =
+  let s=Structural in
+  {paper="cainxu";
+   contract={tick_ns=Q.of_int 40_000_000;
+     services=[|Source_events.ideal;{name="toffoli_teleportation";ticks=1;capacity=None;ccz=false}|];
+     factory=None};
+   macros=[
+     {macro="qclaPieceAddC";roles=[s;s;s;s;s];toffoli_service=1};
+     {macro="relocAdder";roles=[s;s;s];toffoli_service=1};
+     {macro="decodedQROMSegCoh";roles=[s;s;s;s;s;s;s;s;s;s;Withheld_offset;Record_base];toffoli_service=1};
+     {macro="powerProduct";roles=[s;s;s];toffoli_service=1}];
+   budgets=[];
+   retained_assumptions=[];
+   sources=["Library/2603.28627/source/main.tex:753-780"]}
 
 (* Gidney 2025 logical services: one lattice-surgery period per consumed CCZ
    state and six cultivation factories. The 2-ms addition/lookup and 1-ms
@@ -1356,7 +1380,12 @@ let qec_program_plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:stri
       let vars=List.sort_uniq compare (List.concat_map Sysc_ir.expr_vars exprs)
         |> List.filter (fun v -> not (List.mem v binders)) in
       let data=List.concat_map (key_vars unknown_tables) (qec_prog_data_exprs body) in
-      let keyed v = not (relative v) && List.mem v data in
+      (* A program parameter the run names, not shadowed by a formal or a loop
+         variable, takes its input value (it names one record either way). *)
+      let formals=if owner="program" then [] else formal_names (formals_of owner) in
+      let constant v = not (relative v) && List.mem v point_names && not (List.mem v formals)
+        && not (List.mem v scope) in
+      let keyed v = not (relative v) && (List.mem v data || constant v) in
       let known=List.filter (fun v -> keyed v && avail (Gexpr.Var v)) vars
       and hidden=List.filter (fun v -> keyed v && not (avail (Gexpr.Var v))) vars
       and rebased=List.filter (fun v -> not (keyed v)) vars in
@@ -1458,17 +1487,21 @@ exception Unit_too_large of string
    scheduler and the checker compare wires and records only for equality and
    classify a wire by its parity, so two units with equal forms have equal
    schedules from every entry state. *)
-let canonical_events (events:Source_events.event array) =
+(* Also returns the wires of the unit: (canonical wire, original wire) pairs. *)
+let canonical_events_with_wires (events:Source_events.event array) =
   let wires=Hashtbl.create 256 and records=Hashtbl.create 256 and next=[|0;1|] in
   let wire q = match Hashtbl.find_opt wires q with Some c -> c | None ->
     let k=q land 1 in let c=next.(k) in next.(k)<-c+2; Hashtbl.add wires q c; c in
   let record r = match Hashtbl.find_opt records r with Some c -> c | None ->
     let c=Hashtbl.length records in Hashtbl.add records r c; c in
-  Array.map (fun (e:Source_events.event) ->
+  let canon=Array.map (fun (e:Source_events.event) ->
     let quantum=Array.map wire e.quantum in
     let reads=Array.map record e.reads in
     let writes=Array.map record e.writes in
-    {e with quantum;reads;writes}) events
+    {e with quantum;reads;writes}) events in
+  canon,Hashtbl.fold (fun q c acc -> (c,q)::acc) wires []
+
+let canonical_events events = fst (canonical_events_with_wires events)
 
 let verify_qec_program ?(lean=true) ?(unit_event_limit=8_000_000) ~point ~arrays ~unknown_tables ~(machine:qec_machine)
     ~(rounds:qec_rounds) ~expected_toffolis ~width (logical:timed_paper) (qec:Qec_ast.qec_file) =

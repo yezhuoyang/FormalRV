@@ -1,0 +1,6 @@
+runtime CainXu2026.prog
+layer prog
+program FormalRV/Audit/CainXu2026/CainXu2026.prog
+inputs FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs
+services CainXu2026.prog.services
+bound 1 ns

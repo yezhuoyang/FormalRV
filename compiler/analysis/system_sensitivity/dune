@@ -9,7 +9,7 @@
  (name export_hierarchy)
  (modules export_hierarchy)
  (modes byte exe)
- (libraries finite_service_sensitivity formalrv_compile))
+ (libraries finite_service_sensitivity formalrv_compile hierarchical_runtime))
 
 (executable
  (name export_curves)

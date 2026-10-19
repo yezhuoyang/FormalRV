@@ -1,0 +1,55 @@
+{
+ "schema": "formalrv-hierarchical-runtime-system-v1",
+ "paper": "ge2021",
+ "layer": "system",
+ "status": "ESTABLISHED",
+ "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
+ "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification; the VM in strict --require-specs mode validates that the printed schedule meets every gadget and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
+ "source_revision": "b42158770036ecbe4395cf679388776eae2d84aa",
+ "vm_source_md5": "5c1ab6dca95d9d4609b19595320b1075",
+ "recipe": {
+  "qec": "prepare_qec GE2021.qppm --code surface --distance 27 --requires --opt synth-rotations,grid-layers,fuse-cx,fuse-cz,fuse-fanout,fuse-ccz,fuse-toffoli,dead-port-read,fuse-cx-pair,reset-read,fuse-hcxh,pipeline-carry,autoccz",
+  "system": "qec_sys_staged GE2021.qec --machine RuntimeGap/paper_title.machine --maintenance background --point RuntimeGap/execution.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops,call-ranges (SYSC_CLEAN_MEMO=1, FORMALRV_HEAP_BUDGET_MB=8000)",
+  "vm": "resource_vm GE2021.sysprog --json --validate-resources --require-specs --provenance --machine paper_title.machine --inputs execution.inputs"
+ },
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_title.machine",
+   "md5": "65c39e41ced54d0cd37131be55cd5082"
+  },
+  {
+   "path": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
+   "md5": "5cddf5205bae83e96993717f5d5b7802"
+  }
+ ],
+ "qec_md5": "efbc16483916284aba2e3181134b0940",
+ "qec_installed_md5": "efbc16483916284aba2e3181134b0940",
+ "listing_md5": "48ca8503b63dc447817578aaaab9d8df",
+ "listing_installed_md5": "48ca8503b63dc447817578aaaab9d8df",
+ "written_specification": {
+  "program_runtime_ns": "1229886185045626",
+  "program_qubits": 17737805,
+  "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line"
+ },
+ "vm": {
+  "status": "RESOURCE_VALIDATED",
+  "mode": "resource-only-upper-bound",
+  "require_specs": true,
+  "runtime_upper_bound_ns": 1229886185045626,
+  "peak_qubits_upper_bound": 17737805,
+  "cpu_seconds": 1067.875,
+  "listing_md5": "48ca8503b63dc447817578aaaab9d8df",
+  "inputs_md5": "5cddf5205bae83e96993717f5d5b7802"
+ },
+ "result": {
+  "runtime_ns": "1229886185045626",
+  "hours": 341.6350514015628,
+  "days": 14.234793808398448
+ },
+ "compile_seconds": 2186,
+ "compile_peak_gb": 8.74,
+ "vm_seconds": 1151,
+ "vm_peak_gb": 4.58,
+ "failures": [],
+ "binaries_built_from": "the working tree at source_revision, which carried uncommitted compiler changes of this and other sessions; the listing digests identify the compiled programs"
+}

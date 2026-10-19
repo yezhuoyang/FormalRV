@@ -39,6 +39,9 @@ let beyond_machine m =
   let rec has i = i+String.length k<=String.length m && (String.sub m i (String.length k)=k || has (i+1)) in
   has 0
 
+(* The one record standing for every record index beyond the machine integers. *)
+let merged_record = max_int - 3
+
 let rec symbolic ~arrays ~unknown env e =
   let v = symbolic ~arrays ~unknown env in
   let plain e = natural "arithmetic operand" (v e) in
@@ -177,7 +180,9 @@ type extraction = {
   relative_records : bool;
 }
 
-let extract options ~arrays (file : Prog.prog_file) ~gadget ~arguments =
+(* [globals]: the program's declared parameters at the input, visible in every
+   frame below its formals (a gadget may read `params` it does not take). *)
+let extract ?(globals=[]) options ~arrays (file : Prog.prog_file) ~gadget ~arguments =
   let declarations=Hashtbl.create 64 in
   List.iter (fun (g : Prog.gadget_decl) ->
     if Hashtbl.mem declarations g.dname then refuse "duplicate source gadget: %s" g.dname;
@@ -190,8 +195,12 @@ let extract options ~arrays (file : Prog.prog_file) ~gadget ~arguments =
   let events=ref [] and count=ref 0 and calls=ref 0 and envelopes=ref 0
   and guarded=ref 0 and records=ref None in
   let invocations=Hashtbl.create 16 in
+  (* A record index beyond the machine integers only names a record: every such
+     record is merged into one, which adds dependencies and removes none. *)
   let record env e =
-    let v=value env e in
+    match value env e with
+    | exception Gexpr.Refused m when beyond_machine m -> merged_record
+    | v ->
     (match !records with
     | None -> records:=Some v.origin
     | Some origin when origin <> v.origin ->
@@ -304,7 +313,7 @@ let extract options ~arrays (file : Prog.prog_file) ~gadget ~arguments =
     end else declaration.dbody in
     (* A gadget's `c[k]` parses as `#recBase + k`; production elaboration drops
        that base inside gadgets (Progc.drop_rec_base), so it is zero here. *)
-    run fuel ((Prog.rec_base_var,Known (const 0))::List.combine declaration.dparams values)
+    run fuel ((Prog.rec_base_var,Known (const 0))::List.combine declaration.dparams values @ globals)
       mapping [] reads (name::stack) body in
   let origins=List.length (List.filter ((=) Record_origin) arguments) in
   if origins > 1 then refuse "more than one record origin";
@@ -579,7 +588,9 @@ let normalize_state state = let s=Array.copy state in Array.sort compare s; s
    Wires: data qubit q is 2q; ancilla instance i of call frame f is
    2((f lsl 24) lor i)+1. Records: (payload lsl 3) lor tag, with tags
    0/1 raw/settled source record (payload base*2+origin), 2/3 raw/settled
-   outcome record (payload (f lsl 20) lor k) and 4 the Pauli frame of a wire
+   outcome record (payload (f lsl 33) lor k; an index k beyond 33 bits names
+   one merged outcome of its frame, which adds dependencies only) and 4 the
+   Pauli frame of a wire
    (payload the wire). Ancillas and outcome records are local to their frame. *)
 let anc_wire frame i =
   if frame >= 1 lsl 34 || i >= 1 lsl 24 then refuse "ancilla identifier overflow";
@@ -588,18 +599,22 @@ let source_record ~settled origin base =
   if base >= 1 lsl 55 then refuse "record identifier overflow";
   (((base lsl 1) lor (if origin then 1 else 0)) lsl 3) lor (if settled then 1 else 0)
 let outcome_record ~settled frame k =
-  if frame >= 1 lsl 34 || k >= 1 lsl 20 then refuse "outcome identifier overflow";
-  (((frame lsl 20) lor k) lsl 3) lor (if settled then 3 else 2)
+  if frame >= 1 lsl 26 || k < 0 then refuse "outcome identifier overflow";
+  let k=if k >= 1 lsl 33 then (1 lsl 33)-1 else k in
+  (((frame lsl 33) lor k) lsl 3) lor (if settled then 3 else 2)
 let frame_record wire = (wire lsl 3) lor 4
 (* The call frame owning a frame-local identifier, if any. *)
 let wire_frame w = if w land 1=1 then Some ((w lsr 1) lsr 24) else None
 let ppm_ancilla w = w land 1=1
 let record_frame r = match r land 7 with
-  | 2 | 3 -> Some ((r lsr 3) lsr 20)
+  | 2 | 3 -> Some ((r lsr 3) lsr 33)
   | 4 -> wire_frame (r lsr 3)
   | _ -> None
 
-let ppm_extract ?(event_limit=8_000_000) ?(skip_guarded=false) ?sink ?(on_exit=fun _ -> ())
+(* With [rotations], a synthesized rotation `ppmrot(θ) P with k magic states`
+   becomes k sequential "rot:T" events on its axis wires, one T-teleport step
+   each; otherwise it is refused as opaque. *)
+let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(rotations=false) ?sink ?(on_exit=fun _ -> ())
     ~unknown_tables ~arrays ~classify (file : Qppm_ast.qppm_file) ~gadget ~arguments =
   let open Qppm_ast in
   let declarations=Hashtbl.create 64 in
@@ -610,6 +625,8 @@ let ppm_extract ?(event_limit=8_000_000) ?(skip_guarded=false) ?sink ?(on_exit=f
   let value env e = try symbolic ~arrays ~unknown env e with Withheld x ->
     refuse "unavailable input %s determines a PPM operand, bound or record" x in
   let plain env what e = natural what (value env e) in
+  let outcome_index env e =
+    try plain env "outcome register" e with Gexpr.Refused m when beyond_machine m -> max_int in
   let frames=ref 0 and records=ref None in
   let events=ref [] and count=ref 0 and calls=ref 0 and envelopes=ref 0 and guarded=ref 0 in
   let invocations=Hashtbl.create 16 in
@@ -633,15 +650,19 @@ let ppm_extract ?(event_limit=8_000_000) ?(skip_guarded=false) ?sink ?(on_exit=f
           (match Hashtbl.find_opt ancillas k with
           | Some i -> anc_wire frame i
           | None -> refuse "ancilla %d used before it is prepared" k) in
+    (* Record and outcome indices beyond the machine integers name one merged
+       record (outcome) each: merging adds dependencies only. *)
     let site (s : csite) settled = match s.creg with
       | C ->
-          let v=value env s.cidx in
+          (match value env s.cidx with
+          | exception Gexpr.Refused m when beyond_machine m -> source_record ~settled false ((1 lsl 55)-1)
+          | v ->
           (match !records with
           | None -> records:=Some v.origin
           | Some o when o<>v.origin -> refuse "PPM macro mixes origin-relative and absolute records"
           | Some _ -> ());
-          source_record ~settled v.origin v.base
-      | M -> outcome_record ~settled frame (plain env "outcome register" s.cidx) in
+          source_record ~settled v.origin (min v.base ((1 lsl 55)-1)))
+      | M -> outcome_record ~settled frame (outcome_index env s.cidx) in
     let selectors fs = List.filter_map (fun (f : pfactor) ->
       Option.map (fun s -> site s true) f.sel) fs in
     let continue_with = run fuel env frame active stack mapping ancillas in
@@ -695,7 +716,7 @@ let ppm_extract ?(event_limit=8_000_000) ?(skip_guarded=false) ?sink ?(on_exit=f
           let env=(binder,Known (const i))::env in
           match src.creg with
           | C -> let v=value env src.cidx in source_record ~settled:true v.origin v.base
-          | M -> outcome_record ~settled:true frame (plain env "outcome register" src.cidx)) in
+          | M -> outcome_record ~settled:true frame (outcome_index env src.cidx)) in
         emit "parity" [] (sources @ reads) [site dst true]
     | Call (raw,args,placement) ->
         let values=List.map (fun a ->
@@ -704,6 +725,9 @@ let ppm_extract ?(event_limit=8_000_000) ?(skip_guarded=false) ?sink ?(on_exit=f
           | MapId -> 0 | MapShift e -> plain env "call shift" e in
         invoke (fuel-1) active stack (fun q -> mapping (checked_add q shift)) reads raw values
     | FrameC _ -> refuse "Clifford frames have no PPM service contract"
+    | PpmRot r when rotations ->
+        let wires=List.map wire r.paxis in
+        for _=1 to plain env "rotation T count" r.pmagic do emit "rot:T" wires reads [] done
     | PpmRot _ -> refuse "opaque rotation inside a timed PPM macro"
     | Gate _ | Rot _ -> refuse "unlowered circuit primitive in a PPM body"
   and invoke fuel active stack mapping reads raw values =
@@ -716,7 +740,7 @@ let ppm_extract ?(event_limit=8_000_000) ?(skip_guarded=false) ?sink ?(on_exit=f
       | Some g -> g | None -> refuse "unknown PPM gadget: %s" name in
     if Prog.is_reversed raw then refuse "reversed PPM call: %s" name;
     if List.length values <> List.length g.gparams then refuse "PPM call arity: %s" name;
-    run fuel (List.combine g.gparams values) frame (frame::active) (name::stack) mapping
+    run fuel (List.combine g.gparams values @ globals) frame (frame::active) (name::stack) mapping
       (Hashtbl.create 16) reads g.gbody;
     on_exit frame in
   if List.length (List.filter ((=) Record_origin) arguments) > 1 then refuse "more than one record origin";
@@ -943,7 +967,9 @@ type qec_merge = { merge_name : string; merge_wires : int list; merge_reads : in
 let qec_logical_ancilla k = {Qec_ast.lfam="LogicalAncilla";patch=Gexpr.Lit k;logical=Gexpr.Lit 0;
   lkind=Qppm_ast.Z;bound_depth=0;lsel=None}
 
-let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?segment ?call_values
+(* [data_names] receives each interned data wire's (family, block); [outside]
+   receives each logical-ancilla wire first used here but allocated elsewhere. *)
+let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outside ?segment ?call_values
     ~unknown_tables ~arrays ~(classify:template:bool -> string -> int) (file : Qec_ast.qec_file) ~gadget ~arguments =
   let open Qec_ast in
   let data_families=["LogicData",0] and data_base=0 in
@@ -966,7 +992,8 @@ let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?segment ?call_val
   let code_of fam = Option.value ~default:"Surface" (Hashtbl.find_opt codes fam) in
   let data_wires=Hashtbl.create 1024 in
   let data_wire fam block = match Hashtbl.find_opt data_wires (fam,block) with
-    | Some w -> w | None -> let w=2*(Hashtbl.length data_wires) in Hashtbl.add data_wires (fam,block) w; w in
+    | Some w -> w | None -> let w=2*(Hashtbl.length data_wires) in Hashtbl.add data_wires (fam,block) w;
+        (match data_names with Some t -> Hashtbl.replace t w (fam,block) | None -> ()); w in
   let records=ref None in
   let source_cell reg (v:value) =
     (match !records with
@@ -1005,6 +1032,9 @@ let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?segment ?call_val
   let emit ?starts ?(frame_writes=[]) gate quantum reads writes =
     incr count;
     if !count > event_limit then refuse "QEC event limit exceeded";
+    (* Interned data wires are whole blocks: logicals of one multi-logical block
+       (LP24) are one operand, so a block takes part in one operation at a time. *)
+    let quantum=if intern_data then List.sort_uniq compare quantum else quantum in
     if List.length (List.sort_uniq compare quantum) <> List.length quantum then
       refuse "QEC %s aliases its operands" gate;
     if reads <> [] then incr guarded;
@@ -1042,6 +1072,7 @@ let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?segment ?call_val
           | None when intern_data ->
               let instance=1+Option.value ~default:0 (Hashtbl.find_opt ancillas (-1)) in
               Hashtbl.replace ancillas (-1) instance; Hashtbl.replace ancillas k instance;
+              (match outside with Some t -> Hashtbl.replace t (anc_wire frame instance) () | None -> ());
               anc_wire frame instance
           | None -> refuse "logical ancilla %d used before it is allocated" k)
       | fam -> refuse "unsupported QEC family %s" fam

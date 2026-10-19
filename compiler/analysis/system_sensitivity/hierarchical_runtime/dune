@@ -1,0 +1,12 @@
+(library
+ (name hierarchical_runtime)
+ (wrapped false)
+ (modules runtime_spec runtime_store qppm_plan longest_path prog_plan layer_runtime)
+ (modes byte native)
+ (libraries finite_service_sensitivity formalrv_compile zarith yojson str))
+
+(test
+ (name runtime_cases)
+ (modules runtime_cases)
+ (modes exe)
+ (libraries hierarchical_runtime finite_service_sensitivity formalrv_compile zarith))

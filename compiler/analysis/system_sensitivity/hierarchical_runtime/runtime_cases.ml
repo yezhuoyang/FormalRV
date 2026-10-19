@@ -1,0 +1,171 @@
+(* Regressions of the longest-path checker: what a stage's runtime must
+   respect, and what may not pass. Each case names the Lean statement it
+   mirrors (FormalRV/Resource/Runtime). *)
+open Formalrv_compile
+
+let failures = ref 0
+let check name cond = if not cond then (incr failures; Printf.printf "FAIL %s\n%!" name)
+let refuses name f = match f () with
+  | _ -> incr failures; Printf.printf "FAIL %s: accepted\n%!" name
+  | exception Invalid_argument _ -> ()
+
+let ev ?(reads=[||]) ?(writes=[||]) gate quantum : Source_events.event =
+  { gate; quantum; reads; writes; service=0 }
+
+(* A stage of units: each unit is (events, durations); the plan runs them in
+   order. Returns the longest path. *)
+let unit lp ?(is_local=fun _ -> false) events durations =
+  Longest_path.register lp ~label:"u" ~durations:(Array.of_list durations) ~is_local (Array.of_list events)
+let charge iid = Layer_walk.Plan_charges [Logical_schedule.id_tag,Z.of_int iid]
+let seq = function
+  | [] -> Layer_walk.Plan_empty
+  | p::ps -> List.fold_left (fun a b -> Layer_walk.Plan_seq (a,b)) p ps
+let path lp plan = fst (Longest_path.run lp plan)
+
+let () =
+  (* Independent units overlap: no barrier between them (longestPath). *)
+  let lp=Longest_path.create `Generate in
+  let a=unit lp [ev "g" [|0|]] [10] and b=unit lp [ev "g" [|1|]] [5] in
+  check "independent units overlap: 10, not 15" (path lp (seq [charge a;charge b])=10);
+  let lp=Longest_path.create `Generate in
+  let a=unit lp [ev "g" [|0|]] [10] and b=unit lp [ev "g" [|0|]] [5] in
+  check "dependent units do not: 15" (path lp (seq [charge a;charge b])=15);
+
+  (* The two chains: asynchronous 11, not the 20 of synchronized layers
+     (twoChain_longestPath). *)
+  let lp=Longest_path.create `Generate in
+  let u=unit lp [ev "a1" [|0|];ev "a2" [|0|];ev "b1" [|1|];ev "b2" [|1|]] [10;1;1;10] in
+  check "two chains in one unit: 11" (path lp (charge u)=11);
+  let lp=Longest_path.create `Generate in
+  let l1=unit lp [ev "a1" [|0|];ev "b1" [|1|]] [10;1] and l2=unit lp [ev "a2" [|0|];ev "b2" [|1|]] [1;10] in
+  check "the same chains as two layer units, without barriers: 11" (path lp (seq [charge l1;charge l2])=11);
+
+  (* A zero-duration event still orders its successors (zero_duration_keeps_order). *)
+  let lp=Longest_path.create `Generate in
+  let u=unit lp [ev "a" [|0|];ev "cx" [|0;1|];ev "b" [|1|]] [7;0;3] in
+  check "a free CX carries the dependency: 10" (path lp (charge u)=10);
+
+  (* Static branches reserve both alternatives (static_branch_worst_case). *)
+  let lp=Longest_path.create `Generate in
+  let m=unit lp [ev ~writes:[|9|] "m" [|0|]] [0] in
+  let cheap=unit lp [ev ~reads:[|9|] "cheap" [|1|]] [1] and costly=unit lp [ev ~reads:[|9|] "costly" [|2|]] [100] in
+  let v=path lp (seq [charge m;Layer_walk.Plan_envelope (charge cheap,charge costly)]) in
+  check (Printf.sprintf "the worse alternative counts: 100, not 1 (got %d)" v) (v=100);
+
+  (* A record read in a later unit waits for its writer (the watermark). *)
+  let lp=Longest_path.create `Generate in
+  let w=unit lp [ev ~writes:[|3|] "measure" [|0|]] [5] and r=unit lp [ev ~reads:[|3|] "guard" [|7|]] [2] in
+  check "a guard in a later unit waits for the measurement: 7" (path lp (seq [charge w;charge r])=7);
+
+  (* Every reader of a record waits for an earlier unit's writer, even after a
+     reader of the same record in its own unit; a writer waits for earlier
+     readers (depsOK_append_frontier). *)
+  let lp=Longest_path.create `Generate in
+  let w=unit lp [ev ~writes:[|3|] "measure" [|0|]] [5]
+  and rr=unit lp [ev ~reads:[|3|] "guard" [|7|];ev ~reads:[|3|] "guard" [|8|]] [0;1] in
+  check "a second reader waits for the write: 6" (path lp (seq [charge w;charge rr])=6);
+  let lp=Longest_path.create `Generate in
+  let r=unit lp [ev ~reads:[|3|] "read" [|0|]] [5]
+  and rw=unit lp [ev ~reads:[|3|] "read" [|7|];ev ~writes:[|3|] "overwrite" [|8|]] [0;1] in
+  check "a writer after a local reader waits for the earlier reader: 6" (path lp (seq [charge r;charge rw])=6);
+
+  (* A unit placed by a translation is the same form on moved wires. *)
+  let lp=Longest_path.create `Generate in
+  let u=unit lp [ev "g" [|0|];ev "h" [|0;1|]] [10;2] in
+  let moved=Longest_path.translate lp u 2 in
+  check "a translated unit on disjoint wires overlaps: 12" (path lp (seq [charge u;charge moved])=12);
+  let lp=Longest_path.create `Generate in
+  let u=unit lp [ev "g" [|0|];ev "h" [|0;1|]] [10;2] in
+  let moved=Longest_path.translate lp u 1 in
+  check "a translated unit sharing a wire waits: 24" (path lp (seq [charge u;charge moved])=24);
+
+  (* Unit-local ancillas start at zero and do not link units. *)
+  let lp=Longest_path.create `Generate in
+  let x=unit lp ~is_local:(fun q -> q=99) [ev "prep" [|99|];ev "use" [|99;0|]] [4;1] in
+  check "a fresh ancilla is prepared ahead: 5" (path lp (seq [charge x;charge x])=6);
+
+  (* A unit is reused from its memo once its program wires pass its own alone
+     length, whatever the longest unit: the reused result equals a fresh one. *)
+  let lp=Longest_path.create `Generate in
+  let big=unit lp [ev "slow" [|5|]] [1000] in
+  let u=unit lp ~is_local:(fun q -> q=99) [ev "prep" [|99|];ev "cx" [|99;0|]] [50;1] in
+  let v=unit lp [ev "g" [|0|]] [100] in
+  let t=path lp (seq [charge big;charge v;charge u;charge v;charge u]) in
+  check (Printf.sprintf "fresh ancillas ahead of a late entry, beside a longer unit: 1000 and 202 (got %d)" t)
+    (t=1000);
+  check "the second application is a memo hit" (lp.memo_hits>=1);
+
+  (* Repetition: whole cycles skipped once the relative frontier recurs. *)
+  let lp=Longest_path.create `Generate in
+  let s=unit lp [ev "g" [|0|];ev "h" [|1|]] [3;2] in
+  check "10^9 repetitions skipped exactly"
+    (path lp (Layer_walk.Plan_repeat (Z.of_int 1_000_000_000,charge s))=3_000_000_000);
+  let lp=Longest_path.create `Generate in
+  let s=unit lp [ev "g" [|0|]] [3] in
+  let shared=Layer_walk.Plan_shared (1,seq [charge s;charge s]) in
+  check "a shared plan reused from each entry: 12" (path lp (seq [shared;shared])=12);
+
+  (* Certificates: checked, content-addressed, stored compactly. *)
+  let v=[|0;1;127;128;-5;1 lsl 40;max_int/2|] in
+  check "a stored certificate decodes to its starts" (Runtime_store.decode (Runtime_store.encode v)=v);
+  let build mode durations =
+    let lp=Longest_path.create mode in
+    let u=unit lp [ev ~writes:[|1|] "m" [|0|];ev ~reads:[|1|] "guard" [|1|]] durations in
+    lp,charge u in
+  let gen,plan=build `Generate [4;1] in
+  check "generated: 5" (path gen plan=5);
+  let file=Filename.temp_file "runtime_cases" ".cert" in
+  Longest_path.save gen file;
+  let chk,plan=build `Check [4;1] in
+  Longest_path.load chk file;
+  check "a stored certificate is checked: 5" (path chk plan=5 && chk.checked=1);
+  let stale,plan'=build `Check [6;1] in
+  Longest_path.load stale file;
+  refuses "edited durations miss the certificate" (fun () -> path stale plan');
+  (* A forged certificate that starts the guard before its record is written. *)
+  let forged=Hashtbl.fold (fun k _ acc -> (k,Runtime_store.encode [|0;0|])::acc) gen.certificates [] in
+  let bad,plan=build `Check [4;1] in
+  List.iter (fun (k,v) -> Hashtbl.replace bad.certificates k v) forged;
+  refuses "a premature consumer is refused" (fun () -> path bad plan);
+  Sys.remove file;
+
+  (* Unresolved inputs never become free work. *)
+  let file=Prog.parse_file "map id()(i) = i\n\nprogram p[q: 2]:\n  g(0) @ id()\n" in
+  refuses "an unknown gadget is refused" (fun () ->
+    Source_events.extract Source_events.unitary_options ~arrays:(fun _ _ -> None) file ~gadget:"g" ~arguments:[]);
+  let file=Prog.parse_file "gadget g[q: 4](n):\n  for 0 <= i < T[n]:\n    X(i)\n" in
+  refuses "an unavailable loop bound is refused" (fun () ->
+    Source_events.extract {Source_events.unitary_options with unknown_tables=["T"]} ~arrays:(fun _ _ -> None)
+      file ~gadget:"g" ~arguments:[Source_events.Value 0]);
+  (* A record index beyond the machine integers names one merged record. *)
+  let file=Prog.parse_file "gadget g[q: 2](w):\n  measure (0) ↦ c[2^w]\n  measure (1) ↦ c[2^(w+1)]\n" in
+  let x=Source_events.extract {Source_events.unitary_options with unitary_only=false} ~arrays:(fun _ _ -> None) file ~gadget:"g"
+    ~arguments:[Source_events.Value 100] in
+  check "overflowing record indices merge into one record"
+    (match x.events with
+     | [|a;b|] -> a.writes=[|Source_events.merged_record|] && b.writes=[|Source_events.merged_record|]
+     | _ -> false);
+  refuses "durations must cover the unit" (fun () -> Longest_path.register (Longest_path.create `Generate)
+    ~label:"x" ~durations:[|1|] ~is_local:(fun _ -> false) [|ev "a" [|0|];ev "b" [|1|]|]);
+  refuses "a negative duration is refused" (fun () -> Longest_path.register (Longest_path.create `Generate)
+    ~label:"x" ~durations:[|-1|] ~is_local:(fun _ -> false) [|ev "a" [|0|]|]);
+  check "the empty stage takes no time" (path (Longest_path.create `Generate) Layer_walk.Plan_empty=0);
+
+  (* Written specifications: absent fields, units, limits. *)
+  ignore (Runtime_spec.parse_services "services s\ntick 1 ns\nservice a 3 ns\n");
+  refuses "missing tick" (fun () -> Runtime_spec.parse_services "services s\nservice a 1 ns\n");
+  refuses "wrong unit" (fun () -> Runtime_spec.parse_services "services s\ntick 1 us\nservice a 1 ns\n");
+  refuses "negative duration" (fun () -> Runtime_spec.parse_services "services s\ntick 1 ns\nservice a -1 ns\n");
+  refuses "duplicate service" (fun () -> Runtime_spec.parse_services "services s\ntick 1 ns\nservice a 1 ns\nservice a 2 ns\n");
+  refuses "a duration that is not a whole tick" (fun () -> Runtime_spec.parse_services "services s\ntick 2 ns\nservice a 3 ns\n");
+  refuses "a cap is a System assumption" (fun () -> Runtime_spec.parse_services "services s\ntick 1 ns\nservice a 1 ns cap 2\n");
+  refuses "a factory is a System assumption" (fun () -> Runtime_spec.parse_services "services s\ntick 1 ns\nservice a 1 ns\nfactory CCZ count 1 period 1 ns\n");
+  let spec="runtime x\nlayer prog\nprogram p\ninputs i\nservices s\nbound 5 ns\n" in
+  ignore (Runtime_spec.parse_spec spec);
+  refuses "missing bound" (fun () -> Runtime_spec.parse_spec "runtime x\nlayer prog\nprogram p\ninputs i\nservices s\n");
+  refuses "duplicate bound" (fun () -> Runtime_spec.parse_spec (spec ^ "bound 6 ns\n"));
+  refuses "unknown layer" (fun () -> Runtime_spec.parse_spec "runtime x\nlayer sys\nprogram p\ninputs i\nservices s\nbound 5 ns\n");
+  refuses "unknown field" (fun () -> Runtime_spec.parse_spec (spec ^ "slack 1 ns\n"));
+
+  if !failures > 0 then (Printf.printf "%d runtime case(s) failed\n" !failures; exit 1)
+  else print_endline "runtime cases: all passed"

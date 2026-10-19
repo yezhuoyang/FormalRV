@@ -1,0 +1,54 @@
+{
+ "schema": "formalrv-hierarchical-runtime-system-v1",
+ "paper": "gidney2025",
+ "layer": "system",
+ "status": "NOT_ESTABLISHED",
+ "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS (not reached)",
+ "meaning": "B_sys = D_sys would be the runtime field of the listing's written program specification, validated by the VM in strict --require-specs mode.",
+ "source_revision": "b42158770036ecbe4395cf679388776eae2d84aa",
+ "vm_source_md5": "5c1ab6dca95d9d4609b19595320b1075",
+ "recipe": {
+  "qec": "prepare_qec Gidney2025.qppm --code surface --distance 25 --layout Counterfactual_q1051k_ws/gidney2025.layout ... --requires --opt placed-requires (cold storage; record c537e62f)",
+  "system": "qec_sys_staged Gidney2025.cold.qec --machine local_q1054k.machine --system-spec Resource/Runtime/Gidney2025.system.sysspec --maintenance background --point Instance/rsa2048.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,actual-services,layered-rounds,pack-loops,late-items,min-arms,presence-split,dyadic-clocks,fan-ladders,derive-decoders,reserve-maintenance,local-rounds,peel-first,program-room,stream-decodes,prompt-releases,frame-order,heavy-route,cell-decode,memory-tails,late-prep,wide-loops,guard-windows",
+  "vm": "resource_vm <listing> --json --validate-resources --require-specs --provenance --machine local_q1054k.machine --inputs rsa2048.inputs"
+ },
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/local_q1054k.machine",
+   "md5": "1412e8d0f23192ad20770bb32aaed25b"
+  },
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs",
+   "md5": "93f5c785d4855f9e91f16c7be37bebf7"
+  },
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.system.sysspec",
+   "md5": "416b464b6b1be3b283683d8eeef03d22"
+  }
+ ],
+ "qec_md5": "c537e62f2cab560addf8e6f943775b7a",
+ "written_specification": {
+  "program_runtime_ns": "574585943241604",
+  "program_qubits": 1054000,
+  "origin": "Resource/Runtime/Gidney2025.system.sysspec: the record recipe's gadgets.sysspec with the program line authored; the listing differs from the record listing 435ce8a5 in that line only"
+ },
+ "listing_md5": "40fe7fd655da588a157f3b6eba88dedb",
+ "compile_seconds": 1074,
+ "compile_exit": 0,
+ "failures": [
+  "VM --require-specs with --memory-tails (the record recipe's VM mode): refused, code MODE: \"--require-specs: --memory-tails charges a call the storage its body still holds, not its memory in full until it returns\"",
+  "VM --require-specs without --memory-tails: refused, code UNCHECKED_FIELD: \"spec program declares qubits_min, which no check reads\"",
+  "Diagnostic only (a scratch copy of the listing without the program's qubits_min and runtime_min fields): refused, code UNCHECKED_SPEC: \"spec maintenance@YokedSurface2D_d11_w16_ws has no round_body: no body is measured against it\". The authored-spec recipe prints a maintenance contract for the yoked cold storage with no measured body, which strict mode refuses.",
+  "derive-contracts (the GE2021 route to strict mode) on the same QEC program, machine and point: compile refused: \"`reserve-maintenance`: the background maintenance of the data blocks needs 1260140 of qubit_routing_bandwidth, above the machine's 121680\""
+ ],
+ "blocker": "Strict --require-specs validation is unavailable for the Gidney 2025 recipe: the VM refuses --require-specs with --memory-tails; without memory tails it refuses the compiler-printed maintenance contract of the yoked cold storage (no round_body); derive-contracts refuses the background maintenance on routing bandwidth (1,260,140 needed, 121,680 available).",
+ "non_strict_reference": {
+  "what": "the VM verdict of record in --memory-tails resource mode, not strict: require_specs false; it does not check a written program deadline",
+  "file": "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/vm_local_q1054k_c814a79d_memory_tails.json",
+  "status": "RESOURCE_VALIDATED",
+  "runtime_upper_bound_ns": 574585943241604,
+  "peak_qubits_upper_bound": 1053667,
+  "listing_md5": "435ce8a55ae9537720dda18fdfa7cb87"
+ },
+ "binaries_built_from": "the working tree at source_revision, which carried uncommitted compiler changes of this and other sessions; the listing digests identify the compiled programs"
+}

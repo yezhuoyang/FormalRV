@@ -2255,5 +2255,14 @@
     "purpose": "Shared ANF lookup using w-1 scratch wires and measured monomial release, in existing source syntax. The compact entry extends the existing lookup stage rather than copying an audit implementation. Signed small Kraus-column tests check cleanup and phase, with structural count/space regressions. No general Lean correctness theorem yet.",
     "add_here": "Reuse pplCompactLookup for compact lookup banks; add semantic proofs in the existing arithmetic proof rail. Keep finite numerical regressions separate from general correctness.",
     "entry_points": "pplCompactLookup; compiler/analysis/system_sensitivity/pinnacle_lookup_cases.exe; FormalRV/Arithmetic/PowerProductLookup/README.md"
+  },
+  {
+    "name": "Hierarchical layer runtime (longest paths)",
+    "paths": "FormalRV/Resource/Runtime/**, compiler/analysis/system_sensitivity/hierarchical_runtime/**, FormalRV/Audit/{GidneyEkera2021,Gidney2025,CainXu2026}/Resource/Runtime/**, FormalRV/Audit/{GidneyEkera2021,Gidney2025,CainXu2026}/Resource/Reports/HierarchicalRuntime/**",
+    "status": "active",
+    "level": "component",
+    "purpose": "The runtime of a .prog, .qppm or .qec stage is the longest path of the exact program's dependency graph with that layer's primitive durations as written assumptions (<stage>.services: a tick and exact ns durations, no limits; caps, factories and batches are System assumptions). Lean (Resource/Runtime): certificates, DepsOK, longestPath = earliest-start makespan = minimum over DepsOK certificates, frontier composition without barriers (depsOK_append_frontier), renaming/shift/cycle-skip invariance, formula regressions (barrier counterexample, branch min-max, empty set), the services/bound readers. OCaml (hierarchical_runtime): per-layer planners over the exact program (prog_plan, qppm_plan, Logical_schedule.qec_program_plan), the frontier walker with content-addressed certificates in generate and check modes (longest_path), the spec reader (runtime_spec) and regressions (runtime_cases). Program coverage is OCaml-checked, not kernel-checked; per-paper Lean modules pin services, bounds and the table's exact ratios.",
+    "add_here": "Add a layer's primitive kinds in layer_runtime and runtime_spec together with the Lean reader; add regressions to runtime_cases and Regressions.lean. A paper's written specs go in its Resource/Runtime folder, reports in Resource/Reports/HierarchicalRuntime. Do not reintroduce caps or factory supply at these layers.",
+    "entry_points": "export_hierarchy.exe --hrs generate|check <stage.runtime> . <report.json> <certificate>; hierarchical_runtime/runtime_cases.exe; FormalRV.Resource.Runtime.LongestPath.longestPath; FormalRV.Resource.Runtime.depsOK_append_frontier"
   }
 ]

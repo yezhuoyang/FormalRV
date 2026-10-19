@@ -647,7 +647,180 @@ let qec_program_paper root = function
       overrides=specialization root;extra=["FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args"]}
   | paper -> refuse ("no QEC program continuation for paper: "^paper)
 
+(* ------------------------------------------------------------------------ *)
+(* Hierarchical runtime: a written runtime specification of one program stage
+   (Resource/Runtime/<stage>.runtime), checked against its services by a
+   start-time certificate of the whole stage. `--hrs generate` proposes the
+   certificate and writes it; `--hrs check` reads it, re-extracts every unit
+   from the stage and checks every schedule, and judges the written bound.
+   The rules checked are those of the Lean module FormalRV.Resource.Runtime. *)
+
+(* The paths under [paths] that differ from the revision a report names: the
+   build compiles the working tree, so these are part of what produced it. *)
+let uncommitted_sources root paths =
+  let out=Filename.temp_file "formalrv-uncommitted" ".txt" in
+  let code=Sys.command (Printf.sprintf "git -C %s diff --name-only HEAD -- %s > %s 2> %s" (Filename.quote root)
+    (String.concat " " (List.map Filename.quote paths)) (Filename.quote out) Filename.null) in
+  let names=if code<>0 then ["unknown: git diff failed"] else
+    List.filter (fun l -> l<>"") (List.map String.trim
+      (String.split_on_char '\n' (Artifact_io.read_file out))) in
+  (try Sys.remove out with _ -> ());
+  names
+
+let git_head root =
+  let read p = try Some (String.trim (Artifact_io.read_file (Filename.concat root p))) with _ -> None in
+  match read ".git/HEAD" with
+  | Some h when String.starts_with ~prefix:"ref: " h ->
+      let r=String.sub h 5 (String.length h-5) in
+      (match read (".git/"^r) with Some c -> c | None -> "unresolved "^r)
+  | Some c -> c
+  | None -> "unknown"
+
+let paper_of_program path =
+  let has s = let n=String.length s in
+    let rec go i = i+n<=String.length path && (String.sub path i n=s || go (i+1)) in go 0 in
+  if has "GidneyEkera2021" then "ge2021" else if has "Gidney2025" then "gidney2025"
+  else if has "CainXu2026" then "cainxu" else refuse ("no paper for program "^path)
+
+let hrs mode spec_path root report_path cert_path =
+  let spec_text=Artifact_io.read_file spec_path in
+  let spec=Runtime_spec.parse_spec spec_text in
+  let services_file=Filename.concat (Filename.dirname spec_path) spec.services_path in
+  let services_text=Artifact_io.read_file services_file in
+  let services=Runtime_spec.parse_services services_text in
+  let paper=paper_of_program spec.program in
+  let overrides,extra=if paper="gidney2025" then specialization root,
+      ["FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args"] else [],[] in
+  let point,arrays,unknown_tables=inputs ~overrides (Filename.concat root spec.inputs) in
+  (* Gidney 2025's per-prime constants select only the Clifford work of the
+     constant additions: at every layer each of their bits is reserved as taken,
+     so the bound holds for every prime and the stage has one unit form per
+     distinct unit rather than per prime. *)
+  let envelope=if paper="gidney2025" then ["Pmod";"Pm1"] else [] in
+  let unknown_tables=unknown_tables@List.filter (fun t -> not (List.mem t unknown_tables)) envelope in
+  let lp=match mode with
+    | "generate" -> Longest_path.create `Generate
+    | "check" -> let lp=Longest_path.create `Check in Longest_path.load lp cert_path; lp
+    | m -> refuse ("unknown --hrs mode "^m) in
+  let builder ~point = match paper with
+    | "ge2021" -> Logical_schedule.ge2021_timed ~point
+    | "gidney2025" -> Logical_schedule.gidney2025_timed ~point
+    | "cainxu" -> Logical_schedule.cainxu_timed ~point
+    | p -> refuse ("no logical contract for "^p) in
+  let started=Sys.time () in
+  let program_text,program_md5=match spec.layer with
+    | Runtime_spec.Prog -> let t=Progc.load_prog (Filename.concat root spec.program) in t,Digest.to_hex (Digest.string t)
+    | _ -> let t=Artifact_io.read_file (Filename.concat root spec.program) in t,Digest.to_hex (Digest.string t) in
+  let logical=builder ~point in
+  let timed=List.map (fun (m:Logical_schedule.timed_macro) -> m.macro) logical.macros in
+  let source_path=match paper with
+    | "ge2021" -> "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
+    | "gidney2025" -> "FormalRV/Audit/Gidney2025/Gidney2025.prog"
+    | _ -> "FormalRV/Audit/CainXu2026/CainXu2026.prog" in
+  (* An independent census of the source's Toffolis by the source interpreter. *)
+  let source_toffolis () =
+    let profile : Layer_walk.profile = {name="Toffoli census";
+      prices=List.map (fun t -> t,Q.zero) ["uncovered_source_toffolis";"relaxed_source_rotations"];
+      ppm_leaf=(fun _ -> []);qec_leaf=(fun _ _ _ -> [])} in
+    let r=Layer_program.run ~trip_limit:200000000 ~point ~arrays ~unknown_tables ~profile
+      ~macro:(fun ~controls:_ _ _ -> None) ~node:(fun _ -> None)
+      ~leaf:(fun ~controls p -> Cx_layer_profile.source_leaf ~controls p)
+      (Prog.parse_file (Progc.load_prog (Filename.concat root source_path))) in
+    Option.value ~default:Z.zero (List.assoc_opt "uncovered_source_toffolis" r.totals.work) in
+  let file_md5 p = Digest.to_hex (Digest.string (Artifact_io.read_file p)) in
+  let layer_name=match spec.layer with Runtime_spec.Prog -> "prog" | Qppm -> "qppm" | Qec -> "qec" in
+  let theorems=`List (List.map text [
+    "FormalRV.Resource.Runtime.longestPath_le_makespan";
+    "FormalRV.Resource.Runtime.longestPath_attained";
+    "FormalRV.Resource.Runtime.asap_le_start";
+    "FormalRV.Resource.Runtime.depsOK_append_frontier";
+    "FormalRV.Resource.Runtime.depsOK_shift";
+    "FormalRV.Resource.Runtime.valid_of_rename";
+    "FormalRV.Resource.Runtime.iter_skip";
+    "FormalRV.Resource.Runtime.satisfies_runtime"]) in
+  let common status =
+    ["schema",text "formalrv-hierarchical-runtime-v1";
+     "status",text status;
+     "evidence_class",text "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES";
+     "evidence_scope",text "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.";
+     "paper",text paper;"layer",text layer_name;"label",text spec.rlabel;
+     "mode",text mode;
+     "source_revision",text (git_head root);
+     "uncommitted_sources",strings (uncommitted_sources root ["compiler";"FormalRV/Resource/Runtime";
+       spec_path;services_file]);
+     "producing_executable_md5",text (producing_executable_md5 ());
+     "artifacts",`List (List.map (fingerprint root) ([spec.program;spec.inputs]@extra) @
+       [`Assoc["path",text spec_path;"joined_bytes_md5",text (Digest.to_hex (Digest.string spec_text))];
+        `Assoc["path",text services_file;"joined_bytes_md5",text (Digest.to_hex (Digest.string services_text))]]);
+     "program_md5",text program_md5;
+     "options",text "none: the stage is read as installed; no compiler option applies at this layer";
+     "inputs",`Assoc["scalars",`Assoc (List.map (fun (k,v) -> k,`Int v) point);
+       "overrides",`Assoc (List.map (fun (k,v) -> k,`Int v) overrides);
+       "unavailable_large_scalars_or_bounded_tables",strings unknown_tables];
+     "written_specification",`Assoc["bound",Gap_attribution.quantity spec.bound_ns;
+       "meaning",text "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."];
+     "services",`Assoc["label",text services.label;"tick",Gap_attribution.quantity services.tick_ns;
+       "services",`List (List.map (fun (x:Runtime_spec.service) -> `Assoc["name",text x.sname;
+         "duration",Gap_attribution.quantity x.duration_ns]) services.services);
+       "finite_limits",text "none at this layer: concurrency caps, factories and batches are System assumptions";
+       "assumptions",`List (List.map (fun (a:Runtime_spec.assumption) ->
+         `Assoc["name",text a.aname;"source",text a.source;"text",text a.text]) services.assumptions)];
+     "theorems",theorems] in
+  let compute () = match spec.layer with
+    | Runtime_spec.Prog ->
+        let macros=List.map (fun (m:Logical_schedule.timed_macro) ->
+          m.macro,logical.contract.services.(m.toffoli_service).name) logical.macros in
+        let r=Layer_runtime.prog ~lp ~services ~macros ~point ~arrays ~unknown_tables (Prog.parse_file program_text) in
+        let scheduled=List.fold_left (fun a (_,v) -> Z.add a v) Z.zero
+          (List.filter (fun (k,_) -> List.mem k (List.map snd macros)) r.counts) in
+        let census=source_toffolis () in
+        if not (Z.equal scheduled census) then
+          refuse (Printf.sprintf "Toffoli coverage: scheduled %s, source census %s" (Z.to_string scheduled) (Z.to_string census));
+        r,`Assoc["toffolis_scheduled",`String (Z.to_string scheduled);"toffolis_in_source_census",`String (Z.to_string census)]
+    | Runtime_spec.Qppm ->
+        let r=Layer_runtime.qppm ~lp ~services ~timed ~point ~arrays ~unknown_tables (Qppm_parse.parse_file program_text) in
+        r,`Assoc (List.map (fun (k,v) -> k,`String (Z.to_string v)) r.counts)
+    | Runtime_spec.Qec ->
+        let r=Layer_runtime.qec ~lp ~services ~timed ~point ~arrays ~unknown_tables
+          (Qec_text_input.parse program_text) in
+        let requests=Option.value ~default:Z.zero (List.assoc_opt "magic_requests_ccz" r.counts) in
+        let census=source_toffolis () in
+        if not (Z.equal requests census) then
+          refuse (Printf.sprintf "CCZ request coverage: scheduled %s, source Toffoli census %s" (Z.to_string requests) (Z.to_string census));
+        r,`Assoc (("toffolis_in_source_census",`String (Z.to_string census))
+          :: List.map (fun (k,v) -> k,`String (Z.to_string v)) r.counts) in
+  let r,coverage=try compute () with
+    | (Layer_walk.Refused m | Invalid_argument m | Failure m) ->
+        save report_path (`Assoc (common "NOT_ESTABLISHED" @ ["failures",`List [text m];
+          "cpu_seconds",`Float (Sys.time ()-.started)]));
+        Printf.eprintf "%s %s %s: NOT_ESTABLISHED: %s\n%!" mode paper layer_name m;
+        exit 2 in
+  let runtime_ns=Q.mul services.tick_ns (Q.of_int r.ticks) in
+  let detail=`Assoc["longest_path_ticks",`Int r.ticks;"coverage",coverage;"engine",r.json] in
+  let seconds=Sys.time ()-.started in
+  if mode="generate" then Longest_path.save lp cert_path;
+  let within=Q.leq runtime_ns spec.bound_ns in
+  let status=match mode,within with
+    | "generate",_ -> "CANDIDATE_GENERATED_NOT_CHECKED"
+    | _,true -> "ESTABLISHED"
+    | _,false -> "NOT_ESTABLISHED" in
+  save report_path (`Assoc (common status @ [
+    "certificate",`Assoc["file",text cert_path;"md5",text (if Sys.file_exists cert_path then file_md5 cert_path else "");
+      "unit_schedules",`Int (Hashtbl.length lp.certificates);"checked",`Int lp.checked];
+    "result",`Assoc["runtime",Gap_attribution.quantity runtime_ns;"within_written_bound",`Bool within;
+      "slack",Gap_attribution.quantity (Q.sub spec.bound_ns runtime_ns)];
+    "failures",`List (if within || mode="generate" then [] else
+      [text "the longest path exceeds the written bound"]);
+    "cpu_seconds",`Float seconds;
+    "detail",detail]));
+  Printf.eprintf "%s %s %s: %s ns (%.6f h) against %s ns: %s\n%!" mode paper layer_name (Q.to_string runtime_ns)
+    (Q.to_float runtime_ns /. 3.6e12) (Q.to_string spec.bound_ns) status
+
 let () =
+  if Array.length Sys.argv=7 && Sys.argv.(1)="--hrs" then begin
+    hrs Sys.argv.(2) Sys.argv.(3) Sys.argv.(4) Sys.argv.(5) Sys.argv.(6);
+    exit 0
+  end;
   if (Array.length Sys.argv>=6 && Array.length Sys.argv<=10) && Sys.argv.(1)="--verification-scopes" then begin
     let root=Sys.argv.(2) in
     let receipt path =

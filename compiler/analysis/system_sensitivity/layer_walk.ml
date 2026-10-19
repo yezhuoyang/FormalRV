@@ -24,6 +24,9 @@ type execution_plan =
   | Plan_parallel of execution_plan * execution_plan
   | Plan_parallel_repeat of Z.t * execution_plan
   | Plan_envelope of execution_plan * execution_plan
+  (* A cached call's plan, evaluated once per entry state by run_plan; made
+     only when the walk is asked to share calls. *)
+  | Plan_shared of int * execution_plan
 type statistics = {
   mutable calls_computed : int; mutable cache_hits : int;
   mutable loops_collapsed : int; mutable trips_visited : int;
@@ -84,6 +87,9 @@ let repeat ~parallel n a =
 type node =
   | Zero | Charges of charge list | Sequence of node * node
   | Computed of Gexpr.idx list * (int list -> charge list)
+  (* As [Computed], but an input that is unavailable, negative or beyond the
+     machine integers is passed as [None] instead of refused. *)
+  | Computed_opt of Gexpr.idx list * (int option list -> charge list)
   | Loop of string * Gexpr.idx * Gexpr.idx * bool * node
   | Loop_down of string * Gexpr.idx * bool * node
   | Choice of Gexpr.gpred * node * node
@@ -176,7 +182,7 @@ let mark_parallel_loops decls overrides =
       | Sequence(a,b) -> Sequence(mark a,mark b)
       | Choice(c,a,b) -> Choice(c,mark a,mark b)
       | Envelope(a,b) -> Envelope(mark a,mark b)
-      | (Zero | Charges _ | Computed _ | Invoke _) as p -> p in
+      | (Zero | Charges _ | Computed _ | Computed_opt _ | Invoke _) as p -> p in
     d.body<-mark d.body;
     if not !found then refuse ("parallel override loop absent: "^name^":"^binder)) overrides
 
@@ -186,7 +192,7 @@ let mark_parallel_loops decls overrides =
 let rec dependencies decls = function
   | Zero -> Names.empty
   | Charges cs -> List.fold_left (fun a c -> Names.union a (vars c.count)) Names.empty cs
-  | Computed(inputs,_) -> List.fold_left (fun a e -> Names.union a (vars e)) Names.empty inputs
+  | Computed(inputs,_) | Computed_opt(inputs,_) -> List.fold_left (fun a e -> Names.union a (vars e)) Names.empty inputs
   | Sequence(a,b) | Envelope(a,b) -> Names.union (dependencies decls a) (dependencies decls b)
   | Loop(v,a,b,_,p) -> Names.union (Names.union (vars a) (vars b))
       (Names.remove v (dependencies decls p))
@@ -238,7 +244,7 @@ let prune_zero decls root =
         let d=find decls n in
         if List.length args<>List.length d.formals then refuse ("arity mismatch: "^n);
         (match d.body with Zero -> changed:=true;Zero | _ -> call)
-    | (Zero | Charges _ | Computed _) as p -> p in
+    | (Zero | Charges _ | Computed _ | Computed_opt _) as p -> p in
   let root=ref root in
   changed:=true;
   while !changed do
@@ -275,7 +281,7 @@ let rec forget_predicates ?(capture_plan=false) tables = function
   | Loop(v,a,b,p,c) -> Loop(v,a,b,p,forget_predicates ~capture_plan tables c)
   | Loop_down(v,b,p,c) -> Loop_down(v,b,p,forget_predicates ~capture_plan tables c)
   | Parallel_candidate(v,a,b,c,vs,f) -> Parallel_candidate(v,a,b,forget_predicates ~capture_plan tables c,vs,f)
-  | (Zero | Charges _ | Computed _ | Invoke _) as p -> p
+  | (Zero | Charges _ | Computed _ | Computed_opt _ | Invoke _) as p -> p
 (* Never hash callback closures: their captured memo tables/counters may mutate,
    which would make a physically identical node unreachable in its old bucket. *)
 module Node_cache = Hashtbl.Make(struct
@@ -285,6 +291,7 @@ module Node_cache = Hashtbl.Make(struct
     | Zero -> 0
     | Charges cs -> Hashtbl.hash (1,cs)
     | Computed(inputs,_) -> Hashtbl.hash (2,inputs)
+    | Computed_opt(inputs,_) -> Hashtbl.hash (10,inputs)
     | Sequence _ -> 3
     | Loop(v,a,b,p,_) -> Hashtbl.hash (4,v,a,b,p)
     | Loop_down(v,b,p,_) -> Hashtbl.hash (9,v,b,p)
@@ -310,8 +317,9 @@ module Call_key = struct
 end
 module Call_cache = Hashtbl.Make(Call_key)
 
-let run ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false)
+let run ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?(share_calls=false)
     ~point ~arrays ~profile decls root =
+  let shared_plans=ref 0 in
   if Hashtbl.length decls>0 then trace_phase "preparing cost dependencies";
   List.iter (fun (tag,p) -> if Q.sign p < 0 then refuse ("negative price: "^tag)) profile.prices;
   Hashtbl.iter (fun _ d -> d.body<-forget_predicates ~capture_plan unknown_tables d.body;d.needed<-Names.empty) decls;
@@ -461,6 +469,7 @@ let run ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false)
      exact even when a profile uses more than one condition or varying leaves. *)
   let charge_caches=Node_cache.create 128 in
   let computed_caches=Node_cache.create 64 in
+  let computed_opt_caches=Node_cache.create 64 in
   let charge_inputs cs =
     let inputs=ref [] in
     let add e=if not(List.exists (Gexpr.equal_shared e) !inputs) then inputs:=e::!inputs in
@@ -480,6 +489,14 @@ let run ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false)
           | Some values -> values
           | None -> let values=Hashtbl.create 16 in Node_cache.add computed_caches node values;values in
         let key=List.map (required env "computed contract input") inputs in
+        (match Hashtbl.find_opt values key with
+        | Some value -> stats.charge_cache_hits<-stats.charge_cache_hits+1;value
+        | None -> let value=walk env (charges(compute key)) in Hashtbl.add values key value;value)
+    | Computed_opt(inputs,compute) as node ->
+        let values=match Node_cache.find_opt computed_opt_caches node with
+          | Some values -> values
+          | None -> let values=Hashtbl.create 16 in Node_cache.add computed_opt_caches node values;values in
+        let key=List.map (fun e -> match known env e with Some x when x>=0 -> Some x | _ -> None) inputs in
         (match Hashtbl.find_opt values key with
         | Some value -> stats.charge_cache_hits<-stats.charge_cache_hits+1;value
         | None -> let value=walk env (charges(compute key)) in Hashtbl.add values key value;value)
@@ -582,6 +599,10 @@ let run ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false)
             stats.calls_computed<-stats.calls_computed+1;
             active_names:=n::!active_names;
             let value=walk inner d.body in
+            let value=if not share_calls then value else
+              (match value.ordered_plan with
+              | Some p -> incr shared_plans; {value with ordered_plan=Some (Plan_shared (!shared_plans,p))}
+              | None -> value) in
             active_names:=List.tl !active_names;
             Call_cache.remove active key; Call_cache.add cache key value; value)
   and walk_loop env descending v lo hi is_par body =
