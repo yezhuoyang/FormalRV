@@ -190,8 +190,8 @@
  },
  {
   "session": "codex-audit-integration-20261018",
-  "lane": "Pinnacle and Beverland audit checkpoints installed; retained run receipts and private build only",
-  "rule": "Production source/compiler/report claims released with committed checkpoints. No active run remains. Preserve retained scratch/private build after the earlier automatic cleanup rejection; exact results are recorded in the audit reports.",
+  "lane": "Retained audit run evidence and private build after cleanup rejection",
+  "rule": "Production work is installed in the audit checkpoint; all production claims released. Scratch/private build retained after earlier automatic cleanup rejection; do not delete or repurpose without resolving that restriction.",
   "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**",
   "since": "2026-10-18"
  }

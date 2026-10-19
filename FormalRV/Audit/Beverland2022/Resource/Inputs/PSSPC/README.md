@@ -213,12 +213,28 @@ root stages are not edited by this transformation.
 The optional `prepare_beverland_psspc --expand-qrom` route reuses `Map_inline`
 before P6 allocation. It admits `wExp=5` and `wMul=5` only from the original
 entry's unconditional equality clauses, giving the existing QROM a depth-10
-bound. It expands the selected wrapper path and the actual recursive lookup
-body, pruning only closed source guards. A repeated recursive call must have
-a strictly smaller literal depth; unknown depths, unsupported recursion and
-node-cap exhaustion refuse. Source register/record substitution and fresh
-binders use the existing inliner; private PPM records are allocated afterward
-by the ordinary compiler.
+bound. It expands the selected wrapper path and generates one reusable lookup
+helper at that depth through the same inliner. Both entry call sites retain calls
+to this helper, giving P6 a separate private allocation scope for its tree.
+The helper keeps every original formal and width expression. Its body specializes
+only the admitted recursion depth; other formals and ambient globals remain
+symbolic. Its complete original specification is copied and strengthened by
+`d = 10`; missing or ambiguous specifications refuse. Entry-only equalities do
+not become assumptions inside the helper.
+
+The shared traversal prunes only closed source guards. A repeated recursive
+call must have a strictly smaller literal depth; unknown depths, unsupported
+recursion, non-affine outlined placements and node-cap exhaustion refuse.
+Source register/record substitution and fresh binders use the existing inliner;
+private PPM records are allocated afterward by the ordinary compiler.
+Earlier runs expanded both trees directly into the entry body and exceeded the
+memory cap; those receipts describe the preceding implementation. The reusable
+helper route passes focused checks and preserves the default stage exactly.
+Before the node-sharing change below, its actual depth-10 helper exceeds the
+4 GiB cap in P6 after 11.5899307
+seconds (4,379,414,528 sampled bytes), before entry compilation. It emits no
+expanded stage. The `BeverlandOutlined` receipts in the audit scratch directory
+and the validation record retain this outcome.
 
 Generic declarations and all original specifications remain in place. The
 report separately inventories distinct bodies reachable from the same expanded
@@ -231,7 +247,7 @@ completion remains **37.5% (3/8), change 0 percentage points**.
 
 ### P6 empty-branch cursor fix
 
-The real expanded source reaches P6 allocation after P3/P4/P5 complete in
+The earlier directly expanded source reaches P6 allocation after P3/P4/P5 complete in
 0.016/0.031/0.000 CPU seconds. P6 then exceeds the bounded 4 GiB monitor.
 Its 2,048 lookup leaves contain a scalar conditional with an empty else arm.
 The preceding allocator joined both resource cursors as
@@ -251,8 +267,40 @@ The user authorized this narrow change on 18 October 2026 despite the other
 session's allocator claim. The existing pipeline/allocation harnesses and the
 64-conditional source regression pass. After this fix, the installed default
 PSSPC stage still regenerates byte-for-byte; no generated stage was overwritten.
-The real expanded retry still exceeds 4 GiB inside P6 after 11.4959601 seconds,
-without QPPM or QEC. The fix is insufficient for that workload; remaining growth
-is under investigation. Compiler stage timing wrappers reuse `Compile_profile`
+The earlier directly expanded retry still exceeds 4 GiB inside P6 after 11.4959601
+seconds, without QPPM or QEC. The fix alone is insufficient for that workload;
+the outlined-helper improvements below advance beyond P6. Compiler stage timing wrappers reuse `Compile_profile`
 and are off by default.
+Completion remains **37.5% (3/8), change 0 percentage points**.
+
+### Shared resource-expression nodes
+
+`Prog.fold_e` retains all original folding rules and reuses unchanged immutable
+Add/Sub/Mul nodes. The actual capsule record-prefix regression, existing
+allocation tests and default exact PSSPC regeneration pass. No cache or new
+syntax is introduced. With this change the real outlined depth-10 helper
+finishes P6 in 3.516 CPU seconds and the entry also finishes P6. The subsequent
+intermediate assembly reaches the 120-second cap at 663,908,352 sampled bytes;
+`BeverlandNodeReuse` records no expanded output. Full PSSPC completion remains
+open, with **37.5% (3/8), change 0 percentage points** overall.
+
+The expanded route now hands compiled bodies directly to PSSPC using the
+existing `qppm_file` type and canonical contracts; only new helper requirement
+rows are appended. Final ordinary resource assembly/readback remains required.
+The manageable serialization-equivalence fixture and default exact regeneration
+pass. The full-source `BeverlandDirectAst` retry passes P6 but exceeds 4 GiB inside
+PSSPC after 19.9805087 seconds, before final assembly; no expanded artifact is
+emitted. See the validation record for fingerprints and subsequent outcomes.
+
+The CCZ/T delegation walkers now normalize each sequence once and reuse its
+remaining suffix, retaining normalization of nested bodies and all existing
+recognition/private-record checks. Focused sequence-shape and source tests pass;
+the existing PSSPC suite passes 51,798 checks and default exact regeneration
+still preserves the installed 73-quarter stage. The final `BeverlandSpine` run
+completes helper P6 in 2.891 CPU seconds and both delegation passes. It then
+reaches the 4 GiB cap in the outlined helper's Clifford-frame pass after
+84.7210296 wall seconds (4,380,270,592 peak sampled bytes). It emits no expanded
+QPPM or result JSON. Final assembly and downstream compilation remain untested
+for this route. Exact command, binary fingerprint and limits are in the
+[validation record](../../Reports/Validation.md#bounded-qrom-source-expansion-18-october-2026).
 Completion remains **37.5% (3/8), change 0 percentage points**.

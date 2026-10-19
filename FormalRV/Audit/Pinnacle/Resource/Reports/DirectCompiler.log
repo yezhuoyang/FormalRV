@@ -6213,3 +6213,35 @@ Raw log: compiler/_scratch/audit-continuation-20261017/PinnacleMappedProductsNat
 Raw log SHA256: 4c13b0ee6372cd5f74e4b256c76b8974d1fda761b65738423dca90134c7f0825
 Receipt: same prefix .run.json.
 End corrected-source QEC receipt.
+
+2026-10-18 corrected-source bank-site diagnosis
+Completion: 37.5% (3/8), delta 0 percentage points.
+Command: compiler/_build_audit_fullstack_20261018/default/test/multicode_layout.exe --pinnacle-sites FormalRV/Audit/Pinnacle/Pinnacle.qppm FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleGB254.layout
+Environment: FORMALRV_PROFILE=1 FORMALRV_SITE_FACTS_LOG=1 FORMALRV_SITE_FACTS_TRACE=jonesFourT
+Binary SHA256: D852787C54D35D788C6E311BEE965F03F7ACFDDDA3663413297AA4EB0863F21D
+Input SHA256: AE2A8CACE3DAFCBD8EE5AC50830CB2406B49A14686AD2F38B50CED36DD935A55; 3,799,911 bytes; shared stage reader.
+Catalog SHA256: AC1204EB79442EFBC5A3107E19063D975C3985EDA2DD7D912A4C96B1AE750597
+Layout SHA256: C133D6E59B938CB26D6390C2BDB4AEFF826AB358322DFA091E30010F2D044581
+Natural exit 0; 444.3793849 wall seconds. Ordinary three-round call-site inspection only.
+Retained 1/6 generic Jones bank facts: m<=jB.
+Missing m<=jA: pnLoop1. Missing m<=jTarget: pnReverseStep.
+Missing jA+1<=pnTop and jTarget+1<=pnTop: mapped pnPhase upper-half power-product loop.
+Missing jB+1<=pnTop: pnAccumulate. No banked QEC/System/VM result.
+Receipt prefix: compiler/_scratch/audit-continuation-20261017/PinnacleMappedProductSites254.
+End bank-site diagnosis.
+
+2026-10-18 focused pnRes bounds fix
+Nat_inequality.branch_of preserves the hypothesis-free divisor positivity fast path and falls back to le_core with the current branch hypotheses. Existing bounded monus cases, quotient handling and memo scopes are unchanged.
+Final focused build PASS 50.7276503s; nat_inequality.exe PASS exit0 in12.6322852s.
+Actual nested pnRes source address resolves to Processing via Code_layout.resolve with original geometry/trip facts; direct by_trip_facts/prove_le also reports lower=true and upper=true. Both tail boundary values and missing/zero positivity controls pass; existing7315 unconditional accepted facts,39193 conditional accepted facts and152 quotient controls pass.
+Receipts: compiler/_scratch/audit-continuation-20261017/PinnacleResidueBoundsBuild.log and PinnacleResidueBoundsTests.log.
+A temporary actual upper-half pnPhase probe reports direct=false/endpoint=false for jA and jTarget strict upper bounds. It exposes the remaining symbolic-power monotonicity gap; no Site_facts edit was retained. The observational probe was removed after recording the result, with direct pnRes assertions retained.
+No updated whole-source bank diagnostic or QEC/System/VM result inferred. Completion37.5%(3/8),delta0.
+
+2026-10-18 bounded power comparison and remaining lookup frontier
+Nat_inequality reuses its existing linear search for a positive 2^b minus 2^a or2*2^a. It requires a<=b or a+1<=b under current hypotheses, with power comparisons disabled in the side query. Maximum8 distinct side queries per invocation; original per-search depth/case/tick limits are unchanged, but aggregate bounded work can increase. Context-local cache only.
+Actual mapped pnPhase upper-half jA and jTarget strict upper bounds PASS via direct by_trip_facts/prove_le. Existing pnRes direct lower/upper, exponent-zero/monus, reversed/missing exponent facts and prior arithmetic controls PASS.
+Latest full test run: exit0,11.0335701s; compiler/_scratch/audit-continuation-20261017/PinnacleLookupBoundsTests.log. PinnaclePowerBoundsTests.log is an intermediate failed lookup assertion, not the final PASS receipt.
+Observed remaining goals: m<=pnLookup(pnR,pnB,pnA,1,7)(rank16(mask)-1),1<=mask<128; pnLookup(pnB,pnB+w4,pnA,1,w4)(ctz16(mask))+1<=pnTop,2<=w4<=6,1<=mask<2^w4.
+Only the temporary observational lookup probe was removed after that PASS. Production rule and successful assertions unchanged. No new syntax, Site_facts edit, source assumption or whole-source bank/QEC/System/VM result.
+Completion37.5%(3/8),delta0.

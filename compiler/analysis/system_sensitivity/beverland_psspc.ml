@@ -135,13 +135,16 @@ let delegate_ccz source =
            | Some(items,_) -> List.for_all private_capsule items && go(n-1)rest
            | None -> false)
       | _ -> false in go 7 p in
-  let rec walk p =
-    let p=Passes.flat p in
+  (* Normalize each body, then keep the already right-associated suffix.
+     Reflattening every suffix copies a quadratic number of App nodes. Nested
+     body entries still normalize, including CondNot (not visited by flat). *)
+  let rec walk p = spine (Passes.flat p)
+  and spine p =
     match Rules1.match_ccz p with
     | Some(a,b,c,rest) when unselected_core p ->
-        incr sites;Ppmc.app_s(Call(name,[a.qubit;b.qubit;c.qubit],MapId))(walk rest)
+        incr sites;Ppmc.app_s(Call(name,[a.qubit;b.qubit;c.qubit],MapId))(spine rest)
     | _ -> match p with
-      | App(a,b) -> App(walk a,walk b)
+      | App(a,b) -> App(walk a,spine b)
       | Cond(s,b) -> Cond(s,walk b) | CondNot(s,b) -> CondNot(s,walk b)
       | Ite(g,a,b) -> Ite(g,walk a,walk b)
       | ForRange(v,l,h,b) -> ForRange(v,l,h,walk b)
@@ -393,13 +396,13 @@ let delegate_t source =
              Some {rneg;rexp=Lit 3;raxis=List.map2 (fun kind qubit -> {kind;qubit;reg=Q;sel=None}) kinds args}
          | _ -> None)
     | _ -> None in
-  let rec walk p =
-    let p=Passes.flat p in
+  let rec walk p = spine (Passes.flat p)
+  and spine p =
     match Rules1.take_injection p with
     | Some(raxis,rneg,rest) when List.for_all (fun f -> f.reg=Q && f.sel=None) raxis ->
-        incr sites;Ppmc.app_s (emit {raxis;rneg;rexp=Lit 3}) (walk rest)
+        incr sites;Ppmc.app_s (emit {raxis;rneg;rexp=Lit 3}) (spine rest)
     | _ -> match p with
-      | App(a,b) -> App(walk a,walk b)
+      | App(a,b) -> App(walk a,spine b)
       | Cond(s,b) -> Cond(s,walk b) | CondNot(s,b) -> CondNot(s,walk b)
       | Ite(g,a,b) -> Ite(g,walk a,walk b)
       | ForRange(v,l,h,b) -> ForRange(v,l,h,walk b)
@@ -432,13 +435,14 @@ type result = {
 
 let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=false)
     ?(jones_synthesis=false) source =
-  let diagonal,ccz_sites=if ccz_synthesis then delegate_ccz source else source,0 in
-  let delegation=delegate_t diagonal in
+  let diagonal,ccz_sites=Compile_profile.stage "PSSPC.delegate_ccz" (fun () ->
+    if ccz_synthesis then delegate_ccz source else source,0) in
+  let delegation=Compile_profile.stage "PSSPC.delegate_t" (fun () -> delegate_t diagonal) in
   let call_transport,ccz_helpers,normalize_jones=transport_ccz ~jones_synthesis delegation.delegated in
   let jones_sites=ref 0 in
   let report=ref Pbc_frame.empty_report and remaining=ref [] and boundaries=ref [] in
   let cumulative=ref Pbc_frame.empty_report and passes=ref [] in
-  let body name p =
+  let body name p = Compile_profile.stage ("PSSPC.frame."^name) (fun () ->
     let clauses=Option.value ~default:[] (List.assoc_opt name preconditions) in
     let distinct=Pbc_frame.distinct_from_requires clauses in
     let bounds=Code_layout.facts_of_requires clauses in
@@ -467,7 +471,7 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=fals
     if r.boundaries<>[] then boundaries:=(name,r.boundaries)::!boundaries;
     let count=Pbc_frame.data_quarters p in
     if count>0 then remaining:=(name,count)::!remaining;
-    p in
+    p) in
   let gadgets=List.map (fun g -> {g with gbody=body g.gname g.gbody}) delegation.delegated.gadgets in
   let prog_body=Option.map (body "program") delegation.delegated.prog_body in
   let calls=List.fold_left (fun acc g -> Qppm_call_scope.Names.union acc
@@ -475,7 +479,8 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=fals
       (Option.fold ~none:Qppm_call_scope.Names.empty ~some:Qppm_call_scope.callees prog_body) gadgets in
   let helpers=List.filter (fun g -> Qppm_call_scope.Names.mem g.gname calls)
     (delegation.helpers () @ ccz_helpers ()) in
-  let transformed,synthesis_sites=delegate_synthesis ~scoped_synthesis {source with gadgets=gadgets@helpers;prog_body} in
+  let transformed,synthesis_sites=Compile_profile.stage "PSSPC.delegate_synthesis" (fun () ->
+    delegate_synthesis ~scoped_synthesis {source with gadgets=gadgets@helpers;prog_body}) in
   {source;transformed;frame_report= !report;cumulative_frame_report= !cumulative;
    frame_passes=List.rev !passes;synthesis_sites;scoped_synthesis;ccz_synthesis;ccz_sites;
    jones_sites= !jones_sites;
@@ -494,9 +499,37 @@ let require_eliminated result =
     n (List.length result.remaining))
   else Ok ()
 
+(* Source outlining changes the implementation, not the inherited interface.
+   A missing/ambiguous contract must not become an unspecified generated row. *)
+let outlined_spec_lines source_lines outlines =
+  let specs=Prog.spec_blocks source_lines in
+  let extra=List.concat_map(fun(original,helper,formal,rank)->
+    if List.mem_assoc helper specs then failwith("outlined specification name collision: "^helper);
+    let inherited=match List.filter(fun(name,_)->name=original)specs with
+      | [_,lines] -> lines
+      | _ -> failwith("outlining requires one original specification: "^original) in
+    let requirement=Progc.clause_text "requires" inherited in
+    if requirement="" then failwith("outlining requires an explicit source precondition: "^original);
+    let lines=Progc.replace_logical_clause "requires"
+      ("("^requirement^") ∧ "^formal^" = "^string_of_int rank) inherited in
+    ""::("spec "^helper^":")::lines) outlines in
+  source_lines@extra
+
+let outlined_preconditions canonical_text source_lines outlines =
+  let canonical=Requires.of_qppm_text canonical_text in
+  (* Parse the full original define environment, then select only added helper
+     rows. In particular the raw named entry must not shadow canonical program. *)
+  let source=Requires.of_qppm_text(String.concat "\n" source_lines) in
+  canonical @ List.map(fun(_,helper,_,_)->
+    if List.mem_assoc helper canonical then failwith("outlined requirement collision: "^helper);
+    match List.filter(fun(name,_)->name=helper)source with
+    | [row] -> row
+    | _ -> failwith("missing or ambiguous outlined requirements: "^helper)) outlines
+
 (* Reuse the ordinary source compiler, specification/resource assembler and
    parser. Only the generated bodies are transformed; authored source is never
-   rewritten, and the generated helper contracts stay unspecified. *)
+   rewritten. Outlined source helpers retain their original full contracts;
+   external synthesis helpers retain the separate unspecified-contract boundary. *)
 let compile ?(scoped_synthesis=false) ?(ccz_synthesis=false) ?(expand_qrom=false) source_path =
   let expanded=Progc.load_prog source_path in
   let generated=Progc.compile_unit source_path in
@@ -505,41 +538,51 @@ let compile ?(scoped_synthesis=false) ?(ccz_synthesis=false) ?(expand_qrom=false
     (String.split_on_char '\n' (Artifact_io.read_file source_path))} in
   let program=match file.Prog.fprograms with
     | [program] -> program | _ -> failwith "PSSPC preparation requires exactly one program" in
-  let file,generated,source_expansion=if not expand_qrom then file,generated,None else begin
+  let source_lines=String.split_on_char '\n' expanded in
+  let canonical=Qppm_parse.parse_file generated in
+  let file,source_lines,source,preconditions,source_expansion=if not expand_qrom then
+    file,source_lines,canonical,Requires.of_qppm_text generated,None else begin
     let plan=Map_inline.{entry=program.pname;bindings=["wExp",5;"wMul",5];
       inline=["bvRecycled";"gMultiplicationRwLoaded";"gMultiplyAddRwLoaded";
         "gLaRwAtLoaded";"gLaRunwayAt"];
       ranked=["unaryQROMSegCoh","d",10]} in
-    let normalized,report=Map_inline.apply ~node_limit:200000 ~entry_plan:plan
+    let normalized,report=Map_inline.apply ~node_limit:200000 ~entry_plan:plan ~outline_ranked:true
       ~preconditions:(Requires.of_qppm_text expanded) file in
-    if normalized.fgadgets<>file.fgadgets then failwith "entry expansion changed a generic declaration";
-    (match Prog_check.errors(Prog_check.check_elaborated ~source:expanded normalized) with
+    let helpers=List.filter(fun g->not(List.exists(fun old->old.Prog.dname=g.Prog.dname)file.fgadgets))
+      normalized.fgadgets in
+    if normalized.fgadgets<>file.fgadgets@helpers then failwith "entry expansion changed a generic declaration";
+    let source_lines=outlined_spec_lines source_lines report.outlined in
+    (match Prog_check.errors(Prog_check.check_elaborated ~source:(String.concat "\n" source_lines) normalized) with
      | [] -> () | ds -> failwith(String.concat "; " (List.map Prog_check.diag_string ds)));
     let p=List.hd normalized.fprograms in
-    (* Reuse the canonical compiler's generic bodies. Only the changed entry
-       is lowered again through P3..P6; no generated private record is spliced. *)
-    let canonical=Qppm_parse.parse_file generated in
-    let gadgets=List.map(fun g->Progc.{qname=g.gname;qparams=g.gparams;qbody=g.gbody})canonical.gadgets in
-    Printf.eprintf "Expanded entry: %d calls, %d nodes, %d closed guards; compiling its P6 body.\n%!"
-      report.inlined_calls report.visited_nodes report.pruned_guards;
+    (* Reuse canonical generic bodies. New helpers and the changed entry each
+       use ordinary P3..P6, with separate private allocation scopes. *)
+    Printf.eprintf "Outlined entry: %d expanded calls, %d nodes, %d closed guards; %d helpers.\n%!"
+      report.inlined_calls report.visited_nodes report.pruned_guards (List.length helpers);
+    let helpers=List.map(fun(g:Prog.gadget_decl)->
+      Printf.eprintf "Compiling outlined helper %s.\n%!"g.dname;
+      let body=Passes.to_ppm g.dbody in
+      Printf.eprintf "Outlined helper %s P6 complete.\n%!"g.dname;
+      {gname=g.dname;gparams=g.dparams;gbody=body}) helpers in
     let body=Passes.to_ppm p.pbody in
-    Printf.eprintf "Expanded entry P6 complete; assembling specifications and resource expressions.\n%!";
-    let generated=Progc.assemble normalized (String.split_on_char '\n' expanded) gadgets
-      body p.pqubits p.precords p.pname in
-    Printf.eprintf "Expanded entry assembled (%d bytes); applying PSSPC.\n%!"(String.length generated);
-    normalized,generated,Some(plan,report)
+    Printf.eprintf "Expanded entry P6 complete; applying PSSPC directly to compiled bodies.\n%!";
+    let source={canonical with gadgets=canonical.gadgets@helpers;prog_body=Some body;
+      prog_qubits=Some p.pqubits;prog_bits=Some p.precords} in
+    let preconditions=outlined_preconditions generated source_lines report.outlined in
+    normalized,source_lines,source,preconditions,Some(plan,report)
   end in
-  let preconditions=Requires.of_qppm_text generated in
   (* assemble carries the named source entry's full specification under
      "program". Reuse that emitted carrier; never borrow an inlined callee's
      preconditions as new entry assumptions. *)
-  let result=transform ~scoped_synthesis ~ccz_synthesis ~preconditions (Qppm_parse.parse_file generated) in
+  let result=transform ~scoped_synthesis ~ccz_synthesis ~preconditions source in
   let result={result with source_expansion} in
   let gadgets=List.map (fun g -> Progc.{qname=g.gname;qparams=g.gparams;qbody=g.gbody})
     result.transformed.gadgets in
   let body=Option.value ~default:Nop result.transformed.prog_body in
-  let contents=Progc.assemble file (String.split_on_char '\n' expanded) gadgets body
+  if expand_qrom then Printf.eprintf "Outlined PSSPC transform complete; assembling final supported artifact.\n%!";
+  let contents=Progc.assemble file source_lines gadgets body
     program.pqubits program.precords program.pname in
+  if expand_qrom then Printf.eprintf "Outlined final artifact assembled (%d bytes); parsing readback.\n%!"(String.length contents);
   ignore (Qppm_parse.parse_file contents);
   if Progc.load_prog source_path<>expanded then failwith "source include closure changed";
   result,contents
@@ -577,6 +620,10 @@ let report_json r =
       "entry_equalities",named plan.bindings;
       "entry_contract",`String "all original entry clauses and generic gadget specifications retained; bindings admitted only from unconditional literal equality clauses; callee preconditions are not new entry assumptions";
       "expanded_by_callee",named report.expanded_by_callee;
+      "outlined_helpers",`List(List.map(fun(original,helper,formal,rank)->`Assoc[
+        "original",`String original;"helper",`String helper;"rank_formal",`String formal;
+        "rank",`Int rank;"contract",`String "original formals, widths and specification retained; rank equality added; other formals and ambient globals remain symbolic"])
+        report.outlined);
       "visited_source_nodes",`Int report.visited_nodes;
       "pruned_closed_guards",`Int report.pruned_guards;
       "recursive_rank_limits",named(List.map(fun(name,_,limit)->name,limit)plan.ranked);

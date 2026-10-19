@@ -71,6 +71,84 @@ directory. Expansion counts are unchanged, and no expanded QPPM, report JSON
 or QEC is produced. The exact-empty-arm fix removes one source of symbolic
 cursor duplication; it does not resolve the remaining allocation growth.
 
+The next implementation outlines one depth-10 QROM helper through the same
+`Map_inline` traversal. Both entry sites reuse that helper. It retains the
+original formals, widths and complete specification, strengthened by `d=10`;
+only the recursion rank is specialized inside its body. Entry-only equalities
+do not leak into that contract. Missing/ambiguous specifications refuse.
+Focused helper-reuse, event, allocation and scope tests pass, and the default
+PSSPC stage again regenerates exactly.
+
+This actual-source run expands **2,055 calls / 28,715 nodes**, pruning 2,047
+closed guards. Compiling the helper alone still exceeds the 4 GiB cap in P6:
+**11.5899307 wall seconds**, 10.3125 sampled CPU seconds and **4,379,414,528
+bytes** peak sampled working memory (monitor 124, native -1). Its binary SHA256
+is `3216758dc170cbc5a5989515fc3e857f6223b0ed394e87ea0e2cb25e89becf3c`;
+the scratch receipt prefix is `BeverlandOutlined`. There is no expanded QPPM,
+report JSON or QEC. This isolates the scaling problem within one lookup tree,
+before compiling the entry or assembling PSSPC.
+
+The shared `Prog.fold_e` now reuses an unchanged immutable Add/Sub/Mul node
+when both folded children are unchanged. It keeps all original folding rules
+and spelling, and adds no cache. Exact AST/text and actual capsule-prefix
+sharing controls pass, as do the existing pipeline, loop-allocation and SSA
+checks. Default PSSPC exact regeneration remains unchanged.
+
+The same full-source retry now **completes both helper and entry P6 allocation**.
+The depth-10 helper takes **3.516 CPU seconds** and allocates 6,685,483 words.
+The run then reaches the 120-second cap inside intermediate specification/
+resource assembly: **120.1528459 wall seconds**, 117.3125 sampled CPU seconds,
+**663,908,352 bytes** peak sampled working memory, monitor124/native-1. No
+expanded output is produced. Binary SHA256 is
+`38a9a8dde6316ae8e4ae28cf2f01a31169f8e9426a8eca1eaf77561cc19ad0a2`;
+receipts use `BeverlandNodeReuse`. The former P6 memory failure is resolved
+for this run; output assembly is the next measured bottleneck.
+
+The optional expanded route now passes the existing `qppm_file` representation
+directly into PSSPC. It preserves canonical metadata and requirements, adds only
+the outlined-helper requirement rows parsed with the original define environment,
+and retains final ordinary assembly/readback. A manageable fixture compares
+ordinary serialization against this handoff, including empty conditionals and
+embedded call sequences; the default stage still regenerates exactly. Retained
+affine placements use the existing shift extractor and supported offset-plus-index
+spelling; no new syntax or shared printer change is introduced.
+
+The full-source `BeverlandDirectAst` retry completes helper P6 in **3.062 CPU
+seconds**, then exceeds 4 GiB inside PSSPC before final assembly:
+**19.9805087 wall seconds**, 18.25 sampled CPU seconds, **4,341,993,472 bytes**,
+monitor124/native-1. Binary SHA256 is
+`6b0f0f3d1f3b2d3074a8a2d104e425935b285a170b44f8740f245deadf29eedd`.
+No expanded QPPM or result JSON is produced. This receipt precedes the
+delegation traversal improvement below.
+
+The CCZ and T delegation walkers now normalize each instruction sequence once,
+then reuse its remaining suffix. Nested bodies, including negative conditions,
+still receive their own normalization. Exact capsule recognition, private-record
+checks and instruction order remain unchanged. The focused source/serialization
+suite passes in **3.215 seconds**; the existing coherent/negative PSSPC suite
+passes **51,798 checks** in **8.669 seconds**. Default exact regeneration passes
+in **2.537 seconds**, preserving the installed 1,769,793-byte stage and its
+73-quarter declaration inventory.
+
+The final bounded full-source retry, `BeverlandSpine`, completes helper P6
+in **2.891 CPU seconds**, CCZ delegation in **52.234 CPU seconds** and T
+delegation in **0.047 CPU seconds**. It then reaches the 4 GiB cap inside
+`PSSPC.frame.unaryQROMSegCohOutlined10_0`: **84.7210296 wall seconds**,
+83.25 sampled CPU seconds and **4,380,270,592 bytes** peak sampled working
+memory, monitor124/native-1. The configured limits are 4,294,967,296 bytes and
+600 wall seconds; sampled memory can exceed the threshold before termination.
+Binary SHA256 is
+`f200415037e679241d53235a1690b180aaf1cfa72e769c04d4a228e95e43472b`.
+The run uses the ordinary `prepare_beverland_psspc.exe` entry point with
+`FormalRV/Audit/Beverland2022/Beverland2022.prog --scoped-synthesis --external-ccz
+--materialize-boundaries --expand-qrom`, `FORMALRV_PROFILE=1`, and scratch
+`--report`/`-o` destinations named `BeverlandSpine.json`/`BeverlandSpine.qppm`.
+The monitor JSON and phase logs remain under
+`compiler/_scratch/audit-continuation-20261017/BeverlandSpine.*`.
+No expanded QPPM or result JSON is emitted. The current measured frontier is
+the outlined helper's Clifford-frame pass; final assembly, expanded-stage
+readback and downstream compilation have not run.
+
 Completion remains **37.5% (3/8), change 0 percentage points**. Complete PSSPC
 elimination and two-tile packing remain open; default artifacts remain the
 installed implementation evidence below.

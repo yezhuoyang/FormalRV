@@ -202,6 +202,9 @@ let rec subst_e (s : (string * gexpr) list) (e : gexpr) : gexpr =
 (** `foldE` — ⚠ ONLY for DERIVED counts, never for a program term.  The Lean
     file states the reason: folding a program index broke round-tripping, while
     an unfolded resource count reads `0+(0+(0+(1+…)))`. *)
+(* Preserve unchanged immutable nodes: every P6 record address can then share
+   its existing symbolic prefix. The rules and printed constructors are the
+   same; no cache or alternative arithmetic normalizer is involved. *)
 let rec fold_e (e : gexpr) : gexpr =
   match e with
   | Add (a, b) -> (
@@ -209,19 +212,19 @@ let rec fold_e (e : gexpr) : gexpr =
       | Lit 0, y -> y
       | x, Lit 0 -> x
       | Lit m, Lit n -> Lit (m + n)
-      | x, y -> Add (x, y))
+      | x, y -> if x==a && y==b then e else Add (x, y))
   | Sub (a, b) -> (
       match (fold_e a, fold_e b) with
       | x, Lit 0 -> x
       | Lit m, Lit n -> Lit (max 0 (m - n))
-      | x, y -> Sub (x, y))
+      | x, y -> if x==a && y==b then e else Sub (x, y))
   | Mul (a, b) -> (
       match (fold_e a, fold_e b) with
       | Lit 0, _ | _, Lit 0 -> Lit 0
       | Lit 1, y -> y
       | x, Lit 1 -> x
       | Lit m, Lit n -> Lit (m * n)
-      | x, y -> Mul (x, y))
+      | x, y -> if x==a && y==b then e else Mul (x, y))
   | e -> e
 
 (* ── §2b.  ★★ BOUNDING A `GExpr` OVER ITS LOOP BINDER. ────────────────────

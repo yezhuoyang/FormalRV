@@ -44,6 +44,56 @@ the audit while leaving this coarse percentage unchanged.
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
 
+### Bank-bound diagnosis on the corrected source (18 October 2026)
+
+The ordinary three-round `multicode_layout --pinnacle-sites` diagnostic completes
+naturally in **444.3793849 seconds**, using the installed 3,799,911-byte QPPM.
+It still retains only **one of six** shared `jonesFourT` Processing-bank facts:
+`m <= jB`. This is an inspection result, not banked QEC admission.
+
+| Missing fact | First reported caller |
+|---|---|
+| `m <= jA` | `pnLoop1`, lookup selector |
+| `m <= jTarget` | `pnReverseStep`, residue selector |
+| `jA+1 <= pnTop` | Mapped `pnPhase`, upper-half power-product loop |
+| `jB+1 <= pnTop` | `pnAccumulate`, lookup selector |
+| `jTarget+1 <= pnTop` | Mapped `pnPhase`, upper-half power-product loop |
+
+Correcting product placement changes the former direct `powerProduct` witness
+to the mapped `pnPhase` witness; it does not itself close these arithmetic
+bounds. The complete banked compile is held until this diagnostic's underlying
+failures are resolved. The direct compiler log records command and fingerprints;
+raw receipts use `PinnacleMappedProductSites254` in the audit scratch directory.
+A subsequent narrow `Nat_inequality` fix lets the existing quotient-selector
+rule use current hypotheses to prove a positive divisor; its hypothesis-free
+fast path remains unchanged. The actual nested `pnRes` target, including
+`(3*i+2)/3`, now resolves to Processing through `Code_layout.resolve` under the
+original source geometry and loop bounds. The exact call-site path,
+`by_trip_facts` followed by `prove_le`, also proves both lower and upper bounds.
+Both tail boundaries, missing/zero positive-divisor refusals and the existing
+inequality controls pass in 12.6322852 seconds. This focused result has not yet
+been propagated through a
+new complete bank diagnostic and does not establish all six Jones facts.
+A subsequent bounded power comparison in the same index engine closes the
+actual upper-half product `jA` and `jTarget` bounds. It subtracts only proved
+nonnegative differences between powers of two; exponent comparisons use the
+unchanged hypothesis context with this new rule disabled. A doubled power
+requires `a+1 <= b`, so exponent zero and monus boundaries are not cancelled
+without evidence. At most eight distinct exponent queries run per context.
+Each uses the existing search limit, so total bounded work can increase.
+
+The latest full suite passes in **11.0335701 seconds**, including the actual
+mapped product bounds, direct residue bounds and missing/reversed/zero-bound
+controls. The temporary lookup probe in that run leaves two concrete forms
+unproved: the `pnLoop1` rank-selected lower bound and the `pnAccumulate`
+trailing-bit selected upper bound. Both use existing source geometry; no
+missing paper input explains these failures. The observational probe was then
+removed, retaining all successful assertions; no further solver change or
+whole-bank rerun was made. No speculative call-site fallback was installed.
+The next work is those lookup bounds before whole-bank QEC admission.
+
+Completion remains **37.5% (3/8), change 0 percentage points**.
+
 ### Corrected power-product call placement (18 October 2026)
 
 The current authored source uses the existing `pnProduct` wire map for the

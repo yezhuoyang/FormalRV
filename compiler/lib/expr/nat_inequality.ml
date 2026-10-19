@@ -43,7 +43,7 @@ let derived (hyps : (idx * idx) list) : (idx * idx) list =
     let next = step frontier in go (n - 1) next (acc @ next) in
   go 3 hyps hyps
 
-let le_core ?(hyps=[]) ?(wide=false) left right =
+let rec le_core ?(hyps=[]) ?(wide=false) ?(powers=true) left right =
   let hyps = derived hyps in
   let budget=ref (if hyps=[] then 512 else 20000) in
   let tick () = decr budget;if !budget<0 then raise Exit in
@@ -97,6 +97,20 @@ let le_core ?(hyps=[]) ?(wide=false) left right =
     try Some (minus (linear b) (linear a)) with Exit | Refused _ -> None) hyps) in
   let seen = Hashtbl.create 64 in
   let canon (c,terms) = c, List.sort compare terms in
+  (* The same monotone/doubled power facts used by Sysc_prove's strong
+     arithmetic, admitted here only by this index engine's existing search.
+     Exponent queries disable this rule, so there is no circular power proof.
+     Answers belong to this immutable hypothesis context; unsupported or
+     exhausted queries refuse, including unproved monus cancellation. *)
+  let exponent_answers = Hashtbl.create 8 and exponent_queries = ref 8 in
+  let exponent_le a b =
+    match Hashtbl.find_opt exponent_answers (a,b) with
+    | Some answer -> answer
+    | None when !exponent_queries = 0 -> false
+    | None ->
+        tick (); decr exponent_queries;
+        let answer=le_core ~hyps ~wide:true ~powers:false a b in
+        Hashtbl.add exponent_answers (a,b) answer; answer in
   (* Some hypothesis of any solution has a negative coefficient on each negative atom x of the
      goal (the goal's -x can only be cancelled by one), so the search branches only on the
      hypotheses that do, for the negative atom with the fewest of them.  Iterative deepening
@@ -125,6 +139,20 @@ let le_core ?(hyps=[]) ?(wide=false) left right =
        | _ ->
          Hashtbl.replace seen key depth;
          tick ();
+         (* If b >= a+1 then 2^b-2*2^a >= 0; otherwise b >= a
+            gives 2^b-2^a >= 0. Subtract a proved nonnegative form,
+            just like an authored hypothesis, with no larger search depth. *)
+         (powers && List.exists (function
+           | (Pow(Lit 2,a) as lower),negative when Z.sign negative<0 ->
+               List.exists (function
+                 | (Pow(Lit 2,b) as upper),positive when Z.sign positive>0 ->
+                     let factor = if exponent_le (Add(a,Lit 1)) b then 2
+                       else if exponent_le a b then 1 else 0 in
+                     factor>0 && with_hyps
+                       (minus value (scale positive
+                         (Z.zero,[upper,Z.one;lower,Z.of_int(-factor)]))) (depth-1)
+                 | _ -> false) (snd value)
+           | _ -> false) (snd value)) ||
          let candidates atom = List.filter (fun (_,hterms) ->
            match List.assoc_opt atom hterms with Some k -> Z.sign k<0 | None -> false)
            (Lazy.force forms) in
@@ -190,7 +218,7 @@ let branch_of ?(hyps=[]) (e : idx) : branch option =
     | Sub (Lit 1, (Sub (Lit 1, Div (n, d)) as node)) -> Some (node, n, d)
     | _ -> None in
   match quotient with
-  | Some (node, n, d) when le_core (Lit 1) d ->
+  | Some (node, n, d) when le_core (Lit 1) d || le_core ~hyps ~wide:true (Lit 1) d ->
       Some { node; then_ = (Lit 0, [d, n]); else_ = (Lit 1, [Add (n, Lit 1), d])
            ; positive = Some (d, n); settled = false }
   | _ -> match e with

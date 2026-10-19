@@ -118,6 +118,91 @@ let () =
     [[Add(x,Lit 1),y];[Lit 1,y;y,x;Add(x,Lit 1),Mul(Lit 2,y)]];
   require "settled quotient controls cover nonempty intervals" (!quotient_checks > 100);
   Printf.printf "natural inequalities: gradient quotient0/1, actual banked selectors, zero/missing-bound refusals and %d evaluated instances passed\n%!" !quotient_checks;
+  (* The pnRes target of gidneyLast is the actual nested source expression
+     (3*i+2)/3, selected across the clean tails of the two D-bit registers. *)
+  let ell=Var "ell" and w3=Var "w3" in
+  let cut=Sub(Sub(width,ell),Lit 1) in
+  let digit=Div(Add(Mul(Lit 3,i),Lit 2),Lit 3) in
+  let quotient=Div(digit,cut) in
+  let residue_predicate=Sub(Lit 1,quotient) in
+  let residue_facts=paper_facts @ [Lit 2,w3;Add(ell,Mul(Lit 4,w3)),width;
+    Add(Mul(Lit 3,ell),Lit 4),Mul(Lit 2,width)] in
+  let residue_trip=(Add(i,Lit 1),ell)::residue_facts in
+  let first=Add(Add(Add(Var "pnA",ell),Lit 1),digit) in
+  let second=Add(Add(Add(Var "pnB",ell),Lit 1),Sub(digit,cut)) in
+  let residue=Add(Mul(residue_predicate,first),Mul(quotient,second)) in
+  require "quotient predicate uses positivity from the current branch only"
+    (match Nat_inequality.branch_of ~hyps:[Lit 1,y] (Sub(Lit 1,Div(x,y))) with
+     | Some branch -> not branch.settled
+     | None -> false);
+  require "pnRes derives divisor positivity through existing monus cases"
+    (Nat_inequality.le ~hyps:residue_facts ~monus:true (Lit 1) cut);
+  require "pnRes predicate still refuses without a positive-tail premise"
+    (Nat_inequality.branch_of ~hyps:paper_facts residue_predicate=None);
+  require "pnRes zero divisor cannot create a selector split"
+    (Nat_inequality.branch_of ~hyps:residue_trip (Sub(Lit 1,Div(digit,Lit 0)))=None);
+  require "pnRes nested source address stays in the Processing bank"
+    (Code_layout.with_facts residue_facts (fun () ->
+      let family,_,_=Code_layout.resolve banks ~binders:["i",Lit 0,ell] residue in
+      family="Processing"));
+  Code_layout.with_facts residue_facts (fun () ->
+    let decide upper = Code_layout.by_trip_facts ~binders:["i",Lit 0,ell] residue
+      (fun ~hyps wire -> if upper then
+        Code_layout.prove_le ~hyps ~monus:true (Add(wire,Lit 1)) (Var "pnTop")
+        else Code_layout.prove_le ~hyps ~monus:true (Var "m") wire) in
+    require "pnRes direct call-site lower bound" (decide false);
+    require "pnRes direct call-site upper bound" (decide true));
+  List.iter (fun (index,q) ->
+    let eval=idx_eval (function
+      | "i"->index | "D"->30 | "ell"->18 | "w3"->2 | "f"->24
+      | "m" | "pnAcc"->2048 | "pnD"->2072 | "pnR"->2102
+      | "pnA"->2120 | "pnB"->2150 | "pnTop"->2181 | _->0) in
+    require "pnRes branch boundary witness satisfies the source geometry"
+      (List.for_all(fun(a,b)->eval a<=eval b) residue_trip);
+    require "pnRes existing evaluator selects the expected tail at its boundary"
+      (eval quotient=q && eval residue=eval(if q=0 then first else second)))
+    [0,0;10,0;11,1;17,1];
+  require "pnRes address is not wholly in the first register"
+    (not(Nat_inequality.le ~hyps:residue_trip ~monus:true
+      (Add(residue,Lit 1)) (Var "pnB")));
+  Printf.printf "natural inequalities: actual pnRes nested address, both tails, source-positive divisor and missing/zero-divisor refusals passed\n%!";
+  let k=Var "k" in
+  let pow e=Pow(Lit 2,e) in
+  require "power comparison uses the current exponent bound"
+    (Nat_inequality.le ~hyps:[i,k] (pow i) (pow k));
+  require "one exponent step covers an exact factor of two"
+    (Nat_inequality.le ~hyps:[Add(i,Lit 1),k] (Mul(Lit 2,pow i)) (pow k));
+  require "power comparison refuses a missing exponent bound"
+    (not(Nat_inequality.le (pow i) (pow k)));
+  require "power comparison refuses a reversed exponent bound"
+    (not(Nat_inequality.le ~hyps:[Add(k,Lit 1),i] (pow i) (pow k)));
+  require "equal exponents do not cover a factor of two"
+    (not(Nat_inequality.le ~hyps:[i,k] (Mul(Lit 2,pow i)) (pow k)));
+  require "predecessor exponent needs a positive boundary"
+    (not(Nat_inequality.le ~hyps:[k,Lit 0] ~monus:true
+      (Mul(Lit 2,pow(Sub(k,Lit 1)))) (pow k)));
+  require "positive predecessor exponent retains exact doubling"
+    (Nat_inequality.le ~hyps:[Lit 1,k] ~monus:true
+      (Mul(Lit 2,pow(Sub(k,Lit 1)))) (pow k));
+  let w4=Var "w4" and s=Var "S" in
+  let half=Div(w4,Lit 2) in
+  let width_upper=Sub(w4,half) in
+  let product index =
+    let choose=Sub(Lit 1,Div(width_upper,Add(index,Lit 1))) in
+    Add(Mul(Sub(Lit 1,choose),Add(Add(Var "pnB",half),index)),
+        Mul(choose,Add(Add(Var "pnA",pow half),Sub(index,width_upper)))) in
+  let phase_facts=paper_facts @ [Lit 2,w4;w4,Lit 6;
+    Add(pow half,pow width_upper),width] in
+  let phase_binders=["S",Lit 1,pow i;"i",Lit 1,width_upper] in
+  Code_layout.with_facts phase_facts (fun () ->
+    List.iter (fun(label,wire) ->
+      require ("actual pnPhase upper-half " ^ label ^ " bound")
+        (Code_layout.by_trip_facts ~binders:phase_binders wire
+          (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true
+            (Add(w,Lit 1)) (Var "pnTop"))))
+      ["jA",product(Add(width_upper,s));
+       "jTarget",product(Add(Add(width_upper,s),pow i))]);
+  Printf.printf "natural inequalities: bounded power dominance, monus/zero controls and actual pnPhase upper-half addresses passed\n%!";
   for xv=0 to 6 do for yv=0 to 6 do for bv=0 to 6 do
     let eval=idx_eval(function "x"->xv|"y"->yv|_->bv) in
     require "paper record range arithmetic" (eval earlier<eval later)

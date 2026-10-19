@@ -9,7 +9,7 @@ let () = try
     "--materialize-boundaries",Arg.Set materialize,"retain explicitly reported unresolved Cliffords";
     "--scoped-synthesis",Arg.Set scoped_synthesis,"execute certified rotation words on each private synthesis ancilla";
     "--external-ccz",Arg.Set ccz_synthesis,"synthesize recognized CCZ cores on private ancillas using the shared four-T Jones primitive";
-    "--expand-qrom",Arg.Set expand_qrom,"expand the admitted entry's depth-10 QROM before P6, keeping generic declarations";
+    "--expand-qrom",Arg.Set expand_qrom,"outline one shared depth-10 QROM tree before P6 under the admitted source contract, keeping generic declarations";
     "--check",Arg.Set check,"compare the existing generated stage exactly"]
     (fun path -> if !source<>"" then failwith "exactly one source is required" else source:=path)
     "prepare_beverland_psspc SOURCE.prog --report REPORT.json [-o OUTPUT.qppm] [--materialize-boundaries] [--scoped-synthesis] [--external-ccz] [--expand-qrom] [--check]";
