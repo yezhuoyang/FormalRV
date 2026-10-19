@@ -190,9 +190,9 @@
  },
  {
   "session": "codex-audit-integration-20261018",
-  "lane": "Beverland frame scalability and Pinnacle lookup-bound admission",
-  "rule": "In flight: reuse existing OCaml infrastructure and syntax. Root owns reports/registry, Beverland agent owns PBC adapter/frame, Pinnacle agent owns inequality/site admission. Retain scratch/private build after previous cleanup rejection.",
-  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, compiler/lib/qppm_passes/pbc_frame.ml, compiler/analysis/system_sensitivity/{beverland_psspc,beverland_psspc_cases,prepare_beverland_psspc,map_inline_cases}.ml, compiler/lib/expr/nat_inequality.ml, compiler/test/{nat_inequality,multicode_layout}.ml, compiler/lib/qppm_passes/site_facts.ml, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle, Beverland, shared-core and PBC entries only), compiler/lib/inputs/code_layout.ml (finite-bound option plumbing only)",
+  "lane": "Pinnacle and Beverland full-source run evidence",
+  "rule": "Compiler changes committed and pushed at fcbb931e; production code claims released. Root owns final run reports/registry only. Retain scratch/private build after previous cleanup rejection.",
+  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Reports/Validation.md}, FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, docs/codemap/areas.json (Pinnacle and Beverland entries only)",
   "since": "2026-10-18"
  }
 ]
