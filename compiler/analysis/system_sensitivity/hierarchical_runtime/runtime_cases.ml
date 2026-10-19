@@ -95,6 +95,16 @@ let () =
     (t=1000);
   check "the second application is a memo hit" (lp.memo_hits>=1);
 
+  (* An idle zone register far behind the data joins the unit's relative
+     frontier: the result is unchanged and the next window's unit is a hit. *)
+  let lp=Longest_path.create `Generate in
+  let v=unit lp [ev "data" [|0|]] [1000] in
+  let window z = unit lp [ev "zone" [|z|];ev "join" [|z;0|]] [3;1] in
+  let w6=window 6 and w8=window 8 in
+  let t=path lp (seq [charge v;charge w6;charge w8]) in
+  check (Printf.sprintf "idle zone wires do not lengthen the path: 1002 (got %d)" t) (t=1002);
+  check "the second window is a memo hit" (lp.memo_hits>=1);
+
   (* Repetition: whole cycles skipped once the relative frontier recurs. *)
   let lp=Longest_path.create `Generate in
   let s=unit lp [ev "g" [|0|];ev "h" [|1|]] [3;2] in

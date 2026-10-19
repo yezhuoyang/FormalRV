@@ -233,7 +233,23 @@ let apply lp (st : state) iid =
   let inst=match Hashtbl.find_opt lp.instances iid with Some i -> i | None -> fail "unknown instance" in
   let f=Hashtbl.find lp.forms inst.form in
   add_counts st f.service_counts;
-  let entry=Array.map (ready st) inst.wires in
+  let a=alone lp inst.form in
+  (* Lagging wires: when the entries split around a gap wider than a, the wires
+     below the highest such gap start at the lowest entry above it minus a.
+     Their chains then finish by that entry and bind no event on the other
+     wires; a later start only delays. A window's idle zone register thus joins
+     its unit's relative frontier. *)
+  let entry=
+    let entry=Array.map (ready st) inst.wires in
+    let sorted=Array.copy entry in
+    Array.sort compare sorted;
+    let cut=ref (-1) in
+    for i=Array.length sorted-1 downto 1 do
+      if !cut < 0 && sorted.(i)-sorted.(i-1) > a then cut:=i
+    done;
+    if !cut < 0 then entry else
+      let floor=sorted.(!cut)-a in
+      Array.map (fun t -> max t floor) entry in
   let base=Array.fold_left min max_int entry in
   let base=if base=max_int then st.watermark else base in
   (* Once every program wire is ready at or after the unit's own alone length
@@ -241,7 +257,6 @@ let apply lp (st : state) iid =
      bind nothing they would not bind from tick 0 (a later start only delays),
      and the schedule is the translate of the one at the relative entry. A mark
      below base - a binds no event, so the key holds it clamped there. *)
-  let a=alone lp inst.form in
   let translatable=base >= a in
   let local=if translatable then base-a else 0 in
   let clamp m = max (m-base) (-a-1) in
