@@ -277,6 +277,45 @@ let () =
         Printf.printf "Exact source operand resolved by both selectors; altered-bank and missing-geometry controls refused. No complete-program QEC/System/VM verdict.\n%!";
         exit 0
       end;
+      if origin = "qecEntryContract0" then begin
+        (* The program's index-to-wire selector `sel(t)` (t < m: t; else by (t-m) mod 3: pnD, pnA or
+           pnB + (t-m)/3) at the gradient register `t = m + 3*i + 1`, i < gradBits: it is pnA + i. *)
+        let rec has_mod3 = function
+          | Mod (_, Lit 3) -> true
+          | e -> List.exists has_mod3 (Sys_expression_sharing.children e) in
+        let candidates = List.filter_map (function
+          | Data_footprint.Access (w, ([_, lo, hi] as binders))
+            when has_mod3 w && mentions "pnA" w && fold lo = Lit 0 && fold hi = Var "gradBits" -> Some (w, binders)
+          | _ -> None) (Data_footprint.events (Lower_desugar.desugar g.gbody)) |> List.sort_uniq compare in
+        Printf.printf "Source gradient-register operands: gadget=%s matching_operands=%d\n%!" g.gname (List.length candidates);
+        check "gradient-register operand found" (candidates <> []);
+        let actual = Code_layout.facts_of_requires (hook (Some origin)) in
+        let banks = Code_layout.parse ~declared:[]
+          "Memory steane d=3 wires=[0,m)\nProcessing surface d=3 wires=[m,pnTop)\n" in
+        List.iter (fun (wire, binders) ->
+          Printf.printf "Operand: %s\nBinders: %s\n%!" (pp wire)
+            (String.concat "; " (List.map (fun (v,lo,hi) -> v ^ " in [" ^ pp lo ^ "," ^ pp hi ^ ")") binders));
+          Code_layout.with_facts actual (fun () ->
+            ignore (Code_layout.by_trip_facts ~binders wire (fun ~hyps w ->
+              List.iter (fun finite ->
+                measure ~required:finite "complete hook" ("gradient lower finite=" ^ string_of_bool finite)
+                  (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite (Var "m") w);
+                measure ~required:finite "complete hook" ("gradient upper finite=" ^ string_of_bool finite)
+                  (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite (Add (w, Lit 1)) (Var "pnTop")))
+                [false; true];
+              true));
+            let family, _, _ = Code_layout.resolve banks ~binders wire in
+            check "gradient-register operand resolves in Processing" (family = "Processing");
+            let short = List.map (fun (f : Code_layout.family) ->
+              if f.name = "Processing" then {f with hi = Var "pnA"} else f) banks in
+            rejected "gradient-register operand cannot use a bank ending at pnA"
+              (fun () -> ignore (Code_layout.resolve short ~binders wire)));
+          Code_layout.with_facts [] (fun () ->
+            rejected "gradient-register operand cannot invent missing geometry"
+              (fun () -> ignore (Code_layout.resolve banks ~binders wire)))) candidates;
+        Printf.printf "Gradient-register operands resolved; short-bank and missing-geometry controls refused. No complete-program QEC/System/VM verdict.\n%!";
+        exit 0
+      end;
       if origin = "powerProductRelease" then begin
         (* The release helper's power-indexed operand `ppBase + v + 2^(k-1-u)` at the actual
            `pnTailPhase` copy: its range follows from the binder ranges and the contract. *)

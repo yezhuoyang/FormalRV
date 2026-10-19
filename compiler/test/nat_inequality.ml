@@ -416,6 +416,38 @@ let () =
   require "without the trip fact the binder is not enumerated"
     (not (Nat_inequality.le ~hyps:(List.filteri (fun k _ -> k <> 1) trip) ~monus:true ~finite:true
            (Add (Add (vv, pw), Lit 1)) (Lit 16)));
+  (* Pinnacle's index-to-wire selector: with every variable coefficient divisible, a remainder is
+     the constant's, `(3*i+1) mod 3 = 1`, and a factor whose exact form is a constant scales the
+     other, so the decided arms of `(1 - t mod 3)*(pnD + t/3) + (t mod 3) mod 2*(pnA + t/3)` reduce *)
+  let iv = Var "i" in
+  let t3 = Add (Mul (Lit 3, iv), Lit 1) in
+  let arms = Add (Mul (Sub (Lit 1, Mod (t3, Lit 3)), Add (Var "pnD", Div (t3, Lit 3))),
+                  Mul (Mod (Mod (t3, Lit 3), Lit 2), Add (Var "pnA", Div (t3, Lit 3)))) in
+  require "a divisible remainder is the constant's: (3*i+1) mod 3 = 1"
+    (Nat_inequality.le ~finite:true (Mod (t3, Lit 3)) (Lit 1) && Nat_inequality.le ~finite:true (Lit 1) (Mod (t3, Lit 3)));
+  require "decided selector arms reduce to pnA + i"
+    (Nat_inequality.le ~finite:true arms (Add (Var "pnA", iv)) && Nat_inequality.le ~finite:true (Add (Var "pnA", iv)) arms);
+  require "the reduction is not a bound below pnA + i"
+    (not (Nat_inequality.le ~finite:true arms (Add (Var "pnA", Sub (iv, Lit 1)))) );
+  require "a non-divisible remainder stays opaque"
+    (not (Nat_inequality.le ~finite:true (Mod (Add (Mul (Lit 2, iv), Lit 1), Lit 3)) (Lit 1)));
+  require "the ordinary policy does not use these rules"
+    (not (Nat_inequality.le (Mod (t3, Lit 3)) (Lit 1)));
+  (* soundness of the finite-policy rules: every accepted fact holds at all assignments *)
+  let mod_atoms = [ Lit 0; Lit 1; x; y; Mod (Add (Mul (Lit 3, x), Lit 1), Lit 3); Mod (x, Lit 3); Div (Add (Mul (Lit 3, x), Lit 2), Lit 3);
+                    Mul (Sub (Lit 1, Mod (Add (Mul (Lit 2, x), Lit 2), Lit 2)), y); Mul (Mod (x, Lit 2), y) ] in
+  let mod_terms = mod_atoms @ List.concat_map (fun a -> List.map (fun b -> Add (a, b)) mod_atoms) mod_atoms in
+  let mod_accepted = ref 0 in
+  List.iter (fun hs -> List.iter (fun a -> List.iter (fun b ->
+    if Nat_inequality.le ~hyps:hs ~finite:true a b then begin
+      incr mod_accepted;
+      for xv = 0 to 6 do for yv = 0 to 6 do
+        let env name = if name = "x" then xv else yv in
+        if List.for_all (fun (l, r) -> ev env l <= ev env r) hs then
+          require "accepted remainder/product fact contradicted by independent evaluation" (ev env a <= ev env b)
+      done done
+    end) mod_terms) mod_terms) [ []; [ x, Lit 3 ]; [ Add (x, Lit 1), y ] ];
+  require "remainder/product facts were accepted" (!mod_accepted > 100);
   (* soundness: every accepted fact over conditionals, monus and quotients holds at all assignments *)
   let cond_atoms = [ Lit 0; Lit 1; Lit 3; x; y; Sub (x, y); IfLt (x, y, x, y); IfLt (x, Lit 3, Lit 2, y); Div (x, Lit 2) ] in
   let cond_terms = cond_atoms @ List.concat_map (fun a -> List.concat_map (fun b -> [ Add (a, b); Sub (a, b) ]) cond_atoms) cond_atoms in

@@ -455,6 +455,41 @@ pre-existing failure); all ten duplication categories pass. The wider
 enumeration can add inference time; the production retry follows with a
 14,400-second cap. Completion remains **37.5% (3/8), change 0 percentage points**.
 
+### Release operand in production; the gradient-register selector (19 October 2026)
+
+`PinnacleTripBoundBanked254` runs the unchanged handoff command on the
+`ce2af038` driver `ea76cf5229021c96cfba1d2bfed5a4bb2be1ce9002fc580a864f55740f48fbf7`
+(unchanged after the run; receipt recorded at launch) with 14,400-second /
+6-GiB caps. It exits naturally with **exit 1 after 6,490.83 wall seconds**,
+6,339.39 sampled CPU seconds and 3,319,283,712 bytes peak private memory.
+Clone families take 1,315.52 CPU seconds, call-site inference 1,833.16 and
+gadget selection 2,097.74. No QEC, System or VM output.
+
+The `powerProductRelease` refusal is gone. The first refusal is now in the
+entry wrapper's program body (`program -> qecEntryContract0`): the program's
+index-to-wire selector `sel(t)` (`t < m`: `t`; else by `(t-m) mod 3`: `pnD`,
+`pnA` or `pnB` plus `(t-m)/3`) at the gradient register `t = m + 3*i + 1`,
+`i < gradBits`, which is `pnA + i`. The contract gives `gradBits <= D`,
+`3*D <= m` and `pnB = pnA + D`.
+
+A new `qecEntryContract0` branch of `--pinnacle-selector` extracts both actual
+gradient-register operands and reproduces the failure in 8 seconds (lower and
+upper bounds false). Every sub-goal (`n+1 <= 2m`, `3i+3 <= m`, `arm+1 <= pnTop`)
+proves alone; the combination failed because the linear core had no remainder
+rule and treated a product with a decided selector factor as an atom. Under the
+finite-certificate policy only, `Nat_inequality` now (i) reduces `a mod d` to the
+constant's Euclidean remainder when every variable coefficient of `a` is
+divisible by `d`, the companion of the existing exact division rule, and (ii)
+scales a product by a factor whose exact linear form is a constant. With them
+both operands prove in under 0.1 CPU seconds each, `Code_layout.resolve` places
+them in Processing, and a bank ending at `pnA` and an empty fact context still
+refuse. New `nat_inequality` cases cover the reduction, a false bound, a
+non-divisible remainder and the unchanged ordinary policy, and an exhaustive
+sweep checks every accepted remainder/product fact at all assignments; they fail
+on the `ce2af038` prover and pass now. The `pnLoop1` and release selectors, the
+layout suites (`stream_z` keeps its pre-existing failure) and all ten duplication
+categories pass. Completion remains **37.5% (3/8), change 0 percentage points**.
+
 ### Historical production run after exact floor constants (19 October 2026)
 
 The whole-source banked compiler launched from **`69ad040a`**, using the

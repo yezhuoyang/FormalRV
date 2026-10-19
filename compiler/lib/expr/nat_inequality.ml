@@ -76,6 +76,14 @@ let rec le_core ?(hyps=[]) ?(wide=false) ?(powers=true) ?(certificates=false) le
     | Lit _ -> raise Exit
     | Add(a,b) -> plus (linear a) (linear b)
     | Mul(Lit k,a) | Mul(a,Lit k) when k>=0 -> scale (Z.of_int k) (linear a)
+    | Mul(a,b) as whole when certificates ->
+        (* A factor whose exact linear form is a constant (a decided selector arm such as
+           `1 - (3*i+1) mod 3`) scales the other factor; otherwise the product is an atom. *)
+        (match linear a with
+         | c,[] when Z.sign c>=0 -> scale c (linear b)
+         | _ -> match linear b with
+           | c,[] when Z.sign c>=0 -> scale c (linear a)
+           | _ -> Z.zero,[whole,Z.one])
     | Div(a,Lit d) as whole when certificates && d>0 ->
         (* Divide the integer-valued variable terms exactly and floor the
            constant, reusing the coefficient treatment of Sysc_prove's
@@ -86,6 +94,14 @@ let rec le_core ?(hyps=[]) ?(wide=false) ?(powers=true) ?(certificates=false) le
         if List.for_all(fun(_,k)->Z.divisible k divisor)terms then
           Z.fdiv constant divisor,
           List.map(fun(atom,k)->atom,Z.divexact k divisor)terms
+        else Z.zero,[whole,Z.one]
+    | Mod(a,Lit d) as whole when certificates && d>0 ->
+        (* Its companion: when every variable coefficient is divisible, the remainder is the
+           constant's (Euclidean) remainder, `(3*i+1) mod 3 = 1`; otherwise an atom. *)
+        let constant,terms=linear a in
+        let divisor=Z.of_int d in
+        if List.for_all(fun(_,k)->Z.divisible k divisor)terms then
+          Z.erem constant divisor,[]
         else Z.zero,[whole,Z.one]
     | Sub(a,b) as whole ->
         let difference=minus (linear a) (linear b) in
