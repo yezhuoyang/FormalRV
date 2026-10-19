@@ -1,0 +1,296 @@
+{
+ "schema": "formalrv-hierarchical-runtime-v1",
+ "status": "ESTABLISHED",
+ "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+ "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+ "paper": "gidney2025",
+ "layer": "qec",
+ "label": "Gidney2025.qec",
+ "mode": "check",
+ "source_revision": "a773f837f82faa495d0accd0330383a9fbd9b22d",
+ "uncommitted_sources": [
+  "compiler/analysis/system_sensitivity/dune",
+  "compiler/analysis/system_sensitivity/pinnacle_code.ml",
+  "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
+  "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
+ ],
+ "producing_executable_md5": "8cb44288ead1b62553b1d2314f7876fe",
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/Gidney2025.qec",
+   "joined_bytes_md5": "c537e62f2cab560addf8e6f943775b7a"
+  },
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs",
+   "joined_bytes_md5": "93f5c785d4855f9e91f16c7be37bebf7"
+  },
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args",
+   "joined_bytes_md5": "3f6371a2e7ee14fc9f6ad6053df072bd"
+  },
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.qec.runtime",
+   "joined_bytes_md5": "b071d1017e0b6e7bc182a90416e3470b"
+  },
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Runtime\\Gidney2025.qec.services",
+   "joined_bytes_md5": "d3509b678584254527f6e725baf272fa"
+  }
+ ],
+ "program_md5": "c537e62f2cab560addf8e6f943775b7a",
+ "options": "none: the stage is read as installed; no compiler option applies at this layer",
+ "inputs": {
+  "scalars": {
+   "expBase": 0,
+   "m": 1280,
+   "top": 1695,
+   "accBase": 1382,
+   "dlogBase": 1280,
+   "resBase": 1487,
+   "helpBase": 1556,
+   "addrBase": 1625,
+   "ppBase": 1631,
+   "gradBase": 1280,
+   "maskBits": 28,
+   "gradBits": 32,
+   "D": 32,
+   "f": 33,
+   "w1": 6,
+   "W1": 214,
+   "w3": 3,
+   "W3a": 7,
+   "W3b": 7,
+   "w4": 5,
+   "W4": 5,
+   "ell": 21,
+   "cl": 21,
+   "mx": 1152,
+   "my": 128,
+   "baseG": 5,
+   "shT": 2015,
+   "offL4": 31424,
+   "offL3c": 13696,
+   "offL3b": 16960,
+   "offL3a": 31360,
+   "offL1": 0,
+   "primeStride": 32768,
+   "cb": 1055494466,
+   "recBase": 1055537059,
+   "recTop": 1056339811,
+   "trunc": 4753864465,
+   "P": 21696
+  },
+  "overrides": {
+   "expBase": 0,
+   "m": 1280,
+   "top": 1695,
+   "accBase": 1382,
+   "dlogBase": 1280,
+   "resBase": 1487,
+   "helpBase": 1556,
+   "addrBase": 1625,
+   "ppBase": 1631,
+   "gradBase": 1280,
+   "maskBits": 28,
+   "gradBits": 32,
+   "D": 32,
+   "f": 33,
+   "w1": 6,
+   "W1": 214,
+   "w3": 3,
+   "W3a": 7,
+   "W3b": 7,
+   "w4": 5,
+   "W4": 5,
+   "ell": 21,
+   "cl": 21,
+   "mx": 1152,
+   "my": 128
+  },
+  "unavailable_large_scalars_or_bounded_tables": [
+   "ehLogD",
+   "modN",
+   "baseH",
+   "Tanf",
+   "Tbar",
+   "Pmod",
+   "Pm1"
+  ]
+ },
+ "written_specification": {
+  "bound": {
+   "exact_ns": "220685566460000",
+   "seconds": 220685.56646,
+   "hours": 61.30154623888889,
+   "days": 2.554231093287037
+  },
+  "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
+ },
+ "services": {
+  "label": "Gidney2025.qec",
+  "tick": {
+   "exact_ns": "1000",
+   "seconds": 1e-06,
+   "hours": 2.7777777777777777e-10,
+   "days": 1.1574074074074074e-11
+  },
+  "services": [
+   {
+    "name": "syndrome_round",
+    "duration": {
+     "exact_ns": "1000",
+     "seconds": 1e-06,
+     "hours": 2.7777777777777777e-10,
+     "days": 1.1574074074074074e-11
+    }
+   },
+   {
+    "name": "readout_round",
+    "duration": {
+     "exact_ns": "1000",
+     "seconds": 1e-06,
+     "hours": 2.7777777777777777e-10,
+     "days": 1.1574074074074074e-11
+    }
+   },
+   {
+    "name": "decode_reaction",
+    "duration": {
+     "exact_ns": "10000",
+     "seconds": 1e-05,
+     "hours": 2.777777777777778e-09,
+     "days": 1.1574074074074075e-10
+    }
+   },
+   {
+    "name": "magic_state_production",
+    "duration": {
+     "exact_ns": "150000",
+     "seconds": 0.00015,
+     "hours": 4.166666666666667e-08,
+     "days": 1.7361111111111113e-09
+    }
+   }
+  ],
+  "finite_limits": "none at this layer: concurrency caps, factories and batches are System assumptions",
+  "assumptions": [
+   {
+    "name": "rounds",
+    "source": "Library/2505.15917/source/main.tex:91",
+    "text": "Every lattice-surgery merge and syndrome-extraction round of the hot surface code and the yoked cold storage takes one 1-us cycle."
+   },
+   {
+    "name": "readout",
+    "source": "Library/2505.15917/source/main.tex:91",
+    "text": "A logical readout round takes one 1-us cycle."
+   },
+   {
+    "name": "decode",
+    "source": "Library/2505.15917/source/main.tex:91",
+    "text": "A decode makes its outcome usable 10 us (the reaction time) after the rounds it reads."
+   },
+   {
+    "name": "magic",
+    "source": "Library/2505.15917/source/main.tex:1189,1192",
+    "text": "A CCZ, AutoCCZ or T state is produced 150 us after its production starts; productions are not limited in number at this layer."
+   },
+   {
+    "name": "per_prime_constants",
+    "source": "OURS",
+    "text": "The per-prime constants of the constant additions (tables Pmod and Pm1) select only Clifford work; each of their bits is reserved as taken, so the bound holds for every prime."
+   },
+   {
+    "name": "system_limits",
+    "source": "OURS",
+    "text": "Factory counts, decoders, routing, parallel gates and qubits are System assumptions."
+   }
+  ]
+ },
+ "theorems": [
+  "FormalRV.Resource.Runtime.longestPath_le_makespan",
+  "FormalRV.Resource.Runtime.longestPath_attained",
+  "FormalRV.Resource.Runtime.asap_le_start",
+  "FormalRV.Resource.Runtime.depsOK_append_frontier",
+  "FormalRV.Resource.Runtime.depsOK_shift",
+  "FormalRV.Resource.Runtime.valid_of_rename",
+  "FormalRV.Resource.Runtime.iter_skip",
+  "FormalRV.Resource.Runtime.satisfies_runtime"
+ ],
+ "certificate": {
+  "file": "compiler/_scratch/hrs-2026-10-19/cert/Gidney2025.qec.cert (not installed: regenerate with export_hierarchy --hrs generate)",
+  "md5": "abf6e550c947aef65f67ce3c32eca013",
+  "unit_schedules": 893,
+  "checked": 893
+ },
+ "result": {
+  "runtime": {
+   "exact_ns": "220685566460000",
+   "seconds": 220685.56646,
+   "hours": 61.30154623888889,
+   "days": 2.554231093287037
+  },
+  "within_written_bound": true,
+  "slack": {
+   "exact_ns": "0",
+   "seconds": 0.0,
+   "hours": 0.0,
+   "days": 0.0
+  }
+ },
+ "failures": [],
+ "cpu_seconds": 11.797,
+ "detail": {
+  "longest_path_ticks": 220685566460,
+  "coverage": {
+   "toffolis_in_source_census": "809082306",
+   "syndrome_or_merge_rounds_events": "10245653311",
+   "ideal_events": "78974022640",
+   "magic_requests_ccz": "809082306",
+   "magic_requests_other": "2849",
+   "decode_events": "37383265427",
+   "readout_events": "16891961654"
+  },
+  "engine": {
+   "unit_forms": 95,
+   "unit_instances": 13679,
+   "unit_applications_computed": 1655309,
+   "memo_hits": 1654416,
+   "certificates_checked": 893,
+   "certificates": 893,
+   "longest_unit_alone_ticks": 12197,
+   "unit_gadgets": [
+    "accYSwapG",
+    "cxCascade",
+    "gGradientPrep",
+    "gQftStage__Cold",
+    "gQftStage__Hot2",
+    "gidneyAddNoCarry",
+    "gidneyCompare",
+    "lookupPP",
+    "mxDescending",
+    "mzDescending",
+    "powerProduct",
+    "powerProductRelease",
+    "prepConst",
+    "prepMaskedP",
+    "scatterBand",
+    "ventCorrectAt"
+   ],
+   "decomposed": [],
+   "data_blocks": 607,
+   "events_on_logical_ancillas_allocated_elsewhere": 0,
+   "unresolved_branches": 519713
+  }
+ },
+ "generation": {
+  "producing_executable_md5": "8cb44288ead1b62553b1d2314f7876fe",
+  "cpu_seconds": 13.313,
+  "certificate_md5": "abf6e550c947aef65f67ce3c32eca013",
+  "runtime": {
+   "exact_ns": "220685566460000",
+   "seconds": 220685.56646,
+   "hours": 61.30154623888889,
+   "days": 2.554231093287037
+  }
+ }
+}

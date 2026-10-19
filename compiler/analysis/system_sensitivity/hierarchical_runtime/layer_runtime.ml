@@ -86,7 +86,9 @@ let prog ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~(macros:(string
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
       let x=try Source_events.extract ~globals options ~arrays !extended ~gadget:call.gadget ~arguments:call.arguments
         with Invalid_argument m when m="source events: event limit exceeded" -> raise (Prog_plan.Unit_too_large call.label) in
-      traced call.gadget (Array.length x.events);
+      traced (call.gadget^"("^String.concat "," (List.map (function
+        | Source_events.Value n -> string_of_int n | Withheld_argument -> "?" | Record_origin -> "o") call.arguments)^")")
+        (Array.length x.events);
       let iid=Longest_path.register lp ~label:call.label ~durations:(durations contract x.events)
         ~is_local:(fun _ -> false) x.events in
       Hashtbl.add registered k iid; iid in

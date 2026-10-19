@@ -1,0 +1,252 @@
+{
+ "schema": "formalrv-hierarchical-runtime-v1",
+ "status": "ESTABLISHED",
+ "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+ "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+ "paper": "ge2021",
+ "layer": "qec",
+ "label": "GE2021.qec",
+ "mode": "check",
+ "source_revision": "9facfbfb0f401ecf3c2af39d148bbdf612b418d9",
+ "uncommitted_sources": [
+  "compiler/analysis/system_sensitivity/dune",
+  "compiler/analysis/system_sensitivity/hierarchical_runtime/layer_runtime.ml",
+  "compiler/analysis/system_sensitivity/pinnacle_code.ml",
+  "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
+  "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
+ ],
+ "producing_executable_md5": "8cb44288ead1b62553b1d2314f7876fe",
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/GidneyEkera2021/GE2021.qec",
+   "joined_bytes_md5": "efbc16483916284aba2e3181134b0940"
+  },
+  {
+   "path": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
+   "joined_bytes_md5": "5cddf5205bae83e96993717f5d5b7802"
+  },
+  {
+   "path": "FormalRV/Audit/GidneyEkera2021/Resource/Runtime/GE2021.qec.runtime",
+   "joined_bytes_md5": "78fa930d47ceb4083d633f9d291f73d5"
+  },
+  {
+   "path": "FormalRV/Audit/GidneyEkera2021/Resource/Runtime\\GE2021.qec.services",
+   "joined_bytes_md5": "67878767bc019351ae4544dbdd4177ea"
+  }
+ ],
+ "program_md5": "efbc16483916284aba2e3181134b0940",
+ "options": "none: the stage is read as installed; no compiler option applies at this layer",
+ "inputs": {
+  "scalars": {
+   "ehB": 0,
+   "ehR0": 1,
+   "ehA": 1,
+   "ehD": 0,
+   "cb": 9493,
+   "numWin": 606,
+   "w": 5,
+   "g": 3,
+   "recSlots": 1582166923,
+   "ctrl": 9492,
+   "expWire": 6462,
+   "addrZone": 6378,
+   "addBase": 6338,
+   "outBase": 4252,
+   "wBase": 2126,
+   "pBase": 0,
+   "ehL": 1003,
+   "ehM": 1023,
+   "nA": 2026,
+   "numWinMul": 418,
+   "numMults": 606,
+   "tSize": 1024,
+   "W": 2048,
+   "wMul": 5,
+   "wExp": 5,
+   "pieceLen": 1062,
+   "gSep": 1024,
+   "cm": 38,
+   "bits": 2048
+  },
+  "overrides": {},
+  "unavailable_large_scalars_or_bounded_tables": [
+   "N",
+   "Ninv",
+   "gInv",
+   "T",
+   "Tbar"
+  ]
+ },
+ "written_specification": {
+  "bound": {
+   "exact_ns": "95322043588000",
+   "seconds": 95322.043588,
+   "hours": 26.47834544111111,
+   "days": 1.1032643933796296
+  },
+  "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
+ },
+ "services": {
+  "label": "GE2021.qec",
+  "tick": {
+   "exact_ns": "500",
+   "seconds": 5e-07,
+   "hours": 1.3888888888888888e-10,
+   "days": 5.787037037037037e-12
+  },
+  "services": [
+   {
+    "name": "syndrome_round",
+    "duration": {
+     "exact_ns": "1000",
+     "seconds": 1e-06,
+     "hours": 2.7777777777777777e-10,
+     "days": 1.1574074074074074e-11
+    }
+   },
+   {
+    "name": "readout_round",
+    "duration": {
+     "exact_ns": "1000",
+     "seconds": 1e-06,
+     "hours": 2.7777777777777777e-10,
+     "days": 1.1574074074074074e-11
+    }
+   },
+   {
+    "name": "decode_reaction",
+    "duration": {
+     "exact_ns": "10000",
+     "seconds": 1e-05,
+     "hours": 2.777777777777778e-09,
+     "days": 1.1574074074074075e-10
+    }
+   },
+   {
+    "name": "magic_state_production",
+    "duration": {
+     "exact_ns": "135000",
+     "seconds": 0.000135,
+     "hours": 3.75e-08,
+     "days": 1.5625e-09
+    }
+   }
+  ],
+  "finite_limits": "none at this layer: concurrency caps, factories and batches are System assumptions",
+  "assumptions": [
+   {
+    "name": "rounds",
+    "source": "Library/1905.09749/source/main.tex:74",
+    "text": "Every lattice-surgery merge and syndrome-extraction round takes one 1-us cycle; a merge or extraction of r rounds takes r us."
+   },
+   {
+    "name": "readout",
+    "source": "Library/1905.09749/source/main.tex:74",
+    "text": "A logical readout round takes one 1-us cycle."
+   },
+   {
+    "name": "decode",
+    "source": "Library/1905.09749/source/main.tex:75",
+    "text": "A decode makes its outcome usable 10 us (the reaction time) after the rounds it reads."
+   },
+   {
+    "name": "magic",
+    "source": "Library/1905.09749/source/main.tex:799-800;Library/1905.09749/source/anc/estimate_costs.py:210",
+    "text": "A CCZ, AutoCCZ or T state is produced 135 us after its production starts; productions are not limited in number at this layer."
+   },
+   {
+    "name": "system_limits",
+    "source": "OURS",
+    "text": "Factory counts, decoders, routing, parallel gates and qubits are System assumptions; this layer's value is the longest path."
+   }
+  ]
+ },
+ "theorems": [
+  "FormalRV.Resource.Runtime.longestPath_le_makespan",
+  "FormalRV.Resource.Runtime.longestPath_attained",
+  "FormalRV.Resource.Runtime.asap_le_start",
+  "FormalRV.Resource.Runtime.depsOK_append_frontier",
+  "FormalRV.Resource.Runtime.depsOK_shift",
+  "FormalRV.Resource.Runtime.valid_of_rename",
+  "FormalRV.Resource.Runtime.iter_skip",
+  "FormalRV.Resource.Runtime.satisfies_runtime"
+ ],
+ "certificate": {
+  "file": "compiler/_scratch/hrs-2026-10-19/cert/GE2021.qec.cert (not installed: regenerate with export_hierarchy --hrs generate)",
+  "md5": "df8f97f39c2acda1f1da84ba9944f256",
+  "unit_schedules": 6648,
+  "checked": 6648
+ },
+ "result": {
+  "runtime": {
+   "exact_ns": "95322043588000",
+   "seconds": 95322.043588,
+   "hours": 26.47834544111111,
+   "days": 1.1032643933796296
+  },
+  "within_written_bound": true,
+  "slack": {
+   "exact_ns": "0",
+   "seconds": 0.0,
+   "hours": 0.0,
+   "days": 0.0
+  }
+ },
+ "failures": [],
+ "cpu_seconds": 709.016,
+ "detail": {
+  "longest_path_ticks": 190644087176,
+  "coverage": {
+   "toffolis_in_source_census": "2714641288",
+   "syndrome_or_merge_rounds_events": "32788319634",
+   "ideal_events": "3237338557489",
+   "magic_requests_ccz": "2714641288",
+   "magic_requests_other": "25606545",
+   "decode_events": "124502273337",
+   "readout_events": "58951240614"
+  },
+  "engine": {
+   "unit_forms": 55,
+   "unit_instances": 8680,
+   "unit_applications_computed": 3576657,
+   "memo_hits": 3570009,
+   "certificates_checked": 6648,
+   "certificates": 6648,
+   "longest_unit_alone_ticks": 420906,
+   "unit_gadgets": [
+    "accYSwapG",
+    "cPrepConst",
+    "cPrepMasked",
+    "copyWindowTo",
+    "cxCascade",
+    "gExpAllMeasure",
+    "gIdealIQFTRead",
+    "gRunwayAdd",
+    "ge2021Unlookup",
+    "geCopyFoldedWindow",
+    "geShiftUp",
+    "hadamards",
+    "readout",
+    "relocAdder",
+    "unaryQROMSegCoh"
+   ],
+   "decomposed": [
+    "gIdealIQFT"
+   ],
+   "data_blocks": 9492,
+   "events_on_logical_ancillas_allocated_elsewhere": 0,
+   "unresolved_branches": 0
+  }
+ },
+ "generation": {
+  "producing_executable_md5": "8cb44288ead1b62553b1d2314f7876fe",
+  "cpu_seconds": 740.859,
+  "certificate_md5": "df8f97f39c2acda1f1da84ba9944f256",
+  "runtime": {
+   "exact_ns": "95322043588000",
+   "seconds": 95322.043588,
+   "hours": 26.47834544111111,
+   "days": 1.1032643933796296
+  }
+ }
+}
