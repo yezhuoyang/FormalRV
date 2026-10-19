@@ -383,3 +383,32 @@ may remain live longer, so neither runtime nor memory improvement is claimed.
 The patch is **unapplied, unbuilt and untested** pending shared-file
 coordination. Before applying it, reconcile the target revision and preserve
 any other session's changes. Completion remains **37.5% (3/8), change 0 points**.
+
+## Next physical packing implementation
+
+A read-only implementation review identifies a genuine two-logical-qubit
+surface patch as the next packing prerequisite. The public construction is
+described in [Beverland Appendix D](https://arxiv.org/html/2211.07629v1#A4)
+and [Litinski Appendix A, Figure 37](https://arxiv.org/pdf/1808.02892).
+Its distance-13 stabilizer rows and boundary operators are not implemented or
+validated here. The small `Code.two_logical` regression code and a tensor
+product of ordinary patches do not realize this geometry.
+
+Reuse the constructor location beside `Code.rotated_surface`, `Code.check_wf`,
+the existing serializer and code tests. With a genuine `k=2` declaration,
+`Code_layout.place` already maps wire `w` to block `w/2` and logical index
+`w mod 2`, including a final partial block. The unchanged parameterized source
+can use that family while private synthesis ancillas retain the existing
+single-logical surface family. No new program syntax or missing machine value
+is needed to implement and test that structural mapping.
+
+Full fast-block execution additionally requires the actual measurement-ancilla
+region and a local extraction schedule. Reuse `Local_plan` reservation/result
+bindings and `SPart`/`SSystem` surgery machinery. Generic surgery generation and
+capacity-based routing do not establish the paper's planar geometry or its
+arbitrary-Pauli timing. This construction, complete frame elimination and the
+missing instance/service inputs remain separate obligations. The missing
+original trace prevents identifying the authored run with the published sample;
+it does not prevent implementing the public patch construction. This is a
+concrete next step, not an implemented packing result. Completion remains
+**37.5% (3/8), change 0 percentage points**.
