@@ -5,6 +5,7 @@ let () = try
   and materialize=ref false and check=ref false and scoped_synthesis=ref false
   and ccz_synthesis=ref false and expand_qrom=ref false in
   Arg.parse ["--report",Arg.Set_string report_path,"write the transformation report";
+    "--canon",Arg.Unit Canon_emit.enable,"spell generated expressions with the existing verified normalizer service";
     "-o",Arg.Set_string output,"generated QPPM stage";
     "--materialize-boundaries",Arg.Set materialize,"retain explicitly reported unresolved Cliffords";
     "--scoped-synthesis",Arg.Set scoped_synthesis,"execute certified rotation words on each private synthesis ancilla";
@@ -12,7 +13,7 @@ let () = try
     "--expand-qrom",Arg.Set expand_qrom,"outline one shared depth-10 QROM tree before P6 under the admitted source contract, keeping generic declarations";
     "--check",Arg.Set check,"compare the existing generated stage exactly"]
     (fun path -> if !source<>"" then failwith "exactly one source is required" else source:=path)
-    "prepare_beverland_psspc SOURCE.prog --report REPORT.json [-o OUTPUT.qppm] [--materialize-boundaries] [--scoped-synthesis] [--external-ccz] [--expand-qrom] [--check]";
+    "prepare_beverland_psspc SOURCE.prog --report REPORT.json [-o OUTPUT.qppm] [--materialize-boundaries] [--scoped-synthesis] [--external-ccz] [--expand-qrom] [--canon] [--check]";
   let source= !source and report_path= !report_path in
   if not (Filename.check_suffix source ".prog") then failwith "expected a .prog source";
   if report_path="" then failwith "--report is required";
@@ -27,6 +28,7 @@ let () = try
     | _ -> assert false in
   Yojson.Safe.to_file report_path (`Assoc ([
     "authored_source",`String source;
+    "canonical_expression_spelling",`Bool !(Canon_emit.enabled);
     "expanded_source_md5",`String (Verification_scope.digest expanded_before);
     "generated_qppm_md5",`String (Verification_scope.digest contents);
     "generated_qppm_bytes",`Int (String.length contents)] @ fields));

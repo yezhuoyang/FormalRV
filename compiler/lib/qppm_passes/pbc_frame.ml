@@ -344,8 +344,10 @@ let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport 
     | Embed(e,b) -> Embed(e,region distinct bounds outside in_loop false b)
     | p -> p
   and region distinct bounds outside in_loop discard p =
+    (* Normalize at the actual scope boundary. Recognizers return suffixes of
+       this right-associated spine; rebuilding every suffix retains quadratic
+       copies when nested regions keep their surrounding liveness context. *)
     let rec run frame acc p =
-      let p=Passes.flat p in
       (* Literal private records can be observed by a different branch on a
          later loop trip. This narrow rewrite does not establish loop liveness. *)
       match (if frame=[] && not in_loop then
@@ -381,7 +383,7 @@ let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport 
         with Refused why ->
           let materialized=flush distinct bounds why frame in
           run [] (nested distinct bounds (rest::acc@outside) in_loop a::materialized::acc) rest
-    in run [] [] p
+    in run [] [] (Passes.flat p)
   in
   let result=region distinct bounds [] false discard_final_quantum body in
   result,!report
@@ -390,13 +392,15 @@ let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport 
    PSSPC consumer must refuse any data quarter that remains, including adaptive
    corrections. The default retains the existing all-Q scope; include_mixed
    also counts Q/Anc axes touching data, never pure ancilla synthesis. *)
-let rec data_quarters ?(include_mixed=false) body =
-  let count=data_quarters ~include_mixed in
-  let body=Passes.flat body in
-  match take_quarter ~data_only:(not include_mixed) body with
-  | Some(q,rest) -> (if List.exists(fun f->f.reg=Q)q.rotation.raxis then 1 else 0)+count rest
-  | None -> match body with
-    | App(a,b) | Ite(_,a,b) -> count a+count b
-    | Cond(_,b) | CondNot(_,b) | ForRange(_,_,_,b) | ForRangeH(_,_,_,b)
-    | ForRangeDown(_,_,b) | Embed(_,b) -> count b
-    | _ -> 0
+let data_quarters ?(include_mixed=false) body =
+  let rec count body = spine (Passes.flat body)
+  and spine body =
+    match take_quarter ~data_only:(not include_mixed) body with
+    | Some(q,rest) -> (if List.exists(fun f->f.reg=Q)q.rotation.raxis then 1 else 0)+spine rest
+    | None -> match body with
+      | App(a,b) -> count a+spine b
+      | Ite(_,a,b) -> count a+count b
+      | Cond(_,b) | CondNot(_,b) | ForRange(_,_,_,b) | ForRangeH(_,_,_,b)
+      | ForRangeDown(_,_,b) | Embed(_,b) -> count b
+      | _ -> 0
+  in count body

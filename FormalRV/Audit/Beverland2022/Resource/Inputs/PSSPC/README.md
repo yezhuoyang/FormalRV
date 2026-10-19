@@ -304,3 +304,33 @@ QPPM or result JSON. Final assembly and downstream compilation remain untested
 for this route. Exact command, binary fingerprint and limits are in the
 [validation record](../../Reports/Validation.md#bounded-qrom-source-expansion-18-october-2026).
 Completion remains **37.5% (3/8), change 0 percentage points**.
+
+The same sequence-reuse change now applies to the shared frame pass and its
+quarter inventory, preserving nested scopes and private-record liveness checks.
+The existing PSSPC suite passes 51,815 checks and the default artifact remains
+byte-identical. The subsequent `BeverlandFrameSpine` full-source run completes
+the outlined helper's frame pass in 195.953 CPU seconds and finishes the entire
+PSSPC transformation. Final ordinary assembly then reaches the 600-second wall
+limit (600.2827342 seconds, 2,499,260,416 peak sampled bytes), before producing
+an expanded stage. This advances beyond the prior frame memory failure;
+final assembly/readback and downstream compilation remain open. The validation
+record retains its exact executable fingerprint and monitor settings.
+
+`--canon` now exposes the existing `Canon_emit`/`Canon_service` path in this
+adapter. The ordinary compiler uses it for generated body expressions and
+derived specification columns/widths; it applies during initial source
+compilation as well as final emission. Default behavior remains unchanged,
+and the report records `canonical_expression_spelling`. The actual unexpanded
+canonical smoke passes ordinary parser readback at 1,664,210 bytes and retains
+the same 73-quarter inventory. It is scratch evidence, not a replacement of
+the installed default artifact or a full PSSPC result. No new syntax or
+assumed machine inputs are introduced.
+
+The first expanded canonical attempt, `BeverlandFrameCanon`, finishes the
+transformation but reaches the 600-second limit during final assembly:
+600.3765595 wall seconds and 918,032,384 bytes peak combined compiler/service
+memory. No expanded QPPM or result JSON is produced. That executable contains
+an intermediate arithmetic-checker revision, so this is diagnostic evidence,
+not a result reproducible from the final committed sources. The timing cannot
+be attributed to canonical spelling alone. Completion remains **37.5% (3/8),
+change 0 percentage points**.

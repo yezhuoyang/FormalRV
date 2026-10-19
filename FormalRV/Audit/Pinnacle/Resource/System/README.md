@@ -173,3 +173,58 @@ session's claim in `docs/codemap/owners.json`; unrelated changes remain excluded
 The symbolic-quotient change uses the existing natural-index checker and
 requires proved positive-divisor and numerator bounds before substitution.
 Overall completion remains **37.5% (3/8), change 0 points**.
+
+## Proposed two-slot graph integration (not implemented)
+
+The next production graph extension can reuse the current language. It needs
+coordinated changes to shared files claimed by other sessions; the earlier
+single-slot integration does not establish this extension. Completion remains
+**37.5% (3/8), change 0 percentage points**.
+
+The first source witness is the actual `cxCascade` second measurement,
+`Z q[cBase+cStride*i] Z anc[3*i+1] -> m[6*i+2]`; its third measurement is
+`X q[tBase+tStride*i] Z anc[3*i+2] -> m[6*i+4]`. Preserve the original loop,
+preparations, outcomes and conditional corrections. The first measurement can
+span three slots and is outside this initial extension.
+
+1. Extend the existing seed catalog in
+   `compiler/analysis/system_sensitivity/pinnacle_pauli.ml` with an exact
+   two-slot `SSystem`, one positive product and explicitly checked `SrBridge`
+   edges. Reuse the checked seed parts and graph/readout-mask machinery.
+   Generic bridge synthesis is not evidence for the paper's topology.
+2. In `compiler/lib/qec_admission/qec_surgery_certificate.ml`, reuse the
+   current graph checks for an assembled graph of exactly two declared slots.
+   Retain an exact slot/local-data map and part-edge/bridge readout order.
+   Check the global cycle basis, signs, centralizer and physical recovery.
+   Reuse the existing tensor-code algebra construction if needed, moving a
+   general operation to its defining module rather than copying it. This
+   internal algebra view must not replace the program's two physical codes.
+   The current one-slot descriptor is a specialization; legacy extraction
+   widths keep their existing behavior.
+3. In the window section of `compiler/lib/qec_to_sys/sysc_expand.ml`, lower
+   cycle rows and recovery through each slot's actual block binding. One joint
+   decode consumes all syndrome history and split-edge records, followed by
+   the logical-outcome decode and one physical recovery. Keep the existing
+   adjacent decode/split requirement and avoid applying logical split frames
+   a second time.
+4. In `compiler/lib/qppm_to_qec/surgery_windows_pass.ml`, reuse `gslots`,
+   `Local_plan`, `gwindow_body`, existing resource reservation and private/source
+   outcome binding to select exact two-slot catalog products before allocation.
+   Initial matching covers one data factor and one prepared logical-ancilla
+   port with supported literal or proved bounded-residue logical indices.
+   Do not enlarge serialized resource bands after allocation.
+
+Required evidence is the actual second/third source measurements under their
+symbolic loop, private and retained outcomes, shifted/rebased ports, ordinary
+QEC readback/admission and the existing complete-helper System/VM path.
+Preserve current single-slot tests. Refuse aliased or unproved slot bindings,
+absent/wrong bridges, disconnected graphs, wrong cycle/syndrome widths,
+changed products/signs, incomplete recovery, nonadjacent decoding, unsupported
+code pairs and the three-slot first measurement.
+
+Family identity and physical placement remain obligations. `Memory` and
+`Processing` currently both name GB254 in the selected layout, but they are
+distinct families. Slot order is not evidence of physical adjacency; do not
+invent placement by adding 254 to a base or transfer the two-Processing test
+machine's claim to Memory/Processing. This extension supplies neither missing
+paper timings nor a full-program architecture or VM result.

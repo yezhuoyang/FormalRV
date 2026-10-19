@@ -33,7 +33,8 @@ let canon f = Canon_emit.enable (); Fun.protect ~finally:Canon_emit.disable f
 (* Inspect the real source's call-site facts through the same preparation,
    cloning and admission APIs as prepare_qec, without allocating a QEC program. *)
 let () =
-  if Array.length Sys.argv = 5 && Sys.argv.(1) = "--pinnacle-sites" then begin
+  if (Array.length Sys.argv = 5 && Sys.argv.(1) = "--pinnacle-sites") ||
+     (Array.length Sys.argv = 6 && Sys.argv.(1) = "--pinnacle-footprint") then begin
     let source = Artifact_io.read_file Sys.argv.(2) in
     let wrapped = Qppm_entry_contract.wrap source in
     let input, report = Qppm_specialize.apply ~bindings:["w1",7] wrapped.file in
@@ -63,6 +64,34 @@ let () =
       ~bind:(List.map (fun (n,v) -> n,Lit v) report.specialized)
       (Requires.of_qppm_text wrapped.source);
     Gexpr.with_physical_fold_cache (fun () ->
+      if Sys.argv.(1) = "--pinnacle-footprint" then begin
+        let name=Sys.argv.(5) in
+        let tb=Data_footprint.table input.gadgets in
+        let callee=Hashtbl.find tb.Data_footprint.gadgets name in
+        let self=Compile_profile.stage ("focused-footprint-self " ^ name)
+          (fun () -> Data_footprint.resolves_by_itself layout tb name) in
+        Printf.printf "Focused footprint %s self-resolving=%b\n%!" name self;
+        let contexts=(match input.prog_body with None->[] | Some b->[None,b]) @
+          List.map(fun(g:Qppm_ast.gadget)->Some g.gname,g.gbody)input.gadgets in
+        let contexts=List.map(fun(ctx,b)->ctx,Data_footprint.events(Lower_desugar.desugar b))contexts
+          |> Data_footprint.reachable_contexts tb input.prog_body in
+        (match Data_footprint.footprint tb name with
+         | Data_footprint.Unknown reason -> Printf.printf "Unknown footprint: %s\n%!" reason
+         | Data_footprint.Known terms ->
+             List.iter(fun(ctx,events)->List.iter(function
+               | Data_footprint.Site(h,actuals,off,binders) when h=name ->
+                   let result=Compile_profile.stage
+                     ("focused-footprint-call " ^ Data_footprint.describe_context ctx)
+                     (fun () -> Code_layout.with_facts
+                       (Data_footprint.site_facts ctx ~callee:name ~formals:callee.gparams ~actuals)
+                       (fun () -> Data_footprint.site_family layout ~callee:name
+                         ~formals:callee.gparams terms ~actuals ~off ~binders)) in
+                   Printf.printf "Call result: %s\n%!" (match result with
+                     | Ok f -> f.Code_layout.name | Error _ -> "not placed")
+               | _ -> ())events)contexts);
+        Printf.printf "Focused source footprint only; no complete bank admission.\n%!";
+        exit 0
+      end;
       Printf.printf "Pinnacle call-site diagnostic: %d source gadgets, %d synthesized items; no QEC allocation\n%!"
         (List.length input.gadgets) synthesis.items;
       let input, clone_log = Clone_by_family.apply layout input in

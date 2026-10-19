@@ -203,6 +203,44 @@ let () =
       ["jA",product(Add(width_upper,s));
        "jTarget",product(Add(Add(width_upper,s),pow i))]);
   Printf.printf "natural inequalities: bounded power dominance, monus/zero controls and actual pnPhase upper-half addresses passed\n%!";
+  (* Exact remaining mapped lookup operands: the address index is a bounded
+     16-term expression, not an independent variable with an assumed range. *)
+  let rank = List.fold_left (fun sum r ->
+      Add(sum,Sub(Lit 1,Div(Lit(1 lsl r),Add(Var "mask",Lit 1)))))
+      (Lit 0) (List.init 16 Fun.id) |> fold in
+  let lookup a stack output width index =
+    let pred threshold=Sub(Lit 1,Div(threshold,Add(index,Lit 1))) in
+    let lo=pred width and high=Sub(Mul(Lit 2,width),Lit 1) in
+    let hi=pred high in
+    Add(Add(Mul(Sub(Lit 1,lo),Add(a,index)),
+      Mul(Sub(lo,hi),Sub(Add(stack,index),width))),
+      Mul(hi,Add(output,Sub(index,high)))) in
+  let rank_wire=lookup (Var "pnR") (Var "pnB") (Var "pnA") (Lit 7)
+      (Sub(rank,Lit 1)) in
+  let trailing_wire=lookup (Var "pnB") (Add(Var "pnB",w4)) (Var "pnA") w4 trailing in
+  Code_layout.with_facts paper_facts (fun () ->
+    require "actual pnLoop1 rank16 mapped operand has the Processing lower bound"
+      (Code_layout.by_trip_facts ~binders:["mask",Lit 1,Lit 128] rank_wire
+        (fun ~hyps wire -> Code_layout.prove_le ~hyps ~monus:true ~finite:true (Var "m") wire)));
+  Code_layout.with_facts (paper_facts @ [Lit 2,w4;w4,Lit 6]) (fun () ->
+    require "actual pnAccumulate ctz16 mapped operand has the Processing upper bound"
+      (Code_layout.by_trip_facts ~binders:["mask",Lit 1,pow w4] trailing_wire
+        (fun ~hyps wire -> Code_layout.prove_le ~hyps ~monus:true ~finite:true
+          (Add(wire,Lit 1)) (Var "pnTop"))));
+  Printf.printf "natural inequalities: actual pnLoop1 rank16 and pnAccumulate ctz16 mapped bank bounds passed\n%!";
+  let finite=Mul(x,Sub(Lit 8,x)) in
+  require "finite scalar bounds check every allowed value"
+    (Nat_inequality.le ~hyps:[Lit 2,x;x,Lit 6] ~monus:true ~finite:true finite (Lit 16));
+  require "finite scalar bounds reject one false interior member"
+    (not(Nat_inequality.le ~hyps:[Lit 2,x;x,Lit 6] ~monus:true ~finite:true finite (Lit 15)));
+  require "finite scalar fallback cannot invent missing bounds"
+    (not(Nat_inequality.le ~hyps:[Lit 2,x] ~monus:true ~finite:true (Mul(x,x)) (Lit 36)));
+  require "finite scalar fallback refuses a domain beyond its existing split limit"
+    (not(Nat_inequality.le ~hyps:[Lit 0,x;x,Lit 8] ~monus:true ~finite:true
+      (Mul(x,x)) (Lit 49)));
+  require "finite scalar fallback conservatively refuses unsupported index images"
+    (not(Nat_inequality.le ~hyps:[Lit 2,x;x,Lit 6] ~finite:true
+      (IfLt(x,Lit 3,Lit 100,Lit 100)) (Lit 0)));
   for xv=0 to 6 do for yv=0 to 6 do for bv=0 to 6 do
     let eval=idx_eval(function "x"->xv|"y"->yv|_->bv) in
     require "paper record range arithmetic" (eval earlier<eval later)

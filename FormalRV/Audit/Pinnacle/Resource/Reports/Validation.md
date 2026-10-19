@@ -46,6 +46,11 @@ the audit while leaving this coarse percentage unchanged.
 
 ### Bank-bound diagnosis on the corrected source (18 October 2026)
 
+**Current boundary:** all five previously failing address forms pass focused
+compiler bound checks, but their whole-source propagation remains unconfirmed. The
+first retry exposed a runtime regression and was interrupted. No banked QEC
+or whole-paper System/VM result follows from those focused checks.
+
 The ordinary three-round `multicode_layout --pinnacle-sites` diagnostic completes
 naturally in **444.3793849 seconds**, using the installed 3,799,911-byte QPPM.
 It still retains only **one of six** shared `jonesFourT` Processing-bank facts:
@@ -82,7 +87,7 @@ requires `a+1 <= b`, so exponent zero and monus boundaries are not cancelled
 without evidence. At most eight distinct exponent queries run per context.
 Each uses the existing search limit, so total bounded work can increase.
 
-The latest full suite passes in **11.0335701 seconds**, including the actual
+The preceding full suite passes in **11.0335701 seconds**, including the actual
 mapped product bounds, direct residue bounds and missing/reversed/zero-bound
 controls. The temporary lookup probe in that run leaves two concrete forms
 unproved: the `pnLoop1` rank-selected lower bound and the `pnAccumulate`
@@ -90,7 +95,66 @@ trailing-bit selected upper bound. Both use existing source geometry; no
 missing paper input explains these failures. The observational probe was then
 removed, retaining all successful assertions; no further solver change or
 whole-bank rerun was made. No speculative call-site fallback was installed.
-The next work is those lookup bounds before whole-bank QEC admission.
+The next change closes both of those exact lookup forms in the existing
+`Nat_inequality` engine. It preserves outer selector order, but handles a
+proved non-underflowing subtraction before descending into its operands.
+After ordinary proof refusal, a small scalar interval may be checked
+exhaustively: explicit literal lower/upper bounds must be proved from the
+current hypotheses, at most eight values are allowed, and every value must
+pass with the existing scope-aware substitution. Only one variable is split;
+the remaining case budget and depth limit are shared, not reset. Unsupported
+substitution returns false. This is a general bounded fallback, not a
+rank/trailing-bit axiom or a concrete choice of the paper's parameters.
+
+The actual `pnLoop1` rank-selected lower bound and `pnAccumulate` trailing-bit
+upper bound now pass through `by_trip_facts`/`prove_le`. The latter checks all
+five values allowed by the existing `2 <= w4 <= 6` requirement. The initial
+focused suite passes in **14.2054091 seconds**, including prior residue/product
+bounds, missing/wide-bound and false-member controls, 7,315 independently
+evaluated unconditional accepted facts and 39,211 conditional accepted facts.
+At this initial checkpoint, source programs and `Site_facts` are unchanged. Receipts are
+`PinnacleLookupCurrentBuild.log` and `PinnacleLookupCurrentTests.log` in the
+existing audit scratch directory. These focused results do not themselves
+establish all six generic Jones facts or banked QEC admission.
+
+The first whole-source retry with this rule, `PinnacleLookupSites254`, exposes
+a performance regression during footprint classification: `pnForwardStep`
+takes 94.968 CPU seconds, versus 1.281 at the preceding checkpoint. It is
+deliberately stopped after **443.8565983 wall seconds**, 438.25 CPU seconds and
+333,422,592 bytes peak working memory, before site-fact inference. Its binary
+SHA256 is `cab962bd9198acfcb441e98b400d760b3b83705f0d4ce78385c3a6cd81c12f16`.
+The monitor records interruption, not a six-fact result or admission failure.
+This identifies unnecessary early proof searches as a performance concern;
+the focused bound successes alone do not make that implementation ready.
+
+The final implementation restricts early monus promotion to subtractions
+containing selector syntax, with existing `FoldMemo` caches scoped to the
+query or immutable hypothesis state. The original final monus search remains.
+The remaining slowdown is isolated to exhaustive scalar enumeration: the
+actual `pnResidueForward` call to `pnForwardStep` repeatedly tries `w3=2..6`
+without proving placement. Removing redundant bound searches does not resolve
+that cost (58.719 CPU seconds for the call).
+
+Finite enumeration is therefore an explicit internal option, disabled by
+default in `Nat_inequality.le` and forwarded by `Code_layout.prove_le`.
+Only the six individual candidate-bound forms in `Site_facts` enable it.
+Ordinary footprint and PBC calls do not enumerate parameters; they retain the
+selector-order improvement. Both selected interval bounds are exact members
+of the current hypotheses, so their membership supplies the premises directly.
+Every value must still pass; no missing bound, source assumption or parameter
+value is invented. This changes no language syntax.
+
+The final focused suite passes in **11.1825662 seconds**, including the exact
+rank/trailing-bit operands, residue/product bounds, finite-domain controls,
+7,315 unconditional accepted facts at 36 assignments and 39,193 conditional
+accepted facts. The actual one-unit footprint inspection now finishes in
+**9.0540039 wall seconds**: 2.437 CPU seconds for self-resolution and **1.922
+CPU seconds** for the same call, which still reports `not placed`.
+This is a focused pre-clone diagnostic, not an end-to-end speed measurement
+or bank admission. Its existing harness mode reuses source preparation,
+requirements and `Data_footprint` APIs. Logs use the `PinnacleLookupScopedBuild`,
+`PinnacleLookupScopedTests` and `PinnacleLookupScopedFootprint` scratch prefixes.
+Temporary trace/feature-disable switches have been removed.
 
 Completion remains **37.5% (3/8), change 0 percentage points**.
 

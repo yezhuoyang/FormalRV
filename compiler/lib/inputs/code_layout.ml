@@ -113,15 +113,15 @@ let callee_facts ~callee ~formals ~actuals =
    unrelated conditional or nonlinear hypotheses. Try its affine geometry
    alone first, then the unchanged complete context. Both attempts use only
    supplied facts: dropping hypotheses cannot invent a placement. *)
-let prove_le ?(monus=false) ~hyps a b =
+let prove_le ?(monus=false) ?(finite=false) ~hyps a b =
   let rec affine = function
     | Lit _ | Var _ -> true
     | Add(a,b) -> affine a && affine b
     | Mul(Lit _,a) | Mul(a,Lit _) -> affine a
     | _ -> false in
   let geometry = List.filter (fun (a,b) -> affine a && affine b) hyps in
-  (geometry <> hyps && Nat_inequality.le ~hyps:geometry ~monus a b)
-  || Nat_inequality.le ~hyps ~monus a b
+  (geometry <> hyps && Nat_inequality.le ~hyps:geometry ~monus ~finite a b)
+  || Nat_inequality.le ~hyps ~monus ~finite a b
 
 let le_facts a b = prove_le ~hyps:!facts a b
 

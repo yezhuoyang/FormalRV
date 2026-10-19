@@ -53,6 +53,27 @@ let () =
   let retained,_=Pbc_frame.apply_generated h in
   check "noncommuting equal quarters retain distinct original private capsules"
     (Passes.flat retained=Passes.flat h);
+  let boundary_program=seq_all[h;Call("opaqueFrameBoundary",[],MapId)] in
+  let left=List.fold_left(fun a b->App(a,b)) Nop (Rules1.flatten_items boundary_program) in
+  let control={creg=C;cidx=Lit 9} in
+  List.iter(fun wrap->
+    let a,ra=Pbc_frame.apply_generated(wrap boundary_program)
+    and b,rb=Pbc_frame.apply_generated(wrap left) in
+    check "frame scope normalization preserves left-associated capsules"
+      (Passes.flat a=Passes.flat b && ra=rb && ra.absorbed=3 && ra.materialized=3);
+    check "quarter inventory normalizes each nested scope"
+      (Pbc_frame.data_quarters(wrap boundary_program)=3 && Pbc_frame.data_quarters(wrap left)=3)
+  ) [(fun p->p);(fun p->Cond(control,p));(fun p->CondNot(control,p));
+     (fun p->Ite(PNonzero(Var "frameGuard"),p,Nop));
+     (fun p->ForRange("frameI",Lit 0,Var "frameN",p));
+     (fun p->ForRangeH("frameI",Lit 0,Var "frameN",p));
+     (fun p->ForRangeDown("frameI",Var "frameN",p));
+     (fun p->Embed(Var "frameOffset",p))];
+  let repeated=seq_all(List.init 128(fun _->boundary_program)) in
+  let retained,report=Pbc_frame.apply_generated repeated in
+  check "long normalized spine retains every opaque boundary and private capsule"
+    (Passes.flat retained=Passes.flat repeated && report.absorbed=384 && report.materialized=384 &&
+     Pbc_frame.data_quarters retained=384);
   for n=1 to 3 do
     for a=1 to (1 lsl (2*n))-1 do
       List.iter (fun negative ->

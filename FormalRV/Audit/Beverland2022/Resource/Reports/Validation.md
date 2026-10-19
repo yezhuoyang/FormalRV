@@ -34,6 +34,11 @@ the audit while leaving this coarse percentage unchanged.
 
 ### Bounded QROM source expansion (18 October 2026)
 
+**Current boundary:** the expanded source completes allocation and the PSSPC
+transformation. Final ordinary resource/specification assembly has not yet
+emitted an expanded stage. The installed default QPPM/QEC artifacts remain
+the complete-source evidence; interrupted runs below are diagnostic only.
+
 The new opt-in entry route reuses `Map_inline` and the ordinary P3–P6 compiler.
 Existing source equalities fix `wExp=wMul=5`; no missing algorithm or machine
 value is supplied. Generic declarations/specifications remain unchanged.
@@ -145,9 +150,63 @@ The run uses the ordinary `prepare_beverland_psspc.exe` entry point with
 `--report`/`-o` destinations named `BeverlandSpine.json`/`BeverlandSpine.qppm`.
 The monitor JSON and phase logs remain under
 `compiler/_scratch/audit-continuation-20261017/BeverlandSpine.*`.
-No expanded QPPM or result JSON is emitted. The current measured frontier is
+No expanded QPPM or result JSON is emitted. The measured frontier at that checkpoint is
 the outlined helper's Clifford-frame pass; final assembly, expanded-stage
 readback and downstream compilation have not run.
+
+The next narrow change applies sequence reuse to `Pbc_frame` itself and its
+quarter inventory: normalize at a sequence/scope entry and reuse recognized
+suffixes. Nested bodies, including negative conditions, still normalize;
+record-observer checks, outside liveness evidence and all recognizers remain.
+The existing PSSPC suite passes **51,815 checks** in **8.538 seconds**, including
+association/scope and repeated opaque-boundary cases. Source tests pass in
+3.469 seconds and default exact regeneration in 2.552 seconds.
+
+The full-source `BeverlandFrameSpine` run then **completes the outlined helper's
+frame pass** in **195.953 CPU seconds**, and completes the entire PSSPC
+transformation, including synthesis delegation. Its CCZ/T delegation takes
+53.391/0.032 CPU seconds. Mandatory final `Progc.assemble` subsequently reaches
+the configured **600-second wall limit**: **600.2827342 wall seconds**,
+591.828125 sampled CPU seconds, **2,499,260,416 bytes** peak sampled memory,
+monitor124/native-1. The 4 GiB memory limit is not reached. The executable
+SHA256 is `ae405b50dec75def171a35ffdac2b19602ae49e833c268705855e84ed4c1ed56`.
+Arguments and profiling are the same as `BeverlandSpine`, with receipt and
+output prefix `BeverlandFrameSpine`. No QPPM or result JSON is emitted.
+This clears the observed frame memory failure; final output assembly and
+readback remain unresolved for this expanded route.
+
+The existing verified normalization path is now available through the adapter's
+standard `--canon` option. It calls `Canon_emit.enable`; `Progc.simplified`
+already applies that hook to generated body expressions, and derived columns
+and widths use the same hook. It affects the initial source compilation as
+well as final emission, so syntactic recognizer eligibility can change. It
+does not add language syntax, substitute missing inputs or replace assembly.
+Default normalization stays off, and `canonical_expression_spelling` records
+the selected mode in the report.
+
+The default exact check and an actual-source unexpanded canonical smoke both
+pass (7.5180814 and 7.6538673 wall seconds, run concurrently). Canonical output
+passes ordinary readback: **1,664,210 bytes**, MD5
+`93e0f3e6f93b32a390756a15ac5bb2ff`, SHA256
+`4dcb0f5ccfb9292da1abdcb7a80103e4a65a336b2993880138ff4da21fb082d3`.
+Its residual declaration inventory remains 73 quarter sites. Scratch receipts
+use `BeverlandCanonDefaultCheck` and `BeverlandCanonSmoke`; no installed stage
+is replaced. The existing normalizer executable SHA256 is
+`04ac9e446e1a807da36ba76f475dee49ef7dd247e8f3da66ace0c83218aaff99`.
+
+The first expanded canonical run, `BeverlandFrameCanon`, completes the frame
+pass in **303.688 CPU seconds** and finishes the transformation. Final assembly
+then reaches the **600-second wall limit**: **600.3765595 wall seconds**,
+588.1875 compiler CPU seconds plus 4.828125 normalizer CPU seconds, and
+**918,032,384 bytes** peak combined sampled working memory. The compiler and
+its direct normalizer child are both included in the 4 GiB limit and stopped;
+monitor124/native-1. No expanded QPPM or result JSON is emitted. Binary SHA256
+is `3699c66c0241b0598214e7803a2a9a00ef1a9f34a996d912880b387415035cad`.
+Its arguments add `--canon` to the preceding expanded command, with the
+`BeverlandFrameCanon` scratch prefix. This executable contains an intermediate
+shared `Nat_inequality` revision, so this is diagnostic evidence, not a
+final-source reproduction. The timing difference cannot be attributed to the
+normalizer alone. The monitor receipt records this integration boundary.
 
 Completion remains **37.5% (3/8), change 0 percentage points**. Complete PSSPC
 elimination and two-tile packing remain open; default artifacts remain the

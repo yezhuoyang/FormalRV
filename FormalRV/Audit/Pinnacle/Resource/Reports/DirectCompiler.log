@@ -6245,3 +6245,22 @@ Latest full test run: exit0,11.0335701s; compiler/_scratch/audit-continuation-20
 Observed remaining goals: m<=pnLookup(pnR,pnB,pnA,1,7)(rank16(mask)-1),1<=mask<128; pnLookup(pnB,pnB+w4,pnA,1,w4)(ctz16(mask))+1<=pnTop,2<=w4<=6,1<=mask<2^w4.
 Only the temporary observational lookup probe was removed after that PASS. Production rule and successful assertions unchanged. No new syntax, Site_facts edit, source assumption or whole-source bank/QEC/System/VM result.
 Completion37.5%(3/8),delta0.
+
+2026-10-18 exact lookup bank bounds
+Nat_inequality keeps outer selector priority and reuses a proved non-underflowing monus rule before descending into that subtraction's operands. No unproved subtraction is promoted.
+After ordinary refusal, one occurring scalar with explicitly proved literal bounds may be checked at every value in an interval of at most8 values. Existing scope-aware substitution, remaining128-case budget and split depth are reused; unsupported substitution refuses. No hardcoded paper name or parameter choice.
+Both exact prior lookup goals now PASS through Code_layout.by_trip_facts/prove_le; pnAccumulate covers every w4 in its source interval2..6. Authored stages and Site_facts unchanged.
+Final focused suite exit0 in14.2054091s: actual rank/ctz, residue and mapped-product bounds; finite-domain false-member/missing/wide/refusal controls;7315 accepted unconditional facts at36 assignments and39211 accepted conditional facts.
+Logs: compiler/_scratch/audit-continuation-20261017/PinnacleLookupCurrentBuild.log and PinnacleLookupCurrentTests.log.
+No full bank/QEC/System/VM admission inferred from the focused suite. Completion37.5%(3/8),delta0.
+
+2026-10-18 whole-source lookup-rule performance diagnostic
+PinnacleLookupSites254 uses the same --pinnacle-sites command and unchanged3799911-byte installed QPPM. Executable SHA256 CAB962BD9198ACFCB441E98B400D760B3B83705F0D4CE78385C3A6CD81C12F16; Nat source SHA256 3EDDDF3443E9CA98A04363C4D59BEEB6A78DB8D40CA218508DC40A56F5F80B86.
+The full-source footprint pass reveals pnForwardStep94.968CPU seconds versus1.281previously. Owned process stopped deliberately after443.8565983wall/438.25CPU seconds,333422592peakworkingbytes; native exit-1, interrupted. No Site_facts or six-bound conclusion reached.
+Raw log and run receipt: compiler/_scratch/audit-continuation-20261017/PinnacleLookupSites254.{log,run.json}. This implementation was held for narrowing the early monus search before further integration. Completion37.5%(3/8),delta0.
+
+2026-10-18 scoped finite-bound search
+Early proved-monus promotion now uses cached selector-syntax applicability. Exact finite bounds are hypothesis members, not redundant solver queries. Nat_inequality.le and Code_layout.prove_le default finite=false; only Site_facts' six individual candidate forms opt in. Original fallback and exhaustive value checks remain; no language/source changes.
+Existing --pinnacle-footprint QPPM CATALOG LAYOUT pnForwardStep mode reuses actual source preparation, requirements and Data_footprint APIs, stopping before cloning/admission. It isolates finite enumeration as the cost: same pnResidueForward call58.719CPU seconds before scoping versus1.922after. Focused self-resolution2.437CPU, total9.0540039wall, exit0; result remains not placed, not bank admission.
+Final buildPASS21.608214s; focused Nat suitePASS11.1825662s, both exact lookup operands and prior residue/product/negative controls;7315 unconditional accepted facts at36 assignments,39193 conditional facts.
+Receipts: compiler/_scratch/audit-continuation-20261017/PinnacleLookupScoped{Build,Tests,Footprint}.log. All temporary trace/disable switches removed. Completion37.5%(3/8),delta0.

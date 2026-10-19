@@ -241,7 +241,7 @@ let branch_of ?(hyps=[]) (e : idx) : branch option =
         ; positive = None; settled = true }) value
   | _ -> None
 
-let find_branch ?(hyps=[]) =
+let find_branch ?(hyps=[]) ?(before_descend=(fun _ -> None)) =
   (* A finder closes over one immutable hypothesis state. Repeated raw
      quotients, including unsuccessful interval proofs, share exact-syntax
      answers across the goal and its hypotheses. A new branch gets a new finder. *)
@@ -255,7 +255,9 @@ let find_branch ?(hyps=[]) =
       | _ -> branch_of ~hyps e in
     match direct with
     | Some b -> Some b
-    | None -> match e with
+    | None -> match before_descend e with
+      | Some b -> Some b
+      | None -> match e with
       | Lit _ | Var _ | RecBand _ | Sum _ | IfLt _ -> None
       | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
           (match find a with Some r -> Some r | None -> find b)
@@ -266,21 +268,21 @@ let find_branch ?(hyps=[]) =
    occurrence whose b <= a is already proved; otherwise keep the innermost,
    leftmost order. The same two cases introduce q + b = a or the value zero. *)
 let monus_counter = ref 0
-let rec find_monus ?(hyps=[]) (e : idx) : branch option =
+let rec find_monus ?(hyps=[]) ?(proved_only=false) ?(descend=true) (e : idx) : branch option =
   let outer = match e with
     | Sub (a, b) when not (is_bracket e) && (match a, b with Lit _, Lit _ -> false | _ -> true) -> Some (a, b)
     | _ -> None in
   let proved = match outer with
     | Some (a, b) -> le_core ~hyps ~wide:true b a
     | None -> false in
-  let inner = if proved then None else match e with
+  let inner = if proved || not descend then None else match e with
     | Lit _ | Var _ | RecBand _ | Sum _ | IfLt _ -> None
     | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
-        (match find_monus ~hyps a with Some r -> Some r | None -> find_monus ~hyps b)
-    | Arr (_, x) | TableMax (_, x) -> find_monus ~hyps x in
+        (match find_monus ~hyps ~proved_only a with Some r -> Some r | None -> find_monus ~hyps ~proved_only b)
+    | Arr (_, x) | TableMax (_, x) -> find_monus ~hyps ~proved_only x in
   match inner, outer with
   | Some r, _ -> Some r
-  | None, Some (a, b) ->
+  | None, Some (a, b) when not proved_only || proved ->
       incr monus_counter;
       let q = Var (Printf.sprintf "rv_mq%d" !monus_counter) in
       Some { node = e
@@ -312,16 +314,43 @@ let split_limit = 8
 let case_budget = 128
 
 (** [monus]: also case every monus of the goal (b <= a, or a < b), for callers that decide a
-    bound under facts (family membership). *)
-let le ?(hyps=[]) ?(monus=false) left right =
+    bound under facts (family membership). [finite] additionally permits a small exhaustive
+    scalar check; call-site bound inference opts in, ordinary footprint search does not. *)
+let le ?(hyps=[]) ?(monus=false) ?(finite=false) left right =
   if (try le_core ~hyps ~wide:monus left right with Refused _ -> false) then true else
   let cases = ref case_budget in
+  let selector_syntax=FoldMemo.create 32 in
+  let rec has_selector e = match FoldMemo.find_opt selector_syntax e with
+    | Some answer -> answer
+    | None ->
+        let answer=match e with
+          | IfLt _ | Sub(Lit 1,Div _) -> true
+          | Div(_,denom) when (match denom with Lit _ -> false | _ -> true) -> true
+          | _ when is_bracket e -> true
+          | Add(a,b) | Sub(a,b) | Mul(a,b) | Pow(a,b) | Div(a,b) | Mod(a,b) ->
+              has_selector a || has_selector b
+          | Arr(_,a) | TableMax(_,a) -> has_selector a
+          | Lit _ | Var _ | RecBand _ | Sum _ -> false in
+        FoldMemo.replace selector_syntax e answer; answer in
   let rec go depth hyps left right =
     (* A selected branch may already be linear enough. Prove it before
        splitting unrelated inner monus terms and consuming the case budget. *)
     if depth > 0 && (try le_core ~hyps ~wide:monus left right with Refused _ -> false)
     then (decr cases; !cases >= 0) else
-    let find = find_branch ~hyps in
+    (* Keep outer selector cases first. Promote only a proved Sub containing
+       another selector: plain subtraction already has the original fallback
+       order and must not incur a wide side query at every visited node. Cached
+       syntax supplies applicability only, never a fact or a proof query. *)
+    let promotions=FoldMemo.create 16 in
+    let before_descend e = if not monus then None else match e with
+      | Sub(a,b) -> (match FoldMemo.find_opt promotions e with
+          | Some answer -> answer
+          | None ->
+              let answer = if has_selector a || has_selector b
+                then find_monus ~hyps ~proved_only:true ~descend:false e else None in
+              FoldMemo.replace promotions e answer; answer)
+      | _ -> None in
+    let find = find_branch ~hyps ~before_descend in
     let found = match find left with
       | Some n -> Some n
       | None -> match find right with
@@ -347,4 +376,34 @@ let le ?(hyps=[]) ?(monus=false) left right =
            | Some (b, a) -> (try le_core ~hyps ~wide:monus b a with Refused _ -> false)
            | None -> false in
          case br.then_ && (br.settled || always || case br.else_)) in
-  go 0 hyps left right
+  go 0 hyps left right ||
+  (* A small explicitly bounded scalar may be checked exhaustively without
+     specializing the source. Try only one occurring variable; each value
+     consumes the same remaining case budget and one level of split depth.
+     Bounds come from this hypothesis context, and substitution respects Sum
+     binders through the existing index substitution. No bound is guessed. *)
+  (try finite && !cases > 0 &&
+   let intervals = List.filter_map (function
+     | Var name, Lit hi when hi >= 0 && (mentions name left || mentions name right) ->
+         let lows = List.filter_map (function
+           | Lit lo, Var other when other=name && lo>=0 -> Some lo
+           | _ -> None) hyps in
+         (match lows with
+          | [] -> None
+          | lo::rest ->
+              let lo=List.fold_left max lo rest in
+              if lo<=hi && hi-lo<split_limit then Some(name,lo,hi) else None)
+     | _ -> None) hyps
+     |> List.sort_uniq (fun (a,l,h) (b,m,n) ->
+       let width=compare (h-l) (n-m) in if width<>0 then width else compare (a,l,h) (b,m,n)) in
+   match intervals with
+   | [] -> false
+   | (name,lo,hi)::_ ->
+       (* Both bounds are exact members of [hyps]; their maximum lower bound
+          is one of those members, so no additional proof search is needed. *)
+       List.for_all (fun value ->
+         let sub e = let e=subst_idx [name,Lit value] e in
+           try fold e with Refused _ -> e in
+         go 1 (List.map(fun(a,b)->sub a,sub b)hyps) (sub left) (sub right))
+         (List.init (hi-lo+1) (fun i -> lo+i))
+   with Refused _ -> false)
