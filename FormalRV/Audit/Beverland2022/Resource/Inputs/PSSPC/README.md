@@ -1,8 +1,10 @@
 # PSSPC implementation stages
 
 **Full-stack implementation milestone completion: 37.5% (3/8), as of
-18 October 2026.** See the [shared completion rubric and remaining milestones](../../Reports/Validation.md#completion-percentage).
+19 October 2026; change: 0 percentage points.** See the [shared completion rubric and remaining milestones](../../Reports/Validation.md#completion-percentage).
 This is the overall audit status, not this component's proof coverage or a time estimate.
+
+The [19 October public-source follow-up](../../Reports/Validation.md#public-implementation-follow-up-19-october-2026) retains the missing original Rust/QIR trace and exact defaults explicitly; the published bitcode link did not yield an implementation.
 
 These stages are generated from the complete authored
 [Beverland source](../../../Beverland2022.prog), using its GE2021 arithmetic imports.

@@ -1,9 +1,9 @@
-# Validation status — 2026-10-18
+# Validation status — 2026-10-19
 
 ## Completion percentage
 
 **Full-stack implementation milestone completion: 37.5% (3 of 8 complete), as of
-18 October 2026; change since the previous report: 0 percentage points.**
+19 October 2026; change since the previous report: 0 percentage points.**
 The same eight milestones apply to Pinnacle and Beverland2022. Each completed milestone contributes
 12.5 percentage points; partial and open milestones contribute zero.
 
@@ -45,6 +45,20 @@ paper's entire architecture. Milestone 4 remains open before the missing
 inputs and contract obligations of milestone 5 can be fully admitted.
 
 ## Detailed evidence
+
+### Public implementation follow-up (19 October 2026)
+
+Microsoft's [Calculating resource estimates for cryptanalysis](https://quantum.microsoft.com/en-us/insights/blogs/calculating-resource-estimates-for-cryptanalysis)
+describes an RSA implementation compiled from Rust to LLVM/QIR. It supplies the
+RSA challenge input, generator 7 and both arithmetic window lengths 5, already
+consistent with the known window choices. Its displayed bitcode URL
+`https://aka.ms/RE/some-nice-uri` redirects to Bing when checked on
+19 October 2026 at 07:05:30 UTC; no bitcode or source revision was recovered.
+The article gives no original `cm`, `nA` or `ehL` values. Its resource points
+differ from the selected point, and identity with the 2022 implementation is
+not established. This evidence does not supply the missing trace, defaults or
+machine services; no artifact or numerical claim changes.
+Completion remains **37.5% (3/8), change 0 percentage points**.
 
 ### Bounded QROM source expansion (18 October 2026)
 
