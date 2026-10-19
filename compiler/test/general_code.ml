@@ -1,7 +1,8 @@
 (* Signed mixed-Pauli code rows through the executable declaration, the source
    `codes:` block, the symplectic well-formedness gate, R1/R2 lowering, and the
    named refusals of the CSS-only consumers.  The five-qubit code is the
-   built-in non-CSS control; nothing here is a surface patch. *)
+   built-in non-CSS control; the six-boundary surface construction is checked
+   separately below. *)
 open Formalrv_compile
 open Gexpr
 
@@ -144,3 +145,88 @@ let () =
    | _ -> fail "a transversal readout of a mixed representative was accepted"
    | exception Rules2.Refuse2 m -> check "readout refusal names the representative" (contains m "X[0]Z[1]"));
   Printf.printf "general code: %d checks (five-qubit, YY, signed rows, declared codes, named refusals)\n" !checked
+
+(* This is the published six-boundary geometry, not the LP2 regression code
+   or two disconnected copies of a one-qubit patch. The ordinary catalog
+   printer/parser is also the optional export path used by integration. *)
+let two_qubit_catalog d =
+  let code = Code.two_qubit_surface d in
+  let wf = Code.check_wf code in
+  check "two-qubit surface stabilizer algebra" wf.Code.wf_ok;
+  let text = "codes:\n" ^ String.concat "\n" (Qec_print.code_lines code) ^ "\n" in
+  let codes,surgery = Qec_text_input.parse_catalog text in
+  check "two-qubit surface exact catalog roundtrip" (codes=[code] && surgery=[]);
+  code,text
+
+let () =
+  let before = !checked in
+  List.iter (fun d ->
+    let code,_ = two_qubit_catalog d in
+    check "two-qubit surface dimensions and independent checks"
+      (code.n=2*d*d && code.k=2 && List.length code.stabs=code.n-2 &&
+       Code.symplectic_rank code.n code.stabs=code.n-2);
+    check "two-qubit surface is CSS with local weight-two/four checks"
+      (Code.is_css code && List.for_all (fun row ->
+        List.mem (List.length row.Code.sites) [2;4]) code.stabs);
+    check "two-qubit surface declares both logical pairs"
+      (List.length code.log_x=2 && List.length code.log_z=2);
+    (* Check equality modulo the SIGNED stabilizer group, using the existing
+       Pauli product and signed elimination. An unsigned span check alone
+       would also accept the opposite boundary outcome. *)
+    List.iter (fun (kind,logical,side) ->
+      let boundary = Code.uniform kind
+        (List.init d (fun y -> y*(2*d)+side)) in
+      let residual = Surgery_algebra.of_oper code.n boundary in
+      Surgery_algebra.mul_into residual
+        (Surgery_algebra.product_of_rows code.n code [(logical,0);(logical,1)]);
+      let row = Surgery_algebra.oper_of_ps code.n residual in
+      let rank,consistent = Code.symplectic_analysis code.n (row::code.stabs) in
+      check "six-boundary product equals its two logical operators"
+        (rank=code.n-2 && consistent);
+      let rank,consistent = Code.symplectic_analysis code.n
+        ({row with Code.negative=not row.negative}::code.stabs) in
+      check "opposite signed boundary product refuses"
+        (rank=code.n-2 && not consistent))
+      [Code.PX,Qppm_ast.X,0;Code.PZ,Qppm_ast.Z,2*d-1];
+    let right_x = Code.uniform Code.PX (List.init d (fun y -> y*(2*d)+(2*d-1))) in
+    check "right X is not the left X1 X2 boundary"
+      (List.exists (fun s -> not(Code.commutes right_x s)) code.stabs)) [3;5;13];
+  let code = Code.two_qubit_surface 5 in
+  let boundary_rows = List.filter (fun row -> List.length row.Code.sites=2) code.stabs in
+  let expected = List.map (fun (kind,sites)->Code.uniform kind sites)
+    [Code.PX,[0;1]; Code.PX,[2;3]; Code.PZ,[5;6]; Code.PZ,[7;8];
+     Code.PX,[41;42]; Code.PX,[43;44]; Code.PZ,[46;47]; Code.PZ,[48;49];
+     Code.PZ,[10;20]; Code.PZ,[30;40]; Code.PX,[9;19]; Code.PX,[29;39]] in
+  check "Figure 37 d5 exact six boundary segments"
+    (List.sort compare boundary_rows=List.sort compare expected);
+  check "Figure 37 d5 bright Z and dark X checkerboard"
+    (List.mem (Code.uniform Code.PZ [0;1;10;11]) code.stabs &&
+     List.mem (Code.uniform Code.PX [1;2;11;12]) code.stabs);
+  check "Figure 37 explicit coordinate convention for logicals"
+    (code.log_x=[Code.uniform Code.PX [4;5;6;7;8;9];Code.uniform Code.PX [45;46;47;48;49]] &&
+     code.log_z=[Code.uniform Code.PZ [0;1;2;3;4];Code.uniform Code.PZ [40;41;42;43;44;45]]);
+  check "missing surface boundary check refuses declared k"
+    (not (Code.check_wf {code with stabs=List.tl code.stabs}).wf_ok);
+  let bad = List.map (fun row -> if row=Code.uniform Code.PX [0;1]
+      then Code.uniform Code.PZ [0;1] else row) code.stabs in
+  check "changed surface boundary letter refuses"
+    (not (Code.check_wf {code with stabs=bad}).wf_ok);
+  check "incorrect surface logical representative refuses"
+    (not (Code.check_wf {code with log_x=Code.uniform Code.PX [0]::List.tl code.log_x}).wf_ok);
+  List.iter (fun d ->
+    check "two-qubit surface rejects unsupported distance"
+      (try ignore(Code.two_qubit_surface d);false with Invalid_argument _ -> true)) [-1;0;1;2;4];
+  check "two-qubit surface rejects overflowing dimensions"
+    (try ignore(Code.two_qubit_surface max_int);false with Gexpr.Refused _ -> true);
+  Printf.printf "two-qubit surface: %d checks, actual d3/d5/d13 rows, signed boundary products, catalog roundtrip and refusal controls; no distance-search or fast-block schedule claim\n%!"
+    (!checked-before);
+  match Array.to_list Sys.argv with
+  | [_] -> ()
+  | [_;"--export-two-qubit-surface";distance;path] ->
+      let d = match int_of_string_opt distance with
+        | Some d -> d | None -> fail "distance must be an integer" in
+      let code,text = two_qubit_catalog d in
+      Artifact_io.write_file path text;
+      Printf.printf "Exported %s [[%d,%d,%d]] with %d checks to %s\n%!"
+        code.name code.n code.k code.d (List.length code.stabs) path
+  | _ -> fail "usage: general_code [--export-two-qubit-surface DIST PATH]"

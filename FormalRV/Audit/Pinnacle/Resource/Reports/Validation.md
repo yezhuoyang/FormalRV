@@ -146,7 +146,7 @@ behavior, not a full-paper resource result or measured production speedup.
 The production result below uses the same canonical inputs and options with
 the original 10,800-second / 4-GiB budget. Completion remains **37.5% (3/8), delta 0**.
 
-### Latest banked run: preparation reused, selected address refused (19 October 2026)
+### Latest completed banked run: preparation reused, selected address refused (19 October 2026)
 
 `PinnacleRetentionBanked254` exits naturally with compiler **exit 1** after
 **6,700.5601774 wall seconds** and **6,622.359375 sampled CPU seconds**.
@@ -238,9 +238,27 @@ Scratch receipts use `PinnacleSelectedPopcount{Baseline,Source,Suite}.run.json`
 and matching stdout/stderr logs, with build logs `PinnacleSelectedPopcountBuild.log`
 and `PinnacleSelectedPopcountFinalBuild.log`. Exact source/test hashes and
 commands are retained in [DirectCompiler.log](DirectCompiler.log). The canonical
-3,799,911-byte input is unchanged. **No full banked retry has run with this fix**;
-the latest production result remains the natural refusal above. Completion
+3,799,911-byte input is unchanged. At that focused-test checkpoint no full banked retry had run with this fix;
+the subsequent running attempt is recorded below. Completion
 remains **37.5% (3/8), change 0 percentage points**.
+
+### Running banked retry with selected-address fallback (19 October 2026)
+
+`PinnacleFiniteBanked254` starts at 07:20:09 Pacific from committed source
+`93d4b5b725109ec1a242f45b28aac514a5491ae4`. The production-driver build passes
+in 18.2518237 seconds; its SHA256 is
+`c50d97b30a364e61450ec1d97844a29e471dbf56e89e9d6642c9a76278c15009`.
+It uses the same canonical 3,799,911-byte QPPM, catalog, layout and options,
+with unchanged 10,800-second / 4-GiB caps. The new output/receipt prefix is
+`compiler/_scratch/audit-continuation-20261017/PinnacleFiniteBanked254`.
+At this report it is running initial clone preparation; no QEC artifact,
+admission, System schedule or VM result has been produced.
+
+The executable and paper inputs are frozen. Subsequent source edits and the
+separate `general_code` test-only build for Beverland's two-qubit constructor
+are concurrent, and do not relink the running driver. Exact run provenance
+is the launch revision and hashes, not the later working-tree state. Timings
+are diagnostic. Completion remains **37.5% (3/8), change 0 percentage points**.
 
 ### Historical production run after exact floor constants (19 October 2026)
 

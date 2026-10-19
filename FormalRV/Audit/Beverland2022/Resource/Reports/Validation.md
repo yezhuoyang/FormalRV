@@ -713,3 +713,38 @@ transport, and identification with the two-register distribution before this
 success theorem can be applied. Recoverability also does not implement classical
 candidate enumeration, factor validation, or retry. Those program obligations
 must be proved, rather than inserted as correctness assumptions.
+
+
+## Genuine two-qubit surface encoding (19 October 2026)
+
+Completion remains **37.5% (3/8), change 0 percentage points**. The actual
+six-boundary two-logical-qubit surface constructor and generated d13 catalog
+are now installed; full fast-block architecture and VM milestones remain open.
+The [PSSPC guide](../Inputs/PSSPC/README.md#implemented-two-qubit-surface-patch-19-october-2026)
+records geometry, logical labels, primary sources, commands and artifact hashes.
+
+The existing OCaml `general_code` suite passes 44 existing plus 42 new controls,
+including actual d3/d5/d13 stabilizer rank and logical pairing, exact d5 boundary
+supports, signed two-logical boundary equivalence and refusal controls.
+The 11,983-byte d13 declaration contains 338 data qubits, 336 independent
+stabilizer rows and two logical pairs; the existing parser reads it back exactly.
+`rotated_surface` is unchanged. Test-only build: 32.2334787 seconds; suite and
+export: exit 0 in 1.3441678 monitored wall seconds. Independent review finds
+no correctness blocker. Source files and receipts are identified by
+`LitinskiTwoQubitTests.run.json` and `LitinskiTwoQubitBuild.log` in existing
+scratch. The stated code distance is not inferred from rank, and neither a
+fault-tolerant extraction schedule nor full physical capacity is established.
+
+The existing external-catalog/layout interface can load these rows without
+rebuilding the production compiler or changing program syntax. The next
+whole-authored-source attempt uses the installed PSSPC stage, preserving its
+reported 73 static residual quarter sites and every parameter/input gap. It is
+a test of actual code-family packing and compiler support, not a claim that
+PSSPC elimination, the fast-block corridor or the full-paper VM audit is complete.
+
+Precommit duplication guards pass all ten categories (22.1 seconds). The required
+audit-layout check passes using the existing main-worktree `point_folder`
+executable through `FORMALRV_POINT_FOLDER`; no VM is re-executed. That check's
+four-paper inventory and 61 stored-verdict consistency checks cover the older
+audits. The two new catalog/layout inputs remain under the existing PSSPC input
+branch; their content is covered by the OCaml catalog readback above.

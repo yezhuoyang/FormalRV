@@ -433,31 +433,68 @@ The patch is **unapplied, unbuilt and untested** pending shared-file
 coordination. Before applying it, reconcile the target revision and preserve
 any other session's changes. Completion remains **37.5% (3/8), change 0 points**.
 
-## Next physical packing implementation
+## Implemented two-qubit surface patch (19 October 2026)
 
-A read-only implementation review identifies a genuine two-logical-qubit
-surface patch as the next packing prerequisite. The public construction is
-described in [Beverland Appendix D](https://arxiv.org/html/2211.07629v1#A4)
-and [Litinski Appendix A, Figure 37](https://arxiv.org/pdf/1808.02892).
-Its distance-13 stabilizer rows and boundary operators are not implemented or
-validated here. The small `Code.two_logical` regression code and a tensor
-product of ordinary patches do not realize this geometry.
+[TwoQubitSurface13.codes](TwoQubitSurface13.codes) is an OCaml-generated
+`[[338,2,13]]` declaration with 336 independent stabilizers and two logical
+X/Z pairs. It implements the six-boundary, width-`2d` construction in
+[Litinski Appendix A, Figure 37](https://arxiv.org/pdf/1808.02892v3), which
+supplies the surface-patch geometry used for the two-qubit encoding in
+[Beverland Figure 6 and Appendix D](https://arxiv.org/html/2211.07629v1#A4).
+The optional width-`2d-1` variant is not selected. The distance is the paper's
+stated parameter; the algebra checks below do not independently prove distance
+or noisy fault tolerance.
 
-Reuse the constructor location beside `Code.rotated_surface`, `Code.check_wf`,
-the existing serializer and code tests. With a genuine `k=2` declaration,
-`Code_layout.place` already maps wire `w` to block `w/2` and logical index
-`w mod 2`, including a final partial block. The unchanged parameterized source
-can use that family while private synthesis ancillas retain the existing
-single-logical surface family. No new program syntax or missing machine value
-is needed to implement and test that structural mapping.
+The constructor is `Code.two_qubit_surface`, beside the unchanged
+`Code.rotated_surface`. It reuses signed Pauli rows and the existing declaration
+printer/parser. Data vertex `(x,y)` is numbered `2*d*y+x`, with coordinates
+growing right/down. Our logical pair 0 uses X on the top-right boundary and Z
+on the top-left; pair 1 uses X on the bottom-right and Z on the bottom-left.
+Left vertical X equals X0*X1 modulo signed stabilizers, and right vertical Z
+equals Z0*Z1. The explicit labels, including this coordinate convention, are
+checked; no disconnected one-qubit patch or small regression code is substituted.
 
-Full fast-block execution additionally requires the actual measurement-ancilla
-region and a local extraction schedule. Reuse `Local_plan` reservation/result
-bindings and `SPart`/`SSystem` surgery machinery. Generic surgery generation and
-capacity-based routing do not establish the paper's planar geometry or its
-arbitrary-Pauli timing. This construction, complete frame elimination and the
-missing instance/service inputs remain separate obligations. The missing
-original trace prevents identifying the authored run with the published sample;
-it does not prevent implementing the public patch construction. This is a
-concrete next step, not an implemented packing result. Completion remains
-**37.5% (3/8), change 0 percentage points**.
+At d=13, 338 counts **data qubits**. The 336 check rows, extraction ancillas,
+routing space and measurement corridor are distinct resource quantities.
+The declaration alone does not establish the paper's two-tile physical capacity
+or its one-logical-step arbitrary-Pauli measurement schedule.
+
+[TwoQubitSurface13.layout](TwoQubitSurface13.layout) maps the unchanged source's
+`q:ctrl+1` data register to this family. Existing `Code_layout.place` maps wire
+`w` to block `w/2` and logical index `w%2`, allowing a final partial block.
+This is a logical packing declaration, not a spatial fast-block layout.
+The ordinary `--code surface --distance 13` option continues to select the
+single-logical family for private synthesis ancillas. No new program syntax,
+registry default, source parameter or machine-service value is introduced.
+
+The existing `general_code` suite passes its 44 controls and 42 added checks:
+actual d3/d5/d13 rank and logical algebra, exact Figure-37 d5 boundary supports,
+signed boundary products, serializer/parser equality and malformed-boundary,
+wrong-logical, unsupported-distance and overflow refusals. Independent review
+finds no blocker. The test-only build takes 32.2334787 seconds; the suite and
+catalog export exit normally in 1.3441678 monitored wall seconds. These run
+concurrently with the frozen Pinnacle compiler, so timings are diagnostic.
+The production driver is not rebuilt by this constructor/test change.
+
+Reproduce the catalog with the existing test/export entry point:
+
+```text
+compiler/_build_audit_fullstack_20261018/default/test/general_code.exe --export-two-qubit-surface 13 FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.codes
+```
+
+The installed catalog is copied byte-for-byte from that OCaml export in
+`compiler/_scratch/audit-continuation-20261017/LitinskiTwoQubit13.codes`:
+11,983 bytes, SHA256 `08d5d3577d5c05d79238e93b588230dba7a1c22e948d756d5f3b876d5d60d7be`.
+The authored layout SHA256 is
+`f928a8352ac996561038f5b8798bc1b608aafd4c8ac91de16d11e9016e656135`.
+`LitinskiTwoQubitTests.run.json`, stdout/stderr logs and
+`LitinskiTwoQubitBuild.log` retain exact commands and source/binary fingerprints.
+The current full-source compiler attempt and remaining boundaries are recorded
+in [Validation.md](../../Reports/Validation.md).
+
+Full fast-block execution still needs the connected measurement-ancilla region
+and a local extraction schedule, complete PSSPC frame elimination, the original
+instance parameters/trace and machine services. Reuse `Local_plan` and the
+existing `SPart`/`SSystem` machinery for those protocols. Generic surgery and
+capacity-based routing alone do not establish planar geometry or paper timing.
+Completion remains **37.5% (3/8), change 0 percentage points**.

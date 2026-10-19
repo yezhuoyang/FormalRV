@@ -283,6 +283,46 @@ let rotated_surface (d : int) : block =
   ; log_z = [ uniform (PZ) (List.init d (fun c -> ridx 0 c)) ]
   ; phases = [] }
 
+(* Litinski, arXiv:1808.02892v3, Appendix A Figure 37: the six-boundary
+   two-qubit patch, using the shown width 2d rather than the optional 2d-1.
+   Coordinates grow right/down from the top-left data vertex. Bright faces
+   are Z and dark faces X. This is a different geometry and orientation from
+   the authority-bound [rotated_surface] constructor above.
+
+   The chosen basis is X1 top-right, Z1 top-left, X2 bottom-right, Z2
+   bottom-left. Left vertical X represents X1 X2, right vertical Z represents
+   Z1 Z2. Thus the six labels follow the paper's order counterclockwise in
+   these coordinates. [d] is the paper's distance parameter; [check_wf]
+   validates the stabilizer algebra, not a minimum-distance computation. *)
+let two_qubit_surface (d : int) : block =
+  if d < 3 || d mod 2 = 0 then
+    invalid_arg "two-qubit surface patch requires odd distance at least three";
+  let width = Gexpr.checked_mul 2 d in
+  let n = Gexpr.checked_mul width d in
+  let at x y = y * width + x in
+  let interiors = List.concat (List.init (d - 1) (fun y ->
+    List.init (width - 1) (fun x ->
+      uniform (if (x + y) mod 2 = 0 then PZ else PX)
+        [at x y; at (x + 1) y; at x (y + 1); at (x + 1) (y + 1)]))) in
+  let pairs kind start dx dy = List.init ((d - 1) / 2) (fun i ->
+    let x,y = start i in
+    uniform kind [at x y; at (x + dx) (y + dy)]) in
+  let boundaries =
+    pairs PX (fun i -> 2 * i, 0) 1 0
+    @ pairs PZ (fun i -> d + 2 * i, 0) 1 0
+    @ pairs PX (fun i -> 1 + 2 * i, d - 1) 1 0
+    @ pairs PZ (fun i -> d + 1 + 2 * i, d - 1) 1 0
+    @ pairs PZ (fun i -> 0, 1 + 2 * i) 0 1
+    @ pairs PX (fun i -> width - 1, 2 * i) 0 1 in
+  let xs,zs = List.partition (fun row -> uniform_kind row = Some PX)
+      (interiors @ boundaries) in
+  { name = "SurfaceTwoQubit"; n; k = 2; d; stabs = xs @ zs
+  ; log_x = [uniform PX (List.init (d + 1) (fun x -> at (d - 1 + x) 0));
+             uniform PX (List.init d (fun x -> at (d + x) (d - 1)))]
+  ; log_z = [uniform PZ (List.init d (fun x -> at x 0));
+             uniform PZ (List.init (d + 1) (fun x -> at x (d - 1)))]
+  ; phases = [] }
+
 (* ── §3.  A6c — the declared code is CHECKED, not assumed. ───────────────── *)
 
 type wf_report = { wf_ok : bool; wf_notes : string list }
