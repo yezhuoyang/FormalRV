@@ -17,21 +17,27 @@ callers and fixture machines. Their complete receipts are in the
 | `mzDescending` | Fourteen GB254 residue protocols, 3,962 extraction rows, 42 decode-band readiness obligations and 101 allocation separations; VM bounds 819 qubits and 8,841,400 ns | Complete parsed symbolic helper loop, source stores and measured resets; explicit fixture caller, test machine and `maintenance none` |
 | `cxCascade` | Three sparse singleton readouts share one 283-row extraction unit; VM bounds 1,073 qubits and 8,508,500 ns | Actual helper at a two-trip/two-block caller; three joint measurements remain canonical, with the source commutation obligation; test `factory_y` and `maintenance none` |
 | Preceding logical source | Historical single-family QEC diagnostic: 942 native sites, 889 serial merges, 54 gadgets, 56 declarations and 53,966,266 bytes | Parser readback and surgery admission, with 580 layout obligations; no complete System/VM result |
-| Corrected installed logical source | Single-family GB254 QEC generation/readback: 55,347,652 bytes, 1,014 native sites and 955 serial merges | 668 layout obligations; latest three complete inference rounds retain 6/6 required Jones bank bounds. No complete banked QEC/System/VM result |
+| Corrected installed logical source | Single-family GB254 QEC generation/readback: 55,347,652 bytes, 1,014 native sites and 955 serial merges | 668 layout obligations; latest two banked inference attempts each retain 6/6 required Jones bounds in all three rounds, and the first full selection pass completes. No complete banked QEC/System/VM result |
 | Historical opt-in PBC variant (preceding source) | Complete 6,604,678-byte logical stage; 84,154,159-byte QEC passes parser readback and surgery admission, 53 gadgets/56 declarations | One data family; 1,089 static native sites, 1,034 serial merges and 588 layout obligations. Full frame elimination, synthesis error budget, bank assignment and physical packing remain open |
 
 Component VM runs require contracts and full resource validation, and return
 zero record/routing diagnostics. Their times and qubit counts are fixture
 bounds. They do not estimate the paper's hardware costs. Static QEC counts
-are not executed RSA operation counts. The latest banked retry, launched from
-`69ad040a` with the exact floor-constant fix in `be0f7845`, completes three
-inference rounds with all six required generic Jones Processing bounds.
-Final whole-program placement passes, followed by 36 completed gadget selections.
-The run reaches its 3,600-second wall limit during `pnForwardStep` selection
-(3,602.1542206 seconds elapsed). No banked QEC artifact is emitted, so no paper
-System/VM result is established. The validation report preserves
-the preceding 5/6 intentional stop separately from this new inference result
-and from the successful single-family diagnostics.
+are not executed RSA operation counts. The latest banked run, launched from
+`71715a66` with `--closed-program`, completes its first whole-program placement
+and full gadget-selection pass (4,592.609 CPU seconds). Its 0.657-CPU-second
+resolve/allocation attempt triggers source-record retention; it is not an
+admission result. Both inference attempts complete three rounds with all six
+required generic Jones Processing bounds. The assistant stops the repeated
+placement after 7,723.1832741 seconds elapsed, before the original 10,800-second
+or 4-GiB caps. Peak private memory is 3,143,118,848 bytes. No QEC artifact or
+natural compiler refusal is produced, and no paper System/VM result follows.
+Compile-local reuse of completed selection is installed in `05a15d4c`; the
+two focused OCaml suites pass. A new production run remains necessary; no
+production speedup or new artifact is claimed. The validation report and
+`PinnacleClosedBanked254` receipt preserve the exact terminal state, separately
+from the historical 3,600-second selection cap and successful single-family
+diagnostics. Overall completion remains **37.5% (3/8), change 0 points**.
 
 Native lowering selects the checked graph protocol before forming loop frames,
 call summaries and result bindings. It reserves syndrome, outcome and split

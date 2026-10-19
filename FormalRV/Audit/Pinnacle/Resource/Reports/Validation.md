@@ -43,13 +43,13 @@ the audit while leaving this coarse percentage unchanged.
 
 | Requirement | Evidence and remaining boundary |
 |---|---|
-| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. All three latest production inference rounds retain all six required generic Jones Processing bounds; final bank admission remains incomplete. |
+| Parameterized algorithm and addresses | The authored source and whole logical stage use existing syntax. Both latest production inference attempts complete three rounds with all six required generic Jones Processing bounds. The first complete selection pass finishes; final bank admission remains incomplete. |
 | Paper code families and physical measurements | The actual GB families, checked single-slot protocols and two-slot seed-catalog algebra are represented. Two-slot production matching, cycle-complete admission and System lowering remain unimplemented. |
 | Contracts across stages | Readable requirements are carried; the reported rich-predicate projection gaps remain. Successful parsing does not establish complete contract transport. |
 | Whole architecture and resources | A complete paper layout, shared engine, maintained memory and machine services are not established. Existing helper fixtures do not demonstrate that every paper feature can yet pass the full compiler/VM chain. |
 
 No new syntax has been required for the implemented pieces. The measured
-compiler costs and selection timeout are scalability problems; they do not
+compiler costs and repeated preparation are scalability problems; they do not
 establish that the entire paper is expressible and admitted. Completing milestone 4, then the
 concrete input and contract obligations in milestone 5, remains the next test.
 
@@ -82,13 +82,70 @@ The driver/harness build passes in 10.6493804 seconds. A small existing
 finds no blocker; the repository duplication guard passes in 22.9 seconds.
 Receipts use `ClosedProgram*` in the existing audit scratch directory.
 
-The next actual banked run uses the same source, layout, code catalog and
-options plus `--closed-program`. Its wall ceiling is 10,800 seconds and its
-memory ceiling remains 4 GiB: the existing record-retention mechanism may need
-another placement/selection pass. This is a run budget, not an expected finish
-time or an admitted artifact. Completion remains **37.5% (3/8), change 0 points**.
+### Current closed-program run: selection complete, retention retry interrupted (19 October 2026)
 
-### Current production run after exact floor constants (19 October 2026)
+The actual banked compiler run from **`71715a66`**, with the closed-program
+implementation in `9487074f`, completes its first whole-program placement in
+566.469 CPU seconds and its first complete gadget-selection pass in
+**4,592.609 CPU seconds**. The following resolve/allocation attempt ends after
+0.657 CPU seconds and triggers the existing retained-source-register retry.
+That timing marker does **not** establish successful allocation or admission;
+the exact requested source register is not logged.
+
+Both inference attempts complete all three rounds. Every round retains all
+**6/6 required generic Jones Processing bounds**: 15 candidates, six refused
+Memory upper bounds and nine retained Processing facts, including the three
+lower and three strict upper bounds. Complete inference takes 499.125 and
+509.875 CPU seconds. The second final-placement attempt is interrupted at
+`jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1`, before a second selection pass.
+
+The assistant deliberately stops the run to avoid repeating the completed
+preparation while a narrow reuse change is being implemented and tested.
+The supervisor records **7,723.1832741 seconds** elapsed, **7,611.453125 CPU
+seconds**, peak private memory **3,143,118,848 bytes** and peak working set
+**3,124,076,544 bytes**. The original 10,800-second and 4-GiB limits remain
+unchanged and neither is reached. This is an assistant-directed early stop,
+not a user stop, natural compiler refusal or cap event. There is **no QEC
+artifact**, driver readback/admission result, System schedule or VM result.
+
+`PinnacleClosedBanked254.run.json`, `.stop.json`, `.stdout.log` and `.trace.log`
+in `compiler/_scratch/audit-continuation-20261017/` retain the exact command,
+phase measurements and input fingerprints; [DirectCompiler.log](DirectCompiler.log)
+records the durable reproduction receipt. The executable SHA256 remains
+`4237b33323901faa428dd3b113a0341ceaadd16b3d7a65c5c6fb4d8271f443b8`.
+The proposed reuse keeps selected instructions and layout obligations across
+one compilation's source-retention retries, while resolution, allocation and downstream checks
+still run. No production speedup or new artifact is established by that work.
+Concurrent documentation compilation and read-only work are disclosed in the
+receipt; timings are diagnostic. Completion remains **37.5% (3/8), change 0 points**.
+
+### Reuse prepared selection during record-retention retries (19 October 2026)
+
+`Lower_passes` now reuses a successful layout preparation and raw selected
+instructions within one public compilation. Each retry restores its original
+layout-obligation baseline and reruns optional passes, resolution, allocation
+and assembly with fresh allocation state. Failed preparation is never cached;
+source-record demand and fresh-name counters retain their existing behavior.
+The non-layout path is unchanged. No new program-language syntax is introduced.
+
+The driver and two existing regression targets build in **16.8436238 seconds**.
+The multi-code suite passes in **1.0679502 seconds**, including exact cached/
+uncached output and result ledgers, both C/M source-register retries, symbolic
+layout obligations, final refusals, subsequent invocations and ordinary calls.
+The reset-read suite passes in **2.573233 seconds**, including both Hadamard
+orientations under a layout and exact Chain/R1 output. Its initial added
+comparison used a symbolic wire unsupported by R1's layout path; the fixture
+now instantiates its sole actual wire (`i=2`) in both backends. Existing symbolic
+checks remain unchanged. The corrected test build takes 26.7701859 seconds.
+
+Independent review finds no production correctness blocker. The required
+repository duplication guard passes before definitions (27.3 seconds) and
+before commit (21.0 seconds). Focused tests establish preserved regression
+behavior, not a full-paper resource result or measured production speedup.
+The next production run uses the same canonical inputs and options with the
+original 10,800-second / 4-GiB budget. Completion remains **37.5% (3/8), delta 0**.
+
+### Historical production run after exact floor constants (19 October 2026)
 
 The whole-source banked compiler launched from **`69ad040a`**, using the
 floor-constant fix in `be0f7845`, completes all three inference rounds. Each
