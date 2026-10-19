@@ -260,3 +260,34 @@ distinct families. Slot order is not evidence of physical adjacency; do not
 invent placement by adding 254 to a base or transfer the two-Processing test
 machine's claim to Memory/Processing. This extension supplies neither missing
 paper timings nor a full-program architecture or VM result.
+
+### Concrete pending implementation (19 October 2026)
+
+Two scratch patches make the proposal reviewable. They are **unapplied,
+unbuilt and untested**, and are not part of the running compiler or an audit
+result. Both preserve the existing program syntax. Shared-file coordination
+remains pending under the ownership rule in `AGENTS.md`.
+
+| Pending patch in `compiler/_scratch/audit-continuation-20261017/` | SHA256 | Proposed scope |
+|---|---|---|
+| `PinnacleGraphPair.pending.patch` | `3b0eb061f7f38f18cd36871f4d6ca295cab3e5c140e5dc7fc15489a541af3a39` | Move the existing tensor construction to `compiler/lib/inputs/code.ml` and reuse it from `pinnacle_pauli.ml`; extend `qec_surgery_certificate.ml`, the window section of `sysc_expand.ml`, and the existing `staged_surgery_window.ml` tests. |
+| `PinnacleTwoSlotSelection.pending.patch` | `c11a1142a965c749128b78f0b8e17c25e41c62a01006a300ec67645f997d422a` | Extend `surgery_windows_pass.ml` and the existing `pinnacle_pauli_cases.ml` harness with exact ordered two-slot catalog selection before allocation. |
+
+The graph proposal preserves two physical slots, checks the combined graph
+through the existing algebra, and extracts all global cycle checks. One joint
+decoder consumes the syndrome history and edge records before one physical
+recovery. The selector reserves the complete bands before allocation and
+retains source/private outcome bindings and port relocation. Activation requires
+an explicit catalog covering every requested product and residue; the current
+default catalog does not acquire those entries automatically.
+
+Independent static review found no blocking issue. Proposed tests reuse the
+existing System fixtures and actual GB254 catalog harness: row counts and
+strides, recovery, both lowering paths, private/retained outcomes, complete
+residue coverage, and malformed or ambiguous inputs. The new two-factor
+dispatch control compares the existing presence-loop bodies with the proposed
+finite dispatch; it is only a P2 control, not a whole-System result. These tests
+still need execution after coordination and release of the production-run
+build freeze. Three-slot products, physical placement and missing hardware
+services remain outside this proposal. Completion remains **37.5% (3/8),
+change 0 percentage points**.
