@@ -250,6 +250,24 @@ theorem cmpRevC_xcov (Ly : CmpLay dim xB cB nL r0) {j r w : Nat} (h1 : 1 ≤ j) 
           (XCov_skip dim _)) (XCov_useq dim _ _ _ hT
             (XCov_CNOT dim _ _ _ hw (by omega) (by omega) (by omega) hwc' hwx))))))
 
+/-- ★ the comparator does not see an `X` on a wire off its register, carries and records -/
+theorem cmp_xcov (Ly : CmpLay dim xB cB nL r0) {w : Nat} (hw : w < dim)
+    (hwx : w < xB ∨ xB + nL ≤ w) (hwc : w < cB ∨ cB + nL ≤ w) (hwr : w < r0 ∨ r0 + (nL - 1) ≤ w) :
+    XCov dim w (cmpCom (dim := dim) xB cB nL Kb r0) := by
+  cmp_facts Ly
+  have hI : XCov dim w (cmpInitC (dim := dim) xB cB Kb) := by
+    unfold cmpInitC; split
+    · exact XCov_CNOT dim _ _ _ hw (by omega) (by omega) (by omega) (by omega) (by omega)
+    · exact XCov_skip dim _
+  refine XCov_useq dim _ _ _ hI (XCov_useq dim _ _ _ (FormalRV.QParamSpec.Hoare.XCov_comAsc _ _
+    (fun k hk ↦ XCov_fwdCell (by omega) hw (by omega) (by omega) (by omega) (by omega) ?_ (by omega)
+      (by omega) (by omega))) (XCov_useq dim _ _ _ (FormalRV.QParamSpec.Hoare.XCov_Rz _ (by omega))
+    (XCov_useq dim _ _ _ (FormalRV.QParamSpec.Hoare.XCov_comAsc _ _ (fun k hk ↦
+      cmpRevC_xcov Ly (by omega) (by omega) hw (by omega) (by omega) (by omega) (by omega))) hI)))
+  unfold constTog; split
+  · exact XCov_X dim _ _ (by omega)
+  · exact XCov_skip dim _
+
 /-- the comparator's sign on a label: `−1` when the register plus `Kb` carries out -/
 noncomputable def cmpSign (xB nL Kb : Nat) (F : Nat → Bool) : ℂ :=
   rzPhase (-Real.pi) (cin xB nL (fun _ ↦ Kb) F nL)

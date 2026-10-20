@@ -40,6 +40,11 @@ theorem XCov_czCom {w x y : Nat} (hw : w < dim) (hx : x < dim) (hy : y < dim) (h
   exact ((((hR _ y (Ne.symm hwy)).mul_left hC).mul_left (hR _ y (Ne.symm hwy))).mul_left
     hC).mul_left (hR _ x (Ne.symm hwx))
 
+/-- an `Rz` does not see an `X` on another wire -/
+theorem XCov_Rz {w q : Nat} (θ : ℝ) (hwq : w ≠ q) :
+    XCov dim w (Com.embedU (BaseUCom.Rz θ q) : BaseCom dim) :=
+  XCov_embedU dim w _ (uc_eval_app1_comm dim q w _ (Ne.symm hwq) σx)
+
 /-- a measured copy `q ↦ r` does not see an `X` on another wire -/
 theorem XCov_writeCell {w q r : Nat} (hwq : w ≠ q) (hwr : w ≠ r) :
     XCov dim w (writeCell dim q r) :=

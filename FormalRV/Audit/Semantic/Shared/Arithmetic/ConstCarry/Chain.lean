@@ -167,6 +167,21 @@ theorem fwdCell_pair (hT : TogPair cB nC A T) {i : Nat} (h1 : 1 ≤ i) (hiC : i 
     embedU_CNOT_pair dim _ _ (by omega) hc (by omega), one_smul]
   rfl
 
+/-- a forward cell does not see an `X` on a wire it does not touch -/
+theorem XCov_fwdCell {i w : Nat} (h1 : 1 ≤ i) (hw : w < dim) (hz : zB + i < dim) (hc : cB + i < dim)
+    (hne1 : cB + i - 1 ≠ zB + i) (hne2 : zB + i ≠ cB + i) (hTw : FormalRV.Examples.Lookup.SegCohGeneric.XCov dim w (T i))
+    (hwz : w ≠ zB + i) (hwc : w ≠ cB + i) (hwc' : w ≠ cB + i - 1) :
+    FormalRV.Examples.Lookup.SegCohGeneric.XCov dim w (fwdCell zB cB T i) :=
+  FormalRV.Examples.Lookup.SegCohGeneric.XCov_useq dim w _ _
+    (FormalRV.Examples.Lookup.SegCohGeneric.XCov_CNOT dim w _ _ hw (by omega) hz hne1 hwc' hwz)
+    (FormalRV.Examples.Lookup.SegCohGeneric.XCov_useq dim w _ _ hTw
+      (FormalRV.Examples.Lookup.SegCohGeneric.XCov_useq dim w _ _
+        (FormalRV.Examples.Lookup.SegCohGeneric.XCov_CCX dim w _ _ _ hw (by omega) hz hc hne1
+          (by omega) hne2 hwc' hwz hwc)
+        (FormalRV.Examples.Lookup.SegCohGeneric.XCov_useq dim w _ _ hTw
+          (FormalRV.Examples.Lookup.SegCohGeneric.XCov_CNOT dim w _ _ hw (by omega) hc (by omega) hwc'
+            hwc))))
+
 /-- ★★ **The forward sweep**: on labels whose carries are clear, its `n` cells after the first
 carry leave the first `n + 1` carries -/
 theorem fwd_sweep (hT : TogPair cB nC A T) (hA : Local zB cB nL nC A)
