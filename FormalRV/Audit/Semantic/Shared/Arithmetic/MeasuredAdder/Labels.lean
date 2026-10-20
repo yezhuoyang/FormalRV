@@ -115,6 +115,13 @@ theorem upd_off {w : Nat} (ha : w < aB ∨ aB + n ≤ w) (hb : w < bB ∨ bB + L
   simp only [regLab, update]
   split_ifs <;> first | rfl | (exfalso; omega)
 
+/-- a label is its own registers over itself -/
+theorem regLab_self (F : Nat → Bool) :
+    regLab aB bB cB n L F (fun i ↦ F (aB + i)) (fun j ↦ F (bB + j)) (fun j ↦ F (cB + j)) = F := by
+  funext w
+  simp only [regLab]
+  split_ifs <;> first | rfl | (congr 1; omega)
+
 /-- a label reads its registers only below their widths -/
 theorem regLab_congr {a' b' c' : Nat → Bool} (ha : ∀ i, i < n → a i = a' i)
     (hb : ∀ j, j < L → b j = b' j) (hc : ∀ j, j < L - 1 → c j = c' j) :

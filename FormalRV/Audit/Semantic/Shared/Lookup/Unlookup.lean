@@ -2,6 +2,7 @@ import FormalRV.Audit.Semantic.Shared.Lookup.FlatQROM
 import FormalRV.Audit.Semantic.Shared.Lookup.PhaseLeaf
 import FormalRV.Audit.Semantic.Shared.Lookup.UnaryReg
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.ParityRelease
+import FormalRV.QParamSpec.Basis.MxLCFold
 
 /-!
 # The measured unlookup with a unary phase lookup
@@ -23,11 +24,12 @@ namespace FormalRV.Audit.Shared.UnaryQROM
 open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.ParityGridPair (ind)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_add mix_smul mix_xConj XCov XCov_X cEval_mix)
+open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_add mix_smul mix_xConj XCov XCov_X XCov_useq
+  XCov_CNOT XCov_CCX cEval_mix)
 open FormalRV.Examples.Lookup.ListDriver (xConj xConj_smul)
 open FormalRV.QParamSpec.Hoare (XCov_comAsc)
 open FormalRV.QParam.ExE (comAsc)
-open GEWordContract (relLoop0 relLoopParL_pair recs)
+open GEWordContract (relLoop0 relLoopParL_pair recs relCell0 relCell0_xcov)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (phAct phAct_off)
 
 /-! ## The phase on a one-hot register -/
@@ -304,9 +306,60 @@ theorem unlookup_pair (Gm : UnlGeom (dim := dim) W cbm aB L uB aw anc msb D rec 
     (fun i _ j hj a b ↦ unlBit_upd (Pg.rec_addr j hj) i a b) f g (uClean_phAct Pg hfC)
     (uClean_phAct Pg hgC) hfv hgv hfr hgr
 
+/-- ★ the unlookup does not see an `X` on a wire it never touches -/
+theorem unlookup_xcov (Gm : UnlGeom (dim := dim) W cbm aB L uB aw anc msb D rec cbd) {w : Nat}
+    (hw : w < dim)
+    (hwa : AddrOff aB L uB aw msb D w) (hwc : CleanOff L uB anc D rec cbd w)
+    (hwd : w < cbd ∨ cbd + 2 ^ L ≤ w) (hwp : ∀ i, i < W → w ≠ pos i ∧ w ≠ cbm + i) :
+    XCov dim w (unlookupCom (dim := dim) pos W cbm aB L uB aw anc msb D rec cbd v) := by
+  have ⟨ha, hu, hr, hau, har, hur⟩ := Gm.ug
+  have h1 : 1 ≤ 2 ^ L := Nat.one_le_two_pow
+  obtain ⟨hwaa, hwau, hwaw, hwam⟩ := hwa
+  have hTw : ¬ phaseTgt W cbm uB (2 ^ L) w := by
+    rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
+    · exact (hwp (w - cbm) (by omega)).2 (by omega)
+    · omega
+  -- the measurement loop
+  have hM : XCov dim w (relLoop0 pos cbm W : BaseCom dim) := by
+    unfold relLoop0
+    rw [← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
+    exact XCov_comAsc _ W (fun i hi ↦ relCell0_xcov (hwp i hi).1 (hwp i hi).2)
+  -- the encoding
+  have hI : XCov dim w (unaryInitCom (dim := dim) aB uB L) := by
+    refine XCov_useq dim w _ _ (XCov_X dim w uB (by omega))
+      (XCov_comAsc _ L (fun j hj ↦ XCov_comAsc _ _ (fun p hp ↦ ?_)))
+    have hpL : p + 2 ^ j < 2 ^ L := by
+      have := Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) (show j + 1 ≤ L by omega)
+      rw [pow_succ] at this; omega
+    exact XCov_useq dim w _ _ (XCov_CCX dim w _ _ _ hw (by omega) (by omega) (by omega)
+      (by omega) (by omega) (by omega) (by omega) (by omega) (by omega))
+      (XCov_CNOT dim w _ _ hw (by omega) (by omega) (by omega) (by omega) (by omega))
+  -- the sweep, through the split lookup it equals
+  have hS : XCov dim w (flatCom aw anc msb D (phaseLeaf (dim := dim) (unlMask L v) W cbm uB (2 ^ L))
+      rec) := by
+    have hsplit : XCov dim w (splitCom aw anc (phaseLeaf (dim := dim) (unlMask L v) W cbm uB (2 ^ L))
+        (flatRecOf D rec) D msb 0) := by
+      have hleafX : ∀ c b u, c < dim → ¬ phaseTgt W cbm uB (2 ^ L) c → u < dim →
+          ¬ phaseTgt W cbm uB (2 ^ L) u → u ≠ c →
+          XCov dim u (phaseLeaf (dim := dim) (unlMask L v) W cbm uB (2 ^ L) c b) :=
+        fun c b u hc hct hu' hut huc ↦ phaseLeaf_xcov hc hct hu hu' hut huc
+      have hi : ∀ i, i < D → w ≠ aw i ∧ w ≠ anc + i := fun i hi ↦ ⟨hwaw i hi, hwc.2.1 i hi⟩
+      exact XCov_useq dim w _ _
+        (qrom_xcov aw anc _ (flatRecOf D rec) _ hleafX D msb (2 ^ D) 0 w Gm.q1 hw hTw hwam
+          (fun h ↦ hwc.2.2.1 (List.mem_append_left _ h)) hi)
+        (XCov_useq dim w _ _ (XCov_X dim w msb hwam) (XCov_useq dim w _ _
+          (qrom_xcov aw anc _ (flatRecOf D rec) _ hleafX D msb 0 (0 + 2 ^ D - 1) w Gm.q2 hw hTw hwam
+            (fun h ↦ hwc.2.2.1 (List.mem_append_right _ h)) hi) (XCov_X dim w msb hwam)))
+    intro ρ
+    rw [flat_eq_split aw anc msb D _ rec 0, flat_eq_split aw anc msb D _ rec 0]
+    exact hsplit ρ
+  exact XCov_useq dim w _ _ hM (XCov_useq dim w _ _ hI (XCov_useq dim w _ _ hS
+    (unaryDeinit_xcov Gm.ug hw hwaa hwau hwd)))
+
 end Unlookup
 
 #verify_clean unlPhase_pair
 #verify_clean unlookup_pair
+#verify_clean unlookup_xcov
 
 end FormalRV.Audit.Shared.UnaryQROM

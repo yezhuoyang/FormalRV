@@ -29,7 +29,7 @@ open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair XCov_czCom XCov_writeCell
   XCov_comAsc)
 open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_append mix_smul XCov XCov_useq
-  XCov_meas XCov_skip XCov_H XCov_X XCov_CNOT cEval_mix)
+  XCov_meas XCov_skip XCov_H XCov_X XCov_CNOT XCov_CCX cEval_mix)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA)
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.QParamSpec.BasisCZ (czCom czUCom)
@@ -561,6 +561,23 @@ end Reverse
 #verify_clean revInt_pair
 #verify_clean revFirst_pair
 
+/-! ## §10 The adder on any labels -/
+
+section Words
+
+variable (aB bB cB n L : Nat)
+
+/-- the addend and the target a label holds, as words -/
+abbrev addendOf (F : Nat → Bool) : Nat := FormalRV.QParamSpec.BasisRail.bitWord (fun i ↦ F (aB + i)) n
+abbrev targetOf (F : Nat → Bool) : Nat := FormalRV.QParamSpec.BasisRail.bitWord (fun j ↦ F (bB + j)) L
+
+/-- the adder's output on a label: the target the sum's low `L` bits, the carries clear -/
+def addOut (F : Nat → Bool) : Nat → Bool :=
+  regLab aB bB cB n L F (fun i ↦ F (aB + i)) (addendOf aB n F + targetOf bB L F).testBit
+    (fun _ ↦ false)
+
+end Words
+
 /-! ## §9 The reverse sweep, and the whole adder -/
 
 section Whole
@@ -691,9 +708,82 @@ theorem adder_pair (hX : X < 2 ^ n) (hX' : X' < 2 ^ n)
     have ho := rec_off lay (k := k) (by omega)
     exact cas_xcov lay ho.1 ho.2
 
+
+/-- ★ the adder does not see an `X` on a wire off its registers and its records -/
+theorem adder_xcov {w : Nat} (hw : w < dim) (hwo : OffRegs aB bB cB n L w)
+    (hwr : ∀ k, k < L - 1 → w ≠ r0 + k) : XCov dim w (adderCom dim aB bB cB n L r0) := by
+  have hs := lay.sep
+  lay_facts lay
+  obtain ⟨hwa, hwb, hwc⟩ := hwo
+  have hcell : ∀ k, k < n - 1 → XCov dim w (fwdCell dim aB bB cB k) := fun k hk ↦ by
+    unfold fwdCell
+    split
+    · exact XCov_useq dim w _ _ (XCov_CCX dim w _ _ _ hw (by omega) (by omega) (by omega)
+        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega))
+        (XCov_useq dim w _ _ (XCov_CNOT dim w _ _ hw (by omega) (by omega) (by omega) (by omega)
+          (by omega)) (XCov_useq dim w _ _ (XCov_CNOT dim w _ _ hw (by omega) (by omega)
+            (by omega) (by omega) (by omega)) (XCov_CNOT dim w _ _ hw (by omega) (by omega)
+              (by omega) (by omega) (by omega))))
+    · exact XCov_useq dim w _ _ (XCov_CCX dim w _ _ _ hw (by omega) (by omega) (by omega)
+        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega))
+        (XCov_useq dim w _ _ (XCov_CNOT dim w _ _ hw (by omega) (by omega) (by omega) (by omega)
+          (by omega)) (XCov_CNOT dim w _ _ hw (by omega) (by omega) (by omega) (by omega)
+            (by omega)))
+  have hfwd : XCov dim w (fwdCom dim aB bB cB n) := by
+    refine XCov_useq dim w _ _ (XCov_comAsc _ _ hcell) ?_
+    unfold fwdLast
+    rw [if_pos (by omega)]
+    exact XCov_useq dim w _ _ (XCov_CCX dim w _ _ _ hw (by omega) (by omega) (by omega)
+      (by omega) (by omega) (by omega) (by omega) (by omega) (by omega))
+      (XCov_CNOT dim w _ _ hw (by omega) (by omega) (by omega) (by omega) (by omega))
+  have htail : XCov dim w (tailCom dim bB cB n L r0) := by
+    refine XCov_useq dim w _ _ (XCov_comAsc _ _ (fun k hk ↦ ?_)) (XCov_useq dim w _ _
+      (XCov_CNOT dim w _ _ hw (by omega) (by omega) (by omega) (by omega) (by omega))
+      (XCov_comAsc _ _ (fun k hk ↦ tailRel_xcov lay (by omega) hw ⟨hwa, hwb, hwc⟩
+        (hwr k (by omega)))))
+    exact XCov_useq dim w _ _ (XCov_CNOT dim w _ _ hw (by omega) (by omega) (by omega) (by omega)
+      (by omega)) (XCov_useq dim w _ _ (XCov_CCX dim w _ _ _ hw (by omega) (by omega) (by omega)
+        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega))
+        (XCov_CNOT dim w _ _ hw (by omega) (by omega) (by omega) (by omega) (by omega)))
+  exact XCov_useq dim w _ _ hfwd (XCov_useq dim w _ _ htail (XCov_useq dim w _ _
+    (cas_xcov lay hw ⟨hwa, hwb, hwc⟩) (revCom_xcov lay hw ⟨hwa, hwb, hwc⟩
+      (fun k hk ↦ by have := hwr (L - 1 - n + k) (by omega); omega))))
+
+omit lay in
+theorem regLab_words (F : Nat → Bool) (hc : ∀ j, j < L - 1 → F (cB + j) = false) :
+    regLab aB bB cB n L F (addendOf aB n F).testBit (targetOf bB L F).testBit (fun _ ↦ false) = F := by
+  conv_rhs => rw [← regLab_self (aB := aB) (bB := bB) (cB := cB) (n := n) (L := L) F]
+  exact regLab_congr (fun i hi ↦ FormalRV.QParamSpec.BasisRail.testBit_bitWord _ n i hi)
+    (fun j hj ↦ FormalRV.QParamSpec.BasisRail.testBit_bitWord _ L j hj) (fun j hj ↦ (hc j hj).symm)
+
+/-- ★★★ **the measured adder on any pair of labels** with clear carries and records -/
+theorem adder_label_pair (hfc : ∀ j, j < L - 1 → f (cB + j) = false)
+    (hgc : ∀ j, j < L - 1 → g (cB + j) = false)
+    (hfr : ∀ k, k < L - 1 → f (r0 + k) = false) (hgr : ∀ k, k < L - 1 → g (r0 + k) = false) :
+    c_eval (adderCom dim aB bB cB n L r0) (outerOf dim f g) =
+      (1 / 2 : ℂ) ^ (L - 1) • mix dim (recWires r0 (L - 1))
+        (outerOf dim (addOut aB bB cB n L f) (addOut aB bB cB n L g)) := by
+  have hX := FormalRV.QParamSpec.BasisRail.bitWord_lt (fun i ↦ f (aB + i)) n
+  have hX' := FormalRV.QParamSpec.BasisRail.bitWord_lt (fun i ↦ g (aB + i)) n
+  have ef := regLab_words (aB := aB) (bB := bB) (cB := cB) (n := n) (L := L) f hfc
+  have eg := regLab_words (aB := aB) (bB := bB) (cB := cB) (n := n) (L := L) g hgc
+  rw [show outerOf dim f g = outerOf dim
+      (regLab aB bB cB n L f (addendOf aB n f).testBit (targetOf bB L f).testBit (fun _ ↦ false))
+      (regLab aB bB cB n L g (addendOf aB n g).testBit (targetOf bB L g).testBit (fun _ ↦ false))
+    by rw [ef, eg], adder_pair lay f g hX hX' hfr hgr]
+  unfold addOut
+  congr 2
+  exact congrArg₂ (outerOf dim)
+    (regLab_congr (fun i hi ↦ FormalRV.QParamSpec.BasisRail.testBit_bitWord _ n i hi)
+      (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
+    (regLab_congr (fun i hi ↦ FormalRV.QParamSpec.BasisRail.testBit_bitWord _ n i hi)
+      (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
+
 end Whole
 
 #verify_clean revCom_pair
 #verify_clean adder_pair
+#verify_clean adder_label_pair
+#verify_clean adder_xcov
 
 end FormalRV.Audit.Shared.MeasAdder
