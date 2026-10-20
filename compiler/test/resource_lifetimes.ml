@@ -10,7 +10,7 @@ let rec events env shift = function
   | Skip -> []
   | Op o -> [env, shift + value env o.at, o]
   | Seq (a, b) -> events env shift a @ events env shift b
-  | Guard (_, b) -> events env shift b
+  | Guard (_, b) | GuardNot (_, b) -> events env shift b
   | ForRange (v, lo, hi, period, b) ->
       let lo = value env lo and hi = value env hi in
       List.init (max 0 (hi - lo)) (fun j ->
@@ -253,7 +253,7 @@ let rec calls env shift = function
   | Skip | Op _ -> []
   | Call (nm, args, at) -> [nm, List.map (value env) args, shift + value env at]
   | Seq (a, b) -> calls env shift a @ calls env shift b
-  | Guard (_, b) -> calls env shift b
+  | Guard (_, b) | GuardNot (_, b) -> calls env shift b
   | ForRange (v, lo, hi, period, b) ->
       let lo = value env lo and hi = value env hi in
       List.init (max 0 (hi-lo)) (fun j ->

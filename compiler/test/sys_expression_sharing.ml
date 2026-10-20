@@ -46,7 +46,7 @@ let call_trace global file =
         let start=shift+idx_eval env at in
         (name,start,idx_eval local gadget.gspan)::walk local start gadget.gbody
     | Op op->["operation",shift+idx_eval env op.at,0]
-    | Guard _->failwith "unexpected guard in call oracle" in
+    | Guard _ | GuardNot _->failwith "unexpected guard in call oracle" in
   walk global 0 file.body
 
 let () =

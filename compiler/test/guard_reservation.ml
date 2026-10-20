@@ -24,7 +24,7 @@ let allocations (file : Sys_ast.sys_file) =
         Resource_schedule.keys env (idx_eval (fun v -> List.assoc v env) n) sites
     | Sys_ast.Op _ -> []
     | Sys_ast.Seq(a,b) -> walk env a @ walk env b
-    | Sys_ast.Guard(_,b) -> walk env b
+    | Sys_ast.Guard(_,b) | Sys_ast.GuardNot(_,b) -> walk env b
     | Sys_ast.ForRange(v,lo,hi,_,b) ->
         let eval = idx_eval (fun v -> List.assoc v env) in
         let lo=eval lo and hi=eval hi in

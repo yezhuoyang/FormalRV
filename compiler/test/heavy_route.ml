@@ -68,7 +68,7 @@ let rec ops : Sys_ast.prog -> Sys_ast.op list = function
   | Sys_ast.Skip | Sys_ast.Call _ -> []
   | Sys_ast.Op o -> [ o ]
   | Sys_ast.Seq (a, b) -> ops a @ ops b
-  | Sys_ast.ForRange (_, _, _, _, b) | Sys_ast.Guard (_, b) -> ops b
+  | Sys_ast.ForRange (_, _, _, _, b) | Sys_ast.Guard (_, b) | Sys_ast.GuardNot (_, b) -> ops b
   | Sys_ast.Case (_, arms) -> List.concat_map (fun (_, b) -> ops b) arms
 (* the sizes of the round's routes, largest first *)
 let routes (out : Sys_ast.gadget) : int list =

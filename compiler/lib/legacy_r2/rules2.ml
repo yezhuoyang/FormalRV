@@ -1199,6 +1199,7 @@ let shift_clock base program =
     | Call (name,args,time) -> Call (name,args,at time)
     | Seq (a,b) -> Seq (shift a,shift b)
     | Guard (select,body) -> Guard (select,shift body)
+    | GuardNot (select,body) -> GuardNot (select,shift body)
     | Case (sel,arms) -> Case (sel,List.map (fun (k,b) -> k,shift b) arms)
     | ForRange (v,lo,hi,period,body) ->
         ForRange (v,lo,hi,period,shift body) in
@@ -3411,7 +3412,7 @@ let record_extent (g : gadget) : int =
     | Skip | Call _ -> []
     | Op o -> crec (o.writes @ o.reads @ (match o.kind with ParityRecord (_, _, _, bd, _) -> bd | _ -> []))
     | Seq (a, b) -> ends a @ ends b
-    | Guard (bs, b) -> crec bs @ ends b
+    | Guard (bs, b) | GuardNot (bs, b) -> crec bs @ ends b
     | Case (_, arms) -> List.concat_map (fun (_, b) -> ends b) arms
     | ForRange (v, lo, hi, _, b) -> List.map (fun e -> match Gexpr.bound_over ~v ~lo ~hi e with
         | Some x -> x | None -> refuse "synthesized rotation item `%s`: record end `%s` has no bound" g.gname (pp e)) (ends b) in
@@ -5319,7 +5320,7 @@ let band_use_test ?(private_extraction_frame = false) (base : site) (count : idx
     | Call _ -> true
     | Op o -> List.exists hit (o.sites @ o.consumes @ o.work)
     | Seq (a, b) -> visit a || visit b
-    | ForRange (_, _, _, _, b) | Guard (_, b) -> visit b
+    | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> visit b
     | Case (_, arms) -> List.exists (fun (_, b) -> visit b) arms in
   visit
 
@@ -5463,7 +5464,7 @@ and ports_of_body ?(formals = []) m n body =
     match p with
     | Skip -> ()
     | Seq (a, b) -> walk env shift a; walk env shift b
-    | Guard (_, b) -> walk env shift b
+    | Guard (_, b) | GuardNot (_, b) -> walk env shift b
     | Case _ -> port_fail "a case dispatch has no literal port table"
     | ForRange (v, lo, hi, per, b) ->
         let lo = lit env lo and hi = lit env hi and per = lit env per in
@@ -5560,7 +5561,7 @@ let rec magic_count (name : string) : int option =
               | Op { kind = RequestMagic _; _ } -> Some 1
               | Op _ -> Some 0
               | Seq (a, b) -> (match go a, go b with Some x, Some y -> Some (x + y) | _ -> None)
-              | Guard (_, b) -> go b
+              | Guard (_, b) | GuardNot (_, b) -> go b
               | Case (_, arms) -> List.fold_left (fun acc (_, b) -> match acc, go b with
                   | Some x, Some y -> Some (max x y) | _ -> None) (Some 0) arms
               | ForRange (_, lo, hi, _, b) ->
@@ -5584,7 +5585,7 @@ let rec magic_windows (m : machine) (name : string) : (int * int) list option =
       let rec go env shift = function
         | Skip -> ()
         | Seq (a, b) -> go env shift a; go env shift b
-        | Guard (_, b) -> go env shift b
+        | Guard (_, b) | GuardNot (_, b) -> go env shift b
         | Case _ -> raise Exit
         | ForRange (v, lo, hi, per, b) ->
             let lo = lit env lo and hi = lit env hi and per = lit env per in
@@ -5662,7 +5663,7 @@ let port_pitch (c : ctx2) (v : string) (lo : idx) (hi : idx) (b : Qec_ast.prog) 
     | Skip | Call _ -> true
     | Seq (x, y) -> only_calls x && only_calls y
     | ForRange (g, _, _, _, x) -> Qec_ast.is_guard_binder g && only_calls x
-    | Op _ | Guard _ | Case _ -> false in
+    | Op _ | Guard _ | GuardNot _ | Case _ -> false in
   let log fmt = Printf.ksprintf (fun s -> if flag "FORMALRV_PORT_PITCH_LOG" then
     Printf.eprintf "PORTPITCH %s:%s width=%d %s\n%!" !current_gadget v width s) fmt in
   match calls with
@@ -5919,6 +5920,7 @@ let rec shift_prog (d : int) (p : prog) : prog = match p with
   | Seq (a, b) -> Seq (shift_prog d a, shift_prog d b)
   | ForRange (v, lo, hi, per, b) -> ForRange (v, lo, hi, per, shift_prog d b)
   | Guard (c, b) -> Guard (c, shift_prog d b)
+  | GuardNot (c, b) -> GuardNot (c, shift_prog d b)
   | Case (sel, arms) -> Case (sel, List.map (fun (k, b) -> k, shift_prog d b) arms)
   | Call (nm, args, at) -> Call (nm, args, shift_time d at)
 
@@ -5946,7 +5948,7 @@ let list_schedule (m : machine) (n : int) (body : prog) : (prog * int) option =
       | ForRange (v, lo, hi, per, b) ->
           let lo = lit env lo and hi = lit env hi and per = lit env per in
           for i = lo to hi - 1 do walk ((v, Lit i) :: env) (shift + (i - lo) * per) b done
-      | Guard (bands, b) ->
+      | Guard (bands, b) | GuardNot (bands, b) ->
           let before = !acc in
           acc := [];
           walk env shift b;
@@ -6141,7 +6143,7 @@ let rec factory_peak_of_body (m : machine) (p : prog) : int =
     let rec go = function
       | Skip -> ()
       | Seq (x, y) -> go x; go y
-      | Guard (_, x) -> go x
+      | Guard (_, x) | GuardNot (_, x) -> go x
       | ForRange _ | Case _ -> raise Exit
       | Op o -> let a = lit o.at in lo := min !lo a; hi := max !hi (a + lit (hold_idx m o.kind))
       | Call (nm, _, at) ->
@@ -6157,7 +6159,7 @@ let rec factory_peak_of_body (m : machine) (p : prog) : int =
     when Qec_ast.is_guard_binder g && Qec_ast.is_guard_binder e ->
       max (factory_peak_of_body m x) (factory_peak_of_body m y)
   | Seq (a, b) -> cap (factory_peak_of_body m a + factory_peak_of_body m b)
-  | Guard (_, b) -> factory_peak_of_body m b
+  | Guard (_, b) | GuardNot (_, b) -> factory_peak_of_body m b
   | Case (_, arms) -> List.fold_left (fun a (_, b) -> max a (factory_peak_of_body m b)) 0 arms
   | Call (nm, _, _) -> Option.value ~default:m.factories (Hashtbl.find_opt factory_peak_tbl nm)
   | ForRange (v, lo, hi, per, b) ->
@@ -6216,7 +6218,7 @@ and prefix_of_body m n ~self body =
     | Seq (a, b) -> walk guarded a; walk guarded b
     (* Trip 0 runs first; a loop that runs no trip only lowers the bound. *)
     | ForRange (_, _, _, _, b) -> walk guarded b
-    | Guard (_, b) -> walk true b
+    | Guard (_, b) | GuardNot (_, b) -> walk true b
     | Case (_, arms) -> List.iter (fun (_, b) -> walk true b) arms
     | Op o ->
         if guarded || not (List.for_all private_site (o.sites @ o.consumes))
@@ -6238,7 +6240,7 @@ let rec has_release (p : prog) : bool =
   | Op { kind = ReleaseAncilla _; _ } -> true
   | Op _ | Skip | Call _ -> false
   | Seq (a, b) -> has_release a || has_release b
-  | ForRange (_, _, _, _, b) | Guard (_, b) -> has_release b
+  | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> has_release b
   | Case (_, arms) -> List.exists (fun (_, b) -> has_release b) arms
 
 (* Resolve emitted scalar call arguments. Physical ancilla bases cannot occur
@@ -6395,7 +6397,7 @@ let rec completion_bound m call_span = function
   | Skip -> Some (Lit 0)
   | Op o -> Some (op_end m o)
   | Call (nm, args, at) -> Option.map (fun sp -> fold (Add (at, sp))) (call_span nm args)
-  | Guard (_, b) -> completion_bound m call_span b
+  | Guard (_, b) | GuardNot (_, b) -> completion_bound m call_span b
   | Case (_, arms) -> List.fold_left (fun acc (_, b) ->
       match acc, completion_bound m call_span b with
       | Some a, Some e -> Some (max_time a e) | _ -> None) (Some (Lit 0)) arms
@@ -6430,6 +6432,8 @@ let rec release_boundaries = function
         | Skip,p | p,Skip -> p | a,b -> Seq(a,b))
     | Guard(selectors,body) -> (match release_boundaries body with
         | Skip -> Skip | body -> Guard(selectors,body))
+    | GuardNot(selectors,body) -> (match release_boundaries body with
+        | Skip -> Skip | body -> GuardNot(selectors,body))
     | ForRange(v,lo,hi,period,body) as loop -> (match release_boundaries body with
         | Skip -> Skip | body -> preserve_loop_start loop (ForRange(v,lo,hi,period,body)))
     | Case(sel,arms) -> (match List.filter (fun (_,b) -> match b with Skip -> false | _ -> true)
@@ -6478,7 +6482,7 @@ let local_completion_bound m call_span p =
     let rec calls = function
       | Call(name,args,_) -> [name,args,call_span name args]
       | Seq(a,b) -> calls a @ calls b
-      | Guard(_,b) | ForRange(_,_,_,_,b) -> calls b
+      | Guard(_,b) | GuardNot(_,b) | ForRange(_,_,_,_,b) -> calls b
       | Case(_,arms) -> List.concat_map (fun (_,b) -> calls b) arms
       | Skip | Op _ -> [] in
     Compile_profile.snapshot "FORMALRV_RELEASE_SCOPE_SNAPSHOT" (m,p,calls p)
@@ -6498,7 +6502,7 @@ let local_completion_bound m call_span p =
      original fallback below. *)
   let rec first_time = function
     | Op op -> Some op.at | Call(_,_,at) -> Some at | Skip -> None
-    | Guard(_,b) | ForRange(_,_,_,_,b) -> first_time b
+    | Guard(_,b) | GuardNot(_,b) | ForRange(_,_,_,_,b) -> first_time b
     | Case(_,arms) -> List.find_map (fun (_,b) -> first_time b) arms
     | Seq(a,b) -> (match first_time a with Some _ as found -> found | None -> first_time b) in
   let origin = Option.bind anchor (fun _ -> first_time p) in
@@ -6514,6 +6518,7 @@ let local_completion_bound m call_span p =
       | Call(name,args,at) -> Option.map (fun at -> Call(name,args,at)) (residual at)
       | Seq(a,b) -> pair (fun a b -> Seq(a,b)) (rebase a) (rebase b)
       | Guard(reads,body) -> Option.map (fun body -> Guard(reads,body)) (rebase body)
+      | GuardNot(reads,body) -> Option.map (fun body -> GuardNot(reads,body)) (rebase body)
       | ForRange _ as loop when stepped_loop loop -> None
       | ForRange(v,lo,hi,period,body) ->
         if mentions v origin then None else
@@ -7043,7 +7048,7 @@ let recursive_release_endpoints body =
     | Op {kind=ReleaseAncilla _;at;_}->[at]
     | Skip|Op _|Call _->[]
     | Seq(a,b)->collect a @ collect b
-    | Guard(_,body)->collect body
+    | Guard(_,body) | GuardNot(_,body)->collect body
     | Case(_,arms)->List.concat_map (fun (_,b) -> collect b) arms
     | ForRange(v,lo,hi,period,_) as loop when stepped_loop loop ->
         if fold(Sub(hi,lo))=Lit 0 then [] else (match known_loop_start loop with
@@ -7798,7 +7803,7 @@ let check_guards ?(y_unfreed = 0) (src : Qec_ast.qec_file) (out : sys_file) :
       | Op { kind = (DecodeSyndrome _ | DecodeSyndromeInput _); reads = []; _ } -> 1
       | Op _ -> 0
       | Seq (a, b) -> go a + go b
-      | ForRange (_, _, _, _, b) | Guard (_, b) -> go b
+      | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> go b
       | Case (_, arms) -> List.fold_left (fun n (_, b) -> n + go b) 0 arms
     in
     go out.body + List.fold_left (fun n (g : gadget) -> n + go g.gbody) 0 out.gadgets

@@ -17,7 +17,7 @@ let rec scalls = function
   | Sys_ast.Skip | Op _ -> []
   | Call (name, _, _) -> [name]
   | Seq (a, b) -> scalls a @ scalls b
-  | ForRange (_, _, _, _, b) | Guard (_, b) -> scalls b
+  | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> scalls b
 
 let rec qloops = function
   | Qec_ast.Skip | Stmt _ | Call _ -> []
@@ -29,7 +29,7 @@ let rec sloops = function
   | Sys_ast.Case (_, arms) -> List.concat_map (fun (_, b) -> sloops b) arms
   | Sys_ast.Skip | Op _ | Call _ -> []
   | Seq (a, b) -> sloops a @ sloops b
-  | Guard (_, b) -> sloops b
+  | Guard (_, b) | GuardNot (_, b) -> sloops b
   | ForRange (v, lo, hi, _, b) -> (v, fold lo, fold hi) :: sloops b
 
 let rec qwork = function
@@ -43,7 +43,7 @@ let rec swork = function
   | Sys_ast.Skip -> false
   | Op _ | Call _ -> true
   | Seq (a, b) -> swork a || swork b
-  | ForRange (_, _, _, _, b) | Guard (_, b) -> swork b
+  | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> swork b
 
 let rec qguards = function
   | Qec_ast.Skip | Stmt _ | Call _ -> 0
@@ -56,7 +56,7 @@ let rec sguards = function
   | Sys_ast.Skip | Op _ | Call _ -> 0
   | Seq (a, b) -> sguards a + sguards b
   | ForRange (_, _, _, _, b) -> sguards b
-  | Guard (_, b) -> 1 + sguards b
+  | Guard (_, b) | GuardNot (_, b) -> 1 + sguards b
 
 let check_body names scope q s =
   check (scope ^ ": nonempty QEC body became empty") (not (qwork q) || swork s);

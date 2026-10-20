@@ -41,7 +41,7 @@ let materialized (sys : sys_file) =
           reads=List.map band o.reads;writes=List.map band o.writes;
           stream=Option.map (map_stream idx) o.stream}]
     | Seq(a,b) -> walk env shift a @ walk env shift b
-    | Guard _ -> failwith "consumer fixture unexpectedly contains a runtime guard"
+    | Guard _ | GuardNot _ -> failwith "consumer fixture unexpectedly contains a runtime guard"
     | ForRange(v,lo,hi,period,b) ->
         let lo=value env lo and hi=value env hi and period=value env period in
         List.init (max 0 (hi-lo)) (fun j -> walk ((v,lo+j)::env) (shift+j*period) b)

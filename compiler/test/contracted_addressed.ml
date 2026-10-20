@@ -20,7 +20,7 @@ let rec nodes = function
   | Op op -> [op]
   | Skip | Call _ -> []
   | Seq(a,b) -> nodes a @ nodes b
-  | Guard(_,b) | ForRange(_,_,_,_,b) -> nodes b
+  | Guard(_,b) | GuardNot(_,b) | ForRange(_,_,_,_,b) -> nodes b
 let write path text =
   let out=open_out_bin path in
   Fun.protect ~finally:(fun () -> close_out out) (fun () -> output_string out text)

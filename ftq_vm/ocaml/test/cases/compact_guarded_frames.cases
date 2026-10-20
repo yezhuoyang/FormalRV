@@ -567,3 +567,18 @@ case fast_calls_borrow_same_data_qubit
   note two simultaneous calls measure data[0]
   expect status=ERROR code=QUBIT_BUSY line=22
   contains message | operand is reserved until 300 ns
+
+case negated_guard_is_reserved_like_the_guard
+  of l1
+  in guardedCell.sysprog
+  line 5 |   when ¬c[slot]:
+  note the outcome-0 branch reads the same record and is reserved all-taken
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7000 peak_qubits_upper_bound=4 services=2,0,2,8,0,2 no-findings
+
+case mixed_guard_polarity_is_refused
+  of l1
+  in guardedCell.sysprog
+  line 5 |   when c[slot], ¬c[slot]:
+  note a negated guard negates every band
+  expect status=ERROR code=GUARD line=14
+  contains message | a negated guard negates every band

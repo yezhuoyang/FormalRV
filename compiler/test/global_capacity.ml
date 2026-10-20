@@ -19,7 +19,7 @@ let measurements (file : sys_file) =
     | Op {kind=Measure _;_} -> 1
     | Op _ -> 0
     | Seq(a,b) -> walk env a + walk env b
-    | Guard(_,b) -> walk env b
+    | Guard(_,b) | GuardNot(_,b) -> walk env b
     | ForRange(v,lo,hi,_,b) ->
         let lo=value env lo and hi=value env hi in
         List.init (max 0 (hi-lo)) (fun j -> walk ((v,lo+j)::env) b)

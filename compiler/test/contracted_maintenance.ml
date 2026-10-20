@@ -20,7 +20,7 @@ let rec abstract_nodes = function
   | Op {kind=IdleExtract _;_} -> 1
   | Op _ | Skip | Call _ -> 0
   | Seq(a,b) -> abstract_nodes a+abstract_nodes b
-  | Guard(_,b) | ForRange(_,_,_,_,b) -> abstract_nodes b
+  | Guard(_,b) | GuardNot(_,b) | ForRange(_,_,_,_,b) -> abstract_nodes b
 let write path text =
   let out=open_out_bin path in
   Fun.protect ~finally:(fun () -> close_out out) (fun () -> output_string out text)

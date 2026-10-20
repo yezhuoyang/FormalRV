@@ -529,6 +529,10 @@ type prog =
       ⚠ THE BANDS ARE A CONJUNCTION, and their XOR-parity is each one's value —
         the same reading `pauli_frame_update`'s `reads` already has. *)
   | Guard of rec_band list * prog
+  (** `when ¬<record band>, ...: <body>` - the body runs when EVERY band's parity is 0: the
+      outcome-0 branch of a measurement (user decision, 2026-10-19).  Like `Guard`, the bands are
+      read before the body and a resource bound reserves the body as if it runs. *)
+  | GuardNot of rec_band list * prog
   (** A DISPATCH - `case <selector>:` with arms `n:` (docs/design/DECLARED_TRIP_CLOCKS.md).
       Exactly the arm whose literal equals the selector runs, or none.  The exact-order word
       walk of a synthesized rotation is what needs it: one item class per position. *)
@@ -538,14 +542,14 @@ let rec nodes : prog -> int = function
   | Skip -> 1
   | Op _ -> 1
   | Seq (a, b) -> 1 + nodes a + nodes b
-  | ForRange (_, _, _, _, b) | Guard (_, b) -> 1 + nodes b
+  | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> 1 + nodes b
   | Case (_, arms) -> List.fold_left (fun n (_, b) -> n + nodes b) 1 arms
   | Call _ -> 1
 
 let rec has_call : prog -> bool = function
   | Skip | Op _ -> false
   | Seq (a, b) -> has_call a || has_call b
-  | ForRange (_, _, _, _, b) | Guard (_, b) -> has_call b
+  | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> has_call b
   | Case (_, arms) -> List.exists (fun (_, b) -> has_call b) arms
   | Call _ -> true
 
@@ -634,6 +638,7 @@ let map_indices e body =
     | ForRange(v,lo,hi,period,b) as original ->
         preserve_loop_end ~map:e original (ForRange(v,e lo,e hi,e period,walk b))
     | Guard(bs,b) -> Guard(List.map band bs,walk b)
+    | GuardNot(bs,b) -> GuardNot(List.map band bs,walk b)
     | Case(sel,arms) -> Case(e sel,List.map (fun (k,b) -> k,walk b) arms)
     | Call(name,args,at) -> Call(name,List.map e args,e at) in
   walk body
@@ -667,6 +672,7 @@ let rec erase_maintenance_calls = function
   | ForRange(v,lo,hi,period,body) ->
       ForRange(v,lo,hi,period,erase_maintenance_calls body)
   | Guard(records,body) -> Guard(records,erase_maintenance_calls body)
+  | GuardNot(records,body) -> GuardNot(records,erase_maintenance_calls body)
   | Case(sel,arms) -> Case(sel,List.map (fun (k,b) -> k,erase_maintenance_calls b) arms)
   | p -> p
 
@@ -926,6 +932,10 @@ let rec prog_lines ?relative (ind : int) (p : prog) : string list =
   | (ind,Guard (bs, b))::rest ->
       let line=indent ind ^ "when " ^ String.concat ", " (List.map (band_pretty ?relative) bs) ^ ":" in
       walk ((ind+1,b)::rest) (line::result)
+  (* the outcome-0 branch: every band negated, with the `.qec`'s `¬` *)
+  | (ind,GuardNot (bs, b))::rest ->
+      let line=indent ind ^ "when " ^ String.concat ", " (List.map (fun x -> "\xc2\xac" ^ band_pretty ?relative x) bs) ^ ":" in
+      walk ((ind+1,b)::rest) (line::result)
   (* ★ ONE LINE, whatever the callee holds.  Flat, `primer` is of order 10^5
      lines; the extraction circuit is written ONCE and every `extract` in the
      source is a single call. *)
@@ -975,7 +985,7 @@ let rec count (a : counts) (p : prog) : counts =
   | Call _ -> { a with calls = a.calls + 1 }
   | Seq (x, y) -> count (count a x) y
   | ForRange (_, _, _, _, b) -> count { a with loops = a.loops + 1 } b
-  | Guard (_, b) -> count { a with guards = a.guards + 1 } b
+  | Guard (_, b) | GuardNot (_, b) -> count { a with guards = a.guards + 1 } b
   | Case (_, arms) -> List.fold_left (fun a (_, b) -> count a b) a arms
   | Op o -> (
       match o.kind with
@@ -1103,7 +1113,7 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
     | Seq (a, b) -> go mult a; go mult b
     (* ⚠ A DECLARATION IS A CEILING: a guarded block's sites are declared whether
        or not the outcome asks for them. *)
-    | Guard (_, b) -> go mult b
+    | Guard (_, b) | GuardNot (_, b) -> go mult b
     (* A declaration is a ceiling over every arm. *)
     | Case (_, arms) -> List.iter (fun (_, b) -> go mult b) arms
     | ForRange (v, lo, hi, _, b) ->
@@ -1173,6 +1183,7 @@ let extraction_body_for_export (g : gadget) : prog =
       | Seq (a,b) -> Seq (go a,go b)
       | ForRange (v,lo,hi,period,b) -> ForRange (v,lo,hi,period,go b)
       | Guard (rs,b) -> Guard (List.map band rs,go b)
+      | GuardNot (rs,b) -> GuardNot (List.map band rs,go b)
       | Case (sel,arms) -> Case (sel,List.map (fun (k,b) -> k,go b) arms)
       | Call _ -> invalid_arg "extraction export requires a gate-level body" in
     go g.gbody
@@ -1229,6 +1240,7 @@ let gadget_body_for_export ?(gadgets = []) (g : gadget) : prog =
     | Seq (a,b) -> Seq (go a,go b)
     | ForRange (v,lo,hi,period,b) -> ForRange (v,lo,hi,period,go b)
     | Guard (rs,b) -> Guard (List.map band rs,go b)
+    | GuardNot (rs,b) -> GuardNot (List.map band rs,go b)
     | Case (sel,arms) -> Case (sel,List.map (fun (k,b) -> k,go b) arms)
     | Call (name,args,time) -> Call (name,call name args,time) in
   go body
@@ -1354,7 +1366,7 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
              sees the binder. *)
           Hashtbl.replace binders v ();
           ge bound lo; ge bound hi; ge (v :: bound) per; gp (v :: bound) b
-      | Guard (bs, b) ->
+      | Guard (bs, b) | GuardNot (bs, b) ->
           List.iter (fun (x : rec_band) -> ge bound x.rbase; ge bound x.rlen) bs;
           gp bound b
       | Case (sel, arms) -> ge bound sel; List.iter (fun (_, b) -> gp bound b) arms
@@ -1534,6 +1546,7 @@ let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (
   | Seq (a, b) -> Seq (shift_pa base a, shift_pa base b)
   | ForRange (v, lo, hi, per, b) -> ForRange (v, lo, hi, per, shift_pa base b)
   | Guard (bs, b) -> Guard (bs, shift_pa base b)
+  | GuardNot (bs, b) -> GuardNot (bs, shift_pa base b)
   | Case (sel, arms) -> Case (sel, List.map (fun (k, b) -> k, shift_pa base b) arms)
   (* ★ A CALL'S PHYSICAL BASE IS ITS LAST ARGUMENT — the same positional
      convention `#ab`/`#cb` use one layer up.  `surfaceRound`'s is its SECOND
@@ -1633,6 +1646,7 @@ let rec shift_seam_at (argpos : string -> int option) (base : idx) (p : prog) : 
   (* ★ THE GUARD'S OWN BANDS MOVE TOO — a guard that reads the trip's seam bits
      must move with them, exactly as `CondFrame`'s selector does one layer up. *)
   | Guard (bs, b) -> Guard (List.map band bs, go b)
+  | GuardNot (bs, b) -> GuardNot (List.map band bs, go b)
   | Case (sel, arms) -> Case (sel, List.map (fun (k, b) -> k, go b) arms)
   | Call (nm, args, t) -> (
       match argpos nm with

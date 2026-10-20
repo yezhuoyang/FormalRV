@@ -24,7 +24,7 @@ let rec events ?(gadgets=[]) ?(depth=0) env shift = function
       let gadget=List.find (fun g -> g.gname=name) gadgets in
       let local=List.combine gadget.gformals (List.map (value env) args) in
       events ~gadgets ~depth:(depth+1) (local @ env) (shift+value env start) gadget.gbody
-  | Guard _ -> failwith "local Y encoder test encountered an unresolved guard"
+  | Guard _ | GuardNot _ -> failwith "local Y encoder test encountered an unresolved guard"
 
 let routes_before_cnots m ops =
   let rec go routes = function

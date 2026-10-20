@@ -924,7 +924,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   let rec walk (caller : string) (ranges : (idx * idx) list) (p : prog) = match p with
     | Seq _ -> List.iter (walk caller ranges) (Sysc_ir.items p)
     | For (v, lo, hi, b) -> walk caller ((Var v, lo) :: (fold (Sub (hi, Lit 1)), Var v) :: ranges) b
-    | Guard (_, b) -> walk caller ranges b
+    | Guard (_, b) | GuardNot (_, b) -> walk caller ranges b
     | Cases (_, alts) -> List.iter (fun (_, b) -> walk caller ranges b) alts
     | Call (name, args) when Sysc_expand.is_window_unit name ->
         let callee = match List.find_opt (fun (c : unit_) -> c.uname = name) al.Sysc_alloc.aunits with
@@ -1160,7 +1160,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         let rec calls (p : prog) = match p with
           | Call (n, _) -> visit n
           | Seq (a, b) -> calls a; calls b
-          | For (_, _, _, b) | Guard (_, b) -> calls b
+          | For (_, _, _, b) | Guard (_, b) | GuardNot (_, b) -> calls b
           | Cases (_, arms) -> List.iter (fun (_, b) -> calls b) arms
           | _ -> ()
         and visit n =
@@ -1387,7 +1387,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           if Sys_ast.declared_step v per then refuse "%s: an extraction loop has a declared step" what;
           let s, e = extent b in
           (s, List.map (fun x -> fold (Add (x, Mul (Sub (Sub (hi, lo), Lit 1), per)))) e)
-      | Sys_ast.Guard (_, b) -> extent b
+      | Sys_ast.Guard (_, b) | Sys_ast.GuardNot (_, b) -> extent b
       | Sys_ast.Op _ | Sys_ast.Case _ -> refuse "%s: an extraction loop holds more than calls of round helpers" what in
     (* each slot loop with its presence: the trip count of the 0/1-trip loop around it
        (Sysc_expand.when_present), 1 when there is none *)
@@ -1399,7 +1399,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           if List.mem v c.Sysc_expand.cc_loops then found := (v, (extent p, present)) :: !found
           else if Sysc_expand.has_prefix "rv_case" v && fold lo = Lit 0 then find (fold (Mul (present, hi))) b
           else find present b
-      | Sys_ast.Guard (_, b) -> find present b
+      | Sys_ast.Guard (_, b) | Sys_ast.GuardNot (_, b) -> find present b
       | Sys_ast.Case (_, arms) -> List.iter (fun (_, b) -> find present b) arms in
     find (Lit 1) body;
     List.iter (fun v -> if not (List.mem_assoc v !found) then

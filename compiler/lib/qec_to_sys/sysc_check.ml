@@ -115,7 +115,7 @@ let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
     | Skip | Def _ | IDef _ -> st
     | Seq _ as p -> List.fold_left go st (items p)
     | Op o -> op st o
-    | For (_, _, _, b) | Guard (_, b) ->
+    | For (_, _, _, b) | Guard (_, b) | GuardNot (_, b) ->
         let st' = go { st with routes = no_routes } b in
         if not (SS.equal st'.live_set st.live_set) then
           violation "%s: a loop or guard body changes the live groups (entry {%s}, exit {%s})" where
@@ -363,7 +363,7 @@ let record_frames ~(extents : (string * (Gexpr.idx * Gexpr.idx)) list)
                | Skip | Def _ | IDef _ -> ()
                | Seq _ -> List.iter (go loops) (items p)
                | For (v, lo, hi, b) -> go ((v, lo, hi) :: loops) b
-               | Guard (bs, b) -> List.iter (fun x -> band loops x) bs; go loops b
+               | Guard (bs, b) | GuardNot (bs, b) -> List.iter (fun x -> band loops x) bs; go loops b
                | Cases (_, arms) -> List.iter (fun (_, b) -> go loops b) arms
                | Op o -> List.iter (fun (ls, x) -> band ls x) (op_bands loops o)
                | Call (callee, args) ->
@@ -424,7 +424,7 @@ let record_frames ~(extents : (string * (Gexpr.idx * Gexpr.idx)) list)
       | Skip | Def _ | IDef _ -> ()
       | Seq _ -> List.iter (go loops) (items p)
       | For (v, lo, hi, b) -> go ((v, lo, hi) :: loops) b
-      | Guard (bs, b) -> List.iter (fun x -> band loops x) bs; go loops b
+      | Guard (bs, b) | GuardNot (bs, b) -> List.iter (fun x -> band loops x) bs; go loops b
       | Cases (_, arms) -> List.iter (fun (_, b) -> go loops b) arms
       | Op o -> List.iter (fun (ls, x) -> band ls x) (op_bands loops o)
       | Call (name, args) ->
@@ -485,7 +485,7 @@ let frame_cursors ~(formals : string -> string list option)
     || (try Sysc_lin.provable_ge (Sysc_lin.fsub (Sysc_lin.form_of big) (Sysc_lin.form_of small)) with _ -> false) in
   let rec go (p : prog) = match p with
     | Seq _ -> List.iter go (items p)
-    | For (_, _, _, b) | Guard (_, b) -> go b
+    | For (_, _, _, b) | Guard (_, b) | GuardNot (_, b) -> go b
     | Cases (_, arms) -> List.iter (fun (_, b) -> go b) arms
     | Call (name, args) ->
         (match formals name with
@@ -655,7 +655,7 @@ let group_bounds (u : unit_) : string list =
     | Skip | Def _ | IDef _ | Call _ -> ()
     | Seq _ as p -> List.iter (go ctx loops) (items p)
     | For (v, lo, hi, b) -> incr contexts; go !contexts ((v, lo, hi) :: loops) b
-    | Guard (_, b) -> go ctx loops b
+    | Guard (_, b) | GuardNot (_, b) -> go ctx loops b
     | Cases (_, alts) -> List.iter (fun (_, b) -> go ctx loops b) alts
     | Op o -> List.iter (check ctx loops) (op_qubits o) in
   go 0 [] u.ubody;

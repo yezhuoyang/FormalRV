@@ -195,6 +195,7 @@ let rec k4 (where : string) (vpc : prog) (vsc : prog) : unit =
     match x, y with
     | For (v, lo, hi, p), For (v', lo', hi', q) when v = v' && same lo lo' && same hi hi' -> k4 where p q
     | Guard (bs, p), Guard (bs', q) when bs == bs' || bs = bs' -> k4 where p q
+    | GuardNot (bs, p), GuardNot (bs', q) when bs == bs' || bs = bs' -> k4 where p q
     | Cases (s, alts), Cases (s', alts') when same s s' && List.map fst alts = List.map fst alts' ->
         List.iter2 (fun (_, p) (_, q) -> k4 where p q) alts alts'
     | Seq _, Seq _ -> k4 where x y
@@ -283,7 +284,7 @@ let k5 (vsc : unit_) (asc : unit_) : unit =
     List.iter2 (fun x y -> match x, y with
       | Op o, Op o' -> op o o'
       | For (v, lo, hi, p), For (v', lo', hi', q) when v = v' && same lo lo' && same hi hi' -> go p q
-      | Guard (bs, p), Guard (bs', q) -> list2 "guard bands" band bs bs'; go p q
+      | Guard (bs, p), Guard (bs', q) | GuardNot (bs, p), GuardNot (bs', q) -> list2 "guard bands" band bs bs'; go p q
       | Cases (s, alts), Cases (s', alts') when List.map fst alts = List.map fst alts' ->
           argument s s';
           List.iter2 (fun (_, p) (_, q) -> go p q) alts alts'
@@ -522,7 +523,7 @@ let rec footprint_of (g : S.gadget) : (string * string * int * int) list option 
                  ranges := (v, (l, h)) :: saved; walk b; ranges := saved
              | Lit l, Lit h when h <= l -> ()
              | _ -> ok := false)
-        | S.Guard (_, b) -> walk b
+        | S.Guard (_, b) | S.GuardNot (_, b) -> walk b
         | S.Case (_, arms) -> List.iter (fun (_, b) -> walk b) arms
         | S.Call (n, args, _) ->
             (match List.find_opt (fun (c : S.gadget) -> c.S.gname = n) !c6_gadgets with
@@ -607,7 +608,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                     | Some q -> q | None -> let q = Queue.create () in Hashtbl.replace by_key k q; q in
                   Queue.add o q
               | None -> ())
-          | (S.ForRange _ | S.Guard _ | S.Case _) as c -> lcontrols := c :: !lcontrols
+          | (S.ForRange _ | S.Guard _ | S.GuardNot _ | S.Case _) as c -> lcontrols := c :: !lcontrols
           | _ -> ()) (s_items listing);
         (* per cell (signature, offset): the latest ends of earlier writes and of earlier reads,
            kept as the ends no other end provably follows *)
@@ -738,7 +739,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                    let tail = fold (Mul (Sub (Sub (hi, lo), Lit 1), per)) in
                    Some (List.map (fun (a, st, e, ap) -> (a, st, fold (Add (e, tail)), ap)) l)
                | None -> None)
-          | S.Guard (_, b) -> extent binders b
+          | S.Guard (_, b) | S.GuardNot (_, b) -> extent binders b
           | S.Case (_, arms) -> all (List.map (fun (_, b) -> extent binders b) arms)
           | S.Call (n, args, at) when free at ->
               (* the callee's footprint (a hull) over the call's whole interval: approximate, so a
@@ -797,12 +798,12 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                        let start = o.S.at and finish = fold (Add (o.S.at, dur o)) in
                        List.iter (fun acc -> check k [ start ] acc; record [ finish ] acc) (access o)
                    | _ -> ())
-          | For _ | Guard _ | Cases _ ->
+          | For _ | Guard _ | GuardNot _ | Cases _ ->
               (* the next control statement of the listing with its shape (P6's own loops, the
                  batches of a request and the 0/1-trip wrappers, are passed over) *)
               let fits (x : S.prog) = match it, x with
                 | For (v, lo, hi, _), S.ForRange (v', lo', hi', _, _) -> v = v' && same lo lo' && same hi hi'
-                | Guard _, S.Guard _ -> true
+                | Guard _, S.Guard _ | GuardNot _, S.GuardNot _ -> true
                 | Cases (_, alts), S.Case (_, arms) -> List.length alts = List.length arms
                 | _ -> false in
               let rec find = function
@@ -826,13 +827,14 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                           | S.Call (n, _, _) -> Some ("a call of " ^ n)
                           | S.Op o when List.exists (fun v -> List.mem v (Sysc_ir.expr_vars o.S.at)) (match x with _ -> []) -> None
                           | S.Seq _ -> List.find_map why (s_items x)
-                          | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> why b
+                          | S.ForRange (_, _, _, _, b) | S.Guard (_, b) | S.GuardNot (_, b) -> why b
                           | S.Case (_, arms) -> List.find_map (fun (_, b) -> why b) arms
                           | _ -> None in
                         skip (fun () -> Printf.sprintf "a loop or guard whose extent is not read (%s)"
                                 (match why x with Some w -> w | None -> "a time reads a binder")));
                    (match it, x with
-                    | For (_, _, _, b), S.ForRange (_, _, _, _, lb) | Guard (_, b), S.Guard (_, lb) -> scope b lb
+                    | For (_, _, _, b), S.ForRange (_, _, _, _, lb) | Guard (_, b), S.Guard (_, lb)
+                    | GuardNot (_, b), S.GuardNot (_, lb) -> scope b lb
                     | Cases (_, alts), S.Case (_, arms) ->
                         (* arms by their label (a merged presence pair lists arm 1 first) *)
                         List.iter (fun (j, b) -> match List.assoc_opt j arms with
@@ -842,7 +844,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                | None -> skip (fun () -> Printf.sprintf "a control statement of the program that the listing does not have in this scope (%s)"
                                  (match it with
                                   | For (v, lo, hi, _) -> Printf.sprintf "for %s <= %s < %s" (pp lo) v (pp hi)
-                                  | Guard _ -> "a guard" | Cases _ -> "a dispatch" | _ -> "?")))
+                                  | Guard _ | GuardNot _ -> "a guard" | Cases _ -> "a dispatch" | _ -> "?")))
           | _ -> ()) its in
       scope asc listing
 
@@ -911,7 +913,7 @@ let clocked_loops (body : S.prog) : (string * string, int) Hashtbl.t =
         end;
         go b
     | S.Seq (a, b) -> go a; go b
-    | S.Guard (_, b) -> go b
+    | S.Guard (_, b) | S.GuardNot (_, b) -> go b
     | S.Case (_, arms) -> List.iter (fun (_, b) -> go b) arms
     | S.Skip | S.Op _ | S.Call _ -> () in
   go body;
@@ -1006,7 +1008,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
            address `(k + a - (1 + v)) - 1280` of an inner loop is linear only once v <= k - 1 is
            known, and until then its block was not proved apart from any other) *)
         Sysc_lin.with_facts ~ge:(range_facts v lo hi) (fun () -> loops b)
-    | S.Guard (_, b) -> loops b
+    | S.Guard (_, b) | S.GuardNot (_, b) -> loops b
     | S.Case (_, arms) -> List.iter (fun (_, b) -> loops b) arms
     | _ -> ()
   (* every start and end of a body, the times of nested loops at their first and last trips; each
@@ -1045,7 +1047,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
         let hl = fold (Sub (hi2, Lit 1)) in
         (List.map (fun (e, fs) -> (at lo2 e, at_facts lo2 fs)) st,
          List.map (fun (e, fs) -> (fold (Add (at hl e, last)), at_facts hl fs)) en)
-    | S.Guard (_, b2) -> times b2
+    | S.Guard (_, b2) | S.GuardNot (_, b2) -> times b2
     | S.Case (_, arms) -> List.fold_left (fun (a, b) (_, b2) -> let a', b' = times b2 in (a @ a', b @ b')) ([], []) arms
     | _ -> ([], [])
   (* the trips of a loop run one after another: the period at least every end over every start
@@ -1272,7 +1274,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
         | S.Seq _ -> List.concat_map (walk inner) (s_items p)
         | S.Op o -> [ of_op inner o ]
         | S.Call (n, args, at) -> of_call inner n args at
-        | S.Guard (_, b2) -> inexact (walk inner b2)
+        | S.Guard (_, b2) | S.GuardNot (_, b2) -> inexact (walk inner b2)
         | S.Case (_, arms) -> inexact (List.concat_map (fun (_, b2) -> walk inner b2) arms)
         | S.ForRange (v2, lo2, hi2, _, b2) when at_most_one lo2 hi2 -> walk inner (only_trip v2 lo2 b2)
         | S.ForRange (v2, lo2, hi2, per2, b2) ->
@@ -1629,7 +1631,7 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
     | Op (ReqA (b, n, _)) -> requests := (b, n) :: !requests
     | Op o -> (match asc_key o with Some k -> bump need k 1 | None -> ())
     | Call (n, args) -> bump need (call_key n args) 1
-    | For _ | Guard _ | Cases _ -> controls := it :: !controls
+    | For _ | Guard _ | GuardNot _ | Cases _ -> controls := it :: !controls
     | Seq _ | Def _ | IDef _ -> changed "%s: an unplaced statement reached scheduling" where) (items asc);
   let controls = ref (List.rev !controls) in
   let have : (string, int) Hashtbl.t = Hashtbl.create 64 in
@@ -1643,7 +1645,7 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
   let plain_requests : (string, int) Hashtbl.t = Hashtbl.create 8 and batches = ref [] in
   let rec take (it : S.prog) =
     k6_where := (match it with S.Op _ -> "k6 take op" | S.ForRange _ -> "k6 take loop" | S.Case _ -> "k6 take dispatch"
-                              | S.Guard _ -> "k6 take guard" | S.Call _ -> "k6 take call" | _ -> "k6 take");
+                              | S.Guard _ | S.GuardNot _ -> "k6 take guard" | S.Call _ -> "k6 take call" | _ -> "k6 take");
     match it with
     | S.Skip -> ()
     | S.Op { S.kind = S.RequestAncilla n; S.sites = [ site ]; _ } ->
@@ -1668,6 +1670,11 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
          | Guard (bs', b) :: rest when List.map band_key bs = List.map bkey bs' ->
              controls := rest; k6_scope ~recursive where b body
          | _ -> changed "%s: the listing has a guard the allocated program does not have there" where)
+    | S.GuardNot (bs, body) ->
+        (match !controls with
+         | GuardNot (bs', b) :: rest when List.map band_key bs = List.map bkey bs' ->
+             controls := rest; k6_scope ~recursive where b body
+         | _ -> changed "%s: the listing has a negated guard the allocated program does not have there" where)
     | S.Case (sel, arms) ->
         (match !controls with
          | Cases (sel', alts) :: rest when same sel sel' && List.map fst arms = List.map fst alts ->
@@ -2123,7 +2130,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
               band frame w
           | _ -> rep.c5_open <- Printf.sprintf "%s: the call of `%s` has no declared ancilla width" where n :: rep.c5_open; nothing
         end else nothing
-    | Guard (_, b) -> go b
+    | Guard (_, b) | GuardNot (_, b) -> go b
     | Cases (sel, alts) ->
         (* an arm allocates only where the dispatch selects it: its extent weighted by that
            condition (a recursion's step and base case are told apart) *)
@@ -2505,7 +2512,7 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                  | S.Call (_, _, at) -> Some at
                  | S.Seq _ -> (match List.filter (fun x -> x <> S.Skip) (s_items p) with
                      | x :: _ -> first_start x | [] -> None)
-                 | S.ForRange (_, _, _, _, x) | S.Guard (_, x) -> first_start x
+                 | S.ForRange (_, _, _, _, x) | S.Guard (_, x) | S.GuardNot (_, x) -> first_start x
                  | _ -> None in
                let base = match first_start b with
                  | Some t when free t && not (List.mem v (Sysc_ir.expr_vars t)) -> fold t
@@ -2610,14 +2617,14 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
              if List.exists (fun x -> x = None) l then None
              else Some (List.map (fun e -> fold (Mul (some, Add (Option.get e, tail)))) l)
          | None -> None)
-    | S.Guard (_, b) -> ends binders b
+    | S.Guard (_, b) | S.GuardNot (_, b) -> ends binders b
     | S.Case (_, arms) -> List.fold_left (fun acc (_, b) -> join acc (ends binders b)) (Some []) arms
     | S.Call (n, args, at) ->
         (match span_of n args with Some s -> Some [ fold (Add (at, s)) ] | None -> trace ("a call of " ^ n ^ " without a span"); None) in
   let rec calls (p : S.prog) = match p with
     | S.Call (n, args, _) -> at_call n args !ctx
     | S.Seq _ -> List.iter calls (s_items p)
-    | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> calls b
+    | S.ForRange (_, _, _, _, b) | S.Guard (_, b) | S.GuardNot (_, b) -> calls b
     | S.Case (sel, arms) -> List.iter (fun (n, b) -> with_arm sel n (fun () -> calls b)) arms
     | _ -> () in
   calls body;
@@ -2695,7 +2702,7 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                 | S.Op o -> [ o.S.at ]
                 | S.Call (_, _, at) -> [ at ]
                 | S.Seq _ -> List.concat_map starts (s_items p)
-                | S.ForRange (_, _, _, _, x) | S.Guard (_, x) -> starts x
+                | S.ForRange (_, _, _, _, x) | S.Guard (_, x) | S.GuardNot (_, x) -> starts x
                 | S.Case (_, arms) -> List.concat_map (fun (_, x) -> starts x) arms
                 | S.Skip -> [] in
               let after_base () = match fold base with
@@ -2838,7 +2845,7 @@ let c6_spans ~(dur : S.op -> idx) ?(only : string list option) ?(program : S.pro
   let rec self_calls name (p : S.prog) = match p with
     | S.Call (n, args, _) when n = name -> [ args ]
     | S.Seq _ -> List.concat_map (self_calls name) (s_items p)
-    | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> self_calls name b
+    | S.ForRange (_, _, _, _, b) | S.Guard (_, b) | S.GuardNot (_, b) -> self_calls name b
     | S.Case (_, arms) -> List.concat_map (fun (_, b) -> self_calls name b) arms
     | _ -> [] in
   let last l = List.nth l (List.length l - 1) in

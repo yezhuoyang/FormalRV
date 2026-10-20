@@ -5889,12 +5889,22 @@ let interpret source =
         end))
     else if starts "when " text && ends ":" text then (
       structured:=true;
-      let guard_sites=sites line ~records:true (sub text 5 (String.length text-1)) in
+      (* `when ¬b, ...:` runs its body when every band's parity is 0. It reads the same records
+         and is reserved all-taken like `when b, ...:`; no record value is evaluated, so only
+         the spelling is checked: every band negated, or none. *)
+      let guard_text=
+        let t=trim (sub text 5 (String.length text-1)) and neg="\xc2\xac" in
+        let parts=operand_list t in
+        if not (List.exists (starts neg) parts) then t
+        else if List.for_all (starts neg) parts then
+          String.concat ", " (List.map (fun p->trim (sub p (String.length neg) (String.length p))) parts)
+        else fail line "GUARD" "a negated guard negates every band" in
+      let guard_sites=sites line ~records:true guard_text in
       if node.children=[] then fail line "GUARD" "guard requires a body";
       let child=(frame_base_in:=current_base (); walk stack env bounds node.children) in
       if !cm_on then List.iter (fun s->cacc:=(child.start,4,s,child.start):: !cacc) guard_sites;
       if !validate_resources then (incr absorb_owner;let o= !absorb_owner in
-        if guard_sites<>[] then Hashtbl.replace pfstmt o (true,trim (sub text 5 (String.length text-1)));
+        if guard_sites<>[] then Hashtbl.replace pfstmt o (true,guard_text);
         List.iter(fun s->recs:={rtime=child.start;rlast=child.start;rissue=child.start;rowner=o;rkind=0;rsite=s;rline=line}::!recs)guard_sites);
       if child.retained<>0 || child.ports.returned<>[] || child.ports.consumed<>[] then
         fail line "GUARD_RETURNS_STORAGE" "a conditional storage transfer needs an explicit branch contract, even when net storage is zero";

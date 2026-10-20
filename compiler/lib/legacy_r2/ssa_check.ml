@@ -828,7 +828,7 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
           walk ~off ~offp ((v, i) :: e) fuel (Printf.sprintf "%s/%s=%d" path v i) b
         done
     (* ⚠ UNCONDITIONALLY — see `collect`: a guard is runtime, SSA is static. *)
-    | Guard (_, b) -> walk ~off ~offp e fuel (path ^ "/when") b
+    | Guard (_, b) | GuardNot (_, b) -> walk ~off ~offp e fuel (path ^ "/when") b
     (* A dispatch is static: the walk runs the arm its selector picks. *)
     | Case (sel, arms) -> (match List.assoc_opt (ev e sel) arms with
         | Some b -> walk ~off ~offp e fuel (path ^ "/case") b | None -> ())
@@ -946,7 +946,7 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
       | Op { kind = RequestAncilla _; _ } -> true
       | Op _ | Skip | Call _ -> false
       | Seq (a, b) -> u a || u b
-      | ForRange (_, _, _, _, b) | Guard (_, b) -> u b
+      | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> u b
       | Case (_, arms) -> List.exists (fun (_, b) -> u b) arms
     in
     u f.body || List.exists (fun (g : gadget) -> u g.gbody) f.gadgets
@@ -1055,7 +1055,7 @@ let check_schedule (f : Sys_ast.sys_file) : sched_report =
       match q with
       | Skip | Call _ -> ()
       | Seq (a, b) -> go a; go b
-      | ForRange (_, _, _, _, b) | Guard (_, b) -> go b
+      | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> go b
       | Case (_, arms) -> List.iter (fun (_, b) -> go b) arms
       | Op o ->
           incr ops;
@@ -1291,7 +1291,7 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
         for i = l to h - 1 do
           walk on_write on_read o ((v, i) :: e) fuel (Printf.sprintf "%s/%s=%d" path v i) b
         done
-    | Guard (_, b) -> walk on_write on_read o e fuel (path ^ "/when") b
+    | Guard (_, b) | GuardNot (_, b) -> walk on_write on_read o e fuel (path ^ "/when") b
     | Case (sel, arms) -> (match List.assoc_opt (ev e sel) arms with
         | Some b -> walk on_write on_read o e fuel (path ^ "/case") b | None -> ())
     | Call (nm, args, _) -> (
@@ -1415,7 +1415,7 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
       | Op o -> o.writes <> [] || o.reads <> []
       | Skip | Call _ -> false
       | Seq (a, b) -> u a || u b
-      | ForRange (_, _, _, _, b) | Guard (_, b) -> u b
+      | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> u b
       | Case (_, arms) -> List.exists (fun (_, b) -> u b) arms
     in
     u f.body || List.exists (fun (g : gadget) -> u g.gbody) f.gadgets
@@ -1558,7 +1558,7 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
           walk ~off ~offp ((v, i) :: e) fuel (Printf.sprintf "%s/%s=%d" path v i) b
         done
     (* ⚠ UNCONDITIONALLY — see `collect`: a guard is runtime, SSA is static. *)
-    | Guard (_, b) -> walk ~off ~offp e fuel (path ^ "/when") b
+    | Guard (_, b) | GuardNot (_, b) -> walk ~off ~offp e fuel (path ^ "/when") b
     (* A dispatch is static: the walk runs the arm its selector picks. *)
     | Case (sel, arms) -> (match List.assoc_opt (ev e sel) arms with
         | Some b -> walk ~off ~offp e fuel (path ^ "/case") b | None -> ())
@@ -1665,7 +1665,7 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
       | Op o -> o.sites <> [] || o.consumes <> []
       | Skip | Call _ -> false
       | Seq (a, b) -> u a || u b
-      | ForRange (_, _, _, _, b) | Guard (_, b) -> u b
+      | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> u b
       | Case (_, arms) -> List.exists (fun (_, b) -> u b) arms
     in
     u f.body || List.exists (fun (g : gadget) -> u g.gbody) f.gadgets
@@ -1873,7 +1873,7 @@ let check_declared ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
           for i = l to h - 1 do
             walk ~off ~offp o ((v, i) :: e) fuel (Printf.sprintf "%s/%s=%d" path v i) b
           done
-      | Guard (_, b) -> walk ~off ~offp o e fuel (path ^ "/when") b
+      | Guard (_, b) | GuardNot (_, b) -> walk ~off ~offp o e fuel (path ^ "/when") b
       | Case (sel, arms) -> (match List.assoc_opt (ev e sel) arms with
           | Some b -> walk ~off ~offp o e fuel (path ^ "/case") b | None -> ())
       | Call (nm, args, _) -> (

@@ -37,7 +37,7 @@ let () =
     | Sys_ast.Skip | Sys_ast.Call _ -> []
     | Sys_ast.Op op -> op.Sys_ast.reads @ op.Sys_ast.writes
     | Sys_ast.Seq (a,b) -> records a @ records b
-    | Sys_ast.ForRange (_,_,_,_,body) | Sys_ast.Guard (_,body) -> records body in
+    | Sys_ast.ForRange (_,_,_,_,body) | Sys_ast.Guard (_,body) | Sys_ast.GuardNot (_,body) -> records body in
   let bands = records maintenance in
   check "maintenance has actual measurement and decode records" (List.length bands = 9);
   check "producers and decoder share the compiler-owned relocation namespace"

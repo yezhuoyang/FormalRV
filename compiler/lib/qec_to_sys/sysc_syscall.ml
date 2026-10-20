@@ -40,7 +40,7 @@ let groups_used (p : prog) : string list =
     | Op o -> List.iter (fun q -> match group_of q with Some g -> add g | None -> ()) (op_qubits o)
     | Seq _ as p -> List.iter go (items p)
     | For (_, lo, hi, b) -> add_exprs [ lo; hi ]; go b
-    | Guard (_, b) -> go b
+    | Guard (_, b) | GuardNot (_, b) -> go b
     | Cases (s, alts) -> add_exprs [ s ]; List.iter (fun (_, b) -> go b) alts
     | Call (_, args) -> add_exprs args in
   go p; !out

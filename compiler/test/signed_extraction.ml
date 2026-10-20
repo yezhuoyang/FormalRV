@@ -75,7 +75,7 @@ let () =
       | Sys_ast.Op op -> (match op.kind with
           | DecodeSyndrome _ | DecodeSyndromeInput _ -> [op] | _ -> [])
       | Seq(a,b) -> decoders a @ decoders b
-      | ForRange(_,_,_,_,body) | Guard(_,body) -> decoders body
+      | ForRange(_,_,_,_,body) | Guard(_,body) | GuardNot(_,body) -> decoders body
       | Skip | Call _ -> [] in
     (match decoders output.body with
      | [op] ->

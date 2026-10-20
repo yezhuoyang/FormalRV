@@ -40,7 +40,7 @@ let rec ops : prog -> op list = function
   | Skip | Call _ -> []
   | Op o -> [ o ]
   | Seq (a, b) -> ops a @ ops b
-  | ForRange (_, _, _, _, b) | Guard (_, b) -> ops b
+  | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> ops b
   | Case (_, arms) -> List.concat_map (fun (_, b) -> ops b) arms
 
 (* (count, time) of every release, and the listing's other operations as (kind, time) *)

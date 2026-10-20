@@ -67,7 +67,7 @@ let nodes_of (p : S.prog) : S.prog list =
     | (S.Op _ | S.Call _) as n -> n :: acc
     | S.Seq (a, b) -> go (go acc a) b
     | S.ForRange (_, _, _, _, b) as n -> go (n :: acc) b
-    | S.Guard (_, b) -> go acc b
+    | S.Guard (_, b) | S.GuardNot (_, b) -> go acc b
     | S.Case (_, arms) -> List.fold_left (fun acc (_, b) -> go acc b) acc arms in
   List.rev (go [] p)
 
@@ -83,7 +83,7 @@ let node_info (p : S.prog) : (int * bool) array =
         acc := (arm, dead) :: !acc;
         let empty = match fold lo, fold hi with Lit l, Lit h -> h <= l | _ -> false in
         go arm (dead || empty) b
-    | S.Guard (_, b) -> go arm dead b
+    | S.Guard (_, b) | S.GuardNot (_, b) -> go arm dead b
     | S.Case (_, cases) -> List.iter (fun (_, b) -> incr arms; go !arms dead b) cases in
   go 0 false p;
   Array.of_list (List.rev !acc)
@@ -99,6 +99,7 @@ let at_node (k : int) (repl : S.prog) (p : S.prog) : S.prog =
         incr n;
         if !n = k then repl else S.ForRange (v, lo, hi, per, go b)
     | S.Guard (bs, b) -> S.Guard (bs, go b)
+    | S.GuardNot (bs, b) -> S.GuardNot (bs, go b)
     | S.Case (sel, arms) -> S.Case (sel, List.map (fun (j, b) -> (j, go b)) arms) in
   go p
 
@@ -162,7 +163,7 @@ let rec demanded (p : S.prog) : bool = match p with
   | S.Call (n, _, _) -> not (Sysc_expand.is_derived_helper n)
   | S.Op o -> is_decode o || (match o.S.kind with S.RequestMagic _ -> true | _ -> false)
   | S.Seq (a, b) -> demanded a || demanded b
-  | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> demanded b
+  | S.ForRange (_, _, _, _, b) | S.Guard (_, b) | S.GuardNot (_, b) -> demanded b
   | S.Case (_, arms) -> List.exists (fun (_, b) -> demanded b) arms
 
 (* The faults of a node of an authored unit against the demand: (name, replacement). *)
@@ -216,7 +217,7 @@ let scopes_of (p : S.prog) : (string * idx * idx * idx) list array =
     | S.Op _ | S.Call _ -> acc := loops :: !acc
     | S.Seq (a, b) -> go loops a; go loops b
     | S.ForRange (v, lo, hi, per, b) -> acc := loops :: !acc; go ((v, lo, hi, per) :: loops) b
-    | S.Guard (_, b) -> go loops b
+    | S.Guard (_, b) | S.GuardNot (_, b) -> go loops b
     | S.Case (_, arms) -> List.iter (fun (_, b) -> go loops b) arms in
   go [] p;
   Array.of_list (List.rev !acc)

@@ -61,7 +61,7 @@ let export_unit (u : unit_) : string =
     | For (_, _, _, b) ->
         let saved = !routes in routes := [];
         let b = go b in routes := []; ignore saved; Printf.sprintf "(.loop %s)" b
-    | Guard (_, b) ->
+    | Guard (_, b) | GuardNot (_, b) ->
         routes := []; let b = go b in routes := []; Printf.sprintf "(.guard %s)" b
     | Cases (_, alts) ->
         let parts = List.map (fun (_, b) ->

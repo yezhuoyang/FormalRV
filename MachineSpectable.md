@@ -88,6 +88,27 @@ bands retain the existing strict admission rules; they are not silently made val
 Statically empty parity groups stay in the guard predicate, where they are false, but are
 omitted from the service's transfer list. This prevents inventing a bit for an empty source band.
 
+## Negated record guard (2026-10-19)
+
+By user decision of 19 October 2026 the System language has a negated guard, the outcome-0
+branch of a measurement:
+
+```text
+@4000 ns  c[0] -> pauli_frame_update
+when ¬c[0]:
+  @4500 ns  c[1] -> decode_syndrome  rounds=1
+```
+
+The body runs when every band's parity is 0. Every band of a negated guard carries `¬`, the
+`.qec`'s own negation sign; a guard that mixes negated and plain bands is refused (VM code
+`GUARD`). The staged compiler keeps the two earlier forms first: a negated selector whose body
+is Pauli frames only becomes positive frame guards, and a complementary readout pair becomes
+one readout. Any other `.qec` guard with negated selectors is lowered to `when ¬...:` after
+the read of its own bands, inside the guard of its positive selectors (which has its own read).
+The resource VM reads the same records for both polarities and reserves the body as if it runs
+(the all-taken bound); no record value is evaluated. The Lean semantics of the negated guard
+is not yet written.
+
 ## Whole-call gadget service contracts (2026-09-07)
 
 Gadget reservations are separate from the machine's hardware supply. A complete service contract

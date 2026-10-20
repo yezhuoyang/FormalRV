@@ -2645,7 +2645,7 @@ let census_of (p : prog) : int * int * int * int * int =
     | Op o -> incr ops; (match o with Frame (_, l) -> sites := !sites + List.length l | Parity _ -> incr par | _ -> ())
     | Seq (a, b) -> Stack.push a stack; Stack.push b stack
     | For (_, _, _, b) -> incr loops; Stack.push b stack
-    | Guard (_, b) -> Stack.push b stack
+    | Guard (_, b) | GuardNot (_, b) -> Stack.push b stack
     | Call _ -> incr calls
     | Cases (_, arms) -> List.iter (fun (_, b) -> Stack.push b stack) arms
   done;
@@ -3120,6 +3120,7 @@ let rec rewrite_magic_in (p : prog) : prog =
   | Seq _ -> seq_all (List.map rewrite_magic_in (items p))
   | For (v, lo, hi, b) -> For (v, lo, hi, rewrite_magic_in b)
   | Guard (bs, b) -> Guard (bs, rewrite_magic_in b)
+  | GuardNot (bs, b) -> GuardNot (bs, rewrite_magic_in b)
   | Cases (sel, arms) -> Cases (sel, List.map (fun (j, b) -> (j, rewrite_magic_in b)) arms)
   | Skip | Call _ | Def _ | IDef _ -> p
 
@@ -3273,13 +3274,21 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
       expand_prog e (positive_frame_guards sels body)
   | Qec_ast.Guard (sels, body) ->
       let pre = flush_pending e in
-      let reads = sel_bands e sels in
+      (* Negated selectors of any other body: the negated guard (user decision, 2026-10-19),
+         inside the guard of the positive ones. *)
+      let neg, pos = List.partition_map (function
+        | Qec_ast.SelNot (Qec_ast.SelNot _) -> refuse "a doubly negated selector"
+        | Qec_ast.SelNot s -> Either.Left s
+        | s -> Either.Right s) sels in
+      if sels = [] then refuse "an empty selector list";
+      let pos = List.map (sel_band e) pos and neg = List.map (sel_band e) neg in
       let s = snapshot e in
       let b = expand_prog e body in
       let b = seq b (flush_pending e) in
       restore e s;
-      (* The classical read that decides the guard, then the guarded body. *)
-      seq pre (seq (Op (Frame (reads, []))) (Guard (reads, b)))
+      (* Each guard after the classical read of its own bands, then the guarded body. *)
+      let b = if neg = [] then b else seq (Op (Frame (neg, []))) (GuardNot (neg, b)) in
+      seq pre (if pos = [] then b else seq (Op (Frame (pos, []))) (Guard (pos, b)))
   | Qec_ast.Call (name, args) -> let pre = flush_pending e in seq pre (expand_call e name args)
 
 (* ---- files ---- *)

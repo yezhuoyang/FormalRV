@@ -73,7 +73,7 @@ let decodes (f : sys_file) : (int * int list) list =
     | Skip | Call _ -> []
     | Seq (a, b) -> go trips a @ go trips b
     | ForRange (_, lo, hi, _, b) -> go (trips * (lit "a loop bound" hi - lit "a loop bound" lo)) b
-    | Guard (_, b) -> go trips b
+    | Guard (_, b) | GuardNot (_, b) -> go trips b
     | Case (_, arms) -> List.concat_map (fun (_, b) -> go trips b) arms
     | Op o -> (match o.kind with
         | DecodeSyndrome _ | DecodeSyndromeInput _ | DecodeSyndromeStreamed _ ->
@@ -90,7 +90,7 @@ let windows (f : sys_file) : (int * int) list =
     | Skip | Call _ -> []
     | Seq (a, b) -> go trips a @ go trips b
     | ForRange (_, lo, hi, _, b) -> go (trips * (lit "a loop bound" hi - lit "a loop bound" lo)) b
-    | Guard (_, b) -> go trips b
+    | Guard (_, b) | GuardNot (_, b) -> go trips b
     | Case (_, arms) -> List.concat_map (fun (_, b) -> go trips b) arms
     | Op o -> (match o.kind with
         | DecodeSyndromeStreamed (r, _, w) when List.exists (fun (r : rec_band) -> r.rreg = CSyn) o.reads ->
@@ -120,7 +120,7 @@ let cell_loop (f : sys_file) (m : Sysc_machine.t) : int * int =
     | ForRange (_, lo, hi, per, Op { kind = DecodeSyndrome _ | DecodeSyndromeInput _ | DecodeSyndromeStreamed _; _ })
       when lit "a loop bound" hi - lit "a loop bound" lo = 16 ->
         [ (lit "a loop's period" per, m.Sysc_machine.decoder_ns) ]
-    | ForRange (_, _, _, _, b) | Guard (_, b) -> go b
+    | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> go b
     | Case (_, arms) -> List.concat_map (fun (_, b) -> go b) arms in
   match go f.body with
   | [ x ] -> x

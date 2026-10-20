@@ -128,6 +128,8 @@ let rec run env p bs = match p with
       !states
   | Guard (bands, p) -> List.concat_map (fun b ->
       if List.for_all (parity env b.bits) bands then run env p [b] else [b]) bs
+  | GuardNot (bands, p) -> List.concat_map (fun b ->
+      if List.for_all (fun x -> not (parity env b.bits x)) bands then run env p [b] else [b]) bs
   | Call (nm, args, _) ->
       let g = match List.find_opt (fun (g : Sys_ast.gadget) -> g.gname = nm) !called_gadgets with
         | Some g -> g | None -> fail "unexpected call %s in local surgery" nm in
@@ -961,6 +963,7 @@ let check_rotation_lifetimes () =
         List.init (max 0 (eval env hi - eval env lo)) (fun j ->
           active_operations ((name,eval env lo+j)::env) guard_enabled body) |> List.concat
     | Guard (_,body) -> if guard_enabled then active_operations env guard_enabled body else []
+    | GuardNot (_,body) -> if guard_enabled then [] else active_operations env guard_enabled body
     | Op operation -> [operation]
     | Call _ -> fail "unexpected call in rotation lifetime regression" in
   let check negative logical guarded env guard_enabled =

@@ -50,7 +50,7 @@ let regressions () =
     | Skip -> 0
     | Op op -> shift+idx_eval env op.at+Rules2.hold_of machine op.kind
     | Call _ -> failwith "unexpected test call"
-    | Guard(_,body) -> literal env shift body
+    | Guard(_,body) | GuardNot(_,body) -> literal env shift body
     | Seq(a,b) -> max(literal env shift a)(literal env shift b)
     | ForRange(v,lo,hi,period,body) ->
         let lo=idx_eval env lo and hi=idx_eval env hi and period=idx_eval env period in

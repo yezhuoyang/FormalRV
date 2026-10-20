@@ -80,6 +80,7 @@ let rec subst_prog (sub : (string * idx) list) (p : prog) : prog =
   | For (v, lo, hi, body) ->
       For (v, s lo, s hi, subst_prog (List.filter (fun (k, _) -> k <> v) sub) body)
   | Guard (bs, body) -> Guard (List.map b bs, subst_prog sub body)
+  | GuardNot (bs, body) -> GuardNot (List.map b bs, subst_prog sub body)
   | Call (name, args) -> Call (name, List.map s args)
   | Cases (sel, arms) -> Cases (s sel, List.map (fun (j, a) -> (j, subst_prog sub a)) arms)
   | Def (g, w, k) -> Def (g, s w, k)
@@ -122,6 +123,7 @@ let rec rename_groups (f : string -> string) (p : prog) : prog =
   | Seq _ -> seq_all (List.rev (List.rev_map (rename_groups f) (items p)))
   | For (v, lo, hi, body) -> For (v, base lo, base hi, rename_groups f body)
   | Guard (bs, body) -> Guard (List.map b bs, rename_groups f body)
+  | GuardNot (bs, body) -> GuardNot (List.map b bs, rename_groups f body)
   | Call (name, args) -> Call (name, List.map base args)
   | Cases (sel, arms) -> Cases (base sel, List.map (fun (j, a) -> (j, rename_groups f a)) arms)
   | Def (g, w, k) -> Def (f g, base w, k)
@@ -144,6 +146,7 @@ let rec unroll_small (p : prog) : prog =
            seq_all (List.init n (fun i -> subst_prog [ (v, fold (Add (lo, Lit i))) ] body))
        | _ -> For (v, lo, hi, body))
   | Guard (bs, body) -> Guard (bs, unroll_small body)
+  | GuardNot (bs, body) -> GuardNot (bs, unroll_small body)
   | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, unroll_small a)) arms)
   | Skip | Op _ | Call _ | Def _ | IDef _ -> p
 
@@ -182,6 +185,7 @@ let rec monus_bounds (p : prog) : prog =
        | Lit 0 -> Skip
        | _ -> For (v, lo, hi, monus_bounds b))
   | Guard (bs, b) -> Guard (bs, monus_bounds b)
+  | GuardNot (bs, b) -> GuardNot (bs, monus_bounds b)
   | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, monus_bounds a)) arms)
   | Skip | Op _ | Call _ | Def _ | IDef _ -> p
 
@@ -228,7 +232,7 @@ let census (p : prog) : (string * idx) list option =
         let w = Printf.sprintf "rv_census%d" !depth in
         let r = List.map (fun (k, e) -> (k, Sum (w, Sub (hi, lo), subst_idx [ (v, Add (lo, Var w)) ] e))) (go b) in
         decr depth; r
-    | Guard (_, b) -> List.map (fun (k, e) -> (k ^ "@guard", e)) (go b)
+    | Guard (_, b) | GuardNot (_, b) -> List.map (fun (k, e) -> (k ^ "@guard", e)) (go b)
     | Cases (sel, arms) ->
         (match fold sel with
          | Lit j -> (match List.assoc_opt j arms with Some a -> go a | None -> [])
@@ -256,6 +260,7 @@ let rec presence_split (p : prog) : prog =
       let body = presence_split body in
       (match split_at_presence v lo hi body with Some q -> q | None -> For (v, lo, hi, body))
   | Guard (bs, body) -> Guard (bs, presence_split body)
+  | GuardNot (bs, body) -> GuardNot (bs, presence_split body)
   | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, presence_split a)) arms)
   | Skip | Op _ | Call _ | Def _ | IDef _ -> p
 
@@ -336,6 +341,7 @@ and split_at_presence (v : string) (lo : idx) (hi : idx) (body : prog) : prog op
            | Lit 0, _ | _, Skip -> Skip
            | _, b -> For (w, l, h, b))
       | Guard (bs, b) -> (match prune b with Skip -> Skip | b -> Guard (bs, b))
+      | GuardNot (bs, b) -> (match prune b with Skip -> Skip | b -> GuardNot (bs, b))
       (* a dispatch on a decided selector is the arm it names, or nothing *)
       | Cases (sel, arms) ->
           (match fold sel with
@@ -555,6 +561,7 @@ let empty_walks_at_first callee (v : string) (lo : idx) (hi : idx) (body : prog)
          | _ -> p)
     | Seq _ -> seq_all (List.map go (items p))
     | Guard (bs, b) -> Guard (bs, go b)
+    | GuardNot (bs, b) -> GuardNot (bs, go b)
     | p -> p in
   let body = Sysc_lin.with_facts ~ge:(range_facts v lo hi) (fun () -> go body) in
   (body, !count)
@@ -579,6 +586,7 @@ let rec distance_loops (callee : string -> (string list * prog) option) (p : pro
       let obody = distance_loops callee obody in
       (match cut_by_distance callee t olo ohi obody with Some q -> q | None -> For (t, olo, ohi, obody))
   | Guard (bs, body) -> Guard (bs, distance_loops callee body)
+  | GuardNot (bs, body) -> GuardNot (bs, distance_loops callee body)
   | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, distance_loops callee a)) arms)
   | Skip | Op _ | Call _ | Def _ | IDef _ -> p
 
@@ -788,7 +796,7 @@ let rec regime_of_prog (callee : string -> (string list * prog) option) (p : pro
   | Seq _ ->
       (* in constant stack: a sequence can hold hundreds of thousands of statements *)
       regime_dedupe (List.fold_left (fun acc it -> List.rev_append (regime_of_prog callee it) acc) [] (items p))
-  | Guard (_, b) -> regime_of_prog callee b
+  | Guard (_, b) | GuardNot (_, b) -> regime_of_prog callee b
   | Cases (sel, arms) ->
       regime_dedupe
         (plain sel
@@ -976,6 +984,7 @@ let rec peel_first (p : prog) : prog =
           ; For (v, Lit 0, fold (Sub (hi, Add (lo, Lit 1))), rest) ]
       end else For (v, lo, hi, body)
   | Guard (bs, body) -> Guard (bs, peel_first body)
+  | GuardNot (bs, body) -> GuardNot (bs, peel_first body)
   | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, peel_first a)) arms)
   | Skip | Op _ | Call _ | Def _ | IDef _ -> p
 

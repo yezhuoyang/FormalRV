@@ -61,7 +61,7 @@ let calls (f : Qec_ast.qec_file) (out : Sysc.output) name =
     | Sysc_ir.Skip | Op _ | Def _ | IDef _ -> 0
     | Seq (a, b) -> go a + go b
     | For (_, lo, hi, b) -> max 0 (ev hi - ev lo) * go b
-    | Guard (_, b) -> go b
+    | Guard (_, b) | GuardNot (_, b) -> go b
     | Cases (_, alts) -> List.fold_left (fun m (_, b) -> max m (go b)) 0 alts
     | Call (n, _) -> if n = name then 1 else 0 in
   let prog = List.find (fun (u : Sysc_ir.unit_) -> u.Sysc_ir.uprogram) out.Sysc.vsc in

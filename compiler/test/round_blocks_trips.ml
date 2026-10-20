@@ -47,6 +47,7 @@ let rec in_loop (v : string) (f : Gexpr.idx -> prog -> Gexpr.idx * prog) : prog 
   | ForRange (v', lo, hi, per, b) -> ForRange (v', lo, hi, per, in_loop v f b)
   | Seq (a, b) -> Seq (in_loop v f a, in_loop v f b)
   | Guard (bs, b) -> Guard (bs, in_loop v f b)
+  | GuardNot (bs, b) -> GuardNot (bs, in_loop v f b)
   | Case (sel, arms) -> Case (sel, List.map (fun (k, b) -> (k, in_loop v f b)) arms)
   | (Skip | Op _ | Call _) as p -> p
 

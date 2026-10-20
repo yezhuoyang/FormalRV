@@ -94,7 +94,7 @@ let rec widths ?(solving : string option) (t : table) (p : prog) : widths =
   | IDef (_, w, Syn) -> { zero with w_is = reserve w }
   | IDef (_, w, Rec) -> { zero with w_ic = reserve w }
   | Seq _ -> List.fold_left (fun acc it -> add acc (w it)) zero (items p)
-  | Guard (_, b) -> w b
+  | Guard (_, b) | GuardNot (_, b) -> w b
   | For (v, lo, hi, b) when solving <> None && fold lo = Lit 0 && is_presence hi ->
       map (bound_over ~v ~lo ~hi) (w b)
   | For (v, lo, hi, b) ->
@@ -250,6 +250,9 @@ let rec place (pl : place) (origin : widths) (p : prog) : prog * widths =
   | Guard (bs, b) ->
       let b, o = place pl origin b in
       Guard (List.map (band pl) bs, b), o
+  | GuardNot (bs, b) ->
+      let b, o = place pl origin b in
+      GuardNot (List.map (band pl) bs, b), o
   | Cases (s, alts) ->
       Cases (subst_bases pl s, List.map (fun (j, b) -> (j, fst (place pl origin b))) alts),
       add origin (widths pl.t p)

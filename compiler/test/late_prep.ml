@@ -57,7 +57,7 @@ let statements (f : sys_file) : (string * int) list =
     | Call (name, args, at) ->
         [ (name ^ "(" ^ (match args with a :: _ -> Gexpr.pp a | [] -> "") ^ ")", lit at) ]
     | Seq (a, b) -> go a @ go b
-    | ForRange (_, _, _, _, b) | Guard (_, b) -> go b
+    | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> go b
     | Case (_, arms) -> List.concat_map (fun (_, b) -> go b) arms in
   go f.body
 

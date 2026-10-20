@@ -76,7 +76,7 @@ let local_indices visit body =
     (* A declared step belongs to its loop's scope: nothing in it is lifted outward. *)
     | ForRange(v,lo,hi,period,_)::rest->
         List.iter visit (if mentions v period then [lo;hi] else [lo;hi;period]);walk rest
-    | Guard(bs,_)::rest->List.iter(fun b->visit b.rbase;visit b.rlen)bs;walk rest
+    | (Guard(bs,_) | GuardNot(bs,_))::rest->List.iter(fun b->visit b.rbase;visit b.rlen)bs;walk rest
     | Case(sel,_)::rest->visit sel;walk rest in
   walk[body]
 
@@ -99,7 +99,7 @@ let compact ?(minimum_size=64) ?(max_bindings=4096) ?(exclude=[]) file =
     | Seq(a,b)::rest->body_names(a::b::rest)
     | ForRange(v,l,h,p,b)::rest->names:=Names.add v !names;
         List.iter index[l;h;p];body_names(b::rest)
-    | Guard(bs,b)::rest->List.iter(fun x->index x.rbase;index x.rlen)bs;body_names(b::rest)
+    | (Guard(bs,b) | GuardNot(bs,b))::rest->List.iter(fun x->index x.rbase;index x.rlen)bs;body_names(b::rest)
     | p::rest->ignore(map_indices(fun e->index e;e)p);body_names rest in
   let totals t=List.iter index[t.t_data;t.t_anc;t.t_c;t.t_syn] in
   totals file.ftotals;body_names[file.body];
@@ -138,7 +138,7 @@ let compact ?(minimum_size=64) ?(max_bindings=4096) ?(exclude=[]) file =
     end)file.gadgets;
   let rec check_captures locals=function
     | Seq(a,b)->check_captures locals a;check_captures locals b
-    | ForRange(_,_,_,_,b)|Guard(_,b)->check_captures locals b
+    | ForRange(_,_,_,_,b)|Guard(_,b) | GuardNot(_,b)->check_captures locals b
     | Case(_,arms)->List.iter (fun (_,b) -> check_captures locals b) arms
     | Call(name,_,_)->(match Hashtbl.find_opt spans name with
         | Some(_,globals) when not(Names.is_empty(Names.inter locals globals))->Hashtbl.remove spans name
@@ -154,6 +154,7 @@ let compact ?(minimum_size=64) ?(max_bindings=4096) ?(exclude=[]) file =
     | ForRange(v,l,h,p,b)->let body=calls b in
         if body==b then original else preserve_loop_end original (ForRange(v,l,h,p,body))
     | Guard(bs,b)->let body=calls b in if body==b then original else Guard(bs,body)
+    | GuardNot(bs,b)->let body=calls b in if body==b then original else GuardNot(bs,body)
     | Case(sel,arms)->Case(sel,List.map (fun (k,b) -> k,calls b) arms)
     | Call(name,args,at)->(match Hashtbl.find_opt lifted name with
         | None->original
@@ -180,6 +181,7 @@ let compact ?(minimum_size=64) ?(max_bindings=4096) ?(exclude=[]) file =
       | ForRange(v,l,h,p,b) as original->
           preserve_loop_end original (ForRange(v,l,h,p,region b))
       | Guard(bs,b)->Guard(bs,region b)
+      | GuardNot(bs,b)->GuardNot(bs,region b)
       | Case(sel,arms)->Case(sel,List.map (fun (k,b) -> k,region b) arms)
       | p->p in
     let table=Nodes.create 128 and ordinal=ref 0 in

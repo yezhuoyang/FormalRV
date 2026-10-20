@@ -56,7 +56,7 @@ let rec unroll env (p : prog) : (op * (string * int) list) list =
         let b = if defs = [] then b else
           Sysc_opt.rename_groups (fun g -> if List.mem g defs then Printf.sprintf "%s#%s%d" g v i else g) b in
         unroll ((v, i) :: env) b) (List.init (max 0 (hi - lo)) (fun k -> lo + k))
-  | Guard _ | Call _ | Cases _ -> mismatch "a template fragment contains a guard, a call or a case"
+  | Guard _ | GuardNot _ | Call _ | Cases _ -> mismatch "a template fragment contains a guard, a call or a case"
 
 type sim = { t : T.t; data : string list; outs : (string, T.aff) Hashtbl.t }
 
@@ -67,7 +67,8 @@ type sim = { t : T.t; data : string list; outs : (string, T.aff) Hashtbl.t }
      the instance (the host input it stands for); without `source` it is refused as before;
    - an operation whose environment binds `?g` to k runs under guard k of `guards`: its bands,
      one bit each, must hold constant values when the operation is reached (records computed
-     from source cells and constants), and it runs only when all are 1.  A guard on a measured
+     from source cells and constants), and it runs only when all are 1 (all 0 when `negated k`).
+     A guard on a measured
      (random) record is refused: the simulation does not branch. *)
 let guard_name = "?g"
 (* SYSC_C2_TRACE=1 (diagnostic): the size of each simulated fragment and the time of its comparison *)
@@ -94,14 +95,15 @@ type step =
 type plan = {
   p_data : string list; p_fresh : string list; p_plus : string list;
   p_steps : step array;
-  p_guards : (string, exn) result list array;      (* each operation's guard bits, in order *)
+  p_guards : (string * bool, exn) result list array;  (* each operation's guard bits and the value each must hold *)
   p_retires : (string * Sys_ast.basis) list array;
   p_nfresh : int; p_recycle : bool;
   p_source : (string, (bool, exn) result) Hashtbl.t;   (* the source cells the fragment reads *)
 }
 
 let prepare ~(key : (string * int) list -> qubit -> string) ~(is_data : string -> bool)
-    ?(plus = []) ?(source : (string -> bool) option) ?(guards : (int -> band list) option) ?(recycle = false)
+    ?(plus = []) ?(source : (string -> bool) option) ?(guards : (int -> band list) option)
+    ?(negated : int -> bool = fun _ -> false) ?(recycle = false)
     (ops : (op * (string * int) list) list) : plan =
   (* each operand's key, computed once (a data key normalizes a symbolic address: computed per pass and per
      operand, it was most of an LP24 merge's check) *)
@@ -159,11 +161,11 @@ let prepare ~(key : (string * int) list -> qubit -> string) ~(is_data : string -
         | Some g ->
             match g gid with
             | exception e -> [ Error e ]
-            | bands -> List.map (fun b ->
+            | bands -> let want = not (negated gid) in List.map (fun b ->
                 try Ok (read (match b with
                   | BQ (_, _, l) | BA (_, _, l) | BI (_, _, l) when lit_of env l <> 1 ->
                       mismatch "a guard on a band of several bits is not simulated"
-                  | b -> bkey env b))
+                  | b -> bkey env b), want)
                 with e -> Error e) bands) env in
   let step i (o, env) =
     let k q = List.assq q op_keys.(i) in
@@ -227,9 +229,9 @@ let run (p : plan) : sim =
          | None -> None) in
   let runs i = List.for_all (function
       | Error e -> raise e
-      | Ok k ->
+      | Ok (k, want) ->
           match read_bit k with
-          | Some { T.c; vs = [] } -> c
+          | Some { T.c; vs = [] } -> c = want
           | Some _ -> mismatch "a guard reads %s, a measured record: the simulation does not branch" k
           | None -> mismatch "a guard reads %s, which the fragment never wrote" k) p.p_guards.(i) in
   (* consecutive gates are applied in one pass over the rows (Sysc_stab.apply_gates); any other operation, and
@@ -273,9 +275,10 @@ let run (p : plan) : sim =
   { t; data = p.p_data; outs }
 
 let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string -> bool)
-    ?(plus = []) ?(source : (string -> bool) option) ?(guards : (int -> band list) option) ?(recycle = false)
+    ?(plus = []) ?(source : (string -> bool) option) ?(guards : (int -> band list) option)
+    ?(negated : int -> bool = fun _ -> false) ?(recycle = false)
     (ops : (op * (string * int) list) list) : sim =
-  run (prepare ~key ~is_data ~plus ?source ?guards ~recycle ops)
+  run (prepare ~key ~is_data ~plus ?source ?guards ~negated ~recycle ops)
 
 (* Compare with "measure the signed observable `obs` on the same data". *)
 let against ~(what : string) (sim : sim) (obs : (string * Code.pauli) list) (negative : bool) (outcome : T.aff) =
@@ -783,14 +786,14 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
           | _ -> close_sym sub e in
         let literal sub e = match close sub e with
           | Lit k -> k | e -> mismatch "%s: `%s` is not a literal at a family instance" c.mc_unit (pp e) in
-        (* the guards met while instantiating: id -> its bands, closed at the instance *)
-        let guard_tbl : (int, band list) Hashtbl.t = Hashtbl.create 4 in
+        (* the guards met while instantiating: id -> negated?, its bands, closed at the instance *)
+        let guard_tbl : (int, bool * band list) Hashtbl.t = Hashtbl.create 4 in
         let rec inst sub (p : prog) : (op * (string * int) list) list = match p with
-          | Guard (bs, b) ->
+          | Guard (bs, b) | GuardNot (bs, b) ->
               let gid = Hashtbl.length guard_tbl in
               let bs = match Sysc_opt.map_idx_prog (close sub) (Guard (bs, Skip)) with
                 | Guard (bs, _) -> bs | _ -> bs in
-              Hashtbl.replace guard_tbl gid bs;
+              Hashtbl.replace guard_tbl gid ((match p with GuardNot _ -> true | _ -> false), bs);
               List.map (fun (o, env) -> (o, (guard_name, gid) :: env)) (inst sub b)
           | Skip | Def _ | IDef _ -> []
           | Op o -> (match Sysc_opt.map_idx_prog (close sub) (Op o) with Op x -> [ (x, []) ] | _ -> [])
@@ -930,7 +933,8 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
           let what = Printf.sprintf "%s family merge as emitted (%d members, mask %s)" c.mc_unit size
               (String.concat "" (List.map string_of_int masks)) in
           let t1 = Unix.gettimeofday () in
-          let plan = prepare ~key ~is_data ~plus:[ helper ] ~source ~guards:(Hashtbl.find guard_tbl) ~recycle:true ops in
+          let plan = prepare ~key ~is_data ~plus:[ helper ] ~source ~guards:(fun k -> snd (Hashtbl.find guard_tbl k))
+            ~negated:(fun k -> fst (Hashtbl.find guard_tbl k)) ~recycle:true ops in
           t_prep := !t_prep +. (Unix.gettimeofday () -. t1);
           let s, plo = c.mc_parity in
           let r = c.mc_rounds in
@@ -1205,6 +1209,7 @@ let check_fan_callers (u : unit_) : unit =
           ignore (Sysc_opt.map_idx_prog (fun e -> unnamed_at (fun () -> "`" ^ op_pretty o ^ "`") e; e) p)
       | For (_, lo, hi, b) -> unnamed "a loop bound" lo; unnamed "a loop bound" hi; scoped b
       | Guard (bs, b) -> ignore (Sysc_opt.map_idx_prog (fun e -> unnamed "a guard" e; e) (Guard (bs, Skip))); scoped b
+      | GuardNot (bs, b) -> ignore (Sysc_opt.map_idx_prog (fun e -> unnamed "a guard" e; e) (GuardNot (bs, Skip))); scoped b
       | Cases (sel, arms) -> unnamed "a selector" sel; List.iter (fun (_, b) -> scoped b) arms
       | Call (name, [ sel; cq; dbase; cw ]) when is_fan name ->
           List.iter (unnamed ("a call of " ^ name ^ " outside `cw`")) [ sel; cq; dbase ];

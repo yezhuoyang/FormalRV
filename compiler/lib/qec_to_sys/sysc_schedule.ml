@@ -56,6 +56,9 @@ let rband : band -> S.rec_band = function
   | BS (r, i) -> { S.rreg = S.CSrc r; rbase = i; rlen = Lit 1 }
   | b -> refuse "an unallocated band %s reached scheduling" (band_pretty b)
 
+(* a guard of either polarity: [neg] for the outcome-0 branch *)
+let sguard neg bs b = if neg then S.GuardNot (bs, b) else S.Guard (bs, b)
+
 (* A run of consecutive qubits as one block site when it is one. *)
 let block_sites (qs : qubit list) : S.site list =
   match qs with
@@ -1213,7 +1216,7 @@ let rec summarize_node ?(fr = no_frame) ?(table = footprints) (formals : (string
       let* fps = summarize formals body in
       let hs = List.map (hull_over v lo hi) fps in
       if List.mem None hs then None else compress (List.filter_map Fun.id hs)
-  | Guard (bs, body) ->
+  | Guard (bs, body) | GuardNot (bs, body) ->
       let* fps = summarize formals body in
       Some (List.map (fun b -> match b with
         | BA (Syn, base, n) -> { fspace = ckind_pretty Syn; fbase = fr.syn base; flen = n; fwrite = false; fopen = false; fguard = [] }
@@ -2401,7 +2404,7 @@ let unit_tail ctx (body : S.prog) : (int * int) list option =
          | Some n, Some p when n >= 0 && n * List.length one <= 4096 ->
              go (List.concat (List.init n (fun j -> List.map (fun (t, d) -> (t + j * p, d)) one)) @ acc) rest
          | _ -> raise Unknown)
-    | S.Guard (_, b) :: rest -> go (go [] [ b ] @ acc) rest
+    | (S.Guard (_, b) | S.GuardNot (_, b)) :: rest -> go (go [] [ b ] @ acc) rest
     | S.Case (_, arms) :: rest ->
         if List.for_all (fun (_, b) -> go [] [ b ] = []) arms then go acc rest else raise Unknown in
   match go [] [ body ] with
@@ -3667,11 +3670,11 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     else try_pack (For (v, lo, hi, body)) (fun at -> loop_at at v lo hi body)
   (* A guard is packed the same way: its footprint (the bands it reads and its body's), its
      body's span (an upper bound: a guard not taken takes no time), its body's services. *)
-  and try_pack_guard bs body : lpacked option =
+  and try_pack_guard ~neg bs body : lpacked option =
     if not !pack_loops || ctx.helper then None
-    else try_pack (Guard (bs, body)) (fun at ->
+    else try_pack (if neg then GuardNot (bs, body) else Guard (bs, body)) (fun at ->
       let b, finish, live_after = nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) at body in
-      ("guard", S.Guard (List.map rband bs, b), relative_span finish at, live_after))
+      ("guard", sguard neg (List.map rband bs) b, relative_span finish at, live_after))
   and try_pack (src : prog) (sched : idx -> string * S.prog * idx * int option) : lpacked option =
     match Option.bind (summarize ctx.formals src) compress, !live with
     | None, _ | _, None -> None
@@ -3688,7 +3691,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let lv = fresh ctx "rv_lb" in
         (* `guard-windows`: the items of a guard's body are logged while it is scheduled (an inner
            guard has its own log) *)
-        let logging = !guard_windows && (match src with Guard _ -> true | _ -> false) in
+        let logging = !guard_windows && (match src with Guard _ | GuardNot _ -> true | _ -> false) in
         let outer_depth = !gwin_depth and outer_item = !gwin_item and outer_log = !gwin_log and outer_ok = !gwin_ok in
         gwin_depth := (if logging then !win_depth + 1 else -1); gwin_item := None; gwin_log := []; gwin_ok := true;
         let result, glog =
@@ -3699,7 +3702,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
               (* the guard's read of its selector: its entries open with the guard (`entry_windows`,
                  [opens]); a selector whose footprint cannot be read leaves the guard without windows *)
               let selector = match src with
-                | Guard (bs, _) ->
+                | Guard (bs, _) | GuardNot (bs, _) ->
                     Option.map (List.map (fun f ->
                         { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }))
                       (summarize ctx.formals (Guard (bs, Skip)))
@@ -3740,7 +3743,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                    if List.length log = List.length glog then Some (entry_windows ~opens fps span log) else None) in
                  Some { lprog = prog; lvar = lv; lspan = span; ldemand = peaks
                       ; lfps = fps; lacc; lslots = slots; lprinted = printed; lpatch; lwin; llead
-                      ; lsel = (match src with Guard (bs, _) -> bs | _ -> []) }
+                      ; lsel = (match src with Guard (bs, _) | GuardNot (bs, _) -> bs | _ -> []) }
              | _ -> None)
         | _ -> None in
   incr win_depth;
@@ -3861,13 +3864,14 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
              flush ();
              let what, prog, total, _ = printed_unless dead (fun () -> loop_at !base v lo hi body) in
              barrier ~what (prog, total))
-    | Guard (bs, body) ->
-        (match try_pack_guard bs body with
+    | Guard (bs, body) | GuardNot (bs, body) ->
+        let neg = (match it with GuardNot _ -> true | _ -> false) in
+        (match try_pack_guard ~neg bs body with
          | Some lp -> seg := SLoop lp :: !seg
          | None ->
              flush ();
              let b, finish, _ = nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) !base body in
-             barrier (S.Guard (List.map rband bs, b), relative_span finish !base))
+             barrier (sguard neg (List.map rband bs) b, relative_span finish !base))
     | Cases (sel, alts) ->
         (* Exclusive alternatives: each is scheduled from the same entry; the construct
            lasts as long as the longest. *)

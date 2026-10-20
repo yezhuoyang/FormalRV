@@ -40,7 +40,7 @@ let rec writes env = function
   | Op op -> List.concat_map (fun b -> List.init (eval env b.rlen)
       (fun i -> b.rreg,eval env b.rbase+i)) op.writes
   | Seq(a,b) -> writes env a @ writes env b
-  | Guard(_,body) -> writes env body
+  | Guard(_,body) | GuardNot(_,body) -> writes env body
   | ForRange(v,lo,hi,_,body) ->
       let first=eval env lo and last=eval env hi in
       List.init (max 0 (last-first)) (fun i -> writes ((v,first+i)::env) body)

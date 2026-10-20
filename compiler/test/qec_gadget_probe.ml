@@ -75,7 +75,7 @@ let () = if Array.length Sys.argv=5 && Sys.argv.(1)="--render-part" then begin
             | ForRange(name,lo,hi,period,body)::rest->
                 add("loop "^name^" lo")lo;add("loop "^name^" hi")hi;
                 add("loop "^name^" period")period;walk(body::rest)
-            | Guard(_,body)::rest->walk(body::rest) in
+            | (Guard(_,body) | GuardNot(_,body))::rest->walk(body::rest) in
           walk[g.gbody];
           List.iter(fun(n,label)->Printf.printf "raw expanded nodes %d: %s\n%!" n label)!largest;
           !serial

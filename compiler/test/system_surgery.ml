@@ -42,7 +42,7 @@ let materialized (sys : sys_file) =
           reads=List.map band o.reads;writes=List.map band o.writes;
           stream=Option.map (map_stream idx) o.stream}]
     | Seq (a,b) -> walk env shift a @ walk env shift b
-    | Guard _ -> failwith "fixture unexpectedly contains a runtime guard"
+    | Guard _ | GuardNot _ -> failwith "fixture unexpectedly contains a runtime guard"
     | ForRange (v,lo,hi,period,b) ->
         let lo=value env lo and hi=value env hi and period=value env period in
         List.init (max 0 (hi-lo)) (fun j -> walk ((v,lo+j)::env) (shift+j*period) b)
@@ -135,7 +135,7 @@ let check_scratch_frames () =
     | Skip | Call _ -> []
     | Op o -> List.filter_map (fun b -> if b.rreg=CScratch then Some b.rbase else None) o.writes
     | Seq(a,b) -> scratch_bases a @ scratch_bases b
-    | ForRange(_,_,_,_,b) | Guard(_,b) -> scratch_bases b in
+    | ForRange(_,_,_,_,b) | Guard(_,b) | GuardNot(_,b) -> scratch_bases b in
   check "direct lowering reserves scratch beyond the authored seam outcome"
     (match scratch_bases direct with [b] -> value [] b>=2*code.d | _ -> false);
   let loop_source={source with prog_body=Some

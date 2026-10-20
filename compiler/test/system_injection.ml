@@ -62,6 +62,7 @@ let materialized (sys : sys_file) =
     | Guard(s,b) ->
         let band r={r with rbase=Lit(value env r.rbase);rlen=Lit(value env r.rlen)} in
         walk env shift (guards @ [List.map band s]) calls b
+    | GuardNot _ -> failwith "the injection fixture has no negated guard"
     | ForRange(v,lo,hi,period,b) ->
         let lo=value env lo and hi=value env hi and period=value env period in
         List.init (max 0 (hi-lo)) (fun j ->

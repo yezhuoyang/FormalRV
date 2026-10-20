@@ -188,12 +188,12 @@ let time body =
     | Op o::rest -> scan (min result (value [] o.at)) rest
     | Call(_,_,t)::rest -> scan (min result (value [] t)) rest
     | Seq(a,b)::rest -> scan result (a::b::rest)
-    | Guard(_,body)::rest -> scan result (body::rest)
+    | (Guard(_,body) | GuardNot(_,body))::rest -> scan result (body::rest)
     | Skip::rest -> scan result rest
     | (ForRange _ | Case _)::_ -> refuse "unmaterialized scheduling node" in
   scan max_int [body]
 
-type rebase_frame = Visit of prog | JoinSequence | JoinGuard of rec_band list
+type rebase_frame = Visit of prog | JoinSequence | JoinGuard of rec_band list | JoinGuardNot of rec_band list
 
 let at target body =
   let origin=time body in
@@ -208,10 +208,12 @@ let at target body =
     | Visit(Call(name,args,t))::rest,_ -> move rest (Call(name,args,stamp t)::built)
     | Visit(Seq(a,b))::rest,_ -> move (Visit a::Visit b::JoinSequence::rest) built
     | Visit(Guard(bands,body))::rest,_ -> move (Visit body::JoinGuard bands::rest) built
+    | Visit(GuardNot(bands,body))::rest,_ -> move (Visit body::JoinGuardNot bands::rest) built
     | Visit Skip::rest,_ -> move rest (Skip::built)
     | Visit(ForRange _)::_,_ -> refuse "unmaterialized scheduling node"
     | JoinSequence::rest,right::left::built -> move rest (Seq(left,right)::built)
     | JoinGuard bands::rest,body::built -> move rest (Guard(bands,body)::built)
+    | JoinGuardNot bands::rest,body::built -> move rest (GuardNot(bands,body)::built)
     | _ -> assert false in
   move [Visit body] []
 
@@ -403,7 +405,7 @@ let collect ?(profiles=[]) ?(transfers=[]) ?(envelopes=[]) ?(contracts=[])
           sequence (guarded_node bands selectors children :: previous) rest
         | next::rest -> sequence (List.rev_append (go next) previous) rest in
       sequence [] (sequence_leaves p)
-  | Guard _ -> refuse "runtime guard"
+  | Guard _ | GuardNot _ -> refuse "runtime guard"
   | ForRange (v,lo,hi,period,b) ->
       let lo = value env lo and hi = value env hi in
       if hi <= lo then [] else
@@ -524,7 +526,7 @@ let response_edges hold nodes =
   let rec opaque = function
     | Call _ -> true
     | Seq(a,b) -> opaque a || opaque b
-    | Guard(_,body) | ForRange(_,_,_,_,body) -> opaque body
+    | Guard(_,body) | GuardNot(_,body) | ForRange(_,_,_,_,body) -> opaque body
     | Case(_,arms) -> List.exists (fun (_,b) -> opaque b) arms
     | Skip | Op _ -> false in
   let owners=Hashtbl.create (List.length nodes) in
@@ -551,7 +553,7 @@ let response_edges hold nodes =
     let rec walk pending result = match pending with
       | [] -> List.rev result
       | Seq(a,b)::rest -> walk (a::b::rest) result
-      | Guard(_,body)::rest -> walk (body::rest) result
+      | (Guard(_,body) | GuardNot(_,body))::rest -> walk (body::rest) result
       | Op o::rest ->
         let writes,reads = match o.kind with
           | Measure _ -> syndrome o.writes,[]
@@ -984,7 +986,7 @@ let check_affine_frames ~contracts file binder hi body =
     match p with
     | Skip -> ()
     | Seq _ -> List.iter (inspect bindings stack) (sequence_leaves p)
-    | Guard(bands,child) -> List.iter (band false) bands;inspect bindings stack child
+    | Guard(bands,child) | GuardNot(bands,child) -> List.iter (band false) bands;inspect bindings stack child
     | Case _ -> refuse "case dispatch"
     | Op o ->
       ignore(scalar o.at);
@@ -1131,7 +1133,7 @@ let rec loop_has_call inside = function
   | Call _ -> inside
   | Seq(a,b) -> loop_has_call inside a || loop_has_call inside b
   | ForRange(_,_,_,_,body) -> loop_has_call true body
-  | Guard(_,body) -> loop_has_call inside body
+  | Guard(_,body) | GuardNot(_,body) -> loop_has_call inside body
   | Case(_,arms) -> List.exists (fun (_,b) -> loop_has_call inside b) arms
   | Skip | Op _ -> false
 
