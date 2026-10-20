@@ -8,10 +8,11 @@ Hadamards, its multiplication `Mf k`, its readout.  `qpeRun … m` is the state 
 and `qpeLoop … m` the command of the first `m` (`c_eval_qpeLoop`).  The multiplication of window
 `k` writes its records on `[c0 + k·X, c0 + (k+1)·X)`; `qpeRecs m` are those of the first `m`.
 
-`qpe_loop`: from the branch family before any window, the first `m` windows leave, their
-multiplications' records forgotten, the branch family after `qpePos m = min(m·wE, nE)` read bits,
-the registers `regsAt m` — for any multiplications whose word maps move the registers from
-`regsAt k` to `regsAt (k + 1)` (`hreg`) and leave the earlier windows' records alone.
+`qpe_loop`: from the branch family before any window, its earlier records `B0` (below the
+windows' records) forgotten, the first `m` windows leave, their multiplications' records
+forgotten too, the branch family after `qpePos m = min(m·wE, nE)` read bits, the registers
+`regsAt m` — for any multiplications whose word maps move the registers from `regsAt k` to
+`regsAt (k + 1)` (`hreg`) and leave the earlier records alone.
 -/
 
 set_option autoImplicit false
@@ -105,13 +106,15 @@ section Loop
 variable {K p1 p2 PL xw wE R0 nE : Nat}
 
 /-- ★★★★ **The window loop on the branch family.**  From the branch family before any window,
-the first `m` windows leave, their multiplications' records forgotten, the branch family after
-`qpePos m` read bits with the registers `regsAt m`. -/
+the records `B0` on `[b0, c0)` forgotten, the first `m` windows leave, their multiplications'
+records forgotten too, the branch family after `qpePos m` read bits with the registers
+`regsAt m`. -/
 theorem qpe_loop {dim : Nat} (L : QPELayout p1 p2 PL xw wE R0 nE) (hK : K < 2 ^ dim)
     (h1 : p1 + PL ≤ dim) (h2' : p2 + PL ≤ dim) (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim)
-    {Pcm nA nM c0 X : Nat} (hnA : 0 < nA) (h2 : nE ≤ 2 * nA)
+    {Pcm nA nM b0 c0 X : Nat} (hnA : 0 < nA) (h2 : nE ≤ 2 * nA)
     (hcov : ∀ k < nM, k * wE < nE) (hrec : c0 + nM * X ≤ dim)
-    (hrecW : c0 + nM * X ≤ xw ∨ xw + wE ≤ c0) (hrecR : c0 + nM * X ≤ R0 ∨ R0 + nE ≤ c0)
+    (hrecW : c0 + nM * X ≤ xw ∨ xw + wE ≤ b0) (hrecR : c0 + nM * X ≤ R0 ∨ R0 + nE ≤ b0)
+    (hbc : b0 ≤ c0) (B0 : List Nat) (hB0 : ∀ q ∈ B0, b0 ≤ q ∧ q < c0)
     (regsAt : Nat → (Nat × Nat) × Nat → Nat × Nat)
     (Mf : Nat → BaseCom dim) (inM gM : Nat → Nat → Nat) (Lc : Nat → List (Nat × Bool))
     (hH : ∀ k < nM, PairAction (hBandCom dim xw (qpeW wE nE k))
@@ -122,11 +125,11 @@ theorem qpe_loop {dim : Nat} (L : QPELayout p1 p2 PL xw wE R0 nE) (hK : K < 2 ^ 
       (restWires dim (gapWires dim (c0 + k * X) (c0 + k * X + X))) (gM k))
     (hcells : ∀ k < nM, ∀ (regs : Nat × Nat) (a r : Nat),
       Cells (Lc k) (qpeWord K p1 p2 PL xw wE R0 nE regs a r))
-    (hLB : ∀ k < nM, ∀ c ∈ Lc k, c.1 < c0 ∨ c0 + k * X ≤ c.1)
+    (hLB : ∀ k < nM, ∀ c ∈ Lc k, c.1 < b0 ∨ c0 + k * X ≤ c.1)
     (hinp : ∀ k < nM, ∀ x, x < 2 ^ dim → Cells (Lc k) x → inM k x = x)
-    (hgB : ∀ k < nM, ∀ x, x < 2 ^ dim → Cells (Lc k) x → ∀ q, c0 ≤ q → q < c0 + k * X →
+    (hgB : ∀ k < nM, ∀ x, x < 2 ^ dim → Cells (Lc k) x → ∀ q, b0 ≤ q → q < c0 + k * X →
       (gM k x).testBit q = x.testBit q)
-    (hgclr : ∀ k < nM, ∀ (B : List Nat), (∀ q ∈ B, c0 ≤ q ∧ q < c0 + k * X) →
+    (hgclr : ∀ k < nM, ∀ (B : List Nat), (∀ q ∈ B, b0 ≤ q ∧ q < c0 + k * X) →
       ∀ x, x < 2 ^ dim → Cells (Lc k) x → gM k (clrN B x) = clrN B (gM k x))
     (hgR : ∀ k < nM, ∀ x, x < 2 ^ dim → Cells (Lc k) x → ∀ q, c0 + k * X ≤ q →
       q < c0 + k * X + X → (gM k x).testBit q = false)
@@ -134,9 +137,9 @@ theorem qpe_loop {dim : Nat} (L : QPELayout p1 p2 PL xw wE R0 nE) (hK : K < 2 ^ 
       gM k (qpeWord K p1 p2 PL xw wE R0 nE (regsAt k x) a r) =
         qpeWord K p1 p2 PL xw wE R0 nE (regsAt (k + 1) (x.1, x.2 + 2 ^ qpePos wE nE k * a)) a r)
     (ρ0 : DensityMat dim) (hρ0 : ρ0.PosSemidef)
-    (h0 : ρ0 = qpePhi dim K p1 p2 PL xw wE R0 nE (regsAt 0) Pcm nA 0 0 *
+    (h0 : forgetRest dim B0 ρ0 = qpePhi dim K p1 p2 PL xw wE R0 nE (regsAt 0) Pcm nA 0 0 *
       (qpePhi dim K p1 p2 PL xw wE R0 nE (regsAt 0) Pcm nA 0 0)ᴴ) :
-    ∀ m ≤ nM, forgetRest dim (qpeRecs dim c0 X m) (qpeRun dim xw R0 nA wE nE Mf ρ0 m) =
+    ∀ m ≤ nM, forgetRest dim (qpeRecs dim c0 X m ++ B0) (qpeRun dim xw R0 nA wE nE Mf ρ0 m) =
       ∑ r ∈ Finset.range (2 ^ qpePos wE nE m),
         qpePhi dim K p1 p2 PL xw wE R0 nE (regsAt m) Pcm nA (qpePos wE nE m) r *
           (qpePhi dim K p1 p2 PL xw wE R0 nE (regsAt m) Pcm nA (qpePos wE nE m) r)ᴴ := by
@@ -145,9 +148,8 @@ theorem qpe_loop {dim : Nat} (L : QPELayout p1 p2 PL xw wE R0 nE) (hK : K < 2 ^ 
   | zero =>
       intro _
       simp only [qpeRecs, qpeRun, qpePos, Nat.zero_mul, Nat.zero_le, min_eq_left, pow_zero,
-        Finset.sum_range_one]
-      rw [h0]
-      rfl
+        Finset.sum_range_one, List.nil_append]
+      exact h0
   | succ m ih =>
       intro hm
       have IH := ih (by omega)
@@ -157,7 +159,11 @@ theorem qpe_loop {dim : Nat} (L : QPELayout p1 p2 PL xw wE R0 nE) (hK : K < 2 ^ 
         rw [show (m + 1) * X = m * X + X by ring] at this
         omega
       have hρ := qpeRun_psd dim xw R0 nA wE nE Mf ρ0 hρ0 m
-      have hBm := qpeRecs_mem dim c0 X m (by omega)
+      have hBm0 := qpeRecs_mem dim c0 X m (by omega)
+      have hBm : ∀ q ∈ qpeRecs dim c0 X m ++ B0, b0 ≤ q ∧ q < c0 + m * X := fun q hq ↦ by
+        rcases List.mem_append.mp hq with hq | hq
+        · have := hBm0 q hq; omega
+        · have := hB0 q hq; omega
       have hRm : ∀ q ∈ restWires dim (gapWires dim (c0 + m * X) (c0 + m * X + X)),
           c0 + m * X ≤ q ∧ q < c0 + m * X + X := fun q hq ↦ (mem_gapRest (by omega) q).mp hq
       have hS := qpe_window_step L hK h1 h2' hx hfit (Mf m) (inM m) (gM m)
@@ -165,7 +171,7 @@ theorem qpe_loop {dim : Nat} (L : QPELayout p1 p2 PL xw wE R0 nE) (hK : K < 2 ^ 
         (regsAt (m + 1)) Pcm nA (qpePos wE nE m) (qpeW wE nE m) hnA (qpeW_le wE nE m)
         (by have := hcov m (by omega); unfold qpePos qpeW at *; split_ifs <;> omega)
         (by have := hcov m (by omega); unfold qpePos qpeW at *; split_ifs <;> omega)
-        (hH m (by omega)) (hM m (by omega)) (gapRest_lt (by omega)) (qpeRecs dim c0 X m)
+        (hH m (by omega)) (hM m (by omega)) (gapRest_lt (by omega)) (qpeRecs dim c0 X m ++ B0)
         (fun q hq ↦ by have := hBm q hq; omega)
         (fun q hq ↦ by
           rcases List.mem_append.mp hq with hq | hq
@@ -179,7 +185,7 @@ theorem qpe_loop {dim : Nat} (L : QPELayout p1 p2 PL xw wE R0 nE) (hK : K < 2 ^ 
         (fun x hx hc q hq ↦ hgR m (by omega) x hx hc q (hRm q hq).1 (hRm q hq).2)
         (hreg m (by omega)) _ hρ IH
       rw [hpw', hp] at hS
-      rw [qpeRecs, qpeRun, ← hp]
+      rw [qpeRecs, qpeRun, ← hp, List.append_assoc]
       rw [hp]
       exact hS
 

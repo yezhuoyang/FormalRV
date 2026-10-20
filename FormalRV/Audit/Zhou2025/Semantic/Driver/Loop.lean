@@ -55,39 +55,16 @@ theorem winCells_eq (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → 
     zWinCells dim aenv env0 c0 k = qpeRead dim (v "expWire") (c0 + v "readBase") (v "nA")
       (k * v "wExp") (qpeW (v "wExp") (v "nA" + v "ehL") k) := by
   have e := fun i s hs hm hi ↦ stage_var env0 aenv v hargs k i s hs hm hi
-  have hk : ∀ i, (GExpr.var "m").eval (("i", i) :: winEnv env0 k) aenv = k := by
-    intro i; simp [winEnv, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv]
-  have hi : ∀ i, (GExpr.var "i").eval (("i", i) :: winEnv env0 k) aenv = i := by
-    intro i; simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv]
-  have hq : (fun i ↦ (zQ).eval (("i", i) :: winEnv env0 k) aenv) = fun i ↦ v "expWire" + i := by
-    funext i
-    have h1 := e i "expWire" (by decide) (by decide) (by decide)
-    have h2 := hi i
-    simp only [zQ, FormalRV.Symbolic.NExpr.eval] at h1 h2 ⊢
-    rw [h1, h2]
-  have hr : (fun i ↦ (zRec (.lit c0)).eval (("i", i) :: winEnv env0 k) aenv) =
-      fun i ↦ c0 + v "readBase" + k * v "wExp" + i := by
-    funext i
-    have h1 := e i "readBase" (by decide) (by decide) (by decide)
-    have h2 := e i "wExp" (by decide) (by decide) (by decide)
-    have h3 := hk i
-    have h4 := hi i
-    simp only [zRec, FormalRV.Symbolic.NExpr.eval] at h1 h2 h3 h4 ⊢
-    rw [h1, h2, h3, h4]
-  have hd : (fun i ↦ (GExpr.mod (.add (.mul (.var "m") (.var "wExp")) (.var "i")) (.var "nA")).eval
-      (("i", i) :: winEnv env0 k) aenv) = fun i ↦ (k * v "wExp" + i) % v "nA" := by
-    funext i
-    have h1 := e i "nA" (by decide) (by decide) (by decide)
-    have h2 := e i "wExp" (by decide) (by decide) (by decide)
-    have h3 := hk i
-    have h4 := hi i
-    simp only [FormalRV.Symbolic.NExpr.eval] at h1 h2 h3 h4 ⊢
-    rw [h1, h2, h3, h4]
-  have hr' := fun i ↦ congrFun hr i
-  simp only at hr'
-  unfold zWinCells qpeRead
-  rw [width_eval env0 aenv v hargs k, hq, hr, hd]
-  simp only [hr']
+  unfold zWinCells
+  refine FormalRV.Audit.Shared.Semiclassical.rdRead_qpe dim aenv (winEnv env0 k) c0 zStart zWidth
+    (width_eval env0 aenv v hargs k) (fun i ↦ e i "expWire" (by decide) (by decide) (by decide))
+    (fun i ↦ e i "readBase" (by decide) (by decide) (by decide))
+    (fun i ↦ e i "nA" (by decide) (by decide) (by decide)) (fun i ↦ ?_)
+  have h2 := e i "wExp" (by decide) (by decide) (by decide)
+  have h3 : (GExpr.var "m").eval (("i", i) :: winEnv env0 k) aenv = k := by
+    simp [winEnv, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv]
+  simp only [zStart, FormalRV.Symbolic.NExpr.eval] at h2 h3 ⊢
+  rw [h2, h3]
 
 /-- ★ **The lowered loop is the evaluated loop.** -/
 theorem loopCom_eq (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat)
@@ -115,16 +92,8 @@ theorem prefix_word {G cm P N pb wb xw wE ctrl R0 nE : Nat} (T : Nat → Nat) (w
     (hcR : ctrl < R0) (x : (Nat × Nat) × Nat) (hx : x.2 = 0) :
     rwU4 G cm P N pb wb xw 0 ctrl x = zhWord pb wb xw wE ctrl (P * (G + cm)) R0 nE
       (qpeRegs T P G (G + cm) cm N wE wM nW tSize 0 x) 0 0 := by
-  have h1 := cosetEnc_lt G cm P N 1 x.1.1
-  have hr : qpeRegs T P G (G + cm) cm N wE wM nW tSize 0 x =
-      (cosetEnc G cm P N 1 x.1.1, cosetEnc G cm P N 0 x.1.2) := by
-    refine Prod.ext ?_ ?_
-    · show (cosetEnc G cm P N 1 x.1.1 + 2 ^ (P * (G + cm)) * cosetEnc G cm P N 0 x.1.2) %
-        2 ^ (P * (G + cm)) = _
-      rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt h1]
-    · show (cosetEnc G cm P N 1 x.1.1 + 2 ^ (P * (G + cm)) * cosetEnc G cm P N 0 x.1.2) /
-        2 ^ (P * (G + cm)) = _
-      rw [Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt h1, zero_add]
+  have hr := FormalRV.Audit.Shared.Semiclassical.qpeRegs_zero T P G (G + cm) cm N wE wM nW tSize
+    rfl x
   rw [hr]
   apply Nat.eq_of_testBit_eq
   intro q

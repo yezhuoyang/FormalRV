@@ -66,6 +66,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
 open FormalRV.Audit.Zhou2025.Semantic (zhDefs zhTop zhou_resource_definitions)
 open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound recBound_value)
+open FormalRV.Audit.ReadBaseEvent (eventRec)
 open FormalRV.Audit.GidneyEkera2021.Compilation (geRateBlock geRateY)
 
 /-- The row's context with the rates set to zero, the printed counts, and no idle location. -/

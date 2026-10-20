@@ -182,6 +182,20 @@ theorem qpeWord_regs (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat)
       exact (Nat.testBit_eq_false_of_lt (lt_of_lt_of_le h2
         (Nat.pow_le_pow_right (by norm_num) (by omega)))).symm
 
+/-- The window wires read back from a word. -/
+theorem qpeWord_win (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) (a r : Nat)
+    (ha : a < 2 ^ wE) : getRegN (qpeWord K p1 p2 PL xw wE R0 nE regs a r) xw wE = a := by
+  have := L.dxR
+  apply Nat.eq_of_testBit_eq
+  intro i
+  rw [testBit_getRegN, qpeWord_bit]
+  by_cases hi : i < wE
+  · rw [decide_eq_true hi, Bool.true_and, if_neg (by omega), if_pos ⟨by omega, by omega⟩,
+      Nat.add_sub_cancel_left]
+  · rw [decide_eq_false hi, Bool.false_and]
+    exact (Nat.testBit_eq_false_of_lt (lt_of_lt_of_le ha
+      (Nat.pow_le_pow_right (by norm_num) (by omega)))).symm
+
 /-- Words with the same window and records are equal only for equal registers. -/
 theorem qpeWord_inj (L : QPELayout p1 p2 PL xw wE R0 nE) {regs regs' : Nat × Nat}
     (h1 : regs.1 < 2 ^ PL) (h2 : regs.2 < 2 ^ PL) (h1' : regs'.1 < 2 ^ PL)
@@ -201,6 +215,7 @@ end Word
 #verify_clean qpe_read_guard
 #verify_clean qpe_read_data
 #verify_clean qpeWord_regs
+#verify_clean qpeWord_win
 #verify_clean qpeWord_inj
 
 end FormalRV.Audit.Shared.Semiclassical

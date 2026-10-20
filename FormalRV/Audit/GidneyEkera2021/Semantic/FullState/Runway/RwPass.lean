@@ -128,6 +128,11 @@ theorem dec_coset {P G cm N s j t : Nat} (hP : 0 < P) (hG : 0 < G)
 /-- a register's full index `a < 2^(P*cm)`: coset index `a mod 2^cm`, runway digits above -/
 def cosetEnc (G cm P N r a : Nat) : Nat := rwEncN G cm P (r + a % 2 ^ cm * N) (a >>> cm)
 
+/-- at one piece a register's index is its coset value, reduced modulo `2^(G + cm)` -/
+theorem cosetEnc_one (G cm N r a : Nat) :
+    cosetEnc G cm 1 N r a = (r + a % 2 ^ cm * N) % 2 ^ (G + cm) :=
+  rwEncN_one G cm _ _
+
 /-- an index good for a multiplication of `n`-entry passes, its coset index at least `J0` -/
 def GoodIxJ (J0 P cm n a : Nat) : Prop :=
   J0 ≤ a % 2 ^ cm ∧ a % 2 ^ cm + n < 2 ^ cm ∧ Room P cm n (a >>> cm)

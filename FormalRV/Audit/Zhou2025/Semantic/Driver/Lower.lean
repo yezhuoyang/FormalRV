@@ -1,5 +1,5 @@
 import FormalRV.Audit.Zhou2025.Semantic.Bindings.Source
-import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Branch
+import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Lower
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFinal
 
@@ -9,12 +9,9 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFinal
 `zhRecycled`'s body is pinned statement by statement to the parse (`driver_body`): the two runway
 preparations, the control flip, and the window loop `zLoop`, whose window `m` is the exponent
 window's Hadamards, the multiplication by window `m`, and the readout `zRead` of the window's
-bits.  Each readout bit is one semiclassical stage (`zStage`): the rotations guarded by the
-earlier records of the same register, a Hadamard, the measurement into its record and the reset.
-
-`stage_lower` and `read_lower`: the readout of a window lowers to the shared `windowCells`
-(`Audit/Semantic/Shared/Readout/Semiclassical`), stage `i` reading wire `expWire + i` into record
-`K + i` after `(m·wExp + i) mod nA` rotations guarded by the records just below it.
+bits, the shared readout text from `m·wExp` (`Semiclassical.rdRead`).  It lowers through the
+shared readout lemmas (`Semiclassical.rdRead_lower`): stage `i` reads wire `expWire + i` into
+record `K + i` after `(m·wExp + i) mod nA` rotations guarded by the records just below it.
 -/
 
 set_option autoImplicit false
@@ -24,10 +21,9 @@ namespace FormalRV.Audit.Zhou2025.Driver
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.Program.GateLang
-open FormalRV.QParam (elabAt unrollAsc)
+open FormalRV.QParam (elabAt)
 open FormalRV.Audit.Zhou2025.Semantic (zhGadgets zhProgram)
-open FormalRV.Audit.Shared.Semiclassical (rotCells stageCell windowCells qpeAngle)
-open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
+open FormalRV.Audit.Shared.Semiclassical (windowCells qpeAngle rdRec rdQ rdRead rdRead_lower)
 open FormalRV.QParamSpec.BasisRail (toBaseCom_seq toBaseCom_unrollAsc)
 open FormalRV.QParamSpec.Hoare (Block)
 open FormalRV.QParamSpec.QParamSpec (Ctx)
@@ -61,20 +57,16 @@ def zMul (cbE : GExpr) : Circ :=
     .lit 0, .var "m", .var "numWin", .var "numWinMul", .var "tSize", .var "ctrl",
     .add cbE (.mul (.var "m") (.var "windowRecords"))] MapExpr.idM
 
+/-- Window `m`'s start, `m·wExp`. -/
+def zStart : GExpr := .mul (.var "m") (.var "wExp")
+
 /-- The record of readout bit `i` of window `m`. -/
-def zRec (cbE : GExpr) : GExpr :=
-  .add (.add (.add cbE (.var "readBase")) (.mul (.var "m") (.var "wExp"))) (.var "i")
+abbrev zRec (cbE : GExpr) : GExpr := rdRec cbE zStart
 
-def zQ : GExpr := .add (.var "expWire") (.var "i")
+abbrev zQ : GExpr := rdQ
 
-def zRot (cbE : GExpr) : Circ :=
-  .forRange "d" (.lit 1) (.add (.mod (.add (.mul (.var "m") (.var "wExp")) (.var "i")) (.var "nA"))
-    (.lit 1)) (.cif (.sub (zRec cbE) (.var "d")) (.Rz zQ (.var "d")))
-
-def zStage (cbE : GExpr) : Circ :=
-  .seq (zRot cbE) (.seq (.H zQ) (.seq (.measure zQ (zRec cbE)) (.cif (zRec cbE) (.X zQ))))
-
-def zRead (cbE : GExpr) : Circ := .forRange "i" (.lit 0) zWidth (zStage cbE)
+/-- The readout of window `m`: the shared readout text from `m·wExp`, of width `zWidth`. -/
+abbrev zRead (cbE : GExpr) : Circ := rdRead cbE zStart zWidth
 
 def zWin (cbE : GExpr) : Circ := .seq zHad (.seq (zMul cbE) (zRead cbE))
 
@@ -94,75 +86,6 @@ theorem program_is_call :
 /-- The record base substituted. -/
 theorem body_subst (c0 : Nat) :
     (zBody (.var "cb")).substE [("cb", GExpr.lit c0)] = zBody (.lit c0) := rfl
-
-/-! ## One readout stage, lowered -/
-
-/-- One guarded rotation, lowered. -/
-theorem rot_cell_lower (dim N : Nat) (aenv : ArrEnv) (env venv : VarEnv) (c0 t : Nat) :
-    (elabAt zhGadgets aenv (N + 2) (("d", 1 + t) :: env)
-      (Circ.cif (.sub (zRec (.lit c0)) (.var "d")) (.Rz zQ (.var "d")))).toBaseCom aenv dim venv 0 =
-      some (Com.meas ((zRec (.lit c0)).eval env aenv - (1 + t))
-        (Com.embedU (BaseUCom.Rz (qpeAngle t) ((zQ).eval env aenv))) Com.cskip) := by
-  show (Circ.cif (.lit ((GExpr.sub (zRec (.lit c0)) (.var "d")).eval (("d", 1 + t) :: env) aenv))
-      (.Rz (.lit ((zQ).eval (("d", 1 + t) :: env) aenv))
-        (.lit ((GExpr.var "d").eval (("d", 1 + t) :: env) aenv)))).toBaseCom aenv dim venv 0 = _
-  simp [Circ.toBaseCom, zRec, zQ, qpeAngle, FormalRV.Symbolic.NExpr.eval,
-    FormalRV.Symbolic.ScalarEnv.get_varEnv]
-
-/-- The guarded rotations of a stage, lowered. -/
-theorem rot_lower (dim N : Nat) (aenv : ArrEnv) (env venv : VarEnv) (c0 : Nat) :
-    (elabAt zhGadgets aenv (N + 3) env (zRot (.lit c0))).toBaseCom aenv dim venv 0 =
-      some (rotCells dim ((zQ).eval env aenv)
-        ((GExpr.mod (.add (.mul (.var "m") (.var "wExp")) (.var "i")) (.var "nA")).eval env aenv)
-        (fun t ↦ (zRec (.lit c0)).eval env aenv - (1 + t)) qpeAngle) := by
-  rw [show N + 3 = (N + 2) + 1 by rfl, zRot, FormalRV.QParam.elab_forRange]
-  have h := toBaseCom_unrollAsc aenv dim venv 0
-    (fun k ↦ elabAt zhGadgets aenv (N + 2) (("d", (GExpr.lit 1).eval env aenv + k) :: env)
-      (Circ.cif (.sub (zRec (.lit c0)) (.var "d")) (.Rz zQ (.var "d"))))
-    (fun t ↦ Com.meas ((zRec (.lit c0)).eval env aenv - (1 + t))
-      (Com.embedU (BaseUCom.Rz (qpeAngle t) ((zQ).eval env aenv))) Com.cskip)
-    (fun t ↦ rot_cell_lower dim N aenv env venv c0 t)
-  rw [h]
-  simp [rotCells, FormalRV.Symbolic.NExpr.eval]
-
-/-- ★ **A readout stage lowers to the shared stage cell.** -/
-theorem stage_lower (dim N : Nat) (aenv : ArrEnv) (env venv : VarEnv) (c0 : Nat) :
-    (elabAt zhGadgets aenv (N + 5) env (zStage (.lit c0))).toBaseCom aenv dim venv 0 =
-      some (stageCell dim ((zQ).eval env aenv) ((zRec (.lit c0)).eval env aenv)
-        ((GExpr.mod (.add (.mul (.var "m") (.var "wExp")) (.var "i")) (.var "nA")).eval env aenv)
-        (fun t ↦ (zRec (.lit c0)).eval env aenv - (1 + t)) qpeAngle) := by
-  rw [show N + 5 = (N + 1 + 3) + 1 by rfl, zStage, FormalRV.QParam.elab_seq]
-  refine (toBaseCom_seq aenv venv 0 _ _ _ _ (rot_lower dim (N + 1) aenv env venv c0) ?_).trans rfl
-  show (Circ.seq (.H (.lit ((zQ).eval env aenv)))
-      (Circ.seq (.measure (.lit ((zQ).eval env aenv)) (.lit ((zRec (.lit c0)).eval env aenv)))
-        (.cif (.lit ((zRec (.lit c0)).eval env aenv)) (.X (.lit ((zQ).eval env aenv)))))).toBaseCom
-      aenv dim venv 0 = _
-  simp [Circ.toBaseCom, writeCell, FormalRV.Symbolic.NExpr.eval]
-
-/-- ★ **A window's readout lowers to the shared window of stages**: stage `i` is evaluated at
-`i` bound in the environment. -/
-theorem read_lower (dim N : Nat) (aenv : ArrEnv) (env venv : VarEnv) (c0 : Nat) :
-    (elabAt zhGadgets aenv (N + 6) env (zRead (.lit c0))).toBaseCom aenv dim venv 0 =
-      some (windowCells dim (zWidth.eval env aenv)
-        (fun i ↦ (zQ).eval (("i", i) :: env) aenv)
-        (fun i ↦ (zRec (.lit c0)).eval (("i", i) :: env) aenv)
-        (fun i ↦ (GExpr.mod (.add (.mul (.var "m") (.var "wExp")) (.var "i")) (.var "nA")).eval
-          (("i", i) :: env) aenv)
-        (fun i t ↦ (zRec (.lit c0)).eval (("i", i) :: env) aenv - (1 + t)) (fun _ ↦ qpeAngle)) := by
-  rw [show N + 6 = (N + 5) + 1 by rfl, zRead, FormalRV.QParam.elab_forRange]
-  have h := toBaseCom_unrollAsc aenv dim venv 0
-    (fun k ↦ elabAt zhGadgets aenv (N + 5) (("i", (GExpr.lit 0).eval env aenv + k) :: env)
-      (zStage (.lit c0)))
-    (fun i ↦ stageCell dim ((zQ).eval (("i", i) :: env) aenv)
-      ((zRec (.lit c0)).eval (("i", i) :: env) aenv)
-      ((GExpr.mod (.add (.mul (.var "m") (.var "wExp")) (.var "i")) (.var "nA")).eval
-        (("i", i) :: env) aenv)
-      (fun t ↦ (zRec (.lit c0)).eval (("i", i) :: env) aenv - (1 + t)) qpeAngle)
-    (fun k ↦ by
-      simp only [show (GExpr.lit 0).eval env aenv = 0 from rfl, Nat.zero_add]
-      exact stage_lower dim N aenv (("i", k) :: env) venv c0)
-  rw [h]
-  simp [windowCells, FormalRV.Symbolic.NExpr.eval]
 
 /-! ## One window, lowered -/
 
@@ -263,7 +186,8 @@ theorem win_lower (dim F G : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : Stri
     FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ eM ?_
   rw [show G + 6 * (v "wExp" + v "wMul") + 46 = (G + 6 * (v "wExp" + v "wMul") + 40) + 6 by rfl]
-  exact read_lower dim _ aenv _ venv c0
+  exact rdRead_lower zhGadgets dim _ aenv _ venv c0 zStart zWidth (fun i t ↦ by
+    simp [zStart, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv])
 
 /-! ## The window loop and the program, lowered -/
 
@@ -405,9 +329,6 @@ theorem prog_lower (dim F f : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : Str
 
 #verify_clean driver_body
 #verify_clean body_subst
-#verify_clean rot_lower
-#verify_clean stage_lower
-#verify_clean read_lower
 #verify_clean win_lower
 #verify_clean prog_lower
 

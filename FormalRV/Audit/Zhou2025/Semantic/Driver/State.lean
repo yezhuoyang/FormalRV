@@ -74,20 +74,11 @@ theorem zhWord_mult (T : Nat → Nat) {P G L ob az nZ cb nR wM m nW tSize : Nat}
   subst hPL
   have hPL1 : P * (L + 1) = P * L + P := by ring
   have hL1 : P * L ≤ P * (L + 1) := Nat.mul_le_mul_left P (Nat.le_succ L)
-  obtain ⟨g1, g2⟩ := FormalRV.Audit.Shared.Semiclassical.qpeWord_regs (K := 2 ^ ctrl)
-    (zh_layout (PL := P * L) (R0 := R0) (nE := nE) (le_trans (Nat.add_le_add_left hL1 _) hpw)
-      (le_trans (Nat.add_le_add_left hL1 _) (le_trans hwo (le_trans (Nat.le_add_right _ _)
-        (le_trans hoz (le_trans (Nat.le_add_right _ _) hzx))))) hxc (by omega)) regs h1 h2 a r
-  have g3 : getRegN (zhWord pb wb xw wE ctrl (P * L) R0 nE regs a r) xw wE = a := by
-    apply Nat.eq_of_testBit_eq
-    intro i
-    rw [GEWordContract.testBit_getRegN, zhWord_bit]
-    by_cases hi : i < wE
-    · rw [decide_eq_true hi, Bool.true_and, if_neg (by omega), if_pos ⟨by omega, by omega⟩,
-        Nat.add_sub_cancel_left]
-    · rw [decide_eq_false hi, Bool.false_and]
-      exact (Nat.testBit_eq_false_of_lt (lt_of_lt_of_le ha
-        (Nat.pow_le_pow_right (by norm_num) (by omega)))).symm
+  have LY := zh_layout (PL := P * L) (R0 := R0) (nE := nE) (le_trans (Nat.add_le_add_left hL1 _) hpw)
+    (le_trans (Nat.add_le_add_left hL1 _) (le_trans hwo (le_trans (Nat.le_add_right _ _)
+      (le_trans hoz (le_trans (Nat.le_add_right _ _) hzx))))) hxc (by omega)
+  obtain ⟨g1, g2⟩ := FormalRV.Audit.Shared.Semiclassical.qpeWord_regs (K := 2 ^ ctrl) LY regs h1 h2 a r
+  have g3 := FormalRV.Audit.Shared.Semiclassical.qpeWord_win (K := 2 ^ ctrl) LY regs a r ha
   have b1 := (rm_bounds T P G L wE wM regs.1 regs.2 a m nW tSize).1
   have b2 := (rm_bounds T P G L wE wM regs.1 regs.2 a m nW tSize).2
   unfold rmQN

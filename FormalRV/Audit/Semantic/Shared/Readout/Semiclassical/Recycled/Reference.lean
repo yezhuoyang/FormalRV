@@ -89,6 +89,20 @@ theorem qpeRegs_lt (hL : L = G + cm) (m : Nat) (x : (Nat × Nat) × Nat) :
   rw [mul_comm] at hS
   exact hS
 
+/-- Before any window the registers are the prepared cosets. -/
+theorem qpeRegs_zero (hL : L = G + cm) (x : (Nat × Nat) × Nat) :
+    qpeRegs T P G L cm N wE wM nW tSize 0 x =
+      (cosetEnc G cm P N 1 x.1.1, cosetEnc G cm P N 0 x.1.2) := by
+  have h1 := cosetEnc_lt G cm P N 1 x.1.1
+  rw [← hL] at h1
+  refine Prod.ext ?_ ?_
+  · show (cosetEnc G cm P N 1 x.1.1 + 2 ^ (P * L) * cosetEnc G cm P N 0 x.1.2) %
+      2 ^ (P * L) = _
+    rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt h1]
+  · show (cosetEnc G cm P N 1 x.1.1 + 2 ^ (P * L) * cosetEnc G cm P N 0 x.1.2) /
+      2 ^ (P * L) = _
+    rw [Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt h1, zero_add]
+
 /-- ★ **One more window**: on the exponent extended by the window's bits `a`, the registers after
 window `m` are GE2021's multiplication `rmPN`/`rmWN` of the registers before it. -/
 theorem qpeRegs_succ (m : Nat) (x : (Nat × Nat) × Nat) (a : Nat) (hx : x.2 < 2 ^ (m * wE))
@@ -576,6 +590,7 @@ theorem qpe_bound {dim : Nat} (T : Nat → Nat) {K p1 p2 xw wE R0 : Nat}
 end Bound
 
 #verify_clean qpeRegs_lt
+#verify_clean qpeRegs_zero
 #verify_clean qpeRegs_succ
 #verify_clean semiAmp_iqft
 #verify_clean qpe_band_read

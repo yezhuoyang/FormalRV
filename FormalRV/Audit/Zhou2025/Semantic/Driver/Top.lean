@@ -130,7 +130,8 @@ theorem zh_chain {dim : Nat} (T : Nat → Nat) {bits G cm N pb wb ob add az xw w
     omega
   have hloop := qpe_loop (dim := dim) (K := 2 ^ ctrl) LY (Nat.pow_lt_pow_right (by norm_num)
       (by omega)) (by omega) (by omega) (by omega) hfit (Pcm := P * cm) (nM := nM)
-    (c0 := ctrl + 1) (X := X) hnA h2 hcov (by omega) (Or.inr (by omega)) (Or.inl (by omega))
+    (b0 := ctrl + 1) (c0 := ctrl + 1) (X := X) hnA h2 hcov (by omega) (Or.inr (by omega))
+    (Or.inl (by omega)) le_rfl [] (fun q hq ↦ by simp at hq)
     (qpeRegs T P G (G + cm) cm N wE wM nW tSize) Mf
     (fun k ↦ GERunway.mrPreN P (G + cm) pb wb ob az nZ ctrl (ctrl + 1 + k * X) X)
     (fun k ↦ mulOut T P G (G + cm) pb wb ob az nZ ctrl xw k nW tSize wE wM (ctrl + 1 + k * X) X)
@@ -166,9 +167,9 @@ theorem zh_chain {dim : Nat} (T : Nat → Nat) {bits G cm N pb wb ob add az xw w
       rw [zhWord_mult T rfl hpw hwo hoz hzx hxc (by omega) (by omega) _ b1 b2 a r ha', hp,
         qpeRegs_succ T P G (G + cm) cm N wE wM nW tSize k x a hx2 ha'])
     _ (GEWordContract.c_eval_posSemidef _ (GEWordContract.c_eval_posSemidef _
-      (GEWordContract.c_eval_posSemidef _ (Matrix.posSemidef_self_mul_conjTranspose _)))) h0
-    nM le_rfl
-  rw [show qpePos wE nE nM = nE by unfold qpePos; omega] at hloop
+      (GEWordContract.c_eval_posSemidef _ (Matrix.posSemidef_self_mul_conjTranspose _))))
+    (by rw [forgetRest_nil]; exact h0) nM le_rfl
+  rw [show qpePos wE nE nM = nE by unfold qpePos; omega, List.append_nil] at hloop
   rw [c_eval_qpeLoop]
   exact hloop
 
@@ -532,12 +533,12 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
     rw [← Matrix.mul_assoc, hfix, Matrix.mul_assoc, ← Matrix.conjTranspose_mul, hfix]
   have hens := satCells_of_forgetRest Lc _ hLlt hBlt hLdis ρf hpsd (by rw [hfam']; exact hsat)
   -- the outcome
-  have hev := Compilation.eventProb_eq_band F c (v "dim") (v "readBase") (v "nA") (v "ehM")
+  have hev := FormalRV.Audit.ReadBaseEvent.eventProb_eq_band F c (v "dim") (v "readBase") (v "nA") (v "ehM")
     (v "ehL") (v "ehD") (v "ehA") (v "ehR0") (hv _) (hv _) (hv _) (hv _) (hv _) (hv _) (hv _)
     (by rw [hrec]; omega) ρf
   have hbound : 1 - ehTail (v "ehL") (v "ehM") (v "ehA") (v "ehR0") - 1 / 2 ^ v "ehB" ≤
-      (eventProb zhDefs (F + 6) c (v "dim") ρf Compilation.eventRec).re := by
-    rw [hev]
+      (eventProb zhDefs (F + 6) c (v "dim") ρf FormalRV.Audit.ReadBaseEvent.eventRec).re := by
+    rw [zhou_resource_definitions, hev]
     simp only [Complex.re_sum, apply_ite, Complex.zero_re]
     rw [hrec]
     exact hbound0
