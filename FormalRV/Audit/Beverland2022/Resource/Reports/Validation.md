@@ -19,8 +19,8 @@ Component VM results and equation replay do not close whole-paper milestones.
 | 2. Whole authored source compiled reproducibly to logical QPPM | Complete | Complete authored source generated reproducibly; current PSSPC QPPM is 1,769,793 bytes. |
 | 3. Whole logical stage compiled to matching code-family QEC with parser readback | Complete | Complete distance-13 surface-code QEC: 8,286,107 bytes; parser readback passed before installation. |
 | 4. Paper-specific transformations, protocols and architecture implemented | Partial; no completion credit | Partial: 73 quarter sites in 13 bodies remain; complete PSSPC Clifford elimination and two-tile packing are open. |
-| 5. Concrete target-point inputs and source/layout obligations admitted | Open | Open: original cm, nA and ehL, machine services including react, seven rich-predicate projection gaps and 126 layout obligations. |
-| 6. Complete paper System schedule generated and admitted | Open | Open: missing machine services prevent System generation; no complete paper schedule. |
+| 5. Concrete target-point inputs and source/layout obligations admitted | Open | Open: cm, nA, ehL and ten machine services are now chosen by us (user decision of 19 October 2026; `Inputs/Assumed`), which is a reported gap, not the paper's values; seven rich-predicate projection gaps and 144 layout obligations remain. |
+| 6. Complete paper System schedule generated and admitted | Open | Open: at the assumed point the System stage passes the negated guard (new syntax, `bce51196`) and waits on a regenerated QEC (`7e50499a`); no schedule yet. |
 | 7. Independent resource VM validates the full-paper listing | Open | Open: no admitted System listing for the resource VM. |
 | 8. Published resource point reproduced or discrepancy reconciled from the admitted full program | Open | Open: no admitted full-program result to compare with the published target point. |
 
@@ -37,9 +37,9 @@ the audit while leaving this coarse percentage unchanged.
 | Parameterized algorithm and surface-code lowering | The complete authored source compiles through the logical and matching-family QEC stages using existing syntax. It is not the unavailable original Rust/QIR trace. |
 | PSSPC implementation | The actual expanded source completes allocation and frame transformation. Final assembly has not emitted an expanded stage, so complete Clifford elimination and two-tile packing are not established. |
 | Contracts across stages | Readable requirements are carried; seven rich-predicate projection gaps remain. The complete source contract has not been transported. |
-| Whole machine and numerical target | Original algorithm inputs and machine-service settings remain missing. A complete System/VM result cannot be inferred from the published resource totals. |
+| Whole machine and numerical target | The paper's algorithm inputs and machine-service settings remain unpublished; our chosen values (`Inputs/Assumed`) let the System stage run at an assumed point, which is not the paper's. A complete System/VM result cannot be inferred from the published resource totals. |
 
-No new syntax has been required for the implemented pieces. The assembly
+One syntax addition has been required: the System language's negated guard `when ¬c[..]:` for the PSSPC rotation's outcome-0 branch (user decision of 19 October 2026, `bce51196`). The assembly
 timeout is a compiler scalability problem, not a completed test of the
 paper's entire architecture. Milestone 4 remains open before the missing
 inputs and contract obligations of milestone 5 can be fully admitted.
@@ -1223,3 +1223,42 @@ logical are still open. The next stage, `qec_sys_staged`, requires a machine;
 the paper machine declaration lacks nine mandatory services (`decoder_latency_ns`
 first), so no System schedule or VM result can be produced without inventing
 inputs. Completion remains **37.5% (3/8), change 0 percentage points**.
+
+### System stage at the assumed point (19 October 2026)
+
+By user decision of 19 October 2026 the audit chooses the inputs the paper does
+not fix and reports them as gaps; the chosen point and machine are in
+[`Inputs/Assumed`](../Inputs/Assumed/README.md) (`Assumed.inputs`,
+`assumed_ns_e4.machine`), separate from the public files. Results at that point
+are not a reproduction of the paper's figure. `qec_sys_staged --opt
+derive-contracts --point Assumed.inputs --machine assumed_ns_e4.machine` on the
+QEC above stops at one obligation per run, each after about 20 minutes and
+2.1 GB:
+
+| Run | Commit | Refusal | Resolution |
+|---|---|---|---|
+| `BeverlandAssumedSystem` | `10aa153a` | `derive-contracts` needs `decoder_window_rounds` | chosen as 10, as for GE2021 and Gidney2025 (`952fed24`) |
+| `BeverlandAssumedSystem2` | `9aa24150` | `request_magic` needs a `spec factory` contract | the paper's factory, other fields chosen (`75bdbd79`) |
+| `BeverlandAssumedSystem3` | `952fed24` | a negated selector outside a Pauli frame has no `.sysprog` form | System language extended (below) |
+| `BeverlandAssumedSystem4` | `53c4092a` | an extraction syndrome band of 13 x 168 where the merge has two blocks | emitter repaired (below) |
+
+**Language.** `psspcExternalRotation0` walks its rotation word under
+`when ¬m[2]:`, the outcome-0 branch of a measurement. The System language had
+positive guards only (and negation for frames-only bodies and readout pairs). By
+user decision the language now has a negated guard `when ¬c[..]:` (`bce51196`;
+[MachineSpectable.md](../../../../../MachineSpectable.md#negated-record-guard-2026-10-19)),
+lowered by the staged compiler and read by the resource VM, with tests; its Lean
+semantics is not yet written. Run 4 passes this point.
+
+**Emitter.** Run 4 then refuses `merge Z[LogicalAncilla[0][0]]
+Z[LogicalAncilla[q*5+2][0]]`, whose syndrome band covers one block while the
+identical merges on blocks `q*5+3` and `q*5+4` cover two. Before relocation the
+loop trip's fresh block has local index 0, and under a layout the QEC compiler
+counted blocks without their allocation scope, so it matched the enclosing
+block 0. `7e50499a` separates the scopes as the single-code path already did; the
+QEC must be regenerated (`BeverlandEmitScopes13`).
+
+No System listing or VM verdict exists yet. Milestone 4 (PSSPC packing, the
+fast-block region and schedule, k=2 preparation and readout) is still open, so a
+System listing at the assumed point would not by itself close milestones 5-7.
+Completion remains **37.5% (3/8), change 0 percentage points**.
