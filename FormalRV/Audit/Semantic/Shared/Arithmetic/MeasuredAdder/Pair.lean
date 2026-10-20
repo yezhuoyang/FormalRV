@@ -577,6 +577,22 @@ def addOut (F : Nat → Bool) : Nat → Bool :=
   regLab aB bB cB n L F (fun i ↦ F (aB + i)) (addendOf aB n F + targetOf bB L F).testBit
     (fun _ ↦ false)
 
+variable {aB bB cB n L} in
+/-- off the target, the adder's output is its input, when the carries were clear -/
+theorem addOut_off (hs : Sep aB bB cB n L) {F : Nat → Bool}
+    (hc : ∀ j, j < L - 1 → F (cB + j) = false) {w : Nat} (hw : w < bB ∨ bB + L ≤ w) :
+    addOut aB bB cB n L F w = F w := by
+  have := hs.ab; have := hs.ac; have := hs.bc
+  unfold addOut regLab
+  split_ifs with h1 h2 h3
+  · show F (aB + (w - aB)) = F w
+    congr 1; omega
+  · omega
+  · have := hc (w - cB) (by omega)
+    rw [show cB + (w - cB) = w by omega] at this
+    exact this.symm
+  · rfl
+
 end Words
 
 /-! ## §9 The reverse sweep, and the whole adder -/

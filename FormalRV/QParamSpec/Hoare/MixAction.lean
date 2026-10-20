@@ -43,6 +43,18 @@ theorem MixAct.congr {C C' : BaseCom dim} {P : (Nat → Bool) → Prop} {R : Lis
     (hC : ∀ ρ, c_eval C' ρ = c_eval C ρ) : MixAct C' P R A :=
   fun F G hF hG ↦ by rw [hC]; exact h F G hF hG
 
+/-- a stronger precondition -/
+theorem MixAct.mono {C : BaseCom dim} {P P' : (Nat → Bool) → Prop} {R : List Nat}
+    {A : (Nat → Bool) → Nat → Bool} (h : MixAct C P R A) (hP : ∀ F, P' F → P F) :
+    MixAct C P' R A :=
+  fun F G hF hG ↦ h F G (hP F hF) (hP G hG)
+
+/-- an action that agrees on the admitted labels -/
+theorem MixAct.congr_act {C : BaseCom dim} {P : (Nat → Bool) → Prop} {R : List Nat}
+    {A A' : (Nat → Bool) → Nat → Bool} (h : MixAct C P R A) (hA : ∀ F, P F → A F = A' F) :
+    MixAct C P R A' :=
+  fun F G hF hG ↦ by rw [← hA F hF, ← hA G hG]; exact h F G hF hG
+
 /-- a pair action with no records is a `MixAct` -/
 theorem MixAct.of_pair {C : BaseCom dim} {P : (Nat → Bool) → Prop}
     {A : (Nat → Bool) → Nat → Bool}

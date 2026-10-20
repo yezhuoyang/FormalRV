@@ -232,6 +232,18 @@ theorem unlBit_upd {w : Nat} (h : AddrOff aB L uB aw msb D w) (j : Nat) (F : Nat
   unfold unlBit
   rw [(unlAddr_upd h F b).1, (unlAddr_upd h F b).2]
 
+/-- the entry bit reads only the address: the low register, `aw` and `msb` -/
+theorem unlBit_congr {F F' : Nat → Bool} (ha : ∀ i, i < L → F (aB + i) = F' (aB + i))
+    (hw : ∀ i, i < D → F (aw i) = F' (aw i)) (hm : F msb = F' msb)
+    (hwu : ∀ i, i < D → aw i < uB ∨ uB + 2 ^ L ≤ aw i) (hmu : msb < uB ∨ uB + 2 ^ L ≤ msb)
+    (j : Nat) : unlBit aB L uB aw msb D v j F = unlBit aB L uB aw msb D v j F' := by
+  have hA : uAddr aB F L = uAddr aB F' L := addrOf_congr _ L ha
+  have h1 : addrOf aw (oneLab uB (2 ^ L) F (uVal aB F L 0)) D =
+      addrOf aw (oneLab uB (2 ^ L) F' (uVal aB F' L 0)) D :=
+    addrOf_congr aw D (fun i hi ↦ by rw [oneLab_off (hwu i hi), oneLab_off (hwu i hi)]; exact hw i hi)
+  unfold unlBit splitAddr hotLab
+  rw [hA, h1, oneLab_off hmu, oneLab_off hmu, hm]
+
 theorem unlOmega_eq (Gm : UnlGeom (dim := dim) W cbm aB L uB aw anc msb D rec cbd)
     (F : Nat → Bool) :
     unlOmega W cbm aB L uB aw msb D v F =

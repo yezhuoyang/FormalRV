@@ -720,6 +720,11 @@ variable {v W tB}
 theorem wordWr_off {b w : Nat} (F : Nat → Bool) (h : ¬ wordTgt W tB w) : wordWr v W tB b F w = F w :=
   if_neg h
 
+theorem wordWr_in {b i : Nat} (F : Nat → Bool) (hi : i < W) :
+    wordWr v W tB b F (tB + i) = xor (F (tB + i)) ((v b).testBit i) := by
+  unfold wordWr
+  rw [if_pos (by omega), Nat.add_sub_cancel_left]
+
 theorem wordWr_upd {b w : Nat} (F : Nat → Bool) (u : Bool) (h : ¬ wordTgt W tB w) :
     wordWr v W tB b (update F w u) = update (wordWr v W tB b F) w u := by
   funext q
