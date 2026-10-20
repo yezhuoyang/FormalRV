@@ -624,20 +624,22 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
       | x -> x) xs @ Code_layout.formals(List.tl fs) in
     let file={result.file with body=calls result.file.body;
       gadgets=List.map(fun g->{g with gformals=formals g.gformals;gbody=calls g.gbody}) result.file.gadgets} in
-    let inferred=Qec_ast.totals_env file.gadgets file.body in
+    let inferred=Compile_profile.stage "qec assemble: totals" (fun () -> Qec_ast.totals_env file.gadgets file.body) in
     let declared=Option.value file.prog_c ~default:file.ftotals.t_bits in
     {result with file={file with ftotals={file.ftotals with
       t_bits=Qec_ast.max_idx declared inferred.t_bits}}} in
-  (match (match layout with None -> Result.map (fun _ -> ()) (Qec_data_capacity.admit result.file)
+  (match Compile_profile.stage "qec assemble: admit families" (fun () ->
+      match layout with None -> Result.map (fun _ -> ()) (Qec_data_capacity.admit result.file)
       | Some _ -> (try ignore(Qec_families.admit ~allow_default:false result.file); Ok ()
           with Qec_families.Invalid message -> Error message)) with
    | Ok _ -> () | Error message -> refuse "%s" message);
   (* the unproved layout obligations, as `requires` conjuncts (Qec_families.carry_obligations) *)
   let result = match layout with None -> result
-    | Some _ -> { result with file = (Qec_families.carry_obligations result.file).Qec_families.file } in
-  (match Qec_global_capacity.validate result.file with
+    | Some _ -> Compile_profile.stage "qec assemble: carry obligations" (fun () ->
+        { result with file = (Qec_families.carry_obligations result.file).Qec_families.file }) in
+  (match Compile_profile.stage "qec assemble: global capacity" (fun () -> Qec_global_capacity.validate result.file) with
    | Ok () -> () | Error message -> refuse "%s" message);
-  (match Qec_scalar_scope.validate result.file with
+  (match Compile_profile.stage "qec assemble: scalar scope" (fun () -> Qec_scalar_scope.validate result.file) with
    | Ok () -> () | Error message -> refuse "%s" message);
   result
 
