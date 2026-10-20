@@ -17,7 +17,7 @@ import FormalRV.Audit.Jacinto2026.Semantic.Driver.PassLower
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.Pass
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.MulValue
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.MulContract
-import FormalRV.Audit.Semantic.Shared.Arithmetic.ConstCarry.CtrlAdd
+import FormalRV.Audit.Semantic.Shared.Arithmetic.ConstCarry.Compare
 
 /-!
 # Build target `FormalRV.Targets.Jacinto2026`
