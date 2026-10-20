@@ -84,8 +84,10 @@ type record_key =
   | K_program of int | K_wire of int | K_frame of int * int | K_run of int * int * int * int
   | K_band_read of int * int * int * int | K_band_write of int * int * int * int
 
-(* Record kinds: marks per identity, band read, band write, run. *)
-let k_marks = 0 and k_band_read = 1 and k_band_write = 2 and k_run = 3
+(* Record kinds: marks per identity, band read, band write, run, and a record
+   that orders nothing (one no unit writes; a band no band of the other
+   direction overlaps). *)
+let k_marks = 0 and k_band_read = 1 and k_band_write = 2 and k_run = 3 and k_dropped = 4
 
 (* A unit form: canonical events with their durations; [global.(k)] is the
    canonical wire of its k-th program wire; records are 0 .. nrecords-1, of
@@ -546,6 +548,77 @@ end)
 
 let iter_ids f (i : instance) = Array.iter f i.records; Array.iter f i.runs
 
+(* Records that order nothing are dropped: a single record no unit writes
+   (two accesses conflict only when one writes; a run may be written through
+   an overlapping run, so runs stay), a band write no band read of its
+   call's register overlaps (no later unit reads it), and a band read no write
+   overlaps (no earlier unit wrote those bits). *)
+let drop_inert lp =
+  let written=Array.make (Hashtbl.length lp.record_index) false in
+  let form_writes=Hashtbl.create 64 in
+  Hashtbl.iter (fun _ (i:instance) ->
+    let f=Hashtbl.find lp.forms i.form in
+    let w=match Hashtbl.find_opt form_writes i.form with
+      | Some w -> w
+      | None ->
+          let w=Array.make f.nrecords false in
+          Array.iter (fun (e:Source_events.event) -> Array.iter (fun x -> w.(x)<-true) e.writes) f.events;
+          Hashtbl.add form_writes i.form w; w in
+    Array.iteri (fun k id -> if w.(f.named.(k)) then written.(id)<-true) i.records) lp.instances;
+  let unwritten=ref 0 in
+  Hashtbl.iter (fun _ id ->
+    let k=lp.record_kind.(id) in
+    if k=k_marks && not written.(id) then (lp.record_kind.(id)<-k_dropped; incr unwritten)) lp.record_index;
+  let ranges=Hashtbl.create 16 in
+  let add dir s reg lo hi =
+    Hashtbl.replace ranges (dir,s,reg) ((lo,hi)::Option.value ~default:[] (Hashtbl.find_opt ranges (dir,s,reg))) in
+  Hashtbl.iter (fun key _ -> match key with
+    | K_band_read (s,reg,lo,hi) -> add 0 s reg lo hi
+    | K_band_write (s,reg,lo,hi) -> add 1 s reg lo hi
+    | _ -> ()) lp.record_index;
+  (* per direction and register: ranges sorted by lower end, with the largest
+     upper end so far *)
+  let sorted=Hashtbl.create 16 in
+  Hashtbl.iter (fun k l ->
+    let a=Array.of_list l in
+    Array.sort compare a;
+    let top=Array.make (Array.length a) min_int in
+    Array.iteri (fun i (_,hi) -> top.(i)<-imax hi (if i=0 then min_int else top.(i-1))) a;
+    Hashtbl.replace sorted k (a,top)) ranges;
+  let overlaps dir s reg lo hi = match Hashtbl.find_opt sorted (dir,s,reg) with
+    | None -> false
+    | Some (a,top) ->
+        (* the last range starting below hi *)
+        let rec last l r = if l >= r then l-1 else
+          let m=(l+r)/2 in if fst a.(m) < hi then last (m+1) r else last l m in
+        let i=last 0 (Array.length a) in
+        i >= 0 && top.(i) > lo in
+  let dropped=ref 0 in
+  Hashtbl.iter (fun key id -> match key with
+    | K_band_read (s,reg,lo,hi) when not (overlaps 1 s reg lo hi) -> lp.record_kind.(id)<-k_dropped; incr dropped
+    | K_band_write (s,reg,lo,hi) when not (overlaps 0 s reg lo hi) -> lp.record_kind.(id)<-k_dropped; incr dropped
+    | _ -> ()) lp.record_index;
+  !unwritten,!dropped
+
+(* A form's named records dropped in every instance of it leave the form, so
+   no application reads them; the others stay (an instance's dropped record
+   is read and finished as nothing). *)
+let compact lp =
+  let keep=Hashtbl.create 64 in
+  Hashtbl.iter (fun _ (i:instance) ->
+    let k=match Hashtbl.find_opt keep i.form with
+      | Some k -> k
+      | None -> let k=Array.make (Array.length i.records) false in Hashtbl.add keep i.form k; k in
+    Array.iteri (fun p id -> if lp.record_kind.(id)<>k_dropped then k.(p)<-true) i.records) lp.instances;
+  let pick k a = Array.of_list (List.filteri (fun p _ -> k.(p)) (Array.to_list a)) in
+  Hashtbl.iter (fun id k -> if Array.exists not k then begin
+      let f=Hashtbl.find lp.forms id in
+      Hashtbl.replace lp.forms id {f with named=pick k f.named}
+    end) keep;
+  Hashtbl.filter_map_inplace (fun _ (i:instance) -> match Hashtbl.find_opt keep i.form with
+    | Some k when Array.exists not k -> Some {i with records=pick k i.records}
+    | _ -> Some i) lp.instances
+
 (* The program wires and the records a plan touches, sorted, each instance
    and each shared call read once (only shared calls are shared nodes). A
    shared call contributes the records that outlive it: a record of the frame
@@ -563,7 +636,7 @@ let rec plan_contents lp shared (p:Layer_walk.execution_plan) =
           Hashtbl.add seen_inst iid ();
           let inst=Hashtbl.find lp.instances iid in
           Array.iter (fun w -> Hashtbl.replace wires w ()) inst.wires;
-          iter_ids (fun id -> Hashtbl.replace recs id ()) inst
+          iter_ids (fun id -> if lp.record_kind.(id)<>k_dropped then Hashtbl.replace recs id ()) inst
         end) cs
     | Plan_seq (a,b) | Plan_envelope (a,b) -> go a; go b
     | Plan_repeat (_,b) -> go b
@@ -625,6 +698,9 @@ let run lp (plan:Layer_walk.execution_plan) =
       slots named kinds.(0) kinds.(1) kinds.(2) kinds.(3) ((Gc.quick_stat ()).heap_words / 131072);
     exit 0
   end;
+  let unwritten,bands=drop_inert lp in
+  Printf.eprintf "longest path: dropped %d records no unit writes and %d bands that order nothing\n%!" unwritten bands;
+  compact lp;
   Hashtbl.iter (fun id _ -> lp.d_max<-imax lp.d_max (alone lp id)) lp.forms;
   let st={frontier=Array.make 4096 0;wmark=Array.make 4096 0;amark=Array.make 4096 0;epoch_of=Array.make 4096 0;
     epochs=Array.make 16 0;ranges=Hashtbl.create 64;makespan=0;counts=Hashtbl.create 16} in
