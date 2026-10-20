@@ -11,10 +11,12 @@ estimation): the parsed source and its reuse of GE2021's gadgets, the Toffoli co
 source at the paper point, the paper-model certificate, and the logical stage's success
 probability: `Zhou2025.qppm` is the pass chain's compilation of the source, is admitted at every
 point of the row's layout, and meets its printed row (additive form `1 − ehTail − 2^{−ehB} − E − L`
-and stochastic form `exp(−Λ)·(1 − ehTail − 2^{−ehB} − E)`, at Table II at least `0.0304` per run)
-given the source contract (`Compilation.SourceContract`), which is not yet proved. This target does
-not certify the paper's transversal-gate execution, atom movement, decoding, factories or physical
-resources.
+and stochastic form `exp(−Λ)·(1 − ehTail − 2^{−ehB} − E)`, at Table II at least `0.0304` per run).
+The source contract (`Compilation.SourceContract`) is proved by the recycled-window driver's
+semantic proof (`Semantic/Driver`, `Driver.source_contract`): the semiclassical readout's records
+read GE2021's inverse-QFT distribution on the actual runway family. This target does not certify
+the paper's transversal-gate execution, atom movement, decoding, factories or physical resources;
+the location counts and rates behind `Λ` are stated inputs.
 
 Build with `lake build FormalRV.Targets.Zhou2025`. After external source edits, use the
 repository's source-aware build helper to avoid stale parser bindings.

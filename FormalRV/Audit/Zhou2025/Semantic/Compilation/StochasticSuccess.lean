@@ -1,4 +1,5 @@
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.PrintedSpec
+import FormalRV.Audit.Zhou2025.Semantic.Driver.Top
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.StochasticSuccess
 import FormalRV.Shor.Witness.RSA2048
 
@@ -15,8 +16,10 @@ every realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at
 (`success_probability_printed`, `success_probability_fault`): the approximation error `E`, the
 printed synthesis budget of the recycled-window readout, is subtracted, and the logical error
 multiplies.  The artifact states these obligations in its `noise` block (`faults`, `success`,
-`shots`); `fault_clauses` shows the printed lines are the row's.  Every theorem here takes the
-source contract (`SourceContract`) as its premise, as `artifact_meets_printed_spec` does.
+`shots`); `fault_clauses` shows the printed lines are the row's.  The source contract is proved
+(`Driver.source_contract`, the recycled-window driver's semantic proof); `source_holds` reads it
+off the row's own premises, so no theorem here assumes it: `artifact_meets_row` is
+`artifact_meets_printed_spec` without it.
 
 ## The numbers at Table II
 
@@ -85,7 +88,65 @@ theorem success_line :
     zhNoise.success = some (.prPred eventRec .ge (.sub recBound recycledBound)) := by
   rw [fault_clauses.2.1, source_outcomes]; rfl
 
-/-- ★★★★★★★ **The printed `success` line of `Zhou2025.qppm`, given the source contract.**  Under
+/-- ★★★ **The source contract, from the row's own premises**: its `requires`, its tables and its
+record base (`Driver.source_contract`, read through the printed row's clauses). -/
+theorem source_holds (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
+    (T tb : Nat → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
+    (hrecord : ∃ width, zhRow.qWidth = some width ∧
+      c.recBase = toN (SExpr.evalF zhRow_defs (F + 6) c width))
+    (hTT : ∀ row, arrAt aenv "T" row = T row)
+    (hTB : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
+    (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
+    (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ))
+    (hreq : SProp'.holds zhRow_defs (F + 6) c zhRow.requires) :
+    SourceContract F env aenv c (v "dim") := by
+  obtain ⟨hreqs, -, -, hwidth, -⟩ := row_clauses
+  rw [hreqs, row_defs] at hreq
+  rw [hwidth, row_defs] at hrecord
+  exact Driver.source_contract F env [] aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq
+
+/-- ★★★★★★★★ **`Zhou2025.qppm` meets its own printed `spec program:` row on a machine with
+located logical errors**: `artifact_meets_printed_spec`, the source contract discharged. -/
+theorem artifact_meets_row
+    (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
+    (T tb : Nat → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
+    (hrecord : ∃ width, zhRow.qWidth = some width ∧
+      c.recBase = toN (SExpr.evalF zhRow_defs (F + 6) c width))
+    (hTT : ∀ row, arrAt aenv "T" row = T row)
+    (hTB : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
+    (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
+    (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ))
+    (hreq : SProp'.holds zhRow_defs (F + 6) c zhRow.requires)
+    (hsyn : ∀ k, ctDepthEps k ≤ (c.lookupArr "synthEps" k).re)
+    (hwL : ∀ d, (ctDepthL d : ℝ) ≤ (c.lookupArr "synthBits" d).re)
+    (hwT : ∀ d, (ctDepthT d : ℝ) ≤ (c.lookupArr "tSynth" d).re)
+    (hfuel : ∃ f₀ G₀, inst zhArtifact.gadgets aenv f₀ env zhArtifact.prog = some G₀ ∧ f₀ ≤ F + 6)
+    (D Bmax Rmax ab mb ma : Nat)
+    (hdata : v "ctrl" + 1 + v "recSlots" ≤ D)
+    (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v "dim") :
+    (∃ f F' sites r, groundFit (ctPolicy aenv) zhArtifact.gadgets f F' aenv ab mb ma env
+      zhArtifact.prog = some (sites, r)) ∧
+    ∀ f F' sites r, groundFit (ctPolicy aenv) zhArtifact.gadgets f F' aenv ab mb ma env
+      zhArtifact.prog = some (sites, r) → sites ≤ Bmax → r ≤ Rmax →
+    (∃ actual : BaseCom (v "dim"),
+      groundDenote (ctPolicy aenv) zhArtifact.gadgets f F' aenv (v "dim") ab mb ma env
+        zhArtifact.prog = some actual) ∧
+    ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (N : Square (v "dim") → Square (v "dim")),
+      LocatedGround rs (ctPolicy aenv) zhArtifact.gadgets f F' aenv (v "dim") ab mb ma env
+        zhArtifact.prog N V →
+      LocatedRow zhRow zhRow_defs (F + 6)
+        (withLoc c rs.pL rs.pT rs.pI (SExpr.evalF zhNoise.defs (F + 6) c zhNoise.nL)
+          (SExpr.evalF zhNoise.defs (F + 6) c zhNoise.nT) (V : ℂ))
+        (v "dim") D (pool ma mb (mb + r)) zhRow_traceNormError N :=
+  artifact_meets_printed_spec F env aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq
+    (source_holds F env aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq) hsyn hwL hwT hfuel D Bmax
+    Rmax ab mb ma hdata hD hA hR hM
+
+/-- ★★★★★★★ **The printed `success` line of `Zhou2025.qppm`.**  Under
 the hypotheses of `artifact_meets_printed_spec`, for a fitted footprint, every realisation `N` of
 the artifact with stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` meets the
 event `P` of the printed line `Pr[ P ]  ≥  exp(-Λ) * (b)` with probability at least `exp(−Λ)·b`,
@@ -102,7 +163,6 @@ theorem success_probability_printed
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
     (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ))
     (hreq : SProp'.holds zhRow_defs (F + 6) c zhRow.requires)
-    (hsrc : SourceContract F env aenv c (v "dim"))
     (hsyn : ∀ k, ctDepthEps k ≤ (c.lookupArr "synthEps" k).re)
     (hwL : ∀ d, (ctDepthL d : ℝ) ≤ (c.lookupArr "synthBits" d).re)
     (hwT : ∀ d, (ctDepthT d : ℝ) ≤ (c.lookupArr "tSynth" d).re)
@@ -126,7 +186,8 @@ theorem success_probability_printed
   rw [success_line] at hP
   cases hP
   have hmeet := artifact_meets_printed_spec F env aenv c v T tb hv hargs hrecord hTT hTB hT hB
-    hreq hsrc hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM
+    hreq (source_holds F env aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq) hsyn hwL hwT hfuel
+    D Bmax Rmax ab mb ma hdata hD hA hR hM
   obtain ⟨⟨actual, hden⟩, hrow⟩ := hmeet.2 f F' sites r hfit hsites hrec
   obtain ⟨hreqs, -, -, hwidth, -⟩ := row_clauses
   have hreq' := hreq
@@ -163,7 +224,7 @@ theorem success_probability_printed
   exact fault_event_ge hden hN hlt Λ hΛ zhRow_defs (F + 6) (zeroCtx F c) eventRec hwd ρ hvρ.1 _
     hsucc
 
-/-- ★★★★★★★ **`Zhou2025.qppm` under independent stochastic faults, evaluated, given the source
+/-- ★★★★★★★ **`Zhou2025.qppm` under independent stochastic faults, evaluated
 contract.**  The printed `success` line with its source bound read: the run recovers with
 probability at least `exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)`, `E` the printed synthesis budget. -/
 theorem success_probability_fault
@@ -178,7 +239,6 @@ theorem success_probability_fault
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
     (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ))
     (hreq : SProp'.holds zhRow_defs (F + 6) c zhRow.requires)
-    (hsrc : SourceContract F env aenv c (v "dim"))
     (hsyn : ∀ k, ctDepthEps k ≤ (c.lookupArr "synthEps" k).re)
     (hwL : ∀ d, (ctDepthL d : ℝ) ≤ (c.lookupArr "synthBits" d).re)
     (hwT : ∀ d, (ctDepthT d : ℝ) ≤ (c.lookupArr "tSynth" d).re)
@@ -202,7 +262,7 @@ theorem success_probability_fault
           1 / 2 ^ v "ehB" - (SExpr.evalF zhRow_defs (F + 6) (zeroCtx F c) recycledBound).re) ≤
       (eventProb zhRow_defs (F + 6) (zeroCtx F c) (v "dim") (N ρ) eventRec).re := by
   have h := success_probability_printed F env aenv c v T tb hv hargs hrecord hTT hTB hT hB
-    hreq hsrc hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites
+    hreq hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites
     hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl _ _ success_line
   have hagree := withLoc_agree c 0 0 0 (SExpr.evalF zhNoise.defs (F + 6) c zhNoise.nL)
     (SExpr.evalF zhNoise.defs (F + 6) c zhNoise.nT) ((0 : Nat) : ℂ)
@@ -338,7 +398,7 @@ theorem zh_value (s : ℝ) (hs : 9879 / 10000 ≤ s) :
     _ ≤ (Real.exp (348 / 100))⁻¹ * s := by
       rw [mul_comm]; exact mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hpos.le)
 
-/-- ★★★★★★★ **The success probability at Table II, given the source contract.**  At the paper
+/-- ★★★★★★★ **The success probability at Table II.**  At the paper
 point of `zhou2025` (Table II, `ℓ = 1003`, `m = 1023`, `A = 2^1030`, `r₀ = 2^1006`, `ehB = 7`), with
 the context's `synthEps` table the certified per-depth error, every realisation of the artifact
 whose locations' fault budget is at most `3.48` (the listing of record at the paper's rates,
@@ -355,7 +415,6 @@ theorem success_at_point
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
     (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ))
     (hreq : SProp'.holds zhRow_defs (F + 6) c zhRow.requires)
-    (hsrc : SourceContract F env aenv c (v "dim"))
     (hsynEq : ∀ k, (c.lookupArr "synthEps" k).re = ctDepthEps k)
     (hwL : ∀ d, (ctDepthL d : ℝ) ≤ (c.lookupArr "synthBits" d).re)
     (hwT : ∀ d, (ctDepthT d : ℝ) ≤ (c.lookupArr "tSynth" d).re)
@@ -381,7 +440,7 @@ theorem success_at_point
   have Rq := zh_req_of_requires F c v hv hreq'
   have h5 : 5 ≤ v "ehL" + v "ehM" := by rw [Rq.ehL, Rq.ehM]; norm_num
   have hsyn : ∀ k, ctDepthEps k ≤ (c.lookupArr "synthEps" k).re := fun k ↦ (hsynEq k).ge
-  have h := success_probability_fault F env aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq hsrc
+  have h := success_probability_fault F env aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq
     hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs
     hN hlt _ hΛ ρ hvρ ha hcl h5
   -- the noiseless part at the point
@@ -401,6 +460,8 @@ theorem success_at_point
   exact (zh_value _ hs).trans h
 
 #verify_clean fault_clauses
+#verify_clean source_holds
+#verify_clean artifact_meets_row
 #verify_clean success_probability_printed
 #verify_clean success_probability_fault
 #verify_clean expected_runs_printed

@@ -8,7 +8,9 @@ The parameter point (Table II and the Ekerå–Håstad lengths), the record layo
 the readout, and the register layout, read off the parsed `requires` of `zhou2025` clause by
 clause with GE2021's define values (`pieceCount`, `regWidth`, `outWidth`, `zoneStride`,
 `measLookupAdd`, `ceilDiv`): the table must match the shared one (`zhou_resource_definitions`).
-The arithmetic, factor and period clauses are the source proof's and are not read here.
+`zh_src_req_of_requires` reads the rest for the source proof: the arithmetic and inverse
+clauses, the coset floor `J0` of the padding guard (`zhJ0`), the Ekerå–Håstad parameters, the
+period guard, the factorisation, and the two table clauses, with GE2021's clause decoders.
 -/
 
 set_option autoImplicit false
@@ -122,5 +124,143 @@ theorem zh_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     fitR⟩
 
 #verify_clean zh_req_of_requires
+/-! ## The source proof's clauses -/
+
+/-- The coset floor of the padding guard, `⌈2^((P − 1)·gSep + cm + 1) / N⌉`. -/
+abbrev zhJ0 (v : String → Nat) : Nat :=
+  (2 ^ ((zhP v - 1) * v "gSep" + v "cm" + 1) + v "N" - 1) / v "N"
+
+/-- ★ **Zhou's top `requires`, decoded for the source proof.** -/
+structure ZhSrcReq (v : String → Nat) (T tb : Nat → Nat) : Prop extends ZhReq v where
+  ts : v "tSize" = 2 ^ (v "wExp" + v "wMul")
+  numWin : v "numWin" = v "numMults"
+  nWc : v "numWinMul" = (GERunway.vwWidthN (zhP v) (v "gSep") (v "pieceLen") + v "wMul" - 1) /
+    v "wMul"
+  budget : 4 ^ (v "ehB" + 1) * (2 * v "numMults" * (zhP v * v "numWinMul" + zhJ0 v + 1)) ≤
+    2 ^ v "cm"
+  odd : v "N" % 2 = 1
+  Nbits : v "N" < 2 ^ v "bits"
+  inv : v "N" * v "Ninv" % 2 ^ (v "bits" + v "cm") = 1
+  Ninv : v "Ninv" < 2 ^ (v "bits" + v "cm")
+  g1 : 1 < v "g"
+  gN : v "g" < v "N"
+  ginv : v "g" * v "gInv" % v "N" = 1 % v "N"
+  ehL1 : 1 ≤ v "ehL"
+  ehM2 : 2 ≤ v "ehM"
+  ehD : v "ehD" < 2 ^ v "ehM"
+  nA5 : 5 ≤ v "nA"
+  ehA : 0 < v "ehA"
+  ehR0 : 0 < v "ehR0"
+  ehR0M : v "ehR0" ≤ 2 ^ v "ehM"
+  guard : ∀ t, t < 2 ^ v "nA" + v "ehD" * (2 ^ v "ehL" - 1) → t = 0 ∨ v "g" ^ t % v "N" ≠ 1
+  factors : ∃ p q, p.Prime ∧ q.Prime ∧ p ≠ q ∧ v "N" = p * q ∧
+    2 * (v "ehD" + 2 ^ v "ehM" + 1) = p + q
+  table : ∀ m, m < v "numMults" → ∀ pass, pass < 2 → ∀ k, k < v "numWinMul" →
+    ∀ a, a < v "tSize" → T (((2 * m + pass) * v "numWinMul" + k) * v "tSize" + a) =
+      GERunway.tableRwN (zhP v) (v "N") (v "g") (v "gInv") (v "wExp") (v "wMul") (v "gSep")
+        (v "pieceLen") (v "nA") (v "nA" + v "ehL") m pass k a
+  phase : ∀ b, b < 2 * v "numMults" * v "numWinMul" → ∀ i, i < v "W" →
+    ∀ lo, lo < 2 ^ ((v "wExp" + v "wMul") / 2) →
+      tb ((b * v "tSize") * (v "W" * 2 ^ ((v "wExp" + v "wMul") / 2)) +
+        i * 2 ^ ((v "wExp" + v "wMul") / 2) + lo) =
+        HoarePhaseTablePacking.phaseWordN ((v "wExp" + v "wMul") / 2)
+          ((v "wExp" + v "wMul") - (v "wExp" + v "wMul") / 2)
+          (fun a ↦ bitN (T (b * v "tSize" + a)) i) lo
+
+/-- ★★ **Every clause of Zhou's top `requires` the source proof reads.** -/
+theorem zh_src_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
+    (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ))
+    (hreq : SProp'.holds zhDefs (F + 6) c zhTop.requires) : ZhSrcReq v T tb := by
+  have R := zh_req_of_requires F c v hv hreq
+  have h := hreq
+  rw [zhou_resource_definitions] at h
+  unfold zhTop at h
+  simp only [SProp'.holds] at h
+  obtain ⟨-, -, -, -, -, -, -, h8, -, -, -, -, h13, h14, h15, -, -, -, -, -, -, -, -, -, -, -,
+    r1, r2, r3, r4, r5, r6, -, -, r9, r10, r11, r12, r13, r14, r15, r16, r17,
+    f1, f2, f3, f4, f5, f6, f7, t1, t2⟩ := h
+  have x (fu : Nat) (s : String) := valN_var geDefs fu c s (v s) (hv s)
+  have hG : 0 < v "gSep" := by rw [R.gSep]; norm_num
+  have hb : 0 < v "bits" := by rw [R.bits]; norm_num
+  have wE : 0 < v "wExp" := by rw [R.wExp]; norm_num
+  have wM : 0 < v "wMul" := by rw [R.wMul]; norm_num
+  have ts := eq_of_holds _ _ _ _ _ _ _ (x _ "tSize")
+    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul")))
+    h8
+  have numWin := eq_of_holds _ _ _ _ _ _ _ (x _ "numWin") (x _ "numMults") h13
+  have nWc := eq_of_holds _ _ _ _ _ _ _ (x _ "numWinMul")
+    (ceilDiv_value geDefs new_ceilDiv_lookup (F + 5) c _ _ _ (v "wMul")
+      (GERunway.vwWidth_value (F + 1) c _ _ _ (v "bits") (v "gSep") (v "pieceLen") hb hG
+        (x _ "bits") (x _ "gSep") (x _ "pieceLen")) (x _ "wMul") wM) h14
+  have odd := eq_of_holds _ _ _ _ _ _ _
+    (valN_mod _ _ _ _ _ _ _ (x _ "N") (valN_lit _ _ _ 2) (by decide)) (valN_lit _ _ _ _) r1
+  have Nbits := lt_of_holds _ _ _ _ _ _ _ (x _ "N")
+    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "bits")) r2
+  have hpow2 := valN_pow geDefs (F + 6) c _ _ 2 _ (valN_lit _ _ _ _)
+    (valN_add _ _ _ _ _ _ _ (x _ "bits") (x _ "cm"))
+  have inv := eq_of_holds _ _ _ _ _ _ _
+    (valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (x _ "N") (x _ "Ninv")) hpow2
+      (Nat.two_pow_pos _)) (valN_lit _ _ _ _) r3
+  have Ninv := lt_of_holds _ _ _ _ _ _ _ (x _ "Ninv") hpow2 r4
+  have g1 := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "g") r5
+  have gN := lt_of_holds _ _ _ _ _ _ _ (x _ "g") (x _ "N") r6
+  have ginv' := eq_of_holds _ _ _ _ _ _ _
+    (valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (x _ "g") (x _ "gInv")) (x _ "N")
+      (by omega)) (valN_lit _ _ _ _) r9
+  have ginv : v "g" * v "gInv" % v "N" = 1 % v "N" := by
+    rw [ginv', Nat.mod_eq_of_lt (by omega)]
+  have ehL1 := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "ehL") r10
+  have ehM2 := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "ehM") r11
+  have ehD := lt_of_holds _ _ _ _ _ _ _ (x _ "ehD")
+    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "ehM")) r12
+  have nA5 := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "nA") r13
+  have ehA := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "ehA") r14
+  have ehR0 := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "ehR0") r15
+  have ehR0M := le_of_holds _ _ _ _ _ _ _ (x _ "ehR0")
+    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "ehM")) r16
+  have guard := HoareSuccessRequires.period_guard_of_clause geDefs (F + 6) c (v "nA") (v "ehD")
+    (v "ehL") (v "g") (v "N") (hv _) (hv _) (hv _) (hv _) (hv _) (by omega) r17
+  have hfields : SProp'.holds GEFullStatePilot.newDefs (F + 4 + 2) c GERunway.factorFieldsO :=
+    ⟨f1, f2, f3, f4, f5, f6, f7, trivial⟩
+  have factors := GERunway.factorization_of_fieldsO (F + 4) (v "ehD") (v "ehM") (v "N") c
+    (hv _) (hv _) (hv _) hfields
+  obtain ⟨-, -, -, -, hoffN⟩ := GERunway.offset_facts _ _ (v "ehD") (v "ehM") (v "N") factors.1
+    factors.2.1 factors.2.2.2.1 odd factors.2.2.2.2
+  have hnA := R.nA
+  have hL := R.ehL
+  have hM := R.ehM
+  have table := GERunway.table_of_clause F c v hv T hT (by omega) hb hG (by omega)
+    (by rw [show 2 * v "nA" - (v "nA" + v "ehL") = v "ehM" by omega]; exact hoffN) t1
+  have phase := GERunway.phase_of_clause (F + 1) (v "wExp") (v "wMul") (v "W") (v "numMults")
+    (v "numWinMul") (v "tSize") c T tb (hv _) (hv _) (hv _) (hv _) (hv _) (hv _) hT hB t2
+  -- the padding guard, its coset floor read through `ceilDiv`
+  have hpc := pieceCount_value geDefs new_pieceCount_lookup new_ceilDiv_lookup (F + 4) c _ _
+    (v "bits") (v "gSep") (x _ "bits") (x _ "gSep") hG
+  have hpc4 := pieceCount_value geDefs new_pieceCount_lookup new_ceilDiv_lookup (F + 3) c _ _
+    (v "bits") (v "gSep") (x _ "bits") (x _ "gSep") hG
+  have hp1 : 1 ≤ zhP v := Nat.div_pos (by omega) hG
+  have hN0 : 0 < v "N" := by omega
+  have hJ := ceilDiv_value geDefs new_ceilDiv_lookup (F + 5) c _ _
+    (2 ^ ((zhP v - 1) * v "gSep" + v "cm" + 1)) (v "N")
+    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+      (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hpc4 (valN_lit _ _ _ _) hp1) (x _ "gSep"))
+      (x _ "cm")) (valN_lit _ _ _ _))) (x _ "N") hN0
+  have budget := le_of_holds _ _ _ _ _ _ _
+    (valN_mul _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 4 _ (valN_lit _ _ _ _)
+      (valN_add _ _ _ _ _ _ _ (x _ "ehB") (valN_lit _ _ _ _))) (valN_mul _ _ _ _ _ _ _
+      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "numMults"))
+      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ hpc
+        (x _ "numWinMul")) hJ) (valN_lit _ _ _ _))))
+    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "cm")) h15
+  exact { R with
+    ts := ts, numWin := numWin, nWc := nWc, budget := budget, odd := odd
+    Nbits := Nbits, inv := inv, Ninv := Ninv, g1 := g1, gN := gN, ginv := ginv, ehL1 := ehL1
+    ehM2 := ehM2, ehD := ehD, nA5 := nA5, ehA := ehA, ehR0 := ehR0, ehR0M := ehR0M
+    guard := guard, factors := ⟨_, _, factors⟩
+    table := fun m hm pass hp k hk a ha ↦ table m pass k a hm hp hk ha, phase := phase }
+
+#verify_clean zh_src_req_of_requires
 
 end FormalRV.Audit.Zhou2025.Compilation

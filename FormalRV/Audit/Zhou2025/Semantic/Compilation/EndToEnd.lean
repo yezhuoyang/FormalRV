@@ -17,11 +17,12 @@ import FormalRV.Descent.Passes.CczLeaf.CliffordT
   (`Admission.libKP`, `Admission.main_admitted`);
 * the source contract, by specification transport (`endpoint_spec`).
 
-The source contract is the one premise not yet proved: `SourceContract`, every elaboration of the
-source program at the point meets `zhou2025`'s row (its `ensures` and its `outcomes`,
-`Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`).  It is the statement the source proof of the
-recycled-window driver will discharge; GE2021's is `GERunway.rw_top_semantic`, read through
-`semanticAt_of_gAt` as `sourceContract_of_elab` reads it here.
+The source contract is this module's premise: `SourceContract`, every elaboration of the source
+program at the point meets `zhou2025`'s row (its `ensures` and its `outcomes`,
+`Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`).  The recycled-window driver's semantic proof
+discharges it (`Driver.source_contract`, through `sourceContract_of_elab`, as GE2021's
+`GERunway.rw_top_semantic` is read through `semanticAt_of_gAt`); `StochasticSuccess.source_holds`
+reads it off the row's premises.
 
 The remaining hypotheses are the row's `requires` and context, and the machine's layout: a data
 region covering the program's declared registers (`ctrl + 1 + recSlots ≤ D`), then the ancilla,

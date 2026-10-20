@@ -1,18 +1,19 @@
-# Zhou et al. 2025: from the source contract to the printed success probability
+# Zhou et al. 2025: from the source row to the printed success probability
 
 [Semantic guide](../README.md) · [Audit guide](../../README.md) · [Pass design](../../../../../docs/design/PROG_TO_QPPM_PASSES.md)
 
 The logical stage `Zhou2025.qppm` is checked against the rule-based `.prog → .qppm` chain and
 carries the source row to the printed row, with the synthesis error `E` and the located logical
-error `L` as separate terms. Every theorem from `EndToEnd` on takes one premise that is not yet
-proved: the **source contract** (`SourceContract`), meaning that every elaboration of `Zhou2025.prog`
-meets the row `zhou2025`, including its outcome clause
-`Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`. That is the coherent action of the recycled-window
-driver. Its proof is the next milestone ([Semantic guide](../README.md#open)).
+error `L` as separate terms. `EndToEnd` and `PrintedSpec` are stated from the **source contract**
+(`SourceContract`): every elaboration of `Zhou2025.prog` meets the row `zhou2025`, including its
+outcome clause `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`. The contract is proved by the
+recycled-window driver's semantic proof ([Driver](../Driver/README.md), `Driver.source_contract`);
+`StochasticSuccess` reads it off the row's own premises (`source_holds`), so its theorems, and
+`artifact_meets_row`, assume nothing about the source.
 
 ```mermaid
 flowchart LR
-  A[Source contract, premise] --> D[Transported artifact contract]
+  A[Source row, proved: Driver] --> D[Transported artifact contract]
   C[Checked compilation, no window rule] --> D
   K[Admission from contracts] --> D
   D --> E[Printed row: E + located L]
@@ -24,11 +25,11 @@ flowchart LR
 | Entry point | Role |
 |---|---|
 | [ArtifactIsTheCompilation](ArtifactIsTheCompilation.lean) | The 41 gadget bodies and the program body are the pass chain's output with no window rule (`compileKW false .off`, the production table's choice for this unit): each Toffoli is the dictionary's Clifford+T run. Checked by the kernel in about 10 s; allocation facts follow. |
-| [Requires](Requires.lean) | `zh_req_of_requires`: the parameter, record-layout and register-layout clauses of the parsed `requires`, with GE2021's define values. |
+| [Requires](Requires.lean) | `zh_req_of_requires`: the parameter, record-layout and register-layout clauses of the parsed `requires`, with GE2021's define values; `zh_src_req_of_requires`: every clause the source proof reads (arithmetic, coset floor `zhJ0`, Ekerå–Håstad parameters, period guard, factors, tables). |
 | [Admission](Admission.lean) | The 40 GE2021 members keep GE2021's contracts and proofs, carried by `libKP_transfer` ([AdmitContractTransfer](../../../../Descent/Passes/AdmitContractTransfer.lean)); the driver's contract `ZK` and its proof `ok_driver`; `main_admitted` at every point of the row's layout. |
 | [EndToEnd](EndToEnd.lean) | `artifact_meets_spec_e2e`: given the source contract, the artifact meets `zhou2025` within the certified synthesis budget, with no admission or synthesis hypothesis. `artifact_checked`: the artifact passes the located checker (no source contract needed). |
 | [PrintedSpec](PrintedSpec.lean) | `artifact_meets_printed_spec`: the parsed printed row, `ensures … within ‖Tr_anc(.)‖₁ ≤ E + 2L` and `Pr[ ehRecoverable(…) ] ≥ (1 − ehTail − 2^{−ehB}) − E − L`. `E` is the recycled readout's budget ([RecycledReadoutBudget](../../../../Descent/Passes/RecycledReadoutBudget.lean): the rotations sit in the window loop, one per earlier bit of the register, at depth `d + 1`). The noise counts are checked against the gadgets by the kernel. |
-| [StochasticSuccess](StochasticSuccess.lean) | `success_probability_fault`: `Pr[ ehRecoverable(…) ] ≥ exp(−Λ)·(1 − ehTail − 2^{−ehB} − E)` under independent stochastic faults of budget `Λ`; the `success` and `shots` lines of the noise block. At Table II (`success_at_point`): `ehB = 7` (the largest the coset-index floor admits, `guard_at_point`; `8` fails at the RSA-2048 witness), `1 − ehTail − 2^{−7} − E ≥ 0.9879` with `E ≤ 10⁻⁴`, and at the paper's rates over the locations of the 3,770-day listing of record `Λ ≤ 3.48`, so recovery has probability at least **0.0304 per run** (at most 33 runs expected). |
+| [StochasticSuccess](StochasticSuccess.lean) | `source_holds`: the source contract from the row's premises; `artifact_meets_row`: the printed row without it. `success_probability_fault`: `Pr[ ehRecoverable(…) ] ≥ exp(−Λ)·(1 − ehTail − 2^{−ehB} − E)` under independent stochastic faults of budget `Λ`; the `success` and `shots` lines of the noise block. At Table II (`success_at_point`): `ehB = 7` (the largest the coset-index floor admits, `guard_at_point`; `8` fails at the RSA-2048 witness), `1 − ehTail − 2^{−7} − E ≥ 0.9879` with `E ≤ 10⁻⁴`, and at the paper's rates over the locations of the 3,770-day listing of record `Λ ≤ 3.48`, so recovery has probability at least **0.0304 per run** (at most 33 runs expected). |
 
 ## The numbers at Table II
 
@@ -53,6 +54,6 @@ through the block-round count.
 lake build FormalRV.Targets.Zhou2025
 ```
 
-This checks the logical chain from the source contract to the printed row and the Table II
-arithmetic. It does not prove the source contract, replay `.sysprog`, or certify the paper's
-machine, decoder or factories.
+This checks the logical chain from the source program's semantic proof to the printed row and the
+Table II arithmetic. It does not exhibit a point at which the `requires` holds, replay `.sysprog`,
+or certify the paper's machine, decoder or factories.

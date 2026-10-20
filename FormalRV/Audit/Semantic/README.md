@@ -10,7 +10,7 @@ A useful example is the frame principle: if a command changes register `a` and i
 |---|---|
 | [Composition](Shared/Composition) | Hoare composition, specification binding and validation |
 | [Arithmetic](Shared/Arithmetic) | Swap and phase-product contracts |
-| [Readout](Shared/Readout) | Measurement records, events and probabilities |
+| [Readout](Shared/Readout) | Measurement records, events and probabilities; the semiclassical (recycled) readout |
 | [Preparation](Shared/Preparation) | Entry-state boundaries |
 
 For a concrete example, [the full swap row](Shared/Arithmetic/Swap/HoareSwapFullRow.lean) composes three parsed controlled-X cascades; [its spectator chain](Shared/Arithmetic/Swap/HoareSwapSpectatorChain.lean) tracks the surrounding state.

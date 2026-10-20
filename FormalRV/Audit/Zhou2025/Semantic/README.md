@@ -4,13 +4,15 @@
 
 The logical program is GE2021's windowed arithmetic at Table II's parameters with a new driver,
 `zhRecycled`, that runs iterative phase estimation in groups of `w_exp` exponent bits (the paper's
-Fig. 5(a)). These modules bind the parsed file and carry the source row to the logical stage's
-printed success probability; the source row itself, the driver's coherent action, is open.
+Fig. 5(a)). These modules bind the parsed file, prove the source row (the driver's semiclassical
+readout reads GE2021's inverse-QFT distribution) and carry it to the logical stage's printed
+success probability.
 
 | Module | Statement |
 |---|---|
 | [Bindings/Source.lean](Bindings/Source.lean) | `zhGadgets`, `zhProgram`, `zhDefs` and the top row `zhTop` are the parse of [Zhou2025.prog](../Zhou2025.prog/sources). The definitions are GE2021's (`zhou_arithmetic_definitions`); the 40 imported gadgets agree with GE2021's recursively (`zhou_arithmetic_environment`), so any body calling only them elaborates identically in both environments (`zhou_arithmetic_elab`). The driver is new (`zhou_driver_is_new`). |
-| [Compilation/](Compilation/README.md) | `Zhou2025.qppm` is the pass chain's compilation of the source (no window rule), admitted at every point of the row's layout (GE2021's contracts carried over, the driver's proved), and meets its printed row given the source contract: `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB} − E − L`, and `≥ exp(−Λ)·(1 − ehTail − 2^{−ehB} − E)` under stochastic faults. At Table II with `ehB = 7`, `E ≤ 10⁻⁴` and the listing of record's `Λ ≤ 3.48` at the paper's rates, recovery has probability at least 0.0304 per run (`success_at_point`). |
+| [Driver/](Driver/README.md) | The source row `zhou2025` (`zh_top_semantic`): every elaboration of the parsed program meets its `assumes`/`ensures` and `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`, from the rows of the preparations, the Hadamards and GE2021's runway multiplication, the shared semiclassical readout, and GE2021's runway theorem for the coset floor `J0`. `source_contract` discharges `Compilation.SourceContract`. |
+| [Compilation/](Compilation/README.md) | `Zhou2025.qppm` is the pass chain's compilation of the source (no window rule), admitted at every point of the row's layout (GE2021's contracts carried over, the driver's proved), and meets its printed row (`artifact_meets_row`): `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB} − E − L`, and `≥ exp(−Λ)·(1 − ehTail − 2^{−ehB} − E)` under stochastic faults. At Table II with `ehB = 7`, `E ≤ 10⁻⁴` and the listing of record's `Λ ≤ 3.48` at the paper's rates, recovery has probability at least 0.0304 per run (`success_at_point`). |
 
 ## Reuse and its boundary
 
@@ -36,10 +38,7 @@ deviation bound. The source's contract states this form, with
 
 ## Open
 
-The source contract (`Compilation.SourceContract`): the driver's coherent action, that is, the
-recycled-window composition of the runway multiplications with the adaptive readout, and with it
-the outcome clause `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}` of `zhou2025`. Every printed
-success theorem in [Compilation](Compilation/README.md) takes it as a premise. Also open is a
-parameter point at which the parsed `requires` holds (the RSA-2048 witness with Zhou's layout and
-tables), which would make the Table II theorem non-vacuous as GE2021's
-`PaperPointRequires.requires_holds` does there.
+A parameter point at which the parsed `requires` holds (the RSA-2048 witness with Zhou's layout
+and tables), which would make the Table II theorem non-vacuous as GE2021's
+`PaperPointRequires.requires_holds` does there. The source contract, open until 2026-10-20, is
+proved ([Driver](Driver/README.md)).
