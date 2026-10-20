@@ -8,9 +8,10 @@ import FormalRV.QParamSpec.GenvCongr
 `Zhou2025.prog` is the Gidney–Ekerå windowed arithmetic that Zhou et al. (arXiv:2505.15907v1,
 Sec. 3.2) describe by reference, at their Table II parameters, driven by iterative phase
 estimation in groups of `w_exp` exponent bits (their Fig. 5(a)). These declarations bind the
-parsed file and show that every imported arithmetic gadget is the GE2021 one, so the existing
-GE2021 resource and semantic theorems apply to it unchanged. The new recycled-window driver
-`zhRecycled` is outside that closure.
+parsed file (its gadgets, program, definitions and top specification `zhTop`) and show that
+every imported arithmetic gadget is the GE2021 one, so the existing GE2021 resource and semantic
+theorems apply to it unchanged. The new recycled-window driver `zhRecycled` is outside that
+closure.
 
 This binds the logical program only. The paper's transversal-gate execution, atom movement and
 correlated decoding have no FormalRV representation and are not certified here.
@@ -31,10 +32,15 @@ open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 prog_env zhGadgets from "FormalRV/Audit/Zhou2025/Zhou2025.prog"
 prog_def zhProgram from "FormalRV/Audit/Zhou2025/Zhou2025.prog"
 qparmspec_defs zhDefs from "FormalRV/Audit/Zhou2025/Zhou2025.prog"
+qparmspec_def zhTop from "FormalRV/Audit/Zhou2025/Zhou2025.prog" for "zhou2025"
 
 /-- All imported contracts use GE2021's parsed definition environment. -/
 theorem zhou_arithmetic_definitions :
     zhDefs = FormalRV.Audit.GidneyEkera2021.SemanticProof.geDefs := rfl
+
+/-- …which is the table GE2021's resource and layout lemmas evaluate in. -/
+theorem zhou_resource_definitions :
+    zhDefs = FormalRV.Audit.GidneyEkera2021.ResourceProof.geDefs := rfl
 
 /-- The imported arithmetic closure: every GE2021 gadget the driver can reach. -/
 def importedArithmeticNames : List String :=
@@ -89,6 +95,7 @@ theorem zhou_arithmetic_elab (aenv : ArrEnv) (fuel : Nat) (env : VarEnv) (body :
   exact instantiate_genv_congr zhou_arithmetic_environment aenv fuel env body hbody
 
 #verify_clean zhou_arithmetic_definitions
+#verify_clean zhou_resource_definitions
 #verify_clean zhou_arithmetic_present
 #verify_clean zhou_driver_is_new
 #verify_clean zhou_arithmetic_environment

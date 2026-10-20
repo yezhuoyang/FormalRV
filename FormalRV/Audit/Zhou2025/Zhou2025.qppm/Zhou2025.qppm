@@ -10,6 +10,9 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         N_L = NL_zhRecycled(ctrl + 1)
         N_T = NT_zhRecycled(ctrl + 1)
         N_I = V
+        faults                     : Φ~ = (1-q)·Φ + q·Ψ at every location, independently, Ψ any channel; Λ >= Σ q/(1-q)
+        success                    : Pr[ ehRecoverable(ehM, ehL, ehD, ehA, ehR0, c[readBase, readBase + nA), c[readBase + nA, readBase + nA + ehL)) ]  ≥  exp(-Λ) * ((1 - ehTail(ehM, ehL, ehA, ehR0) - 1/2^ehB) - (Σ rv_m < numMults . (Σ rv_i < (if wExp < ehL+nA-rv_m·wExp then wExp else ehL+nA-rv_m·wExp) . (Σ rv_d < (rv_i+rv_m·wExp)%nA . synthEps[rv_d+2]))))
+        shots                      : <= 1 / (exp(-Λ) * ((1 - ehTail(ehM, ehL, ehA, ehR0) - 1/2^ehB) - (Σ rv_m < numMults . (Σ rv_i < (if wExp < ehL+nA-rv_m·wExp then wExp else ehL+nA-rv_m·wExp) . (Σ rv_d < (rv_i+rv_m·wExp)%nA . synthEps[rv_d+2])))))
         NL_cosetPrepFromZero(bits, cm, N, Ninv, k, regBase, accBase, addBase) = NL_hadamards(regBase, cm) + NL_mulFromLowConst(bits, cm, N, Ninv, regBase, accBase, addBase) + NL_addConstInto(bits, k, regBase, addBase)
         NT_cosetPrepFromZero(bits, cm, N, Ninv, k, regBase, accBase, addBase) = NT_hadamards(regBase, cm) + NT_mulFromLowConst(bits, cm, N, Ninv, regBase, accBase, addBase) + NT_addConstInto(bits, k, regBase, addBase)
         NL_gePrepareRunways(bits, cm, N, Ninv, k, gSep, regBase, accBase, addBase) = NL_cosetPrepFromZero(bits + cm, cm, N, Ninv, k, regBase, accBase, addBase) + NL_geInsertRunways(bits, cm, gSep, regBase, addBase)

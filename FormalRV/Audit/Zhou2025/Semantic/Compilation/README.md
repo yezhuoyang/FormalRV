@@ -1,0 +1,58 @@
+# Zhou et al. 2025: from the source contract to the printed success probability
+
+[Semantic guide](../README.md) · [Audit guide](../../README.md) · [Pass design](../../../../../docs/design/PROG_TO_QPPM_PASSES.md)
+
+The logical stage `Zhou2025.qppm` is checked against the rule-based `.prog → .qppm` chain and
+carries the source row to the printed row, with the synthesis error `E` and the located logical
+error `L` as separate terms. Every theorem from `EndToEnd` on takes one premise that is not yet
+proved: the **source contract** (`SourceContract`), meaning that every elaboration of `Zhou2025.prog`
+meets the row `zhou2025`, including its outcome clause
+`Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`. That is the coherent action of the recycled-window
+driver. Its proof is the next milestone ([Semantic guide](../README.md#open)).
+
+```mermaid
+flowchart LR
+  A[Source contract, premise] --> D[Transported artifact contract]
+  C[Checked compilation, no window rule] --> D
+  K[Admission from contracts] --> D
+  D --> E[Printed row: E + located L]
+  E --> F["exp(−Λ) form, Table II"]
+```
+
+## Checked guarantees
+
+| Entry point | Role |
+|---|---|
+| [ArtifactIsTheCompilation](ArtifactIsTheCompilation.lean) | The 41 gadget bodies and the program body are the pass chain's output with no window rule (`compileKW false .off`, the production table's choice for this unit): each Toffoli is the dictionary's Clifford+T run. Checked by the kernel in about 10 s; allocation facts follow. |
+| [Requires](Requires.lean) | `zh_req_of_requires`: the parameter, record-layout and register-layout clauses of the parsed `requires`, with GE2021's define values. |
+| [Admission](Admission.lean) | The 40 GE2021 members keep GE2021's contracts and proofs, carried by `libKP_transfer` ([AdmitContractTransfer](../../../../Descent/Passes/AdmitContractTransfer.lean)); the driver's contract `ZK` and its proof `ok_driver`; `main_admitted` at every point of the row's layout. |
+| [EndToEnd](EndToEnd.lean) | `artifact_meets_spec_e2e`: given the source contract, the artifact meets `zhou2025` within the certified synthesis budget, with no admission or synthesis hypothesis. `artifact_checked`: the artifact passes the located checker (no source contract needed). |
+| [PrintedSpec](PrintedSpec.lean) | `artifact_meets_printed_spec`: the parsed printed row, `ensures … within ‖Tr_anc(.)‖₁ ≤ E + 2L` and `Pr[ ehRecoverable(…) ] ≥ (1 − ehTail − 2^{−ehB}) − E − L`. `E` is the recycled readout's budget ([RecycledReadoutBudget](../../../../Descent/Passes/RecycledReadoutBudget.lean): the rotations sit in the window loop, one per earlier bit of the register, at depth `d + 1`). The noise counts are checked against the gadgets by the kernel. |
+| [StochasticSuccess](StochasticSuccess.lean) | `success_probability_fault`: `Pr[ ehRecoverable(…) ] ≥ exp(−Λ)·(1 − ehTail − 2^{−ehB} − E)` under independent stochastic faults of budget `Λ`; the `success` and `shots` lines of the noise block. At Table II (`success_at_point`): `ehB = 7` (the largest the coset-index floor admits, `guard_at_point`; `8` fails at the RSA-2048 witness), `1 − ehTail − 2^{−7} − E ≥ 0.9879` with `E ≤ 10⁻⁴`, and at the paper's rates over the locations of the 3,770-day listing of record `Λ ≤ 3.48`, so recovery has probability at least **0.0304 per run** (at most 33 runs expected). |
+
+## The numbers at Table II
+
+| Term | Value | Source |
+|---|---|---|
+| `ehTail(1003, 1023, 2^1030, 2^1006)` | `0.00414` | Ekerå–Håstad's lattice step, GE2021's parameters (`noiseless_at_point`) |
+| `2^{−ehB}` | `2^{−7}` | the padding guard with the coset-index floor `J0 ≤ 2^13` (`guard_at_point`) |
+| `E` | `≤ 10⁻⁴` | 3029 bits, each at most `29·10⁻⁹ + 2⁻²⁸` under the certified Clifford+T policy (`printed_budget_at_point`) |
+| `Λ` | `≤ 3.48` | `3.37` memory (3.36·10¹⁵ block-rounds and 7.95·10¹² qubit-time chunks at `10⁻¹⁵`, the paper's `C·Λ_p^{−(d+1)/2}`), `0.111` magic states (6.90·10⁹ CCZ and 3.03·10⁷ `\|T>` at `1.6·10⁻¹¹`), `0.0002` `\|Y+>` (`zh_budget`) |
+| success per run | `≥ exp(−3.48)·0.9879 ≥ 0.0304` | `zh_value`, `success_at_point` |
+
+The location counts are the VM's counters for the listing of record
+([PaperPoint/vm.json](../../Resource/Reports/PaperPoint/vm.json)); the rates are the paper's. Both
+are stated inputs. Rounds that carry a transversal gate are charged at the memory rate. Charging
+every block-round at the paper's per-CNOT rate (Eq. (4), `1.73·10⁻¹⁴` at one CNOT per round) gives
+`Λ ≈ 58` and no useful bound. The listing's 3,770 days, 673 times the paper's 5.6 days, enter only
+through the block-round count.
+
+## Recheck
+
+```text
+lake build FormalRV.Targets.Zhou2025
+```
+
+This checks the logical chain from the source contract to the printed row and the Table II
+arithmetic. It does not prove the source contract, replay `.sysprog`, or certify the paper's
+machine, decoder or factories.

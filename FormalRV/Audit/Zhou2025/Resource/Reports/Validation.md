@@ -10,10 +10,11 @@ are not checked.
 
 | Check | Result and scope |
 |---|---|
-| `main.exe progc FormalRV/Audit/Zhou2025/Zhou2025.prog --check` | 1 line-identical, 0 differ, 0 refused. The stored `.qppm` (2,098 lines joined, 85 member files) is the compilation of the source. |
+| `main.exe progc FormalRV/Audit/Zhou2025/Zhou2025.prog --check` | 1 line-identical, 0 differ, 0 refused. The stored `.qppm` (2,112 lines joined, 85 member files) is the compilation of the source. The Lean pin `Compilation.gadgets_are_the_compilation` / `program_is_the_compilation` checks the same equation with the verified pass chain (`compileKW false .off`) in the kernel. |
 | Stage folders | Converted with `scripts/program_sources.py split`; the joined text equals the single-file source and the single-file compile byte for byte. |
-| `lake env lean FormalRV/Audit/Zhou2025/Semantic/Bindings/Source.lean` | Exit 0; 5 `#verify_clean` gates accept with the standard axioms only. |
+| `lake env lean FormalRV/Audit/Zhou2025/Semantic/Bindings/Source.lean` | Exit 0; 6 `#verify_clean` gates accept with the standard axioms only. |
 | `lake env lean FormalRV/Audit/Zhou2025/Resource/Logical/ToffoliCount.lean` | Exit 0; 10 gates accept (standard axioms only), including `zhRecycled_elab_cost` (every parameter point) and `zhou_toffoli_at_table_two` (6,902,206,416). |
+| `lake build FormalRV.Targets.Zhou2025` | Exit 0; the success-probability chain of `Semantic/Compilation` (pins, admission, end-to-end, printed row, stochastic form and the Table II arithmetic) accepts with the standard axioms only, given the source contract `SourceContract` ([Semantic/Compilation](../../Semantic/Compilation/README.md)). |
 | `lake env lean FormalRV/Audit/Zhou2025/Resource/Logical/PaperModel.lean` | Exit 0; 9 gates accept. |
 | `lake build FormalRV.Targets.Zhou2025` | Exit 0, 4,246 jobs, no errors; all 24 `#verify_clean` gates of the Zhou modules accept with the standard axioms only. |
 | `dune exec analysis/system_sensitivity/zhou_cases.bc` (from `compiler/`) | `zhou_cases: all checks pass` (the GE2021 transcription cross-check, the Table II counts, the estimator and printed counts, the budget, the runtime, the movement and both forms of Eq. (6)). |
