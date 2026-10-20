@@ -1,5 +1,5 @@
 import FormalRV.Audit.Zhou2025.Semantic.Bindings.Source
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReq
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReqExact
 
 /-!
 # Zhou's top `requires`, the clauses the compilation reads
@@ -262,5 +262,144 @@ theorem zh_src_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : 
     table := fun m hm pass hp k hk a ha ↦ table m pass k a hm hp hk ha, phase := phase }
 
 #verify_clean zh_src_req_of_requires
+
+/-- ★★ **The decoded clauses are the parsed `requires`**: the converse of
+`zh_src_req_of_requires`, with the two inverse bounds the decoding does not read back. -/
+theorem zh_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
+    (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ))
+    (R : ZhSrcReq v T tb) (gi0 : 0 < v "gInv") (giN : v "gInv" < v "N") :
+    SProp'.holds zhDefs (F + 6) c zhTop.requires := by
+  have R0 := R.toZhReq
+  have x (fu : Nat) (s : String) := valN_var geDefs fu c s (v s) (hv s)
+  have hG : 0 < v "gSep" := by rw [R0.gSep]; norm_num
+  have hb : 0 < v "bits" := by rw [R0.bits]; norm_num
+  have wE : 0 < v "wExp" := by rw [R0.wExp]; norm_num
+  have wM : 0 < v "wMul" := by rw [R0.wMul]; norm_num
+  have hN1 : 1 < v "N" := by have := R.g1; have := R.gN; omega
+  have hpc := pieceCount_value geDefs new_pieceCount_lookup new_ceilDiv_lookup (F + 4) c _ _
+    (v "bits") (v "gSep") (x _ "bits") (x _ "gSep") hG
+  have hpc4 := pieceCount_value geDefs new_pieceCount_lookup new_ceilDiv_lookup (F + 3) c _ _
+    (v "bits") (v "gSep") (x _ "bits") (x _ "gSep") hG
+  have hp1 : 1 ≤ zhP v := Nat.div_pos (by omega) hG
+  have hJ := ceilDiv_value geDefs new_ceilDiv_lookup (F + 5) c _ _
+    (2 ^ ((zhP v - 1) * v "gSep" + v "cm" + 1)) (v "N")
+    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+      (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hpc4 (valN_lit _ _ _ _) hp1) (x _ "gSep"))
+      (x _ "cm")) (valN_lit _ _ _ _))) (x _ "N") (by omega)
+  have hpow2 := valN_pow geDefs (F + 6) c _ _ 2 _ (valN_lit _ _ _ _)
+    (valN_add _ _ _ _ _ _ _ (x _ "bits") (x _ "cm"))
+  have hmla : SExpr.evalF geDefs (F + 6) c
+      (.app "measLookupAdd" [.add (.var "wExp") (.var "wMul"), .var "W"]) =
+      ((measLookupAddN (v "wExp" + v "wMul") (v "W") : Nat) : ℂ) :=
+    measLookupAdd_value (F + 2) c _ _ _ _
+      (fun f ↦ valN_add _ _ _ _ _ _ _ (x f "wExp") (x f "wMul")) (fun f ↦ x f "W")
+  have hrw := slotWidth_value geDefs "regWidth" new_regWidth_lookup new_pieceCount_lookup
+    new_ceilDiv_lookup (F + 3) c _ _ _ (v "bits") (v "gSep") (v "pieceLen") (x _ "bits")
+    (x _ "gSep") (x _ "pieceLen") hG
+  have how := slotWidth_value geDefs "outWidth" new_outWidth_lookup new_pieceCount_lookup
+    new_ceilDiv_lookup (F + 3) c _ _ _ (v "bits") (v "gSep") (v "pieceLen") (x _ "bits")
+    (x _ "gSep") (x _ "pieceLen") hG
+  have hzs : SExpr.evalF geDefs (F + 6) c (.app "zoneStride" [.var "wExp", .var "wMul"]) =
+      ((2 * (v "wExp" + v "wMul") + 2 ^ ((v "wExp" + v "wMul") / 2) +
+        2 ^ ((v "wExp" + v "wMul") - (v "wExp" + v "wMul") / 2) : Nat) : ℂ) :=
+    HoareSourceLayoutValue.zone_stride_value (F + 3) _ _ c _ _ (x _ "wExp") (x _ "wMul")
+  obtain ⟨fp, fq, fpp, fqq, -, fN, fs⟩ := R.factors
+  obtain ⟨-, -, -, -, hoffN⟩ := GERunway.offset_facts fp fq (v "ehD") (v "ehM") (v "N") fpp fqq fN
+    R.odd fs
+  have hnA := R0.nA
+  have hL := R0.ehL
+  have hM := R0.ehM
+  have table := GERunway.clause_of_table F c v hv T hT (by omega) hb hG (by omega)
+    (by rw [show 2 * v "nA" - (v "nA" + v "ehL") = v "ehM" by omega]; exact hoffN) R.table
+  have phase := GERunway.clause_of_phase (F + 1) (v "wExp") (v "wMul") (v "W") (v "numMults")
+    (v "numWinMul") (v "tSize") c T tb (hv _) (hv _) (hv _) (hv _) (hv _) (hv _) hT hB R.phase
+  have guard := GERunway.clause_of_period_guard geDefs (F + 6) c (v "nA") (v "ehD") (v "ehL")
+    (v "g") (v "N") (hv _) (hv _) (hv _) (hv _) (hv _) (by omega) R.guard
+  have hfields := GERunway.fields_of_factorizationO (F + 4) (v "ehD") (v "ehM") (v "N") c (hv _)
+    (hv _) (hv _) R.factors
+  simp only [GERunway.factorFieldsO, List.foldr, SProp'.holds] at hfields
+  obtain ⟨f1, f2, f3, f4, f5, f6, f7, -⟩ := hfields
+  rw [zhou_resource_definitions]
+  unfold zhTop
+  simp only [SProp'.holds]
+  exact ⟨holds_eq _ _ _ _ _ _ _ (x _ "bits") (valN_lit _ _ _ _) R0.bits,
+    holds_eq _ _ _ _ _ _ _ (x _ "wExp") (valN_lit _ _ _ _) R0.wExp,
+    holds_eq _ _ _ _ _ _ _ (x _ "wMul") (valN_lit _ _ _ _) R0.wMul,
+    holds_eq _ _ _ _ _ _ _ (x _ "gSep") (valN_lit _ _ _ _) R0.gSep,
+    holds_eq _ _ _ _ _ _ _ (x _ "cm") (valN_lit _ _ _ _) R0.cm,
+    holds_eq _ _ _ _ _ _ _ (x _ "pieceLen") (valN_add _ _ _ _ _ _ _ (x _ "gSep") (x _ "cm"))
+      R0.piece,
+    holds_eq _ _ _ _ _ _ _ (x _ "W") (x _ "bits") R0.W,
+    holds_eq _ _ _ _ _ _ _ (x _ "tSize") (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (valN_add _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul"))) R.ts,
+    holds_eq _ _ _ _ _ _ _ (x _ "ehM") (valN_lit _ _ _ _) R0.ehM,
+    holds_eq _ _ _ _ _ _ _ (x _ "ehL") (valN_lit _ _ _ _) R0.ehL,
+    holds_eq _ _ _ _ _ _ _ (x _ "nA") (valN_add _ _ _ _ _ _ _ (x _ "ehL") (x _ "ehM")) R0.nA,
+    holds_eq _ _ _ _ _ _ _ (x _ "numMults")
+      (ceilDiv_value geDefs new_ceilDiv_lookup (F + 5) c _ _ (v "nA" + v "ehL") (v "wExp")
+        (valN_add _ _ _ _ _ _ _ (x _ "nA") (x _ "ehL")) (x _ "wExp") wE) R0.nM,
+    holds_eq _ _ _ _ _ _ _ (x _ "numWin") (x _ "numMults") R.numWin,
+    holds_eq _ _ _ _ _ _ _ (x _ "numWinMul")
+      (ceilDiv_value geDefs new_ceilDiv_lookup (F + 5) c _ _ _ (v "wMul")
+        (GERunway.vwWidth_value (F + 1) c _ _ _ (v "bits") (v "gSep") (v "pieceLen") hb hG
+          (x _ "bits") (x _ "gSep") (x _ "pieceLen")) (x _ "wMul") wM) R.nWc,
+    holds_le _ _ _ _ _ _ _
+      (valN_mul _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 4 _ (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ _ _ (x _ "ehB") (valN_lit _ _ _ _))) (valN_mul _ _ _ _ _ _ _
+        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "numMults"))
+        (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ hpc
+          (x _ "numWinMul")) hJ) (valN_lit _ _ _ _))))
+      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "cm")) R.budget,
+    holds_eq _ _ _ _ _ _ _ (x _ "windowRecords")
+      (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (x _ "numWinMul")) hmla)
+      R0.wr,
+    holds_eq _ _ _ _ _ _ _ (x _ "readBase")
+      (valN_mul _ _ _ _ _ _ _ (x _ "numMults") (x _ "windowRecords")) R0.rb,
+    holds_eq _ _ _ _ _ _ _ (x _ "recSlots")
+      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "readBase") (x _ "nA")) (x _ "ehL"))
+      R0.recS,
+    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "pBase") hrw) (x _ "wBase") R0.pw,
+    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "wBase") hrw) (x _ "outBase") R0.wo,
+    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "outBase") how) (x _ "addrZone") R0.oz,
+    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "addrZone") hzs) (x _ "expWire") R0.zx,
+    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "expWire") (x _ "wExp")) (x _ "ctrl")
+      R0.xc,
+    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+      (valN_add _ _ _ _ _ _ _ (x _ "outBase") (x _ "bits")) (x _ "cm")) (x _ "addBase") R0.oa,
+    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+      (valN_add _ _ _ _ _ _ _ (x _ "addBase") (x _ "bits")) (x _ "cm")) (valN_lit _ _ _ _))
+      (x _ "ctrl") R0.ac,
+    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+      (valN_add _ _ _ _ _ _ _ (x _ "ctrl") (valN_lit _ _ _ _)) (x _ "recSlots")) (x _ "dim")
+      R0.fitR,
+    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (x _ "N") (valN_lit _ _ _ 2) (by decide))
+      (valN_lit _ _ _ _) R.odd,
+    holds_lt _ _ _ _ _ _ _ (x _ "N") (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "bits"))
+      R.Nbits,
+    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
+      (valN_mul _ _ _ _ _ _ _ (x _ "N") (x _ "Ninv")) hpow2 (Nat.two_pow_pos _))
+      (valN_lit _ _ _ _) R.inv,
+    holds_lt _ _ _ _ _ _ _ (x _ "Ninv") hpow2 R.Ninv,
+    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "g") R.g1,
+    holds_lt _ _ _ _ _ _ _ (x _ "g") (x _ "N") R.gN,
+    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "gInv") gi0,
+    holds_lt _ _ _ _ _ _ _ (x _ "gInv") (x _ "N") giN,
+    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
+      (valN_mul _ _ _ _ _ _ _ (x _ "g") (x _ "gInv")) (x _ "N") (by omega))
+      (valN_lit _ _ _ _) (by rw [R.ginv, Nat.mod_eq_of_lt hN1]),
+    holds_le _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "ehL") R.ehL1,
+    holds_le _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "ehM") R.ehM2,
+    holds_lt _ _ _ _ _ _ _ (x _ "ehD") (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "ehM"))
+      R.ehD,
+    holds_le _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "nA") R.nA5,
+    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "ehA") R.ehA,
+    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "ehR0") R.ehR0,
+    holds_le _ _ _ _ _ _ _ (x _ "ehR0") (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "ehM"))
+      R.ehR0M,
+    guard, f1, f2, f3, f4, f5, f6, f7, table, phase⟩
+
+#verify_clean zh_requires_of_req
 
 end FormalRV.Audit.Zhou2025.Compilation

@@ -2,6 +2,7 @@ import FormalRV.Audit.Zhou2025.Semantic.Bindings.Source
 import FormalRV.Audit.Zhou2025.Resource.Logical.PaperModel
 import FormalRV.Audit.Zhou2025.Resource.Logical.ToffoliCount
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.StochasticSuccess
+import FormalRV.Audit.Zhou2025.Semantic.Validation.PaperPointRequires
 
 /-!
 # Build target `FormalRV.Targets.Zhou2025`
@@ -14,7 +15,9 @@ point of the row's layout, and meets its printed row (additive form `1 − ehTai
 and stochastic form `exp(−Λ)·(1 − ehTail − 2^{−ehB} − E)`, at Table II at least `0.0304` per run).
 The source contract (`Compilation.SourceContract`) is proved by the recycled-window driver's
 semantic proof (`Semantic/Driver`, `Driver.source_contract`): the semiclassical readout's records
-read GE2021's inverse-QFT distribution on the actual runway family. This target does not certify
+read GE2021's inverse-QFT distribution on the actual runway family. The parsed `requires` holds at
+the Table II point with the RSA-2048 witness, and the source row is instantiated there
+(`Validation/PaperPointRequires`). This target does not certify
 the paper's transversal-gate execution, atom movement, decoding, factories or physical resources;
 the location counts and rates behind `Λ` are stated inputs.
 

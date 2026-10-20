@@ -11,7 +11,7 @@ VM admits (18.2 million qubits at peak, 3,770 days); atom movement is the `route
 constant latency, and the factories, the decoding and the error model are assumptions. The
 logical stage's success probability at Table II is proved to be at least 0.0304 per run, from the
 recycled-window driver's semantic proof and the listing's location counts and the paper's rates
-(stated inputs).
+(stated inputs); the source row's `requires` holds at Table II with an RSA-2048 witness.
 
 [Resource findings and gaps](Resource/README.md) · [Semantic bindings](Semantic/README.md) · [All paper audits](../README.md)
 

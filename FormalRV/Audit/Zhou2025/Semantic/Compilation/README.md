@@ -55,5 +55,6 @@ lake build FormalRV.Targets.Zhou2025
 ```
 
 This checks the logical chain from the source program's semantic proof to the printed row and the
-Table II arithmetic. It does not exhibit a point at which the `requires` holds, replay `.sysprog`,
-or certify the paper's machine, decoder or factories.
+Table II arithmetic, and the Table II point at which the `requires` holds
+([Validation](../Validation/PaperPointRequires.lean)). It does not evaluate the artifact's footprint
+at that point, replay `.sysprog`, or certify the paper's machine, decoder or factories.

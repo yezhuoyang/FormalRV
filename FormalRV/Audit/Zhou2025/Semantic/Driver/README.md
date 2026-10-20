@@ -65,11 +65,11 @@ The `requires` is decoded in [Compilation/Requires](../Compilation/Requires.lean
 (`zh_src_req_of_requires`) and the outcome event in
 [Compilation/PrintedSpec](../Compilation/PrintedSpec.lean) (`eventProb_eq_band`).
 
-## Not shown here
+## At the paper point
 
-A parameter point at which the parsed `requires` holds: with Zhou's layout, the RSA-2048 witness
-and its tables, as GE2021's `PaperPointRequires.requires_holds` does for GE2021. Until then the
-row is proved for every point meeting the `requires` without exhibiting one.
+The parsed `requires` holds at Table II with the RSA-2048 witness, its tables and the tightest
+disjoint layout ([Validation/PaperPointRequires](../Validation/PaperPointRequires.lean),
+`requires_holds`), and the row is instantiated there (`source_row_at_point`).
 
 ## Recheck
 

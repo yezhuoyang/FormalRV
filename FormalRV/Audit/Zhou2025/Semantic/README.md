@@ -12,6 +12,7 @@ success probability.
 |---|---|
 | [Bindings/Source.lean](Bindings/Source.lean) | `zhGadgets`, `zhProgram`, `zhDefs` and the top row `zhTop` are the parse of [Zhou2025.prog](../Zhou2025.prog/sources). The definitions are GE2021's (`zhou_arithmetic_definitions`); the 40 imported gadgets agree with GE2021's recursively (`zhou_arithmetic_environment`), so any body calling only them elaborates identically in both environments (`zhou_arithmetic_elab`). The driver is new (`zhou_driver_is_new`). |
 | [Driver/](Driver/README.md) | The source row `zhou2025` (`zh_top_semantic`): every elaboration of the parsed program meets its `assumes`/`ensures` and `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`, from the rows of the preparations, the Hadamards and GE2021's runway multiplication, the shared semiclassical readout, and GE2021's runway theorem for the coset floor `J0`. `source_contract` discharges `Compilation.SourceContract`. |
+| [Validation/PaperPointRequires](Validation/PaperPointRequires.lean) | The Table II point (RSA-2048 witness, decoded tables, tightest disjoint layout) meets the parsed `requires` (`requires_holds`); the source row holds there (`source_row_at_point`). |
 | [Compilation/](Compilation/README.md) | `Zhou2025.qppm` is the pass chain's compilation of the source (no window rule), admitted at every point of the row's layout (GE2021's contracts carried over, the driver's proved), and meets its printed row (`artifact_meets_row`): `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB} − E − L`, and `≥ exp(−Λ)·(1 − ehTail − 2^{−ehB} − E)` under stochastic faults. At Table II with `ehB = 7`, `E ≤ 10⁻⁴` and the listing of record's `Λ ≤ 3.48` at the paper's rates, recovery has probability at least 0.0304 per run (`success_at_point`). |
 
 ## Reuse and its boundary
@@ -36,9 +37,11 @@ indices count as bad, so the padding guard reads
 deviation bound. The source's contract states this form, with
 `J0 = ceilDiv(2^((pieceCount - 1)·gSep + cm + 1), N)`.
 
-## Open
+## At the paper point
 
-A parameter point at which the parsed `requires` holds (the RSA-2048 witness with Zhou's layout
-and tables), which would make the Table II theorem non-vacuous as GE2021's
-`PaperPointRequires.requires_holds` does there. The source contract, open until 2026-10-20, is
-proved ([Driver](Driver/README.md)).
+[Validation/PaperPointRequires](Validation/PaperPointRequires.lean): the parsed `requires` holds at
+Table II with the RSA-2048 witness (`requires_holds`; the decoded clauses are encoded back by
+`Compilation.zh_requires_of_req`), and the source row is instantiated there
+(`source_row_at_point`), as GE2021's `PaperPointRequires` does for GE2021. The machine-layout
+premises are satisfiable there (`room_at_point`, `Witness.layout_of_room`); the artifact's footprint is not evaluated at
+the point.
