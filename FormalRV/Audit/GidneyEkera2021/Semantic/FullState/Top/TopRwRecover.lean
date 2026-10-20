@@ -28,16 +28,17 @@ open GEFullStatePilot GEWordContract
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail two_sqrt_error_le_pow)
 
 /-- ★★★ **the parsed inverse QFT on the actual runway family reads a recoverable outcome with
-probability at least `1 − ehTail − 2^{-B}`.** Only numeric, table, factorisation and period
-premises. -/
-theorem rw_pure_selected_ge_recoverable
-    (dim P G L cm N g gInv p q d wE wM nM nW tSize pb wb xw ctrl ℓ m A r₀ B : Nat)
+probability at least `1 − ehTail − 2^{-B}`**, for runways whose coset indices start at `J0`: `J0`
+copies of `N` exceed every runway weight (`hwrap`), and the padding guard counts the `J0` low
+coset indices as bad. Only numeric, table, factorisation and period premises. -/
+theorem rw_pure_selected_ge_recoverableJ
+    (dim P G L cm N g gInv p q d wE wM nM nW tSize pb wb xw ctrl ℓ m A r₀ B J0 : Nat)
     (T : Nat → Nat)
     (hL : L = G + cm) (hP : 0 < P) (hG : 0 < G) (hGL : G < L) (hL2 : L < 2 * G) (hN1 : 1 < N)
     (hpp : p.Prime) (hqq : q.Prime) (hpq : p ≠ q) (hNpq : N = p * q) (hodd : N % 2 = 1)
     (hD : 2 * (d + 2 ^ m + 1) = p + q)
     (hg : g.Coprime N) (hInv : g * gInv % N = 1 % N)
-    (hcap : N ≤ 2 ^ (P * G)) (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ N)
+    (hcap : N ≤ 2 ^ (P * G)) (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ J0 * N)
     (hcover : vwWidthN P G L ≤ nW * wM)
     (hT : ∀ k < nM, ∀ pass < 2, ∀ j < nW, ∀ a < 2 ^ (wE + wM),
       T (((2 * k + pass) * nW + j) * tSize + a) =
@@ -47,7 +48,7 @@ theorem rw_pure_selected_ge_recoverable
     (hℓ : 0 < ℓ) (hexp : (ℓ + m) + ℓ ≤ nM * wE) (hsum : d < 2 ^ m)
     (hguard : ∀ t : Nat, t < 2 ^ (ℓ + m) + d * (2 ^ ℓ - 1) → t = 0 ∨ g ^ t % N ≠ 1)
     (hℓm : 5 ≤ ℓ + m) (hA : 0 < A) (hr0 : 0 < r₀) (hr : r₀ ≤ 2 ^ m)
-    (hbudget : 4 ^ (B + 1) * (2 * nM * (P * nW + 2)) ≤ 2 ^ cm) :
+    (hbudget : 4 ^ (B + 1) * (2 * nM * (P * nW + J0 + 1)) ≤ 2 ^ cm) :
     let actual := ∑ x ∈ ixSet (P * cm) ((ℓ + m) + ℓ),
       ((1 / (2 ^ (P * cm) : Nat) : ℂ) * (Real.sqrt 2 / 2 : ℂ) ^ ((ℓ + m) + ℓ)) •
         word dim (rtwN pb wb xw ((ℓ + m) + ℓ) ctrl (P * L) (physT T P G L cm N wE wM nW tSize nM x))
@@ -74,7 +75,7 @@ theorem rw_pure_selected_ge_recoverable
       (bitWord (fun i ↦ Nat.testBit v ((ℓ + m) + i)) ℓ)
   let event := (Finset.univ : Finset (Fin (2 ^ dim))).filter
     (fun i ↦ good (bitWord (fun j ↦ nat_to_funbool dim i.val (xw + j)) width))
-  obtain ⟨hdist, han, hin⟩ := rw_vector_error T (nA := ℓ + m) (nE := (ℓ + m) + ℓ)
+  obtain ⟨hdist, han, hin⟩ := rw_vector_errorJ (J0 := J0) T (nA := ℓ + m) (nE := (ℓ + m) + ℓ)
     (n := (ℓ + m) + ℓ) rfl hP hG hGL hL2 hN1 hcap hwrap hInv hcover hT hpw hwx hxc hcd c
     (normSq_amp (P * cm) ((ℓ + m) + ℓ))
   have hreference : ideal = reference := rw_ideal_eq dim P G cm g gInv p q wE nM pb wb xw ctrl ℓ m
@@ -84,8 +85,8 @@ theorem rw_pure_selected_ge_recoverable
     HoareIQFTIsometry.giqftMat_isometry dim 1 xw ((ℓ + m) + ℓ) (ℓ + m) Nat.one_pos (by omega)
       (Nat.mod_one _) (by omega) (by omega) (by omega)
   have herror := (HoareIQFTPureBound.pure_isometry_event_error dim event U hU actual ideal
-    (((2 * nM * (P * nW + 2) : Nat) : ℝ) / (2 : ℝ) ^ cm) (by positivity) han hin hdist).trans
-      (two_sqrt_error_le_pow (2 * nM * (P * nW + 2)) cm B hbudget)
+    (((2 * nM * (P * nW + J0 + 1) : Nat) : ℝ) / (2 : ℝ) ^ cm) (by positivity) han hin hdist).trans
+      (two_sqrt_error_le_pow (2 * nM * (P * nW + J0 + 1)) cm B hbudget)
   rw [hreference] at herror
   have hfitw : xw + width ≤ dim := by dsimp only [width]; omega
   have hdiag (ρ : DensityMat dim) :
@@ -145,6 +146,41 @@ theorem rw_pure_selected_ge_recoverable
         ((U * actual) * (U * actual).conjTranspose)).re else 0
   linarith
 
+/-- ★★★ **the parsed inverse QFT on the actual runway family reads a recoverable outcome with
+probability at least `1 − ehTail − 2^{-B}`.** Only numeric, table, factorisation and period
+premises: `rw_pure_selected_ge_recoverableJ` at `J0 = 1`. -/
+theorem rw_pure_selected_ge_recoverable
+    (dim P G L cm N g gInv p q d wE wM nM nW tSize pb wb xw ctrl ℓ m A r₀ B : Nat)
+    (T : Nat → Nat)
+    (hL : L = G + cm) (hP : 0 < P) (hG : 0 < G) (hGL : G < L) (hL2 : L < 2 * G) (hN1 : 1 < N)
+    (hpp : p.Prime) (hqq : q.Prime) (hpq : p ≠ q) (hNpq : N = p * q) (hodd : N % 2 = 1)
+    (hD : 2 * (d + 2 ^ m + 1) = p + q)
+    (hg : g.Coprime N) (hInv : g * gInv % N = 1 % N)
+    (hcap : N ≤ 2 ^ (P * G)) (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ N)
+    (hcover : vwWidthN P G L ≤ nW * wM)
+    (hT : ∀ k < nM, ∀ pass < 2, ∀ j < nW, ∀ a < 2 ^ (wE + wM),
+      T (((2 * k + pass) * nW + j) * tSize + a) =
+        tableRwN P N g gInv wE wM G L (ℓ + m) ((ℓ + m) + ℓ) k pass j a)
+    (hpw : pb + P * L ≤ wb) (hwx : wb + P * L ≤ xw) (hxc : xw + ((ℓ + m) + ℓ) ≤ ctrl)
+    (hcd : ctrl < dim)
+    (hℓ : 0 < ℓ) (hexp : (ℓ + m) + ℓ ≤ nM * wE) (hsum : d < 2 ^ m)
+    (hguard : ∀ t : Nat, t < 2 ^ (ℓ + m) + d * (2 ^ ℓ - 1) → t = 0 ∨ g ^ t % N ≠ 1)
+    (hℓm : 5 ≤ ℓ + m) (hA : 0 < A) (hr0 : 0 < r₀) (hr : r₀ ≤ 2 ^ m)
+    (hbudget : 4 ^ (B + 1) * (2 * nM * (P * nW + 2)) ≤ 2 ^ cm) :
+    let actual := ∑ x ∈ ixSet (P * cm) ((ℓ + m) + ℓ),
+      ((1 / (2 ^ (P * cm) : Nat) : ℂ) * (Real.sqrt 2 / 2 : ℂ) ^ ((ℓ + m) + ℓ)) •
+        word dim (rtwN pb wb xw ((ℓ + m) + ℓ) ctrl (P * L) (physT T P G L cm N wE wM nW tSize nM x))
+    let U := SemanticProof.giqftMat dim 1 xw ((ℓ + m) + ℓ) (ℓ + m)
+    1 - ehTail ℓ m A r₀ - 1 / 2 ^ B ≤ ∑ v ∈ Finset.range (2 ^ ((ℓ + m) + ℓ)),
+      if Recoverable ℓ m d A r₀ (bitWord (Nat.testBit v) (ℓ + m))
+          (bitWord (fun i ↦ Nat.testBit v ((ℓ + m) + i)) ℓ)
+      then (bandReadsProb dim ((List.range ((ℓ + m) + ℓ)).map (fun i ↦ xw + i)) v
+        ((U * actual) * (U * actual)ᴴ)).re else 0 :=
+  rw_pure_selected_ge_recoverableJ dim P G L cm N g gInv p q d wE wM nM nW tSize pb wb xw ctrl ℓ m A r₀
+    B 1 T hL hP hG hGL hL2 hN1 hpp hqq hpq hNpq hodd hD hg hInv hcap (by rwa [Nat.one_mul]) hcover
+    hT hpw hwx hxc hcd hℓ hexp hsum hguard hℓm hA hr0 hr hbudget
+
 end GERunway
 
+#verify_clean GERunway.rw_pure_selected_ge_recoverableJ
 #verify_clean GERunway.rw_pure_selected_ge_recoverable
