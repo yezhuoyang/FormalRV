@@ -1262,3 +1262,37 @@ No System listing or VM verdict exists yet. Milestone 4 (PSSPC packing, the
 fast-block region and schedule, k=2 preparation and readout) is still open, so a
 System listing at the assumed point would not by itself close milestones 5-7.
 Completion remains **37.5% (3/8), change 0 percentage points**.
+
+### First System listing at the assumed point (20 October 2026)
+
+Three user decisions shape this run. The 73 loop-parametric Clifford quarter sites are charged
+and reported, not eliminated (20 October). Rotations take the table-driven route: the PSSPC
+stage is regenerated without `--scoped-synthesis`, whose inlined word table gave 300 KB loop
+bounds and exhausted 16 GB. The negated guard is in the System language (19 October).
+`prepare_beverland_psspc --materialize-boundaries --data-axis-synthesis --external-ccz`
+(`ed3dd3fa`) keeps each symbolic rotation on its data axis, so `prepare_qec --opt
+synth-rotations` walks the certified words; the generator's kickback ancilla is not used.
+The stage is 196 KB (SHA256 `c67607f0...`, was 1.9 MB), scratch only.
+
+The QEC (same arguments as before plus `--opt synth-rotations`) is 12,201,589 bytes, SHA256
+`34d68c8a...`, in 3,517 s and 1.46 GB. Compiler fixes on the way, each with a regression:
+`7e50499a` (layout merge blocks by scope), `b4a71daf` (opaque keys by structure), `989c98f7`
+(negated-guard walks), `d127e8cc` (C5 presence cap), `21318756` (zero numerator fold),
+`8283f73a` (synth items only with the pass), `048f1d6b` (C6 dead loops; normaliser literal).
+
+`qec_sys_staged --opt derive-contracts --point Inputs/Assumed/Assumed.inputs --machine
+Inputs/Assumed/assumed_ns_e4.machine` with `SYSC_LISTING_REPORT_ONLY=1` and `OCAMLRUNPARAM=o=40`
+**exits 0** after 1,555 s, peak 11.8 GB: a 15,395,387-byte listing (SHA256 `0f3627a2...`) and
+its report, in scratch. Report-only mode lists the listing checks it cannot prove instead of
+refusing: C5 4,678 separations proved, 21 not proved; C6 spans 52,376 proved, 282 not proved;
+C6 trips 0 not proved, 7 overlapping loops unverified, 69 loops not compared; L1/L3 clean; one
+unit unchecked by L2. Almost all open items are in `bvRecycled` and `powerProductRelease`,
+whose loops walk the synthesized words. The derived totals at the point are 2,989,983 qubits
+and 1.02 x 10^18 ns (about 32 years) of runtime, an upper bound from the compiler's schedule,
+not a VM result and not the paper's 17 h 43 min.
+
+The independent resource VM has not validated the listing. With inputs binding exactly the
+listing's parameters (scratch `BeverlandVM.inputs`: `bits`, `wExp`, `wMul` were specialized
+into the QEC; six unused names bound to 0), it stops at `PARTITION_LIMIT` in
+`relocMajChain__accBase_e2d32bf...` (line 53,937, a 2,092-trip loop) after 1,244 s and 11 GB,
+with `FORMALRV_VM_STRUCTURE_LIMIT=60000000`. Completion remains **37.5% (3/8), change 0**.
