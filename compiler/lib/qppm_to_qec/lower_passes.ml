@@ -462,7 +462,8 @@ let rec compile_prepared (p : prepared_selection) : R.result =
       | exception R.Refuse1 e -> Some (g.name, e)
       | exception Gexpr.Refused e -> Some (g.name, e)
   in
-  let refusals = List.filter_map (reason_for lg) vgadgets in
+  let refusals = Compile_profile.stage "qec diagnose refusals"
+      (fun () -> List.filter_map (reason_for lg) vgadgets) in
   (* Settle each recorded reason against the final environment: a caller's re-derivation
      reads its callee's reason, and the chain can be any depth. *)
   let refusals =
@@ -470,24 +471,26 @@ let rec compile_prepared (p : prepared_selection) : R.result =
       if fuel <= 0 then rs
       else begin
         List.iter (fun (nm, why) -> R.note_failure nm why) rs;
-        let rs' = List.filter_map (reason_for lg) vgadgets in
+        let rs' = Compile_profile.stage (Printf.sprintf "qec settle round, %d refused, fuel %d" (List.length rs) fuel)
+            (fun () -> List.filter_map (reason_for lg) vgadgets) in
         if rs' = rs then rs' else settle rs' (fuel - 1)
       end
     in
-    settle refusals (List.length f.gadgets + 1)
+    Compile_profile.stage "qec settle refusals" (fun () -> settle refusals (List.length f.gadgets + 1))
   in
   let zero : Resource_frame.t =
     { syndrome = Lit 0; physical = Lit 0; logical = Lit 0; records = Lit 0; source = Lit 0 } in
-  let body, dr, finish =
+  let body, dr, finish = Compile_profile.stage "qec lower program body" (fun () ->
     match vbody with
     | None -> (Skip, drops_zero, zero)
     | Some b -> (
         match lower_body c declared lg b with
         | result -> result
         | exception R.Refuse1 e -> refuse "program body: %s" e
-        | exception Gexpr.Refused e -> refuse "program body: %s" e)
+        | exception Gexpr.Refused e -> refuse "program body: %s" e))
   in
-  let result = assemble ~layout ~fam ~code ~f ~finish ~lg ~body ~dr ~refusals in
+  let result = Compile_profile.stage "qec assemble"
+      (fun () -> assemble ~layout ~fam ~code ~f ~finish ~lg ~body ~dr ~refusals) in
   (* UNREACHABLE GADGETS UNDER A LAYOUT.  A gadget no call chain from the program body reaches never
      runs.  Under a multi-family layout one whose operands cannot be placed (its wires are over its
      own formals, bounded by no caller) is dropped from the output, with its reason on stderr,
