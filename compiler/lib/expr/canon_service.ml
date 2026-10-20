@@ -161,11 +161,17 @@ let decoded_node e = match Decoded_nodes.find_opt decoded_nodes e with
       Decoded_nodes.add decoded_nodes e e;
       e
 
+(* An answer's literal outside the native integers (Lean's naturals are unbounded) *)
+exception Literal_too_large
+
 (* One decoder for the one type. *)
 let rec dec (toks : string list) : expr * string list =
   match toks with
   | "(" :: "v" :: n :: ")" :: rest -> (decoded_node (Var n), rest)
-  | "(" :: "l" :: n :: ")" :: rest -> (decoded_node (Lit (int_of_string n)), rest)
+  | "(" :: "l" :: n :: ")" :: rest ->
+      (match int_of_string_opt n with
+       | Some k -> (decoded_node (Lit k), rest)
+       | None -> raise Literal_too_large)
   | "(" :: op :: rest ->
       let binary mk =
         let x, r1 = dec rest in
@@ -248,8 +254,11 @@ let rec canon_uncached (e : expr) : expr =
   match enc (abstract e) with
   | exception Refused _ -> e
   | req ->
-      let result = decode (ok (ask ("norm " ^ req))) in
-      if !sums=[] then result else restore result
+      (* a normal form holding a literal the compiler cannot represent: the expression is
+         printed as it is, as for a request that cannot be encoded *)
+      match decode (ok (ask ("norm " ^ req))) with
+      | exception Literal_too_large -> e
+      | result -> if !sums=[] then result else restore result
 
 (* `canon` is a function of its argument's value: the answers are memoised by request text, the
    sums are numbered in order, and the decoder rebuilds the same tree from the same answer.  A
