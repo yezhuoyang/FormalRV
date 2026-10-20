@@ -11,6 +11,7 @@ import FormalRV.Audit.Semantic.Shared.Lookup.UnaryReg
 import FormalRV.Audit.Semantic.Shared.Lookup.Unlookup
 import FormalRV.Audit.Semantic.Shared.Lookup.LookupAdd
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.UnlookupLower
+import FormalRV.Audit.Jacinto2026.Semantic.Driver.LookupAddLower
 
 /-!
 # Build target `FormalRV.Targets.Jacinto2026`
