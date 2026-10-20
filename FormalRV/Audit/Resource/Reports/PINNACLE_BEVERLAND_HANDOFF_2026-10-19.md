@@ -1,5 +1,43 @@
 # Pinnacle and Beverland2022 handoff — 19 October 2026
 
+## Continuation update (19 October 2026, evening)
+
+**Pinnacle: 37.5% (3/8). Beverland2022: 37.5% (3/8). Change: 0 points each.**
+Supersedes the afternoon frontier. User decisions of 19 October 2026: missing
+paper inputs are **chosen by us and reported as gaps** (never asked of authors);
+the System language gets a **negated record guard**. Commits since `ce2af038`:
+
+| Commit | Change |
+|---|---|
+| `cbe4f3fe`, `10aa153a` | `Nat_inequality`: exact remainders, constant-factor products, a cased-monus retry; every Pinnacle program-body operand resolves. |
+| `9aa24150`, `952fed24`, `75bdbd79` | Beverland `Inputs/Assumed`: chosen `cm`, `nA`, `ehL`, register bases, ten machine services, `decoder_window_rounds = 10`, a factory contract; labelled chosen. |
+| `bce51196` | `.sysprog` negated guard `when ¬c[..]:` (Sysc_ir/Sys_ast `GuardNot`, staged lowering, VM, tests; Lean semantics not written). |
+| `53c4092a` | Profile stages after gadget allocation in `Lower_passes`. |
+| `7e50499a` | Layout merges count blocks by allocation scope before relocation (a loop's fresh block at local index 0 was counted as the enclosing block 0). |
+| `b4a71daf` | `Sysc_lin`: opaque normal-form atoms keyed by structure (C2 compared equal record cells under different ids). |
+| `989c98f7` | P4 lifetimes/routes, `Sysc_alloc.self_calls` and the legacy outline walk negated guards. |
+
+Each fix has a regression that fails without it. Compiler `@test/runtest`
+fails only `pass_state_reset`, `recursive_record_context` and `stream_z`, as at
+`1d1eaf31`. Opaque keys and merge counting change other papers' outputs where
+they apply; those artifacts were not regenerated.
+
+**Beverland.** QEC regenerated after `7e50499a` (`BeverlandEmitScopes13`,
+3,707 s, 4.54 GB, SHA256 `a5ddc9b9...`). The System stage at the assumed point
+(`qec_sys_staged --opt derive-contracts --point Assumed.inputs --machine
+assumed_ns_e4.machine`) now passes C2 for the whole program (1,254 merges, 0
+unverified, 8 side conditions) and C4; run 7 then reached its 7-GB cap.
+`BeverlandAssumedSystem8` (16-GB cap, `SYSC_PROFILE=1`) was running. About
+three quarters of each run's wall time is the Lean normaliser child
+(`nexpr_canon`). Milestone 4 (PSSPC packing, fast-block region, k=2
+preparation/readout) stays open, so a System listing at the assumed point does
+not by itself close milestones 5-7.
+
+**Pinnacle.** The `10aa153a` production retry reached the 4-h cap after
+allocating every gadget; ~7,200 CPU s followed with no profile line.
+`PinnacleProfiledBanked254` (driver at `989c98f7`, 6-h / 6.5-GB caps) was
+running to name that phase.
+
 ## Continuation update (19 October 2026, afternoon)
 
 **Pinnacle: 37.5% (3/8). Beverland2022: 37.5% (3/8). Change: 0 points each.**
