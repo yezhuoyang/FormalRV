@@ -917,23 +917,39 @@ let () =
           Array.iteri (fun i (e:Source_events.event) -> Array.iter (fun q ->
             match Hashtbl.find_opt index q with Some k -> b.(k)<-b.(k)+f.dur.(i) | None -> ()) e.quantum) f.events;
           Hashtbl.add form_busy id b; b in
-    let add acc w v = Hashtbl.replace acc w (Z.add v (Option.value ~default:Z.zero (Hashtbl.find_opt acc w))) in
-    let shared=Hashtbl.create 1024 in
-    let rec busy (n : Layer_walk.execution_plan) : (int, Z.t) Hashtbl.t =
-      let acc=Hashtbl.create 16 in
-      let merge times t = Hashtbl.iter (fun w v -> add acc w (Z.mul times v)) t in
-      (match n with
+    let add acc k v = Hashtbl.replace acc k (Z.add v (Option.value ~default:Z.zero (Hashtbl.find_opt acc k))) in
+    (* How many times each unit and each shared call runs: from the root, then
+       through the shared calls with every caller before its callees. *)
+    let runs=Hashtbl.create 4096 and calls=Hashtbl.create 1024 and bodies=Hashtbl.create 1024 in
+    let rec visit times (n : Layer_walk.execution_plan) = match n with
       | Plan_empty -> ()
-      | Plan_charges cs -> List.iter (fun (tag,v) -> if tag=Logical_schedule.id_tag then begin
-          let i=Hashtbl.find s.s_instances (Z.to_int v) in
-          let b=busy_of i.form in
-          Array.iteri (fun k w -> if b.(k)>0 then add acc w (Z.of_int b.(k))) i.wires end) cs
-      | Plan_seq (a,b) | Plan_envelope (a,b) | Plan_parallel (a,b) -> merge Z.one (busy a); merge Z.one (busy b)
-      | Plan_repeat (k,b) | Plan_parallel_repeat (k,b) -> merge k (busy b)
-      | Plan_shared (id,b) -> merge Z.one (match Hashtbl.find_opt shared id with
-          | Some t -> t | None -> let t=busy b in Hashtbl.add shared id t; t));
-      acc in
-    let total=busy p.p_plan in
+      | Plan_charges cs -> List.iter (fun (tag,v) -> if tag=Logical_schedule.id_tag then add runs (Z.to_int v) times) cs
+      | Plan_seq (a,b) | Plan_envelope (a,b) | Plan_parallel (a,b) -> visit times a; visit times b
+      | Plan_repeat (k,b) | Plan_parallel_repeat (k,b) -> visit (Z.mul times k) b
+      | Plan_shared (id,b) -> add calls id times; if not (Hashtbl.mem bodies id) then Hashtbl.add bodies id b in
+    visit Z.one p.p_plan;
+    (* callers before callees: reverse post-order of the call graph *)
+    let order=ref [] and seen=Hashtbl.create 1024 in
+    let rec callees acc (n : Layer_walk.execution_plan) = match n with
+      | Plan_empty | Plan_charges _ -> acc
+      | Plan_seq (a,b) | Plan_envelope (a,b) | Plan_parallel (a,b) -> callees (callees acc a) b
+      | Plan_repeat (_,b) | Plan_parallel_repeat (_,b) -> callees acc b
+      | Plan_shared (id,b) -> if not (Hashtbl.mem bodies id) then Hashtbl.add bodies id b; id::acc in
+    let rec dfs id =
+      if not (Hashtbl.mem seen id) then begin
+        Hashtbl.add seen id ();
+        List.iter dfs (callees [] (Hashtbl.find bodies id));
+        order:=id :: !order
+      end in
+    List.iter dfs (Hashtbl.fold (fun id _ l -> id::l) calls []);
+    List.iter (fun id -> match Hashtbl.find_opt calls id with
+      | Some times -> visit times (Hashtbl.find bodies id)
+      | None -> ()) !order;
+    let total=Hashtbl.create 1024 in
+    Hashtbl.iter (fun iid times ->
+      let i=Hashtbl.find s.s_instances iid in
+      let b=busy_of i.form in
+      Array.iteri (fun k w -> if b.(k)>0 then add total w (Z.mul times (Z.of_int b.(k)))) i.wires) runs;
     let top=List.sort (fun (_,a) (_,b) -> Z.compare b a) (Hashtbl.fold (fun w v l -> (w,v)::l) total []) in
     Printf.printf "%d program wires, %s busy ticks in all; the busiest (ticks):\n" (List.length top)
       (Z.to_string (List.fold_left (fun a (_,v) -> Z.add a v) Z.zero top));

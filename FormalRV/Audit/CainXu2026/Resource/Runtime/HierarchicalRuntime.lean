@@ -44,14 +44,25 @@ theorem qec_assumptions :
       qecServices.services.all (·.cap = none) ∧ qecServices.factory = none :=
   ⟨by norm_num [qecServices], rfl, rfl, rfl⟩
 
-/-- The written bound of the full QParam program, exactly (ns): its longest path at the paper
-point, checked by the checker of record (`Resource/Reports/HierarchicalRuntime/CainXu2026.prog.json`).
-The PPM and QEC bounds are not established (their reports name the blockers). -/
-theorem prog_bound : progBound = 1884588680000000 := by norm_num [progBound]
+/-- The written bounds, exactly (ns): the longest paths of the complete stages at the paper
+point, checked by the checker of record (`Resource/Reports/HierarchicalRuntime/CainXu2026.<stage>.json`).
+The PPM and QEC stages are planned one table-write row and one lookup call at a time, and composed
+by per-record marks (`depsOK_append_frontier`): a unit waits only for the earlier accesses of the
+records it touches. -/
+theorem bounds :
+    progBound = 1884588680000000 ∧ qppmBound = 48961213035000000 ∧
+      qecBound = 3723451244693000000 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The full program's longest path in days: 1,884,588,680,000,000 ns = 21.81 d. Cain et al.'s
 97-day estimate includes repetitions, so no gap to it is formed. -/
 theorem prog_days : progBound / (86400 * 10 ^ 9) = 47114717 / 2160000 := by
   norm_num [progBound]
+
+/-- The table's gaps between established rows, each the ratio to the preceding row, exactly. -/
+theorem gaps :
+    qppmBound / progBound = 9792242607 / 376917736 ∧
+      qecBound / qppmBound = 3723451244693 / 48961213035 := by
+  refine ⟨?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 end FormalRV.Audit.CainXu2026.HierarchicalRuntime
