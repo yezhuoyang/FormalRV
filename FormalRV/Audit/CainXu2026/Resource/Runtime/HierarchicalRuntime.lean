@@ -44,4 +44,14 @@ theorem qec_assumptions :
       qecServices.services.all (·.cap = none) ∧ qecServices.factory = none :=
   ⟨by norm_num [qecServices], rfl, rfl, rfl⟩
 
+/-- The written bound of the full QParam program, exactly (ns): its longest path at the paper
+point, checked by the checker of record (`Resource/Reports/HierarchicalRuntime/CainXu2026.prog.json`).
+The PPM and QEC bounds are not established (their reports name the blockers). -/
+theorem prog_bound : progBound = 1884588680000000 := by norm_num [progBound]
+
+/-- The full program's longest path in days: 1,884,588,680,000,000 ns = 21.81 d. Cain et al.'s
+97-day estimate includes repetitions, so no gap to it is formed. -/
+theorem prog_days : progBound / (86400 * 10 ^ 9) = 47114717 / 2160000 := by
+  norm_num [progBound]
+
 end FormalRV.Audit.CainXu2026.HierarchicalRuntime

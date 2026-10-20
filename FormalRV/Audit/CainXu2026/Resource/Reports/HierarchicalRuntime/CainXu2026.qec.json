@@ -1,0 +1,29 @@
+{
+ "schema": "formalrv-hierarchical-runtime-v1",
+ "paper": "cainxu",
+ "layer": "qec",
+ "label": "CainXu2026.qec",
+ "status": "NOT_ESTABLISHED",
+ "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES (not reached)",
+ "source_revision": "096f3256c1b2b6731ab2889cf147233f143527f6",
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/CainXu2026/Resource/Runtime/CainXu2026.qec.services",
+   "md5": "c64966be6a8f5d6e25c2fc32ebd650bb"
+  },
+  {
+   "path": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
+   "md5": "55848d9dad49f6a6652e57fc5cde1830"
+  }
+ ],
+ "blocker": "Planning the installed per-window LP24 QEC program did not finish: the planner extracts every inverse-transform read (cxIQFT is decomposed; 2,357 reads of 25,668 events in the first 150 cpu-s of a traced run) and every per-window lookup as its own unit. A planning run reached 10,380 cpu-s and 10.45 GB without a plan and was stopped when the shared machine fell below 3 GB of free memory, to protect the program-layer check. The stage needs either a run alone with several more hours, or a symbolic treatment of the per-window and per-read units.",
+ "measurements": {
+  "planning_cpu_seconds_without_a_plan": 10380,
+  "peak_memory_gb": 10.45,
+  "traced_reads_in_150_cpu_s": 2357,
+  "events_per_read": 25668
+ },
+ "failures": [
+  "planning did not complete"
+ ]
+}

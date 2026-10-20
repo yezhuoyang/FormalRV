@@ -1,0 +1,199 @@
+{
+ "detail": {
+  "longest_path_ticks": 47114717,
+  "coverage": {
+   "toffolis_scheduled": "11078678128",
+   "toffolis_in_source_census": "11078678128"
+  },
+  "engine": {
+   "unit_forms": 32,
+   "unit_instances": 261262,
+   "unit_applications_computed": 2053184,
+   "memo_hits": 2560319,
+   "certificates_checked": 48,
+   "certificates": 48,
+   "longest_unit_alone_ticks": 4172,
+   "walk_cpu_seconds": 2788.8279999999995
+  }
+ },
+ "cpu_seconds": 11895.391,
+ "certificate": {
+  "file": "compiler/_scratch/hrs-2026-10-19/cert/CainXu2026.prog.cert (not installed: regenerate with export_hierarchy --hrs generate)",
+  "md5": "90e81d9e173ef23cbcb131aebd6e9c81",
+  "unit_schedules": 48,
+  "checked": 48
+ },
+ "mode": "check",
+ "theorems": [
+  "FormalRV.Resource.Runtime.longestPath_le_makespan",
+  "FormalRV.Resource.Runtime.longestPath_attained",
+  "FormalRV.Resource.Runtime.asap_le_start",
+  "FormalRV.Resource.Runtime.depsOK_append_frontier",
+  "FormalRV.Resource.Runtime.depsOK_shift",
+  "FormalRV.Resource.Runtime.valid_of_rename",
+  "FormalRV.Resource.Runtime.iter_skip",
+  "FormalRV.Resource.Runtime.satisfies_runtime"
+ ],
+ "services": {
+  "label": "CainXu2026.prog",
+  "tick": {
+   "exact_ns": "40000000",
+   "seconds": 0.04,
+   "hours": 1.1111111111111112e-05,
+   "days": 4.6296296296296297e-07
+  },
+  "services": [
+   {
+    "name": "toffoli_teleportation",
+    "duration": {
+     "exact_ns": "40000000",
+     "seconds": 0.04,
+     "hours": 1.1111111111111112e-05,
+     "days": 4.6296296296296297e-07
+    }
+   }
+  ],
+  "finite_limits": "none at this layer: concurrency caps, factories and batches are System assumptions",
+  "assumptions": [
+   {
+    "name": "toffoli",
+    "source": "Library/2603.28627/source/main.tex:177,766",
+    "text": "Each Toffoli is a CCZ teleportation and its CZ fix-ups: three layers of parallel two-body Pauli-product measurements, 3 tau_s = 2d = 40 cycles at d = 20 and a 1-ms cycle (40 ms), its CCZ state included."
+   },
+   {
+    "name": "free_operations",
+    "source": "Library/2603.28627/source/main.tex:205,766",
+    "text": "Clifford work (at most six CNOT layers per adder), measurements, guards and rotations take zero time; dependencies through them are kept. The paper charges Toffolis only."
+   },
+   {
+    "name": "system_limits",
+    "source": "Library/2603.28627/source/main.tex:762-770,780",
+    "text": "The parallelism P = 1160 and the blocking batches of 1160 CCZ states per 240 ms are System assumptions; this layer's value is the longest path."
+   },
+   {
+    "name": "unavailable_tables",
+    "source": "OURS",
+    "text": "Lookup tables and large scalars are not instantiated: table-dependent writes and branches take both alternatives."
+   }
+  ]
+ },
+ "inputs": {
+  "scalars": {
+   "ehB": 8,
+   "ehL": 1003,
+   "ehM": 1023,
+   "recSlots": 1582168970,
+   "nA": 2026,
+   "ctrlWire": 57864,
+   "tSize": 1024,
+   "numWinMul": 418,
+   "numMults": 606,
+   "recBase": 54834,
+   "expWire": 51804,
+   "ancZone": 8346,
+   "addrZone": 12519,
+   "lgPiece": 11,
+   "pieceLen": 2086,
+   "gSep": 2086,
+   "W": 2048,
+   "wMul": 5,
+   "wExp": 5,
+   "addBase": 49717,
+   "accBase": 47631,
+   "wBase": 4173,
+   "pBase": 0,
+   "g": 5,
+   "cm": 38,
+   "bits": 2086
+  },
+  "overrides": {},
+  "unavailable_large_scalars_or_bounded_tables": [
+   "N",
+   "Ninv",
+   "gInv",
+   "ehD",
+   "ehA",
+   "ehR0",
+   "T",
+   "Tbar"
+  ]
+ },
+ "options": "none: the stage is read as installed; no compiler option applies at this layer",
+ "program_md5": "53a87fa574a7873eebba2e5daa0cfb81",
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/CainXu2026/CainXu2026.prog",
+   "joined_bytes_md5": "2b054fe6f5b3ccaa90da29ee9ce1db22"
+  },
+  {
+   "path": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
+   "joined_bytes_md5": "55848d9dad49f6a6652e57fc5cde1830"
+  },
+  {
+   "path": "FormalRV/Audit/CainXu2026/Resource/Runtime/CainXu2026.prog.runtime",
+   "joined_bytes_md5": "a4aca0825ac4957a5d06bbb032e62444"
+  },
+  {
+   "path": "FormalRV/Audit/CainXu2026/Resource/Runtime\\CainXu2026.prog.services",
+   "joined_bytes_md5": "90da9d24d3aad031eabfe661d582e05a"
+  }
+ ],
+ "producing_executable_md5": "4552918ec78a4f77ba0124228e3e4fe9",
+ "uncommitted_sources": [
+  "compiler/analysis/system_sensitivity/dune",
+  "compiler/analysis/system_sensitivity/pinnacle_code.ml",
+  "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
+  "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
+ ],
+ "source_revision": "096f3256c1b2b6731ab2889cf147233f143527f6",
+ "label": "CainXu2026.prog",
+ "layer": "prog",
+ "paper": "cainxu",
+ "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+ "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+ "schema": "formalrv-hierarchical-runtime-v1",
+ "status": "ESTABLISHED",
+ "result": {
+  "runtime": {
+   "exact_ns": "1884588680000000",
+   "seconds": 1884588.68,
+   "hours": 523.4968555555556,
+   "days": 21.812368981481484
+  },
+  "within_written_bound": true,
+  "slack": {
+   "exact_ns": "0",
+   "seconds": 0.0,
+   "hours": 0.0,
+   "days": 0.0
+  }
+ },
+ "written_specification": {
+  "bound": {
+   "exact_ns": "1884588680000000",
+   "seconds": 1884588.68,
+   "hours": 523.4968555555556,
+   "days": 21.812368981481484
+  },
+  "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
+ },
+ "failures": [],
+ "settled": {
+  "check_report_md5": "ddd179634676f9d1ac0401550d250bed",
+  "spec_md5": "59811e352d9bb67d1d42fd28abab21da",
+  "source_revision": "096f3256c1b2b6731ab2889cf147233f143527f6",
+  "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
+ },
+ "generation": {
+  "producing_executable_md5": "4552918ec78a4f77ba0124228e3e4fe9",
+  "cpu_seconds": 9046.469000000001,
+  "certificate_md5": "90e81d9e173ef23cbcb131aebd6e9c81",
+  "runtime": {
+   "exact_ns": "1884588680000000",
+   "seconds": 1884588.68,
+   "hours": 523.4968555555556,
+   "days": 21.812368981481484
+  }
+ },
+ "binary_built_from": "62795213 (the plan cache; later commits add only the count mode)"
+}
