@@ -434,6 +434,15 @@ theorem mem_deinitRecs {k w : Nat} (h : w ∈ deinitRecs L cb k) :
   obtain ⟨jj, hjj, p, hp, rfl⟩ := h
   exact ⟨jj, p, hjj, hp, rfl⟩
 
+/-- ★ the release's `2^L - 1` records lie in `[cb, cb + 2^L - 1)` -/
+theorem mem_deinitRecs_band {w : Nat} (h : w ∈ deinitRecs L cb L) : cb ≤ w ∧ w + 1 < cb + 2 ^ L := by
+  obtain ⟨jj, p, hjj, hp, rfl⟩ := mem_deinitRecs h
+  rw [dRec_eq L cb (by omega)]
+  have h1 : 2 ^ (L - jj) = 2 * 2 ^ (L - 1 - jj) := by rw [← pow_succ']; congr 1; omega
+  have h2 : 2 ^ (L - jj) ≤ 2 ^ L := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have h3 : 1 ≤ 2 ^ (L - 1 - jj) := Nat.one_le_two_pow
+  constructor <;> omega
+
 /-- ★★ **the measured release of the unary register, on a pair of labels**: each register,
 one-hot at its label's address, is cleared, and the `2^L - 1` records are a uniform mixture -/
 theorem unaryDeinit_pair (Ug : UGeom dim aB uB L cb) (F G : Nat → Bool)

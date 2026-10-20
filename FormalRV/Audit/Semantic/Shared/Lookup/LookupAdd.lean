@@ -21,7 +21,7 @@ namespace FormalRV.Audit.Shared.LookupAdd
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare (MixAct bitWord_congr bitWord_eq_iff)
-open FormalRV.Examples.Lookup.SegCohGeneric (XCov XCov_useq)
+open FormalRV.Examples.Lookup.SegCohGeneric (XCov XCov_useq XCov_X)
 open FormalRV.Audit.Shared.UnaryQROM
 open FormalRV.Audit.Shared.MeasAdder (adderCom Layout OffRegs addOut addendOf targetOf adder_mix
   adder_xcov addOut_off mem_recWires regLab_b)
@@ -143,6 +143,29 @@ theorem la_out (G : LAGeom (dim := dim) W tB yB cB L r0 aw anc msb D recL cbL cb
       · exact bitWord_congr _ _ L (fun j hj ↦ wordWr_off _ (by unfold wordTgt; omega))
     · rw [if_neg hY, addOut_off hs hc1 (by omega), wordWr_off _ (by unfold wordTgt; omega)]
 
+/-- ★ the lookup addition does not see an `X` on a wire none of its three gadgets touches -/
+theorem la_xcov (G : LAGeom (dim := dim) W tB yB cB L r0 aw anc msb D recL cbL cbm aU LU uB awU
+      ancU msbU DU recU cbd) {w : Nat} (hw : w < dim)
+    (hwl : ¬ wordTgt W tB w ∧ w ≠ msb ∧ w ∉ splitRecs recL D cbL ∧
+      ∀ i, i < D → w ≠ aw i ∧ w ≠ anc + i)
+    (hwa : OffRegs tB yB cB W L w ∧ ∀ k, k < L - 1 → w ≠ r0 + k)
+    (hwu : UnlOff (dim := dim) W tB cbm aU LU uB awU ancU msbU DU recU cbd w) :
+    XCov dim w (laCom (dim := dim) v W tB yB cB L r0 aw anc msb D recL cbL cbm aU LU uB awU ancU
+      msbU DU recU cbd) := by
+  obtain ⟨hwt, hwm, hwr, hwi⟩ := hwl
+  have hleafX : ∀ c b u, c < dim → ¬ wordTgt W tB c → u < dim → ¬ wordTgt W tB u → u ≠ c →
+      XCov dim u (wordLeaf (dim := dim) v W tB c b) :=
+    fun c b u hc hct hu hut huc ↦ wordLeaf_xcov hc hct G.hd hu hut huc
+  obtain ⟨h1, h2, h3, h4, h5⟩ := hwu
+  exact XCov_useq dim w _ _
+    (XCov_useq dim w _ _
+      (qrom_xcov aw anc _ recL _ hleafX D msb (2 ^ D) cbL w G.q1 hw hwt hwm
+        (fun h ↦ hwr (List.mem_append_left _ h)) hwi)
+      (XCov_useq dim w _ _ (XCov_X dim w msb hwm) (XCov_useq dim w _ _
+        (qrom_xcov aw anc _ recL _ hleafX D msb 0 (cbL + 2 ^ D - 1) w G.q2 hw hwt hwm
+          (fun h ↦ hwr (List.mem_append_right _ h)) hwi) (XCov_X dim w msb hwm))))
+    (XCov_useq dim w _ _ (adder_xcov G.lay hw hwa.1 hwa.2) (unlookup_xcov G.ug h1 h2 h3 h4 h5))
+
 /-- ★★ **The lookup addition** as a measuring relabelling: on a clean label it adds the entry at
 the address into the target, and its records are a uniform mixture. -/
 theorem la_mix (G : LAGeom (dim := dim) W tB yB cB L r0 aw anc msb D recL cbL cbm aU LU uB awU
@@ -202,6 +225,7 @@ theorem la_mix (G : LAGeom (dim := dim) W tB yB cB L r0 aw anc msb D recL cbL cb
 end LookupAdd
 
 #verify_clean la_out
+#verify_clean la_xcov
 #verify_clean la_mix
 
 end FormalRV.Audit.Shared.LookupAdd

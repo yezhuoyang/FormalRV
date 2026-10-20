@@ -1,6 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromWords
 import FormalRV.QParamSpec.Hoare.RecordCovariance
 import FormalRV.QParamSpec.Hoare.MixAction
+import FormalRV.Examples.Lookup.SegCohSpecSide
 
 /-!
 # The unary-iteration lookup on a pair of labels
@@ -82,12 +83,27 @@ theorem addrOf_congr {F F' : Nat → Bool} : ∀ d, (∀ i, i < d → F (aw i) =
       simp only [addrOf]
       rw [addrOf_congr d (fun i hi ↦ h i (by omega)), h d (by omega)]
 
+theorem addrOf_wire_congr {aw' : Nat → Nat} {F : Nat → Bool} : ∀ d,
+    (∀ i, i < d → F (aw i) = F (aw' i)) → addrOf aw F d = addrOf aw' F d
+  | 0, _ => rfl
+  | d + 1, h => by
+      simp only [addrOf]
+      rw [addrOf_wire_congr d (fun i hi ↦ h i (by omega)), h d (by omega)]
+
 theorem addrOf_lt (F : Nat → Bool) : ∀ d, addrOf aw F d < 2 ^ d
   | 0 => by simp [addrOf]
   | d + 1 => by
       have := addrOf_lt F d
       simp only [addrOf, pow_succ]
       split <;> omega
+
+/-- an address over `a + b` wires: the low `a` bits, then the high `b` at weight `2^a` -/
+theorem addrOf_add (F : Nat → Bool) (a : Nat) : ∀ b,
+    addrOf aw F (a + b) = addrOf aw F a + 2 ^ a * addrOf (fun i ↦ aw (a + i)) F b
+  | 0 => by simp [addrOf]
+  | b + 1 => by
+      rw [show a + (b + 1) = (a + b) + 1 by omega, addrOf, addrOf, addrOf_add F a b, pow_add]
+      split <;> ring
 
 /-- the lookup's action on a label: the leaf's write at `base + addr` when the control is set -/
 def qAct (wr : Nat → (Nat → Bool) → Nat → Bool) (d ctl base : Nat) (F : Nat → Bool) :
@@ -882,6 +898,27 @@ theorem wordSplit_mix (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → Na
 
 end WordLeaf
 
+/-- ★ the split lookup's threaded records are the contiguous band `[cb, cb + 2^(D+1) - 2)` -/
+theorem splitRecs_cbRec (D cb : Nat) :
+    splitRecs cbRec D cb = FormalRV.Examples.Lookup.SegCohSpecSide.bandOf cb (2 ^ (D + 1) - 2) := by
+  have h1 : 1 ≤ 2 ^ D := Nat.one_le_two_pow
+  rw [splitRecs, recsOf_cbRec, recsOf_cbRec, FormalRV.Examples.Lookup.SegCohSpecSide.recBand_eq_bandOf,
+    FormalRV.Examples.Lookup.SegCohSpecSide.recBand_eq_bandOf,
+    show cb + 2 ^ D - 1 = cb + (2 ^ D - 1) by omega,
+    FormalRV.Examples.Lookup.SegCohSpecSide.bandOf_append, pow_succ]
+  congr 1
+  omega
+
+/-- a subtree's threaded records are `[c, c + 2^d - 1)` -/
+theorem mem_recsOf_cbRec {d base c w : Nat} : w ∈ recsOf cbRec d base c ↔ c ≤ w ∧ w < c + (2 ^ d - 1) := by
+  rw [recsOf_cbRec, FormalRV.Examples.Lookup.SegCohSpecSide.recBand_eq_bandOf,
+    FormalRV.Examples.Lookup.SegCohSpecSide.mem_bandOf]
+
+theorem recsOf_cbRec_nodup (d base c : Nat) : (recsOf cbRec d base c).Nodup := by
+  rw [recsOf_cbRec, FormalRV.Examples.Lookup.SegCohSpecSide.recBand_eq_bandOf]
+  exact FormalRV.Examples.Lookup.SegCohSpecSide.bandOf_nodup _ _
+
+#verify_clean splitRecs_cbRec
 #verify_clean wordLeaf_pair
 #verify_clean wordQrom_pair
 #verify_clean wordSplit_pair
