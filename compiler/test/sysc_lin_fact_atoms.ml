@@ -60,6 +60,15 @@ let () =
       (Lit 1) (List.init 1500 Fun.id)) in
   check "C5: an oversized presence product is read as present" true (Sysc_keep.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
   check "C5: a small presence product is kept" true (Sysc_keep.presence_mul (Gexpr.Var "a") (Gexpr.Var "b") <> Gexpr.Lit 1);
+  (* C6: a loop from max(5k, q) to min(5k + 5, q), written with presences as a residue split
+     leaves it, never runs; from 5k to that minimum it may *)
+  let pres x = Gexpr.(Sub (Lit 1, Sub (Lit 1, x))) and npres x = Gexpr.(Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, x)))) in
+  let k5 = Gexpr.(Mul (Lit 5, Var "k")) and q = Gexpr.Var "q" in
+  let lo = Gexpr.(Add (Mul (Lit 5, Mul (Var "k", npres (Sub (q, k5)))), Mul (q, pres (Sub (q, k5))))) in
+  let x0 = Gexpr.(Sub (q, Add (k5, Lit 5))) in
+  let hi = Gexpr.(Add (Add (Mul (Lit 5, Mul (Var "k", pres x0)), Mul (q, npres x0)), Mul (Lit 5, pres x0))) in
+  check "C6: a loop from max(5k, q) to min(5k + 5, q) never runs" true (Sysc_keep.never_runs lo hi);
+  check "control: a loop from 5k to min(5k + 5, q) may run" false (Sysc_keep.never_runs k5 hi);
   check "control: another product has another key" false
     (key (product ()) = key Gexpr.(Add (Mul (Mul (big "x", big "z"), Var "n"), Lit 3)));
   check "A_w before A_{w+1+e}" true (holds a_a);

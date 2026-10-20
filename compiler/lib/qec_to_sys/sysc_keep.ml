@@ -2350,13 +2350,23 @@ type span_report = { mutable span_proved : int; mutable span_not_compared : int;
 (* A bound written as a choice: summands weighted by the presence [X >= 1] (sum A) or by its
    complement [1 - X >= 1] (sum B), with X = B - A, is A when B > A and B otherwise: min(A, B).
    (How the .qec writes `min`; Sysc_lin.choice reads two summands, this any number.) *)
-let min_arms (e : idx) : (idx * idx) option =
+(* A sum of terms weighted by the two presences of one x0, [x0 >= 1] and [x0 = 0]: x0 and the
+   two weights, a where x0 >= 1 and b where x0 = 0.  [deep]: a term is any product with one
+   presence factor (`5*(k*p)`), not only `c*p`. *)
+let presence_split ?(deep = false) (e : idx) : (idx * idx * idx) option =
   let rec summands e = match e with Add (a, b) -> summands a @ summands b | e -> [ e ] in
   let classify t =
     let pres = function
       | Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, x))) -> Some (x, false)
       | Sub (Lit 1, Sub (Lit 1, x)) -> Some (x, true)
       | _ -> None in
+    let rec factors e = match e with Mul (a, b) -> factors a @ factors b | e -> [ e ] in
+    if deep then
+      (match List.partition (fun f -> pres f <> None) (factors t) with
+       | [ p ], rest ->
+           Option.map (fun (x, s) -> (x, s, fold (List.fold_left (fun a f -> Mul (a, f)) (Lit 1) rest))) (pres p)
+       | _ -> None)
+    else
     match t with
     | Mul (c, p) when pres p <> None -> Option.map (fun (x, s) -> (x, s, c)) (pres p)
     | Mul (p, c) when pres p <> None -> Option.map (fun (x, s) -> (x, s, c)) (pres p)
@@ -2368,8 +2378,24 @@ let min_arms (e : idx) : (idx * idx) option =
   | ((x0, _, _) :: _) as ts ->
       if not (List.for_all (fun (x, _, _) -> ck x = ck x0) ts) then None else
       let sum s = List.fold_left (fun acc (_, s', c) -> if s' = s then fold (Add (acc, c)) else acc) (Lit 0) ts in
-      let a = sum true and b = sum false in
-      if Sysc_prove.equal x0 (Sub (b, a)) then Some (a, b) else None
+      Some (x0, sum true, sum false)
+
+(* A minimum written with presences: a where b - a >= 1, else b. *)
+let min_arms ?deep (e : idx) : (idx * idx) option = match presence_split ?deep e with
+  | Some (x0, a, b) when Sysc_prove.equal x0 (Sub (b, a)) -> Some (a, b)
+  | _ -> None
+
+(* A maximum written with presences: a where a - b >= 1, else b. *)
+let max_arms ?deep (e : idx) : (idx * idx) option = match presence_split ?deep e with
+  | Some (x0, a, b) when Sysc_prove.equal x0 (Sub (a, b)) -> Some (a, b)
+  | _ -> None
+
+(* `lo <= v < hi` has no trip when an arm of hi (a minimum, or hi itself) is an arm of lo (a
+   maximum, or lo itself): hi <= X <= lo.  Beverland2022's residue split leaves such loops. *)
+let never_runs (lo : idx) (hi : idx) : bool =
+  let arms f e = match (f e : (idx * idx) option) with Some (a, b) -> [ a; b ] | None -> [ fold e ] in
+  let los = List.map ck (arms (max_arms ~deep:true) lo) in
+  List.exists (fun x -> List.mem (ck x) los) (arms (min_arms ~deep:true) hi)
 
 (* The end and the step as one template T at two arguments: the end reads the loop index only
    through one subterm J (end = T(J)), the step is T(K) for the K found where the step differs
@@ -2524,6 +2550,8 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
        length one) is bounded by that loop, over its range, with every other end *)
     | S.Op o -> Some [ fold (Add (o.S.at, dur o)) ]
     | S.Seq _ -> List.fold_left (fun acc it -> join acc (ends binders it)) (Some []) (s_items p)
+    (* a loop that never runs ends nothing *)
+    | S.ForRange (_, lo, hi, _, _) when never_runs lo hi -> Some []
     | S.ForRange (v, lo, hi, per, b) ->
         (* one trip at most: the period plays no part *)
         let per = if Sysc_ir.at_most_one lo hi then Lit 0 else per in
