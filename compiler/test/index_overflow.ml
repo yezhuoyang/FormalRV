@@ -72,4 +72,10 @@ let () =
     match fold (Div (Lit 7, Add (Lit 14, shared 20))) with
     | Div _ -> ()
     | _ -> failwith "division scan did not retain its bounded unknown result");
-  Printf.printf "index overflow: arithmetic/compiler refusals, additive division, source selector, and bounded-scan controls passed\n"
+  (* `0 / y` and `0 % y` are 0 for a y never 0: a rotation word 0's digit
+     `0 / 32^(q % 6) % 32` folds away (Beverland2022); `0 / y`, a nonzero numerator stay *)
+  assert (fold (Mod (Div (Lit 0, Pow (Lit 32, Mod (Var "q", Lit 6))), Lit 32)) = Lit 0);
+  assert (fold (Mod (Lit 0, Add (Var "y", Lit 1))) = Lit 0);
+  assert (fold (Div (Lit 0, Var "y")) = Div (Lit 0, Var "y") && fold (Mod (Lit 0, Var "y")) = Mod (Lit 0, Var "y"));
+  assert (fold (Div (Lit 7, Var "y")) = Div (Lit 7, Var "y"));
+  Printf.printf "index overflow: arithmetic/compiler refusals, additive division, zero numerators, source selector, and bounded-scan controls passed\n"

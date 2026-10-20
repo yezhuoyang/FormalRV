@@ -533,6 +533,14 @@ let add_normalized a b = match a,b with
   | Lit n, Add (x, Lit m) -> Add (x, Lit (checked_add m n))
   | a, b -> Add (a,b)
 
+(* A natural that is at least 1 for every assignment, read off its syntax. *)
+let rec never_zero (e : idx) : bool = match e with
+  | Lit n -> n > 0
+  | Pow (a, _) -> never_zero a
+  | Mul (a, b) -> never_zero a && never_zero b
+  | Add (a, b) -> never_zero a || never_zero b
+  | _ -> false
+
 let rec fold (e : idx) : idx =
   match !physical_fold_memo with
   | Some memo -> (match e with
@@ -646,6 +654,10 @@ and fold_uncached (e : idx) : idx =
   | Div (a, b) -> (
       match (fold a, fold b) with
       | Lit x, Lit y when y <> 0 -> Lit (x / y)
+      (* `0 / y` is 0 for a y that is never 0 (a nonzero literal, a power of one, a product of
+         such, a sum with one): a rotation word 0's digit `0 / 32^k % 32` otherwise kept whole
+         case trees alive (Beverland2022).  `0 / n` stays: n may be 0, which the evaluator refuses. *)
+      | Lit 0, b' when never_zero b' -> Lit 0
       | a', Lit 1 -> a'
       | Lit x, (Add _ as b') when x >= 0 && x < max_int ->
           (* A literal below an additive natural lower bound has quotient zero.
@@ -678,6 +690,7 @@ and fold_uncached (e : idx) : idx =
   | Mod (a, b) -> (
       match (fold a, fold b) with
       | Lit x, Lit y when y <> 0 -> Lit (x mod y)
+      | Lit 0, b' when never_zero b' -> Lit 0
       | _, Lit 1 -> Lit 0
       | a', b' -> Mod (a', b'))
   | Arr (nm, e) -> Arr (nm, fold e)
