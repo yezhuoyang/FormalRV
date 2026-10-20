@@ -16,4 +16,13 @@ compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs b
 
 `both` plans the stage once, generates the earliest-start certificate, then checks the stored certificate over the same plan with a fresh checker. `--hrs generate` and `--hrs check` run the two halves separately; `--hrs settle` compares a bound written after a check with the checked runtime.
 
-The stages are the installed per-window LP24 programs at `Resource/System/Full/CainXu2026.paper_point.inputs`. Their status is in the reports; the System row is not established (no System lowering of the paper's parallel backend for the full program; `CainXu2026.system.json`).
+The stages are the installed per-window programs at `Resource/System/Full/CainXu2026.paper_point.inputs`.
+
+| Stage | Bound (ns) | Days | Report |
+|---|---:|---:|---|
+| `.prog` | 1,884,588,680,000,000 | 21.812 | `CainXu2026.prog.json` (11,078,678,128 Toffolis) |
+| `.qppm` | not established | | `CainXu2026.qppm.json`: the lookup's table-write loop is split into one unit per iteration |
+| `.qec` | not established | | `CainXu2026.qec.json`: planning did not finish (10,380 cpu-s, 10.45 GB) |
+| System `D_sys` | not established | | `CainXu2026.system.json`: no System lowering of the paper's parallel backend |
+
+Planning the program stage takes about 1.9 hours (each of the 418 windows of a multiply-add has its own address zone, so its lookup is a separate 2.1-million-event unit); the plan is cached beside the certificate (`<certificate>.plan`), so a check or a restart does not plan again.
