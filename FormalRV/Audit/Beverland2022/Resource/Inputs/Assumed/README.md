@@ -31,7 +31,7 @@ program body and stay unbound.
 ## `assumed_ns_e4.machine` (the machine)
 
 The paper's fields are kept: 8.72M qubits, 18 factories, 50/50/100 ns gate and
-measurement times, 72.8 µs factory latency. The nine services the paper does
+measurement times, 72.8 µs factory latency. The ten services the paper does
 not fix are chosen by the recipe of the GE2021 audit's full-paper machine,
 applied to Beverland's own layout (25,481 tiles of 338 qubits, 169 measure
 qubits each; one QEC round = 4×50 + 2×100 = 400 ns, `logical_step_ns` 5,200 =
@@ -48,6 +48,7 @@ qubits each; one QEC round = 4×50 + 2×100 = 400 ns, `logical_step_ns` 5,200 =
 | `ancilla_bandwidth` | 43,062,890 qubits/µs | **chosen** | every measure qubit reset within one 100 ns reset |
 | `classical_data_bandwidth` | 43,062,890 bits/µs | **chosen** | every outcome sent within its 100 ns readout |
 | `qubit_routing_bandwidth` | 21,531,445 qubits/µs | **chosen** | every tile's 338 qubits reconnected within one 400 ns route |
+| `decoder_window_rounds` | 10 | **chosen** | the value the user chose for the GE2021 and Gidney2025 machines (one decoder per surface block needs a batch of at least 9 rounds); required once contracts print `decode_batch_rounds` |
 
 The file is in the canonical form `qec_sys_staged --canonical-machine` prints.
 Factory output remains the paper's 99%-confidence round model, not a
