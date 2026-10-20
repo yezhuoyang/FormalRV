@@ -2,6 +2,7 @@ import FormalRV.Audit.Jacinto2026.Semantic.Bindings.Source
 import FormalRV.Audit.Jacinto2026.Resource.Logical.PaperModel
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.Top
 import FormalRV.Audit.Jacinto2026.Semantic.Validation.PaperPointRequires
+import FormalRV.Audit.Jacinto2026.Semantic.Driver.AdderLower
 
 /-!
 # Build target `FormalRV.Targets.Jacinto2026`

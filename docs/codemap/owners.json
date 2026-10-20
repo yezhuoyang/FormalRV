@@ -197,9 +197,9 @@
  },
  {
   "session": "success-probability (claude, branch audit/two-more-papers, 2026-10-19)",
-  "lane": "final success probability for Jacinto2026: the source row is proved from named contracts (2026-10-20, user decision: source first, gap explicit); next, the contracts of the coset initialiser and the windowed multiplication",
+  "lane": "final success probability for Jacinto2026: the source row is proved from named contracts (2026-10-20); now the multiplication contract (user decision 2026-10-20): the placed adder, then the lookup and the unlookup",
   "rule": "in flight: do not edit the parts named here without asking",
-  "paths": "FormalRV/Audit/Jacinto2026/{Jacinto2026.prog,Jacinto2026.qppm,Semantic}/**, FormalRV/Targets/Jacinto2026.lean",
+  "paths": "FormalRV/Audit/Jacinto2026/{Jacinto2026.prog,Jacinto2026.qppm,Semantic}/**, FormalRV/Targets/Jacinto2026.lean, FormalRV/Audit/Semantic/Shared/Arithmetic/MeasuredAdder/**",
   "since": "2026-10-19"
  }
 ]
