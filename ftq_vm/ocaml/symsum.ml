@@ -11,7 +11,11 @@
      table of t, a derived table built once from t's entries;
    - floors whose argument moves with v: the range is cut exactly where some floor
      changes value, so the number of pieces is the number of jumps, not of trips; each
-     piece replaces the floor by its constant and sums the rest in closed form.
+     piece replaces the floor by its constant and sums the rest in closed form;
+   - with the caller's bounds of lo and hi ([?range]), a term that has none of these forms but
+     depends on v alone (a table read at a table-valued index, a product of table reads):
+     differences of its prefix sum table, a derived table of at most [prefix_limit] entries
+     built once from the term's exact values (Proto F7).
    Anything else refuses by name. *)
 
 exception Unsupported of string
@@ -244,10 +248,79 @@ and replace_atom f by a = match a with
 
 let piece_limit = ref 4096
 
+(* ── Prefix sum tables of terms in one symbol (Proto F7) ───────────────── *)
+
+let rec symbols acc (p : poly) =
+  List.fold_left (fun acc (m, _) -> List.fold_left (fun acc (a, _) -> atom_symbols acc a) acc m) acc p
+and atom_symbols acc = function
+  | Sym x -> if List.mem x acc then acc else x :: acc
+  | Tab (_, i) -> symbols acc i
+  | Floor (p, _) -> symbols acc p
+
+let prefix_limit = 1_000_000
+(* the bound variable of a canonical term *)
+let canonical_var = "#u"
+
+(** The least c over the table indices of [q] written v + c (coefficient 1, c an integer): the
+    term is read as g(v + c), g(u) = q(u - c), so that one sum written with its index shifted
+    (a loop `1 <= d < n + 1` over q(d + 1), a sum `t < n` over q(t + 2)) is the same table. *)
+let canonical_shift v (q : poly) : Z.t =
+  let best = ref None in
+  let rec walk p = List.iter (fun (m, _) -> List.iter (fun (a, _) -> atom a) m) p
+  and atom = function
+    | Sym _ -> ()
+    | Tab (_, i) ->
+        (match affine_in v i with
+         | Some (a, b) when Q.equal a Q.one && is_const b && Z.equal (Q.den (const_value b)) Z.one ->
+             let c = Q.num (const_value b) in
+             best := Some (match !best with Some x -> Z.min x c | None -> c)
+         | _ -> ());
+        walk i
+    | Floor (p, _) -> walk p in
+  walk q;
+  Option.value ~default:Z.zero !best
+
+(** [sum_{v=lo}^{hi-1} q] for a term [q] in v alone, as W[hi + c] - W[lo + c] with W the prefix
+    sum table of g(u) = q(u - c): W[x] = g(b) + ... + g(x - 1).  [range] gives integer bounds of
+    lo and hi.  The table starts at b = 0, so that every sum of the same term reads the same
+    table, or, where g has no value below the least lo + c, at that point (a table of its own);
+    it covers up to the greatest hi + c and is rebuilt longer when a later sum needs more.  None
+    when the term mentions another symbol, when the bounds are unknown or the table would pass
+    [prefix_limit] entries, or when a value of g on the range is not an integer. *)
+let prefix_sum ~(range : poly -> (Z.t * Z.t) option) v lo hi (q : poly) : poly option =
+  if symbols [] q <> [ v ] then None else
+  match range lo, range hi with
+  | Some (lo_min, _), Some (_, hi_max) ->
+      let c = canonical_shift v q in
+      let g = subst v (sub (sym canonical_var) (of_z c)) q in
+      let first = Z.add lo_min c and n = Z.add hi_max c in
+      if Z.sign first < 0 || Z.gt n (Z.of_int prefix_limit) then None else
+      let first = Z.to_int first and n = Z.to_int n in
+      let value u =
+        let x = eval (fun y -> if y = canonical_var then Z.of_int u else raise Not_found) g in
+        if not (Z.equal (Q.den x) Z.one) then raise Exit;
+        Q.num x in
+      (* the table [key] from [b]: entries below b are 0 and never read, every sum of it starting
+         at b or later *)
+      let build key b =
+        let have = match Hashtbl.find_opt tables key with Some t -> Array.length t - 1 | None -> -1 in
+        if have < n then begin
+          let w = Array.make (n + 1) Z.zero in
+          for x = b + 1 to n do w.(x) <- Z.add w.(x - 1) (value (x - 1)) done;
+          Hashtbl.replace tables key w
+        end;
+        key in
+      let base = "sp(" ^ to_string g ^ ")" in
+      (match (try Some (build base 0) with Unsupported _ | Not_found | Exit ->
+                (try Some (build (Printf.sprintf "%s@%d" base first) first) with Unsupported _ | Not_found | Exit -> None)) with
+       | Some key -> let at x = tab key (add x (of_z c)) in Some (sub (at hi) (at lo))
+       | None -> None)
+  | _ -> None
+
 (** [sum_{v=lo}^{hi-1} p], exactly, as a polynomial in the remaining symbols. *)
-let rec sum (v : string) (lo : poly) (hi : poly) (p : poly) : poly =
+let rec sum ?range (v : string) (lo : poly) (hi : poly) (p : poly) : poly =
   match floors_of v p [] with
-  | [] -> List.fold_left (fun acc (m, c) -> add acc (sum_mono v lo hi m c)) zero p
+  | [] -> List.fold_left (fun acc (m, c) -> add acc (sum_mono ?range v lo hi m c)) zero p
   | fl ->
       (* Every floor argument must be affine in v with a v-free remainder that is constant,
          and the bounds must be constant, so the cut points are exact numbers. *)
@@ -287,13 +360,19 @@ let rec sum (v : string) (lo : poly) (hi : poly) (p : poly) : poly =
                   | Some (sa, sb) -> Z.fdiv (Z.add (Z.mul (Q.num sa) a) (Q.num (const_value sb))) q
                   | None -> unsupported "internal" in
                 replace_floor (arg, q) (of_z value) p) p fl in
-            go (add acc (sum v (of_z a) (of_z b) p')) rest
+            go (add acc (sum ?range v (of_z a) (of_z b) p')) rest
         | _ -> acc in
       go zero cuts
 
-and sum_mono v lo hi (m : mono) (c : Q.t) : poly =
+and sum_mono ?range v lo hi (m : mono) (c : Q.t) : poly =
   let dep, rest = List.partition (fun (a, _) -> atom_mentions v a) m in
   let rest_p = scale c [ (rest, Q.one) ] in
+  (* Proto F7: where no closed form below applies, the prefix sum table of the factors that move
+     with v, when they depend on v alone *)
+  let by_table reason =
+    match Option.bind range (fun range -> prefix_sum ~range v lo hi [ (dep, Q.one) ]) with
+    | Some s -> mul rest_p s
+    | None -> raise (Unsupported reason) in
   match dep with
   | [] -> mul rest_p (sub hi lo)
   | [ (Sym x, k) ] when x = v -> mul rest_p (sub (faulhaber k hi) (faulhaber k lo))
@@ -312,8 +391,8 @@ and sum_mono v lo hi (m : mono) (c : Q.t) : poly =
             let sq = Q.of_int s in
             mul rest_p (sub (at (add (sub b (scale sq lo)) (of_int s)))
                              (at (add (sub b (scale sq hi)) (of_int s))))
-      | _ -> unsupported "table %s is read at an index that is not integer-affine in %s" t v)
-  | _ -> unsupported "a product of %d factors moving with %s has no closed-form sum here" (List.length dep) v
+      | _ -> by_table (Printf.sprintf "table %s is read at an index that is not integer-affine in %s" t v))
+  | _ -> by_table (Printf.sprintf "a product of %d factors moving with %s has no closed-form sum here" (List.length dep) v)
 
 (* ── Intervals ──────────────────────────────────────────────────────────── *)
 

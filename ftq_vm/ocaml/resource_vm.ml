@@ -47,6 +47,8 @@ let probe_sites : (string, int) Hashtbl.t = Hashtbl.create 16
    hot path bumps one per event, so they are kept only when one of those is asked for. *)
 let probe_on = Sys.getenv_opt "FORMALRV_VM_DIAG"<>None || Sys.getenv_opt "FORMALRV_VM_PROGRESS"=Some "1"
 let probe_bump k = if probe_on then Hashtbl.replace probe_sites k (1 + Option.value ~default:0 (Hashtbl.find_opt probe_sites k))
+(* a loop split asked at [site] (diagnostics: which rule cuts a loop, and where) *)
+let split_request site v p = if probe_on then probe_bump (Printf.sprintf "split %s %s at %d" site v p); Split_loop (v,p)
 (* FORMALRV_VM_MEMPROF=FILE[:RATE] (diagnostics only; no verdict depends on it): a statistical
    allocation profile by call stack (Gc.Memprof, RATE samples per allocated word, default 1e-6),
    written at exit: which functions allocate the words the collector then has to scan.
@@ -127,7 +129,7 @@ let () = match Sys.getenv_opt "FORMALRV_VM_MEMPROF" with
 let time_probe where =
   probe_bump where;
   incr time_probe_count;
-  if !time_probe_count land 1023 = 0 then !diag_tick ();
+  if !time_probe_count land 1023 = 0 then (!diag_tick (); Vm_progress.probe where);
   if !time_probe_count land 1023 = 0 then match time_limit_early with
     | Some l when Sys.time () > l -> raise (Time_limit (0, Printf.sprintf "more than %.0f cpu seconds (%s)" l where))
     | _ -> ()
@@ -577,10 +579,18 @@ let table_affine line bounds name maximum index =
   else match (table_blocked:=Some (name,false); index.terms) with
   | [v,_]->(match List.assoc_opt v bounds with
       | Some (first,last) ->
-        if first<last then raise(Split_loop(v,first+(last-first)/2+1));
+        if first<last then raise(split_request ("table-index "^name) v (first+(last-first)/2+1));
         fail line "NONUNIFORM_LOOP" "nonuniform table index"
       | None -> fail line "NONUNIFORM_LOOP" "nonuniform table index on a lifted argument")
-  | _->fail line "NONUNIFORM_LOOP" "nonuniform table depends on multiple loop indices"
+  | terms->
+    (* X14: several loop indices, as for a truncated subtraction in several (eval_bin '-'): split
+       the one with the smallest remaining range first (down to single trips if needed), until
+       one index is left or the entries read are uniform *)
+    let candidates=List.filter_map (fun (v,_)->match List.assoc_opt v bounds with
+      | Some (l,h) when l<h -> Some (h-l,v,l,h) | _ -> None) terms in
+    (match List.sort compare candidates with
+     | (_,v,l,h)::_ -> raise (split_request ("table-indices "^name) v (l+(h-l)/2+1))
+     | [] -> fail line "NONUNIFORM_LOOP" "nonuniform table depends on multiple loop indices")
 (* A failure a parameter caused: name the parameters, so the parametric walk keeps them concrete. *)
 let fail_on_params line reason (operands:affine list) =
   match List.sort_uniq compare (List.concat_map (fun a -> List.filter_map (fun (v,_) ->
@@ -615,6 +625,10 @@ let wires_differ_hold = ref 0
 let without_wires_differ f =
   incr wires_differ_hold;
   match f () with v -> decr wires_differ_hold; v | exception e -> decr wires_differ_hold; raise e
+(* the constant quotient rule of [seval] (FORMALRV_VM_NO_FLOOR_CONSTANT=1: floors kept as atoms) *)
+let floor_constant = ref (Sys.getenv_opt "FORMALRV_VM_NO_FLOOR_CONSTANT" <> Some "1")
+(* the product rule of [eval] (FORMALRV_VM_NO_PRODUCT_ZERO=1: products from the left only) *)
+let product_zero = ref (Sys.getenv_opt "FORMALRV_VM_NO_PRODUCT_ZERO" <> Some "1")
 let rec eval line env bounds e = match pinned e with Some z -> scalar_z z | None -> match e with
  | Sum _ as e->
    (match !symbolic_sum line env bounds e with
@@ -690,6 +704,34 @@ let rec eval line env bounds e = match pinned e with Some z -> scalar_z z | None
       defer (Printf.sprintf "U:1:1:%d" !disjoint_serial, d, Z.one);
       scalar 1
     | _ -> eval_bin line env bounds '-' (N 1) inner)
+ | Bin('*',_,_) as e when !product_zero ->
+   (* A product, factor by factor from the left as before, with its constant factors folded
+      together: a constant factor 0 makes it 0 whatever its other factors are, and constants
+      scale a single factor that varies.  The compiler prints guarded terms in that form,
+      42823*(i*m*wExp*(1 - (1 - (1 - nA)))*tablemax(...)), whose guard is 0 at nA = 2026: two
+      loop indices met before the guard and were refused as nonlinear.  Where two varying
+      factors remain the refusal is the one before, and a factor that cannot be evaluated after
+      two varying ones keeps it too (the product refused there before that factor was read). *)
+   let rec factors acc = function Bin('*',a,b) -> factors (factors acc b) a | f -> f :: acc in
+   let nonlinear (a:affine) (b:affine) =
+     if Sys.getenv_opt "V44_TRACE"=Some "1" then (let show x=String.concat "+" (List.map (fun (v,k)->Z.to_string k^"*"^v) x.terms)^"+"^Z.to_string x.c in
+       Printf.eprintf "NONLINEAR line %d: (%s) * (%s)\n%!" line (show a) (show b));
+     fail_on_params line "nonlinear loop-dependent resource expression" [a;b] in
+   let rec go c varying = function
+     | [] ->
+       if Z.equal c Z.zero then scalar 0 else
+       (match varying with
+        | [] -> scalar_z c
+        | [a] -> scale line c a
+        | a :: b :: _ -> nonlinear b a)
+     | f :: rest ->
+       let a=match varying with
+         | _ :: _ :: _ ->
+           (try eval line env bounds f with Time_limit _ as t -> raise t
+              | _ -> (match varying with a :: b :: _ -> nonlinear b a | _ -> assert false))
+         | _ -> eval line env bounds f in
+       if a.terms=[] then go (limited_z line (Z.mul c a.c)) varying rest else go c (a :: varying) rest in
+   go Z.one [] (factors [] e)
  | Bin(op,x,y)->eval_bin line env bounds op x y
 and eval_bin line env bounds op x y =
    let a=eval line env bounds x and b=eval line env bounds y in
@@ -703,8 +745,8 @@ and eval_bin line env bounds op x y =
        (* A parameter decides the sign: no loop partition can. *)
        if has_param d then fail_on_params line "truncated subtraction depends on a parameter" [d];
        match d.terms with
-       | [v,k] when Z.sign k>0 && Z.sign d.c<0 -> raise(Split_loop(v,zint line "loop partition" (Z.cdiv (Z.neg d.c) k)))
-       | [v,k] when Z.sign k<0 && Z.sign d.c>=0 -> raise(Split_loop(v,zint line "loop partition" (Z.succ (Z.div d.c (Z.neg k)))))
+       | [v,k] when Z.sign k>0 && Z.sign d.c<0 -> raise(split_request "monus" v (zint line "loop partition" (Z.cdiv (Z.neg d.c) k)))
+       | [v,k] when Z.sign k<0 && Z.sign d.c>=0 -> raise(split_request "monus" v (zint line "loop partition" (Z.succ (Z.div d.c (Z.neg k)))))
        | terms ->
          (* Several loop indices: split the one with the smallest remaining
             range first (down to single trips if needed); the survivor then
@@ -712,7 +754,7 @@ and eval_bin line env bounds op x y =
          let candidates=List.filter_map(fun (v,_)->match List.assoc_opt v bounds with
            | Some (l,h) when l<h -> Some (h-l,v,l,h) | _ -> None) terms in
          (match List.sort compare candidates with
-          | (_,v,l,h)::_ -> raise(Split_loop(v,l+(h-l)/2+1))
+          | (_,v,l,h)::_ -> raise(split_request "monus-indices" v (l+(h-l)/2+1))
           | [] -> fail_on_params line "truncated subtraction requires a multi-index partition" [d]))
    | '*' when a.terms=[]->scale line a.c b
    | '*' when b.terms=[]->scale line b.c a
@@ -758,7 +800,7 @@ and eval_bin line env bounds op x y =
        let q_first=Z.fdiv at_first b.c in
        let pivot=if Z.sign k>0 then Z.cdiv (Z.sub (Z.mul (Z.succ q_first) b.c) a.c) k
          else Z.cdiv (Z.succ (Z.sub a.c (Z.mul q_first b.c))) (Z.neg k) in
-       raise (Split_loop (v, zint line "loop partition" pivot))))
+       raise (split_request (Printf.sprintf "quotient line %d (%s*v + %s) %c %s" line (Z.to_string k) (Z.to_string a.c) op (Z.to_string b.c)) v (zint line "loop partition" pivot))))
    | ('/'|'%') when b.terms=[] && Z.sign b.c>0 && a.terms<>[] &&
        (let lo,hi=interval line bounds a in Z.sign lo>=0 && Z.equal (Z.fdiv lo b.c) (Z.fdiv hi b.c)) ->
      (* A natural dividend (any number of loop indices) whose whole range over
@@ -1043,6 +1085,10 @@ let sum_memo_key env e =
   let vals = List.map (fun v -> match lookup_var env v with
     | Some a when a.terms = [] -> Some (v, a.c) | _ -> None) (List.sort compare (expr_free [] [] e)) in
   if List.for_all Option.is_some vals then Some (e, List.map Option.get vals) else None
+(* Integer bounds of a sum's bound over the region, for Symsum's prefix sum tables (Proto F7). *)
+let sum_range line bounds (p:Symsum.poly) =
+  try let l,h=sinterval line bounds p in Some (q_floor l, q_ceil h)
+  with Error _ | Split_loop _ | Residue_split _ | Symsum.Unsupported _ | Not_found | Failure _ | Invalid_argument _ -> None
 let rec seval line env bounds e =
   let guard f = try f () with Symsum.Unsupported m -> fail line "NONUNIFORM_LOOP" ("symbolic: "^m) in
   match pinned e with Some z -> Symsum.of_z z | None ->
@@ -1073,7 +1119,7 @@ let rec seval line env bounds e =
         if last < 0 then Symsum.zero else
         let body = with_binding v {c=Z.zero;terms=[symbol,Z.one]}
             (fun () -> seval line env ((symbol,(0,last))::bounds) body) in
-        guard (fun () -> Symsum.sum symbol Symsum.zero bound body)) in
+        guard (fun () -> Symsum.sum ~range:(sum_range line bounds) symbol Symsum.zero bound body)) in
       let numeric = Symsum.is_const bound && Z.equal (Q.den (Symsum.const_value bound)) Z.one in
       let count = if numeric then Q.num (Symsum.const_value bound) else Z.zero in
       let budget l reason =
@@ -1128,7 +1174,7 @@ let rec seval line env bounds e =
               | None when monus_partition bounds d<>None ->
                 (* F2: the affine evaluator's exact partition (eval, '-'): the owning loop re-walks
                    each region separately; nothing is merged, widened or sampled. *)
-                let v,pivot=Option.get (monus_partition bounds d) in raise (Split_loop (v,pivot))
+                let v,pivot=Option.get (monus_partition bounds d) in raise (split_request "symbolic-monus" v pivot)
               | None -> fail line "NONUNIFORM_LOOP" ("symbolic truncated subtraction changes sign over the region: "
                   ^ (let s=Symsum.to_string d in if String.length s > 300 then String.sub s 0 300 ^ "..." else s)))
         | '*' -> Symsum.mul a b
@@ -1136,6 +1182,15 @@ let rec seval line env bounds e =
                          && Z.equal (Q.den (Symsum.const_value b)) Z.one ->
             let q = Q.num (Symsum.const_value b) in
             let f = Symsum.floor_ a q in
+            (* X13: a quotient that one value holds over the whole region is that value (the
+               affine evaluator's rule for a constant quotient): (3m + i) % 2026 is 3m + i
+               before the remainder wraps, and a sum over i of it then has a closed form *)
+            let f = if Symsum.is_const f || not !floor_constant then f else
+              (match sinterval line bounds a with
+               | lo, hi when Z.equal (Z.fdiv (q_floor lo) q) (Z.fdiv (q_floor hi) q) ->
+                 Symsum.of_z (Z.fdiv (q_floor lo) q)
+               | _ -> f
+               | exception (Error _ | Split_loop _ | Residue_split _ | Symsum.Unsupported _ | Not_found) -> f) in
             if op='/' then f else Symsum.sub a (Symsum.scale (Q.of_bigint q) f)
         | '^' when Symsum.is_const b && Z.equal (Q.den (Symsum.const_value b)) Z.one ->
             Symsum.pow a (zint line "exponent" (Q.num (Symsum.const_value b)))
@@ -1275,7 +1330,7 @@ let qvalue_z line env bounds expected text =
      Partition that loop exactly, as for truncated-subtraction sign changes. *)
   (match a.terms with
    | [v,_] -> (match List.assoc_opt v bounds with
-       | Some (l,h) when l<h -> raise (Split_loop (v, l+(h-l)/2+1))
+       | Some (l,h) when l<h -> raise (split_request "time-affine" v (l+(h-l)/2+1))
        | _ -> ())
    | _ -> ());
   if a.terms<>[] then fail line "NONUNIFORM_LOOP" (Printf.sprintf
@@ -1507,6 +1562,10 @@ let parse path =
     fail 0 "WITNESS" ("witness must bind exactly the parameters; missing: "^
       String.concat ", " (List.filter(fun k->not(List.mem k supplied)) declared)^
       "; unexpected: "^String.concat ", " (List.filter(fun k->not(List.mem k declared)) supplied));
+  (* the listing's statements, for FORMALRV_VM_PROGRESS_EVERY's coverage *)
+  (if Vm_progress.on then
+     let rec count (ns:node list) = List.fold_left (fun a (n:node) -> a + 1 + count n.children) 0 ns in
+     Vm_progress.set_statements (List.fold_left (fun a (_,(g:gadget)) -> a + count g.body) (count body) !gadgets));
   {machine;specs= !specs;env= !env;gadgets= !gadgets;body;widths;data;path;mraw= !mraw;round_bodies= !round_bodies;mmode= !mmode;mround= !mround;interfaces= !interfaces}
 
 (* Formals of [g] that occur only inside table brackets (every enclosing bracket is a table
@@ -1600,10 +1659,12 @@ let write_diag () = match Sys.getenv_opt "FORMALRV_VM_DIAG" with
     let o = open_out path in
     Printf.fprintf o "at line %d cpu %.1f\n" !diag_line (Sys.time ());
     Printf.fprintf o "active %s\n" (String.concat " > " (List.rev !diag_active));
-    (* the 400 largest of each table; the uses of the abstract-case rule are written whatever their
-       rank, so that a file without such a line says the rule was not taken *)
+    (* the 400 largest of each table; the uses of the abstract-case rule and the trip-by-trip
+       fallbacks are written whatever their rank, so that a file without such a line says the rule
+       was not taken *)
     let dump label t = Hashtbl.fold (fun k n acc -> (n,k)::acc) t [] |> List.sort compare |> List.rev
-      |> List.iteri (fun i (n,k) -> if i < 400 || starts "abstract-case " k then Printf.fprintf o "%s %d %s\n" label n k) in
+      |> List.iteri (fun i (n,k) -> if i < 400 || starts "abstract-case " k || starts "step-trips " k
+        then Printf.fprintf o "%s %d %s\n" label n k) in
     dump "walks" diag_walks; dump "partitions" diag_partitions; dump "cpu_ms" diag_cpu; dump "probe" probe_sites; close_out o
 let () = at_exit write_diag
 let () =
@@ -3043,7 +3104,7 @@ let repeat_record_check line bounds symbol first count period width origin ports
                "a loop trip reads a record bit at %s ns (first-trip clock) that a later trip may still be producing (period %s ns); the loop has more than 4096 trips and is not partitioned"
                (Z.to_string tr) (Z.to_string period));
              diag_bump diag_partitions (Printf.sprintf "record-later-trip line %d" line);
-             raise (Split_loop (symbol,first+count/2))))))producers)reads in
+             raise (split_request "record-later-trip" symbol (first+count/2))))))producers)reads in
    check ports.rreads (ports.rwrites @ ports.rdecodes);
    check ports.rraw ports.rwrites;
    later ports.rreads (ports.rwrites @ ports.rdecodes);
@@ -3781,7 +3842,7 @@ let pf_repeat_opc ?every line symbol count (child:summary) =
          "a loop trip reads record bits that a later trip has written again by then, or may have (period %s ns); the loop has more than 4096 trips and is not partitioned"
          (Z.to_string period));
        diag_bump diag_partitions (Printf.sprintf "record-order line %d" line);
-       raise (Split_loop (symbol,first+count/2)));
+       raise (split_request "record-order" symbol (first+count/2)));
      if Z.sign m>0 then a.(pf_rewritten)<-Z.add a.(pf_rewritten) m
    | None -> ());
   a
@@ -4112,6 +4173,8 @@ let cm_alternatives line (ss:summary list) (s:summary) =
     cimp=merge_sites line (List.concat_map (fun (x:summary)->x.cimp) ss)}
 (* Exclusive alternatives, exactly one of which runs (the residue classes of a loop body, like a
    case's arms): envelope of spans, maxima of peaks and services, union of ports and obligations. *)
+(* X15's switch (FORMALRV_VM_NO_MERGE_EXACT=1: merged alternatives have no exact span) *)
+let merge_exact = ref (Sys.getenv_opt "FORMALRV_VM_NO_MERGE_EXACT" <> Some "1")
 let merge_exclusive line (ss:summary list) =
   List.iter (fun s -> if s.retained<>0 || s.ports.returned<>[] || s.ports.consumed<>[] then
     fail line "CASE_RETURNS_STORAGE" "a residue class transfers storage; alternatives must close their own allocations") ss;
@@ -4125,6 +4188,13 @@ let merge_exclusive line (ss:summary list) =
     rreads=merge (fun s->s.ports.rreads);rraw=merge (fun s->s.ports.rraw);
     rwrites=merge (fun s->s.ports.rwrites);rdecodes=merge (fun s->s.ports.rdecodes);
     pf=pf_join (List.map (fun s->(s.ports.pf,s.ports.rwrites)) ss)} in
+  (* X15: one alternative runs on a trip; where every alternative starts at one time and has one
+     exact span (residue classes whose walks differ only in which register they select), that
+     span is each trip's, exactly.  Otherwise the merged span is its largest, a number. *)
+  let exact=match ss with
+    | (s0:summary) :: rest when !merge_exact && s0.exact<>None
+        && List.for_all (fun (s:summary) -> Z.equal s.start s0.start && s.exact=s0.exact) rest -> s0.exact
+    | _ -> None in
   cm_alternatives line ss {(List.hd ss) with start;finish;
     (* design T: one class runs on a trip; the largest of the classes' tails at each time of the
        body's clock (the classes are frames of one body, in one clock) *)
@@ -4134,11 +4204,18 @@ let merge_exclusive line (ss:summary list) =
     services=Array.init (Array.length (List.hd ss).services) (fun i -> List.fold_left (fun a s -> max a s.services.(i)) 0 ss);
     ops=zmax (fun s->s.ops);bvol=zmax (fun s->s.bvol);qvol=zmax (fun s->s.qvol);qbvol=zmax (fun s->s.qbvol);opc=Array.init nopc (fun i->zmax (fun s->s.opc.(i)));calls=zmax (fun s->s.calls);loops=zmax (fun s->s.loops);compressed=true;
     ports;obligations=compact_obligations (merge (fun s->s.obligations));
-    reach=List.fold_left (fun a (s:summary) -> reach_union a s.reach) 0 ss;exact=None;select=None;
+    reach=List.fold_left (fun a (s:summary) -> reach_union a s.reach) 0 ss;exact;select=None;
     envelope=envelope_max (List.map (fun s->s.envelope) ss);busy=busy_hull (List.map (fun s->s.busy) ss)}
 let zero ()=Array.make 6 0
 let empty={start=Z.zero;finish=Z.zero;peak=0;minimum=0;retained=0;services=Array.make 6 0;ops=Z.zero;bvol=Z.zero;qvol=Z.zero;qbvol=Z.zero;opc=Array.make nopc Z.zero;cpk=cm_zero;cpt=cm_zero;ctail=Z.zero;cexp=[];cimp=[];calls=Z.zero;loops=Z.zero;compressed=false;ports=no_ports;obligations=[];reach=0;exact=None;select=None;envelope=[];busy=None;tail=None}
 let validate_resources=ref true
+(* The most trips of a step loop walked one by one (per_trip) when only its step sum has no
+   closed form (a table read at a table-valued index).  A loop of more trips has its body walked
+   once and its steps summed trip by trip: its horizon is the same exact number, and the walk of
+   each trip, which keeps every trip's records in the enclosing frame until that frame ends, is
+   not made (Jacinto2026's exponent-window loop: 605 trips of a multiplication each, 93 GB and no
+   verdict after 18 hours; Zhou2025's: 1009). *)
+let step_walk_trips = 64
 let structure_limit = match Sys.getenv_opt "FORMALRV_VM_STRUCTURE_LIMIT" with
   | Some n -> (try int_of_string n with Failure _ -> 2000000) | None -> 2000000
 let seen_nodes=ref 0 and cache_hits=ref 0 and serial=ref 0
@@ -5474,7 +5551,8 @@ let interpret source =
   let pending=Hashtbl.create 8 and saved_sink= !obligation_sink and saved_loops= !pf_loops in
   obligation_sink:=pending;
   Fun.protect ~finally:(fun () -> obligation_sink:=saved_sink; pf_loops:=saved_loops)
-    (fun () -> walk_frame pending stack env bounds nodes)
+    (fun () -> Vm_progress.gadget (match stack with (name,_,_)::_ -> name | [] -> "program")
+       (fun () -> walk_frame pending stack env bounds nodes))
  and walk_frame pending stack env bounds nodes =
   let events=ref [] and finish=ref Z.zero and ops=ref Z.zero and calls=ref Z.zero and loops=ref Z.zero and compressed=ref false and frames=ref [] and recs=ref [] in
   let reached=ref 0 in
@@ -5545,7 +5623,11 @@ let interpret source =
       if Q.sign lo>=0 || domain_nonnegative line bounds gap then (
         bases:=(Symsum.add start_p dur_p, Z.add time dur_hi) :: !bases; inexact:=false;
         first_moved:=Some (match !first_moved with Some t -> Z.min t time | None -> time))
-      else inexact:=true) in
+      else (
+        if probe_on then probe_bump (Printf.sprintf "inexact end line %d: gap down to %s (laid end before %s, start %s, duration %s)"
+          line (Q.to_string lo) (Z.to_string before) (Z.to_string time)
+          (let d=Symsum.to_string dur_p in if String.length d>160 then String.sub d 0 160^"..." else d));
+        inexact:=true)) in
   let event ?(blocks=0) ?(q=0) ?(qb=0) ?(cx=cm_zero) at memory services line =
     events:={at;memory;services;line;blocks;q;qb}::!events;
     if !cm_on then (
@@ -5715,12 +5797,12 @@ let interpret source =
       let over=match List.assoc_opt s.reg !widths_now with Some w -> Z.gt extent w | None -> false in
       if Z.sign lo<0 || over then fail line "REGISTER_BOUNDS" (s.reg^" operand exceeds program register bound")))ranges;
     ranges in
-  List.iter(fun (node:node)->
+  Vm_progress.iter (match nodes with (n:node)::_ -> Printf.sprintf "@%d" n.line | [] -> "@") ~line:(fun (n:node) -> n.line) (fun (node:node)->
     incr statements;
     incr seen_nodes;
     if !seen_nodes>structure_limit then fail node.line "STRUCTURE_LIMIT" (Printf.sprintf "more than %d distinct summary nodes" structure_limit);
     diag_line:=node.line;
-    if !seen_nodes land 1023=0 then !diag_tick ();
+    if !seen_nodes land 1023=0 then (!diag_tick (); Vm_progress.phase := ""; Vm_progress.tick ());
     if !seen_nodes land 1023=0 then (match time_limit with
       | Some l when Sys.time () > l -> raise (Time_limit (node.line, Printf.sprintf "more than %.0f cpu seconds" l))
       | _ -> ());
@@ -6167,6 +6249,7 @@ let interpret source =
         let region_count=ref 0 and last_all=last and first_all=first in
         Hashtbl.replace residue_capable symbol ();
         let rec region ?(modulus=1) a b lo_p hi_p offset =
+        Vm_progress.region ~before:(a-first_all) ~width:(b-a);
         let saved_actions= !actions in
         try
         let first=a and last=b-1 and count=b-a in
@@ -6206,15 +6289,23 @@ let interpret source =
 %!" line (Symsum.to_string s_p) (Symsum.to_string width_p) (child.exact<>None);
            if Q.sign slack_lo<0 && not (domain_nonnegative line inner (Symsum.sub s_p width_p)) then fail line "STEP_FIT"
              (Printf.sprintf "a trip may run longer than its declared step (slack down to %s ns)" (Q.to_string slack_lo)));
-        let horizon_p=try Symsum.sum symbol lo_p hi_p s_p with Symsum.Unsupported m->
+        (* Proto F7's prefix sum tables only where the trips are not walked one by one anyway: a
+           loop of at most [step_walk_trips] trips with numeric bounds keeps the exact walk of
+           each trip when its step sum has no other closed form *)
+        let walks_trips=match sconstant line "region lower bound" lo_p, sconstant line "region upper bound" hi_p with
+          | Some lv, Some hv -> Z.sign offset=0 && b>last_all && Z.leq (Z.sub hv lv) (Z.of_int step_walk_trips)
+          | _ -> false in
+        let range=if walks_trips then None else Some (sum_range line bounds) in
+        let horizon_p=try Symsum.sum ?range symbol lo_p hi_p s_p with Symsum.Unsupported m->
           (* Proto F4: no closed form (a table read at a table-valued index); with numeric region
              bounds and a step that mentions no other symbol, the exact sum of the steps, trip by
              trip (at most 10^6 trips). *)
           (match sconstant line "region lower bound" lo_p, sconstant line "region upper bound" hi_p with
            | Some lv, Some hv when Z.leq (Z.sub hv lv) (Z.of_int 1_000_000)
-               && (Z.sign offset<>0 || b<=last_all || Z.gt (Z.sub hv lv) (Z.of_int 4096)) ->
-             (* only for a region of a split loop, or where the exact per-trip walk (at most 4096
-                trips) is not available: otherwise per_trip, which is exact trip by trip, is kept *)
+               && (Z.sign offset<>0 || b<=last_all || Z.gt (Z.sub hv lv) (Z.of_int step_walk_trips)) ->
+             (* for a region of a split loop, or a loop of more than [step_walk_trips] trips: the body
+                walked once, the steps summed trip by trip.  Otherwise per_trip, which walks each trip
+                exactly, is kept. *)
              (try
                let total=ref Q.zero and v=ref lv in
                while Z.lt !v hv do
@@ -6224,14 +6315,40 @@ let interpret source =
                done;
                diag_bump diag_partitions (Printf.sprintf "step-sum-terms line %d" line);
                Symsum.const !total
-             with Symsum.Unsupported _ | Not_found -> fail line "NONUNIFORM_LOOP" ("step sum: "^m))
-           | _ -> fail line "NONUNIFORM_LOOP" ("step sum: "^m)) in
+             with Symsum.Unsupported _ | Not_found as e ->
+               if probe_on then probe_bump (Printf.sprintf "step-sum-terms refused line %d: %s (step mentions %s)" line
+                 (match e with Symsum.Unsupported u -> u | _ -> "another symbol")
+                 (String.concat "," (List.filter (fun x -> x<>symbol) (poly_symbols [] s_p))));
+               fail line "NONUNIFORM_LOOP" ("step sum: "^m))
+           | l, h ->
+             if probe_on then probe_bump (Printf.sprintf "step-sum-terms not taken line %d: bounds %s..%s offset %s b %d last %d"
+               line (match l with Some z -> Z.to_string z | None -> "?") (match h with Some z -> Z.to_string z | None -> "?")
+               (Z.to_string offset) b last_all);
+             (* X9: bounds that are not numbers because they move with an enclosing loop's index
+                (a trip count min(x, 31) of a window index, for example): the refusal names that
+                index, so its loop partitions its region (the halving rule for a refusal that
+                varies with its index) down to regions where these bounds are numbers, instead of
+                walking all its trips one by one. *)
+             let moving=List.sort_uniq compare (List.filter (fun x -> Hashtbl.mem loop_ranges x)
+               (poly_symbols (poly_symbols [] lo_p) hi_p)) in
+             if (l=None || h=None) && moving<>[] then
+               fail line "NONUNIFORM_LOOP" (Printf.sprintf "step sum: %s; a bound of this loop varies with a loop index [%s]"
+                 m (String.concat "," moving))
+             else fail line "NONUNIFORM_LOOP" ("step sum: "^m)) in
         let _,horizon_hi=sinterval line bounds horizon_p in
         let horizon=q_ceil horizon_hi in
         if Z.sign offset<>0 || b<=last_all then (
           (* A region of a split loop: the next region starts after exactly this sum. *)
-          if sconstant line "region horizon" horizon_p=None then
-            fail line "NONUNIFORM_LOOP" "a step loop region's horizon is not a number");
+          if sconstant line "region horizon" horizon_p=None then (
+            if probe_on then probe_bump (Printf.sprintf "region horizon line %d [%d,%d) mentions %s; step mentions %s" line a b
+              (String.concat "," (poly_symbols [] horizon_p)) (String.concat "," (poly_symbols [] s_p)));
+            (* X9: a horizon that moves with an enclosing loop's index names it, so that loop
+               partitions its region down to where this region's horizon is a number *)
+            let moving=List.sort_uniq compare (List.filter (fun x -> x<>symbol && Hashtbl.mem loop_ranges x)
+              (poly_symbols [] horizon_p)) in
+            if moving<>[] then fail line "NONUNIFORM_LOOP" (Printf.sprintf
+              "a step loop region's horizon is not a number; it varies with a loop index [%s]" (String.concat "," moving))
+            else fail line "NONUNIFORM_LOOP" "a step loop region's horizon is not a number"));
         if child.retained<>0 && not (Symsum.is_const count_p) then
           fail line "LOOP" "a step loop whose trip count varies cannot retain storage";
         if Hashtbl.mem envelope_trip_lines line && (child.retained<>0 || child.ports.returned<>[] || child.ports.consumed<>[]) then
@@ -6268,7 +6385,21 @@ let interpret source =
              Hashtbl.replace no_residue symbol ();
              diag_bump diag_partitions (Printf.sprintf "step-residue-fallback line %d %s: %s" line code
                (if String.length reason>90 then String.sub reason 0 90 else reason));
-             region a b lo_p hi_p offset)
+             region a b lo_p hi_p offset
+           | Split_loop(v,pivot) when v<>symbol && residue_owner v=symbol && numeric && a<pivot && pivot<b
+               && !region_count<256 ->
+             (* A range split asked of one residue class, as for the `every` loop: a class symbol
+                stands for the index itself, so the pivot is a trip of this loop. The region is cut
+                there for every class and each part is walked again from the plain index (where it
+                asks for its classes again), the second placed after exactly the sum of the steps
+                of the first. An exact partition of the trips; nothing of the abandoned class walk
+                is kept. *)
+             actions:=saved_actions;restore ();
+             incr region_count;
+             diag_bump diag_partitions (Printf.sprintf "step-residue-range-split line %d" line);
+             let h1=region a pivot (Symsum.of_int a) (Symsum.of_int pivot) offset in
+             let h2=region pivot b (Symsum.of_int pivot) (Symsum.of_int b) (Z.add offset h1) in
+             Z.add h1 h2)
         | Split_loop(v,pivot) when v=symbol && numeric && a<pivot && pivot<b && !region_count<256 ->
           actions:=saved_actions;
           incr region_count;
@@ -6277,13 +6408,15 @@ let interpret source =
           let h2=region pivot b (Symsum.of_int pivot) (Symsum.of_int b) (Z.add offset h1) in
           Z.add h1 h2
         | Error(code,_,_) when numeric && b-a>1 && !region_count<256 && List.mem code
-            ["SSA_REALLOCATION";"DOUBLE_ALLOCATION";"USE_AFTER_RELEASE";"SYMBOLIC_OWNERSHIP"] ->
+            ["SSA_REALLOCATION";"DOUBLE_ALLOCATION";"USE_AFTER_RELEASE";"SYMBOLIC_OWNERSHIP";"STEP_FIT"] ->
           (* Proto F6: an ownership refusal of a region walked symbolically in this index (a count
              read from a table at the index, for example, is taken at its maximum over the region):
              halve the region, as for a partition request. Each half is walked again with every
              check and placed after exactly the sum of the steps before it; single trips are walked
              with the index's number, where a real conflict is refused again. Past the region
-             budget the refusal reaches the per-trip fallback below. *)
+             budget the refusal reaches the per-trip fallback below.  X10: the same for a step
+             fit, of this loop or of a loop inside it, decided over the region (a trip width that
+             is not exact is taken at its maximum over the region, its step at its minimum). *)
           actions:=saved_actions;
           incr region_count;
           diag_bump diag_partitions (Printf.sprintf "step-halve-ownership line %d %s" line code);
@@ -6309,7 +6442,7 @@ let interpret source =
           let h2=region middle b (Symsum.of_int middle) (Symsum.of_int b) (Z.add offset h1) in
           Z.add h1 h2 in
         split_used:=(fun () -> !region_count>0);
-        ignore (region first (last+1) lo_p hi_p Z.zero) end)
+        ignore (Vm_progress.range ("for "^symbol) (last+1-first) (fun () -> region first (last+1) lo_p hi_p Z.zero)) end)
       with
       | Error("NONUNIFORM_LOOP",reason,_) as request when starts nonaffine_prefix reason &&
           List.exists is_param (String.split_on_char ','
@@ -6420,6 +6553,7 @@ let interpret source =
           residue_ends:=List.map (fun (rho,(s:summary)) -> rho,s.finish) arms;
           merge_exclusive line (List.map snd arms) in
         let rec region ?(modulus=1) first last =
+          Vm_progress.region ~before:(first-lo) ~width:(last-first);
           time_check line "loop region";
           incr partitions; if !partitions>max 256 (2*(hi-lo)+1) then fail line "PARTITION_LIMIT" "more symbolic loop regions than an exact partition of this loop";
           let count=last-first in
@@ -6581,7 +6715,7 @@ let interpret source =
             diag_bump diag_partitions (Printf.sprintf "small-split line %d" line);
             actions:=saved_actions;
             let middle=first+count/2 in region first middle;region middle last
-        in region lo hi;
+        in Vm_progress.range ("for "^symbol) (hi-lo) (fun () -> region lo hi);
         (* A [0,1] count (the `optional` rule) was charged at its maximum before this rule, unreported. *)
         (match trip_range with
          | Some (l,h) when optional=None -> charge line "loop trip count" charged (Z.of_int (max 0 (l-lo))) (Z.of_int (h-lo))

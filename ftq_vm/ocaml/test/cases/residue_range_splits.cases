@@ -35,6 +35,18 @@ listing l3
 |   for 0 <= m < 16 every 100 ns:
 |     @0 ns call touch(m%3, m/3)
 
+listing l4
+| machine { qubits: 32 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| gadget touch[data: 32, ancilla: 0, c: 0, syndrome: 0](x, y) spans 100 ns:
+|   @0 ns H data[x + 8*y]
+| spec program:
+|   resource { qubits: 32 total, runtime: 63630 ns }
+| program[data: 32, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= m < 606 step 100 + 10*(m%2) ns:
+|     @0 ns call touch(m%2, (51804 + 5*m)/1480 - 35)
+
 case range_split_inside_a_residue_class
   of l1
   note the index enters as m%2 and through a quotient that changes at trips 296 and 592: classes mod 2, then ranges inside a class; the same figures as the 606 statements written out
@@ -61,3 +73,20 @@ case range_split_inside_a_residue_class.period_three.forty_trips
   line 7 |   resource { qubits: 64 total, runtime: 4000 ns }
   line 9 |   for 0 <= m < 40 every 100 ns:
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=64 dynamic_instruction_count=40 services=1,0,0,0,0,0 no-findings
+
+case range_split_inside_a_residue_class.step_loop
+  of l4
+  note l1 as a loop with a declared step: the split asked of a class cuts the loop's range for every class (each part placed after the sum of the steps before it), not the 606 trips one by one
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=63630 peak_qubits_upper_bound=32 dynamic_instruction_count=606 services=1,0,0,0,0,0 no-findings summary_nodes_visited<=20
+
+case range_split_inside_a_residue_class.step_loop.last_part_out_of_bounds
+  of l4
+  line 5 |   @0 ns H data[x + 16*y]
+  note from trip 592 on the operand is data[32] or data[33]: refused in the last part as trip by trip
+  expect status=ERROR code=REGISTER_BOUNDS line=5
+
+case range_split_inside_a_residue_class.step_loop.last_part_short_step
+  of l4
+  line 9 |   for 0 <= m < 606 step 100 + 10*(m%2) - 20*((51804 + 5*m)/1480 - 36 + 1 - ((51804 + 5*m)/1480 - 36)) ns:
+  note from trip 592 on the step is 20 ns shorter than the trip: refused as trip by trip
+  expect status=ERROR code=STEP_FIT line=9
