@@ -40,6 +40,13 @@ Appendix A. It omits services the publication does not fix. Production lowering 
 it until those services are explicitly supplied. In particular, omitted fields are not zero,
 infinite capacity, or defaults borrowed from GE2021.
 
+By user decision of 19 October 2026, values the paper does not fix are now chosen
+by us and kept separately in [Assumed](Assumed/README.md): a complete parameter point
+(`cm = 44`, `nA = 2048`, `ehL = 1024` from the later QDK sample, derived values, tight
+register bases) and a complete machine (the paper's fields plus nine chosen services).
+This file and `paper_ns_e4.machine` stay public-only; results at the assumed point are
+labeled as such.
+
 The nine omitted mandatory machine fields are recorded explicitly in
 `PaperPoint.json`. The existing compiler and VM require concrete machine
 quantities: VM `--inputs` does not bind missing machine services. Also,
