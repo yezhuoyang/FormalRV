@@ -68,6 +68,35 @@ theorem oneLab_congr {ν' : Nat → Bool} (h : ∀ q, q < n → ν q = ν' q) :
   · exact h _ (by omega)
   · rfl
 
+/-- a second write of the register replaces the first -/
+theorem oneLab_oneLab {ν' : Nat → Bool} : oneLab uB n (oneLab uB n F ν) ν' = oneLab uB n F ν' := by
+  funext w
+  simp only [oneLab]
+  split_ifs <;> rfl
+
+/-- the register's word -/
+theorem bitWord_oneLab : FormalRV.QParamSpec.BasisRail.bitWord (fun i ↦ oneLab uB n F ν (uB + i)) n =
+    FormalRV.QParamSpec.BasisRail.bitWord ν n :=
+  FormalRV.QParamSpec.Hoare.bitWord_congr _ _ n (fun _ hj ↦ oneLab_in hj)
+
+/-- writing a label's own register word changes nothing -/
+theorem oneLab_bits_self :
+    oneLab uB n F (FormalRV.QParamSpec.BasisRail.bitWord (fun j ↦ F (uB + j)) n).testBit = F := by
+  funext w
+  unfold oneLab
+  split_ifs with h
+  · rw [FormalRV.QParamSpec.BasisRail.testBit_bitWord _ _ _ (by omega)]
+    congr 1; omega
+  · rfl
+
+/-- a register written as a number reads it modulo `2^n` -/
+theorem oneLab_testBit_mod {x x' : Nat} (h : x % 2 ^ n = x' % 2 ^ n) :
+    oneLab uB n F x.testBit = oneLab uB n F x'.testBit :=
+  oneLab_congr (fun q hq ↦ by
+    have e : ∀ y : Nat, y.testBit q = (y % 2 ^ n).testBit q := fun y ↦ by
+      rw [Nat.testBit_mod_two_pow]; simp [hq]
+    rw [e x, e x', h])
+
 end Register
 
 /-! ## The encoding -/

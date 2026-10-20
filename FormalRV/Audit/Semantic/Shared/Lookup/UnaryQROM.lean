@@ -83,6 +83,12 @@ theorem addrOf_congr {F F' : Nat → Bool} : ∀ d, (∀ i, i < d → F (aw i) =
       simp only [addrOf]
       rw [addrOf_congr d (fun i hi ↦ h i (by omega)), h d (by omega)]
 
+/-- an address is the word its wires hold -/
+theorem addrOf_eq_bitWord (F : Nat → Bool) : ∀ d,
+    addrOf aw F d = FormalRV.QParamSpec.BasisRail.bitWord (fun i ↦ F (aw i)) d
+  | 0 => rfl
+  | d + 1 => by rw [addrOf, FormalRV.QParamSpec.BasisRail.bitWord_succ, addrOf_eq_bitWord F d]
+
 theorem addrOf_wire_congr {aw' : Nat → Nat} {F : Nat → Bool} : ∀ d,
     (∀ i, i < d → F (aw i) = F (aw' i)) → addrOf aw F d = addrOf aw' F d
   | 0, _ => rfl
