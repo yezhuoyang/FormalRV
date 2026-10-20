@@ -514,6 +514,28 @@ production retry from `cbe4f3fe`, which lacked this change, was stopped by the
 assistant after 20 minutes so the retry could start from this commit; it is not
 a compiler result. Completion remains **37.5% (3/8), change 0 percentage points**.
 
+### Production retry with every program-body operand: silent after allocation (19 October 2026)
+
+`PinnacleOwnArmBanked254` runs the unchanged handoff command on the `10aa153a`
+driver `bc11d883ca1e919d2df9d9033d3fb65ff1325f481e88c303b513db024823c678`
+(unchanged after the run; launch tree clean) with 14,400-second / 6-GiB caps.
+It reaches the **wall cap** (14,400.80 seconds, 13,866.42 sampled CPU seconds,
+5,420,318,720 bytes peak private memory). This is a cap event, not a compiler
+refusal; there is no QEC, System or VM output.
+
+No operand refusal is reported any more. Clone families take 1,202.95 CPU
+seconds, call-site facts 2,239.13, final placement 783.30 and gadget selection
+2,440.91; the retention retry reuses the selection, and resolution plus
+allocation of every gadget completes in 13.66 CPU seconds. Seven gadgets never
+allocate in that fixpoint (`cxCascade`, `mxDescending`, `mzDescending`,
+`pnPhase`, `pnVentApply`, `powerProduct`, `powerProductRelease`; 7 to 9 attempts
+each); their clone-by-value copies do. The remaining ~7,200 CPU seconds pass
+with no profile line: the refusal diagnosis, the settling of refusal reasons
+(up to one round per gadget), the program body's lowering and assembly were not
+profiled stages. `53c4092a` makes each of them a stage and names every settle
+round, so a short retry can show which one takes the time. Completion remains
+**37.5% (3/8), change 0 percentage points**.
+
 ### Historical production run after exact floor constants (19 October 2026)
 
 The whole-source banked compiler launched from **`69ad040a`**, using the

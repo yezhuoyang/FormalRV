@@ -233,6 +233,20 @@ let check_siblings n =
       if i<>j && not (hi<=other_lo || other_hi<=lo) then
         failwith "sibling logical allocation bands overlap") bands) bands
 
+(* Under a layout the merge's band comes from Local_plan.measurement_protocol_for_families, which
+   counts blocks before relocation like the single-code protocol: a loop trip's fresh block at
+   local index 0 is not the enclosing block 0 (Beverland2022's PSSPC rotation, 2026-10-19). *)
+let check_families () =
+  let code = Code.of_name "steane" 3 in
+  let width target = idx_eval (fun _ -> 0)
+      (Local_plan.measurement_protocol_for_families ~code_of:(fun _ -> code) ~commuting:true target).parent_width in
+  let block = Code.syndrome_width code in
+  check_count "layout: blocks of two scopes at local index 0" (2 * block) (width [factor 0 (Lit 0);factor 2 (Lit 0)]);
+  check_count "layout: one block named twice in one scope" block (width [factor 1 (Lit 0);factor 1 (Lit 0)]);
+  check_count "layout: two blocks of one scope" (2 * block) (width [factor 1 (Lit 0);factor 1 (Lit 1)]);
+  check_count "layout: data depth is irrelevant" block
+    (width [factor ~family:"LogicData" 0 (Lit 0);factor ~family:"LogicData" 1 (Lit 0)])
+
 let () =
   let env _ = 0 in
   let distinct_scopes = [factor 0 (Lit 0);factor 1 (Lit 0)] in
@@ -259,5 +273,6 @@ let () =
   check_interleaved ();
   List.iter check_siblings [0;1;2;5];
   check_repeated_imports ();
+  check_families ();
   let cases = check_relocation () in
-  Printf.printf "scoped parents: three loop forms, nonzero/empty ranges, nested/interleaved/sibling scopes, repeated imported-port placements and overwrite refusals in both allocators, and %d relocation cases checked\n" cases
+  Printf.printf "scoped parents: three loop forms, nonzero/empty ranges, nested/interleaved/sibling scopes, repeated imported-port placements and overwrite refusals in both allocators, layout merge widths, and %d relocation cases checked\n" cases

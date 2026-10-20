@@ -37,7 +37,9 @@ let measurement_protocol_for_families ~code_of ~commuting target =
     | [Some p] -> Some p
     | _ -> None in
   let per (c:Code.block)=List.length (Code.phase_checks c (Code.parent_phase c phase)) in
-  let _,checks=Qec_families.weighted_slots ~per code_of target in
+  (* Local indices, before relocation, as in [measurement_protocol]: a loop trip's fresh logical
+     ancilla at local index 0 is not the enclosing scope's block 0. *)
+  let _,checks=Qec_families.weighted_slots ~per ~separate_logical_scopes:true code_of target in
   let width=fold(Mul(rounds,checks)) in
   let reserved=match fold checks with Lit _ -> width | _ ->
     Lit(checked_mul (match rounds with Lit n->n|_->assert false)
