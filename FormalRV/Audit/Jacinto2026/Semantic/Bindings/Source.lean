@@ -30,6 +30,13 @@ open CxGenvCongr
 
 prog_env jcGadgets from "FormalRV/Audit/Jacinto2026/Jacinto2026.prog"
 prog_def jcProgram from "FormalRV/Audit/Jacinto2026/Jacinto2026.prog"
+qparmspec_defs jcDefs from "FormalRV/Audit/Jacinto2026/Jacinto2026.prog"
+qparmspec_def jcTop from "FormalRV/Audit/Jacinto2026/Jacinto2026.prog" for "jacinto2026"
+
+/-- Jacinto's top row reads in GE2021's parsed definition environment (`ceilDiv`,
+`geTableValue`, `ehRecoverable`, `ehTail`, …). -/
+theorem jacinto_definitions :
+    jcDefs = FormalRV.Audit.GidneyEkera2021.SemanticProof.geDefs := rfl
 
 /-- The measured Gidney adder's closure, reused from `FormalRV/Examples/MeasAdder`. -/
 def measuredAdderNames : List String :=
@@ -82,6 +89,7 @@ theorem jacinto_new_gadgets :
         && (FormalRV.Examples.MeasAdder.maGadgets.find? (fun d => d.name == name)).isNone) = true :=
   rfl
 
+#verify_clean jacinto_definitions
 #verify_clean jacinto_gadgets_present
 #verify_clean jacinto_measured_adder_environment
 #verify_clean jacinto_measured_adder_elab

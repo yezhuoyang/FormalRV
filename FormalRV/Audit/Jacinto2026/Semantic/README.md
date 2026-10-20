@@ -3,12 +3,12 @@
 [Guide](../README.md) · [Resource findings](../Resource/README.md)
 
 The logical program is Gouzien and Sangouard's windowed modular exponentiation (arXiv:2103.06159,
-Apps. A–D), which the paper costs in App. K. These modules bind the parsed file; they do not prove
-factoring success.
+Apps. A–D), which the paper costs in App. K. These modules bind the parsed file and its top row;
+they do not prove factoring success yet.
 
 | Module | Statement |
 |---|---|
-| [Bindings/Source.lean](Bindings/Source.lean) | `jcGadgets` and `jcProgram` are the parse of [Jacinto2026.prog](../Jacinto2026.prog/sources), accepted by the Lean reader's checks (including the record discipline). Every reused and new gadget resolves (`jacinto_gadgets_present`). The measured Gidney adder's ten members agree with `FormalRV/Examples/MeasAdder`'s parse recursively (`jacinto_measured_adder_environment`), so any body calling only them elaborates identically in both environments (`jacinto_measured_adder_elab`). `hadamards` is GE2021's (`jacinto_hadamards_reused`). The lookup, unlookup, adder wrapper and coset initialiser are new: none is in GE2021's or MeasAdder's table (`jacinto_new_gadgets`). |
+| [Bindings/Source.lean](Bindings/Source.lean) | `jcGadgets` and `jcProgram` are the parse of [Jacinto2026.prog](../Jacinto2026.prog/sources), accepted by the Lean reader's checks (including the record discipline). Every reused and new gadget resolves (`jacinto_gadgets_present`). The measured Gidney adder's ten members agree with `FormalRV/Examples/MeasAdder`'s parse recursively (`jacinto_measured_adder_environment`), so any body calling only them elaborates identically in both environments (`jacinto_measured_adder_elab`). `hadamards` is GE2021's (`jacinto_hadamards_reused`). The lookup, unlookup, adder wrapper and coset initialiser are new: none is in GE2021's or MeasAdder's table (`jacinto_new_gadgets`). The top row `jacinto2026` is `jcTop`, read in GE2021's definition table (`jacinto_definitions`: `jcDefs = geDefs`). |
 
 ## Reuse and its boundary
 
@@ -54,6 +54,23 @@ window's bit count. The system compiler's span check refused the earlier forms: 
 trip whose width is `min(w, remaining bits)`, a loop whose bounds subtract, or the end of a trip's
 first call when the step's remaining terms include truncated subtractions; the operation order is
 the same in every form.
+
+## The success bound the top row states
+
+`jacinto2026`'s outcome clause is GE2021's and Zhou2025's: with the exponent read out
+semi-classically into `c[readBase, readBase + nA + ehL)`, Ekerå–Håstad post-processing recovers
+the order with probability at least `1 − ehTail(ehM, ehL, ehA, ehR0) − 1/2^ehB`. The first term is
+the readout's approximation error, the second the coset representation's deviation. Its `requires`
+adds GE2021's factor-field clauses, the coset tables `KC`/`KCbar` by value and the runway guard
+`4^(ehB+1)·(2·numMults·(numWinMul + 2)) ≤ 2^cm`, under which GE2021's runway bound gives the
+deviation term at one runway piece (`P = 1`, `L = jL`). At `c_pad = 28` the guard admits
+`ehB ≤ 3`, about 0.87 at the noiseless limit; that is a limit of the bound's technique, not a
+statement about the paper's arithmetic. The plan (user decision 2026-10-19: source first, gap
+explicit) is the shared recycled-window argument (`Shared/Readout/Semiclassical/Recycled`), as
+for Zhou2025, with the new gadgets' contracts (the coset initialiser and the windowed
+multiplication, GE2021's runway word map at `P = 1`) as named premises. The `.prog` → `.qppm`
+step stays a named gap: the mapped lowering prints the bound with a vacuous readout factor
+([finding J8](../Resource/README.md#findings)).
 
 Open: the coherent action of the placed adder, the lookup–add–unlookup step and the windowed
 multiplication; the coset approximation error at `c_pad = 28`; the driver's recycled-window
