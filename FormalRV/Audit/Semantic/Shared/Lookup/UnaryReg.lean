@@ -53,6 +53,13 @@ theorem oneLab_upd {q : Nat} (h : q < n) (v : Bool) :
   simp only [oneLab, update]
   split_ifs <;> first | rfl | (exfalso; omega)
 
+/-- a write off the register is a write of the rest label -/
+theorem oneLab_upd_off {w : Nat} (h : w < uB ∨ uB + n ≤ w) (v : Bool) :
+    update (oneLab uB n F ν) w v = oneLab uB n (update F w v) ν := by
+  funext u
+  simp only [oneLab, update]
+  split_ifs <;> first | rfl | (exfalso; omega)
+
 theorem oneLab_congr {ν' : Nat → Bool} (h : ∀ q, q < n → ν q = ν' q) :
     oneLab uB n F ν = oneLab uB n F ν' := by
   funext w

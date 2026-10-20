@@ -8,6 +8,7 @@ import FormalRV.Audit.Jacinto2026.Semantic.Driver.LookupLower
 import FormalRV.Audit.Semantic.Shared.Lookup.FlatQROM
 import FormalRV.Audit.Semantic.Shared.Lookup.PhaseLeaf
 import FormalRV.Audit.Semantic.Shared.Lookup.UnaryReg
+import FormalRV.Audit.Semantic.Shared.Lookup.Unlookup
 
 /-!
 # Build target `FormalRV.Targets.Jacinto2026`
