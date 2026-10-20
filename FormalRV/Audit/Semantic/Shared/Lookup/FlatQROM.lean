@@ -366,8 +366,178 @@ theorem flat_eq_split (cb : Nat) (ρ : DensityMat dim) :
 
 end Flat
 
+/-! ### The level-grouped records -/
+
+section FlatRecords
+
+variable (recOf : Nat → Nat → Nat → Nat)
+
+/-- a subtree's records are those of its nodes `(k, base + j 2^(k+1))` (records placed by level
+and base only) -/
+theorem mem_recsOf_flat (hcb : ∀ k b c c', recOf k b c = recOf k b c') :
+    ∀ d base cb w, w ∈ recsOf recOf d base cb ↔
+      ∃ k j, k < d ∧ j < 2 ^ (d - 1 - k) ∧ w = recOf k (base + j * 2 ^ (k + 1)) 0
+  | 0, base, cb, w => by simp [recsOf]
+  | d + 1, base, cb, w => by
+      rw [recsOf, List.mem_append, List.mem_append, mem_recsOf_flat hcb d (base + 2 ^ d) cb w,
+        mem_recsOf_flat hcb d base (cb + 2 ^ d - 1) w, List.mem_singleton]
+      constructor
+      · rintro ((⟨k, j, hk, hj, rfl⟩ | ⟨k, j, hk, hj, rfl⟩) | rfl)
+        · refine ⟨k, j + 2 ^ (d - 1 - k), by omega, ?_, ?_⟩
+          · rw [show d + 1 - 1 - k = (d - 1 - k) + 1 by omega, pow_succ]; omega
+          · congr 1
+            rw [Nat.add_mul, ← pow_add, show d - 1 - k + (k + 1) = d by omega]
+            omega
+        · refine ⟨k, j, by omega, ?_, rfl⟩
+          have : 2 ^ (d - 1 - k) ≤ 2 ^ (d + 1 - 1 - k) := Nat.pow_le_pow_right (by norm_num) (by omega)
+          omega
+        · exact ⟨d, 0, by omega, by simp, by rw [hcb d base cb 0]; simp⟩
+      · rintro ⟨k, j, hk, hj, rfl⟩
+        by_cases hkd : k = d
+        · subst hkd
+          right
+          have : j = 0 := by simpa using hj
+          subst this
+          simp [hcb k base cb 0]
+        · left
+          by_cases hj2 : j < 2 ^ (d - 1 - k)
+          · right; exact ⟨k, j, by omega, hj2, rfl⟩
+          · left
+            refine ⟨k, j - 2 ^ (d - 1 - k), by omega, ?_, ?_⟩
+            · rw [show d + 1 - 1 - k = (d - 1 - k) + 1 by omega, pow_succ] at hj; omega
+            · congr 1
+              have h1 : 2 ^ (d - 1 - k) * 2 ^ (k + 1) = 2 ^ d := by
+                rw [← pow_add]; congr 1; omega
+              rw [Nat.sub_mul, h1]
+              have : 2 ^ (d - 1 - k) * 2 ^ (k + 1) ≤ j * 2 ^ (k + 1) :=
+                Nat.mul_le_mul_right _ (by omega)
+              omega
+
+/-- a subtree's records are distinct when its nodes' records are -/
+theorem recsOf_nodup_flat (hcb : ∀ k b c c', recOf k b c = recOf k b c') :
+    ∀ d base cb, (∀ k j k' j', k < d → j < 2 ^ (d - 1 - k) → k' < d → j' < 2 ^ (d - 1 - k') →
+      recOf k (base + j * 2 ^ (k + 1)) 0 = recOf k' (base + j' * 2 ^ (k' + 1)) 0 →
+        k = k' ∧ j = j') → (recsOf recOf d base cb).Nodup
+  | 0, _, _, _ => List.nodup_nil
+  | d + 1, base, cb, hinj => by
+      have hup : ∀ k j, k < d → j < 2 ^ (d - 1 - k) →
+          base + 2 ^ d + j * 2 ^ (k + 1) = base + (j + 2 ^ (d - 1 - k)) * 2 ^ (k + 1) ∧
+            j + 2 ^ (d - 1 - k) < 2 ^ (d + 1 - 1 - k) := fun k j hk hj ↦ by
+        constructor
+        · rw [Nat.add_mul, ← pow_add, show d - 1 - k + (k + 1) = d by omega]; omega
+        · rw [show d + 1 - 1 - k = (d - 1 - k) + 1 by omega, pow_succ]; omega
+      have hlo : ∀ k j, k < d → j < 2 ^ (d - 1 - k) → j < 2 ^ (d + 1 - 1 - k) := fun k j hk hj ↦ by
+        have : 2 ^ (d - 1 - k) ≤ 2 ^ (d + 1 - 1 - k) := Nat.pow_le_pow_right (by norm_num) (by omega)
+        omega
+      rw [recsOf, List.nodup_append, List.nodup_append]
+      refine ⟨⟨recsOf_nodup_flat hcb d (base + 2 ^ d) cb (fun k j k' j' hk hj hk' hj' he ↦ ?_),
+        recsOf_nodup_flat hcb d base (cb + 2 ^ d - 1) (fun k j k' j' hk hj hk' hj' he ↦ ?_),
+        fun a ha b hb hab ↦ ?_⟩, List.nodup_singleton _, fun a ha b hb hab ↦ ?_⟩
+      · rw [(hup k j hk hj).1, (hup k' j' hk' hj').1] at he
+        obtain ⟨rfl, h⟩ := hinj _ _ _ _ (by omega) (hup k j hk hj).2 (by omega) (hup k' j' hk' hj').2 he
+        exact ⟨rfl, by omega⟩
+      · exact hinj _ _ _ _ (by omega) (hlo k j hk hj) (by omega) (hlo k' j' hk' hj') he
+      · obtain ⟨k, j, hk, hj, rfl⟩ := (mem_recsOf_flat recOf hcb d _ cb a).mp ha
+        obtain ⟨k', j', hk', hj', rfl⟩ := (mem_recsOf_flat recOf hcb d _ _ b).mp hb
+        rw [(hup k j hk hj).1] at hab
+        obtain ⟨rfl, h⟩ := hinj _ _ _ _ (by omega) (hup k j hk hj).2 (by omega) (hlo k' j' hk' hj') hab
+        omega
+      · rw [List.mem_singleton] at hb
+        subst hb
+        have htop : 0 < 2 ^ (d + 1 - 1 - d) := Nat.two_pow_pos _
+        rcases List.mem_append.mp ha with ha | ha
+        · obtain ⟨k, j, hk, hj, rfl⟩ := (mem_recsOf_flat recOf hcb d _ cb a).mp ha
+          have := hinj _ _ d 0 (by omega) (hup k j hk hj).2 (by omega) htop
+            (by rw [Nat.zero_mul, ← (hup k j hk hj).1]; show _ = recOf d base 0; rw [← hcb d base cb 0]; exact hab)
+          omega
+        · obtain ⟨k, j, hk, hj, rfl⟩ := (mem_recsOf_flat recOf hcb d _ _ a).mp ha
+          have := hinj _ _ d 0 (by omega) (hlo k j hk hj) (by omega) htop
+            (by rw [Nat.zero_mul]; show _ = recOf d base 0; rw [← hcb d base cb 0]; exact hab)
+          omega
+
+/-- ★ the level-grouped layout from `cbR`: level `k`'s `2^(D-k)` records follow the lower levels',
+the record of the subtree closing after step `t` at index `(t+1)/2^(k+1) - 1` -/
+def levelRec (cbR D k t : Nat) : Nat :=
+  cbR + (2 ^ (D + 1) - 2 ^ (D + 1 - k)) + (t + 1) / 2 ^ (k + 1) - 1
+
+theorem levelRec_node {cbR D k j : Nat} (c : Nat) (hk : k ≤ D) (hj : j < 2 ^ (D - k)) :
+    flatRecOf D (levelRec cbR D) k (j * 2 ^ (k + 1)) c =
+      cbR + (2 ^ (D + 1) - 2 ^ (D + 1 - k)) + (2 ^ (D - k) - j - 1) := by
+  unfold flatRecOf levelRec
+  have hP : 2 ^ (D + 1) = 2 ^ (D - k) * 2 ^ (k + 1) := by rw [← pow_add]; congr 1; omega
+  have hlt : j * 2 ^ (k + 1) < 2 ^ (D + 1) := by
+    rw [hP]; exact Nat.mul_lt_mul_of_pos_right hj (Nat.two_pow_pos _)
+  have hX : (2 ^ (D + 1) - j * 2 ^ (k + 1) - 1 + 1) / 2 ^ (k + 1) = 2 ^ (D - k) - j := by
+    rw [show 2 ^ (D + 1) - j * 2 ^ (k + 1) - 1 + 1 = (2 ^ (D - k) - j) * 2 ^ (k + 1) by
+      rw [Nat.sub_mul, ← hP]; omega]
+    exact Nat.mul_div_cancel _ (Nat.two_pow_pos _)
+  rw [hX]
+  omega
+
+theorem levelRec_lt {cbR D k j k' j' : Nat} (hkk : k < k') (hk' : k' ≤ D) (hj : j < 2 ^ (D - k)) :
+    cbR + (2 ^ (D + 1) - 2 ^ (D + 1 - k)) + (2 ^ (D - k) - j - 1) <
+      cbR + (2 ^ (D + 1) - 2 ^ (D + 1 - k')) + (2 ^ (D - k') - j' - 1) := by
+  have h1 : 2 ^ (D + 1 - k') ≤ 2 ^ (D - k) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have h2 : 2 ^ (D + 1 - k) = 2 * 2 ^ (D - k) := by
+    rw [show D + 1 - k = (D - k) + 1 by omega, pow_succ]; ring
+  have h3 : 2 ^ (D + 1 - k) ≤ 2 ^ (D + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have h4 : 2 ^ (D + 1 - k') ≤ 2 ^ (D + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  omega
+
+theorem levelRec_inj {cbR D k j k' j' : Nat} (hk : k ≤ D) (hj : j < 2 ^ (D - k)) (hk' : k' ≤ D)
+    (hj' : j' < 2 ^ (D - k'))
+    (h : cbR + (2 ^ (D + 1) - 2 ^ (D + 1 - k)) + (2 ^ (D - k) - j - 1) =
+      cbR + (2 ^ (D + 1) - 2 ^ (D + 1 - k')) + (2 ^ (D - k') - j' - 1)) : k = k' ∧ j = j' := by
+  rcases lt_trichotomy k k' with hkk | rfl | hkk
+  · have := levelRec_lt (cbR := cbR) (j' := j') hkk hk' hj; omega
+  · exact ⟨rfl, by omega⟩
+  · have := levelRec_lt (cbR := cbR) (j' := j) hkk hk hj'; omega
+
+/-- the whole depth-`D + 1` tree's records in the level-grouped layout are distinct -/
+theorem levelRec_recs_nodup (cbR D cb : Nat) :
+    (recsOf (flatRecOf D (levelRec cbR D)) (D + 1) 0 cb).Nodup :=
+  recsOf_nodup_flat _ (fun _ _ _ _ ↦ rfl) (D + 1) 0 cb (fun k j k' j' hk hj hk' hj' he ↦ by
+    rw [Nat.add_sub_cancel] at hj hj'
+    rw [Nat.zero_add, Nat.zero_add, levelRec_node 0 (by omega) hj,
+      levelRec_node 0 (by omega) hj'] at he
+    exact levelRec_inj (by omega) hj (by omega) hj' he)
+
+/-- ★ **the split lookup's records in the level-grouped layout**: distinct, and in
+`[cbR, cbR + 2^(D+1) - 2)` -/
+theorem levelRec_split (cbR D cb : Nat) :
+    (splitRecs (flatRecOf D (levelRec cbR D)) D cb).Nodup ∧
+      ∀ w ∈ splitRecs (flatRecOf D (levelRec cbR D)) D cb, cbR ≤ w ∧ w < cbR + 2 ^ (D + 1) - 2 := by
+  have hn := levelRec_recs_nodup cbR D cb
+  have hm : ∀ w, w ∈ recsOf (flatRecOf D (levelRec cbR D)) (D + 1) 0 cb ↔
+      w ∈ splitRecs (flatRecOf D (levelRec cbR D)) D cb ∨ w = flatRecOf D (levelRec cbR D) D 0 cb := by
+    intro w
+    rw [recsOf, Nat.zero_add, List.mem_append, List.mem_singleton]
+    rfl
+  rw [recsOf, Nat.zero_add, List.nodup_append] at hn
+  obtain ⟨hs, -, htop⟩ := hn
+  refine ⟨hs, fun w hw ↦ ?_⟩
+  obtain ⟨k, j, hk, hj, rfl⟩ := (mem_recsOf_flat _ (fun _ _ _ _ ↦ rfl) (D + 1) 0 cb _).mp
+    ((hm _).mpr (Or.inl hw))
+  rw [Nat.add_sub_cancel] at hj
+  by_cases hkD : k = D
+  · subst hkD
+    rw [Nat.sub_self, pow_zero] at hj
+    obtain rfl : j = 0 := by omega
+    exact absurd (by simp [flatRecOf]) (htop _ hw (flatRecOf k (levelRec cbR k) k 0 cb) (List.mem_singleton_self _))
+  · rw [Nat.zero_add, levelRec_node 0 (by omega) hj]
+    have h1 : 2 ≤ 2 ^ (D - k) := by
+      calc 2 = 2 ^ 1 := rfl
+        _ ≤ 2 ^ (D - k) := Nat.pow_le_pow_right (by norm_num) (by omega)
+    have h2 : 2 ^ (D + 1 - k) = 2 * 2 ^ (D - k) := by
+      rw [show D + 1 - k = (D - k) + 1 by omega, pow_succ]; ring
+    have h3 : 2 ^ (D + 1 - k) ≤ 2 ^ (D + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+    omega
+
+end FlatRecords
+
 #verify_clean block_atoms
 #verify_clean flat_atoms
 #verify_clean flat_eq_split
+#verify_clean levelRec_split
 
 end FormalRV.Audit.Shared.UnaryQROM
