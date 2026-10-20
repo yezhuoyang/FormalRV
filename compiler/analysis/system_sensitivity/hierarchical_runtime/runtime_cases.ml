@@ -161,6 +161,27 @@ let () =
     ~label:"x" ~durations:[|-1|] ~is_local:(fun _ -> false) [|ev "a" [|0|]|]);
   check "the empty stage takes no time" (path (Longest_path.create `Generate) Layer_walk.Plan_empty=0);
 
+  (* A run too large for one unit walks one loop level at a time: depth 1 gives one
+     unit per row of a table write, depth 2 one per cell. *)
+  let file=Qppm_parse.parse_file (String.concat "\n" [
+    "gadget g(n):";
+    "  for 0 <= l < 3:";
+    "    for 0 <= j < 4:";
+    "      measure Z q[l] Z q[j+10] -> m[4·l+j]";
+    "program[q: 20, c: 1]:";
+    "  g(0) @ id()";
+    ""]) in
+  let units depth =
+    let calls=ref [] in
+    let split=if depth=0 then [] else ["g",depth] in
+    ignore (Qppm_plan.plan ~decompose:["g"] ~split ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] ~timed:[] file
+      ~register:(fun _ (c:Qppm_plan.unit_call) -> calls:=c.arguments :: !calls;
+        [{Layer_walk.tag=Logical_schedule.id_tag;count=Gexpr.Lit 1}]));
+    List.length (List.sort_uniq compare !calls) in
+  check (Printf.sprintf "a run is one unit (got %d)" (units 0)) (units 0=1);
+  check (Printf.sprintf "one loop level walked: a unit per row (got %d)" (units 1)) (units 1=3);
+  check (Printf.sprintf "two loop levels walked: a unit per cell (got %d)" (units 2)) (units 2=12);
+
   (* Written specifications: absent fields, units, limits. *)
   ignore (Runtime_spec.parse_services "services s\ntick 1 ns\nservice a 3 ns\n");
   refuses "missing tick" (fun () -> Runtime_spec.parse_services "services s\nservice a 1 ns\n");

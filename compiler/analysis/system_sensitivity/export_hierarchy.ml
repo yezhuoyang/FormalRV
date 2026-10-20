@@ -882,19 +882,38 @@ let () =
     (* Unit applications a cached plan will walk (loops multiplied out). *)
     let ch=open_in_bin Sys.argv.(3) in
     let (_ : string)=Marshal.from_channel ch in
-    let (_ : Longest_path.snapshot)=Marshal.from_channel ch in
+    let (s : Longest_path.snapshot)=Marshal.from_channel ch in
     let (p : Layer_runtime.planned)=Marshal.from_channel ch in
     close_in ch;
-    let seen=Hashtbl.create 1024 in
+    let label iid = match Hashtbl.find_opt s.s_instances iid with
+      | Some (i : Longest_path.instance) ->
+          let f=Hashtbl.find s.s_forms i.form in Printf.sprintf "%s (%d program wires)" f.label (Array.length i.wires)
+      | None -> "unknown instance" in
+    let rec first (n : Layer_walk.execution_plan) = match n with
+      | Plan_charges ((_,v)::_) -> Some (label (Z.to_int v))
+      | Plan_seq (a,b) | Plan_envelope (a,b) | Plan_parallel (a,b) -> (match first a with None -> first b | x -> x)
+      | Plan_repeat (_,b) | Plan_parallel_repeat (_,b) | Plan_shared (_,b) -> first b
+      | _ -> None in
+    let seen=Hashtbl.create 1024 and loops=ref [] in
     let rec count (n : Layer_walk.execution_plan) : Z.t =
       match n with
       | Plan_empty -> Z.zero
       | Plan_charges cs -> Z.of_int (List.length (List.filter (fun (t,_) -> t=Logical_schedule.id_tag) cs))
       | Plan_seq (a,b) | Plan_envelope (a,b) | Plan_parallel (a,b) -> Z.add (count a) (count b)
-      | Plan_repeat (k,b) | Plan_parallel_repeat (k,b) -> Z.mul k (count b)
+      | Plan_repeat (k,b) | Plan_parallel_repeat (k,b) ->
+          let c=count b in
+          loops:=(Z.mul k c,k,first b) :: !loops;
+          if List.length !loops > 4096 then loops:=List.filteri (fun i _ -> i < 64)
+            (List.sort (fun (a,_,_) (b,_,_) -> Z.compare b a) !loops);
+          Z.mul k c
       | Plan_shared (id,b) -> (match Hashtbl.find_opt seen id with
           | Some c -> c | None -> let c=count b in Hashtbl.add seen id c; c) in
     Printf.printf "unit applications: %s\n" (Z.to_string (count p.p_plan));
+    (* the repeated bodies with the most applications (once per plan node; a node inside a
+       shared call is counted for one visit) *)
+    List.sort (fun (a,_,_) (b,_,_) -> Z.compare b a) !loops
+    |> List.iteri (fun i (v,k,l) -> if i < 20 then Printf.printf "  repeat %s x body = %s, first unit %s\n"
+         (Z.to_string k) (Z.to_string v) (Option.value ~default:"none" l));
     exit 0
   end;
   if Array.length Sys.argv=7 && Sys.argv.(1)="--hrs" then begin

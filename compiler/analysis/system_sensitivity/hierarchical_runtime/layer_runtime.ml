@@ -28,19 +28,28 @@ let id_charge iid = [{Layer_walk.tag=Logical_schedule.id_tag;count=Gexpr.Lit iid
 let durations (contract : Source_events.contract) (events : Source_events.event array) =
   Array.map (fun (e : Source_events.event) -> contract.services.(e.service).ticks) events
 
-(* Plans can fail on a unit too large for one event list: decompose and retry. *)
-let rec with_decomposition ?(decompose=[]) ?(split=[]) attempt =
+(* Plans can fail on a unit too large for one event list: decompose and retry.
+   A run too large walks one more loop level of its owner ([split] holds the
+   depth), up to [max_split]. *)
+let rec with_decomposition ?(decompose=[]) ?(split=[]) ~max_split attempt =
   match attempt ~decompose ~split with
   | r -> r,List.rev decompose
   | exception (Prog_plan.Unit_too_large n | Qppm_plan.Unit_too_large n) when String.contains n '#' ->
       let owner=String.sub n 0 (String.index n '#') in
-      if List.mem owner split then fail ("a loop-free run is too large in "^owner);
-      Printf.eprintf "run %s is larger than one unit; its loops become units\n%!" n;
-      with_decomposition ~decompose ~split:(owner::split) attempt
+      let depth=1+Option.value ~default:0 (List.assoc_opt owner split) in
+      if depth > max_split then fail ("a loop-free run is too large in "^owner);
+      Printf.eprintf "run %s is larger than one unit; %d loop level(s) of %s are walked\n%!" n depth owner;
+      with_decomposition ~decompose ~split:((owner,depth)::List.remove_assoc owner split) ~max_split attempt
   | exception (Prog_plan.Unit_too_large n | Qppm_plan.Unit_too_large n | Logical_schedule.Unit_too_large n)
       when not (List.mem n decompose) ->
       Printf.eprintf "unit %s is larger than one unit; its loops and calls become units\n%!" n;
-      with_decomposition ~decompose:(n::decompose) ~split attempt
+      with_decomposition ~decompose:(n::decompose) ~split ~max_split attempt
+
+(* A decomposition plans again from the start: the units of whole gadgets
+   extracted before stay valid (the same gadget and arguments have the same
+   events); the runs of statements are numbered anew, so they are dropped. *)
+let keep_gadget_units (registered : ('k * 'a, int) Hashtbl.t) ~(is_run : 'k -> bool) =
+  Hashtbl.filter_map_inplace (fun (k,_) v -> if is_run k then None else Some v) registered
 
 let base_name n =
   let cut c n = match String.index_opt n c with Some i -> String.sub n 0 i | None -> n in
@@ -130,9 +139,9 @@ let prog ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~(macros:
     id_charge (Longest_path.translate lp iid call.shift) in
   let timed=List.map fst macros in
   let pl=planned ?cache lp (fun () ->
-    let plan,decomposed=with_decomposition (fun ~decompose ~split ->
-      Hashtbl.reset registered;
-      Prog_plan.plan ~decompose ~split ~on_segments:(fun segs -> extended:={file with fgadgets=file.fgadgets @ segs})
+    let plan,decomposed=with_decomposition ~max_split:1 (fun ~decompose ~split ->
+      keep_gadget_units registered ~is_run:(fun g -> String.contains g '#');
+      Prog_plan.plan ~decompose ~split:(List.map fst split) ~on_segments:(fun segs -> extended:={file with fgadgets=file.fgadgets @ segs})
         ~point ~arrays ~unknown_tables ~timed file ~register) in
     if !uncovered>0 then fail (Printf.sprintf "%d Toffolis outside the timed macros have no service" !uncovered);
     {p_plan=plan.plan;p_extra=["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
@@ -175,8 +184,8 @@ let qppm ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~p
       Hashtbl.add registered k iid; iid in
     id_charge (Longest_path.translate lp iid call.shift) in
   let pl=planned ?cache lp (fun () ->
-    let plan,decomposed=with_decomposition (fun ~decompose ~split ->
-      Hashtbl.reset registered;
+    let plan,decomposed=with_decomposition ~max_split:16 (fun ~decompose ~split ->
+      keep_gadget_units registered ~is_run:(fun g -> String.contains g '#');
       Qppm_plan.plan ~decompose ~split ~on_segments:(fun segs -> extended:={file with gadgets=file.gadgets @ segs})
         ~point ~arrays ~unknown_tables ~timed file ~register) in
     {p_plan=plan.plan;p_extra=["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
@@ -230,6 +239,19 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
   let outside_record=max_int-1 in
   let outside_uses=ref 0 in
   let registered=Hashtbl.create 1024 in
+  (* A unit gadget with calls inside (a lookup and its table writes) is walked
+     through its loops and calls once it is larger than [composite_limit]
+     events: its large callees then depend on fewer arguments than it does
+     (not on the window's address register), so they are extracted once and
+     shared by every window instead of once per window. *)
+  let composite=Hashtbl.create 64 in
+  let rec calls (p : Qec_ast.prog) = match p with
+    | Qec_ast.Call _ -> true
+    | Seq (a,b) -> calls a || calls b
+    | ForRange (_,_,_,b) | Guard (_,b) -> calls b
+    | Skip | Stmt _ -> false in
+  List.iter (fun (g : Qec_ast.gadget) -> if calls g.gbody then Hashtbl.replace composite g.gname ()) file.gadgets;
+  let composite_limit=1_000_000 in
   let register key slots segment =
     let k=(key,slots) in
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
@@ -239,11 +261,12 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
             name,Source_events.qec_extract ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
               ~segment:seg ~unknown_tables ~arrays ~classify file ~gadget:name ~arguments:[]
         | Logical_schedule.Unit_gadget n,None ->
-            n,Source_events.qec_extract ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
+            let event_limit=if Hashtbl.mem composite n then composite_limit else 8_000_000 in
+            n,Source_events.qec_extract ~event_limit ~intern_data:true ~data_names:names ~outside
               ~call_values:slots ~unknown_tables ~arrays ~classify file ~gadget:n ~arguments:[]
         | Logical_schedule.Unit_segment _,None -> fail "segment unit without its statements"
         with Invalid_argument why when why="source events: QEC event limit exceeded"
-            && (match key with Logical_schedule.Unit_gadget n -> not (List.mem n timed) | _ -> false) ->
+            && (match key with Logical_schedule.Unit_gadget _ -> true | _ -> false) ->
           raise (Logical_schedule.Unit_too_large (match key with Logical_schedule.Unit_gadget n -> n | _ -> "segment")) in
       let events=Array.map (fun (e:Source_events.event) ->
         let touches_outside=Array.exists (fun w -> Hashtbl.mem outside w) e.quantum in
@@ -258,8 +281,8 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
       Hashtbl.add registered k iid; iid in
     id_charge iid in
   let pl=planned ?cache lp (fun () ->
-    let plan,decomposed=with_decomposition (fun ~decompose ~split:_ ->
-      Hashtbl.reset registered;
+    let plan,decomposed=with_decomposition ~max_split:0 (fun ~decompose ~split:_ ->
+      keep_gadget_units registered ~is_run:(function Logical_schedule.Unit_segment _ -> true | _ -> false);
       Logical_schedule.qec_program_plan ~decompose ~point ~arrays ~unknown_tables ~timed file ~register) in
     {p_plan=plan.plan;p_extra=["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
       "decomposed",`List (List.map (fun s -> `String s) decomposed);

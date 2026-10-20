@@ -4,8 +4,10 @@
    timed macro inside) is one unit; the other gadgets are walked through their
    loops and calls, and every maximal run of call-free statements in them,
    loops included, is one unit. A unit too large for one checked event list is
-   walked the same way; an owner whose loop units are too large ([split]) has
-   loop-free runs only.
+   walked the same way. An owner whose runs are too large ([split], with a
+   depth k) has its loops down to nesting depth k walked and the runs inside
+   them as units: one loop level at a time, so a row of a table write is one
+   unit rather than each of its cells.
 
    Memo keys hold the values of the expressions that decide a unit's events and
    its wires: data operands, ancilla and outcome indices, loop bounds,
@@ -168,11 +170,12 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
     Hashtbl.iter (fun name (g : gadget) -> if flows name g.gbody then changed:=true) gadgets
   done;
   let segments=ref [] and unit_names=ref SS.empty in
-  let rec convert ~owner ~scope (p : ast) =
+  let rec convert ~owner ~scope ~depth (p : ast) =
     let formal_blocked x = Hashtbl.mem blocked (owner,x) in
     let avail e = available ~scope ~formal_blocked e in
     let rec items acc = function App (a,b) -> items (items acc a) b | Nop -> acc | p -> p::acc in
-    let loose p = SS.is_empty (callees SS.empty p) && not (has_loop p && List.mem owner split) in
+    let walked=Option.value ~default:0 (List.assoc_opt owner split) in
+    let loose p = SS.is_empty (callees SS.empty p) && not (has_loop p && depth < walked) in
     let segment run =
       let body=seq_all run in
       let es,binders=exprs body in
@@ -205,10 +208,10 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
           go (Sequence (acc,structural x)) [] rest
     and structural (p : ast) = match p with
       | ForRange (v,lo,hi,b) | ForRangeH (v,lo,hi,b) ->
-          Loop (v,norm lo,norm hi,par_name v,convert ~owner ~scope:(v::scope) b)
-      | ForRangeDown (v,hi,b) -> Loop_down (v,norm hi,par_name v,convert ~owner ~scope:(v::scope) b)
-      | Ite (c,a,b) -> Choice (c,convert ~owner ~scope a,convert ~owner ~scope b)
-      | Cond (_,b) | CondNot (_,b) -> Envelope (Zero,convert ~owner ~scope b)
+          Loop (v,norm lo,norm hi,par_name v,convert ~owner ~scope:(v::scope) ~depth:(depth+1) b)
+      | ForRangeDown (v,hi,b) -> Loop_down (v,norm hi,par_name v,convert ~owner ~scope:(v::scope) ~depth:(depth+1) b)
+      | Ite (c,a,b) -> Choice (c,convert ~owner ~scope ~depth a,convert ~owner ~scope ~depth b)
+      | Cond (_,b) | CondNot (_,b) -> Envelope (Zero,convert ~owner ~scope ~depth b)
       | Embed (_,_) -> fail ("an embedding around a call is not a unit boundary in "^owner)
       | Call (raw,args,MapId) when ancestor (Prog.callee_of raw) -> Invoke (Prog.callee_of raw,args)
       | Call (raw,args,placement) ->
@@ -245,8 +248,8 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
     go Zero [] (List.rev (items [] p)) in
   let decls=Hashtbl.create 64 in
   Hashtbl.iter (fun name (g : gadget) -> if ancestor name then
-    add_decl decls name g.gparams (convert ~owner:name ~scope:[] g.gbody)) gadgets;
-  let root=convert ~owner:"program" ~scope:[] body in
+    add_decl decls name g.gparams (convert ~owner:name ~scope:[] ~depth:0 g.gbody)) gadgets;
+  let root=convert ~owner:"program" ~scope:[] ~depth:0 body in
   (* Segments and shifted calls are synthetic gadgets the extractor must see
      before the walk evaluates the first unit. *)
   on_segments (List.rev !segments);

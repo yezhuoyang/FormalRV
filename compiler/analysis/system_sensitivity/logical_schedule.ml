@@ -1257,6 +1257,21 @@ let qec_stmt_data_exprs (s : Qec_ast.stmt) =
   | MergeBatch (ts,_) -> List.concat_map target ts
   | _ -> []
 
+(* The variables inside a power (its base or its exponent) of [e]. A variable a
+   unit binds to the relocation base (record-only, frame-local ancilla) must not
+   be one: 2^65536 has no value. *)
+let pow_vars (e : Gexpr.idx) =
+  let rec go under (e : Gexpr.idx) = match e with
+    | Gexpr.Var v -> if under then [v] else []
+    | Lit _ -> []
+    | Pow (a,b) -> go true a @ go true b
+    | Add (a,b) | Sub (a,b) | Mul (a,b) | Div (a,b) | Mod (a,b) -> go under a @ go under b
+    | Arr (_,a) | TableMax (_,a) -> go under a
+    | IfLt (a,b,c,d) -> List.concat_map (go under) [a;b;c;d]
+    | Sum (_,a,b) -> go under a @ go under b
+    | RecBand (a,b,c) -> List.concat_map (go under) [a;b;c] in
+  go false e
+
 let rec qec_prog_data_exprs (p : Qec_ast.prog) = match p with
   | Qec_ast.Skip | Call _ -> []
   | Stmt s -> qec_stmt_data_exprs s
@@ -1298,9 +1313,9 @@ let qec_program_plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:stri
     let b=List.mem name timed || (match Hashtbl.find_opt gadgets name with
       | Some g -> SS.exists has_timed (callees SS.empty g.gbody) | None -> false) in
     Hashtbl.replace contains name b; b in
-  (* A gadget too large for one checked unit is checked through its own loops
-     and calls, like a gadget with a timed macro inside. *)
-  let ancestor name=(has_timed name || List.mem name decompose) && not (List.mem name timed) in
+  (* A gadget too large for one checked unit, a timed macro too, is checked
+     through its own loops and calls, like a gadget with a timed macro inside. *)
+  let ancestor name=(has_timed name && not (List.mem name timed)) || List.mem name decompose in
   (* Unavailable names: program parameters without a value, unavailable
      tables, and (to a fixpoint) formals that receive an unavailable value. *)
   let point_names=List.map fst point in
@@ -1353,7 +1368,8 @@ let qec_program_plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:stri
         !changed in
   Hashtbl.iter (fun name (g:gadget) ->
     List.iter (fun v -> Hashtbl.replace relevant (name,v) ())
-      (List.concat_map (key_vars unknown_tables) (qec_prog_data_exprs g.gbody))) gadgets;
+      (List.concat_map (key_vars unknown_tables) (qec_prog_data_exprs g.gbody)
+       @ List.concat_map pow_vars (fst (qec_prog_exprs g.gbody)))) gadgets;
   let changed=ref true in
   while !changed do
     changed:=false;
@@ -1379,7 +1395,8 @@ let qec_program_plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:stri
       let exprs,binders=qec_prog_exprs body in
       let vars=List.sort_uniq compare (List.concat_map Sysc_ir.expr_vars exprs)
         |> List.filter (fun v -> not (List.mem v binders)) in
-      let data=List.concat_map (key_vars unknown_tables) (qec_prog_data_exprs body) in
+      let data=List.concat_map (key_vars unknown_tables) (qec_prog_data_exprs body)
+        @ List.concat_map pow_vars exprs in
       (* A program parameter the run names, not shadowed by a formal or a loop
          variable, takes its input value (it names one record either way). *)
       let formals=if owner="program" then [] else formal_names (formals_of owner) in
