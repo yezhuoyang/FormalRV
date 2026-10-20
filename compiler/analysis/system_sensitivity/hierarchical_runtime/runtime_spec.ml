@@ -140,4 +140,4 @@ let find (s : services) name =
 (* The Source_events service for a declared one: a duration, nothing else. *)
 let event_service (s : services) name : Source_events.service =
   let x = find s name in
-  { name; ticks = ticks s name x.duration_ns; capacity = None; ccz = false }
+  { name; ticks = ticks s name x.duration_ns }

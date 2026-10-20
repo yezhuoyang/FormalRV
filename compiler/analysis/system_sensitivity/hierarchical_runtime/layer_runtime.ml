@@ -13,7 +13,7 @@ let pure_contract (s : Runtime_spec.services) names =
   let services=Array.of_list (Source_events.ideal :: List.map (fun n ->
     if List.exists (fun (x : Runtime_spec.service) -> x.sname=n) s.services then Runtime_spec.event_service s n
     else fail ("services "^s.label^" declare no "^n)) names) in
-  let contract={Source_events.tick_ns=s.tick_ns;services;factory=None} in
+  let contract={Source_events.tick_ns=s.tick_ns;services} in
   Source_events.validate contract;
   let index n = let rec go i = if services.(i).name=n then i else go (i+1) in go 1 in
   contract,index
