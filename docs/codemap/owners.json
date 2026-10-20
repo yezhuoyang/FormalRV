@@ -197,7 +197,7 @@
  },
  {
   "session": "success-probability (claude, branch audit/two-more-papers, 2026-10-19)",
-  "lane": "final success probability (approximation error and logical error) for Jacinto2026 (Zhou2025 installed 2026-10-20; user decisions 2026-10-19: Jacinto contracts first)",
+  "lane": "final success probability for Jacinto2026: the source row is proved from named contracts (2026-10-20, user decision: source first, gap explicit); next, the contracts of the coset initialiser and the windowed multiplication",
   "rule": "in flight: do not edit the parts named here without asking",
   "paths": "FormalRV/Audit/Jacinto2026/{Jacinto2026.prog,Jacinto2026.qppm,Semantic}/**, FormalRV/Targets/Jacinto2026.lean",
   "since": "2026-10-19"

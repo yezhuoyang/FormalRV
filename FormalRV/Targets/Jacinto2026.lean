@@ -1,15 +1,19 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Bindings.Source
 import FormalRV.Audit.Jacinto2026.Resource.Logical.PaperModel
+import FormalRV.Audit.Jacinto2026.Semantic.Driver.Top
 
 /-!
 # Build target `FormalRV.Targets.Jacinto2026`
 
 The Jacinto, Gouzien and Sangouard 2026 logical program (Gouzien–Sangouard windowed modular
 exponentiation at `w_e = w_m = 5`, `c_pad = 28`): the parsed source and its reuse of the measured
-Gidney adder and GE2021's `hadamards`, and the exact arithmetic of the paper's space formulas and
-idle-error term. This target does not certify the paper's distributed execution (Bell pairs, seam
-surgery, per-link rates), its factories or physical resources, and it does not prove factoring
-success.
+Gidney adder and GE2021's `hadamards`, the exact arithmetic of the paper's space formulas and
+idle-error term, and the source row `jacinto2026` from the named contracts of its coset
+initialiser and windowed multiplication (`Semantic/Driver/Top.jc_top_semantic`: the readout
+recovers the order with probability at least `1 − ehTail − 2^−ehB`). The contracts are premises,
+not yet proved, and the `.prog` → `.qppm` step is not covered. This target does not certify the
+paper's distributed execution (Bell pairs, seam surgery, per-link rates), its factories or
+physical resources.
 
 Build with `lake build FormalRV.Targets.Jacinto2026`. After external source edits, use the
 repository's source-aware build helper to avoid stale parser bindings.

@@ -3,11 +3,17 @@
 [Guide](../README.md) · [Resource findings](../Resource/README.md)
 
 The logical program is Gouzien and Sangouard's windowed modular exponentiation (arXiv:2103.06159,
-Apps. A–D), which the paper costs in App. K. These modules bind the parsed file and its top row;
-they do not prove factoring success yet.
+Apps. A–D), which the paper costs in App. K. These modules bind the parsed file and its top row,
+and prove the row's success bound for the source from two named contracts of the new gadgets
+(`Driver/Top.jc_top_semantic`); the contracts are not yet proved.
 
 | Module | Statement |
 |---|---|
+| [Driver/Requires.lean](Driver/Requires.lean) | The clauses of the top `requires` the source proof reads, decoded with GE2021's clause decoders (`jc_req_of_requires`); the table clause is GE2021's at the widths `bits` and `jL` (`table_of_clause_at`). |
+| [Driver/Words.lean](Driver/Words.lean) | The multiplication by window `k` at one runway piece (`jcMulOut`: GE2021's `rmPN`/`rmWN` at `P = 1`), its admitted words and frame (`jcClearCells_pre`, `jcMulOut_off`, `jcMulOut_clrN`, `jcMulOut_band`), and its action on the recycled-window words (`jcMul_word`). |
+| [Driver/Contracts.lean](Driver/Contracts.lean) | **The named premises** (`JcContracts`): the coset initialiser's contract (`CosetAction`, the uniform coset superposition with its records forgotten) at its two calls, and the windowed multiplication's (its call lowers to the window's Hadamards and a measuring command with `MargAction` `jcMulOut`). From the two initialisers, the branch family before any window (`jc_prefix`). |
+| [Driver/Lower.lean](Driver/Lower.lean) | `jcRecycled`'s body is the parsed statements (`driver_body`); with the callees as their contracts state, the program lowers to the flip, the two initialisers and the shared window loop of `numMults` windows (`prog_lower`), each readout through the shared readout lemmas. |
+| [Driver/Top.lean](Driver/Top.lean) | ★ **`jc_top_semantic`**: for every context meeting the top `requires`, if `JcContracts` holds, the parsed program lowers to a command meeting `assumes`/`ensures`/`outcomes`: `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`. Through the shared recycled-window argument (`qpe_loop` with the initialisers' records forgotten, `qpe_bound` at `P = 1`). |
 | [Bindings/Source.lean](Bindings/Source.lean) | `jcGadgets` and `jcProgram` are the parse of [Jacinto2026.prog](../Jacinto2026.prog/sources), accepted by the Lean reader's checks (including the record discipline). Every reused and new gadget resolves (`jacinto_gadgets_present`). The measured Gidney adder's ten members agree with `FormalRV/Examples/MeasAdder`'s parse recursively (`jacinto_measured_adder_environment`), so any body calling only them elaborates identically in both environments (`jacinto_measured_adder_elab`). `hadamards` is GE2021's (`jacinto_hadamards_reused`). The lookup, unlookup, adder wrapper and coset initialiser are new: none is in GE2021's or MeasAdder's table (`jacinto_new_gadgets`). The top row `jacinto2026` is `jcTop`, read in GE2021's definition table (`jacinto_definitions`: `jcDefs = geDefs`). |
 
 ## Reuse and its boundary
@@ -61,17 +67,33 @@ the same in every form.
 semi-classically into `c[readBase, readBase + nA + ehL)`, Ekerå–Håstad post-processing recovers
 the order with probability at least `1 − ehTail(ehM, ehL, ehA, ehR0) − 1/2^ehB`. The first term is
 the readout's approximation error, the second the coset representation's deviation. Its `requires`
-adds GE2021's factor-field clauses, the coset tables `KC`/`KCbar` by value and the runway guard
-`4^(ehB+1)·(2·numMults·(numWinMul + 2)) ≤ 2^cm`, under which GE2021's runway bound gives the
-deviation term at one runway piece (`P = 1`, `L = jL`). At `c_pad = 28` the guard admits
-`ehB ≤ 3`, about 0.87 at the noiseless limit; that is a limit of the bound's technique, not a
-statement about the paper's arithmetic. The plan (user decision 2026-10-19: source first, gap
-explicit) is the shared recycled-window argument (`Shared/Readout/Semiclassical/Recycled`), as
-for Zhou2025, with the new gadgets' contracts (the coset initialiser and the windowed
-multiplication, GE2021's runway word map at `P = 1`) as named premises. The `.prog` → `.qppm`
-step stays a named gap: the mapped lowering prints the bound with a vacuous readout factor
-([finding J8](../Resource/README.md#findings)).
+adds GE2021's factor-field clauses, the coset tables `KC`/`KCbar` by value, `cm < bits` (the runway
+bound's `L < 2G`) and the runway guard `4^(ehB+1)·(2·numMults·(numWinMul + 2)) ≤ 2^cm`, under which
+GE2021's runway bound gives the deviation term at one runway piece (`P = 1`, `L = jL`, where the
+wrap condition holds outright). At `c_pad = 28` the guard admits `ehB ≤ 3`, about 0.87 at the
+noiseless limit; that is a limit of the bound's technique, not a statement about the paper's
+arithmetic.
 
-Open: the coherent action of the placed adder, the lookup–add–unlookup step and the windowed
-multiplication; the coset approximation error at `c_pad = 28`; the driver's recycled-window
-composition and adaptive readout; factoring success.
+**Proved for the source, from named contracts** (user decision 2026-10-20: source first, gap
+explicit). `jc_top_semantic` is the shared recycled-window argument
+(`Shared/Readout/Semiclassical/Recycled`), as for Zhou2025, with two premises about Jacinto's own
+gadgets (`JcContracts`):
+
+1. the coset initialiser `jcCosetInit`, on a register holding `x < N` with its scratch and record
+   band clear, leaves the uniform superposition `2^(−cm/2) Σ_{j<2^cm} |x + j·N⟩` once its records
+   are forgotten, on every pair of such words; the second call does not touch the first's records;
+2. `jcMultiplication(k, w, cb)` lowers to the window's Hadamards followed by a measuring command
+   that acts, its records forgotten, as GE2021's two-pass runway multiplication at one piece
+   (`rmPN`/`rmWN`), its scratch (carries and lookup output) clear on input and output.
+
+The multiplication's source and target alternate with `(m + pass) mod 2` exactly as GE2021's
+`rmPN`/`rmWN` alternate with the parity of `m`, and its lookup addresses are the exponent window
+low and the multiplicand window high, as `geTableValue` indexes them. The small-register
+regression (`jacinto_source_cases`) checks pieces of both numerically, the coset initialiser's
+state and single lookup–add–unlookup steps, but not a whole two-pass multiplication and not the
+pairwise (coherent) form; proving the contracts is the next step. The `.prog` → `.qppm` step stays a named gap: the mapped lowering prints the bound with a
+vacuous readout factor ([finding J8](../Resource/README.md#findings)).
+
+Open: the two contracts (the placed adder's coherent action, the lookup–add–unlookup step, the
+windowed multiplication, the coset initialiser and its comparator); a witness that the `requires`
+holds at the monolithic point; the `.prog` → `.qppm` transport.

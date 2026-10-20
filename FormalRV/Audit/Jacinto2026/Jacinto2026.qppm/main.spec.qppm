@@ -1,5 +1,5 @@
 spec program:
-  requires bits = 2048 ∧ wExp = 5 ∧ wMul = 5 ∧ 0 < cm ∧ jL = bits + cm
+  requires bits = 2048 ∧ wExp = 5 ∧ wMul = 5 ∧ 0 < cm ∧ cm < bits ∧ jL = bits + cm
   ∧ W = bits ∧ tSize = 2^(wExp + wMul)
   ∧ ehM = 1023 ∧ ehL = 1003 ∧ nA = ehL + ehM
   ∧ numMults = ceilDiv(nA + ehL, wExp) ∧ numWin = numMults
