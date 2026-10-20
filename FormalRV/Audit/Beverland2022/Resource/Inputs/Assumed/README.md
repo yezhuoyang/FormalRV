@@ -50,6 +50,14 @@ qubits each; one QEC round = 4×50 + 2×100 = 400 ns, `logical_step_ns` 5,200 =
 | `qubit_routing_bandwidth` | 21,531,445 qubits/µs | **chosen** | every tile's 338 qubits reconnected within one 400 ns route |
 | `decoder_window_rounds` | 10 | **chosen** | the value the user chose for the GE2021 and Gidney2025 machines (one decoder per surface block needs a batch of at least 9 rounds); required once contracts print `decode_batch_rounds` |
 
+The `spec factory` contract (required by `request_magic`; the QEC requests only
+`|T>`) keeps the paper's factory: 5,760 workspace qubits and a 72.8 µs latency.
+Its other fields are **chosen** by the same rules, scaled to the factory: an
+output patch of `d^2 = 169` qubits; 18 decoders (one per 338-qubit tile,
+rounded up); 2,880 gates (every factory measure qubit in one layer);
+28,800 bits/µs (each of those outcomes per 100 ns readout); and 169 qubits/µs
+of routing (one output patch per µs, as in the GE2021 audit).
+
 The file is in the canonical form `qec_sys_staged --canonical-machine` prints.
 Factory output remains the paper's 99%-confidence round model, not a
 deterministic delivery contract.
