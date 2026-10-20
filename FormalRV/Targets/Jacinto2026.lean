@@ -13,6 +13,7 @@ import FormalRV.Audit.Semantic.Shared.Lookup.LookupAdd
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.UnlookupLower
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.LookupAddLower
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.Window
+import FormalRV.Audit.Jacinto2026.Semantic.Driver.PassLower
 
 /-!
 # Build target `FormalRV.Targets.Jacinto2026`
