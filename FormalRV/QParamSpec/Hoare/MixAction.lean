@@ -70,6 +70,17 @@ def loopAct (A : Nat → (Nat → Bool) → Nat → Bool) : Nat → (Nat → Boo
   | 0, F => F
   | m + 1, F => A m (loopAct A m F)
 
+/-- a label property every cell keeps is kept by the first `m` cells -/
+theorem loopAct_inv (A : Nat → (Nat → Bool) → Nat → Bool) (Q : (Nat → Bool) → Prop)
+    (h : ∀ j F, Q F → Q (A j F)) : ∀ m F, Q F → Q (loopAct A m F)
+  | 0, _, hF => hF
+  | m + 1, F, hF => h m _ (loopAct_inv A Q h m F hF)
+
+theorem mem_loopRecs {R : Nat → List Nat} {m w : Nat} (h : w ∈ loopRecs R m) :
+    ∃ j, j < m ∧ w ∈ R j := by
+  simp only [loopRecs, List.mem_flatMap, List.mem_range] at h
+  exact h
+
 /-- ★ an ascending loop of measuring cells, each blind to the earlier cells' records -/
 theorem MixAct.asc (cell : Nat → BaseCom dim) (P : Nat → (Nat → Bool) → Prop)
     (R : Nat → List Nat) (A : Nat → (Nat → Bool) → Nat → Bool) (n : Nat)

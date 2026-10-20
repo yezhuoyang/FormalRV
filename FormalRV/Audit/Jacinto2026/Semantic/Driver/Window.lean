@@ -77,7 +77,8 @@ structure JcWin (dim eB E sB Du yB cB tB W jL cb rb nR : Nat) : Prop where
 
 variable {dim eB E sB Du yB cB tB W jL cb rb nR : Nat}
 
-/-- the facts of a window layout, for `omega` -/
+set_option hygiene false in
+/-- the facts of a window layout, for `omega` (it names the layout's `E` and `Du`) -/
 macro "win_facts" w:term : tactic => `(tactic| (
   have := ($w).es; have := ($w).ey; have := ($w).sy; have := ($w).sc; have := ($w).yc
   have := ($w).ct; have := ($w).ua; have := ($w).la; have := ($w).tr; have := ($w).rc
