@@ -101,6 +101,28 @@ theorem MixAct.asc (cell : Nat → BaseCom dim) (P : Nat → (Nat → Bool) → 
         mix_smul, smul_smul, ← pow_add, ← mix_append, ← List.length_append]
       simp only [loopRecs, List.range_succ, List.flatMap_append, List.flatMap_singleton, loopAct]
 
+/-- ★ a loop whose cell `k` moves the closed-form labels `S k` to `S (k + 1)`, each cell blind to
+the earlier cells' records -/
+theorem MixAct.chain (cell : Nat → BaseCom dim) (P : (Nat → Bool) → Prop) (R : Nat → List Nat)
+    (S : Nat → (Nat → Bool) → Nat → Bool) (n : Nat)
+    (h : ∀ k, k < n → ∀ F G, P F → P G →
+      c_eval (cell k) (outerOf dim (S k F) (S k G)) =
+        (1 / 2 : ℂ) ^ (R k).length • mix dim (R k) (outerOf dim (S (k + 1) F) (S (k + 1) G)))
+    (hX : ∀ k, k < n → ∀ w ∈ loopRecs R k, XCov dim w (cell k)) :
+    ∀ m, m ≤ n → ∀ F G, P F → P G →
+      c_eval (comAsc cell m) (outerOf dim (S 0 F) (S 0 G)) =
+        (1 / 2 : ℂ) ^ (loopRecs R m).length • mix dim (loopRecs R m) (outerOf dim (S m F) (S m G))
+  | 0, _, F, G, _, _ => by
+      rw [show loopRecs R 0 = [] from rfl, List.length_nil, pow_zero, one_smul, mix_nil]
+      exact c_eval_skip _
+  | m + 1, hm, F, G, hF, hG => by
+      have ih := MixAct.chain cell P R S n h hX m (by omega) F G hF hG
+      show c_eval (cell m) (c_eval (comAsc cell m) _) = _
+      rw [ih, c_eval_smul, cEval_mix dim _ _ _ _ (hX m (by omega)) (h m (by omega) F G hF hG),
+        mix_smul, smul_smul, ← pow_add, ← mix_append, ← List.length_append]
+      simp only [loopRecs, List.range_succ, List.flatMap_append, List.flatMap_singleton]
+
+#verify_clean MixAct.chain
 #verify_clean MixAct.seq
 #verify_clean MixAct.asc
 
