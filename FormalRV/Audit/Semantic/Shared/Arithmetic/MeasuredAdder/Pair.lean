@@ -2,6 +2,7 @@ import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.Command
 import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.Labels
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 import FormalRV.QParamSpec.QParamBridge
+import FormalRV.QParamSpec.Hoare.RecordCovariance
 
 /-!
 # The measured adder on a pair of labels
@@ -25,11 +26,10 @@ namespace FormalRV.Audit.Shared.MeasAdder
 open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_X_pair)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
-open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair)
+open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair XCov_czCom XCov_writeCell
+  XCov_comAsc)
 open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_append mix_smul XCov XCov_useq
-  XCov_meas XCov_skip XCov_H XCov_X XCov_CNOT XCov_CCX XCov_embedU cEval_mix uc_eval_app1_comm
-  X_CNOTg)
-open FormalRV.Examples.Lookup.ListDriver (uc_eval_X_eq)
+  XCov_meas XCov_skip XCov_H XCov_X XCov_CNOT cEval_mix)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA)
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.QParamSpec.BasisCZ (czCom czUCom)
@@ -101,33 +101,10 @@ theorem revRelease_eq (aB bB cB i r : Nat) (ρ : DensityMat dim) :
 
 /-! ### Covariance: a cell does not see an `X` on a wire it never touches -/
 
-theorem XCov_czCom {w x y : Nat} (hw : w < dim) (hx : x < dim) (hy : y < dim) (hxy : x ≠ y)
-    (hwx : w ≠ x) (hwy : w ≠ y) : XCov dim w (czCom dim x y) := by
-  refine XCov_embedU dim w _ ?_
-  have hR : ∀ (θ : ℝ) (q : Nat), q ≠ w →
-      Commute (uc_eval (BaseUCom.Rz θ q : BaseUCom dim)) (pad_u dim w σx) := fun θ q hq ↦
-    uc_eval_app1_comm dim q w _ hq σx
-  have hC : Commute (uc_eval (BaseUCom.CNOT x y : BaseUCom dim)) (pad_u dim w σx) := by
-    have h := X_CNOTg dim w x y hw hx hy hxy hwx hwy
-    rw [uc_eval_X_eq] at h
-    exact h.symm
-  exact ((((hR _ y (Ne.symm hwy)).mul_left hC).mul_left (hR _ y (Ne.symm hwy))).mul_left
-    hC).mul_left (hR _ x (Ne.symm hwx))
-
-theorem XCov_writeCell {w q r : Nat} (hwq : w ≠ q) (hwr : w ≠ r) :
-    XCov dim w (writeCell dim q r) :=
-  XCov_meas dim w q _ _ hwq (XCov_X dim w r hwr) (XCov_skip dim w)
-
 theorem XCov_relCell {w q r : Nat} {P : BaseCom dim} (hP : XCov dim w P) (hwq : w ≠ q)
     (hwr : w ≠ r) : XCov dim w (relCell P q r) :=
   XCov_useq dim w _ _ (XCov_H dim w q hwq) (XCov_useq dim w _ _ (XCov_writeCell hwq hwr)
     (XCov_meas dim w r _ _ hwr (XCov_useq dim w _ _ hP (XCov_X dim w q hwq)) (XCov_skip dim w)))
-
-theorem XCov_comAsc {w : Nat} (cell : Nat → BaseCom dim) :
-    ∀ m, (∀ k, k < m → XCov dim w (cell k)) → XCov dim w (comAsc cell m)
-  | 0, _ => XCov_skip dim w
-  | m + 1, h =>
-      XCov_useq dim w _ _ (XCov_comAsc cell m (fun k hk ↦ h k (by omega))) (h m (by omega))
 
 end Releases
 
