@@ -18,52 +18,46 @@ outcome clause included:
 
 ```mermaid
 flowchart LR
-  L[Lower: parse = statements, lowered] --> W[Window: one window on the branch family]
-  K[Shared semiclassical readout] --> W
-  M[GE2021 multiplication row, records forgotten] --> W
-  W --> P[Loop: prefix and the window loop]
-  P --> F[Final: records read GE2021's inverse-QFT distribution]
-  F --> T[Top: requires decoded, bound, SemanticAt, source contract]
+  L[Lower: parse = statements, lowered] --> P[Loop: the shared loop, the prefix]
+  K[Shared recycled-window phase estimation] --> P
+  M[GE2021 multiplication row on Zhou's words: State, MulFrame] --> P
+  P --> T[Top: requires decoded, qpe_bound, SemanticAt, source contract]
 ```
 
 ## The argument
 
+The argument is the shared recycled-window phase estimation
+([Shared/Readout/Semiclassical/Recycled](../../../Semantic/Shared/Readout/Semiclassical/Recycled)),
+of which Zhou's driver is an instance: the words are `qpeWord` with the control as the constant,
+the multiplication is GE2021's row, the prefix GE2021's runway preparations.
+
 After `m` windows, with the multiplications' records forgotten, the state is a sum over the
-readout's record words `r` of pure branches (`zhPhi`): each branch superposes the prepared coset
-indices and the exponent's first `p_m` bits, the registers GE2021's `physT` after `m` windows, with
-the amplitude `zhAmp`, a product over the read bits of the window Hadamard's `√2/2` and the
-semiclassical stage's factor. One window maps this family to the family of the longer exponent
-(`window_step`): the Hadamards and the multiplication act word by word (`step_HM`; the
-multiplication only through its row's marginal action, `rm_rowAction`), and the readout splits each
-branch into one branch per outcome word of the window (`window_read`, from the shared
-`windowCells_superOf`).
+readout's record words `r` of pure branches (`qpePhi`): each branch superposes the prepared coset
+indices and the exponent's first `p_m` bits, the registers GE2021's `physT` after `m` windows
+(`qpeRegs`), with the amplitude `semiAmp`, a product over the read bits of the window Hadamard's
+`√2/2` and the semiclassical stage's factor. One window maps this family to the family of the
+longer exponent (`qpe_window_step`): the Hadamards and the multiplication act word by word
+(`step_HM`; the multiplication only through its row's marginal action, `rm_rowAction`), and the
+readout splits each branch into one branch per outcome word of the window (`qpe_window_read`,
+from `windowCells_superOf`); the loop iterates it (`qpe_loop`).
 
 With all `nE = nA + ehL` bits read, the amplitude is GE2021's inverse-QFT coefficient on the actual
-runway family (`zhAmp_iqft`): per exponent register the stages multiply to the coherent ladder's
+runway family (`semiAmp_iqft`): per exponent register the stages multiply to the coherent ladder's
 entry (`Semiclassical.ladderAmp_eq`). The probability that the records read `v` is therefore the
 probability that GE2021's exponent band reads `v` after the inverse QFT, on a layout of its own
-(`records_read_ge`); both are the same fibre sum over the register pairs. GE2021's runway theorem
-for a coset-index floor `J0` (`rw_pure_selected_ge_recoverableJ`, with `J0 = zhJ0`) bounds that
-distribution.
+(`qpe_records_read_ge`); both are the same fibre sum over the register pairs. GE2021's runway
+theorem for a coset-index floor `J0` (`rw_pure_selected_ge_recoverableJ`, with `J0 = zhJ0`) bounds
+that distribution (`qpe_bound`).
 
 ## Modules
 
 | Module | Statement |
 |---|---|
 | [Lower](Lower.lean) | The driver's body is the parsed statements (`driver_body`); a stage lowers to the shared stage cell (`stage_lower`), a window to its Hadamards, multiplication and readout (`win_lower`), the program to the two preparations, the control flip and the window loop, each callee through its parsed row (`prog_lower`). |
-| [State](State.lean) | The branch words `zhWord` and their algebra: admission by the multiplication's row, the Hadamards, the multiplication's output, the readout's label; the registers `zhRegs` (GE2021's `physT`) window by window; the amplitude `zhAmp` and a stage's factor (`stage_zhBit`). |
-| [Step](Step.lean) | `step_HM`: Hadamards and a measuring multiplication on a family of record branches, the multiplication's records forgotten. |
-| [MulFrame](MulFrame.lean) | The multiplication's admitted words and output frame (`mulCells_pre`, `mulOut_off`, `mulOut_clrN`, `mulOut_band`). |
-| [Window](Window.lean) | The readout's labels on a driver word (`read_fresh`, `read_guard`, `read_data`); the amplitude after one more window (`amp_step`); the readout on one branch (`window_read`); one window (`window_step`). |
-| [Loop](Loop.lean) | The lowered loop, evaluated (`loopCom_eq`); the prefix (`prefix_state`, GE2021's `rw_prefix` with an empty exponent band); the window loop on the branch family (`loop_family`). |
-| [Final](Final.lean) | The kernel identity `zhAmp_iqft`; the two band reads as fibre sums (`zh_band_read`, `ge_band_read`); the virtual reference (`virtual_iqft`); `records_read_ge`. |
-| [Top](Top.lean) | The `ensures` as cells; the final family (`zh_chain`); the bound and the trace (`zh_bound`); the row (`zh_top_semantic`); `source_contract`. |
-
-The readout's stage and window semantics and the kernel identity are shared, paper-independent
-lemmas: [Audit/Semantic/Shared/Readout/Semiclassical](../../../Semantic/Shared/Readout/Semiclassical).
-The `requires` is decoded in [Compilation/Requires](../Compilation/Requires.lean)
-(`zh_src_req_of_requires`) and the outcome event in
-[Compilation/PrintedSpec](../Compilation/PrintedSpec.lean) (`eventProb_eq_band`).
+| [MulFrame](MulFrame.lean) | GE2021's multiplication row: its admitted words and output frame (`mulCells_pre`, `mulOut_off`, `mulOut_clrN`, `mulOut_band`). |
+| [State](State.lean) | Zhou's words, `zhWord = qpeWord (2^ctrl) …` and their layout (`zh_layout`); the multiplication row on them (`zhWord_pre`, `zhWord_cells`, `zhWord_mult`). |
+| [Loop](Loop.lean) | The lowered loop is the shared loop (`loopCom_eq`, onto `qpeLoop`); the prefix (`prefix_state`, GE2021's `rw_prefix` with an empty exponent band). |
+| [Top](Top.lean) | The `ensures` as cells; the final family (`zh_chain`, from `qpe_loop`); the bound and the trace (`zh_bound`, from `qpe_bound`); the row (`zh_top_semantic`); `source_contract`. |
 
 ## At the paper point
 

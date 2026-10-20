@@ -1,4 +1,4 @@
-import FormalRV.Audit.Zhou2025.Semantic.Driver.Final
+import FormalRV.Audit.Zhou2025.Semantic.Driver.Loop
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.Requires
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.PrintedSpec
 
@@ -9,8 +9,8 @@ The source program lowers to the two runway preparations, the control flip and t
 (`Lower.prog_lower`); each callee enters through its row's action only (GE2021's
 `pr_rowAction`, `had_rowAction`, `rm_rowAction`), every callee `requires` derived from the top
 `requires` (`zh_src_req_of_requires`).  The window loop leaves the branch family
-(`Loop.loop_family`); its records read GE2021's inverse-QFT distribution on the actual runway
-family (`Final.records_read_ge`), which reads an outcome recoverable by Ekerå's lattice step with
+(`Semiclassical.qpe_loop`); its records read GE2021's inverse-QFT distribution on the actual
+runway family (`Semiclassical.qpe_records_read_ge`), which reads an outcome recoverable by Ekerå's lattice step with
 probability at least `1 − ehTail − 2^{−ehB}` (`GERunway.rw_pure_selected_ge_recoverableJ`, the
 coset floor `zhJ0`).
 
@@ -33,6 +33,8 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.Zhou2025.Semantic (zhGadgets zhProgram zhDefs zhTop zhou_resource_definitions)
 open FormalRV.Audit.Zhou2025.Compilation (zhP zhJ0 ZhSrcReq zh_src_req_of_requires)
 open GEWordContract (word Cells PairAction)
+open FormalRV.Audit.Shared.Semiclassical (qpeW qpeW_le qpeRead qpeLoop qpeRun qpeRecs qpeRecs_mem
+  qpePhi qpePos qpeRegs qpeRegs_lt qpeRegs_succ qpe_loop c_eval_qpeLoop qpe_bound)
 open Matrix
 
 /-! ## The `ensures` -/
@@ -96,22 +98,22 @@ theorem zh_chain {dim : Nat} (T : Nat → Nat) {bits G cm N pb wb ob add az xw w
       (GERunway.prOut dim bits cm G N 1 pb ob add))
     (p2 : PairAction C2 (fun z ↦ GERunway.prZ0N bits cm G wb ob add z)
       (GERunway.prOut dim bits cm G N 0 wb ob add))
-    (hH : ∀ k < nM, PairAction (FormalRV.QParam.Ex1.hBandCom dim xw (zW wE nE k))
-      (fun z ↦ GEWordContract.setRegN z xw (zW wE nE k) 0)
-      (fun z ↦ GEFullStatePilot.hadS (zW wE nE k) • ∑ a ∈ Finset.range (2 ^ zW wE nE k),
-        word dim (GEWordContract.setRegN z xw (zW wE nE k) a)))
+    (hH : ∀ k < nM, PairAction (FormalRV.QParam.Ex1.hBandCom dim xw (qpeW wE nE k))
+      (fun z ↦ GEWordContract.setRegN z xw (qpeW wE nE k) 0)
+      (fun z ↦ GEFullStatePilot.hadS (qpeW wE nE k) • ∑ a ∈ Finset.range (2 ^ qpeW wE nE k),
+        word dim (GEWordContract.setRegN z xw (qpeW wE nE k) a)))
     (hM : ∀ k < nM, GEWordContract.MargAction (Mf k)
       (GERunway.mrPreN P L pb wb ob az nZ ctrl (ctrl + 1 + k * X) X)
       (restWires dim (GEWordContract.gapWires dim (ctrl + 1 + k * X) (ctrl + 1 + k * X + X)))
       (mulOut T P G L pb wb ob az nZ ctrl xw k nW tSize wE wM (ctrl + 1 + k * X) X)) :
-    forgetRest dim (zhRecs dim (ctrl + 1) X nM)
-        (c_eval (zhLoop dim xw R0 nA wE nE Mf nM) (c_eval (Com.embedU (BaseUCom.X ctrl))
+    forgetRest dim (qpeRecs dim (ctrl + 1) X nM)
+        (c_eval (qpeLoop dim xw R0 nA wE nE Mf nM) (c_eval (Com.embedU (BaseUCom.X ctrl))
           (c_eval C2 (c_eval C1 (word dim 0 * (word dim 0)ᴴ))))) =
       ∑ r ∈ Finset.range (2 ^ nE),
-        zhPhi dim pb wb xw wE ctrl (P * L) R0 nE (zhRegs T P G L cm N wE wM nW tSize nM) (P * cm)
-            nA nE r *
-          (zhPhi dim pb wb xw wE ctrl (P * L) R0 nE (zhRegs T P G L cm N wE wM nW tSize nM)
-            (P * cm) nA nE r)ᴴ := by
+        qpePhi dim (2 ^ ctrl) pb wb (P * L) xw wE R0 nE (qpeRegs T P G L cm N wE wM nW tSize nM)
+            (P * cm) nA nE r *
+          (qpePhi dim (2 ^ ctrl) pb wb (P * L) xw wE R0 nE
+            (qpeRegs T P G L cm N wE wM nW tSize nM) (P * cm) nA nE r)ᴴ := by
   subst hL
   have hPL1 : P * (G + cm + 1) = P * (G + cm) + P := by ring
   have h0 := prefix_state (bits := bits) (G := G) (cm := cm) (N := N) (pb := pb) (wb := wb)
@@ -119,12 +121,55 @@ theorem zh_chain {dim : Nat} (T : Nat → Nat) {bits G cm N pb wb ob add az xw w
     T wM nW tSize nA (by rw [← hP]; omega) (by rw [← hP]; omega) hoa (by rw [← hP]; omega) hxc
     (by omega) (by omega) (by rw [← hP]; exact hfitPL) C1 C2 p1 p2
   rw [← hP] at h0
-  have hloop := loop_family T (PL := P * (G + cm)) (c0 := ctrl + 1) rfl rfl hpw
-    hwo hoz hzx hxc (Nat.lt_succ_self ctrl) hrec hfit hnA h2 hcov Mf hH hM _
-    (GEWordContract.c_eval_posSemidef _ (GEWordContract.c_eval_posSemidef _
+  have LY := zh_layout (pb := pb) (wb := wb) (xw := xw) (wE := wE) (ctrl := ctrl)
+    (PL := P * (G + cm)) (R0 := R0) (nE := nE) (by omega) (by omega) hxc (by omega)
+  have hnot : ∀ k (q : Nat), ctrl < q → q < ctrl + 1 + k * X →
+      ¬ MulWrites P (G + cm) pb wb ob az nZ ctrl (ctrl + 1 + k * X) X q := by
+    intro k q h1 h2 h
+    unfold MulWrites at h
+    omega
+  have hloop := qpe_loop (dim := dim) (K := 2 ^ ctrl) LY (Nat.pow_lt_pow_right (by norm_num)
+      (by omega)) (by omega) (by omega) (by omega) hfit (Pcm := P * cm) (nM := nM)
+    (c0 := ctrl + 1) (X := X) hnA h2 hcov (by omega) (Or.inr (by omega)) (Or.inl (by omega))
+    (qpeRegs T P G (G + cm) cm N wE wM nW tSize) Mf
+    (fun k ↦ GERunway.mrPreN P (G + cm) pb wb ob az nZ ctrl (ctrl + 1 + k * X) X)
+    (fun k ↦ mulOut T P G (G + cm) pb wb ob az nZ ctrl xw k nW tSize wE wM (ctrl + 1 + k * X) X)
+    (fun k ↦ mulCells P (G + cm) pb wb ob az nZ ctrl (ctrl + 1 + k * X) X) hH hM
+    (fun k hk regs a r ↦ zhWord_cells rfl hpw hwo hoz hzx hxc (by omega) (by
+      have : (k + 1) * X ≤ nM * X := Nat.mul_le_mul_right X hk
+      rw [show (k + 1) * X = k * X + X by ring] at this
+      omega) regs a r)
+    (fun k _ c hc ↦ by
+      unfold mulCells at hc
+      simp only [List.mem_append, List.mem_singleton] at hc
+      rcases hc with ((((hc | hc) | hc) | hc) | hc) | hc
+      all_goals first
+        | (obtain ⟨j, hj, rfl⟩ := (FormalRV.QParamSpec.Hoare.mem_zeroBandCells _ _ _).mp hc;
+            dsimp only; omega)
+        | (subst hc; dsimp only; omega))
+    (fun k _ x _ hx ↦ mulCells_pre x hx)
+    (fun k _ x _ _ q hq1 hq2 ↦ mulOut_off x q (hnot k q (by omega) hq2))
+    (fun k _ B hB x _ _ ↦ mulOut_clrN B x (fun q hq ↦ ⟨hnot k q (by have := hB q hq; omega)
+      (hB q hq).2, Or.inr (by have := hB q hq; omega)⟩))
+    (fun k _ x _ _ q hq1 hq2 ↦ mulOut_band x q hq1 hq2)
+    (fun k hk x hx a ha r ↦ by
+      obtain ⟨hp, -⟩ := FormalRV.Audit.Shared.Semiclassical.qpePos_window (hcov k hk)
+      have hx2 : x.2 < 2 ^ (k * wE) := by
+        simp only [GERunway.ixSet, Finset.mem_product, Finset.mem_range] at hx
+        rw [← hp]; exact hx.2
+      have ha' : a < 2 ^ wE := lt_of_lt_of_le ha (Nat.pow_le_pow_right (by norm_num)
+        (qpeW_le wE nE k))
+      obtain ⟨b1, b2⟩ := qpeRegs_lt T P G (G + cm) cm N wE wM nW tSize rfl k x
+      have hkX : (k + 1) * X ≤ nM * X := Nat.mul_le_mul_right X hk
+      rw [show (k + 1) * X = k * X + X by ring] at hkX
+      simp only [mulOut]
+      rw [zhWord_mult T rfl hpw hwo hoz hzx hxc (by omega) (by omega) _ b1 b2 a r ha', hp,
+        qpeRegs_succ T P G (G + cm) cm N wE wM nW tSize k x a hx2 ha'])
+    _ (GEWordContract.c_eval_posSemidef _ (GEWordContract.c_eval_posSemidef _
       (GEWordContract.c_eval_posSemidef _ (Matrix.posSemidef_self_mul_conjTranspose _)))) h0
     nM le_rfl
-  rw [show zhPos wE nE nM = nE by unfold zhPos; omega] at hloop
+  rw [show qpePos wE nE nM = nE by unfold qpePos; omega] at hloop
+  rw [c_eval_qpeLoop]
   exact hloop
 
 /-! ## The bound -/
@@ -132,22 +177,23 @@ theorem zh_chain {dim : Nat} (T : Nat → Nat) {bits G cm N pb wb ob add az xw w
 section Bound
 
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (giqftMat)
 
 /-- The registers after the `numMults` windows, at the point. -/
 abbrev zhRegsV (v : String → Nat) (T : Nat → Nat) : (Nat × Nat) × Nat → Nat × Nat :=
-  zhRegs T (zhP v) (v "gSep") (v "pieceLen") (v "cm") (v "N") (v "wExp") (v "wMul")
+  qpeRegs T (zhP v) (v "gSep") (v "pieceLen") (v "cm") (v "N") (v "wExp") (v "wMul")
     (v "numWinMul") (v "tSize") (v "numMults")
 
 /-- The final branch of the records `r`, at the point. -/
-noncomputable abbrev zhPhiV (v : String → Nat) (T : Nat → Nat) (r : Nat) : GEWordContract.Vec (v "dim") :=
-  zhPhi (v "dim") (v "pBase") (v "wBase") (v "expWire") (v "wExp") (v "ctrl")
-    (zhP v * v "pieceLen") (v "ctrl" + 1 + v "readBase") (v "nA" + v "ehL") (zhRegsV v T)
-    (zhP v * v "cm") (v "nA") (v "nA" + v "ehL") r
+noncomputable abbrev zhPhiV (v : String → Nat) (T : Nat → Nat) (r : Nat) :
+    GEWordContract.Vec (v "dim") :=
+  qpePhi (v "dim") (2 ^ v "ctrl") (v "pBase") (v "wBase") (zhP v * v "pieceLen") (v "expWire")
+    (v "wExp") (v "ctrl" + 1 + v "readBase") (v "nA" + v "ehL") (zhRegsV v T) (zhP v * v "cm")
+    (v "nA") (v "nA" + v "ehL") r
 
 /-- ★★★★ **The final family reads a recoverable outcome with probability at least
-`1 − ehTail − 2^{−ehB}`, and has trace one.**  Any state whose retained part, the records `Bf`
-below the readout forgotten, is the final branch family. -/
+`1 − ehTail − 2^{−ehB}`, and has trace one** (`Semiclassical.qpe_bound` at Zhou's point).  Any
+state whose retained part, the records `Bf` below the readout forgotten, is the final branch
+family. -/
 theorem zh_bound (v : String → Nat) (T tb : Nat → Nat) (R : ZhSrcReq v T tb) (c : Ctx)
     (ρ : DensityMat (v "dim")) (Bf : List Nat)
     (hBf : ∀ w ∈ Bf, w < v "ctrl" + 1 + v "readBase") (hBlt : ∀ w ∈ Bf, w < v "dim")
@@ -187,10 +233,6 @@ theorem zh_bound (v : String → Nat) (T tb : Nat → Nat) (R : ZhSrcReq v T tb)
   have hrb := R0.rb
   have hrecS := R0.recS
   have hfitR := R0.fitR
-  -- the virtual layout of the reference
-  obtain ⟨xwV, hxwV⟩ : ∃ x, x = v "wBase" + zhP v * v "pieceLen" := ⟨_, rfl⟩
-  obtain ⟨ctrlV, hctrlV⟩ : ∃ x, x = xwV + (v "nA" + v "ehL") := ⟨_, rfl⟩
-  obtain ⟨dimV, hdimV⟩ : ∃ x, x = ctrlV + 1 := ⟨_, rfl⟩
   obtain ⟨p, q, hpp, hqq, hpq, hNpq, hD⟩ := R.factors
   have hN1 : 1 < v "N" := by have := R.g1; have := R.gN; omega
   have hcop : (v "g").Coprime (v "N") := Nat.coprime_of_mul_modEq_one (v "gInv") R.ginv
@@ -215,72 +257,20 @@ theorem zh_bound (v : String → Nat) (T tb : Nat → Nat) (R : ZhSrcReq v T tb)
     rw [← h] at h1
     rw [Nat.mul_comm] at h1
     omega
-  have htab : ∀ k < v "numMults", ∀ pass < 2, ∀ j < v "numWinMul",
-      ∀ a < 2 ^ (v "wExp" + v "wMul"),
-        T (((2 * k + pass) * v "numWinMul" + j) * v "tSize" + a) =
-          GERunway.tableRwN (zhP v) (v "N") (v "g") (v "gInv") (v "wExp") (v "wMul") (v "gSep")
-            (v "pieceLen") (v "nA") (v "nA" + v "ehL") k pass j a :=
-    fun k hk pass hpass j hj a ha ↦ R.table k hk pass hpass j hj a (by rw [R.ts]; exact ha)
-  have hregs := fun x ↦ zhRegs_lt T (zhP v) (v "gSep") (v "pieceLen") (v "cm") (v "N") (v "wExp")
-    (v "wMul") (v "numWinMul") (v "tSize") hpiece (v "numMults") x
-  -- the reference's bound
-  have hJ := GERunway.rw_pure_selected_ge_recoverableJ dimV (zhP v) (v "gSep") (v "pieceLen") (v "cm")
-    (v "N") (v "g") (v "gInv") p q (v "ehD") (v "wExp") (v "wMul") (v "numMults") (v "numWinMul")
-    (v "tSize") (v "pBase") (v "wBase") xwV ctrlV (v "ehL") (v "ehM") (v "ehA") (v "ehR0") (v "ehB")
-    (zhJ0 v) T hpiece (by rw [hPv]; norm_num) (by rw [hgS]; norm_num)
+  have LY := zh_layout (pb := v "pBase") (wb := v "wBase") (xw := v "expWire") (wE := v "wExp")
+    (ctrl := v "ctrl") (PL := zhP v * v "pieceLen") (R0 := v "ctrl" + 1 + v "readBase")
+    (nE := v "ehL" + v "ehM" + v "ehL") hpwL hwxL hxc (by omega)
+  simp only [zhPhiV, zhRegsV] at hfam
+  rw [hnA] at hfam ⊢
+  exact qpe_bound T c LY (Nat.pow_lt_pow_right (by norm_num) (by omega)) (by omega) (by omega)
+    (by omega) (by omega) hpiece (by rw [hPv]; norm_num) (by rw [hgS]; norm_num)
     (by rw [hpiece, hgS, hcm]; norm_num) (by rw [hpiece, hgS, hcm]; norm_num) hN1 hpp hqq hpq hNpq
     R.odd hD hcop R.ginv hcap hwrap hcover
-    (fun k hk pass hpass j hj a ha ↦ by rw [← hnA]; exact htab k hk pass hpass j hj a ha)
-    (by omega) (by omega) (by rw [hctrlV, hnA]) (by omega) (by omega)
-    (by rw [hnMv, hwE, hL, hM]; norm_num) R.ehD
-    (by rw [← hnA]; exact R.guard) (by rw [← hnA]; exact R.nA5) R.ehA R.ehR0 R.ehR0M R.budget
-  dsimp only at hJ
-  rw [← hnA] at hJ
-  -- the driver's records read the reference's band, outcome by outcome
-  have hdis : ∀ w ∈ Bf, ∀ q ∈ (List.range (v "nA" + v "ehL")).map (fun j ↦ v "ctrl" + 1 + v "readBase" + j),
-      q ≠ w := by
-    intro w hw q hq
-    obtain ⟨j, -, rfl⟩ := List.mem_map.mp hq
-    have := hBf w hw
-    omega
-  have hread : ∀ w, w < 2 ^ (v "nA" + v "ehL") →
-      bandReadsProb (v "dim") ((List.range (v "nA" + v "ehL")).map (fun j ↦ v "ctrl" + 1 + v "readBase" + j)) w ρ =
-        bandReadsProb dimV ((List.range (v "nA" + v "ehL")).map (fun j ↦ xwV + j)) w
-          ((giqftMat dimV 1 xwV (v "nA" + v "ehL") (v "nA") * ∑ x ∈ GERunway.ixSet (zhP v * v "cm") (v "nA" + v "ehL"),
-              ((1 / (2 ^ (zhP v * v "cm") : Nat) : ℂ) * (Real.sqrt 2 / 2 : ℂ) ^ (v "nA" + v "ehL")) •
-                word dimV (GERunway.rtwN (v "pBase") (v "wBase") xwV (v "nA" + v "ehL") ctrlV (zhP v * v "pieceLen")
-                  (GERunway.physT T (zhP v) (v "gSep") (v "pieceLen") (v "cm") (v "N") (v "wExp")
-                    (v "wMul") (v "numWinMul") (v "tSize") (v "numMults") x))) *
-            (giqftMat dimV 1 xwV (v "nA" + v "ehL") (v "nA") * ∑ x ∈ GERunway.ixSet (zhP v * v "cm") (v "nA" + v "ehL"),
-              ((1 / (2 ^ (zhP v * v "cm") : Nat) : ℂ) * (Real.sqrt 2 / 2 : ℂ) ^ (v "nA" + v "ehL")) •
-                word dimV (GERunway.rtwN (v "pBase") (v "wBase") xwV (v "nA" + v "ehL") ctrlV (zhP v * v "pieceLen")
-                  (GERunway.physT T (zhP v) (v "gSep") (v "pieceLen") (v "cm") (v "N") (v "wExp")
-                    (v "wMul") (v "numWinMul") (v "tSize") (v "numMults") x)))ᴴ) := by
-    intro w hw
-    rw [← bandReadsProb_forgetRest_eq _ Bf hBlt hdis w ρ, hfam]
-    exact records_read_ge T c hpiece hpwL hwxL R0.xc (by omega) (by omega) (by omega)
-      (by omega) (by omega) (by omega) (by omega) (by omega) w hw
-  refine ⟨le_of_le_of_eq hJ (Finset.sum_congr rfl (fun w hw ↦ ?_)), ?_⟩
-  · rw [hread w (Finset.mem_range.mp hw)]
-  -- the trace
-  have hnorm := (GERunway.rw_vector_errorJ T (nA := v "nA") (nE := v "nA" + v "ehL") (n := v "nA" + v "ehL") (J0 := zhJ0 v)
-    (dim := dimV) (nM := v "numMults") (tSize := v "tSize") (wE := v "wExp") (g := v "g")
-    (gInv := v "gInv") (pb := v "pBase") (wb := v "wBase") (xw := xwV) (ctrl := ctrlV) hpiece
-    (by rw [hPv]; norm_num) (by rw [hgS]; norm_num) (by rw [hpiece, hgS, hcm]; norm_num)
-    (by rw [hpiece, hgS, hcm]; norm_num) hN1 hcap hwrap R.ginv hcover htab (by omega) (by omega)
-    (by omega) (by omega) _ (GERunway.normSq_amp (zhP v * v "cm") (v "nA" + v "ehL"))).2.1
-  have hU := FormalRV.Audit.GidneyEkera2021.HoareIQFTIsometry.giqftMat_isometry dimV 1 xwV (v "nA" + v "ehL")
-    (v "nA") one_pos (by omega) (Nat.mod_one _) (by omega) (by omega) (by omega)
-  have hvalid := FormalRV.QParamSpec.BasisRecordStateValidity.pure_validState dimV _
-    (by rw [FormalRV.QParamSpec.BasisPureEventDistance.sum_normSq_isometry _ hU]; exact hnorm)
-  rw [← FormalRV.QParamSpec.BasisForget.trace_forgetRest (v "dim") Bf hBlt ρ,
-    ← FormalRV.QParamSpec.Hoare.sum_bandReadsProb_eq_trace
-      (show v "ctrl" + 1 + v "readBase" + (v "nA" + v "ehL") ≤ v "dim" by omega)]
-  rw [← hvalid.2, ← FormalRV.QParamSpec.Hoare.sum_bandReadsProb_eq_trace
-    (show xwV + (v "nA" + v "ehL") ≤ dimV by omega)]
-  refine Finset.sum_congr rfl (fun w hw ↦ ?_)
-  rw [FormalRV.QParamSpec.Hoare.strideWires_one_eq, FormalRV.QParamSpec.Hoare.strideWires_one_eq,
-    ← hread w (Finset.mem_range.mp hw), bandReadsProb_forgetRest_eq _ Bf hBlt hdis w ρ]
+    (fun k hk pass hpass j hj a ha ↦ by
+      rw [← hnA]; exact R.table k hk pass hpass j hj a (by rw [R.ts]; exact ha))
+    (by omega) (by rw [hnMv, hwE, hL, hM]; norm_num) R.ehD
+    (by rw [← hnA]; exact R.guard) (by rw [← hnA]; exact R.nA5) R.ehA R.ehR0 R.ehR0M R.budget ρ Bf
+    hBlt (fun w hw ↦ Or.inl (hBf w hw)) hfam
 
 end Bound
 
@@ -397,20 +387,20 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
     hc2 G2 C2 hb2
   have hcov : ∀ k < v "numMults", k * v "wExp" < v "nA" + v "ehL" := by
     intro k hk; rw [hnE, hwE]; rw [hnMv] at hk; omega
-  have hzW : ∀ k < v "numMults", 0 < zW (v "wExp") (v "nA" + v "ehL") k := by
-    intro k hk; have := hcov k hk; unfold zW; split_ifs <;> omega
+  have hzW : ∀ k < v "numMults", 0 < qpeW (v "wExp") (v "nA" + v "ehL") k := by
+    intro k hk; have := hcov k hk; unfold qpeW; split_ifs <;> omega
   have hH : ∀ k < v "numMults", PairAction (FormalRV.QParam.Ex1.hBandCom (v "dim") (v "expWire")
-      (zW (v "wExp") (v "nA" + v "ehL") k))
-      (fun z ↦ GEWordContract.setRegN z (v "expWire") (zW (v "wExp") (v "nA" + v "ehL") k) 0)
-      (fun z ↦ GEFullStatePilot.hadS (zW (v "wExp") (v "nA" + v "ehL") k) •
-        ∑ a ∈ Finset.range (2 ^ zW (v "wExp") (v "nA" + v "ehL") k),
+      (qpeW (v "wExp") (v "nA" + v "ehL") k))
+      (fun z ↦ GEWordContract.setRegN z (v "expWire") (qpeW (v "wExp") (v "nA" + v "ehL") k) 0)
+      (fun z ↦ GEFullStatePilot.hadS (qpeW (v "wExp") (v "nA" + v "ehL") k) •
+        ∑ a ∈ Finset.range (2 ^ qpeW (v "wExp") (v "nA" + v "ehL") k),
           word (v "dim") (GEWordContract.setRegN z (v "expWire")
-            (zW (v "wExp") (v "nA" + v "ehL") k) a)) := by
+            (qpeW (v "wExp") (v "nA" + v "ehL") k) a)) := by
     intro k hk
     have hw := width_eval env aenv v hargs k
     have h := GEFullStatePilot.had_rowAction F (v "dim") (v "expWire")
       (zWidth.eval (winEnv env k) aenv) (cH k) (hcH k) (by rw [hw]; exact hzW k hk)
-      (by rw [hw]; have := zW_le (v "wExp") (v "nA" + v "ehL") k; omega) _ (hHf k)
+      (by rw [hw]; have := qpeW_le (v "wExp") (v "nA" + v "ehL") k; omega) _ (hHf k)
     rw [hw] at h
     exact h
   have hTW : ∀ k < v "numMults", ∀ p, p < 2 → ∀ j, j < v "numWinMul" →
@@ -485,26 +475,26 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
   -- the final state
   set B := zProgCom (v "dim") (v "numMults") (v "expWire") aenv env (v "ctrl" + 1) (v "ctrl") C1 C2
     Mf with hBd
-  have hBeval : ∀ ρ, c_eval B ρ = c_eval (zhLoop (v "dim") (v "expWire")
+  have hBeval : ∀ ρ, c_eval B ρ = c_eval (qpeLoop (v "dim") (v "expWire")
       (v "ctrl" + 1 + v "readBase") (v "nA") (v "wExp") (v "nA" + v "ehL") Mf (v "numMults"))
       (c_eval (Com.embedU (BaseUCom.X (v "ctrl"))) (c_eval C2 (c_eval C1 ρ))) := by
     intro ρ
     simp only [hBd, zProgCom, c_eval_useq]
     rw [loopCom_eq (v "dim") aenv env v hargs (v "numMults") (v "ctrl" + 1) Mf]
   set ρf := c_eval B (word (v "dim") 0 * (word (v "dim") 0)ᴴ) with hρf
-  have hfam' : forgetRest (v "dim") (zhRecs (v "dim") (v "ctrl" + 1) (v "windowRecords")
+  have hfam' : forgetRest (v "dim") (qpeRecs (v "dim") (v "ctrl" + 1) (v "windowRecords")
       (v "numMults")) ρf = ∑ r ∈ Finset.range (2 ^ (v "nA" + v "ehL")),
         zhPhiV v T r * (zhPhiV v T r)ᴴ := by
     rw [hρf, hBeval]
     exact hfam
   have hpsd : ρf.PosSemidef :=
     GEWordContract.c_eval_posSemidef _ (Matrix.posSemidef_self_mul_conjTranspose _)
-  have hrecs := zhRecs_mem (v "dim") (v "ctrl" + 1) (v "windowRecords") (v "numMults")
+  have hrecs := qpeRecs_mem (v "dim") (v "ctrl" + 1) (v "windowRecords") (v "numMults")
     (by omega)
-  have hBf : ∀ w ∈ zhRecs (v "dim") (v "ctrl" + 1) (v "windowRecords") (v "numMults"),
+  have hBf : ∀ w ∈ qpeRecs (v "dim") (v "ctrl" + 1) (v "windowRecords") (v "numMults"),
       w < v "ctrl" + 1 + v "readBase" := fun w hw ↦ by
     have := hrecs w hw; rw [hrb]; omega
-  have hBlt : ∀ w ∈ zhRecs (v "dim") (v "ctrl" + 1) (v "windowRecords") (v "numMults"),
+  have hBlt : ∀ w ∈ qpeRecs (v "dim") (v "ctrl" + 1) (v "windowRecords") (v "numMults"),
       w < v "dim" := fun w hw ↦ by have := hrecs w hw; omega
   obtain ⟨hbound0, htrace⟩ := zh_bound v T tb R c ρf _ hBf hBlt hfam'
   -- the `ensures`
@@ -519,7 +509,7 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
     rcases hp with hp | hp | hp <;> obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hp <;>
       exact ⟨by dsimp only; omega, rfl⟩
   have hLlt : ∀ p ∈ Lc, p.1 < v "dim" := fun p hp ↦ by have := (hLpos p hp).1; omega
-  have hLdis : ∀ p ∈ Lc, ∀ w ∈ zhRecs (v "dim") (v "ctrl" + 1) (v "windowRecords")
+  have hLdis : ∀ p ∈ Lc, ∀ w ∈ qpeRecs (v "dim") (v "ctrl" + 1) (v "windowRecords")
       (v "numMults"), p.1 ≠ w := fun p hp w hw ↦ by
     have := (hLpos p hp).1; have := hrecs w hw; omega
   have hcells : ∀ (regs : Nat × Nat) (r : Nat), Cells Lc (zhWord (v "pBase") (v "wBase")
@@ -528,14 +518,14 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
     intro regs r p hp
     obtain ⟨hq, hp2⟩ := hLpos p hp
     rw [hp2, zhWord_bit]
-    split_ifs <;> first | omega | simp
+    split_ifs <;> first | omega | (simp; omega) | simp
   have hsat : satCells (v "dim") Lc (∑ r ∈ Finset.range (2 ^ (v "nA" + v "ehL")),
       zhPhiV v T r * (zhPhiV v T r)ᴴ) := by
     unfold satCells
     rw [Matrix.mul_sum, Matrix.sum_mul]
     refine Finset.sum_congr rfl (fun r _ ↦ ?_)
     have hfix : cellsProj (v "dim") Lc * zhPhiV v T r = zhPhiV v T r := by
-      unfold zhPhiV zhPhi
+      unfold zhPhiV qpePhi
       rw [Matrix.mul_sum]
       refine Finset.sum_congr rfl (fun x _ ↦ ?_)
       rw [Matrix.mul_smul, GEFullStatePilot.cellsProj_word_of_cells hLlt (hcells _ r)]

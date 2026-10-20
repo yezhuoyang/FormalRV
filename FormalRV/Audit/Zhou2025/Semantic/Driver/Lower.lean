@@ -1,5 +1,5 @@
 import FormalRV.Audit.Zhou2025.Semantic.Bindings.Source
-import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Window
+import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Branch
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFinal
 
@@ -26,7 +26,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.Zhou2025.Semantic (zhGadgets zhProgram)
-open FormalRV.Audit.Shared.Semiclassical (rotCells stageCell windowCells)
+open FormalRV.Audit.Shared.Semiclassical (rotCells stageCell windowCells qpeAngle)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.BasisRail (toBaseCom_seq toBaseCom_unrollAsc)
 open FormalRV.QParamSpec.Hoare (Block)
@@ -97,19 +97,16 @@ theorem body_subst (c0 : Nat) :
 
 /-! ## One readout stage, lowered -/
 
-/-- The stage's rotation angles: `−π/2^(1+t)`, the lowering's `Rz q d` at `d = 1 + t`. -/
-noncomputable def zAngle (t : Nat) : ℝ := -(Real.pi / (2 : ℝ) ^ (1 + t))
-
 /-- One guarded rotation, lowered. -/
 theorem rot_cell_lower (dim N : Nat) (aenv : ArrEnv) (env venv : VarEnv) (c0 t : Nat) :
     (elabAt zhGadgets aenv (N + 2) (("d", 1 + t) :: env)
       (Circ.cif (.sub (zRec (.lit c0)) (.var "d")) (.Rz zQ (.var "d")))).toBaseCom aenv dim venv 0 =
       some (Com.meas ((zRec (.lit c0)).eval env aenv - (1 + t))
-        (Com.embedU (BaseUCom.Rz (zAngle t) ((zQ).eval env aenv))) Com.cskip) := by
+        (Com.embedU (BaseUCom.Rz (qpeAngle t) ((zQ).eval env aenv))) Com.cskip) := by
   show (Circ.cif (.lit ((GExpr.sub (zRec (.lit c0)) (.var "d")).eval (("d", 1 + t) :: env) aenv))
       (.Rz (.lit ((zQ).eval (("d", 1 + t) :: env) aenv))
         (.lit ((GExpr.var "d").eval (("d", 1 + t) :: env) aenv)))).toBaseCom aenv dim venv 0 = _
-  simp [Circ.toBaseCom, zRec, zQ, zAngle, FormalRV.Symbolic.NExpr.eval,
+  simp [Circ.toBaseCom, zRec, zQ, qpeAngle, FormalRV.Symbolic.NExpr.eval,
     FormalRV.Symbolic.ScalarEnv.get_varEnv]
 
 /-- The guarded rotations of a stage, lowered. -/
@@ -117,13 +114,13 @@ theorem rot_lower (dim N : Nat) (aenv : ArrEnv) (env venv : VarEnv) (c0 : Nat) :
     (elabAt zhGadgets aenv (N + 3) env (zRot (.lit c0))).toBaseCom aenv dim venv 0 =
       some (rotCells dim ((zQ).eval env aenv)
         ((GExpr.mod (.add (.mul (.var "m") (.var "wExp")) (.var "i")) (.var "nA")).eval env aenv)
-        (fun t ↦ (zRec (.lit c0)).eval env aenv - (1 + t)) zAngle) := by
+        (fun t ↦ (zRec (.lit c0)).eval env aenv - (1 + t)) qpeAngle) := by
   rw [show N + 3 = (N + 2) + 1 by rfl, zRot, FormalRV.QParam.elab_forRange]
   have h := toBaseCom_unrollAsc aenv dim venv 0
     (fun k ↦ elabAt zhGadgets aenv (N + 2) (("d", (GExpr.lit 1).eval env aenv + k) :: env)
       (Circ.cif (.sub (zRec (.lit c0)) (.var "d")) (.Rz zQ (.var "d"))))
     (fun t ↦ Com.meas ((zRec (.lit c0)).eval env aenv - (1 + t))
-      (Com.embedU (BaseUCom.Rz (zAngle t) ((zQ).eval env aenv))) Com.cskip)
+      (Com.embedU (BaseUCom.Rz (qpeAngle t) ((zQ).eval env aenv))) Com.cskip)
     (fun t ↦ rot_cell_lower dim N aenv env venv c0 t)
   rw [h]
   simp [rotCells, FormalRV.Symbolic.NExpr.eval]
@@ -133,7 +130,7 @@ theorem stage_lower (dim N : Nat) (aenv : ArrEnv) (env venv : VarEnv) (c0 : Nat)
     (elabAt zhGadgets aenv (N + 5) env (zStage (.lit c0))).toBaseCom aenv dim venv 0 =
       some (stageCell dim ((zQ).eval env aenv) ((zRec (.lit c0)).eval env aenv)
         ((GExpr.mod (.add (.mul (.var "m") (.var "wExp")) (.var "i")) (.var "nA")).eval env aenv)
-        (fun t ↦ (zRec (.lit c0)).eval env aenv - (1 + t)) zAngle) := by
+        (fun t ↦ (zRec (.lit c0)).eval env aenv - (1 + t)) qpeAngle) := by
   rw [show N + 5 = (N + 1 + 3) + 1 by rfl, zStage, FormalRV.QParam.elab_seq]
   refine (toBaseCom_seq aenv venv 0 _ _ _ _ (rot_lower dim (N + 1) aenv env venv c0) ?_).trans rfl
   show (Circ.seq (.H (.lit ((zQ).eval env aenv)))
@@ -151,7 +148,7 @@ theorem read_lower (dim N : Nat) (aenv : ArrEnv) (env venv : VarEnv) (c0 : Nat) 
         (fun i ↦ (zRec (.lit c0)).eval (("i", i) :: env) aenv)
         (fun i ↦ (GExpr.mod (.add (.mul (.var "m") (.var "wExp")) (.var "i")) (.var "nA")).eval
           (("i", i) :: env) aenv)
-        (fun i t ↦ (zRec (.lit c0)).eval (("i", i) :: env) aenv - (1 + t)) (fun _ ↦ zAngle)) := by
+        (fun i t ↦ (zRec (.lit c0)).eval (("i", i) :: env) aenv - (1 + t)) (fun _ ↦ qpeAngle)) := by
   rw [show N + 6 = (N + 5) + 1 by rfl, zRead, FormalRV.QParam.elab_forRange]
   have h := toBaseCom_unrollAsc aenv dim venv 0
     (fun k ↦ elabAt zhGadgets aenv (N + 5) (("i", (GExpr.lit 0).eval env aenv + k) :: env)
@@ -160,7 +157,7 @@ theorem read_lower (dim N : Nat) (aenv : ArrEnv) (env venv : VarEnv) (c0 : Nat) 
       ((zRec (.lit c0)).eval (("i", i) :: env) aenv)
       ((GExpr.mod (.add (.mul (.var "m") (.var "wExp")) (.var "i")) (.var "nA")).eval
         (("i", i) :: env) aenv)
-      (fun t ↦ (zRec (.lit c0)).eval (("i", i) :: env) aenv - (1 + t)) zAngle)
+      (fun t ↦ (zRec (.lit c0)).eval (("i", i) :: env) aenv - (1 + t)) qpeAngle)
     (fun k ↦ by
       simp only [show (GExpr.lit 0).eval env aenv = 0 from rfl, Nat.zero_add]
       exact stage_lower dim N aenv (("i", k) :: env) venv c0)
@@ -205,7 +202,7 @@ theorem win_lower (dim F G : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : Stri
           (fun i ↦ (GExpr.mod (.add (.mul (.var "m") (.var "wExp")) (.var "i")) (.var "nA")).eval
             (("i", i) :: winEnv env0 k) aenv)
           (fun i t ↦ (zRec (.lit c0)).eval (("i", i) :: winEnv env0 k) aenv - (1 + t))
-          (fun _ ↦ zAngle)))) := by
+          (fun _ ↦ qpeAngle)))) := by
   have e : ∀ s, s ≠ "dim" → s ≠ "m" → (GExpr.var s).eval (winEnv env0 k) aenv = v s :=
     fun s hs hm ↦ win_var env0 aenv v k hargs s hs hm
   -- the Hadamards
@@ -277,7 +274,7 @@ noncomputable def zWinCells (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (c0 k : 
     (fun i ↦ (zRec (.lit c0)).eval (("i", i) :: winEnv env0 k) aenv)
     (fun i ↦ (GExpr.mod (.add (.mul (.var "m") (.var "wExp")) (.var "i")) (.var "nA")).eval
       (("i", i) :: winEnv env0 k) aenv)
-    (fun i t ↦ (zRec (.lit c0)).eval (("i", i) :: winEnv env0 k) aenv - (1 + t)) (fun _ ↦ zAngle)
+    (fun i t ↦ (zRec (.lit c0)).eval (("i", i) :: winEnv env0 k) aenv - (1 + t)) (fun _ ↦ qpeAngle)
 
 /-- The lowered window loop, from each window's Hadamards and multiplication. -/
 noncomputable def zLoopCom (dim nM xw : Nat) (aenv : ArrEnv) (env0 : VarEnv) (c0 : Nat)
