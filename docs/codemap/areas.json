@@ -289,9 +289,9 @@
     "name": "Core (SQIR-style foundations)",
     "paths": "FormalRV/Core/*.lean, FormalRV/Core/PadAction/**, FormalRV/Core/UnitarySem/**",
     "status": "core",
-    "purpose": "Gate IR (X/CX/CCX), BaseUCom unitary semantics, density semantics, pad/matrix lemmas, Toffoli decomposition, approximate-QFT error. New matrix-level or gate-level foundations go here. Unchanged since 2026-08.",
+    "purpose": "Gate IR (X/CX/CCX), BaseUCom unitary semantics, density semantics, pad/matrix lemmas, Toffoli decomposition, approximate-QFT error. New matrix-level or gate-level foundations go here. UnitarySem/WirePermutation (2026-10-20): the basis permutation permOp of a wire permutation sigma (permWire, wireMove), unitary, and its conjugation moving pad_u, pad_ctrl and the measurement projectors from wire n to sigma n (permOp_pad_u, permOp_pad_ctrl, permOp_proj); pad_u_f_to_vec, the basis action of pad_u for every 2x2 matrix.",
     "add_here": "",
-    "entry_points": "Core/Gate.lean (Gate, 24 importers), Core/DensitySem.lean (15), Core/QuantumLib.lean (13), Core/UnitaryOps.lean (12), Core/UComUnitary.lean (11), Core/QuantumGate.lean, Core/UnitarySem.lean and Core/PadAction.lean (aggregators), Core/FoldMax.lean",
+    "entry_points": "Core/Gate.lean (Gate, 24 importers), Core/DensitySem.lean (15), Core/QuantumLib.lean (13), Core/UnitaryOps.lean (12), Core/UComUnitary.lean (11), Core/QuantumGate.lean, Core/UnitarySem.lean and Core/PadAction.lean (aggregators), Core/FoldMax.lean, Core/UnitarySem/WirePermutation.lean (permOp_pad_u, pad_u_f_to_vec)",
     "level": "component",
     "inventory": "qparam-spec-descent-core"
   },
@@ -307,11 +307,11 @@
   },
   {
     "name": "QParam language core (.prog AST, elaboration, unitary extraction)",
-    "paths": "FormalRV/QParam/{GateLang,GateLangLemmas,Elab,Unitary,EmbedIsAMap,ExprBounds}.lean",
+    "paths": "FormalRV/QParam/{GateLang,GateLangLemmas,Elab,Unitary,EmbedIsAMap,RenameSemantics,ExprBounds}.lean",
     "status": "core",
-    "purpose": "The Circ/GExpr/MapExpr/GPred language (GateLang.lean, namespace FormalRV.Shor.Program.GateLang), elaboration `instantiate` (Elab.lean), the Circ -> BaseUCom extractor (Unitary.lean), embed-as-map migration theorems, expression bounds. New language-level definitions and lemmas go here, not in Ex* files. Related code lives in FormalRV/Shor/Program (GateLangLower, CostSym, Layering).",
+    "purpose": "The Circ/GExpr/MapExpr/GPred language (GateLang.lean, namespace FormalRV.Shor.Program.GateLang), elaboration `instantiate` (Elab.lean), the Circ -> BaseUCom extractor (Unitary.lean), embed-as-map migration theorems, the semantics of renamed wires (RenameSemantics, 2026-10-20: renaming a program's wires by a permutation conjugates its channel, measured wires included, c_eval_renameWires; the semantic half of a placement through a non-affine map, the syntactic half not yet proved), expression bounds. New language-level definitions and lemmas go here, not in Ex* files. Related code lives in FormalRV/Shor/Program (GateLangLower, CostSym, Layering).",
     "add_here": "",
-    "entry_points": "QParam/GateLang.lean (29 importers), QParam/Elab.lean (25), QParam/Unitary.lean (13; circUnitary?_sound), QParam/EmbedIsAMap.lean (8). Norms: QParam/CANONICAL.md, NORM.md, SEMANTICS_ALLOWLIST.txt (read by scripts/checks/check_semantics_rails.py and CI)",
+    "entry_points": "QParam/GateLang.lean (29 importers), QParam/Elab.lean (25), QParam/Unitary.lean (13; circUnitary?_sound), QParam/EmbedIsAMap.lean (8). Norms: QParam/CANONICAL.md, NORM.md, SEMANTICS_ALLOWLIST.txt (read by scripts/checks/check_semantics_rails.py and CI); QParam/RenameSemantics.lean (uc_eval_renameWires, c_eval_renameWires)",
     "level": "component",
     "inventory": "qparam-spec-descent-core"
   },
