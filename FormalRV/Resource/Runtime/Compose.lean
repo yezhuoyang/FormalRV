@@ -401,40 +401,42 @@ end Iterate
 The checker of record (`hierarchical_runtime/longest_path.ml`) composes a unit `B` after the
 units `A` without a barrier: each event of `B` starts no earlier than the ticks at which its
 wires are free after `A`; an event that reads a record no earlier event of `B` wrote waits for
-the write mark (the latest finish of a write in `A`); one that writes such a record waits for
-the access mark (the latest finish of any record access in `A`). An access to a record an
-earlier event of `B` wrote follows that writer. Every conflict between `A` and `B` is then
-ordered. -/
+that record's write mark (the latest finish of a write of it in `A`); one that writes such a
+record waits for that record's access mark (the latest finish of any access to it in `A`). An
+access to a record an earlier event of `B` wrote follows that writer. Every conflict between
+`A` and `B` is then ordered. The marks are per record; one mark for every record (the
+constant functions) is the special case `depsOK_append_frontier_uniform`. -/
 
-/-- What a unit's entry sees of the units before it. -/
+/-- What a unit's entry sees of the units before it: the tick at which each wire is free, and
+for each record the latest finish of a write of it and of any access to it. -/
 structure Frontier where
   wire : ℕ → ℕ
-  writeMark : ℕ
-  accessMark : ℕ
+  writeMark : ℕ → ℕ
+  accessMark : ℕ → ℕ
 
 /-- `F` is at or after every finish in `A` it summarises. -/
 def Covers (c : Contract) (F : Frontier) (A : List Timed) : Prop :=
   ∀ a ∈ A, (∀ q ∈ a.ev.quantum, finish c a ≤ F.wire q) ∧
-    (a.ev.writes ≠ [] → finish c a ≤ F.writeMark) ∧
-    (a.ev.reads ≠ [] ∨ a.ev.writes ≠ [] → finish c a ≤ F.accessMark)
+    (∀ r ∈ a.ev.writes, finish c a ≤ F.writeMark r) ∧
+    (∀ r, r ∈ a.ev.reads ∨ r ∈ a.ev.writes → finish c a ≤ F.accessMark r)
 
-/-- `B` waits for `F` as the checker requires: its wires always; the write mark for a read
-of a record no earlier event of `B` wrote; the access mark for a write of one. -/
+/-- `B` waits for `F` as the checker requires: its wires always; a record's write mark for a
+read of it when no earlier event of `B` wrote it; its access mark for a write of such a record. -/
 def Respects (F : Frontier) (B : List Timed) : Prop :=
   ∀ (i : ℕ) (h : i < B.length),
     (∀ q ∈ B[i].ev.quantum, F.wire q ≤ B[i].start) ∧
-    ((∃ r ∈ B[i].ev.reads, ¬ ∃ (j : ℕ) (hj : j < i), r ∈ (B[j]'(by omega)).ev.writes) →
-      F.writeMark ≤ B[i].start) ∧
-    ((∃ r ∈ B[i].ev.writes, ¬ ∃ (j : ℕ) (hj : j < i), r ∈ (B[j]'(by omega)).ev.writes) →
-      F.accessMark ≤ B[i].start)
+    (∀ r ∈ B[i].ev.reads, (¬ ∃ (j : ℕ) (hj : j < i), r ∈ (B[j]'(by omega)).ev.writes) →
+      F.writeMark r ≤ B[i].start) ∧
+    (∀ r ∈ B[i].ev.writes, (¬ ∃ (j : ℕ) (hj : j < i), r ∈ (B[j]'(by omega)).ev.writes) →
+      F.accessMark r ≤ B[i].start)
 
 theorem start_le_finish (c : Contract) (a : Timed) : a.start ≤ finish c a := by
   unfold finish; omega
 
-/-- Every writer of `B` starts after the access mark. -/
+/-- Every writer of a record in `B` starts after that record's access mark. -/
 theorem respects_writer {c : Contract} {F : Frontier} {B : List Timed} (hB : DepsOK c B)
     (hres : Respects F B) :
-    ∀ (i : ℕ) (h : i < B.length) (r : ℕ), r ∈ B[i].ev.writes → F.accessMark ≤ B[i].start := by
+    ∀ (i : ℕ) (h : i < B.length) (r : ℕ), r ∈ B[i].ev.writes → F.accessMark r ≤ B[i].start := by
   have hpw := List.pairwise_iff_getElem.mp hB
   intro i
   induction i using Nat.strong_induction_on with
@@ -446,12 +448,12 @@ theorem respects_writer {c : Contract} {F : Frontier} {B : List Timed} (hB : Dep
       have h2 := hpw j i (by omega) h hj (Or.inr (Or.inl ⟨r, hrj, Or.inr hr⟩))
       have h3 := start_le_finish c (B[j]'(by omega))
       omega
-    · exact (hres i h).2.2 ⟨r, hr, hw⟩
+    · exact (hres i h).2.2 r hr hw
 
-/-- Every reader of `B` starts after the write mark. -/
+/-- Every reader of a record in `B` starts after that record's write mark. -/
 theorem respects_reader {c : Contract} {F : Frontier} {B : List Timed} (hB : DepsOK c B)
-    (hres : Respects F B) (hmarks : F.writeMark ≤ F.accessMark) :
-    ∀ (i : ℕ) (h : i < B.length) (r : ℕ), r ∈ B[i].ev.reads → F.writeMark ≤ B[i].start := by
+    (hres : Respects F B) (hmarks : ∀ r, F.writeMark r ≤ F.accessMark r) :
+    ∀ (i : ℕ) (h : i < B.length) (r : ℕ), r ∈ B[i].ev.reads → F.writeMark r ≤ B[i].start := by
   have hpw := List.pairwise_iff_getElem.mp hB
   intro i h r hr
   by_cases hw : ∃ (j : ℕ) (hj : j < i), r ∈ (B[j]'(by omega)).ev.writes
@@ -459,14 +461,15 @@ theorem respects_reader {c : Contract} {F : Frontier} {B : List Timed} (hB : Dep
     have h1 := respects_writer hB hres j (by omega) r hrj
     have h2 := hpw j i (by omega) h hj (Or.inr (Or.inl ⟨r, hrj, Or.inl hr⟩))
     have h3 := start_le_finish c (B[j]'(by omega))
+    have h4 := hmarks r
     omega
-  · exact (hres i h).2.1 ⟨r, hr, hw⟩
+  · exact (hres i h).2.1 r hr hw
 
 /-- **Frontier composition.** Units composed by their frontier, with no barrier, form a
 dependency-respecting certificate. -/
 theorem depsOK_append_frontier {c : Contract} {F : Frontier} {A B : List Timed}
     (hA : DepsOK c A) (hB : DepsOK c B) (hcov : Covers c F A) (hres : Respects F B)
-    (hmarks : F.writeMark ≤ F.accessMark) : DepsOK c (A ++ B) := by
+    (hmarks : ∀ r, F.writeMark r ≤ F.accessMark r) : DepsOK c (A ++ B) := by
   unfold DepsOK
   rw [List.pairwise_append]
   refine ⟨hA, hB, fun a ha b hb hc => ?_⟩
@@ -474,11 +477,20 @@ theorem depsOK_append_frontier {c : Contract} {F : Frontier} {A B : List Timed}
   obtain ⟨hq, hwm, ham⟩ := hcov a ha
   rcases hc with ⟨q, hqa, hqb⟩ | ⟨r, hra, hrb | hrb⟩ | ⟨r, hra, hrb⟩
   · exact le_trans (hq q hqa) ((hres i hi).1 q hqb)
-  · exact le_trans (hwm (List.ne_nil_of_mem hra)) (respects_reader hB hres hmarks i hi r hrb)
-  · exact le_trans (ham (Or.inr (List.ne_nil_of_mem hra))) (respects_writer hB hres i hi r hrb)
-  · exact le_trans (ham (Or.inl (List.ne_nil_of_mem hra))) (respects_writer hB hres i hi r hrb)
+  · exact le_trans (hwm r hra) (respects_reader hB hres hmarks i hi r hrb)
+  · exact le_trans (ham r (Or.inr hra)) (respects_writer hB hres i hi r hrb)
+  · exact le_trans (ham r (Or.inl hra)) (respects_writer hB hres i hi r hrb)
+
+/-- The same with one write mark and one access mark for every record. -/
+theorem depsOK_append_frontier_uniform {c : Contract} {wire : ℕ → ℕ} {wm am : ℕ}
+    {A B : List Timed} (hA : DepsOK c A) (hB : DepsOK c B)
+    (hcov : Covers c ⟨wire, fun _ => wm, fun _ => am⟩ A)
+    (hres : Respects ⟨wire, fun _ => wm, fun _ => am⟩ B) (hmarks : wm ≤ am) :
+    DepsOK c (A ++ B) :=
+  depsOK_append_frontier hA hB hcov hres (fun _ => hmarks)
 
 #verify_clean depsOK_append_frontier
+#verify_clean depsOK_append_frontier_uniform
 #verify_clean valid_shift
 #verify_clean valid_append_barrier
 #verify_clean valid_chain

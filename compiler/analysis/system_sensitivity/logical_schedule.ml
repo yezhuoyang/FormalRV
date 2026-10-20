@@ -1504,8 +1504,9 @@ exception Unit_too_large of string
    scheduler and the checker compare wires and records only for equality and
    classify a wire by its parity, so two units with equal forms have equal
    schedules from every entry state. *)
-(* Also returns the wires of the unit: (canonical wire, original wire) pairs. *)
-let canonical_events_with_wires (events:Source_events.event array) =
+(* Also returns the wires and the records of the unit: (canonical, original)
+   pairs; canonical records are 0, 1, ... in order of first use. *)
+let canonical_events_with_names (events:Source_events.event array) =
   let wires=Hashtbl.create 256 and records=Hashtbl.create 256 and next=[|0;1|] in
   let wire q = match Hashtbl.find_opt wires q with Some c -> c | None ->
     let k=q land 1 in let c=next.(k) in next.(k)<-c+2; Hashtbl.add wires q c; c in
@@ -1516,7 +1517,9 @@ let canonical_events_with_wires (events:Source_events.event array) =
     let reads=Array.map record e.reads in
     let writes=Array.map record e.writes in
     {e with quantum;reads;writes}) events in
-  canon,Hashtbl.fold (fun q c acc -> (c,q)::acc) wires []
+  canon,Hashtbl.fold (fun q c acc -> (c,q)::acc) wires [],Hashtbl.fold (fun r c acc -> (c,r)::acc) records []
+
+let canonical_events_with_wires events = let canon,wires,_=canonical_events_with_names events in canon,wires
 
 let canonical_events events = fst (canonical_events_with_wires events)
 

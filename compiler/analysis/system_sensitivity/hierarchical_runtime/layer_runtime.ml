@@ -165,6 +165,40 @@ let qppm_service = function
   | "frame" | "parity" -> None
   | g -> fail ("unpriced PPM event kind "^g)
 
+(* PPM records (Source_events.ppm_extract): a source record is the program's;
+   an outcome of the call frame a run of statements belongs to (frame 1 of the
+   run) is a record of its gadget's frame, fresh at each call, and the run's
+   outcomes are named in runs of consecutive indices, each run as one record
+   (naming several records alike only adds dependencies; a table write's row
+   then names two runs, not two records per cell); an outcome of a unit
+   gadget's frames lives inside the unit; the frame record of a data wire is
+   that wire's (moved with it), an ancilla's is local. *)
+let ppm_record_id ~owner (events : Source_events.event array) =
+  let index r = (r lsr 3) land ((1 lsl 33)-1) and reg r = if r land 7=3 then 1 else 0 in
+  let own r = (r land 7=2 || r land 7=3) && Source_events.record_frame r=Some 1 in
+  let runs=Hashtbl.create 64 in
+  if owner<>None then begin
+    let seen=[|Hashtbl.create 64;Hashtbl.create 64|] in
+    let see r = if own r then Hashtbl.replace seen.(reg r) (index r) () in
+    Array.iter (fun (e:Source_events.event) -> Array.iter see e.reads; Array.iter see e.writes) events;
+    Array.iteri (fun g t ->
+      let rec go = function
+        | [] -> ()
+        | lo::rest ->
+            let rec extend hi = function k::rest when k=hi -> extend (hi+1) rest | rest -> hi,rest in
+            let hi,rest=extend (lo+1) rest in
+            for k=lo to hi-1 do Hashtbl.replace runs (g,k) (lo,hi) done;
+            go rest in
+      go (List.sort Int.compare (Hashtbl.fold (fun k () acc -> k::acc) t []))) seen
+  end;
+  fun r -> match r land 7 with
+    | 0 | 1 -> Longest_path.Program r
+    | 2 | 3 -> (match owner with
+        | Some o when own r -> let lo,hi=Hashtbl.find runs (reg r,index r) in Longest_path.Run (o,reg r,lo,hi)
+        | _ -> Longest_path.Local)
+    | 4 -> let w=r lsr 3 in if w land 1=0 then Longest_path.Wire_frame w else Longest_path.Local
+    | _ -> fail "an unknown PPM record kind"
+
 let qppm ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
     (file : Qppm_ast.qppm_file) =
   let contract,index=pure_contract services qppm_services in
@@ -172,7 +206,10 @@ let qppm ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~p
   let extended=ref file in
   let registered=Hashtbl.create 1024 in
   let globals=program_globals ~point ~unknown_tables file.params in
-  let register _key (call : Qppm_plan.unit_call) =
+  let register key (call : Qppm_plan.unit_call) =
+    let owner=match key with
+      | Qppm_plan.Unit_segment _ -> Some (String.sub call.label 0 (String.rindex call.label '#'))
+      | Qppm_plan.Unit_gadget _ -> None in
     let k=(call.gadget,call.arguments) in
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
       let x=try Source_events.ppm_extract ~globals ~rotations:true ~event_limit:8_000_000 ~unknown_tables ~arrays
@@ -180,9 +217,10 @@ let qppm ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~p
         with Invalid_argument m when m="source events: PPM event limit exceeded" -> raise (Qppm_plan.Unit_too_large call.label) in
       traced call.gadget (Array.length x.events);
       let iid=Longest_path.register lp ~label:call.label ~durations:(durations contract x.events)
-        ~is_local:Source_events.ppm_ancilla x.events in
+        ~is_local:Source_events.ppm_ancilla ~record_id:(ppm_record_id ~owner x.events) x.events in
       Hashtbl.add registered k iid; iid in
-    id_charge (Longest_path.translate lp iid call.shift) in
+    (* Data qubit q is wire 2q: a shift of s qubits moves wires by 2s. *)
+    id_charge (Longest_path.translate lp iid (2*call.shift)) in
   let pl=planned ?cache lp (fun () ->
     let plan,decomposed=with_decomposition ~max_split:16 (fun ~decompose ~split ->
       keep_gadget_units registered ~is_run:(fun g -> String.contains g '#');
@@ -207,8 +245,11 @@ let qppm ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~p
 (* .qec: merges and extractions take their rounds, readouts their rounds,
    decodes the reaction, magic-state production its latency; requests,
    preparations, frames and parities take no time. Data blocks are program
-   wires; a logical ancilla used here but allocated elsewhere waits for the
-   classical watermark. *)
+   wires, and their Pauli frame records move with them; a source cell is the
+   program's; the bands of a run of statements are its gadget's frame's
+   (Source_events.qec_extract ~record_names); every other record and every
+   logical ancilla lives inside its unit. A logical ancilla used in one unit
+   and allocated in another is refused: nothing would order the two. *)
 let qec_names=["syndrome_round";"readout_round";"decode_reaction";"magic_state_production"]
 
 let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
@@ -236,8 +277,7 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
   let blocks=Hashtbl.create 4096 in
   let global (fam,block) = match Hashtbl.find_opt blocks (fam,block) with
     | Some g -> g | None -> let g=Hashtbl.length blocks in Hashtbl.add blocks (fam,block) g; g in
-  let outside_record=max_int-1 in
-  let outside_uses=ref 0 in
+  let sources=Hashtbl.create 1024 in
   let registered=Hashtbl.create 1024 in
   (* A unit gadget with calls inside (a lookup and its table writes) is walked
      through its loops and calls once it has been extracted for more than
@@ -245,8 +285,7 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
      its large callees then depend on fewer arguments than it does (not on the
      window's address register), so they are extracted once and shared by every
      window instead of once per window. A large unit extracted for few
-     arguments stays whole: finer units cross more unit boundaries, where the
-     record marks only add dependencies. *)
+     arguments stays whole. *)
   let composite=Hashtbl.create 64 in
   let rec calls (p : Qec_ast.prog) = match p with
     | Qec_ast.Call _ -> true
@@ -259,14 +298,14 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
   let register key slots segment =
     let k=(key,slots) in
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
-      let names=Hashtbl.create 64 and outside=Hashtbl.create 16 in
+      let names=Hashtbl.create 64 and outside=Hashtbl.create 16 and record_names=Hashtbl.create 64 in
       let label,x=try match key,segment with
         | _,Some ((name,_,_) as seg) ->
             name,Source_events.qec_extract ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
-              ~segment:seg ~unknown_tables ~arrays ~classify file ~gadget:name ~arguments:[]
+              ~record_names ~segment:seg ~unknown_tables ~arrays ~classify file ~gadget:name ~arguments:[]
         | Logical_schedule.Unit_gadget n,None ->
             let x=Source_events.qec_extract ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
-              ~call_values:slots ~unknown_tables ~arrays ~classify file ~gadget:n ~arguments:[] in
+              ~record_names ~call_values:slots ~unknown_tables ~arrays ~classify file ~gadget:n ~arguments:[] in
             if Hashtbl.mem composite n && Array.length x.events > composite_limit then begin
               let c=1+Option.value ~default:0 (Hashtbl.find_opt large n) in
               Hashtbl.replace large n c;
@@ -277,16 +316,27 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
         with Invalid_argument why when why="source events: QEC event limit exceeded"
             && (match key with Logical_schedule.Unit_gadget _ -> true | _ -> false) ->
           raise (Logical_schedule.Unit_too_large (match key with Logical_schedule.Unit_gadget n -> n | _ -> "segment")) in
+      if Hashtbl.length outside > 0 then
+        fail (Printf.sprintf "%s uses %d logical ancillas allocated in another unit" label (Hashtbl.length outside));
+      let data w = match Hashtbl.find_opt names w with Some fb -> 2*global fb | None -> fail ("unnamed data wire in "^label) in
       let events=Array.map (fun (e:Source_events.event) ->
-        let touches_outside=Array.exists (fun w -> Hashtbl.mem outside w) e.quantum in
-        if touches_outside then incr outside_uses;
-        {e with quantum=Array.map (fun w -> if w land 1=0 then
-            (match Hashtbl.find_opt names w with Some fb -> 2*global fb | None -> fail ("unnamed data wire in "^label))
-          else w) e.quantum;
-          writes=if touches_outside then Array.append e.writes [|outside_record|] else e.writes}) x.events in
+        {e with quantum=Array.map (fun w -> if w land 1=0 then data w else w) e.quantum}) x.events in
+      (* The gadget whose frame a run of statements runs in. *)
+      let owner=match key with
+        | Logical_schedule.Unit_segment _ -> Some (String.sub label 0 (String.rindex label '#'))
+        | Logical_schedule.Unit_gadget _ -> None in
+      let reg_index = function Qec_ast.CSyn -> 0 | Qec_ast.CRec -> 1 in
+      let record_id r : Longest_path.record_id = match Hashtbl.find_opt record_names r with
+        | Some (Source_events.Qec_frame w) -> if w land 1=0 then Wire_frame (data w) else Local
+        | Some (Qec_source (c,o,b)) ->
+            Program (match Hashtbl.find_opt sources (c,o,b) with
+              | Some i -> i | None -> let i=Hashtbl.length sources in Hashtbl.add sources (c,o,b) i; i)
+        | Some (Qec_band_read (reg,lo,hi)) -> Band_read (Option.get owner,reg_index reg,lo,hi)
+        | Some (Qec_band_write (reg,lo,hi)) -> Band_write (Option.get owner,reg_index reg,lo,hi)
+        | None -> Local in
       traced label (Array.length events);
       let durations=Array.map (fun (e:Source_events.event) -> duration e.gate) events in
-      let iid=Longest_path.register lp ~label ~durations ~is_local:(fun w -> w land 1=1) events in
+      let iid=Longest_path.register lp ~label ~durations ~is_local:(fun w -> w land 1=1) ~record_id events in
       Hashtbl.add registered k iid; iid in
     id_charge iid in
   let pl=planned ?cache lp (fun () ->
@@ -296,7 +346,6 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
     {p_plan=plan.plan;p_extra=["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
       "decomposed",`List (List.map (fun s -> `String s) decomposed);
       "data_blocks",`Int (Hashtbl.length blocks);
-      "events_on_logical_ancillas_allocated_elsewhere",`Int !outside_uses;
       "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]}) in
   let ticks,counts=Longest_path.run lp pl.p_plan in
   let counts=List.map (fun (k,v) -> (match k with

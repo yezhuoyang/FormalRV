@@ -27,7 +27,7 @@ status are stated there.
 
 - [Schedule.lean](Runtime/Schedule.lean): events, conflicts (shared qubits; record write/read and write/write; never read/read), start-time certificates, `DepsOK`, makespan.
 - [LongestPath.lean](Runtime/LongestPath.lean): `longestPath`, the earliest-start makespan; `longestPath_attained` and `longestPath_le_makespan` (every dependency-respecting certificate takes at least as long).
-- [Compose.lean](Runtime/Compose.lean): composition by per-qubit ready times and record marks without barriers (`depsOK_append_frontier`), barrier composition, translation, renaming and cycle skipping.
+- [Compose.lean](Runtime/Compose.lean): composition by per-qubit ready times and per-record marks without barriers (`depsOK_append_frontier`), barrier composition, translation, renaming and cycle skipping.
 - [Spec.lean](Runtime/Spec.lean), [WrittenSpec.lean](Runtime/WrittenSpec.lean): the written bound and its meaning; `runtime_services` and `runtime_bound` read the files.
 - [Regressions.lean](Runtime/Regressions.lean): the layered-barrier counterexample (11 against 20), the branch min-max (100, not 1), zero-duration ordering, premature consumers, the nonempty best bound.
 

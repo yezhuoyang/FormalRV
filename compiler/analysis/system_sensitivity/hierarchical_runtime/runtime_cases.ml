@@ -14,8 +14,8 @@ let ev ?(reads=[||]) ?(writes=[||]) gate quantum : Source_events.event =
 
 (* A stage of units: each unit is (events, durations); the plan runs them in
    order. Returns the longest path. *)
-let unit lp ?(is_local=fun _ -> false) events durations =
-  Longest_path.register lp ~label:"u" ~durations:(Array.of_list durations) ~is_local (Array.of_list events)
+let unit lp ?(is_local=fun _ -> false) ?record_id events durations =
+  Longest_path.register ?record_id lp ~label:"u" ~durations:(Array.of_list durations) ~is_local (Array.of_list events)
 let charge iid = Layer_walk.Plan_charges [Logical_schedule.id_tag,Z.of_int iid]
 let seq = function
   | [] -> Layer_walk.Plan_empty
@@ -52,7 +52,7 @@ let () =
   let v=path lp (seq [charge m;Layer_walk.Plan_envelope (charge cheap,charge costly)]) in
   check (Printf.sprintf "the worse alternative counts: 100, not 1 (got %d)" v) (v=100);
 
-  (* A record read in a later unit waits for its writer (the watermark). *)
+  (* A record read in a later unit waits for its writer (its write mark). *)
   let lp=Longest_path.create `Generate in
   let w=unit lp [ev ~writes:[|3|] "measure" [|0|]] [5] and r=unit lp [ev ~reads:[|3|] "guard" [|7|]] [2] in
   check "a guard in a later unit waits for the measurement: 7" (path lp (seq [charge w;charge r])=7);
@@ -68,6 +68,114 @@ let () =
   let r=unit lp [ev ~reads:[|3|] "read" [|0|]] [5]
   and rw=unit lp [ev ~reads:[|3|] "read" [|7|];ev ~writes:[|3|] "overwrite" [|8|]] [0;1] in
   check "a writer after a local reader waits for the earlier reader: 6" (path lp (seq [charge r;charge rw])=6);
+
+  (* Marks are per record: units on different records and wires overlap, and
+     a reader waits only for its own record's writer (depsOK_append_frontier). *)
+  let lp=Longest_path.create `Generate in
+  let a=unit lp [ev ~writes:[|1|] "measure" [|0|]] [10] and b=unit lp [ev ~writes:[|2|] "measure" [|1|]] [5] in
+  check "writers of two records overlap: 10, not 15" (path lp (seq [charge a;charge b])=10);
+  let lp=Longest_path.create `Generate in
+  let a=unit lp [ev ~writes:[|1|] "measure" [|0|]] [10] and b=unit lp [ev ~writes:[|2|] "measure" [|1|]] [3]
+  and r=unit lp [ev ~reads:[|2|] "guard" [|2|]] [20] in
+  check "a reader waits for its record's writer only: 23, not 30" (path lp (seq [charge a;charge b;charge r])=23);
+
+  (* A record of a walked gadget's frame is fresh at each call of it, and
+     orders the units of one call. *)
+  let lp=Longest_path.create `Generate in
+  let framed r = if r=5 then Longest_path.Frame ("X",5) else Longest_path.Program r in
+  let a=unit lp ~record_id:framed [ev ~writes:[|5|] "measure" [|0|]] [10]
+  and b=unit lp ~record_id:framed [ev ~writes:[|5|] "measure" [|1|]] [10]
+  and c=unit lp ~record_id:framed [ev ~reads:[|5|] "guard" [|2|]] [1] in
+  check "two calls of a gadget have their own frames: 10, not 20"
+    (path lp (seq [Layer_walk.Plan_shared (1,charge a);Layer_walk.Plan_shared (2,charge b)])=10);
+  check "one call's units are ordered by its frame: 11"
+    (path lp (Layer_walk.Plan_shared (3,seq [charge a;charge c]))=11);
+
+  (* A run of consecutive records of a frame is one record: a read of one of
+     them waits for the run's last write, and another call's run is its own. *)
+  let lp=Longest_path.create `Generate in
+  let run r = if r=1 || r=2 then Longest_path.Run ("X",0,0,2) else if r=3 then Longest_path.Run ("X",0,1,2)
+    else Longest_path.Program r in
+  let w=unit lp ~record_id:run [ev ~writes:[|1|] "measure" [|0|];ev ~writes:[|2|] "measure" [|1|]] [10;1]
+  and r=unit lp ~record_id:run [ev ~reads:[|3|] "guard" [|2|]] [1] in
+  check "a read of a run's record waits for the run: 11"
+    (path lp (Layer_walk.Plan_shared (1,seq [charge w;charge r]))=11);
+  check "another call's run is its own: 10"
+    (path lp (seq [Layer_walk.Plan_shared (2,charge w);Layer_walk.Plan_shared (3,charge r)])=10);
+
+  (* The frame record of a wire moves with the wire. *)
+  let lp=Longest_path.create `Generate in
+  let wire_frame r = Longest_path.Wire_frame r in
+  let u=unit lp ~record_id:wire_frame [ev ~writes:[|0|] "frame" [|0|]] [10] in
+  let r=unit lp ~record_id:wire_frame [ev ~reads:[|1|] "settle" [|5|]] [1] in
+  check "a translated unit writes its own wire's frame record: 11"
+    (path lp (seq [charge u;charge (Longest_path.translate lp u 1);charge r])=11);
+
+  (* A record only read by a repeated body still lets its cycles recur. *)
+  let lp=Longest_path.create `Generate in
+  let w=unit lp [ev ~writes:[|1|] "measure" [|0|]] [5] and g=unit lp [ev ~reads:[|1|] "guard" [|1|]] [3] in
+  check "10^9 guarded repetitions skipped exactly"
+    (path lp (seq [charge w;Layer_walk.Plan_repeat (Z.of_int 1_000_000_000,charge g)])=3_000_000_005);
+
+  (* Bands: a write is a fresh value and waits for nothing; a read waits for
+     every write of the bits it reads in earlier units of the same call. *)
+  let band r = match r with
+    | 1 -> Longest_path.Band_write ("X",0,0,10) | 2 -> Longest_path.Band_read ("X",0,5,7)
+    | 3 -> Longest_path.Band_write ("X",0,20,30) | 4 -> Longest_path.Band_read ("X",0,0,10)
+    | 5 -> Longest_path.Band_read ("X",0,40,42) | _ -> Longest_path.Program r in
+  let lp=Longest_path.create `Generate in
+  let a=unit lp ~record_id:band [ev ~writes:[|1|] "merge" [|0|]] [10]
+  and b=unit lp ~record_id:band [ev ~reads:[|2|] "frame" [|1|]] [1]
+  and c=unit lp ~record_id:band [ev ~writes:[|3|] "merge" [|2|]] [3]
+  and d=unit lp ~record_id:band [ev ~writes:[|1|] "merge" [|3|]] [2]
+  and e=unit lp ~record_id:band [ev ~reads:[|4|] "frame" [|4|]] [1]
+  and f=unit lp ~record_id:band [ev ~reads:[|5|] "frame" [|5|]] [1] in
+  check "a read of part of a band waits for its write: 11"
+    (path lp (Layer_walk.Plan_shared (1,seq [charge a;charge b]))=11);
+  check "writes of two bands overlap: 10" (path lp (Layer_walk.Plan_shared (2,seq [charge a;charge c]))=10);
+  check "a read waits for every earlier writer of its bits: 11"
+    (path lp (Layer_walk.Plan_shared (3,seq [charge a;charge d;charge e]))=11);
+  check "bits never written order nothing: 10" (path lp (Layer_walk.Plan_shared (4,seq [charge a;charge f]))=10);
+  check "another call's bands are its own: 10"
+    (path lp (seq [Layer_walk.Plan_shared (5,charge a);Layer_walk.Plan_shared (6,charge e)])=10);
+  let g=unit lp ~record_id:band [ev ~reads:[|2|] "frame" [|1|]] [3] in
+  let w=unit lp ~record_id:band [ev ~writes:[|1|] "merge" [|0|]] [5] in
+  check "10^9 band reads after a write skipped exactly"
+    (path lp (Layer_walk.Plan_shared (7,seq [charge w;Layer_walk.Plan_repeat (Z.of_int 1_000_000_000,charge g)]))=3_000_000_005);
+
+  (* A QEC frame update in a loop, guarded by a band the run before it decoded,
+     waits for that decode, and a later decode of the block waits for the
+     update: 10 rounds of merge, a 100 ns decode, then a 100 ns decode of the
+     updated block (not 110: the update would otherwise go at tick 0). *)
+  let () =
+    let open Qec_ast in
+    let b lo hi = {lo=Gexpr.Lit lo;hi=Gexpr.Lit hi} in
+    let data q = {lfam="LogicData";patch=Gexpr.Lit q;logical=Gexpr.Lit 0;lkind=Qppm_ast.Z;bound_depth=0;lsel=None} in
+    let seq xs = List.fold_left (fun a x -> if a=Skip then x else Seq (a,x)) Skip xs in
+    let totals={t_bits=Gexpr.Lit 0;t_anc=Gexpr.Lit 0;t_qubits=Gexpr.Lit 0} in
+    let body=seq [
+      Stmt (MergeOp ([data 0;data 1],Some {mty="Surface";mname="M";manc=b 0 1;mcheck_anc=b 1 2;mout=b 0 2;
+        mcommuting=true;mfan=None}));
+      Stmt (Extract (Gexpr.Lit 10,Some {eblk={fam="M";blk=Gexpr.Lit 0;log=Gexpr.Lit 0};edst=b 20 30;eblocks=2;
+        eanc=None;eparents=None;ephase=None;erange=None}));
+      Stmt (Split (Some {sblk="M";yields=[data 0;data 1]}));
+      Stmt (Decode (Gexpr.Lit 10,Some (CRec,b 0 2)));
+      ForRange ("i",Gexpr.Lit 0,Gexpr.Lit 1,Stmt (CondFrame ([SelBits (CRec,b 0 2,0)],[{(data 2) with lkind=Qppm_ast.X}])));
+      Stmt (Extract (Gexpr.Lit 1,Some {eblk={fam="LogicData";blk=Gexpr.Lit 2;log=Gexpr.Lit 0};edst=b 40 42;eblocks=1;
+        eanc=None;eparents=None;ephase=None;erange=None}));
+      Stmt (Decode (Gexpr.Lit 1,Some (CSyn,b 40 42)))] in
+    let file={params=[];witness=[];codes=[];merged_decls=[];fsurgery=[];gadgets=[];prog_formals=[];
+      prog_q=None;prog_c=None;prog_anc=None;ftotals=totals;body} in
+    let services=Runtime_spec.parse_services (String.concat "\n" ["services s";"tick 1 ns";
+      "service syndrome_round 1 ns";"service readout_round 1 ns";"service decode_reaction 100 ns";
+      "service magic_state_production 1 ns";""]) in
+    let r=Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
+      ~arrays:(fun _ _ -> None) ~unknown_tables:[] file in
+    check (Printf.sprintf "a QEC guard after a loop boundary waits for its decode: 210 (got %d)" r.ticks) (r.ticks=210) in
+
+  refuses "two records of one unit named alike" (fun () ->
+    unit (Longest_path.create `Generate) ~record_id:(fun _ -> Longest_path.Program 0)
+      [ev ~writes:[|1|] "a" [|0|];ev ~writes:[|2|] "b" [|1|]] [1;1]);
 
   (* A unit placed by a translation is the same form on moved wires. *)
   let lp=Longest_path.create `Generate in

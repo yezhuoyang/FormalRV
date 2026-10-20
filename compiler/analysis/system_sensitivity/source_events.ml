@@ -967,9 +967,24 @@ type qec_merge = { merge_name : string; merge_wires : int list; merge_reads : in
 let qec_logical_ancilla k = {Qec_ast.lfam="LogicalAncilla";patch=Gexpr.Lit k;logical=Gexpr.Lit 0;
   lkind=Qppm_ast.Z;bound_depth=0;lsel=None}
 
+(* What a record stands for, for a caller composing units ([record_names]):
+   the Pauli frame of a wire of this extraction, a source cell (register c,
+   origin-relative, index), or, in a run of statements ([segment]), bits
+   [lo, hi) of a band of the run's call frame that the run reads before it
+   writes them, or that one of its events writes. Records not named live
+   inside the unit. *)
+type qec_record_name =
+  | Qec_frame of int
+  | Qec_source of bool * bool * int
+  | Qec_band_read of Qec_ast.creg * int * int
+  | Qec_band_write of Qec_ast.creg * int * int
+
 (* [data_names] receives each interned data wire's (family, block); [outside]
-   receives each logical-ancilla wire first used here but allocated elsewhere. *)
-let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outside ?segment ?call_values
+   receives each logical-ancilla wire first used here but allocated elsewhere;
+   [record_names] the names of records other units may access. With
+   [record_names], a run of statements refuses a decode of bits it did not
+   write: which blocks wrote them is not known here. *)
+let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outside ?record_names ?segment ?call_values
     ~unknown_tables ~arrays ~(classify:template:bool -> string -> int) (file : Qec_ast.qec_file) ~gadget ~arguments =
   let open Qec_ast in
   let data_families=["LogicData",0] and data_base=0 in
@@ -985,8 +1000,23 @@ let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outsi
   let next_id=ref 0 in
   let fresh () = incr next_id; !next_id in
   let interned=Hashtbl.create 1024 in
+  let name i n = match record_names with Some t -> Hashtbl.replace t i n | None -> () in
   let intern key = match Hashtbl.find_opt interned key with
-    | Some i -> i | None -> let i=fresh () in Hashtbl.add interned key i; i in
+    | Some i -> i
+    | None ->
+        let i=fresh () in
+        Hashtbl.add interned key i;
+        (match key with
+         | `Frame w -> name i (Qec_frame w)
+         | `Source (c,o,b) -> name i (Qec_source (c,o,b)));
+        i in
+  (* A run of statements composed with other units names its bands. *)
+  let crossing=record_names<>None && segment<>None in
+  let band_name reg lo hi read =
+    if not crossing then [] else begin
+      let i=fresh () in
+      name i (if read then Qec_band_read (reg,lo,hi) else Qec_band_write (reg,lo,hi)); [i]
+    end in
   let frame_record wire = intern (`Frame wire) in
   let codes=qec_family_codes file in
   let code_of fam = Option.value ~default:"Surface" (Hashtbl.find_opt codes fam) in
@@ -1004,11 +1034,18 @@ let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outsi
   (* Bands of one frame and register, keyed by their lower end. *)
   let bands=Hashtbl.create 1024 in
   let band_map frame reg = Option.value ~default:IM.empty (Hashtbl.find_opt bands (frame,reg)) in
-  let covering frame reg lo hi =
+  let covering_entries frame reg lo hi =
     let m=band_map frame reg in
     let first=match IM.find_last_opt (fun k -> k <= lo) m with Some (k,_) -> k | None -> lo in
-    Seq.fold_left (fun acc (_,b) -> if b.band_hi > lo then b::acc else acc) []
+    Seq.fold_left (fun acc (k,b) -> if b.band_hi > lo then (k,b)::acc else acc) []
       (Seq.take_while (fun (k,_) -> k < hi) (IM.to_seq_from first m)) |> List.rev in
+  let covering frame reg lo hi = List.map snd (covering_entries frame reg lo hi) in
+  (* The parts of [lo, hi) no band of this unit covers. *)
+  let gaps frame reg lo hi =
+    let cursor,acc=List.fold_left (fun (cursor,acc) (k,b) ->
+      let acc=if k > cursor then (cursor,min k hi)::acc else acc in
+      max cursor b.band_hi,acc) (lo,[]) (covering_entries frame reg lo hi) in
+    List.rev (if cursor < hi then (cursor,hi)::acc else acc) in
   (* A later write to an overlapping band replaces the earlier writer. *)
   let write_band frame reg lo hi wires =
     if hi <= lo then refuse "empty record band";
@@ -1083,7 +1120,9 @@ let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outsi
         let c=code_of f.lfam in if c<>"Surface" then c else acc) "Surface" t in
     let rec selector env = function
       | SelBits (reg,b,_) ->
-          List.map current (covering frame reg (plain env "record band" b.lo) (plain env "record band" b.hi))
+          let lo=plain env "record band" b.lo and hi=plain env "record band" b.hi in
+          List.map current (covering frame reg lo hi)
+          @ (if crossing then List.concat_map (fun (a,b) -> band_name reg a b true) (gaps frame reg lo hi) else [])
       | SelSeam -> (match !merges with
           | m::_ -> List.map current (covering frame CRec (fst m.outcome) (snd m.outcome))
           | [] -> refuse "seam selector outside a merge")
@@ -1176,12 +1215,13 @@ let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outsi
             let olo,ohi=m.outcome in
             let out=write_band frame CRec olo ohi m.merge_wires
             and syn=write_band frame CSyn lo hi m.merge_wires in
-            emit (qec_gate "merge" m.merge_code site.ephase rounds) m.merge_wires (m.merge_reads @ reads) [out;syn]
+            emit (qec_gate "merge" m.merge_code site.ephase rounds) m.merge_wires (m.merge_reads @ reads)
+              ([out;syn] @ band_name CRec olo ohi false @ band_name CSyn lo hi false)
         | None ->
             let w=wire env {lfam=site.eblk.fam;patch=site.eblk.blk;logical=site.eblk.log;
               lkind=Qppm_ast.Z;bound_depth=0;lsel=None} in
             emit (qec_gate "extract" (code_of site.eblk.fam) site.ephase rounds) [w] reads
-              [write_band frame CSyn lo hi [w]])
+              (write_band frame CSyn lo hi [w] :: band_name CSyn lo hi false))
     | Split (Some sp) ->
         if not (List.exists (fun m -> m.merge_name=sp.sblk) !merges) then
           refuse "split of %s, which is not open" sp.sblk;
@@ -1189,17 +1229,21 @@ let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outsi
     | MeasLogical (f,b) ->
         let w=wire env f and lo,hi=band env b in
         emit (qec_gate "readout" (code_of f.lfam) None 1) [w] (factor_reads env [f] @ reads)
-          [write_band frame CRec lo hi [w]]
+          (write_band frame CRec lo hi [w] :: band_name CRec lo hi false)
     | Decode (rounds,Some (reg,b)) ->
         let rounds=plain env "rounds" rounds and lo,hi=band env b in
-        (match covering frame reg lo hi with
+        if crossing && gaps frame reg lo hi<>[] then
+          refuse "a decode in %s of bits [%d,%d) an earlier unit wrote" (List.hd stack) lo hi;
+        (match covering_entries frame reg lo hi with
         | [] -> ()
         | entries ->
             let frames_read=List.sort_uniq compare
-              (List.concat_map (fun e -> List.map frame_record e.band_wires) entries) in
-            let raw=List.map (fun e -> e.raw) entries in
-            let settled=List.map (fun e -> let s=fresh () in e.settled<-Some s; s) entries in
-            emit (Printf.sprintf "decode:%d" rounds) [] (raw @ frames_read @ reads) settled)
+              (List.concat_map (fun (_,e) -> List.map frame_record e.band_wires) entries) in
+            let raw=List.map (fun (_,e) -> e.raw) entries in
+            let settled=List.map (fun (_,e) -> let s=fresh () in e.settled<-Some s; s) entries in
+            (* Later units read the settled bits. *)
+            let named=List.concat_map (fun (k,e) -> band_name reg k e.band_hi false) entries in
+            emit (Printf.sprintf "decode:%d" rounds) [] (raw @ frames_read @ reads) (settled @ named))
     | Frame t ->
         emit "frame" [] (factor_reads env t @ reads) []
           ~frame_writes:(List.map (fun f -> frame_record (wire env f)) t)
@@ -1210,7 +1254,7 @@ let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outsi
         let sources=List.concat (List.init (plain env "parity count" n) (fun i ->
           selectors ((v,Known (const i))::env) sels)) in
         let lo,hi=band env b in
-        emit "parity" [] (sources @ reads) [write_band frame CRec lo hi []]
+        emit "parity" [] (sources @ reads) (write_band frame CRec lo hi [] :: band_name CRec lo hi false)
     | StoreSrc (reg,i,sel) ->
         emit "store" [] (selector env sel @ reads) [source_cell reg (value env i)]
     | Magic (_,_,None) | MergeOp (_,None) | Extract (_,None) | Split None | Decode (_,None) ->
