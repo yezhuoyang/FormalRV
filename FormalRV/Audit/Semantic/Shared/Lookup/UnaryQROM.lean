@@ -1,5 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromWords
 import FormalRV.QParamSpec.Hoare.RecordCovariance
+import FormalRV.QParamSpec.Hoare.MixAction
 
 /-!
 # The unary-iteration lookup on a pair of labels
@@ -111,6 +112,14 @@ structure QGeom (Tgt : Nat → Prop) (d ctl base cb : Nat) : Prop where
   rec_tgt : ∀ w ∈ recsOf recOf d base cb, ¬ Tgt w
   rec_aw : ∀ w ∈ recsOf recOf d base cb, ∀ i, i < d → w ≠ aw i
   rec_anc : ∀ w ∈ recsOf recOf d base cb, ∀ i, i < d → w ≠ anc + i
+
+theorem recsOf_length : ∀ d base cb, (recsOf recOf d base cb).length = 2 ^ d - 1
+  | 0, _, _ => rfl
+  | d + 1, base, cb => by
+      have h1 : 1 ≤ 2 ^ d := Nat.one_le_two_pow
+      rw [recsOf, List.length_append, List.length_append, recsOf_length d, recsOf_length d,
+        List.length_singleton, pow_succ]
+      omega
 
 theorem mem_recsOf_left {d base cb w : Nat} (h : w ∈ recsOf recOf d (base + 2 ^ d) cb) :
     w ∈ recsOf recOf (d + 1) base cb := by
@@ -853,10 +862,24 @@ theorem wordSplit_pair (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → N
     hFa hGa hFr hGr]
   simp
 
+/-- ★ the split word lookup as a measuring relabelling: entry at the address XORed in -/
+theorem wordSplit_mix (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → Nat → Nat)
+    (hd : tB + W ≤ dim) {D msb cb : Nat}
+    (Q1 : QGeom (dim := dim) aw anc recOf (wordTgt W tB) D msb (2 ^ D) cb)
+    (Q2 : QGeom (dim := dim) aw anc recOf (wordTgt W tB) D msb 0 (cb + 2 ^ D - 1))
+    (hdisj : ∀ w ∈ recsOf recOf D (2 ^ D) cb, w ∉ recsOf recOf D 0 (cb + 2 ^ D - 1)) :
+    FormalRV.QParamSpec.Hoare.MixAct (splitCom aw anc (wordLeaf (dim := dim) v W tB) recOf D msb cb)
+      (fun F ↦ (∀ j, j < D → F (anc + j) = false) ∧ ∀ w ∈ splitRecs recOf D cb, F w = false)
+      (splitRecs recOf D cb) (fun F ↦ wordWr v W tB (splitAddr aw D msb F) F) := by
+  intro F G hF hG
+  rw [wordSplit_pair aw anc recOf hd Q1 Q2 hdisj F G hF.1 hG.1 hF.2 hG.2, splitRecs,
+    List.length_append, recsOf_length, recsOf_length]
+
 end WordLeaf
 
 #verify_clean wordLeaf_pair
 #verify_clean wordQrom_pair
 #verify_clean wordSplit_pair
+#verify_clean wordSplit_mix
 
 end FormalRV.Audit.Shared.UnaryQROM

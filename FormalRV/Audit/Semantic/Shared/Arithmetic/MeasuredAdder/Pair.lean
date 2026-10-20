@@ -3,6 +3,7 @@ import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.Labels
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 import FormalRV.QParamSpec.QParamBridge
 import FormalRV.QParamSpec.Hoare.RecordCovariance
+import FormalRV.QParamSpec.Hoare.MixAction
 
 /-!
 # The measured adder on a pair of labels
@@ -750,6 +751,10 @@ theorem adder_xcov {w : Nat} (hw : w < dim) (hwo : OffRegs aB bB cB n L w)
       (fun k hk ↦ by have := hwr (L - 1 - n + k) (by omega); omega))))
 
 omit lay in
+theorem recWires_length (r t : Nat) : (recWires r t).length = t := by
+  simp [recWires]
+
+omit lay in
 theorem regLab_words (F : Nat → Bool) (hc : ∀ j, j < L - 1 → F (cB + j) = false) :
     regLab aB bB cB n L F (addendOf aB n F).testBit (targetOf bB L F).testBit (fun _ ↦ false) = F := by
   conv_rhs => rw [← regLab_self (aB := aB) (bB := bB) (cB := cB) (n := n) (L := L) F]
@@ -779,11 +784,20 @@ theorem adder_label_pair (hfc : ∀ j, j < L - 1 → f (cB + j) = false)
     (regLab_congr (fun i hi ↦ FormalRV.QParamSpec.BasisRail.testBit_bitWord _ n i hi)
       (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
 
+/-- ★ the measured adder as a measuring relabelling -/
+theorem adder_mix :
+    FormalRV.QParamSpec.Hoare.MixAct (adderCom dim aB bB cB n L r0)
+      (fun F ↦ (∀ j, j < L - 1 → F (cB + j) = false) ∧ ∀ k, k < L - 1 → F (r0 + k) = false)
+      (recWires r0 (L - 1)) (addOut aB bB cB n L) := by
+  intro F G hF hG
+  rw [adder_label_pair lay F G hF.1 hG.1 hF.2 hG.2, recWires_length]
+
 end Whole
 
 #verify_clean revCom_pair
 #verify_clean adder_pair
 #verify_clean adder_label_pair
 #verify_clean adder_xcov
+#verify_clean adder_mix
 
 end FormalRV.Audit.Shared.MeasAdder

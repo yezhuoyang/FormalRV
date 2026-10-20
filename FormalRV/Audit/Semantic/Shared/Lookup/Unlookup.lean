@@ -24,7 +24,7 @@ namespace FormalRV.Audit.Shared.UnaryQROM
 open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.ParityGridPair (ind)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_add mix_smul mix_xConj XCov XCov_X XCov_useq
+open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_add mix_smul mix_xConj mix_append XCov XCov_X XCov_useq
   XCov_CNOT XCov_CCX cEval_mix)
 open FormalRV.Examples.Lookup.ListDriver (xConj xConj_smul)
 open FormalRV.QParamSpec.Hoare (XCov_comAsc)
@@ -356,10 +356,33 @@ theorem unlookup_xcov (Gm : UnlGeom (dim := dim) W cbm aB L uB aw anc msb D rec 
   exact XCov_useq dim w _ _ hM (XCov_useq dim w _ _ hI (XCov_useq dim w _ _ hS
     (unaryDeinit_xcov Gm.ug hw hwaa hwau hwd)))
 
+/-- the unlookup's records: the measurement's, the sweep's, the release's -/
+abbrev unlRecs (W' cbm' L' D' : Nat) (rec' : Nat → Nat → Nat) (cbd' : Nat) : List Nat :=
+  recs cbm' W' ++ (sweepRecs D' rec' ++ deinitRecs L' cbd' L')
+
+/-- ★ the measured unlookup as a measuring relabelling: the register cleared -/
+theorem unlookup_mix (Gm : UnlGeom (dim := dim) W cbm aB L uB aw anc msb D rec cbd)
+    (Pg : UnlPos (dim := dim) pos W cbm aB L uB aw anc msb D rec cbd) :
+    FormalRV.QParamSpec.Hoare.MixAct (unlookupCom (dim := dim) pos W cbm aB L uB aw anc msb D rec cbd v)
+      (fun F ↦ UClean L uB anc D rec cbd F ∧ (∀ i, i < W → F (pos i) = unlBit aB L uB aw msb D v i F) ∧
+        ∀ i, i < W → F (cbm + i) = false)
+      (unlRecs W cbm L D rec cbd) (phAct pos W) := by
+  intro F G hF hG
+  rw [unlookup_pair Gm Pg F G hF.1 hG.1 hF.2.1 hG.2.1 hF.2.2 hG.2.2]
+  simp only [mix_smul, smul_smul]
+  rw [← mix_append, ← mix_append]
+  have hl1 : (sweepRecs D rec).length = 2 ^ D - 1 + (2 ^ D - 1) := by
+    simp only [sweepRecs, splitRecs, List.length_append, recsOf_length]
+  congr 1
+  · rw [unlRecs, List.length_append, List.length_append, hl1, ← pow_add, ← pow_add]
+    simp [recs]
+  · rw [unlRecs, List.append_assoc]
+
 end Unlookup
 
 #verify_clean unlPhase_pair
 #verify_clean unlookup_pair
 #verify_clean unlookup_xcov
+#verify_clean unlookup_mix
 
 end FormalRV.Audit.Shared.UnaryQROM
