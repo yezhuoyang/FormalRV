@@ -1,6 +1,7 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Bindings.Source
 import FormalRV.Audit.Jacinto2026.Resource.Logical.PaperModel
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.Top
+import FormalRV.Audit.Jacinto2026.Semantic.Validation.PaperPointRequires
 
 /-!
 # Build target `FormalRV.Targets.Jacinto2026`
@@ -10,7 +11,9 @@ exponentiation at `w_e = w_m = 5`, `c_pad = 28`): the parsed source and its reus
 Gidney adder and GE2021's `hadamards`, the exact arithmetic of the paper's space formulas and
 idle-error term, and the source row `jacinto2026` from the named contracts of its coset
 initialiser and windowed multiplication (`Semantic/Driver/Top.jc_top_semantic`: the readout
-recovers the order with probability at least `1 − ehTail − 2^−ehB`). The contracts are premises,
+recovers the order with probability at least `1 − ehTail − 2^−ehB`), instantiated at the monolithic
+point, where the `requires` holds and the bound is at least 0.87 (`Semantic/Validation`). The
+contracts are premises,
 not yet proved, and the `.prog` → `.qppm` step is not covered. This target does not certify the
 paper's distributed execution (Bell pairs, seam surgery, per-link rates), its factories or
 physical resources.

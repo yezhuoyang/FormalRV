@@ -25,6 +25,7 @@ open FormalRV.Audit.GidneyEkera2021
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs)
 open GEWordContract (ceilDiv_value)
 open GEFullStatePilot (new_ceilDiv_lookup)
+open FormalRV.QParamSpec.QParamSpec.DefCongr
 open FormalRV.Audit.Jacinto2026.Semantic (jcDefs jcTop)
 
 theorem jacinto_resource_definitions : jcDefs = geDefs := rfl
@@ -174,5 +175,211 @@ theorem jc_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat →
     ⟨_, _, factors⟩, fun m hm pass hp k hk a ha ↦ table m pass k a hm hp hk ha⟩
 
 #verify_clean jc_req_of_requires
+
+/-! ## The converse: the parsed `requires` from its clauses -/
+
+/-- The coset table clause, `∀ r < cm . KC[r] = (2^r·N) mod 2^jL`. -/
+def kcClause : SProp' :=
+  .allLt "r" (.var "cm") (.cmp .eq (.idx "KC" (.var "r"))
+    (.mod (.mul (.pow (.lit 2) (.var "r")) (.var "N")) (.pow (.lit 2) (.var "jL"))))
+
+/-- The complement table clause, `∀ r < cm . KCbar[r] = 2^jL − KC[r]`. -/
+def kcbarClause : SProp' :=
+  .allLt "r" (.var "cm") (.cmp .eq (.idx "KCbar" (.var "r"))
+    (.sub (.pow (.lit 2) (.var "jL")) (.idx "KC" (.var "r"))))
+
+/-- The clauses the source proof does not read: the widths and counts it does not use, the
+inverse's bounds and the coset tables. -/
+structure JcReqRest (v : String → Nat) (KC KCbar : Nat → Nat) : Prop where
+  W : v "W" = v "bits"
+  numWin : v "numWin" = v "numMults"
+  nFM : v "numFullMul" + 1 = v "numWinMul"
+  stepRec : v "stepRec" = (2 ^ (v "wExp" + v "wMul") - 2) + (v "jL" - 1) + v "bits" +
+    (2 ^ v "wExp" - 1) + (2 ^ v "wMul" - 2)
+  gi0 : 0 < v "gInv"
+  giN : v "gInv" < v "N"
+  kc : ∀ r, r < v "cm" → KC r = 2 ^ r * v "N" % 2 ^ v "jL"
+  kcbar : ∀ r, r < v "cm" → KCbar r = 2 ^ v "jL" - KC r
+
+section Converse
+
+variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+
+include hv in
+/-- A variable other than `r`, read under the binder `r`. -/
+theorem var_under_r (r : Nat) (s : String) (hs : ("r" == s) = false) (fu : Nat) :
+    SExpr.evalF geDefs fu (c.withVar "r" (r : ℂ)) (.var s) = (v s : ℂ) := by
+  rw [evalF_var_any, lookupVar_withVar_ne _ _ _ _ hs, hv]
+
+include hv in
+theorem kc_clause_of (KC : Nat → Nat) (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
+    (h : ∀ r, r < v "cm" → KC r = 2 ^ r * v "N" % 2 ^ v "jL") :
+    SProp'.holds geDefs (F + 6) c kcClause := by
+  simp only [kcClause, SProp'.holds]
+  rw [evalF_var_any, hv, toN_natCast]
+  intro r hr
+  have hrr : SExpr.evalF geDefs (F + 6) (c.withVar "r" (r : ℂ)) (.var "r") = (r : ℂ) := by
+    rw [evalF_var_any, lookupVar_withVar_shadows]
+  have hl : SExpr.evalF geDefs (F + 6) (c.withVar "r" (r : ℂ)) (.idx "KC" (.var "r")) =
+      (KC r : ℂ) := by
+    rw [evalF_idx_any, valN_toN hrr]
+    exact hKC r
+  refine holds_eq _ _ _ _ _ _ _ hl
+    (valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) hrr) (var_under_r c v hv r "N" rfl _))
+      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (var_under_r c v hv r "jL" rfl _))
+      (Nat.two_pow_pos _)) (h r hr)
+
+include hv in
+theorem kcbar_clause_of (KC KCbar : Nat → Nat) (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
+    (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
+    (h : ∀ r, r < v "cm" → KC r = 2 ^ r * v "N" % 2 ^ v "jL")
+    (hb : ∀ r, r < v "cm" → KCbar r = 2 ^ v "jL" - KC r) :
+    SProp'.holds geDefs (F + 6) c kcbarClause := by
+  simp only [kcbarClause, SProp'.holds]
+  rw [evalF_var_any, hv, toN_natCast]
+  intro r hr
+  have hrr : SExpr.evalF geDefs (F + 6) (c.withVar "r" (r : ℂ)) (.var "r") = (r : ℂ) := by
+    rw [evalF_var_any, lookupVar_withVar_shadows]
+  have hl : SExpr.evalF geDefs (F + 6) (c.withVar "r" (r : ℂ)) (.idx "KCbar" (.var "r")) =
+      (KCbar r : ℂ) := by
+    rw [evalF_idx_any, valN_toN hrr]
+    exact hKCb r
+  have hk : SExpr.evalF geDefs (F + 6) (c.withVar "r" (r : ℂ)) (.idx "KC" (.var "r")) =
+      (KC r : ℂ) := by
+    rw [evalF_idx_any, valN_toN hrr]
+    exact hKC r
+  have hlt : KC r ≤ 2 ^ v "jL" := by rw [h r hr]; exact le_of_lt (Nat.mod_lt _ (Nat.two_pow_pos _))
+  exact holds_eq _ _ _ _ _ _ _ hl
+    (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (var_under_r c v hv r "jL" rfl _)) hk hlt) (hb r hr)
+
+end Converse
+
+/-- ★★ **The decoded clauses are the parsed `requires`**: the converse of `jc_req_of_requires`,
+with the clauses it does not read (`JcReqRest`). -/
+theorem jc_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T KC KCbar : Nat → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
+    (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
+    (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
+    (R : JcReq v T) (R' : JcReqRest v KC KCbar) :
+    SProp'.holds jcDefs (F + 6) c jcTop.requires := by
+  have x (fu : Nat) (s : String) := valN_var geDefs fu c s (v s) (hv s)
+  have hwE : 0 < v "wExp" := by rw [R.wExp]; norm_num
+  have hwM : 0 < v "wMul" := by rw [R.wMul]; norm_num
+  have hN1 : 1 < v "N" := by have := R.g1; have := R.gN; omega
+  obtain ⟨fp, fq, fpp, fqq, -, fN, fs⟩ := R.factors
+  obtain ⟨-, -, -, -, hoffN⟩ := GERunway.offset_facts fp fq (v "ehD") (v "ehM") (v "N") fpp fqq fN
+    R.odd fs
+  have hnA := R.nA
+  have hL := R.ehL
+  have hM := R.ehM
+  have table := GERunway.clause_of_table_at F c v hv T hT "bits" "jL" (by decide) (by decide)
+    (by omega) (by rw [R.bits]; norm_num) (by rw [R.bits]; norm_num) (by omega)
+    (by rw [show 2 * v "nA" - (v "nA" + v "ehL") = v "ehM" by omega]; exact hoffN) R.table
+  have guard := GERunway.clause_of_period_guard geDefs (F + 6) c (v "nA") (v "ehD") (v "ehL")
+    (v "g") (v "N") (hv _) (hv _) (hv _) (hv _) (hv _) (by omega) R.guard
+  have hfields := GERunway.fields_of_factorizationO (F + 4) (v "ehD") (v "ehM") (v "N") c (hv _)
+    (hv _) (hv _) R.factors
+  simp only [GERunway.factorFieldsO, List.foldr, SProp'.holds] at hfields
+  obtain ⟨f1, f2, f3, f4, f5, f6, f7, -⟩ := hfields
+  have hstep : SExpr.evalF geDefs (F + 6) c
+      (.add (.add (.add (.add (.sub (.pow (.lit 2) (.add (.var "wExp") (.var "wMul"))) (.lit 2))
+        (.sub (.var "jL") (.lit 1))) (.var "bits")) (.sub (.pow (.lit 2) (.var "wExp")) (.lit 1)))
+        (.sub (.pow (.lit 2) (.var "wMul")) (.lit 2))) =
+      (((2 ^ (v "wExp" + v "wMul") - 2) + (v "jL" - 1) + v "bits" + (2 ^ v "wExp" - 1) +
+        (2 ^ v "wMul" - 2) : Nat) : ℂ) :=
+    valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul"))) (valN_lit _ _ _ _)
+        (by rw [R.wExp, R.wMul]; norm_num))
+      (valN_sub _ _ _ _ _ _ _ (x _ "jL") (valN_lit _ _ _ _) (by rw [R.jL, R.bits]; omega)))
+      (x _ "bits"))
+      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "wExp"))
+        (valN_lit _ _ _ _) (Nat.one_le_two_pow)))
+      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "wMul"))
+        (valN_lit _ _ _ _) (by rw [R.wMul]; norm_num))
+  rw [jacinto_resource_definitions]
+  unfold jcTop
+  simp only [SProp'.holds]
+  exact ⟨holds_eq _ _ _ _ _ _ _ (x _ "bits") (valN_lit _ _ _ _) R.bits,
+    holds_eq _ _ _ _ _ _ _ (x _ "wExp") (valN_lit _ _ _ _) R.wExp,
+    holds_eq _ _ _ _ _ _ _ (x _ "wMul") (valN_lit _ _ _ _) R.wMul,
+    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "cm") R.cm0,
+    holds_lt _ _ _ _ _ _ _ (x _ "cm") (x _ "bits") R.cmb,
+    holds_eq _ _ _ _ _ _ _ (x _ "jL") (valN_add _ _ _ _ _ _ _ (x _ "bits") (x _ "cm")) R.jL,
+    holds_eq _ _ _ _ _ _ _ (x _ "W") (x _ "bits") R'.W,
+    holds_eq _ _ _ _ _ _ _ (x _ "tSize") (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (valN_add _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul"))) R.ts,
+    holds_eq _ _ _ _ _ _ _ (x _ "ehM") (valN_lit _ _ _ _) R.ehM,
+    holds_eq _ _ _ _ _ _ _ (x _ "ehL") (valN_lit _ _ _ _) R.ehL,
+    holds_eq _ _ _ _ _ _ _ (x _ "nA") (valN_add _ _ _ _ _ _ _ (x _ "ehL") (x _ "ehM")) R.nA,
+    holds_eq _ _ _ _ _ _ _ (x _ "numMults")
+      (ceilDiv_value geDefs new_ceilDiv_lookup (F + 5) c _ _ (v "nA" + v "ehL") (v "wExp")
+        (valN_add _ _ _ _ _ _ _ (x _ "nA") (x _ "ehL")) (x _ "wExp") hwE) R.nM,
+    holds_eq _ _ _ _ _ _ _ (x _ "numWin") (x _ "numMults") R'.numWin,
+    holds_eq _ _ _ _ _ _ _ (x _ "numWinMul")
+      (ceilDiv_value geDefs new_ceilDiv_lookup (F + 5) c _ _ (v "jL") (v "wMul") (x _ "jL")
+        (x _ "wMul") hwM) R.nWc,
+    holds_eq _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "numFullExp") (valN_lit _ _ _ _))
+      (x _ "numMults") R.nFE,
+    holds_eq _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "numFullMul") (valN_lit _ _ _ _))
+      (x _ "numWinMul") R'.nFM,
+    holds_le _ _ _ _ _ _ _
+      (valN_mul _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 4 _ (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ _ _ (x _ "ehB") (valN_lit _ _ _ _))) (valN_mul _ _ _ _ _ _ _
+        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "numMults"))
+        (valN_add _ _ _ _ _ _ _ (x _ "numWinMul") (valN_lit _ _ _ _))))
+      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "cm")) R.budget,
+    holds_eq _ _ _ _ _ _ _ (x _ "stepRec") hstep R'.stepRec,
+    holds_eq _ _ _ _ _ _ _ (x _ "initRec")
+      (valN_mul _ _ _ _ _ _ _ (x _ "cm") (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (x _ "jL")))
+      R.initRec,
+    holds_eq _ _ _ _ _ _ _ (x _ "windowRecords")
+      (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (x _ "numWinMul"))
+        (x _ "stepRec")) R.wr,
+    holds_eq _ _ _ _ _ _ _ (x _ "readBase")
+      (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (x _ "initRec"))
+        (valN_mul _ _ _ _ _ _ _ (x _ "numMults") (x _ "windowRecords"))) R.rb,
+    holds_eq _ _ _ _ _ _ _ (x _ "recSlots")
+      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "readBase") (x _ "nA")) (x _ "ehL"))
+      R.recS,
+    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "expWire") (x _ "wExp")) (x _ "aBase")
+      R.xa,
+    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "aBase") (x _ "jL")) (x _ "bBase") R.ab,
+    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "bBase") (x _ "jL")) (x _ "cBase") R.bc,
+    holds_eq _ _ _ _ _ _ _ (x _ "tBase")
+      (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "cBase") (x _ "jL")) (valN_lit _ _ _ _)
+        (by rw [R.jL, R.bits]; omega)) R.tc,
+    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+      (valN_add _ _ _ _ _ _ _ (x _ "tBase") (x _ "bits")) (x _ "recSlots")) (x _ "dim") R.fit,
+    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (x _ "N") (valN_lit _ _ _ 2) (by decide))
+      (valN_lit _ _ _ _) R.odd,
+    holds_lt _ _ _ _ _ _ _ (x _ "N") (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "bits"))
+      R.Nbits,
+    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "g") R.g1,
+    holds_lt _ _ _ _ _ _ _ (x _ "g") (x _ "N") R.gN,
+    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "gInv") R'.gi0,
+    holds_lt _ _ _ _ _ _ _ (x _ "gInv") (x _ "N") R'.giN,
+    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
+      (valN_mul _ _ _ _ _ _ _ (x _ "g") (x _ "gInv")) (x _ "N") (by omega))
+      (valN_lit _ _ _ _) (by rw [R.ginv, Nat.mod_eq_of_lt hN1]),
+    holds_le _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "ehL") R.ehL1,
+    holds_le _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "ehM") R.ehM2,
+    holds_lt _ _ _ _ _ _ _ (x _ "ehD") (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "ehM"))
+      R.ehD,
+    holds_le _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "nA") R.nA5,
+    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "ehA") R.ehA,
+    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "ehR0") R.ehR0,
+    holds_le _ _ _ _ _ _ _ (x _ "ehR0") (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "ehM"))
+      R.ehR0M,
+    guard, f1, f2, f3, f4, f5, f6, f7,
+    kc_clause_of F c v hv KC hKC R'.kc,
+    kcbar_clause_of F c v hv KC KCbar hKC hKCb R'.kc R'.kcbar, table⟩
+
+#verify_clean kc_clause_of
+#verify_clean kcbar_clause_of
+#verify_clean jc_requires_of_req
 
 end FormalRV.Audit.Jacinto2026.Driver
