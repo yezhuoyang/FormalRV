@@ -125,69 +125,6 @@ let schedule_cases () =
       event ~writes:[|0|] "M" [8]|] [|2;2;1|]);
   rejects "write before earlier writer" (fun () -> check c ~state:(ready 4) recs [|0;3;3;2|])
 
-let composition_cases () =
-  (* A tiny two-piece adder and a lookup-like macro with a guard; checks the
-     whole-program barrier composition and carried factory state. *)
-  let piece=seq [CCCX(Var "a",Add(Var "a",Lit 1),Add(Var "a",Lit 2));
-    CCCX(Add(Var "a",Lit 2),Add(Var "a",Lit 3),Add(Var "a",Lit 4))] in
-  let adder=seq [CCall("piece",[Var "base"],map_id);CCall("piece",[Add(Var "base",Lit 5)],map_id)] in
-  let lookup=seq [CCCX(Lit 20,Lit 21,Lit 22);CMeasure(Lit 22,Var "cb");CCif(Var "cb",CX_(Lit 21));
-    CIte(PNonzero(Arr("T",Var "off")),CCXg(Lit 21,Lit 23),CSkip)] in
-  let body=seq [CForRange("k",Lit 0,Lit 3,seq [CCall("lookup",[Var "k";Mul(Var "k",Lit 2)],map_id);
-    CCall("adder",[Lit 0],map_id)])] in
-  let source={(file [gadget "piece" ["a"] piece;gadget "adder" ["base"] adder;
-    gadget "lookup" ["off";"cb"] lookup]) with
-    fprograms=[{pname="fixture";pqubits=Lit 64;precords=Lit 64;pbody=body}]} in
-  let paper : Logical_schedule.timed_paper = {paper="fixture";contract=contract ~factories:2 ~period:4 ();
-    macros=[{macro="adder";roles=[Structural];toffoli_service=1};
-      {macro="lookup";roles=[Withheld_offset;Record_base];toffoli_service=2}];
-    budgets=[{operation="adder";select=(fun name _ -> name="adder");instances=1;limit=7};
-      {operation="two lookups";select=(fun name _ -> name="lookup");instances=2;limit=10}];
-    retained_assumptions=[];sources=[]} in
-  let r=Logical_schedule.verify_timed ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:["T"] paper source in
-  let field=Yojson.Safe.Util.member in
-  let schedule=field "schedule" r in
-  let exact j=field "exact_ns" j |> Yojson.Safe.Util.to_string in
-  require "status" (field "status" r=`String "OCAML_CHECKED_CONDITIONAL_TIMED_LOGICAL_SCHEDULE");
-  require "Toffolis and calls" (field "toffolis" schedule=`String "15" && field "macro_calls" schedule=`String "6");
-  require "one specialization per macro shape" (field "checked_macro_specializations" r=`Int 2);
-  (* Hand schedule: the first lookup waits for an empty factory (4) and runs 3;
-     each adder runs both pieces in parallel but its second Toffolis wait for
-     the two factories (7); later lookups find a ready factory (3, finishing at
-     4 after the carried offset). 7+7+4+7+4+7 = 36 ticks. *)
-  require "exact composed runtime" (exact (field "runtime" schedule)="36000");
-  let budgets=field "author_budget_tests" r in
-  let within=List.map (fun t -> field "within_budget" t) (Yojson.Safe.Util.to_list (field "tests" budgets)) in
-  (* worst adder 7 <= 7; the first lookup waits for supply: 2*7 > 10 *)
-  require "budget tests use worst checked entry" (within=[`Bool true;`Bool false] &&
-    field "all_within_budget" budgets=`Bool false);
-  rejects "stale budget selector" (fun () -> Logical_schedule.verify_timed ~point:[]
-    ~arrays:(fun _ _ -> None) ~unknown_tables:["T"]
-    {paper with budgets=[{operation="none";select=(fun _ _ -> false);instances=1;limit=1}]} source);
-  let reject label src = rejects label (fun () ->
-    Logical_schedule.verify_timed ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:["T"] paper src) in
-  let with_body b={source with fprograms=[{pname="fixture";pqubits=Lit 64;precords=Lit 64;pbody=b}]} in
-  reject "uncovered Toffoli" (with_body (seq [body;CCCX(Lit 40,Lit 41,Lit 42)]));
-  let guarded=Logical_schedule.verify_timed ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:["T"] paper
-    (with_body (seq [body;CCif(Lit 9,CCall("adder",[Lit 0],map_id))])) in
-  require "one-sided guarded macro is reserved as taken"
-    (field "macro_calls" (field "schedule" guarded)=`String "7" &&
-     field "reserved_one_sided_branch_evaluations" guarded=`Int 1);
-  reject "two charged undecided alternatives" (with_body (seq [body;
-    CIte(PNonzero(Arr("T",Lit 0)),CCall("adder",[Lit 0],map_id),CCall("lookup",[Lit 0;Lit 0],map_id))]));
-  reject "controlled macro" (with_body (CCtrl(Lit 50,CCall("adder",[Lit 0],map_id))));
-  reject "reversed macro" (with_body (call_rev "adder" [Lit 0] map_id));
-  reject "non-translation placement" (with_body (CCall("adder",[Lit 0],MGen(Mul(Var idx_var,Lit 2)))));
-  require "translations in either operand order"
-    (Logical_schedule.translation_placement (MGen(Add(Var "b",Var idx_var))) &&
-     Logical_schedule.translation_placement (MGen(Add(Var idx_var,Var "b"))) &&
-     not (Logical_schedule.translation_placement (MGen(Add(Var idx_var,Var idx_var)))) &&
-     not (Logical_schedule.translation_placement (MTable [Lit 1;Lit 0])));
-  let shifted=Logical_schedule.verify_timed ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:["T"] paper
-    (with_body (seq [body;CCall("adder",[Lit 0],MGen(Add(Lit 30,Var idx_var)))])) in
-  require "translation-placed macro is admitted"
-    (field "macro_calls" (field "schedule" shifted)=`String "7")
-
 let ppm_cases () =
   let open Qppm_ast in
   let q i k = {qubit=i;kind=k;reg=Q;sel=None} and a i k = {qubit=Lit i;kind=k;reg=Anc;sel=None} in
@@ -364,6 +301,5 @@ let () =
   schedule_cases ();
   ppm_cases ();
   template_stream_cases ();
-  composition_cases ();
   qec_cases ();
-  print_endline "source events: extraction envelopes, record hazards, capacity, factory supply and timed composition passed"
+  print_endline "source events: extraction envelopes, record hazards, capacity and factory supply passed"

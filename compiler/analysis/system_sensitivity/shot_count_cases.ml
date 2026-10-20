@@ -7,6 +7,20 @@ let rejects label f = match f () with
 
 let lambda r e = Q.to_float (budget r e)
 
+(* A fixture: the exposure of Cain-Xu's historical serial verdict (listing
+   d6405bac, RESOURCE_VALIDATED on 2026-10-13; CainXu2026/Resource/System/README.md).
+   Its VM report is not retained: these are its location counts as cx_budget
+   states them (CainXu2026/Semantic/Compilation/StochasticSuccess.lean): LP24
+   block-rounds, the other allocated qubit-time in chunks of one block-round,
+   the |Y+> preparations (the VM's S count), CCZ-type states and the VM's
+   |T> count. *)
+let cainxu_recorded_system : exposure = {
+  block_rounds=["LP24",Z.of_string "4302573548813681"];
+  other_chunks=Z.of_string "12420872129873";
+  measurements=Z.of_string "4897813081";
+  ccz_states=Z.of_string "11078678128";
+  t_states=Z.of_string "90785625"}
+
 let () =
   (* GidneyEkera2021/Semantic/Compilation/StochasticSuccess.lean states these
      counters of the 14.23-day listing and bounds their budget by 11.567. *)

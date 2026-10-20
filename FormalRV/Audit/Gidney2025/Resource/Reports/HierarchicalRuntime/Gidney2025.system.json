@@ -42,6 +42,7 @@
  ],
  "qec_md5": "c537e62f2cab560addf8e6f943775b7a",
  "listing_md5": "79b8d4d7e5a544a0aeeaad945abe35ae",
+ "vm_report": "FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/vm_strict.json",
  "listing_installed": "FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/Gidney2025.sysprog",
  "written_specification": {
   "program_runtime_ns": "609553334398122",

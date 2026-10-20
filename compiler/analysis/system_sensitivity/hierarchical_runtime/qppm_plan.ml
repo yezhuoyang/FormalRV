@@ -1,5 +1,5 @@
 (* The whole-program plan of an installed .qppm program, for the PPM row of the
-   runtime hierarchy. It mirrors Logical_schedule.qec_program_plan on the PPM
+   runtime hierarchy. It mirrors Qec_plan.plan on the PPM
    language: a call to a unit gadget (a timed source macro, or a gadget with no
    timed macro inside) is one unit; the other gadgets are walked through their
    loops and calls, and every maximal run of call-free statements in them,
@@ -121,7 +121,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
   let unavailable_params=List.filter (fun p -> not (List.mem p point_names)) file.params in
   let blocked=Hashtbl.create 64 in
   let available ~scope ~formal_blocked e =
-    not (Logical_schedule.idx_mentions_tables unknown_tables e) &&
+    not (Unit_keys.idx_mentions_tables unknown_tables e) &&
     List.for_all (fun v -> if List.mem v scope then true
       else if formal_blocked v then false
       else not (List.mem v unavailable_params)) (Sysc_ir.expr_vars e) in
@@ -149,7 +149,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
   let is_relevant g x = Hashtbl.mem relevant (g,x) in
   Hashtbl.iter (fun name (g : gadget) ->
     List.iter (fun v -> Hashtbl.replace relevant (name,v) ())
-      (List.concat_map (Logical_schedule.key_vars unknown_tables) (data_exprs g.gbody))) gadgets;
+      (List.concat_map (Unit_keys.key_vars unknown_tables) (data_exprs g.gbody))) gadgets;
   let rec flows g (p : ast) = match p with
     | App (a,b) | Ite (_,a,b) -> let x=flows g a in flows g b || x
     | Cond (_,b) | CondNot (_,b) | Embed (_,b) | ForRange (_,_,_,b) | ForRangeH (_,_,_,b)
@@ -159,7 +159,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
         (match Hashtbl.find_opt gadgets n with
         | Some callee -> List.iter2 (fun f a -> if is_relevant n f then
             List.iter (fun v -> if not (is_relevant g v) then
-              (Hashtbl.replace relevant (g,v) (); changed:=true)) (Logical_schedule.key_vars unknown_tables a))
+              (Hashtbl.replace relevant (g,v) (); changed:=true)) (Unit_keys.key_vars unknown_tables a))
             callee.gparams args
         | None -> ());
         !changed
@@ -181,7 +181,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
       let es,binders=exprs body in
       let vars=List.sort_uniq compare (List.concat_map Sysc_ir.expr_vars es)
         |> List.filter (fun v -> not (List.mem v binders)) in
-      let data=List.concat_map (Logical_schedule.key_vars unknown_tables) (data_exprs body) in
+      let data=List.concat_map (Unit_keys.key_vars unknown_tables) (data_exprs body) in
       let keyed v = List.mem v data in
       (* A program parameter the run names, not shadowed by a formal or a loop
          variable, takes its input value (it names one record either way). *)
@@ -253,7 +253,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
   (* Segments and shifted calls are synthetic gadgets the extractor must see
      before the walk evaluates the first unit. *)
   on_segments (List.rev !segments);
-  let profile : profile = {name="PPM program units";prices=[Logical_schedule.id_tag,Q.zero];
+  let profile : profile = {name="PPM program units";prices=[Unit_keys.id_tag,Q.zero];
     ppm_leaf=(fun _ -> fail "PPM plan charges only its units");
     qec_leaf=(fun _ _ _ -> fail "PPM plan has no QEC leaves")} in
   let interpreted=Layer_walk.run ~capture_plan:true ~share_calls:true ~trip_limit:200000000 ~unknown_tables

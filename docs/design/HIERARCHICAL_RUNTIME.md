@@ -121,6 +121,28 @@ ResourceVC: give the paper an entry in `figures/hierarchical_runtime.json` (`for
 `unit` and the baseline row), then run `generate_system_sensitivity.py --sync-hierarchical-runtime
 <FormalRV root>` and `--hierarchical-runtime`.
 
+## Expected attempts at every row
+
+The paper's `.qppm` prints its shots line, `E[N] <= 1/(exp(-Λ)·b)`. `Λ` belongs to a schedule, so
+each row of the runtime table gives its own expected attempts (`shot_count.ml`). What a row charges:
+
+- **Register.** Every block of the QEC program's register, for the row's runtime, at the
+  `syndrome_round` of the QEC services.
+- **Private qubits.** The qubits private to a unit, for their lifetimes in the row's certified
+  schedule: the fresh qubits of the PPM program, and the logical ancilla blocks of the QEC program.
+  Each report records the sum as `result.local_wire_lifetime`. Program units have none.
+- **States.** The states the QEC program requests. The last row instead charges the `.qppm`'s own
+  printed counts on the PPM row's schedule.
+- **System row.** The VM location block of the listing that `<stem>.system.json` validates. The
+  report names that VM output in `vm_report`.
+
+```text
+export_hierarchy.exe --expected-attempts . <out.json> FormalRV/Audit/<Paper>/Resource/Runtime/<stem> ...
+```
+
+A new paper also needs its published rates in `Shot_count.of_paper`. Transcribe them from the paper's
+`Semantic/Compilation/StochasticSuccess.lean`.
+
 ## Budgets from the audited papers
 
 | Stage | Wall time (generate + check) | Peak memory |

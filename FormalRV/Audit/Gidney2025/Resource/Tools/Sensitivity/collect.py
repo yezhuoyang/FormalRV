@@ -67,11 +67,11 @@ EVALUATOR = sweep.W / 'compiler/_build/default/analysis/system_sensitivity/expor
 def listing_attempts(paths, batch=40):
     """Expected runs per useful pair of each VM verdict, by the OCaml evaluator
     (compiler/analysis/system_sensitivity/shot_count.ml, `export_hierarchy.exe --listing-attempts
-    gidney2025`): the rates of StochasticSuccess.lean, the verdict's `location` block, and the |T>
-    states of the cold .qec's certified words."""
+    FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025`): the rates of StochasticSuccess.lean, the verdict's `location` block, and the
+    |T> states of the certified words of the cold .qec that the runtime stem's QEC stage names."""
     out = []
     for i in range(0, len(paths), batch):
-        run = subprocess.run([str(EVALUATOR), '--listing-attempts', 'gidney2025', str(sweep.W)]
+        run = subprocess.run([str(EVALUATOR), '--listing-attempts', 'FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025', str(sweep.W)]
                              + [str(p) for p in paths[i:i + batch]],
                              cwd=sweep.W, capture_output=True, text=True, check=True)
         out += [r['attempts'] for r in json.loads(run.stdout)]
@@ -172,7 +172,7 @@ def main(out):
             'vm': 'ftq_vm/ocaml/resource_vm.ml (dune --release)',
             'vm_exe_sha1': sha1(sweep.VM),
             'success_evaluator': 'compiler/analysis/system_sensitivity/shot_count.ml (export_hierarchy.exe '
-                                 '--listing-attempts gidney2025)',
+                                 '--listing-attempts FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025)',
             'success_evaluator_exe_sha1': sha1(EVALUATOR),
             'nexpr_canon': 'lake build nexpr_canon of FormalRV/Tools/NExprCanon.lean (imports only Core/Symbolic/{NExpr,Poly})',
             'host': f'{platform.platform()}, {os.cpu_count()} cores',

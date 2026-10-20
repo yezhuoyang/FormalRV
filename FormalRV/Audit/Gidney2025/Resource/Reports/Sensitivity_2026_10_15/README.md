@@ -53,7 +53,8 @@ The results:
 
 These figures, and every setting's `success` in the data file, come from the collector's Python rule at
 `815f6832`. That rule is retired: `collect.py` now calls the OCaml evaluator
-`compiler/analysis/system_sensitivity/shot_count.ml` (`export_hierarchy.exe --listing-attempts gidney2025`).
+`compiler/analysis/system_sensitivity/shot_count.ml` (`export_hierarchy.exe --listing-attempts
+FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025`, which names the same cold QEC program and inputs).
 On the baseline verdict of the same listing (`../../Inputs/Counterfactual_q1054k_guard_windows/
 vm_local_q1054k_c814a79d_memory_tails.json`) the evaluator differs from the table above in two rows:
 - the cold blocks also have 373,222,007 outer rounds (1,658,971,821,055 in all), Λ +0.00007;

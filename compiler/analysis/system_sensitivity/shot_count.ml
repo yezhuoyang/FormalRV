@@ -256,20 +256,6 @@ let of_location r (loc : Yojson.Safe.t) =
   {block_rounds;other_chunks=Z.cdiv other chunk;measurements=y;
    ccz_states=Z.add (op "magic |CCZ>") (op "magic |AutoCCZ>");t_states=op "magic |T>"}
 
-(* The exposure of Cain-Xu's whole-program verdict of record (listing
-   d6405bac, RESOURCE_VALIDATED on 2026-10-13; CainXu2026/Resource/System/README.md).
-   Its VM report is not retained: these are its location counts as cx_budget
-   states them (CainXu2026/Semantic/Compilation/StochasticSuccess.lean): LP24
-   block-rounds, the other allocated qubit-time in chunks of one block-round,
-   the |Y+> preparations (the VM's S count), CCZ-type states and the VM's
-   |T> count. *)
-let cainxu_recorded_system = {
-  block_rounds=["LP24",Z.of_string "4302573548813681"];
-  other_chunks=Z.of_string "12420872129873";
-  measurements=Z.of_string "4897813081";
-  ccz_states=Z.of_string "11078678128";
-  t_states=Z.of_string "90785625"}
-
 (* A VM-validated listing's exposure, with [t] its |T> states, those of the
    certified words it walks (listing_t_states); the VM's own count bounds each
    word by its length. *)

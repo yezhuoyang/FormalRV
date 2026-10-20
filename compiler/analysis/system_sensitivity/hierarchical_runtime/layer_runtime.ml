@@ -23,7 +23,7 @@ let trace = Sys.getenv_opt "FORMALRV_HRS_TRACE" = Some "1"
 let traced label n =
   if trace then Printf.eprintf "unit %s: %d events at %.1f cpu-s\n%!" label n (Sys.time ())
 
-let id_charge iid = [{Layer_walk.tag=Logical_schedule.id_tag;count=Gexpr.Lit iid}]
+let id_charge iid = [{Layer_walk.tag=Unit_keys.id_tag;count=Gexpr.Lit iid}]
 
 let durations (contract : Source_events.contract) (events : Source_events.event array) =
   Array.map (fun (e : Source_events.event) -> contract.services.(e.service).ticks) events
@@ -40,7 +40,7 @@ let rec with_decomposition ?(decompose=[]) ?(split=[]) ~max_split attempt =
       if depth > max_split then fail ("a loop-free run is too large in "^owner);
       Printf.eprintf "run %s is larger than one unit; %d loop level(s) of %s are walked\n%!" n depth owner;
       with_decomposition ~decompose ~split:((owner,depth)::List.remove_assoc owner split) ~max_split attempt
-  | exception (Prog_plan.Unit_too_large n | Qppm_plan.Unit_too_large n | Logical_schedule.Unit_too_large n)
+  | exception (Prog_plan.Unit_too_large n | Qppm_plan.Unit_too_large n | Qec_plan.Unit_too_large n)
       when not (List.mem n decompose) ->
       Printf.eprintf "unit %s is larger than one unit; its loops and calls become units\n%!" n;
       with_decomposition ~decompose:(n::decompose) ~split ~max_split attempt
@@ -55,7 +55,9 @@ let base_name n =
   let cut c n = match String.index_opt n c with Some i -> String.sub n 0 i | None -> n in
   cut '@' (cut '#' n)
 
-type result = { ticks : int; counts : (string * Z.t) list; json : Yojson.Safe.t;
+(* [local_ticks]: the summed lifetime of the wires private to their unit (the
+   fresh PPM qubits; the logical ancilla blocks of a QEC program). *)
+type result = { ticks : int; counts : (string * Z.t) list; local_ticks : Z.t; json : Yojson.Safe.t;
   plan : Layer_walk.execution_plan }
 
 (* A planned stage: its plan and the summary fields of planning; the units are
@@ -148,8 +150,9 @@ let prog ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~(macros:
       "decomposed",`List (List.map (fun s -> `String s) decomposed);
       "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]}) in
   let ticks,counts=Longest_path.run lp pl.p_plan in
+  let counts,local_ticks=Longest_path.split_local counts in
   let counts=List.map (fun (k,v) -> contract.services.(k).name,v) counts in
-  {ticks;counts;plan=pl.p_plan;json=summary lp pl.p_extra}
+  {ticks;counts;local_ticks;plan=pl.p_plan;json=summary lp pl.p_extra}
 
 (* .qppm: every event priced by its kind. *)
 let qppm_services=["joint_pauli_product_measurement";"single_qubit_measurement";"measured_outcome_reaction";
@@ -230,6 +233,7 @@ let qppm ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~p
       "decomposed",`List (List.map (fun s -> `String s) decomposed);
       "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]}) in
   let ticks,counts=Longest_path.run lp pl.p_plan in
+  let counts,local_ticks=Longest_path.split_local counts in
   let counts=List.map (fun (k,v) -> contract.services.(k).name,v) counts in
   let census=Qppm_plan.census ~point ~arrays ~unknown_tables !extended in
   let get k l = Option.value ~default:Z.zero (List.assoc_opt k l) in
@@ -239,7 +243,7 @@ let qppm ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~p
     ["prep:T","t_state_preparation";"rot:T","rotation_t_step"];
   if not (Z.equal (Z.add (get "prep:CCZ" census) (get "prep:AutoCCZ" census)) (get "ccz_state_preparation" counts)) then
     fail "CCZ preparations differ from the census";
-  {ticks;counts;plan=pl.p_plan;json=summary lp (pl.p_extra @
+  {ticks;counts;local_ticks;plan=pl.p_plan;json=summary lp (pl.p_extra @
     ["census",`Assoc (List.map (fun (k,v) -> k,`String (Z.to_string v)) census)])}
 
 (* .qec: merges and extractions take their rounds, readouts their rounds,
@@ -257,7 +261,7 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
   let contract,index=pure_contract services qec_names in
   let tick name = contract.services.(index name).ticks in
   let duration gate =
-    let kind,_,_,r=Logical_schedule.qec_gate_parts gate in
+    let kind,_,_,r=Qec_plan.gate_parts gate in
     match kind with
     | "merge" | "extract" -> r*tick "syndrome_round"
     | "readout" -> r*tick "readout_round"
@@ -267,7 +271,7 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
   (* Events are counted by kind; a CCZ or AutoCCZ request is its own class, so
      the requests can be compared with the source Toffoli census. *)
   let classify ~template:_ gate =
-    let kind,_,_,_=Logical_schedule.qec_gate_parts gate in
+    let kind,_,_,_=Qec_plan.gate_parts gate in
     match kind with
     | "merge" | "extract" -> 1
     | "readout" -> 2
@@ -303,19 +307,19 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
         | _,Some ((name,_,_) as seg) ->
             name,Source_events.qec_extract ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
               ~record_names ~segment:seg ~unknown_tables ~arrays ~classify file ~gadget:name ~arguments:[]
-        | Logical_schedule.Unit_gadget n,None ->
+        | Qec_plan.Unit_gadget n,None ->
             let x=Source_events.qec_extract ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
               ~record_names ~call_values:slots ~unknown_tables ~arrays ~classify file ~gadget:n ~arguments:[] in
             if Hashtbl.mem composite n && Array.length x.events > composite_limit then begin
               let c=1+Option.value ~default:0 (Hashtbl.find_opt large n) in
               Hashtbl.replace large n c;
-              if c > repeats then raise (Logical_schedule.Unit_too_large n)
+              if c > repeats then raise (Qec_plan.Unit_too_large n)
             end;
             n,x
-        | Logical_schedule.Unit_segment _,None -> fail "segment unit without its statements"
+        | Qec_plan.Unit_segment _,None -> fail "segment unit without its statements"
         with Invalid_argument why when why="source events: QEC event limit exceeded"
-            && (match key with Logical_schedule.Unit_gadget _ -> true | _ -> false) ->
-          raise (Logical_schedule.Unit_too_large (match key with Logical_schedule.Unit_gadget n -> n | _ -> "segment")) in
+            && (match key with Qec_plan.Unit_gadget _ -> true | _ -> false) ->
+          raise (Qec_plan.Unit_too_large (match key with Qec_plan.Unit_gadget n -> n | _ -> "segment")) in
       if Hashtbl.length outside > 0 then
         fail (Printf.sprintf "%s uses %d logical ancillas allocated in another unit" label (Hashtbl.length outside));
       let data w = match Hashtbl.find_opt names w with Some fb -> 2*global fb | None -> fail ("unnamed data wire in "^label) in
@@ -323,8 +327,8 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
         {e with quantum=Array.map (fun w -> if w land 1=0 then data w else w) e.quantum}) x.events in
       (* The gadget whose frame a run of statements runs in. *)
       let owner=match key with
-        | Logical_schedule.Unit_segment _ -> Some (String.sub label 0 (String.rindex label '#'))
-        | Logical_schedule.Unit_gadget _ -> None in
+        | Qec_plan.Unit_segment _ -> Some (String.sub label 0 (String.rindex label '#'))
+        | Qec_plan.Unit_gadget _ -> None in
       let reg_index = function Qec_ast.CSyn -> 0 | Qec_ast.CRec -> 1 in
       let record_id r : Longest_path.record_id = match Hashtbl.find_opt record_names r with
         | Some (Source_events.Qec_frame w) -> if w land 1=0 then Wire_frame (data w) else Local
@@ -341,14 +345,15 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
     id_charge iid in
   let pl=planned ?cache lp (fun () ->
     let plan,decomposed=with_decomposition ~max_split:0 (fun ~decompose ~split:_ ->
-      keep_gadget_units registered ~is_run:(function Logical_schedule.Unit_segment _ -> true | _ -> false);
-      Logical_schedule.qec_program_plan ~decompose ~point ~arrays ~unknown_tables ~timed file ~register) in
+      keep_gadget_units registered ~is_run:(function Qec_plan.Unit_segment _ -> true | _ -> false);
+      Qec_plan.plan ~decompose ~point ~arrays ~unknown_tables ~timed file ~register) in
     {p_plan=plan.plan;p_extra=["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
       "decomposed",`List (List.map (fun s -> `String s) decomposed);
       "data_blocks",`Int (Hashtbl.length blocks);
       "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]}) in
   let ticks,counts=Longest_path.run lp pl.p_plan in
+  let counts,local_ticks=Longest_path.split_local counts in
   let counts=List.map (fun (k,v) -> (match k with
     | 1 -> "syndrome_or_merge_rounds_events" | 2 -> "readout_events" | 3 -> "decode_events"
     | 4 -> "magic_requests_other" | 5 -> "magic_requests_ccz" | _ -> "ideal_events"),v) counts in
-  {ticks;counts;plan=pl.p_plan;json=summary lp pl.p_extra}
+  {ticks;counts;local_ticks;plan=pl.p_plan;json=summary lp pl.p_extra}

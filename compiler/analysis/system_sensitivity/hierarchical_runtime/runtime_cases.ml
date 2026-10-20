@@ -16,7 +16,7 @@ let ev ?(reads=[||]) ?(writes=[||]) gate quantum : Source_events.event =
    order. Returns the longest path. *)
 let unit lp ?(is_local=fun _ -> false) ?record_id events durations =
   Longest_path.register ?record_id lp ~label:"u" ~durations:(Array.of_list durations) ~is_local (Array.of_list events)
-let charge iid = Layer_walk.Plan_charges [Logical_schedule.id_tag,Z.of_int iid]
+let charge iid = Layer_walk.Plan_charges [Unit_keys.id_tag,Z.of_int iid]
 let seq = function
   | [] -> Layer_walk.Plan_empty
   | p::ps -> List.fold_left (fun a b -> Layer_walk.Plan_seq (a,b)) p ps
@@ -284,7 +284,7 @@ let () =
     let split=if depth=0 then [] else ["g",depth] in
     ignore (Qppm_plan.plan ~decompose:["g"] ~split ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] ~timed:[] file
       ~register:(fun _ (c:Qppm_plan.unit_call) -> calls:=c.arguments :: !calls;
-        [{Layer_walk.tag=Logical_schedule.id_tag;count=Gexpr.Lit 1}]));
+        [{Layer_walk.tag=Unit_keys.id_tag;count=Gexpr.Lit 1}]));
     List.length (List.sort_uniq compare !calls) in
   check (Printf.sprintf "a run is one unit (got %d)" (units 0)) (units 0=1);
   check (Printf.sprintf "one loop level walked: a unit per row (got %d)" (units 1)) (units 1=3);
@@ -314,6 +314,58 @@ let () =
   refuses "a macro timed twice" (fun () -> Runtime_spec.parse_spec (spec ^ "timed add\ntimed add toffoli\n"));
   refuses "a timed line with three words" (fun () -> Runtime_spec.parse_spec (spec ^ "timed add toffoli extra\n"));
   refuses "two sources" (fun () -> Runtime_spec.parse_spec (spec ^ "source a\nsource b\n"));
+
+
+  (* A small QEC program: a timed Toffoli gadget called in a loop by an
+     ancestor gadget, a Clifford gadget with no timed macro inside, and loose
+     statements in the program body. Every call and every loose run is one unit. *)
+  begin
+  let open Qec_ast in
+  let b lo hi = {lo=Gexpr.Lit lo;hi=Gexpr.Lit hi} in
+  let data q k = {lfam="LogicData";patch=q;logical=Gexpr.Lit 0;lkind=k;bound_depth=0;lsel=None} in
+  let anc a k = {(Source_events.qec_logical_ancilla a) with lkind=k} in
+  let merge name t out = Stmt (MergeOp (t,Some {mty="Surface";mname=name;manc=b 0 1;
+    mcheck_anc=b 1 2;mout=out;mcommuting=true;mfan=None})) in
+  let extract name = Stmt (Extract (Gexpr.Lit 27,Some {eblk={fam=name;blk=Gexpr.Lit 0;log=Gexpr.Lit 0};
+    edst=b 0 10;eblocks=2;eanc=None;eparents=None;ephase=None;erange=None})) in
+  let surgery name t out = [merge name t out;extract name;Stmt (Split (Some {sblk=name;yields=t}))] in
+  let seq xs = List.fold_left (fun a x -> if a=Skip then x else Seq (a,x)) Skip xs in
+  let totals={t_bits=Gexpr.Lit 0;t_anc=Gexpr.Lit 0;t_qubits=Gexpr.Lit 0} in
+  let bases=["rv_database";"rv_ancillabase";"rv_logicalancillabase";"rv_synbase";"rv_recbase"] in
+  let gadget gname params gbody={gname;gbody;gtotals=totals;grequires=[];gmagic_in=[];
+    gformals=List.map (fun x -> FIdx x) (params @ bases) @ [FFam ("Surface",Gexpr.Lit 8,"LogicData")]} in
+  let call ~relocation n xs=Call (n,xs @ relocation @ [Gexpr.Var "LogicData"]) in
+  let inner=call ~relocation:(List.map (fun x -> Gexpr.Var x) bases) in
+  let q=Gexpr.Var "q" in
+  let file n_calls={params=["N"];witness=[];codes=[];merged_decls=[];fsurgery=[];
+    gadgets=[
+      gadget "tof" ["q"] (seq ([Stmt (Alloc (ALogical,b 0 3));Stmt (Magic (MCczState,Gexpr.Lit 1,Some (b 0 3)))]
+        @ surgery "M0" [data q Z;anc 0 Z] (b 0 2) @ [Stmt (Decode (Gexpr.Lit 27,Some (CRec,b 0 2)))]));
+      gadget "cliff" ["q"] (seq (surgery "M1" [data q X;data (Gexpr.Add (q,Gexpr.Lit 1)) X] (b 2 4)));
+      gadget "outer" ["n"] (seq [ForRange ("i",Gexpr.Lit 0,Gexpr.Var "n",inner "tof" [Gexpr.Var "i"]);
+        inner "cliff" [Gexpr.Lit 0]])];
+    prog_formals=[];prog_q=None;prog_c=None;prog_anc=None;ftotals=totals;
+    body=seq ([call ~relocation:(List.map (fun _ -> Gexpr.Lit 0) bases) "outer" [Gexpr.Lit n_calls]]
+      @ surgery "M2" [data (Gexpr.Lit 0) Z;data (Gexpr.Lit 5) Z] (b 4 6))} in
+  let registered=Hashtbl.create 8 in
+  let register key slots _ =
+    let id=match Hashtbl.find_opt registered (key,slots) with
+      | Some id -> id | None -> let id=Hashtbl.length registered+1 in Hashtbl.add registered (key,slots) id; id in
+    [{Layer_walk.tag=Unit_keys.id_tag;count=Gexpr.Lit id};
+     {tag="qec_toffoli_requests";count=Gexpr.Lit (if key=Qec_plan.Unit_gadget "tof" then 1 else 0)}] in
+  let plan=Qec_plan.plan ~point:["N",3] ~arrays:(fun _ _ -> None) ~unknown_tables:[] ~timed:["tof"]
+    (file 3) ~register in
+  check "QEC plan: unit gadgets" (plan.unit_gadgets=["cliff";"tof"]);
+  check "QEC plan: requests summed" (List.assoc_opt "qec_toffoli_requests" plan.interpreted.totals.work=Some (Z.of_int 3));
+  let keys=Hashtbl.fold (fun (k,_) _ acc -> k::acc) registered [] in
+  check "QEC plan: one unit per data block" (List.length (List.filter ((=) (Qec_plan.Unit_gadget "tof")) keys)=3);
+  check "QEC plan: loose program statements are a segment"
+    (List.exists (function Qec_plan.Unit_segment _ -> true | _ -> false) keys)
+  end;
+  (* An index into an unavailable table is never evaluated, so it keys nothing. *)
+  let e=Gexpr.Add (Gexpr.Var "q",Gexpr.Mod (Gexpr.Arr ("T",Gexpr.Add (Gexpr.Var "i",Gexpr.Var "t")),Gexpr.Lit 2)) in
+  check "unavailable table index" (List.sort compare (Unit_keys.key_vars ["T"] e)=["q"]);
+  check "available table index" (List.sort compare (Unit_keys.key_vars [] e)=["i";"q";"t"]);
 
   if !failures > 0 then (Printf.printf "%d runtime case(s) failed\n" !failures; exit 1)
   else print_endline "runtime cases: all passed"

@@ -659,10 +659,3 @@ let run_qec ?trip_limit ?(parallel_loops=[]) ?unknown_tables ~point ~arrays ~pro
   let root=qec_body profile file.codes file.prog_formals file.body in
   run ?trip_limit ?unknown_tables ~point ~arrays ~profile decls root
 
-let ppm_path ?trip_limit ?parallel_rule ?parallel_loops ?unknown_tables ?gadget_charges ~point ~arrays ~profile path =
-  run_ppm ?trip_limit ?parallel_rule ?parallel_loops ?unknown_tables ?gadget_charges ~point ~arrays ~profile (Qppm_parse.parse_file (Artifact_io.read_file path))
-let qec_path ?trip_limit ?parallel_loops ?unknown_tables ~point ~arrays ~profile path =
-  trace_phase "parsing QEC artifact";
-  let file=Qec_text_input.parse (Artifact_io.read_file path) in
-  trace_phase "parsed QEC artifact";
-  run_qec ?trip_limit ?parallel_loops ?unknown_tables ~point ~arrays ~profile file

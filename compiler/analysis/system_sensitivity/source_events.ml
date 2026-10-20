@@ -354,10 +354,6 @@ let validate contract =
    [0,period]. A factory holds at most one finished state and restarts when
    that state is consumed. *)
 type state = int array
-let initial_state contract = match contract.factory with
-  | None -> [||]
-  | Some f -> Array.make f.factories f.period
-
 module Heap = struct
   type t = { mutable data : int array; mutable size : int }
   let create () = { data=Array.make 64 0; size=0 }
@@ -572,8 +568,6 @@ let latest contract events ~makespan =
   done;
   if Array.exists (fun t -> t < 0) late then refuse "makespan shorter than the dependency chain";
   late
-
-let normalize_state state = let s=Array.copy state in Array.sort compare s; s
 
 (* ------------------------------------------------------------------------ *)
 (* Installed PPM bodies. A measurement writes a raw outcome; its usable value

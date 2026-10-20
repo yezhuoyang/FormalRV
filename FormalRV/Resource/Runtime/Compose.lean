@@ -5,8 +5,12 @@ import FormalRV.Resource.Runtime.Schedule
 
 A complete paper program has up to 10⁹ operations, so its certificate is compositional: a
 plan of units (a macro call or a run of statements), each checked once per distinct entry
-state, joined with barriers. This module proves the rules the OCaml composition uses
-(`logical_schedule.ml`, `Compose.repeat` and `run_plan`; `Source_events.check` per unit):
+state. The OCaml walker of the layer runtimes
+(`compiler/analysis/system_sensitivity/hierarchical_runtime/longest_path.ml`) joins units
+without barriers by per-wire ready times and per-record marks (§6, `depsOK_append_frontier`),
+reuses one schedule per unit form under translation (`depsOK_shift`) and renaming
+(`valid_of_rename`), and skips whole cycles (`iter_skip`). The barrier rules of §2 and §4
+bound a sequential composition with carried factory offsets from above:
 
 * `valid_shift`: translating a certificate in time keeps it valid;
 * `valid_append_barrier`: a unit started when the previous one has finished, from the

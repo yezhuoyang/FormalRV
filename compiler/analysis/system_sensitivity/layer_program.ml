@@ -60,6 +60,3 @@ let run ?trip_limit ?unknown_tables ?capture_plan ?(parallel_loops=[])
   {result with diagnostics=
     "Program rows charge only the declared macro contracts; all remaining source primitives are free. Inverse macro prices are assumed equal. The profile receives the quantum-control count and must declare its treatment."
     :: result.diagnostics}
-
-let path ?trip_limit ?unknown_tables ?capture_plan ?parallel_loops ?macro_node ?leaf ~point ~arrays ~profile ~macro ~node file =
-  run ?trip_limit ?unknown_tables ?capture_plan ?parallel_loops ?macro_node ?leaf ~point ~arrays ~profile ~macro ~node (Prog.parse_file (Progc.load_prog file))

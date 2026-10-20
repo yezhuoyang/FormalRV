@@ -133,6 +133,17 @@ let add_counts st ?(times=Z.one) cs =
 
 let snapshot st = Hashtbl.fold (fun k v acc -> (k,v)::acc) st.counts []
 
+(* The count under this key is the summed lifetime, in ticks, of the wires
+   private to their unit (fresh ancillas): from the first start of an event on
+   the wire to the last finish, in the certified schedule. It is carried like
+   the service counts, so shared calls and skipped cycles add it too. *)
+let local_wire_key = -1
+
+(* Service counts, and the local-wire lifetime apart. *)
+let split_local counts =
+  List.remove_assoc local_wire_key counts,
+  Option.value ~default:Z.zero (List.assoc_opt local_wire_key counts)
+
 (* counts now minus counts at a snapshot *)
 let counts_since st before =
   Hashtbl.fold (fun k v acc ->
@@ -166,8 +177,8 @@ type t = {
   mutable d_max : int;
   translations : (int * int, int) Hashtbl.t;
   (* relative exits, write and access finishes of the named records and of the
-     runs, latest finish *)
-  memo : (int array * int array * int array * int array * int array * int) Form_key.t;
+     runs, latest finish, local-wire lifetime *)
+  memo : (int array * int array * int array * int array * int array * int * int) Form_key.t;
   certificates : (string, string) Hashtbl.t;  (* Runtime_store.encode of the starts *)
   (* Record identities -> dense ids. *)
   record_index : (record_key, int) Hashtbl.t;
@@ -314,6 +325,26 @@ let share (e : Source_events.event) = match Event_key.find_opt shared_events e w
 (* FORMALRV_HRS_TRACE=1: a line per new unit form. *)
 let trace_forms = Sys.getenv_opt "FORMALRV_HRS_TRACE" = Some "1"
 
+(* The events of a unit with wires renamed in order of first use (data and
+   ancilla wires keep their parity) and records renamed likewise. The
+   scheduler and the checker compare wires and records only for equality and
+   classify a wire by its parity, so two units with equal forms have equal
+   schedules from every entry state. *)
+(* Also returns the wires and the records of the unit: (canonical, original)
+   pairs; canonical records are 0, 1, ... in order of first use. *)
+let canonical_events_with_names (events:Source_events.event array) =
+  let wires=Hashtbl.create 256 and records=Hashtbl.create 256 and next=[|0;1|] in
+  let wire q = match Hashtbl.find_opt wires q with Some c -> c | None ->
+    let k=q land 1 in let c=next.(k) in next.(k)<-c+2; Hashtbl.add wires q c; c in
+  let record r = match Hashtbl.find_opt records r with Some c -> c | None ->
+    let c=Hashtbl.length records in Hashtbl.add records r c; c in
+  let canon=Array.map (fun (e:Source_events.event) ->
+    let quantum=Array.map wire e.quantum in
+    let reads=Array.map record e.reads in
+    let writes=Array.map record e.writes in
+    {e with quantum;reads;writes}) events in
+  canon,Hashtbl.fold (fun q c acc -> (c,q)::acc) wires [],Hashtbl.fold (fun r c acc -> (c,r)::acc) records []
+
 (* Register an instance from its extracted events (actual wires and records),
    classified services and the layer's durations. [is_local] marks wires
    private to the unit; [record_id] names each record (by default every record
@@ -322,7 +353,7 @@ let trace_forms = Sys.getenv_opt "FORMALRV_HRS_TRACE" = Some "1"
 let register ?(record_id=fun r -> Program r) lp ~label ~(durations:int array) ~is_local (events:Source_events.event array) =
   if Array.length durations<>Array.length events then fail ("durations do not cover "^label);
   if Array.exists (fun d -> d<0) durations then fail ("negative duration in "^label);
-  let canon,pairs,record_pairs=Logical_schedule.canonical_events_with_names events in
+  let canon,pairs,record_pairs=canonical_events_with_names events in
   let canon=Array.map share canon in
   let pairs=List.sort compare (List.filter (fun (_,q) -> not (is_local q)) pairs) in
   let globals=Array.of_list (List.map fst pairs) and wires=Array.of_list (List.map snd pairs) in
@@ -398,6 +429,8 @@ let schedule ?(local=0) f ~entry ~(seed_w:int array) ~(seed_a:int array) ~(given
   let n=Array.length f.events in
   let wire=Hashtbl.create 64 in
   Array.iteri (fun k c -> Hashtbl.replace wire c entry.(k)) f.globals;
+  (* The first start on each wire private to the unit. *)
+  let first=Hashtbl.create 16 in
   let written=Array.copy seed_w and read=Array.copy seed_a in
   let wfin=Array.make f.nrecords min_int and afin=Array.make f.nrecords min_int in
   (* A wire private to the unit (a fresh ancilla) is ready at [local]. *)
@@ -413,19 +446,21 @@ let schedule ?(local=0) f ~entry ~(seed_w:int array) ~(seed_a:int array) ~(given
       | Some g -> if g.(i) < !r then fail (Printf.sprintf "%s: event %d (%s) starts at %d before its dependencies allow (%d)"
           f.label i e.gate g.(i) !r); g.(i) in
     starts.(i)<-s;
+    Array.iter (fun q -> if not (Hashtbl.mem first q) && not (Hashtbl.mem wire q) then Hashtbl.add first q s) e.quantum;
     let fin=s+f.dur.(i) in
     latest:=imax !latest fin;
     Array.iter (fun q -> Hashtbl.replace wire q fin) e.quantum;
     Array.iter (fun x -> read.(x)<-imax read.(x) fin; afin.(x)<-imax afin.(x) fin) e.reads;
     Array.iter (fun x -> written.(x)<-fin; read.(x)<-fin;
       wfin.(x)<-imax wfin.(x) fin; afin.(x)<-imax afin.(x) fin) e.writes) f.events;
-  starts,Array.map clock_wire f.globals,wfin,afin,!latest
+  let life=Hashtbl.fold (fun q s acc -> acc+(Hashtbl.find wire q-s)) first 0 in
+  starts,Array.map clock_wire f.globals,wfin,afin,!latest,life
 
 let alone lp id =
   let f=Hashtbl.find lp.forms id in
   if f.alone<0 then begin
     let z=Array.make f.nrecords 0 in
-    let _,_,_,_,latest=schedule f ~entry:(Array.make (Array.length f.globals) 0) ~seed_w:z ~seed_a:z ~given:None in
+    let _,_,_,_,latest,_=schedule f ~entry:(Array.make (Array.length f.globals) 0) ~seed_w:z ~seed_a:z ~given:None in
     f.alone<-latest
   end;
   f.alone
@@ -505,14 +540,15 @@ let apply lp (st : state) iid =
     put 0 ow oa; put nn gw ga;
     r in
   (* The unit's finishes, [d] after the stored ones. *)
-  let finish d (exit,wf,af,rw,ra,latest) =
+  let finish d (exit,wf,af,rw,ra,latest,life) =
     let up t = if t=min_int then min_int else t+d in
+    if life > 0 then add_counts st [local_wire_key,life];
     Array.iteri (fun k w -> set_ready st w (exit.(k)+d)) inst.wires;
     Array.iteri (fun i id -> if af.(i)<>min_int then record_finish lp st id (up wf.(i)) (af.(i)+d)) inst.records;
     Array.iteri (fun s id -> if ra.(s)<>min_int then record_finish lp st id (up rw.(s)) (ra.(s)+d)) inst.runs;
     st.makespan<-imax st.makespan (latest+d) in
-  let shift d (exit,wf,af,rw,ra,latest) =
-    Array.map (fun t -> t+d) exit,shift_finishes d wf,shift_finishes d af,shift_finishes d rw,shift_finishes d ra,latest+d in
+  let shift d (exit,wf,af,rw,ra,latest,life) =
+    Array.map (fun t -> t+d) exit,shift_finishes d wf,shift_finishes d af,shift_finishes d rw,shift_finishes d ra,latest+d,life in
   match (if translatable then Form_key.find_opt lp.memo (inst.form,rel) else None) with
   | Some r ->
       lp.memo_hits<-lp.memo_hits+1;
@@ -529,11 +565,11 @@ let apply lp (st : state) iid =
         | `Check -> (match Hashtbl.find_opt lp.certificates k with
             | Some g -> lp.checked<-lp.checked+1; Some (Array.map (fun t -> t+offset) (Runtime_store.decode g))
             | None -> fail ("no certificate for a unit of "^f.label^" (stale certificate or edited stage, inputs or services)")) in
-      let starts,exit,wfin,afin,latest=schedule ~local f ~entry ~seed_w ~seed_a ~given in
+      let starts,exit,wfin,afin,latest,life=schedule ~local f ~entry ~seed_w ~seed_a ~given in
       if lp.mode=`Generate then Hashtbl.replace lp.certificates k (Runtime_store.encode (Array.map (fun t -> t-offset) starts));
       let over fin cs = Array.fold_left (fun m c -> imax m fin.(c)) min_int cs in
       let r=(exit,Array.map (fun c -> wfin.(c)) f.named,Array.map (fun c -> afin.(c)) f.named,
-        Array.map (over wfin) f.runs,Array.map (over afin) f.runs,latest) in
+        Array.map (over wfin) f.runs,Array.map (over afin) f.runs,latest,life) in
       (* The memo is a cache: past [memo_cap] entries it starts again. *)
       if Form_key.length lp.memo >= memo_cap then Form_key.reset lp.memo;
       if translatable then Form_key.replace lp.memo (inst.form,rel) (shift (-base) r);
@@ -632,7 +668,7 @@ let rec plan_contents lp shared (p:Layer_walk.execution_plan) =
     | Plan_empty -> ()
     | Plan_charges cs -> List.iter (fun (tag,n) ->
         let iid=Z.to_int n in
-        if tag=Logical_schedule.id_tag && not (Hashtbl.mem seen_inst iid) then begin
+        if tag=Unit_keys.id_tag && not (Hashtbl.mem seen_inst iid) then begin
           Hashtbl.add seen_inst iid ();
           let inst=Hashtbl.find lp.instances iid in
           Array.iter (fun w -> Hashtbl.replace wires w ()) inst.wires;
@@ -673,7 +709,7 @@ let body_scopes lp inst_scopes (p:Layer_walk.execution_plan) =
   let rec go acc (p:Layer_walk.execution_plan) = match p with
     | Plan_empty | Plan_shared _ -> acc
     | Plan_charges cs -> List.fold_left (fun acc (tag,n) ->
-        if tag<>Logical_schedule.id_tag then acc else
+        if tag<>Unit_keys.id_tag then acc else
         List.fold_left (fun acc s -> if List.mem s acc then acc else s::acc) acc (of_inst (Z.to_int n))) acc cs
     | Plan_seq (a,b) | Plan_envelope (a,b) -> go (go acc a) b
     | Plan_repeat (_,b) -> go acc b
@@ -775,7 +811,7 @@ let run lp (plan:Layer_walk.execution_plan) =
     match p with
     | Plan_empty -> ()
     | Plan_charges cs ->
-        List.iter (fun (tag,n) -> if tag=Logical_schedule.id_tag then apply lp st (Z.to_int n)) cs
+        List.iter (fun (tag,n) -> if tag=Unit_keys.id_tag then apply lp st (Z.to_int n)) cs
     | Plan_seq (a,b) -> go a; go b
     (* Both alternatives are reserved: removing events never lengthens a path. *)
     | Plan_envelope (a,b) -> go a; go b

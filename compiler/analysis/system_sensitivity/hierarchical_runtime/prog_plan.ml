@@ -117,7 +117,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
   let unavailable v = not (List.mem v point_names) && not (Hashtbl.mem declared v) && v<>offset_var in
   let blocked=Hashtbl.create 64 in
   let available ~scope ~formal_blocked e =
-    not (Logical_schedule.idx_mentions_tables unknown_tables e) &&
+    not (Unit_keys.idx_mentions_tables unknown_tables e) &&
     List.for_all (fun v -> List.mem v scope || (not (formal_blocked v) && not (unavailable v)))
       (Sysc_ir.expr_vars e) in
   let rec scan ~scope ~formal_blocked changed (p : Prog.circ) = match p with
@@ -141,7 +141,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
   let is_relevant g x = Hashtbl.mem relevant (g,x) in
   Hashtbl.iter (fun name (g : Prog.gadget_decl) ->
     List.iter (fun v -> Hashtbl.replace relevant (name,v) ())
-      (List.concat_map (Logical_schedule.key_vars unknown_tables) (data_exprs g.dbody))) gadgets;
+      (List.concat_map (Unit_keys.key_vars unknown_tables) (data_exprs g.dbody))) gadgets;
   let rec flows g (p : Prog.circ) = match p with
     | Prog.CSeq (a,b) | CIte (_,a,b) -> let x=flows g a in flows g b || x
     | CCtrl (_,b) | CCif (_,b) | CCifPar (_,_,_,_,b) | CEmbed (_,b) | CForRange (_,_,_,b)
@@ -151,7 +151,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
         (match Hashtbl.find_opt gadgets n with
         | Some callee -> List.iter2 (fun f a -> if is_relevant n f then
             List.iter (fun v -> if not (is_relevant g v) then
-              (Hashtbl.replace relevant (g,v) (); changed:=true)) (Logical_schedule.key_vars unknown_tables a))
+              (Hashtbl.replace relevant (g,v) (); changed:=true)) (Unit_keys.key_vars unknown_tables a))
             callee.dparams args
         | None -> ());
         !changed
@@ -174,7 +174,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
       let es,binders=exprs body in
       let vars=List.sort_uniq compare (List.concat_map Sysc_ir.expr_vars es)
         |> List.filter (fun v -> not (List.mem v binders)) in
-      let data=List.concat_map (Logical_schedule.key_vars unknown_tables) (data_exprs body) in
+      let data=List.concat_map (Unit_keys.key_vars unknown_tables) (data_exprs body) in
       let keyed v = List.mem v data in
       (* A program parameter the run names, not shadowed by a formal or a loop
          variable, takes its input value (it names one record either way). *)
@@ -260,7 +260,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
     add_decl decls name (g.dparams @ [offset_var]) (convert ~owner:name ~scope:[] g.dbody)) gadgets;
   let root=convert ~owner:"program" ~scope:[] body in
   on_segments (List.rev !segments);
-  let profile : profile = {name="Program units";prices=[Logical_schedule.id_tag,Q.zero];
+  let profile : profile = {name="Program units";prices=[Unit_keys.id_tag,Q.zero];
     ppm_leaf=(fun _ -> fail "Program plan has no PPM leaves");
     qec_leaf=(fun _ _ _ -> fail "Program plan has no QEC leaves")} in
   let interpreted=Layer_walk.run ~capture_plan:true ~share_calls:true ~trip_limit:200000000 ~unknown_tables
