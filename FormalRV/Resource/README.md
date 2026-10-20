@@ -23,7 +23,7 @@ status are stated there.
 
 ## Layer runtime: the longest path under assumed primitive durations
 
-[Runtime/](Runtime/) gives a layer's runtime its meaning. Above the System layer the schedule is implicit, so the runtime of a `.prog`, `.qppm` or `.qec` stage at its input is the longest path of its dependency graph, with the layer's primitive durations as written assumptions (a `<stage>.services` file: a tick and exact nanosecond durations). Caps, factories and batch supply are System assumptions, checked by the VM.
+[Runtime/](Runtime/) gives a layer's runtime its meaning. Above the System layer the schedule is implicit, so the runtime of a `.prog`, `.qppm` or `.qec` stage at its input is the longest path of its dependency graph, with the layer's primitive durations as written assumptions (a `<stage>.services` file: a tick and exact nanosecond durations). Caps, factories and batch supply are System assumptions, checked by the VM. To audit a new paper's stages, follow [docs/design/HIERARCHICAL_RUNTIME.md](../../docs/design/HIERARCHICAL_RUNTIME.md).
 
 - [Schedule.lean](Runtime/Schedule.lean): events, conflicts (shared qubits; record write/read and write/write; never read/read), start-time certificates, `DepsOK`, makespan.
 - [LongestPath.lean](Runtime/LongestPath.lean): `longestPath`, the earliest-start makespan; `longestPath_attained` and `longestPath_le_makespan` (every dependency-respecting certificate takes at least as long).

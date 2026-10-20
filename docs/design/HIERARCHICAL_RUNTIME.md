@@ -1,0 +1,164 @@
+# Hierarchical runtime of a paper: how to audit one
+
+The runtime table of a paper has five rows: the paper's own calculation, then the full QParam program,
+the PPM program and the QEC program, each as the **longest path** of the complete compiled stage under
+that layer's written primitive durations, then the System program's written deadline validated by
+the VM. This guide is what a new paper needs. GE2021, Gidney2025 and CainXu2026 are complete examples
+(`FormalRV/Audit/<Paper>/Resource/Runtime/`).
+
+## What each row means
+
+- **prog, PPM, QEC.** The longest path of the stage's dependency graph at the paper's input, with every
+  primitive priced by the layer's `.services` file and conditional work reserved for every outcome. Lean:
+  `FormalRV.Resource.Runtime.longestPath`, attained by the earliest-start schedule. There are no
+  concurrency caps, factories or batches at these layers: those are System assumptions (owner rule
+  2026-10-19).
+- **System.** `D_sys`, the runtime field of the listing's written program contract
+  (`derive-contracts`), validated by the VM in strict mode (`--require-specs`). Example:
+  `FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/`.
+
+The OCaml checker builds a start-time certificate of the whole stage unit by unit and checks every
+start. The composition rules are proved in Lean (`FormalRV/Resource/Runtime/Compose.lean`):
+
+- frontier composition without barriers, with per-record marks (`depsOK_append_frontier`);
+- translation (`depsOK_shift`), renaming and merging records (`valid_of_rename`);
+- cycle skipping (`iter_skip`).
+
+That the stage's events are the ones the checker extracts is checked by OCaml, not by the kernel.
+
+## Files a paper needs
+
+All in `FormalRV/Audit/<Paper>/Resource/Runtime/`, one triple per stage `<stem>.<layer>` with
+`<layer>` in `prog`, `qppm`, `qec`:
+
+1. **`<stem>.<layer>.services`**: the layer's assumptions. The grammar is in the header of
+   `compiler/analysis/system_sensitivity/hierarchical_runtime/runtime_spec.ml`: a tick, `service <name>
+   <ns> ns`, and `assumption <name> source <citation> text ...`. Cite the paper's line for each value and
+   write `OURS` where the paper states none. The service names are fixed per layer:
+   - `prog`: any names, one per class of Toffoli, used by the `timed` lines below.
+   - `qppm`: `joint_pauli_product_measurement`, `single_qubit_measurement`,
+     `measured_outcome_reaction`, `ccz_state_preparation`, `t_state_preparation`,
+     `y_state_preparation`, `rotation_t_step`.
+   - `qec`: `syndrome_round`, `readout_round`, `decode_reaction`, `magic_state_production`.
+2. **`<stem>.<layer>.runtime`**: the stage, its input, its services and its bound. It also says how the
+   stage is planned, which is the paper's business and never in the tool:
+
+   ```text
+   runtime <stem>.<layer>
+   layer <layer>
+   program <stage path>
+   inputs <inputs path>
+   services <stem>.<layer>.services
+   paper <id>                       the name reports use (default: the Audit folder)
+   source <source .prog path>       the program whose Toffolis every layer must cover
+   timed <macro> [<service>]        a source macro run as one unit at every layer;
+                                    at the prog layer its Toffolis take <service>
+   reserve <table>                  an input table reserved both ways (every entry taken)
+   specialize <file>                `--specialize name=value` options fixing inputs
+   bound <ns> ns
+   ```
+
+   Choose as timed macros the paper's arithmetic primitives: adders, lookups, power products. Every
+   Toffoli of the source must lie in a timed macro; the prog run refuses uncovered Toffolis, and the QEC
+   run compares its CCZ requests with the source census. Gadgets that call timed macros are walked
+   through their loops and calls. A unit too large for one event list is cut further, automatically:
+   a run of statements walks one more loop level, and a QEC gadget with calls inside that is large and
+   extracted for many arguments is walked through its calls.
+3. **`HierarchicalRuntime.lean`**: copy CainXu2026's and change its namespace, paths and assumption
+   theorems. `bounds` pins the bounds, and `gaps` the exact ratios between rows; for the paper's
+   calculation and the System row, add `paperNs` and `systemNs` as in GE2021. Import it from
+   `FormalRV/Targets/<Paper>.lean`, and check it with `lake env lean <module>`.
+4. **`README.md`**: the table, what each row rests on, and why each gap is what it is (below).
+
+Reports go to `Resource/Reports/HierarchicalRuntime/<stem>.<layer>.json`.
+
+## Commands
+
+Build from a clean archive of a commit when the shared tree has other sessions' changes; a report
+records the revision, the uncommitted files it saw and the executable's MD5:
+
+```text
+git archive <rev> compiler ftq_vm | tar -x -C <dir>
+dune build --root <dir>/compiler analysis/system_sensitivity/export_hierarchy.exe
+```
+
+From the repository root:
+
+```text
+export_hierarchy.exe --hrs both  <Runtime/stem.layer.runtime> . <Reports/HierarchicalRuntime/stem.layer.json> <cert>
+export_hierarchy.exe --hrs pin   <Runtime/stem.layer.runtime> . <the same report> <cert>
+```
+
+- **`both`** plans the stage once, generates the certificate, checks it with a fresh checker, and writes
+  one report: the check, with the generation's figures under `generation`.
+- **`pin`** writes the checked runtime as the stage's bound and settles the report.
+- **`settle`** compares a bound written by hand, without a walk.
+- **`generate` and `check`** run the two halves apart. `check` reuses the plan cached beside the
+  certificate (`<cert>.plan`, keyed by the executable, program, services and inputs), so a check after
+  an interruption skips planning.
+
+Keep certificates and plan caches outside the repository: they are regenerated by `generate`.
+
+Then update `bounds` and `gaps` in the Lean module and the README's table.
+
+## Budgets from the audited papers
+
+| Stage | Wall time (generate + check) | Peak memory |
+|---|---:|---:|
+| GE2021 prog / PPM / QEC | 11 min / 38 min / about 50 min | 3.5 / 4.1 / 9.6 GB |
+| Gidney2025 prog / PPM / QEC | 6 s / 2 min / 17 s | 0.0 / 1.0 / 0.3 GB |
+| CainXu2026 prog / PPM / QEC | 1.9 h / about 1.5 h / 1.5 h | 7.4 / 11.8 / 13.9 GB |
+
+Run the large stages one at a time, under a memory watchdog. Other workloads on the machine can take
+memory mid-run, and a run that is stopped loses its walk, though not its plan cache.
+
+## Explaining every row (owner, 2026-10-20)
+
+A row is reported with the mechanism that produces it and the evidence for it. The pattern across the
+three papers is general:
+
+- **The paper's estimate.** It counts the expensive operation (Toffolis or magic states) and multiplies
+  by its duration. Everything else is assumed free, needing no coordination, and running in that
+  operation's shadow. Counts compose, so they are right for volume; runtime is a critical path under
+  contention.
+- **The prog row** usually agrees with the paper, or is below it.
+- **The PPM row** prices the operations the count left free: table-controlled writes and fanouts
+  become joint measurements that share a control qubit.
+- **The QEC row** can be lower than PPM, when surgery merges fan out to many targets. It can also be
+  much higher when logical qubits share code blocks: a block takes part in one operation at a time,
+  as in CainXu2026's 43 LP24 blocks.
+- **The System row** adds contention for routing, factories and decoders.
+
+Diagnostics that support an explanation:
+
+- **`--hrs busy <cert>.plan`:** each program wire's busy time, through every loop and call. The busiest
+  wire is a lower bound on the longest path. When the total busy time of all wires approaches the
+  longest path, the stage is effectively serial.
+- **`--hrs count <cert>.plan`:** unit applications and the largest repeated bodies.
+- **`FORMALRV_HRS_PLAN_ONLY=1`:** stops after planning and prints the plan's record statistics.
+- **`FORMALRV_HRS_TRACE=1`:** prints a line per unit form.
+
+## Records
+
+Units are composed by per-record marks: a unit waits only for the earlier accesses of the records it
+touches. Each layer names its records (`hierarchical_runtime/layer_runtime.ml`):
+
+- a record of the program;
+- the Pauli frame of a program wire, moved with the wire;
+- a record of a walked gadget's call frame, fresh at each call;
+- a run of consecutive outcomes of that frame, taken as one (PPM);
+- bits of a QEC outcome band, whose every write is a fresh value.
+
+Naming records alike only adds dependencies.
+
+Records that order nothing are dropped before the walk:
+
+- a record no unit writes;
+- a band write no band read overlaps;
+- a band read no band write overlaps.
+
+Two cases are refused, because nothing would order them. If a new paper's stage meets one, the error
+names the unit:
+
+- a QEC decode of bits an earlier unit wrote;
+- a logical ancilla allocated in one unit and used in another.

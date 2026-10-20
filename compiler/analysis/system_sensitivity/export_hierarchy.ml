@@ -99,8 +99,8 @@ let save path data =
   Fun.protect ~finally:(fun()->close_out_noerr channel)
     (fun()->Yojson.Safe.pretty_to_channel channel data;output_char channel '\n')
 
-let specialization root =
-  let path=Filename.concat root "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args" in
+(* The inputs a file of `--specialize name=value` options fixes. *)
+let specialize_options path =
   let tokens=Artifact_io.read_file path |> String.split_on_char ' ' |> List.map String.trim
     |> List.filter ((<>) "") in
   let rec loop = function
@@ -111,6 +111,9 @@ let specialization root =
         | _ -> failwith "invalid source specialization")
     | _ -> failwith "unexpected specialization option" in
   loop tokens
+
+let specialization root =
+  specialize_options (Filename.concat root "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args")
 
 let surface_paper ?(previous=`Null) root paper =
   let open Layer_profiles in
@@ -676,47 +679,41 @@ let git_head root =
   | Some c -> c
   | None -> "unknown"
 
-let paper_of_program path =
-  let has s = let n=String.length s in
-    let rec go i = i+n<=String.length path && (String.sub path i n=s || go (i+1)) in go 0 in
-  if has "GidneyEkera2021" then "ge2021" else if has "Gidney2025" then "gidney2025"
-  else if has "CainXu2026" then "cainxu" else refuse ("no paper for program "^path)
+(* A stage's paper: its spec's `paper`, else the Audit folder of its program. *)
+let paper_of (spec : Runtime_spec.spec) = match spec.paper with
+  | Some p -> p
+  | None ->
+      let rec after = function "Audit"::p::_ -> p | _::rest -> after rest | [] -> refuse ("no paper for program "^spec.program) in
+      after (String.split_on_char '/' spec.program)
 
+(* Everything about the paper comes from its written files: the spec names the
+   stage, its inputs and services, and how the stage is cut into units (timed
+   macros, reserved tables, specialized inputs); no paper is known here. *)
 let hrs mode spec_path root report_path cert_path =
   let spec_text=Artifact_io.read_file spec_path in
   let spec=Runtime_spec.parse_spec spec_text in
   let services_file=Filename.concat (Filename.dirname spec_path) spec.services_path in
   let services_text=Artifact_io.read_file services_file in
   let services=Runtime_spec.parse_services services_text in
-  let paper=paper_of_program spec.program in
-  let overrides,extra=if paper="gidney2025" then specialization root,
-      ["FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args"] else [],[] in
+  let paper=paper_of spec in
+  let overrides=List.concat_map (fun f -> specialize_options (Filename.concat root f)) spec.specialize
+  and extra=spec.specialize in
   let point,arrays,unknown_tables=inputs ~overrides (Filename.concat root spec.inputs) in
-  (* Gidney 2025's per-prime constants select only the Clifford work of the
-     constant additions: at every layer each of their bits is reserved as taken,
-     so the bound holds for every prime and the stage has one unit form per
-     distinct unit rather than per prime. *)
-  let envelope=if paper="gidney2025" then ["Pmod";"Pm1"] else [] in
-  let unknown_tables=unknown_tables@List.filter (fun t -> not (List.mem t unknown_tables)) envelope in
+  (* A reserved table's entries take both alternatives of everything they
+     decide, so the bound holds for every value of the table. *)
+  let unknown_tables=unknown_tables@List.filter (fun t -> not (List.mem t unknown_tables)) spec.reserve in
   let lp=match mode with
     | "generate" | "both" -> Longest_path.create `Generate
     | "check" -> let lp=Longest_path.create `Check in Longest_path.load lp cert_path; lp
     | m -> refuse ("unknown --hrs mode "^m) in
-  let builder ~point = match paper with
-    | "ge2021" -> Logical_schedule.ge2021_timed ~point
-    | "gidney2025" -> Logical_schedule.gidney2025_timed ~point
-    | "cainxu" -> Logical_schedule.cainxu_timed ~point
-    | p -> refuse ("no logical contract for "^p) in
   let started=Sys.time () in
   let program_text,program_md5=match spec.layer with
     | Runtime_spec.Prog -> let t=Progc.load_prog (Filename.concat root spec.program) in t,Digest.to_hex (Digest.string t)
     | _ -> let t=Artifact_io.read_file (Filename.concat root spec.program) in t,Digest.to_hex (Digest.string t) in
-  let logical=builder ~point in
-  let timed=List.map (fun (m:Logical_schedule.timed_macro) -> m.macro) logical.macros in
-  let source_path=match paper with
-    | "ge2021" -> "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
-    | "gidney2025" -> "FormalRV/Audit/Gidney2025/Gidney2025.prog"
-    | _ -> "FormalRV/Audit/CainXu2026/CainXu2026.prog" in
+  let timed=List.map fst spec.timed in
+  let source_path () = match spec.source with
+    | Some s -> s
+    | None -> refuse "a prog or qec stage names its source program (`source <path>`) for the Toffoli census" in
   (* An independent census of the source's Toffolis by the source interpreter. *)
   let source_toffolis () =
     let profile : Layer_walk.profile = {name="Toffoli census";
@@ -725,7 +722,7 @@ let hrs mode spec_path root report_path cert_path =
     let r=Layer_program.run ~trip_limit:200000000 ~point ~arrays ~unknown_tables ~profile
       ~macro:(fun ~controls:_ _ _ -> None) ~node:(fun _ -> None)
       ~leaf:(fun ~controls p -> Cx_layer_profile.source_leaf ~controls p)
-      (Prog.parse_file (Progc.load_prog (Filename.concat root source_path))) in
+      (Prog.parse_file (Progc.load_prog (Filename.concat root (source_path ())))) in
     Option.value ~default:Z.zero (List.assoc_opt "uncovered_source_toffolis" r.totals.work) in
   let file_md5 p = Digest.to_hex (Digest.string (Artifact_io.read_file p)) in
   let layer_name=match spec.layer with Runtime_spec.Prog -> "prog" | Qppm -> "qppm" | Qec -> "qec" in
@@ -774,8 +771,9 @@ let hrs mode spec_path root report_path cert_path =
      String.concat "," unknown_tables]))) in
   let compute () = match spec.layer with
     | Runtime_spec.Prog ->
-        let macros=List.map (fun (m:Logical_schedule.timed_macro) ->
-          m.macro,logical.contract.services.(m.toffoli_service).name) logical.macros in
+        let macros=List.map (fun (m,service) -> match service with
+          | Some s -> m,s
+          | None -> refuse ("the prog stage prices the Toffolis of each timed macro: `timed "^m^" <service>`")) spec.timed in
         let r=Layer_runtime.prog ~cache ~lp ~services ~macros ~point ~arrays ~unknown_tables (Prog.parse_file program_text) in
         let scheduled=List.fold_left (fun a (_,v) -> Z.add a v) Z.zero
           (List.filter (fun (k,_) -> List.mem k (List.map snd macros)) r.counts) in
@@ -802,7 +800,7 @@ let hrs mode spec_path root report_path cert_path =
         Printf.eprintf "%s %s %s: NOT_ESTABLISHED: %s\n%!" mode paper layer_name m;
         exit 2 in
   (* One report: [mode] is generate or check; [lp] the walk's state. *)
-  let report ~mode ~path ~ticks ~(lp:Longest_path.t) ~engine ~seconds =
+  let report ?(extra=[]) ~mode ~path ~ticks ~(lp:Longest_path.t) ~engine ~seconds () =
     let runtime_ns=Q.mul services.tick_ns (Q.of_int ticks) in
     let detail=`Assoc["longest_path_ticks",`Int ticks;"coverage",coverage;"engine",engine] in
     let within=Q.leq runtime_ns spec.bound_ns in
@@ -819,7 +817,7 @@ let hrs mode spec_path root report_path cert_path =
       "failures",`List (if within || mode="generate" then [] else
         [text "the longest path exceeds the written bound"]);
       "cpu_seconds",`Float seconds;
-      "detail",detail]));
+      "detail",detail] @ extra));
     Printf.eprintf "%s %s %s: %s ns (%.6f h) against %s ns: %s\n%!" mode paper layer_name (Q.to_string runtime_ns)
       (Q.to_float runtime_ns /. 3.6e12) (Q.to_string spec.bound_ns) status in
   let seconds=Sys.time ()-.started in
@@ -828,8 +826,9 @@ let hrs mode spec_path root report_path cert_path =
       (* Plan once: generate, store the certificate, then check the stored
          certificate over the same plan with a fresh checker. *)
       Longest_path.save lp cert_path;
-      report ~mode:"generate" ~path:(Filename.remove_extension report_path^".generate.json") ~ticks:r.ticks ~lp
-        ~engine:r.json ~seconds;
+      let generated_runtime=Q.mul services.tick_ns (Q.of_int r.ticks) in
+      Printf.eprintf "generate %s %s: %s ns (%.6f h)\n%!" paper layer_name (Q.to_string generated_runtime)
+        (Q.to_float generated_runtime /. 3.6e12);
       let checker=Longest_path.checker_of lp in
       Longest_path.load checker cert_path;
       let t0=Sys.time () in
@@ -837,9 +836,11 @@ let hrs mode spec_path root report_path cert_path =
       if ticks<>r.ticks then refuse (Printf.sprintf "the checked certificate takes %d ticks, the generated %d" ticks r.ticks);
       report ~mode:"check" ~path:report_path ~ticks ~lp:checker
         ~engine:(Layer_runtime.summary checker ["walk_cpu_seconds",`Float (Sys.time ()-.t0)]) ~seconds:(Sys.time ()-.started)
+        ~extra:["generation",`Assoc["cpu_seconds",`Float seconds;"certificate_md5",text (file_md5 cert_path);
+          "runtime",Gap_attribution.quantity generated_runtime;"engine",r.json]] ()
   | _ ->
       if mode="generate" then Longest_path.save lp cert_path;
-      report ~mode ~path:report_path ~ticks:r.ticks ~lp ~engine:r.json ~seconds
+      report ~mode ~path:report_path ~ticks:r.ticks ~lp ~engine:r.json ~seconds ()
 
 (* A check report against a bound written after the check: the walk is not
    repeated. The program, inputs, services and certificate must be the ones
@@ -877,7 +878,68 @@ let hrs_settle spec_path root report_path cert_path =
   Printf.eprintf "settle %s: %s ns against %s ns: %s\n%!" spec.rlabel (Q.to_string runtime) (Q.to_string spec.bound_ns)
     (if within then "ESTABLISHED" else "NOT_ESTABLISHED")
 
+(* Write a check report's runtime as the stage's bound, then settle the report
+   against it: the tightest bound the check supports. *)
+let hrs_pin spec_path root report_path cert_path =
+  let open Yojson.Safe.Util in
+  let checked=Yojson.Safe.from_string (Artifact_io.read_file report_path) in
+  if checked |> member "mode" |> to_string <> "check" then refuse "pin needs a check report";
+  let runtime=checked |> member "result" |> member "runtime" |> member "exact_ns" |> to_string in
+  if not (String.for_all (fun c -> c >= '0' && c <= '9') runtime) then refuse ("pin: a runtime that is not whole ns: "^runtime);
+  let lines=String.split_on_char '\n' (String.concat "" (String.split_on_char '\r' (Artifact_io.read_file spec_path))) in
+  let bound=List.filter (fun l -> match String.split_on_char ' ' (String.trim l) with "bound"::_ -> true | _ -> false) lines in
+  if List.length bound<>1 then refuse "pin: the spec needs exactly one bound line";
+  let text=String.concat "\n" (List.map (fun l -> if List.memq l bound then "bound "^runtime^" ns" else l) lines) in
+  let ch=open_out_bin spec_path in
+  output_string ch text; close_out ch;
+  hrs_settle spec_path root report_path cert_path
+
 let () =
+  if Array.length Sys.argv=4 && Sys.argv.(1)="--hrs" && Sys.argv.(2)="busy" then begin
+    (* Each program wire's busy time in a cached plan: the durations of the
+       events on it, through every loop and call, in ticks. A wire's events run
+       one after another, so the busiest wire bounds the longest path from
+       below; when the two are close, that wire is what the stage waits for. *)
+    let ch=open_in_bin Sys.argv.(3) in
+    let (_ : string)=Marshal.from_channel ch in
+    let (s : Longest_path.snapshot)=Marshal.from_channel ch in
+    let (p : Layer_runtime.planned)=Marshal.from_channel ch in
+    close_in ch;
+    (* per form: busy ticks of each of its globals *)
+    let form_busy=Hashtbl.create 64 in
+    let busy_of id = match Hashtbl.find_opt form_busy id with
+      | Some b -> b
+      | None ->
+          let f=Hashtbl.find s.s_forms id in
+          let index=Hashtbl.create 64 in
+          Array.iteri (fun k c -> Hashtbl.replace index c k) f.globals;
+          let b=Array.make (Array.length f.globals) 0 in
+          Array.iteri (fun i (e:Source_events.event) -> Array.iter (fun q ->
+            match Hashtbl.find_opt index q with Some k -> b.(k)<-b.(k)+f.dur.(i) | None -> ()) e.quantum) f.events;
+          Hashtbl.add form_busy id b; b in
+    let add acc w v = Hashtbl.replace acc w (Z.add v (Option.value ~default:Z.zero (Hashtbl.find_opt acc w))) in
+    let shared=Hashtbl.create 1024 in
+    let rec busy (n : Layer_walk.execution_plan) : (int, Z.t) Hashtbl.t =
+      let acc=Hashtbl.create 16 in
+      let merge times t = Hashtbl.iter (fun w v -> add acc w (Z.mul times v)) t in
+      (match n with
+      | Plan_empty -> ()
+      | Plan_charges cs -> List.iter (fun (tag,v) -> if tag=Logical_schedule.id_tag then begin
+          let i=Hashtbl.find s.s_instances (Z.to_int v) in
+          let b=busy_of i.form in
+          Array.iteri (fun k w -> if b.(k)>0 then add acc w (Z.of_int b.(k))) i.wires end) cs
+      | Plan_seq (a,b) | Plan_envelope (a,b) | Plan_parallel (a,b) -> merge Z.one (busy a); merge Z.one (busy b)
+      | Plan_repeat (k,b) | Plan_parallel_repeat (k,b) -> merge k (busy b)
+      | Plan_shared (id,b) -> merge Z.one (match Hashtbl.find_opt shared id with
+          | Some t -> t | None -> let t=busy b in Hashtbl.add shared id t; t));
+      acc in
+    let total=busy p.p_plan in
+    let top=List.sort (fun (_,a) (_,b) -> Z.compare b a) (Hashtbl.fold (fun w v l -> (w,v)::l) total []) in
+    Printf.printf "%d program wires, %s busy ticks in all; the busiest (ticks):\n" (List.length top)
+      (Z.to_string (List.fold_left (fun a (_,v) -> Z.add a v) Z.zero top));
+    List.iteri (fun i (w,v) -> if i < 12 then Printf.printf "  wire %d: %s\n" w (Z.to_string v)) top;
+    exit 0
+  end;
   if Array.length Sys.argv=4 && Sys.argv.(1)="--hrs" && Sys.argv.(2)="count" then begin
     (* Unit applications a cached plan will walk (loops multiplied out). *)
     let ch=open_in_bin Sys.argv.(3) in
@@ -918,6 +980,7 @@ let () =
   end;
   if Array.length Sys.argv=7 && Sys.argv.(1)="--hrs" then begin
     if Sys.argv.(2)="settle" then hrs_settle Sys.argv.(3) Sys.argv.(4) Sys.argv.(5) Sys.argv.(6)
+    else if Sys.argv.(2)="pin" then hrs_pin Sys.argv.(3) Sys.argv.(4) Sys.argv.(5) Sys.argv.(6)
     else hrs Sys.argv.(2) Sys.argv.(3) Sys.argv.(4) Sys.argv.(5) Sys.argv.(6);
     exit 0
   end;

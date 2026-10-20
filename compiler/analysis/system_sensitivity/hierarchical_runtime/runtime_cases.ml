@@ -305,6 +305,15 @@ let () =
   refuses "duplicate bound" (fun () -> Runtime_spec.parse_spec (spec ^ "bound 6 ns\n"));
   refuses "unknown layer" (fun () -> Runtime_spec.parse_spec "runtime x\nlayer sys\nprogram p\ninputs i\nservices s\nbound 5 ns\n");
   refuses "unknown field" (fun () -> Runtime_spec.parse_spec (spec ^ "slack 1 ns\n"));
+  (* How a stage is planned is written with it, never known to the tool. *)
+  let planned=Runtime_spec.parse_spec (spec ^ "paper p\nsource s.prog\ntimed add toffoli\ntimed lookup\nreserve T\nspecialize a.args\n") in
+  check "planning lines are read"
+    (planned.paper=Some "p" && planned.source=Some "s.prog" && planned.timed=["add",Some "toffoli";"lookup",None]
+     && planned.reserve=["T"] && planned.specialize=["a.args"]);
+  check "planning lines are optional" ((Runtime_spec.parse_spec spec).timed=[]);
+  refuses "a macro timed twice" (fun () -> Runtime_spec.parse_spec (spec ^ "timed add\ntimed add toffoli\n"));
+  refuses "a timed line with three words" (fun () -> Runtime_spec.parse_spec (spec ^ "timed add toffoli extra\n"));
+  refuses "two sources" (fun () -> Runtime_spec.parse_spec (spec ^ "source a\nsource b\n"));
 
   if !failures > 0 then (Printf.printf "%d runtime case(s) failed\n" !failures; exit 1)
   else print_endline "runtime cases: all passed"

@@ -3,4 +3,10 @@ layer qppm
 program FormalRV/Audit/CainXu2026/CainXu2026.qppm
 inputs FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs
 services CainXu2026.qppm.services
-bound 1 ns
+paper cainxu
+source FormalRV/Audit/CainXu2026/CainXu2026.prog
+timed qclaPieceAddC
+timed relocAdder
+timed decodedQROMSegCoh
+timed powerProduct
+bound 48961213035000000 ns

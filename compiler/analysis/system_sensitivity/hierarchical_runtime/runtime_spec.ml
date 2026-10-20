@@ -9,9 +9,21 @@
      services <services path, relative to this file>
      bound <exact ns> ns
 
+   and how the stage is planned, which is the paper's and never in the tool:
+
+     paper <id>                    the paper's name in reports (default: its Audit folder)
+     source <source .prog path>    the source program whose Toffolis every layer must cover
+                                   (required for prog and qec stages)
+     timed <macro> [<service>]     a source macro run as one unit at every layer; at the prog
+                                   layer its Toffolis take <service> (required there)
+     reserve <table>               an input table whose every entry is reserved both ways
+     specialize <file>             `--specialize name=value` options that fix inputs
+
    Its meaning (Lean: FormalRV.Resource.Runtime.longestPath) is that the
    longest path of the stage's dependency graph at the inputs, every primitive
-   priced by the services, times the tick, is at most the bound.
+   priced by the services, times the tick, is at most the bound. The planning
+   lines change how the stage is cut into units, never its graph (a unit may
+   be any part of the program; Lean: depsOK_append_frontier).
 
    A `.services` file states the layer's assumptions, never computed from the
    bound: the running time of each primitive.
@@ -35,6 +47,9 @@ type layer = Prog | Qppm | Qec
 type spec = {
   rlabel : string; layer : layer; program : string; inputs : string;
   services_path : string; bound_ns : Q.t;
+  paper : string option; source : string option;
+  timed : (string * string option) list;  (* macro, the prog layer's service *)
+  reserve : string list; specialize : string list;
 }
 
 let lines text =
@@ -88,9 +103,21 @@ let parse_spec text =
     | [ _ ] -> fail "%s takes one value" key
     | _ -> fail "duplicate %s" key in
   List.iter (fun l -> match words l with
-    | k :: _ when List.mem k [ "runtime"; "layer"; "program"; "inputs"; "services"; "bound" ] -> ()
+    | k :: _ when List.mem k [ "runtime"; "layer"; "program"; "inputs"; "services"; "bound";
+        "paper"; "source"; "timed"; "reserve"; "specialize" ] -> ()
     | k :: _ -> fail "unknown runtime-spec line: %s" k
     | [] -> ()) (lines text);
+  let optional key = match get key with
+    | [] -> None | [ [ v ] ] -> Some v | [ _ ] -> fail "%s takes one value" key | _ -> fail "duplicate %s" key in
+  let each key = List.map (function [ v ] -> v | _ -> fail "%s takes one value" key) (get key) in
+  let timed = List.map (function
+    | [ m ] -> m, None
+    | [ m; service ] -> m, Some service
+    | _ -> fail "timed takes a macro and an optional service") (get "timed") in
+  let rec duplicate = function a :: rest -> List.mem a rest || duplicate rest | [] -> false in
+  if duplicate (List.map fst timed) then fail "a macro is timed twice";
+  let reserve = each "reserve" in
+  if duplicate reserve then fail "a table is reserved twice";
   let layer = match one "layer" with
     | "prog" -> Prog | "qppm" -> Qppm | "qec" -> Qec
     | l -> fail "unknown layer %s" l in
@@ -98,7 +125,8 @@ let parse_spec text =
     | [ v ] -> exact_ns "bound" v
     | [] -> fail "missing bound" | _ -> fail "duplicate bound" in
   { rlabel = one "runtime"; layer; program = one "program"; inputs = one "inputs";
-    services_path = one "services"; bound_ns }
+    services_path = one "services"; bound_ns;
+    paper = optional "paper"; source = optional "source"; timed; reserve; specialize = each "specialize" }
 
 let ticks (s : services) what ns =
   let t = Q.div ns s.tick_ns in
