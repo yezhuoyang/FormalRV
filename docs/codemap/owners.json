@@ -187,5 +187,12 @@
   "rule": "in flight: do not move, rename or delete",
   "paths": "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog, FormalRV/Audit/GidneyEkera2021/{README.md,Resource/README.md}, FormalRV/Audit/GidneyEkera2021/Semantic/Compilation/StochasticSuccess.lean, FormalRV/Audit/GidneyEkera2021/Resource/{Sensitivity,Tools/gap_study}/**, FormalRV/Audit/GidneyEkera2021/Resource/Reports/{GapStudy_2026_10_08,PaperPoint,SENSITIVITY_2026_10_15.md}/**, scripts/regenerate_paper_listings.py (the GE2021 entry)",
   "since": "2026-10-15"
+ },
+ {
+  "session": "two-more-papers (claude, branch audit/two-more-papers, 2026-10-19)",
+  "lane": "a saved compiler patch not installed: summable step clocks in sysc_schedule.ml and C6's monotone residues in sysc_keep.ml (superseded for the paper points by the VM's prefix-sum tables; kept for a later decision)",
+  "rule": "do not delete without asking",
+  "paths": "compiler/_scratch/summable-clocks-20261019/**",
+  "since": "2026-10-19"
  }
 ]
