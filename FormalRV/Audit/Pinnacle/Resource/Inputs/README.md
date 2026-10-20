@@ -31,6 +31,13 @@ dune exec analysis/system_sensitivity/export_pinnacle_codes.exe -- --sparse-prov
 dune exec analysis/system_sensitivity/pinnacle_code_cases.exe -- --providers
 ```
 
+## Assumed point and machine
+
+By user decision of 19 October 2026, values the paper does not fix are chosen by us and kept in
+[`Assumed/`](Assumed/README.md): the parameter point (s = 2, m = 2048, ell = 20, D = 32, P = 29,960)
+and an assumed 1e-4 machine, each value classified as public, derived or chosen. Results at that
+point are not the paper's published entry.
+
 ## Memory and processing family assignment
 
 [PinnacleGB254.layout](PinnacleGB254.layout) is an authored input to the existing
