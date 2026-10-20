@@ -426,6 +426,7 @@ type result = {
   precondition_separations : (string * int) list;
   synthesis_sites : int;
   scoped_synthesis : bool;
+  data_axis_synthesis : bool;
   ccz_synthesis : bool;
   ccz_sites : int;
   jones_sites : int;
@@ -433,7 +434,7 @@ type result = {
   source_expansion : (Map_inline.entry_plan * Map_inline.report) option;
 }
 
-let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=false)
+let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(data_axis_synthesis=false) ?(ccz_synthesis=false)
     ?(jones_synthesis=false) source =
   let diagonal,ccz_sites=Compile_profile.stage "PSSPC.delegate_ccz" (fun () ->
     if ccz_synthesis then delegate_ccz source else source,0) in
@@ -479,10 +480,13 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=fals
       (Option.fold ~none:Qppm_call_scope.Names.empty ~some:Qppm_call_scope.callees prog_body) gadgets in
   let helpers=List.filter (fun g -> Qppm_call_scope.Names.mem g.gname calls)
     (delegation.helpers () @ ccz_helpers ()) in
+  (* `data_axis_synthesis`: a symbolic rotation request stays on its source data axis, for the
+     compiler's own word walk (`--opt synth-rotations`), with no private kickback ancilla *)
   let transformed,synthesis_sites=Compile_profile.stage "PSSPC.delegate_synthesis" (fun () ->
-    delegate_synthesis ~scoped_synthesis {source with gadgets=gadgets@helpers;prog_body}) in
+    let kept={source with gadgets=gadgets@helpers;prog_body} in
+    if data_axis_synthesis then kept,0 else delegate_synthesis ~scoped_synthesis kept) in
   {source;transformed;frame_report= !report;cumulative_frame_report= !cumulative;
-   frame_passes=List.rev !passes;synthesis_sites;scoped_synthesis;ccz_synthesis;ccz_sites;
+   frame_passes=List.rev !passes;synthesis_sites;scoped_synthesis;data_axis_synthesis;ccz_synthesis;ccz_sites;
    jones_sites= !jones_sites;
    boundaries_by_body=List.rev !boundaries;
    remaining=List.rev !remaining;delegated_sites=delegation.delegated_sites;source_expansion=None;
@@ -530,7 +534,7 @@ let outlined_preconditions canonical_text source_lines outlines =
    parser. Only the generated bodies are transformed; authored source is never
    rewritten. Outlined source helpers retain their original full contracts;
    external synthesis helpers retain the separate unspecified-contract boundary. *)
-let compile ?(scoped_synthesis=false) ?(ccz_synthesis=false) ?(expand_qrom=false) source_path =
+let compile ?(scoped_synthesis=false) ?(data_axis_synthesis=false) ?(ccz_synthesis=false) ?(expand_qrom=false) source_path =
   let expanded=Progc.load_prog source_path in
   let generated=Progc.compile_unit source_path in
   let file=Progc.elaborate (Prog.parse_file expanded) in
@@ -574,7 +578,7 @@ let compile ?(scoped_synthesis=false) ?(ccz_synthesis=false) ?(expand_qrom=false
   (* assemble carries the named source entry's full specification under
      "program". Reuse that emitted carrier; never borrow an inlined callee's
      preconditions as new entry assumptions. *)
-  let result=transform ~scoped_synthesis ~ccz_synthesis ~preconditions source in
+  let result=transform ~scoped_synthesis ~data_axis_synthesis ~ccz_synthesis ~preconditions source in
   let result={result with source_expansion} in
   let gadgets=List.map (fun g -> Progc.{qname=g.gname;qparams=g.gparams;qbody=g.gbody})
     result.transformed.gadgets in
@@ -638,6 +642,7 @@ let report_json r =
     "delegated_static_T_sites",`Int r.delegated_sites;
     "delegated_static_symbolic_rotation_sites",`Int r.synthesis_sites;
     "scoped_certified_synthesis",`Bool r.scoped_synthesis;
+    "data_axis_synthesis",`Bool r.data_axis_synthesis;
     "external_ccz_four_t_synthesis",`Bool r.ccz_synthesis;
     "delegated_static_CCZ_sites",`Int r.ccz_sites;
     "external_ccz_boundary",`String
@@ -649,6 +654,7 @@ let report_json r =
     "symbolic_synthesis_resource_contract",`String
       (if r.scoped_synthesis then
         "each parity branch executes the certified policy in one ordered symbolic word loop on the same private ancilla; primitive resources replace opaque service estimates, and existing counters conservatively add alternative items/branches; depths 0 and >32 truncate exactly as the existing policy, whose source synthesis/truncation error budget remains an obligation"
+       else if r.data_axis_synthesis then "each symbolic rotation request stays on its source data axis with its exponent, magic demand and local ancilla/record endpoints; the compiler's synth-rotations pass walks the certified word there"
        else "each exclusive parity branch retains the original exponent, magic demand and local ancilla/record endpoints; the existing counter conservatively adds both branches; no concrete synthesis word or service is supplied");
     "declared_precondition_separations",named r.precondition_separations;
     "frame_pass_policy",`String

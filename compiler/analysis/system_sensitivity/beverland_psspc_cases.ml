@@ -447,6 +447,24 @@ let () =
     let lowered=Qec_lowering.compile (Code.of_name "surface" 3) translated in
     check "guarded repeated helpers lower with private scratch records" (lowered.refusals=[])
   ) [2;3;4;9]) [false;true];
+  (* `--data-axis-synthesis`: the request stays on its source data axis for the compiler's own
+     word walk (`prepare_qec --opt synth-rotations`), with no private kickback helper *)
+  let data_request=PpmRot {pneg=false;paxis=[factor Z 0];pexp=Lit 4;
+    pmagic=Lit 17;anc_lo=Lit 0;anc_hi=Lit 2;c_lo=Lit 0;c_hi=Lit 4} in
+  let data_source={empty_file with prog_qubits=Some(Lit 1);prog_bits=Some(Lit 0);
+    prog_body=Some data_request} in
+  let rec data_rot = function
+    | PpmRot r -> r.paxis<>[] && List.for_all (fun f -> f.reg=Q) r.paxis
+    | App(a,b) -> data_rot a || data_rot b
+    | _ -> false in
+  let kept=Beverland_psspc.transform ~data_axis_synthesis:true data_source in
+  check "data-axis synthesis keeps the request on its data axis"
+    (kept.Beverland_psspc.synthesis_sites=0 && kept.transformed.gadgets=[]
+     && Option.fold ~none:false ~some:data_rot kept.transformed.prog_body);
+  let delegated=Beverland_psspc.transform data_source in
+  check "default synthesis still delegates the request to a kickback helper"
+    (delegated.Beverland_psspc.synthesis_sites=1
+     && not (Option.fold ~none:false ~some:data_rot delegated.transformed.prog_body));
   (* Actual P6 requests use zero-based service bands. These are service-local
      physical/record demands, not addresses in the helper's Anc/M namespace.
      Inspect emitted intervals, including the live parity record. *)
