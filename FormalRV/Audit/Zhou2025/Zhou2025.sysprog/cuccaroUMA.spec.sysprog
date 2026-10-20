@@ -1,0 +1,3 @@
+spec cuccaroUMA:
+  resource { qubits: 37902 total, runtime: 51634040 ns, service_window: 0 .. 51634040 ns, gates: 17421 total, factories: 1 total, decoders: 10 total, classical_data_bandwidth: 16764 bits/us, qubit_routing_bandwidth: 2187 qubits/us, ancilla_bandwidth: 4242 qubits/us }
+

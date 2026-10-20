@@ -1,0 +1,54 @@
+gadget cuccaroUMA[LogicData: ctrl + 1, c: 12376, ancilla: 12376](a, b, cin, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[ctrl + 1] LogicData, Surface[cm*3 + (cm*(1 + ((bits + cm)*6 + (bits + cm)*6) + 1) + (bits + cm)*(1 + ((bits + cm)*6 + (bits + cm)*6) + 1)) + ((bits + cm)*6 + (bits + cm)*6) + ((bits + gSep - 1)/gSep - 1)*(cm*3 + ((cm + gSep*(bits + gSep - 1 - 1))*6 + (cm + gSep*(bits + gSep - 1 - 1))*6)) + (cm*3 + (cm*(1 + ((bits + cm)*6 + (bits + cm)*6) + 1) + (bits + cm)*(1 + ((bits + cm)*6 + (bits + cm)*6) + 1)) + ((bits + cm)*6 + (bits + cm)*6) + ((bits + gSep - 1)/gSep - 1)*(cm*3 + ((cm + gSep*(bits + gSep - 1 - 1))*6 + (cm + gSep*(bits + gSep - 1 - 1))*6))) + numMults*(((1 - (1 - (ehL + nA - wExp)))*wExp + (1 - (1 - (1 - (ehL + nA - (numMults - 1)*wExp - wExp))))*(ehL + nA))*3 + ((bits + gSep - 1 - 1)*((pieceLen - gSep + 1)*6 + (pieceLen - gSep + 1)*6) + numWinMul*(3 + (1 - (1 - (wExp + wMul)))*((2^(wExp + wMul - 1 + 1) - 1)*4) + (1 - (1 - (wExp + wMul)))*((2^(wExp + wMul - 1 + 1) - 1)*4) + 1 + (bits + gSep - 1)*(pieceLen*6 + pieceLen*6) + (((wExp + wMul)/2 - 1)*((2^((wExp + wMul)/2 - 1) - 1)*3) + (wExp + wMul - 1)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*3) + W*4)) + (bits + gSep - 1 - 1)*((pieceLen - gSep + 1)*6 + (pieceLen - gSep + 1)*6) + ((bits + gSep - 1 - 1)*((pieceLen - gSep + 1)*6 + (pieceLen - gSep + 1)*6) + numWinMul*(3 + (1 - (1 - (wExp + wMul)))*((2^(wExp + wMul - 1 + 1) - 1)*4) + (1 - (1 - (wExp + wMul)))*((2^(wExp + wMul - 1 + 1) - 1)*4) + 1 + (bits + gSep - 1)*(pieceLen*6 + pieceLen*6) + (((wExp + wMul)/2 - 1)*((2^((wExp + wMul)/2 - 1) - 1)*3) + (wExp + wMul - 1)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*3) + W*4)) + (bits + gSep - 1 - 1)*((pieceLen - gSep + 1)*6 + (pieceLen - gSep + 1)*6))))] LogicalAncilla):
+  requires a ≠ b ∧ a ≠ cin ∧ b ≠ cin ∧ a < dim ∧ b < dim ∧ cin < dim
+  alloc LogicalAncilla[0,3)
+  1 magic |CCZ> -> LogicalAncilla[0,3)
+  transversal CX LogicData[rv_database + a] LogicalAncilla[0]
+  extract LogicData[rv_database + a][0] rounds=1 using ancilla[0,728) -> syndrome[0,728)
+  decode rounds=1 syndrome[0,728)
+  transversal CX LogicData[rv_database + b] LogicalAncilla[1]
+  extract LogicData[rv_database + b][0] rounds=1 using ancilla[728,1456) -> syndrome[728,1456)
+  decode rounds=1 syndrome[728,1456)
+  transversal XCX LogicData[rv_database + cin] LogicalAncilla[2]
+  extract LogicData[rv_database + cin][0] rounds=3 using ancilla[1456,3640) -> syndrome[1456,3640)
+  decode rounds=3 syndrome[1456,3640)
+  measure Z[LogicalAncilla[0][0]] -> c[0,27)
+  decode rounds=1 c[0,27)
+  measure Z[LogicalAncilla[1][0]] -> c[27,54)
+  decode rounds=1 c[27,54)
+  measure Z[LogicalAncilla[2][0]] -> c[54,81)
+  decode rounds=1 c[54,81)
+  when c[0,27):
+    transversal CX LogicData[rv_database + b] LogicData[rv_database + cin]
+    extract LogicData[rv_database + b][0] rounds=1 using ancilla[8008,8736) -> syndrome[8008,8736)
+    extract LogicData[rv_database + cin][0] rounds=1 using ancilla[8736,9464) -> syndrome[8736,9464)
+    decode rounds=1 syndrome[8008,8736)
+    decode rounds=1 syndrome[8736,9464)
+  when c[27,54):
+    transversal CX LogicData[rv_database + a] LogicData[rv_database + cin]
+    extract LogicData[rv_database + a][0] rounds=1 using ancilla[6552,7280) -> syndrome[6552,7280)
+    extract LogicData[rv_database + cin][0] rounds=1 using ancilla[7280,8008) -> syndrome[7280,8008)
+    decode rounds=1 syndrome[6552,7280)
+    decode rounds=1 syndrome[7280,8008)
+  when c[54,81):
+    transversal CZ LogicData[rv_database + a] LogicData[rv_database + b]
+    extract LogicData[rv_database + a][0] rounds=1 using ancilla[3640,4368) -> syndrome[3640,4368)
+    extract LogicData[rv_database + b][0] rounds=3 using ancilla[4368,6552) -> syndrome[4368,6552)
+    decode rounds=1 syndrome[3640,4368)
+    decode rounds=3 syndrome[4368,6552)
+  when c[0,27):
+    frame on c[27,54) X[LogicData[rv_database + cin][0]]
+  when c[0,27):
+    frame on c[54,81) Z[LogicData[rv_database + b][0]]
+  when c[27,54):
+    frame on c[54,81) Z[LogicData[rv_database + a][0]]
+  transversal CX LogicData[rv_database + cin] LogicData[rv_database + a]
+  extract LogicData[rv_database + cin][0] rounds=1 using ancilla[9464,10192) -> syndrome[9464,10192)
+  extract LogicData[rv_database + a][0] rounds=1 using ancilla[10192,10920) -> syndrome[10192,10920)
+  decode rounds=1 syndrome[9464,10192)
+  decode rounds=1 syndrome[10192,10920)
+  transversal CX LogicData[rv_database + a] LogicData[rv_database + b]
+  extract LogicData[rv_database + a][0] rounds=1 using ancilla[10920,11648) -> syndrome[10920,11648)
+  extract LogicData[rv_database + b][0] rounds=1 using ancilla[11648,12376) -> syndrome[11648,12376)
+  decode rounds=1 syndrome[10920,11648)
+  decode rounds=1 syndrome[11648,12376)
+

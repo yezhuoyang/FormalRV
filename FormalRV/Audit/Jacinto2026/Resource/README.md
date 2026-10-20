@@ -15,9 +15,10 @@ evaluated as exactly 0. Computed correctly, the optimum moves to distance 37 wit
 of 91,501 qubits and about 22.5 days; the published point fails with probability 0.27 and takes
 27.9 days in expectation. The logical program is representable: it is authored with existing adder
 code, checked on small registers on every measurement branch, and lowered for the monolithic
-processor down to a timed system listing. The resource VM admits that listing at a small point;
-at the paper's point it refuses a loop form it cannot summarise, so no paper-scale VM figure exists. The
-network layer has no FormalRV representation.
+processor down to a timed system listing. The resource VM admits that listing at a small point and
+at the paper's monolithic point: 22,786,922 qubits at peak and 32.7 days, against the monolithic
+column's 32,040,090 qubits and 20 d 9 h (not attributed). The network layer has no FormalRV
+representation.
 
 ## Findings
 
@@ -35,7 +36,7 @@ network layer has no FormalRV representation.
 
 | Layer | Status |
 |---|---|
-| System listing and VM | No paper-scale verdict. With the opt-in `exact-quotients` rule the staged system compiler accepts the source at both points. At a small point the VM admits the listing. With the coset constants as table inputs and the opt-in `table-slots` option the coset rounds no longer bound the walk. At the monolithic point ([PaperPoint](Reports/PaperPoint/), listing [Jacinto2026.sysprog](../Jacinto2026.sysprog/sources)) the VM refuses `jcUnlookup`'s unary iteration at full width (`ERROR NONUNIFORM_LOOP`: a power of a loop index it neither summarises nor splits). Measured with a scratch VM that splits it: the exponent-window loop is next, because each window's readout reads rotation-synthesis tables at window-dependent indices; GE2021's readout form, which `distance-loops` cuts, would avoid that. [Validation.md](Reports/Validation.md#system-listing-and-vm-verdict) has the checks passed and the measurements. |
+| System listing and VM | The verdict is for the monolithic column only: at that point ([PaperPoint](Reports/PaperPoint/), listing [Jacinto2026.sysprog](../Jacinto2026.sysprog/sources)) the VM admits the listing, `RESOURCE_VALIDATED`, peak 22,786,922 qubits and 32.7 days, against the column's 32,040,090 qubits and 20 d 9 h. The difference is not attributed: the VM schedules the compiled program on the machine's operation times, the paper costs Toffolis and CNOTs serially (App. I–J), and the qubit counts are made of different parts. The listing needs the opt-in `exact-quotients` and `table-slots` options; the VM's verdict needed the step-loop rules X7-X15 and the prefix-sum tables (Proto F7) of `docs/design/DECLARED_TRIP_CLOCKS.md`. [Validation.md](Reports/Validation.md#system-listing-and-vm-verdict) has the checks passed and the measurements. |
 | Network | Processor partition, per-link Bell-pair service at `2d` pairs per seam per round, Bell noise, and surgery across seams (the paper's teleported stabiliser measurement) have no `.qec`, `.sysprog` or VM operation. No distributed listing is produced, and no monolithic result is presented as a distributed one. |
 | Error model | All logical error rates come from memory experiments; the paper omits time-like and lattice-surgery errors itself. Neither the fit nor the decoder is checked. |
 | Monolithic machine services | The paper fixes the qubit count, distance, cycle time, reaction time and factory; the VM also needs decoders, bandwidths and gate parallelism, which the paper does not model. They are declared non-binding ([Inputs/README.md](Inputs/README.md)). |
@@ -51,6 +52,6 @@ network layer has no FormalRV representation.
 | `compiler/analysis/system_sensitivity/{jacinto_model,export_jacinto,jacinto_cases}.ml` | OCaml replay of the authors' cost model, author and stable arithmetic; the exporter writes [Reports/AuthorModel.json](Reports/AuthorModel.json), the test pins its numbers |
 | `compiler/analysis/system_sensitivity/jacinto_source_cases.ml` | Sparse-statevector regression of the parsed gadgets on every measurement branch at small widths, with negative controls |
 | [Inputs/](Inputs/README.md) | The monolithic machine and parameter point |
-| [Reports/PaperPoint/](Reports/PaperPoint/) | The monolithic point: references to its machine, inputs and listing, the compile report, and the VM's verdict `ERROR NONUNIFORM_LOOP` (`point_folder verify --paper --recorded "ERROR NONUNIFORM_LOOP"`) |
+| [Reports/PaperPoint/](Reports/PaperPoint/) | The monolithic point: references to its machine, inputs and listing, the compile report, and the VM's verdict `RESOURCE_VALIDATED` (`point_folder verify --paper`) |
 | [Sensitivity/](Sensitivity/README.md) | The index of the machine points: the paper point's recorded verdict; no sweep |
 | [Reports/Validation.md](Reports/Validation.md) | Commands run and their results |

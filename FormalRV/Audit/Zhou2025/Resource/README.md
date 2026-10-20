@@ -11,8 +11,11 @@ paper's stated inputs, and which can a FormalRV program reproduce?
 and its Toffoli count is **6,902,206,416**: 2.3 times the paper's stated 3 × 10⁹ CCZ. Under every
 counting convention we checked, the CCZ count exceeds 3 × 10⁹, and the paper's per-CCZ error target,
 derived from 3 × 10⁹, then misses its own 5% budget. The runtime arithmetic reproduces; the lookup
-time and the 19 M footprint do not follow from stated inputs. The transversal physical layer is
-outside FormalRV's languages, so no schedule or VM verdict is claimed.
+time and the 19 M footprint do not follow from stated inputs. Compiled with transversal logical
+gates (a `.qec` primitive) to a timed listing at Table II's point, the program is admitted by the
+resource VM: 18,214,128 qubits at peak, close to the paper's 19 M atoms, and 3,770 days, not
+5.6 (finding Z8). Movement is the `route` system call at a constant latency; the factories, the
+decoding and the error model are assumptions.
 
 ## Findings
 
@@ -24,14 +27,15 @@ outside FormalRV's languages, so no schedule or VM verdict is claimed.
 | Z4 | **Table II's runway separation does not divide 2048.** `r_sep = 96` gives 22 pieces, the top one with 32 bits. Gidney–Ekerå's estimator skips any separation that does not divide n, and GE2021's runway-coset correctness theorem (`mult_coset`, hypothesis `hwrap`: the top piece holds at least `r_pad + 1` bits of N) does not apply. The paper does not say how the remainder is handled. | [Semantic guide](../Semantic/README.md); `FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Runway/RwError.lean` |
 | Z5 | **Eq. (6) is misprinted.** Its denominator `log²((αx + 1)Λ)` has no interior minimum in `x`; `log²(Λ/(αx + 1))`, which follows from Eq. (4), gives an optimum of 0.20, 0.32 and 0.43 SE rounds per CNOT at α = 1/6, 1/3, 1/2, consistent with Fig. 6(b). | [AuthorModel.json](Reports/AuthorModel.json) (`eq6_optimum`) |
 | Z6 | **The GE2021 baseline is not reproduced.** Gidney–Ekerå's estimator at a 900 µs cycle gives 19.2 M qubits and 189 days per attempt (274 with retries) at a 9 ms reaction time, and 50.9 M and 70 days (103) at 1 ms. Fig. 2 shows about 20 M / 300 days and 64 M / 83 days. The "≈ 50×" speedup matches only the with-retries reading. | [Validation receipts](Reports/Validation.md) (the repository's copy of the estimator, run as recorded there) |
+| Z8 | **The compiled schedule takes 3,770 days.** The listing at Table II's point, on the machine of [Inputs](Inputs/README.md), is `RESOURCE_VALIDATED` with peak 18,214,128 qubits and runtime 325,716,867,977,191,120 ns. Per Toffoli of the source count (Z1) that is 47 ms, against the paper's 1 ms reaction-limited Toffoli; the machine's CCZ factory latency, an assumption (34 ms), is of that order. The gap is not attributed further, and a slower compiled schedule is not a lower bound on the paper's best schedule. | [PaperPoint](Reports/PaperPoint/), [Validation.md](Reports/Validation.md#system-listing-and-vm-verdict) |
 | Z7 | **The 19 M footprint is not derivable.** The paper gives no qubit formula; its Fig. 12(a) phase totals read about 17.9 M. Movement times reproduce Eq. (1): a patch-width move is 485 µs ("≈ 500 µs"). | [AuthorModel.json](Reports/AuthorModel.json) (`movement`) |
 
 ## What is not checked, and why
 
 | Layer | Status |
 |---|---|
-| Transversal logical gates | The paper's CNOT, H and S are transversal between interleaved patches, followed by one SE round. FormalRV lowers logical operations to Pauli-product measurements and implements them by lattice surgery; there is no transversal-gate operation in `.qppm`, `.qec` or `.sysprog`. A lattice-surgery `.qec` would be a different architecture and is not produced under this paper's name. |
-| Timing | One SE round per gate (≈ 400 µs of movement-limited gates plus 500 µs pipelined measurement), storage SE every 8 ms and the 1 ms reaction time have no machine model here; the VM derives a cycle from operations and has no movement primitive. |
+| Transversal logical gates | Transversal CX, CZ and XCX (CX conjugated by the rotated surface code's H̄, with its layout tracked) are a `.qec` primitive ([docs/design/TRANSVERSAL_GATES.md](../../../docs/design/TRANSVERSAL_GATES.md)); the encoded stage uses them for every two-block gate but five merges: two fan-outs by lattice surgery (the paper's GHZ copies are not implemented) and one Y⊗Z item. The transversal S (a mid-round fold) is not implemented. |
+| Timing | The machine's operation times are the paper's where stated ([Inputs](Inputs/README.md)); the syndrome rounds come from the compiler's lowering, not from the paper's one SE round per gate; storage SE every 8 ms and the paper's pipelined measurement are not modelled. Movement is the `route` system call at a constant 500 µs. |
 | Decoding | Correlated decoding across transversal gates, its decoding volume and the error model of Eq. (4) are assumptions of the paper; neither the decoder nor the fit is checked. |
 | Factories | 8T→CCZ on the [[8,3,2]] code with cultivated inputs, up to 192 instances: footprint, latency and acceptance are partly unstated (Sec. 3.6). |
 | Physical footprint | 19 M atoms is a figure-level result; no formula to replay. |
@@ -44,4 +48,7 @@ outside FormalRV's languages, so no schedule or VM verdict is claimed.
 | [Logical/ToffoliCount.lean](Logical/ToffoliCount.lean) | The parsed driver priced for every parameter point by GE2021's existing gadget lemmas, and its Toffoli field at Table II's point |
 | [Logical/PaperModel.lean](Logical/PaperModel.lean) | Rational arithmetic on the paper's stated values and Gidney–Ekerå's formulas |
 | `compiler/analysis/system_sensitivity/{zhou_model,export_zhou,zhou_cases}.ml` | OCaml replay of the stated arithmetic; the exporter writes [Reports/AuthorModel.json](Reports/AuthorModel.json), the test pins its numbers |
+| [Inputs/](Inputs/README.md) | The machine and parameter point of Table II |
+| [Reports/PaperPoint/](Reports/PaperPoint/) | The paper's point: references to its machine, inputs and listing, the compile report, and the VM's verdict `RESOURCE_VALIDATED` (`point_folder verify --paper`) |
+| [Sensitivity/](Sensitivity/README.md) | The index of the machine points: the paper point's recorded verdict; no sweep |
 | [Reports/Validation.md](Reports/Validation.md) | Commands run and their results |

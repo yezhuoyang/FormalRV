@@ -5,8 +5,10 @@ targets the RSA-2048 point of [Resource analysis of low-overhead transversal arc
 reconfigurable atom arrays, arXiv:2505.15907v1](https://arxiv.org/abs/2505.15907): the Gidney–Ekerå
 windowed arithmetic at the paper's Table II parameters (`w_exp = 3`, `w_mul = 4`, `r_sep = 96`,
 `r_pad = 43`, distance 27), executed with transversal gates, one syndrome round per gate and atom
-movement. It is an incomplete audit: the logical program is authored, compiled and counted; the
-paper's physical layer has no FormalRV representation.
+movement. It is an incomplete audit: the logical program is authored, counted and compiled, with
+transversal logical gates, down to a timed system listing at the paper's point, which the resource
+VM admits (18.2 million qubits at peak, 3,770 days); atom movement is the `route` system call at a
+constant latency, and the factories, the decoding and the error model are assumptions.
 
 [Resource findings and gaps](Resource/README.md) · [Semantic bindings](Semantic/README.md) · [All paper audits](../README.md)
 
@@ -19,7 +21,9 @@ paper's physical layer has no FormalRV representation.
 | Logical Toffoli count | Lean, on the parsed source: **6,902,206,416 Toffolis** at the Table II point with the Ekerå–Håstad exponent length 3029. The paper states **3 × 10⁹ CCZ** (Sec. 3.6). |
 | Paper's own accounting | Lean and a replay script: the paper's 1.07 × 10⁶ lookup-additions with only the adder's two Toffolis per bit already need 4.38 × 10⁹; Gidney–Ekerå's printed formulas give 5.37 × 10⁹ and their estimator 6.60 × 10⁹. At the stated per-CCZ error 1.6 × 10⁻¹¹ every one of these exceeds the 5% budget the target was chosen for. |
 | Runtime model | Replayed: 1.07 × 10⁶ × (0.17 + 0.28) s = 5.57 days; the 0.28 s addition is one reaction-limited 277-Toffoli runway piece; the 0.17 s lookup is not derivable from the paper. |
-| Encoded and physical layers | **Not representable.** Transversal CNOT/H/S between patches, one syndrome round per gate with correlated decoding, and timed atom movement are not FormalRV operations. No `.qec`, `.sysprog` or VM verdict exists, and none is substituted by lattice surgery. |
+| Encoded stage | [Zhou2025.qec](Zhou2025.qec/sources): the surface code at `d = 27` with transversal logical gates, a `.qec` primitive ([docs/design/TRANSVERSAL_GATES.md](../../../docs/design/TRANSVERSAL_GATES.md)): 39 transversal CX, 10 CZ and 6 XCX statements. Five lattice-surgery merges remain: two fan-outs (a Z⊗Z merge and a multi-target X merge each, in the masked constant preparation `cPrepMasked` and in the lookup's table write `unaryQROMSegCoh`) and one Y⊗Z item in a synthesized rotation (`synthItemZ21`); the paper's GHZ fan-out and its transversal S are not implemented. |
+| System listing and VM | [Zhou2025.sysprog](Zhou2025.sysprog/sources) at Table II's point ([Inputs](Resource/Inputs/README.md)): **`RESOURCE_VALIDATED`**, peak **18,214,128** qubits, runtime **325,716,867,977,191,120 ns (3,770 days)**, against the paper's 19 M atoms and 5.6 days. Per Toffoli of the source count that is 47 ms; the machine's CCZ factory latency (an assumption) is 34 ms. The difference is not attributed further ([Validation.md](Resource/Reports/Validation.md#system-listing-and-vm-verdict)). |
+| Physical layer | Atom movement is the `route` system call at a constant 500 µs (owner decision 2026-10-18); correlated decoding, the paper's error model and the factory internals are not checked. |
 
 The authored source keeps every parameter the paper fixes and makes the open ones explicit. The
 paper names the Ekerå–Håstad variant but not its exponent length; the source and the count use 3029
@@ -42,6 +46,9 @@ and, from `compiler/`:
 dune exec analysis/system_sensitivity/zhou_cases.bc
 dune exec analysis/system_sensitivity/export_zhou.exe -- ../FormalRV/Audit/Zhou2025/Resource/Reports/AuthorModel.json
 ```
+
+The encoded stage, the system listing and the VM's verdict are reproduced by the commands in
+[Validation.md](Resource/Reports/Validation.md#system-listing-and-vm-verdict).
 
 The first command checks that the stored logical stage is the compilation of the source; the second
 builds the Lean bindings, the source Toffoli count and the paper-model certificate. The OCaml test

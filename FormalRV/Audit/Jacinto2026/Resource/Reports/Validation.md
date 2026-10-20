@@ -15,7 +15,7 @@ point (see the end of this file); the network layer is not representable.
 | `dune exec analysis/system_sensitivity/jacinto_source_cases.exe` (from `compiler/`) | `49776 branch checks pass; 4 negative controls fail as they must`: the adder on all 256 inputs × 16 branches; lookup–add–unlookup steps for 2-bit (`hq` = 2, 1) and 3-bit (`hq` = 3, 2) multiplicand windows, 8 random branches per input; the coset initialiser's state on 400 branches per input. Controls: the carry tail removed, the unlookup's record-parity CZ leaves removed, the coset comparator removed, one bit of the coset table `KC` flipped. The coset constants are given to it by value (`KC`, `KCbar`). |
 | `dune exec analysis/system_sensitivity/jacinto_cases.bc` | `jacinto_cases: all checks pass` (published layouts, author and stable arithmetic, the underflow). |
 | `export_jacinto.exe ../FormalRV/Audit/Jacinto2026/Resource/Reports/AuthorModel.json` | Regenerates `AuthorModel.json` byte for byte. |
-| `point_folder verify FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint --root . --paper --recorded "ERROR NONUNIFORM_LOOP" --rerun VM` | PASS at level 3 (3 min): the stored files are consistent, the VM binary reports the tree's source hashes, and re-run on the stored listing it prints the stored verdict ([below](#system-listing-and-vm-verdict)). |
+| `point_folder verify FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint --root . --paper` | PASS (2026-10-19): the stored files are consistent and the verdict, `RESOURCE_VALIDATED`, comes from the tree's VM sources ([below](#system-listing-and-vm-verdict)). |
 | `python scripts/check_audit_layout.py` | PASS. The checker judges only the folders in its `PAPERS` list; with `Zhou2025` and `Jacinto2026` added for the run it reported PASS for 6 folders with no errors, the paper point included (62 stored verdicts consistent; the recorded verdict is read from [Sensitivity/README.md](../Sensitivity/README.md)). The list is not extended in the repository: the owner rule of 2026-10-11 forbids extending a Python checker, and an OCaml port is the route for new folders. |
 
 ## Source counts
@@ -79,33 +79,27 @@ paper's `t_c = 1 µs` from the chosen operation times ([Inputs](../Inputs/README
 check of the pipeline on the paper's program, not a resource result for the paper.
 
 **Monolithic point** ([Inputs](../Inputs/README.md): `n = 2048`, `c_pad = 28`, `w_e = w_m = 5`,
-32,040,090 qubits, 2 factories). The compile passes every check in 19 minutes; the listing is
-12,662,957 bytes (61,601 lines, md5 `2f3f195b908466cc5f59d522cbc06264`), stored as
-[Jacinto2026.sysprog](../../Jacinto2026.sysprog/sources) with its point in [PaperPoint](PaperPoint/).
-The program contract the compiler derives, a claim the VM is there to check, is 25,296,124 qubits
-and 2,822,755,148,309,546 ns (32.7 days; the paper's monolithic column states 20 d 9 h). The
-compiler leaves 9 ancilla separations (C5; 8,168 proved) and 9,026 overlapping loops (C6) to the
-VM, which decides exclusive use.
+32,040,090 qubits, 2 factories). With the compiler of 2026-10-18 (the depth form of
+`distance-loops` cuts two of the readout's rotation loops where their walks are empty) the listing is
+12,774,925 bytes (61,609 lines, md5 `997db52a14004fb8783d57136faa7791`), stored as
+[Jacinto2026.sysprog](../../Jacinto2026.sysprog/sources) with its point in [PaperPoint](PaperPoint/);
+the committed compiler reproduces it byte for byte from the stored `.qec`. The program contract the
+compiler derives, a claim the VM is there to check, is 25,296,124 qubits and
+2,822,755,148,309,546 ns (32.7 days; the paper's monolithic column states 20 d 9 h).
 
-The VM stops with **`ERROR NONUNIFORM_LOOP`** at listing line 52,503, in `jcUnlookup`: "symbolic
-operator ^ has no closed form here" (162 cpu seconds, 9.9 GB; the coset initialisers are behind it
-by then). It is recorded as the paper point's verdict, and `point_folder verify
-FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint --root . --paper --recorded "ERROR
-NONUNIFORM_LOOP" --rerun VM` passes at level 3. The selector is the unary iteration's
-`(t + 1) % 2^(k + 1)` inside `for k < hq − 1`. At full width (`hq = 5`) that loop has 4 trips; the
-VM gives `2^k` no closed form and does not split the loop into exact trips for that reason (its
-split of small loops is for other reasons only). At the small point the loop has one trip.
+The VM: **`RESOURCE_VALIDATED`**, peak **22,786,922** qubits (the paper's monolithic column:
+32,040,090), runtime **2,822,755,148,309,546 ns** (32.7 days, the contract), 324,193 summary
+nodes, 1,014 cpu seconds, 13.5 GB (2026-10-19, VM source `0919f047`). `point_folder verify
+FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint --root . --paper` passes.
 
-**What a verdict at this point still needs** (measured, not installed). A scratch VM that also
-splits a loop of at most 32 trips on this reason gets past `jcUnlookup`; its coset walks take
-5.5 cpu seconds in all. The walk then meets the next limit, the exponent-window loop. Each
-window's readout runs over every earlier bit of its block (`for 1 ≤ d < (m·w_e + i) % nA + 1`), so
-the loop's declared step sums rotation-synthesis words at window-dependent table indices, and the
-VM cuts the loop into single windows: 1,044 partitions, 211 multiplications walked after
-1 h 42 min and 15.6 GB, then `STRUCTURE_LIMIT`. GE2021's readout has the nest form
-`for lo ≤ u < t + k`, which the existing `distance-loops` option cuts at the last nonempty
-rotation, after which the step is affine. Jacinto's readout would need that form, with the one
-window that straddles the two exponent registers (bits 2025–2029, `nA = 2026`) taken apart.
+The verdict needed general VM rules, recorded as X7-X15 and Proto F7 in
+`docs/design/DECLARED_TRIP_CLOCKS.md`. Each window's semiclassical readout runs `min(x, 31)`
+rotations, `x = (m·w_e + i) % nA`, whose lengths are rotation-synthesis words at table-valued
+indices: the window loop's step had no closed form, and the VM before these rules walked the 605
+windows one by one, keeping every window's records (93 GB and no verdict after 18 hours). Now the
+step sums through prefix-sum tables of the synthesis words, and the window loop is cut only where
+`min(x, 31)` changes form: windows 0-6 and 405-411 (the window that straddles the two exponent
+registers, bits 2025-2029) apart, 7-404 and 412-604 each walked once per parity of `m`.
 
 ### The coset constants as tables
 
