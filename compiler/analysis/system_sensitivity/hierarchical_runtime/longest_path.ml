@@ -428,6 +428,18 @@ let run lp (plan:Layer_walk.execution_plan) =
 
 let save lp path = Runtime_store.save lp.certificates path
 
+(* The units a plan refers to, for a plan cache: forms, instances and their
+   translations. *)
+type snapshot = { s_forms : (int, form) Hashtbl.t; s_instances : (int, instance) Hashtbl.t;
+  s_digests : (string, int list) Hashtbl.t; s_translations : (int * int, int) Hashtbl.t }
+let snapshot lp = { s_forms=lp.forms; s_instances=lp.instances; s_digests=lp.digests; s_translations=lp.translations }
+let restore lp s =
+  if Hashtbl.length lp.forms>0 || Hashtbl.length lp.instances>0 then fail "restore into a used walker";
+  Hashtbl.iter (Hashtbl.replace lp.forms) s.s_forms;
+  Hashtbl.iter (Hashtbl.replace lp.instances) s.s_instances;
+  Hashtbl.iter (Hashtbl.replace lp.digests) s.s_digests;
+  Hashtbl.iter (Hashtbl.replace lp.translations) s.s_translations
+
 (* A checker over the same forms and instances (the same plan), with its own
    memo and no certificates until they are loaded. *)
 let checker_of lp = { lp with mode=`Check; memo=Form_key.create 4096; certificates=Hashtbl.create 4096;

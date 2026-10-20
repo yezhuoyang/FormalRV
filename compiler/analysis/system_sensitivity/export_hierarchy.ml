@@ -766,11 +766,17 @@ let hrs mode spec_path root report_path cert_path =
        "assumptions",`List (List.map (fun (a:Runtime_spec.assumption) ->
          `Assoc["name",text a.aname;"source",text a.source;"text",text a.text]) services.assumptions)];
      "theorems",theorems] in
+  (* The plan cache beside the certificate, keyed by everything planning reads. *)
+  let cache=(cert_path^".plan",Digest.to_hex (Digest.string (String.concat "\n"
+    [producing_executable_md5 ();layer_name;program_md5;Digest.to_hex (Digest.string services_text);
+     Digest.to_hex (Digest.string (Artifact_io.read_file (Filename.concat root spec.inputs)));
+     String.concat "," (List.map (fun (k,v) -> k^"="^string_of_int v) point);
+     String.concat "," unknown_tables]))) in
   let compute () = match spec.layer with
     | Runtime_spec.Prog ->
         let macros=List.map (fun (m:Logical_schedule.timed_macro) ->
           m.macro,logical.contract.services.(m.toffoli_service).name) logical.macros in
-        let r=Layer_runtime.prog ~lp ~services ~macros ~point ~arrays ~unknown_tables (Prog.parse_file program_text) in
+        let r=Layer_runtime.prog ~cache ~lp ~services ~macros ~point ~arrays ~unknown_tables (Prog.parse_file program_text) in
         let scheduled=List.fold_left (fun a (_,v) -> Z.add a v) Z.zero
           (List.filter (fun (k,_) -> List.mem k (List.map snd macros)) r.counts) in
         let census=source_toffolis () in
@@ -778,10 +784,10 @@ let hrs mode spec_path root report_path cert_path =
           refuse (Printf.sprintf "Toffoli coverage: scheduled %s, source census %s" (Z.to_string scheduled) (Z.to_string census));
         r,`Assoc["toffolis_scheduled",`String (Z.to_string scheduled);"toffolis_in_source_census",`String (Z.to_string census)]
     | Runtime_spec.Qppm ->
-        let r=Layer_runtime.qppm ~lp ~services ~timed ~point ~arrays ~unknown_tables (Qppm_parse.parse_file program_text) in
+        let r=Layer_runtime.qppm ~cache ~lp ~services ~timed ~point ~arrays ~unknown_tables (Qppm_parse.parse_file program_text) in
         r,`Assoc (List.map (fun (k,v) -> k,`String (Z.to_string v)) r.counts)
     | Runtime_spec.Qec ->
-        let r=Layer_runtime.qec ~lp ~services ~timed ~point ~arrays ~unknown_tables
+        let r=Layer_runtime.qec ~cache ~lp ~services ~timed ~point ~arrays ~unknown_tables
           (Qec_text_input.parse program_text) in
         let requests=Option.value ~default:Z.zero (List.assoc_opt "magic_requests_ccz" r.counts) in
         let census=source_toffolis () in

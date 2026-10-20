@@ -49,6 +49,40 @@ let base_name n =
 type result = { ticks : int; counts : (string * Z.t) list; json : Yojson.Safe.t;
   plan : Layer_walk.execution_plan }
 
+(* A planned stage: its plan and the summary fields of planning; the units are
+   in the walker. [cache] (file, key) stores it after planning and reloads it
+   when the key matches, so a restart or a later check does not plan again; the
+   key is the caller's digest of the executable, program, inputs and services. *)
+type planned = { p_plan : Layer_walk.execution_plan; p_extra : (string * Yojson.Safe.t) list }
+let planned ?cache (lp:Longest_path.t) (plan_stage : unit -> planned) =
+  let load (path,key) =
+    if not (Sys.file_exists path) then None else
+    let ch=open_in_bin path in
+    Fun.protect ~finally:(fun () -> close_in ch) (fun () ->
+      let (k : string)=Marshal.from_channel ch in
+      if k<>key then None else begin
+        let (s : Longest_path.snapshot)=Marshal.from_channel ch in
+        let (p : planned)=Marshal.from_channel ch in
+        Longest_path.restore lp s;
+        Printf.eprintf "plan loaded from %s\n%!" path;
+        Some p
+      end) in
+  match Option.bind cache load with
+  | Some p -> p
+  | None ->
+      let p=plan_stage () in
+      (match cache with
+       | Some (path,key) ->
+           let ch=open_out_bin (path^".tmp") in
+           Marshal.to_channel ch key [];
+           Marshal.to_channel ch (Longest_path.snapshot lp) [];
+           Marshal.to_channel ch p [];
+           close_out ch;
+           (try Sys.remove path with _ -> ());
+           Sys.rename (path^".tmp") path
+       | None -> ());
+      p
+
 let summary (lp : Longest_path.t) extra =
   `Assoc ([
     "unit_forms",`Int (Hashtbl.length lp.forms);
@@ -68,7 +102,7 @@ let program_globals ~point ~unknown_tables params =
     | Some n -> Some (v,Source_events.Known (Source_events.const n))
     | None -> if List.mem v unknown_tables then Some (v,Source_events.Hidden) else None) params
 
-let prog ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~(macros:(string*string) list)
+let prog ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~(macros:(string*string) list)
     ~point ~arrays ~unknown_tables (file : Prog.prog_file) =
   let names=List.sort_uniq compare (List.map snd macros) in
   let contract,index=pure_contract services names in
@@ -95,16 +129,18 @@ let prog ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~(macros:(string
       Hashtbl.add registered k iid; iid in
     id_charge (Longest_path.translate lp iid call.shift) in
   let timed=List.map fst macros in
-  let plan,decomposed=with_decomposition (fun ~decompose ~split ->
-    Hashtbl.reset registered;
-    Prog_plan.plan ~decompose ~split ~on_segments:(fun segs -> extended:={file with fgadgets=file.fgadgets @ segs})
-      ~point ~arrays ~unknown_tables ~timed file ~register) in
-  if !uncovered>0 then fail (Printf.sprintf "%d Toffolis outside the timed macros have no service" !uncovered);
-  let ticks,counts=Longest_path.run lp plan.plan in
+  let pl=planned ?cache lp (fun () ->
+    let plan,decomposed=with_decomposition (fun ~decompose ~split ->
+      Hashtbl.reset registered;
+      Prog_plan.plan ~decompose ~split ~on_segments:(fun segs -> extended:={file with fgadgets=file.fgadgets @ segs})
+        ~point ~arrays ~unknown_tables ~timed file ~register) in
+    if !uncovered>0 then fail (Printf.sprintf "%d Toffolis outside the timed macros have no service" !uncovered);
+    {p_plan=plan.plan;p_extra=["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
+      "decomposed",`List (List.map (fun s -> `String s) decomposed);
+      "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]}) in
+  let ticks,counts=Longest_path.run lp pl.p_plan in
   let counts=List.map (fun (k,v) -> contract.services.(k).name,v) counts in
-  {ticks;counts;plan=plan.plan;json=summary lp ["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
-    "decomposed",`List (List.map (fun s -> `String s) decomposed);
-    "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]}
+  {ticks;counts;plan=pl.p_plan;json=summary lp pl.p_extra}
 
 (* .qppm: every event priced by its kind. *)
 let qppm_services=["joint_pauli_product_measurement";"single_qubit_measurement";"measured_outcome_reaction";
@@ -120,7 +156,7 @@ let qppm_service = function
   | "frame" | "parity" -> None
   | g -> fail ("unpriced PPM event kind "^g)
 
-let qppm ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
+let qppm ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
     (file : Qppm_ast.qppm_file) =
   let contract,index=pure_contract services qppm_services in
   let classify g = match qppm_service g with Some n -> index n | None -> 0 in
@@ -138,11 +174,15 @@ let qppm ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~a
         ~is_local:Source_events.ppm_ancilla x.events in
       Hashtbl.add registered k iid; iid in
     id_charge (Longest_path.translate lp iid call.shift) in
-  let plan,decomposed=with_decomposition (fun ~decompose ~split ->
-    Hashtbl.reset registered;
-    Qppm_plan.plan ~decompose ~split ~on_segments:(fun segs -> extended:={file with gadgets=file.gadgets @ segs})
-      ~point ~arrays ~unknown_tables ~timed file ~register) in
-  let ticks,counts=Longest_path.run lp plan.plan in
+  let pl=planned ?cache lp (fun () ->
+    let plan,decomposed=with_decomposition (fun ~decompose ~split ->
+      Hashtbl.reset registered;
+      Qppm_plan.plan ~decompose ~split ~on_segments:(fun segs -> extended:={file with gadgets=file.gadgets @ segs})
+        ~point ~arrays ~unknown_tables ~timed file ~register) in
+    {p_plan=plan.plan;p_extra=["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
+      "decomposed",`List (List.map (fun s -> `String s) decomposed);
+      "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]}) in
+  let ticks,counts=Longest_path.run lp pl.p_plan in
   let counts=List.map (fun (k,v) -> contract.services.(k).name,v) counts in
   let census=Qppm_plan.census ~point ~arrays ~unknown_tables !extended in
   let get k l = Option.value ~default:Z.zero (List.assoc_opt k l) in
@@ -152,10 +192,8 @@ let qppm ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~a
     ["prep:T","t_state_preparation";"rot:T","rotation_t_step"];
   if not (Z.equal (Z.add (get "prep:CCZ" census) (get "prep:AutoCCZ" census)) (get "ccz_state_preparation" counts)) then
     fail "CCZ preparations differ from the census";
-  {ticks;counts;plan=plan.plan;json=summary lp ["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
-    "decomposed",`List (List.map (fun s -> `String s) decomposed);
-    "unresolved_branches",`Int plan.interpreted.stats.unknown_branches;
-    "census",`Assoc (List.map (fun (k,v) -> k,`String (Z.to_string v)) census)]}
+  {ticks;counts;plan=pl.p_plan;json=summary lp (pl.p_extra @
+    ["census",`Assoc (List.map (fun (k,v) -> k,`String (Z.to_string v)) census)])}
 
 (* .qec: merges and extractions take their rounds, readouts their rounds,
    decodes the reaction, magic-state production its latency; requests,
@@ -164,7 +202,7 @@ let qppm ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~a
    classical watermark. *)
 let qec_names=["syndrome_round";"readout_round";"decode_reaction";"magic_state_production"]
 
-let qec ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
+let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
     (file : Qec_ast.qec_file) =
   let contract,index=pure_contract services qec_names in
   let tick name = contract.services.(index name).ticks in
@@ -219,15 +257,17 @@ let qec ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~ar
       let iid=Longest_path.register lp ~label ~durations ~is_local:(fun w -> w land 1=1) events in
       Hashtbl.add registered k iid; iid in
     id_charge iid in
-  let plan,decomposed=with_decomposition (fun ~decompose ~split:_ ->
-    Hashtbl.reset registered;
-    Logical_schedule.qec_program_plan ~decompose ~point ~arrays ~unknown_tables ~timed file ~register) in
-  let ticks,counts=Longest_path.run lp plan.plan in
+  let pl=planned ?cache lp (fun () ->
+    let plan,decomposed=with_decomposition (fun ~decompose ~split:_ ->
+      Hashtbl.reset registered;
+      Logical_schedule.qec_program_plan ~decompose ~point ~arrays ~unknown_tables ~timed file ~register) in
+    {p_plan=plan.plan;p_extra=["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
+      "decomposed",`List (List.map (fun s -> `String s) decomposed);
+      "data_blocks",`Int (Hashtbl.length blocks);
+      "events_on_logical_ancillas_allocated_elsewhere",`Int !outside_uses;
+      "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]}) in
+  let ticks,counts=Longest_path.run lp pl.p_plan in
   let counts=List.map (fun (k,v) -> (match k with
     | 1 -> "syndrome_or_merge_rounds_events" | 2 -> "readout_events" | 3 -> "decode_events"
     | 4 -> "magic_requests_other" | 5 -> "magic_requests_ccz" | _ -> "ideal_events"),v) counts in
-  {ticks;counts;plan=plan.plan;json=summary lp ["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
-    "decomposed",`List (List.map (fun s -> `String s) decomposed);
-    "data_blocks",`Int (Hashtbl.length blocks);
-    "events_on_logical_ancillas_allocated_elsewhere",`Int !outside_uses;
-    "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]}
+  {ticks;counts;plan=pl.p_plan;json=summary lp pl.p_extra}
