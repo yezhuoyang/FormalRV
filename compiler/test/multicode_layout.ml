@@ -638,6 +638,23 @@ let () =
   print_endline "clone-by-value: symbolic loop bounds specialize through callers; local binders stay scoped"
 
 let () =
+  (* A rotation about a private ancilla (Beverland2022's kickback) stays a retained request under a
+     layout without `synth-rotations`; with the pass its word items need a data wire, as before. *)
+  let src = Qppm_parse.parse_file ("code steane d=3\nprogram[q: 3, c: 4]:\n" ^
+    "  ppmrot(pi/2^3) Z anc[0] with 2 magic states anc[1,3) c[0,4)\n") in
+  let cell = Optional_passes.synth_rotations.cell in
+  let saved = !cell in
+  Fun.protect ~finally:(fun () -> cell := saved) (fun () ->
+    cell := false;
+    let same, items = Clone_by_family.synth_items layout src in
+    check "an ancilla-axis rotation passes a layout without synth-rotations" (same == src && items = []);
+    cell := true;
+    check "with synth-rotations an ancilla-axis rotation is still refused"
+      (match Clone_by_family.synth_items layout src with
+       | _ -> false | exception Rotation_synthesis.Unsupported _ -> true));
+  print_endline "multi-code synthesis items: an ancilla-axis rotation is retained without the pass, refused with it"
+
+let () =
   (* L4's unit-local memo must never reuse membership across changed contexts.
      Use the real operand selector and membership prover, including refusals. *)
   let make_env () = Lower_passes.selection_env

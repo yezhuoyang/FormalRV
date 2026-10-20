@@ -161,6 +161,11 @@ type prepared_assignment = {
 }
 
 let synth_items ?prepared (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
+  (* without `synth-rotations` no item gadget exists to copy; a request then stays a retained
+     rotation, and its axis need not be a data wire (Beverland2022's ancilla kickback) *)
+  if not (Rotation_synthesis.enabled ())
+     && not (List.exists (fun g -> String.starts_with ~prefix:"synthItem" g.gname) file.gadgets)
+  then (file, []) else
   let gs = file.gadgets in
   let declared = List.map (fun g -> g.gname) gs in
   let found = List.concat_map (fun g -> Rotation_synthesis.requests [] g.gbody) gs
