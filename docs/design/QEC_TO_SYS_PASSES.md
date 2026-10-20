@@ -517,9 +517,17 @@ they touch only the invented band and the outcome records. The cat size is cappe
 
 **`local-rounds` (P4, C4, L1, L2b; formalrv-39, applied 2026-10-05).** The owner decision of
 2026-10-04: syndrome rounds inside one planar patch are not routed; only gates between patches are.
-- *Rule.* It applies to a round helper whose code is one planar patch, read from the code's
-  declaration alone (`Sysc_expand.planar_patch`: n = w*w, every check exactly the data qubits of one
-  face of the row-major w x w grid, no two checks on one face). In such a helper a two-qubit gate with
+- *Rule.* It applies to a round helper whose every check lies in one patch, read from the code's
+  declaration and the helper's phase alone (`Sysc_expand.local_round`, 2026-10-20: for some tile width w
+  whose square divides n, the block is tiled into w x w patches in index order, and every check the helper
+  measures, its code's or its phase's, is exactly the data qubits of one face of one tile's row-major grid,
+  no two checks on one face of one tile). One planar patch is the case w*w = n (`Sysc_expand.planar_patch`);
+  a yoked block's inner phase, its checks inside d x d patches laid out patch by patch, is tiled with w = d,
+  and its outer phase, whose checks join patches, is not local. Before 2026-10-20 the rule was read per code
+  (every phase's checks one planar patch), so the yoked inner rounds kept their routes and the outer rounds
+  their checks' routing: under `derive-contracts` Gidney2025's seven yoked blocks needed 1,260,140 of the
+  machine's 121,680 qubits/us. The exemption rests on C2 as before: C2 holds every gate of a round helper
+  to its check's template, a measure qubit and the data qubits of its face. In such a helper a two-qubit gate with
   both operands in the helper's own extraction (the block `dbase + i`, i < n, and the ancilla groups
   it requests itself) needs no route. This includes gates between two of its ancillas (cat checks):
   the decision treats the whole extraction as local, and no checker derives their adjacency.
@@ -602,6 +610,24 @@ they touch only the invented band and the outcome records. The cat size is cappe
 **`prefetch-magic` (`.qec` pass, P1, P2; user decisions 2026-10-07).** The papers run their factories continuously; a gadget that requests its own state when it starts makes a chain of calls pay the factory latency per link. Measured on GE2021 (same build, options and point): 16.304 d, and 14.711 d with every factory at 1 us, so at most 1.59 d (9.8%) is magic latency on the critical path, all of it in call chains (lookup recursion 52%, MAJ/UMA chains 42%, unlookup 6%); the factory-throughput floor is about 0.15 d. Syntax and admission are formalrv-54's (6591f030, 35cbe7cd): a header clause `magic_in |K> -> LogicalAncilla[lo, hi)` says the gadget's frame blocks [lo, hi) hold a delivered state on entry, and `Qec_magic_in.validate` accepts only the delivery shapes it documents. The pass (`Prefetch_magic`, `prepare_qec --opt prefetch-magic`) is the BASE CASE: a gadget whose body opens with its request (only `alloc`s before it), one state into a band it allocated, gets the clause and loses the request; every call is preceded by `alloc` and `1 magic |K>` into the callee's band at the call's logical-ancilla base. No statement moves across another, so no commutation law is needed (`alloc` is a no-op; Lean `enter_logical` makes the bands coincide). The pass keeps only what the validator accepts. Moving a request that is not first, or one trip ahead in a loop, needs the delivery half of the locality law (Lean, not proved yet; the Pauli half is, LocalityInstance in compiler/_scratch/magic-in-20261007). Staged lowering: every `alloc LogicalAncilla` is a group of its own unit, so a clause's blocks are the CALLER's group. The callee gets one address formal `rv_magicin<i>` per clause and addresses the blocks as absolute qubits `QP(rv_magicin<i> + j*n + q)`; a call appends the address of the caller's group holding `LogicalAncilla[base + lo]` (every block checked contiguous in it). The address names the group's base variable, so P4 keeps the group live across the call and releases it after. P1 runs the validator and refuses the loop double buffer (a group living across two trips, which the staged IR does not have). Without clauses nothing changes (no argument, no formal). GE2021 base case: synthItemZ7, synthItemZZ6, cuccaroUMA, spacelikeFirst/Trip_cuccaroMAJ rewritten and validated; the lookup, the UMA spacelike variants, powerProduct and cuccaroMAJ wait for the delivery law. Test `compiler/test/prefetch_magic.ml` (7 checks).
 
 **Fast P6 (formalrv-70, reviewed and installed by the staged-compiler owner, 2026-10-08; compiler/_scratch/fastcompile-20261008/NOTES.md).** P6's pipeliner compared every item pair, access by access (`pipeline all_free`: 5,511 s on Gidney2025's powerProduct), and the late placement scanned every later item for each movable one (5,056 s on the yoked round). Now: `conflict_matrix` answers `conflict` for all pairs at once (accesses by space; same-signature literal intervals swept; symbolic and negative lengths by class; the prover once per distinct cross-signature span pair, and below a bisected threshold where `Sysc_lin.rising` makes `provable_ge` monotone in the constant); `Late_index` answers the scan's least conflicting start; the live profile changes only on [t, t'); one substitution memo per shifted item; exact memos in `Sysc_lin` (`merge` by sort, `sig_terms`, lazy `two_facts`, `geq_by` keyed by the constant difference). Each returns the old answer (a check mode recomputed the old pair test and scan on every case during development). Gidney2025 fan8: 15.2 h to 6,018 s with `keep-routes`; the 66-case corpus identical in three option sets; LP24 window0 byte-identical (55 s to 24 s). The fan8 listing equals the old one up to 4 fresh binders offset by 27 (the global name counter no longer advanced by the discarded first run); a run without `keep-routes` to confirm the exact md5 is formalrv-70's. GE2021 (S-ACCX .qec, title machine, 23 options) compiled with it by formalrv-92 is byte-identical to the listing of the e9cea870-era binary (md5 a65ecc9b; 3,214 s, of which C1 contracts 2,349 s); CainXu has not been recompiled with it.
+
+**`maintenance-routing=K`, `maintenance-classical=K` (with background maintenance; 2026-10-20).** The VM
+charges every maintained block its contracts' services for the whole run (resource_vm.ml, maintenance
+load), and `reserve-maintenance` reserves the same: B blocks times one block's load. A block's load is its
+round helper's measured peak (or its checks' bits over its round), and a background round helper was
+scheduled alone against the whole machine, so B blocks of a code whose round is bursty needed B times a
+machine's worth. With the options, each round helper of a maintained code is routed (P4's route size), and
+scheduled (P6, and checked by C6), within K qubits/us of routing and K bits/us of classical data as well as the
+machine (`Sysc_schedule.background_caps`, read through `round_contract`); its printed contract and the body
+the VM measures (`round_body`) are that schedule. The shares are inputs of the compile, chosen per machine,
+and printed in the listing's options: a narrower share lengthens the round and leaves more to the program.
+The helpers' names carry their codes from the families (a multi-code file), so the shares are set before P2.
+Gidney2025 (q1054k, `derive-contracts`): with `local-rounds` per phase the yoked inner round is unrouted but
+measures its 34,680 checks at once (classical peak 58,956 bits/us a block); with
+`maintenance-routing=1000,maintenance-classical=20000` the outer round takes 27,750 ns at 1,000 qubits/us and
+the inner 2,675 ns at 20,000 bits/us, and the reserve fits (classical 658,788 of 922,272, routing 7,000 of
+121,680). Test: `compiler/test/local_round_tiles.ml` (the yoked fixture: tiles, a moved check, the shares on
+the inner and outer contracts, a multi-code file).
 
 **`keep-routes=H1+H2..` (with `local-rounds`; 2026-10-08, compile time).** L2b judges the final listing; a round helper with a call it does not prove keeps its routes, and the compile is run again from P1 with it routed (`Reroute`). Gidney2025's fan8 compile (15.2 h) ran twice for `surfaceRound__Surface` (`mxDescending`), the first run (4-5 h) discarded. The option names such helpers so they are routed from the first run. L2b still judges the final listing and still reroutes any other helper it does not prove, so nothing is assumed; naming a helper whose calls it would prove only routes more gates (an over-charge, never an under-charge). A name that is not a round helper of the listing, or the option without `local-rounds`, is refused. Off unless named. Open: run Gidney2025 with it and compare the listing with the double run's (byte-identical expected); deciding the routed helpers before P4 without naming them.
 

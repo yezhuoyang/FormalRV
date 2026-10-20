@@ -1237,6 +1237,13 @@
  (libraries formalrv_compile))
 
 (test
+ (name local_round_tiles)
+ (modules local_round_tiles)
+ (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))
+
+(test
  (name multicode_sys)
  (modules multicode_sys)
  (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)

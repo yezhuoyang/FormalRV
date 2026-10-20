@@ -68,9 +68,10 @@ let defs_of (p : prog) : (string * gkind) list =
    own definitions, not from P4: a data qubit whose index is exactly `dbase + i` with
    0 <= i < n of the helper's code, in the helper's block register (`data`, or the port
    register of a logical-ancilla helper), or an element of a group the helper defines and
-   requests itself (live, as every operand must be).  Only when the helper's code is one
-   planar patch (Sysc_expand.planar_patch, read from the code's declaration here): a helper
-   of any other code keeps the route test on every gate.  And only when the helper's body has
+   requests itself (live, as every operand must be).  Only when every check the helper measures
+   is a face of one planar patch of its block (Sysc_expand.local_round, read from the code's
+   declaration and the helper's phase here): any other helper keeps the route test on every
+   gate.  And only when the helper's body has
    no route operation at all, read here: P4 gives a helper under the rule no route (all its
    two-qubit gates are check gates inside the patch), so a body with a route is a helper that
    keeps its routes, and then every gate of it needs one, whatever the caller passes. *)
@@ -78,7 +79,7 @@ let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
   let kinds = first_bindings (defs_of u.ubody) in
   let has_route = fold_prog (fun acc -> function Op (Route _) -> true | _ -> acc) false u.ubody in
   let in_patch : qubit -> bool = match local_rounds, Sysc_expand.round_helper_info u.uname with
-    | Some code, Some k when not has_route && Sysc_expand.planar_patch (Sysc_expand.helper_code code u.uname) ->
+    | Some code, Some k when not has_route && Sysc_expand.local_round code u.uname ->
         let n = (Sysc_expand.helper_code code u.uname).Code.n in
         let site e = match Sysc_lin.exact (Gexpr.fold e) with
           | [ ("dbase", 1) ], i -> i >= 0 && i < n

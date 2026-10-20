@@ -551,6 +551,16 @@ let last_over : (int * int * string) option ref = ref None
    routed round over time; an unrouted one packs its measurements and gates densely, and the VM
    admits a call only when the callee's profile is within its contract.  Set by `unit_`. *)
 let round_contract : int array option ref = ref None
+(* Options `maintenance-routing=K` and `maintenance-classical=K` (with background maintenance; set
+   by Sysc): each round helper of a maintained code is scheduled, and C6 re-checks it, within K
+   qubits/us of routing (K bits/us of classical data) as well as the machine.  The VM charges every
+   maintained block its contracts' services for the whole run, so B blocks hold at most B * K.
+   Without them a background round is scheduled against the whole machine, and B blocks need B
+   times its peak: Gidney2025's seven yoked blocks under `derive-contracts` needed 1,260,140 of the
+   machine's 121,680 qubits/us of routing, and with their inner rounds unrouted their checks'
+   measurements at once 7 x 59,080 bits/us of classical data.  The helper's printed contract and
+   the body the VM measures are the capped schedule. *)
+let background_caps : (string, int array) Hashtbl.t = Hashtbl.create 8
 (* What P6 plans with ([margin]: less the planning margin `headroom` as well) *)
 let capacity_with ~(margin : bool) (m : M.t) : int array =
   let c =
@@ -4150,6 +4160,11 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   round_contract := (match !Sysc_expand.local_rounds_code with
     | Some code when Sysc_expand.patch_local_helper code u.uname -> !unit_contract
     | _ -> None);
+  (match Hashtbl.find_opt background_caps u.uname with
+   | None -> ()
+   | Some cap -> round_contract := Some (match !round_contract with
+       | None -> cap
+       | Some k -> Array.mapi (fun i x -> if i < Array.length cap then min x cap.(i) else x) k));
   cap_share := (match Hashtbl.find_opt Sysc_alloc.recursions u.uname with
     | Some r when !recursion_share -> max 1 r.Sysc_alloc.children | _ -> 1);
   Fun.protect ~finally:(fun () -> cap_share := 1) @@ fun () ->
@@ -4276,10 +4291,12 @@ let reset () =
   recursion_share := false;
   cap_share := 1;
   patch_maintenance := None;
+  patch_measure := None;
   background_reserve := None;
   headroom := M.zero_services ();
   last_over := None;
   round_contract := None;
+  Hashtbl.reset background_caps;
   live_profile := IM.empty;
   live_events := [];
   late_items := false;
