@@ -47,7 +47,7 @@ theorem qec_assumptions :
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the input,
 checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Gidney2025.<stage>.json`). -/
 theorem bounds :
-    progBound = 13471868200000 ∧ qppmBound = 180005157892000 ∧ qecBound = 220685566460000 := by
+    progBound = 13471868200000 ∧ qppmBound = 152019319386000 ∧ qecBound = 111177031349000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The reproduced paper calculation: the authors' `main4_print_cost_breakdown_table.py`,
@@ -62,9 +62,9 @@ def systemNs : ℚ := 609553334398122
 /-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
     progBound / paperNs = 67359341 / 220088720 ∧
-      qppmBound / progBound = 6428755639 / 481138150 ∧
-      qecBound / qppmBound = 55171391615 / 45001289473 ∧
-      systemNs / qecBound = 304776667199061 / 110342783230000 := by
+      qppmBound / progBound = 76009659693 / 6735934100 ∧
+      qecBound / qppmBound = 111177031349 / 152019319386 ∧
+      systemNs / qecBound = 304776667199061 / 55588515674500 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Gidney2025.HierarchicalRuntime

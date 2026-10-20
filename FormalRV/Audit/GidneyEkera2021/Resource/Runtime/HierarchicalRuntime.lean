@@ -51,7 +51,7 @@ theorem qec_assumptions :
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the input,
 checked by the checker of record (`Resource/Reports/HierarchicalRuntime/GE2021.<stage>.json`). -/
 theorem bounds :
-    progBound = 17936222975500 ∧ qppmBound = 57941434073272000 ∧ qecBound = 95322043588000 := by
+    progBound = 17936222975500 ∧ qppmBound = 57748659299921000 ∧ qecBound = 94178989472000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The reproduced paper calculation: `anc/estimate_costs.py` at the title point, 5.0461576 h. -/
@@ -64,9 +64,9 @@ def systemNs : ℚ := 1229886185045626
 /-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
     progBound / paperNs = 35872445951 / 36332334720 ∧
-      qppmBound / progBound = 115882868146544 / 35872445951 ∧
-      qecBound / qppmBound = 23830510897 / 14485358518318 ∧
-      systemNs / qecBound = 614943092522813 / 47661021794000 := by
+      qppmBound / progBound = 115497318599842 / 35872445951 ∧
+      qecBound / qppmBound = 94178989472 / 57748659299921 ∧
+      systemNs / qecBound = 614943092522813 / 47089494736000 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.GidneyEkera2021.HierarchicalRuntime

@@ -1,130 +1,45 @@
 {
- "schema": "formalrv-hierarchical-runtime-v1",
- "status": "ESTABLISHED",
- "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
- "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
- "paper": "gidney2025",
- "layer": "qppm",
- "label": "Gidney2025.qppm",
- "source_revision": "9c0be019606545e60c8472dc98bb7a2f2016ffe0",
- "uncommitted_sources": [
-  "compiler/analysis/system_sensitivity/dune",
-  "compiler/analysis/system_sensitivity/pinnacle_code.ml",
-  "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
-  "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
- ],
- "producing_executable_md5": "b317159e929be4bebcfae67aea9af3ea",
- "artifacts": [
-  {
-   "path": "FormalRV/Audit/Gidney2025/Gidney2025.qppm",
-   "joined_bytes_md5": "bea2fe570e51b853900c089cd917285b"
+ "detail": {
+  "longest_path_ticks": 152019319386,
+  "coverage": {
+   "joint_pauli_product_measurement": "60346190606",
+   "ideal": "184073154376",
+   "ccz_state_preparation": "797082926",
+   "t_state_preparation": "83995660",
+   "measured_outcome_reaction": "131313671048",
+   "rotation_t_step": "2849",
+   "y_state_preparation": "57870946168",
+   "single_qubit_measurement": "70967480442"
   },
-  {
-   "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs",
-   "joined_bytes_md5": "93f5c785d4855f9e91f16c7be37bebf7"
-  },
-  {
-   "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args",
-   "joined_bytes_md5": "3f6371a2e7ee14fc9f6ad6053df072bd"
-  },
-  {
-   "path": "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.qppm.runtime",
-   "joined_bytes_md5": "8d238556f9b1b8c3b265f49b5d1b14e8"
-  },
-  {
-   "path": "FormalRV/Audit/Gidney2025/Resource/Runtime\\Gidney2025.qppm.services",
-   "joined_bytes_md5": "4b93c42aabd76a7c65bebb2812f47f76"
+  "engine": {
+   "unit_forms": 130,
+   "unit_instances": 4594,
+   "unit_applications_computed": 12825,
+   "memo_hits": 12518,
+   "certificates_checked": 363,
+   "certificates": 363,
+   "longest_unit_alone_ticks": 12779,
+   "walk_cpu_seconds": 0.4690000000000083
   }
+ },
+ "cpu_seconds": 86.11,
+ "certificate": {
+  "file": "compiler/_scratch/hrs-symbolic-2026-10-19/Gidney2025.qppm.final2.cert (not installed: regenerate with export_hierarchy --hrs generate)",
+  "md5": "d8b7be285628aa3c55f798caa4ba2100",
+  "unit_schedules": 363,
+  "checked": 363
+ },
+ "mode": "check",
+ "theorems": [
+  "FormalRV.Resource.Runtime.longestPath_le_makespan",
+  "FormalRV.Resource.Runtime.longestPath_attained",
+  "FormalRV.Resource.Runtime.asap_le_start",
+  "FormalRV.Resource.Runtime.depsOK_append_frontier",
+  "FormalRV.Resource.Runtime.depsOK_shift",
+  "FormalRV.Resource.Runtime.valid_of_rename",
+  "FormalRV.Resource.Runtime.iter_skip",
+  "FormalRV.Resource.Runtime.satisfies_runtime"
  ],
- "program_md5": "bea2fe570e51b853900c089cd917285b",
- "options": "none: the stage is read as installed; no compiler option applies at this layer",
- "inputs": {
-  "scalars": {
-   "expBase": 0,
-   "m": 1280,
-   "top": 1695,
-   "accBase": 1382,
-   "dlogBase": 1280,
-   "resBase": 1487,
-   "helpBase": 1556,
-   "addrBase": 1625,
-   "ppBase": 1631,
-   "gradBase": 1280,
-   "maskBits": 28,
-   "gradBits": 32,
-   "D": 32,
-   "f": 33,
-   "w1": 6,
-   "W1": 214,
-   "w3": 3,
-   "W3a": 7,
-   "W3b": 7,
-   "w4": 5,
-   "W4": 5,
-   "ell": 21,
-   "cl": 21,
-   "mx": 1152,
-   "my": 128,
-   "baseG": 5,
-   "shT": 2015,
-   "offL4": 31424,
-   "offL3c": 13696,
-   "offL3b": 16960,
-   "offL3a": 31360,
-   "offL1": 0,
-   "primeStride": 32768,
-   "cb": 1055494466,
-   "recBase": 1055537059,
-   "recTop": 1056339811,
-   "trunc": 4753864465,
-   "P": 21696
-  },
-  "overrides": {
-   "expBase": 0,
-   "m": 1280,
-   "top": 1695,
-   "accBase": 1382,
-   "dlogBase": 1280,
-   "resBase": 1487,
-   "helpBase": 1556,
-   "addrBase": 1625,
-   "ppBase": 1631,
-   "gradBase": 1280,
-   "maskBits": 28,
-   "gradBits": 32,
-   "D": 32,
-   "f": 33,
-   "w1": 6,
-   "W1": 214,
-   "w3": 3,
-   "W3a": 7,
-   "W3b": 7,
-   "w4": 5,
-   "W4": 5,
-   "ell": 21,
-   "cl": 21,
-   "mx": 1152,
-   "my": 128
-  },
-  "unavailable_large_scalars_or_bounded_tables": [
-   "ehLogD",
-   "modN",
-   "baseH",
-   "Tanf",
-   "Tbar",
-   "Pmod",
-   "Pm1"
-  ]
- },
- "written_specification": {
-  "bound": {
-   "exact_ns": "180005157892000",
-   "seconds": 180005.157892,
-   "hours": 50.00143274777778,
-   "days": 2.0833930311574074
-  },
-  "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
- },
  "services": {
   "label": "Gidney2025.qppm",
   "tick": {
@@ -252,29 +167,129 @@
    }
   ]
  },
- "theorems": [
-  "FormalRV.Resource.Runtime.longestPath_le_makespan",
-  "FormalRV.Resource.Runtime.longestPath_attained",
-  "FormalRV.Resource.Runtime.asap_le_start",
-  "FormalRV.Resource.Runtime.depsOK_append_frontier",
-  "FormalRV.Resource.Runtime.depsOK_shift",
-  "FormalRV.Resource.Runtime.valid_of_rename",
-  "FormalRV.Resource.Runtime.iter_skip",
-  "FormalRV.Resource.Runtime.satisfies_runtime"
- ],
- "mode": "check",
- "certificate": {
-  "file": "compiler/_scratch/hrs-symbolic-2026-10-19/Gidney2025.qppm.final.cert (not installed: regenerate with export_hierarchy --hrs generate)",
-  "md5": "b5fb8b10c7da874fde9869ea25e6d2d1",
-  "unit_schedules": 491,
-  "checked": 491
+ "inputs": {
+  "scalars": {
+   "expBase": 0,
+   "m": 1280,
+   "top": 1695,
+   "accBase": 1382,
+   "dlogBase": 1280,
+   "resBase": 1487,
+   "helpBase": 1556,
+   "addrBase": 1625,
+   "ppBase": 1631,
+   "gradBase": 1280,
+   "maskBits": 28,
+   "gradBits": 32,
+   "D": 32,
+   "f": 33,
+   "w1": 6,
+   "W1": 214,
+   "w3": 3,
+   "W3a": 7,
+   "W3b": 7,
+   "w4": 5,
+   "W4": 5,
+   "ell": 21,
+   "cl": 21,
+   "mx": 1152,
+   "my": 128,
+   "baseG": 5,
+   "shT": 2015,
+   "offL4": 31424,
+   "offL3c": 13696,
+   "offL3b": 16960,
+   "offL3a": 31360,
+   "offL1": 0,
+   "primeStride": 32768,
+   "cb": 1055494466,
+   "recBase": 1055537059,
+   "recTop": 1056339811,
+   "trunc": 4753864465,
+   "P": 21696
+  },
+  "overrides": {
+   "expBase": 0,
+   "m": 1280,
+   "top": 1695,
+   "accBase": 1382,
+   "dlogBase": 1280,
+   "resBase": 1487,
+   "helpBase": 1556,
+   "addrBase": 1625,
+   "ppBase": 1631,
+   "gradBase": 1280,
+   "maskBits": 28,
+   "gradBits": 32,
+   "D": 32,
+   "f": 33,
+   "w1": 6,
+   "W1": 214,
+   "w3": 3,
+   "W3a": 7,
+   "W3b": 7,
+   "w4": 5,
+   "W4": 5,
+   "ell": 21,
+   "cl": 21,
+   "mx": 1152,
+   "my": 128
+  },
+  "unavailable_large_scalars_or_bounded_tables": [
+   "ehLogD",
+   "modN",
+   "baseH",
+   "Tanf",
+   "Tbar",
+   "Pmod",
+   "Pm1"
+  ]
  },
+ "options": "none: the stage is read as installed; no compiler option applies at this layer",
+ "program_md5": "bea2fe570e51b853900c089cd917285b",
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/Gidney2025/Gidney2025.qppm",
+   "joined_bytes_md5": "bea2fe570e51b853900c089cd917285b"
+  },
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs",
+   "joined_bytes_md5": "93f5c785d4855f9e91f16c7be37bebf7"
+  },
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args",
+   "joined_bytes_md5": "3f6371a2e7ee14fc9f6ad6053df072bd"
+  },
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.qppm.runtime",
+   "joined_bytes_md5": "8d238556f9b1b8c3b265f49b5d1b14e8"
+  },
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Runtime\\Gidney2025.qppm.services",
+   "joined_bytes_md5": "4b93c42aabd76a7c65bebb2812f47f76"
+  }
+ ],
+ "producing_executable_md5": "645138f0acdf36a6dc7997af6534f07d",
+ "uncommitted_sources": [
+  "compiler/analysis/system_sensitivity/dune",
+  "compiler/analysis/system_sensitivity/pinnacle_code.ml",
+  "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
+  "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
+ ],
+ "source_revision": "2da6c34ccad6822402eae28bbf89f75014fd23a8",
+ "label": "Gidney2025.qppm",
+ "layer": "qppm",
+ "paper": "gidney2025",
+ "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+ "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+ "schema": "formalrv-hierarchical-runtime-v1",
+ "status": "ESTABLISHED",
  "result": {
   "runtime": {
-   "exact_ns": "180005157892000",
-   "seconds": 180005.157892,
-   "hours": 50.00143274777778,
-   "days": 2.0833930311574074
+   "exact_ns": "152019319386000",
+   "seconds": 152019.319386,
+   "hours": 42.22758871833334,
+   "days": 1.759482863263889
   },
   "within_written_bound": true,
   "slack": {
@@ -284,41 +299,32 @@
    "days": 0.0
   }
  },
- "failures": [],
- "cpu_seconds": 59.016,
- "detail": {
-  "longest_path_ticks": 180005157892,
-  "coverage": {
-   "joint_pauli_product_measurement": "60346190606",
-   "ideal": "184073154376",
-   "ccz_state_preparation": "797082926",
-   "t_state_preparation": "83995660",
-   "measured_outcome_reaction": "131313671048",
-   "rotation_t_step": "2849",
-   "y_state_preparation": "57870946168",
-   "single_qubit_measurement": "70967480442"
+ "written_specification": {
+  "bound": {
+   "exact_ns": "152019319386000",
+   "seconds": 152019.319386,
+   "hours": 42.22758871833334,
+   "days": 1.759482863263889
   },
-  "engine": {
-   "unit_forms": 130,
-   "unit_instances": 4594,
-   "unit_applications_computed": 12725,
-   "memo_hits": 12295,
-   "certificates_checked": 491,
-   "certificates": 491,
-   "longest_unit_alone_ticks": 12779,
-   "walk_cpu_seconds": 1.6559999999999988
-  }
+  "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
+ },
+ "failures": [],
+ "settled": {
+  "check_report_md5": "67c5b17fdc600770b85cb04b702293f9",
+  "spec_md5": "6ff0ab61ebccbc61025cec5cf01fcab6",
+  "source_revision": "2da6c34ccad6822402eae28bbf89f75014fd23a8",
+  "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
  },
  "generation": {
-  "producing_executable_md5": "b317159e929be4bebcfae67aea9af3ea",
-  "cpu_seconds": 56.704,
-  "certificate_md5": "b5fb8b10c7da874fde9869ea25e6d2d1",
+  "producing_executable_md5": "645138f0acdf36a6dc7997af6534f07d",
+  "cpu_seconds": 85.079,
+  "certificate_md5": "d8b7be285628aa3c55f798caa4ba2100",
   "runtime": {
-   "exact_ns": "180005157892000",
-   "seconds": 180005.157892,
-   "hours": 50.00143274777778,
-   "days": 2.0833930311574074
+   "exact_ns": "152019319386000",
+   "seconds": 152019.319386,
+   "hours": 42.22758871833334,
+   "days": 1.759482863263889
   }
  },
- "binary_built_from": "a clean git archive of 9c0be019 (compiler/ and ftq_vm/), built with dune at C:/t/hrsf; uncommitted_sources names working-tree files of other sessions that this binary did not compile"
+ "binary_built_from": "a clean git archive of 2da6c34ccad6822402eae28bbf89f75014fd23a8 (compiler/ and ftq_vm/), built with dune at C:/t/hrsf3; uncommitted_sources names working-tree files of other sessions that this binary did not compile"
 }

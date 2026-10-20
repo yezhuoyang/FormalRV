@@ -13,13 +13,13 @@
    "certificates_checked": 40,
    "certificates": 40,
    "longest_unit_alone_ticks": 83440,
-   "walk_cpu_seconds": 173.37499999999997
+   "walk_cpu_seconds": 249.156
   }
  },
- "cpu_seconds": 399.26599999999996,
+ "cpu_seconds": 605.984,
  "certificate": {
-  "file": "compiler/_scratch/hrs-symbolic-2026-10-19/GE2021.prog.final.cert (not installed: regenerate with export_hierarchy --hrs generate)",
-  "md5": "59d33fa3e39dd1d44fcf60ee693282d8",
+  "file": "compiler/_scratch/hrs-symbolic-2026-10-19/GE2021.prog.final2.cert (not installed: regenerate with export_hierarchy --hrs generate)",
+  "md5": "31e7eb2f7718d8fffa1dac6aa86c02d7",
   "unit_schedules": 40,
   "checked": 40
  },
@@ -145,25 +145,25 @@
   },
   {
    "path": "FormalRV/Audit/GidneyEkera2021/Resource/Runtime/GE2021.prog.runtime",
-   "joined_bytes_md5": "610b350fd1e1c35ac196ae20d2c071f0"
+   "joined_bytes_md5": "cffd4ecd883e5b8bc09d65291b02b0f4"
   },
   {
    "path": "FormalRV/Audit/GidneyEkera2021/Resource/Runtime\\GE2021.prog.services",
    "joined_bytes_md5": "aad882f12df25ed6b601fccc4ee0ac56"
   }
  ],
- "producing_executable_md5": "6c6850dd6cfb63a6d8c84f9b40779efb",
+ "producing_executable_md5": "645138f0acdf36a6dc7997af6534f07d",
  "uncommitted_sources": [
   "compiler/analysis/system_sensitivity/dune",
   "compiler/analysis/system_sensitivity/pinnacle_code.ml",
   "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
   "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
  ],
- "source_revision": "142632829a1aeafa34b970aee642091bd698e610",
+ "source_revision": "2da6c34ccad6822402eae28bbf89f75014fd23a8",
  "label": "GE2021.prog",
  "layer": "prog",
  "paper": "ge2021",
- "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+ "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
  "schema": "formalrv-hierarchical-runtime-v1",
  "status": "ESTABLISHED",
@@ -193,15 +193,15 @@
  },
  "failures": [],
  "settled": {
-  "check_report_md5": "d46f8128381efe78c99e3adc23b9756b",
+  "check_report_md5": "9e8245a1ff66d57cc44327d30b03f37a",
   "spec_md5": "cffd4ecd883e5b8bc09d65291b02b0f4",
-  "source_revision": "9c0be019606545e60c8472dc98bb7a2f2016ffe0",
+  "source_revision": "2da6c34ccad6822402eae28bbf89f75014fd23a8",
   "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
  },
  "generation": {
-  "producing_executable_md5": "6c6850dd6cfb63a6d8c84f9b40779efb",
-  "cpu_seconds": 220.75,
-  "certificate_md5": "59d33fa3e39dd1d44fcf60ee693282d8",
+  "producing_executable_md5": "645138f0acdf36a6dc7997af6534f07d",
+  "cpu_seconds": 351.062,
+  "certificate_md5": "31e7eb2f7718d8fffa1dac6aa86c02d7",
   "runtime": {
    "exact_ns": "17936222975500",
    "seconds": 17936.2229755,
@@ -209,5 +209,5 @@
    "days": 0.2075951733275463
   }
  },
- "binary_built_from": "a clean git archive of 14263282 (compiler/ and ftq_vm/), built with dune at C:/t/hrsf; uncommitted_sources names working-tree files of other sessions that this binary did not compile"
+ "binary_built_from": "a clean git archive of 2da6c34ccad6822402eae28bbf89f75014fd23a8 (compiler/ and ftq_vm/), built with dune at C:/t/hrsf3; uncommitted_sources names working-tree files of other sessions that this binary did not compile"
 }

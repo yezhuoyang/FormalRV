@@ -19,8 +19,10 @@ compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs b
 | Stage | Bound (ns) | Hours | Report |
 |---|---:|---:|---|
 | `.prog` | 13,471,868,200,000 | 3.742 | `Gidney2025.prog.json` |
-| `.qppm` | 180,005,157,892,000 | 50.001 | `Gidney2025.qppm.json` |
-| `.qec` (cold storage) | 220,685,566,460,000 | 61.302 | `Gidney2025.qec.json` |
+| `.qppm` | 152,019,319,386,000 | 42.228 | `Gidney2025.qppm.json` |
+| `.qec` (cold storage) | 111,177,031,349,000 | 30.883 | `Gidney2025.qec.json` |
 | System `D_sys` (strict VM) | 609,553,334,398,122 | 169.320 | `Gidney2025.system.json` |
 
 The per-prime tables `Pmod` and `Pm1` are reserved both ways at every layer. The System row is the written program deadline the compiler derives for the cold-storage QEC program (`derive-contracts`), validated by the VM in strict mode (`--require-specs`); the listing, its machine input and the verdict are in [`../Inputs/Strict_q1054k_shares/`](../Inputs/Strict_q1054k_shares/README.md), with the per-block maintenance shares it assumes (routing 8,000 qubits/µs, classical data 20,000 bits/µs).
+
+Units are composed by per-record marks (commit `2da6c34c`): a unit waits only for the earlier accesses of the records it touches. The earlier figures, 50.001 h and 61.302 h, ordered every unit's first record write after every earlier record access. Two defects were fixed with the change. The 14 adder calls the PPM stage places by a shift were moved by the shift in qubits rather than in wires, so they landed on other qubits; with per-record marks they would give 30.886 h, not 42.228 h. At the QEC stage, the frame updates of `gLoop1` and `gLoop3Step` sit in a fan-out loop after the run that decodes the bands they read, and those reads were dropped; they now wait for the decode.
