@@ -5,6 +5,7 @@ import FormalRV.Audit.Jacinto2026.Semantic.Validation.PaperPointRequires
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.AdderLower
 import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.Pair
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.LookupLower
+import FormalRV.Audit.Semantic.Shared.Lookup.FlatQROM
 
 /-!
 # Build target `FormalRV.Targets.Jacinto2026`
