@@ -22,7 +22,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.QParamSpec.Hoare (XCov_czCom XCov_comAsc)
 open FormalRV.QParam.ExE (comAsc)
-open FormalRV.QParamSpec.BasisAsc (ascCom ascCom_succ ascCom_zero)
+open FormalRV.QParamSpec.BasisAsc (ascCom ascCom_succ ascCom_zero ascCom_eq_foldl)
 open FormalRV.QParamSpec.BasisCZ (czCom)
 open FormalRV.Examples.Lookup.SegCohGeneric (mix XCov XCov_meas XCov_skip XCov_useq)
 open FormalRV.Shor.ProgramAdapters.ParityGridPair (parCell parCell_pair ascCom_sign ind)
@@ -154,6 +154,54 @@ theorem phaseSplit_pair (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → 
 
 end PhaseLeaf
 
+/-! ### The phase leaf as written: `for j < nU: when ⊕ i < W . (c[rec(i)] ∧ q): CZ(c, uB + j)` -/
+
+open FormalRV.Shor.Program.GateLang in
+open FormalRV.QParam (elabAt) in
+set_option maxHeartbeats 4000000 in
+/-- ★ the phase leaf's loop, elaborated at any argument expressions whose values are as stated,
+lowers to `phaseLeaf` -/
+theorem phaseLeaf_lower (genv : GadgetEnv) (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
+    (bE nE recE loE hiE : GExpr) (q : GPred) (msk : Nat → Nat → Nat → Bool)
+    (W cb uB nU c b : Nat)
+    (hb : bE.eval eenv aenv = nU)
+    (hW : ∀ j, nE.eval (("j", 0 + j) :: eenv) aenv = W)
+    (hrec : ∀ j k, recE.eval (("i", k) :: ("j", 0 + j) :: eenv) aenv = cb + k)
+    (hq : ∀ j k, q.eval (("i", k) :: ("j", 0 + j) :: eenv) aenv = msk b j k)
+    (hlo : ∀ j, loE.eval (("j", 0 + j) :: eenv) aenv = c)
+    (hhi : ∀ j, hiE.eval (("j", 0 + j) :: eenv) aenv = uB + j)
+    (hkeep : FormalRV.QParam.parKeeps "i" (Circ.ctrl loE (Circ.Rz hiE (.lit 0))) = true) :
+    (elabAt genv aenv (g + 4) eenv
+        (Circ.forRange "j" (.lit 0) bE
+          (Circ.cifPar "i" nE recE q (Circ.ctrl loE (Circ.Rz hiE (.lit 0)))))).toBaseCom
+        aenv dim venv 0
+      = some (phaseLeaf (dim := dim) msk W cb uB nU c b) := by
+  rw [show g + 4 = (g + 3) + 1 from rfl, FormalRV.QParam.elab_forRange]
+  have hl0 : (GExpr.lit 0).eval eenv aenv = 0 := rfl
+  rw [hl0, show bE.eval eenv aenv - 0 = nU by rw [hb, Nat.sub_zero], phaseLeaf]
+  refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun j _ ↦ ?_)
+  rw [show g + 3 = (g + 2) + 1 from rfl,
+    FormalRV.QParam.elab_cifPar_keep (genv := genv) (aenv := aenv) (f := g + 2)
+      (env := ("j", 0 + j) :: eenv) hkeep]
+  have hbody : elabAt genv aenv (g + 2) (("j", 0 + j) :: eenv)
+      (Circ.ctrl loE (Circ.Rz hiE (.lit 0))) =
+      Circ.ctrl (GExpr.lit c) (Circ.Rz (GExpr.lit (uB + j)) (GExpr.lit 0)) := by
+    show Circ.ctrl (GExpr.lit (loE.eval (("j", 0 + j) :: eenv) aenv))
+        (Circ.Rz (GExpr.lit (hiE.eval (("j", 0 + j) :: eenv) aenv)) (GExpr.lit 0)) = _
+    rw [hlo, hhi]
+  rw [hbody, FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_cifPar_foldl dim aenv venv 0
+    "i" _ _ _ _ rfl (fun _ ↦ czCom dim c (uB + j))
+    (fun k ↦ FormalRV.QParamSpec.BasisCZ.toBaseCom_cz dim c (uB + j) aenv _), ascCom_eq_foldl]
+  congr 1
+  have hWl : (GExpr.lit (nE.eval (("j", 0 + j) :: eenv) aenv)).eval venv aenv = W := hW j
+  rw [hWl]
+  refine List.foldl_ext _ _ _ (fun a k hk ↦ ?_)
+  have hk' : k < W := List.mem_range.mp hk
+  simp only [hW j] at *
+  rw [FormalRV.QParam.parSel_read "i" _ hk', FormalRV.QParam.parTable_read "i" _ hk', hrec j k,
+    hq j k, parCell]
+
+#verify_clean phaseLeaf_lower
 #verify_clean phaseLeaf_pair
 #verify_clean phaseSplit_pair
 
