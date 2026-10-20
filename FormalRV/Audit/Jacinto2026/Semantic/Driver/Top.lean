@@ -1,6 +1,7 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.Lower
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.ReadBaseEvent
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFinal
+import FormalRV.Audit.Jacinto2026.Semantic.Driver.MulContract
 
 /-!
 # ★★★ `jacinto2026`, from its new gadgets' contracts
@@ -13,7 +14,10 @@ leaves the final branch family (`Semiclassical.qpe_loop`); its records read an o
 by Ekerå's lattice step with probability at least `1 − ehTail − 2^{−ehB}`
 (`Semiclassical.qpe_bound` at `P = 1`, where the runway wrap condition holds outright).
 
-`jc_top_semantic` is the source row of `jacinto2026`, conditional on `JcContracts`.
+`jc_top_semantic` is the source row of `jacinto2026`, conditional on `JcContracts`;
+`jc_top_semantic_of_cosets` the same row with the multiplication's contract discharged
+(`MulContract.jc_mult_contract`), conditional on the coset initialisers' (`JcCosetContracts`) and
+on the program's table array holding `T`.
 -/
 
 set_option autoImplicit false
@@ -381,6 +385,47 @@ theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
 
 end Row
 
+/-- ★ the coset initialisers' contracts and the discharged multiplication's make the named
+contracts, at fuel `f0 + 184` -/
+theorem jc_contracts_of_cosets {aenv : ArrEnv} {v : String → Nat} {T : Nat → Nat} {f0 : Nat}
+    (R : JcReq v T) (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hc : JcCosetContracts (v "dim") aenv v f0) : JcContracts (v "dim") aenv v T (f0 + 184) where
+  cosetA f env venv e := by
+    have h := hc.cosetA (f + 184) env venv e
+    rwa [show f + 184 + f0 = f + (f0 + 184) by ring] at h
+  cosetB f env venv e := by
+    have h := hc.cosetB (f + 184) env venv e
+    rwa [show f + 184 + f0 = f + (f0 + 184) by ring] at h
+  mult f env venv e k hk := by
+    have h := jc_mult_contract R aenv hTT (f + f0) env venv e k hk
+    rwa [show f + f0 + 184 = f + (f0 + 184) by ring] at h
+
+/-- ★★★★★ **`jacinto2026`, from the coset initialiser's contract alone**: the windowed
+multiplication's contract is discharged (`MulContract.jc_mult_contract`); for every context
+meeting the top `requires` whose table array is `T`, if the coset initialisers meet their
+contract, the parsed program lowers to a command that meets the parsed `assumes`/`ensures`/
+`outcomes`: the readout reads an outcome recoverable by Ekerå's lattice step with probability at
+least `1 − ehTail − 2^{−ehB}`. -/
+theorem jc_top_semantic_of_cosets (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx)
+    (v : String → Nat) (T : Nat → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
+    (hrecord : ∃ width, jcTop.qWidth = some width ∧
+      c.recBase = toN (SExpr.evalF jcDefs (F + 6) c width))
+    (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
+    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hreq : SProp'.holds jcDefs (F + 6) c jcTop.requires)
+    (hc : JcCosetContracts (v "dim") aenv v f0) :
+    ∃ B : BaseCom (v "dim"),
+      (FormalRV.QParam.elabAt jcGadgets aenv (fuel + (f0 + 184) + 13) env jcProgram).toBaseCom aenv
+        (v "dim") venv 0 =
+        some B ∧
+      SemanticAt jcTop jcDefs (F + 6) c (v "dim") B :=
+  jc_top_semantic F fuel (f0 + 184) env venv aenv c v T hv hargs hrecord hT hreq
+    (jc_contracts_of_cosets (jc_req_of_requires F c v T hv hT hreq) hTT hc)
+
+#verify_clean jc_contracts_of_cosets
+#verify_clean jc_top_semantic_of_cosets
 #verify_clean jcTop_ensures
 #verify_clean jc_ensures_iff_cells
 #verify_clean source_outcomes

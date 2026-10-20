@@ -28,8 +28,10 @@ idle-error term, and the source row `jacinto2026` from the named contracts of it
 initialiser and windowed multiplication (`Semantic/Driver/Top.jc_top_semantic`: the readout
 recovers the order with probability at least `1 − ehTail − 2^−ehB`), instantiated at the monolithic
 point, where the `requires` holds and the bound is at least 0.87 (`Semantic/Validation`). The
-contracts are premises,
-not yet proved, and the `.prog` → `.qppm` step is not covered. This target does not certify the
+windowed multiplication's contract is proved (`Driver/MulContract.jc_mult_contract`: lookup, measured
+adder and measured unlookup composed on label pairs, `Shared/Lookup/LookupAdd`), so the row holds
+from the coset initialiser's contract alone (`Driver/Top.jc_top_semantic_of_cosets`); that
+contract is a premise, not yet proved, and the `.prog` → `.qppm` step is not covered. This target does not certify the
 paper's distributed execution (Bell pairs, seam surgery, per-link rates), its factories or
 physical resources.
 

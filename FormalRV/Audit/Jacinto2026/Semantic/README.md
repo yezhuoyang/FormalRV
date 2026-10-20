@@ -5,15 +5,17 @@
 The logical program is Gouzien and Sangouard's windowed modular exponentiation (arXiv:2103.06159,
 Apps. A–D), which the paper costs in App. K. These modules bind the parsed file and its top row,
 and prove the row's success bound for the source from two named contracts of the new gadgets
-(`Driver/Top.jc_top_semantic`); the contracts are not yet proved.
+(`Driver/Top.jc_top_semantic`). The windowed multiplication's contract is proved
+(`Driver/MulContract.jc_mult_contract`), so the bound holds from the coset initialiser's contract
+alone (`Driver/Top.jc_top_semantic_of_cosets`); that contract is not yet proved.
 
 | Module | Statement |
 |---|---|
 | [Driver/Requires.lean](Driver/Requires.lean) | The clauses of the top `requires` the source proof reads, decoded with GE2021's clause decoders (`jc_req_of_requires`); the table clause is GE2021's at the widths `bits` and `jL` (`table_of_clause_at`). |
 | [Driver/Words.lean](Driver/Words.lean) | The multiplication by window `k` at one runway piece (`jcMulOut`: GE2021's `rmPN`/`rmWN` at `P = 1`), its admitted words and frame (`jcClearCells_pre`, `jcMulOut_off`, `jcMulOut_clrN`, `jcMulOut_band`), and its action on the recycled-window words (`jcMul_word`). |
-| [Driver/Contracts.lean](Driver/Contracts.lean) | **The named premises** (`JcContracts`): the coset initialiser's contract (`CosetAction`, the uniform coset superposition with its records forgotten) at its two calls, and the windowed multiplication's (its call lowers to the window's Hadamards and a measuring command with `MargAction` `jcMulOut`). From the two initialisers, the branch family before any window (`jc_prefix`). |
+| [Driver/Contracts.lean](Driver/Contracts.lean) | **The named premises** (`JcContracts`): the coset initialiser's contract (`JcCosetContracts`: `CosetAction`, the uniform coset superposition with its records forgotten) at its two calls, and the windowed multiplication's (its call lowers to the window's Hadamards and a measuring command with `MargAction` `jcMulOut`; proved, `MulContract.jc_mult_contract`). From the two initialisers, the branch family before any window (`jc_prefix`). |
 | [Driver/Lower.lean](Driver/Lower.lean) | `jcRecycled`'s body is the parsed statements (`driver_body`); with the callees as their contracts state, the program lowers to the flip, the two initialisers and the shared window loop of `numMults` windows (`prog_lower`), each readout through the shared readout lemmas. |
-| [Driver/Top.lean](Driver/Top.lean) | ★ **`jc_top_semantic`**: for every context meeting the top `requires`, if `JcContracts` holds, the parsed program lowers to a command meeting `assumes`/`ensures`/`outcomes`: `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`. Through the shared recycled-window argument (`qpe_loop` with the initialisers' records forgotten, `qpe_bound` at `P = 1`). |
+| [Driver/Top.lean](Driver/Top.lean) | ★ **`jc_top_semantic`**: for every context meeting the top `requires`, if `JcContracts` holds, the parsed program lowers to a command meeting `assumes`/`ensures`/`outcomes`: `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`. Through the shared recycled-window argument (`qpe_loop` with the initialisers' records forgotten, `qpe_bound` at `P = 1`). ★ **`jc_top_semantic_of_cosets`**: the same row from the coset initialiser's contract alone (`JcCosetContracts`) and the program's table array holding `T`, the multiplication's contract discharged (`jc_contracts_of_cosets`, fuel `f0 + 184`). |
 | [Driver/AdderLower.lean](Driver/AdderLower.lean) | Toward the multiplication contract: the placed measured adder `jcAdder` (Examples/MeasAdder's members placed by `jcTri` on three separate registers, plus Jacinto's carry tail) lowers to the shared separate-register command `Shared/Arithmetic/MeasuredAdder/Command.adderCom` (`adder_lower`, member by member). Its action is proved at the shared level: `Shared/Arithmetic/MeasuredAdder/Pair.adder_pair`, on any pair of basis labels with clear carries and records, makes the target `(X + Y) mod 2^L`, keeps the addend, clears the carries and leaves the `L - 1` records a uniform mixture (every release's phase fix cancels: `Labels.tail_release`, `Labels.rev_release`). The lookup and the unlookup around it are next. |
 | [Driver/LookupLower.lean](Driver/LookupLower.lean) | The lookup lowered: `jcQROM` is the shared unary-iteration lookup `Shared/Lookup/UnaryQROM.qromCom` with the address map `jcAw` (exponent window below `we`, source register above) and the ascending word leaf (`qrom_lower`, by induction on the depth); `jcLookup` is its MSB-split form `splitCom` (`lookup_lower`). Their action is proved at the shared level: `qrom_pair`, `split_pair` (each label takes the table entry at its address; the `2^wq - 2` records are a uniform mixture). |
 | [Driver/UnlookupLower.lean](Driver/UnlookupLower.lean) | The measured unlookup lowered: `jcMeasureX` is GE2021's `relLoop0`, `jcUnaryInit`/`jcUnaryDeinit` the shared unary encoding and its measured release (`measX_lower`, `uinit_lower`, `udeinit_lower`); the whole `jcUnlookup(D + 1, sB, tOff, cb)`, its globals read from the environment, lowers to them with the AND ladder and the `2^(D+1)` steps of the flat sweep between (`unl_lower`): ladder controls `ctlQ` (`jcCtl_eval`), phase leaf over `T[tOff + j + 2^wExp b]` (`Shared/Lookup/PhaseLeaf.phaseLeaf_lower`), records level-grouped from `cb + bits` (`levelRec`). Its channel is the shared `unlookupCom`'s (`jcUnl_eval`), whose action is `Shared/Lookup/Unlookup.unlookup_mix`; lookup, adder and unlookup compose in `Shared/Lookup/LookupAdd.la_mix`. |
@@ -23,7 +25,7 @@ and prove the row's success bound for the source from two named contracts of the
 | [Driver/Pass.lean](Driver/Pass.lean) | A pass as a measuring relabelling: the multiplication admits labels whose scratch and record band are clear (`ScrClean`); each lookup addition admits and keeps them (`jcWin_clean`, `laOut_scr`) and its records lie in its stretch of the band (`jcWin_recs`); on a pass layout (`JcPassLay`, windows `JcPassLay.win`/`JcPassLay.last`) the pass applies its windows' additions in turn, its records a uniform mixture (`jc_pass_mix`). |
 | [Driver/MulValue.lean](Driver/MulValue.lean) | What a pass adds: the lookup's address is the exponent window's word plus `2^E` times the source window's (`jc_addr_word`); a window on a label whose target holds a word leaves the target holding the sum (`jcWinOut_oneLab`), the full windows the running sum (`jc_loop_value`), and the pass the target's word plus each window's table entry modulo `2^W`, window `k`'s source bits being GE2021's `getRegN src (k·wM) wM`, the top window cut at the register's end (`jc_window_word`, `jc_pass_value`). |
 | [Driver/MulContract.lean](Driver/MulContract.lean) | The multiplication's marginal action: pass 1's windows do not see pass 0's records (`jcPass_recs`, `jcPass_xcov`), so the passes compose (`jc_mul_mix`); a pass's window sum is GE2021's `mrAccN` at one piece (`jc_sum_mrAcc`, with GE2021's `RwVirtual.vwWordN_one`); on a word whose scratch and band are cleared the two passes leave the registers `rmPN`/`rmWN` (`jc_two_pass_word`, `jc_mul_word`), and the records forgotten the command is `Words.jcMulOut` (`jc_mul_marg`, through the shared `Composition/MixMargAction.MixAct.margAction`). |
-| [Validation/PaperPointRequires.lean](Validation/PaperPointRequires.lean) | At the monolithic point (`c_pad = 28`, `jL = 2076`, the stored point's register layout, GE2021's certified RSA-2048-shaped witness, `ehB = 3`) the parsed `requires` holds (`requires_holds`, through the converse decoder `Driver/Requires.jc_requires_of_req`), so the row is not vacuous there; the row at the point (`source_row_at_point`, conditional on the contracts); the bound there is at least 0.87 (`bound_at_point`), and `ehB = 3` is the largest the runway guard admits (`guard_at_point`). |
+| [Validation/PaperPointRequires.lean](Validation/PaperPointRequires.lean) | At the monolithic point (`c_pad = 28`, `jL = 2076`, the stored point's register layout, GE2021's certified RSA-2048-shaped witness, `ehB = 3`) the parsed `requires` holds (`requires_holds`, through the converse decoder `Driver/Requires.jc_requires_of_req`), so the row is not vacuous there; the row at the point (`source_row_at_point`, conditional on the contracts; `source_row_at_point_of_cosets`, on the coset initialiser's contract alone); the bound there is at least 0.87 (`bound_at_point`), and `ehB = 3` is the largest the runway guard admits (`guard_at_point`). |
 | [Bindings/Source.lean](Bindings/Source.lean) | `jcGadgets` and `jcProgram` are the parse of [Jacinto2026.prog](../Jacinto2026.prog/sources), accepted by the Lean reader's checks (including the record discipline). Every reused and new gadget resolves (`jacinto_gadgets_present`). The measured Gidney adder's ten members agree with `FormalRV/Examples/MeasAdder`'s parse recursively (`jacinto_measured_adder_environment`), so any body calling only them elaborates identically in both environments (`jacinto_measured_adder_elab`). `hadamards` is GE2021's (`jacinto_hadamards_reused`). The lookup, unlookup, adder wrapper and coset initialiser are new: none is in GE2021's or MeasAdder's table (`jacinto_new_gadgets`). The top row `jacinto2026` is `jcTop`, read in GE2021's definition table (`jacinto_definitions`: `jcDefs = geDefs`). |
 
 ## Reuse and its boundary
@@ -85,7 +87,7 @@ noiseless limit; that is a limit of the bound's technique, not a statement about
 arithmetic.
 
 **Proved for the source, from named contracts** (user decision 2026-10-20: source first, gap
-explicit). `jc_top_semantic` is the shared recycled-window argument
+explicit; the multiplication's contract proved 2026-10-20). `jc_top_semantic` is the shared recycled-window argument
 (`Shared/Readout/Semiclassical/Recycled`), as for Zhou2025, with two premises about Jacinto's own
 gadgets (`JcContracts`):
 
@@ -98,12 +100,17 @@ gadgets (`JcContracts`):
 
 The multiplication's source and target alternate with `(m + pass) mod 2` exactly as GE2021's
 `rmPN`/`rmWN` alternate with the parity of `m`, and its lookup addresses are the exponent window
-low and the multiplicand window high, as `geTableValue` indexes them. The small-register
-regression (`jacinto_source_cases`) checks pieces of both numerically, the coset initialiser's
-state and single lookup–add–unlookup steps, but not a whole two-pass multiplication and not the
-pairwise (coherent) form; proving the contracts is the next step. The `.prog` → `.qppm` step stays a named gap: the mapped lowering prints the bound with a
+low and the multiplicand window high, as `geTableValue` indexes them. Premise 2 is proved
+(`Driver/MulContract.jc_mult_contract`): each lookup addition is the shared split lookup, the
+measured adder and the measured unlookup composed on pairs of basis labels
+(`Shared/Lookup/LookupAdd.la_mix`), the windows and passes compose because each is blind to the
+earlier records (`Driver/Pass.jc_pass_mix`, `Driver/MulContract.jc_mul_mix`), the window sums are
+GE2021's `mrAccN` at one piece (`jc_sum_mrAcc`), and the label-pair action becomes the contract's
+`MargAction` with the records forgotten (`Shared/Composition/MixMargAction`). It needs the program's
+table array to hold `T` (`tableOf aenv "T" = T`, true at the point). Premise 1 is still a premise;
+the small-register regression (`jacinto_source_cases`) checks the coset initialiser's state
+numerically, not its pairwise (coherent) form. The `.prog` → `.qppm` step stays a named gap: the mapped lowering prints the bound with a
 vacuous readout factor ([finding J8](../Resource/README.md#findings)).
 
-Open: the two contracts (the placed adder's coherent action, the lookup–add–unlookup step, the
-windowed multiplication, the coset initialiser and its comparator); the `.prog` → `.qppm`
+Open: the coset initialiser's contract (`jcCosetInit` and its comparator); the `.prog` → `.qppm`
 transport.

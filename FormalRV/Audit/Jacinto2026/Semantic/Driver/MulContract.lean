@@ -262,6 +262,91 @@ theorem jc_mul_marg (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf ae
   · unfold jcMulPre
     rw [testBit_setRegN, if_pos ⟨h1, h2⟩, Nat.zero_testBit]
 
+/-! ## At the point -/
+
+/-- a pass reads one of the two registers and adds into the other -/
+theorem jc_src_tgt {aB bB : Nat} (hab : aB ≤ bB) (m p : Nat) :
+    (jcSrc aB bB m p = aB ∧ jcTgt aB bB m p = bB) ∨ (jcSrc aB bB m p = bB ∧ jcTgt aB bB m p = aB) := by
+  unfold jcSrc jcTgt
+  rcases Nat.mod_two_eq_zero_or_one (m + p) with h | h
+  · have h' : (m + p + 1) % 2 = 1 := by omega
+    left; rw [h, h']; omega
+  · have h' : (m + p + 1) % 2 = 0 := by omega
+    right; rw [h, h']; omega
+
+/-- ★ the passes' layout at the point, from the decoded `requires` -/
+theorem jc_pass_lay {v : String → Nat} {T : Nat → Nat} (R : JcReq v T) (k p cbP : Nat)
+    (hk : k < v "numMults")
+    (hc1 : jcC0 v + k * v "windowRecords" ≤ cbP)
+    (hc2 : cbP + v "numWinMul" * v "stepRec" ≤ jcC0 v + k * v "windowRecords" + v "windowRecords") :
+    JcPassLay (v "dim") (v "expWire") (v "wExp") (jcSrc (v "aBase") (v "bBase") k p)
+      (jcTgt (v "aBase") (v "bBase") k p) (v "cBase") (v "tBase") (v "bits") (v "jL") (v "wMul")
+      (v "numFullMul") cbP (v "stepRec") (jcC0 v + k * v "windowRecords") (v "windowRecords") := by
+  have hb := R.bits; have hwE := R.wExp; have hwM := R.wMul; have hjL := R.jL; have hcm := R.cm0
+  have hcb := R.cmb; have hxa := R.xa; have hab := R.ab; have hbc := R.bc; have htc := R.tc
+  have hfit := R.fit; have hwr := R.wr; have hrb := R.rb; have hrs := R.recS; have hnA := R.nA
+  have hL := R.ehL; have hnF := R.nFM; have hnW := R.nWc; have hst := R.stepRec
+  have hmw : (k + 1) * v "windowRecords" ≤ v "numMults" * v "windowRecords" :=
+    Nat.mul_le_mul_right _ hk
+  have e1 : (k + 1) * v "windowRecords" = k * v "windowRecords" + v "windowRecords" := by ring
+  have e2 : (v "numFullMul" + 1) * v "stepRec" = v "numWinMul" * v "stepRec" := by rw [hnF]
+  rw [hwM] at hnW
+  have hst' : jcWinWidth (v "bits") (v "wExp") (v "jL") (v "wMul" - 1) = v "stepRec" := by
+    simp only [jcWinWidth, hwE, hwM, hst, hb]
+    norm_num
+  rcases jc_src_tgt (show v "aBase" ≤ v "bBase" by omega) k p with ⟨hs, ht⟩ | ⟨hs, ht⟩ <;>
+    rw [hs, ht] <;>
+    exact ⟨by omega, by omega, by omega, by omega, by omega, by omega,
+      by rw [hwE, hwM]; norm_num; omega, by rw [hwE, hwM]; omega, by unfold jcC0 jcRb; omega,
+      hc1, hst'.le, by rw [e2]; omega, by unfold jcC0 jcRb at *; omega, by omega, by omega,
+      by omega, by rw [hwM]; omega, by rw [hwM]; omega⟩
+
+/-- ★★★★ **The windowed multiplication meets its named contract** (`JcContracts.mult`): at every
+environment carrying the point's values, window `k`'s parsed call lowers, at fuel `f + 184`, to the
+window's Hadamards and the two passes, whose records forgotten are GE2021's runway multiplication
+at one piece (`Words.jcMulOut`) on every admitted word.  The table the program reads is `T`. -/
+theorem jc_mult_contract {v : String → Nat} {T : Nat → Nat} (R : JcReq v T)
+    (aenv : FormalRV.Shor.Program.GateLang.ArrEnv)
+    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r) (f : Nat)
+    (env venv : FormalRV.Shor.Program.GateLang.VarEnv) (henv : EnvAt env aenv v) (k : Nat)
+    (hk : k < v "numMults") :
+    ∃ M : BaseCom (v "dim"),
+      (FormalRV.QParam.elabAt FormalRV.Audit.Jacinto2026.Semantic.jcGadgets aenv (f + 184) env
+          (mulCall k (FormalRV.Audit.Shared.Semiclassical.qpeW (v "wExp") (jcNE v) k)
+            (jcC0 v + k * v "windowRecords"))).toBaseCom aenv (v "dim") venv 0 =
+        some (Com.useq (FormalRV.QParam.Ex1.hBandCom (v "dim") (v "expWire")
+          (FormalRV.Audit.Shared.Semiclassical.qpeW (v "wExp") (jcNE v) k)) M) ∧
+      GEWordContract.MargAction M
+        (jcMulPre (v "cBase") (jcNS v) (jcC0 v + k * v "windowRecords") (v "windowRecords"))
+        (recBand (v "dim") (jcC0 v + k * v "windowRecords") (v "windowRecords"))
+        (jcMulOut T (v "bits") (v "jL") (v "aBase") (v "bBase") (v "expWire") (v "wExp") (v "wMul")
+          (v "numWinMul") (v "tSize") k (v "cBase") (jcNS v) (jcC0 v + k * v "windowRecords")
+          (v "windowRecords")) := by
+  have He : JcEnv env aenv (v "bits") (v "tBase") (v "wExp") (v "expWire") (v "cBase") (v "jL")
+      (v "wMul") (v "aBase") (v "bBase") (v "numFullMul") (v "numWinMul") (v "tSize")
+      (v "stepRec") :=
+    ⟨henv _ (by decide) (by decide), henv _ (by decide) (by decide), henv _ (by decide) (by decide),
+      henv _ (by decide) (by decide), henv _ (by decide) (by decide), henv _ (by decide) (by decide),
+      henv _ (by decide) (by decide), henv _ (by decide) (by decide), henv _ (by decide) (by decide),
+      henv _ (by decide) (by decide), henv _ (by decide) (by decide), henv _ (by decide) (by decide),
+      henv _ (by decide) (by decide)⟩
+  have hb := R.bits; have hwE := R.wExp; have hwM := R.wMul; have hjL := R.jL; have hcm := R.cm0
+  have hcb := R.cmb; have hnF := R.nFM; have hnW := R.nWc; have hwr := R.wr; have hab := R.ab
+  have htc := R.tc
+  rw [hwM] at hnW
+  have e2 : 2 * v "numWinMul" * v "stepRec" =
+      v "numWinMul" * v "stepRec" + v "numWinMul" * v "stepRec" := by ring
+  have Pl0 := jc_pass_lay R k 0 (jcC0 v + k * v "windowRecords") hk le_rfl (by omega)
+  have Pl1 := jc_pass_lay R k 1 (jcC0 v + k * v "windowRecords" + v "numWinMul" * v "stepRec") hk
+    (by omega) (by omega)
+  have hl := mul_lower aenv (v "dim") venv He k (FormalRV.Audit.Shared.Semiclassical.qpeW (v "wExp")
+    (jcNE v) k) (jcC0 v + k * v "windowRecords") f (by omega) (by rw [hwM]; omega)
+    (by rw [hwM]; omega) (by omega) (by omega)
+  refine ⟨_, ?_, jc_mul_marg aenv T hTT k hnF.symm Pl0 Pl1 hab (by omega)⟩
+  rw [show f + 184 = f + 12 * (v "wExp" + v "wMul") + 64 by rw [hwE, hwM]]
+  exact hl
+
+#verify_clean jc_mult_contract
 #verify_clean jc_mul_word
 #verify_clean jc_mul_marg
 #verify_clean jcPass_recs

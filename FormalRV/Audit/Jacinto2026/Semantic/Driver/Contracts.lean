@@ -5,7 +5,9 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Generic
 # The new gadgets' contracts, as named premises
 
 User decision of 2026-10-20 (source first, gap explicit): the source bound of `jacinto2026` is
-proved from two contracts of Jacinto's own gadgets, stated here and not yet discharged.
+proved from two contracts of Jacinto's own gadgets, stated here.  The multiplication's is
+discharged (`MulContract.jc_mult_contract`, with the program's table `T`); the coset
+initialiser's (`JcCosetContracts`) is still a premise.
 
 * **The coset initialiser** (`jcCosetInit`, Gouzien–Sangouard Figs. 6–8): on every pair of words
   whose scratch and own record band are clear and whose register holds a value `x < N`, the
@@ -107,10 +109,9 @@ abbrev jcNS (v : String → Nat) : Nat := v "jL" - 1 + v "bits"
 /-- The exponent's length. -/
 abbrev jcNE (v : String → Nat) : Nat := v "nA" + v "ehL"
 
-/-- ★★ **The named contracts of Jacinto's new gadgets**, at the parsed calls of `jcRecycled`, for
-every environment carrying the point's values and every fuel above `f0`. -/
-structure JcContracts (dim : Nat) (aenv : ArrEnv) (v : String → Nat) (T : Nat → Nat)
-    (f0 : Nat) : Prop where
+/-- ★★ **The coset initialisers' contracts**, at their two parsed calls of `jcRecycled`, for every
+environment carrying the point's values and every fuel above `f0`. -/
+structure JcCosetContracts (dim : Nat) (aenv : ArrEnv) (v : String → Nat) (f0 : Nat) : Prop where
   cosetA : ∀ (f : Nat) (env venv : VarEnv), EnvAt env aenv v → ∃ C : BaseCom dim,
     (elabAt jcGadgets aenv (f + f0) env (ciCall v (v "aBase") (jcRb v))).toBaseCom aenv dim
         venv 0 = some C ∧
@@ -123,6 +124,11 @@ structure JcContracts (dim : Nat) (aenv : ArrEnv) (v : String → Nat) (T : Nat 
         (recBand dim (jcRb v + v "initRec") (v "initRec")) (v "bBase") (v "jL") (v "cm")
         (v "N") ∧
       ∀ w ∈ recBand dim (jcRb v) (v "initRec"), ComAvoids w C
+
+/-- ★★ **The named contracts of Jacinto's new gadgets**: the coset initialisers' and the windowed
+multiplication's (discharged by `MulContract.jc_mult_contract`). -/
+structure JcContracts (dim : Nat) (aenv : ArrEnv) (v : String → Nat) (T : Nat → Nat)
+    (f0 : Nat) : Prop extends JcCosetContracts dim aenv v f0 where
   mult : ∀ (f : Nat) (env venv : VarEnv), EnvAt env aenv v → ∀ k < v "numMults",
     ∃ M : BaseCom dim,
       (elabAt jcGadgets aenv (f + f0) env (mulCall k (qpeW (v "wExp") (jcNE v) k)

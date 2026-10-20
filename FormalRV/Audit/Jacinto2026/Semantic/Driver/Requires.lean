@@ -74,6 +74,31 @@ structure JcReq (v : String → Nat) (T : Nat → Nat) : Prop where
     ∀ a, a < v "tSize" → T (((2 * m + pass) * v "numWinMul" + k) * v "tSize" + a) =
       GERunway.tableRwN ((v "bits" + v "bits" - 1) / v "bits") (v "N") (v "g") (v "gInv")
         (v "wExp") (v "wMul") (v "bits") (v "jL") (v "nA") (v "nA" + v "ehL") m pass k a
+  nFM : v "numFullMul" + 1 = v "numWinMul"
+  stepRec : v "stepRec" = (2 ^ (v "wExp" + v "wMul") - 2) + (v "jL" - 1) + v "bits" +
+    (2 ^ v "wExp" - 1) + (2 ^ v "wMul" - 2)
+
+/-- the record stride's expression, valued at widths `wExp = wMul = 5` -/
+theorem stepRec_valN (F : Nat) (c : Ctx) (v : String → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ)) (hwE : v "wExp" = 5) (hwM : v "wMul" = 5)
+    (hjL : 1 ≤ v "jL") :
+    SExpr.evalF geDefs (F + 6) c
+      (.add (.add (.add (.add (.sub (.pow (.lit 2) (.add (.var "wExp") (.var "wMul"))) (.lit 2))
+        (.sub (.var "jL") (.lit 1))) (.var "bits")) (.sub (.pow (.lit 2) (.var "wExp")) (.lit 1)))
+        (.sub (.pow (.lit 2) (.var "wMul")) (.lit 2))) =
+      (((2 ^ (v "wExp" + v "wMul") - 2) + (v "jL" - 1) + v "bits" + (2 ^ v "wExp" - 1) +
+        (2 ^ v "wMul" - 2) : Nat) : ℂ) := by
+  have x (fu : Nat) (s : String) := valN_var geDefs fu c s (v s) (hv s)
+  exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul"))) (valN_lit _ _ _ _)
+        (by rw [hwE, hwM]; norm_num))
+      (valN_sub _ _ _ _ _ _ _ (x _ "jL") (valN_lit _ _ _ _) hjL))
+      (x _ "bits"))
+      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "wExp"))
+        (valN_lit _ _ _ _) (Nat.one_le_two_pow)))
+      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "wMul"))
+        (valN_lit _ _ _ _) (by rw [hwM]; norm_num))
 
 /-- ★★ **Every clause of Jacinto's top `requires` the source proof reads.** -/
 theorem jc_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat → Nat)
@@ -84,7 +109,7 @@ theorem jc_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat →
   rw [jacinto_resource_definitions] at h
   unfold jcTop at h
   simp only [SProp'.holds] at h
-  obtain ⟨h1, h2, h3, h4, h5, h6, -, h8, h9, h10, h11, h12, -, h14, h15, -, h17, -, h19, h20,
+  obtain ⟨h1, h2, h3, h4, h5, h6, -, h8, h9, h10, h11, h12, -, h14, h15, h16, h17, h18, h19, h20,
     h21, h22, l1, l2, l3, l4, l5, r1, r2, r3, r4, -, -, r7, r8, r9, r10, r11, r12, r13, r14, r15,
     f1, f2, f3, f4, f5, f6, f7, -, -, t1⟩ := h
   have x (fu : Nat) (s : String) := valN_var geDefs fu c s (v s) (hv s)
@@ -112,6 +137,10 @@ theorem jc_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat →
       (x _ "wMul") hwM) h14
   have nFE := eq_of_holds _ _ _ _ _ _ _
     (valN_add _ _ _ _ _ _ _ (x _ "numFullExp") (valN_lit _ _ _ _)) (x _ "numMults") h15
+  have nFM := eq_of_holds _ _ _ _ _ _ _
+    (valN_add _ _ _ _ _ _ _ (x _ "numFullMul") (valN_lit _ _ _ _)) (x _ "numWinMul") h16
+  have stepRec := eq_of_holds _ _ _ _ _ _ _ (x _ "stepRec")
+    (stepRec_valN F c v hv wE wM (by omega)) h18
   have budget := le_of_holds _ _ _ _ _ _ _
     (valN_mul _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 4 _ (valN_lit _ _ _ _)
       (valN_add _ _ _ _ _ _ _ (x _ "ehB") (valN_lit _ _ _ _))) (valN_mul _ _ _ _ _ _ _
@@ -172,7 +201,7 @@ theorem jc_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat →
     (by rw [show 2 * v "nA" - (v "nA" + v "ehL") = v "ehM" by omega]; exact hoffN) t1
   exact ⟨bits, wE, wM, cm0, cmb, jL, ts, ehM, ehL, nA, nM, nWc, nFE, budget, initRec, wr, rb, recS,
     xa, ab, bc, tc, fit, odd, Nbits, g1, gN, ginv, ehL1, ehM2, ehD, nA5, ehA, ehR0, ehR0M, guard,
-    ⟨_, _, factors⟩, fun m hm pass hp k hk a ha ↦ table m pass k a hm hp hk ha⟩
+    ⟨_, _, factors⟩, fun m hm pass hp k hk a ha ↦ table m pass k a hm hp hk ha, nFM, stepRec⟩
 
 #verify_clean jc_req_of_requires
 
@@ -193,9 +222,6 @@ inverse's bounds and the coset tables. -/
 structure JcReqRest (v : String → Nat) (KC KCbar : Nat → Nat) : Prop where
   W : v "W" = v "bits"
   numWin : v "numWin" = v "numMults"
-  nFM : v "numFullMul" + 1 = v "numWinMul"
-  stepRec : v "stepRec" = (2 ^ (v "wExp" + v "wMul") - 2) + (v "jL" - 1) + v "bits" +
-    (2 ^ v "wExp" - 1) + (2 ^ v "wMul" - 2)
   gi0 : 0 < v "gInv"
   giN : v "gInv" < v "N"
   kc : ∀ r, r < v "cm" → KC r = 2 ^ r * v "N" % 2 ^ v "jL"
@@ -284,22 +310,7 @@ theorem jc_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T KC KCbar 
     (hv _) (hv _) R.factors
   simp only [GERunway.factorFieldsO, List.foldr, SProp'.holds] at hfields
   obtain ⟨f1, f2, f3, f4, f5, f6, f7, -⟩ := hfields
-  have hstep : SExpr.evalF geDefs (F + 6) c
-      (.add (.add (.add (.add (.sub (.pow (.lit 2) (.add (.var "wExp") (.var "wMul"))) (.lit 2))
-        (.sub (.var "jL") (.lit 1))) (.var "bits")) (.sub (.pow (.lit 2) (.var "wExp")) (.lit 1)))
-        (.sub (.pow (.lit 2) (.var "wMul")) (.lit 2))) =
-      (((2 ^ (v "wExp" + v "wMul") - 2) + (v "jL" - 1) + v "bits" + (2 ^ v "wExp" - 1) +
-        (2 ^ v "wMul" - 2) : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul"))) (valN_lit _ _ _ _)
-        (by rw [R.wExp, R.wMul]; norm_num))
-      (valN_sub _ _ _ _ _ _ _ (x _ "jL") (valN_lit _ _ _ _) (by rw [R.jL, R.bits]; omega)))
-      (x _ "bits"))
-      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "wExp"))
-        (valN_lit _ _ _ _) (Nat.one_le_two_pow)))
-      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "wMul"))
-        (valN_lit _ _ _ _) (by rw [R.wMul]; norm_num))
+  have hstep := stepRec_valN F c v hv R.wExp R.wMul (by rw [R.jL, R.bits]; omega)
   rw [jacinto_resource_definitions]
   unfold jcTop
   simp only [SProp'.holds]
@@ -325,14 +336,14 @@ theorem jc_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T KC KCbar 
     holds_eq _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "numFullExp") (valN_lit _ _ _ _))
       (x _ "numMults") R.nFE,
     holds_eq _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x _ "numFullMul") (valN_lit _ _ _ _))
-      (x _ "numWinMul") R'.nFM,
+      (x _ "numWinMul") R.nFM,
     holds_le _ _ _ _ _ _ _
       (valN_mul _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 4 _ (valN_lit _ _ _ _)
         (valN_add _ _ _ _ _ _ _ (x _ "ehB") (valN_lit _ _ _ _))) (valN_mul _ _ _ _ _ _ _
         (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x _ "numMults"))
         (valN_add _ _ _ _ _ _ _ (x _ "numWinMul") (valN_lit _ _ _ _))))
       (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "cm")) R.budget,
-    holds_eq _ _ _ _ _ _ _ (x _ "stepRec") hstep R'.stepRec,
+    holds_eq _ _ _ _ _ _ _ (x _ "stepRec") hstep R.stepRec,
     holds_eq _ _ _ _ _ _ _ (x _ "initRec")
       (valN_mul _ _ _ _ _ _ _ (x _ "cm") (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (x _ "jL")))
       R.initRec,

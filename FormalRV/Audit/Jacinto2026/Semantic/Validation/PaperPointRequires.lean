@@ -31,7 +31,8 @@ set_option exponentiation.threshold 5000
 namespace FormalRV.Audit.Jacinto2026.PaperPointRequires
 
 open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Audit.Jacinto2026.Driver (JcReq JcReqRest jc_requires_of_req JcContracts)
+open FormalRV.Audit.Jacinto2026.Driver (JcReq JcReqRest jc_requires_of_req JcContracts
+  JcCosetContracts)
 open FormalRV.Audit.Jacinto2026.Semantic (jcDefs jcTop)
 open FormalRV.Shor.Witness (decodeTable decodeTable_clause paramOf witnessCtx witnessCtx_var)
 
@@ -111,21 +112,22 @@ theorem req : JcReq v T := by
       rb := ?_, recS := ?_, xa := ?_, ab := ?_, bc := ?_, tc := ?_, fit := ?_, odd := ?_,
       Nbits := ?_, g1 := ?_, gN := ?_, ginv := ?_, ehL1 := ?_, ehM2 := ?_, ehD := ?_, nA5 := ?_,
       ehA := ?_, ehR0 := ?_, ehR0M := ?_, guard := ?guard, factors := ?factors
-      table := decodeTable_clause (v "numMults") (v "numWinMul") (v "tSize") tableF }
+      table := decodeTable_clause (v "numMults") (v "numWinMul") (v "tSize") tableF, nFM := ?_,
+      stepRec := ?_ }
   case guard =>
     rw [vnA, vehD, vehL, vg, vN]
     exact period_guard
   case factors =>
     exact ⟨p, q, p_prime, q_prime, Nat.ne_of_lt hpq, by rw [vN]; rfl, by rw [vehD, vehM]; exact hS⟩
   all_goals simp only [vdim, vbits, vcm, vjL, vwE, vwM, vts, vN, vg, vgInv, vnA, vehM, vehL,
-    vehD, vnM, vnW, vnFE, vehB, vstep, viR, vwr, vrb, vrs, vxw, vaB, vbB, vcB, vtB, vehA, vehR0]
+    vehD, vnM, vnW, vnFE, vnFM, vehB, vstep, viR, vwr, vrb, vrs, vxw, vaB, vbB, vcB, vtB, vehA,
+    vehR0]
   all_goals decide +kernel
 
 theorem req_rest : JcReqRest v KC KCbar := by
-  obtain ⟨-, vbits, -, vjL, vW, vwE, vwM, -, vN, -, vgInv, -, -, -, -, vnM, vnWin, vnW, -, vnFM,
-    -, vstep, -⟩ := v_eq
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
-  all_goals simp only [vbits, vjL, vW, vwE, vwM, vN, vgInv, vnM, vnWin, vnW, vnFM, vstep]
+  obtain ⟨-, vbits, -, -, vW, -, -, -, vN, -, vgInv, -, -, -, -, vnM, vnWin, -⟩ := v_eq
+  refine ⟨?_, ?_, ?_, ?_, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+  all_goals simp only [vbits, vW, vN, vgInv, vnM, vnWin]
   all_goals decide +kernel
 
 /-- ★ **The parsed `requires` of `jacinto2026` holds at the monolithic point.** -/
@@ -166,6 +168,21 @@ theorem source_row_at_point (F fuel f0 : Nat) (hcon : JcContracts (v "dim") aenv
     show contextR.lookupVar "bits" = (v "bits" : ℂ) from witnessCtx_var params arrs "bits", vtB,
     vbits, ← Nat.cast_add, FormalRV.QParamSpec.BasisRail.toN_cast]
 
+/-- the program's table array at the point is `T` -/
+theorem aenv_T (r : Nat) : FormalRV.Symbolic.tableOf aenv "T" r = T r := rfl
+
+/-- ★★ **The source row at the monolithic point, from the coset initialiser's contract alone**: the
+windowed multiplication's contract is discharged there (`MulContract.jc_mult_contract`). -/
+theorem source_row_at_point_of_cosets (F fuel f0 : Nat)
+    (hc : JcCosetContracts (v "dim") aenv v f0) :
+    ∃ B : FormalRV.Framework.BaseCom (v "dim"),
+      (FormalRV.QParam.elabAt FormalRV.Audit.Jacinto2026.Semantic.jcGadgets aenv
+          (fuel + (f0 + 184) + 13) env
+          FormalRV.Audit.Jacinto2026.Semantic.jcProgram).toBaseCom aenv (v "dim") [] 0 = some B ∧
+      FormalRV.QParamSpec.Hoare.SemanticAt jcTop jcDefs (F + 6) contextR (v "dim") B :=
+  source_row_at_point F fuel (f0 + 184)
+    (FormalRV.Audit.Jacinto2026.Driver.jc_contracts_of_cosets req aenv_T hc)
+
 /-- ★ **The bound at the point is at least `0.87`**: `1 − ehTail(1003, 1023, 2^1030, 2^1006) −
 2^{−3}`, the noiseless source bound; the deviation term `2^{−3}` is the largest `ehB` the runway
 guard admits at `c_pad = 28`. -/
@@ -185,5 +202,6 @@ end FormalRV.Audit.Jacinto2026.PaperPointRequires
 
 #verify_clean FormalRV.Audit.Jacinto2026.PaperPointRequires.requires_holds
 #verify_clean FormalRV.Audit.Jacinto2026.PaperPointRequires.source_row_at_point
+#verify_clean FormalRV.Audit.Jacinto2026.PaperPointRequires.source_row_at_point_of_cosets
 #verify_clean FormalRV.Audit.Jacinto2026.PaperPointRequires.bound_at_point
 #verify_clean FormalRV.Audit.Jacinto2026.PaperPointRequires.guard_at_point

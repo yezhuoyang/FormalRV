@@ -197,9 +197,9 @@
  },
  {
   "session": "success-probability (claude, branch audit/two-more-papers, 2026-10-19)",
-  "lane": "final success probability for Jacinto2026: the source row is proved from named contracts (2026-10-20); now the multiplication contract (user decision 2026-10-20): lookup additions, passes and their values done, the MargAction and the contract's discharge next",
+  "lane": "final success probability for Jacinto2026: the source row is proved from named contracts (2026-10-20); the windowed multiplication's contract is discharged (2026-10-20); the coset initialiser's contract is next",
   "rule": "in flight: do not edit the parts named here without asking",
-  "paths": "FormalRV/Audit/Jacinto2026/{Jacinto2026.prog,Jacinto2026.qppm,Semantic}/**, FormalRV/Targets/Jacinto2026.lean, FormalRV/Audit/Semantic/Shared/Arithmetic/MeasuredAdder/**, FormalRV/Audit/Semantic/Shared/Lookup/**, FormalRV/QParamSpec/Hoare/MixAction.lean, FormalRV/Audit/Semantic/Shared/Composition/MixMargAction.lean, FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Runway/RwVirtual.lean (vwWordN at one piece only)",
+  "paths": "FormalRV/Audit/Jacinto2026/{Jacinto2026.prog,Jacinto2026.qppm,Semantic}/**, FormalRV/Targets/Jacinto2026.lean, FormalRV/Audit/Semantic/Shared/Arithmetic/MeasuredAdder/**, FormalRV/Audit/Semantic/Shared/Lookup/**, FormalRV/QParamSpec/Hoare/MixAction.lean, FormalRV/Audit/Semantic/Shared/Composition/MixMargAction.lean",
   "since": "2026-10-19"
  }
 ]
