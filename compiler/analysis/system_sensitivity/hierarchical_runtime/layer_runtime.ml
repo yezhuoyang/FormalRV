@@ -240,10 +240,13 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
   let outside_uses=ref 0 in
   let registered=Hashtbl.create 1024 in
   (* A unit gadget with calls inside (a lookup and its table writes) is walked
-     through its loops and calls once it is larger than [composite_limit]
-     events: its large callees then depend on fewer arguments than it does
-     (not on the window's address register), so they are extracted once and
-     shared by every window instead of once per window. *)
+     through its loops and calls once it has been extracted for more than
+     [repeats] distinct arguments at more than [composite_limit] events each:
+     its large callees then depend on fewer arguments than it does (not on the
+     window's address register), so they are extracted once and shared by every
+     window instead of once per window. A large unit extracted for few
+     arguments stays whole: finer units cross more unit boundaries, where the
+     record marks only add dependencies. *)
   let composite=Hashtbl.create 64 in
   let rec calls (p : Qec_ast.prog) = match p with
     | Qec_ast.Call _ -> true
@@ -251,7 +254,8 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
     | ForRange (_,_,_,b) | Guard (_,b) -> calls b
     | Skip | Stmt _ -> false in
   List.iter (fun (g : Qec_ast.gadget) -> if calls g.gbody then Hashtbl.replace composite g.gname ()) file.gadgets;
-  let composite_limit=1_000_000 in
+  let composite_limit=1_000_000 and repeats=16 in
+  let large=Hashtbl.create 16 in
   let register key slots segment =
     let k=(key,slots) in
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
@@ -261,9 +265,14 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
             name,Source_events.qec_extract ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
               ~segment:seg ~unknown_tables ~arrays ~classify file ~gadget:name ~arguments:[]
         | Logical_schedule.Unit_gadget n,None ->
-            let event_limit=if Hashtbl.mem composite n then composite_limit else 8_000_000 in
-            n,Source_events.qec_extract ~event_limit ~intern_data:true ~data_names:names ~outside
-              ~call_values:slots ~unknown_tables ~arrays ~classify file ~gadget:n ~arguments:[]
+            let x=Source_events.qec_extract ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
+              ~call_values:slots ~unknown_tables ~arrays ~classify file ~gadget:n ~arguments:[] in
+            if Hashtbl.mem composite n && Array.length x.events > composite_limit then begin
+              let c=1+Option.value ~default:0 (Hashtbl.find_opt large n) in
+              Hashtbl.replace large n c;
+              if c > repeats then raise (Logical_schedule.Unit_too_large n)
+            end;
+            n,x
         | Logical_schedule.Unit_segment _,None -> fail "segment unit without its statements"
         with Invalid_argument why when why="source events: QEC event limit exceeded"
             && (match key with Logical_schedule.Unit_gadget _ -> true | _ -> false) ->
