@@ -67,6 +67,7 @@ let rec admit ?(allow_default=true) (file:qec_file) =
       | Some(ty,count,_) when ty=f.code.name && (f.name="LogicalAncilla" || same_count count f.count) -> ()
       | _ -> bad "QEC layout: gadget %s must preserve the global binding of %s" g.gname f.name) fs;
     List.iter (fun(_,_,name)->ignore(find fs name)) declarations) file.gadgets;
+  let by_facts_memo=Hashtbl.create 4096 and discharge_memo=Hashtbl.create 4096 in
   let inspect home body =
     let rec walk binders = function
       | Skip | Call _ -> ()
@@ -98,17 +99,23 @@ let rec admit ?(allow_default=true) (file:qec_file) =
            | Some(a,b) when a>=0 && b<family.code.k -> ()
            | _ -> bad "QEC layout: logical index %s is not within %s (k=%d)" (pp f.logical) f.lfam family.code.k);
           if f.lfam<>"LogicalAncilla" then
+            (* the two proofs below are memoized per unit, binders, index and extent: a cloned
+               family repeats one access in many statements (Pinnacle: 4.8 h in this walk) *)
+            let memo tbl key run = match Hashtbl.find_opt tbl key with
+              | Some r -> r | None -> let r = run () in Hashtbl.replace tbl key r; r in
             match Code_layout.interval binders f.patch,fold family.count with
             | Some(a,b),Lit n when a>=0 && b<n -> ()
-            | _,count when (try Code_layout.below_by_facts ~binders:(List.map(fun(v,(lo,hi))->v,lo,hi) binders) f.patch count with _ -> false) -> ()
+            | _,count when memo by_facts_memo (home,binders,f.patch,count) (fun () ->
+                (try Code_layout.below_by_facts ~binders:(List.map(fun(v,(lo,hi))->v,lo,hi) binders) f.patch count with _ -> false)) -> ()
             | _ when allow_default && Sys.getenv_opt "FORMALRV_LAYOUT_DEFAULT_FAMILY" = Some f.lfam ->
                 incr Code_layout.defaulted_wires
             | Some _,Lit _ -> bad "QEC layout: block index %s is not within family %s" (pp f.patch) f.lfam
             | _,count ->
                 let symbolic=List.map(fun(v,(lo,hi))->v,lo,hi) binders in
-                let proved=match Code_layout.term_of ~binders:symbolic f.patch with
+                let proved=memo discharge_memo (home,binders,f.patch,count) (fun () ->
+                  match Code_layout.term_of ~binders:symbolic f.patch with
                   | Some t -> Code_layout.discharge t.Code_layout.eqs (Add(t.thi,Lit 1)) count
-                  | None -> false in
+                  | None -> false) in
                 if not proved then
                   (match count with
                    | Lit _ when not (List.exists (fun v -> Gexpr.mentions v f.patch) [data_base_formal]) ->
