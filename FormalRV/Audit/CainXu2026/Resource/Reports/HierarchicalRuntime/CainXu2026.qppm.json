@@ -1,0 +1,29 @@
+{
+ "schema": "formalrv-hierarchical-runtime-v1",
+ "paper": "cainxu",
+ "layer": "qppm",
+ "label": "CainXu2026.qppm",
+ "status": "NOT_ESTABLISHED",
+ "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES (not reached)",
+ "source_revision": "62795213fdd0bfe5ff9170cffbb25faa29d80e28",
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/CainXu2026/Resource/Runtime/CainXu2026.qppm.services",
+   "md5": "a9e3b52148f9788ceee69e6e593a3fe2"
+  },
+  {
+   "path": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
+   "md5": "55848d9dad49f6a6652e57fc5cde1830"
+  }
+ ],
+ "blocker": "The planner cannot represent the PPM lookup of the installed per-window program without enumerating it. decodedQROMSegCoh and decQROMWrite exceed one unit (8,000,000 events) and are decomposed; the loop-free run decQROMWrite#5 is split into its loops, whose iterations differ in the table entry and bit they write, so each iteration is a separate unit. A traced planning run registered 1,507,863 units (1,495,661 of them decQROMWrite#5 iterations of 23 events) in its first 282 cpu-s, still inside the first lookups; an untraced run reached 12.85 GB of memory after 25 minutes of planning. Planning the stage needs a symbolic treatment of such loops (one unit per loop shape, the iteration index as an affine wire offset), which the checker does not have.",
+ "measurements": {
+  "traced_cpu_seconds": 282.4,
+  "units_registered": 1507863,
+  "decQROMWrite_iterations": 1495661,
+  "untraced_memory_gb_after_25_min": 12.85
+ },
+ "failures": [
+  "planning enumerates the per-entry table-write loop of the lookup; not completed"
+ ]
+}

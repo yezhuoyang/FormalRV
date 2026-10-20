@@ -1,0 +1,26 @@
+# Gidney2025: layer runtimes as longest paths
+
+Each stage has two written files:
+
+- `<stage>.services`: the layer's assumptions, a tick and the exact duration of every primitive in ns, each with the paper line it comes from (`OURS` when the paper states none). No caps, factories or batches: those are System assumptions.
+- `<stage>.runtime`: the stage, its input file and the written bound in ns.
+
+The bound means: the longest path of the stage's dependency graph at the input, every primitive priced by the services, is at most the bound (`FormalRV.Resource.Runtime.longestPath`; [Resource/Runtime](../../../../Resource/Runtime/)). `HierarchicalRuntime.lean` reads the files and pins the assumptions, the bounds and the table's exact gaps. Whether the complete stage meets its bound is checked by `compiler/analysis/system_sensitivity/hierarchical_runtime` on a certificate of the exact stage; that program coverage is checked by OCaml, not by the Lean kernel. Reports: [`../Reports/HierarchicalRuntime/`](../Reports/HierarchicalRuntime/).
+
+Reproduce from the repository root (OCaml 5.3 on PATH):
+
+```text
+dune build --root compiler analysis/system_sensitivity/export_hierarchy.exe
+compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs both <this folder>/<stage>.runtime . <report>.json <certificate>
+```
+
+`both` plans the stage once, generates the earliest-start certificate, then checks the stored certificate over the same plan with a fresh checker. `--hrs generate` and `--hrs check` run the two halves separately; `--hrs settle` compares a bound written after a check with the checked runtime.
+
+| Stage | Bound (ns) | Hours | Report |
+|---|---:|---:|---|
+| `.prog` | 13,471,868,200,000 | 3.742 | `Gidney2025.prog.json` |
+| `.qppm` | 180,005,157,892,000 | 50.001 | `Gidney2025.qppm.json` |
+| `.qec` (cold storage) | 220,685,566,460,000 | 61.302 | `Gidney2025.qec.json` |
+| System `D_sys` | not established | | `Gidney2025.system.json` |
+
+The per-prime tables `Pmod` and `Pm1` are reserved both ways at every layer. `Gidney2025.system.sysspec` is the record recipe's system specification with a written program deadline; the VM refuses strict validation of that listing (the report names both refusals and the derived-contracts refusal).
