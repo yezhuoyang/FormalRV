@@ -232,19 +232,21 @@ def ParPair (β : Nat → (Nat → Bool) → Bool) (cb W : Nat) (f g a b : Nat �
 pair**: the command `Q` read only on pairs with equal records, as a phase times a linear map `L`
 that commutes with the loop records' flips (for instance the mixture of `Q`'s own records) -/
 theorem relLoopParL_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → ℂ)
-    (L : DensityMat dim →ₗ[ℂ] DensityMat dim)
+    (L : DensityMat dim →ₗ[ℂ] DensityMat dim) (C : (Nat → Bool) → Prop)
     (β : Nat → (Nat → Bool) → Bool) (pos : Nat → Nat) (cb W : Nat) (hcbd : cb + W ≤ dim)
     (hL : ∀ w ∈ recs cb W, ∀ ρ, L (xConj dim w ρ) = xConj dim w (L ρ))
     (hpos : ∀ i, i < W → pos i < cb)
     (hinj : ∀ i, i < W → ∀ j, j < W → pos i = pos j → i = j)
-    (hQ : ∀ a b, (∀ j, j < W → a (cb + j) = b (cb + j)) →
+    (hC : ∀ j, j < W → ∀ a, C a → C (update a (cb + j) (!a (cb + j))))
+    (hQ : ∀ a b, (∀ j, j < W → a (cb + j) = b (cb + j)) → C a → C b →
       c_eval Q (outerOf dim a b) = (ω a * star (ω b)) • L (outerOf dim a b))
     (hωf : ∀ j, j < W → ∀ a,
       ω (update a (cb + j) (!a (cb + j))) = (if β j a then -1 else 1) * ω a)
     (hω0 : ∀ a, (∀ j, j < W → a (cb + j) = false) → ω a = 1)
     (hβp : ∀ i, i < W → ∀ j, j < W → ∀ a v, β i (update a (pos j) v) = β i a)
     (hβr : ∀ i, i < W → ∀ j, j < W → ∀ a v, β i (update a (cb + j) v) = β i a)
-    (f g : Nat → Bool) (hfv : ∀ i, i < W → f (pos i) = β i f)
+    (f g : Nat → Bool) (hCf : C (phAct pos W f)) (hCg : C (phAct pos W g))
+    (hfv : ∀ i, i < W → f (pos i) = β i f)
     (hgv : ∀ i, i < W → g (pos i) = β i g)
     (hfr : ∀ i, i < W → f (cb + i) = false) (hgr : ∀ i, i < W → g (cb + i) = false) :
     c_eval (Com.useq (relLoop0 pos cb W) Q) (outerOf dim f g) =
@@ -266,22 +268,23 @@ theorem relLoopParL_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → 
     intro m hm
     have := hpos m hm
     omega
-  have hRflip : ∀ w ∈ recs cb W, ∀ a b, ParPair β cb W f g a b →
-      ParPair β cb W f g (update a w (!a w)) (update b w (!b w)) := by
-    intro w hw a b hab
+  have hRflip : ∀ w ∈ recs cb W, ∀ a b, (ParPair β cb W f g a b ∧ C a ∧ C b) →
+      (ParPair β cb W f g (update a w (!a w)) (update b w (!b w)) ∧
+        C (update a w (!a w)) ∧ C (update b w (!b w))) := by
+    rintro w hw a b ⟨hab, hCa, hCb⟩
     obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hw
     have hj' := List.mem_range.mp hj
-    refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_, fun i hi ↦ ?_⟩
+    refine ⟨⟨fun i hi ↦ ?_, fun i hi ↦ ?_, fun i hi ↦ ?_⟩, hC j hj' a hCa, hC j hj' b hCb⟩
     · by_cases he : i = j
       · subst he; simp [hab.1 i hi]
       · rw [update_neq _ _ _ _ (by omega), update_neq _ _ _ _ (by omega)]
         exact hab.1 i hi
     · rw [hβr i hi j hj']; exact hab.2.1 i hi
     · rw [hβr i hi j hj']; exact hab.2.2 i hi
-  have hsign : ∀ w ∈ recs cb W, ∀ a b, ParPair β cb W f g a b →
+  have hsign : ∀ w ∈ recs cb W, ∀ a b, (ParPair β cb W f g a b ∧ C a ∧ C b) →
       pairSign pos cb f g w * (ω (update a w (!a w)) * star (ω (update b w (!b w)))) =
         ω a * star (ω b) := by
-    intro w hw a b hab
+    rintro w hw a b ⟨hab, -, -⟩
     obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hw
     have hj' := List.mem_range.mp hj
     rw [hωf j hj' a, hωf j hj' b, hs j hj', hfv j hj', hgv j hj', hab.2.1 j hj', hab.2.2 j hj']
@@ -291,12 +294,14 @@ theorem relLoopParL_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → 
     obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hw
     have := List.mem_range.mp hj
     omega
-  have h0 : ParPair β cb W f g (phAct pos W f) (phAct pos W g) :=
-    ⟨fun j hj ↦ by rw [hrec f j hj, hrec g j hj, hfr j hj, hgr j hj],
-      fun i hi ↦ hβact i hi f W le_rfl, fun i hi ↦ hβact i hi g W le_rfl⟩
+  have h0 : ParPair β cb W f g (phAct pos W f) (phAct pos W g) ∧ C (phAct pos W f) ∧
+      C (phAct pos W g) :=
+    ⟨⟨fun j hj ↦ by rw [hrec f j hj, hrec g j hj, hfr j hj, hgr j hj],
+      fun i hi ↦ hβact i hi f W le_rfl, fun i hi ↦ hβact i hi g W le_rfl⟩, hCf, hCg⟩
   rw [c_eval_useq, relLoop0_pair pos cb W hcbd hpos hinj (pairSign pos cb f g) f g hs hfr hgr,
-    c_eval_smul, pmix_phaseL Q ω (pairSign pos cb f g) (ParPair β cb W f g) L
-      (fun a b hab ↦ hQ a b hab.1) (recs cb W) hlt hL hRflip hsign _ _ h0,
+    c_eval_smul, pmix_phaseL Q ω (pairSign pos cb f g)
+      (fun a b ↦ ParPair β cb W f g a b ∧ C a ∧ C b) L
+      (fun a b hab ↦ hQ a b hab.1.1 hab.2.1 hab.2.2) (recs cb W) hlt hL hRflip hsign _ _ h0,
     hω0 _ (fun j hj ↦ by rw [hrec f j hj, hfr j hj]),
     hω0 _ (fun j hj ↦ by rw [hrec g j hj, hgr j hj]), star_one, mul_one, one_smul]
 
@@ -319,8 +324,9 @@ theorem relLoopPar_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → �
     (hfr : ∀ i, i < W → f (cb + i) = false) (hgr : ∀ i, i < W → g (cb + i) = false) :
     c_eval (Com.useq (relLoop0 pos cb W) Q) (outerOf dim f g) =
       (1 / 2 : ℂ) ^ W • mix dim (recs cb W) (outerOf dim (phAct pos W f) (phAct pos W g)) :=
-  relLoopParL_pair Q ω LinearMap.id β pos cb W hcbd (fun _ _ _ ↦ rfl) hpos hinj
-    (fun a b h ↦ hQ a b h) hωf hω0 hβp hβr f g hfv hgv hfr hgr
+  relLoopParL_pair Q ω LinearMap.id (fun _ ↦ True) β pos cb W hcbd (fun _ _ _ ↦ rfl) hpos hinj
+    (fun _ _ _ _ ↦ trivial) (fun a b h _ _ ↦ hQ a b h) hωf hω0 hβp hβr f g trivial trivial hfv hgv
+    hfr hgr
 
 #verify_clean relLoop0_pair
 #verify_clean pmix_phaseL
