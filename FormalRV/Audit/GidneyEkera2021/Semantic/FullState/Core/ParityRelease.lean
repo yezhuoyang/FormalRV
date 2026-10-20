@@ -174,8 +174,34 @@ theorem relLoop0_pair {dim : Nat} (pos : Nat → Nat) (cb W : Nat) (hcbd : cb + 
 
 /-! ### The parity command after the loop -/
 
+/-- ★ a command read on pairs with equal records as a phase times a linear map `L` that commutes
+with the records' flips (its own record mixture, say) turns the signed mixture into the plain one,
+when its phase moves by the inverse of each record's sign -/
+theorem pmix_phaseL {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → ℂ) (s : Nat → ℂ)
+    (R : (Nat → Bool) → (Nat → Bool) → Prop) (L : DensityMat dim →ₗ[ℂ] DensityMat dim)
+    (hQ : ∀ a b, R a b →
+      c_eval Q (outerOf dim a b) = (ω a * star (ω b)) • L (outerOf dim a b)) :
+    ∀ (ws : List Nat), (∀ w ∈ ws, w < dim) →
+    (∀ w ∈ ws, ∀ ρ, L (xConj dim w ρ) = xConj dim w (L ρ)) →
+    (∀ w ∈ ws, ∀ a b, R a b → R (update a w (!a w)) (update b w (!b w))) →
+    (∀ w ∈ ws, ∀ a b, R a b →
+      s w * (ω (update a w (!a w)) * star (ω (update b w (!b w)))) = ω a * star (ω b)) →
+    ∀ a b, R a b →
+      c_eval Q (pmix dim s ws (outerOf dim a b)) =
+        (ω a * star (ω b)) • mix dim ws (L (outerOf dim a b))
+  | [], _, _, _, _, a, b, hab => by rw [pmix_nil, mix_nil, hQ a b hab]
+  | w :: t, hlt, hLw, hR, hsg, a, b, hab => by
+      have ih := pmix_phaseL Q ω s R L hQ t (fun u hu ↦ hlt u (List.mem_cons_of_mem _ hu))
+        (fun u hu ↦ hLw u (List.mem_cons_of_mem _ hu)) (fun u hu ↦ hR u (List.mem_cons_of_mem _ hu))
+        (fun u hu ↦ hsg u (List.mem_cons_of_mem _ hu))
+      have hw := hlt w List.mem_cons_self
+      rw [pmix_cons, pmix_xConj, FormalRV.QParamSpec.Hoare.xConj_outerOf dim w hw, c_eval_add,
+        c_eval_smul, ih a b hab, ih _ _ (hR w List.mem_cons_self a b hab), smul_smul,
+        hsg w List.mem_cons_self a b hab, mix_cons, ← mix_xConj, ← hLw w List.mem_cons_self,
+        FormalRV.QParamSpec.Hoare.xConj_outerOf dim w hw, smul_add]
+
 /-- ★ a diagonal command read on pairs with equal records turns the signed mixture into the plain
-one, when its phase moves by the inverse of each record's sign -/
+one, when its phase moves by the inverse of each record's sign (`pmix_phaseL` at `L = id`) -/
 theorem pmix_phase {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → ℂ) (s : Nat → ℂ)
     (R : (Nat → Bool) → (Nat → Bool) → Prop)
     (hQ : ∀ a b, R a b → c_eval Q (outerOf dim a b) = (ω a * star (ω b)) • outerOf dim a b) :
@@ -184,16 +210,9 @@ theorem pmix_phase {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → ℂ) (
     (∀ w ∈ ws, ∀ a b, R a b →
       s w * (ω (update a w (!a w)) * star (ω (update b w (!b w)))) = ω a * star (ω b)) →
     ∀ a b, R a b →
-      c_eval Q (pmix dim s ws (outerOf dim a b)) = (ω a * star (ω b)) • mix dim ws (outerOf dim a b)
-  | [], _, _, _, a, b, hab => by rw [pmix_nil, mix_nil, hQ a b hab]
-  | w :: t, hlt, hR, hsg, a, b, hab => by
-      have ih := pmix_phase Q ω s R hQ t (fun u hu ↦ hlt u (List.mem_cons_of_mem _ hu))
-        (fun u hu ↦ hR u (List.mem_cons_of_mem _ hu)) (fun u hu ↦ hsg u (List.mem_cons_of_mem _ hu))
-      have hw := hlt w List.mem_cons_self
-      rw [pmix_cons, pmix_xConj, FormalRV.QParamSpec.Hoare.xConj_outerOf dim w hw, c_eval_add,
-        c_eval_smul, ih a b hab, ih _ _ (hR w List.mem_cons_self a b hab), smul_smul,
-        hsg w List.mem_cons_self a b hab, mix_cons, ← mix_xConj,
-        FormalRV.QParamSpec.Hoare.xConj_outerOf dim w hw, smul_add]
+      c_eval Q (pmix dim s ws (outerOf dim a b)) = (ω a * star (ω b)) • mix dim ws (outerOf dim a b) :=
+  fun ws hlt hR hsg a b hab ↦
+    pmix_phaseL Q ω s R LinearMap.id (fun a b h ↦ hQ a b h) ws hlt (fun _ _ _ ↦ rfl) hR hsg a b hab
 
 theorem sign_cancel (x y : Bool) (u v : ℂ) :
     ((if x then (-1 : ℂ) else 1) * (if y then -1 else 1)) *
@@ -209,14 +228,17 @@ def ParPair (β : Nat → (Nat → Bool) → Bool) (cb W : Nat) (f g a b : Nat �
   (∀ j, j < W → a (cb + j) = b (cb + j)) ∧ (∀ i, i < W → β i a = β i f) ∧
     (∀ i, i < W → β i b = β i g)
 
-/-- ★★★ **the phase-free loop followed by the parity command, on a basis pair**: the same fair
-record mixture as `relLoop_pair`, the command `Q` read only on pairs with equal records -/
-theorem relLoopPar_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → ℂ)
+/-- ★★★ **the phase-free loop followed by a parity command with its own linear part, on a basis
+pair**: the command `Q` read only on pairs with equal records, as a phase times a linear map `L`
+that commutes with the loop records' flips (for instance the mixture of `Q`'s own records) -/
+theorem relLoopParL_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → ℂ)
+    (L : DensityMat dim →ₗ[ℂ] DensityMat dim)
     (β : Nat → (Nat → Bool) → Bool) (pos : Nat → Nat) (cb W : Nat) (hcbd : cb + W ≤ dim)
+    (hL : ∀ w ∈ recs cb W, ∀ ρ, L (xConj dim w ρ) = xConj dim w (L ρ))
     (hpos : ∀ i, i < W → pos i < cb)
     (hinj : ∀ i, i < W → ∀ j, j < W → pos i = pos j → i = j)
     (hQ : ∀ a b, (∀ j, j < W → a (cb + j) = b (cb + j)) →
-      c_eval Q (outerOf dim a b) = (ω a * star (ω b)) • outerOf dim a b)
+      c_eval Q (outerOf dim a b) = (ω a * star (ω b)) • L (outerOf dim a b))
     (hωf : ∀ j, j < W → ∀ a,
       ω (update a (cb + j) (!a (cb + j))) = (if β j a then -1 else 1) * ω a)
     (hω0 : ∀ a, (∀ j, j < W → a (cb + j) = false) → ω a = 1)
@@ -226,7 +248,7 @@ theorem relLoopPar_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → �
     (hgv : ∀ i, i < W → g (pos i) = β i g)
     (hfr : ∀ i, i < W → f (cb + i) = false) (hgr : ∀ i, i < W → g (cb + i) = false) :
     c_eval (Com.useq (relLoop0 pos cb W) Q) (outerOf dim f g) =
-      (1 / 2 : ℂ) ^ W • mix dim (recs cb W) (outerOf dim (phAct pos W f) (phAct pos W g)) := by
+      (1 / 2 : ℂ) ^ W • mix dim (recs cb W) (L (outerOf dim (phAct pos W f) (phAct pos W g))) := by
   have hs : ∀ i, i < W → pairSign pos cb f g (cb + i) =
       (if f (pos i) then -1 else 1) * (if g (pos i) then -1 else 1) := by
     intro i _
@@ -273,13 +295,37 @@ theorem relLoopPar_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → �
     ⟨fun j hj ↦ by rw [hrec f j hj, hrec g j hj, hfr j hj, hgr j hj],
       fun i hi ↦ hβact i hi f W le_rfl, fun i hi ↦ hβact i hi g W le_rfl⟩
   rw [c_eval_useq, relLoop0_pair pos cb W hcbd hpos hinj (pairSign pos cb f g) f g hs hfr hgr,
-    c_eval_smul, pmix_phase Q ω (pairSign pos cb f g) (ParPair β cb W f g)
-      (fun a b hab ↦ hQ a b hab.1) (recs cb W) hlt hRflip hsign _ _ h0,
+    c_eval_smul, pmix_phaseL Q ω (pairSign pos cb f g) (ParPair β cb W f g) L
+      (fun a b hab ↦ hQ a b hab.1) (recs cb W) hlt hL hRflip hsign _ _ h0,
     hω0 _ (fun j hj ↦ by rw [hrec f j hj, hfr j hj]),
     hω0 _ (fun j hj ↦ by rw [hrec g j hj, hgr j hj]), star_one, mul_one, one_smul]
 
+/-- ★★★ **the phase-free loop followed by the parity command, on a basis pair**: the same fair
+record mixture as `relLoop_pair`, the command `Q` read only on pairs with equal records
+(`relLoopParL_pair` at `L = id`) -/
+theorem relLoopPar_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → ℂ)
+    (β : Nat → (Nat → Bool) → Bool) (pos : Nat → Nat) (cb W : Nat) (hcbd : cb + W ≤ dim)
+    (hpos : ∀ i, i < W → pos i < cb)
+    (hinj : ∀ i, i < W → ∀ j, j < W → pos i = pos j → i = j)
+    (hQ : ∀ a b, (∀ j, j < W → a (cb + j) = b (cb + j)) →
+      c_eval Q (outerOf dim a b) = (ω a * star (ω b)) • outerOf dim a b)
+    (hωf : ∀ j, j < W → ∀ a,
+      ω (update a (cb + j) (!a (cb + j))) = (if β j a then -1 else 1) * ω a)
+    (hω0 : ∀ a, (∀ j, j < W → a (cb + j) = false) → ω a = 1)
+    (hβp : ∀ i, i < W → ∀ j, j < W → ∀ a v, β i (update a (pos j) v) = β i a)
+    (hβr : ∀ i, i < W → ∀ j, j < W → ∀ a v, β i (update a (cb + j) v) = β i a)
+    (f g : Nat → Bool) (hfv : ∀ i, i < W → f (pos i) = β i f)
+    (hgv : ∀ i, i < W → g (pos i) = β i g)
+    (hfr : ∀ i, i < W → f (cb + i) = false) (hgr : ∀ i, i < W → g (cb + i) = false) :
+    c_eval (Com.useq (relLoop0 pos cb W) Q) (outerOf dim f g) =
+      (1 / 2 : ℂ) ^ W • mix dim (recs cb W) (outerOf dim (phAct pos W f) (phAct pos W g)) :=
+  relLoopParL_pair Q ω LinearMap.id β pos cb W hcbd (fun _ _ _ ↦ rfl) hpos hinj
+    (fun a b h ↦ hQ a b h) hωf hω0 hβp hβr f g hfv hgv hfr hgr
+
 #verify_clean relLoop0_pair
+#verify_clean pmix_phaseL
 #verify_clean pmix_phase
+#verify_clean relLoopParL_pair
 #verify_clean relLoopPar_pair
 
 end GEWordContract
