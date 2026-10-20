@@ -599,7 +599,17 @@ let run_merge (j : merge_job) : float * float =
   let last i = match j.mj_lasts.(i) with
     | Error e -> raise e
     | Ok k -> (match Hashtbl.find_opt sim.outs k with
-        | Some o -> o | None -> mismatch "%s: the merge's last check pair is not written" j.mj_unit) in
+        | Some o -> o
+        | None ->
+            (* name the cell and some record cells the rounds did write, to tell a missing write
+               from an address read in another form *)
+            let written = Hashtbl.fold (fun k _ acc ->
+                if String.length k > 2 && String.sub k 0 2 = "c:" then k :: acc else acc) sim.outs [] in
+            let cut s = if String.length s <= 160 then s else String.sub s 0 160 ^ "..." in
+            let shown = List.filteri (fun i _ -> i < 4) (List.sort compare written) in
+            mismatch "%s: the merge's last check pair is not written (%s; %d record cells written%s)"
+              j.mj_what (cut k) (List.length written)
+              (if shown = [] then "" else ", e.g. " ^ String.concat " " (List.map cut shown))) in
   let outcome = T.axor (last 0) (last 1) in
   let obs, negative = match j.mj_obs with Ok r -> r | Error e -> raise e in
   if obs = [] then begin

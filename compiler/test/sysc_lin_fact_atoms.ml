@@ -42,7 +42,20 @@ let check name want got =
   Printf.printf "%-62s %s\n" name (if got then "proved" else "not proved");
   if got <> want then (Printf.printf "FAIL: %s\n" name; exit 1)
 
+(* An opaque atom (a node whose normal form exceeds 256 monomials) is keyed by its structure, so
+   a rebuilt copy of it has the same canonical key (C2 compares the record cells of a merge's rounds
+   with the expected ones; Beverland2022, 2026-10-19).  A product of two 20-term sums is opaque. *)
+let big prefix = Gexpr.(List.fold_left (fun acc i -> Add (acc, Var (Printf.sprintf "%s%d" prefix i)))
+    (Var (prefix ^ "0")) (List.init 19 (fun i -> i + 1)))
+let product () = Gexpr.(Add (Mul (Mul (big "x", big "y"), Var "n"), Lit 3))
+let key e = Sysc_lin.canon_key e
+
 let () =
+  check "opaque: two builds of one product have one key" true (key (product ()) = key (product ()));
+  check "opaque: a substituted copy has the same key" true
+    (key (product ()) = key (Gexpr.fold (Gexpr.subst_idx [ ("unused", Gexpr.Lit 0) ] (product ()))));
+  check "control: another product has another key" false
+    (key (product ()) = key Gexpr.(Add (Mul (Mul (big "x", big "z"), Var "n"), Lit 3)));
   check "A_w before A_{w+1+e}" true (holds a_a);
   check "B_w before B_{w+1+e}" true (holds b_b);
   check "A_{w+1+e} before B_w (existence fact times pieceLen)" true (holds aq_bw);
@@ -53,4 +66,4 @@ let () =
     (holds ~req:without_clause aq_bw);
   (* the rule is scoped: off again after `with_fact_atoms` *)
   check "control: the rule is off after its scope" false (holds ~rule:false aq_bw);
-  print_endline "sysc_lin_fact_atoms: all checks passed"
+  print_endline "sysc_lin_fact_atoms: all checks passed (product rules and opaque-atom keys)"

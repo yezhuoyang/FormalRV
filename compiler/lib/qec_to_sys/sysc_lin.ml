@@ -980,12 +980,21 @@ let atom (k : string) (e : idx) : poly =
   patom k
 
 (* A node whose normal form would exceed `poly_cap` monomials stays an opaque atom,
-   keyed by its identity: the analysis loses merging there, never soundness. *)
+   keyed by its structure: the analysis loses merging there, never soundness.  Equal
+   nodes share one key, by identity first and then by exact structural equality: a
+   substitution rebuilds a node, and two keys of one record cell (C2's expected last
+   check pair and the rounds' writes, Beverland2022's large symbolic bands) must agree. *)
 let poly_cap = 256
 let node_ids : int Phys.t = Phys.create 1024
+let opaque_ids : (idx, int) Hashtbl.t = Hashtbl.create 1024
 let opaque (e : idx) : poly =
   let id = match Phys.find_opt node_ids e with
-    | Some i -> i | None -> let i = Phys.length node_ids in Phys.replace node_ids e i; i in
+    | Some i -> i
+    | None ->
+        let i = match Hashtbl.find_opt opaque_ids e with
+          | Some i -> i
+          | None -> let i = Hashtbl.length opaque_ids in Hashtbl.replace opaque_ids e i; i in
+        Phys.replace node_ids e i; i in
   atom ("#" ^ string_of_int id) e
 
 let rec poly (e : idx) : poly =
@@ -1133,4 +1142,5 @@ let reset () =
   Hashtbl.reset atom_expr;
   Phys.reset poly_memo;
   Phys.reset node_ids;
+  Hashtbl.reset opaque_ids;
   Phys.reset simp_memo
