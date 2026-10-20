@@ -28,6 +28,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Audit.Jacinto2026.Semantic (jcGadgets)
 open FormalRV.Audit.Shared.MeasAdder
 open FormalRV.QParam.ExE (comAsc)
+open FormalRV.QParamSpec.BasisCZ (czCom czUCom)
 
 /-- The body of `jcTri(a, b, c)` at literal register bases. -/
 def triE (a b c : Nat) : GExpr :=
@@ -139,11 +140,11 @@ theorem lastRev_lower (M : MapExpr) (hM : M = triMap a b c) (e r : GExpr) (i ri 
     FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 8) env (h := rfl) _ (hm := rfl) (hp := rfl)]
   by_cases hi : e.eval env aenv = 0
   · tri_simp
-    simp [revLast, revRelease, revFix, czCom, hi, Circ.toBaseCom,
+    simp [revLast, revRelease, revFix, czCom, czUCom, hi, Circ.toBaseCom,
       FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
   · tri_simp
-    simp [revLast, revRelease, revFix, czCom, hi, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval,
-      FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
+    simp [revLast, revRelease, revFix, czCom, czUCom, hi, Circ.toBaseCom,
+      FormalRV.Symbolic.NExpr.eval, FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
 
 theorem intRev_lower (M : MapExpr) (hM : M = triMap a b c) (e r : GExpr) (i ri F : Nat)
     (he : e.eval env aenv = i) (hr : r.eval env aenv = ri) (hi : i ≠ 0) :
@@ -153,7 +154,7 @@ theorem intRev_lower (M : MapExpr) (hM : M = triMap a b c) (e r : GExpr) (i ri F
   rw [show F + 11 = (F + 10) + 1 by rfl,
     FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 10) env (h := rfl) _ (hm := rfl) (hp := rfl)]
   tri_simp
-  simp [revInt, revRelease, revFix, czCom,
+  simp [revInt, revRelease, revFix, czCom, czUCom,
     FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
 
 theorem firstRev_lower (M : MapExpr) (hM : M = triMap a b c) (r : GExpr) (ri F : Nat)
@@ -164,7 +165,7 @@ theorem firstRev_lower (M : MapExpr) (hM : M = triMap a b c) (r : GExpr) (ri F :
   rw [show F + 10 = (F + 9) + 1 by rfl,
     FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 9) env (h := rfl) _ (hm := rfl) (hp := rfl)]
   tri_simp
-  simp [revFirst, revRelease, revFix, czCom,
+  simp [revFirst, revRelease, revFix, czCom, czUCom,
     FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
 
 theorem rev_lower (M : MapExpr) (hM : M = triMap a b c) (e r : GExpr) (n ri F : Nat)
@@ -225,7 +226,8 @@ theorem tail_lower (nn nL yB cB cb F : Nat) (h2 : 2 ≤ nn) (hlt : nn < nL) :
       rw [show cB + nL - 3 - k = cB + (nL - 3 - k) by omega,
         show cB + nL - 2 - k = cB + (nL - 2 - k) by omega,
         show yB + nL - 2 - k = yB + (nL - 2 - k) by omega]
-      simp [tailRel, czCom, FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
+      simp [tailRel, czCom, czUCom,
+        FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
 
 /-- ★★ **The placed measured adder lowers to the shared separate-register command**: the
 addend on `[tB, tB + nn)`, the target on `[yB, yB + nL)`, the carries on `[cB, cB + nL - 1)`. -/

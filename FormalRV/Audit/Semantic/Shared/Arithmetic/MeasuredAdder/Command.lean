@@ -15,7 +15,7 @@ records are `[r0, r0 + L - 1)`: the tail's first, then the reverse sweep's.
 These are the commands the lowering produces (Jacinto2026's `jcAdder`, Examples/MeasAdder's members
 placed by a three-register map): the forward sweep `fwdCom`, the tail `tailCom`, the cascade
 `casCom` and the reverse sweep `revCom`.  A release is GE2021's phase-corrected cell `relCell`,
-its phase a `CZ` (`czCom`, the lowering's controlled phase).
+its phase a `CZ` (`BasisCZ.czCom`, the lowering's controlled phase, `toBaseCom_cz`).
 -/
 
 set_option autoImplicit false
@@ -25,18 +25,11 @@ namespace FormalRV.Audit.Shared.MeasAdder
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParam.ExE (comAsc)
+open FormalRV.QParamSpec.BasisCZ (czCom)
 
 section Commands
 
 variable (dim aB bB cB : Nat)
-
-/-- `CZ(a, b)`, as the lowering emits it (`.ctrl a (.Rz b 0)`). -/
-noncomputable def czCom (a b : Nat) : BaseCom dim :=
-  Com.embedU (UCom.seq (BaseUCom.Rz ((-(Real.pi / (2 : ℝ) ^ (0 : Nat))) / 2) a)
-    (UCom.seq (BaseUCom.CNOT a b)
-      (UCom.seq (BaseUCom.Rz (-((-(Real.pi / (2 : ℝ) ^ (0 : Nat))) / 2)) b)
-        (UCom.seq (BaseUCom.CNOT a b)
-          (BaseUCom.Rz ((-(Real.pi / (2 : ℝ) ^ (0 : Nat))) / 2) b)))))
 
 /-- The first forward cell: the carry of bit `0`, and its spread into bit `1`. -/
 noncomputable def fwdFirst : BaseCom dim :=
