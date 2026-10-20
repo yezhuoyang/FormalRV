@@ -52,6 +52,7 @@ let rec lifetimes (kinds : (string, gkind) Hashtbl.t) (p : prog) : prog =
   let its = List.rev @@ List.rev_map (function
     | For (v, lo, hi, b) -> For (v, lo, hi, lifetimes kinds b)
     | Guard (bs, b) -> Guard (bs, lifetimes kinds b)
+    | GuardNot (bs, b) -> GuardNot (bs, lifetimes kinds b)
     | Cases (s, alts) -> Cases (s, List.map (fun (j, b) -> (j, lifetimes kinds b)) alts)
     | it -> it) (items p) in
   let arr = Array.of_list its in
@@ -111,6 +112,7 @@ let rec routes ?(one_route = false) ?(local = fun _ -> false) ~(limit : int) (p 
   let its = List.rev @@ List.rev_map (function
     | For (v, lo, hi, b) -> For (v, lo, hi, routes ~one_route ~local ~limit b)
     | Guard (bs, b) -> Guard (bs, routes ~one_route ~local ~limit b)
+    | GuardNot (bs, b) -> GuardNot (bs, routes ~one_route ~local ~limit b)
     | Cases (s, alts) -> Cases (s, List.map (fun (j, b) -> (j, routes ~one_route ~local ~limit b)) alts)
     | it -> it) (items p) in
   (* A run is a maximal list of operations that are neither Req nor Rel. *)
@@ -164,7 +166,7 @@ let rec routes ?(one_route = false) ?(local = fun _ -> false) ~(limit : int) (p 
       List.iter (fun it -> out := it :: !out) body) (List.rev !bundles) in
   List.iter (fun it ->
     match it with
-    | Op (Req _ | Rel _) | For _ | Guard _ | Cases _ | Call _ | Def _ | IDef _ -> flush (); out := it :: !out
+    | Op (Req _ | Rel _) | For _ | Guard _ | GuardNot _ | Cases _ | Call _ | Def _ | IDef _ -> flush (); out := it :: !out
     | Op _ -> run := it :: !run
     | _ -> flush (); out := it :: !out) its;
   flush ();

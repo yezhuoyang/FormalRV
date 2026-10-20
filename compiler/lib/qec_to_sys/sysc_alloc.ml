@@ -129,7 +129,7 @@ let self_calls (u : unit_) : (idx list * bool) list =
     | Call (n, args) when n = u.uname -> [ (args, under_presence) ]
     | Seq _ as p -> List.concat_map (go under_presence) (items p)
     | For (_, lo, hi, b) -> go (under_presence && fold lo = Lit 0 && is_presence hi) b
-    | Guard (_, b) -> go under_presence b
+    | Guard (_, b) | GuardNot (_, b) -> go under_presence b
     | Cases (_, alts) -> List.concat_map (fun (_, b) -> go under_presence b) alts
     | _ -> [] in
   go true u.ubody

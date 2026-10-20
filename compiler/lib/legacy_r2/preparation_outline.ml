@@ -52,7 +52,7 @@ let rec same a b = match a,b with
   | ForRange(v,l,h,p,a),ForRange(w,k,j,q,b) ->
       (v=w && equal l k && equal h j && equal p q && same a b) || allocation_equal
         (ForRange(v,l,h,p,a)) (ForRange(w,k,j,q,b))
-  | Guard(xs,a),Guard(ys,b) -> list_equal band_equal xs ys && same a b
+  | Guard(xs,a),Guard(ys,b) | GuardNot(xs,a),GuardNot(ys,b) -> list_equal band_equal xs ys && same a b
   | Call(n,x,t),Call(m,y,u) -> n=m && list_equal equal x y && equal t u
   | _ -> false
 
@@ -141,7 +141,7 @@ let coordinates expected actual =
       | None -> match left,right with
         | Seq(a,b),Seq(c,d) -> first_pair select ((a,c)::(b,d)::rest)
         | ForRange(_,_,_,_,a),ForRange(_,_,_,_,b)
-        | Guard(_,a),Guard(_,b) -> first_pair select ((a,b)::rest)
+        | Guard(_,a),Guard(_,b) | GuardNot(_,a),GuardNot(_,b) -> first_pair select ((a,b)::rest)
         | _ -> first_pair select rest in
   let start = first_pair (fun a b -> match a,b with
     | Op a,Op b -> difference b.at a.at | _ -> None) [expected,actual] in
@@ -161,7 +161,7 @@ let bound_names body =
     | [] -> acc
     | ForRange(v,_,_,_,b)::rest -> go (v::acc) (b::rest)
     | Seq(a,b)::rest -> go acc (a::b::rest)
-    | Guard(_,b)::rest -> go acc (b::rest)
+    | (Guard(_,b) | GuardNot(_,b))::rest -> go acc (b::rest)
     | _::rest -> go acc rest in
   go [] [body]
 
@@ -204,6 +204,7 @@ let rewrite ~shift_clock ~(template:gadget) body =
           let child,n = match node with
             | ForRange(v,l,h,p,b) -> let b,n=walk b in ForRange(v,l,h,p,b),n
             | Guard(reads,b) -> let b,n=walk b in Guard(reads,b),n
+            | GuardNot(reads,b) -> let b,n=walk b in GuardNot(reads,b),n
             | _ -> node,0 in
           scan (child::acc) (calls+n) rest in
     scan [] 0 (spine body) in
