@@ -6,6 +6,8 @@ import FormalRV.Audit.Jacinto2026.Semantic.Driver.AdderLower
 import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.Pair
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.LookupLower
 import FormalRV.Audit.Semantic.Shared.Lookup.FlatQROM
+import FormalRV.Audit.Semantic.Shared.Lookup.PhaseLeaf
+import FormalRV.Audit.Semantic.Shared.Lookup.UnaryReg
 
 /-!
 # Build target `FormalRV.Targets.Jacinto2026`
