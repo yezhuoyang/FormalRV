@@ -9,7 +9,8 @@ exponent window's bit `i` below the window width `we` and the source register's 
 it (`jcAw`, the gadget's `(1 - (1 - we//d))·(eB + d - 1) + (1 - we//d)·(sB + d - 1 - we)`), its
 ancillas are `[ancB, ancB + d)`, and its leaf writes the entry's `W` bits into `[tB, tB + W)`
 ascending (`wordLeaf`).  `qrom_lower`: at every depth and enough fuel, the call lowers to
-`qromCom (jcAw eB we sB) ancB (wordLeaf T W tB)` with `T b = T[tOff + b]`.
+`qromCom (jcAw eB we sB) ancB (wordLeaf T W tB) cbRec` with `T b = T[tOff + b]`, its records
+threaded through the recursion (`cbRec`, SegCoh's `recBand`).
 -/
 
 set_option autoImplicit false
@@ -22,7 +23,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.Jacinto2026.Semantic (jcGadgets)
-open FormalRV.Audit.Shared.UnaryQROM (qromCom wordLeaf splitCom)
+open FormalRV.Audit.Shared.UnaryQROM (qromCom wordLeaf splitCom cbRec)
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.QParamSpec.BasisRail (toBaseCom_seq)
 
@@ -89,7 +90,7 @@ theorem qrom_lower (W eB we sB ancB tB tOff : Nat) : ∀ (d ctl base cb F : Nat)
     (elabAt jcGadgets aenv (F + 12 * d + 12) env (.call "jcQROM"
       ([d, W, eB, we, sB, ancB, tB, ctl, base, tOff, cb].map GExpr.lit) MapExpr.idM)).toBaseCom
         aenv dim venv 0 =
-      some (qromCom (jcAw eB we sB) ancB (wordLeaf (jcEntry aenv tOff) W tB) d ctl base cb)
+      some (qromCom (jcAw eB we sB) ancB (wordLeaf (jcEntry aenv tOff) W tB) cbRec d ctl base cb)
   | 0, ctl, base, cb, F => by
       rw [show F + 12 * 0 + 12 = (F + 11) + 1 by ring,
         FormalRV.QParam.elab_call_idM jcGadgets aenv _ env rfl _ rfl]
@@ -128,7 +129,7 @@ theorem qrom_lower (W eB we sB ancB tB tOff : Nat) : ∀ (d ctl base cb F : Nat)
       refine toBaseCom_seq aenv venv 0 _ _ _ _ (by gate_simp) ?_
       simp [elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval,
         FormalRV.Examples.Lookup.SegCohGeneric.blockComg,
-        FormalRV.Examples.Lookup.SegCohGeneric.bodyComg, haw]
+        FormalRV.Examples.Lookup.SegCohGeneric.bodyComg, haw, cbRec]
 
 /-- ★ **`jcLookup` lowers to the shared split lookup**: depth `D = wq - 1`, the address's top bit
 on the source register's top wire `sB + hq - 1`. -/
@@ -136,7 +137,8 @@ theorem lookup_lower (D hq W eB we sB ancB tB tOff cb F : Nat) :
     (elabAt jcGadgets aenv (F + 12 * D + 32) env (.call "jcLookup"
       ([D + 1, hq, W, eB, we, sB, ancB, tB, tOff, cb].map GExpr.lit) MapExpr.idM)).toBaseCom
         aenv dim venv 0 =
-      some (splitCom (jcAw eB we sB) ancB (wordLeaf (jcEntry aenv tOff) W tB) D (sB + hq - 1) cb) := by
+      some (splitCom (jcAw eB we sB) ancB (wordLeaf (jcEntry aenv tOff) W tB) cbRec D (sB + hq - 1)
+        cb) := by
   rw [show F + 12 * D + 32 = (F + 12 * D + 31) + 1 by ring,
     FormalRV.QParam.elab_call_idM jcGadgets aenv _ env rfl _ rfl]
   simp only [Circ.substE]

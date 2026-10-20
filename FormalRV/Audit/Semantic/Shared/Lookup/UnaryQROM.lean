@@ -10,11 +10,13 @@ papers: the wire `aw i` that holds address bit `i`, the ancilla band `[anc, anc 
 `leaf ctl base` that writes table entry `base` under the control `ctl`.  Level `d + 1` runs
 `CCX(ctl, aw d, anc + d)`, the upper half (entries from `base + 2^d`), `CX(ctl, anc + d)`, the lower
 half, `CX(ctl, anc + d)` and the measured release of the ancilla (SegCoh's `blockComg`, phase
-`CZ(ctl, aw d)`); its records are SegCoh's `recBand`.
+`CZ(ctl, aw d)`) into the record `recOf d base cb`.  With `cbRec` the records are threaded through
+the recursion as SegCoh's `recBand` (`recsOf_cbRec`); a flat unary iteration groups them by level.
 
-`qrom_pair`: on any pair of labels with a clear ancilla band and clear records, the lookup applies
-to each label its leaf write at `base + addr` when the control is set (`qAct`), and leaves its
-`2^d - 1` records a uniform mixture.  The leaf enters only through its own pair action (`hleaf`)
+`qrom_pair`: on any pair of labels related by `R` with a clear ancilla band and clear records, the
+lookup applies to each label its leaf write at `base + addr` when the control is set (`qAct`), and
+leaves its `2^d - 1` records a uniform mixture.  `R` is kept by every write off the leaf's wires; a
+leaf that reads records (a parity phase) acts cleanly only on pairs whose records agree.  The leaf enters only through its own pair action (`hleaf`)
 and covariance (`hleafX`).  `wordLeaf` is the leaf that writes an entry's low `W` bits into a
 contiguous register, ascending (Jacinto2026's); `wordQrom_pair` is the lookup with it.
 -/
@@ -38,9 +40,10 @@ open GEFullStatePilot (hcxhCom hcxh_outer blockComg_eval)
 section Lookup
 
 variable {dim : Nat} (aw : Nat → Nat) (anc : Nat) (leaf : Nat → Nat → BaseCom dim)
+  (recOf : Nat → Nat → Nat → Nat)
 
-/-- ★ **The unary-iteration lookup** at depth `d`, control `ctl`, table base `base`, records from
-`cb`. -/
+/-- ★ **The unary-iteration lookup** at depth `d`, control `ctl`, table base `base`; the level-`d`
+release of the subtree at `base` with record base `cb` goes to `recOf d base cb`. -/
 noncomputable def qromCom : Nat → Nat → Nat → Nat → BaseCom dim
   | 0, ctl, base, _ => leaf ctl base
   | d + 1, ctl, base, cb =>
@@ -49,7 +52,22 @@ noncomputable def qromCom : Nat → Nat → Nat → Nat → BaseCom dim
           (Com.useq (Com.embedU (BaseUCom.CNOT ctl (anc + d)))
             (Com.useq (qromCom d (anc + d) base (cb + 2 ^ d - 1))
               (Com.useq (Com.embedU (BaseUCom.CNOT ctl (anc + d)))
-                (blockComg dim (anc + d) ctl (aw d) (cb + 2 ^ (d + 1) - 2))))))
+                (blockComg dim (anc + d) ctl (aw d) (recOf d base cb))))))
+
+/-- the lookup's records: the upper half's, the lower half's, then the level's own -/
+def recsOf : Nat → Nat → Nat → List Nat
+  | 0, _, _ => []
+  | d + 1, base, cb =>
+      recsOf d (base + 2 ^ d) cb ++ recsOf d base (cb + 2 ^ d - 1) ++ [recOf d base cb]
+
+/-- records threaded through the recursion: SegCoh's (and `jcQROM`'s) layout -/
+def cbRec (d _base cb : Nat) : Nat := cb + 2 ^ (d + 1) - 2
+
+theorem recsOf_cbRec : ∀ d base cb, recsOf cbRec d base cb = recBand cb d
+  | 0, _, _ => rfl
+  | d + 1, base, cb => by
+      rw [recsOf, recsOf_cbRec d, recsOf_cbRec d, recBand_succ]
+      rfl
 
 /-- the address a label holds on the wires `aw 0, …, aw (d - 1)` -/
 def addrOf (F : Nat → Bool) : Nat → Nat
@@ -76,8 +94,8 @@ def qAct (wr : Nat → (Nat → Bool) → Nat → Bool) (d ctl base : Nat) (F : 
   if F ctl then wr (base + addrOf aw F d) F else F
 
 /-- The wires of a depth-`d` lookup: address, ancillas, control and records apart from each
-other and from the leaf's targets `Tgt`, all below `dim`. -/
-structure QGeom (Tgt : Nat → Prop) (d ctl cb : Nat) : Prop where
+other and from the leaf's wires `Tgt`, all below `dim`; the records distinct. -/
+structure QGeom (Tgt : Nat → Prop) (d ctl base cb : Nat) : Prop where
   ctl_lt : ctl < dim
   ctl_tgt : ¬ Tgt ctl
   anc_lt : anc + d ≤ dim
@@ -87,29 +105,46 @@ structure QGeom (Tgt : Nat → Prop) (d ctl cb : Nat) : Prop where
   aw_anc : ∀ i j, i < d → j < d → aw i ≠ anc + j
   aw_tgt : ∀ i, i < d → ¬ Tgt (aw i)
   anc_tgt : ∀ i, i < d → ¬ Tgt (anc + i)
-  rec_lt : ∀ w ∈ recBand cb d, w < dim
-  rec_ctl : ∀ w ∈ recBand cb d, w ≠ ctl
-  rec_tgt : ∀ w ∈ recBand cb d, ¬ Tgt w
-  rec_aw : ∀ w ∈ recBand cb d, ∀ i, i < d → w ≠ aw i
-  rec_anc : ∀ w ∈ recBand cb d, ∀ i, i < d → w ≠ anc + i
+  rec_nodup : (recsOf recOf d base cb).Nodup
+  rec_lt : ∀ w ∈ recsOf recOf d base cb, w < dim
+  rec_ctl : ∀ w ∈ recsOf recOf d base cb, w ≠ ctl
+  rec_tgt : ∀ w ∈ recsOf recOf d base cb, ¬ Tgt w
+  rec_aw : ∀ w ∈ recsOf recOf d base cb, ∀ i, i < d → w ≠ aw i
+  rec_anc : ∀ w ∈ recsOf recOf d base cb, ∀ i, i < d → w ≠ anc + i
 
-theorem mem_recBand_left {cb d w : Nat} (h : w ∈ recBand cb d) : w ∈ recBand cb (d + 1) := by
-  rw [recBand_succ]
+theorem mem_recsOf_left {d base cb w : Nat} (h : w ∈ recsOf recOf d (base + 2 ^ d) cb) :
+    w ∈ recsOf recOf (d + 1) base cb := by
+  rw [recsOf]
   exact List.mem_append_left _ (List.mem_append_left _ h)
 
-theorem mem_recBand_right {cb d w : Nat} (h : w ∈ recBand (cb + 2 ^ d - 1) d) :
-    w ∈ recBand cb (d + 1) := by
-  rw [recBand_succ]
+theorem mem_recsOf_right {d base cb w : Nat} (h : w ∈ recsOf recOf d base (cb + 2 ^ d - 1)) :
+    w ∈ recsOf recOf (d + 1) base cb := by
+  rw [recsOf]
   exact List.mem_append_left _ (List.mem_append_right _ h)
 
-theorem mem_recBand_top (cb d : Nat) : cb + 2 ^ (d + 1) - 2 ∈ recBand cb (d + 1) := by
-  rw [recBand_succ]
+theorem mem_recsOf_top (d base cb : Nat) : recOf d base cb ∈ recsOf recOf (d + 1) base cb := by
+  rw [recsOf]
   exact List.mem_append_right _ (by simp)
 
+/-- the two halves' records are apart, and apart from the level's own record -/
+theorem recsOf_halves {d base cb w : Nat} (h : (recsOf recOf (d + 1) base cb).Nodup) :
+    (w ∈ recsOf recOf d (base + 2 ^ d) cb →
+      w ∉ recsOf recOf d base (cb + 2 ^ d - 1) ∧ w ≠ recOf d base cb) ∧
+    (w ∈ recsOf recOf d base (cb + 2 ^ d - 1) →
+      w ∉ recsOf recOf d (base + 2 ^ d) cb ∧ w ≠ recOf d base cb) := by
+  rw [recsOf, List.nodup_append, List.nodup_append] at h
+  obtain ⟨⟨-, -, h12⟩, -, h3⟩ := h
+  refine ⟨fun hw ↦ ⟨fun hw' ↦ h12 w hw w hw' rfl, fun he ↦ ?_⟩,
+    fun hw ↦ ⟨fun hw' ↦ h12 w hw' w hw rfl, fun he ↦ ?_⟩⟩
+  · exact h3 w (List.mem_append_left _ hw) _ (by simp) he
+  · exact h3 w (List.mem_append_right _ hw) _ (by simp) he
+
 /-- the two halves of a level are lookups of one depth less, controlled by the level's ancilla -/
-theorem QGeom.child {Tgt : Nat → Prop} {d ctl cb : Nat} (G : QGeom (dim := dim) aw anc Tgt (d + 1) ctl cb)
-    (cb' : Nat) (hcb : ∀ w ∈ recBand cb' d, w ∈ recBand cb (d + 1)) :
-    QGeom (dim := dim) aw anc Tgt d (anc + d) cb' where
+theorem QGeom.child {Tgt : Nat → Prop} {d ctl base cb : Nat}
+    (G : QGeom (dim := dim) aw anc recOf Tgt (d + 1) ctl base cb) (base' cb' : Nat)
+    (hcb : ∀ w ∈ recsOf recOf d base' cb', w ∈ recsOf recOf (d + 1) base cb)
+    (hnd : (recsOf recOf d base' cb').Nodup) :
+    QGeom (dim := dim) aw anc recOf Tgt d (anc + d) base' cb' where
   ctl_lt := by have := G.anc_lt; omega
   ctl_tgt := G.anc_tgt d (by omega)
   anc_lt := by have := G.anc_lt; omega
@@ -119,32 +154,35 @@ theorem QGeom.child {Tgt : Nat → Prop} {d ctl cb : Nat} (G : QGeom (dim := dim
   aw_anc := fun i j hi hj ↦ G.aw_anc i j (by omega) (by omega)
   aw_tgt := fun i hi ↦ G.aw_tgt i (by omega)
   anc_tgt := fun i hi ↦ G.anc_tgt i (by omega)
+  rec_nodup := hnd
   rec_lt := fun w hw ↦ G.rec_lt w (hcb w hw)
   rec_ctl := fun w hw ↦ G.rec_anc w (hcb w hw) d (by omega)
   rec_tgt := fun w hw ↦ G.rec_tgt w (hcb w hw)
   rec_aw := fun w hw i hi ↦ G.rec_aw w (hcb w hw) i (by omega)
   rec_anc := fun w hw i hi ↦ G.rec_anc w (hcb w hw) i (by omega)
 
-/-- the two halves' record bands are apart, and apart from the level's own record -/
-theorem recBand_halves {cb d w : Nat} :
-    (w ∈ recBand cb d → w ∉ recBand (cb + 2 ^ d - 1) d ∧ w ≠ cb + 2 ^ (d + 1) - 2) ∧
-    (w ∈ recBand (cb + 2 ^ d - 1) d → w ∉ recBand cb d ∧ w ≠ cb + 2 ^ (d + 1) - 2) := by
-  have hp : 1 ≤ 2 ^ d := Nat.one_le_two_pow
-  have hpp : (2 : Nat) ^ (d + 1) = 2 ^ d + 2 ^ d := by rw [pow_succ]; omega
-  refine ⟨fun h ↦ ⟨fun h' ↦ ?_, ?_⟩, fun h ↦ ⟨fun h' ↦ ?_, ?_⟩⟩
-  · have := recBand_bounds cb d w h; have := recBand_bounds (cb + 2 ^ d - 1) d w h'; omega
-  · have := recBand_bounds cb d w h; omega
-  · have := recBand_bounds cb d w h'; have := recBand_bounds (cb + 2 ^ d - 1) d w h; omega
-  · have := recBand_bounds (cb + 2 ^ d - 1) d w h; omega
+theorem QGeom.upper {Tgt : Nat → Prop} {d ctl base cb : Nat}
+    (G : QGeom (dim := dim) aw anc recOf Tgt (d + 1) ctl base cb) :
+    QGeom (dim := dim) aw anc recOf Tgt d (anc + d) (base + 2 ^ d) cb := by
+  have h := G.rec_nodup
+  rw [recsOf, List.nodup_append, List.nodup_append] at h
+  exact G.child aw anc recOf _ _ (fun _ h ↦ mem_recsOf_left recOf h) h.1.1
+
+theorem QGeom.lower {Tgt : Nat → Prop} {d ctl base cb : Nat}
+    (G : QGeom (dim := dim) aw anc recOf Tgt (d + 1) ctl base cb) :
+    QGeom (dim := dim) aw anc recOf Tgt d (anc + d) base (cb + 2 ^ d - 1) := by
+  have h := G.rec_nodup
+  rw [recsOf, List.nodup_append, List.nodup_append] at h
+  exact G.child aw anc recOf _ _ (fun _ h ↦ mem_recsOf_right recOf h) h.1.2.1
 
 variable (Tgt : Nat → Prop)
   (hleafX : ∀ c b w, c < dim → ¬ Tgt c → w < dim → ¬ Tgt w → w ≠ c → XCov dim w (leaf c b))
 
 include hleafX in
 /-- ★ a lookup does not see an `X` on a wire it never touches -/
-theorem qrom_xcov : ∀ (d ctl base cb w : Nat), QGeom (dim := dim) aw anc Tgt d ctl cb →
-    w < dim → ¬ Tgt w → w ≠ ctl → w ∉ recBand cb d → (∀ i, i < d → w ≠ aw i ∧ w ≠ anc + i) →
-    XCov dim w (qromCom aw anc leaf d ctl base cb)
+theorem qrom_xcov : ∀ (d ctl base cb w : Nat), QGeom (dim := dim) aw anc recOf Tgt d ctl base cb →
+    w < dim → ¬ Tgt w → w ≠ ctl → w ∉ recsOf recOf d base cb →
+    (∀ i, i < d → w ≠ aw i ∧ w ≠ anc + i) → XCov dim w (qromCom aw anc leaf recOf d ctl base cb)
   | 0, ctl, base, cb, w, G, hw, hwt, hwc, _, _ => hleafX ctl base w G.ctl_lt G.ctl_tgt hw hwt hwc
   | d + 1, ctl, base, cb, w, G, hw, hwt, hwc, hwr, hwi => by
       have hct := G.ctl_lt
@@ -154,27 +192,30 @@ theorem qrom_xcov : ∀ (d ctl base cb w : Nat), QGeom (dim := dim) aw anc Tgt d
       have h2 : ctl ≠ anc + d := (G.anc_ctl d (by omega)).symm
       have h3 : aw d ≠ anc + d := G.aw_anc d d (by omega) (by omega)
       have hwa := hwi d (by omega)
-      have hn1 : w ∉ recBand cb d := fun h ↦ hwr (mem_recBand_left h)
-      have hn2 : w ∉ recBand (cb + 2 ^ d - 1) d := fun h ↦ hwr (mem_recBand_right h)
-      have hn3 : w ≠ cb + 2 ^ (d + 1) - 2 := fun h ↦ hwr (h ▸ mem_recBand_top cb d)
+      have hn1 : w ∉ recsOf recOf d (base + 2 ^ d) cb := fun h ↦ hwr (mem_recsOf_left recOf h)
+      have hn2 : w ∉ recsOf recOf d base (cb + 2 ^ d - 1) := fun h ↦ hwr (mem_recsOf_right recOf h)
+      have hn3 : w ≠ recOf d base cb := fun h ↦ hwr (h ▸ mem_recsOf_top recOf d base cb)
       have hi : ∀ i, i < d → w ≠ aw i ∧ w ≠ anc + i := fun i hi ↦ hwi i (by omega)
       refine XCov_useq dim w _ _ (XCov_CCX dim w _ _ _ hw hct haw han h1 h2 h3 hwc hwa.1 hwa.2) ?_
-      refine XCov_useq dim w _ _ (qrom_xcov d (anc + d) _ cb w (G.child aw anc cb
-        (fun _ h ↦ mem_recBand_left h)) hw hwt hwa.2 hn1 hi) ?_
+      refine XCov_useq dim w _ _ (qrom_xcov d (anc + d) _ cb w (G.upper aw anc recOf) hw hwt hwa.2
+        hn1 hi) ?_
       refine XCov_useq dim w _ _ (XCov_CNOT dim w _ _ hw hct han h2 hwc hwa.2) ?_
-      refine XCov_useq dim w _ _ (qrom_xcov d (anc + d) _ (cb + 2 ^ d - 1) w (G.child aw anc _
-        (fun _ h ↦ mem_recBand_right h)) hw hwt hwa.2 hn2 hi) ?_
+      refine XCov_useq dim w _ _ (qrom_xcov d (anc + d) _ (cb + 2 ^ d - 1) w (G.lower aw anc recOf)
+        hw hwt hwa.2 hn2 hi) ?_
       refine XCov_useq dim w _ _ (XCov_CNOT dim w _ _ hw hct han h2 hwc hwa.2) ?_
       exact XCov_blockComg dim _ _ _ _ w hw hct haw h1 hwa.2 hwc hwa.1 hn3
 
 variable (wr : Nat → (Nat → Bool) → Nat → Bool) (φ : Nat → (Nat → Bool) → ℂ)
-  (hleaf : ∀ c b (F G : Nat → Bool), c < dim → ¬ Tgt c →
+  (R : (Nat → Bool) → (Nat → Bool) → Prop)
+  (hleaf : ∀ c b (F G : Nat → Bool), R F G → c < dim → ¬ Tgt c →
     c_eval (leaf c b) (outerOf dim F G) =
       ((if F c then φ b F else 1) * star (if G c then φ b G else 1)) •
         outerOf dim (if F c then wr b F else F) (if G c then wr b G else G))
   (hwr_off : ∀ b F w, ¬ Tgt w → wr b F w = F w)
   (hwr_upd : ∀ b F w v, ¬ Tgt w → wr b (update F w v) = update (wr b F) w v)
   (hφ : ∀ b F w v, ¬ Tgt w → φ b (update F w v) = φ b F)
+  (hRupd : ∀ F G w v v', ¬ Tgt w → R F G → R (update F w v) (update G w v'))
+  (hRwr : ∀ b F G, R F G → R (wr b F) G ∧ R F (wr b G))
 
 /-- the lookup's phase on a label: the leaf's phase at `base + addr` when the control is set -/
 def qPhase (d ctl base : Nat) (F : Nat → Bool) : ℂ :=
@@ -183,7 +224,8 @@ def qPhase (d ctl base : Nat) (F : Nat → Bool) : ℂ :=
 include hwr_off hwr_upd in
 /-- one level on one label: the ancilla holds the release's phase predicate, and the release leaves
 the level's action -/
-theorem level_label {d ctl base cb : Nat} (G : QGeom (dim := dim) aw anc Tgt (d + 1) ctl cb)
+theorem level_label {d ctl base cb : Nat}
+    (G : QGeom (dim := dim) aw anc recOf Tgt (d + 1) ctl base cb)
     (F : Nat → Bool) (hF : F (anc + d) = false) :
     let F1 := ccxA ctl (aw d) (anc + d) F
     let F2 := qAct aw wr d (anc + d) (base + 2 ^ d) F1
@@ -301,7 +343,8 @@ theorem level_label {d ctl base cb : Nat} (G : QGeom (dim := dim) aw anc Tgt (d 
 
 include hwr_off hφ in
 /-- one level's phase: the two halves' phases make the level's -/
-theorem level_phase {d ctl base cb : Nat} (G : QGeom (dim := dim) aw anc Tgt (d + 1) ctl cb)
+theorem level_phase {d ctl base cb : Nat}
+    (G : QGeom (dim := dim) aw anc recOf Tgt (d + 1) ctl base cb)
     (F : Nat → Bool) (hF : F (anc + d) = false) :
     qPhase aw φ d (anc + d) (base + 2 ^ d) (ccxA ctl (aw d) (anc + d) F) *
       qPhase aw φ d (anc + d) base (cxA ctl (anc + d)
@@ -353,94 +396,120 @@ theorem level_phase {d ctl base cb : Nat} (G : QGeom (dim := dim) aw anc Tgt (d 
     simp only [Bool.true_and, Bool.not_true, if_true, Bool.false_eq_true, if_false, mul_one]
     rw [hA1, hφ1, show base + 2 ^ d + addrOf aw F d = base + (addrOf aw F d + 2 ^ d) by omega]
 
-include hleaf hleafX hwr_off hwr_upd hφ in
+include hRwr in
+/-- a pair related by `R` stays related under the lookup's action -/
+theorem qAct_R (d ctl base : Nat) (F G : Nat → Bool) (h : R F G) :
+    R (qAct aw wr d ctl base F) (qAct aw wr d ctl base G) := by
+  unfold qAct
+  split <;> split
+  · exact (hRwr _ _ _ (hRwr _ _ _ h).1).2
+  · exact (hRwr _ _ _ h).1
+  · exact (hRwr _ _ _ h).2
+  · exact h
+
+include hleaf hleafX hwr_off hwr_upd hφ hRupd hRwr in
 /-- ★★ **The unary-iteration lookup on a pair of labels**: with the ancilla band and the records
-clear, each label takes the leaf's write and phase at `base + addr` when its control is set, and
-the `2^d - 1` records are a uniform mixture. -/
+clear and the pair related by `R`, each label takes the leaf's write and phase at `base + addr`
+when its control is set, and the `2^d - 1` records are a uniform mixture. -/
 theorem qrom_pair : ∀ (d ctl base cb : Nat) (F G : Nat → Bool),
-    QGeom (dim := dim) aw anc Tgt d ctl cb →
+    QGeom (dim := dim) aw anc recOf Tgt d ctl base cb → R F G →
     (∀ j, j < d → F (anc + j) = false) → (∀ j, j < d → G (anc + j) = false) →
-    (∀ w ∈ recBand cb d, F w = false) → (∀ w ∈ recBand cb d, G w = false) →
-    c_eval (qromCom aw anc leaf d ctl base cb) (outerOf dim F G) =
+    (∀ w ∈ recsOf recOf d base cb, F w = false) → (∀ w ∈ recsOf recOf d base cb, G w = false) →
+    c_eval (qromCom aw anc leaf recOf d ctl base cb) (outerOf dim F G) =
       (1 / 2 : ℂ) ^ (2 ^ d - 1) • ((qPhase aw φ d ctl base F * star (qPhase aw φ d ctl base G)) •
-        mix dim (recBand cb d) (outerOf dim (qAct aw wr d ctl base F) (qAct aw wr d ctl base G)))
-  | 0, ctl, base, cb, F, G, Q, _, _, _, _ => by
-      rw [pow_zero, Nat.sub_self, pow_zero, one_smul, recBand_zero, mix_nil]
-      exact hleaf ctl base F G Q.ctl_lt Q.ctl_tgt
-  | d + 1, ctl, base, cb, F, G, Q, hFa, hGa, hFr, hGr => by
+        mix dim (recsOf recOf d base cb)
+          (outerOf dim (qAct aw wr d ctl base F) (qAct aw wr d ctl base G)))
+  | 0, ctl, base, cb, F, G, Q, hRFG, _, _, _, _ => by
+      rw [pow_zero, Nat.sub_self, pow_zero, one_smul]
+      show _ = _ • mix dim [] _
+      rw [mix_nil]
+      exact hleaf ctl base F G hRFG Q.ctl_lt Q.ctl_tgt
+  | d + 1, ctl, base, cb, F, G, Q, hRFG, hFa, hGa, hFr, hGr => by
       have hct := Q.ctl_lt
       have haw := Q.aw_lt d (by omega)
       have han : anc + d < dim := by have := Q.anc_lt; omega
       have h1 : ctl ≠ aw d := (Q.aw_ctl d (by omega)).symm
       have h2 : ctl ≠ anc + d := (Q.anc_ctl d (by omega)).symm
       have h3 : aw d ≠ anc + d := Q.aw_anc d d (by omega) (by omega)
-      have Q1 := Q.child aw anc cb (fun _ h ↦ mem_recBand_left h)
-      have Q2 := Q.child aw anc (cb + 2 ^ d - 1) (fun _ h ↦ mem_recBand_right h)
-      have hLF := level_label aw anc Tgt wr hwr_off hwr_upd (base := base) Q F (hFa d (by omega))
-      have hLG := level_label aw anc Tgt wr hwr_off hwr_upd (base := base) Q G (hGa d (by omega))
+      have htc := Q.ctl_tgt
+      have htn := Q.anc_tgt d (by omega)
+      have Q1 := Q.upper aw anc recOf
+      have Q2 := Q.lower aw anc recOf
+      have hLF := level_label aw anc recOf Tgt wr hwr_off hwr_upd (base := base) Q F
+        (hFa d (by omega))
+      have hLG := level_label aw anc recOf Tgt wr hwr_off hwr_upd (base := base) Q G
+        (hGa d (by omega))
       dsimp only at hLF hLG
       obtain ⟨hF5a, hFend, hFw⟩ := hLF
       obtain ⟨hG5a, hGend, hGw⟩ := hLG
-      have hPF := level_phase aw anc Tgt wr φ hwr_off hφ (base := base) Q F (hFa d (by omega))
-      have hPG := level_phase aw anc Tgt wr φ hwr_off hφ (base := base) Q G (hGa d (by omega))
+      have hPF := level_phase aw anc recOf Tgt wr φ hwr_off hφ (base := base) Q F (hFa d (by omega))
+      have hPG := level_phase aw anc recOf Tgt wr φ hwr_off hφ (base := base) Q G (hGa d (by omega))
+      have hR1 : R (ccxA ctl (aw d) (anc + d) F) (ccxA ctl (aw d) (anc + d) G) :=
+        hRupd _ _ _ _ _ htn hRFG
+      have hR3 : R (cxA ctl (anc + d) (qAct aw wr d (anc + d) (base + 2 ^ d)
+          (ccxA ctl (aw d) (anc + d) F))) (cxA ctl (anc + d) (qAct aw wr d (anc + d) (base + 2 ^ d)
+          (ccxA ctl (aw d) (anc + d) G))) :=
+        hRupd _ _ _ _ _ htn (qAct_R aw wr R hRwr _ _ _ _ _ hR1)
       have cx : ∀ (H K : Nat → Bool), c_eval (Com.embedU (BaseUCom.CNOT ctl (anc + d)))
           (outerOf dim H K) = outerOf dim (cxA ctl (anc + d) H) (cxA ctl (anc + d) K) :=
         fun H K ↦ by rw [embedU_CNOT_pair dim _ _ hct han h2, one_smul]; rfl
-      have hR : ∀ w ∈ recBand cb (d + 1), w < dim ∧ ¬ Tgt w ∧ w ≠ ctl ∧ w ≠ anc + d ∧
+      have hR : ∀ w ∈ recsOf recOf (d + 1) base cb, w < dim ∧ ¬ Tgt w ∧ w ≠ ctl ∧ w ≠ anc + d ∧
           w ≠ aw d ∧ ∀ i, i < d → w ≠ aw i ∧ w ≠ anc + i := fun w hw ↦
         ⟨Q.rec_lt w hw, Q.rec_tgt w hw, Q.rec_ctl w hw, Q.rec_anc w hw d (by omega),
           Q.rec_aw w hw d (by omega), fun i hi ↦ ⟨Q.rec_aw w hw i (by omega),
             Q.rec_anc w hw i (by omega)⟩⟩
-      have hr := hR _ (mem_recBand_top cb d)
+      have hr := hR _ (mem_recsOf_top recOf d base cb)
       have hFlab : ∀ (H : Nat → Bool), (∀ j, j < d + 1 → H (anc + j) = false) →
           (∀ w, ¬ Tgt w → w ≠ anc + d → ccxA ctl (aw d) (anc + d) H w = H w) →
           ∀ j, j < d → ccxA ctl (aw d) (anc + d) H (anc + j) = false := fun H hH h j hj ↦ by
         rw [h _ (Q.anc_tgt j (by omega)) (by omega)]; exact hH j (by omega)
+      have hL : ∀ {w}, w ∈ recsOf recOf d (base + 2 ^ d) cb → w ∈ recsOf recOf (d + 1) base cb :=
+        fun h ↦ mem_recsOf_left recOf h
+      have hRt : ∀ {w}, w ∈ recsOf recOf d base (cb + 2 ^ d - 1) →
+          w ∈ recsOf recOf (d + 1) base cb := fun h ↦ mem_recsOf_right recOf h
       simp only [qromCom, c_eval_useq]
       rw [embedU_CCX_pair dim _ _ _ hct haw han h1 h2 h3]
-      change c_eval _ (c_eval _ (c_eval _ (c_eval _ (c_eval (qromCom aw anc leaf d (anc + d)
+      change c_eval _ (c_eval _ (c_eval _ (c_eval _ (c_eval (qromCom aw anc leaf recOf d (anc + d)
         (base + 2 ^ d) cb) (outerOf dim (ccxA ctl (aw d) (anc + d) F)
           (ccxA ctl (aw d) (anc + d) G)))))) = _
-      rw [qrom_pair d (anc + d) (base + 2 ^ d) cb _ _ Q1
+      rw [qrom_pair d (anc + d) (base + 2 ^ d) cb _ _ Q1 hR1
           (hFlab F hFa (fun w hw hw' ↦ (hFw w hw hw').2.2))
           (hFlab G hGa (fun w hw hw' ↦ (hGw w hw hw').2.2))
           (fun w hw ↦ by
-            rw [(hFw w (hR w (mem_recBand_left hw)).2.1 (hR w (mem_recBand_left hw)).2.2.2.1).2.2]
-            exact hFr w (mem_recBand_left hw))
+            rw [(hFw w (hR w (hL hw)).2.1 (hR w (hL hw)).2.2.2.1).2.2]; exact hFr w (hL hw))
           (fun w hw ↦ by
-            rw [(hGw w (hR w (mem_recBand_left hw)).2.1 (hR w (mem_recBand_left hw)).2.2.2.1).2.2]
-            exact hGr w (mem_recBand_left hw))]
+            rw [(hGw w (hR w (hL hw)).2.1 (hR w (hL hw)).2.2.2.1).2.2]; exact hGr w (hL hw))]
       simp only [c_eval_smul]
-      rw [cEval_mix dim _ (recBand cb d) _ _ (fun w hw ↦ ?x1) (cx _ _),
-        cEval_mix dim _ (recBand cb d) _ _ (fun w hw ↦ ?x2)
-          (qrom_pair d (anc + d) base (cb + 2 ^ d - 1) _ _ Q2
+      rw [cEval_mix dim _ (recsOf recOf d (base + 2 ^ d) cb) _ _ (fun w hw ↦ ?x1) (cx _ _),
+        cEval_mix dim _ (recsOf recOf d (base + 2 ^ d) cb) _ _ (fun w hw ↦ ?x2)
+          (qrom_pair d (anc + d) base (cb + 2 ^ d - 1) _ _ Q2 hR3
             (fun j hj ↦ by
               rw [(hFw _ (Q.anc_tgt j (by omega)) (by omega)).2.1]; exact hFa j (by omega))
             (fun j hj ↦ by
               rw [(hGw _ (Q.anc_tgt j (by omega)) (by omega)).2.1]; exact hGa j (by omega))
             (fun w hw ↦ by
-              rw [(hFw w (hR w (mem_recBand_right hw)).2.1
-                (hR w (mem_recBand_right hw)).2.2.2.1).2.1]
-              exact hFr w (mem_recBand_right hw))
+              rw [(hFw w (hR w (hRt hw)).2.1 (hR w (hRt hw)).2.2.2.1).2.1]; exact hFr w (hRt hw))
             (fun w hw ↦ by
-              rw [(hGw w (hR w (mem_recBand_right hw)).2.1
-                (hR w (mem_recBand_right hw)).2.2.2.1).2.1]
-              exact hGr w (mem_recBand_right hw)))]
+              rw [(hGw w (hR w (hRt hw)).2.1 (hR w (hRt hw)).2.2.2.1).2.1]; exact hGr w (hRt hw)))]
       simp only [mix_smul, c_eval_smul]
       rw [← mix_append,
-        cEval_mix dim _ (recBand cb d ++ recBand (cb + 2 ^ d - 1) d) _ _ (fun w hw ↦ ?x3) (cx _ _),
-        cEval_mix dim _ (recBand cb d ++ recBand (cb + 2 ^ d - 1) d) _ _ (fun w hw ↦ ?x4)
+        cEval_mix dim _ (recsOf recOf d (base + 2 ^ d) cb ++ recsOf recOf d base (cb + 2 ^ d - 1)) _ _
+          (fun w hw ↦ ?x3) (cx _ _),
+        cEval_mix dim _ (recsOf recOf d (base + 2 ^ d) cb ++ recsOf recOf d base (cb + 2 ^ d - 1)) _ _
+          (fun w hw ↦ ?x4)
           ((blockComg_eval dim (anc + d) ctl (aw d) _ _).trans
             (relCell_pair (ω := fun a ↦ if a ctl && a (aw d) then (-1 : ℂ) else 1) han
               hr.1 (Ne.symm hr.2.2.2.1) (hcxh_outer hct haw h1)
               (fun a v ↦ by simp only [update_neq _ _ _ _ h2, update_neq _ _ _ _ h3])
               (fun a v ↦ by simp only [update_neq _ _ _ _ (Ne.symm hr.2.2.1),
                 update_neq _ _ _ _ (Ne.symm hr.2.2.2.2.1)]) _ _
-              (by rw [(hFw _ hr.2.1 hr.2.2.2.1).1]; exact hFr _ (mem_recBand_top cb d))
-              (by rw [(hGw _ hr.2.1 hr.2.2.2.1).1]; exact hGr _ (mem_recBand_top cb d))
+              (by rw [(hFw _ hr.2.1 hr.2.2.2.1).1]; exact hFr _ (mem_recsOf_top recOf d base cb))
+              (by rw [(hGw _ hr.2.1 hr.2.2.2.1).1]; exact hGr _ (mem_recsOf_top recOf d base cb))
               (by rw [hF5a]) (by rw [hG5a])))]
       simp only [mix_smul, smul_smul]
-      rw [← mix_append, ← recBand_succ, hFend, hGend, ← hPF, ← hPG]
+      rw [← mix_append, show recsOf recOf (d + 1) base cb = recsOf recOf d (base + 2 ^ d) cb ++
+          recsOf recOf d base (cb + 2 ^ d - 1) ++ [recOf d base cb] from rfl, hFend, hGend,
+        ← hPF, ← hPG]
       · congr 1
         have hp : 1 ≤ 2 ^ d := Nat.one_le_two_pow
         have he : (1 / 2 : ℂ) ^ (2 ^ (d + 1) - 1) =
@@ -452,21 +521,21 @@ theorem qrom_pair : ∀ (d ctl base cb : Nat) (F G : Nat → Bool),
         rw [he, star_mul']
         ring
       case x1 =>
-        have h := hR w (mem_recBand_left hw)
+        have h := hR w (hL hw)
         exact XCov_CNOT dim w _ _ h.1 hct han h2 h.2.2.1 h.2.2.2.1
       case x2 =>
-        have h := hR w (mem_recBand_left hw)
-        exact qrom_xcov aw anc leaf Tgt hleafX d (anc + d) base (cb + 2 ^ d - 1) w Q2 h.1 h.2.1
-          h.2.2.2.1 (recBand_halves.1 hw).1 h.2.2.2.2.2
+        have h := hR w (hL hw)
+        exact qrom_xcov aw anc leaf recOf Tgt hleafX d (anc + d) base (cb + 2 ^ d - 1) w Q2 h.1
+          h.2.1 h.2.2.2.1 ((recsOf_halves recOf Q.rec_nodup).1 hw).1 h.2.2.2.2.2
       case x3 =>
-        have h := hR w (List.mem_append.mp hw |>.elim mem_recBand_left mem_recBand_right)
+        have h := hR w (List.mem_append.mp hw |>.elim hL hRt)
         exact XCov_CNOT dim w _ _ h.1 hct han h2 h.2.2.1 h.2.2.2.1
       case x4 =>
-        have h := hR w (List.mem_append.mp hw |>.elim mem_recBand_left mem_recBand_right)
-        have hne : w ≠ cb + 2 ^ (d + 1) - 2 := by
+        have h := hR w (List.mem_append.mp hw |>.elim hL hRt)
+        have hne : w ≠ recOf d base cb := by
           rcases List.mem_append.mp hw with hw | hw
-          · exact (recBand_halves.1 hw).2
-          · exact (recBand_halves.2 hw).2
+          · exact ((recsOf_halves recOf Q.rec_nodup).1 hw).2
+          · exact ((recsOf_halves recOf Q.rec_nodup).2 hw).2
         exact XCov_blockComg dim _ _ _ _ w h.1 hct haw h1 h.2.2.2.1 h.2.2.1 h.2.2.2.2.1 hne
 
 #verify_clean qrom_xcov
@@ -478,9 +547,12 @@ theorem qrom_pair : ∀ (d ctl base cb : Nat) (F G : Nat → Bool),
 /-- ★ the uncontrolled lookup over `D + 1` address bits, the top one on `msb`: the upper half of
 the table under `msb`, then (with `msb` flipped) the lower half -/
 noncomputable def splitCom (D msb cb : Nat) : BaseCom dim :=
-  Com.useq (qromCom aw anc leaf D msb (2 ^ D) cb)
+  Com.useq (qromCom aw anc leaf recOf D msb (2 ^ D) cb)
     (Com.useq (Com.embedU (BaseUCom.X msb))
-      (Com.useq (qromCom aw anc leaf D msb 0 (cb + 2 ^ D - 1)) (Com.embedU (BaseUCom.X msb))))
+      (Com.useq (qromCom aw anc leaf recOf D msb 0 (cb + 2 ^ D - 1)) (Com.embedU (BaseUCom.X msb))))
+
+/-- its records: the upper half's, then the lower half's -/
+def splitRecs (D cb : Nat) : List Nat := recsOf recOf D (2 ^ D) cb ++ recsOf recOf D 0 (cb + 2 ^ D - 1)
 
 /-- the full address: the low `D` bits on `aw`, the top bit on `msb` -/
 def splitAddr (D msb : Nat) (F : Nat → Bool) : Nat :=
@@ -488,7 +560,8 @@ def splitAddr (D msb : Nat) (F : Nat → Bool) : Nat :=
 
 include hwr_off hwr_upd in
 /-- the split lookup on one label: the entry at the full address -/
-theorem split_label {D msb cb : Nat} (Q : QGeom (dim := dim) aw anc Tgt D msb cb) (F : Nat → Bool) :
+theorem split_label {D msb base cb : Nat} (Q : QGeom (dim := dim) aw anc recOf Tgt D msb base cb)
+    (F : Nat → Bool) :
     let F1 := qAct aw wr D msb (2 ^ D) F
     let F2 := update F1 msb (!F1 msb)
     let F3 := qAct aw wr D msb 0 F2
@@ -534,7 +607,8 @@ theorem split_label {D msb cb : Nat} (Q : QGeom (dim := dim) aw anc Tgt D msb cb
 
 include hwr_off hφ in
 /-- the split lookup's phase on one label: the leaf's phase at the full address -/
-theorem split_phase {D msb cb : Nat} (Q : QGeom (dim := dim) aw anc Tgt D msb cb) (F : Nat → Bool) :
+theorem split_phase {D msb base cb : Nat} (Q : QGeom (dim := dim) aw anc recOf Tgt D msb base cb)
+    (F : Nat → Bool) :
     qPhase aw φ D msb (2 ^ D) F *
       qPhase aw φ D msb 0 (update (qAct aw wr D msb (2 ^ D) F) msb
         (!qAct aw wr D msb (2 ^ D) F msb)) = φ (splitAddr aw D msb F) F := by
@@ -551,37 +625,40 @@ theorem split_phase {D msb cb : Nat} (Q : QGeom (dim := dim) aw anc Tgt D msb cb
     exact addrOf_congr aw D (fun i hi ↦ update_neq _ _ _ _ (Q.aw_ctl i hi))
   · simp only [Bool.not_true, if_true, Bool.false_eq_true, if_false, mul_one]
 
-include hleaf hleafX hwr_off hwr_upd hφ in
+include hleaf hleafX hwr_off hwr_upd hφ hRupd hRwr in
 /-- ★★ **The split lookup on a pair of labels**: each label takes the entry at its full address
 (write and phase), and the two halves' `2 (2^D - 1)` records are a uniform mixture. -/
-theorem split_pair {D msb cb : Nat} (Q1 : QGeom (dim := dim) aw anc Tgt D msb cb)
-    (Q2 : QGeom (dim := dim) aw anc Tgt D msb (cb + 2 ^ D - 1)) (F G : Nat → Bool)
+theorem split_pair {D msb cb : Nat} (Q1 : QGeom (dim := dim) aw anc recOf Tgt D msb (2 ^ D) cb)
+    (Q2 : QGeom (dim := dim) aw anc recOf Tgt D msb 0 (cb + 2 ^ D - 1))
+    (hdisj : ∀ w ∈ recsOf recOf D (2 ^ D) cb, w ∉ recsOf recOf D 0 (cb + 2 ^ D - 1))
+    (F G : Nat → Bool) (hRFG : R F G)
     (hFa : ∀ j, j < D → F (anc + j) = false) (hGa : ∀ j, j < D → G (anc + j) = false)
-    (hFr : ∀ w ∈ recBand cb D ++ recBand (cb + 2 ^ D - 1) D, F w = false)
-    (hGr : ∀ w ∈ recBand cb D ++ recBand (cb + 2 ^ D - 1) D, G w = false) :
-    c_eval (splitCom aw anc leaf D msb cb) (outerOf dim F G) =
+    (hFr : ∀ w ∈ splitRecs recOf D cb, F w = false) (hGr : ∀ w ∈ splitRecs recOf D cb, G w = false) :
+    c_eval (splitCom aw anc leaf recOf D msb cb) (outerOf dim F G) =
       (1 / 2 : ℂ) ^ (2 ^ D - 1 + (2 ^ D - 1)) •
         ((φ (splitAddr aw D msb F) F * star (φ (splitAddr aw D msb G) G)) •
-          mix dim (recBand cb D ++ recBand (cb + 2 ^ D - 1) D)
+          mix dim (splitRecs recOf D cb)
             (outerOf dim (wr (splitAddr aw D msb F) F) (wr (splitAddr aw D msb G) G))) := by
   have hm := Q1.ctl_lt
   have htm := Q1.ctl_tgt
-  obtain ⟨hFend, hFw⟩ := split_label aw anc Tgt wr hwr_off hwr_upd Q1 F
-  obtain ⟨hGend, hGw⟩ := split_label aw anc Tgt wr hwr_off hwr_upd Q1 G
-  have hPF := split_phase aw anc Tgt wr φ hwr_off hφ Q1 F
-  have hPG := split_phase aw anc Tgt wr φ hwr_off hφ Q1 G
+  obtain ⟨hFend, hFw⟩ := split_label aw anc recOf Tgt wr hwr_off hwr_upd Q1 F
+  obtain ⟨hGend, hGw⟩ := split_label aw anc recOf Tgt wr hwr_off hwr_upd Q1 G
+  have hPF := split_phase aw anc recOf Tgt wr φ hwr_off hφ Q1 F
+  have hPG := split_phase aw anc recOf Tgt wr φ hwr_off hφ Q1 G
+  have hR2 := hRupd _ _ msb (!qAct aw wr D msb (2 ^ D) F msb) (!qAct aw wr D msb (2 ^ D) G msb) htm
+    (qAct_R aw wr R hRwr D msb (2 ^ D) F G hRFG)
   have xX : ∀ (H K : Nat → Bool), c_eval (Com.embedU (BaseUCom.X msb) : BaseCom dim)
       (outerOf dim H K) = outerOf dim (update H msb (!H msb)) (update K msb (!K msb)) :=
     fun H K ↦ by rw [embedU_X_pair dim msb hm, one_smul]
-  simp only [splitCom, c_eval_useq]
-  rw [qrom_pair aw anc leaf Tgt hleafX wr φ hleaf hwr_off hwr_upd hφ D msb (2 ^ D) cb F G Q1 hFa
-      hGa (fun w hw ↦ hFr w (List.mem_append_left _ hw))
+  simp only [splitCom, splitRecs, c_eval_useq]
+  rw [qrom_pair aw anc leaf recOf Tgt hleafX wr φ R hleaf hwr_off hwr_upd hφ hRupd hRwr D msb (2 ^ D)
+      cb F G Q1 hRFG hFa hGa (fun w hw ↦ hFr w (List.mem_append_left _ hw))
       (fun w hw ↦ hGr w (List.mem_append_left _ hw))]
   simp only [c_eval_smul]
-  rw [cEval_mix dim _ (recBand cb D) _ _ (fun w hw ↦ ?x1) (xX _ _),
-    cEval_mix dim _ (recBand cb D) _ _ (fun w hw ↦ ?x2)
-      (qrom_pair aw anc leaf Tgt hleafX wr φ hleaf hwr_off hwr_upd hφ D msb 0 (cb + 2 ^ D - 1) _ _
-        Q2
+  rw [cEval_mix dim _ (recsOf recOf D (2 ^ D) cb) _ _ (fun w hw ↦ ?x1) (xX _ _),
+    cEval_mix dim _ (recsOf recOf D (2 ^ D) cb) _ _ (fun w hw ↦ ?x2)
+      (qrom_pair aw anc leaf recOf Tgt hleafX wr φ R hleaf hwr_off hwr_upd hφ hRupd hRwr D msb 0
+        (cb + 2 ^ D - 1) _ _ Q2 hR2
         (fun j hj ↦ by rw [hFw _ (Q1.anc_tgt j hj) (Q1.anc_ctl j hj)]; exact hFa j hj)
         (fun j hj ↦ by rw [hGw _ (Q1.anc_tgt j hj) (Q1.anc_ctl j hj)]; exact hGa j hj)
         (fun w hw ↦ by
@@ -590,7 +667,8 @@ theorem split_pair {D msb cb : Nat} (Q1 : QGeom (dim := dim) aw anc Tgt D msb cb
           rw [hGw _ (Q2.rec_tgt w hw) (Q2.rec_ctl w hw)]; exact hGr w (List.mem_append_right _ hw)))]
   simp only [mix_smul, c_eval_smul]
   rw [← mix_append,
-    cEval_mix dim _ (recBand cb D ++ recBand (cb + 2 ^ D - 1) D) _ _ (fun w hw ↦ ?x3) (xX _ _)]
+    cEval_mix dim _ (recsOf recOf D (2 ^ D) cb ++ recsOf recOf D 0 (cb + 2 ^ D - 1)) _ _
+      (fun w hw ↦ ?x3) (xX _ _)]
   simp only [smul_smul]
   rw [hFend, hGend, ← hPF, ← hPG]
   · congr 1
@@ -598,8 +676,8 @@ theorem split_pair {D msb cb : Nat} (Q1 : QGeom (dim := dim) aw anc Tgt D msb cb
     ring
   case x1 => exact XCov_X dim w msb (Q1.rec_ctl w hw)
   case x2 =>
-    exact qrom_xcov aw anc leaf Tgt hleafX D msb 0 (cb + 2 ^ D - 1) w Q2 (Q1.rec_lt w hw)
-      (Q1.rec_tgt w hw) (Q1.rec_ctl w hw) (recBand_halves.1 hw).1
+    exact qrom_xcov aw anc leaf recOf Tgt hleafX D msb 0 (cb + 2 ^ D - 1) w Q2 (Q1.rec_lt w hw)
+      (Q1.rec_tgt w hw) (Q1.rec_ctl w hw) (hdisj w hw)
       (fun i hi ↦ ⟨Q1.rec_aw w hw i hi, Q1.rec_anc w hw i hi⟩)
   case x3 =>
     rcases List.mem_append.mp hw with hw | hw
@@ -735,38 +813,44 @@ theorem wordLeaf_pair1 {c b : Nat} (hc : c < dim) (hct : ¬ wordTgt W tB c) (hd 
 
 /-- ★★ **The unary-iteration lookup with the word leaf**: each label whose control is set takes
 entry `base + addr` XORed into `[tB, tB + W)`. -/
-theorem wordQrom_pair (aw : Nat → Nat) (anc : Nat) (hd : tB + W ≤ dim) (d ctl base cb : Nat)
-    (F G : Nat → Bool) (Q : QGeom (dim := dim) aw anc (wordTgt W tB) d ctl cb)
+theorem wordQrom_pair (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → Nat → Nat)
+    (hd : tB + W ≤ dim) (d ctl base cb : Nat) (F G : Nat → Bool)
+    (Q : QGeom (dim := dim) aw anc recOf (wordTgt W tB) d ctl base cb)
     (hFa : ∀ j, j < d → F (anc + j) = false) (hGa : ∀ j, j < d → G (anc + j) = false)
-    (hFr : ∀ w ∈ recBand cb d, F w = false) (hGr : ∀ w ∈ recBand cb d, G w = false) :
-    c_eval (qromCom aw anc (wordLeaf (dim := dim) v W tB) d ctl base cb) (outerOf dim F G) =
-      (1 / 2 : ℂ) ^ (2 ^ d - 1) • mix dim (recBand cb d)
+    (hFr : ∀ w ∈ recsOf recOf d base cb, F w = false)
+    (hGr : ∀ w ∈ recsOf recOf d base cb, G w = false) :
+    c_eval (qromCom aw anc (wordLeaf (dim := dim) v W tB) recOf d ctl base cb) (outerOf dim F G) =
+      (1 / 2 : ℂ) ^ (2 ^ d - 1) • mix dim (recsOf recOf d base cb)
         (outerOf dim (qAct aw (wordWr v W tB) d ctl base F)
           (qAct aw (wordWr v W tB) d ctl base G)) := by
-  rw [qrom_pair aw anc _ (wordTgt W tB)
+  rw [qrom_pair aw anc _ recOf (wordTgt W tB)
     (fun _ _ _ hc hct hw hwt hwc ↦ wordLeaf_xcov hc hct hd hw hwt hwc) (wordWr v W tB)
-    (fun _ _ ↦ (1 : ℂ)) (fun _ _ F G hc hct ↦ wordLeaf_pair1 hc hct hd F G)
-    (fun _ F _ h ↦ wordWr_off F h) (fun _ F _ u h ↦ wordWr_upd F u h) (fun _ _ _ _ _ ↦ rfl) d ctl
-    base cb F G Q hFa hGa hFr hGr]
+    (fun _ _ ↦ (1 : ℂ)) (fun _ _ ↦ True) (fun _ _ F G _ hc hct ↦ wordLeaf_pair1 hc hct hd F G)
+    (fun _ F _ h ↦ wordWr_off F h) (fun _ F _ u h ↦ wordWr_upd F u h) (fun _ _ _ _ _ ↦ rfl)
+    (fun _ _ _ _ _ _ _ ↦ trivial) (fun _ _ _ _ ↦ ⟨trivial, trivial⟩) d ctl base cb F G Q trivial
+    hFa hGa hFr hGr]
   simp [qPhase]
 
 /-- ★★ **The split lookup with the word leaf**: each label takes the entry at its full address
 XORed into `[tB, tB + W)`. -/
-theorem wordSplit_pair (aw : Nat → Nat) (anc : Nat) (hd : tB + W ≤ dim) {D msb cb : Nat}
-    (Q1 : QGeom (dim := dim) aw anc (wordTgt W tB) D msb cb)
-    (Q2 : QGeom (dim := dim) aw anc (wordTgt W tB) D msb (cb + 2 ^ D - 1)) (F G : Nat → Bool)
+theorem wordSplit_pair (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → Nat → Nat)
+    (hd : tB + W ≤ dim) {D msb cb : Nat}
+    (Q1 : QGeom (dim := dim) aw anc recOf (wordTgt W tB) D msb (2 ^ D) cb)
+    (Q2 : QGeom (dim := dim) aw anc recOf (wordTgt W tB) D msb 0 (cb + 2 ^ D - 1))
+    (hdisj : ∀ w ∈ recsOf recOf D (2 ^ D) cb, w ∉ recsOf recOf D 0 (cb + 2 ^ D - 1))
+    (F G : Nat → Bool)
     (hFa : ∀ j, j < D → F (anc + j) = false) (hGa : ∀ j, j < D → G (anc + j) = false)
-    (hFr : ∀ w ∈ recBand cb D ++ recBand (cb + 2 ^ D - 1) D, F w = false)
-    (hGr : ∀ w ∈ recBand cb D ++ recBand (cb + 2 ^ D - 1) D, G w = false) :
-    c_eval (splitCom aw anc (wordLeaf (dim := dim) v W tB) D msb cb) (outerOf dim F G) =
-      (1 / 2 : ℂ) ^ (2 ^ D - 1 + (2 ^ D - 1)) • mix dim (recBand cb D ++ recBand (cb + 2 ^ D - 1) D)
+    (hFr : ∀ w ∈ splitRecs recOf D cb, F w = false) (hGr : ∀ w ∈ splitRecs recOf D cb, G w = false) :
+    c_eval (splitCom aw anc (wordLeaf (dim := dim) v W tB) recOf D msb cb) (outerOf dim F G) =
+      (1 / 2 : ℂ) ^ (2 ^ D - 1 + (2 ^ D - 1)) • mix dim (splitRecs recOf D cb)
         (outerOf dim (wordWr v W tB (splitAddr aw D msb F) F)
           (wordWr v W tB (splitAddr aw D msb G) G)) := by
-  rw [split_pair aw anc _ (wordTgt W tB)
+  rw [split_pair aw anc _ recOf (wordTgt W tB)
     (fun _ _ _ hc hct hw hwt hwc ↦ wordLeaf_xcov hc hct hd hw hwt hwc) (wordWr v W tB)
-    (fun _ _ ↦ (1 : ℂ)) (fun _ _ F G hc hct ↦ wordLeaf_pair1 hc hct hd F G)
-    (fun _ F _ h ↦ wordWr_off F h) (fun _ F _ u h ↦ wordWr_upd F u h) (fun _ _ _ _ _ ↦ rfl) Q1 Q2
-    F G hFa hGa hFr hGr]
+    (fun _ _ ↦ (1 : ℂ)) (fun _ _ ↦ True) (fun _ _ F G _ hc hct ↦ wordLeaf_pair1 hc hct hd F G)
+    (fun _ F _ h ↦ wordWr_off F h) (fun _ F _ u h ↦ wordWr_upd F u h) (fun _ _ _ _ _ ↦ rfl)
+    (fun _ _ _ _ _ _ _ ↦ trivial) (fun _ _ _ _ ↦ ⟨trivial, trivial⟩) Q1 Q2 hdisj F G trivial
+    hFa hGa hFr hGr]
   simp
 
 end WordLeaf
