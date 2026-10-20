@@ -18,7 +18,7 @@ compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs b
 
 | Stage | Bound (ns) | Hours | Report |
 |---|---:|---:|---|
-| `.prog` | 17,936,222,908,000 | 4.982 | `GE2021.prog.json` |
+| `.prog` | 17,936,222,975,500 | 4.982 | `GE2021.prog.json` |
 | `.qppm` | 57,941,434,073,272,000 | 16,094.8 | `GE2021.qppm.json` |
 | `.qec` | 95,322,043,588,000 | 26.478 | `GE2021.qec.json` |
 | System `D_sys` | 1,229,886,185,045,626 | 341.635 | `GE2021.system.json` (VM, `--require-specs`) |

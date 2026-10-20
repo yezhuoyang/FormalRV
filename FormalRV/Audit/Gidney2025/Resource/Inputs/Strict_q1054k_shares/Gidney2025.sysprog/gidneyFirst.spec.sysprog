@@ -1,0 +1,3 @@
+spec gidneyFirst:
+  resource { qubits: 26996 total, runtime: 705818 ns, service_window: 0 .. 705818 ns, gates: 12975 total, factories: 4 total, decoders: 51 total, classical_data_bandwidth: 38786 bits/us, qubit_routing_bandwidth: 5760 qubits/us, ancilla_bandwidth: 30160 qubits/us }
+

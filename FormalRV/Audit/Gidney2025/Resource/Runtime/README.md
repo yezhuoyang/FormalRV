@@ -21,6 +21,6 @@ compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs b
 | `.prog` | 13,471,868,200,000 | 3.742 | `Gidney2025.prog.json` |
 | `.qppm` | 180,005,157,892,000 | 50.001 | `Gidney2025.qppm.json` |
 | `.qec` (cold storage) | 220,685,566,460,000 | 61.302 | `Gidney2025.qec.json` |
-| System `D_sys` | not established | | `Gidney2025.system.json` |
+| System `D_sys` (strict VM) | 609,553,334,398,122 | 169.320 | `Gidney2025.system.json` |
 
-The per-prime tables `Pmod` and `Pm1` are reserved both ways at every layer. `Gidney2025.system.sysspec` is the record recipe's system specification with a written program deadline; the VM refuses strict validation of that listing (the report names both refusals and the derived-contracts refusal).
+The per-prime tables `Pmod` and `Pm1` are reserved both ways at every layer. The System row is the written program deadline the compiler derives for the cold-storage QEC program (`derive-contracts`), validated by the VM in strict mode (`--require-specs`); the listing, its machine input and the verdict are in [`../Inputs/Strict_q1054k_shares/`](../Inputs/Strict_q1054k_shares/README.md), with the per-block maintenance shares it assumes (routing 8,000 qubits/µs, classical data 20,000 bits/µs).

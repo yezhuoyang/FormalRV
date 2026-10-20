@@ -54,12 +54,17 @@ theorem bounds :
 44,017,744 ms per shot (12.227 h). -/
 def paperNs : ℚ := 44017744000000
 
-/-- The table's gaps, each the ratio to the preceding row, exactly. The System row is not
-established (`Gidney2025.system.json`), so it has no gap. -/
+/-- The System row: the listing's written program deadline, derived by the compiler for the
+cold-storage QEC program and validated by the VM in strict mode
+(`Resource/Inputs/Strict_q1054k_shares/`, `Resource/Reports/HierarchicalRuntime/Gidney2025.system.json`). -/
+def systemNs : ℚ := 609553334398122
+
+/-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
     progBound / paperNs = 67359341 / 220088720 ∧
       qppmBound / progBound = 6428755639 / 481138150 ∧
-      qecBound / qppmBound = 55171391615 / 45001289473 := by
-  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs]
+      qecBound / qppmBound = 55171391615 / 45001289473 ∧
+      systemNs / qecBound = 304776667199061 / 110342783230000 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Gidney2025.HierarchicalRuntime

@@ -1,0 +1,5 @@
+gadget accYSwapG[data: 504158, ancilla: rv_anc + 5238882, c: rv_ic + rv_qrec + 51282, syndrome: rv_is + rv_qsyn + 5148000](rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 994878 ns:
+  @0 ns  call cxCascade(22, 3, 1488, 3, 1557, 0, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @331626 ns  call cxCascade(22, 3, 1557, 3, 1488, 0, 1375044, 22, rv_qsyn + 1372800, rv_qrec + 2750, rv_anc + 1746294, rv_is + 343200, rv_ic + 14344)
+  @663252 ns  call cxCascade(22, 3, 1488, 3, 1557, 0, 2750088, 44, rv_qsyn + 2745600, rv_qrec + 5500, rv_anc + 3492588, rv_is + 686400, rv_ic + 28688)
+

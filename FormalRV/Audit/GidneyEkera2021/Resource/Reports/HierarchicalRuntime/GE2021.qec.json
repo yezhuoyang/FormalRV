@@ -6,16 +6,14 @@
  "paper": "ge2021",
  "layer": "qec",
  "label": "GE2021.qec",
- "mode": "check",
- "source_revision": "9facfbfb0f401ecf3c2af39d148bbdf612b418d9",
+ "source_revision": "9c0be019606545e60c8472dc98bb7a2f2016ffe0",
  "uncommitted_sources": [
   "compiler/analysis/system_sensitivity/dune",
-  "compiler/analysis/system_sensitivity/hierarchical_runtime/layer_runtime.ml",
   "compiler/analysis/system_sensitivity/pinnacle_code.ml",
   "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
   "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
  ],
- "producing_executable_md5": "8cb44288ead1b62553b1d2314f7876fe",
+ "producing_executable_md5": "b317159e929be4bebcfae67aea9af3ea",
  "artifacts": [
   {
    "path": "FormalRV/Audit/GidneyEkera2021/GE2021.qec",
@@ -171,11 +169,12 @@
   "FormalRV.Resource.Runtime.iter_skip",
   "FormalRV.Resource.Runtime.satisfies_runtime"
  ],
+ "mode": "check",
  "certificate": {
-  "file": "compiler/_scratch/hrs-2026-10-19/cert/GE2021.qec.cert (not installed: regenerate with export_hierarchy --hrs generate)",
-  "md5": "df8f97f39c2acda1f1da84ba9944f256",
-  "unit_schedules": 6648,
-  "checked": 6648
+  "file": "compiler/_scratch/hrs-symbolic-2026-10-19/GE2021.qec.final.cert (not installed: regenerate with export_hierarchy --hrs generate)",
+  "md5": "1e2e8dc1a526c27a02aa308b34c6e02b",
+  "unit_schedules": 88,
+  "checked": 88
  },
  "result": {
   "runtime": {
@@ -193,7 +192,7 @@
   }
  },
  "failures": [],
- "cpu_seconds": 709.016,
+ "cpu_seconds": 2141.032,
  "detail": {
   "longest_path_ticks": 190644087176,
   "coverage": {
@@ -207,46 +206,25 @@
   },
   "engine": {
    "unit_forms": 55,
-   "unit_instances": 8680,
+   "unit_instances": 8678,
    "unit_applications_computed": 3576657,
-   "memo_hits": 3570009,
-   "certificates_checked": 6648,
-   "certificates": 6648,
+   "memo_hits": 3576569,
+   "certificates_checked": 88,
+   "certificates": 88,
    "longest_unit_alone_ticks": 420906,
-   "unit_gadgets": [
-    "accYSwapG",
-    "cPrepConst",
-    "cPrepMasked",
-    "copyWindowTo",
-    "cxCascade",
-    "gExpAllMeasure",
-    "gIdealIQFTRead",
-    "gRunwayAdd",
-    "ge2021Unlookup",
-    "geCopyFoldedWindow",
-    "geShiftUp",
-    "hadamards",
-    "readout",
-    "relocAdder",
-    "unaryQROMSegCoh"
-   ],
-   "decomposed": [
-    "gIdealIQFT"
-   ],
-   "data_blocks": 9492,
-   "events_on_logical_ancillas_allocated_elsewhere": 0,
-   "unresolved_branches": 0
+   "walk_cpu_seconds": 973.547
   }
  },
  "generation": {
-  "producing_executable_md5": "8cb44288ead1b62553b1d2314f7876fe",
-  "cpu_seconds": 740.859,
-  "certificate_md5": "df8f97f39c2acda1f1da84ba9944f256",
+  "producing_executable_md5": "b317159e929be4bebcfae67aea9af3ea",
+  "cpu_seconds": 1153.61,
+  "certificate_md5": "1e2e8dc1a526c27a02aa308b34c6e02b",
   "runtime": {
    "exact_ns": "95322043588000",
    "seconds": 95322.043588,
    "hours": 26.47834544111111,
    "days": 1.1032643933796296
   }
- }
+ },
+ "binary_built_from": "a clean git archive of 9c0be019 (compiler/ and ftq_vm/), built with dune at C:/t/hrsf; uncommitted_sources names working-tree files of other sessions that this binary did not compile"
 }

@@ -1,0 +1,65 @@
+# Gidney2025 on 1,054,000 qubits: the System row in strict mode
+
+The cold-storage QEC program of record, compiled with derived contracts and judged by the VM in strict
+mode (`--require-specs`, its default rule). This is the System row of the runtime hierarchy
+(`../../Reports/HierarchicalRuntime/Gidney2025.system.json`).
+
+**Result.** The listing `Gidney2025.sysprog/` meets its written program specification:
+**609,553,334,398,122 ns = 7.055 days**, peak 1,053,667 qubits on 1,054,000, every gadget, maintenance
+and program contract checked (`vm_strict.json`, RESOURCE_VALIDATED, `require_specs: true`).
+
+| Service | VM reservation | Machine limit |
+|---|---:|---:|
+| Decoders | 1,486 | 1,550 |
+| Classical data, bits/µs | 821,354 | 922,272 |
+| Qubit routing, qubits/µs | 121,200 | 121,680 |
+| Parallel gates | 287,889 | 461,136 |
+| Ancilla supply, qubits/µs | 1,188,292 | 1,844,544 |
+| Factories | 6 | 6 |
+
+## Recipe
+
+From the repository root, with the compiler and VM built from commit `14263282` or later:
+
+```text
+qec_sys_staged FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/Gidney2025.qec \
+  --machine FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/local_q1054k.machine \
+  --maintenance background --point FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs \
+  -o Gidney2025.sysprog --report compile.report.json \
+  --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,actual-services,layered-rounds,pack-loops,late-items,min-arms,presence-split,dyadic-clocks,fan-ladders,derive-decoders,reserve-maintenance,local-rounds,peel-first,program-room,stream-decodes,prompt-releases,frame-order,heavy-route,cell-decode,late-prep,wide-loops,guard-windows,derive-contracts,maintenance-routing=8000,maintenance-classical=20000
+resource_vm Gidney2025.sysprog --json --validate-resources --require-specs --provenance \
+  --machine FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/local_q1054k.machine \
+  --inputs FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs
+```
+
+The compile ran with `FORMALRV_HEAP_BUDGET_MB=1600` (about 9 minutes, 2.3 GB); the VM with
+`OCAMLRUNPARAM=s=8M,o=60`, `FORMALRV_VM_STRUCTURE_LIMIT=4000000000` and `FORMALRV_VM_ABSTRACT_TABLE_ARGS=1`
+(about 53 minutes, 5.6 GB). The listing is folded into a stage folder with
+`scripts/program_sources.py split`; the derived listing prints the machine input it was compiled for in its header.
+
+## What the figures rest on
+
+- **The machine** is the point's machine of record (`../Counterfactual_q1054k_guard_windows/local_q1054k.machine`)
+  in canonical form, with the maintenance inputs strict mode requires (`spec inputs.maintenance@…`: the data
+  blocks of each code, the outer phase's period and the encoded-ancilla marker). The period is the compiled
+  inner round's, 4,444 × 21,325 ns, so it is read from a first compile and then pinned.
+- **Derived contracts** (`derive-contracts`): the compiler prints every gadget's, every maintenance phase's and
+  the program's contract; the VM checks each against its body. The program contract's `qubits` field is the
+  compositional bound over called instances (288,807,644), above the machine; the VM's peak, 1,053,667, is
+  checked against the machine's 1,054,000.
+- **Rounds inside a patch are unrouted** (owner decision 2026-10-04), decided per round helper on tiles
+  (`Sysc_expand.local_round`, commit `14263282`): the yoked block's inner phase is local, its outer phase is
+  routed. The listing's check L2b did not prove that `gQftStage__Cold` names one block in its call of the inner
+  helper (`(rv_database + base + k)/194*34969`), so the compile keeps the inner rounds routed, within the share
+  below.
+- **Per-block maintenance shares** (ours; Gidney et al. state no routing for cold storage):
+  `maintenance-routing=8000` and `maintenance-classical=20000` schedule each maintained block's round helpers
+  within 8,000 qubits/µs of routing and 20,000 bits/µs of classical data. The seven yoked blocks then reserve
+  92,400 qubits/µs of routing (8,000 for the inner round and 5,200 for the outer, a block); their inner round
+  takes 21,325 ns, and their outer round 27,250 ns once every 4,444 inner rounds.
+  With a routing share of 1,000 the derived listing is 958,803,406,049,497 ns (11.10 d), also validated
+  strictly; a larger share leaves the program too little routing.
+- **The listing of record** (6.65 d, `../Counterfactual_q1054k_guard_windows/`) was judged in the VM mode
+  `--memory-tails`, which strict mode refuses, with authored placeholder contracts and
+  `FORMALRV_VM_ACTUAL_SERVICES`; it reserves no routing for the yoked blocks' background rounds, whose inner
+  helper routes and whose outer phase joins patches. This point charges them.

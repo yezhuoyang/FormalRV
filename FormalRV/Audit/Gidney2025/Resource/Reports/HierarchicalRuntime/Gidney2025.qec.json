@@ -6,15 +6,14 @@
  "paper": "gidney2025",
  "layer": "qec",
  "label": "Gidney2025.qec",
- "mode": "check",
- "source_revision": "fd2b3ef8353ff6ab8569673de9d14990118b7701",
+ "source_revision": "9c0be019606545e60c8472dc98bb7a2f2016ffe0",
  "uncommitted_sources": [
   "compiler/analysis/system_sensitivity/dune",
   "compiler/analysis/system_sensitivity/pinnacle_code.ml",
   "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
   "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
  ],
- "producing_executable_md5": "f88286ce41ec381c1a9d1ac4feff6e62",
+ "producing_executable_md5": "b317159e929be4bebcfae67aea9af3ea",
  "artifacts": [
   {
    "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/Gidney2025.qec",
@@ -216,9 +215,10 @@
   "FormalRV.Resource.Runtime.iter_skip",
   "FormalRV.Resource.Runtime.satisfies_runtime"
  ],
+ "mode": "check",
  "certificate": {
-  "file": "compiler/_scratch/hrs-2026-10-19/cert/Gidney2025.qec.cert (not installed: regenerate with export_hierarchy --hrs generate)",
-  "md5": "9815ef1aa5f8a0bdfa130c50e769bc0a",
+  "file": "compiler/_scratch/hrs-symbolic-2026-10-19/Gidney2025.qec.final.cert (not installed: regenerate with export_hierarchy --hrs generate)",
+  "md5": "b7c52a75eafad72cb3c5b9f5d1a566ef",
   "unit_schedules": 404,
   "checked": 404
  },
@@ -238,7 +238,7 @@
   }
  },
  "failures": [],
- "cpu_seconds": 15.469,
+ "cpu_seconds": 6.532,
  "detail": {
   "longest_path_ticks": 220685566460,
   "coverage": {
@@ -258,39 +258,19 @@
    "certificates_checked": 404,
    "certificates": 404,
    "longest_unit_alone_ticks": 12197,
-   "unit_gadgets": [
-    "accYSwapG",
-    "cxCascade",
-    "gGradientPrep",
-    "gQftStage__Cold",
-    "gQftStage__Hot2",
-    "gidneyAddNoCarry",
-    "gidneyCompare",
-    "lookupPP",
-    "mxDescending",
-    "mzDescending",
-    "powerProduct",
-    "powerProductRelease",
-    "prepConst",
-    "prepMaskedP",
-    "scatterBand",
-    "ventCorrectAt"
-   ],
-   "decomposed": [],
-   "data_blocks": 607,
-   "events_on_logical_ancillas_allocated_elsewhere": 0,
-   "unresolved_branches": 519713
+   "walk_cpu_seconds": 1.2030000000000003
   }
  },
  "generation": {
-  "producing_executable_md5": "f88286ce41ec381c1a9d1ac4feff6e62",
-  "cpu_seconds": 14.859,
-  "certificate_md5": "9815ef1aa5f8a0bdfa130c50e769bc0a",
+  "producing_executable_md5": "b317159e929be4bebcfae67aea9af3ea",
+  "cpu_seconds": 5.172,
+  "certificate_md5": "b7c52a75eafad72cb3c5b9f5d1a566ef",
   "runtime": {
    "exact_ns": "220685566460000",
    "seconds": 220685.56646,
    "hours": 61.30154623888889,
    "days": 2.554231093287037
   }
- }
+ },
+ "binary_built_from": "a clean git archive of 9c0be019 (compiler/ and ftq_vm/), built with dune at C:/t/hrsf; uncommitted_sources names working-tree files of other sessions that this binary did not compile"
 }

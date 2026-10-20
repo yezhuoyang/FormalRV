@@ -6,15 +6,14 @@
  "paper": "gidney2025",
  "layer": "prog",
  "label": "Gidney2025.prog",
- "mode": "check",
- "source_revision": "fd2b3ef8353ff6ab8569673de9d14990118b7701",
+ "source_revision": "9c0be019606545e60c8472dc98bb7a2f2016ffe0",
  "uncommitted_sources": [
   "compiler/analysis/system_sensitivity/dune",
   "compiler/analysis/system_sensitivity/pinnacle_code.ml",
   "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
   "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
  ],
- "producing_executable_md5": "f88286ce41ec381c1a9d1ac4feff6e62",
+ "producing_executable_md5": "b317159e929be4bebcfae67aea9af3ea",
  "artifacts": [
   {
    "path": "FormalRV/Audit/Gidney2025/Gidney2025.prog",
@@ -184,9 +183,10 @@
   "FormalRV.Resource.Runtime.iter_skip",
   "FormalRV.Resource.Runtime.satisfies_runtime"
  ],
+ "mode": "check",
  "certificate": {
-  "file": "compiler/_scratch/hrs-2026-10-19/cert/Gidney2025.prog.cert (not installed: regenerate with export_hierarchy --hrs generate)",
-  "md5": "47deae7e918d069ca4da7e9aebbb5f13",
+  "file": "compiler/_scratch/hrs-symbolic-2026-10-19/Gidney2025.prog.final.cert (not installed: regenerate with export_hierarchy --hrs generate)",
+  "md5": "5b0cc65c6e6111d385f423a10a9be2f5",
   "unit_schedules": 185,
   "checked": 185
  },
@@ -206,7 +206,7 @@
   }
  },
  "failures": [],
- "cpu_seconds": 0.49999999999999994,
+ "cpu_seconds": 0.6559999999999999,
  "detail": {
   "longest_path_ticks": 13471868200,
   "coverage": {
@@ -221,37 +221,19 @@
    "certificates_checked": 185,
    "certificates": 185,
    "longest_unit_alone_ticks": 875,
-   "unit_gadgets": [
-    "accYSwapG",
-    "cxCascade",
-    "gGradientPrep",
-    "gQftStage",
-    "gidneyAddMeasured",
-    "gidneyAddNoCarry",
-    "gidneyCompare",
-    "lookupPP",
-    "mxDescending",
-    "mzDescending",
-    "powerProduct",
-    "powerProductRelease",
-    "prepConst",
-    "prepMaskedP",
-    "scatterBand",
-    "ventCorrectAt"
-   ],
-   "decomposed": [],
-   "unresolved_branches": 40
+   "walk_cpu_seconds": 0.061999999999999944
   }
  },
  "generation": {
-  "producing_executable_md5": "f88286ce41ec381c1a9d1ac4feff6e62",
-  "cpu_seconds": 0.5,
-  "certificate_md5": "47deae7e918d069ca4da7e9aebbb5f13",
+  "producing_executable_md5": "b317159e929be4bebcfae67aea9af3ea",
+  "cpu_seconds": 0.5780000000000001,
+  "certificate_md5": "5b0cc65c6e6111d385f423a10a9be2f5",
   "runtime": {
    "exact_ns": "13471868200000",
    "seconds": 13471.8682,
    "hours": 3.742185611111111,
    "days": 0.15592440046296296
   }
- }
+ },
+ "binary_built_from": "a clean git archive of 9c0be019 (compiler/ and ftq_vm/), built with dune at C:/t/hrsf; uncommitted_sources names working-tree files of other sessions that this binary did not compile"
 }
