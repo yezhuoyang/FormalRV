@@ -514,6 +514,31 @@ production retry from `cbe4f3fe`, which lacked this change, was stopped by the
 assistant after 20 minutes so the retry could start from this commit; it is not
 a compiler result. Completion remains **37.5% (3/8), change 0 percentage points**.
 
+### First banked QEC (20 October 2026)
+
+`PinnacleAssembleProfile` runs the unchanged handoff command (GB254 banks,
+distance 16, `--specialize w1=7`, `--requires --entry-contract`, synth-rotations,
+clone-by-value, merge-windows) on driver `bf5e4b7b...` built from `3708ad61`
+with the uncommitted profile stages of `d127e8cc`. It **exits 0** after
+24,345 wall seconds and 23,706 sampled CPU seconds, peak private memory
+8,397,385,728 bytes, and writes a **54,312,225-byte banked QEC** (SHA256
+`34bc4816bd0735827a7401d1e07f1ba4b82cce7079d7fcf11d8543f9df1ba4ea`, 63 gadgets;
+eight unreachable gadgets dropped) after the driver's parser readback. It stays
+in scratch, not installed.
+
+The profile names the earlier silent phase: family admission in assembly,
+`qec assemble: admit families`, takes **17,415.58 CPU seconds** of the run (clone
+families 1,364, call-site facts 1,961, final placement 605, refusal settling
+375). It retries the same block-index proofs for every operand of the emitted
+file; 892 layout obligations it cannot prove are carried as `requires` of
+`qecEntryContract0` and the gadgets, not admitted. A per-unit memo of those
+proofs is being measured (`PinnacleAdmitMemo`).
+
+This is the first multi-family Pinnacle QEC; it is not milestone-4 completion
+(frame elimination, two-slot production matching, shared engine, maintained
+memory) and its carried obligations belong to milestone 5. Completion remains
+**37.5% (3/8), change 0 percentage points**.
+
 ### Production retry with every program-body operand: silent after allocation (19 October 2026)
 
 `PinnacleOwnArmBanked254` runs the unchanged handoff command on the `10aa153a`
