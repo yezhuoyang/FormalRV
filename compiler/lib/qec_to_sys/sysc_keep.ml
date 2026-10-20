@@ -1803,6 +1803,26 @@ let rec bound_presences ~(upper : bool) (e : idx) : idx =
   | Sub (a, b) -> Sub (bound_presences ~upper a, bound_presences ~upper:(not upper) b)
   | e -> e
 
+(* A presence the prover may expand: at most [limit] nodes.  A product of larger presences (a
+   synthesized rotation's word digits, Beverland2022's psspcExternalRotation0: 900 KB of text)
+   exhausted 16 GB when multiplied out.  C5 reads such a presence as 1 in a comparison (a stronger
+   goal) and takes no fact from such a loop bound (a weaker context): fewer separations proved,
+   never a wrong one. *)
+let small_presence ?(limit = 2000) (e : idx) : bool =
+  let n = ref 0 in
+  let rec go e = incr n; !n <= limit && (match e with
+    | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> go a && go b
+    | Arr (_, a) | TableMax (_, a) -> go a
+    | IfLt (a, b, c, d) -> go a && go b && go c && go d
+    | _ -> true) in
+  go e
+
+(* the product of two presences, read as 1 (present) when either or the product is too large *)
+let presence_mul (a : idx) (b : idx) : idx =
+  if small_presence a && small_presence b then
+    (let r = fold (Mul (a, b)) in if small_presence r then r else Lit 1)
+  else Lit 1
+
 (* the point of SYSC_C5_SEARCH: a listing's `witness` line, or a file of `name=value` lines (an
    execution-inputs file); values that do not fit a machine integer are left out *)
 let c5_witness_cache : (string * int) list option Lazy.t = lazy (
@@ -1852,9 +1872,12 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
     let saved = !ctx and saved_src = !src in
     let c0 = Sysc_prove.empty () in
     let pv = Sysc_prove.poly c0 (Var v) in
-    ctx := Sysc_prove.extend (Sysc_prove.extend saved (Sysc_prove.psub pv (Sysc_prove.poly c0 lo)))
-        (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi) pv) (Sysc_prove.pconst 1));
-    src := (Var v, lo) :: (hi, Add (Var v, Lit 1)) :: saved_src;
+    (* a bound too large to multiply out (a word digit's presence: 300 KB) gives no fact: the
+       range is then weaker, never wrong *)
+    let lo_ok = small_presence lo and hi_ok = small_presence hi in
+    let c = if lo_ok then Sysc_prove.extend saved (Sysc_prove.psub pv (Sysc_prove.poly c0 lo)) else saved in
+    ctx := (if hi_ok then Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi) pv) (Sysc_prove.pconst 1)) else c);
+    src := (if lo_ok then [ (Var v, lo) ] else []) @ (if hi_ok then [ (hi, Add (Var v, Lit 1)) ] else []) @ saved_src;
     Fun.protect ~finally:(fun () -> ctx := saved; src := saved_src) k in
   (* e <= s, or one of the two candidates is absent *)
   let attempt () =
@@ -1863,7 +1886,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
          visible monomial by monomial, before exact differences hide it *)
       Sysc_lin.geq s e
       || Sysc_prove.geq ~ctx:!ctx s e
-      || (not (fold pe = Lit 1 && fold ps = Lit 1)
+      || (not (fold pe = Lit 1 && fold ps = Lit 1) && small_presence pe && small_presence ps
           && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (e, s))) (Lit 0)) in
   (* plainly, then with the costly facts (powers of two, products of facts) *)
   (* SYSC_C5_STATS=1: per unit, the comparisons and the time of each attempt *)
@@ -1885,6 +1908,10 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
       r
     end in
   let le (e : idx * idx) (s : idx * idx) : bool =
+    (* a presence too large to multiply out is read as 1: "e <= s" outright is the stronger
+       goal, so a proof of it proves the comparison where both are present *)
+    let e = if small_presence (snd e) then e else (fst e, Lit 1)
+    and s = if small_presence (snd s) then s else (fst s, Lit 1) in
     let what () = String.sub (pp (fold (fst e)) ^ "  <=  " ^ pp (fold (fst s))) 0
         (min 600 (String.length (pp (fold (fst e)) ^ "  <=  " ^ pp (fold (fst s))))) in
     timed_try ~what 0 (fun () -> attempt () e s)
@@ -1893,6 +1920,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
     || timed_try 2 (fun () -> (* only where both allocations are present: the arguments of their presences at least 1
           (a presence `1 - (1 - x)` is x >= 1), as facts *)
        (let (ex, pe) = e and (sx, ps) = s in
+        small_presence pe && small_presence ps &&
         let rec args acc p = match fold p with
           | Mul (a, b) -> args (args acc a) b
           | Sub (Lit 1, Sub (Lit 1, x)) -> x :: acc
@@ -1994,7 +2022,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
         let ex' = fold (bound_presences ~upper:true ex) and sx' = fold (bound_presences ~upper:false sx) in
         (ex' <> fold ex || sx' <> fold sx)
         && (Sysc_lin.geq sx' ex' || Sysc_prove.geq ~ctx:!ctx sx' ex'
-            || (not (fold pe = Lit 1 && fold ps = Lit 1)
+            || (not (fold pe = Lit 1 && fold ps = Lit 1) && small_presence pe && small_presence ps
                 && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (ex', sx'))) (Lit 0))))) in
   let before (a : extent) (b : extent) : bool =
     List.for_all (fun e -> List.for_all (fun s -> le e s) b.starts) a.ends in
@@ -2142,17 +2170,18 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
         join_all (List.map (fun (j, b) ->
           let x = go b in
           let w = arm_presence j in
-          let weigh l = List.map (fun (e, p) -> (e, fold (Mul (w, p)))) l in
+          let weigh l = List.map (fun (e, p) -> (e, presence_mul w p)) l in
           { starts = weigh x.starts; ends = weigh x.ends }) alts)
     | For (v, lo, hi, b) ->
         let x = prune (inside v lo hi (fun () -> go b)) in
         if x.starts = [] then nothing
         else begin
           let at k e = fold (subst_idx [ (v, k) ] e) in
+          let pat k p = if small_presence p then at k p else Lit 1 in
           let count = fold (Sub (hi, lo)) in
           if at_most_one lo hi then
-            { starts = List.map (fun (s, p) -> (at lo s, fold (Mul (count, at lo p)))) x.starts
-            ; ends = List.map (fun (e, p) -> (at lo e, fold (Mul (count, at lo p)))) x.ends }
+            { starts = List.map (fun (s, p) -> (at lo s, presence_mul count (pat lo p))) x.starts
+            ; ends = List.map (fun (e, p) -> (at lo e, presence_mul count (pat lo p))) x.ends }
           else begin
             let next = Add (Var v, Lit 1) in
             site := 0;
@@ -2186,8 +2215,8 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
             (* present where the loop has a trip *)
             let some = fold (Sub (Lit 1, Sub (Lit 1, count))) in
             let last = fold (Sub (hi, Lit 1)) in
-            { starts = List.map (fun (s, p) -> (at lo s, fold (Mul (some, at lo p)))) x.starts
-            ; ends = List.map (fun (e, p) -> (at last e, fold (Mul (some, at last p)))) x.ends }
+            { starts = List.map (fun (s, p) -> (at lo s, presence_mul some (pat lo p))) x.starts
+            ; ends = List.map (fun (e, p) -> (at last e, presence_mul some (pat last p))) x.ends }
           end
         end
     | Seq _ ->

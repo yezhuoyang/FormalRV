@@ -54,6 +54,12 @@ let () =
   check "opaque: two builds of one product have one key" true (key (product ()) = key (product ()));
   check "opaque: a substituted copy has the same key" true
     (key (product ()) = key (Gexpr.fold (Gexpr.subst_idx [ ("unused", Gexpr.Lit 0) ] (product ()))));
+  (* C5 reads a presence too large to multiply out as 1, the stronger goal (Beverland2022's
+     word-digit presences exhausted 16 GB); a small product is kept *)
+  let huge = Gexpr.(List.fold_left (fun acc i -> Mul (acc, Sub (Lit 1, Sub (Lit 1, Var (Printf.sprintf "d%d" i)))))
+      (Lit 1) (List.init 1500 Fun.id)) in
+  check "C5: an oversized presence product is read as present" true (Sysc_keep.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
+  check "C5: a small presence product is kept" true (Sysc_keep.presence_mul (Gexpr.Var "a") (Gexpr.Var "b") <> Gexpr.Lit 1);
   check "control: another product has another key" false
     (key (product ()) = key Gexpr.(Add (Mul (Mul (big "x", big "z"), Var "n"), Lit 3)));
   check "A_w before A_{w+1+e}" true (holds a_a);
@@ -66,4 +72,4 @@ let () =
     (holds ~req:without_clause aq_bw);
   (* the rule is scoped: off again after `with_fact_atoms` *)
   check "control: the rule is off after its scope" false (holds ~rule:false aq_bw);
-  print_endline "sysc_lin_fact_atoms: all checks passed (product rules and opaque-atom keys)"
+  print_endline "sysc_lin_fact_atoms: all checks passed (product rules, opaque-atom keys, C5 presence cap)"
