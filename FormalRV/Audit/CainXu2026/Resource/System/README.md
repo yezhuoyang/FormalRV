@@ -19,6 +19,8 @@ Cain–Xu program and it is this one. The lower stages were regenerated from the
 | `CainXu2026.qppm` | 63 | `c87591edd3f874ab7c4ee21da82370f7` |
 | `CainXu2026.qec` | 73 | `e0363e2d24492dbb8153ef5f94d96141` (17.8 MB) |
 
+Since 2026-10-20 the installed `.qppm` is `5259c83d` and the `.qec` `befbb061`: with `S-CCX-OPEN` (`docs/design/CCZ_SELECTION_PASS.md` §8.16) each Cuccaro `UMA` of the coset preparations takes one `|CCZ>` state instead of seven `|T>` (owner decision), and only `cuccaroUMA` changes. The compile below read the earlier stages.
+
 **`CainXu2026.sysprog` is not installed in the paper folder.** The installed stages compile to a timed
 listing (below); it is a scratch file until the VM has judged it and the owner has agreed to install a
 706 MB stage (the stage that stood here until 2026-10-11 was stored through Git LFS; it was the listing of the

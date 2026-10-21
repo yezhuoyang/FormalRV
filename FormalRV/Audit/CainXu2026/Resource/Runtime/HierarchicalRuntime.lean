@@ -50,7 +50,7 @@ The PPM and QEC stages are planned one table-write row and one lookup call at a 
 by per-record marks (`depsOK_append_frontier`): a unit waits only for the earlier accesses of the
 records it touches. -/
 theorem bounds :
-    progBound = 1884588680000000 ∧ qppmBound = 48961213035000000 ∧
+    progBound = 1884588680000000 ∧ qppmBound = 48216454368333334 ∧
       qecBound = 3723451244693000000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
@@ -61,8 +61,8 @@ theorem prog_days : progBound / (86400 * 10 ^ 9) = 47114717 / 2160000 := by
 
 /-- The table's gaps between established rows, each the ratio to the preceding row, exactly. -/
 theorem gaps :
-    qppmBound / progBound = 9792242607 / 376917736 ∧
-      qecBound / qppmBound = 3723451244693 / 48961213035 := by
+    qppmBound / progBound = 24108227184166667 / 942294340000000 ∧
+      qecBound / qppmBound = 1861725622346500000 / 24108227184166667 := by
   refine ⟨?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 end FormalRV.Audit.CainXu2026.HierarchicalRuntime

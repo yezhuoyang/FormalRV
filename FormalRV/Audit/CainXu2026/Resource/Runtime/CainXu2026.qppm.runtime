@@ -9,4 +9,4 @@ timed qclaPieceAddC
 timed relocAdder
 timed decodedQROMSegCoh
 timed powerProduct
-bound 48961213035000000 ns
+bound 48216454368333334 ns

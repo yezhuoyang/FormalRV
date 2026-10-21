@@ -226,18 +226,19 @@ theorem expected_runs_printed (F : Nat) (c : Ctx) (Λ : ℝ) (b : SExpr)
 of an attempt; no System lowering of the paper's parallel backend exists, so the time is that of the
 full program's longest path, `1,884,588,680,000,000 ns` = 21.81 days
 (`Resource/Reports/HierarchicalRuntime/CainXu2026.prog.json`):
-* the `.qppm`'s printed counts: `N_L = 10,020,144,462,060` logical measurements and `|Y+>`
+* the `.qppm`'s printed counts: `N_L = 10,019,993,748,560` logical measurements and `|Y+>`
   preparations, each one code surgery, `⌈2d/3⌉ = 14` cycles at `d = 20`, at the block's `10⁻¹¹` per
-  cycle; `11,069,812,628` CCZ states at `28·(2·10⁻⁶)² = 1.12·10⁻¹⁰`; and `87,665,045` `|T>` states at
-  the `T̄` rate `2·10⁻⁶`, of which `62,058,500` are the seven-`T` bodies of the `8,865,500` UMA
-  operations of the coset preparations (the QEC lowering fuses each into one CCZ state) and
-  `25,606,545` the synthesized rotations' (the certified words' `π/8` items, which the paper point
-  now declares as `tSynth`; finding F83);
+  cycle; `11,078,678,128` CCZ states, one per Toffoli, at `28·(2·10⁻⁶)² = 1.12·10⁻¹⁰`; and
+  `25,606,545` `|T>` states at the `T̄` rate `2·10⁻⁶`, the synthesized rotations' (the certified
+  words' `π/8` items, which the paper point now declares as `tSynth`; finding F83).  The `8,865,500`
+  UMA operations of the coset preparations take one `|CCZ>` each since `S-CCX-OPEN`
+  (`docs/design/CCZ_SELECTION_PASS.md` §8.16); before it they were seven-`T` bodies, `62,058,500`
+  `|T>` states, and the budget was `1,580.2`;
 * its idle locations `N_I = V`, one logical carrier for one round of the paper's `1 ms` cycle: the
   program's `40` `LP24` blocks for the attempt, `75,383,547,200` block-rounds at `10⁻¹¹` (the paper's
   block error per cycle at physical error `10⁻³`).
-The budget is at most `1,580.2`, so `success_probability_printed` gives a recovery probability of at
-least `exp(−1,580.2) · 0.9897`, about `10⁻⁶⁸⁶`.  Almost all of it is the logical measurements'
+The budget is at most `1,456.1`, so `success_probability_printed` gives a recovery probability of at
+least `exp(−1,456.1) · 0.9897`, about `10⁻⁶³²`.  Almost all of it is the logical measurements'
 `1,402.8`: the paper budgets its Toffolis, not the measurements its lookups and arithmetic make. -/
 
 noncomputable def cxRateBlock : ℝ := 1 / 10 ^ 11
@@ -249,8 +250,8 @@ noncomputable def cxRateL : ℝ := 14 / 10 ^ 11
 /-- The rate caps of the `.qppm`'s locations over the full program's longest path. -/
 noncomputable def cxCaps : List ℝ :=
   List.replicate 75383547200 cxRateBlock ++
-    List.replicate 11069812628 cxRateCCZ ++ List.replicate (62058500 + 25606545) cxRateT ++
-    List.replicate 10020144462060 cxRateL
+    List.replicate 11078678128 cxRateCCZ ++ List.replicate 25606545 cxRateT ++
+    List.replicate 10019993748560 cxRateL
 
 theorem cx_caps_mem : ∀ c ∈ cxCaps, 0 ≤ c ∧ c < 1 := by
   intro c hc
@@ -261,8 +262,8 @@ theorem cx_caps_mem : ∀ c ∈ cxCaps, 0 ≤ c ∧ c < 1 := by
   · unfold cxRateT; norm_num
   · unfold cxRateL; norm_num
 
-/-- ★ **The budget of the `.qppm`'s locations** is at most `1,580.2`. -/
-theorem cx_budget : (cxCaps.map (fun q ↦ q / (1 - q))).sum ≤ 15802 / 10 := by
+/-- ★ **The budget of the `.qppm`'s locations** is at most `1,456.1`. -/
+theorem cx_budget : (cxCaps.map (fun q ↦ q / (1 - q))).sum ≤ 14561 / 10 := by
   rw [cxCaps, List.map_append, List.map_append, List.map_append, List.sum_append,
     List.sum_append, List.sum_append, budget_replicate, budget_replicate, budget_replicate,
     budget_replicate]

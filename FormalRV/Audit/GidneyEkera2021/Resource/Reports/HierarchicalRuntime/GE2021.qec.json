@@ -1,87 +1,72 @@
 {
-  "binary_built_from": "a clean git archive of 2da6c34ccad6822402eae28bbf89f75014fd23a8 (compiler/ and ftq_vm/), built with dune at C:/t/hrsf3; uncommitted_sources names working-tree files of other sessions that this binary did not compile",
   "generation": {
-    "producing_executable_md5": "645138f0acdf36a6dc7997af6534f07d",
-    "cpu_seconds": 1843.781,
-    "certificate_md5": "d8d3cedc26d04af06d59751341c49c7b",
+    "cpu_seconds": 2416.969,
+    "certificate_md5": "a50db52218471b886a772581c490e240",
     "runtime": {
       "exact_ns": "94178989472000",
       "seconds": 94178.989472,
       "hours": 26.160830408888888,
       "days": 1.0900346003703703
+    },
+    "engine": {
+      "unit_forms": 55,
+      "unit_instances": 8678,
+      "unit_applications_computed": 3576657,
+      "memo_hits": 3576527,
+      "certificates_checked": 0,
+      "certificates": 129,
+      "longest_unit_alone_ticks": 420906,
+      "unit_gadgets": [
+        "accYSwapG", "cPrepConst", "cPrepMasked", "copyWindowTo",
+        "cxCascade", "gExpAllMeasure", "gIdealIQFTRead", "gRunwayAdd",
+        "ge2021Unlookup", "geCopyFoldedWindow", "geShiftUp", "hadamards",
+        "readout", "relocAdder", "unaryQROMSegCoh"
+      ],
+      "decomposed": [ "gIdealIQFT" ],
+      "data_blocks": 9493,
+      "unresolved_branches": 0
     }
   },
-  "schema": "formalrv-hierarchical-runtime-v1",
-  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
-  "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
-  "paper": "ge2021",
-  "layer": "qec",
-  "label": "GE2021.qec",
-  "source_revision": "2da6c34ccad6822402eae28bbf89f75014fd23a8",
-  "uncommitted_sources": [
-    "compiler/analysis/system_sensitivity/dune",
-    "compiler/analysis/system_sensitivity/pinnacle_code.ml",
-    "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
-    "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
-  ],
-  "producing_executable_md5": "645138f0acdf36a6dc7997af6534f07d",
-  "artifacts": [
-    {
-      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.qec",
-      "joined_bytes_md5": "efbc16483916284aba2e3181134b0940"
+  "detail": {
+    "longest_path_ticks": 188357978944,
+    "coverage": {
+      "toffolis_in_source_census": "2714641288",
+      "syndrome_or_merge_rounds_events": "32788319634",
+      "ideal_events": "3237338557489",
+      "magic_requests_ccz": "2714641288",
+      "magic_requests_other": "25606545",
+      "decode_events": "124502273337",
+      "readout_events": "58951240614"
     },
-    {
-      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
-      "joined_bytes_md5": "5cddf5205bae83e96993717f5d5b7802"
-    },
-    {
-      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Runtime/GE2021.qec.runtime",
-      "joined_bytes_md5": "78fa930d47ceb4083d633f9d291f73d5"
-    },
-    {
-      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Runtime\\GE2021.qec.services",
-      "joined_bytes_md5": "67878767bc019351ae4544dbdd4177ea"
+    "engine": {
+      "unit_forms": 55,
+      "unit_instances": 8678,
+      "unit_applications_computed": 3576657,
+      "memo_hits": 3576527,
+      "certificates_checked": 130,
+      "certificates": 129,
+      "longest_unit_alone_ticks": 420906,
+      "walk_cpu_seconds": 1501.375
     }
-  ],
-  "program_md5": "efbc16483916284aba2e3181134b0940",
-  "options": "none: the stage is read as installed; no compiler option applies at this layer",
-  "inputs": {
-    "scalars": {
-      "ehB": 0,
-      "ehR0": 1,
-      "ehA": 1,
-      "ehD": 0,
-      "cb": 9493,
-      "numWin": 606,
-      "w": 5,
-      "g": 3,
-      "recSlots": 1582166923,
-      "ctrl": 9492,
-      "expWire": 6462,
-      "addrZone": 6378,
-      "addBase": 6338,
-      "outBase": 4252,
-      "wBase": 2126,
-      "pBase": 0,
-      "ehL": 1003,
-      "ehM": 1023,
-      "nA": 2026,
-      "numWinMul": 418,
-      "numMults": 606,
-      "tSize": 1024,
-      "W": 2048,
-      "wMul": 5,
-      "wExp": 5,
-      "pieceLen": 1062,
-      "gSep": 1024,
-      "cm": 38,
-      "bits": 2048
-    },
-    "overrides": {},
-    "unavailable_large_scalars_or_bounded_tables": [
-      "N", "Ninv", "gInv", "T", "Tbar"
-    ]
   },
+  "cpu_seconds": 3999.422,
+  "certificate": {
+    "file": "C:/t/ow/certs/GE2021.qec.cert",
+    "md5": "a50db52218471b886a772581c490e240",
+    "unit_schedules": 129,
+    "checked": 130
+  },
+  "mode": "check",
+  "theorems": [
+    "FormalRV.Resource.Runtime.longestPath_le_makespan",
+    "FormalRV.Resource.Runtime.longestPath_attained",
+    "FormalRV.Resource.Runtime.asap_le_start",
+    "FormalRV.Resource.Runtime.depsOK_append_frontier",
+    "FormalRV.Resource.Runtime.depsOK_shift",
+    "FormalRV.Resource.Runtime.valid_of_rename",
+    "FormalRV.Resource.Runtime.iter_skip",
+    "FormalRV.Resource.Runtime.satisfies_runtime"
+  ],
   "services": {
     "label": "GE2021.qec",
     "tick": {
@@ -157,54 +142,77 @@
       }
     ]
   },
-  "theorems": [
-    "FormalRV.Resource.Runtime.longestPath_le_makespan",
-    "FormalRV.Resource.Runtime.longestPath_attained",
-    "FormalRV.Resource.Runtime.asap_le_start",
-    "FormalRV.Resource.Runtime.depsOK_append_frontier",
-    "FormalRV.Resource.Runtime.depsOK_shift",
-    "FormalRV.Resource.Runtime.valid_of_rename",
-    "FormalRV.Resource.Runtime.iter_skip",
-    "FormalRV.Resource.Runtime.satisfies_runtime"
-  ],
-  "mode": "check",
-  "certificate": {
-    "file": "compiler/_scratch/hrs-symbolic-2026-10-19/GE2021.qec.final2.cert (not installed: regenerate with export_hierarchy --hrs generate)",
-    "md5": "d8d3cedc26d04af06d59751341c49c7b",
-    "unit_schedules": 129,
-    "checked": 130
-  },
-  "cpu_seconds": 1292.2659999999998,
-  "detail": {
-    "longest_path_ticks": 188357978944,
-    "coverage": {
-      "toffolis_in_source_census": "2714641288",
-      "syndrome_or_merge_rounds_events": "32788319634",
-      "ideal_events": "3237338557489",
-      "magic_requests_ccz": "2714641288",
-      "magic_requests_other": "25606545",
-      "decode_events": "124502273337",
-      "readout_events": "58951240614"
+  "inputs": {
+    "scalars": {
+      "ehB": 0,
+      "ehR0": 1,
+      "ehA": 1,
+      "ehD": 0,
+      "cb": 9493,
+      "numWin": 606,
+      "w": 5,
+      "g": 3,
+      "recSlots": 1582166923,
+      "ctrl": 9492,
+      "expWire": 6462,
+      "addrZone": 6378,
+      "addBase": 6338,
+      "outBase": 4252,
+      "wBase": 2126,
+      "pBase": 0,
+      "ehL": 1003,
+      "ehM": 1023,
+      "nA": 2026,
+      "numWinMul": 418,
+      "numMults": 606,
+      "tSize": 1024,
+      "W": 2048,
+      "wMul": 5,
+      "wExp": 5,
+      "pieceLen": 1062,
+      "gSep": 1024,
+      "cm": 38,
+      "bits": 2048
     },
-    "engine": {
-      "unit_forms": 55,
-      "unit_instances": 8678,
-      "unit_applications_computed": 3576657,
-      "memo_hits": 3576527,
-      "certificates_checked": 130,
-      "certificates": 129,
-      "longest_unit_alone_ticks": 420906,
-      "unit_gadgets": [
-        "accYSwapG", "cPrepConst", "cPrepMasked", "copyWindowTo",
-        "cxCascade", "gExpAllMeasure", "gIdealIQFTRead", "gRunwayAdd",
-        "ge2021Unlookup", "geCopyFoldedWindow", "geShiftUp", "hadamards",
-        "readout", "relocAdder", "unaryQROMSegCoh"
-      ],
-      "decomposed": [ "gIdealIQFT" ],
-      "data_blocks": 9493,
-      "unresolved_branches": 0
-    }
+    "overrides": {},
+    "unavailable_large_scalars_or_bounded_tables": [
+      "N", "Ninv", "gInv", "T", "Tbar"
+    ]
   },
+  "options": "none: the stage is read as installed; no compiler option applies at this layer",
+  "program_md5": "a4c4970a323853283ed24c35b3b580f9",
+  "artifacts": [
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.qec",
+      "joined_bytes_md5": "a4c4970a323853283ed24c35b3b580f9"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
+      "joined_bytes_md5": "5cddf5205bae83e96993717f5d5b7802"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Runtime/GE2021.qec.runtime",
+      "joined_bytes_md5": "3f5bd12c428f1d090505eefde957913f"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Runtime\\GE2021.qec.services",
+      "joined_bytes_md5": "67878767bc019351ae4544dbdd4177ea"
+    }
+  ],
+  "producing_executable_md5": "78a36b4f8a9cfe0d2e0e2febee4373ca",
+  "uncommitted_sources": [
+    "compiler/analysis/system_sensitivity/dune",
+    "compiler/analysis/system_sensitivity/pinnacle_code.ml",
+    "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
+    "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
+  ],
+  "source_revision": "115b66508fffe636eedba983ffb8e873c4392bdb",
+  "label": "GE2021.qec",
+  "layer": "qec",
+  "paper": "ge2021",
+  "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+  "schema": "formalrv-hierarchical-runtime-v1",
   "status": "ESTABLISHED",
   "result": {
     "runtime": {
@@ -214,7 +222,13 @@
       "days": 1.0900346003703703
     },
     "within_written_bound": true,
-    "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 }
+    "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
+    "local_wire_lifetime": {
+      "exact_ns": "836101567935498000",
+      "seconds": 836101567.935498,
+      "hours": 232250.43553763835,
+      "days": 9677.101480734931
+    }
   },
   "written_specification": {
     "bound": {
@@ -227,9 +241,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "09477bbc593119340522e4ca9e884fe3",
+    "check_report_md5": "26677e76154820c986a2241c68f4f3f3",
     "spec_md5": "3f5bd12c428f1d090505eefde957913f",
-    "source_revision": "d7bffb90048aa084436f85f9374caea279a47fa7",
+    "source_revision": "115b66508fffe636eedba983ffb8e873c4392bdb",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }
