@@ -3,8 +3,9 @@
 This audit targets Appendix F's gate-based nanosecond, physical-error `10^-4`
 RSA-2048 estimate in [Assessing requirements to scale to practical quantum advantage,
 arXiv:2211.07629v1](https://arxiv.org/html/2211.07629v1). It is an incomplete audit:
-the authored algorithm translation has compiler artifacts, but the paper's PSSPC
-implementation, complete machine, and end-to-end semantic/resource certificates are open.
+the authored algorithm translation has compiler artifacts and checked semantic
+components. Full PSSPC packing, the complete machine, and end-to-end
+semantic/resource certificates remain open.
 
 The paper discloses a Gidney–Ekerå variant with five-bit exponent and multiplication
 windows, coset arithmetic, iterative phase estimation, and no carry runways. Its Rust/QIR
@@ -16,7 +17,8 @@ supplies aggregate counts through `AccountForEstimates`; it is not that circuit.
 | [Beverland2022.prog](Beverland2022.prog/sources) | Authored parametric implementation candidate using existing syntax and imported GE2021 arithmetic |
 | [Beverland2022.qppm](Beverland2022.qppm/sources) | OCaml-generated logical lowering of that source |
 | [Beverland2022.qec](Beverland2022.qec/sources) | OCaml-generated ordinary distance-13 surface-code lowering; does not implement PSSPC |
-| [Semantic](Semantic/README.md) | Parsed source bindings and precise proof boundary |
+| [PSSPC implementation](Resource/Inputs/PSSPC/README.md) | External-T helpers and signed Clifford-frame transport on the actual source; unresolved boundaries remain executable; full packing is open |
+| [Semantic](Semantic/README.md) | Parsed arithmetic transport, coherent preparation, loaded multiplication and readout-suffix proofs, with precise composition boundaries |
 | [Resource](Resource/README.md) | Pinned paper point, generation evidence, and missing system inputs |
 
 The source keeps the unpublished coset padding and two exponent lengths symbolic. It

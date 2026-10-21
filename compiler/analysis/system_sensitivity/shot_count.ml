@@ -81,9 +81,41 @@ let cainxu = {
   event="one recovery: ehRecoverable on the measured exponent registers";
   source="FormalRV/Audit/CainXu2026/Semantic/Compilation/StochasticSuccess.lean (cxRate*, cx_budget)"}
 
+(* Zhou2025/Semantic/Compilation/StochasticSuccess.lean: a block-round at the
+   memory rate C·Λ_p^-(d+1)/2 = 10^-15 and a logical measurement or |Y+> at its
+   d = 27 rounds (GE2021's geRateBlock, geRateL), a CCZ-type or |T> state at the
+   paper's per-CCZ target 1.6·10^-11. The source success 1 - ehTail - 2^-7 >= 0.988
+   at Table II (ehB = 7), less the readout's synthesis error E <= 10^-4. *)
+let zhou2025 = {
+  paper="zhou2025";
+  codes=["Surface",{per_round=q "1/1000000000000000";logicals=1}];
+  measurement=q "27/1000000000000000";
+  ccz=q "16/1000000000000"; t=q "16/1000000000000";
+  source_success=q "988/1000"; synthesis_error=q "1/10000";
+  bound=q "9879/10000";
+  event="one recovery: ehRecoverable on the measured exponent registers";
+  source="FormalRV/Audit/Zhou2025/Semantic/Compilation/StochasticSuccess.lean (zhRate*, zh_value)"}
+
+(* Jacinto2026/Semantic/Compilation/StochasticSuccess.lean: a block-round at the
+   paper's Eq. (1), 2·0.05·(p/p_th)^((d+1)/2) = (1/10)(100/743)^18 at d = 35
+   (jcRateBlock), a logical measurement or |Y+> at its d rounds (jcRateY), a
+   CCZ-type or |T> state at factory 4's output error 2.1·10^-13. The source
+   success 1 - ehTail - 2^-3 >= 0.87 (ehB = 3, the largest the runway guard admits
+   at c_pad = 28), less the readout's synthesis error E <= 10^-4. *)
+let jacinto2026 = {
+  paper="jacinto2026";
+  codes=["Surface",{per_round=q "100000000000000000000000000000000000/4762101499105238353439847933426647163222696431678449";logicals=1}];
+  measurement=q "3500000000000000000000000000000000000/4762101499105238353439847933426647163222696431678449";
+  ccz=q "21/100000000000000"; t=q "21/100000000000000";
+  source_success=q "87/100"; synthesis_error=q "1/10000";
+  bound=q "8699/10000";
+  event="one recovery: ehRecoverable on the measured exponent registers";
+  source="FormalRV/Audit/Jacinto2026/Semantic/Compilation/StochasticSuccess.lean (jcRate*, jc_value)"}
+
 let of_paper p =
   let r = match p with
     | "ge2021" -> ge2021 | "gidney2025" -> gidney2025 | "cainxu" -> cainxu
+    | "zhou2025" -> zhou2025 | "jacinto2026" -> jacinto2026
     | p -> fail ("no published rates for " ^ p) in
   if Q.gt r.bound (Q.sub r.source_success r.synthesis_error) then
     fail (p ^ ": the bound exceeds the source success less the synthesis error");

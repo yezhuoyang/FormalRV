@@ -1541,6 +1541,21 @@
  (libraries formalrv_compile))
 
 (test
+ (name exact_quotients)
+ (modules exact_quotients)
+ (libraries formalrv_compile))
+
+(test
+ (name table_slots)
+ (modules table_slots)
+ (libraries formalrv_compile))
+
+(test
+ (name transversal_gates)
+ (modules transversal_gates)
+ (libraries formalrv_compile str))
+
+(test
  (name staged_refusal_report)
  (modules staged_refusal_report)
  (deps fixtures/idle_cadence/two_family_literal.qec)

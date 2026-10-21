@@ -1,0 +1,23 @@
+code surface d=35
+
+use ../GidneyEkera2021/GE2021.shared.prog/GE2021.shared.prog
+use ../GidneyEkera2021/GE2021.shared.prog/hadamards.prog
+use ../GidneyEkera2021/GE2021.shared.prog/hadamards.spec.prog
+use ../../Examples/MeasAdder/MeasAdder.prog/gidneyForward.prog
+use ../../Examples/MeasAdder/MeasAdder.prog/gidneyForwardProp.prog
+use ../../Examples/MeasAdder/MeasAdder.prog/gidneyFirst.prog
+use ../../Examples/MeasAdder/MeasAdder.prog/gidneyInterior.prog
+use ../../Examples/MeasAdder/MeasAdder.prog/gidneyLast.prog
+use ../../Examples/MeasAdder/MeasAdder.prog/finalCxCascade.prog
+use ../../Examples/MeasAdder/MeasAdder.prog/gidneyMeasReverse.prog
+use ../../Examples/MeasAdder/MeasAdder.prog/gidneyMeasLastRev.prog
+use ../../Examples/MeasAdder/MeasAdder.prog/gidneyMeasInteriorRev.prog
+use ../../Examples/MeasAdder/MeasAdder.prog/gidneyMeasFirstRev.prog
+
+arrays KC, KCbar
+params jL, aBase, bBase, cBase, tBase, stepRec, initRec, windowRecords, readBase, numFullExp, numFullMul
+
+map jcTri(a,b,c)(i) = (1-i%3)*(a+i//3) + ((i%3)%2)*(b+i//3) + ((i%3)//2)*(c+i//3)
+
+
+

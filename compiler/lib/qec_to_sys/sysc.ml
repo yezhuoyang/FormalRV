@@ -317,7 +317,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals" ]
+let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -455,7 +455,8 @@ let checked_once (table : (string * string, unit_ * 'a) Hashtbl.t) ?(arg = "") (
 let reset_pass_state () =
   List.iter (fun reset -> reset ())
     [ Sysc_ir.reset; Sysc_box.reset; Sysc_lin.reset; Sysc_prove.reset; Sysc_syscall.reset; Sysc_alloc.reset; Sysc_opt.reset
-    ; Sysc_expand.reset; Sysc_templates.reset; Sysc_schedule.reset; Sysc_keep.reset; Sysc_listing.reset ]
+    ; Sysc_expand.reset; Sysc_templates.reset; Sysc_schedule.reset; Sysc_keep.reset; Sysc_listing.reset
+    ; Sysc_transversal.reset ]
 
 let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_checks = true)
     ?(budgets : (string * string * int) list = []) ?(machine_inputs : string list = [])
@@ -507,6 +508,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
      runway-adder period on GE2021. *)
   Gexpr.tight_division := true;
   reset_pass_state ();
+  Sysc_lin.exact_quotients := List.mem "exact-quotients" opts;
   (* `derive-contracts`: every printed contract is derived, and the schedule is a function of
      the machine, the parameter point and the options only: no authored contract is read
      ([spec_text] is ignored), a packed call reserves its callee's derived profile, and a
@@ -789,6 +791,15 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           { u with ubody = Sysc_opt.monus_bounds (Sysc_opt.map_idx_prog Sysc_opt.decide_presences u.ubody) }))
     ex.Sysc_expand.units in
   let ex = { ex with Sysc_expand.units } in
+  (* optional: a table bit's if/else in R1's presence form (Sysc_opt.table_presences), before P5
+     reserves and P6 schedules it *)
+  Sysc_opt.table_slots := 0;
+  let ex = if List.mem "table-slots" opts then
+      { ex with Sysc_expand.units = timed "opt table-slots" (fun () -> List.map (fun (u : unit_) ->
+          { u with ubody = Sysc_opt.table_presences u.ubody }) ex.Sysc_expand.units) }
+    else ex in
+  if List.mem "table-slots" opts then
+    Printf.eprintf "[sysc] table-slots: %d loops on a table bit in presence form\n%!" !Sysc_opt.table_slots;
   (* optional: small literal loops unrolled (after C2, which checked their bodies) *)
   let units = if List.mem "peel-first" opts then
       timed "opt peel-first" (fun () -> List.map (fun u -> { u with ubody = Sysc_opt.peel_first u.ubody })
@@ -803,6 +814,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
      (after unroll-small: a one-trip binder is substituted first, so the presence reads the
      outer index) *)
   Sysc_opt.presence_splits := 0; Sysc_opt.presence_split_refused := 0;
+  Sysc_opt.scaled_presences := List.mem "scaled-presences" opts;
+  if !Sysc_opt.scaled_presences && not (List.mem "presence-split" opts) then
+    refuse "scaled-presences extends presence-split; name both";
   let units = if List.mem "presence-split" opts then
       timed "opt presence-split" (fun () -> List.map (fun (u : unit_) ->
         let run () = { u with ubody = Sysc_opt.presence_split u.ubody } in
@@ -827,9 +841,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
             (List.find_opt (fun (u : unit_) -> u.uname = name) units) in
         List.map (fun (u : unit_) ->
           let run () =
-            let before = !Sysc_opt.distance_cuts in
+            let before = !Sysc_opt.distance_cuts + !Sysc_opt.depth_cuts in
             let body = Sysc_opt.distance_loops callee u.ubody in
-            if !Sysc_opt.distance_cuts > before then
+            if !Sysc_opt.distance_cuts + !Sysc_opt.depth_cuts > before then
               Sysc_opt.distance_units := u.uname :: !Sysc_opt.distance_units;
             { u with ubody = body } in
           match Hashtbl.find_opt Sysc_expand.unit_requires u.uname with
@@ -841,9 +855,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                 (fun () -> Sysc_lin.with_facts ~ge ~ne run)) units)
     else units in
   if List.mem "distance-loops" opts then
-    Printf.eprintf "[sysc] distance-loops: %d nests cut, %d calls of an empty walk written at its first empty index, %d cuts not taken (a proof or the work census disagreed)
+    Printf.eprintf "[sysc] distance-loops: %d nests cut, %d loops cut at the depth their walks are empty, %d calls of an empty walk written at its first empty index, %d cuts not taken (a proof or the work census disagreed)
 %!"
-      !Sysc_opt.distance_cuts !Sysc_opt.distance_empty_calls !Sysc_opt.distance_refused;
+      !Sysc_opt.distance_cuts !Sysc_opt.depth_cuts !Sysc_opt.distance_empty_calls
+      (!Sysc_opt.distance_refused + !Sysc_opt.depth_refused);
   (* optional: a loop of one call printed as ranges of its index (after distance-loops, which
      gives a callee the forms the ranges separate).  The points are found at the parameter
      point, in a unit whose formals have one value each over its call sites; they decide the

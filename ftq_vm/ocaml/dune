@@ -1,16 +1,16 @@
 (executable
  (name resource_vm)
- (modules resource_vm symsum vm_source_id)
+ (modules resource_vm symsum vm_progress vm_source_id)
  (libraries str zarith)
  (flags (:standard -w -a)))
 
 (rule
  (targets vm_source_id.ml)
- (deps resource_vm.ml symsum.ml sha1.ml)
+ (deps resource_vm.ml symsum.ml vm_progress.ml sha1.ml)
  (action
   (with-stdout-to
    vm_source_id.ml
-   (run ocaml %{dep:gen_source_id.ml} resource_vm.ml symsum.ml))))
+   (run ocaml %{dep:gen_source_id.ml} resource_vm.ml symsum.ml vm_progress.ml))))
 
 ; SHA-1 and the JSON reader: shared by the VM's build step and tests and by the point-folder tool
 ; (points/); standard library only.

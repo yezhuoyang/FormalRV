@@ -2,7 +2,7 @@ spec gidneyForward:
   ∀ x < 2^(3*n) .
   requires   2 ≤ n  ∧  3*n ≤ dim
   assumes    {{ |x⟩_q[0, 3*n) }}
-  ensures    {{ |vLast(n-1, vFwd(n-2, x))⟩_q[0, 3*n) }}
+  ensures {{ |vLast(n-1, vFwd(n-2, x))⟩_q[0, 3*n) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyForward(n) + pT * NT_gidneyForward(n) + pI * N_I)
   outcomes   none
-  resource   { meas: (n-1)·106+48, frame: (n-1)·108+47, magicT: (n-1)·14+7, synthEps: 0 }
+  resource   { meas: 166·(n-1)+78, frame: 200·(n-1)+93, magicT: 8·(n-1)+4, synthEps: 0 }
 

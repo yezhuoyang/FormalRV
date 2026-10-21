@@ -1,4 +1,4 @@
 gadget pnReverseHalfB(prime, j, forwardBack, cb):
-  for 0 <= mapLocal128 < W3b:
-    pnReverseStep(j, W3b-1-mapLocal128, Pmod[prime], prime·primeStride+pnT3Subtract+(2·(j·W3b+W3b-1-mapLocal128))·2^(2·w3), 1, prime·primeStride+pnT3Forward+(j·W3b+W3b-1-mapLocal128)·2^(2·w3), forwardBack+mapLocal128·pnStep-((1+j·W3b+W3b-1-mapLocal128)·pnStep+2^(2·w3)-2·w3-1+ell), forwardBack+mapLocal128·pnStep-((1+j·W3b+W3b-1-mapLocal128)·pnStep+2^(2·w3)-2·w3-1+3·ell+1), cb+mapLocal128·pnStep) @ id()
+  for 0 <= v < W3b:
+    pnReverseStep(j, W3b-(v+1), Pmod[prime], pnT3Subtract+prime·primeStride+2·((W3b+W3b·j-(v+1))·2^(2·w3)), 1, pnT3Forward+prime·primeStride+(W3b+W3b·j-(v+1))·2^(2·w3), forwardBack+pnStep·v-(ell+(pnStep·(W3b+W3b·j-v)+2^(2·w3)-(2·w3+1))), forwardBack+pnStep·v-(3·ell+(pnStep·(W3b+W3b·j-v)+2^(2·w3)-(2·w3+1))+1), cb+pnStep·v) @ id()
 

@@ -19,7 +19,7 @@ open FormalRV.Audit.GidneyEkera2021
 open GEWordContract
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (measLaChainN)
 open FormalRV.Audit.GidneyEkera2021.HoareTableRequires (tableArgsNE entryExpr
-  modularTableClauseNE)
+  modularTableClauseNE tableArgsAt modularTableClauseAt)
 open FormalRV.Audit.GidneyEkera2021.HoareSuccessRequires (factorN factorExpr factor_value
   factorFields primeClause periodClause)
 
@@ -28,19 +28,21 @@ open GEFullStatePilot (newDefs newTop new_ceilDiv_lookup new_pieceCount_lookup n
 
 /-! ### The table clauses -/
 
-/-- the table clause, from the table's values -/
-theorem clause_of_table (F : Nat) (c : Ctx) (v : String → Nat)
+/-- the table clause at the widths named `gS` and `LS`, from the table's values -/
+theorem clause_of_table_at (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ)) (T : Nat → Nat)
-    (hT : ∀ i, c.lookupArr "T" i = (T i : ℂ)) (hN : 0 < v "N")
-    (hb : 0 < v "bits") (hg : 0 < v "gSep")
+    (hT : ∀ i, c.lookupArr "T" i = (T i : ℂ)) (gS LS : String)
+    (hgS : ∀ x ∈ ["m", "pass", "k", "a"], (x == gS) = false)
+    (hLS : ∀ x ∈ ["m", "pass", "k", "a"], (x == LS) = false) (hN : 0 < v "N")
+    (hb : 0 < v "bits") (hg : 0 < v gS)
     (hnE : v "nA" + v "ehL" ≤ 2 * v "nA")
     (hoff : 2 ^ (2 * v "nA" - (v "nA" + v "ehL")) ≤ (v "N" - 1) / 2)
     (htab : ∀ m, m < v "numMults" → ∀ pass, pass < 2 → ∀ k, k < v "numWinMul" →
       ∀ a, a < v "tSize" → T (((2 * m + pass) * v "numWinMul" + k) * v "tSize" + a) =
-        tableRwN ((v "bits" + v "gSep" - 1) / v "gSep") (v "N") (v "g") (v "gInv") (v "wExp")
-          (v "wMul") (v "gSep") (v "pieceLen") (v "nA") (v "nA" + v "ehL") m pass k a) :
-    SProp'.holds newDefs (F + 6) c modularTableClauseNE := by
-  simp only [modularTableClauseNE, SProp'.holds]
+        tableRwN ((v "bits" + v gS - 1) / v gS) (v "N") (v "g") (v "gInv") (v "wExp")
+          (v "wMul") (v gS) (v LS) (v "nA") (v "nA" + v "ehL") m pass k a) :
+    SProp'.holds newDefs (F + 6) c (modularTableClauseAt gS LS) := by
+  simp only [modularTableClauseAt, SProp'.holds]
   rw [evalF_var_any, hv, toN_natCast]
   intro m hm
   simp only [evalF_lit_any, toN_natCast]
@@ -60,24 +62,48 @@ theorem clause_of_table (F : Nat) (c : Ctx) (v : String → Nat)
   intro a ha
   set c' := (((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).withVar "k" (k : ℂ)).withVar "a"
     (a : ℂ) with hc'
-  have hargs : tableArgsNE.map (SExpr.evalF newDefs (F + 5) c') =
+  have hvar : ∀ s, (∀ x ∈ ["m", "pass", "k", "a"], (x == s) = false) →
+      c'.lookupVar s = (v s : ℂ) := fun s hs ↦ by
+    rw [hc', lookupVar_withVar_ne _ _ _ _ (hs "a" (by simp)),
+      lookupVar_withVar_ne _ _ _ _ (hs "k" (by simp)),
+      lookupVar_withVar_ne _ _ _ _ (hs "pass" (by simp)),
+      lookupVar_withVar_ne _ _ _ _ (hs "m" (by simp))]
+    exact hv s
+  have hargs : (tableArgsAt gS LS).map (SExpr.evalF newDefs (F + 5) c') =
       [(v "bits" : ℂ), (v "N" : ℂ), (v "g" : ℂ), (v "gInv" : ℂ), (v "wExp" : ℂ),
-        (v "wMul" : ℂ), (v "gSep" : ℂ), (v "pieceLen" : ℂ), (v "nA" : ℂ),
+        (v "wMul" : ℂ), (v gS : ℂ), (v LS : ℂ), (v "nA" : ℂ),
         ((v "nA" + v "ehL" : Nat) : ℂ), (m : ℂ), (pass : ℂ), (k : ℂ), (a : ℂ)] := by
-    simp [tableArgsNE, evalF_var_any, evalF_add_any, c', lookupVar_withVar_ne,
-      lookupVar_withVar_shadows, hv]
+    simp only [tableArgsAt, List.map, evalF_var_any, evalF_add_any, hvar gS hgS, hvar LS hLS,
+      hvar "bits" (by decide), hvar "N" (by decide), hvar "g" (by decide),
+      hvar "gInv" (by decide), hvar "wExp" (by decide), hvar "wMul" (by decide),
+      hvar "nA" (by decide), hvar "ehL" (by decide), Nat.cast_add]
+    simp [c', lookupVar_withVar_ne, lookupVar_withVar_shadows]
   have hentry : SExpr.evalF newDefs (F + 6) c' entryExpr =
       (((2 * m + pass) * v "numWinMul" + k) * v "tSize" + a : Nat) := by
     simp only [entryExpr, evalF_add_any, evalF_mul_any, evalF_var_any, evalF_lit_any]
     simp [c', lookupVar_withVar_ne, lookupVar_withVar_shadows, hv]
   change toI (SExpr.evalF newDefs (F + 6) c' (.idx "T" entryExpr)) =
-    toI (SExpr.evalF newDefs (F + 6) c' (.app "geTableValue" tableArgsNE))
-  rw [tableRw_value F c' tableArgsNE (v "bits") (v "N") (v "g") (v "gInv") (v "wExp") (v "wMul")
-      (v "gSep") (v "pieceLen") (v "nA") (v "nA" + v "ehL") m pass k a hN hb hg hnE hoff hargs,
+    toI (SExpr.evalF newDefs (F + 6) c' (.app "geTableValue" (tableArgsAt gS LS)))
+  rw [tableRw_value F c' (tableArgsAt gS LS) (v "bits") (v "N") (v "g") (v "gInv") (v "wExp")
+      (v "wMul") (v gS) (v LS) (v "nA") (v "nA" + v "ehL") m pass k a hN hb hg hnE hoff hargs,
     evalF_idx_any, valN_toN hentry,
     show c'.lookupArr "T" (((2 * m + pass) * v "numWinMul" + k) * v "tSize" + a) = (T _ : ℂ)
       from hT _, toI_cast, toI_cast]
   exact_mod_cast htab m hm pass hpass k hk a ha
+
+/-- the table clause, from the table's values -/
+theorem clause_of_table (F : Nat) (c : Ctx) (v : String → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ)) (T : Nat → Nat)
+    (hT : ∀ i, c.lookupArr "T" i = (T i : ℂ)) (hN : 0 < v "N")
+    (hb : 0 < v "bits") (hg : 0 < v "gSep")
+    (hnE : v "nA" + v "ehL" ≤ 2 * v "nA")
+    (hoff : 2 ^ (2 * v "nA" - (v "nA" + v "ehL")) ≤ (v "N" - 1) / 2)
+    (htab : ∀ m, m < v "numMults" → ∀ pass, pass < 2 → ∀ k, k < v "numWinMul" →
+      ∀ a, a < v "tSize" → T (((2 * m + pass) * v "numWinMul" + k) * v "tSize" + a) =
+        tableRwN ((v "bits" + v "gSep" - 1) / v "gSep") (v "N") (v "g") (v "gInv") (v "wExp")
+          (v "wMul") (v "gSep") (v "pieceLen") (v "nA") (v "nA" + v "ehL") m pass k a) :
+    SProp'.holds newDefs (F + 6) c modularTableClauseNE :=
+  clause_of_table_at F c v hv T hT "gSep" "pieceLen" (by decide) (by decide) hN hb hg hnE hoff htab
 
 /-- the table word bound, as its clause -/
 theorem clause_of_tbound (F : Nat) (c : Ctx) (v : String → Nat)

@@ -278,6 +278,8 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
     | "decode" -> 3
     | "magic" -> if gate="magic:CCZ" || gate="magic:AutoCCZ" then 5 else 4
     | _ -> 0 in
+  (* The program's parameters at the point, for gadget bodies that name them. *)
+  let globals=List.map (fun (k,v) -> k,Source_events.Known (Source_events.const v)) point in
   let blocks=Hashtbl.create 4096 in
   let global (fam,block) = match Hashtbl.find_opt blocks (fam,block) with
     | Some g -> g | None -> let g=Hashtbl.length blocks in Hashtbl.add blocks (fam,block) g; g in
@@ -306,10 +308,10 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
       let label,x=try match key,segment with
         | _,Some ((name,_,_) as seg) ->
             name,Source_events.qec_extract ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
-              ~record_names ~segment:seg ~unknown_tables ~arrays ~classify file ~gadget:name ~arguments:[]
+              ~record_names ~segment:seg ~globals ~unknown_tables ~arrays ~classify file ~gadget:name ~arguments:[]
         | Qec_plan.Unit_gadget n,None ->
             let x=Source_events.qec_extract ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
-              ~record_names ~call_values:slots ~unknown_tables ~arrays ~classify file ~gadget:n ~arguments:[] in
+              ~record_names ~call_values:slots ~globals ~unknown_tables ~arrays ~classify file ~gadget:n ~arguments:[] in
             if Hashtbl.mem composite n && Array.length x.events > composite_limit then begin
               let c=1+Option.value ~default:0 (Hashtbl.find_opt large n) in
               Hashtbl.replace large n c;

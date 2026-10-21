@@ -53,7 +53,10 @@ let stmt_exprs (s : Qec_ast.stmt) =
   | StoreSrc (_,i,s) -> i::sel s,[]
   | CondMerge (sels,a,b) -> List.concat_map sel sels @ target a @ target b,[]
   | MergeBatch (ts,_) -> List.concat_map target ts,[]
-  | Surgery _ | ExtractSurgery _ | SplitSurgery _ | PpmRot _ -> [],[]
+  | Transversal { tblocks; _ } -> target tblocks,[]
+  (* what the extractor reads of a rotation: its axis blocks, T count and rounds *)
+  | PpmRot r -> target r.raxis @ [r.rmagic;r.rrounds],[]
+  | Surgery _ | ExtractSurgery _ | SplitSurgery _ -> [],[]
 
 let rec prog_exprs (p : Qec_ast.prog) = match p with
   | Qec_ast.Skip | Call _ -> [],[]
@@ -86,6 +89,9 @@ let stmt_data_exprs (s : Qec_ast.stmt) =
   | ParityRec (_,n,_,_,_) -> [n]
   | CondMerge (_,a,b) -> target a @ target b
   | MergeBatch (ts,_) -> List.concat_map target ts
+  | Transversal { tblocks; _ } -> target tblocks
+  (* a rotation's axis blocks, its T count and its rounds decide its events *)
+  | PpmRot r -> target r.raxis @ [r.rmagic;r.rrounds]
   | _ -> []
 
 (* The variables inside a power (its base or its exponent) of [e]. A variable a

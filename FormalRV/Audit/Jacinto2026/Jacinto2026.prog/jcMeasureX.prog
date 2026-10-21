@@ -1,0 +1,7 @@
+gadget jcMeasureX[q: tB + W, c: cb + W](W, tB, cb):
+  for 0 ≤ i < W:
+    H(tB + i)
+    measure tB + i ↦ c[cb + i]
+    when c[cb + i]:
+      X(tB + i)
+

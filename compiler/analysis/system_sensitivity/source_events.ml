@@ -751,7 +751,7 @@ type qec_record_name =
    [record_names], a run of statements refuses a decode of bits it did not
    write: which blocks wrote them is not known here. *)
 let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outside ?record_names ?segment ?call_values
-    ~unknown_tables ~arrays ~(classify:template:bool -> string -> int) (file : Qec_ast.qec_file) ~gadget ~arguments =
+    ?(globals=[]) ~unknown_tables ~arrays ~(classify:template:bool -> string -> int) (file : Qec_ast.qec_file) ~gadget ~arguments =
   let open Qec_ast in
   let data_families=["LogicData",0] and data_base=0 in
   let module IM=Map.Make(Int) in
@@ -1042,6 +1042,12 @@ let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outsi
           emit (Printf.sprintf "decode:%d" rounds) [] [outcome] [settled];
           previous:=[settled]
         done
+    | Transversal x ->
+        (* A transversal gate is one layer of physical gates between syndrome rounds: it orders
+           the blocks it acts on, and its time is in the extraction rounds the stage writes after
+           it (`extract ... rounds=1`, docs/design/TRANSVERSAL_GATES.md). *)
+        emit (qec_gate "transversal" (merge_code x.tblocks) None 0)
+          (List.map (wire env) x.tblocks) (factor_reads env x.tblocks @ reads) []
     | CondMerge _ | MergeBatch _ | Surgery _ | ExtractSurgery _ | SplitSurgery _ ->
         refuse "unsupported QEC construct in timed macro %s" (List.hd stack)
   and invoke fuel stack reads name values =
@@ -1053,13 +1059,15 @@ let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outsi
       | Some g -> g | None -> refuse "unknown QEC gadget: %s" name in
     if g.gmagic_in<>[] then refuse "QEC gadget %s expects a prefetched magic state" name;
     if List.length values <> List.length g.gformals then refuse "QEC call arity: %s" name;
+    (* A gadget body may name a program parameter; [globals] are their values,
+       after the formals, which shadow them. *)
     let env=List.concat (List.map2 (fun f v -> match f with
-      | FIdx x -> [x,v] | FFam _ -> []) g.gformals values) in
+      | FIdx x -> [x,v] | FFam _ -> []) g.gformals values) @ globals in
     run fuel env frame (name::stack) (Hashtbl.create 16) (ref []) reads g.gbody in
   (match segment with
   | Some (name,bindings,body) ->
       incr frames;
-      run 128 bindings !frames [name] (Hashtbl.create 16) (ref []) [] body
+      run 128 (bindings @ globals) !frames [name] (Hashtbl.create 16) (ref []) [] body
   | None when call_values<>None -> invoke 128 [] [] gadget (Option.get call_values)
   | None ->
   (* The macro's own formals: its source parameters, then the five relocation

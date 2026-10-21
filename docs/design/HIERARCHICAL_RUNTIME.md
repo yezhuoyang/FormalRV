@@ -136,6 +136,9 @@ of an attempt, which fixes `V`:
   the certificate (`result.local_wire_lifetime` of the PPM report). Below it their realisation
   changes, and they are not charged.
 - **A row's expected time** is its attempts times its runtime; the System row uses `D_sys`.
+- **A layer without an established report** (missing, or a report whose status is not
+  `ESTABLISHED`) is given as `NOT_ESTABLISHED` with the report's blocker, as the System row is; the
+  rows above it stand (2026-10-21).
 
 ```text
 export_hierarchy.exe --expected-attempts . <out.json> FormalRV/Audit/<Paper>/Resource/Runtime/<stem> ...
@@ -207,3 +210,18 @@ names the unit:
 
 - a QEC decode of bits an earlier unit wrote;
 - a logical ancilla allocated in one unit and used in another.
+
+## Known limits (2026-10-21, Zhou2025 and Jacinto2026)
+
+- **Pauli-frame writes are ordered.** A write of a wire's frame waits for the frame's earlier accesses.
+  Frame updates commute, so two writes need no order, only a read after them. Where every unit of a
+  long run writes the frame of every register wire (GE2021's masked constant preparation and adder
+  pieces at Zhou2025's 22 runway pieces), the frame marks run ahead of the wires by a distance that
+  grows each unit: no unit key recurs, and Zhou2025's PPM walk (8.2·10⁶ units) reuses none. A row
+  computed under this model would also include a serial chain of frame writes that the program does
+  not have.
+- **Memory of large PPM walks.** Jacinto2026's PPM plan has 2.06·10⁹ unit applications; its walk
+  reuses units but its heap grows about 70 KB a unit (18.8 GB at 2.8·10⁵), so it does not fit 24 GB.
+- Fixed on 2026-10-21: the QEC planner now keys a `ppmrot` by its axis, T count and rounds (a
+  `ppmrot` alone in a run, as in a readout, left its block base unbound), and the QEC extractor binds
+  the program's parameters a unit gadget's body names (Jacinto2026's `jcUnlookup` reads `bits`).

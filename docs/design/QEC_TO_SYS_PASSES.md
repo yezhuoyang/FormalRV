@@ -729,6 +729,49 @@ X[LogicalAncilla[i][0]] X[LogicData[sym][sym]], and the ancilla factor's ladder 
   the option reproduces that figure); C2 matches 7,644 helper checks and 3 merges, C6 trips leaves
   nothing unverified. The cut peaks at 3.1 GB.
 
+**`exact-quotients` (the provers, 2026-10-18; off unless named).** A placement map that interleaves
+registers, `i ↦ (1 − i%3)·(t + i/3) + (i%3)%2·(y + i/3) + (i%3)/2·(c + i/3)` (Jacinto2026's
+`jcTri`, which places MeasAdder's stride-3 adder on three separate registers), reaches the checkers
+as `((k + 2)·3 + 1)/3` and its remainders. Both judges kept such a quotient as an atom, so no
+wire-coincidence presence over the map's images could be decided and L2 refused the adder.
+- **What it does.** `Sysc_lin.exact` and `Sysc_prove.quotient` evaluate a quotient by a literal g
+  of a form whose terms all have coefficients that are multiples of g: (g·Q + r)/g = Q + r/g,
+  exact for every integer Q and natural r. `Sysc_lin.exact` also evaluates n % g for such a form, a
+  product with a factor of constant form, and a truncated subtraction of two constants. The flag
+  is `Sysc_lin.exact_quotients`, restored by `Sysc_lin.reset` and set from the options right after
+  `reset_pass_state`.
+- **What checks it.** `compiler/test/exact_quotients.ml`: the map's images at `3k`, `3k + 1`,
+  `3k + 2`, two of them proved apart under the register order, a presence decided under parsed
+  `requires` as L2 decides it; controls: off by default, nothing new without the option, a false
+  quotient and an equal pair never proved; every proved equation evaluated at 2,000 valuations;
+  run under `SYSC_PROVE_CHECK=1`.
+- **Measured.** Jacinto2026 at a small point: L2 passes in `jcAdder` with the option and the
+  adder's register order as `requires`; the listing compiles. The options of record of GE2021,
+  CainXu2026 and Gidney2025 do not name it, so their listings are unchanged.
+
+**`table-slots` (after C2, 2026-10-18; off unless named; user decision 2026-10-18).** R1 writes an
+if/else on a bit of a table entry as two loops of at most one trip, `for v < T[i]/2^k % 2` and
+`for w < 1 − T[i]/2^k % 2`. P5 advanced the ancilla cursor and P6 the clock past each by its exact
+trip count, so every later time and address read the table, and the VM refuses a table known only
+by its bounds there ("cannot provide an exact execution value";
+`docs/design/VM_BOUNDED_TABLE_TRIPS_PROPOSAL.md` lists timestamps and addresses as still refused).
+Jacinto2026's coset initialiser reads its round constants from such tables.
+- **What it does.** `Sysc_opt.table_presences` rewrites the bound b of such a loop (lower bound 0,
+  upper bound a table bit or its complement) as R1's presence `1 − (1 − b)`, equal to b for
+  b ∈ {0, 1}, so the loop runs the same trips. The existing rules then apply: P5's `reserve` bounds
+  the presence by 1, so the guarded gate's ancillas are always reserved, and P6's
+  `merge_exclusive` joins the two loops into one `case` lasting the longer arm. The table is left
+  in the `case` selector only, where the VM charges the arms as alternatives (its bounded-case
+  rule, owner decision 2026-10-08). An upper bound: the slot of the gate is kept when the bit is 0.
+- **What checks it.** `compiler/test/table_slots.ml`: both arms rewritten and counted, the same
+  value for 8 table entries × 8 bit indices, P5's `reserve` at the bound for the new form and
+  exact for the old, bodies kept; controls: a parameter's bit, a loop not from 0 and a table read
+  that is no bit test are left unchanged.
+- **Measured.** Jacinto2026's listing: 25 loops rewritten; the table names then appear only in
+  `case` selectors, and the VM admits the small point
+  (`FormalRV/Audit/Jacinto2026/Resource/Reports/Validation.md`). The options of record of the
+  other audits do not name it.
+
 **Family merges whose members share a block (P2/C2, always on, 2026-10-05; S1 phase 1).** A
 fan-out family `* PROD v . F[v]` over a code with several logicals per block (LP24's
 `X[LogicData[(b+v)/1480][(b+v)%1480]]`, from R1 `fuse-fanout`) has members that share blocks,
@@ -798,6 +841,39 @@ Checked in the pass:
 - Control: `SYSC_SPLIT_MUTATE=1` plants a cut one trip late with forced presences. The census
   check does not take it.
 
+**The scaled form, `scaled-presences` (with `presence-split`, 2026-10-18; general).** A window
+loop's partial last window, `for 0 <= m < n: ... min(w, a - m*w) ...` (Zhou2025's exponent
+windows; R1 writes the min as the presences `[y >= 1]*w + [y = 0]*(a - m*w)`, y = a - m*w - w),
+has a presence of a scaled index: x = a − (c·v + k) or (c·v + k) − a with c ≥ 1 symbolic (proved
+from the unit's preconditions) and c, k free of v. The option takes it as a breakpoint too:
+- x is read with its subtracted terms gathered (`a - p - q` = `a - (p + q)`, an identity of
+  truncated subtraction), so `a - m*w - w` is `a - (w*m + w)`.
+- The breakpoint is the ceiling b = ⌈(m₀ − k)/c⌉, written `((m₀ − k) + c − 1)/c`, or
+  `(m₀ − 1)/c` when k = c (m₀ = a, or a + 1 for the increasing form). Each piece gets the fact
+  that reads it without a truncated subtraction: below b, c·v + k + 1 ≤ m₀; from b on,
+  c·v + k ≥ m₀ (where m₀ ≤ k, b = 0 and the piece below is empty). Both are given to `Sysc_lin`
+  and to the second proof.
+- When b is not proved within [lo, hi) (the window count is a parameter of its own, not tied to
+  the loop's bound), the cut is at min(hi, max(lo, b)): every trip below it is below b, every
+  trip from it on is at least b, and a piece where neither holds has no trip.
+- The near loop's window is the constant w, so its trips are alike and the span checks see one
+  trip; the far loop holds the partial window.
+- The other checks are those of the pass. Off by default, so no recorded listing changes.
+- L2 (the listing's demand): the listing then holds two sums where the `.qec` demand holds one
+  whose body has the presences. When an entry is not proved as it stands, the demand's sum is
+  split the way the loop was (`Sysc_opt.split_sums`): Σ v < n . B is Σ v < p . B|below +
+  Σ v < n − p . B|from p on (v := p + v), p the same cut point. The two ranges partition [0, n),
+  and each piece's presences are decided by the pass's own procedure (`range_decisions`: Sysc_lin
+  under the piece's range and the ceiling fact, proved again by Sysc_prove under the unit's
+  preconditions). A presence's complement `1 − y` reads y's breakpoint. Only a fallback: an entry
+  proved as it stands is judged as before.
+- C6 (declared spans) also tries a trip's end against its step with no context: a bound that
+  holds everywhere holds on the loop's range, and the range's facts can make the prover split too
+  deep (Zhou2025's near window loop).
+- Test: `compiler/test/distance_loops.ml` runs the window loop before and after the cut at
+  a = 1..13, w = 1..4, n = 0..7 (the same operations and calls in the same order), and checks that
+  the loop stays without the option and that the near window is the constant w.
+
 **`distance-loops` (after `presence-split`, 2026-10-12; F74).** A nest whose inner trips call
 word walks at the distance to the outer index,
 
@@ -849,6 +925,36 @@ because the second loop's frame starts at an extent that is a product of truncat
 n: on textbook Shor C5 leaves 4 allocation separations of `qftInv` not proved (0 before; 3,389
 proved) and C6 leaves 1,090 overlapping loops unverified (574 before; 0 not proved in either).
 Neither is a refusal; exclusive use and lifetimes at the point are the VM's own checks, which pass.
+
+**The depth form (2026-10-18; general, part of `distance-loops`).** A semi-classical inverse QFT
+written over the depths of its rotations, `for 1 <= d < j % n + 1: when c[j - d]: Rz(q, d)`
+(Jacinto2026's and Zhou2025's readout; Beverland2022's `.qec` has one such loop), lowers to a loop
+whose trips call a word walk at its own index plus a literal, `walk(d + c)`, not at a distance to
+an outer index. Its far trips are empty walks as well, but the nest rule does not see them, and a
+reader of the listing sums the walk's table at an index that moves with the outer loops (the VM
+then cuts the window loop into single windows). `Sysc_opt.cut_by_depth` cuts such a loop at
+B = max(lo, K − c), K the walk's first empty index, when B is a literal:
+
+    for lo <= v < min(hi, B):  B(v)                        near, as it was
+    for min(hi, B) <= v < hi:  B(v) with walk(K, ...)      far
+
+- The two loops run the same trips in the same order for every hi. Every far trip has v >= B
+  (where hi <= B the far loop is empty), so a call is rewritten when `v + c >= K` is decided by
+  `Sysc_lin` and proved by `Sysc_prove` over [B, hi) (`empty_walks_at_first`, as for the nest).
+- The work census of the two loops equals the original's at sampled valuations; a candidate not
+  taken (B not a literal, a proof, the census) is counted with the cuts not taken.
+- L2: the loops meet at min(hi, B) = hi − (hi − B), the form by which `Sysc_listing.range_pair`
+  joins two ranges of one loop (as for `call-ranges`); with lo <= min(hi, B) <= hi proved there,
+  they are counted as the one loop of the demand.
+- A unit with a depth cut is recorded with the units of nest cuts, so that `call-ranges` may cut
+  a loop that calls it.
+- Test: `compiler/test/distance_loops.ml` runs a depth loop before and after the cut at n = 0..9,
+  m = 1..7 (same operations, same number of calls), checks the meeting bound L2 needs, and leaves
+  alone a table with no empty walk, a call not at the index plus a literal, a loop that ends before
+  its first empty depth and a symbolic lower bound.
+- Measured: Jacinto2026's two readout loops are cut (`[sysc] distance-loops: ... 2 loops cut at the
+  depth their walks are empty`). GE2021's readout is the nest form; no recorded listing has the
+  depth form, so none changes.
 The same bounds make C5 slower, since it falls back on its search where the prover does not separate
 two frames: 0.14 s to 2.3 s on textbook Shor (the whole compile 8 min 42 s to 9 min 54 s, the
 scheduler taking the rest), and 9 s to 204 s on the cut read loop of the Cain–Xu transform (that

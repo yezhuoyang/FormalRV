@@ -1,0 +1,4 @@
+spec gidneyMeasReverse:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyMeasReverse(n, cb) + pT * NT_gidneyMeasReverse(n, cb) + pI * N_I)
+  resource   { meas: 27·(n-2)+40, frame: 36·(n-2)+53, magicT: 0, synthEps: 0 }
+

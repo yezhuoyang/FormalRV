@@ -150,6 +150,12 @@ inductive Stmt where
   /-- Store a selector's value into the source record register cell `reg[idx]`, overwriting
   it: every write of a register the program reads this way is followed by one. -/
   | storeSrc (reg : FormalRV.QParamPPM.CReg) (idx : IdxExpr) (sel : CSel)
+  /-- `transversal G F[e1] F[e2]` (two blocks of one code, control first) or `transversal G F[e]`:
+  the physical layer of `G` on the blocks' corresponding qubits, a logical gate on every logical of
+  the blocks at once (docs/design/TRANSVERSAL_GATES.md). A unitary: it writes and reads no record.
+  A block is a factor naming its family and patch (logical 0, kind Z, printed `F[e]`), so a
+  `LogicalAncilla` block keeps the depth it was bound at and relocates as every other use. -/
+  | transversal (gate : String) (blocks : LTarget)
   deriving DecidableEq, Repr
 
 inductive Prog where
@@ -240,6 +246,15 @@ structure CodePhase where
   hi : Nat
   deriving DecidableEq, Repr
 
+/-- A declared transversal gate of one block (docs/design/TRANSVERSAL_GATES.md): physical ops on
+the block's qubits, in order, then an optional relabelling (the qubit at `q` is afterwards the qubit
+at `relabel[q]`). Carried as declared; the OCaml `Sysc_transversal` certifies it before any use. -/
+structure CodeGate where
+  name : String
+  ops : List (String × List Nat)
+  relabel : Option (List Nat)
+  deriving DecidableEq, Repr
+
 structure CodeBlock where
   name : String
   n : Nat
@@ -251,6 +266,8 @@ structure CodeBlock where
   /-- The declared check phases, in order. `[]` is the single phase every block had before
   phases existed: every check, every round. -/
   phases : List CodePhase := []
+  /-- The declared single-block transversal gates (`gate` rows); `[]` prints as before. -/
+  gates : List CodeGate := []
   deriving DecidableEq, Repr
 
 structure File where

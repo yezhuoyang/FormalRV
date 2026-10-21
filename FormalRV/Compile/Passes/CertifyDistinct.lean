@@ -72,6 +72,7 @@ theorem stmtB_mono (hl : ∀ t, lb₁ t = true → lb₂ t = true)
   | .measLogical _ _, h => hl _ h
   | .ppmRot _, h => hl _ h
   | .storeSrc _ _ _, _ => rfl
+  | .transversal _ _, _ => rfl
 
 theorem qokBody_mono (hl : ∀ t, lb₁ t = true → lb₂ t = true)
     (hd : ∀ d b, db₁ d b = true → db₂ d b = true)

@@ -1,9 +1,18 @@
-(* Normalize existing non-affine MGen placements by capture-avoiding source
-   inlining. No syntax extension, change to production progc, or claim of a
-   Lean compiler certificate. Affine-only files are returned unchanged.
-   Table placements and recursive mapped closures are refused explicitly.
-   Production callers must first use Progc.elaborate to resolve reversed
-   declarations and gadget-local record bases. *)
+(* Normalize existing non-affine MGen placements by source inlining. No syntax
+   extension and no change to production progc. Affine-only files are returned
+   unchanged. Table placements and recursive mapped closures are refused
+   explicitly. Production callers must first use Progc.elaborate to
+   resolve reversed declarations and gadget-local record bases.
+
+   ★ The normalization keeps every binder's name and substitutes, exactly as the
+   Lean elaborator's own `Circ.substE` and `Circ.place` do on a call-free body
+   (formals to the actual expressions, wires through the composed placement, a
+   loop or parity binder shadowing the formals it rebinds).  A binder of an
+   inlined body that an actual expression or the placement mentions would capture
+   it; that binder alone is renamed to a fresh `mapLocal` name (Pinnacle2026), and
+   every other keeps its name.  The Lean mirror `FormalRV/Descent/Passes/MapInline*`
+   refuses a capture instead, so a unit pinned there (Jacinto2026, which has none)
+   is exactly the mirror's output and certified by its soundness theorem. *)
 open Gexpr
 open Prog
 
@@ -26,11 +35,67 @@ let rec needed = function
 
 type report = { inlined_calls : int; visited_nodes : int }
 
+(* Circ.instantiate evaluates a callee's unpassed scalar reads in the caller's
+   loop environment. Alpha-renaming a caller binder, or substituting an inlined
+   body beneath caller formals, must not silently change those reads. Check the
+   entire file: even a retained affine call can be affected by alpha-renaming.
+   This is conservative admission, not a new source-scope semantics. *)
+let check_ambient_capture (file : prog_file) =
+  let module Names = Qppm_call_scope.Names in
+  let direct (d : gadget_decl) =
+    let vars=ref [] and arrays=ref [] in
+    let expr bound e=Prog_check.fv bound e vars arrays in
+    let pred bound p=List.iter (expr bound) (Prog_check.pred_exprs p) in
+    let rec walk bound = function
+      | CSkip -> ()
+      | CX_ q | CH q -> expr bound q
+      | CCXg(a,b) | CRz(a,b) | CMeasure(a,b) -> expr bound a;expr bound b
+      | CCCX(a,b,c) -> List.iter (expr bound) [a;b;c]
+      | CSeq(a,b) -> walk bound a;walk bound b
+      | CIte(p,a,b) -> pred bound p;walk bound a;walk bound b
+      | CCtrl(q,b) | CEmbed(q,b) | CCif(q,b) -> expr bound q;walk bound b
+      | CCifPar(v,n,s,p,b) -> expr bound n;expr (v::bound) s;
+          pred (v::bound) p;walk bound b
+      | CForRange(v,l,h,b) | CForRangeH(v,l,h,b) ->
+          expr bound l;expr bound h;walk (v::bound) b
+      | CForRangeDown(v,h,b) -> expr bound h;walk (v::bound) b
+      | CCall(_,args,m) -> List.iter (expr bound) args;
+          List.iter (expr (idx_var::bound)) (Prog_check.map_exprs m) in
+    walk d.dparams d.dbody;
+    Names.of_list !vars in
+  let rows=List.map(fun d -> d.dname,
+    (direct d,List.map fst (Prog_check.call_arg_sites d.dbody))) file.fgadgets in
+  let rec reachable seen = function
+    | [] -> Names.empty
+    | name::rest when Names.mem name seen -> reachable seen rest
+    | name::rest ->
+        let own,calls=match List.assoc_opt name rows with Some row->row
+          | None->refuse ("unknown callee in scalar-scope check: "^name) in
+        Names.union own (reachable (Names.add name seen) (calls@rest)) in
+  let implicit=List.map(fun (name,_) -> name,reachable Names.empty [name]) rows in
+  let rec check caller locals = function
+    | CCall(name,_,_) ->
+        let reads=match List.assoc_opt name implicit with Some x->x
+          | None->refuse ("unknown callee in scalar-scope check: "^name) in
+        (match Names.choose_opt (Names.inter locals reads) with
+         | None -> ()
+         | Some scalar -> refuse (Printf.sprintf
+             "caller %s binds %s, read implicitly by callee %s; pass it explicitly or remove the shadow before normalization"
+             caller scalar name))
+    | CSeq(a,b) | CIte(_,a,b) -> check caller locals a;check caller locals b
+    | CForRange(v,_,_,b) | CForRangeH(v,_,_,b) | CForRangeDown(v,_,b) ->
+        check caller (Names.add v locals) b
+    | CCif(_,b) | CCifPar(_,_,_,_,b) | CCtrl(_,b) | CEmbed(_,b) -> check caller locals b
+    | _ -> () in
+  List.iter(fun d->check d.dname (Names.of_list d.dparams) d.dbody) file.fgadgets;
+  List.iter(fun p->check p.pname Names.empty p.pbody) file.fprograms
+
 let apply ?(node_limit=200000) (file : prog_file) =
   if not (List.exists (fun g -> needed g.dbody) file.fgadgets ||
           List.exists (fun p -> needed p.pbody) file.fprograms) then
     file, {inlined_calls=0;visited_nodes=0}
   else begin
+    check_ambient_capture file;
     (* All names, including sum binders, are reserved before generating any.
        A fresh binder can never capture a caller expression or a frozen map. *)
     let used = Hashtbl.create 128 in
@@ -63,30 +128,33 @@ let apply ?(node_limit=200000) (file : prog_file) =
     List.iter (fun g -> add g.dname;List.iter add g.dparams;
       names_e g.dwidth;names_e g.dcwidth;names g.dbody) file.fgadgets;
     List.iter (fun p -> names_e p.pqubits;names_e p.precords;names p.pbody) file.fprograms;
+    (* Fresh names are drawn only for `sum` binders inside substituted expressions, left
+       to right (explicit [let]s below); a program body's binders keep their names. *)
     let cursor=ref 0 in
     let rec fresh () =
       let v="mapLocal" ^ string_of_int !cursor in incr cursor;
       if Hashtbl.mem used v then fresh () else (add v;v) in
     (* Reuse source substitution after freshening expression binders. *)
     let rec alpha_sum = function
-      | Sum(v,n,b) -> let w=fresh () in
-          Sum(w,alpha_sum n,alpha_sum (subst_e [v,Var w] b))
-      | Add(a,b) -> Add(alpha_sum a,alpha_sum b)
-      | Sub(a,b) -> Sub(alpha_sum a,alpha_sum b)
-      | Mul(a,b) -> Mul(alpha_sum a,alpha_sum b)
-      | Div(a,b) -> Div(alpha_sum a,alpha_sum b)
-      | Mod(a,b) -> Mod(alpha_sum a,alpha_sum b)
-      | Pow(a,b) -> Pow(alpha_sum a,alpha_sum b)
+      | Sum(v,n,b) -> let w=fresh () in let n=alpha_sum n in
+          Sum(w,n,alpha_sum (subst_e [v,Var w] b))
+      | Add(a,b) -> let a=alpha_sum a in Add(a,alpha_sum b)
+      | Sub(a,b) -> let a=alpha_sum a in Sub(a,alpha_sum b)
+      | Mul(a,b) -> let a=alpha_sum a in Mul(a,alpha_sum b)
+      | Div(a,b) -> let a=alpha_sum a in Div(a,alpha_sum b)
+      | Mod(a,b) -> let a=alpha_sum a in Mod(a,alpha_sum b)
+      | Pow(a,b) -> let a=alpha_sum a in Pow(a,alpha_sum b)
       | Arr(n,e) -> Arr(n,alpha_sum e)
       | TableMax _ -> refuse "tableMax has no source substitution image"
-      | IfLt(a,b,c,d) -> IfLt(alpha_sum a,alpha_sum b,alpha_sum c,alpha_sum d)
-      | RecBand(a,b,c) -> RecBand(alpha_sum a,alpha_sum b,alpha_sum c)
+      | IfLt(a,b,c,d) -> let a=alpha_sum a in let b=alpha_sum b in let c=alpha_sum c in
+          IfLt(a,b,c,alpha_sum d)
+      | RecBand(a,b,c) -> let a=alpha_sum a in let b=alpha_sum b in RecBand(a,b,alpha_sum c)
       | e -> e in
     let expr aliases e = subst_e aliases (alpha_sum e) in
     let pred aliases = function
       | PIsZero e -> PIsZero(expr aliases e)
       | PNonzero e -> PNonzero(expr aliases e)
-      | PTestBit(a,b) -> PTestBit(expr aliases a,expr aliases b) in
+      | PTestBit(a,b) -> let a=expr aliases a in PTestBit(a,expr aliases b) in
     let calls=ref 0 and nodes=ref 0 in
     let rec walk stack aliases placement body =
       incr nodes;
@@ -96,32 +164,40 @@ let apply ?(node_limit=200000) (file : prog_file) =
         | Some m -> subst_e [idx_var,q] m in
       let q x = mapped (e x) in
       let go = walk stack aliases placement in
-      let bind v = let w=fresh () in w,(v,Var w)::List.remove_assoc v aliases in
+      (* A binder shadows the formal it rebinds; an actual expression or the placement that
+         mentions it would be captured, so it alone is renamed, its body reading the fresh name. *)
+      let bind v =
+        let a=List.remove_assoc v aliases in
+        if List.exists (fun (_,x) -> mentions_e v x) a ||
+           (match placement with Some m -> mentions_e v m | None -> false)
+        then let w=fresh () in w,(v,Var w)::a
+        else v,a in
       match body with
       | CSkip -> CSkip
       | CX_ x -> CX_(q x)
       | CH x -> CH(q x)
-      | CCXg(a,b) -> CCXg(q a,q b)
-      | CCCX(a,b,c) -> CCCX(q a,q b,q c)
-      | CRz(x,k) -> CRz(q x,e k)
-      | CMeasure(x,r) -> CMeasure(q x,e r)
-      | CCtrl(x,b) -> CCtrl(q x,go b)
-      | CSeq(a,b) -> CSeq(go a,go b)
-      | CCif(r,b) -> CCif(e r,go b)
+      | CCXg(a,b) -> let a=q a in CCXg(a,q b)
+      | CCCX(a,b,c) -> let a=q a in let b=q b in CCCX(a,b,q c)
+      | CRz(x,k) -> let x=q x in CRz(x,e k)
+      | CMeasure(x,r) -> let x=q x in CMeasure(x,e r)
+      | CCtrl(x,b) -> let x=q x in CCtrl(x,go b)
+      | CSeq(a,b) -> let a=go a in CSeq(a,go b)
+      | CCif(r,b) -> let r=e r in CCif(r,go b)
       | CCifPar(v,n,s,p,b) ->
           let w,a=bind v in
-          (* The parity binder scopes the selector/mask, not the guarded body. *)
-          CCifPar(w,e n,expr a s,pred a p,go b)
-      | CForRange(v,l,h,b) -> let w,a=bind v in
-          CForRange(w,e l,e h,walk stack a placement b)
-      | CForRangeH(v,l,h,b) -> let w,a=bind v in
-          CForRangeH(w,e l,e h,walk stack a placement b)
-      | CForRangeDown(v,h,b) -> let w,a=bind v in
-          CForRangeDown(w,e h,walk stack a placement b)
-      | CIte(p,a,b) -> CIte(pred aliases p,go a,go b)
+          (* The parity binder scopes the selector, the mask and the body, as in `Circ.substE`. *)
+          let n=e n in let s=expr a s in let p=pred a p in
+          CCifPar(w,n,s,p,walk stack a placement b)
+      | CForRange(v,l,h,b) -> let w,a=bind v in let l=e l in let h=e h in
+          CForRange(w,l,h,walk stack a placement b)
+      | CForRangeH(v,l,h,b) -> let w,a=bind v in let l=e l in let h=e h in
+          CForRangeH(w,l,h,walk stack a placement b)
+      | CForRangeDown(v,h,b) -> let w,a=bind v in let h=e h in
+          CForRangeDown(w,h,walk stack a placement b)
+      | CIte(p,a,b) -> let p=pred aliases p in let a=go a in CIte(p,a,go b)
       | CEmbed(off,b) ->
           (match placement with
-           | None -> CEmbed(e off,go b)
+           | None -> let off=e off in CEmbed(off,go b)
            | Some _ -> walk stack aliases (Some(mapped(Add(e off,Var idx_var)))) b)
       | CCall(name,args,m) ->
           let actuals=List.map e args in
@@ -136,9 +212,8 @@ let apply ?(node_limit=200000) (file : prog_file) =
             if List.length g.dparams<>List.length actuals then refuse ("arity at " ^ name);
             let local=match m with MGen x -> x | _ -> assert false in
             let composed=mapped local in
-            (* Callees have lexical scope: caller locals occur only in the
-               already-substituted actuals and frozen placement. Carrying the
-               caller aliases here would capture a callee's free globals. *)
+            (* Admission above rules out implicit callee reads of caller
+               binders/formals. Only explicit actuals cross this boundary. *)
             let aliases=List.combine g.dparams actuals in
             incr calls;
             walk (name::stack) aliases (Some composed) g.dbody

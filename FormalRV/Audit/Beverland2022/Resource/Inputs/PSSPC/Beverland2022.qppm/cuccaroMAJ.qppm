@@ -1,0 +1,69 @@
+gadget cuccaroMAJ(a, b, cin):
+  frame Z q[cin]
+  frame X q[a] X q[b] X q[cin]
+  psspcExternalT3(a, cin) @ id()
+  psspcExternalT3(b, cin) @ id()
+  psspcExternalT4(a, b, cin) @ id()
+  psspcExternalT1(a, b) @ id()
+  psspcExternalT5(a, b, cin) @ id()
+  psspcExternalT6(a, b, cin) @ id()
+  psspcExternalT7(a, b, cin) @ id()
+  prepare |Y+> -> anc[0+0]
+  measure Z q[cin] X q[b] Z anc[0+0] -> m[0]
+  measure X anc[0+0] -> m[1]
+  when m[0]:
+    frame Z q[cin] X q[b]
+  when m[1]:
+    frame Z q[cin] X q[b]
+  prepare |Y+> -> anc[0+1]
+  measure X q[b] Z anc[0+1] -> m[2]
+  measure X anc[0+1] -> m[3]
+  when m[2]:
+    frame X q[b]
+  when m[3]:
+    frame X q[b]
+  frame X q[b]
+  prepare |Y+> -> anc[0+2]
+  measure Z q[cin] X q[a] Z anc[0+2] -> m[4]
+  measure X anc[0+2] -> m[5]
+  when m[4]:
+    frame Z q[cin] X q[a]
+  when m[5]:
+    frame Z q[cin] X q[a]
+  prepare |Y+> -> anc[0+3]
+  measure X q[a] Z anc[0+3] -> m[6]
+  measure X anc[0+3] -> m[7]
+  when m[6]:
+    frame X q[a]
+  when m[7]:
+    frame X q[a]
+  frame X q[a]
+  prepare |Y+> -> anc[0+4]
+  measure Z q[cin] Z anc[0+4] -> m[8]
+  measure X anc[0+4] -> m[9]
+  when m[8]:
+    frame Z q[cin]
+  when m[9]:
+    frame Z q[cin]
+  prepare |Y+> -> anc[0+5]
+  measure X q[cin] Z anc[0+5] -> m[10]
+  measure X anc[0+5] -> m[11]
+  when m[10]:
+    frame X q[cin]
+  when m[11]:
+    frame X q[cin]
+  prepare |Y+> -> anc[0+27]
+  measure X q[cin] Z anc[0+27] -> m[46]
+  measure X anc[0+27] -> m[47]
+  when m[46]:
+    frame X q[cin]
+  when m[47]:
+    frame X q[cin]
+  prepare |Y+> -> anc[0+28]
+  measure Z q[cin] Z anc[0+28] -> m[48]
+  measure X anc[0+28] -> m[49]
+  when m[48]:
+    frame Z q[cin]
+  when m[49]:
+    frame Z q[cin]
+

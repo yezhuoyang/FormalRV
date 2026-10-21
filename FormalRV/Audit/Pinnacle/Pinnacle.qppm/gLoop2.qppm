@@ -1,4 +1,4 @@
 gadget gLoop2(D, cl, modulus, dlogBase, cb):
-  for 0 <= mapLocal13 < D-cl:
-    gLoop2Step(D-1-mapLocal13, cl, modulus, dlogBase, cb+mapLocal13·(2·D-2-mapLocal13)) @ id()
+  for 0 <= u < D-cl:
+    gLoop2Step(D-(u+1), cl, modulus, dlogBase, cb+u·(2·D-(u+2))) @ id()
 

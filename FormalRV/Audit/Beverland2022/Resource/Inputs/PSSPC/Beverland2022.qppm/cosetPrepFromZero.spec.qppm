@@ -1,0 +1,15 @@
+spec cosetPrepFromZero:
+  ∀α .
+  requires  0 < cm  ∧  cm ≤ bits  ∧  k < N  ∧  N%2 = 1
+  ∧  N*Ninv%2^bits = 1  ∧  Ninv < 2^bits  ∧  N < 2^bits
+  ∧  regBase + bits ≤ accBase  ∧  accBase + bits ≤ addBase
+  ∧  addBase + bits + 1 ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z)
+  * |prepZeroWord(bits, regBase, accBase, addBase, z)⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . (Σ j < 2^cm .
+  (α(z) * (1/sqrt(2^cm)))
+  * |setReg(prepZeroWord(bits, regBase, accBase, addBase, z), regBase, bits,
+  k + j*N)⟩_q[0, dim)) }}
+  outcomes  none
+  resource   { meas: cm·6+(cm·(bits·6+(bits·172+bits·172+bits·6))+(bits·6+(bits·6+bits·6)+bits·(bits·6+(bits·172+bits·172+bits·6)))+(bits·172+bits·172)), frame: cm·6+(cm·(bits·8+(bits·180+bits·180+bits·8))+(bits·8+(bits·8+bits·8)+bits·(bits·8+(bits·180+bits·180+bits·8)))+(bits+(bits·180+bits·180+bits))), magicT: cm·(bits·14+bits·14)+bits·(bits·14+bits·14)+(bits·14+bits·14), synthEps: 0 }
+

@@ -97,6 +97,10 @@ import FormalRV.Core.Symbolic.EvalSimpCore
 import FormalRV.Core.Symbolic.EvalSimpEnv
 import FormalRV.Core.Symbolic.EvalSimpEnvSet
 import FormalRV.Core.Symbolic.TacticPins
+
+-- Wire permutations (2026-10-20): the basis permutation of a wire permutation conjugates the
+-- padded gates, and renaming a program's wires conjugates its channel, measured wires included.
+import FormalRV.QParam.RenameSemantics
 import FormalRV.QParamPPM.CanonExprs
 import FormalRV.QParamSpec.Basis.SExprNatPins
 import FormalRV.QParamQEC.OfGExprPins
@@ -614,3 +618,5 @@ import FormalRV.Compile.Passes.LayoutSoundFanM
 import FormalRV.Resource.Runtime.LongestPath
 import FormalRV.Resource.Runtime.Regressions
 import FormalRV.Resource.Runtime.WrittenSpec
+
+import FormalRV.Shor.JonesToffoli

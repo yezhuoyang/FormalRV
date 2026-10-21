@@ -2,6 +2,7 @@ spec program:
   requires bits = 2048 ∧ g = 7 ∧ wExp = 5 ∧ wMul = 5
   ∧ 0 < cm ∧ cm < bits ∧ W = bits
   ∧ 0 < nA ∧ 0 < ehL ∧ ehL ≤ nA
+  ∧ 2^(nA - ehL) ≤ (N - 1)//2
   ∧ numMults = ceilDiv(nA + ehL, wExp)
   ∧ numWinMul = ceilDiv(bits + cm, wMul)
   ∧ numWin = numMults ∧ tSize = 2^(wExp + wMul)
@@ -17,7 +18,7 @@ spec program:
   ∧ addBase + bits + cm + 1 ≤ addrZone
   ∧ addrZone + zoneStride(wExp, wMul) ≤ expWire
   ∧ expWire + wExp ≤ ctrl
-  ∧ N%2 = 1 ∧ N < 2^bits ∧ N*Ninv%2^(bits + cm) = 1
+  ∧ N%2 = 1 ∧ N < 2^bits ∧ N*Ninv%2^(bits + cm) = 1 ∧ Ninv < 2^(bits + cm)
   ∧ 1 < g ∧ g < N ∧ g*gInv%N = 1
   ∧ (∀ m < numMults . ∀ pass < 2 . ∀ k < numWinMul . ∀ a < tSize .
   T[((2*m + pass)*numWinMul + k)*tSize + a]

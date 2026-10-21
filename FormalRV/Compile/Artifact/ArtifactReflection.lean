@@ -30,6 +30,7 @@ deriving instance Lean.ToExpr for FormalRV.QParamQEC.Syntax.Totals
 deriving instance Lean.ToExpr for FormalRV.QParamQEC.Syntax.Gadget
 deriving instance Lean.ToExpr for FormalRV.QParamQEC.Syntax.CodeOper
 deriving instance Lean.ToExpr for FormalRV.QParamQEC.Syntax.CodePhase
+deriving instance Lean.ToExpr for FormalRV.QParamQEC.Syntax.CodeGate
 deriving instance Lean.ToExpr for FormalRV.QParamQEC.Syntax.CodeBlock
 deriving instance Lean.ToExpr for FormalRV.QParamQEC.Syntax.File
 

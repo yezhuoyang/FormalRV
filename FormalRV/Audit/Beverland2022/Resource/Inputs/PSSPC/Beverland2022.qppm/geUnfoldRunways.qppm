@@ -1,0 +1,4 @@
+gadget geUnfoldRunways(bits, gSep, pieceLen, R, outBase):
+  for (bits+gSep-1)/gSep-1 > p >= 0:
+    geUnfoldOne(pieceLen-gSep, R+p·pieceLen+gSep, R+(p+1)·pieceLen, R+((bits+gSep-1)/gSep)·pieceLen+p, outBase) @ id()
+

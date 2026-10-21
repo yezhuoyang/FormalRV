@@ -1,0 +1,11 @@
+gadget jcUnaryDeinit[q: max(aB + lowBits, uB + 2^lowBits), c: cb + 2^lowBits - 1](lowBits, aB, uB, cb):
+  for 0 ≤ jj < lowBits:
+    for 0 ≤ p < 2^(lowBits - 1 - jj):
+      CX(uB + p + 2^(lowBits - 1 - jj), uB + p)
+      H(uB + p + 2^(lowBits - 1 - jj))
+      measure uB + p + 2^(lowBits - 1 - jj) ↦ c[cb + (2^jj - 1)*2^(lowBits - jj) + p]
+      when c[cb + (2^jj - 1)*2^(lowBits - jj) + p]:
+        CZ(aB + lowBits - 1 - jj, uB + p)
+        X(uB + p + 2^(lowBits - 1 - jj))
+  X(uB)
+

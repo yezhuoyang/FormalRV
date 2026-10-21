@@ -504,6 +504,15 @@ type stmt =
       ; ranc : band           (* the ancilla band it declares *)
       ; rbits : band          (* the classical synthesis band it declares *)
       ; rrounds : idx }       (* ★ FROM THE CODE: rounds = d *)
+  (** `transversal G F[e1] F[e2]` (two blocks of one code, G = CX: control then target) or
+      `transversal G F[e]` (one block): the physical layer of G on the blocks' corresponding
+      qubits, a logical gate on every logical of the blocks at once
+      (docs/design/TRANSVERSAL_GATES.md).  A unitary: it writes and reads no record.  Admitted
+      only for a code whose transversal action is certified (`Sysc_transversal`).  A block is a
+      factor that names its family and patch only ([block_factor]: logical 0, kind Z, printed
+      `F[e]`): a `LogicalAncilla` block carries the loop depth it was bound at, so `shift_lanc`
+      moves it with its own `alloc`, as every other use of the block. *)
+  | Transversal of { tgate : string; tblocks : ltarget }
 
 (* ── §3. The program: symbolic structure and runtime guards. ─────────────── *)
 
@@ -512,6 +521,11 @@ type stmt =
     lowering. Its PPM measurements, records, resource widths, and frames may differ
     from the forward body, so no lookup may strip the marker or fall back to [g].
     Only display formatting translates that internal name to [uncompute g]. *)
+(* The factor a transversal statement uses for a whole block: family and patch, logical 0, kind Z.
+   [depth] is the loop depth the block was bound at (`bound_depth`; 0 for a data block). *)
+let block_factor ?(depth = 0) (fam : string) (patch : idx) : lfactor =
+  { lfam = fam; patch; logical = Lit 0; lkind = Qppm_ast.Z; bound_depth = depth; lsel = None }
+
 let rev_prefix = Prog.rev_prefix
 let is_reversed = Prog.is_reversed
 
@@ -916,6 +930,7 @@ let rec shift_lanc (base : idx) (above : int) (p : prog) : prog =
     | CondFrame (l, tg) -> CondFrame (l, t tg)
     | MeasLogical (x, bd) -> MeasLogical (f x, bd)
     | PpmRot r -> PpmRot { r with raxis = t r.raxis }
+    | Transversal x -> Transversal { x with tblocks = t x.tblocks }
     | x -> x
   in
   match p with

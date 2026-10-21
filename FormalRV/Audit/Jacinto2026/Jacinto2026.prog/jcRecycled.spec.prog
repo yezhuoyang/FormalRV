@@ -1,0 +1,4 @@
+spec jcRecycled:
+  requires 0 < nA ∧ 0 < ehL ∧ ehL ≤ nA ∧ 0 < wExp ∧ 2 < cm
+           ∧ numFullExp*wExp < nA + ehL ∧ nA + ehL ≤ (numFullExp + 1)*wExp
+

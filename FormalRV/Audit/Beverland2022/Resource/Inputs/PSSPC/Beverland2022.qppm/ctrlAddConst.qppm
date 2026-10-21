@@ -1,0 +1,5 @@
+gadget ctrlAddConst(bits, cst, ctrlIdx, accBase, addBase):
+  cPrepMasked(ctrlIdx, addBase, cst, bits) @ id()
+  relocAdder(bits, accBase, addBase) @ id()
+  cPrepMasked(ctrlIdx, addBase, cst, bits) @ id()
+

@@ -1,0 +1,15 @@
+gadget jcCarryTail[q: max(yB + nL, cB + nL - 1), c: cb + nL - nn - 1](nn, nL, yB, cB, cb):
+  for nn ≤ i < nL - 1:
+    CX(cB + i - 1, yB + i)
+    CCX(cB + i - 1, yB + i, cB + i)
+    CX(cB + i - 1, cB + i)
+  CX(cB + nL - 2, yB + nL - 1)
+  for 0 ≤ k < nL - 1 - nn:
+    CX(cB + nL - 3 - k, cB + nL - 2 - k)
+    H(cB + nL - 2 - k)
+    measure cB + nL - 2 - k ↦ c[cb + k]
+    when c[cb + k]:
+      CZ(cB + nL - 3 - k, yB + nL - 2 - k)
+      X(cB + nL - 2 - k)
+
+

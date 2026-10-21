@@ -224,11 +224,12 @@ theorem physT_injOn (T : Nat → Nat) {P G L cm N wE W nW tSize n : Nat} (hL : L
 /-! ### The vector error -/
 
 /-- ★★ the actual runway family after the modular exponentiation and the ideal coset family are
-normalised and at most `2·(2·nM·(P·nW + 2)) / 2^cm` apart in squared norm -/
-theorem rw_vector_error (T : Nat → Nat)
-    {dim P G L cm N g gInv wE W nA nE nM nW tSize n pb wb xw ctrl : Nat}
+normalised and at most `2·(2·nM·(P·nW + J0 + 1)) / 2^cm` apart in squared norm, when the coset
+indices start at `J0` and `J0` copies of `N` exceed every runway weight -/
+theorem rw_vector_errorJ (T : Nat → Nat)
+    {dim P G L cm N g gInv wE W nA nE nM nW tSize n pb wb xw ctrl J0 : Nat}
     (hL : L = G + cm) (hP : 0 < P) (hG : 0 < G) (hGL : G < L) (hL2 : L < 2 * G) (hN : 1 < N)
-    (hcap : N ≤ 2 ^ (P * G)) (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ N)
+    (hcap : N ≤ 2 ^ (P * G)) (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ J0 * N)
     (hInv : g * gInv % N = 1 % N) (hcover : vwWidthN P G L ≤ nW * W)
     (hT : ∀ m < nM, ∀ pass < 2, ∀ k < nW, ∀ a < 2 ^ (wE + W),
       T (((2 * m + pass) * nW + k) * tSize + a) = tableRwN P N g gInv wE W G L nA nE m pass k a)
@@ -239,7 +240,7 @@ theorem rw_vector_error (T : Nat → Nat)
     let idl := ∑ x ∈ ixSet (P * cm) n,
       c • word dim (rtwN pb wb xw n ctrl (P * L) (idealT G cm P N (rresN N g gInv wE nA nE) nM x))
     (∑ i, Complex.normSq (act i 0 - idl i 0)) ≤
-        2 * (((2 * nM * (P * nW + 2) : Nat) : ℝ) / (2 : ℝ) ^ cm) ∧
+        2 * (((2 * nM * (P * nW + J0 + 1) : Nat) : ℝ) / (2 : ℝ) ^ cm) ∧
       (∑ i, Complex.normSq (act i 0)) = 1 ∧ (∑ i, Complex.normSq (idl i 0)) = 1 := by
   intro act idl
   have hN0 : 0 < N := by omega
@@ -253,14 +254,14 @@ theorem rw_vector_error (T : Nat → Nat)
   -- the support bound
   have hfacts := fun (k : Nat) (hk : k < nM) (e : Nat) ↦
     table_facts (T := T) (nA := nA) hP hG hGL hL2 hcover hN0 hInv hT hk e
-  have hsupp := support_symmDiff T r (fun k e ↦ factorSN N g gInv wE nA nE k (eWin wE e k))
+  have hsupp := support_symmDiffJ (J0 := J0) T r (fun k e ↦ factorSN N g gInv wE nA nE k (eWin wE e k))
     (fun k e ↦ factorSN N gInv g wE nA nE k (eWin wE e k)) (n := n) hL hP hG hcap hwrap hr
     (fun e ↦ by simp only [hrd, rresN, Finset.range_zero, Finset.prod_empty, Nat.mod_eq_of_lt hN])
     (fun k e _ ↦ rres_succ N g gInv wE nA nE k e)
     (fun k e _ ↦ factorS_inverse N g gInv wE nA nE k (eWin wE e k) hInv)
     (fun k e hk ↦ (hfacts k hk e).1) (fun k e hk ↦ (hfacts k hk e).2.1)
     (fun k e hk ↦ (hfacts k hk e).2.2.1) (fun k e hk ↦ (hfacts k hk e).2.2.2)
-  have hbad := badSet_card P cm nW n hP
+  have hbad := badSet_cardJ J0 P cm nW n hP
   -- the words' basis indices
   set ix : Nat × Nat × Nat → Fin (2 ^ dim) := fun t ↦ idxOf dim (rtwN pb wb xw n ctrl (P * L) t)
     with hix
@@ -315,28 +316,52 @@ theorem rw_vector_error (T : Nat → Nat)
   rw [hc]
   have hK' : ((((S.image (physT T P G L cm N wE W nW tSize nM)) ∆
       (S.image (idealT G cm P N r nM))).card : Nat) : ℝ) ≤
-      ((nM * (2 * (2 * ((P * nW + 1) * 2 ^ ((P - 1) * cm)) * 2 ^ (P * cm) * 2 ^ n)) : Nat) : ℝ) :=
+      ((nM * (2 * (2 * ((P * nW + J0) * 2 ^ ((P - 1) * cm)) * 2 ^ (P * cm) * 2 ^ n)) : Nat) : ℝ) :=
           by
     exact_mod_cast hK
   have hpos : (0 : ℝ) < ((2 ^ (P * cm) * 2 ^ (P * cm) * 2 ^ n : Nat) : ℝ) := by positivity
   calc (((S.image (physT T P G L cm N wE W nW tSize nM)) ∆
         (S.image (idealT G cm P N r nM))).card : ℝ) *
         (1 / ((2 ^ (P * cm) * 2 ^ (P * cm) * 2 ^ n : Nat) : ℝ))
-      ≤ ((nM * (2 * (2 * ((P * nW + 1) * 2 ^ ((P - 1) * cm)) * 2 ^ (P * cm) * 2 ^ n)) : Nat) : ℝ) *
+      ≤ ((nM * (2 * (2 * ((P * nW + J0) * 2 ^ ((P - 1) * cm)) * 2 ^ (P * cm) * 2 ^ n)) : Nat) : ℝ) *
           (1 / ((2 ^ (P * cm) * 2 ^ (P * cm) * 2 ^ n : Nat) : ℝ)) :=
         mul_le_mul_of_nonneg_right hK' (by positivity)
-    _ = 4 * nM * (P * nW + 1) / (2 : ℝ) ^ cm := by
+    _ = 4 * nM * (P * nW + J0) / (2 : ℝ) ^ cm := by
         rw [hpow]
         push_cast
         field_simp
         ring
-    _ ≤ 2 * (((2 * nM * (P * nW + 2) : Nat) : ℝ) / (2 : ℝ) ^ cm) := by
+    _ ≤ 2 * (((2 * nM * (P * nW + J0 + 1) : Nat) : ℝ) / (2 : ℝ) ^ cm) := by
         push_cast
         rw [mul_div_assoc']
         apply div_le_div_of_nonneg_right _ (by positivity)
-        nlinarith [Nat.cast_nonneg (α := ℝ) nM, Nat.cast_nonneg (α := ℝ) (P * nW)]
+        nlinarith [Nat.cast_nonneg (α := ℝ) nM, Nat.cast_nonneg (α := ℝ) (P * nW),
+          Nat.cast_nonneg (α := ℝ) J0]
+
+/-- ★★ the actual runway family after the modular exponentiation and the ideal coset family are
+normalised and at most `2·(2·nM·(P·nW + 2)) / 2^cm` apart in squared norm: `rw_vector_errorJ` at
+`J0 = 1` -/
+theorem rw_vector_error (T : Nat → Nat)
+    {dim P G L cm N g gInv wE W nA nE nM nW tSize n pb wb xw ctrl : Nat}
+    (hL : L = G + cm) (hP : 0 < P) (hG : 0 < G) (hGL : G < L) (hL2 : L < 2 * G) (hN : 1 < N)
+    (hcap : N ≤ 2 ^ (P * G)) (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ N)
+    (hInv : g * gInv % N = 1 % N) (hcover : vwWidthN P G L ≤ nW * W)
+    (hT : ∀ m < nM, ∀ pass < 2, ∀ k < nW, ∀ a < 2 ^ (wE + W),
+      T (((2 * m + pass) * nW + k) * tSize + a) = tableRwN P N g gInv wE W G L nA nE m pass k a)
+    (hpw : pb + P * L ≤ wb) (hwx : wb + P * L ≤ xw) (hxc : xw + n ≤ ctrl) (hcd : ctrl < dim)
+    (c : ℂ) (hc : Complex.normSq c = 1 / ((2 ^ (P * cm) * 2 ^ (P * cm) * 2 ^ n : Nat) : ℝ)) :
+    let act := ∑ x ∈ ixSet (P * cm) n,
+      c • word dim (rtwN pb wb xw n ctrl (P * L) (physT T P G L cm N wE W nW tSize nM x))
+    let idl := ∑ x ∈ ixSet (P * cm) n,
+      c • word dim (rtwN pb wb xw n ctrl (P * L) (idealT G cm P N (rresN N g gInv wE nA nE) nM x))
+    (∑ i, Complex.normSq (act i 0 - idl i 0)) ≤
+        2 * (((2 * nM * (P * nW + 2) : Nat) : ℝ) / (2 : ℝ) ^ cm) ∧
+      (∑ i, Complex.normSq (act i 0)) = 1 ∧ (∑ i, Complex.normSq (idl i 0)) = 1 :=
+  rw_vector_errorJ (J0 := 1) T hL hP hG hGL hL2 hN hcap (by rwa [Nat.one_mul]) hInv hcover hT hpw hwx
+    hxc hcd c hc
 
 end GERunway
 
 #verify_clean GERunway.table_facts
+#verify_clean GERunway.rw_vector_errorJ
 #verify_clean GERunway.rw_vector_error

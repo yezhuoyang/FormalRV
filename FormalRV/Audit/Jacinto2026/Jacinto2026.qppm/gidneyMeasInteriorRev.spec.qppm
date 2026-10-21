@@ -1,0 +1,4 @@
+spec gidneyMeasInteriorRev:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyMeasInteriorRev(i, cb) + pT * NT_gidneyMeasInteriorRev(i, cb) + pI * N_I)
+  resource   { meas: 27, frame: 36, magicT: 0, synthEps: 0 }
+

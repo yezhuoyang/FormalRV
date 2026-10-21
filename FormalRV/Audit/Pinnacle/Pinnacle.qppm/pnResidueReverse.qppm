@@ -1,10 +1,10 @@
 gadget pnResidueReverse(prime, forward, cb):
   pnReverseRounds(prime, forward, cb) @ id()
-  mxDescending(ell, pnR, 1, cb+((2·W3a)·W3b)·pnStep) @ id()
-  cxCascade(2·w3, 1, pnD, 1, pnB+ell+1) @ id()
-  pnPhase(2·w3, pnB+ell+1, pnA) @ id()
-  pnVentApply(2·w3, ell, pnA, prime·primeStride+pnT3Initial, cb+((2·W3a)·W3b+1)·pnStep-(cb+((2·W3a)·W3b+1)·pnStep-(cb+((2·W3a)·W3b)·pnStep))) @ id()
-  powerProductRelease((2·w3)/2, pnB+ell+1, pnA, cb+((2·W3a)·W3b+1)·pnStep) @ id()
-  powerProductRelease(2·w3-(2·w3)/2, pnB+ell+1+(2·w3)/2, pnA+2^((2·w3)/2), cb+((2·W3a)·W3b+1)·pnStep+2^((2·w3)/2)-(2·w3)/2-1) @ id()
-  cxCascade(2·w3, 1, pnD, 1, pnB+ell+1) @ id()
+  mxDescending(ell, pnR, 1, 2·((W3a·W3b)·pnStep)+cb) @ id()
+  cxCascade(2·w3, 1, pnD, 1, ell+pnB+1) @ id()
+  pnPhase(2·w3, ell+pnB+1, pnA) @ id()
+  pnVentApply(2·w3, ell, pnA, pnT3Initial+prime·primeStride, 2·((W3a·W3b)·pnStep)+cb) @ id()
+  powerProductRelease(w3, ell+pnB+1, pnA, 2·((W3a·W3b)·pnStep)+cb+pnStep) @ id()
+  powerProductRelease(w3, ell+pnB+w3+1, pnA+2^(w3), 2·((W3a·W3b)·pnStep)+cb+pnStep+2^(w3)-(w3+1)) @ id()
+  cxCascade(2·w3, 1, pnD, 1, ell+pnB+1) @ id()
 

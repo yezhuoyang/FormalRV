@@ -15,10 +15,20 @@
 /FormalRV/Audit/Vanilla/Resource/Inputs/** -text
 /FormalRV/Audit/Vanilla/Resource/Sensitivity/** -text
 /FormalRV/Audit/Vanilla/Resource/Reports/PaperPoint/** -text
+/FormalRV/Audit/Jacinto2026/*.sysprog/** -text
+/FormalRV/Audit/Jacinto2026/Resource/Inputs/** -text
+/FormalRV/Audit/Jacinto2026/Resource/Sensitivity/** -text
+/FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint/** -text
+/FormalRV/Audit/Zhou2025/*.sysprog/** -text
+/FormalRV/Audit/Zhou2025/Resource/Inputs/** -text
+/FormalRV/Audit/Zhou2025/Resource/Sensitivity/** -text
+/FormalRV/Audit/Zhou2025/Resource/Reports/PaperPoint/** -text
 # These new audit stages have byte-identity ledgers; preserve their emitted bytes.
 /FormalRV/Audit/Beverland2022/*.prog/** -text
 /FormalRV/Audit/Beverland2022/*.qppm/** -text
 /FormalRV/Audit/Beverland2022/*.qec/** -text
+/FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/*.qppm/** -text
+/FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/*.qec/** -text
 /FormalRV/Audit/Pinnacle/*.prog/** -text
 /FormalRV/Audit/Pinnacle/*.qppm/** -text
 /FormalRV/Audit/Pinnacle/*.qec/** -text

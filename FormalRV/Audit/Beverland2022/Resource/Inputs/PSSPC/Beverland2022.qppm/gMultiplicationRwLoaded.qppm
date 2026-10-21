@@ -1,0 +1,4 @@
+gadget gMultiplicationRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, outBase, addrZone, eBase, eWin, m, numWin, numWinMul, tSize, ctrl, cb):
+  gMultiplyAddRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, outBase, addrZone, eBase, eWin, m, 0, numWin, numWinMul, tSize, ctrl, cb) @ id()
+  gMultiplyAddRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, outBase, addrZone, eBase, eWin, m, 1, numWin, numWinMul, tSize, ctrl, cb+numWinMul·(2^(wExp+wMul)-1+W+(2^((wExp+wMul)/2)-(wExp+wMul)/2-1)+(2^(wExp+wMul-(wExp+wMul)/2)-(wExp+wMul-(wExp+wMul)/2)-1))) @ id()
+

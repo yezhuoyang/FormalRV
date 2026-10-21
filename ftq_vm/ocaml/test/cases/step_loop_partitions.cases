@@ -1,0 +1,89 @@
+listing window
+| machine { qubits: 32 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 14099 ns }
+| program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= m < 40 step (Σ t < m - (m - 3) . (Σ s < L[t + 1] . C[s + St[t + 1]]) + 100) ns:
+|     for 1 <= d < m - (m - 3) + 1 step (Σ s < L[d] . C[s + St[d]]) + 100 ns:
+|       @0 ns H data[d]
+
+listing window_readout
+| machine { qubits: 32 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 28979 ns }
+| program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= m < 40 step (Σ i < 2 . (Σ t < (2*m + i) - ((2*m + i) - 3) . (Σ s < L[t + 1] . C[s + St[t + 1]]) + 100)) ns:
+|     for 0 <= i < 2 step (Σ t < (2*m + i) - ((2*m + i) - 3) . (Σ s < L[t + 1] . C[s + St[t + 1]]) + 100) ns:
+|       for 1 <= d < (2*m + i) - ((2*m + i) - 3) + 1 step (Σ s < L[d] . C[s + St[d]]) + 100 ns:
+|         @0 ns H data[d]
+
+listing window_readout_tail
+| machine { qubits: 32 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 467879 ns }
+| program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= m < 40 step (Σ i < 2 . (Σ t < (2*m + i) - ((2*m + i) - 3) . (Σ s < L[t + 1] . C[s + St[t + 1]]) + 100) + 150*((2*m + i) - 3)) ns:
+|     for 0 <= i < 2 step (Σ t < (2*m + i) - ((2*m + i) - 3) . (Σ s < L[t + 1] . C[s + St[t + 1]]) + 100) + 150*((2*m + i) - 3) ns:
+|       for 1 <= d < (2*m + i) - ((2*m + i) - 3) + 1 step (Σ s < L[d] . C[s + St[d]]) + 100 ns:
+|         @0 ns H data[d]
+|       for (2*m + i) - ((2*m + i) - 3) + 1 <= d < 2*m + i + 1 step 150 ns:
+|         @0 ns H data[0]
+
+listing guarded_product
+| machine { qubits: 32 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| params  N
+| spec program:
+|   resource { qubits: 8 total, runtime: 200000 ns }
+| program[data: 8, ancilla: 0, c: 200, syndrome: 0]:
+|   for 0 <= m < 100 step 2000 + (m - m) ns:
+|     for 0 <= i < 2 step 1000 + (i - i) ns:
+|       @0 ns  measure  basis=Z  data[i]  -> c[2*m + i]
+|       when source c[2*m + i]:
+|         @7*(i*m*(1 - (1 - (1 - N)))) + 400 ns H data[i]
+
+case inner_count_moves_with_the_window
+  of window
+  inputs | L=[0,2,1,3]
+  inputs | St=[0,0,2,3]
+  inputs | C=[5,7,11,13,17,19]
+  note the inner loop runs min(m, 3) trips whose steps are table reads at a table-valued index: no closed form, and its bounds are not numbers where they move with m; the refusal names m, and its step sum reads the prefix sum table of its term; the window loop is cut only where min(m, 3) changes form, not walked trip by trip (199 nodes before); the runtime is the sum written out; the instruction count is an upper bound (114 written out)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14099 peak_qubits_upper_bound=8 dynamic_instruction_count>=114 dynamic_instruction_count<=115 summary_nodes_visited<=40
+
+case inner_count_moves_with_the_window.readout
+  of window_readout
+  inputs | L=[0,2,1,3]
+  inputs | St=[0,0,2,3]
+  inputs | C=[5,7,11,13,17,19]
+  note a readout loop between them, its count min(2m + i, 3) (268 nodes trip by trip)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=28979 peak_qubits_upper_bound=8 dynamic_instruction_count>=234 dynamic_instruction_count<=240 summary_nodes_visited<=50
+
+case inner_count_moves_with_the_window.readout_tail
+  of window_readout_tail
+  inputs | L=[0,2,1,3]
+  inputs | St=[0,0,2,3]
+  inputs | C=[5,7,11,13,17,19]
+  note and the rest of the readout, (2m + i) - 3 trips of a constant step: a region of m where a readout trip's width is not exact (taken at its maximum) fails its step fit and is halved, down to single windows where it is exact; the instruction count is an upper bound (3160 written out, 3198 trip by trip)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=467879 peak_qubits_upper_bound=8 dynamic_instruction_count>=3160 dynamic_instruction_count<=4188 summary_nodes_visited<=80
+
+case inner_count_moves_with_the_window.readout_tail.short_step
+  of window_readout_tail
+  inputs | L=[0,2,1,3]
+  inputs | St=[0,0,2,3]
+  inputs | C=[5,7,11,13,17,19]
+  line 8 |     for 0 <= i < 2 step (Σ t < (2*m + i) - ((2*m + i) - 3) . (Σ s < L[t + 1] . C[s + St[t + 1]]) + 100) + 150*((2*m + i) - 3) - 500*((m - 19) - (m - 20)) ns:
+  note from window 20 on a readout trip's step is 500 ns short, shorter than the end of its last gate: refused as trip by trip
+  expect status=ERROR code=STEP_FIT line=8
+
+case a_guard_factor_zero_ends_a_product
+  of guarded_product
+  inputs | N=5
+  note the compiler's form of a guarded term, 7*(i*m*(1 - (1 - (1 - N)))): its guard is 0, so the product is 0 although two loop indices meet before the guard (the affine evaluator folds a product's constant factors first); the time is 400 ns into each trip as written
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=200000 peak_qubits_upper_bound=8 dynamic_instruction_count=400

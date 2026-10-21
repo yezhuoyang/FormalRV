@@ -37,6 +37,17 @@ def vwWordN (P G L y : Nat) : Nat :=
   ∑ v ∈ Finset.range (vwWidthN P G L),
     bitN (rwFoldN G L 0 P (P - 1) y) (vwPosN P G L 0 v) * 2 ^ v
 
+/-- at one piece the virtual word is the register's word -/
+theorem vwWordN_one (G L y : Nat) : vwWordN 1 G L y = y % 2 ^ L := by
+  unfold vwWordN
+  have hw : vwWidthN 1 G L = L := by simp [vwWidthN]
+  rw [hw, show rwFoldN G L 0 1 (1 - 1) y = y from rfl]
+  rw [Finset.sum_congr rfl (fun v hv ↦ by
+    rw [show vwPosN 1 G L 0 v = 0 + v by
+      unfold vwPosN; have := Finset.mem_range.mp hv; simp; omega])]
+  rw [sum_bits]
+  simp [getRegN]
+
 /-- the weight of virtual bit `v`: its own for the mains and the top piece, its runway's for a
 carry -/
 def vwWeightN (P G L v : Nat) : Nat :=

@@ -1,27 +1,27 @@
 gadget pplWordFanout(ctrl, wordBase, wordStride, W, tOff, m):
-  for 0 <= mapLocal9 < W:
-    if (T[tOff+m] >> W-1-mapLocal9) % 2 = 1:
-      prepare |Y+> -> anc[0+0+mapLocal9·3+0+0]
-      measure Z q[ctrl] X q[wordBase+wordStride·(W-1-mapLocal9)] Z anc[0+0+mapLocal9·3+0+0] -> m[mapLocal9·6]
-      measure X anc[0+0+mapLocal9·3+0+0] -> m[mapLocal9·6+1]
-      when m[mapLocal9·6]:
-        frame Z q[ctrl] X q[wordBase+wordStride·(W-1-mapLocal9)]
-      when m[mapLocal9·6+1]:
-        frame Z q[ctrl] X q[wordBase+wordStride·(W-1-mapLocal9)]
-      prepare |Y+> -> anc[0+0+mapLocal9·3+0+1]
-      measure Z q[ctrl] Z anc[0+0+mapLocal9·3+0+1] -> m[mapLocal9·6+2]
-      measure X anc[0+0+mapLocal9·3+0+1] -> m[mapLocal9·6+2+1]
-      when m[mapLocal9·6+2]:
+  for 0 <= j < W:
+    if (T[m+tOff] >> W-(j+1)) % 2 = 1:
+      prepare |Y+> -> anc[3·j]
+      measure Z q[ctrl] X q[wordBase+wordStride·(W-(j+1))] Z anc[3·j] -> m[6·j]
+      measure X anc[3·j] -> m[6·j+1]
+      when m[6·j]:
+        frame Z q[ctrl] X q[wordBase+wordStride·(W-(j+1))]
+      when m[6·j+1]:
+        frame Z q[ctrl] X q[wordBase+wordStride·(W-(j+1))]
+      prepare |Y+> -> anc[3·j+1]
+      measure Z q[ctrl] Z anc[3·j+1] -> m[6·j+2]
+      measure X anc[3·j+1] -> m[6·j+3]
+      when m[6·j+2]:
         frame Z q[ctrl]
-      when m[mapLocal9·6+2+1]:
+      when m[6·j+3]:
         frame Z q[ctrl]
       frame Z q[ctrl]
-      prepare |Y+> -> anc[0+0+mapLocal9·3+0+2]
-      measure X q[wordBase+wordStride·(W-1-mapLocal9)] Z anc[0+0+mapLocal9·3+0+2] -> m[mapLocal9·6+4]
-      measure X anc[0+0+mapLocal9·3+0+2] -> m[mapLocal9·6+4+1]
-      when m[mapLocal9·6+4]:
-        frame X q[wordBase+wordStride·(W-1-mapLocal9)]
-      when m[mapLocal9·6+4+1]:
-        frame X q[wordBase+wordStride·(W-1-mapLocal9)]
-      frame X q[wordBase+wordStride·(W-1-mapLocal9)]
+      prepare |Y+> -> anc[3·j+2]
+      measure X q[wordBase+wordStride·(W-(j+1))] Z anc[3·j+2] -> m[6·j+4]
+      measure X anc[3·j+2] -> m[6·j+5]
+      when m[6·j+4]:
+        frame X q[wordBase+wordStride·(W-(j+1))]
+      when m[6·j+5]:
+        frame X q[wordBase+wordStride·(W-(j+1))]
+      frame X q[wordBase+wordStride·(W-(j+1))]
 

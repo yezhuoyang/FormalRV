@@ -1712,6 +1712,7 @@ theorem allocStmt_c (env : Env) (i : Stmt) (L : Ledger) :
       simp only [Conv.cTarget, List.map_cons, List.map_nil] at h
       simp only [Conv.cStmt, allocStmt, h]
   | storeSrc _ _ _ => rfl
+  | transversal _ _ => rfl
 
 theorem allocBody_cProg {call : ACall} (hcall : ACallRespects call) :
     ∀ (q : Prog) (env : Env) (L : Ledger),

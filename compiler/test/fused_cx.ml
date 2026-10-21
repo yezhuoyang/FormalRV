@@ -255,7 +255,7 @@ let rec run env p bs = match p with
 let trivial : Code.block =
   { name = "Trivial"; n = 1; k = 1; d = 1; stabs = []
   ; log_x = [Code.uniform Code.PX ([0])]
-  ; log_z = [Code.uniform Code.PZ ([0])]; phases = [] }
+  ; log_z = [Code.uniform Code.PZ ([0])]; phases = []; tgates = [] }
 
 let rec mutate f = function
   | Op o -> f o
@@ -472,7 +472,7 @@ let factor ?(logical=0) patch lkind : Qec_ast.lfactor =
 let trivial : Code.block =
   { name = "Trivial"; n = 1; k = 1; d = 1; stabs = []
   ; log_x = [Code.uniform Code.PX ([0])]
-  ; log_z = [Code.uniform Code.PZ ([0])]; phases = [] }
+  ; log_z = [Code.uniform Code.PZ ([0])]; phases = []; tgates = [] }
 
 (* Independently derive the signed Hermitian observable from the declaration.
    Ybar = i Xbar Zbar: apply Zbar first and Xbar second, then multiply by i.
@@ -921,7 +921,7 @@ let rep3 : Code.block =
   { name = "Rep3"; n = 3; k = 1; d = 3
   ; stabs = [ Code.uniform Code.PZ [0; 1]; Code.uniform Code.PZ [1; 2] ]
   ; log_x = [ Code.uniform Code.PX [0; 1; 2] ]
-  ; log_z = [ Code.uniform Code.PZ [0] ]; phases = [] }
+  ; log_z = [ Code.uniform Code.PZ [0] ]; phases = []; tgates = [] }
 
 let encoded_input patches =
   let n = 3 * patches in

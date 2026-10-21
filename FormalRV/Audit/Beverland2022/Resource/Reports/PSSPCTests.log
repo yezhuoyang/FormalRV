@@ -1,0 +1,1 @@
+PSSPC frame tests: 8604 checks passed (exhaustive signed Paulis through 3 qubits, external-T phase-kickback branches, and refusal/mutation tests).

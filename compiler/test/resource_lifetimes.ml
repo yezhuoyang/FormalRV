@@ -31,7 +31,7 @@ let release_events p = events [] 0 p |> List.filter_map (fun (env, t, o) ->
 let trivial : Code.block =
   { name = "LifetimeTest"; n = 1; k = 1; d = 1; stabs = []
   ; log_x = [Code.uniform Code.PX ([0])]
-  ; log_z = [Code.uniform Code.PZ ([0])]; phases = [] }
+  ; log_z = [Code.uniform Code.PZ ([0])]; phases = []; tgates = [] }
 
 let m = { Rules2.default_machine with reset_ns = 3; gate1q_ns = 5;
   gate2q_ns = 7; measure_ns = 11; route_latency_ns = 13;

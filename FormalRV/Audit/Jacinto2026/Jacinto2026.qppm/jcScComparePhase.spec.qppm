@@ -1,0 +1,4 @@
+spec jcScComparePhase:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_jcScComparePhase(nL, r, xB, cB, cb) + pT * NT_jcScComparePhase(nL, r, xB, cB, cb) + pI * N_I)
+  resource   { meas: 61·(nL-1)+12, frame: 81·(nL-1)+17, magicT: nL-1, synthEps: 0 }
+

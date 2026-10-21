@@ -1,0 +1,215 @@
+{
+  "generation": {
+    "cpu_seconds": 270.20734400000003,
+    "certificate_md5": "89fe14f2b76dc0040aa671f3232d99a2",
+    "runtime": {
+      "exact_ns": "470445788000000",
+      "seconds": 470445.788,
+      "hours": 130.67938555555557,
+      "days": 5.444974398148148
+    },
+    "engine": {
+      "unit_forms": 1100,
+      "unit_instances": 7809,
+      "unit_applications_computed": 25267,
+      "memo_hits": 1127056,
+      "certificates_checked": 0,
+      "certificates": 1113,
+      "longest_unit_alone_ticks": 8364000,
+      "unit_gadgets": [
+        "accYSwapG", "cPrepConst", "cPrepMasked", "copyWindowTo",
+        "cxCascade", "gRunwayAdd", "ge2021Unlookup", "geCopyFoldedWindow",
+        "geShiftUp", "hadamards", "relocAdder", "unaryQROMSegCoh"
+      ],
+      "decomposed": [],
+      "unresolved_branches": 0
+    }
+  },
+  "detail": {
+    "longest_path_ticks": 940891576000,
+    "coverage": {
+      "toffolis_scheduled": "6902206416",
+      "toffolis_in_source_census": "6902206416"
+    },
+    "engine": {
+      "unit_forms": 1100,
+      "unit_instances": 7809,
+      "unit_applications_computed": 25267,
+      "memo_hits": 1127056,
+      "certificates_checked": 1113,
+      "certificates": 1113,
+      "longest_unit_alone_ticks": 8364000,
+      "walk_cpu_seconds": 258.574075
+    }
+  },
+  "cpu_seconds": 529.137893,
+  "certificate": {
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/2568d35f-62ca-4403-a3fc-a50914ca5245/scratchpad/hrs/zh.prog.cert",
+    "md5": "89fe14f2b76dc0040aa671f3232d99a2",
+    "unit_schedules": 1113,
+    "checked": 1113
+  },
+  "mode": "check",
+  "theorems": [
+    "FormalRV.Resource.Runtime.longestPath_le_makespan",
+    "FormalRV.Resource.Runtime.longestPath_attained",
+    "FormalRV.Resource.Runtime.asap_le_start",
+    "FormalRV.Resource.Runtime.depsOK_append_frontier",
+    "FormalRV.Resource.Runtime.depsOK_shift",
+    "FormalRV.Resource.Runtime.valid_of_rename",
+    "FormalRV.Resource.Runtime.iter_skip",
+    "FormalRV.Resource.Runtime.satisfies_runtime"
+  ],
+  "services": {
+    "label": "Zhou2025.prog",
+    "tick": {
+      "exact_ns": "500",
+      "seconds": 5e-07,
+      "hours": 1.3888888888888888e-10,
+      "days": 5.787037037037037e-12
+    },
+    "services": [
+      {
+        "name": "reaction_limited_toffoli",
+        "duration": {
+          "exact_ns": "1000000",
+          "seconds": 0.001,
+          "hours": 2.7777777777777776e-07,
+          "days": 1.1574074074074074e-08
+        }
+      }
+    ],
+    "finite_limits": "none at this layer: concurrency caps, factories and batches are System assumptions",
+    "assumptions": [
+      {
+        "name": "toffoli",
+        "source": "Library/2505.15907/src/main.tex:555-559,710",
+        "text": "Every Toffoli (a Cuccaro MAJ or UMA, a lookup or unlookup AND) completes in one 1-ms reaction time, its auto-corrected CCZ state prepared in advance and included."
+      },
+      {
+        "name": "lookup",
+        "source": "Library/2505.15907/src/main.tex:729",
+        "text": "The paper states 0.17 s per lookup; its 127 Toffolis at the 1-ms reaction time make 0.127 s, and the remaining 43 ms are not derived in the paper (finding Z3). This row charges the reaction time only."
+      },
+      {
+        "name": "free_operations",
+        "source": "Library/2505.15907/src/main.tex:597,729",
+        "text": "Measurements, record and parity guards, Cliffords, table-controlled writes, CNOT fan-outs and rotations take zero time; dependencies through them are kept. The paper costs the lookup-additions only."
+      },
+      {
+        "name": "system_limits",
+        "source": "Library/2505.15907/src/main.tex:488-531,688-703",
+        "text": "Factories (up to 192), atom movement and decoding are System assumptions; this layer's value is the longest path."
+      },
+      {
+        "name": "unavailable_tables",
+        "source": "OURS",
+        "text": "Lookup tables and the modulus are not instantiated: table-dependent writes and branches take both alternatives, so the bound holds for every table value."
+      }
+    ]
+  },
+  "inputs": {
+    "scalars": {
+      "g": 3,
+      "ehB": 0,
+      "ehR0": 1,
+      "ehA": 1,
+      "ehD": 0,
+      "cb": 0,
+      "ctrl": 10343,
+      "expWire": 9278,
+      "addrZone": 9240,
+      "addBase": 8251,
+      "outBase": 6160,
+      "wBase": 3080,
+      "pBase": 0,
+      "recSlots": 2406550229,
+      "readBase": 2406547200,
+      "windowRecords": 2382720,
+      "numWinMul": 544,
+      "numWin": 1010,
+      "numMults": 1010,
+      "nA": 2026,
+      "ehL": 1003,
+      "ehM": 1023,
+      "pieceLen": 139,
+      "gSep": 96,
+      "tSize": 128,
+      "w": 3,
+      "W": 2048,
+      "wMul": 4,
+      "wExp": 3,
+      "cm": 43,
+      "bits": 2048
+    },
+    "overrides": {},
+    "unavailable_large_scalars_or_bounded_tables": [
+      "N", "Ninv", "gInv", "T", "Tbar"
+    ]
+  },
+  "options": "none: the stage is read as installed; no compiler option applies at this layer",
+  "program_md5": "038e4a488257926030681f5af2b27643",
+  "artifacts": [
+    {
+      "path": "FormalRV/Audit/Zhou2025/Zhou2025.prog",
+      "joined_bytes_md5": "307bff2ffe6d4b7d46fd2c9abb253eff"
+    },
+    {
+      "path": "FormalRV/Audit/Zhou2025/Resource/Inputs/paper.inputs",
+      "joined_bytes_md5": "36699c45ff494601d81edb4e03ac6593"
+    },
+    {
+      "path": "FormalRV/Audit/Zhou2025/Resource/Runtime/Zhou2025.prog.runtime",
+      "joined_bytes_md5": "54183cb40eba54235c9d742b9f641c19"
+    },
+    {
+      "path": "FormalRV/Audit/Zhou2025/Resource/Runtime/Zhou2025.prog.services",
+      "joined_bytes_md5": "e702468fb504399299f7392224ba18a0"
+    }
+  ],
+  "producing_executable_md5": "fe584271fca8e606f83bb3f9ae852d6a",
+  "uncommitted_sources": [
+    "compiler/analysis/system_sensitivity/shot_count.ml",
+    "compiler/analysis/system_sensitivity/source_events.ml"
+  ],
+  "source_revision": "9d5089c028192051835714f2ee3a47230720c8e6",
+  "label": "Zhou2025.prog",
+  "layer": "prog",
+  "paper": "zhou2025",
+  "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+  "schema": "formalrv-hierarchical-runtime-v1",
+  "status": "ESTABLISHED",
+  "result": {
+    "runtime": {
+      "exact_ns": "470445788000000",
+      "seconds": 470445.788,
+      "hours": 130.67938555555557,
+      "days": 5.444974398148148
+    },
+    "within_written_bound": true,
+    "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
+    "local_wire_lifetime": {
+      "exact_ns": "0",
+      "seconds": 0.0,
+      "hours": 0.0,
+      "days": 0.0
+    }
+  },
+  "written_specification": {
+    "bound": {
+      "exact_ns": "470445788000000",
+      "seconds": 470445.788,
+      "hours": 130.67938555555557,
+      "days": 5.444974398148148
+    },
+    "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
+  },
+  "failures": [],
+  "settled": {
+    "check_report_md5": "be2a289b252295291a878204e4975c3c",
+    "spec_md5": "57bd82bd9b87eb5af5253b5841c0c126",
+    "source_revision": "9d5089c028192051835714f2ee3a47230720c8e6",
+    "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
+  }
+}

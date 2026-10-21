@@ -1,7 +1,7 @@
 gadget gidneyForwardProp(nSeg):
-  for 0 <= mapLocal1 < nSeg:
-    if mapLocal1 != 0:
-      gidneyInterior(mapLocal1) @ id()
+  for 0 <= i < nSeg:
+    if i != 0:
+      gidneyInterior(i) @ id()
     else:
       gidneyFirst() @ id()
 

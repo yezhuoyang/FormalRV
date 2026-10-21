@@ -1,0 +1,4 @@
+spec gidneyMeasFirstRev:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyMeasFirstRev(cb) + pT * NT_gidneyMeasFirstRev(cb) + pI * N_I)
+  resource   { meas: 21, frame: 28, magicT: 0, synthEps: 0 }
+

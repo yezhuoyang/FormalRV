@@ -775,9 +775,11 @@ let dead_port_read = Optional_passes.dead_port_read.cell
 (* A fused gadget's own block is read out transversally: `Optional_passes.own_block_read`. *)
 let own_block_read (c : ctx) = Optional_passes.own_block_read ~layout:c.layout
 
-let dead_port_readout (c : ctx) (f : pfactor) (dst : csite) : prog option =
+(* The destructive readout of a port in X or Z into [dst], consuming the port, or None when the
+   port's code has no positive uniform representative of that kind. *)
+let port_readout (c : ctx) (f : pfactor) (dst : csite) : prog option =
   (* Under a layout too: a port is a `LogicalAncilla` block of [c.code] (`Lower_readout.enabled`). *)
-  if not !dead_port_read || f.reg <> Anc
+  if f.reg <> Anc
      || not (f.kind = X || f.kind = Z)
      || snd (anc_lookup c (of_gexpr f.qubit)) <> c.depth then None else
   let pauli = if f.kind = X then Code.PX else Code.PZ in
@@ -796,6 +798,9 @@ let dead_port_readout (c : ctx) (f : pfactor) (dst : csite) : prog option =
       Some (store_after dst (SelBits (CRec, bits, c.depth))
         (seq_all [ Stmt (MeasLogical (port, bits)); Stmt (Decode (Lit 1, Some (CRec, bits))) ]))
   | _ -> None
+
+let dead_port_readout (c : ctx) (f : pfactor) (dst : csite) : prog option =
+  if not !dead_port_read then None else port_readout c f dst
 
 (* Scratch (FORMALRV_RESET_READ=1), owner-approved `reset`: ppmc's
      R(Z_q) R(X_q) R(Z_q); measure Z q -> c; when c: [body; frame X q]
@@ -1296,8 +1301,68 @@ let match_fused_pair (items : ast list) : (pfactor * pfactor * pfactor) option =
       then Some (c1, t1, u1) else None
   | _ -> None
 
+(* `transversal G A B` (docs/design/TRANSVERSAL_GATES.md), then [ra] syndrome rounds of A and [rb]
+   of B, each decoded.  A block takes one round per physical layer it sees (Zhou et al. 2025,
+   Sec. IV.2): one for a direct gate, three for the block that carries H̄, CX, H̄⁻¹ (`rounds_of`).
+   A block given no round is a port read out next: its destructive readout supplies its last
+   syndrome.  A `LogicalAncilla` block keeps the depth it was bound at, so the statement moves
+   with the block's `alloc` (`Qec_ast.shift_lanc`); it takes no round here, since an `extract`
+   names its block by an address that carries no bound depth. *)
+let transversal_rounds (c : ctx) (code : Code.block) (gate : string) (fa : lfactor) (fb : lfactor)
+    (ra : int) (rb : int) : prog =
+  let checks = Code.check_count code in
+  let at = resource_cursors c in
+  let band base lo w = { lo = fold (Add (base, Lit lo)); hi = fold (Add (base, Lit (lo + w))) } in
+  set_resource_cursors c
+    { at with physical = fold (Add (at.physical, Lit ((ra + rb) * checks)));
+              syndrome = fold (Add (at.syndrome, Lit ((ra + rb) * checks))) };
+  let round (f : lfactor) rounds lo =
+    if rounds = 0 then Skip else begin
+      if f.lfam = c.lanc_band.fam then invalid_arg "transversal_rounds: a round of a LogicalAncilla block";
+      Stmt (Extract (Lit rounds, Some { eblk = { fam = f.lfam; blk = f.patch; log = Lit 0 }
+                                      ; edst = band at.syndrome lo (rounds * checks); eblocks = 1
+                                      ; eanc = Some (band at.physical lo (rounds * checks)); eparents = None
+                                      ; ephase = None; erange = None })) end in
+  let decode rounds lo =
+    if rounds = 0 then Skip else Stmt (Decode (Lit rounds, Some (CSyn, band at.syndrome lo (rounds * checks)))) in
+  let block (f : lfactor) = Qec_ast.block_factor ~depth:f.bound_depth f.lfam f.patch in
+  seq_all
+    [ Stmt (Transversal { tgate = gate; tblocks = [ block fa; block fb ] })
+    ; round fa ra 0; round fb rb (ra * checks); decode ra 0; decode rb (ra * checks) ]
+
+(* The rounds the block at [side] (0 = first) takes after a transversal gate realised as [r]. *)
+let rounds_of (r : Sysc_transversal.realisation) (side : int) =
+  match r with Sysc_transversal.Via_h (s, _) when s = side -> 3 | _ -> 1
+
+(* `transversal-gates`: a fused CX (control Z, target X) or CZ (both Z) between logical 0 of two
+   data blocks of one k = 1 code that realises that transversal gate (`Sysc_transversal.realise`)
+   is that gate, then the syndrome rounds of each block, all decoded: no helper block, no merge,
+   no record.  A fused CX pair (one control, [more] = a second target of the same kind) is one
+   such gate per target, in order.  Anything else (a port, another logical, another Pauli, two
+   codes, a code without the certificate) is lowered by surgery as before. *)
+let transversal_two (c : ctx) (cf : lfactor) (tf : lfactor) (more : pfactor list) : prog option =
+  let code_of (f : lfactor) = match c.layout with
+    | None -> c.code
+    | Some fs -> Code_layout.code_for fs ~ancilla:c.code f.lfam in
+  let data (f : lfactor) = f.lfam <> c.lanc_band.fam && fold f.logical = Lit 0 && f.lsel = None in
+  let targets = tf :: List.map (of_factor c) more in
+  let gate = match cf.lkind, tf.lkind with Qppm_ast.Z, Qppm_ast.X -> Some "CX" | Qppm_ast.Z, Qppm_ast.Z -> Some "CZ" | _ -> None in
+  match gate with
+  | None -> None
+  | Some _ when not !(Optional_passes.transversal_gates.cell) || not (List.for_all data (cf :: targets))
+               || List.exists (fun (t : lfactor) -> t.lkind <> tf.lkind) targets -> None
+  | Some gate ->
+    let code = code_of cf in
+    let realised = if List.exists (fun t -> (code_of t).Code.name <> code.Code.name) targets || code.Code.k <> 1 then None
+      else match Sysc_transversal.realise code gate with Ok r -> Some r | Error _ -> None in
+    Option.map (fun r ->
+      seq_all (List.map (fun t -> transversal_rounds c code gate cf t (rounds_of r 0) (rounds_of r 1)) targets)) realised
+
 let lower_fused ?(more = []) (c : ctx) (ctrl : pfactor) (targ : pfactor) : prog =
   let cf = of_factor c ctrl and tf = of_factor c targ in
+  match transversal_two c cf tf more with
+  | Some p -> p
+  | None ->
   let tfs = tf :: List.map (of_factor c) more in
   let start = resource_cursors c in
   let block = { lo = start.logical; hi = fold (Add (start.logical, Lit 1)) } in
@@ -1776,6 +1841,93 @@ let uniform_fused (c : ctx) (m : csel) (ctrl : pfactor) (targ : pfactor) : prog 
     ; when_ m s2 cf; when_ m t2 cf; when_ m s1 tf; when_ m t1 tf
     ; when_ skip u1 cf; when_ skip u2 tf ]
 
+(* `transversal-gates` for the CCZ state (docs/design/TRANSVERSAL_GATES.md): the surgery protocol's
+   port pair M(P_a Z_x), then the X readout of x with its frame P_a^sx, is the transversal gate U
+   with U (P_a Z_x) U† = Z_x and U X_x U† = X_x, then the Z readout of x: the pair is
+   U† M(X_x) M(Z_x) U, and U† on x in an X eigenstate s is P_a^s, which cancels the frame.  For
+   P = Z, U is CX(a -> x); for the Toffoli target, P = X, U is XCX(t, x) (H̄ on t, CX, H̄⁻¹).
+   Applies when the three operands are logical 0 of data blocks of the ports' k = 1 code and the
+   code realises both gates; the corrections are the fused gates of `lower_fused`, transversal
+   in turn.  Returns the code and, per port, its gate and realisation. *)
+(* Whether [f] is logical 0 of a data block of the ports' code [c.code], unselected: the data side
+   of a transversal gate with a port. *)
+let port_partner (c : ctx) (f : lfactor) =
+  let code = match c.layout with
+    | None -> c.code
+    | Some fs -> Code_layout.code_for fs ~ancilla:c.code f.lfam in
+  f.lfam <> c.lanc_band.fam && fold f.logical = Lit 0 && f.lsel = None && code.Code.name = c.code.Code.name
+
+let transversal_ccz (c : ctx) ~(toffoli : bool) (fa : lfactor) (fb : lfactor) (fc : lfactor)
+    : (Code.block * (string * Sysc_transversal.realisation) list) option =
+  if not !(Optional_passes.transversal_gates.cell) || c.code.Code.k <> 1
+     || not (List.for_all (port_partner c) [ fa; fb; fc ]) then None else
+  let gates = [ "CX"; "CX"; (if toffoli then "XCX" else "CX") ] in
+  let realised = List.map (fun g -> match Sysc_transversal.realise c.code g with
+    | Ok r -> Some (g, r) | Error _ -> None) gates in
+  if List.mem None realised then None else Some (c.code, List.filter_map Fun.id realised)
+
+(* `transversal-gates`: one port coupling of ppmc's injection idioms (a |Y+> quarter rotation, a
+   |T> injection, docs/design/TRANSVERSAL_GATES.md): M(P_f Z_x) -> r0, M(X_x) -> r1, and the frame
+   P_f^r1 among the frames that follow.  With f logical 0 of a data block and x a port of the
+   ports' k = 1 code realising U (CX for P = Z, XCX for P = X), it is U, then the Z readout of x
+   into r0: the pair is U† M(X_x) M(Z_x) U, and U† on x in an X eigenstate s is P_f^s, which
+   cancels the frame, as for the CCZ state.  r1 is not written, so it must have no writer in this
+   unit yet and not be a kept register's: a later read of it is then refused by name (`of_csite`),
+   never served another value.  Returns the coupling and the rest, the other frames first. *)
+let transversal_port_window (c : ctx) (p : ast) : (prog * ast) option =
+  if not !(Optional_passes.transversal_gates.cell) || c.code.Code.k <> 1 then None else
+  let key f = norm (fold (of_gexpr f.qubit)) in
+  let same f g = f.reg = g.reg && f.kind = g.kind && f.sel = None && g.sel = None && key f = key g in
+  let record (r : csite) (r' : csite) = r.creg = r'.creg && norm (fold (of_gexpr r.cidx)) = norm (fold (of_gexpr r'.cidx)) in
+  match spine_take 2 p with
+  | Some ([ MeasP ([ f; a ], r0); MeasP ([ xa ], r1) ], rest)
+    when f.reg = Q && (f.kind = Z || f.kind = X) && f.sel = None
+         && a.reg = Anc && a.kind = Z && a.sel = None && same xa { a with kind = X } ->
+      let rec frames acc p = match spine_take 1 p with
+        | Some ([ Cond (s, FrameP [ g ]) ], rest') when record s r1 && same g f -> Some (List.rev acc, rest')
+        | Some ([ (Cond (_, FrameP _) | FrameP _) as item ], rest') -> frames (item :: acc) rest'
+        | _ -> None in
+      let unwritten = not (List.mem r1.creg !store_regs)
+        && List.assoc_opt (slot_key r1) c.c_slots = None
+        && List.find_map (fun e -> match_export c r1.creg (fold (of_gexpr r1.cidx)) e) c.c_exports = None in
+      let gate = if f.kind = Z then "CX" else "XCX" in
+      (match frames [] rest, Sysc_transversal.realise c.code gate with
+       | Some (others, rest'), Ok r when unwritten && port_partner c (of_factor c f) ->
+           let data = of_factor c f and port = of_factor c a in
+           (match port_readout c a r0 with
+            | None -> None
+            | Some read ->
+                let coupling = transversal_rounds c c.code gate data port (rounds_of r 0) 0 in
+                Some (mk_seq coupling read, Qppm_ast.seq_all (others @ [ rest' ])))
+       | _ -> None)
+  | _ -> None
+
+(* `transversal-gates`: a nondestructive measurement of one Z or X factor f, logical 0 of a data
+   block of the ports' k = 1 code, is a fresh port x in |0>, U (CX(f -> x) for Z, XCX(f, x) for X)
+   and the Z readout of x into [dst].  U is its own inverse and maps Z_x to P_f Z_x, so the readout
+   measures P_f Z_x on x in |0>, that is P_f, and leaves f projected, x in the outcome's state (the
+   surgery measurement's action). *)
+let transversal_measurement (c : ctx) (pl : pfactor list) (dst : csite) : prog option =
+  match pl with
+  | [ f ] when !(Optional_passes.transversal_gates.cell) && c.code.Code.k = 1 && f.reg = Q
+               && (f.kind = Z || f.kind = X) && f.sel = None && port_partner c (of_factor c f) ->
+      let gate = if f.kind = Z then "CX" else "XCX" in
+      (match Sysc_transversal.realise c.code gate with
+       | Error _ -> None
+       | Ok r ->
+           let data = of_factor c f in
+           let start = resource_cursors c in
+           let block = { lo = start.logical; hi = fold (Add (start.logical, Lit 1)) } in
+           set_resource_cursors c { start with logical = block.hi };
+           let port = { lfam = c.lanc_band.fam; patch = block.lo; logical = Lit 0; lkind = Z
+                      ; bound_depth = c.depth; lsel = None } in
+           let coupling = transversal_rounds c c.code gate data port (rounds_of r 0) 0 in
+           let read, sel = rv_readout c port in
+           bind_slot c dst sel;
+           Some (store_after dst sel (seq_all
+             [ Stmt (Alloc (ALogical, block)); Stmt (PrepState (PSZero, PFresh block)); coupling; read ])))
+  | _ -> None
+
 let lower_ccz ?(toffoli = false) (c : ctx) (za : pfactor) (zb : pfactor) (zc : pfactor) : prog =
   let zc = if toffoli then { zc with kind = X } else zc in
   let fa = of_factor c za and fb = of_factor c zb and fc = of_factor c zc in
@@ -1786,6 +1938,24 @@ let lower_ccz ?(toffoli = false) (c : ctx) (za : pfactor) (zb : pfactor) (zc : p
     { lfam = c.lanc_band.fam; patch = fold (Add (blocks.lo, Lit k)); logical = Lit 0;
       lkind = kind; bound_depth = c.depth; lsel = None } in
   let magic = seq_all [ Stmt (Alloc (ALogical, blocks)); Stmt (Magic (MCczState, Lit 1, Some blocks)) ] in
+  match transversal_ccz c ~toffoli fa fb fc with
+  | Some (code, gates) ->
+      (* `transversal-gates`: each port couples by a transversal gate and is read out in Z
+         (docs/design/TRANSVERSAL_GATES.md, "The CCZ state through transversal gates") *)
+      let couple (f : lfactor) k (gate, r) = transversal_rounds c code gate f (port k Z) (rounds_of r 0) 0 in
+      let ta = couple fa 0 (List.nth gates 0) and tb = couple fb 1 (List.nth gates 1) and tc = couple fc 2 (List.nth gates 2) in
+      let ra, ma = rv_readout c (port 0 Z) in
+      let rb, mb = rv_readout c (port 1 Z) in
+      let rc, mc = rv_readout c (port 2 Z) in
+      seq_all
+        [ magic; ta; tb; tc; ra; rb; rc
+        ; (if !uniform_fixups then uniform_fused c ma zb zc else Guard ([ ma ], lower_fused c zb zc))
+        ; (if !uniform_fixups then uniform_fused c mb za zc else Guard ([ mb ], lower_fused c za zc))
+        ; (if !uniform_fixups then uniform_fused c mc za zb else Guard ([ mc ], lower_fused c za zb))
+        ; Guard ([ ma ], Stmt (CondFrame ([ mb ], [ fc ])))
+        ; Guard ([ ma ], Stmt (CondFrame ([ mc ], [ fb ])))
+        ; Guard ([ mb ], Stmt (CondFrame ([ mc ], [ fa ]))) ]
+  | None ->
   let pa, ma = rv_surgery c [ fa; port 0 Z ] in
   let pb, mb = rv_surgery c [ fb; port 1 Z ] in
   let pc, mc = rv_surgery c [ fc; port 2 Z ] in
@@ -2120,6 +2290,11 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
       let fused = lower_h c q in
       let pr, dr, n1 = lower_in c declared lg n rest in
       (mk_seq fused pr, dr, n1)
+  | None ->
+  match (if capture = None then transversal_port_window c p else None) with
+  | Some (coupling, rest) ->
+      let pr, dr, n1 = lower_in c declared lg n rest in
+      (mk_seq coupling pr, dr, n1)
   | None ->
   match p with
   (* R1.1 *)
@@ -2473,8 +2648,11 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
          (Stmt (ParityRec (v, n', fold (of_gpred mask), [ sel ], bits))), dsel, n)
   (* R1.9 *)
   | MeasP (pl, dst) ->
-      let prog, dr = lower_measp c pl dst in
-      (prog, dr, n)
+      (match (if capture = None then transversal_measurement c pl dst else None) with
+       | Some prog -> (prog, drops_zero, n)
+       | None ->
+           let prog, dr = lower_measp c pl dst in
+           (prog, dr, n))
   | Meas (q, dst) ->
       let prog, dr = lower_measp c
         [ { Qppm_ast.reg = Qppm_ast.Q; kind = Qppm_ast.Z; qubit = q; sel = None } ]

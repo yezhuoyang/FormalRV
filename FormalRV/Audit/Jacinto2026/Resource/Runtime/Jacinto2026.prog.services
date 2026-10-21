@@ -1,0 +1,13 @@
+services Jacinto2026.prog
+tick 5 ns
+service adder_toffoli 1245000 ns
+service lookup_toffoli 825000 ns
+service coset_add_toffoli 1105000 ns
+service coset_compare_toffoli 685000 ns
+assumption cost_algebra source Library/2504.08891/src/Resource_estimation.tex:22-24;Library/2504.08891/src/appendix_magic_state_v2.tex:173;compiler/analysis/system_sensitivity/jacinto_model.ml text The paper's serial cost algebra at d = 35, t_c = 1 us, t_r = 10 us: a CNOT 4d = 140 us, a Toffoli injection 7d + t_r + 1.5 CNOT, its measured uncompute t_r + 0.5 CNOT; the CCZ factory (109.3 us) runs in parallel with the injection.
+assumption adder source compiler/analysis/system_sensitivity/jacinto_model.ml:maj,uma text One bit of the measured Gidney adder, the MAJ (2 CNOT, the 7d interaction, the fix-up) 745 us and the UMA (3 CNOT and the measured uncompute) 500 us, is charged to the bit's one Toffoli: 1,245 us.
+assumption lookup source compiler/analysis/system_sensitivity/jacinto_model.ml:lookup,unary text A unary-iteration node of a lookup or of the unlookup's unary register and phase lookup, an AND with its measured uncompute (545 us) and two CNOTs (280 us), is charged to its Toffoli: 825 us.
+assumption coset source compiler/analysis/system_sensitivity/jacinto_model.ml:sc_ctrl_add,sc_cmp text A bit of the coset initialiser's controlled constant addition (MAJ' 675 us, UMA' 430 us) is 1,105 us, a bit of its comparison (MAJ' 535 us, MAJ'^-1 150 us) 685 us, each charged to its Toffoli.
+assumption free_operations source Library/2504.08891/src/Resource_estimation.tex:10-12 text Measurements, Cliffords not counted above, table-controlled writes, fan-outs and rotations take zero time; dependencies through them are kept. The paper's unlookup readout of the target register (n measurements of t_r, 20.5 ms a step) has no Toffoli and is free here.
+assumption system_limits source Library/2504.08891/src/Resource_estimation.tex:38-42 text The two CCZ factories and the processor layout are System assumptions; this layer's value is the longest path.
+assumption unavailable_tables source OURS text The lookup tables, the modulus and the coset constants KC, KCbar are not instantiated: table-dependent writes and branches take both alternatives, so the bound holds for every table value.

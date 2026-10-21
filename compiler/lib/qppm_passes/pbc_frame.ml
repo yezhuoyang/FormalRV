@@ -1,0 +1,254 @@
+(* Compile-time Clifford frames over the existing QPPM syntax. The input is
+   produced by P6: the outcome records inside an emitted quarter gadget are
+   private allocation records, not observable source outputs. This pass is not
+   an admission procedure for arbitrary hand-authored quarter-like text.
+
+   Invariant: original prefix = frame after emitted prefix, modulo the private
+   quarter outcomes and global phase. Frames are materialized at an unresolved
+   alias, call or structured boundary; they are never silently dropped. The
+   signed Pauli arithmetic is the shared Surgery_algebra implementation.
+   FrameConjugation.lean proves the matrix identities, not this traversal. *)
+open Gexpr
+open Qppm_ast
+
+exception Refused of string
+let refuse message = raise (Refused message)
+
+type quarter = { rotation : rot_sym; original : ast }
+type report = {
+  absorbed : int;
+  materialized : int;
+  cancelled : int;
+  conjugated_measurements : int;
+  signed_measurements : int;
+  boundaries : (string * int) list;
+}
+
+let empty_report = {absorbed=0;materialized=0;cancelled=0;
+  conjugated_measurements=0;signed_measurements=0;boundaries=[]}
+
+let combine a b = {
+  absorbed=a.absorbed+b.absorbed;materialized=a.materialized+b.materialized;
+  cancelled=a.cancelled+b.cancelled;
+  conjugated_measurements=a.conjugated_measurements+b.conjugated_measurements;
+  signed_measurements=a.signed_measurements+b.signed_measurements;
+  boundaries=List.fold_left (fun out (name,n) ->
+    (name,n+Option.value ~default:0 (List.assoc_opt name out))::List.remove_assoc name out)
+    a.boundaries b.boundaries}
+
+let canonical e = Prog.fold_e e
+let site f = f.reg,canonical f.qubit
+let unselected fs = List.for_all (fun f -> f.sel=None) fs
+
+(* Only unconditional singleton clauses justify separation. Do not discard a
+   quantifier, implication premise, or alternative of a disjunction. *)
+let distinct_from_requires (clauses : Requires.t) =
+  List.filter_map (fun clause -> match clause.Requires.qvars,clause.premise,clause.disj with
+    | [],[],[{Requires.rel=(Requires.Ne|Requires.Lt);lhs;rhs}] ->
+        Some(canonical lhs,canonical rhs)
+    | _ -> None) clauses
+
+(* Only justified equality/separation may identify symbolic wires. Distinctness
+   comes from the original P3 run's gate preconditions, not differing names. *)
+let sites ?(distinct=[]) axes =
+  let all=List.sort_uniq compare (List.concat_map (List.map site) axes) in
+  let rec check = function
+    | [] -> ()
+    | (reg,a)::rest ->
+        List.iter (fun (reg',b) -> if reg=reg' then
+          let closed e = Prog.closed_e e in
+          if closed a && closed b then
+            (if Prog.eval0 a=Prog.eval0 b then
+               refuse "different expressions name the same closed wire")
+          else if not (Ppmc.known_distinct distinct a b) then
+            refuse "symbolic wire separation is unresolved") rest;
+        check rest in
+  check all;all
+
+let pauli keys fs =
+  if not (unselected fs) then refuse "record-selected Pauli factors need a runtime frame";
+  let p=Surgery_algebra.mk (List.length keys) in
+  List.iter (fun f ->
+    let rec index i = function
+      | [] -> refuse "Pauli support is absent from the frame basis"
+      | x::xs -> if x=site f then i else index (i+1) xs in
+    Surgery_algebra.add_letter p (index 0 keys) (Surgery_algebra.code_pauli f.kind)) fs;
+  p
+
+let factors keys p =
+  let y=ref 0 in
+  let fs=List.filter_map (fun (i,(reg,qubit)) ->
+    let x=Surgery_algebra.get p.Surgery_algebra.x i
+    and z=Surgery_algebra.get p.Surgery_algebra.z i in
+    if x && z then incr y;
+    if x || z then Some {reg;qubit;sel=None;kind=(if x && z then Y else if x then X else Z)}
+    else None) (List.mapi (fun i k -> i,k) keys) in
+  match (p.Surgery_algebra.e - !y) land 3 with
+  | 0 -> false,fs | 2 -> true,fs
+  | _ -> refuse "conjugation produced a non-Hermitian Pauli"
+
+(* The rotation IR uses U=exp(-/+ i pi A/4) for rneg=false/true
+   (PauliRotation.Correctness.SingleQubitRows). U^dag P U=P when commuting
+   and +/- i A P otherwise. Newest frame rotation is conjugated first. *)
+let conjugate ?(distinct=[]) (frame : quarter list) fs =
+  if not (unselected fs) then refuse "record-selected Pauli factors need a runtime frame";
+  List.fold_left (fun (negative,fs) q ->
+    if Ppmc.commutes_d distinct q.rotation.raxis fs=Some true then negative,fs
+    else begin
+      let keys=sites ~distinct [fs;q.rotation.raxis] in
+      let p=pauli keys fs and a=pauli keys q.rotation.raxis in
+      if Surgery_algebra.commute a p then negative,fs else begin
+        Surgery_algebra.mul_into a p;
+        a.e <- (a.e + (if q.rotation.rneg then 3 else 1)) land 3;
+        let sign,fs=factors keys a in negative<>sign,fs
+      end
+    end) (false,fs) frame
+
+let identity ?(distinct=[]) frame =
+  try
+    let keys=sites ~distinct (List.map (fun q -> q.rotation.raxis) frame) in
+    List.for_all (fun (reg,qubit) -> List.for_all (fun kind ->
+      let f={reg;qubit;kind;sel=None} in
+      conjugate ~distinct frame [f]=(false,[f])) [X;Z]) keys
+  with Refused _ -> false
+
+(* Reuse R1's existing quarter recognizer. Require the generated private M
+   records and unselected data axes; no ancilla frame may cross preparation. *)
+let take_quarter p =
+  match Rules1.spine_take 5 p with
+  | Some ((PrepMagic(YPlus,_)::MeasP(fs,r0)::MeasP(_,r1)::_ as five),rest)
+      when List.length fs>=2 && r0.creg=M && r1.creg=M ->
+      let axis=List.filteri (fun i _ -> i<List.length fs-1) fs in
+      if not (List.for_all (fun f -> f.reg=Q && f.sel=None) axis)
+         || not (Rules1.quarter_items axis false five) then None
+      else begin
+        match Rules1.spine_take 1 rest with
+        | Some ([FrameP fs'],tail) when fs'=axis ->
+            Some ({rotation={rneg=true;rexp=Lit 2;raxis=axis};
+                   original=seq_all (five@[FrameP fs'])},tail)
+        | _ -> Some ({rotation={rneg=false;rexp=Lit 2;raxis=axis};
+                      original=seq_all five},rest)
+      end
+  | _ -> None
+
+let signed_measure negative fs dst =
+  if not negative then MeasP(fs,dst) else
+  match fs with
+  | [] -> refuse "negative identity measurement needs an explicit constant record"
+  | f::_ ->
+      (* Q anticommutes with P, so Q (I +/- P) Q = I -/+ P. This preserves
+         the recorded bit and post-measurement state without a record rewrite. *)
+      let anti={f with kind=(match f.kind with X -> Z | Y | Z -> X)} in
+      seq_all [FrameP [anti];MeasP(fs,dst);FrameP [anti]]
+
+(* Fixed conjugation preserves an incoming frame through a branch. Quarters in
+   a record-conditioned body remain executed, hence no runtime Clifford frame
+   is invented. Calls cannot be rewritten without their instantiated bodies. *)
+type rotation_calls = {
+  describe : ast -> rot_sym option;
+  emit : rot_sym -> ast;
+}
+
+let unshadowed distinct variable =
+  List.filter (fun (a,b) -> not (Prog.mentions_e variable a || Prog.mentions_e variable b)) distinct
+
+let rec fixed ?rotation_calls ~distinct frame p =
+  let axis fs=conjugate ~distinct frame fs in
+  let go=fixed ?rotation_calls ~distinct frame in
+  let loop variable body =
+    if List.exists (fun q -> List.exists (fun f -> Prog.mentions_e variable f.qubit)
+      q.rotation.raxis) frame then refuse "loop binder shadows incoming frame support";
+    fixed ?rotation_calls ~distinct:(unshadowed distinct variable) frame body in
+  match p with
+  | Nop | ParityC _ -> p
+  | App(a,b) -> App(go a,go b)
+  | MeasP(fs,dst) -> let n,fs=axis fs in signed_measure n fs dst
+  | Meas(q,c) -> let n,fs=axis [Ppmc.zq q] in signed_measure n fs {creg=C;cidx=c}
+  | FrameP fs -> let _,fs=axis fs in if fs=[] then Nop else FrameP fs
+  | PpmRot r -> let n,fs=axis r.paxis in PpmRot {r with pneg=r.pneg<>n;paxis=fs}
+  | Rot r -> let n,fs=axis r.raxis in Rot {r with rneg=r.rneg<>n;raxis=fs}
+  | PrepMagic _ -> p
+  | Cond(s,b) -> Cond(s,go b)
+  | CondNot(s,b) -> CondNot(s,go b)
+  | Ite(g,a,b) -> Ite(g,go a,go b)
+  | ForRange(v,l,h,b) -> ForRange(v,l,h,loop v b)
+  | ForRangeH(v,l,h,b) -> ForRangeH(v,l,h,loop v b)
+  | ForRangeDown(v,h,b) -> ForRangeDown(v,h,loop v b)
+  | Embed _ -> refuse "placement boundary"
+  | Call _ -> (match rotation_calls with
+      | Some calls -> (match calls.describe p with
+          | Some r -> let sign,raxis=axis r.raxis in
+              calls.emit {r with raxis;rneg=r.rneg<>sign}
+          | None -> refuse "call boundary")
+      | None -> refuse "call boundary")
+  | FrameC _ -> refuse "unsigned FrameC has no executable rotation angle"
+  | Gate _ -> refuse "gate leaf requires the existing P3-P6 lowering"
+
+let apply_generated ?(distinct=[]) ?rotation_calls ?(discard_final_quantum=false) body =
+  let report=ref empty_report in
+  let boundary name=report:={!report with boundaries=
+    (name,1+Option.value ~default:0 (List.assoc_opt name !report.boundaries))::
+      List.remove_assoc name !report.boundaries} in
+  let flush why frame =
+    if frame=[] then Nop else begin
+      boundary why;
+      report:={!report with materialized= !report.materialized+List.length frame};
+      seq_all (List.rev_map (fun q -> q.original) frame)
+    end in
+  let rec nested distinct = function
+    | Cond(s,b) -> Cond(s,region distinct false b)
+    | CondNot(s,b) -> CondNot(s,region distinct false b)
+    | Ite(g,a,b) -> Ite(g,region distinct false a,region distinct false b)
+    | ForRange(v,l,h,b) -> ForRange(v,l,h,region (unshadowed distinct v) false b)
+    | ForRangeH(v,l,h,b) -> ForRangeH(v,l,h,region (unshadowed distinct v) false b)
+    | ForRangeDown(v,h,b) -> ForRangeDown(v,h,region (unshadowed distinct v) false b)
+    | Embed(e,b) -> Embed(e,region distinct false b)
+    | p -> p
+  and region distinct discard p =
+    let rec run frame acc p =
+      let p=Passes.flat p in
+      match take_quarter p with
+      | Some(q,rest) ->
+          report:={!report with absorbed= !report.absorbed+1};
+          let frame=q::frame in
+          if identity ~distinct frame then begin
+            report:={!report with cancelled= !report.cancelled+List.length frame};
+            run [] acc rest
+          end else run frame acc rest
+      | None -> match p with
+        | Nop ->
+            let tail=if discard then Nop else flush "region exit" frame in
+            seq_all (List.rev (tail::acc))
+        | App(a,rest) -> step frame acc a rest
+        | a -> step frame acc a Nop
+    and step frame acc a rest =
+      if frame=[] then run [] (nested distinct a::acc) rest
+      else
+        try
+          let translated=fixed ?rotation_calls ~distinct frame a in
+          (match a with Meas _ | MeasP _ ->
+            report:={!report with conjugated_measurements= !report.conjugated_measurements+1};
+            (match translated with App _ ->
+              report:={!report with signed_measurements= !report.signed_measurements+1} | _ -> ())
+           | _ -> ());
+          run frame (translated::acc) rest
+        with Refused why ->
+          let materialized=flush why frame in
+          run [] (nested distinct a::materialized::acc) rest
+    in run [] [] p
+  in
+  let result=region distinct discard_final_quantum body in
+  result,!report
+
+(* This is a syntactic remainder inventory, not a gate-count estimate. A strict
+   PSSPC consumer must refuse any data quarter that remains, including adaptive
+   corrections. Ancilla synthesis Cliffords have a different paper assumption. *)
+let rec data_quarters body =
+  let body=Passes.flat body in
+  match take_quarter body with
+  | Some(_,rest) -> 1+data_quarters rest
+  | None -> match body with
+    | App(a,b) | Ite(_,a,b) -> data_quarters a+data_quarters b
+    | Cond(_,b) | CondNot(_,b) | ForRange(_,_,_,b) | ForRangeH(_,_,_,b)
+    | ForRangeDown(_,_,b) | Embed(_,b) -> data_quarters b
+    | _ -> 0

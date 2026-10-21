@@ -1,0 +1,693 @@
+gadget jcAdder(nn, nL, tB, yB, cB, cb):
+  for 0 <= i < nn-1:
+    if i != 0:
+      prepare |CCZ> -> anc[37·i]
+      measure Z q[i+tB] Z anc[37·i] -> m[74·i]
+      measure Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)] Z anc[37·i+1] -> m[74·i+1]
+      measure X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)] Z anc[37·i+2] -> m[74·i+2]
+      measure X anc[37·i] -> m[74·i+3]
+      measure X anc[37·i+1] -> m[74·i+4]
+      measure X anc[37·i+2] -> m[74·i+5]
+      when m[74·i+3]:
+        frame Z q[i+tB]
+      when m[74·i+4]:
+        frame Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+      when m[74·i+5]:
+        frame X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+      when m[74·i]:
+        prepare |Y+> -> anc[37·i+3]
+        measure Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)] X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)] Z anc[37·i+3] -> m[74·i+6]
+        measure X anc[37·i+3] -> m[74·i+7]
+        when m[74·i+6]:
+          frame Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)] X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+        when m[74·i+7]:
+          frame Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)] X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+        prepare |Y+> -> anc[37·i+4]
+        measure Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)] Z anc[37·i+4] -> m[74·i+8]
+        measure X anc[37·i+4] -> m[74·i+9]
+        when m[74·i+8]:
+          frame Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+        when m[74·i+9]:
+          frame Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+        frame Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+        prepare |Y+> -> anc[37·i+5]
+        measure X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)] Z anc[37·i+5] -> m[74·i+10]
+        measure X anc[37·i+5] -> m[74·i+11]
+        when m[74·i+10]:
+          frame X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+        when m[74·i+11]:
+          frame X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+        frame X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+      when m[74·i+1]:
+        prepare |Y+> -> anc[37·i+6]
+        measure Z q[i+tB] X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)] Z anc[37·i+6] -> m[74·i+12]
+        measure X anc[37·i+6] -> m[74·i+13]
+        when m[74·i+12]:
+          frame Z q[i+tB] X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+        when m[74·i+13]:
+          frame Z q[i+tB] X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+        prepare |Y+> -> anc[37·i+7]
+        measure Z q[i+tB] Z anc[37·i+7] -> m[74·i+14]
+        measure X anc[37·i+7] -> m[74·i+15]
+        when m[74·i+14]:
+          frame Z q[i+tB]
+        when m[74·i+15]:
+          frame Z q[i+tB]
+        frame Z q[i+tB]
+        prepare |Y+> -> anc[37·i+8]
+        measure X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)] Z anc[37·i+8] -> m[74·i+16]
+        measure X anc[37·i+8] -> m[74·i+17]
+        when m[74·i+16]:
+          frame X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+        when m[74·i+17]:
+          frame X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+        frame X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+      when m[74·i+2]:
+        prepare |Y+> -> anc[37·i+9]
+        measure Z q[i+tB] Z anc[37·i+9] -> m[74·i+18]
+        measure X anc[37·i+9] -> m[74·i+19]
+        when m[74·i+18]:
+          frame Z q[i+tB]
+        when m[74·i+19]:
+          frame Z q[i+tB]
+        frame Z q[i+tB]
+        prepare |Y+> -> anc[37·i+10]
+        measure Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)] Z anc[37·i+10] -> m[74·i+20]
+        measure X anc[37·i+10] -> m[74·i+21]
+        when m[74·i+20]:
+          frame Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+        when m[74·i+21]:
+          frame Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+        frame Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+        prepare |Y+> -> anc[37·i+11]
+        measure Z q[i+tB] Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)] Z anc[37·i+11] -> m[74·i+22]
+        measure X anc[37·i+11] -> m[74·i+23]
+        when m[74·i+22]:
+          frame Z q[i+tB] Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+        when m[74·i+23]:
+          frame Z q[i+tB] Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+      when m[74·i]:
+        when m[74·i+1]:
+          frame X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+      when m[74·i]:
+        when m[74·i+2]:
+          frame Z q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+      when m[74·i+1]:
+        when m[74·i+2]:
+          frame Z q[i+tB]
+      prepare |Y+> -> anc[37·i+12]
+      measure Z q[cB·(((3·(i-1)+2) mod 3)/2)+tB·(1-(3·(i-1)+2) mod 3)+yB·(((3·(i-1)+2) mod 3) mod 2)+(1-(3·(i-1)+2) mod 3)·((3·(i-1)+2)/3)+((3·(i-1)+2)/3)·(((3·(i-1)+2) mod 3)/2)+((3·(i-1)+2)/3)·(((3·(i-1)+2) mod 3) mod 2)] X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)] Z anc[37·i+12] -> m[74·i+24]
+      measure X anc[37·i+12] -> m[74·i+25]
+      when m[74·i+24]:
+        frame Z q[cB·(((3·(i-1)+2) mod 3)/2)+tB·(1-(3·(i-1)+2) mod 3)+yB·(((3·(i-1)+2) mod 3) mod 2)+(1-(3·(i-1)+2) mod 3)·((3·(i-1)+2)/3)+((3·(i-1)+2)/3)·(((3·(i-1)+2) mod 3)/2)+((3·(i-1)+2)/3)·(((3·(i-1)+2) mod 3) mod 2)] X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+      when m[74·i+25]:
+        frame Z q[cB·(((3·(i-1)+2) mod 3)/2)+tB·(1-(3·(i-1)+2) mod 3)+yB·(((3·(i-1)+2) mod 3) mod 2)+(1-(3·(i-1)+2) mod 3)·((3·(i-1)+2)/3)+((3·(i-1)+2)/3)·(((3·(i-1)+2) mod 3)/2)+((3·(i-1)+2)/3)·(((3·(i-1)+2) mod 3) mod 2)] X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+      prepare |Y+> -> anc[37·i+13]
+      measure Z q[cB·(((3·(i-1)+2) mod 3)/2)+tB·(1-(3·(i-1)+2) mod 3)+yB·(((3·(i-1)+2) mod 3) mod 2)+(1-(3·(i-1)+2) mod 3)·((3·(i-1)+2)/3)+((3·(i-1)+2)/3)·(((3·(i-1)+2) mod 3)/2)+((3·(i-1)+2)/3)·(((3·(i-1)+2) mod 3) mod 2)] Z anc[37·i+13] -> m[74·i+26]
+      measure X anc[37·i+13] -> m[74·i+27]
+      when m[74·i+26]:
+        frame Z q[cB·(((3·(i-1)+2) mod 3)/2)+tB·(1-(3·(i-1)+2) mod 3)+yB·(((3·(i-1)+2) mod 3) mod 2)+(1-(3·(i-1)+2) mod 3)·((3·(i-1)+2)/3)+((3·(i-1)+2)/3)·(((3·(i-1)+2) mod 3)/2)+((3·(i-1)+2)/3)·(((3·(i-1)+2) mod 3) mod 2)]
+      when m[74·i+27]:
+        frame Z q[cB·(((3·(i-1)+2) mod 3)/2)+tB·(1-(3·(i-1)+2) mod 3)+yB·(((3·(i-1)+2) mod 3) mod 2)+(1-(3·(i-1)+2) mod 3)·((3·(i-1)+2)/3)+((3·(i-1)+2)/3)·(((3·(i-1)+2) mod 3)/2)+((3·(i-1)+2)/3)·(((3·(i-1)+2) mod 3) mod 2)]
+      frame Z q[cB·(((3·(i-1)+2) mod 3)/2)+tB·(1-(3·(i-1)+2) mod 3)+yB·(((3·(i-1)+2) mod 3) mod 2)+(1-(3·(i-1)+2) mod 3)·((3·(i-1)+2)/3)+((3·(i-1)+2)/3)·(((3·(i-1)+2) mod 3)/2)+((3·(i-1)+2)/3)·(((3·(i-1)+2) mod 3) mod 2)]
+      prepare |Y+> -> anc[37·i+14]
+      measure X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)] Z anc[37·i+14] -> m[74·i+28]
+      measure X anc[37·i+14] -> m[74·i+29]
+      when m[74·i+28]:
+        frame X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+      when m[74·i+29]:
+        frame X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+      frame X q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+      prepare |Y+> -> anc[37·i+15]
+      measure Z q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)] X q[i+tB+1] Z anc[37·i+15] -> m[74·i+30]
+      measure X anc[37·i+15] -> m[74·i+31]
+      when m[74·i+30]:
+        frame Z q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)] X q[i+tB+1]
+      when m[74·i+31]:
+        frame Z q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)] X q[i+tB+1]
+      frame Z q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)]
+      prepare |Y+> -> anc[37·i+16]
+      measure X q[i+tB+1] Z anc[37·i+16] -> m[74·i+32]
+      measure X anc[37·i+16] -> m[74·i+33]
+      when m[74·i+32]:
+        frame X q[i+tB+1]
+      when m[74·i+33]:
+        frame X q[i+tB+1]
+      frame X q[i+tB+1]
+      prepare |Y+> -> anc[37·i+17]
+      measure Z q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)] X q[cB·(((3·i+4) mod 3)/2)+tB·(1-(3·i+4) mod 3)+yB·(((3·i+4) mod 3) mod 2)+(1-(3·i+4) mod 3)·((3·i+4)/3)+((3·i+4)/3)·(((3·i+4) mod 3)/2)+((3·i+4)/3)·(((3·i+4) mod 3) mod 2)] Z anc[37·i+17] -> m[74·i+34]
+      measure X anc[37·i+17] -> m[74·i+35]
+      when m[74·i+34]:
+        frame Z q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)] X q[cB·(((3·i+4) mod 3)/2)+tB·(1-(3·i+4) mod 3)+yB·(((3·i+4) mod 3) mod 2)+(1-(3·i+4) mod 3)·((3·i+4)/3)+((3·i+4)/3)·(((3·i+4) mod 3)/2)+((3·i+4)/3)·(((3·i+4) mod 3) mod 2)]
+      when m[74·i+35]:
+        frame Z q[cB·(((3·i+2) mod 3)/2)+tB·(1-(3·i+2) mod 3)+yB·(((3·i+2) mod 3) mod 2)+(1-(3·i+2) mod 3)·((3·i+2)/3)+((3·i+2)/3)·(((3·i+2) mod 3)/2)+((3·i+2)/3)·(((3·i+2) mod 3) mod 2)] X q[cB·(((3·i+4) mod 3)/2)+tB·(1-(3·i+4) mod 3)+yB·(((3·i+4) mod 3) mod 2)+(1-(3·i+4) mod 3)·((3·i+4)/3)+((3·i+4)/3)·(((3·i+4) mod 3)/2)+((3·i+4)/3)·(((3·i+4) mod 3) mod 2)]
+      prepare |Y+> -> anc[37·i+18]
+      measure X q[cB·(((3·i+4) mod 3)/2)+tB·(1-(3·i+4) mod 3)+yB·(((3·i+4) mod 3) mod 2)+(1-(3·i+4) mod 3)·((3·i+4)/3)+((3·i+4)/3)·(((3·i+4) mod 3)/2)+((3·i+4)/3)·(((3·i+4) mod 3) mod 2)] Z anc[37·i+18] -> m[74·i+36]
+      measure X anc[37·i+18] -> m[74·i+37]
+      when m[74·i+36]:
+        frame X q[cB·(((3·i+4) mod 3)/2)+tB·(1-(3·i+4) mod 3)+yB·(((3·i+4) mod 3) mod 2)+(1-(3·i+4) mod 3)·((3·i+4)/3)+((3·i+4)/3)·(((3·i+4) mod 3)/2)+((3·i+4)/3)·(((3·i+4) mod 3) mod 2)]
+      when m[74·i+37]:
+        frame X q[cB·(((3·i+4) mod 3)/2)+tB·(1-(3·i+4) mod 3)+yB·(((3·i+4) mod 3) mod 2)+(1-(3·i+4) mod 3)·((3·i+4)/3)+((3·i+4)/3)·(((3·i+4) mod 3)/2)+((3·i+4)/3)·(((3·i+4) mod 3) mod 2)]
+      frame X q[cB·(((3·i+4) mod 3)/2)+tB·(1-(3·i+4) mod 3)+yB·(((3·i+4) mod 3) mod 2)+(1-(3·i+4) mod 3)·((3·i+4)/3)+((3·i+4)/3)·(((3·i+4) mod 3)/2)+((3·i+4)/3)·(((3·i+4) mod 3) mod 2)]
+    else:
+      prepare |CCZ> -> anc[37·i]
+      measure Z q[tB] Z anc[37·i] -> m[74·i]
+      measure Z q[yB] Z anc[37·i+1] -> m[74·i+1]
+      measure X q[cB] Z anc[37·i+2] -> m[74·i+2]
+      measure X anc[37·i] -> m[74·i+3]
+      measure X anc[37·i+1] -> m[74·i+4]
+      measure X anc[37·i+2] -> m[74·i+5]
+      when m[74·i+3]:
+        frame Z q[tB]
+      when m[74·i+4]:
+        frame Z q[yB]
+      when m[74·i+5]:
+        frame X q[cB]
+      when m[74·i]:
+        prepare |Y+> -> anc[37·i+3]
+        measure Z q[yB] X q[cB] Z anc[37·i+3] -> m[74·i+6]
+        measure X anc[37·i+3] -> m[74·i+7]
+        when m[74·i+6]:
+          frame Z q[yB] X q[cB]
+        when m[74·i+7]:
+          frame Z q[yB] X q[cB]
+        prepare |Y+> -> anc[37·i+4]
+        measure Z q[yB] Z anc[37·i+4] -> m[74·i+8]
+        measure X anc[37·i+4] -> m[74·i+9]
+        when m[74·i+8]:
+          frame Z q[yB]
+        when m[74·i+9]:
+          frame Z q[yB]
+        frame Z q[yB]
+        prepare |Y+> -> anc[37·i+5]
+        measure X q[cB] Z anc[37·i+5] -> m[74·i+10]
+        measure X anc[37·i+5] -> m[74·i+11]
+        when m[74·i+10]:
+          frame X q[cB]
+        when m[74·i+11]:
+          frame X q[cB]
+        frame X q[cB]
+      when m[74·i+1]:
+        prepare |Y+> -> anc[37·i+6]
+        measure Z q[tB] X q[cB] Z anc[37·i+6] -> m[74·i+12]
+        measure X anc[37·i+6] -> m[74·i+13]
+        when m[74·i+12]:
+          frame Z q[tB] X q[cB]
+        when m[74·i+13]:
+          frame Z q[tB] X q[cB]
+        prepare |Y+> -> anc[37·i+7]
+        measure Z q[tB] Z anc[37·i+7] -> m[74·i+14]
+        measure X anc[37·i+7] -> m[74·i+15]
+        when m[74·i+14]:
+          frame Z q[tB]
+        when m[74·i+15]:
+          frame Z q[tB]
+        frame Z q[tB]
+        prepare |Y+> -> anc[37·i+8]
+        measure X q[cB] Z anc[37·i+8] -> m[74·i+16]
+        measure X anc[37·i+8] -> m[74·i+17]
+        when m[74·i+16]:
+          frame X q[cB]
+        when m[74·i+17]:
+          frame X q[cB]
+        frame X q[cB]
+      when m[74·i+2]:
+        prepare |Y+> -> anc[37·i+9]
+        measure Z q[tB] Z anc[37·i+9] -> m[74·i+18]
+        measure X anc[37·i+9] -> m[74·i+19]
+        when m[74·i+18]:
+          frame Z q[tB]
+        when m[74·i+19]:
+          frame Z q[tB]
+        frame Z q[tB]
+        prepare |Y+> -> anc[37·i+10]
+        measure Z q[yB] Z anc[37·i+10] -> m[74·i+20]
+        measure X anc[37·i+10] -> m[74·i+21]
+        when m[74·i+20]:
+          frame Z q[yB]
+        when m[74·i+21]:
+          frame Z q[yB]
+        frame Z q[yB]
+        prepare |Y+> -> anc[37·i+11]
+        measure Z q[tB] Z q[yB] Z anc[37·i+11] -> m[74·i+22]
+        measure X anc[37·i+11] -> m[74·i+23]
+        when m[74·i+22]:
+          frame Z q[tB] Z q[yB]
+        when m[74·i+23]:
+          frame Z q[tB] Z q[yB]
+      when m[74·i]:
+        when m[74·i+1]:
+          frame X q[cB]
+      when m[74·i]:
+        when m[74·i+2]:
+          frame Z q[yB]
+      when m[74·i+1]:
+        when m[74·i+2]:
+          frame Z q[tB]
+      prepare |Y+> -> anc[37·i+12]
+      measure Z q[cB] Z anc[37·i+12] -> m[74·i+24]
+      measure X anc[37·i+12] -> m[74·i+25]
+      when m[74·i+24]:
+        frame Z q[cB]
+      when m[74·i+25]:
+        frame Z q[cB]
+      frame Z q[cB]
+      prepare |Y+> -> anc[37·i+13]
+      measure Z q[cB] X q[tB+1] Z anc[37·i+13] -> m[74·i+26]
+      measure X anc[37·i+13] -> m[74·i+27]
+      when m[74·i+26]:
+        frame Z q[cB] X q[tB+1]
+      when m[74·i+27]:
+        frame Z q[cB] X q[tB+1]
+      prepare |Y+> -> anc[37·i+14]
+      measure X q[tB+1] Z anc[37·i+14] -> m[74·i+28]
+      measure X anc[37·i+14] -> m[74·i+29]
+      when m[74·i+28]:
+        frame X q[tB+1]
+      when m[74·i+29]:
+        frame X q[tB+1]
+      frame X q[tB+1]
+      prepare |Y+> -> anc[37·i+15]
+      measure Z q[cB] X q[yB+1] Z anc[37·i+15] -> m[74·i+30]
+      measure X anc[37·i+15] -> m[74·i+31]
+      when m[74·i+30]:
+        frame Z q[cB] X q[yB+1]
+      when m[74·i+31]:
+        frame Z q[cB] X q[yB+1]
+      prepare |Y+> -> anc[37·i+16]
+      measure Z q[cB] Z anc[37·i+16] -> m[74·i+32]
+      measure X anc[37·i+16] -> m[74·i+33]
+      when m[74·i+32]:
+        frame Z q[cB]
+      when m[74·i+33]:
+        frame Z q[cB]
+      frame Z q[cB]
+      prepare |Y+> -> anc[37·i+17]
+      measure X q[yB+1] Z anc[37·i+17] -> m[74·i+34]
+      measure X anc[37·i+17] -> m[74·i+35]
+      when m[74·i+34]:
+        frame X q[yB+1]
+      when m[74·i+35]:
+        frame X q[yB+1]
+      frame X q[yB+1]
+  prepare |CCZ> -> anc[37·(nn-1)]
+  measure Z q[tB+(nn-1)] Z anc[37·(nn-1)] -> m[74·(nn-1)]
+  measure Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)] Z anc[37·(nn-1)+1] -> m[74·(nn-1)+1]
+  measure X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)] Z anc[37·(nn-1)+2] -> m[74·(nn-1)+2]
+  measure X anc[37·(nn-1)] -> m[74·(nn-1)+3]
+  measure X anc[37·(nn-1)+1] -> m[74·(nn-1)+4]
+  measure X anc[37·(nn-1)+2] -> m[74·(nn-1)+5]
+  when m[74·(nn-1)+3]:
+    frame Z q[tB+(nn-1)]
+  when m[74·(nn-1)+4]:
+    frame Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+  when m[74·(nn-1)+5]:
+    frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+  when m[74·(nn-1)]:
+    prepare |Y+> -> anc[37·(nn-1)+3]
+    measure Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)] X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)] Z anc[37·(nn-1)+3] -> m[74·(nn-1)+6]
+    measure X anc[37·(nn-1)+3] -> m[74·(nn-1)+7]
+    when m[74·(nn-1)+6]:
+      frame Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)] X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    when m[74·(nn-1)+7]:
+      frame Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)] X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    prepare |Y+> -> anc[37·(nn-1)+4]
+    measure Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)] Z anc[37·(nn-1)+4] -> m[74·(nn-1)+8]
+    measure X anc[37·(nn-1)+4] -> m[74·(nn-1)+9]
+    when m[74·(nn-1)+8]:
+      frame Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+    when m[74·(nn-1)+9]:
+      frame Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+    frame Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+    prepare |Y+> -> anc[37·(nn-1)+5]
+    measure X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)] Z anc[37·(nn-1)+5] -> m[74·(nn-1)+10]
+    measure X anc[37·(nn-1)+5] -> m[74·(nn-1)+11]
+    when m[74·(nn-1)+10]:
+      frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    when m[74·(nn-1)+11]:
+      frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+  when m[74·(nn-1)+1]:
+    prepare |Y+> -> anc[37·(nn-1)+6]
+    measure Z q[tB+(nn-1)] X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)] Z anc[37·(nn-1)+6] -> m[74·(nn-1)+12]
+    measure X anc[37·(nn-1)+6] -> m[74·(nn-1)+13]
+    when m[74·(nn-1)+12]:
+      frame Z q[tB+(nn-1)] X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    when m[74·(nn-1)+13]:
+      frame Z q[tB+(nn-1)] X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    prepare |Y+> -> anc[37·(nn-1)+7]
+    measure Z q[tB+(nn-1)] Z anc[37·(nn-1)+7] -> m[74·(nn-1)+14]
+    measure X anc[37·(nn-1)+7] -> m[74·(nn-1)+15]
+    when m[74·(nn-1)+14]:
+      frame Z q[tB+(nn-1)]
+    when m[74·(nn-1)+15]:
+      frame Z q[tB+(nn-1)]
+    frame Z q[tB+(nn-1)]
+    prepare |Y+> -> anc[37·(nn-1)+8]
+    measure X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)] Z anc[37·(nn-1)+8] -> m[74·(nn-1)+16]
+    measure X anc[37·(nn-1)+8] -> m[74·(nn-1)+17]
+    when m[74·(nn-1)+16]:
+      frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    when m[74·(nn-1)+17]:
+      frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+  when m[74·(nn-1)+2]:
+    prepare |Y+> -> anc[37·(nn-1)+9]
+    measure Z q[tB+(nn-1)] Z anc[37·(nn-1)+9] -> m[74·(nn-1)+18]
+    measure X anc[37·(nn-1)+9] -> m[74·(nn-1)+19]
+    when m[74·(nn-1)+18]:
+      frame Z q[tB+(nn-1)]
+    when m[74·(nn-1)+19]:
+      frame Z q[tB+(nn-1)]
+    frame Z q[tB+(nn-1)]
+    prepare |Y+> -> anc[37·(nn-1)+10]
+    measure Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)] Z anc[37·(nn-1)+10] -> m[74·(nn-1)+20]
+    measure X anc[37·(nn-1)+10] -> m[74·(nn-1)+21]
+    when m[74·(nn-1)+20]:
+      frame Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+    when m[74·(nn-1)+21]:
+      frame Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+    frame Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+    prepare |Y+> -> anc[37·(nn-1)+11]
+    measure Z q[tB+(nn-1)] Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)] Z anc[37·(nn-1)+11] -> m[74·(nn-1)+22]
+    measure X anc[37·(nn-1)+11] -> m[74·(nn-1)+23]
+    when m[74·(nn-1)+22]:
+      frame Z q[tB+(nn-1)] Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+    when m[74·(nn-1)+23]:
+      frame Z q[tB+(nn-1)] Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+  when m[74·(nn-1)]:
+    when m[74·(nn-1)+1]:
+      frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+  when m[74·(nn-1)]:
+    when m[74·(nn-1)+2]:
+      frame Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+  when m[74·(nn-1)+1]:
+    when m[74·(nn-1)+2]:
+      frame Z q[tB+(nn-1)]
+  if nn-1 != 0:
+    prepare |Y+> -> anc[37·(nn-1)+12]
+    measure Z q[cB·(((3·(nn-2)+2) mod 3)/2)+tB·(1-(3·(nn-2)+2) mod 3)+yB·(((3·(nn-2)+2) mod 3) mod 2)+(1-(3·(nn-2)+2) mod 3)·((3·(nn-2)+2)/3)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3)/2)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3) mod 2)] X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)] Z anc[37·(nn-1)+12] -> m[74·(nn-1)+24]
+    measure X anc[37·(nn-1)+12] -> m[74·(nn-1)+25]
+    when m[74·(nn-1)+24]:
+      frame Z q[cB·(((3·(nn-2)+2) mod 3)/2)+tB·(1-(3·(nn-2)+2) mod 3)+yB·(((3·(nn-2)+2) mod 3) mod 2)+(1-(3·(nn-2)+2) mod 3)·((3·(nn-2)+2)/3)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3)/2)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3) mod 2)] X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    when m[74·(nn-1)+25]:
+      frame Z q[cB·(((3·(nn-2)+2) mod 3)/2)+tB·(1-(3·(nn-2)+2) mod 3)+yB·(((3·(nn-2)+2) mod 3) mod 2)+(1-(3·(nn-2)+2) mod 3)·((3·(nn-2)+2)/3)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3)/2)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3) mod 2)] X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    prepare |Y+> -> anc[37·(nn-1)+13]
+    measure Z q[cB·(((3·(nn-2)+2) mod 3)/2)+tB·(1-(3·(nn-2)+2) mod 3)+yB·(((3·(nn-2)+2) mod 3) mod 2)+(1-(3·(nn-2)+2) mod 3)·((3·(nn-2)+2)/3)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3)/2)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3) mod 2)] Z anc[37·(nn-1)+13] -> m[74·(nn-1)+26]
+    measure X anc[37·(nn-1)+13] -> m[74·(nn-1)+27]
+    when m[74·(nn-1)+26]:
+      frame Z q[cB·(((3·(nn-2)+2) mod 3)/2)+tB·(1-(3·(nn-2)+2) mod 3)+yB·(((3·(nn-2)+2) mod 3) mod 2)+(1-(3·(nn-2)+2) mod 3)·((3·(nn-2)+2)/3)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3)/2)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3) mod 2)]
+    when m[74·(nn-1)+27]:
+      frame Z q[cB·(((3·(nn-2)+2) mod 3)/2)+tB·(1-(3·(nn-2)+2) mod 3)+yB·(((3·(nn-2)+2) mod 3) mod 2)+(1-(3·(nn-2)+2) mod 3)·((3·(nn-2)+2)/3)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3)/2)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3) mod 2)]
+    frame Z q[cB·(((3·(nn-2)+2) mod 3)/2)+tB·(1-(3·(nn-2)+2) mod 3)+yB·(((3·(nn-2)+2) mod 3) mod 2)+(1-(3·(nn-2)+2) mod 3)·((3·(nn-2)+2)/3)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3)/2)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3) mod 2)]
+    prepare |Y+> -> anc[37·(nn-1)+14]
+    measure X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)] Z anc[37·(nn-1)+14] -> m[74·(nn-1)+28]
+    measure X anc[37·(nn-1)+14] -> m[74·(nn-1)+29]
+    when m[74·(nn-1)+28]:
+      frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    when m[74·(nn-1)+29]:
+      frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+  jcCarryTail(nn, nL, yB, cB, cb) @ id()
+  for 0 <= i < nn:
+    prepare |Y+> -> anc[3·i+37·(nn-1)+15]
+    measure Z q[i+tB] X q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)] Z anc[3·i+37·(nn-1)+15] -> m[6·i+74·(nn-1)+30]
+    measure X anc[3·i+37·(nn-1)+15] -> m[6·i+74·(nn-1)+31]
+    when m[6·i+74·(nn-1)+30]:
+      frame Z q[i+tB] X q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+    when m[6·i+74·(nn-1)+31]:
+      frame Z q[i+tB] X q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+    prepare |Y+> -> anc[3·i+37·(nn-1)+16]
+    measure Z q[i+tB] Z anc[3·i+37·(nn-1)+16] -> m[6·i+74·(nn-1)+32]
+    measure X anc[3·i+37·(nn-1)+16] -> m[6·i+74·(nn-1)+33]
+    when m[6·i+74·(nn-1)+32]:
+      frame Z q[i+tB]
+    when m[6·i+74·(nn-1)+33]:
+      frame Z q[i+tB]
+    frame Z q[i+tB]
+    prepare |Y+> -> anc[3·i+37·(nn-1)+17]
+    measure X q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)] Z anc[3·i+37·(nn-1)+17] -> m[6·i+74·(nn-1)+34]
+    measure X anc[3·i+37·(nn-1)+17] -> m[6·i+74·(nn-1)+35]
+    when m[6·i+74·(nn-1)+34]:
+      frame X q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+    when m[6·i+74·(nn-1)+35]:
+      frame X q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+    frame X q[cB·(((3·i+1) mod 3)/2)+tB·(1-(3·i+1) mod 3)+yB·(((3·i+1) mod 3) mod 2)+(1-(3·i+1) mod 3)·((3·i+1)/3)+((3·i+1)/3)·(((3·i+1) mod 3)/2)+((3·i+1)/3)·(((3·i+1) mod 3) mod 2)]
+  if nn-1 != 0:
+    prepare |Y+> -> anc[3·nn+37·(nn-1)+15]
+    measure Z q[cB·(((3·(nn-2)+2) mod 3)/2)+tB·(1-(3·(nn-2)+2) mod 3)+yB·(((3·(nn-2)+2) mod 3) mod 2)+(1-(3·(nn-2)+2) mod 3)·((3·(nn-2)+2)/3)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3)/2)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3) mod 2)] X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)] Z anc[3·nn+37·(nn-1)+15] -> m[6·nn+74·(nn-1)+30]
+    measure X anc[3·nn+37·(nn-1)+15] -> m[6·nn+74·(nn-1)+31]
+    when m[6·nn+74·(nn-1)+30]:
+      frame Z q[cB·(((3·(nn-2)+2) mod 3)/2)+tB·(1-(3·(nn-2)+2) mod 3)+yB·(((3·(nn-2)+2) mod 3) mod 2)+(1-(3·(nn-2)+2) mod 3)·((3·(nn-2)+2)/3)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3)/2)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3) mod 2)] X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    when m[6·nn+74·(nn-1)+31]:
+      frame Z q[cB·(((3·(nn-2)+2) mod 3)/2)+tB·(1-(3·(nn-2)+2) mod 3)+yB·(((3·(nn-2)+2) mod 3) mod 2)+(1-(3·(nn-2)+2) mod 3)·((3·(nn-2)+2)/3)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3)/2)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3) mod 2)] X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    prepare |Y+> -> anc[3·nn+37·(nn-1)+16]
+    measure Z q[cB·(((3·(nn-2)+2) mod 3)/2)+tB·(1-(3·(nn-2)+2) mod 3)+yB·(((3·(nn-2)+2) mod 3) mod 2)+(1-(3·(nn-2)+2) mod 3)·((3·(nn-2)+2)/3)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3)/2)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3) mod 2)] Z anc[3·nn+37·(nn-1)+16] -> m[6·nn+74·(nn-1)+32]
+    measure X anc[3·nn+37·(nn-1)+16] -> m[6·nn+74·(nn-1)+33]
+    when m[6·nn+74·(nn-1)+32]:
+      frame Z q[cB·(((3·(nn-2)+2) mod 3)/2)+tB·(1-(3·(nn-2)+2) mod 3)+yB·(((3·(nn-2)+2) mod 3) mod 2)+(1-(3·(nn-2)+2) mod 3)·((3·(nn-2)+2)/3)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3)/2)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3) mod 2)]
+    when m[6·nn+74·(nn-1)+33]:
+      frame Z q[cB·(((3·(nn-2)+2) mod 3)/2)+tB·(1-(3·(nn-2)+2) mod 3)+yB·(((3·(nn-2)+2) mod 3) mod 2)+(1-(3·(nn-2)+2) mod 3)·((3·(nn-2)+2)/3)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3)/2)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3) mod 2)]
+    frame Z q[cB·(((3·(nn-2)+2) mod 3)/2)+tB·(1-(3·(nn-2)+2) mod 3)+yB·(((3·(nn-2)+2) mod 3) mod 2)+(1-(3·(nn-2)+2) mod 3)·((3·(nn-2)+2)/3)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3)/2)+((3·(nn-2)+2)/3)·(((3·(nn-2)+2) mod 3) mod 2)]
+    prepare |Y+> -> anc[3·nn+37·(nn-1)+17]
+    measure X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)] Z anc[3·nn+37·(nn-1)+17] -> m[6·nn+74·(nn-1)+34]
+    measure X anc[3·nn+37·(nn-1)+17] -> m[6·nn+74·(nn-1)+35]
+    when m[6·nn+74·(nn-1)+34]:
+      frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    when m[6·nn+74·(nn-1)+35]:
+      frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+    frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+  prepare |Y+> -> anc[3·nn+37·(nn-1)+18]
+  measure Z q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)] Z anc[3·nn+37·(nn-1)+18] -> m[6·nn+74·(nn-1)+36]
+  measure X anc[3·nn+37·(nn-1)+18] -> m[6·nn+74·(nn-1)+37]
+  when m[6·nn+74·(nn-1)+36]:
+    frame Z q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+  when m[6·nn+74·(nn-1)+37]:
+    frame Z q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+  prepare |Y+> -> anc[3·nn+37·(nn-1)+19]
+  measure X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)] Z anc[3·nn+37·(nn-1)+19] -> m[6·nn+74·(nn-1)+38]
+  measure X anc[3·nn+37·(nn-1)+19] -> m[6·nn+74·(nn-1)+39]
+  when m[6·nn+74·(nn-1)+38]:
+    frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+  when m[6·nn+74·(nn-1)+39]:
+    frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+  prepare |Y+> -> anc[3·nn+37·(nn-1)+20]
+  measure Z q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)] Z anc[3·nn+37·(nn-1)+20] -> m[6·nn+74·(nn-1)+40]
+  measure X anc[3·nn+37·(nn-1)+20] -> m[6·nn+74·(nn-1)+41]
+  when m[6·nn+74·(nn-1)+40]:
+    frame Z q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+  when m[6·nn+74·(nn-1)+41]:
+    frame Z q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+  measure Z q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)] -> c[cb+nL-(nn+1)]
+  when c[cb+nL-(nn+1)]:
+    frame X q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+    prepare |Y+> -> anc[3·nn+37·(nn-1)+21]
+    measure Z q[tB+(nn-1)] Z anc[3·nn+37·(nn-1)+21] -> m[6·nn+74·(nn-1)+42]
+    measure X anc[3·nn+37·(nn-1)+21] -> m[6·nn+74·(nn-1)+43]
+    when m[6·nn+74·(nn-1)+42]:
+      frame Z q[tB+(nn-1)]
+    when m[6·nn+74·(nn-1)+43]:
+      frame Z q[tB+(nn-1)]
+    frame Z q[tB+(nn-1)]
+    prepare |Y+> -> anc[3·nn+37·(nn-1)+22]
+    measure Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)] Z anc[3·nn+37·(nn-1)+22] -> m[6·nn+74·(nn-1)+44]
+    measure X anc[3·nn+37·(nn-1)+22] -> m[6·nn+74·(nn-1)+45]
+    when m[6·nn+74·(nn-1)+44]:
+      frame Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+    when m[6·nn+74·(nn-1)+45]:
+      frame Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+    frame Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+    prepare |Y+> -> anc[3·nn+37·(nn-1)+23]
+    measure Z q[tB+(nn-1)] Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)] Z anc[3·nn+37·(nn-1)+23] -> m[6·nn+74·(nn-1)+46]
+    measure X anc[3·nn+37·(nn-1)+23] -> m[6·nn+74·(nn-1)+47]
+    when m[6·nn+74·(nn-1)+46]:
+      frame Z q[tB+(nn-1)] Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+    when m[6·nn+74·(nn-1)+47]:
+      frame Z q[tB+(nn-1)] Z q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+    frame X q[cB·(((3·(nn-1)+1) mod 3)/2)+tB·(1-(3·(nn-1)+1) mod 3)+yB·(((3·(nn-1)+1) mod 3) mod 2)+(1-(3·(nn-1)+1) mod 3)·((3·(nn-1)+1)/3)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3)/2)+((3·(nn-1)+1)/3)·(((3·(nn-1)+1) mod 3) mod 2)]
+    frame X q[cB·(((3·(nn-1)+2) mod 3)/2)+tB·(1-(3·(nn-1)+2) mod 3)+yB·(((3·(nn-1)+2) mod 3) mod 2)+(1-(3·(nn-1)+2) mod 3)·((3·(nn-1)+2)/3)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3)/2)+((3·(nn-1)+2)/3)·(((3·(nn-1)+2) mod 3) mod 2)]
+  for 0 <= k < nn-2:
+    prepare |Y+> -> anc[13·k+3·nn+37·(nn-1)+24]
+    measure Z q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)] X q[cB·(((3·(nn-(k+2))+4) mod 3)/2)+tB·(1-(3·(nn-(k+2))+4) mod 3)+yB·(((3·(nn-(k+2))+4) mod 3) mod 2)+(1-(3·(nn-(k+2))+4) mod 3)·((3·(nn-(k+2))+4)/3)+((3·(nn-(k+2))+4)/3)·(((3·(nn-(k+2))+4) mod 3)/2)+((3·(nn-(k+2))+4)/3)·(((3·(nn-(k+2))+4) mod 3) mod 2)] Z anc[13·k+3·nn+37·(nn-1)+24] -> m[26·k+6·nn+74·(nn-1)+48]
+    measure X anc[13·k+3·nn+37·(nn-1)+24] -> m[26·k+6·nn+74·(nn-1)+49]
+    when m[26·k+6·nn+74·(nn-1)+48]:
+      frame Z q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)] X q[cB·(((3·(nn-(k+2))+4) mod 3)/2)+tB·(1-(3·(nn-(k+2))+4) mod 3)+yB·(((3·(nn-(k+2))+4) mod 3) mod 2)+(1-(3·(nn-(k+2))+4) mod 3)·((3·(nn-(k+2))+4)/3)+((3·(nn-(k+2))+4)/3)·(((3·(nn-(k+2))+4) mod 3)/2)+((3·(nn-(k+2))+4)/3)·(((3·(nn-(k+2))+4) mod 3) mod 2)]
+    when m[26·k+6·nn+74·(nn-1)+49]:
+      frame Z q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)] X q[cB·(((3·(nn-(k+2))+4) mod 3)/2)+tB·(1-(3·(nn-(k+2))+4) mod 3)+yB·(((3·(nn-(k+2))+4) mod 3) mod 2)+(1-(3·(nn-(k+2))+4) mod 3)·((3·(nn-(k+2))+4)/3)+((3·(nn-(k+2))+4)/3)·(((3·(nn-(k+2))+4) mod 3)/2)+((3·(nn-(k+2))+4)/3)·(((3·(nn-(k+2))+4) mod 3) mod 2)]
+    frame Z q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)]
+    prepare |Y+> -> anc[13·k+3·nn+37·(nn-1)+25]
+    measure X q[cB·(((3·(nn-(k+2))+4) mod 3)/2)+tB·(1-(3·(nn-(k+2))+4) mod 3)+yB·(((3·(nn-(k+2))+4) mod 3) mod 2)+(1-(3·(nn-(k+2))+4) mod 3)·((3·(nn-(k+2))+4)/3)+((3·(nn-(k+2))+4)/3)·(((3·(nn-(k+2))+4) mod 3)/2)+((3·(nn-(k+2))+4)/3)·(((3·(nn-(k+2))+4) mod 3) mod 2)] Z anc[13·k+3·nn+37·(nn-1)+25] -> m[26·k+6·nn+74·(nn-1)+50]
+    measure X anc[13·k+3·nn+37·(nn-1)+25] -> m[26·k+6·nn+74·(nn-1)+51]
+    when m[26·k+6·nn+74·(nn-1)+50]:
+      frame X q[cB·(((3·(nn-(k+2))+4) mod 3)/2)+tB·(1-(3·(nn-(k+2))+4) mod 3)+yB·(((3·(nn-(k+2))+4) mod 3) mod 2)+(1-(3·(nn-(k+2))+4) mod 3)·((3·(nn-(k+2))+4)/3)+((3·(nn-(k+2))+4)/3)·(((3·(nn-(k+2))+4) mod 3)/2)+((3·(nn-(k+2))+4)/3)·(((3·(nn-(k+2))+4) mod 3) mod 2)]
+    when m[26·k+6·nn+74·(nn-1)+51]:
+      frame X q[cB·(((3·(nn-(k+2))+4) mod 3)/2)+tB·(1-(3·(nn-(k+2))+4) mod 3)+yB·(((3·(nn-(k+2))+4) mod 3) mod 2)+(1-(3·(nn-(k+2))+4) mod 3)·((3·(nn-(k+2))+4)/3)+((3·(nn-(k+2))+4)/3)·(((3·(nn-(k+2))+4) mod 3)/2)+((3·(nn-(k+2))+4)/3)·(((3·(nn-(k+2))+4) mod 3) mod 2)]
+    frame X q[cB·(((3·(nn-(k+2))+4) mod 3)/2)+tB·(1-(3·(nn-(k+2))+4) mod 3)+yB·(((3·(nn-(k+2))+4) mod 3) mod 2)+(1-(3·(nn-(k+2))+4) mod 3)·((3·(nn-(k+2))+4)/3)+((3·(nn-(k+2))+4)/3)·(((3·(nn-(k+2))+4) mod 3)/2)+((3·(nn-(k+2))+4)/3)·(((3·(nn-(k+2))+4) mod 3) mod 2)]
+    prepare |Y+> -> anc[13·k+3·nn+37·(nn-1)+26]
+    measure Z q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)] X q[tB+(nn-(k+2))+1] Z anc[13·k+3·nn+37·(nn-1)+26] -> m[26·k+6·nn+74·(nn-1)+52]
+    measure X anc[13·k+3·nn+37·(nn-1)+26] -> m[26·k+6·nn+74·(nn-1)+53]
+    when m[26·k+6·nn+74·(nn-1)+52]:
+      frame Z q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)] X q[tB+(nn-(k+2))+1]
+    when m[26·k+6·nn+74·(nn-1)+53]:
+      frame Z q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)] X q[tB+(nn-(k+2))+1]
+    prepare |Y+> -> anc[13·k+3·nn+37·(nn-1)+27]
+    measure X q[tB+(nn-(k+2))+1] Z anc[13·k+3·nn+37·(nn-1)+27] -> m[26·k+6·nn+74·(nn-1)+54]
+    measure X anc[13·k+3·nn+37·(nn-1)+27] -> m[26·k+6·nn+74·(nn-1)+55]
+    when m[26·k+6·nn+74·(nn-1)+54]:
+      frame X q[tB+(nn-(k+2))+1]
+    when m[26·k+6·nn+74·(nn-1)+55]:
+      frame X q[tB+(nn-(k+2))+1]
+    frame X q[tB+(nn-(k+2))+1]
+    prepare |Y+> -> anc[13·k+3·nn+37·(nn-1)+28]
+    measure Z q[cB·(((3·(nn-(k+3))+2) mod 3)/2)+tB·(1-(3·(nn-(k+3))+2) mod 3)+yB·(((3·(nn-(k+3))+2) mod 3) mod 2)+(1-(3·(nn-(k+3))+2) mod 3)·((3·(nn-(k+3))+2)/3)+((3·(nn-(k+3))+2)/3)·(((3·(nn-(k+3))+2) mod 3)/2)+((3·(nn-(k+3))+2)/3)·(((3·(nn-(k+3))+2) mod 3) mod 2)] X q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)] Z anc[13·k+3·nn+37·(nn-1)+28] -> m[26·k+6·nn+74·(nn-1)+56]
+    measure X anc[13·k+3·nn+37·(nn-1)+28] -> m[26·k+6·nn+74·(nn-1)+57]
+    when m[26·k+6·nn+74·(nn-1)+56]:
+      frame Z q[cB·(((3·(nn-(k+3))+2) mod 3)/2)+tB·(1-(3·(nn-(k+3))+2) mod 3)+yB·(((3·(nn-(k+3))+2) mod 3) mod 2)+(1-(3·(nn-(k+3))+2) mod 3)·((3·(nn-(k+3))+2)/3)+((3·(nn-(k+3))+2)/3)·(((3·(nn-(k+3))+2) mod 3)/2)+((3·(nn-(k+3))+2)/3)·(((3·(nn-(k+3))+2) mod 3) mod 2)] X q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)]
+    when m[26·k+6·nn+74·(nn-1)+57]:
+      frame Z q[cB·(((3·(nn-(k+3))+2) mod 3)/2)+tB·(1-(3·(nn-(k+3))+2) mod 3)+yB·(((3·(nn-(k+3))+2) mod 3) mod 2)+(1-(3·(nn-(k+3))+2) mod 3)·((3·(nn-(k+3))+2)/3)+((3·(nn-(k+3))+2)/3)·(((3·(nn-(k+3))+2) mod 3)/2)+((3·(nn-(k+3))+2)/3)·(((3·(nn-(k+3))+2) mod 3) mod 2)] X q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)]
+    prepare |Y+> -> anc[13·k+3·nn+37·(nn-1)+29]
+    measure Z q[cB·(((3·(nn-(k+3))+2) mod 3)/2)+tB·(1-(3·(nn-(k+3))+2) mod 3)+yB·(((3·(nn-(k+3))+2) mod 3) mod 2)+(1-(3·(nn-(k+3))+2) mod 3)·((3·(nn-(k+3))+2)/3)+((3·(nn-(k+3))+2)/3)·(((3·(nn-(k+3))+2) mod 3)/2)+((3·(nn-(k+3))+2)/3)·(((3·(nn-(k+3))+2) mod 3) mod 2)] Z anc[13·k+3·nn+37·(nn-1)+29] -> m[26·k+6·nn+74·(nn-1)+58]
+    measure X anc[13·k+3·nn+37·(nn-1)+29] -> m[26·k+6·nn+74·(nn-1)+59]
+    when m[26·k+6·nn+74·(nn-1)+58]:
+      frame Z q[cB·(((3·(nn-(k+3))+2) mod 3)/2)+tB·(1-(3·(nn-(k+3))+2) mod 3)+yB·(((3·(nn-(k+3))+2) mod 3) mod 2)+(1-(3·(nn-(k+3))+2) mod 3)·((3·(nn-(k+3))+2)/3)+((3·(nn-(k+3))+2)/3)·(((3·(nn-(k+3))+2) mod 3)/2)+((3·(nn-(k+3))+2)/3)·(((3·(nn-(k+3))+2) mod 3) mod 2)]
+    when m[26·k+6·nn+74·(nn-1)+59]:
+      frame Z q[cB·(((3·(nn-(k+3))+2) mod 3)/2)+tB·(1-(3·(nn-(k+3))+2) mod 3)+yB·(((3·(nn-(k+3))+2) mod 3) mod 2)+(1-(3·(nn-(k+3))+2) mod 3)·((3·(nn-(k+3))+2)/3)+((3·(nn-(k+3))+2)/3)·(((3·(nn-(k+3))+2) mod 3)/2)+((3·(nn-(k+3))+2)/3)·(((3·(nn-(k+3))+2) mod 3) mod 2)]
+    frame Z q[cB·(((3·(nn-(k+3))+2) mod 3)/2)+tB·(1-(3·(nn-(k+3))+2) mod 3)+yB·(((3·(nn-(k+3))+2) mod 3) mod 2)+(1-(3·(nn-(k+3))+2) mod 3)·((3·(nn-(k+3))+2)/3)+((3·(nn-(k+3))+2)/3)·(((3·(nn-(k+3))+2) mod 3)/2)+((3·(nn-(k+3))+2)/3)·(((3·(nn-(k+3))+2) mod 3) mod 2)]
+    prepare |Y+> -> anc[13·k+3·nn+37·(nn-1)+30]
+    measure X q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)] Z anc[13·k+3·nn+37·(nn-1)+30] -> m[26·k+6·nn+74·(nn-1)+60]
+    measure X anc[13·k+3·nn+37·(nn-1)+30] -> m[26·k+6·nn+74·(nn-1)+61]
+    when m[26·k+6·nn+74·(nn-1)+60]:
+      frame X q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)]
+    when m[26·k+6·nn+74·(nn-1)+61]:
+      frame X q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)]
+    frame X q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)]
+    prepare |Y+> -> anc[13·k+3·nn+37·(nn-1)+31]
+    measure Z q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)] Z anc[13·k+3·nn+37·(nn-1)+31] -> m[26·k+6·nn+74·(nn-1)+62]
+    measure X anc[13·k+3·nn+37·(nn-1)+31] -> m[26·k+6·nn+74·(nn-1)+63]
+    when m[26·k+6·nn+74·(nn-1)+62]:
+      frame Z q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)]
+    when m[26·k+6·nn+74·(nn-1)+63]:
+      frame Z q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)]
+    prepare |Y+> -> anc[13·k+3·nn+37·(nn-1)+32]
+    measure X q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)] Z anc[13·k+3·nn+37·(nn-1)+32] -> m[26·k+6·nn+74·(nn-1)+64]
+    measure X anc[13·k+3·nn+37·(nn-1)+32] -> m[26·k+6·nn+74·(nn-1)+65]
+    when m[26·k+6·nn+74·(nn-1)+64]:
+      frame X q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)]
+    when m[26·k+6·nn+74·(nn-1)+65]:
+      frame X q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)]
+    prepare |Y+> -> anc[13·k+3·nn+37·(nn-1)+33]
+    measure Z q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)] Z anc[13·k+3·nn+37·(nn-1)+33] -> m[26·k+6·nn+74·(nn-1)+66]
+    measure X anc[13·k+3·nn+37·(nn-1)+33] -> m[26·k+6·nn+74·(nn-1)+67]
+    when m[26·k+6·nn+74·(nn-1)+66]:
+      frame Z q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)]
+    when m[26·k+6·nn+74·(nn-1)+67]:
+      frame Z q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)]
+    measure Z q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)] -> c[k+(cb+nL-(nn+1))+1]
+    when c[k+(cb+nL-(nn+1))+1]:
+      frame X q[cB·(((3·(nn-(k+2))+1) mod 3)/2)+tB·(1-(3·(nn-(k+2))+1) mod 3)+yB·(((3·(nn-(k+2))+1) mod 3) mod 2)+(1-(3·(nn-(k+2))+1) mod 3)·((3·(nn-(k+2))+1)/3)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3)/2)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3) mod 2)]
+      prepare |Y+> -> anc[13·k+3·nn+37·(nn-1)+34]
+      measure Z q[tB+(nn-(k+2))] Z anc[13·k+3·nn+37·(nn-1)+34] -> m[26·k+6·nn+74·(nn-1)+68]
+      measure X anc[13·k+3·nn+37·(nn-1)+34] -> m[26·k+6·nn+74·(nn-1)+69]
+      when m[26·k+6·nn+74·(nn-1)+68]:
+        frame Z q[tB+(nn-(k+2))]
+      when m[26·k+6·nn+74·(nn-1)+69]:
+        frame Z q[tB+(nn-(k+2))]
+      frame Z q[tB+(nn-(k+2))]
+      prepare |Y+> -> anc[13·k+3·nn+37·(nn-1)+35]
+      measure Z q[cB·(((3·(nn-(k+2))+1) mod 3)/2)+tB·(1-(3·(nn-(k+2))+1) mod 3)+yB·(((3·(nn-(k+2))+1) mod 3) mod 2)+(1-(3·(nn-(k+2))+1) mod 3)·((3·(nn-(k+2))+1)/3)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3)/2)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3) mod 2)] Z anc[13·k+3·nn+37·(nn-1)+35] -> m[26·k+6·nn+74·(nn-1)+70]
+      measure X anc[13·k+3·nn+37·(nn-1)+35] -> m[26·k+6·nn+74·(nn-1)+71]
+      when m[26·k+6·nn+74·(nn-1)+70]:
+        frame Z q[cB·(((3·(nn-(k+2))+1) mod 3)/2)+tB·(1-(3·(nn-(k+2))+1) mod 3)+yB·(((3·(nn-(k+2))+1) mod 3) mod 2)+(1-(3·(nn-(k+2))+1) mod 3)·((3·(nn-(k+2))+1)/3)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3)/2)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3) mod 2)]
+      when m[26·k+6·nn+74·(nn-1)+71]:
+        frame Z q[cB·(((3·(nn-(k+2))+1) mod 3)/2)+tB·(1-(3·(nn-(k+2))+1) mod 3)+yB·(((3·(nn-(k+2))+1) mod 3) mod 2)+(1-(3·(nn-(k+2))+1) mod 3)·((3·(nn-(k+2))+1)/3)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3)/2)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3) mod 2)]
+      frame Z q[cB·(((3·(nn-(k+2))+1) mod 3)/2)+tB·(1-(3·(nn-(k+2))+1) mod 3)+yB·(((3·(nn-(k+2))+1) mod 3) mod 2)+(1-(3·(nn-(k+2))+1) mod 3)·((3·(nn-(k+2))+1)/3)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3)/2)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3) mod 2)]
+      prepare |Y+> -> anc[13·k+3·nn+37·(nn-1)+36]
+      measure Z q[tB+(nn-(k+2))] Z q[cB·(((3·(nn-(k+2))+1) mod 3)/2)+tB·(1-(3·(nn-(k+2))+1) mod 3)+yB·(((3·(nn-(k+2))+1) mod 3) mod 2)+(1-(3·(nn-(k+2))+1) mod 3)·((3·(nn-(k+2))+1)/3)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3)/2)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3) mod 2)] Z anc[13·k+3·nn+37·(nn-1)+36] -> m[26·k+6·nn+74·(nn-1)+72]
+      measure X anc[13·k+3·nn+37·(nn-1)+36] -> m[26·k+6·nn+74·(nn-1)+73]
+      when m[26·k+6·nn+74·(nn-1)+72]:
+        frame Z q[tB+(nn-(k+2))] Z q[cB·(((3·(nn-(k+2))+1) mod 3)/2)+tB·(1-(3·(nn-(k+2))+1) mod 3)+yB·(((3·(nn-(k+2))+1) mod 3) mod 2)+(1-(3·(nn-(k+2))+1) mod 3)·((3·(nn-(k+2))+1)/3)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3)/2)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3) mod 2)]
+      when m[26·k+6·nn+74·(nn-1)+73]:
+        frame Z q[tB+(nn-(k+2))] Z q[cB·(((3·(nn-(k+2))+1) mod 3)/2)+tB·(1-(3·(nn-(k+2))+1) mod 3)+yB·(((3·(nn-(k+2))+1) mod 3) mod 2)+(1-(3·(nn-(k+2))+1) mod 3)·((3·(nn-(k+2))+1)/3)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3)/2)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3) mod 2)]
+      frame X q[cB·(((3·(nn-(k+2))+1) mod 3)/2)+tB·(1-(3·(nn-(k+2))+1) mod 3)+yB·(((3·(nn-(k+2))+1) mod 3) mod 2)+(1-(3·(nn-(k+2))+1) mod 3)·((3·(nn-(k+2))+1)/3)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3)/2)+((3·(nn-(k+2))+1)/3)·(((3·(nn-(k+2))+1) mod 3) mod 2)]
+      frame X q[cB·(((3·(nn-(k+2))+2) mod 3)/2)+tB·(1-(3·(nn-(k+2))+2) mod 3)+yB·(((3·(nn-(k+2))+2) mod 3) mod 2)+(1-(3·(nn-(k+2))+2) mod 3)·((3·(nn-(k+2))+2)/3)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3)/2)+((3·(nn-(k+2))+2)/3)·(((3·(nn-(k+2))+2) mod 3) mod 2)]
+  prepare |Y+> -> anc[3·nn+37·(nn-1)+13·(nn-2)+24]
+  measure Z q[cB] X q[yB+1] Z anc[3·nn+37·(nn-1)+13·(nn-2)+24] -> m[6·nn+74·(nn-1)+26·(nn-2)+48]
+  measure X anc[3·nn+37·(nn-1)+13·(nn-2)+24] -> m[6·nn+74·(nn-1)+26·(nn-2)+49]
+  when m[6·nn+74·(nn-1)+26·(nn-2)+48]:
+    frame Z q[cB] X q[yB+1]
+  when m[6·nn+74·(nn-1)+26·(nn-2)+49]:
+    frame Z q[cB] X q[yB+1]
+  frame Z q[cB]
+  prepare |Y+> -> anc[3·nn+37·(nn-1)+13·(nn-2)+25]
+  measure X q[yB+1] Z anc[3·nn+37·(nn-1)+13·(nn-2)+25] -> m[6·nn+74·(nn-1)+26·(nn-2)+50]
+  measure X anc[3·nn+37·(nn-1)+13·(nn-2)+25] -> m[6·nn+74·(nn-1)+26·(nn-2)+51]
+  when m[6·nn+74·(nn-1)+26·(nn-2)+50]:
+    frame X q[yB+1]
+  when m[6·nn+74·(nn-1)+26·(nn-2)+51]:
+    frame X q[yB+1]
+  frame X q[yB+1]
+  prepare |Y+> -> anc[3·nn+37·(nn-1)+13·(nn-2)+26]
+  measure Z q[cB] X q[tB+1] Z anc[3·nn+37·(nn-1)+13·(nn-2)+26] -> m[6·nn+74·(nn-1)+26·(nn-2)+52]
+  measure X anc[3·nn+37·(nn-1)+13·(nn-2)+26] -> m[6·nn+74·(nn-1)+26·(nn-2)+53]
+  when m[6·nn+74·(nn-1)+26·(nn-2)+52]:
+    frame Z q[cB] X q[tB+1]
+  when m[6·nn+74·(nn-1)+26·(nn-2)+53]:
+    frame Z q[cB] X q[tB+1]
+  prepare |Y+> -> anc[3·nn+37·(nn-1)+13·(nn-2)+27]
+  measure X q[tB+1] Z anc[3·nn+37·(nn-1)+13·(nn-2)+27] -> m[6·nn+74·(nn-1)+26·(nn-2)+54]
+  measure X anc[3·nn+37·(nn-1)+13·(nn-2)+27] -> m[6·nn+74·(nn-1)+26·(nn-2)+55]
+  when m[6·nn+74·(nn-1)+26·(nn-2)+54]:
+    frame X q[tB+1]
+  when m[6·nn+74·(nn-1)+26·(nn-2)+55]:
+    frame X q[tB+1]
+  frame X q[tB+1]
+  prepare |Y+> -> anc[3·nn+37·(nn-1)+13·(nn-2)+28]
+  measure Z q[cB] Z anc[3·nn+37·(nn-1)+13·(nn-2)+28] -> m[6·nn+74·(nn-1)+26·(nn-2)+56]
+  measure X anc[3·nn+37·(nn-1)+13·(nn-2)+28] -> m[6·nn+74·(nn-1)+26·(nn-2)+57]
+  when m[6·nn+74·(nn-1)+26·(nn-2)+56]:
+    frame Z q[cB]
+  when m[6·nn+74·(nn-1)+26·(nn-2)+57]:
+    frame Z q[cB]
+  prepare |Y+> -> anc[3·nn+37·(nn-1)+13·(nn-2)+29]
+  measure X q[cB] Z anc[3·nn+37·(nn-1)+13·(nn-2)+29] -> m[6·nn+74·(nn-1)+26·(nn-2)+58]
+  measure X anc[3·nn+37·(nn-1)+13·(nn-2)+29] -> m[6·nn+74·(nn-1)+26·(nn-2)+59]
+  when m[6·nn+74·(nn-1)+26·(nn-2)+58]:
+    frame X q[cB]
+  when m[6·nn+74·(nn-1)+26·(nn-2)+59]:
+    frame X q[cB]
+  prepare |Y+> -> anc[3·nn+37·(nn-1)+13·(nn-2)+30]
+  measure Z q[cB] Z anc[3·nn+37·(nn-1)+13·(nn-2)+30] -> m[6·nn+74·(nn-1)+26·(nn-2)+60]
+  measure X anc[3·nn+37·(nn-1)+13·(nn-2)+30] -> m[6·nn+74·(nn-1)+26·(nn-2)+61]
+  when m[6·nn+74·(nn-1)+26·(nn-2)+60]:
+    frame Z q[cB]
+  when m[6·nn+74·(nn-1)+26·(nn-2)+61]:
+    frame Z q[cB]
+  measure Z q[cB] -> c[nn+(cb+nL-(nn+1))-1]
+  when c[nn+(cb+nL-(nn+1))-1]:
+    frame X q[yB]
+    prepare |Y+> -> anc[3·nn+37·(nn-1)+13·(nn-2)+31]
+    measure Z q[tB] Z anc[3·nn+37·(nn-1)+13·(nn-2)+31] -> m[6·nn+74·(nn-1)+26·(nn-2)+62]
+    measure X anc[3·nn+37·(nn-1)+13·(nn-2)+31] -> m[6·nn+74·(nn-1)+26·(nn-2)+63]
+    when m[6·nn+74·(nn-1)+26·(nn-2)+62]:
+      frame Z q[tB]
+    when m[6·nn+74·(nn-1)+26·(nn-2)+63]:
+      frame Z q[tB]
+    frame Z q[tB]
+    prepare |Y+> -> anc[3·nn+37·(nn-1)+13·(nn-2)+32]
+    measure Z q[yB] Z anc[3·nn+37·(nn-1)+13·(nn-2)+32] -> m[6·nn+74·(nn-1)+26·(nn-2)+64]
+    measure X anc[3·nn+37·(nn-1)+13·(nn-2)+32] -> m[6·nn+74·(nn-1)+26·(nn-2)+65]
+    when m[6·nn+74·(nn-1)+26·(nn-2)+64]:
+      frame Z q[yB]
+    when m[6·nn+74·(nn-1)+26·(nn-2)+65]:
+      frame Z q[yB]
+    frame Z q[yB]
+    prepare |Y+> -> anc[3·nn+37·(nn-1)+13·(nn-2)+33]
+    measure Z q[tB] Z q[yB] Z anc[3·nn+37·(nn-1)+13·(nn-2)+33] -> m[6·nn+74·(nn-1)+26·(nn-2)+66]
+    measure X anc[3·nn+37·(nn-1)+13·(nn-2)+33] -> m[6·nn+74·(nn-1)+26·(nn-2)+67]
+    when m[6·nn+74·(nn-1)+26·(nn-2)+66]:
+      frame Z q[tB] Z q[yB]
+    when m[6·nn+74·(nn-1)+26·(nn-2)+67]:
+      frame Z q[tB] Z q[yB]
+    frame X q[yB]
+    frame X q[cB]
+

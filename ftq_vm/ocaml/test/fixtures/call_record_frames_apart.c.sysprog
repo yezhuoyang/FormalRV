@@ -1,0 +1,17 @@
+machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+spec factory:
+  resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+maintenance none
+spec program:
+  resource { qubits: 16 total, runtime: 100000 ns }
+gadget g[data: 2, ancilla: 4, c: 16, syndrome: 4](q, r) spans 3000 ns:
+  @0 ns  measure  basis=Z  data[q]  -> c[r]
+  @300 ns  measure  basis=Z  data[q]  -> c[r + 10]
+  @600 ns  c[r] -> decode_syndrome  rounds=1
+  @600 ns  c[r + 10] -> decode_syndrome  rounds=1
+  @900 ns  measure  basis=Z  data[q]  -> c[r + 11]
+  @2600 ns  c[r] -> pauli_frame_update  X data[q]
+  @2700 ns  c[r + 10] -> pauli_frame_update  X data[q]
+program[data: 2, ancilla: 4, c: 16, syndrome: 4]:
+  @0 ns  call g(0, 0)
+  @200 ns  call g(1, 2)

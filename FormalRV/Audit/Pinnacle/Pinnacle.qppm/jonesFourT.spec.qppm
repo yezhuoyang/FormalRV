@@ -1,0 +1,4 @@
+spec jonesFourT:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_jonesFourT(jA, jB, jTarget) + pT * NT_jonesFourT(jA, jB, jTarget) + pI * N_I)
+  resource   { meas: 72, frame: 85, magicT: 4, synthEps: 0 }
+

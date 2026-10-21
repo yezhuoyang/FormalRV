@@ -1,5 +1,5 @@
 gadget pplConstantWrite(wordBase, wordStride, W, tOff):
-  for 0 <= mapLocal8 < W:
-    if (T[tOff] >> W-1-mapLocal8) % 2 = 1:
-      frame X q[wordBase+wordStride·(W-1-mapLocal8)]
+  for 0 <= j < W:
+    if (T[tOff] >> W-(j+1)) % 2 = 1:
+      frame X q[wordBase+wordStride·(W-(j+1))]
 

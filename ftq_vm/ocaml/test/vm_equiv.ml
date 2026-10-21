@@ -14,12 +14,14 @@
                         `*.sysprog/` (a folder with a `sources` file; its files are not listings),
                         outside folders whose name starts with `.` or `_build`, or is `_scratch`
      --max-mb M         leave out listings above M MiB (default 3; a stage folder: its files' sum)
-     --configs A,B      which of the five configurations to run (default all):
+     --configs A,B      which of the six configurations to run (default all):
                           default     no option
                           actual      FORMALRV_VM_ACTUAL_SERVICES=1
                           actual_abs  that, and FORMALRV_VM_ABSTRACT_TABLE_ARGS=1
                           cm          --output-records=
                           cm_actual   --output-records= and FORMALRV_VM_ACTUAL_SERVICES=1
+                          progress    FORMALRV_VM_PROGRESS_EVERY=0 (the progress line at every
+                                      tick: the reporter must not move a verdict)
      --args "OPTS"      further VM options for every run (for a paper listing: `--inputs FILE`)
      --ignore FIELD     a field of the verdict that is meant to differ (may be repeated): a
                         top-level field, or `A.B`, `A.B.C` for a field inside objects (a new rule
@@ -60,7 +62,8 @@ let configs = [
   "actual", ([ "FORMALRV_VM_ACTUAL_SERVICES=1" ], []);
   "actual_abs", ([ "FORMALRV_VM_ACTUAL_SERVICES=1"; "FORMALRV_VM_ABSTRACT_TABLE_ARGS=1" ], []);
   "cm", ([], [ "--output-records=" ]);
-  "cm_actual", ([ "FORMALRV_VM_ACTUAL_SERVICES=1" ], [ "--output-records=" ]) ]
+  "cm_actual", ([ "FORMALRV_VM_ACTUAL_SERVICES=1" ], [ "--output-records=" ]);
+  "progress", ([ "FORMALRV_VM_PROGRESS_EVERY=0" ], []) ]
 
 let usage () = prerr_endline "usage: vm_equiv BASE CAND [--corpus ROOT] [--max-mb M] [--configs A,B] [--args OPTS] [--ignore FIELD] [--jobs N] [--timeout S] [LISTING ...]
        vm_equiv --files A.json CODE_A B.json CODE_B [--ignore FIELD]"; exit 2
@@ -84,7 +87,8 @@ let rec listings root acc =
 (* The environment of a run: this process's, without the VM's diagnostic switches and with the
    configuration's variables. *)
 let environment extra =
-  let dropped = [ "FORMALRV_VM_MEMPROF"; "FORMALRV_VM_DIAG"; "FORMALRV_VM_ACTUAL_SERVICES"; "FORMALRV_VM_ABSTRACT_TABLE_ARGS" ] in
+  let dropped = [ "FORMALRV_VM_MEMPROF"; "FORMALRV_VM_DIAG"; "FORMALRV_VM_ACTUAL_SERVICES"; "FORMALRV_VM_ABSTRACT_TABLE_ARGS";
+                  "FORMALRV_VM_PROGRESS_EVERY" ] in
   let keep v = not (List.exists (fun d -> starts (d ^ "=") v) dropped) in
   Array.of_list (List.filter keep (Array.to_list (Unix.environment ())) @ extra)
 

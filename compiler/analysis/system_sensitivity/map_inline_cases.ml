@@ -41,30 +41,60 @@ let () =
   let mapped=gadget "mapped" ["n";"a";"b";"c";"rec"]
     (CForRange("i",Lit 1,v "n",CCall("inner",[v "i";v "rec"],
       MGen(Add(Mul(v idx_var,Lit 2),v "i"))))) in
+  (* The callee binder that would capture is renamed, and only it: the events agree. *)
   let capture={empty_prog_file with fgadgets=[mapped;inner]} in
-  let normalized,_=Map_inline.apply capture in
-  for n=2 to 12 do require "caller and callee binder capture"
-    (extract capture [n;0;0;0;0]=extract normalized [n;0;0;0;0]) done;
+  let renamed,_=Map_inline.apply capture in
+  for n=2 to 12 do require "callee binder renamed apart from a caller actual"
+    (extract capture [n;0;0;0;0]=extract renamed [n;0;0;0;0]) done;
+  let inner_j=gadget "inner" ["n";"rec"]
+    (CForRange("j",Lit 0,Lit 3,CX_(Add(v "n",v "j")))) in
+  let distinct={empty_prog_file with fgadgets=[mapped;inner_j]} in
+  let normalized,_=Map_inline.apply distinct in
+  for n=2 to 12 do require "caller and callee binders apart"
+    (extract distinct [n;0;0;0;0]=extract normalized [n;0;0;0;0]) done;
+  let mapped_ci=gadget "mapped" ["n";"a";"b";"c";"rec"]
+    (CForRange("i",Lit 1,v "n",CCall("inner",[Lit 2;v "rec"],
+      MGen(Add(Mul(v idx_var,Lit 2),v "i"))))) in
+  let placed={empty_prog_file with fgadgets=[mapped_ci;inner]} in
+  let renamed,_=Map_inline.apply placed in
+  for n=2 to 12 do require "callee binder renamed apart from the placement"
+    (extract placed [n;0;0;0;0]=extract renamed [n;0;0;0;0]) done;
   let inner=gadget "inner" ["n";"rec"]
     (CEmbed(Lit 7,CX_(Sum("i",Lit 2,Add(v "n",v "i"))))) in
-  let sums={capture with fgadgets=[mapped;inner]} in
+  let sums={distinct with fgadgets=[mapped;inner]} in
   let normalized,_=Map_inline.apply sums in
   for n=2 to 9 do require "sum binder and nested embedding"
     (extract sums [n;0;0;0;0]=extract normalized [n;0;0;0;0]) done;
-  (* A callee's free file parameter must not inherit a same-named caller
-     formal or loop binder. Source_events deliberately has no global-value
-     environment, so assert the exact residual expression here. *)
+  (* Lean Circ.instantiate retains the caller loop environment. For global_n=3,
+     a two-trip loop shadowing global_n followed by this mapped H(global_n)
+     elaborates to H(0);H(2), not H(6);H(6). Refuse the ambiguous scope instead
+     of treating the callee's implicit read as a lexical global. *)
   let global_inner=gadget "global_inner" [] (CH(v "global_n")) in
   let global_caller=gadget "global_caller" ["global_n"]
     (CForRange("global_n",Lit 0,Lit 2,
       CCall("global_inner",[],MGen(Mul(v idx_var,Lit 2))))) in
   let global_file={empty_prog_file with fparams=["global_n"];
     fgadgets=[global_caller;global_inner]} in
-  let normalized,_=Map_inline.apply global_file in
-  require "callee globals escape caller lexical aliases"
-    (match (List.hd normalized.fgadgets).dbody with
-     | CForRange(_,Lit 0,Lit 2,CH(Mul(Var "global_n",Lit 2))) -> true
-     | _ -> false);
+  refuses "callee ambient read captured by caller binder"
+    (fun () -> Map_inline.apply global_file);
+  let formal_caller={global_caller with dbody=
+    CCall("global_inner",[],MGen(Mul(v idx_var,Lit 2)))} in
+  refuses "callee ambient read captured by caller formal"
+    (fun () -> Map_inline.apply {global_file with fgadgets=[formal_caller;global_inner]});
+  let transit=gadget "transit" [] (CCall("global_inner",[],map_id)) in
+  let transitive={global_caller with dbody=CForRange("global_n",Lit 0,Lit 2,
+    CCall("transit",[],MGen(Mul(v idx_var,Lit 2))))} in
+  refuses "transitive callee ambient read"
+    (fun () -> Map_inline.apply {global_file with fgadgets=[transitive;transit;global_inner]});
+  let affine_shadow={global_caller with dbody=CForRange("global_n",Lit 0,Lit 2,
+    CCall("global_inner",[],map_id))} in
+  let trigger=gadget "trigger" [] (CCall("global_inner",[],MGen(Mul(v idx_var,Lit 2)))) in
+  refuses "retained affine call after unrelated normalization"
+    (fun () -> Map_inline.apply {global_file with fgadgets=[affine_shadow;trigger;global_inner]});
+  let explicit_inner=gadget "explicit_inner" ["global_n"] (CH(v "global_n")) in
+  let explicit_caller={global_caller with dbody=CForRange("global_n",Lit 0,Lit 2,
+    CCall("explicit_inner",[v "global_n"],MGen(Mul(v idx_var,Lit 2))))} in
+  ignore(Map_inline.apply {global_file with fgadgets=[explicit_caller;explicit_inner]});
   (* Negative control: the production fallback formerly treating a non-affine
      index expression as an offset cannot pass this source-event comparison. *)
   let bad={original with fgadgets=[{(List.hd original.fgadgets) with
@@ -95,4 +125,12 @@ let () =
   let normalized,_=Map_inline.apply source in
   for n=2 to 24 do require "shared measured adder placement"
     (extract source [n;0;50;100;200]=extract normalized [n;0;50;100;200]) done;
-  Printf.printf "Map normalization: finite source-event, record, capture and refusal checks passed.\n"
+  Printf.printf "Map normalization: finite source-event, record, capture and refusal checks passed.\n";
+  (match Array.to_list Sys.argv with
+   | [_] -> ()
+   | [_;"--check-source";path] ->
+       let file=Progc.load_prog path |> Prog.parse_file |> Progc.elaborate in
+       let _,report=Map_inline.apply file in
+       Printf.printf "Source scope accepted: %s; %d mapped calls, %d visited nodes.\n"
+         path report.inlined_calls report.visited_nodes
+   | _ -> failwith "usage: map_inline_cases [--check-source SOURCE.prog]")

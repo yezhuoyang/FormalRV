@@ -8,8 +8,8 @@
       "joined_utf8_bytes": 17078
     },
     "Pinnacle.qppm": {
-      "joined_utf8_sha256": "7c3e7e26ec4f6c56057ad6bfc3ad3c12e08b143bb8a0ef73c82f562842bb6be6",
-      "joined_utf8_bytes": 11071407
+      "joined_utf8_sha256": "f0d70e5fb91c766d5ed24ebabcf05dbb2e82d0b5f4c769a413ad9312ffaf4309",
+      "joined_utf8_bytes": 5726335
     }
   },
   "shared_lookup": {
@@ -20,20 +20,28 @@
   "mapping_implementation": [
     {
       "path": "compiler/lib/prog_to_qppm/map_inline.ml",
-      "normalized_lf_utf8_sha256": "b2359a7a50cce4c14d592b385dbd4b8c218588211b369ca9da214772aba58069"
+      "normalized_lf_utf8_sha256": "45fceb0cb9b7094fb329628117b59d9dc92042ab41f3db55ff762e873336a09b"
+    },
+    {
+      "path": "compiler/lib/prog_to_qppm/jones_toffoli.ml",
+      "normalized_lf_utf8_sha256": "1c9784cad5f6cfb668936ec5d0febc31d51fab0fad3a50b624efc9f77e256048"
     },
     {
       "path": "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml",
-      "normalized_lf_utf8_sha256": "4fbdbc095f7473a23c60c46c5ed5640f3dd5d2340f501690e1dd0b6af24ac879"
+      "normalized_lf_utf8_sha256": "5511981873db17b09760d17dcf17ee99e59a03c6818e6abf3c20ea1d4db75567"
     }
   ],
   "logical_generation": {
     "driver": "prepare_mapped_qppm",
     "inlined_calls": 169,
     "visited_ast_nodes": 1863,
-    "toffoli_form": "TofOff: ordinary seven-T lowering; paper Jones four-T construction not implemented"
+    "toffoli_form": "Jones four-T scoped helper, explicit YPlus/reset and private M outcomes; mathematical primitive proved, OCaml rewrite/relocation not kernel-certified",
+    "command": "prepare_mapped_qppm FormalRV/Audit/Pinnacle/Pinnacle.prog --jones -o FormalRV/Audit/Pinnacle/Pinnacle.qppm",
+    "workspace_boundary": "Source reserved Jones slot is not reused by helper; no exact paper workspace claim.",
+    "scope_admission": "Direct/transitive ambient scalar captures are refused before alpha-renaming, including retained affine calls. The installed Pinnacle source passes this scope admission with the same 169 calls and 1863 nodes."
   },
   "full_qec_stage": null,
   "system_stage": null,
-  "resource_vm_verdict": null
+  "resource_vm_verdict": null,
+  "regeneration_status": "2026-10-21: regenerated with the recorded command after the merge of refactor/vanilla-shor-program-layer (Pinnacle.prog's Gidney2025 members now come through Gidney2025.prog's use libraries). Map_inline renames a callee binder only where it would capture a caller actual or the placement (it had refused such captures since ac79e5f6, which blocked this stage); every other binder keeps its name."
 }

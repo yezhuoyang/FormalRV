@@ -1,0 +1,69 @@
+gadget cuccaroUMA(a, b, cin):
+  frame X q[cin]
+  psspcExternalT2(a) @ id()
+  psspcExternalT2(b) @ id()
+  psspcExternalT8(cin) @ id()
+  psspcExternalT1(a, b) @ id()
+  psspcExternalT9(a, cin) @ id()
+  psspcExternalT9(b, cin) @ id()
+  psspcExternalT10(a, b, cin) @ id()
+  prepare |Y+> -> anc[0+0]
+  measure Z q[cin] Z anc[0+0] -> m[0]
+  measure X anc[0+0] -> m[1]
+  when m[0]:
+    frame Z q[cin]
+  when m[1]:
+    frame Z q[cin]
+  prepare |Y+> -> anc[0+1]
+  measure X q[cin] Z anc[0+1] -> m[2]
+  measure X anc[0+1] -> m[3]
+  when m[2]:
+    frame X q[cin]
+  when m[3]:
+    frame X q[cin]
+  prepare |Y+> -> anc[0+23]
+  measure X q[cin] Z anc[0+23] -> m[38]
+  measure X anc[0+23] -> m[39]
+  when m[38]:
+    frame X q[cin]
+  when m[39]:
+    frame X q[cin]
+  prepare |Y+> -> anc[0+24]
+  measure Z q[cin] X q[a] Z anc[0+24] -> m[40]
+  measure X anc[0+24] -> m[41]
+  when m[40]:
+    frame Z q[cin] X q[a]
+  when m[41]:
+    frame Z q[cin] X q[a]
+  prepare |Y+> -> anc[0+25]
+  measure X q[a] Z anc[0+25] -> m[42]
+  measure X anc[0+25] -> m[43]
+  when m[42]:
+    frame X q[a]
+  when m[43]:
+    frame X q[a]
+  frame X q[a]
+  prepare |Y+> -> anc[0+26]
+  measure Z q[a] X q[b] Z anc[0+26] -> m[44]
+  measure X anc[0+26] -> m[45]
+  when m[44]:
+    frame Z q[a] X q[b]
+  when m[45]:
+    frame Z q[a] X q[b]
+  prepare |Y+> -> anc[0+27]
+  measure Z q[a] Z anc[0+27] -> m[46]
+  measure X anc[0+27] -> m[47]
+  when m[46]:
+    frame Z q[a]
+  when m[47]:
+    frame Z q[a]
+  frame Z q[a]
+  prepare |Y+> -> anc[0+28]
+  measure X q[b] Z anc[0+28] -> m[48]
+  measure X anc[0+28] -> m[49]
+  when m[48]:
+    frame X q[b]
+  when m[49]:
+    frame X q[b]
+  frame X q[b]
+

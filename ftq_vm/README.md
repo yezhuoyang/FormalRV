@@ -61,6 +61,32 @@ runtime guards; use the dedicated bounded path auditor for those small cases.
 A `RESOURCE_BOUND` result from `--bounds-only` is conditional and reports
 `full_resource_validation: false`.
 
+## Watching a long run
+
+A paper listing can take hours. `FORMALRV_VM_PROGRESS_EVERY=S` writes one line to stderr every S
+CPU seconds, and a last line at exit:
+
+```text
+PROGRESS statements 21976/36198 (60.7%) frames ~68.2% cpu=17s  program > @36437 1/1 > zhRecycled > @36331 4/5 > for m 0/1 > ...
+PROGRESS done statements 33006/36198 cpu=50s
+```
+
+- **statements**: the listing's statements the walk has reached at least once, of all of them.
+  It only grows. It ends below 100%, because alternatives that are never walked are not reached.
+- **frames**: an estimate over the walk's frontier, mixed-radix from the outermost frame: a body's
+  node (`@line k/n`), a loop's trips before the region being walked (`for v k/n`), and a gadget's
+  walk (its name). It assumes the nodes of a body, and the trips of a loop, cost alike, and it
+  restarts a frame when a region is walked again after a split. It shows position, not a
+  forecast.
+- The frontier lists the outermost 8 frames and the innermost 6.
+
+The line is diagnostics only: nothing the walk computes reads it. `vm_equiv`'s `progress`
+configuration (the line at every tick) gives the same verdicts as the VM without it, and
+`test/progress_lines.ml` checks the verdict byte for byte with and without the line. The older
+switches stay: `FORMALRV_VM_PROGRESS=1` (a counter line every 5,000,000 nodes) and
+`FORMALRV_VM_DIAG=FILE` with `FORMALRV_VM_DIAG_EVERY=S` (the walk stack and counters, rewritten to
+FILE).
+
 ## The resource model
 
 Time is an integer number of **nanoseconds**. An operation reserves resources

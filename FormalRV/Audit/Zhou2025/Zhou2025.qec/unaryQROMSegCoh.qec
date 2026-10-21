@@ -1,0 +1,164 @@
+gadget unaryQROMSegCoh[LogicData: ctrl + 1, c: (1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + (W + 1)*19656 + (1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 163801, ancilla: (1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + (W + 1)*19656 + 163347](d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, qecParam55, base, tOff, qecParam56, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[ctrl + 1] LogicData, Surface[cm*3 + (cm*(1 + ((bits + cm)*18 + (bits + cm)*18) + 1) + (bits + cm)*(1 + ((bits + cm)*18 + (bits + cm)*18) + 1)) + ((bits + cm)*18 + (bits + cm)*18) + ((bits + gSep - 1)/gSep - 1)*(cm*3 + ((cm + gSep*(bits + gSep - 1 - 1))*18 + (cm + gSep*(bits + gSep - 1 - 1))*18)) + (cm*3 + (cm*(1 + ((bits + cm)*18 + (bits + cm)*18) + 1) + (bits + cm)*(1 + ((bits + cm)*18 + (bits + cm)*18) + 1)) + ((bits + cm)*18 + (bits + cm)*18) + ((bits + gSep - 1)/gSep - 1)*(cm*3 + ((cm + gSep*(bits + gSep - 1 - 1))*18 + (cm + gSep*(bits + gSep - 1 - 1))*18))) + numMults*(((1 - (1 - (ehL + nA - wExp)))*wExp + (1 - (1 - (1 - (ehL + nA - (numMults - 1)*wExp - wExp))))*(ehL + nA))*3 + ((bits + gSep - 1 - 1)*((pieceLen - gSep + 1)*18 + (pieceLen - gSep + 1)*18) + numWinMul*(9 + (1 - (1 - (wExp + wMul)))*((2^(wExp + wMul - 1 + 1) - 1)*10) + (1 - (1 - (wExp + wMul)))*((2^(wExp + wMul - 1 + 1) - 1)*10) + 1 + (bits + gSep - 1)*(pieceLen*18 + pieceLen*18) + (((wExp + wMul)/2 - 1)*((2^((wExp + wMul)/2 - 1) - 1)*9) + (wExp + wMul - 1)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*9) + W*4)) + (bits + gSep - 1 - 1)*((pieceLen - gSep + 1)*18 + (pieceLen - gSep + 1)*18) + ((bits + gSep - 1 - 1)*((pieceLen - gSep + 1)*18 + (pieceLen - gSep + 1)*18) + numWinMul*(9 + (1 - (1 - (wExp + wMul)))*((2^(wExp + wMul - 1 + 1) - 1)*10) + (1 - (1 - (wExp + wMul)))*((2^(wExp + wMul - 1 + 1) - 1)*10) + 1 + (bits + gSep - 1)*(pieceLen*18 + pieceLen*18) + (((wExp + wMul)/2 - 1)*((2^((wExp + wMul)/2 - 1) - 1)*9) + (wExp + wMul - 1)*((2^(wExp + wMul - (wExp + wMul)/2 - 1) - 1)*9) + W*4)) + (bits + gSep - 1 - 1)*((pieceLen - gSep + 1)*18 + (pieceLen - gSep + 1)*18))))] LogicalAncilla):
+  requires 0 < W ∧ 0 < segLen ∧ 0 < posStride ∧ addrBase + d ≤ ancBase ∧ ancBase + d ≤ qecParam55 ∧ qecParam55 < qecParam56 ∧ (∀ m < W . ∀ n < W . m ≠ n → posBase + segStride*(m/segLen) + posStride*(m%segLen) ≠ posBase + segStride*(n/segLen) + posStride*(n%segLen)) ∧ (∀ m < W . ∀ j < d . posBase + segStride*(m/segLen) + posStride*(m%segLen) ≠ addrBase + j) ∧ (∀ m < W . ∀ j < d . posBase + segStride*(m/segLen) + posStride*(m%segLen) ≠ ancBase + j) ∧ (∀ m < W . posBase + segStride*(m/segLen) + posStride*(m%segLen) ≠ qecParam55) ∧ (∀ m < W . posBase + segStride*(m/segLen) + posStride*(m%segLen) < qecParam56) ∧ qecParam56 + 2^d - 1 ≤ dim
+  for 0 <= rv_g0 < 1 - (1 - d):
+    alloc LogicalAncilla[0,9)
+    1 magic |AutoCCZ> -> LogicalAncilla[0,9)
+    alloc ancilla[0,1)
+    prepare |+> -> ancilla[0,1)
+    alloc ancilla[1,55)
+    merged2 LogicDataMerged0 = merge Z[LogicData[rv_database + qecParam55][0]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,55) -> c[0,54) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=27 using ancilla[55,39367) -> syndrome[0,39312)
+    decode rounds=27 syndrome[0,39312)
+    decode rounds=27 c[0,54)
+    Z[LogicData[rv_database + qecParam55][0]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+    alloc ancilla[39367,39368)
+    prepare |+> -> ancilla[39367,39368)
+    alloc ancilla[39368,39422)
+    merged2 LogicDataMerged1 = merge Z[LogicData[rv_database + (addrBase + d - 1)][0]] Z[LogicalAncilla[1][0]] with ancilla[39367,39368) checks ancilla[39368,39422) -> c[54,108) commuting=proved
+    extract LogicDataMerged1[0][0] rounds=27 using ancilla[39422,78734) -> syndrome[39312,78624)
+    decode rounds=27 syndrome[39312,78624)
+    decode rounds=27 c[54,108)
+    Z[LogicData[rv_database + (addrBase + d - 1)][0]] Z[LogicalAncilla[1][0]] = split LogicDataMerged1
+    alloc ancilla[78734,78735)
+    prepare |+> -> ancilla[78734,78735)
+    alloc ancilla[78735,78789)
+    merged2 LogicDataMerged2 = merge X[LogicData[rv_database + (ancBase + d - 1)][0]] Z[LogicalAncilla[2][0]] with ancilla[78734,78735) checks ancilla[78735,78789) -> c[108,162) commuting=proved
+    extract LogicDataMerged2[0][0] rounds=27 using ancilla[78789,118101) -> syndrome[78624,117936)
+    decode rounds=27 syndrome[78624,117936)
+    decode rounds=27 c[108,162)
+    X[LogicData[rv_database + (ancBase + d - 1)][0]] Z[LogicalAncilla[2][0]] = split LogicDataMerged2
+    measure X[LogicalAncilla[0][0]] -> c[162,189)
+    decode rounds=1 c[162,189)
+    measure X[LogicalAncilla[1][0]] -> c[189,216)
+    decode rounds=1 c[189,216)
+    measure X[LogicalAncilla[2][0]] -> c[216,243)
+    decode rounds=1 c[216,243)
+    when c[52,54):
+      measure Z[LogicalAncilla[3][0]] -> c[243,270)
+      decode rounds=1 c[243,270)
+    when ¬c[52,54):
+      measure X[LogicalAncilla[3][0]] -> c[297,324)
+      decode rounds=1 c[297,324)
+    when c[52,54):
+      measure Z[LogicalAncilla[4][0]] -> c[270,297)
+      decode rounds=1 c[270,297)
+    when ¬c[52,54):
+      measure X[LogicalAncilla[4][0]] -> c[324,351)
+      decode rounds=1 c[324,351)
+    when c[52,54):
+      frame on c[270,297) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
+    when c[52,54):
+      frame on c[160,162) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
+    when c[52,54):
+      frame on c[243,270) X[LogicData[rv_database + (ancBase + d - 1)][0]]
+    when c[52,54):
+      frame on c[106,108) X[LogicData[rv_database + (ancBase + d - 1)][0]]
+    when ¬c[52,54):
+      frame on c[297,324) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
+    when ¬c[52,54):
+      frame on c[324,351) X[LogicData[rv_database + (ancBase + d - 1)][0]]
+    when c[106,108):
+      measure Z[LogicalAncilla[5][0]] -> c[351,378)
+      decode rounds=1 c[351,378)
+    when ¬c[106,108):
+      measure X[LogicalAncilla[5][0]] -> c[405,432)
+      decode rounds=1 c[405,432)
+    when c[106,108):
+      measure Z[LogicalAncilla[6][0]] -> c[378,405)
+      decode rounds=1 c[378,405)
+    when ¬c[106,108):
+      measure X[LogicalAncilla[6][0]] -> c[432,459)
+      decode rounds=1 c[432,459)
+    when c[106,108):
+      frame on c[378,405) Z[LogicData[rv_database + qecParam55][0]]
+    when c[106,108):
+      frame on c[160,162) Z[LogicData[rv_database + qecParam55][0]]
+    when c[106,108):
+      frame on c[351,378) X[LogicData[rv_database + (ancBase + d - 1)][0]]
+    when c[106,108):
+      frame on c[52,54) X[LogicData[rv_database + (ancBase + d - 1)][0]]
+    when ¬c[106,108):
+      frame on c[405,432) Z[LogicData[rv_database + qecParam55][0]]
+    when ¬c[106,108):
+      frame on c[432,459) X[LogicData[rv_database + (ancBase + d - 1)][0]]
+    when c[160,162):
+      measure Z[LogicalAncilla[7][0]] -> c[459,486)
+      decode rounds=1 c[459,486)
+    when ¬c[160,162):
+      measure X[LogicalAncilla[7][0]] -> c[513,540)
+      decode rounds=1 c[513,540)
+    when c[160,162):
+      measure Z[LogicalAncilla[8][0]] -> c[486,513)
+      decode rounds=1 c[486,513)
+    when ¬c[160,162):
+      measure X[LogicalAncilla[8][0]] -> c[540,567)
+      decode rounds=1 c[540,567)
+    when c[160,162):
+      frame on c[486,513) Z[LogicData[rv_database + qecParam55][0]]
+    when c[160,162):
+      frame on c[106,108) Z[LogicData[rv_database + qecParam55][0]]
+    when c[160,162):
+      frame on c[459,486) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
+    when c[160,162):
+      frame on c[52,54) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
+    when ¬c[160,162):
+      frame on c[513,540) Z[LogicData[rv_database + qecParam55][0]]
+    when ¬c[160,162):
+      frame on c[540,567) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
+    when c[52,54):
+      frame on c[106,108) X[LogicData[rv_database + (ancBase + d - 1)][0]]
+    when c[52,54):
+      frame on c[160,162) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
+    when c[106,108):
+      frame on c[160,162) Z[LogicData[rv_database + qecParam55][0]]
+    frame on c[162,189) Z[LogicData[rv_database + qecParam55][0]]
+    frame on c[189,216) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
+    frame on c[216,243) X[LogicData[rv_database + (ancBase + d - 1)][0]]
+    unaryQROMSegCoh(d - 1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase + d - 1, base + 2^(d - 1), tOff, qecParam56, rv_database, 118101, 9, 117936, 567, LogicData, LogicalAncilla)
+    transversal CX LogicData[rv_database + qecParam55] LogicData[rv_database + (ancBase + d - 1)]
+    extract LogicData[rv_database + qecParam55][0] rounds=1 using ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347)) + 118101,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347)) + 118829) -> syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072)) + 117936,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072)) + 118664)
+    extract LogicData[rv_database + (ancBase + d - 1)][0] rounds=1 using ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347)) + 118829,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347)) + 119557) -> syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072)) + 118664,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072)) + 119392)
+    decode rounds=1 syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072)) + 117936,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072)) + 118664)
+    decode rounds=1 syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072)) + 118664,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072)) + 119392)
+    unaryQROMSegCoh(d - 1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase + d - 1, base, tOff, qecParam56 + 2^(d - 1) - 1, rv_database, (1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347)) + 119557, (1 - (1 - d))*((2^(d - 1 + 1) - 1)*10) + 9, (1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072)) + 119392, (1 - (1 - d))*((2^(d - 1 + 1) - 1)*729) + 567, LogicData, LogicalAncilla)
+    transversal CX LogicData[rv_database + qecParam55] LogicData[rv_database + (ancBase + d - 1)]
+    extract LogicData[rv_database + qecParam55][0] rounds=1 using ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 119557,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 120285) -> syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 119392,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 120120)
+    extract LogicData[rv_database + (ancBase + d - 1)][0] rounds=1 using ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 120285,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 121013) -> syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 120120,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 120848)
+    decode rounds=1 syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 119392,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 120120)
+    decode rounds=1 syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 120120,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 120848)
+    measure X[LogicData[rv_database + (ancBase + d - 1)][0]] -> c[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 567,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 594)
+    prepare |0> -> LogicData[rv_database + (ancBase + d - 1)][0]
+    decode rounds=1 c[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 567,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 594)
+    when source c[qecParam56 + 2^d - 2]:
+      transversal CZ LogicData[rv_database + qecParam55] LogicData[rv_database + (addrBase + d - 1)]
+      extract LogicData[rv_database + qecParam55][0] rounds=1 using ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 121013,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 121741) -> syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 120848,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 121576)
+      extract LogicData[rv_database + (addrBase + d - 1)][0] rounds=3 using ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 121741,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 123925) -> syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 121576,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 123760)
+      decode rounds=1 syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 120848,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 121576)
+      decode rounds=3 syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 121576,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 123760)
+  for 0 <= rv_e0 < 1 - (1 - (1 - d)):
+    alloc LogicalAncilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*10)*2 + 9,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*10)*2 + 10)
+    prepare |+> -> LogicalAncilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*10)*2 + 9,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*10)*2 + 10)
+    alloc ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 123925,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 123926)
+    prepare |+> -> ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 123925,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 123926)
+    alloc ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 123926,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 123980)
+    merged2 LogicDataMerged3 = merge Z[LogicData[rv_database + qecParam55][0]] Z[LogicalAncilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*10)*2 + 9][0]] with ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 123925,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 123926) checks ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 123926,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 123980) -> c[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 594,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 648) commuting=proved
+    extract LogicDataMerged3[0][0] rounds=27 using ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 123980,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 163292) -> syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 123760,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 163072)
+    decode rounds=27 syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 123760,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 163072)
+    decode rounds=27 c[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 594,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 648)
+    Z[LogicData[rv_database + qecParam55][0]] Z[LogicalAncilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*10)*2 + 9][0]] = split LogicDataMerged3
+    alloc ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 163292,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 163293)
+    prepare |+> -> ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 163292,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 163293)
+    alloc ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 163293,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 163347)
+    merged1 LogicDataMerged4 = merge X[LogicalAncilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*10)*2 + 9][0]] * PROD j from 0 to W if T[base + tOff]/2^(W - (j + 1))%2 . X[LogicData[rv_database + posBase + posStride*((W - (j + 1))%segLen) + segStride*((W - (j + 1))/segLen)][0]] with ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 163292,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 163293) checks ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 163293,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 163347) -> c[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 648,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 702) commuting=proved
+    extract LogicDataMerged4[0][0] rounds=27 using ancilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + 163347,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163347))*2 + (W + 1)*19656 + 163347) -> syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 163072,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + (W + 1)*19656 + 163072)
+    decode rounds=27 syndrome[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + 163072,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*((W + 1)*19656 + 163072))*2 + (W + 1)*19656 + 163072)
+    decode rounds=27 c[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 648,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 702)
+    X[LogicalAncilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*10)*2 + 9][0]] = split LogicDataMerged4
+    measure Z[LogicalAncilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*10)*2 + 9][0]] -> c[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 702,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 729)
+    decode rounds=1 c[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 702,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 729)
+    frame on c[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 700,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 702) Z[LogicData[rv_database + qecParam55][0]]
+    for 0 <= j < W:
+      for 0 <= rv_fan_g5 < T[base + tOff]/2^(W - (j + 1))%2:
+        frame on c[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 646,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 648) X[LogicData[rv_database + posBase + posStride*((W - (j + 1))%segLen) + segStride*((W - (j + 1))/segLen)][0]]
+        frame on c[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 702,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*729)*2 + 729) X[LogicData[rv_database + posBase + posStride*((W - (j + 1))%segLen) + segStride*((W - (j + 1))/segLen)][0]]
+

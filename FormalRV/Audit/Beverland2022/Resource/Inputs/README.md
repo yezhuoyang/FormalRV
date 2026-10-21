@@ -15,3 +15,8 @@ infinite capacity, or defaults borrowed from GE2021.
 The authored source fixes the disclosed input size, generator and two five-bit windows. Its
 coset padding and exponent lengths remain parameters. There is no guessed `execution.inputs`
 claiming to instantiate the original Rust trace.
+
+[PSSPC](PSSPC/README.md) contains compiler-generated stages of this same source
+after external T synthesis and compile-time Clifford-frame transport. It retains
+unresolved operations explicitly and records the remaining PSSPC, QEC, and machine
+obligations; it is not a replacement for the published fast-block implementation.

@@ -1,4 +1,4 @@
 gadget gUnloop2(D, cl, modulus, dlogBase, cb):
-  for 0 <= mapLocal14 < D-cl:
-    gUnloop2Step(cl+mapLocal14, cl, modulus, dlogBase, cb+mapLocal14·(2·cl+mapLocal14-2)) @ id()
+  for 0 <= u < D-cl:
+    gUnloop2Step(cl+u, cl, modulus, dlogBase, cb+u·(2·cl+u-2)) @ id()
 

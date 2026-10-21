@@ -1,9 +1,9 @@
 gadget gidneyAddNoCarry(n, cb):
   gidneyForwardProp(n-1) @ id()
   finalCxCascade(n) @ id()
-  for 0 <= mapLocal0 < n-1:
-    if n-2-mapLocal0 != 0:
-      gidneyMeasInteriorRev(n-2-mapLocal0, cb+mapLocal0) @ id()
+  for 0 <= k < n-1:
+    if n-(k+2) != 0:
+      gidneyMeasInteriorRev(n-(k+2), cb+k) @ id()
     else:
-      gidneyMeasFirstRev(cb+mapLocal0) @ id()
+      gidneyMeasFirstRev(cb+k) @ id()
 

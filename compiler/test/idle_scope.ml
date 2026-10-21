@@ -6,7 +6,7 @@ let check label ok = if not ok then failwith ("idle scope: " ^ label)
 let code : Code.block = {name="FourTwoTwo";n=4;k=2;d=2;
   stabs=[Code.oper_of_word "XXXX";Code.oper_of_word "ZZZZ"];
   log_x=[Code.oper_of_word "XXII";Code.oper_of_word "XIXI"];
-  log_z=[Code.oper_of_word "ZIZI";Code.oper_of_word "ZZII"]; phases = []}
+  log_z=[Code.oper_of_word "ZIZI";Code.oper_of_word "ZZII"]; phases = []; tgates = []}
 let fields latency = Machine_decl.required_of_text (Printf.sprintf
   "machine { qubits: 64 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: %d ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }" latency)
 let names=["rv_maint_patch";"rv_maint_data_present";"rv_maint_family";

@@ -1,7 +1,7 @@
 (library
  (name finite_service_sensitivity)
  (wrapped false)
- (modules service_model gap_attribution layer_walk layer_program source_events verification_scope shot_count pinnacle pinnacle_code)
+ (modules service_model gap_attribution layer_walk layer_program source_events source_branch verification_scope shot_count pinnacle pinnacle_code pinnacle_pauli beverland_psspc zhou_model jacinto_model)
  (modes byte native)
  (libraries zarith yojson formalrv_compile))
 
@@ -111,3 +111,64 @@
  (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile)
  (deps (source_tree ../../../FormalRV/Arithmetic/PowerProductLookup)))
+
+(test
+ (name jones_toffoli_cases)
+ (modules jones_toffoli_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile))
+
+(test
+ (name pinnacle_pauli_cases)
+ (modules pinnacle_pauli_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile))
+
+(executable
+ (name export_pinnacle_pauli)
+ (modules export_pinnacle_pauli)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile yojson))
+
+(test
+ (name beverland_psspc_cases)
+ (modules beverland_psspc_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile))
+
+(executable
+ (name prepare_beverland_psspc)
+ (modules prepare_beverland_psspc)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile yojson))
+
+(executable
+ (name export_zhou)
+ (modules export_zhou)
+ (modes byte exe)
+ (libraries finite_service_sensitivity yojson))
+
+(test
+ (name zhou_cases)
+ (modules zhou_cases)
+ (modes byte)
+ (libraries finite_service_sensitivity))
+
+(executable
+ (name export_jacinto)
+ (modules export_jacinto)
+ (modes byte exe)
+ (libraries finite_service_sensitivity yojson))
+
+(test
+ (name jacinto_cases)
+ (modules jacinto_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity))
+
+(test
+ (name jacinto_source_cases)
+ (modules jacinto_source_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile)
+ (deps (universe)))

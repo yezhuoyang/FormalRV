@@ -4,9 +4,7 @@ spec powerProduct:
   assumes   {{ Σ z < 2^dim . (Σ a < 2^k . α(z + 2^dim*a) *
   (|z⟩_q[0, dim) ⊗ |a⟩_q[addrBase, addrBase + k)
   ⊗ |0⟩_q[ppBase, ppBase + 2^k))) }}
-  ensures   {{ Σ z < 2^dim . (Σ a < 2^k . α(z + 2^dim*a) *
-  (|z⟩_q[0, dim) ⊗ |a⟩_q[addrBase, addrBase + k)
-  ⊗ |(Σ S < 2^k . ppSpec(k, a, S)*2^S)⟩_q[ppBase, ppBase + 2^k))) }}
+  ensures {{ Σ z < 2^dim . (Σ a < 2^k . α(z + 2^dim*a) * (|z⟩_q[0, dim) ⊗ |a⟩_q[addrBase, addrBase + k) ⊗ |(Σ S < 2^k . ppSpec(k, a, S)*2^S)⟩_q[ppBase, ppBase + 2^k))) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_powerProduct(k, addrBase, ppBase) + pT * NT_powerProduct(k, addrBase, ppBase) + pI * N_I)
   outcomes  none
-  resource   { meas: 6+(k-1)·(6+(2^(k-1)-1)·42), frame: 9+(k-1)·(8+(2^(k-1)-1)·39), magicT: (k-1)·((2^(k-1)-1)·7), synthEps: 0 }
+  resource   { meas: 6·(k-1)+72·((k-1)·(2^(k-1)-1))+6, frame: 8·(k-1)+85·((k-1)·(2^(k-1)-1))+9, magicT: 4·((k-1)·(2^(k-1)-1)), synthEps: 0 }
 

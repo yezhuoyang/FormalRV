@@ -35,6 +35,10 @@ def rwPiecesN (G cm P g t : Nat) : Nat → Nat
 /-- the whole encoding -/
 def rwEncN (G cm P g t : Nat) : Nat := rwPiecesN G cm P g t P
 
+/-- at one piece the encoding is the value itself, reduced modulo `2^(G + cm)` -/
+theorem rwEncN_one (G cm g t : Nat) : rwEncN G cm 1 g t = g % 2 ^ (G + cm) := by
+  simp [rwEncN, rwPiecesN, rwPieceN, rwUpperN, rwDsumN]
+
 /-- after `k` insertions: the first `k` pieces, then the upper part -/
 def rwPartN (G cm P g t k : Nat) : Nat :=
   rwPiecesN G cm P g t k + rwUpperN G cm P g t k * 2 ^ (k * (G + cm))

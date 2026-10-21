@@ -22,6 +22,13 @@ flowchart LR
 
 One more study uses the same route in the other direction: [Vanilla Shor on the Gidney–Ekerå machine](Vanilla/README.md) keeps the architecture and replaces the algorithm by the textbook one, to show what the optimizations buy.
 
+Further audits started on 2026-10-17, chosen from the [literature survey](../../docs/reference/SHOR_AUDIT_LITERATURE_2026-10-17.md) for what the three above do not cover:
+
+| Audit | Main idea being tested | Start here |
+|---|---|---|
+| Zhou et al. 2025 | Transversal gates on reconfigurable atoms, GE2021 arithmetic at new windows; logical layer, paper model, an encoded stage with transversal logical gates, a VM verdict at Table II's point (3,770 d against 5.6 d, attributed) and a success probability of at least 0.0304 per run | [Paper guide](Zhou2025/README.md) |
+| Jacinto, Gouzien and Sangouard 2026 | Shor on networked surface-code processors with Gouzien–Sangouard arithmetic; logical program, monolithic lowering with a VM verdict at the monolithic column (37.2 d against 20 d 9 h, attributed), a success probability of at least 0.4966 per run, paper model; network layer not representable | [Paper guide](Jacinto2026/README.md) |
+
 A gap can belong to the paper, our implementation, or an unresolved interface between them. **A slower compiled schedule is not a lower bound on the paper's best possible schedule.** Each guide distinguishes those cases and links conclusions to evidence.
 
 ## Evidence and verification
@@ -33,7 +40,7 @@ A gap can belong to the paper, our implementation, or an unresolved interface be
 | Resource VM acceptance | A second implementation checks the listing against the supplied machine and budgets, within its documented scope. |
 | Analytical model | A calculation or hypothetical improvement; it is not an executed or admitted listing. |
 
-The three established reconstruction folders have authored source, generated stage folders, a README and two branches: **Semantic** for meaning and **Resource** for cost. The two additions follow the same organization but do not yet have full-paper VM verdicts. Pinnacle has a serial source family, generated logical stage and checked sparse QEC components, with full physical integration open; Beverland has an authored parametric source and logical/ordinary-surface artifacts, with PSSPC and machine inputs open. A program stage is a folder with a `sources` build list; use the [shared stage reader](../../scripts/program_sources.py), not a recursive suffix search. The [compiler](../../compiler/README.md) and [VM](../../ftq_vm/README.md) guides explain the checking boundaries.
+The three established reconstruction folders have authored source, generated stage folders, a README and two branches: **Semantic** for meaning and **Resource** for cost. The two additions follow the same organization and have the same proof layers: a VM verdict at the paper point, the `.prog` → `.qppm` step proved with its spec transport and gadget rows, a success probability at the paper point, a Lean Toffoli count of the parsed source and a runtime attribution; the paper's network layer (Jacinto) and atom movement (Zhou) are not modelled. Pinnacle has a serial source family, generated logical stage and checked sparse QEC components, with full physical integration open; Beverland has an authored parametric source and logical/ordinary-surface artifacts, with PSSPC and machine inputs open. A program stage is a folder with a `sources` build list; use the [shared stage reader](../../scripts/program_sources.py), not a recursive suffix search. The [compiler](../../compiler/README.md) and [VM](../../ftq_vm/README.md) guides explain the checking boundaries.
 
 ## Reproduce a check
 

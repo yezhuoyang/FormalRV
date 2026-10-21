@@ -1,0 +1,7 @@
+gadget ge2021Unlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb):
+  powerProduct(w/2, addrBase, ppLow) @ id()
+  powerProduct(w-w/2, addrBase+w/2, ppHigh) @ id()
+  ge2021UnlookPhaseup(W, posBase, posStride, segLen, segStride, w/2, w-w/2, ppLow, ppHigh, tOff, cb) @ id()
+  powerProductRelease(w/2, addrBase, ppLow, cb+W) @ id()
+  powerProductRelease(w-w/2, addrBase+w/2, ppHigh, cb+W+(2^(w/2)-w/2-1)) @ id()
+

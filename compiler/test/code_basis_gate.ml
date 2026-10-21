@@ -34,13 +34,13 @@ let () =
      "fixtures/translation/InconsistentSignedCode.qppm"];
   let trivial : Code.block = {name="Two";n=2;k=2;d=1;stabs=[];
     log_x=[Code.oper_of_word "XI";Code.oper_of_word "IX"];
-    log_z=[Code.oper_of_word "ZI";Code.oper_of_word "IZ"]; phases = []} in
+    log_z=[Code.oper_of_word "ZI";Code.oper_of_word "IZ"]; phases = []; tgates = []} in
   refused "same-axis Z" {trivial with log_z=
     [Code.oper_of_word "ZI";Code.oper_of_word "XZ"]} empty;
   let signed : Code.block = {name="Signed";n=3;k=1;d=1;
     stabs=[Code.oper_of_word "XXI";Code.oper_of_word ~negative:true "YYI";
       Code.oper_of_word "ZZI"];
-    log_x=[Code.oper_of_word "IIX"];log_z=[Code.oper_of_word "IIZ"]; phases = []} in
+    log_x=[Code.oper_of_word "IIX"];log_z=[Code.oper_of_word "IIZ"]; phases = []; tgates = []} in
   require "consistent signed redundant checks accepted" (Code.check_wf signed).wf_ok;
   ignore (Rules1.compile signed empty);
   let row = List.hd signed.stabs in

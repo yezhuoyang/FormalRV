@@ -2229,7 +2229,11 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
           let c0 = Sysc_prove.empty () in
           let ctx = List.fold_left (fun c (x, y) ->
             Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 (Sysc_lin.ge_pairs r) in
-          Sysc_lin.with_facts ~ge ~ne (fun () -> k (Some ctx)) in
+          (* the same preconditions for the second proof of a demand split (`Sysc_opt.split_sums`) *)
+          let saved = !Sysc_opt.split_pre in
+          Sysc_opt.split_pre := Sysc_lin.ge_pairs r;
+          Fun.protect ~finally:(fun () -> Sysc_opt.split_pre := saved)
+            (fun () -> Sysc_lin.with_facts ~ge ~ne (fun () -> k (Some ctx))) in
     under @@ fun ctx ->
     List.iter (fun (k, h, w) ->
       (* the presences the preconditions decide (as P2 decides them in the unit's body) *)
@@ -2272,8 +2276,19 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
       let decide e = if ctx = None then e
         else fold (presence_sums (fold (Sysc_opt.decide_presences ~sums:true (fold e)))) in
       let h = decide h and w = decide w in
+      (* a loop `presence-split` cut leaves the listing two sums where the demand has one, its
+         body holding the presences the cut decided: the demand's sum split there too
+         (`Sysc_opt.split_sums`: an identity, every decision proved twice) *)
+      let split_demand () =
+        let w' = fold (Sysc_opt.split_sums w) in
+        let ok = w' <> w && Sysc_prove.geq ?ctx h w' in
+        if Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None then
+          Printf.eprintf "[split] L2 %s %s: the demand split %s: %s (listing %s)\n%!" name k
+            (if w' = w then "(none)" else pp w') (if ok then "proved" else "not proved") (pp h);
+        ok in
       if Sysc_prove.equal ?ctx h w then incr exact
       else if Sysc_prove.geq ?ctx h w then more := (name, k, pp h, pp w) :: !more
+      else if split_demand () then more := (name, k ^ " (the demand split as the loop was)", pp h, pp w) :: !more
       else begin
         (* not proved: sample valuations, to tell a listing that is short from a goal the
            prover cannot close; SYSC_L2_DUMP=FILE appends every such pair in full *)

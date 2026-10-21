@@ -1,0 +1,76 @@
+gadget powerProductRelease(k, addrBase, ppBase, cb):
+  for 0 <= i < k:
+    for 1 <= S < 2^(k-1-i):
+      measure X q[ppBase+S+2^(k-1-i)] -> c[cb+(2^(i)-1)·2^(k-i)-i+(S-1)]
+      prepare |Y+> -> anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+0]
+      measure Z q[ppBase+S+2^(k-1-i)] Z anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+0] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12]
+      measure X anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+0] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+1]
+      when m[i·((2^(k-1-0)-1)·12)+(S-1)·12]:
+        frame Z q[ppBase+S+2^(k-1-i)]
+      when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+1]:
+        frame Z q[ppBase+S+2^(k-1-i)]
+      prepare |Y+> -> anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+1]
+      measure X q[ppBase+S+2^(k-1-i)] Z anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+1] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+2]
+      measure X anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+1] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+2+1]
+      when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+2]:
+        frame X q[ppBase+S+2^(k-1-i)]
+      when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+2+1]:
+        frame X q[ppBase+S+2^(k-1-i)]
+      prepare |Y+> -> anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+2]
+      measure Z q[ppBase+S+2^(k-1-i)] Z anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+2] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+4]
+      measure X anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+2] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+4+1]
+      when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+4]:
+        frame Z q[ppBase+S+2^(k-1-i)]
+      when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+4+1]:
+        frame Z q[ppBase+S+2^(k-1-i)]
+      when c[cb+(2^(i)-1)·2^(k-i)-i+(S-1)]:
+        prepare |Y+> -> anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+0]
+        measure Z q[ppBase+S] Z anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+0] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6]
+        measure X anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+0] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+1]
+        when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6]:
+          frame Z q[ppBase+S]
+        when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+1]:
+          frame Z q[ppBase+S]
+        frame Z q[ppBase+S]
+        prepare |Y+> -> anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+1]
+        measure Z q[addrBase+k-1-i] Z anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+1] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+2]
+        measure X anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+1] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+2+1]
+        when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+2]:
+          frame Z q[addrBase+k-1-i]
+        when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+2+1]:
+          frame Z q[addrBase+k-1-i]
+        frame Z q[addrBase+k-1-i]
+        prepare |Y+> -> anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+2]
+        measure Z q[ppBase+S] Z q[addrBase+k-1-i] Z anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+2] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+4]
+        measure X anc[0+0+i·((2^(k-1-0)-1)·6)+0+(S-1)·6+3+0+2] -> m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+4+1]
+        when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+4]:
+          frame Z q[ppBase+S] Z q[addrBase+k-1-i]
+        when m[i·((2^(k-1-0)-1)·12)+(S-1)·12+6+4+1]:
+          frame Z q[ppBase+S] Z q[addrBase+k-1-i]
+        frame X q[ppBase+S+2^(k-1-i)]
+  for 0 <= i < k:
+    prepare |Y+> -> anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+0]
+    measure Z q[addrBase+i] X q[ppBase+2^(i)] Z anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+0] -> m[k·((2^(k-1-0)-1)·12)+i·6]
+    measure X anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+0] -> m[k·((2^(k-1-0)-1)·12)+i·6+1]
+    when m[k·((2^(k-1-0)-1)·12)+i·6]:
+      frame Z q[addrBase+i] X q[ppBase+2^(i)]
+    when m[k·((2^(k-1-0)-1)·12)+i·6+1]:
+      frame Z q[addrBase+i] X q[ppBase+2^(i)]
+    prepare |Y+> -> anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+1]
+    measure Z q[addrBase+i] Z anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+1] -> m[k·((2^(k-1-0)-1)·12)+i·6+2]
+    measure X anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+1] -> m[k·((2^(k-1-0)-1)·12)+i·6+2+1]
+    when m[k·((2^(k-1-0)-1)·12)+i·6+2]:
+      frame Z q[addrBase+i]
+    when m[k·((2^(k-1-0)-1)·12)+i·6+2+1]:
+      frame Z q[addrBase+i]
+    frame Z q[addrBase+i]
+    prepare |Y+> -> anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+2]
+    measure X q[ppBase+2^(i)] Z anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+2] -> m[k·((2^(k-1-0)-1)·12)+i·6+4]
+    measure X anc[0+0+k·((2^(k-1-0)-1)·6)+0+i·3+2] -> m[k·((2^(k-1-0)-1)·12)+i·6+4+1]
+    when m[k·((2^(k-1-0)-1)·12)+i·6+4]:
+      frame X q[ppBase+2^(i)]
+    when m[k·((2^(k-1-0)-1)·12)+i·6+4+1]:
+      frame X q[ppBase+2^(i)]
+    frame X q[ppBase+2^(i)]
+  frame X q[ppBase]
+

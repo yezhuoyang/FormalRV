@@ -1,0 +1,10 @@
+spec geCopyFoldedWindow:
+  ∀α .
+  requires  0 < bits  ∧  0 < gSep  ∧  gSep ≤ pieceLen  ∧  0 < wMul
+  ∧  R + regWidth(bits, gSep, pieceLen) ≤ addrBase  ∧  addrBase + wMul ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . α(z)
+  * |xorReg(z, addrBase, wMul, vwWindow(bits, gSep, pieceLen, R, wMul, k, z))⟩_q[0, dim) }}
+  outcomes  none
+  resource   { meas: ((if (k+1)·wMul < ((bits+gSep-1)/gSep-1)·gSep then (k+1)·wMul else ((bits+gSep-1)/gSep-1)·gSep)-k·wMul)·6+(((if (k+1)·wMul < ((bits+gSep-1)/gSep-1)·gSep+pieceLen then (k+1)·wMul else ((bits+gSep-1)/gSep-1)·gSep+pieceLen)-(if k·wMul < ((bits+gSep-1)/gSep-1)·gSep then ((bits+gSep-1)/gSep-1)·gSep else k·wMul))·6+((if (k+1)·wMul < ((bits+gSep-1)/gSep-1)·(gSep+1)+pieceLen then (k+1)·wMul else ((bits+gSep-1)/gSep-1)·(gSep+1)+pieceLen)-(if k·wMul < ((bits+gSep-1)/gSep-1)·gSep+pieceLen then ((bits+gSep-1)/gSep-1)·gSep+pieceLen else k·wMul))·6), frame: ((if (k+1)·wMul < ((bits+gSep-1)/gSep-1)·gSep then (k+1)·wMul else ((bits+gSep-1)/gSep-1)·gSep)-k·wMul)·8+(((if (k+1)·wMul < ((bits+gSep-1)/gSep-1)·gSep+pieceLen then (k+1)·wMul else ((bits+gSep-1)/gSep-1)·gSep+pieceLen)-(if k·wMul < ((bits+gSep-1)/gSep-1)·gSep then ((bits+gSep-1)/gSep-1)·gSep else k·wMul))·8+((if (k+1)·wMul < ((bits+gSep-1)/gSep-1)·(gSep+1)+pieceLen then (k+1)·wMul else ((bits+gSep-1)/gSep-1)·(gSep+1)+pieceLen)-(if k·wMul < ((bits+gSep-1)/gSep-1)·gSep+pieceLen then ((bits+gSep-1)/gSep-1)·gSep+pieceLen else k·wMul))·8), magicT: 0, synthEps: 0 }
+

@@ -1,27 +1,27 @@
 gadget mxDescending(W, base, stride, cb):
-  for 0 <= mapLocal16 < W:
-    prepare |Y+> -> anc[0+0+mapLocal16·3+0]
-    measure Z q[base+stride·mapLocal16] Z anc[0+0+mapLocal16·3+0] -> m[mapLocal16·6]
-    measure X anc[0+0+mapLocal16·3+0] -> m[mapLocal16·6+1]
-    when m[mapLocal16·6]:
-      frame Z q[base+stride·mapLocal16]
-    when m[mapLocal16·6+1]:
-      frame Z q[base+stride·mapLocal16]
-    prepare |Y+> -> anc[0+0+mapLocal16·3+1]
-    measure X q[base+stride·mapLocal16] Z anc[0+0+mapLocal16·3+1] -> m[mapLocal16·6+2]
-    measure X anc[0+0+mapLocal16·3+1] -> m[mapLocal16·6+2+1]
-    when m[mapLocal16·6+2]:
-      frame X q[base+stride·mapLocal16]
-    when m[mapLocal16·6+2+1]:
-      frame X q[base+stride·mapLocal16]
-    prepare |Y+> -> anc[0+0+mapLocal16·3+2]
-    measure Z q[base+stride·mapLocal16] Z anc[0+0+mapLocal16·3+2] -> m[mapLocal16·6+4]
-    measure X anc[0+0+mapLocal16·3+2] -> m[mapLocal16·6+4+1]
-    when m[mapLocal16·6+4]:
-      frame Z q[base+stride·mapLocal16]
-    when m[mapLocal16·6+4+1]:
-      frame Z q[base+stride·mapLocal16]
-    measure Z q[base+stride·mapLocal16] -> c[cb+mapLocal16]
-    when c[cb+mapLocal16]:
-      frame X q[base+stride·mapLocal16]
+  for 0 <= k < W:
+    prepare |Y+> -> anc[3·k]
+    measure Z q[base+k·stride] Z anc[3·k] -> m[6·k]
+    measure X anc[3·k] -> m[6·k+1]
+    when m[6·k]:
+      frame Z q[base+k·stride]
+    when m[6·k+1]:
+      frame Z q[base+k·stride]
+    prepare |Y+> -> anc[3·k+1]
+    measure X q[base+k·stride] Z anc[3·k+1] -> m[6·k+2]
+    measure X anc[3·k+1] -> m[6·k+3]
+    when m[6·k+2]:
+      frame X q[base+k·stride]
+    when m[6·k+3]:
+      frame X q[base+k·stride]
+    prepare |Y+> -> anc[3·k+2]
+    measure Z q[base+k·stride] Z anc[3·k+2] -> m[6·k+4]
+    measure X anc[3·k+2] -> m[6·k+5]
+    when m[6·k+4]:
+      frame Z q[base+k·stride]
+    when m[6·k+5]:
+      frame Z q[base+k·stride]
+    measure Z q[base+k·stride] -> c[cb+k]
+    when c[cb+k]:
+      frame X q[base+k·stride]
 

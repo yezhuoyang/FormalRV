@@ -1,0 +1,6 @@
+gadget gidneyMeasReverse[data: 1225*bits + 1225*tBase, ancilla: rv_anc + 779316*(n - 2) + 1081823, c: rv_ic + rv_qrec + 5886*(n - 2) + 560*(n - 3) + 9528, syndrome: rv_is + rv_qsyn + 771120*(n - 2) + 556920*(n - 3) + 1970640](n, qecParam0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 366385*(n - 3) + 1030025 ns:
+  @0 ns  call gidneyMeasLastRev(n - 1, qecParam0, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  for 0 <= k < n - 2 every 366385 ns:
+    @339660 ns  call gidneyMeasInteriorRev(n - (k + 2), k + qecParam0 + 1, rv_database, 557346*k + 343004, 3*k + 2, 556920*k + rv_qsyn + 342720, 560*k + rv_qrec + 385, 779316*k + rv_anc + 519334, 214200*k + rv_is + 171360, 5326*k + rv_ic + 3749)
+  @366385*(n - 3) + 803320 ns  call gidneyMeasFirstRev(n + qecParam0 - 1, rv_database, 557346*(n - 2) + 343004, 3*(n - 2) + 2, rv_qsyn + 556920*(n - 2) + 342720, rv_qrec + 560*(n - 2) + 385, rv_anc + 779316*(n - 2) + 519334, rv_is + 214200*(n - 2) + 171360, rv_ic + 5326*(n - 2) + 3749)
+

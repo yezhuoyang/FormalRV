@@ -33,6 +33,7 @@ let block_formals ?(lookup : string -> (formal list * prog) option = fun _ -> No
           | Extract (_, Some si) -> Option.iter (List.iter see) si.eparents
           | Split (Some s) -> List.iter see s.yields
           | MeasLogical (f, _) | PrepState (_, PLogical f) -> see f
+          | Transversal x -> List.iter see x.tblocks
           | _ -> ()) in
     go body;
     List.filter (Hashtbl.mem used) formals
@@ -76,6 +77,7 @@ let addresses_depend ?(lookup : string -> (formal list * prog) option = fun _ ->
               | Extract (_, Some si) -> (match si.eparents with Some ps -> List.for_all ok ps | None -> true)
               | Split (Some s) -> List.for_all ok s.yields
               | MeasLogical (f, _) | PrepState (_, PLogical f) -> ok f
+              | Transversal x -> List.for_all ok x.tblocks
               | _ -> true) in
         go body in
   call [] callee args
@@ -154,6 +156,7 @@ let trips_disjoint ?(lookup : string -> (formal list * prog) option = fun _ -> N
               | Extract (_, Some si) -> Option.iter (List.iter see) si.eparents
               | Split (Some s) -> List.iter see s.yields
               | MeasLogical (f, _) | PrepState (_, PLogical f) -> see f
+              | Transversal x -> List.iter see x.tblocks
               | _ -> ()) in
         go (List.map2 (fun f a -> (formal_name f, a)) formals args) inner body in
   match (try call [] [] callee args; true with No -> false) with

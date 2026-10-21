@@ -26,52 +26,17 @@ let events file w width table =
 
 let count gate events = Array.fold_left (fun n e -> n + if e.gate=gate then 1 else 0) 0 events
 
-(* Deliberately bounded real-amplitude interpreter for this gate vocabulary.
-   Forced measurements retain unnormalised amplitudes, including branch signs.
-   Unsupported gates, writes, and unwritten guard reads are errors. *)
+(* Reuse the shared complex Kraus-column engine; the event conversion refuses
+   rotations whose angle Source_events does not retain. *)
 let branch events qubits input outcome =
-  let state=Array.make (1 lsl qubits) 0. in
-  state.(input)<-1.;
-  let records=Hashtbl.create 16 and measured=ref 0 in
-  let bit x k = (x lsr k) land 1 in
-  Array.iter (fun e ->
-    Array.iter (fun q -> require "wire in allocated workspace" (q>=0 && q<qubits)) e.quantum;
-    let enabled=Array.for_all (fun r -> match Hashtbl.find_opt records r with
-      | Some v -> v=1 | None -> failwith "guard read before measurement") e.reads in
-    if enabled then begin
-      let swap q pred = for x=0 to Array.length state-1 do
-        if bit x q=0 && pred x then begin
-          let y=x lor (1 lsl q) in
-          let a=state.(x) in state.(x)<-state.(y);state.(y)<-a
-        end done in
-      match e.gate,e.quantum,e.writes with
-      | "X",[|q|],[||] -> swap q (fun _ -> true)
-      | "CX",[|a;q|],[||] -> swap q (fun x -> bit x a=1)
-      | "CCX",[|a;b;q|],[||] -> swap q (fun x -> bit x a=1 && bit x b=1)
-      | "CZ",[|a;b|],[||] -> Array.iteri (fun x v ->
-          if bit x a=1 && bit x b=1 then state.(x)<- -.v) state
-      | "H",[|q|],[||] -> for x=0 to Array.length state-1 do
-          if bit x q=0 then begin let y=x lor (1 lsl q) in
-            let a=state.(x) and b=state.(y) in
-            state.(x)<-(a+.b)/.sqrt 2.;state.(y)<-(a-.b)/.sqrt 2.
-          end done
-      | "M",[|q|],[|r|] ->
-          require "measurement slot written once" (not (Hashtbl.mem records r));
-          let v=bit outcome !measured in incr measured;Hashtbl.add records r v;
-          Array.iteri (fun x _ -> if bit x q<>v then state.(x)<-0.) state
-      | _ -> failwith ("unsupported extracted gate " ^ e.gate)
-    end) events;
-  state
+  Source_branch.branch ~qubits ~input ~outcome (Source_branch.of_events events)
 
 let ideal table x =
   Array.fold_left (fun (m,v) coefficient ->
     m+1,(if m land x=m then v lxor coefficient else v)) (0,0) table |> snd
 
 let agrees state expected scale =
-  let ok=ref true in
-  Array.iteri (fun i a ->
-    if abs_float (a -. if i=expected then scale else 0.) > 1e-10 then ok:=false) state;
-  !ok
+  Source_branch.agrees state expected {Complex.re=scale;im=0.}
 
 let check_table file w width table =
   let gates=events file w width table in

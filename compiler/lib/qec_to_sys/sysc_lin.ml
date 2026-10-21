@@ -749,6 +749,14 @@ let fact_uses = ref 0
    derived without facts must not stand in where the facts can make a subtraction exact. *)
 let fact_memo : (int * ((string * int) list * int)) Phys.t = Phys.create 4096
 
+(* `exact-quotients` (off unless named; set by Sysc.compile_shared, read here and by Sysc_prove):
+   a quotient by a literal g of a form whose terms all have coefficients that are multiples of g
+   is that form's quotient, (g*Q + r)/g = Q + r/g for every integer Q and natural r, since g*Q is
+   a multiple of g; n % g = n - g*(n/g); a factor of constant form scales the other; and a truncated subtraction of
+   two constants is their difference or 0.  It evaluates what a stride placement map produces,
+   `(3*k + 1)/3 = k` and `(3*k + 1)%3 = 1`; without it such a quotient is an atom. *)
+let exact_quotients = ref false
+
 let rec exact (e : idx) : ((string * int) list * int) =
   match e with
   | Lit n -> [], n
@@ -782,6 +790,12 @@ and exact_uncached (e : idx) : ((string * int) list * int) =
   | Var v -> [ (v, 1) ], 0
   | Add (a, b) -> let ta, ca = exact a and tb, cb = exact b in merge ta tb, ca + cb
   | Mul (Lit k, a) | Mul (a, Lit k) -> let t, c = exact a in List.map (fun (v, x) -> (v, k * x)) t, k * c
+  (* with `exact-quotients`: a factor whose form is a constant k scales the other, as a literal
+     does (the selectors `1 - i%3` of a stride map are constants once the remainder is) *)
+  | Mul (a, b) when !exact_quotients && (fst (exact a) = [] || fst (exact b) = []) ->
+      let ta, ca = exact a and tb, cb = exact b in
+      let scale k t = List.filter (fun (_, x) -> x <> 0) (List.map (fun (v, x) -> (v, k * x)) t) in
+      (if ta = [] then scale ca tb else scale cb ta), ca * cb
   | Mul (a, b) ->
       (* a single atom times a linear form distributes (x (y + k) = x y + k x, exact on the
          naturals), the product of two atoms being one atom named by its sorted factors: then
@@ -802,6 +816,9 @@ and exact_uncached (e : idx) : ((string * int) list * int) =
            merge (merge pairs (List.map (fun (x, kx) -> (x, kx * cb)) ta))
              (List.map (fun (y, ky) -> (y, ky * ca)) tb), ca * cb
        | _ -> [ (atom_name e, 1) ], 0)
+  (* with `exact-quotients`: a truncated subtraction of two constant forms is a constant *)
+  | Sub (a, b) when !exact_quotients && fst (exact a) = [] && fst (exact b) = [] ->
+      [], max 0 (snd (exact a) - snd (exact b))
   | Sub (a, b) ->
       let ta, ca = exact a and tb, cb = exact b in
       let d = merge ta (List.map (fun (v, x) -> (v, - x)) tb) in
@@ -812,6 +829,14 @@ and exact_uncached (e : idx) : ((string * int) list * int) =
         if !fact_atoms && not (Hashtbl.mem monus_atoms k) then Hashtbl.replace monus_atoms k (a, b);
         [ (k, 1) ], 0
       end
+  | Div (a, Lit g) when !exact_quotients && g >= 1
+                         && (let ta, ca = exact a in ca >= 0 && List.for_all (fun (_, x) -> x mod g = 0) ta) ->
+      let ta, ca = exact a in
+      List.map (fun (v, x) -> (v, x / g)) ta, ca / g
+  | Mod (a, Lit g) when !exact_quotients && g >= 1
+                         && (let ta, ca = exact a in ca >= 0 && List.for_all (fun (_, x) -> x mod g = 0) ta) ->
+      let _, ca = exact a in
+      [], ca mod g
   | Div (a, b) ->
       let q = atom_name e in
       if not (Hashtbl.mem div_atoms q) then Hashtbl.replace div_atoms q (a, b);
@@ -1100,6 +1125,7 @@ let simplify (e : idx) : idx =
    from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
+  exact_quotients := false;
   Hashtbl.reset sig_terms_memo;
   frame_atoms := [];
   Hashtbl.reset frame_apart_memo;
