@@ -1,3 +1,4 @@
 spec jcScUncompute:
-  resource   { meas: (nL-2)·33, frame: (nL-2)·42, magicT: 0, synthEps: 0 }
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_jcScUncompute(nL, r, ctl, zB, cB, cb) + pT * NT_jcScUncompute(nL, r, ctl, zB, cB, cb) + pI * N_I)
+  resource   { meas: 33·(nL-2), frame: 42·(nL-2), magicT: 0, synthEps: 0 }
 

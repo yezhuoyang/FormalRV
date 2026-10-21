@@ -55,6 +55,20 @@ theorem jcCtl0_eval (anc msb D : Nat) : (1 - 1 / (D + 1)) * anc + 1 / (D + 1) * 
   · rw [if_neg h, show D = 0 by omega]
     omega
 
+/-- `jcCtl_eval` at a window `hq = D + 1`, as the admission obligations state it -/
+theorem jcCtl_pos (anc msb hq k : Nat) (hk : k + 1 < hq) :
+    (1 - (k + 2) / hq) * (anc + k + 1) + (k + 2) / hq * msb = ctlQ anc msb (hq - 1) (k + 1) := by
+  obtain ⟨D, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (show hq ≠ 0 by omega)
+  rw [Nat.add_sub_cancel]
+  exact jcCtl_eval anc msb D k (by omega)
+
+/-- `jcCtl0_eval` at a window `hq = D + 1` -/
+theorem jcCtl0_pos (anc msb hq : Nat) (h : hq ≠ 0) :
+    (1 - 1 / hq) * anc + 1 / hq * msb = ctlQ anc msb (hq - 1) 0 := by
+  obtain ⟨D, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero h
+  rw [Nat.add_sub_cancel]
+  exact jcCtl0_eval anc msb D
+
 section Lower
 
 variable (aenv : ArrEnv) (env venv : VarEnv) (dim : Nat)

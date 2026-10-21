@@ -1,8 +1,8 @@
 gadget jcQROM(d, W, eB, we, sB, ancB, tB, ctl, base, tOff, cb):
   if d != 0:
-    prepare |CCZ> -> anc[0+0+0]
+    prepare |CCZ> -> anc[0]
     measure Z q[ctl] Z anc[0] -> m[0]
-    measure Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] Z anc[1] -> m[1]
+    measure Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] Z anc[1] -> m[1]
     measure X q[ancB+d-1] Z anc[2] -> m[2]
     measure X anc[0] -> m[3]
     measure X anc[1] -> m[4]
@@ -10,25 +10,25 @@ gadget jcQROM(d, W, eB, we, sB, ancB, tB, ctl, base, tOff, cb):
     when m[3]:
       frame Z q[ctl]
     when m[4]:
-      frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+      frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
     when m[5]:
       frame X q[ancB+d-1]
     when m[0]:
       prepare |Y+> -> anc[3]
-      measure Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] X q[ancB+d-1] Z anc[3] -> m[6]
+      measure Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] X q[ancB+d-1] Z anc[3] -> m[6]
       measure X anc[3] -> m[7]
       when m[6]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] X q[ancB+d-1]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] X q[ancB+d-1]
       when m[7]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] X q[ancB+d-1]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] X q[ancB+d-1]
       prepare |Y+> -> anc[4]
-      measure Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] Z anc[4] -> m[8]
+      measure Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] Z anc[4] -> m[8]
       measure X anc[4] -> m[9]
       when m[8]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
       when m[9]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
-      frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
+      frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
       prepare |Y+> -> anc[5]
       measure X q[ancB+d-1] Z anc[5] -> m[10]
       measure X anc[5] -> m[11]
@@ -71,190 +71,190 @@ gadget jcQROM(d, W, eB, we, sB, ancB, tB, ctl, base, tOff, cb):
         frame Z q[ctl]
       frame Z q[ctl]
       prepare |Y+> -> anc[10]
-      measure Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] Z anc[10] -> m[20]
+      measure Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] Z anc[10] -> m[20]
       measure X anc[10] -> m[21]
       when m[20]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
       when m[21]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
-      frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
+      frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
       prepare |Y+> -> anc[11]
-      measure Z q[ctl] Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] Z anc[11] -> m[22]
+      measure Z q[ctl] Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] Z anc[11] -> m[22]
       measure X anc[11] -> m[23]
       when m[22]:
-        frame Z q[ctl] Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame Z q[ctl] Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
       when m[23]:
-        frame Z q[ctl] Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame Z q[ctl] Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
     when m[0]:
       when m[1]:
         frame X q[ancB+d-1]
     when m[0]:
       when m[2]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
     when m[1]:
       when m[2]:
         frame Z q[ctl]
     jcQROM(d-1, W, eB, we, sB, ancB, tB, ancB+d-1, base+2^(d-1), tOff, cb) @ id()
-    prepare |Y+> -> anc[0+0+12+0]
-    measure Z q[ctl] X q[ancB+d-1] Z anc[0+0+12+0] -> m[24]
-    measure X anc[0+0+12+0] -> m[25]
+    prepare |Y+> -> anc[12]
+    measure Z q[ctl] X q[ancB+d-1] Z anc[12] -> m[24]
+    measure X anc[12] -> m[25]
     when m[24]:
       frame Z q[ctl] X q[ancB+d-1]
     when m[25]:
       frame Z q[ctl] X q[ancB+d-1]
-    prepare |Y+> -> anc[0+0+12+1]
-    measure Z q[ctl] Z anc[0+0+12+1] -> m[26]
-    measure X anc[0+0+12+1] -> m[27]
+    prepare |Y+> -> anc[13]
+    measure Z q[ctl] Z anc[13] -> m[26]
+    measure X anc[13] -> m[27]
     when m[26]:
       frame Z q[ctl]
     when m[27]:
       frame Z q[ctl]
     frame Z q[ctl]
-    prepare |Y+> -> anc[0+0+12+2]
-    measure X q[ancB+d-1] Z anc[0+0+12+2] -> m[28]
-    measure X anc[0+0+12+2] -> m[29]
+    prepare |Y+> -> anc[14]
+    measure X q[ancB+d-1] Z anc[14] -> m[28]
+    measure X anc[14] -> m[29]
     when m[28]:
       frame X q[ancB+d-1]
     when m[29]:
       frame X q[ancB+d-1]
     frame X q[ancB+d-1]
     jcQROM(d-1, W, eB, we, sB, ancB, tB, ancB+d-1, base, tOff, cb+2^(d-1)-1) @ id()
-    prepare |Y+> -> anc[0+0+12+3+0]
-    measure Z q[ctl] X q[ancB+d-1] Z anc[0+0+12+3+0] -> m[30]
-    measure X anc[0+0+12+3+0] -> m[31]
+    prepare |Y+> -> anc[15]
+    measure Z q[ctl] X q[ancB+d-1] Z anc[15] -> m[30]
+    measure X anc[15] -> m[31]
     when m[30]:
       frame Z q[ctl] X q[ancB+d-1]
     when m[31]:
       frame Z q[ctl] X q[ancB+d-1]
-    prepare |Y+> -> anc[0+0+12+3+1]
-    measure Z q[ctl] Z anc[0+0+12+3+1] -> m[32]
-    measure X anc[0+0+12+3+1] -> m[33]
+    prepare |Y+> -> anc[16]
+    measure Z q[ctl] Z anc[16] -> m[32]
+    measure X anc[16] -> m[33]
     when m[32]:
       frame Z q[ctl]
     when m[33]:
       frame Z q[ctl]
     frame Z q[ctl]
-    prepare |Y+> -> anc[0+0+12+3+2]
-    measure X q[ancB+d-1] Z anc[0+0+12+3+2] -> m[34]
-    measure X anc[0+0+12+3+2] -> m[35]
+    prepare |Y+> -> anc[17]
+    measure X q[ancB+d-1] Z anc[17] -> m[34]
+    measure X anc[17] -> m[35]
     when m[34]:
       frame X q[ancB+d-1]
     when m[35]:
       frame X q[ancB+d-1]
     frame X q[ancB+d-1]
-    prepare |Y+> -> anc[0+0+12+3+3]
-    measure Z q[ancB+d-1] Z anc[0+0+12+3+3] -> m[36]
-    measure X anc[0+0+12+3+3] -> m[37]
+    prepare |Y+> -> anc[18]
+    measure Z q[ancB+d-1] Z anc[18] -> m[36]
+    measure X anc[18] -> m[37]
     when m[36]:
       frame Z q[ancB+d-1]
     when m[37]:
       frame Z q[ancB+d-1]
-    prepare |Y+> -> anc[0+0+12+3+4]
-    measure X q[ancB+d-1] Z anc[0+0+12+3+4] -> m[38]
-    measure X anc[0+0+12+3+4] -> m[39]
+    prepare |Y+> -> anc[19]
+    measure X q[ancB+d-1] Z anc[19] -> m[38]
+    measure X anc[19] -> m[39]
     when m[38]:
       frame X q[ancB+d-1]
     when m[39]:
       frame X q[ancB+d-1]
-    prepare |Y+> -> anc[0+0+12+3+5]
-    measure Z q[ancB+d-1] Z anc[0+0+12+3+5] -> m[40]
-    measure X anc[0+0+12+3+5] -> m[41]
+    prepare |Y+> -> anc[20]
+    measure Z q[ancB+d-1] Z anc[20] -> m[40]
+    measure X anc[20] -> m[41]
     when m[40]:
       frame Z q[ancB+d-1]
     when m[41]:
       frame Z q[ancB+d-1]
     measure Z q[ancB+d-1] -> c[cb+2^(d)-2]
     when c[cb+2^(d)-2]:
-      prepare |Y+> -> anc[0+0+12+3+6+0+0]
-      measure Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] Z anc[0+0+12+3+6+0+0] -> m[42]
-      measure X anc[0+0+12+3+6+0+0] -> m[43]
+      prepare |Y+> -> anc[21]
+      measure Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] Z anc[21] -> m[42]
+      measure X anc[21] -> m[43]
       when m[42]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
       when m[43]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
-      prepare |Y+> -> anc[0+0+12+3+6+0+1]
-      measure X q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] Z anc[0+0+12+3+6+0+1] -> m[44]
-      measure X anc[0+0+12+3+6+0+1] -> m[45]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
+      prepare |Y+> -> anc[22]
+      measure X q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] Z anc[22] -> m[44]
+      measure X anc[22] -> m[45]
       when m[44]:
-        frame X q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame X q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
       when m[45]:
-        frame X q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
-      prepare |Y+> -> anc[0+0+12+3+6+0+2]
-      measure Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] Z anc[0+0+12+3+6+0+2] -> m[46]
-      measure X anc[0+0+12+3+6+0+2] -> m[47]
+        frame X q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
+      prepare |Y+> -> anc[23]
+      measure Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] Z anc[23] -> m[46]
+      measure X anc[23] -> m[47]
       when m[46]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
       when m[47]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
-      prepare |Y+> -> anc[0+0+12+3+6+0+3]
-      measure Z q[ctl] X q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] Z anc[0+0+12+3+6+0+3] -> m[48]
-      measure X anc[0+0+12+3+6+0+3] -> m[49]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
+      prepare |Y+> -> anc[24]
+      measure Z q[ctl] X q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] Z anc[24] -> m[48]
+      measure X anc[24] -> m[49]
       when m[48]:
-        frame Z q[ctl] X q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame Z q[ctl] X q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
       when m[49]:
-        frame Z q[ctl] X q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
-      prepare |Y+> -> anc[0+0+12+3+6+0+4]
-      measure Z q[ctl] Z anc[0+0+12+3+6+0+4] -> m[50]
-      measure X anc[0+0+12+3+6+0+4] -> m[51]
+        frame Z q[ctl] X q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
+      prepare |Y+> -> anc[25]
+      measure Z q[ctl] Z anc[25] -> m[50]
+      measure X anc[25] -> m[51]
       when m[50]:
         frame Z q[ctl]
       when m[51]:
         frame Z q[ctl]
       frame Z q[ctl]
-      prepare |Y+> -> anc[0+0+12+3+6+0+5]
-      measure X q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] Z anc[0+0+12+3+6+0+5] -> m[52]
-      measure X anc[0+0+12+3+6+0+5] -> m[53]
+      prepare |Y+> -> anc[26]
+      measure X q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] Z anc[26] -> m[52]
+      measure X anc[26] -> m[53]
       when m[52]:
-        frame X q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame X q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
       when m[53]:
-        frame X q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
-      frame X q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
-      prepare |Y+> -> anc[0+0+12+3+6+0+6]
-      measure Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] Z anc[0+0+12+3+6+0+6] -> m[54]
-      measure X anc[0+0+12+3+6+0+6] -> m[55]
+        frame X q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
+      frame X q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
+      prepare |Y+> -> anc[27]
+      measure Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] Z anc[27] -> m[54]
+      measure X anc[27] -> m[55]
       when m[54]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
       when m[55]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
-      prepare |Y+> -> anc[0+0+12+3+6+0+7]
-      measure X q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] Z anc[0+0+12+3+6+0+7] -> m[56]
-      measure X anc[0+0+12+3+6+0+7] -> m[57]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
+      prepare |Y+> -> anc[28]
+      measure X q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] Z anc[28] -> m[56]
+      measure X anc[28] -> m[57]
       when m[56]:
-        frame X q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame X q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
       when m[57]:
-        frame X q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
-      prepare |Y+> -> anc[0+0+12+3+6+0+8]
-      measure Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)] Z anc[0+0+12+3+6+0+8] -> m[58]
-      measure X anc[0+0+12+3+6+0+8] -> m[59]
+        frame X q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
+      prepare |Y+> -> anc[29]
+      measure Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))] Z anc[29] -> m[58]
+      measure X anc[29] -> m[59]
       when m[58]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
       when m[59]:
-        frame Z q[(1-(1-we/d))·(eB+d-1)+(1-we/d)·(sB+d-1-we)]
+        frame Z q[(1-(1-we/d))·(d+eB-1)+(1-we/d)·(d+sB-(we+1))]
       frame X q[ancB+d-1]
   else:
-    for 0 <= mapLocal10 < W:
-      if (T[tOff+base] >> mapLocal10) % 2 = 1:
-        prepare |Y+> -> anc[0+0+0+mapLocal10·3+0+0]
-        measure Z q[ctl] X q[tB+mapLocal10] Z anc[0+0+0+mapLocal10·3+0+0] -> m[mapLocal10·6]
-        measure X anc[0+0+0+mapLocal10·3+0+0] -> m[mapLocal10·6+1]
-        when m[mapLocal10·6]:
-          frame Z q[ctl] X q[tB+mapLocal10]
-        when m[mapLocal10·6+1]:
-          frame Z q[ctl] X q[tB+mapLocal10]
-        prepare |Y+> -> anc[0+0+0+mapLocal10·3+0+1]
-        measure Z q[ctl] Z anc[0+0+0+mapLocal10·3+0+1] -> m[mapLocal10·6+2]
-        measure X anc[0+0+0+mapLocal10·3+0+1] -> m[mapLocal10·6+2+1]
-        when m[mapLocal10·6+2]:
+    for 0 <= j < W:
+      if (T[base+tOff] >> j) % 2 = 1:
+        prepare |Y+> -> anc[3·j]
+        measure Z q[ctl] X q[j+tB] Z anc[3·j] -> m[6·j]
+        measure X anc[3·j] -> m[6·j+1]
+        when m[6·j]:
+          frame Z q[ctl] X q[j+tB]
+        when m[6·j+1]:
+          frame Z q[ctl] X q[j+tB]
+        prepare |Y+> -> anc[3·j+1]
+        measure Z q[ctl] Z anc[3·j+1] -> m[6·j+2]
+        measure X anc[3·j+1] -> m[6·j+3]
+        when m[6·j+2]:
           frame Z q[ctl]
-        when m[mapLocal10·6+2+1]:
+        when m[6·j+3]:
           frame Z q[ctl]
         frame Z q[ctl]
-        prepare |Y+> -> anc[0+0+0+mapLocal10·3+0+2]
-        measure X q[tB+mapLocal10] Z anc[0+0+0+mapLocal10·3+0+2] -> m[mapLocal10·6+4]
-        measure X anc[0+0+0+mapLocal10·3+0+2] -> m[mapLocal10·6+4+1]
-        when m[mapLocal10·6+4]:
-          frame X q[tB+mapLocal10]
-        when m[mapLocal10·6+4+1]:
-          frame X q[tB+mapLocal10]
-        frame X q[tB+mapLocal10]
+        prepare |Y+> -> anc[3·j+2]
+        measure X q[j+tB] Z anc[3·j+2] -> m[6·j+4]
+        measure X anc[3·j+2] -> m[6·j+5]
+        when m[6·j+4]:
+          frame X q[j+tB]
+        when m[6·j+5]:
+          frame X q[j+tB]
+        frame X q[j+tB]
 

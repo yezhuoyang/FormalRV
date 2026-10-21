@@ -1,3 +1,4 @@
 spec gidneyInterior:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyInterior(i) + pT * NT_gidneyInterior(i) + pI * N_I)
   resource   { meas: 38, frame: 49, magicT: 1, synthEps: 0 }
 

@@ -42,12 +42,21 @@ let () =
     (CForRange("i",Lit 1,v "n",CCall("inner",[v "i";v "rec"],
       MGen(Add(Mul(v idx_var,Lit 2),v "i"))))) in
   let capture={empty_prog_file with fgadgets=[mapped;inner]} in
-  let normalized,_=Map_inline.apply capture in
-  for n=2 to 12 do require "caller and callee binder capture"
-    (extract capture [n;0;0;0;0]=extract normalized [n;0;0;0;0]) done;
+  refuses "callee binder capturing a caller actual" (fun () -> Map_inline.apply capture);
+  let inner_j=gadget "inner" ["n";"rec"]
+    (CForRange("j",Lit 0,Lit 3,CX_(Add(v "n",v "j")))) in
+  let distinct={empty_prog_file with fgadgets=[mapped;inner_j]} in
+  let normalized,_=Map_inline.apply distinct in
+  for n=2 to 12 do require "caller and callee binders apart"
+    (extract distinct [n;0;0;0;0]=extract normalized [n;0;0;0;0]) done;
+  let mapped_ci=gadget "mapped" ["n";"a";"b";"c";"rec"]
+    (CForRange("i",Lit 1,v "n",CCall("inner",[Lit 2;v "rec"],
+      MGen(Add(Mul(v idx_var,Lit 2),v "i"))))) in
+  refuses "callee binder capturing the placement"
+    (fun () -> Map_inline.apply {empty_prog_file with fgadgets=[mapped_ci;inner]});
   let inner=gadget "inner" ["n";"rec"]
     (CEmbed(Lit 7,CX_(Sum("i",Lit 2,Add(v "n",v "i"))))) in
-  let sums={capture with fgadgets=[mapped;inner]} in
+  let sums={distinct with fgadgets=[mapped;inner]} in
   let normalized,_=Map_inline.apply sums in
   for n=2 to 9 do require "sum binder and nested embedding"
     (extract sums [n;0;0;0;0]=extract normalized [n;0;0;0;0]) done;

@@ -194,5 +194,12 @@
   "rule": "do not delete without asking",
   "paths": "compiler/_scratch/summable-clocks-20261019/**",
   "since": "2026-10-19"
+ },
+ {
+  "session": "success-probability (claude, branch audit/two-more-papers, 2026-10-20)",
+  "lane": "Jacinto2026 .prog -> .qppm transport (user decisions 2026-10-20: certify map inlining, keep the mapped driver; refactor the soundness onto the canonical path; install the regenerated stages as they are and report the R1 reset-read finding J9): installed and committed: the Lean mirror of Map_inline and its soundness (MapInlineAt, MapInlineSound), the regenerated .qppm/.qec/.sysprog stages and PaperPoint, the kernel pins, admission and artifact_meets_spec_e2e. Still open on these paths: the artifact's printed row (PrintedSpec) and the stochastic success at the paper's rates",
+  "rule": "in flight: do not edit the parts named here without asking",
+  "paths": "compiler/lib/prog_to_qppm/map_inline.ml, compiler/analysis/system_sensitivity/{prepare_mapped_qppm,map_inline_cases}.ml, FormalRV/Descent/Passes/MapInline*.lean, FormalRV/Targets/Jacinto2026.lean, FormalRV/Audit/Jacinto2026/{README.md,Resource/README.md,Jacinto2026.qppm,Jacinto2026.qec,Jacinto2026.sysprog,Semantic,Resource/Reports}/**",
+  "since": "2026-10-20"
  }
 ]

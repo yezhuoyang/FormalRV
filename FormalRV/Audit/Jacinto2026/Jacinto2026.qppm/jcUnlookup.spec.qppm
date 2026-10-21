@@ -1,3 +1,4 @@
 spec jcUnlookup:
-  resource   { meas: bits·7+wExp·(2^(wExp-1)·44)+(hq-1)·24+2^(hq)·(2^(wExp)·6+(hq-1)·31+(hq-1)·6+(hq-1)·24)+wExp·(2^(wExp-1-0)·15), frame: bits·7+(1+wExp·(2^(wExp-1)·42))+(hq-1)·30+2^(hq)·(2^(wExp)·8+(hq-1)·35+1+(hq-1)·8+(hq-1)·30)+(wExp·(2^(wExp-1-0)·18)+1), magicT: wExp·(2^(wExp-1)·7)+(hq-1)+2^(hq)·(hq-1), synthEps: 0 }
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_jcUnlookup(hq, sB, tOff, cb) + pT * NT_jcUnlookup(hq, sB, tOff, cb) + pI * N_I)
+  resource   { meas: 7·bits+59·(wExp·2^(wExp-1))+24·(hq-1)+61·((hq-1)·2^(hq))+6·(2^(hq)·2^(wExp)), frame: 7·bits+60·(wExp·2^(wExp-1))+30·(hq-1)+73·((hq-1)·2^(hq))+2^(hq)+8·(2^(hq)·2^(wExp))+2, magicT: 7·(wExp·2^(wExp-1))+(hq-1)+(hq-1)·2^(hq), synthEps: 0 }
 

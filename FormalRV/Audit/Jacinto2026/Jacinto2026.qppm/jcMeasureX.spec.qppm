@@ -1,3 +1,4 @@
 spec jcMeasureX:
-  resource   { meas: W·7, frame: W·7, magicT: 0, synthEps: 0 }
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_jcMeasureX(W, tB, cb) + pT * NT_jcMeasureX(W, tB, cb) + pI * N_I)
+  resource   { meas: 7·W, frame: 7·W, magicT: 0, synthEps: 0 }
 

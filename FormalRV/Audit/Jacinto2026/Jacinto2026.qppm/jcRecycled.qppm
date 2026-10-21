@@ -2,63 +2,63 @@ gadget jcRecycled(cb):
   frame X q[aBase]
   jcCosetInit(jL, cm, N, aBase, tBase, cBase, cb) @ id()
   jcCosetInit(jL, cm, N, bBase, tBase, cBase, cb+initRec) @ id()
-  for 0 <= mapLocal6 < numFullExp:
-    jcMultiplication(mapLocal6, wExp, cb+2·initRec+mapLocal6·windowRecords) @ id()
-    for 0 <= mapLocal7 < wExp:
-      for 1 <= mapLocal8 < (mapLocal6·wExp+mapLocal7) mod nA+1:
-        when c[cb+readBase+mapLocal6·wExp+mapLocal7-mapLocal8]:
-          ppmrot(-pi/2^(mapLocal8+1)) Z q[expWire+mapLocal7] with tSynth[mapLocal8+1] magic states anc[0,synthAnc[mapLocal8+1]) c[0,synthBits[mapLocal8+1])
-      prepare |Y+> -> anc[0+0+0+0+mapLocal6·(wExp·3)+0+0+mapLocal7·3+0+((mapLocal6·wExp+mapLocal7) mod nA+1-1)·0+0]
-      measure Z q[expWire+mapLocal7] Z anc[0+0+0+0+mapLocal6·(wExp·3)+0+0+mapLocal7·3+0+((mapLocal6·wExp+mapLocal7) mod nA+1-1)·0+0] -> m[mapLocal6·(wExp·6)+mapLocal7·6]
-      measure X anc[0+0+0+0+mapLocal6·(wExp·3)+0+0+mapLocal7·3+0+((mapLocal6·wExp+mapLocal7) mod nA+1-1)·0+0] -> m[mapLocal6·(wExp·6)+mapLocal7·6+1]
-      when m[mapLocal6·(wExp·6)+mapLocal7·6]:
-        frame Z q[expWire+mapLocal7]
-      when m[mapLocal6·(wExp·6)+mapLocal7·6+1]:
-        frame Z q[expWire+mapLocal7]
-      prepare |Y+> -> anc[0+0+0+0+mapLocal6·(wExp·3)+0+0+mapLocal7·3+0+((mapLocal6·wExp+mapLocal7) mod nA+1-1)·0+1]
-      measure X q[expWire+mapLocal7] Z anc[0+0+0+0+mapLocal6·(wExp·3)+0+0+mapLocal7·3+0+((mapLocal6·wExp+mapLocal7) mod nA+1-1)·0+1] -> m[mapLocal6·(wExp·6)+mapLocal7·6+2]
-      measure X anc[0+0+0+0+mapLocal6·(wExp·3)+0+0+mapLocal7·3+0+((mapLocal6·wExp+mapLocal7) mod nA+1-1)·0+1] -> m[mapLocal6·(wExp·6)+mapLocal7·6+2+1]
-      when m[mapLocal6·(wExp·6)+mapLocal7·6+2]:
-        frame X q[expWire+mapLocal7]
-      when m[mapLocal6·(wExp·6)+mapLocal7·6+2+1]:
-        frame X q[expWire+mapLocal7]
-      prepare |Y+> -> anc[0+0+0+0+mapLocal6·(wExp·3)+0+0+mapLocal7·3+0+((mapLocal6·wExp+mapLocal7) mod nA+1-1)·0+2]
-      measure Z q[expWire+mapLocal7] Z anc[0+0+0+0+mapLocal6·(wExp·3)+0+0+mapLocal7·3+0+((mapLocal6·wExp+mapLocal7) mod nA+1-1)·0+2] -> m[mapLocal6·(wExp·6)+mapLocal7·6+4]
-      measure X anc[0+0+0+0+mapLocal6·(wExp·3)+0+0+mapLocal7·3+0+((mapLocal6·wExp+mapLocal7) mod nA+1-1)·0+2] -> m[mapLocal6·(wExp·6)+mapLocal7·6+4+1]
-      when m[mapLocal6·(wExp·6)+mapLocal7·6+4]:
-        frame Z q[expWire+mapLocal7]
-      when m[mapLocal6·(wExp·6)+mapLocal7·6+4+1]:
-        frame Z q[expWire+mapLocal7]
-      measure Z q[expWire+mapLocal7] -> c[cb+readBase+mapLocal6·wExp+mapLocal7]
-      when c[cb+readBase+mapLocal6·wExp+mapLocal7]:
-        frame X q[expWire+mapLocal7]
-  jcMultiplication(numFullExp, nA+ehL-numFullExp·wExp, cb+2·initRec+numFullExp·windowRecords) @ id()
-  for 0 <= mapLocal4 < nA+ehL-numFullExp·wExp:
-    for 1 <= mapLocal5 < (numFullExp·wExp+mapLocal4) mod nA+1:
-      when c[cb+readBase+numFullExp·wExp+mapLocal4-mapLocal5]:
-        ppmrot(-pi/2^(mapLocal5+1)) Z q[expWire+mapLocal4] with tSynth[mapLocal5+1] magic states anc[0,synthAnc[mapLocal5+1]) c[0,synthBits[mapLocal5+1])
-    prepare |Y+> -> anc[0+0+0+0+numFullExp·(wExp·3)+0+0+mapLocal4·3+0+((numFullExp·wExp+mapLocal4) mod nA+1-1)·0+0]
-    measure Z q[expWire+mapLocal4] Z anc[0+0+0+0+numFullExp·(wExp·3)+0+0+mapLocal4·3+0+((numFullExp·wExp+mapLocal4) mod nA+1-1)·0+0] -> m[numFullExp·(wExp·6)+mapLocal4·6]
-    measure X anc[0+0+0+0+numFullExp·(wExp·3)+0+0+mapLocal4·3+0+((numFullExp·wExp+mapLocal4) mod nA+1-1)·0+0] -> m[numFullExp·(wExp·6)+mapLocal4·6+1]
-    when m[numFullExp·(wExp·6)+mapLocal4·6]:
-      frame Z q[expWire+mapLocal4]
-    when m[numFullExp·(wExp·6)+mapLocal4·6+1]:
-      frame Z q[expWire+mapLocal4]
-    prepare |Y+> -> anc[0+0+0+0+numFullExp·(wExp·3)+0+0+mapLocal4·3+0+((numFullExp·wExp+mapLocal4) mod nA+1-1)·0+1]
-    measure X q[expWire+mapLocal4] Z anc[0+0+0+0+numFullExp·(wExp·3)+0+0+mapLocal4·3+0+((numFullExp·wExp+mapLocal4) mod nA+1-1)·0+1] -> m[numFullExp·(wExp·6)+mapLocal4·6+2]
-    measure X anc[0+0+0+0+numFullExp·(wExp·3)+0+0+mapLocal4·3+0+((numFullExp·wExp+mapLocal4) mod nA+1-1)·0+1] -> m[numFullExp·(wExp·6)+mapLocal4·6+2+1]
-    when m[numFullExp·(wExp·6)+mapLocal4·6+2]:
-      frame X q[expWire+mapLocal4]
-    when m[numFullExp·(wExp·6)+mapLocal4·6+2+1]:
-      frame X q[expWire+mapLocal4]
-    prepare |Y+> -> anc[0+0+0+0+numFullExp·(wExp·3)+0+0+mapLocal4·3+0+((numFullExp·wExp+mapLocal4) mod nA+1-1)·0+2]
-    measure Z q[expWire+mapLocal4] Z anc[0+0+0+0+numFullExp·(wExp·3)+0+0+mapLocal4·3+0+((numFullExp·wExp+mapLocal4) mod nA+1-1)·0+2] -> m[numFullExp·(wExp·6)+mapLocal4·6+4]
-    measure X anc[0+0+0+0+numFullExp·(wExp·3)+0+0+mapLocal4·3+0+((numFullExp·wExp+mapLocal4) mod nA+1-1)·0+2] -> m[numFullExp·(wExp·6)+mapLocal4·6+4+1]
-    when m[numFullExp·(wExp·6)+mapLocal4·6+4]:
-      frame Z q[expWire+mapLocal4]
-    when m[numFullExp·(wExp·6)+mapLocal4·6+4+1]:
-      frame Z q[expWire+mapLocal4]
-    measure Z q[expWire+mapLocal4] -> c[cb+readBase+numFullExp·wExp+mapLocal4]
-    when c[cb+readBase+numFullExp·wExp+mapLocal4]:
-      frame X q[expWire+mapLocal4]
+  for 0 <= m < numFullExp:
+    jcMultiplication(m, wExp, cb+2·initRec+m·windowRecords) @ id()
+    for 0 <= i < wExp:
+      for 1 <= d < (i+m·wExp) mod nA+1:
+        when c[cb+i+m·wExp+readBase-d]:
+          ppmrot(-pi/2^(d+1)) Z q[expWire+i] with tSynth[d+1] magic states anc[0,synthAnc[d+1]) c[0,synthBits[d+1])
+      prepare |Y+> -> anc[3·i+3·(m·wExp)]
+      measure Z q[expWire+i] Z anc[3·i+3·(m·wExp)] -> m[6·i+6·(m·wExp)]
+      measure X anc[3·i+3·(m·wExp)] -> m[6·i+6·(m·wExp)+1]
+      when m[6·i+6·(m·wExp)]:
+        frame Z q[expWire+i]
+      when m[6·i+6·(m·wExp)+1]:
+        frame Z q[expWire+i]
+      prepare |Y+> -> anc[3·i+3·(m·wExp)+1]
+      measure X q[expWire+i] Z anc[3·i+3·(m·wExp)+1] -> m[6·i+6·(m·wExp)+2]
+      measure X anc[3·i+3·(m·wExp)+1] -> m[6·i+6·(m·wExp)+3]
+      when m[6·i+6·(m·wExp)+2]:
+        frame X q[expWire+i]
+      when m[6·i+6·(m·wExp)+3]:
+        frame X q[expWire+i]
+      prepare |Y+> -> anc[3·i+3·(m·wExp)+2]
+      measure Z q[expWire+i] Z anc[3·i+3·(m·wExp)+2] -> m[6·i+6·(m·wExp)+4]
+      measure X anc[3·i+3·(m·wExp)+2] -> m[6·i+6·(m·wExp)+5]
+      when m[6·i+6·(m·wExp)+4]:
+        frame Z q[expWire+i]
+      when m[6·i+6·(m·wExp)+5]:
+        frame Z q[expWire+i]
+      measure Z q[expWire+i] -> c[cb+i+m·wExp+readBase]
+      when c[cb+i+m·wExp+readBase]:
+        frame X q[expWire+i]
+  jcMultiplication(numFullExp, ehL+nA-numFullExp·wExp, cb+2·initRec+numFullExp·windowRecords) @ id()
+  for 0 <= i < ehL+nA-numFullExp·wExp:
+    for 1 <= d < (i+numFullExp·wExp) mod nA+1:
+      when c[cb+i+numFullExp·wExp+readBase-d]:
+        ppmrot(-pi/2^(d+1)) Z q[expWire+i] with tSynth[d+1] magic states anc[0,synthAnc[d+1]) c[0,synthBits[d+1])
+    prepare |Y+> -> anc[3·i+3·(numFullExp·wExp)]
+    measure Z q[expWire+i] Z anc[3·i+3·(numFullExp·wExp)] -> m[6·i+6·(numFullExp·wExp)]
+    measure X anc[3·i+3·(numFullExp·wExp)] -> m[6·i+6·(numFullExp·wExp)+1]
+    when m[6·i+6·(numFullExp·wExp)]:
+      frame Z q[expWire+i]
+    when m[6·i+6·(numFullExp·wExp)+1]:
+      frame Z q[expWire+i]
+    prepare |Y+> -> anc[3·i+3·(numFullExp·wExp)+1]
+    measure X q[expWire+i] Z anc[3·i+3·(numFullExp·wExp)+1] -> m[6·i+6·(numFullExp·wExp)+2]
+    measure X anc[3·i+3·(numFullExp·wExp)+1] -> m[6·i+6·(numFullExp·wExp)+3]
+    when m[6·i+6·(numFullExp·wExp)+2]:
+      frame X q[expWire+i]
+    when m[6·i+6·(numFullExp·wExp)+3]:
+      frame X q[expWire+i]
+    prepare |Y+> -> anc[3·i+3·(numFullExp·wExp)+2]
+    measure Z q[expWire+i] Z anc[3·i+3·(numFullExp·wExp)+2] -> m[6·i+6·(numFullExp·wExp)+4]
+    measure X anc[3·i+3·(numFullExp·wExp)+2] -> m[6·i+6·(numFullExp·wExp)+5]
+    when m[6·i+6·(numFullExp·wExp)+4]:
+      frame Z q[expWire+i]
+    when m[6·i+6·(numFullExp·wExp)+5]:
+      frame Z q[expWire+i]
+    measure Z q[expWire+i] -> c[cb+i+numFullExp·wExp+readBase]
+    when c[cb+i+numFullExp·wExp+readBase]:
+      frame X q[expWire+i]
 

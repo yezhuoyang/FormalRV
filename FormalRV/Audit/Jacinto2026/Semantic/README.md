@@ -7,7 +7,8 @@ Apps. A–D), which the paper costs in App. K. These modules bind the parsed fil
 and prove the row's success bound for the source (`Driver/Top.jc_top_semantic_full`). The proof
 runs through two contracts of the new gadgets (`Driver/Top.jc_top_semantic`), and both are proved:
 the windowed multiplication's (`Driver/MulContract.jc_mult_contract`) and the coset initialiser's
-(`Driver/CosetContract.jc_coset_contracts`). The `.prog` → `.qppm` step is not proved.
+(`Driver/CosetContract.jc_coset_contracts`). The `.prog` → `.qppm` step is proved, and the row
+reaches the stored `.qppm` ([Compilation](Compilation/README.md): `EndToEnd.artifact_meets_spec_e2e`).
 
 | Module | Statement |
 |---|---|
@@ -27,6 +28,7 @@ the windowed multiplication's (`Driver/MulContract.jc_mult_contract`) and the co
 | [Driver/Pass.lean](Driver/Pass.lean) | A pass as a measuring relabelling: the multiplication admits labels whose scratch and record band are clear (`ScrClean`); each lookup addition admits and keeps them (`jcWin_clean`, `laOut_scr`) and its records lie in its stretch of the band (`jcWin_recs`); on a pass layout (`JcPassLay`, windows `JcPassLay.win`/`JcPassLay.last`) the pass applies its windows' additions in turn, its records a uniform mixture (`jc_pass_mix`). |
 | [Driver/MulValue.lean](Driver/MulValue.lean) | What a pass adds: the lookup's address is the exponent window's word plus `2^E` times the source window's (`jc_addr_word`); a window on a label whose target holds a word leaves the target holding the sum (`jcWinOut_oneLab`), the full windows the running sum (`jc_loop_value`), and the pass the target's word plus each window's table entry modulo `2^W`, window `k`'s source bits being GE2021's `getRegN src (k·wM) wM`, the top window cut at the register's end (`jc_window_word`, `jc_pass_value`). |
 | [Driver/MulContract.lean](Driver/MulContract.lean) | The multiplication's marginal action: pass 1's windows do not see pass 0's records (`jcPass_recs`, `jcPass_xcov`), so the passes compose (`jc_mul_mix`); a pass's window sum is GE2021's `mrAccN` at one piece (`jc_sum_mrAcc`, with GE2021's `RwVirtual.vwWordN_one`); on a word whose scratch and band are cleared the two passes leave the registers `rmPN`/`rmWN` (`jc_two_pass_word`, `jc_mul_word`), and the records forgotten the command is `Words.jcMulOut` (`jc_mul_marg`, through the shared `Composition/MixMargAction.MixAct.margAction`). |
+| [Compilation/](Compilation/README.md) | ★★★ **The row on the artifact**: the mapped normaliser's inlining mirrored and proved sound (`Inlined.inlined_gAt`), the stored `.qppm` the verified pass chain's output on the inlined source (`ArtifactIsTheCompilation`), the inlined source admitted against per-gadget contracts (`Admission`), and `EndToEnd.artifact_meets_spec_e2e`: `Jacinto2026.qppm` meets `jacinto2026` at every point meeting its `requires`, within `2·10⁻⁹` per synthesis request, with no source-contract, admission or synthesis hypothesis. |
 | [Validation/PaperPointRequires.lean](Validation/PaperPointRequires.lean) | At the monolithic point (`c_pad = 28`, `jL = 2076`, the stored point's register layout, GE2021's certified RSA-2048-shaped witness, `ehB = 3`) the parsed `requires` holds (`requires_holds`, through the converse decoder `Driver/Requires.jc_requires_of_req`), so the row is not vacuous there; the row at the point (`source_row_at_point`, conditional on the contracts; `source_row_at_point_of_cosets`, on the coset initialiser's contract alone; `source_row_at_point_full`, unconditional); the bound there is at least 0.87 (`bound_at_point`), and `ehB = 3` is the largest the runway guard admits (`guard_at_point`). |
 | [Bindings/Source.lean](Bindings/Source.lean) | `jcGadgets` and `jcProgram` are the parse of [Jacinto2026.prog](../Jacinto2026.prog/sources), accepted by the Lean reader's checks (including the record discipline). Every reused and new gadget resolves (`jacinto_gadgets_present`). The measured Gidney adder's ten members agree with `FormalRV/Examples/MeasAdder`'s parse recursively (`jacinto_measured_adder_environment`), so any body calling only them elaborates identically in both environments (`jacinto_measured_adder_elab`). `hadamards` is GE2021's (`jacinto_hadamards_reused`). The lookup, unlookup, adder wrapper and coset initialiser are new: none is in GE2021's or MeasAdder's table (`jacinto_new_gadgets`). The top row `jacinto2026` is `jcTop`, read in GE2021's definition table (`jacinto_definitions`: `jcDefs = geDefs`). |
 
@@ -120,8 +122,8 @@ step, its records forgotten, is `½ Σ_{a,b} |x + a·2^k N⟩⟨x' + b·2^k N|`
 (`Shared/Preparation/SemiCoset/Step.step_pair`). The steps compose because each is blind to the
 earlier steps' records (`Loop.coset_pair`), and on words the result is the uniform coset
 superposition (`Loop.coset_word`). It needs the program's coset arrays to hold the `requires`'
-`KC`/`KCbar` (true at the point). The `.prog` → `.qppm` step stays a named gap: the mapped
-lowering prints the bound with a vacuous readout factor
-([finding J8](../Resource/README.md#findings)).
+`KC`/`KCbar` (true at the point). The row is carried to the stored `.qppm` by
+[Compilation](Compilation/README.md) ([finding J8](../Resource/README.md#findings), closed).
 
-Open: the `.prog` → `.qppm` transport.
+Open: the artifact's own printed row with the located logical error (`E + 2·L`), and the success
+probability under stochastic faults at the paper's rates.

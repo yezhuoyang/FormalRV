@@ -1,5 +1,5 @@
 gadget gidneyLast(i):
-  prepare |CCZ> -> anc[0+0]
+  prepare |CCZ> -> anc[0]
   measure Z q[3·i] Z anc[0] -> m[0]
   measure Z q[3·i+1] Z anc[1] -> m[1]
   measure X q[3·i+2] Z anc[2] -> m[2]
@@ -94,24 +94,24 @@ gadget gidneyLast(i):
     when m[2]:
       frame Z q[3·i]
   if i != 0:
-    prepare |Y+> -> anc[0+12+0]
-    measure Z q[3·(i-1)+2] X q[3·i+2] Z anc[0+12+0] -> m[24]
-    measure X anc[0+12+0] -> m[25]
+    prepare |Y+> -> anc[12]
+    measure Z q[3·(i-1)+2] X q[3·i+2] Z anc[12] -> m[24]
+    measure X anc[12] -> m[25]
     when m[24]:
       frame Z q[3·(i-1)+2] X q[3·i+2]
     when m[25]:
       frame Z q[3·(i-1)+2] X q[3·i+2]
-    prepare |Y+> -> anc[0+12+1]
-    measure Z q[3·(i-1)+2] Z anc[0+12+1] -> m[26]
-    measure X anc[0+12+1] -> m[27]
+    prepare |Y+> -> anc[13]
+    measure Z q[3·(i-1)+2] Z anc[13] -> m[26]
+    measure X anc[13] -> m[27]
     when m[26]:
       frame Z q[3·(i-1)+2]
     when m[27]:
       frame Z q[3·(i-1)+2]
     frame Z q[3·(i-1)+2]
-    prepare |Y+> -> anc[0+12+2]
-    measure X q[3·i+2] Z anc[0+12+2] -> m[28]
-    measure X anc[0+12+2] -> m[29]
+    prepare |Y+> -> anc[14]
+    measure X q[3·i+2] Z anc[14] -> m[28]
+    measure X anc[14] -> m[29]
     when m[28]:
       frame X q[3·i+2]
     when m[29]:

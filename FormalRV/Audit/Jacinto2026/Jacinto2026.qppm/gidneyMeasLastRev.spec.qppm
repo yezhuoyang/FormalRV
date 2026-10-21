@@ -1,3 +1,4 @@
 spec gidneyMeasLastRev:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyMeasLastRev(i, cb) + pT * NT_gidneyMeasLastRev(i, cb) + pI * N_I)
   resource   { meas: 19, frame: 25, magicT: 0, synthEps: 0 }
 

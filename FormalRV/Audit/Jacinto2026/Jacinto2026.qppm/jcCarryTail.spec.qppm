@@ -1,3 +1,4 @@
 spec jcCarryTail:
-  resource   { meas: (nL-1-nn)·32+(6+(nL-1-nn)·19), frame: (nL-1-nn)·41+(8+(nL-1-nn)·23), magicT: nL-1-nn, synthEps: 0 }
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_jcCarryTail(nn, nL, yB, cB, cb) + pT * NT_jcCarryTail(nn, nL, yB, cB, cb) + pI * N_I)
+  resource   { meas: 51·(nL-(nn+1))+6, frame: 64·(nL-(nn+1))+8, magicT: nL-(nn+1), synthEps: 0 }
 

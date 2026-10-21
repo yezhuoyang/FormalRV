@@ -1,6 +1,6 @@
 gadget jcLookup(wq, hq, W, eB, we, sB, ancB, tB, tOff, cb):
-  jcQROM(wq-1, W, eB, we, sB, ancB, tB, sB+hq-1, 2^(wq-1), tOff, cb) @ id()
-  frame X q[sB+hq-1]
-  jcQROM(wq-1, W, eB, we, sB, ancB, tB, sB+hq-1, 0, tOff, cb+2^(wq-1)-1) @ id()
-  frame X q[sB+hq-1]
+  jcQROM(wq-1, W, eB, we, sB, ancB, tB, hq+sB-1, 2^(wq-1), tOff, cb) @ id()
+  frame X q[hq+sB-1]
+  jcQROM(wq-1, W, eB, we, sB, ancB, tB, hq+sB-1, 0, tOff, cb+2^(wq-1)-1) @ id()
+  frame X q[hq+sB-1]
 

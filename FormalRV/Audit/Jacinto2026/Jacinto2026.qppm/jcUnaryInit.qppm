@@ -1,157 +1,157 @@
 gadget jcUnaryInit(lowBits, aB, uB):
   frame X q[uB]
-  for 0 <= mapLocal24 < lowBits:
-    for 0 <= mapLocal25 < 2^(mapLocal24):
-      prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+0]
-      measure Z q[uB+mapLocal25+2^(mapLocal24)] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+0] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+0] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44]:
-        frame Z q[uB+mapLocal25+2^(mapLocal24)]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+1]:
-        frame Z q[uB+mapLocal25+2^(mapLocal24)]
-      prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+1]
-      measure X q[uB+mapLocal25+2^(mapLocal24)] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+2]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+2+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+2]:
-        frame X q[uB+mapLocal25+2^(mapLocal24)]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+2+1]:
-        frame X q[uB+mapLocal25+2^(mapLocal24)]
-      frame Z q[uB+mapLocal25+2^(mapLocal24)]
-      prepare |T> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+2]
-      measure Z q[aB+mapLocal24] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+2] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+4]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+2] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+4+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+4+1]:
-        frame Z q[aB+mapLocal24]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+4]:
-        prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+2+1]
-        measure Z q[aB+mapLocal24] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+2+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+4+2]
-        measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+2+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+4+2+1]
-        when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+4+2]:
-          frame Z q[aB+mapLocal24]
-        when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+4+2+1]:
-          frame Z q[aB+mapLocal24]
-      prepare |T> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+5]
-      measure Z q[uB+mapLocal25] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+5] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+8]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+5] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+8+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+8+1]:
-        frame Z q[uB+mapLocal25]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+8]:
-        prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+5+1]
-        measure Z q[uB+mapLocal25] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+5+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+8+2]
-        measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+5+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+8+2+1]
-        when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+8+2]:
-          frame Z q[uB+mapLocal25]
-        when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+8+2+1]:
-          frame Z q[uB+mapLocal25]
-      prepare |T> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+8]
-      measure Z q[uB+mapLocal25+2^(mapLocal24)] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+8] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+12]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+8] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+12+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+12+1]:
-        frame Z q[uB+mapLocal25+2^(mapLocal24)]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+12]:
-        prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+8+1]
-        measure Z q[uB+mapLocal25+2^(mapLocal24)] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+8+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+12+2]
-        measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+8+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+12+2+1]
-        when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+12+2]:
-          frame Z q[uB+mapLocal25+2^(mapLocal24)]
-        when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+12+2+1]:
-          frame Z q[uB+mapLocal25+2^(mapLocal24)]
-      prepare |T> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+11]
-      measure Z q[aB+mapLocal24] Z q[uB+mapLocal25] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+11] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+16]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+11] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+16+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+16+1]:
-        frame Z q[aB+mapLocal24] Z q[uB+mapLocal25]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+16]:
-        prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+11+1]
-        measure Z q[aB+mapLocal24] Z q[uB+mapLocal25] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+11+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+16+2]
-        measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+11+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+16+2+1]
-        when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+16+2]:
-          frame Z q[aB+mapLocal24] Z q[uB+mapLocal25]
-        when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+16+2+1]:
-          frame Z q[aB+mapLocal24] Z q[uB+mapLocal25]
-      prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+11+2]
-      measure Z q[aB+mapLocal24] Z q[uB+mapLocal25] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+11+2] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+16+4]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+11+2] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+16+4+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+16+4]:
-        frame Z q[aB+mapLocal24] Z q[uB+mapLocal25]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+16+4+1]:
-        frame Z q[aB+mapLocal24] Z q[uB+mapLocal25]
-      frame Z q[aB+mapLocal24] Z q[uB+mapLocal25]
-      prepare |T> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+14]
-      measure Z q[aB+mapLocal24] Z q[uB+mapLocal25+2^(mapLocal24)] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+14] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+22]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+14] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+22+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+22+1]:
-        frame Z q[aB+mapLocal24] Z q[uB+mapLocal25+2^(mapLocal24)]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+22]:
-        prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+14+1]
-        measure Z q[aB+mapLocal24] Z q[uB+mapLocal25+2^(mapLocal24)] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+14+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+22+2]
-        measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+14+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+22+2+1]
-        when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+22+2]:
-          frame Z q[aB+mapLocal24] Z q[uB+mapLocal25+2^(mapLocal24)]
-        when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+22+2+1]:
-          frame Z q[aB+mapLocal24] Z q[uB+mapLocal25+2^(mapLocal24)]
-      prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+14+2]
-      measure Z q[aB+mapLocal24] Z q[uB+mapLocal25+2^(mapLocal24)] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+14+2] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+22+4]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+14+2] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+22+4+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+22+4]:
-        frame Z q[aB+mapLocal24] Z q[uB+mapLocal25+2^(mapLocal24)]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+22+4+1]:
-        frame Z q[aB+mapLocal24] Z q[uB+mapLocal25+2^(mapLocal24)]
-      frame Z q[aB+mapLocal24] Z q[uB+mapLocal25+2^(mapLocal24)]
-      prepare |T> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+17]
-      measure Z q[uB+mapLocal25] Z q[uB+mapLocal25+2^(mapLocal24)] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+17] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+28]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+17] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+28+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+28+1]:
-        frame Z q[uB+mapLocal25] Z q[uB+mapLocal25+2^(mapLocal24)]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+28]:
-        prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+17+1]
-        measure Z q[uB+mapLocal25] Z q[uB+mapLocal25+2^(mapLocal24)] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+17+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+28+2]
-        measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+17+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+28+2+1]
-        when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+28+2]:
-          frame Z q[uB+mapLocal25] Z q[uB+mapLocal25+2^(mapLocal24)]
-        when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+28+2+1]:
-          frame Z q[uB+mapLocal25] Z q[uB+mapLocal25+2^(mapLocal24)]
-      prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+17+2]
-      measure Z q[uB+mapLocal25] Z q[uB+mapLocal25+2^(mapLocal24)] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+17+2] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+28+4]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+17+2] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+28+4+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+28+4]:
-        frame Z q[uB+mapLocal25] Z q[uB+mapLocal25+2^(mapLocal24)]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+28+4+1]:
-        frame Z q[uB+mapLocal25] Z q[uB+mapLocal25+2^(mapLocal24)]
-      frame Z q[uB+mapLocal25] Z q[uB+mapLocal25+2^(mapLocal24)]
-      prepare |T> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+20]
-      measure Z q[aB+mapLocal24] Z q[uB+mapLocal25] Z q[uB+mapLocal25+2^(mapLocal24)] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+20] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+34]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+20] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+34+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+34+1]:
-        frame Z q[aB+mapLocal24] Z q[uB+mapLocal25] Z q[uB+mapLocal25+2^(mapLocal24)]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+34]:
-        prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+20+1]
-        measure Z q[aB+mapLocal24] Z q[uB+mapLocal25] Z q[uB+mapLocal25+2^(mapLocal24)] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+20+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+34+2]
-        measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+20+1] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+34+2+1]
-        when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+34+2]:
-          frame Z q[aB+mapLocal24] Z q[uB+mapLocal25] Z q[uB+mapLocal25+2^(mapLocal24)]
-        when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+34+2+1]:
-          frame Z q[aB+mapLocal24] Z q[uB+mapLocal25] Z q[uB+mapLocal25+2^(mapLocal24)]
-      prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+23]
-      measure X q[uB+mapLocal25+2^(mapLocal24)] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+23] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+38]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+23] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+38+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+38]:
-        frame X q[uB+mapLocal25+2^(mapLocal24)]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+38+1]:
-        frame X q[uB+mapLocal25+2^(mapLocal24)]
-      prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+24]
-      measure Z q[uB+mapLocal25+2^(mapLocal24)] X q[uB+mapLocal25] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+24] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+40]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+24] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+40+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+40]:
-        frame Z q[uB+mapLocal25+2^(mapLocal24)] X q[uB+mapLocal25]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+40+1]:
-        frame Z q[uB+mapLocal25+2^(mapLocal24)] X q[uB+mapLocal25]
-      prepare |Y+> -> anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+25]
-      measure X q[uB+mapLocal25] Z anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+25] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+42]
-      measure X anc[0+0+mapLocal24·(2^(lowBits-1)·26)+0+mapLocal25·26+25] -> m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+42+1]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+42]:
-        frame X q[uB+mapLocal25]
-      when m[mapLocal24·(2^(lowBits-1)·44)+mapLocal25·44+42+1]:
-        frame X q[uB+mapLocal25]
-      frame X q[uB+mapLocal25]
+  for 0 <= j < lowBits:
+    for 0 <= p < 2^(j):
+      prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p]
+      measure Z q[p+uB+2^(j)] Z anc[26·(j·2^(lowBits-1))+26·p] -> m[44·(j·2^(lowBits-1))+44·p]
+      measure X anc[26·(j·2^(lowBits-1))+26·p] -> m[44·(j·2^(lowBits-1))+44·p+1]
+      when m[44·(j·2^(lowBits-1))+44·p]:
+        frame Z q[p+uB+2^(j)]
+      when m[44·(j·2^(lowBits-1))+44·p+1]:
+        frame Z q[p+uB+2^(j)]
+      prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p+1]
+      measure X q[p+uB+2^(j)] Z anc[26·(j·2^(lowBits-1))+26·p+1] -> m[44·(j·2^(lowBits-1))+44·p+2]
+      measure X anc[26·(j·2^(lowBits-1))+26·p+1] -> m[44·(j·2^(lowBits-1))+44·p+3]
+      when m[44·(j·2^(lowBits-1))+44·p+2]:
+        frame X q[p+uB+2^(j)]
+      when m[44·(j·2^(lowBits-1))+44·p+3]:
+        frame X q[p+uB+2^(j)]
+      frame Z q[p+uB+2^(j)]
+      prepare |T> -> anc[26·(j·2^(lowBits-1))+26·p+2]
+      measure Z q[aB+j] Z anc[26·(j·2^(lowBits-1))+26·p+2] -> m[44·(j·2^(lowBits-1))+44·p+4]
+      measure X anc[26·(j·2^(lowBits-1))+26·p+2] -> m[44·(j·2^(lowBits-1))+44·p+5]
+      when m[44·(j·2^(lowBits-1))+44·p+5]:
+        frame Z q[aB+j]
+      when m[44·(j·2^(lowBits-1))+44·p+4]:
+        prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p+3]
+        measure Z q[aB+j] Z anc[26·(j·2^(lowBits-1))+26·p+3] -> m[44·(j·2^(lowBits-1))+44·p+6]
+        measure X anc[26·(j·2^(lowBits-1))+26·p+3] -> m[44·(j·2^(lowBits-1))+44·p+7]
+        when m[44·(j·2^(lowBits-1))+44·p+6]:
+          frame Z q[aB+j]
+        when m[44·(j·2^(lowBits-1))+44·p+7]:
+          frame Z q[aB+j]
+      prepare |T> -> anc[26·(j·2^(lowBits-1))+26·p+5]
+      measure Z q[p+uB] Z anc[26·(j·2^(lowBits-1))+26·p+5] -> m[44·(j·2^(lowBits-1))+44·p+8]
+      measure X anc[26·(j·2^(lowBits-1))+26·p+5] -> m[44·(j·2^(lowBits-1))+44·p+9]
+      when m[44·(j·2^(lowBits-1))+44·p+9]:
+        frame Z q[p+uB]
+      when m[44·(j·2^(lowBits-1))+44·p+8]:
+        prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p+6]
+        measure Z q[p+uB] Z anc[26·(j·2^(lowBits-1))+26·p+6] -> m[44·(j·2^(lowBits-1))+44·p+10]
+        measure X anc[26·(j·2^(lowBits-1))+26·p+6] -> m[44·(j·2^(lowBits-1))+44·p+11]
+        when m[44·(j·2^(lowBits-1))+44·p+10]:
+          frame Z q[p+uB]
+        when m[44·(j·2^(lowBits-1))+44·p+11]:
+          frame Z q[p+uB]
+      prepare |T> -> anc[26·(j·2^(lowBits-1))+26·p+8]
+      measure Z q[p+uB+2^(j)] Z anc[26·(j·2^(lowBits-1))+26·p+8] -> m[44·(j·2^(lowBits-1))+44·p+12]
+      measure X anc[26·(j·2^(lowBits-1))+26·p+8] -> m[44·(j·2^(lowBits-1))+44·p+13]
+      when m[44·(j·2^(lowBits-1))+44·p+13]:
+        frame Z q[p+uB+2^(j)]
+      when m[44·(j·2^(lowBits-1))+44·p+12]:
+        prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p+9]
+        measure Z q[p+uB+2^(j)] Z anc[26·(j·2^(lowBits-1))+26·p+9] -> m[44·(j·2^(lowBits-1))+44·p+14]
+        measure X anc[26·(j·2^(lowBits-1))+26·p+9] -> m[44·(j·2^(lowBits-1))+44·p+15]
+        when m[44·(j·2^(lowBits-1))+44·p+14]:
+          frame Z q[p+uB+2^(j)]
+        when m[44·(j·2^(lowBits-1))+44·p+15]:
+          frame Z q[p+uB+2^(j)]
+      prepare |T> -> anc[26·(j·2^(lowBits-1))+26·p+11]
+      measure Z q[aB+j] Z q[p+uB] Z anc[26·(j·2^(lowBits-1))+26·p+11] -> m[44·(j·2^(lowBits-1))+44·p+16]
+      measure X anc[26·(j·2^(lowBits-1))+26·p+11] -> m[44·(j·2^(lowBits-1))+44·p+17]
+      when m[44·(j·2^(lowBits-1))+44·p+17]:
+        frame Z q[aB+j] Z q[p+uB]
+      when m[44·(j·2^(lowBits-1))+44·p+16]:
+        prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p+12]
+        measure Z q[aB+j] Z q[p+uB] Z anc[26·(j·2^(lowBits-1))+26·p+12] -> m[44·(j·2^(lowBits-1))+44·p+18]
+        measure X anc[26·(j·2^(lowBits-1))+26·p+12] -> m[44·(j·2^(lowBits-1))+44·p+19]
+        when m[44·(j·2^(lowBits-1))+44·p+18]:
+          frame Z q[aB+j] Z q[p+uB]
+        when m[44·(j·2^(lowBits-1))+44·p+19]:
+          frame Z q[aB+j] Z q[p+uB]
+      prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p+13]
+      measure Z q[aB+j] Z q[p+uB] Z anc[26·(j·2^(lowBits-1))+26·p+13] -> m[44·(j·2^(lowBits-1))+44·p+20]
+      measure X anc[26·(j·2^(lowBits-1))+26·p+13] -> m[44·(j·2^(lowBits-1))+44·p+21]
+      when m[44·(j·2^(lowBits-1))+44·p+20]:
+        frame Z q[aB+j] Z q[p+uB]
+      when m[44·(j·2^(lowBits-1))+44·p+21]:
+        frame Z q[aB+j] Z q[p+uB]
+      frame Z q[aB+j] Z q[p+uB]
+      prepare |T> -> anc[26·(j·2^(lowBits-1))+26·p+14]
+      measure Z q[aB+j] Z q[p+uB+2^(j)] Z anc[26·(j·2^(lowBits-1))+26·p+14] -> m[44·(j·2^(lowBits-1))+44·p+22]
+      measure X anc[26·(j·2^(lowBits-1))+26·p+14] -> m[44·(j·2^(lowBits-1))+44·p+23]
+      when m[44·(j·2^(lowBits-1))+44·p+23]:
+        frame Z q[aB+j] Z q[p+uB+2^(j)]
+      when m[44·(j·2^(lowBits-1))+44·p+22]:
+        prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p+15]
+        measure Z q[aB+j] Z q[p+uB+2^(j)] Z anc[26·(j·2^(lowBits-1))+26·p+15] -> m[44·(j·2^(lowBits-1))+44·p+24]
+        measure X anc[26·(j·2^(lowBits-1))+26·p+15] -> m[44·(j·2^(lowBits-1))+44·p+25]
+        when m[44·(j·2^(lowBits-1))+44·p+24]:
+          frame Z q[aB+j] Z q[p+uB+2^(j)]
+        when m[44·(j·2^(lowBits-1))+44·p+25]:
+          frame Z q[aB+j] Z q[p+uB+2^(j)]
+      prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p+16]
+      measure Z q[aB+j] Z q[p+uB+2^(j)] Z anc[26·(j·2^(lowBits-1))+26·p+16] -> m[44·(j·2^(lowBits-1))+44·p+26]
+      measure X anc[26·(j·2^(lowBits-1))+26·p+16] -> m[44·(j·2^(lowBits-1))+44·p+27]
+      when m[44·(j·2^(lowBits-1))+44·p+26]:
+        frame Z q[aB+j] Z q[p+uB+2^(j)]
+      when m[44·(j·2^(lowBits-1))+44·p+27]:
+        frame Z q[aB+j] Z q[p+uB+2^(j)]
+      frame Z q[aB+j] Z q[p+uB+2^(j)]
+      prepare |T> -> anc[26·(j·2^(lowBits-1))+26·p+17]
+      measure Z q[p+uB] Z q[p+uB+2^(j)] Z anc[26·(j·2^(lowBits-1))+26·p+17] -> m[44·(j·2^(lowBits-1))+44·p+28]
+      measure X anc[26·(j·2^(lowBits-1))+26·p+17] -> m[44·(j·2^(lowBits-1))+44·p+29]
+      when m[44·(j·2^(lowBits-1))+44·p+29]:
+        frame Z q[p+uB] Z q[p+uB+2^(j)]
+      when m[44·(j·2^(lowBits-1))+44·p+28]:
+        prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p+18]
+        measure Z q[p+uB] Z q[p+uB+2^(j)] Z anc[26·(j·2^(lowBits-1))+26·p+18] -> m[44·(j·2^(lowBits-1))+44·p+30]
+        measure X anc[26·(j·2^(lowBits-1))+26·p+18] -> m[44·(j·2^(lowBits-1))+44·p+31]
+        when m[44·(j·2^(lowBits-1))+44·p+30]:
+          frame Z q[p+uB] Z q[p+uB+2^(j)]
+        when m[44·(j·2^(lowBits-1))+44·p+31]:
+          frame Z q[p+uB] Z q[p+uB+2^(j)]
+      prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p+19]
+      measure Z q[p+uB] Z q[p+uB+2^(j)] Z anc[26·(j·2^(lowBits-1))+26·p+19] -> m[44·(j·2^(lowBits-1))+44·p+32]
+      measure X anc[26·(j·2^(lowBits-1))+26·p+19] -> m[44·(j·2^(lowBits-1))+44·p+33]
+      when m[44·(j·2^(lowBits-1))+44·p+32]:
+        frame Z q[p+uB] Z q[p+uB+2^(j)]
+      when m[44·(j·2^(lowBits-1))+44·p+33]:
+        frame Z q[p+uB] Z q[p+uB+2^(j)]
+      frame Z q[p+uB] Z q[p+uB+2^(j)]
+      prepare |T> -> anc[26·(j·2^(lowBits-1))+26·p+20]
+      measure Z q[aB+j] Z q[p+uB] Z q[p+uB+2^(j)] Z anc[26·(j·2^(lowBits-1))+26·p+20] -> m[44·(j·2^(lowBits-1))+44·p+34]
+      measure X anc[26·(j·2^(lowBits-1))+26·p+20] -> m[44·(j·2^(lowBits-1))+44·p+35]
+      when m[44·(j·2^(lowBits-1))+44·p+35]:
+        frame Z q[aB+j] Z q[p+uB] Z q[p+uB+2^(j)]
+      when m[44·(j·2^(lowBits-1))+44·p+34]:
+        prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p+21]
+        measure Z q[aB+j] Z q[p+uB] Z q[p+uB+2^(j)] Z anc[26·(j·2^(lowBits-1))+26·p+21] -> m[44·(j·2^(lowBits-1))+44·p+36]
+        measure X anc[26·(j·2^(lowBits-1))+26·p+21] -> m[44·(j·2^(lowBits-1))+44·p+37]
+        when m[44·(j·2^(lowBits-1))+44·p+36]:
+          frame Z q[aB+j] Z q[p+uB] Z q[p+uB+2^(j)]
+        when m[44·(j·2^(lowBits-1))+44·p+37]:
+          frame Z q[aB+j] Z q[p+uB] Z q[p+uB+2^(j)]
+      prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p+23]
+      measure X q[p+uB+2^(j)] Z anc[26·(j·2^(lowBits-1))+26·p+23] -> m[44·(j·2^(lowBits-1))+44·p+38]
+      measure X anc[26·(j·2^(lowBits-1))+26·p+23] -> m[44·(j·2^(lowBits-1))+44·p+39]
+      when m[44·(j·2^(lowBits-1))+44·p+38]:
+        frame X q[p+uB+2^(j)]
+      when m[44·(j·2^(lowBits-1))+44·p+39]:
+        frame X q[p+uB+2^(j)]
+      prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p+24]
+      measure Z q[p+uB+2^(j)] X q[p+uB] Z anc[26·(j·2^(lowBits-1))+26·p+24] -> m[44·(j·2^(lowBits-1))+44·p+40]
+      measure X anc[26·(j·2^(lowBits-1))+26·p+24] -> m[44·(j·2^(lowBits-1))+44·p+41]
+      when m[44·(j·2^(lowBits-1))+44·p+40]:
+        frame Z q[p+uB+2^(j)] X q[p+uB]
+      when m[44·(j·2^(lowBits-1))+44·p+41]:
+        frame Z q[p+uB+2^(j)] X q[p+uB]
+      prepare |Y+> -> anc[26·(j·2^(lowBits-1))+26·p+25]
+      measure X q[p+uB] Z anc[26·(j·2^(lowBits-1))+26·p+25] -> m[44·(j·2^(lowBits-1))+44·p+42]
+      measure X anc[26·(j·2^(lowBits-1))+26·p+25] -> m[44·(j·2^(lowBits-1))+44·p+43]
+      when m[44·(j·2^(lowBits-1))+44·p+42]:
+        frame X q[p+uB]
+      when m[44·(j·2^(lowBits-1))+44·p+43]:
+        frame X q[p+uB]
+      frame X q[p+uB]
 

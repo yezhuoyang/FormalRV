@@ -19,6 +19,7 @@ import FormalRV.Audit.Jacinto2026.Semantic.Driver.MulValue
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.MulContract
 import FormalRV.Audit.Semantic.Shared.Preparation.SemiCoset.Loop
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.CosetContract
+import FormalRV.Audit.Jacinto2026.Semantic.Compilation.EndToEnd
 
 /-!
 # Build target `FormalRV.Targets.Jacinto2026`
@@ -34,7 +35,11 @@ windowed multiplication (`Driver/Top.jc_top_semantic`), both proved: the multipl
 (`Driver/MulContract.jc_mult_contract`: lookup, measured adder and measured unlookup composed on
 label pairs, `Shared/Lookup/LookupAdd`) and the coset initialiser's
 (`Driver/CosetContract.jc_coset_contracts`: Zalka's semiclassical coset preparation,
-`Shared/Preparation/SemiCoset`). The `.prog` → `.qppm` step is not covered. This target does not certify the
+`Shared/Preparation/SemiCoset`). The `.prog` → `.qppm` step is certified (`Semantic/Compilation`):
+the mapped normaliser's inlining is mirrored and proved sound (`Inlined.inlined_gAt`), the stored
+`.qppm` is the verified pass chain's output on the inlined source (`ArtifactIsTheCompilation`), the
+inlined source is admitted (`Admission`), and the artifact meets the row
+(`EndToEnd.artifact_meets_spec_e2e`). This target does not certify the
 paper's distributed execution (Bell pairs, seam surgery, per-link rates), its factories or
 physical resources.
 

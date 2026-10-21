@@ -9,13 +9,13 @@ point (see the end of this file); the network layer is not representable.
 
 | Check | Result and scope |
 |---|---|
-| `prepare_mapped_qppm.exe FormalRV/Audit/Jacinto2026/Jacinto2026.prog --ccx -o OUT.qppm` | Source checks pass; 10 mapped calls inlined (485 source nodes); each Toffoli through one plain `|CCZ⟩`; the output is deterministic (two runs byte-identical). `OUT.qppm` (md5 `617abbe3a721eaa48cf5a2fcf5e510ff`, 2026-10-20, after the top row gained its outcome clause and `cm < bits`) equals the stored [Jacinto2026.qppm](../../Jacinto2026.qppm/sources) joined, byte for byte; only the top row's spec changed. The normaliser has bounded regression checks, not a Lean certificate. Because it is not the verified pass chain, it prints the outcome clause with the conservative readout factor, `within probability <= 2^(2*dim) * Σ synthEps`, which at this `dim` is vacuous (finding J8): the success bound is stated for the source, not transported to the artifact. |
-| Stage folders | Split and joined with `scripts/program_sources.py`; a join–split round trip of the source stage reproduces its 23 members and `sources`; the stored `.qppm` and `.qec` stages join to the compiler outputs byte for byte. The `.qec` recipe below, run on the 2026-10-20 `.qppm`, gives the stored `.qec` unchanged (md5 `cbea93e5cc8113e29798db0049241d10`): the encoded stage drops the logical outcome clause, so the system listing and the VM verdict are unaffected. |
-| `lake build FormalRV.Targets.Jacinto2026` | Exit 0, 4,294 jobs (2026-10-20). The Lean reader accepts the source; 6 binding gates, 13 paper-model gates, 75 gates of `Semantic/Driver` (the source row `jc_top_semantic` from the contracts `JcContracts`; both contracts proved, the windowed multiplication's `jc_mult_contract` and the coset initialisers' `jc_coset_contracts`, so the row from the `requires` alone, `jc_top_semantic_full`; the lowerings of the adder, lookup, unlookup, lookup addition, passes, multiplication and the coset initialiser's gadgets; the window, pass and multiplication actions and values; the `requires` decoder both ways, including its coset table clauses), 25 of the shared `Lookup` modules (the unary-iteration lookup, the flat sweep, the phase leaf, the unary register, the measured unlookup and the lookup addition `la_mix`, each on every pair of basis labels), 14 of the shared `Arithmetic/MeasuredAdder`, 7 of the shared `Arithmetic/ConstCarry` (the constant-carry chain, the controlled constant adder and the comparator's phase, with their wires untouched elsewhere), 10 of the shared `Preparation/SemiCoset` (one step of the semiclassical coset preparation, the steps composed on label pairs and on words), 10 of the shared `MixAction`/`RecordCovariance`/`MixMargAction` (measuring relabellings, their composition, their marginal action on words, commands that never touch a wire) and 6 of `Semantic/Validation` (the `requires` holds at the monolithic point; the row there, unconditional, `source_row_at_point_full`; the bound there is at least 0.87 at `ehB = 3`) accept with the standard axioms only ([Semantic guide](../../Semantic/README.md#the-success-bound-the-top-row-states)). The `.prog` → `.qppm` step is not proved. Lake does not track the `.prog` files `prog_env` reads, so after a source change the bindings are elaborated again directly (`lake env lean FormalRV/Audit/Jacinto2026/Semantic/Bindings/Source.lean`: on 2026-10-20, with the top row's spec, its 6 gates accept, `jacinto_definitions` added). |
+| `prepare_mapped_qppm.exe FormalRV/Audit/Jacinto2026/Jacinto2026.prog --ccx -o OUT.qppm` | Source checks pass; 10 mapped calls inlined (485 source nodes); each Toffoli through one plain `|CCZ⟩`. Since 2026-10-20 the driver normalises with the verified pass chain's normaliser (`Canon_emit`) and prints the proved trace-norm row (`within ||Tr_anc(.)||_1 <= E + 2·L`, `Pr[ ehRecoverable(…) ] ≥ (1 − ehTail − 1/2^ehB) − E − L`); `Map_inline` no longer renames binders (a placement that would capture a caller's name is refused). The OCaml driver writes the stored [Jacinto2026.qppm](../../Jacinto2026.qppm/sources) itself (`-o` on the stage folder); joined it is 229,728 characters, md5 `68f348f51f407272f7b39873afdfe64c`, and two runs are byte-identical. The step is certified: the inlining is mirrored in Lean and proved sound (`Descent/Passes/MapInline*`, `Compilation/Inlined.inlined_gAt`), and the stage is the pass chain's output on the inlined source (`Compilation/ArtifactIsTheCompilation`, `qppm_kernel_rfl`); finding J8 is closed. |
+| Stage folders | Split and joined with the shared readers and writers (`Artifact_io` for the `.qppm` and the listing, `scripts/program_sources.py` `write_program` for the `.qec`); the stored `.qppm`, `.qec` and `.sysprog` stages join to the compiler outputs byte for byte. The `.qec` recipe below, run on the stored `.qppm`, gives the stored `.qec` (792,829 bytes, md5 `d3e2162f1804739f23d82426aca5cb99`, 2026-10-20). |
+| `lake build FormalRV.Targets.Jacinto2026` | Exit 0, 4,294 jobs (2026-10-20). The Lean reader accepts the source; 6 binding gates, 13 paper-model gates, 75 gates of `Semantic/Driver` (the source row `jc_top_semantic` from the contracts `JcContracts`; both contracts proved, the windowed multiplication's `jc_mult_contract` and the coset initialisers' `jc_coset_contracts`, so the row from the `requires` alone, `jc_top_semantic_full`; the lowerings of the adder, lookup, unlookup, lookup addition, passes, multiplication and the coset initialiser's gadgets; the window, pass and multiplication actions and values; the `requires` decoder both ways, including its coset table clauses), 25 of the shared `Lookup` modules (the unary-iteration lookup, the flat sweep, the phase leaf, the unary register, the measured unlookup and the lookup addition `la_mix`, each on every pair of basis labels), 14 of the shared `Arithmetic/MeasuredAdder`, 7 of the shared `Arithmetic/ConstCarry` (the constant-carry chain, the controlled constant adder and the comparator's phase, with their wires untouched elsewhere), 10 of the shared `Preparation/SemiCoset` (one step of the semiclassical coset preparation, the steps composed on label pairs and on words), 10 of the shared `MixAction`/`RecordCovariance`/`MixMargAction` (measuring relabellings, their composition, their marginal action on words, commands that never touch a wire) and 6 of `Semantic/Validation` (the `requires` holds at the monolithic point; the row there, unconditional, `source_row_at_point_full`; the bound there is at least 0.87 at `ehB = 3`) accept with the standard axioms only ([Semantic guide](../../Semantic/README.md#the-success-bound-the-top-row-states)). The `.prog` → `.qppm` step is proved (2026-10-20, 4,871 jobs): 7 gates of `Descent/Passes/MapInline*` (map inlining's soundness `mapInline_gAt`, stated and proved on the canonical path `GAt` with no further `Circ` semantics) and 15 of `Semantic/Compilation` (the inlining of the parsed source and its side conditions, the kernel pins of the stored `.qppm`, the admission `libKP`/`main_admitted`, and `artifact_meets_spec_e2e`) accept with the standard axioms; `scripts/check_duplication.py` passes (all 7 guards). Lake does not track the `.prog` files `prog_env` reads, so after a source change the bindings are elaborated again directly (`lake env lean FormalRV/Audit/Jacinto2026/Semantic/Bindings/Source.lean`: on 2026-10-20, with the top row's spec, its 6 gates accept, `jacinto_definitions` added). |
 | `dune exec analysis/system_sensitivity/jacinto_source_cases.exe` (from `compiler/`) | `49776 branch checks pass; 4 negative controls fail as they must`: the adder on all 256 inputs × 16 branches; lookup–add–unlookup steps for 2-bit (`hq` = 2, 1) and 3-bit (`hq` = 3, 2) multiplicand windows, 8 random branches per input; the coset initialiser's state on 400 branches per input. Controls: the carry tail removed, the unlookup's record-parity CZ leaves removed, the coset comparator removed, one bit of the coset table `KC` flipped. The coset constants are given to it by value (`KC`, `KCbar`). |
 | `dune exec analysis/system_sensitivity/jacinto_cases.bc` | `jacinto_cases: all checks pass` (published layouts, author and stable arithmetic, the underflow). |
 | `export_jacinto.exe ../FormalRV/Audit/Jacinto2026/Resource/Reports/AuthorModel.json` | Regenerates `AuthorModel.json` byte for byte. |
-| `point_folder verify FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint --root . --paper` | PASS (2026-10-19): the stored files are consistent and the verdict, `RESOURCE_VALIDATED`, comes from the tree's VM sources ([below](#system-listing-and-vm-verdict)). |
+| `point_folder verify FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint --root . --paper` | PASS (2026-10-20, after `point_folder install-paper --replace` of the regenerated listing): the stored files are consistent and the verdict, `RESOURCE_VALIDATED`, comes from the tree's VM sources ([below](#system-listing-and-vm-verdict)). |
 | `python scripts/check_audit_layout.py` | PASS. The checker judges only the folders in its `PAPERS` list; with `Zhou2025` and `Jacinto2026` added for the run it reported PASS for 6 folders with no errors, the paper point included (62 stored verdicts consistent; the recorded verdict is read from [Sensitivity/README.md](../Sensitivity/README.md)). The list is not extended in the repository: the owner rule of 2026-10-11 forbids extending a Python checker, and an OCaml port is the route for new folders. |
 
 ## Source counts
@@ -42,11 +42,20 @@ prepare_qec OUT.qppm --code surface --distance 35 --requires --opt synth-rotatio
 ```
 
 This is GE2021's recorded recipe without `autoccz` (the paper injects plain CCZ states). With
-`pipeline-carry` the lowering is the legacy R1 path, as for GE2021: 16 Hadamard readouts become X
+`pipeline-carry` the lowering is the legacy R1 path, as for GE2021: 15 Hadamard readouts become X
 reads with reset (24 guard bodies naming a wire not proved distinct from the reset qubit are kept as
-obligations), 115 unproved symbolic operand separations and 155 layout obligations are recorded,
-and the result is 819,162 bytes (md5 `cbea93e5cc8113e29798db0049241d10`), stored as
+obligations), 113 unproved symbolic operand separations and 147 layout obligations are recorded,
+and the result is 792,829 bytes (md5 `d3e2162f1804739f23d82426aca5cb99`, 2026-10-20), stored as
 [Jacinto2026.qec](../../Jacinto2026.qec/sources). Four gadgets' `requires` are carried.
+
+The `.qppm` before the certified stage gave 16 X reads (819,162 bytes, md5
+`cbea93e5cc8113e29798db0049241d10`). The one lost is `jcMeasureX`'s, the measured unlookup's readout
+of the target register (finding J9): the verified normaliser writes its Hadamard's records
+`m[6·i]`, …, `m[6·i+5]`, and R1's `reset-read` proves records distinct only by a folded difference,
+which a coefficient-first product defeats (`m[i·6+3]` against `m[i·6+2]` passes; checked on a
+two-line program). With the constant-difference test of R1's `match_fused` added to `reset-read`,
+the fusion returns, but R1's output then also changes for GE2021, Gidney2025, Zhou2025 and
+Beverland2022 (their `.qppm` under the same options, 2026-10-20), so the change is not made here.
 
 Without `reset-read` the verified pass chain lowers the program, but the staged system compiler
 then refuses at K6 ("P6 keeps the operations") on the lookup's `|CCZ⟩` request. The refusal is not
@@ -79,18 +88,25 @@ paper's `t_c = 1 µs` from the chosen operation times ([Inputs](../Inputs/README
 check of the pipeline on the paper's program, not a resource result for the paper.
 
 **Monolithic point** ([Inputs](../Inputs/README.md): `n = 2048`, `c_pad = 28`, `w_e = w_m = 5`,
-32,040,090 qubits, 2 factories). With the compiler of 2026-10-18 (the depth form of
-`distance-loops` cuts two of the readout's rotation loops where their walks are empty) the listing is
-12,774,925 bytes (61,609 lines, md5 `997db52a14004fb8783d57136faa7791`), stored as
-[Jacinto2026.sysprog](../../Jacinto2026.sysprog/sources) with its point in [PaperPoint](PaperPoint/);
-the committed compiler reproduces it byte for byte from the stored `.qec`. The program contract the
-compiler derives, a claim the VM is there to check, is 25,296,124 qubits and
-2,822,755,148,309,546 ns (32.7 days; the paper's monolithic column states 20 d 9 h).
+32,040,090 qubits, 2 factories). From the certified stage (2026-10-20, `qec_sys_staged … --report`)
+the listing is 11,975,095 bytes (62,157 lines, md5 `2938d22b2a42fad90370cc8d3bff95f6`), stored as
+[Jacinto2026.sysprog](../../Jacinto2026.sysprog/sources) with its point in [PaperPoint](PaperPoint/)
+(`point_folder install-paper --replace`). The program contract the compiler derives, a claim the VM
+is there to check, is 25,296,124 qubits and 3,214,528,353,010,346 ns (37.2 days; the paper's
+monolithic column states 20 d 9 h).
 
 The VM: **`RESOURCE_VALIDATED`**, peak **22,786,922** qubits (the paper's monolithic column:
-32,040,090), runtime **2,822,755,148,309,546 ns** (32.7 days, the contract), 324,193 summary
-nodes, 1,014 cpu seconds, 13.5 GB (2026-10-19, VM source `0919f047`). `point_folder verify
+32,040,090), runtime **3,214,528,353,010,346 ns** (37.2 days, the contract), 325,289 summary
+nodes, 1,027 cpu seconds, 12.9 GB (2026-10-20, VM source `e2d72522`). `point_folder verify
 FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint --root . --paper` passes.
+
+The previous listing (from the `.qppm` before the certified stage; 12,774,925 bytes, md5
+`997db52a14004fb8783d57136faa7791`) was admitted at the same peak and 2,822,755,148,309,546 ns
+(32.7 days). The whole difference is `jcMeasureX`, the unlookup's readout of the target register:
+its contract went from 80,990 ns (one X read per wire, in parallel) to 813,762,560 ns (a lattice-
+surgery Hadamard per wire), which raises `jcUnlookup` from 460,281,830 ns to 1,237,313,605 ns and
+the lookup addition from 5,590,700,403 ns to 6,367,732,178 ns; `jcUnaryDeinit` falls from 59,836,440
+ns to 23,186,645 ns (finding J9).
 
 The verdict needed general VM rules, recorded as X7-X15 and Proto F7 in
 `docs/design/DECLARED_TRIP_CLOCKS.md`. Each window's semiclassical readout runs `min(x, 31)`

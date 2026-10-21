@@ -1,5 +1,5 @@
 gadget gidneyInterior(i):
-  prepare |CCZ> -> anc[0+0]
+  prepare |CCZ> -> anc[0]
   measure Z q[3·i] Z anc[0] -> m[0]
   measure Z q[3·i+1] Z anc[1] -> m[1]
   measure X q[3·i+2] Z anc[2] -> m[2]
@@ -93,58 +93,58 @@ gadget gidneyInterior(i):
   when m[1]:
     when m[2]:
       frame Z q[3·i]
-  prepare |Y+> -> anc[0+12]
-  measure Z q[3·(i-1)+2] X q[3·i+2] Z anc[0+12] -> m[24]
-  measure X anc[0+12] -> m[25]
+  prepare |Y+> -> anc[12]
+  measure Z q[3·(i-1)+2] X q[3·i+2] Z anc[12] -> m[24]
+  measure X anc[12] -> m[25]
   when m[24]:
     frame Z q[3·(i-1)+2] X q[3·i+2]
   when m[25]:
     frame Z q[3·(i-1)+2] X q[3·i+2]
-  prepare |Y+> -> anc[0+13]
-  measure Z q[3·(i-1)+2] Z anc[0+13] -> m[26]
-  measure X anc[0+13] -> m[27]
+  prepare |Y+> -> anc[13]
+  measure Z q[3·(i-1)+2] Z anc[13] -> m[26]
+  measure X anc[13] -> m[27]
   when m[26]:
     frame Z q[3·(i-1)+2]
   when m[27]:
     frame Z q[3·(i-1)+2]
   frame Z q[3·(i-1)+2]
-  prepare |Y+> -> anc[0+14]
-  measure X q[3·i+2] Z anc[0+14] -> m[28]
-  measure X anc[0+14] -> m[29]
+  prepare |Y+> -> anc[14]
+  measure X q[3·i+2] Z anc[14] -> m[28]
+  measure X anc[14] -> m[29]
   when m[28]:
     frame X q[3·i+2]
   when m[29]:
     frame X q[3·i+2]
   frame X q[3·i+2]
-  prepare |Y+> -> anc[0+15]
-  measure Z q[3·i+2] X q[3·(i+1)] Z anc[0+15] -> m[30]
-  measure X anc[0+15] -> m[31]
+  prepare |Y+> -> anc[15]
+  measure Z q[3·i+2] X q[3·i+3] Z anc[15] -> m[30]
+  measure X anc[15] -> m[31]
   when m[30]:
-    frame Z q[3·i+2] X q[3·(i+1)]
+    frame Z q[3·i+2] X q[3·i+3]
   when m[31]:
-    frame Z q[3·i+2] X q[3·(i+1)]
+    frame Z q[3·i+2] X q[3·i+3]
   frame Z q[3·i+2]
-  prepare |Y+> -> anc[0+16]
-  measure X q[3·(i+1)] Z anc[0+16] -> m[32]
-  measure X anc[0+16] -> m[33]
+  prepare |Y+> -> anc[16]
+  measure X q[3·i+3] Z anc[16] -> m[32]
+  measure X anc[16] -> m[33]
   when m[32]:
-    frame X q[3·(i+1)]
+    frame X q[3·i+3]
   when m[33]:
-    frame X q[3·(i+1)]
-  frame X q[3·(i+1)]
-  prepare |Y+> -> anc[0+17]
-  measure Z q[3·i+2] X q[3·(i+1)+1] Z anc[0+17] -> m[34]
-  measure X anc[0+17] -> m[35]
+    frame X q[3·i+3]
+  frame X q[3·i+3]
+  prepare |Y+> -> anc[17]
+  measure Z q[3·i+2] X q[3·i+4] Z anc[17] -> m[34]
+  measure X anc[17] -> m[35]
   when m[34]:
-    frame Z q[3·i+2] X q[3·(i+1)+1]
+    frame Z q[3·i+2] X q[3·i+4]
   when m[35]:
-    frame Z q[3·i+2] X q[3·(i+1)+1]
-  prepare |Y+> -> anc[0+18]
-  measure X q[3·(i+1)+1] Z anc[0+18] -> m[36]
-  measure X anc[0+18] -> m[37]
+    frame Z q[3·i+2] X q[3·i+4]
+  prepare |Y+> -> anc[18]
+  measure X q[3·i+4] Z anc[18] -> m[36]
+  measure X anc[18] -> m[37]
   when m[36]:
-    frame X q[3·(i+1)+1]
+    frame X q[3·i+4]
   when m[37]:
-    frame X q[3·(i+1)+1]
-  frame X q[3·(i+1)+1]
+    frame X q[3·i+4]
+  frame X q[3·i+4]
 

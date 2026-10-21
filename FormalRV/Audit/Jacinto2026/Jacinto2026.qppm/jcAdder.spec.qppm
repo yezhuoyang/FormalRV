@@ -1,4 +1,5 @@
 spec jcAdder:
   requires 0 < nn ∧ nn < nL ∧ yB + nL ≤ cB ∧ cB + nL ≤ tB + 1 ∧ yB < cB ∧ cB < tB ∧ yB < tB
-  resource   { meas: (nn-1)·88+30+((nL-1-nn)·32+(6+(nL-1-nn)·19))+nn·6+6+7+6+(nn-2)·27+15+6, frame: (nn-1)·99+38+((nL-1-nn)·41+(8+(nL-1-nn)·23))+nn·8+8+6+11+(nn-2)·36+17+11, magicT: (nn-1)·8+1+(nL-1-nn), synthEps: 0 }
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_jcAdder(nn, nL, tB, yB, cB, cb) + pT * NT_jcAdder(nn, nL, tB, yB, cB, cb) + pI * N_I)
+  resource   { meas: 6·nn+51·(nL-(nn+1))+88·(nn-1)+27·(nn-2)+76, frame: 8·nn+64·(nL-(nn+1))+99·(nn-1)+36·(nn-2)+99, magicT: nL-(nn+1)+8·(nn-1)+1, synthEps: 0 }
 

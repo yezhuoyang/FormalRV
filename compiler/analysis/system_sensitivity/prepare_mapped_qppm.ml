@@ -1,5 +1,9 @@
-(* Opt-in preparation through existing source APIs. This driver adds an
-   explicitly uncertified normalization step; it never changes progc defaults. *)
+(* Opt-in preparation through existing source APIs: progc's front end with one added step, the
+   source normalization of non-affine placements (Map_inline), before the pass chain.  It never
+   changes progc defaults.  As progc does, it spells every emitted index through the verified
+   normal form (Canon_emit) and prints each row in the trace norm the pass chain proves.  The
+   normalization is mirrored in Lean by FormalRV/Descent/Passes/MapInline, so a unit pinned there
+   (Jacinto2026) is the verified chain's compilation of its inlined source. *)
 open Formalrv_compile
 open Prog
 
@@ -11,6 +15,8 @@ let () = try
     | [_;source;"--ccx";"-o";target] -> source,target,false,true
     | _ -> failwith "usage: prepare_mapped_qppm SOURCE.prog [--jones | --ccx] -o OUTPUT.qppm" in
   if ccx then Pass_select.tof_form := Pass_select.TofPlain;
+  Canon_emit.enable ();
+  Progc.trace_norm_metric := true;
   if not(Filename.check_suffix source ".prog" && Filename.check_suffix target ".qppm")
   then failwith "expected .prog source and .qppm output";
   let source_before=Artifact_io.read_file source in
@@ -52,5 +58,5 @@ let () = try
     "Jones four-T lowering enabled: prepared helper ancilla and private M records.\n";
   if ccx then Printf.printf "S-CCX lowering enabled: each Toffoli through one plain |CCZ>.\n";
   if report.inlined_calls>0 then Printf.printf
-    "Map normalization has bounded regression checks, not a Lean semantic certificate.\n"
+    "Map normalization is mirrored in Lean (Descent/Passes/MapInline); a unit is certified where it is pinned.\n"
 with error -> Printf.eprintf "%s\n" (Printexc.to_string error);exit 1

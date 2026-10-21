@@ -1,3 +1,4 @@
 spec jcUnaryDeinit:
-  resource   { meas: lowBits·(2^(lowBits-1-0)·15), frame: lowBits·(2^(lowBits-1-0)·18)+1, magicT: 0, synthEps: 0 }
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_jcUnaryDeinit(lowBits, aB, uB, cb) + pT * NT_jcUnaryDeinit(lowBits, aB, uB, cb) + pI * N_I)
+  resource   { meas: 15·(lowBits·2^(lowBits-1)), frame: 18·(lowBits·2^(lowBits-1))+1, magicT: 0, synthEps: 0 }
 

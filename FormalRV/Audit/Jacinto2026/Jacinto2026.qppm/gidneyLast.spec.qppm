@@ -1,3 +1,4 @@
 spec gidneyLast:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyLast(i) + pT * NT_gidneyLast(i) + pI * N_I)
   resource   { meas: 30, frame: 38, magicT: 1, synthEps: 0 }
 
