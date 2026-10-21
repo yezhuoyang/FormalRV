@@ -236,6 +236,53 @@ let () =
               witnesses)
           (bodies (parse src)))
       positives);
+  (* S-ACCX-OPEN: a CX on the Toffoli's target right after it merges the window's closing
+     Q(Z_t) away in P4, so S-ACCX does not fire and the Toffoli is seven |T>; TofAutoOpen lays
+     one |AutoCCZ> and gives Q(-Z_t) back to the run.  Both meet the allocation contract. *)
+  let open_body =
+    List.assoc "program"
+      (bodies (Progc.elaborate (Prog.parse_file (header ^ "program[q: 4]:\n  CCX(0, 1, 2)\n  CX(2, 3)\n"))))
+  in
+  let with_tof f k =
+    Pass_select.tof_form := f;
+    Fun.protect ~finally:(fun () -> Pass_select.tof_form := Pass_select.TofOff) k
+  in
+  let opens = ref 0 in
+  List.iter
+    (fun (f, body, autos, ts, what) ->
+      with_tof f (fun () ->
+        let p = Passes.to_ppm body in
+        if preps Qppm_ast.AutoCczState p <> autos || preps Qppm_ast.TState p <> ts then
+          fail "%s: want %d |AutoCCZ> and %d |T>, got %d and %d" what autos ts
+            (preps Qppm_ast.AutoCczState p) (preps Qppm_ast.TState p);
+        if f = Pass_select.TofAutoOpen then opens := !opens + autos;
+        List.iter
+          (fun env ->
+            let r = Ppm_ssa.check env p in
+            if not (Ppm_ssa.ok r) then
+              fail "%s: allocation contract violated: %s" what (Ppm_ssa.describe r))
+          witnesses))
+    [ (Pass_select.TofAuto, tbody, 1, 0, "S-ACCX on a closed window")
+    ; (Pass_select.TofAuto, open_body, 0, 7, "S-ACCX on an open window")
+    ; (Pass_select.TofAutoOpen, tbody, 1, 0, "S-ACCX-OPEN on a closed window")
+    ; (Pass_select.TofAutoOpen, open_body, 1, 0, "S-ACCX-OPEN on an open window") ];
+  List.iter
+    (fun (f, body, cczs, ts, what) ->
+      with_tof f (fun () ->
+        let p = Passes.to_ppm body in
+        if preps Qppm_ast.CczState p <> cczs || preps Qppm_ast.TState p <> ts then
+          fail "%s: want %d |CCZ> and %d |T>, got %d and %d" what cczs ts
+            (preps Qppm_ast.CczState p) (preps Qppm_ast.TState p);
+        if f = Pass_select.TofPlainOpen then opens := !opens + cczs;
+        List.iter
+          (fun env ->
+            let r = Ppm_ssa.check env p in
+            if not (Ppm_ssa.ok r) then
+              fail "%s: allocation contract violated: %s" what (Ppm_ssa.describe r))
+          witnesses))
+    [ (Pass_select.TofPlain, open_body, 0, 7, "S-CCX on an open window")
+    ; (Pass_select.TofPlainOpen, tbody, 1, 0, "S-CCX-OPEN on a closed window")
+    ; (Pass_select.TofPlainOpen, open_body, 1, 0, "S-CCX-OPEN on an open window") ];
   (* A unit given by its path: the source is the path itself, its stages are named beside it,
      and it compiles as a unit of the table does (the artifact carries the `noise` block). *)
   let p = "some/dir/Unit.prog" in
@@ -253,5 +300,5 @@ let () =
   if List.length (Prog.split_on "\nnoise " by_path) <> 2 then
     fail "a source compiled by its path must carry one `noise` block, as a unit of the table does";
   Printf.printf
-    "pass pipeline: %d bodies compiled; %d allocation checks; %d P1 negative controls refused; S-CCZ: %d |CCZ> templates allocated; a unit by its path\n"
-    !agree !ssa (List.length negatives) !cczs
+    "pass pipeline: %d bodies compiled; %d allocation checks; %d P1 negative controls refused; S-CCZ: %d |CCZ> templates allocated; S-ACCX-OPEN and S-CCX-OPEN: %d open-rule windows; a unit by its path\n"
+    !agree !ssa (List.length negatives) !cczs !opens

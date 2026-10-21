@@ -92,4 +92,26 @@ let () =
   (match compile ~model:"5000 + 10*n*log2(n)" [ "stream-decodes" ] with
    | Ok l -> check "stream-decodes prints the streamed decode with its window" (has l "streamed  window_ns=")
    | Error e -> check ("stream-decodes: compiled (" ^ e ^ ")") false);
+  (* F82: a streamed decode's window opens before its statement, over what was placed before it
+     (Sysc_schedule.window_holds): GE2021's `cPrepMasked` places a batch decode that ends 1,080 ns
+     before a loop of cell decodes whose windows open 29,025 ns before it *)
+  let module S = Sysc_schedule in
+  let open Gexpr in
+  let h f t d = { S.h_from = f; S.h_to = t; S.h_dec = d } in
+  let at = Lit 100_000 and x = Var "x" in
+  check "F82: a hold that ends inside the window overlaps it"
+    (S.window_holds ~env:[] at 29025 [ h (Lit 10_000) (Lit 98_920) 1 ] = [ (-29025, -1080, 1) ]);
+  check "F82: a hold that ends by the window's start is passed over"
+    (S.window_holds ~env:[] at 29025 [ h (Lit 10_000) (Lit 70_975) 1 ] = []);
+  check "F82: symbolic ends, provably before the window"
+    (S.window_holds ~env:[] (Add (x, Lit 100_000)) 29025 [ h x (Add (x, Lit 70_000)) 5 ] = []);
+  check "F82: symbolic ends inside the window, at their literal offset"
+    (S.window_holds ~env:[] (Add (x, Lit 100_000)) 29025 [ h x (Add (x, Lit 98_920)) 1 ] = [ (-29025, -1080, 1) ]);
+  check "F82: an end at no literal offset is taken over the whole window"
+    (S.window_holds ~env:[] (Add (x, Lit 100_000)) 29025 [ h (Var "y") (Var "y") 2 ] = [ (-29025, 0, 2) ]);
+  check "F82: the largest sum at one instant, an end before a start"
+    (S.peak_of [ (-10, 0, 1); (-5, 0, 2); (0, 5, 4) ] = 4 && S.peak_of [ (-10, -2, 1); (-5, 0, 2) ] = 3
+     && S.peak_of [ (0, 5, 1); (5, 9, 1) ] = 1);
+  check "F82: holds at no literal offset overlap every other"
+    (S.holds_peak (Lit 0) [ h (Lit 0) (Lit 5) 1; h (Lit 5) (Lit 9) 1; h (Var "y") (Lit 3) 2 ] = 3);
   if !fails > 0 then exit 1

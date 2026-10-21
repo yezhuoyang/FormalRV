@@ -1,0 +1,8 @@
+gadget gidneyForwardProp[LogicData: 422, c: nSeg*500850, ancilla: nSeg*499965](nSeg, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16_ws[7] Cold, Surface[84 + P*1686356 + 5679666] LogicalAncilla, Surface[415] Hot2):
+  requires 1 ≤ nSeg ∧ rv_database + 3*nSeg + 2 ≤ dim ∧ 1280 ≤ rv_database ∧ 1280 ≤ rv_database + 1 ∧ 1280 ≤ rv_database + 2 ∧ 1280 ≤ rv_database + 3 ∧ 1280 ≤ rv_database + 4 ∧ (∀ t1 < nSeg . rv_database + 3*t1 + 1 ≤ 1695) ∧ (∀ t1 < nSeg . rv_database + (3*t1 + 1) + 1 ≤ 1695) ∧ (∀ t1 < nSeg . rv_database + (3*t1 + 2) + 1 ≤ 1695) ∧ (∀ t1 < nSeg . rv_database + (3*(t1 - 1) + 2) + 1 ≤ 1695) ∧ (∀ t1 < nSeg . rv_database + (3*t1 + 3) + 1 ≤ 1695) ∧ (∀ t1 < nSeg . rv_database + (3*t1 + 4) + 1 ≤ 1695) ∧ rv_database + 1 ≤ 1695 ∧ rv_database + 2 ≤ 1695 ∧ rv_database + 3 ≤ 1695 ∧ rv_database + 4 ≤ 1695 ∧ rv_database + 5 ≤ 1695
+  for 0 <= qecSpecial1 < nSeg:
+    for 0 <= rv_g0 < 1 - (1 - qecSpecial1):
+      gidneyInterior(qecSpecial1, rv_database, qecSpecial1*499965, qecSpecial1*24, qecSpecial1*499200, qecSpecial1*1650, Cold, LogicalAncilla, Hot2)
+    for 0 <= rv_e0 < 1 - (1 - (1 - qecSpecial1)):
+      gidneyFirst(rv_database, qecSpecial1*499965 + 234357, qecSpecial1*24 + 11, qecSpecial1*499200 + 234000, qecSpecial1*1650 + 775, Cold, LogicalAncilla, Hot2)
+

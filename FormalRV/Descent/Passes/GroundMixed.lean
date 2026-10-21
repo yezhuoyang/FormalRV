@@ -219,6 +219,18 @@ theorem RotsSound.append {cfg : Placement} {env : VarEnv} {G1 G1' G2 G2' : List 
     rw [idealRotations_append]
     rfl
 
+/-- The claim sees the rotations only through their product. -/
+theorem RotsSound.congr {cfg : Placement} {env : VarEnv} {G G' : List QParamPPMAST}
+    {rs rs' : List RotSym} (h : RotsSound genv ae dim D Bmax Rmax eps cfg env G G' rs)
+    (he : ∀ ρ, idealRotations dim env ae (cfg.dataOff.eval [] ae) rs' ρ =
+      idealRotations dim env ae (cfg.dataOff.eval [] ae) rs ρ) :
+    RotsSound genv ae dim D Bmax Rmax eps cfg env G G' rs' := by
+  intro st bb am hst
+  obtain ⟨outs, bb', am', st', hs, hc, hb, hr, ha0, hg⟩ := h st bb am hst
+  refine ⟨outs, bb', am', st', hs, hc, hb, hr, ha0, fun hB hR ↦ ?_⟩
+  obtain ⟨Cp, ε, hε, ha, hcap⟩ := hg hB hR
+  exact ⟨Cp, ε, hε, ha, hcap.ideal_congr he⟩
+
 /-- ★ **A synthesis request**, by the certified policy. -/
 theorem rotsSound_synth (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : Placement)
     (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv) (r : RotSym)

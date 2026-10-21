@@ -10,5 +10,5 @@ spec gidneyModAddSub:
   ⊗ |z >> (cb+bits)⟩_q[cb+bits, dim) ))) }}
   ensures {{ Σ z < 2^dim . (Σ a < 2^(bits+1) . (Σ b < 2^(bits+1) . α(z + 2^dim*(a + 2^(bits+1)*b)) * ( |z⟩_q[0, base) ⊗ |a⟩_q[base, base+3*(bits+1) : 3) ⊗ |(a+b) % 2^(bits+1)⟩_q[base+1, base+3*(bits+1)+1 : 3) ⊗ |0⟩_q[base+2, base+3*(bits+1)+2 : 3) ⊗ |z >> (base+3*(bits+1))⟩_q[base+3*(bits+1), cb) ⊗ |z >> (cb+bits)⟩_q[cb+bits, dim) ))) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyModAddSub(bits, cb) + pT * NT_gidneyModAddSub(bits, cb) + pI * N_I)
   outcomes     none
-  resource   { meas: 136·bits+6, frame: 165·bits+8, magicT: 8·bits, synthEps: 0 }
+  resource   { meas: 116·bits+6, frame: 155·bits+8, magicT: 2·bits, synthEps: 0 }
 

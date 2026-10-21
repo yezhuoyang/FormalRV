@@ -483,3 +483,45 @@ species and `|AutoCCZ>`, or a leaf of its own) is decided when the polarity chan
 
 **Order from here.** The polarity through L4 and L5 with the M twins; the Desugar congruence and the Hygiene
 renaming law for `condNot`; then the nine-site carrier and the delivery law (item 5).
+
+
+### 8.16 `S-ACCX-OPEN`: the window whose closing quarter P4 merged away (2026-10-20)
+
+**What the success hierarchy found.** Gidney2025's `.qppm` kept 12.0 million of its 809 million Toffolis as
+seven-`T` bodies: 84 million `|T>` states at the paper's `T` rate `10⁻⁷`, the largest term of its shot count
+(the row "+ the `.qppm`'s logical measurements and states", ×4,471). The paper counts one CCZ-type state per
+Toffoli. The bodies are the Toffolis of `gidneyFirst`, the first segment of every Gidney adder.
+
+**Why `S-ACCX` missed them.** `gidneyFirst` is `CCX(a, b, t)` followed by `CX(t, u)`. P3 gives the window
+`Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` and then the CX's `Q(Z_t X_u) Q(−Z_t) Q(−X_u)`. P4 moves the window's
+closing `Q(Z_t)` across `Q(Z_t X_u)`, with which it commutes, and cancels it against `Q(−Z_t)`. The window
+`S-ACCX` matches is gone, so the seven `π/8` rotations were selected one by one. The other three windows
+(`gidneyInterior`, `gidneyLast`, `powerProduct`) are not followed by a CX on their target.
+
+**The rule.**
+
+     d |- a<>b, a<>t, b<>t     d |- Q(−Z_t) :: rs =>S* ts     rs does not start with Q(Z_t)
+     ------------------------------------------------------------------------------------- [S-ACCX-OPEN]
+     d |- Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) ++ rs =>S* AutoCcx(a,b,t) :: ts
+
+The template realises the whole window; the rule gives `Q(−Z_t)` back to the run, and `Q(Z_t) Q(−Z_t)` is the
+identity. In Lean: `matchCcx d opn` with `closeCcx` (`Rules.lean`); `matchCcx_spec` states that the whole
+window followed by the rest given back has the product of the run's rotations
+(`idealRotations_unQuarterZ`), and `mixed_acc_with` transports the template's claim along that equality
+(`RotsSound.congr`). `W_selectRun` (`LocW.lean`) covers the located claim. In OCaml: `Pass_select.close_ccx`
+and `match_ccx ~opn`; the test `compiler/test/pass_pipeline.ml` compiles `CCX(0,1,2); CX(2,3)` to seven `|T>`
+under `TofAuto` and to one `|AutoCCZ>` under `TofAutoOpen`, both within the allocation contract.
+
+**Option.** The Toffoli form gains two values: `autoOpen` (OCaml `TofAutoOpen`), `S-ACCX` and
+`S-ACCX-OPEN`; and `plainOpen` (`TofPlainOpen`), `S-CCX` and `S-CCX-OPEN`, the same open window through
+one plain `|CCZ>`. Gidney2025 uses `autoOpen` (owner decision 2026-10-20: "we do whatever we can to match
+author's intention"). GE2021 (`autoOpen`) and CainXu2026 (`plainOpen`) followed the same day (owner
+decision: "yes"): both contain the pattern in Cuccaro's `UMA` (`CCX` then `CX` on its target), whose
+1.09·10⁹ (GE2021) and 8.87 million (CainXu2026, the coset preparations) Toffolis were seven-`T` bodies.
+`cuccaroUMA` goes from `N_L` 68, `N_T` 7 to 36 and 1 (GE2021) and to 51 and 1 (CainXu2026). The pins are
+`compileKW false .autoOpen` and `compileKW false .plainOpen`. The forms `auto` and `plain` remain for
+`progc --accx` and `--ccx`; no unit of the table uses them.
+
+**Effect at Gidney2025.** `gidneyFirst`: `N_L` 68 → 36, `N_T` 7 → 1 (one `|AutoCCZ>`, 9 sites, 18 records,
+then the quarter `Q(−Z_t)`). The cold `.qec`, the strict System listing and the runtime rows were regenerated
+from the new stage (`FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/README.md`).

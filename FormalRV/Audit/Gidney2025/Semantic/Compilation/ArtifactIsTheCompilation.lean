@@ -13,11 +13,12 @@ Lean transcription.
 
 The compiler on the left is the rule-based pass chain of `FormalRV/Descent/Passes`
 (`docs/design/PROG_TO_QPPM_PASSES.md`): dictionary → Clifford merge → selection → allocation, with
-the loop pitch from the verified interval analysis, and selection with the window rule `S-ACCX`
-(`compileKW false .auto`, `docs/design/CCZ_SELECTION_PASS.md` §8; owner decision 2026-10-09): every
-Toffoli window `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` is one teleportation through a
-`|AutoCCZ>` state, 9 sites and 18 records (3 windows: `gidneyInterior`, `gidneyLast`,
-`powerProduct`).  `printed` is the printer's view
+the loop pitch from the verified interval analysis, and selection with the window rules `S-ACCX`
+and `S-ACCX-OPEN` (`compileKW false .autoOpen`, `docs/design/CCZ_SELECTION_PASS.md` §8 and §8.16;
+owner decisions 2026-10-09 and 2026-10-20): every Toffoli window
+`Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` is one teleportation through a `|AutoCCZ>` state,
+9 sites and 18 records, and so is the open window without its closing `Q(Z_t)`, followed by
+`Q(−Z_t)` (4 windows: `gidneyFirst`, `gidneyInterior`, `gidneyLast`, `powerProduct`).  `printed` is the printer's view
 of a term
 (verified normal form of every index, one flat `App` chain).  Both equations are checked by the
 kernel (`qppm_kernel_rfl`), with no `native_decide`.
@@ -45,16 +46,16 @@ prog_def g25SourceProgram from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
 qppm_file_def g25Artifact from "FormalRV/Audit/Gidney2025/Gidney2025.qppm"
 
 /-- ★★★ **Every gadget of the artifact is the compilation of the source gadget of the same name**
-by the rule-based pass chain with `S-ACCX` (`compileGadgetsW false .auto`), in the same order,
-with the same formals. -/
+by the rule-based pass chain with `S-ACCX` and `S-ACCX-OPEN` (`compileGadgetsW false .autoOpen`),
+in the same order, with the same formals. -/
 theorem gadgets_are_the_compilation :
-    compileGadgetsW false .auto g25SourceGadgets = some g25Artifact.gadgets := by
+    compileGadgetsW false .autoOpen g25SourceGadgets = some g25Artifact.gadgets := by
   qppm_kernel_rfl
 
 /-- ★★★ **The artifact's program body is the compilation of the source program** by the
-rule-based pass chain with `S-ACCX` (`compileKW false .auto`). -/
+rule-based pass chain with `S-ACCX` and `S-ACCX-OPEN` (`compileKW false .autoOpen`). -/
 theorem program_is_the_compilation :
-    (compileKW false .auto g25SourceProgram).map printed = some g25Artifact.prog := by
+    (compileKW false .autoOpen g25SourceProgram).map printed = some g25Artifact.prog := by
   qppm_kernel_rfl
 
 /-- ★★ **No gadget body of `Gidney2025.qppm` reuses a resource**: in every execution and at every

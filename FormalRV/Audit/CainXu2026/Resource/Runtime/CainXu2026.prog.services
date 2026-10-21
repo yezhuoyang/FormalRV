@@ -1,0 +1,7 @@
+services CainXu2026.prog
+tick 40000000 ns
+service toffoli_teleportation 40000000 ns
+assumption toffoli source Library/2603.28627/source/main.tex:177,766 text Each Toffoli is a CCZ teleportation and its CZ fix-ups: three layers of parallel two-body Pauli-product measurements, 3 tau_s = 2d = 40 cycles at d = 20 and a 1-ms cycle (40 ms), its CCZ state included.
+assumption free_operations source Library/2603.28627/source/main.tex:205,766 text Clifford work (at most six CNOT layers per adder), measurements, guards and rotations take zero time; dependencies through them are kept. The paper charges Toffolis only.
+assumption system_limits source Library/2603.28627/source/main.tex:762-770,780 text The parallelism P = 1160 and the blocking batches of 1160 CCZ states per 240 ms are System assumptions; this layer's value is the longest path.
+assumption unavailable_tables source OURS text Lookup tables and large scalars are not instantiated: table-dependent writes and branches take both alternatives.

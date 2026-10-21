@@ -1,0 +1,8 @@
+services Gidney2025.prog
+tick 1000 ns
+service lattice_surgery_toffoli 25000 ns
+assumption toffoli source Library/2505.15917/source/main.tex:91,1192 text Each Toffoli occupies one lattice-surgery period of d = 25 cycles at a 1-us cycle (25 us), its reaction and CCZ state included.
+assumption free_operations source OURS text Measurements, measurement-based uncomputation, record and parity guards, Cliffords, table-controlled fanouts, rotations and qubit rearrangement take zero time; dependencies through them are kept. The paper prices additions, lookups and phaseups by their Toffoli work.
+assumption system_limits source Library/2505.15917/source/main.tex:1189,1192 text The six CCZ factories of 150 us are a System assumption; this layer's value is the longest path.
+assumption unavailable_tables source OURS text Lookup tables and large scalars are not instantiated: table-dependent writes and branches take both alternatives.
+assumption per_prime_constants source OURS text The per-prime constants of the constant additions (tables Pmod and Pm1) select only Clifford work; each of their bits is reserved as taken, so the bound holds for every prime.

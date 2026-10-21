@@ -1,0 +1,3 @@
+spec gLoop2Step:
+  resource { qubits: 482114 total, runtime: 38486410 ns, service_window: 0 .. 38486410 ns, gates: 34510 total, factories: 4 total, decoders: 235 total, classical_data_bandwidth: 287460 bits/us, qubit_routing_bandwidth: 28800 qubits/us, ancilla_bandwidth: 134784 qubits/us }
+

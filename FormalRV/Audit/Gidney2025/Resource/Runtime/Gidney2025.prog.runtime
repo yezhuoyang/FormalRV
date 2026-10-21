@@ -1,0 +1,16 @@
+runtime Gidney2025.prog
+layer prog
+program FormalRV/Audit/Gidney2025/Gidney2025.prog
+inputs FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs
+services Gidney2025.prog.services
+paper gidney2025
+source FormalRV/Audit/Gidney2025/Gidney2025.prog
+timed gidneyAddNoCarry lattice_surgery_toffoli
+timed gidneyAddMeasured lattice_surgery_toffoli
+timed gidneyCompare lattice_surgery_toffoli
+timed lookupPP lattice_surgery_toffoli
+timed powerProduct lattice_surgery_toffoli
+reserve Pmod
+reserve Pm1
+specialize FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args
+bound 13471868200000 ns

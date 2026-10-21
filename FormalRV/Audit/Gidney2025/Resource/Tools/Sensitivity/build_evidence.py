@@ -13,7 +13,7 @@ Each point directory holds the tested machine (point.machine), the matched syste
 (point.sysspec), the compiler's stdout/stderr and record (compile.json), and the VM verdicts
 (vm_bounds.json, vm_validate.json where run) with their records (*.result.json). headroom/<k>/
 holds the attempts of the VM-feedback headroom loop (sweep.py headroom_retry). baseline/ is the
-listing of record (md5 fe52f317ef5e38e8f81b59ffe7b97edd).
+listing of record (md5 435ce8a55ae9537720dda18fdfa7cb87).
 
 Generated listings (about 26 MB each) are not included: the compile is deterministic (the
 baseline reproduced the listing of record byte for byte), and every record names the listing md5.

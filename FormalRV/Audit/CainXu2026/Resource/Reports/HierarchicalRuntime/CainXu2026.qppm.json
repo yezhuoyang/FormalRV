@@ -1,0 +1,304 @@
+{
+  "generation": {
+    "cpu_seconds": 5177.829,
+    "certificate_md5": "e51ff5e1a442071200f85881b0052264",
+    "runtime": {
+      "exact_ns": "144649363105000000/3",
+      "seconds": 48216454.36833333,
+      "hours": 13393.459546759259,
+      "days": 558.0608144483025
+    },
+    "engine": {
+      "unit_forms": 77,
+      "unit_instances": 266372,
+      "unit_applications_computed": 2103642,
+      "memo_hits": 2610849,
+      "certificates_checked": 0,
+      "certificates": 1173,
+      "longest_unit_alone_ticks": 1508907,
+      "unit_gadgets": [
+        "accYSwapG", "cPrepConst", "cPrepMasked", "copyWindowTo",
+        "cxExpMeasure", "cxIQFTRead", "decQROMCopies", "decQROMCopiesInv",
+        "decQROMLevel", "decQROMUnlevel", "hadamards", "maskedPhaseParity",
+        "powerProduct", "powerProductRelease", "qclaPieceAddC", "relocAdder"
+      ],
+      "decomposed": [ "cxIQFT", "decodedQROMSegCoh", "decQROMWrite" ],
+      "unresolved_branches": 0,
+      "census": {
+        "M": "3350441617805",
+        "M1": "3352023786775",
+        "prep:CCZ": "11078678128",
+        "prep:Y": "3317205583421",
+        "rot:T": "25606545"
+      }
+    }
+  },
+  "detail": {
+    "longest_path_ticks": 144649363105,
+    "coverage": {
+      "joint_pauli_product_measurement": "3350441617805",
+      "ideal": "8911334726016",
+      "ccz_state_preparation": "11078678128",
+      "measured_outcome_reaction": "6702465404580",
+      "rotation_t_step": "25606545",
+      "y_state_preparation": "3317205583421",
+      "single_qubit_measurement": "3352023786775"
+    },
+    "engine": {
+      "unit_forms": 77,
+      "unit_instances": 266372,
+      "unit_applications_computed": 2103642,
+      "memo_hits": 2610849,
+      "certificates_checked": 1174,
+      "certificates": 1173,
+      "longest_unit_alone_ticks": 1508907,
+      "walk_cpu_seconds": 2562.7960000000003
+    }
+  },
+  "cpu_seconds": 7783.375,
+  "certificate": {
+    "file": "C:/t/ow/certs/CainXu2026.qppm.cert",
+    "md5": "e51ff5e1a442071200f85881b0052264",
+    "unit_schedules": 1173,
+    "checked": 1174
+  },
+  "mode": "check",
+  "theorems": [
+    "FormalRV.Resource.Runtime.longestPath_le_makespan",
+    "FormalRV.Resource.Runtime.longestPath_attained",
+    "FormalRV.Resource.Runtime.asap_le_start",
+    "FormalRV.Resource.Runtime.depsOK_append_frontier",
+    "FormalRV.Resource.Runtime.depsOK_shift",
+    "FormalRV.Resource.Runtime.valid_of_rename",
+    "FormalRV.Resource.Runtime.iter_skip",
+    "FormalRV.Resource.Runtime.satisfies_runtime"
+  ],
+  "services": {
+    "label": "CainXu2026.qppm",
+    "tick": {
+      "exact_ns": "1000000/3",
+      "seconds": 0.0003333333333333333,
+      "hours": 9.259259259259259e-008,
+      "days": 3.858024691358025e-009
+    },
+    "services": [
+      {
+        "name": "joint_pauli_product_measurement",
+        "duration": {
+          "exact_ns": "40000000/3",
+          "seconds": 0.013333333333333334,
+          "hours": 3.7037037037037037e-006,
+          "days": 1.54320987654321e-007
+        }
+      },
+      {
+        "name": "single_qubit_measurement",
+        "duration": {
+          "exact_ns": "1000000",
+          "seconds": 0.001,
+          "hours": 2.7777777777777776e-007,
+          "days": 1.1574074074074074e-008
+        }
+      },
+      {
+        "name": "measured_outcome_reaction",
+        "duration": {
+          "exact_ns": "1000000",
+          "seconds": 0.001,
+          "hours": 2.7777777777777776e-007,
+          "days": 1.1574074074074074e-008
+        }
+      },
+      {
+        "name": "ccz_state_preparation",
+        "duration": {
+          "exact_ns": "240000000",
+          "seconds": 0.24,
+          "hours": 6.666666666666667e-005,
+          "days": 2.777777777777778e-006
+        }
+      },
+      {
+        "name": "t_state_preparation",
+        "duration": {
+          "exact_ns": "240000000",
+          "seconds": 0.24,
+          "hours": 6.666666666666667e-005,
+          "days": 2.777777777777778e-006
+        }
+      },
+      {
+        "name": "y_state_preparation",
+        "duration": {
+          "exact_ns": "0",
+          "seconds": 0.0,
+          "hours": 0.0,
+          "days": 0.0
+        }
+      },
+      {
+        "name": "rotation_t_step",
+        "duration": {
+          "exact_ns": "46000000/3",
+          "seconds": 0.015333333333333332,
+          "hours": 4.2592592592592596e-006,
+          "days": 1.7746913580246914e-007
+        }
+      }
+    ],
+    "finite_limits": "none at this layer: concurrency caps, factories and batches are System assumptions",
+    "assumptions": [
+      {
+        "name": "joint_ppm",
+        "source": "Library/2603.28627/source/main.tex:177,766",
+        "text": "A layer of parallel two-body Pauli-product measurements takes one surgery cycle tau_s = 2d/3 = 40/3 cycles of 1 ms (40/3 ms)."
+      },
+      {
+        "name": "single_measurement",
+        "source": "Library/2603.28627/source/main.tex:177",
+        "text": "A single-qubit logical measurement takes one 1-ms stabilizer cycle."
+      },
+      {
+        "name": "reaction",
+        "source": "OURS",
+        "text": "A measured outcome is usable one 1-ms cycle after its measurement; the paper states no reaction time."
+      },
+      {
+        "name": "ccz_states",
+        "source": "Library/2603.28627/source/main.tex:763,780",
+        "text": "A CCZ state is ready 8 x 15 x n_batch = 240 cycles (240 ms) after its preparation starts; preparations are not limited in number at this layer."
+      },
+      {
+        "name": "t_states",
+        "source": "OURS",
+        "text": "A T state is ready 240 ms after its preparation starts; the paper charges Toffolis only."
+      },
+      {
+        "name": "rotation_steps",
+        "source": "OURS",
+        "text": "A synthesized rotation with k T states takes k sequential T-teleport steps, each a joint measurement (40/3 ms), an ancilla readout (1 ms) and the reaction (1 ms)."
+      },
+      {
+        "name": "y_states",
+        "source": "OURS",
+        "text": "A |Y+> preparation takes zero time; the measurements that consume it are timed."
+      },
+      {
+        "name": "frames",
+        "source": "OURS",
+        "text": "Pauli-frame updates and record parities are classical and take zero time."
+      },
+      {
+        "name": "system_limits",
+        "source": "Library/2603.28627/source/main.tex:762-770,780",
+        "text": "P = 1160 and the batch supply are System assumptions."
+      }
+    ]
+  },
+  "inputs": {
+    "scalars": {
+      "ehB": 8,
+      "ehL": 1003,
+      "ehM": 1023,
+      "recSlots": 1582168970,
+      "nA": 2026,
+      "ctrlWire": 57864,
+      "tSize": 1024,
+      "numWinMul": 418,
+      "numMults": 606,
+      "recBase": 54834,
+      "expWire": 51804,
+      "ancZone": 8346,
+      "addrZone": 12519,
+      "lgPiece": 11,
+      "pieceLen": 2086,
+      "gSep": 2086,
+      "W": 2048,
+      "wMul": 5,
+      "wExp": 5,
+      "addBase": 49717,
+      "accBase": 47631,
+      "wBase": 4173,
+      "pBase": 0,
+      "g": 5,
+      "cm": 38,
+      "bits": 2086
+    },
+    "overrides": {},
+    "unavailable_large_scalars_or_bounded_tables": [
+      "N", "Ninv", "gInv", "ehD", "ehA", "ehR0", "T", "Tbar"
+    ]
+  },
+  "options": "none: the stage is read as installed; no compiler option applies at this layer",
+  "program_md5": "5259c83d3e88dcf4ca8d62b6b0151a0c",
+  "artifacts": [
+    {
+      "path": "FormalRV/Audit/CainXu2026/CainXu2026.qppm",
+      "joined_bytes_md5": "5259c83d3e88dcf4ca8d62b6b0151a0c"
+    },
+    {
+      "path": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
+      "joined_bytes_md5": "55848d9dad49f6a6652e57fc5cde1830"
+    },
+    {
+      "path": "FormalRV/Audit/CainXu2026/Resource/Runtime/CainXu2026.qppm.runtime",
+      "joined_bytes_md5": "1531dd487a2b60f0a4b69cd5453a454c"
+    },
+    {
+      "path": "FormalRV/Audit/CainXu2026/Resource/Runtime\\CainXu2026.qppm.services",
+      "joined_bytes_md5": "a9e3b52148f9788ceee69e6e593a3fe2"
+    }
+  ],
+  "producing_executable_md5": "78a36b4f8a9cfe0d2e0e2febee4373ca",
+  "uncommitted_sources": [
+    "compiler/analysis/system_sensitivity/dune",
+    "compiler/analysis/system_sensitivity/pinnacle_code.ml",
+    "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
+    "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
+  ],
+  "source_revision": "115b66508fffe636eedba983ffb8e873c4392bdb",
+  "label": "CainXu2026.qppm",
+  "layer": "qppm",
+  "paper": "cainxu",
+  "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+  "schema": "formalrv-hierarchical-runtime-v1",
+  "status": "ESTABLISHED",
+  "result": {
+    "runtime": {
+      "exact_ns": "144649363105000000/3",
+      "seconds": 48216454.36833333,
+      "hours": 13393.459546759259,
+      "days": 558.0608144483025
+    },
+    "within_written_bound": true,
+    "slack": {
+      "exact_ns": "2/3",
+      "seconds": 6.666666666666666e-010,
+      "hours": 1.8518518518518518e-013,
+      "days": 7.716049382716049e-015
+    },
+    "local_wire_lifetime": {
+      "exact_ns": "924573048048493835000000/3",
+      "seconds": 308191016016164.6,
+      "hours": 85608615560.04573,
+      "days": 3567025648.335239
+    }
+  },
+  "written_specification": {
+    "bound": {
+      "exact_ns": "48216454368333334",
+      "seconds": 48216454.36833333,
+      "hours": 13393.459546759259,
+      "days": 558.0608144483025
+    },
+    "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
+  },
+  "failures": [],
+  "settled": {
+    "check_report_md5": "16d5d8f44b3967e70222fdd00f5b092e",
+    "spec_md5": "5b3f8237c5c790dc21dd0fe664169c08",
+    "source_revision": "115b66508fffe636eedba983ffb8e873c4392bdb",
+    "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
+  }
+}

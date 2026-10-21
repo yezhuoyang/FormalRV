@@ -1,0 +1,310 @@
+(* The whole-program plan of a .qec stage for its longest path, read from the
+   installed QEC program itself. A call of a unit gadget (a timed source
+   macro, or a gadget with no timed macro inside) is one unit, and so is every
+   maximal run of statements between calls and loops in the other bodies;
+   Longest_path composes the units by per-wire and per-record marks, so no
+   operation of the program is left untimed. A value unavailable at the input
+   point (an unavailable table or parameter, or a formal that receives one) is
+   passed to a unit as withheld. *)
+open Formalrv_compile
+open Layer_walk
+open Unit_keys
+
+let fail s = invalid_arg ("qec plan: "^s)
+module SS = Set.Make(String)
+
+exception Unit_too_large of string
+
+(* Every index expression a statement mentions, and the binders it introduces. *)
+let stmt_exprs (s : Qec_ast.stmt) =
+  let open Qec_ast in
+  let band (b : band) = [b.lo;b.hi] in
+  let rec sel = function
+    | SelBits (_,b,_) -> band b | SelSeam -> [] | SelSrc (_,i) -> [i] | SelNot s -> sel s in
+  let factor (f : lfactor) = [f.patch;f.logical] @ (match f.lsel with Some s -> sel s | None -> []) in
+  let target t = List.concat_map factor t in
+  let fan = function
+    | None -> [],[]
+    | Some (f : fan) -> [f.flo;f.fhi;f.fmask] @ factor f.ffactor @ Option.to_list f.fsrc,[f.fbinder] in
+  match s with
+  | Alloc (_,b) | PrepPlus b -> band b,[]
+  | Request (RCells cells) -> List.concat_map (fun (a,b) -> [a;b]) cells,[]
+  | Request (RRect (a,b,c)) -> [a;b;c],[]
+  | Release -> [],[]
+  | MergeOp (t,m) ->
+      let mexprs,mbind=match m with
+        | Some m -> let e,b=fan m.mfan in band m.manc @ band m.mcheck_anc @ band m.mout @ e,b
+        | None -> [],[] in
+      target t @ mexprs,mbind
+  | Extract (r,site) -> r::(match site with
+      | Some s -> [s.eblk.blk;s.eblk.log] @ band s.edst @ (match s.eanc with Some b -> band b | None -> [])
+          @ (match s.eparents with Some t -> target t | None -> [])
+          @ (match s.erange with Some (_,b) -> band b | None -> [])
+      | None -> []),[]
+  | Split site -> (match site with Some s -> target s.yields | None -> []),[]
+  | Decode (r,b) -> r::(match b with Some (_,b) -> band b | None -> []),[]
+  | Magic (_,c,b) -> c::(match b with Some b -> band b | None -> []),[]
+  | PrepState (_,PFresh b) -> band b,[]
+  | PrepState (_,PLogical f) -> factor f,[]
+  | Frame t -> target t,[]
+  | CondFrame (sels,t) -> List.concat_map sel sels @ target t,[]
+  | MeasLogical (f,b) -> factor f @ band b,[]
+  | ParityRec (v,n,m,sels,b) -> [n;m] @ List.concat_map sel sels @ band b,[v]
+  | StoreSrc (_,i,s) -> i::sel s,[]
+  | CondMerge (sels,a,b) -> List.concat_map sel sels @ target a @ target b,[]
+  | MergeBatch (ts,_) -> List.concat_map target ts,[]
+  | Surgery _ | ExtractSurgery _ | SplitSurgery _ | PpmRot _ -> [],[]
+
+let rec prog_exprs (p : Qec_ast.prog) = match p with
+  | Qec_ast.Skip | Call _ -> [],[]
+  | Stmt s -> stmt_exprs s
+  | Seq (a,b) -> let ea,ba=prog_exprs a and eb,bb=prog_exprs b in ea @ eb,ba @ bb
+  | ForRange (v,lo,hi,b) -> let e,bs=prog_exprs b in lo::hi::e,v::bs
+  | Guard (sels,b) ->
+      let rec sel = function
+        | Qec_ast.SelBits (_,b,_) -> [b.Qec_ast.lo;b.hi] | SelSeam -> [] | SelSrc (_,i) -> [i] | SelNot s -> sel s in
+      let e,bs=prog_exprs b in List.concat_map sel sels @ e,bs
+
+(* Expressions that decide timing or data identity: data-block addresses,
+   loop and fan-out bounds, masks, rounds and parity counts. Other
+   expressions only name records or frame-local ancillas. *)
+let stmt_data_exprs (s : Qec_ast.stmt) =
+  let open Qec_ast in
+  let factor (f : lfactor) = if f.lfam="LogicalAncilla" then [] else [f.patch;f.logical] in
+  let target t = List.concat_map factor t in
+  match s with
+  | MergeOp (t,m) -> target t @ (match m with
+      | Some { mfan=Some f;_ } -> [f.flo;f.fhi;f.fmask] @ factor f.ffactor
+      | _ -> [])
+  | Extract (r,site) -> r::(match site with
+      | Some s when s.eblk.fam<>"LogicalAncilla" -> [s.eblk.blk;s.eblk.log] | _ -> [])
+  | Split (Some s) -> target s.yields
+  | Decode (r,_) -> [r]
+  | Magic (_,c,_) -> [c]
+  | PrepState (_,PLogical f) | MeasLogical (f,_) -> factor f
+  | Frame t | CondFrame (_,t) -> target t
+  | ParityRec (_,n,_,_,_) -> [n]
+  | CondMerge (_,a,b) -> target a @ target b
+  | MergeBatch (ts,_) -> List.concat_map target ts
+  | _ -> []
+
+(* The variables inside a power (its base or its exponent) of [e]. A variable a
+   unit binds to the relocation base (record-only, frame-local ancilla) must not
+   be one: 2^65536 has no value. *)
+let pow_vars (e : Gexpr.idx) =
+  let rec go under (e : Gexpr.idx) = match e with
+    | Gexpr.Var v -> if under then [v] else []
+    | Lit _ -> []
+    | Pow (a,b) -> go true a @ go true b
+    | Add (a,b) | Sub (a,b) | Mul (a,b) | Div (a,b) | Mod (a,b) -> go under a @ go under b
+    | Arr (_,a) | TableMax (_,a) -> go under a
+    | IfLt (a,b,c,d) -> List.concat_map (go under) [a;b;c;d]
+    | Sum (_,a,b) -> go under a @ go under b
+    | RecBand (a,b,c) -> List.concat_map (go under) [a;b;c] in
+  go false e
+
+let rec prog_data_exprs (p : Qec_ast.prog) = match p with
+  | Qec_ast.Skip | Call _ -> []
+  | Stmt s -> stmt_data_exprs s
+  | Seq (a,b) -> prog_data_exprs a @ prog_data_exprs b
+  | ForRange (_,lo,hi,b) -> lo::hi::prog_data_exprs b
+  | Guard (_,b) -> prog_data_exprs b
+
+(* Relocation bases and record-only offsets are bound to one base, above the
+   constants that data addresses subtract (the hot register's 1,280) and
+   small enough that products of record offsets stay in range. A record
+   offset that still truncates can only merge record identities within one
+   unit, which adds dependencies and never removes one. *)
+let relative_base = 1 lsl 16
+
+type unit_key = Unit_gadget of string | Unit_segment of int
+
+type plan = {
+  plan : execution_plan;
+  unit_gadgets : string list;
+  interpreted : Layer_walk.result;
+}
+
+(* [register key values] is called for each evaluated unit and returns the
+   charges of that unit: its identifier and its Toffoli requests. *)
+let plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:string list) (qec:Qec_ast.qec_file)
+    ~(register:unit_key -> Source_events.slot list -> (string * (string * Source_events.slot) list * Qec_ast.prog) option -> Layer_walk.charge list) =
+  let open Qec_ast in
+  let gadgets=Hashtbl.create 64 in
+  List.iter (fun (g:gadget) -> Hashtbl.replace gadgets g.gname g) qec.gadgets;
+  let rec callees acc = function
+    | Skip | Stmt _ -> acc
+    | Seq (a,b) -> callees (callees acc a) b
+    | ForRange (_,_,_,b) | Guard (_,b) -> callees acc b
+    | Call (n,_) -> SS.add n acc in
+  let contains=Hashtbl.create 64 in
+  let rec has_timed name =
+    match Hashtbl.find_opt contains name with Some b -> b | None ->
+    Hashtbl.replace contains name false;
+    let b=List.mem name timed || (match Hashtbl.find_opt gadgets name with
+      | Some g -> SS.exists has_timed (callees SS.empty g.gbody) | None -> false) in
+    Hashtbl.replace contains name b; b in
+  (* A gadget too large for one unit, a timed macro too, is walked
+     through its own loops and calls, like a gadget with a timed macro inside. *)
+  let ancestor name=(has_timed name && not (List.mem name timed)) || List.mem name decompose in
+  (* Unavailable names: program parameters without a value, unavailable
+     tables, and (to a fixpoint) formals that receive an unavailable value. *)
+  let point_names=List.map fst point in
+  let unavailable_params=List.filter (fun p -> not (List.mem p point_names)) qec.params in
+  let blocked=Hashtbl.create 64 in
+  let formals_of name=match Hashtbl.find_opt gadgets name with
+    | Some g -> g.gformals | None -> fail ("unknown QEC gadget "^name) in
+  let available ~scope ~formal_blocked e =
+    not (idx_mentions_tables unknown_tables e) &&
+    List.for_all (fun v -> if List.mem v scope then true
+      else if formal_blocked v then false
+      else not (List.mem v unavailable_params)) (Sysc_ir.expr_vars e) in
+  let rec scan_calls ~scope ~formal_blocked changed = function
+    | Skip | Stmt _ -> ()
+    | Seq (a,b) -> scan_calls ~scope ~formal_blocked changed a; scan_calls ~scope ~formal_blocked changed b
+    | Guard (_,b) -> scan_calls ~scope ~formal_blocked changed b
+    | ForRange (v,_,_,b) -> scan_calls ~scope:(v::scope) ~formal_blocked changed b
+    | Call (n,args) when ancestor n ->
+        List.iter2 (fun f a -> match f with
+          | FIdx x when not (available ~scope ~formal_blocked a) && not (Hashtbl.mem blocked (n,x)) ->
+              Hashtbl.replace blocked (n,x) (); changed:=true
+          | _ -> ()) (formals_of n) args
+    | Call _ -> () in
+  let fixpoint () =
+    let changed=ref true in
+    while !changed do
+      changed:=false;
+      scan_calls ~scope:[] ~formal_blocked:(fun _ -> false) changed qec.body;
+      Hashtbl.iter (fun name (g:gadget) -> if ancestor name then
+        scan_calls ~scope:[] ~formal_blocked:(fun x -> Hashtbl.mem blocked (name,x)) changed g.gbody) gadgets
+    done in
+  fixpoint ();
+  (* Formals whose value decides timing or data identity, to a fixpoint
+     through call arguments. *)
+  let relevant=Hashtbl.create 64 in
+  let is_relevant g x = Hashtbl.mem relevant (g,x) in
+  let rec arg_flows g = function
+    | Skip | Stmt _ -> false
+    | Seq (a,b) -> let x=arg_flows g a in arg_flows g b || x
+    | ForRange (_,_,_,b) | Guard (_,b) -> arg_flows g b
+    | Call (n,args) ->
+        let changed=ref false in
+        (match Hashtbl.find_opt gadgets n with
+        | Some callee -> List.iter2 (fun f a -> match f with
+            | FIdx y when is_relevant n y ->
+                List.iter (fun v -> if not (is_relevant g v) then
+                  (Hashtbl.replace relevant (g,v) (); changed:=true)) (key_vars unknown_tables a)
+            | _ -> ()) callee.gformals args
+        | None -> ());
+        !changed in
+  Hashtbl.iter (fun name (g:gadget) ->
+    List.iter (fun v -> Hashtbl.replace relevant (name,v) ())
+      (List.concat_map (key_vars unknown_tables) (prog_data_exprs g.gbody)
+       @ List.concat_map pow_vars (fst (prog_exprs g.gbody)))) gadgets;
+  let changed=ref true in
+  while !changed do
+    changed:=false;
+    Hashtbl.iter (fun name (g:gadget) -> if arg_flows name g.gbody then changed:=true) gadgets
+  done;
+  let relative x = String.starts_with ~prefix:"rv_" x in
+  let base=Source_events.Known (Source_events.const relative_base) in
+  let segments=Hashtbl.create 64 and unit_names=ref SS.empty in
+  let rec convert ~owner ~scope p =
+    let formal_blocked x = Hashtbl.mem blocked (owner,x) in
+    let avail e = available ~scope ~formal_blocked e in
+    let rec items acc = function
+      | Seq (a,b) -> items (items acc a) b
+      | Skip -> acc
+      | p -> p::acc in
+    let loose = function
+      | Stmt _ -> true
+      | Guard (_,b) -> SS.is_empty (callees SS.empty b) && not (let rec loops = function
+          | ForRange _ -> true | Seq (a,b) -> loops a || loops b | Guard (_,b) -> loops b | _ -> false in loops b)
+      | _ -> false in
+    let segment run =
+      let body=List.fold_left (fun a s -> if a=Skip then s else Seq (a,s)) Skip run in
+      let exprs,binders=prog_exprs body in
+      let vars=List.sort_uniq compare (List.concat_map Sysc_ir.expr_vars exprs)
+        |> List.filter (fun v -> not (List.mem v binders)) in
+      let data=List.concat_map (key_vars unknown_tables) (prog_data_exprs body)
+        @ List.concat_map pow_vars exprs in
+      (* A program parameter the run names, not shadowed by a formal or a loop
+         variable, takes its input value (it names one record either way). *)
+      let formals=if owner="program" then [] else formal_names (formals_of owner) in
+      let constant v = not (relative v) && List.mem v point_names && not (List.mem v formals)
+        && not (List.mem v scope) in
+      let keyed v = not (relative v) && (List.mem v data || constant v) in
+      let known=List.filter (fun v -> keyed v && avail (Gexpr.Var v)) vars
+      and hidden=List.filter (fun v -> keyed v && not (avail (Gexpr.Var v))) vars
+      and rebased=List.filter (fun v -> not (keyed v)) vars in
+      let id=Hashtbl.length segments+1 in
+      let name=Printf.sprintf "%s#%d" owner id in
+      Hashtbl.add segments id ();
+      Computed (List.map (fun v -> Gexpr.Var v) known, fun values ->
+        let bindings=List.map2 (fun v n -> v,Source_events.Known (Source_events.const n)) known values
+          @ List.map (fun v -> v,Source_events.Hidden) hidden @ List.map (fun v -> v,base) rebased in
+        register (Unit_segment id) (List.map snd bindings) (Some (name,bindings,body))) in
+    let rec go acc run = function
+      | [] -> (match run with [] -> acc | r -> Sequence (acc,segment (List.rev r)))
+      | x::rest when loose x -> go acc (x::run) rest
+      | x::rest ->
+          let acc=match run with [] -> acc | r -> Sequence (acc,segment (List.rev r)) in
+          go (Sequence (acc,structural x)) [] rest
+    and structural = function
+      (* A trip count read from an unavailable table, at most one: the trip is
+         reserved as taken, as the walker does for the program body. *)
+      | ForRange (v,(Gexpr.Lit 0 as lo),hi,b) when idx_mentions_tables unknown_tables hi
+          && (match Sysc_box.upper [] hi with Some u -> u<=1 | None -> false) ->
+          ignore lo;
+          Envelope (Zero,Loop (v,Gexpr.Lit 0,Gexpr.Lit (Option.get (Sysc_box.upper [] hi)),par_name v,
+            convert ~owner ~scope:(v::scope) b))
+      | ForRange (v,lo,hi,b) -> Loop (v,norm lo,norm hi,par_name v,convert ~owner ~scope:(v::scope) b)
+      | Guard (_,b) -> Envelope (Zero,convert ~owner ~scope b)
+      | Call (n,args) when ancestor n -> Invoke (n,args)
+      | Call (n,args) ->
+          unit_names:=SS.add n !unit_names;
+          let formals=formals_of n in
+          let pairs=List.combine formals args in
+          let keyed = function FIdx y -> not (relative y) && is_relevant n y | FFam _ -> false in
+          (* The call is keyed by the variables of its keyed arguments, and
+             evaluates them itself: an argument beyond the machine integers
+             (an all-ones mask of 2,048 bits) is an unavailable input, whose
+             bits are reserved as taken. *)
+          let vars=List.concat_map (fun (f,a) -> if keyed f && avail a then Sysc_ir.expr_vars a else []) pairs
+            |> List.sort_uniq compare in
+          Computed (List.map (fun v -> Gexpr.Var v) vars, fun values ->
+            let env=List.map2 (fun v n -> v,Source_events.Known (Source_events.const n)) vars values in
+            let slots=List.map (fun (f,a) -> match f with
+              | FFam _ -> Source_events.Hidden
+              | FIdx _ when keyed f && avail a ->
+                  (match Source_events.symbolic ~arrays ~unknown:unknown_tables env a with
+                  | v -> Source_events.Known (Source_events.const v.base)
+                  | exception Gexpr.Refused m when Source_events.beyond_machine m -> Source_events.Hidden)
+              | FIdx _ when keyed f -> Source_events.Hidden
+              | FIdx _ -> base) pairs in
+            register (Unit_gadget n) slots None)
+      | _ -> fail "unexpected QEC structural node" in
+    go Zero [] (List.rev (items [] p)) in
+  let decls=Hashtbl.create 64 in
+  Hashtbl.iter (fun name (g:gadget) -> if ancestor name then
+    add_decl decls name (formal_names g.gformals) (convert ~owner:name ~scope:[] g.gbody)) gadgets;
+  let root=convert ~owner:"program" ~scope:[] qec.body in
+  let profile : profile = {name="QEC program units";
+    prices=[id_tag,Q.zero;"qec_toffoli_requests",Q.zero];
+    ppm_leaf=(fun _ -> fail "QEC plan has no PPM leaves");
+    qec_leaf=(fun _ _ _ -> fail "QEC plan charges only its units")} in
+  let interpreted=Layer_walk.run ~capture_plan:true ~trip_limit:200000000 ~unknown_tables
+    ~point ~arrays ~profile decls root in
+  let plan=match interpreted.plan with Some p -> p | None -> fail "QEC plan missing" in
+  {plan;unit_gadgets=SS.elements !unit_names;interpreted}
+
+(* kind, code, phase and rounds of a QEC gate name `kind:CODE[/PHASE]:ROUNDS`. *)
+let gate_parts gate =
+  match String.split_on_char ':' gate with
+  | [kind;cp;r] ->
+      let code,phase=match String.index_opt cp '/' with
+        | Some i -> String.sub cp 0 i,Some (String.sub cp (i+1) (String.length cp-i-1))
+        | None -> cp,None in
+      kind,code,phase,int_of_string r
+  | [kind;r] -> kind,"Surface",None,(try int_of_string r with _ -> 0)
+  | _ -> gate,"Surface",None,0

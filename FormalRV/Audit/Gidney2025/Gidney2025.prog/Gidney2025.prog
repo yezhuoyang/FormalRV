@@ -1,5 +1,7 @@
+use FormalRV/Arithmetic/PhaseGradient/phase_gradient.prog
+
 params  P, m, mx, my, D, cl, ell, f, w1, W1, w3, W3a, W3b, w4, W4
-params  trunc, maskBits, gradBits, top, recTop, ehLogD
+params  trunc, maskBits, gradBits, recTop, ehLogD
 params  expBase, dlogBase, accBase, resBase, helpBase, addrBase, ppBase, recBase, gradBase, cb
 params  primeStride, offL1, offL3a, offL3b, offL3c, offL4
 params  modN, shT, baseG, baseH
@@ -8,13 +10,10 @@ arrays  Tanf, Tbar, Pmod, Pm1, Gpr, DLW
 
 amps    α, β
 
-map id()(i) = i
 
-define bit(e, k)           = (e >> k) % 2
 define mxPut(W, base, stride, y) = Σ k < W . bit(y, k)*2^(base+stride*k)
 define mxClean(W, base, stride, cb, z) = Π k < W . (1-bit(z, base+stride*k))*(1-bit(z, cb+k))
 define mxSign(W, mr, y) = (-1)^(Σ k < W . bit(mr, k)*bit(y, k))
-define wordRev(n, x)       = Σ i < n . bit(x, i) * 2^(n - 1 - i)
 define popCountBelow(n, a)                 = Σ i < n . bit(a, i)
 define powMod(b, ex, md)                   = if md ≤ 1 then 0 else b^ex % md
 define modInv(a, p)                        = powMod(a, p - 2, p)
@@ -107,13 +106,11 @@ define cliffLk(a, W, tOff)                 = cliffPPTotal(a) + cxTable(a, W, tOf
 define toffVent(n)                         = toffLk(n // 2) + toffLk(n - n // 2)
 define czParity(n)                         = 2^(n // 2) * 2^(n - n // 2)
 define cliffVent(n)                        = cliffPPTotal(n // 2) + cliffPPTotal(n - n // 2) + 3*czParity(n)
-define cliffAdd(n)                         = 14*n - 15
 define cliffAddConst(W, d)                 = 2*popCountBelow(W, d) + 14*W - 6
 define cliffAddConstNC(W, d)               = 2*popCountBelow(W, d) + 14*W - 15
 define cliffCondAdd(W, p)                  = 2*popCountBelow(W, p) + 14*W - 15
 define cliffCmp(n)                         = 11*n - 3
 define cliffBack(bits, p)                  = 2*popCountBelow(bits+1, p) + 14*bits + 2
-define cliffGrad(g, w, j)                  = 2*max(0, min(g, w - j) - 1) + cliffAdd(g)
 
 define toffL1(WW, wW, DW)                  = WW*(toffLk(wW) + DW - 1)
 define measL1(WW, wW, DW)                  = WW*(toffLk(wW) + 2*DW - 1)
@@ -159,15 +156,11 @@ define toffApprox(nP)                      = (Σ i < nP . toffOnePrime(i)) + tof
 define measApprox(nP)                      = (Σ i < nP . measOnePrime(i)) + measTail(nP*primeStride)
 define cliffApprox(nP)                     = maskBits + (Σ i < nP . cliffOnePrime(i)) + cliffTail(nP*primeStride)
 
-define toffQft(w, g)                       = (w - 1)*(g - 1)
-define measQft(w, g)                       = w + (w - 1)*(g - 1)
-define cliffQft(w, g)                      = w + (Σ k < w - 1 . cliffGrad(g, w, k))
 
 define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
 define toffPP(k) = 2^k - k - 1
 define cliffPP(k) = k + 1
 
-map shift(b)(i) = b + i
 
 define dlogAfter(0, y)   = 0
 define dlogAfter(i+1, y) = pyLoop1(P, mx, D, w1, W1, i, dlogAfter(i, y), y)
@@ -177,35 +170,17 @@ define approxResidue(nP, y) = Σ i < nP . accContrib(i, resAt(i, y))
 define cWidthPrimes(nP) = nP*(W1*(2^w1 - w1 + 2*D - 2) + (D-cl)*(D+cl-2) + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4) + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + 2*ell + 2 + 2*(2^w3 - w3 - 1)) + (D-cl)*(D+cl-2))
 define cWidthApprox(nP) = cWidthPrimes(nP) + W1*(2^w1 - w1 + 2*D - 2) + D + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)
 
-define qftReadPhase(w, g, r, x) = Σ u < w . bit(x, w-1-u)*(bit(r, u)*2^(g-1) + (Σ d < min(g, u+1) . (if d = 0 then 0 else bit(r, u-d)*2^(g-d-1))))
-
-define flip(x, k)         = if bit(x, k) = 1 then x - 2^k else x + 2^k
-define xorInto(x, k, v)   = if v = 1 then flip(x, k) else x
-define cxV(u, w, x)       = xorInto(x, w, bit(x, u))
-define ccxV(u, v, w, x)   = xorInto(x, w, bit(x, u) * bit(x, v))
-
-define vFirst(x)          = cxV(2, 4, cxV(2, 3, ccxV(0, 1, 2, x)))
-define vInt(i, x)         = cxV(3*i+2, 3*(i+1)+1,
-                              cxV(3*i+2, 3*(i+1),
-                                cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))))
-define vLast(i, x)        = cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))
-
-define vFwd(0, x)         = vFirst(x)
-define vFwd(m+1, x)       = vInt(m+1, vFwd(m, x))
-
-define vCas(0, x)         = x
-define vCas(m+1, x)       = cxV(3*m, 3*m+1, vCas(m, x))
 
 
 
-define relV(w, x) = if bit(x, w) = 1 then x - 2^w else x
+
+
+
+
 define vMLast(i, x) = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, x))
-define vMInt(i, x) = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, cxV(3*i+2, 3*(i+1), cxV(3*i+2, 3*(i+1)+1, x))))
-define vMFirst(x) = relV(2, cxV(2, 3, cxV(2, 4, x)))
 define vRevSeg(0, j, x) = x
 define vRevSeg(m+1, j, x) = vMInt(j-m, vRevSeg(m, j, x))
 define getRegS(z, base, stride, n) = Σ i < n . bit(z, base + stride*i)*2^i
 define xorRegS(z, base, stride, n, v) = z ⊕ Σ i < n . bit(v, i)*2^(base + stride*i)
 define swapRegS(z, aBase, aStride, yBase, yStride, n) = xorRegS(xorRegS(z, aBase, aStride, n, getRegS(z, aBase, aStride, n) ⊕ getRegS(z, yBase, yStride, n)), yBase, yStride, n, getRegS(z, aBase, aStride, n) ⊕ getRegS(z, yBase, yStride, n))
-define relCls(a, q0, q1, x) = bit(x, a) ⊕ (bit(x, q0)*(1 - bit(x, q1)))
 

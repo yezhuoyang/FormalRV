@@ -27,7 +27,7 @@ open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.Gidney2025.Compilation
 
 /-- ★★ **The Gidney2025 library's facts.** -/
-theorem g25_facts : LibFactsBy (compileKW false .auto) g25SourceGadgets g25Artifact.gadgets
+theorem g25_facts : LibFactsBy (compileKW false .autoOpen) g25SourceGadgets g25Artifact.gadgets
     xG25_srcDefs g25Cnt countS countA quietGadgets g25Rows :=
   ⟨f_tableL, f_tableT, f_quiet, f_fresh, f_cnt, f_body, f_checks, f_params, f_counts, f_zero⟩
 

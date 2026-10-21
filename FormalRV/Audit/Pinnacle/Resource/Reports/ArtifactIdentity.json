@@ -1,58 +1,58 @@
 {
-  "captured_on": "2026-10-18",
-  "paper": "arXiv:2602.11457v2",
-  "scope": "Exact byte fingerprints of installed paper stages; explicitly LF-normalized shared/compiler source fingerprints. Not a semantic or resource verdict and not a complete external-input snapshot.",
-  "stages": {
-    "Pinnacle.prog": {
-      "joined_utf8_sha256": "fc680b2b07965948ebfef9187ef692bf5be7b76acf7b357b5f537afc818a902f",
-      "joined_utf8_bytes": 18830
-    },
-    "Pinnacle.qppm": {
-      "joined_utf8_sha256": "ae2a8cace3dafcbd8ee5ac50830cb2406b49a14686ad2f38b50ced36dd935a55",
-      "joined_utf8_bytes": 3799911
-    }
+ "captured_on": "2026-10-21",
+ "paper": "arXiv:2602.11457v2",
+ "scope": "Exact byte fingerprints of installed paper stages; explicitly LF-normalized shared/compiler source fingerprints. Not a semantic or resource verdict and not a complete external-input snapshot.",
+ "stages": {
+  "Pinnacle.prog": {
+   "joined_utf8_sha256": "f503832704d5296c673439589f6ba94dcdce67b530dbb704198b5f0c556caf02",
+   "joined_utf8_bytes": 17476
   },
-  "shared_lookup": {
-    "path": "FormalRV/Arithmetic/PowerProductLookup/powerproduct.prog",
-    "normalized_lf_utf8_sha256": "48a9e8f1ded461121fcd1dcd1ab11d7cab5501d52cd6c226878ce0a118173bba",
-    "normalized_lf_utf8_bytes": 11270
-  },
-  "mapping_implementation": [
-    {
-      "path": "compiler/lib/prog_to_qppm/map_inline.ml",
-      "normalized_lf_utf8_sha256": "1d9ebd4c692370cbeb33fe3906dea696a35eb538007052088bae1b5999e7f578"
-    },
-    {
-      "path": "compiler/lib/prog_to_qppm/jones_toffoli.ml",
-      "normalized_lf_utf8_sha256": "1c9784cad5f6cfb668936ec5d0febc31d51fab0fad3a50b624efc9f77e256048"
-    },
-    {
-      "path": "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml",
-      "normalized_lf_utf8_sha256": "3604a9fe0089516e3fd1e5db518348b2b0d93c76241c35c87199c2cebb275859"
-    }
-  ],
-  "logical_generation": {
-    "driver": "prepare_mapped_qppm",
-    "inlined_calls": 177,
-    "visited_ast_nodes": 1977,
-    "toffoli_form": "Jones four-T scoped helper, explicit YPlus/reset and private M outcomes; mathematical primitive proved, OCaml rewrite/relocation not kernel-certified",
-    "command": "prepare_mapped_qppm FormalRV/Audit/Pinnacle/Pinnacle.prog --jones -o FormalRV/Audit/Pinnacle/Pinnacle.qppm",
-    "workspace_boundary": "Source reserved Jones slot is not reused by helper; no exact paper workspace claim.",
-    "scope_admission": "Direct/transitive ambient scalar captures are refused before alpha-renaming, including retained affine calls. The installed corrected source passes scope admission with 177 calls and 1977 nodes.",
-    "mapped_product_layout": "Existing pnProduct map presents local address [0,k) and products [k,k+2^k) to unchanged shared helpers; actual reverse-layout banks and classical release records are preserved. Focused source-event regressions pass; no new Lean pass certificate or full-program proof is claimed.",
-    "elapsed_seconds": 2.4344552
-  },
-  "full_qec_stage": null,
-  "system_stage": null,
-  "resource_vm_verdict": null,
-  "diagnostic_qec": {
-    "path": "compiler/_scratch/audit-continuation-20261017/PinnacleMappedProductsNative254.qec",
-    "source_qppm_sha256": "ae2a8cace3dafcbd8ee5ac50830cb2406b49a14686ad2f38b50ced36dd935a55",
-    "bytes": 55347652,
-    "sha256": "0d98023a47c10ef8a94d9fce2bc9d6da8e3cbdc253eab7eb25ee93bb48e3cdb0",
-    "md5": "f5e23b4e245ae0eec5d5f23a2e16bf45",
-    "elapsed_seconds": 232.6381575,
-    "exit_code": 0,
-    "scope": "Complete corrected source, single-family GB254 diagnostic; built-in parser readback and unchanged source/catalog checks pass. Not installed as full paper QEC; banked architecture, 668 layout obligations, System and VM remain open."
+  "Pinnacle.qppm": {
+   "joined_utf8_sha256": "14af659273fe33a5a336c332ade7331090b25a52bcb750c92559873f65a76c0c",
+   "joined_utf8_bytes": 3801232
   }
+ },
+ "shared_lookup": {
+  "path": "FormalRV/Arithmetic/PowerProductLookup/powerproduct.prog",
+  "normalized_lf_utf8_sha256": "48a9e8f1ded461121fcd1dcd1ab11d7cab5501d52cd6c226878ce0a118173bba",
+  "normalized_lf_utf8_bytes": 11270
+ },
+ "mapping_implementation": [
+  {
+   "path": "compiler/lib/prog_to_qppm/map_inline.ml",
+   "normalized_lf_utf8_sha256": "4f5d8573753394a9e65bdc179cebd6648e8bc25cae04a280188956a46ee34ee6"
+  },
+  {
+   "path": "compiler/lib/prog_to_qppm/jones_toffoli.ml",
+   "normalized_lf_utf8_sha256": "1c9784cad5f6cfb668936ec5d0febc31d51fab0fad3a50b624efc9f77e256048"
+  },
+  {
+   "path": "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml",
+   "normalized_lf_utf8_sha256": "3604a9fe0089516e3fd1e5db518348b2b0d93c76241c35c87199c2cebb275859"
+  }
+ ],
+ "logical_generation": {
+  "driver": "prepare_mapped_qppm",
+  "inlined_calls": 177,
+  "visited_ast_nodes": 1977,
+  "toffoli_form": "Jones four-T scoped helper, explicit YPlus/reset and private M outcomes; mathematical primitive proved, OCaml rewrite/relocation not kernel-certified",
+  "command": "prepare_mapped_qppm FormalRV/Audit/Pinnacle/Pinnacle.prog --jones -o FormalRV/Audit/Pinnacle/Pinnacle.qppm",
+  "workspace_boundary": "Source reserved Jones slot is not reused by helper; no exact paper workspace claim.",
+  "scope_admission": "Direct/transitive ambient scalar captures are refused before alpha-renaming, including retained affine calls. The installed corrected source passes scope admission with 177 calls and 1977 nodes.",
+  "mapped_product_layout": "Existing pnProduct map presents local address [0,k) and products [k,k+2^k) to unchanged shared helpers; actual reverse-layout banks and classical release records are preserved. Focused source-event regressions pass; no new Lean pass certificate or full-program proof is claimed.",
+  "elapsed_seconds": 2.886
+ },
+ "full_qec_stage": null,
+ "system_stage": null,
+ "resource_vm_verdict": null,
+ "diagnostic_qec": {
+  "path": "compiler/_scratch/audit-continuation-20261017/PinnacleMappedProductsNative254.qec",
+  "source_qppm_sha256": "ae2a8cace3dafcbd8ee5ac50830cb2406b49a14686ad2f38b50ced36dd935a55",
+  "bytes": 55347652,
+  "sha256": "0d98023a47c10ef8a94d9fce2bc9d6da8e3cbdc253eab7eb25ee93bb48e3cdb0",
+  "md5": "f5e23b4e245ae0eec5d5f23a2e16bf45",
+  "elapsed_seconds": 232.6381575,
+  "exit_code": 0,
+  "scope": "Complete corrected source, single-family GB254 diagnostic; built-in parser readback and unchanged source/catalog checks pass. Not installed as full paper QEC; banked architecture, 668 layout obligations, System and VM remain open."
+ }
 }

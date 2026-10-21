@@ -10,7 +10,7 @@ import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFTRequires
 `artifact_meets_spec_e2e` composes:
 
 * the pins: the artifact is the pass chain's compilation of the source (`ArtifactIsTheCompilation`);
-* the pass chain's endpoint under the certified Clifford+T policy, with `S-CCX`
+* the pass chain's endpoint under the certified Clifford+T policy, with `S-CCX` and `S-CCX-OPEN`
   (`ground_endpoint_ct_with`);
 * admission at every parameter point, from the gadget contracts (`Admission.libK`,
   `Admission.main_admitted`), in place of the per-point computation `admitLB`;
@@ -129,11 +129,11 @@ theorem artifact_meets_spec_e2e
   -- the pins and the endpoint
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hgs := gadgets_are_the_compilation
-  rw [compileGadgetsW_raw false .plain] at hgs
+  rw [compileGadgetsW_raw false .plainOpen] at hgs
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hgs
-  have hlib : LibCompiledW false .plain cxSourceGadgets L :=
-    libCompiledW_raw false .plain cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
-  have hE := CliffordT.ground_endpoint_ct_with false .plain cxSourceGadgets L aenv (v "dim") D Bmax Rmax ab mb ma env
+  have hlib : LibCompiledW false .plainOpen cxSourceGadgets L :=
+    libCompiledW_raw false .plainOpen cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
+  have hE := CliffordT.ground_endpoint_ct_with false .plainOpen cxSourceGadgets L aenv (v "dim") D Bmax Rmax ab mb ma env
     cxSourceProgram T0 (gadgetsOK_of_b source_gadgets_ok) hlib hT0 source_shift_free.1 hD hA hR
     hM _ hadm
   -- the source row

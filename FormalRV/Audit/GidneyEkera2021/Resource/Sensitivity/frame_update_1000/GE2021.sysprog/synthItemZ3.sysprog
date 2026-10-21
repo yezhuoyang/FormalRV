@@ -1,0 +1,3 @@
+gadget synthItemZ3[data: 729*ctrl + 729, ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1000 ns:
+  @0 ns  pauli_frame_update  Z data[729*rv_database + 729*w0:729*rv_database + 729*w0 + 26]
+

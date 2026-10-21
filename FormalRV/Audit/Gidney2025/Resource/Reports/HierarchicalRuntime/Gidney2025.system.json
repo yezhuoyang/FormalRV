@@ -1,0 +1,84 @@
+{
+ "schema": "formalrv-hierarchical-runtime-system-v1",
+ "paper": "gidney2025",
+ "layer": "system",
+ "status": "ESTABLISHED",
+ "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
+ "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
+ "source_revision": "b5ac34d5",
+ "binaries_built_from": "the working tree at b5ac34d5 (compiler/ and ftq_vm/ as committed there), built with dune in compiler/_build_gfirst_20261020; a clean git archive of b5ac34d5 built at C:/t/gfirst reproduces the cold .qec and the listing byte for byte",
+ "vm_source_sha1": "b2e1ff915703520be5d837d201e95dbc054bffa4",
+ "recipe": {
+  "qec": "the cold-storage QEC program Strict_q1054k_shares/Gidney2025.qec (md5 44ca6eba), lowered from the .qppm compiled with S-ACCX-OPEN (b5ac34d5) by the recipe of Counterfactual_q1054k_guard_windows",
+  "system": "qec_sys_staged Strict_q1054k_shares/Gidney2025.qec --machine Strict_q1054k_shares/local_q1054k.machine --maintenance background --point Instance/rsa2048.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,actual-services,layered-rounds,pack-loops,late-items,min-arms,presence-split,dyadic-clocks,fan-ladders,derive-decoders,reserve-maintenance,local-rounds,peel-first,program-room,stream-decodes,prompt-releases,frame-order,heavy-route,cell-decode,late-prep,wide-loops,guard-windows,derive-contracts,maintenance-routing=8000,maintenance-classical=20000 (FORMALRV_HEAP_BUDGET_MB=1600)",
+  "vm": "resource_vm Gidney2025.sysprog (the audit root) --json --validate-resources --require-specs --provenance --machine Strict_q1054k_shares/local_q1054k.machine --inputs Instance/rsa2048.inputs (OCAMLRUNPARAM=s=8M,o=60, FORMALRV_VM_STRUCTURE_LIMIT=4000000000, FORMALRV_VM_ABSTRACT_TABLE_ARGS=1)"
+ },
+ "assumptions": [
+  {
+   "name": "maintenance_routing_share",
+   "source": "OURS",
+   "text": "Each maintained block schedules its background rounds within 8,000 qubits/us of routing (maintenance-routing=8000): seven yoked cold-storage blocks reserve at most 7 x (inner + outer) = 92,400 of the machine's 121,680. Gidney et al. state no routing for cold storage."
+  },
+  {
+   "name": "maintenance_classical_share",
+   "source": "OURS",
+   "text": "Each maintained block schedules its background rounds within 20,000 bits/us of classical data (maintenance-classical=20000), which binds only in the compile pass whose yoked inner rounds are unrouted."
+  },
+  {
+   "name": "rounds_inside_a_patch_unrouted",
+   "source": "owner decision 2026-10-04",
+   "text": "local-rounds, read per round helper: the yoked inner phase (its checks faces of 11 x 11 patches) is local; its outer phase is routed. L2b did not prove that gQftStage__Cold names one block in its call of the inner helper, so the listing keeps the inner rounds routed (within the share)."
+  }
+ ],
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/local_q1054k.machine",
+   "md5": "a6b6c4b24e3e9ddfad4e97209297d362"
+  },
+  {
+   "path": "FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs",
+   "md5": "93f5c785d4855f9e91f16c7be37bebf7"
+  }
+ ],
+ "qec_md5": "44ca6eba4b6d1b85f043d3ffbaa98050",
+ "listing_md5": "c0ff6d637d55c6d8c7f6fd541c38aa7a",
+ "vm_report": "FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/vm_strict.json",
+ "listing_installed": "FormalRV/Audit/Gidney2025/Gidney2025.sysprog",
+ "written_specification": {
+  "program_runtime_ns": "606236849758682",
+  "program_qubits": 288807644,
+  "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line. Its qubits field is the compositional bound over called instances, above the machine; the VM's peak below is checked against the machine's 1,054,000.",
+  "machine_inputs": [
+   "spec inputs.maintenance@YokedSurface2D_d11_w16_ws: resource { blocks: 7 total }",
+   "spec inputs.maintenance@YokedSurface2D_d11_w16_ws.outer: resource { blocks: 7 total, period: 94768300 ns }",
+   "spec inputs.maintenance@Surface: resource { blocks: 415 total, logical_ancilla: 1 total }"
+  ]
+ },
+ "vm": {
+  "status": "RESOURCE_VALIDATED",
+  "mode": "resource-only-upper-bound",
+  "require_specs": true,
+  "runtime_upper_bound_ns": 606236849758682,
+  "peak_qubits_upper_bound": 1053667,
+  "cpu_seconds": 3834.906,
+  "listing_md5": "c0ff6d637d55c6d8c7f6fd541c38aa7a",
+  "inputs_md5": "93f5c785d4855f9e91f16c7be37bebf7",
+  "service_reservations": {
+   "max_parallel_gates": 287889,
+   "factories": 6,
+   "decoders": 1486,
+   "classical_data_bandwidth": 821354,
+   "qubit_routing_bandwidth": 121200,
+   "ancilla_bandwidth": 1188292
+  }
+ },
+ "result": {
+  "runtime_ns": "606236849758682",
+  "hours": 168.39912493296723,
+  "days": 7.016630205540301
+ },
+ "compile": "exit 0, 2.3 GB, 773 s",
+ "vm_run": "exit 0, 5.6 GB, 3,926 s",
+ "comparison_with_record": "The point before (2026-10-19), on the cold .qec c537e62f lowered from the .qppm without S-ACCX-OPEN, was 609,553,334,398,122 ns (7.055 d), with the same peak and service reservations; with S-ACCX-OPEN gidneyFirst takes one |AutoCCZ> state where it took one |CCZ> state and Clifford corrections by merges (its contract 705,818 -> 429,430 ns). The listing of record (6.65 d, Counterfactual_q1054k_guard_windows) was judged in the VM mode --memory-tails, which strict mode refuses, with authored placeholder contracts and FORMALRV_VM_ACTUAL_SERVICES; it reserves no routing for the seven yoked blocks' background rounds. With routing 1,000 per block instead of 8,000 the derived listing is 958,803,406,049,497 ns (11.10 d), also validated strictly.",
+ "failures": []
+}

@@ -165,8 +165,13 @@ type facts =
    window is the rounds times that helper's span: its calls on one block act on the same qubits,
    so they run one after another.  It charges
    no classical transfer (the measurements sent the bits) and holds its decoders over
-   [start - window, end] in the VM; here over its own span.  Record and readout decodes stay batch. *)
+   [start - window, end] in the VM: the scheduler reserves them from the window's start
+   (`fits_lead`), and with `derive-contracts` a window that opens before its statement is charged
+   what the statements before it still hold (`holds`, F82).  Record and readout decodes stay batch. *)
 let stream_decodes = ref false
+(* the streamed decodes placed, and the longest window among them (F82, `loop_at`) *)
+let streamed_placed = ref 0
+let longest_window = ref 0
 
 let shortest_round (ctx : ctx) : int option =
   Hashtbl.fold (fun name span acc ->
@@ -236,6 +241,8 @@ let facts (ctx : ctx) (o : op) : facts =
           | _ -> None in
       (match streamed with
       | Some (rounds, b, window, dur, k) ->
+          incr streamed_placed;
+          longest_window := max !longest_window window;
           d.(2) <- k;
           { kind = S.DecodeSyndromeStreamed (Lit rounds, Lit b, Lit window); dur = Lit dur; demand = Some d; live = Lit 0 }
       | None ->
@@ -547,6 +554,16 @@ let last_over : (int * int * string) option ref = ref None
    routed round over time; an unrouted one packs its measurements and gates densely, and the VM
    admits a call only when the callee's profile is within its contract.  Set by `unit_`. *)
 let round_contract : int array option ref = ref None
+(* Options `maintenance-routing=K` and `maintenance-classical=K` (with background maintenance; set
+   by Sysc): each round helper of a maintained code is scheduled, and C6 re-checks it, within K
+   qubits/us of routing (K bits/us of classical data) as well as the machine.  The VM charges every
+   maintained block its contracts' services for the whole run, so B blocks hold at most B * K.
+   Without them a background round is scheduled against the whole machine, and B blocks need B
+   times its peak: Gidney2025's seven yoked blocks under `derive-contracts` needed 1,260,140 of the
+   machine's 121,680 qubits/us of routing, and with their inner rounds unrouted their checks'
+   measurements at once 7 x 59,080 bits/us of classical data.  The helper's printed contract and
+   the body the VM measures are the capped schedule. *)
+let background_caps : (string, int array) Hashtbl.t = Hashtbl.create 8
 (* What P6 plans with ([margin]: less the planning margin `headroom` as well) *)
 let capacity_with ~(margin : bool) (m : M.t) : int array =
   let c =
@@ -729,8 +746,11 @@ let printed_windows : (string, int * idx list) Hashtbl.t = Hashtbl.create 16
 let has_service (d : int array) : bool =
   let r = ref false in
   for i = 0 to 5 do if d.(i) > 0 then r := true done; !r
+(* the largest printed decoders raised since the last segment was placed (F82, `holds`) *)
+let stmt_decoders = ref 0
 let raise_printed (d : int array) =
   if !derive_contracts then begin
+    stmt_decoders := max !stmt_decoders d.(2);
     Array.iteri (fun i x -> unit_printed.(i) <- max unit_printed.(i) x) d;
     if has_service d then busy_flag := true
   end
@@ -1320,6 +1340,69 @@ let item_lead (it : item) : int = match it with
   | SCall _ -> 0
   | SLoop lp -> lp.llead
 
+(* `stream-decodes` with `derive-contracts` (QEC_TO_SYS_PASSES.md F82).  A streamed decode holds
+   its decoders from its window's start, before the item that issues it (`fits_lead`), and the VM
+   charges every hold at once; a unit's printed peaks are otherwise the largest of its statements',
+   each scheduled apart, so a window that opens before its statement missed what the statements
+   before it still hold (GE2021's `cPrepMasked`: 2,087 cell decodes whose windows open over the
+   batch decode before them, printed 2,088 decoders where the VM measures 2,089).  [holds]: the
+   printed decoders of what is placed, over [h_from, h_to) of the unit's time, latest first. *)
+type hold = { h_from : idx; h_to : idx; h_dec : int }
+let holds : hold list ref = ref []
+let tracks_holds () = !stream_decodes && !derive_contracts
+
+(* The holds in [l] placed after [before] (a suffix of [l]). *)
+let holds_since (before : hold list) (l : hold list) : hold list =
+  let rec go acc l = if l == before then List.rev acc else match l with
+    | h :: rest -> go (h :: acc) rest
+    | [] -> List.rev acc in
+  go [] l
+
+let f82_trace = lazy (Sys.getenv_opt "SYSC_F82_TRACE" = Some "1")
+
+(* [e] <= [by] on the naturals, or at every instance of [env] (the unit's instance box) *)
+let at_most ~(env : Sysc_box.env) (e : idx) (by : idx) : bool =
+  Sysc_lin.provable_ge (Sysc_lin.fsub (Sysc_lin.form_of by) (Sysc_lin.form_of e))
+  || Sysc_box.upper env (fold (Sub (e, by))) = Some 0
+
+(* [e] - [at] when it is a literal *)
+let offset_from (at : idx) : idx -> int option =
+  let fa = Sysc_lin.form_of at in
+  fun e -> match Sysc_lin.fsub (Sysc_lin.form_of e) fa with [], c -> Some c | _ -> None
+
+(* The holds that may overlap the window [at - lead, at), as offsets from [at] within it: a hold
+   that ends by the window's start (`at_most`) is passed over; one whose ends are not a literal
+   offset from [at] is taken over the whole window. *)
+let window_holds ~(env : Sysc_box.env) (at : idx) (lead : int) (hs : hold list) : (int * int * int) list =
+  if lead <= 0 || hs = [] then [] else
+  let offset = offset_from at in
+  List.filter_map (fun h ->
+    if h.h_dec = 0 || at_most ~env (fold (Add (h.h_to, Lit lead))) at then None
+    else
+      let a = match offset h.h_from with Some c -> max c (- lead) | None -> - lead
+      and b = match offset h.h_to with Some c -> min c 0 | None -> 0 in
+      if b <= a then None else begin
+        if Lazy.force f82_trace then
+          Printf.eprintf "[f82]   hold of %d decoders over [%s, %s) from the window's end (lead %d)\n%!" h.h_dec
+            (match offset h.h_from with Some c -> string_of_int c | None -> "?")
+            (match offset h.h_to with Some c -> string_of_int c | None -> "? " ^ pp (fold h.h_to)) lead;
+        Some (a, b, h.h_dec)
+      end) hs
+
+(* The largest sum of the intervals' decoders at one instant (half-open: an end sorts first). *)
+let peak_of (xs : (int * int * int) list) : int =
+  let ev = List.concat_map (fun (a, b, d) -> [ (a, d); (b, - d) ]) xs in
+  snd (List.fold_left (fun (c, m) (_, d) -> let c = c + d in (c, max m c)) (0, 0) (List.sort compare ev))
+
+(* The decoders [hs] hold at once, as offsets from [at]; a hold whose ends are not literal offsets
+   is taken as overlapping every other. *)
+let holds_peak (at : idx) (hs : hold list) : int =
+  let offset = offset_from at in
+  let fixed, loose = List.partition_map (fun h -> match offset h.h_from, offset h.h_to with
+    | Some a, Some b -> Left (a, b, h.h_dec)
+    | _ -> Right h.h_dec) hs in
+  peak_of fixed + List.fold_left ( + ) 0 loose
+
 (* A packed guard and the read of its selector.  P2 writes, before a guard, the classical read
    that decides it (`Frame (bs, [])`: one frame update's time, no qubit).  The read writes no
    cell, so no access orders the guard after it.  First array, at a packed guard's position:
@@ -1520,10 +1603,10 @@ let private_bound ctx (name : string) (args : idx list) : int option =
 let printed_unless (dead : bool) (f : unit -> 'a) : 'a =
   if not (dead && !derive_contracts) then f () else begin
     let p = Array.copy unit_printed and fb = !unit_fallback
-    and pt = !unit_patch_peak and flag = !busy_flag in
+    and pt = !unit_patch_peak and flag = !busy_flag and hs = !holds and sd = !stmt_decoders in
     let r = f () in
     Array.blit p 0 unit_printed 0 (Array.length p);
-    unit_fallback := fb; unit_patch_peak := pt; busy_flag := flag;
+    unit_fallback := fb; unit_patch_peak := pt; busy_flag := flag; holds := hs; stmt_decoders := sd;
     r
   end
 
@@ -3183,7 +3266,28 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         (* the segment as placed, every call and packed loop at its printed peaks (C1.4) *)
         let pd (it, _, dur, _, d, _) = if dur = 0 then d else item_printed it d in
         let item_flag = !busy_flag in
-        raise_printed (trip_peaks (List.rev_map (fun ((_, t, dur, _, _, dl) as x) -> (t, dur, pd x, dl)) !infos));
+        let sweep = if not (tracks_holds ()) then
+            List.rev_map (fun ((_, t, dur, _, _, dl) as x) -> (t, dur, pd x, dl)) !infos
+          else begin
+            (* F82: each item's decoders from its window's start, and the holds placed before the
+               segment under the windows that open before it *)
+            let windowed = List.concat_map (fun ((it, t, dur, _, _, dl) as x) ->
+                let d = pd x in
+                let l = if d.(2) > 0 then item_lead it else 0 in
+                if l = 0 then [ (t, dur, d, dl) ]
+                else let dec, rest = decoder_part d in [ (t - l, dur + l, dec, 0); (t, dur, rest, dl) ]) !infos in
+            let lead = List.fold_left (fun m ((it, t, _, _, _, _) as x) ->
+                if (pd x).(2) > 0 then max m (item_lead it - t) else m) 0 !infos in
+            let earlier = window_holds ~env:(loop_env ()) !base lead !holds in
+            if earlier <> [] && Lazy.force f82_trace then
+              Printf.eprintf "[f82] %s: a segment's windows open %d ns before it over %d holds\n%!"
+                !current_unit lead (List.length earlier);
+            List.map (fun (a, b, n) -> let d = M.zero_services () in d.(2) <- n; (a, b - a, d, 0)) earlier @ windowed
+          end in
+        let printed_sweep = trip_peaks sweep in
+        raise_printed printed_sweep;
+        (* the reserved peaks stay at least the printed ones (a caller reserves a callee's) *)
+        if tracks_holds () then unit_peaks.(2) <- max unit_peaks.(2) printed_sweep.(2);
         (* a top-level segment is logged below; a nested one marks its enclosing item *)
         if !win_depth = 1 then busy_flag := item_flag;
         let patch0 = !patch in
@@ -3259,12 +3363,24 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
           gwin_log := (window_accesses ctx it, fold (Add (!base, Lit t)), fold (Add (!base, Lit e))) :: !gwin_log;
         { p_item = it; p_t = t; p_dur = dur; p_end = e; p_d = d; p_dl = dl }) !infos :: !segments;
       out := List.rev_append placed !out;
+      if tracks_holds () then
+        List.iter (fun (it, t, dur, _, d, _) ->
+          let p = (if dur = 0 then d else item_printed it d).(2) in
+          if dur > 0 && p > 0 then begin
+            let l = item_lead it in
+            let from = if t >= l then fold (Add (!base, Lit (t - l))) else fold (Sub (!base, Lit (l - t))) in
+            holds := { h_from = from; h_to = fold (Add (!base, Lit (t + dur))); h_dec = p } :: !holds
+          end) !infos;
       base := fold (Add (!base, Lit !finish))
-    end in
+    end;
+    stmt_decoders := 0 in
   let barrier ?(what = "") (prog, span) =
+    let own = !stmt_decoders in
     flush (); incr barriers; out := prog :: !out;
     let start = !base in
     base := clean (Add (!base, span_bound span));
+    (* F82: the statement's decoders over its span (a loop records its own, `loop_at`) *)
+    if tracks_holds () && own > 0 then holds := { h_from = start; h_to = !base; h_dec = own } :: !holds;
     if !derive_contracts && !win_depth = 1 then begin
       (match lit start, !first_block with
        | Some b, None -> first_block := Some b
@@ -3447,7 +3563,8 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     end in
   (* A loop scheduled from `at`: its listing, its total span, and the live count its body
      leaves (relative to its entry). *)
-  let loop_at (at : idx) v lo hi body : string * S.prog * idx * int option =
+  let loop_at_body ~(before : hold list) ~(trips : int option ref) ~(trip_span : idx option ref)
+      (at : idx) v lo hi body : string * S.prog * idx * int option =
     (* in a unit with facts, the body also knows its binder's range: lo <= v < hi *)
     (* a presence loop (`for v < 1 - (1 - x)`) runs its body only when x >= 1; when x is
        itself `1 - y`, only when y = 0 *)
@@ -3468,12 +3585,30 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) at body) in
     (* k trips of the segment in flight (the body was one segment, [s] its span) *)
     let loop_trips k (seg : placed list) (s : int) =
-      if !derive_contracts then
-        printed_trips ~count:(Sub (hi, lo)) k (printed_trip seg s) (seg_patch_peak seg) in
+      if !derive_contracts then begin
+        let d = printed_trip seg s in
+        printed_trips ~count:(Sub (hi, lo)) k d (seg_patch_peak seg);
+        if tracks_holds () then begin
+          (* F82: k trips at once, and what was placed before the loop under their windows *)
+          let k = match Sysc_box.upper (loop_env ()) (fold (Sub (hi, lo))) with Some c -> min k c | None -> k in
+          trips := Some (k * d.(2));
+          let prior = peak_of (window_holds ~env:(loop_env ()) at (seg_lead seg) before) in
+          if prior > 0 && Lazy.force f82_trace then
+            Printf.eprintf "[f82] %s: loop %s, %d trips of %d decoders, %d held before it under its windows\n%!"
+              !current_unit v k d.(2) prior;
+          if prior > 0 then begin
+            let x = M.zero_services () in
+            x.(2) <- k * d.(2) + prior;
+            raise_printed x;
+            unit_peaks.(2) <- max unit_peaks.(2) x.(2)
+          end
+        end
+      end in
     let body_pipelined = !pipelined_inside and body_plain = !pipelined_plain in
     pipelined_inside := body_pipelined @ saved_pipelined;
     pipelined_plain := body_plain @ saved_plain;
     let span = relative_span finish at in
+    trip_span := Some (span_bound span);
     let clocked = !trip_clocks && List.mem v (expr_vars (span_bound span))
                   && clockable v (span_bound span)
                   && not (List.mem v (expr_vars lo @ expr_vars hi))
@@ -3660,6 +3795,44 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         | _ ->
         let period = Lazy.force period_l in
         ("loop " ^ v, S.ForRange (v, lo, hi, period, b), fold (Mul (count_bound lo hi, period)), live_after) in
+  (* F82: the loop's holds are its trips' (`loop_trips`: k at once), else its body's; a serial loop
+     whose trips issue streamed decodes opens each trip's windows over the trip before *)
+  let loop_at (at : idx) v lo hi body : string * S.prog * idx * int option =
+    if not (tracks_holds ()) then loop_at_body ~before:[] ~trips:(ref None) ~trip_span:(ref None) at v lo hi body
+    else begin
+      let before = !holds and trips = ref None and trip_span = ref None and streamed0 = !streamed_placed in
+      let (_, _, total, _) as r = loop_at_body ~before ~trips ~trip_span at v lo hi body in
+      let body = holds_since before !holds in
+      let own = match !trips with Some n -> n | None -> holds_peak at body in
+      (match !trips, !trip_span with
+       | None, Some span when !streamed_placed > streamed0 && not (Sysc_ir.at_most_one lo hi) ->
+           (* the trips run one after another, trip v from [at] to [at + span]: the next trip's
+              windows that open before it (the body's holds that may start before [at]) overlap
+              what this trip may still hold in its last [lead] ns *)
+           let env = (match Sysc_box.eval (loop_env ()) lo, Sysc_box.eval (loop_env ()) hi with
+             | (l, _), (_, h) -> (v, (l, Option.map (fun x -> max l (x - 1)) h)) :: loop_env ()) in
+           let opening = List.filter (fun h -> not (at_most ~env at h.h_from)) body in
+           if opening <> [] then begin
+             let lead = List.fold_left (fun m h -> match offset_from at h.h_from with
+                 | Some c -> max m (- c) | None -> max m !longest_window) 0 opening in
+             (* this trip's holds under the next trip's windows, and those windows *)
+             let tail = window_holds ~env (fold (Add (at, span))) lead body in
+             let two = peak_of (tail @ window_holds ~env at lead opening) in
+             if Lazy.force f82_trace then
+               Printf.eprintf "[f82] %s: serial loop %s, one trip %d decoders; a trip's windows (%d ns) over the trip \
+                               before: %d (%d of its holds)\n%!" !current_unit v own lead two (List.length tail);
+             if two > 0 then begin
+               let x = M.zero_services () in
+               x.(2) <- two;
+               raise_printed x;
+               unit_peaks.(2) <- max unit_peaks.(2) x.(2)
+             end
+           end
+       | _ -> ());
+      holds := { h_from = at; h_to = fold (Add (at, total)); h_dec = own } :: before;
+      stmt_decoders := 0;
+      r
+    end in
   (* `pack-loops`: the loop as a segment item, when its trips are a literal count and its
      footprint, span, services and private ancillas are all known (see `pack_loops`).  The
      body is scheduled once from a fresh symbolic base; a loop that cannot be packed is
@@ -3685,6 +3858,9 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let saved_printed = Array.copy unit_printed and saved_fallback = !unit_fallback in
         let saved_flag = !busy_flag in
         let saved_patch = !unit_patch_peak in
+        (* F82: the item's windows are charged by the segment that places it (`llead`) *)
+        let saved_holds = !holds and saved_stmt = !stmt_decoders in
+        holds := []; stmt_decoders := 0;
         Array.fill unit_peaks 0 n 0; Array.fill unit_symbolic 0 n false;
         Array.fill unit_printed 0 n 0; unit_patch_peak := Some 0;
         unit_live_peak := Some 0; barrier_calls := 0;
@@ -3721,6 +3897,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         unit_patch_peak := saved_patch;
         Array.blit saved_peaks 0 unit_peaks 0 n; Array.blit saved_sym 0 unit_symbolic 0 n;
         Array.blit saved_printed 0 unit_printed 0 n;
+        holds := saved_holds; stmt_decoders := saved_stmt;
         unit_fallback := saved_fallback; busy_flag := saved_flag;
         unit_live_peak := saved_live_peak; barrier_calls := saved_calls + calls;
         match result, live_peak with
@@ -3885,14 +4062,19 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
               if j = 1 then [ Sysc_lin.fadd fx ([], -1); Sysc_lin.fneg f1x ]
               else if j = 0 then [ Sysc_lin.fneg fx; Sysc_lin.fadd f1x ([], -1) ] else []
           | _ -> [] in
+        (* F82: each arm sees the holds before the entry; afterwards the arms' together *)
+        let entry_holds = !holds and arm_holds = ref [] in
         let arms = List.map (fun (j, b) ->
+          holds := entry_holds;
           let run () = prof "case arm" (fun () ->
               printed_unless (!derive_contracts && not (Sysc_box.selects (loop_env ()) sel j))
                 (fun () -> nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) entry b)) in
           let body, finish, _ = match arm_facts j with
             | [] -> run ()
             | fs -> with_more_facts ~frames:false fs run in
+          arm_holds := holds_since entry_holds !holds @ !arm_holds;
           (j, body, prof "case arm span" (fun () -> span_bound (relative_span finish entry)))) alts in
+        holds := !arm_holds @ entry_holds;
         let rank = List.exists (fun r -> List.mem r (expr_vars sel)) !exact_ranks in
         let span = match rank, arms with
           | true, [ (1, _, s1); (0, _, s0) ] | true, [ (0, _, s0); (1, _, s1) ] ->
@@ -3982,6 +4164,11 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   round_contract := (match !Sysc_expand.local_rounds_code with
     | Some code when Sysc_expand.patch_local_helper code u.uname -> !unit_contract
     | _ -> None);
+  (match Hashtbl.find_opt background_caps u.uname with
+   | None -> ()
+   | Some cap -> round_contract := Some (match !round_contract with
+       | None -> cap
+       | Some k -> Array.mapi (fun i x -> if i < Array.length cap then min x cap.(i) else x) k));
   cap_share := (match Hashtbl.find_opt Sysc_alloc.recursions u.uname with
     | Some r when !recursion_share -> max 1 r.Sysc_alloc.children | _ -> 1);
   Fun.protect ~finally:(fun () -> cap_share := 1) @@ fun () ->
@@ -4020,6 +4207,7 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   unit_live_peak := Some 0; live_offset := 0; unit_peak_exact := true;
   Array.fill unit_printed 0 (Array.length unit_printed) 0;
   unit_fallback := [];
+  holds := []; stmt_decoders := 0;
   unit_patch_peak := Some 0; patch_offset := 0;
   busy_flag := false; busy_log := []; first_block := None;
   exact_ranks := (match Hashtbl.find_opt Sysc_alloc.recursions u.uname with
@@ -4107,10 +4295,12 @@ let reset () =
   recursion_share := false;
   cap_share := 1;
   patch_maintenance := None;
+  patch_measure := None;
   background_reserve := None;
   headroom := M.zero_services ();
   last_over := None;
   round_contract := None;
+  Hashtbl.reset background_caps;
   live_profile := IM.empty;
   live_events := [];
   late_items := false;
@@ -4133,6 +4323,7 @@ let reset () =
   Hashtbl.reset printed_services;
   Array.fill unit_printed 0 (Array.length unit_printed) 0;
   unit_fallback := [];
+  holds := []; stmt_decoders := 0; streamed_placed := 0; longest_window := 0;
   Hashtbl.reset printed_fallbacks;
   box_env := [];
   busy_flag := false;

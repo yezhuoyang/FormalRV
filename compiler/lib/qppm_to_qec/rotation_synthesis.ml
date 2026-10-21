@@ -85,6 +85,24 @@ let word (e : int) (neg : bool) : int array =
   else if e <= 3 then [| 2 * e + (if neg then 1 else 0) |]
   else Option.value ~default:[||] (Clifford_t_words.cert e neg)
 
+(** The |T> states the word of depth [e] requests: its pi/8 items, code mod 8 in {6,7}. *)
+let t_items (e : int) (neg : bool) : int =
+  Array.fold_left (fun n c -> if (c mod 8) / 2 = 3 then n + 1 else n) 0 (word e neg)
+
+(** A point's declared `tSynth` against the words a listing walks (QEC_TO_SYS_PASSES.md F83): a
+    rotation of depth [e] walks [word e] whatever `tSynth[e]` declares, so every entry must be its
+    word's |T> states (both signs hold the same; past [max_depth] the word is empty).  [None], or
+    the first depth that differs with its declared and its word's count. *)
+let declared_t_mismatch (declared : int array) : (int * int * int) option =
+  let rec go e =
+    if e >= Array.length declared then None
+    else
+      let w = t_items e false in
+      if t_items e true <> w then
+        unsupported "the two words of depth %d hold different pi/8 items" e;
+      if declared.(e) <> w then Some (e, declared.(e), w) else go (e + 1) in
+  go 0
+
 (** Every code a word of this sign can hold. *)
 let codes (neg : bool) : int list =
   List.sort_uniq compare (List.concat_map (fun e -> Array.to_list (word e neg)) (List.init max_depth (fun e -> e + 1)))

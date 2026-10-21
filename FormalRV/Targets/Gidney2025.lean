@@ -52,6 +52,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopWordMass
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointMaskedState
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopQftKernel
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopAssumption2Faithful
+import FormalRV.Audit.Gidney2025.Resource.Runtime.HierarchicalRuntime
 
 /-!
 # Build target `FormalRV.Targets.Gidney2025`

@@ -35,7 +35,7 @@ def quietGadgets : List String :=
   (g25Artifact.gadgets.map (·.name)).filter (fun n ↦ n != "gGradientPrep")
 
 /-- The record-conditioned rows (`given`). -/
-def g25GivenNames : List String := ["gLoop3Step", "gLoop3", "mxDescending", "gidneyModAddBackRec", "gQftStage", "gQftMeasure"]
+def g25GivenNames : List String := ["gQftStage", "gQftMeasure", "gLoop3Step", "gLoop3", "mxDescending", "gidneyModAddBackRec"]
 
 /-- The gadgets with no source spec (`ensures unspecified within …`): no row in the list. -/
 def g25Bare : List String := ["gidneyAddMeasured", "addConstMeasured"]

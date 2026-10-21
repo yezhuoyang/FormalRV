@@ -1,5 +1,5 @@
-gadget gLoop3Step[LogicData: 422, c: 101914800, ancilla: 102042351](modulus, j, k, tOff, rslot, qecParam12, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16_ws[7] Cold, Surface[84 + P*1643303 + 5540910] LogicalAncilla, Surface[415] Hot2):
-  requires 2 ≤ 21 ∧ 0 < 3 ∧ 2 ≤ modulus ∧ 2 ≤ j ∧ j < W3a ∧ k < W3b ∧ qecParam12 + 121 ≤ rslot ∧ 1280 ≤ 1556 ∧ 1625 ≤ 1625 ∧ 1631 ≤ 1631 ∧ 1695 ≤ dim ∧ 1695 ≤ qecParam12 ∧ qecParam12 + 121 ≤ recTop ∧ rslot < recTop ∧ recTop ≤ dim ∧ 1280 + 3*((j + 1)*3) ≤ 1487 ∧ 1487 + 3*((k + 1)*3) ≤ 1556 ∧ top ≤ rslot
+gadget gLoop3Step[LogicData: 422, c: 101914800, ancilla: 102042351](modulus, j, k, tOff, rslot, qecParam16, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16_ws[7] Cold, Surface[84 + P*1643303 + 5540910] LogicalAncilla, Surface[415] Hot2):
+  requires 2 ≤ 21 ∧ 0 < 3 ∧ 2 ≤ modulus ∧ 2 ≤ j ∧ j < W3a ∧ k < W3b ∧ qecParam16 + 121 ≤ rslot ∧ 1280 ≤ 1556 ∧ 1625 ≤ 1625 ∧ 1631 ≤ 1631 ∧ 1695 ≤ dim ∧ 1695 ≤ qecParam16 ∧ qecParam16 + 121 ≤ recTop ∧ rslot < recTop ∧ recTop ≤ dim ∧ 1280 + 3*((j + 1)*3) ≤ 1487 ∧ 1487 + 3*((k + 1)*3) ≤ 1556 ∧ top ≤ rslot
   cxCascade(3, 3, j*3*3 + 1281, 1, 1628, 0, 0, 0, 0, 0, Cold, LogicalAncilla, Hot2)
   cxCascade(3, 3, k*3*3 + 1488, 1, 1625, 0, 187506, 3, 187200, 375, Cold, LogicalAncilla, Hot2)
   powerProduct(6, 1625, 1631, 0, 375012, 6, 374400, 750, Cold, LogicalAncilla, Hot2)
@@ -32,17 +32,17 @@ gadget gLoop3Step[LogicData: 422, c: 101914800, ancilla: 102042351](modulus, j, 
           frame on c[qecSpecial93*125 + 82975,qecSpecial93*125 + 83000) X[Hot2[qecSpecial94*3 + 1556 - 1280][0]]
     for 0 <= rv_e3 < 1 - (1 - (1 - Tanf[qecSpecial93 + tOff]%4194304)):
       skip
-  gidneyModAddSub(21, qecParam12, 1556, 40248267, 1471, 40216800, 90875, Cold, LogicalAncilla, Hot2)
-  mxDescending(22, 1556, qecParam12 + 21, 0, 63278112, 2039, 63211200, 144025, Cold, LogicalAncilla, Hot2)
+  gidneyModAddSub(21, qecParam16, 1556, 40248267, 1471, 40216800, 90875, Cold, LogicalAncilla, Hot2)
+  mxDescending(22, 1556, qecParam16 + 21, 0, 63278112, 2039, 63211200, 144025, Cold, LogicalAncilla, Hot2)
   for 0 <= qecSpecial91 < 22:
-    when source c[qecSpecial91 + qecParam12 + 21]:
+    when source c[qecSpecial91 + qecParam16 + 21]:
       for 0 <= qecSpecial92 < 64:
         for 0 <= rv_g6 < Tanf[qecSpecial92 + tOff]/2^qecSpecial91%2:
           frame Z[Hot2[qecSpecial92 + 351][0]]
         for 0 <= rv_e6 < 1 - Tanf[qecSpecial92 + tOff]/2^qecSpecial91%2:
           skip
-  powerProductRelease(6, 1625, 1631, qecParam12 + 43, 0, 65685000, 2105, 65613600, 150075, Cold, LogicalAncilla, Hot2)
-  gidneyModAddBackRec(modulus, rslot - (qecParam12 + 100), qecParam12 + 100, 1556, 77685384, 2297, 77594400, 178725, Cold, LogicalAncilla, Hot2)
+  powerProductRelease(6, 1625, 1631, qecParam16 + 43, 0, 65685000, 2105, 65613600, 150075, Cold, LogicalAncilla, Hot2)
+  gidneyModAddBackRec(modulus, rslot - (qecParam16 + 100), qecParam16 + 100, 1556, 77685384, 2297, 77594400, 178725, Cold, LogicalAncilla, Hot2)
   cxCascade(3, 3, k*3*3 + 1488, 1, 1625, 0, 101667339, 2871, 101540400, 232525, Cold, LogicalAncilla, Hot2)
   cxCascade(3, 3, j*3*3 + 1281, 1, 1628, 0, 101854845, 2874, 101727600, 232900, Cold, LogicalAncilla, Hot2)
 

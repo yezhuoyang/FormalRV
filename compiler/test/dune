@@ -1237,6 +1237,13 @@
  (libraries formalrv_compile))
 
 (test
+ (name local_round_tiles)
+ (modules local_round_tiles)
+ (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))
+
+(test
  (name multicode_sys)
  (modules multicode_sys)
  (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)
@@ -1532,3 +1539,10 @@
  (name fan_literals)
  (modules fan_literals)
  (libraries formalrv_compile))
+
+(test
+ (name staged_refusal_report)
+ (modules staged_refusal_report)
+ (deps fixtures/idle_cadence/two_family_literal.qec)
+ (libraries unix formalrv_compile)
+ (action (run %{test} %{exe:../bin/qec_sys_staged.exe} fixtures/idle_cadence/two_family_literal.qec)))

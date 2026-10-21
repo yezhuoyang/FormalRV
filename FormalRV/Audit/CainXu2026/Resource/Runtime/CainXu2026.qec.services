@@ -1,0 +1,11 @@
+services CainXu2026.qec
+tick 1000000 ns
+service syndrome_round 1000000 ns
+service readout_round 1000000 ns
+service decode_reaction 1000000 ns
+service magic_state_production 240000000 ns
+assumption rounds source Library/2603.28627/source/main.tex:177 text Every merge and syndrome-extraction round of the LP codes takes one 1-ms stabilizer cycle.
+assumption readout source Library/2603.28627/source/main.tex:177 text A logical readout round takes one 1-ms cycle.
+assumption decode source OURS text A decode makes its outcome usable one 1-ms cycle after the rounds it reads; the paper states no decoding time.
+assumption magic source Library/2603.28627/source/main.tex:763,780 text A CCZ or T state is produced 240 ms after its production starts; productions are not limited in number at this layer.
+assumption system_limits source Library/2603.28627/source/main.tex:762-770,780 text P = 1160, batches, decoders and qubits are System assumptions.

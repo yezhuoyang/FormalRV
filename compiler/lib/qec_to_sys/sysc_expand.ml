@@ -895,30 +895,33 @@ let heavy_weight = 16
    (Sysc_listing.check_round) derive the same operand set from the helper's own name, code
    and requests, independently.  P2 is unchanged: the templates it chooses (and the route
    capacity that gates `layered-rounds`) are the same with the option on or off.
-   SCOPE: the rule holds only for a helper whose code is one planar patch (`planar_patch`
-   below, read from the code's declaration alone).  A code whose checks couple several
-   patches, or reach across its block, keeps every route with the option on. *)
+   SCOPE: the rule holds only for a helper whose checks each lie in one patch (`local_round`
+   below, read from the code's declaration and the helper's phase alone): the code is one
+   planar patch, or its block is tiled into equal planar patches and every check the helper
+   measures is a face of one of them (a yoked block's inner phase).  A helper with a check that
+   couples several patches, or reaches across its block (the yoked outer phase), keeps every
+   route with the option on. *)
 let local_rounds = ref false
 
-(* `local-rounds`: does the declaration of code [c] make one block a single planar patch with
-   nearest-neighbour checks?  Read from the declared `[[n,k,d]]` and `stab` rows only (every
-   phase's checks: a phased code qualifies only when all its checks do):
-     - n = w * w for an integer w >= 1: the block's data qubits on the w x w grid, qubit
-       r * w + c at row r, column c (the index convention of `Code.rotated_surface`);
+(* `local-rounds`: are [checks], on a block of [n] data qubits, faces of w x w planar patches
+   tiling the block?  Read from the declared `[[n,k,d]]` and `stab` rows only:
+     - w * w divides n: tile t holds the block's data qubits t * w^2 .. (t + 1) * w^2 - 1 on its
+       own w x w grid, offset r * w + c at row r, column c (the index convention of
+       `Code.rotated_surface`, per tile);
      - every check's support is exactly the data qubits of one face (a, b), 0 <= a, b <= w, of
-       that grid: the grid points (r, c) with r in {a - 1, a} and c in {b - 1, b} (a face on
-       the border keeps the points inside the grid), each qubit at most once;
-     - no two checks have the same support, so each check's measure qubit has a face of its
-       own, at distance one from every data qubit it couples to.
+       one tile's grid: the grid points (r, c) with r in {a - 1, a} and c in {b - 1, b} (a face
+       on the border keeps the points inside the grid), each qubit at most once;
+     - no two checks have the same face of the same tile, so each check's measure qubit has a
+       face of its own, at distance one from every data qubit it couples to.
    Such a round's two-qubit gates are each between a measure qubit and a data qubit of its own
-   face: the native nearest-neighbour couplers of one patch, which the owner's decision does
-   not route.  Any other code (a check over several patches, a long-range check, n not a
-   square, two checks on one face) is not one, and its rounds keep their routes.  No code is
-   named: the test is the same function of the declaration for every code. *)
-let planar_patch (c : Code.block) : bool =
-  let n = c.Code.n in
-  let w = int_of_float (Float.round (sqrt (float_of_int n))) in
-  w >= 1 && w * w = n && c.Code.stabs <> [] &&
+   face (C2 holds every gate of a round helper to its check's template): the native
+   nearest-neighbour couplers of one patch, which the owner's decision does not route.  A check
+   over several tiles, a long-range check or two checks on one face is not one, and the rounds
+   that measure it keep their routes.  No code is named: the test is the same function of the
+   declaration for every code. *)
+let faces_of_tiles ~(n : int) ~(w : int) (checks : Code.oper list) : bool =
+  checks <> [] && n >= 1 && w >= 1 && n mod (w * w) = 0 &&
+  let area = w * w in
   let faces : (int list, unit) Hashtbl.t = Hashtbl.create (2 * (w + 1) * (w + 1)) in
   for a = 0 to w do
     for b = 0 to w do
@@ -928,12 +931,34 @@ let planar_patch (c : Code.block) : bool =
       if pts <> [] then Hashtbl.replace faces (List.sort compare pts) ()
     done
   done;
-  let used : (int list, unit) Hashtbl.t = Hashtbl.create 64 in
+  let used : (int * int list, unit) Hashtbl.t = Hashtbl.create 64 in
   List.for_all (fun (s : Code.oper) ->
     let q = List.map fst s.Code.sites in
     let supp = List.sort_uniq compare q in
-    List.length supp = List.length q && Hashtbl.mem faces supp && not (Hashtbl.mem used supp)
-    && (Hashtbl.replace used supp (); true)) c.Code.stabs
+    List.length supp = List.length q && supp <> [] &&
+    (let t = List.hd supp / area in
+     List.for_all (fun x -> x >= 0 && x < n && x / area = t) supp &&
+     let local = List.map (fun x -> x - t * area) supp in
+     Hashtbl.mem faces local && not (Hashtbl.mem used (t, local))
+     && (Hashtbl.replace used (t, local) (); true))) checks
+
+(* One planar patch: w * w = n, every check of every phase a face of it. *)
+let planar_patch (c : Code.block) : bool =
+  let n = c.Code.n in
+  let w = int_of_float (Float.round (sqrt (float_of_int n))) in
+  w >= 1 && w * w = n && faces_of_tiles ~n ~w c.Code.stabs
+
+(* The checks of round helper [name] (every check of its code, or its phase's) are faces of
+   tiles of one width: the widths tried are every w >= 1 whose square divides n.  A code that is
+   one planar patch passes with w * w = n; a yoked block's inner phase (its checks inside d x d
+   patches laid out patch by patch) with w = d; its outer phase, whose checks join patches, with
+   none. *)
+let local_round (code : Code.block) (name : string) : bool =
+  let c = helper_code code name in
+  let n = c.Code.n in
+  let rec widths w acc = if w * w > n then acc else widths (w + 1) (if n mod (w * w) = 0 then w :: acc else acc) in
+  let checks = helper_checks code name in
+  List.exists (fun w -> faces_of_tiles ~n ~w checks) (widths 1 [])
 
 (* `local-rounds`: the round helpers that keep every route in this compile.  L2b
    (Sysc_listing.round_blocks) did not prove that some call of each names one block of its code
@@ -944,7 +969,7 @@ let routed_helpers : string list ref = ref []
 (* `local-rounds` applies to round helper [name] (its own code, else the file's [code]). *)
 let patch_local_helper (code : Code.block) (name : string) : bool =
   !local_rounds && is_round_helper name && not (List.mem name !routed_helpers)
-  && planar_patch (helper_code code name)
+  && local_round code name
 
 (* C4's rule for unit [name]: the code to read the rule from, or None when the rule is off or the
    unit is a round helper that keeps its routes (C4 then requires a route for every gate of it). *)

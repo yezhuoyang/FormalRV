@@ -97,7 +97,7 @@ theorem upp_row_lib
     (Q D Bmax Rmax ab mb ma : Nat) (hQD : Q ≤ D)
     (hpre : Admission.prePhaseup Q D W pb ps sl ss kL kH pl ph cb)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim)
-    (Tg : QParamPPMAST) (hTg : compileKW false .auto (cgOf d.g d.xs) = some Tg)
+    (Tg : QParamPPMAST) (hTg : compileKW false .autoOpen (cgOf d.g d.xs) = some Tg)
     (hfuel : ∃ f₀ G₀, inst geArtifact.gadgets aenv f₀ env (printed Tg) = some G₀ ∧
       f₀ ≤ F + 2 * W + 5) :
     (∃ f F' sites r, groundFit (ctPolicy aenv) geArtifact.gadgets f F' aenv ab mb ma env
@@ -238,7 +238,7 @@ theorem unl_row_lib
     (Q D Bmax Rmax ab mb ma : Nat) (hQD : Q ≤ D)
     (hpre : Admission.preUnlookup Q D W pb ps sl ss w adr pl ph cb)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim)
-    (Tg : QParamPPMAST) (hTg : compileKW false .auto (cgOf d.g d.xs) = some Tg)
+    (Tg : QParamPPMAST) (hTg : compileKW false .autoOpen (cgOf d.g d.xs) = some Tg)
     (hfuel : ∃ f₀ G₀, inst geArtifact.gadgets aenv f₀ env (printed Tg) = some G₀ ∧
       f₀ ≤ F + 2 * W + 5) :
     (∃ f F' sites r, groundFit (ctPolicy aenv) geArtifact.gadgets f F' aenv ab mb ma env

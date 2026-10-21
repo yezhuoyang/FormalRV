@@ -1,0 +1,12 @@
+gadget gLoop3[LogicData: 422, c: 3377353200, ancilla: 3381476550](modulus, tOff, qecParam19, qecParam20, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16_ws[7] Cold, Surface[84 + P*1686356 + 5679666] LogicalAncilla, Surface[415] Hot2):
+  requires 2 ≤ 7 ∧ 2 ≤ 21 ∧ 0 < 3 ∧ 21 ≤ 21 ∧ 0 < 7 ∧ modulus = Pmod[i] ∧ Pmod[i] ≤ 2097152 ∧ tOff = i*primeStride + offL3c ∧ 1280 + 3*(D + 2) ≤ 1487 ∧ 1556 ≤ 1556 ∧ 1625 ≤ 1625 ∧ 1631 ≤ 1631 ∧ 1695 ≤ dim ∧ 1695 ≤ qecParam20 ∧ qecParam20 + 4424 ≤ recTop ∧ qecParam19 + 35 ≤ recTop ∧ recTop ≤ dim ∧ 21 ≤ D ∧ 1550 ≤ 1556 ∧ 2 ≤ modulus ∧ qecParam20 + 4424 ≤ qecParam19 ∧ top ≤ qecParam20
+  cxCascade(6, 3, 1281, 1, 1625, 0, 0, 0, 0, 0, Cold, LogicalAncilla, Hot2)
+  lookupPP(6, 22, 1488, tOff, qecParam20, 0, 375012, 6, 374400, 750, Cold, LogicalAncilla, Hot2)
+  cxCascade(6, 3, 1281, 1, 1625, 0, 52248651, 1663, 52197600, 119525, Cold, LogicalAncilla, Hot2)
+  for 2 <= qecSpecial78 < 7:
+    for 0 <= qecSpecial79 < 7:
+      gLoop3Step(modulus, qecSpecial78, qecSpecial79, 7*qecSpecial78*64 + qecSpecial79*64 + tOff + 64, (qecSpecial78 - 2)*7 + qecSpecial79 + qecParam19, 147*(qecSpecial78 - 2)*3 + 7*(qecSpecial78 - 2)*58 + 21*qecSpecial79*3 + (qecSpecial78 - 2)*22 + qecSpecial79*58 + qecParam20 + 57, 0, (qecSpecial78 - 2)*665701713 + qecSpecial79*94167099 + 52623663, (qecSpecial78 - 2)*21153 + qecSpecial79*3003 + 1669, (qecSpecial78 - 2)*664887600 + qecSpecial79*94052400 + 52572000, (qecSpecial78 - 2)*1625175 + qecSpecial79*230125 + 120275, Cold, LogicalAncilla, Hot2)
+    accYSwapG(0, (qecSpecial78 - 2)*665701713 + 711793356, (qecSpecial78 - 2)*21153 + 22690, (qecSpecial78 - 2)*664887600 + 710938800, (qecSpecial78 - 2)*1625175 + 1731150, Cold, LogicalAncilla, Hot2)
+    mxDescending(22, 1557, 147*(qecSpecial78 - 2)*3 + 7*(qecSpecial78 - 2)*58 + (qecSpecial78 - 2)*22 + qecParam20 + 904, 0, (qecSpecial78 - 2)*665701713 + 715918488, (qecSpecial78 - 2)*21153 + 22756, (qecSpecial78 - 2)*664887600 + 715057200, (qecSpecial78 - 2)*1625175 + 1739400, Cold, LogicalAncilla, Hot2)
+  mzDescending(22, 1557, qecParam20 + 4402, 0, 3381132228, 107434, 3377010000, 8246150, Cold, LogicalAncilla, Hot2)
+

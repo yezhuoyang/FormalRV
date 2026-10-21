@@ -1,0 +1,246 @@
+{
+  "generation": {
+    "cpu_seconds": 5140.454,
+    "certificate_md5": "818b126879d3ed0f992c93fae06b324b",
+    "runtime": {
+      "exact_ns": "3723451244693000000",
+      "seconds": 3723451244.693,
+      "hours": 1034292.0124147222,
+      "days": 43095.500517280096
+    },
+    "engine": {
+      "unit_forms": 160,
+      "unit_instances": 289132,
+      "unit_applications_computed": 2092850655,
+      "memo_hits": 2092850341,
+      "certificates_checked": 0,
+      "certificates": 309,
+      "longest_unit_alone_ticks": 6486283,
+      "unit_gadgets": [
+        "accYSwapG", "cPrepConst", "cPrepMasked", "copyWindowTo",
+        "cxExpMeasure", "cxIQFTRead", "decQROMCopies", "decQROMCopiesInv",
+        "decQROMLevel", "decQROMUnlevel", "decQROMWrite", "hadamards",
+        "maskedPhaseParity", "powerProduct", "powerProductRelease",
+        "qclaPieceAddC", "relocAdder"
+      ],
+      "decomposed": [ "cxIQFT", "decodedQROMSegCoh" ],
+      "data_blocks": 44,
+      "unresolved_branches": 0
+    }
+  },
+  "detail": {
+    "longest_path_ticks": 3723451244693,
+    "coverage": {
+      "toffolis_in_source_census": "11078678128",
+      "syndrome_or_merge_rounds_events": "201064365878",
+      "ideal_events": "2386142728012",
+      "magic_requests_ccz": "11078678128",
+      "magic_requests_other": "25606545",
+      "decode_events": "402103125211"
+    },
+    "engine": {
+      "unit_forms": 160,
+      "unit_instances": 289132,
+      "unit_applications_computed": 2092850655,
+      "memo_hits": 2092850341,
+      "certificates_checked": 314,
+      "certificates": 309,
+      "longest_unit_alone_ticks": 6486283,
+      "walk_cpu_seconds": 2294.7349999999997
+    }
+  },
+  "cpu_seconds": 7512.61,
+  "certificate": {
+    "file": "C:/t/ow/certs/CainXu2026.qec.cert",
+    "md5": "818b126879d3ed0f992c93fae06b324b",
+    "unit_schedules": 309,
+    "checked": 314
+  },
+  "mode": "check",
+  "theorems": [
+    "FormalRV.Resource.Runtime.longestPath_le_makespan",
+    "FormalRV.Resource.Runtime.longestPath_attained",
+    "FormalRV.Resource.Runtime.asap_le_start",
+    "FormalRV.Resource.Runtime.depsOK_append_frontier",
+    "FormalRV.Resource.Runtime.depsOK_shift",
+    "FormalRV.Resource.Runtime.valid_of_rename",
+    "FormalRV.Resource.Runtime.iter_skip",
+    "FormalRV.Resource.Runtime.satisfies_runtime"
+  ],
+  "services": {
+    "label": "CainXu2026.qec",
+    "tick": {
+      "exact_ns": "1000000",
+      "seconds": 0.001,
+      "hours": 2.7777777777777776e-007,
+      "days": 1.1574074074074074e-008
+    },
+    "services": [
+      {
+        "name": "syndrome_round",
+        "duration": {
+          "exact_ns": "1000000",
+          "seconds": 0.001,
+          "hours": 2.7777777777777776e-007,
+          "days": 1.1574074074074074e-008
+        }
+      },
+      {
+        "name": "readout_round",
+        "duration": {
+          "exact_ns": "1000000",
+          "seconds": 0.001,
+          "hours": 2.7777777777777776e-007,
+          "days": 1.1574074074074074e-008
+        }
+      },
+      {
+        "name": "decode_reaction",
+        "duration": {
+          "exact_ns": "1000000",
+          "seconds": 0.001,
+          "hours": 2.7777777777777776e-007,
+          "days": 1.1574074074074074e-008
+        }
+      },
+      {
+        "name": "magic_state_production",
+        "duration": {
+          "exact_ns": "240000000",
+          "seconds": 0.24,
+          "hours": 6.666666666666667e-005,
+          "days": 2.777777777777778e-006
+        }
+      }
+    ],
+    "finite_limits": "none at this layer: concurrency caps, factories and batches are System assumptions",
+    "assumptions": [
+      {
+        "name": "rounds",
+        "source": "Library/2603.28627/source/main.tex:177",
+        "text": "Every merge and syndrome-extraction round of the LP codes takes one 1-ms stabilizer cycle."
+      },
+      {
+        "name": "readout",
+        "source": "Library/2603.28627/source/main.tex:177",
+        "text": "A logical readout round takes one 1-ms cycle."
+      },
+      {
+        "name": "decode",
+        "source": "OURS",
+        "text": "A decode makes its outcome usable one 1-ms cycle after the rounds it reads; the paper states no decoding time."
+      },
+      {
+        "name": "magic",
+        "source": "Library/2603.28627/source/main.tex:763,780",
+        "text": "A CCZ or T state is produced 240 ms after its production starts; productions are not limited in number at this layer."
+      },
+      {
+        "name": "system_limits",
+        "source": "Library/2603.28627/source/main.tex:762-770,780",
+        "text": "P = 1160, batches, decoders and qubits are System assumptions."
+      }
+    ]
+  },
+  "inputs": {
+    "scalars": {
+      "ehB": 8,
+      "ehL": 1003,
+      "ehM": 1023,
+      "recSlots": 1582168970,
+      "nA": 2026,
+      "ctrlWire": 57864,
+      "tSize": 1024,
+      "numWinMul": 418,
+      "numMults": 606,
+      "recBase": 54834,
+      "expWire": 51804,
+      "ancZone": 8346,
+      "addrZone": 12519,
+      "lgPiece": 11,
+      "pieceLen": 2086,
+      "gSep": 2086,
+      "W": 2048,
+      "wMul": 5,
+      "wExp": 5,
+      "addBase": 49717,
+      "accBase": 47631,
+      "wBase": 4173,
+      "pBase": 0,
+      "g": 5,
+      "cm": 38,
+      "bits": 2086
+    },
+    "overrides": {},
+    "unavailable_large_scalars_or_bounded_tables": [
+      "N", "Ninv", "gInv", "ehD", "ehA", "ehR0", "T", "Tbar"
+    ]
+  },
+  "options": "none: the stage is read as installed; no compiler option applies at this layer",
+  "program_md5": "befbb06127e10ce4b30fa34c42ee6c8d",
+  "artifacts": [
+    {
+      "path": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
+      "joined_bytes_md5": "befbb06127e10ce4b30fa34c42ee6c8d"
+    },
+    {
+      "path": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
+      "joined_bytes_md5": "55848d9dad49f6a6652e57fc5cde1830"
+    },
+    {
+      "path": "FormalRV/Audit/CainXu2026/Resource/Runtime/CainXu2026.qec.runtime",
+      "joined_bytes_md5": "3e06eab8bd609010617b8e74fa059a3e"
+    },
+    {
+      "path": "FormalRV/Audit/CainXu2026/Resource/Runtime\\CainXu2026.qec.services",
+      "joined_bytes_md5": "c64966be6a8f5d6e25c2fc32ebd650bb"
+    }
+  ],
+  "producing_executable_md5": "78a36b4f8a9cfe0d2e0e2febee4373ca",
+  "uncommitted_sources": [
+    "compiler/analysis/system_sensitivity/dune",
+    "compiler/analysis/system_sensitivity/pinnacle_code.ml",
+    "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
+    "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
+  ],
+  "source_revision": "115b66508fffe636eedba983ffb8e873c4392bdb",
+  "label": "CainXu2026.qec",
+  "layer": "qec",
+  "paper": "cainxu",
+  "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+  "schema": "formalrv-hierarchical-runtime-v1",
+  "status": "ESTABLISHED",
+  "result": {
+    "runtime": {
+      "exact_ns": "3723451244693000000",
+      "seconds": 3723451244.693,
+      "hours": 1034292.0124147222,
+      "days": 43095.500517280096
+    },
+    "within_written_bound": true,
+    "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
+    "local_wire_lifetime": {
+      "exact_ns": "48392981611499708000000",
+      "seconds": 48392981611499.71,
+      "hours": 13442494892.083252,
+      "days": 560103953.8368021
+    }
+  },
+  "written_specification": {
+    "bound": {
+      "exact_ns": "3723451244693000000",
+      "seconds": 3723451244.693,
+      "hours": 1034292.0124147222,
+      "days": 43095.500517280096
+    },
+    "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
+  },
+  "failures": [],
+  "settled": {
+    "check_report_md5": "6fac1dc460a7c93703640d045dcf323b",
+    "spec_md5": "3e06eab8bd609010617b8e74fa059a3e",
+    "source_revision": "115b66508fffe636eedba983ffb8e873c4392bdb",
+    "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
+  }
+}

@@ -1,26 +1,26 @@
 gadget gGradientPrep(g, gradBase):
-  for 0 <= mapLocal7 < g:
-    prepare |Y+> -> anc[0+0+mapLocal7·3+0]
-    measure Z q[gradBase+3·mapLocal7+1] Z anc[0+0+mapLocal7·3+0] -> m[mapLocal7·6]
-    measure X anc[0+0+mapLocal7·3+0] -> m[mapLocal7·6+1]
-    when m[mapLocal7·6]:
-      frame Z q[gradBase+3·mapLocal7+1]
-    when m[mapLocal7·6+1]:
-      frame Z q[gradBase+3·mapLocal7+1]
-    prepare |Y+> -> anc[0+0+mapLocal7·3+1]
-    measure X q[gradBase+3·mapLocal7+1] Z anc[0+0+mapLocal7·3+1] -> m[mapLocal7·6+2]
-    measure X anc[0+0+mapLocal7·3+1] -> m[mapLocal7·6+2+1]
-    when m[mapLocal7·6+2]:
-      frame X q[gradBase+3·mapLocal7+1]
-    when m[mapLocal7·6+2+1]:
-      frame X q[gradBase+3·mapLocal7+1]
-    prepare |Y+> -> anc[0+0+mapLocal7·3+2]
-    measure Z q[gradBase+3·mapLocal7+1] Z anc[0+0+mapLocal7·3+2] -> m[mapLocal7·6+4]
-    measure X anc[0+0+mapLocal7·3+2] -> m[mapLocal7·6+4+1]
-    when m[mapLocal7·6+4]:
-      frame Z q[gradBase+3·mapLocal7+1]
-    when m[mapLocal7·6+4+1]:
-      frame Z q[gradBase+3·mapLocal7+1]
-  for 0 <= mapLocal6 < g:
-    ppmrot(-pi/2^(g-mapLocal6-1+1)) Z q[gradBase+3·mapLocal6+1] with tSynth[g-mapLocal6-1+1] magic states anc[0,synthAnc[g-mapLocal6-1+1]) c[0,synthBits[g-mapLocal6-1+1])
+  for 0 <= mapLocal4 < g:
+    prepare |Y+> -> anc[0+0+mapLocal4·3+0]
+    measure Z q[gradBase+3·mapLocal4+1] Z anc[0+0+mapLocal4·3+0] -> m[mapLocal4·6]
+    measure X anc[0+0+mapLocal4·3+0] -> m[mapLocal4·6+1]
+    when m[mapLocal4·6]:
+      frame Z q[gradBase+3·mapLocal4+1]
+    when m[mapLocal4·6+1]:
+      frame Z q[gradBase+3·mapLocal4+1]
+    prepare |Y+> -> anc[0+0+mapLocal4·3+1]
+    measure X q[gradBase+3·mapLocal4+1] Z anc[0+0+mapLocal4·3+1] -> m[mapLocal4·6+2]
+    measure X anc[0+0+mapLocal4·3+1] -> m[mapLocal4·6+2+1]
+    when m[mapLocal4·6+2]:
+      frame X q[gradBase+3·mapLocal4+1]
+    when m[mapLocal4·6+2+1]:
+      frame X q[gradBase+3·mapLocal4+1]
+    prepare |Y+> -> anc[0+0+mapLocal4·3+2]
+    measure Z q[gradBase+3·mapLocal4+1] Z anc[0+0+mapLocal4·3+2] -> m[mapLocal4·6+4]
+    measure X anc[0+0+mapLocal4·3+2] -> m[mapLocal4·6+4+1]
+    when m[mapLocal4·6+4]:
+      frame Z q[gradBase+3·mapLocal4+1]
+    when m[mapLocal4·6+4+1]:
+      frame Z q[gradBase+3·mapLocal4+1]
+  for 0 <= mapLocal3 < g:
+    ppmrot(-pi/2^(g-mapLocal3-1+1)) Z q[gradBase+3·mapLocal3+1] with tSynth[g-mapLocal3-1+1] magic states anc[0,synthAnc[g-mapLocal3-1+1]) c[0,synthBits[g-mapLocal3-1+1])
 
