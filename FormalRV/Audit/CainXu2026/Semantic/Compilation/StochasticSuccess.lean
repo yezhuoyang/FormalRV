@@ -24,10 +24,10 @@ The proof composes `artifact_meets_printed_spec` at zero rates for the ideal run
 realisation because the artifact passes the located checker: `artifact_checked`,
 `locatedGround_ideal`), `success_probability_value`, and `fault_event_ge`.
 
-`|Y+>` preparations are system requests with a preset error rate, charged as the paper charges the
-Clifford operations they stand for (one code surgery at the memory rate).  At the paper's
-published rates `cx_budget` bounds the budget by `43,204`: a recovery probability of about
-`10⁻¹⁸⁷⁶³` for a schedule of 3,169 years.
+The shot count is proved here, at the `.qppm` layer: the layers below are assumed to realise its
+rates and supply only the time of an attempt.  At the paper's published rates, over the `.qppm`'s
+own locations and its idle locations for the full program's longest path, `cx_budget` bounds the
+budget by `1,580.2`: a recovery probability of about `10⁻⁶⁸⁶`.
 -/
 
 set_option autoImplicit false
@@ -219,42 +219,38 @@ theorem expected_runs_printed (F : Nat) (c : Ctx) (Λ : ℝ) (b : SExpr)
 
 /-! ## The budget at Cain et al.'s published rates
 
-`cx_budget` is arithmetic on stated inputs, not proved here.  The run is the whole-program
-verdict of record at the paper point (listing `d6405bac`, `RESOURCE_VALIDATED`,
-`99,992,048,350,300,762,000 ns`, peak `400,371` qubits, actual-services mode); its locations and
-their rates:
-* `4,302,573,548,813,681` rounds of `LP24` blocks (`5,278` qubits, `951,000 ns` rounds), and the
-  other allocated qubit-time, `62,345,052,309,494,535,030,000` qubit-ns, in
-  `12,420,872,129,873` chunks of one block-round, each `10⁻¹¹` (the paper's block error per cycle
-  at physical error `10⁻³`; surgery rounds charged as memory rounds, which the paper's surgery
-  data show to be optimistic);
-* `11,078,678,128` CCZ states at `28·(2·10⁻⁶)² = 1.12·10⁻¹⁰`, and `25,606,545` `|T>` states at the
-  `T̄` rate `2·10⁻⁶`: a synthesized rotation of depth `e` walks the certified word of depth `e`
-  (`Rotation_synthesis.word`), whatever `tSynth[e]` the inputs declare, so the listing walks the
-  words' `π/8` items, which `compiler/analysis/system_sensitivity/shot_count.ml` counts on the
-  installed QEC program at the paper point (`export_hierarchy.exe --state-counts`, `T_listing`;
-  its CCZ requests equal the verdict's).  The VM's count, `90,785,625`, bounds each word by its
-  length.  The paper point declared `tSynth` = `94` at depths 4–30 and `0` above until
-  2026-10-18 (finding F83, docs/design/QEC_TO_SYS_PASSES.md); it now declares the words' counts,
-  so the QEC program requests these `25,606,545` too;
-* `4,897,813,081` `|Y+>` preparations (the VM's `S` count, one per `|Y+>` encoder of the recorded
-  listing).  A `|Y+>` state is a system request with a preset error rate; the paper absorbs
-  Clifford operations into Pauli-product measurements charged at the memory rate, so the preset is
-  one code surgery, `⌈2d/3⌉ = 14` cycles at `d = 20`, at the block's `10⁻¹¹` per cycle.
-The budget is at most `43,204`, so `success_probability_printed` gives a recovery probability of at
-least `exp(−43,204) · 0.9897`, about `10⁻¹⁸⁷⁶³`. -/
+`cx_budget` is arithmetic on stated inputs, not proved here.  The shot count is proved at the
+`.qppm` layer: its locations are the installed `.qppm`'s, at the paper's published rates, as
+`compiler/analysis/system_sensitivity/shot_count.ml` reads them (`export_hierarchy.exe
+--expected-attempts`).  The layers below are assumed to realise these rates and supply only the time
+of an attempt; no System lowering of the paper's parallel backend exists, so the time is that of the
+full program's longest path, `1,884,588,680,000,000 ns` = 21.81 days
+(`Resource/Reports/HierarchicalRuntime/CainXu2026.prog.json`):
+* the `.qppm`'s printed counts: `N_L = 10,020,144,462,060` logical measurements and `|Y+>`
+  preparations, each one code surgery, `⌈2d/3⌉ = 14` cycles at `d = 20`, at the block's `10⁻¹¹` per
+  cycle; `11,069,812,628` CCZ states at `28·(2·10⁻⁶)² = 1.12·10⁻¹⁰`; and `87,665,045` `|T>` states at
+  the `T̄` rate `2·10⁻⁶`, of which `62,058,500` are the seven-`T` bodies of the `8,865,500` UMA
+  operations of the coset preparations (the QEC lowering fuses each into one CCZ state) and
+  `25,606,545` the synthesized rotations' (the certified words' `π/8` items, which the paper point
+  now declares as `tSynth`; finding F83);
+* its idle locations `N_I = V`, one logical carrier for one round of the paper's `1 ms` cycle: the
+  program's `40` `LP24` blocks for the attempt, `75,383,547,200` block-rounds at `10⁻¹¹` (the paper's
+  block error per cycle at physical error `10⁻³`).
+The budget is at most `1,580.2`, so `success_probability_printed` gives a recovery probability of at
+least `exp(−1,580.2) · 0.9897`, about `10⁻⁶⁸⁶`.  Almost all of it is the logical measurements'
+`1,402.8`: the paper budgets its Toffolis, not the measurements its lookups and arithmetic make. -/
 
 noncomputable def cxRateBlock : ℝ := 1 / 10 ^ 11
 noncomputable def cxRateCCZ : ℝ := 112 / 10 ^ 12
 noncomputable def cxRateT : ℝ := 2 / 10 ^ 6
-/-- One `|Y+>` request: one code surgery's 14 cycles at the block rate. -/
-noncomputable def cxRateY : ℝ := 14 / 10 ^ 11
+/-- One logical measurement or `|Y+>` preparation: one code surgery's 14 cycles at the block rate. -/
+noncomputable def cxRateL : ℝ := 14 / 10 ^ 11
 
-/-- The rate caps of the recorded run's locations. -/
+/-- The rate caps of the `.qppm`'s locations over the full program's longest path. -/
 noncomputable def cxCaps : List ℝ :=
-  List.replicate (4302573548813681 + 12420872129873) cxRateBlock ++
-    List.replicate 11078678128 cxRateCCZ ++ List.replicate 25606545 cxRateT ++
-    List.replicate 4897813081 cxRateY
+  List.replicate 75383547200 cxRateBlock ++
+    List.replicate 11069812628 cxRateCCZ ++ List.replicate (62058500 + 25606545) cxRateT ++
+    List.replicate 10020144462060 cxRateL
 
 theorem cx_caps_mem : ∀ c ∈ cxCaps, 0 ≤ c ∧ c < 1 := by
   intro c hc
@@ -263,14 +259,14 @@ theorem cx_caps_mem : ∀ c ∈ cxCaps, 0 ≤ c ∧ c < 1 := by
   · unfold cxRateBlock; norm_num
   · unfold cxRateCCZ; norm_num
   · unfold cxRateT; norm_num
-  · unfold cxRateY; norm_num
+  · unfold cxRateL; norm_num
 
-/-- ★ **The budget of the recorded run's locations** is at most `43,204`. -/
-theorem cx_budget : (cxCaps.map (fun q ↦ q / (1 - q))).sum ≤ 43204 := by
+/-- ★ **The budget of the `.qppm`'s locations** is at most `1,580.2`. -/
+theorem cx_budget : (cxCaps.map (fun q ↦ q / (1 - q))).sum ≤ 15802 / 10 := by
   rw [cxCaps, List.map_append, List.map_append, List.map_append, List.sum_append,
     List.sum_append, List.sum_append, budget_replicate, budget_replicate, budget_replicate,
     budget_replicate]
-  unfold cxRateBlock cxRateCCZ cxRateT cxRateY
+  unfold cxRateBlock cxRateCCZ cxRateT cxRateL
   norm_num
 
 #verify_clean fault_clauses

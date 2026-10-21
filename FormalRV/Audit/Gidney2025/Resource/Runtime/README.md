@@ -34,3 +34,43 @@ Units are composed by per-record marks (commit `2da6c34c`): a unit waits only fo
 - **PPM, ×11.3.** Table-controlled writes and fanouts, free in the program, become joint measurements that share the lookup's control qubit.
 - **QEC, ×0.73.** The lowering fuses those fanouts into merges that reach many targets at once. Its 607 data blocks are busy 5.8 at a time on average (`--hrs busy`).
 - **System, ×5.48.** The background rounds of the cold blocks and the program share one routing network. With 1,000 instead of 8,000 qubits/µs of routing for each cold block's rounds, the deadline is 11.10 days.
+
+## Success probability, row by row
+
+The shot count is proved at the `.qppm` layer (`../../Semantic/Compilation/StochasticSuccess.lean`):
+`E[N] <= 1/(exp(-Λ)·b)`, `Λ` summed over the `.qppm`'s fault locations at the paper's published
+rates. The layers below are assumed to realise these rates; they supply only the time of an attempt,
+which fixes the idle locations (every logical qubit, one location per round). Each row changes one
+assumption of the row above, so each gap names its cause. The table is `export_hierarchy.exe
+--expected-attempts` (ResourceVC `figures/expected_attempts.json`); the paper's own model is [`Gidney2025.success`](Gidney2025.success).
+
+| Row | Λ | Success per useful pair | Expected attempts per useful pair | Gap | Expected time (nine pairs) |
+|---|---:|---:|---:|---:|---:|
+| Paper's estimate |  | 0.9127 | 1.1 |  | 5.0 d |
+| Paper's formula, recomputed from its inputs |  | 0.9127 | 1.1 | ×1.00 | 5.0 d |
+| Paper's inputs as a stochastic-fault bound | 0.06912 | 0.9129 | 1.1 | ×1.00 | 5.0 d |
+| + proved source success | 0.06912 | 0.1167 | 8.57 | ×7.83 | 38.8 d |
+| + synthesis (approximation) error | 0.06912 | 0.1167 | 8.57 | ×1.00 | 38.8 d |
+| + the `.qppm`'s logical measurements and states | 8.474 | 2.61·10^-5 | 3.83·10^4 | ×4,471 | 475 yr |
+| + idle over the full program's longest path | 8.429 | 2.73·10^-5 | 3.66·10^4 | ×0.96 | 141 yr |
+| + idle over the PPM program's longest path | 9.588 | 8.57·10^-6 | 1.17·10^5 | ×3.19 | 5,062 yr |
+| + idle over the QEC program's longest path | 8.602 | 2.30·10^-5 | 4.36·10^4 | ×0.37 | 1,381 yr |
+| + idle over the System deadline (VM) | 9.486 | 9.49·10^-6 | 1.05·10^5 | ×2.42 | 1.83·10^4 yr |
+
+- **Paper's estimate, recomputed exactly.** `(1 − 10⁻¹⁵)^(6.912·10¹³)` = 0.93322 (1,600 logical qubits
+  for 12 hours), printed as 93.3%, times the per-sample factor 9/9.2 (`E(shots)` = 9.2 for nine
+  samples): 8397/9200 per useful pair, the paper's 9.86 shots and 4.96 days.
+- **The same inputs as a stochastic-fault bound, ×1.00**, apart from the paper's rounding.
+- **Proved source success, ×7.83.** One useful pair (a nonzero first word meeting the Ekerå–Håstad
+  accuracy) is proved with probability at least 1/8. The paper assumes each shot is a usable sample with
+  probability 9/9.2; its multi-sample recovery is not proved. **Synthesis error, ×1.00:** `E ≤ 6.4·10⁻⁸`.
+- **The `.qppm`'s logical errors, ×4,471.** The `.qppm` keeps 12.0 million of its 809 million Toffolis
+  as seven-T bodies: 84 million `|T>` states at 10⁻⁷, Λ 8.40. At the paper's rates a `|T>` state is
+  10⁵ times noisier than a CCZ state; the QEC lowering fuses each body into one CCZ state, but the shot
+  count is the `.qppm`'s. Its 1.89·10¹¹ logical measurements add 0.005.
+- **Idle, each layer.** Every row charges the 415 hot blocks at 10⁻¹⁵ and the 7 cold blocks at
+  194·10⁻¹⁵ per 1-µs round for that row's runtime, instead of 1,600 logical qubits for 12 hours. The
+  program's longest path (3.74 hours, Λ 0.024 against the paper's 0.069) slightly lowers the bound;
+  the PPM program (42.2 hours, with its fresh qubits) raises it ×3.2, the QEC program (30.9 hours)
+  lowers it again, and the System deadline (7.06 days, Λ 1.08, mostly the cold blocks) gives
+  1.05·10⁵ shots per useful pair: 18,300 years for nine pairs, against the paper's 4.96 days.

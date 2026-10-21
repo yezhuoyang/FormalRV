@@ -95,6 +95,144 @@ let parse_services text =
       s.sname (Q.to_string s.duration_ns) (Q.to_string tick_ns)) !services;
   { label; tick_ns; services = !services; assumptions = !assumptions }
 
+(* A `.success` file states the paper's own success model, the first rows of
+   the success hierarchy (export_hierarchy --expected-attempts): what the
+   paper reports, and the locations, rates and factors it rests on, each with
+   its citation. The rows below it are computed from the paper's programs.
+
+     success <label>
+     reported <p> [rounding error up|down|nearest <step>] source <citation> text ...
+     attempt <exact ns> ns source <citation> text ...
+     idle <count> at <rate> by union|product [rounded up|down|nearest <step>] source <citation> text ...
+     locations <count> at <rate> by union|product [rounded ...] source <citation> text ...
+     factor <value> source <citation> text ...
+
+   `idle` is the paper's idle exposure; `locations` its other charged
+   locations, and `factor` its other success factors (any number of each). The
+   paper's own formula: a line `by union` survives with 1 - count*rate (the
+   union bound over its locations), one `by product` with (1 - rate)^count;
+   `rounded` rounds that survival to a multiple of <step>, as the paper prints
+   it. The paper's success is the product of the lines' survivals and the
+   factors, its error rounded as `rounding error` states; it must equal
+   `reported` exactly (paper_success).
+
+   A missing line is a quantity the paper does not state. Quantities are exact
+   rationals (an integer or a fraction a/b); a rate outside [0, 1), a factor or
+   a reported success outside (0, 1], or a duplicate line is refused. *)
+
+type rounding = { mode : [ `Up | `Down | `Nearest ]; step : Q.t }
+type cited = { value : Q.t; csource : string; ctext : string }
+type located = {
+  count : Q.t; rate : Q.t; rule : [ `Union | `Product ]; rounded : rounding option;
+  lsource : string; ltext : string;
+}
+type success_model = {
+  slabel : string;
+  reported : cited option;
+  reported_rounding : rounding option;
+  attempt_ns : cited option;
+  idle : located option;
+  locations : located list;
+  factors : cited list;
+}
+
+let parse_success text =
+  let label = ref None and reported = ref None and reported_rounding = ref None and attempt = ref None
+  and idle = ref None and locations = ref [] and factors = ref [] in
+  let rational what v = try Q.of_string v with _ -> fail "%s: %s is not an exact rational" what v in
+  let cite what line =
+    match Str.search_forward (Str.regexp " source \\([^ ]+\\) text ") line 0 with
+    | _ -> let src = Str.matched_group 1 line in
+        let t = Str.match_end () in src, String.sub line t (String.length line - t)
+    | exception Not_found -> fail "%s: expected `source <citation> text <text>`" what in
+  (* A rate lies in [0, 1); a factor or a success in (0, 1]. *)
+  let unit_interval what v ~closed_low =
+    let out = if closed_low then Q.sign v < 0 || Q.geq v Q.one else Q.sign v <= 0 || Q.gt v Q.one in
+    if out then fail "%s out of range: %s" what (Q.to_string v) in
+  let once what r v = if !r <> None then fail "duplicate %s" what; r := Some v in
+  let rounding what mode step =
+    let mode = match mode with
+      | "up" -> `Up | "down" -> `Down | "nearest" -> `Nearest
+      | m -> fail "%s: rounding %s is not up, down or nearest" what m in
+    let step = rational what step in
+    if Q.sign step <= 0 then fail "%s: the rounding step must be positive" what;
+    { mode; step } in
+  (* <count> at <rate> by <rule> [rounded <mode> <step>] source ... *)
+  let located what rest line =
+    match rest with
+    | count :: "at" :: rate :: "by" :: rule :: tail ->
+        let count = rational what count and rate = rational what rate in
+        if Q.sign count < 0 then fail "%s: negative count" what;
+        unit_interval (what ^ " rate") rate ~closed_low:true;
+        let rule = match rule with
+          | "union" -> `Union | "product" -> `Product
+          | r -> fail "%s: the rule %s is not union or product" what r in
+        let rounded = match tail with
+          | "rounded" :: mode :: step :: "source" :: _ -> Some (rounding what mode step)
+          | "source" :: _ -> None
+          | _ -> fail "%s: expected `[rounded <mode> <step>] source <citation> text <text>`" what in
+        let lsource, ltext = cite what line in { count; rate; rule; rounded; lsource; ltext }
+    | _ -> fail "%s: expected `<count> at <rate> by union|product`" what in
+  List.iter (fun line ->
+    match words line with
+    | [ "success"; l ] -> once "success header" label l
+    | "reported" :: v :: tail ->
+        let value = rational "reported" v in
+        unit_interval "reported success" value ~closed_low:false;
+        (match tail with
+         | "rounding" :: "error" :: mode :: step :: "source" :: _ ->
+             once "reported rounding" reported_rounding (rounding "reported" mode step)
+         | "source" :: _ -> ()
+         | _ -> fail "reported: expected `[rounding error <mode> <step>] source <citation> text <text>`");
+        let csource, ctext = cite "reported" line in once "reported" reported { value; csource; ctext }
+    | "attempt" :: v :: "ns" :: "source" :: _ ->
+        let value = rational "attempt" v in
+        if Q.sign value <= 0 then fail "attempt must be positive";
+        let csource, ctext = cite "attempt" line in once "attempt" attempt { value; csource; ctext }
+    | "idle" :: rest -> once "idle" idle (located "idle" rest line)
+    | "locations" :: rest -> locations := !locations @ [ located "locations" rest line ]
+    | "factor" :: v :: "source" :: _ ->
+        let value = rational "factor" v in
+        unit_interval "factor" value ~closed_low:false;
+        let csource, ctext = cite "factor" line in factors := !factors @ [ { value; csource; ctext } ]
+    | w :: _ -> fail "unknown success line: %s" w
+    | [] -> ()) (lines text);
+  let slabel = match !label with Some l -> l | None -> fail "missing success header" in
+  { slabel; reported = !reported; reported_rounding = !reported_rounding; attempt_ns = !attempt;
+    idle = !idle; locations = !locations; factors = !factors }
+
+(* [x] rounded to a multiple of [r.step]. *)
+let round_to (r : rounding) x =
+  let k = Q.div x r.step in
+  let n = Q.num k and d = Q.den k in
+  let z = match r.mode with
+    | `Up -> Z.cdiv n d
+    | `Down -> Z.fdiv n d
+    | `Nearest -> Z.fdiv (Z.add (Z.mul n (Z.of_int 2)) d) (Z.mul d (Z.of_int 2)) in
+  Q.mul (Q.of_bigint z) r.step
+
+(* The paper's own formula over its stated lines: the product of each line's
+   survival (1 - count*rate by union, (1 - rate)^count by product, rounded as
+   the paper prints it) and its factors, the error rounded as it states.
+   Returns the success before the paper's rounding (a float) and after it
+   (exact; a product line not rounded by the paper is its float value). *)
+let paper_success (m : success_model) =
+  let survival (l : located) =
+    let s = match l.rule with
+      | `Union -> Q.sub Q.one (Q.mul l.count l.rate)
+      | `Product -> Q.of_float (exp (Q.to_float l.count *. Float.log1p (-. Q.to_float l.rate))) in
+    let printed = match l.rounded with Some r -> round_to r s | None -> s in
+    Q.to_float s, printed in
+  let lines = (match m.idle with Some l -> [ l ] | None -> []) @ m.locations in
+  let raw, printed = List.fold_left (fun (a, b) l -> let x, y = survival l in a *. x, Q.mul b y)
+      (1., Q.one) lines in
+  let f = List.fold_left (fun a (c : cited) -> Q.mul a c.value) Q.one m.factors in
+  let raw = raw *. Q.to_float f and printed = Q.mul printed f in
+  let printed = match m.reported_rounding with
+    | Some r -> Q.sub Q.one (round_to r (Q.sub Q.one printed))
+    | None -> printed in
+  raw, printed
+
 let parse_spec text =
   let get key = List.filter_map (fun l -> match words l with k :: rest when k = key -> Some rest | _ -> None) (lines text) in
   let one key = match get key with

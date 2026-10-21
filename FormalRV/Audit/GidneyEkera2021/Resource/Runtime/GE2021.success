@@ -1,0 +1,7 @@
+success GE2021
+reported 69/100 rounding error up 1/100 source Library/1905.09749/source/anc/estimate_costs.py text estimate_algorithm_cost at the paper point (n = 2048, n_e = 3029, gate error 10^-3): 1 - total_error, where total_error = 1 - the product of (1 - each error) below (probability_union), rounded up to whole percent: 0.31
+attempt 18166167360000 ns source Library/1905.09749/source/anc/estimate_costs.py text total_hours, 5.0461576 hours per attempt
+idle 176720476078080 at 1/1000000000000000 by union source Library/1905.09749/source/anc/estimate_costs.py text topological error: (logical_qubits - distillation_area) x surface_code_cycles unit cells, each 0.1 x (100 x 10^-3)^((27 + 1)/2)
+locations 26982955297316575/10000000 at 543232/10000000000000000 by union source Library/1905.09749/source/anc/estimate_costs.py text distillation error: tof_count Toffolis, each one CCZ state at the level-2 factory error 5.43232 x 10^-11
+factor 992325231058320709/1000000000000000000 source Library/1905.09749/source/anc/estimate_costs.py text deviation error of the runway padding, 4 x sqrt(inner_loop_count x piece_count / 2^38) = 0.0076748
+factor 99/100 source Library/1905.09749/source/anc/estimate_costs.py text post_process_error, assumed below 1%

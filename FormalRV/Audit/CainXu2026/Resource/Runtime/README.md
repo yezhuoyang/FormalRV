@@ -50,3 +50,38 @@ Planning the program stage takes about 1.7 hours: each of the 418 windows of a m
 | `.qec` | 23 min | about 31 min (2.1 billion unit applications) | 13.9 GB |
 
 The QEC stage names 2.1 million host-input cells that no unit writes, and 37,030 bands that no unit reads across units. They order nothing and are dropped before the walk (commit `b36c4753`); with them, a walk took about 39 hours.
+
+## Success probability, row by row
+
+The shot count is proved at the `.qppm` layer (`../../Semantic/Compilation/StochasticSuccess.lean`):
+`E[N] <= 1/(exp(-Λ)·b)`, `Λ` summed over the `.qppm`'s fault locations at the paper's published
+rates. The layers below are assumed to realise these rates; they supply only the time of an attempt,
+which fixes the idle locations (every logical qubit, one location per round). Each row changes one
+assumption of the row above, so each gap names its cause. The table is `export_hierarchy.exe
+--expected-attempts` (ResourceVC `figures/expected_attempts.json`); the paper states no success model for its 97-day point.
+
+| Row | Λ | Success | Expected attempts | Gap | Expected time |
+|---|---:|---:|---:|---:|---:|
+| Paper's estimate | | n.s. | n.s. | | |
+| Paper's formula, recomputed from its inputs | | n.s. | n.s. | | |
+| Paper's inputs as a stochastic-fault bound | | n.s. | n.s. | | |
+| + proved source success |  | 0.99 | 1.01 |  |  |
+| + synthesis (approximation) error |  | 0.9897 | 1.01 | ×1.00 |  |
+| + the `.qppm`'s logical measurements and states | 1,579 | 10^-686 | 8.42·10^685 | ×10^686 |  |
+| + idle over the full program's longest path | 1,580 | 10^-686 | 1.79·10^686 | ×2.13 | 1.07·10^685 yr |
+| + idle over the PPM program's longest path | 3,683 | 10^-1,600 | 3.26·10^1,599 | ×10^913 | 5.05·10^1,599 yr |
+| + idle over the QEC program's longest path | 3,069 | 10^-1,333 | 5.69·10^1,332 | ×10^-267 | 6.71·10^1,334 yr |
+| + idle over the System deadline (VM) | | n.e. | n.e. | | |
+
+- **The paper states no success estimate** for its 97-day point, so there is nothing to reproduce;
+  the hierarchy starts from the proved source success, 0.99, less the synthesis error `E < 0.000281`.
+- **The `.qppm`'s logical errors, ×10⁶⁸⁶.** The `.qppm` makes 1.00·10¹³ logical measurements and `|Y+>`
+  preparations (905 per Toffoli), each one code surgery's 14 cycles at the block's 10⁻¹¹ per cycle:
+  Λ 1,402.8. Its 87.7 million `|T>` states at 2·10⁻⁶ give 175.3; 62.1 million of them are the seven-T
+  bodies of the coset preparations' 8.87 million UMA operations, which the QEC lowering fuses. The
+  11.07·10⁹ CCZ states give 1.24. The paper budgets its Toffolis, not the measurements its lookups and
+  arithmetic make.
+- **Idle, each layer.** The program's 40 LP24 blocks at 10⁻¹¹ per 1-ms round: 0.75 over the full
+  program's 21.81 days (×2.1); over the PPM program's 566.7 days 19.6, and its fresh qubits 2,084 (each
+  one logical qubit, at the block rate over a block's 1,480); over the QEC program's 43,096 days, 1,489.
+  No System lowering of the paper's parallel backend exists.

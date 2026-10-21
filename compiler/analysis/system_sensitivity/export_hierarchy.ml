@@ -333,19 +333,21 @@ let hrs_pin spec_path root report_path cert_path =
   hrs_settle spec_path root report_path cert_path
 
 (* ------------------------------------------------------------------------ *)
-(* Expected attempts at every row of a paper's runtime table.
+(* Expected attempts, and the expected time, at every row of a paper's runtime
+   table.
 
-   The printed shots line of the paper's .qppm, E[N] <= 1/(exp(-Λ)·b), is
-   evaluated (Shot_count) at the exposure of each row's certified schedule:
-   every block of the QEC program's register for the row's runtime, at the
-   round its QEC services assume (syndrome_round); the qubits private to a
-   unit (the fresh qubits of the PPM program, the logical ancilla blocks of the
-   QEC program) for their lifetimes in that schedule, as blocks of the ancilla
-   code; and the states the QEC program requests (one CCZ-type state per source
-   Toffoli, as the QEC row's census checks). The program row's units have no
-   private qubits. The last row evaluates the PPM program's own printed counts
-   on the PPM row's schedule instead. The System row reads the VM location
-   block of the listing its report validates.
+   The shot count is proved at the .qppm layer. The .qppm prints its shots
+   line, E[N] <= 1/(exp(-Λ)·b), with Λ over its own locations at the paper's
+   published rates (Shot_count): its printed counts N_L and N_T, and its idle
+   locations N_I = V, one logical carrier for one round. The layers below are
+   assumed to realise these rates; they supply only the time of an attempt. A
+   .qppm has no time, so each row supplies V from its own runtime: every logical
+   qubit of the program (the blocks the QEC program assigns them to, each at its
+   code's rate) for the row's runtime, in rounds of the paper's code cycle (the
+   QEC services' syndrome_round). On the PPM row, the .qppm's own schedule, the
+   fresh PPM qubits are charged too, for their lifetimes in its certificate;
+   below it their realisation changes and they are not charged. A row's
+   expected time is its attempts times its runtime.
 
    A paper is named by its runtime stem FormalRV/Audit/<Paper>/Resource/Runtime/<stem>:
    its stage specifications, its installed reports
@@ -393,70 +395,111 @@ let expected_attempts root stem =
     refuse (stem^": the PPM and QEC stages read different inputs");
   let paper=paper_of qec_spec in
   let r=Shot_count.of_paper paper in
-  let _,(point,arrays,unknown_tables)=spec_inputs ~reserve:false root qec_spec in
+  let _,(point,arrays,unknown_tables)=spec_inputs ~reserve:false root qppm_spec in
   let services=Runtime_spec.parse_services (Artifact_io.read_file
     (Filename.concat (Filename.dirname qec_spec_path) qec_spec.services_path)) in
   let round_ns=match List.find_opt (fun (s : Runtime_spec.service) -> s.sname="syndrome_round") services.services with
     | Some s -> s.duration_ns | None -> refuse (stem^": the QEC services have no syndrome_round") in
   let runtime report=match result_ns report "runtime" with Some q -> q | None -> refuse (stem^": a report without a runtime") in
-  let lifetime layer report=match result_ns report "local_wire_lifetime" with
-    | Some q -> q | None -> refuse (stem^"."^layer^": the report records no local-wire lifetime; check the stage again") in
-  (match result_ns prog_report "local_wire_lifetime" with
-   | Some q when Q.sign q > 0 -> refuse (stem^".prog: program units hold private qubits")
-   | _ -> ());
+  let ppm_ns=runtime qppm_report in
+  let ppm_life=match result_ns qppm_report "local_wire_lifetime" with
+    | Some q -> q | None -> refuse (stem^".qppm: the report records no local-wire lifetime; check the stage again") in
   let qec=Qec_text_input.parse qec_text in
-  let printed=Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file qppm_text) in
-  let requested=Shot_count.qec_counts ~point ~arrays ~unknown_tables qec in
+  let printed,(m,ccz,t)=Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file qppm_text) in
   let register=Shot_count.register ~point qec and ancilla_code=Shot_count.ancilla_code qec in
-  let row ~attempt ~ancilla (m,ccz,t) =
-    Shot_count.json r ~attempt_ns:attempt
-      (Shot_count.of_schedule ~register ~round:(fun _ -> round_ns) ~attempt_ns:attempt ~ancilla_ns:ancilla
-         ~ancilla_code ~measurements:m ~ccz ~t) in
-  let prog_ns=runtime prog_report and ppm_ns=runtime qppm_report and qec_ns=runtime qec_report in
-  let ppm_life=lifetime "qppm" qppm_report and qec_life=lifetime "qec" qec_report in
-  let qec_md5=Digest.to_hex (Digest.string qec_text) in
+  (* Λ at a row: the .qppm's counts, and the program's qubits for the row's runtime. *)
+  let row ?(fresh=Q.zero) runtime_ns =
+    match Shot_count.json r ~attempt_ns:runtime_ns
+      (Shot_count.of_schedule r ~register ~round:(fun _ -> round_ns) ~attempt_ns:runtime_ns ~ancilla_ns:fresh
+         ~ancilla_code ~measurements:m ~ccz ~t) with
+    | `Assoc xs -> `Assoc (("status",text "ESTABLISHED")::("runtime",Gap_attribution.quantity runtime_ns)::xs)
+    | j -> j in
   let system_path=report_path_of stem "system" in
-  let system,executed=
+  let system=
     if not (Sys.file_exists (Filename.concat root system_path)) then
-      `Assoc ["status",text "NOT_ESTABLISHED";"blocker",text "no System report"],`Null
+      `Assoc ["status",text "NOT_ESTABLISHED";"blocker",text "no System report"]
     else
     let report=Yojson.Safe.from_file (Filename.concat root system_path) in
     if report |> member "status" |> to_string <> "ESTABLISHED" then
       `Assoc ["status",text "NOT_ESTABLISHED";"report",text system_path;
-        "blocker",(match report |> member "blocker" with `String b -> text b | _ -> text "not established")],`Null
-    else begin
-      let vm_path=match report |> member "vm_report" with
-        | `String p -> p | _ -> refuse (stem^": the System report names no vm_report") in
-      let vm=Yojson.Safe.from_file (Filename.concat root vm_path) in
-      let listing=report |> member "listing_md5" |> to_string in
-      let vm_listing=match vm |> member "listing_md5" with
-        | `String m -> m | _ -> vm |> member "provenance" |> member "listing_md5" |> to_string in
-      if vm_listing<>listing then refuse (stem^": the VM report names another listing than the System report");
-      if vm |> member "status" |> to_string <> "RESOURCE_VALIDATED" then refuse (stem^": the VM report is not RESOURCE_VALIDATED");
-      if report |> member "qec_md5" |> to_string <> qec_md5 then
-        refuse (stem^": the System listing compiles another QEC program than the QEC row");
-      let vm_ns=Q.of_string (Yojson.Safe.to_string (member "runtime_upper_bound_ns" vm)) in
-      let e=Shot_count.of_location r (member "location" vm) in
-      (match Shot_count.executed_json r ~arrays ~t:(Shot_count.listing_t_states ~point ~arrays ~unknown_tables qec)
-         ~attempt_ns:vm_ns e with
-       | `Assoc xs -> `Assoc (("status",text "ESTABLISHED") :: xs @ ["report",text system_path;"vm",receipt root vm_path])
-       | j -> j),
-      `Assoc ["CCZ_type",`String (Z.to_string e.ccz_states);"T",`String (Z.to_string e.t_states);
-        "Y_plus",`String (Z.to_string e.measurements)]
-    end in
+        "blocker",(match report |> member "blocker" with `String b -> text b | _ -> text "not established")]
+    else (match row (Q.of_string (report |> member "result" |> member "runtime_ns" |> to_string)) with
+      | `Assoc xs -> `Assoc (xs @ ["report",text system_path])
+      | j -> j) in
+  (* The success hierarchy, one change per row: the paper's estimate; its own
+     locations, rates and factors in this bound's form; the proved source success
+     in place of its factors; less the synthesis error; the .qppm's logical
+     measurements and states in place of its counted locations; then idle
+     locations over each row's runtime (the rows above). *)
+  let model=
+    let path=Filename.concat root (stem^".success") in
+    if Sys.file_exists path then Some (Runtime_spec.parse_success (Artifact_io.read_file path)) else None in
+  let budget (l : Runtime_spec.located) = Q.mul l.count (Q.div l.rate (Q.sub Q.one l.rate)) in
+  let authors_idle,authors_other,authors_factor,authors_attempt=match model with
+    | None -> Q.zero,Q.zero,None,None
+    | Some md ->
+        (match md.idle with Some l -> budget l | None -> Q.zero),
+        List.fold_left (fun a l -> Q.add a (budget l)) Q.zero md.locations,
+        (if md.idle=None && md.locations=[] && md.factors=[] then None
+         else Some (List.fold_left (fun a (f : Runtime_spec.cited) -> Q.mul a f.value) Q.one md.factors)),
+        Option.map (fun (c : Runtime_spec.cited) -> c.value) md.attempt_ns in
+  let counted_exposure : Shot_count.exposure = {block_rounds=[];measurements=m;ccz_states=ccz;t_states=t} in
+  let counted=Shot_count.budget r counted_exposure in
+  (* Each row's Λ by source, so every gap can be traced to the locations that open it. *)
+  let term label value = `Assoc ["kind",text label;"lambda",`Float (Q.to_float value)] in
+  let idle_terms=if Q.sign authors_idle > 0 then [term "paper's idle exposure" authors_idle] else [] in
+  let authors_terms=idle_terms
+    @ (if Q.sign authors_other > 0 then [term "paper's other locations" authors_other] else []) in
+  let counted_terms=List.map (fun (label,n,rate) ->
+    term (".qppm "^label) (Q.mul (Q.of_bigint n) (Q.div rate (Q.sub Q.one rate))))
+    (Shot_count.terms r counted_exposure) in
+  let with_terms terms fields = ("lambda_terms",`List terms)::fields in
+  let step id change fields = `Assoc (("row",text id)::("change",text change)::fields) in
+  let stated fields = ("status",text "ESTABLISHED")::fields in
+  let not_stated = ["status",text "NOT_STATED"] in
+  let hierarchy=[
+    step "paper" "the paper's estimate"
+      (match model with
+       | Some {reported=Some p;_} -> stated (Shot_count.attempts_fields ?attempt_ns:authors_attempt ~lambda:Q.zero ~bound:p.value ())
+       | _ -> not_stated);
+    step "paper_formula" "the paper's own formula, recomputed from its stated inputs"
+      (match model with
+       | Some ({reported=Some p;_} as md) ->
+           let raw,printed=Runtime_spec.paper_success md in
+           if not (Q.equal printed p.value) then
+             refuse (Printf.sprintf "%s: the paper's formula gives %s (%.9g before its rounding), not its reported %s"
+               stem (Q.to_string printed) raw (Q.to_string p.value));
+           ("reproduced_exactly",`Bool true)::("before_the_paper_rounding",`Float raw)
+           ::stated (Shot_count.attempts_fields ?attempt_ns:authors_attempt ~lambda:Q.zero ~bound:printed ())
+       | _ -> not_stated);
+    step "authors" "the paper's locations, rates and factors, in this bound's form"
+      (match authors_factor with
+       | Some f -> with_terms authors_terms (stated (Shot_count.attempts_fields ?attempt_ns:authors_attempt
+           ~lambda:(Q.add authors_idle authors_other) ~bound:f ()))
+       | None -> not_stated);
+    step "source" "the proved source success, for the paper's factors"
+      (with_terms authors_terms (stated (Shot_count.attempts_fields ?attempt_ns:authors_attempt
+         ~lambda:(Q.add authors_idle authors_other) ~bound:r.source_success ())));
+    step "synthesis" "less the synthesis (approximation) error"
+      (with_terms authors_terms (stated (Shot_count.attempts_fields ?attempt_ns:authors_attempt
+         ~lambda:(Q.add authors_idle authors_other) ~bound:r.bound ())));
+    step "qppm_counts" "the .qppm's logical measurements and states, for the paper's counted locations"
+      (with_terms (idle_terms @ counted_terms)
+         (stated (Shot_count.attempts_fields ?attempt_ns:authors_attempt ~lambda:(Q.add authors_idle counted) ~bound:r.bound ())))] in
   paper,`Assoc [
     "stem",text stem;
     "rates",text r.source;"event",text r.event;
     "round_ns",Gap_attribution.quantity round_ns;
     "register",`Assoc (List.map (fun (c,n) -> c,`Int n) register);
     "ancilla_code",text ancilla_code;
-    "counts",`Assoc ["printed_qppm",fst printed;"requested_by_qec",fst requested;"executed_by_system",executed];
+    "printed_qppm_counts",printed;
+    "success_model",(match model with Some _ -> text (stem^".success") | None -> `Null);
+    "success_hierarchy",`List hierarchy;
     "rows",`Assoc [
-      "program",row ~attempt:prog_ns ~ancilla:Q.zero (snd requested);
-      "ppm",row ~attempt:ppm_ns ~ancilla:ppm_life (snd requested);
-      "qec",row ~attempt:qec_ns ~ancilla:qec_life (snd requested);
-      "system",system;
-      "printed_counts_on_ppm_schedule",row ~attempt:ppm_ns ~ancilla:ppm_life (snd printed)];
+      "program",row (runtime prog_report);
+      "ppm",row ~fresh:ppm_life ppm_ns;
+      "qec",row (runtime qec_report);
+      "system",system];
     "reports",`Assoc (List.map (fun layer -> layer,receipt root (report_path_of stem layer)) ["prog";"qppm";"qec"])]
 
 let () =
@@ -565,25 +608,6 @@ let () =
     else hrs Sys.argv.(2) Sys.argv.(3) Sys.argv.(4) Sys.argv.(5) Sys.argv.(6);
     exit 0
   end;
-  if Array.length Sys.argv>=5 && Sys.argv.(1)="--listing-attempts" then begin
-    (* Expected attempts of VM-validated listings compiled from a paper's QEC
-       stage (named by its runtime stem), one VM receipt per argument, as the
-       System row of --expected-attempts evaluates them. *)
-    let stem=Sys.argv.(2) and root=Sys.argv.(3) in
-    let spec=Runtime_spec.parse_spec (Artifact_io.read_file (Filename.concat root (stem^".qec.runtime"))) in
-    let r=Shot_count.of_paper (paper_of spec) in
-    let _,(point,arrays,unknown_tables)=spec_inputs ~reserve:false root spec in
-    let t=Shot_count.listing_t_states ~point ~arrays ~unknown_tables
-      (Qec_text_input.parse (Artifact_io.read_file (Filename.concat root spec.program))) in
-    let rows=List.map (fun path ->
-      let vm=Yojson.Safe.from_file path in
-      let ns=Q.of_string (Yojson.Safe.to_string (Yojson.Safe.Util.member "runtime_upper_bound_ns" vm)) in
-      `Assoc ["vm",text path;
-        "attempts",Shot_count.listing_json r ~arrays ~t ~attempt_ns:ns (Yojson.Safe.Util.member "location" vm)])
-      (Array.to_list (Array.sub Sys.argv 4 (Array.length Sys.argv-4))) in
-    print_endline (Yojson.Safe.to_string (`List rows));
-    exit 0
-  end;
   if Array.length Sys.argv=4 && Sys.argv.(1)="--state-counts" then begin
     (* The states one artifact asks for at a point: a .qppm's printed counts
        N_L/N_T (and their CCZ-type part), or the states a .qec requests and
@@ -611,7 +635,7 @@ let () =
     save output (`Assoc ["schema",text "expected-attempts-v2";
       "producing_executable_md5",text (producing_executable_md5 ());
       "source_revision",text (git_head root);
-      "scope",text "The printed shots line E[N] <= 1/(exp(-Λ)·b) of each paper's .qppm, with Λ evaluated at the paper's published rates on the exposure of each row of its runtime table: the QEC program's register for the row's runtime at the QEC services' syndrome round, the qubits private to a unit (fresh PPM qubits, logical ancilla blocks) for their lifetimes in the row's certified schedule, and the states the QEC program requests; the System row reads the VM location block of its validated listing, whose |T> states are those of the certified words it walks. The last row evaluates the .qppm's own printed counts N_L and N_T on the PPM row's schedule. Surgery regions and factory workspace are charged only at the System layer. Conditional on the rates and on the listing realising the artifact.";
+      "scope",text "The shot count is proved at the .qppm layer: its printed shots line E[N] <= 1/(exp(-Λ)·b), with Λ over its own locations at the paper's published rates (its printed counts N_L and N_T, and its idle locations N_I = V, one logical carrier for one round). The layers below are assumed to realise these rates and supply only time: each row's V is every logical qubit of the program for the row's runtime, in rounds of the paper's code cycle, and on the PPM row also every fresh PPM qubit for its lifetime in the row's certificate. A row's expected time is its attempts times its runtime. Conditional on the rates.";
       "papers",`Assoc (List.map (expected_attempts root) stems)]);
     Printf.eprintf "Expected attempts saved to %s\n%!" output;
     exit 0
@@ -619,6 +643,5 @@ let () =
   prerr_endline "usage: export_hierarchy --hrs (generate|check|both|settle|pin) STAGE.runtime ROOT REPORT.json CERT\n\
 \       export_hierarchy --hrs (busy|count) CERT.plan\n\
 \       export_hierarchy --expected-attempts ROOT OUTPUT.json RUNTIME_STEM...\n\
-\       export_hierarchy --listing-attempts RUNTIME_STEM ROOT VM.json...\n\
 \       export_hierarchy --state-counts ARTIFACT INPUTS";
   exit 2

@@ -1,0 +1,5 @@
+success Gidney2025
+reported 8397/9200 source Library/2505.15917/source/main.tex text per useful pair: the paper takes E(shots) = 9.2 shots for its nine samples (lines 1124, 1216) and a 93.3% chance of no logical error per shot (line 1218), so 9.2/0.933 = 9.86 shots and 4.96 days
+attempt 43452000000000 ns source Library/2505.15917/source/main.tex text 12.07 hours per shot (line 1215)
+idle 69120000000000 at 1/1000000000000000 by product rounded nearest 1/1000 source Library/2505.15917/source/main.tex text 1600 logical qubits for 12 hours of 1-microsecond rounds, 6.9 x 10^13 logical qubit rounds at 10^-15 each: (1 - 10^-15)^(6.9 x 10^13), printed as 93.3% (lines 1158-1159)
+factor 45/46 source Library/2505.15917/source/main.tex text E(shots) = (s + 1)/(1 - P_deviant)/0.99 = 9.2 for s + 1 = 9 samples (lines 1124, 1216): the per-sample factor 9/9.2

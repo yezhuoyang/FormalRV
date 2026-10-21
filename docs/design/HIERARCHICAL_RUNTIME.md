@@ -123,25 +123,27 @@ ResourceVC: give the paper an entry in `figures/hierarchical_runtime.json` (`for
 
 ## Expected attempts at every row
 
-The paper's `.qppm` prints its shots line, `E[N] <= 1/(exp(-Λ)·b)`. `Λ` belongs to a schedule, so
-each row of the runtime table gives its own expected attempts (`shot_count.ml`). What a row charges:
+The shot count is proved at the `.qppm` layer. The `.qppm` prints its shots line,
+`E[N] <= 1/(exp(-Λ)·b)`, with `Λ` over its own locations at the paper's published rates: its printed
+counts `N_L` and `N_T`, and its idle locations `N_I = V`, one logical carrier for one round. The
+layers below are assumed to realise these rates (owner rule, 2026-10-20). They supply only the time
+of an attempt, which fixes `V`:
 
-- **Register.** Every block of the QEC program's register, for the row's runtime, at the
-  `syndrome_round` of the QEC services.
-- **Private qubits.** The qubits private to a unit, for their lifetimes in the row's certified
-  schedule: the fresh qubits of the PPM program, and the logical ancilla blocks of the QEC program.
-  Each report records the sum as `result.local_wire_lifetime`. Program units have none.
-- **States.** The states the QEC program requests. The last row instead charges the `.qppm`'s own
-  printed counts on the PPM row's schedule.
-- **System row.** The VM location block of the listing that `<stem>.system.json` validates. The
-  report names that VM output in `vm_report`.
+- **Every row.** The `.qppm`'s printed counts, and every logical qubit of the program for the row's
+  runtime, in rounds of the paper's code cycle (the QEC services' `syndrome_round`). The qubits are
+  the blocks the QEC program assigns them to, each at its code's rate.
+- **The PPM row**, the `.qppm`'s own schedule, also charges each fresh PPM qubit for its lifetime in
+  the certificate (`result.local_wire_lifetime` of the PPM report). Below it their realisation
+  changes, and they are not charged.
+- **A row's expected time** is its attempts times its runtime; the System row uses `D_sys`.
 
 ```text
 export_hierarchy.exe --expected-attempts . <out.json> FormalRV/Audit/<Paper>/Resource/Runtime/<stem> ...
 ```
 
-A new paper also needs its published rates in `Shot_count.of_paper`. Transcribe them from the paper's
-`Semantic/Compilation/StochasticSuccess.lean`.
+A new paper also needs its published rates in `Shot_count.of_paper`, transcribed from the paper's
+`Semantic/Compilation/StochasticSuccess.lean`. That module's budget theorem states the same
+locations for the headline row.
 
 ## Budgets from the audited papers
 

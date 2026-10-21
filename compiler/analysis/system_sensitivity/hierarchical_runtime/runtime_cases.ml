@@ -367,5 +367,19 @@ let () =
   check "unavailable table index" (List.sort compare (Unit_keys.key_vars ["T"] e)=["q"]);
   check "available table index" (List.sort compare (Unit_keys.key_vars [] e)=["i";"q";"t"]);
 
+  (* A paper's success model: its own formula, rounded as it prints it. *)
+  let md=Runtime_spec.parse_success
+    "success t\nreported 89/100 rounding error up 1/100 source s text x\nidle 100 at 1/1000 by union source s text x\nfactor 99/100 source s text x\n" in
+  let raw,printed=Runtime_spec.paper_success md in
+  check "union survival times the factors, the error rounded up"
+    (Q.equal printed (Q.of_string "89/100") && abs_float (raw -. 0.891) < 1e-12);
+  let md=Runtime_spec.parse_success "success t\nidle 1000 at 1/1000 by product rounded nearest 1/100 source s text x\n" in
+  check "product survival printed to the nearest step" (Q.equal (snd (Runtime_spec.paper_success md)) (Q.of_string "37/100"));
+  refuses "an unknown rule" (fun () -> Runtime_spec.parse_success "success t\nidle 1 at 1/2 by sum source s text x\n");
+  refuses "a rate of one" (fun () -> Runtime_spec.parse_success "success t\nidle 1 at 1 by union source s text x\n");
+  refuses "a line without its citation" (fun () -> Runtime_spec.parse_success "success t\nfactor 1/2\n");
+  refuses "a second reported success" (fun () ->
+    Runtime_spec.parse_success "success t\nreported 1/2 source s text x\nreported 1/3 source s text x\n");
+
   if !failures > 0 then (Printf.printf "%d runtime case(s) failed\n" !failures; exit 1)
   else print_endline "runtime cases: all passed"
