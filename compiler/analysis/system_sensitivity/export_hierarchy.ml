@@ -392,7 +392,10 @@ let result_ns report key =
 let receipt root path =
   `Assoc ["path",text path;"md5",text (lf_md5 (Artifact_io.read_file (Filename.concat root path)))]
 
-let expected_attempts root stem =
+(* [system_runtime], when given, is a System runtime from elsewhere than the
+   installed strict report, with its source: the System row is computed from it
+   by the same rule as every row, and names the source. *)
+let expected_attempts ?system_runtime root stem =
   let open Yojson.Safe.Util in
   let _,_,prog_report,_=installed_stage root stem "prog"
   and _,qppm_spec,qppm_report,qppm_text=installed_stage root stem "qppm"
@@ -426,6 +429,10 @@ let expected_attempts root stem =
     | j -> j in
   let system_path=report_path_of stem "system" in
   let system=
+    match system_runtime with
+    | Some (ns,source) ->
+        (match row ns with `Assoc xs -> `Assoc (xs @ ["runtime_source",text source]) | j -> j)
+    | None ->
     if not (Sys.file_exists (Filename.concat root system_path)) then
       `Assoc ["status",text "NOT_ESTABLISHED";"blocker",text "no System report"]
     else
@@ -643,17 +650,23 @@ let () =
   end;
   if Array.length Sys.argv>=4 && Sys.argv.(1)="--expected-attempts" then begin
     let root=Sys.argv.(2) and output=Sys.argv.(3) in
-    let stems=Array.to_list (Array.sub Sys.argv 4 (Array.length Sys.argv-4)) in
+    (* `--system-runtime STEM NS SOURCE` gives STEM's System row a runtime and its source. *)
+    let rec parse stems given = function
+      | "--system-runtime"::stem::ns::source::rest -> parse stems ((stem,(Q.of_string ns,source))::given) rest
+      | stem::rest -> parse (stem::stems) given rest
+      | [] -> List.rev stems,given in
+    let stems,given=parse [] [] (Array.to_list (Array.sub Sys.argv 4 (Array.length Sys.argv-4))) in
     save output (`Assoc ["schema",text "expected-attempts-v2";
       "producing_executable_md5",text (producing_executable_md5 ());
       "source_revision",text (git_head root);
       "scope",text "The shot count is proved at the .qppm layer: its printed shots line E[N] <= 1/(exp(-Λ)·b), with Λ over its own locations at the paper's published rates (its printed counts N_L and N_T, and its idle locations N_I = V, one logical carrier for one round). The layers below are assumed to realise these rates and supply only time: each row's V is every logical qubit of the program for the row's runtime, in rounds of the paper's code cycle, and on the PPM row also every fresh PPM qubit for its lifetime in the row's certificate. A row's expected time is its attempts times its runtime. Conditional on the rates.";
-      "papers",`Assoc (List.map (expected_attempts root) stems)]);
+      "papers",`Assoc (List.map (fun stem ->
+        expected_attempts ?system_runtime:(List.assoc_opt stem given) root stem) stems)]);
     Printf.eprintf "Expected attempts saved to %s\n%!" output;
     exit 0
   end;
   prerr_endline "usage: export_hierarchy --hrs (generate|check|both|settle|pin) STAGE.runtime ROOT REPORT.json CERT\n\
 \       export_hierarchy --hrs (busy|count) CERT.plan\n\
-\       export_hierarchy --expected-attempts ROOT OUTPUT.json RUNTIME_STEM...\n\
+\       export_hierarchy --expected-attempts ROOT OUTPUT.json [--system-runtime STEM NS SOURCE] RUNTIME_STEM...\n\
 \       export_hierarchy --state-counts ARTIFACT INPUTS";
   exit 2
