@@ -43,7 +43,7 @@ representation.
 | Monolithic machine services | The paper fixes the qubit count, distance, cycle time, reaction time and factory; the VM also needs decoders, bandwidths and gate parallelism, which the paper does not model. They are declared non-binding ([Inputs/README.md](Inputs/README.md)). |
 | Logical-measurement lowering | Non-affine placement maps (the adder on separate registers) are lowered by the opt-in mapped normaliser, which has bounded regression checks and no Lean certificate; its printed outcome tolerance is vacuous (J8). |
 | Encoded lowering | `reset-read` with `pipeline-carry` runs the legacy R1 lowering (as GE2021's recorded recipe does), which records unproved operand separations as obligations rather than refusing. |
-| Correctness at scale | The success bound of the top row is proved for the source from two named contracts, the coset initialiser's and the windowed multiplication's ([Semantic guide](../Semantic/README.md#the-success-bound-the-top-row-states)); the contracts are not proved; the small-register regression checks pieces of them numerically. |
+| Correctness at scale | The success bound of the top row is proved for the source from its `requires` (`jc_top_semantic_full`), both new gadgets' contracts proved, the coset initialiser's and the windowed multiplication's ([Semantic guide](../Semantic/README.md#the-success-bound-the-top-row-states)); it is not transported to the `.qppm` (J8). |
 
 ## Supporting material
 
