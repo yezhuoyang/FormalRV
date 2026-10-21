@@ -13,7 +13,7 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 
 - `.prog`: each Toffoli is priced at 4/(1 − p_r) + 1 = 5.08 logical cycles of 18 µs (`jones_toffoli`, p_r = 0.02 at p = 10⁻⁴, main.tex:581). A measurement-based uncompute has no Toffoli.
 - `.qppm` (root, `prepare_mapped_qppm --jones`): every Toffoli is the four-T `jonesFourT` gadget.
-- `.qec` (root, `prepare_qec`, `PinnacleGB254 [[254,14,16]]` memory, processing and ancilla blocks): no CCZ-type requests, four T states per Toffoli.
+- `.qec` (root, `prepare_qec`, `PinnacleGB254 [[254,14,16]]` memory, processing and ancilla blocks): no CCZ-type requests, four T states per Toffoli. A recompile adding Gidney2025's general QEC passes (`fuse-fanout`, `fuse-cx-pair`, `dead-port-read`, `stream-z`, `family-extents`, `gadget-read`, `reset-read`, `merge-phase`) did not finish in 4 hours (peak 4.8 GB), so the installed QEC is the one without them.
 
 ## The runtime table
 
