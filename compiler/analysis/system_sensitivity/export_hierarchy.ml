@@ -43,6 +43,11 @@ let inputs ?(overrides=[]) path =
     | _ -> None in
   overrides@List.filter (fun (k,_) -> not (List.mem_assoc k overrides)) !point,arrays,List.rev !omitted
 
+(* The program a report was made for, by its text with carriage returns
+   removed: a checkout's line endings do not change the program, so a report
+   names the same program from every clone. *)
+let program_md5 t = Digest.to_hex (Digest.string (String.concat "" (String.split_on_char '\r' t)))
+
 let fingerprint root path =
   let content=Artifact_io.read_file (Filename.concat root path) in
   `Assoc ["path",text path;"joined_bytes_md5",text (Digest.to_hex (Digest.string content))]
@@ -142,8 +147,8 @@ let hrs mode spec_path root report_path cert_path =
     | m -> refuse ("unknown --hrs mode "^m) in
   let started=Sys.time () in
   let program_text,program_md5=match spec.layer with
-    | Runtime_spec.Prog -> let t=Progc.load_prog (Filename.concat root spec.program) in t,Digest.to_hex (Digest.string t)
-    | _ -> let t=Artifact_io.read_file (Filename.concat root spec.program) in t,Digest.to_hex (Digest.string t) in
+    | Runtime_spec.Prog -> let t=Progc.load_prog (Filename.concat root spec.program) in t,program_md5 t
+    | _ -> let t=Artifact_io.read_file (Filename.concat root spec.program) in t,program_md5 t in
   let timed=List.map fst spec.timed in
   let source_path () = match spec.source with
     | Some s -> s
@@ -372,7 +377,7 @@ let installed_stage root stem layer =
   let text=match spec.layer with
     | Runtime_spec.Prog -> Progc.load_prog (Filename.concat root spec.program)
     | _ -> Artifact_io.read_file (Filename.concat root spec.program) in
-  if report |> member "program_md5" |> to_string <> Digest.to_hex (Digest.string text) then
+  if report |> member "program_md5" |> to_string <> program_md5 text then
     refuse (name^": the report was made for another program");
   spec_path,spec,report,text
 
@@ -405,11 +410,11 @@ let expected_attempts root stem =
   let ppm_life=match result_ns qppm_report "local_wire_lifetime" with
     | Some q -> q | None -> refuse (stem^".qppm: the report records no local-wire lifetime; check the stage again") in
   let qec=Qec_text_input.parse qec_text in
-  let printed,(m,ccz,t)=Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file qppm_text) in
+  let printed,(m,ccz,t,plain_t)=Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file qppm_text) in
   let census=match prog_report |> member "detail" |> member "coverage" |> member "toffolis_in_source_census" with
     | `String c -> Z.of_string c
     | _ -> refuse (stem^".prog: the report records no source Toffoli census") in
-  (try Shot_count.one_state_per_toffoli ~census ~ccz with Invalid_argument e -> refuse (stem^": "^e));
+  (try Shot_count.toffoli_states r ~census ~ccz ~plain_t with Invalid_argument e -> refuse (stem^": "^e));
   let register=Shot_count.register ~point qec and ancilla_code=Shot_count.ancilla_code qec in
   (* Λ at a row: the .qppm's counts, and the program's qubits for the row's runtime. *)
   let row ?(fresh=Q.zero) runtime_ns =
@@ -498,6 +503,7 @@ let expected_attempts root stem =
     "ancilla_code",text ancilla_code;
     "printed_qppm_counts",printed;
     "source_toffoli_census",`String (Z.to_string census);
+    "toffoli_construction",text (Shot_count.toffoli_construction r);
     "success_model",(match model with Some _ -> text (stem^".success") | None -> `Null);
     "success_hierarchy",`List hierarchy;
     "rows",`Assoc [
@@ -620,14 +626,14 @@ let () =
     let path=Sys.argv.(2) in
     let point,arrays,unknown_tables=inputs Sys.argv.(3) in
     let body=Artifact_io.read_file path in
-    let counts,_=if Filename.check_suffix path ".qppm" then
-        Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file body)
+    let counts=if Filename.check_suffix path ".qppm" then
+        fst (Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file body))
       else if Filename.check_suffix path ".qec" then
         let file=Qec_text_input.parse body in
-        (match Shot_count.qec_counts ~point ~arrays ~unknown_tables file with
-         | `Assoc xs,c -> `Assoc (xs @ [
+        (match fst (Shot_count.qec_counts ~point ~arrays ~unknown_tables file) with
+         | `Assoc xs -> `Assoc (xs @ [
              "T_listing",`String (Z.to_string (Shot_count.listing_t_states ~point ~arrays ~unknown_tables file));
-             "declared_tsynth_is_words",`Bool (Shot_count.tsynth_is_words ~arrays)]),c
+             "declared_tsynth_is_words",`Bool (Shot_count.tsynth_is_words ~arrays)])
          | j -> j)
       else refuse "state counts read a .qppm or a .qec" in
     print_endline (Yojson.Safe.to_string (`Assoc ["artifact",text path;

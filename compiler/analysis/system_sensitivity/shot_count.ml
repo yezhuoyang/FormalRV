@@ -26,8 +26,15 @@ let fail s = invalid_arg ("shot count: " ^ s)
 (* A code's block error per round, and the logical qubits a block holds. *)
 type code_rate = { per_round : Q.t; logicals : int }
 
+(* How the paper builds a Toffoli, and so the states each source Toffoli
+   requests in its estimate. *)
+type toffoli =
+  | Ccz_state     (* one CCZ-type state (|CCZ>, |AutoCCZ>) *)
+  | Jones_four_t  (* Jones' construction: four |T> states, no CCZ-type state *)
+
 type rates = {
   paper : string;
+  toffoli : toffoli;
   codes : (string * code_rate) list;
   measurement : Q.t;       (* one logical measurement or |Y+> preparation (pL) *)
   ccz : Q.t; t : Q.t;
@@ -46,6 +53,7 @@ let q s = Q.of_string s
    readout's synthesis error E < 0.000281. *)
 let ge2021 = {
   paper="ge2021";
+  toffoli=Ccz_state;
   codes=["Surface",{per_round=q "1/1000000000000000";logicals=1}];
   measurement=q "27/1000000000000000";
   ccz=q "544/10000000000000"; t=q "544/10000000000000";
@@ -59,6 +67,7 @@ let ge2021 = {
    preparation's synthesis error E <= 32 * 2*10^-9. *)
 let gidney2025 = {
   paper="gidney2025";
+  toffoli=Ccz_state;
   codes=["Surface",{per_round=q "1/1000000000000000";logicals=1};
          "YokedSurface2D_d11_w16_ws",{per_round=q "194/1000000000000000";logicals=194}];
   measurement=q "25/1000000000000000";
@@ -73,6 +82,7 @@ let gidney2025 = {
    error E < 0.000281, as for Gidney-Ekera. *)
 let cainxu = {
   paper="cainxu";
+  toffoli=Ccz_state;
   codes=["LP24",{per_round=q "1/100000000000";logicals=1480}];
   measurement=q "14/100000000000";
   ccz=q "112/1000000000000"; t=q "2/1000000";
@@ -146,7 +156,8 @@ let total work tag = Option.value ~default:Z.zero (List.assoc_opt tag work)
 let counted tag count = {Layer_walk.tag;count}
 
 (* The printed counts of a .qppm at the point: N_L and N_T by the leaf rule
-   that prints them, and the CCZ-type part of N_T. *)
+   that prints them, the CCZ-type part of N_T, and its plain |T> part (the
+   |T> states outside rotation synthesis). *)
 let printed_counts ~point ~arrays ~unknown_tables (file : Qppm_ast.qppm_file) =
   let leaf (p : Qppm_ast.ast) = match p with
     | Qppm_ast.PpmRot r -> [counted "N_L" (Gexpr.Arr ("synthBits",r.pexp));
@@ -154,25 +165,43 @@ let printed_counts ~point ~arrays ~unknown_tables (file : Qppm_ast.qppm_file) =
     | Gate _ | Rot _ | FrameC _ -> fail "a circuit leaf has no printed count"
     | PrepMagic ((CczState | AutoCczState),_) ->
         [counted "N_L" (Gexpr.Lit 0);counted "N_T" (Gexpr.Lit 1);counted "CCZ" (Gexpr.Lit 1)]
-    | p -> [counted "N_L" (Gexpr.Lit (Noise_count.leaf Noise_count.L p));
-            counted "N_T" (Gexpr.Lit (Noise_count.leaf Noise_count.T p))] in
+    | p -> let t=Noise_count.leaf Noise_count.T p in
+        [counted "N_L" (Gexpr.Lit (Noise_count.leaf Noise_count.L p));
+         counted "N_T" (Gexpr.Lit t);counted "T_plain" (Gexpr.Lit t)] in
   let profile = {Layer_walk.name="printed noise counts";
-    prices=["N_L",Q.zero;"N_T",Q.zero;"CCZ",Q.zero];
+    prices=["N_L",Q.zero;"N_T",Q.zero;"CCZ",Q.zero;"T_plain",Q.zero];
     ppm_leaf=leaf;qec_leaf=(fun _ _ _ -> fail "a .qppm has no QEC statement")} in
   let work=(Layer_walk.run_ppm ~trip_limit:200_000_000 ~unknown_tables ~point ~arrays ~profile file).totals.work in
-  let n_l=total work "N_L" and n_t=total work "N_T" and ccz=total work "CCZ" in
+  let n_l=total work "N_L" and n_t=total work "N_T" and ccz=total work "CCZ" and plain=total work "T_plain" in
   if Z.lt n_t ccz then fail "CCZ-type states exceed N_T";
   `Assoc ["N_L",`String (Z.to_string n_l);"N_T",`String (Z.to_string n_t);
-          "CCZ_type",`String (Z.to_string ccz)],
-  (n_l,ccz,Z.sub n_t ccz)
+          "CCZ_type",`String (Z.to_string ccz);"T_plain",`String (Z.to_string plain)],
+  (n_l,ccz,Z.sub n_t ccz,plain)
 
-(* Every Toffoli of the source is one CCZ-type state of the .qppm, as the
-   papers count them: a Toffoli compiled otherwise (seven |T> states, a window
-   the selection missed) charges the shot count states the estimate has not. *)
-let one_state_per_toffoli ~census ~ccz =
-  if not (Z.equal census ccz) then
-    fail (Printf.sprintf "the .qppm requests %s CCZ-type states for %s source Toffolis; each Toffoli takes one"
-            (Z.to_string ccz) (Z.to_string census))
+(* Each source Toffoli requests the states of the paper's construction, as the
+   paper counts them, so the shot count charges no state the estimate has not.
+   With CCZ-type states, exactly one per Toffoli: a Toffoli compiled otherwise
+   (seven |T> states, a window the selection missed) is refused. With Jones'
+   construction, no CCZ-type state and four plain |T> states per Toffoli; the
+   source's own T gates are plain |T> states too, so four per Toffoli is a
+   lower bound on them. *)
+let toffoli_states r ~census ~ccz ~plain_t =
+  match r.toffoli with
+  | Ccz_state ->
+      if not (Z.equal census ccz) then
+        fail (Printf.sprintf "the .qppm requests %s CCZ-type states for %s source Toffolis; each Toffoli takes one"
+                (Z.to_string ccz) (Z.to_string census))
+  | Jones_four_t ->
+      if Z.sign ccz <> 0 then
+        fail (Printf.sprintf "the .qppm requests %s CCZ-type states; %s builds each Toffoli from four |T> states"
+                (Z.to_string ccz) r.paper);
+      if Z.lt plain_t (Z.mul (Z.of_int 4) census) then
+        fail (Printf.sprintf "the .qppm requests %s plain |T> states for %s source Toffolis; each Toffoli takes four"
+                (Z.to_string plain_t) (Z.to_string census))
+
+let toffoli_construction r = match r.toffoli with
+  | Ccz_state -> "one CCZ-type state per Toffoli"
+  | Jones_four_t -> "Jones: four |T> states per Toffoli, no CCZ-type state"
 
 (* The states a .qec requests at the point: CCZ-type, |T> (each rotation its
    rmagic) and |Y+> preparations. *)
