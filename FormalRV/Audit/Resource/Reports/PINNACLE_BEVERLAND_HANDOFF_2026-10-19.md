@@ -1,5 +1,31 @@
 # Pinnacle and Beverland2022 handoff — 19 October 2026
 
+## Continuation update (20 October 2026, night)
+
+**Pinnacle: 37.5% (3/8). Beverland2022: 37.5% (3/8). Change: 0 points each.**
+
+**Beverland.** The independent VM now gets through most of the whole listing at the assumed point
+but has no verdict. `df349e7f` (resource VM, gated: suite, corpus, vm-random, GE2021, Gidney 2025,
+large examples) makes residue-class quotients exact, hulls and counts per class, cuts a first-trip
+`case`, keeps table-sum steps as declared steps, cuts multi-index tables and closed-form-less sums
+exactly, and reuses multiplication summaries across exponent steps. The System listing was rerun
+with `--opt derive-contracts,min-arms` (scratch `BeverlandMinArmsSystem.sysprog`, SHA256
+`ef8eb451...`): the default schedule bounded each `hadamards` window by its larger arm, a start
+time that moved with the exponent index. On it the VM passes coset preparation, the adder chains
+and the first multiplications, and walks the readout's semiclassical rotations exactly; the
+307-trip exponent loop of `bvRecycled` is cut to exact single trips and grows about 1.1 GB per
+minute (14.5 GB half way). It was stopped for machine memory (another session held 23 GB).
+Command (scratch receipts `BeverlandVMFinal.*`): `vm_classq10/resource_vm.exe
+BeverlandMinArmsSystem.sysprog --json --validate-resources --inputs BeverlandVM.inputs --machine
+Inputs/Assumed/assumed_ns_e4.machine` with `FORMALRV_VM_STRUCTURE_LIMIT=60000000
+FORMALRV_VM_CACHE_LIMIT=256`. Next: run it with 32 GB free, or cut what each exact trip keeps (a
+live-heap profile, `FORMALRV_VM_MEMPROF_LIVE=1` with `FORMALRV_VM_TIME_LIMIT`, names it).
+
+**Pinnacle.** `38b17f2f` memoizes the admission's family-bound proofs: byte-identical QEC (sha1
+`ba88aafc`), admit families 17,416 s to 3,685 s. The System stage on the banked QEC with
+`Inputs/Assumed` has not been run (the 54 MB QEC needs more memory than was free).
+
+
 ## Continuation update (19 October 2026, evening)
 
 **Pinnacle: 37.5% (3/8). Beverland2022: 37.5% (3/8). Change: 0 points each.**

@@ -1800,3 +1800,11 @@ Generated stages must be read through the shared program-stage readers.
 The portable next-agent checkpoint is
 [the two-paper handoff](../../../Resource/Reports/PINNACLE_BEVERLAND_HANDOFF_2026-10-19.md).
 All production runs are terminal; completion remains **37.5% (3/8), delta 0**.
+
+### Admission speed-up (20 October 2026)
+
+`38b17f2f` memoizes the per-access family-bound proofs of the QEC admission (`qec_families.ml`).
+At the same flags `prepare_qec` writes a byte-identical QEC (sha1 `ba88aafc`, 54,312,225 bytes);
+"admit families" falls from 17,416 s to 3,685 s of cpu, the whole run to 10,591 s wall at 6.6 GB.
+The System stage on this QEC with `Inputs/Assumed` is the next step; it was not run (memory).
+Completion remains **37.5% (3/8), change 0**.

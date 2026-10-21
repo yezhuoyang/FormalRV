@@ -1,9 +1,9 @@
-# Validation status — 2026-10-19
+# Validation status — 2026-10-20
 
 ## Completion percentage
 
 **Full-stack implementation milestone completion: 37.5% (3 of 8 complete), as of
-19 October 2026; change since the previous report: 0 percentage points.**
+20 October 2026; change since the previous report: 0 percentage points.**
 The same eight milestones apply to Pinnacle and Beverland2022. Each completed milestone contributes
 12.5 percentage points; partial and open milestones contribute zero.
 
@@ -20,8 +20,8 @@ Component VM results and equation replay do not close whole-paper milestones.
 | 3. Whole logical stage compiled to matching code-family QEC with parser readback | Complete | Complete distance-13 surface-code QEC: 8,286,107 bytes; parser readback passed before installation. |
 | 4. Paper-specific transformations, protocols and architecture implemented | Partial; no completion credit | Partial. By user decision of 20 October 2026 the 73 loop-parametric Clifford quarter sites in 13 bodies stay as resource-charged capsules, reported as an over-count against the paper's free Cliffords, not eliminated. Open: two-tile packing, the fast-block measurement-ancilla region and extraction schedule, and k=2 preparation/readout preserving the spectator logical. |
 | 5. Concrete target-point inputs and source/layout obligations admitted | Open | Open: cm, nA, ehL and ten machine services are now chosen by us (user decision of 19 October 2026; `Inputs/Assumed`), which is a reported gap, not the paper's values; seven rich-predicate projection gaps and 144 layout obligations remain. |
-| 6. Complete paper System schedule generated and admitted | Open | Open: at the assumed point the System stage passes the negated guard (new syntax, `bce51196`) and waits on a regenerated QEC (`7e50499a`); no schedule yet. |
-| 7. Independent resource VM validates the full-paper listing | Open | Open: no admitted System listing for the resource VM. |
+| 6. Complete paper System schedule generated and admitted | Open | Open: at the assumed point the System stage writes a whole-program listing in report-only mode (with `min-arms`: 15,041,162 bytes); 21 C5, 282 C6 span and 7 C6 trip checks are not proved, so it is not admitted, and the point is ours, not the paper's. |
+| 7. Independent resource VM validates the full-paper listing | Open | Open: on that listing the VM (`df349e7f`) passes the adder chains and walks the readout's rotations; its 307-trip exponent loop, cut to exact single trips, needs about 25-30 GB and was stopped for machine memory; no verdict. |
 | 8. Published resource point reproduced or discrepancy reconciled from the admitted full program | Open | Open: no admitted full-program result to compare with the published target point. |
 
 Every subsequent progress report should state the current percentage, completed
@@ -1296,3 +1296,43 @@ listing's parameters (scratch `BeverlandVM.inputs`: `bits`, `wExp`, `wMul` were 
 into the QEC; six unused names bound to 0), it stops at `PARTITION_LIMIT` in
 `relocMajChain__accBase_e2d32bf...` (line 53,937, a 2,092-trip loop) after 1,244 s and 11 GB,
 with `FORMALRV_VM_STRUCTURE_LIMIT=60000000`. Completion remains **37.5% (3/8), change 0**.
+
+### Independent VM on the full listing: adder chains and readout pass, exponent loop out of memory (20 October 2026)
+
+Completion remains **37.5% (3/8), change 0**: the VM has not validated the whole listing.
+
+**Listing.** The System stage was rerun with `--opt derive-contracts,min-arms` (finding F41's
+existing option; same QEC, machine, inputs and report-only mode as the first listing): 15,041,162
+bytes, SHA256 `ef8eb451...`, 1,414 s, 12.0 GB, the same 21/282/7 open listing checks. `min-arms`
+charges a presence-coded minimum at its smaller arm: the `hadamards` before each multiplication
+covers min(5, remaining exponent wires) wires, 5 at every trip, which the default schedule bounded
+by the larger arm (a start time that moved with the exponent index, 423 occurrences).
+
+**VM changes** (OCaml, `ftq_vm/ocaml/resource_vm.ml`, commit `df349e7f`, each with cases against the
+trips written out; gates: VM suite 3,269 rows and cases, 0 failures; corpus 1,240 pairs same;
+vm-random 0 of 5,436 differ; GE2021, Gidney 2025 and the 8 large examples give the base VM's
+verdicts):
+
+- quotients of a loop index on its residue classes (a two-qubit tile's block address `338*(x/2)`)
+  are exact, so the 2,092-trip Cuccaro chains are walked as two classes instead of 1,046 blocks
+  (the stop at `PARTITION_LIMIT`);
+- a class's sites, windows and counts are taken over its own trips; a `case` on the first trip
+  under classes is one cut;
+- a declared step that is a table sum varying over the region stays a declared step;
+- a table read at several loop indices, and a sum without a closed form, cut the loop with the
+  smallest range (exact partitions; a sum's binder is not cut, its terms are taken one by one);
+- the parametric walk keeps numeric formals concrete first and walks a jointly kept formal whose
+  argument varies from call to call as a parameter again, so the two multiplications are walked
+  2-3 times in all instead of once per exponent step.
+
+**Result.** With `FORMALRV_VM_STRUCTURE_LIMIT=60000000` and `FORMALRV_VM_CACHE_LIMIT=256`, the VM
+passes everything before the exponent loop of `bvRecycled` (coset preparation, the adder chains,
+the first multiplications) and walks the readout's rotation loops exactly. The exponent loop
+(307 trips, each with two multiplications and two windows of semiclassical rotations,
+`(10*u1 + q27) % nA` rotations per exponent bit) is cut to single trips, which is exact; about half
+way through it the process held 14.5 GB and grew by about 1.1 GB per minute. It was stopped at
+22:38 because the machine had 4.7 GB free (another session held 23 GB). Extrapolated, the whole
+listing needs about 25-30 GB. No verdict was produced: this is a resource limit, not a refusal.
+
+**Next.** Run the same command when 32 GB is free, or reduce what each exact trip of the exponent
+loop keeps (the live-heap profile `FORMALRV_VM_MEMPROF_LIVE` at about 1,400 cpu-s names it).
