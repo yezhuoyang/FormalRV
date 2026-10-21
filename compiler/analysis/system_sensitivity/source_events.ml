@@ -750,7 +750,9 @@ type qec_record_name =
    [record_names] the names of records other units may access. With
    [record_names], a run of statements refuses a decode of bits it did not
    write: which blocks wrote them is not known here. *)
-let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outside ?record_names ?segment ?call_values
+(* [globals] as for [extract]: a QEC gadget may read `params` it does not take
+   (an entry contract's declared sizes do). *)
+let qec_extract ?(globals=[]) ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outside ?record_names ?segment ?call_values
     ~unknown_tables ~arrays ~(classify:template:bool -> string -> int) (file : Qec_ast.qec_file) ~gadget ~arguments =
   let open Qec_ast in
   let data_families=["LogicData",0] and data_base=0 in
@@ -1054,7 +1056,7 @@ let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outsi
     if g.gmagic_in<>[] then refuse "QEC gadget %s expects a prefetched magic state" name;
     if List.length values <> List.length g.gformals then refuse "QEC call arity: %s" name;
     let env=List.concat (List.map2 (fun f v -> match f with
-      | FIdx x -> [x,v] | FFam _ -> []) g.gformals values) in
+      | FIdx x -> [x,v] | FFam _ -> []) g.gformals values) @ globals in
     run fuel env frame (name::stack) (Hashtbl.create 16) (ref []) reads g.gbody in
   (match segment with
   | Some (name,bindings,body) ->

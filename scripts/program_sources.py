@@ -8,7 +8,8 @@ A stage `NAME.<ext>` is a folder (user decision 2026-10-01) holding:
   `main.<ext>`             the main program (with the declarations written after it, e.g. its `resource`);
   `main.spec.<ext>`        the main program's specification;
   `sources`                the build list: the files in the order they are joined.
-A gadget whose name is the header's, `main` or `sources` gets the file `<gadget>.gadget.<ext>`.
+A gadget whose name is the header's, `main` or `sources` gets the file `<gadget>.gadget.<ext>`; a name over 64
+characters gets its first 40, `__` and 12 hex digits of its MD5 (`member_base`).
 
 Layout `machine` (opt-in per folder; `docs/design/PROGRAM_STAGE_FOLDERS.md`): the text starts with its
 `machine` block, and that block with the `spec` blocks directly after it is the first member, `NAME.machine`
@@ -160,6 +161,15 @@ HEADS = (('gadget', re.compile(r'gadget\s+([^\s\[(:]+)')),
          ('spec', re.compile(r'spec\s+([^\s:]+)\s*:')))
 PROGRAM = re.compile(r"program\b\s*([A-Za-z_][\w']*)?")
 UNSAFE = re.compile(r'[\\/:*?"<>|]')
+
+
+def member_base(name: str) -> str:
+    """A member's base name: a name over 64 characters (a gadget cloned by value names its arguments) is cut
+    to its first 40 and the first 12 hex digits of its MD5, so that paths stay within the platform's limit;
+    the member's text still names the gadget in full. compiler/lib/syntax/program_source.ml applies the same
+    rule."""
+    s = UNSAFE.sub('_', name)
+    return s if len(s) <= 64 else s[:40] + '__' + hashlib.md5(s.encode('utf-8')).hexdigest()[:12]
 MACHINE = re.compile(r'machine[ \t\n\r\x0b\x0c{]')
 MACHINE_SUFFIX = '.machine'
 LAYOUTS = (None, 'machine')
@@ -245,10 +255,10 @@ def plan(text: str, stem: str, ext: str = '', layout: str | None = None) -> list
         elif o == 'MAIN':
             names.append('main' + ext)
         elif o.startswith('G:'):
-            g = UNSAFE.sub('_', o[2:])
+            g = member_base(o[2:])
             names.append((g + '.gadget' if g in (stem, 'main', 'sources') else g) + ext)
         else:
-            names.append(UNSAFE.sub('_', o[2:]) + '.spec' + ext)
+            names.append(member_base(o[2:]) + '.spec' + ext)
     runs: list[tuple[str, list[str]]] = []
     for name, b in zip(names, bs):
         if runs and runs[-1][0] == name:

@@ -20,7 +20,10 @@ NAME.<ext>/
 ```
 
 A gadget named like the header, `main` or `sources` gets `<gadget>.gadget.<ext>`. The characters `\/:*?"<>|`
-in a gadget name become `_` in its file name.
+in a gadget name become `_` in its file name. A name longer than 64 characters (a gadget cloned by value names
+its arguments) is cut to its first 40 characters, `__` and the first 12 hex digits of its MD5, so that paths
+stay within the 260-character limit of Windows and of git there; the member's text still names the gadget in
+full (2026-10-21).
 
 The stage's text is the listed members concatenated in order. It is byte-identical to the single file it
 was split from, so parses, digests, Lean proofs that read the text, and VM runs all see exactly the same

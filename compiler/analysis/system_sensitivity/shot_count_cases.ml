@@ -49,4 +49,13 @@ let () =
     (Formalrv_compile.Rotation_synthesis.declared_t_mismatch [|0;0;0;1;94;94|]=Some (4,94,92));
   require "word arrays" (word_arrays (table [||]) "tSynth" 31=Some 116
     && word_arrays (table [||]) "tSynth" 40=Some 0 && word_arrays (table tsynth) "synthLen" 4=None);
-  print_endline "shot count: certified words, schedule exposure and attempts passed"
+  (* Where E is per request, it is filled at the point; a proved E is kept. *)
+  let b = at_point beverland ~requests:(Z.of_int 1000) in
+  require "per-request synthesis error" (Q.equal b.synthesis_error (q "2/1000000")
+    && Q.equal b.bound (Q.sub Q.one (q "2/1000000")));
+  require "a proved budget is kept" (at_point ge2021 ~requests:(Z.of_int 1000) == ge2021);
+  rejects "a synthesis error that leaves no success"
+    (fun () -> at_point pinnacle ~requests:(Z.of_int 500_000_000));
+  require "unproved sources are named" (beverland.assumed_source <> None && pinnacle.assumed_source <> None
+    && ge2021.assumed_source = None && (of_paper "pinnacle").paper = "pinnacle");
+  print_endline "shot count: certified words, schedule exposure, attempts and per-request synthesis passed"

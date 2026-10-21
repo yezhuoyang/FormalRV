@@ -366,14 +366,18 @@ let installed_stage root stem layer =
   let spec_path=Filename.concat root (stem^"."^layer^".runtime") in
   let spec=Runtime_spec.parse_spec (Artifact_io.read_file spec_path) in
   let path=Filename.concat root (report_path_of stem layer) in
-  if not (Sys.file_exists path) then refuse (name^": no installed report");
-  let report=Yojson.Safe.from_file path in
-  if report |> member "status" |> to_string <> "ESTABLISHED" then refuse (name^": the report is not established");
   let text=match spec.layer with
     | Runtime_spec.Prog -> Progc.load_prog (Filename.concat root spec.program)
     | _ -> Artifact_io.read_file (Filename.concat root spec.program) in
-  if report |> member "program_md5" |> to_string <> Digest.to_hex (Digest.string text) then
-    refuse (name^": the report was made for another program");
+  (* The report, or why the row has none: a stage whose runtime is not
+     established blocks only its own row. *)
+  let report=
+    if not (Sys.file_exists path) then Error (name^": no installed report") else
+    let report=Yojson.Safe.from_file path in
+    if report |> member "status" |> to_string <> "ESTABLISHED" then Error (name^": the report is not established")
+    else if report |> member "program_md5" |> to_string <> Digest.to_hex (Digest.string text) then
+      refuse (name^": the report was made for another program")
+    else Ok report in
   spec_path,spec,report,text
 
 (* An exact quantity of a report's result, if it has one. *)
@@ -401,19 +405,28 @@ let expected_attempts root stem =
   let round_ns=match List.find_opt (fun (s : Runtime_spec.service) -> s.sname="syndrome_round") services.services with
     | Some s -> s.duration_ns | None -> refuse (stem^": the QEC services have no syndrome_round") in
   let runtime report=match result_ns report "runtime" with Some q -> q | None -> refuse (stem^": a report without a runtime") in
-  let ppm_ns=runtime qppm_report in
-  let ppm_life=match result_ns qppm_report "local_wire_lifetime" with
+  let ppm_life report=match result_ns report "local_wire_lifetime" with
     | Some q -> q | None -> refuse (stem^".qppm: the report records no local-wire lifetime; check the stage again") in
   let qec=Qec_text_input.parse qec_text in
-  let printed,(m,ccz,t)=Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file qppm_text) in
+  let printed,(m,ccz,t,requests)=Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file qppm_text) in
+  let r=Shot_count.at_point r ~requests in
+  (* A row that rests on the source success is established when that success
+     is proved, and conditional on the paper's own value when it is not. *)
+  let ours fields = match r.assumed_source with
+    | None -> ("status",text "ESTABLISHED")::fields
+    | Some why -> ("status",text "CONDITIONAL")::("conditional_on",text why)::fields in
   let register=Shot_count.register ~point qec and ancilla_code=Shot_count.ancilla_code qec in
   (* Λ at a row: the .qppm's counts, and the program's qubits for the row's runtime. *)
-  let row ?(fresh=Q.zero) runtime_ns =
+  let timed_row ~fresh runtime_ns =
     match Shot_count.json r ~attempt_ns:runtime_ns
       (Shot_count.of_schedule r ~register ~round:(fun _ -> round_ns) ~attempt_ns:runtime_ns ~ancilla_ns:fresh
          ~ancilla_code ~measurements:m ~ccz ~t) with
-    | `Assoc xs -> `Assoc (("status",text "ESTABLISHED")::("runtime",Gap_attribution.quantity runtime_ns)::xs)
+    | `Assoc xs -> `Assoc (ours (("runtime",Gap_attribution.quantity runtime_ns)::xs))
     | j -> j in
+  let row ?(fresh=fun _ -> Q.zero) report =
+    match report with
+    | Error why -> `Assoc ["status",text "NOT_ESTABLISHED";"blocker",text why]
+    | Ok report -> timed_row ~fresh:(fresh report) (runtime report) in
   let system_path=report_path_of stem "system" in
   let system=
     if not (Sys.file_exists (Filename.concat root system_path)) then
@@ -423,7 +436,7 @@ let expected_attempts root stem =
     if report |> member "status" |> to_string <> "ESTABLISHED" then
       `Assoc ["status",text "NOT_ESTABLISHED";"report",text system_path;
         "blocker",(match report |> member "blocker" with `String b -> text b | _ -> text "not established")]
-    else (match row (Q.of_string (report |> member "result" |> member "runtime_ns" |> to_string)) with
+    else (match timed_row ~fresh:Q.zero (Q.of_string (report |> member "result" |> member "runtime_ns" |> to_string)) with
       | `Assoc xs -> `Assoc (xs @ ["report",text system_path])
       | j -> j) in
   (* The success hierarchy, one change per row: the paper's estimate; its own
@@ -477,15 +490,23 @@ let expected_attempts root stem =
        | Some f -> with_terms authors_terms (stated (Shot_count.attempts_fields ?attempt_ns:authors_attempt
            ~lambda:(Q.add authors_idle authors_other) ~bound:f ()))
        | None -> not_stated);
-    step "source" "the proved source success, for the paper's factors"
-      (with_terms authors_terms (stated (Shot_count.attempts_fields ?attempt_ns:authors_attempt
+    step "source" (match r.assumed_source with
+        | None -> "the proved source success, for the paper's factors"
+        | Some _ -> "the paper's own source success (not proved), for the paper's factors")
+      (with_terms authors_terms (ours (Shot_count.attempts_fields ?attempt_ns:authors_attempt
          ~lambda:(Q.add authors_idle authors_other) ~bound:r.source_success ())));
     step "synthesis" "less the synthesis (approximation) error"
-      (with_terms authors_terms (stated (Shot_count.attempts_fields ?attempt_ns:authors_attempt
+      (with_terms authors_terms (ours (("synthesis_error",`String (Q.to_string r.synthesis_error))
+         :: (match r.per_request_error with
+             | None -> []
+             | Some e -> ["synthesis_error_rule",text (Printf.sprintf
+                 "%s per synthesized rotation request (CliffordTSpec.ctEps_le) times the .qppm's %s requests at the point"
+                 (Q.to_string e) (Z.to_string requests))])
+         @ Shot_count.attempts_fields ?attempt_ns:authors_attempt
          ~lambda:(Q.add authors_idle authors_other) ~bound:r.bound ())));
     step "qppm_counts" "the .qppm's logical measurements and states, for the paper's counted locations"
       (with_terms (idle_terms @ counted_terms)
-         (stated (Shot_count.attempts_fields ?attempt_ns:authors_attempt ~lambda:(Q.add authors_idle counted) ~bound:r.bound ())))] in
+         (ours (Shot_count.attempts_fields ?attempt_ns:authors_attempt ~lambda:(Q.add authors_idle counted) ~bound:r.bound ())))] in
   paper,`Assoc [
     "stem",text stem;
     "rates",text r.source;"event",text r.event;
@@ -496,11 +517,13 @@ let expected_attempts root stem =
     "success_model",(match model with Some _ -> text (stem^".success") | None -> `Null);
     "success_hierarchy",`List hierarchy;
     "rows",`Assoc [
-      "program",row (runtime prog_report);
-      "ppm",row ~fresh:ppm_life ppm_ns;
-      "qec",row (runtime qec_report);
+      "program",row prog_report;
+      "ppm",row ~fresh:ppm_life qppm_report;
+      "qec",row qec_report;
       "system",system];
-    "reports",`Assoc (List.map (fun layer -> layer,receipt root (report_path_of stem layer)) ["prog";"qppm";"qec"])]
+    "reports",`Assoc (List.filter_map (fun (layer,report) -> match report with
+      | Ok _ -> Some (layer,receipt root (report_path_of stem layer)) | Error _ -> None)
+      ["prog",prog_report;"qppm",qppm_report;"qec",qec_report])]
 
 let () =
   if Array.length Sys.argv=4 && Sys.argv.(1)="--hrs" && Sys.argv.(2)="busy" then begin
@@ -553,6 +576,22 @@ let () =
     List.iter (fun id -> match Hashtbl.find_opt calls id with
       | Some times -> visit times (Hashtbl.find bodies id)
       | None -> ()) !order;
+    (* the unit forms the walk applies most: an application is one unit the walk computes or memoizes *)
+    let by_form=Hashtbl.create 64 in
+    Hashtbl.iter (fun iid times ->
+      add by_form (Hashtbl.find s.s_forms (Hashtbl.find s.s_instances iid).form).label times) runs;
+    let forms=List.sort (fun (_,a) (_,b) -> Z.compare b a) (Hashtbl.fold (fun l v acc -> (l,v)::acc) by_form []) in
+    Printf.printf "%d unit forms, %s applications; the most applied:\n" (List.length forms)
+      (Z.to_string (List.fold_left (fun a (_,v) -> Z.add a v) Z.zero forms));
+    List.iteri (fun i (l,v) -> if i < 12 then Printf.printf "  %s: %s\n" l (Z.to_string v)) forms;
+    (* D_max, the longest any form takes alone: shared calls and loop bodies
+       are memoized only once their wires are past it *)
+    let alone=Hashtbl.fold (fun _ (f : Longest_path.form) acc ->
+      let z=Array.make f.nrecords 0 in
+      let _,_,_,_,latest,_=Longest_path.schedule f ~entry:(Array.make (Array.length f.globals) 0) ~seed_w:z ~seed_a:z ~given:None in
+      (f.label,latest,Array.length f.events)::acc) s.s_forms [] |> List.sort (fun (_,a,_) (_,b,_) -> compare b a) in
+    Printf.printf "the longest forms alone (ticks, events):\n";
+    List.iteri (fun i (l,t,n) -> if i < 6 then Printf.printf "  %s: %d, %d\n" l t n) alone;
     let total=Hashtbl.create 1024 in
     Hashtbl.iter (fun iid times ->
       let i=Hashtbl.find s.s_instances iid in
@@ -615,15 +654,15 @@ let () =
     let path=Sys.argv.(2) in
     let point,arrays,unknown_tables=inputs Sys.argv.(3) in
     let body=Artifact_io.read_file path in
-    let counts,_=if Filename.check_suffix path ".qppm" then
-        Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file body)
+    let counts=if Filename.check_suffix path ".qppm" then
+        fst (Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file body))
       else if Filename.check_suffix path ".qec" then
         let file=Qec_text_input.parse body in
         (match Shot_count.qec_counts ~point ~arrays ~unknown_tables file with
-         | `Assoc xs,c -> `Assoc (xs @ [
+         | `Assoc xs,_ -> `Assoc (xs @ [
              "T_listing",`String (Z.to_string (Shot_count.listing_t_states ~point ~arrays ~unknown_tables file));
-             "declared_tsynth_is_words",`Bool (Shot_count.tsynth_is_words ~arrays)]),c
-         | j -> j)
+             "declared_tsynth_is_words",`Bool (Shot_count.tsynth_is_words ~arrays)])
+         | j,_ -> j)
       else refuse "state counts read a .qppm or a .qec" in
     print_endline (Yojson.Safe.to_string (`Assoc ["artifact",text path;
       "md5",text (Digest.to_hex (Digest.string body));"counts",counts]));

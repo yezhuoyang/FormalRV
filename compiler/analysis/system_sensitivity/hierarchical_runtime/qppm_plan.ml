@@ -120,20 +120,23 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
   let point_names=List.map fst point in
   let unavailable_params=List.filter (fun p -> not (List.mem p point_names)) file.params in
   let blocked=Hashtbl.create 64 in
-  let available ~scope ~formal_blocked e =
+  (* A name the enclosing gadget binds as a formal is that formal, not the program parameter of the
+     same name: it is available unless an unavailable value reaches it (blocked). *)
+  let available ?(formals=[]) ~scope ~formal_blocked e =
     not (Unit_keys.idx_mentions_tables unknown_tables e) &&
     List.for_all (fun v -> if List.mem v scope then true
       else if formal_blocked v then false
+      else if List.mem v formals then true
       else not (List.mem v unavailable_params)) (Sysc_ir.expr_vars e) in
-  let rec scan ~scope ~formal_blocked changed (p : ast) = match p with
-    | App (a,b) | Ite (_,a,b) -> scan ~scope ~formal_blocked changed a; scan ~scope ~formal_blocked changed b
-    | Cond (_,b) | CondNot (_,b) | Embed (_,b) -> scan ~scope ~formal_blocked changed b
-    | ForRange (v,_,_,b) | ForRangeH (v,_,_,b) | ForRangeDown (v,_,b) -> scan ~scope:(v::scope) ~formal_blocked changed b
+  let rec scan ?(formals=[]) ~scope ~formal_blocked changed (p : ast) = match p with
+    | App (a,b) | Ite (_,a,b) -> scan ~formals ~scope ~formal_blocked changed a; scan ~formals ~scope ~formal_blocked changed b
+    | Cond (_,b) | CondNot (_,b) | Embed (_,b) -> scan ~formals ~scope ~formal_blocked changed b
+    | ForRange (v,_,_,b) | ForRangeH (v,_,_,b) | ForRangeDown (v,_,b) -> scan ~formals ~scope:(v::scope) ~formal_blocked changed b
     | Call (raw,args,_) ->
         let n=Prog.callee_of raw in
         if ancestor n then
           List.iter2 (fun f a ->
-            if not (available ~scope ~formal_blocked a) && not (Hashtbl.mem blocked (n,f)) then
+            if not (available ~formals ~scope ~formal_blocked a) && not (Hashtbl.mem blocked (n,f)) then
               (Hashtbl.replace blocked (n,f) (); changed:=true)) (params_of n) args
     | _ -> () in
   let changed=ref true in
@@ -142,7 +145,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
     changed:=false;
     scan ~scope:[] ~formal_blocked:(fun _ -> false) changed body;
     Hashtbl.iter (fun name (g : gadget) -> if ancestor name then
-      scan ~scope:[] ~formal_blocked:(fun x -> Hashtbl.mem blocked (name,x)) changed g.gbody) gadgets
+      scan ~formals:g.gparams ~scope:[] ~formal_blocked:(fun x -> Hashtbl.mem blocked (name,x)) changed g.gbody) gadgets
   done;
   (* Formals whose value decides events or wires, to a fixpoint through calls. *)
   let relevant=Hashtbl.create 64 in
@@ -172,7 +175,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
   let segments=ref [] and unit_names=ref SS.empty in
   let rec convert ~owner ~scope ~depth (p : ast) =
     let formal_blocked x = Hashtbl.mem blocked (owner,x) in
-    let avail e = available ~scope ~formal_blocked e in
+    let avail e = available ~formals:(if owner="program" then [] else params_of owner) ~scope ~formal_blocked e in
     let rec items acc = function App (a,b) -> items (items acc a) b | Nop -> acc | p -> p::acc in
     let walked=Option.value ~default:0 (List.assoc_opt owner split) in
     let loose p = SS.is_empty (callees SS.empty p) && not (has_loop p && depth < walked) in

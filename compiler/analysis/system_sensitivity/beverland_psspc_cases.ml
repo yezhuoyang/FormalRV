@@ -834,15 +834,17 @@ let () =
     (r1.refusals=[] && chain.refusals=[]);
   check "external CCZ private placements agree between both allocators"
     (Qec_print.render r1.file=Qec_print.render chain.file);
-  let rec installed_source directory =
-    let path=Filename.concat directory "FormalRV/Audit/Beverland2022/Beverland2022.qppm" in
+  (* the generic lowering of the authored source, the transform's input; the installed stage is
+     the transform's output *)
+  let rec authored_source directory =
+    let path=Filename.concat directory "FormalRV/Audit/Beverland2022/Beverland2022.prog" in
     if Sys.file_exists path then path else
     let parent=Filename.dirname directory in
-    if parent=directory then failwith "cannot locate the installed Beverland QPPM stage"
-    else installed_source parent in
-  let installed=if Array.length Sys.argv=2 then Sys.argv.(1)
-    else installed_source(Sys.getcwd()) in
-  let actual_text=Artifact_io.read_file installed in
+    if parent=directory then failwith "cannot locate the authored Beverland source"
+    else authored_source parent in
+  let authored=if Array.length Sys.argv=2 then Sys.argv.(1)
+    else authored_source(Sys.getcwd()) in
+  let actual_text=Progc.compile_unit authored in
   let actual=Beverland_psspc.transform ~preconditions:(Requires.of_qppm_text actual_text)
     (Qppm_parse.parse_file actual_text) in
   check "actual source contains the symbolic feedback rotation under test"

@@ -139,6 +139,17 @@ let () =
     check "a trailing comment is refused in the machine layout" (refused (fun () ->
       Artifact_io.write_file point (listing "Y # note")));
     check "refused writes left the folder" (Artifact_io.read_file point = listing "X");
+    (* A gadget name over 64 characters gets a short member name; the join is unchanged. *)
+    let long_name = "gMultiplicationRwLoaded__W_e9ab82d_addrZone_e239730_eBase_e2ee834_m_r0m2_numWinMul_e6c197e" in
+    let long_text = Printf.sprintf "params n\ngadget %s:\n  H q[0]\nspec %s:\n  pre true\nprogram:\n  %s\n"
+        long_name long_name long_name in
+    let long_stage = Filename.concat folder_root "long.qec" in
+    Program_source.write_folder long_stage long_text;
+    let short = String.sub long_name 0 40 ^ "__" ^ String.sub (Digest.to_hex (Digest.string long_name)) 0 12 in
+    check "a long gadget name gets a short member" (Program_source.members long_stage
+      = ["long.qec";short ^ ".qec";short ^ ".spec.qec";"main.qec"]);
+    check "short members join to the text" (Artifact_io.read_file long_stage = long_text);
+    check "a name of 64 characters is kept" (Program_source.member_base (String.make 64 'a') = String.make 64 'a');
     check "no staging leftovers after the layout cases" (List.sort compare (Array.to_list (Sys.readdir folder_root))
-      = ["point.sysprog";"single.qec";"source.prog";"stage.qppm"]));
+      = ["long.qec";"point.sysprog";"single.qec";"source.prog";"stage.qppm"]));
   print_endline "artifact IO: atomic replacement, transient/permanent rename failures, concurrent edits, temporary cleanup and stage folders passed"

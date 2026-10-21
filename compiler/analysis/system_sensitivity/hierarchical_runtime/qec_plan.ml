@@ -53,7 +53,8 @@ let stmt_exprs (s : Qec_ast.stmt) =
   | StoreSrc (_,i,s) -> i::sel s,[]
   | CondMerge (sels,a,b) -> List.concat_map sel sels @ target a @ target b,[]
   | MergeBatch (ts,_) -> List.concat_map target ts,[]
-  | Surgery _ | ExtractSurgery _ | SplitSurgery _ | PpmRot _ -> [],[]
+  | PpmRot r -> target r.raxis @ [r.rexp;r.rmagic;r.rrounds] @ band r.ranc @ band r.rbits,[]
+  | Surgery _ | ExtractSurgery _ | SplitSurgery _ -> [],[]
 
 let rec prog_exprs (p : Qec_ast.prog) = match p with
   | Qec_ast.Skip | Call _ -> [],[]
@@ -86,6 +87,8 @@ let stmt_data_exprs (s : Qec_ast.stmt) =
   | ParityRec (_,n,_,_,_) -> [n]
   | CondMerge (_,a,b) -> target a @ target b
   | MergeBatch (ts,_) -> List.concat_map target ts
+  (* its axis names data; its depth, states and rounds decide its timing *)
+  | PpmRot r -> target r.raxis @ [r.rexp;r.rmagic;r.rrounds]
   | _ -> []
 
 (* The variables inside a power (its base or its exponent) of [e]. A variable a
@@ -154,19 +157,22 @@ let plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:string list) (qe
   let blocked=Hashtbl.create 64 in
   let formals_of name=match Hashtbl.find_opt gadgets name with
     | Some g -> g.gformals | None -> fail ("unknown QEC gadget "^name) in
-  let available ~scope ~formal_blocked e =
+  (* A name the enclosing gadget binds as a formal is that formal, not the program parameter of the
+     same name: it is available unless an unavailable value reaches it (blocked). *)
+  let available ?(formals=[]) ~scope ~formal_blocked e =
     not (idx_mentions_tables unknown_tables e) &&
     List.for_all (fun v -> if List.mem v scope then true
       else if formal_blocked v then false
+      else if List.mem v formals then true
       else not (List.mem v unavailable_params)) (Sysc_ir.expr_vars e) in
-  let rec scan_calls ~scope ~formal_blocked changed = function
+  let rec scan_calls ?(formals=[]) ~scope ~formal_blocked changed = function
     | Skip | Stmt _ -> ()
-    | Seq (a,b) -> scan_calls ~scope ~formal_blocked changed a; scan_calls ~scope ~formal_blocked changed b
-    | Guard (_,b) -> scan_calls ~scope ~formal_blocked changed b
-    | ForRange (v,_,_,b) -> scan_calls ~scope:(v::scope) ~formal_blocked changed b
+    | Seq (a,b) -> scan_calls ~formals ~scope ~formal_blocked changed a; scan_calls ~formals ~scope ~formal_blocked changed b
+    | Guard (_,b) -> scan_calls ~formals ~scope ~formal_blocked changed b
+    | ForRange (v,_,_,b) -> scan_calls ~formals ~scope:(v::scope) ~formal_blocked changed b
     | Call (n,args) when ancestor n ->
         List.iter2 (fun f a -> match f with
-          | FIdx x when not (available ~scope ~formal_blocked a) && not (Hashtbl.mem blocked (n,x)) ->
+          | FIdx x when not (available ~formals ~scope ~formal_blocked a) && not (Hashtbl.mem blocked (n,x)) ->
               Hashtbl.replace blocked (n,x) (); changed:=true
           | _ -> ()) (formals_of n) args
     | Call _ -> () in
@@ -176,7 +182,7 @@ let plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:string list) (qe
       changed:=false;
       scan_calls ~scope:[] ~formal_blocked:(fun _ -> false) changed qec.body;
       Hashtbl.iter (fun name (g:gadget) -> if ancestor name then
-        scan_calls ~scope:[] ~formal_blocked:(fun x -> Hashtbl.mem blocked (name,x)) changed g.gbody) gadgets
+        scan_calls ~formals:(formal_names g.gformals) ~scope:[] ~formal_blocked:(fun x -> Hashtbl.mem blocked (name,x)) changed g.gbody) gadgets
     done in
   fixpoint ();
   (* Formals whose value decides timing or data identity, to a fixpoint
@@ -211,7 +217,8 @@ let plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:string list) (qe
   let segments=Hashtbl.create 64 and unit_names=ref SS.empty in
   let rec convert ~owner ~scope p =
     let formal_blocked x = Hashtbl.mem blocked (owner,x) in
-    let avail e = available ~scope ~formal_blocked e in
+    let avail e = available ~formals:(match Hashtbl.find_opt gadgets owner with
+      | Some g -> formal_names g.gformals | None -> []) ~scope ~formal_blocked e in
     let rec items acc = function
       | Seq (a,b) -> items (items acc a) b
       | Skip -> acc

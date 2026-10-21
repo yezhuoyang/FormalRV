@@ -283,6 +283,7 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
     | Some g -> g | None -> let g=Hashtbl.length blocks in Hashtbl.add blocks (fam,block) g; g in
   let sources=Hashtbl.create 1024 in
   let registered=Hashtbl.create 1024 in
+  let globals=program_globals ~point ~unknown_tables file.params in
   (* A unit gadget with calls inside (a lookup and its table writes) is walked
      through its loops and calls once it has been extracted for more than
      [repeats] distinct arguments at more than [composite_limit] events each:
@@ -305,10 +306,10 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
       let names=Hashtbl.create 64 and outside=Hashtbl.create 16 and record_names=Hashtbl.create 64 in
       let label,x=try match key,segment with
         | _,Some ((name,_,_) as seg) ->
-            name,Source_events.qec_extract ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
+            name,Source_events.qec_extract ~globals ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
               ~record_names ~segment:seg ~unknown_tables ~arrays ~classify file ~gadget:name ~arguments:[]
         | Qec_plan.Unit_gadget n,None ->
-            let x=Source_events.qec_extract ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
+            let x=Source_events.qec_extract ~globals ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
               ~record_names ~call_values:slots ~unknown_tables ~arrays ~classify file ~gadget:n ~arguments:[] in
             if Hashtbl.mem composite n && Array.length x.events > composite_limit then begin
               let c=1+Option.value ~default:0 (Hashtbl.find_opt large n) in

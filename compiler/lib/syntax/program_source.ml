@@ -108,6 +108,13 @@ let head_kind block =
 
 let safe name = String.map (fun c -> if String.contains "\\/:*?\"<>|" c then '_' else c) name
 
+(* A member's base name: a name over 64 characters (a gadget cloned by value names its arguments) is cut
+   to its first 40 and the first 12 hex digits of its MD5, so that paths stay within the platform's limit;
+   the member's text still names the gadget in full.  scripts/program_sources.py applies the same rule. *)
+let member_base name =
+  let s = safe name in
+  if String.length s <= 64 then s else String.sub s 0 40 ^ "__" ^ String.sub (Digest.to_hex (Digest.string s)) 0 12
+
 type layout = Machine
 
 let machine_suffix = ".machine"
@@ -184,9 +191,9 @@ let plan ?(ext = "") ?layout text stem =
     if o = "HEADER" then stem ^ ext else if o = "MACHINE" then stem ^ machine_suffix
     else if o = "MAIN" then "main" ^ ext
     else if String.sub o 0 2 = "G:" then
-      let g = safe (tail o) in
+      let g = member_base (tail o) in
       (if List.mem g [ stem; "main"; "sources" ] then g ^ ".gadget" else g) ^ ext
-    else safe (tail o) ^ ".spec" ^ ext) owner in
+    else member_base (tail o) ^ ".spec" ^ ext) owner in
   let runs = ref [] in
   Array.iteri (fun i b -> match !runs with
     | (name, parts) :: rest when name = names.(i) -> runs := (name, b :: parts) :: rest
