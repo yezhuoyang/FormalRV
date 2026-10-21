@@ -404,9 +404,22 @@ theorem step_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2 :
     hb, Fintype.sum_bool, smul_add]
   abel
 
+open FormalRV.QParamSpec.Hoare (ComAvoids ComAvoids_H ComAvoids_X ComAvoids_writeCell) in
+/-- ★ the step never touches a wire off its register, carries, control and records -/
+theorem step_avoids (Ly : StepLay dim zB cB nL ctl r0 rec rc) {w : Nat}
+    (hwz : w < zB ∨ zB + nL ≤ w) (hwc : w < cB ∨ cB + nL ≤ w) (hwctl : w ≠ ctl)
+    (hwr : w < r0 ∨ r0 + (nL - 1) ≤ w) (hwrec : w ≠ rec) (hwrc : w < rc ∨ rc + (nL - 1) ≤ w) :
+    ComAvoids w (stepCom (dim := dim) zB cB nL ctl K r0 rec rc) := by
+  step_facts Ly
+  exact .useq (ComAvoids_H hwctl) (.useq (ctrlAdd_avoids Ly.add hwz (by omega) hwctl hwr)
+    (.useq (ComAvoids_H hwctl) (.useq (ComAvoids_writeCell hwctl hwrec)
+      (.meas _ (Ne.symm hwrec) (.useq (ComAvoids_X hwctl) (cmp_avoids Ly.cmp hwz hwc hwrc))
+        .cskip))))
+
 end Step
 
 #verify_clean branch_pair
 #verify_clean step_pair
+#verify_clean step_avoids
 
 end FormalRV.Audit.Shared.SemiCoset

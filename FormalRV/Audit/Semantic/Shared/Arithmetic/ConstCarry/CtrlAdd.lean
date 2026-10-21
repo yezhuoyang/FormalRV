@@ -529,8 +529,43 @@ theorem ctrlAdd_mix (Ly : AddLay dim zB cB nL ctl r0) :
       ← FormalRV.Examples.Lookup.SegCohGeneric.mix_append]
     simp only [if_true, List.length_append, List.length_singleton, pow_succ]
 
+/-- ★ the adder never touches a wire off its register, carries, control and records -/
+theorem ctrlAdd_avoids (Ly : AddLay dim zB cB nL ctl r0) {w : Nat} (hwz : w < zB ∨ zB + nL ≤ w)
+    (hwc : w < cB ∨ cB + (nL - 1) ≤ w) (hwctl : w ≠ ctl) (hwr : w < r0 ∨ r0 + (nL - 1) ≤ w) :
+    FormalRV.QParamSpec.Hoare.ComAvoids w (ctrlAddCom (dim := dim) zB cB nL ctl K r0) := by
+  add_facts Ly
+  open FormalRV.QParamSpec.Hoare in
+  have hT : ∀ i, 1 ≤ i → i < nL → ComAvoids w (ctlTog (dim := dim) cB ctl K i) := fun i h1 hi ↦ by
+    unfold ctlTog; split
+    · exact ComAvoids_CNOT hwctl (by omega)
+    · exact .cskip
+  open FormalRV.QParamSpec.Hoare in
+  refine .useq ?_ (.useq (ComAvoids_comAsc _ _ (fun k hk ↦ fwdCell_avoids (hT _ (by omega) (by omega))
+    (by omega) (by omega) (by omega))) (.useq (ComAvoids_CNOT (by omega) (by omega)) (.useq ?_
+      (.useq (ComAvoids_comAsc _ _ (fun k hk ↦ ?_)) ?_))))
+  · unfold initC; split
+    · exact ComAvoids_CCX hwctl (by omega) (by omega)
+    · exact .cskip
+  · unfold topTog; split
+    · exact ComAvoids_CNOT hwctl (by omega)
+    · exact .cskip
+  · unfold revC ctlTog2
+    refine .useq (ComAvoids_CNOT (by omega) (by omega)) (.useq (hT _ (by omega) (by omega))
+      (.useq (ComAvoids_H (by omega)) (.useq (ComAvoids_writeCell (by omega) (by omega))
+        (.useq (.meas _ (by omega) (.useq (ComAvoids_czCom (by omega) (by omega))
+          (ComAvoids_X (by omega))) .cskip) ?_))))
+    split
+    · exact .useq (ComAvoids_CNOT hwctl (by omega)) (ComAvoids_CNOT hwctl (by omega))
+    · exact .cskip
+  · unfold finC; split
+    · exact .useq (ComAvoids_H (by omega)) (.useq (ComAvoids_writeCell (by omega) (by omega))
+        (.useq (.meas _ (by omega) (.useq (ComAvoids_czCom hwctl (by omega)) (ComAvoids_X (by omega)))
+          .cskip) (ComAvoids_CNOT hwctl (by omega))))
+    · exact .cskip
+
 end Whole
 
 #verify_clean ctrlAdd_mix
+#verify_clean ctrlAdd_avoids
 
 end FormalRV.Audit.Shared.ConstCarry

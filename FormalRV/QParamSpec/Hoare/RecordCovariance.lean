@@ -1,6 +1,7 @@
 import FormalRV.QParamSpec.Hoare.MeasuredUncompute
 import FormalRV.QParamSpec.Basis.CZBasis
 import FormalRV.QParam.ExE_Loops
+import FormalRV.QParamSpec.Hoare.ResetFrame
 
 /-!
 # Covariance of lowered cells under an `X` on an untouched wire
@@ -59,5 +60,44 @@ theorem XCov_comAsc {w : Nat} (cell : Nat → BaseCom dim) :
 
 #verify_clean XCov_czCom
 #verify_clean XCov_comAsc
+
+/-! ## Commands that never touch a wire
+
+`ComAvoids w C` (`ResetFrame`): every gate of `C` is fresh on `w` and no measurement reads `w`; then
+forgetting `w` commutes with `C` (`c_eval_forgetRest_comm`).  The cells' building blocks: -/
+
+theorem ComAvoids_CNOT {w a b : Nat} (ha : w ≠ a) (hb : w ≠ b) :
+    ComAvoids w (Com.embedU (BaseUCom.CNOT a b) : BaseCom dim) := ComAvoids.embedU _ ⟨ha, hb⟩
+
+theorem ComAvoids_CCX {w a b c : Nat} (ha : w ≠ a) (hb : w ≠ b) (hc : w ≠ c) :
+    ComAvoids w (Com.embedU (BaseUCom.CCX a b c) : BaseCom dim) :=
+  ComAvoids.embedU _ ((BaseUCom.fresh_CCX w a b c).mp ⟨ha, hb, hc⟩)
+
+theorem ComAvoids_H {w q : Nat} (h : w ≠ q) : ComAvoids w (Com.embedU (BaseUCom.H q) : BaseCom dim) :=
+  ComAvoids.embedU _ h
+
+theorem ComAvoids_X {w q : Nat} (h : w ≠ q) : ComAvoids w (Com.embedU (BaseUCom.X q) : BaseCom dim) :=
+  ComAvoids.embedU _ h
+
+theorem ComAvoids_Rz {w q : Nat} (θ : ℝ) (h : w ≠ q) :
+    ComAvoids w (Com.embedU (BaseUCom.Rz θ q) : BaseCom dim) := ComAvoids.embedU _ h
+
+theorem ComAvoids_czCom {w x y : Nat} (hx : w ≠ x) (hy : w ≠ y) : ComAvoids w (czCom dim x y) :=
+  ComAvoids.embedU _ ⟨hx, ⟨hx, hy⟩, hy, ⟨hx, hy⟩, hy⟩
+
+theorem ComAvoids_writeCell {w q r : Nat} (hq : w ≠ q) (hr : w ≠ r) :
+    ComAvoids w (writeCell dim q r) :=
+  ComAvoids.meas q (Ne.symm hq) (ComAvoids.embedU _ hr) ComAvoids.cskip
+
+/-- an ascending loop avoids a wire when each of its cells does -/
+theorem ComAvoids_comAsc {w : Nat} (cell : Nat → BaseCom dim) :
+    ∀ m, (∀ k, k < m → ComAvoids w (cell k)) → ComAvoids w (comAsc cell m)
+  | 0, _ => ComAvoids.cskip
+  | m + 1, h => ComAvoids.useq (ComAvoids_comAsc cell m (fun k hk ↦ h k (by omega))) (h m (by omega))
+
+#verify_clean ComAvoids_CCX
+#verify_clean ComAvoids_czCom
+#verify_clean ComAvoids_writeCell
+#verify_clean ComAvoids_comAsc
 
 end FormalRV.QParamSpec.Hoare

@@ -182,6 +182,14 @@ theorem XCov_fwdCell {i w : Nat} (h1 : 1 ≤ i) (hw : w < dim) (hz : zB + i < di
           (FormalRV.Examples.Lookup.SegCohGeneric.XCov_CNOT dim w _ _ hw (by omega) hc (by omega) hwc'
             hwc))))
 
+/-- a forward cell never touches a wire it does not name -/
+theorem fwdCell_avoids {i w : Nat} (hTw : FormalRV.QParamSpec.Hoare.ComAvoids w (T i))
+    (hwz : w ≠ zB + i) (hwc : w ≠ cB + i) (hwc' : w ≠ cB + i - 1) :
+    FormalRV.QParamSpec.Hoare.ComAvoids w (fwdCell zB cB T i) :=
+  .useq (FormalRV.QParamSpec.Hoare.ComAvoids_CNOT hwc' hwz) (.useq hTw
+    (.useq (FormalRV.QParamSpec.Hoare.ComAvoids_CCX hwc' hwz hwc) (.useq hTw
+      (FormalRV.QParamSpec.Hoare.ComAvoids_CNOT hwc' hwc))))
+
 /-- ★★ **The forward sweep**: on labels whose carries are clear, its `n` cells after the first
 carry leave the first `n + 1` carries -/
 theorem fwd_sweep (hT : TogPair cB nC A T) (hA : Local zB cB nL nC A)
@@ -208,5 +216,6 @@ end Sweep
 
 #verify_clean fwd_step
 #verify_clean fwd_sweep
+#verify_clean fwdCell_avoids
 
 end FormalRV.Audit.Shared.ConstCarry
