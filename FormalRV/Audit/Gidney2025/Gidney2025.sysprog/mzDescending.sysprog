@@ -1,5 +1,5 @@
-gadget mzDescending[data: 504158, ancilla: 15826*W + rv_anc, c: 176*W + rv_ic + rv_qrec + 50*(W - 1) + 50, syndrome: rv_is + rv_qsyn + 15600*(W - 1) + 15600](W, base, qecParam51, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1889*(W - 1) + 64225 ns:
-  for 0 <= qecSpecial86 < W every 1889 ns:
+gadget mzDescending[data: 504158, ancilla: 15826*W + rv_anc, c: 176*W + rv_ic + rv_qrec + 50*(W - 1) + 50, syndrome: rv_is + rv_qsyn + 15600*(W - 1) + 15600](W, base, qecParam51, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 2215*(W - 1) + 64225 ns:
+  for 0 <= qecSpecial86 < W every 2215 ns:
     @0 ns  request_ancilla  count=1  ancilla[15826*qecSpecial86 + rv_anc]
     @250 ns  H  ancilla[15826*qecSpecial86 + rv_anc]
     @25 ns  request_ancilla  count=50  ancilla[15826*qecSpecial86 + rv_anc + 1:15826*qecSpecial86 + rv_anc + 50]

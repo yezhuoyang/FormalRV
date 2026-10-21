@@ -1,9 +1,12 @@
-# Gidney2025 on 1,054,000 qubits (current point)
+# Gidney2025 on 1,054,000 qubits (memory-tails point, superseded)
 
 The cold-storage program compiled for a machine of 1,054,000 qubits and judged by the VM in its mode
-`--memory-tails`. The listing of record is at the audit root,
-[`../../../Gidney2025.sysprog/`](../../../README.md); this folder holds its machine, its cold `.qec` and its
-verdict.
+`--memory-tails`. This folder holds its listing `Gidney2025.sysprog/`, its machine, its cold `.qec` and its
+verdict. The listing was at the audit root until 2026-10-20, when the strict point
+([`../Strict_q1054k_shares/`](../Strict_q1054k_shares/README.md), 7.017 days, the System row of the runtime
+hierarchy) replaced it there (owner decision). Both its cold `.qec` and its listing are of the `.qppm` before
+`S-ACCX-OPEN`, and its staged recipe below is refused by the compiler since `14263282`, which charges the
+yoked blocks' background rounds their classical data (931,480 bits/µs against the machine's 922,272).
 
 **Result (VM built at `c814a79d`, mode `--memory-tails`).** On 1,054,000 qubits (`local_q1054k.machine`) the
 listing is **validated: 574,585,943,241,604 ns = 6.65 d, 1,053,667 peak qubits**, all six factories in use at
@@ -85,7 +88,7 @@ the mode. The whole program's verdict is the one above.
 |---|---|---|
 | `local_q1054k.machine` | the machine: 1,054,000 qubits, the corrected factory workspaces | `1412e8d0f23192ad20770bb32aaed25b` |
 | `Gidney2025.qec/` | the cold `.qec` | `c537e62f2cab560addf8e6f943775b7a` |
-| `../../../Gidney2025.sysprog/` (the audit root) | the listing as compiled | `435ce8a55ae9537720dda18fdfa7cb87` |
+| `Gidney2025.sysprog/` | the listing as compiled (at the audit root until 2026-10-20) | `435ce8a55ae9537720dda18fdfa7cb87` |
 | `vm_local_q1054k_c814a79d_memory_tails.json` | the VM's verdict in the mode: `RESOURCE_VALIDATED` | |
 
 `gadgets.sysspec` is `../Counterfactual_q1051k_ws/`'s (md5 `cb8b7d5d`); the instance is
@@ -108,7 +111,7 @@ From the repository root, with `N=FormalRV/Audit/Gidney2025/Resource/Inputs/Inst
          --maintenance background --point $N -o g25.sysprog \
          --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,actual-services,layered-rounds,pack-loops,late-items,min-arms,presence-split,dyadic-clocks,fan-ladders,derive-decoders,reserve-maintenance,local-rounds,peel-first,program-room,stream-decodes,prompt-releases,frame-order,heavy-route,cell-decode,memory-tails,late-prep,wide-loops,guard-windows
 
-   The result is byte for byte the listing at the audit root (md5 above).
+   The result was byte for byte the listing here (md5 above), with the compiler of `68a88587`.
 
 3. **The VM verdict** (about 5 min, 6 GB with `o=60`):
 

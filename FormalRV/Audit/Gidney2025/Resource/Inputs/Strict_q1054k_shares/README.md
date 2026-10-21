@@ -4,7 +4,8 @@ The cold-storage QEC program `Gidney2025.qec/` here, compiled with derived contr
 strict mode (`--require-specs`, its default rule). This is the System row of the runtime hierarchy
 (`../../Reports/HierarchicalRuntime/Gidney2025.system.json`).
 
-**Result (2026-10-20).** The listing `Gidney2025.sysprog/` meets its written program specification:
+**Result (2026-10-20).** The listing at the audit root, [`../../../Gidney2025.sysprog/`](../../../README.md)
+(the listing of record since 2026-10-20), meets its written program specification:
 **606,236,849,758,682 ns = 7.017 days**, peak 1,053,667 qubits on 1,054,000, every gadget, maintenance
 and program contract checked (`vm_strict.json`, RESOURCE_VALIDATED, `require_specs: true`).
 
