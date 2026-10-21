@@ -406,6 +406,10 @@ let expected_attempts root stem =
     | Some q -> q | None -> refuse (stem^".qppm: the report records no local-wire lifetime; check the stage again") in
   let qec=Qec_text_input.parse qec_text in
   let printed,(m,ccz,t)=Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file qppm_text) in
+  let census=match prog_report |> member "detail" |> member "coverage" |> member "toffolis_in_source_census" with
+    | `String c -> Z.of_string c
+    | _ -> refuse (stem^".prog: the report records no source Toffoli census") in
+  (try Shot_count.one_state_per_toffoli ~census ~ccz with Invalid_argument e -> refuse (stem^": "^e));
   let register=Shot_count.register ~point qec and ancilla_code=Shot_count.ancilla_code qec in
   (* Λ at a row: the .qppm's counts, and the program's qubits for the row's runtime. *)
   let row ?(fresh=Q.zero) runtime_ns =
@@ -493,6 +497,7 @@ let expected_attempts root stem =
     "register",`Assoc (List.map (fun (c,n) -> c,`Int n) register);
     "ancilla_code",text ancilla_code;
     "printed_qppm_counts",printed;
+    "source_toffoli_census",`String (Z.to_string census);
     "success_model",(match model with Some _ -> text (stem^".success") | None -> `Null);
     "success_hierarchy",`List hierarchy;
     "rows",`Assoc [

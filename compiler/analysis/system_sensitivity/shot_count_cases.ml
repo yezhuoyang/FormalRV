@@ -16,6 +16,12 @@ let () =
          (Q.mul (Q.of_int 2) (Q.div ge2021.ccz (Q.sub Q.one ge2021.ccz)))) in
   require "exact budget" (Q.equal (budget ge2021 e) exact);
   rejects "unrated code" (fun () -> budget ge2021 {e with block_rounds=["LP24",Z.one]});
+  (* One CCZ-type state per source Toffoli: a seven-T body is refused. *)
+  one_state_per_toffoli ~census:(Z.of_int 5) ~ccz:(Z.of_int 5);
+  rejects "a Toffoli without its CCZ-type state"
+    (fun () -> one_state_per_toffoli ~census:(Z.of_int 5) ~ccz:(Z.of_int 4));
+  rejects "more CCZ-type states than Toffolis"
+    (fun () -> one_state_per_toffoli ~census:(Z.of_int 5) ~ccz:(Z.of_int 6));
   (* The attempts bound is the reciprocal of exp(-Λ)·b. *)
   (match json ge2021 e ~attempt_ns:(Q.of_int 1000) with
    | `Assoc xs ->

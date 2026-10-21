@@ -50,9 +50,14 @@ theorem bounds :
     progBound = 13471868200000 ∧ qppmBound = 147793275582000 ∧ qecBound = 110157084134000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
-/-- The reproduced paper calculation: the authors' `main4_print_cost_breakdown_table.py`,
-44,017,744 ms per shot (12.227 h). -/
-def paperNs : ℚ := 44017744000000
+/-- The paper's estimate per shot: 12.07 h (`Library/2505.15917/source/main.tex:1215`), the attempt
+its success estimate also uses (`Gidney2025.success`).  The published code does not give it: at the
+paper's own parameter row (n = 2048: s = 8, ℓ = 21, w₁ = 6, w₃ = 3, w₄ = 5, f = 33, m = 1280) its
+`total_costs` and the paper's durations (2 ms an addition or a lookup, 1 ms a phaseup) give
+10,759,215 · 2 + 7,565,952 · 2 + 1,586,196 · 1 = 38,236,530 ms (10.62 h), and
+`main4_print_cost_breakdown_table.py`, which fixes s = 6 (m = 1366, 7 shots), 44,017,744 ms
+(12.227 h). -/
+def paperNs : ℚ := 43452000000000
 
 /-- The System row: the listing's written program deadline, derived by the compiler for the
 cold-storage QEC program and validated by the VM in strict mode
@@ -61,7 +66,7 @@ def systemNs : ℚ := 606236849758682
 
 /-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
-    progBound / paperNs = 67359341 / 220088720 ∧
+    progBound / paperNs = 67359341 / 217260000 ∧
       qppmBound / progBound = 73896637791 / 6735934100 ∧
       qecBound / qppmBound = 55078542067 / 73896637791 ∧
       systemNs / qecBound = 303118424879341 / 55078542067000 := by

@@ -30,9 +30,11 @@ The per-prime tables `Pmod` and `Pm1` are reserved both ways at every layer. The
 
 Units are composed by per-record marks (commit `2da6c34c`): a unit waits only for the earlier accesses of the records it touches. The earlier figures, 50.001 h and 61.302 h, ordered every unit's first record write after every earlier record access. Two defects were fixed with the change. The 14 adder calls the PPM stage places by a shift were moved by the shift in qubits rather than in wires, so they landed on other qubits; with per-record marks they would give 30.886 h, not 42.228 h. At the QEC stage, the frame updates of `gLoop1` and `gLoop3Step` sit in a fan-out loop after the run that decodes the bands they read, and those reads were dropped; they now wait for the decode.
 
+**The paper's estimate is the reported 12.07 h per shot** (l.1215), the attempt its success estimate uses too. The published code does not give it: at the paper's own parameter row (n = 2048: s = 8, ℓ = 21, w₁ = 6, w₃ = 3, w₄ = 5, f = 33, m = 1280) its `total_costs` with the paper's durations (2 ms an addition or a lookup, 1 ms a phaseup) gives 10,759,215 · 2 + 7,565,952 · 2 + 1,586,196 · 1 = 38,236,530 ms (10.62 h); `main4_print_cost_breakdown_table.py` fixes s = 6 (m = 1366, 7 shots) and gives 44,017,744 ms (12.227 h). No nearby parameter set gives 12.07 h. Both hierarchies start from the reported figure.
+
 ## Why each row is what it is
 
-- **Program, 3.742 h, against the paper's 12.227 h.** At 25 µs per Toffoli, the 2-ms addition and lookup budgets leave slack on the dependency path.
+- **Program, 3.742 h, against the paper's 12.07 h.** At 25 µs per Toffoli, the 2-ms addition and lookup budgets leave slack on the dependency path.
 - **PPM, ×10.97.** Table-controlled writes and fanouts, free in the program, become joint measurements that share the lookup's control qubit.
 - **QEC, ×0.75.** The lowering fuses those fanouts into merges that reach many targets at once. Its 607 data blocks are busy 5.8 at a time on average (`--hrs busy`).
 - **System, ×5.50.** The background rounds of the cold blocks and the program share one routing network. With 1,000 instead of 8,000 qubits/µs of routing for each cold block's rounds, the deadline was 11.10 days at the point before.

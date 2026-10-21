@@ -166,6 +166,14 @@ let printed_counts ~point ~arrays ~unknown_tables (file : Qppm_ast.qppm_file) =
           "CCZ_type",`String (Z.to_string ccz)],
   (n_l,ccz,Z.sub n_t ccz)
 
+(* Every Toffoli of the source is one CCZ-type state of the .qppm, as the
+   papers count them: a Toffoli compiled otherwise (seven |T> states, a window
+   the selection missed) charges the shot count states the estimate has not. *)
+let one_state_per_toffoli ~census ~ccz =
+  if not (Z.equal census ccz) then
+    fail (Printf.sprintf "the .qppm requests %s CCZ-type states for %s source Toffolis; each Toffoli takes one"
+            (Z.to_string ccz) (Z.to_string census))
+
 (* The states a .qec requests at the point: CCZ-type, |T> (each rotation its
    rmagic) and |Y+> preparations. *)
 let qec_counts ~point ~arrays ~unknown_tables (file : Qec_ast.qec_file) =
