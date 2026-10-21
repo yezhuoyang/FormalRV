@@ -1,5 +1,6 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Bindings.Source
 import FormalRV.Audit.Jacinto2026.Resource.Logical.PaperModel
+import FormalRV.Audit.Jacinto2026.Resource.Logical.ToffoliCount
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.Top
 import FormalRV.Audit.Jacinto2026.Semantic.Validation.PaperPointRequires
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.AdderLower
@@ -30,7 +31,8 @@ import FormalRV.Audit.Jacinto2026.Semantic.Compilation.GadgetRows.Theorem
 The Jacinto, Gouzien and Sangouard 2026 logical program (Gouzien–Sangouard windowed modular
 exponentiation at `w_e = w_m = 5`, `c_pad = 28`): the parsed source and its reuse of the measured
 Gidney adder and GE2021's `hadamards`, the exact arithmetic of the paper's space formulas and
-idle-error term, and the source row `jacinto2026` (`Semantic/Driver/Top.jc_top_semantic_full`: the
+idle-error term, the Toffoli count of the parsed source (1,591,270,802 at the monolithic point,
+`Resource/Logical/ToffoliCount`), and the source row `jacinto2026` (`Semantic/Driver/Top.jc_top_semantic_full`: the
 readout recovers the order with probability at least `1 − ehTail − 2^−ehB`), instantiated at the
 monolithic point, where the `requires` holds and the bound is at least 0.87
 (`Semantic/Validation`). The row runs through the contracts of the coset initialiser and the
