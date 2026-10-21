@@ -3,7 +3,7 @@ spec pplConstantWrite:
   requires   0 < W  ∧  1 ≤ wordStride  ∧  T[tOff] < 2^W
   ∧  wordBase + (wordStride * W) ≤ dim
   assumes    {{ |y⟩_q[wordBase, wordBase + (wordStride * W) : wordStride) }}
-  ensures    {{ |xorN(W, y, T[tOff])⟩_q[wordBase, wordBase + (wordStride * W) : wordStride) }}
+  ensures {{ |xorN(W, y, T[tOff])⟩_q[wordBase, wordBase + (wordStride * W) : wordStride) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_pplConstantWrite(wordBase, wordStride, W, tOff) + pT * NT_pplConstantWrite(wordBase, wordStride, W, tOff) + pI * N_I)
   outcomes   none
   resource   { meas: 0, frame: W, magicT: 0, synthEps: 0 }
 

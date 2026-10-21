@@ -1,4 +1,4 @@
 gadget pnReverseRounds(prime, forwardBack, cb):
-  for 0 <= mapLocal130 < W3a-2:
-    pnReverseRound(prime, W3a-1-mapLocal130, forwardBack+((2·mapLocal130)·W3b)·pnStep, cb+((2·mapLocal130)·W3b)·pnStep) @ id()
+  for 0 <= u < W3a-2:
+    pnReverseRound(prime, W3a-(u+1), 2·((W3b·pnStep)·u)+forwardBack, 2·((W3b·pnStep)·u)+cb) @ id()
 

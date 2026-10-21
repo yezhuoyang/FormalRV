@@ -1,4 +1,4 @@
 gadget pnAllPrimes(cb):
-  for 0 <= mapLocal131 < P:
-    pnPrimeStep(mapLocal131, cb+mapLocal131·pnPrime) @ id()
+  for 0 <= prime < P:
+    pnPrimeStep(prime, cb+pnPrime·prime) @ id()
 

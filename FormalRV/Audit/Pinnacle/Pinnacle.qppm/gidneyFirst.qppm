@@ -1,31 +1,31 @@
 gadget gidneyFirst():
   jonesFourT(0, 1, 2) @ id()
-  prepare |Y+> -> anc[0+0+0]
-  measure Z q[2] X q[3] Z anc[0+0+0] -> m[0]
-  measure X anc[0+0+0] -> m[1]
+  prepare |Y+> -> anc[0]
+  measure Z q[2] X q[3] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
   when m[0]:
     frame Z q[2] X q[3]
   when m[1]:
     frame Z q[2] X q[3]
   frame Z q[2]
-  prepare |Y+> -> anc[0+0+1]
-  measure X q[3] Z anc[0+0+1] -> m[2]
-  measure X anc[0+0+1] -> m[3]
+  prepare |Y+> -> anc[1]
+  measure X q[3] Z anc[1] -> m[2]
+  measure X anc[1] -> m[3]
   when m[2]:
     frame X q[3]
   when m[3]:
     frame X q[3]
   frame X q[3]
-  prepare |Y+> -> anc[0+0+2]
-  measure Z q[2] X q[4] Z anc[0+0+2] -> m[4]
-  measure X anc[0+0+2] -> m[5]
+  prepare |Y+> -> anc[2]
+  measure Z q[2] X q[4] Z anc[2] -> m[4]
+  measure X anc[2] -> m[5]
   when m[4]:
     frame Z q[2] X q[4]
   when m[5]:
     frame Z q[2] X q[4]
-  prepare |Y+> -> anc[0+0+3]
-  measure X q[4] Z anc[0+0+3] -> m[6]
-  measure X anc[0+0+3] -> m[7]
+  prepare |Y+> -> anc[3]
+  measure X q[4] Z anc[3] -> m[6]
+  measure X anc[3] -> m[7]
   when m[6]:
     frame X q[4]
   when m[7]:

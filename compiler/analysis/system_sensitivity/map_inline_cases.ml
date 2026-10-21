@@ -41,8 +41,11 @@ let () =
   let mapped=gadget "mapped" ["n";"a";"b";"c";"rec"]
     (CForRange("i",Lit 1,v "n",CCall("inner",[v "i";v "rec"],
       MGen(Add(Mul(v idx_var,Lit 2),v "i"))))) in
+  (* The callee binder that would capture is renamed, and only it: the events agree. *)
   let capture={empty_prog_file with fgadgets=[mapped;inner]} in
-  refuses "callee binder capturing a caller actual" (fun () -> Map_inline.apply capture);
+  let renamed,_=Map_inline.apply capture in
+  for n=2 to 12 do require "callee binder renamed apart from a caller actual"
+    (extract capture [n;0;0;0;0]=extract renamed [n;0;0;0;0]) done;
   let inner_j=gadget "inner" ["n";"rec"]
     (CForRange("j",Lit 0,Lit 3,CX_(Add(v "n",v "j")))) in
   let distinct={empty_prog_file with fgadgets=[mapped;inner_j]} in
@@ -52,8 +55,10 @@ let () =
   let mapped_ci=gadget "mapped" ["n";"a";"b";"c";"rec"]
     (CForRange("i",Lit 1,v "n",CCall("inner",[Lit 2;v "rec"],
       MGen(Add(Mul(v idx_var,Lit 2),v "i"))))) in
-  refuses "callee binder capturing the placement"
-    (fun () -> Map_inline.apply {empty_prog_file with fgadgets=[mapped_ci;inner]});
+  let placed={empty_prog_file with fgadgets=[mapped_ci;inner]} in
+  let renamed,_=Map_inline.apply placed in
+  for n=2 to 12 do require "callee binder renamed apart from the placement"
+    (extract placed [n;0;0;0;0]=extract renamed [n;0;0;0;0]) done;
   let inner=gadget "inner" ["n";"rec"]
     (CEmbed(Lit 7,CX_(Sum("i",Lit 2,Add(v "n",v "i"))))) in
   let sums={distinct with fgadgets=[mapped;inner]} in

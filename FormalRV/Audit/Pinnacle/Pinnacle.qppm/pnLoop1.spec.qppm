@@ -1,4 +1,5 @@
 spec pnLoop1:
   requires pnTop ≤ dim
-  resource   { meas: W1·((w1+m)·6+(2^(w1)-1)·(D·6+(144+D·6)+w1·19)+(w1+m)·6+(D-1)·166+D·6+(D-1)·48+D·7), frame: W1·((w1+m)·8+D+(2^(w1)-1)·(D·8+(170+D·8)+w1·23)+(w1+m)·8+(D-1)·200+D·8+(D-1)·64+D·7), magicT: W1·((2^(w1)-1)·8+(D-1)·8), synthEps: 0 }
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_pnLoop1(tOff, cb) + pT * NT_pnLoop1(tOff, cb) + pI * N_I)
+  resource   { meas: 13·(D·W1)+12·((D·W1)·(2^(w1)-1))+12·(W1·m)+12·(W1·w1)+19·((W1·w1)·(2^(w1)-1))+214·(W1·(D-1))+144·(W1·(2^(w1)-1)), frame: 16·(D·W1)+16·((D·W1)·(2^(w1)-1))+16·(W1·m)+16·(W1·w1)+23·((W1·w1)·(2^(w1)-1))+264·(W1·(D-1))+170·(W1·(2^(w1)-1)), magicT: 8·(W1·(D-1))+8·(W1·(2^(w1)-1)), synthEps: 0 }
 

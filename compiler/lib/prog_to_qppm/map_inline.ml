@@ -1,7 +1,7 @@
 (* Normalize existing non-affine MGen placements by source inlining. No syntax
    extension and no change to production progc. Affine-only files are returned
-   unchanged. Table placements, recursive mapped closures and binder captures are
-   refused explicitly. Production callers must first use Progc.elaborate to
+   unchanged. Table placements and recursive mapped closures are refused
+   explicitly. Production callers must first use Progc.elaborate to
    resolve reversed declarations and gadget-local record bases.
 
    ★ The normalization keeps every binder's name and substitutes, exactly as the
@@ -9,8 +9,10 @@
    (formals to the actual expressions, wires through the composed placement, a
    loop or parity binder shadowing the formals it rebinds).  A binder of an
    inlined body that an actual expression or the placement mentions would capture
-   it; that is refused, not renamed.  Its Lean mirror and soundness theorem are
-   `FormalRV/Descent/Passes/MapInline*`. *)
+   it; that binder alone is renamed to a fresh `mapLocal` name (Pinnacle2026), and
+   every other keeps its name.  The Lean mirror `FormalRV/Descent/Passes/MapInline*`
+   refuses a capture instead, so a unit pinned there (Jacinto2026, which has none)
+   is exactly the mirror's output and certified by its soundness theorem. *)
 open Gexpr
 open Prog
 
@@ -163,13 +165,13 @@ let apply ?(node_limit=200000) (file : prog_file) =
       let q x = mapped (e x) in
       let go = walk stack aliases placement in
       (* A binder shadows the formal it rebinds; an actual expression or the placement that
-         mentions it would be captured. *)
+         mentions it would be captured, so it alone is renamed, its body reading the fresh name. *)
       let bind v =
         let a=List.remove_assoc v aliases in
         if List.exists (fun (_,x) -> mentions_e v x) a ||
            (match placement with Some m -> mentions_e v m | None -> false)
-        then refuse ("binder " ^ v ^ " would capture an actual expression or the placement");
-        v,a in
+        then let w=fresh () in w,(v,Var w)::a
+        else v,a in
       match body with
       | CSkip -> CSkip
       | CX_ x -> CX_(q x)

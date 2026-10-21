@@ -7,9 +7,7 @@ spec pplCompactLookup:
   assumes {{ |x⟩_q[addrBase, addrBase + w)
   ⊗ |0⟩_q[stackBase, stackBase + w - 1)
   ⊗ |y⟩_q[wordBase, wordBase + wordStride * W : wordStride) }}
-  ensures {{ |x⟩_q[addrBase, addrBase + w)
-  ⊗ |0⟩_q[stackBase, stackBase + w - 1)
-  ⊗ |xorN(W, y, pplAnfWord(w, W, tOff, x))⟩_q[wordBase, wordBase + wordStride * W : wordStride) }}
-  outcomes Pr[ c[cb + r] = b ] = 1 / 2
-  resource   { meas: (2^(w)-1)·(W·6+(144+W·6)+w·19), frame: W+(2^(w)-1)·(W·8+(170+W·8)+w·23), magicT: (2^(w)-1)·8, synthEps: 0 }
+  ensures {{ |x⟩_q[addrBase, addrBase + w) ⊗ |0⟩_q[stackBase, stackBase + w - 1) ⊗ |xorN(W, y, pplAnfWord(w, W, tOff, x))⟩_q[wordBase, wordBase + wordStride * W : wordStride) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_pplCompactLookup(w, W, addrBase, stackBase, wordBase, wordStride, tOff, cb) + pT * NT_pplCompactLookup(w, W, addrBase, stackBase, wordBase, wordStride, tOff, cb) + pI * N_I)
+  outcomes Pr[ c[cb + r] = b ]  ≥  (1 / 2) - (pL * NL_pplCompactLookup(w, W, addrBase, stackBase, wordBase, wordStride, tOff, cb) + pT * NT_pplCompactLookup(w, W, addrBase, stackBase, wordBase, wordStride, tOff, cb) + pI * N_I) ∧ Pr[ c[cb + r] = b ]  ≤  (1 / 2) + (pL * NL_pplCompactLookup(w, W, addrBase, stackBase, wordBase, wordStride, tOff, cb) + pT * NT_pplCompactLookup(w, W, addrBase, stackBase, wordBase, wordStride, tOff, cb) + pI * N_I)
+  resource   { meas: 12·(W·(2^(w)-1))+19·(w·(2^(w)-1))+144·(2^(w)-1), frame: W+16·(W·(2^(w)-1))+23·(w·(2^(w)-1))+170·(2^(w)-1), magicT: 8·(2^(w)-1), synthEps: 0 }
 

@@ -3,8 +3,7 @@ spec pplWordFanout:
   requires   0 < W  ∧  1 ≤ wordStride  ∧  T[tOff + m] < 2^W
   ∧  ctrl < wordBase  ∧  wordBase + (wordStride * W) ≤ dim
   assumes    {{ |s⟩_q[ctrl] ⊗ |y⟩_q[wordBase, wordBase + (wordStride * W) : wordStride) }}
-  ensures    {{ |s⟩_q[ctrl]
-  ⊗ |xorN(W, y, s * T[tOff + m])⟩_q[wordBase, wordBase + (wordStride * W) : wordStride) }}
+  ensures {{ |s⟩_q[ctrl] ⊗ |xorN(W, y, s * T[tOff + m])⟩_q[wordBase, wordBase + (wordStride * W) : wordStride) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_pplWordFanout(ctrl, wordBase, wordStride, W, tOff, m) + pT * NT_pplWordFanout(ctrl, wordBase, wordStride, W, tOff, m) + pI * N_I)
   outcomes   none
-  resource   { meas: W·6, frame: W·8, magicT: 0, synthEps: 0 }
+  resource   { meas: 6·W, frame: 8·W, magicT: 0, synthEps: 0 }
 

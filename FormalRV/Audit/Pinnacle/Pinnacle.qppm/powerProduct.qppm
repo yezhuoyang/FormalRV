@@ -1,52 +1,52 @@
 gadget powerProduct(k, addrBase, ppBase):
   frame X q[ppBase]
-  prepare |Y+> -> anc[0+0]
-  measure Z q[addrBase] X q[ppBase+1] Z anc[0+0] -> m[0]
-  measure X anc[0+0] -> m[1]
+  prepare |Y+> -> anc[0]
+  measure Z q[addrBase] X q[ppBase+1] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
   when m[0]:
     frame Z q[addrBase] X q[ppBase+1]
   when m[1]:
     frame Z q[addrBase] X q[ppBase+1]
-  prepare |Y+> -> anc[0+1]
-  measure Z q[addrBase] Z anc[0+1] -> m[2]
-  measure X anc[0+1] -> m[3]
+  prepare |Y+> -> anc[1]
+  measure Z q[addrBase] Z anc[1] -> m[2]
+  measure X anc[1] -> m[3]
   when m[2]:
     frame Z q[addrBase]
   when m[3]:
     frame Z q[addrBase]
   frame Z q[addrBase]
-  prepare |Y+> -> anc[0+2]
-  measure X q[ppBase+1] Z anc[0+2] -> m[4]
-  measure X anc[0+2] -> m[5]
+  prepare |Y+> -> anc[2]
+  measure X q[ppBase+1] Z anc[2] -> m[4]
+  measure X anc[2] -> m[5]
   when m[4]:
     frame X q[ppBase+1]
   when m[5]:
     frame X q[ppBase+1]
   frame X q[ppBase+1]
-  for 1 <= mapLocal18 < k:
-    prepare |Y+> -> anc[0+3+(mapLocal18-1)·3+0]
-    measure Z q[addrBase+mapLocal18] X q[ppBase+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·3+0] -> m[6+(mapLocal18-1)·6]
-    measure X anc[0+3+(mapLocal18-1)·3+0] -> m[6+(mapLocal18-1)·6+1]
-    when m[6+(mapLocal18-1)·6]:
-      frame Z q[addrBase+mapLocal18] X q[ppBase+2^(mapLocal18)]
-    when m[6+(mapLocal18-1)·6+1]:
-      frame Z q[addrBase+mapLocal18] X q[ppBase+2^(mapLocal18)]
-    prepare |Y+> -> anc[0+3+(mapLocal18-1)·3+1]
-    measure Z q[addrBase+mapLocal18] Z anc[0+3+(mapLocal18-1)·3+1] -> m[6+(mapLocal18-1)·6+2]
-    measure X anc[0+3+(mapLocal18-1)·3+1] -> m[6+(mapLocal18-1)·6+2+1]
-    when m[6+(mapLocal18-1)·6+2]:
-      frame Z q[addrBase+mapLocal18]
-    when m[6+(mapLocal18-1)·6+2+1]:
-      frame Z q[addrBase+mapLocal18]
-    frame Z q[addrBase+mapLocal18]
-    prepare |Y+> -> anc[0+3+(mapLocal18-1)·3+2]
-    measure X q[ppBase+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·3+2] -> m[6+(mapLocal18-1)·6+4]
-    measure X anc[0+3+(mapLocal18-1)·3+2] -> m[6+(mapLocal18-1)·6+4+1]
-    when m[6+(mapLocal18-1)·6+4]:
-      frame X q[ppBase+2^(mapLocal18)]
-    when m[6+(mapLocal18-1)·6+4+1]:
-      frame X q[ppBase+2^(mapLocal18)]
-    frame X q[ppBase+2^(mapLocal18)]
-    for 1 <= mapLocal19 < 2^(mapLocal18):
-      jonesFourT(ppBase+mapLocal19, addrBase+mapLocal18, ppBase+mapLocal19+2^(mapLocal18)) @ id()
+  for 1 <= i < k:
+    prepare |Y+> -> anc[3·(i-1)+3]
+    measure Z q[addrBase+i] X q[ppBase+2^(i)] Z anc[3·(i-1)+3] -> m[6·(i-1)+6]
+    measure X anc[3·(i-1)+3] -> m[6·(i-1)+7]
+    when m[6·(i-1)+6]:
+      frame Z q[addrBase+i] X q[ppBase+2^(i)]
+    when m[6·(i-1)+7]:
+      frame Z q[addrBase+i] X q[ppBase+2^(i)]
+    prepare |Y+> -> anc[3·(i-1)+4]
+    measure Z q[addrBase+i] Z anc[3·(i-1)+4] -> m[6·(i-1)+8]
+    measure X anc[3·(i-1)+4] -> m[6·(i-1)+9]
+    when m[6·(i-1)+8]:
+      frame Z q[addrBase+i]
+    when m[6·(i-1)+9]:
+      frame Z q[addrBase+i]
+    frame Z q[addrBase+i]
+    prepare |Y+> -> anc[3·(i-1)+5]
+    measure X q[ppBase+2^(i)] Z anc[3·(i-1)+5] -> m[6·(i-1)+10]
+    measure X anc[3·(i-1)+5] -> m[6·(i-1)+11]
+    when m[6·(i-1)+10]:
+      frame X q[ppBase+2^(i)]
+    when m[6·(i-1)+11]:
+      frame X q[ppBase+2^(i)]
+    frame X q[ppBase+2^(i)]
+    for 1 <= S < 2^(i):
+      jonesFourT(S+ppBase, addrBase+i, S+ppBase+2^(i)) @ id()
 

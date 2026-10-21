@@ -5,8 +5,7 @@ spec mzDescending:
   ∧  (∀ i < W . ∀ j < W . base + stride*i ≠ cb + j)
   assumes      {{ Σ z < 2^dim . α(z) * (|z⟩_q[0, dim) ⊗ |0⟩_q[cb, cb + W)
   ⊗ |x⟩_q[base, base + stride*W : stride)) }}
-  ensures      {{ Σ z < 2^dim . α(z) * (|z⟩_q[0, dim) ⊗ |x⟩_q[cb, cb + W)
-  ⊗ |0⟩_q[base, base + stride*W : stride)) }}
-  outcomes     Pr[ c[cb, cb + W) = x ] = 1
+  ensures {{ Σ z < 2^dim . α(z) * (|z⟩_q[0, dim) ⊗ |x⟩_q[cb, cb + W) ⊗ |0⟩_q[base, base + stride*W : stride)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_mzDescending(W, base, stride, cb) + pT * NT_mzDescending(W, base, stride, cb) + pI * N_I)
+  outcomes Pr[ c[cb, cb + W) = x ]  ≥  1 - (pL * NL_mzDescending(W, base, stride, cb) + pT * NT_mzDescending(W, base, stride, cb) + pI * N_I) ∧ Pr[ c[cb, cb + W) = x ]  ≤  1 + (pL * NL_mzDescending(W, base, stride, cb) + pT * NT_mzDescending(W, base, stride, cb) + pI * N_I)
   resource   { meas: W, frame: W, magicT: 0, synthEps: 0 }
 

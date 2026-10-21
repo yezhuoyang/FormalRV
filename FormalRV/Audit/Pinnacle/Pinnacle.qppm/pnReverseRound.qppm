@@ -1,8 +1,8 @@
 gadget pnReverseRound(prime, j, forwardBack, cb):
   pnReverseHalfA(prime, j, cb) @ id()
-  for 0 <= mapLocal129 < ell:
-    when c[cb-forwardBack+(1+W3a·W3b+j)·pnStep+mapLocal129]:
-      frame Z q[pnB+mapLocal129]
+  for 0 <= b < ell:
+    when c[(W3a·W3b)·pnStep+b+j·pnStep+pnStep+(cb-forwardBack)]:
+      frame Z q[b+pnB]
   accYSwapG(ell, pnR, 1, pnB, 1) @ id()
-  pnReverseHalfB(prime, j, forwardBack+W3b·pnStep, cb+W3b·pnStep) @ id()
+  pnReverseHalfB(prime, j, W3b·pnStep+forwardBack, W3b·pnStep+cb) @ id()
 

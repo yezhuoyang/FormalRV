@@ -4,12 +4,12 @@
   "scope": "Exact byte fingerprints of installed paper stages; explicitly LF-normalized shared/compiler source fingerprints. Not a semantic or resource verdict and not a complete external-input snapshot.",
   "stages": {
     "Pinnacle.prog": {
-      "joined_utf8_sha256": "33cf63112ac9139883f1b41db5a9c960ddf7c8ff76a2da4ae9d2750994d57edc",
-      "joined_utf8_bytes": 18432
+      "joined_utf8_sha256": "3390a7f4ab43df6b25f2ae51b26480ff7e289bfb4db450621d94cdb7bb64ea0c",
+      "joined_utf8_bytes": 17078
     },
     "Pinnacle.qppm": {
-      "joined_utf8_sha256": "229b707dd208de510946da32f865cde12718a49dc97b06fd6f9753fae886d9bd",
-      "joined_utf8_bytes": 5001542
+      "joined_utf8_sha256": "f0d70e5fb91c766d5ed24ebabcf05dbb2e82d0b5f4c769a413ad9312ffaf4309",
+      "joined_utf8_bytes": 5726335
     }
   },
   "shared_lookup": {
@@ -20,7 +20,7 @@
   "mapping_implementation": [
     {
       "path": "compiler/lib/prog_to_qppm/map_inline.ml",
-      "normalized_lf_utf8_sha256": "ec34f72ea549e957be7f106920d24775f3ea0b226eeefbe0d2468857029014ee"
+      "normalized_lf_utf8_sha256": "45fceb0cb9b7094fb329628117b59d9dc92042ab41f3db55ff762e873336a09b"
     },
     {
       "path": "compiler/lib/prog_to_qppm/jones_toffoli.ml",
@@ -28,7 +28,7 @@
     },
     {
       "path": "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml",
-      "normalized_lf_utf8_sha256": "c0185489b8375fff3efdf85c1411e7ba0277a8d239e0288a740517f12104974c"
+      "normalized_lf_utf8_sha256": "5511981873db17b09760d17dcf17ee99e59a03c6818e6abf3c20ea1d4db75567"
     }
   ],
   "logical_generation": {
@@ -43,5 +43,5 @@
   "full_qec_stage": null,
   "system_stage": null,
   "resource_vm_verdict": null,
-  "regeneration_status": "2026-10-21 (merge of refactor/vanilla-shor-program-layer into audit/two-more-papers): Pinnacle.prog changed to 3390a7f4… (17,078 bytes; the Gidney2025 members now come through Gidney2025.prog's use libraries, use lines only). The installed Pinnacle.qppm is the Jones four-T stage generated from the earlier source (33cf6311…) and is kept; the other branch's seven-T (TofOff) stage of the new source is not taken. The current prepare_mapped_qppm refuses to regenerate it: Map_inline no longer renames binders since ac79e5f6 and reports 'binder j would capture an actual expression or the placement'. Regeneration is open."
+  "regeneration_status": "2026-10-21: regenerated with the recorded command after the merge of refactor/vanilla-shor-program-layer (Pinnacle.prog's Gidney2025 members now come through Gidney2025.prog's use libraries). Map_inline renames a callee binder only where it would capture a caller actual or the placement (it had refused such captures since ac79e5f6, which blocked this stage); every other binder keeps its name."
 }
