@@ -21,7 +21,7 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 |---|---:|---|
 | Paper's formula per shot: t = t_l 𝒯 | 54.079 h | 𝒯 = (2/(3·0.98) + 1/3)·10,670,673,360 logical cycles of 18 µs (main.tex:897-910) |
 | `.prog` | 47.203 h (169,930,008,879,429 ns) | established (`Pinnacle.prog.json`, 1,866,410,344 Toffolis covered) |
-| `.qppm` | none | not established: the run on this stage was still planning after 3 hours |
+| `.qppm` | none | not established: planning does not finish (stopped at 4 hours; below) |
 | `.qec` | none | not established: no report yet |
 | System | none | no System stage |
 
@@ -40,6 +40,15 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 
   Per prime that is +2,047 lookup Toffolis (exactly), +1,065 addition Toffolis and +508 in power products. Which calls carry the lookup excess is not yet traced; the paper prices a lookup of w address bits at 2^w − w − 1 Toffolis.
 - **Overlap, ×0.995.** Independent Toffolis overlap: 47.203 h against 1,866,410,344 × 5.08 × 18 µs = 47.422 h.
+
+### Why the PPM row is not established
+
+The planner does not finish. The source's tail phase-up (`pnTailPhase`) decides each of its 293 × 128 = 37,504 table phases from a parity of P·D = 29,960 × 32 = 958,720 accumulator bits, measured during the prime loop. The planner reads those records one at a time:
+
+- each window of 128 parities takes about 180 CPU-seconds to extract (`FORMALRV_HRS_TRACE=1`);
+- 293 windows therefore need about 14.6 hours, about 3.6·10¹⁰ record reads.
+
+A parity takes no time at this layer, but its record dependencies are real. The planner has to read such a reduction as ranges of records, not one record at a time, before this row can be established.
 
 ## Success probability, row by row
 

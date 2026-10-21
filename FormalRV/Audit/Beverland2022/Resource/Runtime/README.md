@@ -24,7 +24,7 @@ The 2,728,213,246 Toffolis are against the paper's M_Tof = 3.73·10⁹. The pape
 | Paper: t = τ(d) C | 17.717 h | html:2334; C = C_min = M_meas + 3 M_Tof (Eq. 8) |
 | `.prog` | 11.706 h (42,142,042,534,800 ns) | established (`Beverland2022.prog.json`, 2,728,213,246 Toffolis covered) |
 | `.qppm` | none | not established: the walk does not finish (below) |
-| `.qec` | none | not established yet: the planner now accepts the stage's entry contract (program parameters read by a unit) and its rotations; the walk is pending |
+| `.qec` | none | not established: plans in 1,237 s, but its units do not recur either (below); the lookup control alone is busy about 65 days |
 | System `D_sys` | none | not established: the VM needs about 25–30 GB for the whole listing ([Validation](../Reports/Validation.md)) |
 
 ### Why each row is what it is
@@ -37,6 +37,21 @@ The 2,728,213,246 Toffolis are against the paper's M_Tof = 3.73·10⁹. The pape
   - The plan applies 3.17·10⁹ units: each lookup is five units, applied 5.27·10⁸ times, plus the Jones helper inside it (`--hrs busy`). GE2021's plan has the same shape, 2.08·10⁹ applications, and walks in 38 minutes, because its units recur and are memoized: 129 certificates in all.
   - Here no unit's relative frontier recurs. In each Cuccaro adder, the Pauli-frame records of the 4,185 wires advance 33,492 ticks per adder while the wires advance 23,013 (a key-difference diagnostic over the first 994 units). A Jones helper writes its frame corrections only after its last measurement, so the frame chain is longer than the wire chain. Every unit is new: 1,855 certificates for 1,856 units, about 6 MB each.
   - So the PPM program is limited by its frame corrections even at zero reaction time. Its row is not established until the walk can compose frame-limited units without enumerating them.
+- **QEC: the same, one layer down.**
+  - The plan (89 forms, 256,920 instances, 1.55·10⁷ unit applications) is ready after 1,237 CPU-seconds.
+  - The walk again finds no unit that recurs: 0 memo hits and a new certificate for each unit, about 7.5 MB apiece. It was stopped at 1,280 units with a 17 GB heap and 6 GB of the machine free.
+- **What would establish both rows.** The walker keys a unit by its frontier relative to its earliest wire, and raises only *lagging* wires. A frame-limited stage needs the key taken relative to the latest record mark as well, with wires lagging those marks raised. Raising only delays, so the result would still be a checked upper bound. This changes the walker for every paper and is proposed, not done.
+
+### QEC lowering and the general passes
+
+GE2021's QEC is compiled with the general passes `fuse-fanout`, `grid-layers`, `dead-port-read`, `fuse-cx-pair` and `pipeline-carry` (its System report). They were tried on this stage:
+
+- **`fuse-fanout` and `fuse-cx-pair` find nothing to fuse.** The recompiled QEC is byte-identical to the installed one. Here every table bit of a lookup is three quarter-rotation Pauli-product measurements with `|Y+>` ancillas on the lookup's control: the PSSPC Cliffords are charged, not eliminated (owner decision of 20 October). Neither pass recognizes that form inside the guarded table-bit blocks.
+- **The plan.** It walks 1.55·10⁷ units. The lookup control alone is busy 1.41·10¹³ rounds of 400 ns, about 65 days (`--hrs busy`), which bounds the QEC row from below.
+- **Three passes are refused under the two-tile layout:**
+  - `pipeline-carry` lowers only through R1, which cannot place the layout;
+  - `dead-port-read` turns the Jones helper's reused ancilla into a destructive readout;
+  - `grid-layers` makes `maskedPhaseParity`'s wire indices non-affine for the family assignment.
 
 ## Success probability, row by row
 
