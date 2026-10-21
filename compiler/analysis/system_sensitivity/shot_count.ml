@@ -241,7 +241,7 @@ let printed_counts ?free_table_indices ~point ~arrays ~unknown_tables (file : Qp
 
 (* The states a .qec requests at the point: CCZ-type, |T> (each rotation its
    rmagic) and |Y+> preparations. *)
-let qec_counts ~point ~arrays ~unknown_tables (file : Qec_ast.qec_file) =
+let qec_counts ?free_table_indices ~point ~arrays ~unknown_tables (file : Qec_ast.qec_file) =
   let leaf _codes _formals (s : Qec_ast.stmt) = match s with
     | Qec_ast.Magic ((MCczState | MAutoCczState),n,_) -> [counted "CCZ" n]
     | Magic (MTState,n,_) -> [counted "T" n]
@@ -250,10 +250,22 @@ let qec_counts ~point ~arrays ~unknown_tables (file : Qec_ast.qec_file) =
     | _ -> [] in
   let profile = {Layer_walk.name="requested states";prices=["CCZ",Q.zero;"T",Q.zero;"Y",Q.zero];
     ppm_leaf=(fun _ -> fail "a .qec has no PPM leaf");qec_leaf=leaf} in
-  let work=(Layer_walk.run_qec ~trip_limit:200_000_000 ~unknown_tables ~point ~arrays ~profile file).totals.work in
+  let work=(Layer_walk.run_qec ?free_table_indices ~trip_limit:200_000_000 ~unknown_tables ~point ~arrays ~profile file).totals.work in
   let ccz=total work "CCZ" and t=total work "T" and y=total work "Y" in
   `Assoc ["CCZ_type",`String (Z.to_string ccz);"T",`String (Z.to_string t);"Y_plus",`String (Z.to_string y)],
   (y,ccz,t)
+
+(* The |T> states a .qec requests, split: those it asks for as magic states
+   (T gates, and the four of a four-T Toffoli) and a synthesized rotation's. *)
+let qec_t_split ?free_table_indices ~point ~arrays ~unknown_tables (file : Qec_ast.qec_file) =
+  let leaf _codes _formals (s : Qec_ast.stmt) = match s with
+    | Qec_ast.Magic (MTState,n,_) -> [counted "T" n]
+    | PpmRot r -> [counted "R" r.rmagic]
+    | _ -> [] in
+  let profile = {Layer_walk.name="requested |T> states";prices=["T",Q.zero;"R",Q.zero];
+    ppm_leaf=(fun _ -> fail "a .qec has no PPM leaf");qec_leaf=leaf} in
+  let work=(Layer_walk.run_qec ?free_table_indices ~trip_limit:200_000_000 ~unknown_tables ~point ~arrays ~profile file).totals.work in
+  total work "T",total work "R"
 
 (* The register: every block of every family but LogicalAncilla, by code. *)
 let register ~point (file : Qec_ast.qec_file) =

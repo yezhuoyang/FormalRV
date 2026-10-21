@@ -495,14 +495,19 @@ let shift_finishes d a = Array.map (fun t -> if t=min_int then min_int else t+d)
 (* Apply one instance to the state. *)
 let next_report = ref 30.
 let memo_cap = 250_000
-let apply lp (st : state) iid =
-  lp.applied<-lp.applied+1;
-  if lp.applied land 63 = 0 && Sys.time () > !next_report then begin
+(* A progress line every 30 cpu-seconds, from unit applications and from reused
+   shared calls alike (a walk that only reuses prints too). *)
+let progress lp =
+  if Sys.time () > !next_report then begin
     next_report:=Sys.time ()+.30.;
     Printf.eprintf "longest path: %.0f cpu-s, %d units applied, %d memo hits (%d of shared calls), %d unit memo entries, %d forms, %d instances, %d records, %d certificates, heap %d MB\n%!"
       (Sys.time ()) lp.applied lp.memo_hits lp.shared_hits (Form_key.length lp.memo) (Hashtbl.length lp.forms) (Hashtbl.length lp.instances)
       (Hashtbl.length lp.record_index) (Hashtbl.length lp.certificates) ((Gc.quick_stat ()).heap_words / 131072)
-  end;
+  end
+
+let apply lp (st : state) iid =
+  lp.applied<-lp.applied+1;
+  if lp.applied land 63 = 0 then progress lp;
   let inst=match Hashtbl.find_opt lp.instances iid with Some i -> i | None -> fail "unknown instance" in
   let f=Hashtbl.find lp.forms inst.form in
   add_counts st f.service_counts;
@@ -856,7 +861,9 @@ let run lp (plan:Layer_walk.execution_plan) =
         if base < lp.d_max then call id b else
         let memo=memo_of id in
         (match Ints_key.find_opt memo key with
-        | Some r -> lp.memo_hits<-lp.memo_hits+1; lp.shared_hits<-lp.shared_hits+1; restore base wires recs r
+        | Some r -> lp.memo_hits<-lp.memo_hits+1; lp.shared_hits<-lp.shared_hits+1;
+            if lp.shared_hits land 1023 = 0 then progress lp;
+            restore base wires recs r
         | None ->
             let before_make=st.makespan and before_counts=snapshot st in
             st.makespan<-0;

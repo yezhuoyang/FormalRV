@@ -225,14 +225,32 @@ let hrs mode spec_path root report_path cert_path =
         r,`Assoc (List.map (fun (k,v) -> k,`String (Z.to_string v)) r.counts)
     | Runtime_spec.Qec ->
         let wide_parity=if List.mem "wide-parities" spec.walk then Some 65_536 else None in
-        let r=Layer_runtime.qec ~cache ?wide_parity ~lp ~services ~timed ~point ~arrays ~unknown_tables
-          (Qec_text_input.parse program_text) in
-        let requests=Option.value ~default:Z.zero (List.assoc_opt "magic_requests_ccz" r.counts) in
+        let free_table_indices=List.mem "free-table-indices" spec.walk in
+        let file=Qec_text_input.parse program_text in
         let census=source_toffolis () in
-        if not (Z.equal requests census) then
-          refuse (Printf.sprintf "CCZ request coverage: scheduled %s, source Toffoli census %s" (Z.to_string requests) (Z.to_string census));
+        (* Coverage, before the walk: one CCZ-type request per source Toffoli, or,
+           for a stage whose Toffolis take four |T> states each (Jones), no CCZ-type
+           request and four |T> requests per source Toffoli besides a synthesized
+           rotation's. *)
+        let _,(_,ccz,_)=Shot_count.qec_counts ~free_table_indices ~point ~arrays ~unknown_tables file in
+        let four_t=
+          if Z.equal ccz census then None else
+          let magic_t,rotation_t=Shot_count.qec_t_split ~free_table_indices ~point ~arrays ~unknown_tables file in
+          if Z.sign ccz=0 && Z.equal magic_t (Z.mul (Z.of_int 4) census) then Some (magic_t,rotation_t)
+          else refuse (Printf.sprintf "Toffoli coverage: %s CCZ-type requests and %s |T> requests besides rotations', source Toffoli census %s"
+            (Z.to_string ccz) (Z.to_string magic_t) (Z.to_string census)) in
+        let r=Layer_runtime.qec ~cache ?wide_parity ~lp ~services ~timed ~point ~arrays ~unknown_tables file in
+        let requests=Option.value ~default:Z.zero (List.assoc_opt "magic_requests_ccz" r.counts) in
+        let expected=match four_t with None -> census | Some _ -> Z.zero in
+        if not (Z.equal requests expected) then
+          refuse (Printf.sprintf "CCZ request coverage: scheduled %s, expected %s (source Toffoli census %s)"
+            (Z.to_string requests) (Z.to_string expected) (Z.to_string census));
         r,`Assoc (("toffolis_in_source_census",`String (Z.to_string census))
-          :: List.map (fun (k,v) -> k,`String (Z.to_string v)) r.counts) in
+          :: (match four_t with
+              | None -> []
+              | Some (magic_t,rotation_t) -> ["four_t_toffolis",`Assoc ["magic_t_requests",`String (Z.to_string magic_t);
+                  "rotation_t_requests",`String (Z.to_string rotation_t)]])
+          @ List.map (fun (k,v) -> k,`String (Z.to_string v)) r.counts) in
   let r,coverage=try compute () with
     | (Layer_walk.Refused m | Invalid_argument m | Failure m) ->
         save report_path (`Assoc (common "NOT_ESTABLISHED" @ ["failures",`List [text m];

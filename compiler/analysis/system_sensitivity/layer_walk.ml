@@ -672,12 +672,12 @@ let run_ppm ?free_table_indices ?trip_limit ?parallel_rule ?(parallel_loops=[]) 
   let root=match file.prog_body with Some p -> ppm_body ?parallel_rule profile p | None -> refuse "PPM program body absent" in
   run ?free_table_indices ?trip_limit ?unknown_tables ~point ~arrays ~profile decls root
 
-let run_qec ?trip_limit ?(parallel_loops=[]) ?unknown_tables ~point ~arrays ~profile (file:Qec_ast.qec_file) =
+let run_qec ?free_table_indices ?trip_limit ?(parallel_loops=[]) ?unknown_tables ~point ~arrays ~profile (file:Qec_ast.qec_file) =
   trace_phase "building QEC contract graph";
   let decls=Hashtbl.create (List.length file.gadgets) in
   List.iter (fun (g:Qec_ast.gadget) -> add_decl decls g.gname (formal_names g.gformals)
     (qec_body profile file.codes g.gformals g.gbody)) file.gadgets;
   mark_parallel_loops decls parallel_loops;
   let root=qec_body profile file.codes file.prog_formals file.body in
-  run ?trip_limit ?unknown_tables ~point ~arrays ~profile decls root
+  run ?free_table_indices ?trip_limit ?unknown_tables ~point ~arrays ~profile decls root
 
