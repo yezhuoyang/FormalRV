@@ -3,6 +3,8 @@ import FormalRV.Audit.Zhou2025.Resource.Logical.PaperModel
 import FormalRV.Audit.Zhou2025.Resource.Logical.ToffoliCount
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.StochasticSuccess
 import FormalRV.Audit.Zhou2025.Semantic.Validation.PaperPointRequires
+import FormalRV.Audit.Zhou2025.Semantic.Compilation.SpecText
+import FormalRV.Audit.Zhou2025.Semantic.Compilation.GadgetRows.Theorem
 
 /-!
 # Build target `FormalRV.Targets.Zhou2025`
@@ -17,7 +19,9 @@ The source contract (`Compilation.SourceContract`) is proved by the recycled-win
 semantic proof (`Semantic/Driver`, `Driver.source_contract`): the semiclassical readout's records
 read GE2021's inverse-QFT distribution on the actual runway family. The parsed `requires` holds at
 the Table II point with the RSA-2048 witness, and the source row is instantiated there
-(`Validation/PaperPointRequires`). This target does not certify
+(`Validation/PaperPointRequires`). The artifact's spec blocks are the source's, transported by P8
+(`Compilation.SpecText`), and every gadget row of the artifact meets its printed located row given
+its source row (`Compilation.GadgetRows.Theorem`). This target does not certify
 the paper's transversal-gate execution, atom movement, decoding, factories or physical resources;
 the location counts and rates behind `Λ` are stated inputs.
 

@@ -21,6 +21,8 @@ import FormalRV.Audit.Semantic.Shared.Preparation.SemiCoset.Loop
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.CosetContract
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.EndToEnd
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.StochasticSuccess
+import FormalRV.Audit.Jacinto2026.Semantic.Compilation.SpecText
+import FormalRV.Audit.Jacinto2026.Semantic.Compilation.GadgetRows.Theorem
 
 /-!
 # Build target `FormalRV.Targets.Jacinto2026`
@@ -43,7 +45,9 @@ inlined source is admitted (`Admission`), and the artifact meets the row
 (`EndToEnd.artifact_meets_spec_e2e`) and its own printed row with the located logical error
 (`PrintedSpec.artifact_meets_printed_spec`); under independent stochastic faults at the paper's
 rates over the recorded listing's locations, a run recovers with probability at least 0.4966
-(`StochasticSuccess.success_at_point`). This target does not certify the
+(`StochasticSuccess.success_at_point`). The artifact's spec blocks are the source's, transported by
+P8 (`SpecText`), and every gadget row of the artifact meets its printed located row given its source
+row (`GadgetRows.Theorem`). This target does not certify the
 paper's distributed execution (Bell pairs, seam surgery, per-link rates), its factories or
 physical resources.
 
