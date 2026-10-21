@@ -301,8 +301,8 @@ theorem W.cons {env : VarEnv} {off : Nat} {x : QParamPPMAST} {L : List QParamPPM
   | nil => simpa [QParamPPMAST.seqAll] using hx
   | cons y ys => simpa [QParamPPMAST.seqAll] using W.seq hx hL
 
-/-- ★ **Every block P5 lays, with or without `S-CCZ` and the Toffoli window rule (`S-CCX`,
-`S-ACCX` or `S-ACCX-OPEN`), has the claim** when the run's rotations act on the data. -/
+/-- ★ **Every block P5 lays, with or without `S-CCZ` and the Toffoli window rule (`S-CCX` or
+`S-ACCX`, with or without the open window), has the claim** when the run's rotations act on the data. -/
 theorem W_selectRun (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof : TofForm)
     (d : PauliAlgebra.DistinctWires) :
     ∀ (fuel : Nat) (rs : List RotSym) (n mn : Nat), (∀ r ∈ rs, AxisOK ae D env off r.axis) →
@@ -343,6 +343,7 @@ theorem W_selectRun (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof :
           | auto => exact ⟨_, ⟨_, inst_accx genv ae env 0 _ _ a b t⟩, accx_DOK _ _ _ _ _ oa ob ot⟩
           | autoOpen =>
             exact ⟨_, ⟨_, inst_accx genv ae env 0 _ _ a b t⟩, accx_DOK _ _ _ _ _ oa ob ot⟩
+          | plainOpen => exact ⟨_, ⟨_, inst_ccx genv ae env 0 _ _ a b t⟩, ccx_DOK _ _ _ _ _ oa ob ot⟩
           | off => exact ⟨_, ⟨_, inst_ccx genv ae env 0 _ _ a b t⟩, ccx_DOK _ _ _ _ _ oa ob ot⟩
           | plain => exact ⟨_, ⟨_, inst_ccx genv ae env 0 _ _ a b t⟩, ccx_DOK _ _ _ _ _ oa ob ot⟩
         exact W.cons head (W_selectRun env off σ ccz tof d fuel rest _ _

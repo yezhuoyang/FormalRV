@@ -6,7 +6,7 @@ import FormalRV.Descent.Passes.GroundAdmit
 /-!
 # `CainXu2026.qppm` meets the `cainxu2026` specification
 
-The pass chain's endpoint (`ground_endpoint_synth_with`, with `S-CCX`) composed with the source's proved row
+The pass chain's endpoint (`ground_endpoint_synth_with`, with `S-CCX` and `S-CCX-OPEN`) composed with the source's proved row
 (`CxTop.cx_top_semantic`) by specification transport (`endpoint_spec`).
 
 At every parameter point meeting the row's `requires`, the artifact on disk, read by
@@ -88,10 +88,10 @@ theorem artifact_meets_spec
         (pool ma mb (mb + r)) ε actual := by
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
-  rw [compileGadgetsW_raw false .plain] at hg
+  rw [compileGadgetsW_raw false .plainOpen] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiledW false .plain cxSourceGadgets L :=
-    libCompiledW_raw false .plain cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
+  have hlib : LibCompiledW false .plainOpen cxSourceGadgets L :=
+    libCompiledW_raw false .plainOpen cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   have hadm' : ∀ R, dict cxSourceProgram = some R →
       AdmitL (AdmitCall cxSourceGadgets (SynthOK D aenv) D aenv n) (SynthOK D aenv) D aenv env 0
         R := by
@@ -99,7 +99,7 @@ theorem artifact_meets_spec
     have h := hadm
     rw [hR, Option.map_some, Option.some.injEq] at h
     exact admit_of_b cxSourceGadgets n env 0 R h
-  have hE := ground_endpoint_synth_with false .plain cxSourceGadgets policy eps L aenv (v "dim") D Bmax Rmax ab mb
+  have hE := ground_endpoint_synth_with false .plainOpen cxSourceGadgets policy eps L aenv (v "dim") D Bmax Rmax ab mb
     ma env cxSourceProgram T0 (hcert L) (gadgetsOK_of_b source_gadgets_ok) hlib hT0
     source_shift_free.1 hpol hD hA hR hM n hadm'
   have hsrc : ∀ Cs : BaseCom (v "dim"), GAt cxSourceGadgets aenv (v "dim") env 0 cxSourceProgram Cs →

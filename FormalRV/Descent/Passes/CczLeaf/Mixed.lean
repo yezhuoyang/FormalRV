@@ -6,8 +6,8 @@ import FormalRV.Descent.Passes.CczLeaf.AccxSound
 
 `selectRun ccz tof d rs` lays the Toffoli window rule's template (`tof.tmpl`) where the head of
 the run is a Toffoli window `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` (S-CCX when `tof = .plain`,
-S-ACCX when `tof = .auto`; with `tof = .autoOpen` also the open window without its closing
-`Q(Z_t)`, given back as `Q(−Z_t)`), a `|CCZ>` template where it is the seven rotations
+S-ACCX when `tof = .auto`; with `.plainOpen` and `.autoOpen` also the open window without its
+closing `Q(Z_t)`, given back as `Q(−Z_t)`), a `|CCZ>` template where it is the seven rotations
 of a Toffoli, both on declared-distinct wires, and the per-rotation template elsewhere.  Each choice is a
 capsule for its rotations, so the block is one for the run (`mixed_acc_with`, `mixed_sound_with`).
 -/
@@ -249,13 +249,12 @@ theorem mixed_acc_with (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg 
         have hc := (hax' ⟨false, .lit 3, [⟨t, .z, .q⟩]⟩ (by simp [ccxWindow, cczRotsSym])).bounded
           ⟨t, .z, .q⟩ (by simp)
         simp only [wire, PReg.offset] at ha hb hc
-        by_cases hpl : tof = .plain
-        · subst hpl
-          obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_with hcert cfg hL env σ ccz .plain d hd fuel rest
+        by_cases hpl : tof.tmpl a b t = .ccxTel a b t
+        · obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_with hcert cfg hL env σ ccz tof d hd fuel rest
             (n + 12) (mn + 24) hrl (fun x hx ↦ hax' x (List.mem_append_right _ hx))
-          have e : selectRunF ccz .plain d (fuel + 1) (r :: rs) =
-              .ccxTel a b t :: selectRunF ccz .plain d fuel rest := by
-            simp only [selectRunF, hmx, TofForm.tmpl]
+          have e : selectRunF ccz tof d (fuel + 1) (r :: rs) =
+              .ccxTel a b t :: selectRunF ccz tof d fuel rest := by
+            simp only [selectRunF, hmx, hpl]
           rw [e]
           simp only [blockList, Tmpl.inst, Tmpl.anc, Tmpl.recs]
           exact ⟨_, Inst.seqAll_cons ⟨_, inst_ccx genv ae env 0 _ _ a b t⟩ hi2, _,
@@ -271,6 +270,7 @@ theorem mixed_acc_with (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg 
             · exact absurd rfl hpl
             · rfl
             · rfl
+            · exact absurd rfl hpl
           obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_with hcert cfg hL env σ ccz tof d hd fuel rest
             (n + 9) (mn + 18) hrl (fun x hx ↦ hax' x (List.mem_append_right _ hx))
           have e : selectRunF ccz tof d (fuel + 1) (r :: rs) =

@@ -119,15 +119,17 @@ let match_ccz (dist : Ppmc.dwires) (rs : rot_sym list) :
    Which of the two fires is ONE option, the Toffoli form (user decision 2026-10-06): `TofOff`
    (neither), `TofPlain` (S-CCX) or `TofAuto` (S-ACCX).
 
-   `TofAutoOpen` is S-ACCX that also takes the OPEN window, whose closing Q(Z_t) P4 merged into a
-   later rotation on t (a CX(t, u) after the Toffoli starts with Q(-Z_t), which cancels it).  The
-   template realises the whole window, so the rule gives Q(-Z_t) back to the run; Q(Z_t) Q(-Z_t)
-   is the identity (Lean `idealRotations_unQuarterZ`):
+   `TofAutoOpen` and `TofPlainOpen` are S-ACCX and S-CCX that also take the OPEN window, whose
+   closing Q(Z_t) P4 merged into a later rotation on t (a CX(t, u) after the Toffoli starts with
+   Q(-Z_t), which cancels it).  The template realises the whole window, so the rule gives Q(-Z_t)
+   back to the run; Q(Z_t) Q(-Z_t) is the identity (Lean `idealRotations_unQuarterZ`):
 
      d |- Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) ++ rs =>S* AutoCcx(a,b,t) :: ts
-       where d |- Q(-Z_t) :: rs =>S* ts, and rs does not start with Q(Z_t)     [S-ACCX-OPEN] *)
+       where d |- Q(-Z_t) :: rs =>S* ts, and rs does not start with Q(Z_t)     [S-ACCX-OPEN]
 
-type tof_form = TofOff | TofPlain | TofAuto | TofAutoOpen
+   and the same with CcxTel(a,b,t) [S-CCX-OPEN]. *)
+
+type tof_form = TofOff | TofPlain | TofAuto | TofAutoOpen | TofPlainOpen
 
 let tof_form : tof_form ref = ref TofOff
 
@@ -173,7 +175,9 @@ let rec select_run (dist : Ppmc.dwires) (rs : rot_sym list) : block =
   | [] -> []
   | r :: rest -> (
       match
-        if !tof_form <> TofOff then match_ccx ~opn:(!tof_form = TofAutoOpen) dist rs else None
+        if !tof_form <> TofOff then
+          match_ccx ~opn:(!tof_form = TofAutoOpen || !tof_form = TofPlainOpen) dist rs
+        else None
       with
       | Some ((a, b, t), rest') ->
           (if !tof_form = TofAuto || !tof_form = TofAutoOpen then AutoCcx (a, b, t)

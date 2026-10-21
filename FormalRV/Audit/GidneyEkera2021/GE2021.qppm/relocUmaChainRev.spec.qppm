@@ -5,5 +5,5 @@ spec relocUmaChainRev:
   * |majChainWord(n, accBase, addBase, setReg(z, addBase + n, 1, 0))⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . α(z) * |addWord(n, accBase, addBase, setReg(z, addBase + n, 1, 0))⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_relocUmaChainRev(n, accBase, addBase) + pT * NT_relocUmaChainRev(n, accBase, addBase) + pI * N_I)
   outcomes none
-  resource   { meas: 100·n, frame: 100·n, magicT: 14·n, synthEps: 0 }
+  resource   { meas: 60·n, frame: 80·n, magicT: 2·n, synthEps: 0 }
 

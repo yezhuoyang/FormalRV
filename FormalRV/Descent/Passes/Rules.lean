@@ -352,13 +352,14 @@ inductive Tmpl where
 /-- **The Toffoli form** of the window rule on `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)`
 (`docs/design/CCZ_SELECTION_PASS.md` §8.4, OCaml `Pass_select.tof_form`): no window rule (`off`),
 `S-CCX` through one plain `|CCZ⟩` (`plain`), or `S-ACCX` through one `|AutoCCZ⟩` (`auto`);
-`autoOpen` is `S-ACCX` that also takes the open window `S-ACCX-OPEN`, whose closing `Q(Z_t)` P4
-merged into a later rotation (§8.5). -/
+`autoOpen` and `plainOpen` also take the open window, whose closing `Q(Z_t)` P4 merged into a later
+rotation (`S-ACCX-OPEN`, `S-CCX-OPEN`; §8.16). -/
 inductive TofForm where
   | off
   | plain
   | auto
   | autoOpen
+  | plainOpen
   deriving DecidableEq, Repr
 
 /-- Whether the Toffoli window rule is on. -/
@@ -369,6 +370,7 @@ def TofForm.window : TofForm → Bool
 /-- Whether the rule also takes the open window. -/
 def TofForm.opens : TofForm → Bool
   | .autoOpen => true
+  | .plainOpen => true
   | _ => false
 
 /-- The template the Toffoli window rule lays on `(a, b, t)`. -/
@@ -517,9 +519,9 @@ def matchCcx (d : PauliAlgebra.DistinctWires) (opn : Bool) :
       | _ => none
   | _ => none
 
-/-- **P5 on a run**: leftmost-greedy, the Toffoli window rule (`S-CCX`, `S-ACCX` or also
-`S-ACCX-OPEN`, by `tof`) then `S-CCZ` first when enabled.  Structural in a fuel bound (the run's
-length), so the kernel reduces it. -/
+/-- **P5 on a run**: leftmost-greedy, the Toffoli window rule (`S-CCX` or `S-ACCX`, with or
+without the open window, by `tof`) then `S-CCZ` first when enabled.  Structural in a fuel bound
+(the run's length), so the kernel reduces it. -/
 def selectRunF (ccz : Bool) (tof : TofForm) (d : PauliAlgebra.DistinctWires) :
     Nat → List RotSym → List Tmpl
   | _, [] => []

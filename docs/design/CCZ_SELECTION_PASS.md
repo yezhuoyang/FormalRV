@@ -512,13 +512,15 @@ window followed by the rest given back has the product of the run's rotations
 and `match_ccx ~opn`; the test `compiler/test/pass_pipeline.ml` compiles `CCX(0,1,2); CX(2,3)` to seven `|T>`
 under `TofAuto` and to one `|AutoCCZ>` under `TofAutoOpen`, both within the allocation contract.
 
-**Option.** The Toffoli form gains a fourth value, `autoOpen` (OCaml `TofAutoOpen`): `S-ACCX` and
-`S-ACCX-OPEN`. Gidney2025 uses it (owner decision 2026-10-20: "we do whatever we can to match author's
-intention"); its pins are `compileKW false .autoOpen`. GE2021 (`.auto`) and CainXu2026 (`.plain`) keep their
-forms and their artifacts are unchanged (`progc --check`, and their pins rebuilt). Both contain the same
-pattern, Cuccaro's `UMA` (`CCX` then `CX` on its target): GE2021's `.qppm` charges about 7.6·10⁹ `|T>` states
-(1.09·10⁹ Toffolis), CainXu2026's 62 million (8.87 million coset `UMA`s). Extending the rule to them is the
-owner's decision.
+**Option.** The Toffoli form gains two values: `autoOpen` (OCaml `TofAutoOpen`), `S-ACCX` and
+`S-ACCX-OPEN`; and `plainOpen` (`TofPlainOpen`), `S-CCX` and `S-CCX-OPEN`, the same open window through
+one plain `|CCZ>`. Gidney2025 uses `autoOpen` (owner decision 2026-10-20: "we do whatever we can to match
+author's intention"). GE2021 (`autoOpen`) and CainXu2026 (`plainOpen`) followed the same day (owner
+decision: "yes"): both contain the pattern in Cuccaro's `UMA` (`CCX` then `CX` on its target), whose
+1.09·10⁹ (GE2021) and 8.87 million (CainXu2026, the coset preparations) Toffolis were seven-`T` bodies.
+`cuccaroUMA` goes from `N_L` 68, `N_T` 7 to 36 and 1 (GE2021) and to 51 and 1 (CainXu2026). The pins are
+`compileKW false .autoOpen` and `compileKW false .plainOpen`. The forms `auto` and `plain` remain for
+`progc --accx` and `--ccx`; no unit of the table uses them.
 
 **Effect at Gidney2025.** `gidneyFirst`: `N_L` 68 → 36, `N_T` 7 → 1 (one `|AutoCCZ>`, 9 sites, 18 records,
 then the quarter `Q(−Z_t)`). The cold `.qec`, the strict System listing and the runtime rows were regenerated

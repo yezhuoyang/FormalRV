@@ -17,7 +17,7 @@ flowchart LR
 
 | Entry point | Role |
 |---|---|
-| [ArtifactIsTheCompilation](ArtifactIsTheCompilation.lean) | Pins parsed gadget/program bodies to the pass-chain output with the `S-ACCX` window rule (`compileKW false .auto`: each Toffoli through one `\|AutoCCZ>` state) after the specified normalization; derives allocation facts. |
+| [ArtifactIsTheCompilation](ArtifactIsTheCompilation.lean) | Pins parsed gadget/program bodies to the pass-chain output with the `S-ACCX` and `S-ACCX-OPEN` window rules (`compileKW false .autoOpen`: each Toffoli through one `\|AutoCCZ>` state, Cuccaro's `UMA` included) after the specified normalization; derives allocation facts. |
 | [ArtifactMeetsSpec](ArtifactMeetsSpec.lean) | Transports source semantics under admission, layout and synthesis premises. |
 | [ArtifactMeetsSpecCT](ArtifactMeetsSpecCT.lean) | Uses the certified Clifford+T synthesis policy. |
 | [Admission contracts](Admission) | Discharges call and register obligations compositionally rather than by expanding every parameter instance. |

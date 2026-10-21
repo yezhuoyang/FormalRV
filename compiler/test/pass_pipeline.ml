@@ -266,6 +266,23 @@ let () =
     ; (Pass_select.TofAuto, open_body, 0, 7, "S-ACCX on an open window")
     ; (Pass_select.TofAutoOpen, tbody, 1, 0, "S-ACCX-OPEN on a closed window")
     ; (Pass_select.TofAutoOpen, open_body, 1, 0, "S-ACCX-OPEN on an open window") ];
+  List.iter
+    (fun (f, body, cczs, ts, what) ->
+      with_tof f (fun () ->
+        let p = Passes.to_ppm body in
+        if preps Qppm_ast.CczState p <> cczs || preps Qppm_ast.TState p <> ts then
+          fail "%s: want %d |CCZ> and %d |T>, got %d and %d" what cczs ts
+            (preps Qppm_ast.CczState p) (preps Qppm_ast.TState p);
+        if f = Pass_select.TofPlainOpen then opens := !opens + cczs;
+        List.iter
+          (fun env ->
+            let r = Ppm_ssa.check env p in
+            if not (Ppm_ssa.ok r) then
+              fail "%s: allocation contract violated: %s" what (Ppm_ssa.describe r))
+          witnesses))
+    [ (Pass_select.TofPlain, open_body, 0, 7, "S-CCX on an open window")
+    ; (Pass_select.TofPlainOpen, tbody, 1, 0, "S-CCX-OPEN on a closed window")
+    ; (Pass_select.TofPlainOpen, open_body, 1, 0, "S-CCX-OPEN on an open window") ];
   (* A unit given by its path: the source is the path itself, its stages are named beside it,
      and it compiles as a unit of the table does (the artifact carries the `noise` block). *)
   let p = "some/dir/Unit.prog" in
@@ -283,5 +300,5 @@ let () =
   if List.length (Prog.split_on "\nnoise " by_path) <> 2 then
     fail "a source compiled by its path must carry one `noise` block, as a unit of the table does";
   Printf.printf
-    "pass pipeline: %d bodies compiled; %d allocation checks; %d P1 negative controls refused; S-CCZ: %d |CCZ> templates allocated; S-ACCX-OPEN: %d |AutoCCZ> windows; a unit by its path\n"
+    "pass pipeline: %d bodies compiled; %d allocation checks; %d P1 negative controls refused; S-CCZ: %d |CCZ> templates allocated; S-ACCX-OPEN and S-CCX-OPEN: %d open-rule windows; a unit by its path\n"
     !agree !ssa (List.length negatives) !cczs !opens

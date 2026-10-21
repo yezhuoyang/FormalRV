@@ -18,7 +18,7 @@ open FormalRV.Audit.CainXu2026.Compilation
 
 theorem f_params : cxRows.map (fun d ↦ (GadgetEnv.find cxSourceGadgets d.g).map (·.params)) =
     cxRows.map (fun d ↦ some d.xs) := by qppm_kernel_rfl
-theorem f_counts : cxRows.map (countsBy (compileKW false .plain) countS countA) = cxRows.map countsExpected := by
+theorem f_counts : cxRows.map (countsBy (compileKW false .plainOpen) countS countA) = cxRows.map countsExpected := by
   qppm_kernel_rfl
 
 end FormalRV.Audit.CainXu2026.Compilation.GadgetRows
