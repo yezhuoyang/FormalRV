@@ -15,25 +15,27 @@ compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs b
 compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs pin <this folder>/<stage>.runtime . FormalRV/Audit/Gidney2025/Resource/Reports/HierarchicalRuntime/<stage>.json <certificate>
 ```
 
-`both` plans the stage once, generates the earliest-start certificate, then checks the stored certificate over the same plan with a fresh checker, and writes one report. `pin` writes the checked runtime as the stage's bound and settles the report; `--hrs settle` compares a bound written by hand. `--hrs generate` and `--hrs check` run the two halves separately (a check reuses the plan cached beside the certificate). `--hrs busy <certificate>.plan` gives each program wire's busy time, which explains what a row waits for. The installed reports were made by binaries built from clean archives of commits `2da6c34c` and `b36c4753` (Cain–Xu's QEC stage) and settled at `d7bffb90`, whose `.runtime` files carry the planning lines the tool held before.
+`both` plans the stage once, generates the earliest-start certificate, then checks the stored certificate over the same plan with a fresh checker, and writes one report. `pin` writes the checked runtime as the stage's bound and settles the report; `--hrs settle` compares a bound written by hand. `--hrs generate` and `--hrs check` run the two halves separately (a check reuses the plan cached beside the certificate). `--hrs busy <certificate>.plan` gives each program wire's busy time, which explains what a row waits for. The installed reports were made by binaries built from clean archives of commits `2da6c34c` and `b36c4753` (Cain–Xu's QEC stage) and settled at `d7bffb90`, whose `.runtime` files carry the planning lines the tool held before. The `.qppm` and `.qec` reports were made again at `b5ac34d5` (a clean archive), when the stages were regenerated with `S-ACCX-OPEN` (below).
 
 | Stage | Bound (ns) | Hours | Report |
 |---|---:|---:|---|
 | `.prog` | 13,471,868,200,000 | 3.742 | `Gidney2025.prog.json` |
-| `.qppm` | 152,019,319,386,000 | 42.228 | `Gidney2025.qppm.json` |
-| `.qec` (cold storage) | 111,177,031,349,000 | 30.883 | `Gidney2025.qec.json` |
-| System `D_sys` (strict VM) | 609,553,334,398,122 | 169.320 | `Gidney2025.system.json` |
+| `.qppm` | 147,793,275,582,000 | 41.054 | `Gidney2025.qppm.json` |
+| `.qec` (cold storage) | 110,157,084,134,000 | 30.599 | `Gidney2025.qec.json` |
+| System `D_sys` (strict VM) | 606,236,849,758,682 | 168.399 | `Gidney2025.system.json` |
 
-The per-prime tables `Pmod` and `Pm1` are reserved both ways at every layer. The System row is the written program deadline the compiler derives for the cold-storage QEC program (`derive-contracts`), validated by the VM in strict mode (`--require-specs`); the listing, its machine input and the verdict are in [`../Inputs/Strict_q1054k_shares/`](../Inputs/Strict_q1054k_shares/README.md), with the per-block maintenance shares it assumes (routing 8,000 qubits/µs, classical data 20,000 bits/µs).
+The per-prime tables `Pmod` and `Pm1` are reserved both ways at every layer. The System row is the written program deadline the compiler derives for the cold-storage QEC program (`derive-contracts`), validated by the VM in strict mode (`--require-specs`); the cold `.qec`, the listing, its machine input and the verdict are in [`../Inputs/Strict_q1054k_shares/`](../Inputs/Strict_q1054k_shares/README.md), with the per-block maintenance shares it assumes (routing 8,000 qubits/µs, classical data 20,000 bits/µs).
+
+**Every Toffoli takes one CCZ-type state (2026-10-20).** The `.qppm` is compiled with `S-ACCX-OPEN` ([`docs/design/CCZ_SELECTION_PASS.md`](../../../../../docs/design/CCZ_SELECTION_PASS.md) §8.16). Before it, `gidneyFirst`, the first segment of every Gidney adder, printed its Toffoli as seven `T` injections: the CX after the Toffoli, on its target, had merged away the window's closing quarter, so the window rule did not fire. The success hierarchy below exposed it (its `.qppm` row was ×4,471). The stages, the cold `.qec`, the System listing and these rows were regenerated; the rows were 42.228 h (`.qppm`), 30.883 h (`.qec`) and 7.055 d (System) before.
 
 Units are composed by per-record marks (commit `2da6c34c`): a unit waits only for the earlier accesses of the records it touches. The earlier figures, 50.001 h and 61.302 h, ordered every unit's first record write after every earlier record access. Two defects were fixed with the change. The 14 adder calls the PPM stage places by a shift were moved by the shift in qubits rather than in wires, so they landed on other qubits; with per-record marks they would give 30.886 h, not 42.228 h. At the QEC stage, the frame updates of `gLoop1` and `gLoop3Step` sit in a fan-out loop after the run that decodes the bands they read, and those reads were dropped; they now wait for the decode.
 
 ## Why each row is what it is
 
 - **Program, 3.742 h, against the paper's 12.227 h.** At 25 µs per Toffoli, the 2-ms addition and lookup budgets leave slack on the dependency path.
-- **PPM, ×11.3.** Table-controlled writes and fanouts, free in the program, become joint measurements that share the lookup's control qubit.
-- **QEC, ×0.73.** The lowering fuses those fanouts into merges that reach many targets at once. Its 607 data blocks are busy 5.8 at a time on average (`--hrs busy`).
-- **System, ×5.48.** The background rounds of the cold blocks and the program share one routing network. With 1,000 instead of 8,000 qubits/µs of routing for each cold block's rounds, the deadline is 11.10 days.
+- **PPM, ×10.97.** Table-controlled writes and fanouts, free in the program, become joint measurements that share the lookup's control qubit.
+- **QEC, ×0.75.** The lowering fuses those fanouts into merges that reach many targets at once. Its 607 data blocks are busy 5.8 at a time on average (`--hrs busy`).
+- **System, ×5.50.** The background rounds of the cold blocks and the program share one routing network. With 1,000 instead of 8,000 qubits/µs of routing for each cold block's rounds, the deadline was 11.10 days at the point before.
 
 ## Success probability, row by row
 
@@ -51,11 +53,11 @@ assumption of the row above, so each gap names its cause. The table is `export_h
 | Paper's inputs as a stochastic-fault bound | 0.06912 | 0.9129 | 1.1 | ×1.00 | 5.0 d |
 | + proved source success | 0.06912 | 0.1167 | 8.57 | ×7.83 | 38.8 d |
 | + synthesis (approximation) error | 0.06912 | 0.1167 | 8.57 | ×1.00 | 38.8 d |
-| + the `.qppm`'s logical measurements and states | 8.474 | 2.61·10^-5 | 3.83·10^4 | ×4,471 | 475 yr |
-| + idle over the full program's longest path | 8.429 | 2.73·10^-5 | 3.66·10^4 | ×0.96 | 141 yr |
-| + idle over the PPM program's longest path | 9.588 | 8.57·10^-6 | 1.17·10^5 | ×3.19 | 5,062 yr |
-| + idle over the QEC program's longest path | 8.602 | 2.30·10^-5 | 4.36·10^4 | ×0.37 | 1,381 yr |
-| + idle over the System deadline (VM) | 9.486 | 9.49·10^-6 | 1.05·10^5 | ×2.42 | 1.83·10^4 yr |
+| + the `.qppm`'s logical measurements and states | 0.07492 | 0.1160 | 8.62 | ×1.01 | 39.0 d |
+| + idle over the full program's longest path | 0.02968 | 0.1213 | 8.24 | ×0.96 | 11.6 d |
+| + idle over the PPM program's longest path | 1.171 | 0.0388 | 25.8 | ×3.13 | 397 d |
+| + idle over the QEC program's longest path | 0.2011 | 0.1022 | 9.78 | ×0.38 | 112 d |
+| + idle over the System deadline (VM) | 1.081 | 0.0424 | 23.6 | ×2.41 | 4.08 yr |
 
 - **Paper's estimate, recomputed exactly.** `(1 − 10⁻¹⁵)^(6.912·10¹³)` = 0.93322 (1,600 logical qubits
   for 12 hours), printed as 93.3%, times the per-sample factor 9/9.2 (`E(shots)` = 9.2 for nine
@@ -64,13 +66,16 @@ assumption of the row above, so each gap names its cause. The table is `export_h
 - **Proved source success, ×7.83.** One useful pair (a nonzero first word meeting the Ekerå–Håstad
   accuracy) is proved with probability at least 1/8. The paper assumes each shot is a usable sample with
   probability 9/9.2; its multi-sample recovery is not proved. **Synthesis error, ×1.00:** `E ≤ 6.4·10⁻⁸`.
-- **The `.qppm`'s logical errors, ×4,471.** The `.qppm` keeps 12.0 million of its 809 million Toffolis
-  as seven-T bodies: 84 million `|T>` states at 10⁻⁷, Λ 8.40. At the paper's rates a `|T>` state is
-  10⁵ times noisier than a CCZ state; the QEC lowering fuses each body into one CCZ state, but the shot
-  count is the `.qppm`'s. Its 1.89·10¹¹ logical measurements add 0.005.
+- **The `.qppm`'s logical errors, ×1.01.** Each of its 809,082,306 Toffolis takes one CCZ-type state
+  (`|AutoCCZ>` or `|CCZ>`) at 10⁻¹², Λ 0.0008; its 1.88·10¹¹ logical measurements add 0.0047 and its
+  2,849 synthesized `|T>` states 0.0003. This row first exposed our own compilation error: before
+  `S-ACCX-OPEN` the `.qppm` kept the 12.0 million Toffolis of `gidneyFirst` as seven-T bodies, 84 million
+  `|T>` states at 10⁻⁷ (Λ 8.40), and the row was ×4,471.
 - **Idle, each layer.** Every row charges the 415 hot blocks at 10⁻¹⁵ and the 7 cold blocks at
   194·10⁻¹⁵ per 1-µs round for that row's runtime, instead of 1,600 logical qubits for 12 hours. The
-  program's longest path (3.74 hours, Λ 0.024 against the paper's 0.069) slightly lowers the bound;
-  the PPM program (42.2 hours, with its fresh qubits) raises it ×3.2, the QEC program (30.9 hours)
-  lowers it again, and the System deadline (7.06 days, Λ 1.08, mostly the cold blocks) gives
-  1.05·10⁵ shots per useful pair: 18,300 years for nine pairs, against the paper's 4.96 days.
+  program's longest path (3.74 hours, Λ 0.030 against the paper's 0.069) lowers the bound and shortens
+  the attempt; the PPM program (41.1 hours, with its fresh qubits, Λ 1.17) raises it ×3.13, the QEC
+  program (30.6 hours) lowers it again, and the System deadline (7.02 days, Λ 1.08, of which 0.82 the
+  cold blocks) gives 23.6 shots per useful pair: 4.08 years for nine pairs, against the paper's 4.96
+  days. Of that ×300: ×7.83 is the recovery the paper assumes and we do not prove, ×13.95 the attempt
+  (7.02 days against 12.07 hours), and ×2.75 = exp(1.081 − 0.069) the idle errors of that longer attempt.

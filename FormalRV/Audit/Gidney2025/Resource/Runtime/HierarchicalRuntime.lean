@@ -47,7 +47,7 @@ theorem qec_assumptions :
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the input,
 checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Gidney2025.<stage>.json`). -/
 theorem bounds :
-    progBound = 13471868200000 ∧ qppmBound = 152019319386000 ∧ qecBound = 111177031349000 := by
+    progBound = 13471868200000 ∧ qppmBound = 147793275582000 ∧ qecBound = 110157084134000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The reproduced paper calculation: the authors' `main4_print_cost_breakdown_table.py`,
@@ -57,14 +57,14 @@ def paperNs : ℚ := 44017744000000
 /-- The System row: the listing's written program deadline, derived by the compiler for the
 cold-storage QEC program and validated by the VM in strict mode
 (`Resource/Inputs/Strict_q1054k_shares/`, `Resource/Reports/HierarchicalRuntime/Gidney2025.system.json`). -/
-def systemNs : ℚ := 609553334398122
+def systemNs : ℚ := 606236849758682
 
 /-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
     progBound / paperNs = 67359341 / 220088720 ∧
-      qppmBound / progBound = 76009659693 / 6735934100 ∧
-      qecBound / qppmBound = 111177031349 / 152019319386 ∧
-      systemNs / qecBound = 304776667199061 / 55588515674500 := by
+      qppmBound / progBound = 73896637791 / 6735934100 ∧
+      qecBound / qppmBound = 55078542067 / 73896637791 ∧
+      systemNs / qecBound = 303118424879341 / 55078542067000 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Gidney2025.HierarchicalRuntime
