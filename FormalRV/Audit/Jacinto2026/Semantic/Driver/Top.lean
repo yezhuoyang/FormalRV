@@ -2,6 +2,7 @@ import FormalRV.Audit.Jacinto2026.Semantic.Driver.Lower
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.ReadBaseEvent
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFinal
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.MulContract
+import FormalRV.Audit.Jacinto2026.Semantic.Driver.CosetContract
 
 /-!
 # ★★★ `jacinto2026`, from its new gadgets' contracts
@@ -17,7 +18,9 @@ by Ekerå's lattice step with probability at least `1 − ehTail − 2^{−ehB}`
 `jc_top_semantic` is the source row of `jacinto2026`, conditional on `JcContracts`;
 `jc_top_semantic_of_cosets` the same row with the multiplication's contract discharged
 (`MulContract.jc_mult_contract`), conditional on the coset initialisers' (`JcCosetContracts`) and
-on the program's table array holding `T`.
+on the program's table array holding `T`; `jc_top_semantic_full` the row with both contracts
+discharged (`CosetContract.jc_coset_contracts`), its only premises the context's and the program's
+arrays agreeing on `T`, `KC` and `KCbar`.
 -/
 
 set_option autoImplicit false
@@ -424,6 +427,37 @@ theorem jc_top_semantic_of_cosets (F fuel f0 : Nat) (env venv : VarEnv) (aenv : 
   jc_top_semantic F fuel (f0 + 184) env venv aenv c v T hv hargs hrecord hT hreq
     (jc_contracts_of_cosets (jc_req_of_requires F c v T hv hT hreq) hTT hc)
 
+/-- ★★★★★★ **`jacinto2026`, the source row**: both new gadgets' contracts are discharged
+(`MulContract.jc_mult_contract`, `CosetContract.jc_coset_contracts`, the coset tables read from the
+`requires` by `jc_tables_of_requires`).  For every context meeting the top `requires` whose arrays
+`T`, `KC`, `KCbar` are the program's, the parsed program lowers to a command that meets the parsed
+`assumes`/`ensures`/`outcomes`: the readout reads an outcome recoverable by Ekerå's lattice step
+with probability at least `1 − ehTail − 2^{−ehB}`. -/
+theorem jc_top_semantic_full (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx)
+    (v : String → Nat) (T KC KCbar : Nat → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
+    (hrecord : ∃ width, jcTop.qWidth = some width ∧
+      c.recBase = toN (SExpr.evalF jcDefs (F + 6) c width))
+    (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
+    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
+    (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
+    (hKCT : ∀ r, FormalRV.Symbolic.tableOf aenv "KC" r = KC r)
+    (hKCbT : ∀ r, FormalRV.Symbolic.tableOf aenv "KCbar" r = KCbar r)
+    (hreq : SProp'.holds jcDefs (F + 6) c jcTop.requires) :
+    ∃ B : BaseCom (v "dim"),
+      (FormalRV.QParam.elabAt jcGadgets aenv (fuel + (40 + 184) + 13) env jcProgram).toBaseCom aenv
+        (v "dim") venv 0 =
+        some B ∧
+      SemanticAt jcTop jcDefs (F + 6) c (v "dim") B := by
+  obtain ⟨k1, k2⟩ := jc_tables_of_requires F c v KC KCbar hv hKC hKCb hreq
+  exact jc_top_semantic_of_cosets F fuel 40 env venv aenv c v T hv hargs hrecord hT hTT hreq
+    (jc_coset_contracts (jc_req_of_requires F c v T hv hT hreq) aenv
+      (fun r hr ↦ by rw [kcT, hKCT]; exact k1 r hr)
+      (fun r hr ↦ by rw [kcbT, kcT, hKCbT, hKCT]; exact k2 r hr))
+
+#verify_clean jc_top_semantic_full
 #verify_clean jc_contracts_of_cosets
 #verify_clean jc_top_semantic_of_cosets
 #verify_clean jcTop_ensures

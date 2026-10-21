@@ -1,13 +1,14 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.Words
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Generic
+import FormalRV.Audit.Semantic.Shared.Preparation.SemiCoset.Loop
 
 /-!
 # The new gadgets' contracts, as named premises
 
 User decision of 2026-10-20 (source first, gap explicit): the source bound of `jacinto2026` is
-proved from two contracts of Jacinto's own gadgets, stated here.  The multiplication's is
-discharged (`MulContract.jc_mult_contract`, with the program's table `T`); the coset
-initialiser's (`JcCosetContracts`) is still a premise.
+proved from two contracts of Jacinto's own gadgets, stated here.  Both are discharged: the
+multiplication's (`MulContract.jc_mult_contract`, with the program's table `T`) and the coset
+initialiser's (`CosetContract.jc_coset_contracts`, with the program's tables `KC`, `KCbar`).
 
 * **The coset initialiser** (`jcCosetInit`, Gouzien–Sangouard Figs. 6–8): on every pair of words
   whose scratch and own record band are clear and whose register holds a value `x < N`, the
@@ -41,14 +42,13 @@ open FormalRV.QParam.Ex1 (hBandCom)
 open FormalRV.Audit.Shared.Semiclassical (qpeW qpePhi qpeWord qpeWord_bit qpeRegs qpeRegs_zero
   semiAmp)
 open FormalRV.Audit.Jacinto2026.Semantic (jcGadgets)
+open FormalRV.Audit.Shared.SemiCoset (cosetOut)
 open Matrix
 
-/-! ## The coset initialiser's contract -/
+/-! ## The coset initialiser's contract
 
-/-- The coset superposition of the word `z` on the band `[zB, zB + nL)`: its value `x` becomes
-`x + j·N` for every `j < 2^cm`, each with amplitude `2^(−cm/2)`. -/
-noncomputable def cosetOut (dim zB nL cm N z : Nat) : Vec dim :=
-  hadS cm • ∑ j ∈ Finset.range (2 ^ cm), word dim (setRegN z zB nL (getRegN z zB nL + j * N))
+The coset superposition `cosetOut` is the shared semiclassical preparation's
+(`Shared/Preparation/SemiCoset/Loop`). -/
 
 /-- ★ **The coset initialiser's contract**: on every pair of admitted words, their register below
 `N`, the command leaves, its records `R` forgotten, the pair of coset superpositions. -/

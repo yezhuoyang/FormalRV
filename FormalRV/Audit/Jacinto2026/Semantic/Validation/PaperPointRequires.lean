@@ -11,7 +11,8 @@ At the monolithic column (`bits = 2048`, `w_e = w_m = 5`, `c_pad = 28`, so `jL =
 Ekerå–Håstad's `ehM = 1023`, `ehL = 1003` and `ehB = 3` (the largest the runway guard admits at
 `c_pad = 28`), the parsed `requires` of `jacinto2026` holds (`requires_holds`), so the source row
 `Driver.jc_top_semantic` is not vacuous at the paper's numbers: `source_row_at_point` is the row
-at this point, conditional on the contracts there.
+at this point, conditional on the contracts there, and `source_row_at_point_full` the row with both
+contracts discharged.
 
 The register layout is the stored resource point's
 ([Inputs/monolithic.inputs](../../Resource/Inputs/monolithic.inputs)): the exponent window at 0,
@@ -183,6 +184,21 @@ theorem source_row_at_point_of_cosets (F fuel f0 : Nat)
   source_row_at_point F fuel (f0 + 184)
     (FormalRV.Audit.Jacinto2026.Driver.jc_contracts_of_cosets req aenv_T hc)
 
+/-- ★★★ **The source row of `jacinto2026` at the monolithic point, unconditional**: both new
+gadgets' contracts are discharged there (`MulContract.jc_mult_contract`,
+`CosetContract.jc_coset_contracts`, the coset tables being their defining formulas), so the parsed
+program lowers to a command that meets `assumes`/`ensures` and reads a recoverable outcome with
+probability at least `1 − ehTail(1003, 1023, 2^1030, 2^1006) − 2^{−3}`. -/
+theorem source_row_at_point_full (F fuel : Nat) :
+    ∃ B : FormalRV.Framework.BaseCom (v "dim"),
+      (FormalRV.QParam.elabAt FormalRV.Audit.Jacinto2026.Semantic.jcGadgets aenv
+          (fuel + (40 + 184) + 13) env
+          FormalRV.Audit.Jacinto2026.Semantic.jcProgram).toBaseCom aenv (v "dim") [] 0 = some B ∧
+      FormalRV.QParamSpec.Hoare.SemanticAt jcTop jcDefs (F + 6) contextR (v "dim") B :=
+  source_row_at_point_of_cosets F fuel 40
+    (FormalRV.Audit.Jacinto2026.Driver.jc_coset_contracts req aenv (fun r hr ↦ req_rest.kc r hr)
+      (fun r hr ↦ req_rest.kcbar r hr))
+
 /-- ★ **The bound at the point is at least `0.87`**: `1 − ehTail(1003, 1023, 2^1030, 2^1006) −
 2^{−3}`, the noiseless source bound; the deviation term `2^{−3}` is the largest `ehB` the runway
 guard admits at `c_pad = 28`. -/
@@ -203,5 +219,6 @@ end FormalRV.Audit.Jacinto2026.PaperPointRequires
 #verify_clean FormalRV.Audit.Jacinto2026.PaperPointRequires.requires_holds
 #verify_clean FormalRV.Audit.Jacinto2026.PaperPointRequires.source_row_at_point
 #verify_clean FormalRV.Audit.Jacinto2026.PaperPointRequires.source_row_at_point_of_cosets
+#verify_clean FormalRV.Audit.Jacinto2026.PaperPointRequires.source_row_at_point_full
 #verify_clean FormalRV.Audit.Jacinto2026.PaperPointRequires.bound_at_point
 #verify_clean FormalRV.Audit.Jacinto2026.PaperPointRequires.guard_at_point

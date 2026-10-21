@@ -282,6 +282,47 @@ theorem kcbar_clause_of (KC KCbar : Nat → Nat) (hKC : ∀ r, c.lookupArr "KC" 
 
 end Converse
 
+/-- ★ **The coset table clauses of the parsed `requires`, read**: below `cm`,
+`KC[r] = 2^r·N mod 2^jL` and `KCbar[r] = 2^jL − KC[r]`. -/
+theorem jc_tables_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (KC KCbar : Nat → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
+    (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
+    (hreq : SProp'.holds jcDefs (F + 6) c jcTop.requires) :
+    (∀ r, r < v "cm" → KC r = 2 ^ r * v "N" % 2 ^ v "jL") ∧
+      ∀ r, r < v "cm" → KCbar r = 2 ^ v "jL" - KC r := by
+  have h := hreq
+  rw [jacinto_resource_definitions] at h
+  unfold jcTop at h
+  simp only [SProp'.holds] at h
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
+    -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, k1, k2, -⟩ := h
+  rw [evalF_var_any, hv, toN_natCast] at k1 k2
+  have hrr : ∀ r : Nat,
+      SExpr.evalF geDefs (F + 6) (c.withVar "r" (r : ℂ)) (.var "r") = (r : ℂ) := fun r ↦ by
+    rw [evalF_var_any, lookupVar_withVar_shadows]
+  have hk : ∀ r : Nat, SExpr.evalF geDefs (F + 6) (c.withVar "r" (r : ℂ)) (.idx "KC" (.var "r")) =
+      (KC r : ℂ) := fun r ↦ by
+    rw [evalF_idx_any, valN_toN (hrr r)]
+    exact hKC r
+  have hkb : ∀ r : Nat,
+      SExpr.evalF geDefs (F + 6) (c.withVar "r" (r : ℂ)) (.idx "KCbar" (.var "r")) =
+        (KCbar r : ℂ) := fun r ↦ by
+    rw [evalF_idx_any, valN_toN (hrr r)]
+    exact hKCb r
+  have e1 : ∀ r, r < v "cm" → KC r = 2 ^ r * v "N" % 2 ^ v "jL" := fun r hr ↦
+    eq_of_holds _ _ _ _ _ _ _ (hk r)
+      (valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
+        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (hrr r)) (var_under_r c v hv r "N" rfl _))
+        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (var_under_r c v hv r "jL" rfl _))
+        (Nat.two_pow_pos _)) (k1 r hr)
+  refine ⟨e1, fun r hr ↦ ?_⟩
+  have hlt : KC r ≤ 2 ^ v "jL" := by
+    rw [e1 r hr]; exact le_of_lt (Nat.mod_lt _ (Nat.two_pow_pos _))
+  exact eq_of_holds _ _ _ _ _ _ _ (hkb r)
+    (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (var_under_r c v hv r "jL" rfl _)) (hk r) hlt) (k2 r hr)
+
 /-- ★★ **The decoded clauses are the parsed `requires`**: the converse of `jc_req_of_requires`,
 with the clauses it does not read (`JcReqRest`). -/
 theorem jc_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T KC KCbar : Nat → Nat)
@@ -390,6 +431,7 @@ theorem jc_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T KC KCbar 
     kcbar_clause_of F c v hv KC KCbar hKC hKCb R'.kc R'.kcbar, table⟩
 
 #verify_clean kc_clause_of
+#verify_clean jc_tables_of_requires
 #verify_clean kcbar_clause_of
 #verify_clean jc_requires_of_req
 

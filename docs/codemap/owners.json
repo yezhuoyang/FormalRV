@@ -194,12 +194,5 @@
   "rule": "do not delete without asking",
   "paths": "compiler/_scratch/summable-clocks-20261019/**",
   "since": "2026-10-19"
- },
- {
-  "session": "success-probability (claude, branch audit/two-more-papers, 2026-10-19)",
-  "lane": "final success probability for Jacinto2026: the multiplication's contract is discharged (2026-10-20); now the coset initialiser's (2026-10-21): the controlled constant adder done, the comparator, the X-measured control and the loop next",
-  "rule": "in flight: do not edit the parts named here without asking",
-  "paths": "FormalRV/Audit/Jacinto2026/{Jacinto2026.prog,Jacinto2026.qppm,Semantic}/**, FormalRV/Targets/Jacinto2026.lean, FormalRV/Audit/Semantic/Shared/Arithmetic/MeasuredAdder/**, FormalRV/Audit/Semantic/Shared/Lookup/**, FormalRV/QParamSpec/Hoare/MixAction.lean, FormalRV/Audit/Semantic/Shared/Composition/MixMargAction.lean, FormalRV/Audit/Semantic/Shared/Arithmetic/ConstCarry/**, FormalRV/Audit/Semantic/Shared/Preparation/SemiCoset/**",
-  "since": "2026-10-19"
  }
 ]
