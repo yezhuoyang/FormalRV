@@ -5,5 +5,5 @@ spec geSubRunway:
   assumes   {{ Σ z < 2^dim . α(z) * |setReg(z, addBase, n + 1, 0)⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . α(z) * |setReg(setReg(z, addBase, n + 1, 0), uBase, n, (getReg(z, uBase, n) - getReg(z, rBase, cm))%2^n)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_geSubRunway(n, cm, rBase, uBase, addBase) + pT * NT_geSubRunway(n, cm, rBase, uBase, addBase) + pI * N_I)
   outcomes  none
-  resource   { meas: 12·cm+200·n, frame: 16·cm+202·n, magicT: 28·n, synthEps: 0 }
+  resource   { meas: 12·cm+112·n, frame: 16·cm+152·n, magicT: 4·n, synthEps: 0 }
 

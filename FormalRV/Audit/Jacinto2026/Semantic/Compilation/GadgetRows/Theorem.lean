@@ -6,7 +6,7 @@ import FormalRV.Audit.Jacinto2026.Semantic.Compilation.EndToEnd
 
 `lib_row_located_with` instantiated for the Jacinto2026 library (`Facts`: the rows read from the
 artifact and the source, P8, the library facts), the inlined source the artifact compiles, its
-admission contracts (`Admission.libKP`), and the S-CCX Toffoli form (`compileKW false .plain`).
+admission contracts (`Admission.libKP`), and the plain-CCZ Toffoli form (`compileKW false .plainOpen`).
 -/
 
 set_option autoImplicit false
@@ -47,7 +47,7 @@ theorem jacinto2026_gadget_rows
     (hc : AgreeOff countS countA env ae c)
     (hwL : ∀ k, (ctDepthL k : ℝ) ≤ (c.lookupArr "synthBits" k).re)
     (hwT : ∀ k, (ctDepthT k : ℝ) ≤ (c.lookupArr "tSynth" k).re)
-    (Tg : QParamPPMAST) (hTg : compileKW false .plain (cgOf d.g d.xs) = some Tg)
+    (Tg : QParamPPMAST) (hTg : compileKW false .plainOpen (cgOf d.g d.xs) = some Tg)
     (hfuel : ∃ f₀ G₀, inst jcArtifact.gadgets ae f₀ env (printed Tg) = some G₀ ∧ f₀ ≤ F)
     (hbud : d.E.isSome = true → ∀ f Gp, inst jcArtifact.gadgets ae f env (printed Tg) = some Gp →
       budget (ctEps ae) Gp ≤ boundValue xJC_defs F c d.E) :
@@ -60,16 +60,16 @@ theorem jacinto2026_gadget_rows
       LocatedRow (blockOf d.art) xJC_defs F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D
         (pool ma mb (mb + r)) d.art.bound N := by
   have hg := gadgets_are_the_compilation
-  rw [compileGadgetsW_raw false .plain] at hg
+  rw [compileGadgetsW_raw false .plainOpen] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiledW false .plain jcInlinedGadgets L :=
-    libCompiledW_raw false .plain jcInlinedGadgets L hL
+  have hlib : LibCompiledW false .plainOpen jcInlinedGadgets L :=
+    libCompiledW_raw false .plainOpen jcInlinedGadgets L hL
       (fun d hd ↦ List.all_eq_true.mp inlined_shift_free.2 d hd)
   have hK : LibKP jcInlinedGadgets (SynthOK D ae) D ae (Admission.K Q D) := by
     rw [inlined_lit]
     exact Admission.libKP Q D ae hQD
   rw [jc_defs] at hbud ⊢
-  have H := lib_row_located_with false .plain (gadgetsOK_of_b inlined_gadgets_ok) hlib hLp
+  have H := lib_row_located_with false .plainOpen (gadgetsOK_of_b inlined_gadgets_ok) hlib hLp
     jc_transport jc_facts hK hd hD hA hR hM hpre hsrc hdata hc hwL hwT Tg hTg hfuel hbud
   have hgiven : d.art.given = none := by
     rw [gadgetRow_given jc_transport jc_facts hd]; exact given_none_of jc_givenRows hd

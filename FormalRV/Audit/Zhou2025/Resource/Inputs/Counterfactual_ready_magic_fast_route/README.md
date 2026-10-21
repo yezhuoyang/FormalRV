@@ -9,10 +9,10 @@
 
 | Item | Value |
 |---|---|
-| Recipe | as [Counterfactual_ready_magic](../Counterfactual_ready_magic/README.md), `--machine paper.machine` of this folder (2026-10-20) |
-| Listing | 7,263,030 bytes, md5 `9694a5a04350bb536d63e12760056842` (not stored) |
-| Program contract | 18,214,128 qubits, 147,129,162,174,493,520 ns = **1,702.9 d** |
-| Lookup-addition (`gLaRwAtLoaded`) | 133,069,196,400 ns |
+| Recipe | as [Counterfactual_ready_magic](../Counterfactual_ready_magic/README.md), `--machine paper.machine` of this folder; 210 s, 3.2 GB (2026-10-21) |
+| Listing | 6,461,461 bytes, md5 `f57870e83f4bec75c6f9d1b14b89e53d` (not stored) |
+| Program contract | 19,959,960 qubits, 178,712,202,053,915,600 ns = **2,068.4 d** |
+| Lookup-addition (`gLaRwAtLoaded`) | 160,776,357,616 ns |
 | VM verdict | not run |
 
 [compile.report.json](compile.report.json) is the compiler's report.

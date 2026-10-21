@@ -1,4 +1,4 @@
 spec gidneyFirst:
   ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyFirst() + pT * NT_gidneyFirst() + pI * N_I)
-  resource   { meas: 50, frame: 50, magicT: 7, synthEps: 0 }
+  resource   { meas: 36, frame: 46, magicT: 1, synthEps: 0 }
 

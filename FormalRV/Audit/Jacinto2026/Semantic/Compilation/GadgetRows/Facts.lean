@@ -84,15 +84,15 @@ theorem f_params : jcRows.map (fun d ↦ (GadgetEnv.find jcInlinedGadgets d.g).m
   qppm_kernel_rfl
 
 theorem f_counts :
-    jcRows.map (countsBy (compileKW false .plain) countS countA) = jcRows.map countsExpected := by
+    jcRows.map (countsBy (compileKW false .plainOpen) countS countA) = jcRows.map countsExpected := by
   qppm_kernel_rfl
 
-theorem f_zero : (quietRows jcRows).map (requestBy (compileKW false .plain) jcArtifact.gadgets
+theorem f_zero : (quietRows jcRows).map (requestBy (compileKW false .plainOpen) jcArtifact.gadgets
     quietGadgets) = (quietRows jcRows).map (fun _ ↦ some (some .zero)) := by
   qppm_kernel_rfl
 
 /-- ★★ **The Jacinto2026 library's facts**, against the inlined source. -/
-theorem jc_facts : LibFactsBy (compileKW false .plain) jcInlinedGadgets jcArtifact.gadgets
+theorem jc_facts : LibFactsBy (compileKW false .plainOpen) jcInlinedGadgets jcArtifact.gadgets
     xJC_srcDefs jcCnt countS countA quietGadgets jcRows :=
   ⟨f_tableL, f_tableT, quiet_lib, f_fresh, f_cnt, f_body, f_checks, f_params, f_counts, f_zero⟩
 

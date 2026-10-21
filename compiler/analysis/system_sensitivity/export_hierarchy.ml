@@ -347,7 +347,9 @@ let hrs_pin spec_path root report_path cert_path =
    QEC services' syndrome_round). On the PPM row, the .qppm's own schedule, the
    fresh PPM qubits are charged too, for their lifetimes in its certificate;
    below it their realisation changes and they are not charged. A row's
-   expected time is its attempts times its runtime.
+   expected time is its attempts times its runtime. A layer whose report is
+   missing or not established gives that row as not established, with the
+   report's blocker, as the System row does; the rows above it still stand.
 
    A paper is named by its runtime stem FormalRV/Audit/<Paper>/Resource/Runtime/<stem>:
    its stage specifications, its installed reports
@@ -358,22 +360,29 @@ let report_path_of stem layer =
   Filename.concat (Filename.concat (Filename.dirname (Filename.dirname stem)) "Reports/HierarchicalRuntime")
     (Filename.basename stem^"."^layer^".json")
 
-(* A stage's specification, its installed report (established, for this very
-   program) and its program text. *)
+(* A stage's specification, its installed report and its program text. The
+   report is [Ok] when it is established for this very program, [Error] with
+   its blocker when it is missing or not established (that row of the table is
+   then not established); a report made for another program is refused. *)
 let installed_stage root stem layer =
   let open Yojson.Safe.Util in
   let name=Filename.basename stem^"."^layer in
   let spec_path=Filename.concat root (stem^"."^layer^".runtime") in
   let spec=Runtime_spec.parse_spec (Artifact_io.read_file spec_path) in
   let path=Filename.concat root (report_path_of stem layer) in
-  if not (Sys.file_exists path) then refuse (name^": no installed report");
-  let report=Yojson.Safe.from_file path in
-  if report |> member "status" |> to_string <> "ESTABLISHED" then refuse (name^": the report is not established");
   let text=match spec.layer with
     | Runtime_spec.Prog -> Progc.load_prog (Filename.concat root spec.program)
     | _ -> Artifact_io.read_file (Filename.concat root spec.program) in
-  if report |> member "program_md5" |> to_string <> Digest.to_hex (Digest.string text) then
-    refuse (name^": the report was made for another program");
+  let report=
+    if not (Sys.file_exists path) then Error "no installed report" else
+    let report=Yojson.Safe.from_file path in
+    if report |> member "status" |> to_string <> "ESTABLISHED" then
+      Error (match report |> member "blocker" with `String b -> b | _ -> "the report is not established")
+    else begin
+      if report |> member "program_md5" |> to_string <> Digest.to_hex (Digest.string text) then
+        refuse (name^": the report was made for another program");
+      Ok report
+    end in
   spec_path,spec,report,text
 
 (* An exact quantity of a report's result, if it has one. *)
@@ -401,8 +410,7 @@ let expected_attempts root stem =
   let round_ns=match List.find_opt (fun (s : Runtime_spec.service) -> s.sname="syndrome_round") services.services with
     | Some s -> s.duration_ns | None -> refuse (stem^": the QEC services have no syndrome_round") in
   let runtime report=match result_ns report "runtime" with Some q -> q | None -> refuse (stem^": a report without a runtime") in
-  let ppm_ns=runtime qppm_report in
-  let ppm_life=match result_ns qppm_report "local_wire_lifetime" with
+  let ppm_life report=match result_ns report "local_wire_lifetime" with
     | Some q -> q | None -> refuse (stem^".qppm: the report records no local-wire lifetime; check the stage again") in
   let qec=Qec_text_input.parse qec_text in
   let printed,(m,ccz,t)=Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file qppm_text) in
@@ -414,6 +422,9 @@ let expected_attempts root stem =
          ~ancilla_code ~measurements:m ~ccz ~t) with
     | `Assoc xs -> `Assoc (("status",text "ESTABLISHED")::("runtime",Gap_attribution.quantity runtime_ns)::xs)
     | j -> j in
+  let layer_row report established = match report with
+    | Ok r -> established r
+    | Error blocker -> `Assoc ["status",text "NOT_ESTABLISHED";"blocker",text blocker] in
   let system_path=report_path_of stem "system" in
   let system=
     if not (Sys.file_exists (Filename.concat root system_path)) then
@@ -496,11 +507,13 @@ let expected_attempts root stem =
     "success_model",(match model with Some _ -> text (stem^".success") | None -> `Null);
     "success_hierarchy",`List hierarchy;
     "rows",`Assoc [
-      "program",row (runtime prog_report);
-      "ppm",row ~fresh:ppm_life ppm_ns;
-      "qec",row (runtime qec_report);
+      "program",layer_row prog_report (fun r -> row (runtime r));
+      "ppm",layer_row qppm_report (fun r -> row ~fresh:(ppm_life r) (runtime r));
+      "qec",layer_row qec_report (fun r -> row (runtime r));
       "system",system];
-    "reports",`Assoc (List.map (fun layer -> layer,receipt root (report_path_of stem layer)) ["prog";"qppm";"qec"])]
+    "reports",`Assoc (List.filter_map (fun layer ->
+      let path=report_path_of stem layer in
+      if Sys.file_exists (Filename.concat root path) then Some (layer,receipt root path) else None) ["prog";"qppm";"qec"])]
 
 let () =
   if Array.length Sys.argv=4 && Sys.argv.(1)="--hrs" && Sys.argv.(2)="busy" then begin

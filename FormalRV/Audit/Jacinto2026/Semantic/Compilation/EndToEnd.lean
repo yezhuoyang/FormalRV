@@ -11,8 +11,8 @@ import FormalRV.Descent.Passes.CczLeaf.CliffordT
 
 `artifact_meets_spec_e2e` composes:
 
-* the pins: the artifact is the pass chain's compilation (S-CCX, `compileKW false .plain`) of the
-  inlined source (`ArtifactIsTheCompilation`);
+* the pins: the artifact is the pass chain's compilation (each Toffoli through one `|CCZ>`,
+  `compileKW false .plainOpen`) of the inlined source (`ArtifactIsTheCompilation`);
 * the pass chain's endpoint under the certified Clifford+T policy (`ground_endpoint_synth_with`,
   `ct_cert_checked`), within its budget `Σ ctEps`, at most `2·10⁻⁹` per synthesis request
   (`artifact_meets_spec_ct`, by `ct_budget_le`);
@@ -131,12 +131,12 @@ theorem artifact_meets_spec_e2e
   have hadm := program_admitted F env aenv c v T hv hargs hT hreq D hdata
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
-  rw [compileGadgetsW_raw false .plain] at hg
+  rw [compileGadgetsW_raw false .plainOpen] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiledW false .plain jcInlinedGadgets L :=
-    libCompiledW_raw false .plain jcInlinedGadgets L hL
+  have hlib : LibCompiledW false .plainOpen jcInlinedGadgets L :=
+    libCompiledW_raw false .plainOpen jcInlinedGadgets L hL
       (fun d hd ↦ List.all_eq_true.mp inlined_shift_free.2 d hd)
-  have hE := ground_endpoint_synth_with false .plain jcInlinedGadgets (ctPolicy aenv) (ctEps aenv)
+  have hE := ground_endpoint_synth_with false .plainOpen jcInlinedGadgets (ctPolicy aenv) (ctEps aenv)
     L aenv (v "dim") D Bmax Rmax ab mb ma env jcInlinedProgram T0
     (ct_cert_checked L aenv (v "dim") D Bmax Rmax) (gadgetsOK_of_b inlined_gadgets_ok) hlib hT0
     inlined_shift_free.1 (ctPolicy_callFree aenv) hD hA hR hM _ hadm
@@ -205,14 +205,14 @@ theorem artifact_checked
   have hadm := program_admitted F env aenv c v T hv hargs hT hreq D hdata
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
-  rw [compileGadgetsW_raw false .plain] at hg
+  rw [compileGadgetsW_raw false .plainOpen] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiledW false .plain jcInlinedGadgets L :=
-    libCompiledW_raw false .plain jcInlinedGadgets L hL
+  have hlib : LibCompiledW false .plainOpen jcInlinedGadgets L :=
+    libCompiledW_raw false .plainOpen jcInlinedGadgets L hL
       (fun d hd ↦ List.all_eq_true.mp inlined_shift_free.2 d hd)
   have hfit' : groundFit (ctPolicy aenv) (printedLib L) f F' aenv ab mb ma env (printed T0) =
       some (sites, r) := by rw [hLp, hTp]; exact hfit
-  have h := groundOKB_of_admitted_with false .plain jcInlinedGadgets L aenv (v "dim") D Bmax Rmax
+  have h := groundOKB_of_admitted_with false .plainOpen jcInlinedGadgets L aenv (v "dim") D Bmax Rmax
     ab mb ma env jcInlinedProgram T0 hlib hT0 hD hA hR hM _ hadm f F' sites r hfit' hsites hrec
   rw [hLp, hTp] at h
   exact h

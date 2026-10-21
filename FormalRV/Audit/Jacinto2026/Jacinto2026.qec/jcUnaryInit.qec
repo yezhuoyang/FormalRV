@@ -38,29 +38,29 @@ gadget jcUnaryInit[LogicData: bits + tBase, c: lowBits*(2^(lowBits - 1)*942480) 
       frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 245,j*(2^(lowBits - 1)*1015) + p*1015 + 280) Z[LogicData[rv_database + p + uB][0]]
       frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 280,j*(2^(lowBits - 1)*1015) + p*1015 + 315) X[LogicData[rv_database + p + uB + 2^j][0]]
       when c[j*(2^(lowBits - 1)*1015) + p*1015 + 68,j*(2^(lowBits - 1)*1015) + p*1015 + 70):
-        alloc LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 5,j*(2^(lowBits - 1)*7) + p*7 + 6)
-        prepare |+> -> LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 5,j*(2^(lowBits - 1)*7) + p*7 + 6)
-        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 600257,j*(2^(lowBits - 1)*943261) + p*943261 + 600258)
-        prepare |+> -> ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 600257,j*(2^(lowBits - 1)*943261) + p*943261 + 600258)
-        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 600258,j*(2^(lowBits - 1)*943261) + p*943261 + 600328)
-        merged2 LogicDataMerged7 = merge Z[LogicData[rv_database + p + uB][0]] Z[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 5][0]] with ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 600257,j*(2^(lowBits - 1)*943261) + p*943261 + 600258) checks ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 600258,j*(2^(lowBits - 1)*943261) + p*943261 + 600328) -> c[j*(2^(lowBits - 1)*1015) + p*1015 + 665,j*(2^(lowBits - 1)*1015) + p*1015 + 735) commuting=proved
-        extract LogicDataMerged7[0][0] rounds=35 using ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 600328,j*(2^(lowBits - 1)*943261) + p*943261 + 686008) -> syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 599760,j*(2^(lowBits - 1)*942480) + p*942480 + 685440)
-        decode rounds=35 syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 599760,j*(2^(lowBits - 1)*942480) + p*942480 + 685440)
-        decode rounds=35 c[j*(2^(lowBits - 1)*1015) + p*1015 + 665,j*(2^(lowBits - 1)*1015) + p*1015 + 735)
-        Z[LogicData[rv_database + p + uB][0]] Z[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 5][0]] = split LogicDataMerged7
-        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 686008,j*(2^(lowBits - 1)*943261) + p*943261 + 686009)
-        prepare |+> -> ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 686008,j*(2^(lowBits - 1)*943261) + p*943261 + 686009)
-        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 686009,j*(2^(lowBits - 1)*943261) + p*943261 + 686079)
-        merged2 LogicDataMerged8 = merge X[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 5][0]] X[LogicData[rv_database + p + uB + 2^j][0]] with ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 686008,j*(2^(lowBits - 1)*943261) + p*943261 + 686009) checks ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 686009,j*(2^(lowBits - 1)*943261) + p*943261 + 686079) -> c[j*(2^(lowBits - 1)*1015) + p*1015 + 735,j*(2^(lowBits - 1)*1015) + p*1015 + 805) commuting=proved
-        extract LogicDataMerged8[0][0] rounds=35 using ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 686079,j*(2^(lowBits - 1)*943261) + p*943261 + 771759) -> syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 685440,j*(2^(lowBits - 1)*942480) + p*942480 + 771120)
-        decode rounds=35 syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 685440,j*(2^(lowBits - 1)*942480) + p*942480 + 771120)
-        decode rounds=35 c[j*(2^(lowBits - 1)*1015) + p*1015 + 735,j*(2^(lowBits - 1)*1015) + p*1015 + 805)
-        X[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 5][0]] X[LogicData[rv_database + p + uB + 2^j][0]] = split LogicDataMerged8
-        measure Z[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 5][0]] -> c[j*(2^(lowBits - 1)*1015) + p*1015 + 805,j*(2^(lowBits - 1)*1015) + p*1015 + 840)
-        decode rounds=1 c[j*(2^(lowBits - 1)*1015) + p*1015 + 805,j*(2^(lowBits - 1)*1015) + p*1015 + 840)
-        frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 803,j*(2^(lowBits - 1)*1015) + p*1015 + 805) Z[LogicData[rv_database + p + uB][0]]
-        frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 733,j*(2^(lowBits - 1)*1015) + p*1015 + 735) X[LogicData[rv_database + p + uB + 2^j][0]]
-        frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 805,j*(2^(lowBits - 1)*1015) + p*1015 + 840) X[LogicData[rv_database + p + uB + 2^j][0]]
+        alloc LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 3,j*(2^(lowBits - 1)*7) + p*7 + 4)
+        prepare |+> -> LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 3,j*(2^(lowBits - 1)*7) + p*7 + 4)
+        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 257253,j*(2^(lowBits - 1)*943261) + p*943261 + 257254)
+        prepare |+> -> ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 257253,j*(2^(lowBits - 1)*943261) + p*943261 + 257254)
+        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 257254,j*(2^(lowBits - 1)*943261) + p*943261 + 257324)
+        merged2 LogicDataMerged3 = merge Z[LogicData[rv_database + p + uB][0]] Z[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 3][0]] with ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 257253,j*(2^(lowBits - 1)*943261) + p*943261 + 257254) checks ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 257254,j*(2^(lowBits - 1)*943261) + p*943261 + 257324) -> c[j*(2^(lowBits - 1)*1015) + p*1015 + 315,j*(2^(lowBits - 1)*1015) + p*1015 + 385) commuting=proved
+        extract LogicDataMerged3[0][0] rounds=35 using ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 257324,j*(2^(lowBits - 1)*943261) + p*943261 + 343004) -> syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 257040,j*(2^(lowBits - 1)*942480) + p*942480 + 342720)
+        decode rounds=35 syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 257040,j*(2^(lowBits - 1)*942480) + p*942480 + 342720)
+        decode rounds=35 c[j*(2^(lowBits - 1)*1015) + p*1015 + 315,j*(2^(lowBits - 1)*1015) + p*1015 + 385)
+        Z[LogicData[rv_database + p + uB][0]] Z[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 3][0]] = split LogicDataMerged3
+        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 343004,j*(2^(lowBits - 1)*943261) + p*943261 + 343005)
+        prepare |+> -> ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 343004,j*(2^(lowBits - 1)*943261) + p*943261 + 343005)
+        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 343005,j*(2^(lowBits - 1)*943261) + p*943261 + 343075)
+        merged2 LogicDataMerged4 = merge X[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 3][0]] X[LogicData[rv_database + p + uB + 2^j][0]] with ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 343004,j*(2^(lowBits - 1)*943261) + p*943261 + 343005) checks ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 343005,j*(2^(lowBits - 1)*943261) + p*943261 + 343075) -> c[j*(2^(lowBits - 1)*1015) + p*1015 + 385,j*(2^(lowBits - 1)*1015) + p*1015 + 455) commuting=proved
+        extract LogicDataMerged4[0][0] rounds=35 using ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 343075,j*(2^(lowBits - 1)*943261) + p*943261 + 428755) -> syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 342720,j*(2^(lowBits - 1)*942480) + p*942480 + 428400)
+        decode rounds=35 syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 342720,j*(2^(lowBits - 1)*942480) + p*942480 + 428400)
+        decode rounds=35 c[j*(2^(lowBits - 1)*1015) + p*1015 + 385,j*(2^(lowBits - 1)*1015) + p*1015 + 455)
+        X[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 3][0]] X[LogicData[rv_database + p + uB + 2^j][0]] = split LogicDataMerged4
+        measure Z[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 3][0]] -> c[j*(2^(lowBits - 1)*1015) + p*1015 + 455,j*(2^(lowBits - 1)*1015) + p*1015 + 490)
+        decode rounds=1 c[j*(2^(lowBits - 1)*1015) + p*1015 + 455,j*(2^(lowBits - 1)*1015) + p*1015 + 490)
+        frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 453,j*(2^(lowBits - 1)*1015) + p*1015 + 455) Z[LogicData[rv_database + p + uB][0]]
+        frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 383,j*(2^(lowBits - 1)*1015) + p*1015 + 385) X[LogicData[rv_database + p + uB + 2^j][0]]
+        frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 455,j*(2^(lowBits - 1)*1015) + p*1015 + 490) X[LogicData[rv_database + p + uB + 2^j][0]]
       when c[j*(2^(lowBits - 1)*1015) + p*1015 + 138,j*(2^(lowBits - 1)*1015) + p*1015 + 140):
         alloc LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 4,j*(2^(lowBits - 1)*7) + p*7 + 5)
         prepare |+> -> LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 4,j*(2^(lowBits - 1)*7) + p*7 + 5)
@@ -86,29 +86,29 @@ gadget jcUnaryInit[LogicData: bits + tBase, c: lowBits*(2^(lowBits - 1)*942480) 
         frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 558,j*(2^(lowBits - 1)*1015) + p*1015 + 560) X[LogicData[rv_database + p + uB + 2^j][0]]
         frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 630,j*(2^(lowBits - 1)*1015) + p*1015 + 665) X[LogicData[rv_database + p + uB + 2^j][0]]
       when c[j*(2^(lowBits - 1)*1015) + p*1015 + 208,j*(2^(lowBits - 1)*1015) + p*1015 + 210):
-        alloc LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 3,j*(2^(lowBits - 1)*7) + p*7 + 4)
-        prepare |+> -> LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 3,j*(2^(lowBits - 1)*7) + p*7 + 4)
-        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 257253,j*(2^(lowBits - 1)*943261) + p*943261 + 257254)
-        prepare |+> -> ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 257253,j*(2^(lowBits - 1)*943261) + p*943261 + 257254)
-        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 257254,j*(2^(lowBits - 1)*943261) + p*943261 + 257324)
-        merged2 LogicDataMerged3 = merge Z[LogicData[rv_database + aB + j][0]] Z[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 3][0]] with ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 257253,j*(2^(lowBits - 1)*943261) + p*943261 + 257254) checks ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 257254,j*(2^(lowBits - 1)*943261) + p*943261 + 257324) -> c[j*(2^(lowBits - 1)*1015) + p*1015 + 315,j*(2^(lowBits - 1)*1015) + p*1015 + 385) commuting=proved
-        extract LogicDataMerged3[0][0] rounds=35 using ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 257324,j*(2^(lowBits - 1)*943261) + p*943261 + 343004) -> syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 257040,j*(2^(lowBits - 1)*942480) + p*942480 + 342720)
-        decode rounds=35 syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 257040,j*(2^(lowBits - 1)*942480) + p*942480 + 342720)
-        decode rounds=35 c[j*(2^(lowBits - 1)*1015) + p*1015 + 315,j*(2^(lowBits - 1)*1015) + p*1015 + 385)
-        Z[LogicData[rv_database + aB + j][0]] Z[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 3][0]] = split LogicDataMerged3
-        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 343004,j*(2^(lowBits - 1)*943261) + p*943261 + 343005)
-        prepare |+> -> ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 343004,j*(2^(lowBits - 1)*943261) + p*943261 + 343005)
-        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 343005,j*(2^(lowBits - 1)*943261) + p*943261 + 343075)
-        merged2 LogicDataMerged4 = merge X[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 3][0]] Z[LogicData[rv_database + p + uB][0]] with ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 343004,j*(2^(lowBits - 1)*943261) + p*943261 + 343005) checks ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 343005,j*(2^(lowBits - 1)*943261) + p*943261 + 343075) -> c[j*(2^(lowBits - 1)*1015) + p*1015 + 385,j*(2^(lowBits - 1)*1015) + p*1015 + 455) commuting=proved
-        extract LogicDataMerged4[0][0] rounds=35 using ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 343075,j*(2^(lowBits - 1)*943261) + p*943261 + 428755) -> syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 342720,j*(2^(lowBits - 1)*942480) + p*942480 + 428400)
-        decode rounds=35 syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 342720,j*(2^(lowBits - 1)*942480) + p*942480 + 428400)
-        decode rounds=35 c[j*(2^(lowBits - 1)*1015) + p*1015 + 385,j*(2^(lowBits - 1)*1015) + p*1015 + 455)
-        X[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 3][0]] Z[LogicData[rv_database + p + uB][0]] = split LogicDataMerged4
-        measure Z[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 3][0]] -> c[j*(2^(lowBits - 1)*1015) + p*1015 + 455,j*(2^(lowBits - 1)*1015) + p*1015 + 490)
-        decode rounds=1 c[j*(2^(lowBits - 1)*1015) + p*1015 + 455,j*(2^(lowBits - 1)*1015) + p*1015 + 490)
-        frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 453,j*(2^(lowBits - 1)*1015) + p*1015 + 455) Z[LogicData[rv_database + aB + j][0]]
-        frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 383,j*(2^(lowBits - 1)*1015) + p*1015 + 385) Z[LogicData[rv_database + p + uB][0]]
-        frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 455,j*(2^(lowBits - 1)*1015) + p*1015 + 490) Z[LogicData[rv_database + p + uB][0]]
+        alloc LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 5,j*(2^(lowBits - 1)*7) + p*7 + 6)
+        prepare |+> -> LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 5,j*(2^(lowBits - 1)*7) + p*7 + 6)
+        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 600257,j*(2^(lowBits - 1)*943261) + p*943261 + 600258)
+        prepare |+> -> ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 600257,j*(2^(lowBits - 1)*943261) + p*943261 + 600258)
+        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 600258,j*(2^(lowBits - 1)*943261) + p*943261 + 600328)
+        merged2 LogicDataMerged7 = merge Z[LogicData[rv_database + aB + j][0]] Z[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 5][0]] with ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 600257,j*(2^(lowBits - 1)*943261) + p*943261 + 600258) checks ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 600258,j*(2^(lowBits - 1)*943261) + p*943261 + 600328) -> c[j*(2^(lowBits - 1)*1015) + p*1015 + 665,j*(2^(lowBits - 1)*1015) + p*1015 + 735) commuting=proved
+        extract LogicDataMerged7[0][0] rounds=35 using ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 600328,j*(2^(lowBits - 1)*943261) + p*943261 + 686008) -> syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 599760,j*(2^(lowBits - 1)*942480) + p*942480 + 685440)
+        decode rounds=35 syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 599760,j*(2^(lowBits - 1)*942480) + p*942480 + 685440)
+        decode rounds=35 c[j*(2^(lowBits - 1)*1015) + p*1015 + 665,j*(2^(lowBits - 1)*1015) + p*1015 + 735)
+        Z[LogicData[rv_database + aB + j][0]] Z[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 5][0]] = split LogicDataMerged7
+        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 686008,j*(2^(lowBits - 1)*943261) + p*943261 + 686009)
+        prepare |+> -> ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 686008,j*(2^(lowBits - 1)*943261) + p*943261 + 686009)
+        alloc ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 686009,j*(2^(lowBits - 1)*943261) + p*943261 + 686079)
+        merged2 LogicDataMerged8 = merge X[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 5][0]] Z[LogicData[rv_database + p + uB][0]] with ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 686008,j*(2^(lowBits - 1)*943261) + p*943261 + 686009) checks ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 686009,j*(2^(lowBits - 1)*943261) + p*943261 + 686079) -> c[j*(2^(lowBits - 1)*1015) + p*1015 + 735,j*(2^(lowBits - 1)*1015) + p*1015 + 805) commuting=proved
+        extract LogicDataMerged8[0][0] rounds=35 using ancilla[j*(2^(lowBits - 1)*943261) + p*943261 + 686079,j*(2^(lowBits - 1)*943261) + p*943261 + 771759) -> syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 685440,j*(2^(lowBits - 1)*942480) + p*942480 + 771120)
+        decode rounds=35 syndrome[j*(2^(lowBits - 1)*942480) + p*942480 + 685440,j*(2^(lowBits - 1)*942480) + p*942480 + 771120)
+        decode rounds=35 c[j*(2^(lowBits - 1)*1015) + p*1015 + 735,j*(2^(lowBits - 1)*1015) + p*1015 + 805)
+        X[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 5][0]] Z[LogicData[rv_database + p + uB][0]] = split LogicDataMerged8
+        measure Z[LogicalAncilla[j*(2^(lowBits - 1)*7) + p*7 + 5][0]] -> c[j*(2^(lowBits - 1)*1015) + p*1015 + 805,j*(2^(lowBits - 1)*1015) + p*1015 + 840)
+        decode rounds=1 c[j*(2^(lowBits - 1)*1015) + p*1015 + 805,j*(2^(lowBits - 1)*1015) + p*1015 + 840)
+        frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 803,j*(2^(lowBits - 1)*1015) + p*1015 + 805) Z[LogicData[rv_database + aB + j][0]]
+        frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 733,j*(2^(lowBits - 1)*1015) + p*1015 + 735) Z[LogicData[rv_database + p + uB][0]]
+        frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 805,j*(2^(lowBits - 1)*1015) + p*1015 + 840) Z[LogicData[rv_database + p + uB][0]]
       when c[j*(2^(lowBits - 1)*1015) + p*1015 + 68,j*(2^(lowBits - 1)*1015) + p*1015 + 70):
         frame on c[j*(2^(lowBits - 1)*1015) + p*1015 + 138,j*(2^(lowBits - 1)*1015) + p*1015 + 140) X[LogicData[rv_database + p + uB + 2^j][0]]
       when c[j*(2^(lowBits - 1)*1015) + p*1015 + 68,j*(2^(lowBits - 1)*1015) + p*1015 + 70):

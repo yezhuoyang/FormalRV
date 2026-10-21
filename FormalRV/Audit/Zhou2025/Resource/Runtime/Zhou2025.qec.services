@@ -1,0 +1,11 @@
+services Zhou2025.qec
+tick 500 ns
+service syndrome_round 1000000 ns
+service readout_round 500000 ns
+service decode_reaction 1000000 ns
+service magic_state_production 34000000 ns
+assumption rounds source Library/2505.15907/src/main.tex:684,706-708 text Every syndrome-extraction round, after a transversal gate or inside a lattice-surgery merge, takes about 1 ms; a merge or extraction of r rounds takes r ms. A transversal gate itself is a layer of physical gates inside that round.
+assumption readout source Library/2505.15907/src/main.tex:162-173 text A transversal logical readout takes the 500-us measurement time.
+assumption decode source Library/2505.15907/src/main.tex:710 text A decode makes its outcome usable 1 ms (the reaction time) after the rounds it reads.
+assumption magic source OURS text A CCZ, AutoCCZ or T state is produced 34 ms after its production starts (the machine's assumption; the paper states no latency); productions are not limited in number at this layer.
+assumption system_limits source OURS text Factory counts, decoders, movement (the route system call), parallel gates and qubits are System assumptions; this layer's value is the longest path.

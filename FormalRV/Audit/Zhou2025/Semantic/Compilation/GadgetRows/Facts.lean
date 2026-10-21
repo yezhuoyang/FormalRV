@@ -7,7 +7,7 @@ import FormalRV.Audit.Zhou2025.Semantic.Compilation.PrintedSpec
 
 The rows are every gadget row of the artifact (`zhRows`: the 40 GE2021 members and the driver
 `zhRecycled`); every gadget has a source spec.  The source library is the parsed source
-(`zhSourceGadgets`), compiled without window rules (`compileKW false .off`).  The count and quiet
+(`zhSourceGadgets`), compiled with the auto-corrected Toffoli form (`compileKW false .autoOpen`).  The count and quiet
 tables are the printed specification's (GE2021's `countS`, `countA`; `PrintedSpec.quietGadgets`).
 -/
 
@@ -77,15 +77,15 @@ theorem f_params : zhRows.map (fun d ↦ (GadgetEnv.find zhSourceGadgets d.g).ma
   qppm_kernel_rfl
 
 theorem f_counts :
-    zhRows.map (countsBy (compileKW false .off) countS countA) = zhRows.map countsExpected := by
+    zhRows.map (countsBy (compileKW false .autoOpen) countS countA) = zhRows.map countsExpected := by
   qppm_kernel_rfl
 
-theorem f_zero : (quietRows zhRows).map (requestBy (compileKW false .off) zhArtifact.gadgets
+theorem f_zero : (quietRows zhRows).map (requestBy (compileKW false .autoOpen) zhArtifact.gadgets
     quietGadgets) = (quietRows zhRows).map (fun _ ↦ some (some .zero)) := by
   qppm_kernel_rfl
 
 /-- ★★ **The Zhou2025 library's facts.** -/
-theorem zh_facts : LibFactsBy (compileKW false .off) zhSourceGadgets zhArtifact.gadgets
+theorem zh_facts : LibFactsBy (compileKW false .autoOpen) zhSourceGadgets zhArtifact.gadgets
     xZH_srcDefs zhCnt countS countA quietGadgets zhRows :=
   ⟨f_tableL, f_tableT, quiet_lib, f_fresh, f_cnt, f_body, f_checks, f_params, f_counts, f_zero⟩
 

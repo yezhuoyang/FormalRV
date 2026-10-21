@@ -19,8 +19,8 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         NT_gidneyForward(n) = NT_gidneyForwardProp(max(0, n - 1)) + NT_gidneyLast(max(0, n - 1))
         NL_gidneyForwardProp(m) = Σ i < m . (if i ≠ 0 then NL_gidneyInterior(i) else NL_gidneyFirst())
         NT_gidneyForwardProp(m) = Σ i < m . (if i ≠ 0 then NT_gidneyInterior(i) else NT_gidneyFirst())
-        NL_gidneyFirst() = 68
-        NT_gidneyFirst() = 7
+        NL_gidneyFirst() = 51
+        NT_gidneyFirst() = 1
         NL_gidneyInterior(i) = 54
         NT_gidneyInterior(i) = 1
         NL_gidneyLast(i) = 33 + (if i ≠ 0 then 9 else 0)
@@ -49,16 +49,16 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         NT_jcLookup(wq, hq, W, eB, we, sB, ancB, tB, tOff, cb) = NT_jcQROM(max(0, wq - 1), W, eB, we, sB, ancB, tB, max(0, hq + sB - 1), 2^max(0, wq - 1), tOff, cb) + NT_jcQROM(max(0, wq - 1), W, eB, we, sB, ancB, tB, max(0, hq + sB - 1), 0, tOff, max(0, cb + 2^max(0, wq - 1) - 1))
         NL_jcQROM(d, W, eB, we, sB, ancB, tB, ctl, base, tOff, cb) = if d ≠ 0 then (88 + NL_jcQROM(max(0, d - 1), W, eB, we, sB, ancB, tB, max(0, ancB + d - 1), base + 2^max(0, d - 1), tOff, cb) + NL_jcQROM(max(0, d - 1), W, eB, we, sB, ancB, tB, max(0, ancB + d - 1), base, tOff, max(0, cb + 2^max(0, d - 1) - 1))) else (Σ j < W . (if (T[base + tOff] // 2^j % 2) = 1 then 9 else 0))
         NT_jcQROM(d, W, eB, we, sB, ancB, tB, ctl, base, tOff, cb) = if d ≠ 0 then (1 + NT_jcQROM(max(0, d - 1), W, eB, we, sB, ancB, tB, max(0, ancB + d - 1), base + 2^max(0, d - 1), tOff, cb) + NT_jcQROM(max(0, d - 1), W, eB, we, sB, ancB, tB, max(0, ancB + d - 1), base, tOff, max(0, cb + 2^max(0, d - 1) - 1))) else (Σ j < W . (if (T[base + tOff] // 2^j % 2) = 1 then 0 else 0))
-        NL_jcAdder(nn, nL, tB, yB, cB, cb) = 83 + (Σ i < max(0, nn - 1) . (if i ≠ 0 then 54 else 68)) + (if max(0, nn - 1) ≠ 0 then 9 else 0) + NL_jcCarryTail(nn, nL, yB, cB, cb) + (Σ i < nn . 9) + (if max(0, nn - 1) ≠ 0 then 9 else 0) + (Σ k < max(0, nn - 2) . 40)
-        NT_jcAdder(nn, nL, tB, yB, cB, cb) = 1 + (Σ i < max(0, nn - 1) . (if i ≠ 0 then 1 else 7)) + (if max(0, nn - 1) ≠ 0 then 0 else 0) + NT_jcCarryTail(nn, nL, yB, cB, cb) + (if max(0, nn - 1) ≠ 0 then 0 else 0)
+        NL_jcAdder(nn, nL, tB, yB, cB, cb) = 83 + (Σ i < max(0, nn - 1) . (if i ≠ 0 then 54 else 51)) + (if max(0, nn - 1) ≠ 0 then 9 else 0) + NL_jcCarryTail(nn, nL, yB, cB, cb) + (Σ i < nn . 9) + (if max(0, nn - 1) ≠ 0 then 9 else 0) + (Σ k < max(0, nn - 2) . 40)
+        NT_jcAdder(nn, nL, tB, yB, cB, cb) = 1 + (Σ i < max(0, nn - 1) . (if i ≠ 0 then 1 else 1)) + (if max(0, nn - 1) ≠ 0 then 0 else 0) + NT_jcCarryTail(nn, nL, yB, cB, cb) + (if max(0, nn - 1) ≠ 0 then 0 else 0)
         NL_jcCarryTail(nn, nL, yB, cB, cb) = 9 + (Σ i < max(0, nL - 1) . (if i < nn then 0 else 45)) + (Σ k < max(0, nL - (nn + 1)) . 28)
         NT_jcCarryTail(nn, nL, yB, cB, cb) = Σ i < max(0, nL - 1) . (if i < nn then 0 else 1)
         NL_jcUnlookup(hq, sB, tOff, cb) = NL_jcMeasureX(bits, tBase, cb) + NL_jcUnaryInit(wExp, expWire, cBase) + (Σ k < max(0, hq - 1) . 33) + (Σ t < (2^hq) . ((Σ j < (2^wExp) . 9) + (Σ k < max(0, hq - 1) . (if (if (2 * 2^k) = 0 then (t + 1) else ((t + 1) % (2 * 2^k))) = 0 then 46 else 0)) + (if (if (2^max(0, hq - 1)) = 0 then (t + 1) else ((t + 1) % 2^max(0, hq - 1))) = 0 then 0 else 0) + (Σ k < max(0, hq - 1) . (if (if (2^k) = 0 then (t + 1) else ((t + 1) % 2^k)) = 0 then (if (if (2 * 2^k) = 0 then (t + 1) else ((t + 1) % (2 * 2^k))) ≠ 0 then 9 else 0) else 0)) + (if (if (2^hq) = 0 then (t + 1) else ((t + 1) % 2^hq)) ≠ 0 then (Σ k < max(0, hq - 1) . (if (if (2 * 2^k) = 0 then (t + 1) else ((t + 1) % (2 * 2^k))) = 0 then 33 else 0)) else 0))) + NL_jcUnaryDeinit(wExp, expWire, cBase, max(0, bits + cb + 2^hq - 2))
         NT_jcUnlookup(hq, sB, tOff, cb) = NT_jcMeasureX(bits, tBase, cb) + NT_jcUnaryInit(wExp, expWire, cBase) + (Σ k < max(0, hq - 1) . 1) + (Σ t < (2^hq) . ((Σ k < max(0, hq - 1) . (if (if (2 * 2^k) = 0 then (t + 1) else ((t + 1) % (2 * 2^k))) = 0 then 0 else 0)) + (if (if (2^max(0, hq - 1)) = 0 then (t + 1) else ((t + 1) % 2^max(0, hq - 1))) = 0 then 0 else 0) + (Σ k < max(0, hq - 1) . (if (if (2^k) = 0 then (t + 1) else ((t + 1) % 2^k)) = 0 then (if (if (2 * 2^k) = 0 then (t + 1) else ((t + 1) % (2 * 2^k))) ≠ 0 then 0 else 0) else 0)) + (if (if (2^hq) = 0 then (t + 1) else ((t + 1) % 2^hq)) ≠ 0 then (Σ k < max(0, hq - 1) . (if (if (2 * 2^k) = 0 then (t + 1) else ((t + 1) % (2 * 2^k))) = 0 then 1 else 0)) else 0))) + NT_jcUnaryDeinit(wExp, expWire, cBase, max(0, bits + cb + 2^hq - 2))
         NL_jcMeasureX(W, tB, cb) = Σ i < W . 10
         NT_jcMeasureX(W, tB, cb) = 0
-        NL_jcUnaryInit(lowBits, aB, uB) = Σ j < lowBits . (Σ p < (2^j) . 59)
-        NT_jcUnaryInit(lowBits, aB, uB) = Σ j < lowBits . (Σ p < (2^j) . 7)
+        NL_jcUnaryInit(lowBits, aB, uB) = Σ j < lowBits . (Σ p < (2^j) . 42)
+        NT_jcUnaryInit(lowBits, aB, uB) = Σ j < lowBits . (Σ p < (2^j) . 1)
         NL_jcUnaryDeinit(lowBits, aB, uB, cb) = Σ jj < lowBits . (Σ p < (2^max(0, lowBits - (jj + 1))) . 22)
         NT_jcUnaryDeinit(lowBits, aB, uB, cb) = 0
         NL_jcCosetInit(nL, nc, nn, zB, ctl, cB, cb) = Σ k < nc . (19 + NL_jcScCtrlAddConst(nL, if 2 = 0 then (nn * 2^k) else (nn * 2^k % 2), k, ctl, zB, cB, cb + 2 * (k * nL)) + NL_jcScComparePhase(nL, k, zB, cB, cb + 2 * (k * nL) + nL))

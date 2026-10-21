@@ -8,15 +8,17 @@ import FormalRV.QParamSpecPPM.Surface.KernelSyntax
 # `Zhou2025.qppm` is the pass chain's compilation of `Zhou2025.prog`
 
 Both sides are parses of the files on disk: `prog_env`/`prog_def` read the source with its `use`d
-GE2021 members, `qppm_file_def` reads the artifact the OCaml compiler wrote.
+GE2021 members, `qppm_file_def` reads the artifact the OCaml compiler wrote
+(`prepare_mapped_qppm --accx-open`, no mapped call to inline, so `progc`'s compilation).
 
 The compiler on the left is the rule-based pass chain of `FormalRV/Descent/Passes`
-(`docs/design/PROG_TO_QPPM_PASSES.md`) with no window rule (`compileKW false .off`, the
-production table `Progc.uses_tof`, which gives the window rule to GE2021, Gidney2025 and
-CainXu2026 only): each Toffoli is the dictionary's Clifford+T run, its `T` rotations teleported
-through `|T>` states.  The encoded stage re-fuses those runs into Toffoli and CCZ gates
-(`prepare_qec --opt fuse-toffoli,fuse-ccz`); the logical stage keeps them.  Both equations are
-checked by the kernel (`qppm_kernel_rfl`), with no `native_decide`.
+(`docs/design/PROG_TO_QPPM_PASSES.md`) with the auto-corrected Toffoli form and its open windows
+(`compileKW false .autoOpen`, S-ACCX and S-ACCX-OPEN, the form the production table
+`Progc.uses_tof` gives GE2021 and Gidney2025): each Toffoli consumes one `|AutoCCZ>` state, as
+Zhou et al. describe (Sec. III.7, `main.tex:162-173`: a Toffoli is a CCZ state whose measurements
+decide the fix-ups), also one whose closing quarter a CX on its target cancels
+(`docs/design/CCZ_SELECTION_PASS.md` §8.16).  No Toffoli is decomposed into seven `T` gates.
+Both equations are checked by the kernel (`qppm_kernel_rfl`), with no `native_decide`.
 
 * Every one of the 41 gadget bodies and the program body is what the verified rules produce from
   the source; the OCaml compiler is not trusted for it.
@@ -36,15 +38,15 @@ prog_def zhSourceProgram from "FormalRV/Audit/Zhou2025/Zhou2025.prog"
 qppm_file_def zhArtifact from "FormalRV/Audit/Zhou2025/Zhou2025.qppm"
 
 /-- ★★★ **Every gadget of the artifact is the compilation of the source gadget of the same name**
-by the rule-based pass chain with no window rule (`compileGadgetsW false .off`), in the same order,
-with the same formals. -/
+by the rule-based pass chain with the auto-corrected Toffoli form (`compileGadgetsW false .autoOpen`),
+in the same order, with the same formals. -/
 theorem gadgets_are_the_compilation :
-    compileGadgetsW false .off zhSourceGadgets = some zhArtifact.gadgets := by
+    compileGadgetsW false .autoOpen zhSourceGadgets = some zhArtifact.gadgets := by
   qppm_kernel_rfl
 
 /-- ★★★ **The artifact's program body is the compilation of the source program.** -/
 theorem program_is_the_compilation :
-    (compileKW false .off zhSourceProgram).map printed = some zhArtifact.prog := by
+    (compileKW false .autoOpen zhSourceProgram).map printed = some zhArtifact.prog := by
   qppm_kernel_rfl
 
 /-- ★★ **No gadget body of `Zhou2025.qppm` reuses a resource.** -/

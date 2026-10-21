@@ -9,5 +9,5 @@ spec geUnfoldRunways:
   outBase, pieceLen - gSep + 2, 0))⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . α(z) * |setReg(setReg(z, R + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0), outBase, pieceLen - gSep + 2, 0)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_geUnfoldRunways(bits, gSep, pieceLen, R, outBase) + pT * NT_geUnfoldRunways(bits, gSep, pieceLen, R, outBase) + pI * N_I)
   outcomes  none
-  resource   { meas: 212·((pieceLen-gSep)·((bits+gSep-1)/gSep-1))+236·((bits+gSep-1)/gSep-1), frame: 218·((pieceLen-gSep)·((bits+gSep-1)/gSep-1))+250·((bits+gSep-1)/gSep-1), magicT: 28·((pieceLen-gSep)·((bits+gSep-1)/gSep-1))+28·((bits+gSep-1)/gSep-1), synthEps: 0 }
+  resource   { meas: 124·((pieceLen-gSep)·((bits+gSep-1)/gSep-1))+148·((bits+gSep-1)/gSep-1), frame: 168·((pieceLen-gSep)·((bits+gSep-1)/gSep-1))+200·((bits+gSep-1)/gSep-1), magicT: 4·((pieceLen-gSep)·((bits+gSep-1)/gSep-1))+4·((bits+gSep-1)/gSep-1), synthEps: 0 }
 

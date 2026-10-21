@@ -10,4 +10,4 @@ sensitivity sweep. Installed by `point_folder install-paper` (ftq_vm/ocaml/point
 
 | point | verdict | note |
 |---|---|---|
-| PaperPoint | RESOURCE_VALIDATED | Peak 18,214,128 qubits, runtime 325,716,867,977,191,120 ns (3,770 days), Table II's point on the machine of [Inputs](../Inputs/README.md); 1,713 cpu seconds. [Validation.md](../Reports/Validation.md#system-listing-and-vm-verdict) |
+| PaperPoint | RESOURCE_VALIDATED | Peak 18,115,704 qubits, runtime 378,129,354,174,176,400 ns (4,376 days), Table II's point on the machine of [Inputs](../Inputs/README.md), each Toffoli through one `\|AutoCCZ>`; 4,031 cpu seconds. [Validation.md](../Reports/Validation.md#system-listing-and-vm-verdict) |

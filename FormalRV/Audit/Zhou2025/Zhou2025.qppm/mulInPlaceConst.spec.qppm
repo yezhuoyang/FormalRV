@@ -7,5 +7,5 @@ spec mulInPlaceConst:
   * |setReg(setReg(z, accBase, bits, 0), addBase, bits + 1, 0)⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . α(z) * |setReg(setReg(setReg(z, accBase, bits, 0), addBase, bits + 1, 0), regBase, bits, cst*getReg(z, regBase, bits))⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_mulInPlaceConst(bits, cst, cstInv, regBase, accBase, addBase) + pT * NT_mulInPlaceConst(bits, cst, cstInv, regBase, accBase, addBase) + pI * N_I)
   outcomes  none
-  resource   { meas: 18·bits+424·bits^(2), frame: 24·bits+432·bits^(2), magicT: 56·bits^(2), synthEps: 0 }
+  resource   { meas: 18·bits+248·bits^(2), frame: 24·bits+332·bits^(2), magicT: 8·bits^(2), synthEps: 0 }
 

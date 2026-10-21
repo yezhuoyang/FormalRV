@@ -1,11 +1,18 @@
 # Jacinto2026 runtime attribution at the monolithic point
 
-[Resource findings](../README.md) · [Validation receipts](Validation.md) · [Guide](../../README.md)
+[Resource findings](../README.md) · [Validation receipts](Validation.md) · [Layer runtimes](../Runtime/README.md) · [Guide](../../README.md)
 
 This report asks where the distance lies between the listing of record (37.2 days, admitted by the
 resource VM) and the paper's monolithic column (20 d 9 h), and how much of it is ours (compiler,
 machine model, VM accounting) and how much the paper's (timings it assumes but does not schedule).
-Last updated 2026-10-20; the history is in git.
+Last updated 2026-10-21; the history is in git. The layer-by-layer longest paths, from the author
+model down to the listing, are in [Runtime](../Runtime/README.md).
+
+**Every Toffoli takes one regular `|CCZ>` (2026-10-21).** The paper injects regular CCZ states and
+no Auto-CCZ (`appendix_magic_state_v2.tex:38-39`). The `.qppm` now does so for the three Toffolis
+whose closing quarter a CX on the target cancels too (S-CCX-OPEN), which were seven-T bodies; the
+lowering had already fused them into `|CCZ>` requests, so the recompiled listing has the same
+deadline, peak and location counts as before.
 
 The point is the [monolithic inputs](../Inputs/README.md): `n = 2048`, `c_pad = 28` (`jL = 2076`),
 `w_e = w_m = 5`, 605 full and one partial exponent windows, 415 full and one partial multiplicand

@@ -1,4 +1,4 @@
-gadget relocAdder[data: 729*ctrl + 729, ancilla: rv_anc + 87446*(n - 1) + 43723*(n - (n - 1)) + 43723, c: 162*n + rv_ic + rv_qrec + 162*(n - 1) + 162, syndrome: 24752*n + rv_is + rv_qsyn + 24752*(n - 1) + 24752](n, accBase, qecParam29, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 62459080*(n - 2) + 16633040*(n - (n - 1 + 1)) + 198124160 ns:
+gadget relocAdder[data: 729*ctrl + 729, ancilla: rv_anc + 333232*(n - 1) + 166616*(n - (n - 1)) + 166616, c: 1134*n + rv_ic + rv_qrec + 3408*(n - 1) + 1137*(n - (n - 1)) + 2271, syndrome: 241696*n + rv_is + rv_qsyn + 241696*(n - 1) + 241696](n, accBase, qecParam29, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 201770080*(n - 2) + 87289040*(n - (n - 1 + 1)) + 476748160 ns:
   @0 ns  call relocMajChain(n, accBase, qecParam29, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
-  @45825040*(n - 2) + 94856080 ns  call relocUmaChainRev(n, accBase, qecParam29, rv_database, 24752*n, 6*n, 24752*n + rv_qsyn, 162*n + rv_qrec, rv_anc + 43723*(n - 1) + 43723, rv_is, rv_ic)
+  @115481040*(n - 2) + 234168080 ns  call relocUmaChainRev(n, accBase, qecParam29, rv_database, 242026*n, 18*n, 241696*n + rv_qsyn, 1134*n + rv_qrec, rv_anc + 166616*(n - 1) + 166616, rv_is, rv_ic + 1137*(n - 1) + 1137)
 

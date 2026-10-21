@@ -1,6 +1,6 @@
 # Jacinto, Gouzien and Sangouard 2026: resource findings
 
-[Guide](../README.md) · [Semantic bindings](../Semantic/README.md) · [Logical proofs](Logical/README.md) · [Validation receipts](Reports/Validation.md)
+[Guide](../README.md) · [Semantic bindings](../Semantic/README.md) · [Logical proofs](Logical/README.md) · [Layer runtimes and success row by row](Runtime/README.md) · [Validation receipts](Reports/Validation.md)
 
 **The question.** Jacinto et al. claim RSA-2048 in under 22 days on 379 networked surface-code
 processors of 89,781 qubits, with 70 Bell pairs per cycle between neighbours and Bell fidelity
@@ -54,6 +54,7 @@ representation.
 | [Logical/PaperModel.lean](Logical/PaperModel.lean) | Exact arithmetic on the space formulas and the idle term |
 | [Logical/ToffoliCount.lean](Logical/ToffoliCount.lean) | The parsed program priced at every parameter point; its Toffoli field at the monolithic point, 1,591,270,802 |
 | [Reports/RUNTIME_ATTRIBUTION.md](Reports/RUNTIME_ATTRIBUTION.md) | The listing's 37.2 days per gadget against the paper's 20 d 9 h, with counterfactual compiles ([Inputs/Counterfactual_ready_magic](Inputs/Counterfactual_ready_magic/README.md)) |
+| [Runtime/](Runtime/README.md) | The layer runtimes as longest paths (author model 20.367 d, program 20.208 d, PPM not established, QEC, System 37.2 d), their written assumptions and bounds (`HierarchicalRuntime.lean`), and the success probability row by row from the authors' 0.983 to the System deadline (0.494) |
 | `compiler/analysis/system_sensitivity/{jacinto_model,export_jacinto,jacinto_cases}.ml` | OCaml replay of the authors' cost model, author and stable arithmetic; the exporter writes [Reports/AuthorModel.json](Reports/AuthorModel.json), the test pins its numbers |
 | `compiler/analysis/system_sensitivity/jacinto_source_cases.ml` | Sparse-statevector regression of the parsed gadgets on every measurement branch at small widths, with negative controls |
 | [Inputs/](Inputs/README.md) | The monolithic machine and parameter point |

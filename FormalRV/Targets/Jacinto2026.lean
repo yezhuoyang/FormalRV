@@ -24,6 +24,7 @@ import FormalRV.Audit.Jacinto2026.Semantic.Compilation.EndToEnd
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.StochasticSuccess
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.SpecText
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.GadgetRows.Theorem
+import FormalRV.Audit.Jacinto2026.Resource.Runtime.HierarchicalRuntime
 
 /-!
 # Build target `FormalRV.Targets.Jacinto2026`
@@ -49,7 +50,10 @@ inlined source is admitted (`Admission`), and the artifact meets the row
 rates over the recorded listing's locations, a run recovers with probability at least 0.4966
 (`StochasticSuccess.success_at_point`). The artifact's spec blocks are the source's, transported by
 P8 (`SpecText`), and every gadget row of the artifact meets its printed located row given its source
-row (`GadgetRows.Theorem`). This target does not certify the
+row (`GadgetRows.Theorem`); every Toffoli takes one regular `|CCZ>` (S-CCX-OPEN).
+`Resource/Runtime/HierarchicalRuntime` pins the written runtime assumptions and bounds of the layer
+hierarchy (the full program's longest path, 20.208 days against the author algebra's 20.367). This
+target does not certify the
 paper's distributed execution (Bell pairs, seam surgery, per-link rates), its factories or
 physical resources.
 

@@ -1,0 +1,3 @@
+success Zhou2025
+attempt 481500000000000 ns source Library/2505.15907/src/main.tex:729-731 text 1.07·10^6 lookup-additions, each a 0.17-s lookup and a 0.28-s addition: 481,500 s = 5.57 days per attempt (Sec. IV.2).
+locations 3000000000 at 16/1000000000000 by union source Library/2505.15907/src/main.tex:531 text the factoring application requires 3·10^9 CCZ gates; a CCZ error budget of at most 5% sets the per-CCZ error 1.6·10^-11.

@@ -7,5 +7,5 @@ spec gRunwayAdd:
   * |runwayClearWord(bits, gSep, pieceLen, outBase, z)⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . α(z) * |runwaySumWord(bits, gSep, pieceLen, runBase, outBase, runwayClearWord(bits, gSep, pieceLen, outBase, z))⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gRunwayAdd(bits, gSep, pieceLen, runBase, outBase) + pT * NT_gRunwayAdd(bits, gSep, pieceLen, runBase, outBase) + pI * N_I)
   outcomes  none
-  resource   { meas: 200·(pieceLen·((bits+gSep-1)/gSep)), frame: 200·(pieceLen·((bits+gSep-1)/gSep)), magicT: 28·(pieceLen·((bits+gSep-1)/gSep)), synthEps: 0 }
+  resource   { meas: 112·(pieceLen·((bits+gSep-1)/gSep)), frame: 150·(pieceLen·((bits+gSep-1)/gSep)), magicT: 4·(pieceLen·((bits+gSep-1)/gSep)), synthEps: 0 }
 

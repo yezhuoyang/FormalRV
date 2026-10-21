@@ -1,0 +1,12 @@
+runtime Zhou2025.prog
+layer prog
+program FormalRV/Audit/Zhou2025/Zhou2025.prog
+inputs FormalRV/Audit/Zhou2025/Resource/Inputs/paper.inputs
+services Zhou2025.prog.services
+paper zhou2025
+source FormalRV/Audit/Zhou2025/Zhou2025.prog
+timed gRunwayAdd reaction_limited_toffoli
+timed relocAdder reaction_limited_toffoli
+timed unaryQROMSegCoh reaction_limited_toffoli
+timed ge2021Unlookup reaction_limited_toffoli
+bound 470445788000000 ns

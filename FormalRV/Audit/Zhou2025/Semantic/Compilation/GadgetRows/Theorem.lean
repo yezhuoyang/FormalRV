@@ -6,8 +6,8 @@ import FormalRV.Audit.Zhou2025.Semantic.Compilation.EndToEnd
 
 `lib_row_located_with` instantiated for the Zhou2025 library (`Facts`: the rows read from the
 artifact and the source, P8, the library facts), its admission contracts (`Admission.libKP`, the
-GE2021 members' contracts carried over and the driver's), and the pass chain with no window rule
-(`compileKW false .off`).
+GE2021 members' contracts carried over and the driver's), and the pass chain with the
+auto-corrected Toffoli form (`compileKW false .autoOpen`).
 -/
 
 set_option autoImplicit false
@@ -48,7 +48,7 @@ theorem zhou2025_gadget_rows
     (hc : AgreeOff countS countA env ae c)
     (hwL : ∀ k, (ctDepthL k : ℝ) ≤ (c.lookupArr "synthBits" k).re)
     (hwT : ∀ k, (ctDepthT k : ℝ) ≤ (c.lookupArr "tSynth" k).re)
-    (Tg : QParamPPMAST) (hTg : compileKW false .off (cgOf d.g d.xs) = some Tg)
+    (Tg : QParamPPMAST) (hTg : compileKW false .autoOpen (cgOf d.g d.xs) = some Tg)
     (hfuel : ∃ f₀ G₀, inst zhArtifact.gadgets ae f₀ env (printed Tg) = some G₀ ∧ f₀ ≤ F)
     (hbud : d.E.isSome = true → ∀ f Gp, inst zhArtifact.gadgets ae f env (printed Tg) = some Gp →
       budget (ctEps ae) Gp ≤ boundValue xZH_defs F c d.E) :
@@ -61,14 +61,14 @@ theorem zhou2025_gadget_rows
       LocatedRow (blockOf d.art) xZH_defs F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D
         (pool ma mb (mb + r)) d.art.bound N := by
   have hg := gadgets_are_the_compilation
-  rw [compileGadgetsW_raw false .off] at hg
+  rw [compileGadgetsW_raw false .autoOpen] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiledW false .off zhSourceGadgets L :=
-    libCompiledW_raw false .off zhSourceGadgets L hL
+  have hlib : LibCompiledW false .autoOpen zhSourceGadgets L :=
+    libCompiledW_raw false .autoOpen zhSourceGadgets L hL
       (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   have hK : LibKP zhSourceGadgets (SynthOK D ae) D ae (Admission.ZK Q D) := Admission.libKP Q D ae hQD
   rw [zh_defs] at hbud ⊢
-  have H := lib_row_located_with false .off (gadgetsOK_of_b source_gadgets_ok) hlib hLp
+  have H := lib_row_located_with false .autoOpen (gadgetsOK_of_b source_gadgets_ok) hlib hLp
     zh_transport zh_facts hK hd hD hA hR hM hpre hsrc hdata hc hwL hwT Tg hTg hfuel hbud
   have hgiven : d.art.given = none := by
     rw [gadgetRow_given zh_transport zh_facts hd]; exact given_none_of zh_givenRows hd
