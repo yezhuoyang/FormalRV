@@ -19,7 +19,7 @@ open FormalRV.Audit.Gidney2025.Compilation
 theorem f_params : g25Rows.map (fun d ↦ (GadgetEnv.find g25SourceGadgets d.g).map (·.params)) =
     g25Rows.map (fun d ↦ some d.xs) := by qppm_kernel_rfl
 theorem f_counts :
-    g25Rows.map (countsBy (compileKW false .auto) countS countA) = g25Rows.map countsExpected := by
+    g25Rows.map (countsBy (compileKW false .autoOpen) countS countA) = g25Rows.map countsExpected := by
   qppm_kernel_rfl
 
 end FormalRV.Audit.Gidney2025.Compilation.GadgetRows

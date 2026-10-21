@@ -1,3 +1,3 @@
 spec gPrimes:
-  resource { qubits: 1054000 total, runtime: 609489853080192 ns, service_window: 0 .. 609489853080192 ns, gates: 34510 total, factories: 6 total, decoders: 628 total, classical_data_bandwidth: 287460 bits/us, qubit_routing_bandwidth: 28800 qubits/us, ancilla_bandwidth: 134784 qubits/us }
+  resource { qubits: 1054000 total, runtime: 606173780811648 ns, service_window: 0 .. 606173780811648 ns, gates: 34510 total, factories: 6 total, decoders: 628 total, classical_data_bandwidth: 287460 bits/us, qubit_routing_bandwidth: 28800 qubits/us, ancilla_bandwidth: 134784 qubits/us }
 

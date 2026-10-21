@@ -1,6 +1,6 @@
 runtime Gidney2025.qec
 layer qec
-program FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/Gidney2025.qec
+program FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/Gidney2025.qec
 inputs FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs
 services Gidney2025.qec.services
 paper gidney2025

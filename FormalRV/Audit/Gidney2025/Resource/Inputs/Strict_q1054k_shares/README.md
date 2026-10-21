@@ -1,12 +1,20 @@
 # Gidney2025 on 1,054,000 qubits: the System row in strict mode
 
-The cold-storage QEC program of record, compiled with derived contracts and judged by the VM in strict
-mode (`--require-specs`, its default rule). This is the System row of the runtime hierarchy
+The cold-storage QEC program `Gidney2025.qec/` here, compiled with derived contracts and judged by the VM in
+strict mode (`--require-specs`, its default rule). This is the System row of the runtime hierarchy
 (`../../Reports/HierarchicalRuntime/Gidney2025.system.json`).
 
-**Result.** The listing `Gidney2025.sysprog/` meets its written program specification:
-**609,553,334,398,122 ns = 7.055 days**, peak 1,053,667 qubits on 1,054,000, every gadget, maintenance
+**Result (2026-10-20).** The listing `Gidney2025.sysprog/` meets its written program specification:
+**606,236,849,758,682 ns = 7.017 days**, peak 1,053,667 qubits on 1,054,000, every gadget, maintenance
 and program contract checked (`vm_strict.json`, RESOURCE_VALIDATED, `require_specs: true`).
+
+**What changed (2026-10-20).** The cold `.qec` is lowered from the `.qppm` compiled with `S-ACCX-OPEN`
+(`docs/design/CCZ_SELECTION_PASS.md` §8.16): `gidneyFirst`, the first segment of every Gidney adder, takes its
+Toffoli through one `|AutoCCZ>` state, as the other three Toffoli windows do, where it took one `|CCZ>` state
+and Clifford corrections by merges. Its contract falls from 705,818 to 429,430 ns and its region grows from
+26,996 to 34,490 qubits (the nine-site state); the peak and every service reservation are unchanged. The point
+before, on the cold `.qec` `c537e62f` of `../Counterfactual_q1054k_guard_windows/`, was 609,553,334,398,122 ns
+(7.055 d), with the same peak and reservations.
 
 | Service | VM reservation | Machine limit |
 |---|---:|---:|
@@ -19,10 +27,20 @@ and program contract checked (`vm_strict.json`, RESOURCE_VALIDATED, `require_spe
 
 ## Recipe
 
-From the repository root, with the compiler and VM built from commit `14263282` or later:
+From the repository root, with the compiler and VM of the commit that installs this point. The cold `.qec`
+(joined LF md5 `44ca6eba4b6d1b85f043d3ffbaa98050`, about 5 minutes) is the recipe of
+`../Counterfactual_q1054k_guard_windows/` on the installed `.qppm`, with
+`W=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1051k_ws` and
+`L=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local`:
 
 ```text
-qec_sys_staged FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/Gidney2025.qec \
+prepare_qec <(join FormalRV/Audit/Gidney2025/Gidney2025.qppm) --code surface --distance 25 \
+  --layout $W/gidney2025.layout --codes-from <(join $W/yoked_ws.qec) $(cat $L/spec.args) \
+  --opt synth-rotations --opt fuse-toffoli --opt fuse-ccz --opt fuse-hcxh --opt fuse-cx-pair \
+  --opt fuse-cx --opt fuse-cz --opt dead-port-read --opt stream-z --opt fuse-fanout \
+  --opt family-extents --opt gadget-read --opt reset-read --opt merge-phase --opt placed-requires \
+  --requires -o Gidney2025.qec
+qec_sys_staged FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/Gidney2025.qec \
   --machine FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/local_q1054k.machine \
   --maintenance background --point FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs \
   -o Gidney2025.sysprog --report compile.report.json \
@@ -32,9 +50,9 @@ resource_vm Gidney2025.sysprog --json --validate-resources --require-specs --pro
   --inputs FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs
 ```
 
-The compile ran with `FORMALRV_HEAP_BUDGET_MB=1600` (about 9 minutes, 2.3 GB); the VM with
+The compile ran with `FORMALRV_HEAP_BUDGET_MB=1600` (about 13 minutes, 2.3 GB); the VM with
 `OCAMLRUNPARAM=s=8M,o=60`, `FORMALRV_VM_STRUCTURE_LIMIT=4000000000` and `FORMALRV_VM_ABSTRACT_TABLE_ARGS=1`
-(about 53 minutes, 5.6 GB). The listing is folded into a stage folder with
+(about 65 minutes, 5.6 GB). The listing is md5 `c0ff6d637d55c6d8c7f6fd541c38aa7a` (joined, LF). The listing is folded into a stage folder with
 `scripts/program_sources.py split`; the derived listing prints the machine input it was compiled for in its header.
 
 ## What the figures rest on
@@ -59,7 +77,7 @@ The compile ran with `FORMALRV_HEAP_BUDGET_MB=1600` (about 9 minutes, 2.3 GB); t
   takes 21,325 ns, and their outer round 27,250 ns once every 4,444 inner rounds.
   With a routing share of 1,000 the derived listing is 958,803,406,049,497 ns (11.10 d), also validated
   strictly; a larger share leaves the program too little routing.
-- **The listing of record** (6.65 d, `../Counterfactual_q1054k_guard_windows/`) was judged in the VM mode
+- **The memory-tails listing** (6.65 d, `../Counterfactual_q1054k_guard_windows/`, at the audit root) was judged in the VM mode
   `--memory-tails`, which strict mode refuses, with authored placeholder contracts and
   `FORMALRV_VM_ACTUAL_SERVICES`; it reserves no routing for the yoked blocks' background rounds, whose inner
   helper routes and whose outer phase joins patches. This point charges them.

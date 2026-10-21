@@ -351,11 +351,14 @@ inductive Tmpl where
 
 /-- **The Toffoli form** of the window rule on `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)`
 (`docs/design/CCZ_SELECTION_PASS.md` §8.4, OCaml `Pass_select.tof_form`): no window rule (`off`),
-`S-CCX` through one plain `|CCZ⟩` (`plain`), or `S-ACCX` through one `|AutoCCZ⟩` (`auto`). -/
+`S-CCX` through one plain `|CCZ⟩` (`plain`), or `S-ACCX` through one `|AutoCCZ⟩` (`auto`);
+`autoOpen` is `S-ACCX` that also takes the open window `S-ACCX-OPEN`, whose closing `Q(Z_t)` P4
+merged into a later rotation (§8.5). -/
 inductive TofForm where
   | off
   | plain
   | auto
+  | autoOpen
   deriving DecidableEq, Repr
 
 /-- Whether the Toffoli window rule is on. -/
@@ -363,18 +366,16 @@ def TofForm.window : TofForm → Bool
   | .off => false
   | _ => true
 
+/-- Whether the rule also takes the open window. -/
+def TofForm.opens : TofForm → Bool
+  | .autoOpen => true
+  | _ => false
+
 /-- The template the Toffoli window rule lays on `(a, b, t)`. -/
 def TofForm.tmpl : TofForm → GExpr → GExpr → GExpr → Tmpl
   | .auto, a, b, t => .accxTel a b t
+  | .autoOpen, a, b, t => .accxTel a b t
   | _, a, b, t => .ccxTel a b t
-
-/-- Away from `S-ACCX`, the window rule lays the S-CCX template. -/
-theorem TofForm.tmpl_of_ne_auto {tof : TofForm} (h : tof ≠ .auto) (a b t : GExpr) :
-    tof.tmpl a b t = .ccxTel a b t := by
-  cases tof
-  · rfl
-  · rfl
-  · exact absurd rfl h
 
 /-- **The rules of P5**, decided by the VALUE of the depth. -/
 inductive Select : RotSym → Tmpl → Prop where
@@ -484,9 +485,21 @@ def depthIs (k : Nat) (e : GExpr) : Bool := closedE e && e.eval [] [] == k
 def oneOn (k : Nat) (kind : FormalRV.PPM.Prog.PKind) (t : GExpr) (r : RotSym) : Bool :=
   !r.neg && depthIs k r.exp && r.axis == [⟨t, kind, .q⟩]
 
+/-- `Q(−Z_t)`, the inverse of the window's closing quarter. -/
+def unQuarterZ (t : GExpr) : RotSym := ⟨true, .lit 2, [⟨t, .z, .q⟩]⟩
+
+/-- The window's close after `Q(X_t)`: its `Q(Z_t)`; or, when `opn`, none, and the rest starts
+with `Q(−Z_t)` so that the window's template followed by it is the open window. -/
+def closeCcx (opn : Bool) (a b t : GExpr) :
+    List RotSym → Option ((GExpr × GExpr × GExpr) × List RotSym)
+  | qz2 :: rest =>
+      if oneOn 2 .z t qz2 then some ((a, b, t), rest)
+      else if opn then some ((a, b, t), unQuarterZ t :: qz2 :: rest) else none
+  | [] => if opn then some ((a, b, t), [unQuarterZ t]) else none
+
 /-- `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` at the head of a run, positive quarters, on
-wires the run declares distinct. -/
-def matchCcx (d : PauliAlgebra.DistinctWires) :
+wires the run declares distinct; when `opn`, also the open window without the closing `Q(Z_t)`. -/
+def matchCcx (d : PauliAlgebra.DistinctWires) (opn : Bool) :
     List RotSym → Option ((GExpr × GExpr × GExpr) × List RotSym)
   | qz1 :: qx1 :: fz :: rest =>
       match qz1.axis with
@@ -496,24 +509,23 @@ def matchCcx (d : PauliAlgebra.DistinctWires) :
               if oneOn 2 .z t qz1 && oneOn 2 .x t qx1 && depthIs 1 fz.exp &&
                   fz.axis == [⟨t, .z, .q⟩] then
                 match matchCcz d rest with
-                | some ((a, b, c), qx2 :: qz2 :: rest') =>
-                    if c == t && oneOn 2 .x t qx2 && oneOn 2 .z t qz2
-                    then some ((a, b, t), rest') else none
+                | some ((a, b, c), qx2 :: rest') =>
+                    if c == t && oneOn 2 .x t qx2 then closeCcx opn a b t rest' else none
                 | _ => none
               else none
           | none => none
       | _ => none
   | _ => none
 
-/-- **P5 on a run**: leftmost-greedy, the Toffoli window rule (`S-CCX` or `S-ACCX`, by `tof`)
-then `S-CCZ` first when enabled.  Structural in a fuel bound (the run's length), so the kernel
-reduces it. -/
+/-- **P5 on a run**: leftmost-greedy, the Toffoli window rule (`S-CCX`, `S-ACCX` or also
+`S-ACCX-OPEN`, by `tof`) then `S-CCZ` first when enabled.  Structural in a fuel bound (the run's
+length), so the kernel reduces it. -/
 def selectRunF (ccz : Bool) (tof : TofForm) (d : PauliAlgebra.DistinctWires) :
     Nat → List RotSym → List Tmpl
   | _, [] => []
   | 0, _ :: _ => []
   | n + 1, r :: rs =>
-      match (if tof.window then matchCcx d (r :: rs) else none) with
+      match (if tof.window then matchCcx d tof.opens (r :: rs) else none) with
       | some ((a, b, t), rest) => tof.tmpl a b t :: selectRunF ccz tof d n rest
       | none =>
         match (if ccz then matchCcz d (r :: rs) else none) with

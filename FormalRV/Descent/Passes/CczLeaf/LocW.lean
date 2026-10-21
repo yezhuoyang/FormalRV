@@ -301,8 +301,8 @@ theorem W.cons {env : VarEnv} {off : Nat} {x : QParamPPMAST} {L : List QParamPPM
   | nil => simpa [QParamPPMAST.seqAll] using hx
   | cons y ys => simpa [QParamPPMAST.seqAll] using W.seq hx hL
 
-/-- ★ **Every block P5 lays, with or without `S-CCZ` and the Toffoli window rule (`S-CCX` or
-`S-ACCX`), has the claim** when the run's rotations act on the data. -/
+/-- ★ **Every block P5 lays, with or without `S-CCZ` and the Toffoli window rule (`S-CCX`,
+`S-ACCX` or `S-ACCX-OPEN`), has the claim** when the run's rotations act on the data. -/
 theorem W_selectRun (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof : TofForm)
     (d : PauliAlgebra.DistinctWires) :
     ∀ (fuel : Nat) (rs : List RotSym) (n mn : Nat), (∀ r ∈ rs, AxisOK ae D env off r.axis) →
@@ -311,16 +311,18 @@ theorem W_selectRun (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof :
       cases fuel <;> exact W.skip env off
   | 0, _ :: _, _, _, _ => W.skip env off
   | fuel + 1, r :: rs, n, mn, hax => by
-      cases hmx : (if tof.window then matchCcx d (r :: rs) else none) with
+      cases hmx : (if tof.window then matchCcx d tof.opens (r :: rs) else none) with
       | some v =>
         obtain ⟨⟨a, b, t⟩, rest⟩ := v
-        have hmx' : matchCcx d (r :: rs) = some ((a, b, t), rest) := by
+        have hmx' : matchCcx d tof.opens (r :: rs) = some ((a, b, t), rest) := by
           cases hw : tof.window
           · simp [hw] at hmx
           · simpa [hw] using hmx
-        obtain ⟨e₁, e₂, e₃, e₄, e₅, fneg, hrs, -⟩ := matchCcx_spec hmx'
+        obtain ⟨e₁, e₂, e₃, e₄, e₅, fneg, -, hrx, -⟩ := matchCcx_spec hmx'
         have hax' : ∀ x ∈ ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg ++ rest,
-            AxisOK ae D env off x.axis := fun x hx ↦ hax x (hrs ▸ hx)
+            AxisOK ae D env off x.axis := fun x hx ↦ by
+          obtain ⟨y, hy, hxy⟩ := hrx x hx
+          exact hxy ▸ hax y hy
         have e : selectRunF ccz tof d (fuel + 1) (r :: rs) =
             tof.tmpl a b t :: selectRunF ccz tof d fuel rest := by
           simp only [selectRunF, hmx]
@@ -339,6 +341,8 @@ theorem W_selectRun (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof :
             (.add σ.recd (.lit mn)) (tof.tmpl a b t)) := by
           cases tof with
           | auto => exact ⟨_, ⟨_, inst_accx genv ae env 0 _ _ a b t⟩, accx_DOK _ _ _ _ _ oa ob ot⟩
+          | autoOpen =>
+            exact ⟨_, ⟨_, inst_accx genv ae env 0 _ _ a b t⟩, accx_DOK _ _ _ _ _ oa ob ot⟩
           | off => exact ⟨_, ⟨_, inst_ccx genv ae env 0 _ _ a b t⟩, ccx_DOK _ _ _ _ _ oa ob ot⟩
           | plain => exact ⟨_, ⟨_, inst_ccx genv ae env 0 _ _ a b t⟩, ccx_DOK _ _ _ _ _ oa ob ot⟩
         exact W.cons head (W_selectRun env off σ ccz tof d fuel rest _ _

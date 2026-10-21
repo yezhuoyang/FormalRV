@@ -945,12 +945,15 @@ let uses_ccz (_nm : string) : bool = false
 
 (** The Toffoli form (`Pass_select.tof_form`) of each unit: `TofPlain` (S-CCX, the whole
     Toffoli through one plain |CCZ>) for CainXu2026, whose pins are `compileKW false .plain`;
-    `TofAuto` (S-ACCX, the 9-site |AutoCCZ>) for GE2021 and Gidney2025 (owner decision
-    2026-10-09: Gidney2025's corrections by AutoCCZ, the method its paper cites), whose pins are
-    `compileKW false .auto`; `TofOff` for every other unit. *)
+    `TofAuto` (S-ACCX, the 9-site |AutoCCZ>) for GE2021, whose pins are `compileKW false .auto`;
+    `TofAutoOpen` (S-ACCX and S-ACCX-OPEN) for Gidney2025 (owner decisions 2026-10-09: its
+    corrections by AutoCCZ, the method its paper cites; 2026-10-20: each Toffoli of `gidneyFirst`
+    through one CCZ state, as the paper counts it, though the CX after it merged the window's
+    closing quarter), whose pins are `compileKW false .autoOpen`; `TofOff` for every other unit. *)
 let uses_tof (nm : string) : Pass_select.tof_form =
   if nm = "CainXu2026" then Pass_select.TofPlain
-  else if nm = "GE2021" || nm = "Gidney2025" then Pass_select.TofAuto
+  else if nm = "GE2021" then Pass_select.TofAuto
+  else if nm = "Gidney2025" then Pass_select.TofAutoOpen
   else Pass_select.TofOff
 
 (** `progc --ccz`: compile every named unit with S-CCZ, whatever the table says. *)

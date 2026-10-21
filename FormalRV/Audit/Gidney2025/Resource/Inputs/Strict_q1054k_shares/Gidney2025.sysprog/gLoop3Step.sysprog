@@ -1,4 +1,4 @@
-gadget gLoop3Step[data: 504158, ancilla: rv_anc + 97422251, c: rv_ic + rv_qrec + 1047605, syndrome: rv_is + rv_qsyn + 184002000](modulus, j, k, tOff, rslot, qecParam16, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 22*(Σ rv_trip27 < 64 . 40) + 1650*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 247500*rvCatLayers[23] + 60024425 ns:
+gadget gLoop3Step[data: 504158, ancilla: rv_anc + 96953489, c: rv_ic + rv_qrec + 1037393, syndrome: rv_is + rv_qsyn + 160321200](modulus, j, k, tOff, rslot, qecParam16, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 22*(Σ rv_trip27 < 64 . 40) + 1650*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 247500*rvCatLayers[23] + 59471649 ns:
   @0 ns  call cxCascade(3, 3, 9*j + 1281, 1, 1628, 0, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
   @156598 ns  call cxCascade(3, 3, 9*k + 1488, 1, 1625, 0, 187506, 3, rv_qsyn + 187200, rv_qrec + 375, rv_anc + 238131, rv_is + 46800, rv_ic + 1956)
   @313196 ns  call powerProduct(6, 1625, 1631, 0, 375012, 6, rv_qsyn + 374400, rv_qrec + 750, rv_anc + 476262, rv_is + 93600, rv_ic + 3912)
@@ -234,17 +234,17 @@ gadget gLoop3Step[data: 504158, ancilla: rv_anc + 97422251, c: rv_ic + rv_qrec +
       0:
         skip
   @1600*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 240000*rvCatLayers[23] + 21846600 ns  call gidneyModAddSub(21, qecParam16, 1556, 40248267, 1471, rv_qsyn + 40216800, rv_qrec + 90875, rv_anc + 44455807, rv_is + 1185600, rv_ic + 217142)
-  @1600*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 240000*rvCatLayers[23] + 35278886 ns  call mxDescending(22, 1556, qecParam16 + 21, 0, 63278112, 2039, rv_qsyn + 63211200, rv_qrec + 144025, rv_anc + 58392613, rv_is + 3837600, rv_ic + 341539)
+  @1600*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 240000*rvCatLayers[23] + 35002498 ns  call mxDescending(22, 1556, qecParam16 + 21, 0, 59340486, 2102, rv_qsyn + 59280000, rv_qrec + 142450, rv_anc + 58158232, rv_is + 3790800, rv_ic + 339583)
   for 0 <= qecSpecial91 < 22 step (Σ rv_trip27 < 64 . 40) + 40 ns:
-    @1600*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 240000*rvCatLayers[23] + 39668321 ns  source c[qecParam16 + qecSpecial91 + 21] -> pauli_frame_update
+    @1600*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 240000*rvCatLayers[23] + 39391933 ns  source c[qecParam16 + qecSpecial91 + 21] -> pauli_frame_update
     when source c[qecParam16 + qecSpecial91 + 21]:
       for 0 <= qecSpecial92 < 64 step 40*(Tanf[qecSpecial92 + tOff]/2^qecSpecial91%2) ns:
         for 0 <= rv_g6 < Tanf[qecSpecial92 + tOff]/2^qecSpecial91%2 every 40 ns:
-          @1600*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 240000*rvCatLayers[23] + 39668361 ns  pauli_frame_update  Z data[625*qecSpecial92 + 464158:625*qecSpecial92 + 464182]
+          @1600*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 240000*rvCatLayers[23] + 39391973 ns  pauli_frame_update  Z data[625*qecSpecial92 + 464158:625*qecSpecial92 + 464182]
         for 0 <= rv_e6 < 1 - Tanf[qecSpecial92 + tOff]/2^qecSpecial91%2 every 0 ns:
           skip
-  @22*(Σ rv_trip27 < 64 . 40) + 1600*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 240000*rvCatLayers[23] + 39669201 ns  call powerProductRelease(6, 1625, 1631, qecParam16 + 43, 0, 65685000, 2105, rv_qsyn + 65613600, rv_qrec + 150075, rv_anc + 60955283, rv_is + 3837600, rv_ic + 366927)
-  @22*(Σ rv_trip27 < 64 . 40) + 1600*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 240000*rvCatLayers[23] + 45134079 ns  call gidneyModAddBackRec(modulus, rslot - (qecParam16 + 100), qecParam16 + 100, 1556, 77685384, 2297, rv_qsyn + 77594400, rv_qrec + 178725, rv_anc + 81998867, rv_is + 12636000, rv_ic + 608361)
-  @22*(Σ rv_trip27 < 64 . 40) + 1650*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 247500*rvCatLayers[23] + 59711229 ns  call cxCascade(3, 3, 9*k + 1488, 1, 1625, 0, 101667339, 2871, rv_qsyn + 101540400, rv_qrec + 232525, rv_anc + 96945989, rv_is + 15334800, rv_ic + 736368)
-  @22*(Σ rv_trip27 < 64 . 40) + 1650*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 247500*rvCatLayers[23] + 59867827 ns  call cxCascade(3, 3, 9*j + 1281, 1, 1628, 0, 101854845, 2874, rv_qsyn + 101727600, rv_qrec + 232900, rv_anc + 97184120, rv_is + 15381600, rv_ic + 738324)
+  @22*(Σ rv_trip27 < 64 . 40) + 1600*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 240000*rvCatLayers[23] + 39392813 ns  call powerProductRelease(6, 1625, 1631, qecParam16 + 43, 0, 61747374, 2168, rv_qsyn + 61682400, rv_qrec + 148500, rv_anc + 60720902, rv_is + 3790800, rv_ic + 364971)
+  @22*(Σ rv_trip27 < 64 . 40) + 1600*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 240000*rvCatLayers[23] + 44857691 ns  call gidneyModAddBackRec(modulus, rslot - (qecParam16 + 100), qecParam16 + 100, 1556, 73747758, 2360, rv_qsyn + 73663200, rv_qrec + 177150, rv_anc + 81764486, rv_is + 12589200, rv_ic + 606405)
+  @22*(Σ rv_trip27 < 64 . 40) + 1650*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 247500*rvCatLayers[23] + 59158453 ns  call cxCascade(3, 3, 9*k + 1488, 1, 1625, 0, 93792087, 2997, rv_qsyn + 93678000, rv_qrec + 229375, rv_anc + 96477227, rv_is + 15241200, rv_ic + 732456)
+  @22*(Σ rv_trip27 < 64 . 40) + 1650*((tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 247500*rvCatLayers[23] + 59315051 ns  call cxCascade(3, 3, 9*j + 1281, 1, 1628, 0, 93979593, 3000, rv_qsyn + 93865200, rv_qrec + 229750, rv_anc + 96715358, rv_is + 15288000, rv_ic + 734412)
 

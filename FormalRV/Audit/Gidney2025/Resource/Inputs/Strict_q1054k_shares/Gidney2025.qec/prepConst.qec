@@ -1,0 +1,8 @@
+gadget prepConst[LogicData: 422, c: 0, ancilla: 0](W, d, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16_ws[7] Cold, Surface[84 + P*1686356 + 5679666] LogicalAncilla, Surface[415] Hot2):
+  requires 3*W ≤ dim ∧ 1280 ≤ rv_database ∧ (∀ t1 < W . rv_database + 3*t1 + 1 ≤ 1695)
+  for 0 <= qecSpecial51 < W:
+    for 0 <= rv_g0 < d/2^qecSpecial51%2:
+      frame X[Hot2[rv_database + qecSpecial51*3 - 1280][0]]
+    for 0 <= rv_e0 < 1 - d/2^qecSpecial51%2:
+      skip
+
