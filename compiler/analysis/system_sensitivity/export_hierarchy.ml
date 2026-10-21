@@ -43,10 +43,10 @@ let inputs ?(overrides=[]) path =
     | _ -> None in
   overrides@List.filter (fun (k,_) -> not (List.mem_assoc k overrides)) !point,arrays,List.rev !omitted
 
-(* The program a report was made for, by its text with carriage returns
-   removed: a checkout's line endings do not change the program, so a report
-   names the same program from every clone. *)
-let program_md5 t = Digest.to_hex (Digest.string (String.concat "" (String.split_on_char '\r' t)))
+(* The md5 of a text with carriage returns removed: the program a report was
+   made for, and a report a later step reads. A checkout's line endings change
+   neither, so the md5 is the same from every clone. *)
+let lf_md5 t = Digest.to_hex (Digest.string (String.concat "" (String.split_on_char '\r' t)))
 
 let fingerprint root path =
   let content=Artifact_io.read_file (Filename.concat root path) in
@@ -148,8 +148,8 @@ let hrs mode spec_path root report_path cert_path =
     | m -> refuse ("unknown --hrs mode "^m) in
   let started=Sys.time () in
   let program_text,program_md5=match spec.layer with
-    | Runtime_spec.Prog -> let t=Progc.load_prog (Filename.concat root spec.program) in t,program_md5 t
-    | _ -> let t=Artifact_io.read_file (Filename.concat root spec.program) in t,program_md5 t in
+    | Runtime_spec.Prog -> let t=Progc.load_prog (Filename.concat root spec.program) in t,lf_md5 t
+    | _ -> let t=Artifact_io.read_file (Filename.concat root spec.program) in t,lf_md5 t in
   let timed=List.map fst spec.timed in
   let source_path () = match spec.source with
     | Some s -> s
@@ -378,7 +378,7 @@ let installed_stage root stem layer =
   let text=match spec.layer with
     | Runtime_spec.Prog -> Progc.load_prog (Filename.concat root spec.program)
     | _ -> Artifact_io.read_file (Filename.concat root spec.program) in
-  if report |> member "program_md5" |> to_string <> program_md5 text then
+  if report |> member "program_md5" |> to_string <> lf_md5 text then
     refuse (name^": the report was made for another program");
   spec_path,spec,report,text
 
@@ -390,7 +390,7 @@ let result_ns report key =
   | q -> Some (q |> member "exact_ns" |> to_string |> Q.of_string)
 
 let receipt root path =
-  `Assoc ["path",text path;"md5",text (Digest.to_hex (Digest.string (Artifact_io.read_file (Filename.concat root path))))]
+  `Assoc ["path",text path;"md5",text (lf_md5 (Artifact_io.read_file (Filename.concat root path)))]
 
 let expected_attempts root stem =
   let open Yojson.Safe.Util in
