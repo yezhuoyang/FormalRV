@@ -265,8 +265,10 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
   {plan;unit_gadgets=SS.elements !unit_names;interpreted;segments=List.rev !segments}
 
 (* Census of an installed PPM program by an independent walk: each statement
-   kind counted per trip, with undecided alternatives bounded by the larger. *)
-let census ~point ~arrays ~unknown_tables (file : Qppm_ast.qppm_file) =
+   kind counted per trip, with undecided alternatives bounded by the larger.
+   [free_table_indices] (`walk free-table-indices`): an index into an
+   unavailable table keys nothing, as in the count walks of Shot_count. *)
+let census ?free_table_indices ~point ~arrays ~unknown_tables (file : Qppm_ast.qppm_file) =
   let open Qppm_ast in
   let leaf = function
     | PrepMagic (TState,_) -> [{tag="prep:T";count=Gexpr.Lit 1}]
@@ -280,4 +282,4 @@ let census ~point ~arrays ~unknown_tables (file : Qppm_ast.qppm_file) =
   let profile : profile = {name="PPM census";
     prices=List.map (fun t -> t,Q.zero) ["prep:T";"prep:CCZ";"prep:AutoCCZ";"prep:Y";"rot:T";"M";"M1"];
     ppm_leaf=leaf;qec_leaf=(fun _ _ _ -> [])} in
-  (Layer_walk.run_ppm ~trip_limit:200000000 ~unknown_tables ~point ~arrays ~profile file).totals.work
+  (Layer_walk.run_ppm ?free_table_indices ~trip_limit:200000000 ~unknown_tables ~point ~arrays ~profile file).totals.work

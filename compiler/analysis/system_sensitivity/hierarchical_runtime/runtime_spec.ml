@@ -27,9 +27,10 @@
                                    more than 65,536 program records reads every program record
                                    at once (the latest write of any; every later program
                                    record write waits for it), which only adds dependencies.
-                                   `free-table-indices` (read by --expected-attempts' count
-                                   walk): an index into an unavailable table keys nothing,
-                                   since the table's value is unavailable at every index
+                                   `free-table-indices` (read by the count walks: a PPM
+                                   stage's census and --expected-attempts'): an index into
+                                   an unavailable table keys nothing, since the table's
+                                   value is unavailable at every index
 
    Its meaning (Lean: FormalRV.Resource.Runtime.longestPath) is that the
    longest path of the stage's dependency graph at the inputs, every primitive

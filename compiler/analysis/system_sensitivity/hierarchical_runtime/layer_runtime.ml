@@ -204,7 +204,7 @@ let ppm_record_id ~owner (events : Source_events.event array) =
     | _ -> fail "an unknown PPM record kind"
 
 (* [wide_parity]: `walk wide-parities` (Source_events.ppm_extract). *)
-let qppm ?cache ?wide_parity ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
+let qppm ?cache ?wide_parity ?free_table_indices ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
     (file : Qppm_ast.qppm_file) =
   let contract,index=pure_contract services qppm_services in
   let classify g = match qppm_service g with Some n -> index n | None -> 0 in
@@ -237,7 +237,7 @@ let qppm ?cache ?wide_parity ~(lp:Longest_path.t) ~(services:Runtime_spec.servic
   let ticks,counts=Longest_path.run lp pl.p_plan in
   let counts,local_ticks=Longest_path.split_local counts in
   let counts=List.map (fun (k,v) -> contract.services.(k).name,v) counts in
-  let census=Qppm_plan.census ~point ~arrays ~unknown_tables !extended in
+  let census=Qppm_plan.census ?free_table_indices ~point ~arrays ~unknown_tables !extended in
   let get k l = Option.value ~default:Z.zero (List.assoc_opt k l) in
   List.iter (fun (kind,service) ->
     if not (Z.equal (get kind census) (get service counts)) then

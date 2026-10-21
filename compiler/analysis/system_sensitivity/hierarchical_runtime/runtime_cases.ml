@@ -316,6 +316,21 @@ let () =
   check (Printf.sprintf "one loop level walked: a unit per row (got %d)" (units 1)) (units 1=3);
   check (Printf.sprintf "two loop levels walked: a unit per cell (got %d)" (units 2)) (units 2=12);
 
+  (* `walk free-table-indices`: the census keys no index into an unavailable
+     table, and counts every trip as the keyed census does. *)
+  let file=Qppm_parse.parse_file (String.concat "\n" [
+    "gadget g(n):";
+    "  for 0 <= l < 1000:";
+    "    measure Z q[T[l]] -> m[l]";
+    "program[q: 20, c: 1000]:";
+    "  g(0) @ id()";
+    ""]) in
+  let m1 free = Option.value ~default:Z.zero (List.assoc_opt "M1"
+    (Qppm_plan.census ~free_table_indices:free ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:["T"] file)) in
+  check (Printf.sprintf "free table indices: the census counts every trip (got %s)" (Z.to_string (m1 true)))
+    (Z.equal (m1 true) (Z.of_int 1000));
+  check "free table indices: the census equals the keyed census" (Z.equal (m1 true) (m1 false));
+
   (* Written specifications: absent fields, units, limits. *)
   ignore (Runtime_spec.parse_services "services s\ntick 1 ns\nservice a 3 ns\n");
   refuses "missing tick" (fun () -> Runtime_spec.parse_services "services s\nservice a 1 ns\n");

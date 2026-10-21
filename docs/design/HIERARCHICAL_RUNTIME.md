@@ -85,7 +85,8 @@ All in `FormalRV/Audit/<Paper>/Resource/Runtime/`, one triple per stage `<stem>.
      layer) reads every program record at once: the latest write of any of them, and every
      later program-record write waits for it. A unit that writes a program record after such a
      read is refused.
-   - `free-table-indices` (read by `--expected-attempts`' count walk): an index into an unavailable
+   - `free-table-indices` (read by the count walks: a PPM stage's census, checked against the
+     walk's scheduled states, and `--expected-attempts`'): an index into an unavailable
      table keys nothing, since the table's value is unavailable at every index; a loop whose body
      reaches the index only through such a table is counted once and multiplied (Pinnacle's prime
      loop through `Pmod[prime]`: 21 seconds instead of more than 50 minutes).
