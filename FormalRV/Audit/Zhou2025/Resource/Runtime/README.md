@@ -24,17 +24,18 @@ The stages are the installed ones at Table II's point ([`../Inputs/paper.inputs`
 |---|---:|---:|---:|---|
 | Paper (1.07·10⁶ × (0.17 + 0.28) s) | 481,500,000,000,000 | 5.573 | | `main.tex:729-731` |
 | `.prog` | 470,445,788,000,000 | 5.445 | ×0.977 | `Zhou2025.prog.json` (6,902,206,416 Toffolis) |
-| `.qppm` | not established | | | `Zhou2025.qppm.json` not installed ([below](#why-the-ppm-row-is-not-established)) |
-| `.qec` | 33,542,332,885,000,000 | 388.221 | ×71.3 | `Zhou2025.qec.json` |
+| `.qppm` | 580,605,470,433,000,000 | 6,719.97 | ×1,234 | `Zhou2025.qppm.json` (`walk marks`) |
+| `.qec` | 33,542,332,885,000,000 | 388.221 | ×0.0578 | `Zhou2025.qec.json` |
 | System `D_sys` | 378,129,354,174,176,400 | 4,376.497 | ×11.3 | `Zhou2025.system.json` (VM, `--require-specs`) |
 
-Each gap is the ratio to the preceding established row. The PPM row's 8.2 million units cannot be walked on this machine ([below](#why-the-ppm-row-is-not-established)), so the QEC row's gap is to the program row.
+Each gap is the ratio to the preceding row.
 
 ## Why each row is what it is
 
 - **Paper, 5.57 days.** 1.07·10⁶ lookup-additions, each a 0.17 s lookup and a 0.28 s addition (`main.tex:729-731`). The 0.28 s is one reaction-limited runway piece, 277 Toffolis at 1 ms; the 0.17 s exceeds the lookup's 127 Toffolis by 43 ms that the paper does not derive (finding Z3).
 - **Program, 5.445 days, ×0.977.** Every Toffoli takes the 1 ms reaction time and nothing else takes time. The path is 0.4281 s per lookup-addition: the lookup's 127 Toffolis, one runway piece's 278 (the 22 pieces run together) and the phase unlookup's 15, 0.420 s, with 8,916 s of the path outside the lookup-additions' Toffoli chains. Against the paper, the program has 1,098,880 lookup-additions (+2.7%), charges the unlookup's 15 Toffolis the paper omits, and has no 43 ms the paper adds to each lookup. The 6.90·10⁹ Toffolis are 79.9 days of Toffoli time, 14.7 in flight on average (`--hrs busy`: the busiest wire, an address-zone qubit, is busy 1.22 days).
-- **QEC, 388.2 days, ×71.3.** Every Toffoli now pays for its state and its surgery: in `cuccaroMAJ` the `|AutoCCZ>` production (34 ms) runs beside the two transversal CX and their rounds, then the state's three couplings are 27-round merges, run together, then their decode and the readouts of the state's ports and routing blocks: about 65 ms against the program row's 1 ms. The lookup's table writes are multi-target merges of 27 rounds on the shared control. The 10,342 data blocks are busy 250 at a time on average (`--hrs busy`: 97,032 days of block time), and the busiest only 68 of the 388 days, so most of the path runs through work on no data block: magic-state production, the states' own blocks, merges' ancilla rounds and decodes. Per lookup-addition the path is 30.5 s.
+- **PPM, 6,720 days, ×1,234.** Table-controlled writes and fan-outs, free in the program, become joint measurements, and every table bit of a lookup and of the unlookup's phase lookup is written by its own joint measurement on the lookup's control qubit. One wire, that control, is busy 99.3% of the path (`--hrs busy`): about 525,000 measurements of 1 ms per lookup-addition, one after another. GE2021's PPM row is the same mechanism (×3,209 there, with 1,024-entry lookups).
+- **QEC, 388.2 days, ×0.058 (×71.3 the program row).** The lowering fuses each table write into one multi-target merge, so the control qubit's chain disappears; in exchange every Toffoli pays for its state and its surgery: in `cuccaroMAJ` the `|AutoCCZ>` production (34 ms) runs beside the two transversal CX and their rounds, then the state's three couplings are 27-round merges, run together, then their decode and the readouts of the state's ports and routing blocks: about 65 ms against the program row's 1 ms. The lookup's table writes are multi-target merges of 27 rounds on the shared control. The 10,342 data blocks are busy 250 at a time on average (`--hrs busy`: 97,032 days of block time), and the busiest only 68 of the 388 days, so most of the path runs through work on no data block: magic-state production, the states' own blocks, merges' ancilla rounds and decodes. Per lookup-addition the path is 30.5 s.
 - **System, 4,376.5 days, ×11.3.** The listing of record, attributed per gadget in [RUNTIME_ATTRIBUTION](../Reports/RUNTIME_ATTRIBUTION.md): a lookup-addition takes 340 s against the QEC row's 30.5 s. The listing adds what the QEC program does not price: a 500 µs route on the path of every two-block gate (1,287 of the 4,376 days, the fast-route counterfactual), a 34 ms request for each `|Y+>` the readout uses (free at the QEC layer, as at the PPM layer), the unlookup's readout of 2,048 wires scheduled one wire at a time (135.9 s a lookup-addition), and the phase leaves' 729 routes issued one after another (56.6 s). A Toffoli takes 117 ms there, against about 65 ms on the QEC path.
 
 ## Success probability, row by row
@@ -57,8 +58,8 @@ own model is [`Zhou2025.success`](Zhou2025.success).
 | + synthesis (approximation) error | 0.048 | 0.9416 | 1.06 | ×1 | 5.9 d |
 | + the `.qppm`'s logical measurements and states | 0.1875 | 0.819 | 1.22 | ×1.15 | 6.8 d |
 | + idle over the full program's longest path | 0.1924 | 0.815 | 1.23 | ×1 | 6.7 d |
-| + idle over the PPM program's longest path | | | | | not established ([above](#why-the-ppm-row-is-not-established)) |
-| + idle over the QEC program's longest path | 0.5345 | 0.5789 | 1.73 | ×1.41 | 670.6 d |
+| + idle over the PPM program's longest path | 693 | 1.08·10^-301 | 9.27·10^300 | ×10^301 | 1.71·10^302 yr |
+| + idle over the QEC program's longest path | 0.5345 | 0.5789 | 1.73 | ×10^-301 | 670.6 d |
 | + idle over the System deadline (VM) | 4.099 | 0.01639 | 61 | ×35.3 | 731 yr |
 
 - **The paper states no success probability.** Zhou et al. choose the per-CCZ error 1.6·10⁻¹¹ so
@@ -74,7 +75,9 @@ own model is [`Zhou2025.success`](Zhou2025.success).
   measurements, 413 per Toffoli), each 27 rounds at 10⁻¹⁵: Λ 0.077.
 - **Idle, layer by layer.** Every row charges the program's 10,344 blocks for that row's runtime, one
   location per 1 ms round. The program's 5.445 days add 0.005, and the expected time is 6.7 days. The
-  QEC program's 388 days add 0.347: 0.579, 1.73 attempts, 671 days. The System deadline, 4,376 days,
+  PPM program's 6,720 days give 693, almost all of it the fresh PPM qubits' lifetimes (6.9·10²³
+  qubit-ns, the qubits waiting on the control's serial chain): 9.3·10³⁰⁰ attempts. The QEC lowering
+  fuses those writes; the QEC program's 388 days add 0.347: 0.579, 1.73 attempts, 671 days. The System deadline, 4,376 days,
   adds 3.91: success 0.0164, 61 attempts, 731 years. The success probability falls with the length
   of the schedule, and the System row's 61 attempts are the cost of our listing's length, not of the
   paper's design. The Lean bound for the listing of record, `StochasticSuccess.success_at_point`
@@ -85,24 +88,15 @@ own model is [`Zhou2025.success`](Zhou2025.success).
   of the listing would give Λ ≈ 58 and no useful bound; the paper's rate per transversal gate is the
   input this hierarchy is most sensitive to.
 
-## Why the PPM row is not established
+## The PPM walk
 
-The PPM stage's plan has 8,216,329 unit applications (`--hrs count`), as many as the program
-stage's, but the walk reuses none of them: every unit carries a key never seen before, so each is
-scheduled and certified afresh. The run was stopped at 8,832 units, a 25 GB heap and 81 hours
-projected. A trace of the keys (an instrumented copy of the checker, not installed) shows why. The
-wire part of the keys is periodic: in the runway preparation, the masked constant preparations
-(`cPrepMasked`) and adder pieces (`relocAdder`) repeat with the same relative wire frontier. The
-key also holds the register's 2,091 Pauli-frame records, and their access marks run ahead of the
-unit's wires by a distance that grows with every unit (1.13·10⁹ ticks at unit 200, 5.58·10⁹ at unit
-1,000). Each of these units writes the frame of every register wire, the checker orders a frame
-write after the frame's earlier accesses, and so the frame records advance by one unit's duration
-per unit while the wires, which those units do not otherwise wait on, fall behind.
-
-Two things follow. The planner cannot share these units, which makes the row infeasible on this
-machine. And the ordering is stricter than the program needs: Pauli-frame updates commute, so two
-updates of one wire's frame need no order between them, only before a read. A PPM row computed
-under this record model would include a serial chain of frame writes that the program does not
-have. Both are properties of the checker (`hierarchical_runtime/longest_path.ml`, shared by every
-paper), so they are left to its owner: GE2021's PPM row, the same arithmetic with two runway
-pieces instead of 22, needed 197 distinct certificates.
+Without `walk marks` the PPM stage's walk reuses no unit: the key of a unit holds the register's
+Pauli-frame records, and in the runway preparation (`cPrepMasked`, `relocAdder`) every unit writes the
+frame of every register wire, so the frame records' marks run ahead of the wires by a distance that
+grows each unit (1.13·10⁹ ticks at unit 200, 5.58·10⁹ at unit 1,000; a trace of an instrumented
+copy). The first run reused none of 8,832 units and was stopped at a 25 GB heap. The walk option
+`marks` (`hierarchical_runtime/longest_path.ml`, on the integration branch) makes a unit's record
+marks join its wires as the reference of the lagging-wire rule; the keys then recur (1,127,947 memo
+hits, 214 certificates) and the walk takes 3,461 s at 12 GB. Raising a wire only delays, so the row is
+a checked upper bound. The ordering it keeps is still stricter than the program needs: Pauli-frame
+updates commute, so two updates of one wire's frame need no order between them, only before a read.

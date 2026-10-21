@@ -344,6 +344,7 @@ let () =
     && (Runtime_spec.parse_spec spec).walk=[]);
   refuses "an unknown walk option" (fun () -> Runtime_spec.parse_spec (spec ^ "walk fast\n"));
   check "two walk options are read" ((Runtime_spec.parse_spec (spec ^ "walk marks\nwalk wide-parities\n")).walk=["marks";"wide-parities"]);
+  check "loop-runs is a walk option" ((Runtime_spec.parse_spec (spec ^ "walk loop-runs\n")).walk=["loop-runs"]);
   refuses "a walk option twice" (fun () -> Runtime_spec.parse_spec (spec ^ "walk marks\nwalk marks\n"));
 
 

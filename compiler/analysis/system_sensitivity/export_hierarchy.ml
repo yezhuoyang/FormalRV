@@ -227,7 +227,7 @@ let hrs mode spec_path root report_path cert_path =
         let r=Layer_runtime.qppm ~cache ~lp ~services ~timed ~point ~arrays ~unknown_tables (Qppm_parse.parse_file program_text) in
         r,`Assoc (List.map (fun (k,v) -> k,`String (Z.to_string v)) r.counts)
     | Runtime_spec.Qec ->
-        let r=Layer_runtime.qec ~cache ~lp ~services ~timed ~point ~arrays ~unknown_tables
+        let r=Layer_runtime.qec ~cache ~loop_runs:(List.mem "loop-runs" spec.walk) ~lp ~services ~timed ~point ~arrays ~unknown_tables
           (Qec_text_input.parse program_text) in
         let requests=Option.value ~default:Z.zero (List.assoc_opt "magic_requests_ccz" r.counts) in
         let census=source_toffolis () in

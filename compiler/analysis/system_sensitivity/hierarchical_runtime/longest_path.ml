@@ -785,8 +785,17 @@ let run lp (plan:Layer_walk.execution_plan) =
   (* Memory: a shared plan is memoized from its second visit on, in a table of
      its own that restarts once it holds [shared_cap] entries; a loop's
      recurrence table restarts after [seen_cap] iterations without a
-     recurrence. None of this changes a result. *)
+     recurrence. All the shared tables together hold at most [shared_budget]
+     key and result entries (FORMALRV_HRS_SHARED_MEMO_INTS) and restart past
+     it: calls whose frontier is as wide as a lookup's (thousands of wires and
+     records) otherwise keep a few entries each for every call of the walk,
+     below [shared_cap], and grow without bound (Jacinto2026's PPM stage: 5,829
+     calls, 4.7e8 key entries after 1.7e5 units). None of this changes a
+     result. *)
   let shared_cap=32 and seen_cap=256 in
+  let shared_budget=match Sys.getenv_opt "FORMALRV_HRS_SHARED_MEMO_INTS" with
+    | Some v -> int_of_string v | None -> 100_000_000 in
+  let shared_size=ref 0 in
   let shared_memo=Hashtbl.create 256 and shared_visits=Hashtbl.create 4096 in
   let memo_of id = match Hashtbl.find_opt shared_memo id with
     | Some t -> t
@@ -866,7 +875,9 @@ let run lp (plan:Layer_walk.execution_plan) =
             let r=(exit,rel_w,rel_a,st.makespan-base,counts_since st before_counts) in
             st.makespan<-imax st.makespan before_make;
             if Ints_key.length memo >= shared_cap then Ints_key.reset memo;
-            Ints_key.add memo key r)
+            Ints_key.add memo key r;
+            shared_size:= !shared_size + Array.length key + Array.length exit + 2*Array.length recs;
+            if !shared_size > shared_budget then begin Hashtbl.reset shared_memo; shared_size:=0 end)
     | Plan_repeat (n,b) ->
         let wires,recs=contents b in
         let seen=Ints_key.create 16 in

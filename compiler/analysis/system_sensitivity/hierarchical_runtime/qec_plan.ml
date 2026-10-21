@@ -133,7 +133,7 @@ type plan = {
 
 (* [register key values] is called for each evaluated unit and returns the
    charges of that unit: its identifier and its Toffoli requests. *)
-let plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:string list) (qec:Qec_ast.qec_file)
+let plan ?(decompose=[]) ?(loop_runs=false) ~point ~arrays ~unknown_tables ~(timed:string list) (qec:Qec_ast.qec_file)
     ~(register:unit_key -> Source_events.slot list -> (string * (string * Source_events.slot) list * Qec_ast.prog) option -> Layer_walk.charge list) =
   let open Qec_ast in
   let gadgets=Hashtbl.create 64 in
@@ -222,10 +222,16 @@ let plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:string list) (qe
       | Seq (a,b) -> items (items acc a) b
       | Skip -> acc
       | p -> p::acc in
+    (* With [loop_runs] (`walk loop-runs`) a loop whose body makes no call joins
+       the run around it, as the PPM planner's runs include loops: a lookup leaf's
+       frame updates over the target register are then one unit, not one per bit.
+       The run's extraction walks the loop's trips itself, a trip count from an
+       unavailable table reserved at its largest value. *)
     let loose = function
       | Stmt _ -> true
-      | Guard (_,b) -> SS.is_empty (callees SS.empty b) && not (let rec loops = function
-          | ForRange _ -> true | Seq (a,b) -> loops a || loops b | Guard (_,b) -> loops b | _ -> false in loops b)
+      | ForRange (_,_,_,b) when loop_runs -> SS.is_empty (callees SS.empty b)
+      | Guard (_,b) -> SS.is_empty (callees SS.empty b) && (loop_runs || not (let rec loops = function
+          | ForRange _ -> true | Seq (a,b) -> loops a || loops b | Guard (_,b) -> loops b | _ -> false in loops b))
       | _ -> false in
     let segment run =
       let body=List.fold_left (fun a s -> if a=Skip then s else Seq (a,s)) Skip run in

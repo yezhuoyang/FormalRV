@@ -51,10 +51,12 @@ theorem qec_assumptions :
 
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the paper
 point, checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Zhou2025.<stage>.json`).
-The PPM stage has no established report (`Runtime/README.md`: no unit of its walk recurs under the
-checker's ordering of Pauli-frame writes), so its bound is not pinned. -/
-theorem bounds : progBound = 470445788000000 ∧ qecBound = 33542332885000000 := by
-  refine ⟨?_, ?_⟩ <;> norm_num [progBound, qecBound]
+The PPM stage is walked with `walk marks`: a unit's record marks join its wires as the reference of
+the lagging-wire rule, so its walk recurs; raising a wire only delays, so the bound is still the
+checked upper bound. -/
+theorem bounds : progBound = 470445788000000 ∧ qppmBound = 580605470433000000 ∧
+    qecBound = 33542332885000000 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The paper's estimate: 1.07·10⁶ lookup-additions × (0.17 + 0.28) s = 481,500 s
 (`main.tex:729-731`). -/
@@ -64,17 +66,19 @@ def paperNs : ℚ := 481500000000000
 mode (`Resource/Reports/HierarchicalRuntime/Zhou2025.system.json`). -/
 def systemNs : ℚ := 378129354174176400
 
-/-- The full program's longest path in days: 5.445 d, 2.3% below the paper's 5.57 d; the QEC
-program's: 388.2 d. -/
+/-- The full program's longest path in days: 5.445 d, 2.3% below the paper's 5.57 d; the PPM
+program's: 6,720 d; the QEC program's: 388.2 d. -/
 theorem days : progBound / (86400 * 10 ^ 9) = 117611447 / 21600000 ∧
+    qppmBound / (86400 * 10 ^ 9) = 64511718937 / 9600000 ∧
     qecBound / (86400 * 10 ^ 9) = 6708466577 / 17280000 := by
-  refine ⟨?_, ?_⟩ <;> norm_num [progBound, qecBound]
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
-/-- The table's gaps, each the ratio to the preceding established row, exactly. -/
+/-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
     progBound / paperNs = 117611447 / 120375000 ∧
-      qecBound / progBound = 33542332885 / 470445788 ∧
+      qppmBound / progBound = 580605470433 / 470445788 ∧
+      qecBound / qppmBound = 33542332885 / 580605470433 ∧
       systemNs / qecBound = 945323385435441 / 83855832212500 := by
-  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qecBound, paperNs, systemNs]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Zhou2025.HierarchicalRuntime

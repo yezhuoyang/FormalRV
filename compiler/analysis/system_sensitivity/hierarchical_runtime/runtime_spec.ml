@@ -29,7 +29,12 @@
                                    record write waits for it), which only adds dependencies.
                                    `free-table-indices` (read by --expected-attempts' count
                                    walk): an index into an unavailable table keys nothing,
-                                   since the table's value is unavailable at every index
+                                   since the table's value is unavailable at every index.
+                                   `loop-runs` (QEC stages): a loop whose body makes no call
+                                   joins its run of statements as one unit, as the PPM
+                                   planner's runs include loops; merged units keep every
+                                   dependency, and the lagging-wire rule applied at a unit's
+                                   entry only delays, so the result is a checked upper bound
 
    Its meaning (Lean: FormalRV.Resource.Runtime.longestPath) is that the
    longest path of the stage's dependency graph at the inputs, every primitive
@@ -270,7 +275,7 @@ let parse_spec text =
   let reserve = each "reserve" in
   if duplicate reserve then fail "a table is reserved twice";
   let walk = each "walk" in
-  List.iter (fun o -> if not (List.mem o [ "marks"; "wide-parities"; "free-table-indices" ]) then
+  List.iter (fun o -> if not (List.mem o [ "marks"; "wide-parities"; "free-table-indices"; "loop-runs" ]) then
     fail "unknown walk option %s" o) walk;
   if duplicate walk then fail "a walk option is given twice";
   let layer = match one "layer" with

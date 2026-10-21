@@ -46,7 +46,7 @@ decoding and the error model are assumptions.
 | Material | Scope |
 |---|---|
 | [Reports/RUNTIME_ATTRIBUTION.md](Reports/RUNTIME_ATTRIBUTION.md) | The listing's 4,376 days per gadget against the paper's 5.6 days, with two counterfactual compiles ([Inputs/Counterfactual_ready_magic](Inputs/Counterfactual_ready_magic/README.md), [Inputs/Counterfactual_ready_magic_fast_route](Inputs/Counterfactual_ready_magic_fast_route/README.md)) |
-| [Runtime/](Runtime/README.md) | The layer runtimes as longest paths (paper 5.57 d, program 5.445 d, PPM not established, QEC 388.2 d, System 4,376.5 d), their written assumptions and bounds (`HierarchicalRuntime.lean`), and the success probability row by row from the paper's CCZ budget (0.953) to the System deadline (0.0164) |
+| [Runtime/](Runtime/README.md) | The layer runtimes as longest paths (paper 5.57 d, program 5.445 d, PPM 6,720 d, QEC 388.2 d, System 4,376.5 d), their written assumptions and bounds (`HierarchicalRuntime.lean`), and the success probability row by row from the paper's CCZ budget (0.953) to the System deadline (0.0164) |
 | [Logical/ToffoliCount.lean](Logical/ToffoliCount.lean) | The parsed driver priced for every parameter point by GE2021's existing gadget lemmas, and its Toffoli field at Table II's point |
 | [Logical/PaperModel.lean](Logical/PaperModel.lean) | Rational arithmetic on the paper's stated values and Gidney–Ekerå's formulas |
 | `compiler/analysis/system_sensitivity/{zhou_model,export_zhou,zhou_cases}.ml` | OCaml replay of the stated arithmetic; the exporter writes [Reports/AuthorModel.json](Reports/AuthorModel.json), the test pins its numbers |

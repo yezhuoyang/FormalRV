@@ -217,9 +217,14 @@ names the unit:
   Frame updates commute, so two writes need no order, only a read after them. Where every unit of a
   long run writes the frame of every register wire (GE2021's masked constant preparation and adder
   pieces at Zhou2025's 22 runway pieces), the frame marks run ahead of the wires by a distance that
-  grows each unit: no unit key recurs, and Zhou2025's PPM walk (8.2·10⁶ units) reuses none. A row
-  computed under this model would also include a serial chain of frame writes that the program does
-  not have.
+  grows each unit: no unit key recurs, and Zhou2025's PPM walk (8.2·10⁶ units) reuses none without
+  `walk marks`; with it the keys recur (Zhou2025's PPM row: 3,461 s, 12 GB). A row computed under
+  this model still includes the order of frame writes, which commuting updates do not need.
+- **Per-cell frame loops at the QEC layer.** A QEC lookup leaf writes its table entry by one fused
+  merge and then updates the frame of each target wire in a loop; without `walk loop-runs` each trip
+  is a unit (Jacinto2026: about 2·10⁶ units per lookup–add–unlookup step, 1.4·10¹² in all). With it
+  the loop joins its run: Jacinto2026's one-window point gives the same longest path with 420 times
+  fewer units.
 - **Memory of large PPM walks.** Jacinto2026's PPM plan has 2.06·10⁹ unit applications; its walk
   reuses units but its heap grows about 70 KB a unit (18.8 GB at 2.8·10⁵), so it does not fit 24 GB.
 - Fixed on 2026-10-21: the QEC planner now keys a `ppmrot` by its axis, T count and rounds (a
