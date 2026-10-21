@@ -79,10 +79,15 @@ type record_id =
   | Run of string * int * int * int         (* records [lo, hi) of register r of such a frame, as one *)
   | Band_read of string * int * int * int   (* gadget, register, lo, hi *)
   | Band_write of string * int * int * int
+  (* every program record at once (`walk wide-parities`): its write mark is the
+     latest write of any program record, and every program record's write
+     waits for its accesses *)
+  | Program_all
 
 type record_key =
   | K_program of int | K_wire of int | K_frame of int * int | K_run of int * int * int * int
   | K_band_read of int * int * int * int | K_band_write of int * int * int * int
+  | K_program_all
 
 (* Record kinds: marks per identity, band read, band write, run, and a record
    that orders nothing (one no unit writes; a band no band of the other
@@ -191,12 +196,19 @@ type t = {
   mutable memo_hits : int;
   mutable shared_hits : int;
   mutable checked : int;
+  (* `walk marks` (opt-in per runtime spec): a unit's record marks join its
+     wires as the reference of the lagging-wire rule, so that a stage whose
+     record chains run ahead of its wires (a frame-limited one) recurs. Off,
+     the walk is the one before the option. *)
+  mutable marks_key : bool;
+  (* the identity of Program_all once a unit names it, else -1 *)
+  mutable program_all : int;
 }
 
 let create mode = { forms=Hashtbl.create 64; instances=Hashtbl.create 1024; digests=Hashtbl.create 64;
   d_max=0; translations=Hashtbl.create 1024; memo=Form_key.create 4096; certificates=Hashtbl.create 4096;
   record_index=Hashtbl.create 4096; record_key=[||]; record_scope=[||]; record_kind=[||]; scopes=Hashtbl.create 16; mode;
-  applied=0; memo_hits=0; shared_hits=0; checked=0 }
+  applied=0; memo_hits=0; shared_hits=0; checked=0; marks_key=false; program_all= -1 }
 
 let intern_key lp key scope kind =
   match Hashtbl.find_opt lp.record_index key with
@@ -224,13 +236,19 @@ let intern lp r =
   | Run (gadget,reg,lo,hi) -> range (fun (s,r,l,h) -> K_run (s,r,l,h)) gadget reg lo hi k_run
   | Band_read (gadget,reg,lo,hi) -> range (fun (s,r,l,h) -> K_band_read (s,r,l,h)) gadget reg lo hi k_band_read
   | Band_write (gadget,reg,lo,hi) -> range (fun (s,r,l,h) -> K_band_write (s,r,l,h)) gadget reg lo hi k_band_write
+  | Program_all -> let i=intern_key lp K_program_all (-1) k_marks in lp.program_all<-i; i
 
 (* The marks of a record: those of its frame's current call, 0 for an earlier call. *)
 let epoch st s = if s < Array.length st.epochs then st.epochs.(s) else 0
 let live lp st id =
   id < Array.length st.wmark && (let s=lp.record_scope.(id) in s < 0 || st.epoch_of.(id)=epoch st s)
 let wmark_of lp st id = if live lp st id then st.wmark.(id) else 0
-let amark_of lp st id = if live lp st id then st.amark.(id) else 0
+let own_amark lp st id = if live lp st id then st.amark.(id) else 0
+(* A program record's write also waits for every access of Program_all. *)
+let amark_of lp st id =
+  let a=own_amark lp st id in
+  if lp.program_all < 0 then a else
+  match lp.record_key.(id) with K_program _ -> imax a (own_amark lp st lp.program_all) | _ -> a
 
 (* Raise a record's marks to at least [w] (write) and [a] (access). *)
 let raise_marks lp st id w a =
@@ -303,7 +321,11 @@ let marks_of lp st id =
    records, a record its own marks; a band read leaves nothing. *)
 let record_finish lp st id w a =
   match lp.record_kind.(id) with
-  | 0 -> raise_marks lp st id w a
+  | 0 ->
+      raise_marks lp st id w a;
+      (* a program record's write is a write of Program_all *)
+      if lp.program_all >= 0 && w<>min_int then
+        (match lp.record_key.(id) with K_program _ -> raise_marks lp st lp.program_all w 0 | _ -> ())
   | 2 -> if w<>min_int then range_raise lp st id w w
   | 3 -> range_raise lp st id w a
   | _ -> ()
@@ -490,11 +512,24 @@ let apply lp (st : state) iid =
      Their chains then finish by that entry and bind no event on the other
      wires; a later start only delays. A window's idle zone register thus joins
      its unit's relative frontier. *)
+  (* The marks the unit's named records and runs see, filled in place. *)
+  let nn=Array.length inst.records and ng=Array.length inst.runs in
+  let ow=Array.make nn 0 and oa=Array.make nn 0 and gw=Array.make ng 0 and ga=Array.make ng 0 in
+  let read ws xs i id = match lp.record_kind.(id) with
+    | 0 -> if live lp st id then (ws.(i)<-st.wmark.(id); xs.(i)<-amark_of lp st id)
+    | 1 -> let key,lo,hi=range_of lp id in let w,_=range_max (range_map st key) lo hi in ws.(i)<-w; xs.(i)<-w
+    | 3 -> let key,lo,hi=range_of lp id in let w,x=range_max (range_map st key) lo hi in ws.(i)<-w; xs.(i)<-x
+    | _ -> () in
+  Array.iteri (read ow oa) inst.records;
+  Array.iteri (read gw ga) inst.runs;
+  (* With `walk marks` the record marks are reference points too: a wire below
+     a gap wider than a under a mark is raised as under a wire. *)
   let entry=
     let entry=Array.map (ready st) inst.wires in
-    let lo=Array.fold_left imin max_int entry and hi=Array.fold_left imax min_int entry in
-    if Array.length entry < 2 || hi-lo <= a then entry else
-    let sorted=Array.copy entry in
+    let refs=if lp.marks_key && Array.length entry > 0 then Array.concat [entry;ow;oa;gw;ga] else entry in
+    let lo=Array.fold_left imin max_int refs and hi=Array.fold_left imax min_int refs in
+    if Array.length refs < 2 || hi-lo <= a then entry else
+    let sorted=Array.copy refs in
     Array.sort Int.compare sorted;
     let cut=ref (-1) in
     for i=Array.length sorted-1 downto 1 do
@@ -503,16 +538,6 @@ let apply lp (st : state) iid =
     if !cut < 0 then entry else
       let floor=sorted.(!cut)-a in
       Array.map (fun t -> imax t floor) entry in
-  (* The marks the unit's named records and runs see, filled in place. *)
-  let nn=Array.length inst.records and ng=Array.length inst.runs in
-  let ow=Array.make nn 0 and oa=Array.make nn 0 and gw=Array.make ng 0 and ga=Array.make ng 0 in
-  let read ws xs i id = match lp.record_kind.(id) with
-    | 0 -> if live lp st id then (ws.(i)<-st.wmark.(id); xs.(i)<-st.amark.(id))
-    | 1 -> let key,lo,hi=range_of lp id in let w,_=range_max (range_map st key) lo hi in ws.(i)<-w; xs.(i)<-w
-    | 3 -> let key,lo,hi=range_of lp id in let w,x=range_max (range_map st key) lo hi in ws.(i)<-w; xs.(i)<-x
-    | _ -> () in
-  Array.iteri (read ow oa) inst.records;
-  Array.iteri (read gw ga) inst.runs;
   let base=Array.fold_left imin max_int entry in
   (* A unit on no program wire is placed by its records' latest access. *)
   let base=if base<>max_int then base else Array.fold_left imax (Array.fold_left imax 0 oa) ga in
@@ -601,6 +626,11 @@ let drop_inert lp =
           Array.iter (fun (e:Source_events.event) -> Array.iter (fun x -> w.(x)<-true) e.writes) f.events;
           Hashtbl.add form_writes i.form w; w in
     Array.iteri (fun k id -> if w.(f.named.(k)) then written.(id)<-true) i.records) lp.instances;
+  (* Program_all is written by every program record's write *)
+  if lp.program_all >= 0 then
+    Hashtbl.iter (fun key id -> match key with
+      | K_program _ when written.(id) -> written.(lp.program_all)<-true
+      | _ -> ()) lp.record_index;
   let unwritten=ref 0 in
   Hashtbl.iter (fun _ id ->
     let k=lp.record_kind.(id) in
@@ -769,6 +799,9 @@ let run lp (plan:Layer_walk.execution_plan) =
   let lag=4*lp.d_max+1 in
   let key_of wires recs =
     let top=Array.fold_left (fun m w -> imax m (ready st w)) min_int wires in
+    (* `walk marks`: the latest mark of the body's records counts as its latest tick *)
+    let top=if not lp.marks_key || top=min_int then top else
+      Array.fold_left (fun m id -> let w,x=marks_of lp st id in imax m (imax w x)) top recs in
     if top > min_int then
       Array.iter (fun w -> if ready st w < top-lag then set_ready st w (top-lag)) wires;
     let base=Array.fold_left (fun m w -> imin m (ready st w)) max_int wires in
@@ -893,7 +926,8 @@ let restore lp s =
   Hashtbl.iter (Hashtbl.replace lp.translations) s.s_translations;
   Hashtbl.iter (Hashtbl.replace lp.record_index) s.s_record_index;
   Hashtbl.iter (Hashtbl.replace lp.scopes) s.s_scopes;
-  lp.record_key<-s.s_record_key; lp.record_scope<-s.s_record_scope; lp.record_kind<-s.s_record_kind
+  lp.record_key<-s.s_record_key; lp.record_scope<-s.s_record_scope; lp.record_kind<-s.s_record_kind;
+  lp.program_all<-Option.value ~default:(-1) (Hashtbl.find_opt lp.record_index K_program_all)
 
 (* A checker over the same forms and instances (the same plan), with its own
    memo and no certificates until they are loaded. *)

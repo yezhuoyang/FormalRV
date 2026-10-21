@@ -146,6 +146,7 @@ let hrs mode spec_path root report_path cert_path =
     | "generate" | "both" -> Longest_path.create `Generate
     | "check" -> let lp=Longest_path.create `Check in Longest_path.load lp cert_path; lp
     | m -> refuse ("unknown --hrs mode "^m) in
+  lp.marks_key <- List.mem "marks" spec.walk;
   let started=Sys.time () in
   let program_text,program_md5=match spec.layer with
     | Runtime_spec.Prog -> let t=Progc.load_prog (Filename.concat root spec.program) in t,lf_md5 t
@@ -195,6 +196,7 @@ let hrs mode spec_path root report_path cert_path =
        "overrides",`Assoc (List.map (fun (k,v) -> k,`Int v) overrides);
        "unavailable_large_scalars_or_bounded_tables",strings unknown_tables];
      "written_specification",`Assoc["bound",Gap_attribution.quantity spec.bound_ns;
+       "walk",strings spec.walk;
        "meaning",text "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."];
      "services",`Assoc["label",text services.label;"tick",Gap_attribution.quantity services.tick_ns;
        "services",`List (List.map (fun (x:Runtime_spec.service) -> `Assoc["name",text x.sname;
@@ -208,7 +210,7 @@ let hrs mode spec_path root report_path cert_path =
     [producing_executable_md5 ();layer_name;program_md5;Digest.to_hex (Digest.string services_text);
      Digest.to_hex (Digest.string (Artifact_io.read_file (Filename.concat root spec.inputs)));
      String.concat "," (List.map (fun (k,v) -> k^"="^string_of_int v) point);
-     String.concat "," unknown_tables]))) in
+     String.concat "," unknown_tables;String.concat "," spec.walk]))) in
   let compute () = match spec.layer with
     | Runtime_spec.Prog ->
         let macros=List.map (fun (m,service) -> match service with
