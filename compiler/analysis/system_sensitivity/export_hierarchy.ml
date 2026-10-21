@@ -100,14 +100,15 @@ let uncommitted_sources root paths =
   (try Sys.remove out with _ -> ());
   names
 
+(* The commit the root is at, by git itself: a worktree's .git is a file and a
+   branch's ref may be packed, neither of which a read of .git/HEAD follows. *)
 let git_head root =
-  let read p = try Some (String.trim (Artifact_io.read_file (Filename.concat root p))) with _ -> None in
-  match read ".git/HEAD" with
-  | Some h when String.starts_with ~prefix:"ref: " h ->
-      let r=String.sub h 5 (String.length h-5) in
-      (match read (".git/"^r) with Some c -> c | None -> "unresolved "^r)
-  | Some c -> c
-  | None -> "unknown"
+  let out=Filename.temp_file "formalrv-head" ".txt" in
+  let code=Sys.command (Printf.sprintf "git -C %s rev-parse HEAD > %s 2> %s" (Filename.quote root)
+    (Filename.quote out) Filename.null) in
+  let head=if code<>0 then "unknown" else String.trim (Artifact_io.read_file out) in
+  (try Sys.remove out with _ -> ());
+  head
 
 (* A stage's paper: its spec's `paper`, else the Audit folder of its program. *)
 let paper_of (spec : Runtime_spec.spec) = match spec.paper with
