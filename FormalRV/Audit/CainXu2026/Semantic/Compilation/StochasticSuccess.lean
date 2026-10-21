@@ -27,7 +27,7 @@ realisation because the artifact passes the located checker: `artifact_checked`,
 The shot count is proved here, at the `.qppm` layer: the layers below are assumed to realise its
 rates and supply only the time of an attempt.  At the paper's published rates, over the `.qppm`'s
 own locations and its idle locations for the full program's longest path, `cx_budget` bounds the
-budget by `1,580.2`: a recovery probability of about `10⁻⁶⁸⁶`.
+budget by `1,456.1`: a recovery probability of about `10⁻⁶³²`.
 -/
 
 set_option autoImplicit false

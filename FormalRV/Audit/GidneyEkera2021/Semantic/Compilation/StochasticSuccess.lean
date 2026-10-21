@@ -32,7 +32,7 @@ realisation because the artifact passes the located checker: `artifact_checked`,
 The shot count is proved here, at the `.qppm` layer: the layers below are assumed to realise its
 rates and supply only the time of an attempt.  At the paper's published rates, over the `.qppm`'s
 own locations and its idle locations for the System row's time, `ge_budget` and `ge_value` give
-recovery a probability of at least `3.91·10⁻⁶` per run.
+recovery a probability of at least `5.57·10⁻⁶` per run.
 -/
 
 set_option autoImplicit false
