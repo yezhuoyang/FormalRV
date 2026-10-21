@@ -113,7 +113,7 @@ Each is the recipe of [Validation](Validation.md#system-listing-and-vm-verdict) 
 |---|---:|---:|---|
 | Listing of record | 37.21 d (VM) | 6.368 s | |
 | `reset-read` fusion of the readout (the listing before the certified stage) | 32.67 d (VM) | 5.591 s | ours: R1 on the certified stage (J9) |
-| `|CCZ>` and `|T>` states ready within a round: factory and request latency 1 µs ([Inputs/Counterfactual_ready_magic](../Inputs/Counterfactual_ready_magic/README.md)) | 33.76 d (see that README for the VM's verdict) | 5.783 s | the paper's assumption that states are produced ahead |
+| `|CCZ>` and `|T>` states ready within a round: factory and request latency 1 µs ([Inputs/Counterfactual_ready_magic](../Inputs/Counterfactual_ready_magic/README.md)) | 33.76 d (VM) | 5.783 s | the paper's assumption that states are produced ahead |
 
 With states ready, the adder falls by 230 ms per step (112 µs per bit, the factory wait), the lookup
 by 111 ms and the unlookup by 244 ms (`jcMeasureX`'s per-wire `|Y+>` wait). The two factories'
