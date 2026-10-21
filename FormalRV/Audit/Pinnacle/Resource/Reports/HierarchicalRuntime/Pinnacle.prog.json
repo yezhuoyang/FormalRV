@@ -1,0 +1,224 @@
+{
+  "generation": {
+    "cpu_seconds": 234.047,
+    "certificate_md5": "bdfa8fd25c3d06c7220b65987a775ec5",
+    "runtime": {
+      "exact_ns": "1189510062156000/7",
+      "seconds": 169930.00887942858,
+      "hours": 47.20278024428571,
+      "days": 1.9667825101785714
+    },
+    "engine": {
+      "unit_forms": 54,
+      "unit_instances": 670,
+      "unit_applications_computed": 11070,
+      "memo_hits": 11158,
+      "certificates_checked": 0,
+      "certificates": 65,
+      "longest_unit_alone_ticks": 11848665,
+      "unit_gadgets": [
+        "accYSwapG", "cxCascade", "gGradientPrep", "gLoop2", "gQftMeasure",
+        "gUnloop2", "gidneyAddNoCarry", "gidneyCompare",
+        "gidneyModAddBackRec", "gidneyModAddSub", "mxDescending",
+        "mzDescending", "pnVentApply", "powerProduct", "powerProductRelease",
+        "pplCompactLookup", "prepConst", "prepMaskedP"
+      ],
+      "decomposed": [],
+      "unresolved_branches": 148
+    }
+  },
+  "detail": {
+    "longest_path_ticks": 462587246394,
+    "coverage": {
+      "toffolis_scheduled": "1866410344",
+      "toffolis_in_source_census": "1866410344"
+    },
+    "engine": {
+      "unit_forms": 54,
+      "unit_instances": 670,
+      "unit_applications_computed": 11070,
+      "memo_hits": 11158,
+      "certificates_checked": 65,
+      "certificates": 65,
+      "longest_unit_alone_ticks": 11848665,
+      "walk_cpu_seconds": 0.796999999999997
+    }
+  },
+  "cpu_seconds": 235.20299999999997,
+  "certificate": {
+    "file": "C:/Users/yezhu/AppData/Local/Temp/claude/c--Users-yezhu-Documents-FormalRV/fef33959-6d73-4d71-8e6e-232690087584/scratchpad/hrs/Pinnacle.prog.cert",
+    "md5": "bdfa8fd25c3d06c7220b65987a775ec5",
+    "unit_schedules": 65,
+    "checked": 65
+  },
+  "mode": "check",
+  "theorems": [
+    "FormalRV.Resource.Runtime.longestPath_le_makespan",
+    "FormalRV.Resource.Runtime.longestPath_attained",
+    "FormalRV.Resource.Runtime.asap_le_start",
+    "FormalRV.Resource.Runtime.depsOK_append_frontier",
+    "FormalRV.Resource.Runtime.depsOK_shift",
+    "FormalRV.Resource.Runtime.valid_of_rename",
+    "FormalRV.Resource.Runtime.iter_skip",
+    "FormalRV.Resource.Runtime.satisfies_runtime"
+  ],
+  "services": {
+    "label": "Pinnacle.prog",
+    "tick": {
+      "exact_ns": "18000/49",
+      "seconds": 3.673469387755102e-007,
+      "hours": 1.0204081632653062e-010,
+      "days": 4.251700680272109e-012
+    },
+    "services": [
+      {
+        "name": "jones_toffoli",
+        "duration": {
+          "exact_ns": "4482000/49",
+          "seconds": 9.146938775510204e-005,
+          "hours": 2.5408163265306122e-008,
+          "days": 1.058673469387755e-009
+        }
+      }
+    ],
+    "finite_limits": "none at this layer: concurrency caps, factories and batches are System assumptions",
+    "assumptions": [
+      {
+        "name": "toffoli",
+        "source": "Library/2602.11457/source/main.tex:225,315,465,581,934",
+        "text": "Each Toffoli is four T injections and one logical measurement (Jones): 4/(1 - p_r) + 1 logical cycles with the reject rate p_r = 2% of the p = 10^-4 magic engine, 249/49 cycles of d_t = d + 2 = 18 code cycles of 1 us (GB [[254,14,16]]), 4,482,000/49 ns."
+      },
+      {
+        "name": "free_operations",
+        "source": "Library/2602.11457/source/main.tex:934",
+        "text": "The measurement-based uncompute of an AND (one logical measurement), measurements, Cliffords, guards and rotations take zero time at this layer; they are priced at the PPM layer. Dependencies through them are kept."
+      },
+      {
+        "name": "serial_units",
+        "source": "Library/2602.11457/source/main.tex:315",
+        "text": "A processing unit performs one Pauli product measurement per logical cycle; the number of units (rho) and the serial order within a unit are System assumptions. This layer's value is the longest path."
+      },
+      {
+        "name": "unavailable_tables",
+        "source": "OURS",
+        "text": "Lookup tables and large scalars are not instantiated: table-dependent writes and branches take both alternatives, so the bound holds for every table value."
+      }
+    ]
+  },
+  "inputs": {
+    "scalars": {
+      "pnT4": 53248,
+      "pnT3Initial": 53184,
+      "pnT3Subtract": 46912,
+      "pnT3Inverse": 40640,
+      "pnT3Forward": 37504,
+      "pnRecords": 62533944063,
+      "pnRead": 62533878560,
+      "pnTail": 62531553280,
+      "pnU2": 1960192,
+      "pnU3": 1535616,
+      "pnL4": 1519744,
+      "pnL3": 1289600,
+      "pnL2": 1162624,
+      "pnPrime": 2087168,
+      "pnStep": 3968,
+      "pnTop": 2194,
+      "pnAcc": 2048,
+      "pnD": 2077,
+      "pnR": 2109,
+      "pnB": 2161,
+      "pnA": 2129,
+      "shT": 2019,
+      "offL1": 0,
+      "primeStride": 53504,
+      "gradBits": 32,
+      "maskBits": 24,
+      "trunc": 418570653,
+      "W4": 4,
+      "w4": 5,
+      "W3b": 7,
+      "W3a": 7,
+      "w3": 3,
+      "W1": 293,
+      "w1": 7,
+      "f": 29,
+      "ell": 20,
+      "D": 32,
+      "my": 512,
+      "mx": 1536,
+      "m": 2048,
+      "P": 29960
+    },
+    "overrides": {},
+    "unavailable_large_scalars_or_bounded_tables": [
+      "modN", "Pmod", "Pm1", "T"
+    ]
+  },
+  "options": "none: the stage is read as installed; no compiler option applies at this layer",
+  "program_md5": "7ca45d1a275650ffc9d0f81c770528ca",
+  "artifacts": [
+    {
+      "path": "FormalRV/Audit/Pinnacle/Pinnacle.prog",
+      "joined_bytes_md5": "f535c6decfed7634ea7f670553c31519"
+    },
+    {
+      "path": "FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs",
+      "joined_bytes_md5": "2cd60a667f1f100dee2d49a2bb226369"
+    },
+    {
+      "path": "FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle.prog.runtime",
+      "joined_bytes_md5": "4c1384a72cfdf10aa1fb85d11c07e995"
+    },
+    {
+      "path": "FormalRV/Audit/Pinnacle/Resource/Runtime\\Pinnacle.prog.services",
+      "joined_bytes_md5": "9fe1e5b1ef9c6c8890127933d8b88441"
+    }
+  ],
+  "producing_executable_md5": "4bf8889e03844855b9e00b6e21db6f2d",
+  "uncommitted_sources": [],
+  "source_revision": "unknown",
+  "label": "Pinnacle.prog",
+  "layer": "prog",
+  "paper": "pinnacle",
+  "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+  "schema": "formalrv-hierarchical-runtime-v1",
+  "status": "ESTABLISHED",
+  "result": {
+    "runtime": {
+      "exact_ns": "1189510062156000/7",
+      "seconds": 169930.00887942858,
+      "hours": 47.20278024428571,
+      "days": 1.9667825101785714
+    },
+    "within_written_bound": true,
+    "slack": {
+      "exact_ns": "3/7",
+      "seconds": 4.285714285714286e-010,
+      "hours": 1.1904761904761904e-013,
+      "days": 4.96031746031746e-015
+    },
+    "local_wire_lifetime": {
+      "exact_ns": "0",
+      "seconds": 0.0,
+      "hours": 0.0,
+      "days": 0.0
+    }
+  },
+  "written_specification": {
+    "bound": {
+      "exact_ns": "169930008879429",
+      "seconds": 169930.008879429,
+      "hours": 47.20278024428583,
+      "days": 1.9667825101785763
+    },
+    "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
+  },
+  "failures": [],
+  "settled": {
+    "check_report_md5": "a37776fc43617667a5bd47a99b9d59e2",
+    "spec_md5": "bf6f1f60f467474b79531a9b0eeb53ea",
+    "source_revision": "unknown",
+    "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
+  }
+}

@@ -1,4 +1,4 @@
 gadget geFoldRunways(bits, gSep, pieceLen, R, outBase):
   for 0 <= p < (bits+gSep-1)/gSep-1:
-    geFoldOne(pieceLen-gSep, R+gSep+p·pieceLen, R+p·pieceLen+pieceLen, R+p+pieceLen·((bits+gSep-1)/gSep), outBase) @ id()
+    geFoldOne(pieceLen-gSep, R+p·pieceLen+gSep, R+(p+1)·pieceLen, R+((bits+gSep-1)/gSep)·pieceLen+p, outBase) @ id()
 

@@ -6,7 +6,10 @@ spec geFoldRunways:
   assumes   {{ Σ z < 2^dim . α(z)
   * |setReg(setReg(z, R + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
   outBase, pieceLen - gSep + 2, 0)⟩_q[0, dim) }}
-  ensures {{ Σ z < 2^dim . α(z) * |rwFolded(bits, gSep, pieceLen, R, setReg(setReg(z, R + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0), outBase, pieceLen - gSep + 2, 0))⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_geFoldRunways(bits, gSep, pieceLen, R, outBase) + pT * NT_geFoldRunways(bits, gSep, pieceLen, R, outBase) + pI * N_I)
+  ensures   {{ Σ z < 2^dim . α(z)
+  * |rwFolded(bits, gSep, pieceLen, R,
+  setReg(setReg(z, R + pieceCount(bits, gSep)*pieceLen, pieceCount(bits, gSep), 0),
+  outBase, pieceLen - gSep + 2, 0))⟩_q[0, dim) }}
   outcomes  none
-  resource   { meas: 212·((pieceLen-gSep)·((bits+gSep-1)/gSep-1))+236·((bits+gSep-1)/gSep-1), frame: 216·((pieceLen-gSep)·((bits+gSep-1)/gSep-1))+248·((bits+gSep-1)/gSep-1), magicT: 28·((pieceLen-gSep)·((bits+gSep-1)/gSep-1))+28·((bits+gSep-1)/gSep-1), synthEps: 0 }
+  resource   { meas: ((bits+gSep-1)/gSep-1)·(18+((pieceLen-gSep)·6+((pieceLen-gSep+1)·208+(pieceLen-gSep+1)·216+((pieceLen-gSep)·6+18)))), frame: ((bits+gSep-1)/gSep-1)·(24+((pieceLen-gSep)·8+((pieceLen-gSep+1)·252+(pieceLen-gSep+1)·258+((pieceLen-gSep)·8+24)))), magicT: ((bits+gSep-1)/gSep-1)·((pieceLen-gSep+1)·8+(pieceLen-gSep+1)·8), synthEps: 0 }
 

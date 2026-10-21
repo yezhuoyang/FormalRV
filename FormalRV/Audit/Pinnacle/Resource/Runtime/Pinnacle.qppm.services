@@ -1,0 +1,18 @@
+services Pinnacle.qppm
+tick 2000/49 ns
+service joint_pauli_product_measurement 18000 ns
+service single_qubit_measurement 18000 ns
+service measured_outcome_reaction 10000 ns
+service ccz_state_preparation 900000/49 ns
+service t_state_preparation 900000/49 ns
+service y_state_preparation 0 ns
+service rotation_t_step 18000 ns
+assumption joint_ppm source Library/2602.11457/source/main.tex:225,315,465 text A processing unit performs one Pauli product measurement per logical cycle of d_t = d + 2 = 18 code cycles of 1 us (GB [[254,14,16]]): 18 us.
+assumption single_measurement source Library/2602.11457/source/main.tex:315,934 text A logical measurement takes one logical cycle (18 us); the measurement of a Jones Toffoli and an AND's measurement-based uncompute are one each.
+assumption reaction source Library/2602.11457/source/main.tex:230 text A measured outcome is usable a reaction time t_r = 10 t_c = 10 us after its measurement.
+assumption t_states source Library/2602.11457/source/main.tex:265-268,581 text The magic engine produces one |T> state per logical cycle, rejected with probability p_r = 2% at p = 10^-4: an accepted state takes 18 us / (1 - p_r) = 900,000/49 ns in expectation. Engines are not limited in number at this layer.
+assumption ccz_states source Library/2602.11457/source/main.tex:934 text There are no CCZ states: each Toffoli takes four T states (Jones); the CCZ service is set equal to the T service and is not used by the stage.
+assumption rotation_steps source Library/2602.11457/source/main.tex:215-216,261 text A synthesized rotation with k T states takes k injections, one logical cycle each; their Clifford corrections are absorbed in the frame.
+assumption y_states source OURS text A |Y+> preparation takes zero time; the measurements that consume it are timed.
+assumption frames source OURS text Pauli-frame updates and record parities are classical and take zero time.
+assumption system_limits source Library/2602.11457/source/main.tex:315 text One measurement per logical cycle per processing unit, the number of units rho and the engines per unit are System assumptions; this layer's value is the longest path.

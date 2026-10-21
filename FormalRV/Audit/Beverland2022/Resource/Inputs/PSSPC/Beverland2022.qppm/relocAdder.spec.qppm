@@ -1,9 +1,0 @@
-spec relocAdder:
-  ∀α .
-  requires 0 < n ∧ accBase + n ≤ addBase ∧ addBase + n + 1 ≤ dim
-  assumes {{ Σ z < 2^dim . α(z) * |setReg(z, addBase + n, 1, 0)⟩_q[0, dim) }}
-  ensures {{ Σ z < 2^dim . α(z)
-  * |addWord(n, accBase, addBase, setReg(z, addBase + n, 1, 0))⟩_q[0, dim) }}
-  outcomes none
-  resource   { meas: n·208+n·216, frame: n·252+n·258, magicT: n·8+n·8, synthEps: 0 }
-

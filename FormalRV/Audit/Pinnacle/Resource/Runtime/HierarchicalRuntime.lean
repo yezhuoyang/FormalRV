@@ -1,0 +1,67 @@
+import FormalRV.Resource.Runtime.WrittenSpec
+
+/-!
+# Pinnacle: the written runtime specifications of the hierarchy
+
+Each stage's assumptions (`Resource/Runtime/Pinnacle.<stage>.services`: a tick and the duration of
+every primitive of the layer, nothing else) and written bound (`Pinnacle.<stage>.runtime`) are read
+as Lean terms. The bound's meaning is `FormalRV.Resource.Runtime.longestPath`: the longest path of
+the stage's dependency graph at the assumed point, every primitive priced by the services, is at
+most the bound. Whether the complete stage satisfies it is checked by the checker of record on a
+certificate of the exact stage (`export_hierarchy --hrs check`, report in
+`Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions and the
+exact arithmetic of the rows that are established.
+
+Only the program row is established; the PPM and QEC rows have no report yet and there is no
+System stage (README).
+-/
+
+set_option autoImplicit false
+
+namespace FormalRV.Audit.Pinnacle.HierarchicalRuntime
+
+open FormalRV.Resource.Runtime
+
+runtime_services progServices from "FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle.prog.services"
+runtime_bound progBound from "FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle.prog.runtime"
+runtime_services qppmServices from "FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle.qppm.services"
+runtime_services qecServices from "FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle.qec.services"
+
+/-- Full QParam program: 18/49-us ticks; a Jones Toffoli takes 4/(1 - 0.02) + 1 logical cycles of
+18 us (four T injections at the magic engine's reject rate and one measurement); every other
+operation takes zero time. No limits. -/
+theorem prog_assumptions :
+    progServices.tickNs = 18000 / 49 ∧ progServices.services.map Service.ticks = [0, 249] ∧
+      progServices.services.all (·.cap = none) ∧ progServices.factory = none :=
+  ⟨by norm_num [progServices], rfl, rfl, rfl⟩
+
+/-- PPM program: a joint or single measurement and a rotation's T step take one 18-us logical
+cycle, a reaction 10 us, a CCZ or T preparation 18/0.98 us, a Y preparation zero. No limits. -/
+theorem qppm_assumptions :
+    qppmServices.tickNs = 2000 / 49 ∧
+      qppmServices.services.map Service.ticks = [0, 441, 441, 245, 450, 450, 0, 441] ∧
+      qppmServices.services.all (·.cap = none) ∧ qppmServices.factory = none :=
+  ⟨by norm_num [qppmServices], rfl, rfl, rfl⟩
+
+/-- QEC program: a syndrome or readout round 1 us, a decode 10 us, a T state 18 us after its
+production starts. No limits. -/
+theorem qec_assumptions :
+    qecServices.tickNs = 1000 ∧ qecServices.services.map Service.ticks = [0, 1, 1, 10, 18] ∧
+      qecServices.services.all (·.cap = none) ∧ qecServices.factory = none :=
+  ⟨by norm_num [qecServices], rfl, rfl, rfl⟩
+
+/-- The written bound of the established row, exactly (ns): the full program's longest path at the
+assumed point, the ceiling of 1,189,510,062,156,000/7 ns, checked by the checker of record
+(`Resource/Reports/HierarchicalRuntime/Pinnacle.prog.json`), 1,866,410,344 Toffolis covered. -/
+theorem bounds : progBound = 169930008879429 := by
+  norm_num [progBound]
+
+/-- The paper's runtime per shot, its formula at our assumed point (the paper prints none there):
+t = 18 us × (2/(3·0.98) + 1/3) × 10,670,673,360 logical cycles (`Pinnacle.success`). -/
+def paperNs : ℚ := 9539581983840000 / 49
+
+/-- The program row against the paper's formula, exactly: 47.20 h against 54.08 h. -/
+theorem gaps : progBound / paperNs = 2775523478364007 / 3179860661280000 := by
+  norm_num [progBound, paperNs]
+
+end FormalRV.Audit.Pinnacle.HierarchicalRuntime

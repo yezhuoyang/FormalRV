@@ -1,5 +1,0 @@
-gadget cPrepConst(addBase, cst, n):
-  for 0 <= i < n:
-    if (cst >> i) % 2 = 1:
-      frame X q[addBase+i]
-

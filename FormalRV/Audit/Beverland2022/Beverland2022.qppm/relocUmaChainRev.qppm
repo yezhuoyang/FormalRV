@@ -1,7 +1,7 @@
 gadget relocUmaChainRev(n, accBase, addBase):
   for 0 <= k < n:
-    if n-(k+1) = 0:
+    if n-1-k = 0:
       cuccaroUMA(addBase+n, accBase, addBase) @ id()
     else:
-      cuccaroUMA(addBase+n-(k+2), accBase+n-(k+1), addBase+n-(k+1)) @ id()
+      cuccaroUMA(addBase+n-2-k, accBase+n-1-k, addBase+n-1-k) @ id()
 

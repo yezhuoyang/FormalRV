@@ -1,0 +1,11 @@
+services Pinnacle.qec
+tick 1000 ns
+service syndrome_round 1000 ns
+service readout_round 1000 ns
+service decode_reaction 10000 ns
+service magic_state_production 18000 ns
+assumption rounds source Library/2602.11457/source/main.tex:39,224-225,465 text One GB-code syndrome round (code cycle) takes t_c = 1 us; a logical cycle is d_t = d + 2 = 18 rounds at d = 16.
+assumption readout source OURS text A logical readout round takes one code cycle, 1 us.
+assumption decode source Library/2602.11457/source/main.tex:39,66,232 text A decode makes its outcome usable 10 us (the reaction time) after the rounds it reads.
+assumption magic source Library/2602.11457/source/main.tex:576-581,602 text A T state is produced t_me <= 18 t_c = 18 us after its production starts (the p = 10^-4, p_out = 10^-11 magic engine); productions are not limited in number at this layer, and a CCZ-type state request takes one production.
+assumption system_limits source OURS text Magic-engine counts, rejections (p_r = 0.02), decoders, routing and qubits are System assumptions; this layer's value is the longest path.

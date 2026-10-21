@@ -2,7 +2,7 @@ spec cPrepMasked:
   ∀α .
   requires ctrlIdx < dim ∧ addBase+n ≤ dim ∧ (ctrlIdx < addBase ∨ addBase+n ≤ ctrlIdx)
   assumes {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
-  ensures {{ Σ z < 2^dim . α(z) * |xorReg(z, addBase, n, bit(z, ctrlIdx)*cst)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_cPrepMasked(ctrlIdx, addBase, cst, n) + pT * NT_cPrepMasked(ctrlIdx, addBase, cst, n) + pI * N_I)
+  ensures {{ Σ z < 2^dim . α(z) * |xorReg(z, addBase, n, bit(z, ctrlIdx)*cst)⟩_q[0, dim) }}
   outcomes none
-  resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }
+  resource   { meas: n·6, frame: n·8, magicT: 0, synthEps: 0 }
 

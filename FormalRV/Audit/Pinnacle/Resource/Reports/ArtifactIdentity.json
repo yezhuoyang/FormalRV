@@ -10,6 +10,10 @@
   "Pinnacle.qppm": {
    "joined_utf8_sha256": "14af659273fe33a5a336c332ade7331090b25a52bcb750c92559873f65a76c0c",
    "joined_utf8_bytes": 3801232
+  },
+  "Pinnacle.qec": {
+   "joined_utf8_sha256": "0aac57f4d3ffc07be5f95f182c9e456a4840857cd86e7d1ab96a4d1294bb7d09",
+   "joined_utf8_bytes": 54312225
   }
  },
  "shared_lookup": {

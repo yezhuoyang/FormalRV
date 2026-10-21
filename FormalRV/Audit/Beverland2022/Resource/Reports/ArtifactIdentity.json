@@ -1,5 +1,5 @@
 {
-  "captured_on": "2026-10-17",
+  "captured_on": "2026-10-21",
   "scope": "Source/generated-stage identity only; not a semantic or resource verdict",
   "stages": {
     "Beverland2022.prog": {
@@ -7,12 +7,12 @@
       "joined_utf8_bytes": 8001
     },
     "Beverland2022.qppm": {
-      "joined_utf8_sha256": "a40d96b69368c847fadf19af4ade641ad584f4f2ae09d53438c658969f0829c5",
-      "joined_utf8_bytes": 167627
+      "joined_utf8_sha256": "c67607f054c2c1b049a8123c30ce467457fd3759b9720542ba80cae4b4590ff5",
+      "joined_utf8_bytes": 195674
     },
     "Beverland2022.qec": {
-      "joined_utf8_sha256": "122c5fa28530fd0bd211cee760f0b17f4b1396547d1797b1e80181f341f4314c",
-      "joined_utf8_bytes": 1610481
+      "joined_utf8_sha256": "34d68c8ab7148ed5874b9b47a35ee0b4db94462f409444b6519a22a41c246813",
+      "joined_utf8_bytes": 12201589
     }
   },
   "imported_sources": [

@@ -19,8 +19,9 @@ supplies aggregate counts through `AccountForEstimates`; it is not that circuit.
 | Artifact | Scope |
 |---|---|
 | [Beverland2022.prog](Beverland2022.prog/sources) | Authored parametric implementation candidate using existing syntax and imported GE2021 arithmetic |
-| [Beverland2022.qppm](Beverland2022.qppm/sources) | OCaml-generated logical lowering of that source |
-| [Beverland2022.qec](Beverland2022.qec/sources) | OCaml-generated ordinary distance-13 surface-code lowering; does not implement PSSPC |
+| [Beverland2022.qppm](Beverland2022.qppm/sources) | OCaml-generated PSSPC logical stage (`prepare_beverland_psspc --materialize-boundaries --data-axis-synthesis --external-ccz`): every Toffoli is a four-T Jones helper, as in the paper's Eq. 9 |
+| [Beverland2022.qec](Beverland2022.qec/sources) | OCaml-generated QEC of that stage: two-tile `SurfaceTwoQubit [[338,2,13]]` data blocks and `Surface [[169,1,13]]` ancillas, four T states per Toffoli |
+| [Runtime](Resource/Runtime/README.md) | Layer runtimes as longest paths, and the success probability row by row from the paper's own model |
 | [PSSPC implementation](Resource/Inputs/PSSPC/README.md) | External CCZ and symbolic feedback-rotation helpers, signed Clifford-frame transport, and removal of a redundant CX after a corrected X read on the actual source; 73 quarter sites remain executable and full packing is open |
 | [Semantic](Semantic/README.md) | Parsed arithmetic transport, coherent preparation, exact reload-multiply-readout cycle, chronological readout coverage and mathematical inverse-Fourier kernel; whole-loop and success composition remain open |
 | [Resource](Resource/README.md) | Pinned paper point, generation evidence, and missing system inputs |
@@ -37,8 +38,9 @@ integration to the required factoring marginal remains a proof obligation.
 
 These are disclosed implementation choices, not a reconstruction certified equal to the
 authors' unavailable trace. The source has explicit input/layout/table preconditions and
-does not assert an unproved factoring-success postcondition. In particular, an ordinary
-surface-code lowering cannot substantiate the paper's PSSPC space/time estimate.
+does not assert an unproved factoring-success postcondition. The root QEC lowers the PSSPC
+stage onto two-tile surface-code blocks; it does not realize the paper's complete PSSPC packing
+or schedule, so it cannot by itself substantiate the paper's space/time estimate.
 
 No `.sysprog`, VM verdict, or concrete full-program `execution.inputs` is supplied.
 Production lowering refuses the retained incomplete machine rather than inventing its

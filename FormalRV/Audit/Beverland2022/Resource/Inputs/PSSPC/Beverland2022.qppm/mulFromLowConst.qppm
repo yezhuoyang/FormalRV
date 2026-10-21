@@ -1,5 +1,0 @@
-gadget mulFromLowConst(bits, low, cst, cstInv, regBase, accBase, addBase):
-  mulAccConstLow(bits, low, cst, regBase, accBase, addBase) @ id()
-  accYSwapG(bits, regBase, 1, accBase, 1) @ id()
-  mulAccConst(bits, (2^(bits)-cstInv) mod 2^(bits), regBase, accBase, addBase) @ id()
-

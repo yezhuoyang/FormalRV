@@ -1,3 +1,0 @@
-program[q: ctrl+1, c: ctrl+1+recSlots]:
-  bvRecycled(ctrl+1) @ id()
-

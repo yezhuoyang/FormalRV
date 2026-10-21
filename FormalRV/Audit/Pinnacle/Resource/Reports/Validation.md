@@ -1,9 +1,9 @@
-# Implementation validation — 2026-10-19
+# Implementation validation — 2026-10-21
 
 ## Completion percentage
 
 **Full-stack implementation milestone completion: 37.5% (3 of 8 complete), as of
-19 October 2026; change since the previous report: 0 percentage points.**
+21 October 2026; change since the previous report: 0 percentage points.**
 The same eight milestones apply to Pinnacle and Beverland2022. Each completed milestone contributes
 12.5 percentage points; partial and open milestones contribute zero.
 
@@ -1808,3 +1808,24 @@ At the same flags `prepare_qec` writes a byte-identical QEC (sha1 `ba88aafc`, 54
 "admit families" falls from 17,416 s to 3,685 s of cpu, the whole run to 10,591 s wall at 6.6 GB.
 The System stage on this QEC with `Inputs/Assumed` is the next step; it was not run (memory).
 Completion remains **37.5% (3/8), change 0**.
+
+### The hierarchical runtime and the success rows (21 October 2026)
+
+Completion remains **37.5% (3/8), change 0**: these rows are evidence for the logical layers, not a
+milestone.
+
+- **Toffolis as the paper counts them.** Four T gates and one logical measurement per Toffoli, with
+  measurement-based uncomputes (main.tex:934). The root `.qppm` uses the four-T Jones gadget. The
+  root `.qec` is now installed: 54,312,225 bytes, the 20 October banked QEC with the merged header's
+  parameter order.
+- **Runtime rows** ([Runtime](../Runtime/README.md)):
+  - Program: 47.203 h, pinned, against the paper's per-shot formula at our point, 54.079 h. The
+    factors are 5.08 against 6.08 logical cycles per Toffoli (×0.836), a census 4.9% above the
+    paper's τ/4 (×1.049, not yet itemized), and overlap (×0.995).
+  - PPM and QEC: not established (the PPM run was still planning after 3 h).
+  - System: no stage.
+- **Success rows** (`--expected-attempts`, [`Pinnacle.success`](../Runtime/Pinnacle.success)):
+  - The paper prints no σ at any point; its formula at our point gives 3.49 shots of 54.08 h.
+  - The rows below the paper's model are conditional: the source success is the paper's
+    0.99 × (1 − 2·2048·√(4/(2³⁰·14))) = 0.92385 per useful sample, not proved.
+  - Synthesis error is 2·10⁻⁹ per rotation request.

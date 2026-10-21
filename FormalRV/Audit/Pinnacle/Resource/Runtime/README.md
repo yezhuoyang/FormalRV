@@ -1,0 +1,50 @@
+# Pinnacle: layer runtimes as longest paths, and success row by row
+
+Each stage has two written files:
+
+- `<stage>.services`: the layer's assumptions, a tick and the exact duration of every primitive in ns, each with the paper line it comes from (`OURS` when the paper states none). No caps, factories or batches: those are System assumptions.
+- `<stage>.runtime`: the stage, its input file, the written bound in ns, and how the stage is planned: its paper, its source program (for the Toffoli census), the timed macros run as one unit (at the prog layer, with the service their Toffolis take). How to set these up: [docs/design/HIERARCHICAL_RUNTIME.md](../../../../../docs/design/HIERARCHICAL_RUNTIME.md).
+
+The point is our assumed one ([`../Inputs/Assumed/`](../Inputs/Assumed/)): the paper's p = 10⁻⁴ architecture with the d = 16 GB code `[[254,14,16]]`, s = 2, f = 29, ℓ = 20, w1 = 7, w3 = 3, w4 = 5, ρ = 1. The paper prints no runtime or shot count at this point. Its "paper" figures below are its own formulas evaluated here. `HierarchicalRuntime.lean` reads the files and pins the assumptions, the established bound and its exact gap. Reports: [`../Reports/HierarchicalRuntime/`](../Reports/HierarchicalRuntime/). The paper's success model is [`Pinnacle.success`](Pinnacle.success).
+
+## Toffolis, as the paper counts them
+
+The paper takes each Toffoli as four T gates and one logical measurement (Jones; main.tex:934, Table subroutines). An AND uncomputed by measurement costs one more measurement and no T. The stages follow it:
+
+- `.prog`: each Toffoli is priced at 4/(1 − p_r) + 1 = 5.08 logical cycles of 18 µs (`jones_toffoli`, p_r = 0.02 at p = 10⁻⁴, main.tex:581). A measurement-based uncompute has no Toffoli.
+- `.qppm` (root, `prepare_mapped_qppm --jones`): every Toffoli is the four-T `jonesFourT` gadget.
+- `.qec` (root, `prepare_qec`, `PinnacleGB254 [[254,14,16]]` memory, processing and ancilla blocks): no CCZ-type requests, four T states per Toffoli.
+
+## The runtime table
+
+| Row | Runtime | Status |
+|---|---:|---|
+| Paper's formula per shot: t = t_l 𝒯 | 54.079 h | 𝒯 = (2/(3·0.98) + 1/3)·10,670,673,360 logical cycles of 18 µs (main.tex:897-910) |
+| `.prog` | 47.203 h (169,930,008,879,429 ns) | established (`Pinnacle.prog.json`, 1,866,410,344 Toffolis covered) |
+| `.qppm` | none | not established: the run on this stage was still planning after 3 hours |
+| `.qec` | none | not established: no report yet |
+| System | none | no System stage |
+
+### Why the program row is what it is
+
+**Program, ×0.873 of the paper's formula.** Three causes, each measured:
+
+- **Cycles per Toffoli, ×0.836.** The paper charges each Toffoli 6.08 logical cycles: four T at the reject rate, its measurement, and the measurement of its uncompute. The prog layer charges 5.08: a measurement-based uncompute is a free measurement here.
+- **More Toffolis, ×1.049.** The census holds 1,866,410,344 Toffolis. The paper's τ/4 is 1,778,445,560 (Table subroutines at this point). This 4.9% excess is not yet itemized by subroutine.
+- **Overlap, ×0.995.** Independent Toffolis overlap: 47.203 h against 1,866,410,344 × 5.08 × 18 µs = 47.422 h.
+
+## Success probability, row by row
+
+`export_hierarchy.exe --expected-attempts . <out.json> FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle`.
+
+**No source success is proved for this program at this point.** The rows below the paper's model are
+*conditional* on the paper's own sample factor, taken from Gidney 2025: 0.99 (1 − 2 N_RSA √((s+2)/(2^(f+1) s w1))) = 0.92385 at s = 2, f = 29, w1 = 7.
+
+**The paper's model at our point** ([`Pinnacle.success`](Pinnacle.success); the paper prints no σ at any point):
+
+- p_S = (1 − p_L)^(N𝒯) (1 − p_T)^τ, with:
+  - N = 2,194 logical qubits for 𝒯 = 1.08·10¹⁰ logical cycles at p_L = 10⁻¹⁹ (Λ 2.4·10⁻⁶);
+  - τ = 7.11·10⁹ T states at p_T = 10⁻¹¹ (Λ 0.0711).
+- So p_S = 0.9313, and the success per shot is 0.99 × 0.93318 × p_S = 0.8604.
+- σ = (s + 1)/0.8604 = 3.49 shots of 54.08 h each.
+- The rows with the `.qppm`'s own counts and the program's idle are pending: the walk of the 3.8 MB `.qppm` for its printed counts was still running.

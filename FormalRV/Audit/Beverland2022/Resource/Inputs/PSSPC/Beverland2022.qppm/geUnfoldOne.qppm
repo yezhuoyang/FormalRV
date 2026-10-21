@@ -1,9 +1,0 @@
-gadget geUnfoldOne(cm, rBase, accBase, zPos, addBase):
-  accYSwapG(1, accBase+cm, 1, zPos, 1) @ id()
-  cPrepConst(accBase, 2^(cm+1)-1, cm+1) @ id()
-  cxCascade(cm, 1, rBase, 1, addBase) @ id()
-  relocAdder(cm+1, accBase, addBase) @ id()
-  cxCascade(cm, 1, rBase, 1, addBase) @ id()
-  cPrepConst(accBase, 2^(cm+1)-1, cm+1) @ id()
-  accYSwapG(1, accBase+cm, 1, zPos, 1) @ id()
-

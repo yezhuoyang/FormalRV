@@ -1,0 +1,61 @@
+gadget synthItemZ7__Processing[LogicData: (m + 13)/14 + (pnTop - m + 13)/14, c: 37968, ancilla: 36774](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, PinnacleGB254[(m + 13)/14] Memory, PinnacleGB254[m*3 + maskBits*3 + P*(W1*(((1 - (1 - (m - 7)))*7 + (1 - (1 - (1 - (m - (W1 - 1)*7 - 7))))*m)*3 + 127*(D*3 + 72 + D*3 + 63) + ((1 - (1 - (m - 7)))*7 + (1 - (1 - (1 - (m - (W1 - 1)*7 - 7))))*m)*3 + (D - 1)*83 + D*3 + (D - 1)*23 + D*3) + (D - ell)*((D - 1)*83 + (D - 1 + 1)*3 + (D - 1)*23 + (D - 1)*3 + (D - 1 - 1)*83 + (D - 1)*3 + (D - 1 - 1)*23 + (D - 1)*3) + (2*w3*3 + (2^(2*w3) - 1)*(ell*3 + 72 + ell*3 + 2*w3*9) + 2*w3*3 + (W3a - 2)*(W3b*(((1 - (1 - (ell - w3)))*w3 + (1 - (1 - (1 - (ell - (W3b - 1)*w3 - w3))))*ell)*3 + ((1 - (1 - (ell - 2*w3 - w3)))*w3 + (1 - (1 - (1 - (ell - (W3a - 1)*w3 - w3))))*(ell - 2*w3))*3 + (2^(2*w3) - 1)*((ell + 1)*3 + 72 + (ell + 1)*3 + 2*w3*9) + ((1 - (1 - (ell - w3)))*w3 + (1 - (1 - (1 - (ell - (W3b - 1)*w3 - w3))))*ell)*3 + ((1 - (1 - (ell - 2*w3 - w3)))*w3 + (1 - (1 - (1 - (ell - (W3a - 1)*w3 - w3))))*(ell - 2*w3))*3 + ell*83 + (ell + 1)*3 + ell*23 + (ell + 1)*3 + 3 + (ell + 1)*3 + ell*83 + (ell + 1)*3 + ell*23 + (ell + 1)*3 + 3) + (ell*3 + ell*3 + ell*3) + ell*3)) + W4*(((1 - (1 - (ell - w4)))*w4 + (1 - (1 - (1 - (ell - (W4 - 1)*w4 - w4))))*ell)*3 + (2^w4 - 1)*((f + 1)*3 + 72 + (f + 1)*3 + w4*9) + ((1 - (1 - (ell - w4)))*w4 + (1 - (1 - (1 - (ell - (W4 - 1)*w4 - w4))))*ell)*3 + f*83 + (f + 1)*3 + f*23 + (f + 1)*3 + 3 + (f + 1)*3 + f*83 + (f + 1)*3 + f*23 + (f + 1)*3 + 3 + ((1 - (1 - (ell - w4)))*w4 + (1 - (1 - (1 - (ell - (W4 - 1)*w4 - w4))))*ell)*3 + (2^w4 - 1)*((f + 1)*3 + 72 + (f + 1)*3 + w4*9) + ((1 - (1 - (ell - w4)))*w4 + (1 - (1 - (1 - (ell - (W4 - 1)*w4 - w4))))*ell)*3 + f*83 + 43 + (f + 1)*13 + (f + 1)*3 + ((1 - (1 - (ell - w4)))*w4 + (1 - (1 - (1 - (ell - (W4 - 1)*w4 - w4))))*ell)*3 + (3 + (w4/2 - 1)*(3 + (2^(w4/2 - 1) - 1)*36) + 3 + (w4 - 1)*(3 + (2^(w4 - w4/2 - 1) - 1)*36)) + 2^(w4/2)*(2^(w4 - w4/2)*3) + 2^(w4/2)*(2^(w4 - w4/2)*3) + w4/2*((2^(w4/2 - 1) - 1)*6) + w4/2*3 + w4*((2^(w4 - 1) - 1)*6) + w4*3 + ((1 - (1 - (ell - w4)))*w4 + (1 - (1 - (1 - (ell - (W4 - 1)*w4 - w4))))*ell)*3) + ((W3a - 2)*(W3b*(((1 - (1 - (ell - w3)))*w3 + (1 - (1 - (1 - (ell - (W3b - 1)*w3 - w3))))*ell)*3 + ((1 - (1 - (ell - (W3a - 1 - (W3a - 2 - 1))*w3 - w3)))*w3 + (1 - (1 - (1 - (ell - (W3a - 1)*w3 - w3))))*(ell - (W3a - 1 - (W3a - 2 - 1))*w3))*3 + (2^(2*w3) - 1)*((ell + 1)*3 + 72 + (ell + 1)*3 + 2*w3*9) + ((1 - (1 - (ell - w3)))*w3 + (1 - (1 - (1 - (ell - (W3b - 1)*w3 - w3))))*ell)*3 + ((1 - (1 - (ell - (W3a - 1 - (W3a - 2 - 1))*w3 - w3)))*w3 + (1 - (1 - (1 - (ell - (W3a - 1)*w3 - w3))))*(ell - (W3a - 1 - (W3a - 2 - 1))*w3))*3 + ell*83 + (ell + 1)*3 + ell*23 + (ell + 1)*3 + 3 + (ell + 1)*3 + ell*83 + (ell + 1)*3 + ell*23 + (ell + 1)*3 + 3 + ((1 - (1 - (ell - w3)))*w3 + (1 - (1 - (1 - (ell - (W3b - 1)*w3 - w3))))*ell)*3 + ((1 - (1 - (ell - (W3a - 1 - (W3a - 2 - 1))*w3 - w3)))*w3 + (1 - (1 - (1 - (ell - (W3a - 1)*w3 - w3))))*(ell - (W3a - 1 - (W3a - 2 - 1))*w3))*3 + (2^(2*w3) - 1)*((ell + 1)*3 + 72 + (ell + 1)*3 + 2*w3*9) + ((1 - (1 - (ell - w3)))*w3 + (1 - (1 - (1 - (ell - (W3b - 1)*w3 - w3))))*ell)*3 + ((1 - (1 - (ell - (W3a - 1 - (W3a - 2 - 1))*w3 - w3)))*w3 + (1 - (1 - (1 - (ell - (W3a - 1)*w3 - w3))))*(ell - (W3a - 1 - (W3a - 2 - 1))*w3))*3 + ell*83 + 43 + (ell + 1)*13 + (ell + 1)*3 + ((1 - (1 - (ell - w3)))*w3 + (1 - (1 - (1 - (ell - (W3b - 1)*w3 - w3))))*ell)*3 + ((1 - (1 - (ell - (W3a - 1 - (W3a - 2 - 1))*w3 - w3)))*w3 + (1 - (1 - (1 - (ell - (W3a - 1)*w3 - w3))))*(ell - (W3a - 1 - (W3a - 2 - 1))*w3))*3 + (3 + (2*w3/2 - 1)*(3 + (2^(2*w3/2 - 1) - 1)*36) + 3 + (2*w3 - 1)*(3 + (2^(2*w3 - 2*w3/2 - 1) - 1)*36)) + 2^(2*w3/2)*(2^(2*w3 - 2*w3/2)*3) + 2^(2*w3/2)*(2^(2*w3 - 2*w3/2)*3) + 2^(2*w3/2)*(2^(2*w3 - 2*w3/2)*3) + 2*w3/2*((2^(2*w3/2 - 1) - 1)*6) + 2*w3/2*3 + 2*w3*((2^(2*w3 - 1) - 1)*6) + 2*w3*3 + ((1 - (1 - (ell - w3)))*w3 + (1 - (1 - (1 - (ell - (W3b - 1)*w3 - w3))))*ell)*3 + ((1 - (1 - (ell - (W3a - 1 - (W3a - 2 - 1))*w3 - w3)))*w3 + (1 - (1 - (1 - (ell - (W3a - 1)*w3 - w3))))*(ell - (W3a - 1 - (W3a - 2 - 1))*w3))*3) + (ell*3 + ell*3 + ell*3) + W3b*(((1 - (1 - (ell - w3)))*w3 + (1 - (1 - (1 - (ell - (W3b - 1)*w3 - w3))))*ell)*3 + ((1 - (1 - (ell - (W3a - 1 - (W3a - 2 - 1))*w3 - w3)))*w3 + (1 - (1 - (1 - (ell - (W3a - 1)*w3 - w3))))*(ell - (W3a - 1 - (W3a - 2 - 1))*w3))*3 + (2^(2*w3) - 1)*((ell + 1)*3 + 72 + (ell + 1)*3 + 2*w3*9) + ((1 - (1 - (ell - w3)))*w3 + (1 - (1 - (1 - (ell - (W3b - 1)*w3 - w3))))*ell)*3 + ((1 - (1 - (ell - (W3a - 1 - (W3a - 2 - 1))*w3 - w3)))*w3 + (1 - (1 - (1 - (ell - (W3a - 1)*w3 - w3))))*(ell - (W3a - 1 - (W3a - 2 - 1))*w3))*3 + ell*83 + (ell + 1)*3 + ell*23 + (ell + 1)*3 + 3 + (ell + 1)*3 + ell*83 + (ell + 1)*3 + ell*23 + (ell + 1)*3 + 3 + ((1 - (1 - (ell - w3)))*w3 + (1 - (1 - (1 - (ell - (W3b - 1)*w3 - w3))))*ell)*3 + ((1 - (1 - (ell - (W3a - 1 - (W3a - 2 - 1))*w3 - w3)))*w3 + (1 - (1 - (1 - (ell - (W3a - 1)*w3 - w3))))*(ell - (W3a - 1 - (W3a - 2 - 1))*w3))*3 + (2^(2*w3) - 1)*((ell + 1)*3 + 72 + (ell + 1)*3 + 2*w3*9) + ((1 - (1 - (ell - w3)))*w3 + (1 - (1 - (1 - (ell - (W3b - 1)*w3 - w3))))*ell)*3 + ((1 - (1 - (ell - (W3a - 1 - (W3a - 2 - 1))*w3 - w3)))*w3 + (1 - (1 - (1 - (ell - (W3a - 1)*w3 - w3))))*(ell - (W3a - 1 - (W3a - 2 - 1))*w3))*3 + ell*83 + 43 + (ell + 1)*13 + (ell + 1)*3 + ((1 - (1 - (ell - w3)))*w3 + (1 - (1 - (1 - (ell - (W3b - 1)*w3 - w3))))*ell)*3 + ((1 - (1 - (ell - (W3a - 1 - (W3a - 2 - 1))*w3 - w3)))*w3 + (1 - (1 - (1 - (ell - (W3a - 1)*w3 - w3))))*(ell - (W3a - 1 - (W3a - 2 - 1))*w3))*3 + (3 + (2*w3/2 - 1)*(3 + (2^(2*w3/2 - 1) - 1)*36) + 3 + (2*w3 - 1)*(3 + (2^(2*w3 - 2*w3/2 - 1) - 1)*36)) + 2^(2*w3/2)*(2^(2*w3 - 2*w3/2)*3) + 2^(2*w3/2)*(2^(2*w3 - 2*w3/2)*3) + 2^(2*w3/2)*(2^(2*w3 - 2*w3/2)*3) + 2*w3/2*((2^(2*w3/2 - 1) - 1)*6) + 2*w3/2*3 + 2*w3*((2^(2*w3 - 1) - 1)*6) + 2*w3*3 + ((1 - (1 - (ell - w3)))*w3 + (1 - (1 - (1 - (ell - (W3b - 1)*w3 - w3))))*ell)*3 + ((1 - (1 - (ell - (W3a - 1 - (W3a - 2 - 1))*w3 - w3)))*w3 + (1 - (1 - (1 - (ell - (W3a - 1)*w3 - w3))))*(ell - (W3a - 1 - (W3a - 2 - 1))*w3))*3)) + ell*3 + 2*w3*3 + (3 + (2*w3/2 - 1)*(3 + (2^(2*w3/2 - 1) - 1)*36) + 3 + (2*w3 - 2*w3/2 - 1)*(3 + (2^(2*w3 - 2*w3/2 - 1) - 1)*36)) + 2^(2*w3/2)*(2^(2*w3 - 2*w3/2)*3) + 2*w3/2*((2^(2*w3/2 - 1) - 1)*6) + 2*w3/2*3 + (2*w3 - 2*w3/2)*((2^(2*w3 - 1) - 1)*6) + (2*w3 - 2*w3/2)*3 + 2*w3*3) + (D - ell)*((ell + (D - ell - 1))*3 + (ell + (D - ell - 1) - 1)*83 + (ell + (D - ell - 1))*3 + (ell + (D - ell - 1) - 1)*23 + (ell + (D - ell - 1))*3 + (ell + (D - ell - 1))*83 + (ell + (D - ell - 1) + 1)*3 + (ell + (D - ell - 1))*23)) + (W1*(((1 - (1 - (m - 7)))*7 + (1 - (1 - (1 - (m - (W1 - 1)*7 - 7))))*m)*3 + 127*(D*3 + 72 + D*3 + 63) + ((1 - (1 - (m - 7)))*7 + (1 - (1 - (1 - (m - (W1 - 1)*7 - 7))))*m)*3 + (D - 1)*83 + D*3 + (D - 1)*23 + D*3) + W1*(((1 - (1 - (m - 7)))*7 + (1 - (1 - (1 - (m - (W1 - 1)*7 - 7))))*m)*3 + 1572 + ((1 - (1 - (m - 7)))*7 + (1 - (1 - (1 - (m - (W1 - 1)*7 - 7))))*m)*3)) + gradBits*3 + 3 + (mx - 1)*(((1 - (1 - (mx - 1 + 1 - gradBits)))*gradBits + (1 - (1 - (1 - (2 - gradBits))))*(mx - 1 + 1) - 1)*3 + (gradBits - 1)*83 + gradBits*3 + (gradBits - 1)*23 + ((1 - (1 - (mx - 1 + 1 - gradBits)))*gradBits + (1 - (1 - (1 - (2 - gradBits))))*(mx - 1 + 1) - 1)*3 + 3) + 3 + (my - 1)*(((1 - (1 - (my - 1 + 1 - gradBits)))*gradBits + (1 - (1 - (1 - (2 - gradBits))))*(my - 1 + 1) - 1)*3 + (gradBits - 1)*83 + gradBits*3 + (gradBits - 1)*23 + ((1 - (1 - (my - 1 + 1 - gradBits)))*gradBits + (1 - (1 - (1 - (2 - gradBits))))*(my - 1 + 1) - 1)*3 + 3)] LogicalAncilla, PinnacleGB254[(pnTop - m + 13)/14] Processing):
+  requires 0 < m ∧ m < pnTop ∧ w0 + 1 ≤ 14*((pnTop - m + 13)/14)
+  alloc LogicalAncilla[0,1)
+  1 magic |T> -> LogicalAncilla[0,1)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,33)
+  merged_operand_2 LogicDataMerged0 = merge Z[Processing[w0/14][w0%14]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,33) -> c[0,32) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=16 using ancilla[33,8161) -> syndrome[0,8128)
+  decode rounds=16 syndrome[0,8128)
+  decode rounds=16 c[0,32)
+  Z[Processing[w0/14][w0%14]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+  alloc ancilla[8161,8189)
+  PinnacleGB254SeedX0Sys LogicDataMerged1NativeGraph23201Arm0 = surgery X[LogicalAncilla[0][0]] on LogicalAncilla[0] with ancilla[8161,8189) -> c[32,33) commuting=proved distinct=proved
+  alloc ancilla[8189,8472)
+  extract surgery LogicDataMerged1NativeGraph23201Arm0 rounds=16 using ancilla[8189,8472) -> syndrome[8128,12656)
+  decode rounds=16 syndrome[8128,12656)
+  decode rounds=16 c[32,33)
+  X[LogicalAncilla[0][0]] = split LogicDataMerged1NativeGraph23201Arm0 -> c[33,61)
+  frame on c[32,33) Z[Processing[w0/14][w0%14]]
+  when c[30,32):
+    alloc LogicalAncilla[1,2)
+    prepare |Y+> -> LogicalAncilla[1,2)
+    alloc ancilla[12258,12259)
+    prepare |+> -> ancilla[12258,12259)
+    alloc ancilla[12259,12291)
+    merged_operand_2 LogicDataMerged2 = merge Z[Processing[w0/14][w0%14]] Z[LogicalAncilla[1][0]] with ancilla[12258,12259) checks ancilla[12259,12291) -> c[64,96) commuting=proved
+    extract LogicDataMerged2[0][0] rounds=16 using ancilla[12291,20419) -> syndrome[12656,20784)
+    decode rounds=16 syndrome[12656,20784)
+    decode rounds=16 c[64,96)
+    Z[Processing[w0/14][w0%14]] Z[LogicalAncilla[1][0]] = split LogicDataMerged2
+    alloc ancilla[20419,20447)
+    PinnacleGB254SeedX0Sys LogicDataMerged3NativeGraph23202Arm0 = surgery X[LogicalAncilla[1][0]] on LogicalAncilla[1] with ancilla[20419,20447) -> c[96,97) commuting=proved distinct=proved
+    alloc ancilla[20447,20730)
+    extract surgery LogicDataMerged3NativeGraph23202Arm0 rounds=16 using ancilla[20447,20730) -> syndrome[20784,25312)
+    decode rounds=16 syndrome[20784,25312)
+    decode rounds=16 c[96,97)
+    X[LogicalAncilla[1][0]] = split LogicDataMerged3NativeGraph23202Arm0 -> c[97,125)
+    frame on c[94,96) Z[Processing[w0/14][w0%14]]
+    frame on c[96,97) Z[Processing[w0/14][w0%14]]
+  alloc LogicalAncilla[2,3)
+  prepare |Y+> -> LogicalAncilla[2,3)
+  alloc ancilla[24516,24517)
+  prepare |+> -> ancilla[24516,24517)
+  alloc ancilla[24517,24549)
+  merged_operand_2 LogicDataMerged4 = merge Z[Processing[w0/14][w0%14]] Z[LogicalAncilla[2][0]] with ancilla[24516,24517) checks ancilla[24517,24549) -> c[128,160) commuting=proved
+  extract LogicDataMerged4[0][0] rounds=16 using ancilla[24549,32677) -> syndrome[25312,33440)
+  decode rounds=16 syndrome[25312,33440)
+  decode rounds=16 c[128,160)
+  Z[Processing[w0/14][w0%14]] Z[LogicalAncilla[2][0]] = split LogicDataMerged4
+  alloc ancilla[32677,32705)
+  PinnacleGB254SeedX0Sys LogicDataMerged5NativeGraph23203Arm0 = surgery X[LogicalAncilla[2][0]] on LogicalAncilla[2] with ancilla[32677,32705) -> c[160,161) commuting=proved distinct=proved
+  alloc ancilla[32705,32988)
+  extract surgery LogicDataMerged5NativeGraph23203Arm0 rounds=16 using ancilla[32705,32988) -> syndrome[33440,37968)
+  decode rounds=16 syndrome[33440,37968)
+  decode rounds=16 c[160,161)
+  X[LogicalAncilla[2][0]] = split LogicDataMerged5NativeGraph23203Arm0 -> c[161,189)
+  frame on c[158,160) Z[Processing[w0/14][w0%14]]
+  frame on c[160,161) Z[Processing[w0/14][w0%14]]
+  frame Z[Processing[w0/14][w0%14]]
+

@@ -1,0 +1,7 @@
+services Pinnacle.prog
+tick 18000/49 ns
+service jones_toffoli 4482000/49 ns
+assumption toffoli source Library/2602.11457/source/main.tex:225,315,465,581,934 text Each Toffoli is four T injections and one logical measurement (Jones): 4/(1 - p_r) + 1 logical cycles with the reject rate p_r = 2% of the p = 10^-4 magic engine, 249/49 cycles of d_t = d + 2 = 18 code cycles of 1 us (GB [[254,14,16]]), 4,482,000/49 ns.
+assumption free_operations source Library/2602.11457/source/main.tex:934 text The measurement-based uncompute of an AND (one logical measurement), measurements, Cliffords, guards and rotations take zero time at this layer; they are priced at the PPM layer. Dependencies through them are kept.
+assumption serial_units source Library/2602.11457/source/main.tex:315 text A processing unit performs one Pauli product measurement per logical cycle; the number of units (rho) and the serial order within a unit are System assumptions. This layer's value is the longest path.
+assumption unavailable_tables source OURS text Lookup tables and large scalars are not instantiated: table-dependent writes and branches take both alternatives, so the bound holds for every table value.

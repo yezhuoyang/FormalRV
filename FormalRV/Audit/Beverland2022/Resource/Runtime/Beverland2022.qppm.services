@@ -1,0 +1,17 @@
+services Beverland2022.qppm
+tick 5200 ns
+service joint_pauli_product_measurement 5200 ns
+service single_qubit_measurement 5200 ns
+service measured_outcome_reaction 0 ns
+service ccz_state_preparation 0 ns
+service t_state_preparation 0 ns
+service y_state_preparation 0 ns
+service rotation_t_step 5200 ns
+assumption joint_ppm source Library/2211.07629/2211.07629v1.html:2045,2334 text A multi-qubit Pauli measurement takes one logical time step tau(d) = (4 t_gate + 2 t_meas) d = 5.2 us at d = 13 for the (ns, 10^-4) qubit.
+assumption single_measurement source Library/2211.07629/2211.07629v1.html:2045 text An algorithm measurement takes one logical time step (M_meas counts one step each in C_min).
+assumption reaction source Library/2211.07629/2211.07629v1.html:1983 text A measured outcome is usable at once: the paper takes the final ancilla measurement and Pauli correction of a synthesized rotation as instantaneous and assumes classical overhead does not dominate.
+assumption magic_states source Library/2211.07629/2211.07629v1.html:2046 text T states take no time beyond the measurements that consume them (the paper assumes T and CCZ gates need no synthesis time beyond those measurements, the factories supplying T states in time). There are no CCZ states: each Toffoli takes four T states.
+assumption rotation_steps source Library/2211.07629/2211.07629v1.html:2045 text A synthesized rotation with k T states takes k logical time steps.
+assumption y_states source OURS text A |Y+> preparation takes zero time; the measurements that consume it are timed.
+assumption frames source OURS text Pauli-frame updates and record parities are classical and take zero time.
+assumption system_limits source Library/2211.07629/2211.07629v1.html:2055,2334 text The 18 T factories, the layer-by-layer execution and the fast-block layout are System assumptions; this layer's value is the longest path.

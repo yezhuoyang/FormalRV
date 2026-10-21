@@ -17,7 +17,10 @@ spec ge2021UnlookPhaseup:
   assumes   {{ Σ z < 2^dim . α(z)
   * |posSet(W, setReg(z, cb, W, 0), posBase, posStride, segLen, segStride,
   phaseBits(W, kL, kH, ppLow, ppHigh, tOff, z))⟩_q[0, dim) }}
-  ensures {{ Σ z < 2^dim . α(z) * (|posSet(W, z, posBase, posStride, segLen, segStride, 0)⟩_q[0, cb) ⊗ |posSet(W, z, posBase, posStride, segLen, segStride, 0) >> (cb + W)⟩_q[cb + W, dim)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_ge2021UnlookPhaseup(W, posBase, posStride, segLen, segStride, kL, kH, ppLow, ppHigh, tOff, cb) + pT * NT_ge2021UnlookPhaseup(W, posBase, posStride, segLen, segStride, kL, kH, ppLow, ppHigh, tOff, cb) + pI * N_I)
-  outcomes Pr[ c[i] = 1 ]  ≥  1/2 - (pL * NL_ge2021UnlookPhaseup(W, posBase, posStride, segLen, segStride, kL, kH, ppLow, ppHigh, tOff, cb) + pT * NT_ge2021UnlookPhaseup(W, posBase, posStride, segLen, segStride, kL, kH, ppLow, ppHigh, tOff, cb) + pI * N_I) ∧ Pr[ c[i] = 1 ]  ≤  1/2 + (pL * NL_ge2021UnlookPhaseup(W, posBase, posStride, segLen, segStride, kL, kH, ppLow, ppHigh, tOff, cb) + pT * NT_ge2021UnlookPhaseup(W, posBase, posStride, segLen, segStride, kL, kH, ppLow, ppHigh, tOff, cb) + pI * N_I)
-  resource   { meas: 7·W+6·(2^(kH)·2^(kL)), frame: 7·W+8·(2^(kH)·2^(kL)), magicT: 0, synthEps: 0 }
+  ensures   {{ Σ z < 2^dim . α(z)
+  * (|posSet(W, z, posBase, posStride, segLen, segStride, 0)⟩_q[0, cb)
+  ⊗ |posSet(W, z, posBase, posStride, segLen, segStride, 0) >> (cb + W)⟩_q[cb + W,
+  dim)) }}
+  outcomes  Pr[ c[i] = 1 ]  =  1/2
+  resource   { meas: W·7+2^(kL)·(2^(kH)·6), frame: W·7+2^(kL)·(2^(kH)·8), magicT: 0, synthEps: 0 }
 

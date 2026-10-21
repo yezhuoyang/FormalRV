@@ -1,9 +1,0 @@
-spec powerProduct:
-  ∀α .
-  requires  0 < k  ∧  addrBase + k ≤ ppBase  ∧  ppBase + 2^k ≤ dim
-  assumes   {{ Σ z < 2^dim . α(z) * |setReg(z, ppBase, 2^k, 0)⟩_q[0, dim) }}
-  ensures   {{ Σ z < 2^dim . α(z)
-  * |setReg(z, ppBase, 2^k, ppWord(k, getReg(z, addrBase, k)))⟩_q[0, dim) }}
-  outcomes  none
-  resource   { meas: 6+(k-1)·((2^(k-1)-1)·96+6), frame: 1+(8+(k-1)·((2^(k-1)-1)·114+8)), magicT: (k-1)·((2^(k-1)-1)·4), synthEps: 0 }
-

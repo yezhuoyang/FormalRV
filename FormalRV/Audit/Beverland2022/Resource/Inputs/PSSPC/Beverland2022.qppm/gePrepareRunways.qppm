@@ -1,4 +1,0 @@
-gadget gePrepareRunways(bits, cm, N, Ninv, k, gSep, regBase, accBase, addBase):
-  cosetPrepFromZero(bits+cm, cm, N, Ninv, k, regBase, accBase, addBase) @ id()
-  geInsertRunways(bits, cm, gSep, regBase, addBase) @ id()
-

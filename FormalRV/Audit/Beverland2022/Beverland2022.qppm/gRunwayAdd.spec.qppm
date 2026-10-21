@@ -5,7 +5,9 @@ spec gRunwayAdd:
   ∧  outBase + outWidth(bits, gSep, pieceLen) ≤ dim
   assumes   {{ Σ z < 2^dim . α(z)
   * |runwayClearWord(bits, gSep, pieceLen, outBase, z)⟩_q[0, dim) }}
-  ensures {{ Σ z < 2^dim . α(z) * |runwaySumWord(bits, gSep, pieceLen, runBase, outBase, runwayClearWord(bits, gSep, pieceLen, outBase, z))⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gRunwayAdd(bits, gSep, pieceLen, runBase, outBase) + pT * NT_gRunwayAdd(bits, gSep, pieceLen, runBase, outBase) + pI * N_I)
+  ensures   {{ Σ z < 2^dim . α(z)
+  * |runwaySumWord(bits, gSep, pieceLen, runBase, outBase,
+  runwayClearWord(bits, gSep, pieceLen, outBase, z))⟩_q[0, dim) }}
   outcomes  none
-  resource   { meas: 200·(pieceLen·((bits+gSep-1)/gSep)), frame: 200·(pieceLen·((bits+gSep-1)/gSep)), magicT: 28·(pieceLen·((bits+gSep-1)/gSep)), synthEps: 0 }
+  resource   { meas: ((bits+gSep-1)/gSep)·(pieceLen·208+pieceLen·216), frame: ((bits+gSep-1)/gSep)·(pieceLen·252+pieceLen·258), magicT: ((bits+gSep-1)/gSep)·(pieceLen·8+pieceLen·8), synthEps: 0 }
 

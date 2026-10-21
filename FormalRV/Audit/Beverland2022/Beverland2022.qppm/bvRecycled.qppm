@@ -3,34 +3,34 @@ gadget bvRecycled(cb):
   cosetPrepFromZero(bits+cm, cm, N, Ninv, 0, wBase, outBase, addBase) @ id()
   frame X q[ctrl]
   for 0 <= m < numMults:
-    hadamards(expWire, (if 5 < ehL+nA-5·m then 5 else ehL+nA-5·m)) @ id()
+    hadamards(expWire, (if 5 < nA+ehL-m·5 then 5 else nA+ehL-m·5)) @ id()
     gMultiplicationRwLoaded(wExp, wMul, W, bits, bits, bits+cm, pBase, wBase, outBase, addrZone, expWire, 0, m, numWin, numWinMul, tSize, ctrl, cb+m·windowRecords) @ id()
-    for 0 <= i < (if 5 < ehL+nA-5·m then 5 else ehL+nA-5·m):
-      for 1 <= d < (i+5·m) mod nA+1:
-        when c[cb+i+5·m+readBase-d]:
+    for 0 <= i < (if 5 < nA+ehL-m·5 then 5 else nA+ehL-m·5):
+      for 1 <= d < (m·5+i) mod nA+1:
+        when c[cb+readBase+m·5+i-d]:
           ppmrot(-pi/2^(d+1)) Z q[expWire+i] with tSynth[d+1] magic states anc[0,synthAnc[d+1]) c[0,synthBits[d+1])
-      prepare |Y+> -> anc[3·(ehL·m)+3·i+15·m+3·(m·nA)]
-      measure Z q[expWire+i] Z anc[3·(ehL·m)+3·i+15·m+3·(m·nA)] -> m[6·(ehL·m)+6·i+30·m+6·(m·nA)]
-      measure X anc[3·(ehL·m)+3·i+15·m+3·(m·nA)] -> m[6·(ehL·m)+6·i+30·m+6·(m·nA)+1]
-      when m[6·(ehL·m)+6·i+30·m+6·(m·nA)]:
+      measure X q[expWire+i] -> c[cb+readBase+m·5+i]
+      when c[cb+readBase+m·5+i]:
         frame Z q[expWire+i]
-      when m[6·(ehL·m)+6·i+30·m+6·(m·nA)+1]:
+      prepare |Y+> -> anc[0+0+0+0+m·((5+(nA+ehL))·3)+0+0+0+i·3+0+((m·5+i) mod nA+1-1)·0+0]
+      measure Z q[expWire+i] Z anc[0+0+0+0+m·((5+(nA+ehL))·3)+0+0+0+i·3+0+((m·5+i) mod nA+1-1)·0+0] -> m[m·((5+(nA+ehL))·6)+i·6]
+      measure X anc[0+0+0+0+m·((5+(nA+ehL))·3)+0+0+0+i·3+0+((m·5+i) mod nA+1-1)·0+0] -> m[m·((5+(nA+ehL))·6)+i·6+1]
+      when m[m·((5+(nA+ehL))·6)+i·6]:
         frame Z q[expWire+i]
-      prepare |Y+> -> anc[3·(ehL·m)+3·i+15·m+3·(m·nA)+1]
-      measure X q[expWire+i] Z anc[3·(ehL·m)+3·i+15·m+3·(m·nA)+1] -> m[6·(ehL·m)+6·i+30·m+6·(m·nA)+2]
-      measure X anc[3·(ehL·m)+3·i+15·m+3·(m·nA)+1] -> m[6·(ehL·m)+6·i+30·m+6·(m·nA)+3]
-      when m[6·(ehL·m)+6·i+30·m+6·(m·nA)+2]:
+      when m[m·((5+(nA+ehL))·6)+i·6+1]:
+        frame Z q[expWire+i]
+      prepare |Y+> -> anc[0+0+0+0+m·((5+(nA+ehL))·3)+0+0+0+i·3+0+((m·5+i) mod nA+1-1)·0+1]
+      measure X q[expWire+i] Z anc[0+0+0+0+m·((5+(nA+ehL))·3)+0+0+0+i·3+0+((m·5+i) mod nA+1-1)·0+1] -> m[m·((5+(nA+ehL))·6)+i·6+2]
+      measure X anc[0+0+0+0+m·((5+(nA+ehL))·3)+0+0+0+i·3+0+((m·5+i) mod nA+1-1)·0+1] -> m[m·((5+(nA+ehL))·6)+i·6+2+1]
+      when m[m·((5+(nA+ehL))·6)+i·6+2]:
         frame X q[expWire+i]
-      when m[6·(ehL·m)+6·i+30·m+6·(m·nA)+3]:
+      when m[m·((5+(nA+ehL))·6)+i·6+2+1]:
         frame X q[expWire+i]
-      prepare |Y+> -> anc[3·(ehL·m)+3·i+15·m+3·(m·nA)+2]
-      measure Z q[expWire+i] Z anc[3·(ehL·m)+3·i+15·m+3·(m·nA)+2] -> m[6·(ehL·m)+6·i+30·m+6·(m·nA)+4]
-      measure X anc[3·(ehL·m)+3·i+15·m+3·(m·nA)+2] -> m[6·(ehL·m)+6·i+30·m+6·(m·nA)+5]
-      when m[6·(ehL·m)+6·i+30·m+6·(m·nA)+4]:
+      prepare |Y+> -> anc[0+0+0+0+m·((5+(nA+ehL))·3)+0+0+0+i·3+0+((m·5+i) mod nA+1-1)·0+2]
+      measure Z q[expWire+i] Z anc[0+0+0+0+m·((5+(nA+ehL))·3)+0+0+0+i·3+0+((m·5+i) mod nA+1-1)·0+2] -> m[m·((5+(nA+ehL))·6)+i·6+4]
+      measure X anc[0+0+0+0+m·((5+(nA+ehL))·3)+0+0+0+i·3+0+((m·5+i) mod nA+1-1)·0+2] -> m[m·((5+(nA+ehL))·6)+i·6+4+1]
+      when m[m·((5+(nA+ehL))·6)+i·6+4]:
         frame Z q[expWire+i]
-      when m[6·(ehL·m)+6·i+30·m+6·(m·nA)+5]:
+      when m[m·((5+(nA+ehL))·6)+i·6+4+1]:
         frame Z q[expWire+i]
-      measure Z q[expWire+i] -> c[cb+i+5·m+readBase]
-      when c[cb+i+5·m+readBase]:
-        frame X q[expWire+i]
 

@@ -7,7 +7,13 @@ spec geInsertRunways:
   * |setReg(setReg(z, regBase + bits + cm,
   pieceCount(bits, gSep)*(gSep + cm) - bits - cm, 0),
   addBase, bits + cm + 1, 0)⟩_q[0, dim) }}
-  ensures {{ Σ z < 2^dim . (Σ cc < 2^((pieceCount(bits, gSep) - 1)*cm) . (α(z) * (1/sqrt(2^((pieceCount(bits, gSep) - 1)*cm)))) * |setReg(setReg(setReg(z, regBase + bits + cm, pieceCount(bits, gSep)*(gSep + cm) - bits - cm, 0), addBase, bits + cm + 1, 0), regBase, pieceCount(bits, gSep)*(gSep + cm), rwEnc(bits, gSep, cm, getReg(z, regBase, bits + cm), cc))⟩_q[0, dim)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_geInsertRunways(bits, cm, gSep, regBase, addBase) + pT * NT_geInsertRunways(bits, cm, gSep, regBase, addBase) + pI * N_I)
+  ensures   {{ Σ z < 2^dim . (Σ cc < 2^((pieceCount(bits, gSep) - 1)*cm) .
+  (α(z) * (1/sqrt(2^((pieceCount(bits, gSep) - 1)*cm))))
+  * |setReg(setReg(setReg(z, regBase + bits + cm,
+  pieceCount(bits, gSep)*(gSep + cm) - bits - cm, 0),
+  addBase, bits + cm + 1, 0),
+  regBase, pieceCount(bits, gSep)*(gSep + cm),
+  rwEnc(bits, gSep, cm, getReg(z, regBase, bits + cm), cc))⟩_q[0, dim)) }}
   outcomes  none
-  resource   { meas: 236·(cm·((bits+gSep-1)/gSep-1))+218·((gSep·(bits+gSep-2))·((bits+gSep-1)/gSep-1)), frame: 248·(cm·((bits+gSep-1)/gSep-1))+226·((gSep·(bits+gSep-2))·((bits+gSep-1)/gSep-1)), magicT: 28·(cm·((bits+gSep-1)/gSep-1))+28·((gSep·(bits+gSep-2))·((bits+gSep-1)/gSep-1)), synthEps: 0 }
+  resource   { meas: ((bits+gSep-1)/gSep-1)·(((bits+gSep-1-1)·gSep+cm)·18+(cm·6+(cm·6+(((bits+gSep-1-1)·gSep+cm)·208+((bits+gSep-1-1)·gSep+cm)·216+cm·6)))), frame: ((bits+gSep-1)/gSep-1)·(((bits+gSep-1-1)·gSep+cm)·24+(cm·6+((bits+gSep-1-1)·gSep+cm+(cm·8+(((bits+gSep-1-1)·gSep+cm)·252+((bits+gSep-1-1)·gSep+cm)·258+(cm·8+((bits+gSep-1-1)·gSep+cm))))))), magicT: ((bits+gSep-1)/gSep-1)·(((bits+gSep-1-1)·gSep+cm)·8+((bits+gSep-1-1)·gSep+cm)·8), synthEps: 0 }
 

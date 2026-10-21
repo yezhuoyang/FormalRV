@@ -1,26 +1,26 @@
 gadget cxCascade(n, cStride, cBase, tStride, tBase):
   for 0 <= i < n:
-    prepare |Y+> -> anc[3·i]
-    measure Z q[cBase+cStride·i] X q[i·tStride+tBase] Z anc[3·i] -> m[6·i]
-    measure X anc[3·i] -> m[6·i+1]
-    when m[6·i]:
-      frame Z q[cBase+cStride·i] X q[i·tStride+tBase]
-    when m[6·i+1]:
-      frame Z q[cBase+cStride·i] X q[i·tStride+tBase]
-    prepare |Y+> -> anc[3·i+1]
-    measure Z q[cBase+cStride·i] Z anc[3·i+1] -> m[6·i+2]
-    measure X anc[3·i+1] -> m[6·i+3]
-    when m[6·i+2]:
+    prepare |Y+> -> anc[0+0+i·3+0]
+    measure Z q[cBase+cStride·i] X q[tBase+tStride·i] Z anc[0+0+i·3+0] -> m[i·6]
+    measure X anc[0+0+i·3+0] -> m[i·6+1]
+    when m[i·6]:
+      frame Z q[cBase+cStride·i] X q[tBase+tStride·i]
+    when m[i·6+1]:
+      frame Z q[cBase+cStride·i] X q[tBase+tStride·i]
+    prepare |Y+> -> anc[0+0+i·3+1]
+    measure Z q[cBase+cStride·i] Z anc[0+0+i·3+1] -> m[i·6+2]
+    measure X anc[0+0+i·3+1] -> m[i·6+2+1]
+    when m[i·6+2]:
       frame Z q[cBase+cStride·i]
-    when m[6·i+3]:
+    when m[i·6+2+1]:
       frame Z q[cBase+cStride·i]
     frame Z q[cBase+cStride·i]
-    prepare |Y+> -> anc[3·i+2]
-    measure X q[i·tStride+tBase] Z anc[3·i+2] -> m[6·i+4]
-    measure X anc[3·i+2] -> m[6·i+5]
-    when m[6·i+4]:
-      frame X q[i·tStride+tBase]
-    when m[6·i+5]:
-      frame X q[i·tStride+tBase]
-    frame X q[i·tStride+tBase]
+    prepare |Y+> -> anc[0+0+i·3+2]
+    measure X q[tBase+tStride·i] Z anc[0+0+i·3+2] -> m[i·6+4]
+    measure X anc[0+0+i·3+2] -> m[i·6+4+1]
+    when m[i·6+4]:
+      frame X q[tBase+tStride·i]
+    when m[i·6+4+1]:
+      frame X q[tBase+tStride·i]
+    frame X q[tBase+tStride·i]
 

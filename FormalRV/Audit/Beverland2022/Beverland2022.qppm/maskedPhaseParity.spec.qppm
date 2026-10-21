@@ -2,7 +2,9 @@ spec maskedPhaseParity:
   ∀ r < 2^W . ∀α .
   requires  ppLow + 2^kL ≤ ppHigh  ∧  ppHigh + 2^kH ≤ cb  ∧  cb + W ≤ dim
   assumes   {{ Σ z < 2^dim . α(z) * |setReg(z, cb, W, r)⟩_q[0, dim) }}
-  ensures {{ Σ z < 2^dim . α(z) * ((-1)^(parityPhase(W, kL, kH, ppLow, ppHigh, tOff, r, z)) * |setReg(z, cb, W, r)⟩_q[0, dim)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_maskedPhaseParity(W, kL, kH, ppLow, ppHigh, tOff, cb) + pT * NT_maskedPhaseParity(W, kL, kH, ppLow, ppHigh, tOff, cb) + pI * N_I)
+  ensures   {{ Σ z < 2^dim . α(z)
+  * ((-1)^(parityPhase(W, kL, kH, ppLow, ppHigh, tOff, r, z))
+  * |setReg(z, cb, W, r)⟩_q[0, dim)) }}
   outcomes  none
-  resource   { meas: 6·(2^(kH)·2^(kL)), frame: 8·(2^(kH)·2^(kL)), magicT: 0, synthEps: 0 }
+  resource   { meas: 2^(kL)·(2^(kH)·6), frame: 2^(kL)·(2^(kH)·8), magicT: 0, synthEps: 0 }
 

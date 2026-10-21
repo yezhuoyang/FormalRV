@@ -4,6 +4,17 @@
 19 October 2026; change: 0 percentage points.** See the [shared completion rubric and remaining milestones](../../Reports/Validation.md#completion-percentage).
 This is the overall audit status, not this component's proof coverage or a time estimate.
 
+**21 October 2026: the PSSPC stages are installed at the audit root.**
+[`Beverland2022.qppm`](../../../Beverland2022.qppm/sources) is the data-axis stage of
+`prepare_beverland_psspc --materialize-boundaries --data-axis-synthesis --external-ccz` (195,674 bytes,
+SHA256 `c67607f0…`, [report](../../Reports/PSSPC.json)): every Toffoli calls the four-T Jones helper, as the
+paper counts four T states per Toffoli (Eq. 9), and rotations are table-driven (owner decision of
+20 October). [`Beverland2022.qec`](../../../Beverland2022.qec/sources) is its QEC on the two-tile codes of this
+folder (12,201,589 bytes, SHA256 `34d68c8a…`): 0 CCZ-type requests and 10,921,505,308 T states, four per
+source Toffoli plus 8,652,324 for the readout's rotations. The generic root stages and this folder's
+`Beverland2022.qppm` and `Beverland2022.qec` are removed; the sections below describe them as they were.
+Runtime and success rows: [Resource/Runtime](../../Runtime/README.md).
+
 The [19 October public-source follow-up](../../Reports/Validation.md#public-implementation-follow-up-19-october-2026) retains the missing original Rust/QIR trace and exact defaults explicitly; the published bitcode link did not yield an implementation.
 
 These stages are generated from the complete authored
@@ -200,15 +211,12 @@ From the repository root, after building the named OCaml executables:
 
 ```text
 beverland_psspc_cases.exe
-prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --materialize-boundaries --scoped-synthesis --external-ccz -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json
-prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --materialize-boundaries --scoped-synthesis --external-ccz --check -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json
-prepare_qec.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --code surface --distance 13 --requires --entry-contract --opt reset-read --opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec
-check_qec_requires.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec --inputs FormalRV/Audit/Beverland2022/Resource/Inputs/PublicKnown.inputs
-main.exe lower FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC --machine FormalRV/Audit/Beverland2022/Resource/Inputs/paper_ns_e4.machine --check
+prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --materialize-boundaries --data-axis-synthesis --external-ccz -o FormalRV/Audit/Beverland2022/Beverland2022.qppm --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json
+prepare_qec.exe FormalRV/Audit/Beverland2022/Beverland2022.qppm --closed-program --specialize bits=2048 --specialize wExp=5 --specialize wMul=5 --code surface --distance 13 --codes-from FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.codes --layout FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.layout --requires --entry-contract --opt synth-rotations --opt reset-read --opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h --opt clone-by-value -o FormalRV/Audit/Beverland2022/Beverland2022.qec
 ```
 
-All program stages use the shared folder reader/writer. The source and canonical
-root stages are not edited by this transformation.
+All program stages use the shared folder reader/writer. The authored source is not
+edited by this transformation; it writes the root stages.
 
 ## Bounded source lookup expansion
 

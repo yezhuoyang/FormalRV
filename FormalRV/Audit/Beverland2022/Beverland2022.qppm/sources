@@ -41,6 +41,10 @@ powerProduct.qppm
 powerProductRelease.qppm
 readout.qppm
 bvRecycled.qppm
+psspcExternalCCZ.qppm
+psspcExternalCCZFrame0.qppm
+psspcExternalCCZFrame1.qppm
+psspcExternalCCZFrame3.qppm
 main.qppm
 cosetPrepFromZero.spec.qppm
 gePrepareRunways.spec.qppm
@@ -84,4 +88,8 @@ powerProduct.spec.qppm
 powerProductRelease.spec.qppm
 readout.spec.qppm
 bvRecycled.spec.qppm
+psspcExternalCCZ.spec.qppm
+psspcExternalCCZFrame0.spec.qppm
+psspcExternalCCZFrame1.spec.qppm
+psspcExternalCCZFrame3.spec.qppm
 main.spec.qppm

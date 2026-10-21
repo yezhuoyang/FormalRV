@@ -1,6 +1,7 @@
 import FormalRV.Shor.JonesToffoli
 import FormalRV.Audit.Pinnacle.Semantic.Bindings.Source
 import FormalRV.Audit.Pinnacle.Semantic.Lookup.Compact
+import FormalRV.Audit.Pinnacle.Resource.Runtime.HierarchicalRuntime
 
 /-!
 # Build target `FormalRV.Targets.Pinnacle`

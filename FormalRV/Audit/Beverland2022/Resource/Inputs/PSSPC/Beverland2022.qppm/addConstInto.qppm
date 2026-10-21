@@ -1,5 +1,0 @@
-gadget addConstInto(bits, cst, accBase, addBase):
-  cPrepConst(addBase, cst, bits) @ id()
-  relocAdder(bits, accBase, addBase) @ id()
-  cPrepConst(addBase, cst, bits) @ id()
-

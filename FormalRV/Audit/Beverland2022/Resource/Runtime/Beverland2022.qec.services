@@ -1,0 +1,11 @@
+services Beverland2022.qec
+tick 400 ns
+service syndrome_round 400 ns
+service readout_round 400 ns
+service decode_reaction 0 ns
+service magic_state_production 72800 ns
+assumption rounds source Library/2211.07629/2211.07629v1.html:1429,1482,2333 text One surface-code syndrome round of the (ns, 10^-4) qubit takes 4 t_gate + 2 t_meas = 4 x 50 ns + 2 x 100 ns = 400 ns; a merge or extraction of d = 13 rounds takes tau(13) = 5.2 us.
+assumption readout source OURS text A logical readout round takes one syndrome round, 400 ns; the paper treats single-qubit measurements as instantaneous (html:1530).
+assumption decode source Library/2211.07629/2211.07629v1.html:2049,2363 text A decode makes its outcome usable at once: the paper applies Pauli corrections instantaneously and assumes classical overhead, decoding included, does not dominate. This layer keeps that assumption; decoder throughput and latency are System assumptions.
+assumption magic source Library/2211.07629/2211.07629v1.html:2337 text A T state is produced tau(D) = 72.8 us after its production starts (the selected two-round 15-to-1 factory); productions are not limited in number at this layer, and a CCZ-type state request takes one production.
+assumption system_limits source OURS text Factory counts (the paper's F = 18), decoders, routing and qubits are System assumptions; this layer's value is the longest path.

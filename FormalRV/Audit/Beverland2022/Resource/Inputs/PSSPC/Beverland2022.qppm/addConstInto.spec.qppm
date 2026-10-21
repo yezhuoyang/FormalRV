@@ -1,9 +1,0 @@
-spec addConstInto:
-  ∀α .
-  requires 0 < bits ∧ accBase+bits ≤ addBase ∧ addBase+bits+1 ≤ dim
-  assumes {{ Σ z < 2^dim . α(z) * |setReg(z, addBase, bits + 1, 0)⟩_q[0, dim) }}
-  ensures {{ Σ z < 2^dim . α(z)
-  * |addConstWord(bits, cst, accBase, setReg(z, addBase, bits + 1, 0))⟩_q[0, dim) }}
-  outcomes none
-  resource   { meas: bits·208+bits·216, frame: bits+(bits·252+bits·258+bits), magicT: bits·8+bits·8, synthEps: 0 }
-

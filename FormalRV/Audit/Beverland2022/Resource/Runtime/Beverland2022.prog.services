@@ -1,0 +1,8 @@
+services Beverland2022.prog
+tick 5200 ns
+service psspc_toffoli 15600 ns
+assumption toffoli source Library/2211.07629/2211.07629v1.html:2045,2071,2334 text Each Toffoli takes three logical time steps (one multi-qubit Pauli measurement per qubit in its support) of tau(d) = (4 t_gate + 2 t_meas) d = 5.2 us at d = 13 for the (ns, 10^-4) qubit, 15.6 us; its four T states are assumed to arrive in time (C = C_min).
+assumption free_operations source Library/2211.07629/2211.07629v1.html:2045-2046 text Measurements, T gates, rotations, Cliffords and guards take zero time at this layer; the paper's one time step per measurement, T gate and synthesized T step is priced at the PPM layer. Dependencies through them are kept.
+assumption sequential_layers source Library/2211.07629/2211.07629v1.html:2055 text The paper executes consecutive layers in sequence (its C sums every operation); this layer's value is the longest path, with any number of Toffolis at once.
+assumption system_limits source Library/2211.07629/2211.07629v1.html:2334 text The 18 T factories and the fast-block layout of 25,481 logical qubits are System assumptions.
+assumption unavailable_tables source OURS text Lookup tables and the modulus are not instantiated: table-dependent writes and branches take both alternatives, so the bound holds for every table value.

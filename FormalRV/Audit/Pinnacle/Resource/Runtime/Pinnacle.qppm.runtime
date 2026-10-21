@@ -1,0 +1,23 @@
+runtime Pinnacle.qppm
+layer qppm
+program FormalRV/Audit/Pinnacle/Pinnacle.qppm
+inputs FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs
+services Pinnacle.qppm.services
+paper pinnacle
+source FormalRV/Audit/Pinnacle/Pinnacle.prog
+timed gidneyAddNoCarry
+timed gidneyCompare
+timed gidneyModAddBackRec
+timed gidneyModAddSub
+timed pplCompactLookup
+timed powerProduct
+timed powerProductRelease
+timed gLoop2
+timed gUnloop2
+timed gQftMeasure
+timed gGradientPrep
+timed accYSwapG
+timed cxCascade
+timed mxDescending
+timed mzDescending
+bound 1000000000000000000000 ns

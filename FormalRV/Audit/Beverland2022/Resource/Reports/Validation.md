@@ -1,9 +1,9 @@
-# Validation status — 2026-10-20
+# Validation status — 2026-10-21
 
 ## Completion percentage
 
 **Full-stack implementation milestone completion: 37.5% (3 of 8 complete), as of
-20 October 2026; change since the previous report: 0 percentage points.**
+21 October 2026; change since the previous report: 0 percentage points.**
 The same eight milestones apply to Pinnacle and Beverland2022. Each completed milestone contributes
 12.5 percentage points; partial and open milestones contribute zero.
 
@@ -1336,3 +1336,36 @@ listing needs about 25-30 GB. No verdict was produced: this is a resource limit,
 
 **Next.** Run the same command when 32 GB is free, or reduce what each exact trip of the exponent
 loop keeps (the live-heap profile `FORMALRV_VM_MEMPROF_LIVE` at about 1,400 cpu-s names it).
+
+### Paper-faithful Toffolis, the hierarchical runtime and the success rows (21 October 2026)
+
+Completion remains **37.5% (3/8), change 0**: these rows are evidence for the logical layers, not a
+milestone.
+
+- **Toffolis as the paper counts them.** The paper uses four T states per Toffoli (Eq. 9) in three
+  logical steps (html:2045). The root `.qppm` is now the PSSPC data-axis stage, in which every Toffoli
+  is a four-T Jones helper; the generic stage with seven-T bodies is removed. The root `.qec` is its
+  two-tile QEC. It requests 0 CCZ-type states and 10,921,505,308 T states: four per source Toffoli
+  plus 8,652,324 for the readout's rotations.
+- **Runtime rows** ([Runtime](../Runtime/README.md)):
+  - Program: 11.706 h, pinned, against the paper's 17.717 h. Each factor is measured: the census is
+    0.731 of the paper's Toffolis (exponent length), free measurements give 0.912, overlap 0.990.
+  - PPM: not established. The stage is limited by its Pauli frames: their records run ahead of the
+    wires, so no unit recurs and the 3.17·10⁹ unit applications cannot be memoized.
+  - QEC: see the Runtime README.
+  - System: not established (VM memory, above).
+- **Success rows** (`--expected-attempts`, [`Beverland2022.success`](../Runtime/Beverland2022.success)):
+  - The paper's 2/3 is reproduced exactly from its own inputs.
+  - Its locations in the bound form give 0.8025.
+  - With the paper's assumed source success of 1 (no proof for this program; rows conditional) and
+    our synthesis error E ≤ 2·10⁻⁹ × 2,619,904 requests, the success is 0.8981.
+  - With the `.qppm`'s measurements and states: 0.8973.
+  - With idle over the program row: 0.9657.
+- **Tool fixes** (OCaml, with cases):
+  - The planners no longer withhold a gadget formal named like an unbound program parameter.
+  - QEC units bind the program's parameters below their formals.
+  - The QEC planner reads a `ppmrot`'s expressions.
+  - The success hierarchy names an unproved source success, prices synthesis per request, and
+    reports a layer without a report as a blocked row.
+  - Stage-folder member names over 64 characters are shortened, so that the new QEC's clone names
+    stay within Windows' and git's path limit.

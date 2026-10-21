@@ -1,4 +1,4 @@
 gadget gRunwayAdd(bits, gSep, pieceLen, runBase, outBase):
   for 0 <= p < (bits+gSep-1)/gSep:
-    relocAdder(pieceLen, p·pieceLen+runBase, outBase+p+p·pieceLen) @ id()
+    relocAdder(pieceLen, runBase+p·pieceLen, outBase+p·(pieceLen+1)) @ id()
 

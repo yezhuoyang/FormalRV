@@ -4,7 +4,8 @@ spec accYSwapG:
   ∧ (∀ i < bits . aBase+aStride*i < dim ∧ yBase+yStride*i < dim)
   ∧ (∀ i < bits . ∀ j < bits . aBase+aStride*i ≠ yBase+yStride*j)
   assumes {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
-  ensures {{ Σ z < 2^dim . α(z) * |swapRegS(z, aBase, aStride, yBase, yStride, bits)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_accYSwapG(bits, aBase, aStride, yBase, yStride) + pT * NT_accYSwapG(bits, aBase, aStride, yBase, yStride) + pI * N_I)
+  ensures {{ Σ z < 2^dim . α(z)
+  * |swapRegS(z, aBase, aStride, yBase, yStride, bits)⟩_q[0, dim) }}
   outcomes none
-  resource   { meas: 18·bits, frame: 24·bits, magicT: 0, synthEps: 0 }
+  resource   { meas: bits·6+(bits·6+bits·6), frame: bits·8+(bits·8+bits·8), magicT: 0, synthEps: 0 }
 

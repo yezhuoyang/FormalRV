@@ -1,0 +1,23 @@
+runtime Pinnacle.prog
+layer prog
+program FormalRV/Audit/Pinnacle/Pinnacle.prog
+inputs FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs
+services Pinnacle.prog.services
+paper pinnacle
+source FormalRV/Audit/Pinnacle/Pinnacle.prog
+timed gidneyAddNoCarry jones_toffoli
+timed gidneyCompare jones_toffoli
+timed gidneyModAddBackRec jones_toffoli
+timed gidneyModAddSub jones_toffoli
+timed pplCompactLookup jones_toffoli
+timed powerProduct jones_toffoli
+timed powerProductRelease jones_toffoli
+timed gLoop2 jones_toffoli
+timed gUnloop2 jones_toffoli
+timed gQftMeasure jones_toffoli
+timed gGradientPrep jones_toffoli
+timed accYSwapG jones_toffoli
+timed cxCascade jones_toffoli
+timed mxDescending jones_toffoli
+timed mzDescending jones_toffoli
+bound 169930008879429 ns

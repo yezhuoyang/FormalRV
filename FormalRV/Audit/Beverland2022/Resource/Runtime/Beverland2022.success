@@ -1,0 +1,6 @@
+success Beverland2022
+reported 2/3 rounding error up 1/3 source Library/2211.07629/2211.07629v1.html:2101,2107-2118,2324 text the paper sets the error budget epsilon = 1/3 (algorithm accuracy 1 - epsilon = 2/3) and requires eps_log + eps_dis + eps_syn <= epsilon (Eq. 10), each at most epsilon/3, keeping first-order terms; it prints no success but this budget, so its error is written rounded up to a multiple of 1/3
+attempt 63780000000000 ns source Library/2211.07629/2211.07629v1.html:2333-2334 text t = tau(d) C = 17 hours 43 mins for the (ns, 10^-4) qubit at d = 13, tau(d) = 5.2 us
+idle 313416300000000 at 3/10000000000000000 by union source Library/2211.07629/2211.07629v1.html:1480,2141,2329,2333 text eps_log = Q C P(d): Q = 25481 tiles for C = C_min = 1.23 x 10^10 logical time steps, each tile and step failing with P(13) = 0.03 (10^-4/0.01)^7 = 3 x 10^-16
+locations 14900000000 at 551/1000000000000000 by union source Library/2211.07629/2211.07629v1.html:2169,2329,2337 text eps_dis = M P_T: M = 1.49 x 10^10 T states, each from the selected factory at 5.51 x 10^-13
+factor 8/9 source Library/2211.07629/2211.07629v1.html:2038,2118,2166 text 1 - eps_syn: synthesis takes its whole share eps/3, since M is computed from eps_syn <= eps/3 with each of the M_R = 12 rotations synthesized to eps_syn/M_R (Eq. 7 and 9)

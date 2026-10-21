@@ -1,5 +1,0 @@
-gadget gLaRunwayAt(w, W, bits, gSep, pieceLen, addrBase, ancBase, ppLow, ppHigh, runBase, outBase, ctrl, tOff, cb):
-  unaryQROMSegCoh(w, W, addrBase, ancBase, outBase, 1, gSep, pieceLen+1, ctrl, 0, tOff, cb) @ id()
-  gRunwayAdd(bits, gSep, pieceLen, runBase, outBase) @ id()
-  ge2021Unlookup(W, outBase, 1, gSep, pieceLen+1, w, addrBase, ppLow, ppHigh, tOff, cb+2^(w)-1) @ id()
-
