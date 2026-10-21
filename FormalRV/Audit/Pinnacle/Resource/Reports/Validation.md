@@ -1822,10 +1822,17 @@ milestone.
   - Program: 47.203 h, pinned, against the paper's per-shot formula at our point, 54.079 h. The
     factors are 5.08 against 6.08 logical cycles per Toffoli (×0.836), a census 4.9% above the
     paper's τ/4 (×1.049, not yet itemized), and overlap (×0.995).
-  - PPM and QEC: not established (the PPM run was still planning after 3 h).
+  - PPM: 675.408 h, pinned, ×14.31 the program row. Each Clifford quarter rotation is measured
+    here (a `|Y+>` preparation, a joint and a single measurement; 116 joint and 119 single
+    measurements per Toffoli), so the path holds 72.4 logical cycles per Toffoli against the
+    program row's 5.08. The walk uses three opt-in options (`walk marks`, `wide-parities`,
+    `free-table-indices`); with them it takes 5 CPU-seconds after about 570 of planning.
+  - QEC: not established yet (its run follows).
   - System: no stage.
 - **Success rows** (`--expected-attempts`, [`Pinnacle.success`](../Runtime/Pinnacle.success)):
   - The paper prints no σ at any point; its formula at our point gives 3.49 shots of 54.08 h.
   - The rows below the paper's model are conditional: the source success is the paper's
     0.99 × (1 − 2·2048·√(4/(2³⁰·14))) = 0.92385 per useful sample, not proved.
   - Synthesis error is 2·10⁻⁹ per rotation request.
+  - With the `.qppm`'s measurements and T states and idle over the PPM row: success 0.85736, 1.1664
+    attempts per useful sample, 787.8 h.

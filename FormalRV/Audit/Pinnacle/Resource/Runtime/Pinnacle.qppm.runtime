@@ -23,4 +23,4 @@ timed mzDescending
 walk marks
 walk wide-parities
 walk free-table-indices
-bound 1000000000000000000000 ns
+bound 2431468182230000 ns

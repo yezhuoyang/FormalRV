@@ -1,0 +1,310 @@
+{
+  "generation": {
+    "cpu_seconds": 578.7650000000001,
+    "certificate_md5": "68fc271cbd4cd917e1151ec4f1b1f25c",
+    "runtime": {
+      "exact_ns": "2431468182230000",
+      "seconds": 2431468.18223,
+      "hours": 675.4078283972223,
+      "days": 28.14199284988426
+    },
+    "engine": {
+      "unit_forms": 334,
+      "unit_instances": 154241,
+      "unit_applications_computed": 490676,
+      "memo_hits": 490152,
+      "certificates_checked": 0,
+      "certificates": 525,
+      "longest_unit_alone_ticks": 179928,
+      "unit_gadgets": [
+        "accYSwapG", "addConstNoCarry", "conditionalAddPNC", "cxCascade",
+        "gidneyAddNoCarry", "jonesFourT", "mxDescending", "mzDescending",
+        "pnPhase", "pnVentApply", "powerProduct", "powerProductRelease",
+        "prepConst", "prepMaskedP"
+      ],
+      "decomposed": [],
+      "unresolved_branches": 148,
+      "census": {
+        "M": "216776272502",
+        "M1": "222782671419",
+        "prep:T": "7465641376",
+        "prep:Y": "211177041470",
+        "rot:T": "2849"
+      }
+    }
+  },
+  "detail": {
+    "longest_path_ticks": 59570970464635,
+    "coverage": {
+      "joint_pauli_product_measurement": "216776272502",
+      "ideal": "562341653529",
+      "t_state_preparation": "7465641376",
+      "measured_outcome_reaction": "439558943921",
+      "rotation_t_step": "2849",
+      "y_state_preparation": "211177041470",
+      "single_qubit_measurement": "222782671419"
+    },
+    "engine": {
+      "unit_forms": 334,
+      "unit_instances": 154241,
+      "unit_applications_computed": 490676,
+      "memo_hits": 490152,
+      "certificates_checked": 525,
+      "certificates": 525,
+      "longest_unit_alone_ticks": 179928,
+      "walk_cpu_seconds": 5.139999999999986
+    }
+  },
+  "cpu_seconds": 584.484,
+  "certificate": {
+    "file": "C:/Users/yezhu/AppData/Local/Temp/claude/c--Users-yezhu-Documents-FormalRV/fef33959-6d73-4d71-8e6e-232690087584/scratchpad/hrs/Pinnacle.qppm.cert",
+    "md5": "68fc271cbd4cd917e1151ec4f1b1f25c",
+    "unit_schedules": 525,
+    "checked": 525
+  },
+  "mode": "check",
+  "theorems": [
+    "FormalRV.Resource.Runtime.longestPath_le_makespan",
+    "FormalRV.Resource.Runtime.longestPath_attained",
+    "FormalRV.Resource.Runtime.asap_le_start",
+    "FormalRV.Resource.Runtime.depsOK_append_frontier",
+    "FormalRV.Resource.Runtime.depsOK_shift",
+    "FormalRV.Resource.Runtime.valid_of_rename",
+    "FormalRV.Resource.Runtime.iter_skip",
+    "FormalRV.Resource.Runtime.satisfies_runtime"
+  ],
+  "services": {
+    "label": "Pinnacle.qppm",
+    "tick": {
+      "exact_ns": "2000/49",
+      "seconds": 4.081632653061225e-008,
+      "hours": 1.1337868480725624e-011,
+      "days": 4.72411186696901e-013
+    },
+    "services": [
+      {
+        "name": "joint_pauli_product_measurement",
+        "duration": {
+          "exact_ns": "18000",
+          "seconds": 1.8e-005,
+          "hours": 5e-009,
+          "days": 2.0833333333333334e-010
+        }
+      },
+      {
+        "name": "single_qubit_measurement",
+        "duration": {
+          "exact_ns": "18000",
+          "seconds": 1.8e-005,
+          "hours": 5e-009,
+          "days": 2.0833333333333334e-010
+        }
+      },
+      {
+        "name": "measured_outcome_reaction",
+        "duration": {
+          "exact_ns": "10000",
+          "seconds": 1e-005,
+          "hours": 2.777777777777778e-009,
+          "days": 1.1574074074074075e-010
+        }
+      },
+      {
+        "name": "ccz_state_preparation",
+        "duration": {
+          "exact_ns": "900000/49",
+          "seconds": 1.836734693877551e-005,
+          "hours": 5.102040816326531e-009,
+          "days": 2.1258503401360544e-010
+        }
+      },
+      {
+        "name": "t_state_preparation",
+        "duration": {
+          "exact_ns": "900000/49",
+          "seconds": 1.836734693877551e-005,
+          "hours": 5.102040816326531e-009,
+          "days": 2.1258503401360544e-010
+        }
+      },
+      {
+        "name": "y_state_preparation",
+        "duration": {
+          "exact_ns": "0",
+          "seconds": 0.0,
+          "hours": 0.0,
+          "days": 0.0
+        }
+      },
+      {
+        "name": "rotation_t_step",
+        "duration": {
+          "exact_ns": "18000",
+          "seconds": 1.8e-005,
+          "hours": 5e-009,
+          "days": 2.0833333333333334e-010
+        }
+      }
+    ],
+    "finite_limits": "none at this layer: concurrency caps, factories and batches are System assumptions",
+    "assumptions": [
+      {
+        "name": "joint_ppm",
+        "source": "Library/2602.11457/source/main.tex:225,315,465",
+        "text": "A processing unit performs one Pauli product measurement per logical cycle of d_t = d + 2 = 18 code cycles of 1 us (GB [[254,14,16]]): 18 us."
+      },
+      {
+        "name": "single_measurement",
+        "source": "Library/2602.11457/source/main.tex:315,934",
+        "text": "A logical measurement takes one logical cycle (18 us); the measurement of a Jones Toffoli and an AND's measurement-based uncompute are one each."
+      },
+      {
+        "name": "reaction",
+        "source": "Library/2602.11457/source/main.tex:230",
+        "text": "A measured outcome is usable a reaction time t_r = 10 t_c = 10 us after its measurement."
+      },
+      {
+        "name": "t_states",
+        "source": "Library/2602.11457/source/main.tex:265-268,581",
+        "text": "The magic engine produces one |T> state per logical cycle, rejected with probability p_r = 2% at p = 10^-4: an accepted state takes 18 us / (1 - p_r) = 900,000/49 ns in expectation. Engines are not limited in number at this layer."
+      },
+      {
+        "name": "ccz_states",
+        "source": "Library/2602.11457/source/main.tex:934",
+        "text": "There are no CCZ states: each Toffoli takes four T states (Jones); the CCZ service is set equal to the T service and is not used by the stage."
+      },
+      {
+        "name": "rotation_steps",
+        "source": "Library/2602.11457/source/main.tex:215-216,261",
+        "text": "A synthesized rotation with k T states takes k injections, one logical cycle each; their Clifford corrections are absorbed in the frame."
+      },
+      {
+        "name": "y_states",
+        "source": "OURS",
+        "text": "A |Y+> preparation takes zero time; the measurements that consume it are timed."
+      },
+      {
+        "name": "frames",
+        "source": "OURS",
+        "text": "Pauli-frame updates and record parities are classical and take zero time."
+      },
+      {
+        "name": "system_limits",
+        "source": "Library/2602.11457/source/main.tex:315",
+        "text": "One measurement per logical cycle per processing unit, the number of units rho and the engines per unit are System assumptions; this layer's value is the longest path."
+      }
+    ]
+  },
+  "inputs": {
+    "scalars": {
+      "pnT4": 53248,
+      "pnT3Initial": 53184,
+      "pnT3Subtract": 46912,
+      "pnT3Inverse": 40640,
+      "pnT3Forward": 37504,
+      "pnRecords": 62533944063,
+      "pnRead": 62533878560,
+      "pnTail": 62531553280,
+      "pnU2": 1960192,
+      "pnU3": 1535616,
+      "pnL4": 1519744,
+      "pnL3": 1289600,
+      "pnL2": 1162624,
+      "pnPrime": 2087168,
+      "pnStep": 3968,
+      "pnTop": 2194,
+      "pnAcc": 2048,
+      "pnD": 2077,
+      "pnR": 2109,
+      "pnB": 2161,
+      "pnA": 2129,
+      "shT": 2019,
+      "offL1": 0,
+      "primeStride": 53504,
+      "gradBits": 32,
+      "maskBits": 24,
+      "trunc": 418570653,
+      "W4": 4,
+      "w4": 5,
+      "W3b": 7,
+      "W3a": 7,
+      "w3": 3,
+      "W1": 293,
+      "w1": 7,
+      "f": 29,
+      "ell": 20,
+      "D": 32,
+      "my": 512,
+      "mx": 1536,
+      "m": 2048,
+      "P": 29960
+    },
+    "overrides": {},
+    "unavailable_large_scalars_or_bounded_tables": [
+      "modN", "Pmod", "Pm1", "T"
+    ]
+  },
+  "options": "none: the stage is read as installed; no compiler option applies at this layer",
+  "program_md5": "416b1ec555e185df270f164fd1023344",
+  "artifacts": [
+    {
+      "path": "FormalRV/Audit/Pinnacle/Pinnacle.qppm",
+      "joined_bytes_md5": "416b1ec555e185df270f164fd1023344"
+    },
+    {
+      "path": "FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs",
+      "joined_bytes_md5": "2cd60a667f1f100dee2d49a2bb226369"
+    },
+    {
+      "path": "FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle.qppm.runtime",
+      "joined_bytes_md5": "3dd02f30dd8dfa76c579c96eede3789a"
+    },
+    {
+      "path": "FormalRV/Audit/Pinnacle/Resource/Runtime\\Pinnacle.qppm.services",
+      "joined_bytes_md5": "22eddc95c568358e192d6afd35d090d1"
+    }
+  ],
+  "producing_executable_md5": "398a4fc915b531a221fbb5d705f3ddfb",
+  "uncommitted_sources": [],
+  "source_revision": "unknown",
+  "label": "Pinnacle.qppm",
+  "layer": "qppm",
+  "paper": "pinnacle",
+  "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+  "schema": "formalrv-hierarchical-runtime-v1",
+  "status": "ESTABLISHED",
+  "result": {
+    "runtime": {
+      "exact_ns": "2431468182230000",
+      "seconds": 2431468.18223,
+      "hours": 675.4078283972223,
+      "days": 28.14199284988426
+    },
+    "within_written_bound": true,
+    "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
+    "local_wire_lifetime": {
+      "exact_ns": "616067077764372000",
+      "seconds": 616067077.764372,
+      "hours": 171129.74382343667,
+      "days": 7130.405992643195
+    }
+  },
+  "written_specification": {
+    "bound": {
+      "exact_ns": "2431468182230000",
+      "seconds": 2431468.18223,
+      "hours": 675.4078283972223,
+      "days": 28.14199284988426
+    },
+    "walk": [ "marks", "wide-parities", "free-table-indices" ],
+    "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
+  },
+  "failures": [],
+  "settled": {
+    "check_report_md5": "df6ea52b8e9c19d5f7faca3f842800f0",
+    "spec_md5": "171157332c64cfcae49e55295fc4dddf",
+    "source_revision": "unknown",
+    "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
+  }
+}

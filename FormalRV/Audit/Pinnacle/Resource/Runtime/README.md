@@ -5,7 +5,7 @@ Each stage has two written files:
 - `<stage>.services`: the layer's assumptions, a tick and the exact duration of every primitive in ns, each with the paper line it comes from (`OURS` when the paper states none). No caps, factories or batches: those are System assumptions.
 - `<stage>.runtime`: the stage, its input file, the written bound in ns, and how the stage is planned: its paper, its source program (for the Toffoli census), the timed macros run as one unit (at the prog layer, with the service their Toffolis take). How to set these up: [docs/design/HIERARCHICAL_RUNTIME.md](../../../../../docs/design/HIERARCHICAL_RUNTIME.md).
 
-The point is our assumed one ([`../Inputs/Assumed/`](../Inputs/Assumed/)): the paper's p = 10⁻⁴ architecture with the d = 16 GB code `[[254,14,16]]`, s = 2, f = 29, ℓ = 20, w1 = 7, w3 = 3, w4 = 5, ρ = 1. The paper prints no runtime or shot count at this point. Its "paper" figures below are its own formulas evaluated here. `HierarchicalRuntime.lean` reads the files and pins the assumptions, the established bound and its exact gap. Reports: [`../Reports/HierarchicalRuntime/`](../Reports/HierarchicalRuntime/). The paper's success model is [`Pinnacle.success`](Pinnacle.success).
+The point is our assumed one ([`../Inputs/Assumed/`](../Inputs/Assumed/)): the paper's p = 10⁻⁴ architecture with the d = 16 GB code `[[254,14,16]]`, s = 2, f = 29, ℓ = 20, w1 = 7, w3 = 3, w4 = 5, ρ = 1. The paper prints no runtime or shot count at this point. Its "paper" figures below are its own formulas evaluated here. `HierarchicalRuntime.lean` reads the files and pins the assumptions, the established bounds and their exact gaps. Reports: [`../Reports/HierarchicalRuntime/`](../Reports/HierarchicalRuntime/). The paper's success model is [`Pinnacle.success`](Pinnacle.success).
 
 ## Toffolis, as the paper counts them
 
@@ -21,7 +21,7 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 |---|---:|---|
 | Paper's formula per shot: t = t_l 𝒯 | 54.079 h | 𝒯 = (2/(3·0.98) + 1/3)·10,670,673,360 logical cycles of 18 µs (main.tex:897-910) |
 | `.prog` | 47.203 h (169,930,008,879,429 ns) | established (`Pinnacle.prog.json`, 1,866,410,344 Toffolis covered) |
-| `.qppm` | none | not established: planning does not finish (stopped at 4 hours; below) |
+| `.qppm` | 675.408 h (2,431,468,182,230,000 ns) | established with `walk marks`, `wide-parities` and `free-table-indices` (`Pinnacle.qppm.json`): ×14.31 the program row |
 | `.qec` | none | not established: no report yet |
 | System | none | no System stage |
 
@@ -41,14 +41,23 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
   Per prime that is +2,047 lookup Toffolis (exactly), +1,065 addition Toffolis and +508 in power products. Which calls carry the lookup excess is not yet traced; the paper prices a lookup of w address bits at 2^w − w − 1 Toffolis.
 - **Overlap, ×0.995.** Independent Toffolis overlap: 47.203 h against 1,866,410,344 × 5.08 × 18 µs = 47.422 h.
 
-### Why the PPM row is not established
+### Why the PPM row is what it is
 
-The planner does not finish. The source's tail phase-up (`pnTailPhase`) decides each of its 293 × 128 = 37,504 table phases from a parity of P·D = 29,960 × 32 = 958,720 accumulator bits, measured during the prime loop. The planner reads those records one at a time:
+**PPM, ×14.31 the program row: the Cliffords the program left free are measured here.**
 
-- each window of 128 parities takes about 180 CPU-seconds to extract (`FORMALRV_HRS_TRACE=1`);
-- 293 windows therefore need about 14.6 hours, about 3.6·10¹⁰ record reads.
+- **Per Toffoli.** The path holds 1.303 ms per Toffoli, 72.4 logical cycles of 18 µs. The program row holds 5.08, nearly without overlap (×0.995).
+- **What the stage measures.** Each Clifford quarter rotation is a `|Y+>` preparation, a joint measurement and a single measurement (the first loops of `main`). Per Toffoli the stage has:
+  - 116.1 joint and 119.4 single measurements and 113.1 `|Y+>` preparations;
+  - four T states: 7,465,641,376 = 4 × 1,866,410,344, exactly;
+  - in all, 2,849 rotation T steps.
 
-A parity takes no time at this layer, but its record dependencies are real. The planner has to read such a reduction as ranges of records, not one record at a time, before this row can be established.
+  The paper's formula counts logical cycles for T injections and measurements only (𝒯 above).
+- **Not one busy wire.** The busiest wires are the low bits of `pnB`: qubit 2162 is busy 118.3 h, 17.5% of the path (`--hrs busy`). The path crosses wires through Pauli-frame and record dependencies.
+- **How the walk finishes.** Three opt-in `walk` options (its `.runtime`), each of which only adds dependencies or leaves a count unchanged:
+  - `marks`: as for Beverland, the Jones helpers write their corrections after their last measurement, so the record marks join the wires as the lagging-wire reference.
+  - `wide-parities`: the tail phase-up (`pnTailPhase`) decides each of its 293 × 128 = 37,504 table phases from a parity of P·D = 29,960 × 32 = 958,720 accumulator records, measured during the prime loop. Such a parity reads all program records at once (`Program_all`): it waits for the latest program-record write, and every later program-record write waits for it. Read one record at a time, planning needed about 14.6 hours (180 CPU-seconds per window of 128 parities).
+  - `free-table-indices`: the census is the independent count the scheduled states are checked against. With this option it keys no index into the unavailable table `Pmod`, so the prime loop is counted once and multiplied. Keyed, the same count took more than 50 minutes; the PPM walk then waited on it after it had itself finished.
+- **The walk.** 490,676 unit applications on 525 certificates; the prime loop's 29,958 later trips are skipped as one recurring period. The walk takes 5 CPU-seconds; planning takes about 570.
 
 ## Success probability, row by row
 
@@ -64,5 +73,24 @@ A parity takes no time at this layer, but its record dependencies are real. The 
   - τ = 7.11·10⁹ T states at p_T = 10⁻¹¹ (Λ 0.0711).
 - So p_S = 0.9313, and the success per shot is 0.99 × 0.93318 × p_S = 0.8604.
 - σ = (s + 1)/0.8604 = 3.49 shots of 54.08 h each.
-- The rows with the `.qppm`'s own counts and the program's idle are pending. `--expected-attempts` walks the 3.8 MB `.qppm` for its printed counts, and that walk did not finish within 50 minutes (3,001 s).
+
+**Row by row** (per useful sample; the paper needs s + 1 = 3 of them). Each row changes one assumption of the row above:
+
+| Row | Λ | Success | Expected attempts | Expected time |
+|---|---:|---:|---:|---:|
+| Paper's inputs as a stochastic-fault bound | 0.07114 | 0.86041 | 1.1622 | 62.85 h |
+| + the paper's sample factor 0.92385 (not proved) | 0.07114 | 0.86041 | 1.1622 | 62.85 h |
+| + synthesis error E = 6.4·10⁻⁸ | 0.07114 | 0.86041 | 1.1622 | 62.85 h |
+| + the `.qppm`'s logical measurements and states | 0.07466 | 0.85739 | 1.1663 | 63.07 h |
+| + idle over the full program's longest path | 0.07466 | 0.85739 | 1.1663 | 55.05 h |
+| + idle over the PPM program's longest path | 0.07469 | 0.85736 | 1.1664 | 787.8 h |
+| + idle over the QEC and System rows | | | | not established (rows above) |
+
+- **Synthesis.** Every synthesized rotation request has certified error at most 2·10⁻⁹ (`CliffordTSpec.ctEps_le`). The `.qppm` makes 32 requests, so E ≤ 6.4·10⁻⁸.
+- **The `.qppm`'s locations.** They replace the paper's counted ones:
+  - 6.51·10¹¹ logical measurements and `|Y+>` preparations at 10⁻¹⁹ (Λ 6.5·10⁻⁸);
+  - 7,465,644,225 T states at 10⁻¹¹ (Λ 0.0747): four per Toffoli and 2,849 rotation steps, against the paper's τ = 7.11·10⁹ (Λ 0.0711).
+
+  `--expected-attempts` reads these counts with `walk free-table-indices` (the `.qppm`'s `.runtime`) in 21 seconds; keyed, the same walk did not finish in 50 minutes.
+- **Idle.** The register's block-rounds at 7/9·10⁻¹⁹ each are 2.68·10¹³ over the program row (Λ 2.1·10⁻⁶) and 4.28·10¹⁴ over the PPM row (Λ 3.3·10⁻⁵). Success barely moves, so the expected time follows the runtime: 787.8 h at the PPM row, ×14.31 the program row's 55.05 h.
 
