@@ -413,6 +413,14 @@ let exact_call_lines : (int * string, unit) Hashtbl.t = Hashtbl.create 16
 let param_prefix = "param#"
 (* Formals a gadget's parametric walk showed must stay concrete (a parameter times a loop index). *)
 let param_excluded : (string, string list) Hashtbl.t = Hashtbl.create 16
+(* Formals kept concrete together with others because all were numbers at that call
+   ([param_joint]), each one's first numeric argument since and whether a later call gave another
+   ([param_seen]), and the formals walked as parameters again ([param_reinstated]). A joint formal
+   whose argument then varies from call to call is walked as a parameter again, once: kept, it
+   costs a walk per value (m = 2*u + 1 at each trip of u, beside t = 1024 at every call). *)
+let param_joint : (string * string, unit) Hashtbl.t = Hashtbl.create 16
+let param_seen : (string * string, Z.t * bool) Hashtbl.t = Hashtbl.create 64
+let param_reinstated : (string * string, unit) Hashtbl.t = Hashtbl.create 16
 exception Retry_param of int (* the depth of the walk whose parameters changed *)
 let param_big = Z.shift_left Z.one 128
 let is_param v = starts param_prefix v
@@ -577,10 +585,18 @@ let table_affine line bounds name maximum index =
   else match (table_blocked:=Some (name,false); index.terms) with
   | [v,_]->(match List.assoc_opt v bounds with
       | Some (first,last) ->
-        if first<last then raise(Split_loop(v,first+(last-first)/2+1));
+        (* a sum's binder is not a loop: the sum takes its terms one by one (F4) *)
+        if first<last && not (starts "sum#" v) then raise(Split_loop(v,first+(last-first)/2+1));
         fail line "NONUNIFORM_LOOP" "nonuniform table index"
       | None -> fail line "NONUNIFORM_LOOP" "nonuniform table index on a lifted argument")
-  | _->fail line "NONUNIFORM_LOOP" "nonuniform table depends on multiple loop indices"
+  | terms ->
+    (* Several loop indices (a table read at (10*u + j) % n inside both loops): the one with the
+       smallest remaining range is cut first, down to single trips if needed, as a truncated
+       subtraction of several indices is; an exact partition. A sum's binder is not a loop. *)
+    (match List.sort compare (List.filter_map (fun (v,_) -> match List.assoc_opt v bounds with
+       | Some (l,h) when l<h && not (starts "sum#" v) -> Some (h-l,v,l,h) | _ -> None) terms) with
+     | (_,v,l,h)::_ -> raise (Split_loop (v,l+(h-l)/2+1))
+     | [] -> fail line "NONUNIFORM_LOOP" "nonuniform table depends on multiple loop indices")
 (* A failure a parameter caused: name the parameters, so the parametric walk keeps them concrete. *)
 let fail_on_params line reason (operands:affine list) =
   match List.sort_uniq compare (List.concat_map (fun a -> List.filter_map (fun (v,_) ->
@@ -692,6 +708,60 @@ let rec eval line env bounds e = match pinned e with Some z -> scalar_z z | None
     | _ -> eval_bin line env bounds '-' (N 1) inner)
  | Bin(op,x,y)->eval_bin line env bounds op x y
 and eval_bin line env bounds op x y =
+  if op<>'+' && op<>'-' && op<>'*' then eval_affine_bin line env bounds op x y else
+  try eval_affine_bin line env bounds op x y
+  with Split_loop (v,_) as request when Hashtbl.mem residue_info v ->
+    (match class_quotients line env bounds (Bin(op,x,y)) with
+     | Some a -> probe_bump "class quotient: exact on a residue class"; a
+     | None -> raise request)
+(* Quotients on a residue class (step U). Where v = mv*t + rho on every trip of a class and b
+   divides k*mv, (c + k*v)/b = floor((c + k*rho)/b) + k*(v - rho)/b exactly: affine in v with
+   the rational coefficient k/b, which no affine value holds, so a quotient alone still asks for
+   a range split. A sum, truncated difference or constant multiple of such quotients whose
+   coefficients come out whole (338*((x)/2): a wire's block address; (x)/2 - (y)/2: two wires'
+   blocks compared) is the same value as an affine form in v, on every trip of the class. Values
+   are kept as n/d with n affine and d > 0 dividing n at every point of the region; the result
+   is given only when d divides every coefficient of n. Anything else gives None, and the
+   caller raises the request it had. *)
+and class_quotients line env bounds e =
+  let plain e = try Some (eval line env bounds e, Z.one)
+    with Error _ | Split_loop _ | Residue_split _ | Not_found | Param_refusal _ -> None in
+  let rec rat e = match e with
+    | Bin('/',x,y) ->
+      (match plain e with Some r -> Some r | None ->
+       match plain x, plain y with
+       | Some (a,_), Some (b,_) when b.terms=[] && Z.sign b.c>0 ->
+         (match a.terms, (match a.terms with [v,_] -> Hashtbl.find_opt residue_info v | _ -> None) with
+          | [v,k], Some (mv,rho,_) when List.mem_assoc v bounds && Z.equal (Z.erem (Z.mul k mv) b.c) Z.zero
+                                        && Z.sign (fst (interval line bounds a))>=0 ->
+            let g=Z.gcd k b.c in
+            let d=Z.divexact b.c g and kn=Z.divexact k g in
+            let q0=Z.fdiv (Z.add a.c (Z.mul k rho)) b.c in
+            Some ({c=Z.sub (Z.mul d q0) (Z.mul kn rho);terms=[v,kn]}, d)
+          | _ -> None)
+       | _ -> None)
+    | Bin(('+'|'-'|'*') as op,x,y) ->
+      (match rat x, rat y with
+       | Some (a,da), Some (b,db) ->
+         if op='*' then
+           (if a.terms=[] then Some (scale line a.c b, Z.mul da db)
+            else if b.terms=[] then Some (scale line b.c a, Z.mul da db) else None)
+         else
+           let d=Z.lcm da db in
+           let n=combine line (if op='+' then 1 else -1) (scale line (Z.divexact d da) a) (scale line (Z.divexact d db) b) in
+           if op='+' then Some (n,d) else
+           (* truncated: n/d has the sign of n *)
+           let lo,hi=interval line bounds n in
+           let lo,hi=match (if Z.sign lo<0 && Z.sign hi>0 then !relational_range line bounds n else None) with
+             | Some (l,h)->Z.max lo l,Z.min hi h | None->lo,hi in
+           if Z.sign lo>=0 then Some (n,d) else if Z.sign hi<=0 then Some (scalar 0, Z.one) else None
+       | _ -> None)
+    | _ -> plain e in
+  match (try rat e with Error _ | Split_loop _ | Residue_split _ | Not_found | Param_refusal _ -> None) with
+  | Some (n,d) when Z.equal (Z.erem n.c d) Z.zero && List.for_all (fun (_,k) -> Z.equal (Z.erem k d) Z.zero) n.terms ->
+    Some (if Z.equal d Z.one then n else {c=Z.divexact n.c d;terms=List.map (fun (v,k) -> v,Z.divexact k d) n.terms})
+  | _ -> None
+and eval_affine_bin line env bounds op x y =
    let a=eval line env bounds x and b=eval line env bounds y in
    match op with
    | '+'->combine line 1 a b
@@ -1098,6 +1168,15 @@ let rec seval line env bounds e =
            && Z.leq (Z.add (Z.of_int !sum_terms) count) (Z.of_int sum_terms_budget)
         then (match direct () with Some p -> p, false | None -> closed (), false)
         else try closed (), false with
+        | Error ("NONUNIFORM_LOOP", _, _) as refusal when not numeric ->
+          (* No closed form and no number of terms: the loop index of the bound with the smallest
+             range is cut, down to single trips if needed (an exact partition), until the bound
+             is a number and the terms are taken one by one. *)
+          (match List.sort compare (List.filter_map (fun x -> match List.assoc_opt x bounds with
+             | Some (l,h) when l<h && not (starts "sum#" x) -> Some (h-l,x,l,h) | _ -> None)
+             (List.sort_uniq compare (poly_symbols [] bound))) with
+           | (_,x,l,h)::_ -> raise (Split_loop (x,l+(h-l)/2+1))
+           | [] -> raise refusal)
         | Error ("NONUNIFORM_LOOP", reason, l) when numeric ->
           (* F4: the exact term-by-term value at this point *)
           if Z.sign count <= 0 then Symsum.zero, true else (
@@ -5712,8 +5791,28 @@ let interpret source =
           natural_z arm.line (trim (sub arm.text 0 (String.length arm.text-1))), arm) node.children in
       if arms=[] then fail line "CASE" "a case needs an arm";
       if List.length (List.sort_uniq Z.compare (List.map fst arms))<>List.length arms then fail line "CASE" "duplicate arm label";
+      (* A selector that a residue class reads at two values, one on each side of a trip
+         (`case 1 - (1 - m)`: the first trip against the rest), is constant on the class's trips on
+         each side: the loop is cut there (one cut, an exact partition) rather than both arms charged
+         at every trip of the class. *)
+      let constant_apart v pivot = match List.assoc_opt v bounds, Hashtbl.find_opt residue_info v with
+        | Some (l,h), Some (mv,rho,_) when l<pivot && pivot<=h ->
+          let mv=Z.to_int mv and rho=Z.to_int rho in
+          let side lo hi =
+            let lo=lo+(((rho-lo) mod mv)+mv) mod mv and hi=hi-(((hi-rho) mod mv)+mv) mod mv in
+            let side_bounds=(v,(lo,hi))::List.remove_assoc v bounds in
+            lo>hi || (try let a=value line env side_bounds sel_text in
+                        (* one value on the side: every index it names has one point there *)
+                        List.for_all (fun (x,_) -> match List.assoc_opt x side_bounds with
+                          | Some (l,h) -> l=h | None -> false) a.terms
+                      with Error _ | Split_loop _ | Residue_split _ | Not_found | Param_refusal _ -> false) in
+          side l (pivot-1) && side pivot h
+        | _ -> false in
       match (try Some (constant_z line "case selector" (value line env bounds sel_text))
-             with Error("NONUNIFORM_LOOP",_,_) | Split_loop _ -> None) with
+             with
+             | Split_loop (v,pivot) as request when constant_apart v pivot ->
+               diag_bump diag_partitions (Printf.sprintf "case-class-split line %d" line); raise request
+             | Error("NONUNIFORM_LOOP",_,_) | Split_loop _ -> None) with
       | Some v -> (match List.assoc_opt v arms with Some arm -> walk_nodes env bounds arm.children | None -> ())
       | None ->
         (* Exclusive alternatives: one arm runs per point of the region. *)
@@ -6061,6 +6160,16 @@ let interpret source =
                ends " ns" step
                && not (expr_mentions (trim binder) (expression line (trim(sub step 0 (String.length step-3)))))
                && not (every_as_step line env bounds (replace " step " " every " text))
+               (* A sum is exact where a step is read, not as a period: a step that holds a sum which
+                  varies over the region (a word's length read at an index of enclosing loops) stays
+                  a declared step. *)
+               && not (let e=expression line (trim(sub step 0 (String.length step-3))) in
+                       let rec has_sum = function
+                         | Sum _ -> true | Bin (_,a,b) -> has_sum a || has_sum b
+                         | Table (_,i) | TableMax (_,i) -> has_sum i | N _ | Large _ | V _ -> false in
+                       has_sum e && (match (try Some (seval line env bounds e)
+                                          with Error _ | Split_loop _ | Symsum.Unsupported _ | Not_found | Param_refusal _ -> None) with
+                                    | Some p -> not (Symsum.is_const p) | None -> false))
              with Error _ | Not_found -> false) then (
       (* Step SE: a declared step that does not read its own index is `every` with that period. *)
       decr statements;
@@ -6377,7 +6486,11 @@ let interpret source =
         (* Gap bases are offered to this loop's regions until one of them is refused. *)
         let gap_allowed=ref true in
         (* Step U: one walk of the body per residue class of the index present in the region. *)
-        let residue_ends=ref [] in
+        let residue_ends=ref [] and residue_classes=ref [] in
+        (* The first and the last trip of class rho in [first, last). *)
+        let class_trips modulus first last rho =
+          first+(((rho-first) mod modulus)+modulus) mod modulus,
+          last-1-(((last-1-rho) mod modulus)+modulus) mod modulus in
         let residue_arms modulus first last =
           let present=List.sort_uniq compare (List.init (min modulus (last-first)) (fun i -> (first+i) mod modulus)) in
           let arms=List.map (fun rho ->
@@ -6386,9 +6499,11 @@ let interpret source =
             Hashtbl.replace loop_ranges s (lo,hi-1);
             let value={c=Z.zero;terms=[s,Z.one]} in
             let value=match shift with None->value | Some base->combine line 1 base value in
+            (* the class symbol ranges over the class's own trips *)
             rho,rename_summary s symbol (with_binding binder value (fun () ->
-              frame_base_in:=current_base (); walk stack env ((s,(first,last-1))::bounds) node.children))) present in
+              frame_base_in:=current_base (); walk stack env ((s,class_trips modulus first last rho)::bounds) node.children))) present in
           residue_ends:=List.map (fun (rho,(s:summary)) -> rho,s.finish) arms;
+          residue_classes:=arms;
           merge_exclusive line (List.map snd arms) in
         let rec region ?(modulus=1) first last =
           time_check line "loop region";
@@ -6405,7 +6520,7 @@ let interpret source =
             let rec scan l = l != saved_hits && (match l with x :: t -> x=symbol || scan t | [] -> false) in
             offer && scan !gap_hits in
           try
-            residue_ends:=[];
+            residue_ends:=[];residue_classes:=[];
             let child=if modulus>1 && count>1 then residue_arms modulus first last else
               with_binding binder loopvalue (fun () ->
               if offer then gap_ok:=(symbol,List.length stack) :: saved_gap_ok;
@@ -6457,14 +6572,38 @@ let interpret source =
             let peak=add line (mul line (count-1) (max 0 child.retained)) (mul line overlap child.peak) in
             let peak=max peak (max 0 retained) in
             let ports=if !validate_resources then repeat_ports line bounds symbol first count period width child.start child.finish child.ports else no_ports in
+            (* Residue classes: a class's borrowed sites hold on its own trips (a quotient of the
+               index read on the class: 338*(m/2) is 169*m + 338*(rho/2) - 169*rho there), so their
+               hull is taken from its first to its last trip. Each trip's sites lie in its class's
+               hull, which lies in the hull over every trip of the region. *)
+            let ports=if !residue_classes=[] || not !validate_resources then ports else
+              let class_hull t0 t1 (x:site) =
+                let k=Option.value ~default:Z.zero (List.assoc_opt symbol x.base.terms) in
+                {x with base={c=Z.add x.base.c (Z.mul k (Z.of_int (if Z.sign k>=0 then t0 else t1)));terms=List.remove_assoc symbol x.base.terms};
+                  count=Z.add x.count (Z.mul (Z.abs k) (Z.of_int (t1-t0)));
+                  top=(match x.top with Some tp when List.mem_assoc symbol tp.terms -> None | tp -> tp)} in
+              let per_class f=List.concat_map (fun (rho,(c:summary)) ->
+                let t0,t1=class_trips modulus first last rho in f (class_hull t0 t1) c) !residue_classes in
+              (* the windows as [repeat_ports] lays them: times from the body's start, to the last trip's *)
+              let span=Z.mul (Z.of_int (max 0 (count-1))) period in
+              {ports with borrowed=merge_sites line (per_class (fun h c -> List.map h c.ports.borrowed));
+                 windows=per_class (fun h c -> List.map (fun (x,f,l) -> (h x,Z.sub f child.start,Z.add (Z.sub l child.start) span))
+                   (c.ports.windows @ List.map (fun x -> (x,child.start,child.finish)) c.ports.unwindowed))} in
+            (* Counts of trips: count times the body's, or, by residue classes, each class's times
+               its own trips (merged classes keep the largest class's count for every trip). *)
+            let trips f=if !residue_classes=[] then Z.mul (Z.of_int count) (f child) else
+              List.fold_left (fun a (rho,(c:summary)) -> let t0,t1=class_trips modulus first last rho in
+                Z.add a (Z.mul (Z.of_int ((t1-t0)/modulus+1)) (f c))) Z.zero !residue_classes in
             let cm_er,cm_es,cm_exp,cm_imp=cm_loop ~may:(optional<>None) ~seq:(overlap<=1) bounds symbol first count child in
             let s={child with finish=horizon;peak;retained;ports;tail=None;obligations=hull_obligations symbol first count child.obligations;
               cpk=cm_repeat count (max 1 overlap) retained child cm_er cm_es;cexp=cm_exp;cimp=cm_imp;ctail=Z.max Z.zero (Z.sub child.ctail child.start);
               exact=(match exact_horizon with Some h when not (Symsum.is_const h)->Some h | _->None);
               (* from the first trip's busy start to the last trip's busy end, within the horizon *)
               busy=Option.map (fun (b0,b1) -> b0,Z.min horizon (Z.add (Z.mul (Z.of_int (count-1)) period) b1)) busy_c;
-              services=Array.map(mul line service_overlap)child.services;ops=Z.mul (Z.of_int count) child.ops;bvol=Z.mul (Z.of_int count) child.bvol;qvol=Z.add (Z.mul (Z.of_int count) child.qvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);qbvol=Z.add (Z.mul (Z.of_int count) child.qbvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);opc=pf_repeat_opc ~every:(first,period,modulus) line symbol count child;
-              calls=Z.mul (Z.of_int count) child.calls;loops=Z.succ (Z.mul (Z.of_int count) child.loops);compressed=true;
+              services=Array.map(mul line service_overlap)child.services;ops=trips (fun c->c.ops);bvol=trips (fun c->c.bvol);qvol=Z.add (trips (fun c->c.qvol)) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);qbvol=Z.add (trips (fun c->c.qbvol)) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);
+              opc=(let a=pf_repeat_opc ~every:(first,period,modulus) line symbol count child in
+                   if !residue_classes=[] then a else Array.init nopc (fun i->Z.add (Z.sub a.(i) (Z.mul (Z.of_int count) child.opc.(i))) (trips (fun c->c.opc.(i)))));
+              calls=trips (fun c->c.calls);loops=Z.succ (trips (fun c->c.loops));compressed=true;
               envelope=envelope_scale (Z.of_int count) child.envelope} in
             let s={s with cpt=s.cpk} in
             let at=Z.add child.start (Z.mul (Z.of_int (first-lo)) period) in
@@ -7265,6 +7404,22 @@ let interpret source =
   if fails>=3 && wins=0 then None else
   let eligible=param_formals source.gadgets g in
   let excluded=Option.value ~default:[] (Hashtbl.find_opt param_excluded name) in
+  let excluded=if not (List.exists (fun f -> Hashtbl.mem param_joint (name,f)) excluded) then excluded else (
+    List.iter (fun (f,(a:affine)) -> if Hashtbl.mem param_joint (name,f) && a.terms=[] then
+      match Hashtbl.find_opt param_seen (name,f) with
+      | None -> Hashtbl.replace param_seen (name,f) (a.c,false)
+      | Some (z,false) when not (Z.equal z a.c) -> Hashtbl.replace param_seen (name,f) (z,true)
+      | _ -> ()) (List.combine g.formals args);
+    let varied f = Hashtbl.mem param_joint (name,f)
+                   && (match Hashtbl.find_opt param_seen (name,f) with Some (_,v) -> v | None -> false) in
+    if List.exists varied excluded then (
+      let back=List.filter varied excluded in
+      List.iter (fun f -> Hashtbl.remove param_joint (name,f); Hashtbl.remove param_seen (name,f);
+        Hashtbl.replace param_reinstated (name,f) ()) back;
+      let kept=List.filter (fun f -> not (List.mem f back)) excluded in
+      diag_bump diag_partitions (Printf.sprintf "param-reinstate %s %s" name (String.concat "," back));
+      Hashtbl.replace param_excluded name kept; kept)
+    else excluded) in
   let eligible=List.filter (fun f -> not (List.mem f excluded)) eligible in
   let chosen=List.filter (fun (f,a) -> List.mem f eligible &&
       not (List.exists (fun (v,_) -> starts abstract_prefix v) a.terms) &&
@@ -7330,6 +7485,14 @@ let interpret source =
         let mine=List.filter_map (fun (d,f) -> if d=depth then Some f else None) owned in
         (* Another level's parameter: its walk handles it; this level has not failed. *)
         if mine=[] then (raise (Error("NONUNIFORM_LOOP",reason,at))) else (
+        (* A formal whose argument here is a number costs no reuse when kept concrete (the
+           summary's key holds the number either way): such formals go first, and the rest only
+           if the refusal comes again (m*n*t with t = 1024 at every call: keep t, walk m). *)
+        let numeric=List.filter (fun f -> match List.assoc_opt f chosen with
+          | Some (a:affine) -> a.terms=[] | None -> false) mine in
+        let mine=if numeric<>[] && List.length numeric<List.length mine then numeric else mine in
+        if List.length mine>=2 then List.iter (fun f ->
+          if not (Hashtbl.mem param_reinstated (name,f)) then Hashtbl.replace param_joint (name,f) ()) mine;
         Hashtbl.replace param_excluded name (List.sort_uniq compare (mine @ excluded));
         diag_bump diag_partitions (Printf.sprintf "param-exclude %s %s @%d" name (String.concat "," mine) at);
         raise (Retry_param depth))

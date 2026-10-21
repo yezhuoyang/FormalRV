@@ -61,3 +61,59 @@ case range_split_inside_a_residue_class.period_three.forty_trips
   line 7 |   resource { qubits: 64 total, runtime: 4000 ns }
   line 9 |   for 0 <= m < 40 every 100 ns:
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=64 dynamic_instruction_count=40 services=1,0,0,0,0,0 no-findings
+
+listing l4
+| machine { qubits: 600 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| gadget touch[data: 600, ancilla: 0, c: 0, syndrome: 0](x, y, z) spans 100 ns:
+|   @0 ns H data[x + y]
+|   for 0 <= r < z every 100 ns:
+|     @0 ns H data[1 - x]
+| spec program:
+|   resource { qubits: 600 total, runtime: 60000 ns }
+| program[data: 600, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= m < 600 every 100 ns:
+|     @0 ns call touch(m%2, 2*(m/2), 1 - (1 - ((m + 1)/2 - m/2 + (m/2 - (m + 1)/2))))
+
+case quotient_on_a_residue_class
+  of l4
+  note a two-qubit block: 2*(m/2) is m - rho on class rho of m mod 2, and (m + 1)/2 against m/2 is 1 on the odd class, 0 on the even one; one walk of the two classes, no range split, the same figures as the 600 statements written out (900 gates: the odd trips' second H counted on the odd trips only)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=60000 peak_qubits_upper_bound=600 dynamic_instruction_count=900 no-findings
+
+case quotient_on_a_residue_class.overlapping_trips_refused
+  of l4
+  line 11 |   for 0 <= m < 600 every 50 ns:
+  note every odd trip touches data[0] 50 ns after trip 0 began: the 600 statements written out are refused too
+  expect status=ERROR code=QUBIT_BUSY line=11
+
+listing l5
+| machine { qubits: 601 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| gadget pair[data: 601, ancilla: 0, c: 0, syndrome: 0](x, y) spans 100 ns:
+|   @0 ns H data[x + y]
+| spec chain:
+|   resource { qubits: 600 total, runtime: 60000 ns }
+| gadget chain[data: 601, ancilla: 0, c: 0, syndrome: 0](w) spans 60000 ns:
+|   for 0 <= m < 600 every 100 ns:
+|     case 1 - (1 - m):
+|       1:
+|         @0 ns call pair((m + w + 1)%2, 2*((m + w + 1)/2))
+|       0:
+|         @0 ns call pair(0, w)
+| spec program:
+|   resource { qubits: 601 total, runtime: 60000 ns }
+| program[data: 601, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns call chain(0)
+
+case first_trip_case_under_residue_classes
+  of l5
+  note the shape of a Cuccaro chain: trip 0 takes arm 0 (qubit 0), trips 1..599 arm 1 (qubit m + 1, a block address 2*((m + 1)/2) and a place (m + 1)%2): 600 qubits, not 601; the even class reads the selector as 0 at trip 0 and 1 from trip 2 on, so the loop is cut there (one cut) and each part walked by its classes; the same figures as the 600 calls written out
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=60000 peak_qubits_upper_bound=601 dynamic_instruction_count=600 no-findings
+
+case first_trip_case_under_residue_classes.footprint_one_short
+  of l5
+  line 7 |   resource { qubits: 599 total, runtime: 60000 ns }
+  note the chain's qubits are 600: one fewer is refused
+  expect status=ERROR code=GADGET_BUDGET line=18

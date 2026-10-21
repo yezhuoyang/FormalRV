@@ -613,3 +613,81 @@ case test_units_required_and_initial_data_checked_early.2
   line 7 |   @0 ns ppm_rotate data[0]
   options --bounds-only
   expect status=ERROR code=UNIT line=1
+
+listing l30
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| table wLen = [1, 2, 3, 1, 2]
+| table wStep = [100, 200, 300]
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| gadget touch[data: 8, ancilla: 0, c: 0, syndrome: 0](x) spans 100 ns:
+|   @0 ns H data[x]
+| spec program:
+|   resource { qubits: 8 total, runtime: 16000 ns }
+| program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= u < 4 every 4000 ns:
+|     for 0 <= q < 3 every 1200 ns:
+|       for 1 <= r < 3 step (Σ s < wLen[(2*u + q)%5] . wStep[s]) + 40 ns:
+|         @0 ns call touch(r + 2*q)
+
+case sum_step_read_at_enclosing_indices
+  of l30
+  note a declared step that does not read its own index, a table sum at (2*u + q)%5 that changes from trip to trip of both enclosing loops: it stays a declared step (a sum is exact where a step is read), not a period; refused before as a sum that varies with a loop index. The written-out calls take 14,640 ns: the bound charges each enclosing loop's last trip at the largest step over the loop
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=15680 peak_qubits_upper_bound=8 dynamic_instruction_count=24 no-findings
+
+case sum_step_read_at_enclosing_indices.trips_meet
+  of l30
+  line 12 |     for 0 <= q < 3 every 500 ns:
+  line 14 |         @0 ns call touch(r)
+  note every trip on qubits 1 and 2, 500 ns apart: at u = 1 the first trip's second call (step 640 ns) meets the next trip's (step 140 ns) at 640 ns; the 24 calls written out are refused too
+  expect status=ERROR code=LOOP_BORROW_OVERLAP line=12
+
+listing l31
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| table wLen = [1, 2, 3, 1, 2, 1]
+| table wStep = [100, 200, 300]
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| gadget touch[data: 8, ancilla: 0, c: 0, syndrome: 0](x) spans 100 ns:
+|   @0 ns H data[x]
+| spec program:
+|   resource { qubits: 8 total, runtime: 16000 ns }
+| program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= u < 4 every 4000 ns:
+|     for 0 <= q < 3 every 1300 ns:
+|       for 1 <= r < 3 step (Σ s < tablemax(wLen, (2*u + q)%5 + 1) . wStep[s]) + 40 ns:
+|         @0 ns call touch(r + 2*q)
+
+case prefix_maximum_step_read_at_enclosing_indices
+  of l31
+  note a declared step summed up to a prefix maximum of a table, tablemax(wLen, (2*u + q)%5 + 1), read at an index of both enclosing loops: the read has no affine value, so the loop with the smaller range is cut, then the other (an exact partition, as for a truncated subtraction of several indices); refused before (a nonuniform table at several loop indices). The same figures as the 24 calls written out
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=15340 peak_qubits_upper_bound=8 dynamic_instruction_count=24 no-findings
+
+case prefix_maximum_step_read_at_enclosing_indices.trips_meet
+  of l31
+  line 12 |     for 0 <= q < 3 every 500 ns:
+  line 14 |         @0 ns call touch(r)
+  note every trip on qubits 1 and 2, 500 ns apart: a trip whose step is 640 ns meets the next trip's second call; the 24 calls written out are refused too
+  expect status=ERROR code=LOOP_BORROW_OVERLAP line=12
+
+listing l32
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| table wLen = [1, 2, 3, 1, 2, 1]
+| table wStart = [0, 1, 0, 2, 1, 0, 1]
+| table wStep = [100, 200, 300, 150, 250, 50, 75]
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| gadget touch[data: 8, ancilla: 0, c: 0, syndrome: 0](x) spans 100 ns:
+|   @0 ns H data[x]
+| spec program:
+|   resource { qubits: 8 total, runtime: 16000 ns }
+| program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= u < 4 every 4000 ns:
+|     for 0 <= q < 3 every 1300 ns:
+|       for 1 <= r < 3 step (Σ s < tablemax(wLen, (2*u + q)%5 + 1) . tablemax(wStep, s + tablemax(wStart, (2*u + q)%5 + 1) + 1)) + 40 ns:
+|         @0 ns call touch(r + 2*q)
+
+case word_step_with_nested_prefix_maxima
+  of l32
+  note a rotation word's step: the sum of code steps tablemax(wStep, s + tablemax(wStart, j) + 1) over s < tablemax(wLen, j), j = (2*u + q)%5 + 1. The sum has no closed form at a symbolic j, so the loops whose indices its bound reads are cut until it has a number of terms, which are then taken one by one (a read at the sum's own binder is a term, not a loop to cut). The same figures as the 24 calls written out
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=15640 peak_qubits_upper_bound=8 dynamic_instruction_count=24 no-findings
