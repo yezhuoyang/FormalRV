@@ -1,0 +1,3 @@
+spec ge2021Unlookup:
+  resource { qubits: 2032024 total, runtime: 1069488090 ns, service_window: 0 .. 1069488090 ns, gates: 205081 total, factories: 3 total, decoders: 282 total, classical_data_bandwidth: 410592 bits/us, qubit_routing_bandwidth: 29140 qubits/us, ancilla_bandwidth: 52452 qubits/us }
+

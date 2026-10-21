@@ -1,4 +1,4 @@
-(* Expected attempts at every layer of the hierarchy.
+(* Expected attempts of a paper program, at the .qppm layer.
 
    Every paper program prints its shot obligation in the noise block of its
    .qppm (compiler/lib/prog_to_qppm/noise_count.ml, [fault_lines]):
@@ -6,91 +6,94 @@
    b the source event's bound less the synthesis budget. Lean proves the line
    for every realisation with location budget Λ
    (Semantic/Compilation/StochasticSuccess.lean, [expected_runs_printed]).
-   A .qppm has no time: its idle count N_I is the volume V of a schedule. Each
-   layer's schedule therefore gives its own Λ and its own expected attempts.
+   The shot count ends at the .qppm layer: the layers below are assumed to
+   realise its rates, and change only the time of an attempt.
 
-   Λ is evaluated at each paper's published rates, the stated inputs of its
-   StochasticSuccess.lean, from:
-   - a .qppm: its printed counts N_L and N_T at the point, by the leaf rule
-     that prints them ([Noise_count.leaf]; a synthesis request charges
-     synthBits[d] and tSynth[d]), the CCZ-type states apart from the |T>
-     states because their rates differ;
-   - a .qec: the states its statements request (each rotation its rmagic
-     |T> states) and its |Y+> preparations;
-   - a schedule: every block of the register for the attempt, at its code's
-     round, and the time its logical ancillas live;
-   - a System listing: its VM location block (block-rounds per code, the
-     other allocated qubit-time in chunks of one block-round, and the states
-     it requested).
-   Physical surgery regions and factory workspace are charged only at the
-   System layer, where the VM counts them; logical measurements are charged
-   separately only at the PPM layer (N_L), as the .qppm prints them, and are
-   inside the block-rounds elsewhere. Λ is exact; the success bound and the
-   expected attempts are its exponential, in floating point. *)
+   Λ is evaluated at each paper's published rates over the .qppm's own
+   locations: its printed counts N_L and N_T at the point, by the leaf rule that
+   prints them ([Noise_count.leaf]; a synthesis request charges synthBits[d] and
+   tSynth[d]), the CCZ-type states apart from the |T> states because their rates
+   differ; and its idle locations N_I = V, one logical carrier for one round. A
+   .qppm has no time, so V comes from a schedule ([of_schedule]): every block of
+   the register for the attempt at its code's round, and the time the fresh
+   qubits live. Λ is exact; the success bound and the expected attempts are its
+   exponential, in floating point. *)
 
 open Formalrv_compile
 
 let fail s = invalid_arg ("shot count: " ^ s)
 
-type code_rate = { per_round : Q.t; block_qubits : int }
+(* A code's block error per round, and the logical qubits a block holds. *)
+type code_rate = { per_round : Q.t; logicals : int }
 
 type rates = {
   paper : string;
   codes : (string * code_rate) list;
-  chunk : string;          (* the code whose block-round is one chunk of other qubit-time *)
   measurement : Q.t;       (* one logical measurement or |Y+> preparation (pL) *)
   ccz : Q.t; t : Q.t;
-  bound : Q.t;             (* b at the point *)
+  source_success : Q.t;    (* the proved source success at the point *)
+  synthesis_error : Q.t;   (* E, the synthesis (approximation) budget *)
+  bound : Q.t;             (* b at the point, at most source_success - synthesis_error *)
   event : string;
   source : string;
 }
 
 let q s = Q.of_string s
 
-(* GidneyEkera2021/Semantic/Compilation/StochasticSuccess.lean, ge_budget and ge_value. *)
+(* GidneyEkera2021/Semantic/Compilation/StochasticSuccess.lean, the geRate
+   definitions. The source success 1 - ehTail - 2^-ehB >= 0.99 at the paper
+   point (PaperPointRequires.success_bound_at_point), less the certified
+   readout's synthesis error E < 0.000281. *)
 let ge2021 = {
   paper="ge2021";
-  codes=["Surface",{per_round=q "1/1000000000000000";block_qubits=729}];
-  chunk="Surface";
+  codes=["Surface",{per_round=q "1/1000000000000000";logicals=1}];
   measurement=q "27/1000000000000000";
   ccz=q "544/10000000000000"; t=q "544/10000000000000";
+  source_success=q "99/100"; synthesis_error=q "281/1000000";
   bound=q "9897/10000";
   event="one recovery: ehRecoverable on the measured exponent registers";
   source="FormalRV/Audit/GidneyEkera2021/Semantic/Compilation/StochasticSuccess.lean (geRate*, ge_value)"}
 
-(* Gidney2025/Semantic/Compilation/StochasticSuccess.lean, g25_budget and g25_value. *)
+(* Gidney2025/Semantic/Compilation/StochasticSuccess.lean, the g25Rate
+   definitions. The source success 1/8 for one useful pair, less the gradient
+   preparation's synthesis error E <= 32 * 2*10^-9. *)
 let gidney2025 = {
   paper="gidney2025";
-  codes=["Surface",{per_round=q "1/1000000000000000";block_qubits=625};
-         "YokedSurface2D_d11_w16_ws",{per_round=q "194/1000000000000000";block_qubits=34969}];
-  chunk="Surface";
+  codes=["Surface",{per_round=q "1/1000000000000000";logicals=1};
+         "YokedSurface2D_d11_w16_ws",{per_round=q "194/1000000000000000";logicals=194}];
   measurement=q "25/1000000000000000";
   ccz=q "1/1000000000000"; t=q "1/10000000";
+  source_success=q "1/8"; synthesis_error=q "64/1000000000";
   bound=q "1249999/10000000";
   event="one useful pair: ehGoodPair with a nonzero exponent register (the paper recovers from nine)";
   source="FormalRV/Audit/Gidney2025/Semantic/Compilation/StochasticSuccess.lean (g25Rate*, g25_value)"}
 
-(* CainXu2026/Semantic/Compilation/StochasticSuccess.lean, cx_budget. *)
+(* CainXu2026/Semantic/Compilation/StochasticSuccess.lean, the cxRate
+   definitions. The source success 0.99 and the certified readout's synthesis
+   error E < 0.000281, as for Gidney-Ekera. *)
 let cainxu = {
   paper="cainxu";
-  codes=["LP24",{per_round=q "1/100000000000";block_qubits=5278}];
-  chunk="LP24";
+  codes=["LP24",{per_round=q "1/100000000000";logicals=1480}];
   measurement=q "14/100000000000";
   ccz=q "112/1000000000000"; t=q "2/1000000";
+  source_success=q "99/100"; synthesis_error=q "281/1000000";
   bound=q "9897/10000";
   event="one recovery: ehRecoverable on the measured exponent registers";
   source="FormalRV/Audit/CainXu2026/Semantic/Compilation/StochasticSuccess.lean (cxRate*, cx_budget)"}
 
-let of_paper = function
-  | "ge2021" -> ge2021 | "gidney2025" -> gidney2025 | "cainxu" -> cainxu
-  | p -> fail ("no published rates for " ^ p)
+let of_paper p =
+  let r = match p with
+    | "ge2021" -> ge2021 | "gidney2025" -> gidney2025 | "cainxu" -> cainxu
+    | p -> fail ("no published rates for " ^ p) in
+  if Q.gt r.bound (Q.sub r.source_success r.synthesis_error) then
+    fail (p ^ ": the bound exceeds the source success less the synthesis error");
+  r
 
 let code_rate r code = match List.assoc_opt code r.codes with
   | Some c -> c | None -> fail (r.paper ^ ": no published rate for code " ^ code)
 
 type exposure = {
   block_rounds : (string * Z.t) list;
-  other_chunks : Z.t;
   measurements : Z.t;
   ccz_states : Z.t; t_states : Z.t;
 }
@@ -98,8 +101,7 @@ type exposure = {
 (* (label, count, rate) for every kind of location. *)
 let terms r e =
   List.map (fun (code,n) -> "block-rounds " ^ code,n,(code_rate r code).per_round) e.block_rounds
-  @ ["other qubit-time",e.other_chunks,(code_rate r r.chunk).per_round;
-     "logical measurements and |Y+>",e.measurements,r.measurement;
+  @ ["logical measurements and |Y+>",e.measurements,r.measurement;
      "CCZ-type states",e.ccz_states,r.ccz;
      "|T> states",e.t_states,r.t]
 
@@ -110,23 +112,33 @@ let budget r e =
 
 let quantity = Gap_attribution.quantity
 
-let json r e ~attempt_ns =
-  let lambda = budget r e in
-  let success = exp (-. Q.to_float lambda) *. Q.to_float r.bound in
+(* The success bound exp(-Λ)·b, the expected attempts it gives and, when the
+   time of an attempt is known, the expected time. *)
+let attempts_fields ?attempt_ns ~lambda ~bound () =
+  let success = exp (-. Q.to_float lambda) *. Q.to_float bound in
   let attempts = 1. /. success in
-  let hours ns = Q.to_float ns /. 3.6e12 in
-  `Assoc [
-    "attempt",quantity attempt_ns;
-    "event",`String r.event;
+  (* (Λ - ln b)/ln 10, finite where the bound itself overflows a float. *)
+  let log10_attempts = (Q.to_float lambda -. log (Q.to_float bound)) /. log 10. in
+  ["lambda",`Assoc ["exact",`String (Q.to_string lambda);"value",`Float (Q.to_float lambda)];
+   "noiseless_bound",`String (Q.to_string bound);
+   "success_lower_bound",`Float success;
+   "expected_attempts_upper_bound",`Float attempts;
+   "log10_expected_attempts_upper_bound",`Float log10_attempts]
+  @ match attempt_ns with
+    | None -> []
+    | Some t ->
+        let hours = Q.to_float t /. 3.6e12 in
+        ["attempt",quantity t;
+         "expected_time_upper_bound_hours",`Float (hours *. attempts);
+         "log10_expected_time_upper_bound_hours",`Float (log10 hours +. log10_attempts)]
+
+let json r e ~attempt_ns =
+  `Assoc (["event",`String r.event;
     "locations",`List (List.map (fun (label,n,rate) -> `Assoc [
       "kind",`String label;"count",`String (Z.to_string n);"rate",`String (Q.to_string rate);
-      "budget",`Float (Q.to_float (Q.mul (Q.of_bigint n) (Q.div rate (Q.sub Q.one rate))))]) (terms r e));
-    "lambda",`Assoc ["exact",`String (Q.to_string lambda);"value",`Float (Q.to_float lambda)];
-    "noiseless_bound",`String (Q.to_string r.bound);
-    "success_lower_bound",`Float success;
-    "expected_attempts_upper_bound",`Float attempts;
-    "expected_time_upper_bound_hours",`Float (hours attempt_ns *. attempts);
-    "rates",`String r.source]
+      "budget",`Float (Q.to_float (Q.mul (Q.of_bigint n) (Q.div rate (Q.sub Q.one rate))))]) (terms r e))]
+    @ attempts_fields ~attempt_ns ~lambda:(budget r e) ~bound:r.bound ()
+    @ ["rates",`String r.source])
 
 (* ---- counts ------------------------------------------------------------- *)
 
@@ -184,12 +196,6 @@ let ancilla_code (file : Qec_ast.qec_file) =
   match List.find_map (function Qec_ast.FFam (code,_,"LogicalAncilla") -> Some code | _ -> None)
     file.prog_formals with Some c -> c | None -> fail "no LogicalAncilla family"
 
-(* The |T> items of the certified word a rotation request of depth e walks
-   (Rotation_synthesis.word, the words the System compiler's tables hold):
-   its pi/8 items, code mod 8 in {6,7}. *)
-let word_t_items e neg =
-  Array.fold_left (fun n c -> if (c mod 8)/2=3 then n+1 else n) 0 (Rotation_synthesis.word e neg)
-
 (* The inputs with each tSynth[e] the |T> items of the certified word of
    depth e. A listing walks that word for a rotation of depth e whatever the
    inputs declare (Sysc_expand.walk_units registers the words' own tables);
@@ -197,8 +203,8 @@ let word_t_items e neg =
    1..max_depth has the empty word. *)
 let word_arrays arrays name e =
   if name<>"tSynth" then arrays name e else begin
-    let n=word_t_items e false in
-    if word_t_items e true<>n then
+    let n=Rotation_synthesis.t_items e false in
+    if Rotation_synthesis.t_items e true<>n then
       fail (Printf.sprintf "the two words of depth %d hold different pi/8 items" e);
     Some n end
 
@@ -217,54 +223,15 @@ let listing_t_states ~point ~arrays ~unknown_tables file =
 let ceil_q x = Z.cdiv (Q.num x) (Q.den x)
 
 (* A schedule of one attempt: the register for the attempt at each code's
-   round, the live logical ancillas on their code, and the states counted for
-   the layer. *)
-let of_schedule ~register ~round ~attempt_ns ~ancilla_ns ~ancilla_code ~measurements ~ccz ~t =
+   round, the fresh qubits for their lifetimes on the ancilla code, and the
+   .qppm's counted locations. A fresh qubit is one logical qubit, charged its
+   code's block rate over the logical qubits a block holds. *)
+let of_schedule r ~register ~round ~attempt_ns ~ancilla_ns ~ancilla_code ~measurements ~ccz ~t =
+  let fresh = Q.div ancilla_ns (Q.of_int (code_rate r ancilla_code).logicals) in
   let rounds code blocks extra =
     ceil_q (Q.div (Q.add (Q.mul (Q.of_int blocks) attempt_ns) extra) (round code)) in
   let codes=List.sort_uniq compare (ancilla_code :: List.map fst register) in
   {block_rounds=List.map (fun code ->
      let blocks=Option.value ~default:0 (List.assoc_opt code register) in
-     code,rounds code blocks (if code=ancilla_code then ancilla_ns else Q.zero)) codes;
-   other_chunks=Z.zero;measurements;ccz_states=ccz;t_states=t}
-
-let big (j : Yojson.Safe.t) = match j with
-  | `Int n -> Z.of_int n | `Intlit s -> Z.of_string s
-  | `String s -> Z.of_string s
-  | _ -> fail "location counter is not an integer"
-
-(* A System listing's VM location block. A single-code listing reports its
-   counters without the @CODE suffix; a yoked code's outer rounds are rounds
-   of that code too. *)
-let of_location r (loc : Yojson.Safe.t) =
-  let field k = match Yojson.Safe.Util.member k loc with `Null -> None | v -> Some (big v) in
-  let single=List.length r.codes=1 in
-  let per name code = match field (name ^ "@" ^ code) with
-    | Some v -> v
-    | None when single -> (match field name with Some v -> v | None -> fail ("location has no " ^ name))
-    | None -> fail ("location has no " ^ name ^ "@" ^ code) in
-  let block_rounds=List.map (fun (code,_) ->
-    let outer=Option.value ~default:Z.zero (field ("block_rounds@" ^ code ^ ".outer")) in
-    code,Z.add (per "block_rounds" code) outer) r.codes in
-  let block_qubit_ns=List.fold_left (fun acc (code,c) ->
-    Z.add acc (Z.mul (Z.of_int c.block_qubits) (per "block_ns" code))) Z.zero r.codes in
-  let all=match field "qubit_ns_all" with Some v -> v | None -> fail "location has no qubit_ns_all" in
-  let other=Z.sub all block_qubit_ns in
-  if Z.sign other < 0 then fail "blocks hold more qubit-time than the listing";
-  let chunk=Z.mul (Z.of_int (code_rate r r.chunk).block_qubits) (per "round_ns" r.chunk) in
-  let ops=Yojson.Safe.Util.member "opcode_counts" loc in
-  let op k = match Yojson.Safe.Util.member k ops with `Null -> Z.zero | v -> big v in
-  let y=if Z.sign (op "magic |Y+>") > 0 then op "magic |Y+>" else op "S" in
-  {block_rounds;other_chunks=Z.cdiv other chunk;measurements=y;
-   ccz_states=Z.add (op "magic |CCZ>") (op "magic |AutoCCZ>");t_states=op "magic |T>"}
-
-(* A VM-validated listing: its location block, with [t] its |T> states, those
-   of the certified words it walks (listing_t_states); the VM's own count
-   bounds each word by its length. *)
-let listing_json r ~arrays ~t ~attempt_ns loc =
-  let e=of_location r loc in
-  match json r ~attempt_ns {e with t_states=t} with
-  | `Assoc xs -> `Assoc (xs @ ["vm_t_states_upper_bound",`String (Z.to_string e.t_states);
-      "declared_tsynth_is_words",`Bool (tsynth_is_words ~arrays);
-      "t_states_note",`String "the listing walks the certified word of each rotation's depth, so its |T> states are the words' pi/8 items (the .qec's requests when its declared tSynth is the words'); the VM's count bounds each word by its length"])
-  | j -> j
+     code,rounds code blocks (if code=ancilla_code then fresh else Q.zero)) codes;
+   measurements;ccz_states=ccz;t_states=t}

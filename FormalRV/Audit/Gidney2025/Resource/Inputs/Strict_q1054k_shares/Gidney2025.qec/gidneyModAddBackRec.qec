@@ -1,0 +1,79 @@
+gadget gidneyModAddBackRec[LogicData: 422, c: 20014800, ancilla: 20044329](p, rOff, qecParam57, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16_ws[7] Cold, Surface[84 + P*1686356 + 5679666] LogicalAncilla, Surface[415] Hot2):
+  requires 1 ≤ 21 ∧ rv_database + 69 ≤ qecParam57 ∧ 21 ≤ rOff ∧ qecParam57 + rOff + 1 ≤ dim ∧ 1280 ≤ rv_database + 64 ∧ 1280 ≤ rv_database + 68 ∧ 1280 ≤ rv_database ∧ 1280 ≤ rv_database + 1 ∧ 1280 ≤ rv_database + 2 ∧ 1280 ≤ rv_database + 3 ∧ 1280 ≤ rv_database + 4 ∧ rv_database + 65 ≤ 1695 ∧ rv_database + 69 ≤ 1695 ∧ (∀ t1 < 22 . rv_database + 3*t1 + 1 ≤ 1695) ∧ (∀ t1 < 21 . rv_database + 3*t1 + 1 ≤ 1695) ∧ (∀ t1 < 21 . rv_database + (3*t1 + 1) + 1 ≤ 1695) ∧ (∀ t1 < 21 . rv_database + (3*t1 + 2) + 1 ≤ 1695) ∧ (∀ t1 < 21 . rv_database + (3*(t1 - 1) + 2) + 1 ≤ 1695) ∧ (∀ t1 < 21 . rv_database + (3*t1 + 3) + 1 ≤ 1695) ∧ (∀ t1 < 21 . rv_database + (3*t1 + 4) + 1 ≤ 1695) ∧ rv_database + 1 ≤ 1695 ∧ rv_database + 2 ≤ 1695 ∧ rv_database + 3 ≤ 1695 ∧ rv_database + 4 ≤ 1695 ∧ rv_database + 5 ≤ 1695 ∧ (∀ t1 < 22 . rv_database + (3*t1 + 1) + 1 ≤ 1695) ∧ (∀ t1 < 21 . rv_database + 63 ≤ 1695) ∧ (∀ t1 < 21 . rv_database + 65 ≤ 1695) ∧ (∀ t1 < 21 . rv_database + 64 ≤ 1695) ∧ (∀ t1 < 21 . rv_database + 60 ≤ 1695) ∧ (∀ t1 < 21 . rv_database + 62 ≤ 1695) ∧ (∀ t1 < 21 . rv_database + 61 ≤ 1695)
+  alloc LogicalAncilla[0,1)
+  prepare |+> -> LogicalAncilla[0,1)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,51)
+  merged_operand_2 LogicDataMerged0 = merge Z[Hot2[rv_database + 64 - 1280][0]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,51) -> c[0,50) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=25 using ancilla[51,31251) -> syndrome[0,31200)
+  decode rounds=25 syndrome[0,31200)
+  decode rounds=25 c[0,50)
+  Z[Hot2[rv_database + 64 - 1280][0]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+  alloc ancilla[31251,31252)
+  prepare |+> -> ancilla[31251,31252)
+  alloc ancilla[31252,31302)
+  merged_operand_2 LogicDataMerged1 = merge X[LogicalAncilla[0][0]] X[Hot2[rv_database + 68 - 1280][0]] with ancilla[31251,31252) checks ancilla[31252,31302) -> c[50,100) commuting=proved
+  extract LogicDataMerged1[0][0] rounds=25 using ancilla[31302,62502) -> syndrome[31200,62400)
+  decode rounds=25 syndrome[31200,62400)
+  decode rounds=25 c[50,100)
+  X[LogicalAncilla[0][0]] X[Hot2[rv_database + 68 - 1280][0]] = split LogicDataMerged1
+  measure Z[LogicalAncilla[0][0]] -> c[100,125)
+  decode rounds=1 c[100,125)
+  frame on c[98,100) Z[Hot2[rv_database + 64 - 1280][0]]
+  frame on c[48,50) X[Hot2[rv_database + 68 - 1280][0]]
+  frame on c[100,125) X[Hot2[rv_database + 68 - 1280][0]]
+  conditionalAddPNC(22, 68, p, qecParam57, rv_database, 62502, 1, 62400, 125, Cold, LogicalAncilla, Hot2)
+  alloc LogicalAncilla[634,635)
+  prepare |Y+> -> LogicalAncilla[634,635)
+  alloc ancilla[19934925,19934926)
+  prepare |+> -> ancilla[19934925,19934926)
+  alloc ancilla[19934926,19934976)
+  merged_operand_2 LogicDataMerged2 = merge Z[Hot2[rv_database + 68 - 1280][0]] Z[LogicalAncilla[634][0]] with ancilla[19934925,19934926) checks ancilla[19934926,19934976) -> c[51950,52000) commuting=proved
+  extract LogicDataMerged2[0][0] rounds=25 using ancilla[19934976,19966176) -> syndrome[19905600,19936800)
+  decode rounds=25 syndrome[19905600,19936800)
+  decode rounds=25 c[51950,52000)
+  Z[Hot2[rv_database + 68 - 1280][0]] Z[LogicalAncilla[634][0]] = split LogicDataMerged2
+  measure X[LogicalAncilla[634][0]] -> c[52000,52025)
+  decode rounds=1 c[52000,52025)
+  frame on c[51998,52000) Z[Hot2[rv_database + 68 - 1280][0]]
+  frame on c[52000,52025) Z[Hot2[rv_database + 68 - 1280][0]]
+  alloc LogicalAncilla[635,636)
+  prepare |Y+> -> LogicalAncilla[635,636)
+  alloc ancilla[19966176,19966177)
+  prepare |+> -> ancilla[19966176,19966177)
+  alloc ancilla[19966177,19966227)
+  merged_operand_2 LogicDataMerged3 = merge X[Hot2[rv_database + 68 - 1280][0]] Z[LogicalAncilla[635][0]] with ancilla[19966176,19966177) checks ancilla[19966177,19966227) -> c[52025,52075) commuting=proved
+  extract LogicDataMerged3[0][0] rounds=25 using ancilla[19966227,19997427) -> syndrome[19936800,19968000)
+  decode rounds=25 syndrome[19936800,19968000)
+  decode rounds=25 c[52025,52075)
+  X[Hot2[rv_database + 68 - 1280][0]] Z[LogicalAncilla[635][0]] = split LogicDataMerged3
+  measure X[LogicalAncilla[635][0]] -> c[52075,52100)
+  decode rounds=1 c[52075,52100)
+  frame on c[52073,52075) X[Hot2[rv_database + 68 - 1280][0]]
+  frame on c[52075,52100) X[Hot2[rv_database + 68 - 1280][0]]
+  alloc LogicalAncilla[636,637)
+  prepare |Y+> -> LogicalAncilla[636,637)
+  alloc ancilla[19997427,19997428)
+  prepare |+> -> ancilla[19997427,19997428)
+  alloc ancilla[19997428,19997478)
+  merged_operand_2 LogicDataMerged4 = merge Z[Hot2[rv_database + 68 - 1280][0]] Z[LogicalAncilla[636][0]] with ancilla[19997427,19997428) checks ancilla[19997428,19997478) -> c[52100,52150) commuting=proved
+  extract LogicDataMerged4[0][0] rounds=25 using ancilla[19997478,20028678) -> syndrome[19968000,19999200)
+  decode rounds=25 syndrome[19968000,19999200)
+  decode rounds=25 c[52100,52150)
+  Z[Hot2[rv_database + 68 - 1280][0]] Z[LogicalAncilla[636][0]] = split LogicDataMerged4
+  measure X[LogicalAncilla[636][0]] -> c[52150,52175)
+  decode rounds=1 c[52150,52175)
+  frame on c[52148,52150) Z[Hot2[rv_database + 68 - 1280][0]]
+  frame on c[52150,52175) Z[Hot2[rv_database + 68 - 1280][0]]
+  alloc ancilla[20028678,20028679)
+  prepare |+> -> ancilla[20028678,20028679)
+  alloc ancilla[20028679,20028729)
+  merged_operand_1 LogicDataMerged5 = merge Z[Hot2[rv_database + 68 - 1280][0]] with ancilla[20028678,20028679) checks ancilla[20028679,20028729) -> c[52175,52225) commuting=proved
+  extract LogicDataMerged5[0][0] rounds=25 using ancilla[20028729,20044329) -> syndrome[19999200,20014800)
+  decode rounds=25 syndrome[19999200,20014800)
+  decode rounds=25 c[52175,52225)
+  Z[Hot2[rv_database + 68 - 1280][0]] = split LogicDataMerged5
+  source c[qecParam57 + rOff] <- c[52223,52225)
+  frame on source c[qecParam57 + rOff] X[Hot2[rv_database + 68 - 1280][0]]
+

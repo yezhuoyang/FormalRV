@@ -218,14 +218,15 @@ let pauli_class (g : string) (i : int) : char =
 
 (* `local-rounds`: the operands of round helper [name]'s own patch extraction, read from the
    listing: an ancilla its body requested (and has not released), or `dbase + i`, i < the size
-   of the helper's code, in its block register; and only when the helper's code is one planar
-   patch (Sysc_expand.planar_patch, from the declaration).  L1 passes a gate between two such
-   operands without a route; L2b reads the calls of every helper with such a gate. *)
+   of the helper's code, in its block register; and only when every check the helper measures
+   is a face of one planar patch of its block (Sysc_expand.local_round, from the declaration and
+   the helper's phase).  L1 passes a gate between two such operands without a route; L2b reads
+   the calls of every helper with such a gate. *)
 let round_local ~(local_rounds : bool) (code : Code.block) (name : string) : qubit -> int option -> bool =
   let port = match Sysc_expand.round_helper_info name with Some k -> k.Sysc_expand.hport | None -> false in
   let own = Sysc_expand.helper_code code name in
   let size = own.Code.n in
-  let local_rounds = local_rounds && Sysc_expand.planar_patch own in
+  let local_rounds = local_rounds && Sysc_expand.local_round code name in
   let block_reg = if port then "ancilla" else "data" in
   fun (q : qubit) (inst : int option) -> local_rounds && (inst <> None || (q.reg = block_reg &&
     match lit_diff q.index (Var "dbase") with Some i -> i >= 0 && i < size | None -> false))
@@ -679,8 +680,8 @@ let routes_present ~(machine : M.t) (f : S.sys_file) : int =
    sound only when the window [b, b + n) its call names, b the block argument and n the size
    of the helper's code (never a frame width), is exactly one block of that code.
 
-   WHICH HELPERS.  A round helper whose code is one planar patch (Sysc_expand.planar_patch,
-   read here from the declaration) and whose listing body has a two-qubit gate that L1 passes
+   WHICH HELPERS.  A round helper whose every check is a face of one planar patch of its block
+   (Sysc_expand.local_round, read here from the declaration and the helper's phase) and whose listing body has a two-qubit gate that L1 passes
    by the exemption and not by a route (`walk_line`'s `on_exempt`: read from the listing).  A
    helper whose every gate has its route is not exempt, and its calls are not read here.
 
@@ -761,10 +762,10 @@ type round_block_counts =
 
 (* Does round helper [g]'s listing body use the exemption?  L1's own walk of it with the
    exemption allowed: a gate it passes without a completed route.  A body the walk refuses
-   counts as using it (L1 refuses it too).  A helper of a code that is not one planar patch
-   never does. *)
+   counts as using it (L1 refuses it too).  A helper with a check that is not a face of one
+   planar patch of its block never does. *)
 let uses_exemption ~(machine : M.t) ~(code : Code.block) (f : S.sys_file) (g : S.gadget) : bool =
-  Sysc_expand.is_round_helper g.S.gname && Sysc_expand.planar_patch (Sysc_expand.helper_code code g.S.gname) &&
+  Sysc_expand.is_round_helper g.S.gname && Sysc_expand.local_round code g.S.gname &&
   let used = ref false in
   (try walk_line ~local:(round_local ~local_rounds:true code g.S.gname) ~on_exempt:(fun () -> used := true)
          machine g.S.gname (flatten g.S.gname (S.gadget_body_for_export ~gadgets:f.S.gadgets g)) (fun _ -> ())
@@ -1422,7 +1423,7 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
       Hashtbl.find_opt apart (seq_key key id 0) = Some true in
     let go (cframes, callee, args, at, cid) =
       match Sysc_expand.round_helper_info callee with
-      | Some k when Sysc_expand.planar_patch (Sysc_expand.helper_code code callee) ->
+      | Some k when Sysc_expand.local_round code callee ->
           if not (exempt_helper callee) then incr routed
           else if List.mem_assoc callee !failed && not diag_all then ()
           else begin

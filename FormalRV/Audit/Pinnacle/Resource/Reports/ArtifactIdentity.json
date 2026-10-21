@@ -42,5 +42,6 @@
   },
   "full_qec_stage": null,
   "system_stage": null,
-  "resource_vm_verdict": null
+  "resource_vm_verdict": null,
+  "regeneration_status": "2026-10-21 (merge of refactor/vanilla-shor-program-layer into audit/two-more-papers): Pinnacle.prog changed to 3390a7f4… (17,078 bytes; the Gidney2025 members now come through Gidney2025.prog's use libraries, use lines only). The installed Pinnacle.qppm is the Jones four-T stage generated from the earlier source (33cf6311…) and is kept; the other branch's seven-T (TofOff) stage of the new source is not taken. The current prepare_mapped_qppm refuses to regenerate it: Map_inline no longer renames binders since ac79e5f6 and reports 'binder j would capture an actual expression or the placement'. Regeneration is open."
 }

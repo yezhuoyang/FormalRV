@@ -1,0 +1,4 @@
+spec maintenance@YokedSurface2D_d11_w16_ws.outer:
+  resource { blocks: 7 total, measure_qubits: 95 total, gates: 95 total, decoders: 1 total, classical_data_bandwidth: 124 bits/us, ancilla_bandwidth: 380 qubits/us, round: 27250 ns, period: 94768300 ns, syndrome_bits: 95 total, qubit_routing_bandwidth: 5200 qubits/us, decode_batch_rounds: 1 total }
+  round_body surfaceRound__YokedSurface2D_d11_w16_ws__outer(0, 0, 0)
+

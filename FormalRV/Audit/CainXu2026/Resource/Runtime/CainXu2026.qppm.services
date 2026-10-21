@@ -1,0 +1,18 @@
+services CainXu2026.qppm
+tick 1000000/3 ns
+service joint_pauli_product_measurement 40000000/3 ns
+service single_qubit_measurement 1000000 ns
+service measured_outcome_reaction 1000000 ns
+service ccz_state_preparation 240000000 ns
+service t_state_preparation 240000000 ns
+service y_state_preparation 0 ns
+service rotation_t_step 46000000/3 ns
+assumption joint_ppm source Library/2603.28627/source/main.tex:177,766 text A layer of parallel two-body Pauli-product measurements takes one surgery cycle tau_s = 2d/3 = 40/3 cycles of 1 ms (40/3 ms).
+assumption single_measurement source Library/2603.28627/source/main.tex:177 text A single-qubit logical measurement takes one 1-ms stabilizer cycle.
+assumption reaction source OURS text A measured outcome is usable one 1-ms cycle after its measurement; the paper states no reaction time.
+assumption ccz_states source Library/2603.28627/source/main.tex:763,780 text A CCZ state is ready 8 x 15 x n_batch = 240 cycles (240 ms) after its preparation starts; preparations are not limited in number at this layer.
+assumption t_states source OURS text A T state is ready 240 ms after its preparation starts; the paper charges Toffolis only.
+assumption rotation_steps source OURS text A synthesized rotation with k T states takes k sequential T-teleport steps, each a joint measurement (40/3 ms), an ancilla readout (1 ms) and the reaction (1 ms).
+assumption y_states source OURS text A |Y+> preparation takes zero time; the measurements that consume it are timed.
+assumption frames source OURS text Pauli-frame updates and record parities are classical and take zero time.
+assumption system_limits source Library/2603.28627/source/main.tex:762-770,780 text P = 1160 and the batch supply are System assumptions.

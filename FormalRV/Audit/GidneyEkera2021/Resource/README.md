@@ -6,9 +6,11 @@
 
 ## Status and interpretation
 
-The [paper point](Reports/PaperPoint) holds the listing of record's machine, inputs, compile report and the independent VM's verdict: **RESOURCE_VALIDATED** in the VM's default mode with `--require-specs`, runtime **1,229,886,185,045,626 ns** (14.23 days) and peak **17,737,805 physical qubits** on the 19,248,768-qubit title machine, both equal to the compiler's figures. It is compiled with the 23 options of the gap study plus `distance-loops` and `call-ranges`, without which the VM cannot walk the inverse QFT (finding F81 of `docs/design/QEC_TO_SYS_PASSES.md`).
+The [paper point](Reports/PaperPoint) holds the listing of record's machine, inputs, compile report and the independent VM's verdict: **RESOURCE_VALIDATED** in the VM's default mode with `--require-specs`, runtime **1,229,886,185,045,626 ns** (14.23 days) and peak **17,737,805 physical qubits** on the 19,248,768-qubit title machine, both equal to the compiler's figures. It is compiled with the 23 options of the gap study plus `distance-loops` and `call-ranges`, without which the VM cannot walk the inverse QFT (finding F81 of `docs/design/QEC_TO_SYS_PASSES.md`). Recompiled and judged again on 2026-10-20, after `S-ACCX-OPEN` gave each Cuccaro `UMA` one `|AutoCCZ>` state in the `.qppm` (listing md5 `a91094b0`; `docs/design/CCZ_SELECTION_PASS.md` §8.16): the same deadline, peak and service reservations; only `cuccaroUMA` is 360 ns shorter.
 
 The [gap report](Reports/GAP_AND_SENSITIVITY_2026_10_02.md#1-summary) describes the earlier 16.30-day listing (section-2 machine, admitted in actual-services mode); its figures are history. The VM's protocol rules that only count (audit S9) are reported in the verdict, not enforced; see the [current VM scope](../../../../ftq_vm/README.md). No Lean theorem establishes this listing's timing; `Semantic/Compilation/StochasticSuccess.lean` turns its location counts into a success bound (Λ ≤ 11.567, at least 9.37·10⁻⁶ per run).
+
+How the runtime moves with each machine service is measured in the [sensitivity report](Reports/SENSITIVITY_2026_10_15.md): 77 machine points along the six axes of the ResourceVC sensitivity figure, 69 validated by the VM ([point folders](Sensitivity/README.md)).
 
 The roughly 68× runtime ratio is not a demonstrated paper error. Compiler overhead, chosen machine parameters and unconstructed paper scheduling premises all contribute.
 
@@ -96,7 +98,7 @@ The report also derives [necessary service rates](Reports/GAP_AND_SENSITIVITY_20
 
 ## Reproduce and inspect
 
-[Saved machine, contracts and execution inputs](Inputs/RuntimeGap) · [VM admission record](Reports/VM_ADMISSION_RESULTS_2026_10_05.md) · [Exact historical recipe](Reports/GAP_AND_SENSITIVITY_2026_10_02.md#9-reproducing)
+[Saved machine, contracts and execution inputs](Inputs/RuntimeGap) · [Sensitivity report](Reports/SENSITIVITY_2026_10_15.md) · [VM admission record](Reports/VM_ADMISSION_RESULTS_2026_10_05.md) · [Exact historical recipe](Reports/GAP_AND_SENSITIVITY_2026_10_02.md#9-reproducing)
 
 From the repository root, after building the compiler:
 

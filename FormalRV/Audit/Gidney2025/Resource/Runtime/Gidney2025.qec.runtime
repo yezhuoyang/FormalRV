@@ -1,0 +1,16 @@
+runtime Gidney2025.qec
+layer qec
+program FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/Gidney2025.qec
+inputs FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs
+services Gidney2025.qec.services
+paper gidney2025
+source FormalRV/Audit/Gidney2025/Gidney2025.prog
+timed gidneyAddNoCarry
+timed gidneyAddMeasured
+timed gidneyCompare
+timed lookupPP
+timed powerProduct
+reserve Pmod
+reserve Pm1
+specialize FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args
+bound 110157084134000 ns

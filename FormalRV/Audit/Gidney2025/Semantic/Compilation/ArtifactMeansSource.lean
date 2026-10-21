@@ -6,8 +6,8 @@ import FormalRV.Descent.Passes.GroundAdmit
 /-!
 # `Gidney2025.qppm` means `Gidney2025.prog`
 
-The pass chain's endpoint under the Clifford+T policy, with `S-ACCX`
-(`ground_endpoint_ct_with false .auto`), composed with the pins (`ArtifactIsTheCompilation`).  At every parameter point where the source is admitted, the
+The pass chain's endpoint under the Clifford+T policy, with `S-ACCX` and `S-ACCX-OPEN`
+(`ground_endpoint_ct_with false .autoOpen`), composed with the pins (`ArtifactIsTheCompilation`).  At every parameter point where the source is admitted, the
 artifact on disk, read by `groundDenote`, is an observable capsule of the source program's
 channel within `2·10⁻⁹` per synthesis request, up to junk on fresh resources.
 
@@ -63,10 +63,10 @@ theorem artifact_means_source (aenv : ArrEnv) (env : VarEnv) (dim D Bmax Rmax ab
       OCapsule dim D ma mb (mb + r) actual (c_eval Cs) ε := by
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
-  rw [compileGadgetsW_raw false .auto] at hg
+  rw [compileGadgetsW_raw false .autoOpen] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiledW false .auto g25SourceGadgets L :=
-    libCompiledW_raw false .auto g25SourceGadgets L hL
+  have hlib : LibCompiledW false .autoOpen g25SourceGadgets L :=
+    libCompiledW_raw false .autoOpen g25SourceGadgets L hL
       (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   have hadm' : ∀ R, dict g25SourceProgram = some R →
       AdmitL (AdmitCall g25SourceGadgets (SynthOK D aenv) D aenv n) (SynthOK D aenv) D aenv env
@@ -75,7 +75,7 @@ theorem artifact_means_source (aenv : ArrEnv) (env : VarEnv) (dim D Bmax Rmax ab
     have h := hadm
     rw [hR, Option.map_some, Option.some.injEq] at h
     exact admit_of_b g25SourceGadgets n env 0 R h
-  have hE := CliffordT.ground_endpoint_ct_with false .auto g25SourceGadgets L aenv dim D Bmax
+  have hE := CliffordT.ground_endpoint_ct_with false .autoOpen g25SourceGadgets L aenv dim D Bmax
     Rmax ab mb ma env
     g25SourceProgram T0 (gadgetsOK_of_b source_gadgets_ok) hlib hT0 source_shift_free.1 hD hA
     hR hM n hadm'

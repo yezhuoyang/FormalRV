@@ -8,6 +8,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.StochasticSuccess
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.PaperPointRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.ArithmeticContractChecks
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.MultiPieceRegression
+import FormalRV.Audit.GidneyEkera2021.Resource.Runtime.HierarchicalRuntime
 
 /-!
 # Build target `FormalRV.Targets.GidneyEkera2021`

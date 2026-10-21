@@ -1,7 +1,7 @@
 (library
  (name finite_service_sensitivity)
  (wrapped false)
- (modules service_model gap_attribution layer_walk layer_program layer_profiles layer_lower source_events source_branch cx_layer_profile logical_schedule verification_scope shot_count pinnacle pinnacle_code pinnacle_pauli beverland_psspc zhou_model jacinto_model)
+ (modules service_model gap_attribution layer_walk layer_program source_events source_branch verification_scope shot_count pinnacle pinnacle_code pinnacle_pauli beverland_psspc zhou_model jacinto_model)
  (modes byte native)
  (libraries zarith yojson formalrv_compile))
 
@@ -9,7 +9,7 @@
  (name export_hierarchy)
  (modules export_hierarchy)
  (modes byte exe)
- (libraries finite_service_sensitivity formalrv_compile))
+ (libraries finite_service_sensitivity formalrv_compile hierarchical_runtime))
 
 (executable
  (name export_curves)
@@ -24,32 +24,14 @@
  (libraries finite_service_sensitivity formalrv_compile))
 
 (test
- (name cx_layer_cases)
- (modules cx_layer_cases)
- (modes byte)
- (libraries finite_service_sensitivity formalrv_compile))
-
-(test
  (name logical_certificate_cases)
  (modules logical_certificate_cases)
  (modes byte)
  (libraries finite_service_sensitivity formalrv_compile))
 
 (test
- (name verification_scope_cases)
- (modules verification_scope_cases)
- (modes byte)
- (libraries finite_service_sensitivity formalrv_compile))
-
-(test
  (name source_events_cases)
  (modules source_events_cases)
- (modes byte)
- (libraries finite_service_sensitivity formalrv_compile))
-
-(test
- (name logical_schedule_cases)
- (modules logical_schedule_cases)
  (modes byte)
  (libraries finite_service_sensitivity formalrv_compile))
 

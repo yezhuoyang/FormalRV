@@ -5,87 +5,6 @@ open Layer_walk
 let require label condition =
   if not condition then failwith ("logical certificate: " ^ label)
 
-let rejects label f =
-  match f () with
-  | _ -> failwith ("logical certificate accepted mutation: " ^ label)
-  | exception Invalid_argument _ -> ()
-
-let event gate operands : Cx_layer_profile.source_event = {gate;operands}
-let ccx operands = event "CCX" operands
-let checked label expected events finishes =
-  require label (Cx_layer_profile.check_source_layers events finishes = expected)
-
-let source_certificate_cases () =
-  checked "empty source has empty layers" [] [||] [||];
-  let independent=[|ccx [0;1;2];ccx [3;4;5]|] in
-  checked "disjoint source gates share a layer" [2] independent [|1;1|];
-  checked "independent gates may finish out of source order" [1;0;1]
-    independent [|3;1|];
-  rejects "missing all finishes" (fun () ->
-    Cx_layer_profile.check_source_layers independent [||]);
-  rejects "dropped finish witness" (fun () ->
-    Cx_layer_profile.check_source_layers independent [|1|]);
-  rejects "extra finish witness" (fun () ->
-    Cx_layer_profile.check_source_layers independent [|1;1;1|]);
-  List.iter (fun (label,bad_event) ->
-    rejects label (fun () ->
-      Cx_layer_profile.check_source_layers [|bad_event|] [|1|]))
-    ["aliased Toffoli operands",ccx [0;1;0];
-     "aliased Clifford operands",event "CX" [0;0];
-     "negative Toffoli operand",ccx [0;-1;2];
-     "negative Clifford operand",event "H" [-1];
-     "missing unary operand",event "X" [];
-     "extra unary operand",event "H" [0;1];
-     "wrong CX arity",event "CX" [0];
-     "wrong CCX arity",ccx [0;1];
-     "unknown gate kind",event "CCZ" [0;1;2]];
-  List.iter (fun (label,finish) ->
-    rejects label (fun () ->
-      Cx_layer_profile.check_source_layers [|ccx [0;1;2]|] [|finish|]))
-    ["negative finish",-1;"Toffoli cannot finish at layer zero",0;
-     "excessive finish",2_000_001;"maximum integer finish",max_int];
-  (* Both the predecessor's controls and target must be written to the clock
-     map, and every operand of the successor must consult that map. *)
-  for predecessor_operand=0 to 2 do
-    for successor_position=0 to 2 do
-      let successor=List.init 3 (fun i ->
-        if i=successor_position then predecessor_operand else 3+i) in
-      let events=[|ccx [0;1;2];ccx successor|] in
-      let label=Printf.sprintf "shared wire %d in successor position %d"
-        predecessor_operand successor_position in
-      rejects label (fun () ->
-        Cx_layer_profile.check_source_layers events [|1;1|]);
-      checked (label ^ " waits one layer") [1;1] events [|1;2|]
-    done
-  done;
-  (* A free CX propagates the readiness of either wire to the other. It cannot
-     make two dependent Toffolis appear to be an independent parallel group. *)
-  List.iter (fun operands ->
-    let events=[|ccx [0;1;2];event "CX" operands;ccx [3;4;5]|] in
-    checked "zero-time CX preserves predecessor readiness" [1;1] events [|1;1;2|];
-    rejects "free CX moved before its predecessor" (fun () ->
-      Cx_layer_profile.check_source_layers events [|1;0;2|]);
-    rejects "false parallel group across free CX" (fun () ->
-      Cx_layer_profile.check_source_layers events [|1;1;1|])) [[2;3];[3;2]];
-  let delayed=[|ccx [0;1;2];event "CX" [2;3];ccx [3;4;5];ccx [6;7;8]|] in
-  checked "legal delayed ranks retain idle layers" [1;1;0;0;1]
-    delayed [|2;2;5;1|];
-  checked "zero-time single-wire gates need no artificial layer" [1]
-    [|event "X" [0];event "H" [1];ccx [0;1;2]|] [|0;0;1|];
-  rejects "delayed free gate constrains its successor" (fun () ->
-    Cx_layer_profile.check_source_layers
-      [|event "H" [0];ccx [0;1;2]|] [|3;3|]);
-  let body=Prog.CSeq(Prog.CH(Lit 0),
-    Prog.CSeq(Prog.CCCX(Lit 0,Lit 1,Lit 2),Prog.CCXg(Lit 2,Lit 3))) in
-  let source={Prog.empty_prog_file with fgadgets=[{
-    Prog.dname="events";dparams=[];dwidth=Lit 4;dcwidth=Lit 0;dbody=body}]} in
-  let dag=Cx_layer_profile.source_dag source ~gadget:"events" ~arguments:[] in
-  require "source traversal retains exact gate kinds and operand order"
-    (dag.events=[|event "H" [0];ccx [0;1;2];event "CX" [2;3]|]);
-  require "source traversal retains its proposed finishes" (dag.finishes=[|0;1;1|]);
-  require "source traversal publishes checked widths and unchanged counts"
-    (dag.widths=[1] && dag.toffolis=1 && dag.cliffords=2)
-
 let plan_profile : profile = {
   name="logical-certificate-plan-tests";
   prices=["a",Q.of_int 2;"b",Q.of_int 5;"marker",Q.zero];
@@ -201,7 +120,6 @@ let source_guard_cases () =
     Plan_empty "0" [] (run true body) (run false body))
 
 let () =
-  source_certificate_cases ();
   plan_capture_cases ();
   source_guard_cases ();
-  Printf.printf "logical source certificates and ordered plan capture: passed\n%!"
+  Printf.printf "ordered plan capture and source guards: passed\n%!"

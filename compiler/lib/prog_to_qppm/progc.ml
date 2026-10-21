@@ -943,14 +943,17 @@ let compile_path (path : string) : string =
     (`Pass_select.ccz_enabled`) is on for no unit yet. *)
 let uses_ccz (_nm : string) : bool = false
 
-(** The Toffoli form (`Pass_select.tof_form`) of each unit: `TofPlain` (S-CCX, the whole
-    Toffoli through one plain |CCZ>) for CainXu2026, whose pins are `compileKW false .plain`;
-    `TofAuto` (S-ACCX, the 9-site |AutoCCZ>) for GE2021 and Gidney2025 (owner decision
-    2026-10-09: Gidney2025's corrections by AutoCCZ, the method its paper cites), whose pins are
-    `compileKW false .auto`; `TofOff` for every other unit. *)
+(** The Toffoli form (`Pass_select.tof_form`) of each unit, every one taking the open window too
+    (owner decisions 2026-10-20: each Toffoli through one CCZ-type state, as the papers count
+    them, though a CX on its target after it merged the window's closing quarter):
+    `TofPlainOpen` (S-CCX and S-CCX-OPEN, the whole Toffoli through one plain |CCZ>) for
+    CainXu2026, whose pins are `compileKW false .plainOpen`; `TofAutoOpen` (S-ACCX and
+    S-ACCX-OPEN, the 9-site |AutoCCZ>) for GE2021 and Gidney2025 (owner decision 2026-10-09:
+    Gidney2025's corrections by AutoCCZ, the method its paper cites), whose pins are
+    `compileKW false .autoOpen`; `TofOff` for every other unit. *)
 let uses_tof (nm : string) : Pass_select.tof_form =
-  if nm = "CainXu2026" then Pass_select.TofPlain
-  else if nm = "GE2021" || nm = "Gidney2025" then Pass_select.TofAuto
+  if nm = "CainXu2026" then Pass_select.TofPlainOpen
+  else if nm = "GE2021" || nm = "Gidney2025" then Pass_select.TofAutoOpen
   else Pass_select.TofOff
 
 (** `progc --ccz`: compile every named unit with S-CCZ, whatever the table says. *)

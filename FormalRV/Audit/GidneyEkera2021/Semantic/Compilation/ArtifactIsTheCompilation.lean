@@ -13,10 +13,11 @@ Lean transcription.
 
 The compiler on the left is the rule-based pass chain of `FormalRV/Descent/Passes`
 (`docs/design/PROG_TO_QPPM_PASSES.md`): dictionary → Clifford merge → selection → allocation, with
-the loop pitch from the verified interval analysis, and selection with the window rule `S-ACCX`
-(`compileKW false .auto`, `docs/design/CCZ_SELECTION_PASS.md` §8): every Toffoli window
-`Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` is one teleportation through a `|AutoCCZ>` state
-(9 sites, 18 records).  `printed` is the printer's view of a term
+the loop pitch from the verified interval analysis, and selection with the window rules `S-ACCX`
+and `S-ACCX-OPEN` (`compileKW false .autoOpen`, `docs/design/CCZ_SELECTION_PASS.md` §8 and §8.16):
+every Toffoli window `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` is one teleportation through a
+`|AutoCCZ>` state (9 sites, 18 records), and so is the open window without its closing `Q(Z_t)`
+(Cuccaro's `UMA`, whose CX on the target merged it away), followed by `Q(−Z_t)`.  `printed` is the printer's view of a term
 (verified normal form of every index, one flat `App` chain).  Both equations are checked by the
 kernel (`qppm_kernel_rfl`), with no `native_decide`.
 
@@ -43,16 +44,17 @@ prog_def geSourceProgram from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 qppm_file_def geArtifact from "FormalRV/Audit/GidneyEkera2021/GE2021.qppm"
 
 /-- ★★★ **Every gadget of the artifact is the compilation of the source gadget of the same name**
-by the rule-based pass chain with `S-ACCX` (`compileGadgetsW false .auto`), in the same order,
+by the rule-based pass chain with `S-ACCX` and `S-ACCX-OPEN` (`compileGadgetsW false .autoOpen`),
+in the same order,
 with the same formals. -/
 theorem gadgets_are_the_compilation :
-    compileGadgetsW false .auto geSourceGadgets = some geArtifact.gadgets := by
+    compileGadgetsW false .autoOpen geSourceGadgets = some geArtifact.gadgets := by
   qppm_kernel_rfl
 
 /-- ★★★ **The artifact's program body is the compilation of the source program** by the
-rule-based pass chain with `S-ACCX` (`compileKW false .auto`). -/
+rule-based pass chain with `S-ACCX` and `S-ACCX-OPEN` (`compileKW false .autoOpen`). -/
 theorem program_is_the_compilation :
-    (compileKW false .auto geSourceProgram).map printed = some geArtifact.prog := by
+    (compileKW false .autoOpen geSourceProgram).map printed = some geArtifact.prog := by
   qppm_kernel_rfl
 
 /-- ★★ **No gadget body of `GE2021.qppm` reuses a resource**: in every execution and at every

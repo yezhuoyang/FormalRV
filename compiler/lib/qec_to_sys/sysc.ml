@@ -331,6 +331,10 @@ let adaptive_cap_of = cap_of "adaptive-pitch"
 let trips_cap_of = cap_of "independent-trips"
 (* `round-room=K` (with `derive-contracts`): a round holds at most K check ancillas at once *)
 let room_cap_of = cap_of "round-room"
+(* `maintenance-routing=K`, `maintenance-classical=K` (Sysc_schedule.background_caps): a maintained
+   block's round helpers schedule within K qubits/us of routing, K bits/us of classical data *)
+let maintenance_routing_of = cap_of "maintenance-routing"
+let maintenance_classical_of = cap_of "maintenance-classical"
 (* `<service>-headroom=K` (admission control): the scheduler plans within K units of the service
    fewer than the machine has (below, after `reserve-maintenance`) *)
 let headrooms = [ ("gate-headroom", 0); ("decoder-headroom", 2); ("classical-headroom", 3);
@@ -458,7 +462,8 @@ let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_che
     ?(budgets : (string * string * int) list = []) ?(machine_inputs : string list = [])
     ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
   List.iter (fun o -> if not (List.mem o optimizations) && adaptive_cap_of o = None && trips_cap_of o = None
-                         && room_cap_of o = None && keep_routes_of o = None && headroom_of o = None then
+                         && room_cap_of o = None && keep_routes_of o = None && headroom_of o = None
+                         && maintenance_routing_of o = None && maintenance_classical_of o = None then
     refuse "unknown optimization `%s` (known: %s)" o (String.concat ", " optimizations)) opts;
   (* each further run adds a helper to the routed ones, so there are at most as many runs as
      round helpers, plus one; with the option off there is one run and no judgement.
@@ -588,6 +593,47 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
      for a helper that keeps its routes) *)
   let p4_local (u : unit_) = Sysc_syscall.patch_local ~code u in
   let c4_local (u : unit_) = Sysc_expand.c4_local_rounds code u.uname in
+  (* The codes whose blocks background maintenance covers (a multi-code file: its data families'
+     codes in order, then the encoded-ancilla code), and the round helpers their contracts are
+     derived from. *)
+  let maintained_codes () : Code.block list = match families with
+    | None -> [ code ]
+    | Some fs ->
+        let codes = List.fold_left (fun acc (fm : Qec_families.family) ->
+            if List.exists (fun (c : Code.block) -> c.Code.name = fm.Qec_families.code.Code.name) acc then acc
+            else acc @ [ fm.Qec_families.code ]) [] (Qec_families.data fs) in
+        if List.exists (fun (c : Code.block) -> c.Code.name = code.Code.name) codes then codes
+        else codes @ [ code ] in
+  (* a helper's code tag: a multi-code file's (Sysc_expand.code_tag, which P2 sets up; here from
+     the families, so that the names are right before P2 too) *)
+  let maintenance_rounds (c : Code.block) : string list =
+    let tag = if families = None then None else Some c.Code.name in
+    match c.Code.phases with
+    | [] -> [ Sysc_expand.round_helper_name ?code:tag ~port:false None ]
+    | phases -> List.map (fun (ph : Code.phase) ->
+        Sysc_expand.round_helper_name ?code:tag ~port:false (Some ph.Code.pname)) phases in
+  (* `maintenance-routing=K`, `maintenance-classical=K`: every maintenance round helper is routed
+     (P4) and scheduled (P6) within K qubits/us of routing, K bits/us of classical data, before
+     any of them is compiled: the reserve, the program's calls and the contracts of P3 read the
+     same helper.  A round of all its checks at once is bursty (its measurements' bits in one
+     measurement time); a share spreads it, and the block is charged at most the share. *)
+  Hashtbl.reset Sysc_schedule.background_caps;
+  let share of_opt = List.fold_left (fun acc o -> match of_opt o with Some k -> min acc k | None -> acc) max_int opts in
+  let routing_share = share maintenance_routing_of and classical_share = share maintenance_classical_of in
+  if routing_share < max_int || classical_share < max_int then begin
+    if not maintain then
+      refuse "`maintenance-routing=K` and `maintenance-classical=K` cap the rounds of background maintenance: they need it";
+    let cap = Array.make 5 max_int in
+    cap.(3) <- classical_share;
+    cap.(4) <- routing_share;
+    List.iter (fun name -> Hashtbl.replace Sysc_schedule.background_caps name cap)
+      (List.concat_map maintenance_rounds (maintained_codes ()))
+  end;
+  (* P4's route size: one route holds what the routing bandwidth delivers in a route's latency;
+     a helper under a share is routed within its share *)
+  let p4_limit (u : unit_) : int = match Hashtbl.find_opt Sysc_schedule.background_caps u.uname with
+    | Some cap -> Sysc_syscall.route_limit { machine with Sysc_machine.routing_bw = min machine.Sysc_machine.routing_bw cap.(4) }
+    | None -> Sysc_syscall.route_limit machine in
   Sysc_expand.route_capacity := Sysc_syscall.route_limit machine;
   (* An authored resource_interface bounds the private qubits a call holds at once
      (`private_qubits`, checked by the VM against the call's peak less its borrows). *)
@@ -682,7 +728,6 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     timed "P2 helper spans" (fun () ->
       Sysc_expand.file_codes := f.Qec_ast.codes;
       set_schedule_flags ();
-      let limit = Sysc_syscall.route_limit machine in
       let batch_limit = match Ancilla_prepare.capacity ~qubits_per_us:machine.Sysc_machine.ancilla_bw
           ~latency_ns:machine.Sysc_machine.reset_ns with
         | Ok n when n >= 1 -> n
@@ -693,7 +738,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         let u = Sysc_expand.round_helper_named code name in
         let u = if List.mem "peel-first" opts then { u with ubody = Sysc_opt.peel_first u.ubody } else u in
         let u = if List.mem "unroll-small" opts then { u with ubody = Sysc_opt.unroll_small u.ubody } else u in
-        let u = Sysc_syscall.unit_ ~one_route:!Sysc_expand.route_rounds ?local:(p4_local u) ~limit u in
+        let u = Sysc_syscall.unit_ ~one_route:!Sysc_expand.route_rounds ?local:(p4_local u) ~limit:(p4_limit u) u in
         Sysc_check.syscalls ?local_rounds:(c4_local u) u;
         if Sysc_check.group_bounds u <> [] then refuse "group bounds";
         let saved = Hashtbl.copy Sysc_alloc.recursions in
@@ -876,11 +921,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
 %!"
       !Sysc_opt.range_cuts !Sysc_opt.range_refused;
   (* P4 and C4 *)
-  let limit = Sysc_syscall.route_limit machine in
   let vsc = timed "P4 syscalls" (fun () -> List.map (fun (u : unit_) ->
       Sysc_syscall.unit_ ~one_route:(!Sysc_expand.route_rounds && (Sysc_expand.is_round_helper u.uname
                                        || (!Sysc_expand.layered_windows && Sysc_expand.is_window_unit u.uname)))
-        ?local:(p4_local u) ~limit u) units) in
+        ?local:(p4_local u) ~limit:(p4_limit u) u) units) in
   timed "C4 syscalls" (fun () -> List.iter (fun u ->
     try Sysc_check.syscalls ?local_rounds:(c4_local u) u
     with Sysc_check.Violation m -> refuse "C4 (system calls) refused: %s" m) vsc);
@@ -1011,23 +1055,6 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   (* only the widths outlive P6; the placed programs are consumed by it *)
   let unit_widths = al.Sysc_alloc.unit_widths and aunits = al.Sysc_alloc.aunits in
   let vsc = if keep_ir then vsc else [] in
-  (* The codes whose blocks background maintenance covers (a multi-code file: its data families'
-     codes in order, then the encoded-ancilla code), and the round helpers their contracts are
-     derived from. *)
-  let maintained_codes () : Code.block list = match families with
-    | None -> [ code ]
-    | Some fs ->
-        let codes = List.fold_left (fun acc (fm : Qec_families.family) ->
-            if List.exists (fun (c : Code.block) -> c.Code.name = fm.Qec_families.code.Code.name) acc then acc
-            else acc @ [ fm.Qec_families.code ]) [] (Qec_families.data fs) in
-        if List.exists (fun (c : Code.block) -> c.Code.name = code.Code.name) codes then codes
-        else codes @ [ code ] in
-  let maintenance_rounds (c : Code.block) : string list =
-    let tag = Sysc_expand.code_tag c in
-    match c.Code.phases with
-    | [] -> [ Sysc_expand.round_helper_name ?code:tag ~port:false None ]
-    | phases -> List.map (fun (ph : Code.phase) ->
-        Sysc_expand.round_helper_name ?code:tag ~port:false (Some ph.Code.pname)) phases in
   (* C1.2 (`derive-contracts`): the instance box of every unit a call reaches at the point.  A
      maintenance contract's round is a call of its helper at zero arguments. *)
   let boxes = if not derive then None else Some (timed "C1 instance boxes" (fun () ->
@@ -1203,7 +1230,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         with Sysc_templates.Mismatch m -> refuse "C2 (templates) refused: %s" m) in
     let u = if List.mem "peel-first" opts then { u with ubody = Sysc_opt.peel_first u.ubody } else u in
     let u = if List.mem "unroll-small" opts then { u with ubody = Sysc_opt.unroll_small u.ubody } else u in
-    let u = Sysc_syscall.unit_ ~one_route:!Sysc_expand.route_rounds ?local:(p4_local u) ~limit u in
+    let u = Sysc_syscall.unit_ ~one_route:!Sysc_expand.route_rounds ?local:(p4_local u) ~limit:(p4_limit u) u in
     checked_once alone_c4 ~arg:(match c4_local u with Some _ -> "local rounds" | None -> "") u (fun u ->
       (try Sysc_check.syscalls ?local_rounds:(c4_local u) u with Sysc_check.Violation m -> refuse "C4 (system calls) refused: %s" m);
       (match Sysc_check.group_bounds u with
@@ -1240,6 +1267,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         let per = List.length (Sysc_expand.helper_checks code name) in
         (* the contract P3 prints: gates, decoders, classical and ancilla rates *)
         let load = Sysc_schedule.maintenance_services machine ~checks:per ~round peaks in
+        Printf.eprintf "[sysc] reserve-maintenance: `%s` %d checks, round %d ns, peaks %s, load %s\n%!" name per round
+          (String.concat "," (Array.to_list (Array.map string_of_int peaks)))
+          (String.concat "," (Array.to_list (Array.map string_of_int load)));
         Array.mapi (fun i x -> Gexpr.checked_add x load.(i)) acc)
         (Sysc_machine.zero_services ()) (maintenance_rounds c) in
     let at_point what (e : idx) : int = match fold e, !point with
@@ -1272,7 +1302,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     Array.iteri (fun i c ->
       if c <> max_int && reserve.(i) > c then
         refuse "`reserve-maintenance`: the background maintenance of the data blocks needs %d of %s, above \
-                the machine's %d" reserve.(i) Sysc_machine.service_names.(i) c)
+                the machine's %d (%s)" reserve.(i) Sysc_machine.service_names.(i) c
+          (String.concat "; " (List.map (fun ((cd : Code.block), load, blocks) ->
+             Printf.sprintf "`%s`: %d blocks of %d" cd.Code.name blocks load.(i)) loads)))
       (Sysc_machine.capacity machine);
     Sysc_schedule.background_reserve := Some reserve;
     let show (v : int array) = String.concat " " (List.filter_map (fun i -> if v.(i) = 0 then None else
@@ -1680,17 +1712,25 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                if ph == base then None else
                let per, peaks, r = load (helper ph) in
                (* a phase's load as its contract states it: the owner's numbers with the one
-                  decoder the phase line prints *)
+                  decoder the phase line prints; under `derive-contracts` the decoders that keep up
+                  with its syndrome, |phase| bits once a period, and their batch (the VM recomputes
+                  them from the batch: job(b) <= k x b x period) *)
                let d = Sysc_schedule.maintenance_services machine ~checks:per ~round:r peaks in
-               d.(2) <- 1;
+               let period = fold (Mul (ph.Code.period, Lit round)) in
+               let decoders, batch = match period with
+                 | Lit p when derive && per > 0 ->
+                     let k, b = Sysc_schedule.maintenance_decoding machine ~checks:per ~round:p in
+                     (k, Printf.sprintf ", decode_batch_rounds: %d total" b)
+                 | _ -> (1, "") in
+               d.(2) <- decoders;
                note ~per d;
                Some (Printf.sprintf "spec %s.%s:\n  resource { %smeasure_qubits: %d total, \
-                                     gates: %d total, decoders: 1 total, classical_data_bandwidth: %d bits/us, \
+                                     gates: %d total, decoders: %d total, classical_data_bandwidth: %d bits/us, \
                                      ancilla_bandwidth: %d qubits/us, round: %d ns, period: %s ns, \
                                      syndrome_bits: %d total%s }"
-                       stem ph.Code.pname lead per (max 1 peaks.(0)) (max (Sysc_machine.rate per r) peaks.(3))
-                       (max 1 peaks.(5)) r (pp (fold (Mul (ph.Code.period, Lit round)))) per
-                       (routing d ^ buffer ~name:(stem ^ "." ^ ph.Code.pname) per)
+                       stem ph.Code.pname lead per (max 1 peaks.(0)) decoders (max (Sysc_machine.rate per r) peaks.(3))
+                       (max 1 peaks.(5)) r (pp period) per
+                       (routing d ^ batch ^ buffer ~name:(stem ^ "." ^ ph.Code.pname) per)
                      ^ round_body (helper ph))) phases in
       maintenance_loads := !maintenance_loads @ [ (c.Code.name, c.Code.n, fst !noted, snd !noted, blocks) ];
       texts in

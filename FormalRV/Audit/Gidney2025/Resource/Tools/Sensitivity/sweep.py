@@ -568,7 +568,7 @@ def cmd_prepare():
     sys.path.insert(0, str(W / 'scripts'))
     from program_sources import read_program
     COLD.write_text(read_program(POINT / 'Gidney2025.qec'), encoding='utf-8', newline='')
-    print(COLD, md5(COLD), '(the listing of record was compiled from a6fb7ae504c095dbbba02611358b5c72)')
+    print(COLD, md5(COLD), '(the listing of record was compiled from c537e62f2cab560addf8e6f943775b7a)')
 
 
 def cmd_baseline():
@@ -593,7 +593,7 @@ def cmd_baseline():
             rec['listing_md5'] = md5(listing)
         (d / 'compile.json').write_text(json.dumps(rec, indent=1))
     c = json.loads((d / 'compile.json').read_text())
-    print('baseline listing', c.get('listing_md5'), '(listing of record: fe52f317ef5e38e8f81b59ffe7b97edd)')
+    print('baseline listing', c.get('listing_md5'), '(listing of record: 435ce8a55ae9537720dda18fdfa7cb87)')
     for mode in ('bounds', 'validate'):
         r = stage_vm(d, mode)
         print(mode, r.get('outcome'), r.get('runtime_ns'), r.get('peak_qubits'))

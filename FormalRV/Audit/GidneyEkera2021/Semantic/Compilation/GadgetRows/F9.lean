@@ -19,7 +19,7 @@ open FormalRV.Audit.GidneyEkera2021.Compilation
 theorem f_params : geRows.map (fun d ↦ (GadgetEnv.find geSourceGadgets d.g).map (·.params)) =
     geRows.map (fun d ↦ some d.xs) := by qppm_kernel_rfl
 theorem f_counts :
-    geRows.map (countsBy (compileKW false .auto) countS countA) = geRows.map countsExpected := by
+    geRows.map (countsBy (compileKW false .autoOpen) countS countA) = geRows.map countsExpected := by
   qppm_kernel_rfl
 
 end FormalRV.Audit.GidneyEkera2021.Compilation.GadgetRows

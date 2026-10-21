@@ -1,12 +1,5 @@
 [
  {
-  "session": "formalrv-bf (shot-count study, 2026-10-17)",
-  "lane": "Semiclassical-readout prototype for GE2021 and Cain-Xu, kept for its owners (docs/maintenance/SEMICLASSICAL_READOUT_HANDOFF_2026-10-17.md); the shot-count evaluator is committed (a7bf23aa, 038dbf11) and its code and ResourceVC claims are released",
-  "rule": "scratch in use: keep until the owners of the GE2021/Cain-Xu programs decide on the readout",
-  "paths": "compiler/_scratch/shot-count-20261017/{proto,proto_cx}/**",
-  "since": "2026-10-17"
- },
- {
   "session": "codex-gap-staircase-20261016",
   "lane": "Completed quantitative gap experiments; retained scratch only",
   "rule": "Results installed and committed in FormalRV 6895941f and ResourceVC 0a135a3; raw receipts preserved in ResourceVC/figures/gap_attribution_runs.json. Automatic approval review blocked scratch removal by policy on 2026-10-16. No running experiment remains; production and manuscript claims released.",
@@ -180,13 +173,6 @@
   "rule": "in flight: tell formalrv-47 before editing these modules' statements; landed together with formalrv-b2's stages in one fast-forward",
   "paths": "FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Lookup/{LoadedRow,LoadedCall}.lean, FormalRV/Audit/GidneyEkera2021/Semantic/FullState/ModExp/{MultiplyAddWords,MultiplyAddCall}.lean, FormalRV/Audit/CainXu2026/Semantic/FullState/Lookup/LookupAddLoaded.lean, FormalRV/Audit/CainXu2026/Semantic/FullState/ModExp/MultiplyAdd.lean",
   "since": "2026-10-12"
- },
- {
-  "session": "GE2021 sensitivity study, 2026-10-15 (continues formalrv-92's gap-study lane)",
-  "lane": "GE2021 paper point and machine-parameter sensitivity with the admission-control compiler: the paper point (title machine, the 23 options plus distance-loops and call-ranges, compiler 5d5a84ae) replaces the root GE2021.sysprog after its VM verdict (owner decision 2026-10-15; formalrv-92's hand-off of 2026-10-08), then the sweep along the six service axes of the ResourceVC sensitivity figure as point folders",
-  "rule": "in flight: do not move, rename or delete",
-  "paths": "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog, FormalRV/Audit/GidneyEkera2021/{README.md,Resource/README.md}, FormalRV/Audit/GidneyEkera2021/Semantic/Compilation/StochasticSuccess.lean, FormalRV/Audit/GidneyEkera2021/Resource/{Sensitivity,Tools/gap_study}/**, FormalRV/Audit/GidneyEkera2021/Resource/Reports/{GapStudy_2026_10_08,PaperPoint,SENSITIVITY_2026_10_15.md}/**, scripts/regenerate_paper_listings.py (the GE2021 entry)",
-  "since": "2026-10-15"
  },
  {
   "session": "two-more-papers (claude, branch audit/two-more-papers, 2026-10-19)",

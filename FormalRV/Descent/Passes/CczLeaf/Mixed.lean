@@ -6,7 +6,8 @@ import FormalRV.Descent.Passes.CczLeaf.AccxSound
 
 `selectRun ccz tof d rs` lays the Toffoli window rule's template (`tof.tmpl`) where the head of
 the run is a Toffoli window `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` (S-CCX when `tof = .plain`,
-S-ACCX when `tof = .auto`), a `|CCZ>` template where it is the seven rotations
+S-ACCX when `tof = .auto`; with `.plainOpen` and `.autoOpen` also the open window without its
+closing `Q(Z_t)`, given back as `Q(−Z_t)`), a `|CCZ>` template where it is the seven rotations
 of a Toffoli, both on declared-distinct wires, and the per-rotation template elsewhere.  Each choice is a
 capsule for its rotations, so the block is one for the run (`mixed_acc_with`, `mixed_sound_with`).
 -/
@@ -64,12 +65,80 @@ theorem oneOn_eq {k : Nat} {kind : FormalRV.PPM.Prog.PKind} {t : GExpr} {r : Rot
   subst hn hx
   exact ⟨rfl, hd⟩
 
-/-- ★ What a `S-CCX` match is: the run starts with the Toffoli window on `t`, quarters of
-depth 2 and the middle `Z_t` of depth 1, on wires the run declares pairwise distinct. -/
-theorem matchCcx_spec {d : PauliAlgebra.DistinctWires} {rs rest : List RotSym} {a b t : GExpr}
-    (h : matchCcx d rs = some ((a, b, t), rest)) :
+/-- `Q(Z_t)` then `Q(−Z_t)`: the identity. -/
+theorem idealRotations_unQuarterZ (dim : Nat) (env : VarEnv) (ae : ArrEnv) (off : Nat) (t : GExpr)
+    (rs : List RotSym) (ρ : Square dim) :
+    idealRotations dim env ae off (⟨false, .lit 2, [⟨t, .z, .q⟩]⟩ :: unQuarterZ t :: rs) ρ =
+      idealRotations dim env ae off rs ρ := by
+  have hs : (⟨false, .lit 2, [⟨t, .z, .q⟩]⟩ :: unQuarterZ t :: rs : List RotSym) =
+      [⟨false, .lit 2, [⟨t, .z, .q⟩]⟩, unQuarterZ t] ++ rs := rfl
+  rw [hs, idealRotations_append]
+  congr 1
+  set q := RotSym.eval env ae off ⟨false, .lit 2, [⟨t, .z, .q⟩]⟩ with hq
+  have he : RotSym.eval env ae off (unQuarterZ t) = RotN.inv q := rfl
+  have hii : RotN.inv (RotN.inv q) = q := by
+    obtain ⟨n, an, ax⟩ := q
+    simp [RotN.inv]
+  have hk : RotN.denote dim (RotN.inv q) * RotN.denote dim q = 1 := by
+    have h := RotN.denote_mul_inv dim (RotN.inv q)
+    rwa [hii] at h
+  unfold idealRotations
+  simp only [List.map_cons, List.map_nil, RotN.denoteSeq_cons, RotN.denoteSeq_nil, Matrix.one_mul]
+  rw [← hq, he, hk, Matrix.mul_one, Dictionary.revPerm_mul_self, Matrix.one_mul,
+    Matrix.conjTranspose_one, Matrix.mul_one]
+
+/-- What the window's close is: the closing `Q(Z_t)` of some depth 2 followed by the rest given
+back has the product of the rest after `Q(X_t)`, on axes it carries or `Z_t`. -/
+theorem closeCcx_spec {opn : Bool} {a b t a' b' t' : GExpr} {rest' rest : List RotSym}
+    (h : closeCcx opn a b t rest' = some ((a', b', t'), rest)) :
+    a = a' ∧ b = b' ∧ t = t' ∧ ∃ e₅ : GExpr, depthIs 2 e₅ = true ∧
+      (∀ (dim : Nat) (env : VarEnv) (ae : ArrEnv) (off : Nat) (ρ : Square dim),
+        idealRotations dim env ae off (⟨false, e₅, [⟨t, .z, .q⟩]⟩ :: rest) ρ =
+          idealRotations dim env ae off rest' ρ) ∧
+      (∀ x ∈ rest, x.axis = [⟨t, .z, .q⟩] ∨ x ∈ rest') ∧ rest.length ≤ rest'.length + 1 := by
+  cases rest' with
+  | nil =>
+    simp only [closeCcx] at h
+    split_ifs at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨⟨rfl, rfl, rfl⟩, rfl⟩ := h
+    refine ⟨rfl, rfl, rfl, .lit 2, rfl, fun dim env ae off ρ ↦ idealRotations_unQuarterZ dim env ae
+      off t [] ρ, fun x hx ↦ ?_, by simp⟩
+    rw [List.mem_singleton] at hx
+    subst hx
+    exact Or.inl rfl
+  | cons qz2 rest0 =>
+    obtain ⟨qn, qe, qa⟩ := qz2
+    simp only [closeCcx] at h
+    split_ifs at h with hq
+    · simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨⟨rfl, rfl, rfl⟩, rfl⟩ := h
+      obtain ⟨e, d⟩ := oneOn_eq hq
+      simp only [RotSym.mk.injEq] at e
+      obtain ⟨rfl, -, rfl⟩ := e
+      exact ⟨rfl, rfl, rfl, qe, d, fun _ _ _ _ _ ↦ rfl,
+        fun x hx ↦ Or.inr (List.mem_cons_of_mem _ hx), by simp only [List.length_cons]; omega⟩
+    · simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨⟨rfl, rfl, rfl⟩, rfl⟩ := h
+      refine ⟨rfl, rfl, rfl, .lit 2, rfl, fun dim env ae off ρ ↦ idealRotations_unQuarterZ dim env
+        ae off t _ ρ, fun x hx ↦ ?_, by simp⟩
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact Or.inl rfl
+      · exact Or.inr hx
+
+/-- ★ What a Toffoli window match is: the whole window (quarters of depth 2, the middle `Z_t` of
+depth 1) followed by the rest the rule gives back has the product of the run's rotations, on axes
+the run carries, on wires the run declares pairwise distinct.  The closed window is the run
+itself; the open one (`opn`) gives back `Q(−Z_t)`, which cancels the template's closing
+quarter. -/
+theorem matchCcx_spec {d : PauliAlgebra.DistinctWires} {opn : Bool} {rs rest : List RotSym}
+    {a b t : GExpr} (h : matchCcx d opn rs = some ((a, b, t), rest)) :
     ∃ (e₁ e₂ e₃ e₄ e₅ : GExpr) (fneg : Bool),
-      rs = ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg ++ rest ∧
+      (∀ (dim : Nat) (env : VarEnv) (ae : ArrEnv) (off : Nat) (ρ : Square dim),
+        idealRotations dim env ae off (ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg ++ rest) ρ =
+          idealRotations dim env ae off rs ρ) ∧
+      (∀ x ∈ ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg ++ rest, ∃ y ∈ rs, y.axis = x.axis) ∧
+      rest.length < rs.length ∧
       depthIs 2 e₁ = true ∧ depthIs 2 e₂ = true ∧ depthIs 1 e₃ = true ∧
       depthIs 2 e₄ = true ∧ depthIs 2 e₅ = true ∧
       PauliAlgebra.knownDistinct d a b = true ∧ PauliAlgebra.knownDistinct d a t = true ∧
@@ -83,25 +152,49 @@ theorem matchCcx_spec {d : PauliAlgebra.DistinctWires} {rs rest : List RotSym} {
       · rename_i t' _
         split_ifs at h with hc
         · split at h
-          · rename_i a' b' c' qx2 qz2 rest' hm
+          · rename_i a' b' c' qx2 rest' hm
             split_ifs at h with hc2
-            · simp only [Option.some.injEq, Prod.mk.injEq] at h
-              obtain ⟨⟨rfl, rfl, rfl⟩, rfl⟩ := h
-              simp only [Bool.and_eq_true, beq_iff_eq] at hc hc2
+            · simp only [Bool.and_eq_true, beq_iff_eq] at hc hc2
               obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := hc
-              obtain ⟨⟨rfl, h5⟩, h6⟩ := hc2
+              obtain ⟨hct, h5⟩ := hc2
+              subst hct
               obtain ⟨hrs, hab, hac, hbc⟩ := matchCcz_spec hm
+              obtain ⟨ha, hb, ht, e₅, d6, hid, hrx, hrl⟩ := closeCcx_spec h
+              subst ha hb ht
               obtain ⟨e1, d1⟩ := oneOn_eq h1
               obtain ⟨e2, d2⟩ := oneOn_eq h2
               obtain ⟨e5, d5⟩ := oneOn_eq h5
-              obtain ⟨e6, d6⟩ := oneOn_eq h6
-              refine ⟨qz1.exp, qx1.exp, fz.exp, qx2.exp, qz2.exp, fz.neg, ?_, d1, d2, h3, d5, d6,
-                hab, hac, hbc⟩
               obtain ⟨fn, fe, fa⟩ := fz
-              simp only at h4
-              subst h4
-              rw [e1, e2, hrs, e5, e6]
-              simp [ccxWindow]
+              simp only at h4 h3
+              subst h4 hrs
+              set W : List RotSym := [⟨false, qz1.exp, [⟨c', .z, .q⟩]⟩,
+                ⟨false, qx1.exp, [⟨c', .x, .q⟩]⟩, ⟨fn, fe, [⟨c', .z, .q⟩]⟩] ++
+                (cczRotsSym a' b' c' ++ [⟨false, qx2.exp, [⟨c', .x, .q⟩]⟩]) with hW
+              have hr : qz1 :: qx1 :: ⟨fn, fe, [⟨c', .z, .q⟩]⟩ :: (cczRotsSym a' b' c' ++ qx2 :: rest') =
+                  W ++ rest' := by
+                rw [hW, e1, e2, e5]
+                simp
+              have hw : ccxWindow a' b' c' qz1.exp qx1.exp fe qx2.exp e₅ fn ++ rest =
+                  W ++ (⟨false, e₅, [⟨c', .z, .q⟩]⟩ :: rest) := by
+                rw [hW]
+                simp [ccxWindow]
+              have hz : (⟨false, qz1.exp, [⟨c', .z, .q⟩]⟩ : RotSym) ∈ W ++ rest' := by
+                rw [hW]
+                simp
+              refine ⟨qz1.exp, qx1.exp, fe, qx2.exp, e₅, fn, fun dim env ae off ρ ↦ ?_,
+                fun x hx ↦ ?_, ?_, d1, d2, h3, d5, d6, hab, hac, hbc⟩
+              · rw [hw, hr, idealRotations_append, hid, ← idealRotations_append]
+              · rw [hr]
+                rw [hw] at hx
+                rcases List.mem_append.mp hx with hx | hx
+                · exact ⟨x, List.mem_append_left _ hx, rfl⟩
+                · rcases List.mem_cons.mp hx with rfl | hx
+                  · exact ⟨_, hz, rfl⟩
+                  · rcases hrx x hx with hx' | hx'
+                    · exact ⟨_, hz, hx'.symm⟩
+                    · exact ⟨x, List.mem_append_right _ hx', rfl⟩
+              · simp [cczRotsSym]
+                omega
           · exact absurd h (by simp)
       · exact absurd h (by simp)
     · exact absurd h (by simp)
@@ -129,73 +222,69 @@ theorem mixed_acc_with (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg 
       ⟨[], ⟨1, by cases fuel <;> rfl⟩, [], rfl, RotsSound.nil cfg hL env⟩
   | 0, _ :: _, _, _, h, _ => by simp at h
   | fuel + 1, r :: rs, n, mn, hlen, hax => by
-      cases hmx : (if tof.window then matchCcx d (r :: rs) else none) with
+      cases hmx : (if tof.window then matchCcx d tof.opens (r :: rs) else none) with
       | some v =>
         obtain ⟨⟨a, b, t⟩, rest⟩ := v
-        have hmx' : matchCcx d (r :: rs) = some ((a, b, t), rest) := by
+        have hmx' : matchCcx d tof.opens (r :: rs) = some ((a, b, t), rest) := by
           cases hw : tof.window
           · simp [hw] at hmx
           · simpa [hw] using hmx
-        obtain ⟨e₁, e₂, e₃, e₄, e₅, fneg, hrs, d1, d2, d3, d4, d5, hab, hac, hbc⟩ :=
+        obtain ⟨e₁, e₂, e₃, e₄, e₅, fneg, hid, hrx, hrl0, d1, d2, d3, d4, d5, hab, hac, hbc⟩ :=
           matchCcx_spec hmx'
-        cases tof with
-        | off => simp [TofForm.window] at hmx
-        | plain =>
-          have hrl : rest.length ≤ fuel := by
-            have := congrArg List.length hrs
-            simp [ccxWindow, cczRotsSym] at this hlen
-            omega
-          have hax' : ∀ x ∈ ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg ++ rest,
-              DataAxis D env ae (cfg.dataOff.eval env ae) x.axis := fun x hx ↦ hax x (hrs ▸ hx)
-          obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_with hcert cfg hL env σ ccz .plain d hd fuel rest
+        have hrl : rest.length ≤ fuel := by
+          simp only [List.length_cons] at hrl0 hlen
+          omega
+        have hax' : ∀ x ∈ ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg ++ rest,
+            DataAxis D env ae (cfg.dataOff.eval env ae) x.axis := fun x hx ↦ by
+          obtain ⟨y, hy, hxy⟩ := hrx x hx
+          exact hxy ▸ hax y hy
+        have hid' : ∀ ρ, idealRotations dim env ae (cfg.dataOff.eval [] ae) (r :: rs) ρ =
+            idealRotations dim env ae (cfg.dataOff.eval [] ae)
+              (ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg ++ rest) ρ :=
+          fun ρ ↦ (hid dim env ae _ ρ).symm
+        have ha := (hax' ⟨false, .lit 3, [⟨a, .z, .q⟩]⟩ (by simp [ccxWindow, cczRotsSym])).bounded
+          ⟨a, .z, .q⟩ (by simp)
+        have hb := (hax' ⟨false, .lit 3, [⟨b, .z, .q⟩]⟩ (by simp [ccxWindow, cczRotsSym])).bounded
+          ⟨b, .z, .q⟩ (by simp)
+        have hc := (hax' ⟨false, .lit 3, [⟨t, .z, .q⟩]⟩ (by simp [ccxWindow, cczRotsSym])).bounded
+          ⟨t, .z, .q⟩ (by simp)
+        simp only [wire, PReg.offset] at ha hb hc
+        by_cases hpl : tof.tmpl a b t = .ccxTel a b t
+        · obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_with hcert cfg hL env σ ccz tof d hd fuel rest
             (n + 12) (mn + 24) hrl (fun x hx ↦ hax' x (List.mem_append_right _ hx))
-          have ha := (hax' ⟨false, .lit 3, [⟨a, .z, .q⟩]⟩ (by simp [ccxWindow, cczRotsSym])).bounded
-            ⟨a, .z, .q⟩ (by simp)
-          have hb := (hax' ⟨false, .lit 3, [⟨b, .z, .q⟩]⟩ (by simp [ccxWindow, cczRotsSym])).bounded
-            ⟨b, .z, .q⟩ (by simp)
-          have hc := (hax' ⟨false, .lit 3, [⟨t, .z, .q⟩]⟩ (by simp [ccxWindow, cczRotsSym])).bounded
-            ⟨t, .z, .q⟩ (by simp)
-          simp only [wire, PReg.offset] at ha hb hc
-          have e : selectRunF ccz .plain d (fuel + 1) (r :: rs) =
-              .ccxTel a b t :: selectRunF ccz .plain d fuel rest := by
-            simp only [selectRunF, hmx, TofForm.tmpl]
-          rw [e, hrs]
+          have e : selectRunF ccz tof d (fuel + 1) (r :: rs) =
+              .ccxTel a b t :: selectRunF ccz tof d fuel rest := by
+            simp only [selectRunF, hmx, hpl]
+          rw [e]
           simp only [blockList, Tmpl.inst, Tmpl.anc, Tmpl.recs]
           exact ⟨_, Inst.seqAll_cons ⟨_, inst_ccx genv ae env 0 _ _ a b t⟩ hi2, _,
             by rw [List.map_append, measNorm_ccx]
                exact rsv_append pol (rsv_free pol _ (free_ccx _ _ _ _ _)) hv2,
-            (rotsSound_ccx cfg hL env _ _ a b t ha hb hc (knownDistinct_sound hd a b hab)
+            ((rotsSound_ccx cfg hL env _ _ a b t ha hb hc (knownDistinct_sound hd a b hab)
               (knownDistinct_sound hd a t hac) (knownDistinct_sound hd b t hbc) e₁ e₂ e₃ e₄ e₅ fneg
               (depthIs_eval d1 env ae) (depthIs_eval d2 env ae) (depthIs_eval d3 env ae)
-              (depthIs_eval d4 env ae) (depthIs_eval d5 env ae)).append h2⟩
-        | auto =>
-          have hrl : rest.length ≤ fuel := by
-            have := congrArg List.length hrs
-            simp [ccxWindow, cczRotsSym] at this hlen
-            omega
-          have hax' : ∀ x ∈ ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg ++ rest,
-              DataAxis D env ae (cfg.dataOff.eval env ae) x.axis := fun x hx ↦ hax x (hrs ▸ hx)
-          obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_with hcert cfg hL env σ ccz .auto d hd fuel rest
+              (depthIs_eval d4 env ae) (depthIs_eval d5 env ae)).append h2).congr hid'⟩
+        · have hT : tof.tmpl a b t = .accxTel a b t := by
+            cases tof
+            · simp [TofForm.window] at hmx
+            · exact absurd rfl hpl
+            · rfl
+            · rfl
+            · exact absurd rfl hpl
+          obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_with hcert cfg hL env σ ccz tof d hd fuel rest
             (n + 9) (mn + 18) hrl (fun x hx ↦ hax' x (List.mem_append_right _ hx))
-          have ha := (hax' ⟨false, .lit 3, [⟨a, .z, .q⟩]⟩ (by simp [ccxWindow, cczRotsSym])).bounded
-            ⟨a, .z, .q⟩ (by simp)
-          have hb := (hax' ⟨false, .lit 3, [⟨b, .z, .q⟩]⟩ (by simp [ccxWindow, cczRotsSym])).bounded
-            ⟨b, .z, .q⟩ (by simp)
-          have hc := (hax' ⟨false, .lit 3, [⟨t, .z, .q⟩]⟩ (by simp [ccxWindow, cczRotsSym])).bounded
-            ⟨t, .z, .q⟩ (by simp)
-          simp only [wire, PReg.offset] at ha hb hc
-          have e : selectRunF ccz .auto d (fuel + 1) (r :: rs) =
-              .accxTel a b t :: selectRunF ccz .auto d fuel rest := by
-            simp only [selectRunF, hmx, TofForm.tmpl]
-          rw [e, hrs]
+          have e : selectRunF ccz tof d (fuel + 1) (r :: rs) =
+              .accxTel a b t :: selectRunF ccz tof d fuel rest := by
+            simp only [selectRunF, hmx, hT]
+          rw [e]
           simp only [blockList, Tmpl.inst, Tmpl.anc, Tmpl.recs]
           exact ⟨_, Inst.seqAll_cons ⟨_, inst_accx genv ae env 0 _ _ a b t⟩ hi2, _,
             by rw [List.map_append, measNorm_accx]
                exact rsv_append pol (rsv_free pol _ (free_accx _ _ _ _ _)) hv2,
-            (rotsSound_accx cfg hL env _ _ a b t ha hb hc (knownDistinct_sound hd a b hab)
+            ((rotsSound_accx cfg hL env _ _ a b t ha hb hc (knownDistinct_sound hd a b hab)
               (knownDistinct_sound hd a t hac) (knownDistinct_sound hd b t hbc) e₁ e₂ e₃ e₄ e₅ fneg
               (depthIs_eval d1 env ae) (depthIs_eval d2 env ae) (depthIs_eval d3 env ae)
-              (depthIs_eval d4 env ae) (depthIs_eval d5 env ae)).append h2⟩
+              (depthIs_eval d4 env ae) (depthIs_eval d5 env ae)).append h2).congr hid'⟩
       | none =>
       cases hmc : (if ccz then matchCcz d (r :: rs) else none) with
       | some v =>

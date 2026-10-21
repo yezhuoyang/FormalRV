@@ -615,5 +615,8 @@ import FormalRV.Compile.Passes.FanObligation
 import FormalRV.Compile.Passes.ExtractBlocks
 import FormalRV.Compile.Passes.FuseFan
 import FormalRV.Compile.Passes.LayoutSoundFanM
+import FormalRV.Resource.Runtime.LongestPath
+import FormalRV.Resource.Runtime.Regressions
+import FormalRV.Resource.Runtime.WrittenSpec
 
 import FormalRV.Shor.JonesToffoli

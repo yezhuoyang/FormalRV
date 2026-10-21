@@ -51,8 +51,8 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         NT_relocUmaChainRev(n, accBase, addBase) = Σ k < n . (if max(0, n - (k + 1)) = 0 then NT_cuccaroUMA(addBase + n, accBase, addBase) else NT_cuccaroUMA(max(0, addBase + n - (k + 2)), max(0, accBase + n - (k + 1)), max(0, addBase + n - (k + 1))))
         NL_cuccaroMAJ(a, b, cin) = 30
         NT_cuccaroMAJ(a, b, cin) = 1
-        NL_cuccaroUMA(a, b, cin) = 68
-        NT_cuccaroUMA(a, b, cin) = 7
+        NL_cuccaroUMA(a, b, cin) = 36
+        NT_cuccaroUMA(a, b, cin) = 1
         NL_hadamards(base, n) = Σ i < n . 9
         NT_hadamards(base, n) = 0
         NL_holdCtrl(ctrl) = 0

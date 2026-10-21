@@ -1,4 +1,4 @@
-params  P, m, mx, my, D, cl, ell, f, w1, W1, w3, W3a, W3b, w4, W4, trunc, maskBits, gradBits, top, recTop, ehLogD, expBase, dlogBase, accBase, resBase, helpBase, addrBase, ppBase, recBase, gradBase, cb, primeStride, offL1, offL3a, offL3b, offL3c, offL4, modN, shT, baseG, baseH
+params  top, P, m, mx, my, D, cl, ell, f, w1, W1, w3, W3a, W3b, w4, W4, trunc, maskBits, gradBits, recTop, ehLogD, expBase, dlogBase, accBase, resBase, helpBase, addrBase, ppBase, recBase, gradBase, cb, primeStride, offL1, offL3a, offL3b, offL3c, offL4, modN, shT, baseG, baseH
 
 codes:
   Surface [[625,1,25]]:

@@ -16,14 +16,29 @@ let options = {unknown_tables=["T"];unitary_only=false;event_limit=10_000;
 let extract ?(options=options) gadgets name arguments =
   extract options ~arrays:(fun _ _ -> None) (file gadgets) ~gadget:name ~arguments
 
-(* Two Toffoli services: 2 ticks with two slots, 3 ticks with one slot. *)
-let contract ?(factories=4) ?(period=5) () = {tick_ns=Q.of_int 1000;
-  services=[|ideal;{name="fast";ticks=2;capacity=Some 2;ccz=true};
-    {name="slow";ticks=3;capacity=Some 1;ccz=true}|];
-  factory=Some {factories;period}}
-let ready n = Array.make n 0
 let event ?(reads=[||]) ?(writes=[||]) ?(service=0) gate quantum =
   {gate;quantum=Array.of_list quantum;reads;writes;service}
+
+(* An independent oracle: the earliest start of each event under its
+   dependencies (a shared wire; a record written before it is read; a record
+   read or written before it is written again), each event taking its
+   service's ticks. Returns the starts and the makespan. *)
+let asap (c : contract) (events : event array) =
+  let wire=Hashtbl.create 64 and written=Hashtbl.create 64 and read=Hashtbl.create 64 in
+  let clock t k = Option.value ~default:0 (Hashtbl.find_opt t k) in
+  let finish=ref 0 in
+  let starts=Array.map (fun (e : event) ->
+    let r=ref 0 in
+    Array.iter (fun q -> r:=max !r (clock wire q)) e.quantum;
+    Array.iter (fun x -> r:=max !r (clock written x)) e.reads;
+    Array.iter (fun x -> r:=max !r (max (clock written x) (clock read x))) e.writes;
+    let f= !r+c.services.(e.service).ticks in
+    finish:=max !finish f;
+    Array.iter (fun q -> Hashtbl.replace wire q f) e.quantum;
+    Array.iter (fun x -> Hashtbl.replace read x (max f (clock read x))) e.reads;
+    Array.iter (fun x -> Hashtbl.replace written x f; Hashtbl.remove read x) e.writes;
+    !r) events in
+  starts,!finish
 
 let extraction_cases () =
   (* measurement, record guard and an undecided table write *)
@@ -69,124 +84,20 @@ let extraction_cases () =
     extract ~options:unitary_options [gadget "m" [] (CMeasure(Lit 0,Lit 0))] "m" [])
 
 let schedule_cases () =
-  let c=contract () in
-  (* Two independent Toffolis then a dependent one. *)
+  let c={tick_ns=Q.of_int 1000;services=[|ideal;{name="toffoli";ticks=2};{name="slow";ticks=3}|]} in
+  validate c;
+  rejects "a nonideal service 0" (fun () -> validate {c with services=[|{name="x";ticks=1}|]});
+  rejects "a negative duration" (fun () -> validate {c with services=[|ideal;{name="x";ticks= -1}|]});
+  (* Two independent Toffolis then a dependent one; a zero-time Clifford between. *)
   let events=[|event ~service:1 "CCX" [0;1;2];event ~service:1 "CCX" [3;4;5];
     event "CX" [2;6];event ~service:1 "CCX" [6;7;8]|] in
-  let start=propose c ~state:(ready 4) events in
-  require "greedy starts" (start=[|0;0;2;2|]);
-  let r=check c ~state:(ready 4) events start in
-  require "makespan and peak" (r.makespan=4 && r.peak.(1)=2 && r.ccz_requests=3 && r.dependency_makespan=4);
-  require "exit state" (r.exit_state=[|0;3;3|] |> fun _ -> r.exit_state=[|0;1;1;3|]);
-  rejects "start before predecessor" (fun () -> check c ~state:(ready 4) events [|0;0;1;1|]);
-  rejects "zero-time Clifford before predecessor" (fun () -> check c ~state:(ready 4) events [|0;0;1;2|]);
-  require "legal delayed certificate" ((check c ~state:(ready 4) events [|5;0;7;9|]).makespan=11);
-  rejects "coverage" (fun () -> check c ~state:(ready 4) events [|0;0;2|]);
-  rejects "negative start" (fun () -> check c ~state:(ready 4) events [|-1;0;2;2|]);
-  (* capacity: three independent fast Toffolis, two slots *)
-  let three=Array.init 3 (fun i -> event ~service:1 "CCX" [3*i;3*i+1;3*i+2]) in
-  rejects "capacity" (fun () -> check c ~state:(ready 4) three [|0;0;0|]);
-  (* Ancilla lifetimes run from first start to last finish, half-open: odd
-     wires 1, 3 and 9 overlap at time 0; 3 and 7 meet 1 only at its end;
-     wire 5 is used for zero time and holds nothing. *)
-  let lc={tick_ns=Q.of_int 1000;services=[|ideal;{name="m";ticks=2;capacity=None;ccz=false}|];factory=None} in
-  let lives=[|event ~service:1 "M" [0;1];event ~service:1 "M" [2;3];event "X" [5];
-    event ~service:1 "M" [3;7];event ~service:1 "M" [9]|] in
-  let start=propose lc ~state:[||] lives in
-  require "ancilla schedule" (start=[|0;0;0;2;0|]);
-  let odd w=w land 1=1 in
-  require "peak live ancillas" ((check ~ancilla:odd lc ~state:[||] lives start).peak_ancillas=3);
-  require "no ancilla class" ((check lc ~state:[||] lives start).peak_ancillas=0);
-  require "delayed lifetimes overlap less"
-    ((check ~ancilla:odd lc ~state:[||] lives [|0;0;0;2;4|]).peak_ancillas=2);
-  (* Latest starts within the makespan; here they bunch four ancillas. *)
-  let late=latest lc lives ~makespan:4 in
-  require "latest starts" (late=[|2;0;4;2;2|]);
-  require "latest-start schedule is feasible" ((check ~ancilla:odd lc ~state:[||] lives late).peak_ancillas=4);
-  rejects "makespan below the dependency chain" (fun () -> latest lc lives ~makespan:3);
-  require "release times delay slack events" (propose ~release:late lc ~state:[||] lives=late);
-  require "slot reuse at a finish" ((check c ~state:(ready 4) three [|0;0;2|]).makespan=4);
-  require "proposal respects capacity" (propose c ~state:(ready 4) three=[|0;0;2|]);
-  (* factory: one factory, period 5 *)
-  let one=contract ~factories:1 () in
-  rejects "consume before supply" (fun () -> check one ~state:[|5|] three [|0;0;2|]);
-  let s=propose one ~state:[|5|] three in
-  require "factory-limited proposal" (s=[|5;10;15|]);
-  require "factory-limited makespan" ((check one ~state:[|5|] three s).makespan=17);
-  rejects "factory state width" (fun () -> check one ~state:[|0;0|] three s);
+  require "oracle starts" (asap c events=([|0;0;2;2|],4));
   (* record hazards: a guard waits for its measurement; a rewrite waits for readers *)
   let recs=[|event ~service:2 "CCX" [0;1;2];event ~writes:[|0|] "M" [2];
     event ~reads:[|0|] "X" [9];event ~writes:[|0|] "M" [8]|] in
-  let s=propose c ~state:(ready 4) recs in
-  require "record proposal" (s=[|0;3;3;3|]);
-  rejects "read before write" (fun () -> check c ~state:(ready 4) recs [|0;3;2;3|]);
-  rejects "write before earlier reader" (fun () ->
-    check c ~state:(ready 4) [|event ~reads:[|0|] "X" [9];event ~service:1 "CCX" [9;1;2];
-      event ~writes:[|0|] "M" [8]|] [|2;2;1|]);
-  rejects "write before earlier writer" (fun () -> check c ~state:(ready 4) recs [|0;3;3;2|])
-
-let composition_cases () =
-  (* A tiny two-piece adder and a lookup-like macro with a guard; checks the
-     whole-program barrier composition and carried factory state. *)
-  let piece=seq [CCCX(Var "a",Add(Var "a",Lit 1),Add(Var "a",Lit 2));
-    CCCX(Add(Var "a",Lit 2),Add(Var "a",Lit 3),Add(Var "a",Lit 4))] in
-  let adder=seq [CCall("piece",[Var "base"],map_id);CCall("piece",[Add(Var "base",Lit 5)],map_id)] in
-  let lookup=seq [CCCX(Lit 20,Lit 21,Lit 22);CMeasure(Lit 22,Var "cb");CCif(Var "cb",CX_(Lit 21));
-    CIte(PNonzero(Arr("T",Var "off")),CCXg(Lit 21,Lit 23),CSkip)] in
-  let body=seq [CForRange("k",Lit 0,Lit 3,seq [CCall("lookup",[Var "k";Mul(Var "k",Lit 2)],map_id);
-    CCall("adder",[Lit 0],map_id)])] in
-  let source={(file [gadget "piece" ["a"] piece;gadget "adder" ["base"] adder;
-    gadget "lookup" ["off";"cb"] lookup]) with
-    fprograms=[{pname="fixture";pqubits=Lit 64;precords=Lit 64;pbody=body}]} in
-  let paper : Logical_schedule.timed_paper = {paper="fixture";contract=contract ~factories:2 ~period:4 ();
-    macros=[{macro="adder";roles=[Structural];toffoli_service=1};
-      {macro="lookup";roles=[Withheld_offset;Record_base];toffoli_service=2}];
-    budgets=[{operation="adder";select=(fun name _ -> name="adder");instances=1;limit=7};
-      {operation="two lookups";select=(fun name _ -> name="lookup");instances=2;limit=10}];
-    retained_assumptions=[];sources=[]} in
-  let r=Logical_schedule.verify_timed ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:["T"] paper source in
-  let field=Yojson.Safe.Util.member in
-  let schedule=field "schedule" r in
-  let exact j=field "exact_ns" j |> Yojson.Safe.Util.to_string in
-  require "status" (field "status" r=`String "OCAML_CHECKED_CONDITIONAL_TIMED_LOGICAL_SCHEDULE");
-  require "Toffolis and calls" (field "toffolis" schedule=`String "15" && field "macro_calls" schedule=`String "6");
-  require "one specialization per macro shape" (field "checked_macro_specializations" r=`Int 2);
-  (* Hand schedule: the first lookup waits for an empty factory (4) and runs 3;
-     each adder runs both pieces in parallel but its second Toffolis wait for
-     the two factories (7); later lookups find a ready factory (3, finishing at
-     4 after the carried offset). 7+7+4+7+4+7 = 36 ticks. *)
-  require "exact composed runtime" (exact (field "runtime" schedule)="36000");
-  let budgets=field "author_budget_tests" r in
-  let within=List.map (fun t -> field "within_budget" t) (Yojson.Safe.Util.to_list (field "tests" budgets)) in
-  (* worst adder 7 <= 7; the first lookup waits for supply: 2*7 > 10 *)
-  require "budget tests use worst checked entry" (within=[`Bool true;`Bool false] &&
-    field "all_within_budget" budgets=`Bool false);
-  rejects "stale budget selector" (fun () -> Logical_schedule.verify_timed ~point:[]
-    ~arrays:(fun _ _ -> None) ~unknown_tables:["T"]
-    {paper with budgets=[{operation="none";select=(fun _ _ -> false);instances=1;limit=1}]} source);
-  let reject label src = rejects label (fun () ->
-    Logical_schedule.verify_timed ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:["T"] paper src) in
-  let with_body b={source with fprograms=[{pname="fixture";pqubits=Lit 64;precords=Lit 64;pbody=b}]} in
-  reject "uncovered Toffoli" (with_body (seq [body;CCCX(Lit 40,Lit 41,Lit 42)]));
-  let guarded=Logical_schedule.verify_timed ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:["T"] paper
-    (with_body (seq [body;CCif(Lit 9,CCall("adder",[Lit 0],map_id))])) in
-  require "one-sided guarded macro is reserved as taken"
-    (field "macro_calls" (field "schedule" guarded)=`String "7" &&
-     field "reserved_one_sided_branch_evaluations" guarded=`Int 1);
-  reject "two charged undecided alternatives" (with_body (seq [body;
-    CIte(PNonzero(Arr("T",Lit 0)),CCall("adder",[Lit 0],map_id),CCall("lookup",[Lit 0;Lit 0],map_id))]));
-  reject "controlled macro" (with_body (CCtrl(Lit 50,CCall("adder",[Lit 0],map_id))));
-  reject "reversed macro" (with_body (call_rev "adder" [Lit 0] map_id));
-  reject "non-translation placement" (with_body (CCall("adder",[Lit 0],MGen(Mul(Var idx_var,Lit 2)))));
-  require "translations in either operand order"
-    (Logical_schedule.translation_placement (MGen(Add(Var "b",Var idx_var))) &&
-     Logical_schedule.translation_placement (MGen(Add(Var idx_var,Var "b"))) &&
-     not (Logical_schedule.translation_placement (MGen(Add(Var idx_var,Var idx_var)))) &&
-     not (Logical_schedule.translation_placement (MTable [Lit 1;Lit 0])));
-  let shifted=Logical_schedule.verify_timed ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:["T"] paper
-    (with_body (seq [body;CCall("adder",[Lit 0],MGen(Add(Lit 30,Var idx_var)))])) in
-  require "translation-placed macro is admitted"
-    (field "macro_calls" (field "schedule" shifted)=`String "7")
+  require "record hazards" (fst (asap c recs)=[|0;3;3;3|]);
+  require "a rewrite waits for an earlier reader"
+    (fst (asap c [|event ~service:1 ~reads:[|0|] "CCX" [9;1;2];event ~writes:[|0|] "M" [8]|])=[|0;2|])
 
 let ppm_cases () =
   let open Qppm_ast in
@@ -200,30 +111,30 @@ let ppm_cases () =
   let file={empty_file with gadgets=[{gname="blk";gparams=["x";"y"];gbody=block};
     {gname="two";gparams=[];gbody=App(Call("blk",[Lit 0;Lit 1],MapId),Call("blk",[Lit 2;Lit 3],MapId))};
     {gname="shifted";gparams=[];gbody=App(Call("blk",[Lit 0;Lit 1],MapId),Call("blk",[Lit 0;Lit 1],MapShift (Lit 2)))}]} in
-  let c : contract = {tick_ns=Q.of_int 1;services=[|ideal;{name="ppm";ticks=1;capacity=None;ccz=false}|];factory=None} in
+  let c : contract = {tick_ns=Q.of_int 1;services=[|ideal;{name="ppm";ticks=1}|]} in
   let extract ?skip_guarded g = ppm_extract ?skip_guarded ~unknown_tables:[] ~arrays:(fun _ _ -> None)
     ~classify:(fun gate -> if gate="M" || gate="M1" then 1 else 0) file ~gadget:g ~arguments:[] in
-  let schedule (x:extraction) = check c ~state:[||] x.events (propose c ~state:[||] x.events) in
+  let schedule (x:extraction) = snd (asap c x.events) in
   let one=ppm_extract ~unknown_tables:[] ~arrays:(fun _ _ -> None) ~classify:(fun gate -> if gate="M" || gate="M1" then 1 else 0)
     file ~gadget:"blk" ~arguments:[Value 0;Value 1] in
-  let r=schedule one in
+  let s,makespan=asap c one.events in
   (* m0 [0,1); readout m1 [1,2); m2 on b [0,1) despite the earlier frame on b;
      the guarded m3 on a waits for m2's settled record and for a after m0. *)
-  require "frames do not block quantum work" (r.makespan=2 && r.peak.(1)=2);
-  let s=propose c ~state:[||] one.events in
+  let at0=Array.length (Array.of_list (List.filter (fun i -> one.events.(i).service=1 && s.(i)=0)
+    (List.init (Array.length s) Fun.id))) in
+  require "frames do not block quantum work" (makespan=2 && at0=2);
   (* the n-th measurement, joint ("M") or single-qubit ("M1") *)
   let index _ n = let rec go i k = if String.length one.events.(i).gate>0 && one.events.(i).gate.[0]='M'
     then (if k=n then i else go (i+1) (k+1)) else go (i+1) k in go 0 0 in
   require "settled record follows its frame inputs" (s.(index "M" 2)=0 && s.(index "M" 3)=1);
-  rejects "guarded measurement before its settled record" (fun () ->
-    let bad=Array.copy s in bad.(index "M" 3)<-0; check c ~state:[||] one.events bad);
+  require "the guarded measurement reads a settled record" (one.events.(index "M" 3).reads<>[||]);
   let skipped=ppm_extract ~skip_guarded:true ~unknown_tables:[] ~arrays:(fun _ _ -> None)
     ~classify:(fun gate -> if gate="M" || gate="M1" then 1 else 0) file ~gadget:"blk" ~arguments:[Value 0;Value 1] in
   require "skipping guards removes guarded work"
     (Array.length skipped.events < Array.length one.events);
   (* fresh ancillas and per-call records: two calls on disjoint data run in parallel *)
-  require "fresh ancillas and outcome registers per call" ((schedule (extract "two")).makespan=2);
-  require "data shifts but ancillas stay local" ((schedule (extract "shifted")).makespan=2);
+  require "fresh ancillas and outcome registers per call" (schedule (extract "two")=2);
+  require "data shifts but ancillas stay local" (schedule (extract "shifted")=2);
   let x=extract "two" in
   let half=Array.length x.events/2 in
   require "signatures are invariant under renaming"
@@ -330,8 +241,7 @@ let qec_cases () =
   require "decode reads the merge outcome" (Array.mem e.(1).writes.(0) e.(2).reads);
   require "guard reads the settled readout" (Array.mem e.(4).writes.(0) e.(5).reads);
   require "unguarded Clifford reads nothing" (e.(6).reads=[||]);
-  let start=propose {tick_ns=Q.of_int 1;services=[|ideal;{name="t";ticks=1;capacity=None;ccz=false}|];factory=None}
-    ~state:[||] x.events in
+  let start,_=asap {tick_ns=Q.of_int 1;services=[|ideal;{name="t";ticks=1}|]} x.events in
   require "guarded merge waits for the readout's decode" (start.(6) > start.(5));
   rejects "unallocated logical ancilla" (fun () -> extract (Stmt (MeasLogical (anc 0 X,b 0 1))));
   rejects "multi-logical block" (fun () -> extract (Stmt (MeasLogical ({(data 0 Z) with logical=Lit 1},b 0 1))));
@@ -364,6 +274,5 @@ let () =
   schedule_cases ();
   ppm_cases ();
   template_stream_cases ();
-  composition_cases ();
   qec_cases ();
-  print_endline "source events: extraction envelopes, record hazards, capacity, factory supply and timed composition passed"
+  print_endline "source events: extraction envelopes, record hazards and the earliest-start oracle passed"

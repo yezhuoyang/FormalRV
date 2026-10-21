@@ -30,9 +30,9 @@ and 5.4 GB and gives:
 
 The bounds-only verdict gives the same nanoseconds.
 
-**Success at the published rates.** These are the rules of `g25Caps` in
-`../../../Semantic/Compilation/StochasticSuccess.lean`. The location counts below are read from the verdict's
-`location` block.
+**Success at the published rates.** These were the rules of `g25Caps` in
+`../../../Semantic/Compilation/StochasticSuccess.lean` on 2026-10-15; it has since been restated on the
+`.qppm`'s own counts (below). The location counts below are read from the verdict's `location` block.
 
 | Location | Count | Rate | Λ share |
 |---|---:|---:|---:|
@@ -52,18 +52,16 @@ The results:
 - For the paper's nine pairs: at most 125 runs, which is 831 d. Against the paper's 4.96 d that is 168×.
 
 These figures, and every setting's `success` in the data file, come from the collector's Python rule at
-`815f6832`. That rule is retired: `collect.py` now calls the OCaml evaluator
-`compiler/analysis/system_sensitivity/shot_count.ml` (`export_hierarchy.exe --listing-attempts gidney2025`).
-On the baseline verdict of the same listing (`../../Inputs/Counterfactual_q1054k_guard_windows/
-vm_local_q1054k_c814a79d_memory_tails.json`) the evaluator differs from the table above in two rows:
-- the cold blocks also have 373,222,007 outer rounds (1,658,971,821,055 in all), Λ +0.00007;
-- the listing walks the certified synthesis words, whose π/8 items equal the declared `tSynth[d]`, so it
-  requests 2,849 |T⟩ states; the VM's 10,101 bounds each word by its length. Λ −0.00073.
+`815f6832`, which charged each verdict's VM locations. The OCaml evaluator that replaced it on 2026-10-17
+gave, on the baseline verdict, Λ = 0.55029 (the cold blocks' 373,222,007 outer rounds +0.00007; the 2,849
+|T⟩ states of the walked synthesis words instead of the VM's 10,101, −0.00073): at most 13.87 runs per
+pair and 830 d for nine pairs.
 
-It gives Λ = 0.55029, success ≥ 0.07210 per useful pair, at most 13.87 runs per pair and 830 d for nine pairs.
-`../../../Semantic/Compilation/StochasticSuccess.lean` states these counts: `g25_budget` proves Λ ≤ 0.5503 and
-`g25_value` proves 72/1000 ≤ exp(−0.5503)·s for s ≥ 0.1249999. The other settings were not re-evaluated,
-because their verdicts are in the local evidence bundle below, not in this tree.
+Both rules are retired (owner, 2026-10-20): the shot count is proved at the .qppm layer and ends there.
+Every verdict below it takes the program's attempts, from the .qppm's printed counts at the published
+rates and its idle locations over the PPM row's schedule; the verdicts differ only in the time of an
+attempt. `collect.py` takes those attempts from `export_hierarchy.exe --expected-attempts ROOT OUT
+FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025`. The values in this dated data file are not regenerated.
 
 ## Method
 

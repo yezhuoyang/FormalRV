@@ -1,0 +1,12 @@
+runtime CainXu2026.qec
+layer qec
+program FormalRV/Audit/CainXu2026/CainXu2026.qec
+inputs FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs
+services CainXu2026.qec.services
+paper cainxu
+source FormalRV/Audit/CainXu2026/CainXu2026.prog
+timed qclaPieceAddC
+timed relocAdder
+timed decodedQROMSegCoh
+timed powerProduct
+bound 3723451244693000000 ns

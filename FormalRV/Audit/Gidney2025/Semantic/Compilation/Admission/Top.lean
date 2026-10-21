@@ -34,34 +34,32 @@ theorem ok_unused (g : String) (h : ∀ e o, ¬ (K Q D g).pre e o) : GadgetOK Q 
 
 include hQD in
 theorem all_ok : ∀ g ∈ g25SourceGadgets.map (·.name), GadgetOK Q D ae g := by
-  rw [show g25SourceGadgets.map (·.name) = ["gPrimes", "gApproxModexp", "gOnePrime", "gLoop1",
-    "gLoop2Step", "gLoop2", "gUnloop2Step", "gUnloop2", "gLoop3Step", "gLoop3", "gLoop4Step",
-    "gLoop4", "gUnloop3Step", "gUnloop3HalfA", "gUnloop3HalfB", "gUnloop3Round",
-    "gUnloop3Rounds", "gUnloop3", "mxDescending", "mzDescending", "lookupPP",
-    "ventCorrectAt", "gidneyModAddSub", "gidneyModAddBack",
-    "gidneyModAddBackRec", "gidneyAddNoCarry", "gidneyAddMeasured", "gidneyForward",
-    "gidneyForwardProp", "gidneyFirst", "gidneyInterior", "gidneyLast", "finalCxCascade",
-    "gidneyMeasReverse", "gidneyMeasLastRev", "gidneyMeasInteriorRev", "gidneyMeasFirstRev",
-    "prepMaskedP", "prepConst", "conditionalAddPNC", "addConstMeasured", "addConstNoCarry",
-    "gidneyCompare", "cxCascade", "tailAfterPrimes", "scatterBand", "gGradientPrep",
-    "gQftStage", "gQftMeasure", "powerProduct", "powerProductRelease", "accYSwapG"] from rfl]
+  rw [show g25SourceGadgets.map (·.name) = ["gidneyAddNoCarry", "gidneyForward",
+    "gidneyForwardProp", "gidneyFirst", "gidneyInterior", "gidneyLast", "finalCxCascade", "gidneyMeasInteriorRev", "gidneyMeasFirstRev", "gGradientPrep",
+    "gQftStage", "gQftMeasure", "gPrimes", "gApproxModexp", "gOnePrime", "gLoop1", "gLoop2Step",
+    "gLoop2", "gUnloop2Step", "gUnloop2", "gLoop3Step", "gLoop3", "gLoop4Step", "gLoop4",
+    "gUnloop3Step", "gUnloop3HalfA", "gUnloop3HalfB", "gUnloop3Round", "gUnloop3Rounds", "gUnloop3",
+    "mxDescending", "mzDescending", "lookupPP", "ventCorrectAt", "gidneyModAddSub",
+    "gidneyModAddBack", "gidneyModAddBackRec", "gidneyAddMeasured", "gidneyMeasReverse",
+    "gidneyMeasLastRev", "prepMaskedP", "prepConst", "conditionalAddPNC", "addConstMeasured",
+    "addConstNoCarry", "gidneyCompare", "cxCascade", "tailAfterPrimes", "scatterBand",
+    "powerProduct", "powerProductRelease", "accYSwapG"] from rfl]
   simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
-  exact ⟨ok_primes Q D ae, ok_approx Q D ae, ok_onePrime Q D ae, ok_loop1 Q D ae hQD,
-    ok_loop2Step Q D ae, ok_loop2 Q D ae, ok_unloop2Step Q D ae, ok_unloop2 Q D ae,
-    ok_loop3Step Q D ae hQD, ok_loop3 Q D ae, ok_loop4Step Q D ae hQD, ok_loop4 Q D ae,
-    ok_unloop3Step Q D ae hQD, ok_halfA Q D ae, ok_halfB Q D ae, ok_round Q D ae,
-    ok_rounds Q D ae, ok_unloop3 Q D ae hQD, ok_mx Q D ae hQD, ok_mz Q D ae hQD,
-    ok_lookupPP Q D ae hQD, ok_vent Q D ae hQD, ok_modAddSub Q D ae,
-    ok_unused Q D ae _ (fun _ _ h ↦ h), ok_modAddBackRec Q D ae hQD, ok_addNoCarry Q D ae,
-    ok_unused Q D ae _ (fun _ _ h ↦ h), ok_forward Q D ae, ok_forwardProp Q D ae,
-    ok_first Q D ae hQD, ok_interior Q D ae hQD, ok_last Q D ae hQD, ok_finalCx Q D ae hQD,
+  exact ⟨ok_addNoCarry Q D ae, ok_forward Q D ae, ok_forwardProp Q D ae, ok_first Q D ae hQD,
+    ok_interior Q D ae hQD, ok_last Q D ae hQD, ok_finalCx Q D ae hQD,
+    ok_measInteriorRev Q D ae hQD, ok_measFirstRev Q D ae hQD, ok_gradient Q D ae hQD,
+    ok_qftStage Q D ae hQD, ok_qftMeasure Q D ae hQD, ok_primes Q D ae, ok_approx Q D ae,
+    ok_onePrime Q D ae, ok_loop1 Q D ae hQD, ok_loop2Step Q D ae, ok_loop2 Q D ae,
+    ok_unloop2Step Q D ae, ok_unloop2 Q D ae, ok_loop3Step Q D ae hQD, ok_loop3 Q D ae,
+    ok_loop4Step Q D ae hQD, ok_loop4 Q D ae, ok_unloop3Step Q D ae hQD, ok_halfA Q D ae,
+    ok_halfB Q D ae, ok_round Q D ae, ok_rounds Q D ae, ok_unloop3 Q D ae hQD, ok_mx Q D ae hQD,
+    ok_mz Q D ae hQD, ok_lookupPP Q D ae hQD, ok_vent Q D ae hQD, ok_modAddSub Q D ae,
+    ok_unused Q D ae _ (fun _ _ h ↦ h), ok_modAddBackRec Q D ae hQD,
     ok_unused Q D ae _ (fun _ _ h ↦ h), ok_unused Q D ae _ (fun _ _ h ↦ h),
-    ok_measInteriorRev Q D ae hQD, ok_measFirstRev Q D ae hQD, ok_prepMaskedP Q D ae hQD,
-    ok_prepConst Q D ae hQD, ok_condAdd Q D ae, ok_unused Q D ae _ (fun _ _ h ↦ h),
-    ok_addConstNoCarry Q D ae, ok_compare Q D ae hQD, ok_cxCascade Q D ae hQD,
-    ok_tail Q D ae hQD, ok_scatter Q D ae hQD, ok_gradient Q D ae hQD, ok_qftStage Q D ae hQD,
-    ok_qftMeasure Q D ae hQD, ok_powerProduct Q D ae hQD, ok_powerProductRelease Q D ae hQD,
-    ok_accYSwapG Q D ae⟩
+    ok_unused Q D ae _ (fun _ _ h ↦ h), ok_prepMaskedP Q D ae hQD, ok_prepConst Q D ae hQD,
+    ok_condAdd Q D ae, ok_unused Q D ae _ (fun _ _ h ↦ h), ok_addConstNoCarry Q D ae,
+    ok_compare Q D ae hQD, ok_cxCascade Q D ae hQD, ok_tail Q D ae hQD, ok_scatter Q D ae hQD,
+    ok_powerProduct Q D ae hQD, ok_powerProductRelease Q D ae hQD, ok_accYSwapG Q D ae⟩
 
 include hQD in
 /-- ★★★ **The Gidney2025 library meets its admission contracts**, both placements. -/

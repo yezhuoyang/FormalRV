@@ -87,8 +87,8 @@ let rec lifetimes (kinds : (string, gkind) Hashtbl.t) (p : prog) : prog =
 (* `local-rounds` (Sysc_expand.local_rounds): the qubits of a round helper's own patch
    extraction, the data qubits `dbase + i` (i < n of the helper's code) in its block
    register and the check ancillas it requests itself.  None for any other unit, and for a
-   round helper whose code is not one planar patch (Sysc_expand.planar_patch): there every
-   two-qubit gate is routed. *)
+   round helper with a check that is not a face of one planar patch of its block
+   (Sysc_expand.local_round): there every two-qubit gate is routed. *)
 let patch_local ~(code : Code.block) (u : unit_) : (qubit -> bool) option =
   match Sysc_expand.round_helper_kind u.uname with
   | Some (port, _) when Sysc_expand.patch_local_helper code u.uname ->

@@ -1,5 +1,5 @@
-gadget gidneyMeasFirstRev[LogicData: 422, c: 140400, ancilla: 140604](qecParam59, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16_ws[7] Cold, Surface[84 + P*1643303 + 5540910] LogicalAncilla, Surface[415] Hot2):
-  requires rv_database + 5 ≤ qecParam59 ∧ qecParam59 < dim ∧ 1280 ≤ rv_database + 2 ∧ 1280 ≤ rv_database + 4 ∧ 1280 ≤ rv_database + 3 ∧ 1280 ≤ rv_database + 1 ∧ 1280 ≤ rv_database ∧ rv_database + 3 ≤ 1695 ∧ rv_database + 5 ≤ 1695 ∧ rv_database + 4 ≤ 1695 ∧ rv_database + 2 ≤ 1695 ∧ rv_database + 1 ≤ 1695
+gadget gidneyMeasFirstRev[LogicData: 422, c: 140400, ancilla: 140604](qecParam2, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16_ws[7] Cold, Surface[84 + P*1643303 + 5540910] LogicalAncilla, Surface[415] Hot2):
+  requires rv_database + 5 ≤ qecParam2 ∧ qecParam2 < dim ∧ 1280 ≤ rv_database + 2 ∧ 1280 ≤ rv_database + 4 ∧ 1280 ≤ rv_database + 3 ∧ 1280 ≤ rv_database + 1 ∧ 1280 ≤ rv_database ∧ rv_database + 3 ≤ 1695 ∧ rv_database + 5 ≤ 1695 ∧ rv_database + 4 ≤ 1695 ∧ rv_database + 2 ≤ 1695 ∧ rv_database + 1 ≤ 1695
   alloc LogicalAncilla[0,1)
   prepare |+> -> LogicalAncilla[0,1)
   alloc ancilla[0,1)
@@ -26,8 +26,8 @@ gadget gidneyMeasFirstRev[LogicData: 422, c: 140400, ancilla: 140604](qecParam59
   measure X[Hot2[rv_database + 2 - 1280][0]] -> c[125,150)
   prepare |0> -> Hot2[rv_database + 2 - 1280][0]
   decode rounds=1 c[125,150)
-  source c[qecParam59] <- c[125,150)
-  when source c[qecParam59]:
+  source c[qecParam2] <- c[125,150)
+  when source c[qecParam2]:
     frame X[Hot2[rv_database + 1 - 1280][0]]
     alloc LogicalAncilla[1,2)
     prepare |+> -> LogicalAncilla[1,2)

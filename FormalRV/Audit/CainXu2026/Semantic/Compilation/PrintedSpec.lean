@@ -297,13 +297,13 @@ theorem artifact_checked
   -- the pins and the checker
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hgs := gadgets_are_the_compilation
-  rw [compileGadgetsW_raw false .plain] at hgs
+  rw [compileGadgetsW_raw false .plainOpen] at hgs
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hgs
-  have hlib : LibCompiledW false .plain cxSourceGadgets L :=
-    libCompiledW_raw false .plain cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
+  have hlib : LibCompiledW false .plainOpen cxSourceGadgets L :=
+    libCompiledW_raw false .plainOpen cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   have hfit' : groundFit (ctPolicy aenv) (printedLib L) f F' aenv ab mb ma env (printed T0) =
       some (sites, r) := by rw [hLp, hTp]; exact hfit
-  have h := groundOKB_of_admitted_with false .plain cxSourceGadgets L aenv (v "dim") D Bmax Rmax ab mb ma env
+  have h := groundOKB_of_admitted_with false .plainOpen cxSourceGadgets L aenv (v "dim") D Bmax Rmax ab mb ma env
     cxSourceProgram T0 hlib hT0 hD hA hR hM _ hadm f F' sites r hfit' hsites hrec
   rw [hLp, hTp] at h
   exact h

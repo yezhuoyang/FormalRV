@@ -116,10 +116,20 @@ let match_ccz (dist : Ppmc.dwires) (rs : rot_sym list) :
 
      d |- Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t) ++ rs =>S* AutoCcx(a,b,t) :: ts   [S-ACCX]
 
-   Which of the two fires is ONE three-valued option, the Toffoli form (user decision
-   2026-10-06): `TofOff` (neither), `TofPlain` (S-CCX) or `TofAuto` (S-ACCX). *)
+   Which of the two fires is ONE option, the Toffoli form (user decision 2026-10-06): `TofOff`
+   (neither), `TofPlain` (S-CCX) or `TofAuto` (S-ACCX).
 
-type tof_form = TofOff | TofPlain | TofAuto
+   `TofAutoOpen` and `TofPlainOpen` are S-ACCX and S-CCX that also take the OPEN window, whose
+   closing Q(Z_t) P4 merged into a later rotation on t (a CX(t, u) after the Toffoli starts with
+   Q(-Z_t), which cancels it).  The template realises the whole window, so the rule gives Q(-Z_t)
+   back to the run; Q(Z_t) Q(-Z_t) is the identity (Lean `idealRotations_unQuarterZ`):
+
+     d |- Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) ++ rs =>S* AutoCcx(a,b,t) :: ts
+       where d |- Q(-Z_t) :: rs =>S* ts, and rs does not start with Q(Z_t)     [S-ACCX-OPEN]
+
+   and the same with CcxTel(a,b,t) [S-CCX-OPEN]. *)
+
+type tof_form = TofOff | TofPlain | TofAuto | TofAutoOpen | TofPlainOpen
 
 let tof_form : tof_form ref = ref TofOff
 
@@ -131,7 +141,19 @@ let one_on (kind : pkind) (t : gexpr) (r : rot_sym) =
       | [ f ] -> f.kind = kind && f.reg = Q && f.sel = None && f.qubit = t
       | _ -> false)
 
-let match_ccx (dist : Ppmc.dwires) (rs : rot_sym list) :
+(** Q(-Z_t), the inverse of the window's closing quarter (Lean `unQuarterZ`). *)
+let un_quarter_z (t : gexpr) : rot_sym = { rneg = true; rexp = Lit 2; raxis = [ Ppmc.zq t ] }
+
+(** The window's close after Q(X_t) (Lean `closeCcx`): its Q(Z_t); or, when [opn], none, and
+    the rest starts with Q(-Z_t). *)
+let close_ccx (opn : bool) (abt : gexpr * gexpr * gexpr) (t : gexpr) (rs : rot_sym list) :
+    ((gexpr * gexpr * gexpr) * rot_sym list) option =
+  match rs with
+  | qz2 :: rest when one_on Z t qz2 -> Some (abt, rest)
+  | _ when opn -> Some (abt, un_quarter_z t :: rs)
+  | _ -> None
+
+let match_ccx ?(opn = false) (dist : Ppmc.dwires) (rs : rot_sym list) :
     ((gexpr * gexpr * gexpr) * rot_sym list) option =
   match rs with
   | qz1 :: qx1 :: fz :: rest -> (
@@ -142,9 +164,8 @@ let match_ccx (dist : Ppmc.dwires) (rs : rot_sym list) :
                  | [ f ] -> f.kind = Z && f.reg = Q && f.sel = None && f.qubit = t
                  | _ -> false) -> (
           match match_ccz dist rest with
-          | Some ((a, b, c), qx2 :: qz2 :: rest')
-            when c = t && one_on X t qx2 && one_on Z t qz2 ->
-              Some ((a, b, t), rest')
+          | Some ((a, b, c), qx2 :: rest') when c = t && one_on X t qx2 ->
+              close_ccx opn (a, b, t) t rest'
           | _ -> None)
       | _ -> None)
   | _ -> None
@@ -153,9 +174,14 @@ let rec select_run (dist : Ppmc.dwires) (rs : rot_sym list) : block =
   match rs with
   | [] -> []
   | r :: rest -> (
-      match if !tof_form <> TofOff then match_ccx dist rs else None with
+      match
+        if !tof_form <> TofOff then
+          match_ccx ~opn:(!tof_form = TofAutoOpen || !tof_form = TofPlainOpen) dist rs
+        else None
+      with
       | Some ((a, b, t), rest') ->
-          (if !tof_form = TofAuto then AutoCcx (a, b, t) else CcxTel (a, b, t))
+          (if !tof_form = TofAuto || !tof_form = TofAutoOpen then AutoCcx (a, b, t)
+           else CcxTel (a, b, t))
           :: select_run dist rest'
       | None ->
       match if !ccz_enabled then match_ccz dist rs else None with

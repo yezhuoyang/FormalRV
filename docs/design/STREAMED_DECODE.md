@@ -43,6 +43,12 @@ installer is `compiler/_scratch/port_final`, and the pre-install copies are in `
   block's rounds take 2,425 ns and the shortest round 1,075 ns: a job of one of the block's patches
   (a last window of 1,200 bits, 11,923 ns) keeps pace with one decoder, where the shortest round's
   window charged it two, and 289 such jobs did not fit the machine's decoders beside maintenance.
+- **Windows that open before their statement (2026-10-18, QEC_TO_SYS_PASSES.md F82).** The VM charges a
+  streamed decode's decoders over [t - W, t + dur], so its window overlaps what the statements before it
+  still hold. With `derive-contracts` the compiler now charges those holds too (`Sysc_schedule.holds`,
+  `window_holds`): before, GE2021 with `stream-decodes,cell-decode` printed `cPrepMasked` one decoder below
+  the VM's measure. That listing is now VM-validated with `--require-specs` at 12.396 days (the paper
+  point's recipe: 14.235 days).
 - **The latency as a function of the input (2026-10-10).** With the machine's `decoder_latency_model`
   (`MachineSpectable.md` §7h) a batch decode lasts F(its bits), and a streamed one F of its last job of
   `decoder_window_rounds` rounds, holding enough decoders for the jobs to keep pace. This answers point 1

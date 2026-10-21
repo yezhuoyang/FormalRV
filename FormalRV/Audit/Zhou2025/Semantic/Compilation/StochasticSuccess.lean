@@ -47,7 +47,7 @@ The location counts and the rates are stated inputs, not proved here:
 * `6,902,206,416` CCZ states and `30,279,832` `|T>` states at the paper's per-CCZ target
   `1.6·10⁻¹¹` (Sec. 3.6); the `|T>` states of the readout's rotations are charged as CCZ states;
 * `6,812,096,143` `|Y+>` preparations at one logical measurement's `d = 27` rounds of `10⁻¹⁵`,
-  GE2021's `geRateY`.
+  GE2021's `geRateL`.
 -/
 
 set_option autoImplicit false
@@ -67,7 +67,7 @@ open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
 open FormalRV.Audit.Zhou2025.Semantic (zhDefs zhTop zhou_resource_definitions)
 open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound recBound_value)
 open FormalRV.Audit.ReadBaseEvent (eventRec)
-open FormalRV.Audit.GidneyEkera2021.Compilation (geRateBlock geRateY)
+open FormalRV.Audit.GidneyEkera2021.Compilation (geRateBlock geRateL)
 
 /-- The row's context with the rates set to zero, the printed counts, and no idle location. -/
 noncomputable def zeroCtx (F : Nat) (c : Ctx) : Ctx :=
@@ -351,7 +351,7 @@ noncomputable def zhRateMagic : ℝ := 16 / 10 ^ 12
 noncomputable def zhCaps : List ℝ :=
   List.replicate (3360761898297764 + 7954819379799) geRateBlock ++
     List.replicate (6902206416 + 30279832) zhRateMagic ++
-    List.replicate 6812096143 geRateY
+    List.replicate 6812096143 geRateL
 
 theorem zh_caps_mem : ∀ c ∈ zhCaps, 0 ≤ c ∧ c < 1 := by
   intro c hc
@@ -359,13 +359,13 @@ theorem zh_caps_mem : ∀ c ∈ zhCaps, 0 ≤ c ∧ c < 1 := by
   rcases hc with (⟨-, rfl⟩ | ⟨-, rfl⟩) | ⟨-, rfl⟩
   · unfold geRateBlock; norm_num
   · unfold zhRateMagic; norm_num
-  · unfold geRateY; norm_num
+  · unfold geRateL; norm_num
 
 /-- ★ **The budget of the recorded run's locations** is at most `3.48`. -/
 theorem zh_budget : (zhCaps.map (fun q ↦ q / (1 - q))).sum ≤ 348 / 100 := by
   rw [zhCaps, List.map_append, List.map_append, List.sum_append, List.sum_append,
     budget_replicate, budget_replicate, budget_replicate]
-  unfold geRateBlock zhRateMagic geRateY
+  unfold geRateBlock zhRateMagic geRateL
   norm_num
 
 /-- `exp(0.48) ≤ 1.6161`. -/

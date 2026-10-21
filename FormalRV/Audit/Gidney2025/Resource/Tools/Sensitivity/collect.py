@@ -5,7 +5,7 @@ Only native outputs are copied (runtimes, peaks, reservations, refusal messages,
 is interpolated or estimated. The provenance commit is the checkout's HEAD at collection time:
 collect from the commit whose executables ran the sweep. Usage: collect.py OUT.json
 """
-import hashlib, json, os, platform, subprocess, sys
+import hashlib, json, os, platform, subprocess, sys, tempfile
 from pathlib import Path
 
 import sweep
@@ -64,18 +64,21 @@ PAPER_SHOT_H, PAPER_TOTAL_D, PAIRS = 12.07, 4.96, 9
 EVALUATOR = sweep.W / 'compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe'
 
 
-def listing_attempts(paths, batch=40):
-    """Expected runs per useful pair of each VM verdict, by the OCaml evaluator
-    (compiler/analysis/system_sensitivity/shot_count.ml, `export_hierarchy.exe --listing-attempts
-    gidney2025`): the rates of StochasticSuccess.lean, the verdict's `location` block, and the |T>
-    states of the cold .qec's certified words."""
-    out = []
-    for i in range(0, len(paths), batch):
-        run = subprocess.run([str(EVALUATOR), '--listing-attempts', 'gidney2025', str(sweep.W)]
-                             + [str(p) for p in paths[i:i + batch]],
-                             cwd=sweep.W, capture_output=True, text=True, check=True)
-        out += [r['attempts'] for r in json.loads(run.stdout)]
-    return out
+STEM = 'FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025'
+
+
+def listing_attempts(paths):
+    """Expected runs per useful pair for each VM verdict, by the OCaml evaluator
+    (compiler/analysis/system_sensitivity/shot_count.ml, `export_hierarchy.exe --expected-attempts`).
+    The shot count is proved at the .qppm layer and ends there: the .qppm's printed counts at the
+    rates of StochasticSuccess.lean, with its idle locations from the PPM row's schedule. A verdict
+    below the .qppm takes the same attempts and changes only the time of an attempt."""
+    with tempfile.TemporaryDirectory(prefix='g25-attempts-') as tmp:
+        out = Path(tmp) / 'attempts.json'
+        subprocess.run([str(EVALUATOR), '--expected-attempts', str(sweep.W), str(out), STEM],
+                       cwd=sweep.W, capture_output=True, text=True, check=True)
+        attempts = json.loads(out.read_text(encoding='utf-8'))['papers']['gidney2025']['attempts']
+    return [attempts for _ in paths]
 
 
 def with_success(rec, d, mode):
@@ -172,7 +175,7 @@ def main(out):
             'vm': 'ftq_vm/ocaml/resource_vm.ml (dune --release)',
             'vm_exe_sha1': sha1(sweep.VM),
             'success_evaluator': 'compiler/analysis/system_sensitivity/shot_count.ml (export_hierarchy.exe '
-                                 '--listing-attempts gidney2025)',
+                                 '--expected-attempts ROOT OUT ' + STEM + '; the same attempts for every verdict)',
             'success_evaluator_exe_sha1': sha1(EVALUATOR),
             'nexpr_canon': 'lake build nexpr_canon of FormalRV/Tools/NExprCanon.lean (imports only Core/Symbolic/{NExpr,Poly})',
             'host': f'{platform.platform()}, {os.cpu_count()} cores',
@@ -208,7 +211,7 @@ def main(out):
         'baseline': {
             'runtime_ns': base_ns, 'runtime_days': base_ns / NS_PER_DAY, 'peak_qubits': bv['peak_qubits'],
             'status': bv['status'], 'bounds_only_runtime_ns': bb['runtime_ns'],
-            'listing_md5': bc['listing_md5'], 'listing_of_record_md5': 'fe52f317ef5e38e8f81b59ffe7b97edd',
+            'listing_md5': bc['listing_md5'], 'listing_of_record_md5': '435ce8a55ae9537720dda18fdfa7cb87',
             'service_reservations': bv['service_reservations'],
             'classical_memory_peak_bits': bv['classical_memory_peak_bits'],
             'record_rewritten_before_read': bv['record_rewritten_before_read'],

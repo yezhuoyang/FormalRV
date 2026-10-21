@@ -1,0 +1,13 @@
+use FormalRV/Arithmetic/MeasuredAdder/measured_adder.prog
+
+params  top
+
+map shift(b)(i) = b + i
+
+define wordRev(n, x)       = Σ i < n . bit(x, i) * 2^(n - 1 - i)
+define cliffGrad(g, w, j)                  = 2*max(0, min(g, w - j) - 1) + cliffAdd(g)
+define toffQft(w, g)                       = (w - 1)*(g - 1)
+define measQft(w, g)                       = w + (w - 1)*(g - 1)
+define cliffQft(w, g)                      = w + (Σ k < w - 1 . cliffGrad(g, w, k))
+define qftReadPhase(w, g, r, x) = Σ u < w . bit(x, w-1-u)*(bit(r, u)*2^(g-1) + (Σ d < min(g, u+1) . (if d = 0 then 0 else bit(r, u-d)*2^(g-d-1))))
+
