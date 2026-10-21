@@ -128,7 +128,20 @@ let norm e = try if conditional_count e then e else Gexpr.norm (Gexpr.fold (inde
   with Gexpr.Refused s -> refuse ("cost expression: "^s)
 let charges xs = Charges (List.map (fun c -> {c with count=norm c.count}) xs)
 let par_name = Qppm_parse.ends_with "__par"
-let vars e = List.fold_left (fun a v -> Names.add v a) Names.empty (Sysc_ir.expr_vars e)
+(* `walk free-table-indices` (run ~free_table_indices): an index into an
+   unavailable table keys nothing, since the table's value is unavailable at
+   every index. Empty unless a run sets it. *)
+let free_tables : string list ref = ref []
+let rec strip_free (e : Gexpr.idx) : Gexpr.idx = match e with
+  | Arr (n,_) when List.mem n !free_tables -> Lit 0
+  | Add (a,b) -> Add (strip_free a,strip_free b) | Sub (a,b) -> Sub (strip_free a,strip_free b)
+  | Mul (a,b) -> Mul (strip_free a,strip_free b) | Pow (a,b) -> Pow (strip_free a,strip_free b)
+  | Div (a,b) -> Div (strip_free a,strip_free b) | Mod (a,b) -> Mod (strip_free a,strip_free b)
+  | IfLt (a,b,c,d) -> IfLt (strip_free a,strip_free b,strip_free c,strip_free d)
+  | e -> e
+let vars e =
+  let e=if !free_tables=[] then e else strip_free e in
+  List.fold_left (fun a v -> Names.add v a) Names.empty (Sysc_ir.expr_vars e)
 let pred_vars = function
   | Gexpr.PIsZero e | Gexpr.PNonzero e -> vars e
   | Gexpr.PTestBit(a,b) -> Names.union (vars a) (vars b)
@@ -317,7 +330,16 @@ module Call_key = struct
 end
 module Call_cache = Hashtbl.Make(Call_key)
 
-let run ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?(share_calls=false)
+let rec run ?(free_table_indices=false) ?trip_limit ?unknown_tables ?capture_plan ?share_calls
+    ~point ~arrays ~profile decls root =
+  if not free_table_indices then run_keyed ?trip_limit ?unknown_tables ?capture_plan ?share_calls
+    ~point ~arrays ~profile decls root
+  else begin
+    free_tables:=Option.value ~default:[] unknown_tables;
+    Fun.protect ~finally:(fun () -> free_tables:=[]) (fun () ->
+      run_keyed ?trip_limit ?unknown_tables ?capture_plan ?share_calls ~point ~arrays ~profile decls root)
+  end
+and run_keyed ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?(share_calls=false)
     ~point ~arrays ~profile decls root =
   let shared_plans=ref 0 in
   if Hashtbl.length decls>0 then trace_phase "preparing cost dependencies";
@@ -639,7 +661,7 @@ let add_decl decls n formals body =
   if Hashtbl.mem decls n then refuse ("duplicate gadget: "^n);
   Hashtbl.add decls n {formals;body;needed=Names.empty}
 
-let run_ppm ?trip_limit ?parallel_rule ?(parallel_loops=[]) ?unknown_tables
+let run_ppm ?free_table_indices ?trip_limit ?parallel_rule ?(parallel_loops=[]) ?unknown_tables
     ?(gadget_charges=(fun (_:Qppm_ast.gadget)->[])) ~point ~arrays ~profile (file:Qppm_ast.qppm_file) =
   let decls=Hashtbl.create (List.length file.gadgets) in
   (* A profile may annotate a certified representation at each actual call.
@@ -648,7 +670,7 @@ let run_ppm ?trip_limit ?parallel_rule ?(parallel_loops=[]) ?unknown_tables
     (Sequence(charges(gadget_charges g),ppm_body ?parallel_rule profile g.gbody))) file.gadgets;
   mark_parallel_loops decls parallel_loops;
   let root=match file.prog_body with Some p -> ppm_body ?parallel_rule profile p | None -> refuse "PPM program body absent" in
-  run ?trip_limit ?unknown_tables ~point ~arrays ~profile decls root
+  run ?free_table_indices ?trip_limit ?unknown_tables ~point ~arrays ~profile decls root
 
 let run_qec ?trip_limit ?(parallel_loops=[]) ?unknown_tables ~point ~arrays ~profile (file:Qec_ast.qec_file) =
   trace_phase "building QEC contract graph";

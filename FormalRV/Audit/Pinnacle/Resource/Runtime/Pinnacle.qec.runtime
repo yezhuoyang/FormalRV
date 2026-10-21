@@ -20,4 +20,6 @@ timed accYSwapG
 timed cxCascade
 timed mxDescending
 timed mzDescending
+walk marks
+walk wide-parities
 bound 1000000000000000000000 ns

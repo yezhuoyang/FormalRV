@@ -71,8 +71,24 @@ All in `FormalRV/Audit/<Paper>/Resource/Runtime/`, one triple per stage `<stem>.
                                     at the prog layer its Toffolis take <service>
    reserve <table>                  an input table reserved both ways (every entry taken)
    specialize <file>                `--specialize name=value` options fixing inputs
+   walk <option>                    an opt-in rule of the walk (below); without one the
+                                    walk is unchanged
    bound <ns> ns
    ```
+
+   Three walk options exist (2026-10-21, Beverland2022 and Pinnacle). A spec without them walks as
+   before. The first two only add dependencies, so the result is still a checked upper bound:
+   - `marks`: a unit's record marks join its wires as the reference of the lagging-wire rule.
+     Use it for a frame-limited stage, whose Pauli-frame records run ahead of its wires (a
+     Toffoli helper that corrects after its last measurement); without it no unit recurs.
+   - `wide-parities`: a parity over more than 65,536 program records (source cells at the QEC
+     layer) reads every program record at once: the latest write of any of them, and every
+     later program-record write waits for it. A unit that writes a program record after such a
+     read is refused.
+   - `free-table-indices` (read by `--expected-attempts`' count walk): an index into an unavailable
+     table keys nothing, since the table's value is unavailable at every index; a loop whose body
+     reaches the index only through such a table is counted once and multiplied (Pinnacle's prime
+     loop through `Pmod[prime]`: 21 seconds instead of more than 50 minutes).
 
    Choose as timed macros the paper's arithmetic primitives: adders, lookups, power products. Every
    Toffoli of the source must lie in a timed macro; the prog run refuses uncovered Toffolis, and the QEC

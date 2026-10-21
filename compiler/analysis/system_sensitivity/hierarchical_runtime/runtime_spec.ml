@@ -18,6 +18,18 @@
                                    layer its Toffolis take <service> (required there)
      reserve <table>               an input table whose every entry is reserved both ways
      specialize <file>             `--specialize name=value` options that fix inputs
+     walk <option>                 an opt-in rule of the walk; a spec without one walks as
+                                   before. `marks`: a unit's record marks join its wires as
+                                   the reference of the lagging-wire rule (a frame-limited
+                                   stage, whose record chains run ahead of its wires, then
+                                   recurs); raising a wire only delays, so the result is
+                                   still a checked upper bound. `wide-parities`: a parity over
+                                   more than 65,536 program records reads every program record
+                                   at once (the latest write of any; every later program
+                                   record write waits for it), which only adds dependencies.
+                                   `free-table-indices` (read by --expected-attempts' count
+                                   walk): an index into an unavailable table keys nothing,
+                                   since the table's value is unavailable at every index
 
    Its meaning (Lean: FormalRV.Resource.Runtime.longestPath) is that the
    longest path of the stage's dependency graph at the inputs, every primitive
@@ -50,6 +62,7 @@ type spec = {
   paper : string option; source : string option;
   timed : (string * string option) list;  (* macro, the prog layer's service *)
   reserve : string list; specialize : string list;
+  walk : string list;
 }
 
 let lines text =
@@ -242,7 +255,7 @@ let parse_spec text =
     | _ -> fail "duplicate %s" key in
   List.iter (fun l -> match words l with
     | k :: _ when List.mem k [ "runtime"; "layer"; "program"; "inputs"; "services"; "bound";
-        "paper"; "source"; "timed"; "reserve"; "specialize" ] -> ()
+        "paper"; "source"; "timed"; "reserve"; "specialize"; "walk" ] -> ()
     | k :: _ -> fail "unknown runtime-spec line: %s" k
     | [] -> ()) (lines text);
   let optional key = match get key with
@@ -256,6 +269,10 @@ let parse_spec text =
   if duplicate (List.map fst timed) then fail "a macro is timed twice";
   let reserve = each "reserve" in
   if duplicate reserve then fail "a table is reserved twice";
+  let walk = each "walk" in
+  List.iter (fun o -> if not (List.mem o [ "marks"; "wide-parities"; "free-table-indices" ]) then
+    fail "unknown walk option %s" o) walk;
+  if duplicate walk then fail "a walk option is given twice";
   let layer = match one "layer" with
     | "prog" -> Prog | "qppm" -> Qppm | "qec" -> Qec
     | l -> fail "unknown layer %s" l in
@@ -264,7 +281,7 @@ let parse_spec text =
     | [] -> fail "missing bound" | _ -> fail "duplicate bound" in
   { rlabel = one "runtime"; layer; program = one "program"; inputs = one "inputs";
     services_path = one "services"; bound_ns;
-    paper = optional "paper"; source = optional "source"; timed; reserve; specialize = each "specialize" }
+    paper = optional "paper"; source = optional "source"; timed; reserve; specialize = each "specialize"; walk }
 
 let ticks (s : services) what ns =
   let t = Q.div ns s.tick_ns in

@@ -220,7 +220,7 @@ let counted tag count = {Layer_walk.tag;count}
 (* The printed counts of a .qppm at the point: N_L and N_T by the leaf rule
    that prints them, the CCZ-type part of N_T, and the synthesized rotation
    requests. *)
-let printed_counts ~point ~arrays ~unknown_tables (file : Qppm_ast.qppm_file) =
+let printed_counts ?free_table_indices ~point ~arrays ~unknown_tables (file : Qppm_ast.qppm_file) =
   let leaf (p : Qppm_ast.ast) = match p with
     | Qppm_ast.PpmRot r -> [counted "N_L" (Gexpr.Arr ("synthBits",r.pexp));
                             counted "N_T" (Gexpr.Arr ("tSynth",r.pexp));counted "R" (Gexpr.Lit 1)]
@@ -232,7 +232,7 @@ let printed_counts ~point ~arrays ~unknown_tables (file : Qppm_ast.qppm_file) =
   let profile = {Layer_walk.name="printed noise counts";
     prices=["N_L",Q.zero;"N_T",Q.zero;"CCZ",Q.zero;"R",Q.zero];
     ppm_leaf=leaf;qec_leaf=(fun _ _ _ -> fail "a .qppm has no QEC statement")} in
-  let work=(Layer_walk.run_ppm ~trip_limit:200_000_000 ~unknown_tables ~point ~arrays ~profile file).totals.work in
+  let work=(Layer_walk.run_ppm ?free_table_indices ~trip_limit:200_000_000 ~unknown_tables ~point ~arrays ~profile file).totals.work in
   let n_l=total work "N_L" and n_t=total work "N_T" and ccz=total work "CCZ" and requests=total work "R" in
   if Z.lt n_t ccz then fail "CCZ-type states exceed N_T";
   `Assoc ["N_L",`String (Z.to_string n_l);"N_T",`String (Z.to_string n_t);

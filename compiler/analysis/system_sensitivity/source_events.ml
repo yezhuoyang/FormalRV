@@ -369,6 +369,9 @@ let outcome_record ~settled frame k =
   let k=if k >= 1 lsl 33 then (1 lsl 33)-1 else k in
   (((frame lsl 33) lor k) lsl 3) lor (if settled then 3 else 2)
 let frame_record wire = (wire lsl 3) lor 4
+(* Tag 5: every program record at once, the record a wide parity reads under
+   `walk wide-parities` (Longest_path.Program_all). *)
+let all_program_records = 5
 (* The call frame owning a frame-local identifier, if any. *)
 let wire_frame w = if w land 1=1 then Some ((w lsr 1) lsr 24) else None
 let ppm_ancilla w = w land 1=1
@@ -380,7 +383,12 @@ let record_frame r = match r land 7 with
 (* With [rotations], a synthesized rotation `ppmrot(θ) P with k magic states`
    becomes k sequential "rot:T" events on its axis wires, one T-teleport step
    each; otherwise it is refused as opaque. *)
+(* [wide_parity]: a parity over more than this many program records reads
+   every program record at once (all_program_records) instead of each; a
+   program record written after it in the same unit is refused, since nothing
+   in the unit would order the two. *)
 let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(rotations=false) ?sink ?(on_exit=fun _ -> ())
+    ?(wide_parity=max_int)
     ~unknown_tables ~arrays ~classify (file : Qppm_ast.qppm_file) ~gadget ~arguments =
   let open Qppm_ast in
   let declarations=Hashtbl.create 64 in
@@ -395,6 +403,7 @@ let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(r
     try plain env "outcome register" e with Gexpr.Refused m when beyond_machine m -> max_int in
   let frames=ref 0 and records=ref None in
   let events=ref [] and count=ref 0 and calls=ref 0 and envelopes=ref 0 and guarded=ref 0 in
+  let wide_read=ref false in
   let invocations=Hashtbl.create 16 in
   let emit active stack gate quantum reads writes =
     incr count;
@@ -402,6 +411,9 @@ let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(r
     if List.length (List.sort_uniq compare quantum) <> List.length quantum then
       refuse "PPM %s aliases its operands" gate;
     if reads <> [] then incr guarded;
+    if !wide_read && List.exists (fun r -> r land 7=0 || r land 7=1) writes then
+      refuse "a program record written after a wide parity in one unit";
+    if List.mem all_program_records reads then wide_read:=true;
     let e={gate;quantum=Array.of_list quantum;reads=Array.of_list reads;
       writes=Array.of_list writes;service=classify gate} in
     match sink with
@@ -477,6 +489,8 @@ let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(r
     | FrameP fs ->
         let wires=List.map wire fs in
         emit "frame" [] (selectors fs @ reads) (List.map frame_record wires)
+    | ParityC (_,n,{creg=C;_},_,dst) when plain env "parity count" n > wide_parity ->
+        emit "parity" [] (all_program_records :: reads) [site dst true]
     | ParityC (binder,n,src,_,dst) ->
         let sources=List.init (plain env "parity count" n) (fun i ->
           let env=(binder,Known (const i))::env in
@@ -744,6 +758,7 @@ type qec_record_name =
   | Qec_source of bool * bool * int
   | Qec_band_read of Qec_ast.creg * int * int
   | Qec_band_write of Qec_ast.creg * int * int
+  | Qec_all_sources   (* every source cell at once: a wide parity's read (`walk wide-parities`) *)
 
 (* [data_names] receives each interned data wire's (family, block); [outside]
    receives each logical-ancilla wire first used here but allocated elsewhere;
@@ -752,7 +767,10 @@ type qec_record_name =
    write: which blocks wrote them is not known here. *)
 (* [globals] as for [extract]: a QEC gadget may read `params` it does not take
    (an entry contract's declared sizes do). *)
-let qec_extract ?(globals=[]) ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outside ?record_names ?segment ?call_values
+(* [wide_parity]: a parity over more than this many source cells reads every
+   source cell at once (Qec_all_sources); a source cell written after it in the
+   same unit is refused, since nothing in the unit would order the two. *)
+let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outside ?record_names ?segment ?call_values
     ~unknown_tables ~arrays ~(classify:template:bool -> string -> int) (file : Qec_ast.qec_file) ~gadget ~arguments =
   let open Qec_ast in
   let data_families=["LogicData",0] and data_base=0 in
@@ -776,8 +794,10 @@ let qec_extract ?(globals=[]) ?(event_limit=8_000_000) ?(intern_data=false) ?dat
         Hashtbl.add interned key i;
         (match key with
          | `Frame w -> name i (Qec_frame w)
-         | `Source (c,o,b) -> name i (Qec_source (c,o,b)));
+         | `Source (c,o,b) -> name i (Qec_source (c,o,b))
+         | `All_sources -> name i Qec_all_sources);
         i in
+  let source_ids=Hashtbl.create 64 and wide_read=ref false in
   (* A run of statements composed with other units names its bands. *)
   let crossing=record_names<>None && segment<>None in
   let band_name reg lo hi read =
@@ -798,7 +818,8 @@ let qec_extract ?(globals=[]) ?(event_limit=8_000_000) ?(intern_data=false) ?dat
     | None -> records:=Some v.origin
     | Some o when o<>v.origin -> refuse "QEC macro mixes origin-relative and absolute records"
     | Some _ -> ());
-    intern (`Source (reg=Qppm_ast.C,v.origin,v.base)) in
+    let i=intern (`Source (reg=Qppm_ast.C,v.origin,v.base)) in
+    Hashtbl.replace source_ids i (); i in
   (* Bands of one frame and register, keyed by their lower end. *)
   let bands=Hashtbl.create 1024 in
   let band_map frame reg = Option.value ~default:IM.empty (Hashtbl.find_opt bands (frame,reg)) in
@@ -843,6 +864,8 @@ let qec_extract ?(globals=[]) ?(event_limit=8_000_000) ?(intern_data=false) ?dat
     if List.length (List.sort_uniq compare quantum) <> List.length quantum then
       refuse "QEC %s aliases its operands" gate;
     if reads <> [] then incr guarded;
+    if !wide_read && List.exists (Hashtbl.mem source_ids) writes then
+      refuse "a source cell written after a wide parity in one unit";
     let owners=List.sort_uniq compare (Option.to_list starts
       @ List.filter_map (Hashtbl.find_opt template_wires) quantum
       @ List.filter_map (Hashtbl.find_opt template_records) reads) in
@@ -1018,6 +1041,11 @@ let qec_extract ?(globals=[]) ?(event_limit=8_000_000) ?(intern_data=false) ?dat
     | CondFrame (sels,t) ->
         emit "frame" [] (selectors env sels @ factor_reads env t @ reads) []
           ~frame_writes:(List.map (fun f -> frame_record (wire env f)) t)
+    | ParityRec (_,n,_,sels,b) when plain env "parity count" n > wide_parity
+        && List.for_all (function SelSrc _ | SelNot (SelSrc _) -> true | _ -> false) sels ->
+        let lo,hi=band env b in
+        wide_read:=true;
+        emit "parity" [] (intern `All_sources :: reads) (write_band frame CRec lo hi [] :: band_name CRec lo hi false)
     | ParityRec (v,n,_,sels,b) ->
         let sources=List.concat (List.init (plain env "parity count" n) (fun i ->
           selectors ((v,Known (const i))::env) sels)) in

@@ -213,6 +213,32 @@ let () =
   check (Printf.sprintf "idle zone wires do not lengthen the path: 1002 (got %d)" t) (t=1002);
   check "the second window is a memo hit" (lp.memo_hits>=1);
 
+  (* `walk marks`: a frame-limited unit, whose record chain runs ahead of its
+     wire, gives the same path; with the option its frontier recurs, so its
+     repetitions are skipped. *)
+  let frame_limited marks n =
+    let lp=Longest_path.create `Generate in
+    lp.marks_key <- marks;
+    let u=unit lp ~is_local:(fun q -> q=99)
+        [ev "g" [|0|];ev ~reads:[|1|] "slow" [|99|];ev ~writes:[|1|] "w" [|99|]] [1;10;0] in
+    path lp (Layer_walk.Plan_repeat (Z.of_int n,charge u)) in
+  let off=frame_limited false 1000 and on=frame_limited true 1000 in
+  check (Printf.sprintf "a record chain ahead of its wire: 10,000 with and without marks (got %d, %d)" off on)
+    (off=10_000 && on=10_000);
+  check "with marks, 10^9 frame-limited repetitions skipped exactly"
+    (frame_limited true 1_000_000_000=10_000_000_000);
+
+  (* `walk wide-parities`: Program_all reads the latest write of any program
+     record, is never dropped as unwritten, and a later write of a program
+     record waits for that read. *)
+  let lp=Longest_path.create `Generate in
+  let rid r = if r=9 then Longest_path.Program_all else Longest_path.Program r in
+  let w=unit lp ~record_id:rid [ev ~writes:[|3|] "measure" [|0|]] [5]
+  and p=unit lp ~record_id:rid [ev ~reads:[|9|] "parity" [|7|]] [2]
+  and o=unit lp ~record_id:rid [ev ~writes:[|4|] "overwrite" [|8|]] [1] in
+  let t=path lp (seq [charge w;charge p;charge o]) in
+  check (Printf.sprintf "a wide parity waits for the latest program write, a later write for it: 8 (got %d)" t) (t=8);
+
   (* Repetition: whole cycles skipped once the relative frontier recurs. *)
   let lp=Longest_path.create `Generate in
   let s=unit lp [ev "g" [|0|];ev "h" [|1|]] [3;2] in
@@ -314,6 +340,11 @@ let () =
   refuses "a macro timed twice" (fun () -> Runtime_spec.parse_spec (spec ^ "timed add\ntimed add toffoli\n"));
   refuses "a timed line with three words" (fun () -> Runtime_spec.parse_spec (spec ^ "timed add toffoli extra\n"));
   refuses "two sources" (fun () -> Runtime_spec.parse_spec (spec ^ "source a\nsource b\n"));
+  check "a walk option is read" ((Runtime_spec.parse_spec (spec ^ "walk marks\n")).walk=["marks"]
+    && (Runtime_spec.parse_spec spec).walk=[]);
+  refuses "an unknown walk option" (fun () -> Runtime_spec.parse_spec (spec ^ "walk fast\n"));
+  check "two walk options are read" ((Runtime_spec.parse_spec (spec ^ "walk marks\nwalk wide-parities\n")).walk=["marks";"wide-parities"]);
+  refuses "a walk option twice" (fun () -> Runtime_spec.parse_spec (spec ^ "walk marks\nwalk marks\n"));
 
 
   (* A small QEC program: a timed Toffoli gadget called in a loop by an

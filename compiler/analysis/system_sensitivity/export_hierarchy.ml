@@ -140,6 +140,7 @@ let hrs mode spec_path root report_path cert_path =
     | "generate" | "both" -> Longest_path.create `Generate
     | "check" -> let lp=Longest_path.create `Check in Longest_path.load lp cert_path; lp
     | m -> refuse ("unknown --hrs mode "^m) in
+  lp.marks_key <- List.mem "marks" spec.walk;
   let started=Sys.time () in
   let program_text,program_md5=match spec.layer with
     | Runtime_spec.Prog -> let t=Progc.load_prog (Filename.concat root spec.program) in t,Digest.to_hex (Digest.string t)
@@ -189,6 +190,7 @@ let hrs mode spec_path root report_path cert_path =
        "overrides",`Assoc (List.map (fun (k,v) -> k,`Int v) overrides);
        "unavailable_large_scalars_or_bounded_tables",strings unknown_tables];
      "written_specification",`Assoc["bound",Gap_attribution.quantity spec.bound_ns;
+       "walk",strings spec.walk;
        "meaning",text "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."];
      "services",`Assoc["label",text services.label;"tick",Gap_attribution.quantity services.tick_ns;
        "services",`List (List.map (fun (x:Runtime_spec.service) -> `Assoc["name",text x.sname;
@@ -202,7 +204,7 @@ let hrs mode spec_path root report_path cert_path =
     [producing_executable_md5 ();layer_name;program_md5;Digest.to_hex (Digest.string services_text);
      Digest.to_hex (Digest.string (Artifact_io.read_file (Filename.concat root spec.inputs)));
      String.concat "," (List.map (fun (k,v) -> k^"="^string_of_int v) point);
-     String.concat "," unknown_tables]))) in
+     String.concat "," unknown_tables;String.concat "," spec.walk]))) in
   let compute () = match spec.layer with
     | Runtime_spec.Prog ->
         let macros=List.map (fun (m,service) -> match service with
@@ -218,10 +220,12 @@ let hrs mode spec_path root report_path cert_path =
           "toffolis_by_service",`Assoc (List.filter_map (fun (k,v) ->
             if List.mem k (List.map snd macros) then Some (k,`String (Z.to_string v)) else None) r.counts)]
     | Runtime_spec.Qppm ->
-        let r=Layer_runtime.qppm ~cache ~lp ~services ~timed ~point ~arrays ~unknown_tables (Qppm_parse.parse_file program_text) in
+        let wide_parity=if List.mem "wide-parities" spec.walk then Some 65_536 else None in
+        let r=Layer_runtime.qppm ~cache ?wide_parity ~lp ~services ~timed ~point ~arrays ~unknown_tables (Qppm_parse.parse_file program_text) in
         r,`Assoc (List.map (fun (k,v) -> k,`String (Z.to_string v)) r.counts)
     | Runtime_spec.Qec ->
-        let r=Layer_runtime.qec ~cache ~lp ~services ~timed ~point ~arrays ~unknown_tables
+        let wide_parity=if List.mem "wide-parities" spec.walk then Some 65_536 else None in
+        let r=Layer_runtime.qec ~cache ?wide_parity ~lp ~services ~timed ~point ~arrays ~unknown_tables
           (Qec_text_input.parse program_text) in
         let requests=Option.value ~default:Z.zero (List.assoc_opt "magic_requests_ccz" r.counts) in
         let census=source_toffolis () in
@@ -410,7 +414,8 @@ let expected_attempts root stem =
   let ppm_life report=match result_ns report "local_wire_lifetime" with
     | Some q -> q | None -> refuse (stem^".qppm: the report records no local-wire lifetime; check the stage again") in
   let qec=Qec_text_input.parse qec_text in
-  let printed,(m,ccz,t,requests)=Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file qppm_text) in
+  let printed,(m,ccz,t,requests)=Shot_count.printed_counts
+    ~free_table_indices:(List.mem "free-table-indices" qppm_spec.walk) ~point ~arrays ~unknown_tables (Qppm_parse.parse_file qppm_text) in
   let r=Shot_count.at_point r ~requests in
   (* A row that rests on the source success is established when that success
      is proved, and conditional on the paper's own value when it is not. *)

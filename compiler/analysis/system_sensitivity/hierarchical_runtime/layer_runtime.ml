@@ -200,9 +200,11 @@ let ppm_record_id ~owner (events : Source_events.event array) =
         | Some o when own r -> let lo,hi=Hashtbl.find runs (reg r,index r) in Longest_path.Run (o,reg r,lo,hi)
         | _ -> Longest_path.Local)
     | 4 -> let w=r lsr 3 in if w land 1=0 then Longest_path.Wire_frame w else Longest_path.Local
+    | 5 -> Longest_path.Program_all
     | _ -> fail "an unknown PPM record kind"
 
-let qppm ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
+(* [wide_parity]: `walk wide-parities` (Source_events.ppm_extract). *)
+let qppm ?cache ?wide_parity ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
     (file : Qppm_ast.qppm_file) =
   let contract,index=pure_contract services qppm_services in
   let classify g = match qppm_service g with Some n -> index n | None -> 0 in
@@ -215,7 +217,7 @@ let qppm ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~p
       | Qppm_plan.Unit_gadget _ -> None in
     let k=(call.gadget,call.arguments) in
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
-      let x=try Source_events.ppm_extract ~globals ~rotations:true ~event_limit:8_000_000 ~unknown_tables ~arrays
+      let x=try Source_events.ppm_extract ~globals ?wide_parity ~rotations:true ~event_limit:8_000_000 ~unknown_tables ~arrays
           ~classify !extended ~gadget:call.gadget ~arguments:call.arguments
         with Invalid_argument m when m="source events: PPM event limit exceeded" -> raise (Qppm_plan.Unit_too_large call.label) in
       traced call.gadget (Array.length x.events);
@@ -256,7 +258,7 @@ let qppm ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~p
    and allocated in another is refused: nothing would order the two. *)
 let qec_names=["syndrome_round";"readout_round";"decode_reaction";"magic_state_production"]
 
-let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
+let qec ?cache ?wide_parity ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
     (file : Qec_ast.qec_file) =
   let contract,index=pure_contract services qec_names in
   let tick name = contract.services.(index name).ticks in
@@ -306,10 +308,10 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
       let names=Hashtbl.create 64 and outside=Hashtbl.create 16 and record_names=Hashtbl.create 64 in
       let label,x=try match key,segment with
         | _,Some ((name,_,_) as seg) ->
-            name,Source_events.qec_extract ~globals ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
+            name,Source_events.qec_extract ?wide_parity ~globals ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
               ~record_names ~segment:seg ~unknown_tables ~arrays ~classify file ~gadget:name ~arguments:[]
         | Qec_plan.Unit_gadget n,None ->
-            let x=Source_events.qec_extract ~globals ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
+            let x=Source_events.qec_extract ?wide_parity ~globals ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
               ~record_names ~call_values:slots ~unknown_tables ~arrays ~classify file ~gadget:n ~arguments:[] in
             if Hashtbl.mem composite n && Array.length x.events > composite_limit then begin
               let c=1+Option.value ~default:0 (Hashtbl.find_opt large n) in
@@ -338,6 +340,7 @@ let qec ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~po
               | Some i -> i | None -> let i=Hashtbl.length sources in Hashtbl.add sources (c,o,b) i; i)
         | Some (Qec_band_read (reg,lo,hi)) -> Band_read (Option.get owner,reg_index reg,lo,hi)
         | Some (Qec_band_write (reg,lo,hi)) -> Band_write (Option.get owner,reg_index reg,lo,hi)
+        | Some Qec_all_sources -> Program_all
         | None -> Local in
       traced label (Array.length events);
       let durations=Array.map (fun (e:Source_events.event) -> duration e.gate) events in
