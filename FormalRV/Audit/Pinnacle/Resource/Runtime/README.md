@@ -30,7 +30,15 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 **Program, ×0.873 of the paper's formula.** Three causes, each measured:
 
 - **Cycles per Toffoli, ×0.836.** The paper charges each Toffoli 6.08 logical cycles: four T at the reject rate, its measurement, and the measurement of its uncompute. The prog layer charges 5.08: a measurement-based uncompute is a free measurement here.
-- **More Toffolis, ×1.049.** The census holds 1,866,410,344 Toffolis. The paper's τ/4 is 1,778,445,560 (Table subroutines at this point). This 4.9% excess is not yet itemized by subroutine.
+- **More Toffolis, ×1.049.** The census holds 1,866,410,344 Toffolis. The paper's τ/4 is 1,778,445,560 at this point: a bound from logical cycles (2/3 of them). Its T-count column (Table subroutines, T = 4 × Toffolis) gives 1,757,962,223. Against that column the census is 6.2% higher, and every family is higher. The split comes from timing each macro as its own service; a nested call counts with its innermost timed macro:
+
+  | Family | Census | Paper (T column / 4) | Ratio |
+  |---|---:|---:|---:|
+  | Lookups (`pplCompactLookup`) | 1,360,219,160 | 1,298,891,040 | 1.047 |
+  | Additions and comparisons (`gidneyAddNoCarry`, `gidneyCompare`) | 488,570,309 | 456,659,403 | 1.070 |
+  | Power products / phase-ups (`powerProduct`) | 17,620,875 | 2,411,780 | 7.31 |
+
+  Per prime that is +2,047 lookup Toffolis (exactly), +1,065 addition Toffolis and +508 in power products. Which calls carry the lookup excess is not yet traced; the paper prices a lookup of w address bits at 2^w − w − 1 Toffolis.
 - **Overlap, ×0.995.** Independent Toffolis overlap: 47.203 h against 1,866,410,344 × 5.08 × 18 µs = 47.422 h.
 
 ## Success probability, row by row
@@ -47,4 +55,5 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
   - τ = 7.11·10⁹ T states at p_T = 10⁻¹¹ (Λ 0.0711).
 - So p_S = 0.9313, and the success per shot is 0.99 × 0.93318 × p_S = 0.8604.
 - σ = (s + 1)/0.8604 = 3.49 shots of 54.08 h each.
-- The rows with the `.qppm`'s own counts and the program's idle are pending: the walk of the 3.8 MB `.qppm` for its printed counts was still running.
+- The rows with the `.qppm`'s own counts and the program's idle are pending. `--expected-attempts` walks the 3.8 MB `.qppm` for its printed counts, and that walk did not finish within 50 minutes (3,001 s).
+

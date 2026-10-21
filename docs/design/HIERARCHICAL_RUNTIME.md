@@ -145,6 +145,19 @@ A new paper also needs its published rates in `Shot_count.of_paper`, transcribed
 `Semantic/Compilation/StochasticSuccess.lean`. That module's budget theorem states the same
 locations for the headline row.
 
+**A paper without a proved source success** (Beverland2022, Pinnacle, 2026-10-21). Its rates name the
+reason (`assumed_source`) and use the paper's own algorithm success as `source_success`:
+
+- The rows that rest on it (source, synthesis, `.qppm` counts and every layer row) are reported as
+  `CONDITIONAL`, with the assumption written beside them.
+- Where no Lean theorem bounds the synthesis error at the point, `per_request_error` prices it:
+  2·10⁻⁹ per synthesized rotation request (`CliffordTSpec.ctEps_le`) times the requests the `.qppm`
+  makes there.
+- A paper that states only a budget (Beverland's ε = 1/3) writes it as its error rounded up to a
+  multiple of the budget (`reported 2/3 rounding error up 1/3`).
+- A layer whose report is missing or not established is a blocked row; the other rows are still
+  computed.
+
 ## Budgets from the audited papers
 
 | Stage | Wall time (generate + check) | Peak memory |

@@ -214,7 +214,9 @@ let hrs mode spec_path root report_path cert_path =
         let census=source_toffolis () in
         if not (Z.equal scheduled census) then
           refuse (Printf.sprintf "Toffoli coverage: scheduled %s, source census %s" (Z.to_string scheduled) (Z.to_string census));
-        r,`Assoc["toffolis_scheduled",`String (Z.to_string scheduled);"toffolis_in_source_census",`String (Z.to_string census)]
+        r,`Assoc["toffolis_scheduled",`String (Z.to_string scheduled);"toffolis_in_source_census",`String (Z.to_string census);
+          "toffolis_by_service",`Assoc (List.filter_map (fun (k,v) ->
+            if List.mem k (List.map snd macros) then Some (k,`String (Z.to_string v)) else None) r.counts)]
     | Runtime_spec.Qppm ->
         let r=Layer_runtime.qppm ~cache ~lp ~services ~timed ~point ~arrays ~unknown_tables (Qppm_parse.parse_file program_text) in
         r,`Assoc (List.map (fun (k,v) -> k,`String (Z.to_string v)) r.counts)
