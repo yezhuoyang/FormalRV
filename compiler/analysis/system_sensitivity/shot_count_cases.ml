@@ -17,11 +17,20 @@ let () =
   require "exact budget" (Q.equal (budget ge2021 e) exact);
   rejects "unrated code" (fun () -> budget ge2021 {e with block_rounds=["LP24",Z.one]});
   (* One CCZ-type state per source Toffoli: a seven-T body is refused. *)
-  one_state_per_toffoli ~census:(Z.of_int 5) ~ccz:(Z.of_int 5);
-  rejects "a Toffoli without its CCZ-type state"
-    (fun () -> one_state_per_toffoli ~census:(Z.of_int 5) ~ccz:(Z.of_int 4));
-  rejects "more CCZ-type states than Toffolis"
-    (fun () -> one_state_per_toffoli ~census:(Z.of_int 5) ~ccz:(Z.of_int 6));
+  let states r ~ccz ~plain_t () =
+    toffoli_states r ~census:(Z.of_int 5) ~ccz:(Z.of_int ccz) ~plain_t:(Z.of_int plain_t) in
+  states ge2021 ~ccz:5 ~plain_t:3 ();
+  rejects "a Toffoli without its CCZ-type state" (states ge2021 ~ccz:4 ~plain_t:7);
+  rejects "more CCZ-type states than Toffolis" (states ge2021 ~ccz:6 ~plain_t:0);
+  (* Jones' construction: four plain |T> states per Toffoli and no CCZ-type
+     state; the source's own T gates come on top. *)
+  let jones = {ge2021 with toffoli=Jones_four_t} in
+  states jones ~ccz:0 ~plain_t:20 ();
+  states jones ~ccz:0 ~plain_t:23 ();
+  rejects "a Jones Toffoli short of its four |T> states" (states jones ~ccz:0 ~plain_t:19);
+  rejects "a CCZ-type state in a Jones paper" (states jones ~ccz:5 ~plain_t:20);
+  require "constructions named"
+    (toffoli_construction ge2021 <> toffoli_construction jones);
   (* The attempts bound is the reciprocal of exp(-Λ)·b. *)
   (match json ge2021 e ~attempt_ns:(Q.of_int 1000) with
    | `Assoc xs ->
