@@ -14,7 +14,8 @@ import FormalRV.Descent.Passes.CczLeaf.CliffordT
 * the pins: the artifact is the pass chain's compilation (S-CCX, `compileKW false .plain`) of the
   inlined source (`ArtifactIsTheCompilation`);
 * the pass chain's endpoint under the certified Clifford+T policy (`ground_endpoint_synth_with`,
-  `ct_cert_checked`), at most `2·10⁻⁹` per synthesis request (`ct_budget_le`);
+  `ct_cert_checked`), within its budget `Σ ctEps`, at most `2·10⁻⁹` per synthesis request
+  (`artifact_meets_spec_ct`, by `ct_budget_le`);
 * admission of the inlined source at every parameter point meeting the row's `requires`
   (`Admission.libKP`, `Admission.main_admitted`);
 * the source row, proved (`Driver.jc_top_semantic_full`), read through the eventual lowering
@@ -98,8 +99,8 @@ theorem program_admitted (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v :
 /-- ★★★★★★★ **`Jacinto2026.qppm` meets `jacinto2026` at every parameter point meeting the row's
 `requires`**: a fitted realisation exists, and every fitted realisation within the machine's
 regions meets the row (its `ensures` and `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`) within
-`2·10⁻⁹` per synthesis request of the instantiated artifact.  No source contract, admission or
-synthesis hypothesis remains. -/
+the certified synthesis budget `Σ ctEps` of the instantiated artifact's requests.  No source
+contract, admission or synthesis hypothesis remains. -/
 theorem artifact_meets_spec_e2e
     (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (T KC KCbar : Nat → Nat)
@@ -125,7 +126,7 @@ theorem artifact_meets_spec_e2e
       groundDenote (ctPolicy aenv) jcArtifact.gadgets f F' aenv (v "dim") ab mb ma env
         jcArtifact.prog = some actual ∧
       inst jcArtifact.gadgets aenv f env jcArtifact.prog = some Gp ∧
-      ε ≤ 2 / 10 ^ 9 * countAll Gp ∧
+      ε ≤ budget (ctEps aenv) Gp ∧
       ApproxSemanticAt jcTop jcDefs (F + 6) c (v "dim") D (pool ma mb (mb + r)) ε actual := by
   have hadm := program_admitted F env aenv c v T hv hargs hT hreq D hdata
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
@@ -150,6 +151,39 @@ theorem artifact_meets_spec_e2e
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
     endpoint_spec hE hsrc f F' sites r hfit' hsites hrec
   rw [hLp, hTp] at hden hinst
+  exact ⟨actual, ε, Gp, hden, hinst, hε, happ⟩
+
+/-- ★★★★★★★ **The same, at most `2·10⁻⁹` per synthesis request** of the instantiated artifact
+(`ct_budget_le`). -/
+theorem artifact_meets_spec_ct
+    (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
+    (T KC KCbar : Nat → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
+    (hrecord : ∃ width, jcTop.qWidth = some width ∧
+      c.recBase = toN (SExpr.evalF jcDefs (F + 6) c width))
+    (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
+    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
+    (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
+    (hKCT : ∀ r, FormalRV.Symbolic.tableOf aenv "KC" r = KC r)
+    (hKCbT : ∀ r, FormalRV.Symbolic.tableOf aenv "KCbar" r = KCbar r)
+    (hreq : SProp'.holds jcDefs (F + 6) c jcTop.requires)
+    (D Bmax Rmax ab mb ma : Nat)
+    (hdata : v "tBase" + v "bits" + v "recSlots" ≤ D)
+    (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v "dim")
+    (f F' sites r : Nat)
+    (hfit : groundFit (ctPolicy aenv) jcArtifact.gadgets f F' aenv ab mb ma env
+      jcArtifact.prog = some (sites, r)) (hsites : sites ≤ Bmax) (hrec : r ≤ Rmax) :
+    ∃ (actual : BaseCom (v "dim")) (ε : ℝ) (Gp : List QParamPPMAST),
+      groundDenote (ctPolicy aenv) jcArtifact.gadgets f F' aenv (v "dim") ab mb ma env
+        jcArtifact.prog = some actual ∧
+      inst jcArtifact.gadgets aenv f env jcArtifact.prog = some Gp ∧
+      ε ≤ 2 / 10 ^ 9 * countAll Gp ∧
+      ApproxSemanticAt jcTop jcDefs (F + 6) c (v "dim") D (pool ma mb (mb + r)) ε actual := by
+  obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
+    (artifact_meets_spec_e2e F env venv aenv c v T KC KCbar hv hargs hrecord hT hTT hKC hKCb hKCT
+      hKCbT hreq D Bmax Rmax ab mb ma hdata hD hA hR hM).2 f F' sites r hfit hsites hrec
   exact ⟨actual, ε, Gp, hden, hinst, hε.trans (ct_budget_le _ _ _ _ _ _ hinst), happ⟩
 
 /-- ★★★ **The artifact passes the located checker at every admitted, fitted point**, from the pins
@@ -188,6 +222,7 @@ theorem artifact_checked
 #verify_clean inlined_source_contract
 #verify_clean program_admitted
 #verify_clean artifact_meets_spec_e2e
+#verify_clean artifact_meets_spec_ct
 #verify_clean artifact_checked
 
 end FormalRV.Audit.Jacinto2026.Compilation

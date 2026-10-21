@@ -20,6 +20,7 @@ import FormalRV.Audit.Jacinto2026.Semantic.Driver.MulContract
 import FormalRV.Audit.Semantic.Shared.Preparation.SemiCoset.Loop
 import FormalRV.Audit.Jacinto2026.Semantic.Driver.CosetContract
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.EndToEnd
+import FormalRV.Audit.Jacinto2026.Semantic.Compilation.StochasticSuccess
 
 /-!
 # Build target `FormalRV.Targets.Jacinto2026`
@@ -39,7 +40,10 @@ label pairs, `Shared/Lookup/LookupAdd`) and the coset initialiser's
 the mapped normaliser's inlining is mirrored and proved sound (`Inlined.inlined_gAt`), the stored
 `.qppm` is the verified pass chain's output on the inlined source (`ArtifactIsTheCompilation`), the
 inlined source is admitted (`Admission`), and the artifact meets the row
-(`EndToEnd.artifact_meets_spec_e2e`). This target does not certify the
+(`EndToEnd.artifact_meets_spec_e2e`) and its own printed row with the located logical error
+(`PrintedSpec.artifact_meets_printed_spec`); under independent stochastic faults at the paper's
+rates over the recorded listing's locations, a run recovers with probability at least 0.4966
+(`StochasticSuccess.success_at_point`). This target does not certify the
 paper's distributed execution (Bell pairs, seam surgery, per-link rates), its factories or
 physical resources.
 
