@@ -8,13 +8,20 @@ open Formalrv_compile
 open Prog
 
 let () = try
-  (* `--ccx`: every Toffoli through one plain |CCZ> (S-CCX), as `progc --ccx`. *)
+  (* `--ccx`: every Toffoli through one plain |CCZ> (S-CCX), as `progc --ccx`.  `--ccx-open`: the
+     same, and also a Toffoli whose window lost its closing quarter to a CX on its target
+     (S-CCX-OPEN, `TofPlainOpen`; docs/design/CCZ_SELECTION_PASS.md §8.16), so that every Toffoli
+     takes one plain |CCZ>, as a paper that counts one CCZ state per Toffoli does.  `--accx-open`:
+     the same windows through one |AutoCCZ> (S-ACCX and S-ACCX-OPEN, `TofAutoOpen`), for a paper
+     whose Toffolis use auto-corrected CCZ states, as `progc` compiles GE2021. *)
   let source,target,jones,ccx=match Array.to_list Sys.argv with
-    | [_;source;"-o";target] -> source,target,false,false
-    | [_;source;"--jones";"-o";target] -> source,target,true,false
-    | [_;source;"--ccx";"-o";target] -> source,target,false,true
-    | _ -> failwith "usage: prepare_mapped_qppm SOURCE.prog [--jones | --ccx] -o OUTPUT.qppm" in
-  if ccx then Pass_select.tof_form := Pass_select.TofPlain;
+    | [_;source;"-o";target] -> source,target,false,None
+    | [_;source;"--jones";"-o";target] -> source,target,true,None
+    | [_;source;"--ccx";"-o";target] -> source,target,false,Some Pass_select.TofPlain
+    | [_;source;"--ccx-open";"-o";target] -> source,target,false,Some Pass_select.TofPlainOpen
+    | [_;source;"--accx-open";"-o";target] -> source,target,false,Some Pass_select.TofAutoOpen
+    | _ -> failwith "usage: prepare_mapped_qppm SOURCE.prog [--jones | --ccx | --ccx-open | --accx-open] -o OUTPUT.qppm" in
+  Option.iter (fun form -> Pass_select.tof_form := form) ccx;
   Canon_emit.enable ();
   Progc.trace_norm_metric := true;
   if not(Filename.check_suffix source ".prog" && Filename.check_suffix target ".qppm")
@@ -56,7 +63,13 @@ let () = try
     target report.inlined_calls report.visited_nodes;
   if jones then Printf.printf
     "Jones four-T lowering enabled: prepared helper ancilla and private M records.\n";
-  if ccx then Printf.printf "S-CCX lowering enabled: each Toffoli through one plain |CCZ>.\n";
+  (match ccx with
+   | Some Pass_select.TofPlainOpen -> Printf.printf
+       "S-CCX and S-CCX-OPEN lowering enabled: each Toffoli through one plain |CCZ>, open windows too.\n"
+   | Some Pass_select.TofAutoOpen -> Printf.printf
+       "S-ACCX and S-ACCX-OPEN lowering enabled: each Toffoli through one |AutoCCZ>, open windows too.\n"
+   | Some _ -> Printf.printf "S-CCX lowering enabled: each Toffoli through one plain |CCZ>.\n"
+   | None -> ());
   if report.inlined_calls>0 then Printf.printf
     "Map normalization is mirrored in Lean (Descent/Passes/MapInline); a unit is certified where it is pinned.\n"
 with error -> Printf.eprintf "%s\n" (Printexc.to_string error);exit 1
