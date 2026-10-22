@@ -180,12 +180,5 @@
   "rule": "do not delete without asking",
   "paths": "compiler/_scratch/summable-clocks-20261019/**",
   "since": "2026-10-19"
- },
- {
-  "session": "hierarchy for Zhou2025 and Jacinto2026 (claude, branch audit/two-more-papers, 2026-10-21)",
-  "lane": "each Toffoli through one CCZ-type state as the authors count it (Jacinto2026 plainOpen, Zhou2025 autoOpen), then the hierarchical runtime rows and the success hierarchy of both papers (user request 2026-10-21)",
-  "rule": "in flight: do not edit the parts named here without asking",
-  "paths": "FormalRV/Audit/{Zhou2025,Jacinto2026}/**, FormalRV/Targets/{Zhou2025,Jacinto2026}.lean, compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml, compiler/analysis/system_sensitivity/export_hierarchy.ml (expected_attempts: rows of layers without an established report), compiler/analysis/system_sensitivity/hierarchical_runtime/qec_plan.ml (PpmRot expressions), compiler/analysis/system_sensitivity/source_events.ml (QEC: transversal events, program parameters in unit bodies), compiler/analysis/system_sensitivity/hierarchical_runtime/layer_runtime.ml (globals), docs/design/HIERARCHICAL_RUNTIME.md (known limits, budgets), compiler/_scratch/jc-qec-estimate-20261021/** (scratch: runtime estimate of the Jacinto QEC row), compiler/analysis/system_sensitivity/hierarchical_runtime/{longest_path,runtime_spec,runtime_cases}.ml (walk option loop-runs; the shared-call memo bounded)",
-  "since": "2026-10-21"
  }
 ]

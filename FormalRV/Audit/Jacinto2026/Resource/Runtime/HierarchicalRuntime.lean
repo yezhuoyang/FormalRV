@@ -55,14 +55,19 @@ theorem qec_assumptions :
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the monolithic
 point, checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Jacinto2026.<stage>.json`).
 The PPM stage is walked with `walk marks`: a unit's record marks join its wires as the reference of
-the lagging-wire rule; raising a wire only delays, so the bound is still the checked upper bound. -/
-theorem bounds : progBound = 1745982675800000 ∧ qppmBound = 149849264450541000 := by
-  refine ⟨?_, ?_⟩ <;> norm_num [progBound, qppmBound]
+the lagging-wire rule; raising a wire only delays, so the bound is still the checked upper bound.
+The QEC stage is walked with `walk loop-runs`: a loop whose body makes no call joins its run of
+statements as one unit, which changes the units, not the dependencies. -/
+theorem bounds : progBound = 1745982675800000 ∧ qppmBound = 149849264450541000 ∧
+    qecBound = 590480569252400 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
-/-- The full program's longest path in days: 20.208 d; the PPM program's: 1,734.37 d. -/
+/-- The full program's longest path in days: 20.208 d; the PPM program's: 1,734.37 d; the QEC
+program's: 6.834 d. -/
 theorem days : progBound / (86400 * 10 ^ 9) = 8729913379 / 432000000 ∧
-    qppmBound / (86400 * 10 ^ 9) = 49949754816847 / 28800000000 := by
-  refine ⟨?_, ?_⟩ <;> norm_num [progBound, qppmBound]
+    qppmBound / (86400 * 10 ^ 9) = 49949754816847 / 28800000000 ∧
+    qecBound / (86400 * 10 ^ 9) = 1476201423131 / 216000000000 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The author model's attempt: the authors' cost algebra at `c_pad = 28` (`jacinto_model.ml`),
 1,759,680,597,366,400 ns = 20.367 d; tab:resource prints 20 d 9 h. -/
@@ -72,14 +77,17 @@ def paperNs : ℚ := 1759680597366400
 mode (`Resource/Reports/HierarchicalRuntime/Jacinto2026.system.json`). -/
 def systemNs : ℚ := 3214528353010346
 
-/-- The table's gaps between established rows, exactly: the program row 0.8% below the author
-model; the PPM row ×85.8 the program row; the System deadline against the PPM row and, as the
-table also gives it, against the program row (the QEC row is not established). -/
+/-- The table's gaps, each the ratio to the preceding row, exactly: the program row 0.8% below the
+author model, the PPM row ×85.8 the program row, the QEC row ×0.0039 the PPM row, the System
+deadline ×5.44 the QEC row; and, as the table also gives them, the QEC row and the System deadline
+against the program row (×0.338 and ×1.841). -/
 theorem gaps :
     progBound / paperNs = 1091239172375 / 1099800373354 ∧
       qppmBound / progBound = 149849264450541 / 1745982675800 ∧
-      systemNs / qppmBound = 1607264176505173 / 74924632225270500 ∧
+      qecBound / qppmBound = 2952402846262 / 749246322252705 ∧
+      systemNs / qecBound = 1607264176505173 / 295240284626200 ∧
+      qecBound / progBound = 1476201423131 / 4364956689500 ∧
       systemNs / progBound = 1607264176505173 / 872991337900000 := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, paperNs, systemNs]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Jacinto2026.HierarchicalRuntime

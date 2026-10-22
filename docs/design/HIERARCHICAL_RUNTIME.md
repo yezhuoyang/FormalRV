@@ -160,7 +160,7 @@ locations for the headline row.
 | Gidney2025 prog / PPM / QEC | 6 s / 2 min / 17 s | 0.0 / 1.0 / 0.3 GB |
 | CainXu2026 prog / PPM / QEC | 1.9 h / about 1.5 h / 1.5 h | 7.4 / 11.8 / 13.9 GB |
 | Zhou2025 prog / PPM / QEC | 9 min / 58 min / 1.4 h | 3.0 / 12.0 / 6.0 GB |
-| Jacinto2026 prog / PPM | 1.0 h / 11.3 h | 3.4 / 10.5 GB |
+| Jacinto2026 prog / PPM / QEC | 1.0 h / 11.3 h / 11.9 h (checked beside) | 3.4 / 10.5 / 5.9 GB |
 
 Run the large stages one at a time, and stop a run when free memory falls below about 8 GB. Other
 workloads on the machine can take memory mid-run. A stopped run loses its walk, but `check` reuses its

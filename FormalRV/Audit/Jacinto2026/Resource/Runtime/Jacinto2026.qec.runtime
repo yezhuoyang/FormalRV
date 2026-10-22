@@ -11,4 +11,4 @@ timed jcUnlookup
 timed jcScCtrlAddConst
 timed jcScComparePhase
 walk loop-runs
-bound 10000000000000000000000 ns
+bound 590480569252400 ns
