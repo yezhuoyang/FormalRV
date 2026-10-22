@@ -1,0 +1,3 @@
+gadget geFoldRunways__qecParam41_ecde9b7[data: 338*((ctrl + 2)/2), ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](qecParam41, R, outBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 0 ns:
+  skip
+

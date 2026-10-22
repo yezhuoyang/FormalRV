@@ -1,0 +1,87 @@
+{
+ "schema": "formalrv-hierarchical-runtime-system-v1",
+ "paper": "beverland",
+ "layer": "system",
+ "status": "ESTABLISHED",
+ "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
+ "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
+ "source_revision": "d43525ef",
+ "binaries_built_from": "the listing: qec_sys_staged built from b4f571ab (compiler/ as committed there) in compiler/_build_audit_merge_20261021; the VM: resource_vm built from d43525ef (ftq_vm/ocaml/resource_vm.ml sha1 60e99cbf8c9b09f9a82273d27baa2a2655c3b908, the vm_source_sha1 of the VM report) in ftq_vm/ocaml/_build_audit_vmhull_20261021",
+ "vm_source_sha1": "60e99cbf8c9b09f9a82273d27baa2a2655c3b908",
+ "recipe": {
+  "qec": "the root QEC stage FormalRV/Audit/Beverland2022/Beverland2022.qec (joined md5 006ef1ff1954ec5679306b523abc23c3): two-tile SurfaceTwoQubit [[338,2,13]] data blocks and single-tile Surface ancillas, lowered from the PSSPC data-axis .qppm with four-T Jones Toffolis",
+  "system": "qec_sys_staged FormalRV/Audit/Beverland2022/Beverland2022.qec --machine FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/assumed_ns_e4.machine --opt derive-contracts,min-arms --point FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/Assumed.inputs (OCAMLRUNPARAM=o=40)",
+  "vm": "resource_vm FormalRV/Audit/Beverland2022/Beverland2022.sysprog --json --validate-resources --require-specs --inputs FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/AssumedListing.inputs --machine FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/assumed_ns_e4.machine (OCAMLRUNPARAM=b,o=20, FORMALRV_VM_STRUCTURE_LIMIT=60000000, FORMALRV_VM_CACHE_LIMIT=256, FORMALRV_VM_CM_EXPORT_HULL=4096); run on the identical single-file listing compiler/_scratch/audit-continuation-20261017/BeverlandStrictSystem.sysprog (same md5)"
+ },
+ "assumptions": [
+  {
+   "name": "assumed_point_and_machine",
+   "source": "OURS",
+   "text": "The assumed parameter point and machine of Resource/Inputs/Assumed/README.md (the paper's (ns, 1e-4) surface-code example at d = 13, exponent length nA + ehL = 3072; the ten machine services the paper does not fix chosen by the GE2021 audit's recipe). The machine file restates the listing's maintenance inputs, as strict mode requires: (ctrl + 2)/2 two-tile blocks, and for Surface no block and one logical ancilla."
+  },
+  {
+   "name": "classical_memory_export_hull",
+   "source": "owner decision 2026-10-21",
+   "text": "FORMALRV_VM_CM_EXPORT_HULL=4096: a frame whose classical-memory exports number more than 4,096 keeps them as one hull per register, shape and read class (possible writes); 310 frames were hulled. The classical-memory figures and record-liveness protocol counts of the VM report are upper bounds of the exact ones; the verdict does not depend on them, as neither the machine nor the listing declares a classical_memory capacity."
+  }
+ ],
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/assumed_ns_e4.machine",
+   "md5": "4b1021f00b4d319736d199405f469de7"
+  },
+  {
+   "path": "FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/AssumedListing.inputs",
+   "md5": "03f19a80914fb054136f5a5f492540cd"
+  },
+  {
+   "path": "FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/Assumed.inputs",
+   "md5": "acf2cfc525fa6f449066353740a48543"
+  }
+ ],
+ "qec_md5": "006ef1ff1954ec5679306b523abc23c3",
+ "listing_md5": "9eab67df2e185593a7121cfafeb76778",
+ "vm_report": "FormalRV/Audit/Beverland2022/Resource/Reports/HierarchicalRuntime/Beverland2022.system.vm.json",
+ "listing_installed": "FormalRV/Audit/Beverland2022/Beverland2022.sysprog",
+ "written_specification": {
+  "program_runtime_ns": "1013392518762011170",
+  "program_qubits": 2977114,
+  "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line. Its qubits field is the compositional bound over called instances; the VM's peak below is checked again against the machine's 8,720,000.",
+  "machine_inputs": [
+   "spec inputs.maintenance@SurfaceTwoQubit: resource { blocks: (ctrl + 2)/2 total }",
+   "spec inputs.maintenance@Surface: resource { blocks: 0 total, logical_ancilla: 1 total }"
+  ]
+ },
+ "vm": {
+  "status": "RESOURCE_VALIDATED",
+  "mode": "resource-only-upper-bound",
+  "require_specs": true,
+  "runtime_upper_bound_ns": 1013392518762011170,
+  "peak_qubits_upper_bound": 2864563,
+  "cpu_seconds": 2645.844,
+  "listing_md5": "9eab67df2e185593a7121cfafeb76778",
+  "inputs_md5": "03f19a80914fb054136f5a5f492540cd",
+  "service_reservations": {
+   "max_parallel_gates": 716988,
+   "factories": 2,
+   "decoders": 4273,
+   "classical_data_bandwidth": 1073859,
+   "qubit_routing_bandwidth": 1545500,
+   "ancilla_bandwidth": 14227950
+  }
+ },
+ "result": {
+  "runtime_ns": "1013392518762011170",
+  "hours": 281497.9218783364,
+  "days": 11729.080078264018,
+  "years": 32.112471124610586
+ },
+ "gap": {
+  "against_qec_row": "101339251876201117/586362246334280 (x172.83)",
+  "mechanism": "99% of D_sys is bvRecycled's 614 multiplications of 18.9 days each: 2 passes x 419 windows x 32.4 min. In each window 94% is the table lookup (unaryQROMSegCoh, 30.5 min): 1,024 entries x 2,048-bit words, about 873 us per table bit, serialized on the lookup's control. A table bit is a Clifford quarter-rotation sequence (a |Y+> request, a 13-step ladder and 13 two-tile surface rounds), charged rather than commuted away as in the paper's PBC (owner decision of 20 October). The two-tile round is 9,650 ns in the listing against 400 ns at the QEC layer: its 336 checks take 850 ns each (reset, H, a 400 ns route, four CNOTs, measure) and are spread within the block's routing share of 365 qubits/us."
+ },
+ "compile": "exit 0, 12.4 GB, 1,541 s",
+ "vm_run": "exit 0, 2.19 GB, 2,673 s",
+ "speed_and_memory": "With the default FORMALRV_VM_CACHE_LIMIT the VM re-walked each exponent trip's adders (about 300 cpu-s a trip, about 24 hours); with 256 entries and OCAMLRUNPARAM=o=20 the 307-trip loop takes about 25 minutes. The loop is cut to exact single trips (an inner loop's bound (10*u1 + q27) % nA varies with the trip), and without the export hull every trip kept about 190,946 classical-memory export cells in the frame (more than 20 GB in all).",
+ "failures": []
+}

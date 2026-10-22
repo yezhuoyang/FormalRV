@@ -1,0 +1,4 @@
+spec maintenance@SurfaceTwoQubit:
+  resource { blocks: (ctrl + 2)/2 total, block_qubits: 338 total, measure_qubits: 336 total, gates: 168 total, decoders: 1 total, classical_data_bandwidth: 240 bits/us, ancilla_bandwidth: 3360 qubits/us, round: 9650 ns, qubit_routing_bandwidth: 365 qubits/us, decode_batch_rounds: 2 total }
+  round_body surfaceRound__SurfaceTwoQubit(0, 0, 0)
+

@@ -1,0 +1,3 @@
+spec psspcExternalCCZFrame1:
+  resource { qubits: 13883 total, runtime: 23619310 ns, service_window: 0 .. 23619310 ns, gates: 6180 total, factories: 2 total, decoders: 42 total, classical_data_bandwidth: 58419 bits/us, qubit_routing_bandwidth: 1185 qubits/us, ancilla_bandwidth: 11790 qubits/us }
+

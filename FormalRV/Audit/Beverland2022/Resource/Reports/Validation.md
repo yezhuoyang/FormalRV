@@ -2,8 +2,8 @@
 
 ## Completion percentage
 
-**Full-stack implementation milestone completion: 37.5% (3 of 8 complete), as of
-21 October 2026; change since the previous report: 0 percentage points.**
+**Full-stack implementation milestone completion: 50% (4 of 8 complete), as of
+21 October 2026; change since the previous report: +12.5 percentage points (milestone 7).**
 The same eight milestones apply to Pinnacle and Beverland2022. Each completed milestone contributes
 12.5 percentage points; partial and open milestones contribute zero.
 
@@ -21,7 +21,7 @@ Component VM results and equation replay do not close whole-paper milestones.
 | 4. Paper-specific transformations, protocols and architecture implemented | Partial; no completion credit | Partial. By user decision of 20 October 2026 the 73 loop-parametric Clifford quarter sites in 13 bodies stay as resource-charged capsules, reported as an over-count against the paper's free Cliffords, not eliminated. Open: two-tile packing, the fast-block measurement-ancilla region and extraction schedule, and k=2 preparation/readout preserving the spectator logical. |
 | 5. Concrete target-point inputs and source/layout obligations admitted | Open | Open: cm, nA, ehL and ten machine services are now chosen by us (user decision of 19 October 2026; `Inputs/Assumed`), which is a reported gap, not the paper's values; seven rich-predicate projection gaps and 144 layout obligations remain. |
 | 6. Complete paper System schedule generated and admitted | Open | Open: at the assumed point the System stage writes a whole-program listing in report-only mode (with `min-arms`: 15,041,162 bytes); 21 C5, 282 C6 span and 7 C6 trip checks are not proved, so it is not admitted, and the point is ours, not the paper's. |
-| 7. Independent resource VM validates the full-paper listing | Open | Open: on that listing the VM (`df349e7f`) passes the adder chains and walks the readout's rotations; its 307-trip exponent loop, cut to exact single trips, needs about 25-30 GB and was stopped for machine memory; no verdict. |
+| 7. Independent resource VM validates the full-paper listing | Complete | The whole-program listing at the assumed point (`Beverland2022.sysprog`, md5 9eab67df) is RESOURCE_VALIDATED by the VM (`d43525ef`) in strict `--require-specs` mode: D_sys 1,013,392,518,762,011,170 ns (32.1 years), peak 2,864,563 qubits of 8,720,000 (`Reports/HierarchicalRuntime/Beverland2022.system.json`). Caveats: the point is ours (milestone 5), the compiler wrote the listing in report-only mode (milestone 6), and its classical-memory figures are hulled upper bounds (owner decision of 21 October; the verdict does not depend on them). |
 | 8. Published resource point reproduced or discrepancy reconciled from the admitted full program | Open | Open: no admitted full-program result to compare with the published target point. |
 
 Every subsequent progress report should state the current percentage, completed
@@ -1360,12 +1360,20 @@ milestone.
     once, so the path holds 6.67 rounds per PPM-layer step instead of 13. Walked with `walk marks`
     (1.55·10⁷ unit applications on 137 certificates); the coverage is four-T (0 CCZ-type requests,
     4 × 2,728,213,246 |T> requests besides the rotations' 8,652,324), checked before the walk.
-  - System: not established. With `FORMALRV_VM_CACHE_LIMIT=256` and `OCAMLRUNPARAM=o=20` the strict
-    VM walks the 307-trip exponent loop in about 25 minutes (at 64 entries, about 24 hours: every
-    trip re-walked its adders), but the loop is cut to exact single trips, because an inner loop's
-    bound `(10*u1 + q27) % nA` varies with the trip, and the frame keeps every trip's windows and
-    record events for its checks: the walk needs more than 20 GB (stopped at a 19 GB cap, in the
-    final odd trip).
+  - System: D_sys = 1,013,392,518,762,011,170 ns (32.1 years), validated by the VM in strict mode
+    (2,673 s, 2.19 GB peak; peak 2,864,563 qubits), ×172.8 the QEC row. 99% is the 614
+    multiplications; in each of their 419 windows per pass the table lookup takes 94%: 1,024 x
+    2,048 table bits of about 873 us each, serialized on the lookup's control, each a charged
+    Clifford quarter-rotation sequence whose 13 two-tile rounds take 9,650 ns in the listing (the
+    round's 336 checks within the block's routing share of 365 qubits/us), against 400 ns at the
+    QEC layer.
+  - How the VM got there: with `FORMALRV_VM_CACHE_LIMIT=256` and `OCAMLRUNPARAM=o=20` the 307-trip
+    exponent loop takes about 25 minutes (at the 64-entry setting about 24 hours: every trip
+    re-walked its adders). The loop is cut to exact single trips (an inner loop's bound
+    `(10*u1 + q27) % nA` varies with the trip), and each trip exported about 190,946 strided record
+    cells to the frame's classical-memory accounting, more than 20 GB in all; the opt-in
+    `FORMALRV_VM_CM_EXPORT_HULL=4096` (`d43525ef`, owner decision of 21 October) keeps such exports as
+    hulls, so the classical-memory figures are upper bounds and the verdict does not depend on them.
 - **Success rows** (`--expected-attempts`, [`Beverland2022.success`](../Runtime/Beverland2022.success)):
   - The paper's 2/3 is reproduced exactly from its own inputs.
   - Its locations in the bound form give 0.8025.
@@ -1373,8 +1381,9 @@ milestone.
     our synthesis error E ≤ 2·10⁻⁹ × 2,619,904 requests, the success is 0.8981.
   - With the `.qppm`'s measurements and states: 0.8973.
   - With idle over the program row: 0.9657.
-  - With idle over the PPM and QEC rows (both include the charged Cliffords): 6.0·10⁻⁹ and 0.0563;
-    the expected time stays at the program row (owner decision of 21 October).
+  - With idle over the PPM, QEC and System rows (all include the charged Cliffords): 6.0·10⁻⁹,
+    0.0563 and 1.4·10⁻²¹⁵ (Λ 494.7: 4,231 two-tile blocks for 32.1 years); the expected time stays
+    at the program row (owner decision of 21 October).
 - **Tool fixes** (OCaml, with cases):
   - The planners no longer withhold a gadget formal named like an unbound program parameter.
   - QEC units bind the program's parameters below their formals.

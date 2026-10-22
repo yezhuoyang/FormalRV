@@ -1,0 +1,7 @@
+gadget ge2021Unlookup__segStride_ecb5a3b[data: 338*((ctrl + 2)/2), ancilla: 26512*W + rv_anc + 57219204, c: 265*W + rv_ic + rv_qrec + 130*(W - 1) + 464370, syndrome: 50232*W + rv_is + rv_qsyn + 24024*(W - 1) + 74922120](W, posBase, segStride, addrBase, ppLow, ppHigh, tOff, qecParam62, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1177380*W + 2432552640 ns:
+  @0 ns  call powerProduct(addrBase, ppLow, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @618405780 ns  call powerProduct(addrBase + 5, ppHigh, rv_database, 8718621, 1253, rv_qsyn + 8650824, rv_qrec + 65286, rv_anc + 16129778, rv_is + 10920, rv_ic + 2511)
+  @1236811560 ns  call ge2021UnlookPhaseup__segStride_ecb5a3b(W, posBase, cm + 2049, ppLow, ppHigh, tOff, qecParam62, rv_database, 17437242, 2506, rv_qsyn + 17301648, rv_qrec + 130572, rv_anc + 32259556, rv_is + 21840, rv_ic + 5022)
+  @1177380*W + 2118168360 ns  call powerProductRelease(addrBase, ppLow, W + qecParam62, rv_database, 24159*W + 33175098, W + 3530, 24024*W + rv_qsyn + 32956560, 130*W + rv_qrec + 211468, 26512*W + rv_anc + 50406884, 2184*W + rv_is + 2258256, 5*W + rv_ic + 8094)
+  @1177380*W + 2275360500 ns  call powerProductRelease(addrBase + 5, ppHigh, W + qecParam62 + 26, rv_database, 24159*W + 36216543, W + 3685, 24024*W + rv_qsyn + 35981400, 130*W + rv_qrec + 227458, 26512*W + rv_anc + 53813044, 2184*W + rv_is + 2596776, 5*W + rv_ic + 8709)
+

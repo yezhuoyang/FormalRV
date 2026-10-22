@@ -14,7 +14,8 @@ exact arithmetic of the rows that are established.
 
 The program, PPM and QEC rows are established. The PPM and QEC stages (`Beverland2022.qppm`, PSSPC
 with four-T Toffolis, and its two-tile QEC) are frame-limited and are walked with `walk marks` (their
-`.runtime`), which only adds dependencies. The System row is in the README.
+`.runtime`), which only adds dependencies. The System row is the listing's written program deadline,
+validated by the VM in strict mode.
 -/
 
 set_option autoImplicit false
@@ -60,16 +61,21 @@ theorem bounds : progBound = 42142042534800 ∧ qppmBound = 11420714480890000 �
     qecBound = 5863622463342800 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
+/-- The System row: the listing's written program deadline, validated by the VM in strict mode
+(`Resource/Reports/HierarchicalRuntime/Beverland2022.system.json`), about 32.1 years. -/
+def systemNs : ℚ := 1013392518762011170
+
 /-- The paper's runtime: t = tau(d) C = 17 hours 43 mins at d = 13 (html:2334). -/
 def paperNs : ℚ := 63780000000000
 
 /-- The table's gaps, each the ratio to the preceding row, exactly: the program row against the
 paper (11.706 h against 17.717 h), the PPM row against the program row (×271.005), the QEC row
-against the PPM row (×0.513). -/
+against the PPM row (×0.513), the System row against the QEC row (×172.83). -/
 theorem gaps :
     progBound / paperNs = 35118368779 / 53150000000 ∧
       qppmBound / progBound = 2196291246325 / 8104238949 ∧
-      qecBound / qppmBound = 1127619704489 / 2196291246325 := by
-  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs]
+      qecBound / qppmBound = 1127619704489 / 2196291246325 ∧
+      systemNs / qecBound = 101339251876201117 / 586362246334280 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Beverland2022.HierarchicalRuntime

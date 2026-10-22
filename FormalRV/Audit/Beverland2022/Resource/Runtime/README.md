@@ -25,7 +25,7 @@ The 2,728,213,246 Toffolis are against the paper's M_Tof = 3.73·10⁹. The pape
 | `.prog` | 11.706 h (42,142,042,534,800 ns) | established (`Beverland2022.prog.json`, 2,728,213,246 Toffolis covered) |
 | `.qppm` | 3,172.4 h (11,420,714,480,890,000 ns) | established with `walk marks` (`Beverland2022.qppm.json`): ×271.0 the program row |
 | `.qec` | 1,628.8 h (5,863,622,463,342,800 ns) | established with `walk marks` (`Beverland2022.qec.json`): ×0.513 the PPM row |
-| System `D_sys` | none | not established: the strict VM walks the 307-trip exponent loop in about 25 minutes, but the whole walk needs more than 20 GB ([Validation](../Reports/Validation.md)) |
+| System `D_sys` | 32.1 years (1,013,392,518,762,011,170 ns) | VM-validated in strict mode (`Beverland2022.system.json`): ×172.8 the QEC row |
 
 ### Why each row is what it is
 
@@ -47,6 +47,13 @@ The 2,728,213,246 Toffolis are against the paper's M_Tof = 3.73·10⁹. The pape
   - With it, the plan (89 forms, 256,920 instances) is ready after 1,626 CPU-seconds and the walk reuses its units: 1.55·10⁷ unit applications on 120 certificates in about 2,100 CPU-seconds, with a 12 GB heap.
   - Its Toffoli coverage is four-T: the stage requests no CCZ-type state and four `|T>` states per source Toffoli besides its synthesized rotations' (`four_t_toffolis` in the report). It is checked before the walk.
   - `walk` options are opt-in per `.runtime` file: a stage without them walks exactly as before, so no other paper's row changes.
+
+- **System, ×172.8 the QEC row: the charged table writes at System durations.**
+  - 99% of `D_sys` is the 614 multiplications, 18.9 days each: 2 passes × 419 windows × 32.4 min.
+  - In each window the table lookup takes 94% (30.5 min): 1,024 × 2,048 table bits of about 873 µs each, serialized on the lookup's control.
+  - Each table bit is a charged Clifford quarter-rotation sequence: a `|Y+>` request, a 13-step ladder and 13 two-tile surface rounds.
+  - A two-tile round is 9,650 ns in the listing, against 400 ns at the QEC layer. Its 336 checks take 850 ns each (reset, H, a 400 ns route, four CNOTs, measure) and are spread within the block's routing share of 365 qubits/µs.
+  - The VM run: `FORMALRV_VM_CACHE_LIMIT=256`, `OCAMLRUNPARAM=o=20` and the opt-in `FORMALRV_VM_CM_EXPORT_HULL=4096` (classical-memory figures hulled, verdict unaffected); 2,673 s, 2.19 GB.
 
 ### QEC lowering and the general passes
 
@@ -76,7 +83,7 @@ GE2021's QEC is compiled with the general passes `fuse-fanout`, `grid-layers`, `
 | + idle over the full program's longest path | 0.0296 | 0.9657 | 1.036 | 12.1 h |
 | + idle over the PPM program's longest path (with its charged Cliffords) | 18.92 | 6.0·10⁻⁹ | 1.66·10⁸ | 5.3·10¹¹ h |
 | + idle over the QEC program's longest path (with its charged Cliffords) | 2.872 | 0.0563 | 17.76 | 28,926 h |
-| + idle over the System row | | | | not established (row above) |
+| + idle over the System row (with its charged Cliffords) | 494.7 | 1.4·10⁻²¹⁵ | 7.3·10²¹⁴ | 2.1·10²²⁰ h |
 
 - **Paper's estimate, recomputed exactly.**
   - The paper keeps ε_log + ε_dis + ε_syn ≤ ε = 1/3 (Eq. 10). The terms are:

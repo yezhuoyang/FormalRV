@@ -1,0 +1,344 @@
+gadget cuccaroUMA__a_e77a533_b_e2d32bf_cin_e21d47c[data: 338*((ctrl + 2)/2), ancilla: rv_anc + 683215, c: rv_ic + rv_qrec + 2835, syndrome: rv_is + rv_qsyn + 4368*(1 - (1 - ((addBase + rv_database)/2 - (addBase + cm + rv_database + 2048)/2 + ((addBase + cm + rv_database + 2048)/2 - (addBase + rv_database)/2)))) + 722904](a, b, cin, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 26133770 ns:
+  @0 ns  call logicalFrameX___SurfaceTwoQubit((addBase + rv_database)%2, 338*((addBase + rv_database)/2))
+  @40 ns  call psspcExternalCCZFrame1__psspcCczWire0_e77a533_psspcCczWire1_e2d32bf_psspcCczWire2_e21d47c(addBase + cm + 2048, outBase, addBase, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @23619350 ns  request_ancilla  count=169  patch  ancilla[rv_anc + 616968:rv_anc + 617136]
+  @23619450 ns  ancilla[rv_anc + 616968:rv_anc + 617136] request_magic  state=|Y+>  with ancilla[rv_anc + 617137:rv_anc + 622896]
+  @23692250 ns  release_ancilla  count=5760  ancilla[rv_anc + 617137:rv_anc + 622896]
+  @23619350 ns  request_ancilla  count=1  ancilla[rv_anc + 622897]
+  for 0 <= rv_plus4 < 1 every 50 ns:
+    @23692250 ns  H  ancilla[rv_anc + rv_plus4 + 622897]
+  @23692300 ns  request_ancilla  count=26  ancilla[rv_anc + 622898:rv_anc + 622923]
+  for 0 <= rv_s6 < 13 every 2400 ns:
+    @23692400 ns  H  ancilla[rv_anc + 2*rv_s6 + 622898]
+    @23692450 ns  call logicalLadderZ__SurfaceTwoQubit((addBase + rv_database)%2, rv_anc + 2*rv_s6 + 622898, 338*((addBase + rv_database)/2))
+    @23693550 ns  route  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 616968:rv_anc + 616980], ancilla[rv_anc + 622897], ancilla[rv_anc + 2*rv_s6 + 622899]
+    @23693950 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 616968]
+    @23694000 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 616969]
+    @23694050 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 616970]
+    @23694100 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 616971]
+    @23694150 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 616972]
+    @23694200 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 616973]
+    @23694250 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 616974]
+    @23694300 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 616975]
+    @23694350 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 616976]
+    @23694400 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 616977]
+    @23694450 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 616978]
+    @23694500 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 616979]
+    @23694550 ns  CZ  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 616980]
+    @23694600 ns  CNOT  ancilla[rv_anc + 2*rv_s6 + 622898], ancilla[rv_anc + 622897]
+    @23694650 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s6 + 622898]  -> c[rv_qrec + 2*rv_s6 + 2496]
+    @23693950 ns  H  ancilla[rv_anc + 2*rv_s6 + 622899]
+    @23694650 ns  CNOT  ancilla[rv_anc + 2*rv_s6 + 622899], ancilla[rv_anc + 622897]
+    @23694700 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s6 + 622899]  -> c[rv_qrec + 2*rv_s6 + 2497]
+  @23723600 ns  release_ancilla  count=26  ancilla[rv_anc + 622898:rv_anc + 622923]
+  for 0 <= rv_r8 < 13 every 9650 ns:
+    @23723600 ns  call surfaceRound__SurfaceTwoQubit(338*((addBase + rv_database)/2), rv_anc + 336*rv_r8 + 622924, rv_qsyn + 336*rv_r8 + 329784)
+  for 0 <= rv_r9 < 13 every 9150 ns:
+    @23849050 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 616968, rv_anc + 168*rv_r9 + 627292, rv_qsyn + 168*rv_r9 + 334152)
+  @23968000 ns  syndrome[rv_qsyn + 329784:rv_qsyn + 336335] -> decode_syndrome  rounds=13
+  @23968000 ns  c[rv_qrec + 2496:rv_qrec + 2521] -> decode_syndrome  rounds=13
+  @23968000 ns  measure  basis=Z  ancilla[rv_anc + 622897]  -> c[rv_ic + 96]
+  @23968100 ns  release_ancilla  count=1  ancilla[rv_anc + 622897]
+  @23968000 ns  request_ancilla  count=1  ancilla[rv_anc + 629476]
+  for 0 <= rv_plus12 < 1 every 50 ns:
+    @23978000 ns  H  ancilla[rv_anc + rv_plus12 + 629476]
+  @23978050 ns  request_ancilla  count=26  ancilla[rv_anc + 629477:rv_anc + 629502]
+  for 0 <= rv_s14 < 13 every 1300 ns:
+    @23978150 ns  H  ancilla[rv_anc + 2*rv_s14 + 629477]
+    @23978200 ns  route  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 616968], ancilla[rv_anc + 616981], ancilla[rv_anc + 616994], ancilla[rv_anc + 617007], ancilla[rv_anc + 617020], ancilla[rv_anc + 617033], ancilla[rv_anc + 617046], ancilla[rv_anc + 617059], ancilla[rv_anc + 617072], ancilla[rv_anc + 617085], ancilla[rv_anc + 617098], ancilla[rv_anc + 617111], ancilla[rv_anc + 617124], ancilla[rv_anc + 629476], ancilla[rv_anc + 2*rv_s14 + 629478]
+    @23978600 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 616968]
+    @23978650 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 616981]
+    @23978700 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 616994]
+    @23978750 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 617007]
+    @23978800 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 617020]
+    @23978850 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 617033]
+    @23978900 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 617046]
+    @23978950 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 617059]
+    @23979000 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 617072]
+    @23979050 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 617085]
+    @23979100 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 617098]
+    @23979150 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 617111]
+    @23979200 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 617124]
+    @23979250 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629477], ancilla[rv_anc + 629476]
+    @23979300 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s14 + 629477]  -> c[rv_qrec + 2*rv_s14 + 2522]
+    @23978600 ns  H  ancilla[rv_anc + 2*rv_s14 + 629478]
+    @23979300 ns  CNOT  ancilla[rv_anc + 2*rv_s14 + 629478], ancilla[rv_anc + 629476]
+    @23979350 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s14 + 629478]  -> c[rv_qrec + 2*rv_s14 + 2523]
+  @23995050 ns  release_ancilla  count=26  ancilla[rv_anc + 629477:rv_anc + 629502]
+  for 0 <= rv_r16 < 13 every 9150 ns:
+    @23995050 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 616968, rv_anc + 168*rv_r16 + 629503, rv_qsyn + 168*rv_r16 + 336336)
+  @24114000 ns  release_ancilla  count=169  patch  ancilla[rv_anc + 616968:rv_anc + 617136]
+  @24114000 ns  syndrome[rv_qsyn + 336336:rv_qsyn + 338519] -> decode_syndrome  rounds=13
+  @24114000 ns  c[rv_qrec + 2522:rv_qrec + 2547] -> decode_syndrome  rounds=13
+  @24114000 ns  measure  basis=Z  ancilla[rv_anc + 629476]  -> c[rv_ic + 97]
+  @24114100 ns  release_ancilla  count=1  ancilla[rv_anc + 629476]
+  @24124000 ns  call logicalFrameZ_c__SurfaceTwoQubit((addBase + rv_database)%2, 338*((addBase + rv_database)/2), rv_qrec + 2520, 2)
+  @24124040 ns  call logicalFrameZ_c__SurfaceTwoQubit((addBase + rv_database)%2, 338*((addBase + rv_database)/2), rv_qrec + 2546, 2)
+  @24124080 ns  call logicalFrameX___SurfaceTwoQubit((addBase + rv_database)%2, 338*((addBase + rv_database)/2))
+  @24124120 ns  request_ancilla  count=169  patch  ancilla[rv_anc + 631687:rv_anc + 631855]
+  @24124220 ns  ancilla[rv_anc + 631687:rv_anc + 631855] request_magic  state=|Y+>  with ancilla[rv_anc + 631856:rv_anc + 637615]
+  @24197020 ns  release_ancilla  count=5760  ancilla[rv_anc + 631856:rv_anc + 637615]
+  @24124120 ns  request_ancilla  count=1  ancilla[rv_anc + 637616]
+  for 0 <= rv_plus21 < 1 every 50 ns:
+    @24197020 ns  H  ancilla[rv_anc + rv_plus21 + 637616]
+  @24197070 ns  request_ancilla  count=26  ancilla[rv_anc + 637617:rv_anc + 637642]
+  for 0 <= rv_s23 < 13 every 3500 ns:
+    @24197170 ns  H  ancilla[rv_anc + 2*rv_s23 + 637617]
+    @24197220 ns  call logicalLadderZ__SurfaceTwoQubit((addBase + rv_database)%2, rv_anc + 2*rv_s23 + 637617, 338*((addBase + rv_database)/2))
+    @24198320 ns  call logicalLadderX__SurfaceTwoQubit((addBase + cm + rv_database + 2048)%2, rv_anc + 2*rv_s23 + 637617, 338*((addBase + cm + rv_database + 2048)/2))
+    @24199420 ns  route  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 631687:rv_anc + 631699], ancilla[rv_anc + 637616], ancilla[rv_anc + 2*rv_s23 + 637618]
+    @24199820 ns  CZ  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 631687]
+    @24199870 ns  CZ  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 631688]
+    @24199920 ns  CZ  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 631689]
+    @24199970 ns  CZ  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 631690]
+    @24200020 ns  CZ  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 631691]
+    @24200070 ns  CZ  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 631692]
+    @24200120 ns  CZ  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 631693]
+    @24200170 ns  CZ  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 631694]
+    @24200220 ns  CZ  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 631695]
+    @24200270 ns  CZ  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 631696]
+    @24200320 ns  CZ  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 631697]
+    @24200370 ns  CZ  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 631698]
+    @24200420 ns  CZ  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 631699]
+    @24200470 ns  CNOT  ancilla[rv_anc + 2*rv_s23 + 637617], ancilla[rv_anc + 637616]
+    @24200520 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s23 + 637617]  -> c[rv_qrec + 2*rv_s23 + 2548]
+    @24199820 ns  H  ancilla[rv_anc + 2*rv_s23 + 637618]
+    @24200520 ns  CNOT  ancilla[rv_anc + 2*rv_s23 + 637618], ancilla[rv_anc + 637616]
+    @24200570 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s23 + 637618]  -> c[rv_qrec + 2*rv_s23 + 2549]
+  @24242670 ns  release_ancilla  count=26  ancilla[rv_anc + 637617:rv_anc + 637642]
+  for 0 <= rv_r25 < 13 every 9650 ns:
+    @24242670 ns  call surfaceRound__SurfaceTwoQubit(338*((addBase + rv_database)/2), rv_anc + 336*rv_r25 + 637643, rv_qsyn + 336*rv_r25 + 338520)
+  for 0 <= rv_case27 < 1 every 125450 ns:
+    for 0 <= rv_r26 < 13 every 9650 ns:
+      @24368120 ns  call surfaceRound__SurfaceTwoQubit(338*((addBase + cm + rv_database + 2048)/2), rv_anc + 336*rv_r26 + 642011, rv_qsyn + 336*rv_r26 + 342888)
+  for 0 <= rv_r28 < 13 every 9150 ns:
+    @24493570 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 631687, rv_anc + 168*rv_r28 + 646379, rv_qsyn + 168*rv_r28 + 347256)
+  @24612520 ns  syndrome[rv_qsyn + 338520:rv_qsyn + 349439] -> decode_syndrome  rounds=13
+  @24612520 ns  c[rv_qrec + 2548:rv_qrec + 2573] -> decode_syndrome  rounds=13
+  @24612520 ns  measure  basis=Z  ancilla[rv_anc + 637616]  -> c[rv_ic + 98]
+  @24612620 ns  release_ancilla  count=1  ancilla[rv_anc + 637616]
+  @24612520 ns  request_ancilla  count=1  ancilla[rv_anc + 648563]
+  for 0 <= rv_plus31 < 1 every 50 ns:
+    @24622520 ns  H  ancilla[rv_anc + rv_plus31 + 648563]
+  @24622570 ns  request_ancilla  count=26  ancilla[rv_anc + 648564:rv_anc + 648589]
+  for 0 <= rv_s33 < 13 every 1300 ns:
+    @24622670 ns  H  ancilla[rv_anc + 2*rv_s33 + 648564]
+    @24622720 ns  route  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 631687], ancilla[rv_anc + 631700], ancilla[rv_anc + 631713], ancilla[rv_anc + 631726], ancilla[rv_anc + 631739], ancilla[rv_anc + 631752], ancilla[rv_anc + 631765], ancilla[rv_anc + 631778], ancilla[rv_anc + 631791], ancilla[rv_anc + 631804], ancilla[rv_anc + 631817], ancilla[rv_anc + 631830], ancilla[rv_anc + 631843], ancilla[rv_anc + 648563], ancilla[rv_anc + 2*rv_s33 + 648565]
+    @24623120 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 631687]
+    @24623170 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 631700]
+    @24623220 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 631713]
+    @24623270 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 631726]
+    @24623320 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 631739]
+    @24623370 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 631752]
+    @24623420 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 631765]
+    @24623470 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 631778]
+    @24623520 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 631791]
+    @24623570 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 631804]
+    @24623620 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 631817]
+    @24623670 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 631830]
+    @24623720 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 631843]
+    @24623770 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648564], ancilla[rv_anc + 648563]
+    @24623820 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s33 + 648564]  -> c[rv_qrec + 2*rv_s33 + 2574]
+    @24623120 ns  H  ancilla[rv_anc + 2*rv_s33 + 648565]
+    @24623820 ns  CNOT  ancilla[rv_anc + 2*rv_s33 + 648565], ancilla[rv_anc + 648563]
+    @24623870 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s33 + 648565]  -> c[rv_qrec + 2*rv_s33 + 2575]
+  @24639570 ns  release_ancilla  count=26  ancilla[rv_anc + 648564:rv_anc + 648589]
+  for 0 <= rv_r35 < 13 every 9150 ns:
+    @24639570 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 631687, rv_anc + 168*rv_r35 + 648590, rv_qsyn + 168*rv_r35 + 349440)
+  @24758520 ns  release_ancilla  count=169  patch  ancilla[rv_anc + 631687:rv_anc + 631855]
+  @24758520 ns  syndrome[rv_qsyn + 349440:rv_qsyn + 351623] -> decode_syndrome  rounds=13
+  @24758520 ns  c[rv_qrec + 2574:rv_qrec + 2599] -> decode_syndrome  rounds=13
+  @24758520 ns  measure  basis=Z  ancilla[rv_anc + 648563]  -> c[rv_ic + 99]
+  @24758620 ns  release_ancilla  count=1  ancilla[rv_anc + 648563]
+  @24768520 ns  call logicalFrameZ_c__SurfaceTwoQubit((addBase + rv_database)%2, 338*((addBase + rv_database)/2), rv_qrec + 2572, 2)
+  @24768560 ns  call logicalFrameX_c__SurfaceTwoQubit((addBase + cm + rv_database + 2048)%2, 338*((addBase + cm + rv_database + 2048)/2), rv_qrec + 2572, 2)
+  @24768600 ns  call logicalFrameZ_c__SurfaceTwoQubit((addBase + rv_database)%2, 338*((addBase + rv_database)/2), rv_qrec + 2598, 2)
+  @24768640 ns  call logicalFrameX_c__SurfaceTwoQubit((addBase + cm + rv_database + 2048)%2, 338*((addBase + cm + rv_database + 2048)/2), rv_qrec + 2598, 2)
+  @24768680 ns  request_ancilla  count=169  patch  ancilla[rv_anc + 650774:rv_anc + 650942]
+  @24768780 ns  ancilla[rv_anc + 650774:rv_anc + 650942] request_magic  state=|Y+>  with ancilla[rv_anc + 650943:rv_anc + 656702]
+  @24841580 ns  release_ancilla  count=5760  ancilla[rv_anc + 650943:rv_anc + 656702]
+  @24768680 ns  request_ancilla  count=1  ancilla[rv_anc + 656703]
+  for 0 <= rv_plus40 < 1 every 50 ns:
+    @24841580 ns  H  ancilla[rv_anc + rv_plus40 + 656703]
+  @24841630 ns  request_ancilla  count=26  ancilla[rv_anc + 656704:rv_anc + 656729]
+  for 0 <= rv_s42 < 13 every 2400 ns:
+    @24841730 ns  H  ancilla[rv_anc + 2*rv_s42 + 656704]
+    @24841780 ns  call logicalLadderX__SurfaceTwoQubit((addBase + cm + rv_database + 2048)%2, rv_anc + 2*rv_s42 + 656704, 338*((addBase + cm + rv_database + 2048)/2))
+    @24842880 ns  route  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 650774:rv_anc + 650786], ancilla[rv_anc + 656703], ancilla[rv_anc + 2*rv_s42 + 656705]
+    @24843280 ns  CZ  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 650774]
+    @24843330 ns  CZ  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 650775]
+    @24843380 ns  CZ  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 650776]
+    @24843430 ns  CZ  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 650777]
+    @24843480 ns  CZ  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 650778]
+    @24843530 ns  CZ  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 650779]
+    @24843580 ns  CZ  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 650780]
+    @24843630 ns  CZ  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 650781]
+    @24843680 ns  CZ  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 650782]
+    @24843730 ns  CZ  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 650783]
+    @24843780 ns  CZ  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 650784]
+    @24843830 ns  CZ  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 650785]
+    @24843880 ns  CZ  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 650786]
+    @24843930 ns  CNOT  ancilla[rv_anc + 2*rv_s42 + 656704], ancilla[rv_anc + 656703]
+    @24843980 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s42 + 656704]  -> c[rv_qrec + 2*rv_s42 + 2600]
+    @24843280 ns  H  ancilla[rv_anc + 2*rv_s42 + 656705]
+    @24843980 ns  CNOT  ancilla[rv_anc + 2*rv_s42 + 656705], ancilla[rv_anc + 656703]
+    @24844030 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s42 + 656705]  -> c[rv_qrec + 2*rv_s42 + 2601]
+  @24872930 ns  release_ancilla  count=26  ancilla[rv_anc + 656704:rv_anc + 656729]
+  for 0 <= rv_r44 < 13 every 9650 ns:
+    @24872930 ns  call surfaceRound__SurfaceTwoQubit(338*((addBase + cm + rv_database + 2048)/2), rv_anc + 336*rv_r44 + 656730, rv_qsyn + 336*rv_r44 + 351624)
+  for 0 <= rv_r45 < 13 every 9150 ns:
+    @24998380 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 650774, rv_anc + 168*rv_r45 + 661098, rv_qsyn + 168*rv_r45 + 355992)
+  @25117330 ns  syndrome[rv_qsyn + 351624:rv_qsyn + 358175] -> decode_syndrome  rounds=13
+  @25117330 ns  c[rv_qrec + 2600:rv_qrec + 2625] -> decode_syndrome  rounds=13
+  @25117330 ns  measure  basis=Z  ancilla[rv_anc + 656703]  -> c[rv_ic + 100]
+  @25117430 ns  release_ancilla  count=1  ancilla[rv_anc + 656703]
+  @25117330 ns  request_ancilla  count=1  ancilla[rv_anc + 663282]
+  for 0 <= rv_plus48 < 1 every 50 ns:
+    @25127330 ns  H  ancilla[rv_anc + rv_plus48 + 663282]
+  @25127380 ns  request_ancilla  count=26  ancilla[rv_anc + 663283:rv_anc + 663308]
+  for 0 <= rv_s50 < 13 every 1300 ns:
+    @25127480 ns  H  ancilla[rv_anc + 2*rv_s50 + 663283]
+    @25127530 ns  route  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 650774], ancilla[rv_anc + 650787], ancilla[rv_anc + 650800], ancilla[rv_anc + 650813], ancilla[rv_anc + 650826], ancilla[rv_anc + 650839], ancilla[rv_anc + 650852], ancilla[rv_anc + 650865], ancilla[rv_anc + 650878], ancilla[rv_anc + 650891], ancilla[rv_anc + 650904], ancilla[rv_anc + 650917], ancilla[rv_anc + 650930], ancilla[rv_anc + 663282], ancilla[rv_anc + 2*rv_s50 + 663284]
+    @25127930 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 650774]
+    @25127980 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 650787]
+    @25128030 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 650800]
+    @25128080 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 650813]
+    @25128130 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 650826]
+    @25128180 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 650839]
+    @25128230 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 650852]
+    @25128280 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 650865]
+    @25128330 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 650878]
+    @25128380 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 650891]
+    @25128430 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 650904]
+    @25128480 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 650917]
+    @25128530 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 650930]
+    @25128580 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663283], ancilla[rv_anc + 663282]
+    @25128630 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s50 + 663283]  -> c[rv_qrec + 2*rv_s50 + 2626]
+    @25127930 ns  H  ancilla[rv_anc + 2*rv_s50 + 663284]
+    @25128630 ns  CNOT  ancilla[rv_anc + 2*rv_s50 + 663284], ancilla[rv_anc + 663282]
+    @25128680 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s50 + 663284]  -> c[rv_qrec + 2*rv_s50 + 2627]
+  @25144380 ns  release_ancilla  count=26  ancilla[rv_anc + 663283:rv_anc + 663308]
+  for 0 <= rv_r52 < 13 every 9150 ns:
+    @25144380 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 650774, rv_anc + 168*rv_r52 + 663309, rv_qsyn + 168*rv_r52 + 358176)
+  @25263330 ns  release_ancilla  count=169  patch  ancilla[rv_anc + 650774:rv_anc + 650942]
+  @25263330 ns  syndrome[rv_qsyn + 358176:rv_qsyn + 360359] -> decode_syndrome  rounds=13
+  @25263330 ns  c[rv_qrec + 2626:rv_qrec + 2651] -> decode_syndrome  rounds=13
+  @25263330 ns  measure  basis=Z  ancilla[rv_anc + 663282]  -> c[rv_ic + 101]
+  @25263430 ns  release_ancilla  count=1  ancilla[rv_anc + 663282]
+  @25273330 ns  call logicalFrameX_c__SurfaceTwoQubit((addBase + cm + rv_database + 2048)%2, 338*((addBase + cm + rv_database + 2048)/2), rv_qrec + 2624, 2)
+  @25273370 ns  call logicalFrameX_c__SurfaceTwoQubit((addBase + cm + rv_database + 2048)%2, 338*((addBase + cm + rv_database + 2048)/2), rv_qrec + 2650, 2)
+  @25273410 ns  call logicalFrameX___SurfaceTwoQubit((addBase + cm + rv_database + 2048)%2, 338*((addBase + cm + rv_database + 2048)/2))
+  @25273450 ns  request_ancilla  count=169  patch  ancilla[rv_anc + 665493:rv_anc + 665661]
+  for 0 <= rv_h55 < 169 every 50 ns:
+    @25273550 ns  H  ancilla[rv_anc + rv_h55 + 665493]
+  for 0 <= rv_round58 < 13 every 9150 ns:
+    @25282000 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 665493, rv_anc + 168*rv_round58 + 665662, rv_is + 168*rv_round58)
+  @25400950 ns  syndrome[rv_is:rv_is + 2183] -> decode_syndrome  rounds=13
+  @25400950 ns  request_ancilla  count=1  ancilla[rv_anc + 667846]
+  for 0 <= rv_plus60 < 1 every 50 ns:
+    @25410950 ns  H  ancilla[rv_anc + rv_plus60 + 667846]
+  @25411000 ns  request_ancilla  count=26  ancilla[rv_anc + 667847:rv_anc + 667872]
+  for 0 <= rv_s62 < 13 every 2400 ns:
+    @25411100 ns  H  ancilla[rv_anc + 2*rv_s62 + 667847]
+    @25411150 ns  call logicalLadderZ__SurfaceTwoQubit((addBase + cm + rv_database + 2048)%2, rv_anc + 2*rv_s62 + 667847, 338*((addBase + cm + rv_database + 2048)/2))
+    @25412250 ns  route  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 665493:rv_anc + 665505], ancilla[rv_anc + 667846], ancilla[rv_anc + 2*rv_s62 + 667848]
+    @25412650 ns  CZ  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 665493]
+    @25412700 ns  CZ  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 665494]
+    @25412750 ns  CZ  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 665495]
+    @25412800 ns  CZ  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 665496]
+    @25412850 ns  CZ  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 665497]
+    @25412900 ns  CZ  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 665498]
+    @25412950 ns  CZ  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 665499]
+    @25413000 ns  CZ  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 665500]
+    @25413050 ns  CZ  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 665501]
+    @25413100 ns  CZ  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 665502]
+    @25413150 ns  CZ  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 665503]
+    @25413200 ns  CZ  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 665504]
+    @25413250 ns  CZ  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 665505]
+    @25413300 ns  CNOT  ancilla[rv_anc + 2*rv_s62 + 667847], ancilla[rv_anc + 667846]
+    @25413350 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s62 + 667847]  -> c[rv_qrec + 2*rv_s62 + 2652]
+    @25412650 ns  H  ancilla[rv_anc + 2*rv_s62 + 667848]
+    @25413350 ns  CNOT  ancilla[rv_anc + 2*rv_s62 + 667848], ancilla[rv_anc + 667846]
+    @25413400 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s62 + 667848]  -> c[rv_qrec + 2*rv_s62 + 2653]
+  @25442300 ns  release_ancilla  count=26  ancilla[rv_anc + 667847:rv_anc + 667872]
+  for 0 <= rv_r64 < 13 every 9650 ns:
+    @25442300 ns  call surfaceRound__SurfaceTwoQubit(338*((addBase + cm + rv_database + 2048)/2), rv_anc + 336*rv_r64 + 667873, rv_qsyn + 336*rv_r64 + 360360)
+  for 0 <= rv_r65 < 13 every 9150 ns:
+    @25567750 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 665493, rv_anc + 168*rv_r65 + 672241, rv_qsyn + 168*rv_r65 + 364728)
+  @25686700 ns  syndrome[rv_qsyn + 360360:rv_qsyn + 366911] -> decode_syndrome  rounds=13
+  @25686700 ns  c[rv_qrec + 2652:rv_qrec + 2677] -> decode_syndrome  rounds=13
+  @25686700 ns  measure  basis=Z  ancilla[rv_anc + 667846]  -> c[rv_ic + 102]
+  @25686800 ns  release_ancilla  count=1  ancilla[rv_anc + 667846]
+  @25686700 ns  request_ancilla  count=1  ancilla[rv_anc + 674425]
+  for 0 <= rv_plus68 < 1 every 50 ns:
+    @25696700 ns  H  ancilla[rv_anc + rv_plus68 + 674425]
+  @25696750 ns  request_ancilla  count=26  ancilla[rv_anc + 674426:rv_anc + 674451]
+  for 0 <= rv_s70 < 13 every 2800 ns:
+    @25696850 ns  H  ancilla[rv_anc + 2*rv_s70 + 674426]
+    @25696900 ns  route  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 665493], ancilla[rv_anc + 665506], ancilla[rv_anc + 665519], ancilla[rv_anc + 665532], ancilla[rv_anc + 665545], ancilla[rv_anc + 665558], ancilla[rv_anc + 665571], ancilla[rv_anc + 665584], ancilla[rv_anc + 665597], ancilla[rv_anc + 665610], ancilla[rv_anc + 665623], ancilla[rv_anc + 665636], ancilla[rv_anc + 665649]
+    @25697300 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 665493]
+    @25697350 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 665506]
+    @25697400 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 665519]
+    @25697450 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 665532]
+    @25697500 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 665545]
+    @25697550 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 665558]
+    @25697600 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 665571]
+    @25697650 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 665584]
+    @25697700 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 665597]
+    @25697750 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 665610]
+    @25697800 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 665623]
+    @25697850 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 665636]
+    @25697900 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 665649]
+    @25697950 ns  call logicalLadderX__SurfaceTwoQubit((outBase + rv_database)%2, rv_anc + 2*rv_s70 + 674426, 338*((outBase + rv_database)/2))
+    @25699050 ns  route  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 674425], ancilla[rv_anc + 2*rv_s70 + 674427]
+    @25699450 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674426], ancilla[rv_anc + 674425]
+    @25699500 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s70 + 674426]  -> c[rv_qrec + 2*rv_s70 + 2678]
+    @25699450 ns  H  ancilla[rv_anc + 2*rv_s70 + 674427]
+    @25699500 ns  CNOT  ancilla[rv_anc + 2*rv_s70 + 674427], ancilla[rv_anc + 674425]
+    @25699550 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s70 + 674427]  -> c[rv_qrec + 2*rv_s70 + 2679]
+  @25733250 ns  release_ancilla  count=26  ancilla[rv_anc + 674426:rv_anc + 674451]
+  for 0 <= rv_r72 < 13 every 9150 ns:
+    @25733250 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 665493, rv_anc + 168*rv_r72 + 674452, rv_qsyn + 168*rv_r72 + 366912)
+  for 0 <= rv_r73 < 13 every 9650 ns:
+    @25852200 ns  call surfaceRound__SurfaceTwoQubit(338*((outBase + rv_database)/2), rv_anc + 336*rv_r73 + 676636, rv_qsyn + 336*rv_r73 + 369096)
+  @25977650 ns  syndrome[rv_qsyn + 366912:rv_qsyn + 373463] -> decode_syndrome  rounds=13
+  @25977650 ns  c[rv_qrec + 2678:rv_qrec + 2703] -> decode_syndrome  rounds=13
+  @25977650 ns  measure  basis=Z  ancilla[rv_anc + 674425]  -> c[rv_ic + 103]
+  @25977750 ns  release_ancilla  count=1  ancilla[rv_anc + 674425]
+  @25977650 ns  request_ancilla  count=1  ancilla[rv_anc + 681004]
+  for 0 <= rv_plus76 < 1 every 50 ns:
+    @25987650 ns  H  ancilla[rv_anc + rv_plus76 + 681004]
+  @25987700 ns  request_ancilla  count=26  ancilla[rv_anc + 681005:rv_anc + 681030]
+  for 0 <= rv_s78 < 13 every 1300 ns:
+    @25987800 ns  H  ancilla[rv_anc + 2*rv_s78 + 681005]
+    @25987850 ns  route  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 665493:rv_anc + 665505], ancilla[rv_anc + 681004], ancilla[rv_anc + 2*rv_s78 + 681006]
+    @25988250 ns  CZ  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 665493]
+    @25988300 ns  CZ  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 665494]
+    @25988350 ns  CZ  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 665495]
+    @25988400 ns  CZ  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 665496]
+    @25988450 ns  CZ  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 665497]
+    @25988500 ns  CZ  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 665498]
+    @25988550 ns  CZ  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 665499]
+    @25988600 ns  CZ  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 665500]
+    @25988650 ns  CZ  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 665501]
+    @25988700 ns  CZ  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 665502]
+    @25988750 ns  CZ  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 665503]
+    @25988800 ns  CZ  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 665504]
+    @25988850 ns  CZ  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 665505]
+    @25988900 ns  CNOT  ancilla[rv_anc + 2*rv_s78 + 681005], ancilla[rv_anc + 681004]
+    @25988950 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s78 + 681005]  -> c[rv_qrec + 2*rv_s78 + 2704]
+    @25988250 ns  H  ancilla[rv_anc + 2*rv_s78 + 681006]
+    @25988950 ns  CNOT  ancilla[rv_anc + 2*rv_s78 + 681006], ancilla[rv_anc + 681004]
+    @25989000 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s78 + 681006]  -> c[rv_qrec + 2*rv_s78 + 2705]
+  @26004700 ns  release_ancilla  count=26  ancilla[rv_anc + 681005:rv_anc + 681030]
+  for 0 <= rv_r80 < 13 every 9150 ns:
+    @26004700 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 665493, rv_anc + 168*rv_r80 + 681031, rv_qsyn + 168*rv_r80 + 373464)
+  @26123650 ns  release_ancilla  count=169  patch  ancilla[rv_anc + 665493:rv_anc + 665661]
+  @26123650 ns  syndrome[rv_qsyn + 373464:rv_qsyn + 375647] -> decode_syndrome  rounds=13
+  @26123650 ns  c[rv_qrec + 2704:rv_qrec + 2729] -> decode_syndrome  rounds=13
+  @26123650 ns  measure  basis=Z  ancilla[rv_anc + 681004]  -> c[rv_ic + 104]
+  @26123750 ns  release_ancilla  count=1  ancilla[rv_anc + 681004]
+  @26133650 ns  call logicalFrameZ_c__SurfaceTwoQubit((addBase + cm + rv_database + 2048)%2, 338*((addBase + cm + rv_database + 2048)/2), rv_qrec + 2702, 2)
+  @26133690 ns  call logicalFrameX_c__SurfaceTwoQubit((outBase + rv_database)%2, 338*((outBase + rv_database)/2), rv_qrec + 2676, 2)
+  @26133730 ns  call logicalFrameX_c__SurfaceTwoQubit((outBase + rv_database)%2, 338*((outBase + rv_database)/2), rv_qrec + 2728, 2)
+

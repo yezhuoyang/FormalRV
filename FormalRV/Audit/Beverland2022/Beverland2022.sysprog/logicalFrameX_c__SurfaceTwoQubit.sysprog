@@ -1,0 +1,7 @@
+gadget logicalFrameX_c__SurfaceTwoQubit[data: dbase + 338, ancilla: 0, c: n0 + r0, syndrome: 0](sel, dbase, r0, n0) spans 40 ns:
+  case sel:
+    0:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  X data[dbase + 12:dbase + 25]
+    1:
+      @0 ns  c[r0 + (1 - n0):n0 + r0 - 1] -> pauli_frame_update  X data[dbase + 325:dbase + 337]
+

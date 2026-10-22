@@ -1,0 +1,7 @@
+gadget logicalFrameZ_srcc__SurfaceTwoQubit[data: dbase + 338, ancilla: 0, c: 0, syndrome: 0](sel, dbase, r0) spans 40 ns:
+  case sel:
+    0:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12]
+    1:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase + 312:dbase + 325]
+

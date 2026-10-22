@@ -1,0 +1,7 @@
+gadget cPrepConst[data: 338*((ctrl + 2)/2), ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](qecParam14, cst, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 40*n ns:
+  for 0 <= qecSpecial3 < n every 40 ns:
+    for 0 <= rv_g0 < cst/2^qecSpecial3%2 every 40 ns:
+      @0 ns  call logicalFrameX___SurfaceTwoQubit((qecParam14 + qecSpecial3 + rv_database)%2, 338*((qecParam14 + qecSpecial3 + rv_database)/2))
+    for 0 <= rv_e0 < 1 - cst/2^qecSpecial3%2 every 0 ns:
+      skip
+
