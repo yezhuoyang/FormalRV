@@ -244,6 +244,13 @@ let () =
   let s=unit lp [ev "g" [|0|];ev "h" [|1|]] [3;2] in
   check "10^9 repetitions skipped exactly"
     (path lp (Layer_walk.Plan_repeat (Z.of_int 1_000_000_000,charge s))=3_000_000_000);
+  (* Wires that drift apart (3 and 1 ticks an iteration) recur only once the
+     lagging one is held at the lag distance: found after a start-up. *)
+  let lp=Longest_path.create `Generate in
+  let s=unit lp [ev "g" [|0|]] [3] and r=unit lp [ev "h" [|1|]] [1] in
+  check "10^9 repetitions of a drifting body skipped exactly"
+    (path lp (Layer_walk.Plan_repeat (Z.of_int 1_000_000_000,seq [charge s;charge r]))=3_000_000_000
+     && lp.applied < 1000);
   let lp=Longest_path.create `Generate in
   let s=unit lp [ev "g" [|0|]] [3] in
   let shared=Layer_walk.Plan_shared (1,seq [charge s;charge s]) in

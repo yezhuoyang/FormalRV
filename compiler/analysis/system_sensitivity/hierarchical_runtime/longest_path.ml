@@ -973,16 +973,15 @@ let walk lp (plan:Layer_walk.execution_plan) =
     | Some l -> l
     | None -> let l=body_scopes lp inst_scopes b in Hashtbl.add call_scopes id l; l in
   (* Memory: a shared plan is memoized from its second visit on, in a table of
-     its own that restarts once it holds [shared_cap] entries; a loop's
-     recurrence table restarts after [seen_cap] iterations without a
-     recurrence. All the shared tables together hold at most [shared_budget]
+     its own that restarts once it holds [shared_cap] entries; a loop keeps one
+     key for its recurrence. All the shared tables together hold at most [shared_budget]
      key and result entries (FORMALRV_HRS_SHARED_MEMO_INTS) and restart past
      it: calls whose frontier is as wide as a lookup's (thousands of wires and
      records) otherwise keep a few entries each for every call of the walk,
      below [shared_cap], and grow without bound (Jacinto2026's PPM stage: 5,829
      calls, 4.7e8 key entries after 1.7e5 units). None of this changes a
      result. *)
-  let shared_cap=32 and seen_cap=256 in
+  let shared_cap=32 in
   let shared_budget=match Sys.getenv_opt "FORMALRV_HRS_SHARED_MEMO_INTS" with
     | Some v -> int_of_string v | None -> 100_000_000 in
   let shared_size=ref 0 in
@@ -1117,7 +1116,15 @@ let walk lp (plan:Layer_walk.execution_plan) =
             if !shared_size > shared_budget then begin Hashtbl.reset shared_memo; shared_size:=0 end)
     | Plan_repeat (n,b) ->
         let wires,recs=contents b in
-        let seen=Unit_memo.create 16 in
+        (* The recurrence by Brent's method: one stored key, of iteration [j],
+           which every later iteration's key is compared with in place; the
+           key is stored anew [span] iterations after [j], [span] doubling.
+           Any period is found, once [span] reaches it and [j] is past the
+           loop's start, and a key (as wide as the body's wires and records)
+           is built a logarithmic number of times, not once an iteration.
+           Skipping whole periods from any recurrence is exact, so where it is
+           found changes no result. *)
+        let saved=ref None and span=ref Z.one in
         (* Finishes inside the loop are tracked apart, so a skipped cycle
            shifts only them. *)
         let outer=st.makespan in
@@ -1125,7 +1132,10 @@ let walk lp (plan:Layer_walk.execution_plan) =
         let i=ref Z.zero in
         while Z.lt !i n do
           let base,h,equal,key=key_of wires recs in
-          (match (if base >= lp.d_max then Unit_memo.find seen h 0 equal else None) with
+          let recurrence=if base < lp.d_max then None else match !saved with
+            | Some (j,h',k,old_base,old_counts) when h'=h && equal k -> Some (j,old_base,old_counts)
+            | _ -> None in
+          (match recurrence with
           | Some (j,old_base,old_counts) ->
               let period=Z.sub !i j in
               let cycles=Z.div (Z.sub n !i) period in
@@ -1138,12 +1148,16 @@ let walk lp (plan:Layer_walk.execution_plan) =
                 st.makespan<-st.makespan+shift;
                 add_zcounts st ~times:cycles (counts_since st old_counts);
                 i:=Z.add !i (Z.mul cycles period);
-                Unit_memo.reset seen
+                saved:=None; span:=Z.one
               end;
               if Z.lt !i n then (go b; i:=Z.succ !i)
           | None ->
-              if Unit_memo.length seen >= seen_cap then Unit_memo.reset seen;
-              if base >= lp.d_max then Unit_memo.add seen h 0 (key ()) (!i,base,snapshot st);
+              if base >= lp.d_max then begin
+                let store () = saved:=Some (!i,h,key (),base,snapshot st) in
+                match !saved with
+                | None -> store ()
+                | Some (j,_,_,_,_) -> if Z.geq (Z.sub !i j) !span then (span:=Z.add !span !span; store ())
+              end;
               go b; i:=Z.succ !i)
         done;
         st.makespan<-imax outer st.makespan
