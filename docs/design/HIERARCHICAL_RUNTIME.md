@@ -159,6 +159,8 @@ locations for the headline row.
 | GE2021 prog / PPM / QEC | 11 min / 38 min / about 50 min | 3.5 / 4.1 / 9.6 GB |
 | Gidney2025 prog / PPM / QEC | 6 s / 2 min / 17 s | 0.0 / 1.0 / 0.3 GB |
 | CainXu2026 prog / PPM / QEC | 1.9 h / about 1.5 h / 1.5 h | 7.4 / 11.8 / 13.9 GB |
+| Zhou2025 prog / PPM / QEC | 9 min / 58 min / 1.4 h | 3.0 / 12.0 / 6.0 GB |
+| Jacinto2026 prog / PPM | 1.0 h / 11.3 h | 3.4 / 10.5 GB |
 
 Run the large stages one at a time, and stop a run when free memory falls below about 8 GB. Other
 workloads on the machine can take memory mid-run. A stopped run loses its walk, but `check` reuses its
@@ -229,8 +231,10 @@ names the unit:
   is a unit (Jacinto2026: about 2·10⁶ units per lookup–add–unlookup step, 1.4·10¹² in all). With it
   the loop joins its run: Jacinto2026's one-window point gives the same longest path with 420 times
   fewer units.
-- **Memory of large PPM walks.** Jacinto2026's PPM plan has 2.06·10⁹ unit applications; its walk
-  reuses units but its heap grows about 70 KB a unit (18.8 GB at 2.8·10⁵), so it does not fit 24 GB.
+- **Memory of large PPM walks.** Jacinto2026's PPM plan has 2.06·10⁹ unit applications. Its walk
+  reused units, but the shared-call memo kept a few lookup-wide entries for every call (18.8 GB at
+  2.8·10⁵ units). With the memo bounded in total (`FORMALRV_HRS_SHARED_MEMO_INTS`) the walk takes
+  10.5 GB and 5.4 hours a pass (2026-10-22).
 - **The walker's cost per unit (2026-10-21).** A unit applied from the memo costs work in its wires and
   records; a lookup leaf has thousands of each. `apply` no longer sorts the entry frontier (the
   lagging-wire floor is found in linear time from buckets of width `a`, checked against the sorting
