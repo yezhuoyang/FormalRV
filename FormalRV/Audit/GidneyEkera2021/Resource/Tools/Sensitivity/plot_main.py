@@ -9,6 +9,9 @@ The rows are ROWS below; a paper's row is added by adding its entry.
 - Gidney-Ekera 2021: four inputs the paper does not state, chosen for the size of their effect at
   plausible settings. They are the Pauli-frame update latency, the decoder count, the syndrome bandwidth
   and the simultaneous gate slots.
+- Cain-Xu 2026: the two primitive timings with the largest effect (two-qubit gate and measurement) and the
+  two capacities whose cut the compiler refuses just below the baseline (gate slots, syndrome bandwidth).
+  Its baseline is printed as its data's `display` (years); the others' in days.
 
 Each panel is plot_atlas.draw_panel: the Gidney 2025 panel, on a log x scale where the tested values
 span more than a factor of 4. The script lays out recorded values only.
@@ -44,6 +47,9 @@ ROWS = [
     {'paper': 'Gidney–Ekerå 2021', 'selection': 'inputs the paper does not state',
      'data': ROOT / 'FormalRV/Audit/GidneyEkera2021/Resource/Reports/SENSITIVITY_2026_10_15.json',
      'axes': ['pauli_frame_update_ns', 'decoders', 'classical_data_bandwidth', 'max_parallel_gates']},
+    {'paper': 'Cain et al. 2026', 'selection': 'largest timing effects and capacity edges',
+     'data': ROOT / 'FormalRV/Audit/CainXu2026/Resource/Reports/Sensitivity_2026_10_22/cx_sensitivity_2026_10_22.json',
+     'axes': ['gate2q_ns', 'measure_ns', 'max_parallel_gates', 'classical_data_bandwidth']},
 ]
 
 
@@ -59,13 +65,14 @@ def main():
         axes = {a['id']: a for a in data['axes']}
         ids = row['axes'](data) if callable(row['axes']) else row['axes']
         base = data['baseline']['runtime_days']
+        shown = data['baseline'].get('display', f'{base:.2f} d')
         sub.set_facecolor(g25.SURFACE)
-        sub.suptitle(f"{row['paper']}: {row['selection']}  ·  baseline {base:.2f} d", x=0.01, ha='left',
+        sub.suptitle(f"{row['paper']}: {row['selection']}  ·  baseline {shown}", x=0.01, ha='left',
                      fontsize=7.4, fontweight='bold', color=g25.INK)
         for k, (ax, aid) in enumerate(zip(sub.subplots(1, len(ids)), ids)):
             plot_atlas.draw_panel(ax, axes[aid], base)
             if k == 0:
-                ax.set_ylabel(f'change from {base:.2f} d', fontsize=6.3, color=g25.SECONDARY, labelpad=2)
+                ax.set_ylabel(f'change from {shown}', fontsize=6.3, color=g25.SECONDARY, labelpad=2)
             present |= {'refused' if p['outcome'] in g25.REFUSALS else p['outcome']
                         for p in axes[aid]['points'] if not p.get('baseline')}
     handles = g25.legend_handles(present)
