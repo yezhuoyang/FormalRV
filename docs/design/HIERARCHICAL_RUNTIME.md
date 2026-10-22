@@ -227,6 +227,13 @@ names the unit:
   fewer units.
 - **Memory of large PPM walks.** Jacinto2026's PPM plan has 2.06·10⁹ unit applications; its walk
   reuses units but its heap grows about 70 KB a unit (18.8 GB at 2.8·10⁵), so it does not fit 24 GB.
+- **The walker's cost per unit (2026-10-21).** A unit applied from the memo costs work in its wires and
+  records; a lookup leaf has thousands of each. `apply` no longer sorts the entry frontier (the
+  lagging-wire floor is found in linear time from buckets of width `a`, checked against the sorting
+  definition in `runtime_cases`), and a memo hit builds no array: the frontier, the raised marks and
+  the key are computed where used and compared in place, since fresh arrays of that size go to the
+  major heap and every array store on OCaml 5 carries a barrier. Jacinto2026's one-window QEC point:
+  the same longest path, its walk 139 s against 433 s.
 - Fixed on 2026-10-21: the QEC planner now keys a `ppmrot` by its axis, T count and rounds (a
   `ppmrot` alone in a run, as in a readout, left its block base unbound), and the QEC extractor binds
   the program's parameters a unit gadget's body names (Jacinto2026's `jcUnlookup` reads `bits`).

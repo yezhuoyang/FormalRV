@@ -413,5 +413,18 @@ let () =
   refuses "a second reported success" (fun () ->
     Runtime_spec.parse_success "success t\nreported 1/2 source s text x\nreported 1/3 source s text x\n");
 
+  (* The lagging-wire rule's floor without a sort equals its definition by sorting. *)
+  Random.init 20261021;
+  let agree=ref true in
+  for trial=1 to 20000 do
+    let n=1+Random.int (if trial mod 10 = 0 then 3000 else 40) in
+    let spread=1+Random.full_int (match trial mod 4 with 0 -> 10 | 1 -> 1000 | 2 -> 1_000_000 | _ -> 1 lsl 40) in
+    let refs=Array.init n (fun _ ->
+      if Random.int 5 = 0 then 0 else Random.full_int spread) in
+    let a=match trial mod 5 with 0 -> 0 | 1 -> 1 | _ -> Random.full_int (1+spread/(1+Random.int 50)) in
+    let lo=Array.fold_left min max_int refs and hi=Array.fold_left max min_int refs in
+    if Longest_path.gap_floor refs ~lo ~hi a <> Longest_path.gap_floor_sorted refs a then agree:=false
+  done;
+  check "the linear lagging-wire floor equals the sorted one on 20,000 random frontiers" !agree;
   if !failures > 0 then (Printf.printf "%d runtime case(s) failed\n" !failures; exit 1)
   else print_endline "runtime cases: all passed"
