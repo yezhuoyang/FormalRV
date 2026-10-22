@@ -577,11 +577,19 @@ let shift_finishes d a = Array.map (fun t -> if t=min_int then min_int else t+d)
 (* Scratch buffers of [apply] and of the walk's keys, grown as needed (a
    caller uses a prefix of buffer [k]); one set per domain, since a check can
    run beside its generation. *)
-let buffers = Domain.DLS.new_key (fun () -> Array.make 6 [||])
+let buffers = Domain.DLS.new_key (fun () -> Array.make 7 [||])
 let buffer k n =
   let b=Domain.DLS.get buffers in
   if Array.length b.(k) < n then b.(k)<-Array.make (imax n (2*Array.length b.(k))) 0;
   b.(k)
+(* A fresh array of [n] ints written by [fill] into buffer 6 and copied out:
+   on OCaml 5 every OCaml array store carries a barrier, which on a fresh
+   array of thousands of entries (as wide as a lookup's frontier) stalls on
+   each store; the copy is one runtime call. *)
+let fresh n (fill : int array -> unit) =
+  let b=buffer 6 n in
+  fill b;
+  Array.sub b 0 n
 
 (* Apply one instance to the state. *)
 let next_report = Domain.DLS.new_key (fun () -> ref 30.)
@@ -1057,13 +1065,11 @@ let walk lp (plan:Layer_walk.execution_plan) =
         done;
         !ok
       end in
-    let key () =
-      let k=Array.make klen 0 in
+    let key () = fresh klen (fun k ->
       for i=0 to nw-1 do k.(i)<-ready st wires.(i)-base done;
       let j=ref nw in
       for i=0 to nr-1 do if mx.(i) > floor then begin
-        let jj= !j in k.(jj)<-i; k.(jj+1)<-mw.(i)-base; k.(jj+2)<-mx.(i)-base; j:=jj+3 end done;
-      k in
+        let jj= !j in k.(jj)<-i; k.(jj+1)<-mw.(i)-base; k.(jj+2)<-mx.(i)-base; j:=jj+3 end done) in
     base,hash,equal,key in
   (* Every mark of the records a body touches moves by [d], each range once. *)
   let shift_marks recs d =
@@ -1106,8 +1112,9 @@ let walk lp (plan:Layer_walk.execution_plan) =
             let before_make=st.makespan and before_counts=snapshot st in
             st.makespan<-0;
             call id b;
-            let exit=Array.map (fun w -> ready st w - base) wires in
-            let rel_w=Array.map (fun id -> st.wmark.(id)-base) recs and rel_a=Array.map (fun id -> st.amark.(id)-base) recs in
+            let exit=fresh (Array.length wires) (fun a -> Array.iteri (fun i w -> a.(i)<-ready st w - base) wires) in
+            let rel_w=fresh (Array.length recs) (fun a -> Array.iteri (fun i id -> a.(i)<-st.wmark.(id)-base) recs) in
+            let rel_a=fresh (Array.length recs) (fun a -> Array.iteri (fun i id -> a.(i)<-st.amark.(id)-base) recs) in
             let r=(exit,rel_w,rel_a,st.makespan-base,counts_since st before_counts) in
             st.makespan<-imax st.makespan before_make;
             if Unit_memo.length memo >= shared_cap then Unit_memo.reset memo;

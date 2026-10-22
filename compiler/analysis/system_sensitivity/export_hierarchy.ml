@@ -139,6 +139,11 @@ let hrs mode spec_path root report_path cert_path =
   let services_file=Filename.concat (Filename.dirname spec_path) spec.services_path in
   let services_text=Artifact_io.read_file services_file in
   let services=Runtime_spec.parse_services services_text in
+  (* The revision and the uncommitted sources as the run starts, when the
+     executable's MD5 is read too: a walk takes hours, and the tree may move
+     on before its report is written. *)
+  let revision=git_head root
+  and uncommitted=uncommitted_sources root ["compiler";"FormalRV/Resource/Runtime";spec_path;services_file] in
   let paper=paper_of spec in
   let extra=spec.specialize in
   let overrides,(point,arrays,unknown_tables)=spec_inputs root spec in
@@ -186,9 +191,8 @@ let hrs mode spec_path root report_path cert_path =
      "evidence_scope",text "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.";
      "paper",text paper;"layer",text layer_name;"label",text spec.rlabel;
      "mode",text mode;
-     "source_revision",text (git_head root);
-     "uncommitted_sources",strings (uncommitted_sources root ["compiler";"FormalRV/Resource/Runtime";
-       spec_path;services_file]);
+     "source_revision",text revision;
+     "uncommitted_sources",strings uncommitted;
      "producing_executable_md5",text (producing_executable_md5 ());
      "artifacts",`List (List.map (fingerprint root) ([spec.program;spec.inputs]@extra) @
        [`Assoc["path",text spec_path;"joined_bytes_md5",text (Digest.to_hex (Digest.string spec_text))];
