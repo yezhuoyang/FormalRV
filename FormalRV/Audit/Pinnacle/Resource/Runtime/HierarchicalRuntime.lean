@@ -12,9 +12,9 @@ certificate of the exact stage (`export_hierarchy --hrs check`, report in
 `Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions and the
 exact arithmetic of the rows that are established.
 
-The program and PPM rows are established. The PPM stage is walked with `walk marks`,
-`walk wide-parities` and `walk free-table-indices` (its `.runtime`), which only add dependencies or
-leave a count unchanged. The QEC and System rows are in the README.
+The program, PPM and QEC rows are established. The PPM and QEC stages are walked with `walk marks`,
+`walk wide-parities` and `walk free-table-indices` (their `.runtime`), which only add dependencies or
+leave a count unchanged. The System row is in the README.
 -/
 
 set_option autoImplicit false
@@ -28,6 +28,7 @@ runtime_bound progBound from "FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle.
 runtime_services qppmServices from "FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle.qppm.services"
 runtime_bound qppmBound from "FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle.qppm.runtime"
 runtime_services qecServices from "FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle.qec.services"
+runtime_bound qecBound from "FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle.qec.runtime"
 
 /-- Full QParam program: 18/49-us ticks; a Jones Toffoli takes 4/(1 - 0.02) + 1 logical cycles of
 18 us (four T injections at the magic engine's reject rate and one measurement); every other
@@ -53,21 +54,24 @@ theorem qec_assumptions :
   ⟨by norm_num [qecServices], rfl, rfl, rfl⟩
 
 /-- The written bounds of the established rows, exactly (ns): the full program's longest path at
-the assumed point, the ceiling of 1,189,510,062,156,000/7 ns, and the PPM program's, each checked
-by the checker of record (`Resource/Reports/HierarchicalRuntime/Pinnacle.<stage>.json`);
-1,866,410,344 Toffolis covered, four T states each at the PPM layer. -/
-theorem bounds : progBound = 169930008879429 ∧ qppmBound = 2431468182230000 := by
-  refine ⟨?_, ?_⟩ <;> norm_num [progBound, qppmBound]
+the assumed point, the ceiling of 1,189,510,062,156,000/7 ns, the PPM program's and the QEC
+program's, each checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Pinnacle.<stage>.json`);
+1,866,410,344 Toffolis covered, four T states each at the PPM and QEC layers. -/
+theorem bounds :
+    progBound = 169930008879429 ∧ qppmBound = 2431468182230000 ∧ qecBound = 2483644981004000 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The paper's runtime per shot, its formula at our assumed point (the paper prints none there):
 t = 18 us × (2/(3·0.98) + 1/3) × 10,670,673,360 logical cycles (`Pinnacle.success`). -/
 def paperNs : ℚ := 9539581983840000 / 49
 
 /-- The table's gaps, each the ratio to the preceding row, exactly: the program row against the
-paper's formula (47.20 h against 54.08 h), the PPM row against the program row (675.41 h, ×14.31). -/
+paper's formula (47.20 h against 54.08 h), the PPM row against the program row (675.41 h, ×14.31),
+the QEC row against the PPM row (689.90 h, ×1.021). -/
 theorem gaps :
     progBound / paperNs = 2775523478364007 / 3179860661280000 ∧
-      qppmBound / progBound = 2431468182230000 / 169930008879429 := by
-  refine ⟨?_, ?_⟩ <;> norm_num [progBound, qppmBound, paperNs]
+      qppmBound / progBound = 2431468182230000 / 169930008879429 ∧
+      qecBound / qppmBound = 1241822490502 / 1215734091115 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs]
 
 end FormalRV.Audit.Pinnacle.HierarchicalRuntime

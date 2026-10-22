@@ -22,7 +22,7 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 | Paper's formula per shot: t = t_l 𝒯 | 54.079 h | 𝒯 = (2/(3·0.98) + 1/3)·10,670,673,360 logical cycles of 18 µs (main.tex:897-910) |
 | `.prog` | 47.203 h (169,930,008,879,429 ns) | established (`Pinnacle.prog.json`, 1,866,410,344 Toffolis covered) |
 | `.qppm` | 675.408 h (2,431,468,182,230,000 ns) | established with `walk marks`, `wide-parities` and `free-table-indices` (`Pinnacle.qppm.json`): ×14.31 the program row |
-| `.qec` | none | not established: no report yet |
+| `.qec` | 689.901 h (2,483,644,981,004,000 ns) | established with `walk marks`, `wide-parities` and `free-table-indices` (`Pinnacle.qec.json`): ×1.021 the PPM row |
 | System | none | no System stage |
 
 ### Why the program row is what it is
@@ -59,6 +59,16 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
   - `free-table-indices`: the census is the independent count the scheduled states are checked against. With this option it keys no index into the unavailable table `Pmod`, so the prime loop is counted once and multiplied. Keyed, the same count took more than 50 minutes; the PPM walk then waited on it after it had itself finished.
 - **The walk.** 490,676 unit applications on 525 certificates; the prime loop's 29,958 later trips are skipped as one recurring period. The walk takes 5 CPU-seconds; planning takes about 570.
 
+### Why the QEC row is what it is
+
+**QEC, ×1.021 the PPM row: the same steps, ordered per 14-qubit block.**
+
+- **The same steps at the same prices.** The QEC holds 439,558,946,770 merge and extract events: the PPM's 439,558,943,921 measurements (216,776,272,502 joint, 222,782,671,419 single) and its 2,849 rotation T steps. It requests 7,465,644,225 magic states, four per Toffoli plus the rotation steps, as the PPM does. A merge takes d_t = 18 rounds of 1 µs, the PPM's 18-µs measurement; a decode takes 10 µs, the PPM's reaction.
+- **One cheaper price.** A T state takes 18 µs from the start of its production. The PPM charges 18/0.98 µs, the magic engine's rejections in expectation; at the QEC layer rejections are a System assumption. On its own this would shorten a T-bound path by 2%.
+- **Coarser wires.** A QEC wire is a `PinnacleGB254 [[254,14,16]]` block holding 14 logical qubits. The PPM's 2,193 qubit wires become 169 block wires, and a block's merges run one after another. Steps the PPM overlaps on two qubits of one block are ordered here. The busiest block is busy 374.7 h, 54.3% of the path, against 17.5% for the busiest PPM qubit (`--hrs busy`). This is the paper's own limit of one measurement per logical cycle per processing unit (main.tex:315), which the PPM layer leaves to the System.
+- **Net.** The serialization outweighs the cheaper T states: +2.1%. The two effects are not separated by a counterfactual run.
+- **The walk.** Planning extracts 943,360 unit instances of 565 forms in 13,150 CPU-seconds. Two tool changes made this possible: native GB surgery in the extractor (b108ac19), and unit keys hashed in full (6f9ecc90), which removed a quadratic slowdown from hash collisions. The walk then computes 4,867,466 unit applications, 4,866,718 of them memo hits, on 454 certificates in 23 CPU-seconds. The `walk` options are the PPM row's.
+
 ## Success probability, row by row
 
 `export_hierarchy.exe --expected-attempts . <out.json> FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle`.
@@ -84,7 +94,8 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 | + the `.qppm`'s logical measurements and states | 0.07466 | 0.85739 | 1.1663 | 63.07 h |
 | + idle over the full program's longest path | 0.07466 | 0.85739 | 1.1663 | 55.05 h |
 | + idle over the PPM program's longest path | 0.07469 | 0.85736 | 1.1664 | 787.8 h |
-| + idle over the QEC and System rows | | | | not established (rows above) |
+| + idle over the QEC program's longest path | 0.07469 | 0.85736 | 1.1664 | 804.7 h |
+| + idle over the System row | | | | not established (no System report) |
 
 - **Synthesis.** Every synthesized rotation request has certified error at most 2·10⁻⁹ (`CliffordTSpec.ctEps_le`). The `.qppm` makes 32 requests, so E ≤ 6.4·10⁻⁸.
 - **The `.qppm`'s locations.** They replace the paper's counted ones:
@@ -92,5 +103,5 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
   - 7,465,644,225 T states at 10⁻¹¹ (Λ 0.0747): four per Toffoli and 2,849 rotation steps, against the paper's τ = 7.11·10⁹ (Λ 0.0711).
 
   `--expected-attempts` reads these counts with `walk free-table-indices` (the `.qppm`'s `.runtime`) in 21 seconds; keyed, the same walk did not finish in 50 minutes.
-- **Idle.** The register's block-rounds at 7/9·10⁻¹⁹ each are 2.68·10¹³ over the program row (Λ 2.1·10⁻⁶) and 4.28·10¹⁴ over the PPM row (Λ 3.3·10⁻⁵). Success barely moves, so the expected time follows the runtime: 787.8 h at the PPM row, ×14.31 the program row's 55.05 h.
+- **Idle.** The register's block-rounds at 7/9·10⁻¹⁹ each are 2.68·10¹³ over the program row (Λ 2.1·10⁻⁶), 4.28·10¹⁴ over the PPM row (Λ 3.3·10⁻⁵) and 3.92·10¹⁴ over the QEC row (Λ 3.1·10⁻⁵). Success barely moves, so the expected time follows the runtime: 787.8 h at the PPM row, ×14.31 the program row's 55.05 h, and 804.7 h at the QEC row.
 

@@ -1827,12 +1827,17 @@ milestone.
     measurements per Toffoli), so the path holds 72.4 logical cycles per Toffoli against the
     program row's 5.08. The walk uses three opt-in options (`walk marks`, `wide-parities`,
     `free-table-indices`); with them it takes 5 CPU-seconds after about 570 of planning.
-  - QEC: not established yet (its run follows).
-  - System: no stage.
+  - QEC (22 October): 689.901 h, pinned, ×1.021 the PPM row. The QEC has the PPM's measurements
+    as merges and extracts and the same 7,465,644,225 magic requests, at the same prices except the
+    T state (18 µs against 18/0.98). Its wires are the 169 `[[254,14,16]]` blocks, not 2,193 qubits,
+    so the merges on one block are ordered: the busiest block is busy 54.3% of the path. Planning
+    takes 13,150 CPU-seconds for 943,360 unit instances (native GB surgery, b108ac19; full unit
+    keys, 6f9ecc90); the walk takes 23.
+  - System: compiling (the scheduler's speed fix: b50c23aa, cb69534f).
 - **Success rows** (`--expected-attempts`, [`Pinnacle.success`](../Runtime/Pinnacle.success)):
   - The paper prints no σ at any point; its formula at our point gives 3.49 shots of 54.08 h.
   - The rows below the paper's model are conditional: the source success is the paper's
     0.99 × (1 − 2·2048·√(4/(2³⁰·14))) = 0.92385 per useful sample, not proved.
   - Synthesis error is 2·10⁻⁹ per rotation request.
   - With the `.qppm`'s measurements and T states and idle over the PPM row: success 0.85736, 1.1664
-    attempts per useful sample, 787.8 h.
+    attempts per useful sample, 787.8 h; over the QEC row: success 0.85736, 1.1664 attempts, 804.7 h.
