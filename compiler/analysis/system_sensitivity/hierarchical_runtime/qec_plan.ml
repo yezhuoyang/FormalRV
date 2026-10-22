@@ -54,7 +54,14 @@ let stmt_exprs (s : Qec_ast.stmt) =
   | CondMerge (sels,a,b) -> List.concat_map sel sels @ target a @ target b,[]
   | MergeBatch (ts,_) -> List.concat_map target ts,[]
   | PpmRot r -> target r.raxis @ [r.rexp;r.rmagic;r.rrounds] @ band r.ranc @ band r.rbits,[]
-  | Surgery _ | ExtractSurgery _ | SplitSurgery _ -> [],[]
+  | Surgery s ->
+      let pf,pb=match s.pfam with Some (v,lo,hi,t) -> lo::hi::target t,[v] | None -> [],[] in
+      let bf,bb=match s.bfam with Some (v,lo,hi,_,e) -> [lo;hi;e],[v] | None -> [],[] in
+      List.concat_map target s.products @ pf @ List.map snd s.blocks @ bf @ band s.sanc @ band s.sout,pb @ bb
+  | ExtractSurgery (_,r,a,y) -> r::band a @ band y,[]
+  | SplitSurgery (ts,pfam,_,b) ->
+      let pf,pb=match pfam with Some (v,lo,hi,t) -> lo::hi::target t,[v] | None -> [],[] in
+      List.concat_map target ts @ pf @ band b,pb
 
 let rec prog_exprs (p : Qec_ast.prog) = match p with
   | Qec_ast.Skip | Call _ -> [],[]
@@ -89,6 +96,14 @@ let stmt_data_exprs (s : Qec_ast.stmt) =
   | MergeBatch (ts,_) -> List.concat_map target ts
   (* its axis names data; its depth, states and rounds decide its timing *)
   | PpmRot r -> target r.raxis @ [r.rexp;r.rmagic;r.rrounds]
+  (* a surgery's products and data blocks name data; its rounds decide its timing *)
+  | Surgery s ->
+      List.concat_map target s.products
+      @ (match s.pfam with Some (_,lo,hi,t) -> lo::hi::target t | None -> [])
+      @ List.concat_map (fun (f,e) -> if f="LogicalAncilla" then [] else [e]) s.blocks
+      @ (match s.bfam with Some (_,lo,hi,f,e) -> lo::hi::(if f="LogicalAncilla" then [] else [e]) | None -> [])
+  | ExtractSurgery (_,r,_,_) -> [r]
+  | SplitSurgery (ts,pfam,_,_) -> List.concat_map target ts @ (match pfam with Some (_,lo,hi,t) -> lo::hi::target t | None -> [])
   | _ -> []
 
 (* The variables inside a power (its base or its exponent) of [e]. A variable a

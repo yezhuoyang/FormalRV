@@ -171,7 +171,27 @@ let () =
       "service magic_state_production 1 ns";""]) in
     let r=Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
       ~arrays:(fun _ _ -> None) ~unknown_tables:[] file in
-    check (Printf.sprintf "a QEC guard after a loop boundary waits for its decode: 210 (got %d)" r.ticks) (r.ticks=210) in
+    check (Printf.sprintf "a QEC guard after a loop boundary waits for its decode: 210 (got %d)" r.ticks) (r.ticks=210);
+    (* The same with a native surgery: its extract is the merge's 10 rounds on both
+       blocks, its split writes its band at no time, and the guard and the later
+       decode wait as for a merge. *)
+    let surgery=seq [
+      Stmt (Surgery {sys="S";wname="W";products=[[data 0;data 1]];blocks=[("LogicData",Gexpr.Lit 0);("LogicData",Gexpr.Lit 1)];
+        pfam=None;bfam=None;sanc=b 0 1;sout=b 0 2;scommuting=true;sdistinct=true});
+      Stmt (ExtractSurgery ("W",Gexpr.Lit 10,b 1 2,b 20 30));
+      Stmt (SplitSurgery ([[data 0;data 1]],None,"W",b 2 4));
+      Stmt (Decode (Gexpr.Lit 10,Some (CRec,b 0 2)));
+      ForRange ("i",Gexpr.Lit 0,Gexpr.Lit 1,Stmt (CondFrame ([SelBits (CRec,b 2 4,0)],[{(data 2) with lkind=Qppm_ast.X}])));
+      Stmt (CondFrame ([SelBits (CRec,b 0 2,0)],[{(data 2) with lkind=Qppm_ast.X}]));
+      Stmt (Extract (Gexpr.Lit 1,Some {eblk={fam="LogicData";blk=Gexpr.Lit 2;log=Gexpr.Lit 0};edst=b 40 42;eblocks=1;
+        eanc=None;eparents=None;ephase=None;erange=None}));
+      Stmt (Decode (Gexpr.Lit 1,Some (CSyn,b 40 42)))] in
+    let r=Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
+      ~arrays:(fun _ _ -> None) ~unknown_tables:[] {file with body=surgery} in
+    check (Printf.sprintf "a native surgery is timed as a merge: 210 (got %d)" r.ticks) (r.ticks=210);
+    refuses "an extract of a surgery that is not open" (fun () ->
+      Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
+        ~arrays:(fun _ _ -> None) ~unknown_tables:[] {file with body=Stmt (ExtractSurgery ("W",Gexpr.Lit 10,b 1 2,b 20 30))}) in
 
   refuses "two records of one unit named alike" (fun () ->
     unit (Longest_path.create `Generate) ~record_id:(fun _ -> Longest_path.Program 0)

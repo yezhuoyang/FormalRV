@@ -1072,7 +1072,38 @@ let qec_extract ?(wide_parity=max_int) ?(globals=[]) ?(event_limit=8_000_000) ?(
           emit (Printf.sprintf "decode:%d" rounds) [] [outcome] [settled];
           previous:=[settled]
         done
-    | CondMerge _ | MergeBatch _ | Surgery _ | ExtractSurgery _ | SplitSurgery _ ->
+    (* Native surgery of a multi-logical code: `surgery` opens it on its
+       products' blocks and the blocks it names (whole blocks), `extract surgery`
+       is its rounds, timed as a merge's extract, and `split` closes it: its
+       readout writes the split's band and takes no time at this layer, as a
+       merge's split does. *)
+    | Surgery s ->
+        let products=Qec_ast.surgery_products ~products:s.products ~pfam:s.pfam in
+        let blocks=Qec_ast.surgery_blocks ~blocks:s.blocks ~bfam:s.bfam in
+        let factors=List.concat products in
+        let block (fam,patch) = {Qec_ast.lfam=fam;patch;logical=Gexpr.Lit 0;lkind=Qppm_ast.Z;bound_depth=0;lsel=None} in
+        merges:={merge_name=s.wname;
+          merge_wires=List.sort_uniq compare (List.map (wire env) factors @ List.map (fun b -> wire env (block b)) blocks);
+          merge_reads=List.concat_map (factor_reads env) products;outcome=band env s.sout;
+          merge_code=merge_code factors} :: !merges
+    | ExtractSurgery (name,rounds,_,syn) ->
+        let rounds=plain env "rounds" rounds and lo,hi=band env syn in
+        (match List.find_opt (fun m -> m.merge_name=name) !merges with
+        | Some m ->
+            let olo,ohi=m.outcome in
+            let out=write_band frame CRec olo ohi m.merge_wires
+            and syn=write_band frame CSyn lo hi m.merge_wires in
+            emit (qec_gate "merge" m.merge_code None rounds) m.merge_wires (m.merge_reads @ reads)
+              ([out;syn] @ band_name CRec olo ohi false @ band_name CSyn lo hi false)
+        | None -> refuse "extract surgery of %s, which is not open" name)
+    | SplitSurgery (_,_,name,b) ->
+        (match List.find_opt (fun m -> m.merge_name=name) !merges with
+        | Some m ->
+            let lo,hi=band env b in
+            emit "split" m.merge_wires reads (write_band frame CRec lo hi m.merge_wires :: band_name CRec lo hi false);
+            merges:=List.filter (fun x -> x.merge_name<>name) !merges
+        | None -> refuse "split of %s, which is not open" name)
+    | CondMerge _ | MergeBatch _ ->
         refuse "unsupported QEC construct in timed macro %s" (List.hd stack)
   and invoke fuel stack reads name values =
     if fuel <= 0 then refuse "recursive QEC macro or excessive call depth";
