@@ -44,8 +44,11 @@
    Generation and checking are separate: the generator records each unit's
    earliest starts under its relative entry; the checker reads them and checks
    every dependency (entry frontier, record marks, the unit's own order) before
-   it composes the finishes. FORMALRV_HRS_PLAN_ONLY=1 stops after planning with
-   the plan's record statistics. *)
+   it composes the finishes. A generator asked to be checked beside ([beside],
+   FORMALRV_HRS_CHECK_BESIDE=1 for `--hrs both`) runs the checker in a second
+   domain over the same plan, which takes each certificate as the generator
+   stores it and checks it the same way. FORMALRV_HRS_PLAN_ONLY=1 stops after
+   planning with the plan's record statistics. *)
 
 let fail s = invalid_arg ("longest path: "^s)
 let imax (a : int) b = if a >= b then a else b
@@ -60,52 +63,25 @@ let imin (a : int) b = if a <= b then a else b
    puts them more than [a] apart, so the values above the highest gap are a run
    of non-empty buckets from bucket 0, each within [a] of the next. Such a run
    holds at most [n] buckets, so buckets past [n] are not kept. The buckets
-   are scratch arrays reused across calls, told apart by a stamp. *)
-let gap_scratch_min = ref [||] and gap_scratch_max = ref [||] and gap_scratch_stamp = ref [||]
-let gap_stamp = ref 0
-let gap_floor ?n (refs : int array) ~lo ~hi a =
-  let n=match n with Some n -> n | None -> Array.length refs in
-  if n < 2 || hi-lo <= a then None
-  else if a <= 0 then Some hi
-  else begin
-    let nb=imin (n+1) ((hi-lo)/a+1) in
-    if Array.length !gap_scratch_stamp < nb then begin
-      let c=imax nb (2*Array.length !gap_scratch_stamp) in
-      gap_scratch_min:=Array.make c 0; gap_scratch_max:=Array.make c 0; gap_scratch_stamp:=Array.make c 0
-    end;
-    let bmin= !gap_scratch_min and bmax= !gap_scratch_max and stamp= !gap_scratch_stamp in
-    incr gap_stamp;
-    let s= !gap_stamp in
-    for i=0 to n-1 do
-      let t=Array.unsafe_get refs i in
-      let b=(hi-t)/a in
-      if b < nb then
-        if stamp.(b) <> s then begin stamp.(b)<-s; bmin.(b)<-t; bmax.(b)<-t end
-        else begin
-          if t < bmin.(b) then bmin.(b)<-t;
-          if t > bmax.(b) then bmax.(b)<-t
-        end
-    done;
-    let k=ref 0 in
-    while !k+1 < nb && stamp.(!k+1) = s && bmin.(!k)-bmax.(!k+1) <= a do incr k done;
-    let m=bmin.(!k) in
-    if m = lo then None else Some (m-a)
-  end
-
-(* [gap_floor] over values given by an iterator ([iter see] calls [see] on each
-   of the [n] values), so that no array of them is built. *)
+   are scratch arrays reused across calls (one set per domain: a check can
+   run beside its generation), told apart by a stamp. The values are given by
+   an iterator ([iter see] calls [see] on each of the [n] values), so that no
+   array of them is built. *)
+type gap_scratch = { mutable bmin : int array; mutable bmax : int array; mutable stamp : int array; mutable s : int }
+let gap_scratch = Domain.DLS.new_key (fun () -> { bmin=[||]; bmax=[||]; stamp=[||]; s=0 })
 let gap_floor_of ~n ~lo ~hi a (iter : (int -> unit) -> unit) =
   if n < 2 || hi-lo <= a then None
   else if a <= 0 then Some hi
   else begin
     let nb=imin (n+1) ((hi-lo)/a+1) in
-    if Array.length !gap_scratch_stamp < nb then begin
-      let c=imax nb (2*Array.length !gap_scratch_stamp) in
-      gap_scratch_min:=Array.make c 0; gap_scratch_max:=Array.make c 0; gap_scratch_stamp:=Array.make c 0
+    let g=Domain.DLS.get gap_scratch in
+    if Array.length g.stamp < nb then begin
+      let c=imax nb (2*Array.length g.stamp) in
+      g.bmin<-Array.make c 0; g.bmax<-Array.make c 0; g.stamp<-Array.make c 0
     end;
-    let bmin= !gap_scratch_min and bmax= !gap_scratch_max and stamp= !gap_scratch_stamp in
-    incr gap_stamp;
-    let s= !gap_stamp in
+    let bmin=g.bmin and bmax=g.bmax and stamp=g.stamp in
+    g.s<-g.s+1;
+    let s=g.s in
     iter (fun t ->
       let b=(hi-t)/a in
       if b < nb then
@@ -120,6 +96,11 @@ let gap_floor_of ~n ~lo ~hi a (iter : (int -> unit) -> unit) =
     if m = lo then None else Some (m-a)
   end
 
+(* [gap_floor_of] over the first [n] values of an array (all by default). *)
+let gap_floor ?n (refs : int array) ~lo ~hi a =
+  let n=match n with Some n -> n | None -> Array.length refs in
+  gap_floor_of ~n ~lo ~hi a (fun see -> for i=0 to n-1 do see refs.(i) done)
+
 (* The same floor by sorting, the rule's definition (kept for the regression cases). *)
 let gap_floor_sorted (refs : int array) a =
   let lo=Array.fold_left imin max_int refs and hi=Array.fold_left imax min_int refs in
@@ -132,11 +113,10 @@ let gap_floor_sorted (refs : int array) a =
   done;
   if !cut < 0 then None else Some (sorted.(!cut)-a)
 
-(* Memo keys are relative frontiers: hash every element (the polymorphic hash
-   reads only the first few, and frontiers often agree there). *)
+(* Events are hashed over every element (the polymorphic hash reads only the
+   first few, and a table write's events often agree there). *)
 let hash_ints h a = Array.fold_left (fun h v -> (h * 1000003) lxor v) h a land max_int
-(* Keys are compared and sorted as machine integers (a unit of a table write's
-   row has thousands of program wires; polymorphic comparison would dominate). *)
+(* Compared as machine integers (polymorphic comparison would dominate). *)
 let ints_equal (x : int array) (y : int array) =
   let n=Array.length x in
   n=Array.length y && (let rec go i = i<0 || (Int.equal x.(i) y.(i) && go (i-1)) in go (n-1))
@@ -158,11 +138,6 @@ module Unit_memo = struct
     Int_tbl.replace m.tbl h ({ form; key; value } :: Option.value ~default:[] (Int_tbl.find_opt m.tbl h));
     m.size <- m.size + 1
 end
-module Ints_key = Hashtbl.Make (struct
-  type t = int array
-  let equal = ints_equal
-  let hash = hash_ints 17
-end)
 
 (* What a record is in the program, as the layer names it. *)
 type record_id =
@@ -269,6 +244,12 @@ let set_ready st w t =
   end;
   st.frontier.(w)<-t
 
+(* A check beside its generation takes each unit's certificate from the
+   generator's table as the generator stores it: [table] is that table, read
+   and written under [lock]; [made] is signalled at each new certificate and
+   when the generation is [over]. *)
+type feed = { lock : Mutex.t; made : Condition.t; table : (string, string) Hashtbl.t; mutable over : bool }
+
 type t = {
   forms : (int, form) Hashtbl.t;
   instances : (int, instance) Hashtbl.t;
@@ -297,12 +278,19 @@ type t = {
   mutable marks_key : bool;
   (* the identity of Program_all once a unit names it, else -1 *)
   mutable program_all : int;
+  (* A generator asked to be checked beside it ([run]); the feed a generator
+     publishes to and its checker reads from; the checker's walk once both are
+     done. *)
+  mutable beside : bool;
+  mutable feed : feed option;
+  mutable beside_check : (t * (int * (int * Z.t) list, exn) result) option;
 }
 
 let create mode = { forms=Hashtbl.create 64; instances=Hashtbl.create 1024; digests=Hashtbl.create 64;
   d_max=0; translations=Hashtbl.create 1024; memo=Unit_memo.create 4096; certificates=Hashtbl.create 4096;
   record_index=Hashtbl.create 4096; record_key=[||]; record_scope=[||]; record_kind=[||]; scopes=Hashtbl.create 16; mode;
-  applied=0; memo_hits=0; shared_hits=0; checked=0; marks_key=false; program_all= -1 }
+  applied=0; memo_hits=0; shared_hits=0; checked=0; marks_key=false; program_all= -1;
+  beside=false; feed=None; beside_check=None }
 
 let intern_key lp key scope kind =
   match Hashtbl.find_opt lp.record_index key with
@@ -586,22 +574,24 @@ let cert_key (f : form) rel = Digest.to_hex (Digest.string (Marshal.to_string (f
 
 let shift_finishes d a = Array.map (fun t -> if t=min_int then min_int else t+d) a
 
-(* Scratch buffers of [apply], grown as needed; a caller uses a prefix. *)
-let sc_ow : int array ref = ref [||] and sc_oa : int array ref = ref [||]
-and sc_gw : int array ref = ref [||] and sc_ga : int array ref = ref [||]
-let scratch r n =
-  if Array.length !r < n then r:=Array.make (imax n (2*Array.length !r)) 0;
-  !r
+(* Scratch buffers of [apply] and of the walk's keys, grown as needed (a
+   caller uses a prefix of buffer [k]); one set per domain, since a check can
+   run beside its generation. *)
+let buffers = Domain.DLS.new_key (fun () -> Array.make 6 [||])
+let buffer k n =
+  let b=Domain.DLS.get buffers in
+  if Array.length b.(k) < n then b.(k)<-Array.make (imax n (2*Array.length b.(k))) 0;
+  b.(k)
 
 (* Apply one instance to the state. *)
-let next_report = ref 30.
+let next_report = Domain.DLS.new_key (fun () -> ref 30.)
 let memo_cap = 250_000
 let apply lp (st : state) iid =
   lp.applied<-lp.applied+1;
-  if lp.applied land 63 = 0 && Sys.time () > !next_report then begin
-    next_report:=Sys.time ()+.30.;
-    Printf.eprintf "longest path: %.0f cpu-s, %d units applied, %d memo hits (%d of shared calls), %d unit memo entries, %d forms, %d instances, %d records, %d certificates, heap %d MB\n%!"
-      (Sys.time ()) lp.applied lp.memo_hits lp.shared_hits (Unit_memo.length lp.memo) (Hashtbl.length lp.forms) (Hashtbl.length lp.instances)
+  if lp.applied land 63 = 0 && Sys.time () > !(Domain.DLS.get next_report) then begin
+    Domain.DLS.get next_report:=Sys.time ()+.30.;
+    Printf.eprintf "%s: %.0f cpu-s, %d units applied, %d memo hits (%d of shared calls), %d unit memo entries, %d forms, %d instances, %d records, %d certificates, heap %d MB\n%!"
+      (if Option.is_some lp.feed && lp.mode=`Check then "check beside" else "longest path") (Sys.time ()) lp.applied lp.memo_hits lp.shared_hits (Unit_memo.length lp.memo) (Hashtbl.length lp.forms) (Hashtbl.length lp.instances)
       (Hashtbl.length lp.record_index) (Hashtbl.length lp.certificates) ((Gc.quick_stat ()).heap_words / 131072)
   end;
   let inst=match Hashtbl.find_opt lp.instances iid with Some i -> i | None -> fail "unknown instance" in
@@ -625,9 +615,15 @@ let apply lp (st : state) iid =
      size go to the major heap, and on OCaml 5 every array store carries a
      barrier, which together dominated the walk. A memo miss, which schedules
      the unit and stores its key, takes exact arrays. *)
-  let ow=scratch sc_ow nn and oa=scratch sc_oa nn and gw=scratch sc_gw ng and ga=scratch sc_ga ng in
+  let ow=buffer 0 nn and oa=buffer 1 nn and gw=buffer 2 ng and ga=buffer 3 ng in
+  (* [amark_of] with Program_all's access mark read once for the unit *)
+  let pa=if lp.program_all < 0 then min_int else own_amark lp st lp.program_all in
   let read ws xs i id = match lp.record_kind.(id) with
-    | 0 -> if live lp st id then (ws.(i)<-st.wmark.(id); xs.(i)<-amark_of lp st id) else (ws.(i)<-0; xs.(i)<-0)
+    | 0 -> if live lp st id then begin
+          ws.(i)<-st.wmark.(id);
+          let x=st.amark.(id) in
+          xs.(i)<-(if pa=min_int then x else match lp.record_key.(id) with K_program _ -> imax x pa | _ -> x)
+        end else (ws.(i)<-0; xs.(i)<-0)
     | 1 -> let key,lo,hi=range_of lp id in let w,_=range_max (range_map st key) lo hi in ws.(i)<-w; xs.(i)<-w
     | 3 -> let key,lo,hi=range_of lp id in let w,x=range_max (range_map st key) lo hi in ws.(i)<-w; xs.(i)<-x
     | _ -> ws.(i)<-0; xs.(i)<-0 in
@@ -719,12 +715,25 @@ let apply lp (st : state) iid =
       done;
       !ok
     end in
-  (* The unit's finishes, [d] after the stored ones. *)
+  (* The unit's finishes, [d] after the stored ones; [record_finish] with the
+     writes of Program_all (one per program record written) raised once, to
+     their latest. *)
   let finish d (exit,wf,af,rw,ra,latest,life) =
     let up t = if t=min_int then min_int else t+d in
     if life > 0 then add_counts st [local_wire_key,life];
     for k=0 to nw-1 do set_ready st wires.(k) (exit.(k)+d) done;
-    for i=0 to nn-1 do if af.(i)<>min_int then record_finish lp st records.(i) (up wf.(i)) (af.(i)+d) done;
+    let pw=ref min_int in
+    for i=0 to nn-1 do
+      let x=af.(i) in
+      if x<>min_int then begin
+        let id=records.(i) and w=up wf.(i) in
+        if lp.record_kind.(id)=k_marks then begin
+          raise_marks lp st id w (x+d);
+          if lp.program_all >= 0 && w > !pw then (match lp.record_key.(id) with K_program _ -> pw:=w | _ -> ())
+        end else record_finish lp st id w (x+d)
+      end
+    done;
+    if !pw<>min_int then raise_marks lp st lp.program_all !pw 0;
     for s=0 to ng-1 do if ra.(s)<>min_int then record_finish lp st runs.(s) (up rw.(s)) (ra.(s)+d) done;
     st.makespan<-imax st.makespan (latest+d) in
   let shift d (exit,wf,af,rw,ra,latest,life) =
@@ -758,11 +767,30 @@ let apply lp (st : state) iid =
       let offset=if translatable then base else 0 in
       let given=match lp.mode with
         | `Generate -> None
-        | `Check -> (match Hashtbl.find_opt lp.certificates k with
+        | `Check ->
+            (* beside a generation: the generator's certificate, waited for
+               until it is stored or the generation is over; kept as taken *)
+            let fed f =
+              let g=Mutex.protect f.lock (fun () ->
+                let rec wait () = match Hashtbl.find_opt f.table k with
+                  | Some g -> Some g
+                  | None -> if f.over then None else (Condition.wait f.made f.lock; wait ()) in
+                wait ()) in
+              Option.iter (Hashtbl.replace lp.certificates k) g; g in
+            let g=match Hashtbl.find_opt lp.certificates k,lp.feed with
+              | Some g,_ -> Some g
+              | None,Some f -> fed f
+              | None,None -> None in
+            (match g with
             | Some g -> lp.checked<-lp.checked+1; Some (Array.map (fun t -> t+offset) (Runtime_store.decode g))
             | None -> fail ("no certificate for a unit of "^f.label^" (stale certificate or edited stage, inputs or services)")) in
       let starts,exit,wfin,afin,latest,life=schedule ~local f ~entry ~seed_w ~seed_a ~given in
-      if lp.mode=`Generate then Hashtbl.replace lp.certificates k (Runtime_store.encode (Array.map (fun t -> t-offset) starts));
+      if lp.mode=`Generate then begin
+        let c=Runtime_store.encode (Array.map (fun t -> t-offset) starts) in
+        match lp.feed with
+        | Some f -> Mutex.protect f.lock (fun () -> Hashtbl.replace lp.certificates k c; Condition.broadcast f.made)
+        | None -> Hashtbl.replace lp.certificates k c
+      end;
       let over fin cs = Array.fold_left (fun m c -> imax m fin.(c)) min_int cs in
       let r=(exit,Array.map (fun c -> wfin.(c)) f.named,Array.map (fun c -> afin.(c)) f.named,
         Array.map (over wfin) f.runs,Array.map (over afin) f.runs,latest,life) in
@@ -919,26 +947,17 @@ let body_scopes lp inst_scopes (p:Layer_walk.execution_plan) =
   if List.length l > 1 then fail "a call's body touches the frames of two gadgets";
   l
 
-(* Run a plan on the state. A shared call's result is reused for every entry
-   with the same relative frontier on its wires and records; a repeated body
-   skips whole cycles once its relative frontier recurs. *)
-let run lp (plan:Layer_walk.execution_plan) =
-  Printf.eprintf "longest path: plan ready after %.0f cpu-s: %d forms, %d instances, %d records\n%!"
-    (Sys.time ()) (Hashtbl.length lp.forms) (Hashtbl.length lp.instances) (Hashtbl.length lp.record_index);
-  if Sys.getenv_opt "FORMALRV_HRS_PLAN_ONLY" = Some "1" then begin
-    let slots=Hashtbl.fold (fun _ (i:instance) a -> a+(Hashtbl.find lp.forms i.form).nrecords) lp.instances 0 in
-    let named=Hashtbl.fold (fun _ (i:instance) a -> a+Array.length i.records+Array.length i.runs) lp.instances 0 in
-    let kinds=Array.make 4 0 in
-    Hashtbl.iter (fun k _ -> let j=match k with K_program _ -> 0 | K_wire _ -> 1 | K_frame _ | K_run _ -> 2 | _ -> 3 in
-      kinds.(j)<-kinds.(j)+1) lp.record_index;
-    Printf.eprintf "PLAN STATS: %d records in instances, %d identities named in them; identities: %d program, %d wire frames, %d frame records and runs, %d bands; heap %d MB\n%!"
-      slots named kinds.(0) kinds.(1) kinds.(2) kinds.(3) ((Gc.quick_stat ()).heap_words / 131072);
-    exit 0
-  end;
-  let unwritten,bands=drop_inert lp in
-  Printf.eprintf "longest path: dropped %d records no unit writes and %d bands that order nothing\n%!" unwritten bands;
-  compact lp;
-  Hashtbl.iter (fun id _ -> lp.d_max<-imax lp.d_max (alone lp id)) lp.forms;
+(* A checker over the same forms and instances (the same plan), with its own
+   memo and no certificates until they are loaded. *)
+let checker_of lp = { lp with mode=`Check; memo=Unit_memo.create 4096; certificates=Hashtbl.create 4096;
+  translations=Hashtbl.copy lp.translations; record_index=Hashtbl.copy lp.record_index;
+  applied=0; memo_hits=0; shared_hits=0; checked=0; beside=false; feed=None; beside_check=None }
+
+(* Walk a prepared plan from the empty state: its longest path and the
+   service counts. A shared call's result is reused for every entry with the
+   same relative frontier on its wires and records; a repeated body skips
+   whole cycles once its relative frontier recurs. *)
+let walk lp (plan:Layer_walk.execution_plan) =
   let st={frontier=Array.make 4096 0;wmark=Array.make 4096 0;amark=Array.make 4096 0;epoch_of=Array.make 4096 0;
     epochs=Array.make 16 0;ranges=Hashtbl.create 64;makespan=0;counts=Hashtbl.create 16} in
   let shared=Hashtbl.create 256 and nodes=Node_key.create 256 in
@@ -970,38 +989,83 @@ let run lp (plan:Layer_walk.execution_plan) =
   let shared_memo=Hashtbl.create 256 and shared_visits=Hashtbl.create 4096 in
   let memo_of id = match Hashtbl.find_opt shared_memo id with
     | Some t -> t
-    | None -> let t=Ints_key.create 8 in Hashtbl.add shared_memo id t; t in
+    | None -> let t=Unit_memo.create 8 in Hashtbl.add shared_memo id t; t in
   (* Before keying a loop body or shared call: a wire lagging the body's latest
      wire by more than [lag] is raised to that distance, and every mark of its
      records to D_max below the smallest wire. Raising ready ticks and marks
      only delays (the result stays a valid certificate); it makes the relative
      frontier periodic for bodies whose wires advance at different rates. *)
   let lag=4*lp.d_max+1 in
+  (* The key: the wires relative to the base, then (record, write mark, access
+     mark) for each record marked above the floor. It is computed in buffers
+     4 and 5 (the records' marks) and compared in place; [key] builds it, for
+     a table that stores it. Returns the base, the key's hash, its equality
+     with a stored key, and [key]; the last two read the current state and
+     buffers, so they are used before the walk goes on. *)
   let key_of wires recs =
-    let top=Array.fold_left (fun m w -> imax m (ready st w)) min_int wires in
+    let nw=Array.length wires and nr=Array.length recs in
+    let top=ref min_int in
+    for i=0 to nw-1 do top:=imax !top (ready st wires.(i)) done;
     (* `walk marks`: the latest mark of the body's records counts as its latest tick *)
-    let top=if not lp.marks_key || top=min_int then top else
-      Array.fold_left (fun m id -> let w,x=marks_of lp st id in imax m (imax w x)) top recs in
+    if lp.marks_key && !top > min_int then
+      for i=0 to nr-1 do let w,x=marks_of lp st recs.(i) in top:=imax !top (imax w x) done;
+    let top= !top in
     if top > min_int then
-      Array.iter (fun w -> if ready st w < top-lag then set_ready st w (top-lag)) wires;
-    let base=Array.fold_left (fun m w -> imin m (ready st w)) max_int wires in
-    let base=if base<>max_int then base else
-      Array.fold_left (fun m id -> imax m (snd (marks_of lp st id))) 0 recs in
+      for i=0 to nw-1 do let w=wires.(i) in if ready st w < top-lag then set_ready st w (top-lag) done;
+    let base=ref max_int in
+    for i=0 to nw-1 do base:=imin !base (ready st wires.(i)) done;
+    let base=if !base<>max_int then !base else begin
+        let b=ref 0 in
+        for i=0 to nr-1 do b:=imax !b (snd (marks_of lp st recs.(i))) done;
+        !b
+      end in
     let floor=base-lp.d_max-1 in
-    Array.iter (fun id -> match lp.record_kind.(id) with
+    for i=0 to nr-1 do
+      let id=recs.(i) in
+      match lp.record_kind.(id) with
       | 0 -> raise_marks lp st id floor floor
       | 1 | 3 -> range_raise lp st id floor floor
-      | _ -> ()) recs;
-    (* (record, write mark, access mark) for each record marked above the floor *)
-    let marks=Array.map (marks_of lp st) recs in
-    let marked=Array.fold_left (fun n (_,x) -> if x > floor then n+1 else n) 0 marks in
-    let k=Array.length wires in
-    let key=Array.make (k+3*marked) 0 in
-    Array.iteri (fun i w -> key.(i)<-ready st w-base) wires;
-    let j=ref k in
-    Array.iteri (fun i (w,x) -> if x > floor then begin
-      key.(!j)<-i; key.(!j+1)<-w-base; key.(!j+2)<-x-base; j:= !j+3 end) marks;
-    base,key in
+      | _ -> ()
+    done;
+    let mw=buffer 4 nr and mx=buffer 5 nr in
+    let marked=ref 0 in
+    for i=0 to nr-1 do
+      let id=recs.(i) in
+      (if lp.record_kind.(id)=k_marks then (mw.(i)<-wmark_of lp st id; mx.(i)<-amark_of lp st id)
+       else let w,x=marks_of lp st id in mw.(i)<-w; mx.(i)<-x);
+      if mx.(i) > floor then incr marked
+    done;
+    let klen=nw+3 * !marked in
+    let hash=
+      let h=ref 17 in
+      let mix v = h:=(!h * 1000003) lxor v in
+      for i=0 to nw-1 do mix (ready st wires.(i)-base) done;
+      for i=0 to nr-1 do if mx.(i) > floor then begin mix i; mix (mw.(i)-base); mix (mx.(i)-base) end done;
+      !h land max_int in
+    let equal (k : int array) =
+      Array.length k = klen && begin
+        let ok=ref true and i=ref 0 in
+        while !ok && !i < nw do (if k.(!i) <> ready st wires.(!i)-base then ok:=false); incr i done;
+        let j=ref nw and r=ref 0 in
+        while !ok && !r < nr do
+          let x=mx.(!r) in
+          if x > floor then begin
+            let jj= !j in
+            if k.(jj) <> !r || k.(jj+1) <> mw.(!r)-base || k.(jj+2) <> x-base then ok:=false;
+            j:=jj+3
+          end;
+          incr r
+        done;
+        !ok
+      end in
+    let key () =
+      let k=Array.make klen 0 in
+      for i=0 to nw-1 do k.(i)<-ready st wires.(i)-base done;
+      let j=ref nw in
+      for i=0 to nr-1 do if mx.(i) > floor then begin
+        let jj= !j in k.(jj)<-i; k.(jj+1)<-mw.(i)-base; k.(jj+2)<-mx.(i)-base; j:=jj+3 end done;
+      k in
+    base,hash,equal,key in
   (* Every mark of the records a body touches moves by [d], each range once. *)
   let shift_marks recs d =
     let ranges=Hashtbl.create 8 in
@@ -1032,12 +1096,14 @@ let run lp (plan:Layer_walk.execution_plan) =
         Hashtbl.add shared_visits id (); call id b
     | Plan_shared (id,b) ->
         let wires,recs=contents p in
-        let base,key=key_of wires recs in
+        let base,h,equal,key=key_of wires recs in
         if base < lp.d_max then call id b else
         let memo=memo_of id in
-        (match Ints_key.find_opt memo key with
+        (match Unit_memo.find memo h 0 equal with
         | Some r -> lp.memo_hits<-lp.memo_hits+1; lp.shared_hits<-lp.shared_hits+1; restore base wires recs r
         | None ->
+            (* the key of the entry, built before the call moves the frontier *)
+            let key=key () in
             let before_make=st.makespan and before_counts=snapshot st in
             st.makespan<-0;
             call id b;
@@ -1045,21 +1111,21 @@ let run lp (plan:Layer_walk.execution_plan) =
             let rel_w=Array.map (fun id -> st.wmark.(id)-base) recs and rel_a=Array.map (fun id -> st.amark.(id)-base) recs in
             let r=(exit,rel_w,rel_a,st.makespan-base,counts_since st before_counts) in
             st.makespan<-imax st.makespan before_make;
-            if Ints_key.length memo >= shared_cap then Ints_key.reset memo;
-            Ints_key.add memo key r;
+            if Unit_memo.length memo >= shared_cap then Unit_memo.reset memo;
+            Unit_memo.add memo h 0 key r;
             shared_size:= !shared_size + Array.length key + Array.length exit + 2*Array.length recs;
             if !shared_size > shared_budget then begin Hashtbl.reset shared_memo; shared_size:=0 end)
     | Plan_repeat (n,b) ->
         let wires,recs=contents b in
-        let seen=Ints_key.create 16 in
+        let seen=Unit_memo.create 16 in
         (* Finishes inside the loop are tracked apart, so a skipped cycle
            shifts only them. *)
         let outer=st.makespan in
         st.makespan<-0;
         let i=ref Z.zero in
         while Z.lt !i n do
-          let base,key=key_of wires recs in
-          (match (if base >= lp.d_max then Ints_key.find_opt seen key else None) with
+          let base,h,equal,key=key_of wires recs in
+          (match (if base >= lp.d_max then Unit_memo.find seen h 0 equal else None) with
           | Some (j,old_base,old_counts) ->
               let period=Z.sub !i j in
               let cycles=Z.div (Z.sub n !i) period in
@@ -1072,12 +1138,12 @@ let run lp (plan:Layer_walk.execution_plan) =
                 st.makespan<-st.makespan+shift;
                 add_zcounts st ~times:cycles (counts_since st old_counts);
                 i:=Z.add !i (Z.mul cycles period);
-                Ints_key.reset seen
+                Unit_memo.reset seen
               end;
               if Z.lt !i n then (go b; i:=Z.succ !i)
           | None ->
-              if Ints_key.length seen >= seen_cap then Ints_key.reset seen;
-              if base >= lp.d_max then Ints_key.replace seen key (!i,base,snapshot st);
+              if Unit_memo.length seen >= seen_cap then Unit_memo.reset seen;
+              if base >= lp.d_max then Unit_memo.add seen h 0 (key ()) (!i,base,snapshot st);
               go b; i:=Z.succ !i)
         done;
         st.makespan<-imax outer st.makespan
@@ -1087,6 +1153,50 @@ let run lp (plan:Layer_walk.execution_plan) =
   go plan;
   let final=Array.fold_left imax st.makespan st.frontier in
   Array.fold_left imax final st.amark,snapshot st
+
+(* Run a plan: drop the records that order nothing, then walk it; a generator
+   asked to be checked beside ([beside]) is checked as it walks. *)
+let run lp (plan:Layer_walk.execution_plan) =
+  Printf.eprintf "longest path: plan ready after %.0f cpu-s: %d forms, %d instances, %d records\n%!"
+    (Sys.time ()) (Hashtbl.length lp.forms) (Hashtbl.length lp.instances) (Hashtbl.length lp.record_index);
+  if Sys.getenv_opt "FORMALRV_HRS_PLAN_ONLY" = Some "1" then begin
+    let slots=Hashtbl.fold (fun _ (i:instance) a -> a+(Hashtbl.find lp.forms i.form).nrecords) lp.instances 0 in
+    let named=Hashtbl.fold (fun _ (i:instance) a -> a+Array.length i.records+Array.length i.runs) lp.instances 0 in
+    let kinds=Array.make 4 0 in
+    Hashtbl.iter (fun k _ -> let j=match k with K_program _ -> 0 | K_wire _ -> 1 | K_frame _ | K_run _ -> 2 | _ -> 3 in
+      kinds.(j)<-kinds.(j)+1) lp.record_index;
+    Printf.eprintf "PLAN STATS: %d records in instances, %d identities named in them; identities: %d program, %d wire frames, %d frame records and runs, %d bands; heap %d MB\n%!"
+      slots named kinds.(0) kinds.(1) kinds.(2) kinds.(3) ((Gc.quick_stat ()).heap_words / 131072);
+    exit 0
+  end;
+  let unwritten,bands=drop_inert lp in
+  Printf.eprintf "longest path: dropped %d records no unit writes and %d bands that order nothing\n%!" unwritten bands;
+  compact lp;
+  Hashtbl.iter (fun id _ -> lp.d_max<-imax lp.d_max (alone lp id)) lp.forms;
+  if not (lp.beside && lp.mode=`Generate) then walk lp plan else begin
+    (* The check beside the generation: a second domain walks the same plan
+       with a checker that takes each unit's certificate from the generator
+       as it is stored (waiting for it when the checker is ahead) and checks
+       it as a stored one is checked. The checker has its own copies of the
+       tables a walk writes (translations and the record identities they
+       intern); the forms and the plan are only read. The generation goes on
+       whether or not the check fails; [beside_check] holds the check's
+       outcome for the caller, who compares the certificates it took with
+       the stored ones. *)
+    let feed={lock=Mutex.create ();made=Condition.create ();table=lp.certificates;over=false} in
+    let checker={(checker_of lp) with instances=Hashtbl.copy lp.instances;scopes=Hashtbl.copy lp.scopes;
+      record_key=Array.copy lp.record_key;record_scope=Array.copy lp.record_scope;record_kind=Array.copy lp.record_kind;
+      feed=Some feed} in
+    lp.feed<-Some feed;
+    let d=Domain.spawn (fun () -> walk checker plan) in
+    let generated=try Ok (walk lp plan) with e -> Error e in
+    Mutex.protect feed.lock (fun () -> feed.over<-true; Condition.broadcast feed.made);
+    let checked=try Ok (Domain.join d) with e -> Error e in
+    lp.feed<-None;
+    checker.feed<-None;
+    lp.beside_check<-Some (checker,checked);
+    match generated with Ok r -> r | Error e -> raise e
+  end
 
 let save lp path = Runtime_store.save lp.certificates path
 
@@ -1111,11 +1221,6 @@ let restore lp s =
   lp.record_key<-s.s_record_key; lp.record_scope<-s.s_record_scope; lp.record_kind<-s.s_record_kind;
   lp.program_all<-Option.value ~default:(-1) (Hashtbl.find_opt lp.record_index K_program_all)
 
-(* A checker over the same forms and instances (the same plan), with its own
-   memo and no certificates until they are loaded. *)
-let checker_of lp = { lp with mode=`Check; memo=Unit_memo.create 4096; certificates=Hashtbl.create 4096;
-  translations=Hashtbl.copy lp.translations; record_index=Hashtbl.copy lp.record_index;
-  applied=0; memo_hits=0; shared_hits=0; checked=0 }
 
 let load lp path =
   Hashtbl.iter (fun k v -> Hashtbl.replace lp.certificates k v) (Runtime_store.load path)

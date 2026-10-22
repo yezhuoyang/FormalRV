@@ -107,7 +107,11 @@ export_hierarchy.exe --hrs pin   <Runtime/stem.layer.runtime> . <the same report
 ```
 
 - **`both`** plans the stage once, generates the certificate, checks it with a fresh checker, and writes
-  one report: the check, with the generation's figures under `generation`.
+  one report: the check, with the generation's figures under `generation`. With
+  `FORMALRV_HRS_CHECK_BESIDE=1` the checker walks in a second domain beside the generation, taking each
+  unit's certificate as the generator stores it; after the generation the driver compares every
+  certificate the check took with the stored file. One walk's time instead of two, one more core, and
+  the report's engine says `check_beside_generation`.
 - **`pin`** writes the checked runtime as the stage's bound and settles the report.
 - **`settle`** compares a bound written by hand, without a walk.
 - **`generate` and `check`** run the two halves apart. `check` reuses the plan cached beside the
@@ -233,7 +237,9 @@ names the unit:
   definition in `runtime_cases`), and a memo hit builds no array: the frontier, the raised marks and
   the key are computed where used and compared in place, since fresh arrays of that size go to the
   major heap and every array store on OCaml 5 carries a barrier. Jacinto2026's one-window QEC point:
-  the same longest path, its walk 139 s against 433 s.
+  the same longest path, its walk 139 s against 433 s. The keys of loop bodies and shared calls are
+  computed and compared the same way (a PPM walk spent most of its time collecting the key arrays and
+  mark pairs it built for every call).
 - Fixed on 2026-10-21: the QEC planner now keys a `ppmrot` by its axis, T count and rounds (a
   `ppmrot` alone in a run, as in a readout, left its block base unbound), and the QEC extractor binds
   the program's parameters a unit gadget's body names (Jacinto2026's `jcUnlookup` reads `bits`).

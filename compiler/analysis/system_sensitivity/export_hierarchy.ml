@@ -147,6 +147,9 @@ let hrs mode spec_path root report_path cert_path =
     | "check" -> let lp=Longest_path.create `Check in Longest_path.load lp cert_path; lp
     | m -> refuse ("unknown --hrs mode "^m) in
   lp.marks_key <- List.mem "marks" spec.walk;
+  (* FORMALRV_HRS_CHECK_BESIDE=1: `both` checks in a second domain beside the
+     generation (Longest_path.run), one walk's time instead of two. *)
+  lp.beside <- mode="both" && Sys.getenv_opt "FORMALRV_HRS_CHECK_BESIDE" = Some "1";
   let started=Sys.time () in
   let program_text,program_md5=match spec.layer with
     | Runtime_spec.Prog -> let t=Progc.load_prog (Filename.concat root spec.program) in t,lf_md5 t
@@ -267,20 +270,32 @@ let hrs mode spec_path root report_path cert_path =
   match mode with
   | "both" ->
       (* Plan once: generate, store the certificate, then check the stored
-         certificate over the same plan with a fresh checker. *)
+         certificate over the same plan with a fresh checker; or, beside the
+         generation, compare every certificate the check took with the
+         stored one. *)
       Longest_path.save lp cert_path;
       let generated_runtime=Q.mul services.tick_ns (Q.of_int r.ticks) in
       Printf.eprintf "generate %s %s: %s ns (%.6f h)\n%!" paper layer_name (Q.to_string generated_runtime)
         (Q.to_float generated_runtime /. 3.6e12);
-      let checker=Longest_path.checker_of lp in
-      Longest_path.load checker cert_path;
       let t0=Sys.time () in
-      let ticks,counts=Longest_path.run checker r.plan in
+      let checker,(ticks,counts),walk=match lp.beside_check with
+        | Some (checker,outcome) ->
+            let checked=match outcome with Ok c -> c | Error e -> raise e in
+            let stored=Runtime_store.load cert_path in
+            Hashtbl.iter (fun k v -> if Hashtbl.find_opt stored k <> Some v then
+              refuse "the check beside the generation took a certificate other than the stored one") checker.certificates;
+            Longest_path.load checker cert_path;
+            checker,checked,["check_beside_generation",`Bool true]
+        | None ->
+            let checker=Longest_path.checker_of lp in
+            Longest_path.load checker cert_path;
+            let checked=Longest_path.run checker r.plan in
+            checker,checked,["walk_cpu_seconds",`Float (Sys.time ()-.t0)] in
       if ticks<>r.ticks then refuse (Printf.sprintf "the checked certificate takes %d ticks, the generated %d" ticks r.ticks);
       let _,local_ticks=Longest_path.split_local counts in
       if not (Z.equal local_ticks r.local_ticks) then refuse "the checked certificate gives other local-wire lifetimes";
       report ~mode:"check" ~path:report_path ~ticks ~local_ticks ~lp:checker
-        ~engine:(Layer_runtime.summary checker ["walk_cpu_seconds",`Float (Sys.time ()-.t0)]) ~seconds:(Sys.time ()-.started)
+        ~engine:(Layer_runtime.summary checker walk) ~seconds:(Sys.time ()-.started)
         ~extra:["generation",`Assoc["cpu_seconds",`Float seconds;"certificate_md5",text (file_md5 cert_path);
           "runtime",Gap_attribution.quantity generated_runtime;"engine",r.json]] ()
   | _ ->

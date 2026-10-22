@@ -248,6 +248,12 @@ let () =
   let s=unit lp [ev "g" [|0|]] [3] in
   let shared=Layer_walk.Plan_shared (1,seq [charge s;charge s]) in
   check "a shared plan reused from each entry: 12" (path lp (seq [shared;shared])=12);
+  let lp=Longest_path.create `Generate in
+  let s=unit lp [ev "g" [|0|]] [3] in
+  let shared=Layer_walk.Plan_shared (1,seq [charge s;charge s]) in
+  let t=path lp (seq [shared;shared;shared]) in
+  check (Printf.sprintf "a shared plan's third entry, at the second's relative frontier, is a memo hit: 18 (got %d, %d hits)"
+    t lp.shared_hits) (t=18 && lp.shared_hits=1);
 
   (* Certificates: checked, content-addressed, stored compactly. *)
   let v=[|0;1;127;128;-5;1 lsl 40;max_int/2|] in
@@ -272,6 +278,24 @@ let () =
   List.iter (fun (k,v) -> Hashtbl.replace bad.certificates k v) forged;
   refuses "a premature consumer is refused" (fun () -> path bad plan);
   Sys.remove file;
+  (* Checked beside the generation: the same path, and every certificate the
+     checker took is one the generator stored. *)
+  let build () =
+    let lp=Longest_path.create `Generate in
+    let u=unit lp [ev ~writes:[|1|] "m" [|0|];ev ~reads:[|1|] "guard" [|1|]] [4;1] in
+    let v=unit lp [ev "g" [|0|];ev "h" [|1|]] [3;2] in
+    let shared=Layer_walk.Plan_shared (7,seq [charge u;charge v]) in
+    lp,seq [charge u;Layer_walk.Plan_repeat (Z.of_int 1000,charge v);shared;shared] in
+  let plain,plan=build () in
+  let expected=path plain plan in
+  let lp,plan=build () in
+  lp.beside<-true;
+  let t=path lp plan in
+  check (Printf.sprintf "checked beside the generation: %d as generated alone (%d)" t expected)
+    (t=expected && match lp.beside_check with
+      | Some (c,Ok (t',_)) -> t'=t && c.checked > 0 &&
+          Hashtbl.fold (fun k v ok -> ok && Hashtbl.find_opt lp.certificates k = Some v) c.certificates true
+      | _ -> false);
 
   (* Unresolved inputs never become free work. *)
   let file=Prog.parse_file "map id()(i) = i\n\nprogram p[q: 2]:\n  g(0) @ id()\n" in
