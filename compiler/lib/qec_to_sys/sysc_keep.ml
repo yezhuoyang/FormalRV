@@ -40,8 +40,9 @@ let ck_memo : (idx, string) Hashtbl.t = Hashtbl.create 4096
    (physical identity, a memo of this call), and a node none of whose children changed is returned
    as it is, so the result is the input itself wherever `merge` never applies (a tree walk took
    GE2021's P6 from 6 minutes to hours).  `merge a' b'` is asked at every subtraction `a - b`, with
-   its children already rebuilt, and may give the one subtraction that the nest `a' - b'` is. *)
-let rebuild_subs (merge : idx -> idx -> idx option) (e : idx) : idx =
+   its children already rebuilt, and may give the one subtraction that the nest `a' - b'` is;
+   `div a' b'` likewise at every division `a / b`. *)
+let rebuild_subs ?(div = fun _ _ -> None) (merge : idx -> idx -> idx option) (e : idx) : idx =
   let memo = Sysc_ir.PhysNode.create 64 in
   let rec go (e : idx) : idx = match Sysc_ir.PhysNode.find_opt memo e with
     | Some r -> r
@@ -56,7 +57,11 @@ let rebuild_subs (merge : idx -> idx -> idx option) (e : idx) : idx =
           | Add (a, b) -> two (fun a b -> Add (a, b)) a b
           | Mul (a, b) -> two (fun a b -> Mul (a, b)) a b
           | Pow (a, b) -> two (fun a b -> Pow (a, b)) a b
-          | Div (a, b) -> two (fun a b -> Div (a, b)) a b
+          | Div (a, b) ->
+              let a' = go a and b' = go b in
+              (match div a' b' with
+               | Some m -> m
+               | None -> if a' == a && b' == b then e else Div (a', b'))
           | Mod (a, b) -> two (fun a b -> Mod (a, b)) a b
           | Arr (n, a) -> let a' = go a in if a' == a then e else Arr (n, a')
           | TableMax (n, a) -> let a' = go a in if a' == a then e else TableMax (n, a')
@@ -70,11 +75,18 @@ let rebuild_subs (merge : idx -> idx -> idx option) (e : idx) : idx =
           | Lit _ | Var _ -> e in
         Sysc_ir.PhysNode.replace memo e r; r in
   go e
+(* `(c*x)/d` is `(c/d)*x` when d divides c (floor division of a multiple is exact): one value, two
+   spellings (P6 folds Pinnacle's `2^(2*w3 - 2*w3/2)` to `2^w3`, the ASC keeps `2*w3/2`, and K6
+   counted a |Y+> request of `pnVentApply` as dropped), so they get one key *)
+let exact_div (a : idx) (b : idx) : idx option = match a, b with
+  | (Mul (Lit c, x) | Mul (x, Lit c)), Lit d when d > 0 && c >= 0 && c mod d = 0 ->
+      Some (if c / d = 1 then x else Mul (Lit (c / d), x))
+  | _ -> None
 (* `(x - a) - b` is `x - (a + b)` for literals a, b under truncated subtraction, and `fold` keeps
    the nest: one value, two spellings (P5 wrote a fresh |Y+> block of Gidney2025's `gidneyCompare`
    at `287025*((n - 1) - 1)`, the listing prints `287025*(n - 2)`), so they get one key *)
 let merge_monus : idx -> idx =
-  rebuild_subs (fun a b -> match a, b with
+  rebuild_subs ~div:exact_div (fun a b -> match a, b with
     | Sub (x, Lit c), Lit b when c >= 0 && b >= 0 -> Some (Sub (x, Lit (Gexpr.checked_add c b)))
     | _ -> None)
 (* The same identity for any subexpressions: `(x - c) - b` is `x - (c + b)` at every valuation,

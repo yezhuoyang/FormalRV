@@ -5,7 +5,9 @@
    `287025*((n - 1) - 1)`, the listing prints `287025*(n - 2)`; in GE2021's inverse QFT read cut by
    `distance-loops` the allocated program holds `(q - (q - z)) - 1`, the listing `q - (1 + (q - z))`).
    Controls: different literals keep different keys, `(n - 1) + 1`, which is 1 at n = 0, is not
-   keyed as `n`, and `x - (a - b)` is not keyed as `(x - a) + b`. *)
+   keyed as `n`, and `x - (a - b)` is not keyed as `(x - a) + b`.
+   K6 also keys `(c*x)/d` as `(c/d)*x` when d divides c (P6 folds Pinnacle's `2^(2*w3 - 2*w3/2)` to
+   `2^w3`, the allocated program keeps `2*w3/2`); `(3*n)/2` and `(2*n + 1)/2` keep their keys. *)
 open Formalrv_compile
 open Gexpr
 
@@ -34,6 +36,18 @@ let () =
   check "n - (a - b) is not (n - a) + b" (nest_key (Sub (n, Sub (a, b))) <> nest_key (Add (Sub (n, a), b)));
   check "the literal nests have the same key in both readings"
     (nest_key (Sub (Sub (n, Lit 1), Lit 1)) = key (Sub (n, Lit 2)));
+  (* exact division of a multiple *)
+  let w3 = Var "w3" in
+  let two_w3 = Mul (Lit 2, w3) in
+  check "(2*w3)/2 is w3" (key (Div (two_w3, Lit 2)) = key w3);
+  check "2^(2*w3 - 2*w3/2) is 2^w3" (key (Pow (Lit 2, Sub (two_w3, Div (two_w3, Lit 2)))) = key (Pow (Lit 2, w3)));
+  check "Pinnacle's |Y+> operand, as the allocated program and the listing write it"
+    (key (Add (Add (Lit 30122, Mul (Mul (Lit 49247, Pow (Lit 2, Sub (two_w3, Div (two_w3, Lit 2)))), Var "q8")),
+                Add (Mul (Lit 49247, Var "q9"), Var "rv_anc")))
+     = key (Add (Add (Add (Mul (Lit 49247, Mul (Var "q8", Pow (Lit 2, w3))), Mul (Lit 49247, Var "q9")), Var "rv_anc"), Lit 30122)));
+  check "(6*n)/3 is 2*n" (key (Div (Mul (n, Lit 6), Lit 3)) = key (Mul (Lit 2, n)));
+  check "(3*n)/2 is not n" (key (Div (Mul (Lit 3, n), Lit 2)) <> key n);
+  check "(2*n + 1)/2 is not n" (key (Div (Add (two_w3, Lit 1), Lit 2)) <> key w3);
   (* the nest step keeps the value: random expressions over literals, three variables, sums,
      differences, products, quotients and remainders (by a nonzero divisor), each rebuilt and
      evaluated at random naturals; and two random expressions with one nest key have one value *)
@@ -54,6 +68,10 @@ let () =
   let exprs = List.init 400 (fun _ -> gen 5) in
   check "merge_monus_nest keeps the value of 400 random expressions"
     (List.for_all (fun e -> same_value e (Sysc_keep.merge_monus_nest e)) exprs);
+  let multiples = List.concat_map (fun d -> List.concat_map (fun k ->
+      List.init 6 (fun _ -> let x = gen 4 in Div (Mul (Lit (k*d), x), Lit d))) (List.init 5 Fun.id)) [ 1; 2; 3; 4; 7 ] in
+  check "merge_monus keeps the value of 150 exact divisions of multiples"
+    (List.for_all (fun e -> same_value e (Sysc_keep.merge_monus e)) multiples);
   let keyed = List.map (fun e -> (nest_key e, e)) exprs in
   check "equal nest keys have equal values"
     (List.for_all (fun (k, e) -> List.for_all (fun (k', e') -> k <> k' || same_value e e') keyed) keyed);
@@ -86,4 +104,4 @@ let () =
   check "a graph without a symbolic nest is returned as it is" (same2 == x60);
   check "the symbolic nest above it is one subtraction of the shared graph"
     (match nest with Sub (x, Add (a', b')) -> x == x60 && a' == a && b' == b | _ -> false);
-  print_endline "keep monus: 23 cases"
+  print_endline "keep monus: 30 cases"
