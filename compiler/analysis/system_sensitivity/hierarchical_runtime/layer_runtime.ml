@@ -48,8 +48,14 @@ let rec with_decomposition ?(decompose=[]) ?(split=[]) ~max_split attempt =
 (* A decomposition plans again from the start: the units of whole gadgets
    extracted before stay valid (the same gadget and arguments have the same
    events); the runs of statements are numbered anew, so they are dropped. *)
-let keep_gadget_units (registered : ('k * 'a, int) Hashtbl.t) ~(is_run : 'k -> bool) =
-  Hashtbl.filter_map_inplace (fun (k,_) v -> if is_run k then None else Some v) registered
+(* A registered unit's key: the unit and its argument slots, with a hash of all of it in front.
+   The polymorphic hash reads only the first few values, and the slots of one segment's calls
+   agree there (the program's parameters come first, the loop's values later), so every call of
+   a loop fell in one bucket and each lookup compared it with every earlier call: Pinnacle's QEC
+   planning was quadratic in its 10^5 segment calls. The keys and their equality are unchanged. *)
+let unit_key k = (Hashtbl.hash_param 256 1024 k,k)
+let keep_gadget_units (registered : (int * ('k * 'a), int) Hashtbl.t) ~(is_run : 'k -> bool) =
+  Hashtbl.filter_map_inplace (fun (_,(k,_)) v -> if is_run k then None else Some v) registered
 
 let base_name n =
   let cut c n = match String.index_opt n c with Some i -> String.sub n 0 i | None -> n in
@@ -128,7 +134,7 @@ let prog ?cache ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~(macros:
   let registered=Hashtbl.create 1024 in
   let globals=program_globals ~point ~unknown_tables file.fparams in
   let register (call : Prog_plan.unit_call) =
-    let k=(call.gadget,call.arguments) in
+    let k=unit_key (call.gadget,call.arguments) in
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
       let x=try Source_events.extract ~globals options ~arrays !extended ~gadget:call.gadget ~arguments:call.arguments
         with Invalid_argument m when m="source events: event limit exceeded" -> raise (Prog_plan.Unit_too_large call.label) in
@@ -215,7 +221,7 @@ let qppm ?cache ?wide_parity ?free_table_indices ~(lp:Longest_path.t) ~(services
     let owner=match key with
       | Qppm_plan.Unit_segment _ -> Some (String.sub call.label 0 (String.rindex call.label '#'))
       | Qppm_plan.Unit_gadget _ -> None in
-    let k=(call.gadget,call.arguments) in
+    let k=unit_key (call.gadget,call.arguments) in
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
       let x=try Source_events.ppm_extract ~globals ?wide_parity ~rotations:true ~event_limit:8_000_000 ~unknown_tables ~arrays
           ~classify !extended ~gadget:call.gadget ~arguments:call.arguments
@@ -303,7 +309,7 @@ let qec ?cache ?wide_parity ~(lp:Longest_path.t) ~(services:Runtime_spec.service
   let composite_limit=1_000_000 and repeats=16 in
   let large=Hashtbl.create 16 in
   let register key slots segment =
-    let k=(key,slots) in
+    let k=unit_key (key,slots) in
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
       let names=Hashtbl.create 64 and outside=Hashtbl.create 16 and record_names=Hashtbl.create 64 in
       let label,x=try match key,segment with
