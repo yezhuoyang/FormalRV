@@ -1350,10 +1350,22 @@ milestone.
 - **Runtime rows** ([Runtime](../Runtime/README.md)):
   - Program: 11.706 h, pinned, against the paper's 17.717 h. Each factor is measured: the census is
     0.731 of the paper's Toffolis (exponent length), free measurements give 0.912, overlap 0.990.
-  - PPM: not established. The stage is limited by its Pauli frames: their records run ahead of the
-    wires, so no unit recurs and the 3.17·10⁹ unit applications cannot be memoized.
-  - QEC: see the Runtime README.
-  - System: not established (VM memory, above).
+  - PPM: 3,172.4 h, pinned, ×271.0 the program row: every lookup table bit is three charged
+    quarter-rotation measurements on the lookup's control. The stage is limited by its Pauli
+    frames, whose records run ahead of the wires; with the opt-in `walk marks` the record marks
+    join the wires as the lagging-wire reference (raising only delays), so the 3.17·10⁹ unit
+    applications reuse 130 certificates.
+  - QEC: 1,628.8 h, pinned, ×0.513 the PPM row. The path is bound by the lookup control (busy
+    1.41·10¹³ rounds of 400 ns, 96% of the path); a table bit's three 13-round merges touch it
+    once, so the path holds 6.67 rounds per PPM-layer step instead of 13. Walked with `walk marks`
+    (1.55·10⁷ unit applications on 137 certificates); the coverage is four-T (0 CCZ-type requests,
+    4 × 2,728,213,246 |T> requests besides the rotations' 8,652,324), checked before the walk.
+  - System: not established. With `FORMALRV_VM_CACHE_LIMIT=256` and `OCAMLRUNPARAM=o=20` the strict
+    VM walks the 307-trip exponent loop in about 25 minutes (at 64 entries, about 24 hours: every
+    trip re-walked its adders), but the loop is cut to exact single trips, because an inner loop's
+    bound `(10*u1 + q27) % nA` varies with the trip, and the frame keeps every trip's windows and
+    record events for its checks: the walk needs more than 20 GB (stopped at a 19 GB cap, in the
+    final odd trip).
 - **Success rows** (`--expected-attempts`, [`Beverland2022.success`](../Runtime/Beverland2022.success)):
   - The paper's 2/3 is reproduced exactly from its own inputs.
   - Its locations in the bound form give 0.8025.
@@ -1361,6 +1373,8 @@ milestone.
     our synthesis error E ≤ 2·10⁻⁹ × 2,619,904 requests, the success is 0.8981.
   - With the `.qppm`'s measurements and states: 0.8973.
   - With idle over the program row: 0.9657.
+  - With idle over the PPM and QEC rows (both include the charged Cliffords): 6.0·10⁻⁹ and 0.0563;
+    the expected time stays at the program row (owner decision of 21 October).
 - **Tool fixes** (OCaml, with cases):
   - The planners no longer withhold a gadget formal named like an unbound program parameter.
   - QEC units bind the program's parameters below their formals.

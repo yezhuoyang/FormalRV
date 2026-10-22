@@ -12,9 +12,9 @@ a certificate of the exact stage (`export_hierarchy --hrs check`, report in
 `Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions and the
 exact arithmetic of the rows that are established.
 
-Only the program row is established. The PPM stage (`Beverland2022.qppm`, PSSPC with four-T
-Toffolis) plans to 3.17·10⁹ unit applications, none of which recurs, so its walk does not finish
-in memory; the QEC stage has no report yet; there is no System report (README).
+The program, PPM and QEC rows are established. The PPM and QEC stages (`Beverland2022.qppm`, PSSPC
+with four-T Toffolis, and its two-tile QEC) are frame-limited and are walked with `walk marks` (their
+`.runtime`), which only adds dependencies. The System row is in the README.
 -/
 
 set_option autoImplicit false
@@ -26,7 +26,9 @@ open FormalRV.Resource.Runtime
 runtime_services progServices from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.prog.services"
 runtime_bound progBound from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.prog.runtime"
 runtime_services qppmServices from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qppm.services"
+runtime_bound qppmBound from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qppm.runtime"
 runtime_services qecServices from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qec.services"
+runtime_bound qecBound from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qec.runtime"
 
 /-- Full QParam program: 5.2-us ticks (one logical time step at d = 13); a Toffoli takes three
 steps, 15.6 us (Eq. 8's 3 M_Tof); every other operation takes zero time. No limits. -/
@@ -50,17 +52,24 @@ theorem qec_assumptions :
       qecServices.services.all (·.cap = none) ∧ qecServices.factory = none :=
   ⟨by norm_num [qecServices], rfl, rfl, rfl⟩
 
-/-- The written bound of the established row, exactly (ns): the full program's longest path at
-the assumed point, checked by the checker of record
-(`Resource/Reports/HierarchicalRuntime/Beverland2022.prog.json`), 2,728,213,246 Toffolis covered. -/
-theorem bounds : progBound = 42142042534800 := by
-  norm_num [progBound]
+/-- The written bounds of the established rows, exactly (ns): the full program's, the PPM
+program's and the QEC program's longest paths at the assumed point, checked by the checker of
+record (`Resource/Reports/HierarchicalRuntime/Beverland2022.<stage>.json`); 2,728,213,246 Toffolis
+covered, four T states each at the PPM and QEC layers. -/
+theorem bounds : progBound = 42142042534800 ∧ qppmBound = 11420714480890000 ∧
+    qecBound = 5863622463342800 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The paper's runtime: t = tau(d) C = 17 hours 43 mins at d = 13 (html:2334). -/
 def paperNs : ℚ := 63780000000000
 
-/-- The program row against the paper, exactly: 11.706 h against 17.717 h. -/
-theorem gaps : progBound / paperNs = 35118368779 / 53150000000 := by
-  norm_num [progBound, paperNs]
+/-- The table's gaps, each the ratio to the preceding row, exactly: the program row against the
+paper (11.706 h against 17.717 h), the PPM row against the program row (×271.005), the QEC row
+against the PPM row (×0.513). -/
+theorem gaps :
+    progBound / paperNs = 35118368779 / 53150000000 ∧
+      qppmBound / progBound = 2196291246325 / 8104238949 ∧
+      qecBound / qppmBound = 1127619704489 / 2196291246325 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs]
 
 end FormalRV.Audit.Beverland2022.HierarchicalRuntime

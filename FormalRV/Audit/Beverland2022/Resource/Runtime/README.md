@@ -23,9 +23,9 @@ The 2,728,213,246 Toffolis are against the paper's M_Tof = 3.73·10⁹. The pape
 |---|---:|---|
 | Paper: t = τ(d) C | 17.717 h | html:2334; C = C_min = M_meas + 3 M_Tof (Eq. 8) |
 | `.prog` | 11.706 h (42,142,042,534,800 ns) | established (`Beverland2022.prog.json`, 2,728,213,246 Toffolis covered) |
-| `.qppm` | none | not established: the walk does not finish (below) |
-| `.qec` | none | not established: plans in 1,237 s, but its units do not recur either (below); the lookup control alone is busy about 65 days |
-| System `D_sys` | none | not established: the VM needs about 25–30 GB for the whole listing ([Validation](../Reports/Validation.md)) |
+| `.qppm` | 3,172.4 h (11,420,714,480,890,000 ns) | established with `walk marks` (`Beverland2022.qppm.json`): ×271.0 the program row |
+| `.qec` | 1,628.8 h (5,863,622,463,342,800 ns) | established with `walk marks` (`Beverland2022.qec.json`): ×0.513 the PPM row |
+| System `D_sys` | none | not established: the strict VM walks the 307-trip exponent loop in about 25 minutes, but the whole walk needs more than 20 GB ([Validation](../Reports/Validation.md)) |
 
 ### Why each row is what it is
 
@@ -33,14 +33,20 @@ The 2,728,213,246 Toffolis are against the paper's M_Tof = 3.73·10⁹. The pape
   - The census holds 0.731 of the paper's Toffolis (exponent length, above).
   - The paper's C also spends one step on each of its M_meas = 1.08·10⁹ measurements; at this layer a measurement is free (×0.912).
   - The longest path lets independent Toffolis overlap: 11.706 h against 3 × 2,728,213,246 × 5.2 µs = 11.823 h (×0.990).
-- **PPM: frame-limited, no recurrence.**
-  - The plan applies 3.17·10⁹ units: each lookup is five units, applied 5.27·10⁸ times, plus the Jones helper inside it (`--hrs busy`). GE2021's plan has the same shape, 2.08·10⁹ applications, and walks in 38 minutes, because its units recur and are memoized: 129 certificates in all.
-  - Here no unit's relative frontier recurs. In each Cuccaro adder, the Pauli-frame records of the 4,185 wires advance 33,492 ticks per adder while the wires advance 23,013 (a key-difference diagnostic over the first 994 units). A Jones helper writes its frame corrections only after its last measurement, so the frame chain is longer than the wire chain. Every unit is new: 1,855 certificates for 1,856 units, about 6 MB each.
-  - So the PPM program is limited by its frame corrections even at zero reaction time. Its row is not established until the walk can compose frame-limited units without enumerating them.
-- **QEC: the same, one layer down.**
-  - The plan (89 forms, 256,920 instances, 1.55·10⁷ unit applications) is ready after 1,237 CPU-seconds.
-  - The walk again finds no unit that recurs: 0 memo hits and a new certificate for each unit, about 7.5 MB apiece. It was stopped at 1,280 units with a 17 GB heap and 6 GB of the machine free.
-- **What would establish both rows.** The walker keys a unit by its frontier relative to its earliest wire, and raises only *lagging* wires. A frame-limited stage needs the key taken relative to the latest record mark as well, with wires lagging those marks raised. Raising only delays, so the result would still be a checked upper bound. This changes the walker for every paper and is proposed, not done.
+- **PPM, ×271.0: table writes and frame corrections on shared controls.**
+  - The PPM stage prices what the program left free. Every table bit of a lookup is three quarter-rotation measurements on the lookup's control (3.39·10¹² joint measurements, 3.39·10¹² `|Y+>` preparations and 3.40·10¹² single measurements), and every Jones Toffoli corrects its frames after its last measurement.
+  - GE2021's PPM row is ×3,209 its program row for the same reason; Beverland's lookups are as many, but its program row is longer.
+  - The census agrees with the QEC: 10,912,852,984 T-state preparations (four per Toffoli) and 8,652,324 rotation T steps.
+  - **Why the walk needs `walk marks`.** Without it no unit recurs: in each Cuccaro adder, the Pauli-frame records of the 4,185 wires advance 33,492 ticks per adder while the wires advance 23,013, so every one of the 3.17·10⁹ unit applications was a new certificate. With the option, the record marks join the wires as the lagging-wire reference. Raising a wire only delays, so the row is still a checked upper bound. The walk then reuses its units: 130 certificates, 941 CPU-seconds to generate.
+- **QEC, ×0.513 the PPM row: the lookup control, at fewer rounds per step.**
+  - The path is bound by the lookup's control, busy 1.41·10¹³ rounds of 400 ns: 96% of the path's 1.466·10¹³ rounds (`--hrs busy`).
+  - Each Pauli product here is a merge of d = 13 rounds, as long as the PPM layer's logical step. A table bit is three such merges, of which only the first touches the control (Z⊗Z with a `|+>` ancilla).
+  - Along the path that is 6.67 rounds per PPM-layer step instead of 13.
+- **QEC: the same option, one layer down.**
+  - Without `walk marks` no unit recurred: 0 memo hits, a new certificate of about 7.5 MB for each unit; it was stopped at 1,280 units with a 17 GB heap.
+  - With it, the plan (89 forms, 256,920 instances) is ready after 1,626 CPU-seconds and the walk reuses its units: 1.55·10⁷ unit applications on 120 certificates in about 2,100 CPU-seconds, with a 12 GB heap.
+  - Its Toffoli coverage is four-T: the stage requests no CCZ-type state and four `|T>` states per source Toffoli besides its synthesized rotations' (`four_t_toffolis` in the report). It is checked before the walk.
+  - `walk` options are opt-in per `.runtime` file: a stage without them walks exactly as before, so no other paper's row changes.
 
 ### QEC lowering and the general passes
 
@@ -68,7 +74,9 @@ GE2021's QEC is compiled with the general passes `fuse-fanout`, `grid-layers`, `
 | + synthesis error E = 0.00524 | 0.1022 | 0.8981 | 1.113 | 19.7 h |
 | + the `.qppm`'s logical measurements and states | 0.1031 | 0.8973 | 1.114 | 19.7 h |
 | + idle over the full program's longest path | 0.0296 | 0.9657 | 1.036 | 12.1 h |
-| + idle over the PPM, QEC and System rows | | | | not established (rows above) |
+| + idle over the PPM program's longest path (with its charged Cliffords) | 18.92 | 6.0·10⁻⁹ | 1.66·10⁸ | 5.3·10¹¹ h |
+| + idle over the QEC program's longest path (with its charged Cliffords) | 2.872 | 0.0563 | 17.76 | 28,926 h |
+| + idle over the System row | | | | not established (row above) |
 
 - **Paper's estimate, recomputed exactly.**
   - The paper keeps ε_log + ε_dis + ε_syn ≤ ε = 1/3 (Eq. 10). The terms are:
@@ -86,4 +94,5 @@ GE2021's QEC is compiled with the general passes `fuse-fanout`, `grid-layers`, `
   - The register is 4,231 two-tile blocks (8,462 logical qubits) for 11.706 h, 4.46·10¹⁴ block-rounds of 400 ns (Λ 0.0206).
   - The paper charges 25,481 tiles for 17.7 h (Λ 0.0940).
   - Our logical qubits are fewer than the paper's Q_alg = 12,581 (its unavailable Rust/QIR program), and the program's longest path is shorter.
-  - The rows below charge the same blocks for longer runtimes, so they are where success falls; they wait for the PPM, QEC and System rows.
+  - The rows below charge the same blocks for longer runtimes, so they are where success falls.
+- **Idle over the PPM and QEC rows.** The 4,231 two-tile blocks held for 3,172.4 h and 1,628.8 h: 6.20·10¹⁶ block-rounds over the QEC row (Λ 2.86). The PPM row also charges its fresh ancillas' lifetimes (Λ 18.9 in all). Both rows include the Clifford gates the paper's PBC commutes away, so the expected time stays at the program row (owner decision of 21 October).

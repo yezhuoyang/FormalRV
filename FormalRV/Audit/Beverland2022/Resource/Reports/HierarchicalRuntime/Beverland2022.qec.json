@@ -1,0 +1,259 @@
+{
+  "detail": {
+    "longest_path_ticks": 14659056158357,
+    "coverage": {
+      "toffolis_in_source_census": "2728213246",
+      "four_t_toffolis": {
+        "magic_t_requests": "10912852984",
+        "rotation_t_requests": "8652324"
+      },
+      "syndrome_or_merge_rounds_events": "3535815389906",
+      "ideal_events": "4806903219887",
+      "magic_requests_other": "10921505308",
+      "decode_events": "7071622127488"
+    },
+    "engine": {
+      "unit_forms": 89,
+      "unit_instances": 256920,
+      "unit_applications_computed": 15523124,
+      "memo_hits": 15522986,
+      "certificates_checked": 138,
+      "certificates": 137,
+      "longest_unit_alone_ticks": 6826066,
+      "unit_gadgets": [
+        "accYSwapG", "accYSwapG__aBase_e63db1_yBase_e2d32bf",
+        "accYSwapG__aBase_e7b2b82_yBase_e2d32bf",
+        "addConstInto__accBase_e63db1_qecParam11_ecde9b7_qecParam12_e21d47c",
+        "addConstInto__accBase_e7b2b82_qecParam11_ecde9b7_qecParam12_e21d47c",
+        "cPrepConst", "cPrepMasked__qecParam13_e21d47c",
+        "copyWindowTo__yBase_e2ee834", "cxCascade",
+        "gRunwayAdd__qecParam56_ecde9b7",
+        "ge2021Unlookup__segStride_ecb5a3b",
+        "geCopyFoldedWindow__qecParam47_ecde9b7",
+        "geFoldRunways__qecParam41_ecde9b7",
+        "geUnfoldRunways__qecParam44_ecde9b7", "hadamards__base_e2ee834",
+        "hadamards__base_e63db1", "hadamards__base_e7b2b82",
+        "psspcExternalCCZFrame1",
+        "psspcExternalCCZFrame1__psspcCczWire0_e1ada8c", "relocAdder",
+        "relocAdder__accBase_e2d32bf_n_ecde9b7_qecParam16_e21d47c",
+        "unaryQROMSegCoh__d_v8_posStride_v1_segLen_v2048_segStride_ecb5a3b"
+      ],
+      "decomposed": [
+        "qecEntryContract0", "bvRecycled",
+        "gMultiplicationRwLoaded__W_e9ab82d_addrZone_e239730_eBase_e2ee834_numWinMul_e6c197e_outBase_e2d32bf_pBase_e63db1_qecParam21_ecde9b7_qecParam22_e1ada8c_wBase_e7b2b82",
+        "gMultiplyAddRwLoaded__eBase_e2ee834_pass_v1_qecParam26_ecde9b7_qecParam27_e1ada8c",
+        "gLaRwAtLoaded__eBase_e2ee834_qecParam31_ecde9b7_qecParam32_e1ada8c",
+        "gLaRunwayAt__qecParam51_ecde9b7_qecParam52_e1ada8c",
+        "unaryQROMSegCoh__d_v10_posStride_v1_qecParam57_e1ada8c_segLen_v2048_segStride_ecb5a3b",
+        "unaryQROMSegCoh__d_v9_posStride_v1_segLen_v2048_segStride_ecb5a3b",
+        "gMultiplyAddRwLoaded__eBase_e2ee834_pass_v0_qecParam26_ecde9b7_qecParam27_e1ada8c",
+        "gMultiplicationRwLoaded__W_e9ab82d_addrZone_e239730_eBase_e2ee834_m_r1m2_numWinMul_e6c197e_outBase_e2d32bf_pBase_e63db1_qecParam21_ecde9b7_qecParam22_e1ada8c_wBase_e7b2b82",
+        "gMultiplyAddRwLoaded__eBase_e2ee834_m_r1m2_pass_v1_qecParam26_ecde9b7_qecParam27_e1ada8c",
+        "gMultiplyAddRwLoaded__eBase_e2ee834_m_r1m2_pass_v0_qecParam26_ecde9b7_qecParam27_e1ada8c",
+        "gMultiplicationRwLoaded__W_e9ab82d_addrZone_e239730_eBase_e2ee834_m_r0m2_numWinMul_e6c197e_outBase_e2d32bf_pBase_e63db1_qecParam21_ecde9b7_qecParam22_e1ada8c_wBase_e7b2b82",
+        "gMultiplyAddRwLoaded__eBase_e2ee834_m_r0m2_pass_v1_qecParam26_ecde9b7_qecParam27_e1ada8c",
+        "gMultiplyAddRwLoaded__eBase_e2ee834_m_r0m2_pass_v0_qecParam26_ecde9b7_qecParam27_e1ada8c",
+        "cosetPrepFromZero__accBase_e2d32bf_qecParam0_ecde9b7_qecParam1_ea68795_qecParam2_e21d47c_regBase_e7b2b82",
+        "mulFromLowConst__accBase_e2d32bf_low_ea68795_qecParam7_ecde9b7_qecParam8_e21d47c_regBase_e7b2b82",
+        "mulAccConst__accBase_e2d32bf_qecParam3_ecde9b7_qecParam4_e21d47c_srcBase_e7b2b82",
+        "ctrlAddConst__accBase_e2d32bf_qecParam10_e21d47c_qecParam9_ecde9b7",
+        "mulAccConstLow__accBase_e2d32bf_low_ea68795_qecParam5_ecde9b7_qecParam6_e21d47c_srcBase_e7b2b82",
+        "cosetPrepFromZero__accBase_e2d32bf_qecParam0_ecde9b7_qecParam1_ea68795_qecParam2_e21d47c_regBase_e63db1",
+        "mulFromLowConst__accBase_e2d32bf_low_ea68795_qecParam7_ecde9b7_qecParam8_e21d47c_regBase_e63db1",
+        "mulAccConst__accBase_e2d32bf_qecParam3_ecde9b7_qecParam4_e21d47c_srcBase_e63db1",
+        "mulAccConstLow__accBase_e2d32bf_low_ea68795_qecParam5_ecde9b7_qecParam6_e21d47c_srcBase_e63db1"
+      ],
+      "data_blocks": 4235,
+      "unresolved_branches": 0
+    }
+  },
+  "cpu_seconds": 1785.422,
+  "certificate": {
+    "file": "C:/Users/yezhu/AppData/Local/Temp/claude/c--Users-yezhu-Documents-FormalRV/fef33959-6d73-4d71-8e6e-232690087584/scratchpad/hrs/Beverland2022.qec.cert",
+    "md5": "134f986aa0885d3728d6f8d224176b8d",
+    "unit_schedules": 137,
+    "checked": 138
+  },
+  "mode": "check",
+  "theorems": [
+    "FormalRV.Resource.Runtime.longestPath_le_makespan",
+    "FormalRV.Resource.Runtime.longestPath_attained",
+    "FormalRV.Resource.Runtime.asap_le_start",
+    "FormalRV.Resource.Runtime.depsOK_append_frontier",
+    "FormalRV.Resource.Runtime.depsOK_shift",
+    "FormalRV.Resource.Runtime.valid_of_rename",
+    "FormalRV.Resource.Runtime.iter_skip",
+    "FormalRV.Resource.Runtime.satisfies_runtime"
+  ],
+  "services": {
+    "label": "Beverland2022.qec",
+    "tick": {
+      "exact_ns": "400",
+      "seconds": 4e-007,
+      "hours": 1.1111111111111111e-010,
+      "days": 4.6296296296296294e-012
+    },
+    "services": [
+      {
+        "name": "syndrome_round",
+        "duration": {
+          "exact_ns": "400",
+          "seconds": 4e-007,
+          "hours": 1.1111111111111111e-010,
+          "days": 4.6296296296296294e-012
+        }
+      },
+      {
+        "name": "readout_round",
+        "duration": {
+          "exact_ns": "400",
+          "seconds": 4e-007,
+          "hours": 1.1111111111111111e-010,
+          "days": 4.6296296296296294e-012
+        }
+      },
+      {
+        "name": "decode_reaction",
+        "duration": {
+          "exact_ns": "0",
+          "seconds": 0.0,
+          "hours": 0.0,
+          "days": 0.0
+        }
+      },
+      {
+        "name": "magic_state_production",
+        "duration": {
+          "exact_ns": "72800",
+          "seconds": 7.279999999999999e-005,
+          "hours": 2.0222222222222222e-008,
+          "days": 8.425925925925926e-010
+        }
+      }
+    ],
+    "finite_limits": "none at this layer: concurrency caps, factories and batches are System assumptions",
+    "assumptions": [
+      {
+        "name": "rounds",
+        "source": "Library/2211.07629/2211.07629v1.html:1429,1482,2333",
+        "text": "One surface-code syndrome round of the (ns, 10^-4) qubit takes 4 t_gate + 2 t_meas = 4 x 50 ns + 2 x 100 ns = 400 ns; a merge or extraction of d = 13 rounds takes tau(13) = 5.2 us."
+      },
+      {
+        "name": "readout",
+        "source": "OURS",
+        "text": "A logical readout round takes one syndrome round, 400 ns; the paper treats single-qubit measurements as instantaneous (html:1530)."
+      },
+      {
+        "name": "decode",
+        "source": "Library/2211.07629/2211.07629v1.html:2049,2363",
+        "text": "A decode makes its outcome usable at once: the paper applies Pauli corrections instantaneously and assumes classical overhead, decoding included, does not dominate. This layer keeps that assumption; decoder throughput and latency are System assumptions."
+      },
+      {
+        "name": "magic",
+        "source": "Library/2211.07629/2211.07629v1.html:2337",
+        "text": "A T state is produced tau(D) = 72.8 us after its production starts (the selected two-round 15-to-1 factory); productions are not limited in number at this layer, and a CCZ-type state request takes one production."
+      },
+      {
+        "name": "system_limits",
+        "source": "OURS",
+        "text": "Factory counts (the paper's F = 18), decoders, routing and qubits are System assumptions; this layer's value is the longest path."
+      }
+    ]
+  },
+  "inputs": {
+    "scalars": {
+      "cb": 8461,
+      "ctrl": 8460,
+      "expWire": 8455,
+      "addrZone": 8371,
+      "addBase": 6278,
+      "outBase": 4186,
+      "wBase": 2093,
+      "pBase": 0,
+      "recSlots": 1609503582,
+      "readBase": 1609500510,
+      "windowRecords": 2617074,
+      "numWinMul": 419,
+      "numWin": 615,
+      "numMults": 615,
+      "tSize": 1024,
+      "pieceLen": 2092,
+      "gSep": 2048,
+      "W": 2048,
+      "ehL": 1024,
+      "nA": 2048,
+      "cm": 44,
+      "wMul": 5,
+      "wExp": 5,
+      "g": 7,
+      "bits": 2048
+    },
+    "overrides": {},
+    "unavailable_large_scalars_or_bounded_tables": [
+      "N", "gInv", "Ninv", "T", "Tbar"
+    ]
+  },
+  "options": "none: the stage is read as installed; no compiler option applies at this layer",
+  "program_md5": "006ef1ff1954ec5679306b523abc23c3",
+  "artifacts": [
+    {
+      "path": "FormalRV/Audit/Beverland2022/Beverland2022.qec",
+      "joined_bytes_md5": "006ef1ff1954ec5679306b523abc23c3"
+    },
+    {
+      "path": "FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/Assumed.inputs",
+      "joined_bytes_md5": "acf2cfc525fa6f449066353740a48543"
+    },
+    {
+      "path": "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qec.runtime",
+      "joined_bytes_md5": "0aaf4ef5ba9f0b05986c0871dd3ae563"
+    },
+    {
+      "path": "FormalRV/Audit/Beverland2022/Resource/Runtime\\Beverland2022.qec.services",
+      "joined_bytes_md5": "63caad30690dd2d2c176145c3e63120e"
+    }
+  ],
+  "producing_executable_md5": "817d7a7501870f406532778bb2541f18",
+  "uncommitted_sources": [],
+  "source_revision": "unknown",
+  "label": "Beverland2022.qec",
+  "layer": "qec",
+  "paper": "beverland",
+  "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+  "schema": "formalrv-hierarchical-runtime-v1",
+  "status": "ESTABLISHED",
+  "result": {
+    "runtime": {
+      "exact_ns": "5863622463342800",
+      "seconds": 5863622.4633428,
+      "hours": 1628.7840175952222,
+      "days": 67.86600073313426
+    },
+    "within_written_bound": true,
+    "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
+    "local_wire_lifetime": {
+      "exact_ns": "4716976024960102222800",
+      "seconds": 4716976024960.103,
+      "hours": 1310271118.044473,
+      "days": 54594629.918519706
+    }
+  },
+  "written_specification": {
+    "bound": {
+      "exact_ns": "5863622463342800",
+      "seconds": 5863622.4633428,
+      "hours": 1628.7840175952222,
+      "days": 67.86600073313426
+    },
+    "walk": [ "marks" ],
+    "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
+  },
+  "failures": [],
+  "settled": {
+    "check_report_md5": "2139341fdcc7b165a39ab39e44d61db6",
+    "spec_md5": "b7fc73d35729fc36b3ceb903207424a6",
+    "source_revision": "unknown",
+    "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
+  }
+}
