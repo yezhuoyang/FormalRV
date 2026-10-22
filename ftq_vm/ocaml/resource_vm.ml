@@ -3894,6 +3894,27 @@ let cm_total=ref Z.zero and cm_backlog=ref Z.zero
 let cm_breakdown:(string*string) list ref=ref []
 let cm_merge_exp l = List.concat_map (fun k->
   List.map (fun s->(s,k)) (merge_sites 0 (List.filter_map (fun (s,k')->if k'=k then Some s else None) l))) [0;2;4;6]
+(* FORMALRV_VM_CM_EXPORT_HULL=N (opt-in, owner decision of 2026-10-21): a frame whose classical
+   exports number more than N keeps them as one hull per register, shape and read class: from the
+   lowest to the highest cell of the group, as a possible write (a definite write could end an older
+   value early; a possible one never does) and without a top cut (it only removes cells). Every
+   exported cell lies in its hull, so the classical-memory figures are upper bounds of the exact
+   ones. They are checked only against a declared `classical_memory` capacity; without one the
+   verdict cannot change, and the report says the figures are hulled. *)
+let cm_export_hull = Option.bind (Sys.getenv_opt "FORMALRV_VM_CM_EXPORT_HULL") int_of_string_opt
+let cm_hulled = ref 0
+let cm_hull_exports (l:(site*int) list) = match cm_export_hull with
+  | Some n when List.compare_length_with l n > 0 ->
+    incr cm_hulled;
+    let groups=Hashtbl.create 16 and order=ref [] in
+    List.iter (fun ((x:site),k) ->
+      let key=(x.reg,x.base.terms,k land 4) and hi=Z.add x.base.c x.count in
+      match Hashtbl.find_opt groups key with
+      | None -> order:=key :: !order; Hashtbl.add groups key (x,x.base.c,hi)
+      | Some (y,l,h) -> Hashtbl.replace groups key (y,Z.min l x.base.c,Z.max h hi)) l;
+    List.rev_map (fun ((_,_,k) as key) -> let y,l,h=Hashtbl.find groups key in
+      ({y with base={y.base with c=l};count=Z.sub h l;top=None},k)) !order
+  | _ -> l
 let cm_disjoint bounds a b=try disjoint_sites 0 bounds a b with Time_limit _ as e->raise e | _->false
 (* Peaks of one frame's classical deltas, in the qubit sweep's own event order; value ends sort
    before and value starts after every other event at the same instant.
@@ -7324,7 +7345,7 @@ let interpret source =
       (match nodes with n::_->n.line | []->0) cm_root (Z.to_string !finish)
       (String.concat "/" (Array.to_list (Array.map Z.to_string cpk))) (String.concat "/" (Array.to_list (Array.map Z.to_string cpt)))
       (Z.to_string ctail) (List.length !cacc) (List.length cexp) (List.length cimp);
-    {summary with cpk;cpt;ctail;cexp;cimp}) in
+    {summary with cpk;cpt;ctail;cexp=cm_hull_exports cexp;cimp}) in
   let summary=match !only_case with
     | Some c when !statements=1 -> {summary with select=Some c}
     | _ -> summary in
@@ -8280,6 +8301,10 @@ let () =
     "protocol_findings",pf_json (Some (s,lifetimes)) ]
     @ (if !cm_on then ["classical_memory_peak_bits",Z.to_string !cm_total;"syndrome_register_peak_bits",Z.to_string !cm_backlog;
         "classical_memory_breakdown",obj !cm_breakdown] else [])
+    @ (match cm_export_hull with
+       | Some n when !cm_on -> ["classical_memory_export_hull",obj ["limit",string_of_int n;"frames_hulled",string_of_int !cm_hulled;
+           "interpretation",json_string "a frame's classical exports above the limit are kept as one hull per register, shape and read class (possible writes): the classical-memory figures and the record-liveness protocol counts are upper bounds of the exact ones; the verdict does not depend on them unless a classical_memory capacity is declared"]]
+       | _ -> [])
     @ !verdict_extras @ mode_extras ()
     @ (if !provenance_fields=[] then [] else ["provenance",obj (!provenance_fields
         (* the maintenance mode the listing declares (null: none declared; null in a refusal raised before the listing was read) *)

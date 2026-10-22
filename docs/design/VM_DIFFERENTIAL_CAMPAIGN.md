@@ -120,6 +120,7 @@ Switches that exist (REPO):
 | `FORMALRV_VM_STAIRCASE_GROUPS=1` | 2587 | coarsens the service staircase to one step (#28) |
 | `FORMALRV_VM_CACHE_LIMIT`, `FORMALRV_VM_SUM_TERMS`, `FORMALRV_VM_STRUCTURE_LIMIT` | 2440, 799, 2435 | cache size (#11), term-by-term sums (#30), work limit |
 | `FORMALRV_VM_ACTUAL_SERVICES=1` | 3083 | measured-services mode (#34) |
+| `FORMALRV_VM_CM_EXPORT_HULL=N` | 3904 | a frame's classical exports above N kept as one hull per register, shape and read class (possible writes): classical-memory figures and record-liveness protocol counts become upper bounds; the verdict is unchanged unless a `classical_memory` capacity is declared (vm_equiv at N=0: 1,860 pairs the same outside those fields; peaks never below the exact ones on 512 listings) |
 | `--classical-memory`, `--exact-footprints`, `--require-specs`, `--report-contracts` | 2460–2469 | #36, #33 |
 
 Switches to add (PROPOSAL; each is a few lines that take an existing fallback path):
