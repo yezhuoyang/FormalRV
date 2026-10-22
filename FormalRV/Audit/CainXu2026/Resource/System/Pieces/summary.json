@@ -1,0 +1,323 @@
+{
+ "what": "Resource verdict of the serial LP24 listing of the one-zone Cain-Xu stages, by the pieces of the program",
+ "listing": {
+  "md5": "04a557456948af76f963143f6c6958fa",
+  "bytes": 721407516,
+  "lines": 7007274,
+  "stage_qec_md5": "7c6f8b0ad6b35afc553664e28be2eb41",
+  "compiler_commit": "7d81cf63e8bb6d295f46d4257c3d12878a66cd80",
+  "compile_seconds": 902,
+  "retained_at": "D:/formalrv_cx/zone1/flex1/CainXu2026.sysprog (not installed)"
+ },
+ "inputs": {
+  "paper_point_inputs_md5_crlf": "c796337347460e046836e3468dd25c16",
+  "machine_md5_crlf": "486a36fb68b275f59da283dbbfc23a94",
+  "sysspec_md5": "f92f628ce84892a0369c8d2235eb6d93"
+ },
+ "vm": {
+  "binary_md5": "a95c67290d4f952764934554a192b712",
+  "flags": "--json --validate-resources --inputs <paper point> --statement K [--inner J]",
+  "environment": "FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000"
+ },
+ "status": "RESOURCE_VALIDATED",
+ "runtime_upper_bound_ns": 80178156213617264000,
+ "peak_qubits_upper_bound": 400371,
+ "service_reservations_max": {
+  "max_parallel_gates": 147837,
+  "factories": 1,
+  "decoders": 58,
+  "classical_data_bandwidth": 172407,
+  "qubit_routing_bandwidth": 27300,
+  "ancilla_bandwidth": 171997
+ },
+ "pieces": {
+  "1": {
+   "program_statement": "1/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 44390001390710000,
+   "peak_qubits_upper_bound": 400052,
+   "service_reservations": {
+    "max_parallel_gates": 147422,
+    "factories": 1,
+    "decoders": 58,
+    "classical_data_bandwidth": 171990,
+    "qubit_routing_bandwidth": 27300,
+    "ancilla_bandwidth": 171997
+   },
+   "cpu_seconds": 426.765,
+   "record_rewritten_before_read": 0
+  },
+  "2": {
+   "program_statement": "2/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 88780002781420000,
+   "peak_qubits_upper_bound": 400052,
+   "service_reservations": {
+    "max_parallel_gates": 147422,
+    "factories": 1,
+    "decoders": 58,
+    "classical_data_bandwidth": 171990,
+    "qubit_routing_bandwidth": 27300,
+    "ancilla_bandwidth": 171997
+   },
+   "cpu_seconds": 412.656,
+   "record_rewritten_before_read": 0
+  },
+  "3": {
+   "program_statement": "3/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 88781182119541000,
+   "peak_qubits_upper_bound": 381355,
+   "service_reservations": {
+    "max_parallel_gates": 140869,
+    "factories": 1,
+    "decoders": 46,
+    "classical_data_bandwidth": 164346,
+    "qubit_routing_bandwidth": 18200,
+    "ancilla_bandwidth": 164348
+   },
+   "cpu_seconds": 175.454,
+   "record_rewritten_before_read": 0
+  },
+  "4": {
+   "program_statement": "4/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 88781182119542000,
+   "peak_qubits_upper_bound": 364000,
+   "service_reservations": {
+    "max_parallel_gates": 131040,
+    "factories": 0,
+    "decoders": 40,
+    "classical_data_bandwidth": 152880,
+    "qubit_routing_bandwidth": 0,
+    "ancilla_bandwidth": 152880
+   },
+   "cpu_seconds": 6.546,
+   "record_rewritten_before_read": 0
+  },
+  "5": {
+   "program_statement": "5/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 80163453030321254000,
+   "peak_qubits_upper_bound": 400371,
+   "service_reservations": {
+    "max_parallel_gates": 147837,
+    "factories": 1,
+    "decoders": 58,
+    "classical_data_bandwidth": 172407,
+    "qubit_routing_bandwidth": 27300,
+    "ancilla_bandwidth": 171997
+   },
+   "cpu_seconds": 2194.109,
+   "record_rewritten_before_read": 0
+  },
+  "6i1": {
+   "program_statement": "6/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 80178152974900198000,
+   "peak_qubits_upper_bound": 381355,
+   "service_reservations": {
+    "max_parallel_gates": 140869,
+    "factories": 1,
+    "decoders": 45,
+    "classical_data_bandwidth": 164347,
+    "qubit_routing_bandwidth": 18200,
+    "ancilla_bandwidth": 164348
+   },
+   "cpu_seconds": 83.14,
+   "record_rewritten_before_read": 0
+  },
+  "6i2": {
+   "program_statement": "6/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 80178152974900198000,
+   "peak_qubits_upper_bound": 381355,
+   "service_reservations": {
+    "max_parallel_gates": 140869,
+    "factories": 1,
+    "decoders": 46,
+    "classical_data_bandwidth": 164347,
+    "qubit_routing_bandwidth": 18200,
+    "ancilla_bandwidth": 164348
+   },
+   "cpu_seconds": 372.468,
+   "record_rewritten_before_read": 0
+  },
+  "6i3": {
+   "program_statement": "6/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 80178152974900198000,
+   "peak_qubits_upper_bound": 381355,
+   "service_reservations": {
+    "max_parallel_gates": 140869,
+    "factories": 1,
+    "decoders": 46,
+    "classical_data_bandwidth": 164347,
+    "qubit_routing_bandwidth": 18200,
+    "ancilla_bandwidth": 164348
+   },
+   "cpu_seconds": 113.468,
+   "record_rewritten_before_read": 0
+  },
+  "6i4": {
+   "program_statement": "6/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 80178152974900198000,
+   "peak_qubits_upper_bound": 381355,
+   "service_reservations": {
+    "max_parallel_gates": 140869,
+    "factories": 1,
+    "decoders": 46,
+    "classical_data_bandwidth": 164347,
+    "qubit_routing_bandwidth": 18200,
+    "ancilla_bandwidth": 164348
+   },
+   "cpu_seconds": 3249.594,
+   "record_rewritten_before_read": 0
+  },
+  "6i5": {
+   "program_statement": "6/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 80178152974900198000,
+   "peak_qubits_upper_bound": 381355,
+   "service_reservations": {
+    "max_parallel_gates": 140869,
+    "factories": 1,
+    "decoders": 46,
+    "classical_data_bandwidth": 164347,
+    "qubit_routing_bandwidth": 18200,
+    "ancilla_bandwidth": 164348
+   },
+   "cpu_seconds": 1553.875,
+   "record_rewritten_before_read": 0
+  },
+  "6i6": {
+   "program_statement": "6/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 80178152974900198000,
+   "peak_qubits_upper_bound": 381355,
+   "service_reservations": {
+    "max_parallel_gates": 140869,
+    "factories": 1,
+    "decoders": 46,
+    "classical_data_bandwidth": 164347,
+    "qubit_routing_bandwidth": 18200,
+    "ancilla_bandwidth": 164348
+   },
+   "cpu_seconds": 222.172,
+   "record_rewritten_before_read": 0
+  },
+  "6i7": {
+   "program_statement": "6/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 80178152974900198000,
+   "peak_qubits_upper_bound": 381355,
+   "service_reservations": {
+    "max_parallel_gates": 140869,
+    "factories": 1,
+    "decoders": 46,
+    "classical_data_bandwidth": 164347,
+    "qubit_routing_bandwidth": 18200,
+    "ancilla_bandwidth": 164348
+   },
+   "cpu_seconds": 366.453,
+   "record_rewritten_before_read": 0
+  },
+  "6i8": {
+   "program_statement": "6/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 80178152974900198000,
+   "peak_qubits_upper_bound": 381355,
+   "service_reservations": {
+    "max_parallel_gates": 140869,
+    "factories": 1,
+    "decoders": 46,
+    "classical_data_bandwidth": 164347,
+    "qubit_routing_bandwidth": 18200,
+    "ancilla_bandwidth": 164348
+   },
+   "cpu_seconds": 113.11,
+   "record_rewritten_before_read": 0
+  },
+  "6i9": {
+   "program_statement": "6/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 80178152974900198000,
+   "peak_qubits_upper_bound": 381355,
+   "service_reservations": {
+    "max_parallel_gates": 140869,
+    "factories": 1,
+    "decoders": 46,
+    "classical_data_bandwidth": 164347,
+    "qubit_routing_bandwidth": 18200,
+    "ancilla_bandwidth": 164348
+   },
+   "cpu_seconds": 815.953,
+   "record_rewritten_before_read": 0
+  },
+  "6i10": {
+   "program_statement": "6/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 80178152974900198000,
+   "peak_qubits_upper_bound": 381355,
+   "service_reservations": {
+    "max_parallel_gates": 140869,
+    "factories": 1,
+    "decoders": 46,
+    "classical_data_bandwidth": 164347,
+    "qubit_routing_bandwidth": 18200,
+    "ancilla_bandwidth": 164348
+   },
+   "cpu_seconds": 1458.703,
+   "record_rewritten_before_read": 0
+  },
+  "6i11": {
+   "program_statement": "6/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 80178152974900198000,
+   "peak_qubits_upper_bound": 381355,
+   "service_reservations": {
+    "max_parallel_gates": 140869,
+    "factories": 1,
+    "decoders": 46,
+    "classical_data_bandwidth": 164347,
+    "qubit_routing_bandwidth": 18200,
+    "ancilla_bandwidth": 164348
+   },
+   "cpu_seconds": 126.25,
+   "record_rewritten_before_read": 0
+  },
+  "7": {
+   "program_statement": "7/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 80178156065976524000,
+   "peak_qubits_upper_bound": 381403,
+   "service_reservations": {
+    "max_parallel_gates": 140869,
+    "factories": 0,
+    "decoders": 50,
+    "classical_data_bandwidth": 164346,
+    "qubit_routing_bandwidth": 18200,
+    "ancilla_bandwidth": 164351
+   },
+   "cpu_seconds": 184.859,
+   "record_rewritten_before_read": 0
+  },
+  "8": {
+   "program_statement": "8/8",
+   "status": "RESOURCE_VALIDATED",
+   "runtime_upper_bound_ns": 80178156213617264000,
+   "peak_qubits_upper_bound": 367823,
+   "service_reservations": {
+    "max_parallel_gates": 134316,
+    "factories": 0,
+    "decoders": 42,
+    "classical_data_bandwidth": 156702,
+    "qubit_routing_bandwidth": 9100,
+    "ancilla_bandwidth": 156702
+   },
+   "cpu_seconds": 22.64,
+   "record_rewritten_before_read": 0
+  }
+ }
+}

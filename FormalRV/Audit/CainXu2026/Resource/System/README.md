@@ -183,6 +183,37 @@ one stretch of 55 minutes in the first long range in which no walk ends. The gen
 block of a wire, `(rv_database + w0)/1480`, a floor division of a formal, which keeps the wire concrete and
 makes the VM walk an item gadget once per wire (the VM lane's reading of step 2's diagnostics).
 
+## The verdict of the current compiler (2026-10-15)
+
+The verdict of record. The one-zone stage of the verdict below (md5 `7c6f8b0ad6b35afc553664e28be2eb41`), the
+committed machine, contracts (`f92f628c…`) and paper point (`c7963373…` as a CRLF checkout), compiled by the
+compiler of `7d81cf63` (admission control; the one compiler of the machine-parameter study) with the options
+`pack-calls, unroll-small, pipeline-loops, colour-rounds, parallel-decode, cat-checks, route-rounds, trip-clocks,
+round-major, peel-first, actual-services, layered-rounds, pack-loops, late-items, adaptive-pitch, independent-trips,
+fan-ladders, presence-split, dyadic-clocks, min-arms, reserve-maintenance, factory-holds, distance-loops,
+call-ranges` and `SYSC_C5=off`: 902 s, 721,407,516 bytes, 7,007,274 lines, md5 `04a557456948af76f963143f6c6958fa`.
+The listing is not installed (721 MB).
+
+The VM (binary md5 `a95c6729`; `--json --validate-resources --inputs` the paper point,
+`FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000`) judged it by the program's 18 pieces:
+statements 1-5, 7 and 8 (`--statement K`) and the eleven statements of `cxIQFT`, which statement 6 calls
+(`--statement 6 --inner J`), three at a time, 72 minutes in all. Every piece is `RESOURCE_VALIDATED`, with no
+gadget contract inferred and no record rewritten before it is read.
+
+| Quantity | Value |
+|---|---|
+| Runtime bound (the last statement's) | 80,178,156,213,617,264,000 ns (927,988 days, 2,541 years) |
+| Peak qubits | 400,371 |
+| Largest reservations over the pieces | 147,837 concurrent gates, 58 decoders, 1 factory, 172,407 bits/µs classical data, 27,300 qubits/µs routing, 171,997 qubits/µs ancilla |
+| One Toffoli step (a `qclaInitG` trip) | 3,497,603,000 ns, as in the listing below |
+| One logical CNOT (a `cxCascade` trip) | 985,514,000 ns, as in the listing below |
+| Receipts | [Pieces/](Pieces): `summary.json` and one VM report per piece |
+
+The bound is 19.8% below the 3,169 years of the listing below, whose compiler had no admission control; the step
+costs are the same. It is the runtime of this serial LP24 schedule, an upper bound, not the paper's 97 days. The
+report-only protocol findings are those of the listing below: record overwrites within a frame, and reads of the
+lookup table's input register `source c` in `decQROMWrite` (1,062,450,757,632 bits, in the exponentiation).
+
 ## The verdict under the raised limits (2026-10-13)
 
 2026-10-13, 05:40:39 to 09:51:38. Step 4's listing (`d6405bac…`, all arms), the committed paper-point inputs,

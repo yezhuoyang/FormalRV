@@ -929,7 +929,7 @@
     "name": "CainXu2026 Resource",
     "paths": "FormalRV/Audit/CainXu2026/Resource/{Logical,System}/",
     "status": "active",
-    "purpose": "Logical/Gadgets 7 (8,893 lines; Loops 2,667, Program 2,205) + Summary/ResourceProof; System holds Full/{CainXu2026.machine,CainXu2026.sysspec,CainXu2026.paper_point.inputs} and Placement (no Lean).",
+    "purpose": "Logical/Gadgets 7 (8,893 lines; Loops 2,667, Program 2,205) + Summary/ResourceProof; System holds Full/{CainXu2026.machine,CainXu2026.sysspec,CainXu2026.paper_point.inputs}, Placement and Pieces (the VM reports of the verdict of record, by the program's pieces, and their summary.json; no Lean).",
     "add_here": "",
     "entry_points": "Resource/Logical/Summary/ResourceProof",
     "level": "component",

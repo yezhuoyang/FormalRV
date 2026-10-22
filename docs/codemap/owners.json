@@ -28,13 +28,6 @@
   "since": "2026-10-02"
  },
  {
-  "session": "formalrv-4f, continued by formalrv-17 from 2026-10-09 (CainXu2026 audit; resumed 2026-10-08 from formalrv-54, was 8e/3e)",
-  "lane": "CainXu2026 gap audit",
-  "rule": "sole agent on CainXu2026 (continues formalrv-8e/54): do not move, rename, delete or commit",
-  "paths": "FormalRV/Audit/CainXu2026/**",
-  "since": "2026-10-08"
- },
- {
   "session": "formalrv-8e",
   "lane": "CainXu2026 gap audit",
   "rule": "evidence cited by the CainXu gap report (te/, pbc tree and vm/diag, vm_bigint/v45mem) and by Resource/System/README.md: keep until the user has reviewed the report",
