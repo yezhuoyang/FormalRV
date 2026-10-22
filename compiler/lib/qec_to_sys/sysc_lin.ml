@@ -489,28 +489,51 @@ let provable_ge ?(extra = []) (f : form) : bool =
         Hashtbl.replace farkas_memo key x; x))
   || (!fact_atoms && not !in_lemmas && product_rule fs f)
 
-(* `k` with the fact-times-atom rule on.  The fact generation moves on entry and on exit, so no
-   memo keyed by it (splits, separations, exact forms) carries an answer across the switch. *)
+(* A fact context's generation, named by its content.  What a memo keyed by `facts_gen` holds (a split,
+   an exact form, a separation, a certificate) is what the facts in force prove: the unit's quantified
+   clauses enter only as facts (`instances`, added by `with_facts`), and the quotient lemmas are identities.
+   So a context entered again with the same facts takes its generation back, and its entries hold there
+   again: the enclosing context after a case arm, the empty context of every callee read (`without_facts`).
+   A fresh generation at every entry and exit had P6 split every address of a unit again after each arm
+   (Pinnacle's pnForwardStep: 779 of its 800 s).  Under the product rules (`with_fact_atoms`) every entry
+   is fresh, since products register monus atoms as they are met.  SYSC_REUSE_GENS=0: every entry fresh. *)
+let reuse_gens = Sys.getenv_opt "SYSC_REUSE_GENS" <> Some "0"
+let gen_count = ref 0
+let context_gens : (int * (form list * form list), int) Hashtbl.t = Hashtbl.create 64
+let enter_gen () =
+  if not reuse_gens || !fact_atoms then (incr gen_count; facts_gen := !gen_count) else begin
+    let c = (!facts_ge, !facts_ne) in
+    let k = (Hashtbl.hash_param 256 1024 c, c) in
+    match Hashtbl.find_opt context_gens k with
+    | Some g -> facts_gen := g
+    | None ->
+        incr gen_count; facts_gen := !gen_count;
+        if Hashtbl.length context_gens > 100_000 then Hashtbl.reset context_gens;
+        Hashtbl.replace context_gens k !gen_count
+  end
+
+(* `k` with the fact-times-atom rule on.  The fact generation is fresh on entry and moves again on
+   exit, so no memo keyed by it (splits, separations, exact forms) carries an answer across the switch. *)
 let with_fact_atoms (k : unit -> 'a) : 'a =
   let saved = !fact_atoms in
-  fact_atoms := true; incr facts_gen;
-  Fun.protect ~finally:(fun () -> fact_atoms := saved; incr facts_gen) k
+  fact_atoms := true; enter_gen ();
+  Fun.protect ~finally:(fun () -> fact_atoms := saved; enter_gen ()) k
 
 let with_facts ?(ge = []) ?(ne = []) (k : unit -> 'a) : 'a =
   if ge = [] && ne = [] then k () else begin
     let sg = !facts_ge and sn = !facts_ne in
-    facts_ge := ge @ sg; facts_ne := ne @ sn; incr facts_gen;
-    Fun.protect ~finally:(fun () -> facts_ge := sg; facts_ne := sn; incr facts_gen) k
+    facts_ge := ge @ sg; facts_ne := ne @ sn; enter_gen ();
+    Fun.protect ~finally:(fun () -> facts_ge := sg; facts_ne := sn; enter_gen ()) k
   end
 
 (* `k` with no fact in force.  A callee's text is read without its caller's facts: the two units may
    use one name for different variables (a loop index `rv_s18`, a formal `k`).  The fact generation
-   moves on entry and on exit, as in `with_facts`. *)
+   is the empty context's on entry and the caller's again on exit, as in `with_facts`. *)
 let without_facts (k : unit -> 'a) : 'a =
   if !facts_ge = [] && !facts_ne = [] then k () else begin
     let sg = !facts_ge and sn = !facts_ne in
-    facts_ge := []; facts_ne := []; incr facts_gen;
-    Fun.protect ~finally:(fun () -> facts_ge := sg; facts_ne := sn; incr facts_gen) k
+    facts_ge := []; facts_ne := []; enter_gen ();
+    Fun.protect ~finally:(fun () -> facts_ge := sg; facts_ne := sn; enter_gen ()) k
   end
 
 let has_facts () = !facts_ge <> [] || !facts_ne <> []
@@ -1139,6 +1162,7 @@ let reset () =
   fact_uses := 0;
   Phys.reset fact_memo;
   Hashtbl.reset split_memo;
+  Hashtbl.reset context_gens;
   Hashtbl.reset atom_expr;
   Phys.reset poly_memo;
   Phys.reset node_ids;

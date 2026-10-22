@@ -25,7 +25,8 @@ let kept : (string * (string * string) list) list =
      [ ("split_ref", "a hook wired at start-up")
      ; ("lemmas_ref", "a hook wired at start-up")
      ; ("monus_forms", "a hook wired at start-up")
-     ; ("facts_gen", "stamps memo entries: it must never repeat")
+     ; ("facts_gen", "stamps memo entries: a generation names one fact context")
+     ; ("gen_count", "the last generation given out: one given out after a reset is new")
      ; ("cert_seen", "the certificate export writes each certificate once per process") ])
   ; ("sysc_prove.ml",
      [ ("aux_ge", "a hook wired at start-up")

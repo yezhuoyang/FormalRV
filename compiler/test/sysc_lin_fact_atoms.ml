@@ -81,4 +81,16 @@ let () =
     (holds ~req:without_clause aq_bw);
   (* the rule is scoped: off again after `with_fact_atoms` *)
   check "control: the rule is off after its scope" false (holds ~rule:false aq_bw);
-  print_endline "sysc_lin_fact_atoms: all checks passed (product rules, opaque-atom keys, C5 presence cap)"
+  (* a fact context keeps its generation (`Sysc_lin.enter_gen`): the same facts entered again, and an
+     enclosing context after an inner one, read the memo entries made there; other facts have their
+     own, and every entry under the product rules is fresh *)
+  let gen ge = Sysc_lin.with_facts ~ge (fun () -> !Sysc_lin.facts_gen) in
+  let f1 = [ ([ ("x", 1) ], -1) ] and f2 = [ ([ ("y", 1) ], -2) ] in
+  check "the same facts entered twice have one generation" true (gen f1 = gen f1);
+  check "control: other facts have another generation" false (gen f1 = gen f2);
+  check "the enclosing context has its generation again after an inner one" true
+    (Sysc_lin.with_facts ~ge:f1 (fun () ->
+       let g = !Sysc_lin.facts_gen in ignore (gen f2); g = !Sysc_lin.facts_gen));
+  let atoms () = Sysc_lin.with_fact_atoms (fun () -> !Sysc_lin.facts_gen) in
+  check "control: each entry under the product rules is fresh" false (atoms () = atoms ());
+  print_endline "sysc_lin_fact_atoms: all checks passed (product rules, opaque-atom keys, C5 presence cap, fact generations)"

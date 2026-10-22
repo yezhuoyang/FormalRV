@@ -451,7 +451,8 @@ let checked_once (table : (string * string, unit_ * 'a) Hashtbl.t) ?(arg = "") (
    compile `keep-routes` names, byte for byte, and a compile does not depend on the compiles before it
    in the process (test/pass_state).  Not reset: what the caller sets before a compile (`point`,
    Sysc_expand.explicit_maintenance, the printer's normaliser), the hooks modules wire at start-up, and
-   Sysc_lin.facts_gen, which only stamps memo entries and so must never repeat. *)
+   Sysc_lin.facts_gen, which only stamps memo entries: a generation names one fact context, and one
+   given out after a reset is new (Sysc_lin.enter_gen). *)
 let reset_pass_state () =
   List.iter (fun reset -> reset ())
     [ Sysc_ir.reset; Sysc_box.reset; Sysc_lin.reset; Sysc_prove.reset; Sysc_syscall.reset; Sysc_alloc.reset; Sysc_opt.reset
