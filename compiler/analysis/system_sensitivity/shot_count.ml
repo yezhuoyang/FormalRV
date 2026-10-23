@@ -124,10 +124,29 @@ let jacinto2026 = {
   event="one recovery: ehRecoverable on the measured exponent registers";
   source="FormalRV/Audit/Jacinto2026/Semantic/Compilation/StochasticSuccess.lean (jcRate*, jc_value)"}
 
+(* GidneyEkera2021Fixed/Semantic/Compilation/StochasticSuccess.lean, the fxRate definitions: GE2021's program at
+   d = 31 under GE2021's own error laws (anc/estimate_costs.py, p = 10^-3): a block-round at
+   0.1·(100p)^((d+1)/2) = 10^-17, a logical measurement or |Y+> at its d = 31 rounds, a CCZ-type or
+   |T> state at the two-level factory's output error at level distances (d1, d2) = (17, 31),
+   1.0188·10^-12 by compute_distillation_error, rounded up to 1.02·10^-12. The source success
+   1 - ehTail - 2^-8 >= 0.9919 at the point (source_at_point), the readout's printed synthesis
+   error E <= 3029·3·(29·10^-9 + 2^-28) <= 3·10^-4 (printed_budget_at_point, synthesis_at_point), and
+   the bound b >= 0.9916 (noiseless_at_point). *)
+let ge2021fixed = {
+  paper="ge2021fixed";
+  toffoli=Ccz_state;
+  codes=["Surface",{per_round=q "1/100000000000000000";logicals=1}];
+  measurement=q "31/100000000000000000";
+  ccz=q "102/100000000000000"; t=q "102/100000000000000";
+  source_success=q "9919/10000"; synthesis_error=q "3/10000";
+  bound=q "9916/10000";
+  event="one recovery: ehRecoverable on the measured exponent registers";
+  source="FormalRV/Audit/GidneyEkera2021Fixed/Semantic/Compilation/StochasticSuccess.lean (fxRate*, fx_value)"}
+
 let of_paper p =
   let r = match p with
     | "ge2021" -> ge2021 | "gidney2025" -> gidney2025 | "cainxu" -> cainxu
-    | "zhou2025" -> zhou2025 | "jacinto2026" -> jacinto2026
+    | "zhou2025" -> zhou2025 | "jacinto2026" -> jacinto2026 | "ge2021fixed" -> ge2021fixed
     | p -> fail ("no published rates for " ^ p) in
   if Q.gt r.bound (Q.sub r.source_success r.synthesis_error) then
     fail (p ^ ": the bound exceeds the source success less the synthesis error");

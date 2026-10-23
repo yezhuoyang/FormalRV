@@ -811,6 +811,12 @@ let dead_port_readout (c : ctx) (f : pfactor) (dst : csite) : prog option =
    the destructive transversal X read of q bound to c, `reset Z[q]`, the decode,
    and `when c: body`; the body must not mention q. *)
 let reset_read_enabled = Optional_passes.reset_read.cell
+(* `reset-read-linear`: the rule also tells two records apart by a nonzero constant difference of
+   their index polynomials (`const_diff`), as `match_fused` does; without it only a folded difference
+   that is a positive literal counts, and `m[6·i]` beside `m[6·i + 1]` is not told apart, so a
+   canonical `.qppm`'s loop of H, readout and flip keeps its three |Y+> quarter rotations (finding J9).
+   Off by default: it changes R1's output wherever the rule then applies. *)
+let reset_read_linear = Optional_passes.reset_read_linear.cell
 let reset_read_count = ref 0
 
 (* The Q-register wires a guard body names, or None for a node it cannot see
@@ -843,6 +849,35 @@ let rec flatten_items = function
   | Nop -> []
   | x -> [ x ]
 
+(* Exact polynomial expansion over atoms; a monomial is its sorted atom list. *)
+let rec poly_of (e : Gexpr.expr) : (string list * int) list =
+  let add a b =
+    List.fold_left (fun acc (m, c) ->
+      let c0 = try List.assoc m acc with Not_found -> 0 in
+      (m, c0 + c) :: List.remove_assoc m acc) a b
+    |> List.filter (fun (_, c) -> c <> 0) in
+  match e with
+  | Gexpr.Lit n -> if n = 0 then [] else [ ([], n) ]
+  | Gexpr.Var v -> [ ([ v ], 1) ]
+  | Gexpr.Add (a, b) -> add (poly_of a) (poly_of b)
+  | Gexpr.Mul (a, b) ->
+      List.fold_left (fun acc (ma, ca) ->
+        add acc (List.map (fun (mb, cb) -> (List.sort compare (ma @ mb), ca * cb)) (poly_of b)))
+        [] (poly_of a)
+  | other -> [ ([ "#" ^ Gexpr.pp (norm (fold other)) ], 1) ]
+
+let const_diff (a : Gexpr.expr) (b : Gexpr.expr) : int option =
+  let pa = poly_of a and pb = poly_of b in
+  let neg = List.map (fun (m, c) -> (m, - c)) pb in
+  let d = List.fold_left (fun acc (m, c) ->
+      let c0 = try List.assoc m acc with Not_found -> 0 in
+      (m, c0 + c) :: List.remove_assoc m acc) pa neg
+    |> List.filter (fun (_, c) -> c <> 0) in
+  match d with
+  | [] -> Some 0
+  | [ ([], c) ] -> Some c
+  | _ -> None
+
 let match_reset_read (items : ast list) : (pfactor * csite * csite * ast) option =
   let key e = norm (fold (of_gexpr e)) in
   let same_q f g = f.reg = g.reg && key f.qubit = key g.qubit in
@@ -851,6 +886,7 @@ let match_reset_read (items : ast list) : (pfactor * csite * csite * ast) option
   let separated x y =
     let positive = function Lit n -> n > 0 | _ -> false in
     x.creg <> y.creg ||
+    (!reset_read_linear && (match const_diff (key x.cidx) (key y.cidx) with Some c -> c <> 0 | None -> false)) ||
     positive (fold (Sub (key x.cidx, key y.cidx))) || positive (fold (Sub (key y.cidx, key x.cidx))) in
   let rec distinct = function
     | [] -> true | r :: rest -> List.for_all (separated r) rest && distinct rest in
@@ -1116,35 +1152,6 @@ let rec spine_take k p =
   | Nop -> None
   | App (x, rest) -> Option.map (fun (xs, r) -> (x :: xs, r)) (spine_take (k - 1) rest)
   | x when k = 1 -> Some ([ x ], Nop)
-  | _ -> None
-
-(* Exact polynomial expansion over atoms; a monomial is its sorted atom list. *)
-let rec poly_of (e : Gexpr.expr) : (string list * int) list =
-  let add a b =
-    List.fold_left (fun acc (m, c) ->
-      let c0 = try List.assoc m acc with Not_found -> 0 in
-      (m, c0 + c) :: List.remove_assoc m acc) a b
-    |> List.filter (fun (_, c) -> c <> 0) in
-  match e with
-  | Gexpr.Lit n -> if n = 0 then [] else [ ([], n) ]
-  | Gexpr.Var v -> [ ([ v ], 1) ]
-  | Gexpr.Add (a, b) -> add (poly_of a) (poly_of b)
-  | Gexpr.Mul (a, b) ->
-      List.fold_left (fun acc (ma, ca) ->
-        add acc (List.map (fun (mb, cb) -> (List.sort compare (ma @ mb), ca * cb)) (poly_of b)))
-        [] (poly_of a)
-  | other -> [ ([ "#" ^ Gexpr.pp (norm (fold other)) ], 1) ]
-
-let const_diff (a : Gexpr.expr) (b : Gexpr.expr) : int option =
-  let pa = poly_of a and pb = poly_of b in
-  let neg = List.map (fun (m, c) -> (m, - c)) pb in
-  let d = List.fold_left (fun acc (m, c) ->
-      let c0 = try List.assoc m acc with Not_found -> 0 in
-      (m, c0 + c) :: List.remove_assoc m acc) pa neg
-    |> List.filter (fun (_, c) -> c <> 0) in
-  match d with
-  | [] -> Some 0
-  | [ ([], c) ] -> Some c
   | _ -> None
 
 let match_fused (items : ast list) : (fused_gate * pfactor * pfactor) option =

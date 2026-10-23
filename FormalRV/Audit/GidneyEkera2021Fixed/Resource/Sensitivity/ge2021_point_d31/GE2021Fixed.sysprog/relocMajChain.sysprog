@@ -1,0 +1,11 @@
+gadget relocMajChain[data: 961*ctrl + 961, ancilla: rv_anc + 1028012*(n - 1) + 1028012, c: rv_ic + rv_qrec + 7294*(n - 1) + 1612*(n - 2) + 14510, syndrome: rv_is + rv_qsyn + 1488000*(n - 1) + 29760*(1 - (1 - (accBase - (n + qecParam30) + (n + qecParam30 - accBase)))) + 29760*(1 - (1 - (accBase + (n - 1) - (qecParam30 - 1) + (qecParam30 + (n - 1) - (accBase + 1))))) + 1547520](n, accBase, qecParam30, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 118550*(n - 2) + 763020 ns:
+  for 0 <= rv_peel1 < 1 - (1 - n) every 381290 ns:
+    @0 ns  call spacelikeFirst_cuccaroMAJ(n + qecParam30, accBase, qecParam30, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  for 0 <= k < n - 1 every 118550 ns:
+    @381290 ns  call spacelikeTrip_cuccaroMAJ(k + qecParam30, accBase + k + 1, k + qecParam30 + 1, rv_database, 655350*k + 655350, 20*k + 20, 654720*k + rv_qsyn + 654720, 1612*k + rv_qrec, 1028012*k + rv_anc + 1028012, 178560*k + rv_is + 178560, 5682*k + rv_ic + 5682)
+  case 1 - (1 - (n - 1)):
+    1:
+      @118550*(n - 2) + 762580 ns  call spacelikeLast_cuccaroMAJ(qecParam30 + (n - 1) - 1, accBase + (n - 1), qecParam30 + (n - 1), rv_database, 655350*(n - 1), 20*(n - 1), rv_qsyn + 654720*(n - 1), rv_qrec + 1612*(n - 1), rv_anc + 1028012*(n - 1) + 1028012, rv_is + 178560*(n - 1) + 178560, rv_ic + 5682*(n - 1) + 5682)
+    0:
+      @118550*(n - 2) + 762580 ns  call spacelikeLast_cuccaroMAJ(n + qecParam30, accBase, qecParam30, rv_database, 0, 0, rv_qsyn, rv_qrec + 1612*(n - 1), rv_anc + 1028012*(n - 1) + 1028012, rv_is + 178560*(n - 1) + 178560, rv_ic + 5682*(n - 1) + 5682)
+

@@ -1,0 +1,9 @@
+services GE2021Fixed.prog
+tick 500 ns
+service reaction_limited_carry_toffoli 10000 ns
+service double_access_lookup_toffoli 15500 ns
+assumption carry_toffoli source Library/1905.09749/source/main.tex:872-873 text Every Toffoli of a ripple-carry adder (runway pieces, folding, coset preparation) completes in one 10-us reaction time, its CCZ state included (GE2021's model, independent of the distance).
+assumption lookup_toffoli source Library/1905.09749/source/main.tex:869-870 text A lookup or unlookup Toffoli completes in d/2 = 15.5 us at d = 31 and a 1-us cycle (GE2021's double-access hallway at GidneyEkera2021Fixed's distance), its CCZ state included.
+assumption free_operations source Library/1905.09749/source/main.tex:1013-1014 text Measurements, record and parity guards, Cliffords, table-controlled writes and rotations take zero time; dependencies through them are kept. The program's coherent inverse-QFT rotations are priced at the PPM layer.
+assumption system_limits source OURS text Factories, decoders, routing and qubits are System assumptions (Resource/Inputs/GE2021Fixed.machine); this layer's value is the longest path.
+assumption unavailable_tables source OURS text Lookup tables and the modulus are not instantiated: table-dependent writes and branches take both alternatives, so the bound holds for every table value.

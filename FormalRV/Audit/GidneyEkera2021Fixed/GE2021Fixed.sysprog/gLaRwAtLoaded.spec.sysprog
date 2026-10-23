@@ -1,0 +1,3 @@
+spec gLaRwAtLoaded:
+  resource { qubits: 19429931 total, runtime: 269377278 ns, service_window: 0 .. 269377278 ns, gates: 4530432 total, factories: 32 total, decoders: 4576 total, classical_data_bandwidth: 9615895 bits/us, qubit_routing_bandwidth: 3035180 qubits/us, ancilla_bandwidth: 9461760 qubits/us }
+

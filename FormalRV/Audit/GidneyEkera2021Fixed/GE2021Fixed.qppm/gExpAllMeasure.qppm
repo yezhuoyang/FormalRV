@@ -1,0 +1,6 @@
+gadget gExpAllMeasure(wExp, expWire, numMults, cb):
+  for 0 <= g < numMults·wExp:
+    measure Z q[expWire+g] -> c[cb+g]
+    when c[cb+g]:
+      frame X q[expWire+g]
+

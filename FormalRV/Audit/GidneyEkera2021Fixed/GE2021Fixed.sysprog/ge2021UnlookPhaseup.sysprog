@@ -1,0 +1,45 @@
+gadget ge2021UnlookPhaseup[data: 961*ctrl + 961, ancilla: 59520*W + rv_anc + 603516*(2^kH*2^kL), c: 992*W + rv_ic + rv_qrec + 31*(W - 1) + 312*(2^kH - 1) + 312*((2^kH - 1)*2^kL) + 312*(2^kL - 1) + 312*((2^kL - 1)*2^kH) + 4288*(2^kH*2^kL) + 655, syndrome: 59520*W + rv_is + rv_qsyn + 238080*(2^kH - 1) + 238080*((2^kH - 1)*2^kL) + 238080*(2^kL - 1) + 238080*((2^kL - 1)*2^kH) + 357120*(2^kH*2^kL) + 476160](W, posBase, posStride, segLen, segStride, kL, kH, ppLow, ppHigh, tOff, qecParam65, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 297*((W - 1)*(W - (W - 368 + 367))) + 214155*(2^kH*2^kL) + 108790 ns:
+  for 0 <= i < W every 297*(W - (W - 368 + 367)) ns:
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen))]  -> c[31*i + rv_qrec]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 31]  -> c[31*i + rv_qrec + 1]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 62]  -> c[31*i + rv_qrec + 2]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 93]  -> c[31*i + rv_qrec + 3]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 124]  -> c[31*i + rv_qrec + 4]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 155]  -> c[31*i + rv_qrec + 5]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 186]  -> c[31*i + rv_qrec + 6]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 217]  -> c[31*i + rv_qrec + 7]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 248]  -> c[31*i + rv_qrec + 8]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 279]  -> c[31*i + rv_qrec + 9]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 310]  -> c[31*i + rv_qrec + 10]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 341]  -> c[31*i + rv_qrec + 11]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 372]  -> c[31*i + rv_qrec + 12]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 403]  -> c[31*i + rv_qrec + 13]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 434]  -> c[31*i + rv_qrec + 14]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 465]  -> c[31*i + rv_qrec + 15]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 496]  -> c[31*i + rv_qrec + 16]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 527]  -> c[31*i + rv_qrec + 17]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 558]  -> c[31*i + rv_qrec + 18]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 589]  -> c[31*i + rv_qrec + 19]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 620]  -> c[31*i + rv_qrec + 20]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 651]  -> c[31*i + rv_qrec + 21]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 682]  -> c[31*i + rv_qrec + 22]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 713]  -> c[31*i + rv_qrec + 23]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 744]  -> c[31*i + rv_qrec + 24]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 775]  -> c[31*i + rv_qrec + 25]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 806]  -> c[31*i + rv_qrec + 26]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 837]  -> c[31*i + rv_qrec + 27]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 868]  -> c[31*i + rv_qrec + 28]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 899]  -> c[31*i + rv_qrec + 29]
+    @0 ns  measure  basis=X  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)) + 930]  -> c[31*i + rv_qrec + 30]
+    for 0 <= rv_round3 < 31 every 1075 ns:
+      @550 ns  call surfaceRound(961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)), 59520*i + rv_anc + 960*rv_round3, 59520*i + rv_is + 960*rv_round3)
+    @67790 ns  syndrome[59520*i + rv_is:59520*i + rv_is + 29759] -> decode_syndrome  rounds=31  input_ns=31000 ns
+    for 0 <= rv_reset5 < 961 every 0 ns:
+      @33875 ns  measure  basis=Z  data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + rv_reset5 + 961*(segStride*(i/segLen))]  -> c[961*i + rv_ic + rv_reset5]
+      @34425 ns  c[961*i + rv_ic + rv_reset5] -> pauli_frame_update  X data[961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + rv_reset5 + 961*(segStride*(i/segLen))]
+    for 0 <= rv_round8 < 31 every 1075 ns:
+      @34465 ns  call surfaceRound(961*posBase + 961*(posStride*(i%segLen)) + 961*rv_database + 961*(segStride*(i/segLen)), 59520*i + rv_anc + 960*rv_round8 + 29760, 59520*i + rv_is + 960*rv_round8 + 29760)
+    @67790 ns  syndrome[59520*i + rv_is + 29760:59520*i + rv_is + 59519] -> decode_syndrome  rounds=31  input_ns=31000 ns
+    @98790 ns  c[31*i + rv_qrec:31*i + rv_qrec + 30] -> decode_syndrome  rounds=1
+  @297*((W - 1)*(W - (W - 368 + 367))) + 108790 ns  call maskedPhaseParity(W, kL, kH, ppLow, ppHigh, tOff, qecParam65, rv_database, 0, 0, rv_qsyn, 31*W + rv_qrec, 59520*W + rv_anc, 59520*W + rv_is, 961*W + rv_ic)
+

@@ -1,0 +1,12 @@
+runtime GE2021Fixed.prog
+layer prog
+program FormalRV/Audit/GidneyEkera2021Fixed/GE2021Fixed.prog
+inputs FormalRV/Audit/GidneyEkera2021Fixed/Resource/Inputs/GE2021Fixed.inputs
+services GE2021Fixed.prog.services
+paper ge2021fixed
+source FormalRV/Audit/GidneyEkera2021Fixed/GE2021Fixed.prog
+timed gRunwayAdd reaction_limited_carry_toffoli
+timed relocAdder reaction_limited_carry_toffoli
+timed unaryQROMSegCoh double_access_lookup_toffoli
+timed ge2021Unlookup double_access_lookup_toffoli
+bound 10069152040000 ns

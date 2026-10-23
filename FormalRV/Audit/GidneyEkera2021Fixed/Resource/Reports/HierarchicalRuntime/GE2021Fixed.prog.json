@@ -1,0 +1,223 @@
+{
+  "generation": {
+    "cpu_seconds": 395.703463,
+    "certificate_md5": "6f1af53e45f1b89801a0ef792d54dfad",
+    "runtime": {
+      "exact_ns": "10069152040000",
+      "seconds": 10069.15204,
+      "hours": 2.796986677777778,
+      "days": 0.11654111157407408
+    },
+    "engine": {
+      "unit_forms": 46,
+      "unit_instances": 6780,
+      "unit_applications_computed": 5669359,
+      "memo_hits": 7087322,
+      "certificates_checked": 0,
+      "certificates": 59,
+      "longest_unit_alone_ticks": 83680,
+      "unit_gadgets": [
+        "accYSwapG", "cPrepConst", "cPrepMasked", "copyWindowTo",
+        "cxCascade", "gExpAllMeasure", "gIdealIQFT", "gRunwayAdd",
+        "ge2021Unlookup", "geCopyFoldedWindow", "geShiftUp", "hadamards",
+        "readout", "relocAdder", "unaryQROMSegCoh"
+      ],
+      "decomposed": [],
+      "unresolved_branches": 0
+    }
+  },
+  "detail": {
+    "longest_path_ticks": 20138304080,
+    "coverage": {
+      "toffolis_scheduled": "6908051520",
+      "toffolis_in_source_census": "6908051520"
+    },
+    "engine": {
+      "unit_forms": 46,
+      "unit_instances": 6780,
+      "unit_applications_computed": 5669359,
+      "memo_hits": 7087322,
+      "certificates_checked": 59,
+      "certificates": 59,
+      "longest_unit_alone_ticks": 83680,
+      "walk_cpu_seconds": 235.59745399999997
+    }
+  },
+  "cpu_seconds": 631.8733520000001,
+  "certificate": {
+    "file": "compiler/_scratch/us2026-20261022/hrs/GE2021Fixed.prog.cert",
+    "md5": "6f1af53e45f1b89801a0ef792d54dfad",
+    "unit_schedules": 59,
+    "checked": 59
+  },
+  "mode": "check",
+  "theorems": [
+    "FormalRV.Resource.Runtime.longestPath_le_makespan",
+    "FormalRV.Resource.Runtime.longestPath_attained",
+    "FormalRV.Resource.Runtime.asap_le_start",
+    "FormalRV.Resource.Runtime.depsOK_append_frontier",
+    "FormalRV.Resource.Runtime.depsOK_shift",
+    "FormalRV.Resource.Runtime.valid_of_rename",
+    "FormalRV.Resource.Runtime.iter_skip",
+    "FormalRV.Resource.Runtime.satisfies_runtime"
+  ],
+  "services": {
+    "label": "GE2021Fixed.prog",
+    "tick": {
+      "exact_ns": "500",
+      "seconds": 5e-07,
+      "hours": 1.3888888888888888e-10,
+      "days": 5.787037037037037e-12
+    },
+    "services": [
+      {
+        "name": "reaction_limited_carry_toffoli",
+        "duration": {
+          "exact_ns": "10000",
+          "seconds": 1e-05,
+          "hours": 2.777777777777778e-09,
+          "days": 1.1574074074074075e-10
+        }
+      },
+      {
+        "name": "double_access_lookup_toffoli",
+        "duration": {
+          "exact_ns": "15500",
+          "seconds": 1.55e-05,
+          "hours": 4.3055555555555555e-09,
+          "days": 1.7939814814814814e-10
+        }
+      }
+    ],
+    "finite_limits": "none at this layer: concurrency caps, factories and batches are System assumptions",
+    "assumptions": [
+      {
+        "name": "carry_toffoli",
+        "source": "Library/1905.09749/source/main.tex:872-873",
+        "text": "Every Toffoli of a ripple-carry adder (runway pieces, folding, coset preparation) completes in one 10-us reaction time, its CCZ state included (GE2021's model, independent of the distance)."
+      },
+      {
+        "name": "lookup_toffoli",
+        "source": "Library/1905.09749/source/main.tex:869-870",
+        "text": "A lookup or unlookup Toffoli completes in d/2 = 15.5 us at d = 31 and a 1-us cycle (GE2021's double-access hallway at GidneyEkera2021Fixed's distance), its CCZ state included."
+      },
+      {
+        "name": "free_operations",
+        "source": "Library/1905.09749/source/main.tex:1013-1014",
+        "text": "Measurements, record and parity guards, Cliffords, table-controlled writes and rotations take zero time; dependencies through them are kept. The program's coherent inverse-QFT rotations are priced at the PPM layer."
+      },
+      {
+        "name": "system_limits",
+        "source": "OURS",
+        "text": "Factories, decoders, routing and qubits are System assumptions (Resource/Inputs/GE2021Fixed.machine); this layer's value is the longest path."
+      },
+      {
+        "name": "unavailable_tables",
+        "source": "OURS",
+        "text": "Lookup tables and the modulus are not instantiated: table-dependent writes and branches take both alternatives, so the bound holds for every table value."
+      }
+    ]
+  },
+  "inputs": {
+    "scalars": {
+      "recSlots": 2996271437,
+      "g": 5,
+      "ehB": 8,
+      "ehL": 1003,
+      "ehM": 1023,
+      "nA": 2026,
+      "cb": 10283,
+      "ctrl": 10282,
+      "tSize": 64,
+      "numWinMul": 700,
+      "numWin": 1010,
+      "numMults": 1010,
+      "expWire": 7252,
+      "addrZone": 7224,
+      "pieceLen": 300,
+      "gSep": 256,
+      "w": 3,
+      "W": 2048,
+      "wMul": 3,
+      "wExp": 3,
+      "addBase": 6908,
+      "outBase": 4816,
+      "wBase": 2408,
+      "pBase": 0,
+      "cm": 44,
+      "bits": 2048
+    },
+    "overrides": {},
+    "unavailable_large_scalars_or_bounded_tables": [
+      "N", "Ninv", "ehD", "ehA", "ehR0", "gInv", "T", "Tbar"
+    ]
+  },
+  "options": "none: the stage is read as installed; no compiler option applies at this layer",
+  "program_md5": "64a8306cce56949072bc6ed9f24a86f2",
+  "artifacts": [
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021Fixed/GE2021Fixed.prog",
+      "joined_bytes_md5": "861cb6890ab5ca4c6a72992912353519"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Inputs/GE2021Fixed.inputs",
+      "joined_bytes_md5": "2ff6847c8ecc79765595b7ccd2e73573"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.runtime",
+      "joined_bytes_md5": "617746ebbfbcce3dec3e476b3e77f181"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.services",
+      "joined_bytes_md5": "34be8ab721925b7973c1997feaa9fe13"
+    }
+  ],
+  "producing_executable_md5": "ce358d23ad719396c59c25fc57181afb",
+  "uncommitted_sources": [
+    "compiler/analysis/system_sensitivity/shot_count.ml",
+    "compiler/analysis/system_sensitivity/shot_count_cases.ml",
+    "compiler/lib/qppm_to_qec/optional_passes.ml",
+    "compiler/lib/qppm_to_qec/rules1.ml", "compiler/test/dune"
+  ],
+  "source_revision": "cd5f848fd4207f7892324229c1f47f3ca6bf20fc",
+  "label": "GE2021Fixed.prog",
+  "layer": "prog",
+  "paper": "ge2021fixed",
+  "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+  "schema": "formalrv-hierarchical-runtime-v1",
+  "status": "ESTABLISHED",
+  "result": {
+    "runtime": {
+      "exact_ns": "10069152040000",
+      "seconds": 10069.15204,
+      "hours": 2.796986677777778,
+      "days": 0.11654111157407408
+    },
+    "within_written_bound": true,
+    "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
+    "local_wire_lifetime": {
+      "exact_ns": "0",
+      "seconds": 0.0,
+      "hours": 0.0,
+      "days": 0.0
+    }
+  },
+  "written_specification": {
+    "bound": {
+      "exact_ns": "10069152040000",
+      "seconds": 10069.15204,
+      "hours": 2.796986677777778,
+      "days": 0.11654111157407408
+    },
+    "walk": [],
+    "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
+  },
+  "failures": [],
+  "settled": {
+    "check_report_md5": "053e11d80aeb0e361ae70efc6f803115",
+    "spec_md5": "617746ebbfbcce3dec3e476b3e77f181",
+    "source_revision": "cd5f848fd4207f7892324229c1f47f3ca6bf20fc",
+    "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
+  }
+}

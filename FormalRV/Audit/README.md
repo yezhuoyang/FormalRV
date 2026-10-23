@@ -22,6 +22,8 @@ flowchart LR
 
 One more study uses the same route in the other direction: [Textbook Shor on the Gidney–Ekerå machine](Textbook/README.md) keeps the architecture and replaces the algorithm by the textbook one, to show what the optimizations buy.
 
+A construction study closes a gap instead of exposing one: [GidneyEkera2021Fixed](GidneyEkera2021Fixed/README.md) keeps Gidney–Ekerå's program (a `use` of `GE2021.prog`, no copy) and changes what its design leaves free: distance 31, windows 3/3, eight carry runways, and a 31.5 M-qubit machine by GE2021's own per-tile rule. The VM validates 4.758 days per run, and Lean proves a success of at least 0.9432 per run: at most 5.04 days expected, where GE2021's verified figure is 6,984 years.
+
 Further audits started on 2026-10-17, chosen from the [literature survey](../../docs/reference/SHOR_AUDIT_LITERATURE_2026-10-17.md) for what the three above do not cover:
 
 | Audit | Main idea being tested | Start here |
