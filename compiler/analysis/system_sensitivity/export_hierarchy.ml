@@ -110,6 +110,16 @@ let git_head root =
   (try Sys.remove out with _ -> ());
   head
 
+(* A source with control blocks (textbook Shor wraps its modular
+   exponentiation in `ctrl j:`) is planned as the compiler elaborates it
+   ([Progc.elaborate]: control elimination, whose soundness Lean proves for that
+   source in Audit/Textbook/Semantic/Compilation/ControlElimination, then
+   reversal); a source without one is planned as written, as before. *)
+let as_compiled (f : Prog.prog_file) =
+  let ctl=List.exists (fun (g : Prog.gadget_decl) -> Ctrl_elim.has_ctrl g.dbody) f.fgadgets
+    || List.exists (fun (p : Prog.prog_decl) -> Ctrl_elim.has_ctrl p.pbody) f.fprograms in
+  if ctl then Progc.elaborate f else f
+
 (* A stage's paper: its spec's `paper`, else the Audit folder of its program. *)
 let paper_of (spec : Runtime_spec.spec) = match spec.paper with
   | Some p -> p
@@ -171,7 +181,7 @@ let hrs mode spec_path root report_path cert_path =
     let r=Layer_program.run ~trip_limit:200000000 ~point ~arrays ~unknown_tables ~profile
       ~macro:(fun ~controls:_ _ _ -> None) ~node:(fun _ -> None)
       ~leaf:census_leaf
-      (Prog.parse_file (Progc.load_prog (Filename.concat root (source_path ())))) in
+      (as_compiled (Prog.parse_file (Progc.load_prog (Filename.concat root (source_path ()))))) in
     Option.value ~default:Z.zero (List.assoc_opt "uncovered_source_toffolis" r.totals.work) in
   let file_md5 p = Digest.to_hex (Digest.string (Artifact_io.read_file p)) in
   let layer_name=match spec.layer with Runtime_spec.Prog -> "prog" | Qppm -> "qppm" | Qec -> "qec" in
@@ -217,13 +227,15 @@ let hrs mode spec_path root report_path cert_path =
     [producing_executable_md5 ();layer_name;program_md5;Digest.to_hex (Digest.string services_text);
      Digest.to_hex (Digest.string (Artifact_io.read_file (Filename.concat root spec.inputs)));
      String.concat "," (List.map (fun (k,v) -> k^"="^string_of_int v) point);
-     String.concat "," unknown_tables;String.concat "," spec.walk]))) in
+     String.concat "," unknown_tables;String.concat "," spec.walk;String.concat "," spec.decompose;
+     String.concat "," (List.map (fun (g,d) -> g^":"^string_of_int d) spec.split)]))) in
   let compute () = match spec.layer with
     | Runtime_spec.Prog ->
         let macros=List.map (fun (m,service) -> match service with
           | Some s -> m,s
           | None -> refuse ("the prog stage prices the Toffolis of each timed macro: `timed "^m^" <service>`")) spec.timed in
-        let r=Layer_runtime.prog ~cache ~lp ~services ~macros ~point ~arrays ~unknown_tables (Prog.parse_file program_text) in
+        let r=Layer_runtime.prog ~cache ~decompose:spec.decompose ~split:spec.split ~lp ~services ~macros ~point ~arrays ~unknown_tables
+          (as_compiled (Prog.parse_file program_text)) in
         let scheduled=List.fold_left (fun a (_,v) -> Z.add a v) Z.zero
           (List.filter (fun (k,_) -> List.mem k (List.map snd macros)) r.counts) in
         let census=source_toffolis () in
@@ -231,10 +243,11 @@ let hrs mode spec_path root report_path cert_path =
           refuse (Printf.sprintf "Toffoli coverage: scheduled %s, source census %s" (Z.to_string scheduled) (Z.to_string census));
         r,`Assoc["toffolis_scheduled",`String (Z.to_string scheduled);"toffolis_in_source_census",`String (Z.to_string census)]
     | Runtime_spec.Qppm ->
-        let r=Layer_runtime.qppm ~cache ~lp ~services ~timed ~point ~arrays ~unknown_tables (Qppm_parse.parse_file program_text) in
+        let r=Layer_runtime.qppm ~cache ~decompose:spec.decompose ~split:spec.split ~lp ~services ~timed ~point ~arrays ~unknown_tables (Qppm_parse.parse_file program_text) in
         r,`Assoc (List.map (fun (k,v) -> k,`String (Z.to_string v)) r.counts)
     | Runtime_spec.Qec ->
-        let r=Layer_runtime.qec ~cache ~loop_runs:(List.mem "loop-runs" spec.walk) ~lp ~services ~timed ~point ~arrays ~unknown_tables
+        if spec.split<>[] then invalid_arg "export_hierarchy: split applies to the prog and qppm layers";
+        let r=Layer_runtime.qec ~cache ~decompose:spec.decompose ~loop_runs:(List.mem "loop-runs" spec.walk) ~lp ~services ~timed ~point ~arrays ~unknown_tables
           (Qec_text_input.parse program_text) in
         let requests=Option.value ~default:Z.zero (List.assoc_opt "magic_requests_ccz" r.counts) in
         let census=source_toffolis () in

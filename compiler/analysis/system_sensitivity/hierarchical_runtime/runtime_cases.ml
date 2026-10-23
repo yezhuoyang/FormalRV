@@ -347,6 +347,26 @@ let () =
   check (Printf.sprintf "one loop level walked: a unit per row (got %d)" (units 1)) (units 1=3);
   check (Printf.sprintf "two loop levels walked: a unit per cell (got %d)" (units 2)) (units 2=12);
 
+  (* A walked call placed by a shift moves every unit inside it, a nested
+     placement added to its caller's (the textbook program's `@ shift(m)`). *)
+  let file=Qppm_parse.parse_file (String.concat "\n" [
+    "gadget u(k):";
+    "  measure Z q[k] -> m[0]";
+    "gadget w(k):";
+    "  u(k) @ id()";
+    "  measure Z q[k+1] -> m[1]";
+    "  u(k) @ shift(2)";
+    "program[q: 20, c: 2]:";
+    "  w(1) @ shift(5)";
+    ""]) in
+  let shifts=ref [] in
+  ignore (Qppm_plan.plan ~decompose:["w"] ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] ~timed:[] file
+    ~register:(fun key (c:Qppm_plan.unit_call) -> shifts:=(key,c.shift) :: !shifts;
+      [{Layer_walk.tag=Unit_keys.id_tag;count=Gexpr.Lit 1}]));
+  check "a shifted walked call moves its units"
+    (List.sort compare !shifts=List.sort compare
+      [Qppm_plan.Unit_gadget "u",5;Qppm_plan.Unit_gadget "u",7;Qppm_plan.Unit_segment 1,5]);
+
   (* Written specifications: absent fields, units, limits. *)
   ignore (Runtime_spec.parse_services "services s\ntick 1 ns\nservice a 3 ns\n");
   refuses "missing tick" (fun () -> Runtime_spec.parse_services "services s\nservice a 1 ns\n");
@@ -377,6 +397,13 @@ let () =
   check "two walk options are read" ((Runtime_spec.parse_spec (spec ^ "walk marks\nwalk wide-parities\n")).walk=["marks";"wide-parities"]);
   check "loop-runs is a walk option" ((Runtime_spec.parse_spec (spec ^ "walk loop-runs\n")).walk=["loop-runs"]);
   refuses "a walk option twice" (fun () -> Runtime_spec.parse_spec (spec ^ "walk marks\nwalk marks\n"));
+  check "decompose and split are read"
+    (let s=Runtime_spec.parse_spec (spec ^ "decompose g\ndecompose h\nsplit g 2\n") in
+     s.decompose=["g";"h"] && s.split=["g",2] && (Runtime_spec.parse_spec spec).split=[]);
+  refuses "a gadget decomposed twice" (fun () -> Runtime_spec.parse_spec (spec ^ "decompose g\ndecompose g\n"));
+  refuses "a split without a depth" (fun () -> Runtime_spec.parse_spec (spec ^ "split g\n"));
+  refuses "a split of depth 0" (fun () -> Runtime_spec.parse_spec (spec ^ "split g 0\n"));
+  refuses "a gadget split twice" (fun () -> Runtime_spec.parse_spec (spec ^ "split g 1\nsplit g 2\n"));
 
 
   (* A small QEC program: a timed Toffoli gadget called in a loop by an
@@ -423,12 +450,30 @@ let () =
   let keys=Hashtbl.fold (fun (k,_) _ acc -> k::acc) registered [] in
   check "QEC plan: one unit per data block" (List.length (List.filter ((=) (Qec_plan.Unit_gadget "tof")) keys)=3);
   check "QEC plan: loose program statements are a segment"
-    (List.exists (function Qec_plan.Unit_segment _ -> true | _ -> false) keys)
+    (List.exists (function Qec_plan.Unit_segment _ -> true | _ -> false) keys);
+  (* A gadget addressing its blocks from its data base is keyed by that base:
+     called at data base 5 it names the program's block 5, the block a program
+     statement names as LogicData[5]. *)
+  let rv=Gexpr.Add (Gexpr.Var "rv_database",q) in
+  let based={(file 1) with
+    gadgets=[gadget "far" ["q"] (seq (surgery "M3" [data rv Z;data (Gexpr.Add (rv,Gexpr.Lit 1)) Z] (b 0 2)))];
+    body=seq ([call ~relocation:(Gexpr.Lit 5 :: List.map (fun _ -> Gexpr.Lit 0) (List.tl bases)) "far" [Gexpr.Lit 0]]
+      @ surgery "M4" [data (Gexpr.Lit 5) Z;data (Gexpr.Lit 7) Z] (b 4 6))} in
+  Hashtbl.reset registered;
+  ignore (Qec_plan.plan ~point:["N",3] ~arrays:(fun _ _ -> None) ~unknown_tables:[] ~timed:["far"] based ~register);
+  check "QEC plan: a unit is keyed by its data base"
+    (Hashtbl.fold (fun (k,slots) _ acc -> acc || (k=Qec_plan.Unit_gadget "far"
+      && List.mem (Source_events.Known (Source_events.const 5)) slots)) registered false)
   end;
   (* An index into an unavailable table is never evaluated, so it keys nothing. *)
   let e=Gexpr.Add (Gexpr.Var "q",Gexpr.Mod (Gexpr.Arr ("T",Gexpr.Add (Gexpr.Var "i",Gexpr.Var "t")),Gexpr.Lit 2)) in
   check "unavailable table index" (List.sort compare (Unit_keys.key_vars ["T"] e)=["q"]);
   check "available table index" (List.sort compare (Unit_keys.key_vars [] e)=["i";"q";"t"]);
+  (* A variable in the bound of a known table's maximum is never bound to the
+     relocation base; an unknown table's read is withheld unevaluated. *)
+  let e=Gexpr.Add (Gexpr.Var "r",Gexpr.TableMax ("S",Gexpr.Add (Gexpr.Var "n",Gexpr.Lit 2))) in
+  check "known table bound" (Qec_plan.table_vars [] e=["n"]);
+  check "unknown table bound" (Qec_plan.table_vars ["S"] e=[]);
 
   (* A paper's success model: its own formula, rounded as it prints it. *)
   let md=Runtime_spec.parse_success

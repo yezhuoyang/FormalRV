@@ -164,11 +164,14 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
   let segments=ref [] and unit_names=ref SS.empty in
   let wrappers=Hashtbl.create 64 and wrapper_names=Hashtbl.create 64 in
   let off=Gexpr.Var offset_var in
-  let rec convert ~owner ~scope (p : Prog.circ) =
+  (* [split] gives an owner's walked loop depth: its loops down to that depth
+     are walked and the runs inside them are units. *)
+  let rec convert ~owner ~scope ~depth (p : Prog.circ) =
     let formal_blocked x = Hashtbl.mem blocked (owner,x) in
     let avail e = available ~scope ~formal_blocked e in
     let rec items acc = function Prog.CSeq (a,b) -> items (items acc a) b | Prog.CSkip -> acc | p -> p::acc in
-    let loose p = SS.is_empty (callees SS.empty p) && not (has_loop p && List.mem owner split) in
+    let walked=Option.value ~default:0 (List.assoc_opt owner split) in
+    let loose p = SS.is_empty (callees SS.empty p) && not (has_loop p && depth < walked) in
     let segment run =
       let body=List.fold_left (fun a s -> if a=Prog.CSkip then s else Prog.CSeq (a,s)) Prog.CSkip run in
       let es,binders=exprs body in
@@ -203,10 +206,10 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
           go (Sequence (acc,structural x)) [] rest
     and structural (p : Prog.circ) = match p with
       | Prog.CForRange (v,lo,hi,b) | CForRangeH (v,lo,hi,b) ->
-          Loop (v,norm lo,norm hi,par_name v,convert ~owner ~scope:(v::scope) b)
-      | CForRangeDown (v,hi,b) -> Loop_down (v,norm hi,par_name v,convert ~owner ~scope:(v::scope) b)
-      | CIte (c,a,b) -> Choice (c,convert ~owner ~scope a,convert ~owner ~scope b)
-      | CCif (_,b) -> Envelope (Zero,convert ~owner ~scope b)
+          Loop (v,norm lo,norm hi,par_name v,convert ~owner ~scope:(v::scope) ~depth:(depth+1) b)
+      | CForRangeDown (v,hi,b) -> Loop_down (v,norm hi,par_name v,convert ~owner ~scope:(v::scope) ~depth:(depth+1) b)
+      | CIte (c,a,b) -> Choice (c,convert ~owner ~scope ~depth a,convert ~owner ~scope ~depth b)
+      | CCif (_,b) -> Envelope (Zero,convert ~owner ~scope ~depth b)
       | CCall (raw,args,m) when ancestor (Prog.callee_of raw) && not (Prog.is_reversed raw) ->
           (match translation m with
           | Some shift -> Invoke (Prog.callee_of raw,args @ [Gexpr.Add (off,shift)])
@@ -257,8 +260,8 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
     go Zero [] (List.rev (items [] p)) in
   let decls=Hashtbl.create 64 in
   Hashtbl.iter (fun name (g : Prog.gadget_decl) -> if ancestor name then
-    add_decl decls name (g.dparams @ [offset_var]) (convert ~owner:name ~scope:[] g.dbody)) gadgets;
-  let root=convert ~owner:"program" ~scope:[] body in
+    add_decl decls name (g.dparams @ [offset_var]) (convert ~owner:name ~scope:[] ~depth:0 g.dbody)) gadgets;
+  let root=convert ~owner:"program" ~scope:[] ~depth:0 body in
   on_segments (List.rev !segments);
   let profile : profile = {name="Program units";prices=[Unit_keys.id_tag,Q.zero];
     ppm_leaf=(fun _ -> fail "Program plan has no PPM leaves");

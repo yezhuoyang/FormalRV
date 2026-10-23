@@ -109,6 +109,21 @@ let pow_vars (e : Gexpr.idx) =
     | RecBand (a,b,c) -> List.concat_map (go under) [a;b;c] in
   go false e
 
+(* The variables in the index or bound of a read of a known table: bound to the
+   relocation base, `tablemax(synthBits, n + 2)` would read past the table
+   (the textbook transform's ancilla offsets). An unknown table's read is
+   withheld before its index is evaluated, so its variables stay free. *)
+let table_vars unknown_tables (e : Gexpr.idx) =
+  let rec go under (e : Gexpr.idx) = match e with
+    | Gexpr.Var v -> if under then [v] else []
+    | Lit _ -> []
+    | Arr (t,a) | TableMax (t,a) -> go (under || not (List.mem t unknown_tables)) a
+    | Pow (a,b) | Add (a,b) | Sub (a,b) | Mul (a,b) | Div (a,b) | Mod (a,b) -> go under a @ go under b
+    | IfLt (a,b,c,d) -> List.concat_map (go under) [a;b;c;d]
+    | Sum (_,a,b) -> go under a @ go under b
+    | RecBand (a,b,c) -> List.concat_map (go under) [a;b;c] in
+  go false e
+
 let rec prog_data_exprs (p : Qec_ast.prog) = match p with
   | Qec_ast.Skip | Call _ -> []
   | Stmt s -> stmt_data_exprs s
@@ -120,7 +135,15 @@ let rec prog_data_exprs (p : Qec_ast.prog) = match p with
    constants that data addresses subtract (the hot register's 1,280) and
    small enough that products of record offsets stay in range. A record
    offset that still truncates can only merge record identities within one
-   unit, which adds dependencies and never removes one. *)
+   unit, which adds dependencies and never removes one.
+
+   The data base `rv_database` is not one of them (2026-10-23): a data block is
+   named by its address, so a unit's blocks must be the program's. Bound to the
+   base, a gadget's blocks at data base m and the same gadget's at data base 0
+   were one wire, and a block the program body names directly (an exponent
+   qubit's `LogicData[j]`) was not the block a gadget names as
+   `LogicData[rv_database + j]`: their dependencies were lost. It is keyed by
+   its value. *)
 let relative_base = 1 lsl 16
 
 type unit_key = Unit_gadget of string | Unit_segment of int
@@ -206,13 +229,14 @@ let plan ?(decompose=[]) ?(loop_runs=false) ~point ~arrays ~unknown_tables ~(tim
   Hashtbl.iter (fun name (g:gadget) ->
     List.iter (fun v -> Hashtbl.replace relevant (name,v) ())
       (List.concat_map (key_vars unknown_tables) (prog_data_exprs g.gbody)
-       @ List.concat_map pow_vars (fst (prog_exprs g.gbody)))) gadgets;
+       @ List.concat_map pow_vars (fst (prog_exprs g.gbody))
+       @ List.concat_map (table_vars unknown_tables) (fst (prog_exprs g.gbody)))) gadgets;
   let changed=ref true in
   while !changed do
     changed:=false;
     Hashtbl.iter (fun name (g:gadget) -> if arg_flows name g.gbody then changed:=true) gadgets
   done;
-  let relative x = String.starts_with ~prefix:"rv_" x in
+  let relative x = String.starts_with ~prefix:"rv_" x && x<>"rv_database" in
   let base=Source_events.Known (Source_events.const relative_base) in
   let segments=Hashtbl.create 64 and unit_names=ref SS.empty in
   let rec convert ~owner ~scope p =
@@ -239,7 +263,7 @@ let plan ?(decompose=[]) ?(loop_runs=false) ~point ~arrays ~unknown_tables ~(tim
       let vars=List.sort_uniq compare (List.concat_map Sysc_ir.expr_vars exprs)
         |> List.filter (fun v -> not (List.mem v binders)) in
       let data=List.concat_map (key_vars unknown_tables) (prog_data_exprs body)
-        @ List.concat_map pow_vars exprs in
+        @ List.concat_map pow_vars exprs @ List.concat_map (table_vars unknown_tables) exprs in
       (* A program parameter the run names, not shadowed by a formal or a loop
          variable, takes its input value (it names one record either way). *)
       let formals=if owner="program" then [] else formal_names (formals_of owner) in

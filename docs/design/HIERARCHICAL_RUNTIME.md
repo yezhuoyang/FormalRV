@@ -71,6 +71,9 @@ All in `FormalRV/Audit/<Paper>/Resource/Runtime/`, one triple per stage `<stem>.
                                     at the prog layer its Toffolis take <service>
    reserve <table>                  an input table reserved both ways (every entry taken)
    specialize <file>                `--specialize name=value` options fixing inputs
+   decompose <gadget>               a gadget walked through its loops and calls from the start
+   split <gadget> <depth>           its runs walked <depth> loop levels deep from the start
+                                    (prog: depth 1; qppm: up to 16)
    bound <ns> ns
    ```
 
@@ -79,7 +82,27 @@ All in `FormalRV/Audit/<Paper>/Resource/Runtime/`, one triple per stage `<stem>.
    run compares its CCZ requests with the source census. Gadgets that call timed macros are walked
    through their loops and calls. A unit too large for one event list is cut further, automatically:
    a run of statements walks one more loop level, and a QEC gadget with calls inside that is large and
-   extracted for many arguments is walked through its calls.
+   extracted for many arguments is walked through its calls. Each such cut restarts the plan; where a
+   gadget is known to be too large (an inverse QFT over the whole exponent register), `decompose`
+   names it and `split` the loop depth of its runs, and the plan starts with them cut. Finer units
+   keep every dependency, so the longest path does not change. Decomposing a timed macro at the PPM
+   and QEC layers keeps it timed at the prog layer, where its Toffolis need their service: the
+   textbook program's `!ctl!cAddModN` is one unit there, and at the PPM and QEC layers its pieces are
+   (the adders do not depend on the multiplier bit that controls the addition, so one unit serves
+   every bit, where the whole addition is a unit per bit).
+
+   A walked call may be placed by a shift (`@ shift(m)` in a PPM program): as in the prog planner,
+   the walked gadgets take an extra formal `__off`, the program's is 0, a walked call passes its
+   caller's plus its shift, and every unit inside is extracted in place and moved by it. In a QEC
+   unit a variable in the index or bound of a known table's read (`tablemax(synthAnc, n + 2)`) is
+   keyed: bound to the relocation base it would read past the table.
+
+   A source program written with `ctrl` blocks (the textbook circuit's controlled multiplications) is
+   read as the compiler reads it: control elimination turns each controlled call into a call of a
+   `!ctl!` gadget whose body carries the extra control, so the census, the prog row and the timed
+   names are those of the compiled gadgets (`timed !ctl!cAddModN`). A call argument whose value does
+   not fit the machine integers (a 2048-bit constant `2^j a mod N`) is withheld from the unit key, as an
+   unknown input is.
 3. **`HierarchicalRuntime.lean`**: copy CainXu2026's and change its namespace, paths and assumption
    theorems. `bounds` pins the bounds, and `gaps` the exact ratios between rows; for the paper's
    calculation and the System row, add `paperNs` and `systemNs` as in GE2021. Import it from
@@ -244,6 +267,23 @@ names the unit:
   the same longest path, its walk 139 s against 433 s. The keys of loop bodies and shared calls are
   computed and compared the same way (a PPM walk spent most of its time collecting the key arrays and
   mark pairs it built for every call).
+- **Fixed on 2026-10-23: QEC data blocks are the program's.** The QEC planner bound every `rv_*`
+  formal to the relocation base 65,536, the data base `rv_database` included. A data block is named
+  by its address, so a gadget's blocks `LogicData[rv_database + k]` were never the blocks the
+  program body names directly (an exponent qubit's `LogicData[j]`; GE2021's main names
+  `LogicData[ctrl]`, Gidney2025's twelve `LogicData[b + expBase]`, CainXu2026's three), and a
+  gadget's blocks at two data bases were one wire. The first loses dependencies, the second adds
+  false ones. `rv_database` is now keyed by its value (`runtime_cases`: a unit called at data base 5
+  is keyed by 5). Gidney2025's QEC row at the same revision otherwise: 30.599 h before, 45.854 h
+  after. QEC rows computed before this fix are to be computed again.
+- **Textbook Shor (2026-10-23).** Its inverse transform has m(m-1)/2 = 8.4·10⁶ controlled
+  rotations at m = 4,096. At the prog layer `split qftInv 1` makes each `i` one unit, whose
+  canonical events are shared across the units; a unit per pair took 37 GB. At the PPM layer a
+  run without binders is extracted once per relocation key, the value of its expressions with its
+  data qubits relative to the lowest, and moved (`Longest_path.translate`), so a pair costs a
+  translated instance and no extraction. Footprints are measured as macOS reports them (`top`
+  `mem`, `/usr/bin/time -l` "peak memory footprint"): the resident size leaves out compressed
+  pages, and a 37 GB walk showed 3 to 4.5 GB.
 - Fixed on 2026-10-21: the QEC planner now keys a `ppmrot` by its axis, T count and rounds (a
   `ppmrot` alone in a run, as in a readout, left its block base unbound), and the QEC extractor binds
   the program's parameters a unit gadget's body names (Jacinto2026's `jcUnlookup` reads `bits`).

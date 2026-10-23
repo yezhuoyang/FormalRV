@@ -173,5 +173,12 @@
   "rule": "in flight: do not move, rename or delete",
   "paths": "FormalRV/Audit/Gidney2025Fixed/**, compiler/_scratch/g25fixed-20261023/**",
   "since": "2026-10-23"
+ },
+ {
+  "session": "claude-2568d35f (textbook runtime)",
+  "lane": "Textbook hierarchy: prog/PPM/QEC runtime rows of the textbook Shor program on GE2021's QEC recipe, the success hierarchy, and the ResourceVC entry",
+  "rule": "in flight: do not move, rename or delete",
+  "paths": "FormalRV/Audit/Textbook/Resource/{Runtime,Reports/HierarchicalRuntime}/**, compiler/analysis/system_sensitivity/{export_hierarchy,source_events,shot_count}.ml, compiler/analysis/system_sensitivity/hierarchical_runtime/{runtime_spec,layer_runtime,prog_plan,qppm_plan,qec_plan,runtime_cases}.ml",
+  "since": "2026-10-23"
  }
 ]
