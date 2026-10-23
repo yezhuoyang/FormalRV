@@ -438,7 +438,7 @@ let () =
     body=seq ([call ~relocation:(List.map (fun _ -> Gexpr.Lit 0) bases) "outer" [Gexpr.Lit n_calls]]
       @ surgery "M2" [data (Gexpr.Lit 0) Z;data (Gexpr.Lit 5) Z] (b 4 6))} in
   let registered=Hashtbl.create 8 in
-  let register key slots _ =
+  let register key slots _ _ =
     let id=match Hashtbl.find_opt registered (key,slots) with
       | Some id -> id | None -> let id=Hashtbl.length registered+1 in Hashtbl.add registered (key,slots) id; id in
     [{Layer_walk.tag=Unit_keys.id_tag;count=Gexpr.Lit id};

@@ -524,6 +524,24 @@ let translate lp iid d =
       Hashtbl.add lp.translations (iid,d) j;
       j
 
+(* The instance [iid] with every program wire renamed by the injective [f], and
+   the frame records of its wires with them: a QEC run extracted once is placed
+   on the blocks of another (Lean: valid_relabel). *)
+let relabel lp iid f =
+  let i=Hashtbl.find lp.instances iid in
+  let wires=Array.map f i.wires in
+  let sorted=Array.copy wires in
+  Array.sort Int.compare sorted;
+  for k=1 to Array.length sorted-1 do
+    if sorted.(k)=sorted.(k-1) then fail "a relabelling that merges two wires"
+  done;
+  let records=Array.map (fun id -> match lp.record_key.(id) with
+    | K_wire w -> intern lp (Wire_frame (f w))
+    | _ -> id) i.records in
+  let j=Hashtbl.length lp.instances+1 in
+  Hashtbl.add lp.instances j {i with wires;records};
+  j
+
 (* Earliest starts of a form from entry ready ticks of its globals, the ready
    tick [local] of its other wires and every event, and the entry marks of each
    record ([seed_w] write, [seed_a] access), and the check of given starts.

@@ -281,7 +281,11 @@ names the unit:
   canonical events are shared across the units; a unit per pair took 37 GB. At the PPM layer a
   run without binders is extracted once per relocation key, the value of its expressions with its
   data qubits relative to the lowest, and moved (`Longest_path.translate`), so a pair costs a
-  translated instance and no extraction. Footprints are measured as macOS reports them (`top`
+  translated instance and no extraction. The QEC planner does the same with data blocks: a run
+  without binders whose extractions name its own merges is keyed by its expression values with its
+  data blocks relative to the lowest, and placed on other blocks by `Longest_path.relabel` (wires
+  renamed by an injective map, frame records with them). Small points give the same rows with and
+  without these keys (PPM n = 64, 128, 256; QEC n = 64, 128). Footprints are measured as macOS reports them (`top`
   `mem`, `/usr/bin/time -l` "peak memory footprint"): the resident size leaves out compressed
   pages, and a 37 GB walk showed 3 to 4.5 GB.
 - Fixed on 2026-10-21: the QEC planner now keys a `ppmrot` by its axis, T count and rounds (a

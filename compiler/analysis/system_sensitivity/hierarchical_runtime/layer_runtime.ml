@@ -294,9 +294,21 @@ let qec ?cache ?(decompose=[]) ?(loop_runs=false) ~(lp:Longest_path.t) ~(service
     | _ -> 0 in
   (* The program's parameters at the point, for gadget bodies that name them. *)
   let globals=List.map (fun (k,v) -> k,Source_events.Known (Source_events.const v)) point in
-  let blocks=Hashtbl.create 4096 in
+  let blocks=Hashtbl.create 4096 and block_of=Hashtbl.create 4096 in
   let global (fam,block) = match Hashtbl.find_opt blocks (fam,block) with
-    | Some g -> g | None -> let g=Hashtbl.length blocks in Hashtbl.add blocks (fam,block) g; g in
+    | Some g -> g | None -> let g=Hashtbl.length blocks in
+        Hashtbl.add blocks (fam,block) g; Hashtbl.add block_of g (fam,block); g in
+  (* Runs extracted once per relocation key (marshalled, so the hash reads all
+     of it): the instance and its lowest data block; and the instances moved. *)
+  let relocated=Hashtbl.create 1024 and moved=Hashtbl.create 1024 in
+  let relocation_key key k = (match key with Qec_plan.Unit_segment i -> i | Unit_gadget _ -> -1),Marshal.to_string k [] in
+  let move iid d =
+    if d=0 then iid else match Hashtbl.find_opt moved (iid,d) with
+    | Some j -> j
+    | None ->
+        let j=Longest_path.relabel lp iid (fun w ->
+          let fam,block=Hashtbl.find block_of (w/2) in 2*global (fam,block+d)) in
+        Hashtbl.add moved (iid,d) j; j in
   let sources=Hashtbl.create 1024 in
   let registered=Hashtbl.create 1024 in
   (* A unit gadget with calls inside (a lookup and its table writes) is walked
@@ -315,7 +327,12 @@ let qec ?cache ?(decompose=[]) ?(loop_runs=false) ~(lp:Longest_path.t) ~(service
   List.iter (fun (g : Qec_ast.gadget) -> if calls g.gbody then Hashtbl.replace composite g.gname ()) file.gadgets;
   let composite_limit=1_000_000 and repeats=16 in
   let large=Hashtbl.create 16 in
-  let register key slots segment =
+  let register key slots segment relocation =
+    match relocation with
+    | Some (k,low) when Hashtbl.mem relocated (relocation_key key k) ->
+        let iid,low0=Hashtbl.find relocated (relocation_key key k) in
+        id_charge (move iid (low-low0))
+    | _ ->
     let k=(key,slots) in
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
       let names=Hashtbl.create 64 and outside=Hashtbl.create 16 and record_names=Hashtbl.create 64 in
@@ -358,10 +375,12 @@ let qec ?cache ?(decompose=[]) ?(loop_runs=false) ~(lp:Longest_path.t) ~(service
       let durations=Array.map (fun (e:Source_events.event) -> duration e.gate) events in
       let iid=Longest_path.register lp ~label ~durations ~is_local:(fun w -> w land 1=1) ~record_id events in
       Hashtbl.add registered k iid; iid in
+    Option.iter (fun (k,low) -> Hashtbl.replace relocated (relocation_key key k) (iid,low)) relocation;
     id_charge iid in
   let pl=planned ?cache lp (fun () ->
     let plan,decomposed=with_decomposition ~decompose ~max_split:0 (fun ~decompose ~split:_ ->
       keep_gadget_units registered ~is_run:(function Qec_plan.Unit_segment _ -> true | _ -> false);
+      Hashtbl.reset relocated; Hashtbl.reset moved;
       Qec_plan.plan ~decompose ~loop_runs ~point ~arrays ~unknown_tables ~timed file ~register) in
     {p_plan=plan.plan;p_extra=["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
       "decomposed",`List (List.map (fun s -> `String s) decomposed);
