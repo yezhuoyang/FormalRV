@@ -723,19 +723,24 @@ let known_atom (a : Requires.atom) : bool =
 
 (* The instances of the quantified and conditional clauses at the given terms (the loop
    indices in scope): every assignment of terms to a clause's variables whose bounds hold
-   (term < bound) and whose premise is known gives its conclusion as facts. *)
-let instances (terms : idx list) : form list * form list =
+   (term < bound) and whose premise is known gives its conclusion as facts.  `seen` skips an
+   assignment (the clause's position, its terms) instantiated already, and `note` is told of each one
+   instantiated here (`reuse-instances`, Sysc_schedule.with_more_facts). *)
+let instances ?(seen = fun _ -> false) ?(note = fun _ -> ()) (terms : idx list) : form list * form list =
   let out_ge = ref [] and out_ne = ref [] in
-  List.iter (fun (c : Requires.clause) ->
+  List.iteri (fun ci (c : Requires.clause) ->
     let rec assign env = function
       | [] ->
+          let key = (ci, List.rev_map snd env) in
+          if not (seen key) then begin
           let s e = fold (subst_idx env e) in
           let at (a : Requires.atom) = { a with Requires.lhs = s a.Requires.lhs; rhs = s a.Requires.rhs } in
           if List.for_all (fun a -> known_atom (at a)) c.Requires.premise then
             (match c.Requires.disj with
              | [ a ] -> let g, n = fact_of_atom (at a) in
-                 out_ge := g @ !out_ge; out_ne := n @ !out_ne
+                 out_ge := g @ !out_ge; out_ne := n @ !out_ne; note key
              | _ -> ())
+          end
       | (v, bound) :: rest ->
           List.iter (fun t ->
             let b = fold (subst_idx env bound) in

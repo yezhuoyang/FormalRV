@@ -2597,12 +2597,29 @@ let binders_in_scope : idx list ref = ref []
 
 (* facts, then the frame facts re-derived under them, then the unit's quantified clauses
    instantiated at the indices in scope *)
+(* `reuse-instances` (off unless named): an instance of a quantified or conditional clause is
+   derived once on the way in, in the outermost scope where its bounds and premise are proved; the
+   scopes inside keep its facts (they are in force there) and do not derive it again under their
+   richer facts.  Sound (each fact is the clause at a valid assignment); a form it would linearize
+   further inside stays the outer one.  Pinnacle's pnReverseStep (74 clauses) derived every
+   instance again at every nested scope: most of its 3 hours of P6. *)
+let reuse_instances = ref false
+let instantiated : (int * idx list, unit) Hashtbl.t = Hashtbl.create 64
+
 let with_more_facts ?(frames = true) ?(terms = []) (ge : Sysc_lin.form list) (k : unit -> 'a) : 'a =
-  let saved = !binders_in_scope in
+  let saved = !binders_in_scope and added = ref [] in
   binders_in_scope := terms @ saved;
-  Fun.protect ~finally:(fun () -> binders_in_scope := saved) @@ fun () ->
+  Fun.protect ~finally:(fun () ->
+    binders_in_scope := saved; List.iter (Hashtbl.remove instantiated) !added) @@ fun () ->
   Sysc_lin.with_facts ~ge (fun () -> Sysc_lin.with_facts ~ge:(if frames then frames_now () else []) (fun () ->
-    let qg, qn = if !Sysc_lin.quantified = [] then ([], []) else Sysc_lin.instances !binders_in_scope in
+    let qg, qn =
+      if !Sysc_lin.quantified = [] then ([], [])
+      else if !reuse_instances then
+        Sysc_lin.instances ~seen:(Hashtbl.mem instantiated)
+          ~note:(fun key -> if not (Hashtbl.mem instantiated key) then begin
+                   Hashtbl.replace instantiated key (); added := key :: !added end)
+          !binders_in_scope
+      else Sysc_lin.instances !binders_in_scope in
     Sysc_lin.with_facts ~ge:qg ~ne:qn k))
 
 (* What the pipeliner found: the pitch, whether no two trips conflict at any distance, and the
@@ -4152,6 +4169,7 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   Sysc_lin.quantified := (match Hashtbl.find_opt Sysc_expand.unit_requires u.uname with
     | Some r -> Sysc_lin.quantified_of r | None -> []);
   binders_in_scope := [];
+  Hashtbl.reset instantiated;
   (* the frame facts' forms are taken under the precondition, as every address will be *)
   Sysc_lin.with_facts ~ge ~ne @@ fun () ->
   current_frames := Option.value ~default:[] (Hashtbl.find_opt frame_facts u.uname);
@@ -4336,6 +4354,8 @@ let reset () =
   Hashtbl.reset clean_memo;
   exact_ranks := [];
   min_arms := false;
+  reuse_instances := false;
+  Hashtbl.reset instantiated;
   pack_calls := false;
   actual_services := false;
   yield_decodes := false;
