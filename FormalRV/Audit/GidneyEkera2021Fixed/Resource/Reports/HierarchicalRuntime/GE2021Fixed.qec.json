@@ -1,6 +1,6 @@
 {
   "generation": {
-    "cpu_seconds": 1457.0764270000002,
+    "cpu_seconds": 645.045721,
     "certificate_md5": "91277f6fd6557c7a5dd8c61a5bb6820e",
     "runtime": {
       "exact_ns": "21174758303000",
@@ -23,7 +23,7 @@
         "readout", "relocAdder", "unaryQROMSegCoh"
       ],
       "decomposed": [ "gIdealIQFT" ],
-      "data_blocks": 10283,
+      "data_blocks": 10282,
       "unresolved_branches": 0
     }
   },
@@ -46,12 +46,12 @@
       "certificates_checked": 186,
       "certificates": 185,
       "longest_unit_alone_ticks": 466554,
-      "walk_cpu_seconds": 1023.2378310000004
+      "walk_cpu_seconds": 652.7197360000001
     }
   },
-  "cpu_seconds": 2493.38686,
+  "cpu_seconds": 1303.8858630000002,
   "certificate": {
-    "file": "compiler/_scratch/us2026-20261022/hrs/GE2021Fixed.qec.cert",
+    "file": "compiler/_scratch/ge2021fixed-20261023/hrs/GE2021Fixed.qec.cert",
     "md5": "91277f6fd6557c7a5dd8c61a5bb6820e",
     "unit_schedules": 185,
     "checked": 186
@@ -196,9 +196,9 @@
       "joined_bytes_md5": "18d198bccf360b4601555fed068170a0"
     }
   ],
-  "producing_executable_md5": "ce358d23ad719396c59c25fc57181afb",
+  "producing_executable_md5": "adb830c57beea5d6dba0d3c1679b8250",
   "uncommitted_sources": [],
-  "source_revision": "8f4c6c7c9043a999f5f346426f3efebfc6650620",
+  "source_revision": "068e0e081fd4ef55cb195f2253e77d3da12b9035",
   "label": "GE2021Fixed.qec",
   "layer": "qec",
   "paper": "ge2021fixed",
@@ -234,9 +234,9 @@
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "12cd246086f05b05fc4c017c68f8cd1c",
+    "check_report_md5": "ad63c777f99ecbc93852632802865f60",
     "spec_md5": "37b320c54adfa74a834ea100afcc6701",
-    "source_revision": "8f4c6c7c9043a999f5f346426f3efebfc6650620",
+    "source_revision": "068e0e081fd4ef55cb195f2253e77d3da12b9035",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }
