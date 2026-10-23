@@ -1,7 +1,7 @@
 {
   "schema": "expected-attempts-v2",
   "producing_executable_md5": "ce358d23ad719396c59c25fc57181afb",
-  "source_revision": "8f4c6c7c9043a999f5f346426f3efebfc6650620",
+  "source_revision": "52bf8fc7caa7f5fa8989a834a48293408688157e",
   "scope": "The shot count is proved at the .qppm layer: its printed shots line E[N] <= 1/(exp(-Λ)·b), with Λ over its own locations at the paper's published rates (its printed counts N_L and N_T, and its idle locations N_I = V, one logical carrier for one round). The layers below are assumed to realise these rates and supply only time: each row's V is every logical qubit of the program for the row's runtime, in rounds of the paper's code cycle, and on the PPM row also every fresh PPM qubit for its lifetime in the row's certificate. A row's expected time is its attempts times its runtime. Conditional on the rates.",
   "papers": {
     "ge2021fixed": {
@@ -143,8 +143,57 @@
           "rates": "FormalRV/Audit/GidneyEkera2021Fixed/Semantic/Compilation/StochasticSuccess.lean (fxRate*, fx_value)"
         },
         "ppm": {
-          "status": "NOT_ESTABLISHED",
-          "blocker": "no installed report"
+          "status": "ESTABLISHED",
+          "runtime": {
+            "exact_ns": "11504525379025000",
+            "seconds": 11504525.379025,
+            "hours": 3195.701494173611,
+            "days": 133.15422892390046
+          },
+          "event": "one recovery: ehRecoverable on the measured exponent registers",
+          "locations": [
+            {
+              "kind": "block-rounds Surface",
+              "count": "6993547758617035648",
+              "rate": "1/100000000000000000",
+              "budget": 69.93547758617035
+            },
+            {
+              "kind": "logical measurements and |Y+>",
+              "count": "1930183217726",
+              "rate": "31/100000000000000000",
+              "budget": 0.0005983567974950602
+            },
+            {
+              "kind": "CCZ-type states",
+              "count": "6908051520",
+              "rate": "51/50000000000000",
+              "budget": 0.007046212550407187
+            },
+            {
+              "kind": "|T> states",
+              "count": "25606545",
+              "rate": "51/50000000000000",
+              "budget": 2.611867590002664e-05
+            }
+          ],
+          "lambda": {
+            "exact": "11657191379020465843378498590056890789651771328353/166666666666496613333333333387733849999999999473",
+            "value": 69.94314827419416
+          },
+          "noiseless_bound": "2479/2500",
+          "success_lower_bound": 4.172661701053402e-31,
+          "expected_attempts_upper_bound": 2.3965518214609796e+30,
+          "log10_expected_attempts_upper_bound": 30.379586824327685,
+          "attempt": {
+            "exact_ns": "11504525379025000",
+            "seconds": 11504525.379025,
+            "hours": 3195.701494173611,
+            "days": 133.15422892390046
+          },
+          "expected_time_upper_bound_hours": 7.658664236707342e+33,
+          "log10_expected_time_upper_bound_hours": 33.884153030048566,
+          "rates": "FormalRV/Audit/GidneyEkera2021Fixed/Semantic/Compilation/StochasticSuccess.lean (fxRate*, fx_value)"
         },
         "qec": {
           "status": "ESTABLISHED",
@@ -258,6 +307,10 @@
         "prog": {
           "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Reports/HierarchicalRuntime/GE2021Fixed.prog.json",
           "md5": "e9714f071793c6bc6ad91cef0d52f7cb"
+        },
+        "qppm": {
+          "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Reports/HierarchicalRuntime/GE2021Fixed.qppm.json",
+          "md5": "42d51ce54288321975a2d15649b7b868"
         },
         "qec": {
           "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Reports/HierarchicalRuntime/GE2021Fixed.qec.json",
