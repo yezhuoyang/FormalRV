@@ -115,4 +115,13 @@ let () =
   check "control: 2*w3 - (1 + v) is not w3 - 1"
     (key Gexpr.(Sub (Mul (Lit 2, w3), Add (Lit 1, v))) <> key Gexpr.(Sub (w3, Lit 1)));
   check "control: w3 - 1 is not w3 - 2" (key Gexpr.(Sub (w3, Lit 1)) <> key Gexpr.(Sub (w3, Lit 2)));
-  print_endline "keep monus: 35 cases"
+  (* a literal base to a sum is the product of its powers: `(2^w3)*(2^w3)` in the allocated
+     program and `2^(2*w3)` in the listing (the same Pinnacle |Y+> requests) *)
+  let p2 x = Gexpr.Pow (Gexpr.Lit 2, x) in
+  check "(2^w3)*(2^w3) is 2^(2*w3)" (key Gexpr.(Mul (p2 w3, p2 w3)) = key (p2 Gexpr.(Mul (Lit 2, w3))));
+  check "2^(w3 + 1) is 2*2^w3" (key (p2 Gexpr.(Add (w3, Lit 1))) = key Gexpr.(Mul (Lit 2, p2 w3)));
+  check "2^(w3 + v) is 2^w3 * 2^v" (key (p2 Gexpr.(Add (w3, v))) = key Gexpr.(Mul (p2 w3, p2 v)));
+  check "control: 2^(2*w3) is not 2^w3 * 2^v" (key (p2 Gexpr.(Mul (Lit 2, w3))) <> key Gexpr.(Mul (p2 w3, p2 v)));
+  check "control: 2^(2*w3) is not 3^(2*w3)"
+    (key (p2 Gexpr.(Mul (Lit 2, w3))) <> key (Gexpr.Pow (Gexpr.Lit 3, Gexpr.(Mul (Lit 2, w3)))));
+  print_endline "keep monus: 40 cases"

@@ -1150,7 +1150,33 @@ and poly_uncached (e : idx) : poly =
       end
   | Pow (a, Lit k) when k >= 0 && k <= 8 ->
       let pa = poly a in let r = ref (pconst 1) in for _ = 1 to k do r := pmul !r pa done; !r
-  | Pow (a, b) -> atom ("(" ^ pkey (poly a) ^ " ^ " ^ pkey (poly b) ^ ")") e
+  | Pow (a, b) ->
+      let pa = poly a and pb = poly b in
+      let small_pow n c =
+        let rec go acc c = if c = 0 then Some acc else if acc > max_int / n then None else go (acc * n) (c - 1) in
+        go 1 c in
+      let terms = Mono.bindings pb in
+      (match Mono.bindings pa with
+       | [ ([], n) ]
+         when n >= 2 && terms <> [] && List.length terms <= 4
+              && List.for_all (fun (m, c) -> c >= 1 && (if m = [] then c <= 30 else c <= 8)) terms
+              && not (match terms with [ (_ :: _, 1) ] -> true | _ -> false) ->
+          (* a literal base to a sum: n^(c0 + sum ci mi) = n^c0 * prod (n^mi)^ci on the naturals,
+             each n^mi the atom `n ^ mi` reads as.  `(2^w3)*(2^w3)` and `2^(2*w3)` are one natural
+             with one key (the allocated program and P6 spell a Pinnacle |Y+> address these two
+             ways); a single power `n^m` keeps its atom *)
+          let mono_expr m = List.fold_left (fun acc k ->
+              Mul (acc, match Hashtbl.find_opt atom_expr k with Some x -> x | None -> Var k)) (Lit 1) m in
+          (try
+             List.fold_left (fun acc (m, c) ->
+               if m = [] then (match small_pow n c with Some v -> pmul acc (pconst v) | None -> raise Exit)
+               else begin
+                 let base = atom ("(" ^ string_of_int n ^ " ^ " ^ pkey (Mono.singleton m 1) ^ ")")
+                     (Pow (a, mono_expr m)) in
+                 let r = ref acc in for _ = 1 to c do r := pmul !r base done; !r
+               end) (pconst 1) terms
+           with Exit -> atom ("(" ^ pkey pa ^ " ^ " ^ pkey pb ^ ")") e)
+       | _ -> atom ("(" ^ pkey pa ^ " ^ " ^ pkey pb ^ ")") e)
   | Div (a, b) -> atom ("(" ^ pkey (poly a) ^ " / " ^ pkey (poly b) ^ ")") e
   | Mod (a, b) -> atom ("(" ^ pkey (poly a) ^ " % " ^ pkey (poly b) ^ ")") e
   | Arr (t, a) -> atom (t ^ "[" ^ pkey (poly a) ^ "]") e
