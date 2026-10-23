@@ -29,10 +29,11 @@ of 64) at 31 µs here, 5.19·10⁸ (506,616 of 1,024) at 27 µs in GE2021, a fac
 differ by 5.00. The walk took 1,642 cpu-s at a peak footprint of 11.1 GB.
 
 **QEC, 5.88 h, against GE2021's 26.16 h.** The same lowering at `d = 31` over the smaller lookups and
-the eight runway pieces; the lowering fuses the table fanouts. This row (and GE2021's) was computed
-before the QEC planner fix of 2026-10-23 (main `b74939be5`: the data base `rv_database` is keyed by
-its value, not bound to the relocation base), which can lengthen a QEC row; it is to be computed
-again. **System, ×19.4.** The finite machine: maintenance, decoders, classical bandwidth and 36
+the eight runway pieces; the lowering fuses the table fanouts. Recomputed after the QEC planner fix
+of 2026-10-23 (main `b74939be5`: the data base `rv_database` is keyed by its value, not bound to the
+relocation base) by a binary built at `068e0e081`: the same 21,174,758,303,000 ns, with a
+byte-identical certificate. Planning this stage takes 14.9 GB of memory at its peak (375 cpu-s); the
+check then reuses the saved plan. **System, ×19.4.** The finite machine: maintenance, decoders, classical bandwidth and 36
 factories (`Resource/README.md`); the VM's verdict does not use the planner.
 
 ## Success probability, row by row

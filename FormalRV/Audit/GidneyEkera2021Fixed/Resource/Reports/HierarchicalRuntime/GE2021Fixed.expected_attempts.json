@@ -1,7 +1,7 @@
 {
   "schema": "expected-attempts-v2",
-  "producing_executable_md5": "ce358d23ad719396c59c25fc57181afb",
-  "source_revision": "52bf8fc7caa7f5fa8989a834a48293408688157e",
+  "producing_executable_md5": "adb830c57beea5d6dba0d3c1679b8250",
+  "source_revision": "068e0e081fd4ef55cb195f2253e77d3da12b9035",
   "scope": "The shot count is proved at the .qppm layer: its printed shots line E[N] <= 1/(exp(-Λ)·b), with Λ over its own locations at the paper's published rates (its printed counts N_L and N_T, and its idle locations N_I = V, one logical carrier for one round). The layers below are assumed to realise these rates and supply only time: each row's V is every logical qubit of the program for the row's runtime, in rounds of the paper's code cycle, and on the PPM row also every fresh PPM qubit for its lifetime in the row's certificate. A row's expected time is its attempts times its runtime. Conditional on the rates.",
   "papers": {
     "ge2021fixed": {
@@ -314,7 +314,7 @@
         },
         "qec": {
           "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Reports/HierarchicalRuntime/GE2021Fixed.qec.json",
-          "md5": "a2dbf352ec2e435af4810ee6be47b11d"
+          "md5": "c7c312cbfc0ee800d2218e8608449d5b"
         }
       }
     }
