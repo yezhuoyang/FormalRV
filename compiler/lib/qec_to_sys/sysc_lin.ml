@@ -1136,7 +1136,18 @@ and poly_uncached (e : idx) : poly =
       let pa = poly a and pb = poly b in
       let d = padd pa (pscale (-1) pb) in
       if Mono.for_all (fun _ c -> c >= 0) d then d
-      else atom ("(" ^ pkey pa ^ " -. " ^ pkey pb ^ ")") e
+      else begin
+        (* the part both sides hold cancels: every normal form has nonnegative coefficients, so
+           with m their termwise minimum, a = a' + m and b = b' + m with a', b', m naturals, and
+           (a' + m) - b' - m truncated is a' - b' truncated.  `2*w3 - (1 + w3)` and `w3 - 1`
+           are one natural with one key (P6 and the allocated program spell Pinnacle's
+           `2*w3 - 2*w3/2 - 1` these two ways); with nothing left of a, the value is 0 *)
+        let m = Mono.merge (fun _ x y -> match x, y with
+            | Some x, Some y when x > 0 && y > 0 -> Some (min x y) | _ -> None) pa pb in
+        let pa' = padd pa (pscale (-1) m) and pb' = padd pb (pscale (-1) m) in
+        if Mono.is_empty pa' then Mono.empty
+        else atom ("(" ^ pkey pa' ^ " -. " ^ pkey pb' ^ ")") e
+      end
   | Pow (a, Lit k) when k >= 0 && k <= 8 ->
       let pa = poly a in let r = ref (pconst 1) in for _ = 1 to k do r := pmul !r pa done; !r
   | Pow (a, b) -> atom ("(" ^ pkey (poly a) ^ " ^ " ^ pkey (poly b) ^ ")") e

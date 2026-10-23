@@ -104,4 +104,15 @@ let () =
   check "a graph without a symbolic nest is returned as it is" (same2 == x60);
   check "the symbolic nest above it is one subtraction of the shared graph"
     (match nest with Sub (x, Add (a', b')) -> x == x60 && a' == a && b' == b | _ -> false);
-  print_endline "keep monus: 30 cases"
+  (* a truncated subtraction keyed with the part both sides hold cancelled: Pinnacle's
+     `2*w3 - 2*w3/2 - 1`, `2*w3 - (1 + w3)` in the allocated program and `w3 - 1` in the
+     listing, is one natural *)
+  let w3 = Gexpr.Var "w3" and v = Gexpr.Var "v" in
+  check "2*w3 - (1 + w3) is w3 - 1"
+    (key Gexpr.(Sub (Mul (Lit 2, w3), Add (Lit 1, w3))) = key Gexpr.(Sub (w3, Lit 1)));
+  check "(w3 + v) - (w3 + 2) is v - 2" (key Gexpr.(Sub (Add (w3, v), Add (w3, Lit 2))) = key Gexpr.(Sub (v, Lit 2)));
+  check "w3 - (w3 + 1) is 0" (key Gexpr.(Sub (w3, Add (w3, Lit 1))) = key (Gexpr.Lit 0));
+  check "control: 2*w3 - (1 + v) is not w3 - 1"
+    (key Gexpr.(Sub (Mul (Lit 2, w3), Add (Lit 1, v))) <> key Gexpr.(Sub (w3, Lit 1)));
+  check "control: w3 - 1 is not w3 - 2" (key Gexpr.(Sub (w3, Lit 1)) <> key Gexpr.(Sub (w3, Lit 2)));
+  print_endline "keep monus: 35 cases"
