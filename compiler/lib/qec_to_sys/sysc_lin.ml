@@ -473,8 +473,7 @@ let by_constant ((t, c) as f : form) (decide : unit -> bool) : bool =
           | Some c1 when c1 >= c -> ()
           | _ -> a.no <- Some c));
       x
-let provable_ge ?(extra = []) (f : form) : bool =
-  nonneg f ||
+let provable_ge_uncached ?(extra = []) (f : form) : bool =
   let fs = extra @ !facts_ge in
   two_facts fs f ||
   (not !in_lemmas && reads_quotient f &&
@@ -488,6 +487,26 @@ let provable_ge ?(extra = []) (f : form) : bool =
         if Hashtbl.length farkas_memo > 1_000_000 then Hashtbl.reset farkas_memo;
         Hashtbl.replace farkas_memo key x; x))
   || (!fact_atoms && not !in_lemmas && product_rule fs f)
+
+(* Answers per fact context (`facts_gen`) and form.  Two facts try every fact, then every fact
+   again from each candidate: quadratic in the facts in force, which grow with nesting.  The same
+   question comes back within one context (each `exact` of a fresh fold asks again at every
+   truncated subtraction): Pinnacle's pnReverseStep asked 585,522 in its first half hour of P6,
+   535 s.  Not kept under the product rules (products register monus atoms as they are met), within
+   `lemmas` (asked without them), or with extra facts. *)
+let ge_memo : (int * int * form, bool) Hashtbl.t = Hashtbl.create 4096
+let provable_ge ?(extra = []) (f : form) : bool =
+  nonneg f ||
+  if extra <> [] || !in_lemmas || !fact_atoms then provable_ge_uncached ~extra f
+  else begin
+    let key = (Hashtbl.hash_param 64 256 (!facts_gen, f), !facts_gen, f) in
+    match Hashtbl.find_opt ge_memo key with
+    | Some x -> x
+    | None ->
+        let x = provable_ge_uncached f in
+        if Hashtbl.length ge_memo > 1_000_000 then Hashtbl.reset ge_memo;
+        Hashtbl.replace ge_memo key x; x
+  end
 
 (* A fact context's generation.  What a memo keyed by `facts_gen` holds (a split, an exact form, a
    separation, a certificate) is what the facts in force prove: the unit's quantified clauses enter only as
@@ -1162,6 +1181,7 @@ let reset () =
   fact_atoms := false;
   Hashtbl.reset monus_atoms;
   Hashtbl.reset farkas_memo;
+  Hashtbl.reset ge_memo;
   Hashtbl.reset along_memo;
   quantified := [];
   Hashtbl.reset separated_memo;
