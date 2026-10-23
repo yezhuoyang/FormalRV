@@ -1,6 +1,6 @@
 {
   "generation": {
-    "cpu_seconds": 2416.969,
+    "cpu_seconds": 497.278341,
     "certificate_md5": "a50db52218471b886a772581c490e240",
     "runtime": {
       "exact_ns": "94178989472000",
@@ -23,7 +23,7 @@
         "readout", "relocAdder", "unaryQROMSegCoh"
       ],
       "decomposed": [ "gIdealIQFT" ],
-      "data_blocks": 9493,
+      "data_blocks": 9492,
       "unresolved_branches": 0
     }
   },
@@ -46,12 +46,12 @@
       "certificates_checked": 130,
       "certificates": 129,
       "longest_unit_alone_ticks": 420906,
-      "walk_cpu_seconds": 1501.375
+      "walk_cpu_seconds": 214.16878400000007
     }
   },
-  "cpu_seconds": 3999.422,
+  "cpu_seconds": 718.8304300000001,
   "certificate": {
-    "file": "C:/t/ow/certs/GE2021.qec.cert",
+    "file": "compiler/_scratch/ge2021fixed-20261023/hrs/GE2021.qec.cert",
     "md5": "a50db52218471b886a772581c490e240",
     "unit_schedules": 129,
     "checked": 130
@@ -71,36 +71,36 @@
     "label": "GE2021.qec",
     "tick": {
       "exact_ns": "500",
-      "seconds": 5e-007,
-      "hours": 1.3888888888888888e-010,
-      "days": 5.787037037037037e-012
+      "seconds": 5e-07,
+      "hours": 1.3888888888888888e-10,
+      "days": 5.787037037037037e-12
     },
     "services": [
       {
         "name": "syndrome_round",
         "duration": {
           "exact_ns": "1000",
-          "seconds": 1e-006,
-          "hours": 2.7777777777777777e-010,
-          "days": 1.1574074074074074e-011
+          "seconds": 1e-06,
+          "hours": 2.7777777777777777e-10,
+          "days": 1.1574074074074074e-11
         }
       },
       {
         "name": "readout_round",
         "duration": {
           "exact_ns": "1000",
-          "seconds": 1e-006,
-          "hours": 2.7777777777777777e-010,
-          "days": 1.1574074074074074e-011
+          "seconds": 1e-06,
+          "hours": 2.7777777777777777e-10,
+          "days": 1.1574074074074074e-11
         }
       },
       {
         "name": "decode_reaction",
         "duration": {
           "exact_ns": "10000",
-          "seconds": 1e-005,
-          "hours": 2.777777777777778e-009,
-          "days": 1.1574074074074075e-010
+          "seconds": 1e-05,
+          "hours": 2.777777777777778e-09,
+          "days": 1.1574074074074075e-10
         }
       },
       {
@@ -108,8 +108,8 @@
         "duration": {
           "exact_ns": "135000",
           "seconds": 0.000135,
-          "hours": 3.75e-008,
-          "days": 1.5625e-009
+          "hours": 3.75e-08,
+          "days": 1.5625e-09
         }
       }
     ],
@@ -195,18 +195,13 @@
       "joined_bytes_md5": "3f5bd12c428f1d090505eefde957913f"
     },
     {
-      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Runtime\\GE2021.qec.services",
+      "path": "FormalRV/Audit/GidneyEkera2021/Resource/Runtime/GE2021.qec.services",
       "joined_bytes_md5": "67878767bc019351ae4544dbdd4177ea"
     }
   ],
-  "producing_executable_md5": "78a36b4f8a9cfe0d2e0e2febee4373ca",
-  "uncommitted_sources": [
-    "compiler/analysis/system_sensitivity/dune",
-    "compiler/analysis/system_sensitivity/pinnacle_code.ml",
-    "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
-    "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
-  ],
-  "source_revision": "115b66508fffe636eedba983ffb8e873c4392bdb",
+  "producing_executable_md5": "090e7bf1fb24e5a0b8d94a423c68821d",
+  "uncommitted_sources": [],
+  "source_revision": "a3902a195df457678dfd2f3c65fa772f356b9bf0",
   "label": "GE2021.qec",
   "layer": "qec",
   "paper": "ge2021",
@@ -237,13 +232,14 @@
       "hours": 26.160830408888888,
       "days": 1.0900346003703703
     },
+    "walk": [],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "26677e76154820c986a2241c68f4f3f3",
+    "check_report_md5": "9bb6ff2439d6f63afd57ae22736f8da0",
     "spec_md5": "3f5bd12c428f1d090505eefde957913f",
-    "source_revision": "115b66508fffe636eedba983ffb8e873c4392bdb",
+    "source_revision": "a3902a195df457678dfd2f3c65fa772f356b9bf0",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }
