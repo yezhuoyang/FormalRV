@@ -114,6 +114,13 @@ Beverland rule); 4 decoders (one per 508-qubit block footprint, rounded up);
 QEC's fresh `|Y+>` blocks are served by this same contract
 (`Sysc_machine.factory_for`); the paper describes no `|Y+>` service.
 
+The `spec inputs.maintenance@PinnacleGB254` line restates the one maintenance
+input of the System listing, which the strict VM (`--require-specs`) requires
+word for word: every live encoded-ancilla block is a `PinnacleGB254` block
+(`logical_ancilla: 1`). The memory, processing and ancilla families share that
+one code, so the block count is not an input. The compiler reads no value from
+the line; the System listing is compiled against this file.
+
 The file is in the canonical form `qec_sys_staged --canonical-machine` prints.
 The 18 µs latency is the nominal period, not a deterministic delivery bound:
 the paper's 2% rejection is stochastic.
