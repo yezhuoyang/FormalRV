@@ -1116,7 +1116,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
      call (the loose contracts of a paper machine bound nothing). *)
   let program_room =
     if not (List.mem "program-room" opts) then None else
-    match eval data_width, eval background_measure with
+    match eval_at_point data_width, eval_at_point background_measure with
     | Some dw, Some bm ->
         let cap = match contract_qubits "program" with
           | Some q -> min q machine.Sysc_machine.qubits | None -> machine.Sysc_machine.qubits in
@@ -1126,7 +1126,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     if Sysc_expand.is_round_helper u.uname then
       (if derive then derived_room else Option.map (fun q -> q - helper_n u.uname) (contract_qubits u.uname))
     else if u.uprogram then
-      match eval data_width, eval background_measure with
+      (* at the parameter point when the widths read the program's parameters, as the check before
+         scheduling: without it a `--point` compile had no live budget, and a schedule above the
+         machine's qubits reached the VM *)
+      match eval_at_point data_width, eval_at_point background_measure with
       | Some dw, Some bm ->
           let cap = match contract_qubits "program" with
             | Some q -> min q machine.Sysc_machine.qubits | None -> machine.Sysc_machine.qubits in

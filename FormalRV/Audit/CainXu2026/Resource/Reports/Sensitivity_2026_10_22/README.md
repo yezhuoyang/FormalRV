@@ -52,9 +52,13 @@ qubits/µs and no routing bandwidth or decoder to spare. The paper point is the 
   maintenance, and at 0.8 times maintenance alone exceeds them. The data register and the measure qubits of
   the maintained blocks occupy 364,000 qubits before any ancilla, so 0.9 and 0.8 times the qubits are refused.
 - **The one VM refusal.** At 0.95 times the qubits (380,950) the compiler emits a schedule (listing `2f302aa3`),
-  and the VM bounds the peak of the program's third statement at 381,355 qubits: `CAPACITY_NOT_ADMITTED`. The
-  compiler's live-qubit plan and the VM's peak differ there by at least 405 qubits; qubits are not a service
-  the headroom loop can hold back.
+  and the VM bounds the peak of the program's third statement (`hadamards`, three |Y+> trips in flight) at
+  381,355 qubits: `CAPACITY_NOT_ADMITTED`. The cause was a compiler fault (finding F84 of
+  `docs/design/QEC_TO_SYS_PASSES.md`): the program's live-ancilla budget was evaluated at the `.qec`'s witness
+  only, and this stage, compiled at its paper point, has none, so the program was scheduled with no budget.
+  With the budget taken at the point, the compiler refuses this machine with the VM's count: "a call of
+  `hadamards` holding 17355 ancillas exceeds the live-qubit budget 16950". The data file keeps the study
+  compiler's outcome.
 - **Slack.** Up to twice the qubits and decoders, 1.5 times the gate slots and the ancilla bandwidth, ten
   times the classical bandwidth and five factories give the baseline bound exactly. The serial schedule holds
   one magic-state request at a time. Routing bandwidth of 0.8 and 0.9 times lengthens the bound by 0.015%,
