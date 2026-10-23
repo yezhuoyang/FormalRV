@@ -396,24 +396,57 @@ let can_cancel (fs : form list) ((t, _) : form) : bool =
   List.for_all (fun (v, k) -> k >= 0 ||
     List.exists (fun ((gt, _) : form) -> List.exists (fun (u, gk) -> gk < 0 && u = v) gt) fs) t
 
+(* a fact helps only where it can raise what is negative: an atom with a negative
+   coefficient in both, or a negative constant in both *)
+let tf_helps ((t, c) : form) ((gt, gc) : form) =
+  (c < 0 && gc < 0) || List.exists (fun (v, k) -> k < 0 &&
+    (match List.assoc_opt v gt with Some gk -> gk < 0 | None -> false)) t
+(* scales that cancel an atom exactly, or 1 *)
+let tf_scales ((t, _) : form) (g : form) =
+  List.sort_uniq compare (1 :: List.filter_map (fun (v, k) ->
+    match List.assoc_opt v (fst g) with
+    | Some gk when gk <> 0 && k <> 0 && (k > 0) = (gk > 0) && k mod gk = 0 -> Some (k / gk)
+    | _ -> None) t)
+(* the candidates of one step from f over the facts gs, in order, each built when it is reached *)
+let tf_step (gs : form list) (f : form) : form Seq.t =
+  Seq.concat_map (fun g ->
+    if tf_helps f g then Seq.map (fun l -> fsub f (fscale l g)) (List.to_seq (tf_scales f g)) else Seq.empty)
+    (List.to_seq gs)
+
 let two_facts (fs : form list) (f : form) : bool =
   fs <> [] && can_cancel fs f &&
-  (* a fact helps only where it can raise what is negative: an atom with a negative
-     coefficient in both, or a negative constant in both *)
-  let helps ((t, c) : form) ((gt, gc) : form) =
-    (c < 0 && gc < 0) || List.exists (fun (v, k) -> k < 0 &&
-      (match List.assoc_opt v gt with Some gk -> gk < 0 | None -> false)) t in
-  (* scales that cancel an atom exactly, or 1 *)
-  let scales ((t, _) : form) (g : form) =
-    List.sort_uniq compare (1 :: List.filter_map (fun (v, k) ->
-      match List.assoc_opt v (fst g) with
-      | Some gk when gk <> 0 && k <> 0 && (k > 0) = (gk > 0) && k mod gk = 0 -> Some (k / gk)
-      | _ -> None) t) in
-  (* the same candidates in the same order, each built when it is reached *)
-  let step f = Seq.concat_map (fun g ->
-      if helps f g then Seq.map (fun l -> fsub f (fscale l g)) (List.to_seq (scales f g)) else Seq.empty) (List.to_seq fs) in
-  let once = Seq.memoize (step f) in
-  Seq.exists nonneg once || Seq.exists (fun f' -> Seq.exists nonneg (step f')) once
+  let once = Seq.memoize (tf_step fs f) in
+  Seq.exists nonneg once || Seq.exists (fun f' -> Seq.exists nonneg (tf_step fs f')) once
+
+(* The two-facts certificates over `added @ old` (= all) that use a fact of `added`: the first fact
+   added (one step, or a second over all), or the first old and the second added.  With those over
+   `old` alone they are every certificate over all. *)
+let two_facts_new (added : form list) (old : form list) (all : form list) (f : form) : bool =
+  added <> [] &&
+  ((let first = Seq.memoize (tf_step added f) in
+    Seq.exists nonneg first || Seq.exists (fun f' -> Seq.exists nonneg (tf_step all f')) first)
+   || Seq.exists (fun f' -> Seq.exists nonneg (tf_step added f')) (tf_step old f))
+
+(* A fact context's parent and the facts it added (`context_gen`): its facts in force are those
+   added before the parent's.  Two facts at a context is then the parent's answer (kept per
+   context and form) or a certificate with an added fact, O(added x all) instead of O(all^2): the
+   arms, loop bodies and instance scopes under one context share its answers.  Every answer is the
+   one two facts over the whole list gives. *)
+let gen_parent : (int, int * form list) Hashtbl.t = Hashtbl.create 1024
+let tf_memo : (int * int * form, bool) Hashtbl.t = Hashtbl.create 4096
+let rec two_facts_at (gen : int) (fs : form list) (f : form) : bool =
+  let key = (Hashtbl.hash_param 64 256 (gen, f), gen, f) in
+  match Hashtbl.find_opt tf_memo key with
+  | Some x -> x
+  | None ->
+      let x = match Hashtbl.find_opt gen_parent gen with
+        | None -> two_facts fs f
+        | Some (p, added) ->
+            let rec drop n l = if n = 0 then l else match l with _ :: r -> drop (n - 1) r | [] -> [] in
+            let old = drop (List.length added) fs in
+            fs <> [] && can_cancel fs f && (two_facts_at p old f || two_facts_new added old fs f) in
+      if Hashtbl.length tf_memo > 1_000_000 then Hashtbl.reset tf_memo;
+      Hashtbl.replace tf_memo key x; x
 
 (* ---- a fact times an atom (off unless a caller asks, `with_fact_atoms`) ----
    Atoms denote naturals, so a nonnegative fact g times an atom x is nonnegative:
@@ -485,7 +518,7 @@ let by_constant ((t, c) as f : form) (decide : unit -> bool) : bool =
       x
 let provable_ge_uncached ?(extra = []) (f : form) : bool =
   let fs = extra @ !facts_ge in
-  two_facts fs f ||
+  (if extra = [] then two_facts_at !facts_gen fs f else two_facts fs f) ||
   (not !in_lemmas && reads_quotient f &&
    (let decide () = let ls = !lemmas_ref f in ls <> [] && farkas (relevant (ls @ fs) f) f in
     if extra <> [] then decide () else
@@ -542,7 +575,9 @@ let context_gen (parent : int) (ge : form list) (ne : form list) : int =
     | None ->
         let g = fresh_gen () in
         if Hashtbl.length context_gens > 100_000 then Hashtbl.reset context_gens;
-        Hashtbl.replace context_gens k g; g
+        Hashtbl.replace context_gens k g;
+        if parent >= 0 then Hashtbl.replace gen_parent g (parent, ge);
+        g
   end
 (* on exit: the enclosing context's own generation, `saved` *)
 let restore_gen (saved : int) =
@@ -1214,6 +1249,8 @@ let reset () =
   Phys.reset fact_memo;
   Hashtbl.reset split_memo;
   Hashtbl.reset context_gens;
+  Hashtbl.reset gen_parent;
+  Hashtbl.reset tf_memo;
   Hashtbl.reset atom_expr;
   Phys.reset poly_memo;
   Phys.reset node_ids;
