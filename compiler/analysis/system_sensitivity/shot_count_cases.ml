@@ -29,8 +29,14 @@ let () =
   states jones ~ccz:0 ~plain_t:23 ();
   rejects "a Jones Toffoli short of its four |T> states" (states jones ~ccz:0 ~plain_t:19);
   rejects "a CCZ-type state in a Jones paper" (states jones ~ccz:5 ~plain_t:20);
+  (* Seven-T bodies: seven plain |T> states per Toffoli and no CCZ-type state. *)
+  let seven = {ge2021 with toffoli=Seven_t} in
+  states seven ~ccz:0 ~plain_t:35 ();
+  rejects "a seven-T Toffoli short of its states" (states seven ~ccz:0 ~plain_t:34);
+  rejects "a CCZ-type state in a seven-T stage" (states seven ~ccz:5 ~plain_t:35);
   require "constructions named"
-    (toffoli_construction ge2021 <> toffoli_construction jones);
+    (toffoli_construction ge2021 <> toffoli_construction jones
+     && toffoli_construction seven <> toffoli_construction jones);
   (* The attempts bound is the reciprocal of exp(-Λ)·b. *)
   (match json ge2021 e ~attempt_ns:(Q.of_int 1000) with
    | `Assoc xs ->
