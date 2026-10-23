@@ -545,7 +545,20 @@ let with_fact_atoms (k : unit -> 'a) : 'a =
   fact_atoms := true; facts_gen := fresh_gen ();
   Fun.protect ~finally:(fun () -> fact_atoms := saved; restore_gen g0) k
 
+(* A fact already in force is not added again: a copy proves nothing more (two facts and the
+   Farkas certificates read the facts as a set) and every two-facts question pays for it twice.
+   P6 adds the frame facts and the unit's quantified instances at every nested scope
+   (`with_more_facts`), each time for every binder in scope, so without this the facts in force
+   grew with the nesting: Pinnacle's pnReverseStep, 74 quantified clauses, spent its P6 in two
+   facts over those copies. *)
+let fresh_facts (fs : form list) (inforce : form list) : form list =
+  let rec go seen = function
+    | [] -> []
+    | f :: r -> if List.mem f seen || List.mem f inforce then go seen r else f :: go (f :: seen) r in
+  go [] fs
+
 let with_facts ?(ge = []) ?(ne = []) (k : unit -> 'a) : 'a =
+  let ge = fresh_facts ge !facts_ge and ne = fresh_facts ne !facts_ne in
   if ge = [] && ne = [] then k () else begin
     let sg = !facts_ge and sn = !facts_ne and g0 = !facts_gen in
     let g = context_gen g0 ge ne in
