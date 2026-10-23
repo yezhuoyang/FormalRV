@@ -386,8 +386,18 @@ let relevant (fs : form list) (f : form) : form list =
     (List.filter touches fs);
   List.filter touches fs
 
+(* Necessary for two facts: a certificate f - l1 g1 - l2 g2 >= 0 (l1, l2 > 0) cancels an atom f
+   holds negatively only with a fact that holds it negatively.  So an atom of f below zero that no
+   fact holds below zero ends the search before it starts; it would try every candidate and fail.
+   P6 asks `exact`'s question for each truncated subtraction under facts, mostly a presence
+   `1 - x` with x an atom no fact names: Pinnacle's pnReverseStep asked 22.3 million of them in
+   two hours, at 43 facts each. *)
+let can_cancel (fs : form list) ((t, _) : form) : bool =
+  List.for_all (fun (v, k) -> k >= 0 ||
+    List.exists (fun ((gt, _) : form) -> List.exists (fun (u, gk) -> gk < 0 && u = v) gt) fs) t
+
 let two_facts (fs : form list) (f : form) : bool =
-  fs <> [] &&
+  fs <> [] && can_cancel fs f &&
   (* a fact helps only where it can raise what is negative: an atom with a negative
      coefficient in both, or a negative constant in both *)
   let helps ((t, c) : form) ((gt, gc) : form) =
