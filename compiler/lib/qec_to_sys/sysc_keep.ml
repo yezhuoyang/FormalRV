@@ -1767,11 +1767,17 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
     drop_zero need; drop_zero have;
     k6_where := "k6 after nest keys"
   end;
+  (* every key counted differently, both sides: a key the listing spells another way shows up as
+     one missing and one extra *)
+  let diffs = ref [] in
   Hashtbl.iter (fun k n ->
     let h = Option.value ~default:0 (Hashtbl.find_opt have k) in
-    if h <> n then changed "%s: the allocated program has `%s` %d time(s), the listing %d" where k n h) need;
+    if h <> n then diffs := Printf.sprintf "the allocated program has `%s` %d time(s), the listing %d" k n h :: !diffs) need;
   Hashtbl.iter (fun k h ->
-    if not (Hashtbl.mem need k) then changed "%s: the listing has `%s` (%d), the allocated program does not" where k h) have
+    if not (Hashtbl.mem need k) then diffs := Printf.sprintf "the listing has `%s` (%d), the allocated program does not" k h :: !diffs) have;
+  match List.sort compare !diffs with
+  | [] -> ()
+  | ds -> changed "%s: %s" where (String.concat "; " ds)
 
 (* ---- C5: the ancilla allocations of a placed unit never overlap ----
 
