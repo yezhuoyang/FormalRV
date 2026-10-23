@@ -11,10 +11,10 @@
 /FormalRV/Audit/Gidney2025/Resource/Inputs/** -text
 /FormalRV/Audit/Gidney2025/Resource/Sensitivity/** -text
 /FormalRV/Audit/Gidney2025/Resource/Reports/PaperPoint/** -text
-/FormalRV/Audit/Vanilla/*.sysprog/** -text
-/FormalRV/Audit/Vanilla/Resource/Inputs/** -text
-/FormalRV/Audit/Vanilla/Resource/Sensitivity/** -text
-/FormalRV/Audit/Vanilla/Resource/Reports/PaperPoint/** -text
+/FormalRV/Audit/Textbook/*.sysprog/** -text
+/FormalRV/Audit/Textbook/Resource/Inputs/** -text
+/FormalRV/Audit/Textbook/Resource/Sensitivity/** -text
+/FormalRV/Audit/Textbook/Resource/Reports/PaperPoint/** -text
 /FormalRV/Audit/Jacinto2026/*.sysprog/** -text
 /FormalRV/Audit/Jacinto2026/Resource/Inputs/** -text
 /FormalRV/Audit/Jacinto2026/Resource/Sensitivity/** -text

@@ -94,7 +94,7 @@ let () =
       put (Filename.concat output (stem ^ ".exact.lines")) emitted;
       put (Filename.concat output (stem ^ ".inherited.lines")) composed;
       Printf.printf "actual source %s: multiline exact/inherited controls passed\n" stem)
-      ["Shor-program", "Audit/Vanilla/Shor.prog", "shor";
+      ["Shor-program", "Examples/Shor/Shor.prog", "shor";
        "Gidney2025-program", "Audit/Gidney2025/Gidney2025.prog", "gidney2025";
        "Gidney2025-gGradientPrep", "Audit/Gidney2025/Gidney2025.prog", "gGradientPrep";
        "CainXu2026-program", "Audit/CainXu2026/CainXu2026.prog", "cainxu2026";

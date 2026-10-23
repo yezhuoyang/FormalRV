@@ -1,4 +1,4 @@
-import FormalRV.Audit.Vanilla.Semantic.Composition.Proof
+import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 
 /-!
 # The semiclassical inverse QFT: stage amplitudes and the ladder kernel

@@ -126,7 +126,7 @@ def main : IO Unit := do
   --   (46 gadgets, 4 calls, 22 loops -- not inlined).  Do not read BLOCKED here as a missing
   --   artifact: this is a census of the RAW compiler, not of what ships.
   IO.println "  (raw compiler.  The emitter runs the control pre-pass and compiles 22/22 --"
-  IO.println "   see scripts/emitters/EmitQppmExamples.lean and FormalRV/Audit/Vanilla/Semantic/Composition/CtrlDescend.lean.)"
+  IO.println "   see scripts/emitters/EmitQppmExamples.lean and FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean.)"
   -- ★ the failures, grouped by the stage that refused — a list of names is not a diagnosis
   let bad := rows.filter (fun r => r.verdict != "OK")
   if !bad.isEmpty then

@@ -20,7 +20,7 @@ flowchart LR
 | Pinnacle 2026 (in progress) | GB-code architecture and residue accumulation; checked sparse code/gadget components, full pipeline open | [Implementation and remaining obligations](Pinnacle/README.md) |
 | Beverland et al. 2022 (in progress) | Recycled-window arithmetic without carry runways; PSSPC and complete machine mapping open | [Paper guide](Beverland2022/README.md) |
 
-One more study uses the same route in the other direction: [Vanilla Shor on the Gidney–Ekerå machine](Vanilla/README.md) keeps the architecture and replaces the algorithm by the textbook one, to show what the optimizations buy.
+One more study uses the same route in the other direction: [Textbook Shor on the Gidney–Ekerå machine](Textbook/README.md) keeps the architecture and replaces the algorithm by the textbook one, to show what the optimizations buy.
 
 Further audits started on 2026-10-17, chosen from the [literature survey](../../docs/reference/SHOR_AUDIT_LITERATURE_2026-10-17.md) for what the three above do not cover:
 
@@ -54,4 +54,4 @@ python scripts/check_audit_layout.py
 
 These list source-binding modules selected for refresh, describe fresh candidate generation, and check repository layout. They do not establish a new resource result. Fresh compilation uses today's compiler and inputs; paper guides identify the saved inputs and logs for dated results.
 
-[Shared machine inputs](Resource/PaperInputs/README.md), [shared semantic rules](Semantic/README.md) and the [Vanilla Shor proofs](Vanilla/Semantic/README.md) support the audits. Older reviews remain provenance, not current completion certificates.
+[Shared machine inputs](Resource/PaperInputs/README.md), [shared semantic rules](Semantic/README.md) and the [Textbook Shor proofs](Textbook/Semantic/README.md) support the audits. Older reviews remain provenance, not current completion certificates.
