@@ -9,6 +9,9 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         N_L = NL_nparH(m, 0) + (Σ j < m . (18 + NL_ctl_modMulMCP(bits, N, if N = 0 then (a^2^max(0, m - (j + 1))) else (a^2^max(0, m - (j + 1)) % N), if N = 0 then (ainv^2^max(0, m - (j + 1))) else (ainv^2^max(0, m - (j + 1)) % N), 4 * bits + 5, 4 * bits + 6))) + NL_qftInv(m, 0) + NL_measurePhase(m, 0, rec, m + rec)
         N_T = NT_nparH(m, 0) + (Σ j < m . NT_ctl_modMulMCP(bits, N, if N = 0 then (a^2^max(0, m - (j + 1))) else (a^2^max(0, m - (j + 1)) % N), if N = 0 then (ainv^2^max(0, m - (j + 1))) else (ainv^2^max(0, m - (j + 1)) % N), 4 * bits + 5, 4 * bits + 6)) + NT_qftInv(m, 0) + NT_measurePhase(m, 0, rec, m + rec)
         N_I = V
+        faults                     : Φ~ = (1-q)·Φ + q·Ψ at every location, independently, Ψ any channel; Λ >= Σ q/(1-q)
+        success                    : Pr[ rFound(c[0, m), m, r, a, N) ]  ≥  exp(-Λ) * ((4 / (pi^2 * (Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)))) - (Σ rv_i < m . (Σ rv_s < rv_i . 3·synthEps[rv_i-rv_s+2])))
+        shots                      : <= 1 / (exp(-Λ) * ((4 / (pi^2 * (Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)))) - (Σ rv_i < m . (Σ rv_s < rv_i . 3·synthEps[rv_i-rv_s+2]))))
         NL_nparH(n, base) = Σ i < n . 9
         NT_nparH(n, base) = 0
         NL_modMulMCP(bits, N, a, ainv) = NL_encodeAdapter(bits) + NL_modMulInPlace(bits, N, a, ainv) + NL_encodeAdapter(bits)

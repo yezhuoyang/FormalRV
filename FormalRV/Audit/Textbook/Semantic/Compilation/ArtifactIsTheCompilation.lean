@@ -11,7 +11,7 @@ proofs of `Examples/Shor` and of `Semantic/` are about:
 
 * `source_is_shor`: the audit's source has the gadgets and the program of `Shor.prog`;
 * `artifact_is_shor`: `Textbook.qppm` has the gadgets and the program body of `Shor.qppm` (the two
-  files differ in their header's code line and witness line only);
+  files differ in their header's code line, witness line and fault lines only);
 * hence `artifact_is_the_compilation`: `Textbook.qppm` is `(P6 ∘ P5 ∘ P4 ∘ P3) ∘ P2b` of the
   audit's source, the rule-based pass chain behind the control-elimination pass, with every
   equation checked by the kernel (`Examples/Shor/ArtifactIsTheCompilation.lean`).
