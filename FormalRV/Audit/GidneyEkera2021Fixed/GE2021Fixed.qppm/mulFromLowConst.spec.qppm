@@ -1,0 +1,12 @@
+spec mulFromLowConst:
+  ∀α .
+  requires  0 < bits  ∧  0 < low  ∧  low ≤ bits
+  ∧  cst*cstInv%2^bits = 1  ∧  cstInv < 2^bits  ∧  cst < 2^bits
+  ∧  regBase + bits ≤ accBase  ∧  accBase + bits ≤ addBase
+  ∧  addBase + bits + 1 ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z)
+  * |mulPrepWord(bits, low, regBase, accBase, addBase, z)⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * |setReg(mulPrepWord(bits, low, regBase, accBase, addBase, z), regBase, bits, cst*getReg(z, regBase, low))⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_mulFromLowConst(bits, low, cst, cstInv, regBase, accBase, addBase) + pT * NT_mulFromLowConst(bits, low, cst, cstInv, regBase, accBase, addBase) + pI * N_I)
+  outcomes  none
+  resource   { meas: 18·bits+124·(bits·low)+124·bits^(2), frame: 24·bits+166·(bits·low)+166·bits^(2), magicT: 4·(bits·low)+4·bits^(2), synthEps: 0 }
+

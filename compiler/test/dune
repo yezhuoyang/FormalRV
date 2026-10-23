@@ -1531,6 +1531,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name reset_read_linear)
+ (modules reset_read_linear)
+ (libraries formalrv_compile))
+
+(test
  (name placed_requires)
  (modules placed_requires)
  (libraries formalrv_compile))

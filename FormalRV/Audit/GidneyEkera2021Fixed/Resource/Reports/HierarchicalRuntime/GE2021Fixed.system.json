@@ -1,0 +1,76 @@
+{
+ "schema": "formalrv-hierarchical-runtime-system-v1",
+ "paper": "ge2021fixed",
+ "layer": "system",
+ "status": "ESTABLISHED",
+ "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
+ "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
+ "source_revision": "b3bf3e451",
+ "binaries_built_from": "qec_sys_staged and resource_vm: the tree at b3bf3e451, built with dune in compiler/_build and ftq_vm/ocaml/_build (qec_sys_staged md5 f9b7e6ce09cf8a2384e7040ead6cbdfd); prepare_qec: the same tree with the opt-in lowering rule reset-read-linear (compiler/lib/qppm_to_qec/{rules1,optional_passes}.ml, committed with this report); the listing digests identify the compiled programs",
+ "vm_source_sha1": "0919f047321b7a1525c494d5014c39c79892eeb6",
+ "recipe": {
+  "qppm": "prepare_mapped_qppm FormalRV/Audit/GidneyEkera2021Fixed/GE2021Fixed.prog --accx-open -o GE2021Fixed.qppm (GE2021's .qppm after the line `code surface d=31`; each Toffoli through one |AutoCCZ>, S-ACCX and S-ACCX-OPEN, as progc compiles GE2021)",
+  "qec": "prepare_qec GE2021Fixed.qppm --code surface --distance 31 --requires --opt synth-rotations,grid-layers,fuse-cx,fuse-cz,fuse-fanout,fuse-ccz,fuse-toffoli,dead-port-read,fuse-cx-pair,reset-read,reset-read-linear,fuse-hcxh,pipeline-carry,autoccz (GE2021's thirteen options and reset-read-linear)",
+  "system": "qec_sys_staged GE2021Fixed.qec --machine Resource/Inputs/GE2021Fixed.machine --maintenance background --point Resource/Inputs/GE2021Fixed.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops,call-ranges,classical-headroom=952320 (GE2021's paper-point options and classical-headroom=952320; SYSC_CLEAN_MEMO=1, FORMALRV_HEAP_BUDGET_MB=8000)",
+  "vm": "resource_vm GE2021Fixed.sysprog --json --validate-resources --require-specs --provenance --machine Resource/Inputs/GE2021Fixed.machine --inputs Resource/Inputs/GE2021Fixed.inputs"
+ },
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Inputs/GE2021Fixed.machine",
+   "md5": "b73b39c1872c3a35ca143eeb843f62f1"
+  },
+  {
+   "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Inputs/GE2021Fixed.inputs",
+   "md5": "2ff6847c8ecc79765595b7ccd2e73573"
+  }
+ ],
+ "qec_md5": "390c474952283db85a82a6977d416d3b",
+ "listing_md5": "1111c714483080e086012b9914fd1a63",
+ "vm_report": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Reports/PaperPoint/vm.json",
+ "listing_installed": "FormalRV/Audit/GidneyEkera2021Fixed/GE2021Fixed.sysprog",
+ "written_specification": {
+  "program_runtime_ns": "411062122561245",
+  "program_qubits": 29301611,
+  "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line."
+ },
+ "vm": {
+  "status": "RESOURCE_VALIDATED",
+  "mode": "resource-only-upper-bound",
+  "require_specs": true,
+  "runtime_upper_bound_ns": 411062122561245,
+  "peak_qubits_upper_bound": 29301611,
+  "service_reservations": {
+   "max_parallel_gates": 14114188,
+   "factories": 36,
+   "decoders": 14859,
+   "classical_data_bandwidth": 29359255,
+   "qubit_routing_bandwidth": 3035180,
+   "ancilla_bandwidth": 48948480
+  },
+  "listing_md5": "1111c714483080e086012b9914fd1a63",
+  "inputs_md5": "2ff6847c8ecc79765595b7ccd2e73573",
+  "machine_md5": "b73b39c1872c3a35ca143eeb843f62f1"
+ },
+ "result": {
+  "runtime_ns": "411062122561245",
+  "hours": 114.18392293367917,
+  "days": 4.757663455569965
+ },
+ "failures": [],
+ "compile_seconds": 965,
+ "compile_peak_gb": 11.14,
+ "vm_seconds": 471,
+ "vm_peak_gb": 7.34,
+ "assumptions": [
+  {
+   "name": "machine",
+   "source": "OURS",
+   "text": "GE2021's title-machine rule (GidneyEkera2021 GAP_AND_SENSITIVITY_2026_10_02.md section 3, reproduced byte for byte at d = 27) at d = 31 on a 248 x 62 board with 36 factories (Resource/Inputs/README.md)."
+  },
+  {
+   "name": "factory",
+   "source": "Library/1905.09749/source/anc/estimate_costs.py (logical_factory_dimensions, CCZ time 5d)",
+   "text": "The |AutoCCZ> factory at level distances (17, 31): 130 tiles of 2,048 qubits, ready 155 us after its request."
+  }
+ ]
+}

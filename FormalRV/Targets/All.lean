@@ -9,6 +9,7 @@ import FormalRV.Targets.Beverland2022
 import FormalRV.Targets.Pinnacle
 import FormalRV.Targets.Zhou2025
 import FormalRV.Targets.Jacinto2026
+import FormalRV.Targets.GidneyEkera2021Fixed
 
 /-!
 # Build target `FormalRV.Targets.All`

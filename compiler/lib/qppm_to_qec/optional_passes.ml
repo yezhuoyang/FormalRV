@@ -54,6 +54,8 @@ let fuse_hcxh = make "fuse-hcxh" "FORMALRV_FUSE_HCXH" "VQEC"
   "H_t CX(c,t) H_t becomes one lattice-surgery CZ"
 let reset_read = make "reset-read" "FORMALRV_RESET_READ" "VQEC"
   "H, a Z readout and a conditional flip become a transversal X read and a reset to |0>"
+let reset_read_linear = make "reset-read-linear" "FORMALRV_RESET_READ_LINEAR" "VQEC"
+  "with reset-read: records told apart by a nonzero constant difference of their indices (`m[6i]`, `m[6i+1]`), as the CX fusions tell theirs apart"
 let fuse_cx_pair = make "fuse-cx-pair" "FORMALRV_FUSE_CX_PAIR" "VQEC"
   "CX(c,t) CX(c,u) with a merged Z_c frame becomes one CNOT with target X_t X_u"
 let fuse_cx = make "fuse-cx" "FORMALRV_FUSE_CX" "VQEC"
@@ -100,7 +102,7 @@ let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
 (* In R1's priority order (docs/design/QPPM_TO_QEC_PASSES.md §8.5), the QPPM pass first and the
    QEC pass last. *)
 let all = [ synth_rotations; grid_layers; split_residues; clone_by_value; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
-            fuse_hcxh; reset_read; fuse_cx_pair; fuse_cx; fuse_cz; transversal_gates; fuse_h; fuse_fanout;
+            fuse_hcxh; reset_read; reset_read_linear; fuse_cx_pair; fuse_cx; fuse_cz; transversal_gates; fuse_h; fuse_fanout;
             dead_port_read; port_read_any_k; gadget_read; pipeline_carry; prefetch_magic; surgery_windows; window_completion;
             merge_windows; family_extents; merge_phase; placed_requires ]
 
