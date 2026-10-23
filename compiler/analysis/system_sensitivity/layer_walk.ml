@@ -482,6 +482,25 @@ let run ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?(share
     and take_operand = function Gexpr.Lit _ -> () | e -> add e in
     List.iter (fun c -> take c.count) cs;
     List.rev !inputs in
+  (* A node's results are kept for at most [cache_cap] keys: a node whose keys
+     do not recur (a unit called once per pair of qubits) would keep one entry
+     per call. The cache saves only time. *)
+  let cache_cap=1 lsl 18 in
+  let remember values key value = if Hashtbl.length values < cache_cap then Hashtbl.add values key value in
+  let evaluate env cs =
+    stats.charges_computed<-stats.charges_computed+1;
+    let evaluated=if capture_plan then Some (ref []) else None in
+    let x=List.fold_left (fun acc c ->
+      let n=required env ("charge "^c.tag) c.count in
+      let price=match List.assoc_opt c.tag profile.prices with Some p -> p
+        | None -> refuse ("missing price for charge: "^c.tag) in
+      let count=Z.of_int n in
+      (match evaluated with None -> () | Some xs -> xs:=(c.tag,count)::!xs);
+      serial acc {span=Q.mul price (Q.of_int n);counts=Counts.singleton c.tag count;
+        ordered_plan=None}) zero cs in
+    match evaluated with
+    | None -> x
+    | Some xs -> (match !xs with [] -> x | xs -> {x with ordered_plan=Some (Plan_charges(List.rev xs))}) in
   let rec walk env = function
     | Zero -> zero
     | Computed(inputs,compute) as node ->
@@ -491,7 +510,7 @@ let run ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?(share
         let key=List.map (required env "computed contract input") inputs in
         (match Hashtbl.find_opt values key with
         | Some value -> stats.charge_cache_hits<-stats.charge_cache_hits+1;value
-        | None -> let value=walk env (charges(compute key)) in Hashtbl.add values key value;value)
+        | None -> let value=fresh env (charges(compute key)) in remember values key value;value)
     | Computed_opt(inputs,compute) as node ->
         let values=match Node_cache.find_opt computed_opt_caches node with
           | Some values -> values
@@ -499,7 +518,7 @@ let run ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?(share
         let key=List.map (fun e -> match known env e with Some x when x>=0 -> Some x | _ -> None) inputs in
         (match Hashtbl.find_opt values key with
         | Some value -> stats.charge_cache_hits<-stats.charge_cache_hits+1;value
-        | None -> let value=walk env (charges(compute key)) in Hashtbl.add values key value;value)
+        | None -> let value=fresh env (charges(compute key)) in remember values key value;value)
     | (Charges cs as node) ->
         let inputs,values=match Node_cache.find_opt charge_caches node with
           | Some x -> x
@@ -507,22 +526,7 @@ let run ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?(share
         let key=List.map (required env "charge input") inputs in
         (match Hashtbl.find_opt values key with
         | Some x -> stats.charge_cache_hits<-stats.charge_cache_hits+1;x
-        | None ->
-            stats.charges_computed<-stats.charges_computed+1;
-             let evaluated=if capture_plan then Some (ref []) else None in
-            let x=List.fold_left (fun acc c ->
-              let n=required env ("charge "^c.tag) c.count in
-              let price=match List.assoc_opt c.tag profile.prices with Some p -> p
-                | None -> refuse ("missing price for charge: "^c.tag) in
-               let count=Z.of_int n in
-               (match evaluated with None -> () | Some xs -> xs:=(c.tag,count)::!xs);
-               serial acc {span=Q.mul price (Q.of_int n);counts=Counts.singleton c.tag count;
-                 ordered_plan=None}) zero cs in
-             let x=match evaluated with
-               | None -> x
-               | Some xs -> (match !xs with [] -> x | xs ->
-                   {x with ordered_plan=Some (Plan_charges(List.rev xs))}) in
-            Hashtbl.add values key x;x)
+        | None -> let x=evaluate env cs in Hashtbl.add values key x;x)
     | Sequence(a,b) -> serial (walk env a) (walk env b)
     | Envelope(a,b) ->
         stats.unknown_branches<-stats.unknown_branches+1;
@@ -605,6 +609,13 @@ let run ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false) ?(share
               | None -> value) in
             active_names:=List.tl !active_names;
             Call_cache.remove active key; Call_cache.add cache key value; value)
+  (* A unit's charges come back from its Computed node as a fresh node, built
+     for one key: with no input to vary they are evaluated, not cached under a
+     node never seen again (one cache table per unit call held millions of empty
+     tables for the textbook transform's 8.4e6 rotations). *)
+  and fresh env node = match node with
+    | Charges cs when charge_inputs cs = [] -> evaluate env cs
+    | node -> walk env node
   and walk_loop env descending v lo hi is_par body =
     let a=required env ("loop lower bound "^v) lo in
     let uncertain=if capture_plan then Some (ref false) else None in
