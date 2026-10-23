@@ -280,7 +280,9 @@ names the unit:
   gadget's blocks at two data bases were one wire. The first loses dependencies, the second adds
   false ones. `rv_database` is now keyed by its value (`runtime_cases`: a unit called at data base 5
   is keyed by 5). Gidney2025's QEC row at the same revision otherwise: 30.599 h before, 45.854 h
-  after. QEC rows computed before this fix are to be computed again.
+  after. QEC rows computed before this fix are to be computed again. A program parameter without a
+  value (Beverland2022's 2,048-bit `N`, named in its QEC gadget bodies) is hidden at the QEC layer as at
+  the prog and PPM layers (the codex branch already did this; main refused the stage).
 - **Textbook Shor (2026-10-23).** Its inverse transform has m(m-1)/2 = 8.4·10⁶ controlled
   rotations at m = 4,096. At the prog layer `split qftInv 1` makes each `i` one unit, whose
   canonical events are shared across the units; a unit per pair took 37 GB. At the PPM layer a

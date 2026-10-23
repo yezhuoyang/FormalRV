@@ -292,8 +292,10 @@ let qec ?cache ?(decompose=[]) ?(loop_runs=false) ~(lp:Longest_path.t) ~(service
     | "decode" -> 3
     | "magic" -> if gate="magic:CCZ" || gate="magic:AutoCCZ" then 5 else 4
     | _ -> 0 in
-  (* The program's parameters at the point, for gadget bodies that name them. *)
-  let globals=List.map (fun (k,v) -> k,Source_events.Known (Source_events.const v)) point in
+  (* The program's parameters at the point, for gadget bodies that name them; a
+     parameter without a value (Beverland2022's 2,048-bit N) is hidden, as at
+     the other layers, and its predicates take both alternatives. *)
+  let globals=program_globals ~point ~unknown_tables file.params in
   let blocks=Hashtbl.create 4096 and block_of=Hashtbl.create 4096 in
   let global (fam,block) = match Hashtbl.find_opt blocks (fam,block) with
     | Some g -> g | None -> let g=Hashtbl.length blocks in
