@@ -58,14 +58,14 @@ theorem cx_lwBuild : DefAgreeOn GEFullStatePilot.newDefs CxFullLeaves.cxNewDefs 
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     <;> rfl
 
-/-- CainXu's table carries the per-window `zoneBase` -/
+/-- CainXu's table carries `zoneBase`, the one zone at `addrZone` -/
 theorem cx_zoneBase : ZoneBaseDefs CxFullLeaves.cxNewDefs := rfl
 
 theorem cx_lwZb (F : Nat) (cc : Ctx)
     {dim wE wM W bits g L sb tg az eb ew k ctrl tv cb : Nat}
     (h : Binds cc (lwBindsC "ctrlIdx" dim wE wM W bits g L sb tg az eb ew k ctrl tv cb)) :
-    SExpr.evalF CxFullLeaves.cxNewDefs (F + 4) cc lwZbE = ((az + k * lwS wE wM : Nat) : ℂ) := by
-  exact lwZb_valueCD _ cx_zoneBase cx_lwBuild F cc h
+    SExpr.evalF CxFullLeaves.cxNewDefs (F + 4) cc lwZbE = (az : ℂ) := by
+  exact lwZb_valueCD _ cx_zoneBase F cc h
 
 theorem cx_lwZs (F : Nat) (cc : Ctx)
     {dim wE wM W bits g L sb tg az eb ew k ctrl tv cb : Nat}
@@ -327,10 +327,10 @@ theorem lwx_anz {dim W bits g L sb tg anz az eb ew k ctrl cb wE wM : Nat}
     (G : LWGeom dim W bits g L sb tg az eb ew k ctrl cb wE wM)
     (hmx : max sb tg + (bits + g - 1) / g * (2 * L + 1) ≤ anz)
     (haz : anz + (bits + g - 1) / g * (2 * L + 1) ≤ az) (z : Nat) :
-    setRegN (lwX2 ((bits + g - 1) / g) L tg (az + k * lwS wE wM) ctrl cb eb ew sb k wE wM W
+    setRegN (lwX2 ((bits + g - 1) / g) L tg az ctrl cb eb ew sb k wE wM W
         (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0)) anz
         ((bits + g - 1) / g * (2 * L + 1)) 0 =
-      lwX2 ((bits + g - 1) / g) L tg (az + k * lwS wE wM) ctrl cb eb ew sb k wE wM W
+      lwX2 ((bits + g - 1) / g) L tg az ctrl cb eb ew sb k wE wM W
         (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0) := by
   have LY := lw_lay G
   have ⟨hwE, hwM, GA, hze, hec, hsz, hst, hso⟩ := LY
@@ -353,23 +353,23 @@ theorem lwx_anz {dim W bits g L sb tg anz az eb ew k ctrl cb wE wM : Nat}
 theorem lwx_lower (dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb G : Nat)
     (aenv : ArrEnv) (env venv : VarEnv) (C1 C2 C3 C4 C5 : BaseCom dim)
     (h1 : (elabAt cxGadgets aenv (G + 6 * (wE + wM) + 35) env (Circ.call "copyWindowTo"
-      [GExpr.lit wE, GExpr.lit eb, GExpr.lit ew, GExpr.lit (az + k * lwS wE wM)]
+      [GExpr.lit wE, GExpr.lit eb, GExpr.lit ew, GExpr.lit az]
         MapExpr.idM)).toBaseCom aenv dim venv 0 = some C1)
     (h2 : (elabAt cxGadgets aenv (G + 6 * (wE + wM) + 34) env (Circ.call "copyWindowTo"
-      [GExpr.lit wM, GExpr.lit sb, GExpr.lit k, GExpr.lit (az + k * lwS wE wM + wE)]
+      [GExpr.lit wM, GExpr.lit sb, GExpr.lit k, GExpr.lit (az + wE)]
         MapExpr.idM)).toBaseCom aenv dim venv 0 = some C2)
     (h3 : (elabAt cxGadgets aenv (G + 6 * (wE + wM) + 33) env (Circ.call "cxLaRunwayAt"
       [GExpr.lit (wE + wM), GExpr.lit W, GExpr.lit bits, GExpr.lit g, GExpr.lit L, GExpr.lit lg,
-        GExpr.lit (az + k * lwS wE wM), GExpr.lit (az + k * lwS wE wM + (wE + wM)),
-        GExpr.lit (az + k * lwS wE wM + 2 * (wE + wM)),
-        GExpr.lit (az + k * lwS wE wM + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)), GExpr.lit tg,
+        GExpr.lit az, GExpr.lit (az + (wE + wM)),
+        GExpr.lit (az + 2 * (wE + wM)),
+        GExpr.lit (az + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)), GExpr.lit tg,
         GExpr.lit anz, GExpr.lit ctrl, GExpr.lit tv, GExpr.lit cb] MapExpr.idM)).toBaseCom
         aenv dim venv 0 = some C3)
     (h4 : (elabAt cxGadgets aenv (G + 6 * (wE + wM) + 32) env (Circ.call "copyWindowTo"
-      [GExpr.lit wM, GExpr.lit sb, GExpr.lit k, GExpr.lit (az + k * lwS wE wM + wE)]
+      [GExpr.lit wM, GExpr.lit sb, GExpr.lit k, GExpr.lit (az + wE)]
         MapExpr.idM)).toBaseCom aenv dim venv 0 = some C4)
     (h5 : (elabAt cxGadgets aenv (G + 6 * (wE + wM) + 32) env (Circ.call "copyWindowTo"
-      [GExpr.lit wE, GExpr.lit eb, GExpr.lit ew, GExpr.lit (az + k * lwS wE wM)]
+      [GExpr.lit wE, GExpr.lit eb, GExpr.lit ew, GExpr.lit az]
         MapExpr.idM)).toBaseCom aenv dim venv 0 = some C5) :
     (elabAt cxGadgets aenv (G + 6 * (wE + wM) + 37) env
       (Circ.call "cxLaAt"
@@ -381,21 +381,21 @@ theorem lwx_lower (dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb G : N
         [.lit wE, .lit wM, .lit W, .lit bits, .lit g, .lit L, .lit lg, .lit sb, .lit tg, .lit anz,
           .lit az, .lit eb, .lit ew, .lit k, .lit ctrl, .lit tv, .lit cb] MapExpr.idM) =
       .seq (elabAt cxGadgets aenv (G + 6 * (wE + wM) + 35) env (Circ.call "copyWindowTo"
-        [GExpr.lit wE, GExpr.lit eb, GExpr.lit ew, GExpr.lit (az + k * lwS wE wM)] MapExpr.idM))
+        [GExpr.lit wE, GExpr.lit eb, GExpr.lit ew, GExpr.lit az] MapExpr.idM))
       (.seq (elabAt cxGadgets aenv (G + 6 * (wE + wM) + 34) env (Circ.call "copyWindowTo"
-        [GExpr.lit wM, GExpr.lit sb, GExpr.lit k, GExpr.lit (az + k * lwS wE wM + wE)]
+        [GExpr.lit wM, GExpr.lit sb, GExpr.lit k, GExpr.lit (az + wE)]
           MapExpr.idM))
       (.seq (elabAt cxGadgets aenv (G + 6 * (wE + wM) + 33) env (Circ.call "cxLaRunwayAt"
         [GExpr.lit (wE + wM), GExpr.lit W, GExpr.lit bits, GExpr.lit g, GExpr.lit L, GExpr.lit lg,
-          GExpr.lit (az + k * lwS wE wM), GExpr.lit (az + k * lwS wE wM + (wE + wM)),
-          GExpr.lit (az + k * lwS wE wM + 2 * (wE + wM)),
-          GExpr.lit (az + k * lwS wE wM + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)), GExpr.lit tg,
+          GExpr.lit az, GExpr.lit (az + (wE + wM)),
+          GExpr.lit (az + 2 * (wE + wM)),
+          GExpr.lit (az + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)), GExpr.lit tg,
           GExpr.lit anz, GExpr.lit ctrl, GExpr.lit tv, GExpr.lit cb] MapExpr.idM))
       (.seq (elabAt cxGadgets aenv (G + 6 * (wE + wM) + 32) env (Circ.call "copyWindowTo"
-        [GExpr.lit wM, GExpr.lit sb, GExpr.lit k, GExpr.lit (az + k * lwS wE wM + wE)]
+        [GExpr.lit wM, GExpr.lit sb, GExpr.lit k, GExpr.lit (az + wE)]
           MapExpr.idM))
         (elabAt cxGadgets aenv (G + 6 * (wE + wM) + 32) env (Circ.call "copyWindowTo"
-          [GExpr.lit wE, GExpr.lit eb, GExpr.lit ew, GExpr.lit (az + k * lwS wE wM)]
+          [GExpr.lit wE, GExpr.lit eb, GExpr.lit ew, GExpr.lit az]
             MapExpr.idM))))) := rfl
   rw [he]
   exact toBaseCom_seq_some aenv dim venv 0 _ _ _ _ h1
@@ -431,11 +431,11 @@ theorem lwx_values (F : Nat) (c : Ctx)
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ)) (hg : 0 < g) (a : Nat → ℂ) (z : Nat) :
     SExpr.evalF CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ))
         (lwPreEc "ctrlIdx" lwObE laOwE anzE) =
-      (lwPreN ((bits + g - 1) / g) L tg (az + k * lwS wE wM) (lwS wE wM) ctrl cb (laM (wE + wM) W)
+      (lwPreN ((bits + g - 1) / g) L tg az (lwS wE wM) ctrl cb (laM (wE + wM) W)
         (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0) : ℂ) ∧
     SExpr.evalF CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ))
         (lwQEc "ctrlIdx" lwObE laOwE anzE) =
-      (lwQN ((bits + g - 1) / g) L g tg (az + k * lwS wE wM) (lwS wE wM) ctrl eb ew sb k wE wM tv
+      (lwQN ((bits + g - 1) / g) L g tg az (lwS wE wM) ctrl eb ew sb k wE wM tv
         T (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0) : ℂ) ∧
     SExpr.evalF CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ)) lwHI =
       ((cb + laM (wE + wM) W : Nat) : ℂ) := by
@@ -473,26 +473,25 @@ theorem lwx_parsedCall
             .lit anz, .lit az, .lit eb, .lit ew, .lit k, .lit ctrl, .lit tv, .lit cb]
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
       ∧ Block sLWx CxFullLeaves.cxNewDefs (F + 11) c dim C := by
-  set zb := az + k * lwS wE wM with hzb
-  have b1 : Binds (bindCtx c (cwBinds dim wE eb ew zb)) (cwBinds dim wE eb ew zb) := by
+  have b1 : Binds (bindCtx c (cwBinds dim wE eb ew az)) (cwBinds dim wE eb ew az) := by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  have b2 : Binds (bindCtx c (cwBinds dim wM sb k (zb + wE))) (cwBinds dim wM sb k (zb + wE)) := by
+  have b2 : Binds (bindCtx c (cwBinds dim wM sb k (az + wE))) (cwBinds dim wM sb k (az + wE)) := by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  have b3 : Binds (bindCtx c (laxBinds dim (wE + wM) W bits g L lg zb (zb + (wE + wM))
-      (zb + 2 * (wE + wM)) (zb + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) tg anz ctrl tv cb))
-      (laxBinds dim (wE + wM) W bits g L lg zb (zb + (wE + wM)) (zb + 2 * (wE + wM))
-        (zb + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) tg anz ctrl tv cb) := by
+  have b3 : Binds (bindCtx c (laxBinds dim (wE + wM) W bits g L lg az (az + (wE + wM))
+      (az + 2 * (wE + wM)) (az + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) tg anz ctrl tv cb))
+      (laxBinds dim (wE + wM) W bits g L lg az (az + (wE + wM)) (az + 2 * (wE + wM))
+        (az + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) tg anz ctrl tv cb) := by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  obtain ⟨C1, l1, r1⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 32) dim wE eb ew zb _ b1
+  obtain ⟨C1, l1, r1⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 32) dim wE eb ew az _ b1
     aenv eenv venv
-  obtain ⟨C2, l2, r2⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 31) dim wM sb k (zb + wE)
+  obtain ⟨C2, l2, r2⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 31) dim wM sb k (az + wE)
     _ b2 aenv eenv venv
-  obtain ⟨C3, l3, r3⟩ := CxLA.lax_parsedCall F G dim (wE + wM) W bits g L lg zb (zb + (wE + wM))
-    (zb + 2 * (wE + wM)) (zb + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) tg anz ctrl tv cb T tb _ b3
+  obtain ⟨C3, l3, r3⟩ := CxLA.lax_parsedCall F G dim (wE + wM) W bits g L lg az (az + (wE + wM))
+    (az + 2 * (wE + wM)) (az + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) tg anz ctrl tv cb T tb _ b3
     aenv hT htb harrT harr eenv venv
-  obtain ⟨C4, l4, r4⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 29) dim wM sb k (zb + wE)
+  obtain ⟨C4, l4, r4⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 29) dim wM sb k (az + wE)
     _ b2 aenv eenv venv
-  obtain ⟨C5, l5, r5⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 29) dim wE eb ew zb _ b1
+  obtain ⟨C5, l5, r5⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 29) dim wE eb ew az _ b1
     aenv eenv venv
   rw [show G + 6 * (wE + wM) + 32 + 3 = G + 6 * (wE + wM) + 35 by omega] at l1
   rw [show G + 6 * (wE + wM) + 31 + 3 = G + 6 * (wE + wM) + 34 by omega] at l2
@@ -514,27 +513,27 @@ theorem lwx_parsedCall
     have hS : lwS wE wM = 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)
         + 2 ^ (wE + wM - (wE + wM) / 2) := rfl
     have hlw : wE ≤ lwS wE wM := by rw [hS]; omega
-    have CG1 : CWGeom dim wE eb ew zb :=
+    have CG1 : CWGeom dim wE eb ew az :=
       ⟨hwE, fun i hi i2 hi2 ↦ by omega, by omega, by omega⟩
-    have CG2 : CWGeom dim wM sb k (zb + wE) :=
+    have CG2 : CWGeom dim wM sb k (az + wE) :=
       ⟨hwM, fun i hi i2 hi2 ↦ G0.hdisj i hi i2 hi2, by omega, by omega⟩
     have back := fun (C : BaseCom dim) (w' yb j' ab' : Nat) (r : Block CxShared.sCW
         CxFullLeaves.cxNewDefs (F + 2 * w' + 2) (bindCtx c (cwBinds dim w' yb j' ab')) dim C) ↦
       CxShared.shared_back (b1 := GEFullStatePilot.newCW) (b2 := CxShared.sCW)
         ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok CxShared.sCW) (by apps_ok CxShared.sCW) r
-    have m1 := cw_rowAction F dim wE eb ew zb _ b1 CG1 C1 (back C1 _ _ _ _ r1)
-    have m2 := cw_rowAction F dim wM sb k (zb + wE) _ b2 CG2 C2 (back C2 _ _ _ _ r2)
-    have m3 := CxLA.lax_rowAction F dim (wE + wM) W bits g L lg zb (zb + (wE + wM))
-      (zb + 2 * (wE + wM)) (zb + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) tg anz ctrl tv cb T tb _
+    have m1 := cw_rowAction F dim wE eb ew az _ b1 CG1 C1 (back C1 _ _ _ _ r1)
+    have m2 := cw_rowAction F dim wM sb k (az + wE) _ b2 CG2 C2 (back C2 _ _ _ _ r2)
+    have m3 := CxLA.lax_rowAction F dim (wE + wM) W bits g L lg az (az + (wE + wM))
+      (az + 2 * (wE + wM)) (az + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) tg anz ctrl tv cb T tb _
       b3 harrT harr GA hTW hTab ⟨G0.hb, hL2, hlo, hhi, by omega, by omega⟩ hfit C3 r3
-    have m4 := cw_rowAction F dim wM sb k (zb + wE) _ b2 CG2 C4 (back C4 _ _ _ _ r4)
-    have m5 := cw_rowAction F dim wE eb ew zb _ b1 CG1 C5 (back C5 _ _ _ _ r5)
+    have m4 := cw_rowAction F dim wM sb k (az + wE) _ b2 CG2 C4 (back C4 _ _ _ _ r4)
+    have m5 := cw_rowAction F dim wE eb ew az _ b1 CG1 C5 (back C5 _ _ _ _ r5)
     have hanz := lwx_anz (W := W) G0 hmx haz
     exact block_of_gapState sLWx CxFullLeaves.cxNewDefs (F + 11) dim c _
       (lwPreEc "ctrlIdx" lwObE laOwE anzE) (.var "cb") lwHI (lwQEc "ctrlIdx" lwObE laOwE anzE)
-      (fun z ↦ lwPreN ((bits + g - 1) / g) L tg zb (lwS wE wM) ctrl cb (laM (wE + wM) W)
+      (fun z ↦ lwPreN ((bits + g - 1) / g) L tg az (lwS wE wM) ctrl cb (laM (wE + wM) W)
         (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))
-      (fun z ↦ lwQN ((bits + g - 1) / g) L g tg zb (lwS wE wM) ctrl eb ew sb k wE wM tv T
+      (fun z ↦ lwQN ((bits + g - 1) / g) L g tg az (lwS wE wM) ctrl eb ew sb k wE wM tv T
         (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0)) cb (cb + laM (wE + wM) W)
       lwx_binders lwx_assumes lwx_ensures (hc.get "dim" dim) (by omega) hcbd
       (fun g' _ z ↦ (lwx_values F c hc harrT hg g' z).1)
@@ -560,17 +559,17 @@ theorem lwx_rowAction (F dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb
     (hTab : UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) tv T tb)
     (hR : LwFacts wE wM bits g L lg sb tg anz az)
     (C : BaseCom dim) (hrow : Block sLWx CxFullLeaves.cxNewDefs (F + 11) c dim C) :
-    MargAction C (fun z ↦ lwPreN ((bits + g - 1) / g) L tg (az + k * lwS wE wM) (lwS wE wM) ctrl cb
+    MargAction C (fun z ↦ lwPreN ((bits + g - 1) / g) L tg az (lwS wE wM) ctrl cb
         (laM (wE + wM) W) (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))
       (restWires dim (gapWires dim cb (cb + laM (wE + wM) W)))
-      (fun z ↦ setRegN (lwQN ((bits + g - 1) / g) L g tg (az + k * lwS wE wM) (lwS wE wM) ctrl
+      (fun z ↦ setRegN (lwQN ((bits + g - 1) / g) L g tg az (lwS wE wM) ctrl
         eb ew sb k wE wM tv T (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0)) cb
         (cb + laM (wE + wM) W - cb) 0) := by
   exact margAction_of_gapBlock sLWx CxFullLeaves.cxNewDefs (F + 11) dim c C
     (lwPreEc "ctrlIdx" lwObE laOwE anzE) (.var "cb") lwHI (lwQEc "ctrlIdx" lwObE laOwE anzE)
-    (fun z ↦ lwPreN ((bits + g - 1) / g) L tg (az + k * lwS wE wM) (lwS wE wM) ctrl cb
+    (fun z ↦ lwPreN ((bits + g - 1) / g) L tg az (lwS wE wM) ctrl cb
       (laM (wE + wM) W) (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))
-    (fun z ↦ lwQN ((bits + g - 1) / g) L g tg (az + k * lwS wE wM) (lwS wE wM) ctrl eb ew sb k
+    (fun z ↦ lwQN ((bits + g - 1) / g) L g tg az (lwS wE wM) ctrl eb ew sb k
       wE wM tv T (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0)) cb (cb + laM (wE + wM) W)
     lwx_binders lwx_assumes lwx_ensures (hc.get "dim" dim) (by omega) G.hcbd
     (fun g' _ z ↦ (lwx_values F c hc harrT G.hg g' z).1)

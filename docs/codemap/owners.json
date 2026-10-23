@@ -159,12 +159,5 @@
   "rule": "in flight: do not move, rename or delete",
   "paths": "FormalRV/Audit/Vanilla/{Vanilla.prog,Vanilla.qppm,Vanilla.qec,README.md}, FormalRV/Audit/Vanilla/Resource/{README.md,Inputs,Reports,Sensitivity}/**",
   "since": "2026-10-12"
- },
- {
-  "session": "formalrv-47, 2026-10-12",
-  "lane": "the Lean restatement for the one-address-zone Cain-Xu program (owner decision 2026-10-12; formalrv-b2's source and stages on branch cainxu-one-zone): the lookup-addition row and its per-window geometry with the zone at `addrZone` for every window",
-  "rule": "in flight: tell formalrv-47 before editing these modules' statements; landed together with formalrv-b2's stages in one fast-forward",
-  "paths": "FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Lookup/{LoadedRow,LoadedCall}.lean, FormalRV/Audit/GidneyEkera2021/Semantic/FullState/ModExp/{MultiplyAddWords,MultiplyAddCall}.lean, FormalRV/Audit/CainXu2026/Semantic/FullState/Lookup/LookupAddLoaded.lean, FormalRV/Audit/CainXu2026/Semantic/FullState/ModExp/MultiplyAdd.lean",
-  "since": "2026-10-12"
  }
 ]

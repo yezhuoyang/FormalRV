@@ -15,6 +15,10 @@ These scripts produced the study of 2026-10-14 to 2026-10-22. Its data and notes
 
 The shell scripts and `mk_setting.py` are the files as run, on Windows with Git Bash. Their work directory
 was `D:/formalrv_work/sens-20261014` (`PAPER/SETTING/` folders, `bin/sysc_flex.exe` the compiler of
-`7d81cf63`, `bin/vm.exe` the VM of md5 `a95c6729`, `inputs/CX.inputs` the paper point) and the one-zone
-`.qec` was `D:/formalrv_cx/zone1/out_var/CainXu2026.qec`; set those paths to reproduce the study elsewhere.
+`7d81cf63`, `bin/vm.exe` the VM of md5 `a95c6729`, `inputs/CX.inputs` the paper point as committed before
+`c006a5ab`) and the one-zone `.qec` was `D:/formalrv_cx/zone1/out_var/CainXu2026.qec`; set those paths to
+reproduce the study elsewhere. That `.qec` (md5 `7c6f8b0ad6b35afc553664e28be2eb41`) is the installed
+`CainXu2026.qec/` with its member `cuccaroUMA.qec` as it was before `S-CCX-OPEN` (`55b84d33`): copy the stage
+folder, replace that member by `git show 55b84d33^:FormalRV/Audit/CainXu2026/CainXu2026.qec/cuccaroUMA.qec`, and
+join the folder with `scripts/program_sources.py join`.
 `cx_plan.py` reads the listing through `scripts/program_sources.py`.

@@ -17,7 +17,11 @@ compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs p
 
 `both` plans the stage once, generates the earliest-start certificate, then checks the stored certificate over the same plan with a fresh checker, and writes one report. `pin` writes the checked runtime as the stage's bound and settles the report; `--hrs settle` compares a bound written by hand. `--hrs generate` and `--hrs check` run the two halves separately (a check reuses the plan cached beside the certificate). `--hrs busy <certificate>.plan` gives each program wire's busy time, which explains what a row waits for. The installed `.prog` report was made at `a4861fa9` (a binary built in a worktree of that commit), the `.qppm` and `.qec` reports at `115b6650` (a clean archive), after the open Toffoli windows. A report names its program by the md5 of the program text without carriage returns (`program_md5`), so it checks from a clone with any line endings.
 
-The stages are the installed per-window programs at `Resource/System/Full/CainXu2026.paper_point.inputs`.
+The rows below are of the stages with an address zone per lookup window (`.qppm` `5259c83d`, `.qec` `befbb061`),
+which stood in the paper folder until 2026-10-23, at `Resource/System/Full/CainXu2026.paper_point.inputs`. The
+installed stages share one zone among the windows (`.qppm` `fe4056ef`, `.qec` `e9861327`); they are not planned
+yet, and their longest paths can be longer, because a window's lookup now waits for the previous window's
+unlookup to clear the zone.
 
 | Stage | Bound (ns) | Days | Report |
 |---|---:|---:|---|
@@ -43,7 +47,7 @@ Units are composed by per-record marks (commit `2da6c34c`): a unit waits only fo
 
 ## Cost of the runs
 
-Planning the program stage takes about 1.7 hours: each of the 418 windows of a multiply-add has its own address zone, so its lookup is a separate 2.1-million-event unit. The plan is cached beside the certificate (`<certificate>.plan`), so a check or a restart does not plan again.
+Planning the program stage took about 1.7 hours on the per-window stages: each of the 418 windows of a multiply-add had its own address zone, so its lookup was a separate 2.1-million-event unit. The plan is cached beside the certificate (`<certificate>.plan`), so a check or a restart does not plan again.
 
 | Stage | Planning | One walk | Peak memory |
 |---|---:|---:|---:|

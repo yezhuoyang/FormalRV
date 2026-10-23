@@ -56,11 +56,11 @@ def maStN (T : Nat → Nat) (bits pb wb tg sr az nZ ctrl cb nR eW m pass nW tSiz
 
 /-- window `k`'s row: its admitted words and its output, records cleared -/
 def maInp (bits tg az S ctrl cb M k : Nat) : Nat → Nat :=
-  lwPreN 1 bits (tg + 1 * bits) (az + k * S) S ctrl (cb + k * M) M
+  lwPreN 1 bits (tg + 1 * bits) az S ctrl (cb + k * M) M
 
 def maOut (T : Nat → Nat) (bits tg sr az S ctrl cb M eb ew m pass nW tSize wE wM k : Nat) :
     Nat → Nat := fun z ↦
-  setRegN (lwQN 1 bits bits tg (tg + 1 * bits) (az + k * S) S ctrl eb ew sr k wE wM
+  setRegN (lwQN 1 bits bits tg (tg + 1 * bits) az S ctrl eb ew sr k wE wM
     (((2 * m + pass) * nW + k) * tSize) T z) (cb + k * M) (cb + k * M + M - (cb + k * M)) 0
 
 /-- the pass's layout: source and target are the two registers, in either order -/
@@ -157,16 +157,16 @@ theorem ma_step (G : MALay dim W bits pb wb tg sr az eb ew nW wE wM ctrl cb) {k 
   apply Nat.eq_of_testBit_eq
   intro q
   have hr : (tg ≤ q ∧ q < tg + bits) ∨ (tg + bits ≤ q ∧ q < tg + bits + (bits + 1)) ∨
-      (az + k * lwS wE wM ≤ q ∧ q < az + k * lwS wE wM + lwS wE wM) ∨ q = ctrl ∨
+      (az ≤ q ∧ q < az + lwS wE wM) ∨ q = ctrl ∨
       (cb + k * laM (wE + wM) W ≤ q ∧ q < cb + k * laM (wE + wM) W + laM (wE + wM) W) ∨
       ((q < tg ∨ tg + bits + (bits + 1) ≤ q) ∧
-        (q < az + k * lwS wE wM ∨ az + k * lwS wE wM + lwS wE wM ≤ q) ∧ q ≠ ctrl ∧
+        (q < az ∨ az + lwS wE wM ≤ q) ∧ q ≠ ctrl ∧
         (q < cb + k * laM (wE + wM) W ∨ cb + k * laM (wE + wM) W + laM (wE + wM) W ≤ q)) := by
     omega
   rcases hts with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     rcases hr with h | h | h | h | h | h <;>
     simp (disch := omega) only [maStN, maPreN, maClrN, lwClrN, testBit_setRegN_in,
-      testBit_setRegN_out, Nat.zero_testBit, Nat.sub_self, Nat.one_mul]
+      testBit_setRegN_out, Nat.zero_testBit, Nat.one_mul]
 
 /-- ★ window `k`'s row admits the word before it -/
 theorem ma_adm (G : MALay dim W bits pb wb tg sr az eb ew nW wE wM ctrl cb) {k : Nat}
@@ -190,16 +190,16 @@ theorem ma_adm (G : MALay dim W bits pb wb tg sr az eb ew nW wE wM ctrl cb) {k :
   apply Nat.eq_of_testBit_eq
   intro q
   have hr : (tg ≤ q ∧ q < tg + bits) ∨ (tg + bits ≤ q ∧ q < tg + bits + (bits + 1)) ∨
-      (az + k * lwS wE wM ≤ q ∧ q < az + k * lwS wE wM + lwS wE wM) ∨ q = ctrl ∨
+      (az ≤ q ∧ q < az + lwS wE wM) ∨ q = ctrl ∨
       (cb + k * laM (wE + wM) W ≤ q ∧ q < cb + k * laM (wE + wM) W + laM (wE + wM) W) ∨
       ((q < tg ∨ tg + bits + (bits + 1) ≤ q) ∧
-        (q < az + k * lwS wE wM ∨ az + k * lwS wE wM + lwS wE wM ≤ q) ∧ q ≠ ctrl ∧
+        (q < az ∨ az + lwS wE wM ≤ q) ∧ q ≠ ctrl ∧
         (q < cb + k * laM (wE + wM) W ∨ cb + k * laM (wE + wM) W + laM (wE + wM) W ≤ q)) := by
     omega
   rcases hts with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     rcases hr with h | h | h | h | h | h <;>
     simp (disch := omega) only [maStN, maPreN, maClrN, testBit_setRegN_in,
-      testBit_setRegN_out, Nat.zero_testBit, Nat.sub_self, Nat.one_mul]
+      testBit_setRegN_out, Nat.zero_testBit, Nat.one_mul]
 
 theorem ma_lt (G : MALay dim W bits pb wb tg sr az eb ew nW wE wM ctrl cb) (k : Nat) {z : Nat}
     (hz : z < 2 ^ dim) :
@@ -238,7 +238,7 @@ theorem ma_fO (G : MALay dim W bits pb wb tg sr az eb ew nW wE wM ctrl cb) {k : 
     _ _ (fun _ ↦ 0) (Or.inr le_rfl) (fun _ _ _ ↦ rfl)
   · unfold lwClrN
     exact ((bandFrame_setRegN (tg + 1 * bits) (1 * (bits + 1)) 0 cb (cb + k * laM (wE + wM) W)
-      (Or.inl (by omega))).comp (bandFrame_setRegN (az + k * lwS wE wM) (lwS wE wM) 0 cb
+      (Or.inl (by omega))).comp (bandFrame_setRegN az (lwS wE wM) 0 cb
         (cb + k * laM (wE + wM) W) (Or.inl (by omega)))).comp
       (bandFrame_setRegN ctrl 1 1 cb (cb + k * laM (wE + wM) W) (Or.inl (by omega)))
   · intro x y hxy

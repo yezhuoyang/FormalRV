@@ -1,9 +1,11 @@
 # Cain–Xu: machine-parameter sensitivity (2026-10-14 to 2026-10-22)
 
 One input of the baseline machine was changed at a time, every setting was compiled from the one-zone
-`.qec` with the staged compiler of `7d81cf63` and the 24 options of the verdict of record, and every listing
+`.qec` (md5 `7c6f8b0a`: the installed stage with `cuccaroUMA` as it was before `S-CCX-OPEN`, see
+[the scripts' guide](../../Tools/Sensitivity/README.md)) with the staged compiler of `7d81cf63` and the 24 options
+of the System verdict, and every listing
 was judged by the resource VM in full validation (`--validate-resources`) by the program's 18 pieces, as the
-verdict of record was judged ([`../../System/README.md`](../../System/README.md)). The study covers 15 inputs and
+System verdict is judged ([`../../System/README.md`](../../System/README.md)). The study covers 15 inputs and
 93 settings, four to twelve per input.
 
 **76 settings are full VM resource validations, 16 are compiler refusals and 1 is a VM refusal.** No setting
@@ -13,7 +15,8 @@ Gidney 2025 study's format; the scripts are in [`../../Tools/Sensitivity/`](../.
 ## Baseline
 
 The paper states few machine inputs, so the baseline machine is counterfactual: its capacities lie just above
-the demand of the verdict of record, and its timings are those of that verdict's machine
+the demand of the System verdict of 2026-10-15 (listing `04a55745`, compiled from the study's stage), and its
+timings are those of that verdict's machine
 ([`baseline.machine`](baseline.machine), md5 `8ad92c75`; [`baseline.sysspec`](baseline.sysspec), md5 `5cf6b697`,
 is the committed system spec, `f92f628c`, with this machine's capacities as its service ceilings and the
 runtime limits of `cxModExp` and of the program raised a hundredfold, to 10^22 and 1.01·10^22 ns, so that the
@@ -30,7 +33,7 @@ slower settings fit).
 | ancilla bandwidth | 172,000 qubits/µs | magic-state latency, Pauli-frame update | 1,000 ns each |
 
 Compiled for this machine (listing md5 `2218f669`, 881 s, 11.1 GB) and judged by pieces, the program is
-`RESOURCE_VALIDATED` with the runtime of the verdict of record, 80,178,156,213,617,264,000 ns (2,541 years), and
+`RESOURCE_VALIDATED` with the runtime of that verdict, 80,178,156,213,617,264,000 ns (2,541 years), and
 400,371 peak qubits. Its reservations leave 163 gates, 593 bits/µs of classical bandwidth, 3 ancilla
 qubits/µs and no routing bandwidth or decoder to spare. The paper point is the committed one of 2026-10-14
 (md5 `f1a29c56` without carriage returns).

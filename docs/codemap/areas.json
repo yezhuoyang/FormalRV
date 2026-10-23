@@ -907,11 +907,11 @@
   },
   {
     "name": "CainXu2026 program stages",
-    "paths": "FormalRV/Audit/CainXu2026/{CainXu2026.prog,CainXu2026.qppm,CainXu2026.qec}/",
+    "paths": "FormalRV/Audit/CainXu2026/{CainXu2026.prog,CainXu2026.qppm,CainXu2026.qec,CainXu2026.sysprog}/",
     "status": "generated",
-    "purpose": "The one Cain-Xu program, with the decoded lookup since 2026-10-11 (owner decision: one program, no second copy). Authored .prog (130 files, 63 gadgets), generated .qppm (130 files) and its LP24 lowering .qec (76 files, 73 gadgets, 17.8 MB). No .sysprog: no staged compile of this program has finished; the unary-lookup program's listing and milestone records were removed with it.",
+    "purpose": "The one Cain-Xu program, with the decoded lookup (owner decision 2026-10-11: one program, no second copy) and one address zone for every lookup window (owner decision 2026-10-12). Authored .prog (130 files, 63 gadgets), generated .qppm (130 files), its LP24 lowering .qec (76 files, 73 gadgets, 17.8 MB) and the compiled listing .sysprog (the staged compiler at the paper point; 721 MB, stored with Git LFS by .gitattributes), validated by the resource VM by pieces (receipts in Resource/System/Pieces).",
     "add_here": "",
-    "entry_points": "",
+    "entry_points": "FormalRV/Audit/CainXu2026/Resource/Tools/Reproduce/reproduce.sh OUT_DIR [stages|listing|vm|all] (regenerates every stage and compares it with the installed one); scripts/regenerate_paper_listings.py --papers CainXu2026",
     "level": "component",
     "inventory": "audit-papers"
   },
@@ -927,9 +927,9 @@
   },
   {
     "name": "CainXu2026 Resource",
-    "paths": "FormalRV/Audit/CainXu2026/Resource/{Logical,System}/",
+    "paths": "FormalRV/Audit/CainXu2026/Resource/{Logical,System,Tools}/",
     "status": "active",
-    "purpose": "Logical/Gadgets 7 (8,893 lines; Loops 2,667, Program 2,205) + Summary/ResourceProof; System holds Full/{CainXu2026.machine,CainXu2026.sysspec,CainXu2026.paper_point.inputs}, Placement and Pieces (the VM reports of the verdict of record, by the program's pieces, and their summary.json; no Lean). Reports/Sensitivity_2026_10_22 holds the machine-parameter study (data JSON, baseline machine and spec, README); Tools/Sensitivity its scripts (collect.py, plot.py, cx_plan.py, the campaign shell scripts).",
+    "purpose": "Logical/Gadgets 7 (8,893 lines; Loops 2,667, Program 2,205) + Summary/ResourceProof; System holds Full/{CainXu2026.machine,CainXu2026.sysspec,CainXu2026.paper_point.inputs}, Placement and Pieces (the VM reports of the verdict of record, by the program's pieces, and their summary.json; no Lean). Reports/Sensitivity_2026_10_22 holds the machine-parameter study (data JSON, baseline machine and spec, README); Tools/Sensitivity its scripts (collect.py, plot.py, cx_plan.py, the campaign shell scripts). Tools/Reproduce/reproduce.sh regenerates the program's stages and listing and reruns the VM by pieces from a clone (it reuses scripts/regenerate_paper_listings.py and Tools/Sensitivity/cx_plan.py).",
     "add_here": "",
     "entry_points": "Resource/Logical/Summary/ResourceProof",
     "level": "component",
