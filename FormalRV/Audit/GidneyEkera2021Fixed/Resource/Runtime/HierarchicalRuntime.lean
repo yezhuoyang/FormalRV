@@ -10,7 +10,7 @@ The services are GE2021's at `d = 31`. The bound's meaning is
 input, every primitive priced by the services, is at most the bound. Whether the complete stage
 satisfies it is checked by the checker of record on a certificate of the exact stage
 (`export_hierarchy --hrs check`, report in `Resource/Reports/HierarchicalRuntime/`), not by the
-kernel. The PPM stage is not walked; its written bound is not pinned here.
+kernel.
 -/
 
 set_option autoImplicit false
@@ -22,6 +22,7 @@ open FormalRV.Resource.Runtime
 runtime_services progServices from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.services"
 runtime_bound progBound from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.runtime"
 runtime_services qppmServices from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.qppm.services"
+runtime_bound qppmBound from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.qppm.runtime"
 runtime_services qecServices from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.qec.services"
 runtime_bound qecBound from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.qec.runtime"
 
@@ -49,24 +50,28 @@ theorem qec_assumptions :
 
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the point,
 checked by the checker of record (`Resource/Reports/HierarchicalRuntime/GE2021Fixed.<stage>.json`). -/
-theorem bounds : progBound = 10069152040000 ∧ qecBound = 21174758303000 := by
-  refine ⟨?_, ?_⟩ <;> norm_num [progBound, qecBound]
+theorem bounds :
+    progBound = 10069152040000 ∧ qppmBound = 11504525379025000 ∧ qecBound = 21174758303000 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The System row: the listing's written program deadline, validated by the VM in strict mode
 (`Resource/Reports/HierarchicalRuntime/GE2021Fixed.system.json`). -/
 def systemNs : ℚ := 411062122561245
 
-/-- The full program's longest path: 2.797 h; the QEC program's: 5.882 h; the System row: 4.758 d. -/
+/-- The full program's longest path: 2.797 h; the PPM program's: 3,195.70 h; the QEC program's:
+5.882 h; the System row: 4.758 d. -/
 theorem hours : progBound / (3600 * 10 ^ 9) = 251728801 / 90000000 ∧
+    qppmBound / (3600 * 10 ^ 9) = 460181015161 / 144000000 ∧
     qecBound / (3600 * 10 ^ 9) = 21174758303 / 3600000000 ∧
     systemNs / (86400 * 10 ^ 9) = 411062122561245 / 86400000000000 := by
-  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qecBound, systemNs]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, systemNs]
 
-/-- The table's gaps, each the ratio to the preceding established row, exactly. -/
+/-- The table's gaps, each the ratio to the preceding row, exactly. -/
 theorem gaps :
-    qecBound / progBound = 21174758303 / 10069152040 ∧
+    qppmBound / progBound = 2300905075805 / 2013830408 ∧
+      qecBound / qppmBound = 21174758303 / 11504525379025 ∧
       systemNs / qecBound = 411062122561245 / 21174758303000 := by
-  refine ⟨?_, ?_⟩ <;> norm_num [progBound, qecBound, systemNs]
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, systemNs]
 
 #verify_clean prog_assumptions
 #verify_clean qppm_assumptions
