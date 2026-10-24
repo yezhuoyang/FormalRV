@@ -46,3 +46,112 @@ Gidney2025's success chain was written for its useful-pair event. It is now gene
   `TopRecoverRow` (the row whose outcome is the recoverable test).
 - `Gidney2025/Semantic/Compilation`: `TopSemantic`, `ArtifactMeetsSpec(CT)` (forms taking the
   outcome clause as a hypothesis), `RecoverSuccess` (`rec_success_fault`).
+
+## Lanes (the `K = 16` prime-lane program, in progress)
+
+The lane program runs Gidney2025's prime loop as `Lp = P/K` trips of `K` primes: a trip is the
+window-major first loop of primes `k*Lp + t` on lane `k`'s own registers, then each lane's five later
+calls (`gRestL`); a tail clears every lane but the last. These modules prove its prime loop on the
+lanes' master family from geometry, table and call-context hypotheses, `gPrimesL`'s parsed spec row
+at that loop's command, the approximate modexp's row, the parsed calls' lowerings and the top: the
+lane program meets Gidney2025's top row, with the recoverable outcome column. Each lane's five later
+calls are a gadget of their own (`gRestLane`), so each lane's records sit at its own record base.
+
+- [`Lanes/LaneLabels`](Lanes/LaneLabels.lean): the lanes' window labels and master label `mlab`;
+  `mlab_view`, `mlab_move`.
+- [`Lanes/LaneCores`](Lanes/LaneCores.lean): one window's lane cores (`lane_step`, `lane_cores`).
+- [`Lanes/LaneWindow`](Lanes/LaneWindow.lean): one window with its buffer copy and fan-out
+  (`lane_window`), and a trip's first loop (`lane_trip`).
+- [`Lanes/LaneRestLab`](Lanes/LaneRestLab.lean): the lane rest valuation `vr k t`, the spectator
+  word `spE`, and the one-prime labels against the master label (`oneLab_mlab`, `rIn_mlab`,
+  `rOut_mlab`).
+- [`Lanes/LaneRest`](Lanes/LaneRest.lean): one lane's rest (`lane_rest`) and a trip's `K` rests
+  (`lane_rests`), the call contexts built as Gidney2025's unit builds them (`restCtxOf`), records
+  forgotten as each prime's band (`brInv_widen`).
+- [`Lanes/LaneTrips`](Lanes/LaneTrips.lean): a trip's first loop as a stage (`trip_stage`) and the
+  hand-over from one trip's lane system to the next (`mlab_next`).
+- [`Lanes/LaneValues`](Lanes/LaneValues.lean): the dlog words the first loop leaves, from serial,
+  first-trip and tail tables (`dl_serial`, `dl_first`, `dl_tail`).
+- [`Lanes/LanePrimes`](Lanes/LanePrimes.lean): a trip (`trip_step`), the trips (`lane_trips_inv`)
+  and the prime loop with its tail (`lane_primes`).
+- [`Lanes/LaneLayout`](Lanes/LaneLayout.lean), [`Lanes/LaneConcrete`](Lanes/LaneConcrete.lean): the
+  lane program's layout at a valuation meeting the lane facts (`LaneFacts`): every lane's one-prime
+  facts (`vr_num`), every trip's and the tail's geometry (`trip_geo`, `tail_geo`, `trip_buf`,
+  `tail_buf`, `trip_rest`), and **`prime_loop`**, the prime loop from the tables and the rests'
+  contexts.
+- [`Lanes/LaneRow`](Lanes/LaneRow.lean), [`Lanes/LaneRowLab`](Lanes/LaneRowLab.lean),
+  [`Lanes/LaneRowBasis`](Lanes/LaneRowBasis.lean): `gPrimesL`'s writers (`pInL`, `pOutL`), the row
+  label `labL` against the first trip's and the tail's master labels (`labL_in`, `labL_out`), and the
+  writers at a member (`in_basisL`, `out_basisL`).
+- [`Lanes/LaneSums`](Lanes/LaneSums.lean): after the trips the accumulator holds Gidney2025's
+  residue prefix over all `P` primes (`eIn_pre`), the last lane holds `dlogAfter(P, y)`
+  (`x0Out_last`), so the tail's master label is the `ensures` label (`out_lab`).
+- [`Lanes/LaneReq`](Lanes/LaneReq.lean), [`Lanes/LaneReq2`](Lanes/LaneReq2.lean),
+  [`Lanes/LaneTabs`](Lanes/LaneTabs.lean): `gPrimesL`'s parsed row `prowL`; its `requires` gives the
+  lane facts (`lane_facts`), each lane's one-prime requirement at its rest valuation (`lane_req`), and
+  the lanes' extra loop-1 tables (`tab_first`, `tab_tail`, `tab_zero`).
+- [`Lanes/LaneRowBlock`](Lanes/LaneRowBlock.lean): **`p_rowL`**, the parsed `gPrimesL` row at the
+  lane prime loop's command (the rests' contexts `laneCs`, the forgotten records `B_restL`).
+- [`Lanes/LaneEnv`](Lanes/LaneEnv.lean): the lane program's gadget table `lGadgets`; the 49
+  Gidney2025 gadgets it uses are Gidney2025's, recursively (`lane_g25_environment`), so their
+  lowerings carry over (`lane_g25_elab`).
+- [`Lanes/LaneL1Lower`](Lanes/LaneL1Lower.lean), [`Lanes/LaneWinLower`](Lanes/LaneWinLower.lean),
+  [`Lanes/LaneRestLower`](Lanes/LaneRestLower.lean), [`Lanes/LanePrimesLower`](Lanes/LanePrimesLower.lean):
+  the parsed calls `gL1Core(...)` (`l1_call_lower`, Gidney2025's window core), `gWin(...)`
+  (`win_call_lower`, the lanes' trip command), `gRestL(t, cb)` (`rest_call_lower`, `gRestLane` on
+  every lane: its five later calls) and `gPrimesL(cb)` (`primes_call_lower`) lowered; the lowering
+  evaluates as the lane prime loop (`primesCmdR_eval`).
+- [`Lanes/LanePrimesRow`](Lanes/LanePrimesRow.lean): **`primes_call_rowL`**, the parsed call
+  `gPrimesL(cb)` lowers to a command at which its parsed row holds (Gidney2025's
+  `primes_call_row` for the lanes).
+- [`Lanes/LaneApproxReq`](Lanes/LaneApproxReq.lean), [`Lanes/LaneApproxReq2`](Lanes/LaneApproxReq2.lean):
+  `gApproxModexpL`'s parsed row `arowL` (Gidney2025's `gApproxModexp` row with the lanes' registers
+  clean); its `requires` gives `gPrimesL`'s (`a_prowL`), the tail's (`a_trowL`) and the layout
+  (`a_factsL`).
+- [`Lanes/LaneApproxLab`](Lanes/LaneApproxLab.lean), [`Lanes/LaneApproxBasis`](Lanes/LaneApproxBasis.lean),
+  [`Lanes/LaneApproxScatter`](Lanes/LaneApproxScatter.lean), [`Lanes/LaneApproxBridge`](Lanes/LaneApproxBridge.lean):
+  the row's labels with the lanes' registers clean (`labAL_eq`), its writers at a member, the mask
+  (`scatter_stepL`), and the bridge from the row's label to the lanes' (`labA_labL`).
+- [`Lanes/LaneApproxRun`](Lanes/LaneApproxRun.lean), [`Lanes/LaneApproxRow`](Lanes/LaneApproxRow.lean),
+  [`Lanes/LaneApproxLower`](Lanes/LaneApproxLower.lean): the mask, the lane prime loop and the tail
+  composed (`approx_runL`), the row at that command (`a_rowL`), and the parsed call
+  `gApproxModexpL(cb)` lowered to it (**`approx_call_rowL`**).
+- [`Lanes/LaneTopStart`](Lanes/LaneTopStart.lean): after the Hadamards and `gApproxModexpL`, the state
+  is Gidney2025's start invariant (`start_invL`).
+- [`Lanes/LaneTopReq`](Lanes/LaneTopReq.lean), [`Lanes/LaneTop`](Lanes/LaneTop.lean): the lane top row
+  `trowL` (binders, `assumes`, `ensures`, `outcomes` Gidney2025's); its `requires` gives Gidney2025's top
+  `requires` (`top_req_ofL`) and `gApproxModexpL`'s at its call (`top_req_approxL`). The parsed lane
+  program is Gidney2025's top program with `gApproxModexpL` (`lProgC_eq`), lowers to Gidney2025's top
+  command around the lane approximate modexp (`top_lowerL`), and meets Gidney2025's top row with any
+  `outcomes` column (**`top_semanticL`**), the recoverable column as the bound on the record
+  distribution (**`rec_top_outcomes_iffL`**).
+
+### The lane artifact and the lane point
+
+- [`Compilation/LaneArtifact`](Compilation/LaneArtifact.lean): `Gidney2025FixedLanes.qppm`
+  (`prepare_mapped_qppm --accx-open`) is the pass chain's compilation of `Gidney2025FixedLanes.prog`,
+  with its library well formed and shift-free (`lane_pins`, kernel-checked), and its instantiation has
+  `gradBits` synthesis requests (`lane_requests`).
+- [`Compilation/LaneSuccess`](Compilation/LaneSuccess.lean): **`lane_rec_success_fault`**, Gidney2025's
+  success chain at the lane artifact under the lane program's parsed `requires`: every realisation with
+  stochastic faults of budget `Λ` recovers with probability at least `exp(−Λ)·(b − 2·10⁻⁹·gradBits)`,
+  under Assumption 2 for the recoverable event and the margin of `b`.
+- In progress (the residue witness of `P = 50064` primes is being computed): `Validation/LanePointTables`,
+  `Validation/LanePointTableLaws`, `Validation/LanePointRequires`, `Validation/LanePointSuccess`: the lane point (Gidney2025Fixed's
+  `s = 1` point at `P = 50064 = 16·3129` certified primes, witness
+  `FormalRV/Shor/Witness/RSA2048ResidueL16`, the lanes' layout `top = 8164`), the instance of the
+  construction `PointTables` makes, with the lanes' table blocks past the last prime (tail tables,
+  the zero table, first-trip tables); every one of the 78 conjuncts of the parsed `requires`
+  (`lane_point_satisfies_requires`), the margin `b = 0.887` (`accDelta = 388853`), and
+  `lane_point_success_fault`.
+
+Gidney2025's modules gained: `Loops/Loop1/Coherent/HoareLoop1CohCore` (`window_core`, the window
+step with its frame bound and forgotten records general), `Primes/Coherent/OnePrimeRestChain`
+(`rest_chain`) and `Primes/Coherent/OnePrimeRestPair` (`rest_pair`, `rest_stage`, `restRecs_oR`). The top chain reads the approximate modexp only through its start invariant
+(`TopChain3.StartInv`), so its theorems are stated at any approximate modexp with it
+(`chain_inv_of`, `branch_trace_of`, `top_rails_of`, `rec_top_outcome_iff_of`, `top_state_of`,
+`top_ensures_of`, `rec_top_outcomes_iff_of`, `top_semantic_of_outcomes_at`), the top lowering at any
+gadget table agreeing on the other statements (`TopLower2.top_lower_in`), and the artifact transport at
+any artifact with its pins (`ArtifactMeansSource.ArtifactPins`, `source_semantic_in`,
+`artifact_meets_row_in`, `artifact_meets_row_ct_in`, `rec_success_fault_in`,
+`PrintedSpec.requests_of_countE`); Gidney2025's statements are their instances, unchanged.

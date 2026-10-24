@@ -1,0 +1,15 @@
+gadget gWin[q: top, c: cb + (K - 1)*cStride + W1*(2^w1 - w1 + 2*D - 2)](tBase, tStride, cStride, cb):
+  for 0 ≤ j < W1:
+    cxCascade(min(w1, m - j*w1), 1, expBase+j*w1, 1, bufBase) @ id()
+    for 0 ≤ i < min(w1, m - j*w1):
+      for 0 ≤ k < K:
+        CX(bufBase + i, addrBase + (K - 1 - k)*restStride + i)
+    for 0 ≤ k < K:
+      gL1Core(j, dlogBase + (K - 1 - k)*dlogStride, addrBase + (K - 1 - k)*restStride,
+              ppBase + (K - 1 - k)*restStride, tBase + k*tStride,
+              cb + k*cStride + j*(2^w1 - w1 + 2*D - 2)) @ id()
+    for 0 ≤ i < min(w1, m - j*w1):
+      for 0 ≤ k < K:
+        CX(bufBase + i, addrBase + (K - 1 - k)*restStride + i)
+    cxCascade(min(w1, m - j*w1), 1, expBase+j*w1, 1, bufBase) @ id()
+

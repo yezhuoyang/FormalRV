@@ -1,0 +1,57 @@
+gadget gWin(tBase, tStride, cStride, cb):
+  for 0 <= j < W1:
+    cxCascade((if w1 < m-j·w1 then w1 else m-j·w1), 1, expBase+j·w1, 1, bufBase) @ id()
+    for 0 <= i < (if w1 < m-j·w1 then w1 else m-j·w1):
+      for 0 <= k < K:
+        prepare |Y+> -> anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·k]
+        measure Z q[bufBase+i] X q[addrBase+i+restStride·(K-(k+1))] Z anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·k] -> m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·k]
+        measure X anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·k] -> m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·k+1]
+        when m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·k]:
+          frame Z q[bufBase+i] X q[addrBase+i+restStride·(K-(k+1))]
+        when m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·k+1]:
+          frame Z q[bufBase+i] X q[addrBase+i+restStride·(K-(k+1))]
+        prepare |Y+> -> anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·k+1]
+        measure Z q[bufBase+i] Z anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·k+1] -> m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·k+2]
+        measure X anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·k+1] -> m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·k+3]
+        when m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·k+2]:
+          frame Z q[bufBase+i]
+        when m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·k+3]:
+          frame Z q[bufBase+i]
+        frame Z q[bufBase+i]
+        prepare |Y+> -> anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·k+2]
+        measure X q[addrBase+i+restStride·(K-(k+1))] Z anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·k+2] -> m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·k+4]
+        measure X anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·k+2] -> m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·k+5]
+        when m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·k+4]:
+          frame X q[addrBase+i+restStride·(K-(k+1))]
+        when m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·k+5]:
+          frame X q[addrBase+i+restStride·(K-(k+1))]
+        frame X q[addrBase+i+restStride·(K-(k+1))]
+    for 0 <= k < K:
+      gL1Core(j, dlogBase+dlogStride·(K-(k+1)), addrBase+restStride·(K-(k+1)), ppBase+restStride·(K-(k+1)), k·tStride+tBase, cStride·k+cb+j·(2·D+(2^(w1)-w1)-2)) @ id()
+    for 0 <= i < (if w1 < m-j·w1 then w1 else m-j·w1):
+      for 0 <= k < K:
+        prepare |Y+> -> anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+3·k]
+        measure Z q[bufBase+i] X q[addrBase+i+restStride·(K-(k+1))] Z anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+3·k] -> m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+6·k]
+        measure X anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+3·k] -> m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+6·k+1]
+        when m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+6·k]:
+          frame Z q[bufBase+i] X q[addrBase+i+restStride·(K-(k+1))]
+        when m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+6·k+1]:
+          frame Z q[bufBase+i] X q[addrBase+i+restStride·(K-(k+1))]
+        prepare |Y+> -> anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+3·k+1]
+        measure Z q[bufBase+i] Z anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+3·k+1] -> m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+6·k+2]
+        measure X anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+3·k+1] -> m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+6·k+3]
+        when m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+6·k+2]:
+          frame Z q[bufBase+i]
+        when m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+6·k+3]:
+          frame Z q[bufBase+i]
+        frame Z q[bufBase+i]
+        prepare |Y+> -> anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+3·k+2]
+        measure X q[addrBase+i+restStride·(K-(k+1))] Z anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+3·k+2] -> m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+6·k+4]
+        measure X anc[3·(K·i)+6·((K·j)·m)+6·((K·j)·w1)+3·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+3·k+2] -> m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+6·k+5]
+        when m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+6·k+4]:
+          frame X q[addrBase+i+restStride·(K-(k+1))]
+        when m[6·(K·i)+12·((K·j)·m)+12·((K·j)·w1)+6·(K·(if w1 < m-j·w1 then w1 else m-j·w1))+6·k+5]:
+          frame X q[addrBase+i+restStride·(K-(k+1))]
+        frame X q[addrBase+i+restStride·(K-(k+1))]
+    cxCascade((if w1 < m-j·w1 then w1 else m-j·w1), 1, expBase+j·w1, 1, bufBase) @ id()
+

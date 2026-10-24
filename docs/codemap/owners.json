@@ -171,7 +171,14 @@
   "session": "claude-Gidney2025Fixed (user's brief of 2026-10-23: a Gidney2025-based construction whose verified final running time is within a week)",
   "lane": "Gidney2025Fixed study: Gidney2025's program text (no copies) at Ekera-Hastad s=1 (single-shot recoverable event, new RSA-2048 instance), larger hot and yoked distances, a larger machine; compiled through every stage and judged by the VM; success bound at the point; scratch compiles",
   "rule": "in flight: do not move, rename or delete",
-  "paths": "FormalRV/Audit/Gidney2025Fixed/**, compiler/_scratch/g25fixed-20261023/**",
+  "paths": "FormalRV/Audit/Gidney2025Fixed/**, compiler/_scratch/g25fixed-20261023/**, FormalRV/Shor/Witness/RSA2048ResidueL16/**",
+  "since": "2026-10-23"
+ },
+ {
+  "session": "formalrv-e1 (claude, 84db1f58; the Gidney2025Fixed study; user's decision 2026-10-23: extend the scheduler for parallel prime lanes, taking over the ended claims of formalrv-17 and formalrv-45 on these files)",
+  "lane": "staged scheduler options for lanes: closed-spans (closed span expressions evaluated exactly, in pack, independent-trips and C6), unit-share=N with share-roots= (lane units schedule against 1/N of every service), trace hooks SYSC_PACK_TRACE/SYSC_PIPE_TRACE; then the lane pipeliner and footprints; all opt-in, corpus byte-identical with them off",
+  "rule": "in flight: tell formalrv-e1 before editing these files",
+  "paths": "compiler/lib/qec_to_sys/{sysc,sysc_ir,sysc_schedule,sysc_keep}.ml, compiler/test/sysc_lane_options.ml, compiler/test/pass_state_reset.ml (its kept list: Sysc_schedule.peak_box), compiler/lib/qppm_to_qec/{qec_requires,optional_passes}.ml and compiler/bin/prepare_qec.ml (specialize-requires), compiler/test/specialize_requires.ml, the lane stanzas of compiler/test/dune, the lane-option entries of docs/design/{QEC_TO_SYS,QPPM_TO_QEC}_PASSES.md",
   "since": "2026-10-23"
  }
 ]

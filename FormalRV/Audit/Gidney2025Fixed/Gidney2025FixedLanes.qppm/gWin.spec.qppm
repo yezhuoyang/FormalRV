@@ -1,0 +1,6 @@
+spec gWin:
+  requires       W1*(2^w1 - w1 + 2*D - 2) ≤ cStride
+  outcomes       none
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gWin(tBase, tStride, cStride, cb) + pT * NT_gWin(tBase, tStride, cStride, cb) + pI * N_I)
+  resource   { meas: 13·((D·K)·W1)+6·(((D·K)·W1)·2^(w1))+6·(K·W1)+12·((K·W1)·m)+18·((K·W1)·w1)+13·(((K·W1)·w1)·(2^(w1-1)-1))+110·((K·W1)·(D-1))+6·((K·W1)·(w1-1))+18·(((K·W1)·(w1-1))·(2^(w1-1)-1))+12·(W1·m)+12·(W1·w1), frame: 15·((D·K)·W1)+9·(((D·K)·W1)·2^(w1))+10·(K·W1)+16·((K·W1)·m)+24·((K·W1)·w1)+15·(((K·W1)·w1)·(2^(w1-1)-1))+147·((K·W1)·(D-1))+8·((K·W1)·(w1-1))+24·(((K·W1)·(w1-1))·(2^(w1-1)-1))+16·(W1·m)+16·(W1·w1), magicT: 2·((K·W1)·(D-1))+((K·W1)·(w1-1))·(2^(w1-1)-1), synthEps: 0 }
+
