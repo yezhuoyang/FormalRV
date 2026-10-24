@@ -63,6 +63,26 @@ let tanf_length p ~primes = primes * p.prime_stride + p.big_w1 * pow2 p.w1
 let tanf_width p = max p.d (max (p.ell + 1) (p.f + 1))
 let tbar_length p ~primes = 4096 * primes * p.prime_stride
 
+(* The prime-lane program (`Gidney2025Fixed/Gidney2025FixedLanes.prog`): [lanes] lanes of
+   [primes / lanes] primes. Its records, from [rec_base]: each lane's first-loop window records, then
+   one prime's records (`per_prime`) per rest slot, the slots in processing order with the lanes'
+   unwritten slots as padding (`P + Lp·(K − 1)` of them), then the loop-3 records. Its `Tanf` adds,
+   past the tail block, each lane's tail and first-trip blocks (`2K`), and `Tbar` transposes them. *)
+let lane_rec_top p ~primes ~lanes =
+  rec_base p ~primes + lanes * p.big_w1 * (pow2 p.w1 - p.w1 + 2 * p.d - 2)
+  + (primes + primes / lanes * (lanes - 1)) * per_prime p
+  + primes * ((p.w3a - 2) * p.w3b + 2)
+let lane_tanf_length p ~primes ~lanes =
+  (primes + 2 * lanes) * p.prime_stride + p.big_w1 * pow2 p.w1
+let lane_tbar_length p ~primes ~lanes = 4096 * (primes + 2 * lanes + 1) * p.prime_stride
+
+(* The record top and the `Tanf`, `Tbar` lengths: Gidney2025's program, or with [lanes] the
+   prime-lane program. *)
+let top_and_tables ?lanes p ~primes = match lanes with
+  | None -> rec_top p ~primes, tanf_length p ~primes, tbar_length p ~primes
+  | Some k -> lane_rec_top p ~primes ~lanes:k, lane_tanf_length p ~primes ~lanes:k,
+              lane_tbar_length p ~primes ~lanes:k
+
 (* The scalar conjuncts of `requires` that involve only the point (not the primes). *)
 let point_errors p =
   let checks = [
@@ -253,15 +273,17 @@ let search_swap ~n ~f ~worker ~workers ~seed ~progress ~lmod ~outs ~ins =
 let int_list l = "[" ^ String.concat "," (List.map string_of_int l) ^ "]"
 
 (* The VM's --inputs lines, in the order of the installed instance's file. [arrays] are the
-   synthesis tables (tSynth, synthAnc, synthBits), copied unchanged: they depend on gradBits only. *)
-let inputs_lines p ~n ~g ~h ~ehd ~primes ~arrays =
+   synthesis tables (tSynth, synthAnc, synthBits), copied unchanged: they depend on gradBits only.
+   With [lanes], the record top and the table bounds are the prime-lane program's. *)
+let inputs_lines ?lanes p ~n ~g ~h ~ehd ~primes ~arrays =
   let np = List.length primes in
+  let rec_top, tanf_length, tbar_length = top_and_tables ?lanes p ~primes:np in
   let sh_t = Z.numbits n - p.f in
   let trunc = Z.shift_right n sh_t in
   let ps = List.map (fun c -> c.p) primes in
   [ "P", string_of_int np;
     "trunc", Z.to_string trunc;
-    "recTop", string_of_int (rec_top p ~primes:np);
+    "recTop", string_of_int rec_top;
     "ehLogD", Z.to_string ehd;
     "recBase", string_of_int (rec_base p ~primes:np);
     "cb", string_of_int (cb p ~primes:np);
@@ -277,8 +299,8 @@ let inputs_lines p ~n ~g ~h ~ehd ~primes ~arrays =
     "baseH", Z.to_string h;
     "Pmod", int_list ps;
     "Pm1", int_list (List.map (fun q -> q - 1) ps);
-    "Tanf", Printf.sprintf "bound[%d,0,%d]" (tanf_length p ~primes:np) (pow2 (tanf_width p) - 1);
-    "Tbar", Printf.sprintf "bound[%d,0,255]" (tbar_length p ~primes:np) ]
+    "Tanf", Printf.sprintf "bound[%d,0,%d]" tanf_length (pow2 (tanf_width p) - 1);
+    "Tbar", Printf.sprintf "bound[%d,0,255]" tbar_length ]
   @ arrays
 
 (* key=value lines of an inputs file (the VM's format: one binding per line). *)

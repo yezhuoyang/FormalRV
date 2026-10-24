@@ -1,5 +1,5 @@
 (* gen_residue_instance POINT WITNESS.inputs OUT_DIR [--seed S] [--worker W --workers K] [--slack BITS]
-                        [--multiple K]
+                        [--multiple K] [--lanes K]
                         [--apply-swap OUT1 OUT2 IN1 IN2]
 
    Computes an RSA-2048 instance of Gidney 2025's program at the parameter point POINT (one
@@ -10,7 +10,9 @@
    The swap search is split over K processes: run W = 0 .. K-1 with the same seed and
    OUT_DIR; the first to find a swap writes the files (each process scans its own swaps).
    `--apply-swap` skips the search: it replaces OUT1, OUT2 of the initial set by IN1, IN2 (a swap
-   a search printed), checks both conditions again and writes the files.
+   a search printed), checks both conditions again and writes the files. `--lanes K` writes the
+   inputs of the prime-lane program with K lanes (its record top and table bounds; the prime count
+   must be a multiple of K, see `--multiple`).
    See residue_instance.ml for the conditions. *)
 
 open Residue_instance
@@ -40,7 +42,7 @@ let () =
     | "--apply-swap" :: a :: b :: c :: d :: rest ->
         opts (("--out1", int_of_string a) :: ("--out2", int_of_string b) :: ("--in1", int_of_string c)
               :: ("--in2", int_of_string d) :: acc) rest
-    | ("--seed" | "--worker" | "--workers" | "--slack" | "--multiple" as k) :: v :: rest -> opts ((k, int_of_string v) :: acc) rest
+    | ("--seed" | "--worker" | "--workers" | "--slack" | "--multiple" | "--lanes" as k) :: v :: rest -> opts ((k, int_of_string v) :: acc) rest
     | x :: rest -> let a, pos = opts acc rest in a, x :: pos
     | [] -> acc, [] in
   let o, pos = opts [] args in
@@ -106,8 +108,13 @@ let () =
   mkdir_p out;
   let arrays = List.filter (fun (k, _) -> List.mem k ["tSynth"; "synthAnc"; "synthBits"]) w in
   let oc = open_out (Filename.concat out "instance.inputs") in
+  let lanes = List.assoc_opt "--lanes" o in
+  (match lanes with
+   | Some k when k <= 0 || List.length final mod k <> 0 ->
+       die "--lanes %d: %d primes are not a multiple of the lanes" k (List.length final)
+   | _ -> ());
   List.iter (fun (k, v) -> Printf.fprintf oc "%s=%s\n" k v)
-    (inputs_lines p ~n ~g ~h ~ehd ~primes:final ~arrays);
+    (inputs_lines ?lanes p ~n ~g ~h ~ehd ~primes:final ~arrays);
   close_out oc;
   let oc = open_out (Filename.concat out "certs.txt") in
   List.iter (fun c -> Printf.fprintf oc "%d %d %s %s\n" c.p c.root (int_list c.fs) (int_list c.ds)) final;

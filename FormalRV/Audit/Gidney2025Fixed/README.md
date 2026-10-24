@@ -19,10 +19,10 @@ what Gidney 2025 leaves free: the tradeoff `s`, the code distances and the machi
 | Program | `Gidney2025.prog` | `Gidney2025Fixed.prog` = `code surface d=27` + a `use` of `Gidney2025.prog`; the parsed source and logical stage are Gidney2025's (Lean, by `rfl`) |
 | Ekerå–Håstad tradeoff | `s = 8`: `mx = 1152`, `my = 128`; nine useful samples | `s = 1`: `mx = 2028`, `my = 1005`; one run recovers |
 | Event a run is judged by (Lean) | one useful pair, `≥ 1/8` | **the recovery itself** (GidneyEkera2021's event), `≥ 0.887` before logical faults |
-| Residue system | 21,696 primes, `∏ p ≥ N^214` | 50,057 primes, `∏ p ≥ N^506`, `2^35·|∏ p bmod N| < N` (certified in Lean) |
+| Residue system | 21,696 primes, `∏ p ≥ N^214` | 50,064 primes, `∏ p ≥ N^506`, `2^35·|∏ p bmod N| < N` (certified in Lean) |
 | Hot / cold code | surface `d = 25` / 2D-yoked, inner `d = 11` | surface `d = 27` / 2D-yoked, inner `d = 13` |
 | Machine | 1.05 M qubits | 3.6 M qubits (the paper's per-tile rule on a larger board), peak 2.29 M used |
-| **Time per run** (VM, strict `--require-specs`) | 7.02 d | **31.98 d** (2,763,438,715,109,065 ns) |
+| **Time per run** (VM, strict `--require-specs`) | 7.02 d | **31.99 d** (2,763,825,129,468,018 ns) |
 | Logical-fault budget `Λ` of a run | 1.08 | **≤ 0.1263** |
 | **Success per run** (Lean) | ≥ 0.0424 for one useful pair | **≥ 0.7817 for a recovery** |
 | Expected runs | ≤ 9 × 23.6 for nine pairs | **≤ 1.2793** |
@@ -67,9 +67,9 @@ result.
 |---|---|
 | `Gidney2025Fixed.prog`'s gadgets and program, and `Gidney2025Fixed.qppm` with its printed row and noise block, are Gidney2025's | [`ArtifactIsG25`](Semantic/Compilation/ArtifactIsG25.lean) (`rfl` on the parsed files) |
 | `Gidney2025Fixed.qppm` is the verified pass chain's compilation of `Gidney2025Fixed.prog` | Gidney2025's, transported (`artifact_is_the_compilation`) |
-| Gidney2025's parsed `requires` holds at the exact numbers the VM reads, with 50,057 certified primes | [`PointRequires`](Semantic/Validation/PointRequires.lean), the witness `FormalRV/Shor/Witness/RSA2048ResidueS1` |
+| Gidney2025's parsed `requires` holds at the exact numbers the VM reads, with 50,064 certified primes | [`PointRequires`](Semantic/Validation/PointRequires.lean), the witness `FormalRV/Shor/Witness/RSA2048ResidueL16` |
 | Under the paper's Assumption 2 for the recoverable event, a run recovers with probability ≥ `exp(−Λ)·(0.887 − 2·10⁻⁹·32)`; with the System row's locations at the rates stated, `Λ ≤ 0.1263` and the probability is ≥ 0.7817 | [`PointSuccess`](Semantic/Validation/PointSuccess.lean) (`point_success_fault`), [`StochasticSuccess`](Semantic/Compilation/StochasticSuccess.lean) (`success_at_point`) |
-| The listing meets every printed contract and the machine's capacities, in 31.98 days, on at most 2.29 M qubits | VM, default mode, `--require-specs` (2026-10-23, `RESOURCE_VALIDATED`): [`Resource/Reports/PointOfRecord`](Resource/Reports/PointOfRecord) |
+| The listing meets every printed contract and the machine's capacities, in 31.99 days, on at most 2.29 M qubits | VM, default mode, `--require-specs` (2026-10-24, `RESOURCE_VALIDATED`): [`Resource/Reports/PointOfRecord`](Resource/Reports/PointOfRecord) |
 
 **Stated inputs and assumptions.** As in the Gidney2025 audit, the paper's Assumption 2 is a
 hypothesis, here for the recoverable event. The fault budget's location counts are inputs to the

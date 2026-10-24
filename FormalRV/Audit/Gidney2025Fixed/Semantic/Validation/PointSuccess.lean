@@ -5,14 +5,15 @@ import FormalRV.Audit.Gidney2025Fixed.Semantic.Validation.PointRequires
 /-!
 # Gidney2025Fixed: single-shot recovery at the `s = 1` point
 
-At the point of `PointTables` (Ekerå–Håstad `s = 1`: `mx − my = 1023`, `ℓ = my = 1005`, `P = 50057`,
+At the point of `PointTables` (Ekerå–Håstad `s = 1`: `mx − my = 1023`, `ℓ = my = 1005`, `P = 50064`,
 `f = 35`, `maskBits = 30`) a run is judged by recovery itself, the event `recPred A r₀` with the
 phase cutoff `A = 2^1030` and the separation `r₀ = 2^1006` (as GidneyEkera2021's recovery):
 
 * `point_requires_at_top_fuel`: the parsed `requires` holds at the point at the top row's fuel;
-* `rec_margin_point`: the margin of `b = 0.887`: `√0.887 ≤ 0.94181`, the readout gap
-  `2π·3033/2^32 ≤ 5·10⁻⁶`, the masked-state distance `√(2·388799/2^30) ≤ 0.02692`, and their sum
-  `0.968735` is below `√((1 − 2^30/19015457861)(1 − ehTail(1005, 1023, 2^1030, 2^1006))) ≈ 0.96968`;
+* `rec_margin_of` (at the point: `rec_margin_point`): the margin of `b = 0.887` at any program
+  values that agree with the point's on the instance (`instNames`): `√0.887 ≤ 0.94181`, the
+  readout gap `2π·3033/2^32 ≤ 5·10⁻⁶`, the masked-state distance `√(2·388853/2^30) ≤ 0.02692`,
+  and their sum `0.968735` is below `√((1 − 2^30/19015457861)(1 − ehTail(1005, 1023, 2^1030, 2^1006))) ≈ 0.96968`;
 * ★ `point_rec_mass`: under the paper's Assumption 2 for the recoverable event, the program recovers
   with probability at least `0.887`;
 * ★★ `point_success_fault`: every realisation of the compiled artifact under independent stochastic
@@ -57,10 +58,10 @@ def uS (s : String) : Nat := (GExpr.var s).eval params []
 noncomputable def aenvS : ArrEnv :=
   [ ("Tanf", tanfR), ("Tbar", tbarR), ("Pmod", prR), ("Pm1", fun k => prR k - 1) ]
 
-theorem uS_recTop : uS "recTop" = 4250656341 := rfl
-theorem uS_dim : uS "dim" = 36893488151669759574 := rfl
+theorem uS_recTop : uS "recTop" = 4251250732 := rfl
+theorem uS_dim : uS "dim" = 36893488151670353965 := rfl
 theorem uS_top : uS "top" = 3457 := rfl
-theorem uS_P : uS "P" = 50057 := rfl
+theorem uS_P : uS "P" = 50064 := rfl
 theorem uS_modN : uS "modN" = FormalRV.Shor.Witness.RSA2048.N := rfl
 
 /-- The layout premises of the point's theorems are jointly satisfiable: the data region is
@@ -96,24 +97,35 @@ theorem hT_S : aenvS.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tbarR) := r
 
 theorem hv_S : ∀ s, (GExpr.var s).eval params aenvS = uS s := fun _ ↦ rfl
 
+/-- the program values of the instance that the top row's fuel and the recoverable margin read;
+the lane program's point (`LanePointSuccess`) sets them as this point does -/
+def instNames : List String :=
+  ["P", "W4", "trunc", "f", "mx", "my", "gradBits", "maskBits", "modN", "shT", "W3a", "W3b", "w3",
+    "ell"]
+
 /-! ## §2  The top row's fuel -/
 
-theorem topFuel_ge (F : Nat) : F + 101014 ≤ topFuel F uS := by
+/-- the top row's fuel covers the requires' fuel at any program values that agree with the point's
+on `instNames` -/
+theorem topFuel_ge_of (F : Nat) (u : String → Nat) (h : ∀ s ∈ instNames, u s = uS s) :
+    F + 101028 ≤ topFuel F u := by
   unfold topFuel ApproxFramed.aFuel PrimesFramed.pFuel OnePrimeFramed.ovh OnePrimeFramed.o5
-  have h0 : uA uS "P" = 50057 := rfl
-  have h1 : uA uS "W3a" = 7 := rfl
-  have h2 : uA uS "W3b" = 7 := rfl
-  have h3 : uA uS "w3" = 3 := rfl
-  have h4 : uA uS "ell" = 21 := rfl
-  rw [h0, h1, h2, h3, h4]
+  have hA (s : String) (hs : s ∈ instNames) (hc : s ≠ "cb") : uA u s = uS s := by
+    rw [← h s hs]; simp [uA, HoareLoop4LawNumeric.bindValues, hc]
+  rw [hA "P" (by decide) (by decide), hA "W3a" (by decide) (by decide),
+    hA "W3b" (by decide) (by decide), hA "w3" (by decide) (by decide),
+    hA "ell" (by decide) (by decide), uS_P, show uS "W3a" = 7 from rfl, show uS "W3b" = 7 from rfl,
+    show uS "w3" = 3 from rfl, show uS "ell" = 21 from rfl]
   norm_num [AnfFold.anfFuel]
   omega
+
+theorem topFuel_ge (F : Nat) : F + 101028 ≤ topFuel F uS := topFuel_ge_of F uS (fun _ _ ↦ rfl)
 
 /-- ★ **The parsed top `requires` holds at the point at the top row's own fuel.** -/
 theorem point_requires_at_top_fuel (F : Nat) :
     SProp'.holds gDefs (topFuel F uS) pctx trow.requires := by
-  obtain ⟨G, hG⟩ : ∃ G, topFuel F uS = G + 101014 :=
-    ⟨topFuel F uS - 101014, by have := topFuel_ge F; omega⟩
+  obtain ⟨G, hG⟩ : ∃ G, topFuel F uS = G + 101028 :=
+    ⟨topFuel F uS - 101028, by have := topFuel_ge F; omega⟩
   have h := point_satisfies_parsed_requires G
   rw [WitnessPoint.gAdmDefs_is_gDefs, ← trow_is_gAdmTopReq] at h
   rw [hG]
@@ -121,17 +133,20 @@ theorem point_requires_at_top_fuel (F : Nat) :
 
 /-! ## §3  The recoverable margin at the point -/
 
-/-- the truncated modulus at the point: `N >> 2013` -/
-theorem tModN_uS : tModN uS = 19015457861 := by
+/-- the truncated modulus at values that agree with the point's on `instNames`: `N >> 2013` -/
+theorem tModN_of (u : String → Nat) (h : ∀ s ∈ instNames, u s = uS s) :
+    tModN u = 19015457861 := by
   unfold tModN
-  rw [uS_modN, show uS "shT" = 2013 from rfl]
+  rw [h "modN" (by decide), h "shT" (by decide), uS_modN, show uS "shT" = 2013 from rfl]
   exact mtrunc_value
 
-/-- the deviation budget at the point: `devDelta (50057·5) (N >> 2013) 35` -/
-theorem accDelta_uS : accDelta uS = 388799 := by
+/-- the deviation budget at values that agree with the point's on `instNames`:
+`devDelta (50064·5) (N >> 2013) 35` -/
+theorem accDelta_of (u : String → Nat) (h : ∀ s ∈ instNames, u s = uS s) :
+    accDelta u = 388853 := by
   unfold accDelta
-  rw [uS_P, show uS "W4" = 5 from rfl, show uS "trunc" = 19015457861 from rfl,
-    show uS "f" = 35 from rfl]
+  rw [h "P" (by decide), h "W4" (by decide), h "trunc" (by decide), h "f" (by decide), uS_P,
+    show uS "W4" = 5 from rfl, show uS "trunc" = 19015457861 from rfl, show uS "f" = 35 from rfl]
   decide
 
 set_option exponentiation.threshold 5000 in
@@ -141,35 +156,42 @@ theorem ehTail_point : ehTail 1005 1023 (2 ^ 1030) (2 ^ 1006) ≤ 3458 / 1000000
   norm_num
 
 set_option exponentiation.threshold 5000 in
-/-- ★★ **The recoverable margin of `b = 0.887` at the point.** -/
-theorem rec_margin_point : RecMargin (2 ^ 1030) (2 ^ 1006) uS (887 / 1000) := by
+/-- ★★ **The recoverable margin of `b = 0.887`** at any program values that agree with the point's
+on `instNames` (the point's own, and the lane program's at the same instance). -/
+theorem rec_margin_of (u : String → Nat) (h : ∀ s ∈ instNames, u s = uS s) :
+    RecMargin (2 ^ 1030) (2 ^ 1006) u (887 / 1000) := by
+  have hmx : u "mx" = 2028 := h "mx" (by decide)
+  have hmy : u "my" = 1005 := h "my" (by decide)
+  have hmb : u "maskBits" = 30 := h "maskBits" (by decide)
   have h1 : Real.sqrt (887 / 1000) ≤ 94181 / 100000 := by
     rw [Real.sqrt_le_iff]
     norm_num
-  have h2 : readoutEta uS ≤ 5 / 10 ^ 6 := by
+  have h2 : readoutEta u ≤ 5 / 10 ^ 6 := by
     unfold readoutEta
-    rw [show uS "mx" = 2028 from rfl, show uS "my" = 1005 from rfl,
-      show uS "gradBits" = 32 from rfl, div_le_iff₀ (by positivity)]
+    rw [hmx, hmy, show u "gradBits" = 32 from h "gradBits" (by decide), div_le_iff₀ (by positivity)]
     have hpi := Real.pi_lt_d2
     push_cast
     nlinarith
-  have h3 : Real.sqrt (2 * (accDelta uS : ℝ) / (2 : ℝ) ^ uS "maskBits") ≤ 2692 / 100000 := by
-    rw [accDelta_uS, show uS "maskBits" = 30 from rfl, Real.sqrt_le_iff]
+  have h3 : Real.sqrt (2 * (accDelta u : ℝ) / (2 : ℝ) ^ u "maskBits") ≤ 2692 / 100000 := by
+    rw [accDelta_of u h, hmb, Real.sqrt_le_iff]
     norm_num
   have ht := ehTail_point
   have h4 : (94181 / 100000 + 5 / 10 ^ 6 + 2692 / 100000 : ℝ) ≤
-      Real.sqrt ((1 - maskShare uS) * (1 - ehTail (uS "my") (uS "mx" - uS "my") (2 ^ 1030)
+      Real.sqrt ((1 - maskShare u) * (1 - ehTail (u "my") (u "mx" - u "my") (2 ^ 1030)
         (2 ^ 1006))) := by
-    rw [show uS "my" = 1005 from rfl, show uS "mx" = 2028 from rfl,
-      show (2028 - 1005 : ℕ) = 1023 from rfl, Real.le_sqrt' (by norm_num)]
+    rw [hmy, hmx, show (2028 - 1005 : ℕ) = 1023 from rfl, Real.le_sqrt' (by norm_num)]
     unfold maskShare
-    rw [tModN_uS, show uS "maskBits" = 30 from rfl]
+    rw [tModN_of u h, hmb]
     have hS : (0 : ℝ) ≤ 1 - (2 : ℝ) ^ 30 / ((19015457861 : ℕ) : ℝ) := by norm_num
     calc (94181 / 100000 + 5 / 10 ^ 6 + 2692 / 100000 : ℝ) ^ 2
         ≤ (1 - (2 : ℝ) ^ 30 / ((19015457861 : ℕ) : ℝ)) * (1 - 3458 / 1000000) := by norm_num
       _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith) hS
   unfold RecMargin
   linarith
+
+/-- ★★ **The recoverable margin of `b = 0.887` at the point.** -/
+theorem rec_margin_point : RecMargin (2 ^ 1030) (2 ^ 1006) uS (887 / 1000) :=
+  rec_margin_of uS (fun _ _ ↦ rfl)
 
 /-! ## §4  The success of a run at the point -/
 
@@ -225,7 +247,9 @@ theorem point_success_fault
 
 #verify_clean point_layout_satisfiable
 #verify_clean point_requires_at_top_fuel
-#verify_clean accDelta_uS
+#verify_clean topFuel_ge_of
+#verify_clean accDelta_of
+#verify_clean rec_margin_of
 #verify_clean ehTail_point
 #verify_clean rec_margin_point
 #verify_clean point_rec_mass

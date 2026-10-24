@@ -13,6 +13,7 @@
   `W3b = 7` and the loop-3 word width `ell + 1 = 22`, which both points share.
 -/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTablesAt
+import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeSubst
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -79,6 +80,36 @@ theorem pointCtx_tables : TB.At (pointCtx params tanf tbar TB rb) :=
   ⟨lookup_Pmod, lookup_Gpr, lookup_DLW⟩
 
 end ctx
+
+/-- the variables of a point read off the names of `S`: a lookup of a name outside `S` -/
+theorem find_natEnv_off (S : List String) (s : String) (hs : s ∉ S) :
+    ∀ l : List (String × Nat), (natEnv l).find? (fun p => p.1 == s) =
+      (natEnv (l.filter (fun p => !S.contains p.1))).find? (fun p => p.1 == s) := by
+  intro l
+  induction l with
+  | nil => rfl
+  | cons q t ih =>
+    by_cases hq : S.contains q.1 = true
+    · have hne : (q.1 == s) = false := by
+        rw [beq_eq_false_iff_ne]
+        rintro rfl
+        exact hs (List.contains_iff_mem.mp hq)
+      simp only [natEnv, List.map_cons, List.find?_cons, hne, List.filter_cons, hq,
+        Bool.not_true, Bool.false_eq_true, if_false] at ih ⊢
+      exact ih
+    · simp only [natEnv, List.map_cons, List.find?_cons, List.filter_cons, hq, Bool.not_false,
+        if_true] at ih ⊢
+      cases q.1 == s <;> simp only [ih]
+
+/-- ★ two contexts of points whose variables agree off `S` (the same list once the names of `S`
+are dropped), over the same tables, agree off `S`: a clause that reads no name of `S` holds at
+one exactly when it holds at the other (`PrimesFramed.holds_agree`). -/
+theorem ag_pointCtx (S : List String) {p1 p2 : List (String × Nat)} {tanf tbar : Nat → Nat}
+    {TB : Tables} {rb1 rb2 : Nat}
+    (h : p1.filter (fun p => !S.contains p.1) = p2.filter (fun p => !S.contains p.1)) :
+    OnePrimeFramed.Subst.Ag S (pointCtx p1 tanf tbar TB rb1) (pointCtx p2 tanf tbar TB rb2) := by
+  refine ⟨fun s hs ↦ ?_, rfl, rfl⟩
+  simp only [Ctx.lookupVar, pointCtx, find_natEnv_off S s hs p1, find_natEnv_off S s hs p2, h]
 
 /-! ## §2  The loop-3 block functions over instance tables (`w3 = 3`, `W3b = 7`, width 22) -/
 

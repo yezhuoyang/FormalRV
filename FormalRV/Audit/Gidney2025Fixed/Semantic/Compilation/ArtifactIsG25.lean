@@ -20,7 +20,7 @@ independent stochastic faults its printed `success` and `shots` lines hold) is a
 `Gidney2025Fixed.qppm` (`artifact_is_the_compilation`).
 
 What differs between the two constructions is not in this text: the parameter point (Ekerå–Håstad
-`s = 1`: `mx = 2028`, `my = 1005`, `W1 = 506` windows and a residue system of 50,057 primes), the
+`s = 1`: `mx = 2028`, `my = 1005`, `W1 = 506` windows and a residue system of 50,064 primes), the
 code distances the `.qec` stage is lowered at, the machine, and with them the time of a run, the
 event a run is judged by (single-shot recovery) and the rates of the locations.
 -/

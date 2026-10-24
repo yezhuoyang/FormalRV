@@ -15,6 +15,7 @@ Ekerå–Håstad tradeoff `s = 1`, with every derived field computed from the pr
 | `gidney2025fixed.layout` | the code families: cold 2D-yoked storage for the exponent, hot surface code for the rest | written for this point |
 | `spec.args` | the `--specialize` scalars `prepare_qec` lowers the logical stage at | the point below |
 | `yoked13_ws.qec/` | the cold code `YokedSurface2D_d13_w16_ws`, `[[48841, 194, 52]]` | `scripts/generators/make_yoked_code.py 13 16 --workspace` |
+| `gidney2025fixed.point` | the parameter point `gen_residue_instance` reads (the scalars below) | written for this point |
 
 ## The parameter point
 
@@ -30,23 +31,32 @@ run recovers the logarithm (GidneyEkera2021's single-shot event, proved for this
 | `f`, `maskBits`, `gradBits` | 33, 28, 32 | 35, 30, 32 | the masked-state distance `√(2·accDelta / 2^maskBits)` and the mask share `2^maskBits / (N >> 2013)` fit the `0.887` margin |
 | `w3, W3a, W3b`, `w4, W4` | 3, 7, 7, 5, 5 | the same | unchanged |
 | register bases | `dlogBase = 1280` … `top = 1695`: 415 hot logical qubits | `dlogBase = 3033` … `top = 3457`: 424 hot logical qubits | the program's layout clauses |
-| `P` | 21,696 | 50,057 | the residue system below |
+| `P` | 21,696 | 50,064 | the residue system below |
 | `primeStride`, table offsets | 32,768; `offL3c = 13,696` | 65,536; `offL3c = 32,384` (`W1·2^w1`), `offL3b`, `offL3a`, `offL4` | each prime's loop-1, loop-3 and loop-4 tables in one stride |
-| `cb`, `recBase`, `recTop`, `trunc`, `shT` | …; `N >> 2015`; 2015 | 4,248,703,781; 4,248,804,232; 4,250,656,341; `N >> 2013`; 2013 | the record layout the `requires` states |
+| `cb`, `recBase`, `recTop`, `trunc`, `shT` | …; `N >> 2015`; 2015 | 4,249,297,913; 4,249,398,364; 4,251,250,732; `N >> 2013`; 2013 | the record layout the `requires` states |
 
-**The residue system.** Fifty thousand and fifty-seven primes in `(2^20, 2^21]`, each with a Lucas
+**The residue system.** Fifty thousand and sixty-four primes in `(2^20, 2^21]`, each with a Lucas
 certificate for its group generator, chosen largest first among the 71,107 that pass the checks,
-leaving out the 1,500 that divide a window product, until `∏ p ≥ N^506` with 24 bits to spare.
-A search over double swaps then makes the modular deviation `2^35·|∏ p bmod N| < N`, the
-`requires` conjunct that bounds the accumulator's deviation (`accDelta = 388,799`). The OCaml tool
-is deterministic; its test (`residue_instance_cases`) reproduces the installed instance. Its
-companion `emit_residue_lean` writes the Lean witness `FormalRV/Shor/Witness/RSA2048ResidueS1`
-(certificates, distinctness, the window products' coprimality, the discrete logarithms), which
-`../../Semantic/Validation/PointRequires.lean` uses to prove the parsed `requires` at this point.
+leaving out the 1,500 that divide a window product, until `∏ p ≥ N^506` with 24 bits to spare and
+the count is a multiple of 16 (`--multiple 16`, so that the prime-lane program's `K = 16` lanes
+split the primes evenly; both programs run at this instance). A search over double swaps then
+makes the modular deviation `2^35·|∏ p bmod N| < N`, the `requires` conjunct that bounds the
+accumulator's deviation (`accDelta = 388,853`): the swap `−1,519,883 −1,398,781 +1,192,909
++1,125,013`. The OCaml tool is deterministic; its test (`residue_instance_cases`) checks its rules.
+The installed instance is
 
-**Same instance as the Lean point.** `modN`, `baseH`, `ehLogD`, `trunc` and the 50,057 primes of
+    gen_residue_instance.exe point.txt ../../../Gidney2025/Resource/Inputs/Instance/rsa2048.inputs OUT \
+      --multiple 16 --apply-swap 1519883 1398781 1192909 1125013
+
+with `point.txt` the parameter point above (`top = 3457`; the search itself, without
+`--apply-swap`, finds that swap in 2.7 hours). Its companion `emit_residue_lean` writes the Lean
+witness `FormalRV/Shor/Witness/RSA2048ResidueL16` (certificates, distinctness, the window products'
+coprimality, the discrete logarithms), which `../../Semantic/Validation/PointRequires.lean` uses to
+prove the parsed `requires` at this point.
+
+**Same instance as the Lean point.** `modN`, `baseH`, `ehLogD`, `trunc` and the 50,064 primes of
 `Gidney2025Fixed.inputs` are the values of `Semantic/Validation/PointTables.lean`'s `params`
-(`modN = p·q` of `FormalRV/Shor/Witness/RSA2048`, 2,048 bits; checked 2026-10-23).
+(`modN = p·q` of `FormalRV/Shor/Witness/RSA2048`, 2,048 bits; checked 2026-10-24).
 
 ## The machine
 
@@ -74,6 +84,22 @@ qubits/µs the paper machine's routing rule (90 routing patches per 739 tiles) g
 listing is compiled with `classical-headroom=300000`: the scheduler plans 300,000 bits/µs below the
 machine's classical bandwidth, because the root precheck finds the program's classical demand above
 it otherwise.
+
+## The prime-lane program's inputs
+
+`Gidney2025FixedLanes.prog` runs at the same instance (the same 50,064 primes, `modN`, `baseH`,
+`ehLogD`), with `K = 16` lanes of `Lp = 3,129` primes and each lane's registers of its own:
+
+| File | What it is | Made by |
+|---|---|---|
+| `Gidney2025FixedLanes.inputs` | the lane program's execution inputs: the instance above with the lanes' record bases, record top and table bounds | `gen_residue_instance` with `gidney2025fixedlanes.point` and `--multiple 16 --lanes 16`, the swap above |
+| `gidney2025fixedlanes.point` | the parameter point at the lanes' `top = 8164` | written for the lanes |
+| `lanes.spec.args` | the `--specialize` scalars: the lanes' register bases (`accBase = 4713`, `bufBase = 4824` … `top = 8164`), `K = 16`, `dlogStride = 105`, `restStride = 208` | the lane program's layout clauses |
+| `gidney2025fixedlanes.layout` | the same code families; the exponent streams into the lanes' buffer `[bufBase + 6, bufBase + 12)` | written for the lanes |
+| `Gidney2025FixedLanes.machine` | the per-tile rule above on a 57.6 M-qubit board (36,734 tiles), with sixteen times this point's decoders (53,984), factories (192) and routing (16,000,000 qubits/µs); maintenance for the lanes' 5,131 hot blocks | the rule above |
+
+`residue_instance_cases` checks that both inputs files' scalars are the generator's formulas at
+their points.
 
 ## The layout
 

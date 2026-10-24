@@ -28,12 +28,12 @@ This file bounds `Λ` for the System row of the point and evaluates the bound:
 
 ## The locations (stated inputs, not proved here)
 
-* `1,171,698,015,206,640` hot block-rounds: the program's 424 hot blocks (`top − m`) for the System row's
-  runtime, `2,763,438,715,109,065 ns` (the VM-validated listing, strict mode), in rounds of the
+* `1,171,861,854,894,856` hot block-rounds: the program's 424 hot blocks (`top − m`) for the System row's
+  runtime, `2,763,825,129,468,018 ns` (the VM-validated listing, strict mode), in rounds of the
   paper's `1 µs` cycle, rounded up (the listing's own round is `1,075 ns`, so this over-counts);
-* `44,215,019,441,760` cold block-rounds: its 16 yoked blocks for the same time;
-* `3,186,120,922` CCZ-type states and `2,849` `|T>` states, the `.qppm`'s printed `N_T` at the point;
-* `800,306,190,218` logical measurements and `|Y+>` preparations, the printed `N_L`
+* `44,221,202,071,504` cold block-rounds: its 16 yoked blocks for the same time;
+* `3,186,566,451` CCZ-type states and `2,849` `|T>` states, the `.qppm`'s printed `N_T` at the point;
+* `800,418,067,999` logical measurements and `|Y+>` preparations, the printed `N_L`
   (`export_hierarchy --state-counts`, md5 `d9deeb12f7ac6352f085c112b5dfaa26` of the joined `.qppm`).
 -/
 
@@ -86,19 +86,21 @@ noncomputable def gfRateCCZ : ℝ := 1 / 10 ^ 12
 /-- One `|T>` state, the paper's. -/
 noncomputable def gfRateT : ℝ := 1 / 10 ^ 7
 
-/-! ## Λ at the System row -/
+/-! ## Λ at a System row -/
 
-/-- The rate caps of the System row's locations. -/
-noncomputable def gfCaps : List ℝ :=
-  List.replicate 1171698015206640 gfRateHot ++
-    List.replicate 44215019441760 gfRateCold ++
-    List.replicate 3186120922 gfRateCCZ ++
-    List.replicate 2849 gfRateT ++
-    List.replicate 800306190218 gfRateL
+/-- The rate caps of a System row's locations at the rates above: `hot` hot and `cold` cold
+block-rounds, `ccz` CCZ-type and `t` `|T>` states, `l` logical measurements and `|Y+>`
+preparations. -/
+noncomputable def capsOf (hot cold ccz t l : Nat) : List ℝ :=
+  List.replicate hot gfRateHot ++
+    List.replicate cold gfRateCold ++
+    List.replicate ccz gfRateCCZ ++
+    List.replicate t gfRateT ++
+    List.replicate l gfRateL
 
-theorem gf_caps_mem : ∀ c ∈ gfCaps, 0 ≤ c ∧ c < 1 := by
+theorem caps_mem (hot cold ccz t l : Nat) : ∀ c ∈ capsOf hot cold ccz t l, 0 ≤ c ∧ c < 1 := by
   intro c hc
-  simp only [gfCaps, List.mem_append, List.mem_replicate] at hc
+  simp only [capsOf, List.mem_append, List.mem_replicate] at hc
   rcases hc with (((⟨-, rfl⟩ | ⟨-, rfl⟩) | ⟨-, rfl⟩) | ⟨-, rfl⟩) | ⟨-, rfl⟩
   · unfold gfRateHot; norm_num
   · unfold gfRateCold; norm_num
@@ -106,36 +108,64 @@ theorem gf_caps_mem : ∀ c ∈ gfCaps, 0 ≤ c ∧ c < 1 := by
   · unfold gfRateT; norm_num
   · unfold gfRateL; norm_num
 
-/-- ★ **The budget of the System row's locations** is at most `0.1263`. -/
-theorem gf_budget : (gfCaps.map (fun q ↦ q / (1 - q))).sum ≤ 1263 / 10000 := by
-  rw [gfCaps, List.map_append, List.map_append, List.map_append, List.map_append,
+/-- The budget `Σ q/(1 − q)` of a System row's locations. -/
+theorem caps_budget (hot cold ccz t l : Nat) :
+    ((capsOf hot cold ccz t l).map (fun q ↦ q / (1 - q))).sum =
+      hot * (gfRateHot / (1 - gfRateHot)) + cold * (gfRateCold / (1 - gfRateCold)) +
+        ccz * (gfRateCCZ / (1 - gfRateCCZ)) + t * (gfRateT / (1 - gfRateT)) +
+        l * (gfRateL / (1 - gfRateL)) := by
+  rw [capsOf, List.map_append, List.map_append, List.map_append, List.map_append,
     List.sum_append, List.sum_append, List.sum_append, List.sum_append, budget_replicate,
     budget_replicate, budget_replicate, budget_replicate, budget_replicate]
+
+/-- `exp x` for `0 ≤ x ≤ 1` is at most its Taylor sum to degree 9 and the remainder bound. -/
+theorem exp_le_of (x y : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
+    (h : ∑ i ∈ Finset.range 10, x ^ i / (Nat.factorial i : ℝ) +
+      x ^ 10 * ((Nat.succ 10 : ℝ) / ((Nat.factorial 10 : ℝ) * (10 : ℝ))) ≤ y) :
+    Real.exp x ≤ y := by
+  have hb := Real.exp_bound (x := x) (by rw [abs_of_nonneg hx0]; exact hx1) (n := 10) (by norm_num)
+  rw [abs_of_nonneg hx0] at hb
+  have hb2 := (abs_le.mp hb).2
+  push_cast at hb2 h ⊢
+  linarith
+
+/-- A run's success bound `exp(−Λ)·s ≥ v` for a noiseless bound `s ≥ 0.887 − 2·10⁻⁹·32`, from
+`exp Λ ≤ e` and `v·e ≤ 0.887 − 2·10⁻⁹·32`. -/
+theorem value_of (Λ e v : ℝ) (he : Real.exp Λ ≤ e) (hv0 : 0 ≤ v)
+    (hv : v * e ≤ 887 / 1000 - 2 / 10 ^ 9 * 32) (s : ℝ) (hs : 887 / 1000 - 2 / 10 ^ 9 * 32 ≤ s) :
+    v ≤ Real.exp (-Λ) * s := by
+  have hpos : 0 < Real.exp Λ := Real.exp_pos _
+  have hK : v ≤ (887 / 1000 - 2 / 10 ^ 9 * 32) * (Real.exp Λ)⁻¹ := by
+    rw [← div_eq_mul_inv, le_div_iff₀ hpos]
+    calc v * Real.exp Λ ≤ v * e := mul_le_mul_of_nonneg_left he hv0
+      _ ≤ _ := hv
+  rw [Real.exp_neg]
+  calc v ≤ (887 / 1000 - 2 / 10 ^ 9 * 32) * (Real.exp Λ)⁻¹ := hK
+    _ ≤ (Real.exp Λ)⁻¹ * s := by
+      rw [mul_comm]; exact mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hpos.le)
+
+/-! ## Λ at the System row of the point -/
+
+/-- The rate caps of the System row's locations. -/
+noncomputable def gfCaps : List ℝ := capsOf 1171861854894856 44221202071504 3186566451 2849 800418067999
+
+theorem gf_caps_mem : ∀ c ∈ gfCaps, 0 ≤ c ∧ c < 1 := caps_mem _ _ _ _ _
+
+/-- ★ **The budget of the System row's locations** is at most `0.1263`. -/
+theorem gf_budget : (gfCaps.map (fun q ↦ q / (1 - q))).sum ≤ 1263 / 10000 := by
+  rw [gfCaps, caps_budget]
   unfold gfRateHot gfRateCold gfRateCCZ gfRateT gfRateL
   norm_num
 
 /-- `exp(0.1263) ≤ 1.1347`. -/
-theorem exp_lambda_le : Real.exp (1263 / 10000) ≤ 11347 / 10000 := by
-  have hb := Real.exp_bound (x := 1263 / 10000) (by rw [abs_of_nonneg (by norm_num)]; norm_num)
-    (n := 10) (by norm_num)
-  have hb2 := (abs_le.mp hb).2
-  norm_num [Finset.sum_range_succ, Nat.factorial] at hb2
-  linarith
+theorem exp_lambda_le : Real.exp (1263 / 10000) ≤ 11347 / 10000 :=
+  exp_le_of _ _ (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
 /-- ★★ **The bound at the point**: `exp(−0.1263) · s ≥ 0.7817` for a noiseless bound
 `s ≥ 0.887 − 2·10⁻⁹·32`. -/
 theorem gf_value (s : ℝ) (hs : 887 / 1000 - 2 / 10 ^ 9 * 32 ≤ s) :
-    (7817 / 10 ^ 4 : ℝ) ≤ Real.exp (-(1263 / 10000)) * s := by
-  have hpos : 0 < Real.exp (1263 / 10000) := Real.exp_pos _
-  have hK : (7817 / 10 ^ 4 : ℝ) ≤ (887 / 1000 - 2 / 10 ^ 9 * 32) * (Real.exp (1263 / 10000))⁻¹ := by
-    rw [← div_eq_mul_inv, le_div_iff₀ hpos]
-    calc (7817 / 10 ^ 4 : ℝ) * Real.exp (1263 / 10000) ≤ 7817 / 10 ^ 4 * (11347 / 10000) :=
-          mul_le_mul_of_nonneg_left exp_lambda_le (by norm_num)
-      _ ≤ 887 / 1000 - 2 / 10 ^ 9 * 32 := by norm_num
-  rw [Real.exp_neg]
-  calc (7817 / 10 ^ 4 : ℝ) ≤ (887 / 1000 - 2 / 10 ^ 9 * 32) * (Real.exp (1263 / 10000))⁻¹ := hK
-    _ ≤ (Real.exp (1263 / 10000))⁻¹ * s := by
-      rw [mul_comm]; exact mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hpos.le)
+    (7817 / 10 ^ 4 : ℝ) ≤ Real.exp (-(1263 / 10000)) * s :=
+  value_of _ _ _ exp_lambda_le (by norm_num) (by norm_num) s hs
 
 /-- ★★★★★ **The success probability at the Gidney2025Fixed point.** Under the paper's Assumption 2
 for the recoverable event, every realisation of the compiled artifact whose locations' fault budget
@@ -167,6 +197,9 @@ theorem success_at_point
 #verify_clean rate_hot_law
 #verify_clean rate_cold_law
 #verify_clean rate_L_law
+#verify_clean caps_mem
+#verify_clean exp_le_of
+#verify_clean value_of
 #verify_clean gf_caps_mem
 #verify_clean gf_budget
 #verify_clean exp_lambda_le

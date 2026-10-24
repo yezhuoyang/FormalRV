@@ -2,6 +2,7 @@ import FormalRV.Audit.Gidney2025Fixed.Semantic.Compilation.ArtifactIsG25
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Compilation.StochasticSuccess
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Compilation.LaneArtifact
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Compilation.LaneSuccess
+import FormalRV.Audit.Gidney2025Fixed.Semantic.Validation.LanePointSuccess
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneApproxBasis
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneApproxBridge
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneApproxLab

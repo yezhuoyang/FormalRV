@@ -18,18 +18,20 @@ the rates.
 
 ## Validation (the `s = 1` point)
 
-- [`PointTables`](Validation/PointTables.lean): the point's scalars and its tables, an instance of the
-  construction every point shares ([`Gidney2025/Semantic/Validation/PointContext`](../../Gidney2025/Semantic/Validation/PointContext.lean),
-  also the paper point's), built from the
-  witness `FormalRV/Shor/Witness/RSA2048ResidueS1` (50,057 primes with Lucas certificates, the
-  discrete logarithms of every window product, the window products' coprimality with the prime
-  product, `∏ p ≥ N^506` and `2^35·|∏ p bmod N| < N`).
+- [`PointTables`](Validation/PointTables.lean): the instance's scalars and its tables, an instance of
+  the construction every point shares ([`Gidney2025/Semantic/Validation/PointContext`](../../Gidney2025/Semantic/Validation/PointContext.lean),
+  also the paper point's), built from the witness `FormalRV/Shor/Witness/RSA2048ResidueL16`
+  (50,064 primes, a multiple of the lane program's `K = 16`, with Lucas certificates, the discrete
+  logarithms of every window product, the window products' coprimality with the prime product,
+  `∏ p ≥ N^506` and `2^35·|∏ p bmod N| < N`). The lane program runs at the same instance: past the
+  last prime's block, `Tanf` holds the lanes' tables, which this program does not read.
 - [`PointTableLaws`](Validation/PointTableLaws.lean): the table laws the `requires` states
   (loops 1, 3 and 4, the transposed bit tables) at the point.
 - [`PointRequires`](Validation/PointRequires.lean): `point_satisfies_parsed_requires`, every
   conjunct of the parsed top `requires`, the CRT law among them (`point_crtUnits`).
-- [`PointSuccess`](Validation/PointSuccess.lean): the recoverable margin `b = 0.887`
-  (`rec_margin_point`), the recoverable mass under Assumption 2 (`point_rec_mass`), and
+- [`PointSuccess`](Validation/PointSuccess.lean): the top row's fuel (`topFuel_ge_of`) and the
+  recoverable margin `b = 0.887` (`rec_margin_of`) at any program values that set the instance as
+  the point does (`instNames`), the recoverable mass under Assumption 2 (`point_rec_mass`), and
   `point_success_fault`: every realisation of the artifact with faults of budget `Λ` recovers with
   probability at least `exp(−Λ)·(0.887 − 2·10⁻⁹·32)`.
 
@@ -136,14 +138,19 @@ calls are a gadget of their own (`gRestLane`), so each lane's records sit at its
   success chain at the lane artifact under the lane program's parsed `requires`: every realisation with
   stochastic faults of budget `Λ` recovers with probability at least `exp(−Λ)·(b − 2·10⁻⁹·gradBits)`,
   under Assumption 2 for the recoverable event and the margin of `b`.
-- In progress (the residue witness of `P = 50064` primes is being computed): `Validation/LanePointTables`,
-  `Validation/LanePointTableLaws`, `Validation/LanePointRequires`, `Validation/LanePointSuccess`: the lane point (Gidney2025Fixed's
-  `s = 1` point at `P = 50064 = 16·3129` certified primes, witness
-  `FormalRV/Shor/Witness/RSA2048ResidueL16`, the lanes' layout `top = 8164`), the instance of the
-  construction `PointTables` makes, with the lanes' table blocks past the last prime (tail tables,
-  the zero table, first-trip tables); every one of the 78 conjuncts of the parsed `requires`
-  (`lane_point_satisfies_requires`), the margin `b = 0.887` (`accDelta = 388853`), and
-  `lane_point_success_fault`.
+- [`Validation/LanePointTables`](Validation/LanePointTables.lean): the lane point, Gidney2025Fixed's
+  instance (`PointTables`, `P = 50064 = 16·3129`) with the lanes' layout (`top = 8164`): its
+  context `pctxL` agrees with the `s = 1` point's off the layout's names (`ag_pctxL`, from
+  `PointContext.ag_pointCtx`), and the lanes' table laws hold there (`cLF_holds`, `cLT_holds`,
+  `cLZ_holds`: the first-trip tables, the tail tables and the last lane's zero table).
+- [`Validation/LanePointRequires`](Validation/LanePointRequires.lean): every one of the 78 conjuncts
+  of the lane program's parsed `requires` (`lane_point_satisfies_requires`): the conjuncts it takes
+  from Gidney2025's top `requires` that read no layout name (the tables, the residue system, the
+  Ekerå–Håstad instance) carry over from `point_satisfies_parsed_requires` (`serial_at`), the layout
+  conjuncts are the lane point's arithmetic, and the lanes' record top and tables are proved here.
+- [`Validation/LanePointSuccess`](Validation/LanePointSuccess.lean): the lane point sets the instance
+  as the `s = 1` point does (`uL_inst`), so the top row's fuel and the margin `b = 0.887` are
+  `PointSuccess`'s; the recoverable mass (`lane_rec_mass`) and **`lane_point_success_fault`**.
 
 Gidney2025's modules gained: `Loops/Loop1/Coherent/HoareLoop1CohCore` (`window_core`, the window
 step with its frame bound and forgotten records general), `Primes/Coherent/OnePrimeRestChain`
