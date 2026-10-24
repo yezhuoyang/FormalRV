@@ -76,8 +76,8 @@ assumption of the row above, so each gap names its cause. The table is `export_h
 | + synthesis (approximation) error |  | 0.9897 | 1.01 | ×1.00 |  |
 | + the `.qppm`'s logical measurements and states | 1,455 | 10^-632 | 1.03·10^632 | ×10^632 |  |
 | + idle over the full program's longest path | 1,456 | 10^-632 | 2.19·10^632 | ×2.13 | 1.31·10^631 yr |
-| + idle over the PPM program's longest path | 3,557 | 10^-1,545 | 5.64·10^1,544 | ×10^912 | 8.62·10^1,544 yr |
-| + idle over the QEC program's longest path | 2,973 | 10^-1,291 | 1.77·10^1,291 | ×10^-254 | 2.13·10^1,293 yr |
+| + idle over the PPM program's longest path | 3,557 | 10^-1,545 | 5.66·10^1,544 | ×10^912 | 8.65·10^1,544 yr |
+| + idle over the QEC program's longest path | 2,973 | 10^-1,291 | 2.01·10^1,291 | ×10^-254 | 2.42·10^1,293 yr |
 | + idle over the System deadline (VM) | | n.e. | n.e. | | |
 
 - **The paper states no success estimate** for its 97-day point, so there is nothing to reproduce;
@@ -90,5 +90,5 @@ assumption of the row above, so each gap names its cause. The table is `export_h
   62.1 million more `|T>` states (Λ +124, ×10⁵⁴): an error of our compilation that this row exposed.
 - **Idle, each layer.** The program's 40 LP24 blocks at 10⁻¹¹ per 1-ms round: 0.75 over the full
   program's 21.81 days (×2.1); over the PPM program's 558.1 days 19.3, and its fresh qubits 2,082 (each
-  one logical qubit, at the block rate over a block's 1,480); over the QEC program's 43,922 days, 1,518.
+  one logical qubit, at the block rate over a block's 1,480); over the QEC program's 43,926 days, 1,518.
   No System lowering of the paper's parallel backend exists.

@@ -166,12 +166,5 @@
   "rule": "in flight: do not move, rename or delete",
   "paths": "FormalRV/Audit/Gidney2025Fixed/**, compiler/_scratch/g25fixed-20261023/**",
   "since": "2026-10-23"
- },
- {
-  "session": "formalrv-13 (owner's order 2026-10-24: regenerate Cain-Xu's runtime hierarchy on the installed one-zone stages, then update ResourceVC)",
-  "lane": "CainXu2026 runtime hierarchy: the .prog, .qppm and .qec rows of the one-zone stages (export_hierarchy --hrs both/pin), HierarchicalRuntime.lean's pinned bounds and gaps, the expected attempts, the Runtime guide; then the Cain-Xu passages and figure data of ResourceVC",
-  "rule": "in flight: do not recompute or edit these paths without telling formalrv-13",
-  "paths": "FormalRV/Audit/CainXu2026/Resource/Runtime/**, FormalRV/Audit/CainXu2026/Resource/Reports/HierarchicalRuntime/**",
-  "since": "2026-10-24"
  }
 ]
