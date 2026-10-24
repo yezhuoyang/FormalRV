@@ -317,7 +317,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences" ]
+let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -463,7 +463,10 @@ let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_che
     ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
   List.iter (fun o -> if not (List.mem o optimizations) && adaptive_cap_of o = None && trips_cap_of o = None
                          && room_cap_of o = None && keep_routes_of o = None && headroom_of o = None
-                         && maintenance_routing_of o = None && maintenance_classical_of o = None then
+                         && maintenance_routing_of o = None && maintenance_classical_of o = None
+                         && cap_of "unit-share" o = None
+                         && cap_of "footprint-limit" o = None
+                         && not (String.length o > 12 && String.sub o 0 12 = "share-roots=") then
     refuse "unknown optimization `%s` (known: %s)" o (String.concat ", " optimizations)) opts;
   (* each further run adds a helper to the routed ones, so there are at most as many runs as
      round helpers, plus one; with the option off there is one run and no judgement.
@@ -699,6 +702,16 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     Sysc_schedule.trips_cap := List.fold_left (fun acc o -> match trips_cap_of o with
       | Some k -> min acc k | None -> acc) max_int opts;
     Sysc_schedule.independent_trips := List.mem "independent-trips" opts || !Sysc_schedule.trips_cap < max_int;
+    Sysc_ir.closed_spans := List.mem "closed-spans" opts;
+    Sysc_schedule.coarse_footprints := List.mem "coarse-footprints" opts;
+    Sysc_schedule.split_hulls := List.mem "split-hulls" opts;
+    Sysc_schedule.printed_reservations := List.mem "printed-reservations" opts && derive;
+    Sysc_schedule.bounded_peaks := List.mem "bounded-peaks" opts;
+    Sysc_schedule.fp_limit_ref := List.fold_left (fun acc o -> match cap_of "footprint-limit" o with
+      | Some k -> max acc k | None -> acc) 4096 opts;
+    Sysc_schedule.unit_share := List.fold_left (fun acc o ->
+      match String.split_on_char '=' o with
+      | [ "unit-share"; k ] -> (try max acc (int_of_string k) with _ -> acc) | _ -> acc) 1 opts;
     Sysc_schedule.trip_conditions := [];
     Sysc_schedule.fp_guards := !Sysc_schedule.independent_trips;
     Sysc_schedule.derive_contracts := derive;
@@ -1138,10 +1151,11 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     else
       (* An authored gadget: its private ancillas may not exceed its contract's qubits (the
          VM checks borrowed plus private against the same number). *)
-      match contract_qubits u.uname, program_room with
-      | Some q, Some r -> Some (min q r)
-      | q, None -> q
-      | None, r -> r in
+      let b = match contract_qubits u.uname, program_room with
+        | Some q, Some r -> Some (min q r)
+        | q, None -> q
+        | None, r -> r in
+      Sysc_schedule.share_budget u.uname b in
   Sysc_schedule.c6_checked := 0;
   set_schedule_flags ();
 
@@ -1355,6 +1369,27 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       (services (Sysc_machine.capacity machine));
     exit 0
   end;
+  (* `share-roots=G1+G2..` (with `unit-share=N`): the named units and every unit they reach *)
+  (match List.find_map (fun o ->
+       let pre = "share-roots=" in
+       if String.length o > String.length pre && String.sub o 0 (String.length pre) = pre then
+         Some (String.split_on_char '+' (String.sub o (String.length pre) (String.length o - String.length pre)))
+       else None) opts with
+   | None -> Sysc_schedule.share_units := None
+   | Some roots ->
+       let t = Hashtbl.create 64 in
+       let body = Hashtbl.create 64 in
+       Array.iter (fun u -> Hashtbl.replace body u.uname u.ubody) units;
+       let rec visit g =
+         if not (Hashtbl.mem t g) then begin
+           Hashtbl.replace t g ();
+           match Hashtbl.find_opt body g with
+           | Some b -> ignore (fold_prog (fun () -> function Call (h, _) -> visit h | _ -> ()) () b)
+           | None -> ()
+         end in
+       List.iter visit roots;
+       Printf.eprintf "[sysc] unit-share applies to %d units reached from %s\n%!" (Hashtbl.length t) (String.concat "+" roots);
+       Sysc_schedule.share_units := Some t);
   let scheduled = timed "P6 schedule" (fun () ->
     Array.to_list (Array.mapi (fun i u ->
      match p6_only with

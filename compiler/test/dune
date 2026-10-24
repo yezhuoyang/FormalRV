@@ -1541,6 +1541,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name specialize_requires)
+ (modules specialize_requires)
+ (libraries formalrv_compile))
+
+(test
  (name fan_literals)
  (modules fan_literals)
  (libraries formalrv_compile))
@@ -1566,3 +1571,8 @@
  (deps fixtures/idle_cadence/two_family_literal.qec)
  (libraries unix formalrv_compile)
  (action (run %{test} %{exe:../bin/qec_sys_staged.exe} fixtures/idle_cadence/two_family_literal.qec)))
+
+(test
+ (name sysc_lane_options)
+ (modules sysc_lane_options)
+ (libraries formalrv_compile))

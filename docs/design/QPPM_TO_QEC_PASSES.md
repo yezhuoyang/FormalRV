@@ -1154,6 +1154,15 @@ fact for the staged compiler's provers (`base + 3n ≤ c` gives `3n ≤ c`).
   not decided (1,009 and 48 without the option).
 - **Test** `compiler/test/placed_requires.ml`.
 
+**`specialize-requires` (2026-10-23, formalrv-e1; with `--requires` and `--specialize`; off unless
+named).** A spec's `requires` may read a program parameter (`params M`), which no gadget has as a
+formal. `--specialize M=40` binds it, and the lowered program no longer declares `M`. Carried by name,
+the conjunct named nothing the staged compiler's facts could use. With the option, `Qec_requires.attach`
+reads every parameter `--specialize` fixed as its value in each carried conjunct, except where a
+gadget formal of the same name shadows it. Nothing else of the `.qec` changes. Used by the
+`Gidney2025Fixed` lanes: `gRestL` requires `K ≤ P`, and `gL1Core` reads `expBase`, `m` and `top`.
+- **Test** `compiler/test/specialize_requires.ml`.
+
 The fusion rules keep R1's priority (Toffoli, CCZ, H·CX·H, reset-read, CX pair, CX/CZ, H,
 fan-out), so the passes reproduce R1's flagged output byte for byte. The oracle compares
 R1 with the environment flag against the chain with the option. An unresolved symbolic

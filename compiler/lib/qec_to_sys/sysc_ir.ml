@@ -11,6 +11,24 @@
 
 open Gexpr
 
+(* Optimization `closed-spans`: an expression that is closed (literals, bounded sums with closed
+   bounds, reads of the compiler's own listing tables) is its exact value.  The scheduler packs a
+   call whose span is closed, and C6 compares closed ends and spans by their values. *)
+let closed_spans = ref false
+let closed_value (e : idx) : int option =
+  match fold e with
+  | Lit n -> Some n
+  | e when !closed_spans ->
+      let cell x = match String.index_opt x '[' with
+        | Some i when x.[String.length x - 1] = ']' ->
+            let t = String.sub x 0 i and k = int_of_string (String.sub x (i + 1) (String.length x - i - 2)) in
+            (match Hashtbl.find_opt Sys_ast.listing_tables t with
+             | Some a when k >= 0 && k < Array.length a -> a.(k)
+             | _ -> raise Not_found)
+        | _ -> raise Not_found in
+      (try Some (idx_eval cell e) with Not_found | Failure _ | Invalid_argument _ -> None)
+  | _ -> None
+
 exception Refused of string
 
 let refuse fmt = Printf.ksprintf (fun s -> raise (Refused s)) fmt
@@ -360,4 +378,5 @@ let timed_hook (name : string) (f : unit -> 'a) : 'a =
    from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
-  PhysNode.reset vars_memo
+  PhysNode.reset vars_memo;
+  closed_spans := false

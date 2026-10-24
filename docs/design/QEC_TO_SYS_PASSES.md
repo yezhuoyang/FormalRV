@@ -1451,6 +1451,55 @@ Authored decodes stay atomic, as in R2.
   without). Off by default; the corpus is byte-identical with them off in 3 configurations. Unit test
   `test/sysc_lin_fact_atoms.ml` (the gRunwayAdd pieces, with controls).
 
+**`closed-spans`, `unit-share=N`, `share-roots=G1+G2..`, `coarse-footprints`, `split-hulls`,
+`bounded-peaks`, `printed-reservations` (P6, C6, optional; formalrv-e1, 2026-10-23, for parallel prime
+lanes in `Gidney2025Fixed`).** Off unless named; the corpus is unchanged with them off.
+- *`closed-spans`.* `pack` packs a call only when the callee's span is a literal, and `independent-trips`
+  refuses a trip span with a sum. A span that is a closed expression (bounded sums with closed bounds,
+  reads and maxima of the compiler's own listing tables such as `rvCatLayers`) has an exact value:
+  `Sysc_ir.closed_value` evaluates it (`Gexpr.idx_eval` over the listing tables), and `pack`,
+  `independent-trips` and C6's declared-span check (an end and a span both closed are compared by value)
+  use it. An expression with a free variable or an unregistered table has no value. Exact evaluation
+  only: it adds no fact. Test `test/sysc_lane_options.ml`.
+- *`unit-share=N`.* A unit's derived contract is its scheduled peak, and the list scheduler uses every
+  factory a burst can take, so a lane's core reserved the whole machine's factories and no two lanes
+  could overlap. With the option a unit schedules against `1/N` of every service (the `cap_share`
+  mechanism of `recursion-share`), so its peaks, and its contract, are at most `1/N`. Its private
+  ancillas are held to `1/N` of the room the program leaves as well: qubits are no scheduled service,
+  and with the whole room a lane's `gUnloop3` held 23.2 M of a 57.6 M-qubit machine's qubits (it takes
+  9.6 s in 3.6 M), so no three lanes fit at once. This only schedules a unit more conservatively; C6
+  and the VM judge the combined load.
+- *`share-roots=G1+G2..`.* The share applies to the named units and every unit they reach through
+  calls, not to their callers: a lane loop's parent keeps the whole machine.
+- *`coarse-footprints`.* A footprint over its entry limit had none, and a loop that calls it could not
+  be pipelined. With the option, above 512 entries each group (one space, mode and address signature)
+  becomes one entry, the hull of its runs: a superset of every access it had.
+- *`split-hulls`.* `hull_over` bounds an entry over a loop by the extremes of its base and of
+  `base + len`. When `len` is `e - b` and `b` is the entry's own base (every hull it builds, and every
+  step's hull over an inner loop, has that shape), bounding `b + (e - b)` as one expression takes the
+  base's high plus `e`'s high less the base's low. With the option the hull ends at `e`'s high, since
+  every trip's accesses lie in `[b, e)`, and none when `e <= b`. Equality of `b` and the base is read
+  on their linear forms (`Sysc_lin.split`). On the lanes' `gLoop2` the data hull was 134 blocks for
+  steps that write at most 98: the last entry, `b = X + 3*((n - 1) - (n - 2)) + 4` and
+  `e = X + 3*(n - 1) + 5` over 12 trips, took 40 + 98 - 4. That is wider than a lane's 105-block
+  dlog slot, so lane k+1's `gLoop2` met lane k's `gUnloop2` and the rest-of-prime loop was not
+  pipelined.
+- *`bounded-peaks`.* A request of symbolic size made a unit's live count unknown. With the option the
+  unit counts its literal requests as before and records the symbolic sizes. Its peak is then the
+  expression `literal peak + the sum of those sizes` in its formals: every symbolic request is taken
+  as held at the literal peak, an upper bound. A caller reads it at the call's arguments
+  (`peak_at`), its value when closed, or its upper end over the enclosing loops' ranges. The unit's
+  own live-budget refusals see only the literal count; the VM judges the qubits.
+- *`printed-reservations`* (with `derive-contracts`). A derived unit reserved a service of symbolic
+  demand at the machine's capacity. With the option it is reserved at its printed peak, bounded over
+  the unit's instance box; the VM holds the unit to its printed contract.
+- *Diagnostics.* `SYSC_PACK_TRACE=<gadget>` (why a call of it is not packed), `SYSC_PIPE_TRACE=<unit>`
+  (each loop's pipelining: items, span, period, and the first conflicting access pairs),
+  `SYSC_FP_TRACE=1` (the construct that left a unit without a footprint), `SYSC_FP_DUMP=<u1+u2..>`
+  (the named units' footprint entries), `SYSC_PEAK_TRACE=1` (each unit's live peak and the requests
+  behind a symbolic one), and `SYSC_TRIPS_TRACE` now names the call that has no footprint, contract or
+  private bound. Test `test/sysc_lane_options.ml` (`closed-spans`, `split-hulls`).
+
 **`yield-decodes` (P6, optional).** A decode may transfer its syndrome at any rate up to the
 decoder's. A longer input phase (`input_ns`) is charged its bits over that phase, on both VMs. If a
 plain decode's rate plus the largest classical demand of any later item in its segment exceeds the

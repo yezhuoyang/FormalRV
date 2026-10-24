@@ -30,7 +30,8 @@ let kept : (string * (string * string) list) list =
   ; ("sysc_prove.ml",
      [ ("aux_ge", "a hook wired at start-up")
      ; ("sum_bodies_equal", "a hook wired at start-up") ])
-  ; ("sysc_machine.ml", [ ("factory_holds", "an option flag the driver assigns every pass") ]) ]
+  ; ("sysc_machine.ml", [ ("factory_holds", "an option flag the driver assigns every pass") ])
+  ; ("sysc_schedule.ml", [ ("peak_box", "a hook wired at start-up") ]) ]
 
 let state = Str.regexp
   "\\(^let\\|\\band\\)[ \t]+\\([a-zA-Z_0-9']+\\)\\([ \t]*:[^=]*\\)?[ \t]*=[ \t]*\

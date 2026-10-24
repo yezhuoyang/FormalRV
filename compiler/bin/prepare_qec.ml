@@ -178,6 +178,7 @@ let () = try
        the spacelike rewrite, whose trips inherit it *)
     let lowered=if not !carry_requires then lowered else begin
       let file,n=Qec_requires.attach ~fixed:(fun g -> Option.value ~default:[] (List.assoc_opt g report.specialized_calls))
+          ~globals:(if !(Optional_passes.specialize_requires.cell) then report.specialized else [])
           ~placed:!(Optional_passes.placed_requires.cell) ~source:source_before lowered.Rules1.file in
       if not quiet then Printf.eprintf "Carried requires: %d gadgets\n%!" n;
       {lowered with Rules1.file=file} end in

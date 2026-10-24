@@ -2755,6 +2755,8 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
             let check_end e =
               let c = if !shifted = [] then !ctx else c0 in
               let attempt c e = (c == c0 && Sysc_lin.geq span e)
+                       || (match closed_value e, closed_value span with
+                           | Some x, Some y -> x <= y | _ -> false)
                        || holds (fun () -> if c == c0 then Sysc_prove.geq span e else Sysc_prove.geq ~ctx:c span e) in
               (* p * x with p = [y >= 1] is 0 where y = 0 and x elsewhere: x within the span under
                  the fact y >= 1, when the prover splits too deep with the presence inside *)

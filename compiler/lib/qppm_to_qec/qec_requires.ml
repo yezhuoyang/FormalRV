@@ -24,7 +24,10 @@ let source_formals (text : string) : (string * string list) list =
    < dim` in its header) that is no formal of the source gadget is the base its calls embed it at,
    which the lowered gadget has as its data base; the conjuncts that read it are carried with the
    data base's name.  Without it they keep the spec's name, which names nothing in the `.qec`. *)
-let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ?(placed = false) ~(source : string)
+(* `specialize-requires` ([globals]): the program parameters `--specialize` fixed, read as their
+   values in every carried conjunct but where a gadget formal of the same name shadows them. *)
+let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ?(placed = false)
+    ?(globals : (string * int) list = []) ~(source : string)
     (f : Qec_ast.qec_file) : Qec_ast.qec_file * int =
   let on_drop name c =
     Printf.eprintf "requires: gadget %s: conjunct not carried (outside the .qec precondition language): %s\n"
@@ -36,6 +39,8 @@ let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ?(placed = 
     if not (List.mem Qec_ast.data_base_formal names) then [] else
     List.filter_map (fun v -> if List.mem v ps then None else Some (v, Gexpr.Var Qec_ast.data_base_formal))
       (Option.value ~default:[] (List.assoc_opt source_name placements)) in
+  let global_env (ps : string list) : (string * Gexpr.idx) list =
+    List.filter_map (fun (n, v) -> if List.mem n ps then None else Some (n, Gexpr.Lit v)) globals in
   let carried = ref 0 in
   let gadgets = List.map (fun (g : Qec_ast.gadget) ->
     let source_name = Code_layout.origin_of g.Qec_ast.gname in
@@ -48,7 +53,7 @@ let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ?(placed = 
         if positional then begin
           let env = List.filter_map (fun (s, t) -> if s = t then None else Some (s, Gexpr.Var t))
               (List.combine ps (List.filteri (fun i _ -> i < List.length ps) names))
-                    @ placed_env source_name ps names in
+                    @ placed_env source_name ps names @ global_env ps in
           incr carried;
           (* the source precondition first, then any conjunct the lowering already carried
              (Qec_families.carry_obligations: unproved layout obligations) *)
@@ -82,7 +87,7 @@ let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ?(placed = 
                       | Some v -> Some (p, Gexpr.Lit v) | None -> None) ps
                     @ List.map (fun (p, q) -> match List.assoc_opt q consts with
                         | Some v -> (p, Gexpr.Lit v) | None -> (p, Gexpr.Var q)) renamed
-                    @ placed_here in
+                    @ placed_here @ global_env ps in
           let subst_each env (r : Requires.t) = List.concat_map (fun c ->
             try Requires.subst env [ c ] with Gexpr.Refused _ -> []) r in
           let mentions_gone (c : Requires.clause) =
