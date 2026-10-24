@@ -4328,6 +4328,61 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
    from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
+(* ---- P6 checkpoints (SYSC_P6_CACHE, Sysc.compile_shared) ----
+   What scheduling a unit leaves for the units after it and for the later phases: its scheduled
+   body and span, its entries in the per-unit tables, the two name counters and the trip
+   conditions.  A unit restored from a checkpoint puts them back as scheduling it would have; K6
+   is run again on it.  A long compile killed in P6 then loses only the unit it was in (Pinnacle's
+   System compile lost 18 hours to a time cap 7 hours into its entry contract). *)
+type unit_checkpoint =
+  { ck_name : string; ck_body : S.prog; ck_span : idx
+  ; ck_spans : idx option; ck_formals : string list option
+  ; ck_live_peaks : int option option; ck_peak_exact : bool option; ck_live_tails : (int * int) list option
+  ; ck_last_peaks : int array option; ck_last_symbolic : bool array option
+  ; ck_printed_services : int array option; ck_printed_fallbacks : (int * string) list option
+  ; ck_printed_patch_peaks : int option option; ck_printed_windows : (int * idx list) option
+  ; ck_contract_footprints : fp list option option; ck_footprints : fp list option option
+  ; ck_windows : (int * int) array option; ck_contract_services : int array option
+  ; ck_counter : int; ck_sum_counter : int; ck_trip_conditions : string list }
+
+let checkpoint_of ctx (name : string) ((body, span) : S.prog * idx) : unit_checkpoint =
+  let f t = Hashtbl.find_opt t name in
+  { ck_name = name; ck_body = body; ck_span = span
+  ; ck_spans = f ctx.spans; ck_formals = f ctx.formals
+  ; ck_live_peaks = f live_peaks; ck_peak_exact = f peak_exact; ck_live_tails = f live_tails
+  ; ck_last_peaks = f last_peaks; ck_last_symbolic = f last_symbolic
+  ; ck_printed_services = f printed_services; ck_printed_fallbacks = f printed_fallbacks
+  ; ck_printed_patch_peaks = f printed_patch_peaks; ck_printed_windows = f printed_windows
+  ; ck_contract_footprints = f contract_footprints; ck_footprints = f footprints
+  ; ck_windows = f windows; ck_contract_services = f contract_services
+  ; ck_counter = ctx.counter; ck_sum_counter = !sum_counter; ck_trip_conditions = !trip_conditions }
+
+let restore_checkpoint ctx (u : unit_) (c : unit_checkpoint) : S.prog * idx =
+  (* the unit's context as `unit_` leaves it for the checks after it (K6 reads the unit's
+     quantified clauses and frame facts) *)
+  current_unit := u.uname;
+  current_unit_name := u.uname;
+  Hashtbl.reset clean_memo;
+  PhysProg.reset summary_memo;
+  Sysc_lin.reset_memos ();
+  Sysc_lin.quantified := (match Hashtbl.find_opt Sysc_expand.unit_requires u.uname with
+    | Some r -> Sysc_lin.quantified_of r | None -> []);
+  binders_in_scope := [];
+  Hashtbl.reset instantiated;
+  current_frames := Option.value ~default:[] (Hashtbl.find_opt frame_facts u.uname);
+  unit_contract := (if u.uprogram then None else Hashtbl.find_opt contract_services u.uname);
+  unit_derived := not u.uprogram && !unit_contract = None;
+  let put t v = match v with Some x -> Hashtbl.replace t c.ck_name x | None -> Hashtbl.remove t c.ck_name in
+  put ctx.spans c.ck_spans; put ctx.formals c.ck_formals;
+  put live_peaks c.ck_live_peaks; put peak_exact c.ck_peak_exact; put live_tails c.ck_live_tails;
+  put last_peaks c.ck_last_peaks; put last_symbolic c.ck_last_symbolic;
+  put printed_services c.ck_printed_services; put printed_fallbacks c.ck_printed_fallbacks;
+  put printed_patch_peaks c.ck_printed_patch_peaks; put printed_windows c.ck_printed_windows;
+  put contract_footprints c.ck_contract_footprints; put footprints c.ck_footprints;
+  put windows c.ck_windows; put contract_services c.ck_contract_services;
+  ctx.counter <- c.ck_counter; sum_counter := c.ck_sum_counter; trip_conditions := c.ck_trip_conditions;
+  (c.ck_body, c.ck_span)
+
 let reset () =
   sum_counter := 0;
   stream_decodes := false;

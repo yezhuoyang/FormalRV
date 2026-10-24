@@ -17,7 +17,8 @@
 
 (* module-level state a pass keeps, and why *)
 let kept : (string * (string * string) list) list =
-  [ ("sysc.ml", [ ("point", "the caller sets it before a compile") ])
+  [ ("sysc.ml", [ ("point", "the caller sets it before a compile")
+                ; ("checkpoint_inputs", "the caller sets it before a compile") ])
   ; ("sysc_expand.ml",
      [ ("explicit_maintenance", "the caller sets it before a compile")
      ; ("round_room", "a hook the driver assigns every pass") ])

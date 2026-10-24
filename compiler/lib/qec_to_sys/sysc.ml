@@ -277,6 +277,10 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
 (* A parameter point (`--point`): the obligations a symbolic check leaves open are decided there. *)
 let point : (string * int) list option ref = ref None
 
+(* The digests of a compile's input files (the .qec, machine, point and budgets texts), set by the
+   caller; the P6 checkpoints (SYSC_P6_CACHE) are keyed by them.  Empty: no checkpoints. *)
+let checkpoint_inputs : string ref = ref ""
+
 (* What C5 reads of P5's output (dumped by SYSC_C5_DUMP for a replay). *)
 type c5_inputs =
   { c5_helper_width : int
@@ -957,9 +961,55 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       ; (Sysc_alloc.frame_ic, Sysc_expand.qec_rec_frame, rc) ]) extents;
   let qec_syn, qec_rec = List.assoc "program" extents in
   let al = timed "P5 allocate" (fun () -> Sysc_alloc.file ~maintain ~qec_syn ~qec_rec vsc) in
+  (* SYSC_P6_CACHE=dir: per-unit checkpoints.  After P6 schedules a unit (before K6, so a K6
+     refusal keeps the schedule) its Sysc_schedule.unit_checkpoint is written; a later compile with
+     the same key restores the unit instead of scheduling it again, and K6 checks it again.  A
+     unit K5 accepted leaves a marker the same way.  The key is the compiler binary, the input
+     digests (`checkpoint_inputs`), the SYSC_ settings that change a compile, this pass's options
+     and the unit; SYSC_P6_CACHE_KEY=tag stands in for the binary (a change outside P1-P6, such as a
+     checker, under the user's responsibility). *)
+  let ck_dir = match Sys.getenv_opt "SYSC_P6_CACHE" with
+    | Some d when !checkpoint_inputs <> "" -> (try if not (Sys.file_exists d) then Sys.mkdir d 0o755 with _ -> ()); Some d
+    | _ -> None in
+  let ck_key = lazy (
+    let binary = match Sys.getenv_opt "SYSC_P6_CACHE_KEY" with
+      | Some tag -> "key:" ^ tag
+      | None -> (try Digest.to_hex (Digest.file Sys.executable_name) with _ -> "unknown binary") in
+    let settings = List.sort compare (List.filter (fun kv ->
+        String.length kv > 5 && String.sub kv 0 5 = "SYSC_"
+        && not (List.exists (fun p -> String.starts_with ~prefix:p kv)
+                  [ "SYSC_P6_CACHE"; "SYSC_PROFILE"; "SYSC_BACKTRACE"; "SYSC_DUMP_"; "SYSC_KEEP_REPORT";
+                    "SYSC_LISTING_REPORT_ONLY"; "SYSC_C5=" ]))
+        (Array.to_list (Unix.environment ()))) in
+    let pass = Digest.to_hex (Digest.string (Marshal.to_string
+        (opts, Array.to_list extra, maintain, listing_checks, budgets, machine_inputs, spec_text, machine, routed)
+        [ Marshal.Closures ])) in
+    Digest.to_hex (Digest.string (String.concat "\000" (binary :: !checkpoint_inputs :: pass :: settings)))) in
+  let ck_file name ext = Option.map (fun d ->
+      Filename.concat d (Lazy.force ck_key ^ "-" ^ Digest.to_hex (Digest.string name) ^ ext)) ck_dir in
+  let ck_restored = ref 0 and ck_written = ref 0 in
+  let ck_write name ext v = match ck_file name ext with
+    | Some f ->
+        (try
+           let tmp = f ^ ".tmp" in
+           let oc = open_out_bin tmp in
+           Marshal.to_channel oc v []; close_out oc;
+           (try Sys.remove f with _ -> ()); Sys.rename tmp f; incr ck_written
+         with e -> Printf.eprintf "[sysc] checkpoint %s%s not written: %s\n%!" name ext (Printexc.to_string e))
+    | None -> () in
+  let ck_read name ext = match ck_file name ext with
+    | Some f when Sys.file_exists f ->
+        (try let ic = open_in_bin f in
+           Fun.protect ~finally:(fun () -> close_in_noerr ic) (fun () -> Some (Marshal.from_channel ic))
+         with _ -> None)
+    | _ -> None in
   timed "K5 allocation keeps" (fun () -> List.iter (fun (b : unit_) ->
     match List.find_opt (fun (a : unit_) -> a.uname = b.uname) vsc with
-    | Some a -> keep "K5 (P5 keeps the operations)" (fun () -> Sysc_keep.k5 a b)
+    | Some _ when (ck_read b.uname ".k5" : bool option) = Some true -> incr ck_restored
+    | Some a ->
+        let accepted = ref false in
+        keep "K5 (P5 keeps the operations)" (fun () -> Sysc_keep.k5 a b; accepted := true);
+        if !accepted then ck_write b.uname ".k5" true
     | None -> refuse "K5 refused: P5 produced a unit `%s` that P4 did not" b.uname) al.Sysc_alloc.aunits);
   (* the window round units' frame facts (Sysc_expand.window_unit), each proved at every call as
      placed; then P6 and C6 read them.  Without them P6 serialized every row touching the window
@@ -1367,7 +1417,15 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         Sysc_lin.Phys.reset Sysc_lin.simp_memo;
         Gexpr.with_physical_fold_cache (fun () ->
           if derive then Sysc_schedule.box_env := contract_env u.uname;
-          let r = Sysc_schedule.unit_ ctx ~budget:(budget u) u in
+          let r = match (ck_read u.uname ".p6" : Sysc_schedule.unit_checkpoint option) with
+            | Some c when c.Sysc_schedule.ck_name = u.uname ->
+                incr ck_restored;
+                Printf.eprintf "[sysc] P6 %s restored from its checkpoint\n%!" u.uname;
+                Sysc_schedule.restore_checkpoint ctx u c
+            | _ ->
+                let r = Sysc_schedule.unit_ ctx ~budget:(budget u) u in
+                ck_write u.uname ".p6" (Sysc_schedule.checkpoint_of ctx u.uname r);
+                r in
           keep "K6 (P6 keeps the operations)" (fun () ->
             Sysc_keep.k6 ~recursive:(Hashtbl.mem Sysc_alloc.recursions) u.uname u.ubody (fst r));
           (match p6_only with
@@ -1385,6 +1443,8 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                exit 0
            | _ -> ());
           r)))) units)) in
+  if ck_dir <> None then
+    Printf.eprintf "[sysc] checkpoints (SYSC_P6_CACHE): %d restored, %d written\n%!" !ck_restored !ck_written;
   (* C6: a literal span within the authored literal runtime.  The scheduler does not search
      for a schedule under that bound; an overrun is refused here, not left to the VM. *)
   List.iter (fun ((u : unit_), (_, sp)) ->
