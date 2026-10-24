@@ -831,13 +831,38 @@ let items = Sysc_ir.items
    Categories nest (a span bound calls `clean`), so the times are inclusive. *)
 let profiling = Sys.getenv_opt "SYSC_PROFILE" = Some "1"
 let prof_times : (string, float ref) Hashtbl.t = Hashtbl.create 16
+(* SYSC_PROFILE_LIVE=N (with SYSC_PROFILE=1): every N seconds, the current unit's times so far and
+   the categories open at that moment, outermost first, so a unit that runs for hours shows where it
+   is (Pinnacle's entry contract ran 7 hours in P6 with nothing printed) *)
+let prof_live = match Sys.getenv_opt "SYSC_PROFILE_LIVE" with
+  | Some s -> (match float_of_string_opt s with Some x when x > 0. -> Some x | _ -> None) | None -> None
+let prof_open : string list ref = ref []
+let prof_last_live = ref 0.
+let current_unit_name : string ref = ref ""
 let prof (cat : string) (f : unit -> 'a) : 'a =
   if not profiling then f () else begin
     let t0 = Unix.gettimeofday () in
+    prof_open := cat :: !prof_open;
     let r = Fun.protect f ~finally:(fun () ->
+      prof_open := (match !prof_open with _ :: rest -> rest | [] -> []);
+      let now = Unix.gettimeofday () in
       let c = match Hashtbl.find_opt prof_times cat with
         | Some c -> c | None -> let c = ref 0. in Hashtbl.replace prof_times cat c; c in
-      c := !c +. (Unix.gettimeofday () -. t0)) in
+      c := !c +. (now -. t0);
+      match prof_live with
+      | Some every when now -. !prof_last_live > every ->
+          prof_last_live := now;
+          let l = List.sort (fun (_, a) (_, b) -> compare b a)
+              (Hashtbl.fold (fun k v acc -> if !v >= 0.5 then (k, !v) :: acc else acc) prof_times []) in
+          let rec squash = function
+            | a :: (b :: _ as r) when a = b -> (match squash r with (x, n) :: r' -> (x, n + 1) :: r' | [] -> [])
+            | a :: r -> (a, 1) :: squash r | [] -> [] in
+          Printf.eprintf "[live] %s: %s | open: %s
+%!" !current_unit_name
+            (String.concat ", " (List.map (fun (k, v) -> Printf.sprintf "%s %.0f" k v) l))
+            (String.concat " > " (List.map (fun (a, n) -> if n > 1 then Printf.sprintf "%s x%d" a n else a)
+               (squash (List.rev !prof_open))))
+      | _ -> ()) in
     r
   end
 let prof_report (name : string) =
@@ -4159,6 +4184,7 @@ let requires_facts = Sysc_lin.facts_of_requires
 
 let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   current_unit := u.uname;
+  current_unit_name := u.uname;
   Hashtbl.reset clean_memo;
   PhysProg.reset summary_memo;
   Sysc_lin.reset_memos ();
@@ -4372,6 +4398,9 @@ let reset () =
   Hashtbl.reset printed_patch_peaks;
   Hashtbl.reset contract_services;
   current_unit := "";
+  current_unit_name := "";
+  prof_open := [];
+  prof_last_live := 0.;
   unit_contract := None;
   unit_derived := false;
   PhysProg.reset summary_memo;
