@@ -1,20 +1,20 @@
 {
   "generation": {
-    "cpu_seconds": 5177.829,
-    "certificate_md5": "e51ff5e1a442071200f85881b0052264",
+    "cpu_seconds": 167.203,
+    "certificate_md5": "2cc655e00e262153a8e5b8c9880d9982",
     "runtime": {
-      "exact_ns": "144649363105000000/3",
-      "seconds": 48216454.36833333,
-      "hours": 13393.459546759259,
-      "days": 558.0608144483025
+      "exact_ns": "48217729910000000",
+      "seconds": 48217729.91,
+      "hours": 13393.813863888889,
+      "days": 558.0755776620371
     },
     "engine": {
       "unit_forms": 77,
-      "unit_instances": 266372,
-      "unit_applications_computed": 2103642,
-      "memo_hits": 2610849,
+      "unit_instances": 10751,
+      "unit_applications_computed": 2048598,
+      "memo_hits": 2554051,
       "certificates_checked": 0,
-      "certificates": 1173,
+      "certificates": 1159,
       "longest_unit_alone_ticks": 1508907,
       "unit_gadgets": [
         "accYSwapG", "cPrepConst", "cPrepMasked", "copyWindowTo",
@@ -34,7 +34,7 @@
     }
   },
   "detail": {
-    "longest_path_ticks": 144649363105,
+    "longest_path_ticks": 144653189730,
     "coverage": {
       "joint_pauli_product_measurement": "3350441617805",
       "ideal": "8911334726016",
@@ -46,21 +46,21 @@
     },
     "engine": {
       "unit_forms": 77,
-      "unit_instances": 266372,
-      "unit_applications_computed": 2103642,
-      "memo_hits": 2610849,
-      "certificates_checked": 1174,
-      "certificates": 1173,
+      "unit_instances": 10751,
+      "unit_applications_computed": 2048598,
+      "memo_hits": 2554051,
+      "certificates_checked": 1160,
+      "certificates": 1159,
       "longest_unit_alone_ticks": 1508907,
-      "walk_cpu_seconds": 2562.7960000000003
+      "walk_cpu_seconds": 168.79700000000003
     }
   },
-  "cpu_seconds": 7783.375,
+  "cpu_seconds": 345.156,
   "certificate": {
-    "file": "C:/t/ow/certs/CainXu2026.qppm.cert",
-    "md5": "e51ff5e1a442071200f85881b0052264",
-    "unit_schedules": 1173,
-    "checked": 1174
+    "file": "D:/formalrv_work/cx-install-20261023/hier/qppm.cert",
+    "md5": "2cc655e00e262153a8e5b8c9880d9982",
+    "unit_schedules": 1159,
+    "checked": 1160
   },
   "mode": "check",
   "theorems": [
@@ -230,11 +230,11 @@
     ]
   },
   "options": "none: the stage is read as installed; no compiler option applies at this layer",
-  "program_md5": "5259c83d3e88dcf4ca8d62b6b0151a0c",
+  "program_md5": "fe4056ef881c3e63d5d2e3d7c235ca2d",
   "artifacts": [
     {
       "path": "FormalRV/Audit/CainXu2026/CainXu2026.qppm",
-      "joined_bytes_md5": "5259c83d3e88dcf4ca8d62b6b0151a0c"
+      "joined_bytes_md5": "fe4056ef881c3e63d5d2e3d7c235ca2d"
     },
     {
       "path": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
@@ -242,21 +242,16 @@
     },
     {
       "path": "FormalRV/Audit/CainXu2026/Resource/Runtime/CainXu2026.qppm.runtime",
-      "joined_bytes_md5": "1531dd487a2b60f0a4b69cd5453a454c"
+      "joined_bytes_md5": "5b3f8237c5c790dc21dd0fe664169c08"
     },
     {
       "path": "FormalRV/Audit/CainXu2026/Resource/Runtime\\CainXu2026.qppm.services",
       "joined_bytes_md5": "a9e3b52148f9788ceee69e6e593a3fe2"
     }
   ],
-  "producing_executable_md5": "78a36b4f8a9cfe0d2e0e2febee4373ca",
-  "uncommitted_sources": [
-    "compiler/analysis/system_sensitivity/dune",
-    "compiler/analysis/system_sensitivity/pinnacle_code.ml",
-    "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
-    "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
-  ],
-  "source_revision": "115b66508fffe636eedba983ffb8e873c4392bdb",
+  "producing_executable_md5": "5f69926ab140725fe4c50b1873b98b0c",
+  "uncommitted_sources": [],
+  "source_revision": "ffe18d2fd2d5bd88b27556bfe46123686bb700b9",
   "label": "CainXu2026.qppm",
   "layer": "qppm",
   "paper": "cainxu",
@@ -266,39 +261,35 @@
   "status": "ESTABLISHED",
   "result": {
     "runtime": {
-      "exact_ns": "144649363105000000/3",
-      "seconds": 48216454.36833333,
-      "hours": 13393.459546759259,
-      "days": 558.0608144483025
+      "exact_ns": "48217729910000000",
+      "seconds": 48217729.91,
+      "hours": 13393.813863888889,
+      "days": 558.0755776620371
     },
     "within_written_bound": true,
-    "slack": {
-      "exact_ns": "2/3",
-      "seconds": 6.666666666666666e-010,
-      "hours": 1.8518518518518518e-013,
-      "days": 7.716049382716049e-015
-    },
+    "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
     "local_wire_lifetime": {
-      "exact_ns": "924573048048493835000000/3",
-      "seconds": 308191016016164.6,
-      "hours": 85608615560.04573,
-      "days": 3567025648.335239
+      "exact_ns": "308191477299919071000000",
+      "seconds": 308191477299919.06,
+      "hours": 85608743694.42197,
+      "days": 3567030987.267582
     }
   },
   "written_specification": {
     "bound": {
-      "exact_ns": "48216454368333334",
-      "seconds": 48216454.36833333,
-      "hours": 13393.459546759259,
-      "days": 558.0608144483025
+      "exact_ns": "48217729910000000",
+      "seconds": 48217729.91,
+      "hours": 13393.813863888889,
+      "days": 558.0755776620371
     },
+    "walk": [],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "16d5d8f44b3967e70222fdd00f5b092e",
-    "spec_md5": "5b3f8237c5c790dc21dd0fe664169c08",
-    "source_revision": "115b66508fffe636eedba983ffb8e873c4392bdb",
+    "check_report_md5": "c08289467bca18f9e2d7ffd5d2da15ef",
+    "spec_md5": "71de94d69e63085457e74c499ad92be3",
+    "source_revision": "ffe18d2fd2d5bd88b27556bfe46123686bb700b9",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

@@ -1,7 +1,7 @@
 {
   "generation": {
-    "cpu_seconds": 6102.406,
-    "certificate_md5": "ce3b4d7e7a0c9c1aa92ec902c2b00b00",
+    "cpu_seconds": 105.625,
+    "certificate_md5": "eb8ad3feeab624ab39c74255864d0785",
     "runtime": {
       "exact_ns": "1884588680000000",
       "seconds": 1884588.68,
@@ -10,9 +10,9 @@
     },
     "engine": {
       "unit_forms": 32,
-      "unit_instances": 261262,
-      "unit_applications_computed": 2053184,
-      "memo_hits": 2560319,
+      "unit_instances": 5641,
+      "unit_applications_computed": 2039269,
+      "memo_hits": 2545833,
       "certificates_checked": 0,
       "certificates": 48,
       "longest_unit_alone_ticks": 4172,
@@ -34,19 +34,19 @@
     },
     "engine": {
       "unit_forms": 32,
-      "unit_instances": 261262,
-      "unit_applications_computed": 2053184,
-      "memo_hits": 2560319,
+      "unit_instances": 5641,
+      "unit_applications_computed": 2039269,
+      "memo_hits": 2545833,
       "certificates_checked": 48,
       "certificates": 48,
       "longest_unit_alone_ticks": 4172,
-      "walk_cpu_seconds": 372.78099999999995
+      "walk_cpu_seconds": 65.688
     }
   },
-  "cpu_seconds": 6483.484,
+  "cpu_seconds": 173.86,
   "certificate": {
-    "file": "C:/t/eolwt_certs/CainXu2026.prog.cert",
-    "md5": "ce3b4d7e7a0c9c1aa92ec902c2b00b00",
+    "file": "D:/formalrv_work/cx-install-20261023/hier/prog.cert",
+    "md5": "eb8ad3feeab624ab39c74255864d0785",
     "unit_schedules": 48,
     "checked": 48
   },
@@ -139,28 +139,28 @@
     ]
   },
   "options": "none: the stage is read as installed; no compiler option applies at this layer",
-  "program_md5": "c652544f0a5d2d342487fff3a39c074c",
+  "program_md5": "758ce8bf942a77d8d580d0f79fdd481f",
   "artifacts": [
     {
       "path": "FormalRV/Audit/CainXu2026/CainXu2026.prog",
-      "joined_bytes_md5": "896c85f076a84c54d8de4732a381a5a9"
+      "joined_bytes_md5": "775fc8d0642ff23aca6e11cddb955074"
     },
     {
       "path": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
-      "joined_bytes_md5": "3ca05556d8f7a95821c9f80aba96bf14"
+      "joined_bytes_md5": "55848d9dad49f6a6652e57fc5cde1830"
     },
     {
       "path": "FormalRV/Audit/CainXu2026/Resource/Runtime/CainXu2026.prog.runtime",
-      "joined_bytes_md5": "b760cf98e981e900a2f7f0a92c676a50"
+      "joined_bytes_md5": "41c475ffb51efdcebe734f50601ddac5"
     },
     {
       "path": "FormalRV/Audit/CainXu2026/Resource/Runtime\\CainXu2026.prog.services",
-      "joined_bytes_md5": "f2f5965dbcd8f0ccae06c4f100d562d4"
+      "joined_bytes_md5": "90da9d24d3aad031eabfe661d582e05a"
     }
   ],
-  "producing_executable_md5": "39b61bc713e6b3806c6ce3405342d8e3",
+  "producing_executable_md5": "5f69926ab140725fe4c50b1873b98b0c",
   "uncommitted_sources": [],
-  "source_revision": "a4861fa93935003350ceab6011adb23a37de3a36",
+  "source_revision": "ffe18d2fd2d5bd88b27556bfe46123686bb700b9",
   "label": "CainXu2026.prog",
   "layer": "prog",
   "paper": "cainxu",
@@ -191,13 +191,14 @@
       "hours": 523.4968555555556,
       "days": 21.812368981481484
     },
+    "walk": [],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "1bc3b6e8051daf8d0dd527c633fcd69d",
-    "spec_md5": "b760cf98e981e900a2f7f0a92c676a50",
-    "source_revision": "a4861fa93935003350ceab6011adb23a37de3a36",
+    "check_report_md5": "6aa051d8b73cc051fbc3ae5c80c6cc14",
+    "spec_md5": "41c475ffb51efdcebe734f50601ddac5",
+    "source_revision": "ffe18d2fd2d5bd88b27556bfe46123686bb700b9",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }
