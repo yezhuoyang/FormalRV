@@ -300,7 +300,12 @@ names the unit:
   the entry of the call just completed, so at RSA-2048 (each multiplication around 10^4 distinct
   inner calls keyed by 6·10^4 entries) none of the 4,096 multiplications was found again, and the
   PPM walk applied 14 million units in 95 minutes before it was stopped. At n = 256 with the budget
-  set to 300,000 the old rule applies 3,030,018 units and the new one 140,672, with the same row. Footprints are measured as macOS reports them (`top`
+  set to 300,000 the old rule applies 3,030,018 units and the new one 140,672, with the same row.
+  The QEC planner made no shared plans (`Layer_walk.run` without `share_calls`), so every call of a
+  walked gadget was walked again; `walk shared-calls` (opt-in) shares them as at the other layers.
+  The textbook QEC rows are the same with and without it (2.375256, 18.685045 and 148.221555 h at
+  n = 64, 128, 256) with 19 to 22 times fewer unit applications (3,030,018 against 138,286 at
+  n = 256); without it the RSA-2048 walk had applied 9.6·10^7 units in 3.8 hours. Footprints are measured as macOS reports them (`top`
   `mem`, `/usr/bin/time -l` "peak memory footprint"): the resident size leaves out compressed
   pages, and a 37 GB walk showed 3 to 4.5 GB.
 - Fixed on 2026-10-21: the QEC planner now keys a `ppmrot` by its axis, T count and rounds (a

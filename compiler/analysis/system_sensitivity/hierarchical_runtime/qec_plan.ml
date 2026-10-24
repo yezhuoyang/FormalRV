@@ -192,7 +192,7 @@ type plan = {
 
 (* [register key values] is called for each evaluated unit and returns the
    charges of that unit: its identifier and its Toffoli requests. *)
-let plan ?(decompose=[]) ?(loop_runs=false) ~point ~arrays ~unknown_tables ~(timed:string list) (qec:Qec_ast.qec_file)
+let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~point ~arrays ~unknown_tables ~(timed:string list) (qec:Qec_ast.qec_file)
     ~(register:unit_key -> Source_events.slot list -> (string * (string * Source_events.slot) list * Qec_ast.prog) option
       -> (relocation_key * int) option -> Layer_walk.charge list) =
   let open Qec_ast in
@@ -384,7 +384,7 @@ let plan ?(decompose=[]) ?(loop_runs=false) ~point ~arrays ~unknown_tables ~(tim
     prices=[id_tag,Q.zero;"qec_toffoli_requests",Q.zero];
     ppm_leaf=(fun _ -> fail "QEC plan has no PPM leaves");
     qec_leaf=(fun _ _ _ -> fail "QEC plan charges only its units")} in
-  let interpreted=Layer_walk.run ~capture_plan:true ~trip_limit:200000000 ~unknown_tables
+  let interpreted=Layer_walk.run ~capture_plan:true ~share_calls:shared_calls ~trip_limit:200000000 ~unknown_tables
     ~point ~arrays ~profile decls root in
   let plan=match interpreted.plan with Some p -> p | None -> fail "QEC plan missing" in
   {plan;unit_gadgets=SS.elements !unit_names;interpreted}

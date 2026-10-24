@@ -270,7 +270,7 @@ let qppm ?cache ?(decompose=[]) ?(split=[]) ~(lp:Longest_path.t) ~(services:Runt
    and allocated in another is refused: nothing would order the two. *)
 let qec_names=["syndrome_round";"readout_round";"decode_reaction";"magic_state_production"]
 
-let qec ?cache ?(decompose=[]) ?(loop_runs=false) ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
+let qec ?cache ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
     (file : Qec_ast.qec_file) =
   let contract,index=pure_contract services qec_names in
   let tick name = contract.services.(index name).ticks in
@@ -383,7 +383,7 @@ let qec ?cache ?(decompose=[]) ?(loop_runs=false) ~(lp:Longest_path.t) ~(service
     let plan,decomposed=with_decomposition ~decompose ~max_split:0 (fun ~decompose ~split:_ ->
       keep_gadget_units registered ~is_run:(function Qec_plan.Unit_segment _ -> true | _ -> false);
       Hashtbl.reset relocated; Hashtbl.reset moved;
-      Qec_plan.plan ~decompose ~loop_runs ~point ~arrays ~unknown_tables ~timed file ~register) in
+      Qec_plan.plan ~decompose ~loop_runs ~shared_calls ~point ~arrays ~unknown_tables ~timed file ~register) in
     {p_plan=plan.plan;p_extra=["unit_gadgets",`List (List.map (fun s -> `String s) plan.unit_gadgets);
       "decomposed",`List (List.map (fun s -> `String s) decomposed);
       "data_blocks",`Int (Hashtbl.length blocks);

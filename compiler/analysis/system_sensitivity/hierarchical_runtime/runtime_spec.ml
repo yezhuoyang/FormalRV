@@ -42,7 +42,11 @@
                                    joins its run of statements as one unit, as the PPM
                                    planner's runs include loops; merged units keep every
                                    dependency, and the lagging-wire rule applied at a unit's
-                                   entry only delays, so the result is a checked upper bound
+                                   entry only delays, so the result is a checked upper bound.
+                                   `shared-calls` (QEC stages): a walked gadget called again
+                                   with the same arguments is one shared plan, found again by
+                                   its relative frontier, as at the prog and PPM layers (the
+                                   textbook program's 4,096 multiplications)
 
    Its meaning (Lean: FormalRV.Resource.Runtime.longestPath) is that the
    longest path of the stage's dependency graph at the inputs, every primitive
@@ -285,7 +289,7 @@ let parse_spec text =
   let reserve = each "reserve" in
   if duplicate reserve then fail "a table is reserved twice";
   let walk = each "walk" in
-  List.iter (fun o -> if not (List.mem o [ "marks"; "wide-parities"; "free-table-indices"; "loop-runs" ]) then
+  List.iter (fun o -> if not (List.mem o [ "marks"; "wide-parities"; "free-table-indices"; "loop-runs"; "shared-calls" ]) then
     fail "unknown walk option %s" o) walk;
   if duplicate walk then fail "a walk option is given twice";
   let decompose = each "decompose" in

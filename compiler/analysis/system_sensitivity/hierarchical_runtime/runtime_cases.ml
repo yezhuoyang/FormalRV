@@ -410,6 +410,7 @@ let () =
   refuses "an unknown walk option" (fun () -> Runtime_spec.parse_spec (spec ^ "walk fast\n"));
   check "two walk options are read" ((Runtime_spec.parse_spec (spec ^ "walk marks\nwalk wide-parities\n")).walk=["marks";"wide-parities"]);
   check "loop-runs is a walk option" ((Runtime_spec.parse_spec (spec ^ "walk loop-runs\n")).walk=["loop-runs"]);
+  check "shared-calls is a walk option" ((Runtime_spec.parse_spec (spec ^ "walk shared-calls\n")).walk=["shared-calls"]);
   refuses "a walk option twice" (fun () -> Runtime_spec.parse_spec (spec ^ "walk marks\nwalk marks\n"));
   check "decompose and split are read"
     (let s=Runtime_spec.parse_spec (spec ^ "decompose g\ndecompose h\nsplit g 2\n") in
