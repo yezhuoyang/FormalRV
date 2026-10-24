@@ -1,20 +1,20 @@
 {
   "generation": {
-    "cpu_seconds": 14.764999999999999,
-    "certificate_md5": "a19aacfcf0ad92caa9fef07bed010439",
+    "cpu_seconds": 8.711022999999999,
+    "certificate_md5": "d211f76f8e8740cbc98b1526223773ec",
     "runtime": {
-      "exact_ns": "110157084134000",
-      "seconds": 110157.084134,
-      "hours": 30.599190037222222,
-      "days": 1.274966251550926
+      "exact_ns": "165074860067000",
+      "seconds": 165074.860067,
+      "hours": 45.85412779638889,
+      "days": 1.9105886581828704
     },
     "engine": {
       "unit_forms": 95,
-      "unit_instances": 13679,
-      "unit_applications_computed": 1669197,
-      "memo_hits": 1667916,
+      "unit_instances": 13680,
+      "unit_applications_computed": 1655309,
+      "memo_hits": 1654733,
       "certificates_checked": 0,
-      "certificates": 1238,
+      "certificates": 564,
       "longest_unit_alone_ticks": 12112,
       "unit_gadgets": [
         "accYSwapG", "cxCascade", "gGradientPrep", "gQftStage__Cold",
@@ -24,12 +24,12 @@
         "ventCorrectAt"
       ],
       "decomposed": [],
-      "data_blocks": 607,
+      "data_blocks": 371,
       "unresolved_branches": 519713
     }
   },
   "detail": {
-    "longest_path_ticks": 110157084134,
+    "longest_path_ticks": 165074860067,
     "coverage": {
       "toffolis_in_source_census": "809082306",
       "syndrome_or_merge_rounds_events": "10173657031",
@@ -41,21 +41,21 @@
     },
     "engine": {
       "unit_forms": 95,
-      "unit_instances": 13679,
-      "unit_applications_computed": 1669197,
-      "memo_hits": 1667916,
-      "certificates_checked": 1281,
-      "certificates": 1238,
+      "unit_instances": 13680,
+      "unit_applications_computed": 1655309,
+      "memo_hits": 1654733,
+      "certificates_checked": 576,
+      "certificates": 564,
       "longest_unit_alone_ticks": 12112,
-      "walk_cpu_seconds": 1.7190000000000012
+      "walk_cpu_seconds": 0.6204090000000004
     }
   },
-  "cpu_seconds": 16.828000000000003,
+  "cpu_seconds": 9.383786000000001,
   "certificate": {
-    "file": "C:/t/gfirst/certs/Gidney2025.qec.cert",
-    "md5": "a19aacfcf0ad92caa9fef07bed010439",
-    "unit_schedules": 1238,
-    "checked": 1281
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/2568d35f-62ca-4403-a3fc-a50914ca5245/scratchpad/hrs/g25.qec.cert",
+    "md5": "d211f76f8e8740cbc98b1526223773ec",
+    "unit_schedules": 564,
+    "checked": 576
   },
   "mode": "check",
   "theorems": [
@@ -72,36 +72,36 @@
     "label": "Gidney2025.qec",
     "tick": {
       "exact_ns": "1000",
-      "seconds": 1e-006,
-      "hours": 2.7777777777777777e-010,
-      "days": 1.1574074074074074e-011
+      "seconds": 1e-06,
+      "hours": 2.7777777777777777e-10,
+      "days": 1.1574074074074074e-11
     },
     "services": [
       {
         "name": "syndrome_round",
         "duration": {
           "exact_ns": "1000",
-          "seconds": 1e-006,
-          "hours": 2.7777777777777777e-010,
-          "days": 1.1574074074074074e-011
+          "seconds": 1e-06,
+          "hours": 2.7777777777777777e-10,
+          "days": 1.1574074074074074e-11
         }
       },
       {
         "name": "readout_round",
         "duration": {
           "exact_ns": "1000",
-          "seconds": 1e-006,
-          "hours": 2.7777777777777777e-010,
-          "days": 1.1574074074074074e-011
+          "seconds": 1e-06,
+          "hours": 2.7777777777777777e-10,
+          "days": 1.1574074074074074e-11
         }
       },
       {
         "name": "decode_reaction",
         "duration": {
           "exact_ns": "10000",
-          "seconds": 1e-005,
-          "hours": 2.777777777777778e-009,
-          "days": 1.1574074074074075e-010
+          "seconds": 1e-05,
+          "hours": 2.777777777777778e-09,
+          "days": 1.1574074074074075e-10
         }
       },
       {
@@ -109,8 +109,8 @@
         "duration": {
           "exact_ns": "150000",
           "seconds": 0.00015,
-          "hours": 4.166666666666667e-008,
-          "days": 1.7361111111111113e-009
+          "hours": 4.166666666666667e-08,
+          "days": 1.7361111111111113e-09
         }
       }
     ],
@@ -237,21 +237,16 @@
     },
     {
       "path": "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.qec.runtime",
-      "joined_bytes_md5": "0d0c2e6a731d9fb4e24a38c7b6ce59c3"
+      "joined_bytes_md5": "8772b5263dbeebf5b1438dfacd520fcf"
     },
     {
-      "path": "FormalRV/Audit/Gidney2025/Resource/Runtime\\Gidney2025.qec.services",
+      "path": "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.qec.services",
       "joined_bytes_md5": "d3509b678584254527f6e725baf272fa"
     }
   ],
-  "producing_executable_md5": "03e16b2c7dcdbce7781272292ed9bf7e",
-  "uncommitted_sources": [
-    "compiler/analysis/system_sensitivity/dune",
-    "compiler/analysis/system_sensitivity/pinnacle_code.ml",
-    "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
-    "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
-  ],
-  "source_revision": "b5ac34d58dde2daebabc20722cc64d8f5941418b",
+  "producing_executable_md5": "090e7bf1fb24e5a0b8d94a423c68821d",
+  "uncommitted_sources": [],
+  "source_revision": "bcc9bb168720145fcb272bf2e47766ed36f8f407",
   "label": "Gidney2025.qec",
   "layer": "qec",
   "paper": "gidney2025",
@@ -261,34 +256,35 @@
   "status": "ESTABLISHED",
   "result": {
     "runtime": {
-      "exact_ns": "110157084134000",
-      "seconds": 110157.084134,
-      "hours": 30.599190037222222,
-      "days": 1.274966251550926
+      "exact_ns": "165074860067000",
+      "seconds": 165074.860067,
+      "hours": 45.85412779638889,
+      "days": 1.9105886581828704
     },
     "within_written_bound": true,
     "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
     "local_wire_lifetime": {
-      "exact_ns": "47121649291283000",
-      "seconds": 47121649.291283,
-      "hours": 13089.347025356388,
-      "days": 545.3894593898496
+      "exact_ns": "53993851638819000",
+      "seconds": 53993851.638819,
+      "hours": 14998.292121894166,
+      "days": 624.9288384122569
     }
   },
   "written_specification": {
     "bound": {
-      "exact_ns": "110157084134000",
-      "seconds": 110157.084134,
-      "hours": 30.599190037222222,
-      "days": 1.274966251550926
+      "exact_ns": "165074860067000",
+      "seconds": 165074.860067,
+      "hours": 45.85412779638889,
+      "days": 1.9105886581828704
     },
+    "walk": [],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "c6c7bb494f6068244399bc3d8131270f",
-    "spec_md5": "8772b5263dbeebf5b1438dfacd520fcf",
-    "source_revision": "b5ac34d58dde2daebabc20722cc64d8f5941418b",
+    "check_report_md5": "7827809a4fde4cc203a6d0c70ca67a0e",
+    "spec_md5": "9de133bfc0fa98bcd2bc0180d3ec6283",
+    "source_revision": "bcc9bb168720145fcb272bf2e47766ed36f8f407",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

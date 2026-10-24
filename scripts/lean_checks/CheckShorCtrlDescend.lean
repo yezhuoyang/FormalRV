@@ -28,7 +28,7 @@
   "every gadget the result CALLS is DEFINED".  Until `ctlClose`'s prefix bug is fixed, this script
   must report `CALLED BUT NOT DEFINED : [!ctl!modMulMCP]`; when it reports `[]`, the route works.
 -/
-import FormalRV.Audit.Vanilla.Semantic.Composition.CtrlDescend
+import FormalRV.Audit.Textbook.Semantic.Composition.CtrlDescend
 import FormalRV.QParamSpec.Parser
 import FormalRV.QParamSpec.Core.SourceLoad
 

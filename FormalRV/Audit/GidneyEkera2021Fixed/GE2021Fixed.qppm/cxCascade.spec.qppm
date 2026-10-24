@@ -1,0 +1,10 @@
+spec cxCascade:
+  ∀α .
+  requires 0 < cStride ∧ 0 < tStride
+  ∧ (∀ i < n . cBase+cStride*i < dim ∧ tBase+tStride*i < dim)
+  ∧ (∀ i < n . ∀ j < n . cBase+cStride*i ≠ tBase+tStride*j)
+  assumes {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * |xorRegS(z, tBase, tStride, n, getRegS(z, cBase, cStride, n))⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_cxCascade(n, cStride, cBase, tStride, tBase) + pT * NT_cxCascade(n, cStride, cBase, tStride, tBase) + pI * N_I)
+  outcomes none
+  resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }
+

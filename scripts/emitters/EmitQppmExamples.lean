@@ -33,7 +33,7 @@ import FormalRV.QParamSpecPPM.RecursiveResources.RecursiveResourceExpressions
 import FormalRV.QParamSpecPPM.Surface.ReverseGadgets
 import FormalRV.Descent.CoherentPPM
 import FormalRV.Descent.CtrlGadget
-import FormalRV.Audit.Vanilla.Semantic.Composition.CtrlDescend
+import FormalRV.Audit.Textbook.Semantic.Composition.CtrlDescend
 import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.Shor.Program.GateLang

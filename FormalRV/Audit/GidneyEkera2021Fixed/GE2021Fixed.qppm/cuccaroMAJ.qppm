@@ -1,0 +1,109 @@
+gadget cuccaroMAJ(a, b, cin):
+  prepare |Y+> -> anc[0]
+  measure Z q[cin] X q[b] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[cin] X q[b]
+  when m[1]:
+    frame Z q[cin] X q[b]
+  frame Z q[cin]
+  prepare |Y+> -> anc[1]
+  measure X q[b] Z anc[1] -> m[2]
+  measure X anc[1] -> m[3]
+  when m[2]:
+    frame X q[b]
+  when m[3]:
+    frame X q[b]
+  frame X q[b]
+  prepare |Y+> -> anc[2]
+  measure Z q[cin] X q[a] Z anc[2] -> m[4]
+  measure X anc[2] -> m[5]
+  when m[4]:
+    frame Z q[cin] X q[a]
+  when m[5]:
+    frame Z q[cin] X q[a]
+  prepare |Y+> -> anc[3]
+  measure X q[a] Z anc[3] -> m[6]
+  measure X anc[3] -> m[7]
+  when m[6]:
+    frame X q[a]
+  when m[7]:
+    frame X q[a]
+  frame X q[a]
+  prepare |AutoCCZ> -> anc[4]
+  measure Z q[a] Z anc[4] -> m[8]
+  measure Z q[b] Z anc[5] -> m[9]
+  measure X q[cin] Z anc[6] -> m[10]
+  measure X anc[4] -> m[11]
+  measure X anc[5] -> m[12]
+  measure X anc[6] -> m[13]
+  when m[8]:
+    measure Z anc[7] -> m[14]
+    measure Z anc[8] -> m[16]
+    when m[16]:
+      frame Z q[b]
+    when m[10]:
+      frame Z q[b]
+    when m[14]:
+      frame X q[cin]
+    when m[9]:
+      frame X q[cin]
+  when !m[8]:
+    measure X anc[7] -> m[15]
+    measure X anc[8] -> m[17]
+    when m[15]:
+      frame Z q[b]
+    when m[17]:
+      frame X q[cin]
+  when m[9]:
+    measure Z anc[9] -> m[18]
+    measure Z anc[10] -> m[20]
+    when m[20]:
+      frame Z q[a]
+    when m[10]:
+      frame Z q[a]
+    when m[18]:
+      frame X q[cin]
+    when m[8]:
+      frame X q[cin]
+  when !m[9]:
+    measure X anc[9] -> m[19]
+    measure X anc[10] -> m[21]
+    when m[19]:
+      frame Z q[a]
+    when m[21]:
+      frame X q[cin]
+  when m[10]:
+    measure Z anc[11] -> m[22]
+    measure Z anc[12] -> m[24]
+    when m[24]:
+      frame Z q[a]
+    when m[9]:
+      frame Z q[a]
+    when m[22]:
+      frame Z q[b]
+    when m[8]:
+      frame Z q[b]
+  when !m[10]:
+    measure X anc[11] -> m[23]
+    measure X anc[12] -> m[25]
+    when m[23]:
+      frame Z q[a]
+    when m[25]:
+      frame Z q[b]
+  when m[8]:
+    when m[9]:
+      frame X q[cin]
+  when m[8]:
+    when m[10]:
+      frame Z q[b]
+  when m[9]:
+    when m[10]:
+      frame Z q[a]
+  when m[11]:
+    frame Z q[a]
+  when m[12]:
+    frame Z q[b]
+  when m[13]:
+    frame X q[cin]
+

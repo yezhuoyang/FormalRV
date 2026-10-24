@@ -29,8 +29,14 @@ let () =
   states jones ~ccz:0 ~plain_t:23 ();
   rejects "a Jones Toffoli short of its four |T> states" (states jones ~ccz:0 ~plain_t:19);
   rejects "a CCZ-type state in a Jones paper" (states jones ~ccz:5 ~plain_t:20);
+  (* Seven-T bodies: seven plain |T> states per Toffoli and no CCZ-type state. *)
+  let seven = {ge2021 with toffoli=Seven_t} in
+  states seven ~ccz:0 ~plain_t:35 ();
+  rejects "a seven-T Toffoli short of its states" (states seven ~ccz:0 ~plain_t:34);
+  rejects "a CCZ-type state in a seven-T stage" (states seven ~ccz:5 ~plain_t:35);
   require "constructions named"
-    (toffoli_construction ge2021 <> toffoli_construction jones);
+    (toffoli_construction ge2021 <> toffoli_construction jones
+     && toffoli_construction seven <> toffoli_construction jones);
   (* The attempts bound is the reciprocal of exp(-Λ)·b. *)
   (match json ge2021 e ~attempt_ns:(Q.of_int 1000) with
    | `Assoc xs ->
@@ -64,4 +70,23 @@ let () =
     (Formalrv_compile.Rotation_synthesis.declared_t_mismatch [|0;0;0;1;94;94|]=Some (4,94,92));
   require "word arrays" (word_arrays (table [||]) "tSynth" 31=Some 116
     && word_arrays (table [||]) "tSynth" 40=Some 0 && word_arrays (table tsynth) "synthLen" 4=None);
+  (* GidneyEkera2021Fixed's rates are GE2021's laws at d = 31 (anc/estimate_costs.py at p = 10^-3): the
+     topological error per d x d x 1 cell 0.1·(100p)^((d+1)/2), and the two-level factory
+     (compute_distillation_error), which gives the paper's 5.4323·10^-11 at (d1, d2) = (15, 27). *)
+  let topo cells d = cells *. 0.1 *. (0.1 ** (float_of_int (d + 1) /. 2.)) in
+  let factory d1 d2 =
+    let l0 = 1e-3 +. topo 100. (d1 / 2) in
+    let l1 = 35. *. (l0 ** 3.) +. topo 1100. d1 in
+    topo 1000. d2 +. 28. *. (l1 ** 2.) in
+  require "the factory law at GE2021's distances" (abs_float (factory 15 27 /. 5.4323e-11 -. 1.) < 1e-4
+    && factory 15 27 <= Q.to_float ge2021.ccz);
+  require "GidneyEkera2021Fixed states at the factory law at (17, 31)"
+    (factory 17 31 <= Q.to_float ge2021fixed.ccz && Q.equal ge2021fixed.ccz ge2021fixed.t && factory 17 31 > 1e-12);
+  let tenth = Q.of_string "1/10" in
+  let rec pow x n = if n = 0 then Q.one else Q.mul x (pow x (n - 1)) in
+  require "GidneyEkera2021Fixed block-round at the memory law at d = 31"
+    (Q.equal (code_rate ge2021fixed "Surface").per_round (Q.mul tenth (pow tenth 16))
+     && Q.equal (code_rate ge2021 "Surface").per_round (Q.mul tenth (pow tenth 14)));
+  require "GidneyEkera2021Fixed logical measurement: d = 31 rounds"
+    (Q.equal ge2021fixed.measurement (Q.mul (Q.of_int 31) (code_rate ge2021fixed "Surface").per_round));
   print_endline "shot count: certified words, schedule exposure and attempts passed"

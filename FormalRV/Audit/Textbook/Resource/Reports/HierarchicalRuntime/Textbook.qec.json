@@ -1,0 +1,215 @@
+{
+  "generation": {
+    "cpu_seconds": 1647.261913,
+    "certificate_md5": "9a6f25ff75eb0398fabb660b7ff40129",
+    "runtime": {
+      "exact_ns": "271180352386650000",
+      "seconds": 271180352.38665,
+      "hours": 75327.87566295834,
+      "days": 3138.6614859565975
+    },
+    "engine": {
+      "unit_forms": 31,
+      "unit_instances": 8405006,
+      "unit_applications_computed": 8446008,
+      "memo_hits": 8452102,
+      "certificates_checked": 0,
+      "certificates": 48,
+      "longest_unit_alone_ticks": 8409140,
+      "unit_gadgets": [
+        "!ctl!adder", "!ctl!compareConst", "!ctl!condSub",
+        "!ctl!encodeAdapter", "!ctl!majChain", "!ctl!majChainInv",
+        "!ctl!prepMasked", "!ctl!swapAccMult", "measurePhase", "nparH",
+        "swapW"
+      ],
+      "decomposed": [
+        "!ctl!ctrlCompare", "!ctl!condAdd", "!ctl!cAddModN", "qftInv"
+      ],
+      "data_blocks": 12297,
+      "unresolved_branches": 2049
+    }
+  },
+  "detail": {
+    "longest_path_ticks": 542360704773300,
+    "coverage": {
+      "toffolis_in_source_census": "1582217736192",
+      "syndrome_or_merge_rounds_events": "5297098463385",
+      "ideal_events": "42169628192768",
+      "magic_requests_ccz": "1582217736192",
+      "magic_requests_other": "34867353",
+      "decode_events": "34877804892313",
+      "readout_events": "24283642832896"
+    },
+    "engine": {
+      "unit_forms": 31,
+      "unit_instances": 8405006,
+      "unit_applications_computed": 8446008,
+      "memo_hits": 8452102,
+      "certificates_checked": 48,
+      "certificates": 48,
+      "longest_unit_alone_ticks": 8409140,
+      "walk_cpu_seconds": 79.44116600000029
+    }
+  },
+  "cpu_seconds": 1731.278884,
+  "certificate": {
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/2568d35f-62ca-4403-a3fc-a50914ca5245/scratchpad/hrs/tb.qec.cert",
+    "md5": "9a6f25ff75eb0398fabb660b7ff40129",
+    "unit_schedules": 48,
+    "checked": 48
+  },
+  "mode": "check",
+  "theorems": [
+    "FormalRV.Resource.Runtime.longestPath_le_makespan",
+    "FormalRV.Resource.Runtime.longestPath_attained",
+    "FormalRV.Resource.Runtime.asap_le_start",
+    "FormalRV.Resource.Runtime.depsOK_append_frontier",
+    "FormalRV.Resource.Runtime.depsOK_shift",
+    "FormalRV.Resource.Runtime.valid_of_rename",
+    "FormalRV.Resource.Runtime.iter_skip",
+    "FormalRV.Resource.Runtime.satisfies_runtime"
+  ],
+  "services": {
+    "label": "Textbook.qec",
+    "tick": {
+      "exact_ns": "500",
+      "seconds": 5e-07,
+      "hours": 1.3888888888888888e-10,
+      "days": 5.787037037037037e-12
+    },
+    "services": [
+      {
+        "name": "syndrome_round",
+        "duration": {
+          "exact_ns": "1000",
+          "seconds": 1e-06,
+          "hours": 2.7777777777777777e-10,
+          "days": 1.1574074074074074e-11
+        }
+      },
+      {
+        "name": "readout_round",
+        "duration": {
+          "exact_ns": "1000",
+          "seconds": 1e-06,
+          "hours": 2.7777777777777777e-10,
+          "days": 1.1574074074074074e-11
+        }
+      },
+      {
+        "name": "decode_reaction",
+        "duration": {
+          "exact_ns": "10000",
+          "seconds": 1e-05,
+          "hours": 2.777777777777778e-09,
+          "days": 1.1574074074074075e-10
+        }
+      },
+      {
+        "name": "magic_state_production",
+        "duration": {
+          "exact_ns": "135000",
+          "seconds": 0.000135,
+          "hours": 3.75e-08,
+          "days": 1.5625e-09
+        }
+      }
+    ],
+    "finite_limits": "none at this layer: concurrency caps, factories and batches are System assumptions",
+    "assumptions": [
+      {
+        "name": "rounds",
+        "source": "Library/1905.09749/source/main.tex:74",
+        "text": "Every lattice-surgery merge and syndrome-extraction round takes one 1-us cycle; a merge or extraction of r rounds takes r us."
+      },
+      {
+        "name": "readout",
+        "source": "Library/1905.09749/source/main.tex:74",
+        "text": "A logical readout round takes one 1-us cycle."
+      },
+      {
+        "name": "decode",
+        "source": "Library/1905.09749/source/main.tex:75",
+        "text": "A decode makes its outcome usable 10 us (the reaction time) after the rounds it reads."
+      },
+      {
+        "name": "magic",
+        "source": "Library/1905.09749/source/main.tex:799-800;Library/1905.09749/source/anc/estimate_costs.py:210",
+        "text": "A CCZ, AutoCCZ or T state is produced 135 us after its production starts; productions are not limited in number at this layer."
+      },
+      {
+        "name": "system_limits",
+        "source": "OURS",
+        "text": "Factory counts, decoders, routing, parallel gates and qubits are System assumptions; this layer's value is the longest path."
+      }
+    ]
+  },
+  "inputs": {
+    "scalars": { "rec": 12295, "a": 3, "bits": 2049, "m": 4096 },
+    "overrides": {},
+    "unavailable_large_scalars_or_bounded_tables": [ "N", "ainv" ]
+  },
+  "options": "none: the stage is read as installed; no compiler option applies at this layer",
+  "program_md5": "af3faef78e672ae9c4f6a5e5c6f457ac",
+  "artifacts": [
+    {
+      "path": "FormalRV/Audit/Textbook/Textbook.qec",
+      "joined_bytes_md5": "af3faef78e672ae9c4f6a5e5c6f457ac"
+    },
+    {
+      "path": "FormalRV/Audit/Textbook/Resource/Inputs/rsa2048.inputs",
+      "joined_bytes_md5": "12bf2b8b36906c8b3089c809b2589e06"
+    },
+    {
+      "path": "FormalRV/Audit/Textbook/Resource/Runtime/Textbook.qec.runtime",
+      "joined_bytes_md5": "10623ab7fce8c9a6e3357b588246e5f8"
+    },
+    {
+      "path": "FormalRV/Audit/Textbook/Resource/Runtime/Textbook.qec.services",
+      "joined_bytes_md5": "c31ab7b74271a20ae45d3fd835d46bbd"
+    }
+  ],
+  "producing_executable_md5": "ba2444a2d36c52e5068eb14216080a78",
+  "uncommitted_sources": [],
+  "source_revision": "41a8629b14d239ae6fcf36f1086e2ae73ba8eaf5",
+  "label": "Textbook.qec",
+  "layer": "qec",
+  "paper": "textbook",
+  "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+  "schema": "formalrv-hierarchical-runtime-v1",
+  "status": "ESTABLISHED",
+  "result": {
+    "runtime": {
+      "exact_ns": "271180352386650000",
+      "seconds": 271180352.38665,
+      "hours": 75327.87566295834,
+      "days": 3138.6614859565975
+    },
+    "within_written_bound": true,
+    "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
+    "local_wire_lifetime": {
+      "exact_ns": "4143311434684132913000",
+      "seconds": 4143311434684.133,
+      "hours": 1150919842.9678147,
+      "days": 47954993.456992276
+    }
+  },
+  "written_specification": {
+    "bound": {
+      "exact_ns": "271180352386650000",
+      "seconds": 271180352.38665,
+      "hours": 75327.87566295834,
+      "days": 3138.6614859565975
+    },
+    "walk": [ "shared-calls" ],
+    "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
+  },
+  "failures": [],
+  "settled": {
+    "check_report_md5": "4108499028feb42f2c41397b6f4fc522",
+    "spec_md5": "192ec7399b566036a235e0f39fde9d2f",
+    "source_revision": "41a8629b14d239ae6fcf36f1086e2ae73ba8eaf5",
+    "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
+  }
+}

@@ -18,6 +18,14 @@
                                    layer its Toffolis take <service> (required there)
      reserve <table>               an input table whose every entry is reserved both ways
      specialize <file>             `--specialize name=value` options that fix inputs
+     decompose <gadget>            a gadget walked through its loops and calls from the start,
+                                   as the planner does on its own when the gadget is too large
+                                   for one unit (each such find restarts the plan); finer
+                                   units keep every dependency, so the longest path is the same
+     split <gadget> <depth>        a gadget whose runs of statements are walked <depth> loop
+                                   levels deep from the start, as the planner does on its own
+                                   when a run is too large for one unit (prog and qppm layers;
+                                   a run the prog planner finds too large has every level walked)
      walk <option>                 an opt-in rule of the walk; a spec without one walks as
                                    before. `marks`: a unit's record marks join its wires as
                                    the reference of the lagging-wire rule (a frame-limited
@@ -34,7 +42,11 @@
                                    joins its run of statements as one unit, as the PPM
                                    planner's runs include loops; merged units keep every
                                    dependency, and the lagging-wire rule applied at a unit's
-                                   entry only delays, so the result is a checked upper bound
+                                   entry only delays, so the result is a checked upper bound.
+                                   `shared-calls` (QEC stages): a walked gadget called again
+                                   with the same arguments is one shared plan, found again by
+                                   its relative frontier, as at the prog and PPM layers (the
+                                   textbook program's 4,096 multiplications)
 
    Its meaning (Lean: FormalRV.Resource.Runtime.longestPath) is that the
    longest path of the stage's dependency graph at the inputs, every primitive
@@ -68,6 +80,8 @@ type spec = {
   timed : (string * string option) list;  (* macro, the prog layer's service *)
   reserve : string list; specialize : string list;
   walk : string list;
+  decompose : string list;
+  split : (string * int) list;
 }
 
 let lines text =
@@ -260,7 +274,7 @@ let parse_spec text =
     | _ -> fail "duplicate %s" key in
   List.iter (fun l -> match words l with
     | k :: _ when List.mem k [ "runtime"; "layer"; "program"; "inputs"; "services"; "bound";
-        "paper"; "source"; "timed"; "reserve"; "specialize"; "walk" ] -> ()
+        "paper"; "source"; "timed"; "reserve"; "specialize"; "walk"; "decompose"; "split" ] -> ()
     | k :: _ -> fail "unknown runtime-spec line: %s" k
     | [] -> ()) (lines text);
   let optional key = match get key with
@@ -275,9 +289,17 @@ let parse_spec text =
   let reserve = each "reserve" in
   if duplicate reserve then fail "a table is reserved twice";
   let walk = each "walk" in
-  List.iter (fun o -> if not (List.mem o [ "marks"; "wide-parities"; "free-table-indices"; "loop-runs" ]) then
+  List.iter (fun o -> if not (List.mem o [ "marks"; "wide-parities"; "free-table-indices"; "loop-runs"; "shared-calls" ]) then
     fail "unknown walk option %s" o) walk;
   if duplicate walk then fail "a walk option is given twice";
+  let decompose = each "decompose" in
+  if duplicate decompose then fail "a gadget is decomposed twice";
+  let split = List.map (function
+    | [ g; d ] -> (match int_of_string_opt d with
+        | Some k when k >= 1 -> g, k
+        | _ -> fail "split %s takes a loop depth of at least 1" g)
+    | _ -> fail "split takes a gadget and a loop depth") (get "split") in
+  if duplicate (List.map fst split) then fail "a gadget is split twice";
   let layer = match one "layer" with
     | "prog" -> Prog | "qppm" -> Qppm | "qec" -> Qec
     | l -> fail "unknown layer %s" l in
@@ -286,7 +308,7 @@ let parse_spec text =
     | [] -> fail "missing bound" | _ -> fail "duplicate bound" in
   { rlabel = one "runtime"; layer; program = one "program"; inputs = one "inputs";
     services_path = one "services"; bound_ns;
-    paper = optional "paper"; source = optional "source"; timed; reserve; specialize = each "specialize"; walk }
+    paper = optional "paper"; source = optional "source"; timed; reserve; specialize = each "specialize"; walk; decompose; split }
 
 let ticks (s : services) what ns =
   let t = Q.div ns s.tick_ns in

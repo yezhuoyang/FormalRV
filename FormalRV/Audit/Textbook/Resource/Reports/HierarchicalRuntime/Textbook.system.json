@@ -1,0 +1,67 @@
+{
+ "schema": "formalrv-hierarchical-runtime-system-v1",
+ "paper": "textbook",
+ "layer": "system",
+ "status": "ESTABLISHED",
+ "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
+ "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
+ "source_revision": "b5c84c79b",
+ "binaries_built_from": "the worktree of b5c84c79b (FormalRV main after the rename to Textbook), built with dune in compiler/_build and ftq_vm/ocaml/_build; the VM's source digest is vm_source_sha1, and the listing digests identify the compiled programs",
+ "vm_source_sha1": "0919f047321b7a1525c494d5014c39c79892eeb6",
+ "recipe": {
+  "qppm": "progc FormalRV/Audit/Textbook/Textbook.prog (control elimination, then the verified pass chain; Lean pins the stage: Semantic/Compilation/ArtifactIsTheCompilation)",
+  "qec": "prepare_qec Textbook.qppm --code surface --distance 27 --requires --opt synth-rotations --opt grid-layers --opt fuse-cx --opt fuse-cz --opt fuse-fanout --opt fuse-ccz --opt fuse-toffoli --opt dead-port-read --opt fuse-cx-pair --opt reset-read --opt fuse-hcxh --opt autoccz (GE2021's options)",
+  "sysprog": "qec_sys_staged Textbook.qec --machine Resource/Inputs/register_tiles.machine --maintenance background --point Resource/Inputs/rsa2048.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops (GE2021's 23 options and distance-loops)",
+  "vm": "resource_vm Textbook.sysprog --json --validate-resources --require-specs --machine Resource/Inputs/register_tiles.machine --inputs Resource/Inputs/rsa2048.inputs (OCAMLRUNPARAM=s=8M,o=60)"
+ },
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/Textbook/Resource/Inputs/register_tiles.machine",
+   "md5": "2bad79222db8db9c0a135e2c9b710952"
+  },
+  {
+   "path": "FormalRV/Audit/Textbook/Resource/Inputs/rsa2048.inputs",
+   "md5": "12bf2b8b36906c8b3089c809b2589e06"
+  }
+ ],
+ "qec_md5": "af3faef78e672ae9c4f6a5e5c6f457ac",
+ "listing_md5": "55aa870c18f289966f69088722cde395",
+ "vm_report": "FormalRV/Audit/Textbook/Resource/Reports/HierarchicalRuntime/Textbook.system.vm.json",
+ "listing_installed": "FormalRV/Audit/Textbook/Textbook.sysprog",
+ "written_specification": {
+  "program_runtime_ns": "337028142051340311",
+  "program_qubits": 26061827,
+  "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line (Reports/RegisterTiles_q30M.compile.report.json)."
+ },
+ "vm": {
+  "status": "RESOURCE_VALIDATED",
+  "mode": "resource-only-upper-bound",
+  "require_specs": true,
+  "runtime_upper_bound_ns": 337028142051340311,
+  "peak_qubits_upper_bound": 26061827,
+  "cpu_seconds": 185.289213
+ },
+ "result": {
+  "runtime_ns": "337028142051340311",
+  "hours": 93618.92834759453,
+  "days": 3900.788681149772
+ },
+ "failures": [],
+ "compile_seconds": 600,
+ "compile_peak_gb": 8.4,
+ "vm_seconds": 199,
+ "vm_peak_gb": 1.6,
+ "assumptions": [
+  {
+   "name": "architecture",
+   "source": "Library/1905.09749/source/main.tex:74-75,799-800",
+   "text": "GE2021's architecture unchanged: the distance-27 surface code, lattice surgery, 1-us cycles, 10-us reaction, AutoCCZ factories of 135 us, the same compiler options; only the algorithm is textbook Shor."
+  },
+  {
+   "name": "machine",
+   "source": "FormalRV/Audit/Textbook/Resource/Inputs/README.md:31-59",
+   "text": "register_tiles.machine: GE2021's title machine with one more tile (1,568 qubits and its share of every service) for each logical qubit the textbook program keeps beyond GE2021's: 30,064,832 qubits, 28 factories. The program's register alone exceeds the 19,248,768-qubit title machine, which the compiler refuses."
+  }
+ ],
+ "qec_requires": "check_qec_requires on Textbook.qec at rsa2048.inputs: 101 hold, 0 fail, 6 not decidable at the point"
+}

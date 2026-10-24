@@ -105,6 +105,14 @@ let rec symbolic ~arrays ~unknown env e =
       const (go 0 0)
   | RecBand _ -> refuse "record band used as a source operand"
 
+(* A call's argument: its value, or withheld when a table hides it or it lies
+   beyond the machine integers (textbook Shor's constants a^(2^j) mod N at a
+   2,048-bit N); a withheld argument is taken both ways where it decides. *)
+let known_or_hidden ~arrays ~unknown env a =
+  try Known (symbolic ~arrays ~unknown env a) with
+  | Withheld _ -> Hidden
+  | Gexpr.Refused m when beyond_machine m -> Hidden
+
 (* Natural-number bounds of an expression whose unavailable table cells may
    be any natural: (lower, Some upper) or (lower, None) when unbounded.
    Subtraction truncates at zero, as in the source language. *)
@@ -290,7 +298,7 @@ let extract ?(globals=[]) options ~arrays (file : Prog.prog_file) ~gadget ~argum
     | CCall (raw,args,placement) ->
         if controls <> [] then refuse "quantum-controlled call has no service contract";
         let values=List.map (fun a ->
-          try Known (symbolic ~arrays ~unknown env a) with Withheld _ -> Hidden) args in
+          known_or_hidden ~arrays ~unknown env a) args in
         let placed=match placement with
           | Prog.MGen expression ->
               (fun q -> plain ((Prog.idx_var,Known (const q))::env) "placement" expression)
@@ -486,7 +494,7 @@ let ppm_extract ?(globals=[]) ?(event_limit=8_000_000) ?(skip_guarded=false) ?(r
         emit "parity" [] (sources @ reads) [site dst true]
     | Call (raw,args,placement) ->
         let values=List.map (fun a ->
-          try Known (symbolic ~arrays ~unknown env a) with Withheld _ -> Hidden) args in
+          known_or_hidden ~arrays ~unknown env a) args in
         let shift=match placement with
           | MapId -> 0 | MapShift e -> plain env "call shift" e in
         invoke (fuel-1) active stack (fun q -> mapping (checked_add q shift)) reads raw values
@@ -944,7 +952,7 @@ let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?data_names ?outsi
         (* A family formal receives a family name, not a number. *)
         invoke (fuel-1) stack reads name (List.map2 (fun f a -> match f with
           | FFam _ -> Hidden
-          | FIdx _ -> try Known (symbolic ~arrays ~unknown env a) with Withheld _ -> Hidden) g.gformals args)
+          | FIdx _ -> known_or_hidden ~arrays ~unknown env a) g.gformals args)
     | Stmt s ->
     match s with
     | Alloc (ALogical,b) ->

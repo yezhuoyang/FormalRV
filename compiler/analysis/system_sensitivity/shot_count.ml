@@ -31,6 +31,7 @@ type code_rate = { per_round : Q.t; logicals : int }
 type toffoli =
   | Ccz_state     (* one CCZ-type state (|CCZ>, |AutoCCZ>) *)
   | Jones_four_t  (* Jones' construction: four |T> states, no CCZ-type state *)
+  | Seven_t       (* seven |T> states, no CCZ-type state (the textbook .qppm's Cuccaro bodies) *)
 
 type rates = {
   paper : string;
@@ -124,10 +125,47 @@ let jacinto2026 = {
   event="one recovery: ehRecoverable on the measured exponent registers";
   source="FormalRV/Audit/Jacinto2026/Semantic/Compilation/StochasticSuccess.lean (jcRate*, jc_value)"}
 
+(* GidneyEkera2021Fixed/Semantic/Compilation/StochasticSuccess.lean, the fxRate definitions: GE2021's program at
+   d = 31 under GE2021's own error laws (anc/estimate_costs.py, p = 10^-3): a block-round at
+   0.1·(100p)^((d+1)/2) = 10^-17, a logical measurement or |Y+> at its d = 31 rounds, a CCZ-type or
+   |T> state at the two-level factory's output error at level distances (d1, d2) = (17, 31),
+   1.0188·10^-12 by compute_distillation_error, rounded up to 1.02·10^-12. The source success
+   1 - ehTail - 2^-8 >= 0.9919 at the point (source_at_point), the readout's printed synthesis
+   error E <= 3029·3·(29·10^-9 + 2^-28) <= 3·10^-4 (printed_budget_at_point, synthesis_at_point), and
+   the bound b >= 0.9916 (noiseless_at_point). *)
+let ge2021fixed = {
+  paper="ge2021fixed";
+  toffoli=Ccz_state;
+  codes=["Surface",{per_round=q "1/100000000000000000";logicals=1}];
+  measurement=q "31/100000000000000000";
+  ccz=q "102/100000000000000"; t=q "102/100000000000000";
+  source_success=q "9919/10000"; synthesis_error=q "3/10000";
+  bound=q "9916/10000";
+  event="one recovery: ehRecoverable on the measured exponent registers";
+  source="FormalRV/Audit/GidneyEkera2021Fixed/Semantic/Compilation/StochasticSuccess.lean (fxRate*, fx_value)"}
+
+(* Textbook/Resource/Logical/ErrorBudget/Shots.lean: textbook Shor on GE2021's
+   architecture, at GE2021's rates (the same surface code at d = 27, the same
+   AutoCCZ factories). The ideal source success 4/(300 pi^2) > 1.3509·10^-3 below
+   2^2048 (four_div_300_pi_sq_gt), less the rotations' approximation error
+   E <= 2.44·10^-4 (rowApproxError_rsa2048_le): b > 1.1069·10^-3
+   (success_gt_of_ideal; ShotsOfTheStage.expected_shots_of_the_stage). *)
+let textbook = {
+  paper="textbook";
+  toffoli=Seven_t;
+  codes=["Surface",{per_round=q "1/1000000000000000";logicals=1}];
+  measurement=q "27/1000000000000000";
+  ccz=q "544/10000000000000"; t=q "544/10000000000000";
+  source_success=q "13509/10000000"; synthesis_error=q "244/1000000";
+  bound=q "11069/10000000";
+  event="one recovery: the order of a mod N found from the measured exponent register";
+  source="FormalRV/Audit/Textbook/Resource/Logical/ErrorBudget/Shots.lean (four_div_300_pi_sq_gt, success_gt_of_ideal)"}
+
 let of_paper p =
   let r = match p with
     | "ge2021" -> ge2021 | "gidney2025" -> gidney2025 | "cainxu" -> cainxu
-    | "zhou2025" -> zhou2025 | "jacinto2026" -> jacinto2026
+    | "zhou2025" -> zhou2025 | "jacinto2026" -> jacinto2026 | "ge2021fixed" -> ge2021fixed
+    | "textbook" -> textbook
     | p -> fail ("no published rates for " ^ p) in
   if Q.gt r.bound (Q.sub r.source_success r.synthesis_error) then
     fail (p ^ ": the bound exceeds the source success less the synthesis error");
@@ -218,7 +256,9 @@ let printed_counts ~point ~arrays ~unknown_tables (file : Qppm_ast.qppm_file) =
    (seven |T> states, a window the selection missed) is refused. With Jones'
    construction, no CCZ-type state and four plain |T> states per Toffoli; the
    source's own T gates are plain |T> states too, so four per Toffoli is a
-   lower bound on them. *)
+   lower bound on them. The textbook .qppm keeps each Toffoli's seven-T body
+   (its QEC stage then takes one AutoCCZ state), and its count is charged as
+   printed: no CCZ-type state and seven plain |T> states per Toffoli. *)
 let toffoli_states r ~census ~ccz ~plain_t =
   match r.toffoli with
   | Ccz_state ->
@@ -232,10 +272,18 @@ let toffoli_states r ~census ~ccz ~plain_t =
       if Z.lt plain_t (Z.mul (Z.of_int 4) census) then
         fail (Printf.sprintf "the .qppm requests %s plain |T> states for %s source Toffolis; each Toffoli takes four"
                 (Z.to_string plain_t) (Z.to_string census))
+  | Seven_t ->
+      if Z.sign ccz <> 0 then
+        fail (Printf.sprintf "the .qppm requests %s CCZ-type states; %s's .qppm builds each Toffoli from seven |T> states"
+                (Z.to_string ccz) r.paper);
+      if Z.lt plain_t (Z.mul (Z.of_int 7) census) then
+        fail (Printf.sprintf "the .qppm requests %s plain |T> states for %s source Toffolis; each Toffoli takes seven"
+                (Z.to_string plain_t) (Z.to_string census))
 
 let toffoli_construction r = match r.toffoli with
   | Ccz_state -> "one CCZ-type state per Toffoli"
   | Jones_four_t -> "Jones: four |T> states per Toffoli, no CCZ-type state"
+  | Seven_t -> "seven |T> states per Toffoli, no CCZ-type state"
 
 (* The states a .qec requests at the point: CCZ-type, |T> (each rotation its
    rmagic) and |Y+> preparations. *)

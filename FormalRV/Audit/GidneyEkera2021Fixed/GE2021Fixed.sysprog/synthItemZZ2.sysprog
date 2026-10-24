@@ -1,0 +1,4 @@
+gadget synthItemZZ2[data: 961*ctrl + 961, ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](w0, w1, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 80 ns:
+  @0 ns  pauli_frame_update  Z data[961*rv_database + 961*w0:961*rv_database + 961*w0 + 30]
+  @40 ns  pauli_frame_update  Z data[961*rv_database + 961*w1:961*rv_database + 961*w1 + 30]
+

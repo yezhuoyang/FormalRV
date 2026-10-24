@@ -155,9 +155,16 @@
  },
  {
   "session": "formalrv-53 (owner's brief of 2026-10-12: Vanilla Shor on the Gidney-Ekera 2021 architecture)",
-  "lane": "Vanilla audit as a resource study: the textbook program (Examples/Shor/Shor.prog, used by FormalRV/Audit/Vanilla/Vanilla.prog) through GE2021's code, compilation and machine; its program stages, machine points and the comparison with GE2021",
+  "lane": "Textbook Shor audit as a resource study: the textbook program (Examples/Shor/Shor.prog, used by FormalRV/Audit/Textbook/Textbook.prog) through GE2021's code, compilation and machine; its program stages, machine points and the comparison with GE2021",
   "rule": "in flight: do not move, rename or delete",
-  "paths": "FormalRV/Audit/Vanilla/{Vanilla.prog,Vanilla.qppm,Vanilla.qec,README.md}, FormalRV/Audit/Vanilla/Resource/{README.md,Inputs,Reports,Sensitivity}/**",
+  "paths": "FormalRV/Audit/Textbook/{Textbook.prog,Textbook.qppm,Textbook.qec,README.md}, FormalRV/Audit/Textbook/Resource/{README.md,Inputs,Reports,Sensitivity}/**",
   "since": "2026-10-12"
+ },
+ {
+  "session": "claude-Gidney2025Fixed (user's brief of 2026-10-23: a Gidney2025-based construction whose verified final running time is within a week)",
+  "lane": "Gidney2025Fixed study: Gidney2025's program text (no copies) at Ekera-Hastad s=1 (single-shot recoverable event, new RSA-2048 instance), larger hot and yoked distances, a larger machine; compiled through every stage and judged by the VM; success bound at the point; scratch compiles",
+  "rule": "in flight: do not move, rename or delete",
+  "paths": "FormalRV/Audit/Gidney2025Fixed/**, compiler/_scratch/g25fixed-20261023/**",
+  "since": "2026-10-23"
  }
 ]

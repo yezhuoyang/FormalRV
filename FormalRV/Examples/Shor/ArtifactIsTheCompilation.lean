@@ -1,6 +1,6 @@
 import FormalRV.Descent.Passes.P2b
 import FormalRV.Descent.Passes.P2bSlots
-import FormalRV.Audit.Vanilla.Semantic.Composition.CtrlDescend
+import FormalRV.Audit.Textbook.Semantic.Composition.CtrlDescend
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpecPPM.Surface.FromQppm
 import FormalRV.QParamSpecPPM.Surface.KernelSyntax

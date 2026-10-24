@@ -16,7 +16,13 @@
    merge, which adds dependencies and never removes one (the Lean theorem
    FormalRV.Resource.Runtime.valid_of_rename), so a certificate of the merged
    unit certifies every instance. An unavailable value is passed as withheld;
-   predicates on it take both alternatives in the extractor. *)
+   predicates on it take both alternatives in the extractor.
+
+   A walked call placed by a shift (the textbook program's controlled
+   multiplications, `@ shift(m)`) is walked as Prog_plan walks one: the walked
+   gadgets take the extra formal `__off`, the program's is 0, a walked call
+   passes its caller's plus its shift, and every unit inside is extracted in
+   place and moved by it. *)
 open Formalrv_compile
 open Layer_walk
 
@@ -79,6 +85,26 @@ let rec callees acc (p : Qppm_ast.ast) = match p with
   | Embed (_,b) -> callees acc b
   | _ -> acc
 
+(* The data-qubit operands of a body: the expressions a translation of its
+   unit moves (an `anc` site stays where it is). *)
+let rec qubit_exprs (p : Qppm_ast.ast) =
+  let open Qppm_ast in
+  let fac (f : pfactor) = if f.reg=Q then [f.qubit] else [] in
+  match p with
+  | App (a,b) | Ite (_,a,b) -> qubit_exprs a @ qubit_exprs b
+  | ForRange (_,_,_,b) | ForRangeH (_,_,_,b) | ForRangeDown (_,_,b) | Cond (_,b) | CondNot (_,b)
+  | Embed (_,b) -> qubit_exprs b
+  | MeasP (fs,_) | FrameP fs | FrameC fs -> List.concat_map fac fs
+  | PpmRot r -> List.concat_map fac r.paxis
+  | Meas (q,_) -> [q]
+  | _ -> []
+
+let rec has_embed (p : Qppm_ast.ast) = match p with
+  | Qppm_ast.Embed _ -> true
+  | App (a,b) | Ite (_,a,b) -> has_embed a || has_embed b
+  | ForRange (_,_,_,b) | ForRangeH (_,_,_,b) | ForRangeDown (_,_,b) | Cond (_,b) | CondNot (_,b) -> has_embed b
+  | _ -> false
+
 let rec has_loop (p : Qppm_ast.ast) = match p with
   | Qppm_ast.ForRange _ | ForRangeH _ | ForRangeDown _ -> true
   | App (a,b) | Ite (_,a,b) -> has_loop a || has_loop b
@@ -86,13 +112,22 @@ let rec has_loop (p : Qppm_ast.ast) = match p with
   | _ -> false
 
 let record_base = 1 lsl 16
+let offset_var = "__off"
+let off = Gexpr.Var offset_var
+let offset_of name = function
+  | Some n :: rest -> n,rest
+  | _ -> fail ("an unknown placement offset at "^name)
 
 type unit_key = Unit_gadget of string | Unit_segment of int
 
 (* One unit as the extractor receives it: the gadget to run (a synthetic one
    for a segment), its arguments, and a label. *)
-(* A unit: the gadget extracted in place, then moved by [shift] wires. *)
-type unit_call = { label : string; gadget : string; arguments : Source_events.argument list; shift : int }
+(* A unit: the gadget extracted in place, then moved by [shift] qubits. A run
+   with [relocation = Some (key,q)] is the run of any earlier call with the
+   same key, moved by the difference of their lowest data qubits [q]. *)
+type relocation_key = int list * Source_events.slot list
+type unit_call = { label : string; gadget : string; arguments : Source_events.argument list; shift : int;
+  relocation : (relocation_key * int) option }
 
 exception Unit_too_large of string
 
@@ -195,11 +230,34 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
       let name=Printf.sprintf "%s#%d" owner id in
       let g={gname=name;gparams=known @ hidden @ rebased;gbody=body} in
       segments:=g :: !segments;
-      Computed_opt (List.map (fun v -> Gexpr.Var v) known, fun values ->
+      (* A run without binders is the same unit, moved, wherever its expressions
+         agree up to one translation of its data qubits: its key is the value of
+         every other expression and of the data qubits relative to the lowest
+         (Longest_path.translate; Lean: depsOK_shift). The textbook transform's
+         controlled rotations are then extracted once per distance, not once per
+         pair of qubits. *)
+      let qubits=qubit_exprs body in
+      let others=List.filter (fun e -> not (List.memq e qubits)) es in
+      let movable=binders=[] && qubits<>[] && not (has_embed body) in
+      Computed_opt (off :: List.map (fun v -> Gexpr.Var v) known, fun values ->
+        let shift,values=offset_of name values in
         let arguments=List.map (function Some n -> Source_events.Value n | None -> Source_events.Withheld_argument) values
           @ List.map (fun _ -> Source_events.Withheld_argument) hidden
           @ List.map (fun _ -> Source_events.Value record_base) rebased in
-        register (Unit_segment id) {label=name;gadget=name;arguments;shift=0}) in
+        let relocation=if not movable then None else
+          try
+            let env=List.map2 (fun v n -> v,match n with
+                | Some n -> Source_events.Known (Source_events.const n) | None -> Source_events.Hidden) known values
+              @ List.map (fun v -> v,Source_events.Hidden) hidden
+              @ List.map (fun v -> v,Source_events.Known (Source_events.const record_base)) rebased in
+            let slot e = Source_events.known_or_hidden ~arrays ~unknown:unknown_tables env e in
+            let qs=List.map (fun e -> match slot e with
+              | Source_events.Known v when not v.origin -> v.base
+              | _ -> raise Exit) qubits in
+            let low=List.fold_left min max_int qs in
+            Some ((List.map (fun q -> q-low) qs,List.map slot others),low)
+          with Exit | Gexpr.Refused _ | Source_events.Withheld _ -> None in
+        register (Unit_segment id) {label=name;gadget=name;arguments;shift;relocation}) in
     let rec go acc run = function
       | [] -> (match run with [] -> acc | r -> Sequence (acc,segment (List.rev r)))
       | x::rest when loose x -> go acc (x::run) rest
@@ -213,7 +271,9 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
       | Ite (c,a,b) -> Choice (c,convert ~owner ~scope ~depth a,convert ~owner ~scope ~depth b)
       | Cond (_,b) | CondNot (_,b) -> Envelope (Zero,convert ~owner ~scope ~depth b)
       | Embed (_,_) -> fail ("an embedding around a call is not a unit boundary in "^owner)
-      | Call (raw,args,MapId) when ancestor (Prog.callee_of raw) -> Invoke (Prog.callee_of raw,args)
+      | Call (raw,args,MapId) when ancestor (Prog.callee_of raw) -> Invoke (Prog.callee_of raw,args @ [off])
+      | Call (raw,args,MapShift e) when ancestor (Prog.callee_of raw) && not (Prog.is_reversed raw) ->
+          Invoke (Prog.callee_of raw,args @ [Gexpr.Add (off,e)])
       | Call (raw,args,placement) ->
           let n=Prog.callee_of raw in
           if Prog.is_reversed raw then fail ("reversed PPM call "^n);
@@ -224,7 +284,8 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
           let shift=match placement with MapId -> [] | MapShift e -> [e] in
           let vars=List.concat_map (fun (f,a) -> if keyed f && avail a then Sysc_ir.expr_vars a else []) pairs
             @ List.concat_map Sysc_ir.expr_vars shift |> List.sort_uniq compare in
-          Computed_opt (List.map (fun v -> Gexpr.Var v) vars, fun values ->
+          Computed_opt (off :: List.map (fun v -> Gexpr.Var v) vars, fun values ->
+            let offset,values=offset_of n values in
             let env=List.map2 (fun v n -> v,match n with
               | Some n -> Source_events.Known (Source_events.const n)
               | None -> Source_events.Hidden) vars values in
@@ -239,16 +300,16 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
               else Source_events.Value record_base) pairs in
             (* A shifted call is the callee in place, moved by the shift. *)
             match shift with
-            | [] -> register (Unit_gadget n) {label=n;gadget=n;arguments;shift=0}
+            | [] -> register (Unit_gadget n) {label=n;gadget=n;arguments;shift=offset;relocation=None}
             | [e] ->
                 let by=try eval e with Source_events.Withheld _ -> fail ("an unknown placement shift on "^n) in
-                register (Unit_gadget n) {label=n;gadget=n;arguments;shift=by}
+                register (Unit_gadget n) {label=n;gadget=n;arguments;shift=offset+by;relocation=None}
             | _ -> assert false)
       | _ -> fail "unexpected PPM structural node" in
     go Zero [] (List.rev (items [] p)) in
   let decls=Hashtbl.create 64 in
   Hashtbl.iter (fun name (g : gadget) -> if ancestor name then
-    add_decl decls name g.gparams (convert ~owner:name ~scope:[] ~depth:0 g.gbody)) gadgets;
+    add_decl decls name (g.gparams @ [offset_var]) (convert ~owner:name ~scope:[] ~depth:0 g.gbody)) gadgets;
   let root=convert ~owner:"program" ~scope:[] ~depth:0 body in
   (* Segments and shifted calls are synthetic gadgets the extractor must see
      before the walk evaluates the first unit. *)
@@ -257,7 +318,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ~point ~arrays ~
     ppm_leaf=(fun _ -> fail "PPM plan charges only its units");
     qec_leaf=(fun _ _ _ -> fail "PPM plan has no QEC leaves")} in
   let interpreted=Layer_walk.run ~capture_plan:true ~share_calls:true ~trip_limit:200000000 ~unknown_tables
-    ~point ~arrays ~profile decls root in
+    ~point:((offset_var,0)::point) ~arrays ~profile decls root in
   let plan=match interpreted.plan with Some p -> p | None -> fail "PPM plan missing" in
   {plan;unit_gadgets=SS.elements !unit_names;interpreted;segments=List.rev !segments}
 

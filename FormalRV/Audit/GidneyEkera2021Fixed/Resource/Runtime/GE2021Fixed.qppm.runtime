@@ -1,0 +1,12 @@
+runtime GE2021Fixed.qppm
+layer qppm
+program FormalRV/Audit/GidneyEkera2021Fixed/GE2021Fixed.qppm
+inputs FormalRV/Audit/GidneyEkera2021Fixed/Resource/Inputs/GE2021Fixed.inputs
+services GE2021Fixed.qppm.services
+paper ge2021fixed
+source FormalRV/Audit/GidneyEkera2021Fixed/GE2021Fixed.prog
+timed gRunwayAdd
+timed relocAdder
+timed unaryQROMSegCoh
+timed ge2021Unlookup
+bound 11504525379025000 ns

@@ -55,7 +55,7 @@ decomposes the ratio.
 | Peak qubits (VM) | 400,371 | same |
 | Largest service use (VM) | 147,837 concurrent gates, 58 decoders, 1 factory at a time (the machine declares 1,160) | same |
 | Against the paper's 97 days | ×9,567 | [the runtime against the paper's](Resource/README.md#the-runtime-against-the-papers) |
-| Layer runtimes (longest paths of `.prog`, `.qppm`, `.qec`) | 21.81, 558.06 and 43,095.5 days, for the stages with an address zone per window; the installed one-zone stages are not planned yet | [Runtime guide](Resource/Runtime/README.md) |
+| Layer runtimes (longest paths of `.prog`, `.qppm`, `.qec`) | 21.81, 558.06 and 43,922.0 days, for the stages with an address zone per window; the installed one-zone stages are not planned yet | [Runtime guide](Resource/Runtime/README.md) |
 | Machine-parameter sensitivity | 93 settings, one input at a time: 76 validated by the VM, 16 refused by the compiler, 1 refused by the VM (the compiler bug F84, fixed in `b18dd39a`) | [the study](Resource/Reports/Sensitivity_2026_10_22/README.md) |
 
 The paper also leaves timing, space and error-budget premises unconstructed or uncharged; [the gap
