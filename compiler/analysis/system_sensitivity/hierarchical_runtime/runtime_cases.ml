@@ -103,6 +103,20 @@ let () =
   check "another call's run is its own: 10"
     (path lp (seq [Layer_walk.Plan_shared (2,charge w);Layer_walk.Plan_shared (3,charge r)])=10);
 
+  (* Past the shared memo's budget the tables of the deepest calls go first: a
+     call repeated around many distinct inner calls whose entries fill the memo
+     is still found again (the textbook program's 4,096 multiplications, each
+     around 10^4 inner calls). Restarting every table dropped the repeated
+     call's entry each time it was added, and every call was walked anew. *)
+  let lp=Longest_path.create `Generate in
+  let inner=List.init 60 (fun k -> Layer_walk.Plan_shared (k+1,charge (unit lp [ev "g" [|0;1|]] [5]))) in
+  let outer=Layer_walk.Plan_shared (1000,seq inner) in
+  Unix.putenv "FORMALRV_HRS_SHARED_MEMO_INTS" "242";
+  let t=path lp (seq (List.init 8 (fun _ -> outer))) in
+  Unix.putenv "FORMALRV_HRS_SHARED_MEMO_INTS" "100000000";
+  check (Printf.sprintf "a repeated call survives a full shared memo (%d, %d shared hits)" t lp.Longest_path.shared_hits)
+    (t=2400 && lp.Longest_path.shared_hits>0);
+
   (* The frame record of a wire moves with the wire. *)
   let lp=Longest_path.create `Generate in
   let wire_frame r = Longest_path.Wire_frame r in

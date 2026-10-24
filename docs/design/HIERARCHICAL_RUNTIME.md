@@ -295,7 +295,12 @@ names the unit:
   without these keys (PPM n = 64, 128, 256; QEC n = 64, 128). The planner's walk no longer caches the
   fresh charge node each unit call returns (a table per call), and a node keeps at most 2^18 cached
   results; with `OCAMLRUNPARAM=o=40` and `FORMALRV_HRS_PLAN_CACHE=0` the textbook PPM row at
-  n = 256 takes 0.89 GB (1.94 GB before), about 1.1 KB per rotation pair. Footprints are measured as macOS reports them (`top`
+  n = 256 takes 0.89 GB (1.94 GB before), about 1.1 KB per rotation pair. Past the shared-call
+  memo's budget the tables of the deepest calls are dropped first: restarting every table dropped
+  the entry of the call just completed, so at RSA-2048 (each multiplication around 10^4 distinct
+  inner calls keyed by 6·10^4 entries) none of the 4,096 multiplications was found again, and the
+  PPM walk applied 14 million units in 95 minutes before it was stopped. At n = 256 with the budget
+  set to 300,000 the old rule applies 3,030,018 units and the new one 140,672, with the same row. Footprints are measured as macOS reports them (`top`
   `mem`, `/usr/bin/time -l` "peak memory footprint"): the resident size leaves out compressed
   pages, and a 37 GB walk showed 3 to 4.5 GB.
 - Fixed on 2026-10-21: the QEC planner now keys a `ppmrot` by its axis, T count and rounds (a
