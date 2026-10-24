@@ -15,7 +15,7 @@ compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs b
 compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe --hrs pin <this folder>/<stage>.runtime . FormalRV/Audit/CainXu2026/Resource/Reports/HierarchicalRuntime/<stage>.json <certificate>
 ```
 
-`both` plans the stage once, generates the earliest-start certificate, then checks the stored certificate over the same plan with a fresh checker, and writes one report. `pin` writes the checked runtime as the stage's bound and settles the report; `--hrs settle` compares a bound written by hand. `--hrs generate` and `--hrs check` run the two halves separately (a check reuses the plan cached beside the certificate). `--hrs busy <certificate>.plan` gives each program wire's busy time, which explains what a row waits for. The installed `.prog` report was made at `a4861fa9` (a binary built in a worktree of that commit), the `.qppm` and `.qec` reports at `115b6650` (a clean archive), after the open Toffoli windows. A report names its program by the md5 of the program text without carriage returns (`program_md5`), so it checks from a clone with any line endings.
+`both` plans the stage once, generates the earliest-start certificate, then checks the stored certificate over the same plan with a fresh checker, and writes one report. `pin` writes the checked runtime as the stage's bound and settles the report; `--hrs settle` compares a bound written by hand. `--hrs generate` and `--hrs check` run the two halves separately (a check reuses the plan cached beside the certificate). `--hrs busy <certificate>.plan` gives each program wire's busy time, which explains what a row waits for. The installed `.prog` report was made at `a4861fa9` (a binary built in a worktree of that commit), the `.qppm` report at `115b6650` (a clean archive), after the open Toffoli windows. The `.qec` report was recomputed at `41a8629b1` after the QEC planner fix of 2026-10-23 (`b74939be5`: the data base `rv_database` is keyed by its value, not bound to the relocation base; 3,357 cpu-s, a peak footprint of 9.3 GB with `OCAMLRUNPARAM=o=40`, the spec unchanged): 3,794,858,754,316,000,000 ns, 1.9% longer than the 3,723,451,244,693,000,000 ns before, with the same 289,132 unit instances, 2,092,850,655 unit applications and coverage. A report names its program by the md5 of the program text without carriage returns (`program_md5`), so it checks from a clone with any line endings.
 
 The stages are the installed per-window programs at `Resource/System/Full/CainXu2026.paper_point.inputs`.
 
@@ -23,7 +23,7 @@ The stages are the installed per-window programs at `Resource/System/Full/CainXu
 |---|---:|---:|---|
 | `.prog` | 1,884,588,680,000,000 | 21.812 | `CainXu2026.prog.json` (11,078,678,128 Toffolis) |
 | `.qppm` | 48,216,454,368,333,334 | 558.06 | `CainXu2026.qppm.json` (checked: 144,649,363,105,000,000/3 ns; the bound is its ceiling, settled) |
-| `.qec` | 3,723,451,244,693,000,000 | 43,095.5 | `CainXu2026.qec.json` |
+| `.qec` | 3,794,858,754,316,000,000 | 43,922.0 | `CainXu2026.qec.json` (recomputed after the QEC planner fix; 43,095.5 before) |
 | System `D_sys` | not established | | `CainXu2026.system.json`: no System lowering of the paper's parallel backend |
 
 Units are composed by per-record marks (commit `2da6c34c`): a unit waits only for the earlier accesses of the records it touches. Under the earlier rule, which ordered every unit's first record write after every earlier record access, the PPM and QEC bounds were 28,343,811,539,774,000,000 ns (328,053 days) and 3,806,817,865,258,000,000 ns (44,060 days).
@@ -32,7 +32,7 @@ Units are composed by per-record marks (commit `2da6c34c`): a unit waits only fo
 
 - **Program, 21.81 days.** 11,078,678,128 Toffolis at 40 ms take 5,129 days of Toffoli time; the dependencies allow 235 of them in flight on average. The paper's 97 days include repetitions, so no ratio to it is formed.
 - **PPM, ×25.6.** Table-controlled writes and fanouts, free in the program, become joint measurements. Each of a lookup's 1,024 table-write rows measures every target bit against the row's flag, and the rows share the target register. These are the program's own dependencies: on the stage before `S-CCX-OPEN`, with every wait between units on a classical record removed (a diagnostic run, not a bound), the PPM program's longest path was 554.33 days, 2.2% below its bound of 566.68 days. The planner walks each row as a unit, and the rows of every window's lookup as one shared call. A row's outcomes are named as two runs of consecutive indices, each taken as one record, which keeps the plan at 6 GB.
-- **QEC, ×77.2.** The lowering keeps the program's logical qubits in 44 LP24 data blocks, and a block takes part in one surgery at a time. `--hrs busy` sums each block's busy time through the whole program: 34,085 days in all, 0.79 times the longest path. So on average fewer than one block is busy at any moment of the critical path, where the program layer keeps 235 Toffolis in flight. The busiest block alone works 8,879 days. Even all the blocks' work end to end would fill only 79% of the path, so at least a fifth of it is work on no data block (decoding, magic-state production, operations on logical ancillas). The same diagnostic gives 312 busy blocks on average for GE2021's 9,492 and 5.8 for Gidney2025's 607.
+- **QEC, ×78.7.** The lowering keeps the program's logical qubits in 44 LP24 data blocks, and a block takes part in one surgery at a time. `--hrs busy` sums each block's busy time through the whole program: 34,013 days in all, 0.77 times the longest path. So on average fewer than one block is busy at any moment of the critical path, where the program layer keeps 235 Toffolis in flight. The busiest block alone works 8,258 days. Even all the blocks' work end to end would fill only 77% of the path, so at least a fifth of it is work on no data block (decoding, magic-state production, operations on logical ancillas). The same diagnostic gives 312 busy blocks on average for GE2021's 9,492 and 3.9 for Gidney2025's 371.
 - **System.** No System lowering of the paper's parallel backend exists. The serial LP24 listing of the current compiler, 2,541 years per attempt ([`../System/README.md`](../System/README.md)), follows the same account as the rows above:
   - one Toffoli step takes 3.4976 s on that construction, 87.4 times the 40 ms the program row assumes;
   - the listing performs one step at a time, where the program's dependencies allow 235 on average;
@@ -72,7 +72,7 @@ assumption of the row above, so each gap names its cause. The table is `export_h
 | + the `.qppm`'s logical measurements and states | 1,455 | 10^-632 | 1.03·10^632 | ×10^632 |  |
 | + idle over the full program's longest path | 1,456 | 10^-632 | 2.19·10^632 | ×2.13 | 1.31·10^631 yr |
 | + idle over the PPM program's longest path | 3,557 | 10^-1,545 | 5.64·10^1,544 | ×10^912 | 8.62·10^1,544 yr |
-| + idle over the QEC program's longest path | 2,945 | 10^-1,279 | 6.96·10^1,278 | ×10^-266 | 8.21·10^1,280 yr |
+| + idle over the QEC program's longest path | 2,973 | 10^-1,291 | 1.77·10^1,291 | ×10^-254 | 2.13·10^1,293 yr |
 | + idle over the System deadline (VM) | | n.e. | n.e. | | |
 
 - **The paper states no success estimate** for its 97-day point, so there is nothing to reproduce;
@@ -85,5 +85,5 @@ assumption of the row above, so each gap names its cause. The table is `export_h
   62.1 million more `|T>` states (Λ +124, ×10⁵⁴): an error of our compilation that this row exposed.
 - **Idle, each layer.** The program's 40 LP24 blocks at 10⁻¹¹ per 1-ms round: 0.75 over the full
   program's 21.81 days (×2.1); over the PPM program's 558.1 days 19.3, and its fresh qubits 2,082 (each
-  one logical qubit, at the block rate over a block's 1,480); over the QEC program's 43,096 days, 1,489.
+  one logical qubit, at the block rate over a block's 1,480); over the QEC program's 43,922 days, 1,518.
   No System lowering of the paper's parallel backend exists.
