@@ -1,0 +1,86 @@
+# Gidney2025Fixed: machine and parameter inputs
+
+[Back to the study](../../README.md)
+
+The `s = 1` point compiles Gidney2025's logical stage, lowered at `d = 27` with the layout below, on
+`Gidney2025Fixed.machine` at `Gidney2025Fixed.inputs`. Neither file is tuned to the compiled
+schedule. The machine is the per-tile rule of Gidney2025's paper machine at the larger distance, on
+a board large enough for the `s = 1` registers. The point is Gidney2025's parameter list at the
+Ekerå–Håstad tradeoff `s = 1`, with every derived field computed from the program's `requires`.
+
+| File | What it is | Made by |
+|---|---|---|
+| `Gidney2025Fixed.inputs` | the VM's execution inputs: the residue system (`P`, `Pmod`, `Pm1`), the record bases, the instance (`modN`, `baseH`, `ehLogD`), the table bounds and the synthesis tables | `compiler/analysis/residue_instance` (`gen_residue_instance`, OCaml), from Gidney2025's instance file `../../../Gidney2025/Resource/Inputs/Instance/rsa2048.inputs` |
+| `Gidney2025Fixed.machine` | the machine | the rule below |
+| `gidney2025fixed.layout` | the code families: cold 2D-yoked storage for the exponent, hot surface code for the rest | written for this point |
+| `spec.args` | the `--specialize` scalars `prepare_qec` lowers the logical stage at | the point below |
+| `yoked13_ws.qec/` | the cold code `YokedSurface2D_d13_w16_ws`, `[[48841, 194, 52]]` | `scripts/generators/make_yoked_code.py 13 16 --workspace` |
+
+## The parameter point
+
+Gidney 2025 runs the Ekerå–Håstad algorithm at `s = 8` and needs nine useful samples. At `s = 1` one
+run recovers the logarithm (GidneyEkera2021's single-shot event, proved for this program in
+`../../Semantic/Validation/PointSuccess.lean`). The exponent registers grow accordingly:
+
+| Field | Gidney2025 paper point | Gidney2025Fixed | Rule |
+|---|---|---|---|
+| `mx`, `my`, `m` | 1152, 128, 1280 | 2028, 1005, 3033 | `mx − my = 1023` (the Ekerå–Håstad `m`), `my = ℓ = 1005`; `6 ∣ mx`, so no loop-1 window straddles the two registers |
+| `w1`, `W1` | 6, 214 | 6, 506 | `W1 = ⌈m / w1⌉` |
+| `D`, `cl`, `ell` | 32, 21, 21 | 33, 21, 21 | `m < 2^(D − cl)`; primes below `2^21` |
+| `f`, `maskBits`, `gradBits` | 33, 28, 32 | 35, 30, 32 | the masked-state distance `√(2·accDelta / 2^maskBits)` and the mask share `2^maskBits / (N >> 2013)` fit the `0.887` margin |
+| `w3, W3a, W3b`, `w4, W4` | 3, 7, 7, 5, 5 | the same | unchanged |
+| register bases | `dlogBase = 1280` … `top = 1695`: 415 hot logical qubits | `dlogBase = 3033` … `top = 3457`: 424 hot logical qubits | the program's layout clauses |
+| `P` | 21,696 | 50,057 | the residue system below |
+| `primeStride`, table offsets | 32,768; `offL3c = 13,696` | 65,536; `offL3c = 32,384` (`W1·2^w1`), `offL3b`, `offL3a`, `offL4` | each prime's loop-1, loop-3 and loop-4 tables in one stride |
+| `cb`, `recBase`, `recTop`, `trunc`, `shT` | …; `N >> 2015`; 2015 | 4,248,703,781; 4,248,804,232; 4,250,656,341; `N >> 2013`; 2013 | the record layout the `requires` states |
+
+**The residue system.** Fifty thousand and fifty-seven primes in `(2^20, 2^21]`, each with a Lucas
+certificate for its group generator, chosen largest first among the 71,107 that pass the checks,
+leaving out the 1,500 that divide a window product, until `∏ p ≥ N^506` with 24 bits to spare.
+A search over double swaps then makes the modular deviation `2^35·|∏ p bmod N| < N`, the
+`requires` conjunct that bounds the accumulator's deviation (`accDelta = 388,799`). The OCaml tool
+is deterministic; its test (`residue_instance_cases`) reproduces the installed instance. Its
+companion `emit_residue_lean` writes the Lean witness `FormalRV/Shor/Witness/RSA2048ResidueS1`
+(certificates, distinctness, the window products' coprimality, the discrete logarithms), which
+`../../Semantic/Validation/PointRequires.lean` uses to prove the parsed `requires` at this point.
+
+**Same instance as the Lean point.** `modN`, `baseH`, `ehLogD`, `trunc` and the 50,057 primes of
+`Gidney2025Fixed.inputs` are the values of `Semantic/Validation/PointTables.lean`'s `params`
+(`modN = p·q` of `FormalRV/Shor/Witness/RSA2048`, 2,048 bits; checked 2026-10-23).
+
+## The machine
+
+Gidney2025's paper machine is a rule per surface-code tile (`../../../Gidney2025/Resource/Inputs/Paper/README.md`).
+`Gidney2025Fixed.machine` is that rule at `d = 27` on a 3.6 M-qubit board:
+
+| Field | Value | Rule |
+|---|---|---|
+| `qubits` | 3,600,000 | ours: the board (2,295 tiles of `2(d+1)² = 1,568` qubits) |
+| `max_parallel_gates` | 1,670,760 | `d² − 1 = 728` per tile |
+| `classical_data_bandwidth` | 3,341,520 bits/µs | `2(d² − 1)` per tile |
+| `ancilla_bandwidth` | 6,683,040 qubits/µs | `4(d² − 1)` per tile |
+| `decoders` | 3,374 | one streaming decoder per patch: 126 compute + 144 hot storage + one per cold logical qubit (16 × 194) |
+| `decoder_bandwidth`, latency model | 728 bits/µs; `10000 + 1000·n/728` ns | one patch's syndrome per round; the paper's 10 µs reaction plus the transfer |
+| `factories` | 12 | ours: twice the paper's six |
+| `qubit_routing_bandwidth` | 1,000,000 qubits/µs | ours |
+| primitives, route latency, frame update, magic-state latency | 25/50/550/250 ns, 100 ns, 40 ns, 150 µs | the paper machine's |
+| factory contracts | the paper machine's at `d = 27` tile sizes | |
+| maintenance | 16 yoked blocks, outer period 241,460,700 ns (5,252 inner rounds of 45,975 ns); 424 hot blocks | the program's blocks |
+
+**What the listing uses** (the VM's service reservations, strict mode): 12 of 12 factories, 2,621 of
+3,374 decoders, 3,192,318 of 3,341,520 bits/µs, 396,450 of 1,000,000 qubits/µs of routing, 549,411 of
+1,670,760 gates, and at most 2,287,136 qubits. The routing it reserves is also within the 439,040
+qubits/µs the paper machine's routing rule (90 routing patches per 739 tiles) gives this board. The
+listing is compiled with `classical-headroom=300000`: the scheduler plans 300,000 bits/µs below the
+machine's classical bandwidth, because the root precheck finds the program's classical demand above
+it otherwise.
+
+## The layout
+
+    Cold YokedSurface2D_d13_w16_ws d=52 wires=[0, expBase + m) stream-to=Hot2[accBase - 6, accBase)
+    Hot2 surface d=27 wires=[expBase + m, top)
+
+The exponent (3,033 logical qubits) is stored in 16 blocks of the 2D-yoked surface code with inner
+distance 13, `[[48841, 194, 52]]`, as Gidney 2025 stores it in `[[34969, 194, 44]]` blocks at inner
+distance 11. Every exponent read streams the qubit into the six hot wires below `accBase`
+(`--opt stream-z`).

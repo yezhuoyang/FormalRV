@@ -1,0 +1,3 @@
+spec gidneyMeasInteriorRev:
+  resource { qubits: 10200 total, runtime: 405827 ns, service_window: 0 .. 405827 ns, gates: 4224 total, factories: 0 total, decoders: 41 total, classical_data_bandwidth: 29397 bits/us, qubit_routing_bandwidth: 3090 qubits/us, ancilla_bandwidth: 17476 qubits/us }
+

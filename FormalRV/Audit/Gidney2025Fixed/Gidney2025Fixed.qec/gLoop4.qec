@@ -1,0 +1,5 @@
+gadget gLoop4[LogicData: 440, c: 1040490360, ancilla: 1041585135](trunc, tOff, qecParam26, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d13_w16_ws[16] Cold, Surface[90 + P*5017880 + 20895579] LogicalAncilla, Surface[424] Hot2):
+  requires 2 ≤ 5 ∧ 1 ≤ 35 ∧ ell + 1 ≤ 25 ∧ trunc ≤ 34359738368 ∧ tOff = i*primeStride + offL4 ∧ modN/2^shT ≤ trunc ∧ 3249 ≤ 3249 ∧ 3249 + 3*(ell + 2) ≤ 3387 ∧ 3392 ≤ 3393 ∧ 3425 ≤ dim ∧ qecParam26 + 1180 ≤ recTop ∧ 3425 ≤ top ∧ top ≤ qecParam26 ∧ recTop ≤ dim ∧ 3324 ≤ 3387
+  for 0 <= qecSpecial80 < 5:
+    gLoop4Step(trunc, qecSpecial80, qecSpecial80*32*2 + tOff, qecParam26 + qecSpecial80*236, 0, qecSpecial80*208317027, qecSpecial80*4758, qecSpecial80*208098072, qecSpecial80*407359, Cold, LogicalAncilla, Hot2)
+

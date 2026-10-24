@@ -55,16 +55,13 @@ macro "evp" : tactic => `(tactic| (simp (disch := first | omega | decide) only [
     eP16, eT, eB1, eB2, Nat.reduceAdd, Nat.reduceMul, Nat.reduceSub, Nat.reduceDiv,
     Nat.reducePow, Nat.reduceEqDiff, reduceIte] <;> omega))
 
-/-- the paper-point contexts carry the paper-point tables -/
-structure Good (c : Ctx) : Prop where
-  tanf : ∀ j, c.lookupArr "Tanf" j = ((tanfR j : Nat) : ℂ)
-  tbar : ∀ j, c.lookupArr "Tbar" j = ((tbarR j : Nat) : ℂ)
-  tab : TR.At c
+/-- the paper-point contexts carry the paper-point tables (`PointContext.GoodAt` at this point) -/
+abbrev Good (c : Ctx) : Prop := PointContext.GoodAt tanfR tbarR TR c
 
-theorem good0 : Good pctx := ⟨pa_Tanf, pa_Tbar, tables_at⟩
+theorem good0 : Good pctx := PointContext.goodAt_pointCtx params tanfR tbarR TR 1695
 
 theorem Good.wv {c : Ctx} (h : Good c) (s : String) (x : ℂ) : Good (c.withVar s x) :=
-  ⟨h.tanf, h.tbar, h.tab⟩
+  PointContext.GoodAt.wv h s x
 
 theorem fuelL1 : anfFuel 6 32 (2 ^ 6) + 2 ≤ 44000 := by unfold anfFuel; norm_num
 theorem fuelL3 : anfFuel 6 22 (2 ^ 6) + 2 ≤ 44000 := by unfold anfFuel; norm_num
@@ -125,7 +122,7 @@ theorem lookup3a_K (F : Nat) (c : Ctx) (hc : Good c) (W I J K A : SExpr) (i j k 
   rw [show F + 43996 + 4 = F + 44000 by omega] at h
   exact h
 
-/-- `lookup3aInvVal` over `gDefs` (as `WitnessTablesAt.lookup3aInv_gval`, at the paper tables). -/
+/-- `lookup3aInvVal` over `gDefs` at the paper tables (`PointContext.lookup3aInv_gval`). -/
 theorem lookup3aInv_gval (F : Nat) (c : Ctx) (hc : Good c) (W I J K A : SExpr) (w i j k a : Nat)
     (hp : 1 < TR.pr i)
     (hw : SExpr.evalF gDefs (F + 5) c W = (w : ℂ))
@@ -136,43 +133,8 @@ theorem lookup3aInv_gval (F : Nat) (c : Ctx) (hc : Good c) (W I J K A : SExpr) (
     SExpr.evalF gDefs (F + 6) c (.app "lookup3aInvVal" [W, I, J, K, A]) =
       (((a % 2 ^ w * 2 ^ (k * w)) % TR.pr i *
         (((TR.gr i) ^ (TR.pr i - 2) % TR.pr i) ^ ((a / 2 ^ w) * 2 ^ (j * w)) % TR.pr i)) %
-          TR.pr i : Nat) := by
-  rw [evalF_app_any gDefs (F + 5) c "lookup3aInvVal" "lookup3aInvVal" [W, I, J, K, A] _
-    g_inv_lookup]
-  simp only [List.map_cons, List.map_nil, hw, hi, hj, hk, ha]
-  let cc : Ctx := { c with vars := [("wW", (w : ℂ)), ("i", (i : ℂ)),
-    ("j", (j : ℂ)), ("k", (k : ℂ)), ("addr", (a : ℂ))] ++ c.vars }
-  change SExpr.evalF gDefs (F + 5) cc _ = _
-  have vi (f : Nat) : SExpr.evalF gDefs f cc (.var "i") = (i : ℂ) := by
-    simp [cc, evalF_var_any, Ctx.lookupVar]
-  have vw (f : Nat) : SExpr.evalF gDefs f cc (.var "wW") = (w : ℂ) := by
-    simp [cc, evalF_var_any, Ctx.lookupVar]
-  have va (f : Nat) : SExpr.evalF gDefs f cc (.var "addr") = (a : ℂ) := by
-    simp [cc, evalF_var_any, Ctx.lookupVar]
-  have vj (f : Nat) : SExpr.evalF gDefs f cc (.var "j") = (j : ℂ) := by
-    simp [cc, evalF_var_any, Ctx.lookupVar]
-  have vk (f : Nat) : SExpr.evalF gDefs f cc (.var "k") = (k : ℂ) := by
-    simp [cc, evalF_var_any, Ctx.lookupVar]
-  have vp (f : Nat) : SExpr.evalF gDefs (f + 2) cc (.app "pAt" [.var "i"]) =
-      ((TR.pr i : Nat) : ℂ) := pAt_app_value f cc (.var "i") i (vi _) TR.pr hc.tab.1
-  have vg (f : Nat) : SExpr.evalF gDefs (f + 2) cc (.app "gpAt" [.var "i"]) =
-      ((TR.gr i : Nat) : ℂ) := gpAt_app_value f cc (.var "i") i (vi _) TR.gr hc.tab.2.1
-  have vtw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.var "wW") 2 w
-    (valN_lit _ _ _ _) (vw f)
-  have vkw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "k") (.var "wW"))
-    2 (k * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vk f) (vw f))
-  have vjw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "j") (.var "wW"))
-    2 (j * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vj f) (vw f))
-  have vinv := modInv_app_value (F + 2) cc _ _ (TR.gr i) (TR.pr i) (vg (F + 1)) (vp (F + 1)) hp
-  have vsh : SExpr.evalF gDefs (F + 4) cc (.shr (.var "addr") (.var "wW")) =
-      ((a / 2 ^ w : Nat) : ℂ) :=
-    valN_shr gDefs (F + 4) cc _ _ _ _ (va _) (vw _)
-  have vpow := powMod_app_value (F + 4) cc _ _ _ ((TR.gr i) ^ (TR.pr i - 2) % TR.pr i)
-    ((a / 2 ^ w) * 2 ^ (j * w)) (TR.pr i) vinv
-    (valN_mul _ _ _ _ _ _ _ vsh (vjw _)) (vp (F + 2)) hp
-  exact valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (va _) (vtw _) (Nat.two_pow_pos _))
-      (vkw _)) (vp (F + 3)) (by omega)) vpow) (vp (F + 3)) (by omega)
+          TR.pr i : Nat) :=
+  PointContext.lookup3aInv_gval TR F c hc.tab W I J K A w i j k a hp hw hi hj hk ha
 
 theorem lookup3aInv_K (F : Nat) (c : Ctx) (hc : Good c) (W I J K A : SExpr) (i j k a : Nat)
     (hp : 1 < TR.pr i)
@@ -284,7 +246,7 @@ theorem cL3a_holds (F i : Nat) (hi : i < 21696) :
       (lookup3a_K F _ hc _ _ _ _ _ i (u + 2) k a (pr_one_lt hi) (fun f => by evp)
         (fun f => by evp) (fun f => by evp) (fun f => by evp) (fun f => by evp))
       (pr_pos hi) (pr_le22 hi) (v3a_lt hi _ _ _).le
-  · unfold f3a
+  · unfold f3a PointContext.f3a
     rw [show ((u + 2) * 7 + k) / 7 = u + 2 by omega, show ((u + 2) * 7 + k) % 7 = k by omega,
       Nat.mod_mod]
 

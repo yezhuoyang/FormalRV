@@ -1,0 +1,81 @@
+# Gidney2025Fixed: Gidney 2025's program, verified at 41 days instead of 4.08 years
+
+**The audit of Gidney 2025 verifies 4.08 years for one factorization. The same program text, at the
+Ekerå–Håstad tradeoff `s = 1` and larger code distances, is verified at ≤ 40.92 days.** The
+[Gidney2025 audit](../Gidney2025/README.md) bounds the expected time to collect the nine useful
+pairs the paper's post-processing needs at 4.08 years, against the paper's 4.96 days. The gap is
+×300: ×7.83 because the audit proves only that a run yields a useful pair with probability `1/8`
+(the paper takes 0.91), ×13.95 because a verified run takes 7.02 days (the paper estimates
+12.07 hours), and ×2.75 from the idle errors of that longer run (`Λ = 1.08`).
+Gidney2025Fixed runs the same program through the same compiler, VM and proofs, and changes only
+what Gidney 2025 leaves free: the tradeoff `s`, the code distances and the machine.
+
+[Resource findings](Resource/README.md) · [Inputs](Resource/Inputs/README.md) · [Semantic proofs](Semantic/README.md) · [All audits](../README.md)
+
+## The result
+
+| | Gidney2025 audit of record | Gidney2025Fixed |
+|---|---|---|
+| Program | `Gidney2025.prog` | `Gidney2025Fixed.prog` = `code surface d=27` + a `use` of `Gidney2025.prog`; the parsed source and logical stage are Gidney2025's (Lean, by `rfl`) |
+| Ekerå–Håstad tradeoff | `s = 8`: `mx = 1152`, `my = 128`; nine useful samples | `s = 1`: `mx = 2028`, `my = 1005`; one run recovers |
+| Event a run is judged by (Lean) | one useful pair, `≥ 1/8` | **the recovery itself** (GidneyEkera2021's event), `≥ 0.887` before logical faults |
+| Residue system | 21,696 primes, `∏ p ≥ N^214` | 50,057 primes, `∏ p ≥ N^506`, `2^35·|∏ p bmod N| < N` (certified in Lean) |
+| Hot / cold code | surface `d = 25` / 2D-yoked, inner `d = 11` | surface `d = 27` / 2D-yoked, inner `d = 13` |
+| Machine | 1.05 M qubits | 3.6 M qubits (the paper's per-tile rule on a larger board), peak 2.29 M used |
+| **Time per run** (VM, strict `--require-specs`) | 7.02 d | **31.98 d** (2,763,438,715,109,065 ns) |
+| Logical-fault budget `Λ` of a run | 1.08 | **≤ 0.1263** |
+| **Success per run** (Lean) | ≥ 0.0424 for one useful pair | **≥ 0.7817 for a recovery** |
+| Expected runs | ≤ 9 × 23.6 for nine pairs | **≤ 1.2793** |
+| **Expected time to factor** | 4.08 years | **≤ 40.92 days** |
+
+Both columns use the same evidence: a strict VM verdict for the time of a run, and a Lean theorem
+for the success of a run under independent stochastic logical faults at stated rates, charging
+every logical qubit for every round of the run. Gidney2025Fixed's rates are Gidney 2025's own,
+extrapolated to the larger distances more conservatively than the paper's own fits
+([`StochasticSuccess`](Semantic/Compilation/StochasticSuccess.lean)).
+
+## How the gap closes
+
+1. **Distance alone does not reach a week.** At the paper's `s = 8`, a run of the same program at
+   `d = 27` with inner yoked distance 13 takes 7.506 days (step 1, VM-validated). The idle error falls
+   tenfold, `Λ ≈ 0.03`, but a run still yields a useful pair with probability about `1/8`. Nine
+   pairs then take about 74 runs, roughly 1.5 years. Even the program row's 3.74 hours per run with
+   no logical error gives 11.6 days for nine pairs.
+2. **`s = 1` replaces nine samples by one recovery.** The paper's Assumption 2 is per shot:
+   "masking … multiplies the expected number of shots by `1/(1 − S)`". So Lean can judge a run by
+   recovery itself: the Ekerå–Håstad tail bound gives `1 − ehTail ≥ 0.9965`
+   ([`Shor/EkeraHastad/Normalization`](../../Shor/EkeraHastad/Normalization.lean)), and the
+   masked program's mass is then `≥ 0.887`
+   ([`PointSuccess`](Semantic/Validation/PointSuccess.lean)). The price is work: 506 windows
+   instead of 214, and 2.3 times as many primes.
+3. **Distance and machine for the longer run.** A run is now 32 days, so the idle error must fall:
+   `d = 27` hot and inner `d = 13` cold give `Λ ≤ 0.1263` over the whole run, and a recovery
+   probability of at least `0.7817` per run.
+
+## What still limits the time: the serial prime loop
+
+One prime takes 55.2 s on the verified schedule (loop 1, the windowed discrete-log lookups, 41.8 s
+of it). The prime loop is serial because the discrete-log register carries each prime's value into
+the next. A week needs the primes processed in parallel lanes: about 12 to 16 lanes, each with its
+own registers, give roughly 3 to 4 days per run. That is a program change with its own proofs, and
+it needs two scheduling options the staged compiler does not have yet. It is not part of this
+result.
+
+## What is verified, and what is assumed
+
+| Claim | Evidence |
+|---|---|
+| `Gidney2025Fixed.prog`'s gadgets and program, and `Gidney2025Fixed.qppm` with its printed row and noise block, are Gidney2025's | [`ArtifactIsG25`](Semantic/Compilation/ArtifactIsG25.lean) (`rfl` on the parsed files) |
+| `Gidney2025Fixed.qppm` is the verified pass chain's compilation of `Gidney2025Fixed.prog` | Gidney2025's, transported (`artifact_is_the_compilation`) |
+| Gidney2025's parsed `requires` holds at the exact numbers the VM reads, with 50,057 certified primes | [`PointRequires`](Semantic/Validation/PointRequires.lean), the witness `FormalRV/Shor/Witness/RSA2048ResidueS1` |
+| Under the paper's Assumption 2 for the recoverable event, a run recovers with probability ≥ `exp(−Λ)·(0.887 − 2·10⁻⁹·32)`; with the System row's locations at the rates stated, `Λ ≤ 0.1263` and the probability is ≥ 0.7817 | [`PointSuccess`](Semantic/Validation/PointSuccess.lean) (`point_success_fault`), [`StochasticSuccess`](Semantic/Compilation/StochasticSuccess.lean) (`success_at_point`) |
+| The listing meets every printed contract and the machine's capacities, in 31.98 days, on at most 2.29 M qubits | VM, default mode, `--require-specs` (2026-10-23, `RESOURCE_VALIDATED`): [`Resource/Reports/PointOfRecord`](Resource/Reports/PointOfRecord) |
+
+**Stated inputs and assumptions.** As in the Gidney2025 audit, the paper's Assumption 2 is a
+hypothesis, here for the recoverable event. The fault budget's location counts are inputs to the
+Lean budget, not derived in Lean: the `.qppm`'s printed `N_L` and `N_T` at the point
+(`export_hierarchy --state-counts`), and the idle block-rounds from the VM's runtime and the
+program's 424 hot and 16 cold blocks. The layers below the `.qppm` are assumed to realise the
+rates and supply only the time of a run. The machine is ours: the paper's per-tile rule on a
+3.6 M-qubit board, with 12 factories and 1 M qubits/µs of routing
+([Inputs](Resource/Inputs/README.md)).

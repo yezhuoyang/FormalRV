@@ -1,0 +1,5 @@
+gadget gLoop2[LogicData: 440, c: 880274304, ancilla: 881402244](modulus, qecParam11, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d13_w16_ws[16] Cold, Surface[90 + P*5017880 + 20895579] LogicalAncilla, Surface[424] Hot2):
+  requires 2 ≤ 21 ∧ 21 ≤ 33 ∧ 0 < modulus ∧ modulus < 2097152 ∧ qecParam11 + 624 ≤ dim ∧ 3138 ≤ qecParam11
+  for 0 <= qecSpecial76 < 12:
+    gLoop2Step(33 - (qecSpecial76 + 1), modulus, qecParam11 + qecSpecial76*(66 - (qecSpecial76 + 2)), 0, qecSpecial76*73450187, qecSpecial76*1894, qecSpecial76*73356192, qecSpecial76*167238, Cold, LogicalAncilla, Hot2)
+

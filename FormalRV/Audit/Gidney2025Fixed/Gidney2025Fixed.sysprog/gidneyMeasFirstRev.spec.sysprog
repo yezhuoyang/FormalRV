@@ -1,0 +1,3 @@
+spec gidneyMeasFirstRev:
+  resource { qubits: 8014 total, runtime: 279006 ns, service_window: 0 .. 279006 ns, gates: 3520 total, factories: 0 total, decoders: 31 total, classical_data_bandwidth: 26367 bits/us, qubit_routing_bandwidth: 3090 qubits/us, ancilla_bandwidth: 14560 qubits/us }
+

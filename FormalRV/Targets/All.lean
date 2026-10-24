@@ -10,6 +10,7 @@ import FormalRV.Targets.Pinnacle
 import FormalRV.Targets.Zhou2025
 import FormalRV.Targets.Jacinto2026
 import FormalRV.Targets.GidneyEkera2021Fixed
+import FormalRV.Targets.Gidney2025Fixed
 
 /-!
 # Build target `FormalRV.Targets.All`

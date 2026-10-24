@@ -1,4 +1,5 @@
 import FormalRV.Shor.Witness.RSA2048Residue.Primes
+import FormalRV.Shor.Witness.ResidueSystem
 
 /-! # RSA-2048 residue system: the 21696 primes are pairwise distinct
 
@@ -14,45 +15,6 @@ set_option maxHeartbeats 0
 set_option maxRecDepth 200000
 
 namespace FormalRV.Shor.Witness.RSA2048Residue
-
-/-- Every entry exceeds `lo` and the list is strictly increasing. -/
-def incAbove : ℕ → List ℕ → Bool
-  | _, [] => true
-  | lo, a :: l => decide (lo < a) && incAbove a l
-
-theorem incAbove_spec : ∀ (l : List ℕ) (lo : ℕ), incAbove lo l = true →
-    (∀ a ∈ l, lo < a) ∧ l.Pairwise (· < ·)
-  | [], _, _ => ⟨by simp, List.Pairwise.nil⟩
-  | a :: l, lo, h => by
-    simp only [incAbove, Bool.and_eq_true, decide_eq_true_eq] at h
-    obtain ⟨h1, h2⟩ := incAbove_spec l a h.2
-    refine ⟨fun b hb => ?_, List.Pairwise.cons h1 h2⟩
-    rcases List.mem_cons.mp hb with rfl | hb
-    · exact h.1
-    · exact h.1.trans (h1 b hb)
-
-/-- A strictly increasing list with every entry in `(lo, hi]`. -/
-def Seg (lo : ℕ) (l : List ℕ) (hi : ℕ) : Prop :=
-  lo ≤ hi ∧ (∀ a ∈ l, lo < a ∧ a ≤ hi) ∧ l.Pairwise (· < ·)
-
-/-- The Boolean check of `Seg`. -/
-def segB (lo : ℕ) (l : List ℕ) (hi : ℕ) : Bool :=
-  decide (lo ≤ hi) && incAbove lo l && l.all (fun a => decide (a ≤ hi))
-
-theorem seg_of_segB {lo hi : ℕ} {l : List ℕ} (h : segB lo l hi = true) : Seg lo l hi := by
-  simp only [segB, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
-  obtain ⟨⟨h1, h2⟩, h3⟩ := h
-  obtain ⟨h4, h5⟩ := incAbove_spec l lo h2
-  exact ⟨h1, fun a ha => ⟨h4 a ha, h3 a ha⟩, h5⟩
-
-/-- Consecutive segments concatenate. -/
-theorem Seg.append {lo mid hi : ℕ} {l1 l2 : List ℕ} (h1 : Seg lo l1 mid) (h2 : Seg mid l2 hi) :
-    Seg lo (l1 ++ l2) hi := by
-  refine ⟨h1.1.trans h2.1, fun a ha => ?_, List.pairwise_append.mpr
-    ⟨h1.2.2, h2.2.2, fun a ha b hb => (h1.2.1 a ha).2.trans_lt (h2.2.1 b hb).1⟩⟩
-  rcases List.mem_append.mp ha with ha | ha
-  · exact ⟨(h1.2.1 a ha).1, (h1.2.1 a ha).2.trans h2.1⟩
-  · exact ⟨lt_of_le_of_lt h1.1 (h2.2.1 a ha).1, (h2.2.1 a ha).2⟩
 
 /-! Chunk-level kernel checks: chunk `k` is strictly increasing above the last prime of chunk
 `k - 1` and ends at its own last prime. -/

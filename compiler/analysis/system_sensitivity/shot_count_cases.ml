@@ -83,4 +83,17 @@ let () =
      && Q.equal (code_rate ge2021 "Surface").per_round (Q.mul tenth (pow tenth 14)));
   require "GidneyEkera2021Fixed logical measurement: d = 31 rounds"
     (Q.equal ge2021fixed.measurement (Q.mul (Q.of_int 31) (code_rate ge2021fixed "Surface").per_round));
+  (* gidney2025fixed's rates are Gidney2025's at its stated d = 25 and d_in = 11, scaled to d = 27
+     by (100p)^((27-25)/2) at p = 10^-3 and to d_in = 13 by the yoked 2D fit 50^-(13-11). *)
+  let g = gidney2025 and gf = gidney2025fixed in
+  require "gidney2025fixed hot block-round: one tenth of Gidney2025's"
+    (Q.equal (code_rate gf "Surface").per_round (Q.mul (q "1/10") (code_rate g "Surface").per_round));
+  require "gidney2025fixed yoked block-round: Gidney2025's over 50^2"
+    (Q.equal (code_rate gf "YokedSurface2D_d13_w16_ws").per_round
+       (Q.div (code_rate g "YokedSurface2D_d11_w16_ws").per_round (Q.of_int 2500)));
+  require "gidney2025fixed logical measurement: d = 27 rounds"
+    (Q.equal gf.measurement (Q.mul (Q.of_int 27) (code_rate gf "Surface").per_round));
+  require "gidney2025fixed factory rates are Gidney2025's" (Q.equal gf.ccz g.ccz && Q.equal gf.t g.t);
+  require "gidney2025fixed bound: 0.887 less 2e-9 per gradient bit"
+    (Q.equal gf.bound (Q.sub gf.source_success (Q.mul (Q.of_int 32) (q "2/1000000000"))));
   print_endline "shot count: certified words, schedule exposure and attempts passed"

@@ -72,6 +72,15 @@ noncomputable def wordMass (u : String → Nat) (e : Nat × Nat → Nat) : ℝ :
 theorem progMass_eq_wordMass (T : Tables) (u : String → Nat) :
     progMass T u = wordMass u (eA T u) := rfl
 
+/-- ★ **The program's mass of an event on the two readout words**: `wordMassOn` at the program's
+masked word `eA`. The parsed event gives `progMass` (`progMass_eq_progMassOn`). -/
+noncomputable def progMassOn (good : Nat → Prop) (T : Tables) (u : String → Nat) : ℝ :=
+  wordMassOn good u (eA T u)
+
+theorem progMass_eq_progMassOn (T : Tables) (u : String → Nat) :
+    progMass T u = progMassOn (goodM u) T u :=
+  rfl
+
 /-- the branch vector of the masked state holding the word `e` -/
 noncomputable def wordVec (u : String → Nat) (e : Nat × Nat → Nat) (M : Nat) :
     Matrix (Fin (2 ^ u "dim")) (Fin 1) ℂ :=
@@ -166,6 +175,20 @@ variable (FL : Nat) (c : Ctx) (T : Tables) (u : String → Nat)
   (hr : SProp'.holds gDefs FL c trow.requires)
 include hu hrb hTab hr
 
+/-- ★★★ **T5 and T6 together, for any event, with the reconstruction law as a hypothesis.**
+Under the parsed `requires` of `gidney2025` and the reconstruction law `CrtUnits`, for every event
+`good` on the two readout words: `√(program's mass) ≥ √(ideal word's mass) − √(2δ/W)`, with
+`δ = accDelta u` and `W = 2^maskBits`. -/
+theorem sqrt_progMassOn_ge_of_crtUnits (good : Nat → Prop)
+    (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL) (hcrt : CrtUnits T (u "P")) :
+    Real.sqrt (wordMassOn good u (eI u)) -
+        Real.sqrt (2 * (accDelta u : ℝ) / (2 : ℝ) ^ u "maskBits") ≤
+      Real.sqrt (progMassOn good T u) := by
+  have h6 := sqrt_wordMassOn_sub_le c u hu hrb (top_num FL c u hu hr) good (eA T u) (eI u)
+  have h5 := Real.sqrt_le_sqrt (wordDist_eA_eI_le FL c T u hu hTab hr hFL hcrt)
+  unfold progMassOn
+  linarith
+
 /-- ★★★ **T5 and T6 together, with the reconstruction law as a hypothesis.** Under the parsed
 `requires` of `gidney2025` and the reconstruction law `CrtUnits`:
 `√progMass ≥ √(mass of the ideal word) − √(2δ/W)`, with `δ = accDelta u` and `W = 2^maskBits`. -/
@@ -173,10 +196,8 @@ theorem sqrt_progMass_ge_of_crtUnits (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤
     (hcrt : CrtUnits T (u "P")) :
     Real.sqrt (wordMass u (eI u)) -
         Real.sqrt (2 * (accDelta u : ℝ) / (2 : ℝ) ^ u "maskBits") ≤
-      Real.sqrt (progMass T u) := by
-  have h6 := sqrt_progMass_ge c u hu hrb (top_num FL c u hu hr) T
-  have h5 := Real.sqrt_le_sqrt (wordDist_eA_eI_le FL c T u hu hTab hr hFL hcrt)
-  linarith
+      Real.sqrt (progMass T u) :=
+  sqrt_progMassOn_ge_of_crtUnits FL c T u hu hrb hTab hr (goodM u) hFL hcrt
 
 /-- The same as a bound on the mass itself, once the ideal word's root exceeds the loss. -/
 theorem progMass_ge_sq_of_crtUnits (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
@@ -190,14 +211,23 @@ theorem progMass_ge_sq_of_crtUnits (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ F
   calc _ ≤ Real.sqrt (progMass T u) ^ 2 := pow_le_pow_left₀ (sub_nonneg.mpr hle) h 2
     _ = progMass T u := Real.sq_sqrt h0
 
+/-- ★★★ **T5 and T6 together, for any event, from the parsed `requires` alone**:
+`√(program's mass) ≥ √(ideal word's mass) − √(2δ/W)` for every event on the readout words. -/
+theorem sqrt_progMassOn_ge_of_top (good : Nat → Prop)
+    (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL) :
+    Real.sqrt (wordMassOn good u (eI u)) -
+        Real.sqrt (2 * (accDelta u : ℝ) / (2 : ℝ) ^ u "maskBits") ≤
+      Real.sqrt (progMassOn good T u) :=
+  sqrt_progMassOn_ge_of_crtUnits FL c T u hu hrb hTab hr good hFL
+    (crtUnits_of_top FL c T u hu hTab hr (by omega))
+
 /-- ★★★ **T5 and T6 together, from the parsed `requires` alone** (finding S12):
 `√progMass ≥ √(mass of the ideal word) − √(2δ/W)`, with `δ = accDelta u` and `W = 2^maskBits`. -/
 theorem sqrt_progMass_ge_of_top (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL) :
     Real.sqrt (wordMass u (eI u)) -
         Real.sqrt (2 * (accDelta u : ℝ) / (2 : ℝ) ^ u "maskBits") ≤
       Real.sqrt (progMass T u) :=
-  sqrt_progMass_ge_of_crtUnits FL c T u hu hrb hTab hr hFL
-    (crtUnits_of_top FL c T u hu hTab hr (by omega))
+  sqrt_progMassOn_ge_of_top FL c T u hu hrb hTab hr (goodM u) hFL
 
 /-- The same as a bound on the mass itself, once the ideal word's root exceeds the loss; from the
 parsed `requires` alone. -/
@@ -212,6 +242,8 @@ theorem progMass_ge_sq_of_top (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
 end top
 
 #verify_clean progMass_eq_wordMass
+#verify_clean sqrt_progMassOn_ge_of_crtUnits
+#verify_clean sqrt_progMassOn_ge_of_top
 #verify_clean diff_ket
 #verify_clean diff_famVec
 #verify_clean wordMassOn_nonneg

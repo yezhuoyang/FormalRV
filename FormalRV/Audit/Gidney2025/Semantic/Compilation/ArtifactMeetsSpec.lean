@@ -61,18 +61,22 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (
   (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
   (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
   (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
-  (hA2 : Assumption2 u) (hmargin : SuccessMargin u)
-include hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hmargin
+include hu hrb ht hb hTab hPmA hPm1A hT hv hr
 
-/-- ★★★★ **Every source execution at an admitted point meets the `gidney2025` row.**  The
-source executes to the lowered program `topCmd` (`top_lowering`), which preserves trace because
-the source is admitted (`source_tracePres`), so `top_semantic` applies. -/
-theorem source_semantic (D n : Nat) (hD : D ≤ u "dim")
+/-- ★★★★ **Every source execution at an admitted point meets the `gidney2025` row with any
+`outcomes` column the lowered program meets.**  The source executes to the lowered program `topCmd`
+(`top_lowering`), which preserves trace because the source is admitted (`source_tracePres`), so
+`hsem` applies. -/
+theorem source_semantic_of (O : Outcomes)
+    (hsem : TracePres (topCmd u (aCmd T (uA u) aenv tb)) →
+      SemanticAt { trow with outcomes := O } gDefs (topFuel F u) c (u "dim")
+        (topCmd u (aCmd T (uA u) aenv tb)))
+    (D n : Nat) (hD : D ≤ u "dim")
     (hadm : ∀ R, dict g25SourceProgram = some R →
       AdmitL (AdmitCall g25SourceGadgets (SynthOK D aenv) D aenv n) (SynthOK D aenv) D aenv env 0
         R)
     (Cs : BaseCom (u "dim")) (hCs : GAt g25SourceGadgets aenv (u "dim") env 0 g25SourceProgram Cs) :
-    SemanticAt trow gDefs (topFuel F u) c (u "dim") Cs := by
+    SemanticAt { trow with outcomes := O } gDefs (topFuel F u) c (u "dim") Cs := by
   obtain ⟨T0, hT0, -⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
   rw [compileGadgetsW_raw false .autoOpen] at hg
@@ -100,12 +104,28 @@ theorem source_semantic (D n : Nat) (hD : D ≤ u "dim")
     rw [← gadgets_are_the_rows, ← program_is_the_row] at h1
     exact Option.some.inj (h1.symm.trans (hlow f))
   subst e
-  exact top_semantic F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hmargin htp
+  exact hsem htp
 
-/-- ★★★★★ **`Gidney2025.qppm` meets `gidney2025`**, within the synthesis budget of its
-instantiation, at every parameter point meeting the row's `requires` where admission and the
-footprint check pass, under the paper's Assumption 2. -/
-theorem artifact_meets_spec
+/-- ★★★★ **Every source execution at an admitted point meets the `gidney2025` row**, under the
+paper's Assumption 2 and the instance's margin (`top_semantic`). -/
+theorem source_semantic (hA2 : Assumption2 u) (hmargin : SuccessMargin u) (D n : Nat)
+    (hD : D ≤ u "dim")
+    (hadm : ∀ R, dict g25SourceProgram = some R →
+      AdmitL (AdmitCall g25SourceGadgets (SynthOK D aenv) D aenv n) (SynthOK D aenv) D aenv env 0
+        R)
+    (Cs : BaseCom (u "dim")) (hCs : GAt g25SourceGadgets aenv (u "dim") env 0 g25SourceProgram Cs) :
+    SemanticAt trow gDefs (topFuel F u) c (u "dim") Cs :=
+  source_semantic_of F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr trow.outcomes
+    (top_semantic F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hmargin)
+    D n hD hadm Cs hCs
+
+/-- ★★★★★ **`Gidney2025.qppm` meets the `gidney2025` row with any `outcomes` column the lowered
+program meets**, within the synthesis budget of its instantiation, at every parameter point
+meeting the row's `requires` where admission and the footprint check pass. -/
+theorem artifact_meets_spec_of (O : Outcomes)
+    (hsem : TracePres (topCmd u (aCmd T (uA u) aenv tb)) →
+      SemanticAt { trow with outcomes := O } gDefs (topFuel F u) c (u "dim")
+        (topCmd u (aCmd T (uA u) aenv tb)))
     (policy : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
     (hpol : ∀ q b, policy q = some b → CallFree b = true)
     (D Bmax Rmax ab mb ma n : Nat)
@@ -122,7 +142,8 @@ theorem artifact_meets_spec
       groundDenote policy g25Artifact.gadgets f F' aenv (u "dim") ab mb ma env g25Artifact.prog =
         some actual ∧
       inst g25Artifact.gadgets aenv f env g25Artifact.prog = some Gp ∧ ε ≤ budget eps Gp ∧
-      ApproxSemanticAt trow gDefs (topFuel F u) c (u "dim") D (pool ma mb (mb + r)) ε actual := by
+      ApproxSemanticAt { trow with outcomes := O } gDefs (topFuel F u) c (u "dim") D
+        (pool ma mb (mb + r)) ε actual := by
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
   rw [compileGadgetsW_raw false .autoOpen] at hg
@@ -141,8 +162,8 @@ theorem artifact_meets_spec
     D Bmax Rmax ab mb ma env g25SourceProgram T0 (hcert L) (gadgetsOK_of_b source_gadgets_ok)
     hlib hT0
     source_shift_free.1 hpol hD hA hR hM n hadm'
-  have hsrc := source_semantic F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hmargin D n
-    (by omega) hadm'
+  have hsrc := source_semantic_of F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr O hsem
+    D n (by omega) hadm'
   have hfit' : groundFit policy (printedLib L) f F' aenv ab mb ma env (printed T0) =
       some (sites, r) := by rw [hLp, hTp]; exact hfit
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
@@ -150,9 +171,36 @@ theorem artifact_meets_spec
   rw [hLp, hTp] at hden hinst
   exact ⟨actual, ε, Gp, hden, hinst, hε, happ⟩
 
+/-- ★★★★★ **`Gidney2025.qppm` meets `gidney2025`**, within the synthesis budget of its
+instantiation, at every parameter point meeting the row's `requires` where admission and the
+footprint check pass, under the paper's Assumption 2. -/
+theorem artifact_meets_spec (hA2 : Assumption2 u) (hmargin : SuccessMargin u)
+    (policy : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
+    (hpol : ∀ q b, policy q = some b → CallFree b = true)
+    (D Bmax Rmax ab mb ma n : Nat)
+    (hcert : ∀ genv, SynthCert genv aenv (u "dim") D Bmax Rmax policy eps)
+    (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < u "dim")
+    (hadm : (dict g25SourceProgram).map (fun R ↦ admitLB D aenv
+      (admitCallB g25SourceGadgets D aenv (synthOKB D aenv) n) (synthOKB D aenv) env 0 R) =
+        some true)
+    (f F' sites r : Nat)
+    (hfit : groundFit policy g25Artifact.gadgets f F' aenv ab mb ma env g25Artifact.prog =
+      some (sites, r))
+    (hsites : sites ≤ Bmax) (hrec : r ≤ Rmax) :
+    ∃ (actual : BaseCom (u "dim")) (ε : ℝ) (Gp : List QParamPPMAST),
+      groundDenote policy g25Artifact.gadgets f F' aenv (u "dim") ab mb ma env g25Artifact.prog =
+        some actual ∧
+      inst g25Artifact.gadgets aenv f env g25Artifact.prog = some Gp ∧ ε ≤ budget eps Gp ∧
+      ApproxSemanticAt trow gDefs (topFuel F u) c (u "dim") D (pool ma mb (mb + r)) ε actual :=
+  artifact_meets_spec_of F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr trow.outcomes
+    (top_semantic F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hmargin)
+    policy eps hpol D Bmax Rmax ab mb ma n hcert hD hA hR hM hadm f F' sites r hfit hsites hrec
+
 end point
 
+#verify_clean source_semantic_of
 #verify_clean source_semantic
+#verify_clean artifact_meets_spec_of
 #verify_clean artifact_meets_spec
 
 end FormalRV.Audit.Gidney2025.Compilation

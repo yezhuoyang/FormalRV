@@ -1,0 +1,391 @@
+gadget logicalFrameZ_srcc__YokedSurface2D_d13_w16_ws[data: dbase + 48841, ancilla: 0, c: 0, syndrome: 0](sel, dbase, r0) spans 40 ns:
+  case sel:
+    0:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 169:dbase + 181], Z data[dbase + 2704:dbase + 2716], Z data[dbase + 2873:dbase + 2885]
+    1:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 2704:dbase + 2716], Z data[dbase + 3042:dbase + 3054]
+    2:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 507:dbase + 519], Z data[dbase + 2704:dbase + 2716], Z data[dbase + 3211:dbase + 3223]
+    3:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 2704:dbase + 2716], Z data[dbase + 3380:dbase + 3392]
+    4:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 845:dbase + 857], Z data[dbase + 2704:dbase + 2716], Z data[dbase + 3549:dbase + 3561]
+    5:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 2704:dbase + 2716], Z data[dbase + 3718:dbase + 3730]
+    6:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1183:dbase + 1195], Z data[dbase + 2704:dbase + 2716], Z data[dbase + 3887:dbase + 3899]
+    7:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 2704:dbase + 2716], Z data[dbase + 4056:dbase + 4068]
+    8:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1521:dbase + 1533], Z data[dbase + 2704:dbase + 2716], Z data[dbase + 4225:dbase + 4237]
+    9:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 2704:dbase + 2716], Z data[dbase + 4394:dbase + 4406]
+    10:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1859:dbase + 1871], Z data[dbase + 2704:dbase + 2716], Z data[dbase + 4563:dbase + 4575]
+    11:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 2704:dbase + 2716], Z data[dbase + 4732:dbase + 4744]
+    12:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2197:dbase + 2209], Z data[dbase + 2704:dbase + 2716], Z data[dbase + 4901:dbase + 4913]
+    13:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 169:dbase + 181], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 5577:dbase + 5589]
+    14:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 5746:dbase + 5758]
+    15:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 507:dbase + 519], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 5915:dbase + 5927]
+    16:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 6084:dbase + 6096]
+    17:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 845:dbase + 857], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 6253:dbase + 6265]
+    18:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 6422:dbase + 6434]
+    19:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1183:dbase + 1195], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 6591:dbase + 6603]
+    20:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 6760:dbase + 6772]
+    21:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1521:dbase + 1533], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 6929:dbase + 6941]
+    22:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 7098:dbase + 7110]
+    23:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1859:dbase + 1871], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 7267:dbase + 7279]
+    24:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 7436:dbase + 7448]
+    25:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2197:dbase + 2209], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 7605:dbase + 7617]
+    26:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2366:dbase + 2378], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 7774:dbase + 7786]
+    27:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2535:dbase + 2547], Z data[dbase + 5408:dbase + 5420], Z data[dbase + 7943:dbase + 7955]
+    28:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 169:dbase + 181], Z data[dbase + 8112:dbase + 8124], Z data[dbase + 8281:dbase + 8293]
+    29:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 8112:dbase + 8124], Z data[dbase + 8450:dbase + 8462]
+    30:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 507:dbase + 519], Z data[dbase + 8112:dbase + 8124], Z data[dbase + 8619:dbase + 8631]
+    31:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 8112:dbase + 8124], Z data[dbase + 8788:dbase + 8800]
+    32:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 845:dbase + 857], Z data[dbase + 8112:dbase + 8124], Z data[dbase + 8957:dbase + 8969]
+    33:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 8112:dbase + 8124], Z data[dbase + 9126:dbase + 9138]
+    34:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1183:dbase + 1195], Z data[dbase + 8112:dbase + 8124], Z data[dbase + 9295:dbase + 9307]
+    35:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 8112:dbase + 8124], Z data[dbase + 9464:dbase + 9476]
+    36:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1521:dbase + 1533], Z data[dbase + 8112:dbase + 8124], Z data[dbase + 9633:dbase + 9645]
+    37:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 8112:dbase + 8124], Z data[dbase + 9802:dbase + 9814]
+    38:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1859:dbase + 1871], Z data[dbase + 8112:dbase + 8124], Z data[dbase + 9971:dbase + 9983]
+    39:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 8112:dbase + 8124], Z data[dbase + 10140:dbase + 10152]
+    40:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2197:dbase + 2209], Z data[dbase + 8112:dbase + 8124], Z data[dbase + 10309:dbase + 10321]
+    41:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 169:dbase + 181], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 10985:dbase + 10997]
+    42:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 11154:dbase + 11166]
+    43:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 507:dbase + 519], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 11323:dbase + 11335]
+    44:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 11492:dbase + 11504]
+    45:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 845:dbase + 857], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 11661:dbase + 11673]
+    46:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 11830:dbase + 11842]
+    47:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1183:dbase + 1195], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 11999:dbase + 12011]
+    48:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 12168:dbase + 12180]
+    49:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1521:dbase + 1533], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 12337:dbase + 12349]
+    50:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 12506:dbase + 12518]
+    51:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1859:dbase + 1871], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 12675:dbase + 12687]
+    52:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 12844:dbase + 12856]
+    53:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2197:dbase + 2209], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 13013:dbase + 13025]
+    54:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2366:dbase + 2378], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 13182:dbase + 13194]
+    55:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2535:dbase + 2547], Z data[dbase + 10816:dbase + 10828], Z data[dbase + 13351:dbase + 13363]
+    56:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 169:dbase + 181], Z data[dbase + 13520:dbase + 13532], Z data[dbase + 13689:dbase + 13701]
+    57:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 13520:dbase + 13532], Z data[dbase + 13858:dbase + 13870]
+    58:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 507:dbase + 519], Z data[dbase + 13520:dbase + 13532], Z data[dbase + 14027:dbase + 14039]
+    59:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 13520:dbase + 13532], Z data[dbase + 14196:dbase + 14208]
+    60:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 845:dbase + 857], Z data[dbase + 13520:dbase + 13532], Z data[dbase + 14365:dbase + 14377]
+    61:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 13520:dbase + 13532], Z data[dbase + 14534:dbase + 14546]
+    62:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1183:dbase + 1195], Z data[dbase + 13520:dbase + 13532], Z data[dbase + 14703:dbase + 14715]
+    63:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 13520:dbase + 13532], Z data[dbase + 14872:dbase + 14884]
+    64:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1521:dbase + 1533], Z data[dbase + 13520:dbase + 13532], Z data[dbase + 15041:dbase + 15053]
+    65:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 13520:dbase + 13532], Z data[dbase + 15210:dbase + 15222]
+    66:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1859:dbase + 1871], Z data[dbase + 13520:dbase + 13532], Z data[dbase + 15379:dbase + 15391]
+    67:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 13520:dbase + 13532], Z data[dbase + 15548:dbase + 15560]
+    68:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2197:dbase + 2209], Z data[dbase + 13520:dbase + 13532], Z data[dbase + 15717:dbase + 15729]
+    69:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 169:dbase + 181], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 16393:dbase + 16405]
+    70:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 16562:dbase + 16574]
+    71:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 507:dbase + 519], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 16731:dbase + 16743]
+    72:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 16900:dbase + 16912]
+    73:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 845:dbase + 857], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 17069:dbase + 17081]
+    74:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 17238:dbase + 17250]
+    75:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1183:dbase + 1195], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 17407:dbase + 17419]
+    76:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 17576:dbase + 17588]
+    77:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1521:dbase + 1533], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 17745:dbase + 17757]
+    78:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 17914:dbase + 17926]
+    79:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1859:dbase + 1871], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 18083:dbase + 18095]
+    80:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 18252:dbase + 18264]
+    81:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2197:dbase + 2209], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 18421:dbase + 18433]
+    82:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2366:dbase + 2378], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 18590:dbase + 18602]
+    83:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2535:dbase + 2547], Z data[dbase + 16224:dbase + 16236], Z data[dbase + 18759:dbase + 18771]
+    84:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 169:dbase + 181], Z data[dbase + 18928:dbase + 18940], Z data[dbase + 19097:dbase + 19109]
+    85:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 18928:dbase + 18940], Z data[dbase + 19266:dbase + 19278]
+    86:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 507:dbase + 519], Z data[dbase + 18928:dbase + 18940], Z data[dbase + 19435:dbase + 19447]
+    87:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 18928:dbase + 18940], Z data[dbase + 19604:dbase + 19616]
+    88:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 845:dbase + 857], Z data[dbase + 18928:dbase + 18940], Z data[dbase + 19773:dbase + 19785]
+    89:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 18928:dbase + 18940], Z data[dbase + 19942:dbase + 19954]
+    90:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1183:dbase + 1195], Z data[dbase + 18928:dbase + 18940], Z data[dbase + 20111:dbase + 20123]
+    91:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 18928:dbase + 18940], Z data[dbase + 20280:dbase + 20292]
+    92:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1521:dbase + 1533], Z data[dbase + 18928:dbase + 18940], Z data[dbase + 20449:dbase + 20461]
+    93:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 18928:dbase + 18940], Z data[dbase + 20618:dbase + 20630]
+    94:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1859:dbase + 1871], Z data[dbase + 18928:dbase + 18940], Z data[dbase + 20787:dbase + 20799]
+    95:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 18928:dbase + 18940], Z data[dbase + 20956:dbase + 20968]
+    96:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2197:dbase + 2209], Z data[dbase + 18928:dbase + 18940], Z data[dbase + 21125:dbase + 21137]
+    97:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 169:dbase + 181], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 21801:dbase + 21813]
+    98:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 21970:dbase + 21982]
+    99:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 507:dbase + 519], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 22139:dbase + 22151]
+    100:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 22308:dbase + 22320]
+    101:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 845:dbase + 857], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 22477:dbase + 22489]
+    102:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 22646:dbase + 22658]
+    103:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1183:dbase + 1195], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 22815:dbase + 22827]
+    104:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 22984:dbase + 22996]
+    105:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1521:dbase + 1533], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 23153:dbase + 23165]
+    106:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 23322:dbase + 23334]
+    107:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1859:dbase + 1871], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 23491:dbase + 23503]
+    108:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 23660:dbase + 23672]
+    109:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2197:dbase + 2209], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 23829:dbase + 23841]
+    110:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2366:dbase + 2378], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 23998:dbase + 24010]
+    111:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2535:dbase + 2547], Z data[dbase + 21632:dbase + 21644], Z data[dbase + 24167:dbase + 24179]
+    112:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 169:dbase + 181], Z data[dbase + 24336:dbase + 24348], Z data[dbase + 24505:dbase + 24517]
+    113:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 24336:dbase + 24348], Z data[dbase + 24674:dbase + 24686]
+    114:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 507:dbase + 519], Z data[dbase + 24336:dbase + 24348], Z data[dbase + 24843:dbase + 24855]
+    115:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 24336:dbase + 24348], Z data[dbase + 25012:dbase + 25024]
+    116:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 845:dbase + 857], Z data[dbase + 24336:dbase + 24348], Z data[dbase + 25181:dbase + 25193]
+    117:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 24336:dbase + 24348], Z data[dbase + 25350:dbase + 25362]
+    118:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1183:dbase + 1195], Z data[dbase + 24336:dbase + 24348], Z data[dbase + 25519:dbase + 25531]
+    119:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 24336:dbase + 24348], Z data[dbase + 25688:dbase + 25700]
+    120:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1521:dbase + 1533], Z data[dbase + 24336:dbase + 24348], Z data[dbase + 25857:dbase + 25869]
+    121:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 24336:dbase + 24348], Z data[dbase + 26026:dbase + 26038]
+    122:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1859:dbase + 1871], Z data[dbase + 24336:dbase + 24348], Z data[dbase + 26195:dbase + 26207]
+    123:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 24336:dbase + 24348], Z data[dbase + 26364:dbase + 26376]
+    124:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2197:dbase + 2209], Z data[dbase + 24336:dbase + 24348], Z data[dbase + 26533:dbase + 26545]
+    125:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 169:dbase + 181], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 27209:dbase + 27221]
+    126:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 27378:dbase + 27390]
+    127:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 507:dbase + 519], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 27547:dbase + 27559]
+    128:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 27716:dbase + 27728]
+    129:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 845:dbase + 857], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 27885:dbase + 27897]
+    130:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 28054:dbase + 28066]
+    131:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1183:dbase + 1195], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 28223:dbase + 28235]
+    132:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 28392:dbase + 28404]
+    133:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1521:dbase + 1533], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 28561:dbase + 28573]
+    134:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 28730:dbase + 28742]
+    135:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1859:dbase + 1871], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 28899:dbase + 28911]
+    136:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 29068:dbase + 29080]
+    137:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2197:dbase + 2209], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 29237:dbase + 29249]
+    138:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2366:dbase + 2378], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 29406:dbase + 29418]
+    139:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2535:dbase + 2547], Z data[dbase + 27040:dbase + 27052], Z data[dbase + 29575:dbase + 29587]
+    140:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 169:dbase + 181], Z data[dbase + 29744:dbase + 29756], Z data[dbase + 29913:dbase + 29925]
+    141:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 29744:dbase + 29756], Z data[dbase + 30082:dbase + 30094]
+    142:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 507:dbase + 519], Z data[dbase + 29744:dbase + 29756], Z data[dbase + 30251:dbase + 30263]
+    143:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 29744:dbase + 29756], Z data[dbase + 30420:dbase + 30432]
+    144:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 845:dbase + 857], Z data[dbase + 29744:dbase + 29756], Z data[dbase + 30589:dbase + 30601]
+    145:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 29744:dbase + 29756], Z data[dbase + 30758:dbase + 30770]
+    146:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1183:dbase + 1195], Z data[dbase + 29744:dbase + 29756], Z data[dbase + 30927:dbase + 30939]
+    147:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 29744:dbase + 29756], Z data[dbase + 31096:dbase + 31108]
+    148:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1521:dbase + 1533], Z data[dbase + 29744:dbase + 29756], Z data[dbase + 31265:dbase + 31277]
+    149:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 29744:dbase + 29756], Z data[dbase + 31434:dbase + 31446]
+    150:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1859:dbase + 1871], Z data[dbase + 29744:dbase + 29756], Z data[dbase + 31603:dbase + 31615]
+    151:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 29744:dbase + 29756], Z data[dbase + 31772:dbase + 31784]
+    152:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2197:dbase + 2209], Z data[dbase + 29744:dbase + 29756], Z data[dbase + 31941:dbase + 31953]
+    153:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 169:dbase + 181], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 32617:dbase + 32629]
+    154:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 32786:dbase + 32798]
+    155:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 507:dbase + 519], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 32955:dbase + 32967]
+    156:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 33124:dbase + 33136]
+    157:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 845:dbase + 857], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 33293:dbase + 33305]
+    158:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 33462:dbase + 33474]
+    159:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1183:dbase + 1195], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 33631:dbase + 33643]
+    160:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 33800:dbase + 33812]
+    161:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1521:dbase + 1533], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 33969:dbase + 33981]
+    162:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 34138:dbase + 34150]
+    163:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1859:dbase + 1871], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 34307:dbase + 34319]
+    164:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 34476:dbase + 34488]
+    165:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2197:dbase + 2209], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 34645:dbase + 34657]
+    166:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2366:dbase + 2378], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 34814:dbase + 34826]
+    167:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2535:dbase + 2547], Z data[dbase + 32448:dbase + 32460], Z data[dbase + 34983:dbase + 34995]
+    168:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 169:dbase + 181], Z data[dbase + 35152:dbase + 35164], Z data[dbase + 35321:dbase + 35333]
+    169:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 35152:dbase + 35164], Z data[dbase + 35490:dbase + 35502]
+    170:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 507:dbase + 519], Z data[dbase + 35152:dbase + 35164], Z data[dbase + 35659:dbase + 35671]
+    171:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 35152:dbase + 35164], Z data[dbase + 35828:dbase + 35840]
+    172:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 845:dbase + 857], Z data[dbase + 35152:dbase + 35164], Z data[dbase + 35997:dbase + 36009]
+    173:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 35152:dbase + 35164], Z data[dbase + 36166:dbase + 36178]
+    174:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1183:dbase + 1195], Z data[dbase + 35152:dbase + 35164], Z data[dbase + 36335:dbase + 36347]
+    175:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 35152:dbase + 35164], Z data[dbase + 36504:dbase + 36516]
+    176:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1521:dbase + 1533], Z data[dbase + 35152:dbase + 35164], Z data[dbase + 36673:dbase + 36685]
+    177:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 35152:dbase + 35164], Z data[dbase + 36842:dbase + 36854]
+    178:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1859:dbase + 1871], Z data[dbase + 35152:dbase + 35164], Z data[dbase + 37011:dbase + 37023]
+    179:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 35152:dbase + 35164], Z data[dbase + 37180:dbase + 37192]
+    180:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2197:dbase + 2209], Z data[dbase + 35152:dbase + 35164], Z data[dbase + 37349:dbase + 37361]
+    181:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 37856:dbase + 37868], Z data[dbase + 38194:dbase + 38206]
+    182:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 37856:dbase + 37868], Z data[dbase + 38532:dbase + 38544]
+    183:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 37856:dbase + 37868], Z data[dbase + 38870:dbase + 38882]
+    184:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 37856:dbase + 37868], Z data[dbase + 39208:dbase + 39220]
+    185:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 37856:dbase + 37868], Z data[dbase + 39546:dbase + 39558]
+    186:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 37856:dbase + 37868], Z data[dbase + 39884:dbase + 39896]
+    187:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2366:dbase + 2378], Z data[dbase + 37856:dbase + 37868], Z data[dbase + 40222:dbase + 40234]
+    188:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 338:dbase + 350], Z data[dbase + 40560:dbase + 40572], Z data[dbase + 40898:dbase + 40910]
+    189:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 676:dbase + 688], Z data[dbase + 40560:dbase + 40572], Z data[dbase + 41236:dbase + 41248]
+    190:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1014:dbase + 1026], Z data[dbase + 40560:dbase + 40572], Z data[dbase + 41574:dbase + 41586]
+    191:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1352:dbase + 1364], Z data[dbase + 40560:dbase + 40572], Z data[dbase + 41912:dbase + 41924]
+    192:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 1690:dbase + 1702], Z data[dbase + 40560:dbase + 40572], Z data[dbase + 42250:dbase + 42262]
+    193:
+      @0 ns  source c[r0] -> pauli_frame_update  Z data[dbase:dbase + 12], Z data[dbase + 2028:dbase + 2040], Z data[dbase + 40560:dbase + 40572], Z data[dbase + 42588:dbase + 42600]
+

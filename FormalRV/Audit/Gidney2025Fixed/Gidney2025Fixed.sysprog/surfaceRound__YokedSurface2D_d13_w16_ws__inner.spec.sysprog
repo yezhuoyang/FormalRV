@@ -1,0 +1,3 @@
+spec surfaceRound__YokedSurface2D_d13_w16_ws__inner:
+  resource { qubits: 94230 total, runtime: 45975 ns, service_window: 0 .. 45975 ns, gates: 400 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 4800 bits/us, qubit_routing_bandwidth: 8000 qubits/us, ancilla_bandwidth: 4800 qubits/us }
+

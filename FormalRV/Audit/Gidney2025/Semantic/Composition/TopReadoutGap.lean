@@ -455,12 +455,13 @@ variable (FL : Nat) (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = 
   (hr : SProp'.holds gDefs FL c trow.requires)
 include hu hr
 
-/-- ★★★ **Theorem T7: the readout gap, from the parsed `requires`.** Reading the ideal masked
-state with the program's two banded readouts instead of the exact Fourier transform loses at most
-`readoutEta u = 2π(mx + my)/2^gradBits` in the root of the good-outcome mass. Of the `requires` it
-uses the layout and width conjuncts collected in `TopNum u` and the mask conjuncts
-`2^maskBits ≤ trunc ≤ 2^f`, `1 ≤ Mtrunc(modN, shT)`, `trunc = Mtrunc(modN, shT)`. -/
-theorem readoutGap_of_top (hFL : 1 ≤ FL) : ReadoutGap u := by
+/-- ★★★ **Theorem T7 for any event: the readout gap, from the parsed `requires`.** Reading the
+ideal masked state with the program's two banded readouts instead of the exact Fourier transform
+loses at most `readoutEta u = 2π(mx + my)/2^gradBits` in the root of the mass of any event on the
+two readout words. Of the `requires` it uses the layout and width conjuncts collected in
+`TopNum u` and the mask conjuncts `2^maskBits ≤ trunc ≤ 2^f`, `1 ≤ Mtrunc(modN, shT)`,
+`trunc = Mtrunc(modN, shT)`. -/
+theorem readoutGapOn_of_top (hFL : 1 ≤ FL) (good : Nat → Prop) : ReadoutGapOn good u := by
   have N := top_num FL c u hu hr
   obtain ⟨hT0, hWT, hTf⟩ := mask_fits_of_top FL c u hu hr hFL
   obtain ⟨F, hF⟩ : ∃ F, FL = F + 1 := ⟨FL - 1, by omega⟩
@@ -480,19 +481,23 @@ theorem readoutGap_of_top (hFL : 1 ≤ FL) : ReadoutGap u := by
     rwa [Nat.ModEq, Nat.mod_eq_of_lt (lt_of_lt_of_le hs hWT),
       Nat.mod_eq_of_lt (lt_of_lt_of_le hs' hWT)] at h3
   have hη : 0 ≤ readoutEta u := by unfold readoutEta; positivity
-  unfold ReadoutGap
-  rw [show maskedIdealMass u = maskedIdealMassOn (goodM u) u from rfl,
-    show wordMass u (eI u) = wordMassOn (goodM u) u (eI u) from rfl,
-    maskedIdealMassOn_eq_class u N,
+  unfold ReadoutGapOn
+  rw [maskedIdealMassOn_eq_class u N,
     wordMassOn_eq_class u N (eI u) (tModN u) hTf' (fun x _ => he x)]
   exact sqrt_classMass_sub_le (u "mx") (u "my") (tModN u) _ _ _ _ (readoutEta u) hη
     (top_readout_dist u) (psiW u (eI u))
-    (psiW_sum_le u N (eI u) (tModN u) (fun y s => he (y, s)) hinj) (goodM u)
+    (psiW_sum_le u N (eI u) (tModN u) (fun y s => he (y, s)) hinj) good
+
+/-- ★★★ **Theorem T7: the readout gap, from the parsed `requires`**, at the parsed `outcomes`
+event: the instance `readoutGapOn_of_top … (goodM u)`. -/
+theorem readoutGap_of_top (hFL : 1 ≤ FL) : ReadoutGap u :=
+  (readoutGap_iff u).mpr (readoutGapOn_of_top FL c u hu hr hFL (goodM u))
 
 end gap
 
 #verify_clean wordVec_normSq_classes
 #verify_clean maskedIdealMassOn_eq_class
+#verify_clean readoutGapOn_of_top
 #verify_clean readoutGap_of_top
 
 end FormalRV.Audit.Gidney2025.TopFramed

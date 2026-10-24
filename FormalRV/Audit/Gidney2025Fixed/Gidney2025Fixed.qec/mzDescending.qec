@@ -1,0 +1,14 @@
+gadget mzDescending[LogicData: 440, c: W*19710, ancilla: W*19711](W, base, qecParam51, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d13_w16_ws[16] Cold, Surface[90 + P*5017880 + 20895579] LogicalAncilla, Surface[424] Hot2):
+  requires 0 < 3 ∧ (∀ k < W . base + 3*k < dim) ∧ qecParam51 + W ≤ dim ∧ (∀ i < W . ∀ j < W . base + 3*i ≠ qecParam51 + j) ∧ 3033 ≤ rv_database + base ∧ (∀ t1 < W . rv_database + (base + t1*3) + 1 ≤ 3457) ∧ 3033 ≤ base ∧ base ≤ 3457 ∧ base + 1 ≤ 3457
+  for 0 <= qecSpecial86 < W:
+    alloc ancilla[qecSpecial86*19711,qecSpecial86*19711 + 1)
+    prepare |+> -> ancilla[qecSpecial86*19711,qecSpecial86*19711 + 1)
+    alloc ancilla[qecSpecial86*19711 + 1,qecSpecial86*19711 + 55)
+    merged_operand_1 LogicDataMerged0 = merge Z[Hot2[rv_database + base + qecSpecial86*3 - 3033][0]] with ancilla[qecSpecial86*19711,qecSpecial86*19711 + 1) checks ancilla[qecSpecial86*19711 + 1,qecSpecial86*19711 + 55) -> c[qecSpecial86*54,qecSpecial86*54 + 54) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=27 using ancilla[qecSpecial86*19711 + 55,qecSpecial86*19711 + 19711) -> syndrome[qecSpecial86*19656,qecSpecial86*19656 + 19656)
+    decode rounds=27 syndrome[qecSpecial86*19656,qecSpecial86*19656 + 19656)
+    decode rounds=27 c[qecSpecial86*54,qecSpecial86*54 + 54)
+    Z[Hot2[rv_database + base + qecSpecial86*3 - 3033][0]] = split LogicDataMerged0
+    source c[qecParam51 + qecSpecial86] <- c[qecSpecial86*54 + 52,qecSpecial86*54 + 54)
+    frame on source c[qecParam51 + qecSpecial86] X[Hot2[rv_database + base + qecSpecial86*3 - 3033][0]]
+

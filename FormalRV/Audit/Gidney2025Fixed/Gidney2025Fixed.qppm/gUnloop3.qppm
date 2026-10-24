@@ -1,0 +1,62 @@
+gadget gUnloop3(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, ventC, ventA, recBase, cb):
+  gUnloop3Rounds(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, ventA, recBase, cb) @ id()
+  mzDescending(ell+1, helpBase+1, 3, 10·((W3b·ell)·(W3a-2))+10·(W3b·(W3a-2))+4·((W3b·(W3a-2))·(2^(w3)-(w3+1)))+4·((W3b·(W3a-2))·(2^(2·w3)-(2·w3+1)))+cb) @ id()
+  for 0 <= b < ell+1:
+    prepare |Y+> -> anc[3·b]
+    measure Z q[3·b+resBase+1] Z anc[3·b] -> m[6·b]
+    measure X anc[3·b] -> m[6·b+1]
+    when m[6·b]:
+      frame Z q[3·b+resBase+1]
+    when m[6·b+1]:
+      frame Z q[3·b+resBase+1]
+    prepare |Y+> -> anc[3·b+1]
+    measure X q[3·b+resBase+1] Z anc[3·b+1] -> m[6·b+2]
+    measure X anc[3·b+1] -> m[6·b+3]
+    when m[6·b+2]:
+      frame X q[3·b+resBase+1]
+    when m[6·b+3]:
+      frame X q[3·b+resBase+1]
+    prepare |Y+> -> anc[3·b+2]
+    measure Z q[3·b+resBase+1] Z anc[3·b+2] -> m[6·b+4]
+    measure X anc[3·b+2] -> m[6·b+5]
+    when m[6·b+4]:
+      frame Z q[3·b+resBase+1]
+    when m[6·b+5]:
+      frame Z q[3·b+resBase+1]
+    measure Z q[3·b+resBase+1] -> c[10·((W3b·ell)·(W3a-2))+10·(W3b·(W3a-2))+4·((W3b·(W3a-2))·(2^(w3)-(w3+1)))+4·((W3b·(W3a-2))·(2^(2·w3)-(2·w3+1)))+b+cb+ell+1]
+    when c[10·((W3b·ell)·(W3a-2))+10·(W3b·(W3a-2))+4·((W3b·(W3a-2))·(2^(w3)-(w3+1)))+4·((W3b·(W3a-2))·(2^(2·w3)-(2·w3+1)))+b+cb+ell+1]:
+      frame X q[3·b+resBase+1]
+  cxCascade(2·w3, 3, dlogBase+1, 1, addrBase) @ id()
+  powerProduct(w3, addrBase, ppBase) @ id()
+  powerProduct(w3, addrBase+w3, ppBase+2^(w3)) @ id()
+  for 0 <= mL < 2^(w3):
+    for 0 <= mH < 2^(w3):
+      parity m[6·ell+7·mH+7·(mL·2^(w3))+6] <- ⊕ i < ell+1 . (c[10·((W3b·ell)·(W3a-2))+10·(W3b·(W3a-2))+4·((W3b·(W3a-2))·(2^(w3)-(w3+1)))+4·((W3b·(W3a-2))·(2^(2·w3)-(2·w3+1)))+cb+ell+i+1] ∧ (Tbar[i·2^(w3)+mL+4096·ventC] >> mH) % 2 = 1)
+      when m[6·ell+7·mH+7·(mL·2^(w3))+6]:
+        prepare |Y+> -> anc[3·ell+3·mH+3·(mL·2^(w3))+3]
+        measure Z q[mL+ppBase] Z anc[3·ell+3·mH+3·(mL·2^(w3))+3] -> m[6·ell+7·mH+7·(mL·2^(w3))+7]
+        measure X anc[3·ell+3·mH+3·(mL·2^(w3))+3] -> m[6·ell+7·mH+7·(mL·2^(w3))+8]
+        when m[6·ell+7·mH+7·(mL·2^(w3))+7]:
+          frame Z q[mL+ppBase]
+        when m[6·ell+7·mH+7·(mL·2^(w3))+8]:
+          frame Z q[mL+ppBase]
+        frame Z q[mL+ppBase]
+        prepare |Y+> -> anc[3·ell+3·mH+3·(mL·2^(w3))+4]
+        measure Z q[mH+ppBase+2^(w3)] Z anc[3·ell+3·mH+3·(mL·2^(w3))+4] -> m[6·ell+7·mH+7·(mL·2^(w3))+9]
+        measure X anc[3·ell+3·mH+3·(mL·2^(w3))+4] -> m[6·ell+7·mH+7·(mL·2^(w3))+10]
+        when m[6·ell+7·mH+7·(mL·2^(w3))+9]:
+          frame Z q[mH+ppBase+2^(w3)]
+        when m[6·ell+7·mH+7·(mL·2^(w3))+10]:
+          frame Z q[mH+ppBase+2^(w3)]
+        frame Z q[mH+ppBase+2^(w3)]
+        prepare |Y+> -> anc[3·ell+3·mH+3·(mL·2^(w3))+5]
+        measure Z q[mL+ppBase] Z q[mH+ppBase+2^(w3)] Z anc[3·ell+3·mH+3·(mL·2^(w3))+5] -> m[6·ell+7·mH+7·(mL·2^(w3))+11]
+        measure X anc[3·ell+3·mH+3·(mL·2^(w3))+5] -> m[6·ell+7·mH+7·(mL·2^(w3))+12]
+        when m[6·ell+7·mH+7·(mL·2^(w3))+11]:
+          frame Z q[mL+ppBase] Z q[mH+ppBase+2^(w3)]
+        when m[6·ell+7·mH+7·(mL·2^(w3))+12]:
+          frame Z q[mL+ppBase] Z q[mH+ppBase+2^(w3)]
+  powerProductRelease(w3, addrBase, ppBase, 10·((W3b·ell)·(W3a-2))+10·(W3b·(W3a-2))+4·((W3b·(W3a-2))·(2^(w3)-(w3+1)))+4·((W3b·(W3a-2))·(2^(2·w3)-(2·w3+1)))+cb+2·ell+2) @ id()
+  powerProductRelease(w3, addrBase+w3, ppBase+2^(w3), 10·((W3b·ell)·(W3a-2))+10·(W3b·(W3a-2))+4·((W3b·(W3a-2))·(2^(w3)-(w3+1)))+4·((W3b·(W3a-2))·(2^(2·w3)-(2·w3+1)))+cb+2·ell+2^(w3)+1-w3) @ id()
+  cxCascade(2·w3, 3, dlogBase+1, 1, addrBase) @ id()
+

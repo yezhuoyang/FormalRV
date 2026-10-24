@@ -1,0 +1,6 @@
+gadget gidneyForwardProp[data: 1090552, ancilla: rv_anc + 359503*(nSeg - 1) + 385754, c: rv_ic + rv_qrec + 4624*(nSeg - 1) + 5003, syndrome: rv_is + rv_qsyn + 1297296*(nSeg - 1) + 19656*(1 - (1 - (rv_database - (rv_database - 3030 + 3031) + (rv_database - (rv_database - 3031 + 3030))))) + 19656*(1 - (1 - (rv_database + 3*(nSeg - 1) - (rv_database - 3029 + 3030) + (rv_database + 3*(nSeg - 1) - (rv_database - 3030 + 3029))))) + 1120392](nSeg, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 306354*(nSeg - 2) + 903875 ns:
+  for 0 <= rv_peel1 < 1 - (1 - nSeg) every 447271 ns:
+    @0 ns  call gidneyFirst(rv_database, 295225, 11, rv_qsyn + 294840, rv_qrec + 837, rv_anc, rv_is, rv_ic)
+  for 0 <= qecSpecial1 < nSeg - 1 every 306354 ns:
+    @447271 ns  call gidneyInterior(qecSpecial1 + 1, rv_database, 629817*qecSpecial1 + 629817, 24*qecSpecial1 + 24, 628992*qecSpecial1 + rv_qsyn + 628992, 1782*qecSpecial1 + rv_qrec + 1782, 359503*qecSpecial1 + rv_anc + 385754, 39312*qecSpecial1 + rv_is + 19656, 2842*qecSpecial1 + rv_ic + 3221)
+

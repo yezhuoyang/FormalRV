@@ -1,0 +1,54 @@
+gadget gQftStage__Cold[LogicData: 440, c: 10212384, ancilla: 10212804](base, k, mb, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d13_w16_ws[16] Cold, Surface[90 + P*5017880 + 20895579] LogicalAncilla, Surface[424] Hot2):
+  requires base + k < dim ∧ mb < dim ∧ base + k ≠ mb ∧ top ≤ mb ∧ rv_database + (base + k) + 1 ≤ 3033 ∧ base ≤ 3033 ∧ k ≤ 3033 ∧ base + 1 ≤ 3033 ∧ k + 1 ≤ 3033 ∧ base + k ≤ 3033 ∧ base + k + 1 ≤ 3033 ∧ base ≤ 3457 ∧ k ≤ 3457 ∧ base + 1 ≤ 3457 ∧ k + 1 ≤ 3457 ∧ base + k ≤ 3457 ∧ base + k + 1 ≤ 3457
+  alloc LogicalAncilla[0,1)
+  prepare |Y+> -> LogicalAncilla[0,1)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,105)
+  merged_operand_2 LogicDataMerged0 = merge Z[Cold[(rv_database + base + k)/194][(rv_database + base + k)%194]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,105) -> c[0,104) commuting=proved
+  extract LogicDataMerged0[0][0] phase=inner rounds=52 using ancilla[105,2562665) -> syndrome[0,2562560)
+  decode rounds=52 syndrome[0,2562560)
+  decode rounds=52 c[0,104)
+  Z[Cold[(rv_database + base + k)/194][(rv_database + base + k)%194]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+  measure X[LogicalAncilla[0][0]] -> c[104,131)
+  decode rounds=1 c[104,131)
+  frame on c[102,104) Z[Cold[(rv_database + base + k)/194][(rv_database + base + k)%194]]
+  frame on c[104,131) Z[Cold[(rv_database + base + k)/194][(rv_database + base + k)%194]]
+  alloc LogicalAncilla[1,2)
+  prepare |Y+> -> LogicalAncilla[1,2)
+  alloc ancilla[2562665,2562666)
+  prepare |+> -> ancilla[2562665,2562666)
+  alloc ancilla[2562666,2562770)
+  merged_operand_2 LogicDataMerged1 = merge X[Cold[(rv_database + base + k)/194][(rv_database + base + k)%194]] Z[LogicalAncilla[1][0]] with ancilla[2562665,2562666) checks ancilla[2562666,2562770) -> c[131,235) commuting=proved
+  extract LogicDataMerged1[0][0] phase=inner rounds=52 using ancilla[2562770,5125330) -> syndrome[2562560,5125120)
+  decode rounds=52 syndrome[2562560,5125120)
+  decode rounds=52 c[131,235)
+  X[Cold[(rv_database + base + k)/194][(rv_database + base + k)%194]] Z[LogicalAncilla[1][0]] = split LogicDataMerged1
+  measure X[LogicalAncilla[1][0]] -> c[235,262)
+  decode rounds=1 c[235,262)
+  frame on c[233,235) X[Cold[(rv_database + base + k)/194][(rv_database + base + k)%194]]
+  frame on c[235,262) X[Cold[(rv_database + base + k)/194][(rv_database + base + k)%194]]
+  alloc LogicalAncilla[2,3)
+  prepare |Y+> -> LogicalAncilla[2,3)
+  alloc ancilla[5125330,5125331)
+  prepare |+> -> ancilla[5125330,5125331)
+  alloc ancilla[5125331,5125435)
+  merged_operand_2 LogicDataMerged2 = merge Z[Cold[(rv_database + base + k)/194][(rv_database + base + k)%194]] Z[LogicalAncilla[2][0]] with ancilla[5125330,5125331) checks ancilla[5125331,5125435) -> c[262,366) commuting=proved
+  extract LogicDataMerged2[0][0] phase=inner rounds=52 using ancilla[5125435,7687995) -> syndrome[5125120,7687680)
+  decode rounds=52 syndrome[5125120,7687680)
+  decode rounds=52 c[262,366)
+  Z[Cold[(rv_database + base + k)/194][(rv_database + base + k)%194]] Z[LogicalAncilla[2][0]] = split LogicDataMerged2
+  measure X[LogicalAncilla[2][0]] -> c[366,393)
+  decode rounds=1 c[366,393)
+  frame on c[364,366) Z[Cold[(rv_database + base + k)/194][(rv_database + base + k)%194]]
+  frame on c[366,393) Z[Cold[(rv_database + base + k)/194][(rv_database + base + k)%194]]
+  alloc ancilla[7687995,7687996)
+  prepare |+> -> ancilla[7687995,7687996)
+  alloc ancilla[7687996,7688100)
+  merged_operand_1 LogicDataMerged3 = merge Z[Cold[(rv_database + base + k)/194][(rv_database + base + k)%194]] with ancilla[7687995,7687996) checks ancilla[7687996,7688100) -> c[393,497) commuting=proved
+  extract LogicDataMerged3[0][0] phase=inner rounds=52 using ancilla[7688100,10212804) -> syndrome[7687680,10212384)
+  decode rounds=52 syndrome[7687680,10212384)
+  decode rounds=52 c[393,497)
+  Z[Cold[(rv_database + base + k)/194][(rv_database + base + k)%194]] = split LogicDataMerged3
+  source c[mb] <- c[495,497)
+

@@ -53,13 +53,17 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (
   (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
 include hu hrb ht hb hTab hPmA hPm1A hT hv
 
-/-- ★★★ **The `gidney2025` row as a semantic contract** at the lowered program, under the paper's
-Assumption 2 (`Assumption2 u`), the instance's margin (`SuccessMargin u`) and trace preservation
-of the lowered program. -/
-theorem top_semantic (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
-    (hA2 : Assumption2 u) (hmargin : SuccessMargin u)
+/-- ★★★ **The `gidney2025` row with any `outcomes` column as a semantic contract** at the lowered
+program: its `requires`, `assumes` and `ensures` are the parsed row's, and the column holds at the
+program's output from `|0⟩` (`hO`), under trace preservation of the lowered program. -/
+theorem top_semantic_of_outcomes (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
+    (O : Outcomes)
+    (hO : specOutcomes { trow with outcomes := O } gDefs (topFuel F u) c (u "dim")
+      (c_eval (topCmd u (aCmd T (uA u) aenv tb))
+        (outerOf (u "dim") (fun _ ↦ false) (fun _ ↦ false))))
     (htp : TracePres (topCmd u (aCmd T (uA u) aenv tb))) :
-    SemanticAt trow gDefs (topFuel F u) c (u "dim") (topCmd u (aCmd T (uA u) aenv tb)) := by
+    SemanticAt { trow with outcomes := O } gDefs (topFuel F u) c (u "dim")
+      (topCmd u (aCmd T (uA u) aenv tb)) := by
   refine ⟨⟨_, trow_assumes, rfl⟩, ⟨_, TopFramed.trow_ensures, rfl⟩, fun ρ hp ↦ ?_⟩
   obtain ⟨hvalid, hpre⟩ := hp
   set C := topCmd u (aCmd T (uA u) aenv tb) with hC
@@ -102,17 +106,29 @@ theorem top_semantic (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
     rw [TopFramed.trow_ensures]
     intro p hp
     simp at hp
-  · -- the `outcomes` column, under Assumption 2
-    have hmass : (1 / 8 : ℝ) ≤ progMass T u :=
-      progMass_ge_eighth_of_assumption2 (topFuel F u) c T u hu hrb hTab hr
-        (residue_fuel_le (F + 1) u) hA2
-        (readoutGap_of_top (topFuel F u) c u hu hr
-        (le_trans (show 1 ≤ 2 * u "P" + u "W1" + u "w1" + 14 by omega)
-          (residue_fuel_le (F + 1) u))) hmargin
-    exact (top_outcomes_iff F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr).mpr hmass
+  · -- the `outcomes` column
+    exact hO
+
+/-- ★★★ **The `gidney2025` row as a semantic contract** at the lowered program, under the paper's
+Assumption 2 (`Assumption2 u`), the instance's margin (`SuccessMargin u`) and trace preservation
+of the lowered program. -/
+theorem top_semantic (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
+    (hA2 : Assumption2 u) (hmargin : SuccessMargin u)
+    (htp : TracePres (topCmd u (aCmd T (uA u) aenv tb))) :
+    SemanticAt trow gDefs (topFuel F u) c (u "dim") (topCmd u (aCmd T (uA u) aenv tb)) := by
+  have hmass : (1 / 8 : ℝ) ≤ progMass T u :=
+    progMass_ge_eighth_of_assumption2 (topFuel F u) c T u hu hrb hTab hr
+      (residue_fuel_le (F + 1) u) hA2
+      (readoutGap_of_top (topFuel F u) c u hu hr
+      (le_trans (show 1 ≤ 2 * u "P" + u "W1" + u "w1" + 14 by omega)
+        (residue_fuel_le (F + 1) u))) hmargin
+  exact top_semantic_of_outcomes F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr
+    trow.outcomes
+    ((top_outcomes_iff F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr).mpr hmass) htp
 
 end top
 
+#verify_clean top_semantic_of_outcomes
 #verify_clean top_semantic
 
 end FormalRV.Audit.Gidney2025.Compilation

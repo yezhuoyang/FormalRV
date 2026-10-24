@@ -1,0 +1,4 @@
+gadget synthItemZ3__Hot2[LogicData: 440, c: 0, ancilla: 0](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d13_w16_ws[16] Cold, Surface[90 + P*5017880 + 20895579] LogicalAncilla, Surface[424] Hot2):
+  requires w0 + 1 ≤ 424
+  frame Z[Hot2[w0][0]]
+

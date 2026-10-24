@@ -143,10 +143,34 @@ let ge2021fixed = {
   event="one recovery: ehRecoverable on the measured exponent registers";
   source="FormalRV/Audit/GidneyEkera2021Fixed/Semantic/Compilation/StochasticSuccess.lean (fxRate*, fx_value)"}
 
+(* Gidney2025Fixed/Semantic/Validation/PointSuccess.lean: Gidney 2025's program at Ekerå–Håstad
+   s = 1 (one recovery from one run), its hot surface code at d = 27 and its 2D-yoked cold storage
+   at inner distance 13. A hot block-round at the paper's 10^-15 at d = 25 (Gidney2025's
+   g25RateHot) times (100p)^((27-25)/2) = 10^-1 at p = 10^-3, the standard surface-code suppression;
+   a yoked block-round at Gidney2025's 194·10^-15 at inner distance 11 times 50^-(13-11), the 2D
+   fit p_L ∝ 50^-d of the yoked-surface-code paper (arXiv:2312.04522), more pessimistic than the
+   gain 150 per unit distance of Gidney 2025's Figure 6; a logical measurement or |Y+> at its
+   d = 27 rounds; the CCZ-type and |T> states at Gidney2025's factory rates (the factories are
+   contracts that do not depend on the data distance). The source success 0.887 of the recoverable
+   event at the point (rec_margin_point, under the paper's Assumption 2 for it), less the gradient
+   preparation's synthesis budget 2·10^-9·32. *)
+let gidney2025fixed = {
+  paper="gidney2025fixed";
+  toffoli=Ccz_state;
+  codes=["Surface",{per_round=q "1/10000000000000000";logicals=1};
+         "YokedSurface2D_d13_w16_ws",{per_round=q "194/2500000000000000000";logicals=194}];
+  measurement=q "27/10000000000000000";
+  ccz=q "1/1000000000000"; t=q "1/10000000";
+  source_success=q "887/1000"; synthesis_error=q "64/1000000000";
+  bound=q "886999936/1000000000";
+  event="one recovery: Recoverable(1005, 1023, d, 2^1030, 2^1006) on the two measured frequency words (s = 1)";
+  source="FormalRV/Audit/Gidney2025Fixed/Semantic/Validation/PointSuccess.lean (point_success_fault)"}
+
 let of_paper p =
   let r = match p with
     | "ge2021" -> ge2021 | "gidney2025" -> gidney2025 | "cainxu" -> cainxu
     | "zhou2025" -> zhou2025 | "jacinto2026" -> jacinto2026 | "ge2021fixed" -> ge2021fixed
+    | "gidney2025fixed" -> gidney2025fixed
     | p -> fail ("no published rates for " ^ p) in
   if Q.gt r.bound (Q.sub r.source_success r.synthesis_error) then
     fail (p ^ ": the bound exceeds the source success less the synthesis error");
