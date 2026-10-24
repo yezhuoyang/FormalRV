@@ -7,7 +7,7 @@ Compose each complete prime body and then the prime-indexed loop using parsed ca
 **Example.** A loop proof establishes {I(i)} body(i) {I(i+1)}; induction gives {I(0)} all primes {I(P)} for the actual P distinct table rows.
 
 <details>
-<summary>Proof modules (69)</summary>
+<summary>Proof modules (71)</summary>
 
 - [ArrFreeLower](ArrFreeLower.lean)
 - [EnvLower](EnvLower.lean)
@@ -37,6 +37,8 @@ Compose each complete prime body and then the prime-indexed loop using parsed ca
 - [OnePrimeReq](OnePrimeReq.lean)
 - [OnePrimeReq2](OnePrimeReq2.lean)
 - [OnePrimeReq3](OnePrimeReq3.lean)
+- [OnePrimeRestChain](OnePrimeRestChain.lean)
+- [OnePrimeRestPair](OnePrimeRestPair.lean)
 - [OnePrimeRests](OnePrimeRests.lean)
 - [OnePrimeRestsB](OnePrimeRestsB.lean)
 - [OnePrimeRowBasis](OnePrimeRowBasis.lean)

@@ -51,6 +51,55 @@ theorem rec_outcomes_on_data (fuel : Nat) (c : Ctx) (u : String → Nat) (D : Na
   rw [rec_source_event_width fuel c u hu hx hg A r₀, hrb]
   exact hdata
 
+/-- ★★★★★★★ **An artifact with pins under independent stochastic faults, judged by single-shot
+recovery**, for any source lowering `C` that meets the recoverable row (`hsem`) and any
+instantiation with `gradBits` synthesis requests (`hcount`): every realisation `N` with
+stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` recovers the logarithm
+with probability at least `exp(−Λ)·(b − 2·10⁻⁹·gradBits)`, from every admitted input. -/
+theorem rec_success_fault_in {SG : GadgetEnv} {SP : Circ} {Ar : QppmFile}
+    (hP : ArtifactPins SG SP Ar) (F : Nat) (c : Ctx) (u : String → Nat) (aenv : ArrEnv)
+    (env : VarEnv) (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hrb : c.recBase = u "top")
+    (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
+    (C : BaseCom (u "dim")) (k : Nat)
+    (hlow : ∀ G, (elabAt SG aenv (G + k) env SP).toBaseCom aenv (u "dim") env 0 = some C)
+    (A r₀ : Nat) (b : SExpr) (bv : ℝ) (hbv : (SExpr.evalF gDefs (topFuel F u) c b).re = bv)
+    (hsem : TracePres C → SemanticAt (trowRec A r₀ b) gDefs (topFuel F u) c (u "dim") C)
+    (hcount : ∀ f Gp, inst Ar.gadgets aenv f env Ar.prog = some Gp → countAll Gp = u "gradBits")
+    (D Bmax Rmax ab mb ma n : Nat) (hdata : u "recTop" ≤ D)
+    (hD : D ≤ ab) (hA' : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < u "dim")
+    (hadm : (dict SP).map (fun R ↦ admitLB D aenv
+      (admitCallB SG D aenv (synthOKB D aenv) n) (synthOKB D aenv) env 0 R) = some true)
+    (f F' sites r : Nat)
+    (hfit : groundFit (ctPolicy aenv) Ar.gadgets f F' aenv ab mb ma env Ar.prog = some (sites, r))
+    (hsites : sites ≤ Bmax) (hrec : r ≤ Rmax)
+    (N : Square (u "dim") → Square (u "dim")) (qs : List ℝ)
+    (hN : FaultGround (ctPolicy aenv) Ar.gadgets f F' aenv (u "dim") ab mb ma env Ar.prog N qs)
+    (hlt : ∀ q ∈ qs, q < 1) (Λ : ℝ) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ Λ)
+    (ρ : DensityMat (u "dim")) (hvρ : ValidState ρ)
+    (ha : StateAssertionHolds gDefs (topFuel F u) c (u "dim") trow.assumes ρ)
+    (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn (u "dim") (pool ma mb (mb + r)) ρ) :
+    Real.exp (-Λ) * (bv - 2 / 10 ^ 9 * u "gradBits") ≤
+      (eventProb gDefs (topFuel F u) c (u "dim") (N ρ) (recPred A r₀)).re := by
+  obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
+    artifact_meets_row_ct_in hP (trowRec A r₀ b) gDefs (topFuel F u) c aenv env (u "dim") C k
+      hlow hsem D Bmax Rmax ab mb ma n hD hA' hR hM hadm f F' sites r hfit hsites hrec
+  have hcnt : countAll Gp = u "gradBits" := hcount f Gp hinst
+  rw [hcnt] at hε
+  have N0 := top_num _ c u hu hr
+  have hd := rec_outcomes_on_data (topFuel F u) c u D hu hrb (by have := N0.mx1; omega)
+    (by have := N0.g2; omega) (by have := N0.recs; have := N0.recTop; omega) A r₀ b
+  have hw := happ.outcomes (by omega) hd ρ hvρ ha hcl
+  obtain ⟨p, hp, hpe⟩ := hw
+  simp only [CmpOp.relR, hbv] at hp
+  have hs : bv - 2 / 10 ^ 9 * u "gradBits" ≤
+      (eventProb gDefs (topFuel F u) c (u "dim") (c_eval actual ρ) (recPred A r₀)).re := by
+    have := (abs_le.mp hpe).1
+    linarith
+  have hwd : c.recBase + eventWidth gDefs (topFuel F u) c (recPred A r₀) ≤ u "dim" := by
+    have : c.recBase + eventWidth gDefs (topFuel F u) c (recPred A r₀) ≤ D := hd
+    omega
+  exact fault_event_ge hden hN hlt Λ hΛ gDefs (topFuel F u) c (recPred A r₀) hwd ρ hvρ.1 _ hs
+
 section point
 variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
   (tb : Nat → Nat)
@@ -124,29 +173,23 @@ theorem rec_success_fault (A r₀ : Nat) (h5 : 5 ≤ u "mx") (hA : 0 < A) (hr0 :
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn (u "dim") (pool ma mb (mb + r)) ρ) :
     Real.exp (-Λ) * (bv - 2 / 10 ^ 9 * u "gradBits") ≤
       (eventProb gDefs (topFuel F u) c (u "dim") (N ρ) (recPred A r₀)).re := by
-  obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
-    rec_artifact_meets F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr A r₀ h5 hA hr0 hr'
-      htail hA2 b bv hbv hmargin D Bmax Rmax ab mb ma n hD hA' hR hM hadm f F' sites r hfit hsites
-      hrec
-  have hcount : countAll Gp = u "gradBits" := program_requests aenv f env u hv hinst
-  rw [hcount] at hε
-  have N0 := top_num _ c u hu hr
-  have hd := rec_outcomes_on_data (topFuel F u) c u D hu hrb (by have := N0.mx1; omega)
-    (by have := N0.g2; omega) (by have := N0.recs; have := N0.recTop; omega) A r₀ b
-  have hw := happ.outcomes (by omega) hd ρ hvρ ha hcl
-  obtain ⟨p, hp, hpe⟩ := hw
-  simp only [CmpOp.relR, hbv] at hp
-  have hs : bv - 2 / 10 ^ 9 * u "gradBits" ≤
-      (eventProb gDefs (topFuel F u) c (u "dim") (c_eval actual ρ) (recPred A r₀)).re := by
-    have := (abs_le.mp hpe).1
-    linarith
-  have hwd : c.recBase + eventWidth gDefs (topFuel F u) c (recPred A r₀) ≤ u "dim" := by
-    have : c.recBase + eventWidth gDefs (topFuel F u) c (recPred A r₀) ≤ D := hd
-    omega
-  exact fault_event_ge hden hN hlt Λ hΛ gDefs (topFuel F u) c (recPred A r₀) hwd ρ hvρ.1 _ hs
+  have hmass : bv ≤ progMassOn (wordEv (recEv A r₀ u) u) T u :=
+    progMassOn_recEv_ge (topFuel F u) c T u hu hrb hTab hr A r₀ h5 hA hr0 hr' htail
+      (residue_fuel_le (F + 1) u) hA2 bv hmargin
+  exact rec_success_fault_in g25_pins F c u aenv env hu hrb hr _ 72
+    (fun G ↦ by
+      rw [← gadgets_are_the_rows, ← program_is_the_row]
+      exact top_lowering F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr G)
+    A r₀ b bv hbv
+    (top_semantic_of_outcomes F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr _
+      ((rec_top_outcomes_iff F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr A r₀ b bv
+        hbv).mpr hmass))
+    (fun f _ h ↦ program_requests aenv f env u hv h) D Bmax Rmax ab mb ma n hdata hD hA' hR hM
+    hadm f F' sites r hfit hsites hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl
 
 end point
 
+#verify_clean rec_success_fault_in
 #verify_clean rec_artifact_meets
 #verify_clean rec_success_fault
 

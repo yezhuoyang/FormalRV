@@ -202,12 +202,9 @@ theorem rec_event_key (u : String → Nat) (c : Ctx) (hrb : c.recBase = u "top")
   rw [e1, e2, wordEv, recEv, keyL_W6, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hw1,
     Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt hw1, zero_add]
 
-section dist
-variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
-  (hTab : T.At c)
+section distOf
+variable (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
   (N : TopNum u) (CA CM CP C1 C2 : BaseCom (u "dim"))
-  (hra : SProp'.holds gDefs (ApproxFramed.aFuel F (uA u)) (cA c u) ApproxFramed.arow.requires)
-  (hrowA : SourceRow ApproxFramed.arow gDefs (ApproxFramed.aFuel F (uA u)) (cA c u) (u "dim") CA)
   (FM : Nat) (cM : Ctx) (hvM : HoareMzFramedRow.Values cM (vM u))
   (hblockM : Block HoareMzFramedRow.mzRow gDefs FM cM (u "dim") CM)
   (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") (u "gradBase") (u "gradBits") cP)
@@ -216,10 +213,11 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrow1 : SourceRow QftMeasureFramed.mrow gDefs (F1 + 2) c1 (u "dim") C1)
   (F2 : Nat) (c2 : Ctx) (hc2 : HoareQftMeasureValues.RowCtx (v2 u) c2)
   (hrow2 : SourceRow QftMeasureFramed.mrow gDefs (F2 + 2) c2 (u "dim") C2)
-include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
+  (I2 : StartInv T u CA)
+include hu N hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2 I2
 
 /-- ★★★ the recoverable outcome at the top's output is a bound on the record distribution -/
-theorem rec_top_outcome_iff (F3 : Nat) (hrb : c.recBase = u "top")
+theorem rec_top_outcome_iff_of (F3 : Nat) (hrb : c.recBase = u "top")
     (hm : 2 ≤ u "mx" - u "my") (A r₀ : Nat) (b : SExpr) (bv : ℝ)
     (hb : (SExpr.evalF gDefs (F3 + 3) c b).re = bv) :
     specOutcomes (trowRec A r₀ b) gDefs (F3 + 3) c (u "dim") (ρ6 u CA CM CP C1 C2) ↔
@@ -252,13 +250,67 @@ theorem rec_top_outcome_iff (F3 : Nat) (hrb : c.recBase = u "top")
       event_branches (W6 u) hW6lt (wordEv (recEv A r₀ u) u) _, W6_length]
     refine Finset.sum_congr rfl (fun M hM ↦ ?_)
     split_ifs
-    · rw [branch_trace F c T u hu hTab N CA CM CP C1 C2 hra hrowA FM cM hvM hblockM FP cP hvP hblockP
-        F1 c1 hc1 hrow1 F2 c2 hc2 hrow2 M (Finset.mem_range.mp hM)]
+    · rw [branch_trace_of T u N CA CM CP C1 C2 FM cM hvM hblockM FP cP hvP hblockP
+        F1 c1 hc1 hrow1 F2 c2 hc2 hrow2 I2 M (Finset.mem_range.mp hM)]
       rfl
     · rfl
   rw [hsum]
 
+end distOf
+
+section dist
+variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
+  (hTab : T.At c)
+  (N : TopNum u) (CA CM CP C1 C2 : BaseCom (u "dim"))
+  (hra : SProp'.holds gDefs (ApproxFramed.aFuel F (uA u)) (cA c u) ApproxFramed.arow.requires)
+  (hrowA : SourceRow ApproxFramed.arow gDefs (ApproxFramed.aFuel F (uA u)) (cA c u) (u "dim") CA)
+  (FM : Nat) (cM : Ctx) (hvM : HoareMzFramedRow.Values cM (vM u))
+  (hblockM : Block HoareMzFramedRow.mzRow gDefs FM cM (u "dim") CM)
+  (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") (u "gradBase") (u "gradBits") cP)
+  (hblockP : Block GradientPrepFramed.row gDefs FP cP (u "dim") CP)
+  (F1 : Nat) (c1 : Ctx) (hc1 : HoareQftMeasureValues.RowCtx (v1 u) c1)
+  (hrow1 : SourceRow QftMeasureFramed.mrow gDefs (F1 + 2) c1 (u "dim") C1)
+  (F2 : Nat) (c2 : Ctx) (hc2 : HoareQftMeasureValues.RowCtx (v2 u) c2)
+  (hrow2 : SourceRow QftMeasureFramed.mrow gDefs (F2 + 2) c2 (u "dim") C2)
+include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
+
+/-- ★★★ the recoverable outcome at the top's output is a bound on the record distribution -/
+theorem rec_top_outcome_iff (F3 : Nat) (hrb : c.recBase = u "top")
+    (hm : 2 ≤ u "mx" - u "my") (A r₀ : Nat) (b : SExpr) (bv : ℝ)
+    (hb : (SExpr.evalF gDefs (F3 + 3) c b).re = bv) :
+    specOutcomes (trowRec A r₀ b) gDefs (F3 + 3) c (u "dim") (ρ6 u CA CM CP C1 C2) ↔
+      bv ≤ ∑ M ∈ Finset.range (2 ^ (u "mx" + u "my")),
+        if wordEv (recEv A r₀ u) u M then topDist T u M else 0 :=
+  rec_top_outcome_iff_of c T u hu N CA CM CP C1 C2 FM cM hvM hblockM FP cP hvP hblockP F1 c1 hc1
+    hrow1 F2 c2 hc2 hrow2 (start_inv F c T u hu hTab N CA hra hrowA) F3 hrb hm A r₀ b bv hb
+
 end dist
+
+section topOf
+variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
+  (hrb : c.recBase = u "top") (CA : BaseCom (u "dim")) (I2 : StartInv T u CA)
+include hu hrb I2
+
+/-- ★★★ the recoverable outcome column at `topCmd` of any approximate modexp with the start
+invariant, from `|0⟩`, is the bound `b ≤ progMassOn (recoverable)` -/
+theorem rec_top_outcomes_iff_of (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
+    (A r₀ : Nat) (b : SExpr) (bv : ℝ) (hbv : (SExpr.evalF gDefs (topFuel F u) c b).re = bv) :
+    specOutcomes (trowRec A r₀ b) gDefs (topFuel F u) c (u "dim")
+        (c_eval (topCmd u CA) (outerOf (u "dim") (fun _ ↦ false) (fun _ ↦ false))) ↔
+      bv ≤ progMassOn (wordEv (recEv A r₀ u) u) T u := by
+  have N := top_num _ c u hu hr
+  obtain ⟨F3, hF3⟩ : ∃ F3, topFuel F u = F3 + 3 :=
+    ⟨topFuel F u - 3, by have := topFuel_three F u; omega⟩
+  rw [hF3] at hbv
+  rw [top_output u N, hF3, progMassOn_eq_sum]
+  exact rec_top_outcome_iff_of c T u hu N _ _ _ _ _ 0 (cM c u)
+    (cM_values c u hu) (mz_block 0 c u hu) 0 (cP c u) (cP_vals c u hu)
+    (GradientPrepFramed.block 0 (u "dim") (u "gradBase") (u "gradBits") (cP c u) (cP_vals c u hu))
+    0 (cQ1 c u) (cQ1_row c u hu hrb) (q1_row 0 c u hu hrb)
+    0 (cQ2 c u) (cQ2_row c u hu hrb) (q2_row 0 c u hu hrb) I2 F3 hrb
+    (analytic_top _ c u hu hr).1 A r₀ b bv hbv
+
+end topOf
 
 section top
 variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
@@ -282,16 +334,8 @@ theorem rec_top_outcomes_iff (hr : SProp'.holds gDefs (topFuel F u) c trow.requi
       bv ≤ progMassOn (wordEv (recEv A r₀ u) u) T u := by
   have N := top_num _ c u hu hr
   obtain ⟨hra, -, hrowA⟩ := approx_at F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr 0
-  obtain ⟨F3, hF3⟩ : ∃ F3, topFuel F u = F3 + 3 :=
-    ⟨topFuel F u - 3, by have := topFuel_three F u; omega⟩
-  rw [hF3] at hbv
-  rw [top_output u N, hF3, progMassOn_eq_sum]
-  exact rec_top_outcome_iff (F + 1) c T u hu hTab N _ _ _ _ _ hra hrowA 0 (cM c u)
-    (cM_values c u hu) (mz_block 0 c u hu) 0 (cP c u) (cP_vals c u hu)
-    (GradientPrepFramed.block 0 (u "dim") (u "gradBase") (u "gradBits") (cP c u) (cP_vals c u hu))
-    0 (cQ1 c u) (cQ1_row c u hu hrb) (q1_row 0 c u hu hrb)
-    0 (cQ2 c u) (cQ2_row c u hu hrb) (q2_row 0 c u hu hrb) F3 hrb
-    (analytic_top _ c u hu hr).1 A r₀ b bv hbv
+  exact rec_top_outcomes_iff_of F c T u hu hrb _ (start_inv (F + 1) c T u hu hTab N _ hra hrowA) hr
+    A r₀ b bv hbv
 
 /-- ★★★ **The recoverable outcome column holds at the lowered program** under the paper's
 Assumption 2 for the recoverable event and a margin for `b`'s value. -/
@@ -319,6 +363,7 @@ theorem rec_top_outcomes (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
 end top
 
 #verify_clean rec_source_outcome_iff
+#verify_clean rec_top_outcomes_iff_of
 #verify_clean rec_top_outcomes_iff
 #verify_clean rec_top_outcomes
 

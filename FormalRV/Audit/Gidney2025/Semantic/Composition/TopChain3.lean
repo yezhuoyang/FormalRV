@@ -44,12 +44,15 @@ theorem qπ_off (Q : HoareQftMeasureState.Inst) (r : Nat) (f : Nat → Bool) (q 
   unfold qπ
   rw [QftMeasureFramed.labZ_spect (Qr Q r) _ _ _ _ _ q hq hn, testBit_bitWord f Q.dim q hq]
 
-section chain
-variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
-  (hTab : T.At c)
+/-- the state after the Hadamards and an approximate modexp `CA`, its records forgotten: what the
+rest of the top reads of `CA` (`start_inv` proves it for `gApproxModexp`'s lowering) -/
+def StartInv (T : Tables) (u : String → Nat) (CA : BaseCom (u "dim")) : Prop :=
+  BrInv [] (RAw u) (S2 u) (fun _ _ ↦ c0 u) (fun _ x ↦ L2 u x.1 (eA T u x))
+    (c_eval CA (ψ1 u * (ψ1 u)ᴴ))
+
+section chainOf
+variable (T : Tables) (u : String → Nat)
   (N : TopNum u) (CA CM CP C1 C2 : BaseCom (u "dim"))
-  (hra : SProp'.holds gDefs (aFuel F (uA u)) (cA c u) arow.requires)
-  (hrowA : SourceRow arow gDefs (aFuel F (uA u)) (cA c u) (u "dim") CA)
   (FM : Nat) (cM : Ctx) (hvM : HoareMzFramedRow.Values cM (vM u))
   (hblockM : Block mzRow gDefs FM cM (u "dim") CM)
   (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") (u "gradBase") (u "gradBits") cP)
@@ -58,10 +61,12 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrow1 : SourceRow mrow gDefs (F1 + 2) c1 (u "dim") C1)
   (F2 : Nat) (c2 : Ctx) (hc2 : HoareQftMeasureValues.RowCtx (v2 u) c2)
   (hrow2 : SourceRow mrow gDefs (F2 + 2) c2 (u "dim") C2)
-include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
+  (I2 : StartInv T u CA)
+include N hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2 I2
 
-/-- ★★★ the invariant after the whole top body -/
-theorem chain_inv :
+/-- ★★★ the invariant after the whole top body, from the start invariant of any approximate
+modexp -/
+theorem chain_inv_of :
     BrInv (W6 u) (B6 u) (S2 u) (amp6 T u) (lab6 T u)
       ((gU (u "dim") (u "gradBase") (u "gradBits"))ᴴ *
         c_eval C2 (c_eval C1 (c_eval CP (c_eval CM (c_eval CA (ψ1 u * (ψ1 u)ᴴ))))) *
@@ -80,8 +85,6 @@ theorem chain_inv :
   have hmzq : mzB u + (u "f" + 1) = q1B u := by unfold q1B mzB; rw [hcb]; ring
   have hfit : ∀ i, i < u "gradBits" → u "gradBase" + 1 + 3 * i < u "dim" := by
     intro i hi; omega
-  -- stage 1: the Hadamards and the approximate modexp
-  have I2 := start_inv F c T u hu hTab N CA hra hrowA
   -- stage 2: the measured accumulator, its records forgotten
   have hRA (q : Nat) (hq : q ∈ RAw u) : q < u "dim" ∧ ((u "top" ≤ q ∧ q < mzB u) ∨
       (u "recBase" ≤ q ∧ q < u "recTop")) := by
@@ -226,8 +229,36 @@ theorem chain_inv :
   rw [← hstate]
   exact key
 
+end chainOf
+
+section chain
+variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
+  (hTab : T.At c)
+  (N : TopNum u) (CA CM CP C1 C2 : BaseCom (u "dim"))
+  (hra : SProp'.holds gDefs (aFuel F (uA u)) (cA c u) arow.requires)
+  (hrowA : SourceRow arow gDefs (aFuel F (uA u)) (cA c u) (u "dim") CA)
+  (FM : Nat) (cM : Ctx) (hvM : HoareMzFramedRow.Values cM (vM u))
+  (hblockM : Block mzRow gDefs FM cM (u "dim") CM)
+  (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") (u "gradBase") (u "gradBits") cP)
+  (hblockP : Block GradientPrepFramed.row gDefs FP cP (u "dim") CP)
+  (F1 : Nat) (c1 : Ctx) (hc1 : HoareQftMeasureValues.RowCtx (v1 u) c1)
+  (hrow1 : SourceRow mrow gDefs (F1 + 2) c1 (u "dim") C1)
+  (F2 : Nat) (c2 : Ctx) (hc2 : HoareQftMeasureValues.RowCtx (v2 u) c2)
+  (hrow2 : SourceRow mrow gDefs (F2 + 2) c2 (u "dim") C2)
+include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
+
+/-- ★★★ the invariant after the whole top body -/
+theorem chain_inv :
+    BrInv (W6 u) (B6 u) (S2 u) (amp6 T u) (lab6 T u)
+      ((gU (u "dim") (u "gradBase") (u "gradBits"))ᴴ *
+        c_eval C2 (c_eval C1 (c_eval CP (c_eval CM (c_eval CA (ψ1 u * (ψ1 u)ᴴ))))) *
+        gU (u "dim") (u "gradBase") (u "gradBits")) :=
+  chain_inv_of T u N CA CM CP C1 C2 FM cM hvM hblockM FP cP hvP hblockP F1 c1 hc1 hrow1 F2 c2 hc2
+    hrow2 (start_inv F c T u hu hTab N CA hra hrowA)
+
 end chain
 
+#verify_clean chain_inv_of
 #verify_clean chain_inv
 
 end FormalRV.Audit.Gidney2025.TopFramed

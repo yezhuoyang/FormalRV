@@ -50,6 +50,94 @@ theorem gadgets_are_the_rows : ResourceProof.gGadgets = g25SourceGadgets := rfl
 
 theorem program_is_the_row : ResourceProof.gProgC = g25SourceProgram := rfl
 
+section generic
+variable {SG : GadgetEnv} {SP : Circ} {A : QppmFile} (hP : ArtifactPins SG SP A)
+include hP
+
+/-- ★★★★ **Every source execution at an admitted point meets a row the lowered program meets**,
+for any source with pins: the source executes to its lowering `C` (`hlow`), which preserves trace
+because the source is admitted (`source_tracePres`), so `hsem` applies. -/
+theorem source_semantic_in (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (aenv : ArrEnv)
+    (env : VarEnv) (dim : Nat) (C : BaseCom dim) (k : Nat)
+    (hlow : ∀ G, (elabAt SG aenv (G + k) env SP).toBaseCom aenv dim env 0 = some C)
+    (hsem : TracePres C → SemanticAt b de fuel c dim C)
+    (D n : Nat) (hD : D ≤ dim)
+    (hadm : ∀ R, dict SP = some R →
+      AdmitL (AdmitCall SG (SynthOK D aenv) D aenv n) (SynthOK D aenv) D aenv env 0 R)
+    (Cs : BaseCom dim) (hCs : GAt SG aenv dim env 0 SP Cs) :
+    SemanticAt b de fuel c dim Cs := by
+  obtain ⟨T0, hT0, -⟩ := Option.map_eq_some_iff.mp hP.prog
+  have hg := hP.gadgets
+  rw [compileGadgetsW_raw false .autoOpen] at hg
+  obtain ⟨L, hL, -⟩ := Option.map_eq_some_iff.mp hg
+  have hlib : LibCompiledW false .autoOpen SG L :=
+    libCompiledW_raw false .autoOpen SG L hL
+      (fun d hd ↦ List.all_eq_true.mp hP.shift.2 d hd)
+  -- a body the chain compiles has a dictionary IR: `compileKW` starts with `dict`
+  have hdict : ∀ (b : Circ) (Tb : QParamPPMAST), compileKW false .autoOpen b = some Tb →
+      ∃ R, dict b = some R := by
+    intro b Tb hTb
+    simp only [compileKW, Option.bind_eq_some_iff, Option.map_eq_some_iff] at hTb
+    obtain ⟨R, hR, -⟩ := hTb
+    exact ⟨R, hR⟩
+  have htp : TracePres Cs :=
+    source_tracePres D hD (gadgetsOK_of_b hP.ok)
+      (fun g d hd ↦ by
+        obtain ⟨pg, -, -, hcomp, hshift⟩ := hlib g d hd
+        exact ⟨hdict _ _ hcomp, hshift⟩) n env
+      SP hP.shift.1 hadm (hdict _ _ hT0) hCs
+  obtain ⟨f, hf⟩ := hCs
+  have e : Cs = C := Option.some.inj ((hf (f + k) (by omega) env).symm.trans (hlow f))
+  subst e
+  exact hsem htp
+
+/-- ★★★★★ **An artifact with pins meets a row its source's lowering meets**, within the synthesis
+budget of its instantiation, at every parameter point where admission and the footprint check
+pass. -/
+theorem artifact_meets_row_in (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (aenv : ArrEnv) (env : VarEnv) (dim : Nat) (C : BaseCom dim) (k : Nat)
+    (hlow : ∀ G, (elabAt SG aenv (G + k) env SP).toBaseCom aenv dim env 0 = some C)
+    (hsem : TracePres C → SemanticAt b de fuel c dim C)
+    (policy : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
+    (hpol : ∀ q b, policy q = some b → CallFree b = true)
+    (D Bmax Rmax ab mb ma n : Nat)
+    (hcert : ∀ genv, SynthCert genv aenv dim D Bmax Rmax policy eps)
+    (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim)
+    (hadm : (dict SP).map (fun R ↦ admitLB D aenv
+      (admitCallB SG D aenv (synthOKB D aenv) n) (synthOKB D aenv) env 0 R) = some true)
+    (f F' sites r : Nat)
+    (hfit : groundFit policy A.gadgets f F' aenv ab mb ma env A.prog = some (sites, r))
+    (hsites : sites ≤ Bmax) (hrec : r ≤ Rmax) :
+    ∃ (actual : BaseCom dim) (ε : ℝ) (Gp : List QParamPPMAST),
+      groundDenote policy A.gadgets f F' aenv dim ab mb ma env A.prog = some actual ∧
+      inst A.gadgets aenv f env A.prog = some Gp ∧ ε ≤ budget eps Gp ∧
+      ApproxSemanticAt b de fuel c dim D (pool ma mb (mb + r)) ε actual := by
+  obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp hP.prog
+  have hg := hP.gadgets
+  rw [compileGadgetsW_raw false .autoOpen] at hg
+  obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
+  have hlib : LibCompiledW false .autoOpen SG L :=
+    libCompiledW_raw false .autoOpen SG L hL
+      (fun d hd ↦ List.all_eq_true.mp hP.shift.2 d hd)
+  have hadm' : ∀ R, dict SP = some R →
+      AdmitL (AdmitCall SG (SynthOK D aenv) D aenv n) (SynthOK D aenv) D aenv env 0 R := by
+    intro R hR
+    have h := hadm
+    rw [hR, Option.map_some, Option.some.injEq] at h
+    exact admit_of_b SG n env 0 R h
+  have hE := ground_endpoint_synth_with false .autoOpen SG policy eps L aenv dim
+    D Bmax Rmax ab mb ma env SP T0 (hcert L) (gadgetsOK_of_b hP.ok) hlib hT0
+    hP.shift.1 hpol hD hA hR hM n hadm'
+  have hsrc := source_semantic_in hP b de fuel c aenv env dim C k hlow hsem D n (by omega) hadm'
+  have hfit' : groundFit policy (printedLib L) f F' aenv ab mb ma env (printed T0) =
+      some (sites, r) := by rw [hLp, hTp]; exact hfit
+  obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
+    endpoint_spec hE hsrc f F' sites r hfit' hsites hrec
+  rw [hLp, hTp] at hden hinst
+  exact ⟨actual, ε, Gp, hden, hinst, hε, happ⟩
+
+end generic
+
 section point
 variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
   (tb : Nat → Nat)
@@ -76,35 +164,12 @@ theorem source_semantic_of (O : Outcomes)
       AdmitL (AdmitCall g25SourceGadgets (SynthOK D aenv) D aenv n) (SynthOK D aenv) D aenv env 0
         R)
     (Cs : BaseCom (u "dim")) (hCs : GAt g25SourceGadgets aenv (u "dim") env 0 g25SourceProgram Cs) :
-    SemanticAt { trow with outcomes := O } gDefs (topFuel F u) c (u "dim") Cs := by
-  obtain ⟨T0, hT0, -⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
-  have hg := gadgets_are_the_compilation
-  rw [compileGadgetsW_raw false .autoOpen] at hg
-  obtain ⟨L, hL, -⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiledW false .autoOpen g25SourceGadgets L :=
-    libCompiledW_raw false .autoOpen g25SourceGadgets L hL
-      (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
-  -- a body the chain compiles has a dictionary IR: `compileKW` starts with `dict`
-  have hdict : ∀ (b : Circ) (Tb : QParamPPMAST), compileKW false .autoOpen b = some Tb →
-      ∃ R, dict b = some R := by
-    intro b Tb hTb
-    simp only [compileKW, Option.bind_eq_some_iff, Option.map_eq_some_iff] at hTb
-    obtain ⟨R, hR, -⟩ := hTb
-    exact ⟨R, hR⟩
-  have htp : TracePres Cs :=
-    source_tracePres D hD (gadgetsOK_of_b source_gadgets_ok)
-      (fun g d hd ↦ by
-        obtain ⟨pg, -, -, hcomp, hshift⟩ := hlib g d hd
-        exact ⟨hdict _ _ hcomp, hshift⟩) n env
-      g25SourceProgram source_shift_free.1 hadm (hdict _ _ hT0) hCs
-  have hlow := top_lowering F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr
-  obtain ⟨f, hf⟩ := hCs
-  have e : Cs = topCmd u (aCmd T (uA u) aenv tb) := by
-    have h1 := hf (f + 72) (by omega) env
-    rw [← gadgets_are_the_rows, ← program_is_the_row] at h1
-    exact Option.some.inj (h1.symm.trans (hlow f))
-  subst e
-  exact hsem htp
+    SemanticAt { trow with outcomes := O } gDefs (topFuel F u) c (u "dim") Cs :=
+  source_semantic_in g25_pins _ gDefs (topFuel F u) c aenv env (u "dim") _ 72
+    (fun G ↦ by
+      rw [← gadgets_are_the_rows, ← program_is_the_row]
+      exact top_lowering F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr G)
+    hsem D n hD hadm Cs hCs
 
 /-- ★★★★ **Every source execution at an admitted point meets the `gidney2025` row**, under the
 paper's Assumption 2 and the instance's margin (`top_semantic`). -/
@@ -143,33 +208,13 @@ theorem artifact_meets_spec_of (O : Outcomes)
         some actual ∧
       inst g25Artifact.gadgets aenv f env g25Artifact.prog = some Gp ∧ ε ≤ budget eps Gp ∧
       ApproxSemanticAt { trow with outcomes := O } gDefs (topFuel F u) c (u "dim") D
-        (pool ma mb (mb + r)) ε actual := by
-  obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
-  have hg := gadgets_are_the_compilation
-  rw [compileGadgetsW_raw false .autoOpen] at hg
-  obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiledW false .autoOpen g25SourceGadgets L :=
-    libCompiledW_raw false .autoOpen g25SourceGadgets L hL
-      (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
-  have hadm' : ∀ R, dict g25SourceProgram = some R →
-      AdmitL (AdmitCall g25SourceGadgets (SynthOK D aenv) D aenv n) (SynthOK D aenv) D aenv env
-        0 R := by
-    intro R hR
-    have h := hadm
-    rw [hR, Option.map_some, Option.some.injEq] at h
-    exact admit_of_b g25SourceGadgets n env 0 R h
-  have hE := ground_endpoint_synth_with false .autoOpen g25SourceGadgets policy eps L aenv (u "dim")
-    D Bmax Rmax ab mb ma env g25SourceProgram T0 (hcert L) (gadgetsOK_of_b source_gadgets_ok)
-    hlib hT0
-    source_shift_free.1 hpol hD hA hR hM n hadm'
-  have hsrc := source_semantic_of F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr O hsem
-    D n (by omega) hadm'
-  have hfit' : groundFit policy (printedLib L) f F' aenv ab mb ma env (printed T0) =
-      some (sites, r) := by rw [hLp, hTp]; exact hfit
-  obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
-    endpoint_spec hE hsrc f F' sites r hfit' hsites hrec
-  rw [hLp, hTp] at hden hinst
-  exact ⟨actual, ε, Gp, hden, hinst, hε, happ⟩
+        (pool ma mb (mb + r)) ε actual :=
+  artifact_meets_row_in g25_pins _ gDefs (topFuel F u) c aenv env (u "dim") _ 72
+    (fun G ↦ by
+      rw [← gadgets_are_the_rows, ← program_is_the_row]
+      exact top_lowering F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr G)
+    hsem policy eps hpol D Bmax Rmax ab mb ma n hcert hD hA hR hM hadm f F' sites r hfit hsites
+    hrec
 
 /-- ★★★★★ **`Gidney2025.qppm` meets `gidney2025`**, within the synthesis budget of its
 instantiation, at every parameter point meeting the row's `requires` where admission and the
@@ -198,6 +243,8 @@ theorem artifact_meets_spec (hA2 : Assumption2 u) (hmargin : SuccessMargin u)
 
 end point
 
+#verify_clean source_semantic_in
+#verify_clean artifact_meets_row_in
 #verify_clean source_semantic_of
 #verify_clean source_semantic
 #verify_clean artifact_meets_spec_of

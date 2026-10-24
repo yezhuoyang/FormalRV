@@ -139,15 +139,29 @@ theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (u : String → 
   simp only [nexpr_eval] at hg hb
   simp [ReqE.eval, gradLoopR, nexpr_eval, hg]
 
+/-- ★★ **An artifact whose library outside the gradient preparation requests no synthesis and
+whose program counts one request per gradient bit has `gradBits` synthesis requests**, once
+instantiated. -/
+theorem requests_of_countE (G : PPMGadgetEnv) (S : List String) (prog : QParamPPMAST)
+    (hq : LibRotFree G S = true)
+    (hc : (countOf G S 64 prog).map CountE.norm =
+      some (.call ["g", "gradBase"] [.var "gradBits", .var "gradBase"]
+        (.loop "i" (.lit 0) (.var "g") (.lit 1))))
+    (aenv : ArrEnv) (f : Nat) (env : VarEnv) (u : String → Nat)
+    (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
+    {Gp : List QParamPPMAST} (hinst : inst G aenv f env prog = some Gp) :
+    countAll Gp = u "gradBits" := by
+  rw [countAll_of_countOf hq hinst hc]
+  have hg := hv "gradBits"
+  simp only [nexpr_eval] at hg
+  simp [CountE.eval, nexpr_eval, hg]
+
 /-- ★★ **The instantiated artifact has `gradBits` synthesis requests.** -/
 theorem program_requests (aenv : ArrEnv) (f : Nat) (env : VarEnv) (u : String → Nat)
     (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
     {Gp : List QParamPPMAST} (hinst : inst g25Artifact.gadgets aenv f env g25Artifact.prog = some Gp) :
-    countAll Gp = u "gradBits" := by
-  rw [countAll_of_countOf quiet_lib hinst program_countE]
-  have hg := hv "gradBits"
-  simp only [nexpr_eval] at hg
-  simp [CountE.eval, nexpr_eval, hg]
+    countAll Gp = u "gradBits" :=
+  requests_of_countE _ _ _ quiet_lib program_countE aenv f env u hv hinst
 
 /-- The certified per-depth errors are at most the printed `E`, when the context's `synthEps`
 table dominates them. -/

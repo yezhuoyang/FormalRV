@@ -199,12 +199,9 @@ theorem B6_off (u : String → Nat) (N : TopNum u) (w : Nat) (hw : w ∈ B6 u) :
   · have := (mem_RAw u w).mp h
     omega
 
-section ens
-variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
-  (hTab : T.At c)
+section ensOf
+variable (T : Tables) (u : String → Nat)
   (N : TopNum u) (CA CM CP C1 C2 : BaseCom (u "dim"))
-  (hra : SProp'.holds gDefs (aFuel F (uA u)) (cA c u) arow.requires)
-  (hrowA : SourceRow arow gDefs (aFuel F (uA u)) (cA c u) (u "dim") CA)
   (FM : Nat) (cM : Ctx) (hvM : HoareMzFramedRow.Values cM (vM u))
   (hblockM : Block mzRow gDefs FM cM (u "dim") CM)
   (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") (u "gradBase") (u "gradBits") cP)
@@ -213,12 +210,13 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrow1 : SourceRow mrow gDefs (F1 + 2) c1 (u "dim") C1)
   (F2 : Nat) (c2 : Ctx) (hc2 : HoareQftMeasureValues.RowCtx (v2 u) c2)
   (hrow2 : SourceRow mrow gDefs (F2 + 2) c2 (u "dim") C2)
-include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
+  (I2 : StartInv T u CA)
+include N hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2 I2
 
 /-- ★★ the top's output reads zero on both rails -/
-theorem top_rails : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 := by
-  have I := chain_inv F c T u hu hTab N CA CM CP C1 C2 hra hrowA FM cM hvM hblockM FP cP hvP hblockP
-    F1 c1 hc1 hrow1 F2 c2 hc2 hrow2
+theorem top_rails_of : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 := by
+  have I := chain_inv_of T u N CA CM CP C1 C2 FM cM hvM hblockM FP cP hvP hblockP
+    F1 c1 hc1 hrow1 F2 c2 hc2 hrow2 I2
   have hed := N.expDlog; have hda := N.dlogAcc; have har := N.accRes
   have hrt := res_top u N; have hgD := N.gD; have hacd := N.accDim
   have hgb := N.gb
@@ -265,8 +263,32 @@ theorem top_rails : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 := by
         obtain ⟨k, hk, rfl⟩ := (mem_stride3 _ _ w).mp hw; omega)), Matrix.mul_assoc]
   rw [hback, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hcomm, Matrix.mul_assoc _ (Pe u), hP']
 
+end ensOf
+
+section ens
+variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
+  (hTab : T.At c)
+  (N : TopNum u) (CA CM CP C1 C2 : BaseCom (u "dim"))
+  (hra : SProp'.holds gDefs (aFuel F (uA u)) (cA c u) arow.requires)
+  (hrowA : SourceRow arow gDefs (aFuel F (uA u)) (cA c u) (u "dim") CA)
+  (FM : Nat) (cM : Ctx) (hvM : HoareMzFramedRow.Values cM (vM u))
+  (hblockM : Block mzRow gDefs FM cM (u "dim") CM)
+  (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") (u "gradBase") (u "gradBits") cP)
+  (hblockP : Block GradientPrepFramed.row gDefs FP cP (u "dim") CP)
+  (F1 : Nat) (c1 : Ctx) (hc1 : HoareQftMeasureValues.RowCtx (v1 u) c1)
+  (hrow1 : SourceRow mrow gDefs (F1 + 2) c1 (u "dim") C1)
+  (F2 : Nat) (c2 : Ctx) (hc2 : HoareQftMeasureValues.RowCtx (v2 u) c2)
+  (hrow2 : SourceRow mrow gDefs (F2 + 2) c2 (u "dim") C2)
+include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
+
+/-- ★★ the top's output reads zero on both rails -/
+theorem top_rails : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 :=
+  top_rails_of T u N CA CM CP C1 C2 FM cM hvM hblockM FP cP hvP hblockP F1 c1 hc1 hrow1 F2 c2 hc2
+    hrow2 (start_inv F c T u hu hTab N CA hra hrowA)
+
 end ens
 
+#verify_clean top_rails_of
 #verify_clean top_rails
 
 end FormalRV.Audit.Gidney2025.TopFramed

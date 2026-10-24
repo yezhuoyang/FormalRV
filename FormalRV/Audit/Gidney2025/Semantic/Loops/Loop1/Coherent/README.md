@@ -7,9 +7,10 @@ Track arbitrary superpositions and every measurement branch, including relative 
 **Example.** After X readout a branch may acquire (−1)^f(x). The correction must remove the x-dependent sign before branches are merged.
 
 <details>
-<summary>Proof modules (6)</summary>
+<summary>Proof modules (7)</summary>
 
 - [HoareLoop1CohAdder](HoareLoop1CohAdder.lean)
+- [HoareLoop1CohCore](HoareLoop1CohCore.lean)
 - [HoareLoop1CohPair](HoareLoop1CohPair.lean)
 - [HoareLoop1CohRow](HoareLoop1CohRow.lean)
 - [HoareLoop1CohStages](HoareLoop1CohStages.lean)
