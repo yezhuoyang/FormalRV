@@ -1,0 +1,16 @@
+runtime Textbook.qec
+layer qec
+program FormalRV/Audit/Textbook/Textbook.qec
+inputs FormalRV/Audit/Textbook/Resource/Inputs/rsa2048.inputs
+services Textbook.qec.services
+paper textbook
+source FormalRV/Audit/Textbook/Textbook.prog
+timed !ctl!cAddModN
+timed !ctl!swapAccMult
+timed !ctl!encodeAdapter
+decompose qftInv
+decompose !ctl!cAddModN
+decompose !ctl!condAdd
+decompose !ctl!ctrlCompare
+walk shared-calls
+bound 271180352386650000 ns

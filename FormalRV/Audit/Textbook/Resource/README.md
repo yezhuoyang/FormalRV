@@ -340,6 +340,7 @@ gadget; the statement about every instance and about the machine's capacity is t
 | Compile report and verdict | [`Reports/RegisterTiles_q30M.vm.json`](Reports/RegisterTiles_q30M.vm.json) is the VM's own JSON (local paths removed), [`Reports/RegisterTiles_q30M.compile.report.json`](Reports/RegisterTiles_q30M.compile.report.json) and [`Reports/GE2021_title_same_compiler.compile.report.json`](Reports/GE2021_title_same_compiler.compile.report.json): the compiler's own JSON, with the md5 of every input and of the listing, and every derived contract |
 | Logical counts | proved in Lean ([`Papers.lean`](Logical/SystemBounds/Papers.lean), build target `FormalRV.Targets.Textbook`) |
 | Timing theorem | none, as for the three papers |
+| Runtime hierarchy | [`Runtime/`](Runtime/README.md): the longest path of each stage at GE2021's services, established by the checker of record and pinned in Lean: program 183.13 d, PPM 7,397.56 d, QEC 3,138.66 d, against the System deadline's 3,900.79 d; the success hierarchy (740 runs without logical errors, 6.2·10²⁶⁶⁴ at the System deadline at d = 27) |
 
 ## Reproduce
 

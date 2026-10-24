@@ -1,0 +1,16 @@
+runtime Textbook.qppm
+layer qppm
+program FormalRV/Audit/Textbook/Textbook.qppm
+inputs FormalRV/Audit/Textbook/Resource/Inputs/rsa2048.inputs
+services Textbook.qppm.services
+paper textbook
+source FormalRV/Audit/Textbook/Textbook.prog
+timed !ctl!cAddModN
+timed !ctl!swapAccMult
+timed !ctl!encodeAdapter
+decompose qftInv
+split qftInv 2
+decompose !ctl!cAddModN
+decompose !ctl!condAdd
+decompose !ctl!ctrlCompare
+bound 639149412380453000 ns

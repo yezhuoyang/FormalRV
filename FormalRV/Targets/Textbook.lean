@@ -11,6 +11,7 @@ import FormalRV.Audit.Textbook.Semantic.Compilation.ControlElimination.Top
 import FormalRV.Audit.Textbook.Semantic.Compilation.ArtifactMeetsPrintedSpec
 import FormalRV.Audit.Textbook.Resource.Logical.ErrorBudget.ShotsOfTheStage
 import FormalRV.Audit.Textbook.Resource.Logical.SystemBounds.TimeFloors
+import FormalRV.Audit.Textbook.Resource.Runtime.HierarchicalRuntime
 
 /-!
 # Build target `FormalRV.Targets.Textbook`
