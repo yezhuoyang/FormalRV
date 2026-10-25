@@ -973,6 +973,11 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     | Some d when !checkpoint_inputs <> "" -> (try if not (Sys.file_exists d) then Sys.mkdir d 0o755 with _ -> ()); Some d
     | _ -> None in
   let ck_key = lazy (
+    (* SYSC_P6_CACHE_FORCE_KEY=key: the checkpoints written under that key (a checkpoint file's
+       name starts with it), under the user's responsibility: a change that keeps every restored
+       schedule valid, such as a machine capacity raised (a schedule within the old capacities is
+       within the new ones).  K6 checks each restored unit again; the VM checks the listing *)
+    match Sys.getenv_opt "SYSC_P6_CACHE_FORCE_KEY" with Some k -> k | None ->
     let binary = match Sys.getenv_opt "SYSC_P6_CACHE_KEY" with
       | Some tag -> "key:" ^ tag
       | None ->
@@ -1861,7 +1866,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     let fields = [| "gates", "total"; "factories", "total"; "decoders", "total"
                   ; "classical_data_bandwidth", "bits/us"; "qubit_routing_bandwidth", "qubits/us"
                   ; "ancilla_bandwidth", "qubits/us" |] in
-    let fallback = ref [] and at_machine = ref [] in
+    let fallback = ref [] and at_machine = ref [] and over_cap = ref [] in
     let patch_load = if not maintain then None
       else List.find_opt (fun (c, _, _, _, _) -> c = code.Code.name) !maintenance_loads in
     let patch_blocks name = match patch_load with
@@ -1894,7 +1899,8 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       (* a gadget contract above the machine is refused, as an authored one is; the program has no
          service contract: its peaks go to the root pre-check, and the VM decides *)
       if name <> prog_u.uname then Array.iteri (fun i x -> if x > cap.(i) then
-        refuse "`derive-contracts`: `%s` holds %s %d at once, above the machine's %d" name (fst fields.(i)) x cap.(i)) v;
+        over_cap := Printf.sprintf "`%s` holds %s %d at once, above the machine's %d" name (fst fields.(i)) x cap.(i)
+                    :: !over_cap) v;
       v in
     (* `qubits`: the listing's live peak and the lent sites of the footprint (Sysc_qubits) *)
     let at e = Sysc_box.upper bx.Sysc_box.params (fold e) in
@@ -1960,6 +1966,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       | _, _, Error why -> at_machine := ("program", why) :: !at_machine; machine.Sysc_machine.qubits
       | _ -> at_machine := ("program", "the data register does not evaluate at the point") :: !at_machine;
              machine.Sysc_machine.qubits in
+    (* every gadget contract above the machine, at once (each service of each gadget) *)
+    (match List.rev !over_cap with
+     | [] -> ()
+     | l -> refuse "`derive-contracts`: %s" (String.concat "; " l));
     (* the self-check: no gadget is printed above every gadget that calls it *)
     (match Sysc_qubits.check ~called:qb.q_called ~from_program:qb.q_from_program
              (List.map (fun (name, vs) -> (name, List.assoc "qubits" vs)) c_gadgets) with
