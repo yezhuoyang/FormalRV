@@ -967,19 +967,24 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
      unit K5 accepted leaves a marker the same way.  The key is the compiler binary, the input
      digests (`checkpoint_inputs`), the SYSC_ settings that change a compile, this pass's options
      and the unit; SYSC_P6_CACHE_KEY=tag stands in for the binary (a change outside P1-P6, such as a
-     checker, under the user's responsibility). *)
+     checker, under the user's responsibility), and SYSC_P6_CACHE_BINARY=path keys them by another
+     binary's digest (a change that keeps every answer, gated byte-identical). *)
   let ck_dir = match Sys.getenv_opt "SYSC_P6_CACHE" with
     | Some d when !checkpoint_inputs <> "" -> (try if not (Sys.file_exists d) then Sys.mkdir d 0o755 with _ -> ()); Some d
     | _ -> None in
   let ck_key = lazy (
     let binary = match Sys.getenv_opt "SYSC_P6_CACHE_KEY" with
       | Some tag -> "key:" ^ tag
-      | None -> (try Digest.to_hex (Digest.file Sys.executable_name) with _ -> "unknown binary") in
+      | None ->
+          (* SYSC_P6_CACHE_BINARY=path: the checkpoints of that binary, read by this one (a change
+             that keeps every answer, such as a prover speed-up gated byte-identical) *)
+          let exe = Option.value ~default:Sys.executable_name (Sys.getenv_opt "SYSC_P6_CACHE_BINARY") in
+          (try Digest.to_hex (Digest.file exe) with _ -> "unknown binary") in
     let settings = List.sort compare (List.filter (fun kv ->
         String.length kv > 5 && String.sub kv 0 5 = "SYSC_"
         && not (List.exists (fun p -> String.starts_with ~prefix:p kv)
                   [ "SYSC_P6_CACHE"; "SYSC_PROFILE"; "SYSC_BACKTRACE"; "SYSC_DUMP_"; "SYSC_KEEP_REPORT";
-                    "SYSC_LISTING_REPORT_ONLY"; "SYSC_C5=" ]))
+                    "SYSC_LISTING_REPORT_ONLY"; "SYSC_C5="; "SYSC_P6_ONLY" ]))
         (Array.to_list (Unix.environment ()))) in
     let pass = Digest.to_hex (Digest.string (Marshal.to_string
         (opts, Array.to_list extra, maintain, listing_checks, budgets, machine_inputs, spec_text, machine, routed)

@@ -520,7 +520,11 @@ let provable_ge_uncached ?(extra = []) (f : form) : bool =
   let fs = extra @ !facts_ge in
   (if extra = [] then two_facts_at !facts_gen fs f else two_facts fs f) ||
   (not !in_lemmas && reads_quotient f &&
-   (let decide () = let ls = !lemmas_ref f in ls <> [] && farkas (relevant (ls @ fs) f) f in
+   (* a certificate cancels each atom f holds negatively with a fact or lemma holding it negatively
+      (`can_cancel`): without one the search would fail, and is not run.  Pinnacle's entry contract
+      reads its blocks as `(base + q)/14`: 512,575 searches in 10 minutes of P6, 347 s *)
+   (let decide () = let ls = !lemmas_ref f in
+      ls <> [] && (let gs = relevant (ls @ fs) f in can_cancel gs f && farkas gs f) in
     if extra <> [] then decide () else
     let key = (!facts_gen, (List.sort compare (fst f), snd f)) in
     match Hashtbl.find_opt farkas_memo key with
