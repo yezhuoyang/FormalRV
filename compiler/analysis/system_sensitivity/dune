@@ -76,8 +76,7 @@
  (modules pinnacle_reduction_cases)
  (modes byte)
  (libraries finite_service_sensitivity formalrv_compile)
- (deps (source_tree ../../../FormalRV/Examples/Pinnacle)
-       (source_tree ../../../FormalRV/Arithmetic)))
+ (deps (universe)))
 
 (test
  (name pinnacle_code_cases)
@@ -96,8 +95,7 @@
  (modules map_inline_cases)
  (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile)
- (deps (source_tree ../../../FormalRV/Audit/Gidney2025/Gidney2025.prog)
-       (source_tree ../../../FormalRV/Arithmetic)))
+ (deps (universe)))
 
 (executable
  (name prepare_mapped_qppm)
@@ -110,7 +108,7 @@
  (modules pinnacle_lookup_cases)
  (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile)
- (deps (source_tree ../../../FormalRV/Arithmetic/PowerProductLookup)))
+ (deps (universe)))
 
 (test
  (name jones_toffoli_cases)
