@@ -989,7 +989,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         String.length kv > 5 && String.sub kv 0 5 = "SYSC_"
         && not (List.exists (fun p -> String.starts_with ~prefix:p kv)
                   [ "SYSC_P6_CACHE"; "SYSC_PROFILE"; "SYSC_BACKTRACE"; "SYSC_DUMP_"; "SYSC_KEEP_REPORT";
-                    "SYSC_LISTING_REPORT_ONLY"; "SYSC_C5="; "SYSC_P6_ONLY" ]))
+                    "SYSC_LISTING_REPORT_ONLY"; "SYSC_LISTING_CHECKS"; "SYSC_C5="; "SYSC_P6_ONLY" ]))
         (Array.to_list (Unix.environment ()))) in
     let pass = Digest.to_hex (Digest.string (Marshal.to_string
         (opts, Array.to_list extra, maintain, listing_checks, budgets, machine_inputs, spec_text, machine, routed)
@@ -2135,7 +2135,11 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
        Marshal.to_channel oc (checked, file, tables, !Sysc_expand.explicit_maintenance) [];
        close_out oc
    | None -> ());
+  (* SYSC_LISTING_CHECKS=off (development): the checks of the finished listing are not run; the
+     listing is final before them, so the text written is the same (Pinnacle's report-only span
+     checks ran for hours on one gadget while the VM waited for the file) *)
   let listing = if not listing_checks then [ "listing checks: not run" ]
+    else if Sys.getenv_opt "SYSC_LISTING_CHECKS" = Some "off" then [ "listing checks: not run (SYSC_LISTING_CHECKS=off)" ]
     (* a dump keeps the allocated units for the replay tools; this run checks what a plain
        compile checks (K6 and C6 ran per unit after P6) *)
     else timed "L1, L2 listing" (fun () ->
