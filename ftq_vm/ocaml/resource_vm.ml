@@ -4225,6 +4225,12 @@ let empty={start=Z.zero;finish=Z.zero;peak=0;minimum=0;retained=0;services=Array
 let validate_resources=ref true
 let structure_limit = match Sys.getenv_opt "FORMALRV_VM_STRUCTURE_LIMIT" with
   | Some n -> (try int_of_string n with Failure _ -> 2000000) | None -> 2000000
+(* FORMALRV_VM_PARTITION_FACTOR=K (a work limit, default 2): a loop of n trips is cut into at
+   most max 256 (K*n + 1) regions, every region an exact part of its trips (2n - 1 cut it to single
+   trips; a residue-class walk that is given up counts too). Above it the loop refuses
+   (PARTITION_LIMIT). A larger K only lets a cut go on further; what a region charges is the same. *)
+let partition_factor = match Option.bind (Sys.getenv_opt "FORMALRV_VM_PARTITION_FACTOR") int_of_string_opt with
+  | Some k when k >= 2 -> k | _ -> 2
 let seen_nodes=ref 0 and cache_hits=ref 0 and serial=ref 0
 let summaries=Hashtbl.create 64
 (* Proto F6: the summary caches are memo tables of walks that are sound on their own: a missing
@@ -6540,7 +6546,7 @@ let interpret source =
           merge_exclusive line (List.map snd arms) in
         let rec region ?(modulus=1) first last =
           time_check line "loop region";
-          incr partitions; if !partitions>max 256 (2*(hi-lo)+1) then fail line "PARTITION_LIMIT" "more symbolic loop regions than an exact partition of this loop";
+          incr partitions; if !partitions>max 256 (partition_factor*(hi-lo)+1) then fail line "PARTITION_LIMIT" "more symbolic loop regions than an exact partition of this loop";
           let count=last-first in
           let loopvalue=if count=1 then scalar first else {c=Z.zero;terms=[symbol,Z.one]} in
           let loopvalue=match shift with None->loopvalue | Some base->combine line 1 base loopvalue in
