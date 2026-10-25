@@ -524,6 +524,24 @@ let translate lp iid d =
       Hashtbl.add lp.translations (iid,d) j;
       j
 
+(* The instance [iid] with every program wire renamed by the injective [f], and
+   the frame records of its wires with them: a QEC run extracted once is placed
+   on the blocks of another (Lean: valid_relabel). *)
+let relabel lp iid f =
+  let i=Hashtbl.find lp.instances iid in
+  let wires=Array.map f i.wires in
+  let sorted=Array.copy wires in
+  Array.sort Int.compare sorted;
+  for k=1 to Array.length sorted-1 do
+    if sorted.(k)=sorted.(k-1) then fail "a relabelling that merges two wires"
+  done;
+  let records=Array.map (fun id -> match lp.record_key.(id) with
+    | K_wire w -> intern lp (Wire_frame (f w))
+    | _ -> id) i.records in
+  let j=Hashtbl.length lp.instances+1 in
+  Hashtbl.add lp.instances j {i with wires;records};
+  j
+
 (* Earliest starts of a form from entry ready ticks of its globals, the ready
    tick [local] of its other wires and every event, and the entry marks of each
    record ([seed_w] write, [seed_a] access), and the check of given starts.
@@ -988,12 +1006,25 @@ let walk lp (plan:Layer_walk.execution_plan) =
      records) otherwise keep a few entries each for every call of the walk,
      below [shared_cap], and grow without bound (Jacinto2026's PPM stage: 5,829
      calls, 4.7e8 key entries after 1.7e5 units). None of this changes a
-     result. *)
+     result. Past the budget the tables of the deepest calls go first, down to
+     half of it: the textbook program's multiplications (4,096 calls of one
+     gadget) make 10^4 distinct inner calls each, keyed by 6·10^4 entries, and
+     restarting every table lost the multiplication's own entry before its
+     next call, so no call was ever found again (2026-10-23). *)
   let shared_cap=32 in
   let shared_budget=match Sys.getenv_opt "FORMALRV_HRS_SHARED_MEMO_INTS" with
     | Some v -> int_of_string v | None -> 100_000_000 in
   let shared_size=ref 0 in
   let shared_memo=Hashtbl.create 256 and shared_visits=Hashtbl.create 4096 in
+  (* each table's entries in key and result words, and the depth of its calls *)
+  let table_size=Hashtbl.create 256 and table_depth=Hashtbl.create 256 and depth=ref 0 in
+  let drop id =
+    shared_size:= !shared_size - Option.value ~default:0 (Hashtbl.find_opt table_size id);
+    Hashtbl.remove shared_memo id; Hashtbl.remove table_size id; Hashtbl.remove table_depth id in
+  let evict () =
+    let by_depth=List.sort (fun (a,_) (b,_) -> Int.compare b a)
+      (Hashtbl.fold (fun id d acc -> (d,id)::acc) table_depth []) in
+    List.iter (fun (_,id) -> if !shared_size > shared_budget/2 then drop id) by_depth in
   let memo_of id = match Hashtbl.find_opt shared_memo id with
     | Some t -> t
     | None -> let t=Unit_memo.create 8 in Hashtbl.add shared_memo id t; t in
@@ -1117,10 +1148,19 @@ let walk lp (plan:Layer_walk.execution_plan) =
             let rel_a=fresh (Array.length recs) (fun a -> Array.iteri (fun i id -> a.(i)<-st.amark.(id)-base) recs) in
             let r=(exit,rel_w,rel_a,st.makespan-base,counts_since st before_counts) in
             st.makespan<-imax st.makespan before_make;
-            if Unit_memo.length memo >= shared_cap then Unit_memo.reset memo;
+            (* the call may have dropped this table: take it afresh *)
+            let memo=memo_of id in
+            if Unit_memo.length memo >= shared_cap then begin
+              Unit_memo.reset memo;
+              shared_size:= !shared_size - Option.value ~default:0 (Hashtbl.find_opt table_size id);
+              Hashtbl.replace table_size id 0
+            end;
             Unit_memo.add memo h 0 key r;
-            shared_size:= !shared_size + Array.length key + Array.length exit + 2*Array.length recs;
-            if !shared_size > shared_budget then begin Hashtbl.reset shared_memo; shared_size:=0 end)
+            let size=Array.length key + Array.length exit + 2*Array.length recs in
+            shared_size:= !shared_size + size;
+            Hashtbl.replace table_size id (size + Option.value ~default:0 (Hashtbl.find_opt table_size id));
+            Hashtbl.replace table_depth id !depth;
+            if !shared_size > shared_budget then evict ())
     | Plan_repeat (n,b) ->
         let wires,recs=contents b in
         (* The recurrence by Brent's method: one stored key, of iteration [j],
@@ -1170,7 +1210,7 @@ let walk lp (plan:Layer_walk.execution_plan) =
         st.makespan<-imax outer st.makespan
     | Plan_parallel _ | Plan_parallel_repeat _ -> fail "parallel plans are composed by their dependencies, not declared"
   (* A call starts its gadget's frame afresh. *)
-  and call id b = List.iter (enter_scope st) (opens id b); go b in
+  and call id b = List.iter (enter_scope st) (opens id b); incr depth; go b; decr depth in
   go plan;
   let final=Array.fold_left imax st.makespan st.frontier in
   Array.fold_left imax final st.amark,snapshot st

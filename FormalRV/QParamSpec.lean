@@ -237,7 +237,7 @@ import FormalRV.QParamSpec.Basis.ForgetMix
 --   offset-ready.  So the `@ shift(off)` step gadgets need NO permutation-conjugation transport.
 -- ★★★★★ ADDED 2026-08-22.  Shor: 25 gadgets + all 26 spec blocks, program half INCLUDED.
 -- Unblocked by the `Parser.lean` requires/define fix in the same session.
-import FormalRV.Audit.Vanilla.Semantic.Composition.Proof
+import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 -- ★★★★★★ ADDED 2026-08-23.  THE FIRST `FormalRV/Arithmetic/` `.prog` BOUND TO LEAN.
 -- `Adder/cuccaro.prog`'s `ccAdder` row, discharged through `BasisRail` §12c — the parse IS
 -- `cuccaro_n_bit_adder_full` and the row quotes `cuccaro_adder_correct_full`, proving no
@@ -368,9 +368,9 @@ import FormalRV.QParamSpec.BlockFieldCongr
 
 -- ★★★★★★ THE `Shor.prog` PROGRAM ROW.  `RowClose` pulls in `ProgramRow`, `ModexpInduction`,
 -- `SlEmbedClosure`, `ControlLift` and `WorkBandLinearity`; `ControlMatrixLift` is terminal.
-import FormalRV.Audit.Vanilla.Semantic.Composition.RowClose
-import FormalRV.Audit.Vanilla.Semantic.Composition.CtrlDescend
-import FormalRV.Audit.Vanilla.Semantic.Composition.ControlMatrixLift
+import FormalRV.Audit.Textbook.Semantic.Composition.RowClose
+import FormalRV.Audit.Textbook.Semantic.Composition.CtrlDescend
+import FormalRV.Audit.Textbook.Semantic.Composition.ControlMatrixLift
 
 -- ★ THE 41 EXAMPLE MODULES MOVED OUT to FormalRV/Examples/<Example>/ and are
 --   registered by `FormalRV/Examples.lean`.  A LANE ROOT MUST NOT IMPORT ITS OWN

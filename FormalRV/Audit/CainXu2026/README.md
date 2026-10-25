@@ -27,22 +27,68 @@ whole word:        +
 
 The logarithmic number of logical layers helps only if the machine can perform the layer's measurements concurrently. Several logical qubits share one high-rate code block. Independent gates on those logical qubits therefore need a concrete joint surgery construction, its ancillas and its schedule. This interface is a central open audit question.
 
-## Read the result with its scope
+## What is in this folder
 
-**The program compiles to a timed listing that the resource VM validates at the paper point: 2,541 years on 400,371 qubits** (the listing the compiler of `7d81cf63` makes from the one-zone stages, judged by the program's 18 pieces on 2026-10-15; [the verdict](Resource/System/README.md#the-verdict-of-the-current-compiler-2026-10-15)). The VM's first verdict, on 2026-10-12, was a refusal, because the modular exponentiation is scheduled at 3,155 years and its contract allowed 127; the owner raised that limit and the program's, and on 2026-10-13 the whole listing was validated under them. On 2026-10-11 the program's lookup was replaced by a decoded lookup: the address is copied by CNOT trees, decoded into one flag per table entry by `w` levels of parallel Toffolis, each entry is written by one fan-out, and the flags are uncomputed by measurement. This is the direction of the logarithmic-depth lookup the paper cites; the paper counts none of its extra qubits. The source, the logical-measurement stage and the LP24 stage in this folder are that program, and it is the only Cain–Xu program in the repository.
+One program, in four stages: the whole Shor program for the time-efficient RSA point, with the decoded lookup
+(owner decision 2026-10-11) and one address zone shared by every lookup window (owner decision 2026-10-12).
+Each stage is a folder; read its joined text through `scripts/program_sources.py`, never one member alone.
 
-The compiled listing and the runtime figures that stood here before (milestones M1–M8, 571,649.725 days at M6) belonged to the earlier unary-lookup program and were removed with it. The installed stages compiled for the first time on 2026-10-12: 7,453,581 listing lines in 13 minutes, the compiler's checks passed with the open items its report lists. The compiler itself does not evaluate the program's end at the paper point; the resource VM does. On 2026-10-12 it walked the preparation and all 606 multiplications of the modular exponentiation in 46 minutes and refused the listing at the exponentiation's own contract: `cxModExp` is bounded at 99,553,134,567,845,640,000 ns (1.15 million days) against a contract limit of 4·10^18 ns. That run is of the program with one address zone, which the owner chose the same day; its stages are on a branch until its Lean row is restated, and the stages in this folder still give every multiplier window a zone of its own. The inverse Fourier transform and the program's end were not reached in that run. At two reduced points whose runtime fits the contract (all 606 multiplications of 16 windows; 20 multiplications of all 418 windows; an 11-trip transform) the same listing is validated to the program's end, with a peak of 400,371 qubits and one factory in use at a time. On the evening of 2026-10-12 the owner had the two limits the paper point exceeds raised (the exponentiation's to 10^20 ns, the program's to 1.01·10^20 ns), and the audit goes by steps since: the part after the exponentiation, compiled as a program of its own, is validated at the paper point on a copy cut to 200 arms a ladder (11.1 years, peak 381,403 qubits; a scout), and on 2026-10-13 the whole program, compiled with two options that print the inverse transform by the distance between its wires, was walked on all arms: `RESOURCE_VALIDATED`, runtime bound 99,992,048,350,300,762,000 ns (1,157,315 days), peak 400,371 qubits, no contract inferred. The listing is reproduced byte for byte by the landed compiler; it and its one-zone stages are not installed in this folder yet. The current compiler's listing of the same stages gives 2,541 years, with the same Toffoli and CNOT steps. The figure is the runtime of this serial LP24 schedule, not the paper's 97 days. [The compile, the VM's verdict, the steps and what is owed](Resource/System/README.md)
+| Stage | What it is | md5 of the joined text (LF) |
+|---|---|---|
+| [`CainXu2026.prog/`](CainXu2026.prog) | the source, 63 gadgets: two coset preparations, the Hadamards, the modular exponentiation (606 multiplications of 418 lookup-additions each pass), the inverse Fourier transform, the measurements | `775fc8d0642ff23aca6e11cddb955074` |
+| [`CainXu2026.qppm/`](CainXu2026.qppm) | its compilation to logical Pauli product measurements | `fe4056ef881c3e63d5d2e3d7c235ca2d` |
+| [`CainXu2026.qec/`](CainXu2026.qec) | its lowering to LP24 code blocks, 73 gadgets | `e98613270e3ccba258ae2e9b57f0d62b` |
+| [`CainXu2026.sysprog/`](CainXu2026.sysprog) | the timed listing of the whole program on the committed machine at the paper point, 721 MB, stored with Git LFS | `c1ed2927b4258c626173f0f967d8100d` |
 
-The semantic proof covers every source row of the program, the decoded lookup's included; the top theorems take no hypothesis about a source row. [Semantic guide](Semantic/README.md)
+## Results
 
-The paper also leaves timing, space and error-budget premises unconstructed or uncharged. The [gap guide](Resource/README.md) separates them from our own lowering and scheduling. Earlier one-lookup kernel figures were withdrawn and must not be extrapolated to the full paper.
+**The listing is validated by the resource VM at the paper point: a runtime bound of 2,541 years on
+400,371 qubits.** That is the runtime of this serial LP24 schedule, an upper bound. The paper's 97 days on
+about 102,000 atoms assume parallel logical arithmetic (parallel Pauli product measurements on its high-rate
+blocks) that no construction in this repository implements for LP24; [the gap guide](Resource/README.md)
+decomposes the ratio.
 
-## Explore or reproduce
+| Result | Value | Evidence |
+|---|---|---|
+| Source semantics | every source row proved; the end-to-end theorems take no hypothesis about a source row | [Semantic guide](Semantic/README.md) |
+| System runtime bound (VM, paper point) | 80,178,156,211,480,799,000 ns, 2,541 years | [System guide](Resource/System/README.md), receipts in [`Resource/System/Pieces/`](Resource/System/Pieces) |
+| Peak qubits (VM) | 400,371 | same |
+| Largest service use (VM) | 147,837 concurrent gates, 58 decoders, 1 factory at a time (the machine declares 1,160) | same |
+| Against the paper's 97 days | ×9,567 | [the runtime against the paper's](Resource/README.md#the-runtime-against-the-papers) |
+| Layer runtimes (longest paths of `.prog`, `.qppm`, `.qec`) | 21.81, 558.08 and 43,925.7 days | [Runtime guide](Resource/Runtime/README.md) |
+| Machine-parameter sensitivity | 93 settings, one input at a time: 76 validated by the VM, 16 refused by the compiler, 1 refused by the VM (the compiler bug F84, fixed in `b18dd39a`) | [the study](Resource/Reports/Sensitivity_2026_10_22/README.md) |
 
-Start with the [source](CainXu2026.prog) and its [semantic guide](Semantic/README.md). After building the compiler, a fresh candidate can be generated from the repository root:
+The paper also leaves timing, space and error-budget premises unconstructed or uncharged; [the gap
+guide](Resource/README.md) separates them from our own lowering and scheduling.
 
-```powershell
-python scripts/regenerate_paper_listings.py --papers CainXu2026 --out compiler/_scratch/readme-cainxu-20261007
+## Reproduce
+
+From a clone, at the repository root. The listing is in Git LFS:
+
+```bash
+git lfs install && git lfs pull --include "FormalRV/Audit/CainXu2026/CainXu2026.sysprog/**"
 ```
 
-On the 32 GB development machine this compile needs the compiler's heap budget (`FORMALRV_HEAP_BUDGET_MB=8500` in the environment); it then takes 13 minutes and 10 GB. The [provenance guide](Resource/System/Full/README.md) lists the inputs and the command of each stage.
+Build the tools (OCaml 5.3 with zarith, and Lean's `lake`):
+
+```bash
+lake build nexpr_canon
+dune build --root compiler bin/main.exe bin/prepare_qec.exe bin/qec_sys_staged.exe
+dune build --root ftq_vm/ocaml ./resource_vm.exe
+```
+
+Then run [`Resource/Tools/Reproduce/reproduce.sh`](Resource/Tools/Reproduce/reproduce.sh) with an output
+directory and a step; every step compares what it makes with the installed stage and stops at a difference:
+
+| Step | What it does | Cost on the 32 GB development machine |
+|---|---|---|
+| `stages` | `.prog` → `.qppm` (`progc`) → `.qec` (`prepare_qec`, LP24) | about a minute |
+| `listing` | `.qec` → `.sysprog` with `scripts/regenerate_paper_listings.py` (the staged compiler, the committed machine, contracts and paper point in [`Resource/System/Full/`](Resource/System/Full/README.md)) | 15 minutes, about 11 GB |
+| `vm` | the resource VM on the installed listing at the paper point, by the program's 18 pieces | about 2 hours in sequence, 4.5 GB a piece |
+
+```bash
+bash FormalRV/Audit/CainXu2026/Resource/Tools/Reproduce/reproduce.sh /tmp/cainxu all
+```
+
+The Lean proofs build with `lake build FormalRV.Targets.CainXu2026`. The machine-parameter study's scripts and
+their inputs are in [`Resource/Tools/Sensitivity/`](Resource/Tools/Sensitivity/README.md).

@@ -1576,3 +1576,8 @@
  (name sysc_lane_options)
  (modules sysc_lane_options)
  (libraries formalrv_compile))
+
+(test
+ (name program_point_budget)
+ (modules program_point_budget)
+ (libraries formalrv_compile))

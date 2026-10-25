@@ -1,0 +1,168 @@
+{
+  "generation": {
+    "cpu_seconds": 268.435124,
+    "certificate_md5": "b8cc4402d2a14a4a688cde76b783fdad",
+    "runtime": {
+      "exact_ns": "15822177361920000",
+      "seconds": 15822177.36192,
+      "hours": 4395.0492672,
+      "days": 183.1270528
+    },
+    "engine": {
+      "unit_forms": 4110,
+      "unit_instances": 18444,
+      "unit_applications_computed": 20495,
+      "memo_hits": 20471,
+      "certificates_checked": 0,
+      "certificates": 4119,
+      "longest_unit_alone_ticks": 1885140,
+      "unit_gadgets": [
+        "!ctl!cAddModN", "!ctl!encodeAdapter", "!ctl!swapAccMult",
+        "measurePhase", "nparH", "swapW"
+      ],
+      "decomposed": [ "qftInv" ],
+      "unresolved_branches": 0
+    }
+  },
+  "detail": {
+    "longest_path_ticks": 31644354723840,
+    "coverage": {
+      "toffolis_scheduled": "1582217736192",
+      "toffolis_in_source_census": "1582217736192"
+    },
+    "engine": {
+      "unit_forms": 4110,
+      "unit_instances": 18444,
+      "unit_applications_computed": 20495,
+      "memo_hits": 20471,
+      "certificates_checked": 4119,
+      "certificates": 4119,
+      "longest_unit_alone_ticks": 1885140,
+      "walk_cpu_seconds": 5.654928999999981
+    }
+  },
+  "cpu_seconds": 275.00407599999994,
+  "certificate": {
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/2568d35f-62ca-4403-a3fc-a50914ca5245/scratchpad/hrs/tb.prog.cert",
+    "md5": "b8cc4402d2a14a4a688cde76b783fdad",
+    "unit_schedules": 4119,
+    "checked": 4119
+  },
+  "mode": "check",
+  "theorems": [
+    "FormalRV.Resource.Runtime.longestPath_le_makespan",
+    "FormalRV.Resource.Runtime.longestPath_attained",
+    "FormalRV.Resource.Runtime.asap_le_start",
+    "FormalRV.Resource.Runtime.depsOK_append_frontier",
+    "FormalRV.Resource.Runtime.depsOK_shift",
+    "FormalRV.Resource.Runtime.valid_of_rename",
+    "FormalRV.Resource.Runtime.iter_skip",
+    "FormalRV.Resource.Runtime.satisfies_runtime"
+  ],
+  "services": {
+    "label": "Textbook.prog",
+    "tick": {
+      "exact_ns": "500",
+      "seconds": 5e-07,
+      "hours": 1.3888888888888888e-10,
+      "days": 5.787037037037037e-12
+    },
+    "services": [
+      {
+        "name": "reaction_limited_toffoli",
+        "duration": {
+          "exact_ns": "10000",
+          "seconds": 1e-05,
+          "hours": 2.777777777777778e-09,
+          "days": 1.1574074074074075e-10
+        }
+      }
+    ],
+    "finite_limits": "none at this layer: concurrency caps, factories and batches are System assumptions",
+    "assumptions": [
+      {
+        "name": "toffoli",
+        "source": "Library/1905.09749/source/main.tex:872-873",
+        "text": "Every Toffoli completes in one 10-us reaction time, the price GE2021's architecture gives a Toffoli of a ripple-carry adder; this study keeps that architecture and changes only the algorithm."
+      },
+      {
+        "name": "free_operations",
+        "source": "Library/1905.09749/source/main.tex:1013-1014",
+        "text": "Measurements, Cliffords, constant-controlled writes and rotations take zero time; dependencies through their qubits and records are kept."
+      },
+      {
+        "name": "system_limits",
+        "source": "OURS",
+        "text": "Factory counts, decoders and other finite limits are System assumptions; this layer's value is the longest path."
+      }
+    ]
+  },
+  "inputs": {
+    "scalars": { "rec": 12295, "a": 3, "bits": 2049, "m": 4096 },
+    "overrides": {},
+    "unavailable_large_scalars_or_bounded_tables": [ "N", "ainv" ]
+  },
+  "options": "none: the stage is read as installed; no compiler option applies at this layer",
+  "program_md5": "70bfe6fdb92aecf24285668e64fd4a48",
+  "artifacts": [
+    {
+      "path": "FormalRV/Audit/Textbook/Textbook.prog",
+      "joined_bytes_md5": "6d9f107b7be31b526211f160f51c6b38"
+    },
+    {
+      "path": "FormalRV/Audit/Textbook/Resource/Inputs/rsa2048.inputs",
+      "joined_bytes_md5": "12bf2b8b36906c8b3089c809b2589e06"
+    },
+    {
+      "path": "FormalRV/Audit/Textbook/Resource/Runtime/Textbook.prog.runtime",
+      "joined_bytes_md5": "553c33369f0a2e6511d371fc90410abc"
+    },
+    {
+      "path": "FormalRV/Audit/Textbook/Resource/Runtime/Textbook.prog.services",
+      "joined_bytes_md5": "32dc76ccfbf6394037d53e120e8e1ba2"
+    }
+  ],
+  "producing_executable_md5": "090e7bf1fb24e5a0b8d94a423c68821d",
+  "uncommitted_sources": [],
+  "source_revision": "8689fa5785d48815f095357f3ef292947fd6edca",
+  "label": "Textbook.prog",
+  "layer": "prog",
+  "paper": "textbook",
+  "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+  "schema": "formalrv-hierarchical-runtime-v1",
+  "status": "ESTABLISHED",
+  "result": {
+    "runtime": {
+      "exact_ns": "15822177361920000",
+      "seconds": 15822177.36192,
+      "hours": 4395.0492672,
+      "days": 183.1270528
+    },
+    "within_written_bound": true,
+    "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
+    "local_wire_lifetime": {
+      "exact_ns": "0",
+      "seconds": 0.0,
+      "hours": 0.0,
+      "days": 0.0
+    }
+  },
+  "written_specification": {
+    "bound": {
+      "exact_ns": "15822177361920000",
+      "seconds": 15822177.36192,
+      "hours": 4395.0492672,
+      "days": 183.1270528
+    },
+    "walk": [],
+    "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
+  },
+  "failures": [],
+  "settled": {
+    "check_report_md5": "ab8502372549cd75d75e230806d9e381",
+    "spec_md5": "553c33369f0a2e6511d371fc90410abc",
+    "source_revision": "8689fa5785d48815f095357f3ef292947fd6edca",
+    "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
+  }
+}

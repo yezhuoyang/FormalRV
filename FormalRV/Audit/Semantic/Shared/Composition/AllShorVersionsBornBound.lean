@@ -42,7 +42,7 @@ import FormalRV.QParamSpec.OutcomesBornBound
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
-import FormalRV.Audit.Vanilla.Semantic.Composition.Proof
+import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

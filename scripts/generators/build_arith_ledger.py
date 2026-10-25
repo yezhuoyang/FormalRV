@@ -45,7 +45,7 @@ ARITH = os.path.join(ROOT, "FormalRV", "Arithmetic")
 QPARAM = os.path.join(ROOT, "FormalRV", "QParamSpec", "QParam")
 QSPEC = os.path.join(ROOT, "FormalRV", "QParamSpec")
 ARITH_CORPUS = os.path.join(ARITH, "Corpus")
-VANILLA = os.path.join(ROOT, "FormalRV", "Audit", "Vanilla")
+VANILLA = os.path.join(ROOT, "FormalRV", "Audit", "Textbook")
 TSV = os.path.join(QPARAM, "ARITH_PORT_LEDGER.tsv")
 
 IRS = ("Gate", "EGate", "BaseCom", "BaseUCom", "RCIRGate", "Circ")

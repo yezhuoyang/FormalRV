@@ -20,7 +20,9 @@ flowchart LR
 | Pinnacle 2026 (in progress) | GB-code architecture and residue accumulation; checked sparse code/gadget components, full pipeline open | [Implementation and remaining obligations](Pinnacle/README.md) |
 | Beverland et al. 2022 (in progress) | Recycled-window arithmetic without carry runways; PSSPC and complete machine mapping open | [Paper guide](Beverland2022/README.md) |
 
-One more study uses the same route in the other direction: [Vanilla Shor on the Gidney–Ekerå machine](Vanilla/README.md) keeps the architecture and replaces the algorithm by the textbook one, to show what the optimizations buy.
+One more study uses the same route in the other direction: [Textbook Shor on the Gidney–Ekerå machine](Textbook/README.md) keeps the architecture and replaces the algorithm by the textbook one, to show what the optimizations buy.
+
+A construction study closes a gap instead of exposing one: [GidneyEkera2021Fixed](GidneyEkera2021Fixed/README.md) keeps Gidney–Ekerå's program (a `use` of `GE2021.prog`, no copy) and changes what its design leaves free: distance 31, windows 3/3, eight carry runways, and a 31.5 M-qubit machine by GE2021's own per-tile rule. The VM validates 4.758 days per run, and Lean proves a success of at least 0.9432 per run: at most 5.04 days expected, where GE2021's verified figure is 6,984 years.
 
 A construction study closes a gap instead of exposing one: [GidneyEkera2021Fixed](GidneyEkera2021Fixed/README.md) keeps Gidney–Ekerå's program (a `use` of `GE2021.prog`, no copy) and changes what its design leaves free: distance 31, windows 3/3, eight carry runways, and a 31.5 M-qubit machine by GE2021's own per-tile rule. The VM validates 4.758 days per run, and Lean proves a success of at least 0.9432 per run: at most 5.04 days expected, where GE2021's verified figure is 6,984 years.
 
@@ -56,4 +58,4 @@ python scripts/check_audit_layout.py
 
 These list source-binding modules selected for refresh, describe fresh candidate generation, and check repository layout. They do not establish a new resource result. Fresh compilation uses today's compiler and inputs; paper guides identify the saved inputs and logs for dated results.
 
-[Shared machine inputs](Resource/PaperInputs/README.md), [shared semantic rules](Semantic/README.md) and the [Vanilla Shor proofs](Vanilla/Semantic/README.md) support the audits. Older reviews remain provenance, not current completion certificates.
+[Shared machine inputs](Resource/PaperInputs/README.md), [shared semantic rules](Semantic/README.md) and the [Textbook Shor proofs](Textbook/Semantic/README.md) support the audits. Older reviews remain provenance, not current completion certificates.

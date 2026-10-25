@@ -1,4 +1,4 @@
-import FormalRV.Audit.Vanilla.Semantic.Composition.ControlMatrixLift
+import FormalRV.Audit.Textbook.Semantic.Composition.ControlMatrixLift
 import FormalRV.QPE.ControlCompileAdequacy
 
 /-!

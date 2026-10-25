@@ -20,8 +20,8 @@
   "reason": "Cost is the shared GateLang.Cost and Cost.scale is defined in Shor/Program/CostSym.lean:348; private/public re-proofs. cost_scale_succ and costScaleSucc are the same statement under two names (5 copies in total); none is in CostSym yet, so CostSym is the proposed home.",
   "keep": "FormalRV/Shor/Program/CostSym.lean",
   "replace": [
-   "FormalRV/Audit/Vanilla/Resource/Logical/SystemBounds/CostBounds.lean",
-   "FormalRV/Audit/Vanilla/Resource/Logical/SystemBounds/IqftLadder.lean",
+   "FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/CostBounds.lean",
+   "FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/IqftLadder.lean",
    "FormalRV/QParam/ExG_NestedShape.lean"
   ],
   "claimed_copies": []
@@ -229,7 +229,7 @@
   "reason": "Shared constants only (bandProj, outerOf, f_to_vec, funbool_to_nat); Vanilla OutcomesOrbit re-proves the general FourierReadout lemmas (identical opens).",
   "keep": "FormalRV/QParamSpec/Basis/FourierReadout.lean",
   "replace": [
-   "FormalRV/Audit/Vanilla/Semantic/Readout/Outcomes/OutcomesOrbit.lean"
+   "FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/OutcomesOrbit.lean"
   ],
   "claimed_copies": []
  },
@@ -239,7 +239,7 @@
   "reason": "Same reason as bandProj_mul_outerOf.",
   "keep": "FormalRV/QParamSpec/Basis/FourierReadout.lean",
   "replace": [
-   "FormalRV/Audit/Vanilla/Semantic/Readout/Outcomes/OutcomesOrbit.lean"
+   "FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/OutcomesOrbit.lean"
   ],
   "claimed_copies": []
  },
@@ -359,8 +359,8 @@
   "reason": "Same reason as cost_scale_succ.",
   "keep": "FormalRV/Shor/Program/CostSym.lean",
   "replace": [
-   "FormalRV/Audit/Vanilla/Resource/Logical/SystemBounds/FloorR.lean",
-   "FormalRV/Audit/Vanilla/Resource/Logical/SystemBounds/Papers.lean"
+   "FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/FloorR.lean",
+   "FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/Papers.lean"
   ],
   "claimed_copies": []
  },
@@ -380,7 +380,7 @@
   "reason": "Statement about the shared GateLang.Cost record only (both copies private); CostAlgebra holds the cost algebra and is the proposed home.",
   "keep": "FormalRV/QParamSpec/Basis/CostAlgebra.lean",
   "replace": [
-   "FormalRV/Audit/Vanilla/Resource/Logical/SystemBounds/CostBounds.lean",
+   "FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/CostBounds.lean",
    "FormalRV/QParam/ExE_Loops.lean"
   ],
   "claimed_copies": []
@@ -706,7 +706,7 @@
   "reason": "Same reason as bandProj_mul_outerOf (pure Finset/Complex fact, already in FourierReadout).",
   "keep": "FormalRV/QParamSpec/Basis/FourierReadout.lean",
   "replace": [
-   "FormalRV/Audit/Vanilla/Semantic/Readout/Outcomes/OutcomesOrbit.lean"
+   "FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/OutcomesOrbit.lean"
   ],
   "claimed_copies": []
  },
@@ -1016,7 +1016,7 @@
   "reason": "Same reason as bandProj_mul_outerOf (pure Complex fact already in FourierReadout).",
   "keep": "FormalRV/QParamSpec/Basis/FourierReadout.lean",
   "replace": [
-   "FormalRV/Audit/Vanilla/Semantic/Readout/Outcomes/OutcomesOrbit.lean"
+   "FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/OutcomesOrbit.lean"
   ],
   "claimed_copies": []
  },
@@ -1191,7 +1191,7 @@
   "reason": "Same reason as bandProj_mul_outerOf.",
   "keep": "FormalRV/QParamSpec/Basis/FourierReadout.lean",
   "replace": [
-   "FormalRV/Audit/Vanilla/Semantic/Readout/Outcomes/OutcomesOrbit.lean"
+   "FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/OutcomesOrbit.lean"
   ],
   "claimed_copies": []
  },
@@ -1402,7 +1402,7 @@
  {
   "name": "uc_eval_X_eq",
   "verdict": "REAL_DUPLICATE",
-  "reason": "Confirmed. Every object is Core: uc_eval, BaseUCom.X, pad_u (Core/UnitarySem/GateMatricesAndPadding.lean) and σx. No Core lemma states this. Further copies outside the group are Descent/Passes/ObsParity.lean:271 uc_eval_X (stated via the abbrev Xw; claimed by formalrv-46), Examples/MeasAdder/Ancilla.lean:129 uc_eval_X', and the instance uc_eval_X0 at Audit/Vanilla/Semantic/Composition/ControlMatrixLift.lean:402.",
+  "reason": "Confirmed. Every object is Core: uc_eval, BaseUCom.X, pad_u (Core/UnitarySem/GateMatricesAndPadding.lean) and σx. No Core lemma states this. Further copies outside the group are Descent/Passes/ObsParity.lean:271 uc_eval_X (stated via the abbrev Xw; claimed by formalrv-46), Examples/MeasAdder/Ancilla.lean:129 uc_eval_X', and the instance uc_eval_X0 at Audit/Textbook/Semantic/Composition/ControlMatrixLift.lean:402.",
   "keep": "FormalRV/Core/UnitarySem/UnitarySemantics.lean (new lemma beside uc_eval)",
   "replace": [
    "FormalRV/Examples/Lookup/ListDriver.lean",
@@ -1441,7 +1441,7 @@
   "keep": "FormalRV/QParam/GateLang.lean (beside crzCost)",
   "replace": [
    "FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean",
-   "FormalRV/Audit/Vanilla/Resource/Logical/SystemBounds/IqftLadder.lean"
+   "FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/IqftLadder.lean"
   ],
   "claimed_copies": []
  },

@@ -43,7 +43,7 @@ let anc_param = "__anc"
      `modMulInPlace[q: 4*bits+3]` is placed at `@ shift(bits)` inside
      `modMulMCP[q: 4*bits+3]`, and `bits + (4*bits+3) > 4*bits+3`.  So a slot is
      chosen per gadget against the band that gadget's own `assumes`/`ensures` names.
-     These two rows are `shSlots` (`Audit/Vanilla/CtrlDescend.lean:50`) verbatim. *)
+     These two rows are `shSlots` (`Audit/Textbook/CtrlDescend.lean:50`) verbatim. *)
 
 type ctl_slots = { cw : gexpr; anc : gexpr }
 

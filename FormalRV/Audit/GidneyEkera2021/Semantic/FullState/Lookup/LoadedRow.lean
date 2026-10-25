@@ -25,14 +25,13 @@ def zsBody : SExpr :=
     (.app "halfLo" [(SExpr.var "wExp").add (.var "wMul")]))).add ((SExpr.lit 2).pow
       (.app "halfHi" [(SExpr.var "wExp").add (.var "wMul")]))
 
-def zbBody : SExpr :=
-  (SExpr.var "addrZone").add ((SExpr.var "k").mul (.app "zoneStride" [.var "wExp", .var "wMul"]))
+def zbBody : SExpr := .var "addrZone"
 
 theorem new_zoneStride_lookup : newDefs.find? (fun p => p.1 == "zoneStride") =
     some ("zoneStride", { params := ["wExp", "wMul"], body := zsBody }) := rfl
 
-/-- a define table carrying the per-window `zoneBase` (CainXu2026's source; GE2021's source
-uses one zone and has no `zoneBase`) -/
+/-- a define table carrying `zoneBase` (CainXu2026's source: one zone for every window, at
+`addrZone`, as in GE2021, whose source writes `addrZone` and has no `zoneBase`) -/
 def ZoneBaseDefs (de : DefEnv) : Prop :=
   de.find? (fun p => p.1 == "zoneBase") =
     some ("zoneBase", { params := ["addrZone", "wExp", "wMul", "k"], body := zbBody })
@@ -79,23 +78,18 @@ theorem lw_ev (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (fuel : Nat) (
     SExpr.evalF de fuel cc e = SExpr.evalF newDefs fuel cc e :=
   (evalF_defEnv_congr newDefs de lwBuild hde lwBuild_closed fuel e he cc).symm
 
-/-- `zoneBase` in any table carrying it and agreeing with GE2021's on `zoneStride` -/
-theorem zb_valueD (de : DefEnv) (hzb : ZoneBaseDefs de) (hde : DefAgreeOn newDefs de lwBuild)
+/-- `zoneBase` in any table carrying it: the zone's base is `addrZone`, whichever window -/
+theorem zb_valueD (de : DefEnv) (hzb : ZoneBaseDefs de)
     (F : Nat) (c : Ctx) (Z A B K : SExpr) (az a b k : Nat)
     (hZ : SExpr.evalF de (F + 3) c Z = (az : ℂ))
     (hA : SExpr.evalF de (F + 3) c A = (a : ℂ))
     (hB : SExpr.evalF de (F + 3) c B = (b : ℂ))
     (hK : SExpr.evalF de (F + 3) c K = (k : ℂ)) :
-    SExpr.evalF de (F + 4) c (.app "zoneBase" [Z, A, B, K]) =
-      ((az + k * lwS a b : Nat) : ℂ) := by
+    SExpr.evalF de (F + 4) c (.app "zoneBase" [Z, A, B, K]) = (az : ℂ) := by
   rw [evalF_app_any de (F + 3) c "zoneBase" "zoneBase" _ _ hzb]
   simp only [List.map_cons, List.map_nil, hZ, hA, hB, hK, List.zip_cons_cons,
     List.zip_nil_right, List.cons_append, List.nil_append, zbBody]
-  exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (valN_mul _ _ _ _ _ _ _
-    (valN_var _ _ _ _ _ rfl) (by
-      rw [lw_ev de hde _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin,
-        FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, lwBuild, laBuild]) _]
-      exact zs_value F _ _ _ a b (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)))
+  exact valN_var _ _ _ _ _ rfl
 
 /-! #### The parsed row -/
 
@@ -113,7 +107,7 @@ def lwPreZc (ctrlN : String) (Zb Ob Ow Z : SExpr) : SExpr :=
   .app "setReg" [lwClrZc ctrlN Zb Ob Ow Z, .var "cb", .app "measLookupAdd" [lwWE, .var "W"],
     .lit 0]
 
-/-- the per-window zone `zoneBase(addrZone, wExp, wMul, k)` (CainXu2026's source) -/
+/-- the zone through `zoneBase(addrZone, wExp, wMul, k)` (CainXu2026's source) -/
 def lwPreEc (ctrlN : String) (Ob Ow Z : SExpr) : SExpr := lwPreZc ctrlN lwZbE Ob Ow Z
 
 def lwIdxEc (Z : SExpr) : SExpr :=
@@ -176,11 +170,11 @@ theorem lwPc_valueC (F : Nat) (cc : Ctx)
   pieceCount_value newDefs new_pieceCount_lookup new_ceilDiv_lookup F cc _ _ bits g
     (valN_var _ _ _ _ _ (h.get "bits" bits)) (valN_var _ _ _ _ _ (h.get "gSep" g)) hg
 
-theorem lwZb_valueCD (de : DefEnv) (hzb : ZoneBaseDefs de) (hde : DefAgreeOn newDefs de lwBuild)
+theorem lwZb_valueCD (de : DefEnv) (hzb : ZoneBaseDefs de)
     (F : Nat) (cc : Ctx)
     (h : Binds cc (lwBindsC ctrlN dim wE wM W bits g L sb tg az eb ew k ctrl tv cb)) :
-    SExpr.evalF de (F + 4) cc lwZbE = ((az + k * lwS wE wM : Nat) : ℂ) :=
-  zb_valueD de hzb hde F cc _ _ _ _ az wE wM k (valN_var _ _ _ _ _ (h.get "addrZone" az))
+    SExpr.evalF de (F + 4) cc lwZbE = (az : ℂ) :=
+  zb_valueD de hzb F cc _ _ _ _ az wE wM k (valN_var _ _ _ _ _ (h.get "addrZone" az))
     (valN_var _ _ _ _ _ (h.get "wExp" wE)) (valN_var _ _ _ _ _ (h.get "wMul" wM))
     (valN_var _ _ _ _ _ (h.get "k" k))
 
@@ -258,9 +252,9 @@ theorem lwPreEc_valueD (de : DefEnv) (hzb : ZoneBaseDefs de) (hde : DefAgreeOn n
     (hOb : SExpr.evalF de (F + 3) cc Ob = (ob : ℂ))
     (hOw : SExpr.evalF de (F + 3) cc Ow = (((bits + g - 1) / g * (L + 1) : Nat) : ℂ)) :
     SExpr.evalF de (F + 7) cc (lwPreEc ctrlN Ob Ow Z) =
-      (lwPreN ((bits + g - 1) / g) L ob (az + k * lwS wE wM) (lwS wE wM) ctrl cb
+      (lwPreN ((bits + g - 1) / g) L ob az (lwS wE wM) ctrl cb
         (laM (wE + wM) W) z : ℂ) :=
-  lwPreZc_valueD de hde F cc h hZ hOb hOw (lwZb_valueCD de hzb hde F cc h)
+  lwPreZc_valueD de hde F cc h hZ hOb hOw (lwZb_valueCD de hzb F cc h)
 
 theorem lwHI_valueCD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F : Nat) (cc : Ctx)
     (h : Binds cc (lwBindsC ctrlN dim wE wM W bits g L sb tg az eb ew k ctrl tv cb)) :
@@ -350,9 +344,9 @@ theorem lwQEc_valueD (de : DefEnv) (hzb : ZoneBaseDefs de) (hde : DefAgreeOn new
     (hOw : SExpr.evalF de (F + 3) cc Ow = (((bits + g - 1) / g * (L + 1) : Nat) : ℂ))
     (hg : 0 < g) :
     SExpr.evalF de (F + 7) cc (lwQEc ctrlN Ob Ow Z) =
-      (lwQN ((bits + g - 1) / g) L g tg ob (az + k * lwS wE wM) (lwS wE wM) ctrl eb ew sb k wE
+      (lwQN ((bits + g - 1) / g) L g tg ob az (lwS wE wM) ctrl eb ew sb k wE
         wM tv T z : ℂ) :=
-  lwQZc_valueD de hde F cc h harrT hZ hOb hOw (lwZb_valueCD de hzb hde F cc h) hg
+  lwQZc_valueD de hde F cc h harrT hZ hOb hOw (lwZb_valueCD de hzb F cc h) hg
 
 theorem lwHI_valueC (F : Nat) (cc : Ctx)
     (h : Binds cc (lwBindsC ctrlN dim wE wM W bits g L sb tg az eb ew k ctrl tv cb)) :

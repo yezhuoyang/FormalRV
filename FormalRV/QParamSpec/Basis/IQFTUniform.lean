@@ -1,4 +1,4 @@
-import FormalRV.Audit.Vanilla.Semantic.Composition.Proof
+import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 import FormalRV.Verifier.ProofGate
 
 /-!

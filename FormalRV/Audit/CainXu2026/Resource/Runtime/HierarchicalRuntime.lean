@@ -50,8 +50,8 @@ The PPM and QEC stages are planned one table-write row and one lookup call at a 
 by per-record marks (`depsOK_append_frontier`): a unit waits only for the earlier accesses of the
 records it touches. -/
 theorem bounds :
-    progBound = 1884588680000000 ∧ qppmBound = 48216454368333334 ∧
-      qecBound = 3794858754316000000 := by
+    progBound = 1884588680000000 ∧ qppmBound = 48217729910000000 ∧
+      qecBound = 3795181144287000000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The full program's longest path in days: 1,884,588,680,000,000 ns = 21.81 d. Cain et al.'s
@@ -61,8 +61,8 @@ theorem prog_days : progBound / (86400 * 10 ^ 9) = 47114717 / 2160000 := by
 
 /-- The table's gaps between established rows, each the ratio to the preceding row, exactly. -/
 theorem gaps :
-    qppmBound / progBound = 24108227184166667 / 942294340000000 ∧
-      qecBound / qppmBound = 1897429377158000000 / 24108227184166667 := by
+    qppmBound / progBound = 4821772991 / 188458868 ∧
+      qecBound / qppmBound = 3795181144287 / 48217729910 := by
   refine ⟨?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 end FormalRV.Audit.CainXu2026.HierarchicalRuntime
