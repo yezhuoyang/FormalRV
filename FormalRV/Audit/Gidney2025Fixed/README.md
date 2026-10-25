@@ -56,10 +56,19 @@ extrapolated to the larger distances more conservatively than the paper's own fi
 
 One prime takes 55.2 s on the verified schedule (loop 1, the windowed discrete-log lookups, 41.8 s
 of it). The prime loop is serial because the discrete-log register carries each prime's value into
-the next. A week needs the primes processed in parallel lanes: about 12 to 16 lanes, each with its
-own registers, give roughly 3 to 4 days per run. That is a program change with its own proofs, and
-it needs two scheduling options the staged compiler does not have yet. It is not part of this
-result.
+the next. The prime-lane program `Gidney2025FixedLanes.prog` runs it as `K = 16` lanes of 3,129
+primes, each lane with its own registers, at the same instance. It is not part of this result:
+
+- **Proved in Lean:** its parsed top program meets Gidney2025's top row
+  (`Semantic/Lanes/LaneTop.top_semanticL`), its `.qppm` is the pass chain's compilation
+  (`Compilation/LaneArtifact`), and at its point every conjunct of its `requires` holds and a run
+  recovers with probability at least `exp(−Λ)·(0.887 − 2·10⁻⁹·32)`
+  (`Validation/LanePointSuccess.lane_point_success_fault`).
+- **Compiled:** `Gidney2025FixedLanes.qec` (reproduced byte for byte) and a listing with the staged
+  compiler's lane options ([Resource findings](Resource/README.md#the-prime-lane-program-k--16)).
+- **Open: the VM verdict of the full listing.** The resource VM's walk of it needs more than the
+  24 GB of the machine it was run on, so no time per run is verified. The schedule's own figure,
+  2.86 days per run (about 3.7 days expected), is a projection, not a result.
 
 ## What is verified, and what is assumed
 

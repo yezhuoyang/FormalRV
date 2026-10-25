@@ -42,6 +42,39 @@ probability about `1/8`, so nine pairs need about 74 runs, roughly 1.5 years. (T
 Gidney2025's useful-pair theorem with `Λ ≈ 0.03` at the same rates; the step has no Lean module of
 its own.)
 
+## The prime-lane program: `K = 16`
+
+| Stage | Artifact | Evidence |
+|---|---|---|
+| Source | [`Gidney2025FixedLanes.prog`](../Gidney2025FixedLanes.prog/sources): Gidney2025's gadgets by `use`, the lanes' prime loop (`gL1Core`, `gWin`, `gRestLane`, `gRestL`, `gPrimesL`), `gApproxModexpL` and the top | Lean: the parsed program meets Gidney2025's top row (`Lanes/LaneTop.top_semanticL`) |
+| Logical | [`Gidney2025FixedLanes.qppm`](../Gidney2025FixedLanes.qppm/sources) (`prepare_mapped_qppm --accx-open`) | Lean: the pass chain's compilation (`Compilation/LaneArtifact.lane_pins`) |
+| Code level | [`Gidney2025FixedLanes.qec`](../Gidney2025FixedLanes.qec/sources), md5 `3c1a5dfc…` (joined) | `prepare_qec` below reproduces it byte for byte |
+| Listing | not installed: the staged compiler below writes it (md5 `41145b14…`, 12 minutes, 7 GB) | **no VM verdict** |
+
+The inputs are [`Gidney2025FixedLanes.inputs`](Inputs/Gidney2025FixedLanes.inputs) and
+[`Gidney2025FixedLanes.machine`](Inputs/Gidney2025FixedLanes.machine) (the same instance, the lanes'
+layout; [Inputs](Inputs/README.md#the-prime-lane-programs-inputs)). The listing's own schedule is
+246,674,227,411,424 ns (2.86 days) per run. That is the compiler's figure, not a verified one: the
+resource VM's walk of the full listing needed more than the 24 GB of the machine it was run on
+(2026-10-24, stopped at 20 GB three times). Its live memory, about 10 GB at the stop, is held by the
+cross-trip checks of `gRestL`'s 16-lane loop (the trips' ports and time windows, and the record
+checks), not by garbage. Until a verdict exists the lane program supplies no time per run.
+
+    I=FormalRV/Audit/Gidney2025Fixed/Resource/Inputs
+    F=FormalRV/Audit/Gidney2025Fixed
+    prepare_qec.exe $F/Gidney2025FixedLanes.qppm --code surface --distance 27 \
+      --layout $I/gidney2025fixedlanes.layout --codes-from $I/yoked13_ws.qec $(cat $I/lanes.spec.args) \
+      --opt synth-rotations --opt fuse-toffoli --opt fuse-ccz --opt fuse-hcxh --opt fuse-cx-pair \
+      --opt fuse-cx --opt fuse-cz --opt dead-port-read --opt stream-z --opt fuse-fanout \
+      --opt family-extents --opt gadget-read --opt reset-read --opt merge-phase --opt placed-requires \
+      --opt specialize-requires --requires -o Gidney2025FixedLanes.qec
+    qec_sys_staged.exe Gidney2025FixedLanes.qec --machine $I/Gidney2025FixedLanes.machine \
+      --maintenance background --point $I/Gidney2025FixedLanes.inputs -o Gidney2025FixedLanes.sysprog \
+      --report compile.report.json --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,actual-services,layered-rounds,pack-loops,late-items,min-arms,presence-split,dyadic-clocks,fan-ladders,derive-decoders,reserve-maintenance,local-rounds,peel-first,program-room,stream-decodes,prompt-releases,frame-order,heavy-route,cell-decode,late-prep,wide-loops,guard-windows,derive-contracts,independent-trips,closed-spans,coarse-footprints,printed-reservations,bounded-peaks,split-hulls,unit-share=16,share-roots=gL1Core+gRestLane+gLoop2+gLoop3+gLoop4+gUnloop3+gUnloop2,maintenance-routing=8000,maintenance-classical=20000,classical-headroom=300000
+    OCAMLRUNPARAM=s=8M,o=60 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 FORMALRV_VM_ABSTRACT_TABLE_ARGS=1 \
+      resource_vm.exe Gidney2025FixedLanes.sysprog --json --validate-resources --require-specs --provenance \
+      --machine $I/Gidney2025FixedLanes.machine --inputs $I/Gidney2025FixedLanes.inputs
+
 ## Reproduce
 
 From the repository root, with the compiler and VM built (`compiler/`, `ftq_vm/ocaml`):

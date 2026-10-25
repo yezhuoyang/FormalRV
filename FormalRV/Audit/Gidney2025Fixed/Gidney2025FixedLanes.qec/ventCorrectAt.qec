@@ -1,0 +1,5 @@
+gadget ventCorrectAt[LogicData: 5147, c: 0, ancilla: 0](mBase, tgtBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d13_w16_ws[16] Cold, Surface[83361548 + (P/16 - 1)*83361548 + 95175457] LogicalAncilla, Surface[5131] Hot2):
+  requires 0 < 1 ∧ 0 < 3 ∧ 3033 ≤ rv_database + tgtBase ∧ (∀ t1 < 22 . rv_database + (t1*3 + tgtBase) + 1 ≤ 8164)
+  for 0 <= qecSpecial115 < 22:
+    frame on source c[qecSpecial115 + mBase] Z[Hot2[rv_database + qecSpecial115*3 + tgtBase - 3033][0]]
+
