@@ -1,0 +1,33 @@
+listing l1
+| params  n
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000000000000 ns }
+| gadget bits[data: 4, ancilla: 4, c: 8, syndrome: 4](x) spans 700 ns:
+|   for 0 <= i < 7 every 100 ns:
+|     for 0 <= g < x/2^i%2 every 100 ns:
+|       case 1 - (1 - (2^i - (x%2^i + 1))):
+|         0:
+|           @0 ns  H  data[0]
+|         1:
+|           @0 ns  H  data[1]
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   for 0 <= x < 128 every 700 ns:
+|     @0 ns  call bits(x)
+
+case an_operator_over_a_loop_index_is_refused
+  of l1
+  inputs | n=1
+  note the address bits of a lookup window, as Pinnacle's pnLoop1 prints them: `case 1 - (1 - (2^i - (x%2^i + 1)))` under a loop over i. The span of the case reads `2^i`, which has no closed form over i, so the walk refuses as before
+  expect status=ERROR code=NONUNIFORM_LOOP line=11
+  contains message | symbolic operator ^ has no closed form here
+
+case an_operator_over_a_loop_index_cuts_its_loop
+  of l1
+  inputs | n=1
+  options --split-symbolic-operators --provenance
+  note with the option the refusal names the loop index, and the loop over i is cut to exact trips, where `2^i` is a number: validated. Every gate of the 128 calls is within the 700 ns span; the count is an upper bound (896 with the case removed, every bit loop charged as taken; 448 if every bit were exact)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=89600 peak_qubits_upper_bound=4 dynamic_instruction_count=712 dynamic_call_count=128 services=1,0,0,0,0,0 no-findings provenance.split_symbolic_operators=true

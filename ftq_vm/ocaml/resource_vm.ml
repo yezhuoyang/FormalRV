@@ -520,6 +520,13 @@ let bounded_table_interval line name extent maximum lo hi =
   if lo<0 || (if maximum then hi>extent else hi>=extent) then fail line "TABLE_BOUNDS"
     (Printf.sprintf "bounded table %s needs indices %d..%d outside declared extent %d" name lo hi extent)
 let nonaffine_prefix = "nonaffine loop-dependent operand on "
+(* --split-symbolic-operators (opt-in): an operator of a symbolic quantity (a span, a step, a
+   time) that has no closed form, with operands that mention loop indices (`2^i` under a loop over
+   i), names those indices as a nonaffine operand does, so the loop that owns one cuts its trips
+   exactly, down to single trips within the partition budget, and the operator is a number on each
+   part. Nothing is merged, widened or sampled. Without the option such an operator refuses
+   (NONUNIFORM_LOOP), as before. *)
+let split_symbolic_operators = ref false
 (* Strict parameters. Before the rule of [eval] for "x and y differ", a formal that stands in a
    loop bound, a time or a selector was never a parameter, so no parameter could reach the places
    where a bound that has no exact value is taken another way (a trip that may run, a selector by
@@ -1221,7 +1228,12 @@ let rec seval line env bounds e =
         | _ when Symsum.is_const a && Symsum.is_const b ->
             let int x = Q.num (Symsum.const_value x) in
             Symsum.of_z (zbin line op (int a) (int b))
-        | _ -> fail line "NONUNIFORM_LOOP" ("symbolic operator "^String.make 1 op^" has no closed form here"))
+        | _ ->
+          let loops = if not !split_symbolic_operators then [] else
+            List.sort_uniq compare (List.filter_map (fun (v,_) ->
+              if not (starts "sum#" v) && (Symsum.mentions v a || Symsum.mentions v b) then Some v else None) bounds) in
+          if loops<>[] then fail line "NONUNIFORM_LOOP" (nonaffine_prefix^String.concat "," loops)
+          else fail line "NONUNIFORM_LOOP" ("symbolic operator "^String.make 1 op^" has no closed form here"))
 let () = symbolic_sum := (fun line env bounds e -> let p = seval line env bounds e in
   if Symsum.is_const p then Some (Q.num (Symsum.const_value p)) else None)
 (* A symbolic quantity whose value is fixed over the region, as an exact natural. *)
@@ -8085,6 +8097,7 @@ let () =
    "--require-specs",Arg.Set require_specs,"default-mode verdict on the printed contracts only: every called gadget has a complete constant contract, and every printed contract was checked against a body";
    "--machine",Arg.Set_string machine_file,"the machine input file: the listing's machine block and factory contracts must equal it";
    "--report-contracts",Arg.Set report_contracts,"add the per-gadget measurements (contracts, unreached_gadgets) to the report, as --require-specs does, with no other effect";
+   "--split-symbolic-operators",Arg.Set split_symbolic_operators,"cut a loop to exact trips where a span, step or time holds an operator with no closed form over its index (2^i under a loop over i); without it such a listing is refused (NONUNIFORM_LOOP)";
    "--exact-footprints",Arg.Set exact_footprints,"measure every gadget footprint at the called instances: a parametric walk whose borrowed sites may coincide is not used (slower)";
    "--provenance",Arg.Set provenance,"add the provenance block to the report: md5 of the listing text, the machine file and the inputs file, the mode and the VM source (always added under --require-specs)";
    "--collect-contract-violations",Arg.Set collect_violations,"list every contract field below its measurement instead of stopping at the first; never a validated status"] (fun s->if !file<>"" then raise(Arg.Bad "one SysProg file required");file:=s) "resource_vm FILE.sysprog [--json] [--validate-resources]";
@@ -8113,6 +8126,7 @@ let () =
           "collect_contract_violations",string_of_bool !collect_violations;
           "report_contracts",string_of_bool !report_contracts;
           "exact_footprints",string_of_bool !exact_footprints;
+          "split_symbolic_operators",string_of_bool !split_symbolic_operators;
           "vm_source_sha1",json_string Vm_source_id.resource_vm;"vm_symsum_sha1",json_string Vm_source_id.symsum]));
   let source=parse !file in
   let source=if !only_statement=0 then source else (
