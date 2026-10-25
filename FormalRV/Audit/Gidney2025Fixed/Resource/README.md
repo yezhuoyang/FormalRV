@@ -1,6 +1,6 @@
 # Gidney2025Fixed · Resource findings
 
-[Back to the study](../README.md) · [Inputs](Inputs/README.md)
+[Back to the study](../README.md) · [Inputs](Inputs/README.md) · [Layer runtimes](Runtime/README.md)
 
 ## The point of record: `s = 1`, `d = 27`, inner yoked `d = 13`
 

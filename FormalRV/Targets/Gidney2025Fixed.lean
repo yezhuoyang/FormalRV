@@ -1,4 +1,5 @@
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Compilation.ArtifactIsG25
+import FormalRV.Audit.Gidney2025Fixed.Resource.Runtime.HierarchicalRuntime
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Compilation.StochasticSuccess
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Compilation.LaneArtifact
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Compilation.LaneSuccess

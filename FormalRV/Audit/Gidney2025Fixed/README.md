@@ -10,7 +10,7 @@ pairs the paper's post-processing needs at 4.08 years, against the paper's 4.96 
 Gidney2025Fixed runs the same program through the same compiler, VM and proofs, and changes only
 what Gidney 2025 leaves free: the tradeoff `s`, the code distances and the machine.
 
-[Resource findings](Resource/README.md) · [Inputs](Resource/Inputs/README.md) · [Semantic proofs](Semantic/README.md) · [All audits](../README.md)
+[Resource findings](Resource/README.md) · [Inputs](Resource/Inputs/README.md) · [Layer runtimes](Resource/Runtime/README.md) · [Semantic proofs](Semantic/README.md) · [All audits](../README.md)
 
 ## The result
 
@@ -27,6 +27,10 @@ what Gidney 2025 leaves free: the tradeoff `s`, the code distances and the machi
 | **Success per run** (Lean) | ≥ 0.0424 for one useful pair | **≥ 0.7817 for a recovery** |
 | Expected runs | ≤ 9 × 23.6 for nine pairs | **≤ 1.2793** |
 | **Expected time to factor** | 4.08 years | **≤ 40.92 days** |
+
+The compiled stages above the System row, each a checked longest path at the point
+([layer runtimes](Resource/Runtime/README.md)): the program 16.81 h, its PPM program 177.54 h, its QEC
+program 194.77 h, then the System row's 31.99 days on the finite machine.
 
 Both columns use the same evidence: a strict VM verdict for the time of a run, and a Lean theorem
 for the success of a run under independent stochastic logical faults at stated rates, charging

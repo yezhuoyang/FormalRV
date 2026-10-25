@@ -1,0 +1,16 @@
+runtime Gidney2025Fixed.prog
+layer prog
+program FormalRV/Audit/Gidney2025Fixed/Gidney2025Fixed.prog
+inputs FormalRV/Audit/Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.inputs
+services Gidney2025Fixed.prog.services
+paper gidney2025fixed
+source FormalRV/Audit/Gidney2025Fixed/Gidney2025Fixed.prog
+timed gidneyAddNoCarry lattice_surgery_toffoli
+timed gidneyAddMeasured lattice_surgery_toffoli
+timed gidneyCompare lattice_surgery_toffoli
+timed lookupPP lattice_surgery_toffoli
+timed powerProduct lattice_surgery_toffoli
+reserve Pmod
+reserve Pm1
+specialize FormalRV/Audit/Gidney2025Fixed/Resource/Inputs/spec.args
+bound 60519016971000 ns
