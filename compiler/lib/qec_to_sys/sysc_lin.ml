@@ -1090,6 +1090,8 @@ let pkey (p : poly) : string =
    denote equal naturals; `atom_expr` keeps one expression per key, from which
    `normalize` rebuilds.  Shared nodes are analysed once (physical identity). *)
 let atom_expr : (string, idx) Hashtbl.t = Hashtbl.create 1024
+(* a truncated subtraction's atom key -> the normal forms of its two sides *)
+let monus_parts : (string, poly * poly) Hashtbl.t = Hashtbl.create 1024
 let poly_memo : poly Phys.t = Phys.create 4096
 
 let atom (k : string) (e : idx) : poly =
@@ -1138,6 +1140,13 @@ and poly_uncached (e : idx) : poly =
       if Mono.cardinal pa * Mono.cardinal pb > poly_cap then opaque e else pmul pa pb
   | Sub (a, b) ->
       let pa = poly a and pb = poly b in
+      (* (x - y) - b truncated is x - (y + b) truncated at every valuation (both 0 when x < y): a
+         minuend that is one truncated subtraction takes b into its subtrahend.  The allocated
+         program keeps Pinnacle's `(D - (1 + q)) - 1` where P6 prints `D - (2 + q)` *)
+      let pa, pb = match Mono.bindings pa with
+        | [ ([ k ], 1) ] -> (match Hashtbl.find_opt monus_parts k with
+            | Some (x, y) -> (x, padd y pb) | None -> (pa, pb))
+        | _ -> (pa, pb) in
       let d = padd pa (pscale (-1) pb) in
       if Mono.for_all (fun _ c -> c >= 0) d then d
       else begin
@@ -1150,7 +1159,11 @@ and poly_uncached (e : idx) : poly =
             | Some x, Some y when x > 0 && y > 0 -> Some (min x y) | _ -> None) pa pb in
         let pa' = padd pa (pscale (-1) m) and pb' = padd pb (pscale (-1) m) in
         if Mono.is_empty pa' then Mono.empty
-        else atom ("(" ^ pkey pa' ^ " -. " ^ pkey pb' ^ ")") e
+        else begin
+          let k = "(" ^ pkey pa' ^ " -. " ^ pkey pb' ^ ")" in
+          if not (Hashtbl.mem monus_parts k) then Hashtbl.replace monus_parts k (pa', pb');
+          atom k e
+        end
       end
   | Pow (a, Lit k) when k >= 0 && k <= 8 ->
       let pa = poly a in let r = ref (pconst 1) in for _ = 1 to k do r := pmul !r pa done; !r
@@ -1298,6 +1311,7 @@ let reset () =
   Hashtbl.reset gen_parent;
   Hashtbl.reset tf_memo;
   Hashtbl.reset atom_expr;
+  Hashtbl.reset monus_parts;
   Phys.reset poly_memo;
   Phys.reset node_ids;
   Hashtbl.reset opaque_ids;

@@ -25,8 +25,11 @@ let () =
   check "(n - 1) + 1 is not n" (key (Add (Sub (n, Lit 1), Lit 1)) <> key n);
   (* symbolic subtrahends (GE2021's cut inverse QFT read), under K6's second reading *)
   let q = Var "q" and z = Var "z" and a = Var "a" and b = Var "b" in
-  check "plain keys keep the two spellings apart (the first reading is as before)"
-    (key (Sub (Sub (q, Sub (q, z)), Lit 1)) <> key (Sub (q, Add (Lit 1, Sub (q, z)))));
+  (* plain keys agree as well since the normal form folds a truncated subtraction of one into it
+     (Sysc_lin.poly, a lookup on memoized forms: no node is rebuilt, which is what made the nest
+     reading too slow for every key) *)
+  check "plain keys agree on the two spellings"
+    (key (Sub (Sub (q, Sub (q, z)), Lit 1)) = key (Sub (q, Add (Lit 1, Sub (q, z)))));
   check "(q - (q - z)) - 1 is q - (1 + (q - z))"
     (nest_key (Sub (Sub (q, Sub (q, z)), Lit 1)) = nest_key (Sub (q, Add (Lit 1, Sub (q, z)))));
   check "(n - a) - b is n - (b + a)" (nest_key (Sub (Sub (n, a), b)) = nest_key (Sub (n, Add (b, a))));
@@ -124,4 +127,13 @@ let () =
   check "control: 2^(2*w3) is not 2^w3 * 2^v" (key (p2 Gexpr.(Mul (Lit 2, w3))) <> key Gexpr.(Mul (p2 w3, p2 v)));
   check "control: 2^(2*w3) is not 3^(2*w3)"
     (key (p2 Gexpr.(Mul (Lit 2, w3))) <> key (Gexpr.Pow (Gexpr.Lit 3, Gexpr.(Mul (Lit 2, w3)))));
-  print_endline "keep monus: 40 cases"
+  (* a truncated subtraction of a truncated subtraction: Pinnacle's pnPrimeStep, the allocated
+     program at `(D - (1 + q)) - 1`, the listing at `D - (2 + q)` *)
+  let dd = Gexpr.Var "D" and q = Gexpr.Var "q121" in
+  check "(D - (1 + q)) - 1 is D - (2 + q)"
+    (key Gexpr.(Sub (Sub (dd, Add (Lit 1, q)), Lit 1)) = key Gexpr.(Sub (dd, Add (Lit 2, q))));
+  check "(D - q) - v is D - (q + v)" (key Gexpr.(Sub (Sub (dd, q), v)) = key Gexpr.(Sub (dd, Add (q, v))));
+  check "control: (D - q) - 1 is not D - q" (key Gexpr.(Sub (Sub (dd, q), Lit 1)) <> key Gexpr.(Sub (dd, q)));
+  check "control: D - (q - 1) is not (D - q) + 1"
+    (key Gexpr.(Sub (dd, Sub (q, Lit 1))) <> key Gexpr.(Add (Sub (dd, q), Lit 1)));
+  print_endline "keep monus: 44 cases"
