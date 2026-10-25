@@ -4383,6 +4383,38 @@ let restore_checkpoint ctx (u : unit_) (c : unit_checkpoint) : S.prog * idx =
   ctx.counter <- c.ck_counter; sum_counter := c.ck_sum_counter; trip_conditions := c.ck_trip_conditions;
   (c.ck_body, c.ck_span)
 
+(* The tables a scheduled body's declared-step loops step by (`declared_step` registers the
+   derived ones while P6 schedules the unit). *)
+let step_tables (p : S.prog) : string list =
+  let rec go acc = function
+    | S.ForRange (_, _, _, Arr (t, _), b) -> go (if List.mem t acc then acc else t :: acc) b
+    | S.ForRange (_, _, _, _, b) | S.Guard (_, b) | S.GuardNot (_, b) -> go acc b
+    | S.Seq (a, b) -> go (go acc a) b
+    | S.Case (_, arms) -> List.fold_left (fun acc (_, b) -> go acc b) acc arms
+    | S.Skip | S.Op _ | S.Call _ -> acc in
+  go [] p
+
+(* A checkpoint written without the tables its unit registered (Sysc: `.tables`): the step
+   tables its scheduled body reads and no unit has registered are derived again from the unit's
+   loops, as P6 derived them (the callees' spans are restored before it).  false: one is still
+   missing, and the unit is scheduled again. *)
+let rederive_step_tables ctx (u : unit_) (body : S.prog) : bool =
+  let needed = List.filter (fun t -> not (Hashtbl.mem Sys_ast.listing_tables t)) (step_tables body) in
+  let rec go p = match p with
+    | For (v, _, _, b) ->
+        (match List.filter (fun p -> p <> Skip) (items b) with
+         | [ Cases (Arr (t, _), _) ] when List.mem (t ^ "Step") needed
+                                         && not (Hashtbl.mem Sys_ast.listing_tables (t ^ "Step")) ->
+             ignore (declared_step ctx v b)
+         | _ -> ());
+        go b
+    | Seq _ -> List.iter go (items p)
+    | Guard (_, b) | GuardNot (_, b) -> go b
+    | Cases (_, arms) -> List.iter (fun (_, b) -> go b) arms
+    | Skip | Op _ | Call _ | Def _ | IDef _ -> () in
+  if needed <> [] then go u.ubody;
+  List.for_all (Hashtbl.mem Sys_ast.listing_tables) needed
+
 let reset () =
   sum_counter := 0;
   stream_decodes := false;

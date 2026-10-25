@@ -120,7 +120,9 @@ by a time cap 7 hours into the entry contract and everything was scheduled again
 - `SYSC_P6_CACHE=dir`: after P6 schedules a unit, before K6 (so a K6 refusal keeps the schedule),
   its `Sysc_schedule.unit_checkpoint` is written to `dir`: the scheduled body and span, the unit's
   entries in the per-unit tables (spans, formals, live and printed peaks, footprints, windows,
-  contract services and the rest), the two name counters and the trip conditions. A unit K5
+  contract services and the rest), the two name counters and the trip conditions, and beside it
+  the listing tables scheduling it registered (`.tables`; a `.p6` without them derives its step
+  tables again, QEC_TO_SYS_PASSES.md F85). A unit K5
   accepted leaves a marker. A later compile with the same key restores the unit (and puts back the
   context `unit_` leaves for the checks after it: the unit's quantified clauses, frame facts and
   contract) instead of scheduling it again; K6 checks every restored unit again. A compile killed
@@ -133,6 +135,11 @@ by a time cap 7 hours into the entry contract and everything was scheduled again
 - Checked: the staged corpus compiles byte-identical to the base build with the cache off, filling
   it (212 P6 checkpoints, 212 K5 markers), restoring every unit from it, and with half the
   checkpoints removed (restore and schedule mixed); the same verdicts each time.
+  With `.tables` (2026-10-25): byte-identical again with the cache off, filling it, restoring
+  every unit, and with every `.tables` removed.
+- `SYSC_P6_CACHE_FORCE_KEY=key` restores another key's checkpoints (a machine whose capacities
+  only grow: the schedules fit it, and K6 checks every restored unit against the allocated program
+  again), `SYSC_P6_CACHE_BINARY=path` keys by another binary.
 - `SYSC_PROFILE_LIVE=N` (with `SYSC_PROFILE=1`): every N seconds the current unit's P6 times so far
   and the categories open at that moment.
 

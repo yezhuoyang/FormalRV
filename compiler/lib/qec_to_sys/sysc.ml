@@ -1427,14 +1427,23 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         Sysc_lin.Phys.reset Sysc_lin.simp_memo;
         Gexpr.with_physical_fold_cache (fun () ->
           if derive then Sysc_schedule.box_env := contract_env u.uname;
+          (* a unit's checkpoint is its `.p6` record and the listing tables scheduling it
+             registered (`.tables`); a `.p6` without them derives its step tables again *)
+          let tables_back (c : Sysc_schedule.unit_checkpoint) =
+            match (ck_read u.uname ".tables" : (string * int array) list option) with
+            | Some ts -> List.iter (fun (n, e) -> Sys_ast.register_table n e) ts; true
+            | None -> Sysc_schedule.rederive_step_tables ctx u c.Sysc_schedule.ck_body in
           let r = match (ck_read u.uname ".p6" : Sysc_schedule.unit_checkpoint option) with
-            | Some c when c.Sysc_schedule.ck_name = u.uname ->
+            | Some c when c.Sysc_schedule.ck_name = u.uname && tables_back c ->
                 incr ck_restored;
                 Printf.eprintf "[sysc] P6 %s restored from its checkpoint\n%!" u.uname;
                 Sysc_schedule.restore_checkpoint ctx u c
             | _ ->
+                let known = Hashtbl.copy Sys_ast.listing_tables in
                 let r = Sysc_schedule.unit_ ctx ~budget:(budget u) u in
                 ck_write u.uname ".p6" (Sysc_schedule.checkpoint_of ctx u.uname r);
+                ck_write u.uname ".tables" (Hashtbl.fold (fun n e acc ->
+                    if Hashtbl.mem known n then acc else (n, e) :: acc) Sys_ast.listing_tables []);
                 r in
           keep "K6 (P6 keeps the operations)" (fun () ->
             Sysc_keep.k6 ~recursive:(Hashtbl.mem Sysc_alloc.recursions) u.uname u.ubody (fst r));

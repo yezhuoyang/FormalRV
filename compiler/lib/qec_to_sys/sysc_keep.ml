@@ -1617,6 +1617,34 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
 
 let c6_report = { ordered = 0; not_compared = 0; c6_open = [] }
 
+(* A presence the prover may expand: at most [limit] nodes.  A product of larger presences (a
+   synthesized rotation's word digits, Beverland2022's psspcExternalRotation0: 900 KB of text)
+   exhausted 16 GB when multiplied out.  C5 reads such a presence as 1 in a comparison (a stronger
+   goal) and takes no fact from such a loop bound (a weaker context): fewer separations proved,
+   never a wrong one. *)
+let small_presence ?(limit = 2000) (e : idx) : bool =
+  let n = ref 0 in
+  let rec go e = incr n; !n <= limit && (match e with
+    | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> go a && go b
+    | Arr (_, a) | TableMax (_, a) -> go a
+    | IfLt (a, b, c, d) -> go a && go b && go c && go d
+    | _ -> true) in
+  go e
+
+(* a = b at every valuation in the ranges of the loops around them, lo <= v <= hi - 1 (C5's
+   facts; a bound too large to multiply out gives no fact: a weaker context, never a wrong one) *)
+let equal_over_ranges (ranges : (string * idx * idx) list) (a : idx) (b : idx) : bool =
+  let c0 = Sysc_prove.empty () in
+  try
+    let ctx = List.fold_left (fun c (v, lo, hi) ->
+        let pv = Sysc_prove.poly c0 (Var v) in
+        let c = if small_presence lo then Sysc_prove.extend c (Sysc_prove.psub pv (Sysc_prove.poly c0 lo)) else c in
+        if small_presence hi then
+          Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi) pv) (Sysc_prove.pconst 1))
+        else c) c0 ranges in
+    Sysc_prove.equal ~ctx a b
+  with _ -> false
+
 let rec k6 ~(recursive : string -> bool) (where : string) (asc : prog) (listing : S.prog) : unit =
   let t0 = Unix.gettimeofday () in
   k6_scope ~recursive where asc listing;
@@ -1632,7 +1660,7 @@ let rec k6 ~(recursive : string -> bool) (where : string) (asc : prog) (listing 
   | m :: _ when List.length c6_report.c6_open > before -> changed "%s" m
   | _ -> ()
 
-and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listing : S.prog) : unit =
+and k6_scope ~(recursive : string -> bool) ?(ranges = []) (where : string) (asc : prog) (listing : S.prog) : unit =
   let need : (string, int) Hashtbl.t = Hashtbl.create 64 in
   let bump t k d = Hashtbl.replace t k (d + Option.value ~default:0 (Hashtbl.find_opt t k)) in
   (* the ASC's operations and calls, and its control statements in order *)
@@ -1672,7 +1700,7 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
     | S.ForRange (v, lo, hi, _, body) ->
         (match !controls with
          | For (v', lo', hi', b) :: rest when v = v' && same lo lo' && same hi hi' ->
-             controls := rest; k6_scope ~recursive where b body
+             controls := rest; k6_scope ~recursive ~ranges:((v, lo, hi) :: ranges) where b body
          | _ when batch it <> None -> batches := Option.get (batch it) :: !batches
          | _ -> match wrapped_op it with
            | Some k -> Hashtbl.replace wrapped k ()
@@ -1680,18 +1708,18 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
     | S.Guard (bs, body) ->
         (match !controls with
          | Guard (bs', b) :: rest when List.map band_key bs = List.map bkey bs' ->
-             controls := rest; k6_scope ~recursive where b body
+             controls := rest; k6_scope ~recursive ~ranges where b body
          | _ -> changed "%s: the listing has a guard the allocated program does not have there" where)
     | S.GuardNot (bs, body) ->
         (match !controls with
          | GuardNot (bs', b) :: rest when List.map band_key bs = List.map bkey bs' ->
-             controls := rest; k6_scope ~recursive where b body
+             controls := rest; k6_scope ~recursive ~ranges where b body
          | _ -> changed "%s: the listing has a negated guard the allocated program does not have there" where)
     | S.Case (sel, arms) ->
         (match !controls with
          | Cases (sel', alts) :: rest when same sel sel' && List.map fst arms = List.map fst alts ->
              controls := rest;
-             List.iter2 (fun (_, body) (_, b) -> k6_scope ~recursive where b body) arms alts
+             List.iter2 (fun (_, body) (_, b) -> k6_scope ~recursive ~ranges where b body) arms alts
          | For (v1, l1, p1, b1) :: For (v2, l2, p2, b2) :: rest when fold l1 = Lit 0 && fold l2 = Lit 0 ->
              (* two exclusive presences `[x >= 1]` and `[x = 0]`, as a dispatch on `[x >= 1]` *)
              let pos, zero = match presence p1, presence p2 with
@@ -1702,8 +1730,8 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
              if not (same sel pp_) then changed "%s: a dispatch does not select on the presence its loops had" where;
              controls := rest;
              List.iter (fun (j, body) ->
-               if j = 1 then k6_scope ~recursive where (Sysc_opt.subst_prog [ (vp, Lit 0) ] bp) body
-               else if j = 0 then k6_scope ~recursive where (Sysc_opt.subst_prog [ (vz, Lit 0) ] bz) body
+               if j = 1 then k6_scope ~recursive ~ranges where (Sysc_opt.subst_prog [ (vp, Lit 0) ] bp) body
+               else if j = 0 then k6_scope ~recursive ~ranges where (Sysc_opt.subst_prog [ (vz, Lit 0) ] bz) body
                else changed "%s: a presence dispatch has an arm %d" where j) arms
          | _ -> changed "%s: the listing has a dispatch the allocated program does not have there" where) in
   List.iter take (s_items listing);
@@ -1767,6 +1795,61 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
     drop_zero need; drop_zero have;
     k6_where := "k6 after nest keys"
   end;
+  (* A third reading, only where keys still disagree inside a loop: a gate or route of the
+     allocated program and one of the listing on the same registers whose operands the prover
+     shows equal at every valuation in the ranges of the loops around the scope
+     (`equal_over_ranges`) are one operation.  Pinnacle's pnPrimeStep: the allocated program holds
+     an H at `... + 1304379*(D - 2 + q)`, the listing at `... + 1304379*((D - 1 + q) - 1)`: one
+     natural where q <= D - 1 (q ranges over [0, D - ell)), not at D = 1, q = 1. *)
+  let disagree () = Hashtbl.fold (fun k n acc -> acc || count have k <> n) need false
+                    || Hashtbl.fold (fun k _ acc -> acc || not (Hashtbl.mem need k)) have false in
+  if ranges <> [] && disagree () then begin
+    k6_where := "k6 range reading";
+    let now key o = match key o with
+      | Some k when Hashtbl.mem odd k -> with_nest_keys (fun () -> key o)
+      | k -> k in
+    let shape kind qs =
+      if List.mem None qs then None
+      else let qs = List.filter_map Fun.id qs in
+        Some (kind ^ ":" ^ String.concat "," (List.map fst qs), List.map snd qs) in
+    let qubit = function QD e -> Some ("data", e) | QA e | QP e -> Some ("ancilla", e) | QG _ -> None in
+    let site (s : S.site) = match s.S.sreg with
+      | S.RData -> Some ("data", s.S.sidx)
+      | S.RAnc | S.RAncPatch | S.RSurg -> Some ("ancilla", s.S.sidx)
+      | S.RPatch | S.RSyn -> None in
+    let asc_shape = function
+      | G1 (g, q) -> shape ("g1:" ^ g) [ qubit q ]
+      | G2 (g, a, b) -> shape ("g2:" ^ g) [ qubit a; qubit b ]
+      | Route qs -> shape "route" (List.map qubit qs)
+      | _ -> None in
+    let listing_shape (o : S.op) = match o.S.kind, o.S.sites with
+      | S.Gate1q g, [ q ] -> shape ("g1:" ^ g) [ site q ]
+      | S.Gate2q g, [ a; b ] -> shape ("g2:" ^ g) [ site a; site b ]
+      | S.Route, qs -> shape "route" (List.map site qs)
+      | _ -> None in
+    let missing = List.filter_map (function
+      | Op o -> (match now asc_key o with
+          | Some k when count need k > count have k -> Option.map (fun s -> (k, s)) (asc_shape o)
+          | _ -> None)
+      | _ -> None) (items asc) in
+    let extra = List.filter_map (function
+      | S.Op o -> (match now listing_key o with
+          | Some k when count have k > count need k -> Option.map (fun s -> (k, s)) (listing_shape o)
+          | _ -> None)
+      | _ -> None) (s_items listing) in
+    (* at most 256 operand comparisons a scope *)
+    let tries = ref 256 in
+    List.iter (fun (k, (sh, es)) ->
+      if count need k > count have k then
+        match List.find_opt (fun (k', (sh', es')) ->
+            count have k' > count need k' && sh = sh' && List.length es = List.length es'
+            && (decr tries; !tries >= 0)
+            && List.for_all2 (fun a b -> same a b || equal_over_ranges ranges a b) es es') extra with
+        | Some (k', _) -> bump have k' (-1); bump have k 1
+        | None -> ()) missing;
+    Hashtbl.filter_map_inplace (fun _ c -> if c = 0 then None else Some c) have;
+    k6_where := "k6 after range reading"
+  end;
   (* every key counted differently, both sides: a key the listing spells another way shows up as
      one missing and one extra *)
   let diffs = ref [] in
@@ -1820,20 +1903,6 @@ let rec bound_presences ~(upper : bool) (e : idx) : idx =
   | Mul (a, b) -> Mul (bound_presences ~upper a, bound_presences ~upper b)
   | Sub (a, b) -> Sub (bound_presences ~upper a, bound_presences ~upper:(not upper) b)
   | e -> e
-
-(* A presence the prover may expand: at most [limit] nodes.  A product of larger presences (a
-   synthesized rotation's word digits, Beverland2022's psspcExternalRotation0: 900 KB of text)
-   exhausted 16 GB when multiplied out.  C5 reads such a presence as 1 in a comparison (a stronger
-   goal) and takes no fact from such a loop bound (a weaker context): fewer separations proved,
-   never a wrong one. *)
-let small_presence ?(limit = 2000) (e : idx) : bool =
-  let n = ref 0 in
-  let rec go e = incr n; !n <= limit && (match e with
-    | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> go a && go b
-    | Arr (_, a) | TableMax (_, a) -> go a
-    | IfLt (a, b, c, d) -> go a && go b && go c && go d
-    | _ -> true) in
-  go e
 
 (* the product of two presences, read as 1 (present) when either or the product is too large *)
 let presence_mul (a : idx) (b : idx) : idx =
