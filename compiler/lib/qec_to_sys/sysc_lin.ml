@@ -1138,33 +1138,7 @@ and poly_uncached (e : idx) : poly =
   | Mul (a, b) ->
       let pa = poly a and pb = poly b in
       if Mono.cardinal pa * Mono.cardinal pb > poly_cap then opaque e else pmul pa pb
-  | Sub (a, b) ->
-      let pa = poly a and pb = poly b in
-      (* (x - y) - b truncated is x - (y + b) truncated at every valuation (both 0 when x < y): a
-         minuend that is one truncated subtraction takes b into its subtrahend.  The allocated
-         program keeps Pinnacle's `(D - (1 + q)) - 1` where P6 prints `D - (2 + q)` *)
-      let pa, pb = match Mono.bindings pa with
-        | [ ([ k ], 1) ] -> (match Hashtbl.find_opt monus_parts k with
-            | Some (x, y) -> (x, padd y pb) | None -> (pa, pb))
-        | _ -> (pa, pb) in
-      let d = padd pa (pscale (-1) pb) in
-      if Mono.for_all (fun _ c -> c >= 0) d then d
-      else begin
-        (* the part both sides hold cancels: every normal form has nonnegative coefficients, so
-           with m their termwise minimum, a = a' + m and b = b' + m with a', b', m naturals, and
-           (a' + m) - b' - m truncated is a' - b' truncated.  `2*w3 - (1 + w3)` and `w3 - 1`
-           are one natural with one key (P6 and the allocated program spell Pinnacle's
-           `2*w3 - 2*w3/2 - 1` these two ways); with nothing left of a, the value is 0 *)
-        let m = Mono.merge (fun _ x y -> match x, y with
-            | Some x, Some y when x > 0 && y > 0 -> Some (min x y) | _ -> None) pa pb in
-        let pa' = padd pa (pscale (-1) m) and pb' = padd pb (pscale (-1) m) in
-        if Mono.is_empty pa' then Mono.empty
-        else begin
-          let k = "(" ^ pkey pa' ^ " -. " ^ pkey pb' ^ ")" in
-          if not (Hashtbl.mem monus_parts k) then Hashtbl.replace monus_parts k (pa', pb');
-          atom k e
-        end
-      end
+  | Sub (a, b) -> monus e (poly a) (poly b)
   | Pow (a, Lit k) when k >= 0 && k <= 8 ->
       let pa = poly a in let r = ref (pconst 1) in for _ = 1 to k do r := pmul !r pa done; !r
   | Pow (a, b) ->
@@ -1199,6 +1173,40 @@ and poly_uncached (e : idx) : poly =
   | Arr (t, a) -> atom (t ^ "[" ^ pkey (poly a) ^ "]") e
   | TableMax (t, a) -> atom ("tablemax(" ^ t ^ "," ^ pkey (poly a) ^ ")") e
   | e -> atom ("{" ^ pp e ^ "}") e
+
+(* a - b truncated, as the normal form of `e` (pa, pb: the normal forms of a and b) *)
+and monus (e : idx) (pa : poly) (pb : poly) : poly =
+  (* (x - y) - b truncated is x - (y + b) truncated at every valuation (both 0 when x < y): a
+     minuend that is one truncated subtraction takes b into its subtrahend.  The allocated
+     program keeps Pinnacle's `(D - (1 + q)) - 1` where P6 prints `D - (2 + q)` *)
+  let pa, pb = match Mono.bindings pa with
+    | [ ([ k ], 1) ] -> (match Hashtbl.find_opt monus_parts k with
+        | Some (x, y) -> (x, padd y pb) | None -> (pa, pb))
+    | _ -> (pa, pb) in
+  let d = padd pa (pscale (-1) pb) in
+  if Mono.for_all (fun _ c -> c >= 0) d then d
+  else begin
+    (* the part both sides hold cancels: every normal form has nonnegative coefficients, so
+       with m their termwise minimum, a = a' + m and b = b' + m with a', b', m naturals, and
+       (a' + m) - b' - m truncated is a' - b' truncated.  `2*w3 - (1 + w3)` and `w3 - 1`
+       are one natural with one key (P6 and the allocated program spell Pinnacle's
+       `2*w3 - 2*w3/2 - 1` these two ways); with nothing left of a, the value is 0 *)
+    let m = Mono.merge (fun _ x y -> match x, y with
+        | Some x, Some y when x > 0 && y > 0 -> Some (min x y) | _ -> None) pa pb in
+    let pa' = padd pa (pscale (-1) m) and pb' = padd pb (pscale (-1) m) in
+    if Mono.is_empty pa' then Mono.empty
+    else match Mono.bindings pa' with
+      | [ ([ k ], 1) ] when not (Mono.is_empty m) && Hashtbl.mem monus_parts k ->
+          (* what is left of a is one truncated subtraction: it takes b' as above.  P6 prints
+             Pinnacle's `((D - 1 - q) + 1) - 2`, the allocated program `D - 1 - q - 1`: the common
+             1 cancels and leaves `(D - (1 + q)) - 1`, which is `D - (2 + q)`.  Each step reads
+             the parts of an atom built before it, so this ends *)
+          monus e pa' pb'
+      | _ ->
+          let k = "(" ^ pkey pa' ^ " -. " ^ pkey pb' ^ ")" in
+          if not (Hashtbl.mem monus_parts k) then Hashtbl.replace monus_parts k (pa', pb');
+          atom k e
+  end
 
 let canon_key (e : idx) : string = pkey (poly e)
 

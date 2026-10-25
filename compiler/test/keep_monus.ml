@@ -136,15 +136,19 @@ let () =
   check "control: (D - q) - 1 is not D - q" (key Gexpr.(Sub (Sub (dd, q), Lit 1)) <> key Gexpr.(Sub (dd, q)));
   check "control: D - (q - 1) is not (D - q) + 1"
     (key Gexpr.(Sub (dd, Sub (q, Lit 1))) <> key Gexpr.(Add (Sub (dd, q), Lit 1)));
-  (* K6's third reading: operands equal over the ranges of the loops around them.  Pinnacle's
-     pnPrimeStep holds an H at `D - 2 + q` in the allocated program and at `(D - 1 + q) - 1` in
-     the listing, q over [0, D - ell): one natural there, two at D = 1, q = 1 *)
-  let ell = Gexpr.Var "ell" in
-  let alloc = Gexpr.(Add (Sub (dd, Lit 2), q)) and listed = Gexpr.(Sub (Add (Sub (dd, Lit 1), q), Lit 1)) in
-  check "different keys" (key alloc <> key listed && nest_key alloc <> nest_key listed);
-  check "D - 2 + q is (D - 1 + q) - 1 for q in [0, D - ell)"
-    (Sysc_keep.equal_over_ranges [ ("q121", Gexpr.Lit 0, Gexpr.Sub (dd, ell)) ] alloc listed);
-  check "control: not for every valuation" (not (Sysc_keep.equal_over_ranges [] alloc listed));
-  check "control: not for q in [0, D + 1)"
-    (not (Sysc_keep.equal_over_ranges [ ("q121", Gexpr.Lit 0, Gexpr.Add (dd, Gexpr.Lit 1)) ] alloc listed));
-  print_endline "keep monus: 48 cases"
+  (* the nest folded after the common part cancels: Pinnacle's pnPrimeStep, the listing at
+     `((D - 1 - q) + 1) - 2`, the allocated program at `D - 1 - q - 1` *)
+  let ( -: ) x y = Gexpr.Sub (x, y) and ( +: ) x y = Gexpr.Add (x, y) and l k = Gexpr.Lit k in
+  check "((D - 1 - q) + 1) - 2 is D - 1 - q - 1"
+    (key ((dd -: l 1 -: q) +: l 1 -: l 2) = key (dd -: l 1 -: q -: l 1));
+  check "((D - 1 - q) + 1) - 2 is D - (q + 2)" (key ((dd -: l 1 -: q) +: l 1 -: l 2) = key (dd -: (q +: l 2)));
+  check "((D - q) + 1) - 2 is D - (q + 1)" (key ((dd -: q) +: l 1 -: l 2) = key (dd -: (q +: l 1)));
+  check "control: ((D - q) + v) - 1 is not (D - (q + 1)) + v"
+    (key ((dd -: q) +: v -: l 1) <> key ((dd -: (q +: l 1)) +: v));
+  (* equal plain keys, equal values: 400 random expressions and 400 of the shape
+     `((x - y) + c) - e` *)
+  let shaped = List.init 400 (fun _ -> (gen 2 -: gen 2) +: gen 1 -: gen 1) in
+  let plain = List.map (fun e -> (key e, e)) (exprs @ shaped) in
+  check "equal plain keys have equal values"
+    (List.for_all (fun (k, e) -> List.for_all (fun (k', e') -> k <> k' || same_value e e') plain) plain);
+  print_endline "keep monus: 49 cases"
