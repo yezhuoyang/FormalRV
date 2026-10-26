@@ -14,6 +14,10 @@ let () =
     | [ _; p ] -> p | _ -> prerr_endline "usage: sysc_listing_replay dump"; exit 2 in
   (* the same normal form of printed operands as at compile time *)
   Canon_emit.enable ();
+  (* SYSC_REPLAY_OPTS=a,b: the prover and check options of the compile (`Sysc.set_prover_options`) *)
+  (match Sys.getenv_opt "SYSC_REPLAY_OPTS" with
+   | Some s -> Sysc.set_prover_options (String.split_on_char ',' s)
+   | None -> ());
   (* SYSC_C6_STATS=1: a heartbeat of where K6 and C6 are, every 30 s *)
   if Sys.getenv_opt "SYSC_C6_STATS" = Some "1" then
     ignore (Thread.create (fun () -> while true do

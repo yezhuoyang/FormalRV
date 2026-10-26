@@ -465,6 +465,17 @@ let reset_pass_state () =
     ; Sysc_expand.reset; Sysc_templates.reset; Sysc_schedule.reset; Sysc_keep.reset; Sysc_listing.reset
     ; Sysc_transversal.reset ]
 
+(* The options the provers and the listing checks read, set at the start of every pass (and by the
+   replay tools, from SYSC_REPLAY_OPTS); the branch's rules are opt-in since the merge with main of
+   2026-10-26 *)
+let set_prover_options (opts : string list) =
+  Sysc_lin.exact_quotients := List.mem "exact-quotients" opts;
+  Sysc_lin.fact_contexts := List.mem "fact-contexts" opts;
+  Sysc_lin.normal_keys := List.mem "normal-keys" opts;
+  Sysc_keep.presence_cap := List.mem "presence-cap" opts;
+  Sysc_keep.empty_ranges := List.mem "empty-ranges" opts;
+  Sysc_prove.atom_bounds := List.mem "atom-bounds" opts
+
 let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_checks = true)
     ?(budgets : (string * string * int) list = []) ?(machine_inputs : string list = [])
     ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
@@ -518,13 +529,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
      runway-adder period on GE2021. *)
   Gexpr.tight_division := true;
   reset_pass_state ();
-  Sysc_lin.exact_quotients := List.mem "exact-quotients" opts;
-  (* the branch's prover and check rules, opt-in since the merge with main of 2026-10-26 *)
-  Sysc_lin.fact_contexts := List.mem "fact-contexts" opts;
-  Sysc_lin.normal_keys := List.mem "normal-keys" opts;
-  Sysc_keep.presence_cap := List.mem "presence-cap" opts;
-  Sysc_keep.empty_ranges := List.mem "empty-ranges" opts;
-  Sysc_prove.atom_bounds := List.mem "atom-bounds" opts;
+  set_prover_options opts;
   (* `derive-contracts`: every printed contract is derived, and the schedule is a function of
      the machine, the parameter point and the options only: no authored contract is read
      ([spec_text] is ignored), a packed call reserves its callee's derived profile, and a
