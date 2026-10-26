@@ -36,7 +36,11 @@ Both columns use the same evidence: a strict VM verdict for the time of a run, a
 for the success of a run under independent stochastic logical faults at stated rates, charging
 every logical qubit for every round of the run. Gidney2025Fixed's rates are Gidney 2025's own,
 extrapolated to the larger distances more conservatively than the paper's own fits
-([`StochasticSuccess`](Semantic/Compilation/StochasticSuccess.lean)).
+([`StochasticSuccess`](Semantic/Compilation/StochasticSuccess.lean)). The cost is in qubits and in
+time per run: the machine has 3.4 times the audited machine's qubits (2.29 M used at peak, 2.2
+times its 1.054 M), twice its factories and 3.6 times its classical bandwidth, and a run takes 4.6
+times as long. The expected space-time volume (machine qubits × expected time) falls from 4.3 to
+0.40 megaqubit-years. Both stay above the paper's own figures: under a million qubits, 4.96 days.
 
 ## How the gap closes
 
