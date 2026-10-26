@@ -159,5 +159,12 @@
   "rule": "in flight: do not move, rename or delete",
   "paths": "FormalRV/Audit/Textbook/{Textbook.prog,Textbook.qppm,Textbook.qec,README.md}, FormalRV/Audit/Textbook/Resource/{README.md,Inputs,Reports,Sensitivity}/**",
   "since": "2026-10-12"
+ },
+ {
+  "session": "claude-FixedDistanceLaw (user's request of 2026-10-26: enforce the distance-scaled decoder and factory times for every Fixed construction)",
+  "lane": "the distance law as a Lean check of every Fixed machine (QParamSpecSys/Machine/DistanceScaling, each study's Resource/Runtime/DistanceLaw, a cache-proof CI step); GidneyEkera2021Fixed steps 2 to 4b and the Gidney2025Fixed lane machine moved to the scaled times",
+  "rule": "in flight: do not move, rename or delete; tell this session before editing these studies",
+  "paths": "FormalRV/Audit/GidneyEkera2021Fixed/**, FormalRV/Audit/Gidney2025Fixed/**, FormalRV/QParamSpecSys/Machine/DistanceScaling.lean",
+  "since": "2026-10-26"
  }
 ]
