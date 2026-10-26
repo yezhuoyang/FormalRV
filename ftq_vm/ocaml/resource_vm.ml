@@ -4146,10 +4146,14 @@ let cm_loop ?(may=false) ?(seq=false) bounds symbol first trips (child:summary) 
   held false,held true,cm_merge_exp (List.map (fun (h,k,_)->(h,k)) ex),imps
 (* The cells a parity's family `⊕ v < n . (band ∧ ... ∧ mask)` reads: every band at every term,
    whatever its mask. Up to 4096 terms one by one; beyond that, or when n is not a number here, the
-   hull of each band over v in [0, upper bound of n), which needs the band affine in v. None when the
-   family cannot be bounded. [cm_family_outside] counts parities whose family is not provably inside
-   their read list. *)
-let cm_family_serial=ref 0 and cm_family_outside=ref 0
+   hull of each band over v in [0, upper bound of n), which needs the band affine in v. With the
+   opt-in FORMALRV_VM_CM_EXPORT_HULL a band that is not affine in v (Pinnacle's tail parity reads
+   c[base + pnPrime*(v/D) + v%D] over 958,720 terms) is bounded by interval arithmetic over v and
+   the enclosing ranges instead: one site from its least to its greatest cell, a superset of the
+   family, so the classical-memory figures stay upper bounds ([cm_family_interval] counts them).
+   None when the family cannot be bounded. [cm_family_outside] counts parities whose family is not
+   provably inside their read list. *)
+let cm_family_serial=ref 0 and cm_family_outside=ref 0 and cm_family_interval=ref 0
 let cm_parity_family line env bounds rest =
   match find rest "\xe2\x8a\x95" with
   | None -> Some []
@@ -4173,9 +4177,23 @@ let cm_parity_family line env bounds rest =
         if n<=0 then Some [] else (
           incr cm_family_serial;
           let symbol="parity#"^string_of_int !cm_family_serial in
-          let sites=with_binding binder {c=Z.zero;terms=[symbol,Z.one]} (fun ()->
-            List.concat_map (fun b->parse_sites line env ((symbol,(0,n-1))::bounds) ~records:true b) bands) in
-          Some (merge_sites line (List.map (fun s->let h,_,_=cm_hull symbol 0 n s in h) sites)))
+          let bounds'=(symbol,(0,n-1))::bounds in
+          with_binding binder {c=Z.zero;terms=[symbol,Z.one]} (fun ()->
+            match (try Some (List.concat_map (fun b->parse_sites line env bounds' ~records:true b) bands)
+                   with Time_limit _ as e -> raise e
+                      | (Error _ | Split_loop _ | Residue_split _) when cm_export_hull<>None -> None) with
+            | Some sites -> Some (merge_sites line (List.map (fun s->let h,_,_=cm_hull symbol 0 n s in h) sites))
+            | None ->
+              let interval_site part =
+                let reg,endpoints=operand_syntax line ~records:true part in
+                let lo_text,hi_text=match endpoints with [x]->x,x | [x;y]->x,y | _->raise Exit in
+                let lo,_=range_eval_z line env bounds' (expression line lo_text)
+                and _,hi=range_eval_z line env bounds' (expression line hi_text) in
+                if Z.sign lo<0 || Z.lt hi lo then raise Exit;
+                {reg;base={c=lo;terms=[]};count=Z.succ (Z.sub hi lo);top=None} in
+              let sites=List.concat_map (fun b->List.map interval_site (operand_list b)) bands in
+              incr cm_family_interval;
+              Some (merge_sites line sites)))
     with Time_limit _ as e -> raise e | _ -> None)
 let cm_inside (reads:site list) (f:site) =
   List.exists (fun (r:site)->r.reg=f.reg && r.base.terms=f.base.terms && Z.leq r.base.c f.base.c
@@ -7653,12 +7671,13 @@ let interpret source =
      Hashtbl.reset param_failures; Hashtbl.reset param_successes in
    let saved_actions= !actions and saved_structured= !structured
    and saved_nodes= !seen_nodes and saved_hits= !cache_hits and saved_adds= !cache_adds and saved_drops= !cache_drops
-   and saved_cm=(!cm_fallbacks,!cm_never_read,!cm_never_decoded,!cm_unwritten,!cm_family_outside) in
+   and saved_cm=(!cm_fallbacks,!cm_never_read,!cm_never_decoded,!cm_unwritten,!cm_family_outside,!cm_family_interval) in
    let restore ()=
      widths_now:=widths; reset_summaries ();
      actions:=saved_actions; structured:=saved_structured;
      seen_nodes:=saved_nodes; cache_hits:=saved_hits; cache_adds:=saved_adds; cache_drops:=saved_drops;
-     (let a,b,c,d,e=saved_cm in cm_fallbacks:=a; cm_never_read:=b; cm_never_decoded:=c; cm_unwritten:=d; cm_family_outside:=e) in
+     (let a,b,c,d,e,f=saved_cm in cm_fallbacks:=a; cm_never_read:=b; cm_never_decoded:=c; cm_unwritten:=d; cm_family_outside:=e;
+      cm_family_interval:=f) in
    reset_summaries (); widths_now:=extents; last_contract_input:=None;
    let node={text=Printf.sprintf "@0 ns  call %s(%s)" gname (String.concat ", " args);line=l;children=[]} in
    let root=(try walk [] source.env [] [node] with
@@ -8323,6 +8342,7 @@ let () =
         "classical_memory_breakdown",obj !cm_breakdown] else [])
     @ (match cm_export_hull with
        | Some n when !cm_on -> ["classical_memory_export_hull",obj ["limit",string_of_int n;"frames_hulled",string_of_int !cm_hulled;
+           "parity_families_by_interval",string_of_int !cm_family_interval;
            "interpretation",json_string "a frame's classical exports above the limit are kept as one hull per register, shape and read class (possible writes): the classical-memory figures and the record-liveness protocol counts are upper bounds of the exact ones; the verdict does not depend on them unless a classical_memory capacity is declared"]]
        | _ -> [])
     @ !verdict_extras @ mode_extras ()
