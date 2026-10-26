@@ -1,0 +1,7 @@
+gadget geSubRunway(n, cm, rBase, uBase, addBase):
+  cPrepConst(uBase, 2^(n)-1, n) @ id()
+  cxCascade(cm, 1, rBase, 1, addBase) @ id()
+  relocAdder(n, uBase, addBase) @ id()
+  cxCascade(cm, 1, rBase, 1, addBase) @ id()
+  cPrepConst(uBase, 2^(n)-1, n) @ id()
+

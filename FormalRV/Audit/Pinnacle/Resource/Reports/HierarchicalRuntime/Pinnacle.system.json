@@ -5,13 +5,13 @@
  "status": "ESTABLISHED",
  "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
  "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
- "source_revision": "92ef0525",
- "binaries_built_from": "the listing: qec_sys_staged built from 79daa05a (compiler/ as committed there) in compiler/_build_sysc_gens2_20261022, every one of the 94 units restored from its P6 checkpoint (key c86f5a17327ae88926fb7cb1ec37a503, scheduled by the binaries of 217d2710 and 22a65693 against the first machine; SYSC_P6_CACHE_FORCE_KEY); the VM: resource_vm built from 92ef0525 (ftq_vm/ocaml/resource_vm.ml sha1 777759d64c2c76fe3831c780c9d99b546b2938d9, the vm_source_sha1 of the VM report) in ftq_vm/ocaml/_build_audit_powsplit_20261025",
- "vm_source_sha1": "777759d64c2c76fe3831c780c9d99b546b2938d9",
+ "source_revision": "merge of main into codex/audit-logical-checkpoint (2026-10-26); the listing at 92ef0525",
+ "binaries_built_from": "the listing: qec_sys_staged built from 79daa05a (compiler/ as committed there) in compiler/_build_sysc_gens2_20261022, every one of the 94 units restored from its P6 checkpoint (key c86f5a17327ae88926fb7cb1ec37a503, scheduled by the binaries of 217d2710 and 22a65693 against the first machine; SYSC_P6_CACHE_FORCE_KEY); the VM: resource_vm of the merge with main of 2026-10-26 (ftq_vm/ocaml/resource_vm.ml sha1 8518c9cb952af14d4f5f851dc48eeb6e5ba84965, the vm_source_sha1 of the VM report); the verdict first taken by the VM of 92ef0525 (sha1 777759d6) with --split-symbolic-operators is re-executed on it field for field",
+ "vm_source_sha1": "8518c9cb952af14d4f5f851dc48eeb6e5ba84965",
  "recipe": {
   "qec": "the root QEC stage FormalRV/Audit/Pinnacle/Pinnacle.qec: PinnacleGB254 [[254,14,16]] memory, processing and ancilla blocks, four-T Jones Toffolis",
   "system": "qec_sys_staged FormalRV/Audit/Pinnacle/Pinnacle.qec --machine FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/assumed_us_e4.machine --opt derive-contracts,min-arms,reuse-instances --point FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs (SYSC_P6_CACHE=compiler/_scratch/audit-continuation-20261017/p6cache_pinnacle, SYSC_P6_CACHE_FORCE_KEY=c86f5a17327ae88926fb7cb1ec37a503, SYSC_KEEP_REPORT=1, SYSC_LISTING_REPORT_ONLY=1, SYSC_LISTING_CHECKS=off, SYSC_C5=off, OCAMLRUNPARAM=o=40)",
-  "vm": "resource_vm FormalRV/Audit/Pinnacle/Pinnacle.sysprog --json --validate-resources --require-specs --split-symbolic-operators --inputs FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/AssumedListing.inputs --machine FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/assumed_us_e4.machine (OCAMLRUNPARAM=b,o=20, FORMALRV_VM_STRUCTURE_LIMIT=500000000, FORMALRV_VM_CACHE_LIMIT=256, FORMALRV_VM_CM_EXPORT_HULL=4096, FORMALRV_VM_ABSTRACT_TABLE_ARGS=1, FORMALRV_VM_PARTITION_FACTOR=8); run on the identical single-file listing compiler/_scratch/audit-continuation-20261017/PinnacleSystemFinal2.sysprog (same md5)"
+  "vm": "resource_vm FormalRV/Audit/Pinnacle/Pinnacle.sysprog --json --validate-resources --require-specs --inputs FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/AssumedListing.inputs --machine FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/assumed_us_e4.machine (OCAMLRUNPARAM=b,o=20, FORMALRV_VM_STRUCTURE_LIMIT=500000000, FORMALRV_VM_CACHE_LIMIT=256, FORMALRV_VM_CM_EXPORT_HULL=4096, FORMALRV_VM_ABSTRACT_TABLE_ARGS=1, FORMALRV_VM_PARTITION_FACTOR=8); run on the installed stage folder"
  },
  "assumptions": [
   {
@@ -27,7 +27,7 @@
   {
    "name": "reuse_instances",
    "source": "owner OK 2026-10-23",
-   "text": "--opt reuse-instances (QEC_TO_SYS_PASSES.md F84): quantified instances derived once per outermost scope; sound, possibly less tight."
+   "text": "--opt reuse-instances (QEC_TO_SYS_PASSES.md F85): quantified instances derived once per outermost scope; sound, possibly less tight."
   },
   {
    "name": "listing_checks",
@@ -35,9 +35,9 @@
    "text": "The compiler's report-only listing checks were not run on the installed listing (SYSC_LISTING_CHECKS=off; the listing is final before them, and the staged corpus compiles byte-identical with and without the switch). In a run with them, the C6 span check of pnPrimeStep alone took 11,756 s and the run ended at a 6-hour cap; C5 was off. Milestone 6 stays open."
   },
   {
-   "name": "split_symbolic_operators",
-   "source": "VM option, 2c7869c2",
-   "text": "--split-symbolic-operators: pnLoop1's window address bits read 2^i under a 7-trip loop; the loop is cut to exact trips (nothing merged, widened or sampled). FORMALRV_VM_PARTITION_FACTOR=8 (448b56c2) lets the 127-trip entry loop be cut to single trips."
+   "name": "symbolic_operators_cut_loops",
+   "source": "VM default since 75c58b9f (main); the branch option of 2c7869c2 is retired",
+   "text": "pnLoop1's window address bits read 2^i under a 7-trip loop: an operator with no closed form is a nonaffine operand of the loop index, so the loop is cut to exact trips (nothing merged, widened or sampled). FORMALRV_VM_PARTITION_FACTOR=8 (448b56c2) lets the 127-trip entry loop be cut to single trips."
   },
   {
    "name": "classical_memory_export_hull",
@@ -76,7 +76,7 @@
   "require_specs": true,
   "runtime_upper_bound_ns": "423424075527559260",
   "peak_qubits_upper_bound": 83596,
-  "cpu_seconds": 12373.875,
+  "cpu_seconds": 17076.735,
   "listing_md5": "53198d468cf3cedab30f4a89c7c70564",
   "inputs_md5": "94f823e1a91b7be893d0a1ab8c9c9ddb",
   "service_reservations": {
@@ -99,7 +99,7 @@
   "mechanism": "99.996% of D_sys is pnAllPrimes: P = 29,960 primes one after another, 3.926 h each (82.9 s at the QEC row). 77% of a prime step is pnLoop1: W1 = 293 windows of 37.2 s; in a window each of 127 entries writes D = 32 table bits, each in a fixed 4.68 ms slot (three surgery sequences of about 1.4 ms, each 16 rounds of the block, of a logical-ancilla patch and of the merged code, and a 10 us reaction), serialized on the lookup's control, plus 119.8 ms of address decoding. A PinnacleGB254 round is 22,900 ns in the listing and a surgery round 33,900 ns, against the paper's 1 us code cycle at the QEC layer: a round's 254 checks are spread, the listing holding at most 127 gates and 147 qubits/us of routing for the block at once."
  },
  "compile": "exit 0, 11.5 GB, 1,968 s (all 94 units restored from P6 checkpoints; scheduling them took about 2 days of compute, the entry contract 58,915 s)",
- "vm_run": "exit 0, 2.95 GB, 12,476 s",
+ "vm_run": "exit 0, 17,077 cpu-s (17,463 s wall beside other jobs); the first run, by the VM of 92ef0525: 2.95 GB, 12,476 s",
  "speed_and_memory": "The strict walk walks pnPrimeStep parametrically, falls back to an exact walk at the prime loop's index (its parametric walk of pnResidueForward refuses), cuts pnLoop1's 127-entry loops to single trips and walks pnReverseRound once per trip of pnReverseRounds' 5-trip loop; FORMALRV_VM_STRUCTURE_LIMIT=60000000 (Beverland's) was exceeded in the exact walk of pnPrimeStep.",
  "failures": []
 }

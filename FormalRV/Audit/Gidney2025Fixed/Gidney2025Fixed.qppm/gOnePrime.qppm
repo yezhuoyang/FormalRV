@@ -1,0 +1,8 @@
+gadget gOnePrime(i, cb):
+  gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, i·primeStride+offL1, cb) @ id()
+  gLoop2(D, cl, Pm1[i], dlogBase, W1·(2·D+(2^(w1)-w1)-2)+cb) @ id()
+  gLoop3(w3, W3a, W3b, ell, Pmod[i], dlogBase, resBase, addrBase, ppBase, helpBase, i·primeStride+offL3c, (W3b·i)·(W3a-2)+2·i+recBase, W1·(2·D+(2^(w1)-w1)-2)+cb+(D-cl)·(D+cl-2)) @ id()
+  gLoop4(w4, W4, f, trunc, resBase, accBase, addrBase, ppBase, i·primeStride+offL4, W1·(2·D+(2^(w1)-w1)-2)+3·((W3b·ell)·(W3a-2))+(W3b·(W3a-2))·(2^(2·w3)-2·w3)+cb+ell+ell·(W3a-2)+(D-cl)·(D+cl-2)+(W3a-2)+(2^(2·w3)-(2·w3+1))+1) @ id()
+  gUnloop3(w3, W3a, W3b, ell, Pmod[i], dlogBase, resBase, addrBase, ppBase, helpBase, i·primeStride+offL3b, i·primeStride+offL3c, i·primeStride+offL3a, (W3b·i)·(W3a-2)+2·i+recBase, W1·(2·D+(2^(w1)-w1)-2)+3·((W3b·ell)·(W3a-2))+(W3b·(W3a-2))·(2^(2·w3)-2·w3)+W4·(5·f+2·(2^(w4)-w4)+2^(w4-w4/2)+2^(w4/2)-w4)+cb+ell+ell·(W3a-2)+(D-cl)·(D+cl-2)+(W3a-2)+(2^(2·w3)-(2·w3+1))+1) @ id()
+  gUnloop2(D, cl, Pm1[i], dlogBase, W1·(2·D+(2^(w1)-w1)-2)+13·((W3b·ell)·(W3a-2))+10·(W3b·(W3a-2))+4·((W3b·(W3a-2))·(2^(w3)-(w3+1)))+4·((W3b·(W3a-2))·(2^(2·w3)-(2·w3+1)))+(W3b·(W3a-2))·(2^(2·w3)-2·w3)+W4·(5·f+2·(2^(w4)-w4)+2^(w4-w4/2)+2^(w4/2)-w4)+cb+3·ell+ell·(W3a-2)+(D-cl)·(D+cl-2)+(W3a-2)+2·(2^(w3)-(w3+1))+(2^(2·w3)-(2·w3+1))+3) @ id()
+

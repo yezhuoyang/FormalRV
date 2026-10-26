@@ -1,0 +1,10 @@
+spec gL1Core:
+  requires       expBase + m ≤ dlogBase ∧ dlogBase + 3*D ≤ addrBase ∧ addrBase + w1 ≤ ppBase
+                 ∧ ppBase + 2^w1 ≤ top ∧ top ≤ cb ∧ j < W1
+  outcomes       none
+  resource       { toffoli:  toffLk(w1) + D - 1,
+                   t:        7*(toffLk(w1) + D - 1),
+                   rot:      0,
+                   meas:     toffLk(w1) + 2*D - 1,
+                   clifford: cliffLk(w1, D, tOff + j*2^w1) + cliffAdd(D) + 2*D + cxTable(w1, D, tOff + j*2^w1) }
+

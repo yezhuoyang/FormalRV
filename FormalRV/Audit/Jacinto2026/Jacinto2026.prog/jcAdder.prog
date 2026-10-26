@@ -1,0 +1,6 @@
+gadget jcAdder[q: dim, c: cb + nL - 1](nn, nL, tB, yB, cB, cb):
+  gidneyForward(nn) @ jcTri(tB, yB, cB)
+  jcCarryTail(nn, nL, yB, cB, cb) @ id()
+  finalCxCascade(nn) @ jcTri(tB, yB, cB)
+  gidneyMeasReverse(nn, cb + nL - nn - 1) @ jcTri(tB, yB, cB)
+

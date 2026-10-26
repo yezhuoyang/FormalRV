@@ -975,7 +975,18 @@ and sequence ~mode st ~home where loops body : ast =
            st.report.kept <- st.report.kept + 1;
            note st "candidate %s: kept: %s" what why;
            for i = first to last do emit stmts.(i) done in
-         if not hot then keep "no hot operand in the run"
+         (* A cold wire that depends on a formal of the gadget is its calls' matter, as in
+            call_window: the call that streams it is relocated into the hot family, which would
+            move this window's cold wire into the scratch range. *)
+         let of_formal = match home with
+           | Some h -> (match Hashtbl.find_opt st.sm.table h with
+               | Some (g : gadget) -> List.exists (fun p -> mentions p cold) g.gparams
+               | None -> false)
+           | None -> false in
+         if of_formal then begin
+           note st "%s: not a candidate: the cold wire depends on a formal of the gadget; its calls stream it" what;
+           for i = first to last do emit stmts.(i) done end
+         else if not hot then keep "no hot operand in the run"
          else match mode, loop_problem loops with
            | Some why, _ -> keep why
            | None, Some why -> keep why

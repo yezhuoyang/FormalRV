@@ -1,0 +1,4 @@
+gadget gUnloop2[data: 1090552, ancilla: rv_anc + 636192360, c: rv_ic + rv_qrec + 7496811, syndrome: rv_is + rv_qsyn + 1231035624](modulus, qecParam13, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 648*((tablemax(rvPow2, tablemax(rvCatLayers, 34) - 1 + 1) - 1)*tablemax(rvCatLayers, 34)) + 97200*tablemax(rvCatLayers, 34) + 498902496 ns:
+  for 0 <= qecSpecial77 < 12 every 54*((tablemax(rvPow2, tablemax(rvCatLayers, 34) - 1 + 1) - 1)*tablemax(rvCatLayers, 34)) + 8100*tablemax(rvCatLayers, 34) + 41575208 ns:
+    @0 ns  call gUnloop2Step(qecSpecial77 + 21, modulus, qecParam13 + 40*qecSpecial77 + qecSpecial77^2, 0, 73450187*qecSpecial77, 1894*qecSpecial77, 73356192*qecSpecial77 + rv_qsyn, 167238*qecSpecial77 + rv_qrec, 53016030*qecSpecial77 + rv_anc, 9906624*qecSpecial77 + rv_is, 431196*qecSpecial77 + rv_ic)
+

@@ -14,6 +14,10 @@
   "Pinnacle.qec": {
    "joined_utf8_sha256": "0aac57f4d3ffc07be5f95f182c9e456a4840857cd86e7d1ab96a4d1294bb7d09",
    "joined_utf8_bytes": 54312225
+  },
+  "Pinnacle.sysprog": {
+   "joined_utf8_sha256": "cc756be0644db142840eee134983d1005637695e575fe18060265473c212660f",
+   "joined_utf8_bytes": 213064253
   }
  },
  "shared_lookup": {
@@ -46,9 +50,16 @@
   "mapped_product_layout": "Existing pnProduct map presents local address [0,k) and products [k,k+2^k) to unchanged shared helpers; actual reverse-layout banks and classical release records are preserved. Focused source-event regressions pass; no new Lean pass certificate or full-program proof is claimed.",
   "elapsed_seconds": 2.886
  },
- "full_qec_stage": null,
- "system_stage": null,
- "resource_vm_verdict": null,
+ "full_qec_stage": "FormalRV/Audit/Pinnacle/Pinnacle.qec (stage folder; joined fingerprint under stages)",
+ "system_stage": "FormalRV/Audit/Pinnacle/Pinnacle.sysprog (stage folder, joined md5 53198d46; compiled at the assumed point Resource/Inputs/Assumed/assumed_us_e4.machine)",
+ "resource_vm_verdict": {
+  "status": "RESOURCE_VALIDATED",
+  "mode": "resource-only-upper-bound, --require-specs",
+  "vm_source_revision": "92ef0525",
+  "runtime_upper_bound_ns": "423424075527559260",
+  "peak_qubits_upper_bound": 83596,
+  "report": "Resource/Reports/HierarchicalRuntime/Pinnacle.system.json"
+ },
  "diagnostic_qec": {
   "path": "compiler/_scratch/audit-continuation-20261017/PinnacleMappedProductsNative254.qec",
   "source_qppm_sha256": "ae2a8cace3dafcbd8ee5ac50830cb2406b49a14686ad2f38b50ced36dd935a55",
@@ -58,5 +69,7 @@
   "elapsed_seconds": 232.6381575,
   "exit_code": 0,
   "scope": "Complete corrected source, single-family GB254 diagnostic; built-in parser readback and unchanged source/catalog checks pass. Not installed as full paper QEC; banked architecture, 668 layout obligations, System and VM remain open."
- }
+ },
+ "mapping_implementation_revision": "codex/audit-logical-checkpoint e6eefd23: the three hashes above are the files at that commit, the tools that generated Pinnacle.qppm",
+ "regeneration_status": "2026-10-26 (merge of main into codex/audit-logical-checkpoint, owner decision: merge with main's tool): Pinnacle.qppm, Pinnacle.qec and Pinnacle.sysprog are kept as generated at codex/audit-logical-checkpoint e6eefd23, whose Map_inline renamed every callee binder to a fresh name. The merged Map_inline renames a binder only where it would capture a caller actual or the placement (main df208917), and the merged prepare_mapped_qppm emits canonical text (Canon_emit) as main's does, so regenerating Pinnacle.qppm with the recorded command now gives a different text (binder names and layout), which is not installed: the QEC and System rows and the VM verdict are on these stages. The source of all three is the Pinnacle.prog above. Pinnacle.qec was compiled with two behaviours of that branch that the merged compiler keeps opt-in so that main's stages are unchanged: Site_facts' further call-site candidates (`--opt site-bounds`) and reset-read's Clifford-transported orientation (`--opt reset-read-transported`); a regeneration of Pinnacle.qec names both. It was not re-run after the merge (about 3 h, 6.6 GB). 2026-10-26 (merge of main into codex/audit-logical-checkpoint, owner decision): the merge keeps main's staged compiler (.qec -> .sysprog), whose listings are byte-identical to main's installed ones; the staged compiler of codex/audit-logical-checkpoint, which compiled this paper's .sysprog listing, stays on that branch (its K6 normal-form fixes, P6 checkpoints, fact-context speedups, negated guards in the staged IR and `--opt reuse-instances`; docs/design/QEC_TO_SYS_PASSES.md F85-F87). The installed listing is kept as generated there and the VM verdict is on it; main's staged compiler is not claimed to regenerate it. The merge also keeps main's Nat_inequality, without the finite prover of that branch, which Pinnacle's call-site layout proofs used (Beverland's recipe is refused by the merged compiler for this reason); Pinnacle.qec is therefore not expected to regenerate with the merged compiler either."
 }

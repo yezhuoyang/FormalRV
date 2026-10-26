@@ -1,5 +1,6 @@
 import FormalRV.Shor.Witness.RSA2048Residue.Primes
 import FormalRV.Shor.Witness.WindowProducts
+import FormalRV.Shor.Witness.RSA2048BaseH
 import FormalRV.Verifier.ProofGate
 
 /-! # RSA-2048 residue system: the window products and the prime condition
@@ -31,17 +32,6 @@ theorem sq_eq (b M k : ℕ) : sq b M k = b ^ (2 ^ k) % M := by
   induction k with
   | zero => simp [sq]
   | succ k ih => rw [sq, ih, ← Nat.pow_mod, ← pow_mul, pow_succ]
-
-/-- `h = 5^(-d) mod N`, the second base of the Ekera-Hastad exponentiation. -/
-def baseH : ℕ := 830745351395564156209681635657445720660609335721279888783167226508529014634472686819921399197689498791069922293929226660201447886063883187197810972307334892106891405486659546023722931519212823063631096609907316731060506517125699333126202242246823099601433169564086370895879803217377092378913360808975033550551567083441474742136016343642336653397797601436831529455385571587949106487898161700365049027710591999411620447711426179732882835732957765355417277404908126514660325593005326397222069748721774271883131579972033371298744306549680823577899426499113467278538136077726355640375370838393630477531180501248955582546
-
-/-- The instance relation `g^d * h ≡ 1 (mod N)`: the `requires` conjunct
-`powMod(baseG, ehLogD, modN) * baseH % modN = 1`. -/
-theorem baseH_rel : RSA2048.g ^ RSA2048.ehD % RSA2048.N * baseH % RSA2048.N = 1 := by
-  have hd : RSA2048.ehD < 2 ^ RSA2048.ehM := RSA2048.size_clauses.1
-  have h1 : pmAux RSA2048.ehM (RSA2048.g % RSA2048.N) RSA2048.ehD RSA2048.N 1 % RSA2048.N * baseH %
-      RSA2048.N = 1 := by decide +kernel
-  rwa [pmAux_eq _ _ _ _ hd] at h1
 
 /-- The base of window row `j`: `5^(2^(6j)) mod N` below `mx = 1152` (`j < 192`), and
 `h^(2^(6j - 1152)) mod N` from there on. -/
@@ -85,7 +75,6 @@ theorem winProd_mod_ne_zero : ∀ i < 21696, ∀ j < 214, ∀ a < 64,
   exact (prime_and_order i hi).1.one_lt.ne' (Nat.dvd_one.mp h)
 
 #verify_clean sq_eq
-#verify_clean baseH_rel
 #verify_clean window_condition
 #verify_clean winProd_eq_winBase_pow
 #verify_clean winProd_mod_ne_zero

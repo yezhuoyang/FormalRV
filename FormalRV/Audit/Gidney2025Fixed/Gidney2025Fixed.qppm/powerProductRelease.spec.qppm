@@ -1,0 +1,14 @@
+spec powerProductRelease:
+  ∀ keep < cb - (ppBase + 2^k) + 1 . ∀α .
+  requires  addrBase + k ≤ ppBase ∧ ppBase + 2^k ≤ cb
+  ∧ cb + (2^k - k - 1) ≤ dim
+  assumes   {{ Σ z < 2^dim . (Σ a < 2^k . α(z + 2^dim*a) *
+  (|z⟩_q[0, ppBase + 2^k + keep)
+  ⊗ |z >> (cb + (2^k - k - 1))⟩_q[cb + (2^k - k - 1), dim)
+  ⊗ |a⟩_q[addrBase, addrBase + k)
+  ⊗ |(Σ S < 2^k . ppSpec(k, a, S)*2^S)⟩_q[ppBase, ppBase + 2^k)
+  ⊗ |0⟩_q[cb, cb + (2^k - k - 1)))) }}
+  ensures {{ Σ z < 2^dim . (Σ a < 2^k . α(z + 2^dim*a) * (|z⟩_q[0, ppBase + 2^k + keep) ⊗ |z >> (cb + (2^k - k - 1))⟩_q[cb + (2^k - k - 1), dim) ⊗ |a⟩_q[addrBase, addrBase + k) ⊗ |0⟩_q[ppBase, ppBase + 2^k))) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_powerProductRelease(k, addrBase, ppBase, cb) + pT * NT_powerProductRelease(k, addrBase, ppBase, cb) + pI * N_I)
+  outcomes  none
+  resource   { meas: 6·k+13·(k·(2^(k-1)-1)), frame: 8·k+15·(k·(2^(k-1)-1))+1, magicT: 0, synthEps: 0 }
+

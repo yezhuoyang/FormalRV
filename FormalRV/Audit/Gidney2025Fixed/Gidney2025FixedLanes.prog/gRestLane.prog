@@ -1,0 +1,20 @@
+gadget gRestLane[q: top,
+                 c: max(cb + (D-cl)*(D+cl-2) + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4) + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + 2*ell + 2 + 2*(2^w3 - w3 - 1)) + (D-cl)*(D+cl-2),
+                        (recBase + K*W1*(2^w1 - w1 + 2*D - 2) + (P + (P // K)*(K - 1))*(W1*(2^w1 - w1 + 2*D - 2) + (D-cl)*(D+cl-2) + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4) + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + 2*ell + 2 + 2*(2^w3 - w3 - 1)) + (D-cl)*(D+cl-2))) + P*((W3a-2)*W3b + 2))](k, t, cb):
+  gLoop2(D, cl, Pm1[(k*(P // K) + t)], dlogBase + (K - 1 - k)*dlogStride,
+         cb) @ id()
+  gLoop3(w3, W3a, W3b, ell, Pmod[(k*(P // K) + t)], dlogBase + (K - 1 - k)*dlogStride, resBase + (K - 1 - k)*restStride,
+         addrBase + (K - 1 - k)*restStride, ppBase + (K - 1 - k)*restStride, helpBase + (K - 1 - k)*restStride,
+         (k*(P // K) + t)*primeStride + offL3c, (recBase + K*W1*(2^w1 - w1 + 2*D - 2) + (P + (P // K)*(K - 1))*(W1*(2^w1 - w1 + 2*D - 2) + (D-cl)*(D+cl-2) + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4) + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + 2*ell + 2 + 2*(2^w3 - w3 - 1)) + (D-cl)*(D+cl-2))) + (k*(P // K) + t)*((W3a-2)*W3b + 2),
+         cb + (D-cl)*(D+cl-2)) @ id()
+  gLoop4(w4, W4, f, trunc, resBase + (K - 1 - k)*restStride, accBase, addrBase + (K - 1 - k)*restStride,
+         ppBase + (K - 1 - k)*restStride, (k*(P // K) + t)*primeStride + offL4,
+         cb + (D-cl)*(D+cl-2) + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)) @ id()
+  gUnloop3(w3, W3a, W3b, ell, Pmod[(k*(P // K) + t)], dlogBase + (K - 1 - k)*dlogStride, resBase + (K - 1 - k)*restStride,
+           addrBase + (K - 1 - k)*restStride, ppBase + (K - 1 - k)*restStride, helpBase + (K - 1 - k)*restStride,
+           (k*(P // K) + t)*primeStride + offL3b, (k*(P // K) + t)*primeStride + offL3c, (k*(P // K) + t)*primeStride + offL3a,
+           (recBase + K*W1*(2^w1 - w1 + 2*D - 2) + (P + (P // K)*(K - 1))*(W1*(2^w1 - w1 + 2*D - 2) + (D-cl)*(D+cl-2) + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4) + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + 2*ell + 2 + 2*(2^w3 - w3 - 1)) + (D-cl)*(D+cl-2))) + (k*(P // K) + t)*((W3a-2)*W3b + 2),
+           cb + (D-cl)*(D+cl-2) + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)) @ id()
+  gUnloop2(D, cl, Pm1[(k*(P // K) + t)], dlogBase + (K - 1 - k)*dlogStride,
+           cb + (D-cl)*(D+cl-2) + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4) + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + 2*ell + 2 + 2*(2^w3 - w3 - 1))) @ id()
+

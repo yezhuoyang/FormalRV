@@ -1,0 +1,19 @@
+services Gidney2025Fixed.qppm
+tick 1000 ns
+service joint_pauli_product_measurement 27000 ns
+service single_qubit_measurement 1000 ns
+service measured_outcome_reaction 10000 ns
+service ccz_state_preparation 150000 ns
+service t_state_preparation 150000 ns
+service y_state_preparation 0 ns
+service rotation_t_step 38000 ns
+assumption joint_ppm source Library/2505.15917/source/main.tex:91,1192 text A joint Pauli-product measurement by lattice surgery takes d = 27 cycles of 1 us.
+assumption single_measurement source Library/2505.15917/source/main.tex:91 text A single-qubit logical measurement takes one 1-us cycle.
+assumption reaction source Library/2505.15917/source/main.tex:91 text A measured outcome is usable 10 us (the control-system reaction time) after its measurement.
+assumption ccz_states source Library/2505.15917/source/main.tex:1189,1192 text A CCZ or AutoCCZ state is ready 150 rounds (150 us) after its preparation starts (the factory contracts do not depend on the data distance); preparations are not limited in number at this layer.
+assumption t_states source OURS text A T state is ready 150 us after its preparation starts (conservative against cultivation's 14.7 rounds, main.tex:1186).
+assumption rotation_steps source OURS text A synthesized rotation with k T states takes k sequential T-teleport steps, each a joint measurement (27 us), an ancilla readout (1 us) and the reaction (10 us).
+assumption y_states source OURS text A |Y+> preparation takes zero time; the measurements that consume it are timed.
+assumption frames source OURS text Pauli-frame updates and record parities are classical and take zero time; dependencies through their records are kept.
+assumption system_limits source OURS text Finite factory counts and service capacities are System assumptions; this layer's value is the longest path.
+assumption per_prime_constants source OURS text The per-prime constants of the constant additions (tables Pmod and Pm1) select only Clifford work; each of their bits is reserved as taken, so the bound holds for every prime.

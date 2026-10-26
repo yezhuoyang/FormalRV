@@ -1531,8 +1531,18 @@
  (libraries formalrv_compile))
 
 (test
+ (name reset_read_linear)
+ (modules reset_read_linear)
+ (libraries formalrv_compile))
+
+(test
  (name placed_requires)
  (modules placed_requires)
+ (libraries formalrv_compile))
+
+(test
+ (name specialize_requires)
+ (modules specialize_requires)
  (libraries formalrv_compile))
 
 (test
@@ -1541,8 +1551,33 @@
  (libraries formalrv_compile))
 
 (test
+ (name exact_quotients)
+ (modules exact_quotients)
+ (libraries formalrv_compile))
+
+(test
+ (name table_slots)
+ (modules table_slots)
+ (libraries formalrv_compile))
+
+(test
+ (name transversal_gates)
+ (modules transversal_gates)
+ (libraries formalrv_compile str))
+
+(test
  (name staged_refusal_report)
  (modules staged_refusal_report)
  (deps fixtures/idle_cadence/two_family_literal.qec)
  (libraries unix formalrv_compile)
  (action (run %{test} %{exe:../bin/qec_sys_staged.exe} fixtures/idle_cadence/two_family_literal.qec)))
+
+(test
+ (name sysc_lane_options)
+ (modules sysc_lane_options)
+ (libraries formalrv_compile))
+
+(test
+ (name program_point_budget)
+ (modules program_point_budget)
+ (libraries formalrv_compile))

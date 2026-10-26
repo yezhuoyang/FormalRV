@@ -52,6 +52,7 @@ def statement : Stmt → List IdxExpr
   | .measLogical f b => factor f ++ band b
   | .ppmRot r => [r.rexp, r.rmagic, r.rrounds] ++ target r.raxis ++ band r.ranc ++ band r.rbits
   | .storeSrc _ i s => i :: selectors [s]
+  | .transversal _ bs => target bs
 
 def expressions (scope : List String) (es : List IdxExpr) : Bool := es.all (closed scope)
 def totals (t : Totals) : List IdxExpr := [t.tBits, t.tAnc, t.tQubits]

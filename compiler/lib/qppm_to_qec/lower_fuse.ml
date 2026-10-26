@@ -212,19 +212,21 @@ let rec flatten_spine = function
 
 (** R1's `match_reset_read` on VQEC: ppmc's `H` on q (`h_block`: fifteen leaves), then
     `measure Z q -> rc`, then `when rc: [body; frame X q]`, the records distinct and the body not
-    naming q. Also accept its Clifford-transported orientation: `measure X`, guarded Z,
-    then the same H. The qubit's Z factor, `rc` and the body without its last frame. *)
+    naming q. With `reset-read-transported`, also its Clifford-transported orientation:
+    `measure X`, guarded Z, then the same H. The qubit's Z factor, `rc` and the body without its
+    last frame. *)
 let match_reset (items : prog list) : (Qec_ast.lfactor * Qppm_ast.csite * prog) option =
+  let transported = !(Optional_passes.reset_read_transported.cell) in
   let guarded = function
     | When (s, body) -> Some (s, body)
-    | Leaf (CondFrame (s, factors)) -> Some (s, Leaf (Frame factors))
+    | Leaf (CondFrame (s, factors)) when transported -> Some (s, Leaf (Frame factors))
     | _ -> None in
   let orientation = match items with
     | [ i0; i1; i2; i3; i4; i5; i6; i7; i8; i9; i10; i11; i12; i13; i14;
         (Leaf (Measure _) as meas); guard ] ->
         Option.map (fun (sc, body) -> Qppm_ast.Z, Qppm_ast.X,
           [i0;i1;i2;i3;i4;i5;i6;i7;i8;i9;i10;i11;i12;i13;i14], meas, sc, body) (guarded guard)
-    | meas :: guard :: h -> Option.map (fun (sc, body) ->
+    | meas :: guard :: h when transported -> Option.map (fun (sc, body) ->
         Qppm_ast.X, Qppm_ast.Z, h, meas, sc, body) (guarded guard)
     | _ -> None in
   let unselected = function

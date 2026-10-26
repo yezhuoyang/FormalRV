@@ -40,7 +40,17 @@ let additive p e =
     | e -> not (occurs e) in
   occurs e && linear e
 
+(* `--opt site-bounds`: the candidates below marked so (bounded endpoints, the bounded part of an
+   unknown footprint, scaled and passed-on formals, proved-empty sites), the finite interval
+   prover, and further rounds while the table changes.  Off, a round proposes and proves what it
+   did before the option. *)
+let wide () = !(Optional_passes.site_bounds.cell)
+
 let round (fs : Code_layout.t) (file : qppm_file) : unit =
+  let wide = wide () in
+  let prove ~hyps a b =
+    if wide then Code_layout.prove_le ~hyps ~monus:true ~finite:true a b
+    else Nat_inequality.le ~hyps ~monus:true a b in
   let previous = Hashtbl.copy table in
   Hashtbl.reset table;
   Code_layout.site_facts := (fun g -> Option.value ~default:[] (Hashtbl.find_opt previous g));
@@ -79,7 +89,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
              One unbounded callee (a recursive lookup) makes the whole footprint
              unknown; its bounded part (`Data_footprint.bounded_part`) still
              proposes. *)
-          let transitive = if accesses <> [] then [] else
+          let transitive = if not wide || accesses <> [] then [] else
             let bounded = D.bounded_part tb g.gname in
             (if Sys.getenv_opt "FORMALRV_SITE_FACTS_TRACE" = Some g.gname then
                match D.footprint tb g.gname with
@@ -93,7 +103,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
           let wires = List.map fst accesses @
             List.concat_map (fun (lo,hi) -> [lo;hi]) transitive in
           let endpoints = List.filter_map (fun (w, binders) ->
-            if binders=[] then None else
+            if not wide || binders=[] then None else
             try Option.map (fun term -> Code_layout.plain term,
               List.map (fun (v,_,_) -> v) binders) (Code_layout.term_of ~binders w)
             with Refused _ -> None) accesses @
@@ -115,7 +125,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
              of names and literals over a caller binder (`k`, `W3a-1-x`), from that binder's globals-only
              upper bound and from the actual's leading minuend; or from the caller's previous-round bound on
              a formal it passes on.  Like every candidate, proved at EVERY site below. *)
-          let scalars =
+          let scalars = if not wide then [] else
             let names e = try Some (List.sort_uniq compare (Qppm_scope.expr [] e))
               with Refused _ | Match_failure _ -> None in
             let keep_fold e = try fold e with Refused _ -> e in
@@ -180,7 +190,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                 (* Keep ordinary sites on their existing proof path. Literal
                    empty ranges are only an applicability test; the renamed
                    trip facts must still certify the contradiction below. *)
-                List.exists (fun (_,lo,hi) ->
+                wide && List.exists (fun (_,lo,hi) ->
                   try match fold lo,fold hi with
                   | Lit lo,Lit hi -> lo>=0 && hi>=0 && hi<=lo
                   | _ -> false
@@ -206,27 +216,27 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                   match cand with
                   | `Lo ((f : Code_layout.family), p) ->
                       Code_layout.by_trip_facts ~binders (value p actuals)
-                        (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true ~finite:true f.lo w)
+                        (fun ~hyps w -> prove ~hyps f.lo w)
                   | `Hi1 ((f : Code_layout.family), p) ->
                       Code_layout.by_trip_facts ~binders (value p actuals)
-                        (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true ~finite:true w f.hi)
+                        (fun ~hyps w -> prove ~hyps w f.hi)
                   | `Hi1s ((f : Code_layout.family), p) ->
                       Code_layout.by_trip_facts ~binders (Add (value p actuals, Lit 1))
-                        (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true ~finite:true w f.hi)
+                        (fun ~hyps w -> prove ~hyps w f.hi)
                   | `Hi2s ((f : Code_layout.family), p, q) ->
                       Code_layout.by_trip_facts ~binders (Add (Add (value p actuals, value q actuals), Lit 1))
-                        (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true ~finite:true w f.hi)
+                        (fun ~hyps w -> prove ~hyps w f.hi)
                   | `Hi2 ((f : Code_layout.family), p, q) ->
                       Code_layout.by_trip_facts ~binders (Add (value p actuals, value q actuals))
-                        (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true ~finite:true w f.hi)
+                        (fun ~hyps w -> prove ~hyps w f.hi)
                   | `HiEndpoint ((f : Code_layout.family), e, _) ->
                       (try Code_layout.by_trip_facts ~binders
                         (subst_idx (List.combine g.gparams actuals) e)
-                        (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true ~finite:true w f.hi)
+                        (fun ~hyps w -> prove ~hyps w f.hi)
                        with Refused _ | Match_failure _ -> false)
                   | `HiScalar (p, h, _) ->
                       (try Code_layout.by_trip_facts ~binders (Add (value p actuals, Lit 1))
-                        (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true ~finite:true w h)
+                        (fun ~hyps w -> prove ~hyps w h)
                        with Refused _ | Match_failure _ -> false)) in
                 (* Diagnostics observe the existing failed decision; they add no
                    facts and do not turn a refused bound into an assumption. *)
@@ -261,7 +271,7 @@ let compute (fs : Code_layout.t) (file : qppm_file) : unit =
      Beverland's runway adder).  Continue only while a round changes the table, at most six more; a
      table already stable after three rounds is unchanged. *)
   let extra = ref 0 in
-  while !extra < 6 && snapshot () <> !before do
+  while wide () && !extra < 6 && snapshot () <> !before do
     before := snapshot (); round fs file; incr extra
   done
 

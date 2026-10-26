@@ -1,0 +1,14 @@
+spec gRestLane:
+  requires       k < K ∧ K ≤ P ∧ cb + (W1*(2^w1 - w1 + 2*D - 2) + (D-cl)*(D+cl-2) + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4) + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + 2*ell + 2 + 2*(2^w3 - w3 - 1)) + (D-cl)*(D+cl-2)) ≤ (recBase + K*W1*(2^w1 - w1 + 2*D - 2) + (P + (P // K)*(K - 1))*(W1*(2^w1 - w1 + 2*D - 2) + (D-cl)*(D+cl-2) + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4) + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + 2*ell + 2 + 2*(2^w3 - w3 - 1)) + (D-cl)*(D+cl-2)))
+  outcomes       none
+  resource       { toffoli:  toffL2(D, cl) + toffL3(w3, W3a, W3b, ell) + toffL4(w4, W4, f) + toffU3(w3, W3a, W3b, ell) + toffU2(D, cl),
+                   t:        7*(toffL2(D, cl) + toffL3(w3, W3a, W3b, ell) + toffL4(w4, W4, f) + toffU3(w3, W3a, W3b, ell) + toffU2(D, cl)),
+                   rot:      0,
+                   meas:     toffL2(D, cl) + measL3(w3, W3a, W3b, ell) + measL4(w4, W4, f) + measU3(w3, W3a, W3b, ell) + toffU2(D, cl),
+                   clifford: cliffL2(D, cl, pAt(k*(P // K) + t) - 1)
+                               + cliffL3(w3, W3a, W3b, ell, pAt(k*(P // K) + t), (k*(P // K) + t)*primeStride + offL3c)
+                               + cliffL4(w4, W4, f, trunc, (k*(P // K) + t)*primeStride + offL4)
+                               + cliffU3(w3, W3a, W3b, ell, pAt(k*(P // K) + t), (k*(P // K) + t)*primeStride + offL3b,
+                                         (k*(P // K) + t)*primeStride + offL3a, (k*(P // K) + t)*primeStride + offL3c)
+                               + cliffU2(D, cl, pAt(k*(P // K) + t) - 1) }
+

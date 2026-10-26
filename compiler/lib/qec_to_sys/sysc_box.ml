@@ -323,7 +323,7 @@ let compute ~(params : (string * int) list) ~(roots : string list) (units : unit
   let rec calls_self (self : string) (p : prog) : bool = match p with
     | Call (n, _) -> n = self
     | Seq _ -> List.exists (calls_self self) (items p)
-    | For (_, _, _, q) | Guard (_, q) | GuardNot (_, q) -> calls_self self q
+    | For (_, _, _, q) | Guard (_, q) -> calls_self self q
     | Cases (_, arms) -> List.exists (fun (_, q) -> calls_self self q) arms
     | _ -> false in
   List.iter (fun (u : unit_) ->
@@ -363,7 +363,7 @@ let compute ~(params : (string * int) list) ~(roots : string list) (units : unit
   let rec has_call (p : prog) : bool = match p with
     | Call _ -> true
     | Seq _ -> List.exists has_call (items p)
-    | For (_, _, _, q) | Guard (_, q) | GuardNot (_, q) -> has_call q
+    | For (_, _, _, q) | Guard (_, q) -> has_call q
     | Cases (_, arms) -> List.exists (fun (_, q) -> has_call q) arms
     | _ -> false in
   (* the trips walked one by one, per walk of a unit *)
@@ -372,7 +372,7 @@ let compute ~(params : (string * int) list) ~(roots : string list) (units : unit
     match p with
     | Skip | Op _ | Def _ | IDef _ -> false
     | Seq _ -> List.fold_left (fun g q -> walk self ~widen env q || g) false (items p)
-    | Guard (_, body) | GuardNot (_, body) -> walk self ~widen env body
+    | Guard (_, body) -> walk self ~widen env body
     | For (v, lo, hi, body) ->
         let (llo, hlo) = eval env lo and (lhi, hhi) = eval env hi in
         (match hhi with

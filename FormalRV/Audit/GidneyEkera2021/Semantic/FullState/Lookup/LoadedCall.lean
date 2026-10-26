@@ -23,12 +23,12 @@ structure LWGeom (dim W bits g L sb tg az eb ew k ctrl cb wE wM : Nat) : Prop wh
   hwM : 0 < wM
   hkw : (k + 1) * wM ≤ (bits + g - 1) / g * (2 * L + 1)
   hst : sb + (bits + g - 1) / g * (2 * L + 1) ≤ tg ∨ tg + (bits + g - 1) / g * (2 * L + 1) ≤ sb
-  hdisj : ∀ i, i < wM → ∀ j, j < wM → sb + k * wM + i ≠ az + k * lwS wE wM + wE + j
-  hze : az + k * lwS wE wM + lwS wE wM ≤ eb + ew * wE
+  hdisj : ∀ i, i < wM → ∀ j, j < wM → sb + k * wM + i ≠ az + wE + j
+  hze : az + lwS wE wM ≤ eb + ew * wE
   hec : eb + (ew + 1) * wE ≤ ctrl
   htz : tg + (bits + g - 1) / g * (2 * L + 1) ≤ az
   hsz : sb + (bits + g - 1) / g * (2 * L + 1) ≤ az
-  hzc : az + k * lwS wE wM + lwS wE wM ≤ ctrl
+  hzc : az + lwS wE wM ≤ ctrl
   hcd : ctrl < dim
   hcc : ctrl < cb
   hcbd : cb + laM (wE + wM) W ≤ dim
@@ -44,7 +44,7 @@ structure LWGeom (dim W bits g L sb tg az eb ew k ctrl cb wE wM : Nat) : Prop wh
 /-- the layout the chain uses: the lookup-output area right after the target's pieces -/
 theorem lw_lay {dim W bits g L sb tg az eb ew k ctrl cb wE wM : Nat}
     (G : LWGeom dim W bits g L sb tg az eb ew k ctrl cb wE wM) :
-    LWLay dim W g L ((bits + g - 1) / g) tg (tg + (bits + g - 1) / g * L) (az + k * lwS wE wM)
+    LWLay dim W g L ((bits + g - 1) / g) tg (tg + (bits + g - 1) / g * L) az
       ctrl cb eb ew sb k wE wM := by
   have hS : lwS wE wM = 2 * (wE + wM) + 2 ^ ((wE + wM) / 2) + 2 ^ (wE + wM - (wE + wM) / 2) :=
     rfl

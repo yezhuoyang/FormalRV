@@ -1,84 +1,66 @@
 {
-  "binary_built_from": "a clean git archive of 2da6c34ccad6822402eae28bbf89f75014fd23a8 (compiler/ and ftq_vm/), built with dune at C:/t/hrsf3; uncommitted_sources names working-tree files of other sessions that this binary did not compile",
   "generation": {
-    "producing_executable_md5": "645138f0acdf36a6dc7997af6534f07d",
-    "cpu_seconds": 6290.907,
-    "certificate_md5": "ce3b4d7e7a0c9c1aa92ec902c2b00b00",
+    "cpu_seconds": 105.625,
+    "certificate_md5": "eb8ad3feeab624ab39c74255864d0785",
     "runtime": {
       "exact_ns": "1884588680000000",
       "seconds": 1884588.68,
       "hours": 523.4968555555556,
       "days": 21.812368981481484
+    },
+    "engine": {
+      "unit_forms": 32,
+      "unit_instances": 5641,
+      "unit_applications_computed": 2039269,
+      "memo_hits": 2545833,
+      "certificates_checked": 0,
+      "certificates": 48,
+      "longest_unit_alone_ticks": 4172,
+      "unit_gadgets": [
+        "accYSwapG", "cPrepConst", "cPrepMasked", "copyWindowTo",
+        "cxExpMeasure", "cxIQFT", "decodedQROMSegCoh", "hadamards",
+        "maskedPhaseParity", "powerProduct", "powerProductRelease",
+        "qclaPieceAddC", "relocAdder"
+      ],
+      "decomposed": [],
+      "unresolved_branches": 0
     }
   },
-  "schema": "formalrv-hierarchical-runtime-v1",
-  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
-  "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
-  "paper": "cainxu",
-  "layer": "prog",
-  "label": "CainXu2026.prog",
-  "source_revision": "b36c4753f8e79c648fcdccdde7b76056357517ba",
-  "uncommitted_sources": [
-    "compiler/analysis/system_sensitivity/dune",
-    "compiler/analysis/system_sensitivity/pinnacle_code.ml",
-    "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
-    "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
-  ],
-  "producing_executable_md5": "645138f0acdf36a6dc7997af6534f07d",
-  "artifacts": [
-    {
-      "path": "FormalRV/Audit/CainXu2026/CainXu2026.prog",
-      "joined_bytes_md5": "2b054fe6f5b3ccaa90da29ee9ce1db22"
+  "detail": {
+    "longest_path_ticks": 47114717,
+    "coverage": {
+      "toffolis_scheduled": "11078678128",
+      "toffolis_in_source_census": "11078678128"
     },
-    {
-      "path": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
-      "joined_bytes_md5": "55848d9dad49f6a6652e57fc5cde1830"
-    },
-    {
-      "path": "FormalRV/Audit/CainXu2026/Resource/Runtime/CainXu2026.prog.runtime",
-      "joined_bytes_md5": "59811e352d9bb67d1d42fd28abab21da"
-    },
-    {
-      "path": "FormalRV/Audit/CainXu2026/Resource/Runtime\\CainXu2026.prog.services",
-      "joined_bytes_md5": "90da9d24d3aad031eabfe661d582e05a"
+    "engine": {
+      "unit_forms": 32,
+      "unit_instances": 5641,
+      "unit_applications_computed": 2039269,
+      "memo_hits": 2545833,
+      "certificates_checked": 48,
+      "certificates": 48,
+      "longest_unit_alone_ticks": 4172,
+      "walk_cpu_seconds": 65.688
     }
-  ],
-  "program_md5": "53a87fa574a7873eebba2e5daa0cfb81",
-  "options": "none: the stage is read as installed; no compiler option applies at this layer",
-  "inputs": {
-    "scalars": {
-      "ehB": 8,
-      "ehL": 1003,
-      "ehM": 1023,
-      "recSlots": 1582168970,
-      "nA": 2026,
-      "ctrlWire": 57864,
-      "tSize": 1024,
-      "numWinMul": 418,
-      "numMults": 606,
-      "recBase": 54834,
-      "expWire": 51804,
-      "ancZone": 8346,
-      "addrZone": 12519,
-      "lgPiece": 11,
-      "pieceLen": 2086,
-      "gSep": 2086,
-      "W": 2048,
-      "wMul": 5,
-      "wExp": 5,
-      "addBase": 49717,
-      "accBase": 47631,
-      "wBase": 4173,
-      "pBase": 0,
-      "g": 5,
-      "cm": 38,
-      "bits": 2086
-    },
-    "overrides": {},
-    "unavailable_large_scalars_or_bounded_tables": [
-      "N", "Ninv", "gInv", "ehD", "ehA", "ehR0", "T", "Tbar"
-    ]
   },
+  "cpu_seconds": 173.86,
+  "certificate": {
+    "file": "D:/formalrv_work/cx-install-20261023/hier/prog.cert",
+    "md5": "eb8ad3feeab624ab39c74255864d0785",
+    "unit_schedules": 48,
+    "checked": 48
+  },
+  "mode": "check",
+  "theorems": [
+    "FormalRV.Resource.Runtime.longestPath_le_makespan",
+    "FormalRV.Resource.Runtime.longestPath_attained",
+    "FormalRV.Resource.Runtime.asap_le_start",
+    "FormalRV.Resource.Runtime.depsOK_append_frontier",
+    "FormalRV.Resource.Runtime.depsOK_shift",
+    "FormalRV.Resource.Runtime.valid_of_rename",
+    "FormalRV.Resource.Runtime.iter_skip",
+    "FormalRV.Resource.Runtime.satisfies_runtime"
+  ],
   "services": {
     "label": "CainXu2026.prog",
     "tick": {
@@ -122,41 +104,69 @@
       }
     ]
   },
-  "theorems": [
-    "FormalRV.Resource.Runtime.longestPath_le_makespan",
-    "FormalRV.Resource.Runtime.longestPath_attained",
-    "FormalRV.Resource.Runtime.asap_le_start",
-    "FormalRV.Resource.Runtime.depsOK_append_frontier",
-    "FormalRV.Resource.Runtime.depsOK_shift",
-    "FormalRV.Resource.Runtime.valid_of_rename",
-    "FormalRV.Resource.Runtime.iter_skip",
-    "FormalRV.Resource.Runtime.satisfies_runtime"
-  ],
-  "mode": "check",
-  "certificate": {
-    "file": "compiler/_scratch/hrs-symbolic-2026-10-19/CainXu2026.prog.final2b.cert (not installed: regenerate with export_hierarchy --hrs generate)",
-    "md5": "ce3b4d7e7a0c9c1aa92ec902c2b00b00",
-    "unit_schedules": 48,
-    "checked": 48
-  },
-  "cpu_seconds": 6718.25,
-  "detail": {
-    "longest_path_ticks": 47114717,
-    "coverage": {
-      "toffolis_scheduled": "11078678128",
-      "toffolis_in_source_census": "11078678128"
+  "inputs": {
+    "scalars": {
+      "ehB": 8,
+      "ehL": 1003,
+      "ehM": 1023,
+      "recSlots": 1582168970,
+      "nA": 2026,
+      "ctrlWire": 57864,
+      "tSize": 1024,
+      "numWinMul": 418,
+      "numMults": 606,
+      "recBase": 54834,
+      "expWire": 51804,
+      "ancZone": 8346,
+      "addrZone": 12519,
+      "lgPiece": 11,
+      "pieceLen": 2086,
+      "gSep": 2086,
+      "W": 2048,
+      "wMul": 5,
+      "wExp": 5,
+      "addBase": 49717,
+      "accBase": 47631,
+      "wBase": 4173,
+      "pBase": 0,
+      "g": 5,
+      "cm": 38,
+      "bits": 2086
     },
-    "engine": {
-      "unit_forms": 32,
-      "unit_instances": 261262,
-      "unit_applications_computed": 2053184,
-      "memo_hits": 2560319,
-      "certificates_checked": 48,
-      "certificates": 48,
-      "longest_unit_alone_ticks": 4172,
-      "walk_cpu_seconds": 419.8119999999999
-    }
+    "overrides": {},
+    "unavailable_large_scalars_or_bounded_tables": [
+      "N", "Ninv", "gInv", "ehD", "ehA", "ehR0", "T", "Tbar"
+    ]
   },
+  "options": "none: the stage is read as installed; no compiler option applies at this layer",
+  "program_md5": "758ce8bf942a77d8d580d0f79fdd481f",
+  "artifacts": [
+    {
+      "path": "FormalRV/Audit/CainXu2026/CainXu2026.prog",
+      "joined_bytes_md5": "775fc8d0642ff23aca6e11cddb955074"
+    },
+    {
+      "path": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
+      "joined_bytes_md5": "55848d9dad49f6a6652e57fc5cde1830"
+    },
+    {
+      "path": "FormalRV/Audit/CainXu2026/Resource/Runtime/CainXu2026.prog.runtime",
+      "joined_bytes_md5": "41c475ffb51efdcebe734f50601ddac5"
+    },
+    {
+      "path": "FormalRV/Audit/CainXu2026/Resource/Runtime\\CainXu2026.prog.services",
+      "joined_bytes_md5": "90da9d24d3aad031eabfe661d582e05a"
+    }
+  ],
+  "producing_executable_md5": "5f69926ab140725fe4c50b1873b98b0c",
+  "uncommitted_sources": [],
+  "source_revision": "ffe18d2fd2d5bd88b27556bfe46123686bb700b9",
+  "label": "CainXu2026.prog",
+  "layer": "prog",
+  "paper": "cainxu",
+  "evidence_scope": "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.",
+  "evidence_class": "OCAML_CHECKED_CERTIFICATE_LEAN_PROVED_RULES",
+  "schema": "formalrv-hierarchical-runtime-v1",
   "status": "ESTABLISHED",
   "result": {
     "runtime": {
@@ -166,7 +176,13 @@
       "days": 21.812368981481484
     },
     "within_written_bound": true,
-    "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 }
+    "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
+    "local_wire_lifetime": {
+      "exact_ns": "0",
+      "seconds": 0.0,
+      "hours": 0.0,
+      "days": 0.0
+    }
   },
   "written_specification": {
     "bound": {
@@ -175,13 +191,14 @@
       "hours": 523.4968555555556,
       "days": 21.812368981481484
     },
+    "walk": [],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "5fe2e9f9d5c82a967f1282830a57041b",
+    "check_report_md5": "6aa051d8b73cc051fbc3ae5c80c6cc14",
     "spec_md5": "41c475ffb51efdcebe734f50601ddac5",
-    "source_revision": "d7bffb90048aa084436f85f9374caea279a47fa7",
+    "source_revision": "ffe18d2fd2d5bd88b27556bfe46123686bb700b9",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

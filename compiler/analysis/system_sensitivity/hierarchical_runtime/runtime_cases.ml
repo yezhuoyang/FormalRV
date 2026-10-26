@@ -103,6 +103,20 @@ let () =
   check "another call's run is its own: 10"
     (path lp (seq [Layer_walk.Plan_shared (2,charge w);Layer_walk.Plan_shared (3,charge r)])=10);
 
+  (* Past the shared memo's budget the tables of the deepest calls go first: a
+     call repeated around many distinct inner calls whose entries fill the memo
+     is still found again (the textbook program's 4,096 multiplications, each
+     around 10^4 inner calls). Restarting every table dropped the repeated
+     call's entry each time it was added, and every call was walked anew. *)
+  let lp=Longest_path.create `Generate in
+  let inner=List.init 60 (fun k -> Layer_walk.Plan_shared (k+1,charge (unit lp [ev "g" [|0;1|]] [5]))) in
+  let outer=Layer_walk.Plan_shared (1000,seq inner) in
+  Unix.putenv "FORMALRV_HRS_SHARED_MEMO_INTS" "242";
+  let t=path lp (seq (List.init 8 (fun _ -> outer))) in
+  Unix.putenv "FORMALRV_HRS_SHARED_MEMO_INTS" "100000000";
+  check (Printf.sprintf "a repeated call survives a full shared memo (%d, %d shared hits)" t lp.Longest_path.shared_hits)
+    (t=2400 && lp.Longest_path.shared_hits>0);
+
   (* The frame record of a wire moves with the wire. *)
   let lp=Longest_path.create `Generate in
   let wire_frame r = Longest_path.Wire_frame r in
@@ -264,10 +278,23 @@ let () =
   let s=unit lp [ev "g" [|0|];ev "h" [|1|]] [3;2] in
   check "10^9 repetitions skipped exactly"
     (path lp (Layer_walk.Plan_repeat (Z.of_int 1_000_000_000,charge s))=3_000_000_000);
+  (* Wires that drift apart (3 and 1 ticks an iteration) recur only once the
+     lagging one is held at the lag distance: found after a start-up. *)
+  let lp=Longest_path.create `Generate in
+  let s=unit lp [ev "g" [|0|]] [3] and r=unit lp [ev "h" [|1|]] [1] in
+  check "10^9 repetitions of a drifting body skipped exactly"
+    (path lp (Layer_walk.Plan_repeat (Z.of_int 1_000_000_000,seq [charge s;charge r]))=3_000_000_000
+     && lp.applied < 1000);
   let lp=Longest_path.create `Generate in
   let s=unit lp [ev "g" [|0|]] [3] in
   let shared=Layer_walk.Plan_shared (1,seq [charge s;charge s]) in
   check "a shared plan reused from each entry: 12" (path lp (seq [shared;shared])=12);
+  let lp=Longest_path.create `Generate in
+  let s=unit lp [ev "g" [|0|]] [3] in
+  let shared=Layer_walk.Plan_shared (1,seq [charge s;charge s]) in
+  let t=path lp (seq [shared;shared;shared]) in
+  check (Printf.sprintf "a shared plan's third entry, at the second's relative frontier, is a memo hit: 18 (got %d, %d hits)"
+    t lp.shared_hits) (t=18 && lp.shared_hits=1);
 
   (* Certificates: checked, content-addressed, stored compactly. *)
   let v=[|0;1;127;128;-5;1 lsl 40;max_int/2|] in
@@ -292,6 +319,24 @@ let () =
   List.iter (fun (k,v) -> Hashtbl.replace bad.certificates k v) forged;
   refuses "a premature consumer is refused" (fun () -> path bad plan);
   Sys.remove file;
+  (* Checked beside the generation: the same path, and every certificate the
+     checker took is one the generator stored. *)
+  let build () =
+    let lp=Longest_path.create `Generate in
+    let u=unit lp [ev ~writes:[|1|] "m" [|0|];ev ~reads:[|1|] "guard" [|1|]] [4;1] in
+    let v=unit lp [ev "g" [|0|];ev "h" [|1|]] [3;2] in
+    let shared=Layer_walk.Plan_shared (7,seq [charge u;charge v]) in
+    lp,seq [charge u;Layer_walk.Plan_repeat (Z.of_int 1000,charge v);shared;shared] in
+  let plain,plan=build () in
+  let expected=path plain plan in
+  let lp,plan=build () in
+  lp.beside<-true;
+  let t=path lp plan in
+  check (Printf.sprintf "checked beside the generation: %d as generated alone (%d)" t expected)
+    (t=expected && match lp.beside_check with
+      | Some (c,Ok (t',_)) -> t'=t && c.checked > 0 &&
+          Hashtbl.fold (fun k v ok -> ok && Hashtbl.find_opt lp.certificates k = Some v) c.certificates true
+      | _ -> false);
 
   (* Unresolved inputs never become free work. *)
   let file=Prog.parse_file "map id()(i) = i\n\nprogram p[q: 2]:\n  g(0) @ id()\n" in
@@ -350,6 +395,25 @@ let () =
   check (Printf.sprintf "free table indices: the census counts every trip (got %s)" (Z.to_string (m1 true)))
     (Z.equal (m1 true) (Z.of_int 1000));
   check "free table indices: the census equals the keyed census" (Z.equal (m1 true) (m1 false));
+  (* A walked call placed by a shift moves every unit inside it, a nested
+     placement added to its caller's (the textbook program's `@ shift(m)`). *)
+  let file=Qppm_parse.parse_file (String.concat "\n" [
+    "gadget u(k):";
+    "  measure Z q[k] -> m[0]";
+    "gadget w(k):";
+    "  u(k) @ id()";
+    "  measure Z q[k+1] -> m[1]";
+    "  u(k) @ shift(2)";
+    "program[q: 20, c: 2]:";
+    "  w(1) @ shift(5)";
+    ""]) in
+  let shifts=ref [] in
+  ignore (Qppm_plan.plan ~decompose:["w"] ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] ~timed:[] file
+    ~register:(fun key (c:Qppm_plan.unit_call) -> shifts:=(key,c.shift) :: !shifts;
+      [{Layer_walk.tag=Unit_keys.id_tag;count=Gexpr.Lit 1}]));
+  check "a shifted walked call moves its units"
+    (List.sort compare !shifts=List.sort compare
+      [Qppm_plan.Unit_gadget "u",5;Qppm_plan.Unit_gadget "u",7;Qppm_plan.Unit_segment 1,5]);
 
   (* Written specifications: absent fields, units, limits. *)
   ignore (Runtime_spec.parse_services "services s\ntick 1 ns\nservice a 3 ns\n");
@@ -379,7 +443,16 @@ let () =
     && (Runtime_spec.parse_spec spec).walk=[]);
   refuses "an unknown walk option" (fun () -> Runtime_spec.parse_spec (spec ^ "walk fast\n"));
   check "two walk options are read" ((Runtime_spec.parse_spec (spec ^ "walk marks\nwalk wide-parities\n")).walk=["marks";"wide-parities"]);
+  check "loop-runs is a walk option" ((Runtime_spec.parse_spec (spec ^ "walk loop-runs\n")).walk=["loop-runs"]);
+  check "shared-calls is a walk option" ((Runtime_spec.parse_spec (spec ^ "walk shared-calls\n")).walk=["shared-calls"]);
   refuses "a walk option twice" (fun () -> Runtime_spec.parse_spec (spec ^ "walk marks\nwalk marks\n"));
+  check "decompose and split are read"
+    (let s=Runtime_spec.parse_spec (spec ^ "decompose g\ndecompose h\nsplit g 2\n") in
+     s.decompose=["g";"h"] && s.split=["g",2] && (Runtime_spec.parse_spec spec).split=[]);
+  refuses "a gadget decomposed twice" (fun () -> Runtime_spec.parse_spec (spec ^ "decompose g\ndecompose g\n"));
+  refuses "a split without a depth" (fun () -> Runtime_spec.parse_spec (spec ^ "split g\n"));
+  refuses "a split of depth 0" (fun () -> Runtime_spec.parse_spec (spec ^ "split g 0\n"));
+  refuses "a gadget split twice" (fun () -> Runtime_spec.parse_spec (spec ^ "split g 1\nsplit g 2\n"));
 
 
   (* A small QEC program: a timed Toffoli gadget called in a loop by an
@@ -414,7 +487,7 @@ let () =
     body=seq ([call ~relocation:(List.map (fun _ -> Gexpr.Lit 0) bases) "outer" [Gexpr.Lit n_calls]]
       @ surgery "M2" [data (Gexpr.Lit 0) Z;data (Gexpr.Lit 5) Z] (b 4 6))} in
   let registered=Hashtbl.create 8 in
-  let register key slots _ =
+  let register key slots _ _ =
     let id=match Hashtbl.find_opt registered (key,slots) with
       | Some id -> id | None -> let id=Hashtbl.length registered+1 in Hashtbl.add registered (key,slots) id; id in
     [{Layer_walk.tag=Unit_keys.id_tag;count=Gexpr.Lit id};
@@ -426,12 +499,30 @@ let () =
   let keys=Hashtbl.fold (fun (k,_) _ acc -> k::acc) registered [] in
   check "QEC plan: one unit per data block" (List.length (List.filter ((=) (Qec_plan.Unit_gadget "tof")) keys)=3);
   check "QEC plan: loose program statements are a segment"
-    (List.exists (function Qec_plan.Unit_segment _ -> true | _ -> false) keys)
+    (List.exists (function Qec_plan.Unit_segment _ -> true | _ -> false) keys);
+  (* A gadget addressing its blocks from its data base is keyed by that base:
+     called at data base 5 it names the program's block 5, the block a program
+     statement names as LogicData[5]. *)
+  let rv=Gexpr.Add (Gexpr.Var "rv_database",q) in
+  let based={(file 1) with
+    gadgets=[gadget "far" ["q"] (seq (surgery "M3" [data rv Z;data (Gexpr.Add (rv,Gexpr.Lit 1)) Z] (b 0 2)))];
+    body=seq ([call ~relocation:(Gexpr.Lit 5 :: List.map (fun _ -> Gexpr.Lit 0) (List.tl bases)) "far" [Gexpr.Lit 0]]
+      @ surgery "M4" [data (Gexpr.Lit 5) Z;data (Gexpr.Lit 7) Z] (b 4 6))} in
+  Hashtbl.reset registered;
+  ignore (Qec_plan.plan ~point:["N",3] ~arrays:(fun _ _ -> None) ~unknown_tables:[] ~timed:["far"] based ~register);
+  check "QEC plan: a unit is keyed by its data base"
+    (Hashtbl.fold (fun (k,slots) _ acc -> acc || (k=Qec_plan.Unit_gadget "far"
+      && List.mem (Source_events.Known (Source_events.const 5)) slots)) registered false)
   end;
   (* An index into an unavailable table is never evaluated, so it keys nothing. *)
   let e=Gexpr.Add (Gexpr.Var "q",Gexpr.Mod (Gexpr.Arr ("T",Gexpr.Add (Gexpr.Var "i",Gexpr.Var "t")),Gexpr.Lit 2)) in
   check "unavailable table index" (List.sort compare (Unit_keys.key_vars ["T"] e)=["q"]);
   check "available table index" (List.sort compare (Unit_keys.key_vars [] e)=["i";"q";"t"]);
+  (* A variable in the bound of a known table's maximum is never bound to the
+     relocation base; an unknown table's read is withheld unevaluated. *)
+  let e=Gexpr.Add (Gexpr.Var "r",Gexpr.TableMax ("S",Gexpr.Add (Gexpr.Var "n",Gexpr.Lit 2))) in
+  check "known table bound" (Qec_plan.table_vars [] e=["n"]);
+  check "unknown table bound" (Qec_plan.table_vars ["S"] e=[]);
 
   (* A paper's success model: its own formula, rounded as it prints it. *)
   let md=Runtime_spec.parse_success
@@ -447,5 +538,18 @@ let () =
   refuses "a second reported success" (fun () ->
     Runtime_spec.parse_success "success t\nreported 1/2 source s text x\nreported 1/3 source s text x\n");
 
+  (* The lagging-wire rule's floor without a sort equals its definition by sorting. *)
+  Random.init 20261021;
+  let agree=ref true in
+  for trial=1 to 20000 do
+    let n=1+Random.int (if trial mod 10 = 0 then 3000 else 40) in
+    let spread=1+Random.full_int (match trial mod 4 with 0 -> 10 | 1 -> 1000 | 2 -> 1_000_000 | _ -> 1 lsl 40) in
+    let refs=Array.init n (fun _ ->
+      if Random.int 5 = 0 then 0 else Random.full_int spread) in
+    let a=match trial mod 5 with 0 -> 0 | 1 -> 1 | _ -> Random.full_int (1+spread/(1+Random.int 50)) in
+    let lo=Array.fold_left min max_int refs and hi=Array.fold_left max min_int refs in
+    if Longest_path.gap_floor refs ~lo ~hi a <> Longest_path.gap_floor_sorted refs a then agree:=false
+  done;
+  check "the linear lagging-wire floor equals the sorted one on 20,000 random frontiers" !agree;
   if !failures > 0 then (Printf.printf "%d runtime case(s) failed\n" !failures; exit 1)
   else print_endline "runtime cases: all passed"

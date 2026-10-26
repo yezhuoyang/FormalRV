@@ -53,3 +53,18 @@
  (deps ../resource_vm.exe)
  (action
   (run %{exe:wires_differ.exe} %{exe:../resource_vm.exe})))
+
+; progress_lines VM LISTING...: the progress line (FORMALRV_VM_PROGRESS_EVERY) moves no verdict and is
+; well formed.  Its own test: the built VM on fixture listings with calls.
+(executable
+ (name progress_lines)
+ (modules progress_lines)
+ (libraries str))
+
+(rule
+ (alias runtest)
+ (deps
+  ../resource_vm.exe
+  (glob_files fixtures/*))
+ (action
+  (run %{exe:progress_lines.exe} %{exe:../resource_vm.exe} fixtures/route_outside_gadget.c.sysprog fixtures/call_record_frames_apart.c.sysprog fixtures/loop_power_selector_formal.c.sysprog)))

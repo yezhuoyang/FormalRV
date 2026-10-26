@@ -33,7 +33,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.Audit.Vanilla.Semantic.Composition.Proof
+import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 
 namespace FormalRV.QParamSpec.CorpusArithCuccaro
 

@@ -1,0 +1,6 @@
+gadget accYSwapG[LogicData: 5147, c: 5189184, ancilla: 5196444](aBase, yBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d13_w16_ws[16] Cold, Surface[83361548 + (P/16 - 1)*83361548 + 95175457] LogicalAncilla, Surface[5131] Hot2):
+  requires 0 < 3 ∧ 0 < 3 ∧ 3033 ≤ rv_database + aBase ∧ 3033 ≤ rv_database + yBase ∧ (∀ t1 < 22 . rv_database + (aBase + 3*t1) + 1 ≤ 8164) ∧ (∀ t1 < 22 . rv_database + (t1*3 + yBase) + 1 ≤ 8164) ∧ (∀ t1 < 22 . rv_database + (yBase + 3*t1) + 1 ≤ 8164) ∧ (∀ t1 < 22 . rv_database + (t1*3 + aBase) + 1 ≤ 8164)
+  cxCascade(22, 3, aBase, 3, yBase, rv_database, 0, 0, 0, 0, Cold, LogicalAncilla, Hot2)
+  cxCascade(22, 3, yBase, 3, aBase, rv_database, 1732148, 22, 1729728, 2970, Cold, LogicalAncilla, Hot2)
+  cxCascade(22, 3, aBase, 3, yBase, rv_database, 3464296, 44, 3459456, 5940, Cold, LogicalAncilla, Hot2)
+

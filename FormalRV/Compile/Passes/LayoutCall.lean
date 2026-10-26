@@ -675,7 +675,7 @@ theorem stmtOK_c (env : Env) (i : Stmt) : StmtOK M env (Conv.cStmt i) ↔ StmtOK
       have h := Conv.target_c env [f]
       simp only [Conv.cTarget, List.map_cons, List.map_nil] at h
       simp only [Conv.cStmt, StmtOK, h]
-  | request _ | condMerge _ _ _ | mergeBatch _ | release | storeSrc _ _ _ =>
+  | request _ | condMerge _ _ _ | mergeBatch _ | release | storeSrc _ _ _ | transversal _ _ =>
       simp only [Conv.cStmt, StmtOK]
 
 theorem qok_c {qcallOK : Env → String → List IdxExpr → Prop} (hq : QCallRespects qcallOK) :

@@ -1,0 +1,8 @@
+services Zhou2025.prog
+tick 500 ns
+service reaction_limited_toffoli 1000000 ns
+assumption toffoli source Library/2505.15907/src/main.tex:555-559,710 text Every Toffoli (a Cuccaro MAJ or UMA, a lookup or unlookup AND) completes in one 1-ms reaction time, its auto-corrected CCZ state prepared in advance and included.
+assumption lookup source Library/2505.15907/src/main.tex:729 text The paper states 0.17 s per lookup; its 127 Toffolis at the 1-ms reaction time make 0.127 s, and the remaining 43 ms are not derived in the paper (finding Z3). This row charges the reaction time only.
+assumption free_operations source Library/2505.15907/src/main.tex:597,729 text Measurements, record and parity guards, Cliffords, table-controlled writes, CNOT fan-outs and rotations take zero time; dependencies through them are kept. The paper costs the lookup-additions only.
+assumption system_limits source Library/2505.15907/src/main.tex:488-531,688-703 text Factories (up to 192), atom movement and decoding are System assumptions; this layer's value is the longest path.
+assumption unavailable_tables source OURS text Lookup tables and the modulus are not instantiated: table-dependent writes and branches take both alternatives, so the bound holds for every table value.

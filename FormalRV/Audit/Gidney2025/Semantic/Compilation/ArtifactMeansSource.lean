@@ -41,6 +41,19 @@ theorem source_shift_free :
       g25SourceGadgets.all (fun d ↦ rawShiftFree d.body) = true := by
   decide +kernel
 
+/-- ★ What the transport reads of an artifact `A` and its source (gadgets `SG`, program `SP`): the
+artifact is the pass chain's compilation of the source, the library is well formed with no
+captured global, and no source body uses a raw shift. -/
+structure ArtifactPins (SG : GadgetEnv) (SP : Circ) (A : QppmFile) : Prop where
+  gadgets : compileGadgetsW false .autoOpen SG = some A.gadgets
+  prog : (compileKW false .autoOpen SP).map printed = some A.prog
+  ok : gadgetsOKB SG = true
+  shift : rawShiftFree SP = true ∧ SG.all (fun d ↦ rawShiftFree d.body) = true
+
+/-- `Gidney2025.qppm`'s pins -/
+theorem g25_pins : ArtifactPins g25SourceGadgets g25SourceProgram g25Artifact :=
+  ⟨gadgets_are_the_compilation, program_is_the_compilation, source_gadgets_ok, source_shift_free⟩
+
 /-- ★★★★★★ **`Gidney2025.qppm` means its source**, at every parameter point where the source
 is admitted: the footprint is computed at some fuel, and whenever it fits the layout, the
 artifact's channel is an observable capsule of the source's within `2·10⁻⁹` per synthesis

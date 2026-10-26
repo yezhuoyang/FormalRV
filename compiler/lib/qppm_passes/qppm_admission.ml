@@ -100,7 +100,9 @@ let select code analysis =
    | Some (name,distance) ->
        let expected = try Code.resolve ~declared:input.codes_decl name distance
          with Failure why -> refuse "%s" why in
-       if code <> expected then
+       (* declared transversal gates are additions to the code, certified on their own
+          (`Sysc_transversal`), so they take no part in the match *)
+       if { code with Code.tgates = [] } <> { expected with Code.tgates = [] } then
          refuse "supplied code `%s` differs from source-selected `%s`; use its complete declared checks and logical representatives"
            code.Code.name name);
   {analysis;code}

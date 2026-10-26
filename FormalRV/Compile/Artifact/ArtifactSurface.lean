@@ -189,6 +189,7 @@ def statement : Stmt → String
       index r.rrounds ++ " ancilla" ++ band r.ranc ++ " c" ++ band r.rbits ++
       " requires=commuting_factors(P) commuting=" ++ proven r.rcommuting
   | .storeSrc r i sel => "source " ++ r.pretty ++ "[" ++ index i ++ "] <- " ++ selector sel
+  | .transversal g bs => "transversal " ++ g ++ String.join (bs.map fun f ↦ " " ++ f.lfam ++ "[" ++ index f.patch ++ "]")
 
 def program (level : Nat) : Prog → List String
   | .skip => [indent level ++ "skip"]
@@ -212,7 +213,13 @@ def codeLines (c : CodeBlock) : List String :=
     (c.logX.zipIdx.map fun (o, i) ↦ "    logX[" ++ toString i ++ "] " ++ codeOperator o) ++
     (c.logZ.zipIdx.map fun (o, i) ↦ "    logZ[" ++ toString i ++ "] " ++ codeOperator o) ++
     (c.phases.map fun ph ↦ "    phase " ++ ph.name ++ " every " ++ ph.period.pretty ++
-      " checks [" ++ toString ph.lo ++ "," ++ toString ph.hi ++ ")")
+      " checks [" ++ toString ph.lo ++ "," ++ toString ph.hi ++ ")") ++
+    (c.gates.map fun g ↦ "    gate " ++ g.name ++ " layer " ++
+      String.intercalate " " (g.ops.map fun (o, qs) ↦
+        o ++ "[" ++ String.intercalate "," (qs.map toString) ++ "]") ++
+      (match g.relabel with
+       | none => ""
+       | some r => " relabel " ++ String.intercalate "," (r.map toString)))
 def mergedLine (d : String × String × Nat) : String :=
   "  " ++ d.1 ++ " = canonical_product base=" ++ d.2.1 ++ " factors=" ++ toString d.2.2 ++
   " requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1" ++
@@ -235,6 +242,7 @@ def countStatement (tag : String) : Stmt → Nat
   | .ppmRot .. => if tag = "ppmrots" then 1 else 0
   | .measLogical .. => if tag = "log_meas" then 1 else 0
   | .prepState .. => if tag = "preps" then 1 else 0
+  | .transversal .. => if tag = "transversals" then 1 else 0
   | _ => 0
 def count (tag : String) : Prog → Nat
   | .skip => 0
@@ -243,10 +251,14 @@ def count (tag : String) : Prog → Nat
   | .forRange _ _ _ body => (if tag = "loops" then 1 else 0) + count tag body
   | .guard _ body => (if tag = "guards" then 1 else 0) + count tag body
   | .call .. => if tag = "calls" then 1 else 0
+/-- The count line; `transversals` is printed only when nonzero, as `Qec_print.counts_pretty`
+does, so a file without a transversal gate prints as before. -/
 def resourceLine (f : File) : String :=
-  "resource { " ++ comma (["merges", "extracts", "decodes", "allocs", "magic", "frames", "ppmrots",
-    "log_meas", "calls", "loops", "guards", "preps"].map fun tag ↦
-      tag ++ ": " ++ toString (count tag f.body + (f.gadgets.map fun g ↦ count tag g.gbody).sum)) ++ " }"
+  let total (tag : String) := count tag f.body + (f.gadgets.map fun g ↦ count tag g.gbody).sum
+  "resource { " ++ comma ((["merges", "extracts", "decodes", "allocs", "magic", "frames", "ppmrots",
+    "log_meas", "calls", "loops", "guards", "preps"] ++
+      (if total "transversals" > 0 then ["transversals"] else [])).map fun tag ↦
+      tag ++ ": " ++ toString (total tag)) ++ " }"
 def targetLines (f : File) : List String :=
   (if f.params.isEmpty then [] else ["params  " ++ comma f.params]) ++
   (if f.witness.isEmpty then [] else ["witness " ++ namedNats f.witness]) ++ ["codes:"] ++

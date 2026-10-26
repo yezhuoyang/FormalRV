@@ -1,0 +1,3 @@
+spec gApproxModexp:
+  resource { qubits: 3600000 total, runtime: 2763699087921390 ns, service_window: 0 .. 2763699087921390 ns, gates: 242995 total, factories: 12 total, decoders: 1725 total, classical_data_bandwidth: 2496190 bits/us, qubit_routing_bandwidth: 238050 qubits/us, ancilla_bandwidth: 1029940 qubits/us }
+

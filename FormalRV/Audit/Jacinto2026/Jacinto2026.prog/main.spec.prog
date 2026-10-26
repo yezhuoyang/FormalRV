@@ -1,0 +1,39 @@
+spec jacinto2026:
+  requires bits = 2048 ∧ wExp = 5 ∧ wMul = 5 ∧ 0 < cm ∧ cm < bits ∧ jL = bits + cm
+           ∧ W = bits ∧ tSize = 2^(wExp + wMul)
+           ∧ ehM = 1023 ∧ ehL = 1003 ∧ nA = ehL + ehM
+           ∧ numMults = ceilDiv(nA + ehL, wExp) ∧ numWin = numMults
+           ∧ numWinMul = ceilDiv(jL, wMul)
+           ∧ numFullExp + 1 = numMults ∧ numFullMul + 1 = numWinMul
+           ∧ 4^(ehB + 1)*(2*numMults*(numWinMul + 2)) ≤ 2^cm
+           ∧ stepRec = (2^(wExp + wMul) - 2) + (jL - 1) + bits + (2^wExp - 1) + (2^wMul - 2)
+           ∧ initRec = cm*(2*jL)
+           ∧ windowRecords = 2*numWinMul*stepRec
+           ∧ readBase = 2*initRec + numMults*windowRecords
+           ∧ recSlots = readBase + nA + ehL
+           ∧ expWire + wExp ≤ aBase ∧ aBase + jL ≤ bBase ∧ bBase + jL ≤ cBase
+           ∧ tBase = cBase + jL - 1
+           ∧ tBase + bits + recSlots ≤ dim
+           ∧ N%2 = 1 ∧ N < 2^bits
+           ∧ 1 < g ∧ g < N ∧ 0 < gInv ∧ gInv < N ∧ g*gInv%N = 1
+           ∧ 1 ≤ ehL ∧ 2 ≤ ehM ∧ ehD < 2^ehM ∧ 5 ≤ nA ∧ 0 < ehA ∧ 0 < ehR0 ∧ ehR0 ≤ 2^ehM
+           ∧ (∀ t < 2^nA + ehD*(2^ehL - 1) . t = 0 ∨ g^t%N ≠ 1)
+           ∧ 4*N ≤ ehSum(ehD, ehM)*ehSum(ehD, ehM)
+           ∧ ehRootEq(ehFactorHigh(ehSum(ehD, ehM), N), ehSum(ehD, ehM), N)
+           ∧ ehRootEq(ehFactorLow(ehSum(ehD, ehM), N), ehSum(ehD, ehM), N)
+           ∧ 1 < ehFactorLow(ehSum(ehD, ehM), N)
+           ∧ ehFactorLow(ehSum(ehD, ehM), N) < ehFactorHigh(ehSum(ehD, ehM), N)
+           ∧ (∀ a < ehFactorLow(ehSum(ehD, ehM), N) . a < 2 ∨ ehFactorLow(ehSum(ehD, ehM), N)%a ≠ 0)
+           ∧ (∀ a < ehFactorHigh(ehSum(ehD, ehM), N) . a < 2 ∨ ehFactorHigh(ehSum(ehD, ehM), N)%a ≠ 0)
+           ∧ (∀ r < cm . KC[r] = (2^r*N)%2^jL)
+           ∧ (∀ r < cm . KCbar[r] = 2^jL - KC[r])
+           ∧ (∀ m < numMults . ∀ pass < 2 . ∀ k < numWinMul . ∀ a < tSize .
+                T[((2*m + pass)*numWinMul + k)*tSize + a]
+                  = geTableValue(bits, N, g, gInv, wExp, wMul, bits, jL,
+                                 nA, nA + ehL, m, pass, k, a))
+  assumes {{ |0⟩_q[0, dim) }}
+  ensures {{ |0⟩_q[expWire, expWire + wExp) ⊗ |0⟩_q[cBase, tBase + bits) }}
+  outcomes Pr[ ehRecoverable(ehM, ehL, ehD, ehA, ehR0,
+                             c[readBase, readBase + nA),
+                             c[readBase + nA, readBase + nA + ehL)) ]
+           ≥ 1 - ehTail(ehM, ehL, ehA, ehR0) - 1/2^ehB

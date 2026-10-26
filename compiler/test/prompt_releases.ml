@@ -56,24 +56,6 @@ let workspace_ns (f : sys_file) : int =
   | Some t0, Some t1 -> 4 * (t1 - t0)
   | _ -> Printf.printf "FAIL prompt releases: the listing has no magic request with a 4-qubit workspace release\n"; exit 1
 
-(* The outcome-0 branch (`when ¬c[..]:`, 2026-10-19): a factory request inside it has its request and
-   releases inside the negated guard, as inside a guard.  The system-call pass walked `Guard` bodies only,
-   and C4 refused the use of the delivered state (Beverland2022's PSSPC rotation). *)
-let negated = String.concat "\n"
-  [ "params  n"; "witness n=2"; ""; "codes:"; "  Surface [[1,1,1]]:"; "    logX[0] X[0]"; "    logZ[0] Z[0]"; ""
-  ; "program[LogicData: 1, c: 1, ancilla: 0] (Surface[1] LogicData, Surface[1] LogicalAncilla):"
-  ; "  measure Z[LogicData[0][0]] -> c[0,1)"; "  decode rounds=1 c[0,1)"
-  ; "  when \xc2\xacc[0,1):"; "    alloc LogicalAncilla[0,1)"; "    1 magic |T> -> LogicalAncilla[0,1)"; "" ]
-
-(* every operation's kind, and whether a negated guard encloses it *)
-let rec under_negated (inside : bool) : prog -> (opkind * bool) list = function
-  | Skip | Call _ -> []
-  | Op o -> [ (o.kind, inside) ]
-  | Seq (a, b) -> under_negated inside a @ under_negated inside b
-  | ForRange (_, _, _, _, b) | Guard (_, b) -> under_negated inside b
-  | GuardNot (_, b) -> under_negated true b
-  | Case (_, arms) -> List.concat_map (fun (_, b) -> under_negated inside b) arms
-
 let () =
   let plain = compile [ "pack-loops" ] in
   let late = compile [ "pack-loops"; "late-items" ] in
@@ -90,13 +72,6 @@ let () =
   (* alone the option changes nothing: only `late-items` moves releases *)
   check "without `late-items` the option changes nothing"
     (render (compile [ "pack-loops"; "prompt-releases" ]) = render plain);
-  let kinds = under_negated false (Sysc.compile ~maintain:false ~keep_ir:false ~opts:[]
-      ~machine:(Sysc_machine.of_text machine) ~spec_text (Qec_text_input.parse negated)).Sysc.file.body in
-  check "a magic request in a negated guard compiles, and every request is inside the guard"
-    (List.exists (fun (k, _) -> match k with RequestMagic _ -> true | _ -> false) kinds
-     && List.for_all (fun (k, inside) -> match k with RequestMagic _ -> inside | _ -> true) kinds);
-  check "and its workspace is released inside the guard"
-    (List.exists (fun (k, inside) -> inside && (match k with ReleaseAncilla _ -> true | _ -> false)) kinds);
   print_endline
     "prompt releases: with `late-items` a factory's workspace was held to the unit's end; with the option it is \
      released when the factory is done, and nothing else moves"

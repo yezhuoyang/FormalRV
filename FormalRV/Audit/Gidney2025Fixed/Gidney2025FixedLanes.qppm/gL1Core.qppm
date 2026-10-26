@@ -1,0 +1,37 @@
+gadget gL1Core(j, dlogBase, addrBase, ppBase, tOff, cb):
+  powerProduct(w1, addrBase, ppBase) @ id()
+  for 0 <= S < 2^(w1):
+    for 0 <= jOut < D:
+      if (Tanf[S+j·2^(w1)+tOff] >> jOut) % 2 = 1:
+        prepare |Y+> -> anc[3·(D·S)+3·jOut]
+        measure Z q[S+ppBase] X q[dlogBase+3·jOut] Z anc[3·(D·S)+3·jOut] -> m[6·(D·S)+6·jOut]
+        measure X anc[3·(D·S)+3·jOut] -> m[6·(D·S)+6·jOut+1]
+        when m[6·(D·S)+6·jOut]:
+          frame Z q[S+ppBase] X q[dlogBase+3·jOut]
+        when m[6·(D·S)+6·jOut+1]:
+          frame Z q[S+ppBase] X q[dlogBase+3·jOut]
+        prepare |Y+> -> anc[3·(D·S)+3·jOut+1]
+        measure Z q[S+ppBase] Z anc[3·(D·S)+3·jOut+1] -> m[6·(D·S)+6·jOut+2]
+        measure X anc[3·(D·S)+3·jOut+1] -> m[6·(D·S)+6·jOut+3]
+        when m[6·(D·S)+6·jOut+2]:
+          frame Z q[S+ppBase]
+        when m[6·(D·S)+6·jOut+3]:
+          frame Z q[S+ppBase]
+        frame Z q[S+ppBase]
+        prepare |Y+> -> anc[3·(D·S)+3·jOut+2]
+        measure X q[dlogBase+3·jOut] Z anc[3·(D·S)+3·jOut+2] -> m[6·(D·S)+6·jOut+4]
+        measure X anc[3·(D·S)+3·jOut+2] -> m[6·(D·S)+6·jOut+5]
+        when m[6·(D·S)+6·jOut+4]:
+          frame X q[dlogBase+3·jOut]
+        when m[6·(D·S)+6·jOut+5]:
+          frame X q[dlogBase+3·jOut]
+        frame X q[dlogBase+3·jOut]
+  gidneyAddNoCarry(D, cb) @ shift(dlogBase)
+  mxDescending(D, dlogBase, 3, D+cb-1) @ id()
+  for 0 <= b < D:
+    when c[b+(D+cb-1)]:
+      for 0 <= S < 2^(w1):
+        if (Tanf[S+j·2^(w1)+tOff] >> b) % 2 = 1:
+          frame Z q[S+ppBase]
+  powerProductRelease(w1, addrBase, ppBase, 2·D+cb-1) @ id()
+

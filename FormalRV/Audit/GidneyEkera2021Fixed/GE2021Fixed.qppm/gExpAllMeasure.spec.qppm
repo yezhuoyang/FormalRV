@@ -1,0 +1,12 @@
+spec gExpAllMeasure:
+  ∀ z < 2^dim .
+  requires  0 < numMults*wExp
+  ∧  expWire + numMults*wExp ≤ dim
+  ∧  cb + numMults*wExp ≤ dim
+  ∧  (∀ i < numMults*wExp . ∀ j < numMults*wExp . expWire + i ≠ cb + j)
+  ∧  expWire + numMults*wExp ≤ cb
+  assumes   {{ |setReg(z, cb, numMults*wExp, 0)⟩_q[0, dim) }}
+  ensures {{ |setReg(setReg(z, expWire, numMults*wExp, 0), cb, numMults*wExp, getReg(z, expWire, numMults*wExp))⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gExpAllMeasure(wExp, expWire, numMults, cb) + pT * NT_gExpAllMeasure(wExp, expWire, numMults, cb) + pI * N_I)
+  outcomes Pr[ c[cb - (expWire + numMults*wExp), cb + numMults*wExp - (expWire + numMults*wExp)) = getReg(z, expWire, numMults*wExp) ]  ≥  1 - (pL * NL_gExpAllMeasure(wExp, expWire, numMults, cb) + pT * NT_gExpAllMeasure(wExp, expWire, numMults, cb) + pI * N_I) ∧ Pr[ c[cb - (expWire + numMults*wExp), cb + numMults*wExp - (expWire + numMults*wExp)) = getReg(z, expWire, numMults*wExp) ]  ≤  1 + (pL * NL_gExpAllMeasure(wExp, expWire, numMults, cb) + pT * NT_gExpAllMeasure(wExp, expWire, numMults, cb) + pI * N_I)
+  resource   { meas: numMults·wExp, frame: numMults·wExp, magicT: 0, synthEps: 0 }
+

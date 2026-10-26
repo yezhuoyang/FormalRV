@@ -43,7 +43,7 @@ let make_algebraic (c : Pinnacle.code) : Code.block =
     stabs = List.map (Code.uniform Code.PX) hx @ List.map (Code.uniform Code.PZ) hz;
     log_x = List.map (fun row -> Code.uniform Code.PX (A.ones c.n row)) xs;
     log_z = List.map (fun row -> Code.uniform Code.PZ (A.ones c.n row)) zs;
-    phases=[] } in
+    phases=[]; tgates = [] } in
   let report = Code.check_wf block in
   if not report.wf_ok then failwith (String.concat "; " report.wf_notes);
   block
@@ -390,7 +390,7 @@ let make_bridge left right =
   let both xs ys=xs@List.map shift ys in
   let code={Code.name=lc.name^"Bridge"^rc.name;n=lc.n+rc.n;k=lc.k+rc.k;
     d=min lc.d rc.d;stabs=both lc.stabs rc.stabs;
-    log_x=both lc.log_x rc.log_x;log_z=both lc.log_z rc.log_z;phases=[]} in
+    log_x=both lc.log_x rc.log_x;log_z=both lc.log_z rc.log_z;phases=[]; tgates = []} in
   let seed={Code.negative=left.seed.negative<>right.seed.negative;
     sites=left.seed.sites@(shift right.seed).sites} in
   let vertices,base_edges=seed_graph code seed in

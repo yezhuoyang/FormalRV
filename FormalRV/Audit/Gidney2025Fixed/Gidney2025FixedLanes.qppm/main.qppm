@@ -1,0 +1,29 @@
+program[q: top, c: recTop+top]:
+  for 0 <= b < m:
+    prepare |Y+> -> anc[3·b]
+    measure Z q[b+expBase] Z anc[3·b] -> m[6·b]
+    measure X anc[3·b] -> m[6·b+1]
+    when m[6·b]:
+      frame Z q[b+expBase]
+    when m[6·b+1]:
+      frame Z q[b+expBase]
+    prepare |Y+> -> anc[3·b+1]
+    measure X q[b+expBase] Z anc[3·b+1] -> m[6·b+2]
+    measure X anc[3·b+1] -> m[6·b+3]
+    when m[6·b+2]:
+      frame X q[b+expBase]
+    when m[6·b+3]:
+      frame X q[b+expBase]
+    prepare |Y+> -> anc[3·b+2]
+    measure Z q[b+expBase] Z anc[3·b+2] -> m[6·b+4]
+    measure X anc[3·b+2] -> m[6·b+5]
+    when m[6·b+4]:
+      frame Z q[b+expBase]
+    when m[6·b+5]:
+      frame Z q[b+expBase]
+  gApproxModexpL(top) @ id()
+  mzDescending(f+1, accBase+1, 3, D+3·P+(P·W1)·(2·D+(2^(w1)-w1)-2)+13·(((P·W3b)·ell)·(W3a-2))+10·((P·W3b)·(W3a-2))+4·(((P·W3b)·(W3a-2))·(2^(w3)-(w3+1)))+4·(((P·W3b)·(W3a-2))·(2^(2·w3)-(2·w3+1)))+((P·W3b)·(W3a-2))·(2^(2·w3)-2·w3)+(P·W4)·(5·f+2·(2^(w4)-w4)+2^(w4-w4/2)+2^(w4/2)-w4)+3·(P·ell)+(P·ell)·(W3a-2)+2·((P·(D-cl))·(D+cl-2))+P·(W3a-2)+2·(P·(2^(w3)-(w3+1)))+P·(2^(2·w3)-(2·w3+1))+W1·(2·D+(2^(w1)-w1)-2)+W1·(2^(w1-w1/2)+2^(w1/2)-(w1+2))+top) @ id()
+  gGradientPrep(gradBits, gradBase) @ id()
+  gQftMeasure(expBase, mx, gradBase, gradBits, D+3·P+(P·W1)·(2·D+(2^(w1)-w1)-2)+13·(((P·W3b)·ell)·(W3a-2))+10·((P·W3b)·(W3a-2))+4·(((P·W3b)·(W3a-2))·(2^(w3)-(w3+1)))+4·(((P·W3b)·(W3a-2))·(2^(2·w3)-(2·w3+1)))+((P·W3b)·(W3a-2))·(2^(2·w3)-2·w3)+(P·W4)·(5·f+2·(2^(w4)-w4)+2^(w4-w4/2)+2^(w4/2)-w4)+3·(P·ell)+(P·ell)·(W3a-2)+2·((P·(D-cl))·(D+cl-2))+P·(W3a-2)+2·(P·(2^(w3)-(w3+1)))+P·(2^(2·w3)-(2·w3+1))+W1·(2·D+(2^(w1)-w1)-2)+W1·(2^(w1-w1/2)+2^(w1/2)-(w1+2))+f+top+1) @ id()
+  gQftMeasure(expBase+mx, my, gradBase, gradBits, D+3·P+(P·W1)·(2·D+(2^(w1)-w1)-2)+13·(((P·W3b)·ell)·(W3a-2))+10·((P·W3b)·(W3a-2))+4·(((P·W3b)·(W3a-2))·(2^(w3)-(w3+1)))+4·(((P·W3b)·(W3a-2))·(2^(2·w3)-(2·w3+1)))+((P·W3b)·(W3a-2))·(2^(2·w3)-2·w3)+(P·W4)·(5·f+2·(2^(w4)-w4)+2^(w4-w4/2)+2^(w4/2)-w4)+3·(P·ell)+(P·ell)·(W3a-2)+2·((P·(D-cl))·(D+cl-2))+P·(W3a-2)+2·(P·(2^(w3)-(w3+1)))+P·(2^(2·w3)-(2·w3+1))+W1·(2·D+(2^(w1)-w1)-2)+W1·(2^(w1-w1/2)+2^(w1/2)-(w1+2))+f+mx+top+(gradBits-1)·(mx-1)+1) @ id()
+

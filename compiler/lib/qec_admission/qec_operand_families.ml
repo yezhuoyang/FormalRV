@@ -11,6 +11,7 @@ let factors = function
   | Split(Some s) -> s.yields
   | MeasLogical(f,_) | PrepState(_,PLogical f) -> [f]
   | PpmRot r -> r.raxis
+  | Transversal x -> x.tblocks
   | Surgery x -> List.concat (surgery_products ~products:x.products ~pfam:x.pfam)
   | SplitSurgery (ts, f, _, _) -> List.concat (surgery_products ~products:ts ~pfam:f)
   | ExtractSurgery _ -> []

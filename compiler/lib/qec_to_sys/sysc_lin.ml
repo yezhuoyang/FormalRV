@@ -386,67 +386,24 @@ let relevant (fs : form list) (f : form) : form list =
     (List.filter touches fs);
   List.filter touches fs
 
-(* Necessary for two facts: a certificate f - l1 g1 - l2 g2 >= 0 (l1, l2 > 0) cancels an atom f
-   holds negatively only with a fact that holds it negatively.  So an atom of f below zero that no
-   fact holds below zero ends the search before it starts; it would try every candidate and fail.
-   P6 asks `exact`'s question for each truncated subtraction under facts, mostly a presence
-   `1 - x` with x an atom no fact names: Pinnacle's pnReverseStep asked 22.3 million of them in
-   two hours, at 43 facts each. *)
-let can_cancel (fs : form list) ((t, _) : form) : bool =
-  List.for_all (fun (v, k) -> k >= 0 ||
-    List.exists (fun ((gt, _) : form) -> List.exists (fun (u, gk) -> gk < 0 && u = v) gt) fs) t
-
-(* a fact helps only where it can raise what is negative: an atom with a negative
-   coefficient in both, or a negative constant in both *)
-let tf_helps ((t, c) : form) ((gt, gc) : form) =
-  (c < 0 && gc < 0) || List.exists (fun (v, k) -> k < 0 &&
-    (match List.assoc_opt v gt with Some gk -> gk < 0 | None -> false)) t
-(* scales that cancel an atom exactly, or 1 *)
-let tf_scales ((t, _) : form) (g : form) =
-  List.sort_uniq compare (1 :: List.filter_map (fun (v, k) ->
-    match List.assoc_opt v (fst g) with
-    | Some gk when gk <> 0 && k <> 0 && (k > 0) = (gk > 0) && k mod gk = 0 -> Some (k / gk)
-    | _ -> None) t)
-(* the candidates of one step from f over the facts gs, in order, each built when it is reached *)
-let tf_step (gs : form list) (f : form) : form Seq.t =
-  Seq.concat_map (fun g ->
-    if tf_helps f g then Seq.map (fun l -> fsub f (fscale l g)) (List.to_seq (tf_scales f g)) else Seq.empty)
-    (List.to_seq gs)
-
 let two_facts (fs : form list) (f : form) : bool =
-  fs <> [] && can_cancel fs f &&
-  let once = Seq.memoize (tf_step fs f) in
-  Seq.exists nonneg once || Seq.exists (fun f' -> Seq.exists nonneg (tf_step fs f')) once
-
-(* The two-facts certificates over `added @ old` (= all) that use a fact of `added`: the first fact
-   added (one step, or a second over all), or the first old and the second added.  With those over
-   `old` alone they are every certificate over all. *)
-let two_facts_new (added : form list) (old : form list) (all : form list) (f : form) : bool =
-  added <> [] &&
-  ((let first = Seq.memoize (tf_step added f) in
-    Seq.exists nonneg first || Seq.exists (fun f' -> Seq.exists nonneg (tf_step all f')) first)
-   || Seq.exists (fun f' -> Seq.exists nonneg (tf_step added f')) (tf_step old f))
-
-(* A fact context's parent and the facts it added (`context_gen`): its facts in force are those
-   added before the parent's.  Two facts at a context is then the parent's answer (kept per
-   context and form) or a certificate with an added fact, O(added x all) instead of O(all^2): the
-   arms, loop bodies and instance scopes under one context share its answers.  Every answer is the
-   one two facts over the whole list gives. *)
-let gen_parent : (int, int * form list) Hashtbl.t = Hashtbl.create 1024
-let tf_memo : (int * int * form, bool) Hashtbl.t = Hashtbl.create 4096
-let rec two_facts_at (gen : int) (fs : form list) (f : form) : bool =
-  let key = (Hashtbl.hash_param 64 256 (gen, f), gen, f) in
-  match Hashtbl.find_opt tf_memo key with
-  | Some x -> x
-  | None ->
-      let x = match Hashtbl.find_opt gen_parent gen with
-        | None -> two_facts fs f
-        | Some (p, added) ->
-            let rec drop n l = if n = 0 then l else match l with _ :: r -> drop (n - 1) r | [] -> [] in
-            let old = drop (List.length added) fs in
-            fs <> [] && can_cancel fs f && (two_facts_at p old f || two_facts_new added old fs f) in
-      if Hashtbl.length tf_memo > 1_000_000 then Hashtbl.reset tf_memo;
-      Hashtbl.replace tf_memo key x; x
+  fs <> [] &&
+  (* a fact helps only where it can raise what is negative: an atom with a negative
+     coefficient in both, or a negative constant in both *)
+  let helps ((t, c) : form) ((gt, gc) : form) =
+    (c < 0 && gc < 0) || List.exists (fun (v, k) -> k < 0 &&
+      (match List.assoc_opt v gt with Some gk -> gk < 0 | None -> false)) t in
+  (* scales that cancel an atom exactly, or 1 *)
+  let scales ((t, _) : form) (g : form) =
+    List.sort_uniq compare (1 :: List.filter_map (fun (v, k) ->
+      match List.assoc_opt v (fst g) with
+      | Some gk when gk <> 0 && k <> 0 && (k > 0) = (gk > 0) && k mod gk = 0 -> Some (k / gk)
+      | _ -> None) t) in
+  (* the same candidates in the same order, each built when it is reached *)
+  let step f = Seq.concat_map (fun g ->
+      if helps f g then Seq.map (fun l -> fsub f (fscale l g)) (List.to_seq (scales f g)) else Seq.empty) (List.to_seq fs) in
+  let once = Seq.memoize (step f) in
+  Seq.exists nonneg once || Seq.exists (fun f' -> Seq.exists nonneg (step f')) once
 
 (* ---- a fact times an atom (off unless a caller asks, `with_fact_atoms`) ----
    Atoms denote naturals, so a nonnegative fact g times an atom x is nonnegative:
@@ -516,15 +473,12 @@ let by_constant ((t, c) as f : form) (decide : unit -> bool) : bool =
           | Some c1 when c1 >= c -> ()
           | _ -> a.no <- Some c));
       x
-let provable_ge_uncached ?(extra = []) (f : form) : bool =
+let provable_ge ?(extra = []) (f : form) : bool =
+  nonneg f ||
   let fs = extra @ !facts_ge in
-  (if extra = [] then two_facts_at !facts_gen fs f else two_facts fs f) ||
+  two_facts fs f ||
   (not !in_lemmas && reads_quotient f &&
-   (* a certificate cancels each atom f holds negatively with a fact or lemma holding it negatively
-      (`can_cancel`): without one the search would fail, and is not run.  Pinnacle's entry contract
-      reads its blocks as `(base + q)/14`: 512,575 searches in 10 minutes of P6, 347 s *)
-   (let decide () = let ls = !lemmas_ref f in
-      ls <> [] && (let gs = relevant (ls @ fs) f in can_cancel gs f && farkas gs f) in
+   (let decide () = let ls = !lemmas_ref f in ls <> [] && farkas (relevant (ls @ fs) f) f in
     if extra <> [] then decide () else
     let key = (!facts_gen, (List.sort compare (fst f), snd f)) in
     match Hashtbl.find_opt farkas_memo key with
@@ -535,94 +489,28 @@ let provable_ge_uncached ?(extra = []) (f : form) : bool =
         Hashtbl.replace farkas_memo key x; x))
   || (!fact_atoms && not !in_lemmas && product_rule fs f)
 
-(* Answers per fact context (`facts_gen`) and form.  Two facts try every fact, then every fact
-   again from each candidate: quadratic in the facts in force, which grow with nesting.  The same
-   question comes back within one context (each `exact` of a fresh fold asks again at every
-   truncated subtraction): Pinnacle's pnReverseStep asked 585,522 in its first half hour of P6,
-   535 s.  Not kept under the product rules (products register monus atoms as they are met), within
-   `lemmas` (asked without them), or with extra facts. *)
-let ge_memo : (int * int * form, bool) Hashtbl.t = Hashtbl.create 4096
-let provable_ge ?(extra = []) (f : form) : bool =
-  nonneg f ||
-  if extra <> [] || !in_lemmas || !fact_atoms then provable_ge_uncached ~extra f
-  else begin
-    let key = (Hashtbl.hash_param 64 256 (!facts_gen, f), !facts_gen, f) in
-    match Hashtbl.find_opt ge_memo key with
-    | Some x -> x
-    | None ->
-        let x = provable_ge_uncached f in
-        if Hashtbl.length ge_memo > 1_000_000 then Hashtbl.reset ge_memo;
-        Hashtbl.replace ge_memo key x; x
-  end
-
-(* A fact context's generation.  What a memo keyed by `facts_gen` holds (a split, an exact form, a
-   separation, a certificate) is what the facts in force prove: the unit's quantified clauses enter only as
-   facts (`instances`, added by `with_facts`), and the quotient lemmas are identities.  So a context keeps
-   its generation: on exit the enclosing context takes its own back (its facts are the same lists), and a
-   context entered again from the same one with the same added facts finds the generation it had, as the
-   empty context of every callee read (`without_facts`) does.  A fresh generation at every entry and exit
-   had P6 split every address of a unit again after each arm (Pinnacle's pnForwardStep: 779 of its 800 s).
-   The key is the enclosing generation and the added facts, a few forms, not the whole context: hashing
-   every context's facts at every entry and exit doubled K5 on Pinnacle (6,013 s against 3,046 s).  Under
-   the product rules (`with_fact_atoms`) every entry and exit is fresh, since products register monus atoms
-   as they are met.  SYSC_REUSE_GENS=0: every entry and exit fresh. *)
-let reuse_gens = Sys.getenv_opt "SYSC_REUSE_GENS" <> Some "0"
-let gen_count = ref 0
-let fresh_gen () = incr gen_count; !gen_count
-let context_gens : (int * int * form list * form list, int) Hashtbl.t = Hashtbl.create 64
-(* the generation of the context `ge`, `ne` make on top of the one `parent` names (-1: no facts) *)
-let context_gen (parent : int) (ge : form list) (ne : form list) : int =
-  if not reuse_gens || !fact_atoms then fresh_gen () else begin
-    let k = (Hashtbl.hash_param 64 256 (parent, ge, ne), parent, ge, ne) in
-    match Hashtbl.find_opt context_gens k with
-    | Some g -> g
-    | None ->
-        let g = fresh_gen () in
-        if Hashtbl.length context_gens > 100_000 then Hashtbl.reset context_gens;
-        Hashtbl.replace context_gens k g;
-        if parent >= 0 then Hashtbl.replace gen_parent g (parent, ge);
-        g
-  end
-(* on exit: the enclosing context's own generation, `saved` *)
-let restore_gen (saved : int) =
-  facts_gen := (if not reuse_gens || !fact_atoms then fresh_gen () else saved)
-
-(* `k` with the fact-times-atom rule on.  The fact generation is fresh on entry and moves again on
-   exit, so no memo keyed by it (splits, separations, exact forms) carries an answer across the switch. *)
+(* `k` with the fact-times-atom rule on.  The fact generation moves on entry and on exit, so no
+   memo keyed by it (splits, separations, exact forms) carries an answer across the switch. *)
 let with_fact_atoms (k : unit -> 'a) : 'a =
-  let saved = !fact_atoms and g0 = !facts_gen in
-  fact_atoms := true; facts_gen := fresh_gen ();
-  Fun.protect ~finally:(fun () -> fact_atoms := saved; restore_gen g0) k
-
-(* A fact already in force is not added again: a copy proves nothing more (two facts and the
-   Farkas certificates read the facts as a set) and every two-facts question pays for it twice.
-   P6 adds the frame facts and the unit's quantified instances at every nested scope
-   (`with_more_facts`), each time for every binder in scope, so without this the facts in force
-   grew with the nesting: Pinnacle's pnReverseStep, 74 quantified clauses, spent its P6 in two
-   facts over those copies. *)
-let fresh_facts (fs : form list) (inforce : form list) : form list =
-  let rec go seen = function
-    | [] -> []
-    | f :: r -> if List.mem f seen || List.mem f inforce then go seen r else f :: go (f :: seen) r in
-  go [] fs
+  let saved = !fact_atoms in
+  fact_atoms := true; incr facts_gen;
+  Fun.protect ~finally:(fun () -> fact_atoms := saved; incr facts_gen) k
 
 let with_facts ?(ge = []) ?(ne = []) (k : unit -> 'a) : 'a =
-  let ge = fresh_facts ge !facts_ge and ne = fresh_facts ne !facts_ne in
   if ge = [] && ne = [] then k () else begin
-    let sg = !facts_ge and sn = !facts_ne and g0 = !facts_gen in
-    let g = context_gen g0 ge ne in
-    facts_ge := ge @ sg; facts_ne := ne @ sn; facts_gen := g;
-    Fun.protect ~finally:(fun () -> facts_ge := sg; facts_ne := sn; restore_gen g0) k
+    let sg = !facts_ge and sn = !facts_ne in
+    facts_ge := ge @ sg; facts_ne := ne @ sn; incr facts_gen;
+    Fun.protect ~finally:(fun () -> facts_ge := sg; facts_ne := sn; incr facts_gen) k
   end
 
 (* `k` with no fact in force.  A callee's text is read without its caller's facts: the two units may
    use one name for different variables (a loop index `rv_s18`, a formal `k`).  The fact generation
-   is the empty context's on entry and the caller's again on exit, as in `with_facts`. *)
+   moves on entry and on exit, as in `with_facts`. *)
 let without_facts (k : unit -> 'a) : 'a =
   if !facts_ge = [] && !facts_ne = [] then k () else begin
-    let sg = !facts_ge and sn = !facts_ne and g0 = !facts_gen in
-    facts_ge := []; facts_ne := []; facts_gen := context_gen (-1) [] [];
-    Fun.protect ~finally:(fun () -> facts_ge := sg; facts_ne := sn; restore_gen g0) k
+    let sg = !facts_ge and sn = !facts_ne in
+    facts_ge := []; facts_ne := []; incr facts_gen;
+    Fun.protect ~finally:(fun () -> facts_ge := sg; facts_ne := sn; incr facts_gen) k
   end
 
 let has_facts () = !facts_ge <> [] || !facts_ne <> []
@@ -727,24 +615,19 @@ let known_atom (a : Requires.atom) : bool =
 
 (* The instances of the quantified and conditional clauses at the given terms (the loop
    indices in scope): every assignment of terms to a clause's variables whose bounds hold
-   (term < bound) and whose premise is known gives its conclusion as facts.  `seen` skips an
-   assignment (the clause's position, its terms) instantiated already, and `note` is told of each one
-   instantiated here (`reuse-instances`, Sysc_schedule.with_more_facts). *)
-let instances ?(seen = fun _ -> false) ?(note = fun _ -> ()) (terms : idx list) : form list * form list =
+   (term < bound) and whose premise is known gives its conclusion as facts. *)
+let instances (terms : idx list) : form list * form list =
   let out_ge = ref [] and out_ne = ref [] in
-  List.iteri (fun ci (c : Requires.clause) ->
+  List.iter (fun (c : Requires.clause) ->
     let rec assign env = function
       | [] ->
-          let key = (ci, List.rev_map snd env) in
-          if not (seen key) then begin
           let s e = fold (subst_idx env e) in
           let at (a : Requires.atom) = { a with Requires.lhs = s a.Requires.lhs; rhs = s a.Requires.rhs } in
           if List.for_all (fun a -> known_atom (at a)) c.Requires.premise then
             (match c.Requires.disj with
              | [ a ] -> let g, n = fact_of_atom (at a) in
-                 out_ge := g @ !out_ge; out_ne := n @ !out_ne; note key
+                 out_ge := g @ !out_ge; out_ne := n @ !out_ne
              | _ -> ())
-          end
       | (v, bound) :: rest ->
           List.iter (fun t ->
             let b = fold (subst_idx env bound) in
@@ -866,6 +749,14 @@ let fact_uses = ref 0
    derived without facts must not stand in where the facts can make a subtraction exact. *)
 let fact_memo : (int * ((string * int) list * int)) Phys.t = Phys.create 4096
 
+(* `exact-quotients` (off unless named; set by Sysc.compile_shared, read here and by Sysc_prove):
+   a quotient by a literal g of a form whose terms all have coefficients that are multiples of g
+   is that form's quotient, (g*Q + r)/g = Q + r/g for every integer Q and natural r, since g*Q is
+   a multiple of g; n % g = n - g*(n/g); a factor of constant form scales the other; and a truncated subtraction of
+   two constants is their difference or 0.  It evaluates what a stride placement map produces,
+   `(3*k + 1)/3 = k` and `(3*k + 1)%3 = 1`; without it such a quotient is an atom. *)
+let exact_quotients = ref false
+
 let rec exact (e : idx) : ((string * int) list * int) =
   match e with
   | Lit n -> [], n
@@ -899,6 +790,12 @@ and exact_uncached (e : idx) : ((string * int) list * int) =
   | Var v -> [ (v, 1) ], 0
   | Add (a, b) -> let ta, ca = exact a and tb, cb = exact b in merge ta tb, ca + cb
   | Mul (Lit k, a) | Mul (a, Lit k) -> let t, c = exact a in List.map (fun (v, x) -> (v, k * x)) t, k * c
+  (* with `exact-quotients`: a factor whose form is a constant k scales the other, as a literal
+     does (the selectors `1 - i%3` of a stride map are constants once the remainder is) *)
+  | Mul (a, b) when !exact_quotients && (fst (exact a) = [] || fst (exact b) = []) ->
+      let ta, ca = exact a and tb, cb = exact b in
+      let scale k t = List.filter (fun (_, x) -> x <> 0) (List.map (fun (v, x) -> (v, k * x)) t) in
+      (if ta = [] then scale ca tb else scale cb ta), ca * cb
   | Mul (a, b) ->
       (* a single atom times a linear form distributes (x (y + k) = x y + k x, exact on the
          naturals), the product of two atoms being one atom named by its sorted factors: then
@@ -919,6 +816,9 @@ and exact_uncached (e : idx) : ((string * int) list * int) =
            merge (merge pairs (List.map (fun (x, kx) -> (x, kx * cb)) ta))
              (List.map (fun (y, ky) -> (y, ky * ca)) tb), ca * cb
        | _ -> [ (atom_name e, 1) ], 0)
+  (* with `exact-quotients`: a truncated subtraction of two constant forms is a constant *)
+  | Sub (a, b) when !exact_quotients && fst (exact a) = [] && fst (exact b) = [] ->
+      [], max 0 (snd (exact a) - snd (exact b))
   | Sub (a, b) ->
       let ta, ca = exact a and tb, cb = exact b in
       let d = merge ta (List.map (fun (v, x) -> (v, - x)) tb) in
@@ -929,6 +829,14 @@ and exact_uncached (e : idx) : ((string * int) list * int) =
         if !fact_atoms && not (Hashtbl.mem monus_atoms k) then Hashtbl.replace monus_atoms k (a, b);
         [ (k, 1) ], 0
       end
+  | Div (a, Lit g) when !exact_quotients && g >= 1
+                         && (let ta, ca = exact a in ca >= 0 && List.for_all (fun (_, x) -> x mod g = 0) ta) ->
+      let ta, ca = exact a in
+      List.map (fun (v, x) -> (v, x / g)) ta, ca / g
+  | Mod (a, Lit g) when !exact_quotients && g >= 1
+                         && (let ta, ca = exact a in ca >= 0 && List.for_all (fun (_, x) -> x mod g = 0) ta) ->
+      let _, ca = exact a in
+      [], ca mod g
   | Div (a, b) ->
       let q = atom_name e in
       if not (Hashtbl.mem div_atoms q) then Hashtbl.replace div_atoms q (a, b);
@@ -1090,8 +998,6 @@ let pkey (p : poly) : string =
    denote equal naturals; `atom_expr` keeps one expression per key, from which
    `normalize` rebuilds.  Shared nodes are analysed once (physical identity). *)
 let atom_expr : (string, idx) Hashtbl.t = Hashtbl.create 1024
-(* a truncated subtraction's atom key -> the normal forms of its two sides *)
-let monus_parts : (string, poly * poly) Hashtbl.t = Hashtbl.create 1024
 let poly_memo : poly Phys.t = Phys.create 4096
 
 let atom (k : string) (e : idx) : poly =
@@ -1099,21 +1005,12 @@ let atom (k : string) (e : idx) : poly =
   patom k
 
 (* A node whose normal form would exceed `poly_cap` monomials stays an opaque atom,
-   keyed by its structure: the analysis loses merging there, never soundness.  Equal
-   nodes share one key, by identity first and then by exact structural equality: a
-   substitution rebuilds a node, and two keys of one record cell (C2's expected last
-   check pair and the rounds' writes, Beverland2022's large symbolic bands) must agree. *)
+   keyed by its identity: the analysis loses merging there, never soundness. *)
 let poly_cap = 256
 let node_ids : int Phys.t = Phys.create 1024
-let opaque_ids : (idx, int) Hashtbl.t = Hashtbl.create 1024
 let opaque (e : idx) : poly =
   let id = match Phys.find_opt node_ids e with
-    | Some i -> i
-    | None ->
-        let i = match Hashtbl.find_opt opaque_ids e with
-          | Some i -> i
-          | None -> let i = Hashtbl.length opaque_ids in Hashtbl.replace opaque_ids e i; i in
-        Phys.replace node_ids e i; i in
+    | Some i -> i | None -> let i = Phys.length node_ids in Phys.replace node_ids e i; i in
   atom ("#" ^ string_of_int id) e
 
 let rec poly (e : idx) : poly =
@@ -1138,75 +1035,19 @@ and poly_uncached (e : idx) : poly =
   | Mul (a, b) ->
       let pa = poly a and pb = poly b in
       if Mono.cardinal pa * Mono.cardinal pb > poly_cap then opaque e else pmul pa pb
-  | Sub (a, b) -> monus e (poly a) (poly b)
+  | Sub (a, b) ->
+      let pa = poly a and pb = poly b in
+      let d = padd pa (pscale (-1) pb) in
+      if Mono.for_all (fun _ c -> c >= 0) d then d
+      else atom ("(" ^ pkey pa ^ " -. " ^ pkey pb ^ ")") e
   | Pow (a, Lit k) when k >= 0 && k <= 8 ->
       let pa = poly a in let r = ref (pconst 1) in for _ = 1 to k do r := pmul !r pa done; !r
-  | Pow (a, b) ->
-      let pa = poly a and pb = poly b in
-      let small_pow n c =
-        let rec go acc c = if c = 0 then Some acc else if acc > max_int / n then None else go (acc * n) (c - 1) in
-        go 1 c in
-      let terms = Mono.bindings pb in
-      (match Mono.bindings pa with
-       | [ ([], n) ]
-         when n >= 2 && terms <> [] && List.length terms <= 4
-              && List.for_all (fun (m, c) -> c >= 1 && (if m = [] then c <= 30 else c <= 8)) terms
-              && not (match terms with [ (_ :: _, 1) ] -> true | _ -> false) ->
-          (* a literal base to a sum: n^(c0 + sum ci mi) = n^c0 * prod (n^mi)^ci on the naturals,
-             each n^mi the atom `n ^ mi` reads as.  `(2^w3)*(2^w3)` and `2^(2*w3)` are one natural
-             with one key (the allocated program and P6 spell a Pinnacle |Y+> address these two
-             ways); a single power `n^m` keeps its atom *)
-          let mono_expr m = List.fold_left (fun acc k ->
-              Mul (acc, match Hashtbl.find_opt atom_expr k with Some x -> x | None -> Var k)) (Lit 1) m in
-          (try
-             List.fold_left (fun acc (m, c) ->
-               if m = [] then (match small_pow n c with Some v -> pmul acc (pconst v) | None -> raise Exit)
-               else begin
-                 let base = atom ("(" ^ string_of_int n ^ " ^ " ^ pkey (Mono.singleton m 1) ^ ")")
-                     (Pow (a, mono_expr m)) in
-                 let r = ref acc in for _ = 1 to c do r := pmul !r base done; !r
-               end) (pconst 1) terms
-           with Exit -> atom ("(" ^ pkey pa ^ " ^ " ^ pkey pb ^ ")") e)
-       | _ -> atom ("(" ^ pkey pa ^ " ^ " ^ pkey pb ^ ")") e)
+  | Pow (a, b) -> atom ("(" ^ pkey (poly a) ^ " ^ " ^ pkey (poly b) ^ ")") e
   | Div (a, b) -> atom ("(" ^ pkey (poly a) ^ " / " ^ pkey (poly b) ^ ")") e
   | Mod (a, b) -> atom ("(" ^ pkey (poly a) ^ " % " ^ pkey (poly b) ^ ")") e
   | Arr (t, a) -> atom (t ^ "[" ^ pkey (poly a) ^ "]") e
   | TableMax (t, a) -> atom ("tablemax(" ^ t ^ "," ^ pkey (poly a) ^ ")") e
   | e -> atom ("{" ^ pp e ^ "}") e
-
-(* a - b truncated, as the normal form of `e` (pa, pb: the normal forms of a and b) *)
-and monus (e : idx) (pa : poly) (pb : poly) : poly =
-  (* (x - y) - b truncated is x - (y + b) truncated at every valuation (both 0 when x < y): a
-     minuend that is one truncated subtraction takes b into its subtrahend.  The allocated
-     program keeps Pinnacle's `(D - (1 + q)) - 1` where P6 prints `D - (2 + q)` *)
-  let pa, pb = match Mono.bindings pa with
-    | [ ([ k ], 1) ] -> (match Hashtbl.find_opt monus_parts k with
-        | Some (x, y) -> (x, padd y pb) | None -> (pa, pb))
-    | _ -> (pa, pb) in
-  let d = padd pa (pscale (-1) pb) in
-  if Mono.for_all (fun _ c -> c >= 0) d then d
-  else begin
-    (* the part both sides hold cancels: every normal form has nonnegative coefficients, so
-       with m their termwise minimum, a = a' + m and b = b' + m with a', b', m naturals, and
-       (a' + m) - b' - m truncated is a' - b' truncated.  `2*w3 - (1 + w3)` and `w3 - 1`
-       are one natural with one key (P6 and the allocated program spell Pinnacle's
-       `2*w3 - 2*w3/2 - 1` these two ways); with nothing left of a, the value is 0 *)
-    let m = Mono.merge (fun _ x y -> match x, y with
-        | Some x, Some y when x > 0 && y > 0 -> Some (min x y) | _ -> None) pa pb in
-    let pa' = padd pa (pscale (-1) m) and pb' = padd pb (pscale (-1) m) in
-    if Mono.is_empty pa' then Mono.empty
-    else match Mono.bindings pa' with
-      | [ ([ k ], 1) ] when not (Mono.is_empty m) && Hashtbl.mem monus_parts k ->
-          (* what is left of a is one truncated subtraction: it takes b' as above.  P6 prints
-             Pinnacle's `((D - 1 - q) + 1) - 2`, the allocated program `D - 1 - q - 1`: the common
-             1 cancels and leaves `(D - (1 + q)) - 1`, which is `D - (2 + q)`.  Each step reads
-             the parts of an atom built before it, so this ends *)
-          monus e pa' pb'
-      | _ ->
-          let k = "(" ^ pkey pa' ^ " -. " ^ pkey pb' ^ ")" in
-          if not (Hashtbl.mem monus_parts k) then Hashtbl.replace monus_parts k (pa', pb');
-          atom k e
-  end
 
 let canon_key (e : idx) : string = pkey (poly e)
 
@@ -1284,6 +1125,7 @@ let simplify (e : idx) : idx =
    from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
+  exact_quotients := false;
   Hashtbl.reset sig_terms_memo;
   frame_atoms := [];
   Hashtbl.reset frame_apart_memo;
@@ -1306,7 +1148,6 @@ let reset () =
   fact_atoms := false;
   Hashtbl.reset monus_atoms;
   Hashtbl.reset farkas_memo;
-  Hashtbl.reset ge_memo;
   Hashtbl.reset along_memo;
   quantified := [];
   Hashtbl.reset separated_memo;
@@ -1315,12 +1156,7 @@ let reset () =
   fact_uses := 0;
   Phys.reset fact_memo;
   Hashtbl.reset split_memo;
-  Hashtbl.reset context_gens;
-  Hashtbl.reset gen_parent;
-  Hashtbl.reset tf_memo;
   Hashtbl.reset atom_expr;
-  Hashtbl.reset monus_parts;
   Phys.reset poly_memo;
   Phys.reset node_ids;
-  Hashtbl.reset opaque_ids;
   Phys.reset simp_memo

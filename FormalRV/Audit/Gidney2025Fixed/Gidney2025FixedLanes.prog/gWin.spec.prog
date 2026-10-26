@@ -1,0 +1,11 @@
+spec gWin:
+  requires       W1*(2^w1 - w1 + 2*D - 2) ≤ cStride
+  outcomes       none
+  resource       { toffoli:  K*toffL1(W1, w1, D),
+                   t:        7*(K*toffL1(W1, w1, D)),
+                   rot:      0,
+                   meas:     K*measL1(W1, w1, D),
+                   clifford: Σ j < W1 . (2*min(w1, m - j*w1) + 2*K*min(w1, m - j*w1)
+                               + (Σ k < K . (cliffLk(w1, D, tBase + k*tStride + j*2^w1) + cliffAdd(D) + 2*D
+                                              + cxTable(w1, D, tBase + k*tStride + j*2^w1)))) }
+

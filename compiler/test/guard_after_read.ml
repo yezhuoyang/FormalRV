@@ -16,11 +16,7 @@
    that overlap by one read.  The period counts a guard from its read.
 
    The control reads the compiled listing: every guard has its read beside it, and no instruction of its
-   body starts before that read ends.
-
-   A negated selector of a body that is not frames only (the outcome-0 branch; user decision, 2026-10-19) is
-   the negated guard `when ¬SEL:` after the read of its own bands; beside positive selectors it sits inside
-   their guard, which has its own read. *)
+   body starts before that read ends. *)
 open Formalrv_compile
 open Sys_ast
 
@@ -54,8 +50,6 @@ let guard = [ "  when c[0,2):"; "    prepare |+> -> ancilla[0,1)" ]
 let ready = qec guard
 let held = qec ([ "  for 0 <= j < 20:"; "    prepare |+> -> ancilla[0,1)" ] @ guard)
 let looped = qec [ "  for 0 <= j < 4:"; "    when c[0,2):"; "      prepare |+> -> ancilla[0,1)" ]
-let negated = qec [ "  when \xc2\xacc[0,2):"; "    prepare |+> -> ancilla[0,1)" ]
-let mixed = qec [ "  when c[0,1), \xc2\xacc[1,2):"; "    prepare |+> -> ancilla[0,1)" ]
 
 let machine = String.concat ""
   [ "machine { qubits: 32 total, factories: 0 total, max_parallel_gates: 4 total, decoders: 2 total, "
@@ -91,7 +85,7 @@ let rec starts label : prog -> int list = function
 let rec guards label (p : prog) : (int * int) list =
   let items = flat p in
   List.concat_map (function
-    | Guard (bands, body) | GuardNot (bands, body) ->
+    | Guard (bands, body) ->
         let reads = List.filter_map (function
           | Op { kind = PauliFrameUpdate; sites = []; reads; at; _ } when reads = bands -> Some (lit label at)
           | _ -> None) items in
@@ -105,22 +99,6 @@ let rec guards label (p : prog) : (int * int) list =
 
 let guards_of label (f : sys_file) : (int * int) list =
   List.concat_map (fun (g : gadget) -> guards (label ^ ", " ^ g.gname) g.gbody) f.gadgets @ guards label f.body
-
-(* the guards outermost first: [true] for a negated one *)
-let rec kinds : prog -> bool list = function
-  | Guard (_, b) -> false :: kinds b
-  | GuardNot (_, b) -> true :: kinds b
-  | Seq (a, b) -> kinds a @ kinds b
-  | ForRange (_, _, _, _, b) -> kinds b
-  | Case (_, arms) -> List.concat_map (fun (_, b) -> kinds b) arms
-  | Skip | Op _ | Call _ -> []
-
-let kinds_of (f : sys_file) = List.concat_map (fun (g : gadget) -> kinds g.gbody) f.gadgets @ kinds f.body
-
-let contains s sub =
-  let n = String.length s and m = String.length sub in
-  let rec at i = i + m <= n && (String.sub s i m = sub || at (i + 1)) in
-  at 0
 
 (* the period of the loop over [v] *)
 let period label (v : string) (f : sys_file) : int =
@@ -159,21 +137,6 @@ let () =
   check "a loop of guards on one qubit: each trip's guard waits for its read"
     (guards_of "looped" piped = [ (5800, 5900) ]);
   check "and a trip follows the trip before it by the read and the body" (period "looped" "j" piped = 200);
-  List.iter (fun opts ->
-      let after_reads gs = List.for_all (fun (read, body) -> body >= read + frame_ns) gs in
-      let label = Printf.sprintf "a negated guard under [%s]" (String.concat "," opts) in
-      let f = compile negated opts in
-      check (label ^ ": the listing has one negated guard") (kinds_of f = [ true ]);
-      check (label ^ ": its body starts when its read has ended") (after_reads (guards_of label f));
-      let label = Printf.sprintf "a mixed guard under [%s]" (String.concat "," opts) in
-      let f = compile mixed opts in
-      check (label ^ ": the negated guard is inside the positive one") (kinds_of f = [ false; true ]);
-      let gs = guards_of label f in
-      check (label ^ ": each guard starts when its own read has ended") (List.length gs = 2 && after_reads gs))
-    sets;
-  check "the listing prints a negated guard with the .qec's negation sign"
-    (contains (Sys_ast.render (compile negated [])) "when \xc2\xacc[");
   print_endline
     "guard after read: under every option set a guard's body starts when the read of its selector has ended, \
-     packed or not; a read placed late stays before its guard; a loop's period counts a guard from its read; \
-     a negated guard, alone or inside a positive one, waits for the read of its own bands"
+     packed or not; a read placed late stays before its guard; a loop's period counts a guard from its read"

@@ -17,6 +17,7 @@ status are stated there.
 - [EkeraCombinatorics.lean](EkeraCombinatorics.lean)
 - [EkeraEndToEnd.lean](EkeraEndToEnd.lean)
 - [NonzeroSuccess.lean](NonzeroSuccess.lean)
+- [Normalization.lean](Normalization.lean): the distribution sums to one (`sum_ehProb_eq_one`); the recoverable pairs have mass at least `1 − ehTail` (`recoverable_mass_ge`)
 - [TailBound.lean](TailBound.lean)
 - [Lattice2D.lean](Lattice2D.lean)
 - [Recover.lean](Recover.lean)

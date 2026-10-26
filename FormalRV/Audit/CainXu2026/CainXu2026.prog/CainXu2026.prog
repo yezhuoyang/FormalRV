@@ -80,7 +80,7 @@ define regWidth(bits, gSep, pieceLen) = pieceCount(bits, gSep)*(2*pieceLen + 1)
 
 define zoneStride(wExp, wMul) = 2*(wExp + wMul) + 2^halfLo(wExp + wMul) + 2^halfHi(wExp + wMul)
 
-define zoneBase(addrZone, wExp, wMul, k) = addrZone + k*zoneStride(wExp, wMul)
+define zoneBase(addrZone, wExp, wMul, k) = addrZone
 
 define posWire(posBase, posStride, segLen, segStride, i) = posBase + segStride*(i//segLen) + posStride*(i%segLen)
 

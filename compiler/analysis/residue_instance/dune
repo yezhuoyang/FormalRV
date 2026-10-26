@@ -1,0 +1,24 @@
+(library
+ (name residue_instance)
+ (wrapped false)
+ (modules residue_instance)
+ (libraries zarith))
+
+(executable
+ (name gen_residue_instance)
+ (modules gen_residue_instance)
+ (libraries residue_instance zarith))
+
+(test
+ (name residue_instance_cases)
+ (modules residue_instance_cases)
+ (deps
+  (file ../../../FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs)
+  (file ../../../FormalRV/Audit/Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.inputs)
+  (file ../../../FormalRV/Audit/Gidney2025Fixed/Resource/Inputs/Gidney2025FixedLanes.inputs))
+ (libraries residue_instance zarith))
+
+(executable
+ (name emit_residue_lean)
+ (modules emit_residue_lean)
+ (libraries residue_instance zarith))

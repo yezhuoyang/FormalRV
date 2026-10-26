@@ -102,12 +102,9 @@ theorem keyL_W6 (u : String → Nat) (f : Nat → Bool) :
 theorem W6_length (u : String → Nat) : (W6 u).length = u "mx" + u "my" := by
   simp [W6, QftMeasureFramed.Wr_length]
 
-section dist
-variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
-  (hTab : T.At c)
+section distOf
+variable (T : Tables) (u : String → Nat)
   (N : TopNum u) (CA CM CP C1 C2 : BaseCom (u "dim"))
-  (hra : SProp'.holds gDefs (aFuel F (uA u)) (cA c u) arow.requires)
-  (hrowA : SourceRow arow gDefs (aFuel F (uA u)) (cA c u) (u "dim") CA)
   (FM : Nat) (cM : Ctx) (hvM : HoareMzFramedRow.Values cM (vM u))
   (hblockM : Block mzRow gDefs FM cM (u "dim") CM)
   (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") (u "gradBase") (u "gradBits") cP)
@@ -116,14 +113,15 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrow1 : SourceRow mrow gDefs (F1 + 2) c1 (u "dim") C1)
   (F2 : Nat) (c2 : Ctx) (hc2 : HoareQftMeasureValues.RowCtx (v2 u) c2)
   (hrow2 : SourceRow mrow gDefs (F2 + 2) c2 (u "dim") C2)
-include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
+  (I2 : StartInv T u CA)
+include N hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2 I2
 
 /-- ★ the trace of the output's branch `M` is the weight `topDist T u M` -/
-theorem branch_trace (M : Nat) (hM : M < 2 ^ (u "mx" + u "my")) :
+theorem branch_trace_of (M : Nat) (hM : M < 2 ^ (u "mx" + u "my")) :
     Matrix.trace (keyBranch (u "dim") (W6 u) M (ρ6 u CA CM CP C1 C2)) =
       Matrix.trace (superOf (u "dim") (S2 u) (amp6 T u M) (lab6 T u M)) := by
-  have I := chain_inv F c T u hu hTab N CA CM CP C1 C2 hra hrowA FM cM hvM hblockM FP cP hvP hblockP
-    F1 c1 hc1 hrow1 F2 c2 hc2 hrow2
+  have I := chain_inv_of T u N CA CM CP C1 C2 FM cM hvM hblockM FP cP hvP hblockP
+    F1 c1 hc1 hrow1 F2 c2 hc2 hrow2 I2
   have hed := N.expDlog; have hda := N.dlogAcc; have har := N.accRes
   have hrt := res_top u N; have hrecs := N.recs; have hrtop := N.recTop; have hrd := N.recDim
   have hcb := cb_eq u N; have hg2 := N.g2; have hgb := N.gb; have hgD := N.gD; have htd := N.topDim
@@ -165,6 +163,31 @@ theorem branch_trace (M : Nat) (hM : M < 2 ^ (u "mx" + u "my")) :
     gU_keyBranch' _ _ _ _ hW6] at ht
   rw [← ht, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU', Matrix.one_mul]
   rfl
+
+end distOf
+
+section dist
+variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
+  (hTab : T.At c)
+  (N : TopNum u) (CA CM CP C1 C2 : BaseCom (u "dim"))
+  (hra : SProp'.holds gDefs (aFuel F (uA u)) (cA c u) arow.requires)
+  (hrowA : SourceRow arow gDefs (aFuel F (uA u)) (cA c u) (u "dim") CA)
+  (FM : Nat) (cM : Ctx) (hvM : HoareMzFramedRow.Values cM (vM u))
+  (hblockM : Block mzRow gDefs FM cM (u "dim") CM)
+  (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") (u "gradBase") (u "gradBits") cP)
+  (hblockP : Block GradientPrepFramed.row gDefs FP cP (u "dim") CP)
+  (F1 : Nat) (c1 : Ctx) (hc1 : HoareQftMeasureValues.RowCtx (v1 u) c1)
+  (hrow1 : SourceRow mrow gDefs (F1 + 2) c1 (u "dim") C1)
+  (F2 : Nat) (c2 : Ctx) (hc2 : HoareQftMeasureValues.RowCtx (v2 u) c2)
+  (hrow2 : SourceRow mrow gDefs (F2 + 2) c2 (u "dim") C2)
+include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
+
+/-- ★ the trace of the output's branch `M` is the weight `topDist T u M` -/
+theorem branch_trace (M : Nat) (hM : M < 2 ^ (u "mx" + u "my")) :
+    Matrix.trace (keyBranch (u "dim") (W6 u) M (ρ6 u CA CM CP C1 C2)) =
+      Matrix.trace (superOf (u "dim") (S2 u) (amp6 T u M) (lab6 T u M)) :=
+  branch_trace_of T u N CA CM CP C1 C2 FM cM hvM hblockM FP cP hvP hblockP F1 c1 hc1 hrow1 F2 c2 hc2
+    hrow2 (start_inv F c T u hu hTab N CA hra hrowA) M hM
 
 end dist
 

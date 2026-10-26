@@ -1,0 +1,35 @@
+gadget jcUnlookup[q: dim, c: cb + bits + 2^hq - 2 + 2^wExp - 1](hq, sB, tOff, cb):
+  jcMeasureX(bits, tBase, cb) @ id()
+  jcUnaryInit(wExp, expWire, cBase) @ id()
+  for hq - 1 > k ≥ 0:
+    CCX((1 - (k + 2)//hq)*(cBase + 2^wExp + k + 1) + ((k + 2)//hq)*(sB + hq - 1), sB + k,
+        cBase + 2^wExp + k)
+  for 0 ≤ t < 2^hq:
+    for 0 ≤ j < 2^wExp:
+      when ⊕ i < bits . (c[cb + i] ∧ (T[tOff + j + 2^wExp*(2^hq - 1 - t)] >> i) % 2 = 1):
+        CZ((1 - 1//hq)*(cBase + 2^wExp) + (1//hq)*(sB + hq - 1), cBase + j)
+    for 0 ≤ k < hq - 1:
+      if (t + 1) % 2^(k + 1) = 0:
+        CX((1 - (k + 2)//hq)*(cBase + 2^wExp + k + 1) + ((k + 2)//hq)*(sB + hq - 1),
+           cBase + 2^wExp + k)
+        H(cBase + 2^wExp + k)
+        measure cBase + 2^wExp + k ↦ c[cb + bits + (2^hq - 2^(hq - k)) + (t + 1)//2^(k + 1) - 1]
+        when c[cb + bits + (2^hq - 2^(hq - k)) + (t + 1)//2^(k + 1) - 1]:
+          H(sB + k)
+          CX((1 - (k + 2)//hq)*(cBase + 2^wExp + k + 1) + ((k + 2)//hq)*(sB + hq - 1), sB + k)
+          H(sB + k)
+          X(cBase + 2^wExp + k)
+    if (t + 1) % 2^(hq - 1) = 0:
+      X(sB + hq - 1)
+    for 0 ≤ k < hq - 1:
+      if (t + 1) % 2^k = 0:
+        if (t + 1) % 2^(k + 1) ≠ 0:
+          CX((1 - (k + 2)//hq)*(cBase + 2^wExp + k + 1) + ((k + 2)//hq)*(sB + hq - 1),
+             cBase + 2^wExp + k)
+    if (t + 1) % 2^hq ≠ 0:
+      for hq - 1 > k ≥ 0:
+        if (t + 1) % 2^(k + 1) = 0:
+          CCX((1 - (k + 2)//hq)*(cBase + 2^wExp + k + 1) + ((k + 2)//hq)*(sB + hq - 1), sB + k,
+              cBase + 2^wExp + k)
+  jcUnaryDeinit(wExp, expWire, cBase, cb + bits + 2^hq - 2) @ id()
+

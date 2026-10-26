@@ -42,4 +42,19 @@ def modularTableClauseNE : SProp' :=
     (.allLt "k" (.var "numWinMul") (.allLt "a" (.var "tSize")
       (.cmp .eq (.idx "T" entryExpr) (.app "geTableValue" tableArgsNE)))))
 
+/-- GE2021's table arguments, the piece separation and the piece length named `gS` and `LS`
+(GE2021 and Zhou2025: `gSep` and `pieceLen`; Jacinto2026, at one piece: `bits` and `jL`). -/
+def tableArgsAt (gS LS : String) : List SExpr :=
+  [.var "bits", .var "N", .var "g", .var "gInv", .var "wExp", .var "wMul", .var gS, .var LS,
+    .var "nA", .add (.var "nA") (.var "ehL"), .var "m", .var "pass", .var "k", .var "a"]
+
+/-- GE2021's table clause at the named widths. -/
+def modularTableClauseAt (gS LS : String) : SProp' :=
+  .allLt "m" (.var "numMults") (.allLt "pass" (.lit 2)
+    (.allLt "k" (.var "numWinMul") (.allLt "a" (.var "tSize")
+      (.cmp .eq (.idx "T" entryExpr) (.app "geTableValue" (tableArgsAt gS LS))))))
+
+theorem modularTableClauseNE_eq :
+    modularTableClauseNE = modularTableClauseAt "gSep" "pieceLen" := rfl
+
 end FormalRV.Audit.GidneyEkera2021.HoareTableRequires

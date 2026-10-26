@@ -17,8 +17,7 @@
 
 (* module-level state a pass keeps, and why *)
 let kept : (string * (string * string) list) list =
-  [ ("sysc.ml", [ ("point", "the caller sets it before a compile")
-                ; ("checkpoint_inputs", "the caller sets it before a compile") ])
+  [ ("sysc.ml", [ ("point", "the caller sets it before a compile") ])
   ; ("sysc_expand.ml",
      [ ("explicit_maintenance", "the caller sets it before a compile")
      ; ("round_room", "a hook the driver assigns every pass") ])
@@ -26,13 +25,13 @@ let kept : (string * (string * string) list) list =
      [ ("split_ref", "a hook wired at start-up")
      ; ("lemmas_ref", "a hook wired at start-up")
      ; ("monus_forms", "a hook wired at start-up")
-     ; ("facts_gen", "stamps memo entries: a generation names one fact context")
-     ; ("gen_count", "the last generation given out: one given out after a reset is new")
+     ; ("facts_gen", "stamps memo entries: it must never repeat")
      ; ("cert_seen", "the certificate export writes each certificate once per process") ])
   ; ("sysc_prove.ml",
      [ ("aux_ge", "a hook wired at start-up")
      ; ("sum_bodies_equal", "a hook wired at start-up") ])
-  ; ("sysc_machine.ml", [ ("factory_holds", "an option flag the driver assigns every pass") ]) ]
+  ; ("sysc_machine.ml", [ ("factory_holds", "an option flag the driver assigns every pass") ])
+  ; ("sysc_schedule.ml", [ ("peak_box", "a hook wired at start-up") ]) ]
 
 let state = Str.regexp
   "\\(^let\\|\\band\\)[ \t]+\\([a-zA-Z_0-9']+\\)\\([ \t]*:[^=]*\\)?[ \t]*=[ \t]*\

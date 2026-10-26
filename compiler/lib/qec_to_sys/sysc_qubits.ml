@@ -91,7 +91,7 @@ let rec weight (c : ctx) (p : S.prog) : int =
     | [] -> ()
     | (S.Skip | S.Op _) :: rest -> incr total; go rest
     | S.Seq (a, b) :: rest -> go (a :: b :: rest)
-    | (S.Guard (_, b) | S.GuardNot (_, b) | S.ForRange (_, _, _, _, b)) :: rest -> incr total; go (b :: rest)
+    | (S.Guard (_, b) | S.ForRange (_, _, _, _, b)) :: rest -> incr total; go (b :: rest)
     | S.Case (_, arms) :: rest -> incr total; go (List.map snd arms @ rest)
     | S.Call (name, _, _) :: rest ->
         (total := !total + 1 + match Hashtbl.find_opt c.weights name, Hashtbl.find_opt c.gadgets name with
@@ -223,7 +223,7 @@ let unread (c : ctx) ~(terms : bool) ?(also : idx list = []) (names : string lis
         List.iter site o.S.sites; List.iter site o.S.consumes; List.iter site o.S.work;
         List.iter band o.S.writes; List.iter band o.S.reads;
         go rest
-    | (S.Guard (bands, body) | S.GuardNot (bands, body)) :: rest ->
+    | S.Guard (bands, body) :: rest ->
         List.iter (fun (b : S.rec_band) -> note b.S.rbase; note b.S.rlen) bands;
         go (body :: rest)
     | S.ForRange (v, lo, hi, per, body) :: rest ->
@@ -332,7 +332,7 @@ let rec events (c : ctx) (calls : (string * B.itv list, unit) Hashtbl.t) (sc : s
          | S.RequestMagic _ -> emit (lower sc o.S.at) (site_count sc o.S.work)
          | _ -> ());
         go rest
-    | (S.Guard (_, body) | S.GuardNot (_, body)) :: rest ->
+    | S.Guard (_, body) :: rest ->
         next ();
         let mine = !here in
         let inner = events c calls sc body in
@@ -697,7 +697,7 @@ let root_peaks (c : ctx) ~(services : int) ~(callee : string -> (int array * int
     | [] -> ()
     | (_, S.Skip) :: rest -> go rest
     | (g, S.Seq (a, b)) :: rest -> go ((g, a) :: (g, b) :: rest)
-    | (g, (S.Guard (bands, body) | S.GuardNot (bands, body))) :: rest -> go ((g @ bands, body) :: rest)
+    | (g, S.Guard (bands, body)) :: rest -> go ((g @ bands, body) :: rest)
     | (_, S.Call (name, _, at)) :: rest ->
         (match callee name with
          | None -> raise (Unknown ("the contract of " ^ name))

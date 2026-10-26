@@ -13,7 +13,7 @@ let check name condition =
 let code : Code.block =
   { name="RecordProbe"; n=1; k=1; d=1; stabs=[]
   ; log_x=[Code.uniform Code.PX ([0])]
-  ; log_z=[Code.uniform Code.PZ ([0])]; phases = [] }
+  ; log_z=[Code.uniform Code.PZ ([0])]; phases = []; tgates = [] }
 
 let factor : Qec_ast.lfactor =
   { lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0; lsel = None }

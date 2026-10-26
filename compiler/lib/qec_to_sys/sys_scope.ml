@@ -56,7 +56,7 @@ let mentions_name name body =
     | Seq(a,b) :: rest -> walk (a :: b :: rest)
     | ForRange(v,lo,hi,period,body) :: rest ->
         v=name || List.exists index [lo;hi;period] || walk(body :: rest)
-    | (Guard(bands,body) | GuardNot(bands,body)) :: rest -> List.exists band bands || walk(body :: rest)
+    | Guard(bands,body) :: rest -> List.exists band bands || walk(body :: rest)
     | Case(sel,arms) :: rest -> index sel || walk(List.map snd arms @ rest)
     | Call(_,args,at) :: rest -> List.exists index (at :: args) || walk rest
     | Op op :: rest ->
@@ -108,7 +108,7 @@ let validate (file : sys_file) =
         expr (where ^ "/loop step") (Names.add binder scope) period;
         if Names.mem binder scope then reject where "loop binder `%s` shadows an active parameter" binder;
         program (where ^ "/" ^ binder) (Names.add binder scope) body
-    | Guard (reads,body) | GuardNot (reads,body) ->
+    | Guard (reads,body) ->
         List.iter (band where scope) reads; program (where ^ "/guard") scope body
     | Case (sel,arms) ->
         expr where scope sel;

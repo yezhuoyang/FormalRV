@@ -96,10 +96,12 @@ theorem pass_coset {P G cm N s j t n : Nat} {T : Nat → Nat} (hP : 0 < P) (hN :
       omega,
     Nat.mod_eq_of_lt hlt]
 
-/-- ★ a coset encoding with a positive index decodes exactly: `N` exceeds every runway weight -/
-theorem dec_coset {P G cm N s j t : Nat} (hP : 0 < P) (hG : 0 < G)
-    (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ N) (hcap : N ≤ 2 ^ (P * G))
-    (hs : s < N) (hj1 : 1 ≤ j) (hj : j < 2 ^ cm) :
+/-- ★ a coset encoding whose index is at least `J0` decodes exactly when `J0` copies of `N`
+exceed every runway weight. `J0 = 1` is the case where `N` alone does (`dec_coset`); a runway
+whose top piece holds fewer than `cm + 1` bits of `N` needs a larger floor. -/
+theorem dec_cosetJ {P G cm N s j t J0 : Nat} (hP : 0 < P) (hG : 0 < G)
+    (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ J0 * N) (hcap : N ≤ 2 ^ (P * G))
+    (hs : s < N) (hj1 : J0 ≤ j) (hj : j < 2 ^ cm) :
     decN P G (G + cm) (rwEncN G cm P (s + j * N) t) = s + j * N := by
   have hM : s + j * N < 2 ^ (P * G + cm) := by
     have h1 : (j + 1) * N ≤ 2 ^ cm * N := Nat.mul_le_mul_right _ (by omega)
@@ -111,17 +113,32 @@ theorem dec_coset {P G cm N s j t : Nat} (hP : 0 < P) (hG : 0 < G)
   rcases hwrap with h | h
   · subst h; simp [rwDsumN]
   · have hb := rwDsum_bound (cm := cm) (t := t) hG (P - 1)
-    have : N ≤ j * N := Nat.le_mul_of_pos_left N hj1
+    have : J0 * N ≤ j * N := Nat.mul_le_mul_right N hj1
     omega
+
+/-- ★ a coset encoding with a positive index decodes exactly: `N` exceeds every runway weight -/
+theorem dec_coset {P G cm N s j t : Nat} (hP : 0 < P) (hG : 0 < G)
+    (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ N) (hcap : N ≤ 2 ^ (P * G))
+    (hs : s < N) (hj1 : 1 ≤ j) (hj : j < 2 ^ cm) :
+    decN P G (G + cm) (rwEncN G cm P (s + j * N) t) = s + j * N :=
+  dec_cosetJ hP hG (by rwa [Nat.one_mul]) hcap hs hj1 hj
 
 /-! ### One multiplication -/
 
 /-- a register's full index `a < 2^(P*cm)`: coset index `a mod 2^cm`, runway digits above -/
 def cosetEnc (G cm P N r a : Nat) : Nat := rwEncN G cm P (r + a % 2 ^ cm * N) (a >>> cm)
 
+/-- at one piece a register's index is its coset value, reduced modulo `2^(G + cm)` -/
+theorem cosetEnc_one (G cm N r a : Nat) :
+    cosetEnc G cm 1 N r a = (r + a % 2 ^ cm * N) % 2 ^ (G + cm) :=
+  rwEncN_one G cm _ _
+
+/-- an index good for a multiplication of `n`-entry passes, its coset index at least `J0` -/
+def GoodIxJ (J0 P cm n a : Nat) : Prop :=
+  J0 ≤ a % 2 ^ cm ∧ a % 2 ^ cm + n < 2 ^ cm ∧ Room P cm n (a >>> cm)
+
 /-- an index good for a multiplication of `n`-entry passes -/
-def GoodIx (P cm n a : Nat) : Prop :=
-  1 ≤ a % 2 ^ cm ∧ a % 2 ^ cm + n < 2 ^ cm ∧ Room P cm n (a >>> cm)
+def GoodIx (P cm n a : Nat) : Prop := GoodIxJ 1 P cm n a
 
 /-- the index of coset `j` with digits `t` -/
 theorem cosetEnc_ix {G cm P N r j t : Nat} (hj : j < 2 ^ cm) :
@@ -149,13 +166,14 @@ theorem ix_digits {cm P a : Nat} (ha : a < 2 ^ (P * cm)) : a >>> cm < 2 ^ ((P - 
 
 /-- ★★ one multiplication's two passes map a good pair of cosets (source residue `r`, target
 residue `0`) to cosets of residues `F·r mod N` (target) and `0` (source). The pass tables are
-read through the sums they produce: `Σ T₀ ≡ F·(source)` and `Σ T₁ ≡ -Fᵢ·(target)`. -/
-theorem mult_coset {P G cm N n F Fi r au av : Nat} (T0 T1 : Nat → Nat → Nat)
+read through the sums they produce: `Σ T₀ ≡ F·(source)` and `Σ T₁ ≡ -Fᵢ·(target)`. The
+indices' coset parts are at least `J0`, and `J0` copies of `N` exceed every runway weight. -/
+theorem mult_cosetJ {P G cm N n F Fi r au av J0 : Nat} (T0 T1 : Nat → Nat → Nat)
     (hP : 0 < P) (hG : 0 < G) (hN : 0 < N) (hcap : N ≤ 2 ^ (P * G))
-    (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ N) (hr : r < N)
+    (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ J0 * N) (hr : r < N)
     (hFF : F * Fi % N = 1 % N)
     (hu : au < 2 ^ (P * cm)) (hv : av < 2 ^ (P * cm))
-    (gu : GoodIx P cm n au) (gv : GoodIx P cm n av)
+    (gu : GoodIxJ J0 P cm n au) (gv : GoodIxJ J0 P cm n av)
     (h0 : ∀ y, (∑ k ∈ Finset.range n, T0 y k) % N = F * decN P G (G + cm) y % N)
     (h0lt : ∀ y, ∀ k < n, T0 y k < N)
     (h1 : ∀ y, (∑ k ∈ Finset.range n, T1 y k + Fi * decN P G (G + cm) y) % N = 0)
@@ -192,7 +210,7 @@ theorem mult_coset {P G cm N n F Fi r au av : Nat} (T0 T1 : Nat → Nat → Nat)
     unfold cosetEnc; rw [hjv, Nat.zero_add]
   -- the source decodes exactly
   have hdu : decN P G (G + cm) u = r + ju * N := by
-    rw [eu]; exact dec_coset hP hG hwrap hcap hr gu1 (by omega)
+    rw [eu]; exact dec_cosetJ hP hG hwrap hcap hr gu1 (by omega)
   -- pass 0: the target gains the source's product
   have hq0 := hqlt 0 (T0 u) hN (h0lt u)
   obtain ⟨tv', htv', hv'⟩ := pass_coset (s := 0) (j := jv) (t := av >>> cm)
@@ -210,7 +228,7 @@ theorem mult_coset {P G cm N n F Fi r au av : Nat} (T0 T1 : Nat → Nat → Nat)
   have hjv' : jv + q0 < 2 ^ cm := by omega
   have hFr : F * r % N < N := Nat.mod_lt _ hN
   have hdv : decN P G (G + cm) v' = F * r % N + (jv + q0) * N := by
-    rw [hv'e]; exact dec_coset hP hG hwrap hcap hFr (by omega) hjv'
+    rw [hv'e]; exact dec_cosetJ hP hG hwrap hcap hFr (by omega) hjv'
   -- pass 1: the source loses its residue
   have hq1 := hqlt r (T1 v') hr (h1lt v')
   obtain ⟨tu', htu', hu'⟩ := pass_coset (s := r) (j := ju) (t := au >>> cm)
@@ -232,8 +250,30 @@ theorem mult_coset {P G cm N n F Fi r au av : Nat} (T0 T1 : Nat → Nat → Nat)
   · rw [cosetEnc_ix hjv']; exact hv'e
   · rw [cosetEnc_ix (by omega), Nat.zero_add, eu]; exact hu'
 
+/-- ★★ one multiplication's two passes map a good pair of cosets (source residue `r`, target
+residue `0`) to cosets of residues `F·r mod N` (target) and `0` (source): `mult_cosetJ` at
+`J0 = 1`. -/
+theorem mult_coset {P G cm N n F Fi r au av : Nat} (T0 T1 : Nat → Nat → Nat)
+    (hP : 0 < P) (hG : 0 < G) (hN : 0 < N) (hcap : N ≤ 2 ^ (P * G))
+    (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ N) (hr : r < N)
+    (hFF : F * Fi % N = 1 % N)
+    (hu : au < 2 ^ (P * cm)) (hv : av < 2 ^ (P * cm))
+    (gu : GoodIx P cm n au) (gv : GoodIx P cm n av)
+    (h0 : ∀ y, (∑ k ∈ Finset.range n, T0 y k) % N = F * decN P G (G + cm) y % N)
+    (h0lt : ∀ y, ∀ k < n, T0 y k < N)
+    (h1 : ∀ y, (∑ k ∈ Finset.range n, T1 y k + Fi * decN P G (G + cm) y) % N = 0)
+    (h1lt : ∀ y, ∀ k < n, T1 y k < N) :
+    let u := cosetEnc G cm P N r au
+    let v' := addPN P (G + cm) (cosetEnc G cm P N 0 av) (tabA G n (T0 u))
+    ∃ au' av', au' < 2 ^ (P * cm) ∧ av' < 2 ^ (P * cm) ∧
+      v' = cosetEnc G cm P N (F * r % N) av' ∧
+      addPN P (G + cm) u (tabA G n (T1 v')) = cosetEnc G cm P N 0 au' :=
+  mult_cosetJ T0 T1 hP hG hN hcap (by rwa [Nat.one_mul]) hr hFF hu hv gu gv h0 h0lt h1 h1lt
+
 end GERunway
 
 #verify_clean GERunway.pass_coset
+#verify_clean GERunway.dec_cosetJ
 #verify_clean GERunway.dec_coset
+#verify_clean GERunway.mult_cosetJ
 #verify_clean GERunway.mult_coset

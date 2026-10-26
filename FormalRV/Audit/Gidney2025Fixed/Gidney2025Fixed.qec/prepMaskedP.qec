@@ -1,0 +1,31 @@
+gadget prepMaskedP[LogicData: 440, c: (W + 1)*19656 + 39447, ancilla: (W + 1)*19656 + 39422](W, p, flag, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d13_w16_ws[16] Cold, Surface[90 + P*5017880 + 20895579] LogicalAncilla, Surface[424] Hot2):
+  requires 3*W ≤ dim ∧ flag < dim ∧ (∀ i < W . flag ≠ 3*i) ∧ 3033 ≤ rv_database + flag ∧ 3033 ≤ rv_database ∧ rv_database + flag + 1 ≤ 3457 ∧ (∀ t1 < W . rv_database + 3*t1 + 1 ≤ 3457)
+  for 0 <= rv_g0 < 1 - (1 - p%2^W):
+    alloc LogicalAncilla[0,1)
+    prepare |+> -> LogicalAncilla[0,1)
+    alloc ancilla[0,1)
+    prepare |+> -> ancilla[0,1)
+    alloc ancilla[1,55)
+    merged_operand_2 LogicDataMerged0 = merge Z[Hot2[rv_database + flag - 3033][0]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,55) -> c[0,54) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=27 using ancilla[55,39367) -> syndrome[0,39312)
+    decode rounds=27 syndrome[0,39312)
+    decode rounds=27 c[0,54)
+    Z[Hot2[rv_database + flag - 3033][0]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+    alloc ancilla[39367,39368)
+    prepare |+> -> ancilla[39367,39368)
+    alloc ancilla[39368,39422)
+    merged_operand_1 LogicDataMerged1 = merge X[LogicalAncilla[0][0]] * PROD qecSpecial50 from 0 to W if p/2^qecSpecial50%2 . X[Hot2[rv_database + qecSpecial50*3 - 3033][0]] with ancilla[39367,39368) checks ancilla[39368,39422) -> c[54,108) commuting=proved
+    extract LogicDataMerged1[0][0] rounds=27 using ancilla[39422,(W + 1)*19656 + 39422) -> syndrome[39312,(W + 1)*19656 + 39312)
+    decode rounds=27 syndrome[39312,(W + 1)*19656 + 39312)
+    decode rounds=27 c[54,108)
+    X[LogicalAncilla[0][0]] = split LogicDataMerged1
+    measure Z[LogicalAncilla[0][0]] -> c[108,135)
+    decode rounds=1 c[108,135)
+    frame on c[106,108) Z[Hot2[rv_database + flag - 3033][0]]
+    for 0 <= qecSpecial50 < W:
+      for 0 <= rv_fan_g2 < p/2^qecSpecial50%2:
+        frame on c[52,54) X[Hot2[rv_database + qecSpecial50*3 - 3033][0]]
+        frame on c[108,135) X[Hot2[rv_database + qecSpecial50*3 - 3033][0]]
+  for 0 <= rv_e0 < 1 - (1 - (1 - p%2^W)):
+    skip
+

@@ -1,11 +1,20 @@
-(* Normalize existing non-affine MGen placements by capture-avoiding source
-   inlining. No syntax extension, change to production progc, or claim of a
-   Lean compiler certificate. Affine-only files are returned unchanged.
-   Table placements and default recursive mapped closures are refused explicitly.
-   An opt-in entry plan admits only named, bounded, decreasing literal recursion
-   under retained source equalities; generic declarations remain unchanged.
-   Production callers must first use Progc.elaborate to resolve reversed
-   declarations and gadget-local record bases. *)
+(* Normalize existing non-affine MGen placements by source inlining. No syntax
+   extension and no change to production progc. Affine-only files are returned
+   unchanged. Table placements and recursive mapped closures are refused
+   explicitly. Production callers must first use Progc.elaborate to
+   resolve reversed declarations and gadget-local record bases. An opt-in entry plan
+   admits only named, bounded, decreasing literal recursion under retained source
+   equalities; generic declarations remain unchanged.
+
+   ★ The normalization keeps every binder's name and substitutes, exactly as the
+   Lean elaborator's own `Circ.substE` and `Circ.place` do on a call-free body
+   (formals to the actual expressions, wires through the composed placement, a
+   loop or parity binder shadowing the formals it rebinds).  A binder of an
+   inlined body that an actual expression or the placement mentions would capture
+   it; that binder alone is renamed to a fresh `mapLocal` name (Pinnacle2026), and
+   every other keeps its name.  The Lean mirror `FormalRV/Descent/Passes/MapInline*`
+   refuses a capture instead, so a unit pinned there (Jacinto2026, which has none)
+   is exactly the mirror's output and certified by its soundness theorem. *)
 open Gexpr
 open Prog
 
@@ -160,30 +169,33 @@ let apply ?(node_limit=200000) ?entry_plan ?(outline_ranked=false)
     List.iter (fun g -> add g.dname;List.iter add g.dparams;
       names_e g.dwidth;names_e g.dcwidth;names g.dbody) file.fgadgets;
     List.iter (fun p -> names_e p.pqubits;names_e p.precords;names p.pbody) file.fprograms;
+    (* Fresh names are drawn only for `sum` binders inside substituted expressions, left
+       to right (explicit [let]s below); a program body's binders keep their names. *)
     let cursor=ref 0 in
     let rec fresh () =
       let v="mapLocal" ^ string_of_int !cursor in incr cursor;
       if Hashtbl.mem used v then fresh () else (add v;v) in
     (* Reuse source substitution after freshening expression binders. *)
     let rec alpha_sum = function
-      | Sum(v,n,b) -> let w=fresh () in
-          Sum(w,alpha_sum n,alpha_sum (subst_e [v,Var w] b))
-      | Add(a,b) -> Add(alpha_sum a,alpha_sum b)
-      | Sub(a,b) -> Sub(alpha_sum a,alpha_sum b)
-      | Mul(a,b) -> Mul(alpha_sum a,alpha_sum b)
-      | Div(a,b) -> Div(alpha_sum a,alpha_sum b)
-      | Mod(a,b) -> Mod(alpha_sum a,alpha_sum b)
-      | Pow(a,b) -> Pow(alpha_sum a,alpha_sum b)
+      | Sum(v,n,b) -> let w=fresh () in let n=alpha_sum n in
+          Sum(w,n,alpha_sum (subst_e [v,Var w] b))
+      | Add(a,b) -> let a=alpha_sum a in Add(a,alpha_sum b)
+      | Sub(a,b) -> let a=alpha_sum a in Sub(a,alpha_sum b)
+      | Mul(a,b) -> let a=alpha_sum a in Mul(a,alpha_sum b)
+      | Div(a,b) -> let a=alpha_sum a in Div(a,alpha_sum b)
+      | Mod(a,b) -> let a=alpha_sum a in Mod(a,alpha_sum b)
+      | Pow(a,b) -> let a=alpha_sum a in Pow(a,alpha_sum b)
       | Arr(n,e) -> Arr(n,alpha_sum e)
       | TableMax _ -> refuse "tableMax has no source substitution image"
-      | IfLt(a,b,c,d) -> IfLt(alpha_sum a,alpha_sum b,alpha_sum c,alpha_sum d)
-      | RecBand(a,b,c) -> RecBand(alpha_sum a,alpha_sum b,alpha_sum c)
+      | IfLt(a,b,c,d) -> let a=alpha_sum a in let b=alpha_sum b in let c=alpha_sum c in
+          IfLt(a,b,c,alpha_sum d)
+      | RecBand(a,b,c) -> let a=alpha_sum a in let b=alpha_sum b in RecBand(a,b,alpha_sum c)
       | e -> e in
     let expr aliases e = subst_e aliases (alpha_sum e) in
     let pred aliases = function
       | PIsZero e -> PIsZero(expr aliases e)
       | PNonzero e -> PNonzero(expr aliases e)
-      | PTestBit(a,b) -> PTestBit(expr aliases a,expr aliases b) in
+      | PTestBit(a,b) -> let a=expr aliases a in PTestBit(a,expr aliases b) in
     (* Fold only a decision, never an arbitrary emitted source index. This is
        the same checked natural constant recognizer used by Qppm_specialize. *)
     let constant e = try match Gexpr.fold(Gexpr.of_gexpr e) with
@@ -204,36 +216,44 @@ let apply ?(node_limit=200000) ?entry_plan ?(outline_ranked=false)
         | Some m -> subst_e [idx_var,q] m in
       let q x = mapped (e x) in
       let go = walk stack ranks active_globals aliases placement in
-      let bind v = let w=fresh () in w,(v,Var w)::List.remove_assoc v aliases in
+      (* A binder shadows the formal it rebinds; an actual expression or the placement that
+         mentions it would be captured, so it alone is renamed, its body reading the fresh name. *)
+      let bind v =
+        let a=List.remove_assoc v aliases in
+        if List.exists (fun (_,x) -> mentions_e v x) a ||
+           (match placement with Some m -> mentions_e v m | None -> false)
+        then let w=fresh () in w,(v,Var w)::a
+        else v,a in
       match body with
       | CSkip -> CSkip
       | CX_ x -> CX_(q x)
       | CH x -> CH(q x)
-      | CCXg(a,b) -> CCXg(q a,q b)
-      | CCCX(a,b,c) -> CCCX(q a,q b,q c)
-      | CRz(x,k) -> CRz(q x,e k)
-      | CMeasure(x,r) -> CMeasure(q x,e r)
-      | CCtrl(x,b) -> CCtrl(q x,go b)
-      | CSeq(a,b) -> CSeq(go a,go b)
-      | CCif(r,b) -> CCif(e r,go b)
+      | CCXg(a,b) -> let a=q a in CCXg(a,q b)
+      | CCCX(a,b,c) -> let a=q a in let b=q b in CCCX(a,b,q c)
+      | CRz(x,k) -> let x=q x in CRz(x,e k)
+      | CMeasure(x,r) -> let x=q x in CMeasure(x,e r)
+      | CCtrl(x,b) -> let x=q x in CCtrl(x,go b)
+      | CSeq(a,b) -> let a=go a in CSeq(a,go b)
+      | CCif(r,b) -> let r=e r in CCif(r,go b)
       | CCifPar(v,n,s,p,b) ->
           let w,a=bind v in
-          (* The parity binder scopes the selector/mask, not the guarded body. *)
-          CCifPar(w,e n,expr a s,pred a p,go b)
-      | CForRange(v,l,h,b) -> let w,a=bind v in
-          CForRange(w,e l,e h,walk stack ranks active_globals a placement b)
-      | CForRangeH(v,l,h,b) -> let w,a=bind v in
-          CForRangeH(w,e l,e h,walk stack ranks active_globals a placement b)
-      | CForRangeDown(v,h,b) -> let w,a=bind v in
-          CForRangeDown(w,e h,walk stack ranks active_globals a placement b)
+          (* The parity binder scopes the selector, the mask and the body, as in `Circ.substE`. *)
+          let n=e n in let s=expr a s in let p=pred a p in
+          CCifPar(w,n,s,p,walk stack ranks active_globals a placement b)
+      | CForRange(v,l,h,b) -> let w,a=bind v in let l=e l in let h=e h in
+          CForRange(w,l,h,walk stack ranks active_globals a placement b)
+      | CForRangeH(v,l,h,b) -> let w,a=bind v in let l=e l in let h=e h in
+          CForRangeH(w,l,h,walk stack ranks active_globals a placement b)
+      | CForRangeDown(v,h,b) -> let w,a=bind v in let h=e h in
+          CForRangeDown(w,h,walk stack ranks active_globals a placement b)
       | CIte(p,a,b) ->
           let p=pred aliases p in
           (match if entry_plan=None then None else decision p with
            | Some take_left -> incr pruned;go(if take_left then a else b)
-           | None -> CIte(p,go a,go b))
+           | None -> let a=go a in CIte(p,a,go b))
       | CEmbed(off,b) ->
           (match placement with
-           | None -> CEmbed(e off,go b)
+           | None -> let off=e off in CEmbed(off,go b)
            | Some _ -> walk stack ranks active_globals aliases (Some(mapped(Add(e off,Var idx_var)))) b)
       | CCall(name,args,m) ->
           let actuals=List.map e args in

@@ -1,0 +1,93 @@
+spec gPrimesL:
+  ∀α .
+  requires       0 < W1 ∧ 2 ≤ w1 ∧ 2 ≤ D ∧ 0 < P
+                 ∧ m ≤ W1*w1 ∧ W1*w1 < m + w1 ∧ offL1 = 0
+                 ∧ 2 ≤ cl ∧ cl ≤ D ∧ m < 2^(D-cl) ∧ mx ≤ m ∧ 2 ≤ W3a ∧ ell ≤ W3b*w3 ∧ W3a*w3 ≤ cl
+                 ∧ W3a*w3 ≤ D ∧ resBase + 3*(W3b*w3) ≤ helpBase
+                 ∧ 2 ≤ w4 ∧ 1 ≤ f ∧ ell + 1 ≤ W4*w4 ∧ 2 ≤ ell ∧ 0 < w3
+                 ∧ 0 < maskBits ∧ maskBits ≤ f + 1
+                 ∧ 2^maskBits ≤ trunc ∧ trunc ≤ 2^f
+                 ∧ 0 < K ∧ K*(P // K) = P ∧ 3*(D+2) ≤ dlogStride ∧ dlogBase + K*dlogStride ≤ accBase
+                 ∧ accBase + 3*(f+2) ≤ bufBase ∧ bufBase + w1 ≤ resBase
+                 ∧ ppBase + 2^w1 ≤ resBase + restStride ∧ ppBase + 2^(2*w3) ≤ resBase + restStride
+                 ∧ ppBase + 2^w4 ≤ resBase + restStride ∧ resBase + K*restStride ≤ top
+                 ∧ expBase + m ≤ dlogBase ∧ dlogBase + 3*(D+2) ≤ accBase
+                 ∧ accBase + 3*(f+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ helpBase
+                 ∧ helpBase + 3*(ell+2) ≤ addrBase ∧ addrBase + 2*w3 ≤ ppBase
+                 ∧ addrBase + w1 ≤ ppBase ∧ addrBase + w4 ≤ ppBase
+                 ∧ ppBase + 2^w1 ≤ top ∧ ppBase + 2^(2*w3) ≤ top ∧ ppBase + 2^w4 ≤ top
+                 ∧ top ≤ dim ∧ top ≤ cb
+                 ∧ cb + cWidthPrimes(P) ≤ recBase
+                 ∧ recBase + K*(W1*(2^w1 - w1 + 2*D - 2)) + cWidthPrimes(P + (P // K)*(K - 1)) + P*((W3a-2)*W3b + 2) ≤ recTop
+                 ∧ recTop ≤ dim
+                 ∧ (∀ i < P . 2 ≤ pAt(i) ∧ pAt(i) - 1 < 2^cl ∧ pAt(i) ≤ 2^ell
+                                ∧ Pmod[i] = pAt(i) ∧ Pm1[i] = pAt(i) - 1
+                                ∧ powMod(gpAt(i), pAt(i) - 1, pAt(i)) = 1
+                                ∧ (∀ x0 < (pAt(i) - 1) * 2^(D-cl) .
+                                     pyLoop2(D, cl, pAt(i) - 1, x0) % 2^cl < 2^(W3a*w3))
+                                ∧ (∀ x0 < (pAt(i) - 1) * 2^(D-cl) .
+                                     pyLoop3(w3, W3a, W3b, i, pyLoop2(D, cl, pAt(i) - 1, x0) % 2^cl)
+                                       = powMod(gpAt(i), x0, pAt(i))))
+                 ∧ (∀ i < P . ∀ y < 2^m . dlogAfter(i+1, y) < (pAt(i) - 1) * 2^(D-cl))
+                 ∧ (∀ y < 2^m . dlogAfter(P+1, y) = 0)
+                 ∧ resBase + 3*(W4*w4) ≤ addrBase
+                 ∧ (∀ i < P . (∀ j < W1 . ∀ addr < 2^w1 . lookupVal(w1, D, (i*primeStride + offL1) + j*2^w1, addr) = lookup1(P, mx, D, w1, i, j, addr)) ∧ (∀ addr < 2^(2*w3) . lookupVal(2*w3, ell+1, (i*primeStride + offL3c), addr) = lookup3cVal(i, addr)) ∧ (∀ u < W3a-2 . ∀ k < W3b . ∀ addr < 2^(2*w3) . lookupVal(2*w3, ell+1, (i*primeStride + offL3c) + 2^(2*w3) + ((u+2)*W3b+k)*2^(2*w3), addr) = (2^(ell+1) - ((pAt(i) - lookup3aVal(w3, i, u+2, k, addr)) % pAt(i))) % 2^(ell+1)) ∧ ((∀ j < W4 . ∀ addr < 2^w4 . lookupVal(w4, f+1, (i*primeStride + offL4) + j*2*2^w4, addr) = (2^(f+1) - ((trunc - lookup4Val(w4, i, j, addr)) % trunc)) % 2^(f+1)) ∧ (∀ j < W4 . ∀ cube < 2 . ∀ b < f+1 . ∀ mL < 2^(w4 // 2) . ∀ mH < 2^(w4 - w4 // 2) . bit(Tbar[((i*primeStride + offL4) + j*2*2^w4 + cube*2^w4)*4096 + b*2^(w4 // 2) + mL], mH) = bit(Tanf[((i*primeStride + offL4) + j*2*2^w4 + cube*2^w4) + mL + 2^(w4 // 2)*mH], b)) ∧ (∀ j < W4 . ∀ addr < 2^w4 . lookupVal(w4, f+1, (i*primeStride + offL4) + j*2*2^w4 + 2^w4, addr) = 2^(f+1) - (trunc - (trunc - lookup4Val(w4, i, j, addr)) % trunc))) ∧ (∀ b < ell+1 . ∀ mL < 2^w3 . ∀ mH < 2^w3 . bit(Tbar[(i*primeStride + offL3c)*4096 + b*2^w3 + mL], mH) = bit(Tanf[(i*primeStride + offL3c) + mL + 2^w3*mH], b)) ∧ (∀ u2 < W3a - 2 . (∀ k < W3b . ∀ addr < 2^(2*w3) . lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + k)*2^(2*w3)) + 2^(2*w3), addr) = lookup3aInvVal(w3, i, W3a-1-u2, k, addr) ∧ lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b + k)*2^(2*w3)) + 2^(2*w3), addr) = (pAt(i) - lookup3aVal(w3, i, W3a-1-u2, k, addr)) % pAt(i)) ∧ (∀ k2 < W3b . pAt(i) ≤ 2^ell ∧ (∀ addr < 2^(2*w3) . lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b-1-k2)*2^(2*w3)) + 2^(2*w3), addr) < pAt(i) ∧ lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b-1-k2)*2^(2*w3)), addr) = (2^(ell+1) - (pAt(i) - lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b-1-k2)*2^(2*w3)) + 2^(2*w3), addr))) % 2^(ell+1)) ∧ (∀ cube < 2 . ∀ b < ell+1 . ∀ mL < 2^w3 . ∀ mH < 2^w3 . bit(Tbar[(((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b-1-k2)*2^(2*w3)) + cube*2^(2*w3))*4096 + b*2^w3 + mL], mH) = bit(Tanf[(((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b-1-k2)*2^(2*w3)) + cube*2^(2*w3)) + mL + 2^w3*mH], b)) ∧ pAt(i) ≤ 2^ell ∧ (∀ addr < 2^(2*w3) . lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b + W3b-1-k2)*2^(2*w3)) + 2^(2*w3), addr) < pAt(i) ∧ lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b + W3b-1-k2)*2^(2*w3)), addr) = (2^(ell+1) - (pAt(i) - lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b + W3b-1-k2)*2^(2*w3)) + 2^(2*w3), addr))) % 2^(ell+1)) ∧ (∀ cube < 2 . ∀ b < ell+1 . ∀ mL < 2^w3 . ∀ mH < 2^w3 . bit(Tbar[(((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b + W3b-1-k2)*2^(2*w3)) + cube*2^(2*w3))*4096 + b*2^w3 + mL], mH) = bit(Tanf[(((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b + W3b-1-k2)*2^(2*w3)) + cube*2^(2*w3)) + mL + 2^w3*mH], b)))))
+                 ∧ (∀ k < K . ∀ j < W1 . ∀ addr < 2^w1 .
+                      lookupVal(w1, D, ((P + K + 1 + k)*primeStride + offL1) + j*2^w1, addr)
+                        = dwAtP(P, w1, k*(P // K), j, addr) % 2^D)
+                 ∧ (∀ k < K - 1 . ∀ j < W1 . ∀ addr < 2^w1 .
+                      lookupVal(w1, D, ((P + 1 + k)*primeStride + offL1) + j*2^w1, addr)
+                        = lookup1((k+1)*(P // K), mx, D, w1, (k+1)*(P // K), j, addr))
+                 ∧ (∀ j < W1 . ∀ addr < 2^w1 . lookupVal(w1, D, ((P + K)*primeStride + offL1) + j*2^w1, addr) = 0)
+                 ∧ 1 ≤ Mtrunc(modN, shT) ∧ Mtrunc(modN, shT) ≤ trunc
+  assumes        {{ Σ z < 2^dim . (Σ y < 2^m . (Σ s < 2^maskBits . α(z + 2^dim*(y + 2^m*s)) * (
+                      |z⟩_q[0, expBase)
+                      ⊗ |y⟩_q[expBase, expBase+m)
+                      ⊗ |z >> (expBase+m)⟩_q[expBase+m, dlogBase)
+                      ⊗ |0⟩_q[dlogBase, dlogBase+3*(D+2) : 3)
+                      ⊗ |0⟩_q[dlogBase+1, dlogBase+3*(D+2)+1 : 3)
+                      ⊗ |0⟩_q[dlogBase+2, dlogBase+3*(D+2)+2 : 3)
+                      ⊗ |0⟩_q[dlogBase+3*(D+2), accBase)
+                      ⊗ |0⟩_q[accBase, accBase+3*(f+2) : 3)
+                      ⊗ |s⟩_q[accBase+1, accBase+3*maskBits+1 : 3)
+                      ⊗ |0⟩_q[accBase+3*maskBits+1, accBase+3*(f+2)+1 : 3)
+                      ⊗ |0⟩_q[accBase+2, accBase+3*(f+2)+2 : 3)
+                      ⊗ |0⟩_q[accBase+3*(f+2), resBase)
+                      ⊗ |0⟩_q[resBase, helpBase)
+                      ⊗ |0⟩_q[helpBase, addrBase)
+                      ⊗ |0⟩_q[addrBase, ppBase)
+                      ⊗ |0⟩_q[ppBase, top)
+                      ⊗ |z >> top⟩_q[top, cb)
+                      ⊗ |0⟩_q[cb, cb + cWidthPrimes(P))
+                      ⊗ |z >> (cb + cWidthPrimes(P))⟩_q[cb + cWidthPrimes(P), recBase)
+                      ⊗ |0⟩_q[recBase, recTop)
+                      ⊗ |z >> recTop⟩_q[recTop, dim) ))) }}
+  ensures        {{ Σ z < 2^dim . (Σ y < 2^m . (Σ s < 2^maskBits . α(z + 2^dim*(y + 2^m*s)) * (
+                      |z⟩_q[0, expBase)
+                      ⊗ |y⟩_q[expBase, expBase+m)
+                      ⊗ |z >> (expBase+m)⟩_q[expBase+m, dlogBase)
+                      ⊗ |0⟩_q[dlogBase, dlogBase+3*(D+2) : 3)
+                      ⊗ |dlogAfter(P, y)⟩_q[dlogBase+1, dlogBase+3*(D+2)+1 : 3)
+                      ⊗ |0⟩_q[dlogBase+2, dlogBase+3*(D+2)+2 : 3)
+                      ⊗ |0⟩_q[dlogBase+3*(D+2), accBase)
+                      ⊗ |0⟩_q[accBase, accBase+3*(f+2) : 3)
+                      ⊗ |(s + approxResidue(P, y)) % trunc⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
+                      ⊗ |0⟩_q[accBase+3*(f+1)+1]
+                      ⊗ |0⟩_q[accBase+2, accBase+3*(f+2)+2 : 3)
+                      ⊗ |0⟩_q[accBase+3*(f+2), resBase)
+                      ⊗ |0⟩_q[resBase, helpBase)
+                      ⊗ |0⟩_q[helpBase, addrBase)
+                      ⊗ |0⟩_q[addrBase, ppBase)
+                      ⊗ |0⟩_q[ppBase, top)
+                      ⊗ |z >> top⟩_q[top, cb)
+                      ⊗ |z >> (cb + cWidthPrimes(P))⟩_q[cb + cWidthPrimes(P), recBase)
+                      ⊗ |z >> recTop⟩_q[recTop, dim) ))) }}
+  outcomes       none
+  resource       { toffoli:  ((P // K + 1)*(K*toffL1(W1, w1, D)) + (P // K)*(K*(toffL2(D, cl) + toffL3(w3, W3a, W3b, ell) + toffL4(w4, W4, f) + toffU3(w3, W3a, W3b, ell) + toffU2(D, cl)))),
+                   t:        7*((P // K + 1)*(K*toffL1(W1, w1, D)) + (P // K)*(K*(toffL2(D, cl) + toffL3(w3, W3a, W3b, ell) + toffL4(w4, W4, f) + toffU3(w3, W3a, W3b, ell) + toffU2(D, cl)))),
+                   rot:      0,
+                   meas:     (P // K + 1)*(K*measL1(W1, w1, D)) + (P // K)*(K*(toffL2(D, cl) + measL3(w3, W3a, W3b, ell) + measL4(w4, W4, f) + measU3(w3, W3a, W3b, ell) + toffU2(D, cl))),
+                   clifford: (Σ j < W1 . (2*min(w1, m - j*w1) + 2*K*min(w1, m - j*w1) + (Σ k < K . (cliffLk(w1, D, ((P + K + 1)*primeStride + offL1) + k*primeStride + j*2^w1) + cliffAdd(D) + 2*D + cxTable(w1, D, ((P + K + 1)*primeStride + offL1) + k*primeStride + j*2^w1)))))
+                             + (Σ t < P // K - 1 . (Σ j < W1 . (2*min(w1, m - j*w1) + 2*K*min(w1, m - j*w1) + (Σ k < K . (cliffLk(w1, D, ((t + 1)*primeStride + offL1) + k*(P // K)*primeStride + j*2^w1) + cliffAdd(D) + 2*D + cxTable(w1, D, ((t + 1)*primeStride + offL1) + k*(P // K)*primeStride + j*2^w1))))))
+                             + (Σ j < W1 . (2*min(w1, m - j*w1) + 2*K*min(w1, m - j*w1) + (Σ k < K . (cliffLk(w1, D, ((P + 1)*primeStride + offL1) + k*primeStride + j*2^w1) + cliffAdd(D) + 2*D + cxTable(w1, D, ((P + 1)*primeStride + offL1) + k*primeStride + j*2^w1)))))
+                             + (Σ t < P // K . (Σ k < K . (cliffL2(D, cl, pAt(k*(P // K) + t) - 1) + cliffL3(w3, W3a, W3b, ell, pAt(k*(P // K) + t), (k*(P // K) + t)*primeStride + offL3c) + cliffL4(w4, W4, f, trunc, (k*(P // K) + t)*primeStride + offL4) + cliffU3(w3, W3a, W3b, ell, pAt(k*(P // K) + t), (k*(P // K) + t)*primeStride + offL3b, (k*(P // K) + t)*primeStride + offL3a, (k*(P // K) + t)*primeStride + offL3c) + cliffU2(D, cl, pAt(k*(P // K) + t) - 1)))) }

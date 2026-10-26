@@ -1,0 +1,18 @@
+services Textbook.qppm
+tick 500 ns
+service joint_pauli_product_measurement 27000 ns
+service single_qubit_measurement 1000 ns
+service measured_outcome_reaction 10000 ns
+service ccz_state_preparation 135000 ns
+service t_state_preparation 135000 ns
+service y_state_preparation 0 ns
+service rotation_t_step 38000 ns
+assumption joint_ppm source Library/1905.09749/source/main.tex:74,869-870 text A joint Pauli-product measurement by lattice surgery takes d = 27 cycles of 1 us.
+assumption single_measurement source Library/1905.09749/source/main.tex:74 text A single-qubit logical measurement takes one 1-us cycle.
+assumption reaction source Library/1905.09749/source/main.tex:75 text A measured outcome is usable 10 us (the reaction time) after its measurement; guarded corrections and choices wait for it.
+assumption ccz_states source Library/1905.09749/source/main.tex:799-800;Library/1905.09749/source/anc/estimate_costs.py:210 text A CCZ or AutoCCZ state is ready 5d = 135 us after its preparation starts (one factory cycle); preparations are not limited in number at this layer.
+assumption t_states source OURS text A T state is ready one factory cycle (135 us) after its preparation starts; the paper prices no T state outside its factories (main.tex:1013-1014).
+assumption rotation_steps source OURS text A synthesized rotation with k T states takes k sequential T-teleport steps on its axis qubits, each a joint measurement (27 us), an ancilla readout (1 us) and the reaction for its fix-up (10 us).
+assumption y_states source OURS text A |Y+> preparation (a stabiliser state) takes zero time; the measurements that consume it are timed.
+assumption frames source OURS text Pauli-frame updates and record parities are classical and take zero time; dependencies through their records are kept.
+assumption system_limits source Library/1905.09749/source/main.tex:799-800 text Finite factory counts and service capacities are System assumptions; this layer's value is the longest path.

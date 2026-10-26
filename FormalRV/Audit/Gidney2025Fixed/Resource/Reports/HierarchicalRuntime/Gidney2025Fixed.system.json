@@ -1,0 +1,75 @@
+{
+ "schema": "formalrv-hierarchical-runtime-system-v1",
+ "paper": "gidney2025fixed",
+ "layer": "system",
+ "status": "ESTABLISHED",
+ "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
+ "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
+ "source_revision": "b75107210",
+ "binaries_built_from": "qec_sys_staged and resource_vm: the tree at b75107210 (resource_vm.ml sha1 0919f047, the VM of every installed verdict), built with dune in private build folders; the listing digest identifies the compiled program",
+ "vm_source_sha1": "0919f047321b7a1525c494d5014c39c79892eeb6",
+ "recipe": {
+  "qppm": "Gidney2025's .qppm after the line `code surface d=27` (Semantic/Compilation/ArtifactIsG25: the parsed artifact is Gidney2025's)",
+  "qec": "prepare_qec Gidney2025Fixed.qppm --code surface --distance 27 --layout Resource/Inputs/gidney2025fixed.layout --codes-from Resource/Inputs/yoked13_ws.qec $(cat Resource/Inputs/spec.args) --opt synth-rotations,fuse-toffoli,fuse-ccz,fuse-hcxh,fuse-cx-pair,fuse-cx,fuse-cz,dead-port-read,stream-z,fuse-fanout,family-extents,gadget-read,reset-read,merge-phase,placed-requires --requires",
+  "system": "qec_sys_staged Gidney2025Fixed.qec --machine Resource/Inputs/Gidney2025Fixed.machine --maintenance background --point Resource/Inputs/Gidney2025Fixed.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,actual-services,layered-rounds,pack-loops,late-items,min-arms,presence-split,dyadic-clocks,fan-ladders,derive-decoders,reserve-maintenance,local-rounds,peel-first,program-room,stream-decodes,prompt-releases,frame-order,heavy-route,cell-decode,late-prep,wide-loops,guard-windows,derive-contracts,maintenance-routing=8000,maintenance-classical=20000,classical-headroom=300000",
+  "vm": "OCAMLRUNPARAM=s=8M,o=60 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 FORMALRV_VM_ABSTRACT_TABLE_ARGS=1 resource_vm Gidney2025Fixed.sysprog --json --validate-resources --require-specs --provenance --machine Resource/Inputs/Gidney2025Fixed.machine --inputs Resource/Inputs/Gidney2025Fixed.inputs"
+ },
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.machine",
+   "md5": "ec69dc55719e53769360938bb24403e8"
+  },
+  {
+   "path": "FormalRV/Audit/Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.inputs",
+   "md5": "b5851a5071550636e23b7cf42ce37091"
+  }
+ ],
+ "qec_md5": "b70c1c29ef83d1927fca64a7aac3c588",
+ "listing_md5": "2561f8e0249bd2f8c4d1243d3403e028",
+ "vm_report": "FormalRV/Audit/Gidney2025Fixed/Resource/Reports/PointOfRecord/vm.json",
+ "listing_installed": "FormalRV/Audit/Gidney2025Fixed/Gidney2025Fixed.sysprog",
+ "written_specification": {
+  "program_runtime_ns": "2763825129468018",
+  "program_qubits": 927926048,
+  "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line (its qubits field is the program's total allocation; the VM's peak is below)."
+ },
+ "vm": {
+  "status": "RESOURCE_VALIDATED",
+  "mode": "resource-only-upper-bound",
+  "require_specs": true,
+  "runtime_upper_bound_ns": 2763825129468018,
+  "peak_qubits_upper_bound": 2287136,
+  "service_reservations": {
+   "max_parallel_gates": 549411,
+   "factories": 12,
+   "decoders": 2621,
+   "classical_data_bandwidth": 3192318,
+   "qubit_routing_bandwidth": 396450,
+   "ancilla_bandwidth": 2347508
+  },
+  "listing_md5": "2561f8e0249bd2f8c4d1243d3403e028",
+  "inputs_md5": "b5851a5071550636e23b7cf42ce37091",
+  "machine_md5": "ec69dc55719e53769360938bb24403e8"
+ },
+ "result": {
+  "runtime_ns": "2763825129468018",
+  "hours": 767.729202630005,
+  "days": 31.988716776250207
+ },
+ "failures": [],
+ "compile_seconds": 438,
+ "vm_seconds": 797,
+ "vm_peak_gb": 5.28,
+ "assumptions": [
+  {
+   "name": "machine",
+   "source": "OURS",
+   "text": "Gidney2025's paper-machine rule per surface-code tile (Gidney2025/Resource/Inputs/Paper/README.md) at d = 27 on a 3.6 M-qubit board, 12 factories, 1 M qubits/us of routing (Resource/Inputs/README.md)."
+  },
+  {
+   "name": "factory",
+   "source": "Library/2505.15917/source/main.tex:1189,1192",
+   "text": "Gidney2025's factory contracts at d = 27 tile sizes, a state ready 150 us after its request."
+  }
+ ]
+}

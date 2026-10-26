@@ -1,0 +1,4 @@
+spec jcUnlookup:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_jcUnlookup(hq, sB, tOff, cb) + pT * NT_jcUnlookup(hq, sB, tOff, cb) + pI * N_I)
+  resource   { meas: 7·bits+45·(wExp·2^(wExp-1))+24·(hq-1)+61·((hq-1)·2^(hq))+6·(2^(hq)·2^(wExp)), frame: 7·bits+56·(wExp·2^(wExp-1))+30·(hq-1)+73·((hq-1)·2^(hq))+2^(hq)+8·(2^(hq)·2^(wExp))+2, magicT: wExp·2^(wExp-1)+(hq-1)+(hq-1)·2^(hq), synthEps: 0 }
+

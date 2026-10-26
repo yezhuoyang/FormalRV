@@ -141,13 +141,6 @@ let () =
           | Some _ -> raise (Sysc_ir.Refused "the point's tSynth is not a table `[...]`")
           | None -> ())
      | None -> ());
-    (* the inputs' digests: the key of the P6 checkpoints (SYSC_P6_CACHE) *)
-    (let digest p = try Digest.to_hex (Digest.string (Artifact_io.read_file p)) with _ -> "-" in
-     Sysc.checkpoint_inputs := String.concat " "
-         [ digest source; Digest.to_hex (Digest.string machine_text);
-           (match get "--point" with Some p -> digest p | None -> "-");
-           (match get "--budgets" with Some p -> digest p | None -> "-");
-           (match get "--maintenance" with Some m -> m | None -> "-") ]);
     let out = Sysc.compile ~maintain ~keep_ir ~opts ~budgets
         ~machine_inputs:(if derive then machine_inputs else []) ~machine ~spec_text input in
     (match get "--dump" with

@@ -1,0 +1,4 @@
+spec gidneyForward:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyForward(n) + pT * NT_gidneyForward(n) + pI * N_I)
+  resource   { meas: 74·(n-1)+30, frame: 95·(n-1)+38, magicT: 2·(n-1)+1, synthEps: 0 }
+

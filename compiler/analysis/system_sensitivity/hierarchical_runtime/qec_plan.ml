@@ -53,6 +53,7 @@ let stmt_exprs (s : Qec_ast.stmt) =
   | StoreSrc (_,i,s) -> i::sel s,[]
   | CondMerge (sels,a,b) -> List.concat_map sel sels @ target a @ target b,[]
   | MergeBatch (ts,_) -> List.concat_map target ts,[]
+  | Transversal { tblocks; _ } -> target tblocks,[]
   | PpmRot r -> target r.raxis @ [r.rexp;r.rmagic;r.rrounds] @ band r.ranc @ band r.rbits,[]
   | Surgery s ->
       let pf,pb=match s.pfam with Some (v,lo,hi,t) -> lo::hi::target t,[v] | None -> [],[] in
@@ -94,6 +95,7 @@ let stmt_data_exprs (s : Qec_ast.stmt) =
   | ParityRec (_,n,_,_,_) -> [n]
   | CondMerge (_,a,b) -> target a @ target b
   | MergeBatch (ts,_) -> List.concat_map target ts
+  | Transversal { tblocks; _ } -> target tblocks
   (* its axis names data; its depth, states and rounds decide its timing *)
   | PpmRot r -> target r.raxis @ [r.rexp;r.rmagic;r.rrounds]
   (* a surgery's products and data blocks name data; its rounds decide its timing *)
@@ -121,6 +123,53 @@ let pow_vars (e : Gexpr.idx) =
     | RecBand (a,b,c) -> List.concat_map (go under) [a;b;c] in
   go false e
 
+(* The variables in the index or bound of a read of a known table: bound to the
+   relocation base, `tablemax(synthBits, n + 2)` would read past the table
+   (the textbook transform's ancilla offsets). An unknown table's read is
+   withheld before its index is evaluated, so its variables stay free. *)
+let table_vars unknown_tables (e : Gexpr.idx) =
+  let rec go under (e : Gexpr.idx) = match e with
+    | Gexpr.Var v -> if under then [v] else []
+    | Lit _ -> []
+    | Arr (t,a) | TableMax (t,a) -> go (under || not (List.mem t unknown_tables)) a
+    | Pow (a,b) | Add (a,b) | Sub (a,b) | Mul (a,b) | Div (a,b) | Mod (a,b) -> go under a @ go under b
+    | IfLt (a,b,c,d) -> List.concat_map (go under) [a;b;c;d]
+    | Sum (_,a,b) -> go under a @ go under b
+    | RecBand (a,b,c) -> List.concat_map (go under) [a;b;c] in
+  go false e
+
+(* The data-block operands of a statement: the expressions a relabelling of
+   its unit moves (a logical ancilla is the unit's own). *)
+let stmt_block_exprs (s : Qec_ast.stmt) =
+  let open Qec_ast in
+  let factor (f : lfactor) = if f.lfam="LogicalAncilla" then [] else [f.patch] in
+  let target t = List.concat_map factor t in
+  match s with
+  | MergeOp (t,m) -> target t @ (match m with Some { mfan=Some f;_ } -> factor f.ffactor | _ -> [])
+  | Extract (_,Some s) -> (match s.eparents with Some t -> target t | None -> [])
+  | Split (Some s) -> target s.yields
+  | PrepState (_,PLogical f) | MeasLogical (f,_) -> factor f
+  | Frame t | CondFrame (_,t) -> target t
+  | CondMerge (_,a,b) -> target a @ target b
+  | MergeBatch (ts,_) -> List.concat_map target ts
+  | Transversal { tblocks; _ } -> target tblocks
+  | PpmRot r -> target r.raxis
+  | _ -> []
+
+let rec prog_stmts (p : Qec_ast.prog) = match p with
+  | Qec_ast.Stmt s -> [s]
+  | Seq (a,b) -> prog_stmts a @ prog_stmts b
+  | ForRange (_,_,_,b) | Guard (_,b) -> prog_stmts b
+  | Skip | Call _ -> []
+
+(* An extraction names a merge of its run or a data block; only the first is
+   known to the planner, so a run that extracts anything else is not moved. *)
+let extracts_own_merges stmts =
+  let merges=List.filter_map (function Qec_ast.MergeOp (_,Some m) -> Some m.mname | _ -> None) stmts in
+  List.for_all (function
+    | Qec_ast.Extract (_,Some s) -> List.mem s.eblk.fam merges || s.eblk.fam="LogicalAncilla"
+    | _ -> true) stmts
+
 let rec prog_data_exprs (p : Qec_ast.prog) = match p with
   | Qec_ast.Skip | Call _ -> []
   | Stmt s -> stmt_data_exprs s
@@ -132,10 +181,22 @@ let rec prog_data_exprs (p : Qec_ast.prog) = match p with
    constants that data addresses subtract (the hot register's 1,280) and
    small enough that products of record offsets stay in range. A record
    offset that still truncates can only merge record identities within one
-   unit, which adds dependencies and never removes one. *)
+   unit, which adds dependencies and never removes one.
+
+   The data base `rv_database` is not one of them (2026-10-23): a data block is
+   named by its address, so a unit's blocks must be the program's. Bound to the
+   base, a gadget's blocks at data base m and the same gadget's at data base 0
+   were one wire, and a block the program body names directly (an exponent
+   qubit's `LogicData[j]`) was not the block a gadget names as
+   `LogicData[rv_database + j]`: their dependencies were lost. It is keyed by
+   its value. *)
 let relative_base = 1 lsl 16
 
 type unit_key = Unit_gadget of string | Unit_segment of int
+
+(* A run with [Some (key,low)] is the run of any earlier call with the same key
+   on blocks moved by the difference of their lowest data blocks [low]. *)
+type relocation_key = int list * Source_events.slot list
 
 type plan = {
   plan : execution_plan;
@@ -145,8 +206,9 @@ type plan = {
 
 (* [register key values] is called for each evaluated unit and returns the
    charges of that unit: its identifier and its Toffoli requests. *)
-let plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:string list) (qec:Qec_ast.qec_file)
-    ~(register:unit_key -> Source_events.slot list -> (string * (string * Source_events.slot) list * Qec_ast.prog) option -> Layer_walk.charge list) =
+let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~point ~arrays ~unknown_tables ~(timed:string list) (qec:Qec_ast.qec_file)
+    ~(register:unit_key -> Source_events.slot list -> (string * (string * Source_events.slot) list * Qec_ast.prog) option
+      -> (relocation_key * int) option -> Layer_walk.charge list) =
   let open Qec_ast in
   let gadgets=Hashtbl.create 64 in
   List.iter (fun (g:gadget) -> Hashtbl.replace gadgets g.gname g) qec.gadgets;
@@ -221,13 +283,14 @@ let plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:string list) (qe
   Hashtbl.iter (fun name (g:gadget) ->
     List.iter (fun v -> Hashtbl.replace relevant (name,v) ())
       (List.concat_map (key_vars unknown_tables) (prog_data_exprs g.gbody)
-       @ List.concat_map pow_vars (fst (prog_exprs g.gbody)))) gadgets;
+       @ List.concat_map pow_vars (fst (prog_exprs g.gbody))
+       @ List.concat_map (table_vars unknown_tables) (fst (prog_exprs g.gbody)))) gadgets;
   let changed=ref true in
   while !changed do
     changed:=false;
     Hashtbl.iter (fun name (g:gadget) -> if arg_flows name g.gbody then changed:=true) gadgets
   done;
-  let relative x = String.starts_with ~prefix:"rv_" x in
+  let relative x = String.starts_with ~prefix:"rv_" x && x<>"rv_database" in
   let base=Source_events.Known (Source_events.const relative_base) in
   let segments=Hashtbl.create 64 and unit_names=ref SS.empty in
   let rec convert ~owner ~scope p =
@@ -238,10 +301,16 @@ let plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:string list) (qe
       | Seq (a,b) -> items (items acc a) b
       | Skip -> acc
       | p -> p::acc in
+    (* With [loop_runs] (`walk loop-runs`) a loop whose body makes no call joins
+       the run around it, as the PPM planner's runs include loops: a lookup leaf's
+       frame updates over the target register are then one unit, not one per bit.
+       The run's extraction walks the loop's trips itself, a trip count from an
+       unavailable table reserved at its largest value. *)
     let loose = function
       | Stmt _ -> true
-      | Guard (_,b) -> SS.is_empty (callees SS.empty b) && not (let rec loops = function
-          | ForRange _ -> true | Seq (a,b) -> loops a || loops b | Guard (_,b) -> loops b | _ -> false in loops b)
+      | ForRange (_,_,_,b) when loop_runs -> SS.is_empty (callees SS.empty b)
+      | Guard (_,b) -> SS.is_empty (callees SS.empty b) && (loop_runs || not (let rec loops = function
+          | ForRange _ -> true | Seq (a,b) -> loops a || loops b | Guard (_,b) -> loops b | _ -> false in loops b))
       | _ -> false in
     let segment run =
       let body=List.fold_left (fun a s -> if a=Skip then s else Seq (a,s)) Skip run in
@@ -249,7 +318,7 @@ let plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:string list) (qe
       let vars=List.sort_uniq compare (List.concat_map Sysc_ir.expr_vars exprs)
         |> List.filter (fun v -> not (List.mem v binders)) in
       let data=List.concat_map (key_vars unknown_tables) (prog_data_exprs body)
-        @ List.concat_map pow_vars exprs in
+        @ List.concat_map pow_vars exprs @ List.concat_map (table_vars unknown_tables) exprs in
       (* A program parameter the run names, not shadowed by a formal or a loop
          variable, takes its input value (it names one record either way). *)
       let formals=if owner="program" then [] else formal_names (formals_of owner) in
@@ -262,10 +331,28 @@ let plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:string list) (qe
       let id=Hashtbl.length segments+1 in
       let name=Printf.sprintf "%s#%d" owner id in
       Hashtbl.add segments id ();
+      (* A run without binders is the same unit on other blocks wherever its
+         expressions agree up to one move of its data blocks: its key is the
+         value of every other expression and of the data blocks relative to the
+         lowest (Longest_path.relabel). The textbook transform's controlled
+         rotations are then extracted once per distance, not once per pair. *)
+      let stmts=prog_stmts body in
+      let blocks=List.concat_map stmt_block_exprs stmts in
+      let others=List.filter (fun e -> not (List.memq e blocks)) exprs in
+      let movable=binders=[] && blocks<>[] && extracts_own_merges stmts in
       Computed (List.map (fun v -> Gexpr.Var v) known, fun values ->
         let bindings=List.map2 (fun v n -> v,Source_events.Known (Source_events.const n)) known values
           @ List.map (fun v -> v,Source_events.Hidden) hidden @ List.map (fun v -> v,base) rebased in
-        register (Unit_segment id) (List.map snd bindings) (Some (name,bindings,body))) in
+        let relocation=if not movable then None else
+          try
+            let slot e = Source_events.known_or_hidden ~arrays ~unknown:unknown_tables bindings e in
+            let bs=List.map (fun e -> match slot e with
+              | Source_events.Known v when not v.origin -> v.base
+              | _ -> raise Exit) blocks in
+            let low=List.fold_left min max_int bs in
+            Some ((List.map (fun b -> b-low) bs,List.map slot others),low)
+          with Exit | Gexpr.Refused _ | Source_events.Withheld _ -> None in
+        register (Unit_segment id) (List.map snd bindings) (Some (name,bindings,body)) relocation) in
     let rec go acc run = function
       | [] -> (match run with [] -> acc | r -> Sequence (acc,segment (List.rev r)))
       | x::rest when loose x -> go acc (x::run) rest
@@ -304,7 +391,7 @@ let plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:string list) (qe
                   | exception Gexpr.Refused m when Source_events.beyond_machine m -> Source_events.Hidden)
               | FIdx _ when keyed f -> Source_events.Hidden
               | FIdx _ -> base) pairs in
-            register (Unit_gadget n) slots None)
+            register (Unit_gadget n) slots None None)
       | _ -> fail "unexpected QEC structural node" in
     go Zero [] (List.rev (items [] p)) in
   let decls=Hashtbl.create 64 in
@@ -315,7 +402,7 @@ let plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:string list) (qe
     prices=[id_tag,Q.zero;"qec_toffoli_requests",Q.zero];
     ppm_leaf=(fun _ -> fail "QEC plan has no PPM leaves");
     qec_leaf=(fun _ _ _ -> fail "QEC plan charges only its units")} in
-  let interpreted=Layer_walk.run ~capture_plan:true ~trip_limit:200000000 ~unknown_tables
+  let interpreted=Layer_walk.run ~capture_plan:true ~share_calls:shared_calls ~trip_limit:200000000 ~unknown_tables
     ~point ~arrays ~profile decls root in
   let plan=match interpreted.plan with Some p -> p | None -> fail "QEC plan missing" in
   {plan;unit_gadgets=SS.elements !unit_names;interpreted}

@@ -157,8 +157,8 @@ let prove_le ?(monus=false) ?(finite=false) ~hyps a b =
           | None -> List.iter visit (Sys_expression_sharing.children e)
     end in
     visit a; visit b; List.rev !bounds in
-  (geometry <> hyps && Nat_inequality.le ~hyps:(bounded @ geometry) ~monus ~finite a b)
-  || Nat_inequality.le ~hyps:(bounded @ hyps) ~monus ~finite a b
+  (geometry <> hyps && Nat_inequality.le ~hyps:(bounded @ geometry) ~monus a b)
+  || Nat_inequality.le ~hyps:(bounded @ hyps) ~monus a b
 
 let le_facts a b = prove_le ~hyps:!facts a b
 

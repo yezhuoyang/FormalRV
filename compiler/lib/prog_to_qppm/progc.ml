@@ -147,7 +147,7 @@ let is_path (nm : string) : bool = ends_with ".prog" nm
 (** [!!] FOUR UNITS' SOURCES LIVE BESIDE THEIR LEAN PROOFS, NOT IN [Examples/].
     [cuccaro], [gidney] and [modmult] are bound by [prog_env ... from "..."] in
     [FormalRV/Arithmetic/Corpus/CorpusArith*.lean], and [Shor] by the whole
-    [FormalRV/Audit/Vanilla/] lane -- the path string is part of those proofs, so
+    [FormalRV/Audit/Textbook/] lane -- the path string is part of those proofs, so
     the source cannot move without moving them.  Only the DERIVED artifacts land
     in [Examples/<Subject>/]. *)
 let src_of (nm : string) : string =

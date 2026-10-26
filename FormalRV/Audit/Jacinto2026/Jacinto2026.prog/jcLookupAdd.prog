@@ -1,0 +1,5 @@
+gadget jcLookupAdd[q: dim, c: cb + stepRec](wq, hq, sB, yB, tOff, cb):
+  jcLookup(wq, hq, bits, expWire, wExp, sB, cBase, tBase, tOff, cb) @ id()
+  jcAdder(bits, jL, tBase, yB, cBase, cb + 2^wq - 2) @ id()
+  jcUnlookup(hq, sB, tOff, cb + 2^wq - 2 + jL - 1) @ id()
+

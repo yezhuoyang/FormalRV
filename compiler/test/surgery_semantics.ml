@@ -207,7 +207,7 @@ let factor ?(logical=0) patch lkind : Qec_ast.lfactor =
 let trivial : Code.block =
   { name = "Trivial"; n = 1; k = 1; d = 1; stabs = []
   ; log_x = [Code.uniform Code.PX ([0])]
-  ; log_z = [Code.uniform Code.PZ ([0])]; phases = [] }
+  ; log_z = [Code.uniform Code.PZ ([0])]; phases = []; tgates = [] }
 
 (* Independently derive the signed Hermitian observable from the declaration.
    Ybar = i Xbar Zbar: apply Zbar first and Xbar second, then multiply by i.
@@ -1008,11 +1008,11 @@ let () =
   let axes = [Qppm_ast.X; Qppm_ast.Y; Qppm_ast.Z] in
   let repetition : Code.block = {name="Repetition2";n=2;k=1;d=1;
     stabs=[Code.oper_of_word "ZZ"];log_x=[Code.oper_of_word "XX"];
-    log_z=[Code.oper_of_word "ZI"]; phases = []} in
+    log_z=[Code.oper_of_word "ZI"]; phases = []; tgates = []} in
   let union : Code.block = {name="SemanticOracleOnly";n=3;k=2;d=1;
     stabs=[Code.oper_of_word "ZZI"];
     log_x=List.map Code.oper_of_word ["XXI";"IIX"];
-    log_z=List.map Code.oper_of_word ["ZII";"IIZ"]; phases = []} in
+    log_z=List.map Code.oper_of_word ["ZII";"IIZ"]; phases = []; tgates = []} in
   let families : Qec_families.t =
     [{name="Memory";code=repetition;count=Lit 1;base=Lit 0};
      {name="Processor";code=trivial;count=Lit 1;base=Lit 2}] in
@@ -1115,7 +1115,7 @@ let check_transfer_channels () =
   let memory : Code.block = {name="PackedTransferMemory";n=3;k=2;d=1;
     stabs=[Code.oper_of_word "ZZI"];
     log_x=List.map Code.oper_of_word ["XXI";"IIX"];
-    log_z=List.map Code.oper_of_word ["ZII";"IIZ"]; phases = []} in
+    log_z=List.map Code.oper_of_word ["ZII";"IIZ"]; phases = []; tgates = []} in
   let processor={trivial with name="TransferProcessor"} in
   let cases=ref 0 and mutations=ref 0 in
   let check_case name memory source destination retained roundtrip mutate_source =
@@ -1217,7 +1217,7 @@ let check_streaming_channels () =
   let memory : Code.block = {name="PackedStreamingMemory";n=3;k=2;d=1;
     stabs=[Code.oper_of_word "ZZI"];
     log_x=List.map Code.oper_of_word ["XXI";"IIX"];
-    log_z=List.map Code.oper_of_word ["ZII";"IIZ"]; phases = []} in
+    log_z=List.map Code.oper_of_word ["ZII";"IIZ"]; phases = []; tgates = []} in
   let processor={trivial with name="StreamingProcessor"} in
   let cases=ref 0 and mutations=ref 0 in
   let check_case memory source destination retained erase phase mutate =

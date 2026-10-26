@@ -3,7 +3,7 @@ import FormalRV.QParamSpec.Hoare.ExpMeasure
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 import FormalRV.QParamSpec.Basis.AdaptiveReadout
 import FormalRV.QParamSpec.Basis.PhaseBandBasis
-import FormalRV.Audit.Vanilla.Semantic.Composition.Proof
+import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 
 /-!
 # The actual Beverland feedback and readout cell

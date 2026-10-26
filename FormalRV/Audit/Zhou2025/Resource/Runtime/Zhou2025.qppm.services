@@ -1,0 +1,18 @@
+services Zhou2025.qppm
+tick 500 ns
+service joint_pauli_product_measurement 1000000 ns
+service single_qubit_measurement 500000 ns
+service measured_outcome_reaction 1000000 ns
+service ccz_state_preparation 34000000 ns
+service t_state_preparation 7000000 ns
+service y_state_preparation 0 ns
+service rotation_t_step 2500000 ns
+assumption joint_ppm source Library/2505.15907/src/main.tex:684,706-708 text A joint Pauli-product measurement is a transversal gate and the one syndrome-extraction round that follows it, about 1 ms (the round's gates take about 400 us and the 500-us measurement is pipelined with the moves).
+assumption single_measurement source Library/2505.15907/src/main.tex:162-173 text A single-qubit logical measurement takes the 500-us measurement time.
+assumption reaction source Library/2505.15907/src/main.tex:710 text A measured outcome is usable 1 ms (the reaction time) after its measurement; guarded corrections and choices wait for it.
+assumption ccz_states source OURS text An auto-corrected CCZ state is ready 34 ms after its preparation starts (about 7 rounds of cultivation and d rounds of growth at about 1 ms a round; the paper states no latency, Sec. III.6); preparations are not limited in number at this layer.
+assumption t_states source OURS text A T state is ready 7 ms after its preparation starts (one cultivation copy); the paper costs no T state outside its factories.
+assumption rotation_steps source OURS text A synthesized rotation with k T states takes k sequential T-teleport steps on its axis qubits, each a joint measurement (1 ms), an ancilla readout (0.5 ms) and the reaction for its fix-up (1 ms).
+assumption y_states source OURS text A |Y+> preparation (a stabiliser state) takes zero time; the measurements that consume it are timed.
+assumption frames source OURS text Pauli-frame updates and record parities are classical and take zero time; dependencies through their records are kept.
+assumption system_limits source Library/2505.15907/src/main.tex:488-531 text Finite factory counts (up to 192), movement and service capacities are System assumptions; this layer's value is the longest path.

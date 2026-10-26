@@ -1,0 +1,5 @@
+gadget gRestL[LogicData: 5147, c: 359831227392, ancilla: 360211597712](t, qecParam105, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d13_w16_ws[16] Cold, Surface[83361548 + (P/16 - 1)*83361548 + 95175457] LogicalAncilla, Surface[5131] Hot2):
+  requires 16 ≤ P ∧ qecParam105 + 1358016 ≤ recBase + 987712 + (P + P/16*15)*84876
+  for 0 <= qecSpecial74 < 16:
+    gRestLane(qecSpecial74, t, 506*qecSpecial74*122 + 147*qecSpecial74*5*13 + 7*qecSpecial74*5*68 + 7*qecSpecial74*5*4*4 + 7*qecSpecial74*5*57*4 + 5*qecSpecial74*236 + qecParam105 + 21*qecSpecial74*8 + qecSpecial74*65 + qecSpecial74*12*52*2 + qecSpecial74*4*2, 0, qecSpecial74*22513224857, qecSpecial74*567610, qecSpecial74*22489451712, qecSpecial74*47238473, Cold, LogicalAncilla, Hot2)
+

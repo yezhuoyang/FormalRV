@@ -1,0 +1,7 @@
+spec gL1Core:
+  requires       expBase + m ≤ dlogBase ∧ dlogBase + 3*D ≤ addrBase ∧ addrBase + w1 ≤ ppBase
+  ∧ ppBase + 2^w1 ≤ top ∧ top ≤ cb ∧ j < W1
+  outcomes       none
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gL1Core(j, dlogBase, addrBase, ppBase, tOff, cb) + pT * NT_gL1Core(j, dlogBase, addrBase, ppBase, tOff, cb) + pI * N_I)
+  resource   { meas: 13·D+6·(D·2^(w1))+6·w1+13·(w1·(2^(w1-1)-1))+110·(D-1)+6·(w1-1)+18·((w1-1)·(2^(w1-1)-1))+6, frame: 15·D+9·(D·2^(w1))+8·w1+15·(w1·(2^(w1-1)-1))+147·(D-1)+8·(w1-1)+24·((w1-1)·(2^(w1-1)-1))+10, magicT: 2·(D-1)+(w1-1)·(2^(w1-1)-1), synthEps: 0 }
+

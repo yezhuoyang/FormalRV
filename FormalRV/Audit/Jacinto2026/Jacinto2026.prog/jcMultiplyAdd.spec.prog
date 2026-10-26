@@ -1,0 +1,3 @@
+spec jcMultiplyAdd:
+  requires numFullMul + 1 = numWinMul ∧ numFullMul*wMul < jL ∧ jL ≤ (numFullMul + 1)*wMul
+

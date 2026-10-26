@@ -619,7 +619,7 @@ and parse_block (ind : int) (ls : line list) : ast list * line list =
                 let inner = String.sub t (i + 2) (String.length t - i - 5) in
                 (match List.map (fun x -> int_of_string_opt (trim x)) (String.split_on_char ',' inner) with
                  | [ Some n; Some k; Some d ] when name <> "" ->
-                     cur := Some { Code.name; n; k; d; stabs = []; log_x = []; log_z = []; phases = [] }
+                     cur := Some { Code.name; n; k; d; stabs = []; log_x = []; log_z = []; phases = []; tgates = [] }
                  | _ -> fail "line %d: expected `<Name> [[n,k,d]]:`" l.ln)
             | _ -> fail "line %d: expected `<Name> [[n,k,d]]:`" l.ln
           end
@@ -660,6 +660,41 @@ and parse_block (ind : int) (ls : line list) : ast list * line list =
                       cur := Some { b with Code.phases = b.Code.phases @ [ ph ] }
                   | _ -> fail "line %d: expected `phase <name> every <period> checks [lo,hi)`" l.ln)
               | _ -> fail "line %d: expected `phase <name> every <period> checks [lo,hi)`" l.ln
+            end
+            (* `gate <name> layer <op> <op> ... [relabel <i>,<j>,...]`: a declared transversal gate of
+               one block (docs/design/TRANSVERSAL_GATES.md); an op is `G[q]` or `G[q,r]` *)
+            else if starts_with "gate " t then begin
+              let bad () = fail "line %d: expected `gate <name> layer <op> ... [relabel <i>,...]`, an op `G[q]` or `G[q,r]`" l.ln in
+              let ints s = List.map (fun x -> match int_of_string_opt (trim x) with Some i -> i | None -> bad ())
+                  (String.split_on_char ',' s) in
+              let rest, trelabel = match split_top_str " relabel " (trim (drop 5 t)) with
+                | [ r ] -> r, None
+                | [ r; m ] -> r, Some (Array.of_list (ints (trim m)))
+                | _ -> bad () in
+              match split_top_str " layer " rest with
+              | [ name; ops ] ->
+                  let op w = match String.index_opt w '[' with
+                    | Some i when ends_with "]" w && i > 0 ->
+                        (String.sub w 0 i, ints (String.sub w (i + 1) (String.length w - i - 2)))
+                    | _ -> bad () in
+                  let tops = List.map op (List.filter (fun w -> w <> "") (String.split_on_char ' ' (trim ops))) in
+                  let tname = trim name in
+                  if tname = "" || String.contains tname ' ' || tops = [] then bad ();
+                  List.iter (fun (g, qs) ->
+                    let arity = match g with
+                      | "H" | "S" | "Sdg" | "X" | "Z" -> 1 | "CZ" | "CNOT" -> 2
+                      | _ -> fail "line %d: gate `%s`: an op is H, S, Sdg, X, Z, CZ or CNOT" l.ln tname in
+                    if List.length qs <> arity || List.exists (fun q -> q < 0 || q >= b.Code.n) qs then
+                      fail "line %d: gate `%s`: op %s on qubits outside the block or of the wrong arity" l.ln tname g) tops;
+                  (match trelabel with
+                   | Some r when Array.length r <> b.Code.n
+                                 || List.sort compare (Array.to_list r) <> List.init b.Code.n (fun i -> i) ->
+                       fail "line %d: gate `%s`: a relabelling is a permutation of the block's %d qubits" l.ln tname b.Code.n
+                   | _ -> ());
+                  if List.exists (fun (g : Code.tgate) -> g.Code.tname = tname) b.Code.tgates then
+                    fail "line %d: gate `%s` declared twice" l.ln tname;
+                  cur := Some { b with Code.tgates = b.Code.tgates @ [ { Code.tname; tops; trelabel } ] }
+              | _ -> bad ()
             end
             else if starts_with "logX[" t || starts_with "logZ[" t then begin
               let is_x = starts_with "logX[" t in

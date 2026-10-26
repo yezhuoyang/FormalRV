@@ -1,0 +1,50 @@
+gadget jcCosetInit(nL, nc, nn, zB, ctl, cB, cb):
+  for 0 <= k < nc:
+    prepare |Y+> -> anc[6·k]
+    measure Z q[ctl] Z anc[6·k] -> m[12·k]
+    measure X anc[6·k] -> m[12·k+1]
+    when m[12·k]:
+      frame Z q[ctl]
+    when m[12·k+1]:
+      frame Z q[ctl]
+    prepare |Y+> -> anc[6·k+1]
+    measure X q[ctl] Z anc[6·k+1] -> m[12·k+2]
+    measure X anc[6·k+1] -> m[12·k+3]
+    when m[12·k+2]:
+      frame X q[ctl]
+    when m[12·k+3]:
+      frame X q[ctl]
+    prepare |Y+> -> anc[6·k+2]
+    measure Z q[ctl] Z anc[6·k+2] -> m[12·k+4]
+    measure X anc[6·k+2] -> m[12·k+5]
+    when m[12·k+4]:
+      frame Z q[ctl]
+    when m[12·k+5]:
+      frame Z q[ctl]
+    jcScCtrlAddConst(nL, (nn·2^(k)) mod 2, k, ctl, zB, cB, cb+2·(k·nL)) @ id()
+    prepare |Y+> -> anc[6·k+3]
+    measure Z q[ctl] Z anc[6·k+3] -> m[12·k+6]
+    measure X anc[6·k+3] -> m[12·k+7]
+    when m[12·k+6]:
+      frame Z q[ctl]
+    when m[12·k+7]:
+      frame Z q[ctl]
+    prepare |Y+> -> anc[6·k+4]
+    measure X q[ctl] Z anc[6·k+4] -> m[12·k+8]
+    measure X anc[6·k+4] -> m[12·k+9]
+    when m[12·k+8]:
+      frame X q[ctl]
+    when m[12·k+9]:
+      frame X q[ctl]
+    prepare |Y+> -> anc[6·k+5]
+    measure Z q[ctl] Z anc[6·k+5] -> m[12·k+10]
+    measure X anc[6·k+5] -> m[12·k+11]
+    when m[12·k+10]:
+      frame Z q[ctl]
+    when m[12·k+11]:
+      frame Z q[ctl]
+    measure Z q[ctl] -> c[cb+2·(k·nL)+nL-1]
+    when c[cb+2·(k·nL)+nL-1]:
+      frame X q[ctl]
+      jcScComparePhase(nL, k, zB, cB, cb+2·(k·nL)+nL) @ id()
+

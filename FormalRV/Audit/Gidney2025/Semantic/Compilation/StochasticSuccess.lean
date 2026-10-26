@@ -30,7 +30,7 @@ realisation because the artifact passes the located checker: `artifact_checked`,
 The shot count is proved here, at the `.qppm` layer: the layers below are assumed to realise its
 rates and supply only the time of an attempt.  At the paper's published rates, over the `.qppm`'s
 own locations and its idle locations for the System row's time, `g25_budget` and `g25_value` give
-the useful-pair event a probability of at least `9.48·10⁻⁶` per run.
+the useful-pair event a probability of at least `0.0424` per run.
 -/
 
 set_option autoImplicit false

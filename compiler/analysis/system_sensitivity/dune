@@ -1,7 +1,7 @@
 (library
  (name finite_service_sensitivity)
  (wrapped false)
- (modules service_model gap_attribution layer_walk layer_program source_events verification_scope shot_count pinnacle pinnacle_code source_branch pinnacle_pauli beverland_psspc)
+ (modules service_model gap_attribution layer_walk layer_program source_events source_branch verification_scope shot_count pinnacle pinnacle_code pinnacle_pauli beverland_psspc zhou_model jacinto_model)
  (modes byte native)
  (libraries zarith yojson formalrv_compile))
 
@@ -76,8 +76,7 @@
  (modules pinnacle_reduction_cases)
  (modes byte)
  (libraries finite_service_sensitivity formalrv_compile)
- (deps (source_tree ../../../FormalRV/Examples/Pinnacle)
-       (source_tree ../../../FormalRV/Arithmetic)))
+ (deps (universe)))
 
 (test
  (name pinnacle_code_cases)
@@ -96,9 +95,7 @@
  (modules map_inline_cases)
  (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile)
- (deps (source_tree ../../../FormalRV/Audit/Gidney2025/Gidney2025.prog)
-       (source_tree ../../../FormalRV/Audit/Pinnacle/Pinnacle.prog)
-       (source_tree ../../../FormalRV/Arithmetic)))
+ (deps (universe)))
 
 (executable
  (name prepare_mapped_qppm)
@@ -111,7 +108,7 @@
  (modules pinnacle_lookup_cases)
  (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile)
- (deps (source_tree ../../../FormalRV/Arithmetic/PowerProductLookup)))
+ (deps (universe)))
 
 (test
  (name jones_toffoli_cases)
@@ -135,8 +132,7 @@
  (name beverland_psspc_cases)
  (modules beverland_psspc_cases)
  (modes byte exe)
- (deps (source_tree ../../../FormalRV/Audit/Beverland2022/Beverland2022.prog)
-       (source_tree ../../../FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog))
+ (deps (universe))
  (libraries finite_service_sensitivity formalrv_compile))
 
 (executable
@@ -144,6 +140,37 @@
  (modules prepare_beverland_psspc)
  (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile yojson))
+
+(executable
+ (name export_zhou)
+ (modules export_zhou)
+ (modes byte exe)
+ (libraries finite_service_sensitivity yojson))
+
+(test
+ (name zhou_cases)
+ (modules zhou_cases)
+ (modes byte)
+ (libraries finite_service_sensitivity))
+
+(executable
+ (name export_jacinto)
+ (modules export_jacinto)
+ (modes byte exe)
+ (libraries finite_service_sensitivity yojson))
+
+(test
+ (name jacinto_cases)
+ (modules jacinto_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity))
+
+(test
+ (name jacinto_source_cases)
+ (modules jacinto_source_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile)
+ (deps (universe)))
 
 (test
  (name entry_contract_cases)

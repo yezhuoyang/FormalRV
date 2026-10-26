@@ -184,6 +184,9 @@ let () = try
       (if r.records=[] then "none" else String.concat " + " (List.map Gexpr.pp r.records));
     input) in
   let code=Code.resolve ~declared:input.Qppm_ast.codes_decl code_name distance in
+  (* --opt transversal-gates: the code's built-in transversal gates (the rotated surface code's H̄),
+     declared in the output's `codes:` block (docs/design/TRANSVERSAL_GATES.md) *)
+  let code=if !(Optional_passes.transversal_gates.cell) then Code.with_builtin_tgates code else code in
   if code.Code.d <> distance then
     failwith "declared code distance differs from the explicitly requested distance";
   Printf.printf "Preparing QEC using %s [[%d,%d,%d]], %d source gadgets\n%!"
@@ -199,12 +202,16 @@ let () = try
     Printf.printf "  (%s)\n%!" Qec_lowering.reset_read_status;
   let lower ~quiet =
     let lowered=Qec_lowering.compile_with lowering ?layout code input in
+    (* The authored parts, systems and placements of the --codes-from catalogs are carried into the
+       QEC; a symmetry is declared only where surgery-windows uses one, as before them. *)
     let lowered={lowered with Rules1.file={lowered.file with Qec_ast.fsurgery=
-      Surgery_windows_pass.append_declarations lowered.file.fsurgery code_surgery}} in
+      Surgery_windows_pass.append_declarations lowered.file.fsurgery
+        (List.filter (function Qec_ast.SSym _ -> false | _ -> true) code_surgery)}} in
     (* --requires: each gadget spec's precondition, carried into the .qec (Qec_requires) before
        the spacelike rewrite, whose trips inherit it *)
     let lowered=if not !carry_requires then lowered else begin
       let file,n=Qec_requires.attach ~fixed:(fun g -> Option.value ~default:[] (List.assoc_opt g report.specialized_calls))
+          ~globals:(if !(Optional_passes.specialize_requires.cell) then report.specialized else [])
           ~placed:!(Optional_passes.placed_requires.cell) ~source:contract_source lowered.Rules1.file in
       let file=match entry_binding with None -> file | Some (entry,dimension) ->
         let file=Qppm_entry_contract.bind_dimension ~entry ~dimension file in

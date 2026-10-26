@@ -528,13 +528,13 @@ theorem requires_transport (fuel : Nat) :
     (freshOff_of requires_fresh_K) pctx pctxS pctxS_agree
 
 theorem synthEps_at (k : Nat) : pctxS.lookupArr "synthEps" k = ((ctDepthEps k : ℝ) : ℂ) := by
-  simp [Ctx.lookupArr, pctxS, pctx, synthArrs]
+  simp [Ctx.lookupArr, pctxS, pctx, PointContext.pointCtx, synthArrs]
 
 theorem synthBits_at (d : Nat) : pctxS.lookupArr "synthBits" d = ((ctDepthL d : ℕ) : ℂ) := by
-  simp [Ctx.lookupArr, pctxS, pctx, synthArrs]
+  simp [Ctx.lookupArr, pctxS, pctx, PointContext.pointCtx, synthArrs]
 
 theorem tSynth_at (d : Nat) : pctxS.lookupArr "tSynth" d = ((ctDepthT d : ℕ) : ℂ) := by
-  simp [Ctx.lookupArr, pctxS, pctx, synthArrs]
+  simp [Ctx.lookupArr, pctxS, pctx, PointContext.pointCtx, synthArrs]
 
 theorem hu_S : ∀ s, pctxS.lookupVar s = (uP s : ℂ) := hu_P
 theorem hrb_S : pctxS.recBase = uP "top" := rfl

@@ -8,7 +8,8 @@
       specialization `Resource/Inputs/PaperMachine_q1M/spec.args` at `maskBits = 28`) and the
       instance tables `TR = ⟨primes, gens, dwT⟩` of the kernel-checked residue-system
       certificates `FormalRV.Shor.Witness.RSA2048Residue` (`dwT`: the window logarithms).
-  §2  the block functions and the tables: every block at base `t` holds `anfTab a W f` for its
+  §2  the block functions and the tables (the loop-3 block functions are `PointContext`'s at `TR`,
+      shared with the Gidney2025Fixed point): every block at base `t` holds `anfTab a W f` for its
       function `f`, so the `.prog`'s `lookupVal` reads back `f` (`WitnessTables.anfFoldN_anfTab`);
       `tbarR` is the transposed table `tbarOf` over `tanfR`.  Regions inside prime `i`'s stride
       `i*32768`:
@@ -24,7 +25,7 @@
   `RSA2048Residue.primes_bounds` at the bound index `i < 21696`; nothing is enumerated.  No `sorry`,
   no `axiom`, no `native_decide`; `decide +kernel` evaluates `N / 2^2015` once.
 -/
-import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTablesAt
+import FormalRV.Audit.Gidney2025.Semantic.Validation.PointContext
 import FormalRV.Shor.Witness.RSA2048Residue.Logs
 
 set_option autoImplicit false
@@ -111,36 +112,28 @@ theorem mtrunc_value : FormalRV.Shor.Witness.RSA2048.N / 2 ^ 2015 = 4753864465 :
 
 /-! ## §2  The block functions and the tables -/
 
-/-- the `lookup3aVal(w3, i, j, k, addr)` value at `w3 = 3` -/
-noncomputable def v3a (i j k a : Nat) : Nat :=
-  ((a % 2 ^ 3 * 2 ^ (k * 3)) % TR.pr i * ((TR.gr i) ^ ((a / 2 ^ 3) * 2 ^ (j * 3)) % TR.pr i))
-    % TR.pr i
+/-- the `lookup3aVal(w3, i, j, k, addr)` value at `w3 = 3` (`PointContext.v3a` at `TR`) -/
+noncomputable abbrev v3a (i j k a : Nat) : Nat := PointContext.v3a TR i j k a
 
-/-- the `lookup3aInvVal(w3, i, j, k, addr)` value at `w3 = 3` -/
-noncomputable def v3inv (i j k a : Nat) : Nat :=
-  ((a % 2 ^ 3 * 2 ^ (k * 3)) % TR.pr i *
-    (((TR.gr i) ^ (TR.pr i - 2) % TR.pr i) ^ ((a / 2 ^ 3) * 2 ^ (j * 3)) % TR.pr i)) % TR.pr i
+/-- the `lookup3aInvVal(w3, i, j, k, addr)` value at `w3 = 3` (`PointContext.v3inv` at `TR`) -/
+noncomputable abbrev v3inv (i j k a : Nat) : Nat := PointContext.v3inv TR i j k a
 
 /-- L1 block `j` of prime `i`: the `lookup1(P, mx, D, w1, i, j, ·)` entry, the window logarithm
 of prime `i` minus that of prime `i - 1` -/
 noncomputable def f1 (i j : Nat) : Nat → Nat := delta TR 21696 214 32 6 i j
 
 /-- L3c block of prime `i`: `lookup3cVal(i, addr)` -/
-noncomputable def f3c (i a : Nat) : Nat := TR.gr i ^ a % TR.pr i
+noncomputable abbrev f3c (i a : Nat) : Nat := PointContext.f3c TR i a
 
 /-- L3a block `q = j*7 + k`: the negated loop-3 window `(2^22 - (p - v) % p) % 2^22` -/
-noncomputable def f3a (i q a : Nat) : Nat :=
-  (2 ^ 22 - (TR.pr i - v3a i (q / 7) (q % 7) a) % TR.pr i) % 2 ^ 22
+noncomputable abbrev f3a (i q a : Nat) : Nat := PointContext.f3a TR i q a
 
 /-- the coherent pair's cube-1 word at `idx = t*14 + r`: the inverse window for `r < 7`, the
 negated forward window `(p - v) % p` for `r ≥ 7` -/
-noncomputable def f3b1 (i idx a : Nat) : Nat :=
-  if idx % 14 < 7 then v3inv i (idx / 14) (idx % 14) a
-  else (TR.pr i - v3a i (idx / 14) (idx % 14 - 7) a) % TR.pr i
+noncomputable abbrev f3b1 (i idx a : Nat) : Nat := PointContext.f3b1 TR i idx a
 
 /-- L3b block `q = 2*idx + cube`: cube 1 is `f3b1`, cube 0 its complement `(2^22 - (p - ·))` -/
-noncomputable def f3b (i q a : Nat) : Nat :=
-  if q % 2 = 1 then f3b1 i (q / 2) a else (2 ^ 22 - (TR.pr i - f3b1 i (q / 2) a)) % 2 ^ 22
+noncomputable abbrev f3b (i q a : Nat) : Nat := PointContext.f3b TR i q a
 
 /-- the `lookup4Val(w4, i, j, addr)` value at the point (`P = 21696`, `w4 = 5`, `shT = 2015`) -/
 noncomputable def wc4 (i j a : Nat) : Nat :=
@@ -158,36 +151,27 @@ noncomputable def f4 (i q a : Nat) : Nat :=
   else 2 ^ 34 - (4753864465 - (4753864465 - wc4 i (q / 2) a) % 4753864465)
 
 theorem v3a_lt {i : Nat} (hi : i < 21696) (j k a : Nat) : v3a i j k a < TR.pr i :=
-  Nat.mod_lt _ (pr_pos hi)
+  PointContext.v3a_lt TR (pr_pos hi) j k a
 
 theorem v3inv_lt {i : Nat} (hi : i < 21696) (j k a : Nat) : v3inv i j k a < TR.pr i :=
-  Nat.mod_lt _ (pr_pos hi)
+  PointContext.v3inv_lt TR (pr_pos hi) j k a
 
-theorem f3b1_lt {i : Nat} (hi : i < 21696) (idx a : Nat) : f3b1 i idx a < TR.pr i := by
-  unfold f3b1
-  split_ifs
-  · exact v3inv_lt hi _ _ _
-  · exact Nat.mod_lt _ (pr_pos hi)
+theorem f3b1_lt {i : Nat} (hi : i < 21696) (idx a : Nat) : f3b1 i idx a < TR.pr i :=
+  PointContext.f3b1_lt TR (pr_pos hi) idx a
 
-theorem f3b_c1 (i idx a : Nat) : f3b i (2 * idx + 1) a = f3b1 i idx a := by
-  unfold f3b
-  rw [if_pos (show (2 * idx + 1) % 2 = 1 by omega), show (2 * idx + 1) / 2 = idx by omega]
+theorem f3b_c1 (i idx a : Nat) : f3b i (2 * idx + 1) a = f3b1 i idx a :=
+  PointContext.f3b_c1 TR i idx a
 
 theorem f3b_c0 (i idx a : Nat) :
-    f3b i (2 * idx) a = (2 ^ 22 - (TR.pr i - f3b1 i idx a)) % 2 ^ 22 := by
-  unfold f3b
-  rw [if_neg (show ¬ (2 * idx % 2 = 1) by omega), show 2 * idx / 2 = idx by omega]
+    f3b i (2 * idx) a = (2 ^ 22 - (TR.pr i - f3b1 i idx a)) % 2 ^ 22 :=
+  PointContext.f3b_c0 TR i idx a
 
-theorem f3b1_lo (i t r a : Nat) (hr : r < 7) : f3b1 i (t * 14 + r) a = v3inv i t r a := by
-  unfold f3b1
-  rw [if_pos (show (t * 14 + r) % 14 < 7 by omega), show (t * 14 + r) / 14 = t by omega,
-    show (t * 14 + r) % 14 = r by omega]
+theorem f3b1_lo (i t r a : Nat) (hr : r < 7) : f3b1 i (t * 14 + r) a = v3inv i t r a :=
+  PointContext.f3b1_lo TR i t r a hr
 
 theorem f3b1_hi (i t r a : Nat) (hr : r < 7) :
-    f3b1 i (t * 14 + 7 + r) a = (TR.pr i - v3a i t r a) % TR.pr i := by
-  unfold f3b1
-  rw [if_neg (show ¬ ((t * 14 + 7 + r) % 14 < 7) by omega),
-    show (t * 14 + 7 + r) / 14 = t by omega, show (t * 14 + 7 + r) % 14 - 7 = r by omega]
+    f3b1 i (t * 14 + 7 + r) a = (TR.pr i - v3a i t r a) % TR.pr i :=
+  PointContext.f3b1_hi TR i t r a hr
 
 /-- ★ offset `r` of prime `i`'s stride: the ANF word of the block `r` falls in, or `0`. -/
 noncomputable def tanfAt (i r : Nat) : Nat :=
@@ -279,13 +263,9 @@ theorem hOfR_hi (base : Nat) (h : 31424 ≤ base % 32768) : 2 ^ hOfR base = 4 :=
   unfold hOfR; rw [if_pos h]; rfl
 
 /-- ★ THE PAPER-POINT CONTEXT: the point's variables, the constructed tables, the instance
-arrays, and the record base at the program's declared width `q: top = 1695`. -/
-noncomputable def pctx : Ctx :=
-  { vars := natEnv params
-    arrs := [ ("Tanf", fun j => ((tanfR j : Nat) : ℂ)), ("Tbar", fun j => ((tbarR j : Nat) : ℂ))
-            , ("Pmod", fun j => ((prR j : Nat) : ℂ)), ("Pm1", fun j => ((prR j - 1 : Nat) : ℂ))
-            , ("Gpr", fun j => ((grR j : Nat) : ℂ)), ("DLW", fun j => ((dwT j : Nat) : ℂ)) ]
-    rbase := 1695 }
+arrays, and the record base at the program's declared width `q: top = 1695`
+(`PointContext.pointCtx`). -/
+noncomputable def pctx : Ctx := PointContext.pointCtx params tanfR tbarR TR 1695
 
 theorem pctx_rbase : pctx.recBase = 1695 := rfl
 
@@ -336,22 +316,22 @@ section vals
 @[simp] theorem pv_recTop : pctx.lookupVar "recTop" = ((1056339811 : Nat) : ℂ) := rfl
 @[simp] theorem pv_dim : pctx.lookupVar "dim" = ((36893488148475443044 : Nat) : ℂ) := rfl
 
-theorem pa_Tanf (j : Nat) : pctx.lookupArr "Tanf" j = ((tanfR j : Nat) : ℂ) := by
-  simp [Ctx.lookupArr, pctx]
-theorem pa_Tbar (j : Nat) : pctx.lookupArr "Tbar" j = ((tbarR j : Nat) : ℂ) := by
-  simp [Ctx.lookupArr, pctx]
-theorem pa_Pmod (j : Nat) : pctx.lookupArr "Pmod" j = ((TR.pr j : Nat) : ℂ) := by
-  simp [Ctx.lookupArr, pctx, TR]
-theorem pa_Pm1 (j : Nat) : pctx.lookupArr "Pm1" j = ((TR.pr j - 1 : Nat) : ℂ) := by
-  simp [Ctx.lookupArr, pctx, TR]
-theorem pa_Gpr (j : Nat) : pctx.lookupArr "Gpr" j = ((TR.gr j : Nat) : ℂ) := by
-  simp [Ctx.lookupArr, pctx, TR]
-theorem pa_DLW (j : Nat) : pctx.lookupArr "DLW" j = ((TR.dw j : Nat) : ℂ) := by
-  simp [Ctx.lookupArr, pctx, TR]
+theorem pa_Tanf (j : Nat) : pctx.lookupArr "Tanf" j = ((tanfR j : Nat) : ℂ) :=
+  PointContext.lookup_Tanf j
+theorem pa_Tbar (j : Nat) : pctx.lookupArr "Tbar" j = ((tbarR j : Nat) : ℂ) :=
+  PointContext.lookup_Tbar j
+theorem pa_Pmod (j : Nat) : pctx.lookupArr "Pmod" j = ((TR.pr j : Nat) : ℂ) :=
+  PointContext.lookup_Pmod j
+theorem pa_Pm1 (j : Nat) : pctx.lookupArr "Pm1" j = ((TR.pr j - 1 : Nat) : ℂ) :=
+  PointContext.lookup_Pm1 j
+theorem pa_Gpr (j : Nat) : pctx.lookupArr "Gpr" j = ((TR.gr j : Nat) : ℂ) :=
+  PointContext.lookup_Gpr j
+theorem pa_DLW (j : Nat) : pctx.lookupArr "DLW" j = ((TR.dw j : Nat) : ℂ) :=
+  PointContext.lookup_DLW j
 
 /-- ★ the paper-point context carries the instance tables `TR`
 (`Pmod = primes`, `Gpr = gens`, `DLW = dwT`). -/
-theorem tables_at : TR.At pctx := ⟨pa_Pmod, pa_Gpr, pa_DLW⟩
+theorem tables_at : TR.At pctx := PointContext.pointCtx_tables
 end vals
 
 #verify_clean tables_at

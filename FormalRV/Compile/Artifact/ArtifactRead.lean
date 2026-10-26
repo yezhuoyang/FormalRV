@@ -452,13 +452,30 @@ def readCodeRows : Nat → CodeBlock → Lines → Option (CodeBlock × Lines)
               let [lo, hi] := splitChars ',' range | none
               readCodeRows fuel { code with phases := code.phases ++
                 [⟨String.ofList name, ← parseIdxChars (trim period), ← nat lo, ← nat hi⟩] } rest
+          else if let some row := consumePrefix "gate " text then
+            -- `gate <name> layer <op> ... [relabel <i>,...]`, an op `G[q]` or `G[q,r]`
+            -- (docs/design/TRANSVERSAL_GATES.md)
+            let (row, relabel) ← match cut " relabel " row with
+              | some (r, l) => do
+                  let ns ← (splitChars ',' l).mapM nat
+                  pure (r, some ns)
+              | none => pure (row, none)
+            let (name, ops) ← cut " layer " row
+            let name := trim name
+            if name.isEmpty || name.contains ' ' then none else
+              let ops ← (pieces ' ' ops).mapM fun w ↦ do
+                let g := w.takeWhile (· != '[')
+                let (args, tail) ← between '[' ']' (w.drop g.length)
+                if g.isEmpty || !(trim tail).isEmpty then none else
+                  pure (String.ofList g, ← (splitChars ',' args).mapM nat)
+              readCodeRows fuel { code with gates := code.gates ++ [⟨String.ofList name, ops, relabel⟩] } rest
           else none
 
 def readCodeHeader (text : List Char) : Option CodeBlock := do
   let (name, dims) ← cut " [[" text
   let dims ← suffix "]]:" dims
   let [n, k, d] := pieces ',' dims | none
-  return ⟨String.ofList (trim name), ← nat n, ← nat k, ← nat d, [], [], [], []⟩
+  return ⟨String.ofList (trim name), ← nat n, ← nat k, ← nat d, [], [], [], [], []⟩
 
 /-- A source's `codes:` block: user code declarations only, no merged descriptors. -/
 def readCodeDecls : Nat → List CodeBlock → Lines → Option (List CodeBlock × Lines)
@@ -928,6 +945,19 @@ def readTargetLeafWithFamilies (families : List String) (depth : Nat) (parents :
     let rest ← consumePrefix "<- " rest
     let (sel, tail) ← readSelector depth rest
     if !(trim tail).isEmpty then none else return (.storeSrc reg idx sel, parents)
+  else if let some rest := consumePrefix "transversal " text then
+    -- `transversal G F[e1] F[e2]` or `transversal G F[e]` (docs/design/TRANSVERSAL_GATES.md)
+    let gate :: blocks := pieces ' ' rest | none
+    let block (b : List Char) : Option LFactor := do
+      let family := b.takeWhile (· != '[')
+      let (index, tail) ← between '[' ']' (b.drop family.length)
+      if family.isEmpty || !(trim tail).isEmpty then none else
+        return ⟨String.ofList family, ← parseIdxChars (trim index), .lit 0, .z, 0⟩
+    let bs ← blocks.mapM block
+    let g := String.ofList gate
+    let arity := if g = "CX" ∨ g = "CZ" ∨ g = "XCX" then 2
+      else if g = "H" ∨ g = "S" ∨ g = "Sdg" then 1 else 0
+    if arity = 0 || bs.length != arity then none else return (.transversal g bs, parents)
   else if let some rest := consumePrefix "measure " text then
     -- a destructive readout of one logical factor (docs/design/QPPM_TO_QEC_PASSES.md §8.10)
     let (axis, rest) ← cut " -> c" rest
@@ -1056,8 +1086,12 @@ def resourceMatches (text : List Char) (f : File) : Bool :=
   match readResource text with
   | none => false
   | some fields =>
+    let total (name : String) := ArtifactSurface.count name f.body +
+      (f.gadgets.map fun g ↦ ArtifactSurface.count name g.gbody).sum
+    -- `transversals` stands last, and only when nonzero (`Qec_print.counts_pretty`)
     let names := ["merges", "extracts", "decodes", "allocs", "magic", "frames", "ppmrots",
-      "log_meas", "calls", "loops", "guards", "preps"]
+      "log_meas", "calls", "loops", "guards", "preps"] ++
+      (if total "transversals" > 0 then ["transversals"] else [])
     fields.length == names.length && (fields.zip names).all fun (field, name) ↦
       equal field.1 name && field.2 == ArtifactSurface.count name f.body +
         (f.gadgets.map fun g ↦ ArtifactSurface.count name g.gbody).sum

@@ -1,0 +1,4 @@
+spec jcQROM:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_jcQROM(d, W, eB, we, sB, ancB, tB, ctl, base, tOff, cb) + pT * NT_jcQROM(d, W, eB, we, sB, ancB, tB, ctl, base, tOff, cb) + pI * N_I)
+  resource   { meas: 3066·W+31171, frame: 4088·W+37303, magicT: 511, synthEps: 0 }
+

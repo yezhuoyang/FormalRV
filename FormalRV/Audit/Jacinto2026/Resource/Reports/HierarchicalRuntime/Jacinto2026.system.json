@@ -1,0 +1,69 @@
+{
+ "schema": "formalrv-hierarchical-runtime-system-v1",
+ "paper": "jacinto2026",
+ "layer": "system",
+ "status": "ESTABLISHED",
+ "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
+ "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
+ "source_revision": "9d5089c0",
+ "binaries_built_from": "the working tree at 9d5089c0 with this session's uncommitted compiler edits (compiler/analysis/system_sensitivity/{prepare_mapped_qppm,source_events,shot_count,export_hierarchy}.ml; none touches qec_sys_staged or the VM), built with dune in compiler/_build and ftq_vm/ocaml/_build; the listing digests identify the compiled programs",
+ "vm_source_sha1": "0919f047321b7a1525c494d5014c39c79892eeb6",
+ "recipe": {
+  "qppm": "prepare_mapped_qppm FormalRV/Audit/Jacinto2026/Jacinto2026.prog --ccx-open -o Jacinto2026.qppm (each Toffoli through one regular |CCZ>, S-CCX and S-CCX-OPEN)",
+  "qec": "prepare_qec Jacinto2026.qppm --code surface --distance 35 --requires --opt synth-rotations,grid-layers,fuse-cx,fuse-cz,fuse-fanout,fuse-ccz,fuse-toffoli,dead-port-read,fuse-cx-pair,fuse-hcxh,reset-read,pipeline-carry",
+  "system": "qec_sys_staged Jacinto2026.qec --machine Resource/Inputs/monolithic.machine --maintenance background --point Resource/Inputs/monolithic.inputs --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops,call-ranges,exact-quotients,table-slots",
+  "vm": "resource_vm Jacinto2026.sysprog --json --require-specs --machine Resource/Inputs/monolithic.machine --inputs Resource/Inputs/monolithic.inputs"
+ },
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/Jacinto2026/Resource/Inputs/monolithic.machine",
+   "md5": "1c0ba694f3de09e0e0a3b05c0d6c5896"
+  },
+  {
+   "path": "FormalRV/Audit/Jacinto2026/Resource/Inputs/monolithic.inputs",
+   "md5": "f37fd3d317f8f0922238750b0970b950"
+  }
+ ],
+ "qec_md5": "0930e6c510f7d20bd6f60510123985b8",
+ "listing_md5": "fc1ed3ef41942a6721d8f8df737770c1",
+ "vm_report": "FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint/vm.json",
+ "listing_installed": "FormalRV/Audit/Jacinto2026/Jacinto2026.sysprog",
+ "written_specification": {
+  "program_runtime_ns": "3214528353010346",
+  "program_qubits": 25296124,
+  "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line."
+ },
+ "vm": {
+  "status": "RESOURCE_VALIDATED",
+  "mode": "resource-only-upper-bound",
+  "require_specs": true,
+  "runtime_upper_bound_ns": 3214528353010346,
+  "peak_qubits_upper_bound": 22786922,
+  "cpu_seconds": 1028.741496,
+  "listing_md5": "fc1ed3ef41942a6721d8f8df737770c1",
+  "inputs_md5": "f37fd3d317f8f0922238750b0970b950"
+ },
+ "result": {
+  "runtime_ns": "3214528353010346",
+  "hours": 892.9245425028739,
+  "days": 37.20518927095308
+ },
+ "failures": [],
+ "compile_seconds": 1061,
+ "compile_peak_gb": 14.1,
+ "vm_seconds": 1030,
+ "vm_peak_gb": 12.7,
+ "assumptions": [
+  {
+   "name": "factories",
+   "source": "Library/2504.08891/src/Resource_estimation.tex:38-42",
+   "text": "Two CCZ factories (factory 4, 109.3 us a state) on the monolithic processor."
+  },
+  {
+   "name": "network",
+   "source": "OURS",
+   "text": "The monolithic column: the network layer (Bell-pair seams, per-link rates) has no FormalRV operation and is not modelled."
+  }
+ ],
+ "change_2026_10_21": "Recompiled after the .qppm took one regular |CCZ> for every Toffoli, the three open windows too (S-CCX-OPEN), where those three were seven-T bodies that the lowering had fused into |CCZ> requests already: the .qec holds the same operations with one fix-up block in another order, and the derived deadline and peak are unchanged."
+}

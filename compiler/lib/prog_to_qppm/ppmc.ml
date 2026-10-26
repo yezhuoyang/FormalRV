@@ -20,7 +20,7 @@
    and Lean's emitter runs in the interpreter — not because it does less.
 
    ⚠ WHAT THIS DOES NOT DO.  It does not run the CONTROL PRE-PASS
-   (`elimCtrlG`/`ctlClose`, `Audit/Vanilla/CtrlDescend.lean`), which the two
+   (`elimCtrlG`/`ctlClose`, `Audit/Textbook/CtrlDescend.lean`), which the two
    Shor units need and whose slot table is a hand-validated INPUT rather than a
    derivation.  Those two REFUSE here, by name, rather than emitting something
    plausible.

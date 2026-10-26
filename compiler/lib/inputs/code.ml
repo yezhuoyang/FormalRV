@@ -103,6 +103,16 @@ type phase =
   ; lo : int
   ; hi : int }
 
+(** A declared transversal gate of one block (docs/design/TRANSVERSAL_GATES.md): physical gates on
+    the block's qubits, in order (`H`, `S`, `Sdg`, `X`, `Z` on one qubit; `CZ`, `CNOT` on two), then
+    a relabelling: the qubit at index q is afterwards the qubit at index `relabel.(q)` (the atoms'
+    move; `None` is no move).  A declaration is a claim, certified before any use
+    (`Sysc_transversal`), never assumed. *)
+type tgate =
+  { tname : string
+  ; tops : (string * int list) list
+  ; trelabel : int array option }
+
 type block =
   { name : string
   ; n : int                       (* data qubits *)
@@ -114,7 +124,10 @@ type block =
     (* The declared check phases, in order.  `[]` is the single phase every block had before
        phases existed: every check, every round.  Declared phases tile `[0, |stabs|)`
        (`check_wf`). *)
-  ; phases : phase list }
+  ; phases : phase list
+    (* The declared single-block transversal gates (`gate` rows); `[]` for a code that declares
+       none, which prints as it always has. *)
+  ; tgates : tgate list }
 
 (** The checks a phase extracts: `stabs[lo, hi)` in declared order.  `None` is every check,
     the unphased extraction.  An undeclared phase name is an error naming the declared ones. *)
@@ -281,7 +294,21 @@ let rotated_surface (d : int) : block =
          conjugate operator. *)
   ; log_x = [ uniform (PX) (List.init d (fun r -> ridx r 0)) ]
   ; log_z = [ uniform (PZ) (List.init d (fun c -> ridx 0 c)) ]
-  ; phases = [] }
+  ; phases = []; tgates = [] }
+
+(** The rotated surface code's transversal H̄ (arXiv:2412.01391, Fig. 1): H on every data qubit,
+    then the π/2 patch rotation (r, c) -> (c, d-1-r) of this code's indexing (qubit (r, c) is
+    r*d + c), which maps the X- and Z-type faces H exchanged back onto the declared ones and logical
+    X (column 0) onto logical Z (row 0).  A declaration like any other: `Sysc_transversal`
+    certifies it. *)
+let rotated_surface_h (d : int) : tgate =
+  { tname = "H"; tops = List.init (d * d) (fun q -> ("H", [ q ]))
+  ; trelabel = Some (Array.init (d * d) (fun q -> let r = q / d and c = q mod d in (c * d) + (d - 1 - r))) }
+
+(** A code with its built-in transversal gates attached (the rotated surface code's H̄), for
+    `--opt transversal-gates`; any other code as it is. *)
+let with_builtin_tgates (b : block) : block =
+  if b.name = "Surface" && b.n = b.d * b.d && b.tgates = [] then { b with tgates = [ rotated_surface_h b.d ] } else b
 
 (* Litinski, arXiv:1808.02892v3, Appendix A Figure 37: the six-boundary
    two-qubit patch, using the shown width 2d rather than the optional 2d-1.
@@ -321,7 +348,7 @@ let two_qubit_surface (d : int) : block =
              uniform PX (List.init d (fun x -> at (d + x) (d - 1)))]
   ; log_z = [uniform PZ (List.init d (fun x -> at x 0));
              uniform PZ (List.init (d + 1) (fun x -> at x (d - 1)))]
-  ; phases = [] }
+  ; phases = []; tgates = [] }
 
 (* ── §3.  A6c — the declared code is CHECKED, not assumed. ───────────────── *)
 
@@ -639,7 +666,7 @@ let steane : block =
       List.map (fun sup -> uniform (PX) (sup)) x
       @ List.map (fun sup -> uniform (PZ) (sup)) x
   ; log_x = [ uniform (PX) ([ 0; 1; 2 ]) ]
-  ; log_z = [ uniform (PZ) ([ 0; 1; 2 ]) ]; phases = [] }
+  ; log_z = [ uniform (PZ) ([ 0; 1; 2 ]) ]; phases = []; tgates = [] }
 
 (** A rate-carrying block with k > 1 — the case the surface patch never exercises
     and where `logical_per_block` stops being 1.  ⚠ Deliberately small: the point
@@ -677,7 +704,7 @@ let two_logical : block =
   ; log_x = [ uniform (PX) ([ 0; 1 ])
             ; uniform (PX) ([ 1; 2; 4 ]) ]
   ; log_z = [ uniform (PZ) ([ 0; 2; 4 ])
-            ; uniform (PZ) ([ 0; 1 ]) ]; phases = [] }
+            ; uniform (PZ) ([ 0; 1 ]) ]; phases = []; tgates = [] }
 
 (** ★ THE [[5,1,3]] CODE — THE SMALLEST PERFECT CODE, AND NOT CSS.  Its four
     generators `XZZXI` and cyclic shifts each carry BOTH letters, so nothing about
@@ -693,7 +720,7 @@ let five_qubit : block =
   ; d = 3
   ; stabs = List.map oper_of_word [ "XZZXI"; "IXZZX"; "XIXZZ"; "ZXIXZ" ]
   ; log_x = [ oper_of_word "XXXXX" ]
-  ; log_z = [ oper_of_word "ZZZZZ" ]; phases = [] }
+  ; log_z = [ oper_of_word "ZZZZZ" ]; phases = []; tgates = [] }
 
 (* ── §3b.  ★★ THE TWO CAIN–XU LIFTED-PRODUCT CODES.               [brief §3.2] ──
 
@@ -745,7 +772,7 @@ let lp_block ~(name : string) ~(n : int) ~(k : int) ~(d : int)
         (Array.map (fun h -> uniform (PX) (support_of_hex h)) lx)
   ; log_z =
       Array.to_list
-        (Array.map (fun h -> uniform (PZ) (support_of_hex h)) lz); phases = [] }
+        (Array.map (fun h -> uniform (PZ) (support_of_hex h)) lz); phases = []; tgates = [] }
 
 (** Cain–Xu's MEMORY code, LP(A, A†) at ℓ = 75 on the 3×7 seed — `[[4350,1224,≤20]]`.
     ⚠ BUILT LAZILY.  The block materialises 1224 logical supports averaging ~560

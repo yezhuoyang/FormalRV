@@ -43,6 +43,11 @@ let inputs ?(overrides=[]) path =
     | _ -> None in
   overrides@List.filter (fun (k,_) -> not (List.mem_assoc k overrides)) !point,arrays,List.rev !omitted
 
+(* The md5 of a text with carriage returns removed: the program a report was
+   made for, and a report a later step reads. A checkout's line endings change
+   neither, so the md5 is the same from every clone. *)
+let lf_md5 t = Digest.to_hex (Digest.string (String.concat "" (String.split_on_char '\r' t)))
+
 let fingerprint root path =
   let content=Artifact_io.read_file (Filename.concat root path) in
   `Assoc ["path",text path;"joined_bytes_md5",text (Digest.to_hex (Digest.string content))]
@@ -95,14 +100,25 @@ let uncommitted_sources root paths =
   (try Sys.remove out with _ -> ());
   names
 
+(* The commit the root is at, by git itself: a worktree's .git is a file and a
+   branch's ref may be packed, neither of which a read of .git/HEAD follows. *)
 let git_head root =
-  let read p = try Some (String.trim (Artifact_io.read_file (Filename.concat root p))) with _ -> None in
-  match read ".git/HEAD" with
-  | Some h when String.starts_with ~prefix:"ref: " h ->
-      let r=String.sub h 5 (String.length h-5) in
-      (match read (".git/"^r) with Some c -> c | None -> "unresolved "^r)
-  | Some c -> c
-  | None -> "unknown"
+  let out=Filename.temp_file "formalrv-head" ".txt" in
+  let code=Sys.command (Printf.sprintf "git -C %s rev-parse HEAD > %s 2> %s" (Filename.quote root)
+    (Filename.quote out) Filename.null) in
+  let head=if code<>0 then "unknown" else String.trim (Artifact_io.read_file out) in
+  (try Sys.remove out with _ -> ());
+  head
+
+(* A source with control blocks (textbook Shor wraps its modular
+   exponentiation in `ctrl j:`) is planned as the compiler elaborates it
+   ([Progc.elaborate]: control elimination, whose soundness Lean proves for that
+   source in Audit/Textbook/Semantic/Compilation/ControlElimination, then
+   reversal); a source without one is planned as written, as before. *)
+let as_compiled (f : Prog.prog_file) =
+  let ctl=List.exists (fun (g : Prog.gadget_decl) -> Ctrl_elim.has_ctrl g.dbody) f.fgadgets
+    || List.exists (fun (p : Prog.prog_decl) -> Ctrl_elim.has_ctrl p.pbody) f.fprograms in
+  if ctl then Progc.elaborate f else f
 
 (* A stage's paper: its spec's `paper`, else the Audit folder of its program. *)
 let paper_of (spec : Runtime_spec.spec) = match spec.paper with
@@ -133,6 +149,11 @@ let hrs mode spec_path root report_path cert_path =
   let services_file=Filename.concat (Filename.dirname spec_path) spec.services_path in
   let services_text=Artifact_io.read_file services_file in
   let services=Runtime_spec.parse_services services_text in
+  (* The revision and the uncommitted sources as the run starts, when the
+     executable's MD5 is read too: a walk takes hours, and the tree may move
+     on before its report is written. *)
+  let revision=git_head root
+  and uncommitted=uncommitted_sources root ["compiler";"FormalRV/Resource/Runtime";spec_path;services_file] in
   let paper=paper_of spec in
   let extra=spec.specialize in
   let overrides,(point,arrays,unknown_tables)=spec_inputs root spec in
@@ -141,10 +162,13 @@ let hrs mode spec_path root report_path cert_path =
     | "check" -> let lp=Longest_path.create `Check in Longest_path.load lp cert_path; lp
     | m -> refuse ("unknown --hrs mode "^m) in
   lp.marks_key <- List.mem "marks" spec.walk;
+  (* FORMALRV_HRS_CHECK_BESIDE=1: `both` checks in a second domain beside the
+     generation (Longest_path.run), one walk's time instead of two. *)
+  lp.beside <- mode="both" && Sys.getenv_opt "FORMALRV_HRS_CHECK_BESIDE" = Some "1";
   let started=Sys.time () in
   let program_text,program_md5=match spec.layer with
-    | Runtime_spec.Prog -> let t=Progc.load_prog (Filename.concat root spec.program) in t,Digest.to_hex (Digest.string t)
-    | _ -> let t=Artifact_io.read_file (Filename.concat root spec.program) in t,Digest.to_hex (Digest.string t) in
+    | Runtime_spec.Prog -> let t=Progc.load_prog (Filename.concat root spec.program) in t,lf_md5 t
+    | _ -> let t=Artifact_io.read_file (Filename.concat root spec.program) in t,lf_md5 t in
   let timed=List.map fst spec.timed in
   let source_path () = match spec.source with
     | Some s -> s
@@ -157,7 +181,7 @@ let hrs mode spec_path root report_path cert_path =
     let r=Layer_program.run ~trip_limit:200000000 ~point ~arrays ~unknown_tables ~profile
       ~macro:(fun ~controls:_ _ _ -> None) ~node:(fun _ -> None)
       ~leaf:census_leaf
-      (Prog.parse_file (Progc.load_prog (Filename.concat root (source_path ())))) in
+      (as_compiled (Prog.parse_file (Progc.load_prog (Filename.concat root (source_path ()))))) in
     Option.value ~default:Z.zero (List.assoc_opt "uncovered_source_toffolis" r.totals.work) in
   let file_md5 p = Digest.to_hex (Digest.string (Artifact_io.read_file p)) in
   let layer_name=match spec.layer with Runtime_spec.Prog -> "prog" | Qppm -> "qppm" | Qec -> "qec" in
@@ -177,9 +201,8 @@ let hrs mode spec_path root report_path cert_path =
      "evidence_scope",text "The longest path of the exact stage at the selected input is computed unit by unit with per-wire frontiers (no barriers) by the OCaml checker of record, which checks every certified start against its dependencies (entry frontier, the unit's own order, and per record the write mark for a read and the access mark for a write of a record no earlier event of the unit wrote; records are named by the layer: the program's, the Pauli frame of a program wire, a record of a walked gadget's call frame fresh at each call, or bits of a QEC outcome band) and compares the source Toffoli census. The longest-path characterization and the certificate, frontier-composition, translation and renaming rules are proved in Lean (FormalRV.Resource.Runtime.LongestPath, Schedule, Compose); the OCaml run is not a Lean kernel proof of this instance.";
      "paper",text paper;"layer",text layer_name;"label",text spec.rlabel;
      "mode",text mode;
-     "source_revision",text (git_head root);
-     "uncommitted_sources",strings (uncommitted_sources root ["compiler";"FormalRV/Resource/Runtime";
-       spec_path;services_file]);
+     "source_revision",text revision;
+     "uncommitted_sources",strings uncommitted;
      "producing_executable_md5",text (producing_executable_md5 ());
      "artifacts",`List (List.map (fingerprint root) ([spec.program;spec.inputs]@extra) @
        [`Assoc["path",text spec_path;"joined_bytes_md5",text (Digest.to_hex (Digest.string spec_text))];
@@ -199,18 +222,23 @@ let hrs mode spec_path root report_path cert_path =
        "assumptions",`List (List.map (fun (a:Runtime_spec.assumption) ->
          `Assoc["name",text a.aname;"source",text a.source;"text",text a.text]) services.assumptions)];
      "theorems",theorems] in
-  (* The plan cache beside the certificate, keyed by everything planning reads. *)
-  let cache=(cert_path^".plan",Digest.to_hex (Digest.string (String.concat "\n"
+  (* The plan cache beside the certificate, keyed by everything planning reads.
+     FORMALRV_HRS_PLAN_CACHE=0 neither reads nor writes it: writing marshals the
+     whole plan, which for 8.4e6 units (textbook Shor's transform) costs
+     gigabytes outside the heap. *)
+  let cache=if Sys.getenv_opt "FORMALRV_HRS_PLAN_CACHE"=Some "0" then None else Some (cert_path^".plan",Digest.to_hex (Digest.string (String.concat "\n"
     [producing_executable_md5 ();layer_name;program_md5;Digest.to_hex (Digest.string services_text);
      Digest.to_hex (Digest.string (Artifact_io.read_file (Filename.concat root spec.inputs)));
      String.concat "," (List.map (fun (k,v) -> k^"="^string_of_int v) point);
-     String.concat "," unknown_tables;String.concat "," spec.walk]))) in
+     String.concat "," unknown_tables;String.concat "," spec.walk;String.concat "," spec.decompose;
+     String.concat "," (List.map (fun (g,d) -> g^":"^string_of_int d) spec.split)]))) in
   let compute () = match spec.layer with
     | Runtime_spec.Prog ->
         let macros=List.map (fun (m,service) -> match service with
           | Some s -> m,s
           | None -> refuse ("the prog stage prices the Toffolis of each timed macro: `timed "^m^" <service>`")) spec.timed in
-        let r=Layer_runtime.prog ~cache ~lp ~services ~macros ~point ~arrays ~unknown_tables (Prog.parse_file program_text) in
+        let r=Layer_runtime.prog ?cache ~decompose:spec.decompose ~split:spec.split ~lp ~services ~macros ~point ~arrays ~unknown_tables
+          (as_compiled (Prog.parse_file program_text)) in
         let scheduled=List.fold_left (fun a (_,v) -> Z.add a v) Z.zero
           (List.filter (fun (k,_) -> List.mem k (List.map snd macros)) r.counts) in
         let census=source_toffolis () in
@@ -222,10 +250,11 @@ let hrs mode spec_path root report_path cert_path =
     | Runtime_spec.Qppm ->
         let wide_parity=if List.mem "wide-parities" spec.walk then Some 65_536 else None in
         let free_table_indices=List.mem "free-table-indices" spec.walk in
-        let r=Layer_runtime.qppm ~cache ?wide_parity ~free_table_indices ~lp ~services ~timed ~point ~arrays ~unknown_tables
-          (Qppm_parse.parse_file program_text) in
+        let r=Layer_runtime.qppm ?cache ?wide_parity ~free_table_indices ~decompose:spec.decompose ~split:spec.split
+          ~lp ~services ~timed ~point ~arrays ~unknown_tables (Qppm_parse.parse_file program_text) in
         r,`Assoc (List.map (fun (k,v) -> k,`String (Z.to_string v)) r.counts)
     | Runtime_spec.Qec ->
+        if spec.split<>[] then invalid_arg "export_hierarchy: split applies to the prog and qppm layers";
         let wide_parity=if List.mem "wide-parities" spec.walk then Some 65_536 else None in
         let free_table_indices=List.mem "free-table-indices" spec.walk in
         let file=Qec_text_input.parse program_text in
@@ -241,7 +270,8 @@ let hrs mode spec_path root report_path cert_path =
           if Z.sign ccz=0 && Z.equal magic_t (Z.mul (Z.of_int 4) census) then Some (magic_t,rotation_t)
           else refuse (Printf.sprintf "Toffoli coverage: %s CCZ-type requests and %s |T> requests besides rotations', source Toffoli census %s"
             (Z.to_string ccz) (Z.to_string magic_t) (Z.to_string census)) in
-        let r=Layer_runtime.qec ~cache ?wide_parity ~lp ~services ~timed ~point ~arrays ~unknown_tables file in
+        let r=Layer_runtime.qec ?cache ?wide_parity ~decompose:spec.decompose ~loop_runs:(List.mem "loop-runs" spec.walk)
+          ~shared_calls:(List.mem "shared-calls" spec.walk) ~lp ~services ~timed ~point ~arrays ~unknown_tables file in
         let requests=Option.value ~default:Z.zero (List.assoc_opt "magic_requests_ccz" r.counts) in
         let expected=match four_t with None -> census | Some _ -> Z.zero in
         if not (Z.equal requests expected) then
@@ -285,20 +315,32 @@ let hrs mode spec_path root report_path cert_path =
   match mode with
   | "both" ->
       (* Plan once: generate, store the certificate, then check the stored
-         certificate over the same plan with a fresh checker. *)
+         certificate over the same plan with a fresh checker; or, beside the
+         generation, compare every certificate the check took with the
+         stored one. *)
       Longest_path.save lp cert_path;
       let generated_runtime=Q.mul services.tick_ns (Q.of_int r.ticks) in
       Printf.eprintf "generate %s %s: %s ns (%.6f h)\n%!" paper layer_name (Q.to_string generated_runtime)
         (Q.to_float generated_runtime /. 3.6e12);
-      let checker=Longest_path.checker_of lp in
-      Longest_path.load checker cert_path;
       let t0=Sys.time () in
-      let ticks,counts=Longest_path.run checker r.plan in
+      let checker,(ticks,counts),walk=match lp.beside_check with
+        | Some (checker,outcome) ->
+            let checked=match outcome with Ok c -> c | Error e -> raise e in
+            let stored=Runtime_store.load cert_path in
+            Hashtbl.iter (fun k v -> if Hashtbl.find_opt stored k <> Some v then
+              refuse "the check beside the generation took a certificate other than the stored one") checker.certificates;
+            Longest_path.load checker cert_path;
+            checker,checked,["check_beside_generation",`Bool true]
+        | None ->
+            let checker=Longest_path.checker_of lp in
+            Longest_path.load checker cert_path;
+            let checked=Longest_path.run checker r.plan in
+            checker,checked,["walk_cpu_seconds",`Float (Sys.time ()-.t0)] in
       if ticks<>r.ticks then refuse (Printf.sprintf "the checked certificate takes %d ticks, the generated %d" ticks r.ticks);
       let _,local_ticks=Longest_path.split_local counts in
       if not (Z.equal local_ticks r.local_ticks) then refuse "the checked certificate gives other local-wire lifetimes";
       report ~mode:"check" ~path:report_path ~ticks ~local_ticks ~lp:checker
-        ~engine:(Layer_runtime.summary checker ["walk_cpu_seconds",`Float (Sys.time ()-.t0)]) ~seconds:(Sys.time ()-.started)
+        ~engine:(Layer_runtime.summary checker walk) ~seconds:(Sys.time ()-.started)
         ~extra:["generation",`Assoc["cpu_seconds",`Float seconds;"certificate_md5",text (file_md5 cert_path);
           "runtime",Gap_attribution.quantity generated_runtime;"engine",r.json]] ()
   | _ ->
@@ -373,7 +415,9 @@ let hrs_pin spec_path root report_path cert_path =
    QEC services' syndrome_round). On the PPM row, the .qppm's own schedule, the
    fresh PPM qubits are charged too, for their lifetimes in its certificate;
    below it their realisation changes and they are not charged. A row's
-   expected time is its attempts times its runtime.
+   expected time is its attempts times its runtime. A layer whose report is
+   missing or not established gives that row as not established, with the
+   report's blocker, as the System row does; the rows above it still stand.
 
    A paper is named by its runtime stem FormalRV/Audit/<Paper>/Resource/Runtime/<stem>:
    its stage specifications, its installed reports
@@ -384,8 +428,10 @@ let report_path_of stem layer =
   Filename.concat (Filename.concat (Filename.dirname (Filename.dirname stem)) "Reports/HierarchicalRuntime")
     (Filename.basename stem^"."^layer^".json")
 
-(* A stage's specification, its installed report (established, for this very
-   program) and its program text. *)
+(* A stage's specification, its installed report and its program text. The
+   report is [Ok] when it is established for this very program, [Error] with
+   its blocker when it is missing or not established (that row of the table is
+   then not established); a report made for another program is refused. *)
 let installed_stage root stem layer =
   let open Yojson.Safe.Util in
   let name=Filename.basename stem^"."^layer in
@@ -398,12 +444,15 @@ let installed_stage root stem layer =
   (* The report, or why the row has none: a stage whose runtime is not
      established blocks only its own row. *)
   let report=
-    if not (Sys.file_exists path) then Error (name^": no installed report") else
+    if not (Sys.file_exists path) then Error "no installed report" else
     let report=Yojson.Safe.from_file path in
-    if report |> member "status" |> to_string <> "ESTABLISHED" then Error (name^": the report is not established")
-    else if report |> member "program_md5" |> to_string <> Digest.to_hex (Digest.string text) then
-      refuse (name^": the report was made for another program")
-    else Ok report in
+    if report |> member "status" |> to_string <> "ESTABLISHED" then
+      Error (match report |> member "blocker" with `String b -> b | _ -> "the report is not established")
+    else begin
+      if report |> member "program_md5" |> to_string <> lf_md5 text then
+        refuse (name^": the report was made for another program");
+      Ok report
+    end in
   spec_path,spec,report,text
 
 (* An exact quantity of a report's result, if it has one. *)
@@ -414,9 +463,12 @@ let result_ns report key =
   | q -> Some (q |> member "exact_ns" |> to_string |> Q.of_string)
 
 let receipt root path =
-  `Assoc ["path",text path;"md5",text (Digest.to_hex (Digest.string (Artifact_io.read_file (Filename.concat root path))))]
+  `Assoc ["path",text path;"md5",text (lf_md5 (Artifact_io.read_file (Filename.concat root path)))]
 
-let expected_attempts root stem =
+(* [system_runtime], when given, is a System runtime from elsewhere than the
+   installed strict report, with its source: the System row is computed from it
+   by the same rule as every row, and names the source. *)
+let expected_attempts ?system_runtime root stem =
   let open Yojson.Safe.Util in
   let _,_,prog_report,_=installed_stage root stem "prog"
   and _,qppm_spec,qppm_report,qppm_text=installed_stage root stem "qppm"
@@ -434,8 +486,14 @@ let expected_attempts root stem =
   let ppm_life report=match result_ns report "local_wire_lifetime" with
     | Some q -> q | None -> refuse (stem^".qppm: the report records no local-wire lifetime; check the stage again") in
   let qec=Qec_text_input.parse qec_text in
-  let printed,(m,ccz,t,requests)=Shot_count.printed_counts
+  let printed,(m,ccz,t,plain_t,requests)=Shot_count.printed_counts
     ~free_table_indices:(List.mem "free-table-indices" qppm_spec.walk) ~point ~arrays ~unknown_tables (Qppm_parse.parse_file qppm_text) in
+  let census=match prog_report with
+    | Error blocker -> refuse (stem^".prog: the Toffoli census needs the program report: "^blocker)
+    | Ok report -> (match report |> member "detail" |> member "coverage" |> member "toffolis_in_source_census" with
+      | `String c -> Z.of_string c
+      | _ -> refuse (stem^".prog: the report records no source Toffoli census")) in
+  (try Shot_count.toffoli_states r ~census ~ccz ~plain_t with Invalid_argument e -> refuse (stem^": "^e));
   let r=Shot_count.at_point r ~requests in
   (* A row that rests on the source success is established when that success
      is proved, and conditional on the paper's own value when it is not. *)
@@ -456,6 +514,10 @@ let expected_attempts root stem =
     | Ok report -> timed_row ~fresh:(fresh report) (runtime report) in
   let system_path=report_path_of stem "system" in
   let system=
+    match system_runtime with
+    | Some (ns,source) ->
+        (match timed_row ~fresh:Q.zero ns with `Assoc xs -> `Assoc (xs @ ["runtime_source",text source]) | j -> j)
+    | None ->
     if not (Sys.file_exists (Filename.concat root system_path)) then
       `Assoc ["status",text "NOT_ESTABLISHED";"blocker",text "no System report"]
     else
@@ -541,6 +603,8 @@ let expected_attempts root stem =
     "register",`Assoc (List.map (fun (c,n) -> c,`Int n) register);
     "ancilla_code",text ancilla_code;
     "printed_qppm_counts",printed;
+    "source_toffoli_census",`String (Z.to_string census);
+    "toffoli_construction",text (Shot_count.toffoli_construction r);
     "success_model",(match model with Some _ -> text (stem^".success") | None -> `Null);
     "success_hierarchy",`List hierarchy;
     "rows",`Assoc [
@@ -548,9 +612,9 @@ let expected_attempts root stem =
       "ppm",row ~fresh:ppm_life qppm_report;
       "qec",row qec_report;
       "system",system];
-    "reports",`Assoc (List.filter_map (fun (layer,report) -> match report with
-      | Ok _ -> Some (layer,receipt root (report_path_of stem layer)) | Error _ -> None)
-      ["prog",prog_report;"qppm",qppm_report;"qec",qec_report])]
+    "reports",`Assoc (List.filter_map (fun layer ->
+      let path=report_path_of stem layer in
+      if Sys.file_exists (Filename.concat root path) then Some (layer,receipt root path) else None) ["prog";"qppm";"qec"])]
 
 let () =
   if Array.length Sys.argv=4 && Sys.argv.(1)="--hrs" && Sys.argv.(2)="busy" then begin
@@ -685,11 +749,11 @@ let () =
         fst (Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file body))
       else if Filename.check_suffix path ".qec" then
         let file=Qec_text_input.parse body in
-        (match Shot_count.qec_counts ~point ~arrays ~unknown_tables file with
-         | `Assoc xs,_ -> `Assoc (xs @ [
+        (match fst (Shot_count.qec_counts ~point ~arrays ~unknown_tables file) with
+         | `Assoc xs -> `Assoc (xs @ [
              "T_listing",`String (Z.to_string (Shot_count.listing_t_states ~point ~arrays ~unknown_tables file));
              "declared_tsynth_is_words",`Bool (Shot_count.tsynth_is_words ~arrays)])
-         | j,_ -> j)
+         | j -> j)
       else refuse "state counts read a .qppm or a .qec" in
     print_endline (Yojson.Safe.to_string (`Assoc ["artifact",text path;
       "md5",text (Digest.to_hex (Digest.string body));"counts",counts]));
@@ -697,17 +761,23 @@ let () =
   end;
   if Array.length Sys.argv>=4 && Sys.argv.(1)="--expected-attempts" then begin
     let root=Sys.argv.(2) and output=Sys.argv.(3) in
-    let stems=Array.to_list (Array.sub Sys.argv 4 (Array.length Sys.argv-4)) in
+    (* `--system-runtime STEM NS SOURCE` gives STEM's System row a runtime and its source. *)
+    let rec parse stems given = function
+      | "--system-runtime"::stem::ns::source::rest -> parse stems ((stem,(Q.of_string ns,source))::given) rest
+      | stem::rest -> parse (stem::stems) given rest
+      | [] -> List.rev stems,given in
+    let stems,given=parse [] [] (Array.to_list (Array.sub Sys.argv 4 (Array.length Sys.argv-4))) in
     save output (`Assoc ["schema",text "expected-attempts-v2";
       "producing_executable_md5",text (producing_executable_md5 ());
       "source_revision",text (git_head root);
       "scope",text "The shot count is proved at the .qppm layer: its printed shots line E[N] <= 1/(exp(-Λ)·b), with Λ over its own locations at the paper's published rates (its printed counts N_L and N_T, and its idle locations N_I = V, one logical carrier for one round). The layers below are assumed to realise these rates and supply only time: each row's V is every logical qubit of the program for the row's runtime, in rounds of the paper's code cycle, and on the PPM row also every fresh PPM qubit for its lifetime in the row's certificate. A row's expected time is its attempts times its runtime. Conditional on the rates.";
-      "papers",`Assoc (List.map (expected_attempts root) stems)]);
+      "papers",`Assoc (List.map (fun stem ->
+        expected_attempts ?system_runtime:(List.assoc_opt stem given) root stem) stems)]);
     Printf.eprintf "Expected attempts saved to %s\n%!" output;
     exit 0
   end;
   prerr_endline "usage: export_hierarchy --hrs (generate|check|both|settle|pin) STAGE.runtime ROOT REPORT.json CERT\n\
 \       export_hierarchy --hrs (busy|count) CERT.plan\n\
-\       export_hierarchy --expected-attempts ROOT OUTPUT.json RUNTIME_STEM...\n\
+\       export_hierarchy --expected-attempts ROOT OUTPUT.json [--system-runtime STEM NS SOURCE] RUNTIME_STEM...\n\
 \       export_hierarchy --state-counts ARTIFACT INPUTS";
   exit 2

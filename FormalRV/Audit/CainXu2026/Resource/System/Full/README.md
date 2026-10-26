@@ -2,7 +2,7 @@
 
 [System resources](../README.md) · [Gap guide](../../README.md)
 
-The paper-root stages contain the whole Shor program, with the decoded lookup since 2026-10-11. The inputs below are the ones a compile of it reads. The compile finishes since 2026-10-12 ([system resources](../README.md) has its record and the VM's state).
+The paper-root stages contain the whole Shor program, with the decoded lookup and one address zone for every lookup window. The inputs below are the ones a compile of it reads; the listing they give is installed as `CainXu2026.sysprog/` ([system resources](../README.md) has the compile, the VM's verdict and the digests).
 
 ## Generate a fresh candidate
 
@@ -12,15 +12,22 @@ From the repository root after building the compiler:
 python scripts/regenerate_paper_listings.py --papers CainXu2026 --dump --out compiler/_scratch/readme-cainxu-20261007
 ```
 
-The script reads the installed QEC stage, current machine, system contracts and paper-point inputs. It saves the candidate, checker logs and optional dump under scratch and does not install them. A successful compile still needs independent VM replay.
+The script reads the installed QEC stage, current machine, system contracts and paper-point inputs. It saves the candidate, checker logs and optional dump under scratch and does not install them. With the environment below it gives the installed listing byte for byte; [`../../Tools/Reproduce/reproduce.sh`](../../Tools/Reproduce/reproduce.sh) runs it, compares the result with `CainXu2026.sysprog/` and runs the VM by pieces.
 
-On a machine with about 16 GB free, set the compiler's heap budget first; the script passes its environment to the compiler. Without it the compile is stopped for memory, although its data fit:
+On a machine with about 16 GB free, set the compiler's heap budget first; the script passes its environment to the compiler. Without it the compile is stopped for memory, although its data fit. The installed listing was compiled with the compiler's own allocation check off, which changes no byte of the listing and saves time and memory:
 
 ```powershell
 $env:FORMALRV_HEAP_BUDGET_MB = 8500
+$env:SYSC_C5 = "off"
 ```
 
-The value is what the 32 GB development machine needed; a machine with more memory needs none.
+The budget is what the 32 GB development machine needed; a machine with more memory needs none.
+
+| Stage | md5 of the joined text (LF) |
+|---|---|
+| `CainXu2026.qppm` | `fe4056ef881c3e63d5d2e3d7c235ca2d` |
+| `CainXu2026.qec` | `e98613270e3ccba258ae2e9b57f0d62b` |
+| `CainXu2026.sysprog` | `c1ed2927b4258c626173f0f967d8100d` |
 
 | Input | Meaning |
 |---|---|

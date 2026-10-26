@@ -1,0 +1,3 @@
+spec gUnloop2Step:
+  resource { qubits: 806306 total, runtime: 41633852 ns, service_window: 0 .. 41633852 ns, gates: 76068 total, factories: 4 total, decoders: 540 total, classical_data_bandwidth: 781416 bits/us, qubit_routing_bandwidth: 74520 qubits/us, ancilla_bandwidth: 322416 qubits/us }
+

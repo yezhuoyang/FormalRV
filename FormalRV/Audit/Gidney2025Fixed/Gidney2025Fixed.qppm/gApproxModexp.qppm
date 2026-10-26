@@ -1,0 +1,5 @@
+gadget gApproxModexp(cb):
+  scatterBand() @ id()
+  gPrimes(cb) @ id()
+  tailAfterPrimes(3·P+(P·W1)·(2·D+(2^(w1)-w1)-2)+13·(((P·W3b)·ell)·(W3a-2))+10·((P·W3b)·(W3a-2))+4·(((P·W3b)·(W3a-2))·(2^(w3)-(w3+1)))+4·(((P·W3b)·(W3a-2))·(2^(2·w3)-(2·w3+1)))+((P·W3b)·(W3a-2))·(2^(2·w3)-2·w3)+(P·W4)·(5·f+2·(2^(w4)-w4)+2^(w4-w4/2)+2^(w4/2)-w4)+3·(P·ell)+(P·ell)·(W3a-2)+2·((P·(D-cl))·(D+cl-2))+P·(W3a-2)+2·(P·(2^(w3)-(w3+1)))+P·(2^(2·w3)-(2·w3+1))+cb) @ id()
+

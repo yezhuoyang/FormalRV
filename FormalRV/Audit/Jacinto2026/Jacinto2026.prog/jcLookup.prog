@@ -1,0 +1,6 @@
+gadget jcLookup[q: dim, c: cb + 2^wq - 2](wq, hq, W, eB, we, sB, ancB, tB, tOff, cb):
+  jcQROM(wq - 1, W, eB, we, sB, ancB, tB, sB + hq - 1, 2^(wq - 1), tOff, cb) @ id()
+  X(sB + hq - 1)
+  jcQROM(wq - 1, W, eB, we, sB, ancB, tB, sB + hq - 1, 0, tOff, cb + 2^(wq - 1) - 1) @ id()
+  X(sB + hq - 1)
+

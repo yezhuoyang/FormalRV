@@ -84,6 +84,7 @@ def statement (depth : Nat) (parents : Parents) (s : Stmt) : Option Parents := d
   | .ppmRot r => plain (target r.raxis && expression r.rexp && expression r.rmagic &&
       band r.ranc && band r.rbits && expression r.rrounds)
   | .storeSrc _ i sel => plain (expression i && selector depth sel)
+  | .transversal g bs => plain (name g && target bs)
 
 def program (depth : Nat) (parents : Parents) : Prog → Option Parents
   | .skip => some parents

@@ -5,7 +5,7 @@ open Sys_ast
 let code : Code.block = {name="FourTwoTwo";n=4;k=2;d=2;
   stabs=[Code.oper_of_word "XXXX";Code.oper_of_word "ZZZZ"];
   log_x=[Code.oper_of_word "XXII";Code.oper_of_word "XIXI"];
-  log_z=[Code.oper_of_word "ZIZI";Code.oper_of_word "ZZII"]; phases = []}
+  log_z=[Code.oper_of_word "ZIZI";Code.oper_of_word "ZZII"]; phases = []; tgates = []}
 
 let source count : Qec_ast.qec_file =
   let width=Mul(Var "rounds",Lit 2) in

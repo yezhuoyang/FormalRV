@@ -1,35 +1,34 @@
 {
   "generation": {
-    "cpu_seconds": 5140.454,
-    "certificate_md5": "818b126879d3ed0f992c93fae06b324b",
+    "cpu_seconds": 847.7030000000001,
+    "certificate_md5": "56ec0cd9e9611295c360390e6a041402",
     "runtime": {
-      "exact_ns": "3723451244693000000",
-      "seconds": 3723451244.693,
-      "hours": 1034292.0124147222,
-      "days": 43095.500517280096
+      "exact_ns": "3795181144287000000",
+      "seconds": 3795181144.287,
+      "hours": 1054216.9845241667,
+      "days": 43925.70768850695
     },
     "engine": {
-      "unit_forms": 160,
-      "unit_instances": 289132,
-      "unit_applications_computed": 2092850655,
-      "memo_hits": 2092850341,
+      "unit_forms": 86,
+      "unit_instances": 25202,
+      "unit_applications_computed": 2080691871,
+      "memo_hits": 2080691744,
       "certificates_checked": 0,
-      "certificates": 309,
-      "longest_unit_alone_ticks": 6486283,
+      "certificates": 126,
+      "longest_unit_alone_ticks": 6648723,
       "unit_gadgets": [
         "accYSwapG", "cPrepConst", "cPrepMasked", "copyWindowTo",
-        "cxExpMeasure", "cxIQFTRead", "decQROMCopies", "decQROMCopiesInv",
-        "decQROMLevel", "decQROMUnlevel", "decQROMWrite", "hadamards",
+        "cxExpMeasure", "cxIQFTRead", "decodedQROMSegCoh", "hadamards",
         "maskedPhaseParity", "powerProduct", "powerProductRelease",
         "qclaPieceAddC", "relocAdder"
       ],
-      "decomposed": [ "cxIQFT", "decodedQROMSegCoh" ],
-      "data_blocks": 44,
+      "decomposed": [ "cxIQFT" ],
+      "data_blocks": 17,
       "unresolved_branches": 0
     }
   },
   "detail": {
-    "longest_path_ticks": 3723451244693,
+    "longest_path_ticks": 3795181144287,
     "coverage": {
       "toffolis_in_source_census": "11078678128",
       "syndrome_or_merge_rounds_events": "201064365878",
@@ -39,22 +38,22 @@
       "decode_events": "402103125211"
     },
     "engine": {
-      "unit_forms": 160,
-      "unit_instances": 289132,
-      "unit_applications_computed": 2092850655,
-      "memo_hits": 2092850341,
-      "certificates_checked": 314,
-      "certificates": 309,
-      "longest_unit_alone_ticks": 6486283,
-      "walk_cpu_seconds": 2294.7349999999997
+      "unit_forms": 86,
+      "unit_instances": 25202,
+      "unit_applications_computed": 2080691871,
+      "memo_hits": 2080691744,
+      "certificates_checked": 127,
+      "certificates": 126,
+      "longest_unit_alone_ticks": 6648723,
+      "walk_cpu_seconds": 572.4839999999999
     }
   },
-  "cpu_seconds": 7512.61,
+  "cpu_seconds": 1429.281,
   "certificate": {
-    "file": "C:/t/ow/certs/CainXu2026.qec.cert",
-    "md5": "818b126879d3ed0f992c93fae06b324b",
-    "unit_schedules": 309,
-    "checked": 314
+    "file": "D:/formalrv_work/cx-install-20261023/hier/qec.cert",
+    "md5": "56ec0cd9e9611295c360390e6a041402",
+    "unit_schedules": 126,
+    "checked": 127
   },
   "mode": "check",
   "theorems": [
@@ -177,11 +176,11 @@
     ]
   },
   "options": "none: the stage is read as installed; no compiler option applies at this layer",
-  "program_md5": "befbb06127e10ce4b30fa34c42ee6c8d",
+  "program_md5": "e98613270e3ccba258ae2e9b57f0d62b",
   "artifacts": [
     {
       "path": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
-      "joined_bytes_md5": "befbb06127e10ce4b30fa34c42ee6c8d"
+      "joined_bytes_md5": "e98613270e3ccba258ae2e9b57f0d62b"
     },
     {
       "path": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
@@ -189,21 +188,16 @@
     },
     {
       "path": "FormalRV/Audit/CainXu2026/Resource/Runtime/CainXu2026.qec.runtime",
-      "joined_bytes_md5": "3e06eab8bd609010617b8e74fa059a3e"
+      "joined_bytes_md5": "7376b45f9b12ba7ddc6604b276887cfd"
     },
     {
       "path": "FormalRV/Audit/CainXu2026/Resource/Runtime\\CainXu2026.qec.services",
       "joined_bytes_md5": "c64966be6a8f5d6e25c2fc32ebd650bb"
     }
   ],
-  "producing_executable_md5": "78a36b4f8a9cfe0d2e0e2febee4373ca",
-  "uncommitted_sources": [
-    "compiler/analysis/system_sensitivity/dune",
-    "compiler/analysis/system_sensitivity/pinnacle_code.ml",
-    "compiler/analysis/system_sensitivity/pinnacle_lookup_cases.ml",
-    "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml"
-  ],
-  "source_revision": "115b66508fffe636eedba983ffb8e873c4392bdb",
+  "producing_executable_md5": "5f69926ab140725fe4c50b1873b98b0c",
+  "uncommitted_sources": [],
+  "source_revision": "ffe18d2fd2d5bd88b27556bfe46123686bb700b9",
   "label": "CainXu2026.qec",
   "layer": "qec",
   "paper": "cainxu",
@@ -213,34 +207,35 @@
   "status": "ESTABLISHED",
   "result": {
     "runtime": {
-      "exact_ns": "3723451244693000000",
-      "seconds": 3723451244.693,
-      "hours": 1034292.0124147222,
-      "days": 43095.500517280096
+      "exact_ns": "3795181144287000000",
+      "seconds": 3795181144.287,
+      "hours": 1054216.9845241667,
+      "days": 43925.70768850695
     },
     "within_written_bound": true,
     "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
     "local_wire_lifetime": {
-      "exact_ns": "48392981611499708000000",
-      "seconds": 48392981611499.71,
-      "hours": 13442494892.083252,
-      "days": 560103953.8368021
+      "exact_ns": "57340035778795260000000",
+      "seconds": 57340035778795.26,
+      "hours": 15927787716.332016,
+      "days": 663657821.513834
     }
   },
   "written_specification": {
     "bound": {
-      "exact_ns": "3723451244693000000",
-      "seconds": 3723451244.693,
-      "hours": 1034292.0124147222,
-      "days": 43095.500517280096
+      "exact_ns": "3795181144287000000",
+      "seconds": 3795181144.287,
+      "hours": 1054216.9845241667,
+      "days": 43925.70768850695
     },
+    "walk": [],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "6fac1dc460a7c93703640d045dcf323b",
-    "spec_md5": "3e06eab8bd609010617b8e74fa059a3e",
-    "source_revision": "115b66508fffe636eedba983ffb8e873c4392bdb",
+    "check_report_md5": "db7376e2eb8832e1e60e22d226545647",
+    "spec_md5": "f416f7d299db5e98128da1534cbe7fad",
+    "source_revision": "ffe18d2fd2d5bd88b27556bfe46123686bb700b9",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

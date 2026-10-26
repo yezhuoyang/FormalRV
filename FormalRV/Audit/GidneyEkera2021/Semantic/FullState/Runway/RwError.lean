@@ -152,6 +152,49 @@ section Step
 
 variable (T : Nat → Nat) {P G L cm N nW tSize wE W : Nat}
 
+/-- ★ multiplication `k` maps an ideal triple with good indices (coset parts at least `J0`) into
+the next ideal stage -/
+theorem ideal_step_goodJ (r F Fi : Nat → Nat → Nat) {k e n J0 : Nat} (hL : L = G + cm) (hP : 0 < P)
+    (hG : 0 < G) (hN : 0 < N) (hcap : N ≤ 2 ^ (P * G))
+    (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ J0 * N) (hr : ∀ k e, r k e < N)
+    (hres : r (k + 1) e = F k e * r k e % N) (hFF : F k e * Fi k e % N = 1 % N)
+    (h0 : ∀ y, (∑ j ∈ Finset.range nW, mrEnt T P G L k 0 nW tSize wE W y (eWin wE e k) j) % N =
+      F k e * decN P G L y % N)
+    (h0lt : ∀ y, ∀ j < nW, mrEnt T P G L k 0 nW tSize wE W y (eWin wE e k) j < N)
+    (h1 : ∀ y, (∑ j ∈ Finset.range nW, mrEnt T P G L k 1 nW tSize wE W y (eWin wE e k) j +
+      Fi k e * decN P G L y) % N = 0)
+    (h1lt : ∀ y, ∀ j < nW, mrEnt T P G L k 1 nW tSize wE W y (eWin wE e k) j < N)
+    {a1 a2 : Nat} (ha1 : a1 < 2 ^ (P * cm)) (ha2 : a2 < 2 ^ (P * cm)) (he : e < 2 ^ n)
+    (g1 : GoodIxJ J0 P cm nW a1) (g2 : GoodIxJ J0 P cm nW a2) :
+    stepT T P G L wE W nW tSize k (idealT G cm P N r k ((a1, a2), e)) ∈
+      (ixSet (P * cm) n).image (idealT G cm P N r (k + 1)) := by
+  subst hL
+  set T0 : Nat → Nat → Nat := fun y j ↦ mrEnt T P G (G + cm) k 0 nW tSize wE W y (eWin wE e k) j
+    with hT0
+  set T1 : Nat → Nat → Nat := fun y j ↦ mrEnt T P G (G + cm) k 1 nW tSize wE W y (eWin wE e k) j
+    with hT1
+  by_cases hk : k % 2 = 0
+  · have hk1 : ¬ (k + 1) % 2 = 0 := by omega
+    have hmc := mult_cosetJ (n := nW) (F := F k e) (Fi := Fi k e) (r := r k e) (au := a1)
+      (av := a2) T0 T1 hP hG hN hcap hwrap (hr k e) hFF ha1 ha2 g1 g2 h0 h0lt h1 h1lt
+    dsimp only at hmc
+    obtain ⟨au', av', hau', hav', hv', hu'⟩ := hmc
+    refine Finset.mem_image.mpr ⟨((au', av'), e), ?_, ?_⟩
+    · simp only [ixSet, Finset.mem_product, Finset.mem_range]; exact ⟨⟨hau', hav'⟩, he⟩
+    · unfold idealT stepT rmPN rmWN
+      simp only [if_pos hk, if_neg hk1, mrAcc_addPN, hres]
+      rw [hu', hv']
+  · have hk1 : (k + 1) % 2 = 0 := by omega
+    have hmc := mult_cosetJ (n := nW) (F := F k e) (Fi := Fi k e) (r := r k e) (au := a2)
+      (av := a1) T0 T1 hP hG hN hcap hwrap (hr k e) hFF ha2 ha1 g2 g1 h0 h0lt h1 h1lt
+    dsimp only at hmc
+    obtain ⟨au', av', hau', hav', hv', hu'⟩ := hmc
+    refine Finset.mem_image.mpr ⟨((av', au'), e), ?_, ?_⟩
+    · simp only [ixSet, Finset.mem_product, Finset.mem_range]; exact ⟨⟨hav', hau'⟩, he⟩
+    · unfold idealT stepT rmPN rmWN
+      simp only [if_pos hk1, if_neg hk, mrAcc_addPN, hres]
+      rw [hu', hv']
+
 /-- ★ multiplication `k` maps an ideal triple with good indices into the next ideal stage -/
 theorem ideal_step_good (r F Fi : Nat → Nat → Nat) {k e n : Nat} (hL : L = G + cm) (hP : 0 < P)
     (hG : 0 < G) (hN : 0 < N) (hcap : N ≤ 2 ^ (P * G))
@@ -166,33 +209,9 @@ theorem ideal_step_good (r F Fi : Nat → Nat → Nat) {k e n : Nat} (hL : L = G
     {a1 a2 : Nat} (ha1 : a1 < 2 ^ (P * cm)) (ha2 : a2 < 2 ^ (P * cm)) (he : e < 2 ^ n)
     (g1 : GoodIx P cm nW a1) (g2 : GoodIx P cm nW a2) :
     stepT T P G L wE W nW tSize k (idealT G cm P N r k ((a1, a2), e)) ∈
-      (ixSet (P * cm) n).image (idealT G cm P N r (k + 1)) := by
-  subst hL
-  set T0 : Nat → Nat → Nat := fun y j ↦ mrEnt T P G (G + cm) k 0 nW tSize wE W y (eWin wE e k) j
-    with hT0
-  set T1 : Nat → Nat → Nat := fun y j ↦ mrEnt T P G (G + cm) k 1 nW tSize wE W y (eWin wE e k) j
-    with hT1
-  by_cases hk : k % 2 = 0
-  · have hk1 : ¬ (k + 1) % 2 = 0 := by omega
-    have hmc := mult_coset (n := nW) (F := F k e) (Fi := Fi k e) (r := r k e) (au := a1)
-      (av := a2) T0 T1 hP hG hN hcap hwrap (hr k e) hFF ha1 ha2 g1 g2 h0 h0lt h1 h1lt
-    dsimp only at hmc
-    obtain ⟨au', av', hau', hav', hv', hu'⟩ := hmc
-    refine Finset.mem_image.mpr ⟨((au', av'), e), ?_, ?_⟩
-    · simp only [ixSet, Finset.mem_product, Finset.mem_range]; exact ⟨⟨hau', hav'⟩, he⟩
-    · unfold idealT stepT rmPN rmWN
-      simp only [if_pos hk, if_neg hk1, mrAcc_addPN, hres]
-      rw [hu', hv']
-  · have hk1 : (k + 1) % 2 = 0 := by omega
-    have hmc := mult_coset (n := nW) (F := F k e) (Fi := Fi k e) (r := r k e) (au := a2)
-      (av := a1) T0 T1 hP hG hN hcap hwrap (hr k e) hFF ha2 ha1 g2 g1 h0 h0lt h1 h1lt
-    dsimp only at hmc
-    obtain ⟨au', av', hau', hav', hv', hu'⟩ := hmc
-    refine Finset.mem_image.mpr ⟨((av', au'), e), ?_, ?_⟩
-    · simp only [ixSet, Finset.mem_product, Finset.mem_range]; exact ⟨⟨hav', hau'⟩, he⟩
-    · unfold idealT stepT rmPN rmWN
-      simp only [if_pos hk1, if_neg hk, mrAcc_addPN, hres]
-      rw [hu', hv']
+      (ixSet (P * cm) n).image (idealT G cm P N r (k + 1)) :=
+  ideal_step_goodJ T r F Fi hL hP hG hN hcap (by rwa [Nat.one_mul]) hr hres hFF h0 h0lt h1 h1lt ha1 ha2 he
+    g1 g2
 
 end Step
 
@@ -207,16 +226,19 @@ def physT (T : Nat → Nat) (P G L cm N wE W nW tSize k : Nat) (x : (Nat × Nat)
       / 2 ^ (P * L))
 
 open Classical in
+/-- the indices with a bad register, for the coset floor `J0` -/
+noncomputable def badSetJ (J0 P cm nW n : Nat) : Finset ((Nat × Nat) × Nat) :=
+  (ixSet (P * cm) n).filter (fun x ↦ ¬(GoodIxJ J0 P cm nW x.1.1 ∧ GoodIxJ J0 P cm nW x.1.2))
+
 /-- the indices with a bad register -/
-noncomputable def badSet (P cm nW n : Nat) : Finset ((Nat × Nat) × Nat) :=
-  (ixSet (P * cm) n).filter (fun x ↦ ¬(GoodIx P cm nW x.1.1 ∧ GoodIx P cm nW x.1.2))
+noncomputable def badSet (P cm nW n : Nat) : Finset ((Nat × Nat) × Nat) := badSetJ 1 P cm nW n
 
 open Classical in
 /-- ★★ after `nM` multiplications the actual and ideal supports differ by at most `2·nM` times
-the bad indices -/
-theorem support_symmDiff (T : Nat → Nat) {P G L cm N nW tSize wE W nM n : Nat}
+the bad indices, for the coset floor `J0` -/
+theorem support_symmDiffJ (T : Nat → Nat) {P G L cm N nW tSize wE W nM n J0 : Nat}
     (r F Fi : Nat → Nat → Nat) (hL : L = G + cm) (hP : 0 < P) (hG : 0 < G)
-    (hcap : N ≤ 2 ^ (P * G)) (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ N)
+    (hcap : N ≤ 2 ^ (P * G)) (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ J0 * N)
     (hr : ∀ k e, r k e < N) (hr0 : ∀ e, r 0 e = 1)
     (hres : ∀ k e, k < nM → r (k + 1) e = F k e * r k e % N)
     (hFF : ∀ k e, k < nM → F k e * Fi k e % N = 1 % N)
@@ -229,7 +251,7 @@ theorem support_symmDiff (T : Nat → Nat) {P G L cm N nW tSize wE W nM n : Nat}
         Fi k e * decN P G L y) % N = 0)
     (h1lt : ∀ k e, k < nM → ∀ y, ∀ j < nW, mrEnt T P G L k 1 nW tSize wE W y (eWin wE e k) j < N) :
     ((ixSet (P * cm) n).image (physT T P G L cm N wE W nW tSize nM) ∆
-      (ixSet (P * cm) n).image (idealT G cm P N r nM)).card ≤ nM * (2 * (badSet P cm nW n).card) :=
+      (ixSet (P * cm) n).image (idealT G cm P N r nM)).card ≤ nM * (2 * (badSetJ J0 P cm nW n).card) :=
           by
   have hN : 0 < N := lt_of_le_of_lt (Nat.zero_le _) (hr 0 0)
   set S := ixSet (P * cm) n with hS
@@ -251,7 +273,7 @@ theorem support_symmDiff (T : Nat → Nat) {P G L cm N nW tSize wE W nM n : Nat}
     (fun k ↦ S.image (idealT G cm P N r k))
     (fun k ↦ extendId (regD (P * L)) (stepT T P G L wE W nW tSize k))
     (fun k ↦ stepE_injective T P G L wE W nW tSize k)
-    (fun k ↦ if k < nM then 2 * (badSet P cm nW n).card else 2 * S.card)
+    (fun k ↦ if k < nM then 2 * (badSetJ J0 P cm nW n).card else 2 * S.card)
     (Finset.image_congr (fun x hx ↦ by
       obtain ⟨_, _, _⟩ := hmem x hx
       obtain ⟨h1', h2'⟩ := rs_zero_words T P G L wE W (cosetEnc G cm P N 1 x.1.1)
@@ -277,12 +299,12 @@ theorem support_symmDiff (T : Nat → Nat) {P G L cm N nW tSize wE W nM n : Nat}
         refine step_symmDiff S (idealT G cm P N r k) (idealT G cm P N r (k + 1))
           (idealT_injOn hP hcap hr k) (idealT_injOn hP hcap hr (k + 1)) _
           (stepE_injective T P G L wE W nW tSize k)
-          (fun x ↦ GoodIx P cm nW x.1.1 ∧ GoodIx P cm nW x.1.2) (fun x hx hg ↦ ?_)
+          (fun x ↦ GoodIxJ J0 P cm nW x.1.1 ∧ GoodIxJ J0 P cm nW x.1.2) (fun x hx hg ↦ ?_)
         obtain ⟨ha1, ha2, he⟩ := hmem x hx
         unfold extendId
         rw [if_pos (hidealD k x)]
         obtain ⟨⟨a1, a2⟩, e⟩ := x
-        exact ideal_step_good T r F Fi hL hP hG hN hcap hwrap hr (hres k e hk) (hFF k e hk)
+        exact ideal_step_goodJ T r F Fi hL hP hG hN hcap hwrap hr (hres k e hk) (hFF k e hk)
           (h0 k e hk) (h0lt k e hk) (h1 k e hk) (h1lt k e hk) ha1 ha2 he hg.1 hg.2
       · rw [if_neg hk]
         refine le_trans (Finset.card_le_card Finset.symmDiff_subset_union) ?_
@@ -298,19 +320,40 @@ theorem support_symmDiff (T : Nat → Nat) {P G L cm N nW tSize wE W nM n : Nat}
     Finset.card_range, smul_eq_mul]
 
 open Classical in
-/-- ★ the bad indices are few -/
-theorem badSet_card (P cm nW n : Nat) (hP : 0 < P) :
-    (badSet P cm nW n).card ≤ 2 * ((P * nW + 1) * 2 ^ ((P - 1) * cm)) * 2 ^ (P * cm) * 2 ^ n := by
-  have hb : ((Finset.range (2 ^ (P * cm))).filter (fun a ↦ ¬ GoodIx P cm nW a)).card ≤
-      (P * nW + 1) * 2 ^ ((P - 1) * cm) := by
+/-- ★★ after `nM` multiplications the actual and ideal supports differ by at most `2·nM` times
+the bad indices -/
+theorem support_symmDiff (T : Nat → Nat) {P G L cm N nW tSize wE W nM n : Nat}
+    (r F Fi : Nat → Nat → Nat) (hL : L = G + cm) (hP : 0 < P) (hG : 0 < G)
+    (hcap : N ≤ 2 ^ (P * G)) (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ N)
+    (hr : ∀ k e, r k e < N) (hr0 : ∀ e, r 0 e = 1)
+    (hres : ∀ k e, k < nM → r (k + 1) e = F k e * r k e % N)
+    (hFF : ∀ k e, k < nM → F k e * Fi k e % N = 1 % N)
+    (h0 : ∀ k e, k < nM → ∀ y,
+      (∑ j ∈ Finset.range nW, mrEnt T P G L k 0 nW tSize wE W y (eWin wE e k) j) % N =
+        F k e * decN P G L y % N)
+    (h0lt : ∀ k e, k < nM → ∀ y, ∀ j < nW, mrEnt T P G L k 0 nW tSize wE W y (eWin wE e k) j < N)
+    (h1 : ∀ k e, k < nM → ∀ y,
+      (∑ j ∈ Finset.range nW, mrEnt T P G L k 1 nW tSize wE W y (eWin wE e k) j +
+        Fi k e * decN P G L y) % N = 0)
+    (h1lt : ∀ k e, k < nM → ∀ y, ∀ j < nW, mrEnt T P G L k 1 nW tSize wE W y (eWin wE e k) j < N) :
+    ((ixSet (P * cm) n).image (physT T P G L cm N wE W nW tSize nM) ∆
+      (ixSet (P * cm) n).image (idealT G cm P N r nM)).card ≤ nM * (2 * (badSet P cm nW n).card) :=
+  support_symmDiffJ T r F Fi hL hP hG hcap (by rwa [Nat.one_mul]) hr hr0 hres hFF h0 h0lt h1 h1lt
+
+open Classical in
+/-- ★ the bad indices are few, for the coset floor `J0` -/
+theorem badSet_cardJ (J0 P cm nW n : Nat) (hP : 0 < P) :
+    (badSetJ J0 P cm nW n).card ≤ 2 * ((P * nW + J0) * 2 ^ ((P - 1) * cm)) * 2 ^ (P * cm) * 2 ^ n := by
+  have hb : ((Finset.range (2 ^ (P * cm))).filter (fun a ↦ ¬ GoodIxJ J0 P cm nW a)).card ≤
+      (P * nW + J0) * 2 ^ ((P - 1) * cm) := by
     rw [Finset.card_filter]
-    refine le_trans (le_of_eq (Finset.sum_congr rfl (fun a _ ↦ ?_))) (count_bad P cm nW hP)
-    by_cases h : GoodIx P cm nW a <;> simp [h]
-  set Bd := (Finset.range (2 ^ (P * cm))).filter (fun a ↦ ¬ GoodIx P cm nW a) with hBd
-  have hsub : badSet P cm nW n ⊆ ((Bd ×ˢ Finset.range (2 ^ (P * cm))) ×ˢ Finset.range (2 ^ n)) ∪
+    refine le_trans (le_of_eq (Finset.sum_congr rfl (fun a _ ↦ ?_))) (count_badJ P cm nW J0 hP)
+    by_cases h : GoodIxJ J0 P cm nW a <;> simp [h]
+  set Bd := (Finset.range (2 ^ (P * cm))).filter (fun a ↦ ¬ GoodIxJ J0 P cm nW a) with hBd
+  have hsub : badSetJ J0 P cm nW n ⊆ ((Bd ×ˢ Finset.range (2 ^ (P * cm))) ×ˢ Finset.range (2 ^ n)) ∪
       ((Finset.range (2 ^ (P * cm)) ×ˢ Bd) ×ˢ Finset.range (2 ^ n)) := by
     intro x hx
-    simp only [badSet, ixSet, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hx
+    simp only [badSetJ, ixSet, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hx
     simp only [hBd, Finset.mem_union, Finset.mem_product, Finset.mem_filter, Finset.mem_range]
     tauto
   refine (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans ?_)
@@ -318,12 +361,21 @@ theorem badSet_card (P cm nW n : Nat) (hP : 0 < P) :
   have := Nat.mul_le_mul_right (2 ^ (P * cm) * 2 ^ n) hb
   have e1 : Bd.card * 2 ^ (P * cm) * 2 ^ n = Bd.card * (2 ^ (P * cm) * 2 ^ n) := by ring
   have e2 : 2 ^ (P * cm) * Bd.card * 2 ^ n = Bd.card * (2 ^ (P * cm) * 2 ^ n) := by ring
-  have e3 : 2 * ((P * nW + 1) * 2 ^ ((P - 1) * cm)) * 2 ^ (P * cm) * 2 ^ n =
-      2 * ((P * nW + 1) * 2 ^ ((P - 1) * cm) * (2 ^ (P * cm) * 2 ^ n)) := by ring
+  have e3 : 2 * ((P * nW + J0) * 2 ^ ((P - 1) * cm)) * 2 ^ (P * cm) * 2 ^ n =
+      2 * ((P * nW + J0) * 2 ^ ((P - 1) * cm) * (2 ^ (P * cm) * 2 ^ n)) := by ring
   omega
+
+open Classical in
+/-- ★ the bad indices are few -/
+theorem badSet_card (P cm nW n : Nat) (hP : 0 < P) :
+    (badSet P cm nW n).card ≤ 2 * ((P * nW + 1) * 2 ^ ((P - 1) * cm)) * 2 ^ (P * cm) * 2 ^ n :=
+  badSet_cardJ 1 P cm nW n hP
 
 end GERunway
 
+#verify_clean GERunway.ideal_step_goodJ
 #verify_clean GERunway.ideal_step_good
+#verify_clean GERunway.support_symmDiffJ
 #verify_clean GERunway.support_symmDiff
+#verify_clean GERunway.badSet_cardJ
 #verify_clean GERunway.badSet_card

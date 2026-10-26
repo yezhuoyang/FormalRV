@@ -16,6 +16,27 @@ let () =
          (Q.mul (Q.of_int 2) (Q.div ge2021.ccz (Q.sub Q.one ge2021.ccz)))) in
   require "exact budget" (Q.equal (budget ge2021 e) exact);
   rejects "unrated code" (fun () -> budget ge2021 {e with block_rounds=["LP24",Z.one]});
+  (* One CCZ-type state per source Toffoli: a seven-T body is refused. *)
+  let states r ~ccz ~plain_t () =
+    toffoli_states r ~census:(Z.of_int 5) ~ccz:(Z.of_int ccz) ~plain_t:(Z.of_int plain_t) in
+  states ge2021 ~ccz:5 ~plain_t:3 ();
+  rejects "a Toffoli without its CCZ-type state" (states ge2021 ~ccz:4 ~plain_t:7);
+  rejects "more CCZ-type states than Toffolis" (states ge2021 ~ccz:6 ~plain_t:0);
+  (* Jones' construction: four plain |T> states per Toffoli and no CCZ-type
+     state; the source's own T gates come on top. *)
+  let jones = {ge2021 with toffoli=Jones_four_t} in
+  states jones ~ccz:0 ~plain_t:20 ();
+  states jones ~ccz:0 ~plain_t:23 ();
+  rejects "a Jones Toffoli short of its four |T> states" (states jones ~ccz:0 ~plain_t:19);
+  rejects "a CCZ-type state in a Jones paper" (states jones ~ccz:5 ~plain_t:20);
+  (* Seven-T bodies: seven plain |T> states per Toffoli and no CCZ-type state. *)
+  let seven = {ge2021 with toffoli=Seven_t} in
+  states seven ~ccz:0 ~plain_t:35 ();
+  rejects "a seven-T Toffoli short of its states" (states seven ~ccz:0 ~plain_t:34);
+  rejects "a CCZ-type state in a seven-T stage" (states seven ~ccz:5 ~plain_t:35);
+  require "constructions named"
+    (toffoli_construction ge2021 <> toffoli_construction jones
+     && toffoli_construction seven <> toffoli_construction jones);
   (* The attempts bound is the reciprocal of exp(-Λ)·b. *)
   (match json ge2021 e ~attempt_ns:(Q.of_int 1000) with
    | `Assoc xs ->
@@ -58,4 +79,36 @@ let () =
     (fun () -> at_point pinnacle ~requests:(Z.of_int 500_000_000));
   require "unproved sources are named" (beverland.assumed_source <> None && pinnacle.assumed_source <> None
     && ge2021.assumed_source = None && (of_paper "pinnacle").paper = "pinnacle");
+  (* GidneyEkera2021Fixed's rates are GE2021's laws at d = 31 (anc/estimate_costs.py at p = 10^-3): the
+     topological error per d x d x 1 cell 0.1·(100p)^((d+1)/2), and the two-level factory
+     (compute_distillation_error), which gives the paper's 5.4323·10^-11 at (d1, d2) = (15, 27). *)
+  let topo cells d = cells *. 0.1 *. (0.1 ** (float_of_int (d + 1) /. 2.)) in
+  let factory d1 d2 =
+    let l0 = 1e-3 +. topo 100. (d1 / 2) in
+    let l1 = 35. *. (l0 ** 3.) +. topo 1100. d1 in
+    topo 1000. d2 +. 28. *. (l1 ** 2.) in
+  require "the factory law at GE2021's distances" (abs_float (factory 15 27 /. 5.4323e-11 -. 1.) < 1e-4
+    && factory 15 27 <= Q.to_float ge2021.ccz);
+  require "GidneyEkera2021Fixed states at the factory law at (17, 31)"
+    (factory 17 31 <= Q.to_float ge2021fixed.ccz && Q.equal ge2021fixed.ccz ge2021fixed.t && factory 17 31 > 1e-12);
+  let tenth = Q.of_string "1/10" in
+  let rec pow x n = if n = 0 then Q.one else Q.mul x (pow x (n - 1)) in
+  require "GidneyEkera2021Fixed block-round at the memory law at d = 31"
+    (Q.equal (code_rate ge2021fixed "Surface").per_round (Q.mul tenth (pow tenth 16))
+     && Q.equal (code_rate ge2021 "Surface").per_round (Q.mul tenth (pow tenth 14)));
+  require "GidneyEkera2021Fixed logical measurement: d = 31 rounds"
+    (Q.equal ge2021fixed.measurement (Q.mul (Q.of_int 31) (code_rate ge2021fixed "Surface").per_round));
+  (* gidney2025fixed's rates are Gidney2025's at its stated d = 25 and d_in = 11, scaled to d = 27
+     by (100p)^((27-25)/2) at p = 10^-3 and to d_in = 13 by the yoked 2D fit 50^-(13-11). *)
+  let g = gidney2025 and gf = gidney2025fixed in
+  require "gidney2025fixed hot block-round: one tenth of Gidney2025's"
+    (Q.equal (code_rate gf "Surface").per_round (Q.mul (q "1/10") (code_rate g "Surface").per_round));
+  require "gidney2025fixed yoked block-round: Gidney2025's over 50^2"
+    (Q.equal (code_rate gf "YokedSurface2D_d13_w16_ws").per_round
+       (Q.div (code_rate g "YokedSurface2D_d11_w16_ws").per_round (Q.of_int 2500)));
+  require "gidney2025fixed logical measurement: d = 27 rounds"
+    (Q.equal gf.measurement (Q.mul (Q.of_int 27) (code_rate gf "Surface").per_round));
+  require "gidney2025fixed factory rates are Gidney2025's" (Q.equal gf.ccz g.ccz && Q.equal gf.t g.t);
+  require "gidney2025fixed bound: 0.887 less 2e-9 per gradient bit"
+    (Q.equal gf.bound (Q.sub gf.source_success (Q.mul (Q.of_int 32) (q "2/1000000000"))));
   print_endline "shot count: certified words, schedule exposure, attempts and per-request synthesis passed"

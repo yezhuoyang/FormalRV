@@ -18,16 +18,8 @@ listing l1
 |   for 0 <= x < 128 every 700 ns:
 |     @0 ns  call bits(x)
 
-case an_operator_over_a_loop_index_is_refused
-  of l1
-  inputs | n=1
-  note the address bits of a lookup window, as Pinnacle's pnLoop1 prints them: `case 1 - (1 - (2^i - (x%2^i + 1)))` under a loop over i. The span of the case reads `2^i`, which has no closed form over i, so the walk refuses as before
-  expect status=ERROR code=NONUNIFORM_LOOP line=11
-  contains message | symbolic operator ^ has no closed form here
-
 case an_operator_over_a_loop_index_cuts_its_loop
   of l1
   inputs | n=1
-  options --split-symbolic-operators --provenance
-  note with the option the refusal names the loop index, and the loop over i is cut to exact trips, where `2^i` is a number: validated. Every gate of the 128 calls is within the 700 ns span; the count is an upper bound (896 with the case removed, every bit loop charged as taken; 448 if every bit were exact)
-  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=89600 peak_qubits_upper_bound=4 dynamic_instruction_count=712 dynamic_call_count=128 services=1,0,0,0,0,0 no-findings provenance.split_symbolic_operators=true
+  note the address bits of a lookup window, as Pinnacle's pnLoop1 prints them: `case 1 - (1 - (2^i - (x%2^i + 1)))` under a loop over i. The span of the case reads `2^i`, which has no closed form over i: the operator is a nonaffine operand on i (75c58b9f), so the loop over i is cut to exact trips, where `2^i` is a number: validated. Every gate of the 128 calls is within the 700 ns span; the count is an upper bound (896 with the case removed, every bit loop charged as taken; 448 if every bit were exact)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=89600 peak_qubits_upper_bound=4 dynamic_instruction_count=712 dynamic_call_count=128 services=1,0,0,0,0,0 no-findings

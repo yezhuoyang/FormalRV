@@ -1,0 +1,4 @@
+spec jcLookupAdd:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_jcLookupAdd(wq, hq, sB, yB, tOff, cb) + pT * NT_jcLookupAdd(wq, hq, sB, yB, tOff, cb) + pI * N_I)
+  resource   { meas: 1537·bits+45·(wExp·2^(wExp-1))+74·(bits-1)+27·(bits-2)+24·(hq-1)+61·((hq-1)·2^(hq))+51·(jL-(bits+1))+6·(2^(hq)·2^(wExp))+15570, frame: 2047·bits+56·(wExp·2^(wExp-1))+95·(bits-1)+36·(bits-2)+30·(hq-1)+73·((hq-1)·2^(hq))+64·(jL-(bits+1))+2^(hq)+8·(2^(hq)·2^(wExp))+18645, magicT: wExp·2^(wExp-1)+2·(bits-1)+(hq-1)+(hq-1)·2^(hq)+(jL-(bits+1))+255, synthEps: 0 }
+

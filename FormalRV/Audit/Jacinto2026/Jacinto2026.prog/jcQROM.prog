@@ -1,0 +1,20 @@
+gadget jcQROM[q: dim, c: dim](d, W, eB, we, sB, ancB, tB, ctl, base, tOff, cb):
+  if d ≠ 0:
+    CCX(ctl, (1-(1-we//d))*(eB+d-1) + (1-we//d)*(sB+d-1-we), ancB + d - 1)
+    jcQROM(d - 1, W, eB, we, sB, ancB, tB, ancB + d - 1, base + 2^(d-1), tOff, cb) @ id()
+    CX(ctl, ancB + d - 1)
+    jcQROM(d - 1, W, eB, we, sB, ancB, tB, ancB + d - 1, base, tOff, cb + 2^(d-1) - 1) @ id()
+    CX(ctl, ancB + d - 1)
+    H(ancB + d - 1)
+    measure ancB + d - 1 ↦ c[cb + 2^d - 2]
+    when c[cb + 2^d - 2]:
+      H((1-(1-we//d))*(eB+d-1) + (1-we//d)*(sB+d-1-we))
+      CX(ctl, (1-(1-we//d))*(eB+d-1) + (1-we//d)*(sB+d-1-we))
+      H((1-(1-we//d))*(eB+d-1) + (1-we//d)*(sB+d-1-we))
+      X(ancB + d - 1)
+  else:
+    for 0 ≤ j < W:
+      if (T[tOff + base] >> j) % 2 = 1:
+        CX(ctl, tB + j)
+
+

@@ -101,13 +101,27 @@ let () =
   let mapped=gadget "mapped" ["n";"a";"b";"c";"rec"]
     (CForRange("i",Lit 1,v "n",CCall("inner",[v "i";v "rec"],
       MGen(Add(Mul(v idx_var,Lit 2),v "i"))))) in
+  (* The callee binder that would capture is renamed, and only it: the events agree. *)
   let capture={empty_prog_file with fgadgets=[mapped;inner]} in
-  let normalized,_=Map_inline.apply capture in
-  for n=2 to 12 do require "caller and callee binder capture"
-    (extract capture [n;0;0;0;0]=extract normalized [n;0;0;0;0]) done;
+  let renamed,_=Map_inline.apply capture in
+  for n=2 to 12 do require "callee binder renamed apart from a caller actual"
+    (extract capture [n;0;0;0;0]=extract renamed [n;0;0;0;0]) done;
+  let inner_j=gadget "inner" ["n";"rec"]
+    (CForRange("j",Lit 0,Lit 3,CX_(Add(v "n",v "j")))) in
+  let distinct={empty_prog_file with fgadgets=[mapped;inner_j]} in
+  let normalized,_=Map_inline.apply distinct in
+  for n=2 to 12 do require "caller and callee binders apart"
+    (extract distinct [n;0;0;0;0]=extract normalized [n;0;0;0;0]) done;
+  let mapped_ci=gadget "mapped" ["n";"a";"b";"c";"rec"]
+    (CForRange("i",Lit 1,v "n",CCall("inner",[Lit 2;v "rec"],
+      MGen(Add(Mul(v idx_var,Lit 2),v "i"))))) in
+  let placed={empty_prog_file with fgadgets=[mapped_ci;inner]} in
+  let renamed,_=Map_inline.apply placed in
+  for n=2 to 12 do require "callee binder renamed apart from the placement"
+    (extract placed [n;0;0;0;0]=extract renamed [n;0;0;0;0]) done;
   let inner=gadget "inner" ["n";"rec"]
     (CEmbed(Lit 7,CX_(Sum("i",Lit 2,Add(v "n",v "i"))))) in
-  let sums={capture with fgadgets=[mapped;inner]} in
+  let sums={distinct with fgadgets=[mapped;inner]} in
   let normalized,_=Map_inline.apply sums in
   for n=2 to 9 do require "sum binder and nested embedding"
     (extract sums [n;0;0;0;0]=extract normalized [n;0;0;0;0]) done;
@@ -375,11 +389,12 @@ let () =
   (* The actual imported arithmetic is checked through the shared stage reader;
      this test checks placements and record wiring, not its semantic theorem. *)
   let rec find_root dir =
-    let p=Filename.concat dir "FormalRV/Audit/Gidney2025/Gidney2025.prog" in
-    if Sys.file_exists p then p else
+    if Sys.file_exists (Filename.concat dir "FormalRV/Audit/Gidney2025/Gidney2025.prog") then dir else
     let parent=Filename.dirname dir in
     if parent=dir then failwith "cannot locate Gidney source" else find_root parent in
-  let source=Progc.load_prog(find_root(Sys.getcwd())) |> Prog.parse_file in
+  (* the program's `use` lines name repository paths: it is loaded from the repository root *)
+  Sys.chdir (find_root (Sys.getcwd ()));
+  let source=Progc.load_prog "FormalRV/Audit/Gidney2025/Gidney2025.prog" |> Prog.parse_file in
   let wrapper=gadget "mapped" ["n";"a";"b";"c";"rec"]
     (CCall("gidneyAddNoCarry",[v "n";v "rec"],bank_map)) in
   let source={source with fgadgets=wrapper::source.fgadgets} in
@@ -392,9 +407,7 @@ let () =
      authored pnProduct map. Compare physical source events, not contracts
      asserted by the formerly invalid direct calls. Runtime guards are
      all-taken, so these rows also retain every correction's record read. *)
-  let pinnacle_path=Filename.concat
-    (Filename.dirname(Filename.dirname(find_root(Sys.getcwd()))))
-    "Pinnacle/Pinnacle.prog" in
+  let pinnacle_path="FormalRV/Audit/Pinnacle/Pinnacle.prog" in
   let pinnacle=Progc.load_prog pinnacle_path |> Prog.parse_file |> Progc.elaborate in
   let leaves=List.filter(fun g->List.mem g.dname
     ["pnPhase";"powerProduct";"powerProductRelease"])pinnacle.fgadgets in

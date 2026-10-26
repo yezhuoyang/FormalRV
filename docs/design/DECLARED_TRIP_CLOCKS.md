@@ -188,6 +188,97 @@ corpus differential unchanged for listings without the new forms.
     starting after the exact sum of the steps before it) where `every` loops split into regions;
     if a split region is refused by an interval check (a triangular frame's hull is not an
     affine band with a constant count) the loop is walked trip by trip as before.
+  - X7 (2026-10-19, found by the Jacinto2026 and Zhou2025 paper points, whose exponent-window
+    loops of 605 and 1009 trips were walked trip by trip): a range split asked of one residue
+    class of a `step` loop (a quotient of the index, or the sign of a truncated subtraction in
+    it, changes inside the class) cuts the loop's region at that trip for every class, as the
+    `every` loop already did (`residue-range-split`); each part is walked again from the plain
+    index and placed after the exact sum of the steps before it. Before, the request was not
+    recognized as the loop's own and the whole loop fell back to trip by trip. Case
+    `range_split_inside_a_residue_class.step_loop` (15 nodes walked instead of 610) and two
+    refusals in its last part.
+  - X8 (2026-10-19, the same two loops): a `step` loop whose only refusal is that its step sum
+    has no closed form (a table read at a table-valued index, as the synthesized rotation lengths
+    of a semiclassical readout are) was walked trip by trip up to 4096 trips. Each trip's records
+    and frames stay in the enclosing frame until it ends, so the walk grew without bound (93 GB
+    after 18 hours on Jacinto2026's 605 windows of a multiplication each). Now only a loop of at
+    most 64 trips (`step_walk_trips`) is walked trip by trip; a longer one has its body walked
+    once, symbolically in its index, and its steps summed one number per trip, the rule that
+    regions of a split loop already used. The horizon is the same exact sum.
+  - X9 (2026-10-19, the same two loops): inside the first windows the readout's rotation loop
+    runs min(x, 31) trips, x moving with the window index. Its step sum has no closed form and
+    its bounds are not numbers there, and a split readout region's horizon still moves with the
+    window index; both refused with a reason that named no loop, so the window loop, which did
+    not recognize it as its own, fell back to trip by trip. Both now name the enclosing loop
+    indices their bounds or horizon move with ("varies with a loop index [...]"), and that loop
+    halves its region (the existing rule for such a refusal) down to regions where they are
+    numbers. Cases `inner_count_moves_with_the_window*` (35, 66 and 105 nodes walked instead of
+    199, 268 and 352).
+  - X10 (with X9): a step fit decided over a region (a trip width that is not exact is taken at
+    its maximum over the region, its step at its minimum) halves the region, as an ownership
+    refusal does (F6); single trips are walked with the index's number, where a real misfit is
+    refused again (case `...readout_tail.short_step`). The instruction count stays an upper
+    bound and can be looser than trip by trip, since a trip count that varies over a region is
+    charged at its maximum there (4182 against 3198 trip by trip, 3160 written out, in
+    `...readout_tail`); runtime and qubits are unchanged in every case. Found on the way: the end
+    of a `step` loop whose step does not read its index is the sum of its steps in the symbolic
+    form and the end of its last trip once it is read as `every` (step SE), so the same trip can
+    fit its enclosing step in one walk and not in the other; the case's misfit is chosen to be
+    one under both.
+  - X11, Proto F7 (2026-10-19, user decision: "VM: prefix-sum tables"): a sum with no closed
+    form whose term depends on its index alone (a table read at a table-valued index, as
+    Σ s < synthLen[k] . synthCode[s + synthStart[k]] summed over k is) is the difference of
+    two reads of that term's prefix sum table, a derived table computed once from the term's
+    exact values (`Symsum.prefix_sum`, at most 10^6 entries). The caller gives the integer
+    bounds of the sum's limits (`sum_range`, from the region's bounds), and the table covers
+    them. The term is read with its index shifted to a canonical origin (the least c of its
+    table indices v + c), so the same sum written as a loop `1 <= d < n + 1` over T(d + 1) and
+    as `Σ t < n . T(t + 2)` reads one table and the two cancel in a step fit or a chain. A read
+    of such a table at an index affine in an enclosing index sums again in closed form (the
+    strided prefix rule), so a readout whose length moves with the window index no longer
+    stops the window loop's closed-form horizon. Not used for a loop of at most
+    `step_walk_trips` trips with numeric bounds, whose trips keep their exact walk one by one
+    (case `a_step_loop_walked_trip_by_trip_has_exact_trips`, Gidney2025's `gGradientPrep`).
+  - X12 (2026-10-19): the affine evaluator reads a product factor by factor from the left, as
+    before, with its constant factors folded together; a constant factor 0 makes the product 0.
+    The compiler prints guarded terms as 42823*(i*m*wExp*(1 - (1 - (1 - nA)))*tablemax(...)),
+    whose guard is 0 for nA > 1: the two loop indices met first and were refused as nonlinear,
+    240 times in the Zhou2025 readout, each refusal cutting the window loop further. Where two
+    varying factors remain, the refusal is the one before (case
+    `a_guard_factor_zero_ends_a_product`; FORMALRV_VM_NO_PRODUCT_ZERO=1 restores the old order).
+  - X13 (2026-10-19): the polynomial evaluator takes a quotient or remainder by a constant at
+    its value where one value holds over the whole region (the affine evaluator's rule for a
+    constant quotient): (3m + i) % 2026 is 3m + i before the remainder wraps, and a sum over i
+    of it then has a closed form, where the floor kept as an atom had none ("floor argument is
+    not affine"). FORMALRV_VM_NO_FLOOR_CONSTANT=1 keeps the atom.
+  - X14 (2026-10-19): a table read whose index moves with several loop indices and whose
+    entries are not uniform over the index's range asks for a split of the index with the
+    smallest remaining range, as a truncated subtraction in several indices does; before, it
+    refused with a reason that named no loop, and the enclosing loop fell back to trip by trip.
+    On the reduced Zhou2025 listing (its window loop without the multiplication) X7-X14 leave
+    the 1009 windows cut only around the first windows and the wrap of x mod nA (71 regions,
+    the cuts asked at windows 1-10 and 678-686), with the verdict's runtime and qubits as trip
+    by trip.
+  - X15 (2026-10-19): alternatives merged as exclusive (the residue classes of a loop index, one
+    of which runs on a trip) keep an exact span where every alternative starts at one time and
+    has one exact span, which is then each trip's; before, the merge always gave the largest
+    span as a number. Jacinto2026's window loop is walked per class of m mod 2 (the accumulator
+    it selects); its trip width equals its declared step at every window (both constant +
+    1000*m ns), so the number failed the step fit on any region of two windows or more, and the
+    halving of X10 went down to single windows. FORMALRV_VM_NO_MERGE_EXACT=1 drops the span.
+  - With X7-X15 the paper points run in minutes: Jacinto2026's 605 windows are walked in the
+    regions the first windows and the wrap of x mod nA ask for (windows 0-6, 405-411 apart,
+    7-404 and 412-604 each one region), RESOURCE_VALIDATED in 1,014 s and 13.5 GB; Zhou2025's
+    1009 windows likewise (0-10, 676-686 apart), in 1,713 s and 11.9 GB. The VM before them
+    walked those loops trip by trip and kept every trip's records: 93 GB and no verdict after
+    18 hours.
+  - Gate of X7-X15 and Proto F7 (base: the VM of commit 75c58b9f): `vm_equiv` over the
+    repository's listings up to 3 MiB, 627 listings × 6 configurations, 3,762 pairs identical, no
+    work counter changed; `check_perf_equivalence.py vm-random`, 0 of 5,436 runs differ; the VM
+    suite, 3,274 rows and cases with the new ones, 0 failures; GidneyEkera2021's 61 stored
+    verdicts re-executed, every verdict the same up to its CPU time and the VM source hashes (57
+    validated, the 4 recorded `CAPACITY_NOT_ADMITTED` refusals refused as recorded; 34,187 cpu
+    seconds against 39,889), the 61 `vm.json` refreshed to this VM.
   - Y, Y2: disjointness and containment of bands consult the triangular (relational) bounds when
     the box cannot decide; a monotone bound takes each extreme at its own endpoint.
   - X4-X6: a parameter's refusal passes through a step loop's trip-by-trip fallback to the

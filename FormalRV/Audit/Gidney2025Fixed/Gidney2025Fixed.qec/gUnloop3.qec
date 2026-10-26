@@ -1,0 +1,91 @@
+gadget gUnloop3[LogicData: 440, c: 15432947712, ancilla: 15448923452](modulus, tOff, ventC, ventA, qecParam48, qecParam49, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d13_w16_ws[16] Cold, Surface[90 + P*5017880 + 20895579] LogicalAncilla, Surface[424] Hot2):
+  requires 2 ≤ 21 ∧ 0 < 3 ∧ 2 ≤ 7 ∧ 0 < 7 ∧ 2 ≤ modulus ∧ 3033 + 3*(D + 2) ≤ 3249 ∧ 3318 ≤ 3318 ∧ 3387 ≤ 3387 ∧ 3393 ≤ 3393 ∧ 3457 ≤ dim ∧ qecParam49 + 16292 ≤ qecParam48 ∧ qecParam48 + 37 ≤ recTop ∧ recTop ≤ dim ∧ 21 ≤ D ∧ 3312 ≤ 3318 ∧ 3457 ≤ top ∧ top ≤ qecParam49 ∧ top + 3520 + W4*(2*(2^w4 - w4) + 5*f + 2^(w4/2) + 2^(w4 - w4/2) - w4) ≤ qecParam49 ∧ modulus = Pmod[i] ∧ Pmod[i] ≤ 2097152 ∧ 21 ≤ 21 ∧ 2 ≤ Pmod[i] ∧ (∀ u2 < 5 . ∀ k2 < 7 . modulus ≤ 2097152) ∧ (∀ u2 < 5 . ∀ k2 < 7 . modulus ≤ 2097152) ∧ top + 4424 + W4*(2*(2^w4 - w4) + 5*f + 2^(w4/2) + 2^(w4 - w4/2) - w4) ≤ qecParam49
+  gUnloop3Rounds(modulus, tOff, ventA, qecParam48, qecParam49, 0, 0, 0, 0, 0, Cold, LogicalAncilla, Hot2)
+  mzDescending(22, 3319, qecParam49 + 16240, 0, 15435694930, 390650, 15419738880, 32251550, Cold, LogicalAncilla, Hot2)
+  for 0 <= qecSpecial84 < 22:
+    alloc LogicalAncilla[qecSpecial84*3 + 390650,qecSpecial84*3 + 390651)
+    prepare |Y+> -> LogicalAncilla[qecSpecial84*3 + 390650,qecSpecial84*3 + 390651)
+    alloc ancilla[qecSpecial84*137812 + 15436128572,qecSpecial84*137812 + 15436128573)
+    prepare |+> -> ancilla[qecSpecial84*137812 + 15436128572,qecSpecial84*137812 + 15436128573)
+    alloc ancilla[qecSpecial84*137812 + 15436128573,qecSpecial84*137812 + 15436128627)
+    merged_operand_2 LogicDataMerged0 = merge Z[Hot2[qecSpecial84*3 + 217][0]] Z[LogicalAncilla[qecSpecial84*3 + 390650][0]] with ancilla[qecSpecial84*137812 + 15436128572,qecSpecial84*137812 + 15436128573) checks ancilla[qecSpecial84*137812 + 15436128573,qecSpecial84*137812 + 15436128627) -> c[qecSpecial84*297 + 32252738,qecSpecial84*297 + 32252792) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=27 using ancilla[qecSpecial84*137812 + 15436128627,qecSpecial84*137812 + 15436167939) -> syndrome[qecSpecial84*137592 + 15420171312,qecSpecial84*137592 + 15420210624)
+    decode rounds=27 syndrome[qecSpecial84*137592 + 15420171312,qecSpecial84*137592 + 15420210624)
+    decode rounds=27 c[qecSpecial84*297 + 32252738,qecSpecial84*297 + 32252792)
+    Z[Hot2[qecSpecial84*3 + 217][0]] Z[LogicalAncilla[qecSpecial84*3 + 390650][0]] = split LogicDataMerged0
+    measure X[LogicalAncilla[qecSpecial84*3 + 390650][0]] -> c[qecSpecial84*297 + 32252792,qecSpecial84*297 + 32252819)
+    decode rounds=1 c[qecSpecial84*297 + 32252792,qecSpecial84*297 + 32252819)
+    frame on c[qecSpecial84*297 + 32252790,qecSpecial84*297 + 32252792) Z[Hot2[qecSpecial84*3 + 217][0]]
+    frame on c[qecSpecial84*297 + 32252792,qecSpecial84*297 + 32252819) Z[Hot2[qecSpecial84*3 + 217][0]]
+    alloc LogicalAncilla[qecSpecial84*3 + 390651,qecSpecial84*3 + 390652)
+    prepare |Y+> -> LogicalAncilla[qecSpecial84*3 + 390651,qecSpecial84*3 + 390652)
+    alloc ancilla[qecSpecial84*137812 + 15436167939,qecSpecial84*137812 + 15436167940)
+    prepare |+> -> ancilla[qecSpecial84*137812 + 15436167939,qecSpecial84*137812 + 15436167940)
+    alloc ancilla[qecSpecial84*137812 + 15436167940,qecSpecial84*137812 + 15436167994)
+    merged_operand_2 LogicDataMerged1 = merge X[Hot2[qecSpecial84*3 + 217][0]] Z[LogicalAncilla[qecSpecial84*3 + 390651][0]] with ancilla[qecSpecial84*137812 + 15436167939,qecSpecial84*137812 + 15436167940) checks ancilla[qecSpecial84*137812 + 15436167940,qecSpecial84*137812 + 15436167994) -> c[qecSpecial84*297 + 32252819,qecSpecial84*297 + 32252873) commuting=proved
+    extract LogicDataMerged1[0][0] rounds=27 using ancilla[qecSpecial84*137812 + 15436167994,qecSpecial84*137812 + 15436207306) -> syndrome[qecSpecial84*137592 + 15420210624,qecSpecial84*137592 + 15420249936)
+    decode rounds=27 syndrome[qecSpecial84*137592 + 15420210624,qecSpecial84*137592 + 15420249936)
+    decode rounds=27 c[qecSpecial84*297 + 32252819,qecSpecial84*297 + 32252873)
+    X[Hot2[qecSpecial84*3 + 217][0]] Z[LogicalAncilla[qecSpecial84*3 + 390651][0]] = split LogicDataMerged1
+    measure X[LogicalAncilla[qecSpecial84*3 + 390651][0]] -> c[qecSpecial84*297 + 32252873,qecSpecial84*297 + 32252900)
+    decode rounds=1 c[qecSpecial84*297 + 32252873,qecSpecial84*297 + 32252900)
+    frame on c[qecSpecial84*297 + 32252871,qecSpecial84*297 + 32252873) X[Hot2[qecSpecial84*3 + 217][0]]
+    frame on c[qecSpecial84*297 + 32252873,qecSpecial84*297 + 32252900) X[Hot2[qecSpecial84*3 + 217][0]]
+    alloc LogicalAncilla[qecSpecial84*3 + 390652,qecSpecial84*3 + 390653)
+    prepare |Y+> -> LogicalAncilla[qecSpecial84*3 + 390652,qecSpecial84*3 + 390653)
+    alloc ancilla[qecSpecial84*137812 + 15436207306,qecSpecial84*137812 + 15436207307)
+    prepare |+> -> ancilla[qecSpecial84*137812 + 15436207306,qecSpecial84*137812 + 15436207307)
+    alloc ancilla[qecSpecial84*137812 + 15436207307,qecSpecial84*137812 + 15436207361)
+    merged_operand_2 LogicDataMerged2 = merge Z[Hot2[qecSpecial84*3 + 217][0]] Z[LogicalAncilla[qecSpecial84*3 + 390652][0]] with ancilla[qecSpecial84*137812 + 15436207306,qecSpecial84*137812 + 15436207307) checks ancilla[qecSpecial84*137812 + 15436207307,qecSpecial84*137812 + 15436207361) -> c[qecSpecial84*297 + 32252900,qecSpecial84*297 + 32252954) commuting=proved
+    extract LogicDataMerged2[0][0] rounds=27 using ancilla[qecSpecial84*137812 + 15436207361,qecSpecial84*137812 + 15436246673) -> syndrome[qecSpecial84*137592 + 15420249936,qecSpecial84*137592 + 15420289248)
+    decode rounds=27 syndrome[qecSpecial84*137592 + 15420249936,qecSpecial84*137592 + 15420289248)
+    decode rounds=27 c[qecSpecial84*297 + 32252900,qecSpecial84*297 + 32252954)
+    Z[Hot2[qecSpecial84*3 + 217][0]] Z[LogicalAncilla[qecSpecial84*3 + 390652][0]] = split LogicDataMerged2
+    measure X[LogicalAncilla[qecSpecial84*3 + 390652][0]] -> c[qecSpecial84*297 + 32252954,qecSpecial84*297 + 32252981)
+    decode rounds=1 c[qecSpecial84*297 + 32252954,qecSpecial84*297 + 32252981)
+    frame on c[qecSpecial84*297 + 32252952,qecSpecial84*297 + 32252954) Z[Hot2[qecSpecial84*3 + 217][0]]
+    frame on c[qecSpecial84*297 + 32252954,qecSpecial84*297 + 32252981) Z[Hot2[qecSpecial84*3 + 217][0]]
+    alloc ancilla[qecSpecial84*137812 + 15436246673,qecSpecial84*137812 + 15436246674)
+    prepare |+> -> ancilla[qecSpecial84*137812 + 15436246673,qecSpecial84*137812 + 15436246674)
+    alloc ancilla[qecSpecial84*137812 + 15436246674,qecSpecial84*137812 + 15436246728)
+    merged_operand_1 LogicDataMerged3 = merge Z[Hot2[qecSpecial84*3 + 217][0]] with ancilla[qecSpecial84*137812 + 15436246673,qecSpecial84*137812 + 15436246674) checks ancilla[qecSpecial84*137812 + 15436246674,qecSpecial84*137812 + 15436246728) -> c[qecSpecial84*297 + 32252981,qecSpecial84*297 + 32253035) commuting=proved
+    extract LogicDataMerged3[0][0] rounds=27 using ancilla[qecSpecial84*137812 + 15436246728,qecSpecial84*137812 + 15436266384) -> syndrome[qecSpecial84*137592 + 15420289248,qecSpecial84*137592 + 15420308904)
+    decode rounds=27 syndrome[qecSpecial84*137592 + 15420289248,qecSpecial84*137592 + 15420308904)
+    decode rounds=27 c[qecSpecial84*297 + 32252981,qecSpecial84*297 + 32253035)
+    Z[Hot2[qecSpecial84*3 + 217][0]] = split LogicDataMerged3
+    source c[qecSpecial84 + qecParam49 + 16262] <- c[qecSpecial84*297 + 32253033,qecSpecial84*297 + 32253035)
+    frame on source c[qecSpecial84 + qecParam49 + 16262] X[Hot2[qecSpecial84*3 + 217][0]]
+  cxCascade(6, 3, 3034, 1, 3387, 0, 15439160436, 390716, 15423198336, 32259272, Cold, LogicalAncilla, Hot2)
+  powerProduct(3, 3387, 3393, 0, 15439632840, 390722, 15423670080, 32260082, Cold, LogicalAncilla, Hot2)
+  powerProduct(3, 3390, 3401, 0, 15440577648, 390779, 15424613568, 32263889, Cold, LogicalAncilla, Hot2)
+  for 0 <= qecSpecial81 < 8:
+    for 0 <= qecSpecial82 < 8:
+      parity c[qecSpecial81*1088 + qecSpecial82*136 + 32267696,qecSpecial81*1088 + qecSpecial82*136 + 32267697) <- ⊕ qecSpecial83 < 22 . (source c[qecParam49 + qecSpecial83 + 16262] ∧ Tbar[qecSpecial83*8 + qecSpecial81 + ventC*4096]/2^qecSpecial82%2)
+      when c[qecSpecial81*1088 + qecSpecial82*136 + 32267696,qecSpecial81*1088 + qecSpecial82*136 + 32267697):
+        alloc LogicalAncilla[qecSpecial81*8 + qecSpecial82 + 390836,qecSpecial81*8 + qecSpecial82 + 390837)
+        prepare |+> -> LogicalAncilla[qecSpecial81*8 + qecSpecial82 + 390836,qecSpecial81*8 + qecSpecial82 + 390837)
+        alloc ancilla[qecSpecial81*629872 + qecSpecial82*78734 + 15441522456,qecSpecial81*629872 + qecSpecial82*78734 + 15441522457)
+        prepare |+> -> ancilla[qecSpecial81*629872 + qecSpecial82*78734 + 15441522456,qecSpecial81*629872 + qecSpecial82*78734 + 15441522457)
+        alloc ancilla[qecSpecial81*629872 + qecSpecial82*78734 + 15441522457,qecSpecial81*629872 + qecSpecial82*78734 + 15441522511)
+        merged_operand_2 LogicDataMerged4 = merge Z[Hot2[qecSpecial81 + 360][0]] Z[LogicalAncilla[qecSpecial81*8 + qecSpecial82 + 390836][0]] with ancilla[qecSpecial81*629872 + qecSpecial82*78734 + 15441522456,qecSpecial81*629872 + qecSpecial82*78734 + 15441522457) checks ancilla[qecSpecial81*629872 + qecSpecial82*78734 + 15441522457,qecSpecial81*629872 + qecSpecial82*78734 + 15441522511) -> c[qecSpecial81*1088 + qecSpecial82*136 + 32267697,qecSpecial81*1088 + qecSpecial82*136 + 32267751) commuting=proved
+        extract LogicDataMerged4[0][0] rounds=27 using ancilla[qecSpecial81*629872 + qecSpecial82*78734 + 15441522511,qecSpecial81*629872 + qecSpecial82*78734 + 15441561823) -> syndrome[qecSpecial81*628992 + qecSpecial82*78624 + 15425557056,qecSpecial81*628992 + qecSpecial82*78624 + 15425596368)
+        decode rounds=27 syndrome[qecSpecial81*628992 + qecSpecial82*78624 + 15425557056,qecSpecial81*628992 + qecSpecial82*78624 + 15425596368)
+        decode rounds=27 c[qecSpecial81*1088 + qecSpecial82*136 + 32267697,qecSpecial81*1088 + qecSpecial82*136 + 32267751)
+        Z[Hot2[qecSpecial81 + 360][0]] Z[LogicalAncilla[qecSpecial81*8 + qecSpecial82 + 390836][0]] = split LogicDataMerged4
+        alloc ancilla[qecSpecial81*629872 + qecSpecial82*78734 + 15441561823,qecSpecial81*629872 + qecSpecial82*78734 + 15441561824)
+        prepare |+> -> ancilla[qecSpecial81*629872 + qecSpecial82*78734 + 15441561823,qecSpecial81*629872 + qecSpecial82*78734 + 15441561824)
+        alloc ancilla[qecSpecial81*629872 + qecSpecial82*78734 + 15441561824,qecSpecial81*629872 + qecSpecial82*78734 + 15441561878)
+        merged_operand_2 LogicDataMerged5 = merge X[LogicalAncilla[qecSpecial81*8 + qecSpecial82 + 390836][0]] Z[Hot2[qecSpecial82 + 368][0]] with ancilla[qecSpecial81*629872 + qecSpecial82*78734 + 15441561823,qecSpecial81*629872 + qecSpecial82*78734 + 15441561824) checks ancilla[qecSpecial81*629872 + qecSpecial82*78734 + 15441561824,qecSpecial81*629872 + qecSpecial82*78734 + 15441561878) -> c[qecSpecial81*1088 + qecSpecial82*136 + 32267751,qecSpecial81*1088 + qecSpecial82*136 + 32267805) commuting=proved
+        extract LogicDataMerged5[0][0] rounds=27 using ancilla[qecSpecial81*629872 + qecSpecial82*78734 + 15441561878,qecSpecial81*629872 + qecSpecial82*78734 + 15441601190) -> syndrome[qecSpecial81*628992 + qecSpecial82*78624 + 15425596368,qecSpecial81*628992 + qecSpecial82*78624 + 15425635680)
+        decode rounds=27 syndrome[qecSpecial81*628992 + qecSpecial82*78624 + 15425596368,qecSpecial81*628992 + qecSpecial82*78624 + 15425635680)
+        decode rounds=27 c[qecSpecial81*1088 + qecSpecial82*136 + 32267751,qecSpecial81*1088 + qecSpecial82*136 + 32267805)
+        X[LogicalAncilla[qecSpecial81*8 + qecSpecial82 + 390836][0]] Z[Hot2[qecSpecial82 + 368][0]] = split LogicDataMerged5
+        measure Z[LogicalAncilla[qecSpecial81*8 + qecSpecial82 + 390836][0]] -> c[qecSpecial81*1088 + qecSpecial82*136 + 32267805,qecSpecial81*1088 + qecSpecial82*136 + 32267832)
+        decode rounds=1 c[qecSpecial81*1088 + qecSpecial82*136 + 32267805,qecSpecial81*1088 + qecSpecial82*136 + 32267832)
+        frame on c[qecSpecial81*1088 + qecSpecial82*136 + 32267803,qecSpecial81*1088 + qecSpecial82*136 + 32267805) Z[Hot2[qecSpecial81 + 360][0]]
+        frame on c[qecSpecial81*1088 + qecSpecial82*136 + 32267749,qecSpecial81*1088 + qecSpecial82*136 + 32267751) Z[Hot2[qecSpecial82 + 368][0]]
+        frame on c[qecSpecial81*1088 + qecSpecial82*136 + 32267805,qecSpecial81*1088 + qecSpecial82*136 + 32267832) Z[Hot2[qecSpecial82 + 368][0]]
+  powerProductRelease(3, 3387, 3393, qecParam49 + 16284, 0, 15446561432, 390900, 15430588992, 32276400, Cold, LogicalAncilla, Hot2)
+  powerProductRelease(3, 3390, 3401, qecParam49 + 16288, 0, 15447506240, 390912, 15431532480, 32278263, Cold, LogicalAncilla, Hot2)
+  cxCascade(6, 3, 3034, 1, 3387, 0, 15448451048, 390924, 15432475968, 32280126, Cold, LogicalAncilla, Hot2)
+

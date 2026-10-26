@@ -1,4 +1,4 @@
-import FormalRV.Audit.Vanilla.Semantic.Composition.Proof
+import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 -- groverOracle/groverDiffusion need the band-span column.  ACYCLIC, checked:
 -- no FormalRV/QParamSpec/Grover*.lean imports anything under Corpus/.
 import FormalRV.Examples.Grover.BandSpan

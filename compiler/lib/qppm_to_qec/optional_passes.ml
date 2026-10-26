@@ -54,12 +54,20 @@ let fuse_hcxh = make "fuse-hcxh" "FORMALRV_FUSE_HCXH" "VQEC"
   "H_t CX(c,t) H_t becomes one lattice-surgery CZ"
 let reset_read = make "reset-read" "FORMALRV_RESET_READ" "VQEC"
   "H, a Z readout and a conditional flip become a transversal X read and a reset to |0>"
+let reset_read_linear = make "reset-read-linear" "FORMALRV_RESET_READ_LINEAR" "VQEC"
+  "with reset-read: records told apart by a nonzero constant difference of their indices (`m[6i]`, `m[6i+1]`), as the CX fusions tell theirs apart"
+let reset_read_source_store = make "reset-read-source-store" "FORMALRV_RESET_READ_SOURCE_STORE" "VQEC"
+  "with reset-read (R1): the read's outcome is also stored in the source record register when that register is retained, as every other measurement's outcome is"
+let reset_read_transported = make "reset-read-transported" "FORMALRV_RESET_READ_TRANSPORTED" "VQEC"
+  "with reset-read: also its Clifford-transported orientation (`measure X q`, a guarded Z flip, then the H sequence) and a guard written as a conditional frame, as the PSSPC stages print them"
 let fuse_cx_pair = make "fuse-cx-pair" "FORMALRV_FUSE_CX_PAIR" "VQEC"
   "CX(c,t) CX(c,u) with a merged Z_c frame becomes one CNOT with target X_t X_u"
 let fuse_cx = make "fuse-cx" "FORMALRV_FUSE_CX" "VQEC"
   "the three-quarter-rotation CX pattern becomes a lattice-surgery CNOT"
 let fuse_cz = make "fuse-cz" "FORMALRV_FUSE_CZ" "VQEC"
   "the CZ pattern becomes a lattice-surgery CZ"
+let transversal_gates = make "transversal-gates" "FORMALRV_TRANSVERSAL_GATES" "VQEC"
+  "with fuse-cx or fuse-cz: a fused CX or CZ between logical 0 of two data blocks of one k = 1 code whose transversal gate is certified (Sysc_transversal) becomes `transversal CX`/`CZ` and one syndrome round per physical layer of each block; with fuse-ccz or fuse-toffoli, each port of the CCZ state couples by transversal CX (XCX for the Toffoli target) and is read out in Z, as does the port of a Z or X quarter rotation or T injection; a fused CX pair is one transversal CX per target, and a nondestructive Z or X measurement of a data block a |0> port, CX or XCX into it and its readout; the rotated surface code gains its built-in H̄ (docs/design/TRANSVERSAL_GATES.md)"
 let fuse_h = make "fuse-h" "FORMALRV_FUSE_H" "VQEC"
   "R(Z) R(X) R(Z) becomes H through one |+> block"
 let fuse_fanout = make "fuse-fanout" "FORMALRV_FUSE_FANOUT" "VQEC"
@@ -86,21 +94,25 @@ let window_completion = make "window-completion" "FORMALRV_WINDOW_COMPLETION" "Q
   "with surgery-windows: a two-body product group is measured in every block by one window over the orbits it touches, completed by dummy ports (each the identity up to a Pauli frame)"
 let merge_windows = make "merge-windows" "FORMALRV_MERGE_WINDOWS" "QEC"
   "a product group outside any loop, every factor a literal logical of a declared code without a symmetry, is measured by one surgery window: the merged code's rounds replace the cat-state product measurements and the merged block's extraction"
+let site_bounds = make "site-bounds" "FORMALRV_SITE_BOUNDS" "QEC"
+  "under a layout: the call-site facts of a gadget (Site_facts) are also proposed from the bounded endpoints of its loop wires, the bounded part of an unknown footprint and the ranges its callers pass for scaled or passed-on formals, are proved with the finite interval prover and at proved-empty sites, and are iterated while they change; each is still proved at every reachable call site"
 let family_extents = make "family-extents" "FORMALRV_FAMILY_EXTENTS" "QEC"
   "under a layout: a gadget placed in a code family carries the upper end of its data footprint as a `requires` conjunct, quantified over the trips it was bounded over (the lower end is always carried)"
 let merge_phase = make "merge-phase" "FORMALRV_MERGE_PHASE" "QEC"
   "under a layout: a merge with a block of a code that declares check phases extracts, of that block, only its phase of period one (`extract ... phase=NAME`); the block's other phases stay on their own period"
 let placed_requires = make "placed-requires" "FORMALRV_PLACED_REQUIRES" "QEC"
   "with --requires: a spec's placement variable (`∀ base < dim` in its header, no formal of the gadget) is carried as the lowered gadget's data base `rv_database`, the shift its calls embed it at; without the option the conjunct keeps the name `base`, which the lowered gadget does not have"
+let specialize_requires = make "specialize-requires" "FORMALRV_SPECIALIZE_REQUIRES" "QEC"
+  "with --requires and --specialize: a carried conjunct reads the program parameters --specialize fixed as their values (the lowered program no longer declares them, so without the option they stay names the scheduler's facts cannot use); a gadget's own formal of the same name is not replaced"
 let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
   "a gadget whose body opens with its magic request receives the state from its caller (`magic_in`)"
 
 (* In R1's priority order (docs/design/QPPM_TO_QEC_PASSES.md §8.5), the QPPM pass first and the
    QEC pass last. *)
 let all = [ synth_rotations; grid_layers; split_residues; clone_by_value; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
-            fuse_hcxh; reset_read; fuse_cx_pair; fuse_cx; fuse_cz; fuse_h; fuse_fanout;
+            fuse_hcxh; reset_read; reset_read_linear; reset_read_source_store; reset_read_transported; fuse_cx_pair; fuse_cx; fuse_cz; transversal_gates; fuse_h; fuse_fanout;
             dead_port_read; port_read_any_k; gadget_read; pipeline_carry; prefetch_magic; surgery_windows; window_completion;
-            merge_windows; family_extents; merge_phase; placed_requires ]
+            merge_windows; site_bounds; family_extents; merge_phase; placed_requires; specialize_requires ]
 
 let unselectable : (string * string) list = []
 

@@ -4,6 +4,12 @@
 
 These full-state rows prepare, fold, add, unfold and read carry-runway representations. They track the padded pieces and carry wires through the parsed program.
 
+The bound on the runway approximation is proved for a floor `J0` on the coset index (`dec_cosetJ`,
+`mult_cosetJ`, `count_badJ`, `support_symmDiffJ`, `rw_vector_errorJ`): `J0` copies of `N` must exceed
+every runway weight, which for `J0 = 1` is GE2021's `hwrap` (the top piece holds at least `cm + 1` bits
+of `N`); a short top piece, as at Zhou et al.'s `r_sep = 96`, needs a larger floor, whose low coset
+indices count as bad. GE2021's statements are the instances at `J0 = 1`.
+
 The oblivious carry runways: the runway encoding and its decoding, the runway gadgets (`geSubRunway`, `geShiftUp`, `geInsertRunway`, `geInsertRunways`, `gePrepareRunways`, `geFoldOne`, `geUnfoldOne`, `geFoldRunways`, `geUnfoldRunways`, `geCopyFoldedWindow`) with their parsed rows, the virtual word of the folded register, and the bound on the runway approximation. Modules form one import chain in checked order; they read the paper source [GE2021.prog](../../../GE2021.prog).
 
 - [Basics](Basics.lean)

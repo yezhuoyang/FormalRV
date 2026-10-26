@@ -86,7 +86,7 @@ let flatten what (p : S.prog) : event list =
              done
          | _ -> refusal "%s: a loop of symbolic bounds or period" what)
     | S.Call (n, _, _) -> refusal "%s: a call of `%s` inside a helper body" what n
-    | S.Guard _ | S.GuardNot _ -> refusal "%s: a guard inside a helper body" what
+    | S.Guard _ -> refusal "%s: a guard inside a helper body" what
     | S.Case _ -> refusal "%s: a dispatch inside a straight-line body" what in
   go 0 p;
   List.stable_sort (fun a b -> compare (a.at, a.ord) (b.at, b.ord)) !out
@@ -489,7 +489,7 @@ let check_fan_callers (what : string) (body : S.prog) : int =
   let bases = ref [] in
   let rec collect (p : S.prog) = match p with
     | S.Seq (a, b) -> collect a; collect b
-    | S.ForRange (_, _, _, _, b) | S.Guard (_, b) | S.GuardNot (_, b) -> collect b
+    | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> collect b
     | S.Case (_, arms) -> List.iter (fun (_, b) -> collect b) arms
     | S.Call (n, [ _; _; _; cw ], _) when is_fan n -> bases := fold cw :: !bases
     | S.Call (n, _, _) when is_fan n -> refusal "%s: a call of %s without its four arguments" what n
@@ -511,7 +511,7 @@ let check_fan_callers (what : string) (body : S.prog) : int =
     let width : (idx, int) Hashtbl.t = Hashtbl.create 4 in
     let rec widths (p : S.prog) = match p with
       | S.Seq (a, b) -> widths a; widths b
-      | S.Guard (_, b) | S.GuardNot (_, b) -> widths b
+      | S.Guard (_, b) -> widths b
       | S.Case (_, arms) -> List.iter (fun (_, b) -> widths b) arms
       | p when (match ranged p with Some (true, b, _) -> List.mem b ws | _ -> false) ->
           (match ranged p with
@@ -544,7 +544,7 @@ let check_fan_callers (what : string) (body : S.prog) : int =
                (match n with Lit n -> ((b, n) :: live, b :: local) | _ -> assert false)
            | Some (false, b, n) -> release live local b n
            | None -> assert false)
-      | S.ForRange (_, _, _, _, b) | S.Guard (_, b) | S.GuardNot (_, b) -> ignore (go live [] b); (live, local)
+      | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> ignore (go live [] b); (live, local)
       | S.Case (_, arms) -> List.iter (fun (_, b) -> ignore (go live [] b)) arms; (live, local)
       | S.Op o ->
           if touches o.S.sites then
@@ -653,7 +653,7 @@ let routes_present ~(machine : M.t) (f : S.sys_file) : int =
         | S.Skip | S.Call _ -> ()
         | S.Seq (a, b) -> collect a; collect b
         | S.Op o -> ops := o :: !ops
-        | S.ForRange (_, _, _, _, b) | S.Guard (_, b) | S.GuardNot (_, b) -> scope b
+        | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> scope b
         | S.Case (_, arms) -> List.iter (fun (_, b) -> scope b) arms in
       collect p;
       let routes = List.filter (fun (o : S.op) -> o.S.kind = S.Route) !ops in
@@ -1041,7 +1041,7 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
           | S.ForRange (v, lo, hi, _, b) ->
               if List.mem v scope then unknown := true;
               walk (v :: scope) (loop_facts v lo hi @ facts) b
-          | S.Guard (_, b) | S.GuardNot (_, b) -> walk scope facts b
+          | S.Guard (_, b) -> walk scope facts b
           | S.Case (sel, arms) -> List.iter (fun (k, b) -> walk scope (arm_facts sel k @ facts) b) arms
           | S.Call (h, args, _) when h = name ->
               self := true;
@@ -1097,7 +1097,7 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
     let rec binders = function
       | S.ForRange (v, _, _, _, b) -> name v; binders b
       | S.Seq (a, b) -> binders a; binders b
-      | S.Guard (_, b) | S.GuardNot (_, b) -> binders b
+      | S.Guard (_, b) -> binders b
       | S.Case (_, arms) -> List.iter (fun (_, b) -> binders b) arms
       | _ -> () in
     let unit_names (formals : string list) (tot : S.totals) (span : idx) (body : S.prog) =
@@ -1190,7 +1190,7 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                batches := (List.rev frames, fr, v, hi, amount, site.S.sidx, o.S.at) :: !batches
            | _ -> ());
           walk (v :: scope) (fr :: frames) b
-      | S.Guard (_, b) | S.GuardNot (_, b) -> incr node; walk scope (F.Guard !node :: frames) b
+      | S.Guard (_, b) -> incr node; walk scope (F.Guard !node :: frames) b
       | S.Case (sel, arms) ->
           reserved [ sel ];
           incr node;
@@ -1941,7 +1941,7 @@ let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
          | S.RequestMagic k -> [ (magic_key k, Lit 1) ]
          | _ -> [])
     | S.ForRange (v, lo, hi, _, b) -> cmap (Sysc_prove.sum_range v lo hi) (go b)
-    | S.Guard (_, b) | S.GuardNot (_, b) -> under_guard (go b)
+    | S.Guard (_, b) -> under_guard (go b)
     | S.Case (sel, arms) ->
         List.fold_left (fun acc (j, b) ->
           cadd acc (cmap (fun x -> fold (Mul (Qec_ast.idx_equal sel (Lit j), x))) (go b))) [] arms
@@ -2229,7 +2229,11 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
           let c0 = Sysc_prove.empty () in
           let ctx = List.fold_left (fun c (x, y) ->
             Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 (Sysc_lin.ge_pairs r) in
-          Sysc_lin.with_facts ~ge ~ne (fun () -> k (Some ctx)) in
+          (* the same preconditions for the second proof of a demand split (`Sysc_opt.split_sums`) *)
+          let saved = !Sysc_opt.split_pre in
+          Sysc_opt.split_pre := Sysc_lin.ge_pairs r;
+          Fun.protect ~finally:(fun () -> Sysc_opt.split_pre := saved)
+            (fun () -> Sysc_lin.with_facts ~ge ~ne (fun () -> k (Some ctx))) in
     under @@ fun ctx ->
     List.iter (fun (k, h, w) ->
       (* the presences the preconditions decide (as P2 decides them in the unit's body) *)
@@ -2272,8 +2276,19 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
       let decide e = if ctx = None then e
         else fold (presence_sums (fold (Sysc_opt.decide_presences ~sums:true (fold e)))) in
       let h = decide h and w = decide w in
+      (* a loop `presence-split` cut leaves the listing two sums where the demand has one, its
+         body holding the presences the cut decided: the demand's sum split there too
+         (`Sysc_opt.split_sums`: an identity, every decision proved twice) *)
+      let split_demand () =
+        let w' = fold (Sysc_opt.split_sums w) in
+        let ok = w' <> w && Sysc_prove.geq ?ctx h w' in
+        if Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None then
+          Printf.eprintf "[split] L2 %s %s: the demand split %s: %s (listing %s)\n%!" name k
+            (if w' = w then "(none)" else pp w') (if ok then "proved" else "not proved") (pp h);
+        ok in
       if Sysc_prove.equal ?ctx h w then incr exact
       else if Sysc_prove.geq ?ctx h w then more := (name, k, pp h, pp w) :: !more
+      else if split_demand () then more := (name, k ^ " (the demand split as the loop was)", pp h, pp w) :: !more
       else begin
         (* not proved: sample valuations, to tell a listing that is short from a goal the
            prover cannot close; SYSC_L2_DUMP=FILE appends every such pair in full *)
@@ -2443,7 +2458,6 @@ let rec shift_times (k : idx) (p : S.prog) : S.prog = match p with
   | S.Op o -> S.Op { o with S.at = fold (Add (o.S.at, k)) }
   | S.ForRange (v, lo, hi, per, b) -> S.ForRange (v, lo, hi, per, shift_times k b)
   | S.Guard (bs, b) -> S.Guard (bs, shift_times k b)
-  | S.GuardNot (bs, b) -> S.GuardNot (bs, shift_times k b)
   | S.Case (sel, arms) -> S.Case (sel, List.map (fun (j, b) -> (j, shift_times k b)) arms)
   | S.Call (n, args, at) -> S.Call (n, args, fold (Add (at, k)))
 
@@ -2463,7 +2477,6 @@ let rec unroll_small (p : S.prog) : S.prog = match p with
        | _ -> S.ForRange (v, lo, hi, per, b))
   | S.ForRange (v, lo, hi, per, b) -> S.ForRange (v, lo, hi, per, unroll_small b)
   | S.Guard (bs, b) -> S.Guard (bs, unroll_small b)
-  | S.GuardNot (bs, b) -> S.GuardNot (bs, unroll_small b)
   | S.Case (sel, arms) -> S.Case (sel, List.map (fun (j, b) -> (j, unroll_small b)) arms)
   | p -> p
 
@@ -2853,7 +2866,7 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
       let rec binders (q : S.prog) = match q with
         | S.Seq (a, b) -> binders a; binders b
         | S.ForRange (v, _, _, _, b) -> bound := v :: !bound; binders b
-        | S.Guard (_, b) | S.GuardNot (_, b) -> binders b
+        | S.Guard (_, b) -> binders b
         | S.Case (_, arms) -> List.iter (fun (_, b) -> binders b) arms
         | _ -> () in
       binders p;
@@ -2919,7 +2932,7 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
           l3t "lift_loop" (fun () ->
           ws := List.rev_append (lift_loop ~write:true v lo hi per w) !ws;
           rs := List.rev_append (lift_loop ~write:false v lo hi per r) !rs)
-      | S.Guard (_, b) | S.GuardNot (_, b) ->
+      | S.Guard (_, b) ->
           let w, r = scope name b in
           ws := List.rev_append w !ws; rs := List.rev_append r !rs
       | S.Case (sel, arms) ->

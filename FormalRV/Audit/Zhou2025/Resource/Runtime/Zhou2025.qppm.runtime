@@ -1,0 +1,13 @@
+runtime Zhou2025.qppm
+layer qppm
+program FormalRV/Audit/Zhou2025/Zhou2025.qppm
+inputs FormalRV/Audit/Zhou2025/Resource/Inputs/paper.inputs
+services Zhou2025.qppm.services
+paper zhou2025
+source FormalRV/Audit/Zhou2025/Zhou2025.prog
+timed gRunwayAdd
+timed relocAdder
+timed unaryQROMSegCoh
+timed ge2021Unlookup
+walk marks
+bound 580605470433000000 ns

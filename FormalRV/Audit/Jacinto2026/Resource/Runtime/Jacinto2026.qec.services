@@ -1,0 +1,11 @@
+services Jacinto2026.qec
+tick 5 ns
+service syndrome_round 1000 ns
+service readout_round 1000 ns
+service decode_reaction 10000 ns
+service magic_state_production 109300 ns
+assumption rounds source Library/2504.08891/src/Resource_estimation.tex:22,77 text Every lattice-surgery merge and syndrome-extraction round takes one cycle, t_c = 1 us; a merge or extraction of r rounds takes r us.
+assumption readout source Library/2504.08891/src/Resource_estimation.tex:77 text A logical readout round takes one cycle.
+assumption decode source Library/2504.08891/src/appendix_magic_state_v2.tex:157,173 text A decode makes its outcome usable t_r = 10 us after the rounds it reads.
+assumption magic source Library/2504.08891/src/appendix_magic_state_v2.tex:90,108 text A CCZ or T state is produced 109.3 us after its production starts (factory 4); productions are not limited in number at this layer.
+assumption system_limits source OURS text Factory counts, decoders, routing, parallel gates and qubits are System assumptions; this layer's value is the longest path.

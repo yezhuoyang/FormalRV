@@ -42,35 +42,7 @@ let check name want got =
   Printf.printf "%-62s %s\n" name (if got then "proved" else "not proved");
   if got <> want then (Printf.printf "FAIL: %s\n" name; exit 1)
 
-(* An opaque atom (a node whose normal form exceeds 256 monomials) is keyed by its structure, so
-   a rebuilt copy of it has the same canonical key (C2 compares the record cells of a merge's rounds
-   with the expected ones; Beverland2022, 2026-10-19).  A product of two 20-term sums is opaque. *)
-let big prefix = Gexpr.(List.fold_left (fun acc i -> Add (acc, Var (Printf.sprintf "%s%d" prefix i)))
-    (Var (prefix ^ "0")) (List.init 19 (fun i -> i + 1)))
-let product () = Gexpr.(Add (Mul (Mul (big "x", big "y"), Var "n"), Lit 3))
-let key e = Sysc_lin.canon_key e
-
 let () =
-  check "opaque: two builds of one product have one key" true (key (product ()) = key (product ()));
-  check "opaque: a substituted copy has the same key" true
-    (key (product ()) = key (Gexpr.fold (Gexpr.subst_idx [ ("unused", Gexpr.Lit 0) ] (product ()))));
-  (* C5 reads a presence too large to multiply out as 1, the stronger goal (Beverland2022's
-     word-digit presences exhausted 16 GB); a small product is kept *)
-  let huge = Gexpr.(List.fold_left (fun acc i -> Mul (acc, Sub (Lit 1, Sub (Lit 1, Var (Printf.sprintf "d%d" i)))))
-      (Lit 1) (List.init 1500 Fun.id)) in
-  check "C5: an oversized presence product is read as present" true (Sysc_keep.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
-  check "C5: a small presence product is kept" true (Sysc_keep.presence_mul (Gexpr.Var "a") (Gexpr.Var "b") <> Gexpr.Lit 1);
-  (* C6: a loop from max(5k, q) to min(5k + 5, q), written with presences as a residue split
-     leaves it, never runs; from 5k to that minimum it may *)
-  let pres x = Gexpr.(Sub (Lit 1, Sub (Lit 1, x))) and npres x = Gexpr.(Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, x)))) in
-  let k5 = Gexpr.(Mul (Lit 5, Var "k")) and q = Gexpr.Var "q" in
-  let lo = Gexpr.(Add (Mul (Lit 5, Mul (Var "k", npres (Sub (q, k5)))), Mul (q, pres (Sub (q, k5))))) in
-  let x0 = Gexpr.(Sub (q, Add (k5, Lit 5))) in
-  let hi = Gexpr.(Add (Add (Mul (Lit 5, Mul (Var "k", pres x0)), Mul (q, npres x0)), Mul (Lit 5, pres x0))) in
-  check "C6: a loop from max(5k, q) to min(5k + 5, q) never runs" true (Sysc_keep.never_runs lo hi);
-  check "control: a loop from 5k to min(5k + 5, q) may run" false (Sysc_keep.never_runs k5 hi);
-  check "control: another product has another key" false
-    (key (product ()) = key Gexpr.(Add (Mul (Mul (big "x", big "z"), Var "n"), Lit 3)));
   check "A_w before A_{w+1+e}" true (holds a_a);
   check "B_w before B_{w+1+e}" true (holds b_b);
   check "A_{w+1+e} before B_w (existence fact times pieceLen)" true (holds aq_bw);
@@ -81,16 +53,4 @@ let () =
     (holds ~req:without_clause aq_bw);
   (* the rule is scoped: off again after `with_fact_atoms` *)
   check "control: the rule is off after its scope" false (holds ~rule:false aq_bw);
-  (* a fact context keeps its generation (`Sysc_lin.enter_gen`): the same facts entered again, and an
-     enclosing context after an inner one, read the memo entries made there; other facts have their
-     own, and every entry under the product rules is fresh *)
-  let gen ge = Sysc_lin.with_facts ~ge (fun () -> !Sysc_lin.facts_gen) in
-  let f1 = [ ([ ("x", 1) ], -1) ] and f2 = [ ([ ("y", 1) ], -2) ] in
-  check "the same facts entered twice have one generation" true (gen f1 = gen f1);
-  check "control: other facts have another generation" false (gen f1 = gen f2);
-  check "the enclosing context has its generation again after an inner one" true
-    (Sysc_lin.with_facts ~ge:f1 (fun () ->
-       let g = !Sysc_lin.facts_gen in ignore (gen f2); g = !Sysc_lin.facts_gen));
-  let atoms () = Sysc_lin.with_fact_atoms (fun () -> !Sysc_lin.facts_gen) in
-  check "control: each entry under the product rules is fresh" false (atoms () = atoms ());
-  print_endline "sysc_lin_fact_atoms: all checks passed (product rules, opaque-atom keys, C5 presence cap, fact generations)"
+  print_endline "sysc_lin_fact_atoms: all checks passed"

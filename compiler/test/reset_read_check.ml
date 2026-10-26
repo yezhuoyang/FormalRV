@@ -52,6 +52,10 @@ let verdicts (text : string) : Reset_read_check.verdict list =
 
 let () =
   List.iter (fun transported ->
+  (* the transported orientation, and a guard written as a conditional frame (as a source-register
+     retry prints it), are the opt-in `reset-read-transported` *)
+  Optional_passes.reset_read_transported.cell := true;
+  Optional_passes.reset_read_source_store.cell := true;
   let source = source ~transported in
   let proved v = v.Reset_read_check.not_proved = [] in
   (match verdicts (source ~formals:"i" ~other:"i+1" ~requires:None ~call:"g(2)" ()) with
@@ -135,5 +139,12 @@ let () =
   check "a retained body cannot read a removed private H outcome"
     (Rules1.match_reset_read private_read=None)
   ) [false;true];
+  Optional_passes.reset_read_transported.cell := false;
+  Optional_passes.reset_read_source_store.cell := false;
+  (* without the option the transported orientation is not a reset read, as before it *)
+  let transported_items = Rules1.flatten_items (List.hd (Qppm_parse.parse_file
+    (source ~transported:true ~formals:"i" ~other:"i+1" ~requires:None ~call:"g(2)" ())).Qppm_ast.gadgets).gbody in
+  check "without reset-read-transported the transported orientation is left as it is"
+    (Rules1.match_reset_read transported_items = None);
   print_endline
     "reset read check: both Hadamard orientations preserve source outcomes in both backends; disjointness is proved or reported"

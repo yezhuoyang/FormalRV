@@ -1,0 +1,23 @@
+gadget jcScCtrlAddConst[q: dim, c: cb + nL - 1](nL, odd, r, ctl, zB, cB, cb):
+  if odd ≠ 0:
+    CCX(ctl, zB, cB)
+  for 1 ≤ i < nL - 1:
+    CX(cB + i - 1, zB + i)
+    if (KC[r] >> i) % 2 = 1:
+      CX(ctl, cB + i - 1)
+    CCX(cB + i - 1, zB + i, cB + i)
+    if (KC[r] >> i) % 2 = 1:
+      CX(ctl, cB + i - 1)
+    CX(cB + i - 1, cB + i)
+  CX(cB + nL - 2, zB + nL - 1)
+  if (KC[r] >> (nL - 1)) % 2 = 1:
+    CX(ctl, zB + nL - 1)
+  jcScUncompute(nL, r, ctl, zB, cB, cb) @ id()
+  if odd ≠ 0:
+    H(cB)
+    measure cB ↦ c[cb + nL - 2]
+    when c[cb + nL - 2]:
+      CZ(ctl, zB)
+      X(cB)
+    CX(ctl, zB)
+

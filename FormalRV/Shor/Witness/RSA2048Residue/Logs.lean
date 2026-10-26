@@ -1,4 +1,5 @@
 import FormalRV.Shor.Witness.RSA2048Residue.Multipliers
+import FormalRV.Shor.Witness.ResidueSystem
 import Mathlib.FieldTheory.Finite.Basic
 import FormalRV.Verifier.ProofGate
 
@@ -12,37 +13,6 @@ table law. -/
 namespace FormalRV.Shor.Witness.RSA2048Residue
 
 open FormalRV.Shor.Witness
-
-/-- Discrete logs mod a prime with a primitive root. -/
-theorem exists_log {p g x : ℕ} (hp : p.Prime) (hg : orderOf (g : ZMod p) = p - 1)
-    (hx : x % p ≠ 0) : ∃ e < p - 1, g ^ e % p = x % p := by
-  haveI := Fact.mk hp
-  have hp2 := hp.two_le
-  have hg0 : (g : ZMod p) ≠ 0 := by
-    intro h0
-    rw [h0, orderOf_eq_zero_iff'.mpr] at hg
-    · omega
-    · intro n hn; rw [zero_pow (by omega)]; exact zero_ne_one
-  have hx0 : (x : ZMod p) ≠ 0 := by
-    rw [Ne, ZMod.natCast_eq_zero_iff]; exact fun h => hx (Nat.mod_eq_zero_of_dvd h)
-  set ug := Units.mk0 (g : ZMod p) hg0
-  set ux := Units.mk0 (x : ZMod p) hx0
-  have hord : orderOf ug = p - 1 := by
-    rw [← orderOf_units]; simpa [ug] using hg
-  have hinj : Set.InjOn (fun e : ℕ => ug ^ e) (Finset.range (p - 1) : Set ℕ) := by
-    intro a ha b hb hab
-    exact pow_injOn_Iio_orderOf (x := ug) (by rw [hord]; simpa using ha)
-      (by rw [hord]; simpa using hb) hab
-  have hcard : ((Finset.range (p - 1)).image (fun e : ℕ => ug ^ e)).card =
-      Fintype.card (ZMod p)ˣ := by
-    rw [Finset.card_image_of_injOn hinj, Finset.card_range, ZMod.card_units]
-  have huniv := Finset.eq_univ_of_card _ hcard
-  obtain ⟨e, he, hpow⟩ := Finset.mem_image.mp (huniv ▸ Finset.mem_univ ux)
-  refine ⟨e, Finset.mem_range.mp he, ?_⟩
-  have h1 : ((g ^ e : ℕ) : ZMod p) = (x : ZMod p) := by
-    have := congrArg (fun u : (ZMod p)ˣ => (u : ZMod p)) hpow
-    simpa [ug, ux] using this
-  exact (ZMod.natCast_eq_natCast_iff' _ _ _).mp h1
 
 theorem dw_exists (n : ℕ) : ∃ e, n / 64 / 214 < 21696 →
     e < primes.getD (n / 64 / 214) 0 - 1 ∧
@@ -82,7 +52,6 @@ theorem dwT_law : ∀ i < 21696, ∀ j < 214, ∀ a < 64,
   rw [hdiv, hwin, hmod] at hspec
   exact hspec
 
-#verify_clean exists_log
 #verify_clean dwT_law
 
 end FormalRV.Shor.Witness.RSA2048Residue

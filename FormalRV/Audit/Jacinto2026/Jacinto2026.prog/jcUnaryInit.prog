@@ -1,0 +1,7 @@
+gadget jcUnaryInit[q: max(aB + lowBits, uB + 2^lowBits)](lowBits, aB, uB):
+  X(uB)
+  for 0 ≤ j < lowBits:
+    for 0 ≤ p < 2^j:
+      CCX(aB + j, uB + p, uB + p + 2^j)
+      CX(uB + p + 2^j, uB + p)
+

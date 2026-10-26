@@ -1,0 +1,18 @@
+gadget synthItemZ21__Hot2[LogicData: 5147, c: 39312, ancilla: 39367](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d13_w16_ws[16] Cold, Surface[83361548 + (P/16 - 1)*83361548 + 95175457] LogicalAncilla, Surface[5131] Hot2):
+  requires w0 + 1 ≤ 5131
+  alloc LogicalAncilla[0,1)
+  prepare |Y+> -> LogicalAncilla[0,1)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,55)
+  merged_operand_2 LogicDataMerged0 = merge Y[Hot2[w0][0]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,55) -> c[0,54) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=27 using ancilla[55,39367) -> syndrome[0,39312)
+  decode rounds=27 syndrome[0,39312)
+  decode rounds=27 c[0,54)
+  Y[Hot2[w0][0]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+  measure X[LogicalAncilla[0][0]] -> c[54,81)
+  decode rounds=1 c[54,81)
+  frame on c[52,54) Y[Hot2[w0][0]]
+  frame on c[54,81) Y[Hot2[w0][0]]
+  frame Y[Hot2[w0][0]]
+

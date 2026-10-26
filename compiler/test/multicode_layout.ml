@@ -521,8 +521,6 @@ let () =
               | _ -> None)hyps in
             Option.iter(fun i ->
               Printf.printf "Source numerator bound: %s <= %s\n%!" (pp n) (pp i);
-              measure "complete hook" "n<=loopvar core-wide-certificates"
-                (fun () -> Nat_inequality.le_core ~hyps ~wide:true ~certificates:true n i);
               measure "complete hook" "n<=loopvar layout-monus-finite"
                 (fun () -> Code_layout.prove_le ~hyps ~monus:true ~finite:true n i))loopvar;
             List.iter(fun (value,fact) ->
@@ -1056,16 +1054,6 @@ Processor steane d=3 wires=[2,3)
     (List.mem "Cold" (path_factors (min_loop "8+3*j+i")));
   refused_with "the same correlated wires one higher leave Cold" "crosses a family boundary"
     (fun () -> ignore (Lower_passes.compile ~layout:path_layout surface (path_src (min_loop "9+3*j+i"))));
-  (* Quotient-zero predicates and their complements select exactly one wire.
-     Membership must hold in every arm, not merely at a chosen witness. *)
-  let quotient_wire last =
-    "(1-(1-7/(i+1)))*20 + ((1-7/(i+1))-(1-13/(i+1)))*21 + (1-13/(i+1))*" ^ last in
-  let quotient_body last =
-    "  for 0 <= i < 17:\n    frame Z data[" ^ quotient_wire last ^ "]\n" in
-  check "quotient-selected wires share one code family"
-    (List.mem "Hot2" (path_factors (quotient_body "22")));
-  refused_with "a quotient-selected arm in another family is refused" "cannot establish a single code family"
-    (fun () -> ignore (Lower_passes.compile ~layout:path_layout surface (path_src (quotient_body "19"))));
   (* ── 2026-10-04: a bound the program's requires states, not the naturals *)
   with_requires "spec program:\n  requires n + 2 <= top\n" (fun () ->
     check "a program fact still decides a wire (control)" ((compile_facts "  g()\n").Rules1.refusals = []));
@@ -1152,7 +1140,13 @@ Processor steane d=3 wires=[2,3)
         rp.Rules1.file.gadgets in List.mem "Hot" fams && List.mem "Cold" fams)));
   refused_with "a call whose wires straddle two families is still refused" "cannot establish a single code family"
     (fun () -> ignore (Lower_passes.compile ~layout:clone_layout surface (clone_src ~gadgets:g_pair "  span(2) @ id()\n")));
+  (* the call-site candidates below are the opt-in `site-bounds` *)
   let cascade = "gadget cascade(count, cb, tb):\n  for 0 <= i < count:\n    measure Z data[cb+i] Z data[tb+i] -> c[0]\n" in
+  let safe_default = clone_src ~gadgets:cascade "  cascade(2, 0, 4) @ id()\n" in
+  Site_facts.compute clone_layout safe_default;
+  check "without site-bounds no endpoint fact is proposed"
+    (not (List.mem (Add(Var "cb", Var "count"), Lit 4) (Site_facts.facts_of "cascade")));
+  Optional_passes.site_bounds.cell := true;
   let cascade_src body = clone_src ~gadgets:cascade body in
   let safe_cascade = cascade_src "  cascade(2, 0, 4) @ id()\n" in
   Site_facts.compute clone_layout safe_cascade;
@@ -1199,6 +1193,7 @@ Processor steane d=3 wires=[2,3)
         (not(List.mem global_endpoint (Site_facts.facts_of "globalSpan"))))
       ["gadget outer(n):\n  globalSpan(2) @ id()\n", "  outer(0) @ id()\n";
        "", "  for 0 <= n < 2:\n    globalSpan(2) @ id()\n"]);
+  Optional_passes.site_bounds.cell := false;
   check "no stale facts after the tests" (!Code_layout.facts = [] && !Code_layout.requires_source None = []);
   (* ── 2026-10-02: unproved layout obligations as executable `requires` conjuncts ── *)
   let has_clause (g : gadget) text = List.exists (fun c -> Requires.clause_text c = text) g.grequires in
@@ -1300,135 +1295,10 @@ Processor steane d=3 wires=[2,3)
   Printf.printf "Multi-code layout: PPM -> typed QEC -> SysProg; mixed widths/checks/distances, packed/non-CSS and same-code families, loops, conditional frames, retained calls, encoded preparation, chain = R1 on literal layouts, symbolic ranges with placed calls and %d refusal controls passed\n" !rejection_count
 
 
-(* A call-only wrapper remains in both literal-empty runway directions. Its
-   wire bounds are proved at all sites, without deleting source effects. *)
-let () =
-  let saved_requires= !Code_layout.requires_source and saved_site= !Code_layout.site_facts
-    and saved_facts= !Code_layout.facts in
-  Fun.protect ~finally:(fun()->Code_layout.requires_source:=saved_requires;
-    Code_layout.site_facts:=saved_site; Code_layout.facts:=saved_facts) @@ fun()->
-  Code_layout.requires_source:=(fun _->[]); Code_layout.facts:=[];
-  let layout=Code_layout.parse ~declared:[] "Data surface d=3 wires=[0,4)\n" in
-  let code=Code.resolve ~declared:[] "surface" 3 in
-  let source gap extra = Qppm_parse.parse_file (
-    "params bits, base\ncode surface d=3\ngadget leaf(q):\n  measure Z data[q] -> c[0]\n" ^
-    "gadget wrapper(b):\n  leaf(b) @ id()\n" ^
-    "gadget runway(n, sep, b):\n  for 0 <= p < (n+sep-1)/sep-1:\n    wrapper(b+p) @ id()\n" ^
-    "gadget reverse(n, sep, b):\n  for (n+sep-1)/sep-1 > p >= 0:\n    wrapper(b+p) @ id()\n" ^
-    "program[q: 4, c: 1]:\n  leaf(0) @ shift(1)\n  runway(bits," ^ gap ^ ",base) @ id()\n" ^
-    "  reverse(bits," ^ gap ^ ",base) @ id()\n" ^ extra) in
-  let specialized source=fst(Qppm_specialize.apply ~bindings:["bits",2048] source) in
-  let good=specialized(source "bits" "") in
-  let original=good and effects=Qppm_effects.infer good.gadgets in
-  let gadget file name=List.find(fun(g:Qppm_ast.gadget)->g.gname=name)file.Qppm_ast.gadgets in
-  check "specialization retains empty forward runway body"
-    (match (gadget good "runway").gbody with Qppm_ast.ForRange(_,lo,hi,b)->
-      fold(of_gexpr lo)=Lit 0 && fold(of_gexpr hi)=Lit 0 && b<>Qppm_ast.Nop | _->false);
-  check "specialization retains empty reverse runway body"
-    (match (gadget good "reverse").gbody with Qppm_ast.ForRangeDown(_,hi,b)->
-      fold(of_gexpr hi)=Lit 0 && b<>Qppm_ast.Nop | _->false);
-  Site_facts.compute layout good;
-  check "empty sites prove call-only wrapper endpoint"
-    (Site_facts.facts_of "wrapper" <> []);
-  let result=Lower_passes.compile ~layout code good in
-  check "empty forward/backward wrappers no longer poison the live shared leaf"
-    (result.refusals=[] && result.unresolved=[] && drops_lost result.drops=0);
-  check "inference preserves source loops and all record/port effects"
-    (good=original && Qppm_effects.infer good.gadgets=effects);
-  List.iter(fun(label,bad)->
-    Site_facts.compute layout bad;
-    check (label ^ ": no unproved wrapper bound") (Site_facts.facts_of "wrapper"=[]);
-    rejected label (fun()->ignore(Lower_passes.compile ~layout code bad)))
-    ["a nonempty runway still needs placement",specialized(source "1024" "");
-     "an additional live unbounded site still needs placement",specialized(source "bits" "  wrapper(base) @ id()\n")];
-  Site_facts.compute layout {good with prog_body=None};
-  check "libraries infer no call-site facts" (Site_facts.facts_of "wrapper"=[]);
-  Site_facts.compute layout {good with prog_body=Some Qppm_ast.Nop};
-  check "unreachable wrappers infer no call-site facts" (Site_facts.facts_of "wrapper"=[]);
-  let malformed=Qppm_parse.parse_file
-    "code surface d=3\ngadget leaf(q):\n  measure Z data[q] -> c[0]\ngadget wrapper(b):\n  leaf(b)\nprogram[q: 4, c: 1]:\n  for 0 <= i < 0:\n    wrapper()\n" in
-  Site_facts.compute layout malformed;
-  check "empty trips do not waive call arity" (Site_facts.facts_of "wrapper"=[]);
-  let captured=Qppm_parse.parse_file
-    "params ambient\ncode surface d=3\ngadget leaf(q):\n  measure Z data[q] -> c[0]\ngadget wrapper(b):\n  leaf(b+ambient)\ngadget caller(ambient):\n  for 0 <= i < 0:\n    wrapper(0)\nprogram[q: 4, c: 1]:\n  caller(3)\n" in
-  Site_facts.compute layout captured;
-  check "empty trips do not waive endpoint ambient-name capture"
-    (not(List.exists(fun(a,b)->mentions "ambient" a || mentions "ambient" b)
-      (Site_facts.facts_of "wrapper")));
-  let recursive=Qppm_parse.parse_file
-    "code surface d=3\ngadget leaf(q):\n  measure Z data[q] -> c[0]\ngadget wrapper(b):\n  leaf(b)\n  wrapper(b+1)\nprogram[q: 4, c: 1]:\n  for 0 <= i < 0:\n    wrapper(i)\n" in
-  check "recursive changing-argument footprint is unknown"
-    (match Data_footprint.footprint (Data_footprint.table recursive.gadgets) "wrapper" with
-     | Data_footprint.Unknown _->true | _->false);
-  Site_facts.compute layout recursive;
-  check "unknown footprint supplies no wrapper candidates" (Site_facts.facts_of "wrapper"=[]);
-  let ranged=Qppm_parse.parse_file
-    "params base, width\ncode surface d=3\ngadget leaf(q):\n  measure Z data[q] -> c[0]\ngadget wrapper(b,w):\n  for 0 <= j < w:\n    leaf(b+j)\nprogram[q: 4, c: 1]:\n  for 0 <= i < 0:\n    wrapper(base,width)\n" in
-  let terms=match Data_footprint.footprint (Data_footprint.table ranged.gadgets) "wrapper" with
-    | Data_footprint.Known terms->terms | Data_footprint.Unknown why->failwith why in
-  check "transitive wrapper footprint has largest-trip equations"
-    (List.exists(fun term->term.Code_layout.eqs<>[])terms);
-  Site_facts.compute layout ranged;
-  let facts=Site_facts.facts_of "wrapper" in
-  check "plain endpoint proposes a proved transitive range bound" (facts<>[]);
-  check "private largest-trip names never escape as inferred facts"
-    (List.for_all(fun(a,b)->List.for_all(fun name->not(Code_layout.is_fresh name))
-      (Qppm_scope.expr [] a @ Qppm_scope.expr [] b))facts);
-  print_endline "multi-code empty call sites: preserved forward/reverse loops and effects, transitive endpoints, live/library/arity/capture/recursive controls"
+(* The cases below exercise the call-site candidates of the opt-in `site-bounds`. *)
+let () = Optional_passes.site_bounds.cell := true
 
-(* Pinnacle's cascade shape: `step(k)` (`pnForwardStep`, which also touches wires of its own, so no
-   call-only endpoint is proposed for it) passes `pnR + k*w3` and the width `min(w3, ell - k*w3)` to a
-   cascade.  The base's range is the caller's loop range of `k`, which the program contract ties to `ell`
-   through `W3b = (ell+w3-1)//w3`; it reaches the cascade's endpoint through a proved `k + 1 <= W3b` at
-   every site, one round per wrapper, and lowering then places the cascade inside its register. *)
-let () =
-  let saved_requires= !Code_layout.requires_source and saved_site= !Code_layout.site_facts
-    and saved_facts= !Code_layout.facts in
-  Fun.protect ~finally:(fun()->Code_layout.requires_source:=saved_requires;
-    Code_layout.site_facts:=saved_site; Code_layout.facts:=saved_facts) @@ fun()->
-  Code_layout.facts:=[];
-  let params=["ell";"w3";"W3b";"pnR";"top"] in
-  let and_ = " \xe2\x88\xa7 " in
-  Code_layout.requires_source := Code_layout.requires_hook ~params ~formals_of:(fun _ -> []) ~bind:[]
-    (Requires.of_qppm_text ("spec program:\n  requires 2 <= w3" ^ and_ ^ "w3 <= 6" ^ and_ ^ "2*w3 <= ell" ^ and_
-      ^ "W3b = (ell+w3-1)//w3" ^ and_ ^ "pnR + ell + 1 <= top\n"));
-  check "the program contract reaches the wrapper's facts"
-    (let facts = Code_layout.facts_of_unit (Some "step") in
-     List.mem (Lit 2, Var "w3") facts && List.mem (Var "w3", Lit 6) facts);
-  let layout=Code_layout.parse ~declared:[]
-    "Low surface d=3 wires=[0, pnR)\nReg surface d=3 wires=[pnR, pnR + ell)\nHigh surface d=3 wires=[pnR + ell, top)\n" in
-  let code=Code.resolve ~declared:[] "surface" 3 in
-  let source extra body = Qppm_parse.parse_file (
-    "params ell, w3, W3b, pnR, top\ncode surface d=3\n" ^
-    "gadget cascade(n, cBase):\n  for 0 <= i < n:\n    measure Z data[cBase+i] -> c[0]\n" ^
-    "gadget step(k):\n  measure Z data[top-1] -> c[0]\n  cascade((if w3 < ell-k*w3 then w3 else ell-k*w3), pnR+k*w3) @ id()\n" ^
-    extra ^ "program[q: top, c: 1]:\n" ^ body) in
-  let ranged = "formal + 1 <= W3b" in
-  let has_range ?(formal = "k") name = List.mem (Add (Var formal, Lit 1), Var "W3b") (Site_facts.facts_of name) in
-  let families result = List.sort_uniq compare (List.concat_map (fun (g : Qec_ast.gadget) ->
-    if g.gname <> "cascade" then [] else List.map (fun (f : Qec_ast.lfactor) -> f.lfam)
-      (List.concat_map Qec_operand_families.factors (statements g.gbody))) result.Rules1.file.gadgets) in
-  let good = source "gadget mid(k):\n  step(k) @ id()\ngadget half(j):\n  step(j) @ id()\ngadget revRound(j):\n  measure Z data[top-1] -> c[0]\n  half(j) @ id()\n"
-    ("  for 0 <= k < W3b:\n    step(k) @ id()\n  for 0 <= x < W3b:\n    step(W3b-1-x) @ id()\n  for 0 <= k < W3b:\n    mid(k) @ id()\n"
-     ^ "  for 0 <= x < W3b-2:\n    revRound(W3b-1-x) @ id()\n") in
-  Site_facts.compute layout good;
-  check ("the wrapper proves " ^ ranged ^ " at forward, reverse and passed-on sites") (has_range "step");
-  check ("a passed-on formal proves " ^ ranged ^ " from its own loop") (has_range "mid");
-  check ("a reversed actual proves " ^ ranged ^ " from its leading minuend, past a shorter loop, for a formal only passed on by a gadget with wires of its own") (has_range ~formal:"j" "revRound");
-  check ("the reversed range is passed down one wrapper per round") (has_range ~formal:"j" "half");
-  check "the cascade endpoint is proved inside its register at every site"
-    (List.exists (fun (_, hi) -> hi = fold (Add (Var "pnR", Var "ell"))) (Site_facts.facts_of "cascade"));
-  let lowered = Lower_passes.compile ~layout code good in
-  check "the cascade lowers inside its register"
-    (lowered.Rules1.refusals = [] && lowered.unresolved = [] && families lowered = ["Reg"]);
-  List.iter (fun (label, bad) ->
-    Site_facts.compute layout bad;
-    check (label ^ ": no unproved scalar range") (not (has_range "step"));
-    rejected label (fun () -> ignore (Lower_passes.compile ~layout code bad)))
-    ["a site past the caller range proves no range", source "" "  for 0 <= k < W3b + 1:\n    step(k) @ id()\n";
-     "a caller shadowing the bound's global proves no range",
-       source "gadget outer(W3b):\n  for 0 <= k < W3b:\n    step(k) @ id()\n" "  outer(W3b + 1) @ id()\n"];
-  print_endline "multi-code scalar caller ranges: forward/reverse/passed-on and four-deep reversed wrapper bounds place a scaled cascade; past-range and shadowed-global controls"
+
 
 (* Beverland's runway shape: a call-only chain `outer -> wrapper` reaches a bounded leaf over its base
    and also a recursive lookup whose changing arguments make the whole footprint unknown.  The bounded

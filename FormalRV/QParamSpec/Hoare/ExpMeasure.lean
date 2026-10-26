@@ -106,6 +106,21 @@ theorem embedU_CNOT_pair (dim q t : Nat) (hq : q < dim) (ht : t < dim)
       rw [← Gate.toUCom_CX dim q t]
       exact gate_cx_acts_on_basis dim q t hq ht hqt a) f g
 
+/-- Pair action of a Toffoli: on both labels the target takes the controls' `AND`. -/
+theorem embedU_CCX_pair (dim a b t : Nat) (ha : a < dim) (hb : b < dim) (ht : t < dim)
+    (hab : a ≠ b) (hat : a ≠ t) (hbt : b ≠ t) (f g : Nat → Bool) :
+    c_eval (Com.embedU (BaseUCom.CCX a b t)) (outerOf dim f g) =
+      outerOf dim (update f t (xor (f t) (f a && f b)))
+        (update g t (xor (g t) (g a && g b))) := by
+  change uc_eval (BaseUCom.CCX a b t : BaseUCom dim) * outerOf dim f g *
+    (uc_eval (BaseUCom.CCX a b t : BaseUCom dim)).conjTranspose = _
+  exact conj_outerOf_of_basisAction dim (uc_eval (BaseUCom.CCX a b t : BaseUCom dim))
+    (fun x => update x t (xor (x t) (x a && x b)))
+    (fun x => by
+      have h := gate_ccx_acts_on_basis dim a b t ha hb ht hab hat hbt x
+      rw [Gate.toUCom_CCX] at h
+      exact h) f g
+
 /-- Pair action of the shipped measure/copy/reset cell. Target contents may be arbitrary;
 only the measurement record must initially be clear. -/
 theorem emCell_pair (dim q c t : Nat) (hq : q < dim) (hc : c < dim) (ht : t < dim)

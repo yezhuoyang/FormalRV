@@ -40,9 +40,8 @@ let ck_memo : (idx, string) Hashtbl.t = Hashtbl.create 4096
    (physical identity, a memo of this call), and a node none of whose children changed is returned
    as it is, so the result is the input itself wherever `merge` never applies (a tree walk took
    GE2021's P6 from 6 minutes to hours).  `merge a' b'` is asked at every subtraction `a - b`, with
-   its children already rebuilt, and may give the one subtraction that the nest `a' - b'` is;
-   `div a' b'` likewise at every division `a / b`. *)
-let rebuild_subs ?(div = fun _ _ -> None) (merge : idx -> idx -> idx option) (e : idx) : idx =
+   its children already rebuilt, and may give the one subtraction that the nest `a' - b'` is. *)
+let rebuild_subs (merge : idx -> idx -> idx option) (e : idx) : idx =
   let memo = Sysc_ir.PhysNode.create 64 in
   let rec go (e : idx) : idx = match Sysc_ir.PhysNode.find_opt memo e with
     | Some r -> r
@@ -57,11 +56,7 @@ let rebuild_subs ?(div = fun _ _ -> None) (merge : idx -> idx -> idx option) (e 
           | Add (a, b) -> two (fun a b -> Add (a, b)) a b
           | Mul (a, b) -> two (fun a b -> Mul (a, b)) a b
           | Pow (a, b) -> two (fun a b -> Pow (a, b)) a b
-          | Div (a, b) ->
-              let a' = go a and b' = go b in
-              (match div a' b' with
-               | Some m -> m
-               | None -> if a' == a && b' == b then e else Div (a', b'))
+          | Div (a, b) -> two (fun a b -> Div (a, b)) a b
           | Mod (a, b) -> two (fun a b -> Mod (a, b)) a b
           | Arr (n, a) -> let a' = go a in if a' == a then e else Arr (n, a')
           | TableMax (n, a) -> let a' = go a in if a' == a then e else TableMax (n, a')
@@ -75,18 +70,11 @@ let rebuild_subs ?(div = fun _ _ -> None) (merge : idx -> idx -> idx option) (e 
           | Lit _ | Var _ -> e in
         Sysc_ir.PhysNode.replace memo e r; r in
   go e
-(* `(c*x)/d` is `(c/d)*x` when d divides c (floor division of a multiple is exact): one value, two
-   spellings (P6 folds Pinnacle's `2^(2*w3 - 2*w3/2)` to `2^w3`, the ASC keeps `2*w3/2`, and K6
-   counted a |Y+> request of `pnVentApply` as dropped), so they get one key *)
-let exact_div (a : idx) (b : idx) : idx option = match a, b with
-  | (Mul (Lit c, x) | Mul (x, Lit c)), Lit d when d > 0 && c >= 0 && c mod d = 0 ->
-      Some (if c / d = 1 then x else Mul (Lit (c / d), x))
-  | _ -> None
 (* `(x - a) - b` is `x - (a + b)` for literals a, b under truncated subtraction, and `fold` keeps
    the nest: one value, two spellings (P5 wrote a fresh |Y+> block of Gidney2025's `gidneyCompare`
    at `287025*((n - 1) - 1)`, the listing prints `287025*(n - 2)`), so they get one key *)
 let merge_monus : idx -> idx =
-  rebuild_subs ~div:exact_div (fun a b -> match a, b with
+  rebuild_subs (fun a b -> match a, b with
     | Sub (x, Lit c), Lit b when c >= 0 && b >= 0 -> Some (Sub (x, Lit (Gexpr.checked_add c b)))
     | _ -> None)
 (* The same identity for any subexpressions: `(x - c) - b` is `x - (c + b)` at every valuation,
@@ -207,7 +195,6 @@ let rec k4 (where : string) (vpc : prog) (vsc : prog) : unit =
     match x, y with
     | For (v, lo, hi, p), For (v', lo', hi', q) when v = v' && same lo lo' && same hi hi' -> k4 where p q
     | Guard (bs, p), Guard (bs', q) when bs == bs' || bs = bs' -> k4 where p q
-    | GuardNot (bs, p), GuardNot (bs', q) when bs == bs' || bs = bs' -> k4 where p q
     | Cases (s, alts), Cases (s', alts') when same s s' && List.map fst alts = List.map fst alts' ->
         List.iter2 (fun (_, p) (_, q) -> k4 where p q) alts alts'
     | Seq _, Seq _ -> k4 where x y
@@ -296,7 +283,7 @@ let k5 (vsc : unit_) (asc : unit_) : unit =
     List.iter2 (fun x y -> match x, y with
       | Op o, Op o' -> op o o'
       | For (v, lo, hi, p), For (v', lo', hi', q) when v = v' && same lo lo' && same hi hi' -> go p q
-      | Guard (bs, p), Guard (bs', q) | GuardNot (bs, p), GuardNot (bs', q) -> list2 "guard bands" band bs bs'; go p q
+      | Guard (bs, p), Guard (bs', q) -> list2 "guard bands" band bs bs'; go p q
       | Cases (s, alts), Cases (s', alts') when List.map fst alts = List.map fst alts' ->
           argument s s';
           List.iter2 (fun (_, p) (_, q) -> go p q) alts alts'
@@ -535,7 +522,7 @@ let rec footprint_of (g : S.gadget) : (string * string * int * int) list option 
                  ranges := (v, (l, h)) :: saved; walk b; ranges := saved
              | Lit l, Lit h when h <= l -> ()
              | _ -> ok := false)
-        | S.Guard (_, b) | S.GuardNot (_, b) -> walk b
+        | S.Guard (_, b) -> walk b
         | S.Case (_, arms) -> List.iter (fun (_, b) -> walk b) arms
         | S.Call (n, args, _) ->
             (match List.find_opt (fun (c : S.gadget) -> c.S.gname = n) !c6_gadgets with
@@ -620,7 +607,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                     | Some q -> q | None -> let q = Queue.create () in Hashtbl.replace by_key k q; q in
                   Queue.add o q
               | None -> ())
-          | (S.ForRange _ | S.Guard _ | S.GuardNot _ | S.Case _) as c -> lcontrols := c :: !lcontrols
+          | (S.ForRange _ | S.Guard _ | S.Case _) as c -> lcontrols := c :: !lcontrols
           | _ -> ()) (s_items listing);
         (* per cell (signature, offset): the latest ends of earlier writes and of earlier reads,
            kept as the ends no other end provably follows *)
@@ -751,7 +738,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                    let tail = fold (Mul (Sub (Sub (hi, lo), Lit 1), per)) in
                    Some (List.map (fun (a, st, e, ap) -> (a, st, fold (Add (e, tail)), ap)) l)
                | None -> None)
-          | S.Guard (_, b) | S.GuardNot (_, b) -> extent binders b
+          | S.Guard (_, b) -> extent binders b
           | S.Case (_, arms) -> all (List.map (fun (_, b) -> extent binders b) arms)
           | S.Call (n, args, at) when free at ->
               (* the callee's footprint (a hull) over the call's whole interval: approximate, so a
@@ -810,12 +797,12 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                        let start = o.S.at and finish = fold (Add (o.S.at, dur o)) in
                        List.iter (fun acc -> check k [ start ] acc; record [ finish ] acc) (access o)
                    | _ -> ())
-          | For _ | Guard _ | GuardNot _ | Cases _ ->
+          | For _ | Guard _ | Cases _ ->
               (* the next control statement of the listing with its shape (P6's own loops, the
                  batches of a request and the 0/1-trip wrappers, are passed over) *)
               let fits (x : S.prog) = match it, x with
                 | For (v, lo, hi, _), S.ForRange (v', lo', hi', _, _) -> v = v' && same lo lo' && same hi hi'
-                | Guard _, S.Guard _ | GuardNot _, S.GuardNot _ -> true
+                | Guard _, S.Guard _ -> true
                 | Cases (_, alts), S.Case (_, arms) -> List.length alts = List.length arms
                 | _ -> false in
               let rec find = function
@@ -839,14 +826,13 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                           | S.Call (n, _, _) -> Some ("a call of " ^ n)
                           | S.Op o when List.exists (fun v -> List.mem v (Sysc_ir.expr_vars o.S.at)) (match x with _ -> []) -> None
                           | S.Seq _ -> List.find_map why (s_items x)
-                          | S.ForRange (_, _, _, _, b) | S.Guard (_, b) | S.GuardNot (_, b) -> why b
+                          | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> why b
                           | S.Case (_, arms) -> List.find_map (fun (_, b) -> why b) arms
                           | _ -> None in
                         skip (fun () -> Printf.sprintf "a loop or guard whose extent is not read (%s)"
                                 (match why x with Some w -> w | None -> "a time reads a binder")));
                    (match it, x with
-                    | For (_, _, _, b), S.ForRange (_, _, _, _, lb) | Guard (_, b), S.Guard (_, lb)
-                    | GuardNot (_, b), S.GuardNot (_, lb) -> scope b lb
+                    | For (_, _, _, b), S.ForRange (_, _, _, _, lb) | Guard (_, b), S.Guard (_, lb) -> scope b lb
                     | Cases (_, alts), S.Case (_, arms) ->
                         (* arms by their label (a merged presence pair lists arm 1 first) *)
                         List.iter (fun (j, b) -> match List.assoc_opt j arms with
@@ -856,7 +842,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                | None -> skip (fun () -> Printf.sprintf "a control statement of the program that the listing does not have in this scope (%s)"
                                  (match it with
                                   | For (v, lo, hi, _) -> Printf.sprintf "for %s <= %s < %s" (pp lo) v (pp hi)
-                                  | Guard _ | GuardNot _ -> "a guard" | Cases _ -> "a dispatch" | _ -> "?")))
+                                  | Guard _ -> "a guard" | Cases _ -> "a dispatch" | _ -> "?")))
           | _ -> ()) its in
       scope asc listing
 
@@ -925,7 +911,7 @@ let clocked_loops (body : S.prog) : (string * string, int) Hashtbl.t =
         end;
         go b
     | S.Seq (a, b) -> go a; go b
-    | S.Guard (_, b) | S.GuardNot (_, b) -> go b
+    | S.Guard (_, b) -> go b
     | S.Case (_, arms) -> List.iter (fun (_, b) -> go b) arms
     | S.Skip | S.Op _ | S.Call _ -> () in
   go body;
@@ -1020,7 +1006,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
            address `(k + a - (1 + v)) - 1280` of an inner loop is linear only once v <= k - 1 is
            known, and until then its block was not proved apart from any other) *)
         Sysc_lin.with_facts ~ge:(range_facts v lo hi) (fun () -> loops b)
-    | S.Guard (_, b) | S.GuardNot (_, b) -> loops b
+    | S.Guard (_, b) -> loops b
     | S.Case (_, arms) -> List.iter (fun (_, b) -> loops b) arms
     | _ -> ()
   (* every start and end of a body, the times of nested loops at their first and last trips; each
@@ -1059,7 +1045,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
         let hl = fold (Sub (hi2, Lit 1)) in
         (List.map (fun (e, fs) -> (at lo2 e, at_facts lo2 fs)) st,
          List.map (fun (e, fs) -> (fold (Add (at hl e, last)), at_facts hl fs)) en)
-    | S.Guard (_, b2) | S.GuardNot (_, b2) -> times b2
+    | S.Guard (_, b2) -> times b2
     | S.Case (_, arms) -> List.fold_left (fun (a, b) (_, b2) -> let a', b' = times b2 in (a @ a', b @ b')) ([], []) arms
     | _ -> ([], [])
   (* the trips of a loop run one after another: the period at least every end over every start
@@ -1286,7 +1272,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
         | S.Seq _ -> List.concat_map (walk inner) (s_items p)
         | S.Op o -> [ of_op inner o ]
         | S.Call (n, args, at) -> of_call inner n args at
-        | S.Guard (_, b2) | S.GuardNot (_, b2) -> inexact (walk inner b2)
+        | S.Guard (_, b2) -> inexact (walk inner b2)
         | S.Case (_, arms) -> inexact (List.concat_map (fun (_, b2) -> walk inner b2) arms)
         | S.ForRange (v2, lo2, hi2, _, b2) when at_most_one lo2 hi2 -> walk inner (only_trip v2 lo2 b2)
         | S.ForRange (v2, lo2, hi2, per2, b2) ->
@@ -1643,7 +1629,7 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
     | Op (ReqA (b, n, _)) -> requests := (b, n) :: !requests
     | Op o -> (match asc_key o with Some k -> bump need k 1 | None -> ())
     | Call (n, args) -> bump need (call_key n args) 1
-    | For _ | Guard _ | GuardNot _ | Cases _ -> controls := it :: !controls
+    | For _ | Guard _ | Cases _ -> controls := it :: !controls
     | Seq _ | Def _ | IDef _ -> changed "%s: an unplaced statement reached scheduling" where) (items asc);
   let controls = ref (List.rev !controls) in
   let have : (string, int) Hashtbl.t = Hashtbl.create 64 in
@@ -1657,7 +1643,7 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
   let plain_requests : (string, int) Hashtbl.t = Hashtbl.create 8 and batches = ref [] in
   let rec take (it : S.prog) =
     k6_where := (match it with S.Op _ -> "k6 take op" | S.ForRange _ -> "k6 take loop" | S.Case _ -> "k6 take dispatch"
-                              | S.Guard _ | S.GuardNot _ -> "k6 take guard" | S.Call _ -> "k6 take call" | _ -> "k6 take");
+                              | S.Guard _ -> "k6 take guard" | S.Call _ -> "k6 take call" | _ -> "k6 take");
     match it with
     | S.Skip -> ()
     | S.Op { S.kind = S.RequestAncilla n; S.sites = [ site ]; _ } ->
@@ -1682,11 +1668,6 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
          | Guard (bs', b) :: rest when List.map band_key bs = List.map bkey bs' ->
              controls := rest; k6_scope ~recursive where b body
          | _ -> changed "%s: the listing has a guard the allocated program does not have there" where)
-    | S.GuardNot (bs, body) ->
-        (match !controls with
-         | GuardNot (bs', b) :: rest when List.map band_key bs = List.map bkey bs' ->
-             controls := rest; k6_scope ~recursive where b body
-         | _ -> changed "%s: the listing has a negated guard the allocated program does not have there" where)
     | S.Case (sel, arms) ->
         (match !controls with
          | Cases (sel', alts) :: rest when same sel sel' && List.map fst arms = List.map fst alts ->
@@ -1767,17 +1748,11 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
     drop_zero need; drop_zero have;
     k6_where := "k6 after nest keys"
   end;
-  (* every key counted differently, both sides: a key the listing spells another way shows up as
-     one missing and one extra *)
-  let diffs = ref [] in
   Hashtbl.iter (fun k n ->
     let h = Option.value ~default:0 (Hashtbl.find_opt have k) in
-    if h <> n then diffs := Printf.sprintf "the allocated program has `%s` %d time(s), the listing %d" k n h :: !diffs) need;
+    if h <> n then changed "%s: the allocated program has `%s` %d time(s), the listing %d" where k n h) need;
   Hashtbl.iter (fun k h ->
-    if not (Hashtbl.mem need k) then diffs := Printf.sprintf "the listing has `%s` (%d), the allocated program does not" k h :: !diffs) have;
-  match List.sort compare !diffs with
-  | [] -> ()
-  | ds -> changed "%s: %s" where (String.concat "; " ds)
+    if not (Hashtbl.mem need k) then changed "%s: the listing has `%s` (%d), the allocated program does not" where k h) have
 
 (* ---- C5: the ancilla allocations of a placed unit never overlap ----
 
@@ -1820,26 +1795,6 @@ let rec bound_presences ~(upper : bool) (e : idx) : idx =
   | Mul (a, b) -> Mul (bound_presences ~upper a, bound_presences ~upper b)
   | Sub (a, b) -> Sub (bound_presences ~upper a, bound_presences ~upper:(not upper) b)
   | e -> e
-
-(* A presence the prover may expand: at most [limit] nodes.  A product of larger presences (a
-   synthesized rotation's word digits, Beverland2022's psspcExternalRotation0: 900 KB of text)
-   exhausted 16 GB when multiplied out.  C5 reads such a presence as 1 in a comparison (a stronger
-   goal) and takes no fact from such a loop bound (a weaker context): fewer separations proved,
-   never a wrong one. *)
-let small_presence ?(limit = 2000) (e : idx) : bool =
-  let n = ref 0 in
-  let rec go e = incr n; !n <= limit && (match e with
-    | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> go a && go b
-    | Arr (_, a) | TableMax (_, a) -> go a
-    | IfLt (a, b, c, d) -> go a && go b && go c && go d
-    | _ -> true) in
-  go e
-
-(* the product of two presences, read as 1 (present) when either or the product is too large *)
-let presence_mul (a : idx) (b : idx) : idx =
-  if small_presence a && small_presence b then
-    (let r = fold (Mul (a, b)) in if small_presence r then r else Lit 1)
-  else Lit 1
 
 (* the point of SYSC_C5_SEARCH: a listing's `witness` line, or a file of `name=value` lines (an
    execution-inputs file); values that do not fit a machine integer are left out *)
@@ -1890,12 +1845,9 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
     let saved = !ctx and saved_src = !src in
     let c0 = Sysc_prove.empty () in
     let pv = Sysc_prove.poly c0 (Var v) in
-    (* a bound too large to multiply out (a word digit's presence: 300 KB) gives no fact: the
-       range is then weaker, never wrong *)
-    let lo_ok = small_presence lo and hi_ok = small_presence hi in
-    let c = if lo_ok then Sysc_prove.extend saved (Sysc_prove.psub pv (Sysc_prove.poly c0 lo)) else saved in
-    ctx := (if hi_ok then Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi) pv) (Sysc_prove.pconst 1)) else c);
-    src := (if lo_ok then [ (Var v, lo) ] else []) @ (if hi_ok then [ (hi, Add (Var v, Lit 1)) ] else []) @ saved_src;
+    ctx := Sysc_prove.extend (Sysc_prove.extend saved (Sysc_prove.psub pv (Sysc_prove.poly c0 lo)))
+        (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi) pv) (Sysc_prove.pconst 1));
+    src := (Var v, lo) :: (hi, Add (Var v, Lit 1)) :: saved_src;
     Fun.protect ~finally:(fun () -> ctx := saved; src := saved_src) k in
   (* e <= s, or one of the two candidates is absent *)
   let attempt () =
@@ -1904,7 +1856,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
          visible monomial by monomial, before exact differences hide it *)
       Sysc_lin.geq s e
       || Sysc_prove.geq ~ctx:!ctx s e
-      || (not (fold pe = Lit 1 && fold ps = Lit 1) && small_presence pe && small_presence ps
+      || (not (fold pe = Lit 1 && fold ps = Lit 1)
           && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (e, s))) (Lit 0)) in
   (* plainly, then with the costly facts (powers of two, products of facts) *)
   (* SYSC_C5_STATS=1: per unit, the comparisons and the time of each attempt *)
@@ -1926,10 +1878,6 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
       r
     end in
   let le (e : idx * idx) (s : idx * idx) : bool =
-    (* a presence too large to multiply out is read as 1: "e <= s" outright is the stronger
-       goal, so a proof of it proves the comparison where both are present *)
-    let e = if small_presence (snd e) then e else (fst e, Lit 1)
-    and s = if small_presence (snd s) then s else (fst s, Lit 1) in
     let what () = String.sub (pp (fold (fst e)) ^ "  <=  " ^ pp (fold (fst s))) 0
         (min 600 (String.length (pp (fold (fst e)) ^ "  <=  " ^ pp (fold (fst s))))) in
     timed_try ~what 0 (fun () -> attempt () e s)
@@ -1938,7 +1886,6 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
     || timed_try 2 (fun () -> (* only where both allocations are present: the arguments of their presences at least 1
           (a presence `1 - (1 - x)` is x >= 1), as facts *)
        (let (ex, pe) = e and (sx, ps) = s in
-        small_presence pe && small_presence ps &&
         let rec args acc p = match fold p with
           | Mul (a, b) -> args (args acc a) b
           | Sub (Lit 1, Sub (Lit 1, x)) -> x :: acc
@@ -2040,7 +1987,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
         let ex' = fold (bound_presences ~upper:true ex) and sx' = fold (bound_presences ~upper:false sx) in
         (ex' <> fold ex || sx' <> fold sx)
         && (Sysc_lin.geq sx' ex' || Sysc_prove.geq ~ctx:!ctx sx' ex'
-            || (not (fold pe = Lit 1 && fold ps = Lit 1) && small_presence pe && small_presence ps
+            || (not (fold pe = Lit 1 && fold ps = Lit 1)
                 && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (ex', sx'))) (Lit 0))))) in
   let before (a : extent) (b : extent) : bool =
     List.for_all (fun e -> List.for_all (fun s -> le e s) b.starts) a.ends in
@@ -2176,7 +2123,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
               band frame w
           | _ -> rep.c5_open <- Printf.sprintf "%s: the call of `%s` has no declared ancilla width" where n :: rep.c5_open; nothing
         end else nothing
-    | Guard (_, b) | GuardNot (_, b) -> go b
+    | Guard (_, b) -> go b
     | Cases (sel, alts) ->
         (* an arm allocates only where the dispatch selects it: its extent weighted by that
            condition (a recursion's step and base case are told apart) *)
@@ -2188,18 +2135,17 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
         join_all (List.map (fun (j, b) ->
           let x = go b in
           let w = arm_presence j in
-          let weigh l = List.map (fun (e, p) -> (e, presence_mul w p)) l in
+          let weigh l = List.map (fun (e, p) -> (e, fold (Mul (w, p)))) l in
           { starts = weigh x.starts; ends = weigh x.ends }) alts)
     | For (v, lo, hi, b) ->
         let x = prune (inside v lo hi (fun () -> go b)) in
         if x.starts = [] then nothing
         else begin
           let at k e = fold (subst_idx [ (v, k) ] e) in
-          let pat k p = if small_presence p then at k p else Lit 1 in
           let count = fold (Sub (hi, lo)) in
           if at_most_one lo hi then
-            { starts = List.map (fun (s, p) -> (at lo s, presence_mul count (pat lo p))) x.starts
-            ; ends = List.map (fun (e, p) -> (at lo e, presence_mul count (pat lo p))) x.ends }
+            { starts = List.map (fun (s, p) -> (at lo s, fold (Mul (count, at lo p)))) x.starts
+            ; ends = List.map (fun (e, p) -> (at lo e, fold (Mul (count, at lo p)))) x.ends }
           else begin
             let next = Add (Var v, Lit 1) in
             site := 0;
@@ -2233,8 +2179,8 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
             (* present where the loop has a trip *)
             let some = fold (Sub (Lit 1, Sub (Lit 1, count))) in
             let last = fold (Sub (hi, Lit 1)) in
-            { starts = List.map (fun (s, p) -> (at lo s, presence_mul some (pat lo p))) x.starts
-            ; ends = List.map (fun (e, p) -> (at last e, presence_mul some (pat last p))) x.ends }
+            { starts = List.map (fun (s, p) -> (at lo s, fold (Mul (some, at lo p)))) x.starts
+            ; ends = List.map (fun (e, p) -> (at last e, fold (Mul (some, at last p)))) x.ends }
           end
         end
     | Seq _ ->
@@ -2368,23 +2314,13 @@ type span_report = { mutable span_proved : int; mutable span_not_compared : int;
 (* A bound written as a choice: summands weighted by the presence [X >= 1] (sum A) or by its
    complement [1 - X >= 1] (sum B), with X = B - A, is A when B > A and B otherwise: min(A, B).
    (How the .qec writes `min`; Sysc_lin.choice reads two summands, this any number.) *)
-(* A sum of terms weighted by the two presences of one x0, [x0 >= 1] and [x0 = 0]: x0 and the
-   two weights, a where x0 >= 1 and b where x0 = 0.  [deep]: a term is any product with one
-   presence factor (`5*(k*p)`), not only `c*p`. *)
-let presence_split ?(deep = false) (e : idx) : (idx * idx * idx) option =
+let min_arms (e : idx) : (idx * idx) option =
   let rec summands e = match e with Add (a, b) -> summands a @ summands b | e -> [ e ] in
   let classify t =
     let pres = function
       | Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, x))) -> Some (x, false)
       | Sub (Lit 1, Sub (Lit 1, x)) -> Some (x, true)
       | _ -> None in
-    let rec factors e = match e with Mul (a, b) -> factors a @ factors b | e -> [ e ] in
-    if deep then
-      (match List.partition (fun f -> pres f <> None) (factors t) with
-       | [ p ], rest ->
-           Option.map (fun (x, s) -> (x, s, fold (List.fold_left (fun a f -> Mul (a, f)) (Lit 1) rest))) (pres p)
-       | _ -> None)
-    else
     match t with
     | Mul (c, p) when pres p <> None -> Option.map (fun (x, s) -> (x, s, c)) (pres p)
     | Mul (p, c) when pres p <> None -> Option.map (fun (x, s) -> (x, s, c)) (pres p)
@@ -2396,24 +2332,8 @@ let presence_split ?(deep = false) (e : idx) : (idx * idx * idx) option =
   | ((x0, _, _) :: _) as ts ->
       if not (List.for_all (fun (x, _, _) -> ck x = ck x0) ts) then None else
       let sum s = List.fold_left (fun acc (_, s', c) -> if s' = s then fold (Add (acc, c)) else acc) (Lit 0) ts in
-      Some (x0, sum true, sum false)
-
-(* A minimum written with presences: a where b - a >= 1, else b. *)
-let min_arms ?deep (e : idx) : (idx * idx) option = match presence_split ?deep e with
-  | Some (x0, a, b) when Sysc_prove.equal x0 (Sub (b, a)) -> Some (a, b)
-  | _ -> None
-
-(* A maximum written with presences: a where a - b >= 1, else b. *)
-let max_arms ?deep (e : idx) : (idx * idx) option = match presence_split ?deep e with
-  | Some (x0, a, b) when Sysc_prove.equal x0 (Sub (a, b)) -> Some (a, b)
-  | _ -> None
-
-(* `lo <= v < hi` has no trip when an arm of hi (a minimum, or hi itself) is an arm of lo (a
-   maximum, or lo itself): hi <= X <= lo.  Beverland2022's residue split leaves such loops. *)
-let never_runs (lo : idx) (hi : idx) : bool =
-  let arms f e = match (f e : (idx * idx) option) with Some (a, b) -> [ a; b ] | None -> [ fold e ] in
-  let los = List.map ck (arms (max_arms ~deep:true) lo) in
-  List.exists (fun x -> List.mem (ck x) los) (arms (min_arms ~deep:true) hi)
+      let a = sum true and b = sum false in
+      if Sysc_prove.equal x0 (Sub (b, a)) then Some (a, b) else None
 
 (* The end and the step as one template T at two arguments: the end reads the loop index only
    through one subterm J (end = T(J)), the step is T(K) for the K found where the step differs
@@ -2568,8 +2488,6 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
        length one) is bounded by that loop, over its range, with every other end *)
     | S.Op o -> Some [ fold (Add (o.S.at, dur o)) ]
     | S.Seq _ -> List.fold_left (fun acc it -> join acc (ends binders it)) (Some []) (s_items p)
-    (* a loop that never runs ends nothing *)
-    | S.ForRange (_, lo, hi, _, _) when never_runs lo hi -> Some []
     | S.ForRange (v, lo, hi, per, b) ->
         (* one trip at most: the period plays no part *)
         let per = if Sysc_ir.at_most_one lo hi then Lit 0 else per in
@@ -2587,7 +2505,7 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                  | S.Call (_, _, at) -> Some at
                  | S.Seq _ -> (match List.filter (fun x -> x <> S.Skip) (s_items p) with
                      | x :: _ -> first_start x | [] -> None)
-                 | S.ForRange (_, _, _, _, x) | S.Guard (_, x) | S.GuardNot (_, x) -> first_start x
+                 | S.ForRange (_, _, _, _, x) | S.Guard (_, x) -> first_start x
                  | _ -> None in
                let base = match first_start b with
                  | Some t when free t && not (List.mem v (Sysc_ir.expr_vars t)) -> fold t
@@ -2692,14 +2610,14 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
              if List.exists (fun x -> x = None) l then None
              else Some (List.map (fun e -> fold (Mul (some, Add (Option.get e, tail)))) l)
          | None -> None)
-    | S.Guard (_, b) | S.GuardNot (_, b) -> ends binders b
+    | S.Guard (_, b) -> ends binders b
     | S.Case (_, arms) -> List.fold_left (fun acc (_, b) -> join acc (ends binders b)) (Some []) arms
     | S.Call (n, args, at) ->
         (match span_of n args with Some s -> Some [ fold (Add (at, s)) ] | None -> trace ("a call of " ^ n ^ " without a span"); None) in
   let rec calls (p : S.prog) = match p with
     | S.Call (n, args, _) -> at_call n args !ctx
     | S.Seq _ -> List.iter calls (s_items p)
-    | S.ForRange (_, _, _, _, b) | S.Guard (_, b) | S.GuardNot (_, b) -> calls b
+    | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> calls b
     | S.Case (sel, arms) -> List.iter (fun (n, b) -> with_arm sel n (fun () -> calls b)) arms
     | _ -> () in
   calls body;
@@ -2777,7 +2695,7 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                 | S.Op o -> [ o.S.at ]
                 | S.Call (_, _, at) -> [ at ]
                 | S.Seq _ -> List.concat_map starts (s_items p)
-                | S.ForRange (_, _, _, _, x) | S.Guard (_, x) | S.GuardNot (_, x) -> starts x
+                | S.ForRange (_, _, _, _, x) | S.Guard (_, x) -> starts x
                 | S.Case (_, arms) -> List.concat_map (fun (_, x) -> starts x) arms
                 | S.Skip -> [] in
               let after_base () = match fold base with
@@ -2813,6 +2731,9 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                     List.iter (fun e ->
                       k6_where := Printf.sprintf "spans %s: a trip of the loop over %s" name v;
                       let ok = holds (fun () -> Sysc_prove.geq ~ctx:!ctx per e)
+                        (* with no context at all: a bound that holds everywhere holds on the
+                           range, and the range's facts can make the prover split too deep *)
+                        || holds (fun () -> Sysc_prove.geq per e)
                         || (dy_facts <> [] && holds (fun () -> Sysc_prove.geq ~ctx:!ctx (abs per) (abs e)))
                         (* an end that never decreases in the loop index is at most its value at
                            the last trip, `hi - 1` (the context holds `lo <= v < hi`) *)
@@ -2823,6 +2744,10 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                         || geq_by_bounds (fun x y -> holds (fun () -> Sysc_prove.geq ~ctx:!ctx x y)) per e in
                       if span_tracing name then
                         Printf.eprintf "[span] %s: trip of %s: %s <= step %s: %b\n%!" name v (pp (fold e)) (pp (fold per)) ok;
+                      (* a goal not proved: a sampled valuation where the end exceeds the step, if any *)
+                      if span_tracing name && not ok then
+                        Printf.eprintf "[span]   sampled violation: %s\n%!"
+                          (match Sysc_prove.sample_violation per e with None -> "none" | Some m -> m);
                       if ok then rep.span_proved <- rep.span_proved + 1
                       else rep.span_open <- Printf.sprintf "%s: a trip of the loop over `%s` ends at %s, not proved within its step %s"
                           name v (pp (fold e)) (pp (fold per)) :: rep.span_open) l)) !fits;
@@ -2830,6 +2755,8 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
             let check_end e =
               let c = if !shifted = [] then !ctx else c0 in
               let attempt c e = (c == c0 && Sysc_lin.geq span e)
+                       || (match closed_value e, closed_value span with
+                           | Some x, Some y -> x <= y | _ -> false)
                        || holds (fun () -> if c == c0 then Sysc_prove.geq span e else Sysc_prove.geq ~ctx:c span e) in
               (* p * x with p = [y >= 1] is 0 where y = 0 and x elsewhere: x within the span under
                  the fact y >= 1, when the prover splits too deep with the presence inside *)
@@ -2920,7 +2847,7 @@ let c6_spans ~(dur : S.op -> idx) ?(only : string list option) ?(program : S.pro
   let rec self_calls name (p : S.prog) = match p with
     | S.Call (n, args, _) when n = name -> [ args ]
     | S.Seq _ -> List.concat_map (self_calls name) (s_items p)
-    | S.ForRange (_, _, _, _, b) | S.Guard (_, b) | S.GuardNot (_, b) -> self_calls name b
+    | S.ForRange (_, _, _, _, b) | S.Guard (_, b) -> self_calls name b
     | S.Case (_, arms) -> List.concat_map (fun (_, b) -> self_calls name b) arms
     | _ -> [] in
   let last l = List.nth l (List.length l - 1) in

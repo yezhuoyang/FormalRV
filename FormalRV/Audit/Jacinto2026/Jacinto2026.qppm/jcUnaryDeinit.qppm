@@ -1,0 +1,60 @@
+gadget jcUnaryDeinit(lowBits, aB, uB, cb):
+  for 0 <= jj < lowBits:
+    for 0 <= p < 2^(lowBits-(jj+1)):
+      prepare |Y+> -> anc[7·(jj·2^(lowBits-1))+7·p]
+      measure Z q[p+uB+2^(lowBits-(jj+1))] X q[p+uB] Z anc[7·(jj·2^(lowBits-1))+7·p] -> m[14·(jj·2^(lowBits-1))+14·p]
+      measure X anc[7·(jj·2^(lowBits-1))+7·p] -> m[14·(jj·2^(lowBits-1))+14·p+1]
+      when m[14·(jj·2^(lowBits-1))+14·p]:
+        frame Z q[p+uB+2^(lowBits-(jj+1))] X q[p+uB]
+      when m[14·(jj·2^(lowBits-1))+14·p+1]:
+        frame Z q[p+uB+2^(lowBits-(jj+1))] X q[p+uB]
+      prepare |Y+> -> anc[7·(jj·2^(lowBits-1))+7·p+1]
+      measure X q[p+uB] Z anc[7·(jj·2^(lowBits-1))+7·p+1] -> m[14·(jj·2^(lowBits-1))+14·p+2]
+      measure X anc[7·(jj·2^(lowBits-1))+7·p+1] -> m[14·(jj·2^(lowBits-1))+14·p+3]
+      when m[14·(jj·2^(lowBits-1))+14·p+2]:
+        frame X q[p+uB]
+      when m[14·(jj·2^(lowBits-1))+14·p+3]:
+        frame X q[p+uB]
+      frame X q[p+uB]
+      prepare |Y+> -> anc[7·(jj·2^(lowBits-1))+7·p+2]
+      measure X q[p+uB+2^(lowBits-(jj+1))] Z anc[7·(jj·2^(lowBits-1))+7·p+2] -> m[14·(jj·2^(lowBits-1))+14·p+4]
+      measure X anc[7·(jj·2^(lowBits-1))+7·p+2] -> m[14·(jj·2^(lowBits-1))+14·p+5]
+      when m[14·(jj·2^(lowBits-1))+14·p+4]:
+        frame X q[p+uB+2^(lowBits-(jj+1))]
+      when m[14·(jj·2^(lowBits-1))+14·p+5]:
+        frame X q[p+uB+2^(lowBits-(jj+1))]
+      prepare |Y+> -> anc[7·(jj·2^(lowBits-1))+7·p+3]
+      measure Z q[p+uB+2^(lowBits-(jj+1))] Z anc[7·(jj·2^(lowBits-1))+7·p+3] -> m[14·(jj·2^(lowBits-1))+14·p+6]
+      measure X anc[7·(jj·2^(lowBits-1))+7·p+3] -> m[14·(jj·2^(lowBits-1))+14·p+7]
+      when m[14·(jj·2^(lowBits-1))+14·p+6]:
+        frame Z q[p+uB+2^(lowBits-(jj+1))]
+      when m[14·(jj·2^(lowBits-1))+14·p+7]:
+        frame Z q[p+uB+2^(lowBits-(jj+1))]
+      measure Z q[p+uB+2^(lowBits-(jj+1))] -> c[cb+p+(2^(jj)-1)·2^(lowBits-jj)]
+      when c[cb+p+(2^(jj)-1)·2^(lowBits-jj)]:
+        prepare |Y+> -> anc[7·(jj·2^(lowBits-1))+7·p+4]
+        measure Z q[aB+lowBits-(jj+1)] Z anc[7·(jj·2^(lowBits-1))+7·p+4] -> m[14·(jj·2^(lowBits-1))+14·p+8]
+        measure X anc[7·(jj·2^(lowBits-1))+7·p+4] -> m[14·(jj·2^(lowBits-1))+14·p+9]
+        when m[14·(jj·2^(lowBits-1))+14·p+8]:
+          frame Z q[aB+lowBits-(jj+1)]
+        when m[14·(jj·2^(lowBits-1))+14·p+9]:
+          frame Z q[aB+lowBits-(jj+1)]
+        frame Z q[aB+lowBits-(jj+1)]
+        prepare |Y+> -> anc[7·(jj·2^(lowBits-1))+7·p+5]
+        measure Z q[p+uB] Z anc[7·(jj·2^(lowBits-1))+7·p+5] -> m[14·(jj·2^(lowBits-1))+14·p+10]
+        measure X anc[7·(jj·2^(lowBits-1))+7·p+5] -> m[14·(jj·2^(lowBits-1))+14·p+11]
+        when m[14·(jj·2^(lowBits-1))+14·p+10]:
+          frame Z q[p+uB]
+        when m[14·(jj·2^(lowBits-1))+14·p+11]:
+          frame Z q[p+uB]
+        frame Z q[p+uB]
+        prepare |Y+> -> anc[7·(jj·2^(lowBits-1))+7·p+6]
+        measure Z q[aB+lowBits-(jj+1)] Z q[p+uB] Z anc[7·(jj·2^(lowBits-1))+7·p+6] -> m[14·(jj·2^(lowBits-1))+14·p+12]
+        measure X anc[7·(jj·2^(lowBits-1))+7·p+6] -> m[14·(jj·2^(lowBits-1))+14·p+13]
+        when m[14·(jj·2^(lowBits-1))+14·p+12]:
+          frame Z q[aB+lowBits-(jj+1)] Z q[p+uB]
+        when m[14·(jj·2^(lowBits-1))+14·p+13]:
+          frame Z q[aB+lowBits-(jj+1)] Z q[p+uB]
+        frame X q[p+uB+2^(lowBits-(jj+1))]
+  frame X q[uB]
+

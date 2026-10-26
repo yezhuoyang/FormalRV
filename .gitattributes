@@ -11,10 +11,18 @@
 /FormalRV/Audit/Gidney2025/Resource/Inputs/** -text
 /FormalRV/Audit/Gidney2025/Resource/Sensitivity/** -text
 /FormalRV/Audit/Gidney2025/Resource/Reports/PaperPoint/** -text
-/FormalRV/Audit/Vanilla/*.sysprog/** -text
-/FormalRV/Audit/Vanilla/Resource/Inputs/** -text
-/FormalRV/Audit/Vanilla/Resource/Sensitivity/** -text
-/FormalRV/Audit/Vanilla/Resource/Reports/PaperPoint/** -text
+/FormalRV/Audit/Textbook/*.sysprog/** -text
+/FormalRV/Audit/Textbook/Resource/Inputs/** -text
+/FormalRV/Audit/Textbook/Resource/Sensitivity/** -text
+/FormalRV/Audit/Textbook/Resource/Reports/PaperPoint/** -text
+/FormalRV/Audit/Jacinto2026/*.sysprog/** -text
+/FormalRV/Audit/Jacinto2026/Resource/Inputs/** -text
+/FormalRV/Audit/Jacinto2026/Resource/Sensitivity/** -text
+/FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint/** -text
+/FormalRV/Audit/Zhou2025/*.sysprog/** -text
+/FormalRV/Audit/Zhou2025/Resource/Inputs/** -text
+/FormalRV/Audit/Zhou2025/Resource/Sensitivity/** -text
+/FormalRV/Audit/Zhou2025/Resource/Reports/PaperPoint/** -text
 # These new audit stages have byte-identity ledgers; preserve their emitted bytes.
 /FormalRV/Audit/Beverland2022/*.prog/** -text
 /FormalRV/Audit/Beverland2022/*.qppm/** -text
@@ -28,6 +36,6 @@
 # The VM writes the sha1 of its own sources into every verdict, and the point check compares it with these files.
 /ftq_vm/ocaml/resource_vm.ml -text
 /ftq_vm/ocaml/symsum.ml -text
-# CainXu2026's .sysprog stage is 347 MB with gadget files up to 107 MB (over GitHub's 100 MB limit), so it is
+# CainXu2026's .sysprog stage is 721 MB with gadget files up to 210 MB (over GitHub's 100 MB limit), so it is
 # stored in Git LFS; run `git lfs install` before cloning to get the listing instead of pointer files.
 /FormalRV/Audit/CainXu2026/CainXu2026.sysprog/** filter=lfs diff=lfs merge=lfs -text

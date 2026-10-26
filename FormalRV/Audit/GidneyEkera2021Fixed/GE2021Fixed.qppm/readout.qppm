@@ -1,0 +1,4 @@
+gadget readout(bits, gSep, pieceLen, pBase, wBase, numMults, cb):
+  for 0 <= i < pieceLen·((bits+gSep-1)/gSep)+(bits+gSep-1)/gSep:
+    measure Z q[i+pBase+(wBase-pBase)·(numMults mod 2)] -> c[cb+i]
+

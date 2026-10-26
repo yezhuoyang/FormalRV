@@ -1,0 +1,4 @@
+spec jcLookup:
+  ensures    unspecified  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_jcLookup(wq, hq, W, eB, we, sB, ancB, tB, tOff, cb) + pT * NT_jcLookup(wq, hq, W, eB, we, sB, ancB, tB, tOff, cb) + pI * N_I)
+  resource   { meas: 3060·W+31110, frame: 4080·W+37232, magicT: 510, synthEps: 0 }
+

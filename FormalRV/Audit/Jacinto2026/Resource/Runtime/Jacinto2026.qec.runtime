@@ -1,0 +1,14 @@
+runtime Jacinto2026.qec
+layer qec
+program FormalRV/Audit/Jacinto2026/Jacinto2026.qec
+inputs FormalRV/Audit/Jacinto2026/Resource/Inputs/monolithic.inputs
+services Jacinto2026.qec.services
+paper jacinto2026
+source FormalRV/Audit/Jacinto2026/Jacinto2026.prog
+timed jcAdder
+timed jcLookup
+timed jcUnlookup
+timed jcScCtrlAddConst
+timed jcScComparePhase
+walk loop-runs
+bound 590480569252400 ns

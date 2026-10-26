@@ -1,0 +1,36 @@
+gadget zhRecycled(cb):
+  gePrepareRunways(bits, cm, N, Ninv, 1, gSep, pBase, outBase, addBase) @ id()
+  gePrepareRunways(bits, cm, N, Ninv, 0, gSep, wBase, outBase, addBase) @ id()
+  frame X q[ctrl]
+  for 0 <= m < numMults:
+    hadamards(expWire, (if wExp < ehL+nA-m·wExp then wExp else ehL+nA-m·wExp)) @ id()
+    gMultiplicationRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, outBase, addrZone, expWire, 0, m, numWin, numWinMul, tSize, ctrl, cb+m·windowRecords) @ id()
+    for 0 <= i < (if wExp < ehL+nA-m·wExp then wExp else ehL+nA-m·wExp):
+      for 1 <= d < (i+m·wExp) mod nA+1:
+        when c[cb+i+m·wExp+readBase-d]:
+          ppmrot(-pi/2^(d+1)) Z q[expWire+i] with tSynth[d+1] magic states anc[0,synthAnc[d+1]) c[0,synthBits[d+1])
+      prepare |Y+> -> anc[3·(ehL·m)+3·i+3·(m·nA)+3·(m·wExp)]
+      measure Z q[expWire+i] Z anc[3·(ehL·m)+3·i+3·(m·nA)+3·(m·wExp)] -> m[6·(ehL·m)+6·i+6·(m·nA)+6·(m·wExp)]
+      measure X anc[3·(ehL·m)+3·i+3·(m·nA)+3·(m·wExp)] -> m[6·(ehL·m)+6·i+6·(m·nA)+6·(m·wExp)+1]
+      when m[6·(ehL·m)+6·i+6·(m·nA)+6·(m·wExp)]:
+        frame Z q[expWire+i]
+      when m[6·(ehL·m)+6·i+6·(m·nA)+6·(m·wExp)+1]:
+        frame Z q[expWire+i]
+      prepare |Y+> -> anc[3·(ehL·m)+3·i+3·(m·nA)+3·(m·wExp)+1]
+      measure X q[expWire+i] Z anc[3·(ehL·m)+3·i+3·(m·nA)+3·(m·wExp)+1] -> m[6·(ehL·m)+6·i+6·(m·nA)+6·(m·wExp)+2]
+      measure X anc[3·(ehL·m)+3·i+3·(m·nA)+3·(m·wExp)+1] -> m[6·(ehL·m)+6·i+6·(m·nA)+6·(m·wExp)+3]
+      when m[6·(ehL·m)+6·i+6·(m·nA)+6·(m·wExp)+2]:
+        frame X q[expWire+i]
+      when m[6·(ehL·m)+6·i+6·(m·nA)+6·(m·wExp)+3]:
+        frame X q[expWire+i]
+      prepare |Y+> -> anc[3·(ehL·m)+3·i+3·(m·nA)+3·(m·wExp)+2]
+      measure Z q[expWire+i] Z anc[3·(ehL·m)+3·i+3·(m·nA)+3·(m·wExp)+2] -> m[6·(ehL·m)+6·i+6·(m·nA)+6·(m·wExp)+4]
+      measure X anc[3·(ehL·m)+3·i+3·(m·nA)+3·(m·wExp)+2] -> m[6·(ehL·m)+6·i+6·(m·nA)+6·(m·wExp)+5]
+      when m[6·(ehL·m)+6·i+6·(m·nA)+6·(m·wExp)+4]:
+        frame Z q[expWire+i]
+      when m[6·(ehL·m)+6·i+6·(m·nA)+6·(m·wExp)+5]:
+        frame Z q[expWire+i]
+      measure Z q[expWire+i] -> c[cb+i+m·wExp+readBase]
+      when c[cb+i+m·wExp+readBase]:
+        frame X q[expWire+i]
+

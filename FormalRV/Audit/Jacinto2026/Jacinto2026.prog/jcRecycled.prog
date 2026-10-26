@@ -1,0 +1,24 @@
+gadget jcRecycled[q: tBase + bits, c: cb + recSlots](cb):
+  X(aBase)
+  jcCosetInit(jL, cm, N, aBase, tBase, cBase, cb) @ id()
+  jcCosetInit(jL, cm, N, bBase, tBase, cBase, cb + initRec) @ id()
+  for 0 ≤ m < numFullExp:
+    jcMultiplication(m, wExp, cb + 2*initRec + m*windowRecords) @ id()
+    for 0 ≤ i < wExp:
+      for 1 ≤ d < (m*wExp + i)%nA + 1:
+        when c[cb + readBase + m*wExp + i - d]:
+          Rz(expWire + i, d)
+      H(expWire + i)
+      measure expWire + i ↦ c[cb + readBase + m*wExp + i]
+      when c[cb + readBase + m*wExp + i]:
+        X(expWire + i)
+  jcMultiplication(numFullExp, nA + ehL - numFullExp*wExp, cb + 2*initRec + numFullExp*windowRecords) @ id()
+  for 0 ≤ i < nA + ehL - numFullExp*wExp:
+    for 1 ≤ d < (numFullExp*wExp + i)%nA + 1:
+      when c[cb + readBase + numFullExp*wExp + i - d]:
+        Rz(expWire + i, d)
+    H(expWire + i)
+    measure expWire + i ↦ c[cb + readBase + numFullExp*wExp + i]
+    when c[cb + readBase + numFullExp*wExp + i]:
+      X(expWire + i)
+

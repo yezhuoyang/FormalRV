@@ -16,15 +16,6 @@
 #
 #  Format: one module per line.
 # ============================================================================
-FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.CopyFoldedColumn
-FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.FoldColumns
-FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.LoadedAddColumn
-FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.ModExpColumn
-FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplicationColumn
-FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplyAddColumn
-FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.PrepareColumns
-FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.StepColumns
-FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.TopColumn
 FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoareMaskedPhaseConsume
 FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoareMaskedPhaseFamily
 FormalRV.Compile.Extraction.ContractedExtraction

@@ -35,6 +35,18 @@ listing l3
 |   for 0 <= m < 16 every 100 ns:
 |     @0 ns call touch(m%3, m/3)
 
+listing l4
+| machine { qubits: 32 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| gadget touch[data: 32, ancilla: 0, c: 0, syndrome: 0](x, y) spans 100 ns:
+|   @0 ns H data[x + 8*y]
+| spec program:
+|   resource { qubits: 32 total, runtime: 63630 ns }
+| program[data: 32, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= m < 606 step 100 + 10*(m%2) ns:
+|     @0 ns call touch(m%2, (51804 + 5*m)/1480 - 35)
+
 case range_split_inside_a_residue_class
   of l1
   note the index enters as m%2 and through a quotient that changes at trips 296 and 592: classes mod 2, then ranges inside a class; the same figures as the 606 statements written out
@@ -62,7 +74,24 @@ case range_split_inside_a_residue_class.period_three.forty_trips
   line 9 |   for 0 <= m < 40 every 100 ns:
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=64 dynamic_instruction_count=40 services=1,0,0,0,0,0 no-findings
 
-listing l4
+case range_split_inside_a_residue_class.step_loop
+  of l4
+  note l1 as a loop with a declared step: the split asked of a class cuts the loop's range for every class (each part placed after the sum of the steps before it), not the 606 trips one by one
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=63630 peak_qubits_upper_bound=32 dynamic_instruction_count=606 services=1,0,0,0,0,0 no-findings summary_nodes_visited<=20
+
+case range_split_inside_a_residue_class.step_loop.last_part_out_of_bounds
+  of l4
+  line 5 |   @0 ns H data[x + 16*y]
+  note from trip 592 on the operand is data[32] or data[33]: refused in the last part as trip by trip
+  expect status=ERROR code=REGISTER_BOUNDS line=5
+
+case range_split_inside_a_residue_class.step_loop.last_part_short_step
+  of l4
+  line 9 |   for 0 <= m < 606 step 100 + 10*(m%2) - 20*((51804 + 5*m)/1480 - 36 + 1 - ((51804 + 5*m)/1480 - 36)) ns:
+  note from trip 592 on the step is 20 ns shorter than the trip: refused as trip by trip
+  expect status=ERROR code=STEP_FIT line=9
+
+listing l6
 | machine { qubits: 600 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
 | spec factory:
 |   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
@@ -77,17 +106,17 @@ listing l4
 |     @0 ns call touch(m%2, 2*(m/2), 1 - (1 - ((m + 1)/2 - m/2 + (m/2 - (m + 1)/2))))
 
 case quotient_on_a_residue_class
-  of l4
+  of l6
   note a two-qubit block: 2*(m/2) is m - rho on class rho of m mod 2, and (m + 1)/2 against m/2 is 1 on the odd class, 0 on the even one; one walk of the two classes, no range split, the same figures as the 600 statements written out (900 gates: the odd trips' second H counted on the odd trips only)
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=60000 peak_qubits_upper_bound=600 dynamic_instruction_count=900 no-findings
 
 case quotient_on_a_residue_class.overlapping_trips_refused
-  of l4
+  of l6
   line 11 |   for 0 <= m < 600 every 50 ns:
   note every odd trip touches data[0] 50 ns after trip 0 began: the 600 statements written out are refused too
   expect status=ERROR code=QUBIT_BUSY line=11
 
-listing l5
+listing l7
 | machine { qubits: 601 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
 | spec factory:
 |   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
@@ -108,12 +137,12 @@ listing l5
 |   @0 ns call chain(0)
 
 case first_trip_case_under_residue_classes
-  of l5
+  of l7
   note the shape of a Cuccaro chain: trip 0 takes arm 0 (qubit 0), trips 1..599 arm 1 (qubit m + 1, a block address 2*((m + 1)/2) and a place (m + 1)%2): 600 qubits, not 601; the even class reads the selector as 0 at trip 0 and 1 from trip 2 on, so the loop is cut there (one cut) and each part walked by its classes; the same figures as the 600 calls written out
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=60000 peak_qubits_upper_bound=601 dynamic_instruction_count=600 no-findings
 
 case first_trip_case_under_residue_classes.footprint_one_short
-  of l5
+  of l7
   line 7 |   resource { qubits: 599 total, runtime: 60000 ns }
   note the chain's qubits are 600: one fewer is refused
   expect status=ERROR code=GADGET_BUDGET line=18

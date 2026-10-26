@@ -1,0 +1,13 @@
+runtime Textbook.prog
+layer prog
+program FormalRV/Audit/Textbook/Textbook.prog
+inputs FormalRV/Audit/Textbook/Resource/Inputs/rsa2048.inputs
+services Textbook.prog.services
+paper textbook
+source FormalRV/Audit/Textbook/Textbook.prog
+timed !ctl!cAddModN reaction_limited_toffoli
+timed !ctl!swapAccMult reaction_limited_toffoli
+timed !ctl!encodeAdapter reaction_limited_toffoli
+decompose qftInv
+split qftInv 1
+bound 15822177361920000 ns
