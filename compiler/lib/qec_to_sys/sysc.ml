@@ -179,7 +179,8 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
            rep.Sysc_keep.ordered rep.Sysc_keep.not_compared (List.length rep.Sysc_keep.c6_open) ])
     @ [ Printf.sprintf "C6 spans: %d ends proved within their unit's declared span, %d scopes not compared, %d not proved"
           sr.Sysc_keep.span_proved sr.Sysc_keep.span_not_compared (List.length sr.Sysc_keep.span_open) ]
-    @ List.filteri (fun k _ -> k < 12) (List.map (fun m -> "C6 span not proved: " ^ m) (List.rev sr.Sysc_keep.span_open)) in
+    (* report-only mode lists up to 400, as L3 does: the open obligations a prover change is judged on *)
+    @ List.filteri (fun k _ -> k < (if report_only then 400 else 12)) (List.map (fun m -> "C6 span not proved: " ^ m) (List.rev sr.Sysc_keep.span_open)) in
   (* the round helpers' names are read with the file's codes (a replayed dump has not run P2) *)
   Sysc_expand.file_codes := (if Qec_families.is_multi i.lqec then i.lqec.Qec_ast.codes else []);
   let tm name f = let t0 = Unix.gettimeofday () in let r = f () in
@@ -2287,8 +2288,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                  | None -> [ "program end at the parameter point: NOT EVALUATED (the program's span reads a table or a name the point does not give)" ])))
     @ [ Printf.sprintf "C5 allocation: %d separations of ancilla allocations proved, %d not proved"
         c5.Sysc_keep.separations (List.length c5.Sysc_keep.c5_open) ]
-    @ List.filteri (fun k _ -> k < 12) (List.rev_map (fun m ->
-        "C5 not proved: " ^ (if String.length m > 400 then String.sub m 0 400 ^ " ..." else m)) c5.Sysc_keep.c5_open)
+    @ (let full = Sys.getenv_opt "SYSC_LISTING_REPORT_ONLY" = Some "1" in
+       let cut = if full then 4000 else 400 in
+       List.filteri (fun k _ -> k < (if full then 400 else 12)) (List.rev_map (fun m ->
+        "C5 not proved: " ^ (if String.length m > cut then String.sub m 0 cut ^ " ..." else m)) c5.Sysc_keep.c5_open))
     @ (if !cadence_checked = 0 then [] else
          [ Printf.sprintf "C6 idle cadence: %d multi-code extractions are scheduled within the wall time their \
                            idle maintenance covers (the slots' round helpers one after another)" !cadence_checked ])
