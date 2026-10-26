@@ -322,7 +322,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls"; "reuse-instances"; "fact-contexts"; "normal-keys"; "presence-cap"; "empty-ranges" ]
+let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls"; "reuse-instances"; "fact-contexts"; "normal-keys"; "presence-cap"; "empty-ranges"; "atom-bounds" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -524,6 +524,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   Sysc_lin.normal_keys := List.mem "normal-keys" opts;
   Sysc_keep.presence_cap := List.mem "presence-cap" opts;
   Sysc_keep.empty_ranges := List.mem "empty-ranges" opts;
+  Sysc_prove.atom_bounds := List.mem "atom-bounds" opts;
   (* `derive-contracts`: every printed contract is derived, and the schedule is a function of
      the machine, the parameter point and the options only: no authored contract is read
      ([spec_text] is ignored), a packed call reserves its callee's derived profile, and a

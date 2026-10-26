@@ -52,9 +52,10 @@ let key e = Sysc_lin.canon_key e
 
 (* the staged options of these rules (off unless named), switched with the memos cleared as a
    compile starts: `normal-keys` (opaque keys), `presence-cap` (C5), `fact-contexts` (generations) *)
-let options ?(normal = false) ?(contexts = false) ?(cap = false) () =
-  Sysc_lin.reset (); Sysc_keep.reset ();
-  Sysc_lin.normal_keys := normal; Sysc_lin.fact_contexts := contexts; Sysc_keep.presence_cap := cap
+let options ?(normal = false) ?(contexts = false) ?(cap = false) ?(bounds = false) () =
+  Sysc_lin.reset (); Sysc_keep.reset (); Sysc_prove.reset ();
+  Sysc_lin.normal_keys := normal; Sysc_lin.fact_contexts := contexts; Sysc_keep.presence_cap := cap;
+  Sysc_prove.atom_bounds := bounds
 
 let () =
   options ();
@@ -113,5 +114,16 @@ let () =
        let g = !Sysc_lin.facts_gen in ignore (gen f2); g = !Sysc_lin.facts_gen));
   let atoms () = Sysc_lin.with_fact_atoms (fun () -> !Sysc_lin.facts_gen) in
   check "control: each entry under the product rules is fresh" false (atoms () = atoms ());
+  (* `atom-bounds` (Sysc_prove): Beverland2022's powerProductRelease separates its trips only with
+     2^(4 - q) <= 16: 44234*((2^(4 - q) - 1) - 1) + 663510*q + 42050 <= 663510*(q + 1), tight to 2184 ns *)
+  let q = Gexpr.Var "q" in
+  let ends = Gexpr.(Add (Add (Mul (Lit 44234, Sub (Sub (Pow (Lit 2, Sub (Lit 4, q)), Lit 1), Lit 1)), Mul (Lit 663510, q)), Lit 42050)) in
+  let next = Gexpr.(Mul (Lit 663510, Add (q, Lit 1))) in
   options ();
-  print_endline "sysc_lin_fact_atoms: all checks passed (product rules, opaque-atom keys, C5 presence cap, fact generations)"
+  check "control: without `atom-bounds` the trips are not proved apart" false (Sysc_prove.geq next ends);
+  options ~bounds:true ();
+  check "atom-bounds: the trips are proved apart" true (Sysc_prove.geq next ends);
+  check "atom-bounds: with 2184 ns more they still are" true (Sysc_prove.geq next (Gexpr.Add (ends, Gexpr.Lit 2184)));
+  check "control: with 2185 ns more they are not" false (Sysc_prove.geq next (Gexpr.Add (ends, Gexpr.Lit 2185)));
+  options ();
+  print_endline "sysc_lin_fact_atoms: all checks passed (product rules, opaque-atom keys, C5 presence cap, fact generations, atom bounds)"

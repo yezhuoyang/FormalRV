@@ -156,6 +156,32 @@ let aux (c : ctx) (facts : (idx * idx) list) (a : idx) (b : idx) : bool =
    both ways. *)
 let use_monus_facts = ref true
 
+(* `atom-bounds` (off unless named; Sysc.compile_shared): an atom of the goal or the context whose
+   expression has a literal interval over the naturals (Sysc_box.eval, every name in [0, inf)) gives
+   its bounds as facts: `2^(4 -. q) <= 16`, so `(2^(4 -. q) -. 1) -. 1 <= 14`, and a table maximum is
+   at most its table's largest value.  Beverland2022's powerProductRelease separates its trips only
+   with the first.  An atom's interval is context-free, so it is kept per atom; a bound above 2^40
+   is not used (the certificates' arithmetic stays far from overflow). *)
+let atom_bounds = ref false
+let bound_memo : (string, poly list) Hashtbl.t = Hashtbl.create 256
+let bound_facts (seen : (string, unit) Hashtbl.t) : poly list =
+  if not !atom_bounds then [] else
+  Hashtbl.fold (fun k () acc ->
+    let fs = match Hashtbl.find_opt bound_memo k with
+      | Some fs -> fs
+      | None ->
+          let small n = n >= 0 && n <= 1 lsl 40 in
+          let fs = match Hashtbl.find_opt atom_expr k with
+            | None -> []
+            | Some e ->
+                (match (try Some (Sysc_box.eval [] e) with _ -> None) with
+                 | Some (lo, hi) ->
+                     (match hi with Some h when small h -> [ psub (pconst h) (patom k) ] | _ -> [])
+                     @ (if lo > 0 && small lo then [ psub (patom k) (pconst lo) ] else [])
+                 | None -> []) in
+          Hashtbl.replace bound_memo k fs; fs in
+    fs @ acc) seen []
+
 let ge0 (c : ctx) (p : poly) : bool =
   nonneg p ||
   (* the context's facts and [more], in that order: the context's are read as kept (`forms`) *)
@@ -168,7 +194,7 @@ let ge0 (c : ctx) (p : poly) : bool =
    let monus_facts = if not !use_monus_facts then [] else
      Hashtbl.fold (fun k () acc -> match Hashtbl.find_opt monus_atoms k with
      | Some (pa, _) -> psub pa (patom k) :: acc | None -> acc) seen [] in
-   let base = floor_facts seen @ monus_facts @ sum_facts seen in
+   let base = floor_facts seen @ monus_facts @ sum_facts seen @ bound_facts seen in
    certified base p ||
    !strong &&
    (* Facts about the powers of two the goal reads: 2^e >= 1, 2^e >= e + 1, and 2^e2 >= 2^e1
@@ -784,6 +810,8 @@ let reset () =
   pow_products := false;
   aux_depth := 0;
   use_monus_facts := true;
+  atom_bounds := false;
+  Hashtbl.reset bound_memo;
   Hashtbl.reset sum_classes;
   splits := 0;
   tracing := false;
