@@ -24,6 +24,7 @@
 /FormalRV/Audit/Pinnacle/*.prog/** -text
 /FormalRV/Audit/Pinnacle/*.qppm/** -text
 /FormalRV/Audit/Pinnacle/*.qec/** -text
+/FormalRV/Audit/Pinnacle/*.sysprog/** -text
 # The VM writes the sha1 of its own sources into every verdict, and the point check compares it with these files.
 /ftq_vm/ocaml/resource_vm.ml -text
 /ftq_vm/ocaml/symsum.ml -text

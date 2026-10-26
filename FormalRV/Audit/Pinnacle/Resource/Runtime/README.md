@@ -23,7 +23,7 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 | `.prog` | 47.203 h (169,930,008,879,429 ns) | established (`Pinnacle.prog.json`, 1,866,410,344 Toffolis covered) |
 | `.qppm` | 675.408 h (2,431,468,182,230,000 ns) | established with `walk marks`, `wide-parities` and `free-table-indices` (`Pinnacle.qppm.json`): ×14.31 the program row |
 | `.qec` | 689.901 h (2,483,644,981,004,000 ns) | established with `walk marks`, `wide-parities` and `free-table-indices` (`Pinnacle.qec.json`): ×1.021 the PPM row |
-| System | none | no System stage |
+| System `D_sys` | 13.42 years (423,424,075,527,559,260 ns) | VM-validated in strict mode (`Pinnacle.system.json`): ×170.5 the QEC row |
 
 ### Why the program row is what it is
 
@@ -69,6 +69,17 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 - **Net.** The serialization outweighs the cheaper T states: +2.1%. The two effects are not separated by a counterfactual run.
 - **The walk.** Planning extracts 943,360 unit instances of 565 forms in 13,150 CPU-seconds. Two tool changes made this possible: native GB surgery in the extractor (b108ac19), and unit keys hashed in full (6f9ecc90), which removed a quadratic slowdown from hash collisions. The walk then computes 4,867,466 unit applications, 4,866,718 of them memo hits, on 454 certificates in 23 CPU-seconds. The `walk` options are the PPM row's.
 
+### Why the System row is what it is
+
+**System, ×170.5 the QEC row: every round at System durations, serialized on the lookups.**
+
+- **The prime loop.** 99.996% of `D_sys` is `pnAllPrimes`: P = 29,960 primes, one after another, 3.926 h each (`pnPrimeStep`, 14,132,380,592,880 ns). At the QEC row a prime takes 82.9 s. The tail phase-up `pnTailPhase` adds 3.23 h once.
+- **The window lookups.** 77% of a prime step is `pnLoop1`: W1 = 293 windows of 37.2 s. In a window each of the 127 entries writes D = 32 table bits. Each bit has a fixed slot of 4.68 ms, set or not, serialized on the lookup's control: three surgery sequences of about 1.4 ms (16 rounds each of the block, of a logical-ancilla patch and of the merged code) and a 10 µs reaction. Each entry also spends 119.8 ms decoding its address. That makes 127 × (32 × 4.68 ms + 119.8 ms) = 34.2 s of the 37.2 s.
+- **Rounds.** A `PinnacleGB254` round is 22,900 ns in the listing, a surgery round 33,900 ns, against the paper's 1 µs code cycle at the QEC layer. A round's 254 checks are spread: the listing holds at most 127 gates and 147 qubits/µs of routing for the block at once.
+- **The machine.** Four services of the assumed machine are raised to what the schedule holds ([Inputs/Assumed](../Inputs/Assumed/README.md), gaps 4 and 5). The tail phase-up reads parities of 958,720 records in one 40 ns frame step: 23,968,340 bits/µs. The background maintenance of the 158 GB254 blocks holds one decoder, 105 bits/µs and 1,270 qubits/µs of resets per block, all of the per-block rule's decoders and resets, so the computation's own 8 decoders and 6,635 qubits/µs come on top: 166 decoders, 23,984,930 bits/µs and 207,295 qubits/µs. Every gadget was scheduled against the first machine and restored from its P6 checkpoint; a fresh schedule on the larger machine could only be as tight or tighter, so `D_sys` is an upper bound for it.
+- **Precision.** P6 ran with the opt-in `reuse-instances` (QEC_TO_SYS_PASSES.md F84, owner OK of 23 October 2026): quantified instances are derived once per outermost scope, sound and possibly less tight.
+- **The VM run.** Strict mode (`--require-specs`) with `--split-symbolic-operators` (2c7869c2: `pnLoop1`'s address bits read `2^i` under a 7-trip loop, cut to exact trips), `FORMALRV_VM_PARTITION_FACTOR=8` (448b56c2), `FORMALRV_VM_STRUCTURE_LIMIT=500000000`, `FORMALRV_VM_CACHE_LIMIT=256`, `OCAMLRUNPARAM=o=20` and the opt-in `FORMALRV_VM_CM_EXPORT_HULL=4096` (classical-memory figures hulled; 21 parity families bounded by intervals, 92ef0525; the verdict does not depend on them). RESOURCE_VALIDATED: peak 83,596 qubits of 86,031, exit 0, 2.95 GB, 12,476 s. The walk takes `pnPrimeStep` parametrically, then exactly at the prime loop's index, cuts `pnLoop1`'s 127-entry loops to single trips and walks `pnReverseRound` once per trip of its 5-trip loop.
+
 ## Success probability, row by row
 
 `export_hierarchy.exe --expected-attempts . <out.json> FormalRV/Audit/Pinnacle/Resource/Runtime/Pinnacle`.
@@ -95,7 +106,7 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 | + idle over the full program's longest path | 0.07466 | 0.85739 | 1.1663 | 55.05 h |
 | + idle over the PPM program's longest path | 0.07469 | 0.85736 | 1.1664 | 787.8 h |
 | + idle over the QEC program's longest path | 0.07469 | 0.85736 | 1.1664 | 804.7 h |
-| + idle over the System row | | | | not established (no System report) |
+| + idle over the System row | 0.07986 | 0.85294 | 1.1724 | 137,897 h (15.7 years) |
 
 - **Synthesis.** Every synthesized rotation request has certified error at most 2·10⁻⁹ (`CliffordTSpec.ctEps_le`). The `.qppm` makes 32 requests, so E ≤ 6.4·10⁻⁸.
 - **The `.qppm`'s locations.** They replace the paper's counted ones:

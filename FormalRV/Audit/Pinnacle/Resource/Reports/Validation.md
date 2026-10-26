@@ -2,8 +2,8 @@
 
 ## Completion percentage
 
-**Full-stack implementation milestone completion: 37.5% (3 of 8 complete), as of
-21 October 2026; change since the previous report: 0 percentage points.**
+**Full-stack implementation milestone completion: 50% (4 of 8 complete), as of
+25 October 2026; change since the previous report: +12.5 percentage points (milestone 7).**
 The same eight milestones apply to Pinnacle and Beverland2022. Each completed milestone contributes
 12.5 percentage points; partial and open milestones contribute zero.
 
@@ -20,8 +20,8 @@ Component VM results and equation replay do not close whole-paper milestones.
 | 3. Whole logical stage compiled to matching code-family QEC with parser readback | Complete | Corrected-source single-family GB254 QEC passes generation/readback: 55,347,652 bytes in 232.6381575 seconds. Earlier PBC/surgery receipts retain their previous fingerprints. Banked admission remains open. |
 | 4. Paper-specific transformations, protocols and architecture implemented | Partial; no completion credit | Partial PBC and native protocols are implemented. The preceding PBC variant has 1,089 static native sites and 1,034 serial merges; full frame elimination, bank admission, packing, shared engine and maintained memory remain open. |
 | 5. Concrete target-point inputs and source/layout obligations admitted | Open | Open: concrete optimizer/input tables, machine/factory/error services and remaining source/layout obligations. |
-| 6. Complete paper System schedule generated and admitted | Open | Open: actual-helper fixture schedules exist; no complete paper schedule. |
-| 7. Independent resource VM validates the full-paper listing | Open | Open: two actual helpers pass fixture VM validation; no full-paper listing has been validated. |
+| 6. Complete paper System schedule generated and admitted | Open | Open: at the assumed point the System stage writes a whole-program listing (`Pinnacle.sysprog`, 213,064,253 bytes) with its report-only listing checks not run (a run with them had checked spans up to `pnPrimeStep`, 11,756 s for that unit alone, when it ended at a 6-hour cap) and C5 off, so it is not admitted, and the point and four raised machine services are ours, not the paper's. |
+| 7. Independent resource VM validates the full-paper listing | Complete | The whole-program listing at the assumed point (`Pinnacle.sysprog`, md5 53198d46) is RESOURCE_VALIDATED by the VM (`92ef0525`) in strict `--require-specs` mode: D_sys 423,424,075,527,559,260 ns (13.42 years), peak 83,596 qubits of 86,031 (`Reports/HierarchicalRuntime/Pinnacle.system.json`). Caveats: the point and four raised machine services are ours (milestone 5; Inputs/Assumed gaps 4 and 5), the compiler wrote the listing with its report-only checks not run (milestone 6), and every gadget was scheduled against the first machine and restored from its P6 checkpoint (an upper bound for the raised one). |
 | 8. Published resource point reproduced or discrepancy reconciled from the admitted full program | Open | Open: the separate equation replay does not establish a compiler/VM resource comparison. |
 
 The preceding installed-source single-family diagnostic has **51.4% sparse graph selection among counted
@@ -1833,11 +1833,17 @@ milestone.
     so the merges on one block are ordered: the busiest block is busy 54.3% of the path. Planning
     takes 13,150 CPU-seconds for 943,360 unit instances (native GB surgery, b108ac19; full unit
     keys, 6f9ecc90); the walk takes 23.
-  - System: compiling (the scheduler's speed fix: b50c23aa, cb69534f).
+  - System (25 October): 13.42 years (423,424,075,527,559,260 ns), ×170.5 the QEC row, RESOURCE_VALIDATED by the strict VM
+    (peak 83,596 qubits of 86,031). 99.996% of it is the 29,960 primes one after another, 3.93 h each; 77% of
+    a prime is `pnLoop1`'s window lookups, whose table bits take a fixed 4.68 ms slot each. Rounds are
+    22.9 µs (surgery 33.9 µs) against the paper's 1 µs code cycle. Four machine services are raised to
+    what the schedule holds (classical bandwidth for the tail parities; decoders, reset and classical
+    bandwidth for the background maintenance): Inputs/Assumed gaps 4 and 5.
 - **Success rows** (`--expected-attempts`, [`Pinnacle.success`](../Runtime/Pinnacle.success)):
   - The paper prints no σ at any point; its formula at our point gives 3.49 shots of 54.08 h.
   - The rows below the paper's model are conditional: the source success is the paper's
     0.99 × (1 − 2·2048·√(4/(2³⁰·14))) = 0.92385 per useful sample, not proved.
   - Synthesis error is 2·10⁻⁹ per rotation request.
   - With the `.qppm`'s measurements and T states and idle over the PPM row: success 0.85736, 1.1664
-    attempts per useful sample, 787.8 h; over the QEC row: success 0.85736, 1.1664 attempts, 804.7 h.
+    attempts per useful sample, 787.8 h; over the QEC row: success 0.85736, 1.1664 attempts, 804.7 h;
+    over the System row: success 0.85294, 1.1724 attempts, 137,897 h (15.7 years).

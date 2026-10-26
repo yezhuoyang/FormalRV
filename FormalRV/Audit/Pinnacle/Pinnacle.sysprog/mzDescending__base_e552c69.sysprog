@@ -1,0 +1,397 @@
+gadget mzDescending__base_e552c69[data: 254*((m + 13)/14) + 254*((pnTop - m + 13)/14), ancilla: 4839*qecParam2 + rv_anc, c: rv_ic + rv_qrec + 32*(qecParam2 - 1) + 29, syndrome: rv_is + rv_qsyn + 4528*(qecParam2 - 1) + 4528](qecParam2, base, qecParam3, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 705920*qecParam2 ns:
+  for 0 <= qecSpecial154 < qecParam2 every 705920 ns:
+    case (pnD + qecSpecial154 + rv_database - m)%14:
+      0:
+        @0 ns  request_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @0 ns  request_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        @200 ns  release_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        for 0 <= rv_r3 < 16 every 38000 ns:
+          @200 ns  call surgeryRound_PinnacleGB254SeedZ0_graph(254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), 4839*qecSpecial154 + rv_anc, 4528*qecSpecial154 + rv_qsyn + 283*rv_r3, 4839*qecSpecial154 + rv_anc + 28, 4839*qecSpecial154 + rv_anc + 283*rv_r3 + 311, rv_is, rv_ic)
+        for 0 <= rv_read5 < 28 every 200 ns:
+          @608200 ns  measure  basis=Z  ancilla[4839*qecSpecial154 + rv_anc + rv_read5]  -> c[32*qecSpecial154 + rv_qrec + rv_read5 + 1]
+        @613800 ns  release_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @613800 ns  syndrome[4528*qecSpecial154 + rv_qsyn:4528*qecSpecial154 + rv_qsyn + 4527], c[32*qecSpecial154 + rv_qrec + 1:32*qecSpecial154 + rv_qrec + 28] -> decode_syndrome  rounds=16
+        @623800 ns  syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] -> parity  bits=16  ⊕ rv_parity4 < 1 . (syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] ∧ 1)  -> c[32*qecSpecial154 + rv_qrec]
+        @623840 ns  c[32*qecSpecial154 + rv_qrec] -> decode_syndrome  rounds=16
+        @623800 ns  c[32*qecSpecial154 + rv_qrec + 2] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 36]
+        @623800 ns  c[32*qecSpecial154 + rv_qrec + 3] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 141]
+        @623800 ns  c[32*qecSpecial154 + rv_qrec + 4] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 100], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 149], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 170], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 198]
+        @623800 ns  c[32*qecSpecial154 + rv_qrec + 6] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 59]
+        @623800 ns  c[32*qecSpecial154 + rv_qrec + 7] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 32]
+        @623840 ns  c[32*qecSpecial154 + rv_qrec + 9] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 68], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 141], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 169], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 247]
+        @623840 ns  c[32*qecSpecial154 + rv_qrec + 10] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 198]
+        @623800 ns  c[32*qecSpecial154 + rv_qrec + 11] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 86]
+        @623840 ns  c[32*qecSpecial154 + rv_qrec + 19] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 100]
+        @623840 ns  c[32*qecSpecial154 + rv_qrec + 20] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 32], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 36], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 159]
+        @623880 ns  c[32*qecSpecial154 + rv_qrec + 22] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 247]
+        @623880 ns  c[32*qecSpecial154 + rv_qrec + 23] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 100], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 149]
+        @623800 ns  c[32*qecSpecial154 + rv_qrec + 24] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 95]
+        @623880 ns  c[32*qecSpecial154 + rv_qrec + 25] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 68]
+        @623840 ns  c[32*qecSpecial154 + rv_qrec + 27] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 27], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 59], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 86], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 95]
+        @633840 ns  c[32*qecSpecial154 + rv_qrec] -> parity  bits=1  ⊕ rv_parity6 < 1 . (c[32*qecSpecial154 + rv_qrec] ∧ 1)  -> source c[qecParam3 + qecSpecial154]
+      1:
+        @0 ns  request_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @0 ns  request_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        @200 ns  release_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        for 0 <= rv_r9 < 16 every 33600 ns:
+          @200 ns  call surgeryRound_PinnacleGB254SeedZ1_graph(254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), 4839*qecSpecial154 + rv_anc, 4528*qecSpecial154 + rv_qsyn + 283*rv_r9, 4839*qecSpecial154 + rv_anc + 28, 4839*qecSpecial154 + rv_anc + 283*rv_r9 + 311, rv_is, rv_ic)
+        for 0 <= rv_read11 < 28 every 200 ns:
+          @537800 ns  measure  basis=Z  ancilla[4839*qecSpecial154 + rv_anc + rv_read11]  -> c[32*qecSpecial154 + rv_qrec + rv_read11 + 1]
+        @543400 ns  release_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @543400 ns  syndrome[4528*qecSpecial154 + rv_qsyn:4528*qecSpecial154 + rv_qsyn + 4527], c[32*qecSpecial154 + rv_qrec + 1:32*qecSpecial154 + rv_qrec + 28] -> decode_syndrome  rounds=16
+        @553400 ns  syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] -> parity  bits=16  ⊕ rv_parity10 < 1 . (syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] ∧ 1)  -> c[32*qecSpecial154 + rv_qrec]
+        @553440 ns  c[32*qecSpecial154 + rv_qrec] -> decode_syndrome  rounds=16
+        @553400 ns  c[32*qecSpecial154 + rv_qrec + 2] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 14], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 41]
+        @553400 ns  c[32*qecSpecial154 + rv_qrec + 5] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 151]
+        @553400 ns  c[32*qecSpecial154 + rv_qrec + 7] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 68], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 229], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 250]
+        @553440 ns  c[32*qecSpecial154 + rv_qrec + 8] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 14]
+        @553400 ns  c[32*qecSpecial154 + rv_qrec + 9] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 18]
+        @553440 ns  c[32*qecSpecial154 + rv_qrec + 13] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 229]
+        @553400 ns  c[32*qecSpecial154 + rv_qrec + 14] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 50]
+        @553400 ns  c[32*qecSpecial154 + rv_qrec + 15] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 82]
+        @553400 ns  c[32*qecSpecial154 + rv_qrec + 16] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 141]
+        @553480 ns  c[32*qecSpecial154 + rv_qrec + 17] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 229], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 250]
+        @553440 ns  c[32*qecSpecial154 + rv_qrec + 20] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 18], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 50], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 77], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 180]
+        @553400 ns  c[32*qecSpecial154 + rv_qrec + 24] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 152]
+        @553480 ns  c[32*qecSpecial154 + rv_qrec + 26] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 180]
+        @553440 ns  c[32*qecSpecial154 + rv_qrec + 27] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 124], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 141], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 151:254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 152]
+        @553440 ns  c[32*qecSpecial154 + rv_qrec + 28] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 82], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 131]
+        @563440 ns  c[32*qecSpecial154 + rv_qrec] -> parity  bits=1  ⊕ rv_parity12 < 1 . (c[32*qecSpecial154 + rv_qrec] ∧ 1)  -> source c[qecParam3 + qecSpecial154]
+      2:
+        @0 ns  request_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @0 ns  request_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        @200 ns  release_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        for 0 <= rv_r15 < 16 every 38500 ns:
+          @200 ns  call surgeryRound_PinnacleGB254SeedZ2_graph(254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), 4839*qecSpecial154 + rv_anc, 4528*qecSpecial154 + rv_qsyn + 283*rv_r15, 4839*qecSpecial154 + rv_anc + 28, 4839*qecSpecial154 + rv_anc + 283*rv_r15 + 311, rv_is, rv_ic)
+        for 0 <= rv_read17 < 28 every 200 ns:
+          @616200 ns  measure  basis=Z  ancilla[4839*qecSpecial154 + rv_anc + rv_read17]  -> c[32*qecSpecial154 + rv_qrec + rv_read17 + 1]
+        @621800 ns  release_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @621800 ns  syndrome[4528*qecSpecial154 + rv_qsyn:4528*qecSpecial154 + rv_qsyn + 4527], c[32*qecSpecial154 + rv_qrec + 1:32*qecSpecial154 + rv_qrec + 28] -> decode_syndrome  rounds=16
+        @631800 ns  syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] -> parity  bits=16  ⊕ rv_parity16 < 1 . (syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] ∧ 1)  -> c[32*qecSpecial154 + rv_qrec]
+        @631840 ns  c[32*qecSpecial154 + rv_qrec] -> decode_syndrome  rounds=16
+        @631800 ns  c[32*qecSpecial154 + rv_qrec + 1] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 128]
+        @631800 ns  c[32*qecSpecial154 + rv_qrec + 2] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 108], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 157]
+        @631800 ns  c[32*qecSpecial154 + rv_qrec + 3] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 103]
+        @631800 ns  c[32*qecSpecial154 + rv_qrec + 5] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 44]
+        @631800 ns  c[32*qecSpecial154 + rv_qrec + 6] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 149]
+        @631840 ns  c[32*qecSpecial154 + rv_qrec + 7] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 108], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 157], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 178], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 206]
+        @631800 ns  c[32*qecSpecial154 + rv_qrec + 9] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 67]
+        @631800 ns  c[32*qecSpecial154 + rv_qrec + 10] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 40]
+        @631840 ns  c[32*qecSpecial154 + rv_qrec + 12] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 76], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 128], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 149], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 177]
+        @631880 ns  c[32*qecSpecial154 + rv_qrec + 13] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 206]
+        @631800 ns  c[32*qecSpecial154 + rv_qrec + 14] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 94]
+        @631880 ns  c[32*qecSpecial154 + rv_qrec + 22] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 108]
+        @631840 ns  c[32*qecSpecial154 + rv_qrec + 23] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 40], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 44], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 167]
+        @631880 ns  c[32*qecSpecial154 + rv_qrec + 25] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 76]
+        @631840 ns  c[32*qecSpecial154 + rv_qrec + 27] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 35], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 67], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 94], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 103]
+        @641840 ns  c[32*qecSpecial154 + rv_qrec] -> parity  bits=1  ⊕ rv_parity18 < 1 . (c[32*qecSpecial154 + rv_qrec] ∧ 1)  -> source c[qecParam3 + qecSpecial154]
+      3:
+        @0 ns  request_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @0 ns  request_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        @200 ns  release_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        for 0 <= rv_r21 < 16 every 32200 ns:
+          @200 ns  call surgeryRound_PinnacleGB254SeedZ3_graph(254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), 4839*qecSpecial154 + rv_anc, 4528*qecSpecial154 + rv_qsyn + 283*rv_r21, 4839*qecSpecial154 + rv_anc + 28, 4839*qecSpecial154 + rv_anc + 283*rv_r21 + 311, rv_is, rv_ic)
+        for 0 <= rv_read23 < 28 every 200 ns:
+          @515400 ns  measure  basis=Z  ancilla[4839*qecSpecial154 + rv_anc + rv_read23]  -> c[32*qecSpecial154 + rv_qrec + rv_read23 + 1]
+        @521000 ns  release_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @521000 ns  syndrome[4528*qecSpecial154 + rv_qsyn:4528*qecSpecial154 + rv_qsyn + 4527], c[32*qecSpecial154 + rv_qrec + 1:32*qecSpecial154 + rv_qrec + 28] -> decode_syndrome  rounds=16
+        @531000 ns  syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] -> parity  bits=16  ⊕ rv_parity22 < 1 . (syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] ∧ 1)  -> c[32*qecSpecial154 + rv_qrec]
+        @531040 ns  c[32*qecSpecial154 + rv_qrec] -> decode_syndrome  rounds=16
+        @531000 ns  c[32*qecSpecial154 + rv_qrec + 2] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 14], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 46], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 105], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 109], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 232]
+        @531040 ns  c[32*qecSpecial154 + rv_qrec + 4] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 14]
+        @531000 ns  c[32*qecSpecial154 + rv_qrec + 6] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 32], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 193], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 214], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 242]
+        @531040 ns  c[32*qecSpecial154 + rv_qrec + 7] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 193]
+        @531080 ns  c[32*qecSpecial154 + rv_qrec + 11] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 193], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 214], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 242]
+        @531000 ns  c[32*qecSpecial154 + rv_qrec + 14] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 41], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 144]
+        @531080 ns  c[32*qecSpecial154 + rv_qrec + 15] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 14], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 46]
+        @531040 ns  c[32*qecSpecial154 + rv_qrec + 16] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 109]
+        @531120 ns  c[32*qecSpecial154 + rv_qrec + 17] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 242]
+        @531000 ns  c[32*qecSpecial154 + rv_qrec + 18] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 243]
+        @531040 ns  c[32*qecSpecial154 + rv_qrec + 20] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 41], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 88], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 100], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 144], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 222], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 243]
+        @531080 ns  c[32*qecSpecial154 + rv_qrec + 21] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 109], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 232]
+        @531080 ns  c[32*qecSpecial154 + rv_qrec + 26] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 144]
+        @531080 ns  c[32*qecSpecial154 + rv_qrec + 27] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 88], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 243]
+        @531080 ns  c[32*qecSpecial154 + rv_qrec + 28] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 222]
+        @541040 ns  c[32*qecSpecial154 + rv_qrec] -> parity  bits=1  ⊕ rv_parity24 < 1 . (c[32*qecSpecial154 + rv_qrec] ∧ 1)  -> source c[qecParam3 + qecSpecial154]
+      4:
+        @0 ns  request_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @0 ns  request_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        @200 ns  release_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        for 0 <= rv_r27 < 16 every 41000 ns:
+          @200 ns  call surgeryRound_PinnacleGB254SeedZ4_graph(254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), 4839*qecSpecial154 + rv_anc, 4528*qecSpecial154 + rv_qsyn + 283*rv_r27, 4839*qecSpecial154 + rv_anc + 28, 4839*qecSpecial154 + rv_anc + 283*rv_r27 + 311, rv_is, rv_ic)
+        for 0 <= rv_read29 < 28 every 200 ns:
+          @656200 ns  measure  basis=Z  ancilla[4839*qecSpecial154 + rv_anc + rv_read29]  -> c[32*qecSpecial154 + rv_qrec + rv_read29 + 1]
+        @661800 ns  release_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @661800 ns  syndrome[4528*qecSpecial154 + rv_qsyn:4528*qecSpecial154 + rv_qsyn + 4527], c[32*qecSpecial154 + rv_qrec + 1:32*qecSpecial154 + rv_qrec + 28] -> decode_syndrome  rounds=16
+        @671800 ns  syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] -> parity  bits=16  ⊕ rv_parity28 < 1 . (syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] ∧ 1)  -> c[32*qecSpecial154 + rv_qrec]
+        @671840 ns  c[32*qecSpecial154 + rv_qrec] -> decode_syndrome  rounds=16
+        @671800 ns  c[32*qecSpecial154 + rv_qrec + 4] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 29], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 61], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 120], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 124], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 247]
+        @671840 ns  c[32*qecSpecial154 + rv_qrec + 6] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 29]
+        @671800 ns  c[32*qecSpecial154 + rv_qrec + 8] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 47], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 130], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 208], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 229]
+        @671840 ns  c[32*qecSpecial154 + rv_qrec + 9] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 208]
+        @671880 ns  c[32*qecSpecial154 + rv_qrec + 13] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 130], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 208], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 229]
+        @671800 ns  c[32*qecSpecial154 + rv_qrec + 16] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 56], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 159]
+        @671880 ns  c[32*qecSpecial154 + rv_qrec + 17] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 29], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 61]
+        @671840 ns  c[32*qecSpecial154 + rv_qrec + 18] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 124]
+        @671920 ns  c[32*qecSpecial154 + rv_qrec + 19] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 130]
+        @671800 ns  c[32*qecSpecial154 + rv_qrec + 20] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 131]
+        @671840 ns  c[32*qecSpecial154 + rv_qrec + 22] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 56], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 103], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 115], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 131], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 159], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 237]
+        @671880 ns  c[32*qecSpecial154 + rv_qrec + 23] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 124], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 247]
+        @671880 ns  c[32*qecSpecial154 + rv_qrec + 26] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 159]
+        @671880 ns  c[32*qecSpecial154 + rv_qrec + 27] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 103], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 131]
+        @671880 ns  c[32*qecSpecial154 + rv_qrec + 28] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 237]
+        @681840 ns  c[32*qecSpecial154 + rv_qrec] -> parity  bits=1  ⊕ rv_parity30 < 1 . (c[32*qecSpecial154 + rv_qrec] ∧ 1)  -> source c[qecParam3 + qecSpecial154]
+      5:
+        @0 ns  request_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @0 ns  request_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        @200 ns  release_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        for 0 <= rv_r33 < 16 every 34800 ns:
+          @200 ns  call surgeryRound_PinnacleGB254SeedZ5_graph(254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), 4839*qecSpecial154 + rv_anc, 4528*qecSpecial154 + rv_qsyn + 283*rv_r33, 4839*qecSpecial154 + rv_anc + 28, 4839*qecSpecial154 + rv_anc + 283*rv_r33 + 311, rv_is, rv_ic)
+        for 0 <= rv_read35 < 28 every 200 ns:
+          @557000 ns  measure  basis=Z  ancilla[4839*qecSpecial154 + rv_anc + rv_read35]  -> c[32*qecSpecial154 + rv_qrec + rv_read35 + 1]
+        @562600 ns  release_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @562600 ns  syndrome[4528*qecSpecial154 + rv_qsyn:4528*qecSpecial154 + rv_qsyn + 4527], c[32*qecSpecial154 + rv_qrec + 1:32*qecSpecial154 + rv_qrec + 28] -> decode_syndrome  rounds=16
+        @572600 ns  syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] -> parity  bits=16  ⊕ rv_parity34 < 1 . (syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] ∧ 1)  -> c[32*qecSpecial154 + rv_qrec]
+        @572640 ns  c[32*qecSpecial154 + rv_qrec] -> decode_syndrome  rounds=16
+        @572600 ns  c[32*qecSpecial154 + rv_qrec + 1] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 34]
+        @572600 ns  c[32*qecSpecial154 + rv_qrec + 2] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 139]
+        @572600 ns  c[32*qecSpecial154 + rv_qrec + 3] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 98], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 147], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 168], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 196]
+        @572600 ns  c[32*qecSpecial154 + rv_qrec + 5] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 57]
+        @572600 ns  c[32*qecSpecial154 + rv_qrec + 6] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 30]
+        @572640 ns  c[32*qecSpecial154 + rv_qrec + 8] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 66], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 139], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 167], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 245]
+        @572640 ns  c[32*qecSpecial154 + rv_qrec + 9] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 196]
+        @572600 ns  c[32*qecSpecial154 + rv_qrec + 10] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 84]
+        @572640 ns  c[32*qecSpecial154 + rv_qrec + 18] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 98]
+        @572640 ns  c[32*qecSpecial154 + rv_qrec + 19] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 30], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 34], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 157]
+        @572680 ns  c[32*qecSpecial154 + rv_qrec + 21] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 245]
+        @572680 ns  c[32*qecSpecial154 + rv_qrec + 22] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 98], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 147]
+        @572600 ns  c[32*qecSpecial154 + rv_qrec + 23] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 93]
+        @572680 ns  c[32*qecSpecial154 + rv_qrec + 25] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 66]
+        @572640 ns  c[32*qecSpecial154 + rv_qrec + 27] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 25], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 57], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 84], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 93]
+        @582640 ns  c[32*qecSpecial154 + rv_qrec] -> parity  bits=1  ⊕ rv_parity36 < 1 . (c[32*qecSpecial154 + rv_qrec] ∧ 1)  -> source c[qecParam3 + qecSpecial154]
+      6:
+        @0 ns  request_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @0 ns  request_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        @200 ns  release_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        for 0 <= rv_r39 < 16 every 34900 ns:
+          @200 ns  call surgeryRound_PinnacleGB254SeedZ6_graph(254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), 4839*qecSpecial154 + rv_anc, 4528*qecSpecial154 + rv_qsyn + 283*rv_r39, 4839*qecSpecial154 + rv_anc + 28, 4839*qecSpecial154 + rv_anc + 283*rv_r39 + 311, rv_is, rv_ic)
+        for 0 <= rv_read41 < 28 every 200 ns:
+          @558600 ns  measure  basis=Z  ancilla[4839*qecSpecial154 + rv_anc + rv_read41]  -> c[32*qecSpecial154 + rv_qrec + rv_read41 + 1]
+        @564200 ns  release_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @564200 ns  syndrome[4528*qecSpecial154 + rv_qsyn:4528*qecSpecial154 + rv_qsyn + 4527], c[32*qecSpecial154 + rv_qrec + 1:32*qecSpecial154 + rv_qrec + 28] -> decode_syndrome  rounds=16
+        @574200 ns  syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] -> parity  bits=16  ⊕ rv_parity40 < 1 . (syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] ∧ 1)  -> c[32*qecSpecial154 + rv_qrec]
+        @574240 ns  c[32*qecSpecial154 + rv_qrec] -> decode_syndrome  rounds=16
+        @574200 ns  c[32*qecSpecial154 + rv_qrec + 1] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 35]
+        @574200 ns  c[32*qecSpecial154 + rv_qrec + 2] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 140]
+        @574200 ns  c[32*qecSpecial154 + rv_qrec + 3] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 99], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 148], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 169], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 197]
+        @574200 ns  c[32*qecSpecial154 + rv_qrec + 5] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 58]
+        @574200 ns  c[32*qecSpecial154 + rv_qrec + 6] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 31]
+        @574240 ns  c[32*qecSpecial154 + rv_qrec + 8] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 67], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 140], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 168], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 246]
+        @574240 ns  c[32*qecSpecial154 + rv_qrec + 9] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 197]
+        @574200 ns  c[32*qecSpecial154 + rv_qrec + 10] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 85]
+        @574240 ns  c[32*qecSpecial154 + rv_qrec + 18] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 99]
+        @574240 ns  c[32*qecSpecial154 + rv_qrec + 19] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 31], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 35], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 158]
+        @574280 ns  c[32*qecSpecial154 + rv_qrec + 21] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 246]
+        @574280 ns  c[32*qecSpecial154 + rv_qrec + 22] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 99], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 148]
+        @574200 ns  c[32*qecSpecial154 + rv_qrec + 23] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 94]
+        @574280 ns  c[32*qecSpecial154 + rv_qrec + 25] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 67]
+        @574240 ns  c[32*qecSpecial154 + rv_qrec + 27] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 26], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 58], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 85], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 94]
+        @584240 ns  c[32*qecSpecial154 + rv_qrec] -> parity  bits=1  ⊕ rv_parity42 < 1 . (c[32*qecSpecial154 + rv_qrec] ∧ 1)  -> source c[qecParam3 + qecSpecial154]
+      7:
+        @0 ns  request_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @0 ns  request_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        @200 ns  release_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        for 0 <= rv_r45 < 16 every 32000 ns:
+          @200 ns  call surgeryRound_PinnacleGB254SeedZ7_graph(254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), 4839*qecSpecial154 + rv_anc, 4528*qecSpecial154 + rv_qsyn + 283*rv_r45, 4839*qecSpecial154 + rv_anc + 28, 4839*qecSpecial154 + rv_anc + 283*rv_r45 + 311, rv_is, rv_ic)
+        for 0 <= rv_read47 < 28 every 200 ns:
+          @512200 ns  measure  basis=Z  ancilla[4839*qecSpecial154 + rv_anc + rv_read47]  -> c[32*qecSpecial154 + rv_qrec + rv_read47 + 1]
+        @517800 ns  release_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @517800 ns  syndrome[4528*qecSpecial154 + rv_qsyn:4528*qecSpecial154 + rv_qsyn + 4527], c[32*qecSpecial154 + rv_qrec + 1:32*qecSpecial154 + rv_qrec + 28] -> decode_syndrome  rounds=16
+        @527800 ns  syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] -> parity  bits=16  ⊕ rv_parity46 < 1 . (syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] ∧ 1)  -> c[32*qecSpecial154 + rv_qrec]
+        @527840 ns  c[32*qecSpecial154 + rv_qrec] -> decode_syndrome  rounds=16
+        @527800 ns  c[32*qecSpecial154 + rv_qrec + 1] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 118]
+        @527800 ns  c[32*qecSpecial154 + rv_qrec + 2] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 70], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 146]
+        @527840 ns  c[32*qecSpecial154 + rv_qrec + 3] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 118], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 124], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 173]
+        @527800 ns  c[32*qecSpecial154 + rv_qrec + 8] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 204]
+        @527840 ns  c[32*qecSpecial154 + rv_qrec + 9] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 51], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 70], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 78], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 146], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 154], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 204], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 225], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 253]
+        @527800 ns  c[32*qecSpecial154 + rv_qrec + 10] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 59]
+        @527800 ns  c[32*qecSpecial154 + rv_qrec + 11] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 60]
+        @527880 ns  c[32*qecSpecial154 + rv_qrec + 14] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 78], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 154]
+        @527880 ns  c[32*qecSpecial154 + rv_qrec + 18] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 70]
+        @527880 ns  c[32*qecSpecial154 + rv_qrec + 19] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 253]
+        @527920 ns  c[32*qecSpecial154 + rv_qrec + 20] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 154]
+        @527840 ns  c[32*qecSpecial154 + rv_qrec + 22] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 59:254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 60], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 92], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 214]
+        @527880 ns  c[32*qecSpecial154 + rv_qrec + 23] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 118], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 173]
+        @527920 ns  c[32*qecSpecial154 + rv_qrec + 25] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 204], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 225], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 253]
+        @527880 ns  c[32*qecSpecial154 + rv_qrec + 27] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 59], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 214]
+        @537840 ns  c[32*qecSpecial154 + rv_qrec] -> parity  bits=1  ⊕ rv_parity48 < 1 . (c[32*qecSpecial154 + rv_qrec] ∧ 1)  -> source c[qecParam3 + qecSpecial154]
+      8:
+        @0 ns  request_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @0 ns  request_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        @200 ns  release_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        for 0 <= rv_r51 < 16 every 32100 ns:
+          @200 ns  call surgeryRound_PinnacleGB254SeedZ8_graph(254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), 4839*qecSpecial154 + rv_anc, 4528*qecSpecial154 + rv_qsyn + 283*rv_r51, 4839*qecSpecial154 + rv_anc + 28, 4839*qecSpecial154 + rv_anc + 283*rv_r51 + 311, rv_is, rv_ic)
+        for 0 <= rv_read53 < 28 every 200 ns:
+          @513800 ns  measure  basis=Z  ancilla[4839*qecSpecial154 + rv_anc + rv_read53]  -> c[32*qecSpecial154 + rv_qrec + rv_read53 + 1]
+        @519400 ns  release_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @519400 ns  syndrome[4528*qecSpecial154 + rv_qsyn:4528*qecSpecial154 + rv_qsyn + 4527], c[32*qecSpecial154 + rv_qrec + 1:32*qecSpecial154 + rv_qrec + 28] -> decode_syndrome  rounds=16
+        @529400 ns  syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] -> parity  bits=16  ⊕ rv_parity52 < 1 . (syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] ∧ 1)  -> c[32*qecSpecial154 + rv_qrec]
+        @529440 ns  c[32*qecSpecial154 + rv_qrec] -> decode_syndrome  rounds=16
+        @529400 ns  c[32*qecSpecial154 + rv_qrec + 1] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 100]
+        @529400 ns  c[32*qecSpecial154 + rv_qrec + 2] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 52], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 128]
+        @529440 ns  c[32*qecSpecial154 + rv_qrec + 3] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 100], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 106], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 155]
+        @529400 ns  c[32*qecSpecial154 + rv_qrec + 8] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 186]
+        @529440 ns  c[32*qecSpecial154 + rv_qrec + 9] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 33], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 52], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 60], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 128], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 136], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 186], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 207], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 235]
+        @529400 ns  c[32*qecSpecial154 + rv_qrec + 10] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 41]
+        @529400 ns  c[32*qecSpecial154 + rv_qrec + 11] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 42]
+        @529480 ns  c[32*qecSpecial154 + rv_qrec + 14] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 60], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 136]
+        @529480 ns  c[32*qecSpecial154 + rv_qrec + 18] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 52]
+        @529480 ns  c[32*qecSpecial154 + rv_qrec + 19] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 235]
+        @529520 ns  c[32*qecSpecial154 + rv_qrec + 20] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 136]
+        @529440 ns  c[32*qecSpecial154 + rv_qrec + 22] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 41:254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 42], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 74], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 196]
+        @529480 ns  c[32*qecSpecial154 + rv_qrec + 23] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 100], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 155]
+        @529520 ns  c[32*qecSpecial154 + rv_qrec + 25] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 186], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 207], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 235]
+        @529480 ns  c[32*qecSpecial154 + rv_qrec + 27] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 41], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 196]
+        @539440 ns  c[32*qecSpecial154 + rv_qrec] -> parity  bits=1  ⊕ rv_parity54 < 1 . (c[32*qecSpecial154 + rv_qrec] ∧ 1)  -> source c[qecParam3 + qecSpecial154]
+      9:
+        @0 ns  request_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @0 ns  request_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        @200 ns  release_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        for 0 <= rv_r57 < 16 every 35800 ns:
+          @200 ns  call surgeryRound_PinnacleGB254SeedZ9_graph(254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), 4839*qecSpecial154 + rv_anc, 4528*qecSpecial154 + rv_qsyn + 283*rv_r57, 4839*qecSpecial154 + rv_anc + 28, 4839*qecSpecial154 + rv_anc + 283*rv_r57 + 311, rv_is, rv_ic)
+        for 0 <= rv_read59 < 28 every 200 ns:
+          @573000 ns  measure  basis=Z  ancilla[4839*qecSpecial154 + rv_anc + rv_read59]  -> c[32*qecSpecial154 + rv_qrec + rv_read59 + 1]
+        @578600 ns  release_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @578600 ns  syndrome[4528*qecSpecial154 + rv_qsyn:4528*qecSpecial154 + rv_qsyn + 4527], c[32*qecSpecial154 + rv_qrec + 1:32*qecSpecial154 + rv_qrec + 28] -> decode_syndrome  rounds=16
+        @588600 ns  syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] -> parity  bits=16  ⊕ rv_parity58 < 1 . (syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] ∧ 1)  -> c[32*qecSpecial154 + rv_qrec]
+        @588640 ns  c[32*qecSpecial154 + rv_qrec] -> decode_syndrome  rounds=16
+        @588600 ns  c[32*qecSpecial154 + rv_qrec + 2] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 67], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 78], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 86], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 126], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 134], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 154], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 162], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 181], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 212], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 233]
+        @588640 ns  c[32*qecSpecial154 + rv_qrec + 4] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 67], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 126], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 154]
+        @588600 ns  c[32*qecSpecial154 + rv_qrec + 6] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 32], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 59]
+        @588640 ns  c[32*qecSpecial154 + rv_qrec + 10] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 86], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 162]
+        @588640 ns  c[32*qecSpecial154 + rv_qrec + 11] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 212]
+        @588640 ns  c[32*qecSpecial154 + rv_qrec + 12] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 59]
+        @588600 ns  c[32*qecSpecial154 + rv_qrec + 14] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 68]
+        @588640 ns  c[32*qecSpecial154 + rv_qrec + 15] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 78]
+        @588680 ns  c[32*qecSpecial154 + rv_qrec + 18] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 67]
+        @588640 ns  c[32*qecSpecial154 + rv_qrec + 20] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 68], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 100], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 222]
+        @588640 ns  c[32*qecSpecial154 + rv_qrec + 22] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 134]
+        @588680 ns  c[32*qecSpecial154 + rv_qrec + 23] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 162]
+        @588680 ns  c[32*qecSpecial154 + rv_qrec + 24] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 154]
+        @588680 ns  c[32*qecSpecial154 + rv_qrec + 27] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 222]
+        @588680 ns  c[32*qecSpecial154 + rv_qrec + 28] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 78], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 134], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 212], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 233]
+        @598640 ns  c[32*qecSpecial154 + rv_qrec] -> parity  bits=1  ⊕ rv_parity60 < 1 . (c[32*qecSpecial154 + rv_qrec] ∧ 1)  -> source c[qecParam3 + qecSpecial154]
+      10:
+        @0 ns  request_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @0 ns  request_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        @200 ns  release_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        for 0 <= rv_r63 < 16 every 36300 ns:
+          @200 ns  call surgeryRound_PinnacleGB254SeedZ10_graph(254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), 4839*qecSpecial154 + rv_anc, 4528*qecSpecial154 + rv_qsyn + 283*rv_r63, 4839*qecSpecial154 + rv_anc + 28, 4839*qecSpecial154 + rv_anc + 283*rv_r63 + 311, rv_is, rv_ic)
+        for 0 <= rv_read65 < 28 every 200 ns:
+          @581000 ns  measure  basis=Z  ancilla[4839*qecSpecial154 + rv_anc + rv_read65]  -> c[32*qecSpecial154 + rv_qrec + rv_read65 + 1]
+        @586600 ns  release_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @586600 ns  syndrome[4528*qecSpecial154 + rv_qsyn:4528*qecSpecial154 + rv_qsyn + 4527], c[32*qecSpecial154 + rv_qrec + 1:32*qecSpecial154 + rv_qrec + 28] -> decode_syndrome  rounds=16
+        @596600 ns  syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] -> parity  bits=16  ⊕ rv_parity64 < 1 . (syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] ∧ 1)  -> c[32*qecSpecial154 + rv_qrec]
+        @596640 ns  c[32*qecSpecial154 + rv_qrec] -> decode_syndrome  rounds=16
+        @596600 ns  c[32*qecSpecial154 + rv_qrec + 1] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 6], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 16], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 38], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 70], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 97], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 150], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 160], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 171]
+        @596640 ns  c[32*qecSpecial154 + rv_qrec + 3] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 171]
+        @596600 ns  c[32*qecSpecial154 + rv_qrec + 6] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 64], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 124], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 219], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 246]
+        @596640 ns  c[32*qecSpecial154 + rv_qrec + 7] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 6], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 150]
+        @596640 ns  c[32*qecSpecial154 + rv_qrec + 8] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 70]
+        @596600 ns  c[32*qecSpecial154 + rv_qrec + 11] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 24]
+        @596640 ns  c[32*qecSpecial154 + rv_qrec + 12] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 124], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 219]
+        @596640 ns  c[32*qecSpecial154 + rv_qrec + 13] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 97]
+        @596600 ns  c[32*qecSpecial154 + rv_qrec + 15] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 199]
+        @596640 ns  c[32*qecSpecial154 + rv_qrec + 16] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 246]
+        @596680 ns  c[32*qecSpecial154 + rv_qrec + 17] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 124]
+        @596640 ns  c[32*qecSpecial154 + rv_qrec + 19] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 24], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 199], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 227]
+        @596680 ns  c[32*qecSpecial154 + rv_qrec + 20] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 150]
+        @596680 ns  c[32*qecSpecial154 + rv_qrec + 21] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 16], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 171]
+        @596680 ns  c[32*qecSpecial154 + rv_qrec + 27] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 38], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 70], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 97]
+        @606640 ns  c[32*qecSpecial154 + rv_qrec] -> parity  bits=1  ⊕ rv_parity66 < 1 . (c[32*qecSpecial154 + rv_qrec] ∧ 1)  -> source c[qecParam3 + qecSpecial154]
+      11:
+        @0 ns  request_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @0 ns  request_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        @200 ns  release_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        for 0 <= rv_r69 < 16 every 42500 ns:
+          @200 ns  call surgeryRound_PinnacleGB254SeedZ11_graph(254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), 4839*qecSpecial154 + rv_anc, 4528*qecSpecial154 + rv_qsyn + 283*rv_r69, 4839*qecSpecial154 + rv_anc + 28, 4839*qecSpecial154 + rv_anc + 283*rv_r69 + 311, rv_is, rv_ic)
+        for 0 <= rv_read71 < 28 every 200 ns:
+          @680200 ns  measure  basis=Z  ancilla[4839*qecSpecial154 + rv_anc + rv_read71]  -> c[32*qecSpecial154 + rv_qrec + rv_read71 + 1]
+        @685800 ns  release_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @685800 ns  syndrome[4528*qecSpecial154 + rv_qsyn:4528*qecSpecial154 + rv_qsyn + 4527], c[32*qecSpecial154 + rv_qrec + 1:32*qecSpecial154 + rv_qrec + 28] -> decode_syndrome  rounds=16
+        @695800 ns  syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] -> parity  bits=16  ⊕ rv_parity70 < 1 . (syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] ∧ 1)  -> c[32*qecSpecial154 + rv_qrec]
+        @695840 ns  c[32*qecSpecial154 + rv_qrec] -> decode_syndrome  rounds=16
+        @695800 ns  c[32*qecSpecial154 + rv_qrec + 1] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 134]
+        @695800 ns  c[32*qecSpecial154 + rv_qrec + 2] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 165]
+        @695800 ns  c[32*qecSpecial154 + rv_qrec + 3] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 53], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 85], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 112], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 175]
+        @695840 ns  c[32*qecSpecial154 + rv_qrec + 8] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 20:254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 21], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 39], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 134], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 242]
+        @695800 ns  c[32*qecSpecial154 + rv_qrec + 12] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 31]
+        @695800 ns  c[32*qecSpecial154 + rv_qrec + 13] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 214]
+        @695880 ns  c[32*qecSpecial154 + rv_qrec + 14] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 20], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 242]
+        @695800 ns  c[32*qecSpecial154 + rv_qrec + 15] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 79]
+        @695840 ns  c[32*qecSpecial154 + rv_qrec + 16] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 53], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 175]
+        @695840 ns  c[32*qecSpecial154 + rv_qrec + 20] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 31], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 79], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 234]
+        @695840 ns  c[32*qecSpecial154 + rv_qrec + 21] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 85]
+        @695920 ns  c[32*qecSpecial154 + rv_qrec + 22] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 20]
+        @695840 ns  c[32*qecSpecial154 + rv_qrec + 25] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 165], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 186], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 214]
+        @695880 ns  c[32*qecSpecial154 + rv_qrec + 26] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 21]
+        @695880 ns  c[32*qecSpecial154 + rv_qrec + 27] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 175]
+        @705840 ns  c[32*qecSpecial154 + rv_qrec] -> parity  bits=1  ⊕ rv_parity72 < 1 . (c[32*qecSpecial154 + rv_qrec] ∧ 1)  -> source c[qecParam3 + qecSpecial154]
+      12:
+        @0 ns  request_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @0 ns  request_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        @200 ns  release_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        for 0 <= rv_r75 < 16 every 32000 ns:
+          @200 ns  call surgeryRound_PinnacleGB254SeedZ12_graph(254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), 4839*qecSpecial154 + rv_anc, 4528*qecSpecial154 + rv_qsyn + 283*rv_r75, 4839*qecSpecial154 + rv_anc + 28, 4839*qecSpecial154 + rv_anc + 283*rv_r75 + 311, rv_is, rv_ic)
+        for 0 <= rv_read77 < 28 every 200 ns:
+          @512200 ns  measure  basis=Z  ancilla[4839*qecSpecial154 + rv_anc + rv_read77]  -> c[32*qecSpecial154 + rv_qrec + rv_read77 + 1]
+        @517800 ns  release_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @517800 ns  syndrome[4528*qecSpecial154 + rv_qsyn:4528*qecSpecial154 + rv_qsyn + 4527], c[32*qecSpecial154 + rv_qrec + 1:32*qecSpecial154 + rv_qrec + 28] -> decode_syndrome  rounds=16
+        @527800 ns  syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] -> parity  bits=16  ⊕ rv_parity76 < 1 . (syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] ∧ 1)  -> c[32*qecSpecial154 + rv_qrec]
+        @527840 ns  c[32*qecSpecial154 + rv_qrec] -> decode_syndrome  rounds=16
+        @527800 ns  c[32*qecSpecial154 + rv_qrec + 1] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 116]
+        @527800 ns  c[32*qecSpecial154 + rv_qrec + 2] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 68], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 144]
+        @527840 ns  c[32*qecSpecial154 + rv_qrec + 3] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 116], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 122], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 171]
+        @527800 ns  c[32*qecSpecial154 + rv_qrec + 8] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 202]
+        @527840 ns  c[32*qecSpecial154 + rv_qrec + 9] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 49], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 68], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 76], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 144], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 152], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 202], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 223], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 251]
+        @527800 ns  c[32*qecSpecial154 + rv_qrec + 10] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 57]
+        @527800 ns  c[32*qecSpecial154 + rv_qrec + 11] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 58]
+        @527880 ns  c[32*qecSpecial154 + rv_qrec + 14] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 76], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 152]
+        @527880 ns  c[32*qecSpecial154 + rv_qrec + 18] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 68]
+        @527880 ns  c[32*qecSpecial154 + rv_qrec + 19] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 251]
+        @527920 ns  c[32*qecSpecial154 + rv_qrec + 20] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 152]
+        @527840 ns  c[32*qecSpecial154 + rv_qrec + 22] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 57:254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 58], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 90], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 212]
+        @527880 ns  c[32*qecSpecial154 + rv_qrec + 23] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 116], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 171]
+        @527920 ns  c[32*qecSpecial154 + rv_qrec + 25] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 202], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 223], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 251]
+        @527880 ns  c[32*qecSpecial154 + rv_qrec + 27] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 57], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 212]
+        @537840 ns  c[32*qecSpecial154 + rv_qrec] -> parity  bits=1  ⊕ rv_parity78 < 1 . (c[32*qecSpecial154 + rv_qrec] ∧ 1)  -> source c[qecParam3 + qecSpecial154]
+      13:
+        @0 ns  request_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @0 ns  request_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        @200 ns  release_ancilla  count=283  ancilla[4839*qecSpecial154 + rv_anc + 28:4839*qecSpecial154 + rv_anc + 310]
+        for 0 <= rv_r81 < 16 every 32100 ns:
+          @200 ns  call surgeryRound_PinnacleGB254SeedZ13_graph(254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), 4839*qecSpecial154 + rv_anc, 4528*qecSpecial154 + rv_qsyn + 283*rv_r81, 4839*qecSpecial154 + rv_anc + 28, 4839*qecSpecial154 + rv_anc + 283*rv_r81 + 311, rv_is, rv_ic)
+        for 0 <= rv_read83 < 28 every 200 ns:
+          @513800 ns  measure  basis=Z  ancilla[4839*qecSpecial154 + rv_anc + rv_read83]  -> c[32*qecSpecial154 + rv_qrec + rv_read83 + 1]
+        @519400 ns  release_ancilla  count=28  ancilla[4839*qecSpecial154 + rv_anc:4839*qecSpecial154 + rv_anc + 27]
+        @519400 ns  syndrome[4528*qecSpecial154 + rv_qsyn:4528*qecSpecial154 + rv_qsyn + 4527], c[32*qecSpecial154 + rv_qrec + 1:32*qecSpecial154 + rv_qrec + 28] -> decode_syndrome  rounds=16
+        @529400 ns  syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] -> parity  bits=16  ⊕ rv_parity82 < 1 . (syndrome[4528*qecSpecial154 + rv_qsyn + 4499:4528*qecSpecial154 + rv_qsyn + 4514] ∧ 1)  -> c[32*qecSpecial154 + rv_qrec]
+        @529440 ns  c[32*qecSpecial154 + rv_qrec] -> decode_syndrome  rounds=16
+        @529400 ns  c[32*qecSpecial154 + rv_qrec + 1] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 117]
+        @529400 ns  c[32*qecSpecial154 + rv_qrec + 2] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 69], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 145]
+        @529440 ns  c[32*qecSpecial154 + rv_qrec + 3] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 117], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 123], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 172]
+        @529400 ns  c[32*qecSpecial154 + rv_qrec + 8] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 203]
+        @529440 ns  c[32*qecSpecial154 + rv_qrec + 9] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 50], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 69], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 77], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 145], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 153], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 203], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 224], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 252]
+        @529400 ns  c[32*qecSpecial154 + rv_qrec + 10] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 58]
+        @529400 ns  c[32*qecSpecial154 + rv_qrec + 11] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 59]
+        @529480 ns  c[32*qecSpecial154 + rv_qrec + 14] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 77], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 153]
+        @529480 ns  c[32*qecSpecial154 + rv_qrec + 18] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 69]
+        @529480 ns  c[32*qecSpecial154 + rv_qrec + 19] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 252]
+        @529520 ns  c[32*qecSpecial154 + rv_qrec + 20] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 153]
+        @529440 ns  c[32*qecSpecial154 + rv_qrec + 22] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 58:254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 59], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 91], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 213]
+        @529480 ns  c[32*qecSpecial154 + rv_qrec + 23] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 117], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 172]
+        @529520 ns  c[32*qecSpecial154 + rv_qrec + 25] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 203], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 224], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 252]
+        @529480 ns  c[32*qecSpecial154 + rv_qrec + 27] -> pauli_frame_update  Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 58], Z data[254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14) + 213]
+        @539440 ns  c[32*qecSpecial154 + rv_qrec] -> parity  bits=1  ⊕ rv_parity84 < 1 . (c[32*qecSpecial154 + rv_qrec] ∧ 1)  -> source c[qecParam3 + qecSpecial154]
+    @705880 ns  call logicalFrameX_srcc__PinnacleGB254((pnD + qecSpecial154 + rv_database - m)%14, 254*((m + 13)/14) + 254*((pnD + qecSpecial154 + rv_database - m)/14), qecParam3 + qecSpecial154)
+

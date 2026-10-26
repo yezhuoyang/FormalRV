@@ -95,10 +95,10 @@ compiled QEC, with 254 declared checks per block.
 | `route_latency_ns` | 1,000 ns | **chosen** | one code cycle: the paper assumes its memory-shift SWAP layers fit within a cycle (IV.1.3) |
 | `decoder_latency_ns` | 10,000 ns | **chosen** | the paper's 10-cycle reaction time (III.4); reaction also covers the measurement, so it bounds, but does not define, the decoder's share |
 | `pauli_frame_update_ns` | 40 ns | **chosen** | the GE2021 audit's value, as in the Beverland point |
-| `decoders` | 158 | **chosen** | one streaming decoder per GB254 block (147 + 11) |
+| `decoders` | 166 | **chosen, raised for the System row** | first chosen as one streaming decoder per GB254 block (147 + 11 = 158). The background maintenance of those 158 blocks holds all of them, and the computation's decodes hold 8 more at once (the entry contract's peak), so the System row is computed with 158 + 8 = 166 (gap 5) |
 | `max_parallel_gates` | 40,132 | **chosen** | every check qubit in one gate of the densest layer (158 × 254) |
-| `ancilla_bandwidth` | 200,660 qubits/µs | **chosen** | every check qubit reset within one 200 ns reset |
-| `classical_data_bandwidth` | 200,660 bits/µs | **chosen** | every outcome sent within its 200 ns readout |
+| `ancilla_bandwidth` | 207,295 qubits/µs | **chosen, raised for the System row** | first chosen as every check qubit reset within one 200 ns reset (200,660 qubits/µs). The background maintenance takes all of that (158 blocks × 1,270 qubits/µs), and the computation takes 6,635 more at once, so the System row is computed with 207,295 (gap 5) |
+| `classical_data_bandwidth` | 23,984,930 bits/µs | **chosen, raised for the System row** | first chosen as every outcome sent within its 200 ns readout (200,660 bits/µs). The compiled System schedule holds 23,968,340 bits/µs in the tail phase-up `pnTailPhase` and so in the entry contract `qecEntryContract0` (gap 4), and the background maintenance adds 16,590 (158 blocks × 105 bits/µs), so the System row is computed with 23,984,930 |
 | `qubit_routing_bandwidth` | 84,136 qubits/µs | **chosen** | every block's qubits (147 × 508 + 11 × 860) reconnected within one 1 µs route |
 | `decoder_window_rounds` | 10 | **chosen** | the value the user chose for the GE2021 and Gidney2025 machines, kept by the Beverland point; it equals the paper's 10-cycle reaction window |
 
@@ -139,3 +139,22 @@ the paper's 2% rejection is stochastic.
 3. **Footprint.** `qubits` is the paper's architecture at this tuple. The
    compiled QEC's logical-ancilla blocks lie outside that footprint; whether
    the schedule fits is for the System stage to decide.
+4. **Classical bandwidth of the tail parities.** The tail phase-up decides
+   each of its 293 × 128 table phases from a parity of P·D = 29,960 × 32 =
+   958,720 accumulator records, read in one 40 ns Pauli-frame step. That read
+   alone is 958,720 bits / 0.04 µs = 23,968,000 bits/µs, about 24 Tbit/s.
+   With the background maintenance's 16,590 bits/µs, the System row is computed
+   on a machine with 23,984,930 bits/µs, 119.5 times the readout-rate rule above. The paper does not model this classical
+   step. A parity accumulated record by record as the prime loop measures
+   them would need one bit per record measured. The compiler does not
+   implement that: such a parity reads every program record at once
+   ([Runtime README](../../Runtime/README.md), `wide-parities`).
+5. **Services held by the maintenance alone.** The decoder and reset rules
+   above give each GB254 block its own share: one decoder and its check
+   qubits' resets. The background maintenance of the 158 blocks then holds
+   all 158 decoders and all 200,660 qubits/µs of reset bandwidth, leaving
+   nothing for the computation's own decodes (8 at once) and resets (6,635
+   qubits/µs at once). The compiler's root pre-check and the strict VM both
+   refused the first machine (decoders 166 against 158). The System row is
+   computed with the sums, 166 decoders and 207,295 qubits/µs. The paper
+   does not describe how decoding is shared between memory and processing.

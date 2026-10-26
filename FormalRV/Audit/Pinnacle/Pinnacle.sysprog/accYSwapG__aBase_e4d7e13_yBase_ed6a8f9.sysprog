@@ -1,0 +1,5 @@
+gadget accYSwapG__aBase_e4d7e13_yBase_ed6a8f9[data: 254*((m + 13)/14) + 254*((pnTop - m + 13)/14), ancilla: 147741*bits + rv_anc, c: 393*bits + rv_ic + rv_qrec + 192*(bits - 1) + 189, syndrome: 84064*bits + rv_is + rv_qsyn + 84064*(bits - 1) + 4064*(1 - (1 - ((pnB + rv_database + (bits - 1) - m)/14 - (pnR + rv_database - m)/14 + ((pnR + rv_database + (bits - 1) - m)/14 - (pnB + rv_database - m)/14)))) + 50160](bits, aBase, yBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 14041860*bits ns:
+  @0 ns  call cxCascade__cBase_e4d7e13_tBase_ed6a8f9(bits, pnR, pnB, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @4680620*bits ns  call cxCascade__cBase_ed6a8f9_tBase_e4d7e13(bits, pnB, pnR, rv_database, 40838*bits, 3*bits, 42032*bits + rv_qsyn, 192*bits + rv_qrec, 49247*bits + rv_anc, rv_is, 3*bits + rv_ic)
+  @9361240*bits ns  call cxCascade__cBase_e4d7e13_tBase_ed6a8f9(bits, pnR, pnB, rv_database, 81676*bits, 6*bits, 84064*bits + rv_qsyn, 384*bits + rv_qrec, 98494*bits + rv_anc, rv_is, 6*bits + rv_ic)
+

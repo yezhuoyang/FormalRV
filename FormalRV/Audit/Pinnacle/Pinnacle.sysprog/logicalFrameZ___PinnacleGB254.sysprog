@@ -1,0 +1,31 @@
+gadget logicalFrameZ___PinnacleGB254[data: dbase + 254, ancilla: 0, c: 0, syndrome: 0](sel, dbase) spans 40 ns:
+  case sel:
+    0:
+      @0 ns  pauli_frame_update  Z data[dbase + 15], Z data[dbase + 27], Z data[dbase + 32], Z data[dbase + 36], Z data[dbase + 59], Z data[dbase + 68], Z data[dbase + 86], Z data[dbase + 95], Z data[dbase + 100], Z data[dbase + 141], Z data[dbase + 149], Z data[dbase + 159], Z data[dbase + 169:dbase + 170], Z data[dbase + 198], Z data[dbase + 247]
+    1:
+      @0 ns  pauli_frame_update  Z data[dbase + 9], Z data[dbase + 14], Z data[dbase + 18], Z data[dbase + 41], Z data[dbase + 50], Z data[dbase + 68], Z data[dbase + 77], Z data[dbase + 82], Z data[dbase + 124], Z data[dbase + 131], Z data[dbase + 141], Z data[dbase + 151:dbase + 152], Z data[dbase + 180], Z data[dbase + 229], Z data[dbase + 250]
+    2:
+      @0 ns  pauli_frame_update  Z data[dbase + 23], Z data[dbase + 35], Z data[dbase + 40], Z data[dbase + 44], Z data[dbase + 67], Z data[dbase + 76], Z data[dbase + 94], Z data[dbase + 103], Z data[dbase + 108], Z data[dbase + 128], Z data[dbase + 149], Z data[dbase + 157], Z data[dbase + 167], Z data[dbase + 177:dbase + 178], Z data[dbase + 206]
+    3:
+      @0 ns  pauli_frame_update  Z data[dbase + 5], Z data[dbase + 14], Z data[dbase + 32], Z data[dbase + 41], Z data[dbase + 46], Z data[dbase + 88], Z data[dbase + 100], Z data[dbase + 105], Z data[dbase + 109], Z data[dbase + 144], Z data[dbase + 193], Z data[dbase + 214], Z data[dbase + 222], Z data[dbase + 232], Z data[dbase + 242:dbase + 243]
+    4:
+      @0 ns  pauli_frame_update  Z data[dbase + 20], Z data[dbase + 29], Z data[dbase + 47], Z data[dbase + 56], Z data[dbase + 61], Z data[dbase + 103], Z data[dbase + 115], Z data[dbase + 120], Z data[dbase + 124], Z data[dbase + 130:dbase + 131], Z data[dbase + 159], Z data[dbase + 208], Z data[dbase + 229], Z data[dbase + 237], Z data[dbase + 247]
+    5:
+      @0 ns  pauli_frame_update  Z data[dbase + 13], Z data[dbase + 25], Z data[dbase + 30], Z data[dbase + 34], Z data[dbase + 57], Z data[dbase + 66], Z data[dbase + 84], Z data[dbase + 93], Z data[dbase + 98], Z data[dbase + 139], Z data[dbase + 147], Z data[dbase + 157], Z data[dbase + 167:dbase + 168], Z data[dbase + 196], Z data[dbase + 245]
+    6:
+      @0 ns  pauli_frame_update  Z data[dbase + 14], Z data[dbase + 26], Z data[dbase + 31], Z data[dbase + 35], Z data[dbase + 58], Z data[dbase + 67], Z data[dbase + 85], Z data[dbase + 94], Z data[dbase + 99], Z data[dbase + 140], Z data[dbase + 148], Z data[dbase + 158], Z data[dbase + 168:dbase + 169], Z data[dbase + 197], Z data[dbase + 246]
+    7:
+      @0 ns  pauli_frame_update  Z data[dbase + 24], Z data[dbase + 51], Z data[dbase + 59:dbase + 60], Z data[dbase + 70], Z data[dbase + 78], Z data[dbase + 92], Z data[dbase + 118], Z data[dbase + 124], Z data[dbase + 146], Z data[dbase + 154], Z data[dbase + 173], Z data[dbase + 204], Z data[dbase + 214], Z data[dbase + 225], Z data[dbase + 253]
+    8:
+      @0 ns  pauli_frame_update  Z data[dbase + 6], Z data[dbase + 33], Z data[dbase + 41:dbase + 42], Z data[dbase + 52], Z data[dbase + 60], Z data[dbase + 74], Z data[dbase + 100], Z data[dbase + 106], Z data[dbase + 128], Z data[dbase + 136], Z data[dbase + 155], Z data[dbase + 186], Z data[dbase + 196], Z data[dbase + 207], Z data[dbase + 235]
+    9:
+      @0 ns  pauli_frame_update  Z data[dbase + 5], Z data[dbase + 32], Z data[dbase + 59], Z data[dbase + 67:dbase + 68], Z data[dbase + 78], Z data[dbase + 86], Z data[dbase + 100], Z data[dbase + 126], Z data[dbase + 134], Z data[dbase + 154], Z data[dbase + 162], Z data[dbase + 181], Z data[dbase + 212], Z data[dbase + 222], Z data[dbase + 233]
+    10:
+      @0 ns  pauli_frame_update  Z data[dbase + 5:dbase + 6], Z data[dbase + 16], Z data[dbase + 24], Z data[dbase + 38], Z data[dbase + 64], Z data[dbase + 70], Z data[dbase + 97], Z data[dbase + 124], Z data[dbase + 150], Z data[dbase + 160], Z data[dbase + 171], Z data[dbase + 199], Z data[dbase + 219], Z data[dbase + 227], Z data[dbase + 246]
+    11:
+      @0 ns  pauli_frame_update  Z data[dbase + 12], Z data[dbase + 20:dbase + 21], Z data[dbase + 31], Z data[dbase + 39], Z data[dbase + 53], Z data[dbase + 79], Z data[dbase + 85], Z data[dbase + 112], Z data[dbase + 134], Z data[dbase + 165], Z data[dbase + 175], Z data[dbase + 186], Z data[dbase + 214], Z data[dbase + 234], Z data[dbase + 242]
+    12:
+      @0 ns  pauli_frame_update  Z data[dbase + 22], Z data[dbase + 49], Z data[dbase + 57:dbase + 58], Z data[dbase + 68], Z data[dbase + 76], Z data[dbase + 90], Z data[dbase + 116], Z data[dbase + 122], Z data[dbase + 144], Z data[dbase + 152], Z data[dbase + 171], Z data[dbase + 202], Z data[dbase + 212], Z data[dbase + 223], Z data[dbase + 251]
+    13:
+      @0 ns  pauli_frame_update  Z data[dbase + 23], Z data[dbase + 50], Z data[dbase + 58:dbase + 59], Z data[dbase + 69], Z data[dbase + 77], Z data[dbase + 91], Z data[dbase + 117], Z data[dbase + 123], Z data[dbase + 145], Z data[dbase + 153], Z data[dbase + 172], Z data[dbase + 203], Z data[dbase + 213], Z data[dbase + 224], Z data[dbase + 252]
+

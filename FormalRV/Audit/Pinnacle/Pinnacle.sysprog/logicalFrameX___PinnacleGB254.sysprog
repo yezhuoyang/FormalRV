@@ -1,0 +1,31 @@
+gadget logicalFrameX___PinnacleGB254[data: dbase + 254, ancilla: 0, c: 0, syndrome: 0](sel, dbase) spans 40 ns:
+  case sel:
+    0:
+      @0 ns  pauli_frame_update  X data[dbase + 28], X data[dbase + 47], X data[dbase + 55], X data[dbase + 75], X data[dbase + 103], X data[dbase + 114], X data[dbase + 124], X data[dbase + 131], X data[dbase + 141:dbase + 142], X data[dbase + 150], X data[dbase + 177], X data[dbase + 204], X data[dbase + 210], X data[dbase + 236], X data[dbase + 250]
+    1:
+      @0 ns  pauli_frame_update  X data[dbase + 29], X data[dbase + 48], X data[dbase + 56], X data[dbase + 76], X data[dbase + 104], X data[dbase + 115], X data[dbase + 125], X data[dbase + 132], X data[dbase + 142:dbase + 143], X data[dbase + 151], X data[dbase + 178], X data[dbase + 205], X data[dbase + 211], X data[dbase + 237], X data[dbase + 251]
+    2:
+      @0 ns  pauli_frame_update  X data[dbase + 30], X data[dbase + 49], X data[dbase + 57], X data[dbase + 77], X data[dbase + 105], X data[dbase + 116], X data[dbase + 126], X data[dbase + 133], X data[dbase + 143:dbase + 144], X data[dbase + 152], X data[dbase + 179], X data[dbase + 206], X data[dbase + 212], X data[dbase + 238], X data[dbase + 252]
+    3:
+      @0 ns  pauli_frame_update  X data[dbase], X data[dbase + 31], X data[dbase + 50], X data[dbase + 58], X data[dbase + 78], X data[dbase + 106], X data[dbase + 117], X data[dbase + 134], X data[dbase + 144:dbase + 145], X data[dbase + 153], X data[dbase + 180], X data[dbase + 207], X data[dbase + 213], X data[dbase + 239], X data[dbase + 253]
+    4:
+      @0 ns  pauli_frame_update  X data[dbase + 1], X data[dbase + 32], X data[dbase + 51], X data[dbase + 59], X data[dbase + 79], X data[dbase + 107], X data[dbase + 118], X data[dbase + 127], X data[dbase + 135], X data[dbase + 145:dbase + 146], X data[dbase + 154], X data[dbase + 181], X data[dbase + 208], X data[dbase + 214], X data[dbase + 240]
+    5:
+      @0 ns  pauli_frame_update  X data[dbase + 2], X data[dbase + 33], X data[dbase + 52], X data[dbase + 60], X data[dbase + 80], X data[dbase + 108], X data[dbase + 119], X data[dbase + 128], X data[dbase + 136], X data[dbase + 146:dbase + 147], X data[dbase + 155], X data[dbase + 182], X data[dbase + 209], X data[dbase + 215], X data[dbase + 241]
+    6:
+      @0 ns  pauli_frame_update  X data[dbase + 3], X data[dbase + 34], X data[dbase + 53], X data[dbase + 61], X data[dbase + 81], X data[dbase + 109], X data[dbase + 120], X data[dbase + 129], X data[dbase + 137], X data[dbase + 147:dbase + 148], X data[dbase + 156], X data[dbase + 183], X data[dbase + 210], X data[dbase + 216], X data[dbase + 242]
+    7:
+      @0 ns  pauli_frame_update  X data[dbase + 3], X data[dbase + 31:dbase + 32], X data[dbase + 42], X data[dbase + 52], X data[dbase + 60], X data[dbase + 81], X data[dbase + 133], X data[dbase + 142], X data[dbase + 165], X data[dbase + 169], X data[dbase + 174], X data[dbase + 186], X data[dbase + 228], X data[dbase + 233], X data[dbase + 242]
+    8:
+      @0 ns  pauli_frame_update  X data[dbase + 4], X data[dbase + 32:dbase + 33], X data[dbase + 43], X data[dbase + 53], X data[dbase + 61], X data[dbase + 82], X data[dbase + 134], X data[dbase + 143], X data[dbase + 166], X data[dbase + 170], X data[dbase + 175], X data[dbase + 187], X data[dbase + 229], X data[dbase + 234], X data[dbase + 243]
+    9:
+      @0 ns  pauli_frame_update  X data[dbase + 5], X data[dbase + 33:dbase + 34], X data[dbase + 44], X data[dbase + 54], X data[dbase + 62], X data[dbase + 83], X data[dbase + 135], X data[dbase + 144], X data[dbase + 167], X data[dbase + 171], X data[dbase + 176], X data[dbase + 188], X data[dbase + 230], X data[dbase + 235], X data[dbase + 244]
+    10:
+      @0 ns  pauli_frame_update  X data[dbase + 6], X data[dbase + 34:dbase + 35], X data[dbase + 45], X data[dbase + 55], X data[dbase + 63], X data[dbase + 84], X data[dbase + 136], X data[dbase + 145], X data[dbase + 168], X data[dbase + 172], X data[dbase + 177], X data[dbase + 189], X data[dbase + 231], X data[dbase + 236], X data[dbase + 245]
+    11:
+      @0 ns  pauli_frame_update  X data[dbase + 7], X data[dbase + 35:dbase + 36], X data[dbase + 46], X data[dbase + 56], X data[dbase + 64], X data[dbase + 85], X data[dbase + 137], X data[dbase + 146], X data[dbase + 169], X data[dbase + 173], X data[dbase + 178], X data[dbase + 190], X data[dbase + 232], X data[dbase + 237], X data[dbase + 246]
+    12:
+      @0 ns  pauli_frame_update  X data[dbase + 8], X data[dbase + 36:dbase + 37], X data[dbase + 47], X data[dbase + 57], X data[dbase + 65], X data[dbase + 86], X data[dbase + 138], X data[dbase + 147], X data[dbase + 170], X data[dbase + 174], X data[dbase + 179], X data[dbase + 191], X data[dbase + 233], X data[dbase + 238], X data[dbase + 247]
+    13:
+      @0 ns  pauli_frame_update  X data[dbase + 9], X data[dbase + 37:dbase + 38], X data[dbase + 48], X data[dbase + 58], X data[dbase + 66], X data[dbase + 87], X data[dbase + 139], X data[dbase + 148], X data[dbase + 171], X data[dbase + 175], X data[dbase + 180], X data[dbase + 192], X data[dbase + 234], X data[dbase + 239], X data[dbase + 248]
+

@@ -1,0 +1,105 @@
+{
+ "schema": "formalrv-hierarchical-runtime-system-v1",
+ "paper": "pinnacle",
+ "layer": "system",
+ "status": "ESTABLISHED",
+ "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
+ "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
+ "source_revision": "92ef0525",
+ "binaries_built_from": "the listing: qec_sys_staged built from 79daa05a (compiler/ as committed there) in compiler/_build_sysc_gens2_20261022, every one of the 94 units restored from its P6 checkpoint (key c86f5a17327ae88926fb7cb1ec37a503, scheduled by the binaries of 217d2710 and 22a65693 against the first machine; SYSC_P6_CACHE_FORCE_KEY); the VM: resource_vm built from 92ef0525 (ftq_vm/ocaml/resource_vm.ml sha1 777759d64c2c76fe3831c780c9d99b546b2938d9, the vm_source_sha1 of the VM report) in ftq_vm/ocaml/_build_audit_powsplit_20261025",
+ "vm_source_sha1": "777759d64c2c76fe3831c780c9d99b546b2938d9",
+ "recipe": {
+  "qec": "the root QEC stage FormalRV/Audit/Pinnacle/Pinnacle.qec: PinnacleGB254 [[254,14,16]] memory, processing and ancilla blocks, four-T Jones Toffolis",
+  "system": "qec_sys_staged FormalRV/Audit/Pinnacle/Pinnacle.qec --machine FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/assumed_us_e4.machine --opt derive-contracts,min-arms,reuse-instances --point FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs (SYSC_P6_CACHE=compiler/_scratch/audit-continuation-20261017/p6cache_pinnacle, SYSC_P6_CACHE_FORCE_KEY=c86f5a17327ae88926fb7cb1ec37a503, SYSC_KEEP_REPORT=1, SYSC_LISTING_REPORT_ONLY=1, SYSC_LISTING_CHECKS=off, SYSC_C5=off, OCAMLRUNPARAM=o=40)",
+  "vm": "resource_vm FormalRV/Audit/Pinnacle/Pinnacle.sysprog --json --validate-resources --require-specs --split-symbolic-operators --inputs FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/AssumedListing.inputs --machine FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/assumed_us_e4.machine (OCAMLRUNPARAM=b,o=20, FORMALRV_VM_STRUCTURE_LIMIT=500000000, FORMALRV_VM_CACHE_LIMIT=256, FORMALRV_VM_CM_EXPORT_HULL=4096, FORMALRV_VM_ABSTRACT_TABLE_ARGS=1, FORMALRV_VM_PARTITION_FACTOR=8); run on the identical single-file listing compiler/_scratch/audit-continuation-20261017/PinnacleSystemFinal2.sysprog (same md5)"
+ },
+ "assumptions": [
+  {
+   "name": "assumed_point_and_machine",
+   "source": "OURS",
+   "text": "The assumed parameter point and machine of Resource/Inputs/Assumed/README.md (the paper's 1e-4 configuration at s = 2, ell = 20, D = 32, P = 29,960; the services the paper does not fix chosen by the Beverland point's recipe). Three services are raised to what the schedule holds with the background maintenance of the 158 GB254 blocks (gaps 4 and 5 there): classical_data_bandwidth from 200,660 to 23,984,930 bits/us (the tail phase-up's parities, 23,968,340, plus 16,590 of maintenance), decoders from 158 to 166 (8 of the computation at once plus one per block) and ancilla_bandwidth from 200,660 to 207,295 qubits/us (6,635 plus 200,660); the compiler's root pre-check and the strict VM refused the first machine (decoders 166 against 158). The machine file restates the listing's maintenance input, as strict mode requires: every live encoded-ancilla block is a PinnacleGB254 block."
+  },
+  {
+   "name": "restored_schedules",
+   "source": "OURS",
+   "text": "Every unit was scheduled by P6 against the first machine (158 decoders, 200,660 bits/us and 200,660 qubits/us of reset bandwidth) and restored from its checkpoint; only the contract derivation and the VM read the raised services. A schedule made on the larger machine could only be as tight or tighter, so D_sys is an upper bound for it."
+  },
+  {
+   "name": "reuse_instances",
+   "source": "owner OK 2026-10-23",
+   "text": "--opt reuse-instances (QEC_TO_SYS_PASSES.md F84): quantified instances derived once per outermost scope; sound, possibly less tight."
+  },
+  {
+   "name": "listing_checks",
+   "source": "OURS",
+   "text": "The compiler's report-only listing checks were not run on the installed listing (SYSC_LISTING_CHECKS=off; the listing is final before them, and the staged corpus compiles byte-identical with and without the switch). In a run with them, the C6 span check of pnPrimeStep alone took 11,756 s and the run ended at a 6-hour cap; C5 was off. Milestone 6 stays open."
+  },
+  {
+   "name": "split_symbolic_operators",
+   "source": "VM option, 2c7869c2",
+   "text": "--split-symbolic-operators: pnLoop1's window address bits read 2^i under a 7-trip loop; the loop is cut to exact trips (nothing merged, widened or sampled). FORMALRV_VM_PARTITION_FACTOR=8 (448b56c2) lets the 127-trip entry loop be cut to single trips."
+  },
+  {
+   "name": "classical_memory_export_hull",
+   "source": "owner decision 2026-10-21",
+   "text": "FORMALRV_VM_CM_EXPORT_HULL=4096: classical-memory figures and record-liveness protocol counts are upper bounds; 100 frames were hulled, and 21 parity families (the tail phase-up's parities over 958,720 records, read at pnPrime*(v/D) + v%D) are bounded by interval arithmetic over their index. The verdict does not depend on them, as neither the machine nor the listing declares a classical_memory capacity."
+  }
+ ],
+ "artifacts": [
+  {
+   "path": "FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/assumed_us_e4.machine",
+   "md5": "4553ed5f7a3438fd2eb6a2256c50891d"
+  },
+  {
+   "path": "FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/AssumedListing.inputs",
+   "md5": "94f823e1a91b7be893d0a1ab8c9c9ddb"
+  },
+  {
+   "path": "FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs",
+   "md5": "2cd60a667f1f100dee2d49a2bb226369"
+  }
+ ],
+ "listing_md5": "53198d468cf3cedab30f4a89c7c70564",
+ "vm_report": "FormalRV/Audit/Pinnacle/Resource/Reports/HierarchicalRuntime/Pinnacle.system.vm.json",
+ "listing_installed": "FormalRV/Audit/Pinnacle/Pinnacle.sysprog",
+ "written_specification": {
+  "program_runtime_ns": "423424075527559260",
+  "program_qubits": 615415808,
+  "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line. Its qubits field is the compositional bound over called instances; the VM's peak below is checked again against the machine's 86,031.",
+  "machine_inputs": [
+   "spec inputs.maintenance@PinnacleGB254: resource { logical_ancilla: 1 total }"
+  ]
+ },
+ "vm": {
+  "status": "RESOURCE_VALIDATED",
+  "mode": "resource-only-upper-bound",
+  "require_specs": true,
+  "runtime_upper_bound_ns": "423424075527559260",
+  "peak_qubits_upper_bound": 83596,
+  "cpu_seconds": 12373.875,
+  "listing_md5": "53198d468cf3cedab30f4a89c7c70564",
+  "inputs_md5": "94f823e1a91b7be893d0a1ab8c9c9ddb",
+  "service_reservations": {
+   "max_parallel_gates": 21351,
+   "factories": 1,
+   "decoders": 166,
+   "classical_data_bandwidth": 23984930,
+   "qubit_routing_bandwidth": 23921,
+   "ancilla_bandwidth": 207295
+  }
+ },
+ "result": {
+  "runtime_ns": "423424075527559260",
+  "hours": 117617.79875765534,
+  "days": 4900.741614902306,
+  "years": 13.417499287891324
+ },
+ "gap": {
+  "against_qec_row": "1924654888761633/11289295368200 (x170.48)",
+  "mechanism": "99.996% of D_sys is pnAllPrimes: P = 29,960 primes one after another, 3.926 h each (82.9 s at the QEC row). 77% of a prime step is pnLoop1: W1 = 293 windows of 37.2 s; in a window each of 127 entries writes D = 32 table bits, each in a fixed 4.68 ms slot (three surgery sequences of about 1.4 ms, each 16 rounds of the block, of a logical-ancilla patch and of the merged code, and a 10 us reaction), serialized on the lookup's control, plus 119.8 ms of address decoding. A PinnacleGB254 round is 22,900 ns in the listing and a surgery round 33,900 ns, against the paper's 1 us code cycle at the QEC layer: a round's 254 checks are spread, the listing holding at most 127 gates and 147 qubits/us of routing for the block at once."
+ },
+ "compile": "exit 0, 11.5 GB, 1,968 s (all 94 units restored from P6 checkpoints; scheduling them took about 2 days of compute, the entry contract 58,915 s)",
+ "vm_run": "exit 0, 2.95 GB, 12,476 s",
+ "speed_and_memory": "The strict walk walks pnPrimeStep parametrically, falls back to an exact walk at the prime loop's index (its parametric walk of pnResidueForward refuses), cuts pnLoop1's 127-entry loops to single trips and walks pnReverseRound once per trip of pnReverseRounds' 5-trip loop; FORMALRV_VM_STRUCTURE_LIMIT=60000000 (Beverland's) was exceeded in the exact walk of pnPrimeStep.",
+ "failures": []
+}
