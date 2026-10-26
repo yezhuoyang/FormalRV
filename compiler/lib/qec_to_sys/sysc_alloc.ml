@@ -94,7 +94,7 @@ let rec widths ?(solving : string option) (t : table) (p : prog) : widths =
   | IDef (_, w, Syn) -> { zero with w_is = reserve w }
   | IDef (_, w, Rec) -> { zero with w_ic = reserve w }
   | Seq _ -> List.fold_left (fun acc it -> add acc (w it)) zero (items p)
-  | Guard (_, b) -> w b
+  | Guard (_, b) | GuardNot (_, b) -> w b
   | For (v, lo, hi, b) when solving <> None && fold lo = Lit 0 && is_presence hi ->
       map (bound_over ~v ~lo ~hi) (w b)
   | For (v, lo, hi, b) ->
@@ -129,7 +129,7 @@ let self_calls (u : unit_) : (idx list * bool) list =
     | Call (n, args) when n = u.uname -> [ (args, under_presence) ]
     | Seq _ as p -> List.concat_map (go under_presence) (items p)
     | For (_, lo, hi, b) -> go (under_presence && fold lo = Lit 0 && is_presence hi) b
-    | Guard (_, b) -> go under_presence b
+    | Guard (_, b) | GuardNot (_, b) -> go under_presence b
     | Cases (_, alts) -> List.concat_map (fun (_, b) -> go under_presence b) alts
     | _ -> [] in
   go true u.ubody
@@ -250,6 +250,9 @@ let rec place (pl : place) (origin : widths) (p : prog) : prog * widths =
   | Guard (bs, b) ->
       let b, o = place pl origin b in
       Guard (List.map (band pl) bs, b), o
+  | GuardNot (bs, b) ->
+      let b, o = place pl origin b in
+      GuardNot (List.map (band pl) bs, b), o
   | Cases (s, alts) ->
       Cases (subst_bases pl s, List.map (fun (j, b) -> (j, fst (place pl origin b))) alts),
       add origin (widths pl.t p)

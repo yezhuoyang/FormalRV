@@ -277,6 +277,10 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
 (* A parameter point (`--point`): the obligations a symbolic check leaves open are decided there. *)
 let point : (string * int) list option ref = ref None
 
+(* The digests of a compile's input files (the .qec, machine, point and budgets texts), set by the
+   caller; the P6 checkpoints (SYSC_P6_CACHE) are keyed by them.  Empty: no checkpoints. *)
+let checkpoint_inputs : string ref = ref ""
+
 (* What C5 reads of P5's output (dumped by SYSC_C5_DUMP for a replay). *)
 type c5_inputs =
   { c5_helper_width : int
@@ -317,7 +321,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls" ]
+let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls"; "reuse-instances"; "fact-contexts"; "normal-keys"; "presence-cap"; "empty-ranges" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -451,7 +455,9 @@ let checked_once (table : (string * string, unit_ * 'a) Hashtbl.t) ?(arg = "") (
    compile `keep-routes` names, byte for byte, and a compile does not depend on the compiles before it
    in the process (test/pass_state).  Not reset: what the caller sets before a compile (`point`,
    Sysc_expand.explicit_maintenance, the printer's normaliser), the hooks modules wire at start-up, and
-   Sysc_lin.facts_gen, which only stamps memo entries and so must never repeat. *)
+   Sysc_lin.facts_gen, which only stamps memo entries and so never repeats: main's rule moves it on at
+   every entry and exit, and under `fact-contexts` a generation names one fact context and one given out
+   after a reset is new (Sysc_lin.fresh_gen). *)
 let reset_pass_state () =
   List.iter (fun reset -> reset ())
     [ Sysc_ir.reset; Sysc_box.reset; Sysc_lin.reset; Sysc_prove.reset; Sysc_syscall.reset; Sysc_alloc.reset; Sysc_opt.reset
@@ -512,6 +518,11 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   Gexpr.tight_division := true;
   reset_pass_state ();
   Sysc_lin.exact_quotients := List.mem "exact-quotients" opts;
+  (* the branch's prover and check rules, opt-in since the merge with main of 2026-10-26 *)
+  Sysc_lin.fact_contexts := List.mem "fact-contexts" opts;
+  Sysc_lin.normal_keys := List.mem "normal-keys" opts;
+  Sysc_keep.presence_cap := List.mem "presence-cap" opts;
+  Sysc_keep.empty_ranges := List.mem "empty-ranges" opts;
   (* `derive-contracts`: every printed contract is derived, and the schedule is a function of
      the machine, the parameter point and the options only: no authored contract is read
      ([spec_text] is ignored), a packed call reserves its callee's derived profile, and a
@@ -683,6 +694,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     Sysc_schedule.trip_clocks := List.mem "trip-clocks" opts;
     Sysc_schedule.dyadic_clocks := List.mem "dyadic-clocks" opts;
     Sysc_schedule.min_arms := List.mem "min-arms" opts;
+    Sysc_schedule.reuse_instances := List.mem "reuse-instances" opts;
     Sysc_schedule.derive_decoders := List.mem "derive-decoders" opts || (derive && maintain);
     (* `derive-contracts`: the contract declares the round's routing, and it is charged *)
     Sysc_schedule.maintenance_routing := derive;
@@ -983,9 +995,65 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       ; (Sysc_alloc.frame_ic, Sysc_expand.qec_rec_frame, rc) ]) extents;
   let qec_syn, qec_rec = List.assoc "program" extents in
   let al = timed "P5 allocate" (fun () -> Sysc_alloc.file ~maintain ~qec_syn ~qec_rec vsc) in
+  (* SYSC_P6_CACHE=dir: per-unit checkpoints.  After P6 schedules a unit (before K6, so a K6
+     refusal keeps the schedule) its Sysc_schedule.unit_checkpoint is written; a later compile with
+     the same key restores the unit instead of scheduling it again, and K6 checks it again.  A
+     unit K5 accepted leaves a marker the same way.  The key is the compiler binary, the input
+     digests (`checkpoint_inputs`), the SYSC_ settings that change a compile, this pass's options
+     and the unit; SYSC_P6_CACHE_KEY=tag stands in for the binary (a change outside P1-P6, such as a
+     checker, under the user's responsibility), and SYSC_P6_CACHE_BINARY=path keys them by another
+     binary's digest (a change that keeps every answer, gated byte-identical). *)
+  let ck_dir = match Sys.getenv_opt "SYSC_P6_CACHE" with
+    | Some d when !checkpoint_inputs <> "" -> (try if not (Sys.file_exists d) then Sys.mkdir d 0o755 with _ -> ()); Some d
+    | _ -> None in
+  let ck_key = lazy (
+    (* SYSC_P6_CACHE_FORCE_KEY=key: the checkpoints written under that key (a checkpoint file's
+       name starts with it), under the user's responsibility: a change that keeps every restored
+       schedule valid, such as a machine capacity raised (a schedule within the old capacities is
+       within the new ones).  K6 checks each restored unit again; the VM checks the listing *)
+    match Sys.getenv_opt "SYSC_P6_CACHE_FORCE_KEY" with Some k -> k | None ->
+    let binary = match Sys.getenv_opt "SYSC_P6_CACHE_KEY" with
+      | Some tag -> "key:" ^ tag
+      | None ->
+          (* SYSC_P6_CACHE_BINARY=path: the checkpoints of that binary, read by this one (a change
+             that keeps every answer, such as a prover speed-up gated byte-identical) *)
+          let exe = Option.value ~default:Sys.executable_name (Sys.getenv_opt "SYSC_P6_CACHE_BINARY") in
+          (try Digest.to_hex (Digest.file exe) with _ -> "unknown binary") in
+    let settings = List.sort compare (List.filter (fun kv ->
+        String.length kv > 5 && String.sub kv 0 5 = "SYSC_"
+        && not (List.exists (fun p -> String.starts_with ~prefix:p kv)
+                  [ "SYSC_P6_CACHE"; "SYSC_PROFILE"; "SYSC_BACKTRACE"; "SYSC_DUMP_"; "SYSC_KEEP_REPORT";
+                    "SYSC_LISTING_REPORT_ONLY"; "SYSC_LISTING_CHECKS"; "SYSC_C5="; "SYSC_P6_ONLY" ]))
+        (Array.to_list (Unix.environment ()))) in
+    let pass = Digest.to_hex (Digest.string (Marshal.to_string
+        (opts, Array.to_list extra, maintain, listing_checks, budgets, machine_inputs, spec_text, machine, routed)
+        [ Marshal.Closures ])) in
+    Digest.to_hex (Digest.string (String.concat "\000" (binary :: !checkpoint_inputs :: pass :: settings)))) in
+  let ck_file name ext = Option.map (fun d ->
+      Filename.concat d (Lazy.force ck_key ^ "-" ^ Digest.to_hex (Digest.string name) ^ ext)) ck_dir in
+  let ck_restored = ref 0 and ck_written = ref 0 in
+  let ck_write name ext v = match ck_file name ext with
+    | Some f ->
+        (try
+           let tmp = f ^ ".tmp" in
+           let oc = open_out_bin tmp in
+           Marshal.to_channel oc v []; close_out oc;
+           (try Sys.remove f with _ -> ()); Sys.rename tmp f; incr ck_written
+         with e -> Printf.eprintf "[sysc] checkpoint %s%s not written: %s\n%!" name ext (Printexc.to_string e))
+    | None -> () in
+  let ck_read name ext = match ck_file name ext with
+    | Some f when Sys.file_exists f ->
+        (try let ic = open_in_bin f in
+           Fun.protect ~finally:(fun () -> close_in_noerr ic) (fun () -> Some (Marshal.from_channel ic))
+         with _ -> None)
+    | _ -> None in
   timed "K5 allocation keeps" (fun () -> List.iter (fun (b : unit_) ->
     match List.find_opt (fun (a : unit_) -> a.uname = b.uname) vsc with
-    | Some a -> keep "K5 (P5 keeps the operations)" (fun () -> Sysc_keep.k5 a b)
+    | Some _ when (ck_read b.uname ".k5" : bool option) = Some true -> incr ck_restored
+    | Some a ->
+        let accepted = ref false in
+        keep "K5 (P5 keeps the operations)" (fun () -> Sysc_keep.k5 a b; accepted := true);
+        if !accepted then ck_write b.uname ".k5" true
     | None -> refuse "K5 refused: P5 produced a unit `%s` that P4 did not" b.uname) al.Sysc_alloc.aunits);
   (* the window round units' frame facts (Sysc_expand.window_unit), each proved at every call as
      placed; then P6 and C6 read them.  Without them P6 serialized every row touching the window
@@ -996,7 +1064,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   let rec walk (caller : string) (ranges : (idx * idx) list) (p : prog) = match p with
     | Seq _ -> List.iter (walk caller ranges) (Sysc_ir.items p)
     | For (v, lo, hi, b) -> walk caller ((Var v, lo) :: (fold (Sub (hi, Lit 1)), Var v) :: ranges) b
-    | Guard (_, b) -> walk caller ranges b
+    | Guard (_, b) | GuardNot (_, b) -> walk caller ranges b
     | Cases (_, alts) -> List.iter (fun (_, b) -> walk caller ranges b) alts
     | Call (name, args) when Sysc_expand.is_window_unit name ->
         let callee = match List.find_opt (fun (c : unit_) -> c.uname = name) al.Sysc_alloc.aunits with
@@ -1219,7 +1287,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         let rec calls (p : prog) = match p with
           | Call (n, _) -> visit n
           | Seq (a, b) -> calls a; calls b
-          | For (_, _, _, b) | Guard (_, b) -> calls b
+          | For (_, _, _, b) | Guard (_, b) | GuardNot (_, b) -> calls b
           | Cases (_, arms) -> List.iter (fun (_, b) -> calls b) arms
           | _ -> ()
         and visit n =
@@ -1418,7 +1486,24 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         Sysc_lin.Phys.reset Sysc_lin.simp_memo;
         Gexpr.with_physical_fold_cache (fun () ->
           if derive then Sysc_schedule.box_env := contract_env u.uname;
-          let r = Sysc_schedule.unit_ ctx ~budget:(budget u) u in
+          (* a unit's checkpoint is its `.p6` record and the listing tables scheduling it
+             registered (`.tables`); a `.p6` without them derives its step tables again *)
+          let tables_back (c : Sysc_schedule.unit_checkpoint) =
+            match (ck_read u.uname ".tables" : (string * int array) list option) with
+            | Some ts -> List.iter (fun (n, e) -> Sys_ast.register_table n e) ts; true
+            | None -> Sysc_schedule.rederive_step_tables ctx u c.Sysc_schedule.ck_body in
+          let r = match (ck_read u.uname ".p6" : Sysc_schedule.unit_checkpoint option) with
+            | Some c when c.Sysc_schedule.ck_name = u.uname && tables_back c ->
+                incr ck_restored;
+                Printf.eprintf "[sysc] P6 %s restored from its checkpoint\n%!" u.uname;
+                Sysc_schedule.restore_checkpoint ctx u c
+            | _ ->
+                let known = Hashtbl.copy Sys_ast.listing_tables in
+                let r = Sysc_schedule.unit_ ctx ~budget:(budget u) u in
+                ck_write u.uname ".p6" (Sysc_schedule.checkpoint_of ctx u.uname r);
+                ck_write u.uname ".tables" (Hashtbl.fold (fun n e acc ->
+                    if Hashtbl.mem known n then acc else (n, e) :: acc) Sys_ast.listing_tables []);
+                r in
           keep "K6 (P6 keeps the operations)" (fun () ->
             Sysc_keep.k6 ~recursive:(Hashtbl.mem Sysc_alloc.recursions) u.uname u.ubody (fst r));
           (match p6_only with
@@ -1436,6 +1521,8 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                exit 0
            | _ -> ());
           r)))) units)) in
+  if ck_dir <> None then
+    Printf.eprintf "[sysc] checkpoints (SYSC_P6_CACHE): %d restored, %d written\n%!" !ck_restored !ck_written;
   (* C6: a literal span within the authored literal runtime.  The scheduler does not search
      for a schedule under that bound; an overrun is refused here, not left to the VM. *)
   List.iter (fun ((u : unit_), (_, sp)) ->
@@ -1472,7 +1559,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           if Sys_ast.declared_step v per then refuse "%s: an extraction loop has a declared step" what;
           let s, e = extent b in
           (s, List.map (fun x -> fold (Add (x, Mul (Sub (Sub (hi, lo), Lit 1), per)))) e)
-      | Sys_ast.Guard (_, b) -> extent b
+      | Sys_ast.Guard (_, b) | Sys_ast.GuardNot (_, b) -> extent b
       | Sys_ast.Op _ | Sys_ast.Case _ -> refuse "%s: an extraction loop holds more than calls of round helpers" what in
     (* each slot loop with its presence: the trip count of the 0/1-trip loop around it
        (Sysc_expand.when_present), 1 when there is none *)
@@ -1484,7 +1571,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           if List.mem v c.Sysc_expand.cc_loops then found := (v, (extent p, present)) :: !found
           else if Sysc_expand.has_prefix "rv_case" v && fold lo = Lit 0 then find (fold (Mul (present, hi))) b
           else find present b
-      | Sys_ast.Guard (_, b) -> find present b
+      | Sys_ast.Guard (_, b) | Sys_ast.GuardNot (_, b) -> find present b
       | Sys_ast.Case (_, arms) -> List.iter (fun (_, b) -> find present b) arms in
     find (Lit 1) body;
     List.iter (fun v -> if not (List.mem_assoc v !found) then
@@ -1847,7 +1934,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     let fields = [| "gates", "total"; "factories", "total"; "decoders", "total"
                   ; "classical_data_bandwidth", "bits/us"; "qubit_routing_bandwidth", "qubits/us"
                   ; "ancilla_bandwidth", "qubits/us" |] in
-    let fallback = ref [] and at_machine = ref [] in
+    let fallback = ref [] and at_machine = ref [] and over_cap = ref [] in
     let patch_load = if not maintain then None
       else List.find_opt (fun (c, _, _, _, _) -> c = code.Code.name) !maintenance_loads in
     let patch_blocks name = match patch_load with
@@ -1880,7 +1967,8 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       (* a gadget contract above the machine is refused, as an authored one is; the program has no
          service contract: its peaks go to the root pre-check, and the VM decides *)
       if name <> prog_u.uname then Array.iteri (fun i x -> if x > cap.(i) then
-        refuse "`derive-contracts`: `%s` holds %s %d at once, above the machine's %d" name (fst fields.(i)) x cap.(i)) v;
+        over_cap := Printf.sprintf "`%s` holds %s %d at once, above the machine's %d" name (fst fields.(i)) x cap.(i)
+                    :: !over_cap) v;
       v in
     (* `qubits`: the listing's live peak and the lent sites of the footprint (Sysc_qubits) *)
     let at e = Sysc_box.upper bx.Sysc_box.params (fold e) in
@@ -1946,6 +2034,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       | _, _, Error why -> at_machine := ("program", why) :: !at_machine; machine.Sysc_machine.qubits
       | _ -> at_machine := ("program", "the data register does not evaluate at the point") :: !at_machine;
              machine.Sysc_machine.qubits in
+    (* every gadget contract above the machine, at once (each service of each gadget) *)
+    (match List.rev !over_cap with
+     | [] -> ()
+     | l -> refuse "`derive-contracts`: %s" (String.concat "; " l));
     (* the self-check: no gadget is printed above every gadget that calls it *)
     (match Sysc_qubits.check ~called:qb.q_called ~from_program:qb.q_from_program
              (List.map (fun (name, vs) -> (name, List.assoc "qubits" vs)) c_gadgets) with
@@ -2102,7 +2194,11 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
        Marshal.to_channel oc (checked, file, tables, !Sysc_expand.explicit_maintenance) [];
        close_out oc
    | None -> ());
+  (* SYSC_LISTING_CHECKS=off (development): the checks of the finished listing are not run; the
+     listing is final before them, so the text written is the same (Pinnacle's report-only span
+     checks ran for hours on one gadget while the VM waited for the file) *)
   let listing = if not listing_checks then [ "listing checks: not run" ]
+    else if Sys.getenv_opt "SYSC_LISTING_CHECKS" = Some "off" then [ "listing checks: not run (SYSC_LISTING_CHECKS=off)" ]
     (* a dump keeps the allocated units for the replay tools; this run checks what a plain
        compile checks (K6 and C6 ran per unit after P6) *)
     else timed "L1, L2 listing" (fun () ->

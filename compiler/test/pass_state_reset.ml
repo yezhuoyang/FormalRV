@@ -17,7 +17,8 @@
 
 (* module-level state a pass keeps, and why *)
 let kept : (string * (string * string) list) list =
-  [ ("sysc.ml", [ ("point", "the caller sets it before a compile") ])
+  [ ("sysc.ml", [ ("point", "the caller sets it before a compile")
+                ; ("checkpoint_inputs", "the caller sets it before a compile") ])
   ; ("sysc_expand.ml",
      [ ("explicit_maintenance", "the caller sets it before a compile")
      ; ("round_room", "a hook the driver assigns every pass") ])
@@ -25,7 +26,8 @@ let kept : (string * (string * string) list) list =
      [ ("split_ref", "a hook wired at start-up")
      ; ("lemmas_ref", "a hook wired at start-up")
      ; ("monus_forms", "a hook wired at start-up")
-     ; ("facts_gen", "stamps memo entries: it must never repeat")
+     ; ("facts_gen", "stamps memo entries: it never repeats (main's rule moves it on, `fact-contexts` names a context by it)")
+     ; ("gen_count", "the last generation given out: one given out after a reset is new")
      ; ("cert_seen", "the certificate export writes each certificate once per process") ])
   ; ("sysc_prove.ml",
      [ ("aux_ge", "a hook wired at start-up")
