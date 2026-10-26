@@ -1,3 +1,3 @@
 spec lookupPP:
-  resource { qubits: 461322 total, runtime: 34031686 ns, service_window: 0 .. 34031686 ns, gates: 77772 total, factories: 4 total, decoders: 180 total, classical_data_bandwidth: 208860 bits/us, qubit_routing_bandwidth: 26244 qubits/us, ancilla_bandwidth: 209808 qubits/us }
+  resource { qubits: 461322 total, runtime: 35141378 ns, service_window: 0 .. 35141378 ns, gates: 77772 total, factories: 4 total, decoders: 240 total, classical_data_bandwidth: 208860 bits/us, qubit_routing_bandwidth: 26244 qubits/us, ancilla_bandwidth: 209808 qubits/us }
 

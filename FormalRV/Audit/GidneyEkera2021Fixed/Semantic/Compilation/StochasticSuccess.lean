@@ -16,8 +16,8 @@ This file evaluates that bound at the GidneyEkera2021Fixed point, with no numeri
 * `printed_budget_at_point`: with the context's `synthEps` the certified per-depth error, the
   printed `E` of the bit-serial readout is at most `3029·3·(29·10⁻⁹ + 2⁻²⁸)`
   (`Descent/Passes/BitReadoutBound`);
-* `fx_budget`, `fx_value`: the locations at the rates below give `Λ ≤ 0.05`, and then the run
-  recovers with probability at least `0.9432` (`success_at_point`), so at most `1.0603` runs are
+* `fx_budget`, `fx_value`: the locations at the rates below give `Λ ≤ 0.050992`, and then the run
+  recovers with probability at least `0.9423` (`success_at_point`), so at most `1.0613` runs are
   expected (GE2021's `expected_runs_printed`).
 
 ## The rates: GE2021's own laws at `d = 31`
@@ -36,8 +36,8 @@ the distance GidneyEkera2021Fixed is lowered at instead of `27`:
 
 ## The locations (stated inputs, not proved here)
 
-* `4,226,951,806,297,283` block-rounds: the program's `10,283` `d = 31` blocks (`ctrl + 1` at the
-  point) for the System row's runtime, `411,062,122,561,245 ns` (the VM-validated listing,
+* `4,332,064,071,480,509` block-rounds: the program's `10,283` `d = 31` blocks (`ctrl + 1` at the
+  point) for the System row's runtime, `421,284,068,022,944 ns` (the VM-validated listing,
   `Resource/Reports/HierarchicalRuntime/GE2021Fixed.system.json`), in rounds of the paper's `1 µs`
   cycle (the listing's own round is `1,075 ns`, so this over-counts);
 * `6,908,051,520` CCZ-type states (one `|AutoCCZ>` per Toffoli) and `25,606,545` `|T>` states,
@@ -150,7 +150,7 @@ theorem printed_budget_at_point (fuel : Nat) (c : Ctx)
 
 /-- The rate caps of the System row's locations. -/
 noncomputable def fxCaps : List ℝ :=
-  List.replicate 4226951806297283 fxRateBlock ++
+  List.replicate 4332064071480509 fxRateBlock ++
     List.replicate (6908051520 + 25606545) fxRateMagic ++
     List.replicate 1930183217726 fxRateL
 
@@ -162,40 +162,42 @@ theorem fx_caps_mem : ∀ c ∈ fxCaps, 0 ≤ c ∧ c < 1 := by
   · unfold fxRateMagic; norm_num
   · unfold fxRateL; norm_num
 
-/-- ★ **The budget of the System row's locations** is at most `0.05`. -/
-theorem fx_budget : (fxCaps.map (fun q ↦ q / (1 - q))).sum ≤ 5 / 100 := by
+/-- ★ **The budget of the System row's locations** is at most `0.050992`. -/
+theorem fx_budget : (fxCaps.map (fun q ↦ q / (1 - q))).sum ≤ 50992 / 1000000 := by
   rw [fxCaps, List.map_append, List.map_append, List.sum_append, List.sum_append,
     budget_replicate, budget_replicate, budget_replicate]
   unfold fxRateBlock fxRateMagic fxRateL
   norm_num
 
-/-- `exp(0.05) ≤ 1.05128`. -/
-theorem exp_5_le : Real.exp (5 / 100) ≤ 105128 / 100000 := by
-  have hb := Real.exp_bound (x := 5 / 100) (by rw [abs_of_nonneg (by norm_num)]; norm_num)
+/-- `exp(0.050992) ≤ 1.0523147`. -/
+theorem exp_budget_le : Real.exp (50992 / 1000000) ≤ 10523147 / 10000000 := by
+  have hb := Real.exp_bound (x := 50992 / 1000000) (by rw [abs_of_nonneg (by norm_num)]; norm_num)
     (n := 10) (by norm_num)
   have hb2 := (abs_le.mp hb).2
   norm_num [Finset.sum_range_succ, Nat.factorial] at hb2
   linarith
 
-/-- ★★ **The bound at the point**: `exp(−0.05) · s ≥ 0.9432` for a noiseless bound `s ≥ 0.9916`. -/
+/-- ★★ **The bound at the point**: `exp(−0.050992) · s ≥ 0.9423` for a noiseless bound
+`s ≥ 0.9916`. -/
 theorem fx_value (s : ℝ) (hs : 9916 / 10000 ≤ s) :
-    (9432 : ℝ) / 10 ^ 4 ≤ Real.exp (-(5 / 100)) * s := by
-  have hpos : 0 < Real.exp (5 / 100) := Real.exp_pos _
-  have hK : (9432 : ℝ) / 10 ^ 4 ≤ 9916 / 10000 * (Real.exp (5 / 100))⁻¹ := by
+    (9423 : ℝ) / 10 ^ 4 ≤ Real.exp (-(50992 / 1000000)) * s := by
+  have hpos : 0 < Real.exp (50992 / 1000000) := Real.exp_pos _
+  have hK : (9423 : ℝ) / 10 ^ 4 ≤ 9916 / 10000 * (Real.exp (50992 / 1000000))⁻¹ := by
     rw [← div_eq_mul_inv, le_div_iff₀ hpos]
-    calc (9432 : ℝ) / 10 ^ 4 * Real.exp (5 / 100) ≤ 9432 / 10 ^ 4 * (105128 / 100000) :=
-          mul_le_mul_of_nonneg_left exp_5_le (by norm_num)
+    calc (9423 : ℝ) / 10 ^ 4 * Real.exp (50992 / 1000000)
+        ≤ 9423 / 10 ^ 4 * (10523147 / 10000000) :=
+          mul_le_mul_of_nonneg_left exp_budget_le (by norm_num)
       _ ≤ 9916 / 10000 := by norm_num
   rw [Real.exp_neg]
-  calc (9432 : ℝ) / 10 ^ 4 ≤ 9916 / 10000 * (Real.exp (5 / 100))⁻¹ := hK
-    _ ≤ (Real.exp (5 / 100))⁻¹ * s := by
+  calc (9423 : ℝ) / 10 ^ 4 ≤ 9916 / 10000 * (Real.exp (50992 / 1000000))⁻¹ := hK
+    _ ≤ (Real.exp (50992 / 1000000))⁻¹ * s := by
       rw [mul_comm]; exact mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hpos.le)
 
 /-- ★★★★★★★ **The success probability at the GidneyEkera2021Fixed point.**  At GE2021's Ekerå–Håstad numbers
 (`ℓ = 1003`, `m = 1023`, `A = 2^1030`, `r₀ = 2^1006`) with `ehB = 8`, and the context's `synthEps`
 table the certified per-depth error, every realisation of `GE2021Fixed.qppm` whose locations' fault
-budget is at most `0.05` (`fx_budget`: the System row at the rates above) recovers the period's
-lattice pair with probability at least `0.9432` per run. -/
+budget is at most `0.050992` (`fx_budget`: the System row at the rates above) recovers the period's
+lattice pair with probability at least `0.9423` per run. -/
 theorem success_at_point
     (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (T tb : Nat → Nat)
@@ -223,11 +225,11 @@ theorem success_at_point
     (N : Square (v "dim") → Square (v "dim")) (qs : List ℝ)
     (hN : FaultGround (ctPolicy aenv) fxArtifact.gadgets f F' aenv (v "dim") ab mb ma env
       fxArtifact.prog N qs)
-    (hlt : ∀ q ∈ qs, q < 1) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ 5 / 100)
+    (hlt : ∀ q ∈ qs, q < 1) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ 50992 / 1000000)
     (ρ : DensityMat (v "dim")) (hvρ : ValidState ρ)
     (ha : StateAssertionHolds fxRow_defs (F + 6) (zeroCtx F c) (v "dim") fxRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn (v "dim") (pool ma mb (mb + r)) ρ) :
-    (9432 : ℝ) / 10 ^ 4 ≤
+    (9423 : ℝ) / 10 ^ 4 ≤
       (eventProb fxRow_defs (F + 6) (zeroCtx F c) (v "dim") (N ρ)
         FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.eventRec).re := by
   rw [row_eq, row_defs_eq] at *
@@ -271,7 +273,7 @@ theorem success_at_point
 #verify_clean printed_budget_at_point
 #verify_clean fx_caps_mem
 #verify_clean fx_budget
-#verify_clean exp_5_le
+#verify_clean exp_budget_le
 #verify_clean fx_value
 #verify_clean success_at_point
 

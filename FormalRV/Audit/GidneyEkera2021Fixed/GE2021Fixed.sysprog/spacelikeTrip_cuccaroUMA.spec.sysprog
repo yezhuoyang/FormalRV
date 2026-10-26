@@ -1,3 +1,3 @@
 spec spacelikeTrip_cuccaroUMA:
-  resource { qubits: 303115 total, runtime: 491000 ns, service_window: 0 .. 491000 ns, gates: 142653 total, factories: 1 total, decoders: 144 total, classical_data_bandwidth: 286080 bits/us, qubit_routing_bandwidth: 104699 qubits/us, ancilla_bandwidth: 107576 qubits/us }
+  resource { qubits: 303115 total, runtime: 496136 ns, service_window: 0 .. 496136 ns, gates: 142653 total, factories: 1 total, decoders: 158 total, classical_data_bandwidth: 286080 bits/us, qubit_routing_bandwidth: 104699 qubits/us, ancilla_bandwidth: 107576 qubits/us }
 

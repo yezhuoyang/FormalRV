@@ -1,7 +1,7 @@
-gadget synthItemZ5[data: 961*ctrl + 961, ancilla: rv_anc + 247408, c: rv_ic + rv_qrec + 590, syndrome: rv_is + rv_qsyn + 59520](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 255200 ns:
+gadget synthItemZ5[data: 961*ctrl + 961, ancilla: rv_anc + 247408, c: rv_ic + rv_qrec + 590, syndrome: rv_is + rv_qsyn + 59520](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 260336 ns:
   @0 ns  request_ancilla  count=961  patch  ancilla[rv_anc:rv_anc + 960]
   @250 ns  ancilla[rv_anc:rv_anc + 960] request_magic  state=|Y+>  with ancilla[rv_anc + 961:rv_anc + 187328]
-  @255200 ns  release_ancilla  count=186368  ancilla[rv_anc + 961:rv_anc + 187328]
+  @260336 ns  release_ancilla  count=186368  ancilla[rv_anc + 961:rv_anc + 187328]
   @154975 ns  request_ancilla  count=1  ancilla[rv_anc + 187329]
   @155225 ns  H  ancilla[rv_anc + 187329]
   @155000 ns  request_ancilla  count=62  ancilla[rv_anc + 187330:rv_anc + 187391]
@@ -108,18 +108,18 @@ gadget synthItemZ5[data: 961*ctrl + 961, ancilla: rv_anc + 247408, c: rv_ic + rv
     @156075 ns  route  ancilla[rv_anc + 2*rv_s6 + 187331], ancilla[rv_anc + 187329]
     @156175 ns  CNOT  ancilla[rv_anc + 2*rv_s6 + 187331], ancilla[rv_anc + 187329]
     @156225 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s6 + 187331]  -> c[rv_qrec + 2*rv_s6 + 1]
-  @255200 ns  release_ancilla  count=62  ancilla[rv_anc + 187330:rv_anc + 187391]
+  @260336 ns  release_ancilla  count=62  ancilla[rv_anc + 187330:rv_anc + 187391]
   for 0 <= rv_r14 < 31 every 1175 ns:
     @177775 ns  call surfaceRound(961*rv_database + 961*w0, rv_anc + 1920*rv_r14 + 187888, rv_qsyn + 960*rv_r14)
     @177775 ns  call surfaceRoundLogicalAncilla(rv_anc, rv_anc + 1920*rv_r14 + 188848, rv_qsyn + 960*rv_r14 + 29760)
-  @235040 ns  c[rv_ic:rv_ic + 495] -> decode_syndrome  rounds=31
+  @229904 ns  c[rv_ic:rv_ic + 495] -> decode_syndrome  rounds=31
   for 0 <= rv_s6 < 31 every 0 ns:
     @245040 ns  c[rv_ic + 16*rv_s6:rv_ic + 16*rv_s6 + 15] -> parity  bits=16  ⊕ rv_catp8 < 16 . (c[rv_catp8 + rv_ic + 16*rv_s6] ∧ 1)  -> c[rv_qrec + 2*rv_s6]
   @214200 ns  syndrome[rv_qsyn:rv_qsyn + 29759] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @214200 ns  syndrome[rv_qsyn + 29760:rv_qsyn + 59519] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @245080 ns  c[rv_qrec:rv_qrec + 61] -> decode_syndrome  rounds=31
-  @254650 ns  measure  basis=Z  ancilla[rv_anc + 187329]  -> c[rv_ic + 496]
-  @255200 ns  release_ancilla  count=1  ancilla[rv_anc + 187329]
+  @259786 ns  measure  basis=Z  ancilla[rv_anc + 187329]  -> c[rv_ic + 496]
+  @260336 ns  release_ancilla  count=1  ancilla[rv_anc + 187329]
   @244570 ns  measure  basis=X  ancilla[rv_anc]  -> c[rv_qrec + 62]
   @244570 ns  measure  basis=X  ancilla[rv_anc + 31]  -> c[rv_qrec + 63]
   @244570 ns  measure  basis=X  ancilla[rv_anc + 62]  -> c[rv_qrec + 64]
@@ -151,9 +151,9 @@ gadget synthItemZ5[data: 961*ctrl + 961, ancilla: rv_anc + 247408, c: rv_ic + rv
   @244570 ns  measure  basis=X  ancilla[rv_anc + 868]  -> c[rv_qrec + 90]
   @244570 ns  measure  basis=X  ancilla[rv_anc + 899]  -> c[rv_qrec + 91]
   @244570 ns  measure  basis=X  ancilla[rv_anc + 930]  -> c[rv_qrec + 92]
-  @255200 ns  release_ancilla  count=961  patch  ancilla[rv_anc:rv_anc + 960]
+  @260336 ns  release_ancilla  count=961  patch  ancilla[rv_anc:rv_anc + 960]
   @245120 ns  c[rv_qrec + 62:rv_qrec + 92] -> decode_syndrome  rounds=1
-  @255080 ns  c[rv_qrec + 60:rv_qrec + 61] -> pauli_frame_update  Z data[961*rv_database + 961*w0:961*rv_database + 961*w0 + 30]
-  @255120 ns  c[rv_qrec + 62:rv_qrec + 92] -> pauli_frame_update  Z data[961*rv_database + 961*w0:961*rv_database + 961*w0 + 30]
-  @255160 ns  pauli_frame_update  Z data[961*rv_database + 961*w0:961*rv_database + 961*w0 + 30]
+  @260216 ns  c[rv_qrec + 60:rv_qrec + 61] -> pauli_frame_update  Z data[961*rv_database + 961*w0:961*rv_database + 961*w0 + 30]
+  @260256 ns  c[rv_qrec + 62:rv_qrec + 92] -> pauli_frame_update  Z data[961*rv_database + 961*w0:961*rv_database + 961*w0 + 30]
+  @260296 ns  pauli_frame_update  Z data[961*rv_database + 961*w0:961*rv_database + 961*w0 + 30]
 

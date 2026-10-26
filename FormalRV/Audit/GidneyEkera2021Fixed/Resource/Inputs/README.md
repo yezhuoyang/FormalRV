@@ -17,26 +17,29 @@ tile's syndrome round in flight (`d² − 1` gates), `2(d² − 1)` bits/µs of 
 paper's 1 µs cycle split into 25/50/550/250 ns primitives, a 10 µs reaction, and the paper's factory
 as a service (91 tiles, 130 for the `|AutoCCZ>` with its fix-up box, a CCZ time of `5·d` cycles).
 That rule, written out, reproduces `paper_title.machine` byte for byte at `d = 27`. `GE2021Fixed.machine`
-is the same rule with two inputs changed:
+is the same rule with the times that depend on the distance scaled, and two inputs changed:
 
 | Input | GE2021 title machine | GidneyEkera2021Fixed | Why |
 |---|---|---|---|
 | Code distance `d` | 27 | 31 | the subject of this study: idle error `0.1·(100p)^{(d+1)/2}` falls from `10⁻¹⁵` to `10⁻¹⁷` per block-round |
 | Board | 198 × 62 = 12,276 tiles | 248 × 62 = 15,376 tiles | the program's eight runway pieces in parallel need the decoders and classical bandwidth of more tiles (below) |
 | Factories | 28 | 36 | eight adder pieces hold four `|AutoCCZ>` requests each in flight |
+| Decode latency | 10 µs | 15.136 µs | the paper's reaction at `d = 27`, scaled by `(31/27)³`: the syndrome volume of a `d`-round window at a fixed decoder speed (Skoric et al., arXiv:2209.08552; Higgott and Gidney, arXiv:2303.15933). Single-unit real-time decoders grow faster with `d`; linear growth (11.48 µs) is the optimistic bound of parallel hardware |
+| Decoders per tile | 1 | 2 | a decoder unit runs at the paper distance's speed: at `d = 27` one decoder takes 10 µs for a 10-round job that arrives every 10.75 µs, and at 15.136 µs a tile needs two to keep pace (the compiler refuses one: maintenance alone needs 20,566 decoders) |
 
 Everything else follows from the rule:
 
 | Field | Value | Rule |
 |---|---|---|
 | `qubits` | 31,490,048 | 15,376 tiles × 2·32² |
-| `decoders` | 15,376 | one per tile |
+| `decoders` | 30,752 | two per tile |
 | `max_parallel_gates` | 14,760,960 | 960 per tile (`d² − 1`) |
 | `classical_data_bandwidth` | 29,521,920 bits/µs | 1,920 per tile |
 | `ancilla_bandwidth` | 59,043,840 qubits/µs | 3,840 per tile |
 | `qubit_routing_bandwidth` | 3,047,424 qubits/µs | 6 rows × 248 tiles × 2,048 qubits |
 | `decoder_bandwidth` | 960 bits/µs | one tile's syndrome per µs (GE2021: 728 = 27² − 1) |
-| primitive times, route latency, frame update, decoder latency, window | 25/50/550/250 ns, 100 ns, 40 ns, 10 µs, 10 rounds | GE2021's, unchanged |
+| primitive times, route latency, frame update, window | 25/50/550/250 ns, 100 ns, 40 ns, 10 rounds | GE2021's, unchanged |
+| `decoder_latency_ns` | 15,136 | `10 µs·(31/27)³`, rounded up |
 | `magic_state_latency_ns` | 155,000 | GE2021's CCZ time `5·d` cycles at `d = 31` (135,000 at 27) |
 | `spec factory_autoccz` | 266,240 workspace qubits, 8,649 output, 130 decoders | 130 tiles of 2,048 qubits; nine `d = 31` patches |
 | `spec factory_ccz`, `spec factory` (`|T>`) | 186,368 workspace qubits, 2,883 and 961 output, 91 decoders | 91 tiles; three patches and one |
@@ -47,8 +50,10 @@ level-2 distance to the data distance and its level-1 distance `d₁` separately
 `compute_distillation_error` is `1.0188·10⁻¹²` per CCZ state, against `5.4323·10⁻¹¹` at `(15, 27)`.
 The success bound charges `1.02·10⁻¹²` (`Semantic/Compilation/StochasticSuccess.factory_law`).
 
-**Why this board.** On the title board at `d = 31` (198 columns, 25,141,248 qubits) the background
-maintenance of the program's blocks takes one decoder and 1,920 bits/µs each, and the eight runway
+**Why this board.** (Measured with one decoder per tile and the 10 µs decode, before the latency was
+scaled; the board's width is set by classical bandwidth, which the scaling leaves unchanged.) On the
+title board at `d = 31` (198 columns, 25,141,248 qubits) the background maintenance of the program's
+blocks takes one decoder and 1,920 bits/µs each, and the eight runway
 pieces need about 4,600 more decoders and 9.6 M more bits/µs. The compiler's plan reserves
 29,359,255 bits/µs of classical bandwidth with them in parallel, and the VM refuses it on a
 240-column board (28,569,600). 248 columns is the smallest width whose classical bandwidth holds

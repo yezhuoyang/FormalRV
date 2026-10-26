@@ -69,12 +69,13 @@ Gidney2025's paper machine is a rule per surface-code tile (`../../../Gidney2025
 | `max_parallel_gates` | 1,670,760 | `d² − 1 = 728` per tile |
 | `classical_data_bandwidth` | 3,341,520 bits/µs | `2(d² − 1)` per tile |
 | `ancilla_bandwidth` | 6,683,040 qubits/µs | `4(d² − 1)` per tile |
-| `decoders` | 3,374 | one streaming decoder per patch: 126 compute + 144 hot storage + one per cold logical qubit (16 × 194) |
-| `decoder_bandwidth`, latency model | 728 bits/µs; `10000 + 1000·n/728` ns | one patch's syndrome per round; the paper's 10 µs reaction plus the transfer |
+| `decoders` | 6,748 | two streaming decoders per patch (126 compute + 144 hot storage + one per cold logical qubit, 16 × 194, twice): a decoder unit runs at the paper distance's speed, and a decode here takes up to `12.598/10 < 2` times as long, so two units per patch keep the paper's throughput |
+| `decoder_bandwidth`, latency model | 728 bits/µs; `12598 + 1000·n/728` ns | one patch's syndrome per round; the transfer plus a compute latency `10 µs·(27/25)³ = 12.598 µs`: the paper's 10 µs reaction at `d = 25`, scaled with the syndrome volume of a `d`-round window at a fixed decoder speed (Skoric et al., arXiv:2209.08552; Higgott and Gidney, arXiv:2303.15933). Real-time decoders measured on single units grow faster with `d`; linear growth (`10.8 µs`) is the optimistic bound of parallel hardware |
 | `factories` | 12 | ours: twice the paper's six |
 | `qubit_routing_bandwidth` | 1,000,000 qubits/µs | ours |
-| primitives, route latency, frame update, magic-state latency | 25/50/550/250 ns, 100 ns, 40 ns, 150 µs | the paper machine's |
-| factory contracts | the paper machine's at `d = 27` tile sizes | |
+| primitives, route latency, frame update | 25/50/550/250 ns, 100 ns, 40 ns | the paper machine's |
+| magic-state latency, CCZ and AutoCCZ factory latency | 162 µs | `6d` at `d = 27`: the paper's 150 rounds at `d = 25` are six lattice-surgery periods of `d` rounds (its CCZ period equals its lattice-surgery period, `150/6 = 25` µs), so they scale with the data distance |
+| factory contracts | the paper machine's at `d = 27` tile sizes; the T factory's 23 µs unchanged (cultivation ends in its own `d = 15` code whatever the data distance, arXiv:2409.17595) | |
 | maintenance | 16 yoked blocks, outer period 241,460,700 ns (5,252 inner rounds of 45,975 ns); 424 hot blocks | the program's blocks |
 
 **What the listing uses** (the VM's service reservations, strict mode): 12 of 12 factories, 2,621 of
@@ -96,7 +97,7 @@ it otherwise.
 | `gidney2025fixedlanes.point` | the parameter point at the lanes' `top = 8164` | written for the lanes |
 | `lanes.spec.args` | the `--specialize` scalars: the lanes' register bases (`accBase = 4713`, `bufBase = 4824` … `top = 8164`), `K = 16`, `dlogStride = 105`, `restStride = 208` | the lane program's layout clauses |
 | `gidney2025fixedlanes.layout` | the same code families; the exponent streams into the lanes' buffer `[bufBase + 6, bufBase + 12)` | written for the lanes |
-| `Gidney2025FixedLanes.machine` | the per-tile rule above on a 57.6 M-qubit board (36,734 tiles), with sixteen times this point's decoders (53,984), factories (192) and routing (16,000,000 qubits/µs); maintenance for the lanes' 5,131 hot blocks | the rule above |
+| `Gidney2025FixedLanes.machine` | the per-tile rule above on a 57.6 M-qubit board (36,734 tiles), with sixteen times this point's decoders (53,984), factories (192) and routing (16,000,000 qubits/µs); maintenance for the lanes' 5,131 hot blocks. It keeps the rule as it stood before 2026-10-26 (a 10 µs decode, 150 µs factories, one decoder per patch): the lane program has no verdict, and its listing's figures are a projection of that machine | the rule above, before the distance-scaled times |
 
 `residue_instance_cases` checks that both inputs files' scalars are the generator's formulas at
 their points.

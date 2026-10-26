@@ -1,11 +1,11 @@
 services GE2021Fixed.qec
-tick 500 ns
+tick 1 ns
 service syndrome_round 1000 ns
 service readout_round 1000 ns
-service decode_reaction 10000 ns
+service decode_reaction 15136 ns
 service magic_state_production 155000 ns
 assumption rounds source Library/1905.09749/source/main.tex:74 text Every lattice-surgery merge and syndrome-extraction round takes one 1-us cycle; a merge or extraction of r rounds takes r us (r = d = 31 in GE2021Fixed.qec).
 assumption readout source Library/1905.09749/source/main.tex:74 text A logical readout round takes one 1-us cycle.
-assumption decode source Library/1905.09749/source/main.tex:75 text A decode makes its outcome usable 10 us (the reaction time) after the rounds it reads.
+assumption decode source Library/1905.09749/source/main.tex:75 text A decode makes its outcome usable one reaction time after the rounds it reads. Each decode is scaled from the paper's 10 us at d = 27 by (d/27)^3, the syndrome volume of a d-round window at a fixed decoder speed (Skoric et al., arXiv:2209.08552; Higgott and Gidney, arXiv:2303.15933): 10 us x (31/27)^3 = 15.136 us at d = 31.
 assumption magic source Library/1905.09749/source/main.tex:799-800;Library/1905.09749/source/anc/estimate_costs.py:210 text A CCZ, AutoCCZ or T state is produced 5d = 155 us after its production starts (d = 31); productions are not limited in number at this layer.
 assumption system_limits source OURS text Factory counts, decoders, routing, parallel gates and qubits are System assumptions; this layer's value is the longest path.

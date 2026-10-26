@@ -5,8 +5,8 @@
  "status": "ESTABLISHED",
  "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
  "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
- "source_revision": "b3bf3e451",
- "binaries_built_from": "qec_sys_staged and resource_vm: the tree at b3bf3e451, built with dune in compiler/_build and ftq_vm/ocaml/_build (qec_sys_staged md5 f9b7e6ce09cf8a2384e7040ead6cbdfd); prepare_qec: the same tree with the opt-in lowering rule reset-read-linear (compiler/lib/qppm_to_qec/{rules1,optional_passes}.ml, committed with this report); the listing digests identify the compiled programs",
+ "source_revision": "ae8cf3810",
+ "binaries_built_from": "qec_sys_staged and resource_vm: the tree at ae8cf3810 (compiler and VM sources as at 328924f5f), built with dune in compiler/_build and ftq_vm/ocaml/_build (qec_sys_staged md5 c9fa049c1c7febab180323820979e26e); prepare_qec: the tree at b3bf3e451 with the opt-in lowering rule reset-read-linear; the listing digests identify the compiled programs",
  "vm_source_sha1": "0919f047321b7a1525c494d5014c39c79892eeb6",
  "recipe": {
   "qppm": "prepare_mapped_qppm FormalRV/Audit/GidneyEkera2021Fixed/GE2021Fixed.prog --accx-open -o GE2021Fixed.qppm (GE2021's .qppm after the line `code surface d=31`; each Toffoli through one |AutoCCZ>, S-ACCX and S-ACCX-OPEN, as progc compiles GE2021)",
@@ -17,7 +17,7 @@
  "artifacts": [
   {
    "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Inputs/GE2021Fixed.machine",
-   "md5": "b73b39c1872c3a35ca143eeb843f62f1"
+   "md5": "83bbd5abaf6bc6923161f9d7cf7ec94f"
   },
   {
    "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Inputs/GE2021Fixed.inputs",
@@ -25,11 +25,11 @@
   }
  ],
  "qec_md5": "390c474952283db85a82a6977d416d3b",
- "listing_md5": "1111c714483080e086012b9914fd1a63",
+ "listing_md5": "de5fdc058734448266856b8e0f40af43",
  "vm_report": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Reports/PaperPoint/vm.json",
  "listing_installed": "FormalRV/Audit/GidneyEkera2021Fixed/GE2021Fixed.sysprog",
  "written_specification": {
-  "program_runtime_ns": "411062122561245",
+  "program_runtime_ns": "421284068022944",
   "program_qubits": 29301611,
   "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line."
  },
@@ -37,35 +37,40 @@
   "status": "RESOURCE_VALIDATED",
   "mode": "resource-only-upper-bound",
   "require_specs": true,
-  "runtime_upper_bound_ns": 411062122561245,
+  "runtime_upper_bound_ns": 421284068022944,
   "peak_qubits_upper_bound": 29301611,
   "service_reservations": {
    "max_parallel_gates": 14114188,
    "factories": 36,
-   "decoders": 14859,
+   "decoders": 25558,
    "classical_data_bandwidth": 29359255,
    "qubit_routing_bandwidth": 3035180,
    "ancilla_bandwidth": 48948480
   },
-  "listing_md5": "1111c714483080e086012b9914fd1a63",
+  "listing_md5": "de5fdc058734448266856b8e0f40af43",
   "inputs_md5": "2ff6847c8ecc79765595b7ccd2e73573",
-  "machine_md5": "b73b39c1872c3a35ca143eeb843f62f1"
+  "machine_md5": "83bbd5abaf6bc6923161f9d7cf7ec94f"
  },
  "result": {
-  "runtime_ns": "411062122561245",
-  "hours": 114.18392293367917,
-  "days": 4.757663455569965
+  "runtime_ns": "421284068022944",
+  "hours": 117.02335222859556,
+  "days": 4.875973009524815
  },
  "failures": [],
- "compile_seconds": 965,
- "compile_peak_gb": 11.14,
- "vm_seconds": 471,
- "vm_peak_gb": 7.34,
+ "compile_seconds": 1251,
+ "compile_peak_gb": 10.93,
+ "vm_seconds": 577,
+ "vm_peak_gb": 6.77,
  "assumptions": [
   {
    "name": "machine",
    "source": "OURS",
-   "text": "GE2021's title-machine rule (GidneyEkera2021 GAP_AND_SENSITIVITY_2026_10_02.md section 3, reproduced byte for byte at d = 27) at d = 31 on a 248 x 62 board with 36 factories (Resource/Inputs/README.md)."
+   "text": "GE2021's title-machine rule (GidneyEkera2021 GAP_AND_SENSITIVITY_2026_10_02.md section 3, reproduced byte for byte at d = 27) at d = 31 on a 248 x 62 board with 36 factories (Resource/Inputs/README.md), with two decoders per tile: a decode takes 15.136 us, so one decoder no longer keeps pace with its tile's 10-round jobs."
+  },
+  {
+   "name": "reaction",
+   "source": "OURS (Skoric et al., arXiv:2209.08552; Higgott and Gidney, arXiv:2303.15933)",
+   "text": "A decode's compute latency is GE2021's 10 us at d = 27 scaled by (31/27)^3, the syndrome volume of a d-round window at a fixed decoder speed: decoder_latency_ns 15136."
   },
   {
    "name": "factory",

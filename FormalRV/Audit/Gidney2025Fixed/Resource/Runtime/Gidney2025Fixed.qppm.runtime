@@ -13,4 +13,4 @@ timed powerProduct
 reserve Pmod
 reserve Pm1
 specialize FormalRV/Audit/Gidney2025Fixed/Resource/Inputs/spec.args
-bound 639156551882000 ns
+bound 646727248271642 ns

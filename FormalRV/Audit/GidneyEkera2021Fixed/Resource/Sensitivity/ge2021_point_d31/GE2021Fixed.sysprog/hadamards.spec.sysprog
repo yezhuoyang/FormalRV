@@ -1,3 +1,3 @@
 spec hadamards:
-  resource { qubits: 8013653 total, runtime: 133047932 ns, service_window: 0 .. 133047932 ns, gates: 2383893 total, factories: 27 total, decoders: 2484 total, classical_data_bandwidth: 4769280 bits/us, qubit_routing_bandwidth: 172890 qubits/us, ancilla_bandwidth: 207468 qubits/us }
+  resource { qubits: 8013653 total, runtime: 138247276 ns, service_window: 0 .. 138247276 ns, gates: 2383893 total, factories: 27 total, decoders: 2511 total, classical_data_bandwidth: 4769280 bits/us, qubit_routing_bandwidth: 172890 qubits/us, ancilla_bandwidth: 207468 qubits/us }
 

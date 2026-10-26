@@ -6,8 +6,11 @@ The compiles between step 1 ([`Sensitivity/ge2021_point_d31`](../../Sensitivity/
 and the point of record ([`PaperPoint`](../PaperPoint), VM-validated). Each folder keeps the
 compiler's report (`compile.report.json`: options, md5 of the `.qec`, machine and inputs, the
 program's runtime and qubits, the root precheck against the machine), the machine and the inputs
-it was compiled on, and, where the VM was run, its verdict. The listings are not kept. Same
-compiler and VM as the point of record (b3bf3e451); `classical-headroom` only at the point of record.
+it was compiled on, and, where the VM was run, its verdict. The listings are not kept. Compiled at
+b3bf3e451 on machines with GE2021's 10 µs decode and one decoder per tile, before the study's times
+were scaled with the distance (2026-10-26); step 1 and the point of record were compiled again on
+the scaled machines, and these folders record how the point was found. `classical-headroom` only at
+the point of record.
 
 | folder | `.qec` | machine | inputs | runtime (compiler) | VM | listing md5 |
 |---|---|---|---|---:|---|---|

@@ -8,9 +8,9 @@ locations' fault budget `Σ q/(1 − q)` is at most `Λ` recovers the logarithm 
 least `exp(−Λ)·(0.887 − 2·10⁻⁹·32)`, under the paper's Assumption 2 for the recoverable event.
 This file bounds `Λ` for the System row of the point and evaluates the bound:
 
-* `gf_budget`: the locations below, at the rates below, give `Λ ≤ 0.1263`;
-* `gf_value`: then a run recovers with probability at least `0.7817` (`success_at_point`), so
-  at most `1.2793` runs are expected (Gidney2025's `expected_runs_printed`).
+* `gf_budget`: the locations below, at the rates below, give `Λ ≤ 0.129`;
+* `gf_value`: then a run recovers with probability at least `0.7796` (`success_at_point`), so
+  at most `1.2828` runs are expected (Gidney2025's `expected_runs_printed`).
 
 ## The rates: Gidney 2025's, extrapolated to the larger distances
 
@@ -28,10 +28,10 @@ This file bounds `Λ` for the System row of the point and evaluates the bound:
 
 ## The locations (stated inputs, not proved here)
 
-* `1,171,861,854,894,856` hot block-rounds: the program's 424 hot blocks (`top − m`) for the System row's
-  runtime, `2,763,825,129,468,018 ns` (the VM-validated listing, strict mode), in rounds of the
+* `1,198,345,224,467,088` hot block-rounds: the program's 424 hot blocks (`top − m`) for the System row's
+  runtime, `2,826,285,906,761,919 ns` (the VM-validated listing, strict mode), in rounds of the
   paper's `1 µs` cycle, rounded up (the listing's own round is `1,075 ns`, so this over-counts);
-* `44,221,202,071,504` cold block-rounds: its 16 yoked blocks for the same time;
+* `45,220,574,508,192` cold block-rounds: its 16 yoked blocks for the same time;
 * `3,186,566,451` CCZ-type states and `2,849` `|T>` states, the `.qppm`'s printed `N_T` at the point;
 * `800,418,067,999` logical measurements and `|Y+>` preparations, the printed `N_L`
   (`export_hierarchy --state-counts`, md5 `d9deeb12f7ac6352f085c112b5dfaa26` of the joined `.qppm`).
@@ -147,30 +147,30 @@ theorem value_of (Λ e v : ℝ) (he : Real.exp Λ ≤ e) (hv0 : 0 ≤ v)
 /-! ## Λ at the System row of the point -/
 
 /-- The rate caps of the System row's locations. -/
-noncomputable def gfCaps : List ℝ := capsOf 1171861854894856 44221202071504 3186566451 2849 800418067999
+noncomputable def gfCaps : List ℝ := capsOf 1198345224467088 45220574508192 3186566451 2849 800418067999
 
 theorem gf_caps_mem : ∀ c ∈ gfCaps, 0 ≤ c ∧ c < 1 := caps_mem _ _ _ _ _
 
-/-- ★ **The budget of the System row's locations** is at most `0.1263`. -/
-theorem gf_budget : (gfCaps.map (fun q ↦ q / (1 - q))).sum ≤ 1263 / 10000 := by
+/-- ★ **The budget of the System row's locations** is at most `0.129`. -/
+theorem gf_budget : (gfCaps.map (fun q ↦ q / (1 - q))).sum ≤ 129 / 1000 := by
   rw [gfCaps, caps_budget]
   unfold gfRateHot gfRateCold gfRateCCZ gfRateT gfRateL
   norm_num
 
-/-- `exp(0.1263) ≤ 1.1347`. -/
-theorem exp_lambda_le : Real.exp (1263 / 10000) ≤ 11347 / 10000 :=
+/-- `exp(0.129) ≤ 1.1377`. -/
+theorem exp_lambda_le : Real.exp (129 / 1000) ≤ 11377 / 10000 :=
   exp_le_of _ _ (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
-/-- ★★ **The bound at the point**: `exp(−0.1263) · s ≥ 0.7817` for a noiseless bound
+/-- ★★ **The bound at the point**: `exp(−0.129) · s ≥ 0.7796` for a noiseless bound
 `s ≥ 0.887 − 2·10⁻⁹·32`. -/
 theorem gf_value (s : ℝ) (hs : 887 / 1000 - 2 / 10 ^ 9 * 32 ≤ s) :
-    (7817 / 10 ^ 4 : ℝ) ≤ Real.exp (-(1263 / 10000)) * s :=
+    (7796 / 10 ^ 4 : ℝ) ≤ Real.exp (-(129 / 1000)) * s :=
   value_of _ _ _ exp_lambda_le (by norm_num) (by norm_num) s hs
 
 /-- ★★★★★ **The success probability at the Gidney2025Fixed point.** Under the paper's Assumption 2
 for the recoverable event, every realisation of the compiled artifact whose locations' fault budget
-is at most `0.1263` (`gf_budget`: the System row at the rates above) recovers the logarithm with
-probability at least `0.7817` per run, from every admitted input. -/
+is at most `0.129` (`gf_budget`: the System row at the rates above) recovers the logarithm with
+probability at least `0.7796` per run, from every admitted input. -/
 theorem success_at_point
     (hA2 : Assumption2On (recEv (2 ^ 1030) (2 ^ 1006) uS) uS)
     (D Bmax Rmax ab mb ma n : Nat) (hdata : uS "recTop" ≤ D)
@@ -185,11 +185,11 @@ theorem success_at_point
     (N : Square (uS "dim") → Square (uS "dim")) (qs : List ℝ)
     (hN : FaultGround (ctPolicy aenvS) g25Artifact.gadgets f F' aenvS (uS "dim") ab mb ma params
       g25Artifact.prog N qs)
-    (hlt : ∀ q ∈ qs, q < 1) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ 1263 / 10000)
+    (hlt : ∀ q ∈ qs, q < 1) (hΛ : (qs.map (fun q ↦ q / (1 - q))).sum ≤ 129 / 1000)
     (ρ : DensityMat (uS "dim")) (hvρ : ValidState ρ)
     (ha : StateAssertionHolds gDefs (topFuel 0 uS) pctx (uS "dim") trow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn (uS "dim") (pool ma mb (mb + r)) ρ) :
-    (7817 / 10 ^ 4 : ℝ) ≤
+    (7796 / 10 ^ 4 : ℝ) ≤
       (eventProb gDefs (topFuel 0 uS) pctx (uS "dim") (N ρ) (recPred (2 ^ 1030) (2 ^ 1006))).re :=
   (gf_value _ le_rfl).trans (point_success_fault hA2 D Bmax Rmax ab mb ma n hdata hD hA' hR hM hadm
     f F' sites r hfit hsites hrec N qs hN hlt _ hΛ ρ hvρ ha hcl)

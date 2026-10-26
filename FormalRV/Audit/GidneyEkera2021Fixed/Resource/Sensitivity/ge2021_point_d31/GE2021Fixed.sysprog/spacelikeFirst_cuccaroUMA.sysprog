@@ -1,4 +1,4 @@
-gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883, c: rv_ic + rv_qrec + 9323, syndrome: rv_is + rv_qsyn + 863040](a, b, cin, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 491000 ns:
+gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883, c: rv_ic + rv_qrec + 9323, syndrome: rv_is + rv_qsyn + 863040](a, b, cin, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 496136 ns:
   @0 ns  request_ancilla  count=961  patch  ancilla[rv_anc:rv_anc + 960]
   @0 ns  request_ancilla  count=961  patch  ancilla[rv_anc + 961:rv_anc + 1921]
   for 0 <= rv_h3 < 961 every 0 ns:
@@ -14,7 +14,7 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
   @450000 ns  syndrome[rv_is + 29760:rv_is + 59519] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @0 ns  request_ancilla  count=8649  patch  ancilla[rv_anc + 62403:rv_anc + 71051]
   @250 ns  ancilla[rv_anc + 62403:rv_anc + 71051] request_magic  state=|AutoCCZ>  with ancilla[rv_anc + 71052:rv_anc + 337291]
-  @491000 ns  release_ancilla  count=266240  ancilla[rv_anc + 71052:rv_anc + 337291]
+  @496136 ns  release_ancilla  count=266240  ancilla[rv_anc + 71052:rv_anc + 337291]
   @154975 ns  request_ancilla  count=1  ancilla[rv_anc + 337292]
   @155225 ns  H  ancilla[rv_anc + 337292]
   @155000 ns  request_ancilla  count=62  ancilla[rv_anc + 337293:rv_anc + 337354]
@@ -121,18 +121,18 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
     @156075 ns  route  ancilla[rv_anc + 2*rv_s17 + 337294], ancilla[rv_anc + 337292]
     @156175 ns  CNOT  ancilla[rv_anc + 2*rv_s17 + 337294], ancilla[rv_anc + 337292]
     @156225 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s17 + 337294]  -> c[rv_qrec + 2*rv_s17 + 63]
-  @491000 ns  release_ancilla  count=62  ancilla[rv_anc + 337293:rv_anc + 337354]
+  @496136 ns  release_ancilla  count=62  ancilla[rv_anc + 337293:rv_anc + 337354]
   for 0 <= rv_r25 < 31 every 1175 ns:
     @177775 ns  call surfaceRound(961*b + 961*rv_database, rv_anc + 1920*rv_r25 + 337851, rv_qsyn + 960*rv_r25 + 59520)
     @177775 ns  call surfaceRoundLogicalAncilla(rv_anc + 63364, rv_anc + 1920*rv_r25 + 338811, rv_qsyn + 960*rv_r25 + 89280)
-  @459195 ns  c[rv_ic:rv_ic + 495] -> decode_syndrome  rounds=31
+  @448923 ns  c[rv_ic:rv_ic + 495] -> decode_syndrome  rounds=31
   for 0 <= rv_s17 < 31 every 0 ns:
-    @469195 ns  c[rv_ic + 16*rv_s17:rv_ic + 16*rv_s17 + 15] -> parity  bits=16  ⊕ rv_catp19 < 16 . (c[rv_catp19 + rv_ic + 16*rv_s17] ∧ 1)  -> c[rv_qrec + 2*rv_s17 + 62]
+    @464059 ns  c[rv_ic + 16*rv_s17:rv_ic + 16*rv_s17 + 15] -> parity  bits=16  ⊕ rv_catp19 < 16 . (c[rv_catp19 + rv_ic + 16*rv_s17] ∧ 1)  -> c[rv_qrec + 2*rv_s17 + 62]
   @450000 ns  syndrome[rv_qsyn + 59520:rv_qsyn + 89279] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @450000 ns  syndrome[rv_qsyn + 89280:rv_qsyn + 119039] -> decode_syndrome  rounds=31  input_ns=31000 ns
-  @469235 ns  c[rv_qrec + 62:rv_qrec + 123] -> decode_syndrome  rounds=31
-  @490450 ns  measure  basis=Z  ancilla[rv_anc + 337292]  -> c[rv_ic + 496]
-  @491000 ns  release_ancilla  count=1  ancilla[rv_anc + 337292]
+  @464099 ns  c[rv_qrec + 62:rv_qrec + 123] -> decode_syndrome  rounds=31
+  @495586 ns  measure  basis=Z  ancilla[rv_anc + 337292]  -> c[rv_ic + 496]
+  @496136 ns  release_ancilla  count=1  ancilla[rv_anc + 337292]
   @479555 ns  c[rv_qrec + 122:rv_qrec + 123] -> pauli_frame_update
   when c[rv_qrec + 122:rv_qrec + 123]:
     @479595 ns  H  ancilla[rv_anc + 67208]
@@ -525,18 +525,18 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
     @156075 ns  route  ancilla[rv_anc + 2*rv_s31 + 397373], ancilla[rv_anc + 397371]
     @156175 ns  CNOT  ancilla[rv_anc + 2*rv_s31 + 397373], ancilla[rv_anc + 397371]
     @156225 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s31 + 397373]  -> c[rv_qrec + 2*rv_s31 + 1]
-  @491000 ns  release_ancilla  count=62  ancilla[rv_anc + 397372:rv_anc + 397433]
+  @496136 ns  release_ancilla  count=62  ancilla[rv_anc + 397372:rv_anc + 397433]
   for 0 <= rv_r39 < 31 every 1175 ns:
     @177775 ns  call surfaceRound(961*a + 961*rv_database, rv_anc + 1920*rv_r39 + 397930, rv_qsyn + 960*rv_r39)
     @177775 ns  call surfaceRoundLogicalAncilla(rv_anc + 62403, rv_anc + 1920*rv_r39 + 398890, rv_qsyn + 960*rv_r39 + 29760)
-  @459355 ns  c[rv_ic + 497:rv_ic + 992] -> decode_syndrome  rounds=31
+  @449083 ns  c[rv_ic + 497:rv_ic + 992] -> decode_syndrome  rounds=31
   for 0 <= rv_s31 < 31 every 0 ns:
-    @469355 ns  c[rv_ic + 16*rv_s31 + 497:rv_ic + 16*rv_s31 + 512] -> parity  bits=16  ⊕ rv_catp33 < 16 . (c[rv_catp33 + rv_ic + 16*rv_s31 + 497] ∧ 1)  -> c[rv_qrec + 2*rv_s31]
+    @464219 ns  c[rv_ic + 16*rv_s31 + 497:rv_ic + 16*rv_s31 + 512] -> parity  bits=16  ⊕ rv_catp33 < 16 . (c[rv_catp33 + rv_ic + 16*rv_s31 + 497] ∧ 1)  -> c[rv_qrec + 2*rv_s31]
   @450000 ns  syndrome[rv_qsyn:rv_qsyn + 29759] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @450000 ns  syndrome[rv_qsyn + 29760:rv_qsyn + 59519] -> decode_syndrome  rounds=31  input_ns=31000 ns
-  @469395 ns  c[rv_qrec:rv_qrec + 61] -> decode_syndrome  rounds=31
-  @490450 ns  measure  basis=Z  ancilla[rv_anc + 397371]  -> c[rv_ic + 993]
-  @491000 ns  release_ancilla  count=1  ancilla[rv_anc + 397371]
+  @464259 ns  c[rv_qrec:rv_qrec + 61] -> decode_syndrome  rounds=31
+  @495586 ns  measure  basis=Z  ancilla[rv_anc + 397371]  -> c[rv_ic + 993]
+  @496136 ns  release_ancilla  count=1  ancilla[rv_anc + 397371]
   @479435 ns  c[rv_qrec + 60:rv_qrec + 61] -> pauli_frame_update
   when c[rv_qrec + 60:rv_qrec + 61]:
     @479475 ns  H  ancilla[rv_anc + 65286]
@@ -940,18 +940,18 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
     @37525 ns  route  ancilla[rv_anc + 2*rv_s54 + 517933], ancilla[rv_anc + 517931]
     @37625 ns  CNOT  ancilla[rv_anc + 2*rv_s54 + 517933], ancilla[rv_anc + 517931]
     @37675 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s54 + 517933]  -> c[rv_qrec + 2*rv_s54 + 962]
-  @491000 ns  release_ancilla  count=62  ancilla[rv_anc + 517932:rv_anc + 517993]
+  @496136 ns  release_ancilla  count=62  ancilla[rv_anc + 517932:rv_anc + 517993]
   for 0 <= rv_r62 < 31 every 1175 ns:
     @59225 ns  call surfaceRoundLogicalAncilla(rv_anc, rv_anc + 1920*rv_r62 + 518490, rv_qsyn + 960*rv_r62 + 416640)
     @59225 ns  call surfaceRoundLogicalAncilla(rv_anc + 487210, rv_anc + 1920*rv_r62 + 519450, rv_qsyn + 960*rv_r62 + 446400)
-  @470800 ns  c[rv_ic + 994:rv_ic + 1489] -> decode_syndrome  rounds=31
+  @465664 ns  c[rv_ic + 994:rv_ic + 1489] -> decode_syndrome  rounds=31
   for 0 <= rv_s54 < 31 every 0 ns:
     @480800 ns  c[rv_ic + 16*rv_s54 + 994:rv_ic + 16*rv_s54 + 1009] -> parity  bits=16  ⊕ rv_catp56 < 16 . (c[rv_catp56 + rv_ic + 16*rv_s54 + 994] ∧ 1)  -> c[rv_qrec + 2*rv_s54 + 961]
   @450000 ns  syndrome[rv_qsyn + 416640:rv_qsyn + 446399] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @450000 ns  syndrome[rv_qsyn + 446400:rv_qsyn + 476159] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @480840 ns  c[rv_qrec + 961:rv_qrec + 1022] -> decode_syndrome  rounds=31
-  @490450 ns  measure  basis=Z  ancilla[rv_anc + 517931]  -> c[rv_ic + 1490]
-  @491000 ns  release_ancilla  count=1  ancilla[rv_anc + 517931]
+  @495586 ns  measure  basis=Z  ancilla[rv_anc + 517931]  -> c[rv_ic + 1490]
+  @496136 ns  release_ancilla  count=1  ancilla[rv_anc + 517931]
   @154975 ns  request_ancilla  count=1  ancilla[rv_anc + 578010]
   @155225 ns  H  ancilla[rv_anc + 578010]
   @155000 ns  request_ancilla  count=62  ancilla[rv_anc + 578011:rv_anc + 578072]
@@ -1058,18 +1058,18 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
     @156075 ns  route  ancilla[rv_anc + 2*rv_s68 + 578012], ancilla[rv_anc + 578010]
     @156175 ns  CNOT  ancilla[rv_anc + 2*rv_s68 + 578012], ancilla[rv_anc + 578010]
     @156225 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s68 + 578012]  -> c[rv_qrec + 2*rv_s68 + 125]
-  @491000 ns  release_ancilla  count=62  ancilla[rv_anc + 578011:rv_anc + 578072]
+  @496136 ns  release_ancilla  count=62  ancilla[rv_anc + 578011:rv_anc + 578072]
   for 0 <= rv_r76 < 31 every 1175 ns:
     @177775 ns  call surfaceRoundLogicalAncilla(rv_anc + 487210, rv_anc + 1920*rv_r76 + 578569, rv_qsyn + 960*rv_r76 + 119040)
     @177775 ns  call surfaceRoundLogicalAncilla(rv_anc + 64325, rv_anc + 1920*rv_r76 + 579529, rv_qsyn + 960*rv_r76 + 148800)
-  @459315 ns  c[rv_ic + 1491:rv_ic + 1986] -> decode_syndrome  rounds=31
+  @449043 ns  c[rv_ic + 1491:rv_ic + 1986] -> decode_syndrome  rounds=31
   for 0 <= rv_s68 < 31 every 0 ns:
-    @469315 ns  c[rv_ic + 16*rv_s68 + 1491:rv_ic + 16*rv_s68 + 1506] -> parity  bits=16  ⊕ rv_catp70 < 16 . (c[rv_catp70 + rv_ic + 16*rv_s68 + 1491] ∧ 1)  -> c[rv_qrec + 2*rv_s68 + 124]
+    @464179 ns  c[rv_ic + 16*rv_s68 + 1491:rv_ic + 16*rv_s68 + 1506] -> parity  bits=16  ⊕ rv_catp70 < 16 . (c[rv_catp70 + rv_ic + 16*rv_s68 + 1491] ∧ 1)  -> c[rv_qrec + 2*rv_s68 + 124]
   @450000 ns  syndrome[rv_qsyn + 119040:rv_qsyn + 148799] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @450000 ns  syndrome[rv_qsyn + 148800:rv_qsyn + 178559] -> decode_syndrome  rounds=31  input_ns=31000 ns
-  @469355 ns  c[rv_qrec + 124:rv_qrec + 185] -> decode_syndrome  rounds=31
-  @490450 ns  measure  basis=Z  ancilla[rv_anc + 578010]  -> c[rv_ic + 1987]
-  @491000 ns  release_ancilla  count=1  ancilla[rv_anc + 578010]
+  @464219 ns  c[rv_qrec + 124:rv_qrec + 185] -> decode_syndrome  rounds=31
+  @495586 ns  measure  basis=Z  ancilla[rv_anc + 578010]  -> c[rv_ic + 1987]
+  @496136 ns  release_ancilla  count=1  ancilla[rv_anc + 578010]
   @213925 ns  request_ancilla  count=1  ancilla[rv_anc + 638089]
   @214175 ns  H  ancilla[rv_anc + 638089]
   @213950 ns  request_ancilla  count=62  ancilla[rv_anc + 638090:rv_anc + 638151]
@@ -1176,18 +1176,18 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
     @215025 ns  route  ancilla[rv_anc + 2*rv_s82 + 638091], ancilla[rv_anc + 638089]
     @215125 ns  CNOT  ancilla[rv_anc + 2*rv_s82 + 638091], ancilla[rv_anc + 638089]
     @215175 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s82 + 638091]  -> c[rv_qrec + 2*rv_s82 + 652]
-  @491000 ns  release_ancilla  count=62  ancilla[rv_anc + 638090:rv_anc + 638151]
+  @496136 ns  release_ancilla  count=62  ancilla[rv_anc + 638090:rv_anc + 638151]
   for 0 <= rv_r90 < 31 every 1175 ns:
     @236725 ns  call surfaceRoundLogicalAncilla(rv_anc + 487210, rv_anc + 1920*rv_r90 + 638648, rv_qsyn + 960*rv_r90 + 178560)
     @236725 ns  call surfaceRoundLogicalAncilla(rv_anc + 31682, rv_anc + 1920*rv_r90 + 639608, rv_qsyn + 960*rv_r90 + 208320)
-  @470320 ns  c[rv_ic + 1988:rv_ic + 2483] -> decode_syndrome  rounds=31
+  @465184 ns  c[rv_ic + 1988:rv_ic + 2483] -> decode_syndrome  rounds=31
   for 0 <= rv_s82 < 31 every 0 ns:
     @480320 ns  c[rv_ic + 16*rv_s82 + 1988:rv_ic + 16*rv_s82 + 2003] -> parity  bits=16  ⊕ rv_catp84 < 16 . (c[rv_catp84 + rv_ic + 16*rv_s82 + 1988] ∧ 1)  -> c[rv_qrec + 2*rv_s82 + 651]
   @450000 ns  syndrome[rv_qsyn + 178560:rv_qsyn + 208319] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @450000 ns  syndrome[rv_qsyn + 208320:rv_qsyn + 238079] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @480360 ns  c[rv_qrec + 651:rv_qrec + 712] -> decode_syndrome  rounds=31
-  @490450 ns  measure  basis=Z  ancilla[rv_anc + 638089]  -> c[rv_ic + 2484]
-  @491000 ns  release_ancilla  count=1  ancilla[rv_anc + 638089]
+  @495586 ns  measure  basis=Z  ancilla[rv_anc + 638089]  -> c[rv_ic + 2484]
+  @496136 ns  release_ancilla  count=1  ancilla[rv_anc + 638089]
   @272875 ns  request_ancilla  count=1  ancilla[rv_anc + 698168]
   @273125 ns  H  ancilla[rv_anc + 698168]
   @272900 ns  request_ancilla  count=62  ancilla[rv_anc + 698169:rv_anc + 698230]
@@ -1294,18 +1294,18 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
     @273975 ns  route  ancilla[rv_anc + 2*rv_s96 + 698170], ancilla[rv_anc + 698168]
     @274075 ns  CNOT  ancilla[rv_anc + 2*rv_s96 + 698170], ancilla[rv_anc + 698168]
     @274125 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s96 + 698170]  -> c[rv_qrec + 2*rv_s96 + 714]
-  @491000 ns  release_ancilla  count=62  ancilla[rv_anc + 698169:rv_anc + 698230]
+  @496136 ns  release_ancilla  count=62  ancilla[rv_anc + 698169:rv_anc + 698230]
   for 0 <= rv_r104 < 31 every 1175 ns:
     @295675 ns  call surfaceRoundLogicalAncilla(rv_anc + 31682, rv_anc + 1920*rv_r104 + 698727, rv_qsyn + 960*rv_r104 + 238080)
     @295675 ns  call surfaceRound(961*a + 961*rv_database, rv_anc + 1920*rv_r104 + 699687, rv_qsyn + 960*rv_r104 + 267840)
-  @470440 ns  c[rv_ic + 2485:rv_ic + 2980] -> decode_syndrome  rounds=31
+  @465304 ns  c[rv_ic + 2485:rv_ic + 2980] -> decode_syndrome  rounds=31
   for 0 <= rv_s96 < 31 every 0 ns:
     @480440 ns  c[rv_ic + 16*rv_s96 + 2485:rv_ic + 16*rv_s96 + 2500] -> parity  bits=16  ⊕ rv_catp98 < 16 . (c[rv_catp98 + rv_ic + 16*rv_s96 + 2485] ∧ 1)  -> c[rv_qrec + 2*rv_s96 + 713]
   @450000 ns  syndrome[rv_qsyn + 238080:rv_qsyn + 267839] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @450000 ns  syndrome[rv_qsyn + 267840:rv_qsyn + 297599] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @480480 ns  c[rv_qrec + 713:rv_qrec + 774] -> decode_syndrome  rounds=31
-  @490450 ns  measure  basis=Z  ancilla[rv_anc + 698168]  -> c[rv_ic + 2981]
-  @491000 ns  release_ancilla  count=1  ancilla[rv_anc + 698168]
+  @495586 ns  measure  basis=Z  ancilla[rv_anc + 698168]  -> c[rv_ic + 2981]
+  @496136 ns  release_ancilla  count=1  ancilla[rv_anc + 698168]
   @331825 ns  request_ancilla  count=1  ancilla[rv_anc + 758247]
   @332075 ns  H  ancilla[rv_anc + 758247]
   @331850 ns  request_ancilla  count=62  ancilla[rv_anc + 758248:rv_anc + 758309]
@@ -1412,18 +1412,18 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
     @332925 ns  route  ancilla[rv_anc + 2*rv_s110 + 758249], ancilla[rv_anc + 758247]
     @333025 ns  CNOT  ancilla[rv_anc + 2*rv_s110 + 758249], ancilla[rv_anc + 758247]
     @333075 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s110 + 758249]  -> c[rv_qrec + 2*rv_s110 + 807]
-  @491000 ns  release_ancilla  count=62  ancilla[rv_anc + 758248:rv_anc + 758309]
+  @496136 ns  release_ancilla  count=62  ancilla[rv_anc + 758248:rv_anc + 758309]
   for 0 <= rv_r118 < 31 every 1175 ns:
     @354625 ns  call surfaceRound(961*a + 961*rv_database, rv_anc + 1920*rv_r118 + 758806, rv_qsyn + 960*rv_r118 + 297600)
     @354625 ns  call surfaceRoundLogicalAncilla(rv_anc + 961, rv_anc + 1920*rv_r118 + 759766, rv_qsyn + 960*rv_r118 + 327360)
-  @470280 ns  c[rv_ic + 2982:rv_ic + 3477] -> decode_syndrome  rounds=31
+  @465144 ns  c[rv_ic + 2982:rv_ic + 3477] -> decode_syndrome  rounds=31
   for 0 <= rv_s110 < 31 every 0 ns:
     @480280 ns  c[rv_ic + 16*rv_s110 + 2982:rv_ic + 16*rv_s110 + 2997] -> parity  bits=16  ⊕ rv_catp112 < 16 . (c[rv_catp112 + rv_ic + 16*rv_s110 + 2982] ∧ 1)  -> c[rv_qrec + 2*rv_s110 + 806]
   @450000 ns  syndrome[rv_qsyn + 297600:rv_qsyn + 327359] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @450000 ns  syndrome[rv_qsyn + 327360:rv_qsyn + 357119] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @480320 ns  c[rv_qrec + 806:rv_qrec + 867] -> decode_syndrome  rounds=31
-  @490450 ns  measure  basis=Z  ancilla[rv_anc + 758247]  -> c[rv_ic + 3478]
-  @491000 ns  release_ancilla  count=1  ancilla[rv_anc + 758247]
+  @495586 ns  measure  basis=Z  ancilla[rv_anc + 758247]  -> c[rv_ic + 3478]
+  @496136 ns  release_ancilla  count=1  ancilla[rv_anc + 758247]
   @390775 ns  request_ancilla  count=1  ancilla[rv_anc + 818326]
   @391025 ns  H  ancilla[rv_anc + 818326]
   @390800 ns  request_ancilla  count=62  ancilla[rv_anc + 818327:rv_anc + 818388]
@@ -1530,19 +1530,19 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
     @391875 ns  route  ancilla[rv_anc + 2*rv_s124 + 818328], ancilla[rv_anc + 818326]
     @391975 ns  CNOT  ancilla[rv_anc + 2*rv_s124 + 818328], ancilla[rv_anc + 818326]
     @392025 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s124 + 818328]  -> c[rv_qrec + 2*rv_s124 + 869]
-  @491000 ns  release_ancilla  count=62  ancilla[rv_anc + 818327:rv_anc + 818388]
+  @496136 ns  release_ancilla  count=62  ancilla[rv_anc + 818327:rv_anc + 818388]
   for 0 <= rv_r132 < 31 every 1175 ns:
     @413575 ns  call surfaceRoundLogicalAncilla(rv_anc + 961, rv_anc + 1920*rv_r132 + 818885, rv_qsyn + 960*rv_r132 + 357120)
     @413575 ns  call surfaceRound(961*b + 961*rv_database, rv_anc + 1920*rv_r132 + 819845, rv_qsyn + 960*rv_r132 + 386880)
-  @470520 ns  c[rv_ic + 3479:rv_ic + 3974] -> decode_syndrome  rounds=31
+  @465384 ns  c[rv_ic + 3479:rv_ic + 3974] -> decode_syndrome  rounds=31
   for 0 <= rv_s124 < 31 every 0 ns:
     @480520 ns  c[rv_ic + 16*rv_s124 + 3479:rv_ic + 16*rv_s124 + 3494] -> parity  bits=16  ⊕ rv_catp126 < 16 . (c[rv_catp126 + rv_ic + 16*rv_s124 + 3479] ∧ 1)  -> c[rv_qrec + 2*rv_s124 + 868]
   @450000 ns  syndrome[rv_qsyn + 357120:rv_qsyn + 386879] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @450000 ns  syndrome[rv_qsyn + 386880:rv_qsyn + 416639] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @480560 ns  c[rv_qrec + 868:rv_qrec + 929] -> decode_syndrome  rounds=31
-  @490450 ns  measure  basis=Z  ancilla[rv_anc + 818326]  -> c[rv_ic + 3975]
-  @491000 ns  release_ancilla  count=1  ancilla[rv_anc + 818326]
-  @490520 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 310:rv_qrec + 340] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
+  @495586 ns  measure  basis=Z  ancilla[rv_anc + 818326]  -> c[rv_ic + 3975]
+  @496136 ns  release_ancilla  count=1  ancilla[rv_anc + 818326]
+  @495656 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 310:rv_qrec + 340] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
   @480410 ns  measure  basis=Z  ancilla[rv_anc + 961]  -> c[rv_qrec + 930]
   @480410 ns  measure  basis=Z  ancilla[rv_anc + 962]  -> c[rv_qrec + 931]
   @480410 ns  measure  basis=Z  ancilla[rv_anc + 963]  -> c[rv_qrec + 932]
@@ -1574,7 +1574,7 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
   @480410 ns  measure  basis=Z  ancilla[rv_anc + 989]  -> c[rv_qrec + 958]
   @480410 ns  measure  basis=Z  ancilla[rv_anc + 990]  -> c[rv_qrec + 959]
   @480410 ns  measure  basis=Z  ancilla[rv_anc + 991]  -> c[rv_qrec + 960]
-  @491000 ns  release_ancilla  count=961  patch  ancilla[rv_anc + 961:rv_anc + 1921]
+  @496136 ns  release_ancilla  count=961  patch  ancilla[rv_anc + 961:rv_anc + 1921]
   @480960 ns  c[rv_qrec + 930:rv_qrec + 960] -> decode_syndrome  rounds=1
   @479770 ns  measure  basis=Z  ancilla[rv_anc + 31682]  -> c[rv_qrec + 775]
   @479770 ns  measure  basis=Z  ancilla[rv_anc + 31683]  -> c[rv_qrec + 776]
@@ -1607,7 +1607,7 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
   @479770 ns  measure  basis=Z  ancilla[rv_anc + 31710]  -> c[rv_qrec + 803]
   @479770 ns  measure  basis=Z  ancilla[rv_anc + 31711]  -> c[rv_qrec + 804]
   @479770 ns  measure  basis=Z  ancilla[rv_anc + 31712]  -> c[rv_qrec + 805]
-  @491000 ns  release_ancilla  count=961  patch  ancilla[rv_anc + 31682:rv_anc + 32642]
+  @496136 ns  release_ancilla  count=961  patch  ancilla[rv_anc + 31682:rv_anc + 32642]
   @480320 ns  c[rv_qrec + 775:rv_qrec + 805] -> decode_syndrome  rounds=1
   @479810 ns  measure  basis=X  ancilla[rv_anc + 64325]  -> c[rv_qrec + 248]
   @479810 ns  measure  basis=X  ancilla[rv_anc + 64356]  -> c[rv_qrec + 249]
@@ -1747,20 +1747,20 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
     @96475 ns  route  ancilla[rv_anc + 2*rv_s138 + 878407], ancilla[rv_anc + 878405]
     @96575 ns  CNOT  ancilla[rv_anc + 2*rv_s138 + 878407], ancilla[rv_anc + 878405]
     @96625 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s138 + 878407]  -> c[rv_qrec + 2*rv_s138 + 1024]
-  @491000 ns  release_ancilla  count=62  ancilla[rv_anc + 878406:rv_anc + 878467]
+  @496136 ns  release_ancilla  count=62  ancilla[rv_anc + 878406:rv_anc + 878467]
   for 0 <= rv_r146 < 31 every 1175 ns:
     @118175 ns  call surfaceRound(961*cin + 961*rv_database, rv_anc + 1920*rv_r146 + 878964, rv_qsyn + 960*rv_r146 + 476160)
     @118175 ns  call surfaceRoundLogicalAncilla(rv_anc, rv_anc + 1920*rv_r146 + 879924, rv_qsyn + 960*rv_r146 + 505920)
-  @459315 ns  c[rv_ic + 3976:rv_ic + 4471] -> decode_syndrome  rounds=31
+  @449043 ns  c[rv_ic + 3976:rv_ic + 4471] -> decode_syndrome  rounds=31
   for 0 <= rv_s138 < 31 every 0 ns:
-    @469315 ns  c[rv_ic + 16*rv_s138 + 3976:rv_ic + 16*rv_s138 + 3991] -> parity  bits=16  ⊕ rv_catp140 < 16 . (c[rv_catp140 + rv_ic + 16*rv_s138 + 3976] ∧ 1)  -> c[rv_qrec + 2*rv_s138 + 1023]
+    @464179 ns  c[rv_ic + 16*rv_s138 + 3976:rv_ic + 16*rv_s138 + 3991] -> parity  bits=16  ⊕ rv_catp140 < 16 . (c[rv_catp140 + rv_ic + 16*rv_s138 + 3976] ∧ 1)  -> c[rv_qrec + 2*rv_s138 + 1023]
   @450000 ns  syndrome[rv_qsyn + 476160:rv_qsyn + 505919] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @450000 ns  syndrome[rv_qsyn + 505920:rv_qsyn + 535679] -> decode_syndrome  rounds=31  input_ns=31000 ns
-  @469355 ns  c[rv_qrec + 1023:rv_qrec + 1084] -> decode_syndrome  rounds=31
-  @490450 ns  measure  basis=Z  ancilla[rv_anc + 878405]  -> c[rv_ic + 4472]
-  @491000 ns  release_ancilla  count=1  ancilla[rv_anc + 878405]
-  @490520 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity149 < 2 . (c[839*rv_parity149 + rv_qrec + 184:899*rv_parity149 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1333]
-  @490560 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 1333] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
+  @464219 ns  c[rv_qrec + 1023:rv_qrec + 1084] -> decode_syndrome  rounds=31
+  @495586 ns  measure  basis=Z  ancilla[rv_anc + 878405]  -> c[rv_ic + 4472]
+  @496136 ns  release_ancilla  count=1  ancilla[rv_anc + 878405]
+  @495656 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity149 < 2 . (c[839*rv_parity149 + rv_qrec + 184:899*rv_parity149 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1333]
+  @495696 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 1333] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
   @479355 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity150 < 2 . (c[839*rv_parity150 + rv_qrec + 184:899*rv_parity150 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1334]
   @479395 ns  c[rv_qrec + 1334] -> pauli_frame_update
   when c[rv_qrec + 1334]:
@@ -2015,21 +2015,21 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
   @480050 ns  measure  basis=X  ancilla[rv_anc + 70959]  -> c[rv_qrec + 648]
   @480050 ns  measure  basis=X  ancilla[rv_anc + 70990]  -> c[rv_qrec + 649]
   @480050 ns  measure  basis=X  ancilla[rv_anc + 71021]  -> c[rv_qrec + 650]
-  @491000 ns  release_ancilla  count=8649  patch  ancilla[rv_anc + 62403:rv_anc + 71051]
+  @496136 ns  release_ancilla  count=8649  patch  ancilla[rv_anc + 62403:rv_anc + 71051]
   @480680 ns  c[rv_qrec + 558:rv_qrec + 588] -> decode_syndrome  rounds=1
   @480600 ns  c[rv_qrec + 620:rv_qrec + 650] -> decode_syndrome  rounds=1
-  @490600 ns  c[rv_qrec + 341:rv_qrec + 371] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
-  @490640 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 341:rv_qrec + 371] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
-  @490640 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity152 < 2 . (c[839*rv_parity152 + rv_qrec + 184:899*rv_parity152 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1336]
-  @490680 ns  c[rv_qrec + 1336], c[rv_qrec + 527:rv_qrec + 557] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
-  @490680 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity153 < 2 . (c[839*rv_parity153 + rv_qrec + 184:899*rv_parity153 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1337]
-  @490720 ns  c[rv_qrec + 1337], c[rv_qrec + 60:rv_qrec + 61] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
-  @490760 ns  c[rv_qrec + 620:rv_qrec + 650] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
-  @490760 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity154 < 2 . (c[839*rv_parity154 + rv_qrec + 184:899*rv_parity154 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1338]
-  @490800 ns  c[rv_qrec + 1338], c[rv_qrec + 620:rv_qrec + 650] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
-  @490800 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity155 < 2 . (c[839*rv_parity155 + rv_qrec + 184:899*rv_parity155 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1339]
-  @490840 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 1339] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
-  @490880 ns  c[rv_qrec + 217:rv_qrec + 247] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
+  @495736 ns  c[rv_qrec + 341:rv_qrec + 371] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
+  @495776 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 341:rv_qrec + 371] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
+  @495776 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity152 < 2 . (c[839*rv_parity152 + rv_qrec + 184:899*rv_parity152 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1336]
+  @495816 ns  c[rv_qrec + 1336], c[rv_qrec + 527:rv_qrec + 557] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
+  @495816 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity153 < 2 . (c[839*rv_parity153 + rv_qrec + 184:899*rv_parity153 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1337]
+  @495856 ns  c[rv_qrec + 1337], c[rv_qrec + 60:rv_qrec + 61] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
+  @495896 ns  c[rv_qrec + 620:rv_qrec + 650] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
+  @495896 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity154 < 2 . (c[839*rv_parity154 + rv_qrec + 184:899*rv_parity154 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1338]
+  @495936 ns  c[rv_qrec + 1338], c[rv_qrec + 620:rv_qrec + 650] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
+  @495936 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity155 < 2 . (c[839*rv_parity155 + rv_qrec + 184:899*rv_parity155 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1339]
+  @495976 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 1339] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
+  @496016 ns  c[rv_qrec + 217:rv_qrec + 247] -> pauli_frame_update  Z data[961*b + 961*rv_database:961*b + 961*rv_database + 30]
   @480210 ns  measure  basis=Z  ancilla[rv_anc]  -> c[rv_qrec + 1085]
   @480210 ns  measure  basis=Z  ancilla[rv_anc + 1]  -> c[rv_qrec + 1086]
   @480210 ns  measure  basis=Z  ancilla[rv_anc + 2]  -> c[rv_qrec + 1087]
@@ -2061,7 +2061,7 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
   @480210 ns  measure  basis=Z  ancilla[rv_anc + 28]  -> c[rv_qrec + 1113]
   @480210 ns  measure  basis=Z  ancilla[rv_anc + 29]  -> c[rv_qrec + 1114]
   @480210 ns  measure  basis=Z  ancilla[rv_anc + 30]  -> c[rv_qrec + 1115]
-  @491000 ns  release_ancilla  count=961  patch  ancilla[rv_anc:rv_anc + 960]
+  @496136 ns  release_ancilla  count=961  patch  ancilla[rv_anc:rv_anc + 960]
   @480760 ns  c[rv_qrec + 1085:rv_qrec + 1115] -> decode_syndrome  rounds=1
   @154600 ns  measure  basis=Z  data[961*cin + 961*rv_database]  -> c[rv_qrec + 1116]
   @154600 ns  measure  basis=Z  data[961*cin + 961*rv_database + 1]  -> c[rv_qrec + 1117]
@@ -2104,31 +2104,31 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
     @189065 ns  call surfaceRound(961*cin + 961*rv_database, rv_anc + 960*rv_round163 + 968244, rv_is + 960*rv_round163 + 148800)
   @450000 ns  syndrome[rv_is + 148800:rv_is + 178559] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @480800 ns  c[rv_qrec + 1116:rv_qrec + 1146] -> decode_syndrome  rounds=1
-  @490400 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=4  ⊕ rv_parity164 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1340]
-  @490440 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 496:rv_qrec + 526] -> parity  bits=33  ⊕ rv_parity165 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 496:rv_qrec + 526] ∧ 1)  -> c[rv_qrec + 1341]
-  @490520 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 60:rv_qrec + 61] -> parity  bits=4  ⊕ rv_parity166 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 60:rv_qrec + 61] ∧ 1)  -> c[rv_qrec + 1342]
-  @490560 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 403:rv_qrec + 433] -> parity  bits=33  ⊕ rv_parity167 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 403:rv_qrec + 433] ∧ 1)  -> c[rv_qrec + 1343]
-  @490600 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 372:rv_qrec + 402] -> parity  bits=33  ⊕ rv_parity168 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 372:rv_qrec + 402] ∧ 1)  -> c[rv_qrec + 1344]
-  @490680 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=4  ⊕ rv_parity169 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1345]
-  @490720 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 279:rv_qrec + 309] -> parity  bits=33  ⊕ rv_parity170 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 279:rv_qrec + 309] ∧ 1)  -> c[rv_qrec + 1346]
-  @490320 ns  c[rv_qrec:rv_qrec + 3314] -> parity  bits=33  ⊕ rv_parity171 < 2 . (c[rv_qrec + (1 - (868 - (62*rv_parity171 + (866 - 91*rv_parity171)))) + (866 - 91*rv_parity171):rv_qrec + (866 - 91*rv_parity171) + (868 - (62*rv_parity171 + (866 - 91*rv_parity171))) - 1] ∧ 1)  -> c[rv_qrec + 1347]
-  @490360 ns  c[rv_qrec:rv_qrec + 4118] -> parity  bits=3  ⊕ rv_parity172 < 2 . (c[rv_qrec + (1 - (1348 - (635*rv_parity172 + (1347 - 636*rv_parity172)))) + (1347 - 636*rv_parity172):rv_qrec + (1347 - 636*rv_parity172) + (1348 - (635*rv_parity172 + (1347 - 636*rv_parity172))) - 1] ∧ 1)  -> c[rv_qrec + 1348]
-  @490400 ns  c[rv_qrec:rv_qrec + 3223] -> parity  bits=32  ⊕ rv_parity173 < 2 . (c[rv_qrec + (1 - (1349 - (1070*rv_parity173 + (1348 - 1100*rv_parity173)))) + (1348 - 1100*rv_parity173):rv_qrec + (1348 - 1100*rv_parity173) + (1349 - (1070*rv_parity173 + (1348 - 1100*rv_parity173))) - 1] ∧ 1)  -> c[rv_qrec + 1349]
-  @490440 ns  c[rv_qrec:rv_qrec + 5379] -> parity  bits=2  ⊕ rv_parity174 < 2 . (c[rv_qrec + (1 - (1350 - (9*rv_parity174 + (1349 - 9*rv_parity174)))) + (1349 - 9*rv_parity174):rv_qrec + (1349 - 9*rv_parity174) + (1350 - (9*rv_parity174 + (1349 - 9*rv_parity174))) - 1] ∧ 1)  -> c[rv_qrec + 1350]
-  @490480 ns  c[rv_qrec:rv_qrec + 5383] -> parity  bits=2  ⊕ rv_parity175 < 2 . (c[rv_qrec + (1 - (1351 - (9*rv_parity175 + (1350 - 9*rv_parity175)))) + (1350 - 9*rv_parity175):rv_qrec + (1350 - 9*rv_parity175) + (1351 - (9*rv_parity175 + (1350 - 9*rv_parity175))) - 1] ∧ 1)  -> c[rv_qrec + 1351]
-  @490520 ns  c[rv_qrec:rv_qrec + 3725] -> parity  bits=32  ⊕ rv_parity176 < 2 . (c[rv_qrec + (1 - (1352 - (825*rv_parity176 + (1351 - 855*rv_parity176)))) + (1351 - 855*rv_parity176):rv_qrec + (1351 - 855*rv_parity176) + (1352 - (825*rv_parity176 + (1351 - 855*rv_parity176))) - 1] ∧ 1)  -> c[rv_qrec + 1352]
-  @490560 ns  c[rv_qrec:rv_qrec + 5389] -> parity  bits=2  ⊕ rv_parity177 < 2 . (c[rv_qrec + (1 - (1353 - (10*rv_parity177 + (1352 - 10*rv_parity177)))) + (1352 - 10*rv_parity177):rv_qrec + (1352 - 10*rv_parity177) + (1353 - (10*rv_parity177 + (1352 - 10*rv_parity177))) - 1] ∧ 1)  -> c[rv_qrec + 1353]
-  @490600 ns  c[rv_qrec:rv_qrec + 5393] -> parity  bits=2  ⊕ rv_parity178 < 2 . (c[rv_qrec + (1 - (1354 - (10*rv_parity178 + (1353 - 10*rv_parity178)))) + (1353 - 10*rv_parity178):rv_qrec + (1353 - 10*rv_parity178) + (1354 - (10*rv_parity178 + (1353 - 10*rv_parity178))) - 1] ∧ 1)  -> c[rv_qrec + 1354]
-  @490640 ns  c[rv_qrec:rv_qrec + 5397] -> parity  bits=2  ⊕ rv_parity179 < 2 . (c[rv_qrec + (1 - (1355 - (10*rv_parity179 + (1354 - 10*rv_parity179)))) + (1354 - 10*rv_parity179):rv_qrec + (1354 - 10*rv_parity179) + (1355 - (10*rv_parity179 + (1354 - 10*rv_parity179))) - 1] ∧ 1)  -> c[rv_qrec + 1355]
-  @490680 ns  c[rv_qrec:rv_qrec + 3485] -> parity  bits=32  ⊕ rv_parity180 < 2 . (c[rv_qrec + (1 - (1356 - (953*rv_parity180 + (1355 - 983*rv_parity180)))) + (1355 - 983*rv_parity180):rv_qrec + (1355 - 983*rv_parity180) + (1356 - (953*rv_parity180 + (1355 - 983*rv_parity180))) - 1] ∧ 1)  -> c[rv_qrec + 1356]
-  @490720 ns  c[rv_qrec:rv_qrec + 5403] -> parity  bits=2  ⊕ rv_parity181 < 2 . (c[rv_qrec + (1 - (1357 - (11*rv_parity181 + (1356 - 11*rv_parity181)))) + (1356 - 11*rv_parity181):rv_qrec + (1356 - 11*rv_parity181) + (1357 - (11*rv_parity181 + (1356 - 11*rv_parity181))) - 1] ∧ 1)  -> c[rv_qrec + 1357]
-  @490760 ns  c[rv_qrec:rv_qrec + 5407] -> parity  bits=2  ⊕ rv_parity182 < 2 . (c[rv_qrec + (1 - (1358 - (11*rv_parity182 + (1357 - 11*rv_parity182)))) + (1357 - 11*rv_parity182):rv_qrec + (1357 - 11*rv_parity182) + (1358 - (11*rv_parity182 + (1357 - 11*rv_parity182))) - 1] ∧ 1)  -> c[rv_qrec + 1358]
-  @490800 ns  c[rv_qrec:rv_qrec + 4917] -> parity  bits=32  ⊕ rv_parity183 < 2 . (c[rv_qrec + (1 - (1359 - (243*rv_parity183 + (1358 - 273*rv_parity183)))) + (1358 - 273*rv_parity183):rv_qrec + (1358 - 273*rv_parity183) + (1359 - (243*rv_parity183 + (1358 - 273*rv_parity183))) - 1] ∧ 1)  -> c[rv_qrec + 1359]
-  @490840 ns  c[rv_qrec:rv_qrec + 4981] -> parity  bits=32  ⊕ rv_parity184 < 2 . (c[rv_qrec + (1 - (1360 - (213*rv_parity184 + (1359 - 243*rv_parity184)))) + (1359 - 243*rv_parity184):rv_qrec + (1359 - 243*rv_parity184) + (1360 - (213*rv_parity184 + (1359 - 243*rv_parity184))) - 1] ∧ 1)  -> c[rv_qrec + 1360]
-  @490880 ns  c[rv_qrec:rv_qrec + 4704] -> parity  bits=63  ⊕ rv_parity185 < 2 . (c[rv_qrec + (1 - (1361 - (338*rv_parity185 + (1360 - 399*rv_parity185)))) + (1360 - 399*rv_parity185):rv_qrec + (1360 - 399*rv_parity185) + (1361 - (338*rv_parity185 + (1360 - 399*rv_parity185))) - 1] ∧ 1)  -> c[rv_qrec + 1361]
-  @490920 ns  c[rv_qrec + 1361] -> pauli_frame_update  X data[961*b + 961*rv_database], X data[961*b + 961*rv_database + 31], X data[961*b + 961*rv_database + 62], X data[961*b + 961*rv_database + 93], X data[961*b + 961*rv_database + 124], X data[961*b + 961*rv_database + 155], X data[961*b + 961*rv_database + 186], X data[961*b + 961*rv_database + 217], X data[961*b + 961*rv_database + 248], X data[961*b + 961*rv_database + 279], X data[961*b + 961*rv_database + 310], X data[961*b + 961*rv_database + 341], X data[961*b + 961*rv_database + 372], X data[961*b + 961*rv_database + 403], X data[961*b + 961*rv_database + 434], X data[961*b + 961*rv_database + 465], X data[961*b + 961*rv_database + 496], X data[961*b + 961*rv_database + 527], X data[961*b + 961*rv_database + 558], X data[961*b + 961*rv_database + 589], X data[961*b + 961*rv_database + 620], X data[961*b + 961*rv_database + 651], X data[961*b + 961*rv_database + 682], X data[961*b + 961*rv_database + 713], X data[961*b + 961*rv_database + 744], X data[961*b + 961*rv_database + 775], X data[961*b + 961*rv_database + 806], X data[961*b + 961*rv_database + 837], X data[961*b + 961*rv_database + 868], X data[961*b + 961*rv_database + 899], X data[961*b + 961*rv_database + 930]
-  @490960 ns  c[rv_qrec + 775:rv_qrec + 805] -> parity  bits=31  ⊕ rv_parity186 < 1 . (c[rv_qrec + 775:rv_qrec + 805] ∧ 1)  -> c[rv_qrec + 1891]
-  @490960 ns  c[rv_qrec + 930:rv_qrec + 960] -> pauli_frame_update  X data[961*b + 961*rv_database], X data[961*b + 961*rv_database + 31], X data[961*b + 961*rv_database + 62], X data[961*b + 961*rv_database + 93], X data[961*b + 961*rv_database + 124], X data[961*b + 961*rv_database + 155], X data[961*b + 961*rv_database + 186], X data[961*b + 961*rv_database + 217], X data[961*b + 961*rv_database + 248], X data[961*b + 961*rv_database + 279], X data[961*b + 961*rv_database + 310], X data[961*b + 961*rv_database + 341], X data[961*b + 961*rv_database + 372], X data[961*b + 961*rv_database + 403], X data[961*b + 961*rv_database + 434], X data[961*b + 961*rv_database + 465], X data[961*b + 961*rv_database + 496], X data[961*b + 961*rv_database + 527], X data[961*b + 961*rv_database + 558], X data[961*b + 961*rv_database + 589], X data[961*b + 961*rv_database + 620], X data[961*b + 961*rv_database + 651], X data[961*b + 961*rv_database + 682], X data[961*b + 961*rv_database + 713], X data[961*b + 961*rv_database + 744], X data[961*b + 961*rv_database + 775], X data[961*b + 961*rv_database + 806], X data[961*b + 961*rv_database + 837], X data[961*b + 961*rv_database + 868], X data[961*b + 961*rv_database + 899], X data[961*b + 961*rv_database + 930]
+  @495536 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=4  ⊕ rv_parity164 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1340]
+  @495576 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 496:rv_qrec + 526] -> parity  bits=33  ⊕ rv_parity165 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 496:rv_qrec + 526] ∧ 1)  -> c[rv_qrec + 1341]
+  @495656 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 60:rv_qrec + 61] -> parity  bits=4  ⊕ rv_parity166 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 60:rv_qrec + 61] ∧ 1)  -> c[rv_qrec + 1342]
+  @495696 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 403:rv_qrec + 433] -> parity  bits=33  ⊕ rv_parity167 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 403:rv_qrec + 433] ∧ 1)  -> c[rv_qrec + 1343]
+  @495736 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 372:rv_qrec + 402] -> parity  bits=33  ⊕ rv_parity168 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 372:rv_qrec + 402] ∧ 1)  -> c[rv_qrec + 1344]
+  @495816 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=4  ⊕ rv_parity169 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1345]
+  @495856 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 279:rv_qrec + 309] -> parity  bits=33  ⊕ rv_parity170 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 279:rv_qrec + 309] ∧ 1)  -> c[rv_qrec + 1346]
+  @495456 ns  c[rv_qrec:rv_qrec + 3314] -> parity  bits=33  ⊕ rv_parity171 < 2 . (c[rv_qrec + (1 - (868 - (62*rv_parity171 + (866 - 91*rv_parity171)))) + (866 - 91*rv_parity171):rv_qrec + (866 - 91*rv_parity171) + (868 - (62*rv_parity171 + (866 - 91*rv_parity171))) - 1] ∧ 1)  -> c[rv_qrec + 1347]
+  @495496 ns  c[rv_qrec:rv_qrec + 4118] -> parity  bits=3  ⊕ rv_parity172 < 2 . (c[rv_qrec + (1 - (1348 - (635*rv_parity172 + (1347 - 636*rv_parity172)))) + (1347 - 636*rv_parity172):rv_qrec + (1347 - 636*rv_parity172) + (1348 - (635*rv_parity172 + (1347 - 636*rv_parity172))) - 1] ∧ 1)  -> c[rv_qrec + 1348]
+  @495536 ns  c[rv_qrec:rv_qrec + 3223] -> parity  bits=32  ⊕ rv_parity173 < 2 . (c[rv_qrec + (1 - (1349 - (1070*rv_parity173 + (1348 - 1100*rv_parity173)))) + (1348 - 1100*rv_parity173):rv_qrec + (1348 - 1100*rv_parity173) + (1349 - (1070*rv_parity173 + (1348 - 1100*rv_parity173))) - 1] ∧ 1)  -> c[rv_qrec + 1349]
+  @495576 ns  c[rv_qrec:rv_qrec + 5379] -> parity  bits=2  ⊕ rv_parity174 < 2 . (c[rv_qrec + (1 - (1350 - (9*rv_parity174 + (1349 - 9*rv_parity174)))) + (1349 - 9*rv_parity174):rv_qrec + (1349 - 9*rv_parity174) + (1350 - (9*rv_parity174 + (1349 - 9*rv_parity174))) - 1] ∧ 1)  -> c[rv_qrec + 1350]
+  @495616 ns  c[rv_qrec:rv_qrec + 5383] -> parity  bits=2  ⊕ rv_parity175 < 2 . (c[rv_qrec + (1 - (1351 - (9*rv_parity175 + (1350 - 9*rv_parity175)))) + (1350 - 9*rv_parity175):rv_qrec + (1350 - 9*rv_parity175) + (1351 - (9*rv_parity175 + (1350 - 9*rv_parity175))) - 1] ∧ 1)  -> c[rv_qrec + 1351]
+  @495656 ns  c[rv_qrec:rv_qrec + 3725] -> parity  bits=32  ⊕ rv_parity176 < 2 . (c[rv_qrec + (1 - (1352 - (825*rv_parity176 + (1351 - 855*rv_parity176)))) + (1351 - 855*rv_parity176):rv_qrec + (1351 - 855*rv_parity176) + (1352 - (825*rv_parity176 + (1351 - 855*rv_parity176))) - 1] ∧ 1)  -> c[rv_qrec + 1352]
+  @495696 ns  c[rv_qrec:rv_qrec + 5389] -> parity  bits=2  ⊕ rv_parity177 < 2 . (c[rv_qrec + (1 - (1353 - (10*rv_parity177 + (1352 - 10*rv_parity177)))) + (1352 - 10*rv_parity177):rv_qrec + (1352 - 10*rv_parity177) + (1353 - (10*rv_parity177 + (1352 - 10*rv_parity177))) - 1] ∧ 1)  -> c[rv_qrec + 1353]
+  @495736 ns  c[rv_qrec:rv_qrec + 5393] -> parity  bits=2  ⊕ rv_parity178 < 2 . (c[rv_qrec + (1 - (1354 - (10*rv_parity178 + (1353 - 10*rv_parity178)))) + (1353 - 10*rv_parity178):rv_qrec + (1353 - 10*rv_parity178) + (1354 - (10*rv_parity178 + (1353 - 10*rv_parity178))) - 1] ∧ 1)  -> c[rv_qrec + 1354]
+  @495776 ns  c[rv_qrec:rv_qrec + 5397] -> parity  bits=2  ⊕ rv_parity179 < 2 . (c[rv_qrec + (1 - (1355 - (10*rv_parity179 + (1354 - 10*rv_parity179)))) + (1354 - 10*rv_parity179):rv_qrec + (1354 - 10*rv_parity179) + (1355 - (10*rv_parity179 + (1354 - 10*rv_parity179))) - 1] ∧ 1)  -> c[rv_qrec + 1355]
+  @495816 ns  c[rv_qrec:rv_qrec + 3485] -> parity  bits=32  ⊕ rv_parity180 < 2 . (c[rv_qrec + (1 - (1356 - (953*rv_parity180 + (1355 - 983*rv_parity180)))) + (1355 - 983*rv_parity180):rv_qrec + (1355 - 983*rv_parity180) + (1356 - (953*rv_parity180 + (1355 - 983*rv_parity180))) - 1] ∧ 1)  -> c[rv_qrec + 1356]
+  @495856 ns  c[rv_qrec:rv_qrec + 5403] -> parity  bits=2  ⊕ rv_parity181 < 2 . (c[rv_qrec + (1 - (1357 - (11*rv_parity181 + (1356 - 11*rv_parity181)))) + (1356 - 11*rv_parity181):rv_qrec + (1356 - 11*rv_parity181) + (1357 - (11*rv_parity181 + (1356 - 11*rv_parity181))) - 1] ∧ 1)  -> c[rv_qrec + 1357]
+  @495896 ns  c[rv_qrec:rv_qrec + 5407] -> parity  bits=2  ⊕ rv_parity182 < 2 . (c[rv_qrec + (1 - (1358 - (11*rv_parity182 + (1357 - 11*rv_parity182)))) + (1357 - 11*rv_parity182):rv_qrec + (1357 - 11*rv_parity182) + (1358 - (11*rv_parity182 + (1357 - 11*rv_parity182))) - 1] ∧ 1)  -> c[rv_qrec + 1358]
+  @495936 ns  c[rv_qrec:rv_qrec + 4917] -> parity  bits=32  ⊕ rv_parity183 < 2 . (c[rv_qrec + (1 - (1359 - (243*rv_parity183 + (1358 - 273*rv_parity183)))) + (1358 - 273*rv_parity183):rv_qrec + (1358 - 273*rv_parity183) + (1359 - (243*rv_parity183 + (1358 - 273*rv_parity183))) - 1] ∧ 1)  -> c[rv_qrec + 1359]
+  @495976 ns  c[rv_qrec:rv_qrec + 4981] -> parity  bits=32  ⊕ rv_parity184 < 2 . (c[rv_qrec + (1 - (1360 - (213*rv_parity184 + (1359 - 243*rv_parity184)))) + (1359 - 243*rv_parity184):rv_qrec + (1359 - 243*rv_parity184) + (1360 - (213*rv_parity184 + (1359 - 243*rv_parity184))) - 1] ∧ 1)  -> c[rv_qrec + 1360]
+  @496016 ns  c[rv_qrec:rv_qrec + 4704] -> parity  bits=63  ⊕ rv_parity185 < 2 . (c[rv_qrec + (1 - (1361 - (338*rv_parity185 + (1360 - 399*rv_parity185)))) + (1360 - 399*rv_parity185):rv_qrec + (1360 - 399*rv_parity185) + (1361 - (338*rv_parity185 + (1360 - 399*rv_parity185))) - 1] ∧ 1)  -> c[rv_qrec + 1361]
+  @496056 ns  c[rv_qrec + 1361] -> pauli_frame_update  X data[961*b + 961*rv_database], X data[961*b + 961*rv_database + 31], X data[961*b + 961*rv_database + 62], X data[961*b + 961*rv_database + 93], X data[961*b + 961*rv_database + 124], X data[961*b + 961*rv_database + 155], X data[961*b + 961*rv_database + 186], X data[961*b + 961*rv_database + 217], X data[961*b + 961*rv_database + 248], X data[961*b + 961*rv_database + 279], X data[961*b + 961*rv_database + 310], X data[961*b + 961*rv_database + 341], X data[961*b + 961*rv_database + 372], X data[961*b + 961*rv_database + 403], X data[961*b + 961*rv_database + 434], X data[961*b + 961*rv_database + 465], X data[961*b + 961*rv_database + 496], X data[961*b + 961*rv_database + 527], X data[961*b + 961*rv_database + 558], X data[961*b + 961*rv_database + 589], X data[961*b + 961*rv_database + 620], X data[961*b + 961*rv_database + 651], X data[961*b + 961*rv_database + 682], X data[961*b + 961*rv_database + 713], X data[961*b + 961*rv_database + 744], X data[961*b + 961*rv_database + 775], X data[961*b + 961*rv_database + 806], X data[961*b + 961*rv_database + 837], X data[961*b + 961*rv_database + 868], X data[961*b + 961*rv_database + 899], X data[961*b + 961*rv_database + 930]
+  @496096 ns  c[rv_qrec + 775:rv_qrec + 805] -> parity  bits=31  ⊕ rv_parity186 < 1 . (c[rv_qrec + 775:rv_qrec + 805] ∧ 1)  -> c[rv_qrec + 1891]
+  @496096 ns  c[rv_qrec + 930:rv_qrec + 960] -> pauli_frame_update  X data[961*b + 961*rv_database], X data[961*b + 961*rv_database + 31], X data[961*b + 961*rv_database + 62], X data[961*b + 961*rv_database + 93], X data[961*b + 961*rv_database + 124], X data[961*b + 961*rv_database + 155], X data[961*b + 961*rv_database + 186], X data[961*b + 961*rv_database + 217], X data[961*b + 961*rv_database + 248], X data[961*b + 961*rv_database + 279], X data[961*b + 961*rv_database + 310], X data[961*b + 961*rv_database + 341], X data[961*b + 961*rv_database + 372], X data[961*b + 961*rv_database + 403], X data[961*b + 961*rv_database + 434], X data[961*b + 961*rv_database + 465], X data[961*b + 961*rv_database + 496], X data[961*b + 961*rv_database + 527], X data[961*b + 961*rv_database + 558], X data[961*b + 961*rv_database + 589], X data[961*b + 961*rv_database + 620], X data[961*b + 961*rv_database + 651], X data[961*b + 961*rv_database + 682], X data[961*b + 961*rv_database + 713], X data[961*b + 961*rv_database + 744], X data[961*b + 961*rv_database + 775], X data[961*b + 961*rv_database + 806], X data[961*b + 961*rv_database + 837], X data[961*b + 961*rv_database + 868], X data[961*b + 961*rv_database + 899], X data[961*b + 961*rv_database + 930]
   @0 ns  request_ancilla  count=961  patch  ancilla[rv_anc + 998004:rv_anc + 998964]
   for 0 <= rv_h188 < 961 every 0 ns:
     @250 ns  H  ancilla[rv_anc + rv_h188 + 998004]
@@ -2241,19 +2241,19 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
     @223215 ns  route  ancilla[rv_anc + 2*rv_s195 + 1028727], ancilla[rv_anc + 1028725]
     @223315 ns  CNOT  ancilla[rv_anc + 2*rv_s195 + 1028727], ancilla[rv_anc + 1028725]
     @223365 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s195 + 1028727]  -> c[rv_qrec + 2*rv_s195 + 1148]
-  @491000 ns  release_ancilla  count=62  ancilla[rv_anc + 1028726:rv_anc + 1028787]
+  @496136 ns  release_ancilla  count=62  ancilla[rv_anc + 1028726:rv_anc + 1028787]
   for 0 <= rv_r203 < 31 every 1175 ns:
     @244915 ns  call surfaceRoundLogicalAncilla(rv_anc + 998004, rv_anc + 1920*rv_r203 + 1029284, rv_qsyn + 960*rv_r203 + 535680)
     @244915 ns  call surfaceRound(961*cin + 961*rv_database, rv_anc + 1920*rv_r203 + 1030244, rv_qsyn + 960*rv_r203 + 565440)
-  @470800 ns  c[rv_ic + 5434:rv_ic + 5929] -> decode_syndrome  rounds=31
+  @465664 ns  c[rv_ic + 5434:rv_ic + 5929] -> decode_syndrome  rounds=31
   for 0 <= rv_s195 < 31 every 0 ns:
     @480800 ns  c[rv_ic + 16*rv_s195 + 5434:rv_ic + 16*rv_s195 + 5449] -> parity  bits=16  ⊕ rv_catp197 < 16 . (c[rv_catp197 + rv_ic + 16*rv_s195 + 5434] ∧ 1)  -> c[rv_qrec + 2*rv_s195 + 1147]
   @450000 ns  syndrome[rv_qsyn + 535680:rv_qsyn + 565439] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @450000 ns  syndrome[rv_qsyn + 565440:rv_qsyn + 595199] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @480840 ns  c[rv_qrec + 1147:rv_qrec + 1208] -> decode_syndrome  rounds=31
-  @490450 ns  measure  basis=Z  ancilla[rv_anc + 1028725]  -> c[rv_ic + 5930]
-  @491000 ns  release_ancilla  count=1  ancilla[rv_anc + 1028725]
-  @490840 ns  c[rv_qrec + 1147:rv_qrec + 1208] -> pauli_frame_update  X data[961*cin + 961*rv_database], X data[961*cin + 961*rv_database + 31], X data[961*cin + 961*rv_database + 62], X data[961*cin + 961*rv_database + 93], X data[961*cin + 961*rv_database + 124], X data[961*cin + 961*rv_database + 155], X data[961*cin + 961*rv_database + 186], X data[961*cin + 961*rv_database + 217], X data[961*cin + 961*rv_database + 248], X data[961*cin + 961*rv_database + 279], X data[961*cin + 961*rv_database + 310], X data[961*cin + 961*rv_database + 341], X data[961*cin + 961*rv_database + 372], X data[961*cin + 961*rv_database + 403], X data[961*cin + 961*rv_database + 434], X data[961*cin + 961*rv_database + 465], X data[961*cin + 961*rv_database + 496], X data[961*cin + 961*rv_database + 527], X data[961*cin + 961*rv_database + 558], X data[961*cin + 961*rv_database + 589], X data[961*cin + 961*rv_database + 620], X data[961*cin + 961*rv_database + 651], X data[961*cin + 961*rv_database + 682], X data[961*cin + 961*rv_database + 713], X data[961*cin + 961*rv_database + 744], X data[961*cin + 961*rv_database + 775], X data[961*cin + 961*rv_database + 806], X data[961*cin + 961*rv_database + 837], X data[961*cin + 961*rv_database + 868], X data[961*cin + 961*rv_database + 899], X data[961*cin + 961*rv_database + 930]
+  @495586 ns  measure  basis=Z  ancilla[rv_anc + 1028725]  -> c[rv_ic + 5930]
+  @496136 ns  release_ancilla  count=1  ancilla[rv_anc + 1028725]
+  @495976 ns  c[rv_qrec + 1147:rv_qrec + 1208] -> pauli_frame_update  X data[961*cin + 961*rv_database], X data[961*cin + 961*rv_database + 31], X data[961*cin + 961*rv_database + 62], X data[961*cin + 961*rv_database + 93], X data[961*cin + 961*rv_database + 124], X data[961*cin + 961*rv_database + 155], X data[961*cin + 961*rv_database + 186], X data[961*cin + 961*rv_database + 217], X data[961*cin + 961*rv_database + 248], X data[961*cin + 961*rv_database + 279], X data[961*cin + 961*rv_database + 310], X data[961*cin + 961*rv_database + 341], X data[961*cin + 961*rv_database + 372], X data[961*cin + 961*rv_database + 403], X data[961*cin + 961*rv_database + 434], X data[961*cin + 961*rv_database + 465], X data[961*cin + 961*rv_database + 496], X data[961*cin + 961*rv_database + 527], X data[961*cin + 961*rv_database + 558], X data[961*cin + 961*rv_database + 589], X data[961*cin + 961*rv_database + 620], X data[961*cin + 961*rv_database + 651], X data[961*cin + 961*rv_database + 682], X data[961*cin + 961*rv_database + 713], X data[961*cin + 961*rv_database + 744], X data[961*cin + 961*rv_database + 775], X data[961*cin + 961*rv_database + 806], X data[961*cin + 961*rv_database + 837], X data[961*cin + 961*rv_database + 868], X data[961*cin + 961*rv_database + 899], X data[961*cin + 961*rv_database + 930]
   @281065 ns  request_ancilla  count=1  ancilla[rv_anc + 1088804]
   @281315 ns  H  ancilla[rv_anc + 1088804]
   @281090 ns  request_ancilla  count=62  ancilla[rv_anc + 1088805:rv_anc + 1088866]
@@ -2360,18 +2360,18 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
     @282165 ns  route  ancilla[rv_anc + 2*rv_s209 + 1088806], ancilla[rv_anc + 1088804]
     @282265 ns  CNOT  ancilla[rv_anc + 2*rv_s209 + 1088806], ancilla[rv_anc + 1088804]
     @282315 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s209 + 1088806]  -> c[rv_qrec + 2*rv_s209 + 1210]
-  @491000 ns  release_ancilla  count=62  ancilla[rv_anc + 1088805:rv_anc + 1088866]
+  @496136 ns  release_ancilla  count=62  ancilla[rv_anc + 1088805:rv_anc + 1088866]
   for 0 <= rv_r217 < 31 every 1175 ns:
     @303865 ns  call surfaceRoundLogicalAncilla(rv_anc + 487210, rv_anc + 1920*rv_r217 + 1089363, rv_qsyn + 960*rv_r217 + 595200)
     @303865 ns  call surfaceRoundLogicalAncilla(rv_anc + 998004, rv_anc + 1920*rv_r217 + 1090323, rv_qsyn + 960*rv_r217 + 624960)
-  @470440 ns  c[rv_ic + 5931:rv_ic + 6426] -> decode_syndrome  rounds=31
+  @465304 ns  c[rv_ic + 5931:rv_ic + 6426] -> decode_syndrome  rounds=31
   for 0 <= rv_s209 < 31 every 0 ns:
     @480440 ns  c[rv_ic + 16*rv_s209 + 5931:rv_ic + 16*rv_s209 + 5946] -> parity  bits=16  ⊕ rv_catp211 < 16 . (c[rv_catp211 + rv_ic + 16*rv_s209 + 5931] ∧ 1)  -> c[rv_qrec + 2*rv_s209 + 1209]
   @450000 ns  syndrome[rv_qsyn + 595200:rv_qsyn + 624959] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @450000 ns  syndrome[rv_qsyn + 624960:rv_qsyn + 654719] -> decode_syndrome  rounds=31  input_ns=31000 ns
   @480480 ns  c[rv_qrec + 1209:rv_qrec + 1270] -> decode_syndrome  rounds=31
-  @490450 ns  measure  basis=Z  ancilla[rv_anc + 1088804]  -> c[rv_ic + 6427]
-  @491000 ns  release_ancilla  count=1  ancilla[rv_anc + 1088804]
+  @495586 ns  measure  basis=Z  ancilla[rv_anc + 1088804]  -> c[rv_ic + 6427]
+  @496136 ns  release_ancilla  count=1  ancilla[rv_anc + 1088804]
   @479810 ns  measure  basis=Z  ancilla[rv_anc + 487210]  -> c[rv_qrec + 1271]
   @479810 ns  measure  basis=Z  ancilla[rv_anc + 487211]  -> c[rv_qrec + 1272]
   @479810 ns  measure  basis=Z  ancilla[rv_anc + 487212]  -> c[rv_qrec + 1273]
@@ -2403,29 +2403,29 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
   @479810 ns  measure  basis=Z  ancilla[rv_anc + 487238]  -> c[rv_qrec + 1299]
   @479810 ns  measure  basis=Z  ancilla[rv_anc + 487239]  -> c[rv_qrec + 1300]
   @479810 ns  measure  basis=Z  ancilla[rv_anc + 487240]  -> c[rv_qrec + 1301]
-  @491000 ns  release_ancilla  count=961  patch  ancilla[rv_anc + 487210:rv_anc + 488170]
+  @496136 ns  release_ancilla  count=961  patch  ancilla[rv_anc + 487210:rv_anc + 488170]
   @480360 ns  c[rv_qrec + 1271:rv_qrec + 1301] -> decode_syndrome  rounds=1
-  @490360 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=4  ⊕ rv_parity220 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1362]
-  @490400 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 496:rv_qrec + 526] -> parity  bits=33  ⊕ rv_parity221 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 496:rv_qrec + 526] ∧ 1)  -> c[rv_qrec + 1363]
-  @490480 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 60:rv_qrec + 61] -> parity  bits=4  ⊕ rv_parity222 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 60:rv_qrec + 61] ∧ 1)  -> c[rv_qrec + 1364]
-  @490520 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 403:rv_qrec + 433] -> parity  bits=33  ⊕ rv_parity223 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 403:rv_qrec + 433] ∧ 1)  -> c[rv_qrec + 1365]
-  @490560 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 372:rv_qrec + 402] -> parity  bits=33  ⊕ rv_parity224 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 372:rv_qrec + 402] ∧ 1)  -> c[rv_qrec + 1366]
-  @490640 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=4  ⊕ rv_parity225 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1367]
-  @490680 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 279:rv_qrec + 309] -> parity  bits=33  ⊕ rv_parity226 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 279:rv_qrec + 309] ∧ 1)  -> c[rv_qrec + 1368]
-  @490360 ns  c[rv_qrec:rv_qrec + 3099] -> parity  bits=62  ⊕ rv_parity227 < 2 . (c[rv_qrec + (1 - (1302 - (1023*rv_parity227 + (1271 - 1023*rv_parity227)))) + (1271 - 1023*rv_parity227):rv_qrec + (1271 - 1023*rv_parity227) + (1302 - (1023*rv_parity227 + (1271 - 1023*rv_parity227))) - 1] ∧ 1)  -> c[rv_qrec + 1369]
-  @490400 ns  c[rv_qrec:rv_qrec + 5463] -> parity  bits=2  ⊕ rv_parity228 < 2 . (c[rv_qrec + (1 - (1370 - (7*rv_parity228 + (1369 - 7*rv_parity228)))) + (1369 - 7*rv_parity228):rv_qrec + (1369 - 7*rv_parity228) + (1370 - (7*rv_parity228 + (1369 - 7*rv_parity228))) - 1] ∧ 1)  -> c[rv_qrec + 1370]
-  @490440 ns  c[rv_qrec:rv_qrec + 5467] -> parity  bits=2  ⊕ rv_parity229 < 2 . (c[rv_qrec + (1 - (1371 - (7*rv_parity229 + (1370 - 7*rv_parity229)))) + (1370 - 7*rv_parity229):rv_qrec + (1370 - 7*rv_parity229) + (1371 - (7*rv_parity229 + (1370 - 7*rv_parity229))) - 1] ∧ 1)  -> c[rv_qrec + 1371]
-  @490480 ns  c[rv_qrec:rv_qrec + 3765] -> parity  bits=32  ⊕ rv_parity230 < 2 . (c[rv_qrec + (1 - (1372 - (845*rv_parity230 + (1371 - 875*rv_parity230)))) + (1371 - 875*rv_parity230):rv_qrec + (1371 - 875*rv_parity230) + (1372 - (845*rv_parity230 + (1371 - 875*rv_parity230))) - 1] ∧ 1)  -> c[rv_qrec + 1372]
-  @490520 ns  c[rv_qrec:rv_qrec + 5473] -> parity  bits=2  ⊕ rv_parity231 < 2 . (c[rv_qrec + (1 - (1373 - (8*rv_parity231 + (1372 - 8*rv_parity231)))) + (1372 - 8*rv_parity231):rv_qrec + (1372 - 8*rv_parity231) + (1373 - (8*rv_parity231 + (1372 - 8*rv_parity231))) - 1] ∧ 1)  -> c[rv_qrec + 1373]
-  @490560 ns  c[rv_qrec:rv_qrec + 5477] -> parity  bits=2  ⊕ rv_parity232 < 2 . (c[rv_qrec + (1 - (1374 - (8*rv_parity232 + (1373 - 8*rv_parity232)))) + (1373 - 8*rv_parity232):rv_qrec + (1373 - 8*rv_parity232) + (1374 - (8*rv_parity232 + (1373 - 8*rv_parity232))) - 1] ∧ 1)  -> c[rv_qrec + 1374]
-  @490600 ns  c[rv_qrec:rv_qrec + 5481] -> parity  bits=2  ⊕ rv_parity233 < 2 . (c[rv_qrec + (1 - (1375 - (8*rv_parity233 + (1374 - 8*rv_parity233)))) + (1374 - 8*rv_parity233):rv_qrec + (1374 - 8*rv_parity233) + (1375 - (8*rv_parity233 + (1374 - 8*rv_parity233))) - 1] ∧ 1)  -> c[rv_qrec + 1375]
-  @490640 ns  c[rv_qrec:rv_qrec + 3525] -> parity  bits=32  ⊕ rv_parity234 < 2 . (c[rv_qrec + (1 - (1376 - (973*rv_parity234 + (1375 - 1003*rv_parity234)))) + (1375 - 1003*rv_parity234):rv_qrec + (1375 - 1003*rv_parity234) + (1376 - (973*rv_parity234 + (1375 - 1003*rv_parity234))) - 1] ∧ 1)  -> c[rv_qrec + 1376]
-  @490680 ns  c[rv_qrec:rv_qrec + 5487] -> parity  bits=2  ⊕ rv_parity235 < 2 . (c[rv_qrec + (1 - (1377 - (9*rv_parity235 + (1376 - 9*rv_parity235)))) + (1376 - 9*rv_parity235):rv_qrec + (1376 - 9*rv_parity235) + (1377 - (9*rv_parity235 + (1376 - 9*rv_parity235))) - 1] ∧ 1)  -> c[rv_qrec + 1377]
-  @490720 ns  c[rv_qrec:rv_qrec + 5491] -> parity  bits=2  ⊕ rv_parity236 < 2 . (c[rv_qrec + (1 - (1378 - (9*rv_parity236 + (1377 - 9*rv_parity236)))) + (1377 - 9*rv_parity236):rv_qrec + (1377 - 9*rv_parity236) + (1378 - (9*rv_parity236 + (1377 - 9*rv_parity236))) - 1] ∧ 1)  -> c[rv_qrec + 1378]
-  @490760 ns  c[rv_qrec:rv_qrec + 4957] -> parity  bits=32  ⊕ rv_parity237 < 2 . (c[rv_qrec + (1 - (1379 - (263*rv_parity237 + (1378 - 293*rv_parity237)))) + (1378 - 293*rv_parity237):rv_qrec + (1378 - 293*rv_parity237) + (1379 - (263*rv_parity237 + (1378 - 293*rv_parity237))) - 1] ∧ 1)  -> c[rv_qrec + 1379]
-  @490800 ns  c[rv_qrec:rv_qrec + 5021] -> parity  bits=32  ⊕ rv_parity238 < 2 . (c[rv_qrec + (1 - (1380 - (233*rv_parity238 + (1379 - 263*rv_parity238)))) + (1379 - 263*rv_parity238):rv_qrec + (1379 - 263*rv_parity238) + (1380 - (233*rv_parity238 + (1379 - 263*rv_parity238))) - 1] ∧ 1)  -> c[rv_qrec + 1380]
-  @490840 ns  c[rv_qrec:rv_qrec + 4744] -> parity  bits=63  ⊕ rv_parity239 < 2 . (c[rv_qrec + (1 - (1381 - (358*rv_parity239 + (1380 - 419*rv_parity239)))) + (1380 - 419*rv_parity239):rv_qrec + (1380 - 419*rv_parity239) + (1381 - (358*rv_parity239 + (1380 - 419*rv_parity239))) - 1] ∧ 1)  -> c[rv_qrec + 1381]
-  @490880 ns  c[rv_qrec + 1381] -> pauli_frame_update  X data[961*cin + 961*rv_database], X data[961*cin + 961*rv_database + 31], X data[961*cin + 961*rv_database + 62], X data[961*cin + 961*rv_database + 93], X data[961*cin + 961*rv_database + 124], X data[961*cin + 961*rv_database + 155], X data[961*cin + 961*rv_database + 186], X data[961*cin + 961*rv_database + 217], X data[961*cin + 961*rv_database + 248], X data[961*cin + 961*rv_database + 279], X data[961*cin + 961*rv_database + 310], X data[961*cin + 961*rv_database + 341], X data[961*cin + 961*rv_database + 372], X data[961*cin + 961*rv_database + 403], X data[961*cin + 961*rv_database + 434], X data[961*cin + 961*rv_database + 465], X data[961*cin + 961*rv_database + 496], X data[961*cin + 961*rv_database + 527], X data[961*cin + 961*rv_database + 558], X data[961*cin + 961*rv_database + 589], X data[961*cin + 961*rv_database + 620], X data[961*cin + 961*rv_database + 651], X data[961*cin + 961*rv_database + 682], X data[961*cin + 961*rv_database + 713], X data[961*cin + 961*rv_database + 744], X data[961*cin + 961*rv_database + 775], X data[961*cin + 961*rv_database + 806], X data[961*cin + 961*rv_database + 837], X data[961*cin + 961*rv_database + 868], X data[961*cin + 961*rv_database + 899], X data[961*cin + 961*rv_database + 930]
+  @495496 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=4  ⊕ rv_parity220 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1362]
+  @495536 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 496:rv_qrec + 526] -> parity  bits=33  ⊕ rv_parity221 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 496:rv_qrec + 526] ∧ 1)  -> c[rv_qrec + 1363]
+  @495616 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 60:rv_qrec + 61] -> parity  bits=4  ⊕ rv_parity222 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 60:rv_qrec + 61] ∧ 1)  -> c[rv_qrec + 1364]
+  @495656 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 403:rv_qrec + 433] -> parity  bits=33  ⊕ rv_parity223 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 403:rv_qrec + 433] ∧ 1)  -> c[rv_qrec + 1365]
+  @495696 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 372:rv_qrec + 402] -> parity  bits=33  ⊕ rv_parity224 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 372:rv_qrec + 402] ∧ 1)  -> c[rv_qrec + 1366]
+  @495776 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=4  ⊕ rv_parity225 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1367]
+  @495816 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 279:rv_qrec + 309] -> parity  bits=33  ⊕ rv_parity226 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 279:rv_qrec + 309] ∧ 1)  -> c[rv_qrec + 1368]
+  @495496 ns  c[rv_qrec:rv_qrec + 3099] -> parity  bits=62  ⊕ rv_parity227 < 2 . (c[rv_qrec + (1 - (1302 - (1023*rv_parity227 + (1271 - 1023*rv_parity227)))) + (1271 - 1023*rv_parity227):rv_qrec + (1271 - 1023*rv_parity227) + (1302 - (1023*rv_parity227 + (1271 - 1023*rv_parity227))) - 1] ∧ 1)  -> c[rv_qrec + 1369]
+  @495536 ns  c[rv_qrec:rv_qrec + 5463] -> parity  bits=2  ⊕ rv_parity228 < 2 . (c[rv_qrec + (1 - (1370 - (7*rv_parity228 + (1369 - 7*rv_parity228)))) + (1369 - 7*rv_parity228):rv_qrec + (1369 - 7*rv_parity228) + (1370 - (7*rv_parity228 + (1369 - 7*rv_parity228))) - 1] ∧ 1)  -> c[rv_qrec + 1370]
+  @495576 ns  c[rv_qrec:rv_qrec + 5467] -> parity  bits=2  ⊕ rv_parity229 < 2 . (c[rv_qrec + (1 - (1371 - (7*rv_parity229 + (1370 - 7*rv_parity229)))) + (1370 - 7*rv_parity229):rv_qrec + (1370 - 7*rv_parity229) + (1371 - (7*rv_parity229 + (1370 - 7*rv_parity229))) - 1] ∧ 1)  -> c[rv_qrec + 1371]
+  @495616 ns  c[rv_qrec:rv_qrec + 3765] -> parity  bits=32  ⊕ rv_parity230 < 2 . (c[rv_qrec + (1 - (1372 - (845*rv_parity230 + (1371 - 875*rv_parity230)))) + (1371 - 875*rv_parity230):rv_qrec + (1371 - 875*rv_parity230) + (1372 - (845*rv_parity230 + (1371 - 875*rv_parity230))) - 1] ∧ 1)  -> c[rv_qrec + 1372]
+  @495656 ns  c[rv_qrec:rv_qrec + 5473] -> parity  bits=2  ⊕ rv_parity231 < 2 . (c[rv_qrec + (1 - (1373 - (8*rv_parity231 + (1372 - 8*rv_parity231)))) + (1372 - 8*rv_parity231):rv_qrec + (1372 - 8*rv_parity231) + (1373 - (8*rv_parity231 + (1372 - 8*rv_parity231))) - 1] ∧ 1)  -> c[rv_qrec + 1373]
+  @495696 ns  c[rv_qrec:rv_qrec + 5477] -> parity  bits=2  ⊕ rv_parity232 < 2 . (c[rv_qrec + (1 - (1374 - (8*rv_parity232 + (1373 - 8*rv_parity232)))) + (1373 - 8*rv_parity232):rv_qrec + (1373 - 8*rv_parity232) + (1374 - (8*rv_parity232 + (1373 - 8*rv_parity232))) - 1] ∧ 1)  -> c[rv_qrec + 1374]
+  @495736 ns  c[rv_qrec:rv_qrec + 5481] -> parity  bits=2  ⊕ rv_parity233 < 2 . (c[rv_qrec + (1 - (1375 - (8*rv_parity233 + (1374 - 8*rv_parity233)))) + (1374 - 8*rv_parity233):rv_qrec + (1374 - 8*rv_parity233) + (1375 - (8*rv_parity233 + (1374 - 8*rv_parity233))) - 1] ∧ 1)  -> c[rv_qrec + 1375]
+  @495776 ns  c[rv_qrec:rv_qrec + 3525] -> parity  bits=32  ⊕ rv_parity234 < 2 . (c[rv_qrec + (1 - (1376 - (973*rv_parity234 + (1375 - 1003*rv_parity234)))) + (1375 - 1003*rv_parity234):rv_qrec + (1375 - 1003*rv_parity234) + (1376 - (973*rv_parity234 + (1375 - 1003*rv_parity234))) - 1] ∧ 1)  -> c[rv_qrec + 1376]
+  @495816 ns  c[rv_qrec:rv_qrec + 5487] -> parity  bits=2  ⊕ rv_parity235 < 2 . (c[rv_qrec + (1 - (1377 - (9*rv_parity235 + (1376 - 9*rv_parity235)))) + (1376 - 9*rv_parity235):rv_qrec + (1376 - 9*rv_parity235) + (1377 - (9*rv_parity235 + (1376 - 9*rv_parity235))) - 1] ∧ 1)  -> c[rv_qrec + 1377]
+  @495856 ns  c[rv_qrec:rv_qrec + 5491] -> parity  bits=2  ⊕ rv_parity236 < 2 . (c[rv_qrec + (1 - (1378 - (9*rv_parity236 + (1377 - 9*rv_parity236)))) + (1377 - 9*rv_parity236):rv_qrec + (1377 - 9*rv_parity236) + (1378 - (9*rv_parity236 + (1377 - 9*rv_parity236))) - 1] ∧ 1)  -> c[rv_qrec + 1378]
+  @495896 ns  c[rv_qrec:rv_qrec + 4957] -> parity  bits=32  ⊕ rv_parity237 < 2 . (c[rv_qrec + (1 - (1379 - (263*rv_parity237 + (1378 - 293*rv_parity237)))) + (1378 - 293*rv_parity237):rv_qrec + (1378 - 293*rv_parity237) + (1379 - (263*rv_parity237 + (1378 - 293*rv_parity237))) - 1] ∧ 1)  -> c[rv_qrec + 1379]
+  @495936 ns  c[rv_qrec:rv_qrec + 5021] -> parity  bits=32  ⊕ rv_parity238 < 2 . (c[rv_qrec + (1 - (1380 - (233*rv_parity238 + (1379 - 263*rv_parity238)))) + (1379 - 263*rv_parity238):rv_qrec + (1379 - 263*rv_parity238) + (1380 - (233*rv_parity238 + (1379 - 263*rv_parity238))) - 1] ∧ 1)  -> c[rv_qrec + 1380]
+  @495976 ns  c[rv_qrec:rv_qrec + 4744] -> parity  bits=63  ⊕ rv_parity239 < 2 . (c[rv_qrec + (1 - (1381 - (358*rv_parity239 + (1380 - 419*rv_parity239)))) + (1380 - 419*rv_parity239):rv_qrec + (1380 - 419*rv_parity239) + (1381 - (358*rv_parity239 + (1380 - 419*rv_parity239))) - 1] ∧ 1)  -> c[rv_qrec + 1381]
+  @496016 ns  c[rv_qrec + 1381] -> pauli_frame_update  X data[961*cin + 961*rv_database], X data[961*cin + 961*rv_database + 31], X data[961*cin + 961*rv_database + 62], X data[961*cin + 961*rv_database + 93], X data[961*cin + 961*rv_database + 124], X data[961*cin + 961*rv_database + 155], X data[961*cin + 961*rv_database + 186], X data[961*cin + 961*rv_database + 217], X data[961*cin + 961*rv_database + 248], X data[961*cin + 961*rv_database + 279], X data[961*cin + 961*rv_database + 310], X data[961*cin + 961*rv_database + 341], X data[961*cin + 961*rv_database + 372], X data[961*cin + 961*rv_database + 403], X data[961*cin + 961*rv_database + 434], X data[961*cin + 961*rv_database + 465], X data[961*cin + 961*rv_database + 496], X data[961*cin + 961*rv_database + 527], X data[961*cin + 961*rv_database + 558], X data[961*cin + 961*rv_database + 589], X data[961*cin + 961*rv_database + 620], X data[961*cin + 961*rv_database + 651], X data[961*cin + 961*rv_database + 682], X data[961*cin + 961*rv_database + 713], X data[961*cin + 961*rv_database + 744], X data[961*cin + 961*rv_database + 775], X data[961*cin + 961*rv_database + 806], X data[961*cin + 961*rv_database + 837], X data[961*cin + 961*rv_database + 868], X data[961*cin + 961*rv_database + 899], X data[961*cin + 961*rv_database + 930]
   @480370 ns  measure  basis=Z  ancilla[rv_anc + 998004]  -> c[rv_qrec + 1302]
   @480370 ns  measure  basis=Z  ancilla[rv_anc + 998005]  -> c[rv_qrec + 1303]
   @480370 ns  measure  basis=Z  ancilla[rv_anc + 998006]  -> c[rv_qrec + 1304]
@@ -2457,98 +2457,98 @@ gadget spacelikeFirst_cuccaroUMA[data: 961*ctrl + 961, ancilla: rv_anc + 1148883
   @480370 ns  measure  basis=Z  ancilla[rv_anc + 998032]  -> c[rv_qrec + 1330]
   @480370 ns  measure  basis=Z  ancilla[rv_anc + 998033]  -> c[rv_qrec + 1331]
   @480370 ns  measure  basis=Z  ancilla[rv_anc + 998034]  -> c[rv_qrec + 1332]
-  @491000 ns  release_ancilla  count=961  patch  ancilla[rv_anc + 998004:rv_anc + 998964]
+  @496136 ns  release_ancilla  count=961  patch  ancilla[rv_anc + 998004:rv_anc + 998964]
   @480920 ns  c[rv_qrec + 1302:rv_qrec + 1332] -> decode_syndrome  rounds=1
-  @490920 ns  c[rv_qrec + 1302:rv_qrec + 1332] -> pauli_frame_update  X data[961*cin + 961*rv_database], X data[961*cin + 961*rv_database + 31], X data[961*cin + 961*rv_database + 62], X data[961*cin + 961*rv_database + 93], X data[961*cin + 961*rv_database + 124], X data[961*cin + 961*rv_database + 155], X data[961*cin + 961*rv_database + 186], X data[961*cin + 961*rv_database + 217], X data[961*cin + 961*rv_database + 248], X data[961*cin + 961*rv_database + 279], X data[961*cin + 961*rv_database + 310], X data[961*cin + 961*rv_database + 341], X data[961*cin + 961*rv_database + 372], X data[961*cin + 961*rv_database + 403], X data[961*cin + 961*rv_database + 434], X data[961*cin + 961*rv_database + 465], X data[961*cin + 961*rv_database + 496], X data[961*cin + 961*rv_database + 527], X data[961*cin + 961*rv_database + 558], X data[961*cin + 961*rv_database + 589], X data[961*cin + 961*rv_database + 620], X data[961*cin + 961*rv_database + 651], X data[961*cin + 961*rv_database + 682], X data[961*cin + 961*rv_database + 713], X data[961*cin + 961*rv_database + 744], X data[961*cin + 961*rv_database + 775], X data[961*cin + 961*rv_database + 806], X data[961*cin + 961*rv_database + 837], X data[961*cin + 961*rv_database + 868], X data[961*cin + 961*rv_database + 899], X data[961*cin + 961*rv_database + 930]
-  @490480 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity240 < 2 . (c[839*rv_parity240 + rv_qrec + 184:899*rv_parity240 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1382]
-  @490520 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 1382] -> parity  bits=3  ⊕ rv_parity241 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 1382] ∧ 1)  -> c[rv_qrec + 1383]
-  @490520 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity242 < 2 . (c[839*rv_parity242 + rv_qrec + 184:899*rv_parity242 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1384]
-  @490560 ns  c[rv_qrec + 1384], c[rv_qrec + 589:rv_qrec + 619] -> parity  bits=32  ⊕ rv_parity243 < 1 . (c[rv_qrec + 1384] ∧ c[rv_qrec + 589:rv_qrec + 619] ∧ 1)  -> c[rv_qrec + 1385]
-  @490600 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity244 < 2 . (c[839*rv_parity244 + rv_qrec + 184:899*rv_parity244 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1386]
-  @490640 ns  c[rv_qrec + 1386], c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=3  ⊕ rv_parity245 < 1 . (c[rv_qrec + 1386] ∧ c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1387]
-  @490640 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity246 < 2 . (c[839*rv_parity246 + rv_qrec + 184:899*rv_parity246 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1388]
-  @490680 ns  c[rv_qrec + 1388], c[rv_qrec + 558:rv_qrec + 588] -> parity  bits=32  ⊕ rv_parity247 < 1 . (c[rv_qrec + 1388] ∧ c[rv_qrec + 558:rv_qrec + 588] ∧ 1)  -> c[rv_qrec + 1389]
-  @490720 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 465:rv_qrec + 495] -> parity  bits=33  ⊕ rv_parity248 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 465:rv_qrec + 495] ∧ 1)  -> c[rv_qrec + 1390]
-  @490760 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity249 < 2 . (c[839*rv_parity249 + rv_qrec + 184:899*rv_parity249 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1391]
-  @490800 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 1391] -> parity  bits=3  ⊕ rv_parity250 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 1391] ∧ 1)  -> c[rv_qrec + 1392]
-  @490840 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 434:rv_qrec + 464] -> parity  bits=33  ⊕ rv_parity251 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 434:rv_qrec + 464] ∧ 1)  -> c[rv_qrec + 1393]
-  @490480 ns  c[rv_qrec:rv_qrec + 4027] -> parity  bits=64  ⊕ rv_parity252 < 2 . (c[rv_qrec + (1 - (1271 - (496*rv_parity252 + (1209 - 436*rv_parity252)))) + (1209 - 436*rv_parity252):rv_qrec + (1209 - 436*rv_parity252) + (1271 - (496*rv_parity252 + (1209 - 436*rv_parity252))) - 1] ∧ 1)  -> c[rv_qrec + 1394]
-  @490520 ns  c[rv_qrec:rv_qrec + 3191] -> parity  bits=32  ⊕ rv_parity253 < 2 . (c[rv_qrec + (1 - (1395 - (1178*rv_parity253 + (1394 - 1208*rv_parity253)))) + (1394 - 1208*rv_parity253):rv_qrec + (1394 - 1208*rv_parity253) + (1395 - (1178*rv_parity253 + (1394 - 1208*rv_parity253))) - 1] ∧ 1)  -> c[rv_qrec + 1395]
-  @490560 ns  c[rv_qrec:rv_qrec + 5557] -> parity  bits=2  ⊕ rv_parity254 < 2 . (c[rv_qrec + (1 - (1396 - (12*rv_parity254 + (1395 - 12*rv_parity254)))) + (1395 - 12*rv_parity254):rv_qrec + (1395 - 12*rv_parity254) + (1396 - (12*rv_parity254 + (1395 - 12*rv_parity254))) - 1] ∧ 1)  -> c[rv_qrec + 1396]
-  @490600 ns  c[rv_qrec:rv_qrec + 5563] -> parity  bits=2  ⊕ rv_parity255 < 2 . (c[rv_qrec + (1 - (1397 - (11*rv_parity255 + (1396 - 11*rv_parity255)))) + (1396 - 11*rv_parity255):rv_qrec + (1396 - 11*rv_parity255) + (1397 - (11*rv_parity255 + (1396 - 11*rv_parity255))) - 1] ∧ 1)  -> c[rv_qrec + 1397]
-  @490640 ns  c[rv_qrec:rv_qrec + 4003] -> parity  bits=32  ⊕ rv_parity256 < 2 . (c[rv_qrec + (1 - (1398 - (778*rv_parity256 + (1397 - 808*rv_parity256)))) + (1397 - 808*rv_parity256):rv_qrec + (1397 - 808*rv_parity256) + (1398 - (778*rv_parity256 + (1397 - 808*rv_parity256))) - 1] ∧ 1)  -> c[rv_qrec + 1398]
-  @490680 ns  c[rv_qrec:rv_qrec + 5571] -> parity  bits=2  ⊕ rv_parity257 < 2 . (c[rv_qrec + (1 - (1399 - (11*rv_parity257 + (1398 - 11*rv_parity257)))) + (1398 - 11*rv_parity257):rv_qrec + (1398 - 11*rv_parity257) + (1399 - (11*rv_parity257 + (1398 - 11*rv_parity257))) - 1] ∧ 1)  -> c[rv_qrec + 1399]
-  @490720 ns  c[rv_qrec:rv_qrec + 5577] -> parity  bits=2  ⊕ rv_parity258 < 2 . (c[rv_qrec + (1 - (1400 - (10*rv_parity258 + (1399 - 10*rv_parity258)))) + (1399 - 10*rv_parity258):rv_qrec + (1399 - 10*rv_parity258) + (1400 - (10*rv_parity258 + (1399 - 10*rv_parity258))) - 1] ∧ 1)  -> c[rv_qrec + 1400]
-  @490760 ns  c[rv_qrec:rv_qrec + 5581] -> parity  bits=2  ⊕ rv_parity259 < 2 . (c[rv_qrec + (1 - (1401 - (10*rv_parity259 + (1400 - 10*rv_parity259)))) + (1400 - 10*rv_parity259):rv_qrec + (1400 - 10*rv_parity259) + (1401 - (10*rv_parity259 + (1400 - 10*rv_parity259))) - 1] ∧ 1)  -> c[rv_qrec + 1401]
-  @490800 ns  c[rv_qrec:rv_qrec + 3763] -> parity  bits=32  ⊕ rv_parity260 < 2 . (c[rv_qrec + (1 - (1402 - (906*rv_parity260 + (1401 - 936*rv_parity260)))) + (1401 - 936*rv_parity260):rv_qrec + (1401 - 936*rv_parity260) + (1402 - (906*rv_parity260 + (1401 - 936*rv_parity260))) - 1] ∧ 1)  -> c[rv_qrec + 1402]
-  @490840 ns  c[rv_qrec:rv_qrec + 5589] -> parity  bits=2  ⊕ rv_parity261 < 2 . (c[rv_qrec + (1 - (1403 - (10*rv_parity261 + (1402 - 10*rv_parity261)))) + (1402 - 10*rv_parity261):rv_qrec + (1402 - 10*rv_parity261) + (1403 - (10*rv_parity261 + (1402 - 10*rv_parity261))) - 1] ∧ 1)  -> c[rv_qrec + 1403]
-  @490880 ns  c[rv_qrec:rv_qrec + 5593] -> parity  bits=2  ⊕ rv_parity262 < 2 . (c[rv_qrec + (1 - (1404 - (10*rv_parity262 + (1403 - 10*rv_parity262)))) + (1403 - 10*rv_parity262):rv_qrec + (1403 - 10*rv_parity262) + (1404 - (10*rv_parity262 + (1403 - 10*rv_parity262))) - 1] ∧ 1)  -> c[rv_qrec + 1404]
-  @490920 ns  c[rv_qrec:rv_qrec + 4916] -> parity  bits=63  ⊕ rv_parity263 < 2 . (c[rv_qrec + (1 - (1405 - (320*rv_parity263 + (1404 - 381*rv_parity263)))) + (1404 - 381*rv_parity263):rv_qrec + (1404 - 381*rv_parity263) + (1405 - (320*rv_parity263 + (1404 - 381*rv_parity263))) - 1] ∧ 1)  -> c[rv_qrec + 1405]
-  @490960 ns  c[rv_qrec + 1405] -> pauli_frame_update  Z data[961*cin + 961*rv_database:961*cin + 961*rv_database + 30]
-  @490960 ns  c[rv_qrec + 186:rv_qrec + 216] -> parity  bits=31  ⊕ rv_parity264 < 1 . (c[rv_qrec + 186:rv_qrec + 216] ∧ 1)  -> c[rv_qrec + 1889]
-  @490960 ns  c[rv_qrec + 589:rv_qrec + 619] -> parity  bits=31  ⊕ rv_parity265 < 1 . (c[rv_qrec + 589:rv_qrec + 619] ∧ 1)  -> c[rv_qrec + 1884]
-  @490960 ns  c[rv_qrec + 465:rv_qrec + 495] -> parity  bits=31  ⊕ rv_parity266 < 1 . (c[rv_qrec + 465:rv_qrec + 495] ∧ 1)  -> c[rv_qrec + 1877]
-  @490960 ns  c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=2  ⊕ rv_parity267 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1873]
-  @490960 ns  c[rv_qrec + 434:rv_qrec + 464] -> parity  bits=31  ⊕ rv_parity268 < 1 . (c[rv_qrec + 434:rv_qrec + 464] ∧ 1)  -> c[rv_qrec + 1874]
-  @490920 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity269 < 2 . (c[839*rv_parity269 + rv_qrec + 184:899*rv_parity269 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1406]
-  @490960 ns  c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=2  ⊕ rv_parity270 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1875]
-  @490960 ns  c[rv_qrec + 1406] -> parity  bits=1  ⊕ rv_parity271 < 1 . (c[rv_qrec + 1406] ∧ 1)  -> c[rv_qrec + 1876]
-  @490920 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity272 < 2 . (c[839*rv_parity272 + rv_qrec + 184:899*rv_parity272 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1407]
-  @490960 ns  c[rv_qrec + 1407] -> parity  bits=1  ⊕ rv_parity273 < 1 . (c[rv_qrec + 1407] ∧ 1)  -> c[rv_qrec + 1880]
-  @490960 ns  c[rv_qrec + 558:rv_qrec + 588] -> parity  bits=31  ⊕ rv_parity274 < 1 . (c[rv_qrec + 558:rv_qrec + 588] ∧ 1)  -> c[rv_qrec + 1881]
-  @490960 ns  c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=2  ⊕ rv_parity275 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1878]
-  @490960 ns  c[rv_qrec + 465:rv_qrec + 495] -> parity  bits=31  ⊕ rv_parity276 < 1 . (c[rv_qrec + 465:rv_qrec + 495] ∧ 1)  -> c[rv_qrec + 1879]
-  @490920 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity277 < 2 . (c[839*rv_parity277 + rv_qrec + 184:899*rv_parity277 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1408]
-  @490960 ns  c[rv_qrec + 1408] -> parity  bits=1  ⊕ rv_parity278 < 1 . (c[rv_qrec + 1408] ∧ 1)  -> c[rv_qrec + 1882]
-  @490960 ns  c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=2  ⊕ rv_parity279 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1883]
-  @490920 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity280 < 2 . (c[839*rv_parity280 + rv_qrec + 184:899*rv_parity280 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1409]
-  @490960 ns  c[rv_qrec + 1409] -> parity  bits=1  ⊕ rv_parity281 < 1 . (c[rv_qrec + 1409] ∧ 1)  -> c[rv_qrec + 1885]
-  @490960 ns  c[rv_qrec + 589:rv_qrec + 619] -> parity  bits=31  ⊕ rv_parity282 < 1 . (c[rv_qrec + 589:rv_qrec + 619] ∧ 1)  -> c[rv_qrec + 1886]
-  @490920 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity283 < 2 . (c[839*rv_parity283 + rv_qrec + 184:899*rv_parity283 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1410]
-  @490960 ns  c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=2  ⊕ rv_parity284 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1887]
-  @490960 ns  c[rv_qrec + 1410] -> parity  bits=1  ⊕ rv_parity285 < 1 . (c[rv_qrec + 1410] ∧ 1)  -> c[rv_qrec + 1888]
-  @490440 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=4  ⊕ rv_parity286 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1411]
-  @490480 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 496:rv_qrec + 526] -> parity  bits=33  ⊕ rv_parity287 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 496:rv_qrec + 526] ∧ 1)  -> c[rv_qrec + 1412]
-  @490560 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 60:rv_qrec + 61] -> parity  bits=4  ⊕ rv_parity288 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 60:rv_qrec + 61] ∧ 1)  -> c[rv_qrec + 1413]
-  @490600 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 403:rv_qrec + 433] -> parity  bits=33  ⊕ rv_parity289 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 403:rv_qrec + 433] ∧ 1)  -> c[rv_qrec + 1414]
-  @490640 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 372:rv_qrec + 402] -> parity  bits=33  ⊕ rv_parity290 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 372:rv_qrec + 402] ∧ 1)  -> c[rv_qrec + 1415]
-  @490720 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=4  ⊕ rv_parity291 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1416]
-  @490760 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 279:rv_qrec + 309] -> parity  bits=33  ⊕ rv_parity292 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 279:rv_qrec + 309] ∧ 1)  -> c[rv_qrec + 1417]
-  @490440 ns  c[rv_qrec:rv_qrec + 1950] -> parity  bits=33  ⊕ rv_parity293 < 2 . (c[rv_qrec + (1 - (713 - (434*rv_parity293 + (711 - 463*rv_parity293)))) + (711 - 463*rv_parity293):rv_qrec + (711 - 463*rv_parity293) + (713 - (434*rv_parity293 + (711 - 463*rv_parity293))) - 1] ∧ 1)  -> c[rv_qrec + 1418]
-  @490480 ns  c[rv_qrec:rv_qrec + 5659] -> parity  bits=2  ⊕ rv_parity294 < 2 . (c[rv_qrec + (1 - (1419 - (7*rv_parity294 + (1418 - 7*rv_parity294)))) + (1418 - 7*rv_parity294):rv_qrec + (1418 - 7*rv_parity294) + (1419 - (7*rv_parity294 + (1418 - 7*rv_parity294))) - 1] ∧ 1)  -> c[rv_qrec + 1419]
-  @490520 ns  c[rv_qrec:rv_qrec + 5663] -> parity  bits=2  ⊕ rv_parity295 < 2 . (c[rv_qrec + (1 - (1420 - (7*rv_parity295 + (1419 - 7*rv_parity295)))) + (1419 - 7*rv_parity295):rv_qrec + (1419 - 7*rv_parity295) + (1420 - (7*rv_parity295 + (1419 - 7*rv_parity295))) - 1] ∧ 1)  -> c[rv_qrec + 1420]
-  @490560 ns  c[rv_qrec:rv_qrec + 3863] -> parity  bits=32  ⊕ rv_parity296 < 2 . (c[rv_qrec + (1 - (1421 - (894*rv_parity296 + (1420 - 924*rv_parity296)))) + (1420 - 924*rv_parity296):rv_qrec + (1420 - 924*rv_parity296) + (1421 - (894*rv_parity296 + (1420 - 924*rv_parity296))) - 1] ∧ 1)  -> c[rv_qrec + 1421]
-  @490600 ns  c[rv_qrec:rv_qrec + 5669] -> parity  bits=2  ⊕ rv_parity297 < 2 . (c[rv_qrec + (1 - (1422 - (8*rv_parity297 + (1421 - 8*rv_parity297)))) + (1421 - 8*rv_parity297):rv_qrec + (1421 - 8*rv_parity297) + (1422 - (8*rv_parity297 + (1421 - 8*rv_parity297))) - 1] ∧ 1)  -> c[rv_qrec + 1422]
-  @490640 ns  c[rv_qrec:rv_qrec + 5673] -> parity  bits=2  ⊕ rv_parity298 < 2 . (c[rv_qrec + (1 - (1423 - (8*rv_parity298 + (1422 - 8*rv_parity298)))) + (1422 - 8*rv_parity298):rv_qrec + (1422 - 8*rv_parity298) + (1423 - (8*rv_parity298 + (1422 - 8*rv_parity298))) - 1] ∧ 1)  -> c[rv_qrec + 1423]
-  @490680 ns  c[rv_qrec:rv_qrec + 5677] -> parity  bits=2  ⊕ rv_parity299 < 2 . (c[rv_qrec + (1 - (1424 - (8*rv_parity299 + (1423 - 8*rv_parity299)))) + (1423 - 8*rv_parity299):rv_qrec + (1423 - 8*rv_parity299) + (1424 - (8*rv_parity299 + (1423 - 8*rv_parity299))) - 1] ∧ 1)  -> c[rv_qrec + 1424]
-  @490720 ns  c[rv_qrec:rv_qrec + 3623] -> parity  bits=32  ⊕ rv_parity300 < 2 . (c[rv_qrec + (1 - (1425 - (1022*rv_parity300 + (1424 - 1052*rv_parity300)))) + (1424 - 1052*rv_parity300):rv_qrec + (1424 - 1052*rv_parity300) + (1425 - (1022*rv_parity300 + (1424 - 1052*rv_parity300))) - 1] ∧ 1)  -> c[rv_qrec + 1425]
-  @490760 ns  c[rv_qrec:rv_qrec + 5683] -> parity  bits=2  ⊕ rv_parity301 < 2 . (c[rv_qrec + (1 - (1426 - (9*rv_parity301 + (1425 - 9*rv_parity301)))) + (1425 - 9*rv_parity301):rv_qrec + (1425 - 9*rv_parity301) + (1426 - (9*rv_parity301 + (1425 - 9*rv_parity301))) - 1] ∧ 1)  -> c[rv_qrec + 1426]
-  @490800 ns  c[rv_qrec:rv_qrec + 5687] -> parity  bits=2  ⊕ rv_parity302 < 2 . (c[rv_qrec + (1 - (1427 - (9*rv_parity302 + (1426 - 9*rv_parity302)))) + (1426 - 9*rv_parity302):rv_qrec + (1426 - 9*rv_parity302) + (1427 - (9*rv_parity302 + (1426 - 9*rv_parity302))) - 1] ∧ 1)  -> c[rv_qrec + 1427]
-  @490840 ns  c[rv_qrec:rv_qrec + 5055] -> parity  bits=32  ⊕ rv_parity303 < 2 . (c[rv_qrec + (1 - (1428 - (312*rv_parity303 + (1427 - 342*rv_parity303)))) + (1427 - 342*rv_parity303):rv_qrec + (1427 - 342*rv_parity303) + (1428 - (312*rv_parity303 + (1427 - 342*rv_parity303))) - 1] ∧ 1)  -> c[rv_qrec + 1428]
-  @490880 ns  c[rv_qrec:rv_qrec + 5119] -> parity  bits=32  ⊕ rv_parity304 < 2 . (c[rv_qrec + (1 - (1429 - (282*rv_parity304 + (1428 - 312*rv_parity304)))) + (1428 - 312*rv_parity304):rv_qrec + (1428 - 312*rv_parity304) + (1429 - (282*rv_parity304 + (1428 - 312*rv_parity304))) - 1] ∧ 1)  -> c[rv_qrec + 1429]
-  @490920 ns  c[rv_qrec:rv_qrec + 4842] -> parity  bits=63  ⊕ rv_parity305 < 2 . (c[rv_qrec + (1 - (1430 - (407*rv_parity305 + (1429 - 468*rv_parity305)))) + (1429 - 468*rv_parity305):rv_qrec + (1429 - 468*rv_parity305) + (1430 - (407*rv_parity305 + (1429 - 468*rv_parity305))) - 1] ∧ 1)  -> c[rv_qrec + 1430]
-  @490960 ns  c[rv_qrec + 1430] -> parity  bits=1  ⊕ rv_parity306 < 1 . (c[rv_qrec + 1430] ∧ 1)  -> c[rv_qrec + 1890]
-  @490520 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity307 < 2 . (c[839*rv_parity307 + rv_qrec + 184:899*rv_parity307 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1431]
-  @490560 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 1431] -> parity  bits=3  ⊕ rv_parity308 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 1431] ∧ 1)  -> c[rv_qrec + 1432]
-  @490560 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity309 < 2 . (c[839*rv_parity309 + rv_qrec + 184:899*rv_parity309 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1433]
-  @490600 ns  c[rv_qrec + 1433], c[rv_qrec + 620:rv_qrec + 650] -> parity  bits=32  ⊕ rv_parity310 < 1 . (c[rv_qrec + 1433] ∧ c[rv_qrec + 620:rv_qrec + 650] ∧ 1)  -> c[rv_qrec + 1434]
-  @490640 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity311 < 2 . (c[839*rv_parity311 + rv_qrec + 184:899*rv_parity311 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1435]
-  @490680 ns  c[rv_qrec + 1435], c[rv_qrec + 60:rv_qrec + 61] -> parity  bits=3  ⊕ rv_parity312 < 1 . (c[rv_qrec + 1435] ∧ c[rv_qrec + 60:rv_qrec + 61] ∧ 1)  -> c[rv_qrec + 1436]
-  @490680 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity313 < 2 . (c[839*rv_parity313 + rv_qrec + 184:899*rv_parity313 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1437]
-  @490720 ns  c[rv_qrec + 1437], c[rv_qrec + 527:rv_qrec + 557] -> parity  bits=32  ⊕ rv_parity314 < 1 . (c[rv_qrec + 1437] ∧ c[rv_qrec + 527:rv_qrec + 557] ∧ 1)  -> c[rv_qrec + 1438]
-  @490760 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 341:rv_qrec + 371] -> parity  bits=33  ⊕ rv_parity315 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 341:rv_qrec + 371] ∧ 1)  -> c[rv_qrec + 1439]
-  @490800 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity316 < 2 . (c[839*rv_parity316 + rv_qrec + 184:899*rv_parity316 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1440]
-  @490840 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 1440] -> parity  bits=3  ⊕ rv_parity317 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 1440] ∧ 1)  -> c[rv_qrec + 1441]
-  @490880 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 310:rv_qrec + 340] -> parity  bits=33  ⊕ rv_parity318 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 310:rv_qrec + 340] ∧ 1)  -> c[rv_qrec + 1442]
-  @490560 ns  c[rv_qrec:rv_qrec + 2322] -> parity  bits=33  ⊕ rv_parity319 < 2 . (c[rv_qrec + (1 - (930 - (682*rv_parity319 + (928 - 711*rv_parity319)))) + (928 - 711*rv_parity319):rv_qrec + (928 - 711*rv_parity319) + (930 - (682*rv_parity319 + (928 - 711*rv_parity319))) - 1] ∧ 1)  -> c[rv_qrec + 1443]
-  @490600 ns  c[rv_qrec:rv_qrec + 5751] -> parity  bits=2  ⊕ rv_parity320 < 2 . (c[rv_qrec + (1 - (1444 - (11*rv_parity320 + (1443 - 11*rv_parity320)))) + (1443 - 11*rv_parity320):rv_qrec + (1443 - 11*rv_parity320) + (1444 - (11*rv_parity320 + (1443 - 11*rv_parity320))) - 1] ∧ 1)  -> c[rv_qrec + 1444]
-  @490640 ns  c[rv_qrec:rv_qrec + 5757] -> parity  bits=2  ⊕ rv_parity321 < 2 . (c[rv_qrec + (1 - (1445 - (10*rv_parity321 + (1444 - 10*rv_parity321)))) + (1444 - 10*rv_parity321):rv_qrec + (1444 - 10*rv_parity321) + (1445 - (10*rv_parity321 + (1444 - 10*rv_parity321))) - 1] ∧ 1)  -> c[rv_qrec + 1445]
-  @490680 ns  c[rv_qrec:rv_qrec + 4161] -> parity  bits=32  ⊕ rv_parity322 < 2 . (c[rv_qrec + (1 - (1446 - (795*rv_parity322 + (1445 - 825*rv_parity322)))) + (1445 - 825*rv_parity322):rv_qrec + (1445 - 825*rv_parity322) + (1446 - (795*rv_parity322 + (1445 - 825*rv_parity322))) - 1] ∧ 1)  -> c[rv_qrec + 1446]
-  @490720 ns  c[rv_qrec:rv_qrec + 5765] -> parity  bits=2  ⊕ rv_parity323 < 2 . (c[rv_qrec + (1 - (1447 - (10*rv_parity323 + (1446 - 10*rv_parity323)))) + (1446 - 10*rv_parity323):rv_qrec + (1446 - 10*rv_parity323) + (1447 - (10*rv_parity323 + (1446 - 10*rv_parity323))) - 1] ∧ 1)  -> c[rv_qrec + 1447]
-  @490760 ns  c[rv_qrec:rv_qrec + 5771] -> parity  bits=2  ⊕ rv_parity324 < 2 . (c[rv_qrec + (1 - (1448 - (9*rv_parity324 + (1447 - 9*rv_parity324)))) + (1447 - 9*rv_parity324):rv_qrec + (1447 - 9*rv_parity324) + (1448 - (9*rv_parity324 + (1447 - 9*rv_parity324))) - 1] ∧ 1)  -> c[rv_qrec + 1448]
-  @490800 ns  c[rv_qrec:rv_qrec + 5775] -> parity  bits=2  ⊕ rv_parity325 < 2 . (c[rv_qrec + (1 - (1449 - (9*rv_parity325 + (1448 - 9*rv_parity325)))) + (1448 - 9*rv_parity325):rv_qrec + (1448 - 9*rv_parity325) + (1449 - (9*rv_parity325 + (1448 - 9*rv_parity325))) - 1] ∧ 1)  -> c[rv_qrec + 1449]
-  @490840 ns  c[rv_qrec:rv_qrec + 3611] -> parity  bits=32  ⊕ rv_parity326 < 2 . (c[rv_qrec + (1 - (1450 - (1078*rv_parity326 + (1449 - 1108*rv_parity326)))) + (1449 - 1108*rv_parity326):rv_qrec + (1449 - 1108*rv_parity326) + (1450 - (1078*rv_parity326 + (1449 - 1108*rv_parity326))) - 1] ∧ 1)  -> c[rv_qrec + 1450]
-  @490880 ns  c[rv_qrec:rv_qrec + 5783] -> parity  bits=2  ⊕ rv_parity327 < 2 . (c[rv_qrec + (1 - (1451 - (9*rv_parity327 + (1450 - 9*rv_parity327)))) + (1450 - 9*rv_parity327):rv_qrec + (1450 - 9*rv_parity327) + (1451 - (9*rv_parity327 + (1450 - 9*rv_parity327))) - 1] ∧ 1)  -> c[rv_qrec + 1451]
-  @490920 ns  c[rv_qrec:rv_qrec + 5787] -> parity  bits=2  ⊕ rv_parity328 < 2 . (c[rv_qrec + (1 - (1452 - (9*rv_parity328 + (1451 - 9*rv_parity328)))) + (1451 - 9*rv_parity328):rv_qrec + (1451 - 9*rv_parity328) + (1452 - (9*rv_parity328 + (1451 - 9*rv_parity328))) - 1] ∧ 1)  -> c[rv_qrec + 1452]
-  @490960 ns  c[rv_qrec + 1452] -> parity  bits=1  ⊕ rv_parity329 < 1 . (c[rv_qrec + 1452] ∧ 1)  -> c[rv_qrec + 1892]
+  @496056 ns  c[rv_qrec + 1302:rv_qrec + 1332] -> pauli_frame_update  X data[961*cin + 961*rv_database], X data[961*cin + 961*rv_database + 31], X data[961*cin + 961*rv_database + 62], X data[961*cin + 961*rv_database + 93], X data[961*cin + 961*rv_database + 124], X data[961*cin + 961*rv_database + 155], X data[961*cin + 961*rv_database + 186], X data[961*cin + 961*rv_database + 217], X data[961*cin + 961*rv_database + 248], X data[961*cin + 961*rv_database + 279], X data[961*cin + 961*rv_database + 310], X data[961*cin + 961*rv_database + 341], X data[961*cin + 961*rv_database + 372], X data[961*cin + 961*rv_database + 403], X data[961*cin + 961*rv_database + 434], X data[961*cin + 961*rv_database + 465], X data[961*cin + 961*rv_database + 496], X data[961*cin + 961*rv_database + 527], X data[961*cin + 961*rv_database + 558], X data[961*cin + 961*rv_database + 589], X data[961*cin + 961*rv_database + 620], X data[961*cin + 961*rv_database + 651], X data[961*cin + 961*rv_database + 682], X data[961*cin + 961*rv_database + 713], X data[961*cin + 961*rv_database + 744], X data[961*cin + 961*rv_database + 775], X data[961*cin + 961*rv_database + 806], X data[961*cin + 961*rv_database + 837], X data[961*cin + 961*rv_database + 868], X data[961*cin + 961*rv_database + 899], X data[961*cin + 961*rv_database + 930]
+  @495616 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity240 < 2 . (c[839*rv_parity240 + rv_qrec + 184:899*rv_parity240 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1382]
+  @495656 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 1382] -> parity  bits=3  ⊕ rv_parity241 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 1382] ∧ 1)  -> c[rv_qrec + 1383]
+  @495656 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity242 < 2 . (c[839*rv_parity242 + rv_qrec + 184:899*rv_parity242 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1384]
+  @495696 ns  c[rv_qrec + 1384], c[rv_qrec + 589:rv_qrec + 619] -> parity  bits=32  ⊕ rv_parity243 < 1 . (c[rv_qrec + 1384] ∧ c[rv_qrec + 589:rv_qrec + 619] ∧ 1)  -> c[rv_qrec + 1385]
+  @495736 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity244 < 2 . (c[839*rv_parity244 + rv_qrec + 184:899*rv_parity244 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1386]
+  @495776 ns  c[rv_qrec + 1386], c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=3  ⊕ rv_parity245 < 1 . (c[rv_qrec + 1386] ∧ c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1387]
+  @495776 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity246 < 2 . (c[839*rv_parity246 + rv_qrec + 184:899*rv_parity246 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1388]
+  @495816 ns  c[rv_qrec + 1388], c[rv_qrec + 558:rv_qrec + 588] -> parity  bits=32  ⊕ rv_parity247 < 1 . (c[rv_qrec + 1388] ∧ c[rv_qrec + 558:rv_qrec + 588] ∧ 1)  -> c[rv_qrec + 1389]
+  @495856 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 465:rv_qrec + 495] -> parity  bits=33  ⊕ rv_parity248 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 465:rv_qrec + 495] ∧ 1)  -> c[rv_qrec + 1390]
+  @495896 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity249 < 2 . (c[839*rv_parity249 + rv_qrec + 184:899*rv_parity249 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1391]
+  @495936 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 1391] -> parity  bits=3  ⊕ rv_parity250 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 1391] ∧ 1)  -> c[rv_qrec + 1392]
+  @495976 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 434:rv_qrec + 464] -> parity  bits=33  ⊕ rv_parity251 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 434:rv_qrec + 464] ∧ 1)  -> c[rv_qrec + 1393]
+  @495616 ns  c[rv_qrec:rv_qrec + 4027] -> parity  bits=64  ⊕ rv_parity252 < 2 . (c[rv_qrec + (1 - (1271 - (496*rv_parity252 + (1209 - 436*rv_parity252)))) + (1209 - 436*rv_parity252):rv_qrec + (1209 - 436*rv_parity252) + (1271 - (496*rv_parity252 + (1209 - 436*rv_parity252))) - 1] ∧ 1)  -> c[rv_qrec + 1394]
+  @495656 ns  c[rv_qrec:rv_qrec + 3191] -> parity  bits=32  ⊕ rv_parity253 < 2 . (c[rv_qrec + (1 - (1395 - (1178*rv_parity253 + (1394 - 1208*rv_parity253)))) + (1394 - 1208*rv_parity253):rv_qrec + (1394 - 1208*rv_parity253) + (1395 - (1178*rv_parity253 + (1394 - 1208*rv_parity253))) - 1] ∧ 1)  -> c[rv_qrec + 1395]
+  @495696 ns  c[rv_qrec:rv_qrec + 5557] -> parity  bits=2  ⊕ rv_parity254 < 2 . (c[rv_qrec + (1 - (1396 - (12*rv_parity254 + (1395 - 12*rv_parity254)))) + (1395 - 12*rv_parity254):rv_qrec + (1395 - 12*rv_parity254) + (1396 - (12*rv_parity254 + (1395 - 12*rv_parity254))) - 1] ∧ 1)  -> c[rv_qrec + 1396]
+  @495736 ns  c[rv_qrec:rv_qrec + 5563] -> parity  bits=2  ⊕ rv_parity255 < 2 . (c[rv_qrec + (1 - (1397 - (11*rv_parity255 + (1396 - 11*rv_parity255)))) + (1396 - 11*rv_parity255):rv_qrec + (1396 - 11*rv_parity255) + (1397 - (11*rv_parity255 + (1396 - 11*rv_parity255))) - 1] ∧ 1)  -> c[rv_qrec + 1397]
+  @495776 ns  c[rv_qrec:rv_qrec + 4003] -> parity  bits=32  ⊕ rv_parity256 < 2 . (c[rv_qrec + (1 - (1398 - (778*rv_parity256 + (1397 - 808*rv_parity256)))) + (1397 - 808*rv_parity256):rv_qrec + (1397 - 808*rv_parity256) + (1398 - (778*rv_parity256 + (1397 - 808*rv_parity256))) - 1] ∧ 1)  -> c[rv_qrec + 1398]
+  @495816 ns  c[rv_qrec:rv_qrec + 5571] -> parity  bits=2  ⊕ rv_parity257 < 2 . (c[rv_qrec + (1 - (1399 - (11*rv_parity257 + (1398 - 11*rv_parity257)))) + (1398 - 11*rv_parity257):rv_qrec + (1398 - 11*rv_parity257) + (1399 - (11*rv_parity257 + (1398 - 11*rv_parity257))) - 1] ∧ 1)  -> c[rv_qrec + 1399]
+  @495856 ns  c[rv_qrec:rv_qrec + 5577] -> parity  bits=2  ⊕ rv_parity258 < 2 . (c[rv_qrec + (1 - (1400 - (10*rv_parity258 + (1399 - 10*rv_parity258)))) + (1399 - 10*rv_parity258):rv_qrec + (1399 - 10*rv_parity258) + (1400 - (10*rv_parity258 + (1399 - 10*rv_parity258))) - 1] ∧ 1)  -> c[rv_qrec + 1400]
+  @495896 ns  c[rv_qrec:rv_qrec + 5581] -> parity  bits=2  ⊕ rv_parity259 < 2 . (c[rv_qrec + (1 - (1401 - (10*rv_parity259 + (1400 - 10*rv_parity259)))) + (1400 - 10*rv_parity259):rv_qrec + (1400 - 10*rv_parity259) + (1401 - (10*rv_parity259 + (1400 - 10*rv_parity259))) - 1] ∧ 1)  -> c[rv_qrec + 1401]
+  @495936 ns  c[rv_qrec:rv_qrec + 3763] -> parity  bits=32  ⊕ rv_parity260 < 2 . (c[rv_qrec + (1 - (1402 - (906*rv_parity260 + (1401 - 936*rv_parity260)))) + (1401 - 936*rv_parity260):rv_qrec + (1401 - 936*rv_parity260) + (1402 - (906*rv_parity260 + (1401 - 936*rv_parity260))) - 1] ∧ 1)  -> c[rv_qrec + 1402]
+  @495976 ns  c[rv_qrec:rv_qrec + 5589] -> parity  bits=2  ⊕ rv_parity261 < 2 . (c[rv_qrec + (1 - (1403 - (10*rv_parity261 + (1402 - 10*rv_parity261)))) + (1402 - 10*rv_parity261):rv_qrec + (1402 - 10*rv_parity261) + (1403 - (10*rv_parity261 + (1402 - 10*rv_parity261))) - 1] ∧ 1)  -> c[rv_qrec + 1403]
+  @496016 ns  c[rv_qrec:rv_qrec + 5593] -> parity  bits=2  ⊕ rv_parity262 < 2 . (c[rv_qrec + (1 - (1404 - (10*rv_parity262 + (1403 - 10*rv_parity262)))) + (1403 - 10*rv_parity262):rv_qrec + (1403 - 10*rv_parity262) + (1404 - (10*rv_parity262 + (1403 - 10*rv_parity262))) - 1] ∧ 1)  -> c[rv_qrec + 1404]
+  @496056 ns  c[rv_qrec:rv_qrec + 4916] -> parity  bits=63  ⊕ rv_parity263 < 2 . (c[rv_qrec + (1 - (1405 - (320*rv_parity263 + (1404 - 381*rv_parity263)))) + (1404 - 381*rv_parity263):rv_qrec + (1404 - 381*rv_parity263) + (1405 - (320*rv_parity263 + (1404 - 381*rv_parity263))) - 1] ∧ 1)  -> c[rv_qrec + 1405]
+  @496096 ns  c[rv_qrec + 1405] -> pauli_frame_update  Z data[961*cin + 961*rv_database:961*cin + 961*rv_database + 30]
+  @496096 ns  c[rv_qrec + 186:rv_qrec + 216] -> parity  bits=31  ⊕ rv_parity264 < 1 . (c[rv_qrec + 186:rv_qrec + 216] ∧ 1)  -> c[rv_qrec + 1889]
+  @496096 ns  c[rv_qrec + 589:rv_qrec + 619] -> parity  bits=31  ⊕ rv_parity265 < 1 . (c[rv_qrec + 589:rv_qrec + 619] ∧ 1)  -> c[rv_qrec + 1884]
+  @496096 ns  c[rv_qrec + 465:rv_qrec + 495] -> parity  bits=31  ⊕ rv_parity266 < 1 . (c[rv_qrec + 465:rv_qrec + 495] ∧ 1)  -> c[rv_qrec + 1877]
+  @496096 ns  c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=2  ⊕ rv_parity267 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1873]
+  @496096 ns  c[rv_qrec + 434:rv_qrec + 464] -> parity  bits=31  ⊕ rv_parity268 < 1 . (c[rv_qrec + 434:rv_qrec + 464] ∧ 1)  -> c[rv_qrec + 1874]
+  @496056 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity269 < 2 . (c[839*rv_parity269 + rv_qrec + 184:899*rv_parity269 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1406]
+  @496096 ns  c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=2  ⊕ rv_parity270 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1875]
+  @496096 ns  c[rv_qrec + 1406] -> parity  bits=1  ⊕ rv_parity271 < 1 . (c[rv_qrec + 1406] ∧ 1)  -> c[rv_qrec + 1876]
+  @496056 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity272 < 2 . (c[839*rv_parity272 + rv_qrec + 184:899*rv_parity272 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1407]
+  @496096 ns  c[rv_qrec + 1407] -> parity  bits=1  ⊕ rv_parity273 < 1 . (c[rv_qrec + 1407] ∧ 1)  -> c[rv_qrec + 1880]
+  @496096 ns  c[rv_qrec + 558:rv_qrec + 588] -> parity  bits=31  ⊕ rv_parity274 < 1 . (c[rv_qrec + 558:rv_qrec + 588] ∧ 1)  -> c[rv_qrec + 1881]
+  @496096 ns  c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=2  ⊕ rv_parity275 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1878]
+  @496096 ns  c[rv_qrec + 465:rv_qrec + 495] -> parity  bits=31  ⊕ rv_parity276 < 1 . (c[rv_qrec + 465:rv_qrec + 495] ∧ 1)  -> c[rv_qrec + 1879]
+  @496056 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity277 < 2 . (c[839*rv_parity277 + rv_qrec + 184:899*rv_parity277 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1408]
+  @496096 ns  c[rv_qrec + 1408] -> parity  bits=1  ⊕ rv_parity278 < 1 . (c[rv_qrec + 1408] ∧ 1)  -> c[rv_qrec + 1882]
+  @496096 ns  c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=2  ⊕ rv_parity279 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1883]
+  @496056 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity280 < 2 . (c[839*rv_parity280 + rv_qrec + 184:899*rv_parity280 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1409]
+  @496096 ns  c[rv_qrec + 1409] -> parity  bits=1  ⊕ rv_parity281 < 1 . (c[rv_qrec + 1409] ∧ 1)  -> c[rv_qrec + 1885]
+  @496096 ns  c[rv_qrec + 589:rv_qrec + 619] -> parity  bits=31  ⊕ rv_parity282 < 1 . (c[rv_qrec + 589:rv_qrec + 619] ∧ 1)  -> c[rv_qrec + 1886]
+  @496056 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity283 < 2 . (c[839*rv_parity283 + rv_qrec + 184:899*rv_parity283 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1410]
+  @496096 ns  c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=2  ⊕ rv_parity284 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1887]
+  @496096 ns  c[rv_qrec + 1410] -> parity  bits=1  ⊕ rv_parity285 < 1 . (c[rv_qrec + 1410] ∧ 1)  -> c[rv_qrec + 1888]
+  @495576 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=4  ⊕ rv_parity286 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1411]
+  @495616 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 496:rv_qrec + 526] -> parity  bits=33  ⊕ rv_parity287 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 496:rv_qrec + 526] ∧ 1)  -> c[rv_qrec + 1412]
+  @495696 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 60:rv_qrec + 61] -> parity  bits=4  ⊕ rv_parity288 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 60:rv_qrec + 61] ∧ 1)  -> c[rv_qrec + 1413]
+  @495736 ns  c[rv_qrec + 122:rv_qrec + 123], c[rv_qrec + 403:rv_qrec + 433] -> parity  bits=33  ⊕ rv_parity289 < 1 . (c[rv_qrec + 122:rv_qrec + 123] ∧ c[rv_qrec + 403:rv_qrec + 433] ∧ 1)  -> c[rv_qrec + 1414]
+  @495776 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 372:rv_qrec + 402] -> parity  bits=33  ⊕ rv_parity290 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 372:rv_qrec + 402] ∧ 1)  -> c[rv_qrec + 1415]
+  @495856 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 122:rv_qrec + 123] -> parity  bits=4  ⊕ rv_parity291 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 122:rv_qrec + 123] ∧ 1)  -> c[rv_qrec + 1416]
+  @495896 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 279:rv_qrec + 309] -> parity  bits=33  ⊕ rv_parity292 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 279:rv_qrec + 309] ∧ 1)  -> c[rv_qrec + 1417]
+  @495576 ns  c[rv_qrec:rv_qrec + 1950] -> parity  bits=33  ⊕ rv_parity293 < 2 . (c[rv_qrec + (1 - (713 - (434*rv_parity293 + (711 - 463*rv_parity293)))) + (711 - 463*rv_parity293):rv_qrec + (711 - 463*rv_parity293) + (713 - (434*rv_parity293 + (711 - 463*rv_parity293))) - 1] ∧ 1)  -> c[rv_qrec + 1418]
+  @495616 ns  c[rv_qrec:rv_qrec + 5659] -> parity  bits=2  ⊕ rv_parity294 < 2 . (c[rv_qrec + (1 - (1419 - (7*rv_parity294 + (1418 - 7*rv_parity294)))) + (1418 - 7*rv_parity294):rv_qrec + (1418 - 7*rv_parity294) + (1419 - (7*rv_parity294 + (1418 - 7*rv_parity294))) - 1] ∧ 1)  -> c[rv_qrec + 1419]
+  @495656 ns  c[rv_qrec:rv_qrec + 5663] -> parity  bits=2  ⊕ rv_parity295 < 2 . (c[rv_qrec + (1 - (1420 - (7*rv_parity295 + (1419 - 7*rv_parity295)))) + (1419 - 7*rv_parity295):rv_qrec + (1419 - 7*rv_parity295) + (1420 - (7*rv_parity295 + (1419 - 7*rv_parity295))) - 1] ∧ 1)  -> c[rv_qrec + 1420]
+  @495696 ns  c[rv_qrec:rv_qrec + 3863] -> parity  bits=32  ⊕ rv_parity296 < 2 . (c[rv_qrec + (1 - (1421 - (894*rv_parity296 + (1420 - 924*rv_parity296)))) + (1420 - 924*rv_parity296):rv_qrec + (1420 - 924*rv_parity296) + (1421 - (894*rv_parity296 + (1420 - 924*rv_parity296))) - 1] ∧ 1)  -> c[rv_qrec + 1421]
+  @495736 ns  c[rv_qrec:rv_qrec + 5669] -> parity  bits=2  ⊕ rv_parity297 < 2 . (c[rv_qrec + (1 - (1422 - (8*rv_parity297 + (1421 - 8*rv_parity297)))) + (1421 - 8*rv_parity297):rv_qrec + (1421 - 8*rv_parity297) + (1422 - (8*rv_parity297 + (1421 - 8*rv_parity297))) - 1] ∧ 1)  -> c[rv_qrec + 1422]
+  @495776 ns  c[rv_qrec:rv_qrec + 5673] -> parity  bits=2  ⊕ rv_parity298 < 2 . (c[rv_qrec + (1 - (1423 - (8*rv_parity298 + (1422 - 8*rv_parity298)))) + (1422 - 8*rv_parity298):rv_qrec + (1422 - 8*rv_parity298) + (1423 - (8*rv_parity298 + (1422 - 8*rv_parity298))) - 1] ∧ 1)  -> c[rv_qrec + 1423]
+  @495816 ns  c[rv_qrec:rv_qrec + 5677] -> parity  bits=2  ⊕ rv_parity299 < 2 . (c[rv_qrec + (1 - (1424 - (8*rv_parity299 + (1423 - 8*rv_parity299)))) + (1423 - 8*rv_parity299):rv_qrec + (1423 - 8*rv_parity299) + (1424 - (8*rv_parity299 + (1423 - 8*rv_parity299))) - 1] ∧ 1)  -> c[rv_qrec + 1424]
+  @495856 ns  c[rv_qrec:rv_qrec + 3623] -> parity  bits=32  ⊕ rv_parity300 < 2 . (c[rv_qrec + (1 - (1425 - (1022*rv_parity300 + (1424 - 1052*rv_parity300)))) + (1424 - 1052*rv_parity300):rv_qrec + (1424 - 1052*rv_parity300) + (1425 - (1022*rv_parity300 + (1424 - 1052*rv_parity300))) - 1] ∧ 1)  -> c[rv_qrec + 1425]
+  @495896 ns  c[rv_qrec:rv_qrec + 5683] -> parity  bits=2  ⊕ rv_parity301 < 2 . (c[rv_qrec + (1 - (1426 - (9*rv_parity301 + (1425 - 9*rv_parity301)))) + (1425 - 9*rv_parity301):rv_qrec + (1425 - 9*rv_parity301) + (1426 - (9*rv_parity301 + (1425 - 9*rv_parity301))) - 1] ∧ 1)  -> c[rv_qrec + 1426]
+  @495936 ns  c[rv_qrec:rv_qrec + 5687] -> parity  bits=2  ⊕ rv_parity302 < 2 . (c[rv_qrec + (1 - (1427 - (9*rv_parity302 + (1426 - 9*rv_parity302)))) + (1426 - 9*rv_parity302):rv_qrec + (1426 - 9*rv_parity302) + (1427 - (9*rv_parity302 + (1426 - 9*rv_parity302))) - 1] ∧ 1)  -> c[rv_qrec + 1427]
+  @495976 ns  c[rv_qrec:rv_qrec + 5055] -> parity  bits=32  ⊕ rv_parity303 < 2 . (c[rv_qrec + (1 - (1428 - (312*rv_parity303 + (1427 - 342*rv_parity303)))) + (1427 - 342*rv_parity303):rv_qrec + (1427 - 342*rv_parity303) + (1428 - (312*rv_parity303 + (1427 - 342*rv_parity303))) - 1] ∧ 1)  -> c[rv_qrec + 1428]
+  @496016 ns  c[rv_qrec:rv_qrec + 5119] -> parity  bits=32  ⊕ rv_parity304 < 2 . (c[rv_qrec + (1 - (1429 - (282*rv_parity304 + (1428 - 312*rv_parity304)))) + (1428 - 312*rv_parity304):rv_qrec + (1428 - 312*rv_parity304) + (1429 - (282*rv_parity304 + (1428 - 312*rv_parity304))) - 1] ∧ 1)  -> c[rv_qrec + 1429]
+  @496056 ns  c[rv_qrec:rv_qrec + 4842] -> parity  bits=63  ⊕ rv_parity305 < 2 . (c[rv_qrec + (1 - (1430 - (407*rv_parity305 + (1429 - 468*rv_parity305)))) + (1429 - 468*rv_parity305):rv_qrec + (1429 - 468*rv_parity305) + (1430 - (407*rv_parity305 + (1429 - 468*rv_parity305))) - 1] ∧ 1)  -> c[rv_qrec + 1430]
+  @496096 ns  c[rv_qrec + 1430] -> parity  bits=1  ⊕ rv_parity306 < 1 . (c[rv_qrec + 1430] ∧ 1)  -> c[rv_qrec + 1890]
+  @495656 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity307 < 2 . (c[839*rv_parity307 + rv_qrec + 184:899*rv_parity307 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1431]
+  @495696 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 1431] -> parity  bits=3  ⊕ rv_parity308 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 1431] ∧ 1)  -> c[rv_qrec + 1432]
+  @495696 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity309 < 2 . (c[839*rv_parity309 + rv_qrec + 184:899*rv_parity309 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1433]
+  @495736 ns  c[rv_qrec + 1433], c[rv_qrec + 620:rv_qrec + 650] -> parity  bits=32  ⊕ rv_parity310 < 1 . (c[rv_qrec + 1433] ∧ c[rv_qrec + 620:rv_qrec + 650] ∧ 1)  -> c[rv_qrec + 1434]
+  @495776 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity311 < 2 . (c[839*rv_parity311 + rv_qrec + 184:899*rv_parity311 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1435]
+  @495816 ns  c[rv_qrec + 1435], c[rv_qrec + 60:rv_qrec + 61] -> parity  bits=3  ⊕ rv_parity312 < 1 . (c[rv_qrec + 1435] ∧ c[rv_qrec + 60:rv_qrec + 61] ∧ 1)  -> c[rv_qrec + 1436]
+  @495816 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity313 < 2 . (c[839*rv_parity313 + rv_qrec + 184:899*rv_parity313 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1437]
+  @495856 ns  c[rv_qrec + 1437], c[rv_qrec + 527:rv_qrec + 557] -> parity  bits=32  ⊕ rv_parity314 < 1 . (c[rv_qrec + 1437] ∧ c[rv_qrec + 527:rv_qrec + 557] ∧ 1)  -> c[rv_qrec + 1438]
+  @495896 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 341:rv_qrec + 371] -> parity  bits=33  ⊕ rv_parity315 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 341:rv_qrec + 371] ∧ 1)  -> c[rv_qrec + 1439]
+  @495936 ns  c[rv_qrec:rv_qrec + 1268] -> parity  bits=64  ⊕ rv_parity316 < 2 . (c[839*rv_parity316 + rv_qrec + 184:899*rv_parity316 + rv_qrec + 185] ∧ 1)  -> c[rv_qrec + 1440]
+  @495976 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 1440] -> parity  bits=3  ⊕ rv_parity317 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 1440] ∧ 1)  -> c[rv_qrec + 1441]
+  @496016 ns  c[rv_qrec + 60:rv_qrec + 61], c[rv_qrec + 310:rv_qrec + 340] -> parity  bits=33  ⊕ rv_parity318 < 1 . (c[rv_qrec + 60:rv_qrec + 61] ∧ c[rv_qrec + 310:rv_qrec + 340] ∧ 1)  -> c[rv_qrec + 1442]
+  @495696 ns  c[rv_qrec:rv_qrec + 2322] -> parity  bits=33  ⊕ rv_parity319 < 2 . (c[rv_qrec + (1 - (930 - (682*rv_parity319 + (928 - 711*rv_parity319)))) + (928 - 711*rv_parity319):rv_qrec + (928 - 711*rv_parity319) + (930 - (682*rv_parity319 + (928 - 711*rv_parity319))) - 1] ∧ 1)  -> c[rv_qrec + 1443]
+  @495736 ns  c[rv_qrec:rv_qrec + 5751] -> parity  bits=2  ⊕ rv_parity320 < 2 . (c[rv_qrec + (1 - (1444 - (11*rv_parity320 + (1443 - 11*rv_parity320)))) + (1443 - 11*rv_parity320):rv_qrec + (1443 - 11*rv_parity320) + (1444 - (11*rv_parity320 + (1443 - 11*rv_parity320))) - 1] ∧ 1)  -> c[rv_qrec + 1444]
+  @495776 ns  c[rv_qrec:rv_qrec + 5757] -> parity  bits=2  ⊕ rv_parity321 < 2 . (c[rv_qrec + (1 - (1445 - (10*rv_parity321 + (1444 - 10*rv_parity321)))) + (1444 - 10*rv_parity321):rv_qrec + (1444 - 10*rv_parity321) + (1445 - (10*rv_parity321 + (1444 - 10*rv_parity321))) - 1] ∧ 1)  -> c[rv_qrec + 1445]
+  @495816 ns  c[rv_qrec:rv_qrec + 4161] -> parity  bits=32  ⊕ rv_parity322 < 2 . (c[rv_qrec + (1 - (1446 - (795*rv_parity322 + (1445 - 825*rv_parity322)))) + (1445 - 825*rv_parity322):rv_qrec + (1445 - 825*rv_parity322) + (1446 - (795*rv_parity322 + (1445 - 825*rv_parity322))) - 1] ∧ 1)  -> c[rv_qrec + 1446]
+  @495856 ns  c[rv_qrec:rv_qrec + 5765] -> parity  bits=2  ⊕ rv_parity323 < 2 . (c[rv_qrec + (1 - (1447 - (10*rv_parity323 + (1446 - 10*rv_parity323)))) + (1446 - 10*rv_parity323):rv_qrec + (1446 - 10*rv_parity323) + (1447 - (10*rv_parity323 + (1446 - 10*rv_parity323))) - 1] ∧ 1)  -> c[rv_qrec + 1447]
+  @495896 ns  c[rv_qrec:rv_qrec + 5771] -> parity  bits=2  ⊕ rv_parity324 < 2 . (c[rv_qrec + (1 - (1448 - (9*rv_parity324 + (1447 - 9*rv_parity324)))) + (1447 - 9*rv_parity324):rv_qrec + (1447 - 9*rv_parity324) + (1448 - (9*rv_parity324 + (1447 - 9*rv_parity324))) - 1] ∧ 1)  -> c[rv_qrec + 1448]
+  @495936 ns  c[rv_qrec:rv_qrec + 5775] -> parity  bits=2  ⊕ rv_parity325 < 2 . (c[rv_qrec + (1 - (1449 - (9*rv_parity325 + (1448 - 9*rv_parity325)))) + (1448 - 9*rv_parity325):rv_qrec + (1448 - 9*rv_parity325) + (1449 - (9*rv_parity325 + (1448 - 9*rv_parity325))) - 1] ∧ 1)  -> c[rv_qrec + 1449]
+  @495976 ns  c[rv_qrec:rv_qrec + 3611] -> parity  bits=32  ⊕ rv_parity326 < 2 . (c[rv_qrec + (1 - (1450 - (1078*rv_parity326 + (1449 - 1108*rv_parity326)))) + (1449 - 1108*rv_parity326):rv_qrec + (1449 - 1108*rv_parity326) + (1450 - (1078*rv_parity326 + (1449 - 1108*rv_parity326))) - 1] ∧ 1)  -> c[rv_qrec + 1450]
+  @496016 ns  c[rv_qrec:rv_qrec + 5783] -> parity  bits=2  ⊕ rv_parity327 < 2 . (c[rv_qrec + (1 - (1451 - (9*rv_parity327 + (1450 - 9*rv_parity327)))) + (1450 - 9*rv_parity327):rv_qrec + (1450 - 9*rv_parity327) + (1451 - (9*rv_parity327 + (1450 - 9*rv_parity327))) - 1] ∧ 1)  -> c[rv_qrec + 1451]
+  @496056 ns  c[rv_qrec:rv_qrec + 5787] -> parity  bits=2  ⊕ rv_parity328 < 2 . (c[rv_qrec + (1 - (1452 - (9*rv_parity328 + (1451 - 9*rv_parity328)))) + (1451 - 9*rv_parity328):rv_qrec + (1451 - 9*rv_parity328) + (1452 - (9*rv_parity328 + (1451 - 9*rv_parity328))) - 1] ∧ 1)  -> c[rv_qrec + 1452]
+  @496096 ns  c[rv_qrec + 1452] -> parity  bits=1  ⊕ rv_parity329 < 1 . (c[rv_qrec + 1452] ∧ 1)  -> c[rv_qrec + 1892]
 

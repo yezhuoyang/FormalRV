@@ -159,12 +159,5 @@
   "rule": "in flight: do not move, rename or delete",
   "paths": "FormalRV/Audit/Textbook/{Textbook.prog,Textbook.qppm,Textbook.qec,README.md}, FormalRV/Audit/Textbook/Resource/{README.md,Inputs,Reports,Sensitivity}/**",
   "since": "2026-10-12"
- },
- {
-  "session": "claude-FixedReaction (user's request of 2026-10-26: in GidneyEkera2021Fixed and Gidney2025Fixed, scale the decoder reaction time and factory time with the code distance)",
-  "lane": "both Fixed studies: distance-scaled reaction (and factory) times in their machines and layer services, recompiled System listings, VM verdicts, Lean success bounds, runtime rows and the paper's Fixed rows",
-  "rule": "in flight: do not move, rename or delete; tell this session before editing these studies",
-  "paths": "FormalRV/Audit/GidneyEkera2021Fixed/**, FormalRV/Audit/Gidney2025Fixed/**",
-  "since": "2026-10-26"
  }
 ]
