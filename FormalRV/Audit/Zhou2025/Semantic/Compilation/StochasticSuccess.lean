@@ -2,6 +2,7 @@ import FormalRV.Audit.Zhou2025.Semantic.Compilation.PrintedSpec
 import FormalRV.Audit.Zhou2025.Semantic.Composition.Top
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.StochasticSuccess
 import FormalRV.Shor.Witness.RSA2048
+import FormalRV.Descent.Passes.Noise.StochasticValue
 
 /-!
 # `Zhou2025.qppm` under independent stochastic faults, and the bound at Table II
@@ -350,55 +351,27 @@ noncomputable def zhRateMagic : ℝ := 16 / 10 ^ 12
 
 /-- The rate caps of the recorded run's locations. -/
 noncomputable def zhCaps : List ℝ :=
-  List.replicate (3907808077122805 + 8980017578638) geRateBlock ++
-    List.replicate (6902206416 + 30279832) zhRateMagic ++
-    List.replicate 6812096143 geRateL
+  capsOf [(3907808077122805 + 8980017578638, geRateBlock), (6902206416 + 30279832, zhRateMagic),
+    (6812096143, geRateL)]
 
-theorem zh_caps_mem : ∀ c ∈ zhCaps, 0 ≤ c ∧ c < 1 := by
-  intro c hc
-  simp only [zhCaps, List.mem_append, List.mem_replicate] at hc
-  rcases hc with (⟨-, rfl⟩ | ⟨-, rfl⟩) | ⟨-, rfl⟩
-  · unfold geRateBlock; norm_num
-  · unfold zhRateMagic; norm_num
-  · unfold geRateL; norm_num
+/-- Every rate cap of the recorded run's locations lies in `[0, 1)`. -/
+theorem zh_caps_mem : ∀ c ∈ zhCaps, 0 ≤ c ∧ c < 1 :=
+  capsOf_mem (by norm_num [geRateBlock, zhRateMagic, geRateL])
 
 /-- **The budget of the recorded run's locations** is at most `4.03`. -/
 theorem zh_budget : (zhCaps.map (fun q ↦ q / (1 - q))).sum ≤ 403 / 100 := by
-  rw [zhCaps, List.map_append, List.map_append, List.sum_append, List.sum_append,
-    budget_replicate, budget_replicate, budget_replicate]
-  unfold geRateBlock zhRateMagic geRateL
-  norm_num
+  rw [zhCaps, capsOf_budget]; norm_num [geRateBlock, zhRateMagic, geRateL]
 
 /-- `exp(0.03) ≤ 1.0305`. -/
-theorem exp_3_le : Real.exp (3 / 100) ≤ 10305 / 10000 := by
-  have hb := Real.exp_bound (x := 3 / 100) (by rw [abs_of_nonneg (by norm_num)]; norm_num)
-    (n := 10) (by norm_num)
-  have hb2 := (abs_le.mp hb).2
-  norm_num [Finset.sum_range_succ, Nat.factorial] at hb2
-  linarith
+theorem exp_3_le : Real.exp (3 / 100) ≤ 10305 / 10000 :=
+  exp_le_of_taylor (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
 /-- **The bound at the paper's rates**: `exp(−4.03) · s ≥ 0.0175` for a noiseless bound
 `s ≥ 0.9879`. -/
 theorem zh_value (s : ℝ) (hs : 9879 / 10000 ≤ s) :
-    (175 : ℝ) / 10 ^ 4 ≤ Real.exp (-(403 / 100)) * s := by
-  have hpos : 0 < Real.exp (403 / 100) := Real.exp_pos _
-  have hE : Real.exp (403 / 100) ≤ 2.7182818286 ^ 4 * (10305 / 10000) := by
-    have e : Real.exp (403 / 100) = Real.exp 1 ^ 4 * Real.exp (3 / 100) := by
-      rw [← Real.exp_nat_mul, ← Real.exp_add]; norm_num
-    rw [e]
-    have h4 : Real.exp 1 ^ 4 ≤ 2.7182818286 ^ 4 :=
-      pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le 4
-    exact mul_le_mul h4 exp_3_le (Real.exp_pos _).le (by positivity)
-  have hK : (175 : ℝ) / 10 ^ 4 ≤ 9879 / 10000 * (Real.exp (403 / 100))⁻¹ := by
-    rw [← div_eq_mul_inv, le_div_iff₀ hpos]
-    calc (175 : ℝ) / 10 ^ 4 * Real.exp (403 / 100)
-        ≤ 175 / 10 ^ 4 * (2.7182818286 ^ 4 * (10305 / 10000)) :=
-          mul_le_mul_of_nonneg_left hE (by norm_num)
-      _ ≤ 9879 / 10000 := by norm_num
-  rw [Real.exp_neg]
-  calc (175 : ℝ) / 10 ^ 4 ≤ 9879 / 10000 * (Real.exp (403 / 100))⁻¹ := hK
-    _ ≤ (Real.exp (403 / 100))⁻¹ * s := by
-      rw [mul_comm]; exact mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hpos.le)
+    (175 : ℝ) / 10 ^ 4 ≤ Real.exp (-(403 / 100)) * s :=
+  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 4) (by norm_num) exp_3_le) (by norm_num)
+    (by norm_num) hs
 
 /-- **The success probability at Table II.**  At the paper
 point of `zhou2025` (Table II, `ℓ = 1003`, `m = 1023`, `A = 2^1030`, `r₀ = 2^1006`, `ehB = 7`), with

@@ -1,6 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.PrintedSpec
-import FormalRV.Descent.Passes.Noise.LocatedStochastic
-import Mathlib.Analysis.Complex.ExponentialBounds
+import FormalRV.Descent.Passes.Noise.StochasticValue
 
 /-!
 # `GE2021.qppm` under independent stochastic faults: a success bound that stays positive
@@ -251,55 +250,27 @@ noncomputable def geRateL : ℝ := 27 / 10 ^ 15
 
 /-- The rate caps of the `.qppm`'s locations over the System row's time. -/
 noncomputable def geCaps : List ℝ :=
-  List.replicate 11675309554638128 geRateBlock ++
-    List.replicate (2714641288 + 25606545) geRateMagic ++
-    List.replicate 9688187154868 geRateL
+  capsOf [(11675309554638128, geRateBlock), (2714641288 + 25606545, geRateMagic),
+    (9688187154868, geRateL)]
 
-theorem ge_caps_mem : ∀ c ∈ geCaps, 0 ≤ c ∧ c < 1 := by
-  intro c hc
-  simp only [geCaps, List.mem_append, List.mem_replicate] at hc
-  rcases hc with (⟨-, rfl⟩ | ⟨-, rfl⟩) | ⟨-, rfl⟩
-  · unfold geRateBlock; norm_num
-  · unfold geRateMagic; norm_num
-  · unfold geRateL; norm_num
+/-- Every rate cap of the `.qppm`'s locations lies in `[0, 1)`. -/
+theorem ge_caps_mem : ∀ c ∈ geCaps, 0 ≤ c ∧ c < 1 :=
+  capsOf_mem (by norm_num [geRateBlock, geRateMagic, geRateL])
 
 /-- **The budget of the `.qppm`'s locations** is at most `12.0860`. -/
 theorem ge_budget : (geCaps.map (fun q ↦ q / (1 - q))).sum ≤ 120860 / 10000 := by
-  rw [geCaps, List.map_append, List.map_append, List.sum_append, List.sum_append,
-    budget_replicate, budget_replicate, budget_replicate]
-  unfold geRateBlock geRateMagic geRateL
-  norm_num
+  rw [geCaps, capsOf_budget]; norm_num [geRateBlock, geRateMagic, geRateL]
 
 /-- `exp(0.0860) ≤ 1.0899`. -/
-theorem exp_860_le : Real.exp (860 / 10000) ≤ 10899 / 10000 := by
-  have hb := Real.exp_bound (x := 860 / 10000) (by rw [abs_of_nonneg (by norm_num)]; norm_num)
-    (n := 10) (by norm_num)
-  have hb2 := (abs_le.mp hb).2
-  norm_num [Finset.sum_range_succ, Nat.factorial] at hb2
-  linarith
+theorem exp_860_le : Real.exp (860 / 10000) ≤ 10899 / 10000 :=
+  exp_le_of_taylor (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
 /-- **The bound at the published rates**: `exp(−12.0860) · s ≥ 5.57·10⁻⁶` for a noiseless bound
 `s ≥ 0.9897`. -/
 theorem ge_value (s : ℝ) (hs : 9897 / 10000 ≤ s) :
-    (557 : ℝ) / 10 ^ 8 ≤ Real.exp (-(120860 / 10000)) * s := by
-  have hpos : 0 < Real.exp (120860 / 10000) := Real.exp_pos _
-  have hE : Real.exp (120860 / 10000) ≤ 2.7182818286 ^ 12 * (10899 / 10000) := by
-    have e : Real.exp (120860 / 10000) = Real.exp 1 ^ 12 * Real.exp (860 / 10000) := by
-      rw [← Real.exp_nat_mul, ← Real.exp_add]; norm_num
-    rw [e]
-    have h12 : Real.exp 1 ^ 12 ≤ 2.7182818286 ^ 12 :=
-      pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le 12
-    exact mul_le_mul h12 exp_860_le (Real.exp_pos _).le (by positivity)
-  have hK : (557 : ℝ) / 10 ^ 8 ≤ 9897 / 10000 * (Real.exp (120860 / 10000))⁻¹ := by
-    rw [← div_eq_mul_inv, le_div_iff₀ hpos]
-    calc (557 : ℝ) / 10 ^ 8 * Real.exp (120860 / 10000)
-        ≤ 557 / 10 ^ 8 * (2.7182818286 ^ 12 * (10899 / 10000)) :=
-          mul_le_mul_of_nonneg_left hE (by norm_num)
-      _ ≤ 9897 / 10000 := by norm_num
-  rw [Real.exp_neg]
-  calc (557 : ℝ) / 10 ^ 8 ≤ 9897 / 10000 * (Real.exp (120860 / 10000))⁻¹ := hK
-    _ ≤ (Real.exp (120860 / 10000))⁻¹ * s := by
-      rw [mul_comm]; exact mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hpos.le)
+    (557 : ℝ) / 10 ^ 8 ≤ Real.exp (-(120860 / 10000)) * s :=
+  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 12) (by norm_num) exp_860_le) (by norm_num)
+    (by norm_num) hs
 
 #verify_clean fault_clauses
 #verify_clean success_probability_printed

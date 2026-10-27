@@ -1,8 +1,7 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.PrintedSpec
 import FormalRV.Audit.Jacinto2026.Semantic.Validation.PaperPointRequires
 import FormalRV.Audit.Jacinto2026.Resource.Logical.PaperModel
-import FormalRV.Descent.Passes.Noise.LocatedStochastic
-import Mathlib.Analysis.Complex.ExponentialBounds
+import FormalRV.Descent.Passes.Noise.StochasticValue
 
 /-!
 # `Jacinto2026.qppm` under independent stochastic faults, and the bound at the monolithic point
@@ -262,47 +261,26 @@ noncomputable def jcRateY : ℝ := 35 * jcRateBlock
 
 /-- The rate caps of the recorded run's locations. -/
 noncomputable def jcCaps : List ℝ :=
-  List.replicate (26627030431349401 + 39991885196769) jcRateBlock ++
-    List.replicate (1604348336 + 30297360) jcRateMagic ++
-    List.replicate 3275335325 jcRateY
+  capsOf [(26627030431349401 + 39991885196769, jcRateBlock),
+    (1604348336 + 30297360, jcRateMagic), (3275335325, jcRateY)]
 
-theorem jc_caps_mem : ∀ c ∈ jcCaps, 0 ≤ c ∧ c < 1 := by
-  intro c hc
-  simp only [jcCaps, List.mem_append, List.mem_replicate] at hc
-  rcases hc with (⟨-, rfl⟩ | ⟨-, rfl⟩) | ⟨-, rfl⟩
-  · unfold jcRateBlock; norm_num
-  · unfold jcRateMagic; norm_num
-  · unfold jcRateY jcRateBlock; norm_num
+/-- Every rate cap of the recorded run's locations lies in `[0, 1)`. -/
+theorem jc_caps_mem : ∀ c ∈ jcCaps, 0 ≤ c ∧ c < 1 :=
+  capsOf_mem (by norm_num [jcRateBlock, jcRateMagic, jcRateY])
 
 /-- **The budget of the recorded run's locations** is at most `0.5604`. -/
 theorem jc_budget : (jcCaps.map (fun q ↦ q / (1 - q))).sum ≤ 5604 / 10000 := by
-  rw [jcCaps, List.map_append, List.map_append, List.sum_append, List.sum_append,
-    budget_replicate, budget_replicate, budget_replicate]
-  unfold jcRateY jcRateBlock jcRateMagic
-  norm_num
+  rw [jcCaps, capsOf_budget]; norm_num [jcRateY, jcRateBlock, jcRateMagic]
 
 /-- `exp(0.5604) ≤ 1.7514`. -/
-theorem exp_5604_le : Real.exp (5604 / 10000) ≤ 17514 / 10000 := by
-  have hb := Real.exp_bound (x := 5604 / 10000) (by rw [abs_of_nonneg (by norm_num)]; norm_num)
-    (n := 10) (by norm_num)
-  have hb2 := (abs_le.mp hb).2
-  norm_num [Finset.sum_range_succ, Nat.factorial] at hb2
-  linarith
+theorem exp_5604_le : Real.exp (5604 / 10000) ≤ 17514 / 10000 :=
+  exp_le_of_taylor (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
 /-- **The bound at the paper's rates**: `exp(−0.5604) · s ≥ 0.4966` for a noiseless bound
 `s ≥ 0.8699`. -/
 theorem jc_value (s : ℝ) (hs : 8699 / 10000 ≤ s) :
-    (4966 : ℝ) / 10 ^ 4 ≤ Real.exp (-(5604 / 10000)) * s := by
-  have hpos : 0 < Real.exp (5604 / 10000) := Real.exp_pos _
-  have hK : (4966 : ℝ) / 10 ^ 4 ≤ 8699 / 10000 * (Real.exp (5604 / 10000))⁻¹ := by
-    rw [← div_eq_mul_inv, le_div_iff₀ hpos]
-    calc (4966 : ℝ) / 10 ^ 4 * Real.exp (5604 / 10000)
-        ≤ 4966 / 10 ^ 4 * (17514 / 10000) := mul_le_mul_of_nonneg_left exp_5604_le (by norm_num)
-      _ ≤ 8699 / 10000 := by norm_num
-  rw [Real.exp_neg]
-  calc (4966 : ℝ) / 10 ^ 4 ≤ 8699 / 10000 * (Real.exp (5604 / 10000))⁻¹ := hK
-    _ ≤ (Real.exp (5604 / 10000))⁻¹ * s := by
-      rw [mul_comm]; exact mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hpos.le)
+    (4966 : ℝ) / 10 ^ 4 ≤ Real.exp (-(5604 / 10000)) * s :=
+  le_exp_neg_mul_of_exp_le exp_5604_le (by norm_num) (by norm_num) hs
 
 /-- **The success probability at the monolithic point.**  At the paper point of
 `jacinto2026` (`ℓ = 1003`, `m = 1023`, `A = 2^1030`, `r₀ = 2^1006`, `ehB = 3`), with the context's

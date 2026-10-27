@@ -1,6 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.PrintedSpec
-import FormalRV.Descent.Passes.Noise.LocatedStochastic
-import Mathlib.Analysis.Complex.ExponentialBounds
+import FormalRV.Descent.Passes.Noise.StochasticValue
 
 /-!
 # `Gidney2025.qppm` under independent stochastic faults: a success bound that stays positive
@@ -240,58 +239,27 @@ noncomputable def g25RateL : ℝ := 25 / 10 ^ 15
 
 /-- The rate caps of the `.qppm`'s locations over the System row's time. -/
 noncomputable def g25Caps : List ℝ :=
-  List.replicate 251588292649854 g25RateHot ++
-    List.replicate 4243657948311 g25RateCold ++
-    List.replicate 809082306 g25RateCCZ ++
-    List.replicate 2849 g25RateT ++
-    List.replicate 188188714982 g25RateL
+  capsOf [(251588292649854, g25RateHot), (4243657948311, g25RateCold), (809082306, g25RateCCZ),
+    (2849, g25RateT), (188188714982, g25RateL)]
 
-theorem g25_caps_mem : ∀ c ∈ g25Caps, 0 ≤ c ∧ c < 1 := by
-  intro c hc
-  simp only [g25Caps, List.mem_append, List.mem_replicate] at hc
-  rcases hc with (((⟨-, rfl⟩ | ⟨-, rfl⟩) | ⟨-, rfl⟩) | ⟨-, rfl⟩) | ⟨-, rfl⟩
-  · unfold g25RateHot; norm_num
-  · unfold g25RateCold; norm_num
-  · unfold g25RateCCZ; norm_num
-  · unfold g25RateT; norm_num
-  · unfold g25RateL; norm_num
+/-- Every rate cap of the `.qppm`'s locations lies in `[0, 1)`. -/
+theorem g25_caps_mem : ∀ c ∈ g25Caps, 0 ≤ c ∧ c < 1 :=
+  capsOf_mem (by norm_num [g25RateHot, g25RateCold, g25RateCCZ, g25RateT, g25RateL])
 
 /-- **The budget of the `.qppm`'s locations** is at most `1.0807`. -/
 theorem g25_budget : (g25Caps.map (fun q ↦ q / (1 - q))).sum ≤ 10807 / 10000 := by
-  rw [g25Caps, List.map_append, List.map_append, List.map_append, List.map_append,
-    List.sum_append, List.sum_append, List.sum_append, List.sum_append, budget_replicate,
-    budget_replicate, budget_replicate, budget_replicate, budget_replicate]
-  unfold g25RateHot g25RateCold g25RateCCZ g25RateT g25RateL
-  norm_num
+  rw [g25Caps, capsOf_budget]; norm_num [g25RateHot, g25RateCold, g25RateCCZ, g25RateT, g25RateL]
 
 /-- `exp(0.0807) ≤ 1.0841`. -/
-theorem exp_807_le : Real.exp (807 / 10000) ≤ 10841 / 10000 := by
-  have hb := Real.exp_bound (x := 807 / 10000) (by rw [abs_of_nonneg (by norm_num)]; norm_num)
-    (n := 10) (by norm_num)
-  have hb2 := (abs_le.mp hb).2
-  norm_num [Finset.sum_range_succ, Nat.factorial] at hb2
-  linarith
+theorem exp_807_le : Real.exp (807 / 10000) ≤ 10841 / 10000 :=
+  exp_le_of_taylor (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
 /-- **The bound at the published rates**: `exp(−1.0807) · s ≥ 0.0424` for a noiseless bound
 `s ≥ 0.1249999`. -/
 theorem g25_value (s : ℝ) (hs : 1249999 / 10000000 ≤ s) :
-    (424 : ℝ) / 10 ^ 4 ≤ Real.exp (-(10807 / 10000)) * s := by
-  have hpos : 0 < Real.exp (10807 / 10000) := Real.exp_pos _
-  have hE : Real.exp (10807 / 10000) ≤ 2.7182818286 * (10841 / 10000) := by
-    have e : Real.exp (10807 / 10000) = Real.exp 1 * Real.exp (807 / 10000) := by
-      rw [← Real.exp_add]; norm_num
-    rw [e]
-    exact mul_le_mul Real.exp_one_lt_d9.le exp_807_le (Real.exp_pos _).le (by norm_num)
-  have hK : (424 : ℝ) / 10 ^ 4 ≤ 1249999 / 10000000 * (Real.exp (10807 / 10000))⁻¹ := by
-    rw [← div_eq_mul_inv, le_div_iff₀ hpos]
-    calc (424 : ℝ) / 10 ^ 4 * Real.exp (10807 / 10000)
-        ≤ 424 / 10 ^ 4 * (2.7182818286 * (10841 / 10000)) :=
-          mul_le_mul_of_nonneg_left hE (by norm_num)
-      _ ≤ 1249999 / 10000000 := by norm_num
-  rw [Real.exp_neg]
-  calc (424 : ℝ) / 10 ^ 4 ≤ 1249999 / 10000000 * (Real.exp (10807 / 10000))⁻¹ := hK
-    _ ≤ (Real.exp (10807 / 10000))⁻¹ * s := by
-      rw [mul_comm]; exact mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hpos.le)
+    (424 : ℝ) / 10 ^ 4 ≤ Real.exp (-(10807 / 10000)) * s :=
+  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 1) (by norm_num) exp_807_le) (by norm_num)
+    (by norm_num) hs
 
 #verify_clean fault_clauses
 #verify_clean success_probability_printed

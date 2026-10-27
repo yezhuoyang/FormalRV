@@ -206,6 +206,7 @@ import FormalRV.Descent.Passes.Ground.GroundMixed
 import FormalRV.Descent.Passes.Noise.LocatedNoise
 import FormalRV.Descent.Passes.Noise.LocatedIdeal
 import FormalRV.Descent.Passes.Noise.LocatedAdmit
+import FormalRV.Descent.Passes.Noise.StochasticValue
 import FormalRV.Descent.Passes.SpecText
 import FormalRV.Descent.Passes.DefCongrExt
 import FormalRV.Descent.Passes.GadgetRow

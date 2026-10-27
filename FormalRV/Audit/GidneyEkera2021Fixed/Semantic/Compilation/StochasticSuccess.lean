@@ -1,6 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021Fixed.Semantic.Compilation.ArtifactIsGE
 import FormalRV.Audit.GidneyEkera2021Fixed.Semantic.Validation.PointRequires
 import FormalRV.Descent.Passes.BitReadoutBound
+import FormalRV.Descent.Passes.Noise.StochasticValue
 
 /-!
 # GidneyEkera2021Fixed under independent stochastic faults: the success bound at the point
@@ -150,48 +151,26 @@ theorem printed_budget_at_point (fuel : Nat) (c : Ctx)
 
 /-- The rate caps of the System row's locations. -/
 noncomputable def fxCaps : List ℝ :=
-  List.replicate 4332064071480509 fxRateBlock ++
-    List.replicate (6908051520 + 25606545) fxRateMagic ++
-    List.replicate 1930183217726 fxRateL
+  capsOf [(4332064071480509, fxRateBlock), (6908051520 + 25606545, fxRateMagic),
+    (1930183217726, fxRateL)]
 
-theorem fx_caps_mem : ∀ c ∈ fxCaps, 0 ≤ c ∧ c < 1 := by
-  intro c hc
-  simp only [fxCaps, List.mem_append, List.mem_replicate] at hc
-  rcases hc with (⟨-, rfl⟩ | ⟨-, rfl⟩) | ⟨-, rfl⟩
-  · unfold fxRateBlock; norm_num
-  · unfold fxRateMagic; norm_num
-  · unfold fxRateL; norm_num
+/-- Every rate cap of the System row's locations lies in `[0, 1)`. -/
+theorem fx_caps_mem : ∀ c ∈ fxCaps, 0 ≤ c ∧ c < 1 :=
+  capsOf_mem (by norm_num [fxRateBlock, fxRateMagic, fxRateL])
 
-/-- ★ **The budget of the System row's locations** is at most `0.050992`. -/
+/-- **The budget of the System row's locations** is at most `0.050992`. -/
 theorem fx_budget : (fxCaps.map (fun q ↦ q / (1 - q))).sum ≤ 50992 / 1000000 := by
-  rw [fxCaps, List.map_append, List.map_append, List.sum_append, List.sum_append,
-    budget_replicate, budget_replicate, budget_replicate]
-  unfold fxRateBlock fxRateMagic fxRateL
-  norm_num
+  rw [fxCaps, capsOf_budget]; norm_num [fxRateBlock, fxRateMagic, fxRateL]
 
 /-- `exp(0.050992) ≤ 1.0523147`. -/
-theorem exp_budget_le : Real.exp (50992 / 1000000) ≤ 10523147 / 10000000 := by
-  have hb := Real.exp_bound (x := 50992 / 1000000) (by rw [abs_of_nonneg (by norm_num)]; norm_num)
-    (n := 10) (by norm_num)
-  have hb2 := (abs_le.mp hb).2
-  norm_num [Finset.sum_range_succ, Nat.factorial] at hb2
-  linarith
+theorem exp_budget_le : Real.exp (50992 / 1000000) ≤ 10523147 / 10000000 :=
+  exp_le_of_taylor (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
-/-- ★★ **The bound at the point**: `exp(−0.050992) · s ≥ 0.9423` for a noiseless bound
+/-- **The bound at the point**: `exp(−0.050992) · s ≥ 0.9423` for a noiseless bound
 `s ≥ 0.9916`. -/
 theorem fx_value (s : ℝ) (hs : 9916 / 10000 ≤ s) :
-    (9423 : ℝ) / 10 ^ 4 ≤ Real.exp (-(50992 / 1000000)) * s := by
-  have hpos : 0 < Real.exp (50992 / 1000000) := Real.exp_pos _
-  have hK : (9423 : ℝ) / 10 ^ 4 ≤ 9916 / 10000 * (Real.exp (50992 / 1000000))⁻¹ := by
-    rw [← div_eq_mul_inv, le_div_iff₀ hpos]
-    calc (9423 : ℝ) / 10 ^ 4 * Real.exp (50992 / 1000000)
-        ≤ 9423 / 10 ^ 4 * (10523147 / 10000000) :=
-          mul_le_mul_of_nonneg_left exp_budget_le (by norm_num)
-      _ ≤ 9916 / 10000 := by norm_num
-  rw [Real.exp_neg]
-  calc (9423 : ℝ) / 10 ^ 4 ≤ 9916 / 10000 * (Real.exp (50992 / 1000000))⁻¹ := hK
-    _ ≤ (Real.exp (50992 / 1000000))⁻¹ * s := by
-      rw [mul_comm]; exact mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hpos.le)
+    (9423 : ℝ) / 10 ^ 4 ≤ Real.exp (-(50992 / 1000000)) * s :=
+  le_exp_neg_mul_of_exp_le exp_budget_le (by norm_num) (by norm_num) hs
 
 /-- ★★★★★★★ **The success probability at the GidneyEkera2021Fixed point.**  At GE2021's Ekerå–Håstad numbers
 (`ℓ = 1003`, `m = 1023`, `A = 2^1030`, `r₀ = 2^1006`) with `ehB = 8`, and the context's `synthEps`

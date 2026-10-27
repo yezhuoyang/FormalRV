@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Compilation.PrintedSpec
-import FormalRV.Descent.Passes.Noise.LocatedStochastic
+import FormalRV.Descent.Passes.Noise.StochasticValue
 
 /-!
 # `CainXu2026.qppm` under independent stochastic faults: a success bound that stays positive
@@ -249,26 +249,16 @@ noncomputable def cxRateL : ℝ := 14 / 10 ^ 11
 
 /-- The rate caps of the `.qppm`'s locations over the full program's longest path. -/
 noncomputable def cxCaps : List ℝ :=
-  List.replicate 75383547200 cxRateBlock ++
-    List.replicate 11078678128 cxRateCCZ ++ List.replicate 25606545 cxRateT ++
-    List.replicate 10019993748560 cxRateL
+  capsOf [(75383547200, cxRateBlock), (11078678128, cxRateCCZ), (25606545, cxRateT),
+    (10019993748560, cxRateL)]
 
-theorem cx_caps_mem : ∀ c ∈ cxCaps, 0 ≤ c ∧ c < 1 := by
-  intro c hc
-  simp only [cxCaps, List.mem_append, List.mem_replicate] at hc
-  rcases hc with ((⟨-, rfl⟩ | ⟨-, rfl⟩) | ⟨-, rfl⟩) | ⟨-, rfl⟩
-  · unfold cxRateBlock; norm_num
-  · unfold cxRateCCZ; norm_num
-  · unfold cxRateT; norm_num
-  · unfold cxRateL; norm_num
+/-- Every rate cap of the `.qppm`'s locations lies in `[0, 1)`. -/
+theorem cx_caps_mem : ∀ c ∈ cxCaps, 0 ≤ c ∧ c < 1 :=
+  capsOf_mem (by norm_num [cxRateBlock, cxRateCCZ, cxRateT, cxRateL])
 
 /-- **The budget of the `.qppm`'s locations** is at most `1,456.1`. -/
 theorem cx_budget : (cxCaps.map (fun q ↦ q / (1 - q))).sum ≤ 14561 / 10 := by
-  rw [cxCaps, List.map_append, List.map_append, List.map_append, List.sum_append,
-    List.sum_append, List.sum_append, budget_replicate, budget_replicate, budget_replicate,
-    budget_replicate]
-  unfold cxRateBlock cxRateCCZ cxRateT cxRateL
-  norm_num
+  rw [cxCaps, capsOf_budget]; norm_num [cxRateBlock, cxRateCCZ, cxRateT, cxRateL]
 
 #verify_clean fault_clauses
 #verify_clean success_probability_printed
