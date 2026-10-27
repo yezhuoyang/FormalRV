@@ -21,7 +21,7 @@ status are stated there.
 - [MCPBridge.lean](MCPBridge.lean)
 - [Cuccaro/Cuccaro.lean](Cuccaro/Cuccaro.lean)
 - [RippleCarryAdder/RippleCarryAdderDef.lean](RippleCarryAdder/RippleCarryAdderDef.lean)
-- [ModularAdder/Cuccaro/Def.lean](ModularAdder/Cuccaro/Def.lean)
+- [Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean](Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean)
 - [ModularAdder/Gidney/Def.lean](ModularAdder/Gidney/Def.lean)
 - [ModMult/ModMultDef.lean](ModMult/ModMultDef.lean)
 - [Windowed/WindowedCircuit.lean](Windowed/WindowedCircuit.lean)

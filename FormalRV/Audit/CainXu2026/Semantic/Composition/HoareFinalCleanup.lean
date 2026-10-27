@@ -1,4 +1,14 @@
-import FormalRV.Audit.CainXu2026.Semantic.Composition.HoareTerminalMeasured
+import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareFourierReference
+import FormalRV.Audit.CainXu2026.Semantic.Contracts.HoareTerminalAdmission
+import FormalRV.Audit.GidneyEkera2021.Semantic.Contracts.HoareContractChain
+import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEventFrame
+import FormalRV.QParamSpec.ExprLemmas
+import FormalRV.QParamSpec.Hoare.Semantic
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureContract
+import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareModExpPreparationHandoff
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutDischarge
+import FormalRV.QParamSpec.Hoare.Basis.BasisOutcome
 
 /-!
 # Cain–Xu final cleanup: the five-band `ensures` column
@@ -20,7 +30,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.SeqBasisWriter
-open HoareTerminalAdmission HoareTerminalMeasured
+open HoareTerminalAdmission
 open HoareFourierReference
 open GidneyEkera2021.HoareLoadedModExp (activeBase activeBase_cases)
 open GidneyEkera2021.HoareFinalCleanupRequires (measurementBase)

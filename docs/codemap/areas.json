@@ -817,11 +817,11 @@
   },
   {
     "name": "System demos and CI-checked system examples",
-    "paths": "FormalRV/Examples/{SystemDemos,SystemResources,QParamPPM,SystemAudit,SystemScheduling,FTQVM}/",
+    "paths": "FormalRV/Examples/{SystemDemos,QParamPPM,SystemAudit,SystemScheduling,FTQVM}/",
     "status": "active",
-    "purpose": "SystemDemos, SystemResources and QParamPPM are in the root build and compiled individually in .github/workflows/lean_action_ci.yml. SystemAudit, SystemScheduling and FTQVM are VM cases without Lean (ftq_vm/small_cases.py, ftq_vm/ocaml/test/cases/scheduling_audit.cases).",
+    "purpose": "Program stages without Lean modules: the QParamPPM demos (.qppm, .qec, .sysprog, .machine; read by compiler tests and QParamSpecPPM pins), the SystemDemos system programs, and the VM cases SystemAudit, SystemScheduling and FTQVM (ftq_vm/small_cases.py, ftq_vm/ocaml/test/cases/scheduling_audit.cases).",
     "add_here": "",
-    "entry_points": "SystemResources/AdmissionControls.lean, QParamPPM/ZZResourceCertificate.lean",
+    "entry_points": "QParamPPM/ZZ_RESOURCE_SPEC.md",
     "level": "component",
     "inventory": "examples"
   },

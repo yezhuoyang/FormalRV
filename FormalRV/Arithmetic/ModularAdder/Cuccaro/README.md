@@ -13,7 +13,6 @@ The register layout and arithmetic preconditions are part of the theorem, not op
 These links point to the current source files; theorem hypotheses and proof
 status are stated there.
 
-- [Def.lean](Def.lean)
 - [Correctness.lean](Correctness.lean)
 - [Resource.lean](Resource.lean)
 - [TimeCount.lean](TimeCount.lean)

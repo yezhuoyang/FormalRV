@@ -18,7 +18,6 @@ Define labels, retained state families and arithmetic invariants used by the loo
 - [HoareLoop3A2OutputWork](HoareLoop3A2OutputWork.lean)
 - [HoareLoop3A2PostFamily](HoareLoop3A2PostFamily.lean)
 - [HoareLoop3A2PostWriter](HoareLoop3A2PostWriter.lean)
-- [HoareLoop3A2PreparedPost](HoareLoop3A2PreparedPost.lean)
 - [HoareLoop3A2TargetDensity](HoareLoop3A2TargetDensity.lean)
 - [HoareLoop3A2WriterAction](HoareLoop3A2WriterAction.lean)
 

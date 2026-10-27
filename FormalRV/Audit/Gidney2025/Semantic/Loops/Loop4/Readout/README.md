@@ -12,11 +12,8 @@ Connect readout records to the loop’s retained data and subsequent corrections
 - [HoareLoop4AdderReadout](HoareLoop4AdderReadout.lean)
 - [HoareLoop4ConditionalGraphRows](HoareLoop4ConditionalGraphRows.lean)
 - [HoareLoop4FirstReadoutGraph](HoareLoop4FirstReadoutGraph.lean)
-- [HoareLoop4GraphStepContract](HoareLoop4GraphStepContract.lean)
-- [HoareLoop4ProductGraphRows](HoareLoop4ProductGraphRows.lean)
 - [HoareLoop4ReadoutGraphBindings](HoareLoop4ReadoutGraphBindings.lean)
 - [HoareLoop4SecondReadoutGraph](HoareLoop4SecondReadoutGraph.lean)
-- [HoareLoop4WholeGraphRows](HoareLoop4WholeGraphRows.lean)
 
 </details>
 

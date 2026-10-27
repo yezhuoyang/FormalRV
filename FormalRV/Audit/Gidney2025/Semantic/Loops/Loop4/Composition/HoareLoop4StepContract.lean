@@ -1,4 +1,6 @@
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4ProductGraphRows
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4WholeTailRows
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4FirstReadoutGraph
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4ConditionalGraphRows
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4ReadoutGraphBindings
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Family
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4TableLaws
@@ -6,7 +8,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4StepOutput
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4WholePhaseRows
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4WholeProductRows
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4ProductRows
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepAvoids
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepComposition
 import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 
 /-!

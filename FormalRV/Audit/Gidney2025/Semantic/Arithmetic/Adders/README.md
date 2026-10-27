@@ -31,7 +31,6 @@ Prove constant and register addition, including placement in a larger register, 
 - [HoareConstAddCoherent](HoareConstAddCoherent.lean)
 - [HoareConstAddConsume](HoareConstAddConsume.lean)
 - [HoareConstAddPairs](HoareConstAddPairs.lean)
-- [HoareConstAddSource](HoareConstAddSource.lean)
 - [MeasAdderShared](MeasAdderShared.lean)
 - [PlacedWords](PlacedWords.lean)
 

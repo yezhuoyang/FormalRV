@@ -11,7 +11,6 @@ The modular-exponentiation chain composes lookup-additions, multiplication and i
 - [HoareLoadedLoop](HoareLoadedLoop.lean)
 - [HoareLoadedModExp](HoareLoadedModExp.lean)
 - [HoareLoadedModExpContractUse](HoareLoadedModExpContractUse.lean)
-- [HoareLoadedModExpDischarge](HoareLoadedModExpDischarge.lean)
 - [HoareLoadedModExpWriters](HoareLoadedModExpWriters.lean)
 - [HoareLoadedMulRow](HoareLoadedMulRow.lean)
 - [HoareLoadedNormalization](HoareLoadedNormalization.lean)

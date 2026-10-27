@@ -11,7 +11,6 @@ Build the address products used by lookup and release their workspace through me
 
 - [AnfFoldValue](AnfFoldValue.lean)
 - [HoareAnfAddBackConsume](HoareAnfAddBackConsume.lean)
-- [HoareAnfArithmeticConsume](HoareAnfArithmeticConsume.lean)
 - [HoareAnfCleanupConsume](HoareAnfCleanupConsume.lean)
 - [HoareAnfLoadedCore](HoareAnfLoadedCore.lean)
 - [HoareAnfMiddleConsume](HoareAnfMiddleConsume.lean)

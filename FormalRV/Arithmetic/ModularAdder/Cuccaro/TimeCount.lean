@@ -1,4 +1,4 @@
-import FormalRV.Arithmetic.ModularAdder.Cuccaro.Def
+import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions
 import FormalRV.Arithmetic.Cuccaro.CuccaroVariantsResource
 
 /-!

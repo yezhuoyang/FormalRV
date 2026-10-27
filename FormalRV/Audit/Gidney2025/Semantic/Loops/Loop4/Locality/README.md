@@ -11,7 +11,6 @@ Prove register support and spectator preservation needed by the surrounding comp
 
 - [HoareLoop4ArithmeticFrame](HoareLoop4ArithmeticFrame.lean)
 - [HoareLoop4LoopLabels](HoareLoop4LoopLabels.lean)
-- [HoareLoop4LoopLocality](HoareLoop4LoopLocality.lean)
 - [HoareLoop4ReleaseLabels](HoareLoop4ReleaseLabels.lean)
 - [HoareLoop4StepLabels](HoareLoop4StepLabels.lean)
 - [HoareLoop4StepRecordConsume](HoareLoop4StepRecordConsume.lean)

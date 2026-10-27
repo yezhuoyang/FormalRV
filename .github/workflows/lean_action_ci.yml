@@ -185,7 +185,3 @@ jobs:
         run: |
           lake env lean FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/DistanceLaw.lean
           lake env lean FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/DistanceLaw.lean
-      # Two steps were removed here on 2026-10-06: "Compiled ZZ program upper and lower resource bounds"
-      # and "Compiled system resource corpus" elaborated FormalRV/Examples/QParamPPM/ZZ*Certificate.lean and
-      # FormalRV/Examples/SystemResources/*.lean, which were retired with the broken modules on 2026-10-03
-      # (f70e6f67), so both steps failed on every run.
