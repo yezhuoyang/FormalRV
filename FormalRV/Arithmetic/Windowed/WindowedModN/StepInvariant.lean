@@ -1,6 +1,14 @@
-/- WindowedModN — §8-9 window-step invariant + preservation proof.
-   Part of `WindowedModN` (the `WindowedModN.lean` shim re-exports all parts). -/
 import FormalRV.Arithmetic.Windowed.WindowedModN.Step
+
+/-!
+# Window-step invariant of the mod-N windowed multiplier
+
+This module, part of `WindowedModN`, defines the invariant `ModNStepInv`: off the Cuccaro block and the
+flag the state agrees with `mulInputOf cuccaroAdder`, the addend register, carry-in and flag are clean,
+and the accumulator holds the bits of the running mod-N sum. It proves `modNStepInv_init` (the clean
+input satisfies it at `0`) and `modNStepInv_step`: one `windowedModNStep` takes running sum `s < N` to
+`(s + tableValue a N w j (window w y j)) mod N`.
+-/
 
 namespace FormalRV.Shor.WindowedCircuit
 open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic

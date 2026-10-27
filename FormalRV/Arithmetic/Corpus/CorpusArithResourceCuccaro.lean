@@ -1,44 +1,45 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro —
-  **THE PARAMETRIC RESOURCE COLUMNS OF `FormalRV/Arithmetic/Cuccaro/cuccaro.prog`.**
-
-  WHAT THIS FILE ADDS.  `CorpusArithResource.lean` closed the three ALL-LITERAL cuccaro rows
-  (`ccMAJ`, `ccUMA`, `ccMAJinv`) — bodies that are a fixed list of primitives, so `Circ.cost?`
-  folds to a numeral and the proof is `rfl`.  Every remaining cuccaro gadget is PARAMETRIC: its
-  cost is a function of `n`/`bits`/`cst`/`N` and no `rfl` can see it.  This file closes five of
-  them, at ABSTRACT parameters.
-
-  **§8 USED TO RECORD THE OTHER FIFTEEN AS BLOCKED ON A MISSING `unrollHead` RULE.  THAT WAS
-  WRONG** — the rule exists, two of the rows were already proved elsewhere, and all fifteen are now
-  discharged in `CorpusArithResourceCuccaroChain.lean`.  §8 is kept, corrected, as the record of
-  how the refusal survived two sessions.
-
-  **NO NEW LOOP INDUCTION IS WRITTEN HERE.**  Three shapes occur in this `.prog` and all three
-  are reachable from the consolidated rail:
-
-    | `.prog` syntax             | elaborate    | rule used                                            |
-    |----------------------------|--------------|------------------------------------------------------|
-    | `for 0 ≤ b < bits:`        | `unrollAsc`  | `Grover.cost_unrollAsc_sum` + `Grover.sum_bitmask`    |
-    | `for n > k ≥ 0:`           | `unrollDown` | `ExE.unrollDown_eq_unrollAsc_rev` ⟶ `cost_unrollAsc_const` |
-    | `for 0 ≤ k < n headfirst:` | `unrollHead` | `CorpusArithResourceSmall.cost_unrollHead_const` (§8) |
-
-  The DESCENDING loop is handled WITHOUT a descending induction: `ExE_Loops`'s
-  `unrollDown_eq_unrollAsc_rev` is a pure list-algebra identity (`unrollDown g n =
-  unrollAsc (fun k => g (n-1-k)) n`) that turns the third loop shape into the first, after which
-  the ONE ascending cost rule applies unchanged.  That is why §2/§3 below contain no `induction`.
-
-  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `depth`,
-  `toffdepth`, `ops`, `qubits` dispatch to `True`.  The `trivial`s are one per line so that stays
-  visible: those keys are DECORATION, not claims.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean, and `touch` does not either
-  (lake hashes content).  After editing `cuccaro.prog`, change THIS file or the `rfl`-pinned
-  parses below silently keep the OLD text.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithResource
 import FormalRV.QParam.ExE_Loops
+
+/-!
+# Parametric resource columns of `cuccaro.prog`, first five rows
+
+This module discharges `specCostOK` at abstract parameters for five parametric gadgets of
+`FormalRV/Arithmetic/Cuccaro/cuccaro.prog`: `ccUmaChainRev`, `ccMajChainInv`, `ccPrepareConstRead`,
+`ccPrepareMaskedConstRead` and `ccSubConstReverseOnly` (`ccPrepareConstRead_specCostOK` and its
+siblings), complementing the all-literal rows of `CorpusArithResource`. It connects the `.prog`
+define `popc` to the ℕ count `popcN` that `sum_bitmask` produces (`popc_value_gen`,
+`cuc_popc_lookup`) and writes no new loop induction: ascending bitmask loops use
+`cost_unrollAsc_sum` with `sum_bitmask`, and descending loops are reflected by
+`ExE.unrollDown_eq_unrollAsc_rev` onto `cost_unrollAsc_const`. `ccSubConstReverseOnly` is a
+`cost_seq` of two of these and needs its `requires N ≤ 2^bits`, since the declared `2^bits − N` is
+true subtraction while the cost side is ℕ-monus. The other fifteen `cuccaro.prog` columns are
+discharged in `CorpusArithResourceCuccaroChain`.
+
+## Loop shapes and rules
+
+Three loop shapes occur in `cuccaro.prog`, all priced by existing rules:
+
+* `for 0 ≤ b < bits:` elaborates to `unrollAsc`, priced by `cost_unrollAsc_sum` and `sum_bitmask`;
+* `for n > k ≥ 0:` elaborates to `unrollDown`; `unrollDown_eq_unrollAsc_rev` is the list identity
+  `unrollDown g n = unrollAsc (fun k => g (n-1-k)) n`, after which `cost_unrollAsc_const` applies,
+  so §2 and §3 contain no induction;
+* `for 0 ≤ k < n headfirst:` elaborates to `unrollHead`, priced by
+  `CorpusArithResourceSmall.cost_unrollHead_const`.
+
+## What `specCostOK` checks
+
+`specCostOK` constrains five keys: toffoli, t, clifford, rot and meas. The keys depth, toffdepth,
+width, ops and qubits dispatch to `True`; the proofs discharge them with one `trivial` per line so
+it stays visible that those entries are not checked claims.
+
+## Rebuilding
+
+`cuccaro.prog` is not a Lean dependency: editing it does not invalidate this module's olean, and
+`touch` does not help because lake hashes content. After editing the `.prog`, change this file, or
+the `rfl`-pinned parses keep the old text.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec

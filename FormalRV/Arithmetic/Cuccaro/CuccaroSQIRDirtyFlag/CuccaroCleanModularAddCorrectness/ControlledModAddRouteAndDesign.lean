@@ -1,5 +1,19 @@
-/- CuccaroCleanModularAddCorrectness — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness.CleanIdentityAndTotalTheorem
+
+/-!
+# Design and stage lemmas for the controlled SQIR-style modular add-constant gate
+
+This module records the design of the controlled modular add-constant gate: controlling every gate
+of the clean adder is blocked because the `Gate` IR has no controlled `CCX`, so the chosen
+construction masks the constants with the control in five stages (conditional add of `c`, comparison
+against `N`, conditional subtraction, masked cleanup comparison, `CX controlIdx flagPos`). It proves
+the stage lemmas: `sqir_controlledAddConstPow2_target_decode`, the reductions of
+`sqir_controlledCompareConst` for a true or false control
+(`sqir_controlledCompareConst_at_control_true_eq_unmasked_fun`,
+`sqir_controlledCompareConst_at_control_false_on_input_F_eq_id_fun`), the `c = 0` bundle
+`sqir_style_controlledModAddConst_gate_zero_clean`, and
+`sqir_style_compareConst_candidate_on_input_F_x_lt_N_eq_id_fun`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

@@ -1,29 +1,17 @@
-/-
-  FormalRV.BQAlgo.CuccaroAddConst — exact-budget Cuccaro add-constant
-  primitive.
-
-  Tick 45: build the add-constant primitive on top of the
-  `cuccaro_n_bit_adder_full` machinery from Ticks 41-44.
-
-  `cuccaro_addConstGate bits q_start c` implements
-    `target ← (target + c) mod 2^bits`
-  in place on the target/b register at positions `q_start + 2i + 1`,
-  using a "prepare + adder + unprepare" pattern that re-encodes the
-  constant `c` into the read/a register, runs the full Cuccaro adder,
-  then unprepares the read register back to zero.
-
-  Total qubit budget: `2*bits + 1` starting at `q_start` — matches
-  SQIR's `modmult_rev_anc bits = 2*bits + 1` exactly.
-
-  Structure:
-  - `cuccaro_prepareConstRead`: XOR each read position with `c.testBit i`.
-  - Per-position lemmas: action at read positions vs everywhere else.
-  - `cuccaro_addConstGate`: composed gate.
-  - Decoded correctness: target = `(x + c) % 2^bits`,
-    read restored to 0, carry-in restored to false.
-  - WellTyped + packaged primitive.
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroDecoded
+
+/-!
+# Exact-budget Cuccaro add-constant gate
+
+This module defines `cuccaro_addConstGate bits q_start c`, which computes
+`target ← (target + c) mod 2^bits` in place on the target register at positions `q_start + 2i + 1`
+by a prepare-adder-unprepare pattern: `cuccaro_prepareConstRead` XORs the bits of `c` into the read
+register, `cuccaro_n_bit_adder_full` adds, and the same preparation clears the read register again.
+The qubit budget is `2*bits + 1` from `q_start`, matching SQIR's `modmult_rev_anc`. It proves the
+per-position semantics of the preparation, the decoded results `cuccaro_addConstGate_target_decode`
+and `cuccaro_addConstGate_read_decode`, and the packaged primitive `cuccaro_addConstGate_clean`
+(well-typed, target `(x + c) % 2^bits`, read register 0, carry-in false).
+-/
 
 namespace FormalRV.Arithmetic
 

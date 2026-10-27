@@ -1,15 +1,17 @@
-/-
-  FormalRV.Framework — BitReverseVal: the finite-width BIT-REVERSAL VALUE bridge.  `funbool_to_nat` is MSB-first
-  while `Nat.testBit` / `encodeReg` are LSB-first, so reading an LSB-encoded register (`fun j => e.testBit j`)
-  through `f_to_vec` gives the basis state at the BIT-REVERSED value `bitReverseVal n e`, NOT `basis_vector … e`.
-  This module makes that convention EXPLICIT and reusable — it does NOT pretend the block equals `|e⟩`.
-
-  Low/reusable: imports only `Core/QuantumLib`.  `funbool_to_nat_testBit` re-proves the pure funbool bit lemma
-  (a copy of `RunwayPrepCore.fbn_testBit`, placed low to avoid a Shor-capstone import).
-  No sorry / new axioms / native_decide.
--/
 import FormalRV.Core.QuantumLib
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Finite-width bit-reversal value bridge
+
+This module makes explicit the bit-order convention between the MSB-first `funbool_to_nat` and the
+LSB-first `Nat.testBit` encoding: reading an LSB-encoded register `fun j => e.testBit j` through `f_to_vec`
+gives the basis state at the bit-reversed value `bitReverseVal n e`, not at `e`
+(`f_to_vec_lsb_testBit_eq_basis_bitReverse`). It proves `funbool_to_nat_testBit` (bit `i` of
+`funbool_to_nat n f` is `f (n-1-i)`), `bitReverseVal_testBit`, `bitReverseVal_lt` and
+`bitReverseVal_involutive`, which recovers `e` from a bit-reversed index. `funbool_to_nat_testBit` restates
+`RunwayPrepCore.fbn_testBit` here so that the bridge needs no Shor import.
+-/
 
 namespace FormalRV.Framework
 

@@ -4,6 +4,20 @@ import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupDefinitions
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupGateDerivations
 
+/-!
+# Classical action of the unary lookup iteration and loop
+
+This module proves the Boolean action of the unary lookup circuits from `UnaryLookupDefinitions`.
+`Lookup.unary_lookup_iteration_correct` states that one iteration XORs the cascade's top AND bit into each
+word target and restores the ctrl, address and AND bits and the other word bits;
+`Lookup.unary_lookup_multi_iteration_correct` states that the loop XORs into each word position the value
+`Lookup.multi_iteration_xor_value_via_address_and` accumulated over the iterations. The supporting lemmas
+are frame lemmas for the cascade, uncompute and CNOT layers (such as
+`prefix_and_cascade_post_state_frame_word` and `Lookup.iteration_post_state_preserves_and`) and the
+effective-address lemmas `Lookup.effective_addr_testBit` and `Lookup.effective_addr_lt_two_pow`. It closes
+with T-count instances at the RSA-2048 lookup size `q_a = 6`.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate

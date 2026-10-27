@@ -1,6 +1,13 @@
-/- WindowedModN — §5 general-state conditional subtract.
-   Part of `WindowedModN` (the `WindowedModN.lean` shim re-exports all parts). -/
 import FormalRV.Arithmetic.Windowed.WindowedModN.Comparators
+
+/-!
+# General-state conditional subtract for the mod-N windowed multiplier
+
+This module, part of `WindowedModN`, proves `condSub_state_general`: on an arbitrary state with clear
+carry-in and clear read register, the conditional subtract `sqir_conditionalSubConstGate` adds
+`2^bits − N` to the accumulator modulo `2^bits` exactly when the flag is set, and restores the read and
+carry qubits while preserving the flag and everything outside the workspace.
+-/
 
 namespace FormalRV.Shor.WindowedCircuit
 open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic

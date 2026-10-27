@@ -1,53 +1,32 @@
-/-
-  FormalRV.QParamSpec.CorpusArithModularAdder —
-  **`FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog`, BOUND TO LEAN.**
-
-  The modular adder sits on the SAME stride-3 Gidney layout as `Adder/gidney.prog`, at width
-  `bits + 1`, with the comparison flag at `adder_n_qubits (bits + 1) = 3*bits + 5`.
-  `CorpusArithGidney` is the companion; this file reads its gadgets through the `.prog`'s `use`.
-
-  SAME ONE PROOF PATH.  §12c over §12b′/§12b, quoting `FormalRV/Arithmetic/` rather than
-  re-deriving it.  The two headline facts are FULL STATE EQUALITIES, which is what makes this
-  family cheap:
-
-      modAddConstGate_state_eq           ForwardFaithfulness/ConditionalAddStateEq.lean:123
-      controlledModAddConstGate_correct  ControlledPipeline/… (via Gidney/Correctness.lean:59)
-
-  **READ THE THEOREM THE WRAPPER POINTS AT.**  `Gidney/Correctness.lean` calls itself "thin
-  wrappers; the heavy proofs live in the supporting files", and its `modAddConst_correct` is a
-  FIVE-PART CONJUNCTION that is strictly WEAKER than the state equality above — it says nothing
-  about `target_idx bits`.  Quoting the wrapper made `maModAddConst` look unspecifiable when it is
-  not.  A headline theorem may be weaker than the one it wraps.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
-  `gidney_modadd.prog`, change THIS file or the constants below keep the OLD parse.
-
-  **REBUILT 2026-08-24 — FOUR `resource` BLOCKS IN THE `.prog` WERE WRONG, AND THE ARGUMENT
-  THAT FOUND THE FIRST ONE WAS ITSELF OFF A FALSE PREMISE.**  `HANDOFF_SPECS.md` §1 diagnosed
-  `maModAddConst` as short by one adder — correct — by appealing to `maCtrlModAddConst` as the
-  row that "correctly claims `10 * (bits + 1)`".  It does not: `maCtrlModAddConst` never priced
-  the two `CCX(ctl, 3*bits + 1, flag)`s in its own body, so it was short by 2 Toffolis, and its
-  `clifford`/`ops` carried the same lossy closed form (`40n` for five adders that cost
-  `40n - 30` plus popcounts).  `maModMultConst` and `maModMultInPlace` inherited both errors.
-
-  ALL FOUR ARE NOW PRICED AGAINST `Circ.cost?` — NOT ARGUED.  `specCostOK`
-  (`QParamMeaning.lean:728`) is an EQUALITY against the priced ground circuit, so a `resource`
-  block is an exact count, and the check is mechanical:
-      `Circ.cost? [] [] (elabAt maGadgets [] 400 [] (Circ.call n args MapExpr.idM))`
-  at ten parameter points across the four rows, against the PARSED `SExpr`s (not the source
-  text) evaluated through a mirror of `SExpr.evalF`.  10/10 agree; the pre-fix formulas are
-  detected wrong at 6/6.  `maModMultConst`'s counting columns CANNOT be `multBits * c`: the
-  fold's constant `(a * 2^k) % N` changes with `k` and `addCliff` is popcount-sensitive, so
-  they are a `Σ` over the fold while the popcount-blind Toffoli columns stay closed forms.
-
-  No `assumes`/`ensures`/`binders` moved, so the `rfl` pins below are untouched by this.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithGidney
 -- §16 only: the two `GidneySubtractFixup` defs that duplicate this file's prep walls.
 import FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.Def
 import FormalRV.Arithmetic.ModularAdder.Gidney.Correctness
+
+/-!
+# Gidney modular adder gadgets of `gidney_modadd.prog` bound to Lean
+
+This module binds `FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog` through `maGadgets` and
+`maDefs`: its own 15 gadgets plus the 15 read through `use ../RippleCarryAdder/gidney.prog` (pinned
+by `maGadgets_count`), on the stride-3 Gidney layout at width `bits + 1` with the comparison flag at
+`adder_n_qubits (bits + 1) = 3*bits + 5`. It lowers the chain to `Gate` terms (`maAddConst_lower`,
+`maModAddConst_lower`, `maCtrlModAddConst_lower`, ...) and proves the rows `maModAddConst` and
+`maCtrlModAddConst` through `BasisRail`'s `specTriple_of_gate_transplant`, quoting the full state
+equalities `modAddConstGate_state_eq` and `controlledModAddConstGate_correct` (the five-part
+`modAddConst_correct` wrapper is weaker and says nothing about `target_idx bits`);
+`maModAddConst_meets_its_spec` and `maCtrlModAddConst_meets_its_spec` apply them to the parsed
+circuit. The multipliers `maModMultConst` and `maModMultInPlace` are lowered and related to the
+legacy `modMultConstGate` and `modMultInPlace` only at the `applyNat` level
+(`maModMultConstG_applyNat`, `maModMultInPlaceG_applyNat`), because the controlled adder is not
+term-equal to its legacy definition. `loadConst_eq_prepareConstRead` and
+`prepareMaskedP_eq_prepareMaskedConstRead` show that two `GidneySubtractFixup` definitions
+duplicate this file's preparation walls `maPrepConst` and `maPrepMasked`.
+
+The companion `CorpusArithGidney` binds `gidney.prog` itself; this file reaches those gadgets through
+the `.prog`'s `use`. `prog_env` and `qparmspec_defs` read the `.prog` at elaboration time and Lake does
+not track it, so after editing `gidney_modadd.prog` this file must be changed (or rebuilt by hand), or
+its constants keep the old parse. The file uses no `sorry`, `axiom` or `native_decide`.
+-/
 
 namespace FormalRV.QParamSpec.CorpusArithModularAdder
 

@@ -1,10 +1,3 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.UnfoldAndCarry
-  Part 1/4: full-adder structural unfolding + reverse-cascade correctness on
-  basis states, zero-input lemmas, the RSA-2048 T-count example, and the
-  `Adder.carry`/`sumfb` algebra helpers (carry_succ/carry_sym/...). Supporting
-  lemmas; the propagation-invariant backbone is `PropagationInvariantBackbone`.
--/
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Correctness
@@ -13,6 +6,19 @@ import FormalRV.PPM.Magic.GidneyAND
 import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderForwardAndCost
+
+/-!
+# Structural unfolding of the faithful Gidney adder and carry algebra helpers
+
+This module proves `gidney_adder_forward_faithful_full_reverse_correct`, the reverse cascade's correctness
+on basis states, and `gidney_adder_full_faithful_no_measurement_unfold`, which writes the full faithful
+adder's action on a basis state as the reverse cascade applied to the final-CX and forward post-states. It
+shows that each step and the whole adder fix the zero input (`gidney_propagation_post_state_on_zero`,
+`gidney_adder_full_faithful_no_measurement_on_zero`), and a `decide` example checks the RSA-2048 T-counts
+(231 with the measurement-based uncompute, 462 without). It also provides the `Adder.carry`/`sumfb` helpers
+`Adder.carry_false_zero`, `Adder.carry_sym`, `Adder.sumfb_zero` and `Adder.carry_succ`; the
+propagation-invariant backbone is `PropagationInvariantBackbone`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

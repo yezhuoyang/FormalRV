@@ -1,26 +1,17 @@
-/-
-  FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
-  ──────────────────────────────────────────
-  THE definition of the Cuccaro–Draper–Kutin–Moulton n-bit ripple-carry
-  adder, as concrete `Gate` data over the Framework IR. **Definitions only —
-  no proofs.**
-
-  THE adder is `cuccaro_n_bit_adder_full`: a forward MAJ chain followed by a
-  REVERSE UMA chain, on `2*n + 1` qubits starting at `q_start`:
-    • q_start + 0      : carry-in
-    • q_start + 2i + 1 : bit i of b  (target register; becomes (a+b+c_in) mod 2^n)
-    • q_start + 2i + 2 : bit i of a  (read register; preserved)
-
-  Where to look next:
-    • Semantic correctness : `CuccaroAdderCorrectness.lean`
-    • Resources (T/Toffoli/qubits) : `CuccaroAdderResource.lean`
-    • Supporting lemmas : `CuccaroFull.lean` / `CuccaroCorrectness.lean` / `CuccaroDecoded.lean`
-
-  Refs: Cuccaro–Draper–Kutin–Moulton, arXiv:quant-ph/0410184; SQIR
-  `ModMult.v`. The reverse-UMA ordering is the boundary correction validated
-  by `scripts/check_cuccaro_adder.py` (exhaustive for n = 1..4).
--/
 import FormalRV.Core.Gate
+
+/-!
+# Definition of the Cuccaro n-bit ripple-carry adder
+
+This module defines the Cuccaro-Draper-Kutin-Moulton ripple-carry adder (arXiv:quant-ph/0410184,
+after SQIR `ModMult.v`) as concrete `Gate` data, with definitions only. It defines the gadgets
+`cuccaro_MAJ` and `cuccaro_UMA`, the forward chain `cuccaro_maj_chain`, the reverse chain
+`cuccaro_uma_chain_reverse`, and the adder `cuccaro_n_bit_adder_full`, a forward MAJ chain followed
+by a reverse UMA chain on `2*n + 1` qubits from `q_start`: the carry-in at `q_start`, bit `i` of the
+target `b` at `q_start + 2i + 1` (which becomes `(a + b + c_in) mod 2^n`) and bit `i` of the
+preserved read register `a` at `q_start + 2i + 2`. Correctness is in `CuccaroAdderCorrectness` and
+resources in `CuccaroAdderResource`.
+-/
 
 namespace FormalRV.Arithmetic
 

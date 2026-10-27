@@ -1,26 +1,19 @@
-/-
-  FormalRV.BQAlgo.Cuccaro — the Cuccaro–Draper–Kutin–Moulton ripple-carry
-  adder, encoded as concrete `Gate` data over the Framework IR.
-
-  Per CLAUDE.md "Paper-claim-first workflow", every claim has the form
-  `paper_claim_X` (paper's stated number) + `X_meets_paper_claim` (theorem
-  that our derivation matches). Either the proof closes (paper verified
-  for this component) or it doesn't (gap found).
-
-  This file covers cost claims (T-count). Semantic correctness — does the
-  MAJ gadget actually compute the majority function on bits? — lives in
-  `BQAlgo/CuccaroCorrectness.lean`.
-
-  Refs:
-    - Cuccaro, Draper, Kutin, Moulton, "A new quantum ripple-carry addition
-      circuit" (arXiv:quant-ph/0410184).
-    - SQIR/examples/shor/ModMult.v (Coq encoding we're mirroring).
-    - SQIR/examples/shor/ResourceShor.v `bcgcount_MAJ` ≤ 3 (gate count,
-      not T-count). Each MAJ has 1 CCX + 2 CX, so under the textbook 7-T
-      Toffoli decomposition, T-count is 7 per MAJ.
--/
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
+
+/-!
+# T-count of the Cuccaro MAJ/UMA gadgets and CCX-pair circuit optimizers
+
+This module checks the T-count claims for the Cuccaro-Draper-Kutin-Moulton ripple-carry adder
+(arXiv:quant-ph/0410184) over the `Gate` IR: each claim is stated as a `paper_claim_*` constant and
+verified by a `*_meets_paper_claim` theorem, giving 7 T per MAJ and per UMA gadget
+(`MAJ_meets_paper_claim`, `UMA_meets_paper_claim`) under the 7-T Toffoli decomposition, and `7 * n`
+for an n-block MAJ chain (`tcount_cuccaro_maj_chain`), which feeds `CuccaroAdderResource`. It also
+defines cost-monotone circuit rewrites: adjacent `CCX`-pair removal (`optimize_ccx_pairs_deep`),
+identity elimination, their combination `optimize_full`, the well-founded fixpoint optimizer
+`optimize_to_fixpoint` (terminating by `gcount_optimize_full_strict`), and the right-rotation step
+`assoc_right_step`. Semantic correctness of the gadgets lives in `CuccaroCorrectness`.
+-/
 
 namespace FormalRV.Arithmetic
 

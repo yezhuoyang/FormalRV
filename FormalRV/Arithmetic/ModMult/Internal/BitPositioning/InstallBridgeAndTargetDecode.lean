@@ -7,6 +7,20 @@ import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning.ControlIdxAndCommute
 
+/-!
+# Install-chain bridge and the one-step modular-multiplier target decode
+
+This module proves that the multiplier input state decomposes as the install chain
+`install_mult_bits_skip_j` applied to the Cuccaro input for `acc` with the `j`-th multiplier control set
+to `m.testBit j` (`mult_input_F_eq_install_with_j`), together with its `q_start`-parametric port
+`mult_input_F_eq_install_with_j_qstart` and the `_qstart` install position lemmas such as
+`install_mult_bits_skip_j_at_j_eq_qstart`. Using the commute helpers,
+`cuccaro_target_val_through_install_mult` shows that the installed multiplier bits do not change the
+decoded target after the controlled modular add-constant gate. The headline `modmult_step_target_decode`
+states that after `modmult_step_gate bits N a j` on `modmult_input_F bits m acc` the decoded target is
+`(acc + (a * 2^j) % N) % N` when bit `j` of `m` is set and `acc` otherwise.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate

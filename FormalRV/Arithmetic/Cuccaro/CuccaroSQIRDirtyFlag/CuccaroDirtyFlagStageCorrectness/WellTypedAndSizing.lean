@@ -1,5 +1,17 @@
-/- CuccaroDirtyFlagStageCorrectness — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness.DirtyFlagArithmeticAndPostState
+
+/-!
+# Dirty-flag adder at the SQIR layout: typing, sizing, below-workspace flag
+
+This module proves `sqir_style_modAddConst_dirtyFlag_candidate_wellTyped_sqir_layout`,
+well-typedness of the dirty-flag modular adder at the SQIR layout `q_start = 2`, `flagPos = 1`,
+`dim = sqir_modmult_rev_anc bits`, and the sizing lemma `BasicSetting_twoN_le_pow_succ`, which
+derives `2 * N ≤ 2^(n + 1)` from `BasicSetting` so the adder is instantiated at `bits := n + 1`. It
+then generalizes the comparator and dirty-flag stage theorems to a flag either below or above the
+workspace (`sqir_style_compareConst_candidate_flag_general`,
+`sqir_style_modAddConst_dirtyFlag_target_decode_general`), ending with the bundle
+`sqir_style_modAddConst_dirtyFlag_clean_except_flag_general`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

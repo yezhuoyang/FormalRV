@@ -8,6 +8,20 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant
 import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.InverseAndInPlace
 
+/-!
+# In-place modular multiplier clean bundle and MultiplyCircuitProperty bridge
+
+This module proves `modmult_inplace_candidate_clean`: after `modmult_inplace_candidate` acts on
+`modmult_input_F bits x 0`, the decoded target and read registers are `0`, the flag and top-carry bits
+are `false`, and the multiplier register holds `(a * x) % N`. It then connects the internal layout to
+the external `encodeDataZeroAnc` layout through shift lemmas (`Gate.applyNat_shift_at_lo`,
+`Gate.applyNat_shift_at_hi`, `Gate.shift_wellTyped`) and the self-inverse register adapter
+(`encode_to_mult_adapter_correct`, `encode_to_mult_adapter_involution`), giving
+`modmult_MCP_gate_apply_encode`, which maps the encoding of `x` to that of `(a * x) % N`. The headline
+`modmult_MCP_gate_satisfies_MultiplyCircuitProperty` states that `Gate.toUCom` of the composed gate
+satisfies `FormalRV.SQIRPort.MultiplyCircuitProperty`.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate

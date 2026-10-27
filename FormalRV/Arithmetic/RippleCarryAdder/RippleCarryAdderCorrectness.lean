@@ -1,31 +1,18 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderCorrectness
-  ────────────────────────────────────────────────────────────────
-  THE semantic-correctness theorems for the Gidney ripple-carry adder.
-
-  Imports the definition from `RippleCarryAdderDef.lean`. The theorems to
-  audit are surfaced here as thin wrappers; their (heavy) proofs live in the
-  supporting files and are delegated to in one line each.
-
-  Two circuits, two headlines:
-    • `gidney_adder_correct` — the base adder `gidney_adder` writes the sum
-      bits to the target register (read register preserved; **carries are
-      left dirty** — see `RippleCarryAdderPropagationReverse`).
-    • `gidney_adder_correct_full` — the carry-clearing **patched** adder is
-      simultaneously WellTyped, decodes the target to `(a+b) mod 2^bits`,
-      preserves the read register, AND clears the carry register. This is the
-      bundle the modular-adder layer builds on (`gidney_adder_patched_primitive`).
-
-  Where to look next:
-    • Resources (T-count / qubits / RSA-2048) : `RippleCarryAdderResource.lean`
-    • Worked example + OpenQASM                : `RippleCarryAdderExample.lean`
-    • Supporting proofs : `RippleCarryAdderPropagationReverse.lean`
-      (assembled target/read correctness, applyNat bridge, patched carry-clearing),
-      `RippleCarryAdderUncomputeCascade.lean` (packaged primitive + WellTyped),
-      `RippleCarryAdderDecideWitnesses.lean`, `RippleCarryAdderClassicalBridge.lean`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderPropagationReverse
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderUncomputeCascade
+
+/-!
+# Semantic correctness of the Gidney ripple-carry adder
+
+This module states the semantic-correctness theorems of the Gidney ripple-carry adder as thin wrappers
+whose proofs live in the supporting modules. For the base adder `gidney_adder n` on `adder_input_F n a b`,
+`gidney_adder_correct` shows that the target register holds the sum bits `(a + b).testBit i` and
+`gidney_adder_read_preserved` that the read register still holds `a`; its carries are left dirty. For the
+carry-clearing patched adder, `gidney_adder_correct_full` bundles well-typedness on `adder_n_qubits bits`
+qubits, the target decoding to `(a + b) % 2 ^ bits`, the preserved read register and the cleared carry
+register; it is exactly `gidney_adder_patched_primitive`, the primitive the modular-adder layer calls.
+Resource counts are in `RippleCarryAdderResource`.
+-/
 
 namespace FormalRV.Arithmetic
 

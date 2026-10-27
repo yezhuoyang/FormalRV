@@ -1,5 +1,19 @@
-/- PowerOfTwoCase — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase.FrameRestorationAndUnderflowFlag
+
+/-!
+# Widened modular-addition pipeline: arithmetic and per-step decodes
+
+This module proves the arithmetic and per-step facts of the widened modular-addition pipeline at width
+`bits + 1`: add `c`, subtract `N` (whose high bit is the flag `decide (x + c < N)`), and conditionally add
+`N` back. `modAdd_sum_bound` and `modAdd_sum_lt_twoN` bound the intermediate sum, and
+`modAddConstArithmeticSpec_correct` and `modAddConstArithmeticSpec_low_bit_correct` show that the low `bits`
+bits of the result equal `(x + c) mod N`. The step theorems `modAdd_step1_target_decode`,
+`modAdd_step2_flag_at_target_idx_bits` and `modAdd_step3_target_decode` decode each step on idealised
+`adder_input_F` inputs, and the weak normal forms `addConstGate_modAdd_step1_state_normal` and
+`subConstGate_modAdd_step2_state_normal` describe the output at the working positions only. It also proves
+the flag-copy gate correct (`copyTargetHighBitToFlag_correct`) and is the third part of
+`Gidney.PowerOfTwoCase`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

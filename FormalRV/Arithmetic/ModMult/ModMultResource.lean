@@ -1,18 +1,15 @@
-/-
-  FormalRV.Arithmetic.ModMult.ModMultResource
-  ───────────────────────────────────────────────────
-  THE resource theorem for the SQIR-faithful in-place modular multiplier, and
-  the theorem tying the resource to the SAME gate the correctness theorem
-  verifies.
-
-  Headlines:
-    • `modmult_tcount`   — EXACT T-count = 112·bits²  (an equality, not a bound).
-    • `modmult_verified` — resource AFTER correctness: the one gate is both
-      MultiplyCircuitProperty-correct AND has T-count 112·bits².
--/
 import FormalRV.Arithmetic.ModMult.ModMultDef
 import FormalRV.Arithmetic.ModMult.Internal.ToffoliCount
 import FormalRV.Arithmetic.ModMult.ModMultCorrectness
+
+/-!
+# T-count of the verified in-place modular multiplier
+
+This module proves the exact T-count `modmult_tcount`: `modmult_MCP_gate bits N a ainv` has T-count
+equal to `112·bits²` for any base `a` and inverse `ainv` coprime to an odd modulus `N > 1`. The
+theorem `modmult_verified` ties the count to the same gate the correctness theorem verifies: the one
+gate is both `MultiplyCircuitProperty`-correct (`modmult_correct`) and exactly `112·bits²` T-gates.
+-/
 
 namespace FormalRV.Arithmetic
 

@@ -8,6 +8,18 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant
 import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.SwapQStart
 
+/-!
+# Accumulator-multiplier register swap on the fixed modular-multiplier layout
+
+This module proves how the swap ladder `modmult_swap_acc_mult_aux bits k` acts on each position of the
+`q_start = 2` modular-multiplier layout: accumulator and multiplier bits with index below `k` take the
+value of their matched partner (`modmult_swap_acc_mult_aux_at_target_in_range`,
+`modmult_swap_acc_mult_aux_at_mult_in_range`), while bits with index at least `k` and all other positions
+keep their value (`modmult_swap_acc_mult_aux_at_other`). The headline `modmult_swap_acc_mult_apply`
+states that the full swap `modmult_swap_acc_mult bits` sends `modmult_input_F bits m acc` to
+`modmult_input_F bits acc m`.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate

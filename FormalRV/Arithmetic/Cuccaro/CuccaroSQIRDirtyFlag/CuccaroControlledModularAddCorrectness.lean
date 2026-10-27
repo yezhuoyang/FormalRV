@@ -2,6 +2,21 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness
 
+/-!
+# Correctness of the controlled SQIR-style modular add-constant gate
+
+This module proves the controlled modular add-constant gate `sqir_style_controlledModAddConst_gate`
+correct. It shows every stage preserves the control qubit outside the workspace
+(`sqir_style_controlledModAddConst_candidate_preserves_control`), builds a locality stack of
+commutation lemmas with updates outside the workspace, and reduces the control-true branch to the
+clean modular adder (`sqir_style_controlledModAddConst_candidate_control_true_state_eq`). Combining
+both branches gives `sqir_style_controlledModAddConst_candidate_target_decode` (target
+`if control then (x + c) % N else x`) and the total theorem
+`sqir_style_controlledModAddConst_gate_clean`: well-typed on `sqir_modmult_rev_anc bits` qubits,
+read register 0, top carry and flag `false`, control preserved, with `q_start`-parametric and
+`BasicSetting` (`bits := n + 1`) variants.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate

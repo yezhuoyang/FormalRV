@@ -1,7 +1,19 @@
-/- CuccaroCleanModularAddCorrectness — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness
+
+/-!
+# Correctness of the clean SQIR-style modular add-constant gate
+
+This module proves the clean modular add-constant gate correct at the SQIR layout `q_start = 2`,
+`flagPos = 1`, `dim = sqir_modmult_rev_anc bits`. For `0 < c < N` it shows the clean candidate
+restores the flag (`sqir_style_modAddConst_clean_candidate_flag_restored`, via the dirty-flag state
+equality and the comparator's flag-XOR lemma) and packages the bundle
+`sqir_style_modAddConst_clean_candidate_clean`: well-typed, target `(x + c) % N`, read register 0,
+top carry and flag `false`. With the identity case `sqir_style_modAddConst_clean_gate_zero_clean` it
+proves the total theorem `sqir_style_modAddConst_clean_gate_clean` for all `c < N`, and the
+`BasicSetting` form `sqir_style_modAddConst_clean_gate_clean_from_BasicSetting` at `bits := n + 1`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

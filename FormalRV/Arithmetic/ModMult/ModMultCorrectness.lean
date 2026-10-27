@@ -1,17 +1,15 @@
-/-
-  FormalRV.Arithmetic.ModMult.ModMultCorrectness
-  ──────────────────────────────────────────────────────
-  THE semantic-correctness theorem for the SQIR-faithful in-place modular
-  multiplier.
-
-  Definition (THE multiplier): `modmult_MCP_gate` in
-  `SQIRModMultDefinitions.lean`. Correctness is stated through the shared
-  `Gate.applyNat` semantic core (the proof routes via
-  `modmult_MCP_gate_apply_encode`). The single theorem to audit is
-  `modmult_correct`.
--/
 import FormalRV.Arithmetic.ModMult.ModMultDef
 import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange
+
+/-!
+# Semantic correctness of the SQIR-faithful in-place modular multiplier
+
+This module states the correctness theorem `modmult_correct` for the multiplier `modmult_MCP_gate`
+defined in `ModMultDef`: for `a·ainv ≡ 1 mod N` and `2N ≤ 2^bits`, the compiled gate satisfies
+`MultiplyCircuitProperty a N`, so on the SQIR-faithful encoding it maps the data register
+`x ↦ (a · x) mod N` in place. The proof goes through the shared `Gate.applyNat` semantic core, via
+`modmult_MCP_gate_satisfies_MultiplyCircuitProperty` from the internal accumulator-range layer.
+-/
 
 namespace FormalRV.Arithmetic
 

@@ -1,46 +1,34 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceTransport —
-
-  **`transport.prog`'s `adGidneyAt` — TWO OF THREE ARMS PROVED PARAMETRICALLY, AND THE THIRD
-  MEASURED AT THREE WIDTHS.**
-
-  This is the last row in `FormalRV/Arithmetic/` without a discharged column, and it has been filed
-  three different ways over the campaign.  What is actually true, measured here rather than
-  asserted:
-
-  * The row's NUMBER IS RIGHT.  Four points, spanning all three arms, all agree — see
-    `the_measured_transport`.  This is a DEFERRAL on statement shape, not a refutation.
-  * The `bits = 0` and `bits = 1` arms are proved **parametrically in `base`**, by `rfl`.  A wire
-    index is not read by the cost walk, which is the whole reason `base` can stay symbolic.
-  * The `bits ≥ 2` arm is `gidAdder(bits) @ shift(base)`, a PLACED call, and it is the only thing
-    still owed.  It is priced here at three concrete widths, also parametrically in `base`.
-
-  ## WHAT THE `bits ≥ 2` ARM NEEDS — and three facts already checked for it
-
-  `elabAt` takes `elab_call_placed` on that arm, and no cost lemma in the tree is on that branch.
-  The missing piece is ONE rail lemma — the elab/place COMMUTATION:
-
-      elabAt genv aenv f env (Circ.place m c)   -- vs --   Circ.place m (elabAt genv aenv f env c)
-
-  Do NOT re-survey these; they were measured 2026-08-25:
-
-  1. `Circ.place` does **not** refuse a `.call` — it COMPOSES the maps (`GateLang.lean:736`).  This
-     is NOT the silent-refusal case, and the placement of `gidAdder`'s body SUCCEEDS
-     (`#eval … .isSome = true`).
-  2. `EmbedIsAMap.place_costN` — *"PLACEMENT IS COST-TRANSPARENT"* — is proved for every `Circ`.
-  3. `EmbedIsAMap.lean:674` already proves that **renaming composes**
-     (`place (m.comp p) X = place m (place p X)`), which is exactly the `.call` case of that
-     induction: `elabAt` inlines with the composed map while `place ∘ elabAt` places twice.
-
-  AND TWO CASES MAKE THE NAIVE STATEMENT FALSE, so the rail needs a side condition:
-  `place m (.embed o b)` CONSUMES the embed (`place (m.comp (shift o)) b`), which leaves the two
-  sides one fuel apart; and a `.prim` in a callee body makes the placed side a stuck `.call`
-  (cost `none`) while the unplaced side may still price.  Both are excluded by one decidable
-  predicate — no `.prim`, no `.embed` — over the circuit AND the environment's bodies.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
+
+/-!
+# Resource row for `adGidneyAt` in `transport.prog`
+
+This module binds `Adder/transport.prog` (`prog_env adG`, 16 gadgets) and states the resource row of
+`adGidneyAt`, whose three arms the `.prog` writes with the defines `ge(bits, 2)` and `isOne(bits)`.
+The `bits = 0` and `bits = 1` arms are priced by `rfl` at a symbolic `base` (`adGidneyAt_cost_at_zero`,
+`adGidneyAt_cost_at_one`); the placed arm `gidAdder(bits) @ shift(base)` is priced only at widths 2, 3
+and 4 (`adGidneyAt_cost_at_two` to `adGidneyAt_cost_at_four`), because no cost lemma covers the
+`elab_call_placed` branch, and a parametric proof would need a lemma commuting `elabAt` with
+`Circ.place` for circuits without `.prim` or `.embed` nodes. `ge_app_eval` and `isOne_app_eval`
+evaluate the two defines, giving `adGidneyAt_specCostOK_at_two_or_more` with the controls
+`adGidneyAt_refutes_a_wrong_clifford` and `adGidneyAt_refutes_two_bits_at_two`, and
+`the_measured_transport` checks the declared counts at the priced widths.
+
+The declared numbers agree with the pricer at every measured point across the three arms, so the
+open `bits ≥ 2` case is a deferral on statement shape, not a refutation. `base` stays symbolic in
+every priced arm because the cost walk never reads a wire index.
+
+## The placed arm
+
+`elabAt` takes `elab_call_placed` on `gidAdder(bits) @ shift(base)`. The missing rail lemma compares
+`elabAt genv aenv f env (Circ.place m c)` with `Circ.place m (elabAt genv aenv f env c)`.
+`Circ.place` does not refuse a `.call` (it composes the maps), and `place_costN` shows placement is
+cost-transparent for every `Circ`. Two cases make the naive commutation false: `place m (.embed o b)`
+consumes the embed, leaving the two sides one fuel apart, and a `.prim` in a callee body leaves the
+placed side a stuck `.call` (cost `none`) while the unplaced side may still price. One decidable
+side condition, no `.prim` and no `.embed` in the circuit and in the environment's bodies, excludes
+both.
+-/
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning

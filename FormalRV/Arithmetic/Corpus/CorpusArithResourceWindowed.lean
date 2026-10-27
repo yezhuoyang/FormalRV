@@ -1,58 +1,45 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceWindowed —
-  **`FormalRV/Arithmetic/Windowed/windowed.prog`, BOUND TO LEAN AND PRICED FOR THE FIRST TIME.**
-
-  **NOTHING HAD EVER PRICED A ROW OF THIS FILE.**  Like `babbushqrom.prog`, it was recorded once
-  as *"NO FILE EXISTS"* and once as *"every row surveyed AGREES"*.  It has 42 gadgets and parses,
-  but it had no `prog_env` anywhere in the tree — so **a survey was all anyone had, and a survey is
-  not a pricing.**
-
-  CLOSED HERE: the six non-Gray rows — `wdCopyWindow`, `wdLookupAddAt`, `wdWindowStep`,
-  `wdWindowedMul`, `wdWindowedMulCircuit`, `wdComposedModExp`.  Measured through `Circ.cost?`
-  FIRST, at `(w,W,bits,numWin,numMults) = (2,4,3,2,2)` over the table `[5,3,9,14,6,1,12,7]`:
-  `(266,38,46)`, `(266,38,50)`, `(532,76,98)`, `(532,76,92)`, `(1064,152,184)`.  All agree with
-  `windowed.prog`.  No `.prog` line was touched.
-
-  ## THE WHOLE FILE RESTS ON TWO CROSS-`prog_env` TRANSPORTS, AND BOTH ARE `rfl`
-
-  `windowed.prog` opens `use ../UnaryLookup/unarylookup.prog`, which itself opens
-  `use ../Cuccaro/cuccaro.prog`.  `use` SPLICES TEXTUALLY, so:
-
-    * `CorpusArithResourceSmall.ccAdder_cost` (stated over `runway.prog`'s env) and
-    * `CorpusArithResourceUnaryLookupIter.ulMultiIteration_cost` (stated over `unarylookup.prog`'s)
-
-  both transport to `wdG` **by `rfl`**, at symbolic width, base and fuel.  §1 is that transport and
-  it is six lines.  Neither is re-proved here and neither may be: re-deriving `ulMultiIteration`
-  in this lane would be a second rail for a fact the tree proves once.
-
-  ## `readCliff` IS `ulMultiIteration`'s CLIFFORD, AND THE `.prog` SAYS SO IN SO MANY WORDS
-
-  `windowed.prog` declares
-  `define readCliff(w, W, tOff) = Σ v < 2^w . ((2 * (w − popc(w, v))) + popc(W, T[tOff + v]))`,
-  which is **the same `SExpr` tree** as `ulMultiIteration`'s `clifford` line.  So the spec side
-  needs no new Σ machinery — §2 peels the `define` and hands the body to
-  `CorpusArithResourceUnaryLookupIter.v_mi_gen`, which was generalised over the `DefEnv` for
-  exactly this.  THE FUEL GOES UP BY ONE PER `define` ENTERED: `readCliff` calls `popc` which
-  calls `bit`, so a row naming `readCliff` states at `F+3`, not `F+2`.
-
-  THE TABLE IS ADDRESSED ABSOLUTELY.  Window `j` reads rows `tOff + j·2^w + v`, so both the
-  circuit-side (`ArrEnv`) and spec-side (`Ctx.lookupArr`) hypotheses are stated at an ABSOLUTE
-  index `TVa : Nat → Nat`.  A per-window relative table would have made `wdWindowedMul`'s Σ
-  unstatable.
-
-  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  Five of these six
-  blocks declare EXACTLY those five, so (unlike every other Arithmetic lane) there is almost
-  nothing here that dispatches to `True`.  `wdCopyWindow` is the exception and its two `trivial`s
-  are on their own lines.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing `windowed.prog`,
-  change THIS file or the `rfl`-pinned parses below keep the OLD text.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceGrayWalk
+
+/-!
+# Resource rows for `windowed.prog`: windowed multiplication and its Gray variants
+
+This module binds `Windowed/windowed.prog` (`prog_env wdG`, 42 gadgets) and prices the rows
+`wdCopyWindow`, `wdLookupAddAt`, `wdWindowStep`, `wdWindowedMul`, `wdWindowedMulCircuit` and
+`wdComposedModExp`, plus the Gray rows `wdGrayLookupAddAt`, `wdGrayWindowStep` and `wdGrayWindowedMul`.
+Because `use` splices `unarylookup.prog` and `cuccaro.prog` textually, `ccAdder_cost` and
+`ulMultiIteration_cost` are the lemmas of `CorpusArithResourceSmall` and
+`CorpusArithResourceUnaryLookupIter` transported by `rfl`, and the Gray rows reach `ulGrayRead_cost`
+through the lookup facts `wd_has_gw` and `wd_has_gr`. The defines `readCliff` and `grayCliff` are the
+same expressions as `ulMultiIteration`'s and `ulGrayRead`'s `clifford` lines, so `v_readCliff` and
+`v_grayCliff` reuse `v_mi_gen` and `v_grSum_gen`, with the table addressed absolutely as
+`TVa : Nat → Nat`. `wdWindowedMul_cost` sums the windows with `CostCallLoop.cost_call_forRange_sum_env`
+and `wdComposedModExp_cost` repeats the circuit with `cost_call_forRange_const_env`, while
+`wdGrayWindowedMul_cost`, whose cell reaches the self-recursive `ulGrayWalk`, uses the raw
+`cost_call_forRange_sum` with a separate pricing env `lenv`; each row has a `_specCostOK` and a
+`_refutes_a_wrong_clifford` control.
+
+## Conventions
+
+`windowed.prog` opens with `use ../UnaryLookup/unarylookup.prog`, which itself uses
+`../Cuccaro/cuccaro.prog`, so both transports hold by `rfl` at symbolic width, base and fuel; neither
+lemma is re-proved here. `windowed.prog` declares
+`define readCliff(w, W, tOff) = Σ v < 2^w . ((2 * (w - popc(w, v))) + popc(W, T[tOff + v]))`, the same
+`SExpr` tree as `ulMultiIteration`'s `clifford` line. The fuel rises by one per define entered:
+`readCliff` calls `popc`, which calls `bit`, so a row naming `readCliff` is stated at `F+3`. The table
+is addressed absolutely: window `j` reads rows `tOff + j·2^w + v`, so the circuit-side (`ArrEnv`) and
+spec-side (`Ctx.lookupArr`) hypotheses both use the absolute index `TVa`; a per-window relative table
+would make `wdWindowedMul`'s Σ unstatable. Every row except `wdCopyWindow` declares exactly the five
+keys `specCostOK` constrains (toffoli, t, clifford, rot, meas); `wdCopyWindow`'s `ops` and `qubits`
+dispatch to `True`.
+
+## Rebuilding
+
+`windowed.prog` is not a Lean dependency: editing it does not invalidate this module's olean. After
+editing the `.prog`, change this file, or the `rfl`-pinned parses keep the old text.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec

@@ -1,31 +1,20 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResource —
-  **THE RESOURCE COLUMN, FOR THE ALL-LITERAL ROWS OF EVERY `FormalRV/Arithmetic/` FILE.**
-
-  WHY A SEPARATE FILE.  These rows span six `.prog` files whose Corpus binders are owned by
-  different lanes and are being edited concurrently.  Declaring this file's own `prog_env` /
-  `qparmspec_def` keeps the resource campaign from colliding with them, and costs nothing: a
-  `prog_env` is a re-read of the same text, not a second source.
-
-  WHY THESE ROWS ARE CHEAP.  A gadget whose `resource` block is ALL LITERALS has a body that is
-  a fixed list of primitives, so `elabAt` yields a closed term and `Circ.cost?` folds it to a
-  numeral.  The cost proof is `rfl`; the column is five literal comparisons.
-
-  THE FUEL MUST BE A NUMERAL — `elabAt … (F+4) …` does not reduce, and the `rfl` then fails
-  with a metavariable mismatch that READS LIKE A WRONG COST.  Literal fuel, `env` quantified.
-
-  THE KEY ORDER IS PER-FILE.  `MeasAdder.prog` writes `depth`/`toffdepth`/`width` between
-  `meas` and `ops`; `gidney.prog` does not.  Each `_resource_is_the_parse` follows ITS OWN parse,
-  which is the whole point of pinning by `rfl` rather than by a shared template.
-
-  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `ops`, `qubits`,
-  `depth`, `toffdepth`, `width` dispatch to `True`.  The `trivial`s below are one per line so
-  that stays visible: those keys are DECORATION, not claims.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.CostAlgebra
 import FormalRV.QParamSpec.Basis.Rail
+
+/-!
+# Resource columns of the all-literal arithmetic gadget rows
+
+This module discharges the resource column of the gadgets whose `resource` block is all literals:
+`ccMAJ`, `ccUMA` and `ccMAJinv` of `FormalRV/Arithmetic/Cuccaro/cuccaro.prog`, and `gidneyInterior`,
+`gidneyFirst` and `gidneyLast` of `FormalRV/Examples/MeasAdder/MeasAdder.prog`, each bound through
+this file's own `prog_env`/`qparmspec_def` (`cucG`, `maddG`). Such a body is a fixed list of
+primitives, so at a numeral fuel `elabAt` yields a closed term and both the parse pin
+(`ccMAJ_resource_is_the_parse`) and the `Circ.cost?` lemma (`ccMAJ_cost`) are `rfl`, following each
+file's own key order. `ccMAJ_specCostOK` and its siblings check the five keys `specCostOK`
+constrains (toffoli, t, clifford, rot, meas); `depth`, `toffdepth`, `width` and `ops` are not
+constrained. Negative controls such as `ccMAJ_refutes_a_wrong_clifford` show that each row rejects
+a wrong Clifford count.
+-/
 
 namespace FormalRV.QParamSpec.CorpusArithResource
 

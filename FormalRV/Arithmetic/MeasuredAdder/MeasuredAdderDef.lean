@@ -1,63 +1,45 @@
-/-
-  FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderDef
-  ──────────────────────────────────────────────────
-  SHARED BASE for the **measured** Gidney ripple-carry adder family (uncontrolled
-  + controlled).  Holds ALL the `def`s and the internal frame/congruence lemmas
-  that the Correctness (value) and Resource (count) files depend on.  The split is
-  purely structural — every declaration here is byte-for-byte the one that used to
-  live in `GidneyMeasured.lean` / `GidneyMeasuredControlled.lean`, just relocated.
-
-  ## The construction (composition, not from scratch)
-
-  Our reversible faithful Gidney adder
-  `gidney_adder_full_faithful_no_measurement = forward ; final_cx ; reverse`
-  costs `2·(n+2)` Toffolis:
-    • the FORWARD sweep `gidney_adder_forward_faithful_full` computes the carry
-      chain into the carry ancillas (`carry_idx i = 3i+2`) — `n+2` Toffolis (CCX);
-    • `gidney_final_cx_cascade` stamps `read ⊕ target` (T-free CNOTs);
-    • the REVERSE sweep `gidney_adder_forward_faithful_full_reverse` simultaneously
-      (a) undoes the forward propagation CXs so that `target` is RESTORED to the
-      true sum bits, and (b) **uncomputes** the carry ancillas with a SECOND `n+2`
-      Toffolis (the per-step `CCX(read i, target i, carry i)` AND-uncomputes).
-
-  NOTE on a tempting-but-WRONG shortcut: `forward ; final_cx ; mz(carries)` does
-  NOT compute `a + b` — after `forward ; final_cx` the target still holds the
-  carry-sweep value, not the sum (machine-checked: at `n=2, a=b=1` it gives
-  `target₁ = false` where the sum needs `true`).  The reverse sweep's CXs are
-  genuinely load-bearing for the sum, so they are KEPT.
-
-  ## Gidney's measurement trick, faithfully
-
-  Gidney's temporary-AND replaces ONLY the reverse sweep's AND-**uncompute** (each
-  `CCX(read i, target i, carry i)`) by an X-basis MEASUREMENT of `carry i` plus a
-  classically-controlled phase fixup.  Density-layer justification (corrected
-  2026-07-02): at each carry's fire time — AFTER `forward ; final_cx`, where
-  `target_j = a_j⊕b_j` (`Gidney.post_forward_final_cx_invariant`) — the measured
-  carry holds `read i ∧ ¬(target i)`, NOT `read i ∧ target i`; so the faithful
-  phase-perfect channel is the NEGATED-input
-  `FormalRV.Shor.MeasuredANDNUncompute.measANDNUncompute` (fixup `X t; CZ r t; X t`,
-  off-diagonal perfection `measANDNUncompute_outer`); the plain
-  `measANDUncompute_perfect` computed-family model does NOT literally apply to this
-  post-final-CX ordering (see `FormalRV.Shor.MeasuredAdderCarryPhys`).  In the Boolean
-  `EGate` model (`FormalRV.Shor.MeasUncompute.EGate`) the net effect of that
-  channel is `EGate.mz (carry i)` — reset `carry i` to `|0⟩` — which is
-  **Toffoli-free**.  The reverse sweep's CX gates are kept verbatim.
-
-  Concretely we build `gidneyMeasuredReverse` = the reverse cascade with each
-  per-step uncompute `CCX(read i, target i, carry i)` swapped for `mz (carry i)`,
-  KEEPING every CX.  Its Toffoli count is `0`, so the measured adder
-  `forward ; final_cx ; gidneyMeasuredReverse` costs exactly the forward sweep's
-  `n+2` — HALF the reversible adder (`gidneyAdderMeasured_halves`).
-
-  The `q_start` parameter is carried for API parity with the windowed-adder
-  convention; THIS adder is hardwired to the interleaved layout
-  `read/target/carry = 3i/3i+1/3i+2` (base 0), so `q_start` does not shift indices.
-
-  Refs: Gidney arXiv:1709.06648 §"temporary AND"; Cain–Xu 2026 (n Toffoli/add).
--/
 import FormalRV.Shor.MeasUncompute
 import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.ApplyNatBridge
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderCorrectness
+
+/-!
+# Measured Gidney ripple-carry adder: definitions and frame lemmas
+
+This module defines the measured Gidney adder `gidneyAdderMeasured` (forward sweep, final CX
+cascade, then `gidneyMeasFullReverse`), whose reverse cascade replaces each per-step uncompute
+`CCX(read i, target i, carry i)` by `EGate.mz (carry i)` and keeps every CX, so it is Toffoli-free
+(`tcount_gidneyMeasFullReverse`); in the Boolean `EGate` model `mz` is the net effect of Gidney's
+temporary-AND uncompute, applied here to a negated input (see below). It proves that the measured
+reverse agrees with the unitary reverse on read/target wires (`gidneyMeasFullReverse_rt`) and releases every carry (`gidneyMeasFullReverse_carry_clear`), the
+index congruence `EGate.applyNat_congr_lt` with the bound `gidneyAdderMeasured_boundedBy`, and the
+controlled adder `gidneyAdderMeasuredControlled` built from the CCX mask `ctrlMaskRead` with
+`ctrlMaskRead_eq_adder_input`. The layout is fixed at `read/target/carry = 3i/3i+1/3i+2`, so
+`q_start` does not shift indices. `MeasuredAdderCorrectness` and `MeasuredAdderResource` build on it.
+
+## Construction
+
+The reversible faithful adder `gidney_adder_full_faithful_no_measurement` is forward, final CX,
+reverse, with `2·(n+2)` Toffolis: the forward sweep `gidney_adder_forward_faithful_full` computes
+the carry chain into the carry ancillas with `n+2` CCX; `gidney_final_cx_cascade` stamps
+`read ⊕ target` with CNOTs; the reverse sweep `gidney_adder_forward_faithful_full_reverse` both
+undoes the forward propagation CXs, which restores the sum bits in `target`, and uncomputes the
+carries with a second `n+2` CCX. The measured adder swaps only those uncompute CCX for `mz`, so it
+costs the forward sweep's `n+2` Toffolis, half the reversible adder (`gidneyAdderMeasured_halves`).
+The shortcut `forward; final_cx; mz(carries)` is wrong: after `forward; final_cx` the target still
+holds the carry-sweep value, not the sum (at width 2 with `a = b = 1` it gives `target₁ = false`),
+so the reverse sweep's CXs are load-bearing and kept.
+
+## Measurement model and its scope
+
+At each carry's measurement time, after `forward; final_cx` where `target_j = a_j ⊕ b_j`
+(`Gidney.post_forward_final_cx_invariant_holds`), the carry holds `read i ∧ ¬(target i)`, not
+`read i ∧ target i`. The phase-perfect channel is therefore the negated-input variant with fixup
+`X t; CZ r t; X t`; the plain `measANDUncompute_perfect` model of `Shor/MeasuredANDUncompute.lean`
+does not literally apply to this ordering. This module works only in the Boolean `EGate` model,
+where the net effect of either channel is the Toffoli-free reset `EGate.mz (carry i)`.
+
+References: Gidney, arXiv:1709.06648 (temporary AND); Cain–Xu 2026 (`n` Toffolis per add).
+-/
 
 namespace FormalRV.Arithmetic.MeasuredAdder
 

@@ -1,24 +1,17 @@
-/-
-  FormalRV.Arithmetic.ModularAdder.Gidney.Resource
-  ────────────────────────────────────────────────
-  THE resource theorem for the Gidney-based modular adder. The natural resource
-  here is the **qubit budget**: the (controlled) modular adder is `WellTyped` on
-  a fixed number of qubits (the widened `bits+1` adder block, plus the
-  out-of-band control/flag qubits). Surfaced as a thin wrapper.
-
-  T-count note: `modAddConstGate` is exactly **five** invocations of the patched
-  Gidney adder — add `c`, subtract `N`, conditional add-back `N`, then subtract
-  `c` and add `c` to uncompute the flag — wrapped by T-free X/CX prepare
-  cascades. So its T-count is `5 ×` the base adder's; the controlled multiplier
-  applies one such block per multiplier bit. No separate closed-form T-count is
-  proven here (the base adder owns the T-count theorem).
-
-  Where to look next:
-    • Definition  : `Gidney/Def.lean`
-    • Correctness : `Gidney/Correctness.lean`
--/
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness
 import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline
+
+/-!
+# Qubit budget of the Gidney-based modular adder
+
+This module states the resource theorems of the Gidney-based modular adder as qubit budgets.
+`controlledModAddConst_wellTyped` shows that `controlledModAddConstGate` is `WellTyped` on `flagIdx + 1`
+qubits for out-of-band `adder_n_qubits (bits + 1) ≤ controlIdx < flagIdx` (the widened `bits + 1` adder
+block, the comparison flag and the external control), and `modMultConst_wellTyped_at_shor_dim` shows that
+the multiplier `modMultConstGate` is `WellTyped` on the Shor register dimension. No T-count is proved
+here: `modAddConstGate` is five invocations of the patched Gidney adder wrapped by T-free X/CX preparation
+cascades, and its closed-form T-counts are in `Gidney/TimeCount.lean`.
+-/
 
 namespace FormalRV.Arithmetic
 

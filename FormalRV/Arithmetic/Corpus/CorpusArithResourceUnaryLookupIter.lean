@@ -1,53 +1,31 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter —
-  **THE ITERATION ROWS OF `FormalRV/Arithmetic/UnaryLookup/unarylookup.prog`.**
-
-  WHAT THIS FILE ADDS.  `CorpusArithResourceUnaryLookup` bound the file and closed the four
-  prefix-ladder rows (`ulPrefixStep`, `ulPrefixCascade`, `ulPrefixUncompute`,
-  `ulPrefixComputeUncompute`) — all Toffoli-only, all `clifford = 0`.  This file closes the three
-  rows that carry a REAL `clifford` line: `ulAddrFlips`, `ulWordCnots` and `ulIteration`.
-
-  MEASURED BEFORE PROVING.  Every row here was priced through `Circ.cost?` first:
-  `ulAddrFlips` at FOUR points (`(w,v) = (4,5)/(4,15)/(4,0)/(5,9)` → `2/0/4/3`, i.e. popcounts
-  `2/4/0/2` including BOTH extremes), `ulWordCnots` at two table entries with different popcounts
-  (`T[0]=5 → 2`, `T[3]=14 → 3`), `ulIteration` at `(w,W,v) = (2,4,1)` → `(28,4,4)`.  All agree with
-  `unarylookup.prog`.  No `.prog` line was touched.
-
-  ## THE TWO THINGS THAT ARE GENUINELY NEW HERE
-
-  **1. A ROW THAT COUNTS *ZERO* BITS.**  `ulAddrFlips` flips the address wires where `v` is
-  **clear**, so its `clifford` is `w − popc(w, v)` and the rail's `Grover.sum_bitmask` — which
-  counts SET bits — does not apply.  **NO NEW INDUCTION WAS WRITTEN.**  §2's
-  `sum_bitmask_zeros` pairs each summand with `sum_bitmask`'s and collapses the pair to `1`
-  (`Finset.sum_add_distrib`), giving `Σzeros + popc = m` in three lines.  It also hands back
-  `popcN_le` — `popc(m, C) ≤ m` — which is the side condition `SExpr.sub` needs on the SPEC side,
-  and which nothing in this tree had.
-
-  **2. THE LOOP INDEX IS REVERSED.**  Both bitmask loops read bit `(w−1)−k`, not bit `k`
-  (the address is written most-significant-first).  `Finset.sum_range_reflect` turns the
-  componentwise sum back into the forward one; no descending rule is needed and none is written.
-
-  AND ONE THING THAT LOOKED NEW AND IS NOT.  `unarylookup.prog` writes the `ulAddrFlips` guard as
-  `if (v >> ((w-1)-k)) % 2 = 0`, i.e. a NEGATED bit test, and `GPred` has no negation constructor.
-  It does not need one: the parser emits `GPred.testBit` with the two BRANCHES SWAPPED
-  (`Circ.ite (testBit …) Circ.skip (X …)`), so the elaborator decides it exactly as it decides the
-  positive form.  Read out of the parse with `#eval repr`, not assumed.
-
-  `ulWordCnots` READS AN ARRAY.  Its mask is `T[tOff + v]`, so both halves of the row live over
-  a non-empty `ArrEnv` on the circuit side and a `Ctx.lookupArr` on the spec side — every other
-  Arithmetic row so far has been at `aenv = []`.  The two are tied together by an explicit
-  hypothesis, `hTv`, rather than by a coincidence of notation.
-
-  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `ops` and `qubits`
-  dispatch to `True`; the `trivial`s are one per line so that stays visible.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
-  `unarylookup.prog`, change THIS file or the `rfl`-pinned parses below keep the OLD text.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookup
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
+
+/-!
+# Resource rows for the iteration gadgets of `unarylookup.prog`
+
+This module prices the rows of `UnaryLookup/unarylookup.prog` with a nonzero `clifford` line,
+`ulAddrFlips`, `ulWordCnots`, `ulIteration` and `ulMultiIteration`, over the env `ulG` bound in
+`CorpusArithResourceUnaryLookup`. `ulAddrFlips` flips the wires where `v` is clear, so its `clifford`
+is `w − popc(w, v)`: `sum_bitmask_zeros` pairs the clear-bit count with `sum_bitmask`, and `popcN_le`
+gives the `popc(w, v) ≤ w` side condition that the spec-side subtraction needs. Both bitmask loops
+read bit `(w−1)−k`, which `Finset.sum_range_reflect` turns back into the forward sum, and
+`ulWordCnots` reads its mask from the table entry `T[tOff + v]`, so it is stated over a non-empty
+`ArrEnv` and `Ctx.lookupArr`. `ulIteration_cost` composes five calls by `cost_seq`, and
+`ulMultiIteration_cost` sums its `k`-dependent call cell with `CostCallLoop.cost_call_forRange_sum_env`
+at fuel `F + 14`, with `v_mi_gen` and `list_range_map_sum` on the spec side; each row has a
+`_specCostOK` and a `_refutes_a_wrong_clifford` control.
+
+The four prefix-ladder rows (`clifford = 0`) are in `CorpusArithResourceUnaryLookup`. The bitmask loops
+read the address most-significant-first. `GPred` has no negation, so the `.prog`'s guard
+`(v >> ((w-1)-k)) % 2 = 0` parses as `GPred.testBit` with the branches swapped (`skip` on the true
+branch). `specCostOK` constrains five keys (toffoli, t, clifford, rot, meas); `ops` and `qubits` are
+not checked. §6 pins the parametric costs at the points `Circ.cost?` was run at, with popcounts that
+include both extremes. The `.prog` is not a Lake dependency, so after editing `unarylookup.prog` this
+file's text must change, or the `rfl`-pinned parses keep the old text. The file uses no `sorry`,
+`axiom` or `native_decide`.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec

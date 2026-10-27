@@ -1,5 +1,18 @@
-/- CuccaroDirtyFlagStageCorrectness — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness.WellTypedAndSizing
+
+/-!
+# Dirty-flag modular adder at the exact SQIR layout and flag-uncompute lemmas
+
+This module specializes the comparator and dirty-flag modular adder theorems to the SQIR layout
+`q_start = 2`, `flagPos = 1`, `dim = sqir_modmult_rev_anc bits`
+(`sqir_style_compareConst_candidate_clean_sqir_layout`,
+`sqir_style_modAddConst_dirtyFlag_clean_except_flag_sqir_layout`) and to `bits := n + 1` under
+`BasicSetting` (`sqir_style_modAddConst_dirtyFlag_clean_except_flag_from_BasicSetting`). For
+uncomputing the flag it proves that the comparator XORs `decide (N ≤ x)` into an arbitrary initial
+flag (`sqir_style_compareConst_candidate_flag_xor`) and the identity
+`decide_c_le_xc_mod_N_eq_not_decide_N_le_xc`: for `0 < c` the comparison of `(x + c) % N` against
+`c` is the negation of the dirty flag.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

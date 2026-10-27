@@ -1,9 +1,3 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.ForwardInvariant
-  Part 1/4: forward-cascade decide smoke-witnesses and the parametric
-  `Gidney.post_last_bit_invariant_holds`. Supporting lemmas; the reverse
-  headline backbone is `ReverseFramesAndHeadline`.
--/
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Correctness
@@ -12,6 +6,17 @@ import FormalRV.PPM.Magic.GidneyAND
 import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderClassicalBridge
+
+/-!
+# Post-forward invariant of the Gidney adder cascade with decide witnesses
+
+This module proves `Gidney.post_last_bit_invariant_holds`: for `1 < n` and `a b < 2^n`, the full forward
+cascade `gidney_forward_faithful_full_post_state n` applied to `adder_input_F n a b` satisfies
+`Gidney.post_last_bit_invariant`. It derives this from the propagation invariant and the last-bit
+preservation lemma. `decide` examples check that invariant and `Gidney.post_forward_final_cx_invariant` on
+small instances such as `(n, a, b) = (2, 1, 0)` and `(3, 3, 1)`. The reverse-direction headline is in
+`ReverseFramesAndHeadline`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

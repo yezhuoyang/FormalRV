@@ -1,34 +1,20 @@
-/-
-  FormalRV.BQAlgo.CuccaroFull — the BOUNDARY-CORRECTED Cuccaro adder.
-
-  Tick 42: per the third-party Python sanity check
-  (`scripts/check_cuccaro_adder.py`), the existing
-  `cuccaro_n_bit_adder_skeleton` (forward MAJ-chain + forward UMA-chain)
-  is NOT a correct in-place adder for n ≥ 2 — it fails 606 of 680 test
-  cases. The fix is to **REVERSE the UMA chain order**: apply
-  `UMA_{n-1}, UMA_{n-2}, ..., UMA_1, UMA_0` (descending) rather than
-  `UMA_0, ..., UMA_{n-1}` (ascending). With that single structural fix,
-  the simulator passes all 680 cases (n = 1..4, c_in ∈ {F, T}, all
-  a, b < 2^n).
-
-  This module defines the corrected `cuccaro_n_bit_adder_full` and
-  proves WellTyped. Semantic correctness on the chain level is left as
-  the next-tick deliverable.
-
-  Layout (matches `cuccaro_input_F` in `BQAlgo/CuccaroCorrectness.lean`):
-  - pos q_start + 0: c_in (carry-in).
-  - pos q_start + 2i + 1: bit i of b (target register; becomes (a+b+c_in) mod 2^n).
-  - pos q_start + 2i + 2: bit i of a (read register; preserved).
-  - Total: 2*n + 1 qubits.
-
-  This matches SQIR's `modmult_rev_anc n = 2*n + 1` budget EXACTLY,
-  making this the natural exact-budget primitive for closing the
-  original SQIR placeholders.
--/
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Cuccaro.CuccaroCorrectness
+
+/-!
+# T-count, well-typedness and symbolic correctness of the full Cuccaro adder
+
+This module proves the properties of `cuccaro_n_bit_adder_full` (defined in `CuccaroAdderDef`), the
+boundary-corrected Cuccaro adder whose UMA chain runs in descending order, on the `2*n + 1`-qubit
+layout of `cuccaro_input_F`. It proves the T-count `tcount_cuccaro_n_bit_adder_full` (`14 * n`),
+well-typedness `cuccaro_n_bit_adder_full_wellTyped`, frame lemmas below and above the support, and
+the MAJ-chain invariants stated with the classical carry `cuccaro_carry`. The headline
+`cuccaro_n_bit_adder_full_correct` shows the adder restores the carry-in and the read register and
+writes the sum bit `c_i ⊕ b_i ⊕ a_i` at each target position, using the local identities
+`cuccaro_UMA_undo_MAJ_a`, `cuccaro_UMA_undo_MAJ_b` and `cuccaro_UMA_undo_MAJ_c`.
+-/
 
 namespace FormalRV.Arithmetic
 

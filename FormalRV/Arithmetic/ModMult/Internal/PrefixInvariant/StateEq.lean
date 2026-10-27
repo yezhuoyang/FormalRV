@@ -8,6 +8,20 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.StepPositions
 
+/-!
+# Step and prefix state equalities and the constant-multiplier target decode
+
+This module proves `modmult_step_state_eq`: one step `modmult_step_gate bits N a j` sends
+`modmult_input_F bits m acc` to `modmult_input_F bits m acc'`, where `acc'` is
+`(acc + (a * 2^j) % N) % N` when bit `j` of `m` is set and `acc` otherwise;
+`modmult_step_state_eq_qstart` is the version with free `q_start`,
+`flagPos` and `dim`. By induction on `k`, `modmult_prefix_state_eq` shows that the prefix gate turns
+`modmult_input_F bits m 0` into `modmult_input_F bits m (modmult_acc_spec N a m k)`, with the corollary
+`modmult_prefix_target_decode`. The headline `modmult_const_gate_target_decode` states that after
+`modmult_const_gate bits N a` the target register decodes to `(a * m) % N`, and
+`modmult_const_gate_target_decode_qstart` is its `q_start`-parametric port.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate

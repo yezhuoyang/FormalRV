@@ -1,11 +1,3 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.SemanticCorrectness
-  Part 1/4: the reverse-cascade semantic-correctness assembly — the K-inductive
-  read/target reductions, the j=0/j=1/j>=2 cases, the headline
-  `gidney_classical_action_with_reverse`, `Gidney.post_full_reverse_invariant_holds`,
-  and the RSA-2048 T-count examples. (One of the two headlines; the patched
-  carry-clearance backbone is `CarryClearanceBackbone`.)
--/
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Correctness
@@ -14,6 +6,20 @@ import FormalRV.PPM.Magic.GidneyAND
 import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDecideWitnesses
+
+/-!
+# Semantic correctness of the Gidney adder with its reverse cascade
+
+This module proves that forward, final-CX and reverse cascades together compute the classical sum. The
+headline `gidney_classical_action_with_reverse` states that for `1 < n` and `a b < 2^n` every target bit
+`i < n` of the resulting state equals `adder_sum_bit_classical a b i`; it is assembled from the cases
+`j = 0`, `j = 1` and `gidney_classical_action_with_reverse_target_geq_2`. The read-side cases
+`gidney_classical_action_with_reverse_read_0`, `_read_1` and `_read_geq_2`, built on
+`gidney_propagation_reverse_at_read_eq_interior_reverse`, show that each read bit returns to `a.testBit j`,
+and `Gidney.post_full_reverse_invariant_holds` combines both sides into the full post-reverse invariant.
+Examples instantiate the faithful adder's T-count at the RSA-2048 size `q_A = 33` (462). The patched
+carry-clearance results are in `CarryClearanceBackbone`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

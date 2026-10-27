@@ -1,34 +1,21 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasSqrt —
-
-  **`measuredsqrt.prog`'s THREE ROWS — the measured unlookup, priced.**
-
-  These were the last three rows in `FormalRV/Arithmetic/` recorded as blocked on self-recursion.
-  They are not: the recursion is `phPhaseupSkeleton`'s and it was closed one lane over. What stood
-  between was TWO SPECIALISATIONS, and both are removed rather than worked around.
-
-  **A. THE CALLEE'S `_cost` WAS PINNED TO ONE `prog_env`.** `phPhaseupSkeleton_cost` was stated
-  at `phG`; this file elaborates at `msG` (40 gadgets against 37). `rfl` transport DOES NOT WORK —
-  `elabAt` matches FUEL first, so at a symbolic fuel both sides are stuck before `GadgetEnv.find` is
-  ever consulted. What transports is the LOOKUP: four names, four `rfl`s, below.
-
-  **B. A LOOP OVER A SELF-RECURSION.** `msuMeasWordUncompute` is a `for` whose cell reaches
-  `ulGrayWalk`, and `cost_call_forRange_sum_env` needs `groundAfter genv fc cell = true` at a
-  NUMERAL `fc` — which can never hold above a recursion (`groundAfter` bottoms out at `isGround`,
-  and `isGround (.call _) = false` unconditionally). But `groundAfter` is used ONLY to move the
-  cell's price from the cell's env to the caller's, and the raw `Grover.cost_call_forRange_sum`
-  asks for it at the caller's env directly. Every `_cost` lemma on the path now carries a `lenv`
-  DECOUPLED from its elaboration env, so the raw rule applies with no transport at all.
-
-  THE ONE GENUINELY NEW SHAPE HERE IS `Circ.cif`. `costN? n (.cif _ b)` is `b.costN? 0` when
-  `n = 0` — i.e. the WORST-CASE branch, which is what a `resource` line means (see
-  [[resource-lines-are-worst-case-bounds-not-expectations]]). `msuMeasBitUncompute` is the first row
-  in this tree whose price comes through a measurement-conditioned branch.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourcePhaseup
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
+
+/-!
+# Resource rows for `measuredsqrt.prog`: the measured unlookup
+
+This module prices the three resource rows `msuMeasBitUncompute`, `msuMeasWordUncompute` and
+`msuAddThenUnlookup` of `MeasuredSqrtUnlookup/measuredsqrt.prog` over the file's own `prog_env msG`
+(40 gadgets). The callee `phPhaseupSkeleton_cost` from `CorpusArithResourcePhaseup` is reused through
+four gadget-lookup `rfl`s (`msG_has_gw`, `msG_has_oh`, `msG_has_pw`, `msG_has_ps`), and each `_cost`
+lemma carries a pricing env `lenv` separate from its elaboration env, so the loop of
+`msuMeasWordUncompute`, whose cell reaches the self-recursive `ulGrayWalk`, is priced by the raw
+`cost_call_forRange_sum` with no `groundAfter` side condition. `msuMeasBitUncompute_cost` prices the
+measurement-conditioned `Circ.cif` at its worst-case branch, and the skeleton's counts are named `skT`
+and `skC` (the `.prog` defines `skTof` and `skCliff`). Each row has a `_specCostOK` and a
+`_refutes_a_wrong_clifford` negative control, and `the_measured_addThenUnlookup` checks one instance.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec

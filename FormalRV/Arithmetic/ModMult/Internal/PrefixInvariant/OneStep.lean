@@ -7,6 +7,18 @@ import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning
 
+/-!
+# One-step state characterization of the modular-multiplier step gate
+
+This module proves the base case `modmult_prefix_target_decode_zero` of the prefix invariant and that one
+step `modmult_step_gate bits N a j` keeps every multiplier control bit as `m.testBit k`
+(`modmult_step_preserves_all_control_bits`, via `style_controlledModAddConst_gate_commute_install`).
+The headline `modmult_step_state_normal` combines target decode, workspace preservation and control-bit
+preservation into one characterization of the step gate's output. It also proves the converse
+extraction lemmas `cuccaro_target_val_eq_implies_bits_match` and `cuccaro_read_val_eq_implies_bits_match`,
+and `modmult_acc_spec_eq_mul_mod`: for `m < 2^bits` the bit-by-bit accumulator spec equals `(a * m) % N`.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate

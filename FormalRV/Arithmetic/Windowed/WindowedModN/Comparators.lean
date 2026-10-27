@@ -1,6 +1,15 @@
-/- WindowedModN — §3-4 constant + register-register comparators.
-   Part of `WindowedModN` (the `WindowedModN.lean` shim re-exports all parts). -/
 import FormalRV.Arithmetic.Windowed.WindowedModN.Helpers
+
+/-!
+# Constant and register-register comparators on general states
+
+This module, part of `WindowedModN`, proves the comparator stages of the per-window mod-N reduction on an
+arbitrary state rather than a fixed input family. `compareConstXor_state_general` shows that the constant
+comparator `sqir_style_compareConst_candidate` preserves the whole state except the flag, which is XORed
+with `[N ≤ x]`. It defines the register-register comparator `regCompareXor`, which conjugates the MAJ
+chain by X on every accumulator bit so that its top carry is `[acc < addend]`, and proves
+`regCompareXor_frame_outside` and `regCompareXor_state_general` (the gate is exactly `flag ^= [u < t]`).
+-/
 
 namespace FormalRV.Shor.WindowedCircuit
 open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic

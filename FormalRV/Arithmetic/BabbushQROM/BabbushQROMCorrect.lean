@@ -1,18 +1,18 @@
-/-
-  FormalRV.Arithmetic.BabbushQROM.BabbushQROMCorrect
-  ───────────────────────────────────────────────────
-  Semantic correctness of the Babbush QROM read, in the established
-  `Gate.applyNat` funbool idiom (see `Arithmetic/Correctness.lean` and
-  `UnaryLookup/UnaryLookupIterationCorrectness.lean`).
-
-  The load-bearing claim: on a clean input the read XORs `T[address]` into the
-  word register.  We build it bottom-up:
-    1. `leafCopy` semantics — controlled word copy.
-    2. tree word-wire action — the shared-selection-tree read (induction).
--/
 import FormalRV.Arithmetic.BabbushQROM.BabbushQROMDef
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Semantic correctness of the Babbush QROM read
+
+This module proves, in the `Gate.applyNat` Boolean-function semantics, that on a clean input the Babbush
+QROM read XORs `T[address]` into the word register. It builds the result bottom-up: the controlled word
+copy `leafCopyFrom` (`leafCopyFrom_frame`, `leafCopyFrom_at_word`), the frame of the shared selection tree
+(`qromTree_frame`), and the tree's word-wire action `qromTree_word_action`, proved by induction. The
+headline `babbushQROMRead_word_action` states that with the root control set and address value
+`a < 2^nAddr` on the address wires, each word wire `word J` becomes `f (word J) XOR (T a).testBit J`.
+Kernel-checked `decide` smoke tests on a two-bit address and word layout close the file.
+-/
 
 namespace FormalRV.Arithmetic.BabbushQROM
 

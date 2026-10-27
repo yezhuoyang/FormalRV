@@ -1,46 +1,34 @@
-/-
-  FormalRV.Arithmetic.Windowed.WindowedModNInPlace — the IN-PLACE mod-N
-  windowed multiplier: `y ← (a·y) mod N` with FULL state restoration.
-
-  Replays the in-place algorithm of `WindowedInPlace.lean`
-  (`pass(a) ; acc↔y swap ; pass(−a⁻¹)`) over the PER-WINDOW mod-N multiplier
-  of `WindowedModN.lean` (each window does `acc ← (acc + T_j[v]) mod N`), so
-  the in-place product is `(a·y) mod N` — the mod-N entry point the Shor
-  weld (`EncodeRoundTripModMul.gate c`) consumes.
-
-  * **Stage 1 — generalized pass.**  `windowedModNMulCircuit` run from ANY
-    state satisfying the mod-N window-step invariant with partial sum
-    `acc₀ < N` (not just the clean input with `acc₀ = 0`) leaves
-    `(acc₀ + a·y) mod N` in the accumulator (`modNStepInv_full_pass`,
-    `windowedModNMulCircuit_correct_acc`).  The existing `modNStepInv_step`
-    is already start-value-agnostic, so this is a new init + replayed fold.
-  * **Stage 2 — the swap.**  `accYSwap cuccaroAdder w bits` is reused as-is:
-    the mod-N layout is the product-adder layout plus ONE flag qubit at
-    `yBase + numWin·w`, which is outside both swap zones (the accumulator
-    sits below `yBase`; the swapped y-wires are `yBase + i`, `i < bits`).
-  * **Stage 3 — HEADLINE.**  For `a` invertible mod `N` (`a·ainv ≡ 1`),
-    `windowedModNMulInPlace = modNpass(a) ; swap ; modNpass(N − ainv)` maps
-    the `ModNMulReady`-shaped state with y-register `y < N` to the
-    `ModNMulReady` state with y-register `(a·y) mod N` — accumulator, addend
-    register, carry-in AND the comparison flag all returned CLEAN
-    (`windowedModNMulInPlace_correct`).  The cancellation
-    `(y + (N − ainv)·(a·y mod N)) ≡ 0 (mod N)` is `mod_inv_cancel_identity`
-    (already general-modulus).  `y < N` is required: after the swap the
-    MULTIPLIER register holds `(a·y) mod N < N` and the accumulator holds
-    `y`, which must be a valid mod-N partial sum.
-  * **Stage 4 — pass-composition.**  `windowedModNMulInPlaceSeq`, the k-fold
-    in-place mod-N multiply, computes `y ← (Π aₖ)·y mod N`
-    (`windowedModNMulInPlaceSeq_correct`); the squared-power instance
-    `windowedModNMulGate (a^(2^k) mod N) (ainv^(2^k) mod N)` realizes
-    `y ← a^(2^k)·y mod N` (`windowedModNMulGate_squaredPower`) — the exact
-    per-iterate gate family the Shor weld needs.
-  * **Counts.**  Two mod-N passes plus a T-free swap:
-    `tcount = 2·numWin·(56·w·2^w + 56·bits)`.
-
-  Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
--/
 import FormalRV.Arithmetic.Windowed.WindowedModN
 import FormalRV.Arithmetic.Windowed.WindowedInPlace
+
+/-!
+# In-place mod-N windowed multiplier
+
+This module replays the in-place algorithm of `WindowedInPlace` (pass by `a`, accumulator/y swap, pass by
+`−a⁻¹`) over the per-window mod-N multiplier of `WindowedModN`, computing `y ← (a·y) mod N` with every
+ancilla restored. From any state satisfying the mod-N invariant with partial sum `acc₀ < N`, a pass leaves
+`(acc₀ + a·y) mod N` in the accumulator (`modNStepInv_full_pass`, `windowedModNMulCircuit_correct_acc`),
+and `accYSwap cuccaroAdder` is reused unchanged because the comparison flag lies outside both swap zones.
+The headline `windowedModNMulInPlace_correct` states that for `a` invertible mod `N` and `y < N`,
+`windowedModNMulInPlace` maps the `ModNMulReady` state with y-register `y` to the one with y-register
+`(a·y) mod N`, with accumulator, addend register, carry-in and flag clean. The k-fold product
+`windowedModNMulInPlaceSeq_correct` and the squared-power gate `windowedModNMulGate_squaredPower`
+(`y ← a^(2^k)·y mod N`) give the per-iterate gate family that the Shor connection consumes as
+`EncodeRoundTripModMul.gate`, and `tcount_windowedModNMulInPlace` counts two mod-N passes plus a T-free
+swap, `2·(numWin·(56·w·2^w + 56·bits))` T.
+
+## Stages
+
+Stage 1 (§2) is the generalized pass; `modNStepInv_step` is already independent of the start value,
+so only the initialization and the fold are new. Stage 2 is the swap: the mod-N layout is the
+product-adder layout plus one comparison flag at `yBase + numWin·w`, which lies outside both swap zones
+(the accumulator is below `yBase`, the swapped y-wires are `yBase + i` for `i < bits`). Stage 3 (§4) is
+`windowedModNMulInPlace`, a pass by `a`, the swap, and a pass by `N - ainv`; the cancellation
+`y + (N - ainv)·((a·y) mod N) ≡ 0 (mod N)` is `mod_inv_cancel_identity`, and `y < N` is required
+because after the swap the accumulator holds `y`, which must be a valid mod-N partial sum. Stage 4 (§5)
+composes passes; `windowedModNMulGate` instantiated at `a^(2^k) mod N` and `ainv^(2^k) mod N` is the
+squared-power gate.
+-/
 
 namespace FormalRV.Shor.WindowedCircuit
 

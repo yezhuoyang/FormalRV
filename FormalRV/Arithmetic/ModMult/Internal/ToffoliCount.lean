@@ -1,29 +1,22 @@
-/-
-  FormalRV.Arithmetic.ModMult.Internal.ToffoliCount — a proved Toffoli (T-count) bound on the
-  SAME Gate IR term that the SQIR port proves computes modular multiplication.
-
-  The verified modular multiplier `modmult_const_gate bits N a` is proved to write
-  `(a · m) % N` into the accumulator (`modmult_const_gate_target_decode`).  Here we
-  derive a closed-form UPPER BOUND on its T-count by structural induction over its Gate IR
-  — `tcount ≤ 56·bits²` (i.e. ≤ 8·bits² Toffolis) — so for the first time a modular-
-  arithmetic building block has count AND semantics on one verified circuit term.
-
-  Layer counts (each derived, not asserted):
-    prepare-reads            tcount 0        (only X / CX / cond)
-    cuccaro_maj_chain_inv    tcount 7·n
-    conditional add / sub    tcount 14·bits  (one Cuccaro adder, 14·bits)
-    compare / ctrl-compare   tcount 14·bits  (two maj-chains, 7·bits each)
-    controlled mod-add       tcount 56·bits  (four 14·bits sub-blocks)
-    modmult prefix (k steps) tcount ≤ k·56·bits
-    modmult const (bits)     tcount ≤ 56·bits²
-
-  No `sorry`, no new `axiom`.
--/
 import FormalRV.Arithmetic.ModMult.Internal.Encoding
 import FormalRV.Arithmetic.ModMult.Internal.Spec
 import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.Cuccaro.CuccaroFull
+
+/-!
+# T-counts of the verified SQIR modular multiplier
+
+This module derives, by structural induction over the `Gate` IR, the T-count of the same term
+`modmult_const_gate bits N a` that is proved to write `(a · m) % N` into the accumulator: at most
+`56·bits²` (`tcount_sqir_modmult_const_gate_le`), and exactly `56·bits²` when every step constant
+`(a·2^j) % N` is non-zero (`tcount_sqir_modmult_const_gate_eq`), which holds for every coprime base
+with odd `N > 1` (`tcount_sqir_modmult_const_gate_shor`). The layer counts are `7·n` for the inverse
+MAJ chain, `14·bits` for each conditional add, subtract and compare block, and `56·bits` for the
+controlled modular addition. For the in-place oracle term `modmult_MCP_gate` used by the verified
+Shor theorem, whose swaps and layout adapters are Toffoli-free, the count is exactly `112·bits²`
+(`tcount_sqir_modmult_MCP_gate_eq`, `tcount_sqir_modmult_MCP_gate_shor`).
+-/
 
 namespace FormalRV.Arithmetic
 

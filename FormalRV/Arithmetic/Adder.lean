@@ -1,22 +1,17 @@
-/-
-  FormalRV.Arithmetic.Adder
-  ─────────────────────────
-  An ADDER INTERFACE: a layout-parametric, reversible, in-place binary adder over
-  the `Gate` IR. The point is to let higher gadgets (windowed multiplication, …)
-  compose ANY adder without knowing its internal qubit layout — the interface
-  exposes index functions saying WHERE each operand lives relative to a base
-  offset, plus a decode-level correctness contract.
-
-  Encoding is unified by the index functions `augendIdx`/`addendIdx`, not by a
-  global re-layout: a consumer places its data at `addendIdx`, runs `circuit`, and
-  reads the result at `augendIdx`. Both the Gidney patched ripple adder and the
-  Cuccaro adder instantiate this (see `Arithmetic/Adder/*`).
-
-  The `ancClean` precondition (the adder's internal carry block is 0) is what lets
-  both adders qualify; it is preserved by `ancRestored`, so it is maintained
-  inductively when an adder is run many times (e.g. once per window).
--/
 import FormalRV.Arithmetic.Correctness
+
+/-!
+# Layout-parametric reversible adder interface
+
+This module defines `Adder`, the interface for a reversible in-place binary adder over the `Gate` IR:
+the index functions `augendIdx` and `addendIdx` say where each operand lives relative to a base offset,
+and the contract `sumCorrect` states that `circuit n q` leaves `(augend + addend) mod 2^n` in the augend
+register when the ancilla block is clean, while `addendRestored`, `ancRestored` and `frame` keep the
+addend, the ancillas and everything outside the block unchanged. It also defines the register decoder
+`decodeReg` and the block predicate `inBlock`, with lemmas such as `decodeReg_ext` and
+`decodeReg_eq_mod_of_testBit`. The Gidney patched ripple adder and the Cuccaro adder instantiate the
+interface in `Arithmetic/Adder/`.
+-/
 
 namespace FormalRV.Arithmetic
 

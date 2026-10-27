@@ -1,21 +1,21 @@
-/-
-  FormalRV.BQAlgo.CuccaroCorrectness — semantic correctness of the
-  Cuccaro MAJ and UMA gadgets, proved against `Gate.applyNat`, the repo's
-  ONE basis-state semantics for the `Gate` IR.
-
-  This is the SQIR analogue of `Lemma MAJ_correct` in `RCIR.v`, but stated
-  parametrically: arbitrary distinct wires `a b c : Nat` and an arbitrary
-  state `f : Nat → Bool`, discharged by rewriting.
-
-  The key correctness fact: applied to bits (a, b, c), the MAJ gate
-  writes the **majority** of a, b, c into bit c, while transforming
-  bit a → a ⊕ c and bit b → b ⊕ c (so MAJ is reversible: UMA undoes it).
--/
 import FormalRV.Core.Gate
 import FormalRV.Core.Boolean
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.GateToUCom
+
+/-!
+# Bit-level semantics of the Cuccaro MAJ and UMA gadgets
+
+This module proves the semantics of `cuccaro_MAJ` and `cuccaro_UMA` against `Gate.applyNat`, the
+basis-state semantics of the `Gate` IR, parametrically in distinct wires `a b c : Nat` and a state
+`f : Nat → Bool` (the analogue of `MAJ_correct` in SQIR's `RCIR.v`). MAJ maps bit `a` to `a ⊕ c`,
+bit `b` to `b ⊕ c` and writes the majority of the three into `c` (`cuccaro_MAJ_at_a`,
+`cuccaro_MAJ_at_b`, `cuccaro_MAJ_at_c`, `cuccaro_MAJ_at_other`), with the matching UMA lemmas and
+well-typedness of both gadgets. It also defines the register layout `cuccaro_input_F` of the
+`2n + 1`-qubit adder (carry-in, then interleaved `b_i` and `a_i`) and the specification
+`cuccaroAdderSpec`.
+-/
 
 namespace FormalRV.Arithmetic
 

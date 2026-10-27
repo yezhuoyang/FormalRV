@@ -1,5 +1,17 @@
-/- CuccaroCleanModularAddCorrectness — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness.ControlledModAddRouteAndDesign
+
+/-!
+# Control-false case of the controlled SQIR-style modular add-constant candidate
+
+This module proves that `sqir_style_controlledModAddConst_candidate` leaves the input state
+`update (cuccaro_input_F 2 false 0 x) controlIdx false` unchanged when its control is `false`, at
+the SQIR layout `q_start = 2`, `flagPos = 1` with the control outside the workspace. The helpers
+`cuccaro_input_F_at_controlIdx_outside_eq_false` and `update_input_F_controlIdx_false_eq_F` bridge
+the input encoding, `sqir_style_controlledModAddConst_candidate_control_false_state_eq` gives the
+function-level state equality, and
+`sqir_style_controlledModAddConst_candidate_target_decode_control_false` concludes that the target
+register still decodes to `x`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

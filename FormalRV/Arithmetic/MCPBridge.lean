@@ -1,27 +1,23 @@
-/-
-  FormalRV.BQAlgo.MCPBridge — promotion of a Gate-IR Boolean
-  semantics into the `MultiplyCircuitProperty` shape required by
-  `SQIRPort/Shor.lean`.
-
-  This module imports both `BQAlgo.Correctness` (the structural
-  `Gate.applyNat` → `f_to_vec` adapter) and `SQIRPort.Shor` (the
-  declarations of `uc_eval` and `MultiplyCircuitProperty`).  The single
-  exported theorem is `toUCom_satisfies_MultiplyCircuitProperty_of_applyNat`:
-  given a `Gate` IR term `g` together with an encoding `encode` of
-  data-register inputs into bit-functions, and proofs that
-
-    (a) `f_to_vec (n+anc) (encode x) = basis_vector … (x · 2^anc)`, and
-    (b) `f_to_vec (n+anc) (Gate.applyNat g (encode x))
-           = basis_vector … ((a · x mod N) · 2^anc)`,
-
-  conclude that `Gate.toUCom (n+anc) g` satisfies
-  `MultiplyCircuitProperty a N n anc`.  This is the exact statement
-  consumed by `f_modmult_circuit_MMI`.
--/
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Shor.MainAlgorithm
 import FormalRV.Shor.PostQFT
 import FormalRV.Arithmetic.ModularAdder
+
+/-!
+# Promotion of Gate-IR Boolean semantics to `MultiplyCircuitProperty`
+
+This module turns a `Gate` term's Boolean semantics into the `MultiplyCircuitProperty` shape that
+`f_modmult_circuit_MMI` requires.
+`toUCom_satisfies_MultiplyCircuitProperty_of_applyNat` concludes `MultiplyCircuitProperty a N n anc` for
+`Gate.toUCom (n+anc) g` from basis-state facts about an input encoding, and the `_ext` and
+`_encodeDataZeroAnc` variants reduce the obligation to the Boolean equation
+`Gate.applyNat g (encode x) = encode ((a * x) % N)` for the canonical encoding `encodeDataZeroAnc`
+(data in the `n` most significant positions, ancilla zero). It also proves the well-typedness bridge
+`uc_well_typed_toUCom_of_Gate_WellTyped`, the layout conversion
+`reverse_register_swap_encodeDataZeroAnc_to_mult_state_init`, `BasicSetting` constructors at canonical
+Shor dimensions, the qubit count `modMultInPlaceShor_qubit_count`, and the re-export
+`Shor_correct_parametric_modmult` of the parametric Shor bound.
+-/
 
 namespace FormalRV.Arithmetic
 

@@ -1,10 +1,18 @@
-/-
-  FormalRV.Arithmetic.ModExp.ModExpCorrectness
-  Semantic correctness of the modexp oracle family: it is a `ModMulImpl` (every
-  iterate multiplies by a^(2^i) mod N), and the resulting Shor success-probability
-  bound. HEADLINE: `our_modmult_family_ModMulImpl`, `Shor_correct_with_verified_modexp`.
--/
 import FormalRV.Arithmetic.ModExp.ModExpDef
+
+/-!
+# Semantic correctness of the modular-exponentiation oracle family
+
+This module proves that the squared-power family `our_modmult_family` is a `ModMulImpl`: every iterate
+`i` satisfies `MultiplyCircuitProperty` for `a^(2^i) mod N` (`our_modmult_family_ModMulImpl`), so
+Shor's success-probability bound `κ / (log2 N)^4` holds for it (`Shor_correct_with_our_family`, and
+in minimal-assumption form `Shor_correct_with_verified_modexp`, which needs `1 < N`, odd `N`,
+`a * ainv % N = 1`, `BasicSetting` and sizing bounds). It also proves that the family's ancilla
+budget `3n + 6` exceeds SQIR's `modmult_rev_anc n = 2n + 1`, so the family cannot inhabit SQIR's
+oracle type (`sqir_axiom_closure_obstruction`). The generic `modexpOracleFamily_ModMulImpl` turns any
+per-constant modmult satisfying `MultiplyCircuitProperty` into a modexp oracle at any ancilla count;
+`modexpFamilyMCP_ModMulImpl` and `Shor_correct_with_mcp_family` instantiate it on `modmult_MCP_gate`.
+-/
 
 namespace FormalRV.Arithmetic
 

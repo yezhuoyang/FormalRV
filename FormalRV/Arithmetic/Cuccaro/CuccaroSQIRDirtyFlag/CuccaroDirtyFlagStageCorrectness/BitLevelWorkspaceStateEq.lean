@@ -1,5 +1,16 @@
-/- CuccaroDirtyFlagStageCorrectness — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness.ExactLayoutAndFlagUncompute
+
+/-!
+# Bit-level workspace and state equality for the dirty-flag modular adder
+
+This module proves per-position facts about `sqir_style_modAddConst_dirtyFlag_candidate`: the target
+bits (`sqir_style_modAddConst_dirtyFlag_target_bit`), the read bits
+(`sqir_style_modAddConst_dirtyFlag_read_bit`) and the frame outside the workspace
+(`sqir_style_modAddConst_dirtyFlag_frame_outside`). It combines them into the function-level state
+equality `sqir_style_modAddConst_dirtyFlag_state_eq`: the post-stage state equals
+`update (cuccaro_input_F q_start false 0 ((x + c) % N)) flagPos (decide (N ≤ x + c))`, for a flag
+below or above the workspace.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

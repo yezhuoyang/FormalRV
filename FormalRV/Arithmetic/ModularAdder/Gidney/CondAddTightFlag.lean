@@ -1,35 +1,20 @@
-/-
-  FormalRV.Arithmetic.ModularAdder.Gidney.CondAddTightFlag —
-  **`conditionalAddConstGate`'s STATE EQUATION AT `3*bits ≤ flagIdx`, NOT `3*bits + 2`.**
-
-  `conditionalAddConstGate_state_eq` (`ForwardFaithfulness/ConditionalAddStateEq.lean`) carries
-
-      hflagIdx : adder_n_qubits bits ≤ flagIdx      i.e.  3*bits + 2 ≤ flagIdx
-
-  and `Gidney2025.prog`'s `gLoop2Step` calls `conditionalAddPNC(n, 3*n+1, …)` — a width-`n`
-  adder with its flag at `3*n+1`, ONE BELOW THE BOUND.  That is not an accident of the port: the
-  flag IS `target_idx n`, the bit `l2fix` tests, so it necessarily sits inside the adder's
-  DECLARED width even though the adder never touches it (`WellTypedTight`: the span is `3*n`).
-
-  **THE ROUTE AVOIDS RE-DERIVING THE FIVE LEMMAS UNDER THAT HYPOTHESIS.**  Instead of weakening
-  `_clean` and its four siblings, §2 observes that at a KNOWN flag value the masked prep simply IS
-  the unmasked one:
-
-      applyNat (prepareMaskedConstRead bits N flagIdx) Z
-        = applyNat (prepareConstRead bits (if Z flagIdx then N else 0)) Z
-
-  so the whole conditional gate collapses onto `addConstGate`, whose `_state_eq_general` has NO
-  flag hypothesis at all.  The flag then rides through as an `update` above the band, by
-  `applyNat_commute_update_above_dim` at the TIGHT `WellTyped (3*bits)`.
-
-  That is the only place the tight bound is needed, and it is exactly why `WellTypedTight`
-  exists: at `3*bits + 2` the commute step does not reach `flagIdx = 3*bits + 1`.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedTight
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.ConditionalAddStateEq
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.DirtyFlagWorkspaceAndUncompute
+
+/-!
+# State equation of the conditional constant add at the tight flag bound
+
+This module proves the state equation of `conditionalAddConstGate` under `3 * bits ≤ flagIdx` instead of
+the `adder_n_qubits bits = 3 * bits + 2 ≤ flagIdx` that `conditionalAddConstGate_state_eq` requires. The
+tighter bound admits `Gidney2025.prog`'s `gLoop2Step`, which calls `conditionalAddPNC(n, 3*n+1, …)` with the
+flag at `target_idx n`, inside the adder's declared width but untouched by it. Rather than re-deriving the
+lemmas under the weaker hypothesis, it shows that the preparations are `WellTyped` on `3 * bits` qubits
+(`prepareConstRead_wt_at`, `prepareMaskedConstRead_wt_at`) and that at a known flag value the masked
+preparation is the unmasked one, so the conditional gate collapses onto `addConstGate`
+(`condAdd_is_addConst_at_known_flag`). The headline `condAddGate_state_eq_tight` then carries the flag
+through as an `update` above the tight band.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

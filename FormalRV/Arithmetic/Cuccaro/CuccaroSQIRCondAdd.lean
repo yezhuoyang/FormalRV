@@ -1,28 +1,18 @@
-/-
-  FormalRV.BQAlgo.CuccaroSQIRCondAdd — SQIR-style conditional
-  add-constant / subtract-constant gates and dirty-flag modular adder.
-
-  Tick 54: build the conditional add/sub primitives needed to turn the
-  Tick 53 mod-2^bits skeleton into a true mod-N add-constant primitive.
-
-  Route chosen: B (masked constant preparation). Our Gate IR has X,
-  CX, CCX but no controlled-CCX. Following the existing Gidney-route
-  `prepareMaskedConstRead`/`conditionalAddConstGate` pattern, we use
-  CX(flagPos, read_pos_i) for each bit of the constant.
-
-  This file lands:
-  - `sqir_prepareMaskedConstRead`: definition.
-  - per-position semantics (at_read, at_other) for masked prepare.
-  - `sqir_prepareMaskedConstRead_wellTyped`.
-  - `sqir_conditionalAddConstGate`: prepare(masked) ; full_adder ; prepare(masked).
-  - WellTyped for the conditional add.
-  - `sqir_conditionalSubConstGate`: alias for add by 2^bits - N.
-
-  Semantic correctness (target decode) for conditional add/sub and
-  the dirty-flag modular adder is left for a follow-up tick due to
-  the depth of the input-state equivalence argument needed.
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRModAdd
+
+/-!
+# SQIR-style conditional add/subtract-constant gates on the Cuccaro adder
+
+This module builds flag-controlled add- and subtract-constant gates by masked constant preparation:
+`sqir_prepareMaskedConstRead` applies `CX flagPos (q_start + 2*i + 2)` for each set bit of `N`,
+since the `Gate` IR has no controlled `CCX`. `sqir_conditionalAddConstGate` is masked preparation,
+`cuccaro_n_bit_adder_full`, then masked preparation again; `sqir_conditionalSubConstGate`
+conditionally adds `2^bits - N`; and `sqir_style_modAddConst_dirtyFlag_candidate` composes
+add-constant, comparison and conditional subtraction, leaving the flag dirty. It proves locality
+lemmas showing the adder and `cuccaro_addConstGate` commute with updates outside the workspace, the
+clean bundle `sqir_conditionalAddConstGate_clean` (target `(x + (if flag then N else 0)) % 2^bits`,
+read register 0, carry-in false, flag preserved), and `sqir_conditionalSubConstGate_target_decode`.
+-/
 
 namespace FormalRV.Arithmetic
 

@@ -1,6 +1,18 @@
-/- CuccaroDirtyFlagStageCorrectness — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions
+
+/-!
+# Correctness of the dirty-flag SQIR-style modular adder, flag above the workspace
+
+This module proves the dirty-flag modular add-constant stage
+`sqir_style_modAddConst_dirtyFlag_candidate` correct when the flag sits above the workspace. The
+arithmetic core `sqir_dirty_modadd_arith` shows that conditionally adding `2^bits - N` after the
+comparison yields `(x + c) % N` for `x, c < N` and `2*N ≤ 2^bits`; function-level state equalities
+after the add-constant and compare stages (`cuccaro_addConstGate_output_eq_cuccaro_input_F`,
+`sqir_dirty_modadd_after_compare_state_eq`) give `sqir_style_modAddConst_dirtyFlag_target_decode`.
+The bundle `sqir_style_modAddConst_dirtyFlag_clean_except_flag` adds well-typedness, the restored
+read register and carry-in, and the dirty flag value `decide (N ≤ x + c)`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

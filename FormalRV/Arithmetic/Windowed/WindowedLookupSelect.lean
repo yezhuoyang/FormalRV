@@ -1,29 +1,19 @@
-/-
-  FormalRV.Shor.WindowedCircuit.WindowedLookupSelect — the QROM-read SELECTION lemma.
-
-  The babbush2018 unary-iteration QROM (`BQAlgo.unary_lookup_multi_iteration`),
-  instantiated with the windowed iteration data
-  (`lookupReadAt w pos W T = unary_lookup_multi_iteration w
-     ((List.range (2^w)).map (fun v => (addrFlips w v, wordCnotsAt pos W (T v))))`),
-  reads EXACTLY the addressed table row: with the address register holding `v < 2^w`,
-
-    * every word position `pos j` (j < W) is XOR'd with `(T v).testBit j`, and
-    * every position that is NOT a word target is unchanged (ctrl preserved,
-      address restored, AND-ancillas returned clean, everything else untouched).
-
-  The mathematical core: row `u`'s flip pattern `addrFlips w u` makes the
-  prefix-AND trigger fire iff the effective address is all-ones iff
-  `∀ i < w, v.testBit i = u.testBit i` iff `u = v` (testBit extensionality below
-  `2^w`).  So the multi-iteration XOR value collapses to the single `u = v`
-  contribution, whose word-CNOT pattern is exactly the bits of `T v`.
-
-  Built on the proven headline machinery of
-  `FormalRV.Arithmetic.UnaryLookup.UnaryLookupIterationCorrectness`
-  (`Lookup.unary_lookup_multi_iteration_correct` + the multi-iter preservation
-  lemmas), plus a fresh `Gate.applyNat` ↔ post-state-model bridge proven here.
--/
 import FormalRV.Arithmetic.Windowed.WindowedCircuit
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupIterationCorrectness
+
+/-!
+# Selection lemma for the windowed QROM read
+
+This module proves that the babbush2018 unary-iteration read `lookupReadAt w pos W T`, with ctrl set, the
+address register holding `v < 2^w` and the AND ancillas clean, reads exactly the addressed table row:
+`lookupReadAt_selects_word` XORs `(T v).testBit j` into each word position `pos j`, `lookupReadAt_frame`
+leaves every position that is not a word target unchanged, and `lookupReadAt_selects` bundles both. It
+first bridges the gate semantics `Gate.applyNat` to the Boolean post-state model of the UnaryLookup proofs
+(`applyNat_unary_lookup_iteration`, `applyNat_unary_lookup_multi_iteration`). The core step is
+`addrFlips_trigger_eq_decide`: row `u`'s flip pattern makes the prefix-AND trigger fire iff `u = v`, so
+the multi-iteration XOR value collapses to the addressed row (`xor_value_windowed_rows`). The proofs build
+on `Lookup.unary_lookup_multi_iteration_correct` from `UnaryLookupIterationCorrectness`.
+-/
 
 namespace FormalRV.Shor.WindowedCircuit
 

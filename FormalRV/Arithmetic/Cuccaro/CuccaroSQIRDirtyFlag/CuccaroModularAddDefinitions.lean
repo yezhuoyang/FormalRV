@@ -1,5 +1,17 @@
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd
 
+/-!
+# Clean and controlled SQIR-style modular add-constant gate definitions
+
+This module defines the modular add-constant gates built on the dirty-flag candidate of
+`CuccaroSQIRCondAdd`, with definitions only. `sqir_style_modAddConst_clean_candidate` appends a
+comparison against `c` and an `X` on the flag to restore it, which is correct only for `0 < c`, and
+`sqir_style_modAddConst_clean_gate` dispatches `c = 0` to the identity at the SQIR layout
+`q_start = 2`, `flagPos = 1`. For the controlled version it defines the masked comparator
+`sqir_controlledCompareConst`, the candidate `sqir_style_controlledModAddConst_candidate` and the
+total wrapper `sqir_style_controlledModAddConst_gate`.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate

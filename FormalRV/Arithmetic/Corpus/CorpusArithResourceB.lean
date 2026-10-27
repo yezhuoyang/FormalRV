@@ -1,44 +1,34 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceB —
-  **THE RESOURCE COLUMN FOR THE `gidney.prog` CASCADES — the PARAMETRIC rows.**
-
-  `CorpusArithResource` closed the ALL-LITERAL rows: a body that is a fixed list of primitives,
-  a cost that is `rfl`.  Every row here has a `clifford` that MOVES WITH `n` (`3*n - 1`,
-  `3*n - 3`, `4*n - 1`, `4*n - 3`, `8*n - 6`), so none of them is `rfl` and each needs a loop
-  rule or a `cost_seq`.
-
-  WHY A SEPARATE FILE, AGAIN.  `Corpus/CorpusArithGidney.lean` is owned by another lane and is
-  being edited concurrently; declaring this file's own `prog_env` / `qparmspec_def` is a re-read of
-  the same text, not a second source.  Same reason `CorpusArithResource` exists.
-
-  **NO NEW LOOP INDUCTION IS WRITTEN HERE.**  Three shapes appear and all three are handled by
-  rules that already exist:
-    * ASCENDING, head cell differs  → `FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest`
-      (itself `Core.Ledger.unrollAsc_head_rest` at the `Cost` carrier);
-    * ASCENDING, constant cell      → `Grover.cost_unrollAsc_const`;
-    * DESCENDING                    → `ExE.unrollDown_eq_unrollAsc_rev` (the reflection),
-      `unrollAsc_succ` (peel the LAST cell, which after reflection is the `j = 0` cell) and
-      `unrollAsc_congr` (below the trip count the reflected index is `(m-1-k)+1`, i.e. NEVER
-      zero, so the reflected prefix has a CONSTANT cell and the constant rule applies).
-      The reflection is what makes this possible without a fourth rule: a descending loop has
-      no seed-independent peel, so its special cell cannot be reached from the `downFrom` side.
-
-  **THE `n` OF EVERY PARAMETRIC ROW IS WRITTEN `m+1` OR `m+2`, AND THAT IS THE ROW'S OWN
-  `requires`.**  `gidForwardProp` / `gidPropRevPatched` say `requires 0 < n`; `gidForwardFull` /
-  `gidForwardFullRevPatched` / `gidAdder` say `requires 2 ≤ n`.  Writing the width in that shape is
-  what lets `elabAt` decide the loop's head cell — and it also DISSOLVES the `SExpr.sub`: the
-  declared `3*n - 1` is TRUE subtraction over ℂ while `Cost.cliff` is ℕ, and at `n = m+1` the ℕ
-  side is already `3*m+2`, so the two meet by `ring` with no `Nat.cast_sub` side condition.
-
-  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `ops` and `qubits`
-  dispatch to `True`.  The `trivial`s below are one per line so that stays visible: those keys are
-  DECORATION, not claims.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.CostAlgebra
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParam.ExE_Loops
+
+/-!
+# Parametric resource columns of the `gidney.prog` cascades
+
+This module discharges `specCostOK` for seven rows of `FormalRV/Arithmetic/RippleCarryAdder/gidney.prog`
+(`gidLast`, `gidLastRev`, `gidForwardProp`, `gidForwardFull`, `gidPropRevPatched`,
+`gidForwardFullRevPatched` and `gidAdder`), bound through this file's own `prog_env gbG`, at an
+abstract width written `m+1` or `m+2` as each row's `requires` demands (`glast_cost`, `gfp_cost`,
+`gadder_cost`, `gadder_specCostOK`, ...). Their Clifford counts grow with `n`, so the costs use the
+existing loop rules: `cost_unrollAsc_head_rest` for an ascending loop with a distinct head cell,
+`cost_unrollAsc_const` for a constant cell, and `ExE.unrollDown_eq_unrollAsc_rev` to reflect a
+descending loop into an ascending one, with `evalF_lin` and `evalF_lin_sub` evaluating the declared
+`a * n` and `a * n - b` entries. Every declared toffoli, t and clifford number agrees with the priced
+parse, concrete-width `example`s check the closed forms, and `glast_cost_at_zero_is_one_less` shows
+that the `if i ≠ 0` guard drops a CX at `i = 0`. The `ops` and `qubits` keys stay unproved because
+`specCostOK` does not constrain them, and `gidFinalCxCascade` is priced here (`gfc_cost`) only as a
+part of `gidAdder`; its own row is in `CorpusArithGidney`.
+
+The width shape follows each row's `requires`: `m+1` for `gidForwardProp` and `gidPropRevPatched`
+(`requires 0 < n`), `m+2` for `gidForwardFull`, `gidForwardFullRevPatched` and `gidAdder`
+(`requires 2 ≤ n`). It lets `elabAt` decide each loop's head cell during elaboration, and it removes
+the subtraction mismatch: a declared `3*n - 1` is true subtraction over ℂ while `Cost.cliff` is ℕ,
+and at `n = m+1` the ℕ side is already `3*m+2`, so no `Nat.cast_sub` side condition arises. No new
+loop induction is written: the descending cascade is reflected, its `j = 0` cell is peeled with
+`unrollAsc_succ`, and `unrollAsc_congr` re-indexes the remaining cells as `(m-1-k)+1`, never zero, so
+the constant rule applies (§7). §11 lists what the file does not close.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceB

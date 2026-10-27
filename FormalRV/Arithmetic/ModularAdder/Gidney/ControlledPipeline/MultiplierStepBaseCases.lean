@@ -1,8 +1,20 @@
-/- ControlledPipeline — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.RippleCarryAdder
 import Mathlib.Data.Nat.Bitwise
 import FormalRV.Arithmetic.ModularAdder.Gidney.Def
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness
+
+/-!
+# Controlled Gidney modular adder correctness and multiplier base cases
+
+This module proves the correctness of the eight-step controlled Gidney modular adder and starts the
+multiplier proof. The step lemmas `controlled_step5_true` to `controlled_step8_true` follow the state when
+the control bit is set, giving `controlledModAddConstGate_correct_true` and then
+`controlledModAddConstGate_correct`: the target becomes `if controlBit then (x + c) % N else x` with all
+workspace restored. For the multiplier `modMultConstGate` it proves the unfolding lemmas, well-typedness
+on `adder_n_qubits (bits + 1) + multBits + 1` qubits (`modMultConstGate_wellTyped`), the zero-step base
+cases and `controlledModAddConstGate_commute_update_outer`, which lets each controlled adder commute past
+updates outside its read/write set. It is the first part of `Gidney.ControlledPipeline`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

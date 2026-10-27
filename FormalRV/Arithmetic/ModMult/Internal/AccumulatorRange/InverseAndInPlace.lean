@@ -8,6 +8,20 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant
 import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.SwapConcrete
 
+/-!
+# Modular-inverse uncompute and the in-place modular multiplier state equality
+
+This module proves `modmult_inverse_clear_arith`: when `(a * ainv) % N = 1`, adding
+`((N - ainv) % N) * ((a * x) % N)` to `x` gives `0` mod `N`. With it,
+`modmult_inplace_candidate_state_eq` shows that the in-place wrapper (multiply by `a`, swap
+accumulator and multiplier, multiply by `(N - ainv) % N`) sends `modmult_input_F bits x 0` to
+`modmult_input_F bits ((a * x) % N) 0`, and `modmult_inplace_candidate_state_eq_qstart` is the same
+statement for the `q_start`-parametric wrapper. The `q_start` clean bundle
+`modmult_inplace_candidate_clean_qstart` (with `modmult_inplace_candidate_target_decode_qstart` and
+`modmult_inplace_candidate_mult_bit_qstart`) reads off a zero target and read register, `false` at every
+position below `q_start` and at the top carry, and the multiplier register decoding to `(a * x) % N`.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate

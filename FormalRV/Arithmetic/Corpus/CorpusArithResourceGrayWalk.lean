@@ -1,45 +1,41 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceGrayWalk —
-  **`ulGrayWalk` — THE Σ-LEAF SELF-RECURSION, PRICED.  TWELVE ROWS SIT BEHIND THIS ONE.**
-
-  `phPhaseWalkSkeleton` (`CorpusArithResourcePhaseup`) showed the fuel-indexed rule works when the
-  recursion bottoms out in `skip`.  **That is the easy case and it is the only one.**  `ulGrayWalk`
-  bottoms out in a TABLE READ — a bitmask loop over `T[tOff + vPrefix]` — so its leaf depends on the
-  SITE, and `unarylookup.prog` declares the total as
-  `Σ k < 2^d . popc(W, T[tOff + vPrefix + k·2^i])` in exactly those characters.
-
-  ## WHAT MAKES THIS THE KEYSTONE
-
-  Measured, not assumed: `ulGrayRead` wraps `ulGrayWalk`; `Windowed`'s three Gray rows reach
-  `ulGrayRead`; `phOneHotRead` IS a call to `ulGrayWalk` and `phPhaseupSkeleton` wraps it; and
-  `msuMeasBitUncompute → phPhaseupSkeleton` puts all three `MeasuredSqrtUnlookup` rows behind it
-  too.  I had recorded the `msu*` rows as constant-leaf and reachable without this — **that was
-  wrong**, and reading the call chain is what corrected it.
-
-  ## THE THREE THINGS THAT ARE DIFFERENT FROM THE `skip`-LEAF CASE
-
-  1. **THE TWO CHILDREN ARE AT DIFFERENT SITES.**  `unarylookup.prog:146,148` pass `vPrefix` and
-     `vPrefix + 2^i` — this is a GRAY WALK, and the whole point is that the two subtrees read
-     different halves of the table.  (`phPhaseWalkSkeleton` passed the same site twice, which is
-     why `kidL = kidR` there.)
-  2. **THE LEAF IS ITSELF A LOOP.**  `h0` is not `rfl`: it is `cost_unrollAsc_sum` +
-     `Finset.sum_range_reflect` + `Grover.sum_bitmask`, i.e. the whole `ulWordCnots` column again,
-     at the leaf of a recursion.
-  3. **`hS` IS WHERE THE `Σ` LIVES.**  `CostSelfRec` §2c deliberately keeps `Finset` reasoning out
-     of the rule, so the lane owns the index split: a subtree's `2^(d+1)` leaves are its children's
-     `2^d` each, enumerated EVEN/ODD in the low bit (`k = 2m` under `kidL`, `k = 2m+1` under
-     `kidR`), which is `CostSelfRec.sum_range_two_mul_split` plus `2m·2^i = m·2^(i+1)`.
-
-  THE FUEL DECOMPOSITION IS THE SAME TRAP AS BEFORE, one notch bigger: `h0` needs the `else`
-  branch AND its loop AND the loop's cell, so `f = g + 5`; `hs` needs both children peelable by
-  `elab_call_idM`, so `f = g + 9`.
-
-  `specCostOK` CONSTRAINS FIVE KEYS.  `ops`/`qubits` dispatch to `True`.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Cost.CostSelfRec
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
+
+/-!
+# Resource column of the Gray-walk self-recursion `ulGrayWalk`
+
+This module prices `ulGrayWalk` of `FormalRV/Arithmetic/UnaryLookup/unarylookup.prog`, a binary
+self-recursion whose two children read different halves of the table and whose leaf is itself a
+bitmask loop over `T[tOff + vPrefix]`, through `CostSelfRec`'s `cost_selfrec_binary_leafsum_fueled`.
+It supplies the rule's three inputs: `gw_hS`, the index split that enumerates a subtree's `2^(d+1)`
+leaves even/odd in the low bit; `gw_h0`, the leaf, priced by `cost_unrollAsc_sum` and
+`Finset.sum_range_reflect` into `popcN`; and `gw_hs`, one unfolding of the node, which together
+give `ulGrayWalk_cost` above fuel `8 * d + 5`. Every lemma is stated at an arbitrary gadget
+environment `G` with `gwHas G` (agreement on the one name `ulGrayWalk`), because a cost lemma at
+`ulG` does not transport by `rfl` at symbolic fuel, and at a cost env `lenv` decoupled from the
+elaboration env. `ulGrayWalk_specCostOK` discharges the declared column
+`Σ k < 2^d . popc(W, T[tOff + vPrefix + k·2^i])`, and `ulGrayRead_specCostOK` the root call
+`ulGrayRead`, each with a negative control such as `ulGrayWalk_refutes_a_wrong_clifford`.
+
+## Differences from the `skip`-leaf case
+
+`phPhaseWalkSkeleton` (`CorpusArithResourcePhaseup`) bottoms out in `skip` and passes the same site
+to both children. Here the children sit at `vPrefix` and `vPrefix + 2^i`, so the leaf cost depends on
+the site. The leaf `gw_h0` is the `ulWordCnots` column again (`cost_unrollAsc_sum`,
+`Finset.sum_range_reflect`, `sum_bitmask`) and needs fuel `f = g + 5`; one unfolding `gw_hs` needs
+`f = g + 9` so that both children can be peeled by `elab_call_idM`. `CostSelfRec` keeps `Finset`
+reasoning out of the rule, so `gw_hS` carries the whole sum split: `k = 2m` under `gwKidL` and
+`k = 2m+1` under `gwKidR`, by `sum_range_two_mul_split` and `2m·2^i = m·2^(i+1)`.
+
+## Rows that depend on this one
+
+`ulGrayRead` wraps `ulGrayWalk`; the three Gray rows of `Windowed` reach `ulGrayRead`;
+`phOneHotRead` is a call to `ulGrayWalk` and `phPhaseupSkeleton` wraps it; and `msuMeasBitUncompute`
+calls `phPhaseupSkeleton`, which puts the three `MeasuredSqrtUnlookup` rows behind this one too.
+`specCostOK` constrains the five keys toffoli, t, clifford, rot and meas; `ops` and `qubits`
+dispatch to `True`.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec

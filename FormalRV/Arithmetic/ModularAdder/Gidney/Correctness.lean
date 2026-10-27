@@ -1,25 +1,18 @@
-/-
-  FormalRV.Arithmetic.ModularAdder.Gidney.Correctness
-  ───────────────────────────────────────────────────
-  THE semantic-correctness theorems for the Gidney-based modular adder
-  `(x + c) mod N`. Surfaced here as thin wrappers; the heavy proofs live in the
-  supporting files (`ForwardFaithfulness.lean`, `ControlledPipeline.lean`,
-  `PowerOfTwoCase.lean`).
-
-  Headlines:
-    • `modAddConst_correct`           — the uncontrolled `(x + c) mod N` gate is
-      WellTyped, decodes the target register to `(x+c) mod N`, and restores the
-      read / carry registers and the comparison flag.
-    • `controlledModAddConst_correct` — the controlled version writes
-      `(x+c) mod N` to the target iff the control bit is set (else leaves `x`),
-      with all workspace restored.
-
-  Where to look next:
-    • Definition              : `Gidney/Def.lean`
-    • Resource (qubit budget) : `Gidney/Resource.lean`
--/
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness
 import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline
+
+/-!
+# Correctness of the Gidney-based modular adder
+
+This module states the semantic correctness of the Gidney-based modular adder `(x + c) mod N` as thin
+wrappers over the proofs in `Gidney.ForwardFaithfulness`, `Gidney.ControlledPipeline` and
+`Gidney.PowerOfTwoCase`. `modAddConst_correct` shows that `modAddConstGate bits N c` on the clean input
+`adder_input_F (bits + 1) 0 x` is `WellTyped` on `adder_n_qubits (bits + 1) + 1` qubits, decodes the
+target register to `(x + c) mod N`, and restores the read register, the carry register and the comparison
+flag to zero. `controlledModAddConst_correct` shows that `controlledModAddConstGate` writes
+`(x + c) mod N` to the target when the control bit is set and leaves `x` otherwise, with all workspace and
+the control bit restored.
+-/
 
 namespace FormalRV.Arithmetic
 

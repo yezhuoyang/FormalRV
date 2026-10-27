@@ -1,25 +1,17 @@
-/-
-  FormalRV.Shor.WindowedCopySemantics — window-copy semantics + window-bit bridge.
-
-  Boolean-function (`Gate.applyNat`) semantics of `copyWindow` — the CX cascade
-  that copies window `j` of the `y`-register into the unary-lookup address
-  register — plus the bridge from the `encodeReg` qubit encoding of `y` to the
-  pure windowed digits `WindowedArith.window`.
-
-  Contents:
-  * `applyNat_cx_cascade_frame` / `applyNat_cx_cascade_at` — generic semantics of
-    a parallel-CX cascade `foldl (fun g i => seq g (CX (ctrl i) (addr i)))` with
-    pairwise-distinct targets and controls disjoint from targets;
-  * `copyWindow_at_addr` / `copyWindow_frame` — full post-state of `copyWindow`;
-  * `copyWindow_copies` — on a clean address register the copy writes the y-bits;
-  * `copyWindow_involutive(_apply)` — re-applying `copyWindow` uncopies;
-  * `window_testBit` / `encodeReg_window_bit` — bit `i` of `window w y j` is bit
-    `j·w + i` of `y`, hence the `encodeReg`-encoded y-register qubit
-    `yBase + j·w + i` carries exactly bit `i` of the window digit.
-
-  Kernel-clean: no `sorry`, no `native_decide`, no axioms.
--/
 import FormalRV.Arithmetic.Windowed.WindowedCircuit
+
+/-!
+# Semantics of the window copy and the window-bit bridge
+
+This module gives the Boolean (`Gate.applyNat`) semantics of `copyWindow`, the CX cascade that copies
+window `j` of the y-register into the unary-lookup address register, and bridges the `encodeReg` encoding
+of `y` to the windowed digits `WindowedArith.window`. The generic lemmas `applyNat_cx_cascade_frame` and
+`applyNat_cx_cascade_at` describe a parallel CX cascade with pairwise-distinct targets and controls
+disjoint from the targets. From them it proves `copyWindow_frame`, `copyWindow_at_addr`,
+`copyWindow_copies` (on a clean address register the copy writes the y-bits) and `copyWindow_involutive`
+(re-applying the copy uncopies), and `window_testBit` and `encodeReg_window_bit` show that the encoded
+qubit `yBase + j·w + i` carries bit `i` of the window digit, which `copyWindow_loads_window` combines.
+-/
 
 namespace FormalRV.Shor.WindowedCircuit
 

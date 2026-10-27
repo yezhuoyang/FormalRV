@@ -1,26 +1,18 @@
-/-
-  FormalRV.BQAlgo.CuccaroModReduce — exact-budget Cuccaro
-  modular-reduction skeleton + formal blocker.
-
-  Tick 48: factor the Cuccaro subtract-constant primitive into its
-  forward-only and reverse-only components, prove WellTyped for both,
-  prove their composition equals the full subtract, and formalize the
-  conclusion that no clean exact-budget modular reduction can be built
-  from the current primitives without an additional qubit.
-
-  Structure:
-  - `cuccaro_subConstForwardOnlyGate`: prepare(K) ; MAJ chain.
-    Exposes the comparison flag at the top carry position.
-  - `cuccaro_subConstReverseOnlyGate`: UMA chain ; prepare(K).
-    Completes the subtraction when run after the forward gate.
-  - `cuccaro_subConst_forward_reverse_pointwise_eq`: pointwise
-    equality of forward+reverse with the full subtract.
-  - Flag-behavior theorem (reuse Tick 47 result).
-  - Blocker documentation: simulation (script
-    `check_cuccaro_modreduce.py`) confirms no exact-budget candidate
-    gives clean modular reduction.
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroCompare
+
+/-!
+# Forward/reverse split of the Cuccaro subtract-constant gate and a reduction blocker
+
+This module factors the Cuccaro subtract-constant primitive into a forward-only half
+`cuccaro_subConstForwardOnlyGate` (constant preparation then MAJ chain, the comparator of
+`CuccaroCompare`) and a reverse-only half `cuccaro_subConstReverseOnlyGate` (reverse UMA chain then
+unpreparation), proves both well-typed, and shows their composition agrees pointwise with the full
+subtract (`cuccaro_subConst_forward_reverse_pointwise_eq`).
+`cuccaro_subConstSkeleton_flag_value_at_use_point` states that between the halves the top carry
+holds `decide (N ≤ x)`, and `cuccaro_subConstGate_not_modular_reduction` proves that the bare
+subtract is not modular reduction when `x < N`; the accompanying analysis argues that a clean
+exact-budget reduction needs an extra qubit.
+-/
 
 namespace FormalRV.Arithmetic
 

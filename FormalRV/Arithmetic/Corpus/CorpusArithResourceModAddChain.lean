@@ -1,64 +1,42 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceModAddChain —
-  **THE NINE `gidney_modadd.prog` ROWS THAT WERE DEFERRED ON `gidAdder`, AND THE TWO ALIASES
-  THAT WERE REFUTED.**
-
-  **THE DEFERRAL WAS ALREADY BEATABLE WHEN IT WAS WRITTEN.**  `CorpusArithResourceModAdd` §7
-  refuses nine rows with ONE named blocker — *"`gidPropRevPatched` is a DESCENDING loop and THE
-  TREE HAS NO COST RULE FOR THAT SHAPE"* — and asks for exactly one thing to unblock them:
-
-  > the unblocking work is ONE rail lemma … or a shape bridge
-  > `unrollDown g n = unrollAsc (fun k => g (n-1-k)) n`
-
-  That bridge is `FormalRV.QParam.ExE.unrollDown_eq_unrollAsc_rev` (`ExE_Loops.lean:163`), stated
-  in those characters, and it already existed.  `CorpusArithResourceB` §7–§9 used it to close
-  `gidPropRevPatched`, `gidForwardFullRevPatched` and `gidAdder` PARAMETRICALLY.  So §7's blocker
-  was gone before §7 was read; this file is the nine rows falling out, as §7 predicted they would
-  (*"the nine rows are `cost_seq` compositions over §5/§6 and the seven §5c leaves"*).
-
-  **AND THE `HANDOFF_RESOURCE.md` §3 ENTRY FOR THE TWO ALIASES IS WRONG IN THE OTHER
-  DIRECTION.**  It calls `cmaGidneyBackend` / `mrGidneyBackend` a *"two-number fix"* — `toffoli`
-  and `t`.  It is a FOUR-key fix.  `CorpusArithResourceSmall` §4a, the file the handoff points at,
-  proves the deeper half itself: at `bits = 6` the declared `clifford` had to equal BOTH `293`
-  (`N=63, cst=31`) and `275` (`N=32, cst=1`), so no expression in `bits` alone can be right.  The
-  repair is the one the aliases' own margin already mandates — *carry the callee's contract
-  VERBATIM* — i.e. `ctrlCliff(bits+1, N, cst)`, which is popcount-sensitive and reproduces all six
-  measured points.  §9 proves the corrected column and KEEPS §4a's refutation of the old numbers.
-
-  **NO NEW LOOP INDUCTION, AND NO SECOND COPY OF ONE.**  Everything here is `cost_seq` over
-  rules that already exist:
-    * `CorpusArithResourceB.gadder_cost`        — the whole adder, at all `n ≥ 2`;
-    * `CorpusArithResourceModAdd.maPrepConst_cost` / `maPrepMasked_cost` — the two bitmask loops;
-    * `CorpusArithResourceModAdd.popc_app_eval`  — the `popc` define, evaluated.
-
-  **§0 IS THE CONSOLIDATION THAT MADE IT FINITE.**  `gadder_cost` is stated over `gidney.prog`'s
-  `prog_env`; every row here lives in `gidney_modadd.prog`'s.  Those are DIFFERENT `GadgetEnv`
-  terms, and re-proving the adder over the second one would have been a ~400-line second copy of a
-  rail that was just consolidated to one.  It is not needed: `use` splices the callee file
-  textually (`Core/SourceLoad.expandUses`), so the gidney gadgets sit FIRST in both lists, every
-  `GadgetEnv.find` agrees, and `elabAt` on the `gidAdder` subtree is DEFEQ across the two envs —
-  at a symbolic width AND a symbolic fuel.  `gadder_cost_maG` is therefore `gadder_cost` itself,
-  applied.  §9 does the same thing again for the two alias files' envs.
-
-  **WHY THE ROWS ARE WRITTEN AT `bits = m+2` / `bits = m+1`.**  That IS each row's own
-  `requires` (`2 ≤ bits` for the three adders, `1 ≤ bits` for the modular ones), and it is FORCED,
-  not chosen: `gidAdder` reaches `gidForwardProp(n-1)` through a TRUNCATED subtraction, so at a
-  symbolic `bits` there is no closed elaboration to price.  It also dissolves `SExpr.sub` — the
-  declared `addCliff(n,c) = (8n - 6) + 2*popc(n,c)` is TRUE subtraction over ℂ while `Cost.cliff`
-  is ℕ, and at `n = m+2` the ℕ side is already `8m+10`.
-
-  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `ops` dispatches to
-  `True`; the `trivial`s below are one per line so that stays visible.  Every row here also
-  declares `ops` as an `addOps` / `ctrlOps` sum and NONE of it is proved.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
-  `gidney_modadd.prog`, `ctrlmodadd.prog` or `modaddreg.prog`, touch THIS file or the `rfl` parse
-  pins silently keep the OLD parse.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceB
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceModAdd
+
+/-!
+# Resource rows for the `gidAdder`-based gadgets of `gidney_modadd.prog` and two aliases
+
+This module closes the resource rows `maAddConst`, `maCondAdd`, `maSubConst`, `maModAddDirty`,
+`maFlagUncompute`, `maModAddConst` and `maCtrlModAddConst` of `ModularAdder/gidney_modadd.prog` as
+`cost_seq` compositions over `CorpusArithResourceB.gadder_cost` and `CorpusArithResourceModAdd`'s
+`maPrepConst_cost`, `maPrepMasked_cost` and `popc_app_eval`, with the bridges `addCliff_app_eval` and
+`ctrlCliff_app_eval` for the `.prog`'s defines. `gadder_cost_maG` is `gadder_cost` itself, because
+`use` splices `gidney.prog` first so `elabAt` on the `gidAdder` subtree is defeq across the two envs;
+the rows are stated at `bits = m+2` or `bits = m+1`, their own `requires`. §9 proves the corrected
+column of the aliases `cmaGidneyBackend` (`ctrlmodadd.prog`) and `mrGidneyBackend` (`modaddreg.prog`),
+which carry the callee's `ctrlCliff(bits+1, N, cst)`, and refutes their old `clifford` line
+(`cma_refutes_the_old_clifford_at_six_A`, `mr_refutes_the_old_clifford_at_six_A`). The `ops` key is not
+proved, and `maModMultConst` and `maModMultInPlace` stay open on the env mismatch described in §11.
+
+## Conventions
+
+The width is `bits = m+2` for the three adders `maAddConst`, `maCondAdd` and `maSubConst`
+(`requires 2 ≤ bits`) and `bits = m+1` for the modular rows (`requires 1 ≤ bits`). The shape is
+forced: `gidAdder` reaches `gidForwardProp(n-1)` through a truncated subtraction, so at a symbolic
+`bits` there is no closed elaboration to price. It also removes the subtraction mismatch: the declared
+`addCliff(n,c) = (8n - 6) + 2*popc(n,c)` is true subtraction over ℂ while `Cost.cliff` is ℕ, and at
+`n = m+2` the ℕ side is already `8m+10`.
+
+The transport in §0 works because `use` splices the callee file textually (`expandUses`), so the
+`gidney.prog` gadgets come first in both gadget lists and every `GadgetEnv.find` agrees, at a
+symbolic width and a symbolic fuel; re-proving the adder over the second env is not needed. No new
+loop induction is written: every row is a `cost_seq` over existing cost lemmas.
+
+## Rebuilding
+
+`gidney_modadd.prog`, `ctrlmodadd.prog` and `modaddreg.prog` are not Lean dependencies: editing them
+does not invalidate this module's olean. After editing one of them, change this file, or the `rfl`
+parse pins keep the old parse.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceModAddChain

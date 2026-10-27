@@ -1,27 +1,20 @@
-/-
-  FormalRV.Arithmetic.ModMult.ModMultDef
-  ──────────────────────────────────────────────
-  THE definition of the SQIR-faithful in-place modular multiplier, as concrete
-  `Gate`-IR data. **Definitions only — no proofs.**
-
-  THE multiplier is `modmult_MCP_gate bits N a ainv`: it maps the data
-  register `x ↦ (a · x) mod N` in place, on `modmult_total_dim bits` qubits, where
-  `bits` is the bit-width of the integers (needs `2N ≤ 2^bits`).
-
-  Construction (bottom-up):
-    step → prefix → const_gate     -- shift-and-add of (a·2^j mod N) into the accumulator
-    + modmult_swap_acc_mult                -- swap accumulator ↔ multiplier register
-    = inplace_candidate            -- x ↦ (a·x) mod N  (compute · swap · uncompute)
-    + Gate.shift + encode adapter  = modmult_MCP_gate  (MultiplyCircuitProperty layout)
-
-  Correctness : `SQIRModMultCorrectness.lean`  (`modmult_correct`)
-  Resource    : `SQIRModMultResource.lean`     (`modmult_tcount = 112·bits²`)
-  Supporting  : `SQIRModMultDefinitions.lean`  (input encoding, classical specs,
-                verified BaseUCom families, q_start-parametric infrastructure)
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag
 import FormalRV.Arithmetic.ModularAdder
 import FormalRV.Arithmetic.MCPBridge
+
+/-!
+# SQIR-faithful in-place modular multiplier: definitions
+
+This module defines, as concrete `Gate`-IR data, the in-place modular multiplier
+`modmult_MCP_gate bits N a ainv`, which maps the data register `x ↦ (a · x) mod N` on
+`modmult_total_dim bits` qubits (it needs `2N ≤ 2^bits`). It is built bottom-up: `modmult_step_gate`
+adds `(a·2^j) mod N` to the accumulator under multiplier bit `j`, `modmult_prefix_gate` and
+`modmult_const_gate` run the steps over all bits, `modmult_inplace_candidate` computes, swaps the
+accumulator into the multiplier register (`modmult_swap_acc_mult`) and uncomputes with
+`(N - ainv) % N`, and `Gate.shift` with `encode_to_mult_adapter` embeds it in the
+`MultiplyCircuitProperty` layout. Its correctness is `modmult_correct` in `ModMultCorrectness` and
+its T-count `modmult_tcount = 112·bits²` in `ModMultResource`; the module contains definitions only.
+-/
 
 namespace FormalRV.Arithmetic
 

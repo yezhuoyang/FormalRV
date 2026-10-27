@@ -1,77 +1,41 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaroChain —
-  **THE REMAINING FIFTEEN RESOURCE COLUMNS OF `FormalRV/Arithmetic/Cuccaro/cuccaro.prog`.**
-
-  WHAT THIS FILE CLOSES.  `CorpusArithResource` closed the three ALL-LITERAL cuccaro rows
-  (`ccMAJ`, `ccUMA`, `ccMAJinv`); `CorpusArithResourceCuccaro` closed five parametric ones
-  (`ccUmaChainRev`, `ccMajChainInv`, `ccPrepareConstRead`, `ccPrepareMaskedConstRead`,
-  `ccSubConstReverseOnly`).  This file closes the OTHER FIFTEEN — the whole modular-arithmetic
-  cascade from `ccMajChain` up to `ccCtrlModAddConst` — and with it `cuccaro.prog`'s resource
-  column is COMPLETE: 23 gadgets, 23 discharged `specCostOK`s.
-
-  ## §8 OF THE SIBLING FILE IS STALE, AND THAT IS THE FINDING
-
-  `CorpusArithResourceCuccaro` §8 records **"FOURTEEN of the twenty cuccaro rows are blocked, and
-  ALL FOURTEEN are blocked by ONE hole"** — the missing `unrollHead` cost rule, said to be reachable
-  only through `FormalRV.QParam.ExI.cost?_unrollHead`, whose module does not compile on HEAD.
-
-  **NONE OF THAT IS TRUE ANY MORE, AND TWO OF THE FOURTEEN WERE ALREADY PROVED WHEN IT WAS
-  WRITTEN.**  Measured, not argued:
-
-    * `CorpusArithResourceSmall.cost_unrollHead_const` (`:631`) IS the head-first cost rule.  It is
-      derived from `ledger_unrollHead_const` (`:596`) in that same file, so it does **not** import
-      `ExI_Adder` and the red edge is irrelevant to it.
-    * `CorpusArithResourceSmall.ccMajChain_cost` (`:713`) and `ccAdder_cost` (`:736`) are the
-      finished cost lemmas for two of the fourteen, at abstract `n`, abstract base and abstract
-      fuel.  They were written for the five `runway.prog` rows and nobody told the Cuccaro lane.
-    * They are stated over `orwG` — `runway.prog`'s `prog_env`.  `runway.prog` line 1 is
-      `use ../Cuccaro/cuccaro.prog`, and `use` SPLICES TEXTUALLY, so `elabAt` on the `ccMajChain`
-      subtree is DEFEQ across the two envs and both lemmas transport by `rfl` at symbolic width,
-      symbolic base and symbolic fuel.  §1 below is that transport and it is three lines.
-
-  So the hole was never fourteen rows deep.  Once `ccMajChain` and `ccAdder` are in hand the other
-  thirteen are `cost_seq` compositions of lemmas that already existed — which is exactly what §8's
-  own dependency table predicted would happen.  THE HABIT THAT FOUND IT: `grep` for the missing
-  lemma's STATEMENT before quoting a refusal.
-
-  ## AND EVERY ONE OF THE FIFTEEN DECLARED BLOCKS IS RIGHT
-
-  All fifteen were priced through `Circ.cost?` at two or more parameter points with DIFFERENT
-  popcounts before a line of proof was written; every one AGREES with `cuccaro.prog`.  No `.prog`
-  line was touched.  §14 pins the measured points as theorems so that stays true.
-
-  ## THE SIX PIECES, AND THE TWO CONSOLIDATIONS
-
-  Each row carries `_resource_is_the_parse` (`rfl`, read out with `#eval repr`),
-  `_resource_is_not_empty`, `_cost`, `_specCostOK`, `_refutes_a_wrong_clifford` at an ARBITRARY
-  `Cost` plus an inhabited instance, and `#print axioms`.  Fifteen copies of that would be
-  ~1500 lines of near-identical text, so two things are factored out ONCE:
-
-    * §2 — the SIX `clifford` SHAPES.  Every row's `clifford` line is one of six SExpr trees over
-      `m*bits`, a literal, and `popc(bits, ·)` at either a bare parameter or `2^bits − p`.  Six
-      value lemmas cover all fifteen.
-    * §3 — `refutes_clifford_of_value`, ONE negative-control driver.  Given the block's `clifford`
-      entry and its value, it refuses every `Cost` that disagrees.  Fifteen refutations become
-      fifteen one-liners, and the driver is stated over an ARBITRARY `SpecBlock` so it is the
-      rail, not a copy.
-
-  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `depth`,
-  `toffdepth`, `ops`, `qubits` dispatch to `True`.  The `trivial`s are one per line so that stays
-  visible: those keys are DECORATION, not claims.
-
-  NO LOOP INDUCTION IS WRITTEN HERE.  The only loops in this cascade are inside `ccMajChain`,
-  `ccUmaChainRev`, `ccMajChainInv`, `ccPrepareConstRead` and `ccPrepareMaskedConstRead`, and all
-  five are already priced elsewhere.  Everything in this file is `cost_seq`, `elab_ite_true`, or a
-  citation.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean, and `touch` does not either
-  (lake hashes content).  After editing `cuccaro.prog`, change THIS file or the `rfl`-pinned
-  parses below silently keep the OLD text.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
+
+/-!
+# Remaining resource columns of `cuccaro.prog`, from `ccMajChain` to `ccCtrlModAddConst`
+
+This module discharges `specCostOK` for the fifteen `FormalRV/Arithmetic/Cuccaro/cuccaro.prog`
+gadgets not covered by `CorpusArithResource` and `CorpusArithResourceCuccaro`, the cascade from
+`ccMajChain` and `ccAdder` up to `ccCtrlModAddConst`, which completes the file's resource column
+(23 gadgets). `ccMajChain_cost` and `ccAdder_cost` are transported by `rfl` from
+`CorpusArithResourceSmall`, whose `runway.prog` environment splices `cuccaro.prog` through `use`; the
+other thirteen are `cost_seq` compositions of existing cost lemmas, with no new loop induction
+(`ccAddConst_cost`, ..., `ccCtrlModAddConst_cost`). The six `clifford` shapes are evaluated once in
+§2 and the negative controls all go through one driver, `refutes_clifford_of_value`; the guarded
+row `ccModAddCleanGate` is stated on its firing arm `cst = CC + 1`, since at `cst = 0` it prices at
+zero Cliffords. The keys `depth`, `toffdepth`, `ops` and `qubits` are not constrained by
+`specCostOK`, and the state column (`specTriple`) of these gadgets is not addressed here.
+
+`specCostOK` constrains five keys: `toffoli`, `t`, `clifford`, `rot` and `meas`. Each row carries
+`_resource_is_the_parse` (`rfl` against the parsed block), `_resource_is_not_empty`, `_cost`,
+`_specCostOK`, `_refutes_a_wrong_clifford` (at an arbitrary `Cost`, with an inhabited instance) and
+`#print axioms`. Every row's `clifford` entry is one of six `SExpr` trees over `m*bits`, a literal and
+`popc(bits, ·)` at a bare parameter or at `2^bits − p`.
+
+## Structure
+
+* §1: the transport of `ccMajChain` and `ccAdder` from `orwG` (`runway.prog`'s environment; `use`
+  splices `cuccaro.prog` textually, so `elabAt` agrees definitionally);
+* §2: the six `clifford` shapes as values; §3: the negative-control driver;
+* §4-§18: one row each, from `ccMajChain` to `ccCtrlModAddConst`;
+* §19: the parametric costs instantiated at points with different popcounts and pinned to the
+  numbers `Circ.cost?` reports; §20: what the file does not close.
+
+The `.prog` is not a Lake dependency and Lake hashes content, so after editing `cuccaro.prog` this
+file's text must change, or the `rfl`-pinned parses keep the old text. The file uses no `sorry`,
+`axiom` or `native_decide`.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec

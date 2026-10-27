@@ -1,31 +1,19 @@
-/-
-  FormalRV.BQAlgo.CuccaroCompare — exact-budget comparator from
-  the Cuccaro MAJ-chain forward pass.
-
-  Tick 47: build the first exact-budget comparison primitive by
-  reading the top carry of the Cuccaro MAJ chain BEFORE the reverse
-  UMA chain uncomputes it.
-
-  Mathematical idea: to compare `x` with `N`, add the two's-complement
-  constant `K := 2^bits - N` to `x` and read the (bits)-th carry bit:
-    carry_out_bit = decide (N ≤ x).
-  The reverse UMA chain in `cuccaro_n_bit_adder_full` erases this
-  carry; the forward-only gate retains it at position `q_start + 2*bits`.
-
-  This file proves:
-  - the arithmetic helper relating `Adder.carry false bits` to
-    `(a + b).testBit bits` for a, b < 2^bits;
-  - the comparator's top-carry value = `decide (N ≤ x)` (and its
-    negation = `decide (x < N)`).
-
-  IMPORTANT: this is a FORWARD-ONLY gate. It leaves the workspace
-  in a "dirty" state — the MAJ chain has propagated XOR'd values
-  through every register position. A separate reverse pass is needed
-  to uncompute the workspace, which destroys the flag. Tick 48+
-  will address how to use this flag before uncomputation (a future
-  decision-point flagged in QUESTIONS.md). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroAddConst
 import FormalRV.Arithmetic.Cuccaro.CuccaroSubConst
+
+/-!
+# Forward-only Cuccaro comparator against a constant
+
+This module builds an exact-budget comparison primitive by reading the top carry of the Cuccaro MAJ
+chain before a reverse UMA chain would uncompute it.
+`cuccaro_compareConstForwardGate bits q_start N` prepares the two's-complement constant `2^bits - N`
+in the read register and runs `cuccaro_maj_chain`; `add_twos_complement_carry_out_eq` shows the
+resulting carry-out is `decide (N ≤ x)`, and `cuccaro_compareConstForward_top_carry` and its
+negation `cuccaro_compareConstForward_underflow` show that position `q_start + 2*bits` holds this
+flag. `cuccaro_compareConstForwardGate_primitive` packages the flag with well-typedness on
+`2*bits + 1` qubits. The gate leaves the rest of the workspace dirty, so the flag must be used
+before any uncompute.
+-/
 
 namespace FormalRV.Arithmetic
 

@@ -1,19 +1,3 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderSpec
-  ─────────────────────────────────────────────────────────
-  The CLASSICAL specification of the Gidney adder — what "correct" means and how
-  inputs/outputs are encoded. **Definitions only — no proofs, no circuits.**
-
-    • `Adder.carry` / `Adder.sumfb` — the bit-level carry/sum recurrence
-      (port of SQIR `ModMult.v`).
-    • `adder_sum_bit_classical a b i = (a+b).testBit i` — the expected output bit.
-    • `adder_input_F n a b` — the standard `|a⟩|b⟩|0⟩` input on the interleaved layout.
-    • `gidney_read_val` / `gidney_target_val` / `gidney_carry_val` — LSB-first
-      register decoders.
-
-  The circuit itself is in `RippleCarryAdderDef.lean`; the correctness theorems
-  that relate the two are in `RippleCarryAdderCorrectness.lean`.
--/
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Correctness
@@ -21,6 +5,18 @@ import FormalRV.Framework.PaperClaims
 import FormalRV.PPM.Magic.GidneyAND
 import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
+
+/-!
+# Classical specification and encoding for the Gidney adder
+
+This module defines what correctness of the Gidney adder means and how its inputs and outputs are encoded,
+with no proofs or circuits. It ports SQIR's `ModMult.v` carry and sum recurrences as `Adder.carry` and
+`Adder.sumfb`, defines the expected output bit `adder_sum_bit_classical a b i = (a + b).testBit i`, the
+standard input `adder_input_F n a b` on the interleaved layout (read holds `a`, target holds `b`, carries
+clear), and the LSB-first register decoders `gidney_read_val`, `gidney_target_val` and `gidney_carry_val`.
+It also defines small input fixtures such as `zeroF` and `inputF_1_plus_1` for `decide` checks. The circuit
+is in `RippleCarryAdderDef` and the theorems relating the two are in `RippleCarryAdderCorrectness`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

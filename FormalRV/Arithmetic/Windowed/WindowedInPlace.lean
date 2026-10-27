@@ -1,39 +1,29 @@
-/-
-  FormalRV.Arithmetic.Windowed.WindowedInPlace — the IN-PLACE windowed
-  multiplier and its pass-composition (the structural core of windowed modexp).
-
-  Replays the Gidney `modMultInPlace` algorithm (OOPmul(a) ; SWAP ; OOPmul(−a⁻¹),
-  `ModularAdder/Gidney/Def.lean`) at the WINDOWED level, with mod-2^bits
-  arithmetic and an arbitrary `Adder` backend:
-
-  * **Stage 1 — generalized pass.**  `windowedMulCircuitOf` run from ANY state
-    satisfying the window-step invariant with partial sum `acc₀` (not just the
-    clean `mulInputOf` with `acc₀ = 0`) leaves `(acc₀ + a·y) mod 2^bits` in the
-    accumulator (`stepInv_full_pass`, `windowedMulCircuitOf_correct_acc`); the
-    concrete nonzero-accumulator input `mulInputAccOf` instantiates it.
-  * **Stage 2 — the acc↔y swap.**  `accYSwap A w bits`, three interleaved
-    CX cascades between the accumulator (`A.augendIdx`) and the y-register,
-    exchanges the two registers and frames everything else (`accYSwap_apply`),
-    by the generic cascade engine of `WindowedCopySemantics`.
-  * **Stage 3 — in-place multiply.**  For `a` invertible mod 2^bits
-    (`a·ainv ≡ 1`), `windowedMulInPlace = pass(a) ; swap ; pass(2^bits − ainv)`
-    maps the `MulReady`-shaped state with y-register `y` to the `MulReady`
-    state with y-register `(a·y) mod 2^bits` — accumulator and ancillas
-    restored CLEAN (`windowedMulInPlace_correct`).  The cancellation
-    `(y + (2^bits − ainv)·(a·y mod 2^bits)) ≡ 0` is `mod_inv_cancel_identity`.
-  * **Stage 4 — pass-composition.**  `windowedMulInPlaceSeq`, the k-fold
-    in-place multiply by constants `aₖ`, computes `y ← (Π aₖ)·y mod 2^bits`
-    (`windowedMulInPlaceSeq_correct`); the modular-exponentiation instance
-    `windowedExpInPlace` with CLASSICAL exponent windows
-    `aₖ = g^((2^wE)^k · windowₖ(e))` computes `y ← g^e·y mod 2^bits`
-    (`windowedExpInPlace_correct`).  The quantum-selected version (windows
-    read from an exponent register via `expWindowPassOf`) is the documented
-    next step, NOT attempted here.
-
-  Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
--/
 import FormalRV.Arithmetic.Windowed.WindowedCircuitCorrect
 import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline
+
+/-!
+# In-place windowed multiplier and its pass composition
+
+This module replays Gidney's `modMultInPlace` (multiply by `a` out of place, swap, multiply by `−a⁻¹`) at
+the windowed level, with mod-`2^bits` arithmetic and an arbitrary `Adder` backend. A pass of
+`windowedMulCircuitOf` from any state satisfying the window-step invariant with partial sum `acc₀` leaves
+`(acc₀ + a·y) mod 2^bits` in the accumulator (`stepInv_full_pass`, `windowedMulCircuitOf_correct_acc`),
+and `accYSwap`, three interleaved CX cascades, exchanges the accumulator and the y-register
+(`accYSwap_apply`). For `a` invertible mod `2^bits`, `windowedMulInPlace` (pass by `a`, swap, pass by
+`2^bits − ainv`) maps a `MulReady` state with y-register `y` to the `MulReady` state with y-register
+`(a·y) mod 2^bits`, accumulator and ancillas clean (`windowedMulInPlace_correct`). The k-fold product
+`windowedMulInPlaceSeq` computes `y ← (Π aₖ)·y mod 2^bits` (`windowedMulInPlaceSeq_correct`), and with
+classical exponent windows `windowedExpInPlace` computes `y ← g^e·y mod 2^bits`
+(`windowedExpInPlace_correct`); the closing note describes the quantum-selected exponent windows that
+`WindowedExpCorrect` would need as the next step.
+
+The replayed algorithm is `modMultInPlace` of `ModularAdder/Gidney/Def.lean`. The generalized pass
+is instantiated by the concrete nonzero-accumulator input `mulInputAccOf`; `accYSwap` frames every
+other wire through the generic cascade engine of `WindowedCopySemantics`; and the cancellation
+`(y + (2^bits − ainv)·(a·y mod 2^bits)) ≡ 0` behind the second pass is `mod_inv_cancel_identity`.
+The exponent windows are classical constants `aₖ = g^((2^wE)^k · windowₖ(e))`; reading them from an
+exponent register is not attempted here.
+-/
 
 namespace FormalRV.Shor.WindowedCircuit
 

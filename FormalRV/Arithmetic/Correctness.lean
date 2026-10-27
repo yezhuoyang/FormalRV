@@ -1,37 +1,21 @@
-/-
-  FormalRV.BQAlgo.Correctness — REUSABLE correctness primitives for
-  Gate-IR-encoded arithmetic circuits.
-
-  ## Status (2026-05-12)
-
-  This module provides the bridge from `Gate` IR (in `Framework.Gate`)
-  to classical-basis-state semantics (in `Framework.PadAction`'s
-  `f_to_vec` infrastructure), so that any future arithmetic-circuit
-  review can state correctness theorems of the form:
-
-  > on classical input `f : Nat → Bool`, running the circuit produces
-  > the basis state corresponding to the expected output function.
-
-  Per CLAUDE.md hard rule "build a reusable framework, not one-off
-  proofs", lemmas in this file are stated generically over Gate IR
-  constructions. They are then applied to specific circuits
-  (`gidney_adder_bit_step`, `prefix_and_step`, ...) in their own files.
-
-  **Reusable primitives (this file):**
-  - `gate_ccx_acts_on_basis`: Gate.CCX's classical-state action
-  - `gate_cx_acts_on_basis`: Gate.CX's classical-state action
-  - `gate_x_acts_on_basis`: Gate.X's classical-state action
-  - `gate_seq_acts_on_basis`: sequential composition propagation
-
-  **Application sites (other files):**
-  - `BQAlgo/RippleCarryAdder.lean`: `gidney_adder_bit_step` correctness
-  - `BQAlgo/UnaryLookup.lean`: `prefix_and_step` correctness
-  - (future) Gidney measurement-AND with extended Gate IR
--/
 import FormalRV.Core.Gate
 import FormalRV.Core.PadAction
 import FormalRV.Arithmetic.GateToUCom
 import FormalRV.Verifier.ProofGate  -- for `#verify_clean` (Lean-only; no FormalRV deps, no cycle)
+
+/-!
+# Basis-state correctness primitives for Gate-IR circuits
+
+This module bridges the `Gate` IR to classical basis-state semantics in the `f_to_vec` infrastructure,
+so that an arithmetic circuit's correctness can be stated as: on classical input `f : Nat → Bool`, the
+circuit produces the basis state of the expected output. It proves the per-gate actions
+`gate_ccx_acts_on_basis`, `gate_cx_acts_on_basis` and `gate_x_acts_on_basis`, their involutions, and
+`gate_seq_acts_on_basis`, and defines the Boolean-function semantics `Gate.applyNat`. The adapter
+`uc_eval_toUCom_acts_on_basis` shows that for a well-typed `g` the matrix `uc_eval (Gate.toUCom dim g)`
+sends `f_to_vec dim f` to `f_to_vec dim (Gate.applyNat g f)`, and `Gate.applyNat_oob` shows that positions
+at or above `dim` are untouched. It also holds the generic lemmas `f_to_vec_congr` and
+`funbool_to_nat_agree`.
+-/
 
 namespace FormalRV.Arithmetic
 

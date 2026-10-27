@@ -1,22 +1,18 @@
-/-
-  FormalRV.Arithmetic.GateShift — relabel every qubit of a `Gate` by a constant base offset `+b`,
-  with the transport law for `Gate.applyNat`, count-invariance, and the disjointness frame.
-
-  A general reusable utility for placing a circuit at an arbitrary base in a wider register (the
-  qubit-index analogue of the `Adder`'s `q_start` parameter, but for ANY `Gate`).  Its purpose here
-  is the CFS multi-register fold: `shiftGate (j·width) residueGate` puts residue register `j` at its
-  own disjoint base, and the transport law lets `residueGate_verified` (proven at base 0) carry to
-  every base — "reuse-via-transport", no re-derivation of the windowed multiplier internals.
-
-  Key lemmas:
-    * `applyNat_shiftGate` — the shifted gate, at index `i ≥ b`, acts like `g` on the down-shifted
-      register `(·+b)`; at `i < b` it is the identity.
-    * `tcount_shiftGate`   — relabeling preserves the T/Toffoli count.
-    * `shiftGate_frame`    — the shifted gate fixes every qubit below `b` (left disjointness).
--/
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.GateToUCom
 import FormalRV.Core.UnitaryOps
+
+/-!
+# Constant-offset qubit relabelling of a `Gate`
+
+This module defines `shiftGate b`, which relabels every qubit index of a `Gate` by `+b`, so that any
+circuit proved at base 0 can be placed at an arbitrary base of a wider register. Its use here is the CFS
+multi-register fold, where `shiftGate (j·width) residueGate` puts residue register `j` at its own disjoint
+base. The transport law `applyNat_shiftGate` says the shifted gate acts at `i ≥ b` as `g` on the
+down-shifted register `(·+b)` and is the identity below `b` (`shiftGate_frame`, `applyNat_shiftGate_at`).
+It also proves `tcount_shiftGate`, `shiftGate_wellTyped`, the freshness lemma
+`is_fresh_toUCom_shiftGate_below` and the input-locality lemma `applyNat_congr_lt`.
+-/
 
 namespace FormalRV.Arithmetic
 

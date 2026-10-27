@@ -1,50 +1,38 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourcePhaseup —
-  **THE FIRST CONSUMER OF `QParamSpec/CostSelfRec.lean` — A SELF-RECURSIVE GADGET, PRICED.**
-
-  **THIS IS THE BLOCKER THAT GATED SEVENTEEN ROWS, AND IT IS OPEN NOW.**
-  `CostSelfRec` proved the recurrence `T d = (2^d − 1)·p + 2^d·l` months of work ago and recorded,
-  honestly, that **no corpus row could consume it**: unfolding a node gives a RIGHT-NESTED chain,
-  `elab_seq` spends one fuel per nesting level, and the two recursive children therefore land at
-  `f − 6` and `f − 8` — while `cost_selfrec_binary` asks for both at ONE index.
-
-  THE FIX WAS NOT A JOINT GROUNDNESS INDUCTION.  It is to make the FUEL an index of the family,
-  exactly as the depth already is: `cost_selfrec_binary_fueled` (`CostSelfRec` §2b) carries an
-  adequacy schedule `thr` through the induction, and the lane discharges the gap with `omega`.
-  The recorded second way out — "carry groundness alongside the cost" — was NOT needed.
-
-  AND THE MEASUREMENT THAT MADE IT EASY: **the two children are at the SAME SITE.**
-  `phaseup.prog:10,12` both read `phPhaseWalkSkeleton(d - 1, i + 1, (2 * i) + 2)` — identical
-  arguments, twice. So the only thing that separates them is fuel, which is exactly what §2b
-  indexes. A rule that had assumed different sites would have been harder than the problem.
-
-  ## THE ONE REAL TRAP, AND IT DECIDES THE FUEL DECOMPOSITION
-
-  `elabAt` is stuck at a SYMBOLIC fuel: `elabAt g env (call …)` does not reduce, and neither does
-  `elabAt g env Circ.skip`. So every position the proof has to look at must sit at `g + <numeral>`.
-  That fixes the decomposition:
-
-  * `h0` needs the `else` branch reachable, so `f = g + 3` (call, `ite`, then `elab_skip`);
-  * `hs` needs BOTH children peelable by `elab_call_idM`, so `f = g + 9` — which puts them at
-    `g + 3` and `g + 1`, both of the form `_ + 1`. At `f = g + 8` the second child lands at `g`,
-    where `elabAt` is stuck and the substituted argument `d + 1 − 1` can no longer be normalised to
-    `d`; the proof fails there and the failure looks like a wrong cost.
-
-  MEASURED BEFORE PROVING, at four depths: `d = 0,1,2,3` price `(0,0,0)`, `(14,2,3)`, `(42,6,9)`,
-  `(98,14,21)`; `phaseup.prog` declares `2·(2^d − 1)` / `14·(2^d − 1)` / `3·(2^d − 1)`, i.e.
-  `(0,0,0)`, `(2,14,3)`, `(6,42,9)`, `(14,98,21)`. **AGREES at every one.**  The fuel floor was
-  measured too: depth 2 first prices at fuel 17 and returns `none` below it — which is why the
-  adequacy bound is load-bearing and not bookkeeping.
-
-  `specCostOK` CONSTRAINS FIVE KEYS. `ops` dispatches to `True`.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Cost.CostSelfRec
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceGrayWalk
+
+/-!
+# Resource rows for `phaseup.prog`: the self-recursive phase walk
+
+This module prices the four resource rows of `Phaseup/phaseup.prog` over its `prog_env phG` (37 gadgets).
+`phPhaseWalkSkeleton_cost` is the first row priced through `CostSelfRec`: the walk calls itself twice
+with identical arguments, so the two children differ only in fuel, and `cost_selfrec_binary_skip_fueled`
+closes it with the fuel schedule `walkThr` and the node obligations `walk_h0` and `walk_hs`, giving
+`toffoli 2·(2^d − 1)`, `t 14·(2^d − 1)` and `clifford 3·(2^d − 1)`. `phPhaseupFullSkeleton_cost` is one
+call to the walk, `phOneHotRead_cost` instantiates `CorpusArithResourceGrayWalk.ulGrayWalk_cost` through
+the lookup hypothesis `gwHas` (with `oh_args_norm` normalising the substituted `2^w1`), and
+`phPhaseupSkeleton_cost` composes two reads and a walk by `cost_seq`. The lookup predicates `pwHas`,
+`ohHas`, `psHas` and `pfHas` let a file that `use`s this one reuse the lemmas at its own env, and each
+row has a `_specCostOK` and a `_refutes_a_wrong_clifford` control.
+
+## Fuel
+
+`CostSelfRec` gives the recurrence `T d = (2^d − 1)·p + 2^d·l`. Unfolding a node gives a right-nested
+chain and `elab_seq` spends one fuel per level, so the two recursive children land at `f − 6` and
+`f − 8`; the fuel is therefore an index of the family (`cost_selfrec_binary_skip_fueled`, with the
+adequacy schedule `walkThr d = 8·d + 3`), and the gap is discharged by `omega`. `elabAt` does not
+reduce at a symbolic fuel, so every position the proof inspects sits at `g + <numeral>`: `walk_h0`
+needs `f = g + 3` to reach the `else` branch, and `walk_hs` needs `f = g + 9`, which puts the children
+at `g + 3` and `g + 1`; at `g + 8` the second child lands at `g`, where `d + 1 − 1` no longer
+normalises to `d` and the failure looks like a wrong cost. The adequacy bound is needed: depth 2 first
+prices at fuel 17 and `Circ.cost?` returns `none` below it.
+
+`specCostOK` constrains five keys (toffoli, t, clifford, rot, meas); `ops` is not checked. The `.prog`
+is not a Lake dependency, so after editing `phaseup.prog` this file's text must change. The file uses
+no `sorry`, `axiom` or `native_decide`.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec

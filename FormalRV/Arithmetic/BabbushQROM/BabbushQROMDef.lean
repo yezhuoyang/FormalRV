@@ -1,58 +1,34 @@
-/-
-  FormalRV.Arithmetic.BabbushQROM.BabbushQROMDef
-  ──────────────────────────────────────────────
-  Babbush's QROM read gadget (babbush2018 §3A; Gidney, "unary iteration",
-  arXiv:1812.00954), encoded as concrete `Gate` data over the Framework IR.
-  **Definitions only — no proofs.**
-
-  GENERIC in the table `T` and the widths `nAddr`, `nWord`.  No GE2021 / EH
-  specifics: `T : Nat → Nat` is an arbitrary classical table, `nAddr` the
-  address width, `nWord` the word width.
-
-  ## The shared selection tree (why the Toffoli count is `2^nAddr − 1`)
-
-  Babbush's read is a SINGLE unary-iteration selection tree whose `2^nAddr − 1`
-  internal AND (Toffoli / `CCX`) nodes are SHARED across all addresses.  This is
-  the source of the `2^nAddr` Toffoli count in the paper — as opposed to a
-  per-entry cascade (`nAddr · 2^nAddr`).
-
-  The tree has depth `nAddr`.  Each internal node owns one "select" ancilla,
-  set to `1` exactly when the address prefix on the root→node path matches.
-  At the root the selection is a caller-provided control wire `root`
-  (held `true` for a plain read).  Splitting a parent selection `p` (matched
-  prefix `v`, at address bit `i`) into its two children:
-
-      c1 := p ∧  addr[i]      -- one CCX  (the ONLY Toffoli per node)
-      c0 := p ∧ ¬addr[i]      -- = p XOR c1, two CX (Toffoli-free)
-
-  so each internal node costs exactly **one** Toffoli.  A complete binary tree
-  over `2^nAddr` leaves has `2^nAddr − 1` internal nodes ⇒ `2^nAddr − 1`
-  Toffoli, INDEPENDENT of `T` and `nWord` (leaf word-copies are `CX` = 0
-  Toffoli).
-
-  ## Wire layout (all wires are caller-supplied `Nat`s — fully generic)
-
-    • `addr i`  (`i < nAddr`)  : address bit `i` (LSB-first: bit `i` of the
-                                 address value)                       [read; preserved]
-    • `word j`  (`j < nWord`)  : output register bit `j`              [target: XOR T[address]]
-    • `anc s`   (`s < ancCount nAddr = 2^(nAddr+1) − 2`) : the tree select
-                                 ancillas (one per non-root node), addressed by a
-                                 contiguous preorder index `s`         [scratch; LEFT SET on the selected root→leaf path — see correctness note]
-    • `root`                   : root selection control (held `true`) [preserved]
-
-  The gadget leaves the tree ancillas SET along the unique root→leaf path picked
-  by the address (a "one-hot on the internal path").  Uncompute is the reverse
-  gate (`babbushQROMRead_uncompute`, `2^nAddr − 1` more Toffoli) or a
-  measurement-based release; see `BabbushQROMResource.lean`.
-
-  Where to look next:
-    • Toffoli count + well-typedness : `BabbushQROMResource.lean`
-    • Semantic correctness (funbool)  : `BabbushQROMCorrect.lean`
-
-  Refs: Babbush et al. arXiv:1805.03662; Gidney arXiv:1812.00954.  Mirrors the
-  Cuccaro / MeasuredAdder folder+shim convention in this repo.
--/
 import FormalRV.Core.Gate
+
+/-!
+# Babbush QROM read gadget as `Gate` data
+
+This module defines Babbush's QROM read (Babbush et al. arXiv:1805.03662, Gidney arXiv:1812.00954) as
+concrete `Gate` data, generic in the table `T : Nat → Nat`, the address width `nAddr` and the word width
+`nWord`; it contains definitions only. The read `babbushQROMRead` is one shared unary-iteration selection
+tree `qromTree` of depth `nAddr`: each internal node splits its select wire with one `CCX` and two `CX`,
+so the tree has `nodeCount nAddr = 2^nAddr - 1` Toffoli nodes, and each leaf XORs `T v` into the word
+register with the Toffoli-free `leafCopy`. The select ancillas are numbered by a contiguous preorder
+index, with `ancCount d = 2^(d+1) - 2` wires per depth-`d` subtree, and are left set along the selected
+root-to-leaf path. The Toffoli count and well-typedness are in `BabbushQROMResource.lean`, the semantic
+correctness in `BabbushQROMCorrect.lean`.
+
+The gadget is Babbush et al. §3A. Because the `2^nAddr - 1` internal AND nodes are shared across all
+addresses, the Toffoli count is independent of `T` and `nWord`, against `nAddr · 2^nAddr` for a
+per-entry cascade. A node with select wire `p`, splitting on address bit `i`, sets
+`c1 := p ∧ addr[i]` (one `CCX`, the node's only Toffoli) and `c0 := p XOR c1 = p ∧ ¬addr[i]` (two `CX`).
+
+## Wire layout
+
+All wires are supplied by the caller (`addr`, `word`, `anc` as maps `Nat → Nat`):
+* `addr i` (`i < nAddr`): address bit `i`, LSB-first; read and preserved;
+* `word j` (`j < nWord`): output register bit `j`; receives `T[address]` by XOR;
+* `anc s` (`s < ancCount nAddr`): the select ancillas, one per non-root node, in preorder;
+* `root`: the root selection control, held `true` for a plain read; preserved.
+
+The ancillas are left set along the root-to-leaf path picked by the address; releasing them costs
+either the reverse gate (another `2^nAddr - 1` Toffoli) or a measurement-based uncompute.
+-/
 
 namespace FormalRV.Arithmetic.BabbushQROM
 

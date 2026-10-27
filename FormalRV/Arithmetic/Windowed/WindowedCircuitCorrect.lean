@@ -1,38 +1,28 @@
-/-
-  FormalRV.Shor.WindowedCircuit.WindowedCircuitCorrect — the adder-generic
-  windowed-multiplier VALUE theorem.
-
-  HEADLINE (`windowedMulCircuitOf_correct`): for ANY adder `A` satisfying the
-  layout-parametric `Adder` interface, the full windowed multiplier
-  `windowedMulCircuitOf A w bits a numWin`, run on the input state
-  `mulInputOf A w bits numWin y` (ctrl set, integer `y` encoded in the
-  y-register, everything else clean), leaves
-
-      (a · y) mod 2^bits
-
-  in the accumulator (`decodeAccOf A · (1+2w) bits`), provided `0 < w`,
-  `y < 2^(w·numWin)` and the adder's ancilla block starts clean.
-
-  Proof: invariant induction over the window-steps.  After `j` steps the state
-  `g` satisfies the four-part invariant `StepInv`:
-    (F)  frame: `g` agrees with the input off the adder block;
-    (D)  the addend register is clean (all `false`);
-    (C)  the adder's ancilla block is clean (`A.ancClean`);
-    (V)  the augend register decodes to `(Σ_{k<j} a·(2^w)^k·windowₖ(y)) mod 2^bits`.
-  Each window-step is tracked through its five sub-gates
-  (copy · read · add · unread · uncopy) using the proven selection/frame lemmas
-  of `WindowedLookupSelect` / `WindowedCopySemantics` and the `Adder` contract.
-  The final bridge to `a·y` is `WindowedArith.windowed_mul`.
-
-  Corollaries: the Cuccaro and Gidney instances with the `ancClean`
-  precondition discharged concretely.
-
-  Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
--/
 import FormalRV.Arithmetic.Windowed.WindowedLookupSelect
 import FormalRV.Arithmetic.Windowed.WindowedCopySemantics
 import FormalRV.Arithmetic.Adder.Cuccaro
 import FormalRV.Arithmetic.Adder.Gidney
+
+/-!
+# Adder-generic value correctness of the windowed multiplier
+
+This module proves `windowedMulCircuitOf_correct`: for any adder `A` meeting the layout-parametric `Adder`
+interface, the windowed multiplier `windowedMulCircuitOf A w bits a numWin`, run on the input state
+`mulInputOf A w bits numWin y` (ctrl set, `y` encoded in the y-register, everything else clean), leaves
+`(a · y) mod 2^bits` in the accumulator, provided `0 < w`, `y < 2^(w·numWin)` and the adder's ancilla
+block starts clean. The proof is an induction over the window steps with the four-part invariant `StepInv`
+(frame, clean addend, clean ancillas, accumulator value), which each copy, read, add, unread and uncopy
+step preserves (`stepInv_stepT`, `stepInv_foldT`) by the selection and frame lemmas of
+`WindowedLookupSelect` and `WindowedCopySemantics`; `WindowedArith.windowed_mul` closes it. The
+corollaries `windowedMulCircuit_correct_cuccaro` and `windowedMulCircuit_correct_gidney` discharge the
+clean-ancilla precondition for the Cuccaro and Gidney adders.
+
+After `j` window steps the state `g` satisfies `StepInv`: (F) `g` agrees with the input off the adder
+block; (D) the addend register is all `false`; (C) the adder's ancilla block is clean (`A.ancClean`);
+(V) the augend register decodes to `(Σ_{k<j} a·(2^w)^k·windowₖ(y)) mod 2^bits`. The accumulator is
+read by `decodeAccOf A` with the adder block starting at `1 + 2*w`. The file uses no `sorry`, `native_decide` or axioms beyond
+the standard ones.
+-/
 
 namespace FormalRV.Shor.WindowedCircuit
 

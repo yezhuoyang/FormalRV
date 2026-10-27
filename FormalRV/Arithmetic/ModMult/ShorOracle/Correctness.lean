@@ -1,11 +1,15 @@
-/-
-  FormalRV.Arithmetic.ModMult.ShorOracle.Correctness
-  Semantic correctness of the Shor-layout modmult: WellTyped, the encodeDataZeroAnc
-  action (x -> a*x mod N), and the `MultiplyCircuitProperty` discharge that lets it
-  serve as Shor's ModMulImpl oracle. HEADLINE: modMultInPlaceShor_MultiplyCircuitProperty.
--/
 import FormalRV.Arithmetic.ModMult.ShorOracle.Def
 import FormalRV.Arithmetic.MCPBridge
+
+/-!
+# Semantic correctness of the Shor-layout modular multiplier
+
+This module proves that `modMultInPlaceShor` is well typed at the Shor dimension
+(`modMultInPlaceShor_wellTyped`), that it maps `encodeDataZeroAnc` of `x` to `encodeDataZeroAnc` of
+`(a * x) % N` (`modMultInPlaceShor_correct`), and that it therefore satisfies
+`MultiplyCircuitProperty` (`modMultInPlaceShor_MultiplyCircuitProperty`), which lets it serve as
+Shor's `ModMulImpl` oracle.
+-/
 
 namespace FormalRV.Arithmetic
 

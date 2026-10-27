@@ -1,20 +1,16 @@
-/-
-  FormalRV.Arithmetic.Cuccaro.CuccaroAdderResource
-  ────────────────────────────────────────────────
-  THE resource theorem for the Cuccaro n-bit adder, and the theorem that
-  ties the resource to the SAME circuit the correctness theorem verifies.
-
-  Imports the definition from `CuccaroAdderDef.lean` and the correctness
-  bundle from `CuccaroAdderCorrectness.lean`.
-
-  Headlines:
-    • `cuccaro_adder_tcount`   — T-count = 14·n.
-    • `cuccaro_adder_verified` — resource-after-correctness: the one circuit
-      is simultaneously correct, WellTyped on 2n+1 qubits, and 14n T-gates.
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
 import FormalRV.Arithmetic.Cuccaro.CuccaroFull
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
+
+/-!
+# T-count of the Cuccaro n-bit adder, stated after correctness
+
+This module proves the resource theorem for `cuccaro_n_bit_adder_full` and ties it to the circuit
+that `CuccaroAdderCorrectness` verifies. `cuccaro_adder_tcount` shows the adder uses exactly
+`14 * bits` T gates (one MAJ and one UMA gadget per bit, 7 T each), and `cuccaro_adder_verified`
+shows that the same circuit is well-typed on `2*bits + 1` qubits, satisfies the correctness bundle
+`cuccaro_adder_correct_full`, and has that T-count.
+-/
 
 namespace FormalRV.Arithmetic
 

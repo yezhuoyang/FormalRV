@@ -1,39 +1,3 @@
-/-
-  FormalRV.QParamSpec.CorpusArithGidney — **`FormalRV/Arithmetic/Adder/gidney.prog`,
-  BOUND TO LEAN.**
-
-  The Gidney ripple-carry family sits on the STRIDE-3 layout (`read_idx`/`target_idx`/`carry_idx`,
-  `RippleCarryAdderDef.lean:40,43,46`), not Cuccaro's stride-2.  `CorpusArithCuccaro` is the
-  companion file; between them they are the whole `Adder/` directory.
-
-  SAME ONE PROOF PATH, NO SECOND RAIL.  Every row here is `BasisRail` §12c
-  `specTriple_of_gate_transplant` over §10 `toBaseCom_unrollAsc`, and quotes
-  `FormalRV/Arithmetic/`'s theorems rather than re-deriving them:
-
-      gidFinalCxCascade   `gidney_final_cx_cascade_applyNat`     (PropagationReverse/ApplyNatBridge.lean:91)
-                          `_target_action` / `_preserves_read`   (DecideWitnesses/FinalCXLayer.lean:75,45)
-                          `_wellTyped`                           (UncomputeCascade/WellTypedBackbone.lean:128)
-
-  **A FINDING, RECORDED BECAUSE IT SHAPES EVERY REMAINING GIDNEY ROW.**  `gidney_final_cx_cascade`
-  has the UNIFORM recursion `| 0 => I | n+1 => seq (cascade n) (cell n)`, which is exactly the fold
-  §10's `toBaseCom_unrollAsc` produces — so the shape bridge below is an induction whose step is
-  `rfl`.  The three CASCADES of `RippleCarryAdderDef.lean` do **not**: `forward_with_propagation` is
-  `| 0 => I | 1 => first | n+2 => seq (prop (n+1)) (interior (n+1))`, and that special case at `1`
-  costs exactly one `Gate.I` against the uniform fold.  `gateCom dim Gate.I = Com.cskip` and
-  `Com.useq Com.cskip x` is NOT `x` as a term, so those cascades need an `applyNat`-level bridge
-  (where the `I` vanishes) and cannot be pinned by a `gateCom` equality alone.  That is why this
-  file closes the cascade with the uniform recursion FIRST and leaves the other three to the row
-  that needs them.
-
-  REBUILD MARKER TOUCHED 2026-08-23b — `gidney.prog`'s `gidLast`/`gidLastRev` GAINED A GUARD
-  and two cascades were re-shaped to the `ascGate` form.  See `Arithmetic/PROGS.md`.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean, and `touch` does not either
-  (lake hashes content).  After editing `gidney.prog`, change THIS file or the constants below
-  silently keep the OLD parse.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithCuccaro
 import FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.FinalCXLayer
 import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.ApplyNatBridge
@@ -42,6 +6,45 @@ import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedBackbone
 -- `gidney_adder_correct_full`'s target conjunct is a VALUE (`gidney_target_val … = (a+b)%2^n`);
 --   a row reads CELLS, so the value theorem alone is not enough.
 import FormalRV.Arithmetic.Adder.Gidney
+
+/-!
+# Gidney ripple-carry adder gadgets of `gidney.prog` bound to Lean
+
+This module binds `FormalRV/Arithmetic/RippleCarryAdder/gidney.prog`, 15 gadgets on the stride-3
+`read_idx`/`target_idx`/`carry_idx` layout (pinned by `gidGadgets_count`), through `gidGadgets`,
+`gidDefs` and `qparmspec_def` constants such as `gidFinalCxReq` and `gidAdderReq`. The rows
+`gidFinalCxCascade` and `gidAdder` are proved through `BasisRail`'s `specTriple_of_gate_transplant`,
+quoting `gidney_final_cx_cascade_applyNat` and `gidney_adder_correct_full` rather than re-deriving
+them, and `gidFinalCx_meets_its_spec` and `gidAdder_meets_its_spec` apply them to the parsed circuit.
+It bridges the `.prog` define `gCarry` to the legacy `Adder.carry` (`gCarry_value_gen`,
+`carryAtN_eq_adder_carry`) and lowers the forward and patched reverse cascades to `ascGate`/`downGate`
+terms (`gidForwardFull_lower_G`, `gidForwardFullRevPatched_lower_G`); the legacy cascades with a
+special case at width 1 differ from that uniform fold by one `Gate.I`, so they are bridged at the
+`applyNat` level. It also discharges the resource column of `gidFinalCxCascade` and of seven leaf
+gadgets (`gidFinalCx_specCostOK`, `gfirst_specCostOK`, ...), with `gidLastRevPatched` stated at
+`i = m+1` because its `if i ≠ 0` guard drops a CX at `i = 0`.
+
+The companion `CorpusArithCuccaro` binds the stride-2 Cuccaro family. Both use the single proof
+path `specTriple_of_gate_transplant` over `toBaseCom_unrollAsc`; there is no second rail.
+
+## Cascade shapes
+
+`gidney_final_cx_cascade` has the uniform recursion `| 0 => I | n+1 => seq (cascade n) (cell n)`,
+which is exactly the fold `toBaseCom_unrollAsc` produces, so its shape bridge is an induction whose
+step is `rfl`. The cascades of `RippleCarryAdderDef.lean` are not uniform:
+`gidney_adder_forward_with_propagation` is `| 0 => I | 1 => first | n+2 => seq (prop _) (interior _)`,
+and the special case at `1` costs one `Gate.I` against the fold. Since
+`gateCom dim Gate.I = Com.cskip` and `Com.useq Com.cskip x` is not `x` as a term, those cascades
+cannot be pinned by a `gateCom` equality and are bridged at the `applyNat` level, where the `I`
+vanishes.
+
+## Rebuilding
+
+`gidney.prog` is not a Lean dependency: editing it does not invalidate this module's olean, and
+`touch` does not help because lake hashes content. After editing the `.prog`, change this file, or
+the constants keep the old parse.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithGidney

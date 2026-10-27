@@ -1,11 +1,17 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.LastBitAndSkeletonRev
-  Faithful LAST bit-step + skeleton-reverse reversibility (part 4/5): last-bit
-  correctness/cost/reversibility, the faithful-interior cascade correctness, and
-  the simplified-bit-step reverse + proper-uncompute matrix involutions.
-  Builds on `FirstBit`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.FirstBit
+
+/-!
+# Faithful last bit step of the Gidney adder and skeleton reversibility
+
+This module proves the facts about the faithful last bit step `gidney_adder_bit_step_faithful_last i`: its
+counts of 7 T and 2 gates, its basis-state action `gidney_adder_bit_step_faithful_last_correct`, and
+`gidney_adder_bit_step_faithful_last_fwd_rev_id`, which undoes it with its reverse. It proves the cascade
+correctness `gidney_adder_forward_faithful_interior_correct` for the faithful interior cascade. For the
+simplified skeleton step it gives the basis-state action `gidney_adder_bit_step_succ_simplified`, the
+matrix involution `gidney_adder_bit_step_fwd_rev_eq_one`, and `gidney_adder_forward_uncompute_proper_eq_one`,
+which shows the forward cascade composed with its gate-reversed uncompute is the identity. It builds on
+`FirstBit`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

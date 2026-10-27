@@ -1,9 +1,3 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.SkeletonCost
-  Cost lemmas (part 1/5): T and gate counts of the cost-only skeleton cascades, the
-  PaperClaims Toffoli-count bridge, and the no-measurement-vs-measurement
-  factor-of-2 gap. Supporting lemmas; the faithful backbone is `FaithfulBackbone`.
--/
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Correctness
@@ -12,6 +6,19 @@ import FormalRV.PPM.Magic.GidneyAND
 import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderPostStates
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderCostSkeleton
+
+/-!
+# T and gate counts of the Gidney adder skeleton cascades
+
+This module counts the gates of the cost-only skeleton cascades: each bit step costs 7 T
+(`tcount_gidney_adder_bit_step`), the forward and uncompute passes cost `7 * n`
+(`tcount_gidney_adder_forward`, `tcount_gidney_adder_uncompute`), the final CX cascade costs none, and the
+full adder costs `14 * n` (`tcount_gidney_adder_full`). It bridges the forward count to the PaperClaims
+Toffoli count (`gidney_adder_forward_tcount_matches_PaperClaims`) and states the factor-of-2 gap between the
+gate-explicit reverse and measurement-based uncomputation (`gidney_no_measurement_vs_measurement_gap`,
+`gidney_full_vs_measurement_uncompute_factor`), the latter costing `7 * n`. The faithful forward backbone is
+`FaithfulBackbone`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

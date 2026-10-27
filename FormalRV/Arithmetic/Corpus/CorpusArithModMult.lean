@@ -1,23 +1,20 @@
-/-
-  FormalRV.QParamSpec.CorpusArithModMult —
-  **`FormalRV/Arithmetic/ModMult/modmult.prog`, BOUND TO LEAN.**
-
-  THIS FILE SITS ON THE **CUCCARO** LAYOUT, NOT THE GIDNEY ONE.  `modmult.prog` opens with
-  `use ../Cuccaro/cuccaro.prog` and its steps call `ccCtrlModAddConst`, so the register is
-  **stride-2** (base = carry-in, `base+2i+1` = target, `base+2i+2` = read) — NOT the stride-3
-  layout of `CorpusArithModularAdder`.  Reading a band here against that file's `3*k` convention
-  would silently be about different wires.
-
-  `BasisRail` §S WAS WRITTEN FOR THIS FILE.  Its own banner names `swapAccMult` as one of the
-  three rows that are "the same loop of three-CNOT swaps over DIFFERENT wire maps".  So the swap
-  cell and the swap fold are already on the rail and must not be re-derived here.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
-  `modmult.prog`, change THIS file or the constants below keep the OLD parse.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithCuccaro
+
+/-!
+# Modular multiplier gadgets of `modmult.prog` bound to Lean
+
+This module binds `FormalRV/Arithmetic/ModMult/modmult.prog` to Lean through `mmGadgets` and
+`mmDefs`: its 5 gadgets plus the 23 read through `use ../Cuccaro/cuccaro.prog` (pinned by
+`mmGadgets_count`), so its registers follow the stride-2 Cuccaro layout, not the stride-3 Gidney one.
+It lowers each parse to a `Gate` term: the three-CNOT swap `mmSwapG` acts as `BasisRail`'s `swapAct`
+(`mmSwapG_applyNat`), the swap loop `mmSwapAccMult` as `swapFold` (`mmSwapAccMultG_applyNat`), and
+`mmStep_lower`, `mmConstGate_lower` and `mmInPlace_lower` lower the multiply-accumulate chain, the
+last through the fuel lifts `mmConstGate_lower_ge` and `mmSwapAccMult_lower_ge`. The lowered gates
+are not term-equal to the legacy `Arithmetic/` definitions: `mmInPlaceG_ne_legacy` and its companions
+refute the equality at a non-degenerate witness and trace it to one re-association in
+`ccCompareConstG`, so `modmult_inplace_candidate_state_eq` cannot be quoted through a `gateCom`
+equality and the spec half needs an `applyNat`-level bridge.
+-/
 
 namespace FormalRV.QParamSpec.CorpusArithModMult
 

@@ -1,10 +1,19 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.InteriorBit
-  Faithful INTERIOR bit-step (part 2/5): its basis-state correctness, T and gate
-  counts, matrix-level reversibility, and the per-bit BitDisjointness derivation.
-  Builds on `SkeletonCost`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.SkeletonCost
+
+/-!
+# Faithful interior bit step of the Gidney adder
+
+This module proves the facts about the faithful interior bit step `gidney_adder_bit_step_faithful_interior i`
+(a CCX, a carry-chain CX and two propagation CXs). `gidney_adder_bit_step_faithful_interior_correct` shows
+that it maps the basis state of `f` to that of `gidney_bit_step_faithful_post_state i f`, and
+`gidney_adder_bit_step_faithful_interior_fwd_rev_eq_one` proves that forward followed by reverse is the
+identity matrix. It counts 7 T and 4 gates per step and `7 * n` T for the interior cascade
+(`tcount_gidney_adder_forward_faithful_interior`), the same T-count as the simplified cascade
+(`faithful_and_simplified_tcount_agree`). It also proves
+`gidney_adder_bit_step_0_correct` for the simplified step 0 and derives `BitDisjointness` from a single
+dimension bound (`bit_disjointness_of_dim_bound`, `bit_disjointness_for_cascade`). It builds on
+`SkeletonCost`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

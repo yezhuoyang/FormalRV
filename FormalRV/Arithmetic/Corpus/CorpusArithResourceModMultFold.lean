@@ -1,49 +1,45 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceModMultFold —
-  **THE LAST TWO `gidney_modadd.prog` ROWS — A FOLD WHOSE CELL IS A GADGET CALL.**
-
-  `maModMultConst` and `maModMultInPlace` were the two rows left open after the other seven closed.
-  Their `clifford` / `ops` are
-
-      Σ k < multBits . ctrlCliff(bits + 1, N, (a · 2^k) % N)
-
-  — a Σ over a `define` whose ARGUMENT MOVES WITH `k`, so no closed form exists (measured: at
-  `bits=2, N=3, a=2, multBits=2` the two trips cost 107 and 109 cliffords; no `multBits · c` can be
-  216).  The recorded refusal said the cost side *"needs `cost_unrollAsc_sum` at a cell that is
-  itself a call — one step, not a rail hole."*
-
-  **IT WAS A RAIL HOLE, AND IT IS NOW CLOSED.**  `Grover.cost_call_forRange_sum` elaborates its
-  cell under `("k", …) :: eenv` and prices it under `lenv`; `maCtrlModAddConst_cost` — like every
-  `<g>_cost` lemma in this tree — is stated with ONE environment in both positions, so it could not
-  instantiate `hcell` at all.  `QParamSpec/CostEnvCongr.lean` proved the semantics
-  (`costN?` ignores its `VarEnv` on a GROUND circuit) and `QParamSpec/CostCallLoop.lean` makes it
-  usable.  The groundness side condition is NOT a new induction: `Elab.lean` §7b′'s `groundAfter`
-  certificate closes it by **`rfl` through the call, at symbolic `bits`/`N`/`a`/`multBits`**.
-
-  ## What is proved here
-
-  | row | key | value |
-  |---|---|---|
-  | `maMultTargetSwap` | clifford | `3·multBits` |
-  | `maModMultConst`   | toffoli/t | `multBits·(10(bits+1)+2)` / `multBits·(70(bits+1)+14)` |
-  | `maModMultConst`   | clifford | `Σ k < multBits . ctrlCliff(bits+1, N, (a·2^k) % N)` |
-  | `maModMultInPlace` | toffoli/t | `2·multBits·(…)` — the swap stage is Clifford-only |
-  | `maModMultInPlace` | clifford | `Σ(a) + 3·multBits + Σ((N−ainv) % N)` |
-
-  **ONE Σ BRIDGE SERVES ALL THREE SUMS.**  `ctrlCliff_fold_eval` takes the multiplier as an
-  ARBITRARY `SExpr` with its ℕ value as a hypothesis, so `maModMultInPlace`'s second fold — whose
-  multiplier is `(N − ainv) % N`, not a variable — is the same lemma at a different argument.  That
-  is what the `.prog`'s own margin demands: *"the two halves use different constants, so one shared
-  popcount term cannot serve both"* — two Σs, one rule.
-
-  `maMultTargetSwap` was NOT open in the census, and that is a census OVER-COUNT: the file
-  `CorpusArithModularAdder.lean` binds the gadget and states a `Gate`-level term pin, but no
-  `specCostOK` for it existed anywhere in the tree.  Its column is discharged here.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceModAddChain
 import FormalRV.QParamSpec.Cost.CostCallLoop
+
+/-!
+# Resource rows for the modular-multiplication folds of `gidney_modadd.prog`
+
+This module closes the rows `maModMultConst` and `maModMultInPlace` of
+`ModularAdder/gidney_modadd.prog`, whose `clifford`/`ops` lines are
+`Σ k < multBits . ctrlCliff(bits + 1, N, (a · 2^k) % N)`, a fold over a define whose argument moves
+with `k`, and it also discharges the `maMultTargetSwap` column (`mmts_specCostOK`). The cost side
+(`mmc_cost`, `mmip_cost`) applies `CostCallLoop.cost_call_forRange_sum_env` to
+`CorpusArithResourceModAddChain.maCtrlModAddConst_cost`, with the cell's `groundAfter` certificate
+closed by `rfl` through the call at symbolic parameters. The spec side uses one bridge,
+`ctrlCliff_fold_eval`, for all three sums, with the callee's clifford count named `ctrlCliffN` and
+`finset_sum_eq_list_sum` joining the `Finset.range` and `List.range` sums. Each row has a
+`_refutes_a_wrong_clifford` control, and `mmc_refutes_the_old_two_four_six` and
+`mmc_the_two_trips_differ` show the old closed form `multBits * (40*(bits+1) + 3)` is wrong.
+
+## What is proved
+
+| row | key | value |
+|---|---|---|
+| `maMultTargetSwap` | clifford | `3·multBits` |
+| `maModMultConst` | toffoli / t | `multBits·(10(bits+1)+2)` / `multBits·(70(bits+1)+14)` |
+| `maModMultConst` | clifford | `Σ k < multBits . ctrlCliff(bits+1, N, (a·2^k) % N)` |
+| `maModMultInPlace` | toffoli / t | twice the `maModMultConst` values; the swap stage is Clifford-only |
+| `maModMultInPlace` | clifford | `Σ(a) + 3·multBits + Σ((N−ainv) % N)` |
+
+No closed form exists for the clifford Σ because the callee's argument moves with `k`: at
+`bits=2, N=3, a=2, multBits=2` the two trips cost 107 and 109 (`mmc_the_two_trips_differ`).
+`ctrlCliff_fold_eval` takes the multiplier as an arbitrary `SExpr` with its ℕ value as a
+hypothesis, so `maModMultInPlace`'s second fold, whose multiplier is `(N − ainv) % N`, is the same
+lemma at a different argument.
+
+## Why `CostCallLoop`
+
+`cost_call_forRange_sum` elaborates its cell under `("k", …) :: eenv` and prices it under `lenv`,
+while `maCtrlModAddConst_cost`, like every `<g>_cost` lemma, uses one environment in both
+positions. `CostEnvCongr` proves that `costN?` ignores its `VarEnv` on a ground circuit, and
+`CostCallLoop` packages that as the `_env` loop rules used here.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceModMultFold

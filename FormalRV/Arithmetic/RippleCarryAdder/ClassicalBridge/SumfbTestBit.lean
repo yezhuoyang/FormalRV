@@ -1,10 +1,14 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.SumfbTestBit
-  Part 2/4: the classical-arithmetic bridge `Adder.sumfb b f g i = (a+b).testBit i`
-  (testBit_add_zero, carry_shift_one, the carry-in-parametric gen lemma, and the
-  headline `Adder.sumfb_eq_testBit_add`). Builds on `UnfoldAndCarry`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.UnfoldAndCarry
+
+/-!
+# Classical bridge from `Adder.sumfb` to `Nat.testBit` of a sum
+
+This module proves that the bit-level ripple sum of the bit streams of two naturals is the bit stream of
+their sum: `Adder.sumfb_eq_testBit_add` states `Adder.sumfb false` applied to the bits of `a` and `b` at
+position `i` equals `(a + b).testBit i`, the analog of SQIR's `sumfb_correct_carry0`. It is derived from the
+carry-in-parametric `Adder.sumfb_eq_testBit_add_gen`, proved by induction on `i` with the carry-shift lemma
+`Adder.carry_shift_one`; `Adder.testBit_add_zero` is the bit-0 case. It builds on `UnfoldAndCarry`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

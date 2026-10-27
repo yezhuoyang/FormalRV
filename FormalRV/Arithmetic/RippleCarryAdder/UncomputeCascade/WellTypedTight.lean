@@ -1,40 +1,23 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedTight —
-  **THE PATCHED ADDER IS `WellTyped (3 * bits)`, NOT JUST `WellTyped (3 * bits + 2)`.**
-
-  `WellTypedBackbone` proves every step and cascade at `adder_n_qubits bits = 3 * bits + 2`.  That
-  is TWO WIRES WIDER THAN THE GATE, and the slack is not free: it is exactly what blocks
-  `Gidney2025.prog`'s `gLoop2Step`, which calls
-
-      conditionalAddPNC(n, 3*n+1, …)
-
-  — a width-`n` adder with its flag at `3*n+1`.  `applyNat_commute_update_above_dim` needs
-  `dim ≤ 3*n+1` to slip that flag past the adder, and `3*n+2` is one too many.  Every downstream
-  lemma inherits the bound, so the whole `gLoop2Step` spine stops here.
-
-  **THE TIGHT BOUND WAS MEASURED, NOT GUESSED.**  A `span` function over the `Gate` tree gives,
-  by `#eval`:
-
-      full patched adder w        3*w        (w = 2,3,4 → 6, 9, 12)
-      bit_step_faithful_first     5
-      …_interior i                3*i + 5
-      …_last i                    3*i + 3
-      …_first_reverse_patched     5
-      …_interior_reverse_patched  3*i + 5
-      …_last_reverse_patched      3*i + 3
-      final_cx_cascade k          3*k - 1   (0 at k = 0)
-      forward_with_propagation k  3*k + 2   (0 at k = 0)
-
-  so `3 * bits` is not merely sufficient, it is SHARP: the span of the width-`w` adder IS `3*w`.
-
-  **NOTHING HERE IS NEW MATHEMATICS.**  Each leaf is `WellTypedBackbone`'s own proof verbatim —
-  `unfold`, `simp only [Gate.WellTyped]`, `unfold` the three index functions, `refine ⟨…⟩`,
-  `all_goals omega` — with the bound taken as a HYPOTHESIS instead of fixed at `adder_n_qubits`.
-  That is the whole content: the shipped statements were conservative, not the proofs.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedBackbone
+
+/-!
+# Tight well-typedness bound `3 * bits` for the patched Gidney adder
+
+This module proves that the patched adder `gidney_adder_full_faithful_no_measurement_patched w` is
+`Gate.WellTyped D` whenever `2 ≤ w` and `3 * w ≤ D` (`patched_wt_at`), two wires tighter than the
+`adder_n_qubits w = 3 * w + 2` of `WellTypedBackbone`. The proofs repeat that module's, with the bound taken
+as a hypothesis: per-step bounds (`first_wt_at`, `interior_wt_at`, `last_wt_at` and their reverse forms),
+cascade bounds (`propagation_wt_at`, `propagation_rev_wt_at`, `cascade_wt_at`), and `forward_full_wt_at`
+and `full_rev_patched_wt_at`. The bound is sharp, since the width-3 adder touches wire 8, and control
+examples show `WellTyped 9` at `w = 3`, which the `adder_n_qubits 3 = 11` bound does not give. The tight
+bound is what `gLoop2Step` in `Gidney2025.prog` needs: its width-`n` adder has a flag at `3*n+1`, and
+`applyNat_commute_update_above_dim` moves that flag past the adder only when `dim ≤ 3*n+1`.
+
+The spans (largest wire touched plus one) of the pieces, as measured by `#eval` over the `Gate` tree:
+the full patched adder `3*w`; the first step and its patched reverse 5; interior step `i` and its
+reverse `3*i + 5`; last step `i` and its reverse `3*i + 3`; `gidney_final_cx_cascade k` `3*k - 1`;
+`gidney_adder_forward_with_propagation k` `3*k + 2` (both 0 at `k = 0`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

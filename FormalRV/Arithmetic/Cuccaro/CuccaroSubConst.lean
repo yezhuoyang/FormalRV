@@ -1,30 +1,17 @@
-/-
-  FormalRV.BQAlgo.CuccaroSubConst — exact-budget Cuccaro
-  subtract-constant primitive + flag-feasibility analysis.
-
-  Tick 46:
-  - Define `cuccaro_subConstGate` as add-by-two's-complement.
-  - Prove subtract correctness via wraparound spec.
-  - Prove arithmetic split lemmas (no-underflow vs underflow cases).
-  - Analyze whether the clean exact-budget subtract exposes a
-    borrow/comparison flag.
-
-  Conclusion (Deliverable D, formal): the CLEAN exact-budget Cuccaro
-  subtract-constant primitive restores all non-target ancilla to their
-  canonical zero values. The only informative output is the target
-  register itself, which encodes `(x + 2^bits - N) mod 2^bits` — a
-  function that distinguishes `x < N` from `x ≥ N` via its value but
-  NOT via any single ancilla bit. Therefore an exact-budget
-  modular-reduction step cannot read the borrow flag from a single
-  qubit of this gate's output; a different construction (forward-only
-  comparator copying the top carry before reverse uncompute, or a
-  modified primitive that reserves a flag qubit) is required for the
-  next layer.
-
-  This file does NOT extend the Cuccaro budget — it identifies the
-  precise structural blocker for the SQIR-axiom-closure pipeline.
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroAddConst
+
+/-!
+# Exact-budget Cuccaro subtract-constant gate and its borrow information
+
+This module defines `cuccaro_subConstGate bits q_start N` as addition of the two's complement
+`2^bits - N` and its wraparound specification `cuccaro_subConstSpec`, with the split lemmas
+`cuccaro_subConstSpec_of_le` (no underflow, `x - N`) and `cuccaro_subConstSpec_of_lt` (underflow).
+It proves the decoded result `cuccaro_subConstGate_target_decode` and the bundle
+`cuccaro_subConstGate_clean`. `cuccaro_subConstGate_clean_state_loses_underflow_info` shows that the
+clean gate restores the carry-in and every read qubit to `false`, so no single ancilla carries the
+borrow flag, while `cuccaro_subConstSpec_underflow_range` shows the target value still encodes it by
+its range.
+-/
 
 namespace FormalRV.Arithmetic
 

@@ -1,39 +1,32 @@
-/-
-  FormalRV.QParamSpec.CorpusArithCuccaro — **`FormalRV/Arithmetic/Adder/cuccaro.prog`,
-  BOUND TO LEAN.**
-
-  THE POINT OF THIS FILE.  `PLAN_ARITHMETIC_PORT.md` says a row is DONE only when the Lean
-  obligation **is** the parse of the block — a `qparmspec_def` constant read out of a `.prog` —
-  and never a theorem proving the same mathematics beside it.  `Adder/cuccaro.prog` was written to
-  be READ; this file is what makes it a claim rather than a comment.
-
-  EVERY ROW HERE GOES THROUGH `BasisRail` §12c `specTriple_of_gate_transplant`, the transplant
-  driver, and PROVES NO ARITHMETIC.  The mathematics is `FormalRV/Arithmetic/`'s and is quoted:
-
-      ccAdder             `cuccaro_adder_correct_full`          (CuccaroAdderCorrectness.lean)
-      ccPrepareConstRead  `cuccaro_prepareConstRead_at_read`    (CuccaroAddConst.lean:82)
-
-  THIS IS NOT A SECOND RAIL, AND THE REUSE IS THE PROOF OF THAT.  `adder_basisOf`,
-  `wires_carry`/`_odd`/`_even` and the two chain-shape lemmas in `CorpusShor` are all stated over
-  an ARBITRARY `DefEnv` and an ARBITRARY env, so this file QUOTES them at `ccDefs`/`ccGadgets`
-  rather than restating them.  That generality was `TRANSPLANT.md`'s habit #4 ("generalise a
-  `define` lemma over the `DefEnv`") and it is what makes a second `.prog` over the same gates
-  nearly free.  If a lemma here ever needs a `shDefs`-specific copy, that is a signal the
-  original was under-generalised — fix it there, do not fork it here.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
-  dependency, and `touch` does not help (lake hashes content).  After editing `cuccaro.prog`,
-  change THIS file or the constants below silently keep the OLD parse.  `scripts/checks/check_arith_progs.py`
-  runs the readers through `lake env lean`, which has no olean to replay.
-
-  REBUILD MARKER TOUCHED 2026-08-23 when `cuccaro.prog` had its `#` comments stripped.  The
-  parse is unaffected (`Parser.lean:128 stripComment` splits on `#` and keeps the head, so a
-  comment never reaches the reader) — but a `.prog` edit does NOT invalidate this olean, so the
-  rows below would have kept the OLD parse silently.  Changing this file is what re-reads it.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.Proof
+
+/-!
+# Cuccaro adder gadgets of `cuccaro.prog` bound to Lean
+
+This module binds `FormalRV/Arithmetic/Cuccaro/cuccaro.prog` to Lean: `ccGadgets` and `ccDefs` are
+the parsed gadget and define environments (23 gadgets, pinned by `ccGadgets_count`), and
+`qparmspec_def` constants such as `ccAdderReq` and `ccPrepReq` carry each row's spec, with binders,
+`assumes` and `ensures` pinned by `rfl`. The `ccAdder` and `ccPrepareConstRead` rows are proved
+through the `BasisRail` transplant driver `specTriple_of_gate_transplant`, quoting
+`cuccaro_adder_correct_full` and `cuccaro_prepareConstRead_at_read` instead of re-deriving the
+arithmetic, and `ccAdder_meets_its_spec` and `ccPrep_meets_its_spec` apply them to the parsed
+circuit. The `DefEnv`-general `CorpusShor` lemmas (`adder_basisOf`, `wires_carry` and the
+chain-shape lemmas) are reused at this file's environments. The other gadgets, up to the guarded
+`ccCtrlModAddConst`, get lowering lemmas such as `ccCtrlModAddConst_lower` that identify each parse
+with a `Gate` term.
+
+A row counts as bound only when its Lean obligation is the parse of the `.prog` block (a
+`qparmspec_def` constant), never a theorem restating the same mathematics beside it; this file proves
+no arithmetic itself. The `CorpusShor` lemmas are stated over an arbitrary `DefEnv` and environment so
+they can be quoted here; if a lemma ever seems to need a `ccDefs`-specific copy, generalise the
+original instead of forking it.
+
+## Rebuilding
+
+`cuccaro.prog` is not a Lean dependency: editing it does not invalidate this module's olean, and
+`touch` does not help because lake hashes content. After editing the `.prog`, change this file, or
+the constants keep the old parse.
+-/
 
 namespace FormalRV.QParamSpec.CorpusArithCuccaro
 

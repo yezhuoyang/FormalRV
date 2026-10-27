@@ -1,45 +1,36 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall —
-  **THE RESOURCE COLUMN FOR THE NINE SMALL `FormalRV/Arithmetic/` FILES.**
-
-  WHY A SEPARATE FILE, AGAIN.  Same reason as `CorpusArithResource`: these rows span nine `.prog`
-  files whose Corpus binders (where they exist at all) are owned by other lanes and are being
-  edited concurrently.  A `prog_env` is a re-read of the same text, not a second source.
-
-  WHAT IS NEW HERE, AND WHY IT IS NOT A SECOND RAIL.  `CorpusArithResource` closes only
-  ALL-LITERAL rows, whose cost proof is `rfl`.  Every row below is PARAMETRIC:
-
-    * `mmSwapAccMult` — `clifford: 3 * bits`, a loop over `mmQubitSwap`.  Closed with
-      `Grover.cost_unrollAsc_const`, exactly as `gidFinalCxCascade` is.
-    * `pplConstantWrite` / `pplWordFanout` — `clifford: popc(W, T[…])`, a loop whose cell is a BIT
-      TEST ON A TABLE ENTRY.  Closed with `Grover.cost_call_forRange_sum` (the `call → forRange →
-      leaf` descent, derived once) plus `Finset.sum_range_reflect`.  No induction is written here.
-
-  **THE `max(…)` HEADER IS NOT A BLOCKER FOR THE RESOURCE COLUMN, AND THE HANDOFF SAID IT WAS.**
-  `mmQubitSwap` was carried as DEFERRED because `gadget mmQubitSwap[q: max(x, y) + 1]` "does not
-  reduce at symbolic args, so `elabAt` has no closed term".  That is a fact about the STATE column.
-  `GadgetDef` (`QParam/GateLang.lean:753`) carries `name` / `params` / `body` / `doc` and **NO
-  WIDTH FIELD**; the `[q: …]` header reaches Lean only on the SPEC side, as `SpecBlock.qWidth`
-  (`QParamSpec/QParamAst.lean:240`), which `ctxOf` reads for the record base.  `elabAt` and
-  `Circ.cost?` never see it.  So the header cannot block a cost proof, and §1 below closes
-  `mmQubitSwap` at fully symbolic `x`, `y`.
-  This unlocks the whole `max(…)`-headed family for the R column; it says nothing about S.
-
-  THE FUEL MUST BE A NUMERAL where the proof is `rfl` (`elabAt … (F+4) …` does not reduce, and
-  the failure reads like a wrong cost).  Where the proof goes through a RULE, `F + k` is fine and
-  is the stronger claim — the parametric rows below quantify `F` and `env`.
-
-  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `ops`, `qubits`,
-  `depth`, `width` dispatch to `True`.  The `trivial`s are one per line so that stays visible.
-
-  **AND THREE ROWS ARE REFUTED.**  See §4 — `cmaGidneyBackend` and `mrGidneyBackend` declare
-  `toffoli: 10*(bits+1)`, `t: 70*(bits+1)`, `clifford: 40*(bits+1)+3` for a body that MEASURES
-  `10*bits+12`, `70*bits+84`, and a popcount-DEPENDENT Clifford count.  Numbers in §4.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.CostAlgebra
 import FormalRV.QParamSpec.Basis.Rail
+
+/-!
+# Resource rows for small arithmetic `.prog` files, and two loop-shape cost rules
+
+This module states parametric resource rows for `ModMult/modmult.prog` (`mmQubitSwap`, `mmSwapAccMult`),
+`PowerProductLookup/powerproduct.prog` (`pplConstantWrite`, `pplWordFanout`) and
+`ObliviousRunwayAdder/runway.prog` (`orwSegAdd`, `orwLowAdd`, `orwHighAdd`, `orwRunwayAdd2`,
+`orwRunwayAddK`), each with its parse pin, `_cost`, `_specCostOK` and `_refutes_a_wrong_clifford`
+control. `popc_value_gen` evaluates the `popc` define to `popcN` over any `DefEnv` at fuel `F + 2`; the
+two popcount rows go through `cost_call_forRange_sum` and `Finset.sum_range_reflect`, `mmSwapAccMult`
+and `orwRunwayAddK` through `cost_unrollAsc_const`, and `mmSwap_cost` closes the `max(…)`-headed leaf
+at symbolic `x`, `y`, since `elabAt` and `Circ.cost?` never read the width header. §3 adds constant-cell
+ledger rules for the head-first and descending loops (`ledger_unrollHead_const`, `ledger_downFrom_const`,
+`cost_unrollHead_const`, `cost_unrollDown_const`) and prices `cuccaro.prog`'s `ccAdder` at an abstract
+width (`ccAdder_cost`). §4 records the refuted old `clifford` line of the aliases `cmaGidneyBackend` and
+`mrGidneyBackend` (`cma_clifford_cannot_be_a_function_of_bits_alone`,
+`mr_clifford_cannot_be_a_function_of_bits_alone`), whose corrected column is proved in
+`CorpusArithResourceModAddChain` §9, and a re-measured list of rows not closed here.
+
+## Conventions
+
+The `[q: …]` width header cannot block a cost proof: `GadgetDef` carries only `name`, `params`,
+`body` and `doc`, and the header reaches Lean only on the spec side as `SpecBlock.qWidth`, which
+`ctxOf` reads for the record base. This frees the `max(…)`-headed family for the resource column
+only; the header still blocks `mmQubitSwap`'s state column (end of §4b). Where a proof is `rfl` the
+fuel must be a numeral (`elabAt … (F+4) …` does not reduce, and the failure looks like a wrong
+cost); where it goes through a rule, `F + k` works and the parametric rows quantify `F` and `env`.
+`specCostOK` constrains toffoli, t, clifford, rot and meas; `ops`, `qubits`, `depth` and `width`
+dispatch to `True`, one `trivial` per line.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false

@@ -1,46 +1,31 @@
-/-
-  FormalRV.BQAlgo.CuccaroSQIRStyle — SQIR-style compute-CNOT-uncompute
-  comparator candidate.
-
-  Tick 49 / Recovery of SQIR/RCIR exact-budget construction.
-
-  CRITICAL DISCOVERY (Tick 49 source inspection of
-  `SQIR/examples/shor/ModMult.v`):
-  - **SQIR's actual `modmult_rev_anc n = 3 * n + 11`** (line 72 of
-    `ModMult.v`), NOT `2 * n + 1` as the Lean placeholder in
-    `SQIRPort/Shor.lean:4563` claims.
-  - The Lean comment at line 4560-4562 incorrectly says "the specific
-    RCIR implementation in Coq uses a similar linear-in-n count" —
-    the actual SQIR value is `3n + 11`, with `3` non-overlapping
-    n-bit registers + 2 designated flag bits at positions 0 and 1
-    + additional scratch.
-
-  Consequence: the "exact-budget" framing in Ticks 41-48 was based on
-  a too-tight Lean placeholder. The real SQIR budget gives substantial
-  room for a designated flag qubit.
-
-  SQIR's comparator01 (ModMult.v line 121-124):
-  ```
-  comparator01 n := (bcx 0; negator0 n); highb01 n; bcinv (bcx 0; negator0 n).
-  highb01 n := MAJseq n; bccnot (1 + n) 1; bcinv (MAJseq n).
-  ```
-  - Position 1 is the designated FLAG bit.
-  - `bccnot (1 + n) 1`: CNOT from the top carry (at position `1 + n`)
-    to the flag (position 1).
-  - The compute-CNOT-uncompute pattern: MAJseq forward, copy carry to
-    flag, MAJseq reverse.
-
-  This file ports the compute-CNOT-uncompute structure to our Cuccaro
-  Gate IR.  We:
-  - Define `cuccaro_MAJ_inv` (the gate-level inverse of MAJ).
-  - Define `cuccaro_maj_chain_inv` (the chain-level inverse).
-  - Prove the local MAJ inverse identity: `MAJ ; MAJ_inv = id`.
-  - Define `sqir_style_compareConst_candidate` matching SQIR's pattern,
-    parameterized over an explicit flag qubit position `flagPos`.
-  - Prove WellTyped (assuming `flagPos < dim`).
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroCompare
 import FormalRV.Shor.MainAlgorithm
+
+/-!
+# SQIR-style compute-CNOT-uncompute comparator on the Cuccaro adder
+
+This module ports the structure of SQIR's `comparator01` (`ModMult.v`) to the `Gate` IR: prepare
+`2^bits - N`, run the MAJ chain, copy the top carry to an external flag with a `CX`, then undo the
+chain and the preparation. It defines the inverses `cuccaro_MAJ_inv` and `cuccaro_maj_chain_inv`
+with the identity `cuccaro_maj_chain_followed_by_inv_eq_id`, the SQIR ancilla count
+`sqir_modmult_rev_anc n = 3 * n + 11` (exceeding the placeholder `SQIRPort.modmult_rev_anc` by
+`n + 10`), and the comparator `sqir_style_compareConst_candidate`. It proves the flag theorem
+`sqir_style_compareConst_candidate_flag` (`decide (N ≤ x)`, flag above the workspace) and the bundle
+`sqir_style_compareConst_candidate_clean`: well-typed at `3*bits + 11` qubits with the target, read
+register, carry-in and top carry all restored.
+
+## Source
+
+SQIR, `examples/shor/ModMult.v`: `modmult_rev_anc n = 3 * n + 11` (line 72), three non-overlapping
+`n`-bit registers, flag bits at positions 0 and 1, and scratch. Its comparator (lines 121-124) is
+
+    comparator01 n := (bcx 0; negator0 n); highb01 n; bcinv (bcx 0; negator0 n)
+    highb01 n      := MAJseq n; bccnot (1 + n) 1; bcinv (MAJseq n)
+
+with position 1 the flag and `bccnot (1 + n) 1` the copy of the top carry into it. Here the flag is the
+explicit qubit `flagPos`, which must lie outside the workspace; well-typedness needs `flagPos < dim`
+and `flagPos ≠ q_start + 2 * bits`.
+-/
 
 namespace FormalRV.Arithmetic
 

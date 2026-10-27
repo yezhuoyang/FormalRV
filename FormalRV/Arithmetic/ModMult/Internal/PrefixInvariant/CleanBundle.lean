@@ -8,6 +8,20 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.StateEq
 
+/-!
+# Clean bundle for the constant modular multiplier and arbitrary-start state equalities
+
+This module proves `modmult_const_gate_clean`: the full multiplier `modmult_const_gate bits N a` is
+well typed at `sqir_modmult_rev_anc bits` (from `modmult_step_gate_wellTyped` and
+`modmult_prefix_gate_wellTyped`), decodes its target to `(a * m) % N`, clears the read register, flags
+and top carry, and keeps every multiplier control bit; `modmult_const_gate_clean_from_BasicSetting`
+specializes it to `BasicSetting` parameters at `bits = n + 1`, and `modmult_const_gate_workspace_qstart`
+gives the workspace conjuncts for `modmult_const_gate_qstart`. For an arbitrary starting accumulator,
+the closed form `modmult_acc_spec_from_eq_add_mul_mod` yields `modmult_const_gate_state_eq_from` and its port
+`modmult_const_gate_state_eq_from_qstart`. The module ends with `q_start` swap-register helpers such as
+`modmult_swap_acc_mult_aux_qstart_succ_eq` and `modmult_swap_acc_mult_at_mult_out_range_qstart`.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
