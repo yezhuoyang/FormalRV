@@ -27,10 +27,11 @@
 
   ## §1  THE MAP IS LOAD-BEARING — COMPILED, NOT ASSERTED
 
-  Same gadget, same arguments, two placements.  `placement_changes_the_circuit` proves the
-  elaborations DIFFER; `placement_is_realised_in_the_wires` shows exactly how — every wire moves up
-  by 3, `[0,1,8,2,8,9,3,9,10] ↦ [3,4,11,5,11,12,6,12,13]`.  So the map is REALISED into wire indices
-  at elaboration and is not recoverable afterwards, which is the sense in which it is semantics and
+  Same gadget (`andChain`, from the exercise gadget library `Oracles.exerciseGadgets`), same
+  arguments, two placements.  `placement_changes_the_circuit` proves the elaborations DIFFER;
+  `placement_is_realised_in_the_wires` shows exactly how — every wire moves up by 3,
+  `[0,1,8,2,8,9,3,9,10] ↦ [3,4,11,5,11,12,6,12,13]`.  So the map is REALISED into wire indices at
+  elaboration and is not recoverable afterwards, which is the sense in which it is semantics and
   not annotation.  `placed_call_is_ground` confirms the placement SUCCEEDED — no `.getD` fallback.
 
   ## §2  THE ELABORATION SEMANTICS ALREADY EXISTS, AND ITS FAILURE MODE IS PINNED
@@ -102,7 +103,8 @@
   * `place` commuting with `elabAt` (so a placed CALL, not a placed BODY, composes directly with a
     gadget contract) is not proved here.
 -/
-import FormalRV.Examples.Grover.Mcz
+import FormalRV.QParamSpec.Oracles
+import FormalRV.QParam.Elab
 import FormalRV.QParam.EmbedIsAMap
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -110,28 +112,25 @@ set_option maxRecDepth 8000
 namespace FormalRV.QParamSpec.Placement
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.EmbedMap
-open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
-open FormalRV.Examples.Grover.Spec (groverGenv)
-open FormalRV.Examples.Grover.Mcz (andChainRun)
+open FormalRV.QParamSpec.Oracles (exerciseGadgets)
 
 def callId : Circ := Circ.call "andChain" [.lit 5, .lit 8] MapExpr.idM
 def callAt3 : Circ := Circ.call "andChain" [.lit 5, .lit 8] (MapExpr.shift (.lit 3))
 
 -- §1  THE MAP IS LOAD-BEARING: it CHANGES the circuit.  `rfl` on a closed Bool, not `decide`.
 theorem placement_changes_the_circuit :
-    (elabAt groverGenv [] 20 [] callId == elabAt groverGenv [] 20 [] callAt3) = false := by rfl
+    (elabAt exerciseGadgets [] 20 [] callId == elabAt exerciseGadgets [] 20 [] callAt3) = false := by rfl
 
 theorem placement_is_realised_in_the_wires :
-    Circ.wires [] [] (elabAt groverGenv [] 20 [] callId) = [0, 1, 8, 2, 8, 9, 3, 9, 10]
-      ∧ Circ.wires [] [] (elabAt groverGenv [] 20 [] callAt3) = [3, 4, 11, 5, 11, 12, 6, 12, 13] := by
+    Circ.wires [] [] (elabAt exerciseGadgets [] 20 [] callId) = [0, 1, 8, 2, 8, 9, 3, 9, 10]
+      ∧ Circ.wires [] [] (elabAt exerciseGadgets [] 20 [] callAt3) = [3, 4, 11, 5, 11, 12, 6, 12, 13] := by
   constructor <;> rfl
 
 theorem placed_call_is_ground :
-    (elabAt groverGenv [] 20 [] callAt3).hasCall = false
-      ∧ FormalRV.QParam.isGround (elabAt groverGenv [] 20 [] callAt3) = true := by
+    (elabAt exerciseGadgets [] 20 [] callAt3).hasCall = false
+      ∧ FormalRV.QParam.isGround (elabAt exerciseGadgets [] 20 [] callAt3) = true := by
   constructor <;> rfl
 
 theorem place_refuses_a_prim :
@@ -187,7 +186,7 @@ theorem mzInto_would_have_been_excluded (q r : GExpr) : ¬ RecordFree (Circ.mzIn
     so §1's object is inside §3's fragment and the two sections are about the same circuit.  The
     nesting of the proof term is the unrolled shape, which is why it is written out. -/
 theorem placed_gadget_is_inside_the_transport :
-    RecordFree (elabAt groverGenv [] 20 [] callId) :=
+    RecordFree (elabAt exerciseGadgets [] 20 [] callId) :=
   ⟨trivial, ⟨⟨trivial, trivial⟩, trivial⟩⟩
 
 end FormalRV.QParamSpec.Placement
