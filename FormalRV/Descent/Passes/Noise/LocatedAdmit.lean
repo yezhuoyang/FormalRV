@@ -38,7 +38,7 @@ def FacOK (ae : ArrEnv) (D : Nat) (A : Nat → Prop) (off : Nat) (f : PFactorS) 
   | .q => off + f.qubit.eval [] ae < D
   | .anc => A (f.qubit.eval [] ae)
 
-/-- ★ **The data condition of a ground program** at data offset `off`: every data factor and every
+/-- **The data condition of a ground program** at data offset `off`: every data factor and every
 retained record lies below `D`; every ancilla index meets `A`; a placement's offset is a literal;
 a record parity reads retained records into a fresh one; a request's axis is on the data. -/
 def GOK (ae : ArrEnv) (D : Nat) (A : Nat → Prop) : Nat → QParamPPMAST → Prop
@@ -128,7 +128,7 @@ theorem locShape_seqAll : ∀ L : List QParamPPMAST, (∀ x ∈ L, locShape x = 
 
 /-! ## Resolution -/
 
-/-- ★ **A policy whose blocks keep the data condition**: the block of a request on a data axis
+/-- **A policy whose blocks keep the data condition**: the block of a request on a data axis
 below `D` acts on the data below `D`. -/
 def PolicyOK (ae : ArrEnv) (D : Nat) (pol : Synthesis.Policy) : Prop :=
   ∀ (q : Synthesis.Request) (b : QParamPPMAST) (off : Nat), pol q = some b →
@@ -232,7 +232,7 @@ theorem axis_mem {am : AMap} : ∀ (ps ps' : List PFactorS), axis am ps = some p
       · obtain ⟨f, hf, e⟩ := axis_mem ps qs hqs f' hf'
         exact ⟨f, by simp [hf], e⟩
 
-/-- ★★ **The scoper gives every preparation a site below its final base**, keeps the data
+/-- **The scoper gives every preparation a site below its final base**, keeps the data
 condition, and leaves a program of the located shape. -/
 theorem inlineAt_GOK (genv : PPMGadgetEnv) {ae : ArrEnv} {D : Nat} :
     ∀ (fuel : Nat) (base : GExpr) (am : AMap) (x : QParamPPMAST) (r : Result) (off : Nat),
@@ -496,7 +496,7 @@ theorem controlWire_lt {ae : ArrEnv} {dim : Nat} {base : GExpr} {cm : CMap} {cs 
     obtain ⟨e, hfind, rfl⟩ := Option.map_eq_some_iff.mp hw
     exact hcm e (List.mem_of_find?_eq_some hfind)
 
-/-- ★★★ **With the layout and the fit, the allocator's circuit passes the checker.**  Data below
+/-- **With the layout and the fit, the allocator's circuit passes the checker.**  Data below
 `D`, `B` ancilla sites from `ancB`, `R` records from `mB`, the parity workspace `mA` on the
 device; the program has the data condition with ancilla sites below `B`, and its allocation ends
 within `R` records. -/
@@ -676,7 +676,7 @@ theorem alloc_circOK {ae : ArrEnv} {dim D B R ancB mB mA : Nat} (hD : D ≤ ancB
 
 /-! ## The checker, from the data condition -/
 
-/-- ★★★★ **The checker holds for a fitted program with the data condition.**  With the layout
+/-- **The checker holds for a fitted program with the data condition.**  With the layout
 (data below `D ≤ ab`, `Bmax` sites, `Rmax` records, the parity workspace on the device), a policy
 whose blocks keep the data condition, and the footprint within the layout, the instantiated
 program's data condition gives `groundOKB`. -/
@@ -814,7 +814,7 @@ theorem axisOK_groundRot {ae : ArrEnv} {D : Nat} {env : VarEnv} {off : Nat} {r :
   obtain ⟨g, hg, rfl⟩ := hf
   simpa [litF, litE, nexpr_eval] using h g hg
 
-/-- ★ **A P6 block at a parameter point has the data condition**, when its rotations' axes are
+/-- **A P6 block at a parameter point has the data condition**, when its rotations' axes are
 on the data. -/
 theorem groundBlock_DOK {ae : ArrEnv} {D off : Nat} (env : VarEnv) (σ : Cursor) :
     ∀ (rs : List RotSym) (n mn : Nat), (∀ r ∈ rs, AxisOK ae D env off r.axis) →
@@ -837,7 +837,7 @@ theorem check_axes {ae : ArrEnv} {D : Nat} {env : VarEnv} {off : Nat} {c : Circ}
   simp only [wire, hq, PReg.offset] at hb
   exact ⟨hq, hb⟩
 
-/-- ★ **The claim for one compiled fragment** at a parameter point and data offset: it
+/-- **The claim for one compiled fragment** at a parameter point and data offset: it
 instantiates, and every instruction of the instantiation has the data condition. -/
 def W (genv : PPMGadgetEnv) (ae : ArrEnv) (D : Nat) (env : VarEnv) (off : Nat)
     (out : QParamPPMAST) : Prop :=
@@ -1008,7 +1008,7 @@ theorem W.condPar {env : VarEnv} {off : Nat} (v : String) (n k : GExpr) (q : GPr
   · simp only [GOK]
     exact ⟨by simp [litC, hdst], GOK_seqAll _ hdb⟩
 
-/-- ★ **The call rule, as a hypothesis**: every admitted call site has the claim. -/
+/-- **The call rule, as a hypothesis**: every admitted call site has the claim. -/
 def CallW (genv : PPMGadgetEnv) (ae : ArrEnv) (D : Nat)
     (admC : String → List GExpr → MapExpr → VarEnv → Nat → Prop) : Prop :=
   ∀ (g : String) (as : List GExpr) (m : MapExpr) (env : VarEnv) (off : Nat),
@@ -1041,7 +1041,7 @@ variable (hcall : CallW genv ae D admC)
 include hcall
 
 mutual
-/-- ★★★ **The compiled body has the data condition at every admitted parameter point** (list
+/-- **The compiled body has the data condition at every admitted parameter point** (list
 form, with pending runs). -/
 theorem level_W :
     ∀ (is : List (Item Run)) (σ : Cursor) (ps : List Run) (out : QParamPPMAST) (σ' : Cursor),
@@ -1124,7 +1124,7 @@ theorem level_W :
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [rotsOf] using h)
           env off (by simp) hadm.2)
 
-/-- ★★★ **The compiled item has the data condition at every admitted parameter point.** -/
+/-- **The compiled item has the data condition at every admitted parameter point.** -/
 theorem item_W :
     ∀ (it : Item Run) (σ : Cursor) (out : QParamPPMAST) (σ' : Cursor),
       (∀ r ∈ leavesI it, r.Faithful) →
@@ -1211,7 +1211,7 @@ theorem item_W :
         · simp at halloc
 end
 
-/-- ★★★★ **A compiled body has the data condition** at every parameter point where its IR is
+/-- **A compiled body has the data condition** at every parameter point where its IR is
 admitted. -/
 theorem compile_W_at (c : Circ) (T : QParamPPMAST) (hT : compileK c = some T) (env : VarEnv)
     (off : Nat) (hadm : ∀ R, dict c = some R → AdmitL admC (SynthOK D ae) D ae env off R) :
@@ -1225,7 +1225,7 @@ theorem compile_W_at (c : Circ) (T : QParamPPMAST) (hT : compileK c = some T) (e
 
 omit hcall
 
-/-- ★★★ **The call rule, discharged**: to every call depth, every admitted call site has the
+/-- **The call rule, discharged**: to every call depth, every admitted call site has the
 claim, for a library compiled gadget by gadget. -/
 theorem callW {gs : GadgetEnv} {genvC : PPMGadgetEnv} (hlib : LibCompiled gs genvC) :
     ∀ n, CallW genvC ae D (AdmitCall gs (SynthOK D ae) D ae n)
@@ -1303,7 +1303,7 @@ theorem DOK_measNorm {ae : ArrEnv} {D : Nat} :
   | .call _ _ _, _, h => by simp [GOK] at h
   | .frameC _, _, h => by simp [GOK] at h
 
-/-- ★★ **The Clifford+T policy's blocks keep the data condition**: every block acts on the
+/-- **The Clifford+T policy's blocks keep the data condition**: every block acts on the
 request's own data wires and on fresh ancilla sites. -/
 theorem ctPolicy_ok (ae : ArrEnv) (D : Nat) : PolicyOK ae D (CliffordT.ctPolicy ae) := by
   intro q b off h hax
@@ -1337,7 +1337,7 @@ theorem ctPolicy_ok (ae : ArrEnv) (D : Nat) : PolicyOK ae D (CliffordT.ctPolicy 
 
 /-! ## The checker, from the admission -/
 
-/-- ★★★★★ **The checker holds for every admitted, fitted artifact.**  Under the hypotheses of
+/-- **The checker holds for every admitted, fitted artifact.**  Under the hypotheses of
 the pass chain's endpoint with the Clifford+T policy — the library compiled gadget by gadget, the
 body compiled, the layout, the admission of the body's IR to a call depth — the printed artifact
 passes `groundOKB` at every fuel where its footprint fits the layout. -/
@@ -1360,7 +1360,7 @@ theorem groundOKB_of_admitted (gs : GadgetEnv) (genvC : PPMGadgetEnv) (ae : ArrE
   obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
   exact DOK_measNorm y 0 (hd y hy)
 
-/-- ★★★★★ **For an admitted, fitted artifact the located noise model is satisfiable and trace
+/-- **For an admitted, fitted artifact the located noise model is satisfiable and trace
 preserving**, with no per-point hypothesis: the artifact has a meaning, its ideal run is a located
 realisation with no idle location and preserves trace, and it passes the checker — so every
 located realisation of it preserves trace (`locatedGround_trace_eq`). -/

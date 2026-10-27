@@ -14,11 +14,11 @@ open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell writeCell_p
 
 /-! ## §1  ONE CELL — the flip IS an assignment when the slot is clean. -/
 
-/-- ★★★★ **A SINGLE `writeCell` ASSIGNS**, given the slot starts at `|0⟩`. -/
+/-- **A SINGLE `writeCell` ASSIGNS**, given the slot starts at `|0⟩`. -/
 theorem writeCell_assign (dim j r : Nat) (hj : j < dim) (hr : r < dim) (f : BasisFn)
     (hrec : f r = false) :
     c_eval (writeCell dim j r) (pureOf dim f) = pureOf dim (update f r (f j)) := by
-  -- ⚠ `pureOf` is declared TWICE (`Corpus/Rail` and `CircTwoRailBridge`); `writeCell_pureOf` is
+  -- `pureOf` is declared TWICE (`Corpus/Rail` and `CircTwoRailBridge`); `writeCell_pureOf` is
   --   stated over the second and this goal carries the first.  They are DEFEQ, so an ASCRIBED
   --   `have` takes it and `rw` then matches syntactically.
   have hwc : c_eval (writeCell dim j r) (pureOf dim f)
@@ -36,10 +36,10 @@ theorem writeCell_assign (dim j r : Nat) (hj : j < dim) (hr : r < dim) (f : Basi
 
 /-! ## §2  THE FOLD, AND THE THREE FACTS.
 
-⚠ Every fact is stated inside a fixed total width `N`, because the separation the `requires`
+Every fact is stated inside a fixed total width `N`, because the separation the `requires`
 supplies is itself bounded (`∀ i j < N`). -/
 
-/-- trip `k`: the slot takes the wire's bit.  ⚠ the WIRE is untouched — that is the whole
+/-- trip `k`: the slot takes the wire's bit.  the WIRE is untouched — that is the whole
 difference from `mzAct`. -/
 def roAct (B cb k : Nat) (g : BasisFn) : BasisFn := update g (cb + k) (g (B + k))
 
@@ -76,7 +76,7 @@ theorem roFold_wire (B cb N : Nat) (hsep : ∀ a b : Nat, a < N → b < N → B 
       show update (roFold B cb M f) (cb + M) _ (B + k) = _
       rw [update_neq _ _ _ _ (fun he => hsep k M hk (by omega) he), ih (by omega) f k hk]
 
-/-- ★★★★★ **A SLOT THE SWEEP HAS REACHED HOLDS ITS WIRE'S INPUT BIT.** -/
+/-- **A SLOT THE SWEEP HAS REACHED HOLDS ITS WIRE'S INPUT BIT.** -/
 theorem roFold_slot (B cb N : Nat) (hsep : ∀ a b : Nat, a < N → b < N → B + a ≠ cb + b) :
     ∀ (W : Nat), W ≤ N → ∀ (f : BasisFn) (i : Nat), i < W →
       roFold B cb W f (cb + i) = f (B + i) := by
@@ -101,7 +101,7 @@ noncomputable def roChain (dim B cb : Nat) : Nat → BaseCom dim
   | 0 => Com.cskip
   | n + 1 => Com.useq (roChain dim B cb n) (writeCell dim (B + n) (cb + n))
 
-/-- ★★★★★★ **THE CHAIN IS THE FOLD.**  Its one invariant is that the slot trip `M` is about to
+/-- **THE CHAIN IS THE FOLD.**  Its one invariant is that the slot trip `M` is about to
 write is still clean, which `roFold_slot_above` supplies at every step. -/
 theorem roChan (dim B cb N : Nat)
     (hwd : ∀ k : Nat, k < N → B + k < dim) (hcd : cb + N ≤ dim) :

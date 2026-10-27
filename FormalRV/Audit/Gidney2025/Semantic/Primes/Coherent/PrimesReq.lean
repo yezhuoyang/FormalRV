@@ -98,7 +98,7 @@ theorem holds_of_conjs (de : DefEnv) (F : Nat) (c : Ctx) :
       exact ⟨h 0 (by simp [nconj]), ihr (fun j hj ↦ h (j + 1) (by simp [nconj]; omega))⟩
   | _ => intro h; exact h 0 (by simp [nconj])
 
-/-- ★ a clause that reads none of `S` holds alike at contexts that agree off `S` -/
+/-- a clause that reads none of `S` holds alike at contexts that agree off `S` -/
 theorem holds_agree (S : List String) (hS : OnePrimeFramed.Subst.envOK gDefs S = true)
     (F : Nat) (P : SProp') (hok : OnePrimeFramed.Subst.okP gDefs S [] [] P = true) (c1 c2 : Ctx)
     (hag : OnePrimeFramed.Subst.Ag S c1 c2) :
@@ -190,7 +190,7 @@ def okFree (S : List String) : SProp' → Bool
   | .exLt _ bd bo => av gDefs S bd && appFree bd && okFree S bo
   | .allAmp _ _ => false
 
-/-- ★ such a clause holds alike at contexts agreeing off `S` -/
+/-- such a clause holds alike at contexts agreeing off `S` -/
 theorem holds_free (F : Nat) (S : List String) :
     ∀ P : SProp', okFree S P = true → ∀ c1 c2 : Ctx, Ag S c1 c2 →
       (SProp'.holds gDefs F c1 P ↔ SProp'.holds gDefs F c2 P) := by

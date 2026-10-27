@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopChain2
 
 /-!
-★★★ The top's six statements composed on the branch invariant, from the callees' parsed rows:
+The top's six statements composed on the branch invariant, from the callees' parsed rows:
 keyed on the two readout words, forgetting every record but those words, read in the gradient
 frame. Each branch is the uniform family over the exponent `y` and the mask `s`, member `(y, s)`
 weighted by `c0 · qφ₁ · qφ₂` and labelled with its measured accumulator word.
@@ -64,7 +64,7 @@ variable (T : Tables) (u : String → Nat)
   (I2 : StartInv T u CA)
 include N hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2 I2
 
-/-- ★★★ the invariant after the whole top body, from the start invariant of any approximate
+/-- the invariant after the whole top body, from the start invariant of any approximate
 modexp -/
 theorem chain_inv_of :
     BrInv (W6 u) (B6 u) (S2 u) (amp6 T u) (lab6 T u)
@@ -247,7 +247,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrow2 : SourceRow mrow gDefs (F2 + 2) c2 (u "dim") C2)
 include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
 
-/-- ★★★ the invariant after the whole top body -/
+/-- the invariant after the whole top body -/
 theorem chain_inv :
     BrInv (W6 u) (B6 u) (S2 u) (amp6 T u) (lab6 T u)
       ((gU (u "dim") (u "gradBase") (u "gradBits"))ᴴ *

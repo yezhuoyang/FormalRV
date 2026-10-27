@@ -54,7 +54,7 @@ theorem jc_coset_lay (R : JcReq v T) {zB cb : Nat} (hz : zB + v "jL" ≤ v "cBas
   exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
     by omega, by omega⟩
 
-/-- ★★ **The coset initialiser's contract**, at a register `zB` below the scratch and a record base
+/-- **The coset initialiser's contract**, at a register `zB` below the scratch and a record base
 `cb` after the quantum register -/
 theorem jc_coset_action (R : JcReq v T) {zB cb : Nat} (hz : zB + v "jL" ≤ v "cBase")
     (hcb : jcRb v ≤ cb) (hcbd : cb + v "initRec" ≤ v "dim") :
@@ -83,7 +83,7 @@ theorem jc_coset_action (R : JcReq v T) {zB cb : Nat} (hz : zB + v "jL" ≤ v "c
     (fun i hi ↦ hc.1 i (by simp only [jcNS]; omega)) (fun i hi ↦ hc'.1 i (by simp only [jcNS]; omega))
     (hrec z hc.2) (hrec z' hc'.2) hu hu'
 
-/-- ★★★ **The coset initialisers' contracts, discharged**: at the point's values and coset tables,
+/-- **The coset initialisers' contracts, discharged**: at the point's values and coset tables,
 both parsed calls of `jcRecycled` lower, at fuel `40` and above, to commands meeting
 `CosetAction`, the second blind to the first one's records. -/
 theorem jc_coset_contracts (R : JcReq v T) (aenv : ArrEnv)

@@ -11,13 +11,13 @@
   §2  `slEmbed_of_straightLine` — it is a genuine EXTENSION (and §6 shows the inclusion is STRICT).
   §3  the three inductions, re-run over the wider fragment: translates / lowers / COLLAPSES.
   §4  the ∀-offset transport at PAIR strength: `slEmbed_c_eval_outerRelabel`.
-  §5  ★ THE POINT: `slEmbed` ACCEPTS `modMulMCP`'s elaborated body, and the transport FIRES there —
+  §5  THE POINT: `slEmbed` ACCEPTS `modMulMCP`'s elaborated body, and the transport FIRES there —
       `modMulMCP_outerRelabel` is `modMulMCP_channel`'s conclusion upgraded from the diagonal
       `pureOf` form to the off-diagonal `OuterRelabel`, at the SAME hypotheses, WITHOUT splitting
       the body into three pieces by hand.
   §6  non-vacuity + reach controls.
 
-  ★ The `.embed` case of §3 is exactly the two arms meeting: `toBaseCom`'s embed arm is an offset
+  The `.embed` case of §3 is exactly the two arms meeting: `toBaseCom`'s embed arm is an offset
   SHIFT (`| .embed o b, env, off => b.toBaseCom aenv dim env (off + o.eval …)`), `toGate?`'s embed
   arm is `gateShift (o.eval …)`, and `gateShift_add` (a 5-line induction, a local copy of
   `QParam.ExD.gateShift_gateShift`, whose module is not in this import closure) joins them.  No new
@@ -37,7 +37,7 @@ open FormalRV.QParamSpec.BasisRail (gate_wellTyped_mono)
 open FormalRV.QParamSpec.CorpusShor (shGadgets modMulMCP_toGate encodeAdapter_straightLine
   modMulInPlace_straightLine modMulMCP_channel modmult_inplace_candidate_wellTyped_tight)
 open FormalRV.QParam (elabAt)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open Matrix
 
 set_option autoImplicit false
@@ -205,7 +205,7 @@ theorem slEmbed_translates (aenv : ArrEnv) :
         (fun k => (b.toGate? ((v, k) :: env) aenv).get (hs k))
         (fun k => (Option.some_get (hs k)).symm)⟩
   | embed o b ih =>
-      -- ★ THE NEW CASE.  `toGate?`'s own `.embed` arm supplies the `gateShift`.
+      -- THE NEW CASE.  `toGate?`'s own `.embed` arm supplies the `gateShift`.
       intro hfrag env
       have hfb : slEmbed b = true := by
         have := hfrag; simp only [slEmbed] at this; exact this
@@ -287,7 +287,7 @@ theorem slEmbed_lowers (dim : Nat) (aenv : ArrEnv) :
         (fun k => (Option.some_get (hs k)).symm)]
       rfl
   | embed o b ih =>
-      -- ★ THE NEW CASE.  `toBaseCom`'s embed arm is `rfl`-equal to the body at a shifted offset,
+      -- THE NEW CASE.  `toBaseCom`'s embed arm is `rfl`-equal to the body at a shifted offset,
       -- and the IH is ∀-offset.
       intro hfrag env off g hg
       have hfb : slEmbed b = true := by
@@ -304,7 +304,7 @@ theorem slEmbed_lowers (dim : Nat) (aenv : ArrEnv) :
   | call _ _ => intro hfrag; exact absurd hfrag (by simp [slEmbed])
   | ctrl _ _ _ => intro hfrag; exact absurd hfrag (by simp [slEmbed])
 
-/-- **★★★★★ THE COLLAPSE, CLOSED UNDER `.embed`.**  The `.embed`-closed twin of
+/-- **THE COLLAPSE, CLOSED UNDER `.embed`.**  The `.embed`-closed twin of
 `toBaseCom_c_equiv_embedU_toGate`. -/
 theorem slEmbed_toBaseCom_c_equiv (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) :
     ∀ (c : Circ), slEmbed c = true → ∀ (env : VarEnv) (off : Nat) (g : Gate),
@@ -463,7 +463,7 @@ theorem slEmbed_toBaseCom_c_equiv (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) :
       exact foldl_collapse_free dim off _ _ hcell _ Com.cskip Gate.I
         (cskip_c_equiv_embedU_ID 0 hd)
   | embed o b ih =>
-      -- ★★★ THE NEW CASE — the whole of (G2-2) in five lines.  The density side shifts the
+      -- THE NEW CASE — the whole of (G2-2) in five lines.  The density side shifts the
       -- OFFSET (`embed_toBaseCom`); the gate side applies `gateShift`; `gateShift_add` joins them.
       intro hfrag env off g hg
       have hfb : slEmbed b = true := by
@@ -496,7 +496,7 @@ This is `EmbedOuterRelabel.straightLine_c_eval_outerRelabel` with `slEmbed_colla
 `straightLine_collapses` — i.e. THE named residual of that file, with the `hfrag` slot now
 satisfiable at a `.embed`. -/
 
-/-- **★★★★★ (G2-2).**  For any circuit in the `.embed`-CLOSED fragment: the lowering's channel
+/-- **(G2-2).**  For any circuit in the `.embed`-CLOSED fragment: the lowering's channel
 relabels every basis PAIR by the `Gate` the same term parses to, shifted by the ambient offset. -/
 theorem slEmbed_c_eval_outerRelabel (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : Circ)
     (hfrag : slEmbed c = true) (env : VarEnv) (off : Nat)
@@ -539,14 +539,14 @@ theorem slEmbed_c_eval_pureOf (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : Ci
       = FormalRV.QParamSpec.BasisRail.pureOf dim (Gate.applyNat (gateShift off g) f) :=
   slEmbed_c_eval_outerRelabel dim hd aenv c hfrag env off g hg hwt C hC f f
 
-/-! ## §5  ★★★★★★ THE POINT — IT ACCEPTS `modMulMCP`'s ACTUAL BODY, AND FIRES THERE
+/-! ## §5  THE POINT — IT ACCEPTS `modMulMCP`'s ACTUAL BODY, AND FIRES THERE
 
 `Proof.lean:7729-7740` spells out that the elaboration of the `modMulMCP` call at fuel `F+27` IS
 `Circ.seq A (Circ.seq (Circ.embed (lit bits) M) A')` with `A`,`A'` the `encodeAdapter`
 elaborations and `M` the `modMulInPlace` one.  §Z of `EmbedOuterRelabel.lean` proves
 `straightLine` of that is `false`.  `slEmbed` of it is `true`. -/
 
-/-- ★★★ **THE FRAGMENT ACCEPTS `modMulMCP`'s ELABORATED BODY** — ∀ `bits N a ainv F env`.
+/-- **THE FRAGMENT ACCEPTS `modMulMCP`'s ELABORATED BODY** — ∀ `bits N a ainv F env`.
 Contrast `EmbedOuterRelabel.hfrag_is_false_at_the_modMulMCP_body`. -/
 theorem slEmbed_accepts_modMulMCP (bits N a ainv F : Nat) (env1 : VarEnv) :
     slEmbed (elabAt shGadgets [] (F+27) env1
@@ -560,7 +560,7 @@ theorem slEmbed_accepts_modMulMCP (bits N a ainv F : Nat) (env1 : VarEnv) :
         (slEmbed_of_straightLine _ (modMulInPlace_straightLine bits N a ainv F env1)))
       (slEmbed_of_straightLine _ (encodeAdapter_straightLine bits (F+13) env1)))
 
-/-- ★★★★★★ **THE ROW'S CHANNEL, AT PAIR STRENGTH, IN ONE APPLICATION.**
+/-- **THE ROW'S CHANNEL, AT PAIR STRENGTH, IN ONE APPLICATION.**
 
 `modMulMCP_channel` (`Proof.lean:7697`) is the diagonal statement, and it had to be assembled by
 hand: split the body with `c_eval_useq_basis`, lower the two adapters as `gateCom`s, and give the
@@ -592,7 +592,7 @@ theorem modMulMCP_outerRelabel_of_bounds (dim bits N a ainv F : Nat) (env venv :
   modMulMCP_outerRelabel dim bits N a ainv F env venv hd
     (gate_wellTyped_mono (modmult_MCP_gate_wellTyped bits N a ainv hb1 hN0 hN h2N) hdim) Cm hC
 
-/-! ### ⚠ …AND AT `modMulMCP_channel`'s *OWN* HYPOTHESIS LIST, CHARACTER FOR CHARACTER
+/-! ### …AND AT `modMulMCP_channel`'s *OWN* HYPOTHESIS LIST, CHARACTER FOR CHARACTER
 
 `modmult_total_dim bits = 4*bits+11`, but `modMulMCP_channel` runs at the corpus block width
 `4*bits+3` and takes `hwtA` as a hypothesis instead.  So the two bundles are NOT the same, and
@@ -612,7 +612,7 @@ theorem modmult_MCP_gate_wellTyped_at_corpus_width (dim bits N a ainv : Nat)
   exact Gate.shift_wellTyped
     (modmult_inplace_candidate_wellTyped_tight bits N a ainv (3*bits+3) hb1 (le_refl _))
 
-/-- ★★★ **THE UPGRADE AT `modMulMCP_channel`'s EXACT HYPOTHESIS LIST** — same eight hypotheses,
+/-- **THE UPGRADE AT `modMulMCP_channel`'s EXACT HYPOTHESIS LIST** — same eight hypotheses,
 `OuterRelabel` instead of the diagonal `pureOf` equation. -/
 theorem modMulMCP_outerRelabel_at_channel_hypotheses (dim bits N a ainv F : Nat)
     (env venv : VarEnv) (hd : 0 < dim) (hb1 : 1 ≤ bits) (_hN0 : 0 < N) (_h2N : 2*N ≤ 2^bits)
@@ -662,12 +662,12 @@ theorem modMulMCP_channel_recovered (dim bits N a ainv F : Nat) (env venv : VarE
 
 /-! ## §6  NON-VACUITY AND REACH
 
-⚠ THE STANDING RULE: an anti-vacuity witness must be about the WHOLE hypothesis, and must be a
+THE STANDING RULE: an anti-vacuity witness must be about the WHOLE hypothesis, and must be a
 CONCRETE object.  §6a is that: a real `toBaseCom` of the real elaboration, at concrete
 `bits=1, N=1, a=0, ainv=0`, `dim = modmult_total_dim 1 = 15`, with EVERY hypothesis discharged and
 the conclusion produced. -/
 
-/-- (a) ★ **THE WHOLE BUNDLE IS SATISFIED AT A CONCRETE INSTANCE.**  Not `∃ C`, not a `∀ C`: the
+/-- (a) **THE WHOLE BUNDLE IS SATISFIED AT A CONCRETE INSTANCE.**  Not `∃ C`, not a `∀ C`: the
 command is `toBaseCom`'s own output on the real elaborated `modMulMCP` call. -/
 theorem modMulMCP_transport_fires_concretely :
     ∃ Cm : BaseCom 15,
@@ -682,7 +682,7 @@ theorem modMulMCP_transport_fires_concretely :
   refine ⟨Cm, hCm, modMulMCP_outerRelabel_of_bounds 15 1 1 0 0 0 [] [] (by omega) (by omega)
     (by omega) (by norm_num) (by norm_num) (by decide) Cm hCm⟩
 
-/-- (b) ★★★★ **THE TWO PREDICATES DISAGREE AT THE REAL ELABORATED TERM.**  This is the single
+/-- (b) **THE TWO PREDICATES DISAGREE AT THE REAL ELABORATED TERM.**  This is the single
 statement (G2-2) asks for: `EmbedOuterRelabel`'s `hfrag` slot is `false = true` at
 `modMulMCP`'s body; the new fragment's is `true`.  ∀ `bits N a ainv F env`, no numerals. -/
 theorem modMulMCP_body_separates_the_two_fragments (bits N a ainv F : Nat) (env1 : VarEnv) :
@@ -696,7 +696,7 @@ theorem modMulMCP_body_separates_the_two_fragments (bits N a ainv F : Nat) (env1
   show straightLine (Circ.seq _ (Circ.seq (Circ.embed (GExpr.lit bits) _) _)) = false
   exact FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.modMulMCP_shape_is_never_straightLine _ _ _ _
 
-/-- (b') ⚠ …and the separation is SHAPE-level, not term-level: it holds at every `seq/embed/seq`. -/
+/-- (b') …and the separation is SHAPE-level, not term-level: it holds at every `seq/embed/seq`. -/
 theorem slEmbed_strictly_extends_straightLine (A B C : Circ) (o : GExpr)
     (hA : slEmbed A = true) (hB : slEmbed B = true) (hC : slEmbed C = true) :
     straightLine (Circ.seq A (Circ.seq (Circ.embed o B) C)) = false
@@ -705,7 +705,7 @@ theorem slEmbed_strictly_extends_straightLine (A B C : Circ) (o : GExpr)
     A B C o, ?_⟩
   exact slEmbed_seq _ _ hA (slEmbed_seq _ _ (slEmbed_embed _ _ hB) hC)
 
-/-- (c) ⚠ NEGATIVE CONTROL — the fragment still refuses everything it must.  `.embed` was the ONLY
+/-- (c) NEGATIVE CONTROL — the fragment still refuses everything it must.  `.embed` was the ONLY
 arm added; `H`, `Rz`, `measure`, `cif`, `prim`, `call` and `ctrl` are still out, so §4 cannot be
 quietly applied to a non-permutation or to an unexpanded call. -/
 theorem slEmbed_still_refuses :
@@ -716,14 +716,14 @@ theorem slEmbed_still_refuses :
     ∧ slEmbed (Circ.ctrl (GExpr.lit 0) (Circ.X (GExpr.lit 1))) = false
     ∧ slEmbed (Circ.call "g" [] MapExpr.idM) = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- (d) ★ and the `.embed` arm is really RECURSIVE — nested embeds are accepted, and the offsets
+/-- (d) and the `.embed` arm is really RECURSIVE — nested embeds are accepted, and the offsets
 compose, which is what `gateShift_add` says. -/
 theorem slEmbed_accepts_nested_embed :
     slEmbed (Circ.embed (GExpr.lit 4) (Circ.embed (GExpr.lit 3) (Circ.X (GExpr.lit 0)))) = true
     ∧ straightLine (Circ.embed (GExpr.lit 4) (Circ.embed (GExpr.lit 3) (Circ.X (GExpr.lit 0))))
         = false := ⟨rfl, rfl⟩
 
-/-- (e) ★ the conclusion of §4 is genuinely OFF-diagonal at an embedded circuit: distinct inputs go
+/-- (e) the conclusion of §4 is genuinely OFF-diagonal at an embedded circuit: distinct inputs go
 to distinct outputs, so the pair equation is about `|u⟩⟨v|` with `u ≠ v`. -/
 theorem embedded_relabel_is_off_diagonal :
     ∃ C : BaseCom 16,

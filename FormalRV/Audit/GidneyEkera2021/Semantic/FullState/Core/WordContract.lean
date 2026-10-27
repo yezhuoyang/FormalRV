@@ -71,7 +71,7 @@ theorem PairAction.seq {dim : Nat} {C₁ C₂ : BaseCom dim} {inp₁ inp₂ : Na
   show c_eval C₂ (c_eval C₁ _) = _
   rw [h₁ z z' hz hz', h₂ _ _ (hg z hz) (hg z' hz')]
 
-/-- ★ two rows in sequence, the first's output map being the second's input map
+/-- two rows in sequence, the first's output map being the second's input map
 (CainXu2026 `Carry1.part.lean`, moved here) -/
 theorem PairAction.then {dim : Nat} {C₁ C₂ : BaseCom dim} {i m : Nat → Nat} {out : Nat → Vec dim}
     (h₁ : PairAction C₁ i (fun z ↦ word dim (m z))) (h₂ : PairAction C₂ m out) :
@@ -101,7 +101,7 @@ theorem smul_sum_outer {dim : Nat} (s : ℂ) (M : Nat) (u v : Nat → Vec dim) :
   refine Finset.sum_congr rfl (fun e _ ↦ ?_)
   rw [Matrix.mul_sum]
 
-/-- ★ sequencing after a command whose outputs are uniform superpositions of words: the second
+/-- sequencing after a command whose outputs are uniform superpositions of words: the second
 command acts on each branch, by linearity of the channel. -/
 theorem PairAction.seqSum {dim : Nat} {C₁ C₂ : BaseCom dim} {inp₁ inp₂ : Nat → Nat}
     {out₂ : Nat → Vec dim} (s : ℂ) (M : Nat) (g : Nat → Nat → Nat)
@@ -206,7 +206,7 @@ theorem PairAction.rangeOn {dim : Nat} (cell : Nat → BaseCom dim) (step : Nat 
     rw [hstep z z' hz hz']
     simp only [foldWord_succ, hfc]
 
-/-- ★ A fold of cells over any index list acts as the fold of the cells' word maps
+/-- A fold of cells over any index list acts as the fold of the cells' word maps
 (CainXu2026 `Rounds1.part.lean`, moved here). -/
 theorem PairAction.foldList {dim : Nat} (cell : Nat → BaseCom dim) (step : Nat → Nat → Nat) :
     ∀ (ks : List Nat) (C0 : BaseCom dim) (w0 : Nat → Nat),
@@ -293,7 +293,7 @@ def ampCtx (c : Ctx) (a : Nat → ℂ) : Ctx := { c with amps := ("α", a) :: c.
 theorem ampCtx_amp (c : Ctx) (a : Nat → ℂ) (z : Nat) : (ampCtx c a).lookupAmp "α" z = a z := by
   simp [ampCtx, Ctx.lookupAmp]
 
-/-- ★ The parsed row, and nothing else, determines the pair action of the command. The pre and
+/-- The parsed row, and nothing else, determines the pair action of the command. The pre and
 post values are needed only where the row's `requires` holds, and the output column is any
 `Σ z < 2^dim . body` whose vector is `Σ z α(z) • out z`. -/
 theorem pairAction_of_blockR (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ctx)
@@ -332,7 +332,7 @@ theorem pairAction_of_blockR (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c :
     outKet_single dim out z' hz'] at h
   simpa only [forgetRest_nil] using h
 
-/-- ★ A proved pair action is the parsed row, for any output column `Σ z < 2^dim . body`
+/-- A proved pair action is the parsed row, for any output column `Σ z < 2^dim . body`
 whose vector is `Σ z α(z) • out z`. -/
 theorem block_of_pairActionR (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ctx)
     (C : BaseCom dim) (P : SExpr) (body : Ket) (p : Nat → Nat) (out : Nat → Vec dim)
@@ -426,7 +426,7 @@ theorem fullKet_out (de : DefEnv) (fuel dim : Nat) (c : Ctx) (Q : SExpr) (q : Na
     Ket.toVec de fuel (ampCtx c a) dim (fullKet Q) = wordKet dim q a :=
   fullKet_out1 de fuel dim c Q q hd a (hQ a)
 
-/-- ★ The parsed row, and nothing else, determines the pair action of the command. -/
+/-- The parsed row, and nothing else, determines the pair action of the command. -/
 theorem pairAction_of_block (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ctx)
     (C : BaseCom dim) (P Q : SExpr) (p q : Nat → Nat)
     (hbind : b.binders = [("α", none)])
@@ -443,7 +443,7 @@ theorem pairAction_of_block (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : 
   pairAction_of_blockK b de fuel dim c C P _ p _ hbind hA hE hd hP
     (fullKet_out de fuel dim c Q q hd hQ) (fun _ ↦ fullKet_wires de fuel dim _ Q hd) hreq hblock
 
-/-- ★ A proved pair action is the parsed row. -/
+/-- A proved pair action is the parsed row. -/
 theorem block_of_pairAction (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ctx)
     (C : BaseCom dim) (P Q : SExpr) (p q : Nat → Nat)
     (hbind : b.binders = [("α", none)])
@@ -468,13 +468,13 @@ defines under any define table that has them, and parameter contexts. -/
 
 section Words
 
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 
 theorem conj_pair {dim : Nat} (U : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (v v' : Vec dim) :
     U * (v * v'ᴴ) * Uᴴ = (U * v) * (U * v')ᴴ := by
   rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
 
-/-- ★ A leaf's own well-typed gate tree carries every word pair to the pair of the word map
+/-- A leaf's own well-typed gate tree carries every word pair to the pair of the word map
 its bit action names. Only leaves use this; a parent sees its callees' rows. -/
 theorem gate_pairAction (dim : Nat) (g : Gate) (hwt : Gate.WellTyped dim g) (e : Nat → Nat)
     (he : ∀ z q, q < dim → Gate.applyNat g (Nat.testBit z) q = (e z).testBit q) :
@@ -870,7 +870,7 @@ theorem bitN_addConstN_off {bits acc w v q : Nat} (h : q < acc ∨ acc + bits �
     bitN (addConstN bits v acc w) q = bitN w q :=
   bitN_setRegN_off h
 
-/-- ★ The constant-add composite, as register arithmetic: xor `m` into the zeroed work register,
+/-- The constant-add composite, as register arithmetic: xor `m` into the zeroed work register,
 add the work register into the accumulator (with the carry wire clear), and xor `m` out again. -/
 theorem const_add_word {bits acc add : Nat} (hsep : acc + bits ≤ add) (P m : Nat)
     (h0 : getRegN P add bits = 0) (hc : getRegN P (add + bits) 1 = 0) :
@@ -928,7 +928,7 @@ theorem maskN_lt (m ta ts : Nat) (b : Nat → Nat) (hts : 0 < ts) (hb : ∀ k, b
     generalize 2 ^ (ta + ts * m) * b m = X at hbm ⊢
     omega
 
-/-- ★ bit `q` of the mask is set exactly at a target whose weight is one -/
+/-- bit `q` of the mask is set exactly at a target whose weight is one -/
 theorem testBit_maskN (m ta ts : Nat) (b : Nat → Nat) (hts : 0 < ts) (hb : ∀ k, b k < 2)
     (q : Nat) :
     (maskN m ta ts b).testBit q = true ↔ ∃ k, k < m ∧ q = ta + ts * k ∧ b k = 1 := by
@@ -1234,7 +1234,7 @@ theorem rwSumSO_lt (L rb ob w : Nat) : ∀ m, rwSumSO L rb ob w m < 2 ^ (m * L) 
     rw [h2]
     omega
 
-/-- ★ the first `m` piece adders leave the first `m` piece sums in the runway prefix -/
+/-- the first `m` piece adders leave the first `m` piece sums in the runway prefix -/
 theorem rw_foldO {P L rb ob : Nat} (hob : rb + P * L ≤ ob) (w0 : Nat) : ∀ m, m ≤ P →
     foldWord (rwStepO L rb ob) m w0 = setRegN w0 rb (m * L) (rwSumSO L rb ob w0 m) := by
   intro m
@@ -1424,7 +1424,7 @@ theorem runwaySumBody_value (de : DefEnv)
 
 def runwaySumParams : List String := ["bits", "gSep", "pieceLen", "runBase", "z"]
 
-/-- ★ `runwaySumWord(bits, gSep, pieceLen, runBase, z)` under any define table that has it -/
+/-- `runwaySumWord(bits, gSep, pieceLen, runBase, z)` under any define table that has it -/
 theorem runwaySum_value (de : DefEnv)
     (hsw : de.find? (fun p => p.1 == "runwaySumWord") =
       some ("runwaySumWord", { params := runwaySumParams, body := runwaySumBody }))
@@ -1465,7 +1465,7 @@ def runwaySumOBody : SExpr :=
 
 def runwaySumOParams : List String := ["bits", "gSep", "pieceLen", "runBase", "outBase", "z"]
 
-/-- ★ `runwaySumWord(bits, gSep, pieceLen, runBase, outBase, z)` under any define table that has
+/-- `runwaySumWord(bits, gSep, pieceLen, runBase, outBase, z)` under any define table that has
 it: every piece sum of the accumulators at `runBase` and the addends at `outBase` -/
 theorem runwaySumO_value (de : DefEnv)
     (hsw : de.find? (fun p => p.1 == "runwaySumWord") =
@@ -1742,7 +1742,7 @@ theorem c_eval_zero' {dim : Nat} (C : BaseCom dim) : c_eval C (0 : DensityMat di
 theorem word_outer (dim x x' : Nat) :
     word dim x * (word dim x')ᴴ = outerOf dim (Nat.testBit x) (Nat.testBit x') := rfl
 
-/-- ★ one reset on a pair of words -/
+/-- one reset on a pair of words -/
 theorem resetAt_word_pair (dim w : Nat) (hw : w < dim) (x x' : Nat) :
     c_eval (resetAt dim w) (word dim x * (word dim x')ᴴ) =
       (if x.testBit w = x'.testBit w then (1 : ℂ) else 0) •
@@ -1765,7 +1765,7 @@ theorem resetAt_word_pair (dim w : Nat) (hw : w < dim) (x x' : Nat) :
   rw [writeCell_pair_channel dim w w hw hw, hflip x, hflip x']
   rfl
 
-/-- ★ forgetting a list of wires on a pair of words -/
+/-- forgetting a list of wires on a pair of words -/
 theorem forgetRest_word_pair (dim : Nat) : ∀ (rs : List Nat), (∀ w ∈ rs, w < dim) →
     ∀ x x' : Nat, forgetRest dim rs (word dim x * (word dim x')ᴴ) =
       (if ∀ w ∈ rs, x.testBit w = x'.testBit w then (1 : ℂ) else 0) •
@@ -1836,7 +1836,7 @@ theorem forgetRest_perm (dim : Nat) {xs ys : List Nat} (h : xs.Perm ys) (ρ : De
 /-- the cells a word meets -/
 def Cells (L : List (Nat × Bool)) (x : Nat) : Prop := ∀ p ∈ L, x.testBit p.1 = p.2
 
-/-- ★ The action of a measuring command on admitted word pairs, once its record wires `R` are
+/-- The action of a measuring command on admitted word pairs, once its record wires `R` are
 forgotten. -/
 def MargAction {dim : Nat} (C : BaseCom dim) (inp : Nat → Nat) (R : List Nat)
     (out : Nat → Nat) : Prop :=
@@ -1910,7 +1910,7 @@ theorem word_inner (dim : Nat) {x y : Nat} (hx : x < 2 ^ dim) (hy : y < 2 ^ dim)
     · simp [hx']
 
 open Classical in
-/-- ★ the projector onto the admitted machine words -/
+/-- the projector onto the admitted machine words -/
 noncomputable def setProj (dim : Nat) (adm : Nat → Prop) : Square dim :=
   ∑ x ∈ (Finset.range (2 ^ dim)).filter adm, word dim x * (word dim x)ᴴ
 
@@ -2056,7 +2056,7 @@ theorem trace_mul_forgetRest_eq_set {dim : Nat} (P : Square dim) (rs : List Nat)
       trace_mul_resetAt_eq_set P (hw w List.mem_cons_self) (hX w List.mem_cons_self)
         (hb w List.mem_cons_self)]
 
-/-- ★★ **Support on an admitted word set transports back through forgetting**, for a positive
+/-- **Support on an admitted word set transports back through forgetting**, for a positive
 state, when the set ignores every forgotten wire. -/
 theorem setSupport_of_forgetRest {dim : Nat} (adm : Nat → Prop) (rs : List Nat)
     (hw : ∀ w ∈ rs, w < dim) (hs : ∀ w ∈ rs, SetFrame adm w) (ρ : DensityMat dim)
@@ -2153,7 +2153,7 @@ theorem outer_label_word (dim : Nat) (f g : Nat → Bool) :
   show f_to_vec dim f * (f_to_vec dim g)ᴴ = _
   rw [hc f, hc g]
 
-/-- ★ on one admitted pair, forgetting earlier wires `B` commutes with the row -/
+/-- on one admitted pair, forgetting earlier wires `B` commutes with the row -/
 theorem MargAction.forget_pair {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat}
     {R : List Nat} (hC : MargAction C inp R g) (B : List Nat) (hB : ∀ w ∈ B, w < dim)
     (adm : Nat → Prop) (hsB : ∀ w ∈ B, SetFrame adm w)
@@ -2180,7 +2180,7 @@ theorem MargAction.forget_pair {dim : Nat} {C : BaseCom dim} {inp g : Nat → Na
       rw [← hgB x hx ha w hw, ← hgB x' hx' ha' w hw]; exact h' w hw))]
 
 open Classical in
-/-- ★★ On a positive state whose retained part is supported on the row's admitted words,
+/-- On a positive state whose retained part is supported on the row's admitted words,
 forgetting the earlier wires `B` commutes with the row. -/
 theorem MargAction.forget_comm {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat}
     {R : List Nat} (hC : MargAction C inp R g) (B : List Nat) (hB : ∀ w ∈ B, w < dim)
@@ -2233,7 +2233,7 @@ theorem MargAction.on_wordKet {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat
   rw [h, forgetRest_word_pair_clean dim R hR (hgR x (Finset.mem_range.mp hx))
     (hgR z (Finset.mem_range.mp hz))]
 
-/-- ★★ **The sequencing step.** A positive state whose retained part (earlier records `B`
+/-- **The sequencing step.** A positive state whose retained part (earlier records `B`
 forgotten) is a superposition of the row's admitted words; after the row, forgetting `R` and
 `B` leaves the superposition of the row's output words. The admitted set ignores `B`. -/
 theorem MargAction.afterS {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat} {R B : List Nat}
@@ -2274,7 +2274,7 @@ theorem MargAction.after {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat} {R 
 
 /-! ### Parsed measuring columns -/
 
-/-- ★ the parsed column `Σ z < 2^dim . α(z) * (|E⟩_q[0, LO) ⊗ |E >> HI⟩_q[HI, dim))`: every
+/-- the parsed column `Σ z < 2^dim . α(z) * (|E⟩_q[0, LO) ⊗ |E >> HI⟩_q[HI, dim))`: every
 wire but the record band `[LO, HI)` -/
 def gapKet (LO HI E : SExpr) : Ket :=
   .sum "z" ((SExpr.lit 2).pow (.var "dim"))
@@ -2398,7 +2398,7 @@ theorem wordKet_posSemidef (dim : Nat) (u : Nat → Nat) (a : Nat → ℂ) :
     (wordKet dim u a * (wordKet dim u a)ᴴ).PosSemidef :=
   Matrix.posSemidef_self_mul_conjTranspose _
 
-/-- ★ The parsed measuring row, and nothing else, determines the command's marginal pair
+/-- The parsed measuring row, and nothing else, determines the command's marginal pair
 action. -/
 theorem margAction_of_gapBlock (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ctx)
     (C : BaseCom dim) (P LO HI Q : SExpr) (p q : Nat → Nat) (lo hi : Nat)
@@ -2446,7 +2446,7 @@ theorem margAction_of_gapBlock (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c
     outKet_single dim _ z' hz'] at h
   exact h
 
-/-- ★ A measuring parent's row, from the retained state of its command on every admitted
+/-- A measuring parent's row, from the retained state of its command on every admitted
 superposition. -/
 theorem block_of_gapState (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ctx)
     (C : BaseCom dim) (P LO HI Q : SExpr) (p q : Nat → Nat) (lo hi : Nat)
@@ -2501,7 +2501,7 @@ theorem block_of_gapState (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ct
 
 /-! ### Parsed phase columns -/
 
-/-- ★ the parsed column `Σ z < 2^dim . α(z) * (S * |E⟩_q[0, dim))`: a word with a phase -/
+/-- the parsed column `Σ z < 2^dim . α(z) * (S * |E⟩_q[0, dim))`: a word with a phase -/
 def phaseKet (S E : SExpr) : Ket :=
   .sum "z" ((SExpr.lit 2).pow (.var "dim"))
     (.smul (.amp "α" (.var "z")) (.smul S (.w (.ketE E (.range .q (.lit 0) (.var "dim"))))))
@@ -2576,7 +2576,7 @@ theorem block_of_not_req (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ctx
   intro a hreq
   exact absurd hreq (hno a)
 
-/-- ★ A measuring row from its pair marginals. -/
+/-- A measuring row from its pair marginals. -/
 theorem block_of_margAction (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ctx)
     (C : BaseCom dim) (P LO HI Q : SExpr) (p q : Nat → Nat) (lo hi : Nat)
     (hbind : b.binders = [("α", none)])
@@ -2638,7 +2638,7 @@ noncomputable def relCell {dim : Nat} (P : BaseCom dim) (q r : Nat) : BaseCom di
   Com.useq (Com.embedU (BaseUCom.H q))
     (Com.useq (writeCell dim q r) (Com.meas r (Com.useq P (Com.embedU (BaseUCom.X q))) Com.cskip))
 
-/-- ★ a phase command's row, as its action on every basis pair -/
+/-- a phase command's row, as its action on every basis pair -/
 theorem phase_outer_of_pair {dim : Nat} {P : BaseCom dim} {s : Nat → ℂ}
     (h : PairAction P id (fun z ↦ s z • word dim z)) (a b : Nat → Bool) :
     c_eval P (outerOf dim a b) =
@@ -2648,7 +2648,7 @@ theorem phase_outer_of_pair {dim : Nat} {P : BaseCom dim} {s : Nat → ℂ}
   rw [outer_label_word, h', Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
     smul_smul]
 
-/-- ★ one trip: the bit is removed coherently and the record becomes a fair bit -/
+/-- one trip: the bit is removed coherently and the record becomes a fair bit -/
 theorem relCell_pair {dim : Nat} {P : BaseCom dim} {ω : (Nat → Bool) → ℂ} {q r : Nat}
     (hq : q < dim) (hr : r < dim) (hqr : q ≠ r)
     (hP : ∀ a b, c_eval P (outerOf dim a b) = (ω a * star (ω b)) • outerOf dim a b)

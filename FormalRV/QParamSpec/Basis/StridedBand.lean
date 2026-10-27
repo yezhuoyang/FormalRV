@@ -1,7 +1,7 @@
 /-
   FormalRV.QParamSpec.Basis.StridedBand — **THE WRITER-CELL LAYER OVER `Rail`'s STRIDED BAND.**
 
-  ⚠⚠ **CORRECTION (2026-08-29).  THIS FILE'S ORIGINAL HEADER AND COMMIT MESSAGE WERE WRONG.**
+  **CORRECTION (2026-08-29).  THIS FILE'S ORIGINAL HEADER AND COMMIT MESSAGE WERE WRONG.**
   They said `Corpus/Rail.lean` §9b was "contiguous-only" and that eleven open rows "cannot reach
   that rail".  BOTH ARE FALSE.  `Rail.lean` has had a complete strided section since 2026-08-23
   (`c945d2de`) — `wires_strided_q`, `stride_cells`, `stride_zipIdx_mem`, `writeBits_stride_at`,
@@ -9,7 +9,7 @@
   strided band, was proved with it on 2026-08-26 (`122f1665`).  So `gidneyModAddBack` was NOT
   "the first row on a strided band" either.
 
-  ★ WHAT IS ACTUALLY NEW HERE is the WRITER-CELL layer, which `Rail` stops short of:
+  WHAT IS ACTUALLY NEW HERE is the WRITER-CELL layer, which `Rail` stops short of:
 
       writerCells_strided_mem   which wire and which bit a strided `ketE` cell carries
       basisOf_strided_q         the `BasisFn` a strided `assumes` prepares
@@ -17,7 +17,7 @@
   §1 and §4 are now CONVENIENCE WRAPPERS, derived from `Rail`'s own lemmas rather than reproved —
   they pre-supply the cell count so a caller does not carry `(hi - lo + st - 1) / st` around.
 
-  ⚠ HOW THE DUPLICATION HAPPENED, so it does not happen a third time: I grepped for
+  HOW THE DUPLICATION HAPPENED, so it does not happen a third time: I grepped for
   `writerCells.*strided` (correctly absent) and read `Band.wires`' definition — but never grepped
   for `wires_strided`, THE NAME I WAS ABOUT TO WRITE.  Grep the name you are about to define.
 
@@ -35,7 +35,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 
-/-! ## §1 ★★★★★★ THE WIRE LIST OF A STRIDED `q`-BAND
+/-! ## §1 THE WIRE LIST OF A STRIDED `q`-BAND
 
 The mirror of `wires_range_zero`.  Three `SExpr`s are evaluated instead of one, and the count is
 passed in rather than computed — see the header for why a division would be a trap. -/
@@ -53,7 +53,7 @@ theorem wires_strided_q (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : SExpr)
       hn]
   rfl
 
-/-! ## §2 ★★★★★★ ONE CELL OF A STRIDED KET
+/-! ## §2 ONE CELL OF A STRIDED KET
 
 The mirror of `writerCells_range_mem`.  A row consumes this to learn, of an arbitrary cell the
 writer produced, WHICH wire it is and WHICH bit it carries — the strided case differs only in that
@@ -80,7 +80,7 @@ theorem writerCells_strided_mem (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST e : 
     simp [hget]
   · simp
 
-/-! ## §3 ★★★★★ AND THE BASIS STATE IT PREPARES
+/-! ## §3 AND THE BASIS STATE IT PREPARES
 
 `basisOf` is `writeBits` over exactly the list §1 computes, so this is §1 transported.  A row uses
 it to name the concrete `BasisFn` its `assumes` hands the channel. -/
@@ -98,7 +98,7 @@ theorem basisOf_strided_q (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST e : SExpr)
   simp only [basisOf, wires_strided_q de F c LO HI ST lo hi st n hlo hhi hst hst0 hn,
              valN_toN he]
 
-/-! ## §4 ★★★★ THE STRIDE-3 TARGET REGISTER, NAMED
+/-! ## §4 THE STRIDE-3 TARGET REGISTER, NAMED
 
 `Gidney2025.prog` writes `q[base+1, base+3*W+1 : 3)` wherever it means "the target register".
 This is that band's wire list, with the ceiling discharged once so no row repeats the `omega`. -/
@@ -117,9 +117,9 @@ theorem wires_targetBand (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : SExpr) (W
   wires_strided_q de F c LO HI ST 1 (3 * W + 1) 3 W hlo hhi hst (by omega)
     (strideThree_count W)
 
-/-! ## §5 ★★★★★ THE SAME BAND IN `c`-SPACE — AND THE `recBase` IT CARRIES
+/-! ## §5 THE SAME BAND IN `c`-SPACE — AND THE `recBase` IT CARRIES
 
-⚠⚠ `Band.wires` PREPENDS `c.recBase` to a `Space.c` band, and NOTHING ON THE CIRCUIT SIDE DOES:
+`Band.wires` PREPENDS `c.recBase` to a `Space.c` band, and NOTHING ON THE CIRCUIT SIDE DOES:
 `Circ.toBaseCom`'s `.measure` and `.cif` arms read the record index UNSHIFTED (`GateLangLower.lean`
 says so in its own comment — *"THE RECORD INDEX IS **NOT** SHIFTED BY `off`"*).  So a row whose
 gadget READS `c[e]` has to pin `recBase = 0`, or the assertion and the circuit are talking about
@@ -142,13 +142,13 @@ theorem wires_strided_c (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : SExpr)
 
 /-! ## §V ANTI-VACUITY — the stride-zero arm is REACHABLE, and dropping `0 < st` is FALSE
 
-★ `Band.wires` has an explicit `if st == 0 then []` arm, so a strided band whose stride evaluates
+`Band.wires` has an explicit `if st == 0 then []` arm, so a strided band whose stride evaluates
 to zero has NO wires at all.  §1's conclusion at `st = 0` would say the wire list is
 `(List.range n).map (fun _ => lo)` — a nonempty list of copies of `lo` as soon as `n > 0`.  So the
 hypothesis is not bookkeeping: without it §1 is false, and `wires_strided_stride_zero` below is the
 counterexample.
 
-★ The second control checks §1 is not silently about the CONTIGUOUS band: at stride 3 the list
+The second control checks §1 is not silently about the CONTIGUOUS band: at stride 3 the list
 `[1, 4, 7]` is not `List.range 3`, so nothing here could have been proved by reusing §9b. -/
 
 section AntiVacuity

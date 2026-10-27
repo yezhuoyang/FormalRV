@@ -130,7 +130,7 @@ theorem vOut_apply (w : String → Nat) (aenv : ArrEnv) (m : Nat) (g : Nat → �
       (g (famEnc w p) * ph w aenv m p) • f_to_vec (w "dim") (outL w aenv m p) := by
   simp [vOut, LinearMap.sum_apply, smul_smul]
 
-/-- ★ The parsed row on its whole family at one amplitude table, forgetting any wires past its
+/-- The parsed row on its whole family at one amplitude table, forgetting any wires past its
 record band. -/
 theorem row_family (Fs : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (w s : ℂ))
@@ -227,7 +227,7 @@ theorem vOut_single (w : String → Nat) (aenv : ArrEnv) (m : Nat) (p : Member)
       zero_smul]
   · intro h; exact absurd hp h
 
-/-- ★ The parsed row on the pair of any two members, with its phases. -/
+/-- The parsed row on the pair of any two members, with its phases. -/
 theorem row_members (Fs : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (w s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -378,7 +378,7 @@ theorem meets_cells (w : String → Nat) (m : Nat) (f : Nat → Bool) :
     · exact h6 t ht
     · exact h7
 
-/-- ★ A label meeting the row's cells is its row member's entry label on the register. -/
+/-- A label meeting the row's cells is its row member's entry label on the register. -/
 theorem inL_canon (w : String → Nat) (h : Layout w) (m : Nat) (f : Nat → Bool)
     (hf : Meets (cells w m) f) (q : Nat) (hq : q < w "dim") :
     inL w m (canonOf w f) q = f q := by
@@ -444,7 +444,7 @@ theorem inL_canon (w : String → Nat) (h : Layout w) (m : Nat) (f : Nat → Boo
   rw [if_neg c10, if_pos (by omega : 0 ≤ q ∧ q < 0 + w "dim"), Nat.sub_zero,
     testBit_bitWord _ _ _ hq]
 
-/-- ★ The parsed row on the pair of any two labels meeting its cells with an accumulator below
+/-- The parsed row on the pair of any two labels meeting its cells with an accumulator below
 the modulus: each goes to its row member's exit label, with the member's phase. -/
 theorem row_clean (Fs : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (w s : ℂ))

@@ -189,7 +189,7 @@ theorem lab_zc (n : Nat) (x : Nat × Nat) (hz : x.1 < 2 ^ v "dim") :
   rw [spT_eq v h x.1 hz]
   rfl
 
-/-- ★ the first loop on a pair of the tail's family, from the parsed `gLoop1` row -/
+/-- the first loop on a pair of the tail's family, from the parsed `gLoop1` row -/
 theorem loop_pairs (x x' : Nat × Nat) (hx : x ∈ TS v) (hx' : x' ∈ TS v) :
     forgetRest (v "dim") (R1 F c v) (c_eval (HoareLoop1Lowering.command (loopValues v) aenv)
         (outerOf (v "dim") (tl TT v (arrAt aenv "Tanf") 0 x) (tl TT v (arrAt aenv "Tanf") 0 x'))) =
@@ -207,7 +207,7 @@ theorem loop_pairs (x x' : Nat × Nat) (hx : x ∈ TS v) (hx' : x' ∈ TS v) :
     lab_zc v TT aenv h _ x' hz'.1] at e
   exact e
 
-/-- ★ the first loop on the tail's family -/
+/-- the first loop on the tail's family -/
 theorem loop_stage (a : Nat × Nat → ℂ) :
     forgetRest (v "dim") (R1 F c v) (c_eval (HoareLoop1Lowering.command (loopValues v) aenv)
         (superOf (v "dim") (TS v) a (tl TT v (arrAt aenv "Tanf") 0))) =
@@ -436,7 +436,7 @@ variable (c : Ctx) (v : String → Nat) (h : Layout v)
   (R : List Nat) (hR : ∀ w ∈ R, v "cb" ≤ w ∧ w < mzBase v)
 include h hTo hR
 
-/-- ★ the readout chain reads the clean rail into clean records: the family is unchanged -/
+/-- the readout chain reads the clean rail into clean records: the family is unchanged -/
 theorem mz_stage (hdl : ∀ x ∈ TS v, ∀ k < v "D", T x (v "dlogBase" + 1 + 3 * k) = false)
     (ρ : DensityMat (v "dim")) (I : BrInv [] R (TS v) (fun _ ↦ a) (fun _ ↦ T) ρ) :
     BrInv [] R (TS v) (fun _ ↦ a) (fun _ ↦ T)
@@ -466,7 +466,7 @@ theorem mz_stage (hdl : ∀ x ∈ TS v, ∀ k < v "D", T x (v "dlogBase" + 1 + 3
 
 include hv hTa hTp
 
-/-- ★ one window returns the family's labels, its releases' records forgotten -/
+/-- one window returns the family's labels, its releases' records forgotten -/
 theorem window_step (F : Nat) (j : Nat) (hj : j < v "W1") (ρ : DensityMat (v "dim"))
     (I : BrInv [] (TB R v j) (TS v) (fun _ ↦ a) (fun _ ↦ T) ρ) :
     BrInv [] (TB R v (j + 1)) (TS v) (fun _ ↦ a) (fun _ ↦ T)
@@ -601,7 +601,7 @@ theorem window_step (F : Nat) (j : Nat) (hj : j < v "W1") (ρ : DensityMat (v "d
     (fun _ _ x hx q hq ↦ wU_eq v j h hj (T x) (hTa x hx) (hTp x hx) q hq)
   exact I8
 
-/-- ★ the windows, one after another -/
+/-- the windows, one after another -/
 theorem windows_run (F : Nat) (ρ : DensityMat (v "dim"))
     (I : BrInv [] R (TS v) (fun _ ↦ a) (fun _ ↦ T) ρ) :
     ∀ n, n ≤ v "W1" → BrInv [] (TB R v n) (TS v) (fun _ ↦ a) (fun _ ↦ T)
@@ -642,7 +642,7 @@ theorem dl_zero (F : Nat) (y : Nat) (hy : y < 2 ^ v "m") :
   unfold dA
   rw [HoareDlogTelescoping.iteration_telescopes, HoareDlogTelescoping.current_tail, Nat.zero_mod]
 
-/-- ★ the framed tail's run: its family, the loop's and releases' records forgotten -/
+/-- the framed tail's run: its family, the loop's and releases' records forgotten -/
 theorem tail_run (a : Nat × Nat → ℂ) :
     forgetRest (v "dim") (TB (R1 F c v) v (v "W1"))
         (c_eval (HoareTailRow.command v aenv tb)

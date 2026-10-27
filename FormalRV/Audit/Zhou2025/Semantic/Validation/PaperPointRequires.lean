@@ -138,7 +138,7 @@ theorem req : ZhSrcReq v T tb := by
     vehR0, vehB, hP]
   all_goals decide +kernel
 
-/-- ★ **The parsed `requires` of `zhou2025` holds at the Table II point.** -/
+/-- **The parsed `requires` of `zhou2025` holds at the Table II point.** -/
 theorem requires_holds (F : Nat) : SProp'.holds zhDefs (F + 6) context zhTop.requires := by
   obtain ⟨-, -, -, vN, -, -, vgInv, -⟩ := v_eq
   exact zh_requires_of_req F context v T tb (witnessCtx_var params arrs) (fun _ ↦ rfl) (fun _ ↦ rfl)
@@ -154,7 +154,7 @@ def env : FormalRV.Shor.Program.GateLang.VarEnv := params
 /-- The program's arrays at the point: the two tables. -/
 def aenv : FormalRV.Shor.Program.GateLang.ArrEnv := [("T", T), ("Tbar", tb)]
 
-/-- ★★ **The source row of `zhou2025` at the Table II point**: the parsed program lowers to a
+/-- **The source row of `zhou2025` at the Table II point**: the parsed program lowers to a
 command that meets `assumes`/`ensures` and reads a recoverable outcome with probability at least
 `1 − ehTail(1003, 1023, 2^1030, 2^1006) − 2^{−7}`. -/
 theorem source_row_at_point (F fuel : Nat) :
@@ -174,7 +174,7 @@ theorem source_row_at_point (F fuel : Nat) :
   rw [evalF_add_any, evalF_var_any, evalF_lit_any, show contextR.lookupVar "ctrl" = (v "ctrl" : ℂ)
     from witnessCtx_var params arrs "ctrl", vctrl, ← Nat.cast_add, FormalRV.QParamSpec.BasisRail.toN_cast]
 
-/-- ★ The machine-layout premises of the compilation's theorems are jointly satisfiable at this
+/-- The machine-layout premises of the compilation's theorems are jointly satisfiable at this
 point (`Witness.layout_of_room`): `2·2^64` wires lie between the end of the data region,
 `ctrl + 1 + recSlots`, and `dim`.  Not shown here: that the artifact's computed footprint fits the
 pool (it is not evaluated at the paper point). -/

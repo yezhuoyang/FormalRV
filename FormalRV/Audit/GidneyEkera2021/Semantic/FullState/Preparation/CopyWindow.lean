@@ -14,7 +14,7 @@ namespace GEFullStatePilot
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs copyWindowN
@@ -220,7 +220,7 @@ theorem cw_req (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
     exact ge_copyTgt_value F _ _ _ addrBase w (valN_var _ _ _ _ _ (hc.get "addrBase" addrBase))
       (valN_var _ _ _ _ _ (hc.get "w" w))
 
-/-- ★ The new full-state `copyWindowTo` row, from the leaf's own gates. -/
+/-- The new full-state `copyWindowTo` row, from the leaf's own gates. -/
 theorem cw_block (F dim w yBase j addrBase : Nat) (c : Ctx)
     (hc : Binds c (cwBinds dim w yBase j addrBase)) :
     Block newCW newDefs (F + 2 * w + 2) c dim (cwCom dim w yBase j addrBase) := by
@@ -230,7 +230,7 @@ theorem cw_block (F dim w yBase j addrBase : Nat) (c : Ctx)
   intro g hreq
   exact cw_pairAction (cw_geom (F + 2 * w + 1) _ (hc.amp g) hreq)
 
-/-- ★ The parsed `copyWindowTo` call meets its full-state row. -/
+/-- The parsed `copyWindowTo` call meets its full-state row. -/
 theorem cw_parsedCall (F G dim w yBase j addrBase : Nat) (c : Ctx)
     (hc : Binds c (cwBinds dim w yBase j addrBase)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

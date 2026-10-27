@@ -2,13 +2,13 @@
   FormalRV.Audit.Gidney2025.Resource.Qft — §17-§21.
 
   * §17 `gQftMeasure` — the thirteenth column, and the semi-classical QFT's own ladder.
-  * §19 ⚠⚠⚠ `lookupPP` — the cost model is MEASURED AND EXACT; the blocker was the array.
+  * §19 `lookupPP` — the cost model is MEASURED AND EXACT; the blocker was the array.
   * §20 `lookupPP` — the fourteenth column, and the first with a REAL TABLE on both channels.
   * §21 `gLoop1` — the fifteenth column, and the first composite over `lookupPP`.
 
   Split out of `Gidney2025/ResourceProof.lean` on 2026-08-26; content byte-identical.
 
-  ⚠ THE `private` KEYWORD WAS DROPPED FROM 36 HELPER LEMMAS ACROSS THE LANE, AND FROM NOTHING
+  THE `private` KEYWORD WAS DROPPED FROM 36 HELPER LEMMAS ACROSS THE LANE, AND FROM NOTHING
   ELSE.  Seventeen of them are spent across what are now module boundaries (`qft_*` by §33,
   `l2_*`/`u2_*`/`l3Total_*` by §31, `evalF_sum_fin` by §30/§31/§32/§33), and a `private` cannot
   cross one.  THE SPLIT IS WHAT MADE THOSE CROSSINGS VISIBLE — inside one 17,101-line file they
@@ -29,21 +29,21 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §17 ★★★★★★ **`gQftMeasure` — THE THIRTEENTH COLUMN, AND THE SEMI-CLASSICAL QFT'S OWN**
+/-! ## §17 **`gQftMeasure` — THE THIRTEENTH COLUMN, AND THE SEMI-CLASSICAL QFT'S OWN**
 
-★ §7 listed this one as blocked on "A + the nested `for 1 ≤ d < min(g, u+1)`".  Blocker A was
+§7 listed this one as blocked on "A + the nested `for 1 ≤ d < min(g, u+1)`".  Blocker A was
 already shut; the nested loop is not a rule at all — it is a `for` of `when c[…]: CX(…)`, whose
 cost is its trip count because `Circ.costN?` charges a `cif` **by its body** (`GateLang.lean:2017`,
 `if n == 0 then b.costN? 0 …`).  §17a states that once, generically in the four index expressions,
 and both fans of every trip go through it.
 
-⚠⚠ **THE `Σ` RUNS THE INDICES BACKWARDS, AND THAT IS THE WHOLE OF THE ARITHMETIC.**  The circuit's
+**THE `Σ` RUNS THE INDICES BACKWARDS, AND THAT IS THE WHOLE OF THE ARITHMETIC.**  The circuit's
 trip `u` fans over `min(g, u+1)`; the `cliffQft` line sums `cliffGrad(g, w, k)` over `k < w−1`,
 whose `min` is `min(g, w−k)`.  Those are the SAME multiset — `k = w−2−u` — and
-`Finset.sum_range_reflect` is the step, exactly as §8's `rzCost` sum needed it.  ⚠ Stated rather
+`Finset.sum_range_reflect` is the step, exactly as §8's `rzCost` sum needed it.  Stated rather
 than absorbed: if the artifact ever re-indexes one side, `qft_cliff_sum` is the line that fails.
 
-★ THE `w` IN `cliffQft(w, g) = w + Σ …` IS THE `w` HADAMARDS, ONE PER `gQftStage`, AND ITS PLACE IS
+THE `w` IN `cliffQft(w, g) = w + Σ …` IS THE `w` HADAMARDS, ONE PER `gQftStage`, AND ITS PLACE IS
 NOT COSMETIC: our per-trip Clifford count is `2·(min − 1) + (14g − 15) + 1`, and the trailing `+1`
 is the trip's own stage.  `1 + (w−1)` of those is the leading `w`.  A column that put the stage
 Cliffords inside `cliffGrad` would agree on the total and disagree on every partial sum. -/
@@ -52,7 +52,7 @@ qparmspec_def gQftReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gQft
 
 /-! ### §17a THE TWO REUSABLE PIECES
 
-⚠ Neither is a new induction.  `cost_call_head_forRange_sum_bdd` is `elab_call_idM`, `elab_seq`,
+Neither is a new induction.  `cost_call_head_forRange_sum_bdd` is `elab_call_idM`, `elab_seq`,
 `elab_forRange`, `Grover.cost_seq` and §15a's bounded rule composed — the same wrapper
 `cost_call_forRange_sum_bdd` already is, for a body whose loop carries a straight-line prefix. -/
 
@@ -80,7 +80,7 @@ theorem cost_call_head_forRange_sum_bdd {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
       FormalRV.QParam.elab_forRange, hn]
   exact FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hhd (cost_unrollAsc_sum_bdd lenv aenv 0 x nv hcell)
 
-/-- ★★ **A `for 1 ≤ d < B` OF `when c[…]: CX(…)` COSTS `B − 1` CLIFFORDS** — generic in all four
+/-- **A `for 1 ≤ d < B` OF `when c[…]: CX(…)` COSTS `B − 1` CLIFFORDS** — generic in all four
     index expressions, because the `cif` guard never reaches the tally. -/
 theorem cif_fan_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bnd sE aE bE : GExpr) (nv : Nat) (hb : bnd.eval eenv aenv = nv + 1) :
@@ -96,7 +96,7 @@ theorem cif_fan_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, Cost.mk.injEq]
   and_intros <;> omega
 
-/-- ⚠ ANTI-VACUITY for §17a — the fan really does count, and the `when` really is transparent:
+/-- ANTI-VACUITY for §17a — the fan really does count, and the `when` really is transparent:
     a two-trip fan costs `1`, a five-trip fan costs `4`. -/
 theorem cif_fan_cost_is_satisfiable :
     Circ.cost? [] [] (elabAt gGadgets [] 3 []
@@ -111,7 +111,7 @@ theorem gCtxQ_vars (dim w g : Nat) :
     (gCtxQ dim w g).vars =
       [ ("dim", ((dim : ℕ) : ℂ)), ("w", ((w : ℕ) : ℂ)), ("g", ((g : ℕ) : ℂ)) ] := rfl
 
-/-- ★ trip `k` (the loop runs `u = 1 + k`): TWO fans of `min(g, u+1) − 1` CX, one
+/-- trip `k` (the loop runs `u = 1 + k`): TWO fans of `min(g, u+1) − 1` CX, one
     `gidneyAddNoCarry(g)` and one `gQftStage`.  Written at `g = jg + 2` for the same reason §16's
     trips are written at `j`: `gidneyAddNoCarry_elab_cost` is stated there. -/
 def qftTrip (jg k : Nat) : Cost :=
@@ -168,7 +168,7 @@ theorem gCliffAdd_lookup :
       ∧ d.body = SExpr.sub (SExpr.mul (.lit 14) (.var "n")) (.lit 15) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★ RAIL MATERIAL — the ℕ bridge for `.min`.  §8's `gGradientPrep` did this inline at a literal
+/-- RAIL MATERIAL — the ℕ bridge for `.min`.  §8's `gGradientPrep` did this inline at a literal
     `2`; a `Σ` body needs it at two arbitrary sub-expressions. -/
 theorem evalF_min_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
     (ha : SExpr.evalF de f c a = ((av : ℕ) : ℂ)) (hb : SExpr.evalF de f c b = ((bv : ℕ) : ℂ)) :
@@ -183,7 +183,7 @@ theorem evalF_min_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : N
       exact_mod_cast (by omega : bv < av)
     rw [if_neg hre, Nat.min_eq_right (by omega)]
 
-/-- ★ `max(0, e)` where `e` already reads as a ℕ — which is what a ℕ-monus `resource` line means. -/
+/-- `max(0, e)` where `e` already reads as a ℕ — which is what a ℕ-monus `resource` line means. -/
 theorem evalF_max_zero_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (bv : Nat)
     (ha : SExpr.evalF de f c a = ((0 : ℕ) : ℂ))
     (hb : SExpr.evalF de f c b = ((bv : ℕ) : ℂ)) :
@@ -202,8 +202,8 @@ theorem cliffAdd_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (evalF_mul_nat gDefs F c1 _ _ 14 _ (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hn1]))
     (evalF_lit_any _ _ _ _)
 
-/-- ★★★★★ `cliffGrad(g, w, j) = 2·(min(g, w−j) − 1) + (14g − 15)`, at arbitrary arguments.
-    ⚠ THE `max(0, ·)` IS DISCHARGED, NOT DROPPED: it is `min(g, w−j) − 1`, and `2 ≤ g` together
+/-- `cliffGrad(g, w, j) = 2·(min(g, w−j) − 1) + (14g − 15)`, at arbitrary arguments.
+    THE `max(0, ·)` IS DISCHARGED, NOT DROPPED: it is `min(g, w−j) − 1`, and `2 ≤ g` together
     with `1 ≤ w − j` is exactly what makes it non-negative — the block's own `requires` supplies
     the first and the `Σ`'s own bound the second. -/
 theorem cliffGrad_app_value (F : Nat) (c : Ctx) (gE wE jE : SExpr) (gv wv jv : Nat)
@@ -319,15 +319,15 @@ theorem qft_rot_sum (w jg : Nat) :
     ∑ k ∈ Finset.range (w - 1), (qftTrip jg k).rot = 0 := by
   simp [qftTrip]
 
-/-- ★ the `meas:` line's two shapes meet: `w` stage outcomes plus `(w−1)(g−1)` adder slots is
-    `1` (the hoisted stage) plus `(w−1)` trips of `(g−1) + 1`.  ⚠ NOT `omega`'s job — the products
+/-- the `meas:` line's two shapes meet: `w` stage outcomes plus `(w−1)(g−1)` adder slots is
+    `1` (the hoisted stage) plus `(w−1)` trips of `(g−1) + 1`.  NOT `omega`'s job — the products
     are non-linear in `w−1`, which is why `(w−1)·(jg+2)` has to be split by `ring` first. -/
 theorem qft_meas_total (w jg : Nat) (hw : 1 ≤ w) :
     1 + (w - 1) * (jg + 2) = w + (w - 1) * (jg + 1) := by
   have hsplit : (w - 1) * (jg + 2) = (w - 1) * (jg + 1) + (w - 1) := by ring
   omega
 
-/-- ★★★★★ **THE REFLECTION.**  The circuit fans over `min(g, u+1)` at trip `u`; the `cliffQft`
+/-- **THE REFLECTION.**  The circuit fans over `min(g, u+1)` at trip `u`; the `cliffQft`
     line sums `min(g, w−k)` over `k < w−1`.  `k = w−2−u` matches them term for term, and
     `Finset.sum_range_reflect` is the whole of the step. -/
 theorem qft_cliff_sum (w jg : Nat) (hw : 1 ≤ w) :
@@ -454,7 +454,7 @@ theorem gQftMeasure_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, Cost.mk.injEq]
     and_intros <;> first | omega | trivial
 
-/-! ### §17f ★★★★★★ **THE THIRTEENTH COLUMN, WELDED** -/
+/-! ### §17f **THE THIRTEENTH COLUMN, WELDED** -/
 
 theorem gQftMeasure_resource_is_the_parse :
     gQftReq.resource =
@@ -498,7 +498,7 @@ theorem gQftMeasure_R_count_parsed (dim w jg : Nat) (hw : 1 ≤ w) :
       = 1 + ∑ k ∈ Finset.range (w - 1), (qftTrip jg k).cliff
     exact (qft_cliff_sum w jg hw).symm
 
-/-- ★★★★★★ **`gQftMeasure`'s COLUMN HOLDS** — five keys, all five constrained. -/
+/-- **`gQftMeasure`'s COLUMN HOLDS** — five keys, all five constrained. -/
 theorem gQftMeasure_R_count_parsed_holds (dim wv jg : Nat) (env : VarEnv) (off : Nat)
     (bE wE gbE gE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (hwE : wE.eval env [] = wv) (hgE : gE.eval env [] = jg + 2) (hw : 1 ≤ wv) :
@@ -509,7 +509,7 @@ theorem gQftMeasure_R_count_parsed_holds (dim wv jg : Nat) (env : VarEnv) (off :
     (gQftMeasure_elab_cost env env off bE wE gbE gE cbE m hm wv jg hwE hgE)
     (gQftMeasure_R_count_parsed dim wv jg hw)
 
-/-- ⚠ ANTI-VACUITY, **INSIDE THE BLOCK'S OWN `requires`.**  `gQftMeasure` requires
+/-- ANTI-VACUITY, **INSIDE THE BLOCK'S OWN `requires`.**  `gQftMeasure` requires
     `0 < w ∧ 2 ≤ g ∧ (gradBase + 3·g ≤ base ∨ (base + w ≤ gradBase ∧ gradBase + 3·g ≤ top))
     ∧ base + w ≤ top ∧ top ≤ dim ∧ cb + w + (w−1)(g−1) ≤ dim ∧ top ≤ cb`.  At `w = 4, g = 3,
     gradBase = 0, base = 16, cb = 64, top = 20, dim = 128`: `0 < 4` ✓, `2 ≤ 3` ✓, `0 + 9 ≤ 16` ✓
@@ -529,7 +529,7 @@ theorem gQftMeasure_unelaborated_call_refuses_to_price (env : VarEnv) :
         (Circ.call "gQftMeasure" [.lit 16, .var "w", .lit 0, .lit 3, .lit 64] MapExpr.idM))
       = none := rfl
 
-/-- ⚠⚠ THE NEGATIVE CONTROL — **THE `min(g, u+1)` GUARD IS REAL.**  At `w = 4` the fan saturates
+/-- THE NEGATIVE CONTROL — **THE `min(g, u+1)` GUARD IS REAL.**  At `w = 4` the fan saturates
     at `g`, so widening `g` from `3` to `4` must move the Clifford count by MORE than the adder's
     own `14` per trip if the `min` is being read, and by exactly `3 × 14` if it is being ignored.
     Measured: `3 × 14 = 42` from the adders plus `2` from the one trip whose fan grows — `44`. -/
@@ -540,14 +540,14 @@ theorem gQftMeasure_min_guard_is_live :
         (Circ.call "gQftMeasure" [.lit 16, .lit 4, .lit 0, .lit 3, .lit 64] MapExpr.idM)) := by
   decide
 
-/-! ## §19 ⚠⚠⚠ **`lookupPP` — THE COST MODEL IS MEASURED AND EXACT.  THE BLOCKER IS THE ARRAY
+/-! ## §19 **`lookupPP` — THE COST MODEL IS MEASURED AND EXACT.  THE BLOCKER IS THE ARRAY
 CHANNEL, AND IT WOULD MAKE THE COLUMN *HOLLOW*, NOT FALSE.**
 
 **DATED 2026-08-25.  RE-MEASURE BEFORE QUOTING.**
 
 `lookupPP` is the gate for seven of the twelve columns still open (`gLoop1`, `gLoop3Step`,
 `gLoop4Step`, `gUnloop3Step` and the three loops over them), so it is the next one to close and
-this section is what the next agent should start from.  ★ **The obstacle is NOT a missing loop
+this section is what the next agent should start from.  **The obstacle is NOT a missing loop
 rule and NOT the arithmetic.**  Both are measured below and both come out exact:
 
     powerProduct(k)         cliff = k + 1                 toff = 2^k − k − 1 = toffLk(k)
@@ -558,14 +558,14 @@ with `cliffPPTotal(k) = 5·(2^k − k − 1) + 2k + 2` — the artifact's own `d
 widths in `lookupPP_cliffPPTotal_at_four_widths` below with **no table**, and at three widths WITH
 a table in `lookupPP_cxTable_is_the_only_table_term`.
 
-⚠⚠ **WHAT ACTUALLY BLOCKS IT: `ctxOf` HAS NO ARRAY CHANNEL.**  `cxTable(a, W, tOff)` is
+**WHAT ACTUALLY BLOCKS IT: `ctxOf` HAS NO ARRAY CHANNEL.**  `cxTable(a, W, tOff)` is
 `Σ s < 2^a . popCountBelow(W, Tanf[tOff + s])` — the ONLY `resource` term in this file that reads
 an ARRAY.  The spec side reads it through `Ctx.lookupArr`, the circuit side through the
 elaborator's `ArrEnv`, and `ctxOf` (`QParamBinding.lean:140`) builds a `Ctx` with
 `arrs := []` — there is no argument by which a table can enter.  `ctxOf_has_no_array_channel`
 below is that, as a theorem.
 
-★★ **AND THAT IS WHY A COLUMN PROVED AT A `ctxOf` CONTEXT WOULD BE GREEN AND WORTHLESS.**  With
+**AND THAT IS WHY A COLUMN PROVED AT A `ctxOf` CONTEXT WOULD BE GREEN AND WORTHLESS.**  With
 `arrs = []` the spec's `Tanf[·]` reads `0`, so `cxTable` reads `0`; with `aenv = []` the circuit's
 `GExpr.idx "Tanf" _` also reads `0`, so `Nat.testBit 0 j` is false and **not one CX of the table
 fires**.  Both sides agree — on the empty table.  `lookupPP_table_is_load_bearing` measures the
@@ -578,8 +578,8 @@ argument (rail work, `QParamBinding.lean`, not this file's to edit), or state th
 that the two channels carry the same table.  A column that does neither is the
 `green-and-dead` pattern with extra steps. -/
 
-/-- ★ `powerProduct`'s cliffords are `k+1` and its Toffolis are `toffLk(k) = 2^k − k − 1`, at four
-    widths.  ⚠ MEASURED ON THE ELABORATE, not asserted from the `.prog` text. -/
+/-- `powerProduct`'s cliffords are `k+1` and its Toffolis are `toffLk(k) = 2^k − k − 1`, at four
+    widths.  MEASURED ON THE ELABORATE, not asserted from the `.prog` text. -/
 theorem powerProduct_cost_at_four_widths :
     Circ.cost? [] [] (elabAt gGadgets [] 60 []
         (Circ.call "powerProduct" [.lit 1, .lit 0, .lit 100] MapExpr.idM))
@@ -595,7 +595,7 @@ theorem powerProduct_cost_at_four_widths :
       = some { t := 77, toff := 11, cliff := 5 } :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- ★ `powerProductRelease`'s cell is `H ⨾ measure ⨾ when c[…]: (ctrl Rz(_,0) ⨾ X)` — `1 + 3 + 1`
+/-- `powerProductRelease`'s cell is `H ⨾ measure ⨾ when c[…]: (ctrl Rz(_,0) ⨾ X)` — `1 + 3 + 1`
     Cliffords, the `3` being `crzCost 0`, the frozen leaf price `256e8a20` corrected.  So the
     release is `5·(2^k − k − 1) + k + 1` Cliffords and `2^k − k − 1` measurements. -/
 theorem powerProductRelease_cost_at_four_widths :
@@ -613,8 +613,8 @@ theorem powerProductRelease_cost_at_four_widths :
       = some { cliff := 60, meas := 11 } :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- ★★ **`lookupPP` MINUS ITS TABLE IS `cliffPPTotal`, EXACTLY, AT FOUR WIDTHS**:
-    `4, 11, 28, 65` against `5·(2^k−k−1) + 2k + 2 = 4, 11, 28, 65`.  ⚠ THIS IS THE MEASUREMENT
+/-- **`lookupPP` MINUS ITS TABLE IS `cliffPPTotal`, EXACTLY, AT FOUR WIDTHS**:
+    `4, 11, 28, 65` against `5·(2^k−k−1) + 2k + 2 = 4, 11, 28, 65`.  THIS IS THE MEASUREMENT
     THAT SAYS THE ARITHMETIC IS NOT THE BLOCKER. -/
 theorem lookupPP_cliffPPTotal_at_four_widths :
     (Circ.cost? [] [] (elabAt gGadgets [] 60 []
@@ -633,7 +633,7 @@ theorem lookupPP_cliffPPTotal_at_four_widths :
         = [4, 11, 28, 65][[1, 2, 3, 4].idxOf k]!) :=
   ⟨rfl, rfl, rfl, rfl, by decide⟩
 
-/-- ⚠⚠⚠ **`ctxOf` CANNOT CARRY A TABLE.**  Every `Ctx` this file builds has `arrs = []`, so every
+/-- **`ctxOf` CANNOT CARRY A TABLE.**  Every `Ctx` this file builds has `arrs = []`, so every
     array read in a `resource` line reads `0`.  Stated at two of this file's own contexts so a
     change to `ctxOf` moves this line. -/
 theorem ctxOf_has_no_array_channel (dim D cl md w g : Nat) :
@@ -642,7 +642,7 @@ theorem ctxOf_has_no_array_channel (dim D cl md w g : Nat) :
   ∧ (gCtxQ dim w g).lookupArr "Tanf" 7 = 0 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- ⚠⚠ **THE TABLE IS LOAD-BEARING, AND THE EMPTY ONE HIDES IT.**  At `a = 3, W = 5, tOff = 0`
+/-- **THE TABLE IS LOAD-BEARING, AND THE EMPTY ONE HIDES IT.**  At `a = 3, W = 5, tOff = 0`
     with `Tanf i = i`, `lookupPP` costs `40` Cliffords; with no table at all it costs `28`.  The
     `12` between them is `Σ_{s<8} popCount(s, 5)` — `cxTable(3, 5, 0)`, to the unit.  ⇒ a column
     proved with `aenv = []` and `arrs = []` would be TRUE and would test NOTHING. -/
@@ -659,7 +659,7 @@ theorem lookupPP_table_is_load_bearing :
   ∧ 28 + (∑ s ∈ Finset.range 8, popCount s 5) = 40 :=
   ⟨rfl, rfl, by decide, by decide⟩
 
-/-- ⚠ …and the same at two more widths, so the `12` is not a coincidence of one table:
+/-- …and the same at two more widths, so the `12` is not a coincidence of one table:
     `Σ_{s<2} popCount(s,5) = 1` and `Σ_{s<4} popCount(s,5) = 4`, against `5 − 4` and `15 − 11`. -/
 theorem lookupPP_cxTable_is_the_only_table_term :
     Circ.cost? [] [("Tanf", fun i => i)] (elabAt gGadgets [("Tanf", fun i => i)] 60 []
@@ -673,7 +673,7 @@ theorem lookupPP_cxTable_is_the_only_table_term :
   ⟨rfl, rfl, by decide, by decide⟩
 
 
-/-! ## §20 ★★★★★★ **`lookupPP` — THE FOURTEENTH COLUMN, AND THE FIRST WITH A REAL TABLE ON BOTH
+/-! ## §20 **`lookupPP` — THE FOURTEENTH COLUMN, AND THE FIRST WITH A REAL TABLE ON BOTH
 CHANNELS.  §19's BLOCKER IS DISSOLVED WITHOUT TOUCHING `ctxOf`.**
 
 **2026-08-25.**  §19 above measured this gadget's cost model exactly and named the obstacle:
@@ -682,28 +682,28 @@ CHANNELS.  §19's BLOCKER IS DISSOLVED WITHOUT TOUCHING `ctxOf`.**
 two agree ON THE EMPTY TABLE.  `lookupPP_table_is_load_bearing` measured the `12` Cliffords that
 agreement hides.
 
-★★ **THE ROUTE TAKEN IS THE SECOND ONE §19 NAMES**, and it needs no rail edit: the column is stated
+**THE ROUTE TAKEN IS THE SECOND ONE §19 NAMES**, and it needs no rail edit: the column is stated
 at `{ ctxOf … with arrs := [("Tanf", …)] }` PAIRED with the matching `ArrEnv`, both generated from
 ONE `tb : ℕ → ℕ`.  `gLookupPP_channels_carry_one_table` is the control that the ℂ-valued spec
 channel and the ℕ-valued circuit channel carry the SAME table — two obligations, deliberately not
 one — and `gLookupPP_column_is_not_table_blind` is the numeric proof that the claim MOVES with the
 table (`40` against `28` at `a = 3, W = 5, tOff = 0`).
 
-⚠⚠ **NOTHING IN §19's MEASUREMENT IS RETRACTED.**  The arithmetic came out exactly as §19 said it
+**NOTHING IN §19's MEASUREMENT IS RETRACTED.**  The arithmetic came out exactly as §19 said it
 would; what §19 did not see is that the `arrs` field is writable AT THE LANE, so `ctxOf`'s hole
-never had to be filled to state the column honestly.  ★ A `ctxOf`-only column would still have been
+never had to be filled to state the column honestly.  A `ctxOf`-only column would still have been
 green and worthless; that verdict stands, and §19's numbers stay as the evidence for it.
 
-★ `powerProduct` and `powerProductRelease` are proved at **ABSTRACT** width here, not at the four
+`powerProduct` and `powerProductRelease` are proved at **ABSTRACT** width here, not at the four
 literal widths §19 pinned — each is a NESTED loop whose INNER bound is `2^i`, priced by §15a's
 BOUNDED rule twice over with the geometric sums `ppGeomFwd` / `ppGeomRev` in between.  **No new
 induction**: `cost_unrollAsc_sum_bdd` carries both levels, and §12b's `gMaskCell` /
 `gSum_testBit_eq_popCount` are the table loop's cell and sum unchanged.
 
-⚠ `specCostOK` constrains FIVE keys and **all five are proved here** (`toffoli` / `t` / `clifford` /
+`specCostOK` constrains FIVE keys and **all five are proved here** (`toffoli` / `t` / `clifford` /
 `rot` / `meas`).  `depth` / `width` / `ops` / `qubits` are not constrained by `specCostOK` at all.
 
-⚠ FAITHFULNESS: `lookupPP`'s `clifford` line is the ONLY `resource` term in `Gidney2025.prog`
+FAITHFULNESS: `lookupPP`'s `clifford` line is the ONLY `resource` term in `Gidney2025.prog`
 that reads an ARRAY.  Gidney 2025 publishes Toffolis and qubits only (`tbl:logical-costs`), so the
 `clifford` agreement here is an INTERNAL-CONSISTENCY theorem — circuit against our own line — and
 must not be described as paper agreement.  The `toffoli` line `toffLk(a) = 2^a − a − 1` IS the
@@ -782,7 +782,7 @@ theorem cost_elab_CCX {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (a b c : GEx
     (elabAt gGadgets aenv (f + 1) env (Circ.CCX a b c)).costN? 0 lenv aenv
       = some { t := 7, toff := 1 } := rfl
 
-/-- ★ the release cell — `H ⨾ measure ⨾ when c[…]: (ctrl Rz(_,0) ⨾ X)` — is `5` Cliffords and one
+/-- the release cell — `H ⨾ measure ⨾ when c[…]: (ctrl Rz(_,0) ⨾ X)` — is `5` Cliffords and one
     measurement, at ANY wire expressions.  The `3` inside is `crzCost 0`, the frozen leaf price. -/
 theorem cost_elab_release_cell {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat)
     (e1 e2 e3 e4 e5 e6 e7 : GExpr) :
@@ -899,7 +899,7 @@ theorem gPowerProduct_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §20f `powerProductRelease` — THE MEASUREMENT-BASED UNCOMPUTE, AT ABSTRACT WIDTH
 
-★ The body is written ONCE, as a function of its four argument expressions, so the parse pin
+The body is written ONCE, as a function of its four argument expressions, so the parse pin
 (`_defines`, at the parameter VARIABLES) and the substitution lemma (at LITERALS) are the same
 term and cannot drift apart. -/
 
@@ -951,7 +951,7 @@ theorem gPowerProductRelease_defines :
 def ppRelTrip (k u : Nat) : Cost :=
   { cliff := (2 ^ (k - 1 - u) - 1) * 5, meas := (2 ^ (k - 1 - u) - 1) * 1 }
 
-/-- ★ `Σ_{u<k} (2^(k−1−u) − 1) = 2^k − 1 − k` — the reflected geometric sum. -/
+/-- `Σ_{u<k} (2^(k−1−u) − 1) = 2^k − 1 − k` — the reflected geometric sum. -/
 theorem ppRelSum (k : Nat) : ∑ u ∈ Finset.range k, (2 ^ (k - 1 - u) - 1) = 2 ^ k - 1 - k := by
   rw [Finset.sum_range_reflect (fun j => 2 ^ j - 1) k, ppGeomRev k]
 
@@ -1077,7 +1077,7 @@ theorem gLookupPP_defines :
           (.var "posBase") (.var "posStride") (.var "tOff") (.var "cb") :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★★ **THE TABLE `for`, AT ABSTRACT WIDTH AND AT A REAL TABLE.**  Trip `S` fires one `CX` per set
+/-- **THE TABLE `for`, AT ABSTRACT WIDTH AND AT A REAL TABLE.**  Trip `S` fires one `CX` per set
     bit of `Tanf[tOff+S]` below `W`; §12b's `gMaskCell` is exactly that cell and
     `gSum_testBit_eq_popCount` exactly that sum. -/
 theorem gLookupPP_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -1172,7 +1172,7 @@ theorem gLookupPP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §20h THE SPEC HALF — AND THE CONTEXT THAT CARRIES THE TABLE
 
-⚠⚠ §19 named the blocker: `Binding.ctxOf` builds `arrs := []`, so a column proved at a plain
+§19 named the blocker: `Binding.ctxOf` builds `arrs := []`, so a column proved at a plain
 `ctxOf` context reads `Tanf[·] = 0` and asserts a SMALLER number.  This context is `ctxOf` PLUS the
 table, and `gLookupPP_column_carries_one_table` below is the control that the SPEC channel
 (`Ctx.arrs`, ℂ-valued) and the CIRCUIT channel (`ArrEnv`, ℕ-valued) carry the SAME `tb`. -/
@@ -1236,7 +1236,7 @@ theorem gCliffLk_lookup :
           (SExpr.app "cxTable" [.var "a", .var "W", .var "tOff"]) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★★★★★★ **`cxTable(a, W, tOff)` READS THE TABLE.**  The ONE `resource` term in this file that
+/-- **`cxTable(a, W, tOff)` READS THE TABLE.**  The ONE `resource` term in this file that
     consults an array; `harr` is the only place the lane's `tb` enters the SPEC side. -/
 theorem cxTable_app_value (F : Nat) (c : Ctx) (AE WE TE : SExpr) (av Wv tv : Nat) (tb : Nat → Nat)
     (harr : ∀ j, c.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ))
@@ -1279,7 +1279,7 @@ theorem cxTable_app_value (F : Nat) (c : Ctx) (AE WE TE : SExpr) (av Wv tv : Nat
     exact hsarr (tv + i)
   · rw [cxTableN]
 
-/-- ★ `toffLk(a) = 2^a − a − 1`, with the two ℕ-monus side conditions discharged from `a < 2^a`. -/
+/-- `toffLk(a) = 2^a − a − 1`, with the two ℕ-monus side conditions discharged from `a < 2^a`. -/
 theorem toffLk_evalF (dim a W tOff : Nat) (tb : Nat → Nat) :
     SExpr.evalF gDefs 64 (gCtxPP dim a W tOff tb) (.app "toffLk" [.var "a"])
       = ((2 ^ a - a - 1 : ℕ) : ℂ) := by
@@ -1300,7 +1300,7 @@ theorem toffLk_evalF (dim a W tOff : Nat) (tb : Nat → Nat) :
         (by rw [evalF_var_any, hva]))
       (evalF_lit_any _ _ _ _)]
 
-/-- ★★★★★★ **`cliffLk(a, W, tOff)` = `cliffPPTotal(a) + cxTable(a, W, tOff)`, AT A REAL TABLE.** -/
+/-- **`cliffLk(a, W, tOff)` = `cliffPPTotal(a) + cxTable(a, W, tOff)`, AT A REAL TABLE.** -/
 theorem cliffLk_evalF (dim a W tOff : Nat) (tb : Nat → Nat) :
     SExpr.evalF gDefs 64 (gCtxPP dim a W tOff tb)
         (.app "cliffLk" [.var "a", .var "W", .var "tOff"])
@@ -1356,7 +1356,7 @@ theorem cliffLk_evalF (dim a W tOff : Nat) (tb : Nat → Nat) :
       hpp hcx]
   rw [lookupPPCost]
 
-/-! ### §20i ★★★★★★ **THE FOURTEENTH COLUMN, WELDED** -/
+/-! ### §20i **THE FOURTEENTH COLUMN, WELDED** -/
 
 theorem gLookupPP_resource_is_the_parse :
     gLkReq.resource =
@@ -1384,7 +1384,7 @@ theorem gLookupPP_R_count_parsed (dim a W tOff : Nat) (tb : Nat → Nat) :
   · exact toI_of_natCast_eq (m := (lookupPPCost a W tOff tb).cliff)
       (cliffLk_evalF dim a W tOff tb)
 
-/-- ★★★★★★ **`lookupPP`'s COLUMN HOLDS** — all five constrained keys, at a REAL table carried on
+/-- **`lookupPP`'s COLUMN HOLDS** — all five constrained keys, at a REAL table carried on
     BOTH channels.  `haenv` is the circuit's obligation, `gCtxPP`'s `arrs` the spec's; they are the
     same `tb` by construction and `gLookupPP_channels_carry_one_table` says so as a theorem. -/
 theorem gLookupPP_R_count_parsed_holds (dim av Wv tv : Nat) (tb : Nat → Nat)
@@ -1402,9 +1402,9 @@ theorem gLookupPP_R_count_parsed_holds (dim av Wv tv : Nat) (tb : Nat → Nat)
       haenv haE hWE htE ha)
     (gLookupPP_R_count_parsed dim av Wv tv tb)
 
-/-! ### §20j ⚠⚠ THE CONTROLS — the two channels, the table's weight, and the refusal -/
+/-! ### §20j THE CONTROLS — the two channels, the table's weight, and the refusal -/
 
-/-- ⚠⚠ **ONE TABLE, TWO CHANNELS.**  `Ctx.arrs` is ℂ-valued and read by `SExpr.evalF`; `ArrEnv` is
+/-- **ONE TABLE, TWO CHANNELS.**  `Ctx.arrs` is ℂ-valued and read by `SExpr.evalF`; `ArrEnv` is
     ℕ-valued and read by `GExpr.eval`.  This says the column's two obligations are about the SAME
     `tb` — the check §19 asked for, as a theorem rather than a convention. -/
 theorem gLookupPP_channels_carry_one_table (dim a W tOff : Nat) (tb : Nat → Nat) (j : Nat) :
@@ -1412,7 +1412,7 @@ theorem gLookupPP_channels_carry_one_table (dim a W tOff : Nat) (tb : Nat → Na
       = (((GExpr.idx "Tanf" (.lit j)).eval [] [("Tanf", tb)] : ℕ) : ℂ) := by
   simp [Ctx.lookupArr, gCtxPP, nexpr_eval]
 
-/-- ⚠⚠⚠ **THE EMPTY TABLE IS A DIFFERENT NUMBER, AND THIS COLUMN IS NOT PROVED AT IT.**  §19's
+/-- **THE EMPTY TABLE IS A DIFFERENT NUMBER, AND THIS COLUMN IS NOT PROVED AT IT.**  §19's
     `lookupPP_table_is_load_bearing` measured `40` vs `28` on the CIRCUIT; this is the same gap on
     the SPEC side of the very cost this column asserts.  A column proved at `arrs = []` would have
     claimed `28` — true of the empty table, and false of every real one. -/
@@ -1422,7 +1422,7 @@ theorem gLookupPP_column_is_not_table_blind :
   ∧ (lookupPPCost 3 5 0 (fun i => i)).cliff ≠ (lookupPPCost 3 5 0 (fun _ => 0)).cliff := by
   refine ⟨?_, ?_, ?_⟩ <;> simp [lookupPPCost, cxTableN] <;> decide
 
-/-- ⚠ ANTI-VACUITY, **INSIDE `lookupPP`'s OWN `requires`**, every conjunct checked numerically at
+/-- ANTI-VACUITY, **INSIDE `lookupPP`'s OWN `requires`**, every conjunct checked numerically at
     `a = 3, W = 5, addrBase = 5, ppBase = 8, posBase = 0, posStride = 1, tOff = 0, cb = 0,
     dim = 128`:
       `0 < a`                              → `0 < 3`            ✓
@@ -1432,7 +1432,7 @@ theorem gLookupPP_column_is_not_table_blind :
       `addrBase + a ≤ ppBase`              → `5 + 3 = 8 ≤ 8`    ✓
       `ppBase + 2^a ≤ dim`                 → `8 + 8 = 16 ≤ 128` ✓
       `cb + 2^a − a − 1 ≤ dim`             → `0 + 4 = 4 ≤ 128`  ✓
-    ★ and the cost is NONZERO in four of the five keys — `gLookupPP_witness_cost_is_nonzero`. -/
+    and the cost is NONZERO in four of the five keys — `gLookupPP_witness_cost_is_nonzero`. -/
 theorem gLookupPP_column_is_satisfiable :
     SpecCost [] [("Tanf", fun i => i)]
       (elabAt gGadgets [("Tanf", fun i => i)] (0 + 16) []
@@ -1443,7 +1443,7 @@ theorem gLookupPP_column_is_satisfiable :
     (.lit 3) (.lit 5) (.lit 5) (.lit 8) (.lit 0) (.lit 1) (.lit 0) (.lit 0) MapExpr.idM rfl
     rfl rfl rfl rfl (by norm_num)
 
-/-- ★ …and the witness prices to the number §19 MEASURED on the elaborate, to the unit. -/
+/-- …and the witness prices to the number §19 MEASURED on the elaborate, to the unit. -/
 theorem gLookupPP_witness_cost_is_nonzero :
     lookupPPCost 3 5 0 (fun i => i) = { t := 28, toff := 4, cliff := 40, meas := 4 } := by
   simp only [lookupPPCost, cxTableN, Cost.mk.injEq]
@@ -1456,38 +1456,38 @@ theorem gLookupPP_unelaborated_call_refuses_to_price (env : VarEnv) (tb : Nat �
   rfl
 
 
-/-! ## §21 ★★★★★★ **`gLoop1` — THE FIFTEENTH COLUMN, AND THE FIRST COMPOSITE OVER `lookupPP`**
+/-! ## §21 **`gLoop1` — THE FIFTEENTH COLUMN, AND THE FIRST COMPOSITE OVER `lookupPP`**
 
 **2026-08-25.**  §19 named `lookupPP` "the gate for seven of the twelve columns still open".  §20
 opened it; this is the first one through.  `gLoop1` is the windowed-exponent loop: one `for
 0 ≤ j < W1` whose cell is TWO `cxCascade`s, one `lookupPP`, one `gidneyAddNoCarry` under an
 `@ shift`, and one `mxDescending`.
 
-★ **NOTHING NEW WAS INVENTED.**  §15a's bounded `cost_call_forRange_sum_bdd` takes the loop, §14d's
+**NOTHING NEW WAS INVENTED.**  §15a's bounded `cost_call_forRange_sum_bdd` takes the loop, §14d's
 `cost_embed` takes the `@ shift`, and the four callee cost lemmas (§6b `cxCascade`/`mxDescending`,
 §12c `gidneyAddNoCarry`, §20g `lookupPP`) are used AS SHIPPED.
 
-⚠⚠ **THE `min`'s SECOND ARGUMENT IS A MONUS TRAP, AND THE BLOCK'S OWN `requires` IS WHAT SHUTS
+**THE `min`'s SECOND ARGUMENT IS A MONUS TRAP, AND THE BLOCK'S OWN `requires` IS WHAT SHUTS
 IT.**  `cliffL1`'s cell reads `min(w1, m − j·w1)`.  `SExpr.evalF` subtracts in ℂ, where `m − j·w1`
 can be NEGATIVE; ℕ clamps it to `0`; the two `min`s then differ.  `requires W1·w1 < m + w1` gives
 `(W1−1)·w1 < m`, so on every LIVE trip `j < W1` we have `j·w1 < m` and the two agree.  `l1_trip_lt`
-is that step and it is the ONLY place the hypothesis is spent.  ★ The CIRCUIT half needs no window
+is that step and it is the ONLY place the hypothesis is spent.  The CIRCUIT half needs no window
 hypothesis at all — ℕ-monus is exactly what the circuit computes — which is why
 `gLoop1_elab_cost` carries `1 ≤ w1` and `2 ≤ D` and nothing else.
 
-⚠ **THE FIVE FUELS INSIDE THE CELL ARE FIVE DIFFERENT NUMBERS**, because the `seq` spine spends one
+**THE FIVE FUELS INSIDE THE CELL ARE FIVE DIFFERENT NUMBERS**, because the `seq` spine spends one
 per level: at cell fuel `f + 21`, `cxCascade` is at `f + 20`, `lookupPP` at `f + 19`, the `@ shift`
 at `f + 18` with `gidneyAddNoCarry` at `f + 17`, `mxDescending` at `f + 17` and the closing
 `cxCascade` at `f + 17`.  The column is stated at `off + 23`.
 
-★ MEASURED FIRST (`scripts/ProbeG25Loop1Body.lean`), then proved: at
+MEASURED FIRST (`scripts/ProbeG25Loop1Body.lean`), then proved: at
 `W1 = 2, w1 = 2, m = 4, D = 3, tOff = 0, Tanf j = j` the elaborate prices to
 `t 42, toff 6, cliff 108, meas 12`, and `108 = 52 + 56` — the two trips DIFFER because trip `1`
 reads table rows `4..7` where trip `0` reads `0..3`.  `gLoop1_column_is_not_table_blind` is that
 gap as a theorem: with the empty table the two trips COLLAPSE to the same number and the total
 falls to `96`.
 
-⚠ `specCostOK` constrains FIVE keys and all five are proved here.  FAITHFULNESS: Gidney 2025
+`specCostOK` constrains FIVE keys and all five are proved here.  FAITHFULNESS: Gidney 2025
 publishes Toffolis and qubits only, so `toffoli` (`toffL1 = W1·(2^w1 − w1 − 1 + D − 1)`) is the
 paper-facing line; `t` / `clifford` / `meas` are INTERNAL-CONSISTENCY theorems against our own
 `resource` line and must not be described as paper agreement. -/
@@ -1593,7 +1593,7 @@ def l1Table (w1 D db pb tO : GExpr) : Circ :=
         (Circ.CX (GExpr.add pb (.var "S")) (GExpr.add db (GExpr.mul (.lit 3) (.var "jOut"))))
         Circ.skip))
 
-/-- ★ the vent: for every set readout bit `b`, a `Z` on every product wire whose cube entry has
+/-- the vent: for every set readout bit `b`, a `Z` on every product wire whose cube entry has
     bit `b` set — the phase the X-readout of rail 0 left, cancelled on the live tree -/
 def l1Vent (w1 D pb tO rec : GExpr) : Circ :=
   Circ.forRange "b" (.lit 0) D
@@ -1604,7 +1604,7 @@ def l1Vent (w1 D pb tO rec : GExpr) : Circ :=
           (Circ.Rz (GExpr.add pb (.var "S")) (.lit 0)) Circ.skip)))
 
 /-- the parsed cell of `gLoop1` (repair A, 2026-09-15): copy ; power product ; table ; measured
-    adder ; X-readout ; vent ; release ; uncopy.  ⚠ `W1` does NOT appear in the cell — it is the
+    adder ; X-readout ; vent ; release ; uncopy.  `W1` does NOT appear in the cell — it is the
     trip COUNT and nothing else.  The record sub-bands follow the time order the checker demands:
     adder `D−1`, readout `D`, release `2^w1−w1−1`. -/
 def l1Cell (w1 m D eb db ab pb tO cb : GExpr) : Circ :=
@@ -1630,7 +1630,7 @@ theorem gLoop1_defines :
   ⟨_, rfl, rfl, rfl⟩
 
 /-- trip `j`: one `lookupPP`, one `gidneyAddNoCarry(D)`, one `mxDescending(D)` and TWO
-    `cxCascade(min(w1, m − j·w1))`.  ⚠ `D − 1` and `14D − 15` are ℕ-monus; `2 ≤ D` (the block's own
+    `cxCascade(min(w1, m − j·w1))`.  `D − 1` and `14D − 15` are ℕ-monus; `2 ≤ D` (the block's own
     `requires`) is what makes both the additive numbers the circuit produces. -/
 def l1Trip (w1 m D tv : Nat) (tb : Nat → Nat) (j : Nat) : Cost :=
   { t     := 7 * ((2 ^ w1 - w1 - 1) + (D - 1))
@@ -1646,7 +1646,7 @@ def l1Total (W1 w1 m D tv : Nat) (tb : Nat → Nat) : Cost :=
   , rot   := ∑ j ∈ Finset.range W1, (l1Trip w1 m D tv tb j).rot
   , meas  := ∑ j ∈ Finset.range W1, (l1Trip w1 m D tv tb j).meas }
 
-/-- ★ the inline ANF table of `gLoop1` (the cube offset is an expression in the trip variable) -/
+/-- the inline ANF table of `gLoop1` (the cube offset is an expression in the trip variable) -/
 theorem gLoop1_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (av Wv tv dbv pbv : Nat) (tb : Nat → Nat) (toE : GExpr)
     (haenv : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tb))
@@ -1696,7 +1696,7 @@ theorem gLoop1_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · congr 1
     simp [cxTableN]
 
-/-- ★ the vent of `gLoop1`: one `Z` per table `CX`, under the readout record -/
+/-- the vent of `gLoop1`: one `Z` per table `CX`, under the readout record -/
 theorem gLoop1_vent_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (av Wv tv pbv : Nat) (tb : Nat → Nat) (toE recE : GExpr)
     (haenv : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tb))
@@ -1849,7 +1849,7 @@ theorem gLoop1_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §21c THE SPEC HALF — THREE LINES, ONE OF THEM A `Σ` OVER `cliffLk`
 
-⚠⚠ **THE `min`'s SECOND ARGUMENT IS THE MONUS TRAP, AND THE BLOCK'S OWN `requires` IS WHAT SHUTS
+**THE `min`'s SECOND ARGUMENT IS THE MONUS TRAP, AND THE BLOCK'S OWN `requires` IS WHAT SHUTS
 IT.**  `SExpr.evalF` subtracts in ℂ, so `m − j·w1` may be NEGATIVE there while ℕ clamps it to `0`;
 `min` then reads two different numbers.  `requires W1·w1 < m + w1` gives `(W1−1)·w1 < m`, so on
 every LIVE trip `j < W1` we have `j·w1 < m` and the two agree.  Measured, not waved: `l1_trip_lt`
@@ -1869,7 +1869,7 @@ theorem gCtxL1_arr (dim W1 w1 m D tOff : Nat) (tb : Nat → Nat) (j : Nat) :
     (gCtxL1 dim W1 w1 m D tOff tb).lookupArr "Tanf" j = ((tb j : ℕ) : ℂ) := by
   simp [Ctx.lookupArr, gCtxL1]
 
-/-- ★ **EVERY LIVE TRIP IS INSIDE THE WINDOW.**  `j < W1` and `W1·w1 < m + w1` give `j·w1 < m`,
+/-- **EVERY LIVE TRIP IS INSIDE THE WINDOW.**  `j < W1` and `W1·w1 < m + w1` give `j·w1 < m`,
     which is what makes the ℂ subtraction inside the `min` non-negative. -/
 theorem l1_trip_lt (W1 w1 m j : Nat) (hm2 : W1 * w1 < m + w1) (hj : j < W1) : j * w1 ≤ m := by
   have h : (j + 1) * w1 ≤ W1 * w1 := Nat.mul_le_mul_right w1 hj
@@ -2053,7 +2053,7 @@ theorem cliffL1_evalF (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 2 ≤ D)
                 (by rw [evalF_var_any, hw2])))))]
     congr 1
 
-/-! ### §21d ★★★★★★ **THE FIFTEENTH COLUMN, WELDED** -/
+/-! ### §21d **THE FIFTEENTH COLUMN, WELDED** -/
 
 theorem gLoop1_resource_is_the_parse :
     gL1Req.resource =
@@ -2064,7 +2064,7 @@ theorem gLoop1_resource_is_the_parse :
       , (ResKey.clifford,
           .app "cliffL1" [.var "W1", .var "w1", .var "m", .var "D", .var "tOff"]) ] := rfl
 
-/-- ★ the `t:` line is `7 × toffoli`, and the CIRCUIT's `t` is `7 ×` its own Toffolis TRIP BY TRIP,
+/-- the `t:` line is `7 × toffoli`, and the CIRCUIT's `t` is `7 ×` its own Toffolis TRIP BY TRIP,
     so the two meet only after `Finset.mul_sum`. -/
 theorem l1_t_is_seven_toff (W1 w1 m D tv : Nat) (tb : Nat → Nat) :
     ∑ j ∈ Finset.range W1, (l1Trip w1 m D tv tb j).t
@@ -2097,8 +2097,8 @@ theorem gLoop1_R_count_parsed (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 
   · exact toI_of_natCast_eq (m := (l1Total W1 w1 m D tv tb).cliff)
       (cliffL1_evalF dim W1 w1 m D tv tb hD hm2)
 
-/-- ★★★★★★ **`gLoop1`'s COLUMN HOLDS** — five keys, all five constrained, at a REAL table on both
-    channels.  ⚠ `W1*w1 < m + w1` is spent on the SPEC half only (`l1_trip_lt`); the circuit half
+/-- **`gLoop1`'s COLUMN HOLDS** — five keys, all five constrained, at a REAL table on both
+    channels.  `W1*w1 < m + w1` is spent on the SPEC half only (`l1_trip_lt`); the circuit half
     needs no window hypothesis at all, because ℕ-monus IS what the circuit computes. -/
 theorem gLoop1_R_count_parsed_holds (dim W1v w1v mv Dv tv : Nat) (tb : Nat → Nat)
     (env : VarEnv) (off : Nat)
@@ -2132,9 +2132,9 @@ theorem gLoop1_column_is_satisfiable :
     (.lit 2) (.lit 2) (.lit 4) (.lit 3) (.lit 0) (.lit 4) (.lit 13) (.lit 15) (.lit 0) (.lit 0)
     MapExpr.idM rfl rfl rfl rfl rfl rfl rfl (by norm_num) (by norm_num) (by norm_num)
 
-/-- ★ …and the witness prices to the number MEASURED on the elaborate
+/-- …and the witness prices to the number MEASURED on the elaborate
     (`scripts/ProbeG25Loop1Body.lean`, before repair A: `t 42, toff 6, cliff 108, meas 12`; the
-    vent adds one `Z` per table `CX`, `4 + 8 = 12`): `t 42, toff 6, cliff 120, meas 12`.  ★ The
+    vent adds one `Z` per table `CX`, `4 + 8 = 12`): `t 42, toff 6, cliff 120, meas 12`.  The
     `120` is `56 + 64` — the two trips DIFFER, because trip `1` reads table rows `4..7` where
     trip `0` reads `0..3`.  A table-blind column would have made them equal. -/
 theorem gLoop1_witness_cost_is_nonzero :
@@ -2146,7 +2146,7 @@ theorem gLoop1_witness_cost_is_nonzero :
   simp only [l1Total, l1Trip, lookupPPCost, cxTableN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- ⚠⚠ THE TABLE IS LOAD-BEARING ONE LEVEL UP TOO — with the empty table the two trips COLLAPSE to
+/-- THE TABLE IS LOAD-BEARING ONE LEVEL UP TOO — with the empty table the two trips COLLAPSE to
     the same number and the total drops by `2 · Σ_{s<8} popCount(s, 3) = 24`. -/
 theorem gLoop1_column_is_not_table_blind :
     (l1Total 2 2 4 3 0 (fun i => i)).cliff = 120

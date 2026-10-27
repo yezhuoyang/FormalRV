@@ -50,7 +50,7 @@ variable {dim : Nat}
 
 /-! ## The noise specification -/
 
-/-- ★ **The logical-error rates of the PPM machine**, one per kind of physical instruction. -/
+/-- **The logical-error rates of the PPM machine**, one per kind of physical instruction. -/
 structure NoiseRates where
   /-- a logical measurement, a `|Y+>` preparation, a gate leaf -/
   pL : ℝ
@@ -63,7 +63,7 @@ def NoiseRates.Nonneg (ns : NoiseRates) : Prop := 0 ≤ ns.pL ∧ 0 ≤ ns.pT
 /-- A ground instruction the allocator emits as one physical step. -/
 def isLeaf : QParamPPMAST → Bool
   | .gate _ | .meas _ _ | .measP _ _ | .frameP _ | .prepMagic _ _ | .parityC _ _ _ _ _ => true
-  -- ★ the nine-site `|AutoCCZ⟩` is one step, one magic-state location (as `|CCZ⟩`); the negated
+  -- the nine-site `|AutoCCZ⟩` is one step, one magic-state location (as `|CCZ⟩`); the negated
   --   guard is not a step: like `when`, it composes its body (`LocatedAs.condNot`)
   | .prepAutoCcz _ => true
   | _ => false
@@ -103,7 +103,7 @@ def countT : QParamPPMAST → Nat
   | .embed _ b => countT b
   | _ => 0
 
-/-- ★ **The noise factor** `Π (1 + p)` over the steps of a ground program. -/
+/-- **The noise factor** `Π (1 + p)` over the steps of a ground program. -/
 noncomputable def noiseFactor (ns : NoiseRates) : QParamPPMAST → ℝ
   | .app a b => noiseFactor ns a * noiseFactor ns b
   | .cond _ b => noiseFactor ns b
@@ -111,7 +111,7 @@ noncomputable def noiseFactor (ns : NoiseRates) : QParamPPMAST → ℝ
   | .embed _ b => noiseFactor ns b
   | x => 1 + leafRate ns x
 
-/-- ★ **The factor, by counts**: `(1 + pL)^N_L · (1 + pT)^N_T`. -/
+/-- **The factor, by counts**: `(1 + pL)^N_L · (1 + pT)^N_T`. -/
 theorem noiseFactor_eq (ns : NoiseRates) : ∀ x : QParamPPMAST,
     noiseFactor ns x = (1 + ns.pL) ^ countL x * (1 + ns.pT) ^ countT x
   | .app a b => by
@@ -170,7 +170,7 @@ noncomputable def condMap (w : Nat) (N : Square dim → Square dim) : Square dim
   fun ρ ↦ N (BaseUCom.proj w dim true * ρ * (BaseUCom.proj w dim true)ᴴ) +
     BaseUCom.proj w dim false * ρ * (BaseUCom.proj w dim false)ᴴ
 
-/-- ★★ **A realisation of a ground program on a machine with the noise rates `ns`**, at the
+/-- **A realisation of a ground program on a machine with the noise rates `ns`**, at the
 allocator's placement and cursor.  Each step is realised by some channel within its rate of the
 step's ideal channel; the steps compose as the allocator composes them. -/
 inductive NoisyAs (ns : NoiseRates) (ae : ArrEnv) (dim : Nat) (env : VarEnv) :
@@ -212,7 +212,7 @@ theorem branch_psd (w : Nat) (b : Bool) {ρ : Square dim} (hρ : ρ.PosSemidef) 
     (BaseUCom.proj w dim b * ρ * (BaseUCom.proj w dim b)ᴴ).PosSemidef := by
   simpa using hρ.conjTranspose_mul_mul_same (BaseUCom.proj w dim b)ᴴ
 
-/-- ★★★ **Logical errors accumulate by the noise factor.**  A realisation of an allocated ground
+/-- **Logical errors accumulate by the noise factor.**  A realisation of an allocated ground
 program is a channel within `F − 1` of the ideal one on every observable, `F = noiseFactor`; and
 the ideal channel grows trace by at most `F`. -/
 theorem NoisyAs.close {ns : NoiseRates} (hns : ns.Nonneg) {ae : ArrEnv} {env : VarEnv}

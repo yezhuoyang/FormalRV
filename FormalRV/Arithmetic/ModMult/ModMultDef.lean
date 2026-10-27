@@ -23,7 +23,7 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag
 import FormalRV.Arithmetic.ModularAdder
 import FormalRV.Arithmetic.MCPBridge
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -107,4 +107,4 @@ def modmult_MCP_gate (bits N a ainv : Nat) : Gate :=
     (Gate.seq (modmult_inplace_shifted bits N a ainv)
               (encode_to_mult_adapter bits))
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

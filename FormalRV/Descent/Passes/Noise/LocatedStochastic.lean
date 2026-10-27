@@ -56,7 +56,7 @@ local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
 variable {dim : Nat}
 
-/-- ★ **An event**: a positive matrix at most the identity, `0 ≤ P ≤ 1`. -/
+/-- **An event**: a positive matrix at most the identity, `0 ≤ P ≤ 1`. -/
 def Effect (P : Square dim) : Prop := P.PosSemidef ∧ (1 - P).PosSemidef
 
 theorem Effect.obs {P : Square dim} (h : Effect P) : Obs P :=
@@ -67,7 +67,7 @@ theorem Effect.re_nonneg {P σ : Square dim} (hP : Effect P) (hσ : σ.PosSemide
     0 ≤ (P * σ).trace.re :=
   (Complex.nonneg_iff.mp (trace_mul_psd hP.1 hσ)).1
 
-/-- ★ **An event seen through a channel is an event.**  The dual of an event (`Chan.dual`) is
+/-- **An event seen through a channel is an event.**  The dual of an event (`Chan.dual`) is
 positive, because the channel maps positive matrices to positive matrices. -/
 theorem Chan.effect_dual {I : Square dim → Square dim} (hI : Chan I) {P : Square dim}
     (hP : Effect P) : ∃ P' : Square dim, Effect P' ∧ ∀ X, (P * I X).trace = (P' * X).trace := by
@@ -87,7 +87,7 @@ theorem Chan.effect_dual {I : Square dim → Square dim} (hI : Chan I) {P : Squa
     ring
   rwa [h] at h0
 
-/-- ★ **A mixture of two channels is a channel.** -/
+/-- **A mixture of two channels is a channel.** -/
 theorem chan_convex {N Φ : Square dim → Square dim} {q : ℝ} (h0 : 0 ≤ q) (h1 : q ≤ 1)
     (hN : Chan N) (hΦ : Chan Φ) :
     Chan (fun σ ↦ ((1 - q : ℝ) : ℂ) • N σ + (q : ℂ) • Φ σ) := by
@@ -126,7 +126,7 @@ theorem chan_convex {N Φ : Square dim → Square dim} {q : ℝ} (h0 : 0 ≤ q) 
         Matrix.trace_smul, e1 X, e2 X, Matrix.add_mul, Matrix.smul_mul, Matrix.smul_mul,
         Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul]
 
-/-- ★ **A stochastic idle location of rate `p`**: whatever the state, no fault with probability
+/-- **A stochastic idle location of rate `p`**: whatever the state, no fault with probability
 `1 − p`, and some trace-preserving channel `Ψ` with probability `p`. -/
 structure StochNoise (p : ℝ) (Nl : Square dim → Square dim) : Prop where
   nonneg : 0 ≤ p
@@ -140,7 +140,7 @@ theorem StochNoise.locNoise {p : ℝ} {Nl : Square dim → Square dim} (h : Stoc
   obtain ⟨Ψ, hΨ, hΨt, hN⟩ := h.fault
   exact locNoise_stochastic h.nonneg h.le_one hΨ hΨt hN
 
-/-- ★ **A stochastic location keeps the fault-free share of every event.** -/
+/-- **A stochastic location keeps the fault-free share of every event.** -/
 theorem StochNoise.ge {p : ℝ} {Nl : Square dim → Square dim} (h : StochNoise p Nl)
     {P σ : Square dim} (hP : Effect P) (hσ : σ.PosSemidef) :
     (1 - p) * (P * σ).trace.re ≤ (P * Nl σ).trace.re := by
@@ -153,7 +153,7 @@ theorem StochNoise.ge {p : ℝ} {Nl : Square dim → Square dim} (h : StochNoise
 
 /-! ## The fault-free weight -/
 
-/-- ★ **The fault-free weight** `∏ (1 − q)` of a list of location rates. -/
+/-- **The fault-free weight** `∏ (1 − q)` of a list of location rates. -/
 noncomputable def faultWeight (qs : List ℝ) : ℝ := (qs.map (fun q ↦ 1 - q)).prod
 
 theorem faultWeight_cons (q : ℝ) (qs : List ℝ) :
@@ -184,7 +184,7 @@ theorem exp_neg_le_one_sub {p : ℝ} (h1 : p < 1) :
   rw [Real.exp_neg, inv_le_comm₀ (Real.exp_pos _) hq]
   exact h
 
-/-- ★ **The weight from the fault budget**: `∏ (1 − q) ≥ exp(−Σ q/(1 − q))` for rates below one. -/
+/-- **The weight from the fault budget**: `∏ (1 − q) ≥ exp(−Σ q/(1 − q))` for rates below one. -/
 theorem exp_neg_budget_le_faultWeight (qs : List ℝ) (h : ∀ q ∈ qs, q < 1) :
     Real.exp (-(qs.map (fun q ↦ q / (1 - q))).sum) ≤ faultWeight qs := by
   induction qs with
@@ -195,7 +195,7 @@ theorem exp_neg_budget_le_faultWeight (qs : List ℝ) (h : ∀ q ∈ qs, q < 1) 
     rw [faultWeight_cons, List.map_cons, List.sum_cons, neg_add, Real.exp_add]
     exact mul_le_mul (exp_neg_le_one_sub hq) ih' (Real.exp_pos _).le (by linarith)
 
-/-- ★ **Rates under caps**: if each location's rate lies in `[0, c]` for its cap `c < 1`, the
+/-- **Rates under caps**: if each location's rate lies in `[0, c]` for its cap `c < 1`, the
 budget is at most the caps'. -/
 theorem budget_le_of_caps {qs cs : List ℝ}
     (h : List.Forall₂ (fun q c ↦ 0 ≤ q ∧ q ≤ c ∧ c < 1) qs cs) :
@@ -212,7 +212,7 @@ theorem budget_le_of_caps {qs cs : List ℝ}
       nlinarith
     linarith
 
-/-- ★ **Rates under caps, in any order, at most as many**: if the locations' rates match one to
+/-- **Rates under caps, in any order, at most as many**: if the locations' rates match one to
 one some of the caps, in any order, each rate in `[0, c]` for its cap `c < 1`, the budget is at
 most the caps'. -/
 theorem budget_le_of_subperm_caps {qs cs caps : List ℝ}
@@ -234,7 +234,7 @@ theorem budget_replicate (n : Nat) (p : ℝ) :
 
 /-! ## Located realisations with stochastic faults -/
 
-/-- ★★ **An allocated program realised with independent stochastic faults**, at the allocator's
+/-- **An allocated program realised with independent stochastic faults**, at the allocator's
 placement and cursor; the last index lists the rates of its locations.
 * `ideal`: an allocated sub-program whose command is a channel, run without fault;
 * `fault`: a realisation `N` made one location of rate `q`: with probability `1 − q` it runs as
@@ -291,7 +291,7 @@ theorem cond_mul {k : Nat} {Nb : Square dim → Square dim} {Cb : BaseCom dim} {
   simp only [condMap, c_eval_meas, c_eval_skip, Matrix.mul_add, Matrix.trace_add, Complex.add_re]
   linarith
 
-/-- ★★★ **The fault-free bound.**  A realisation with stochastic faults of an allocated ground
+/-- **The fault-free bound.**  A realisation with stochastic faults of an allocated ground
 program is a channel, its rates lie in `[0, 1]`, and for every event `P` its weight is at least
 `∏ (1 − q)` times the ideal program's. -/
 theorem FaultAs.mul {ae : ArrEnv} {env : VarEnv} {cfg : Placement} {s s' : ACursor}
@@ -388,7 +388,7 @@ local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
 variable {dim : Nat}
 
-/-- ★ **The machine's realisations of a `.qppm` program at a parameter point with stochastic
+/-- **The machine's realisations of a `.qppm` program at a parameter point with stochastic
 faults** at locations of rates `qs`: instantiate, resolve, scope — as `groundDenote` does — and
 realise the scoped program with `FaultAs`. -/
 def FaultGround (policy : Synthesis.Policy) (genv : PPMGadgetEnv) (f F : Nat) (ae : ArrEnv)
@@ -423,7 +423,7 @@ theorem allocated_of_groundDenote {policy : Synthesis.Policy} {genv : PPMGadgetE
       subst hc
       exact ⟨⟨next, cm⟩, c', actual, ha, hden, fun _ ↦ rfl⟩
 
-/-- ★★ **The ideal run is a faulty realisation with no location**, for a checked program. -/
+/-- **The ideal run is a faulty realisation with no location**, for a checked program. -/
 theorem faultGround_ideal {policy : Synthesis.Policy} {genv : PPMGadgetEnv} {f F : Nat}
     {ae : ArrEnv} {ab mb ma : Nat} {env : VarEnv} {p : QParamPPMAST} {actual : BaseCom dim}
     (hden : groundDenote policy genv f F ae dim ab mb ma env p = some actual)
@@ -444,7 +444,7 @@ theorem faultGround_ideal {policy : Synthesis.Policy} {genv : PPMGadgetEnv} {f F
         exact ⟨G, G', outs, bx, am, s'', hi, hv, hs,
           FaultAs.ideal hA (allocated_chan hok hA).1⟩
 
-/-- ★★★ **The fault-free bound for the ground program.**  Every realisation with stochastic
+/-- **The fault-free bound for the ground program.**  Every realisation with stochastic
 faults at rates `qs` is a channel, its rates lie in `[0, 1]`, and for every event `P` its weight is
 at least `∏ (1 − q)` times the ideal program's. -/
 theorem faultGround_mul {policy : Synthesis.Policy} {genv : PPMGadgetEnv} {f F : Nat}
@@ -468,7 +468,7 @@ theorem effect_eventProj (de : DefEnv) (fuel : Nat) (c : Ctx) (pr : SProp') (w :
     (hw : c.recBase + w ≤ dim) : Effect (eventProj de fuel c dim pr w) :=
   ⟨psd_eventProj de fuel c pr w hw, (obs_eventProj de fuel c pr w hw).1⟩
 
-/-- ★★★★ **An event under stochastic faults.**  If the ideal run meets the event `pr` with
+/-- **An event under stochastic faults.**  If the ideal run meets the event `pr` with
 probability at least `s`, every realisation with stochastic faults at rates `qs` below one whose
 budget `Σ q/(1 − q)` is at most `Λ` meets it with probability at least `exp(−Λ) · s`. -/
 theorem fault_event_ge {policy : Synthesis.Policy} {genv : PPMGadgetEnv} {f F : Nat}
@@ -521,7 +521,7 @@ end Ground
 #verify_clean budget_le_of_subperm_caps
 #verify_clean budget_replicate
 #verify_clean cond_mul
-/-- ★★ **The expected number of runs.**  If every run, whatever happened in the runs before it,
+/-- **The expected number of runs.**  If every run, whatever happened in the runs before it,
 fails with probability at most `1 − exp(−Λ)·b` (`fault_event_ge` gives a run of a realisation of
 budget `Λ` the success probability `exp(−Λ)·b`), the expected number of runs up to the first
 success is at most `1 / (exp(−Λ)·b)` (`RepeatedRuns.expected_shots_le`). -/

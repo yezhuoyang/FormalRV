@@ -41,7 +41,7 @@ structure TopNum (T : Tables) (v : String → Nat) (tanf tb : Nat → Nat) : Pro
     (tb (v "ventC" * 4096 + b * 2 ^ v "w3" + lo)).testBit hi =
       (tanf (v "ventC" + lo + 2 ^ v "w3" * hi)).testBit b
 
-/-- ★ The top's `requires`, as numbers. -/
+/-- The top's `requires`, as numbers. -/
 theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ))

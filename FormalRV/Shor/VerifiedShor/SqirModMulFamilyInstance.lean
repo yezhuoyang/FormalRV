@@ -1,24 +1,24 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.VerifiedModMulFamilyCorrectness
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 namespace VerifiedModMulFamily
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
-open FormalRV.Framework (Gate)
-open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.SQIRPort
+open FormalRV.Arithmetic
+open FormalRV.Framework (Gate)
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
 
 
@@ -35,4 +35,4 @@ theorem shorCorrect
     (fun i _ => F.wellTyped i)
 
 end VerifiedModMulFamily
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

@@ -56,7 +56,7 @@ theorem old_body : l3Defs.find? (fun p ↦ p.1 == "l3Old") =
 /-- The forward residue after `u` rounds. -/
 def oldN (T : Tables) (w i d u : Nat) : Nat := T.gr i ^ (d % 2 ^ ((u + 2) * w)) % T.pr i
 
-/-- ★ `l3Old(u, w, W3b, i, dlog)` at the `l3Defs` table. -/
+/-- `l3Old(u, w, W3b, i, dlog)` at the `l3Defs` table. -/
 theorem l3Old_app_value (u F : Nat) (c : Ctx) (U W B I D : SExpr) (w wb i d : Nat)
     (hU : SExpr.evalF l3Defs (F + 2 * u + wb + 9) c U = (u : ℂ))
     (hW : SExpr.evalF l3Defs (F + 2 * u + wb + 9) c W = (w : ℂ))
@@ -139,7 +139,7 @@ theorem evalF_iteCmp_l3 (de : DefEnv) (f : Nat) (c : Ctx) (op : CmpOp) (l r a b 
       else SExpr.evalF de f c b := by
   cases f <;> simp only [SExpr.evalF]
 
-/-- ★ `l3Wrap(k, w, i, j, h, r)` at the `l3Defs` table. -/
+/-- `l3Wrap(k, w, i, j, h, r)` at the `l3Defs` table. -/
 theorem l3Wrap_app_value (k F : Nat) (c : Ctx) (K W I J H R : SExpr) (w i j h r : Nat)
     (hK : SExpr.evalF l3Defs (F + k + 6) c K = (k : ℂ))
     (hW : SExpr.evalF l3Defs (F + k + 6) c W = (w : ℂ))
@@ -273,7 +273,7 @@ def recPosN (w A B E recB cbF t : Nat) : Nat :=
       (B * (2 ^ (2 * w) - 2 * w + 3 * E) + E + 1) + B * (2 ^ (2 * w) - 2 * w + 3 * E) +
       (t - (A - 2) * B) % (E + 1)
 
-/-- ★ `l3RecPos(t, …)` at the `l3Defs` table. -/
+/-- `l3RecPos(t, …)` at the `l3Defs` table. -/
 theorem l3RecPos_app_value (F : Nat) (c : Ctx) (T W A B E R C : SExpr) (t w a b e r cf : Nat)
     (hT : SExpr.evalF l3Defs F c T = (t : ℂ)) (hW : SExpr.evalF l3Defs F c W = (w : ℂ))
     (hA : SExpr.evalF l3Defs F c A = (a : ℂ)) (hB : SExpr.evalF l3Defs F c B = (b : ℂ))
@@ -366,7 +366,7 @@ theorem bit_l3' : l3Defs.find? (fun p ↦ p.1 == "bit") =
     some ("bit", { params := ["e", "k"], body := .mod (.shr (.var "e") (.var "k")) (.lit 2) }) :=
   rfl
 
-/-- ★ `l3PhaseRound(u, rec, w, A, B, E, i, dlog)` at the `l3Defs` table. -/
+/-- `l3PhaseRound(u, rec, w, A, B, E, i, dlog)` at the `l3Defs` table. -/
 theorem l3PhaseRound_value (G : Nat) (c : Ctx) (Us Rs Ws As Bs Es Is Ds : SExpr)
     (u rec w a b e i d : Nat) (hG : 2 * u + 2 * b + 20 ≤ G) (ha : 2 ≤ a)
     (hU : SExpr.evalF l3Defs (G - 1) c Us = (u : ℂ))

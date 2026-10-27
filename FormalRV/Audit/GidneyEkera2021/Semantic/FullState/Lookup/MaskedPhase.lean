@@ -66,7 +66,7 @@ theorem mpf_cell (T z i j lo hi : Nat) :
   unfold bitN
   cases Nat.testBit T j <;> cases Nat.testBit z (lo + i) <;> cases Nat.testBit z (hi + j) <;> rfl
 
-/-- ★ the grid's action: every word keeps its value and gains its sign -/
+/-- the grid's action: every word keeps its value and gains its sign -/
 theorem mpf_pairAction (dim kL kH ppLow ppHigh tOff : Nat) (tb : Nat → Nat)
     (hsep : ppLow + 2 ^ kL ≤ ppHigh) (hdim : ppHigh + 2 ^ kH ≤ dim) :
     PairAction (mpfCom dim (fun i j ↦ Nat.testBit (tb (tOff + i)) j) ppLow ppHigh
@@ -250,7 +250,7 @@ theorem mpf_phaseCol (de : DefEnv) (fuel dim kL kH ppLow ppHigh tOff : Nat) (tb 
     (fun z ↦ valN_var _ _ _ _ _ (wordVar c g z))]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp]; rfl)
 
-/-- ★ The masked grid meets every full-state phase row whose phase is the grid's sign and whose
+/-- The masked grid meets every full-state phase row whose phase is the grid's sign and whose
 `requires` gives the two tables' geometry. -/
 theorem mpf_blockOf (b : SpecBlock) (de : DefEnv) (fuel dim kL kH ppLow ppHigh tOff : Nat)
     (tb : Nat → Nat) (c : Ctx) (S : SExpr) (hbind : b.binders = [("α", none)])
@@ -310,7 +310,7 @@ theorem ind_and4 (A B C D : Bool) :
       (if C then 1 else 0) * (if D then 1 else 0)) := by
   cases A <;> cases B <;> cases C <;> cases D <;> rfl
 
-/-- ★ the grid's sign count on a word with record band `r` is `parityPhase` -/
+/-- the grid's sign count on a word with record band `r` is `parityPhase` -/
 theorem mppCount_word (W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (z r : Nat)
     (hlh : pl + 2 ^ kL ≤ ph) (hhc : ph + 2 ^ kH ≤ cb) :
     mppCount (mppMsk W kL tv tb) pl ph cb W (2 ^ kL) (2 ^ kH) (Nat.testBit (setRegN z cb W r)) =
@@ -488,7 +488,7 @@ theorem mppS_value (F : Nat) (cc : Ctx) {dim W kL kH pl ph tv cb r z : Nat} {tb 
     (valN_var _ _ _ _ _ (h.get "ppHigh" ph)) (valN_var _ _ _ _ _ (h.get "tOff" tv))
     (valN_var _ _ _ _ _ (h.get "r" r)) (valN_var _ _ _ _ _ hz)
 
-/-- ★ the grid's action at one record band: every word keeps its value and gains its sign -/
+/-- the grid's action at one record band: every word keeps its value and gains its sign -/
 theorem mpp_pairAction (dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (r : Nat)
     (hlh : pl + 2 ^ kL ≤ ph) (hhc : ph + 2 ^ kH ≤ cb) (hcd : cb + W ≤ dim) :
     PairAction (mppCom dim (mppMsk W kL tv tb) pl ph cb W (2 ^ kL) (2 ^ kH))
@@ -547,7 +547,7 @@ theorem mpp_phaseCol (F dim W kL kH pl ph tv cb r : Nat) (tb : Nat → Nat) (c :
     (fun z ↦ mppE_value F _ (hc.word (by simp) g z) (wordVar c g z))]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp])
 
-/-- ★ the row at one record band -/
+/-- the row at one record band -/
 theorem mpp_blockR (F dim W kL kH pl ph tv cb r : Nat) (tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (("r", r) :: mppBinds dim W kL kH pl ph tv cb))
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ)) :
@@ -565,7 +565,7 @@ theorem mpp_blockR (F dim W kL kH pl ph tv cb r : Nat) (tb : Nat → Nat) (c : C
       obtain ⟨h1, h2, h3⟩ := mpp_geom _ _ (hc'.amp g) hr
       exact mpp_pairAction dim W kL kH pl ph tv cb tb r h1 h2 h3)
 
-/-- ★★ **`maskedPhaseParity`'s row, on the lowered grid**: at every record band -/
+/-- **`maskedPhaseParity`'s row, on the lowered grid**: at every record band -/
 theorem mpp_block (F dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (mppBinds dim W kL kH pl ph tv cb))
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ)) :
@@ -576,7 +576,7 @@ theorem mpp_block (F dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : Ctx)
   intro r _
   exact mpp_blockR F dim W kL kH pl ph tv cb r tb _ (mppR_binds hc r) harr
 
-/-- ★ the row's action at every record band, read from the row alone -/
+/-- the row's action at every record band, read from the row alone -/
 theorem mpp_rowAction (F dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (mppBinds dim W kL kH pl ph tv cb))
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ))
@@ -627,7 +627,7 @@ theorem mpp_defines :
   ⟨_, rfl, rfl, rfl⟩
 
 set_option maxHeartbeats 4000000 in
-/-- ★ the parsed `maskedPhaseParity` call lowers to the grid of parity cells -/
+/-- the parsed `maskedPhaseParity` call lowers to the grid of parity cells -/
 theorem mpp_lower (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
     (W kL kH pl ph tv cb : Nat) (tb : Nat → Nat)
     (htb : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb)) :
@@ -698,7 +698,7 @@ theorem mpp_lower (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
     simp [GPred.eval, nexpr_eval, htb, mppMsk, tripOff]
   rw [hrec, hsel, parCell]
 
-/-- ★★ **`maskedPhaseParity`, the parsed call and its row** -/
+/-- **`maskedPhaseParity`, the parsed call and its row** -/
 theorem mpp_parsedCall (F G dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (mppBinds dim W kL kH pl ph tv cb)) (aenv : ArrEnv)
     (htb : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))

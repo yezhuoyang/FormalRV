@@ -180,7 +180,7 @@ theorem mul_fO1 (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl cb) 
       getRegN_congr (y := y) (fun j hj ↦ hxy (tg + j) (Or.inl (by omega))),
       getRegN_congr (y := y) (fun j hj ↦ hxy (eb + ew * wE + j) (Or.inl (by omega)))]
 
-/-- ★ after both passes: the two registers hold `geMulP` and `geMulW` -/
+/-- after both passes: the two registers hold `geMulP` and `geMulW` -/
 theorem mul_final (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl cb) (z : Nat) :
     setRegN (maQN T bits pb wb sr tg az (nW * lwS wE wM) ctrl (eb + ew * wE) m 1 nW tSize wE wM
       (mulX1 T bits pb wb tg sr az (nW * lwS wE wM) ctrl cb (laM (wE + wM) W) (eb + ew * wE) m nW
@@ -223,7 +223,7 @@ theorem mul_final (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl cb
       simp (disch := omega) only [maPreN, maClrN, testBit_setRegN_in, testBit_setRegN_out,
         Nat.zero_testBit, Nat.sub_self]
 
-/-- ★ the two passes, each read through any row that fixes the word before it and writes the
+/-- the two passes, each read through any row that fixes the word before it and writes the
 word after it, on inputs precomposed with `v` -/
 theorem mul_chainV (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl cb)
     (C0 C1 : BaseCom dim) (inp0 g0 inp1 g1 : Nat → Nat)

@@ -224,7 +224,7 @@ theorem gLaRwAtLoaded_rw_R_count_parsed (dim we wm Wv b g p k tOffv : Nat) (tT t
   · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
   · exact toI_of_natCast_eq hme
 
-/-- ★ the `gLaRwAtLoaded` column, on the windows the multiplication uses -/
+/-- the `gLaRwAtLoaded` column, on the windows the multiplication uses -/
 theorem gLaRwAtLoaded_rw_R_count_parsed_holds (dim we wm Wv b g p k tOffv : Nat)
     (tT tB : Nat → Nat) (hb : 0 < b) (hg : 0 < g) (hk : k * wm ≤ vwWidthN ((b + g - 1) / g) g p)
     (hw2 : 2 ≤ we + wm) (env : VarEnv) (off : Nat)

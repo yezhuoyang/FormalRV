@@ -53,7 +53,7 @@
   witnessed here as `elab_hLayer_unbound_width` (§6, D1): a *misspelled* width parameter also
   yields zero trips, so a vacuous "success" is one typo away.
 -/
--- ★ §4's band development, over an ARBITRARY wire family.  This file's §4 IS that
+-- §4's band development, over an ARBITRARY wire family.  This file's §4 IS that
 --   development at `wire i = base + i`, and says so below rather than repeating it.
 import FormalRV.QParam.Ex1_HBandWires
 import FormalRV.QParam.Elab
@@ -74,7 +74,7 @@ open FormalRV.Framework.BaseCom (c_eval c_eval_embedU)
 open FormalRV.QParam
 open FormalRV.QParam.Ex1W
 
--- ⚠ `sqrt_two_pow` / `sqrt2_half_eq_inv` / `sqrt2_half_pow` MOVED to `Ex1W` (2026-08-26) so
+-- `sqrt_two_pow` / `sqrt2_half_eq_inv` / `sqrt2_half_pow` MOVED to `Ex1W` (2026-08-26) so
 --   the wire-family band could use them.  `export` keeps `FormalRV.QParam.Ex1.<name>`
 --   resolving for the two callers outside this file, which cite it fully qualified.
 export FormalRV.QParam.Ex1W (sqrt_two_pow sqrt2_half_eq_inv sqrt2_half_pow)
@@ -192,7 +192,7 @@ Ordinary quantum linear algebra on the target. NOTHING in this section mentions 
 /-- The wire assignment that writes the `n` bits of `x` onto the band `[base, base+n)` and leaves
     every other wire at `false`.
 
-    ⚠ `x` is an INDEX, not "the integer stored in the band": bit `i` of `x` lands on wire
+    `x` is an INDEX, not "the integer stored in the band": bit `i` of `x` lands on wire
     `base + i`, and `f_to_vec` reads wire `0` as the most significant, so the correspondence is
     bit-reversed inside the band. That is irrelevant to the claim below, because
     `bandAssign_inj` shows `x ↦ bandAssign base n x` is INJECTIVE on `x < 2^n`, and
@@ -388,11 +388,11 @@ theorem uniformBand_zero (dim base : Nat) : uniformBand dim base 0 = zeroKet dim
 
 /-! ### Normalisation -/
 
--- ★ the three normalisation lemmas moved to `Ex1W` §4 and are `export`ed above.
+-- the three normalisation lemmas moved to `Ex1W` §4 and are `export`ed above.
 
 /-! ### §4a THE CONTIGUOUS BAND IS THE FAMILY AT `wire i = base + i`
 
-★★ **THE INDUCTIONS BELOW USED TO LIVE HERE, ONCE PER SHAPE.**  `Ex1_HBandWires` proves them for an
+**THE INDUCTIONS BELOW USED TO LIVE HERE, ONCE PER SHAPE.**  `Ex1_HBandWires` proves them for an
 arbitrary DISTINCT-wire family; the three bridges identify this file's contiguous objects with that
 family's, and the two headline theorems become quotations.  `Gidney2025.prog` lays its registers
 out at STRIDE THREE, so a `base + i` rail could never have reached its `scatterBand`. -/
@@ -458,9 +458,9 @@ theorem bandMat_on_zeros_norm (dim base n : Nat) (hfit : base + n ≤ dim) :
     bandMat dim base n * zeroKet dim = uniformBand dim base n := by
   rw [bandMat_on_zeros dim base n hfit, uniformBand, sqrt2_half_pow]
 
-/-! ### ★★★★★★ THE BAND ON AN ARBITRARY BACKGROUND
+/-! ### THE BAND ON AN ARBITRARY BACKGROUND
 
-⚠ A real program's Hadamard layer does not act on `|0…0⟩`: `Shor.prog`'s `nparH(m, 0)` runs on
+A real program's Hadamard layer does not act on `|0…0⟩`: `Shor.prog`'s `nparH(m, 0)` runs on
 a register whose DATA band already holds `rev(bits,1)`.  These two are `Ex1W`'s
 `bandMatW_on_band_zero` at the contiguous family — the layer only needs the wires IT opens to be
 `false`, and carries the rest of the register through. -/
@@ -498,7 +498,7 @@ theorem hBandCom_makes_uniform (dim base n : Nat) (hfit : base + n ≤ dim) :
       = uniformBand dim base n * (uniformBand dim base n).conjTranspose := by
   rw [c_eval_hBandCom dim base n, conj_pure, bandMat_on_zeros_norm dim base n hfit]
 
-/-- ★★★★★★★ **THE LOWERED LAYER, ON AN ARBITRARY BACKGROUND.**  This is the `nparH` prefix of a
+/-- **THE LOWERED LAYER, ON AN ARBITRARY BACKGROUND.**  This is the `nparH` prefix of a
     program whose other bands are already loaded — the shape `Shor.prog` actually presents. -/
 theorem hBandCom_makes_uniform_over (dim base : Nat) (bg : Nat → Bool) (n : Nat)
     (hfit : base + n ≤ dim) (hbg : ∀ i, i < n → bg (base + i) = false) :

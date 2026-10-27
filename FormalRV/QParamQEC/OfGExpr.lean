@@ -51,7 +51,7 @@ def ofGExpr : GExpr → Except String IdxExpr
   | .idx n i => do return .arr n (← ofGExpr i)
   -- the one carrier: a table maximum is its own image
   | .tableMax n b => do return .tableMax n (← ofGExpr b)
-  -- ★ THE DERIVED ARM.  `ltI x y * a + (1 - ltI x y) * b`; see §C and `ifLt_image_eval`.
+  -- THE DERIVED ARM.  `ltI x y * a + (1 - ltI x y) * b`; see §C and `ifLt_image_eval`.
   | .ifLt x y a b => do
       let x' ← ofGExpr x
       let y' ← ofGExpr y

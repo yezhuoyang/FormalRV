@@ -40,7 +40,7 @@
   is a CONSERVATIVE EXTENSION of the existing rotation IR, and the depth parameter is meaningful
   in both directions.
 
-  ## ⚠ HONEST SCOPE — read before citing anything here
+  ## HONEST SCOPE — read before citing anything here
 
   * **"Lives in PPM" here means EXPRESSIBILITY AND SEMANTICS, not fault-tolerant realizability.**
     A rotation at depth `exp > 3` is a perfectly good value of `rotOf`, and its denotation is

@@ -37,7 +37,7 @@ spec_transport_def cxSpecs from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 #spec_text_transport "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   to "FormalRV/Audit/CainXu2026/CainXu2026.qppm" logical bare []
 
-/-- ★★★ **The artifact's spec rows are the source's spec rows, transported by P8**: the artifact's
+/-- **The artifact's spec rows are the source's spec rows, transported by P8**: the artifact's
 blocks, in order, are exactly what `transportAll` makes of the source rows along `cxSpecs_plan`,
 every gadget row with its own logical-error term at the formals `cxSpecs_formals` reads from the
 artifact, and the program row with `programLterm`. -/
@@ -45,13 +45,13 @@ theorem specs_are_the_transport :
     transportAll (some programLterm) cxSpecs_formals cxSpecs_source cxSpecs_plan = some cxSpecs_artifact := by
   qppm_kernel_rfl
 
-/-- ★★ **Every source spec row is the origin of exactly one artifact row**, and only the last
+/-- **Every source spec row is the origin of exactly one artifact row**, and only the last
 artifact row is the program's. -/
 theorem source_specs_used_once :
     usedOnce cxSpecs_plan cxSpecs_source.length = true ∧ programLast cxSpecs_plan = true := by
   decide
 
-/-- ★★ **The artifact specifies exactly its gadgets, in order, then its program** — the gadgets
+/-- **The artifact specifies exactly its gadgets, in order, then its program** — the gadgets
 `gadgets_are_the_compilation` pins to the source's. -/
 theorem spec_units :
     cxSpecs_artifact.map (·.1) = cxArtifact.gadgets.map (·.name) ++ ["program"] := by

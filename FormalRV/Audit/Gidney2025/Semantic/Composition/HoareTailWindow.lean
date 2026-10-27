@@ -204,12 +204,12 @@ theorem copy_family {ι : Type} (W w m eb ab dim j : Nat)
     (by omega) (by intro i hi; have h := hc i hi; simpa using (show eb + j * w + i < dim by omega))
     (by simpa using ht) (by intro i hi; simpa using hd i i hi hi)
   have ha : BasisAct dim
-      (uc_eval (FormalRV.BQAlgo.Gate.toUCom dim
+      (uc_eval (FormalRV.Arithmetic.Gate.toUCom dim
         (ascGate (cascGateS (eb + j * w) 1 ab 1) (min w (m - j * w)))))
       (fun _ ↦ 1) (cascActS (eb + j * w) 1 ab 1 (min w (m - j * w))) := by
     intro g
     simpa only [one_smul, cascActS] using
-      FormalRV.BQAlgo.uc_eval_toUCom_acts_on_basis dim _ hwt g
+      FormalRV.Arithmetic.uc_eval_toUCom_acts_on_basis dim _ hwt g
   rw [c_eval_gateCom_conj _ hwt]
   simpa only [one_mul] using superOf_transport ha S α f
 

@@ -26,7 +26,7 @@ open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthL ctDepthT)
 open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.Jacinto2026.Compilation
 
-/-- ★★★★★★★ **Every gadget row of `Jacinto2026.qppm` meets its printed located row, conditional on
+/-- **Every gadget row of `Jacinto2026.qppm` meets its printed located row, conditional on
 its source row.**  For every gadget row `d` of the artifact (`jcRows`, `jc_names`), at every
 parameter point where the gadget's source row holds of its elaborated call in the inlined source
 (`hsrc`; `Inlined.inlined_gAt` carries a source fact there), the call meets the gadget's admission

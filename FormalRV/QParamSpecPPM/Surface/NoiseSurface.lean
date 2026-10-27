@@ -56,7 +56,7 @@ open FormalRV.QParamSpec.QParamSpec.Parser
 
 namespace FormalRV.QParamSpecPPM.NoiseSurface
 
-/-- ★ **A parsed noise specification.** -/
+/-- **A parsed noise specification.** -/
 structure NoiseSpec where
   /-- the rate declarations, verbatim -/
   rates : List String
@@ -75,14 +75,14 @@ structure NoiseSpec where
   /-- the count functions `NL_g`, `NT_g` -/
   defs : DefEnv
 
-/-- ★ The rate declarations every paper artifact states. -/
+/-- The rate declarations every paper artifact states. -/
 def paperRates : List String :=
   ["measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·tr(ρ)",
    "prepare |T>, prepare |CCZ> : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pT·tr(ρ)",
    "idle                       : ||(N - id)(ρ)||_1 <= 2·pI·tr(ρ)",
    "frame                      : Φ~ = Φ"]
 
-/-- ★ The stochastic fault model every paper artifact states. -/
+/-- The stochastic fault model every paper artifact states. -/
 def paperFaults : String :=
   "Φ~ = (1-q)·Φ + q·Ψ at every location, independently, Ψ any channel; Λ >= Σ q/(1-q)"
 
@@ -134,7 +134,7 @@ def faultsOf (pc : PCtx) (model success shots : String) :
   let e ← parseExpr pc (SpecParse.normOps b)
   return (model, o, e)
 
-/-- ★ **Parse the noise specification** of an artifact's text. -/
+/-- **Parse the noise specification** of an artifact's text. -/
 def noiseOf (pc : PCtx) (src : String) : Except String NoiseSpec := do
   let ls := blockLines src
   if ls.isEmpty then throw "no `noise` block"

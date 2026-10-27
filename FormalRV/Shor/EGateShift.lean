@@ -20,7 +20,7 @@ namespace FormalRV.Shor.EGateShift
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.EGateToUnitaryBridge

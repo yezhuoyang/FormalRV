@@ -16,7 +16,7 @@ open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthL ctDepthT)
 open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.CainXu2026.Compilation
 
-/-- ★ **Coverage**: the list has a row for every gadget of the stored library, in order, but
+/-- **Coverage**: the list has a row for every gadget of the stored library, in order, but
 the gadgets with no source spec. -/
 theorem cx_names : cxRows.map (·.g) =
     (cxArtifact.gadgets.map (·.name)).filter (fun n ↦ !cxBare.contains n) := by

@@ -146,7 +146,7 @@ theorem at_off (P : Nat → Bool) (a q : Nat) (h : a ≤ q) (hP : P (a + (q - a)
     false = P q := by
   rw [show a + (q - a) = q by omega] at hP; exact hP.symm
 
-/-- ★ A label meeting HalfA's cells is HalfA's member at its own words, accumulator `0`. -/
+/-- A label meeting HalfA's cells is HalfA's member at its own words, accumulator `0`. -/
 theorem canonA (v : String → Nat) (f : Nat → Bool) (hf : Meets (cellsA v) f) (q : Nat)
     (hq : q < v "dim") :
     hLab v (bitWord f (v "dim")) (xW v f) (rW v f) 0 q = f q := by
@@ -205,7 +205,7 @@ theorem canonA (v : String → Nat) (f : Nat → Bool) (hf : Meets (cellsA v) f)
   unfold hEnd at c10
   exact at_off f _ q (by omega) (z.band _ (by omega))
 
-/-- ★ A label meeting HalfB's cells is HalfB's member at its own words. -/
+/-- A label meeting HalfB's cells is HalfB's member at its own words. -/
 theorem canonB (v : String → Nat) (f : Nat → Bool) (hf : Meets (cellsB v) f) (q : Nat)
     (hq : q < v "dim") :
     hLabB v (v "ms") (bitWord f (v "dim")) (xW v f) (rW v f) (aW v f) q = f q := by

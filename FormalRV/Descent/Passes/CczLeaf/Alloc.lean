@@ -25,7 +25,7 @@ open FormalRV.QParamPPM.QuarterRotEncapsulation (mzIntoComC)
 
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
-/-- ★ **A record-controlled block**: the body's command under the record's wire. -/
+/-- **A record-controlled block**: the body's command under the record's wire. -/
 theorem AllocatedAs.condM {cfg : Placement} {st st' : ACursor} {ae : ArrEnv} {dim : Nat}
     {env : VarEnv} {p : QParamPPMAST} {C : BaseCom dim} (name wire : GExpr)
     (hlookup : (st.cmap.find? (fun e ↦ e.1 == name)).map Prod.snd = some wire)
@@ -116,7 +116,7 @@ variable (site : Nat → GExpr) (a b c : GExpr)
 noncomputable def zFrame (x : GExpr) : BaseCom dim :=
   frameCom ae dim env cfg.ancBase cfg.dataOff [⟨x, .z, .q⟩]
 
-/-- ★ The command the scoped `|CCZ>` template allocates to. -/
+/-- The command the scoped `|CCZ>` template allocates to. -/
 noncomputable def cczAllocCom : BaseCom dim :=
   let M := cfg.measAnc.eval env ae
   let W := fun k : Nat ↦ (cczRec cfg st m k).eval env ae
@@ -142,7 +142,7 @@ noncomputable def cczAllocCom : BaseCom dim :=
     (Com.useq (Com.meas (W 0) (Com.meas (W 2) (F b) Com.cskip) Com.cskip)
       (Com.meas (W 1) (Com.meas (W 2) (F a) Com.cskip) Com.cskip)))))))))))))))
 
-/-- ★★ **The scoped `|CCZ>` template allocates to `cczAllocCom`**, for distinct keys. -/
+/-- **The scoped `|CCZ>` template allocates to `cczAllocCom`**, for distinct keys. -/
 theorem ccz_allocated (hm : Function.Injective m) :
     AllocatedAs cfg st (cczAfter cfg st m) ae dim env
       (QParamPPMAST.seqAll (cczList site m a b c))

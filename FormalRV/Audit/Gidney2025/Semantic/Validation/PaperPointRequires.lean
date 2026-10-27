@@ -46,7 +46,7 @@ set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Gidney2025.PaperPointAccumulator
 
-/-- ★ **The paper point's prime table satisfies the reconstruction law**: its 21696 entries are
+/-- **The paper point's prime table satisfies the reconstruction law**: its 21696 entries are
 primes (`prime_and_order`, the Lucas certificates) and pairwise distinct (`primes_getD_inj`).
 It is stated in this module, ahead of `paper_point_satisfies_parsed_requires`, whose 65th conjunct
 it discharges (finding S12); the declaration keeps its name. -/
@@ -192,7 +192,7 @@ theorem fdiv62 : Int.fdiv 6 2 = 3 := by decide
 
 /-! ## §4 Every conjunct of the parsed `requires` at the paper point -/
 
-/-- ★★★ **EVERY CONJUNCT OF THE ACTUAL PARSED `requires` OF `spec gidney2025` HOLDS AT THE
+/-- **EVERY CONJUNCT OF THE ACTUAL PARSED `requires` OF `spec gidney2025` HOLDS AT THE
 RSA-2048 PAPER POINT**, with the certified residue-system tables, at every fuel above `44000`. -/
 theorem paper_point_satisfies_parsed_requires (F : Nat) :
     SProp'.holds gAdmDefs (F + 44000) pctx gAdmTopReq.requires := by
@@ -465,11 +465,11 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
   all_goals norm_num [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any, evalF_add_any,
     evalF_sub_any, evalF_mul_any, evalF_pow_any, evalF_fdiv_any, toI, fdiv52, fdiv62]
 
-/-- ★ the paper-point context carries the certified instance tables
+/-- the paper-point context carries the certified instance tables
 (`HoareDlogTables.Tables`, `⟨primes, gens, dwT⟩`), as `EndToEnd`/`PrintedSpec` consume. -/
 theorem paper_point_tables : TR.At pctx := tables_at
 
-/-- ★ the tables are the certificates' lists and the window logarithm table, entry by entry -/
+/-- the tables are the certificates' lists and the window logarithm table, entry by entry -/
 theorem paper_point_tables_are_the_certificates :
     TR = ⟨fun n => FormalRV.Shor.Witness.RSA2048Residue.primes.getD n 0,
       fun n => FormalRV.Shor.Witness.RSA2048Residue.gens.getD n 0,

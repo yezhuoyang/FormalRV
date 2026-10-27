@@ -4,17 +4,17 @@
       gadget cxCascade[…](n, cStride, cBase, tStride, tBase):
         for 0 ≤ i < n:  CX(cBase + cStride*i, tBase + tStride*i)
 
-  ⚠⚠ **THIS BLOCK WAS FALSE UNTIL 2026-08-26.**  Its `requires` separated the two bands at the
+  **THIS BLOCK WAS FALSE UNTIL 2026-08-26.**  Its `requires` separated the two bands at the
   SAME INDEX only (`cBase + cStride*i ≠ tBase + tStride*i`), which permits them to INTERLEAVE — and
   then trip `i` writes a wire trip `i+1` reads as its control.  At `n=2, cBase=0, cStride=1,
   tBase=1, tStride=1, z=1` the gadget ends `{0:1, 1:1, 2:1}` where the `ensures` demands
   `{0:1, 1:1, 2:0}`; 148 of the 482 settings the old `requires` admitted falsify it.
 
-  ★ THE REPAIRED `requires` IS CROSS-INDEX, and `cascActS_at`'s `hdisj` is exactly it — so this row
+  THE REPAIRED `requires` IS CROSS-INDEX, and `cascActS_at`'s `hdisj` is exactly it — so this row
   is the proof that the repair is not merely sufficient for the counterexample but sufficient
   outright.  A numeric sweep said 0 falsifications; this says it for every setting.
 
-  ⚠ IT IS ALSO THIS LANE'S FIRST `∀α` ROW.  `underBinders`' `none` arm quantifies over the
+  IT IS ALSO THIS LANE'S FIRST `∀α` ROW.  `underBinders`' `none` arm quantifies over the
   AMPLITUDE FUNCTION (`∀ g : ℕ → ℂ`), and both sides of the equality carry the SAME coefficient
   expression — so nothing has to be known about `g`, which is what makes an arbitrary
   superposition tractable at all.
@@ -41,7 +41,7 @@ open FormalRV.Framework.BaseCom
 
 qparmspec_def gCxCascReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "cxCascade"
 
-/-- ⚠ ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+/-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
 theorem gCxCascReq_is_a_full_triple :
     (gCxCascReq.assumes.isSome && gCxCascReq.ensures.isSome) = true := rfl
 
@@ -57,7 +57,7 @@ def ccCVal : SExpr := (SExpr.var "x").mod ((SExpr.lit 2).pow (.var "n"))
 def ccPreT : SExpr := (SExpr.var "x").shr (.var "n")
 def ccPostT : SExpr := SExpr.app "bitXor" [.var "n", ccPreT, ccCVal]
 def ccBound : SExpr := (SExpr.lit 2).pow ((SExpr.lit 2).mul (.var "n"))
-/-- ★ SPECTATOR SCOPE (2026-09-16): the outer sum runs over the whole register's word `z`, the
+/-- SPECTATOR SCOPE (2026-09-16): the outer sum runs over the whole register's word `z`, the
 amplitude is indexed by `z + 2^dim*x`, and `|z⟩_q[0, dim)` comes FIRST so that the two bands
 overwrite it (`writeBits` folds left to right). -/
 def ccDimBound : SExpr := (SExpr.lit 2).pow (.var "dim")
@@ -101,12 +101,12 @@ noncomputable def ccEnc (n cB cS tB tS z : Nat) : BasisFn :=
     (writeBits (strideWires cB cS n) (z % 2 ^ n) (fun _ => false))
 
 set_option maxHeartbeats 2000000 in
-/-- ★★★★★★ **THE CASCADE TAKES ONE TERM TO ONE TERM.**  ⚠ `hdisj` is the REPAIRED `requires`;
+/-- **THE CASCADE TAKES ONE TERM TO ONE TERM.**  `hdisj` is the REPAIRED `requires`;
 with only the same-index form this is false, and `Gidney2025.prog` shipped the same-index
 form. -/
 theorem ccEnc_step (n cB cS tB tS z : Nat) (hcS : 0 < cS) (htS : 0 < tS)
     (hdisj : ∀ i k, i < n → k < n → cB + cS * i ≠ tB + tS * k) :
-    FormalRV.BQAlgo.Gate.applyNat (ascGate (cascGateS cB cS tB tS) n) (ccEnc n cB cS tB tS z)
+    FormalRV.Arithmetic.Gate.applyNat (ascGate (cascGateS cB cS tB tS) n) (ccEnc n cB cS tB tS z)
       = writeBits (strideWires tB tS n) (xorNN n (z >>> n) (z % 2 ^ n))
           (writeBits (strideWires cB cS n) (z % 2 ^ n) (fun _ => false)) := by
   have htinj : ∀ i k, i < n → k < n → i ≠ k → tB + tS * i ≠ tB + tS * k := by
@@ -125,23 +125,23 @@ theorem ccEnc_step (n cB cS tB tS z : Nat) (hcS : 0 < cS) (htS : 0 < tS)
   funext w
   by_cases hw : ∃ j, j < n ∧ w = tB + tS * j
   · obtain ⟨j, hj, rfl⟩ := hw
-    rw [show FormalRV.BQAlgo.Gate.applyNat (ascGate (cascGateS cB cS tB tS) n) f (tB + tS * j)
+    rw [show FormalRV.Arithmetic.Gate.applyNat (ascGate (cascGateS cB cS tB tS) n) f (tB + tS * j)
           = cascActS cB cS tB tS n f (tB + tS * j) from rfl,
       cascActS_at cB cS tB tS f n j hj hdisj htinj, hft j hj, hfc j hj,
       writeBits_stride_at tB tS _ htS n _ j hj, testBit_xorNN _ _ n j hj]
   · have hw' : ∀ i, i < n → w ≠ tB + tS * i := fun i hi he => hw ⟨i, hi, he⟩
-    rw [show FormalRV.BQAlgo.Gate.applyNat (ascGate (cascGateS cB cS tB tS) n) f w
+    rw [show FormalRV.Arithmetic.Gate.applyNat (ascGate (cascGateS cB cS tB tS) n) f w
           = cascActS cB cS tB tS n f w from rfl,
       cascActS_off cB cS tB tS f n w hw',
       hf, ccEnc, writeBits_stride_off tB tS _ n _ w (fun i hi he => hw' i hi he),
       writeBits_stride_off tB tS _ n _ w (fun i hi he => hw' i hi he)]
 
-/-- ★ THE SAME ACTION ON ANY BASE ASSIGNMENT (2026-09-16).  The spectator-scoped family puts the
+/-- THE SAME ACTION ON ANY BASE ASSIGNMENT (2026-09-16).  The spectator-scoped family puts the
 register's word under the two bands; the cascade reads and writes the bands only, so the
 base `f` is carried through untouched. -/
 theorem ccEnc_step_on (n cB cS tB tS a b : Nat) (f : BasisFn) (hcS : 0 < cS) (htS : 0 < tS)
     (hdisj : ∀ i k, i < n → k < n → cB + cS * i ≠ tB + tS * k) :
-    FormalRV.BQAlgo.Gate.applyNat (ascGate (cascGateS cB cS tB tS) n)
+    FormalRV.Arithmetic.Gate.applyNat (ascGate (cascGateS cB cS tB tS) n)
       (writeBits (strideWires tB tS n) b (writeBits (strideWires cB cS n) a f))
       = writeBits (strideWires tB tS n) (xorNN n b a)
           (writeBits (strideWires cB cS n) a f) := by
@@ -161,12 +161,12 @@ theorem ccEnc_step_on (n cB cS tB tS a b : Nat) (f : BasisFn) (hcS : 0 < cS) (ht
   funext w
   by_cases hw : ∃ j, j < n ∧ w = tB + tS * j
   · obtain ⟨j, hj, rfl⟩ := hw
-    rw [show FormalRV.BQAlgo.Gate.applyNat (ascGate (cascGateS cB cS tB tS) n) g (tB + tS * j)
+    rw [show FormalRV.Arithmetic.Gate.applyNat (ascGate (cascGateS cB cS tB tS) n) g (tB + tS * j)
           = cascActS cB cS tB tS n g (tB + tS * j) from rfl,
       cascActS_at cB cS tB tS g n j hj hdisj htinj, hgt j hj, hgc j hj,
       writeBits_stride_at tB tS _ htS n _ j hj, testBit_xorNN _ _ n j hj]
   · have hw' : ∀ i, i < n → w ≠ tB + tS * i := fun i hi he => hw ⟨i, hi, he⟩
-    rw [show FormalRV.BQAlgo.Gate.applyNat (ascGate (cascGateS cB cS tB tS) n) g w
+    rw [show FormalRV.Arithmetic.Gate.applyNat (ascGate (cascGateS cB cS tB tS) n) g w
           = cascActS cB cS tB tS n g w from rfl,
       cascActS_off cB cS tB tS g n w hw',
       hg, writeBits_stride_off tB tS _ n _ w hw', writeBits_stride_off tB tS _ n _ w hw']

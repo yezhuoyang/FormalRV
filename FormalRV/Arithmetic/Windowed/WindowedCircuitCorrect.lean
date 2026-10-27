@@ -36,7 +36,7 @@ import FormalRV.Arithmetic.Adder.Gidney
 
 namespace FormalRV.Shor.WindowedCircuit
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §1. The generic input state. -/
 

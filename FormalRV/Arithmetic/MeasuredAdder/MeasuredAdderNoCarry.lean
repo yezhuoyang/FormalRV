@@ -15,7 +15,7 @@
   > checked rather than asserted: `.recycle_design/validate_gidney_carry_and_width_fix.py`
   > enumerates every `x < 2^(n+2)` at every `(n, cl, modulus)` for `n = 2..5`."
 
-  ★ **A NUMERICAL CHECK OVER FOUR WIDTHS.  THIS FILE MAKES IT A THEOREM, AT EVERY WIDTH.**
+  **A NUMERICAL CHECK OVER FOUR WIDTHS.  THIS FILE MAKES IT A THEOREM, AT EVERY WIDTH.**
 
   ## AND IT NEEDED NO NEW MATHEMATICS — EVERY PIECE WAS ALREADY HERE
 
@@ -28,14 +28,14 @@
   wire it computes on, and the propagation reverse cannot see the difference —
   `propagation_reverse_clear_carry_insensitive`, already proved for exactly this purpose.
 
-  ⚠ The MEASURED-to-unitary half was likewise already done: `gidneyMeasPropReverse_rt` and
+  The MEASURED-to-unitary half was likewise already done: `gidneyMeasPropReverse_rt` and
   `gidneyMeasFullReverse_rt` say each measured reverse agrees with its unitary counterpart at every
   non-carry position.  So §2's statement about post-states is the whole content, and §3 carries it
   to the measured circuits by citing those two.
 
   ## SCOPE
 
-  ⚠ **READ/TARGET ONLY, AND THAT IS EXACTLY THE CLAIM.**  The two adders emphatically do NOT agree
+  **READ/TARGET ONLY, AND THAT IS EXACTLY THE CLAIM.**  The two adders emphatically do NOT agree
   on the carry band — the carry-computing one leaves a released top carry where the carry-free one
   never wrote it, which is the whole point of the variant and why they own `n` and `n-1` record
   slots respectively.  The hypothesis `∀ m, q ≠ carry_idx m` is not red tape.
@@ -53,12 +53,12 @@ set_option relaxedAutoImplicit false
 namespace FormalRV.Arithmetic.MeasuredAdder
 
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 
 /-! ## §1 TWO SMALL FRAMES -/
 
-/-- ★ a function that agrees with `f` off `c` IS `f` updated at `c`.  The shape every
+/-- a function that agrees with `f` off `c` IS `f` updated at `c`.  The shape every
     `preserves_outside` lemma turns into. -/
 theorem eq_update_of_preserves_outside {f h : Nat → Bool} {c : Nat}
     (H : ∀ q, q ≠ c → h q = f q) : h = update f c (h c) := by
@@ -67,7 +67,7 @@ theorem eq_update_of_preserves_outside {f h : Nat → Bool} {c : Nat}
   · subst hq; rw [update_eq]
   · rw [update_neq _ _ _ _ hq]; exact H q hq
 
-/-- ★★★★★ **THE FINAL-CX CASCADE COMMUTES WITH A WRITE TO A CARRY WIRE.**  It reads only
+/-- **THE FINAL-CX CASCADE COMMUTES WITH A WRITE TO A CARRY WIRE.**  It reads only
     `read_idx`/`target_idx` and writes only `target_idx`, so a carry it never looks at simply
     passes through. -/
 theorem cascade_post_update_carry (n k : Nat) (v : Bool) (f : Nat → Bool) :
@@ -95,7 +95,7 @@ theorem cascade_post_update_carry (n k : Nat) (v : Bool) (f : Nat → Bool) :
         · rw [update_neq _ _ _ _ hq', update_neq _ _ _ _ hq, update_neq _ _ _ _ hq,
               update_neq _ _ _ _ hq']
 
-/-! ## §2 ★★★★★★★ THE CANCELLATION, ON POST-STATES
+/-! ## §2 THE CANCELLATION, ON POST-STATES
 
 The carry-free composition and the carry-computing one agree at every non-carry position.  This is
 the statement `Gidney2025.prog` validates numerically. -/
@@ -147,12 +147,12 @@ theorem noCarry_post_eq_full_post (n : Nat) (f : Nat → Bool) (q : Nat)
   exact (propagation_reverse_clear_carry_insensitive (n + 1) (n + 1) _ X q (le_refl _)
     (hq (n + 1))).symm
 
-/-! ## §3 ★★★★★★★ AND ON THE MEASURED CIRCUITS
+/-! ## §3 AND ON THE MEASURED CIRCUITS
 
 `gidneyMeasPropReverse_rt` / `gidneyMeasFullReverse_rt` already say each measured reverse agrees
 with its unitary counterpart off the carry band, so §2 transfers with two rewrites. -/
 
-/-- ★★★★★★★ **THE CARRY-FREE MEASURED ADDER AGREES WITH THE CARRY-COMPUTING ONE** at every
+/-- **THE CARRY-FREE MEASURED ADDER AGREES WITH THE CARRY-COMPUTING ONE** at every
     read/target wire — `Gidney2025.prog:1658`'s numerically-checked claim, at every width. -/
 theorem measNoCarry_eq_measFull (n : Nat) (f : Nat → Bool) (q : Nat)
     (hq : ∀ m, q ≠ carry_idx m) :
@@ -167,11 +167,11 @@ theorem measNoCarry_eq_measFull (n : Nat) (f : Nat → Bool) (q : Nat)
 
 /-! ## §V ANTI-VACUITY
 
-⚠ `hq` is LOAD-BEARING: the two adders do NOT agree on the carry band.  The carry-computing form
+`hq` is LOAD-BEARING: the two adders do NOT agree on the carry band.  The carry-computing form
 releases a top carry the carry-free form never computes, which is why they own `n` and `n-1` record
 slots.  Dropping `hq` would make the theorem false, not merely unprovable. -/
 
-/-- ⚠⚠ the two forward halves really do differ — at `carry_idx (n+1)` the carry-computing one has
+/-- the two forward halves really do differ — at `carry_idx (n+1)` the carry-computing one has
     run its last step and the carry-free one has not.  So §2 is not an equality of functions that
     happens to be restricted for tidiness. -/
 theorem forward_halves_differ_at_the_top_carry (n : Nat) (f : Nat → Bool) :

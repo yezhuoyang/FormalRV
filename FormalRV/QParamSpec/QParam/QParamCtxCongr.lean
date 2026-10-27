@@ -1,6 +1,6 @@
 /-
   FormalRV.QParamSpec.QParamCtxCongr —
-  ★★★★★★★ **THE WHOLE `specTriple` OBLIGATION IS A CONGRUENCE IN ITS `Ctx`.**
+  **THE WHOLE `specTriple` OBLIGATION IS A CONGRUENCE IN ITS `Ctx`.**
 
   Promoted out of `Corpus/Lookup/SegCohCtxCongr.lean`, which is where it was first proved.
   **Nothing in this file mentions Lookup, or any other corpus block.**  It is the general
@@ -9,18 +9,18 @@
   — expression, band, writer, ket, assertion, `SProp'.holds`, `underBinders` and finally
   `specTriple` itself — evaluates alike.
 
-  ⚠⚠ `SExpr` is a NESTED inductive (`app (f : String) (args : List SExpr)`), so `induction e`
+  `SExpr` is a NESTED inductive (`app (f : String) (args : List SExpr)`), so `induction e`
   REFUSES it: *"the `induction` tactic does not support the type `SExpr` because it is a nested
   inductive type."*  §0 builds the eliminator once (`SExpr.recAll`, `motive_2 := ∀ x ∈ l, motive x`)
   and everything after uses it.
 
-  ⚠⚠ `SExpr.evalF` is compiled by WELL-FOUNDED recursion, so it does not reduce by `rfl`; every
+  `SExpr.evalF` is compiled by WELL-FOUNDED recursion, so it does not reduce by `rfl`; every
   arm below goes through `simp only [SExpr.evalF]`.  The recursion is on `(fuel, e)`, so §3 is
   an OUTER induction on `fuel` with `evalF_congr_step` supplying the one structural pass — the
   `.app` / `.appFun` arms (the only fuel-consuming ones) are hypotheses of the step and are
   discharged from the fuel IH.
 
-  ★ **THE STATEMENT IS RELATIVE TO A NAME SET `S`, AND `S = []` IS THE HYPOTHESIS-FREE FORM.**
+  **THE STATEMENT IS RELATIVE TO A NAME SET `S`, AND `S = []` IS THE HYPOTHESIS-FREE FORM.**
   `evalF_ctx_congr` is `evalF_congr_off` at `S = []`: contexts equal in the five fields evaluate
   every expression alike, with NO syntactic side condition.  The general `S` form additionally
   crosses a DISAGREEMENT at the names in `S`, at the price of two decidable freshness conditions
@@ -28,10 +28,10 @@
   `defEnvFresh_is_refutable` exhibits a `define` that reads the name, and the congruence must not
   cross it.
 
-  ⚠ `rbase` IS load-bearing (`Band.wires` reads `c.recBase`) even though `SExpr.evalF` never reads
+  `rbase` IS load-bearing (`Band.wires` reads `c.recBase`) even though `SExpr.evalF` never reads
   it; it is in `CtxAgreeOff` because the band layer needs it.
 
-  ⚠⚠ **POLARITY.**  `CtxAgreeOff S` is agreement OUTSIDE a finite list, which can never reach an
+  **POLARITY.**  `CtxAgreeOff S` is agreement OUTSIDE a finite list, which can never reach an
   ARBITRARY `c : Ctx`.  The complementary direction — agreement **ON** a covering list — is
   `FormalRV.Examples.Lookup.ArbCtx.specTriple_of_agreeOn`, and that is the one a `<block>_correct` at an
   arbitrary context needs.
@@ -334,7 +334,7 @@ theorem CtxAgree.mk' {c1 c2 : Ctx} (hv : c1.lookupVar = c2.lookupVar) (ha : c1.a
     CtxAgree c1 c2 :=
   ⟨fun s _ => congrFun hv s, ha, hm, hr, hb⟩
 
-/-- ★★★★★★ **THE LEMMA — `SExpr.evalF` IS A CONGRUENCE IN ITS `Ctx`.**  Hypothesis-free in the
+/-- **THE LEMMA — `SExpr.evalF` IS A CONGRUENCE IN ITS `Ctx`.**  Hypothesis-free in the
     syntax: no freshness, no free-variable analysis, at EVERY `de`, `fuel` and `e`. -/
 theorem evalF_ctx_congr (de : DefEnv) (fuel : Nat) (c1 c2 : Ctx)
     (hv : c1.lookupVar = c2.lookupVar) (ha : c1.arrs = c2.arrs) (hm : c1.amps = c2.amps)
@@ -694,7 +694,7 @@ theorem underBinders_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de
           simp only [underBinders]
           exact forall_congr' (fun g => ih hb.consR k1 k2 hk _ _ (h.withAmp v g))
 
-/-! ### §4e ★★★★★★ THE WHOLE OBLIGATION TRANSPORTS -/
+/-! ### §4e THE WHOLE OBLIGATION TRANSPORTS -/
 
 theorem specTriple_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) (b : SpecBlock) (hb : FreshOff S (SpecBlock.varsOf b)) (dim : Nat)
     (C : BaseCom dim) (c1 c2 : Ctx) (h : CtxAgreeOff S c1 c2) :
@@ -727,7 +727,7 @@ theorem specTriple_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S
               simp only [hw]
               exact satisfiesKetStab_congr de S hde fuel dim post.ket hketV d1 d2 hd _
 
-/-! ### §4f ★ THE NO-OP RE-BINDING COROLLARY, AND THE `requires` COLUMN -/
+/-! ### §4f THE NO-OP RE-BINDING COROLLARY, AND THE `requires` COLUMN -/
 
 theorem lookupVar_withVar_self (c : Ctx) (nm : String) :
     (c.withVar nm (c.lookupVar nm)).lookupVar = c.lookupVar := by
@@ -741,7 +741,7 @@ theorem CtxAgree.withVar_self (c : Ctx) (nm : String) :
     CtxAgree (c.withVar nm (c.lookupVar nm)) c :=
   CtxAgree.mk' (lookupVar_withVar_self c nm) rfl rfl rfl rfl
 
-/-- ★★★★★ **RE-BINDING A NAME TO THE VALUE IT ALREADY CARRIES MOVES NO OBLIGATION** — no
+/-- **RE-BINDING A NAME TO THE VALUE IT ALREADY CARRIES MOVES NO OBLIGATION** — no
     freshness, no `DefEnv` condition, any block. -/
 theorem specTriple_withVar_self (de : DefEnv) (fuel : Nat) (b : SpecBlock) (dim : Nat)
     (C : BaseCom dim) (c : Ctx) (nm : String) :
@@ -757,7 +757,7 @@ theorem specPre_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (
   underBinders_congr de S hde fuel b.binders hbs _ _
     (fun d1 d2 hd => holds_congr de S hde fuel b.requires hr d1 d2 hd) c1 c2 h
 
-/-- ⚠ **THE `DefEnv` SIDE CONDITION IS NOT VACUOUS** — a `define` whose body reads the name
+/-- **THE `DefEnv` SIDE CONDITION IS NOT VACUOUS** — a `define` whose body reads the name
     refutes it, which is exactly the case the congruence must not be allowed to cross. -/
 theorem defEnvFresh_is_refutable :
     ¬ DefEnvFresh [("g", { params := [], second := [], body := SExpr.var "u" })] ["u"] := by
@@ -766,16 +766,16 @@ theorem defEnvFresh_is_refutable :
     (List.mem_singleton.mpr rfl) "u" (List.mem_singleton.mpr rfl)
   exact hg (by simp [SExpr.varsOf])
 
-/-! ## §5 ★★★★★★★ THE OTHER POLARITY — AGREEMENT **ON** A COVERING NAME LIST
+/-! ## §5 THE OTHER POLARITY — AGREEMENT **ON** A COVERING NAME LIST
 
-⚠⚠ Everything above transports across `CtxAgreeOff S` — agreement on every name OUTSIDE a finite
+Everything above transports across `CtxAgreeOff S` — agreement on every name OUTSIDE a finite
 list `S`.  An ARBITRARY `c : Ctx` agrees with a constructed context outside NO finite list, so
 `specTriple_congr` alone can never reach one, and `evalF_ctx_congr` (`S = []`) is worse still: it
 demands `c1.lookupVar = c2.lookupVar` as FUNCTIONS.  **A `<block>_correct` stated at an arbitrary
 context needs the complementary direction**, and this is it: agreement ON a finite COVERING list,
 with no relation whatever assumed off it.
 
-★ The bridge is `lookupVar_off_keys` — a name that is a key of NEITHER context reads as `0` in
+The bridge is `lookupVar_off_keys` — a name that is a key of NEITHER context reads as `0` in
 both — which lets `S := (keys c1 ++ keys c2).filter (· ∉ V)` discharge `CtxAgreeOff`.
 
 Promoted here from `Corpus/Lookup/SegCohArbCtx.lean` §1, where it was first proved; it mentions no
@@ -796,12 +796,12 @@ theorem lookupVar_off_keys (c : Ctx) (s : String) (h : s ∉ c.vars.map Prod.fst
       exact h (by rw [← hp1]; exact List.mem_map_of_mem hmem)
 
 /-- `V` covers everything the congruence can syntactically look at: the block's own names
-    (binders, `assumes`, `ensures`) and every `define` body's names.  ⚠ Both are BINDER-BLIND, so
+    (binders, `assumes`, `ensures`) and every `define` body's names.  Both are BINDER-BLIND, so
     `V` also has to contain names that are always shadowed before they are read. -/
 def CoversOn (V : List String) (b : SpecBlock) (de : DefEnv) : Prop :=
   (∀ s ∈ SpecBlock.varsOf b, s ∈ V) ∧ (∀ p ∈ de, ∀ s ∈ SExpr.varsOf p.2.body, s ∈ V)
 
-/-- ★★★★★★★ **THE WHOLE OBLIGATION TRANSPORTS ACROSS AGREEMENT *ON* A COVERING LIST.**
+/-- **THE WHOLE OBLIGATION TRANSPORTS ACROSS AGREEMENT *ON* A COVERING LIST.**
     No relation between `c1` and `c2` off `V` is assumed — `c1` is arbitrary. -/
 theorem specTriple_of_agreeOn (de : DefEnv) (fuel : Nat) (b : SpecBlock) (V : List String)
     (hcov : CoversOn V b de) (dim : Nat) (C : BaseCom dim) (c1 c2 : Ctx)

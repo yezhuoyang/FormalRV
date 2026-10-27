@@ -11,19 +11,19 @@
   are provable at all, what they do NOT depend on, and the three things a reader should check — is
   in `FormalRV/Examples/PauliLadder.lean`, which also conjoins all five in one statement.
 
-  ★ THE OBLIGATION IS THE PARSE.  The `SpecBlock` below is `qppm_source_row_def` (P8 v3,
+  THE OBLIGATION IS THE PARSE.  The `SpecBlock` below is `qppm_source_row_def` (P8 v3,
   2026-10-03): the source's exact row read in the `.qppm`'s own definitions, beside the row the
   `.qppm` prints (`…Spec_artifact`, its own `within ||Tr_anc(.)||_1` bound); §T proves in the kernel
   that the printed row is the exact row transported.  Nothing is hand-written.
 
-  ★ THE `.prog` SIDE IS PROVED, NOT ASSUMED — `Proof.lean`'s `_correct` in this same folder.
+  THE `.prog` SIDE IS PROVED, NOT ASSUMED — `Proof.lean`'s `_correct` in this same folder.
 
-  ⚠ THE TRANSPORT IS AT THE CHANNEL, AND IT HAS TO BE.  `ppmSpecSat_of_denote_eq` wants
+  THE TRANSPORT IS AT THE CHANNEL, AND IT HAS TO BE.  `ppmSpecSat_of_denote_eq` wants
   `ppmDenote … = src.toBaseCom …`, which is FALSE here for a structural reason: the compiled
   program carries a seed `skip` and a placement offset the source does not.  `specTriple` reads the
   command only through `c_eval C ρin`, so the honest hypothesis is `c_equiv`.
 
-  ⚠ NON-VACUITY.  The `ppmSpecSat` below is paired with a satisfiable-precondition witness.  An
+  NON-VACUITY.  The `ppmSpecSat` below is paired with a satisfiable-precondition witness.  An
   unsatisfiable `requires` makes the obligation TRUE and empty.
 -/
 
@@ -67,7 +67,7 @@ theorem seq_columns :
   ∧ seqSpec.assumes = seqReq.assumes ∧ seqSpec.ensures = seqReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §5 ★★★★★ RUNG 2 — `PauliSeq`, SEQUENCING -/
+/-! ## §5 RUNG 2 — `PauliSeq`, SEQUENCING -/
 
 theorem seq_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr) :
     ppmDenote [] 8 aenv dim ab mb ma env seqQppm.prog
@@ -101,7 +101,7 @@ prog_def seqProgC   from "FormalRV/Examples/PauliSeq/PauliSeq.prog"
 theorem seq_artifact_is_the_compilation :
     (compilePPM seqProgC).map railNorm = some seqQppm.prog := by decide
 
-/-! ## §T ★ THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+/-! ## §T THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
 
 Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the

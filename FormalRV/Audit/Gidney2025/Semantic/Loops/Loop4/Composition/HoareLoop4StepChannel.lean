@@ -58,16 +58,16 @@ theorem flag_copy_step (tanf : Nat → Nat) (m1 : Nat) :
         (superOf (v "dim") S α (fun x ↦ g4 v tanf (sp x) (a x) (r x) m1)) =
       superOf (v "dim") S α (fun x ↦ g5 v tanf (sp x) (a x) (r x) m1) := by
   obtain ⟨har, hra, hrp, hap, hpt, htc, hbd, hpw⟩ := seps v h
-  have hwt : FormalRV.BQAlgo.Gate.WellTyped (v "dim")
+  have hwt : FormalRV.Arithmetic.Gate.WellTyped (v "dim")
       (.CX (v "accBase" + (3 * v "f" + 1)) (flag v)) := by
-    simp only [FormalRV.BQAlgo.Gate.WellTyped, flag_eq]
+    simp only [FormalRV.Arithmetic.Gate.WellTyped, flag_eq]
     omega
   let G : FormalRV.Framework.Gate := .CX (v "accBase" + (3 * v "f" + 1)) (flag v)
   change c_eval (gateCom (v "dim") G)
     (superOf (v "dim") S α (fun x ↦ g4 v tanf (sp x) (a x) (r x) m1)) =
     superOf (v "dim") S α
-      (fun x ↦ FormalRV.BQAlgo.Gate.applyNat G (g4 v tanf (sp x) (a x) (r x) m1))
-  exact superOf_map _ S α _ _ (FormalRV.BQAlgo.Gate.applyNat G)
+      (fun x ↦ FormalRV.Arithmetic.Gate.applyNat G (g4 v tanf (sp x) (a x) (r x) m1))
+  exact superOf_map _ S α _ _ (FormalRV.Arithmetic.Gate.applyNat G)
     (fun _ _ _ _ ↦ IsPairChannel.gateCom _ G hwt _ _)
 
 omit h in

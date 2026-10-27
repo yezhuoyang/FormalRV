@@ -5,7 +5,7 @@ import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.RelaxedQPE_MMI
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 /-! ### Task 8 — Final usable verified SQIR Shor theorem. -/
@@ -96,4 +96,4 @@ theorem Shor_correct_verified_no_modmult_axioms
       ≥ FormalRV.SQIRPort.κ / (Nat.log2 N : ℝ)^4 :=
   Shor_correct_with_sqir_verified_modmult_canonical_bits a r N m ainv h_basic_r h_inv
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

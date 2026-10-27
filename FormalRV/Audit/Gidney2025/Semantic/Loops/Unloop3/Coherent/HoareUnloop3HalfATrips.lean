@@ -227,7 +227,7 @@ noncomputable def piK (v : String → Nat) (aenv : ArrEnv) (k : Nat) (u : Nat �
     Nat → Bool :=
   outL (trip v false k) aenv 0 (canonOf (trip v false k) u)
 
-/-- ★ The trip row takes the half's label to the half's label at the next accumulator. -/
+/-- The trip row takes the half's label to the half's label at the next accumulator. -/
 theorem piK_hLab (v : String → Nat) (aenv : ArrEnv) (h : HLay v) (k : Nat) (hk : k < v "W3b")
     (z x r a : Nat) (hx : x < 2 ^ v "w3") (hr : r < 2 ^ (v "W3b" * v "w3"))
     (ha : a < 2 ^ (v "ell" + 1)) :
@@ -299,7 +299,7 @@ theorem ventNum_congr (w w' : String → Nat) (tanf tb : Nat → Nat) (T : Nat)
     VentNum w' tanf tb T := by
   unfold VentNum HoareUnloop3StepCells.VentLaw at *; rw [h3, he]; exact h
 
-/-- ★ The trip's row, from the proved parsed step row, at every amplitude table with saved
+/-- The trip's row, from the proved parsed step row, at every amplitude table with saved
 reading `0`: its `requires` rebuilt from the half's. -/
 theorem trip_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -365,7 +365,7 @@ variable (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
   (hmem : ∀ i ∈ S, (mem i).2.1 < 2 ^ v "w3" ∧ (mem i).2.2 < 2 ^ (v "W3b" * v "w3"))
 include hv ht hb h hf hmem
 
-/-- ★ After `k` trips, forgetting the record bands of those trips, the state is the half's
+/-- After `k` trips, forgetting the record bands of those trips, the state is the half's
 family at the `k`-th accumulator. Each trip is the parsed step row on the mixed state. -/
 theorem tripsA : ∀ k, k ≤ v "W3b" →
     forgetRest (v "dim") (recs (v "cb") (k * bandWidth v))

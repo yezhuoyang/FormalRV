@@ -37,7 +37,7 @@
   wire schedule to depth `n` (`run_depth_of_sameWire`).  Two theorems, one scheduler, opposite
   answers — which is what makes "depth 1" mean something.
 
-  ★ And the negative control is ATTRIBUTABLE: `hLayerCollapsed` is `hLayer` with the `+ i` deleted
+  And the negative control is ATTRIBUTABLE: `hLayerCollapsed` is `hLayer` with the `+ i` deleted
   from its wire expression.  Same gate COUNT (`{cliff := n}`, proved), depth `n` instead of `1`.
   The depth changes because of THAT sub-expression and nothing else.
 
@@ -85,7 +85,7 @@ open Matrix
       * `ke = .var iv`  — the QFT's descending phase ladder (`main.tex:530`), where trip `k`
                           carries angle `-π/2^k`.
 
-    ⚠ `Circ.Rz q k` is `exp(-i·π/2^k)` on `|1⟩` (`GateLang.lean:151`), NOT a free angle: the
+    `Circ.Rz q k` is `exp(-i·π/2^k)` on `|1⟩` (`GateLang.lean:151`), NOT a free angle: the
     language costs rotations by their index (`rzCost`), so the angle has to be recoverable from the
     syntax.  §3.1 and §7 D4-D5 record what that does to §B2's `R`. -/
 def rzLadder (qv nv iv : String) (ke : GExpr) : Circ :=
@@ -158,7 +158,7 @@ theorem elab_hLayerCollapsed (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env :
 
 /-! # §3. THE RESOURCE PATH — `R`
 
-★ INDEPENDENT of §4-§6.  Nothing in §3 mentions a state, a matrix or a `dim`; §3 would still
+INDEPENDENT of §4-§6.  Nothing in §3 mentions a state, a matrix or a `dim`; §3 would still
 compile if §4 onwards were deleted.  It shares exactly one thing with the correctness path:
 elaboration. -/
 
@@ -219,7 +219,7 @@ theorem hLayer_R_count (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEn
   rw [hb, hn] at he
   rw [he, cost_unrollAsc_H env aenv (fun k => base + k) n]
 
-/-- ★ **THE NEGATIVE CONTROL HAS THE SAME COUNT.**  Deleting the `+ iv` changes no gate and no
+/-- **THE NEGATIVE CONTROL HAS THE SAME COUNT.**  Deleting the `+ iv` changes no gate and no
     trip: `hLayerCollapsed` also costs `{cliff := n}`.  So the depth difference proved in §3.2.4
     cannot be explained away by a different gate count. -/
 theorem hLayerCollapsed_R_count (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
@@ -308,13 +308,13 @@ theorem rzLadder_R_count (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : Var
 
 /-! ## §3.2  DEPTH — the MERGE
 
-★ **THE GAP.**  The repo's only circuit-depth analysis is `Shor/Program/Layering.lean`, and it
+**THE GAP.**  The repo's only circuit-depth analysis is `Shor/Program/Layering.lean`, and it
 counts TOFFOLI layers: `opSupports` tags `H` and `Rz` with `false`, and `stepSched` gives a
 `false`-tagged operation no layer at all.  So the shipped `toffoliDepth` of an n-Hadamard band is
 `0` — proved as `hBand_toffoliDepth_blind` below, not asserted.  §B1's "depth 1" and §B2's
 "depth n" are therefore not expressible on the shipped analysis.
 
-★ **THE MERGE, not a rail.**  The extension below reuses `Layering.opSupports` VERBATIM — the same
+**THE MERGE, not a rail.**  The extension below reuses `Layering.opSupports` VERBATIM — the same
 walk `toffoliDepth` runs on, which already accumulates `embed` offsets, `ctrl` wires and `cif`
 feedback wires, and already returns `none` in exactly the places `Circ.costN?` does.  Only the
 SCHEDULER is new: every extracted operation occupies a layer instead of only the Toffolis.  Two
@@ -388,7 +388,7 @@ theorem startAt_singleton (r : Nat → Nat) (q : Nat) : startAt r [q] = r q := b
   show max 0 (r q) = r q
   exact Nat.zero_max (r q)
 
-/-- **★★★ DISJOINT SUPPORTS ⇒ ONE LAYER.**  If no operation shares a wire with any later one, and
+/-- **DISJOINT SUPPORTS ⇒ ONE LAYER.**  If no operation shares a wire with any later one, and
     every wire they touch starts free, a NON-EMPTY list schedules into a SINGLE layer.
 
     This is §B1's depth obligation in its general form: the disjointness is a HYPOTHESIS, not an
@@ -440,7 +440,7 @@ theorem run_ready_of_sameWire (q : Nat) :
       rw [ih (st.step [q]), hstep]
       omega
 
-/-- **★★★ ONE WIRE ⇒ NO PARALLELISM.**  `n+1` operations on the SAME wire schedule into `n+1`
+/-- **ONE WIRE ⇒ NO PARALLELISM.**  `n+1` operations on the SAME wire schedule into `n+1`
     layers.  This is §B2's depth claim, and the deliberate contrast to
     `run_depth_of_pairwiseDisjoint`: same scheduler, opposite answer, and the only difference is
     whether the supports meet. -/
@@ -534,7 +534,7 @@ theorem opSupports_unrollAsc_Rz (env : VarEnv) (aenv : ArrEnv) (q : Nat) (m : Na
 
 /-! ### §3.2.3 The depth of each gadget -/
 
-/-- The band's wire supports are pairwise disjoint.  ★ THIS IS THE DEPTH OBLIGATION: the wires
+/-- The band's wire supports are pairwise disjoint.  THIS IS THE DEPTH OBLIGATION: the wires
     `base + i` are distinct because `i ↦ base + i` is injective and `List.range n` has no
     duplicates. -/
 theorem bandOps_pairwiseDisjoint (base n : Nat) :
@@ -570,7 +570,7 @@ theorem depthOfOps_sameWire (q n : Nat) :
   show max 0 (0 + (n + 1)) = n + 1
   omega
 
-/-- **★★★★★ §B1's `R` — DEPTH.**  The parallel Hadamard layer, elaborated by the shipped
+/-- **§B1's `R` — DEPTH.**  The parallel Hadamard layer, elaborated by the shipped
     elaborator, has ALL-GATE DEPTH **1** at every width `n+1`, every base, every environment.
 
     `n+1` gates, ONE layer.  The proof routes through `run_depth_of_pairwiseDisjoint`, whose
@@ -605,10 +605,10 @@ theorem hLayer_R_depth_zero (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : 
   rw [he, opSupports_unrollAsc_H env aenv _ 0]
   rfl
 
-/-- **★★★★★ §B2's `R` — DEPTH.**  The phase ladder has ALL-GATE DEPTH **`n+1`**: `n+1` gates,
+/-- **§B2's `R` — DEPTH.**  The phase ladder has ALL-GATE DEPTH **`n+1`**: `n+1` gates,
     `n+1` layers, NO parallelism.  ∀ target wire, ∀ index expression, ∀ width.
 
-    ★ This is the deliberate contrast to `hLayer_R_depth`.  Same scheduler, same extraction, same
+    This is the deliberate contrast to `hLayer_R_depth`.  Same scheduler, same extraction, same
     gate-count shape — and the opposite answer, because the supports are equal instead of
     disjoint. -/
 theorem rzLadder_R_depth (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
@@ -624,9 +624,9 @@ theorem rzLadder_R_depth (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : Var
       = some (n + 1)
   rw [List.map_replicate, depthOfOps_sameWire q n]
 
-/-! ### §3.2.4 ★ THE ATTRIBUTABLE NEGATIVE CONTROL -/
+/-! ### §3.2.4 THE ATTRIBUTABLE NEGATIVE CONTROL -/
 
-/-- **★★★ SAME COUNT, DEPTH `n+1` INSTEAD OF `1`.**  Delete the `+ iv` from the band's wire
+/-- **SAME COUNT, DEPTH `n+1` INSTEAD OF `1`.**  Delete the `+ iv` from the band's wire
     expression and the layer collapses to a serial chain.
 
     Paired with `hLayerCollapsed_R_count` (which is `{cliff := n}`, identical to `hLayer`'s), this
@@ -646,7 +646,7 @@ theorem hLayerCollapsed_R_depth (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (en
       = some (n + 1)
   rw [List.map_replicate, depthOfOps_sameWire base n]
 
-/-! ### §3.2.5 ★ WHY THE MERGE WAS NECESSARY — the shipped depth is BLIND here -/
+/-! ### §3.2.5 WHY THE MERGE WAS NECESSARY — the shipped depth is BLIND here -/
 
 /-- A `false`-tagged operation occupies no layer: `stepSched` leaves the histogram alone. -/
 theorem stepSched_counts_of_false (st : SchedSt) (op : Bool × List Nat) (h : op.1 = false) :
@@ -666,7 +666,7 @@ theorem foldl_stepSched_counts_of_false :
       rw [ih (fun p hp => h p (List.mem_cons_of_mem o hp)) (stepSched st o),
         stepSched_counts_of_false st o (h o List.mem_cons_self)]
 
-/-- **★★★ THE SHIPPED TOFFOLI DEPTH OF AN n-HADAMARD BAND IS `0`.**  Not `1`, not `n`: the analysis
+/-- **THE SHIPPED TOFFOLI DEPTH OF AN n-HADAMARD BAND IS `0`.**  Not `1`, not `n`: the analysis
     cannot see the band at all, because `H` is not a Toffoli.
 
     This is the whole justification for §3.2, PROVED rather than asserted, and it is why §B1's `R`
@@ -710,9 +710,9 @@ theorem rzLadder_toffoliDepth_blind (env : VarEnv) (aenv : ArrEnv) (q : Nat) (m 
     (by intro o ho; rw [List.eq_of_mem_replicate ho]) _]
   rfl
 
-/-! ### §3.2.6 ⚠ UNTRUSTED COLUMN — concrete `#guard`s, NOT kernel-checked claims
+/-! ### §3.2.6 UNTRUSTED COLUMN — concrete `#guard`s, NOT kernel-checked claims
 
-★ Everything above this point is a ∀-parametric theorem.  The five lines below are `#guard`s at
+Everything above this point is a ∀-parametric theorem.  The five lines below are `#guard`s at
 CONCRETE circuits: they are evaluations, not proofs, and nothing in this file depends on them.
 They exist for one reason — to check that the new scheduler is not degenerate, by pinning it
 against `Layering.toffoliDepth` on the circuits where the two questions COINCIDE.
@@ -835,7 +835,7 @@ theorem rzLadder_A_and_space (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env :
 
 /-! # §4. LAYER 2 — THE TARGET
 
-★ `Circ` does not appear anywhere in §4.  Delete §1-§3 and §4 still compiles: it is ordinary linear
+`Circ` does not appear anywhere in §4.  Delete §1-§3 and §4 still compiles: it is ordinary linear
 algebra on the repo's `BaseCom` / `BaseUCom` / `f_to_vec`. -/
 
 /-- The `BaseCom` a phase ladder lowers to: `n` `Rz` at angles `θ 0 … θ (n-1)`, all on wire `q`. -/
@@ -862,14 +862,14 @@ theorem comUnitary_rzChainCom (dim q : Nat) (θ : Nat → ℝ) :
 theorem uc_eval_Rz_eq_pad (dim q : Nat) (lam : ℝ) :
     uc_eval (BaseUCom.Rz lam q : BaseUCom dim) = pad_u dim q (rotation 0 0 lam) := rfl
 
-/-- **★★★★★★ §B2's `S`, ON THE TARGET.**  A ladder of `n` `Rz` on one wire multiplies a basis
+/-- **§B2's `S`, ON THE TARGET.**  A ladder of `n` `Rz` on one wire multiplies a basis
     state by the PRODUCT of its phases — i.e. by `exp(i · Σ_k θ_k)` when the target bit is set, and
     by `1` when it is not.
 
     ∀ `dim`, ∀ wire `q < dim`, ∀ angle sequence `θ`, ∀ basis state `f`, ∀ length `n`.
 
     The only quantum input is Core's `f_to_vec_Rz_uc_eval`; everything else is exponential
-    bookkeeping.  ⚠ This statement is UNSTATABLE on any rail that drops `Rz` — see §7 D3. -/
+    bookkeeping.  This statement is UNSTATABLE on any rail that drops `Rz` — see §7 D3. -/
 theorem rzChainU_on_basis (dim q : Nat) (hq : q < dim) (hd : 0 < dim) (θ : Nat → ℝ)
     (f : Nat → Bool) :
     ∀ n, uc_eval (rzChainU dim q θ n) * f_to_vec dim f
@@ -920,7 +920,7 @@ theorem f_to_vec_ne_zero (dim : Nat) (f : Nat → Bool) : f_to_vec dim f ≠ 0 :
   rw [h] at hone
   simp at hone
 
-/-- **★★★ THE LADDER IS A RELATIVE PHASE, NOT A GLOBAL ONE.**  On the superposition
+/-- **THE LADDER IS A RELATIVE PHASE, NOT A GLOBAL ONE.**  On the superposition
     `|f₀⟩ + |f₁⟩` — the same wires, with the target bit `0` and `1` — the ladder returns
     `|f₀⟩ + c·|f₁⟩`.
 
@@ -981,7 +981,7 @@ restating it here.  What this file contributes to §B1 is its `R` (§3), which d
 theorem below JOINS the two — the same gadget, both specifications, one statement — without
 re-proving either. -/
 
-/-- **★★★★★ §B1 COMPLETE: `S` (cited) AND `R` (proved here), at one gadget.**
+/-- **§B1 COMPLETE: `S` (cited) AND `R` (proved here), at one gadget.**
 
     For every register width, band base and band width `n+1` with `base + (n+1) ≤ dim`:
 
@@ -1047,7 +1047,7 @@ theorem rzLadder_lowers (genv : GadgetEnv) (aenv : ArrEnv) (f dim : Nat) (env : 
   rw [he, toBaseCom_unrollAsc_Rz aenv dim q env 0
     (fun k => ke.eval ((iv, k) :: env) aenv) n, Nat.zero_add]
 
-/-- **★★★★★★ §B2's `S`, END TO END — THE C-SPEC.**
+/-- **§B2's `S`, END TO END — THE C-SPEC.**
 
     For EVERY register width `dim > 0`, EVERY target wire `q < dim`, EVERY loop width `n`, EVERY
     index expression `ke`, EVERY environment and EVERY fuel:
@@ -1151,7 +1151,7 @@ reading of the source rather than a proof.
   0 others" is only HALF discharged by the ledger: `hLayer_R_count` proves `{cliff := n}` with
   every other class zero, and the "these `n` Cliffords are Hadamards" half rests on the Layer-1
   equation `Ex1.elab_hLayer`, which exhibits the elaborated term as `n` `Circ.H` leaves and nothing
-  else.  ⚠ A per-gate-class census refining `cliff` does not exist in the tree and was NOT built
+  else.  A per-gate-class census refining `cliff` does not exist in the tree and was NOT built
   here: building one needs a second 18-constructor walk PLUS a soundness link back to `costN?`, and
   an unlinked census is exactly the private-analysis pattern `NORM.md` §3 forbids.  Recorded as an
   OPEN PATH GAP.
@@ -1173,7 +1173,7 @@ reading of the source rather than a proof.
 * **D5 — §B2's `R` "count: `n` rotations" IS FALSE FOR THREE OF THE FOUR INDEX CLASSES.**
   `rzCost` charges index `0` (`Z`) and `1` (`S`) as CLIFFORD, index `2` (`T`) as one `t`, and only
   index `≥ 3` as a `rot`.  Witnessed both ways: `rzLadderCost_rot` (the spec holds at index `≥ 3`)
-  and `rzLadderCost_cliff` (at index `0` the ladder has `rot = 0`, so the spec is refuted).  ⚠ The
+  and `rzLadderCost_cliff` (at index `0` the ladder has `rot = 0`, so the spec is refuted).  The
   QFT ladder — §B2's own paper reference, `main.tex:530` — has trips at indices `0, 1, 2, …`, so it
   is a MIXED ladder and none of the uniform corollaries covers it whole; the general
   `rzLadder_R_count` does.

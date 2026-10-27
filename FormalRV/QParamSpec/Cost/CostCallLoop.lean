@@ -1,5 +1,5 @@
 /-
-  FormalRV.QParamSpec.CostCallLoop — ★★★★★★
+  FormalRV.QParamSpec.CostCallLoop —
   **A LOOP WHOSE CELL IS A GADGET CALL PRICES FROM THE CALLEE'S OWN `<g>_cost` LEMMA.**
 
   ## What was in the way
@@ -21,7 +21,7 @@
   on a GROUND circuit.  This file closes the *usable* half: it discharges the groundness side
   condition and re-states both loop rules with `hcell` in the shape the tree already writes.
 
-  ## ⚠⚠ THE GROUNDNESS SIDE CONDITION IS NOT A NEW INDUCTION — IT IS A `rfl`
+  ## THE GROUNDNESS SIDE CONDITION IS NOT A NEW INDUCTION — IT IS A `rfl`
 
   The refusal recorded against these rows said groundness needs "a chain mirroring the cost chain,
   `isGround_unrollAsc` as the loop step — mechanical, not free", because `ground_of_elab` demands
@@ -30,7 +30,7 @@
   DECIDABLE certificate whose `.call` arm looks the callee up and recurses into its body, plus
   `isGround_of_groundAfter` (soundness) and `elab_ge_of_groundAfter` (fuel saturation).
 
-  ★ The certificate never evaluates an index, a loop bound or a predicate, so it closes by `rfl`
+  The certificate never evaluates an index, a loop bound or a predicate, so it closes by `rfl`
   **at symbolic width** — which is precisely what §7b′ says the `isGround` *decision procedure*
   cannot do there.  The one real constraint is that `groundAfter` recurses on FUEL, so its fuel
   must be a NUMERAL (a symbolic `F + 28` leaves the `Nat` match stuck).  Hence `fc`/`hfc`:
@@ -61,12 +61,12 @@ open FormalRV.QParamSpec.BasisCostAlgebra (cost_call_forRange_sum cost_call_forR
 
 /-! ## §1 THE TRANSPORT — a one-environment cost fact becomes a two-environment `hcell` -/
 
-/-- ★★★★★★ **THE RAIL LEMMA.**  A `<g>_cost` lemma is stated at ONE environment; the loop rules
+/-- **THE RAIL LEMMA.**  A `<g>_cost` lemma is stated at ONE environment; the loop rules
     need the price at a DIFFERENT one.  On a ground circuit those agree, and `groundAfter`
     certifies groundness by `rfl` through the call.
 
-    ⚠ `fc` must be a NUMERAL — `groundAfter` recurses on fuel and `F + fc` leaves the match stuck.
-    ⚠ `fc` must exceed the cell's CALL DEPTH, not its cost fuel; it is usually far smaller than
+    `fc` must be a NUMERAL — `groundAfter` recurses on fuel and `F + fc` leaves the match stuck.
+    `fc` must exceed the cell's CALL DEPTH, not its cost fuel; it is usually far smaller than
     the fuel the cost lemma needs. -/
 theorem cost_cell_transport {genv : GadgetEnv} {aenv : ArrEnv} (f fc : Nat) (cell : Circ)
     (hga : groundAfter genv fc cell = true) (hfc : fc ≤ f)
@@ -79,7 +79,7 @@ theorem cost_cell_transport {genv : GadgetEnv} {aenv : ArrEnv} (f fc : Nat) (cel
 
 /-! ## §2 THE TWO LOOP RULES, RE-STATED AT THE CELL'S OWN ENVIRONMENT -/
 
-/-- ★★★★★ **A `for` LOOP WITH A CALL CELL, PRICED FROM THE CALLEE'S LEMMA.**
+/-- **A `for` LOOP WITH A CALL CELL, PRICED FROM THE CALLEE'S LEMMA.**
 
     Identical to `Grover.cost_call_forRange_sum` except that `hcell` now prices the cell at the
     SAME environment it is elaborated under — the shape every `<g>_cost` lemma in this tree has.
@@ -105,7 +105,7 @@ theorem cost_call_forRange_sum_env {genv : GadgetEnv} {aenv : ArrEnv} (eenv lenv
   cost_call_forRange_sum eenv lenv f hfind args hm hrev hbody x
     (fun k => cost_cell_transport f fc cell hga hfc _ lenv (x k) (hcell k))
 
-/-- ★★★★ **THE CONSTANT-CELL INSTANCE.**  Same transport; `hn` names the trip count. -/
+/-- **THE CONSTANT-CELL INSTANCE.**  Same transport; `hn` names the trip count. -/
 theorem cost_call_forRange_const_env {genv : GadgetEnv} {aenv : ArrEnv} (eenv lenv : VarEnv)
     (f fc : Nat) {name : String} {d : GadgetDef}
     (hfind : GadgetEnv.find genv name = some d)
@@ -126,7 +126,7 @@ theorem cost_call_forRange_const_env {genv : GadgetEnv} {aenv : ArrEnv} (eenv le
 
 /-! ## §3 THE NEGATIVE CONTROL — the groundness hypothesis is LOAD-BEARING
 
-⚠⚠ `cost_cell_transport` without `hga` is FALSE, and the counterexample is one gate: `Rz` reads
+`cost_cell_transport` without `hga` is FALSE, and the counterexample is one gate: `Rz` reads
 its angle out of the `VarEnv`, so a NON-ground cell genuinely prices differently at two
 environments.  Without this, `hga` reads as bureaucracy that a future consolidation would delete. -/
 

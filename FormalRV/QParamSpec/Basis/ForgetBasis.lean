@@ -1,6 +1,6 @@
 /-
   FormalRV.QParamSpec.Basis.ForgetBasis —
-  ★★★★★★ **THE `| none =>` ARM, MET ON A BASIS STATE.**
+  **THE `| none =>` ARM, MET ON A BASIS STATE.**
 
   `specTriple`'s general-ket arm is `satisfiesKetStab`, i.e.
 
@@ -12,7 +12,7 @@
   the commonest remaining shape: **both sides are basis states, and they differ only on wires the
   `ensures` never names.**
 
-  ★ THE THREE FACTS THAT SHAPE IS MADE OF (§2–§4), and they are stated here once rather than
+  THE THREE FACTS THAT SHAPE IS MADE OF (§2–§4), and they are stated here once rather than
   per lane:
 
     §2 `forgetRest_pure`        — forgetting a basis state gives a BASIS state: the same
@@ -25,14 +25,14 @@
                                   this is the lemma that says so constructively rather than as a
                                   complaint: an `Rz` layer moves no amplitude, so `ρ` is fixed.
 
-  ★★★★★ §3c IS A SECOND RAIL — TRACE PRESERVATION — and it is why this file imports
+  §3c IS A SECOND RAIL — TRACE PRESERVATION — and it is why this file imports
   `Shor/ProgramAdapters/BaseComCPTP`.  `forgetRest` is not an abstract map: it IS the program
   `resetChain`, so over on-device wires it is `ComOK` and preserves trace (`trace_forgetRest`,
   `trace_forgetRest_restWires`), as does the `.prog` rail's H-band circuit (`comOK_hBandCom`,
   `trace_hBandCom`).  That is what lets a lane refute a ZERO CHANNEL without opening a ket —
   `QParamSpecPPM/WriterArmVacuity` §2c and `Examples/Primer/NparHPPMSpecSat` §5 are the consumers.
 
-  ⚠ §4 IS NOT A CLAIM THAT THE PHASE IS UNVERIFIED-BY-ACCIDENT.  A `(-1)^…` in an `ensures` is
+  §4 IS NOT A CLAIM THAT THE PHASE IS UNVERIFIED-BY-ACCIDENT.  A `(-1)^…` in an `ensures` is
   real content that `specTriple` cannot see; §4's `unit_smul_pure` is the other half of the same
   observation — a unit scalar cancels against its own conjugate in `v * vᴴ`.  A lane that wants
   the phase must state it on the VECTOR, as `Audit/.../VentCorrect.lean` does.
@@ -64,7 +64,7 @@ def clearOn (rs : List Nat) (f : BasisFn) : BasisFn := fun w => if w ∈ rs then
 theorem clearOn_nil (f : BasisFn) : clearOn [] f = f := by
   funext w; simp [clearOn]
 
-/-- ⚠ THE ORDER MATTERS AND IT IS THIS ONE.  `forgetRest` resets the HEAD first and recurses on
+/-- THE ORDER MATTERS AND IT IS THIS ONE.  `forgetRest` resets the HEAD first and recurses on
 the tail, so the tail's `clearOn` is applied to the already-updated assignment. -/
 theorem clearOn_cons (w : Nat) (t : List Nat) (f : BasisFn) :
     clearOn t (update f w false) = clearOn (w :: t) f := by
@@ -82,7 +82,7 @@ theorem clearOn_congr (rs : List Nat) (f g : BasisFn) (h : ∀ w, w ∉ rs → f
   · simp [clearOn, hw]
   · simp [clearOn, hw, h w hw]
 
-/-! ## §2 ★★★★★★ FORGETTING A BASIS STATE GIVES A BASIS STATE -/
+/-! ## §2 FORGETTING A BASIS STATE GIVES A BASIS STATE -/
 
 /-- one reset, on a basis state.  `resetAt` is `measure w; on 1 flip w`, so it is an `if` on
 `f w` and both branches land on `update f w false`. -/
@@ -102,7 +102,7 @@ theorem resetAt_pure (dim w : Nat) (hw : w < dim) (f : BasisFn) :
     rw [this]
     rfl
 
-/-- ★★★★★★ **THE MARGINAL OF A BASIS STATE IS A BASIS STATE.**  Everything the `| none =>` arm
+/-- **THE MARGINAL OF A BASIS STATE IS A BASIS STATE.**  Everything the `| none =>` arm
 needs about the LEFT-hand side of a basis row, in one induction. -/
 theorem forgetRest_pure (dim : Nat) :
     ∀ (rs : List Nat), (∀ w ∈ rs, w < dim) → ∀ f : BasisFn,
@@ -112,9 +112,9 @@ theorem forgetRest_pure (dim : Nat) :
       rw [forgetRest_cons, resetAt_pure dim w (h w (by simp)) f,
         forgetRest_pure dim t (fun u hu => h u (by simp [hu])), clearOn_cons]
 
-/-! ## §3 ★★★★★★★ THE ARM, FOR TWO ASSIGNMENTS THAT AGREE ON THE NAMED BAND -/
+/-! ## §3 THE ARM, FOR TWO ASSIGNMENTS THAT AGREE ON THE NAMED BAND -/
 
-/-- ★★★★★★★ **TWO BASIS STATES AGREEING OUTSIDE `rs` HAVE THE SAME MARGINAL.**  This is the
+/-- **TWO BASIS STATES AGREEING OUTSIDE `rs` HAVE THE SAME MARGINAL.**  This is the
 whole of `satisfiesKetStab` for a block whose `assumes` and `ensures` are basis writers over
 DIFFERENT wire sets — the commonest remaining shape in the paper lanes, and the one no existing
 producer covered. -/
@@ -140,11 +140,11 @@ theorem mem_of_not_mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (hlt : w 
   by_contra hc
   exact h (by rw [restWires, List.mem_filter, List.mem_range]; exact ⟨hlt, by simpa using hc⟩)
 
-/-! ### §3c ★★★★★ THE RAIL'S CIRCUITS ARE WELL-FORMED PROGRAMS — SO THEY PRESERVE TRACE
+/-! ### §3c THE RAIL'S CIRCUITS ARE WELL-FORMED PROGRAMS — SO THEY PRESERVE TRACE
 
 `forgetRest` is not an abstract map: it is `c_eval (resetChain dim rs)`, a PROGRAM.  Over
 ON-DEVICE wires that program is well formed (`ComOK`), hence trace-preserving
-(`Shor/ProgramAdapters/BaseComCPTP.c_eval_trace_preserving`).  ★ THAT IS WHAT LETS A LANE REFUTE A
+(`Shor/ProgramAdapters/BaseComCPTP.c_eval_trace_preserving`).  THAT IS WHAT LETS A LANE REFUTE A
 ZERO CHANNEL WITHOUT OPENING A KET: a state of trace `1` and the state `0` cannot forget to the
 same place, so a row whose `.prog` side is satisfied refutes a `.qppm` side that annihilates
 (`QParamSpecPPM/WriterArmVacuity.satisfiesKetStab_zero_false_of_trace_ne_zero`, used at
@@ -164,7 +164,7 @@ theorem comOK_resetChain (dim : Nat) :
       (ComOK.meas hw (ComOK.embedU (UCom.WellTyped.app1 hw)) ComOK.cskip)
       (ih (fun x hx => h x (by simp [hx])))
 
-/-- ★★★★ **FORGETTING ON-DEVICE WIRES PRESERVES TRACE.** -/
+/-- **FORGETTING ON-DEVICE WIRES PRESERVES TRACE.** -/
 theorem trace_forgetRest (dim : Nat) (rs : List Nat) (h : ∀ w ∈ rs, w < dim)
     (ρ : DensityMat dim) : Matrix.trace (forgetRest dim rs ρ) = Matrix.trace ρ :=
   c_eval_trace_preserving (comOK_resetChain dim rs h) ρ
@@ -186,16 +186,16 @@ theorem comOK_hBandCom (dim base : Nat) :
     intro h
     exact ComOK.useq (ih (by omega)) (ComOK.embedU (UCom.WellTyped.app1 (by omega)))
 
-/-- ★★★ **THE H-BAND CIRCUIT PRESERVES TRACE** — so a row that cites `specTriple_of_hband` knows
+/-- **THE H-BAND CIRCUIT PRESERVES TRACE** — so a row that cites `specTriple_of_hband` knows
 its output state is not `0`. -/
 theorem trace_hBandCom (dim base n : Nat) (h : base + n ≤ dim) (ρ : DensityMat dim) :
     Matrix.trace (c_eval (FormalRV.QParam.Ex1.hBandCom dim base n) ρ) = Matrix.trace ρ :=
   c_eval_trace_preserving (comOK_hBandCom dim base n h) ρ
 
-/-! ## §4 ★★★★★ A DIAGONAL GATE IS INVISIBLE TO A BASIS DENSITY MATRIX
+/-! ## §4 A DIAGONAL GATE IS INVISIBLE TO A BASIS DENSITY MATRIX
 
 `Rz` multiplies `|f⟩` by a phase and moves no amplitude, so `U ρ Uᴴ = ρ` on `ρ = |f⟩⟨f|`.
-⚠ This is `specTriple`'s phase-blindness, stated as a usable lemma. -/
+This is `specTriple`'s phase-blindness, stated as a usable lemma. -/
 
 theorem exp_unit (θ : ℝ) :
     Complex.exp ((θ : ℂ) * Complex.I) * star (Complex.exp ((θ : ℂ) * Complex.I)) = 1 := by
@@ -207,14 +207,14 @@ theorem exp_unit (θ : ℝ) :
   have h := Real.cos_sq_add_sin_sq θ
   nlinarith [h]
 
-/-- ★★★★★ **A UNIT SCALAR CANCELS IN `v * vᴴ`.**  The reason a `(-1)^…` or an `ω(…)` in an
+/-- **A UNIT SCALAR CANCELS IN `v * vᴴ`.**  The reason a `(-1)^…` or an `ω(…)` in an
 `ensures` is invisible to `specTriple`. -/
 theorem unit_smul_pure {dim : Nat} (s : ℂ) (hs : s * star s = 1)
     (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
     (s • v) * (s • v)ᴴ = v * vᴴ := by
   rw [Matrix.smul_mul, Matrix.conjTranspose_smul, Matrix.mul_smul, smul_smul, hs, one_smul]
 
-/-- ★★★★★★ **AN `Rz` FIXES A BASIS DENSITY MATRIX.** -/
+/-- **AN `Rz` FIXES A BASIS DENSITY MATRIX.** -/
 theorem c_eval_rz_pure (dim q : Nat) (hq : q < dim) (θ : ℝ) (f : BasisFn) :
     c_eval (Com.embedU (BaseUCom.Rz θ q)) (pureOf dim f) = pureOf dim f := by
   show c_eval (Com.embedU (BaseUCom.Rz θ q)) (f_to_vec dim f * (f_to_vec dim f)ᴴ) = _

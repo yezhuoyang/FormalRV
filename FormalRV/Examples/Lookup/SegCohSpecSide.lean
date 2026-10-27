@@ -20,7 +20,7 @@
         `uc_eval (CNOT ctlW posBase)` exactly when `T` is constant.  §4c shows by `decide` on the
         REAL basis assignments that at `T = [1,2]` that single `CNOT` carries term `k = 0` and
         MISSES term `k = 1`.
-  ⚠ WHAT IS **NOT** PROVED HERE: that the shipped conjunct 2's STATE equality is refutable at a
+  WHAT IS **NOT** PROVED HERE: that the shipped conjunct 2's STATE equality is refutable at a
         non-constant table.  §4c refutes the term-by-term mechanism, not the state equation; a
         refutation of the latter needs the `f_to_vec` independence argument and is not attempted.
 -/
@@ -72,8 +72,8 @@ theorem flatMapPure {β : Type} (f : Nat → β) : ∀ (l : List Nat),
   | []     => rfl
   | a :: t => by rw [List.flatMap_cons, flatMapPure f t]; rfl
 
-/-- ★ `Σ v < bd . α(ie) * ⟨writer⟩` names the writer's bands at every `v` in range.
-    ⚠ `Ket.wires` is compiled by well-founded recursion, so this is a `rw` chain and not `rfl`. -/
+/-- `Σ v < bd . α(ie) * ⟨writer⟩` names the writer's bands at every `v` in range.
+    `Ket.wires` is compiled by well-founded recursion, so this is a `rw` chain and not `rfl`. -/
 theorem ketWires_sumSmulW (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String) (bd : SExpr)
     (nm : String) (ie : SExpr) (w : Writer) :
     Ket.wires de fuel c (.sum v bd (.smul (SExpr.amp nm ie) (.w w)))
@@ -104,7 +104,7 @@ theorem bandOf_append (a m k : Nat) : bandOf a m ++ bandOf (a + m) k = bandOf a 
   refine congrArg₂ (· ++ ·) rfl (List.map_congr_left (fun j _ => ?_))
   simp [Nat.add_assoc]
 
-/-- ★★★★ **`recBand cb d` IS THE INTERVAL `[cb, cb + 2^d - 1)`** — the recursive split
+/-- **`recBand cb d` IS THE INTERVAL `[cb, cb + 2^d - 1)`** — the recursive split
     (`recBand cb d ++ recBand (cb+2^d-1) d ++ [cb+2^(d+1)-2]`) really is a contiguous band. -/
 theorem recBand_eq_bandOf : ∀ (cb d : Nat), recBand cb d = bandOf cb (2 ^ d - 1)
   | _, 0 => rfl
@@ -189,7 +189,7 @@ theorem bandOf_getElem (a n j : Nat) (hj : j < n) :
     (bandOf a n)[j]'(by rw [bandOf_length]; exact hj) = a + j := by
   simp [bandOf]
 
-/-- ★★★★★ **`writeBits` ON `[a, a+n)` PUTS BIT `j` AT WIRE `a + j`.** -/
+/-- **`writeBits` ON `[a, a+n)` PUTS BIT `j` AT WIRE `a + j`.** -/
 theorem writeBits_bandOf_hit (a n v j : Nat) (hj : j < n) (f : BasisFn) :
     writeBits (bandOf a n) v f (a + j) = Nat.testBit v j := by
   rw [writeBits_eq_wbFrom, ← bandOf_getElem a n j hj,
@@ -222,17 +222,17 @@ theorem foldConst_mem (bit : Bool) : ∀ (ws : List Nat) (f : BasisFn) (i : Nat)
         have : i = w := by rcases List.mem_cons.mp h with h1 | h2; exact h1; exact absurd h2 hm
         simp [setAt, this]
 
-/-! ## §1 ★★★★★★ THE CANONICAL LAYOUT AT A SYMBOLIC `d` AND `W`
+/-! ## §1 THE CANONICAL LAYOUT AT A SYMBOLIC `d` AND `W`
 
 `addr = [0, d)`, `anc = [d, 2d)`, `pos = [2d, 2d+W)` (stride 1), `ctlW = 2d+W`,
 `cb = 2d+W+1`, `dim = 2d+W+2^d = cb + 2^d - 1`.
 
-⚠ `posStride = 1` IS LOAD-BEARING for §2 and is not a cosmetic choice: at `posStride > 1` the
+`posStride = 1` IS LOAD-BEARING for §2 and is not a cosmetic choice: at `posStride > 1` the
 `ensures` leaves GAPS between the pos wires, those gaps are unnamed, and `restWires` picks them up
 — so `restWires = recBand cb d` is simply FALSE there.  It is stated as part of the layout, not
 assumed silently.
 
-★ The layout is not invented: `segCtxG_is_ctx2` below shows it is DEFINITIONALLY the shipped
+The layout is not invented: `segCtxG_is_ctx2` below shows it is DEFINITIONALLY the shipped
 `ctx2` at `d = W = 2`, `T ≡ 1`, and `segLayout_satisfies_segChan_run_hypotheses` shows it satisfies
 every circuit-side hypothesis of `SegCohGeneric.segChan_run`. -/
 
@@ -255,7 +255,7 @@ noncomputable def segCtxAtG (d W sl ss : Nat) (tf : ℕ → ℂ) (jy ju : Nat) (
 noncomputable def cKG (d W sl ss : Nat) (tf : ℕ → ℂ) (jy ju : Nat) (g : ℕ → ℂ) (j : Nat) : Ctx :=
   (segCtxAtG d W sl ss tf jy ju g).withVar "k" ((j:Nat):ℂ)
 
-/-- ★★★★★★ **CONTROL — THE GENERIC LAYOUT *IS* THE SHIPPED `ctx2`**, by `rfl`.  So nothing below
+/-- **CONTROL — THE GENERIC LAYOUT *IS* THE SHIPPED `ctx2`**, by `rfl`.  So nothing below
     is about a lookalike context. -/
 theorem segCtxG_is_ctx2 : segCtxG 2 2 2 0 (fun _ => ((1:Nat):ℂ)) = ctx2 := rfl
 
@@ -314,12 +314,12 @@ theorem ctl_wires :
 
 end Lookups
 
-/-! ## §2 ★★★★★★★ CONJUNCT 1 — THE WIRE COUNT, GENERIC IN `d`, `W` AND `T` -/
+/-! ## §2 CONJUNCT 1 — THE WIRE COUNT, GENERIC IN `d`, `W` AND `T` -/
 
 section Wires
 variable (d W sl ss : Nat) (tf : ℕ → ℂ) (jy ju : Nat) (g : ℕ → ℂ)
 
-/-- the wires ONE term of the `Σ k` names.  ⚠ `wrapW` is
+/-- the wires ONE term of the `Σ k` names.  `wrapW` is
     `((addr ⊗ pos) ⊗ anc) ⊗ ctl`, so the wires append in THAT order. -/
 theorem wrapW_wires (e : SExpr) (j : Nat) :
     Writer.wires lkDefs 64 (cKG d W sl ss tf jy ju g j) (SegCohD2Run.wrapW e)
@@ -339,7 +339,7 @@ theorem segKet_wires_unfold :
   rw [SegCohD2Run.postKet_pin, ketWires_sumSmulW, hd]
   rfl
 
-/-- ★ every wire the `ensures` names is `< cb`, and every `w < cb` is named.  ⚠ `2 ^ d ≥ 1` is what
+/-- every wire the `ensures` names is `< cb`, and every `w < cb` is named.  `2 ^ d ≥ 1` is what
     makes the `Σ k` flatMap non-empty, so the union over `k` is the single term's list. -/
 theorem segKet_mem_iff (w : Nat) :
     w ∈ Ket.wires lkDefs 64 (segCtxAtG d W sl ss tf jy ju g) lkSegKet ↔ w < 2*d + W + 1 := by
@@ -362,7 +362,7 @@ theorem segKet_mem_iff (w : Nat) :
         · exact Or.inl (Or.inl (Or.inr ⟨by omega, by omega⟩))
         · exact Or.inr ⟨by omega, by omega⟩
 
-/-- ★★★★★★★ **CONJUNCT 1 OF `lkSeg_spec_side_generic`, AT A SYMBOLIC DEPTH AND WORD WIDTH.**
+/-- **CONJUNCT 1 OF `lkSeg_spec_side_generic`, AT A SYMBOLIC DEPTH AND WORD WIDTH.**
     The rest-set of the `ensures` is EXACTLY the recursive record band `recBand cb d` — at every
     `d`, every `W`, every table `T`, and every point `(y, u, α)` of the block's binder prefix. -/
 theorem lkSeg_restWires_generic :
@@ -382,7 +382,7 @@ theorem lkSeg_restWires_generic :
 
 end Wires
 
-/-- ★ **CONTROL — AT `d = W = 2` THIS *IS* `lkSeg_restWires_at_d2`.**  Same statement, same
+/-- **CONTROL — AT `d = W = 2` THIS *IS* `lkSeg_restWires_at_d2`.**  Same statement, same
     context, same list: `restWires 10 … = [7,8,9] = recBand 7 2`.  So the generic proof re-proves
     the shipped `decide` fact rather than a lookalike of it. -/
 theorem lkSeg_restWires_generic_at_d2 (jy ju : Nat) (g : ℕ → ℂ) :
@@ -392,9 +392,9 @@ theorem lkSeg_restWires_generic_at_d2 (jy ju : Nat) (g : ℕ → ℂ) :
   rw [show (10:Nat) = 2*2 + 2 + 2^2 from rfl, h, show (7:Nat) = 2*2+2+1 from rfl]
   exact recBand_7_2
 
-/-! ## §3 ★★★★★★★ CONJUNCT 2 — WHAT IS TRUE AT A GENERAL TABLE
+/-! ## §3 CONJUNCT 2 — WHAT IS TRUE AT A GENERAL TABLE
 
-⚠⚠⚠ **THE SHIPPED CONJUNCT 2 IS A CONSTANT-TABLE STATEMENT.**  It says
+**THE SHIPPED CONJUNCT 2 IS A CONSTANT-TABLE STATEMENT.**  It says
 `Ket.toVec … lkSegKet = uc_eval (CNOT ct tg) * Assertion.toVec … lkSegPre` — ONE operator, applied
 to the whole `Σ k` sum.  But the `ensures` writes `|xorLow(W, y, u·T[tOff+base+k])⟩` on the pos
 band, and that value depends on `k`: term `k` of the sum is moved by an operator determined by the
@@ -404,7 +404,7 @@ basis assignments, a table at which it carries one term and misses another.
 (`SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table` says the same thing on the CIRCUIT
 side.)
 
-★ THE HONEST GENERAL FORM, and what §3 proves:
+THE HONEST GENERAL FORM, and what §3 proves:
 
   1. `xorLow` really is the low-`W`-bit XOR — at a SYMBOLIC `W`, bounded by the evaluator's fuel
      (`xorLow_body`: `W + 1 ≤ F`, so `W ≤ 62` at the corpus fuel `64`).
@@ -415,7 +415,7 @@ side.)
   4. and at a CONSTANT table the fold leaves the sum, giving back the single-operator shape —
      which at `T ≡ 1` is exactly `uc_eval (CNOT ctlW posBase)`.
 
-⚠ `u < 2` IS LOAD-BEARING in (2), exactly as the block's binder prefix says: the `assumes` writes
+`u < 2` IS LOAD-BEARING in (2), exactly as the block's binder prefix says: the `assumes` writes
 `|u⟩` on the ONE wire `ctlW`, so the circuit can only ever see `Nat.testBit u 0`, while
 `xorLow(W, y, u·T[…])` reads all of `u`.  At `u = 2` the two sides differ and no `U` fixes it
 (`SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable`). -/
@@ -449,12 +449,12 @@ theorem xorLowN_eq : ∀ (n x z : Nat), xorLowN n x z = (x ^^^ z) % 2 ^ n
   | n + 1, x, z => by
       rw [xorLowN, xorLowN_eq n x z, mod_two_pow_succ, bitv_eq, Nat.testBit_xor, natXor_bits]
 
-/-- ★★★★★ `xorLow(n, x, z)` IS the low-`n`-bit XOR, bit by bit. -/
+/-- `xorLow(n, x, z)` IS the low-`n`-bit XOR, bit by bit. -/
 theorem xorLowN_testBit (n x z i : Nat) :
     (xorLowN n x z).testBit i = (decide (i < n) && (xor (x.testBit i) (z.testBit i))) := by
   rw [xorLowN_eq, Nat.testBit_mod_two_pow, Nat.testBit_xor]
 
-/-- ★ `bit(x, m)` evaluates to the `m`-th bit of `x`, at ANY fuel `≥ 1`. -/
+/-- `bit(x, m)` evaluates to the `m`-th bit of `x`, at ANY fuel `≥ 1`. -/
 theorem bit_app (F : Nat) (c : Ctx) (ax am : SExpr) (x m : Nat)
     (hx : SExpr.evalF lkDefs F c ax = ((x:Nat):ℂ))
     (hm : SExpr.evalF lkDefs F c am = ((m:Nat):ℂ)) :
@@ -506,7 +506,7 @@ theorem xorLow_app_of_body (n F : Nat) (c : Ctx) (a1 a2 a3 : SExpr) (x z : Nat)
   simp only [List.map_cons, List.map_nil, h1, h2, h3]
   exact hbody _ rfl rfl rfl
 
-/-- ★★★★★★ **THE RECURSIVE `define` `xorLow`, EVALUATED AT A SYMBOLIC WIDTH.**  ⚠ `SExpr.evalF` is
+/-- **THE RECURSIVE `define` `xorLow`, EVALUATED AT A SYMBOLIC WIDTH.**  `SExpr.evalF` is
     FUEL-BOUNDED, so the width is bounded by the fuel: `n + 1 ≤ F`.  At the corpus fuel `64` this
     is `W ≤ 63`; the top-level call spends one more, so `W ≤ 62`. -/
 theorem xorLow_body : ∀ (n F : Nat), n + 1 ≤ F → ∀ (c : Ctx) (x z : Nat),
@@ -571,7 +571,7 @@ theorem xorLow_body : ∀ (n F : Nat), n + 1 ≤ F → ∀ (c : Ctx) (x z : Nat)
 
 /-! ### §3b THE BASIS ASSIGNMENT A `wrapW e` WRITES, AT A SYMBOLIC `d` AND `W`
 
-★ the generic analogue of `SegCohD2Run.wrapW_at`, which is the same statement with `d = W = 2`
+the generic analogue of `SegCohD2Run.wrapW_at`, which is the same statement with `d = W = 2`
 substituted and the five wires written as numerals. -/
 
 theorem writeBits_bandOf_hit' (a n v i : Nat) (h : a ≤ i ∧ i < a + n) (f : BasisFn) :
@@ -638,9 +638,9 @@ end Basis
 
 #print axioms wrapW_basis
 
-/-! ### §3c ★★★★★★ THE DATA OPERATOR — THE FOLD OF `CX`s THE BITS OF `T` NAME
+/-! ### §3c THE DATA OPERATOR — THE FOLD OF `CX`s THE BITS OF `T` NAME
 
-★ At a CONSTANT table this collapses to a single `CX`; that collapse is what the shipped
+At a CONSTANT table this collapses to a single `CX`; that collapse is what the shipped
 `lkSeg_spec_side_generic` hard-codes. -/
 
 /-- `∏_{i < m, T bit i set} CX (ctl, pb+i)` — the QROM write of one table entry `z`, controlled on
@@ -657,7 +657,7 @@ theorem cxFold_succ (dim ctl pb z m : Nat) :
       = (if Nat.testBit z m then uc_eval (BaseUCom.CNOT ctl (pb + m) : BaseUCom dim) else 1)
           * cxFold dim ctl pb z m := rfl
 
-/-- ★★★★★★ **THE FOLD'S BASIS ACTION.**  Flip pos wire `pb+i` by the control bit exactly where
+/-- **THE FOLD'S BASIS ACTION.**  Flip pos wire `pb+i` by the control bit exactly where
     `z` has bit `i` set; leave everything else alone. -/
 theorem cxFold_basis (dim ctl pb z : Nat) (hctl : ctl < dim) :
     ∀ (m : Nat), pb + m ≤ dim → ¬ (pb ≤ ctl ∧ ctl < pb + m) → ∀ f : BasisFn,
@@ -718,7 +718,7 @@ theorem testBit_one_succ (m : Nat) : Nat.testBit 1 (m+1) = false := by
   rw [h, Nat.div_eq_of_lt h2]
   rfl
 
-/-- ★ **AT `T ≡ 1` THE FOLD IS THE SINGLE `CNOT (ctlW, posBase)`** — the operator the shipped
+/-- **AT `T ≡ 1` THE FOLD IS THE SINGLE `CNOT (ctlW, posBase)`** — the operator the shipped
     conjunct 2 hard-codes.  (`W ≥ 1`, else there is no pos wire at all.) -/
 theorem cxFold_one_is_cnot (dim ctl pb : Nat) :
     ∀ (m : Nat), 1 ≤ m →
@@ -731,7 +731,7 @@ theorem cxFold_one_is_cnot (dim ctl pb : Nat) :
       rw [cxFold_succ, if_neg (by rw [testBit_one_succ]; exact Bool.false_ne_true),
         Matrix.one_mul, cxFold_one_is_cnot dim ctl pb (m+1) (by omega)]
 
-/-- ★ **AT `T ≡ 0` THE FOLD IS THE IDENTITY** — no bit of the table entry is set. -/
+/-- **AT `T ≡ 0` THE FOLD IS THE IDENTITY** — no bit of the table entry is set. -/
 theorem cxFold_zero_table (dim ctl pb : Nat) : ∀ (m : Nat), cxFold dim ctl pb 0 m = 1
   | 0     => rfl
   | m + 1 => by
@@ -759,7 +759,7 @@ theorem segBasisAt_off_pos (d W av pv pv' cv i : Nat) (h : ¬ (2*d ≤ i ∧ i <
   · rw [if_pos h1, if_pos h1]
   · rw [if_neg h1, if_neg h1, if_neg h, if_neg h]
 
-/-- ★ `u < 2` IS LOAD-BEARING: the block's control band is ONE wire, so the circuit can only see
+/-- `u < 2` IS LOAD-BEARING: the block's control band is ONE wire, so the circuit can only see
     `testBit u 0` — and only at `u < 2` does `u · T[k]` agree with "`T[k]`, gated on that bit". -/
 theorem mul_testBit_of_lt_two (u v t : Nat) (h : u < 2) :
     Nat.testBit (u * v) t = (Nat.testBit v t && Nat.testBit u 0) := by
@@ -796,8 +796,8 @@ theorem yE_val (j : Nat) :
   simp only [SExpr.evalF, lv_y]
   exact toN_natCast jy
 
-/-- ★★★★★★ **`xorLow(W, y, u·T[tOff+base+k])` AT A SYMBOLIC `W` AND AN ARBITRARY TABLE.**
-    ⚠ `W + 2 ≤ 64` is the FUEL BOUND: `xorLow` is a recursive `define` and `SExpr.evalF` spends
+/-- **`xorLow(W, y, u·T[tOff+base+k])` AT A SYMBOLIC `W` AND AN ARBITRARY TABLE.**
+    `W + 2 ≤ 64` is the FUEL BOUND: `xorLow` is a recursive `define` and `SExpr.evalF` spends
     one unit per level plus one on the top-level call. -/
 theorem xorE_val (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64) (j : Nat) :
     toN (SExpr.evalF lkDefs 64 (cKG d W sl ss tf jy ju g j) SegCohD2Run.xorE)
@@ -856,7 +856,7 @@ theorem outVec_nf_generic (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 �
   refine congrArg List.sum (List.map_congr_left (fun j _ => ?_))
   rw [cKG_unfold, alphaCoef, postBasis_eq d W sl ss tf tv jy ju g htf hW, mul_one]
 
-/-- ★★★★★★★ **TERM `k` OF THE `ensures` IS TERM `k` OF THE `assumes`, MOVED BY THE FOLD OF `CX`s
+/-- **TERM `k` OF THE `ensures` IS TERM `k` OF THE `assumes`, MOVED BY THE FOLD OF `CX`s
     THE BITS OF `T[tOff+base+k]` NAME.**  This is the honest replacement for the shipped conjunct
     2's single `CNOT`: the operator is `k`-DEPENDENT. -/
 theorem segTerm_is_cxFold (hju : ju < 2) (j : Nat) :
@@ -877,7 +877,7 @@ theorem segTerm_is_cxFold (hju : ju < 2) (j : Nat) :
   · rw [if_neg (by rintro ⟨h1, _⟩; exact hin h1)]
     exact segBasisAt_off_pos d W j jy _ ju i hin
 
-/-- ★★★★★★★ **CONJUNCT 2, AT A SYMBOLIC `d`, `W` AND AN ARBITRARY Nat-VALUED TABLE.**
+/-- **CONJUNCT 2, AT A SYMBOLIC `d`, `W` AND AN ARBITRARY Nat-VALUED TABLE.**
     The `ensures` state is the `assumes` state with EACH TERM moved by ITS OWN `T`-determined
     fold of `CX`s. -/
 theorem outVec_is_dataFold_generic (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64)
@@ -890,7 +890,7 @@ theorem outVec_is_dataFold_generic (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW 
   refine congrArg List.sum (List.map_congr_left (fun j _ => ?_))
   rw [segTerm_is_cxFold d W tv jy ju hju j]
 
-/-- ★★★★★★ **AND AT A CONSTANT TABLE THE FOLD LEAVES THE SUM** — one operator applied to the whole
+/-- **AND AT A CONSTANT TABLE THE FOLD LEAVES THE SUM** — one operator applied to the whole
     `assumes` state, which is the SHAPE the shipped conjunct 2 asserts. -/
 theorem outVec_is_one_op_at_constant_table (htf : ∀ k, tf k = ((tv k : Nat):ℂ))
     (hW : W + 2 ≤ 64) (hju : ju < 2) (t0 : Nat) (hc : ∀ j, j < 2^d → tv j = t0) :
@@ -902,7 +902,7 @@ theorem outVec_is_one_op_at_constant_table (htf : ∀ k, tf k = ((tv k : Nat):�
   refine congrArg List.sum (List.map_congr_left (fun j hj => ?_))
   rw [hc j (List.mem_range.mp hj)]
 
-/-- ★★★★★★★ **AND AT `T ≡ 1` THAT ONE OPERATOR IS `uc_eval (CNOT ctlW posBase)`** — the exact
+/-- **AND AT `T ≡ 1` THAT ONE OPERATOR IS `uc_eval (CNOT ctlW posBase)`** — the exact
     right-hand side of the shipped `lkSeg_spec_side_generic`'s second conjunct, now derived rather
     than pinned at `d = W = 2`. -/
 theorem outVec_is_cnot_generic (htf : ∀ k, tf k = ((tv k : Nat):ℂ))
@@ -922,14 +922,14 @@ end Assembly
 #print axioms outVec_is_one_op_at_constant_table
 #print axioms outVec_is_cnot_generic
 
-/-! ## §4 ★★★★★★★ THE CORRECTED RESIDUAL 2, AND THE CONTROLS
+/-! ## §4 THE CORRECTED RESIDUAL 2, AND THE CONTROLS
 
-⚠ NAMING: nothing here is `_correct`.  `lkSeg_spec_side_generic'_holds` is generic in `d`, `W`,
+NAMING: nothing here is `_correct`.  `lkSeg_spec_side_generic'_holds` is generic in `d`, `W`,
 `T`, `y`, `u`, `α` and in the two layout slack parameters, but it still carries three hypotheses —
 `T` Nat-valued, `W + 2 ≤ 64` (the evaluator's fuel), `u < 2` (the block's OWN binder bound) — and
 the layout itself is the packed one (`posStride = 1`).  §4b exhibits a model of the whole bundle. -/
 
-/-- ⚠ **THE CORRECTED RESIDUAL 2.**  Conjunct 1 is unchanged.  Conjunct 2 replaces the shipped
+/-- **THE CORRECTED RESIDUAL 2.**  Conjunct 1 is unchanged.  Conjunct 2 replaces the shipped
     `= uc_eval (CNOT ct tg) * assumes` — which is a `T ≡ 1` statement — by the per-address form:
     term `k` of the `ensures` is term `k` of the `assumes` moved by `cxFold (T[k])`. -/
 def lkSeg_spec_side_generic' (d W sl ss : Nat) (tf : ℕ → ℂ) (tv : ℕ → ℕ)
@@ -941,7 +941,7 @@ def lkSeg_spec_side_generic' (d W sl ss : Nat) (tf : ℕ → ℂ) (tv : ℕ → 
             g j • (cxFold (2*d + W + 2^d) (2*d + W) (2*d) (tv j) W
               * f_to_vec (2*d + W + 2^d) (segBasisAt d W j jy ju)))).sum
 
-/-- ★★★★★★★ **AND IT HOLDS — AT EVERY DEPTH, EVERY WORD WIDTH WITHIN THE FUEL, AND EVERY
+/-- **AND IT HOLDS — AT EVERY DEPTH, EVERY WORD WIDTH WITHIN THE FUEL, AND EVERY
     Nat-VALUED TABLE.** -/
 theorem lkSeg_spec_side_generic'_holds (d W sl ss : Nat) (tf : ℕ → ℂ) (tv : ℕ → ℕ)
     (jy ju : Nat) (g : ℕ → ℂ) (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64)
@@ -952,8 +952,8 @@ theorem lkSeg_spec_side_generic'_holds (d W sl ss : Nat) (tf : ℕ → ℂ) (tv 
 
 /-! ### §4a THE CONTROLS — the generic proof REPROVES the two shipped `d = 2` facts -/
 
-/-- ★★★★★★ **CONTROL 1 — `SegCohD2Run.outVec_is_cnot`, REPROVED FROM THE GENERIC MACHINERY.**
-    ★ and STRICTLY STRONGER: the shipped statement also assumes `jy < 4`; the generic derivation
+/-- **CONTROL 1 — `SegCohD2Run.outVec_is_cnot`, REPROVED FROM THE GENERIC MACHINERY.**
+    and STRICTLY STRONGER: the shipped statement also assumes `jy < 4`; the generic derivation
     shows that bound is not needed — only `ju < 2` is (the `ctlW` band is ONE wire). -/
 theorem outVec_is_cnot_via_generic (jy ju : Nat) (hju : ju < 2) (g : ℕ → ℂ) :
     outVec jy ju g = uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * inVec jy ju g := by
@@ -962,7 +962,7 @@ theorem outVec_is_cnot_via_generic (jy ju : Nat) (hju : ju < 2) (g : ℕ → ℂ
   rw [segCtxAtG_is_ctxAt jy ju g] at h2
   exact h2
 
-/-- ★★★★★★★ **CONTROL 2 — THE SHIPPED `SegCohGeneric.lkSeg_spec_side_generic` AT ITS `d = 2`
+/-- **CONTROL 2 — THE SHIPPED `SegCohGeneric.lkSeg_spec_side_generic` AT ITS `d = 2`
     POINT, PROVED FROM THE GENERIC RESULTS.**  Same `Prop`, same context, same numerals as
     `SegCohGeneric.lkSeg_spec_side_generic_at_d2` — so §2 and §3 are about the shipped obligation
     and not a lookalike of it. -/
@@ -976,7 +976,7 @@ theorem lkSeg_spec_side_generic_at_d2_via_generic (jy ju : Nat) (hju : ju < 2) (
 
 /-! ### §4b ANTI-VACUITY, AND WHY THE SHIPPED CONJUNCT 2 CANNOT BE THE GENERAL FORM -/
 
-/-- ⚠⚠ **THE `ensures` MOVES DIFFERENT ADDRESSES BY DIFFERENT OPERATORS.**  At `W = 2`, `u = 1`,
+/-- **THE `ensures` MOVES DIFFERENT ADDRESSES BY DIFFERENT OPERATORS.**  At `W = 2`, `u = 1`,
     `y = 0`, table entry `1` writes pos wire `0` and table entry `2` writes pos wire `1`.  So the
     single-`CNOT` right-hand side of the shipped conjunct 2 cannot hold at a table taking both
     values — which is exactly what `SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table`
@@ -989,7 +989,7 @@ theorem cxFold_targets_differ :
     (Nat.testBit 1 0, Nat.testBit 1 1) = (true, false)
       ∧ (Nat.testBit 2 0, Nat.testBit 2 1) = (false, true) := by decide
 
-/-- ★ **THE WHOLE HYPOTHESIS BUNDLE OF `lkSeg_spec_side_generic'_holds` HAS A MODEL AT A
+/-- **THE WHOLE HYPOTHESIS BUNDLE OF `lkSeg_spec_side_generic'_holds` HAS A MODEL AT A
     NON-CONSTANT TABLE** — every conjunct satisfied by a CONCRETE instance, with `T` provably not
     constant on the block's window, so the statement is not secretly the constant-table one.
     (`lkSeg_spec_side_generic_at_d2_via_generic` is the second witness, at the REAL corpus point.) -/
@@ -1014,7 +1014,7 @@ theorem lkSeg_spec_side_generic'_has_a_nonconstant_model :
 #print axioms cxFold_targets_differ
 #print axioms lkSeg_spec_side_generic'_has_a_nonconstant_model
 
-/-! ### §4c ⚠⚠ THE SINGLE `CNOT` CARRIES ONE TERM AND NOT THE OTHER — the spec-side twin of
+/-! ### §4c THE SINGLE `CNOT` CARRIES ONE TERM AND NOT THE OTHER — the spec-side twin of
 `SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table`, by `decide` on the REAL basis
 assignments the `ensures` and the `assumes` write.
 
@@ -1034,12 +1034,12 @@ theorem cnot_carries_term0_at_a_nonconstant_table :
       ∧ (segBasisAt 1 2 0 (xorLowN 2 0 (1 * 1)) 1 3 = cnotImage 1 2 0 0 1 3) := by
   constructor <;> decide
 
-/-- ⚠⚠⚠ …and term `k = 1` (table entry `2`) IS NOT — pos wire `3` disagrees. -/
+/-- …and term `k = 1` (table entry `2`) IS NOT — pos wire `3` disagrees. -/
 theorem cnot_misses_term1_at_a_nonconstant_table :
     segBasisAt 1 2 1 (xorLowN 2 0 (1 * 2)) 1 3 = true ∧ cnotImage 1 2 1 0 1 3 = false := by
   constructor <;> decide
 
-/-- ⚠⚠⚠ **SO NO SINGLE `CNOT (ctlW, posBase)` RELATES THE TWO SIDES TERM BY TERM AT A NON-CONSTANT
+/-- **SO NO SINGLE `CNOT (ctlW, posBase)` RELATES THE TWO SIDES TERM BY TERM AT A NON-CONSTANT
     TABLE** — which is what the shipped conjunct 2 asserts.  `outVec_is_dataFold_generic` is the
     statement that survives. -/
 theorem cnot_does_not_carry_term1_at_a_nonconstant_table :
@@ -1054,7 +1054,7 @@ theorem cnot_does_not_carry_term1_at_a_nonconstant_table :
 #print axioms cnot_misses_term1_at_a_nonconstant_table
 #print axioms cnot_does_not_carry_term1_at_a_nonconstant_table
 
-/-! ## §5 ⚠ EXACTLY WHAT IS GENERIC HERE, AND WHAT REMAINS PINNED
+/-! ## §5 EXACTLY WHAT IS GENERIC HERE, AND WHAT REMAINS PINNED
 
 **GENERIC** (no numeral appears in the statement):
   * the recursion depth `d` — `lkSeg_restWires_generic`, `outVec_is_dataFold_generic`,
@@ -1064,14 +1064,14 @@ theorem cnot_does_not_carry_term1_at_a_nonconstant_table :
   * the TABLE `T`, at any Nat-valued `tv : ℕ → ℕ` — including non-constant ones
     (`lkSeg_spec_side_generic'_has_a_nonconstant_model`);
   * the two layout slack parameters `segLen`, `segStride`, which no band reads;
-  * the block's binder instances `y`, `u` and the amplitude family `α`.  ⚠ the `u < 2` bound is
+  * the block's binder instances `y`, `u` and the amplitude family `α`.  the `u < 2` bound is
     KEPT — it is the block's own (`∀ u < 2`) and is load-bearing (`mul_testBit_of_lt_two`); the
     `y < 2^W` bound turns out NOT to be needed for either conjunct, which is why
     `outVec_is_cnot_via_generic` is strictly stronger than `SegCohD2Run.outVec_is_cnot`.
 
 **STILL PINNED**, deliberately and visibly:
   * `posStride = 1` and the PACKED layout `addr [0,d) · anc [d,2d) · pos [2d,2d+W) · ctlW = 2d+W ·
-    records [cb, cb+2^d-1)` with `cb = 2d+W+1`, `dim = 2d+W+2^d`.  ⚠ NOT cosmetic: at
+    records [cb, cb+2^d-1)` with `cb = 2d+W+1`, `dim = 2d+W+2^d`.  NOT cosmetic: at
     `posStride > 1` the `ensures` leaves unnamed GAPS between pos wires and conjunct 1 is FALSE.
     The layout is checked against the corpus by `segCtxG_is_ctx2` / `segCtxAtG_is_ctxAt` (`rfl`).
   * `tOff = base = 0`.  The `.prog` block reads `T[tOff + base + k]`; the generic ctx fixes the

@@ -3,7 +3,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 
 /-! The actual conditional-adder source row at an embedded call.
 
-★ 2026-09-16: the row `conditionalAddPNC` is coherent, spectator-scoped and stated AT ITS
+2026-09-16: the row `conditionalAddPNC` is coherent, spectator-scoped and stated AT ITS
 PLACEMENT (`∀ base < dim . ∀α .`, `HoareConstAddCoherent`).  Its placed pre/post contract at one
 basis label is read off the ROW (`cells_of_placed`: the row's `assumes`/`ensures` at the
 one-label amplitude of the basis input), no longer off the preparation/adder/unpreparation
@@ -100,7 +100,7 @@ theorem output_fit (dim off W cb flag s x : Nat) (h : Layout dim off W cb flag) 
   rcases hp with rfl | ⟨q, (⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩, rfl⟩ <;> dsimp only <;>
     omega
 
-/-- ★ A placed instance of the exact source row: its parsed fields, its `requires` at every
+/-- A placed instance of the exact source row: its parsed fields, its `requires` at every
 amplitude of the placed context, and its basis reading at one label — through the row alone. -/
 theorem source_contract (F dim off W cb d flag s x : Nat) (c : Ctx)
     (h : Layout dim off W cb flag) (hs : s < 2) (hx : x < 2 ^ W) :

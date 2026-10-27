@@ -47,7 +47,7 @@ namespace FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Arithmetic.MeasuredAdder
 

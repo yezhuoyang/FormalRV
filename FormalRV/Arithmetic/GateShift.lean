@@ -20,7 +20,7 @@ import FormalRV.Core.UnitaryOps
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 open FormalRV.Framework.BaseUCom (is_fresh)
 open Function (update)
 

@@ -38,7 +38,7 @@ theorem trace_mul_psd {n : Type*} [Fintype n] [DecidableEq n] {A B : Matrix n n 
 
 variable {dim : Nat}
 
-/-- ★ An observable sees at most the trace of a positive matrix. -/
+/-- An observable sees at most the trace of a positive matrix. -/
 theorem obs_trace_le {O σ : Square dim} (hO : Obs O) (hσ : σ.PosSemidef) :
     ‖(O * σ).trace‖ ≤ σ.trace.re := by
   have h1 := Complex.nonneg_iff.mp (trace_mul_psd hO.1 hσ)

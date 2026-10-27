@@ -39,7 +39,7 @@ spec_transport_def vaSpecs from "FormalRV/Audit/Textbook/Textbook.prog"
 #spec_text_transport "FormalRV/Audit/Textbook/Textbook.prog"
   to "FormalRV/Audit/Textbook/Textbook.qppm" logical bare []
 
-/-- ★★★ **The artifact's spec rows are the source's spec rows, transported by P8**: the artifact's
+/-- **The artifact's spec rows are the source's spec rows, transported by P8**: the artifact's
 blocks, in order, are exactly what `transportAll` makes of the source rows along `vaSpecs_plan`,
 every gadget row with its own logical-error term at the formals `vaSpecs_formals` reads from the
 artifact, and the program row with `programLterm`. -/
@@ -48,19 +48,19 @@ theorem specs_are_the_transport :
       = some vaSpecs_artifact := by
   qppm_kernel_rfl
 
-/-- ★★ **Every source spec row is the origin of exactly one artifact row**, and only the last
+/-- **Every source spec row is the origin of exactly one artifact row**, and only the last
 artifact row is the program's. -/
 theorem source_specs_used_once :
     usedOnce vaSpecs_plan vaSpecs_source.length = true ∧ programLast vaSpecs_plan = true := by
   decide
 
-/-- ★★ **The artifact specifies exactly its gadgets, in order, then its program** — the gadgets
+/-- **The artifact specifies exactly its gadgets, in order, then its program** — the gadgets
 `gadgets_are_the_compilation` pins to the control-eliminated unit's. -/
 theorem spec_units :
     vaSpecs_artifact.map (·.1) = vaArtifact.gadgets.map (·.name) ++ ["program"] := by
   qppm_kernel_rfl
 
-/-- ★★ **The units with no source spec are exactly the 21 controlled twins** (plan slot `.bare`):
+/-- **The units with no source spec are exactly the 21 controlled twins** (plan slot `.bare`):
 each of their artifact blocks is `ensures unspecified within E_u + 2 * (L_u)`
 (`#spec_text_transport` checks the text); and no artifact block is without a clause. -/
 theorem bare_units :

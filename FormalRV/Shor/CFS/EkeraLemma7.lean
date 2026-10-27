@@ -132,7 +132,7 @@ theorem sum_Te_sq_ge {ιe : Type*} (ℓ m : ℕ) (hℓ : 1 ≤ ℓ) (E : Finset 
 
 /-! ## §4. Lemma 7 assembled — the per-good-pair probability floor `≥ 2^{-(m+ℓ+2)}`. -/
 
-/-- **★ Ekerå–Håstad Lemma 7 (1702.00249 `lemma-probability-good-pair`), the faithful assembly. ★**
+/-- **Ekerå–Håstad Lemma 7 (1702.00249 `lemma-probability-good-pair`), the faithful assembly. **
     Let `E` index the third-register outcomes `e`, `Be e` the valid `b`-set for `e` (so `(Be e).card`
     is the paper's `T_e`), and `θ e b` the paper's exact centered phase
     `(2π/2^(ℓ+m))·(b − 2^{ℓ-1})·{dj+2^m k}`.  If — for a GOOD pair — every phase angle is `≤ π/4`
@@ -255,7 +255,7 @@ theorem ehTtot (ℓ m d : ℕ) (hdlt : d < 2 ^ m) :
     _ = ((2 ^ (2 * ℓ + m) : ℕ) : ℝ) := by rw [hNat]
     _ = (2 : ℝ) ^ (2 * ℓ + m) := by push_cast; ring
 
-/-- **★ Ekerå–Håstad Lemma 7, UNCONDITIONAL on the combinatorics. ★**  For distinct-prime / short-DLP
+/-- **Ekerå–Håstad Lemma 7, UNCONDITIONAL on the combinatorics. **  For distinct-prime / short-DLP
     parameters (`ℓ ≥ 1`, `m ≥ 2`, `0 < d < 2^m`) and a GOOD pair (balanced residue `c` with
     `|c| ≤ 2^{m-2}`), the Ekerå–Håstad measurement probability is `≥ 2^{-(m+ℓ+2)}` — with the two
     counting claims `claim-interval-e` and `claim-sum-Te` now DISCHARGED (`ehE_card_le`, `ehTtot`).

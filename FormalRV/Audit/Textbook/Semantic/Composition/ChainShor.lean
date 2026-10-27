@@ -1,6 +1,6 @@
 /-
 ================================================================================
-  ★★★★★★ THE SEVENTH LINK — `shor` FROM THE CHAINED `modMulMCP` ROW
+  THE SEVENTH LINK — `shor` FROM THE CHAINED `modMulMCP` ROW
 ================================================================================
   The legacy `shor` row (`RowClose.shor_correct`) never reads the `modMulMCP` ROW at all: its
   modexp induction (`ModexpInduction.trip_mcpState`) rewrites with the ARITHMETIC-LAYER equation
@@ -18,8 +18,8 @@
         `RowClose`, plus the ONE extra hypothesis `hnp : ∀ j, N ≠ 2^j` the chain needs
         (the callers' parsed `requires` admit `N = 2^j`; `modMulConst`'s does not).
 
-  ⚠ Every `_via_chain` twin has the SAME statement as its legacy original, plus `hnp`.
-  ⚠ `0 < ainv` is NOT threaded to the top: the per-trip inverse `ainv^(2^(m-1-k)) % N` is
+  Every `_via_chain` twin has the SAME statement as its legacy original, plus `hnp`.
+  `0 < ainv` is NOT threaded to the top: the per-trip inverse `ainv^(2^(m-1-k)) % N` is
      positive because it inverts something (`mcpCst_pos`).
 -/
 import FormalRV.Audit.Textbook.Semantic.Composition.ChainModMulMCP
@@ -37,7 +37,7 @@ open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.CorpusShorRow.SlEmbed (modmult_MCP_gate_wellTyped_at_corpus_width)
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1  THE BRIDGE — the chained row as the gate's basis action
 
@@ -56,9 +56,9 @@ theorem mcpCtx_bits (bits N a : Nat) : (mcpCtx bits N a).lookupVar "bits" = (bit
 theorem mcpCtx_N (bits N a : Nat) : (mcpCtx bits N a).lookupVar "N" = (N : ℂ) := rfl
 theorem mcpCtx_a (bits N a : Nat) : (mcpCtx bits N a).lookupVar "a" = (a : ℂ) := rfl
 
-/-- ★★★★★★ **THE BRIDGE.**  Same statement as `modmult_MCP_gate_apply_encode`
+/-- **THE BRIDGE.**  Same statement as `modmult_MCP_gate_apply_encode`
     (`CleanBundleAndAdapter.lean`), proved from the chained `modMulMCP` row instead of the
-    circuit.  ⚠ needs `hnp`; does not need `N ≤ 2^bits` separately (it follows from `h2N`). -/
+    circuit.  needs `hnp`; does not need `N ≤ 2^bits` separately (it follows from `h2N`). -/
 theorem mcpGateAction_from_chain (bits N a ainv u : Nat)
     (hb1 : 1 ≤ bits) (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits)
     (hinv0 : 0 < ainv) (hle : ainv ≤ N) (hinv : (a * ainv) % N = 1)
@@ -159,7 +159,7 @@ theorem mcpCst_pos (m N a ainv j : Nat) (hN : 1 < N) (hinv : (a * ainv) % N = 1)
     exact absurd h (by omega)
   · exact h0
 
-/-- ★★★★★ `trip_mcpState`, via the chain.  ⚠ `hN : N ≤ 2^bits` is gone (implied by `h2N`);
+/-- `trip_mcpState`, via the chain.  `hN : N ≤ 2^bits` is gone (implied by `h2N`);
     `hinv0`, `hnp` are new. -/
 theorem trip_mcpState_via_chain (m bits N cst cstinv x u : Nat)
     (hbits : 1 ≤ bits) (hN0 : 0 < N) (hN2 : 2 * N ≤ 2 ^ bits)
@@ -176,7 +176,7 @@ theorem trip_mcpState_via_chain (m bits N cst cstinv x u : Nat)
         mcpGateAction_from_chain bits N cst cstinv u hbits hN0 hN2 hinv0 hle hinv hnp hu,
         mcpState_above]
 
-/-- ★★★★★★ `modexpLoop_mcpState`, via the chain. -/
+/-- `modexpLoop_mcpState`, via the chain. -/
 theorem modexpLoop_mcpState_via_chain (m bits N a ainv x : Nat)
     (hbits : 1 ≤ bits) (hN : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits) (hinv : (a * ainv) % N = 1)
     (hnp : ∀ j, N ≠ 2 ^ j) :
@@ -208,7 +208,7 @@ theorem modexpLoop_mcpState_via_chain (m bits N a ainv x : Nat)
             = mcpState m bits x (if Nat.testBit x k then _ else _)
         rw [if_neg hb]
 
-/-- ★★★★★ `modexpLoop_clears_work_band`, via the chain. -/
+/-- `modexpLoop_clears_work_band`, via the chain. -/
 theorem modexpLoop_clears_work_band_via_chain (m bits N a ainv x q : Nat)
     (hbits : 1 ≤ bits) (hN : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits) (hinv : (a * ainv) % N = 1)
     (hnp : ∀ j, N ≠ 2 ^ j) (hq : m + bits ≤ q) :
@@ -216,7 +216,7 @@ theorem modexpLoop_clears_work_band_via_chain (m bits N a ainv x q : Nat)
   rw [modexpLoop_mcpState_via_chain m bits N a ainv x hbits hN hN2 hinv hnp m (le_refl m)]
   exact mcpState_work m bits x _ q hq
 
-/-- ★★★★★★ (R2), via the chain. -/
+/-- (R2), via the chain. -/
 theorem shor_hR2_via_chain (m bits N a ainv R q : Nat)
     (hbits : 1 ≤ bits) (hN : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits) (hinv : (a * ainv) % N = 1)
     (hnp : ∀ j, N ≠ 2 ^ j)
@@ -227,7 +227,7 @@ theorem shor_hR2_via_chain (m bits N a ainv R q : Nat)
   rw [bandOver_eq_mcpState m bits R 1 x hR]
   exact modexpLoop_clears_work_band_via_chain m bits N a ainv x q hbits hN hN2 hinv hnp hq
 
-/-- ★★★★★★ the band-2 goal at one work wire, via the chain. -/
+/-- the band-2 goal at one work wire, via the chain. -/
 theorem shorWorkClean_wire_of_modexp_via_chain (dim m bits N a ainv R q : Nat)
     (hfit : m ≤ dim) (hq : q < dim) (hqw : m + bits ≤ q)
     (hbits : 1 ≤ bits) (hN : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits) (hinv : (a * ainv) % N = 1)
@@ -257,7 +257,7 @@ open FormalRV.QParamSpec.CorpusShorRow (ShorWorkClean shor_row_one_goal)
 open FormalRV.QParamSpec.CorpusShorRow.WireA
   (shProgC_elab_split shModLoop_outerRelabel kz_tail)
 
-/-- ★★★★★★ `shorWorkClean_proved`, via the chain. -/
+/-- `shorWorkClean_proved`, via the chain. -/
 theorem shorWorkClean_proved_via_chain (dim m bits N aa ainv rec R F : Nat) (C : BaseCom dim)
     (hbits : 1 ≤ bits) (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim)
     (hN : 1 < N) (h2N : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
@@ -280,7 +280,7 @@ theorem shorWorkClean_proved_via_chain (dim m bits N aa ainv rec R F : Nat) (C :
     (shModLoop_outerRelabel dim m bits N aa ainv rec F _ hbits (by omega) C2 hC2)
     (kz_tail dim q m bits N aa ainv rec (F + 20) (by omega) (fun w hw => by omega) C3 hC3)
 
-/-- ★★★★★★ **`shor`, THE PROGRAM ROW — VIA THE CHAIN.**  Same statement as
+/-- **`shor`, THE PROGRAM ROW — VIA THE CHAIN.**  Same statement as
     `RowClose.shor_correct` plus `hnp : ∀ j, N ≠ 2^j`.  The arithmetic under this theorem is
     the parsed `modMulMCP` row, which is the parsed `modMulInPlace` row, … down to the parsed
     `majChain`/`umaChainRev` rows: change any of those spec texts and this theorem breaks. -/

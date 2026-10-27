@@ -78,7 +78,7 @@ noncomputable abbrev xW (w : Fin n) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
 noncomputable def winPhase (fneg : Bool) : ℂ :=
   qPhase ^ 4 * (if fneg then Complex.I else -Complex.I) * tPhase7 * Complex.I
 
-/-- ★ **The Toffoli window is `CCX`** on the wire operators, up to a phase. -/
+/-- **The Toffoli window is `CCX`** on the wire operators, up to a phase. -/
 theorem denote_ccxWindow {q r s : Fin n} (hqr : q ≠ r) (hqs : q ≠ s) (hrs : r ≠ s)
     (fneg : Bool) :
     RotN.denoteSeq n
@@ -140,7 +140,7 @@ noncomputable abbrev ccxPad {dim : Nat} (q r s : Fin dim) :
     Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
   ccz3 (pad_u dim q σz) (pad_u dim r σz) (pad_u dim s σx)
 
-/-- ★★ **The ideal semantics of the Toffoli window is `CCX`.** -/
+/-- **The ideal semantics of the Toffoli window is `CCX`.** -/
 theorem ccx_ideal {dim : Nat} (env : FormalRV.Shor.Program.GateLang.VarEnv)
     (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (off : Nat)
     (a b c : FormalRV.Shor.Program.GateLang.GExpr) (q r s : Fin dim)

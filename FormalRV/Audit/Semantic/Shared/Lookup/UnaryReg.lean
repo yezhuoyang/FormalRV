@@ -110,7 +110,7 @@ noncomputable def initCell (j p : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.CCX (aB + j) (uB + p) (uB + p + 2 ^ j)))
     (Com.embedU (BaseUCom.CNOT (uB + p + 2 ^ j) (uB + p)))
 
-/-- ★ the unary encoding of `[aB, aB + L)` into `[uB, uB + 2^L)` -/
+/-- the unary encoding of `[aB, aB + L)` into `[uB, uB + 2^L)` -/
 noncomputable def unaryInitCom : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.X uB))
     (comAsc (fun j ↦ comAsc (fun p ↦ initCell (dim := dim) aB uB j p) (2 ^ j)) L)
@@ -177,7 +177,7 @@ theorem uVal_cell (F : Nat → Bool) {j p : Nat} (hp : p < 2 ^ j) (q : Nat) :
 
 variable {aB uB L}
 
-/-- ★ one encoding cell on a label: the stage moves on by one -/
+/-- one encoding cell on a label: the stage moves on by one -/
 theorem initCell_lab (hsep : aB + L ≤ uB ∨ uB + 2 ^ L ≤ aB) {j p : Nat} (hj : j < L)
     (hp : p < 2 ^ j) (F : Nat → Bool) :
     cxA (uB + p + 2 ^ j) (uB + p) (ccxA (aB + j) (uB + p) (uB + p + 2 ^ j)
@@ -217,7 +217,7 @@ theorem initStage_pair (hsep : aB + L ≤ uB ∨ uB + 2 ^ L ≤ aB) (ha : aB + L
       exact congrArg₂ (outerOf dim) (initCell_lab hsep hj (by omega) F)
         (initCell_lab hsep hj (by omega) G)
 
-/-- ★★ **the unary encoding on a pair of labels** with clear registers: each register is one-hot
+/-- **the unary encoding on a pair of labels** with clear registers: each register is one-hot
 at its label's address -/
 theorem unaryInit_pair (hsep : aB + L ≤ uB ∨ uB + 2 ^ L ≤ aB) (ha : aB + L ≤ dim)
     (hu : uB + 2 ^ L ≤ dim) (F G : Nat → Bool) (hF : ∀ q, q < 2 ^ L → F (uB + q) = false)
@@ -276,7 +276,7 @@ noncomputable def deinitCell (jj p : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.CNOT (uB + p + 2 ^ (L - 1 - jj)) (uB + p)))
     (relCell (czCom dim (aB + (L - 1 - jj)) (uB + p)) (uB + p + 2 ^ (L - 1 - jj)) (dRec L cb jj p))
 
-/-- ★ the measured release of the unary register -/
+/-- the measured release of the unary register -/
 noncomputable def unaryDeinitCom : BaseCom dim :=
   Com.useq (comAsc (fun jj ↦ comAsc (fun p ↦ deinitCell (dim := dim) aB uB L cb jj p)
     (2 ^ (L - 1 - jj))) L) (Com.embedU (BaseUCom.X uB))
@@ -463,7 +463,7 @@ theorem mem_deinitRecs {k w : Nat} (h : w ∈ deinitRecs L cb k) :
   obtain ⟨jj, hjj, p, hp, rfl⟩ := h
   exact ⟨jj, p, hjj, hp, rfl⟩
 
-/-- ★ the release's `2^L - 1` records lie in `[cb, cb + 2^L - 1)` -/
+/-- the release's `2^L - 1` records lie in `[cb, cb + 2^L - 1)` -/
 theorem mem_deinitRecs_band {w : Nat} (h : w ∈ deinitRecs L cb L) : cb ≤ w ∧ w + 1 < cb + 2 ^ L := by
   obtain ⟨jj, p, hjj, hp, rfl⟩ := mem_deinitRecs h
   rw [dRec_eq L cb (by omega)]
@@ -472,7 +472,7 @@ theorem mem_deinitRecs_band {w : Nat} (h : w ∈ deinitRecs L cb L) : cb ≤ w �
   have h3 : 1 ≤ 2 ^ (L - 1 - jj) := Nat.one_le_two_pow
   constructor <;> omega
 
-/-- ★★ **the measured release of the unary register, on a pair of labels**: each register,
+/-- **the measured release of the unary register, on a pair of labels**: each register,
 one-hot at its label's address, is cleared, and the `2^L - 1` records are a uniform mixture -/
 theorem unaryDeinit_pair (Ug : UGeom dim aB uB L cb) (F G : Nat → Bool)
     (hFu : ∀ q, q < 2 ^ L → F (uB + q) = false) (hGu : ∀ q, q < 2 ^ L → G (uB + q) = false)

@@ -1,7 +1,7 @@
 /- PowerOfTwoCase — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase.WidenedModAddPipeline
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -133,4 +133,4 @@ theorem gidney_adder_forward_with_propagation_reverse_patched_preserves_above
                   (k+1) f p (by omega)
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

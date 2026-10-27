@@ -1,7 +1,7 @@
 /-
   **THE `.embed` / STRAIGHT-LINE TRANSPORT, UPGRADED FROM `pureOf` TO `OuterRelabel`.**
 
-  ⚠⚠⚠ **THIS DOES NOT CLOSE (G2-2), AND §Z BELOW PROVES IT DOES NOT REACH `modMulMCP`.**
+  **THIS DOES NOT CLOSE (G2-2), AND §Z BELOW PROVES IT DOES NOT REACH `modMulMCP`.**
   `ProgramRow.lean:1223` names (G2-2) as "generalise to a fragment CLOSED UNDER `.embed`".  Every
   theorem here still carries `hfrag : straightLine b = true`, and `straightLine` REJECTS `.embed`.
   `modMulMCP`'s elaboration is `Circ.seq _ (Circ.seq (Circ.embed _ _) _)` (`Proof.lean:7733`), so
@@ -14,7 +14,7 @@
   speak only about `pureOf dim f`. The Σ lift in `WorkBandLinearity` needs the off-diagonal PAIRS.
   These are their pair-level twins, ∀-offset.
 
-  ★ **IT IS NOT NEW MATHEMATICS, AND THE REASON IS STRUCTURAL.** `straightLine_collapses`
+  **IT IS NOT NEW MATHEMATICS, AND THE REASON IS STRUCTURAL.** `straightLine_collapses`
   (`CircBaseComGateFragment.lean:705`) concludes `BaseCom.c_equiv`, and `c_equiv` is
   `c_eval c₁ = c_eval c₂` — FUNCTION equality. So `congrFun` fires at ANY density matrix, not only
   at a `pureOf`. **The `pureOf` restriction was never in the transport; it was only in the leaf
@@ -24,10 +24,10 @@
   `outerRelabel_embedU_gate`'s leaf, so the pair rail and the two-rail bridge were one identifier
   apart.
 
-  ★ NOTHING WAS TRADED AWAY: `straightLine_c_eval_pureOf_recovered` and
+  NOTHING WAS TRADED AWAY: `straightLine_c_eval_pureOf_recovered` and
   `embed_c_eval_pureOf_recovered` re-derive the EXACT shipped statements as one-line corollaries.
 
-  ⚠ **AND THE UPGRADE IS STRICT, NOT cosmetic** — `outerRelabel_strictly_stronger_than_pureOf`
+  **AND THE UPGRADE IS STRICT, NOT cosmetic** — `outerRelabel_strictly_stronger_than_pureOf`
   exhibits the full-dephasing channel `Com.meas q cskip cskip`, which satisfies the `pureOf`
   conclusion with relabel `id` and REFUTES `OuterRelabel _ _ id`. So `OuterRelabel` does NOT follow
   from the diagonal form, and this file is doing real work.
@@ -50,7 +50,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
 open FormalRV.QParamSpec.CorpusShorRow.WorkBand
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open Matrix
 
 set_option autoImplicit false
@@ -120,7 +120,7 @@ theorem embed_channel_outerRelabel (dim : Nat) (hd : 0 < dim) (o : GExpr) (b : C
   rw [Nat.zero_add] at h
   exact h
 
-/-- ★ A `.embed` NESTED INSIDE A `.embed` — `straightLine` rejects `.embed`, so §2 could not be
+/-- A `.embed` NESTED INSIDE A `.embed` — `straightLine` rejects `.embed`, so §2 could not be
 applied to its own conclusion; but the lowering's embed arm is an offset shift, so the two offsets
 just add.  (This is the shape `modMulMCP` has: an outer `@ shift(m)` around a block that contains
 its own `@ shift(bits)`.) -/
@@ -244,14 +244,14 @@ theorem outerRelabel_is_genuinely_off_diagonal :
     have h7 : (false : Bool) = true := congrFun h 7
     exact absurd h7 (by simp)
 
-/-- ⚠ NEGATIVE CONTROL — the fragment hypothesis is load-bearing here exactly as in the `pureOf`
+/-- NEGATIVE CONTROL — the fragment hypothesis is load-bearing here exactly as in the `pureOf`
 version: `straightLine` refuses the inner block if it contains an `H`, so §2 cannot be quietly
 applied to a non-permutation. -/
 theorem embed_still_refuses_H :
     straightLine (Circ.H (GExpr.lit 0)) = false
     ∧ straightLine (Circ.embed (GExpr.lit 4) (Circ.X (GExpr.lit 0))) = false := ⟨rfl, rfl⟩
 
-/-! ## §6  ⚠ THE UPGRADE IS NOT FREE — `OuterRelabel` IS STRICTLY STRONGER THAN THE `pureOf` FORM
+/-! ## §6  THE UPGRADE IS NOT FREE — `OuterRelabel` IS STRICTLY STRONGER THAN THE `pureOf` FORM
 
 A control for the standing rule.  Had `OuterRelabel dim C g` followed from
 `∀ f, c_eval C (pureOf dim f) = pureOf dim (g f)`, §1–§2 would be restating what they replace.
@@ -328,7 +328,7 @@ theorem outerRelabel_strictly_stronger_than_pureOf :
       (∀ f, c_eval C (pureOf dim f) = pureOf dim (id f)) ∧ ¬ OuterRelabel dim C id :=
   ⟨4, dephase 4 0, dephase_pureOf 4 0 (by omega), dephase_not_outerRelabel 4 0 (by omega)⟩
 
-/-! # §Z ⚠⚠⚠ **REACH — WHAT THIS FILE DOES *NOT* COVER, PROVED**
+/-! # §Z **REACH — WHAT THIS FILE DOES *NOT* COVER, PROVED**
 
 An adversarial re-check produced these.  They are kept because a transport lemma whose hypothesis
 cannot be discharged at the circuit it exists for is the vacuity class this tree keeps paying for,
@@ -336,7 +336,7 @@ and the only defence is to state the reach in terms.  `modMulMCP`'s elaboration 
 `Audit/Textbook/Proof.lean:7733` as
 `Circ.seq encodeAdapter (Circ.seq (Circ.embed (lit bits) modMulInPlace) encodeAdapter)`. -/
 
-/-- ⚠ `straightLine` rejects `.embed` through its catch-all, so a `seq` CONTAINING an `embed` is
+/-- `straightLine` rejects `.embed` through its catch-all, so a `seq` CONTAINING an `embed` is
     never straight-line — at ANY `A B C o`. -/
 theorem modMulMCP_shape_is_never_straightLine (A B C : Circ) (o : GExpr) :
     straightLine (Circ.seq A (Circ.seq (Circ.embed o B) C)) = false := by
@@ -344,20 +344,20 @@ theorem modMulMCP_shape_is_never_straightLine (A B C : Circ) (o : GExpr) :
   show (straightLine A && (false && straightLine C)) = false
   simp
 
-/-- ⚠⚠ ⇒ `embed_c_eval_outerRelabel`'s `hfrag` slot at `modMulMCP`'s body is a proof of
+/-- ⇒ `embed_c_eval_outerRelabel`'s `hfrag` slot at `modMulMCP`'s body is a proof of
     `false = true`.  The lemma is TRUE and UNUSABLE THERE. -/
 theorem hfrag_is_false_at_the_modMulMCP_body (A B C : Circ) (o : GExpr) :
     ¬ (straightLine (Circ.seq A (Circ.seq (Circ.embed o B) C)) = true) := by
   rw [modMulMCP_shape_is_never_straightLine A B C o]
   exact Bool.false_ne_true
 
-/-- ⚠ and the NESTED lemma does not match it either — distinct constructors. -/
+/-- and the NESTED lemma does not match it either — distinct constructors. -/
 theorem body_is_a_seq_not_an_embed (A B C : Circ) (o o2 : GExpr) (b : Circ) :
     Circ.seq A (Circ.seq (Circ.embed o B) C) ≠ Circ.embed o2 b := by
   intro h
   exact Circ.noConfusion h
 
-/-- ★ CONTRAST, so the reach limit is attributed to `.embed` and not to a generally narrow
+/-- CONTRAST, so the reach limit is attributed to `.embed` and not to a generally narrow
     fragment: `straightLine` DOES accept `seq` and `forRange`. -/
 theorem fragment_is_broad_except_for_embed :
     straightLine (Circ.seq (Circ.X (GExpr.lit 0)) (Circ.CX (GExpr.lit 0) (GExpr.lit 1))) = true

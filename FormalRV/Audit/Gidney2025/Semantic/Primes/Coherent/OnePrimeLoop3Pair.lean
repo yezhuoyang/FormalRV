@@ -82,7 +82,7 @@ theorem enc3_inj (dim : Nat) (v : String → Nat) (hd : v "dim" = dim) :
   exact enc2_inj (v "dim") p q (Finset.mem_range.mp (Finset.mem_product.mp hp).1)
     (Finset.mem_range.mp (Finset.mem_product.mp hq).1) e
 
-/-- ★ the row at one amplitude table, read as a column pair -/
+/-- the row at one amplitude table, read as a column pair -/
 theorem l3_post (α : ℕ → ℂ) :
     ClassicalOnWires (w "dim") (givenW w)
         (c_eval (HoareLoop3A2ParentContract.command w aenv)
@@ -165,7 +165,7 @@ theorem l3_post (α : ℕ → ℂ) :
       HoareLoop3Coherent.named_iff G cc w hw hpg ha T hT hp1 hcap hGb]
   rw [hrs, hsr, hout] at hsel
   exact hsel
-/-- ★ the third loop's given row on a pair of its members at the bound reading -/
+/-- the third loop's given row on a pair of its members at the bound reading -/
 theorem l3_branch (p q : Idx) (hp : p ∈ S0 w) (hq : q ∈ S0 w) :
     ClassicalOnWires (w "dim") (givenW w) (c_eval (HoareLoop3A2ParentContract.command w aenv)
         (outerOf (w "dim") (lab0 w p.1 p.2) (lab0 w q.1 q.2))) ∧

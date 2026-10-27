@@ -32,7 +32,7 @@ open FormalRV.QParamSpecPPM.AllocatedAssociation (Shape)
 
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
-/-- ★ **A ground packet** at one parameter point.  The source executes at the parameter point
+/-- **A ground packet** at one parameter point.  The source executes at the parameter point
 `env`; the scoped ground target is literal, so its allocation is read at the empty environment. -/
 structure GP (gs : GadgetEnv) (cfg : Placement) (before after : ACursor) (ae : ArrEnv)
     (dim : Nat) (env : VarEnv) (off D M lo hi : Nat) (src : Circ) (T : List QParamPPMAST)
@@ -123,7 +123,7 @@ theorem allocated_cond {s0 s1 : ACursor} {r : Nat} {b : QParamPPMAST} {C : BaseC
   · show c_eval actual _ + _ = c_eval C _ + _
     rw [heq]
 
-/-- ★ **A retained-record branch**: the ground target conditions on the record wire; the region
+/-- **A retained-record branch**: the ground target conditions on the record wire; the region
 is the body's, restricted to the branch the record selects. -/
 theorem GP.cond {s0 s1 : ACursor} {lo hi : Nat} {k : GExpr} {b : Circ} {T : List QParamPPMAST}
     {Cp Cs : BaseCom dim} {ε : ℝ} (hk : k.eval env ae < D)
@@ -182,7 +182,7 @@ variable {v : String} {body : Circ} {s0 s1 : ACursor} {r0 r1 : Nat}
 variable {T : Nat → List QParamPPMAST} {P S : Nat → BaseCom dim}
 variable {ε : Nat → ℝ}
 
-/-- ★ **An ascending loop, unrolled**: the trips' ground targets in order, each trip's source at
+/-- **An ascending loop, unrolled**: the trips' ground targets in order, each trip's source at
 its own binder value, regions chained; the loop's error is the sum of its trips'. -/
 theorem GP.forRange {lo hi : GExpr} (hD : D ≤ r0) (hr : r0 ≤ M) (hM : M < dim)
     (chain : TChain cfg ae dim D M T P S ε s0 r0 s1 r1

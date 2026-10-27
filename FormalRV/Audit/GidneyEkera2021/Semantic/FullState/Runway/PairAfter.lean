@@ -43,7 +43,7 @@ theorem PairAction.inj {dim : Nat} {C : BaseCom dim} {f g : Nat → Nat}
   exact word_eq_of_outer (hg y hy) (hg y' hy') (h1.symm.trans h2)
 
 open Classical in
-/-- ★ the sequencing step for a pair action on the images `f y`, neither `f` nor `g` touching
+/-- the sequencing step for a pair action on the images `f y`, neither `f` nor `g` touching
 the forgotten band -/
 theorem PairAction.afterImg {dim : Nat} {C : BaseCom dim} {f g : Nat → Nat} {B : List Nat}
     {lo hi : Nat} (h : PairAction C f (fun y ↦ word dim (g y)))

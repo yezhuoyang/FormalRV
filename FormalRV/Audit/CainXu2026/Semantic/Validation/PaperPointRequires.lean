@@ -180,16 +180,16 @@ theorem success_bound_at_point :
   simp only [ehM, ehL, FormalRV.Shor.EkeraHastad.Recover.ehTail]
   norm_num
 
-/-- ★ the parsed top `requires` of `cainxu2026` holds at the RSA-2048 paper point -/
+/-- the parsed top `requires` of `cainxu2026` holds at the RSA-2048 paper point -/
 theorem requires_holds (F : Nat) : SProp'.holds cxDefs (F + 6) context cxTopReq.requires :=
   cx_requires_of_req F context v T tb context_var context_T context_Tbar req
 
 /-- the same, in the form `CxTop.cx_top_semantic` takes it -/
 theorem top_requires_holds (F : Nat) :
-    SProp'.holds CxFullLeaves.cxNewDefs (F + 6) context CxTop.sTop.requires :=
-  (CxTop.top_req_iff (F + 6) context).mpr (requires_holds F)
+    SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) context FormalRV.Audit.CainXu2026.CxTop.sTop.requires :=
+  (FormalRV.Audit.CainXu2026.CxTop.top_req_iff (F + 6) context).mpr (requires_holds F)
 
-/-- ★ The machine-layout premises of `Compilation.artifact_meets_spec_e2e` and
+/-- The machine-layout premises of `Compilation.artifact_meets_spec_e2e` and
 `Compilation.artifact_meets_printed_spec` are jointly satisfiable at this point: the data region
 ends at `ctrlWire + 1 + recSlots`, then a pool of `2^64` sites and `2^64` record slots fit below `dim`.
 Not shown here: that the artifact's computed footprint fits that pool (it is not evaluated at the

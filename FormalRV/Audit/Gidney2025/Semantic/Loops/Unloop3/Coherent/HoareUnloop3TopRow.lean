@@ -51,7 +51,7 @@ variable (F : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → 
   (N : TopNum T w (arrAt aenv "Tanf") tb)
 include F hv ht hb hTa hS N
 
-/-- ★ Stage 1: the rounds' row on the top's family, its record region forgotten. -/
+/-- Stage 1: the rounds' row on the top's family, its record region forgotten. -/
 theorem tp_stage1 (a : Nat × Nat → ℂ) :
     forgetRest (w "dim") (recs (w "cb") (allW w))
       (c_eval (HoareUnloop3RoundsLowering.command w aenv tb)
@@ -94,7 +94,7 @@ theorem tp_stage1 (a : Nat × Nat → ℂ) :
   rw [c_eval_finset_sum, c_eval_finset_sum, c_eval_finset_sum]
   exact Finset.sum_congr rfl key
 
-/-- ★ The whole top on its family: the rounds' stage, then the tail as one stage whose admission
+/-- The whole top on its family: the rounds' stage, then the tail as one stage whose admission
 is blind to the rounds' record region. -/
 theorem tp_family (a : Nat × Nat → ℂ) :
     forgetRest (w "dim") (tailRecs w ++ recs (w "cb") (allW w))
@@ -197,7 +197,7 @@ end fam
 #verify_clean tp_stage1
 #verify_clean tp_family
 
-/-- ★ The coherent `gUnloop3` row at one binder context. -/
+/-- The coherent `gUnloop3` row at one binder context. -/
 theorem tp_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, cc.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -265,7 +265,7 @@ theorem tp_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
   exact tp_blockAt F _ (bindValues (bindValues v "i" i) "rec" rec) aenv tb
     (fun s ↦ bind_values _ _ (bind_values c v hv "i" i) "rec" rec s) ht hb T (by exact hTa) hS hr
 
-/-- ★★ The coherent `gUnloop3` source row at the lowered unit, from its callees' parsed
+/-- The coherent `gUnloop3` source row at the lowered unit, from its callees' parsed
 rows (the swap's through `hS`). -/
 theorem tp_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -276,7 +276,7 @@ theorem tp_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (
       (HoareUnloop3TopLowering.command v aenv tb) :=
   (sourceRow_none _ _ _ _ _ _ tp_given).mpr (tp_block F c v aenv tb hv ht hb T hTa hS)
 
-/-- ★★ The coherent `gUnloop3` source row from its callees' parsed rows alone. -/
+/-- The coherent `gUnloop3` source row from its callees' parsed rows alone. -/
 theorem tp_source_row_closed (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

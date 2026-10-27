@@ -1,7 +1,7 @@
 import FormalRV.Shor.ProgramAdapters.SignedRelease
 
 /-!
-# ★★★★★★ THE MASKED PRE-MEASUREMENT STATE — the M6 interface, PROVED as a composition
+# THE MASKED PRE-MEASUREMENT STATE — the M6 interface, PROVED as a composition
 
 This is the end of the circuit half of the Gidney-2025 chain.  It says: a phase-clean signed action
 that adds `V e` into a masked output register produces EXACTLY the paper's `|ψ̃₁⟩`
@@ -49,7 +49,7 @@ set_option autoImplicit false
 This is the anti-interference fact.  If two distinct mask values `s ≠ s'` produced the same output
 `(s + V e) mod M`, their amplitudes would add and the state would not be uniform. -/
 
-/-- **★★★★★ NO INTERFERENCE.**  On `[0, W)` with `W ≤ M`, offsetting by `a` and reducing mod `M` is
+/-- **NO INTERFERENCE.**  On `[0, W)` with `W ≤ M`, offsetting by `a` and reducing mod `M` is
 injective.  This is what makes the masked output register carry each branch exactly once. -/
 theorem output_fibre_inj (W M a : Nat) (hWM : W ≤ M) {s s' : Nat}
     (hs : s < W) (hs' : s' < W) (h : (s + a) % M = (s' + a) % M) : s = s' := by
@@ -83,13 +83,13 @@ noncomputable def maskedFinal (dim : Nat) (enc : Nat → Nat → (Nat → Bool))
     (E W M : Nat) (V : Nat → Nat) (c : ℂ) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   ∑ p ∈ Finset.range E ×ˢ Finset.range W, c • f_to_vec dim (enc p.1 ((p.2 + V p.1) % M))
 
-/-- **★★★★★★ THE INTERFACE.**  `u` prepares the masked state: it carries `maskedInit` to
+/-- **THE INTERFACE.**  `u` prepares the masked state: it carries `maskedInit` to
 `maskedFinal`, with every amplitude preserved — no relative phase anywhere. -/
 def PreparesMaskedState {dim : Nat} (u : BaseUCom dim) (enc : Nat → Nat → (Nat → Bool))
     (E W M : Nat) (V : Nat → Nat) (c : ℂ) : Prop :=
   uc_eval u * maskedInit dim enc E W c = maskedFinal dim enc E W M V c
 
-/-- **★★★★★★ M6, PROVED.**  A signed action that (i) computes the masked sum on the support and
+/-- **M6, PROVED.**  A signed action that (i) computes the masked sum on the support and
 (ii) is phase-clean there, prepares the masked state.
 
 The two hypotheses are exactly the two proof obligations, and neither is assumed:
@@ -108,7 +108,7 @@ theorem preparesMaskedState_of_phaseClean {dim : Nat} {u : BaseUCom dim} {σ π}
   rw [signed_superposition_of_phaseClean h _ _ _ hclean]
   exact Finset.sum_congr rfl (fun p hp => by rw [hval p hp])
 
-/-! ## §3. ★★★★★★ THE POST-MEASUREMENT STATE — `|ψ₂⟩`
+/-! ## §3. THE POST-MEASUREMENT STATE — `|ψ₂⟩`
 
 Grouping `maskedFinal` by the measured output value.  This is the statement the whole circuit exists
 to produce, and the one `main.tex:1295` says the paper's simulator cannot check. -/
@@ -129,7 +129,7 @@ theorem windowPre_spec {W M a v : Nat} (h : InWindow W M a v) :
     (windowPre W M a v + a) % M = v := by
   rw [windowPre, dif_pos h]; exact h.choose_spec.2
 
-/-- **★★★★★★ `|ψ̃₁⟩` REGROUPED BY OUTPUT VALUE — the paper's `|ψ₂⟩` fibres.**
+/-- **`|ψ̃₁⟩` REGROUPED BY OUTPUT VALUE — the paper's `|ψ₂⟩` fibres.**
 
     maskedFinal = ∑_{(v,e) : e ∈ R(v)} c • |enc e v⟩
 
@@ -185,7 +185,7 @@ theorem consistentSet_nonvacuous (E W M : Nat) (V : Nat → Nat) (e : Nat)
   simp only [consistentSet, Finset.mem_filter, Finset.mem_range]
   exact ⟨hE, ⟨0, hW, by simp [Nat.mod_eq_of_lt hV]⟩⟩
 
-/-- **★ ATTRIBUTABLE NEGATIVE CONTROL — `W ≤ M` is load-bearing.**
+/-- **ATTRIBUTABLE NEGATIVE CONTROL — `W ≤ M` is load-bearing.**
 
 Drop it and the fibre stops being a singleton: at `M = 2, W = 3` the mask values `0` and `2` land on
 the SAME output, so their amplitudes would add and the state would not be uniform.  This is the

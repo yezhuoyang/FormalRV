@@ -95,7 +95,7 @@ theorem slice_eq_window (v : String → Nat) (G : Geo v) (j y : Nat) (hj : j < v
 /-- the record-stride fuel of the row (the lookup agreement's, at the loop's own offset) -/
 def fuel (F : Nat) (v : String → Nat) := HoareLoop1LookupAgreement.fuel (F + v "W1" + 2) v
 
-/-- ★ the window word the table writes IS the source's lookup (mod `2^D`), by the parsed law -/
+/-- the window word the table writes IS the source's lookup (mod `2^D`), by the parsed law -/
 theorem tv_eq_increment (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (hr : SProp'.holds gDefs (fuel F v) c gL1Req.requires) (aenv : ArrEnv)
@@ -109,7 +109,7 @@ theorem tv_eq_increment (F : Nat) (c : Ctx) (v : String → Nat)
   exact HoareLoop1LookupAgreement.table_agreement (F + v "W1" + 2) c v hv hr _ ht T hT j
     (window v j y) hj (Nat.mod_lt _ (Nat.two_pow_pos _))
 
-/-- ★ the dlog rail after `n` windows is the source's accumulator -/
+/-- the dlog rail after `n` windows is the source's accumulator -/
 theorem dl_eq_accumulator (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (hr : SProp'.holds gDefs (fuel F v) c gL1Req.requires) (aenv : ArrEnv)
@@ -819,7 +819,7 @@ theorem command_avoids_outside (v : String → Nat) (G : Geo v) (aenv : ArrEnv) 
   · exact release_avoids v j q (fun i hi ↦ by omega) (fun s hs ↦ by omega)
       (fun i hi ↦ by rw [relBase_eq]; omega)
 
-/-- ★ every wire at or above the whole record band is avoided by the whole body (the tail's
+/-- every wire at or above the whole record band is avoided by the whole body (the tail's
 own record bands ride along) -/
 theorem command_avoids_above (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -1067,7 +1067,7 @@ theorem outCells_named (F : Nat) (c : Ctx) (v : String → Nat)
   rcases hp with ((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) <;> dsimp only <;> omega
 
-/-- ★ THE CELLS TRIPLE FROM THE PARSED ROW ALONE: the `Block` (proved here or hypothesised),
+/-- THE CELLS TRIPLE FROM THE PARSED ROW ALONE: the `Block` (proved here or hypothesised),
 at the caller's prime index and the one-label amplitude, gives the basis reading the tail row
 consumes — through the row's own `assumes` and `ensures`, never through the channel -/
 theorem cells_of_block (F : Nat) (c : Ctx) (v : String → Nat)

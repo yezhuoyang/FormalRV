@@ -8,12 +8,12 @@
 
   Split out of `Gidney2025/ResourceProof.lean` on 2026-08-26; content byte-identical.
 
-  ⚠ §31's numeric ANTI-VACUITY CONTROLS ARE NOT HERE.  They are in
+  §31's numeric ANTI-VACUITY CONTROLS ARE NOT HERE.  They are in
   `FormalRV/Audit/Gidney2025/ResourceWitness.lean`, in a separate module BECAUSE THE ELABORATOR
   RAN OUT OF MEMORY — that split was measured twice (kernel, then interpreter) and is recorded in
   that file's own header.
 
-  ⚠ THE `private` KEYWORD WAS DROPPED FROM 36 HELPER LEMMAS ACROSS THE LANE, AND FROM NOTHING
+  THE `private` KEYWORD WAS DROPPED FROM 36 HELPER LEMMAS ACROSS THE LANE, AND FROM NOTHING
   ELSE.  Seventeen of them are spent across what are now module boundaries (`qft_*` by §33,
   `l2_*`/`u2_*`/`l3Total_*` by §31, `evalF_sum_fin` by §30/§31/§32/§33), and a `private` cannot
   cross one.  THE SPLIT IS WHAT MADE THOSE CROSSINGS VISIBLE — inside one 17,101-line file they
@@ -1021,7 +1021,7 @@ theorem measU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE : SExpr)
   rw [toffVentN_two_mul, u3Total_meas_eq]
 
 set_option maxHeartbeats 2000000 in
-/-- ★ ONE WORKER FOR BOTH DOUBLE Σs, fuel-general.  §30h's `u3_double_sum_evalF` is the same
+/-- ONE WORKER FOR BOTH DOUBLE Σs, fuel-general.  §30h's `u3_double_sum_evalF` is the same
     argument pinned to fuel `63`. -/
 theorem u3_double_sum_app (F : Nat) (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat)
     (c1 : Ctx) (midE : SExpr) (xtra : Nat)
@@ -1203,7 +1203,7 @@ theorem cliffU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE vAE vCE : 
 
 /-! ### §31c THE LEDGER, THE TWO `.lit`-PINNED COLUMNS RE-OPENED, AND THE CIRCUIT HALF -/
 
-/-- ★ `gOnePrime` IS SIX CALLS AND NOTHING ELSE.  The ledger is the six welded columns added in
+/-- `gOnePrime` IS SIX CALLS AND NOTHING ELSE.  The ledger is the six welded columns added in
     the order the `⨾` spine runs them, in exactly the nesting `Grover.cost_seq` produces, so the
     last step of the circuit half is `rfl` and not an associativity rewrite. -/
 def onePrimeCost (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -1215,7 +1215,7 @@ def onePrimeCost (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
           + (u3Total w3v W3av W3bv eLv pmodv t3bv t3cv tanf tbar
             + u2Total Dv clv pm1v))))
 
-/-- ★ §23d's DELIBERATE NARROWING, RE-OPENED.  `gLoop3_elab_cost` is stated at `.lit` arguments;
+/-- §23d's DELIBERATE NARROWING, RE-OPENED.  `gLoop3_elab_cost` is stated at `.lit` arguments;
     `gOnePrime` calls it at `.var`s and at an array read.  `elab_call_lit_args` is exactly the
     bridge, and only the SIX arguments that move a key carry a value hypothesis. -/
 theorem gLoop3_elab_cost_gen {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -1234,7 +1234,7 @@ theorem gLoop3_elab_cost_gen {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [List.map_cons, List.map_nil, h0, h1, h2, h3, h4, h10]
   exact gLoop3_elab_cost eenv lenv f mm hm w3v W3av W3bv e mdv _ _ _ _ _ tv _ _ tb haenv hw
 
-/-- ★ §30d's DELIBERATE NARROWING, RE-OPENED — same bridge, fifteen arguments, six of them
+/-- §30d's DELIBERATE NARROWING, RE-OPENED — same bridge, fifteen arguments, six of them
     load-bearing (`w3`, `W3a`, `W3b`, `ell`, `Pmod[i]`, and the `offL3b` and `offL3c` offsets). -/
 theorem gUnloop3_elab_cost_gen {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 : GExpr)
@@ -1258,10 +1258,10 @@ theorem gUnloop3_elab_cost_gen {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     tanf tbar hanf hbar hw (by omega)
 
 set_option maxHeartbeats 2000000 in
-/-- ★★★★★★ **`gOnePrime`'s CIRCUIT HALF** — six calls, six welded columns, at ABSTRACT widths and
+/-- **`gOnePrime`'s CIRCUIT HALF** — six calls, six welded columns, at ABSTRACT widths and
     two real tables.
 
-⚠ THE FUEL FLOOR IS COMPUTED FROM THE PARSE.  Writing `F₀` for the fuel at the call, the call peel
+THE FUEL FLOOR IS COMPUTED FROM THE PARSE.  Writing `F₀` for the fuel at the call, the call peel
 puts the body at `F₀−1`; the body is a right-nested six-statement `⨾` spine, so `Circ.instantiate`'s
 `.seq` arm puts `gLoop1` at `F₀−2`, `gLoop2` at `F₀−3`, `gLoop3` at `F₀−4`, `gLoop4` at `F₀−5`, and
 the LAST TWO — `gUnloop3` and `gUnloop2` — BOTH at `F₀−6` (they are the two children of the same
@@ -1370,7 +1370,7 @@ theorem gMeasOnePrime_lookup :
             (SExpr.app "toffU2" [.var "D", .var "cl"]) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ⚠ **THE SPEC READS `pAt(i)`; THE CIRCUIT READS `Pmod[i]` AND `Pm1[i]`.**  The `define` below
+/-- **THE SPEC READS `pAt(i)`; THE CIRCUIT READS `Pmod[i]` AND `Pm1[i]`.**  The `define` below
     names `pAt(i)` in FOUR places and never touches either array.  What ties the two together is
     `gOnePrime`'s own `requires`, conjuncts 4 and 5 (`Pmod[i] = pAt(i)`, `Pm1[i] = pAt(i) - 1`) —
     which is why those two arrive as hypotheses of the weld and not as a definition of ours. -/
@@ -1407,7 +1407,7 @@ theorem gCliffOnePrime_lookup :
   ⟨_, rfl, rfl, rfl⟩
 
 set_option maxHeartbeats 1000000 in
-/-- ★ `toffOnePrime(i)` DOES NOT READ `i`.  Six `define` calls, all of them at PROGRAM `param`s,
+/-- `toffOnePrime(i)` DOES NOT READ `i`.  Six `define` calls, all of them at PROGRAM `param`s,
     so this line is the same number for every prime — which is exactly what makes `toffApprox`'s
     `Σ i < nP` collapse to a product later. -/
 theorem toffOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
@@ -1489,7 +1489,7 @@ theorem toffOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
   omega
 
 set_option maxHeartbeats 1000000 in
-/-- ★ `measOnePrime(i)` — the SAME shape, and ⚠ the `gLoop2`/`gUnloop2` slots read `toffL2`/
+/-- `measOnePrime(i)` — the SAME shape, and the `gLoop2`/`gUnloop2` slots read `toffL2`/
     `toffU2`, not a `measL2`.  That is the artifact's own line: both blocks measure exactly once
     per Toffoli, so `Gidney2025.prog:587` and `:591` already write their `meas:` as `toffL2` /
     `toffU2`, and `l2Total`'s `.meas` field is definitionally the same `Σ`. -/
@@ -1575,10 +1575,10 @@ theorem pAtN_ge_two (i : Nat) : 2 ≤ pAtN i := by
   simp only [pAtN]; split_ifs <;> norm_num
 
 set_option maxHeartbeats 4000000 in
-/-- ★★★★★★ `cliffOnePrime(i)` — the ONLY one of the three that reads `i`, and it reads it SEVEN
+/-- `cliffOnePrime(i)` — the ONLY one of the three that reads `i`, and it reads it SEVEN
     times: four `pAt(i)`s and three `i*primeStride + off…` cube offsets.
 
-⚠⚠ **THE TWO ARRAY VALUES ARRIVE AS EQUATIONS AGAINST `pAt(i)`, NOT AS DEFINITIONS.**  `hpm1` and
+**THE TWO ARRAY VALUES ARRIVE AS EQUATIONS AGAINST `pAt(i)`, NOT AS DEFINITIONS.**  `hpm1` and
 `hpmod` are `gOnePrime`'s own `requires` conjuncts 5 and 4 written out.  Without them this line
 would be about `pAt(i)` and the circuit half about `Pm1[i]`/`Pmod[i]`, and the two would never
 meet — which is precisely the gap the artifact's `requires` exists to close. -/
@@ -1653,7 +1653,7 @@ theorem cliffOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
     rw [hc1]; simpa [Ctx.lookupVar] using ho4
   have hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := by rw [hc1]; exact hanf
   have hbar1 : ∀ j, c1.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by rw [hc1]; exact hbar
-  -- ★ the four `pAt(i)` reads and the four cube offsets, each once
+  -- the four `pAt(i)` reads and the four cube offsets, each once
   have hpat : SExpr.evalF gDefs (F + 5) c1 (SExpr.app "pAt" [.var "i"])
       = ((pr iv : ℕ) : ℂ) :=
     pAt_app_value (F + 3) c1 _ iv (by rw [evalF_var_any, hi']) pr (by rw [hc1]; exact hPm)
@@ -1735,15 +1735,15 @@ theorem cliffOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
   omega
 
 
-/-! ### §31e ★★★★★★ **`gOnePrime` — THE TWENTY-THIRD COLUMN, WELDED**
+/-! ### §31e **`gOnePrime` — THE TWENTY-THIRD COLUMN, WELDED**
 
-★ THE SIX CALLEE LEDGERS ALREADY CARRY EVERY ALGEBRAIC FACT THIS SECTION NEEDS.  `t = 7·toff` and
+THE SIX CALLEE LEDGERS ALREADY CARRY EVERY ALGEBRAIC FACT THIS SECTION NEEDS.  `t = 7·toff` and
 `rot = 0` come from `l1Total_t_eq`/`l1Total_rot_eq` (§21), `l2_t_is_seven_toff`/`l2_rot_zero` and
 `u2_t_is_seven_toff`/`u2_rot_zero` (§16), `l3Total_t`/`l3Total_rot` (§23), `l4Total_t_eq`/
 `l4Total_rot_eq` (§28) and `u3Total_t_eq`/`u3Total_rot_eq` (§30) — six sections, twelve lemmas,
 none of them re-derived here. -/
 
-/-! ★ FOUR ONE-LINE BRIDGES.  §16's four are stated about the RAW `Finset.sum`; `l2Total`/`u2Total`
+/-! FOUR ONE-LINE BRIDGES.  §16's four are stated about the RAW `Finset.sum`; `l2Total`/`u2Total`
 are structure literals whose projections reduce to exactly those sums, so each bridge is the
 original term at a definitionally equal type — `rw` needs the SYNTACTIC form, `:=` does not. -/
 
@@ -1757,7 +1757,7 @@ theorem l2Total_rot_eq (D cl md : Nat) : (l2Total D cl md).rot = 0 := l2_rot_zer
 
 theorem u2Total_rot_eq (D cl md : Nat) : (u2Total D cl md).rot = 0 := u2_rot_zero D cl md
 
-/-- ★ `t` IS SEVEN TOFFOLIS ON EVERY ONE OF THE SIX, SO IT IS SEVEN ON THE SUM. -/
+/-- `t` IS SEVEN TOFFOLIS ON EVERY ONE OF THE SIX, SO IT IS SEVEN ON THE SUM. -/
 theorem onePrimeCost_t_eq (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     pm1v pmodv t1v t3cv t3bv t4v : Nat) (tanf tbar : Nat → Nat) :
     (onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -1768,7 +1768,7 @@ theorem onePrimeCost_t_eq (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
   rw [l1Total_t_eq, l2Total_t_eq, l3Total_t, l4Total_t_eq, u3Total_t_eq, u2Total_t_eq]
   ring
 
-/-- ★ AND `rot` IS ZERO ON EVERY ONE OF THE SIX.  ⚠ THE VENTS ARE PHASE-ONLY CZs, NOT ROTATIONS —
+/-- AND `rot` IS ZERO ON EVERY ONE OF THE SIX.  THE VENTS ARE PHASE-ONLY CZs, NOT ROTATIONS —
     a `rot` key that was not identically `0` here would mean the vent ledger had leaked into the
     rotation column. -/
 theorem onePrimeCost_rot_eq (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -1783,7 +1783,7 @@ theorem onePrimeCost_rot_eq (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
 
 qparmspec_def gOnePrimeReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gOnePrime"
 
-/-- ★ PINNED OFF THE PARSE, `rfl`, so a drifting `.prog` moves this line rather than quietly
+/-- PINNED OFF THE PARSE, `rfl`, so a drifting `.prog` moves this line rather than quietly
     certifying a stale one. -/
 theorem gOnePrime_resource_is_the_parse :
     gOnePrimeReq.resource =
@@ -1793,8 +1793,8 @@ theorem gOnePrime_resource_is_the_parse :
       , (ResKey.meas, .app "measOnePrime" [.var "i"])
       , (ResKey.clifford, .app "cliffOnePrime" [.var "i"]) ] := rfl
 
-/-- ★★ TWENTY VARIABLES AND TWO ARRAY CHANNELS — every name the three `OnePrime` lines reach for,
-    and nothing else.  ⚠ `i` IS AMONG THEM AND IS LIVE: `cliffOnePrime` reads it SEVEN times (four
+/-- TWENTY VARIABLES AND TWO ARRAY CHANNELS — every name the three `OnePrime` lines reach for,
+    and nothing else.  `i` IS AMONG THEM AND IS LIVE: `cliffOnePrime` reads it SEVEN times (four
     `pAt(i)` and three `i*primeStride + off…` cube offsets), which is what makes this the first
     column in the file whose `clifford` key varies with the loop index. -/
 noncomputable def gCtxOP (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -1839,7 +1839,7 @@ theorem gCtxOP_pmod (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
 
 /-! #### §31e-ii THE THREE LINES, EVALUATED AT `gCtxOP` AND AT `specCostOK`'s OWN FUEL `64`
 
-⚠ THE FUEL IS NOT A CHOICE HERE.  `specCostOK … 64 …` fixes it, so each wrapper instantiates its
+THE FUEL IS NOT A CHOICE HERE.  `specCostOK … 64 …` fixes it, so each wrapper instantiates its
 `Ctx`-general `*_app_value` at exactly the `F` that makes `F + k = 64`: `59 + 5` for `toff` and
 `meas`, `57 + 7` for `clifford` (which is two peels deeper — `cliffOnePrime` reaches through
 `pAt`). -/
@@ -1885,7 +1885,7 @@ theorem measOnePrime_evalF (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v e
     (by simp [Ctx.lookupVar, gCtxOP_vars]) hD1 hcl2 hclD hWa
 
 set_option maxHeartbeats 1000000 in
-/-- ⚠⚠ **THE ONLY LINE THAT READS THE PRIME, AND IT READS IT AS `pAt(i)` — NEVER AS `Pmod[i]`.**
+/-- **THE ONLY LINE THAT READS THE PRIME, AND IT READS IT AS `pAt(i)` — NEVER AS `Pmod[i]`.**
     The two array reads live on the CIRCUIT side; `hpm1`/`hpmod` below are supplied as `rfl`
     against `pAtN iv`, which is `gOnePrime`'s own `requires` conjuncts 4 and 5 discharged at the
     Lean mirror of the `pAt` `define` rather than assumed. -/
@@ -1923,14 +1923,14 @@ theorem cliffOnePrime_evalF (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v 
 
 /-! #### §31e-iii THE BLOCK HOLDS OF THE LEDGER -/
 
-/-- ★ FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.
+/-- FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.
 
-⚠ **THE SEVEN HYPOTHESES ARE THE BLOCK'S OWN `requires`, WRITTEN OUT** — and one of them,
+**THE SEVEN HYPOTHESES ARE THE BLOCK'S OWN `requires`, WRITTEN OUT** — and one of them,
 `hmdlt`, IS conjunct 2 (`pAt(i) - 1 < 2^cl`) with `pAtN` in place of the `define`.  Saying "no
 hypothesis" would be false; `gOnePrime_column_is_satisfiable` evaluates all seven, and the other
 seventeen conjuncts of the block, numerically at the witness.
 
-⚠ `hm2` (`W1*w1 < m + w1`) is NOT in `spec gOnePrime`'s own `requires` — it is in `spec gLoop1`'s
+`hm2` (`W1*w1 < m + w1`) is NOT in `spec gOnePrime`'s own `requires` — it is in `spec gLoop1`'s
 and in `spec gApproxModexp`'s, and `cliffL1` needs it to keep `min(w1, m − j·w1)` from clamping.
 It is carried here as a hypothesis rather than smuggled in, and it holds at the witness
 (`1·2 = 2 < 2 + 2`). -/
@@ -1964,19 +1964,19 @@ theorem gOnePrime_R_count_parsed (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v
       (cliffOnePrime_evalF dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
         psv o1v o3av o3bv o3cv o4v tanf tbar hD2 hm2 hcl2 hclD hmdlt hWa hWb)
 
-/-! #### §31e-iv ★★★★★★ **`gOnePrime` — THE COLUMN, WELDED** -/
+/-! #### §31e-iv **`gOnePrime` — THE COLUMN, WELDED** -/
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★★★ **`gOnePrime`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
+/-- **`gOnePrime`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
     ELABORATED call, at ABSTRACT widths, against a REAL `Tanf` AND a REAL `Tbar`, over SIX welded
     callees.
 
-⚠⚠ **THE TWO ARRAY READS ARE THE JOINT.**  The circuit reads `Pm1[i]` and `Pmod[i]` out of `aenv`;
+**THE TWO ARRAY READS ARE THE JOINT.**  The circuit reads `Pm1[i]` and `Pmod[i]` out of `aenv`;
 the `resource` line reads `pAt(i)`.  `hpm1`/`hpmod` below are exactly `spec gOnePrime`'s `requires`
 conjuncts 5 and 4, and they are the ONLY thing that makes the two sides the same number.  Drop
 them and this theorem is unprovable — not harder, unprovable.
 
-★ FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only.  Gidney 2025 publishes
+FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only.  Gidney 2025 publishes
 Toffolis and qubits, and no Clifford, T or measurement column exists in the paper. -/
 theorem gOnePrime_R_count_parsed_holds
     (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -2039,9 +2039,9 @@ theorem gOnePrime_R_count_parsed_holds
     (gOnePrime_R_count_parsed dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
       psv o1v o3av o3bv o3cv o4v tanf tbar hD2 hm2 hcl2 hclD hmdlt hWa hWb)
 
-/-! #### §31e-v ⚠⚠ THE CONTROLS, AND THE ONE THAT COULD NOT COME FROM THE PRE-FLIGHT -/
+/-! #### §31e-v THE CONTROLS, AND THE ONE THAT COULD NOT COME FROM THE PRE-FLIGHT -/
 
-/-- ★ THE WITNESS ENVIRONMENT, NAMED ONCE.  `primeStride` and the four `off…` are given DISTINCT
+/-- THE WITNESS ENVIRONMENT, NAMED ONCE.  `primeStride` and the four `off…` are given DISTINCT
     values on purpose: three of them index `Tanf`/`Tbar` cubes in `cliffOnePrime`, and equal
     offsets would make three different table windows coincide. -/
 def gOPEnv : VarEnv :=
@@ -2050,7 +2050,7 @@ def gOPEnv : VarEnv :=
   , ("trunc", 4), ("primeStride", 8192)
   , ("offL1", 0), ("offL3a", 1024), ("offL3b", 2048), ("offL3c", 3072), ("offL4", 4096) ]
 
-/-- ⚠ FOUR ARRAY CHANNELS, NOT TWO.  `Tanf`/`Tbar` are the tables; `Pmod`/`Pm1` are the RNS prime
+/-- FOUR ARRAY CHANNELS, NOT TWO.  `Tanf`/`Tbar` are the tables; `Pmod`/`Pm1` are the RNS prime
     and its predecessor, and they carry `pAt(0) = 35597` — a FIVE-DIGIT value that
     `ProbeSpecPreflight.arrFn` (`fun j => (7j + 3 + 5k) % 8`, range `[0,8)`) cannot produce.  That
     is the whole reason the pre-flight discards this block at every one of its 12000 points. -/
@@ -2058,7 +2058,7 @@ def gOPArr : ArrEnv :=
   [ ("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)
   , ("Pmod", fun _ => 35597), ("Pm1", fun _ => 35596) ]
 
-/-- ⚠⚠⚠ **ANTI-VACUITY, AT A POINT WHERE `spec gOnePrime`'s `requires` IS TRUE — AND THE POINT
+/-- **ANTI-VACUITY, AT A POINT WHERE `spec gOnePrime`'s `requires` IS TRUE — AND THE POINT
     COULD NOT BE FOUND BY THE PRE-FLIGHT.**
 
 `ProbeSpecPreflight --only gOnePrime` reports `12000 tried / 12000 DISCARDED`, refused most often
@@ -2075,16 +2075,16 @@ five-digit primes.  So this witness was built by hand and CHECKED by
 and reports **24 of 24 conjuncts TRUE — VERDICT ADMISSIBLE**, with BOTH `∀`-conjuncts run over
 their full `(pAt(0)−1)·2^(D−cl) = 71192` points, not a window.
 
-★ **`spec gOnePrime` HAS NO BINDER PREFIX** — no `∀ y < 2^W .`, no `∀ u < 2 .`; the block opens
+**`spec gOnePrime` HAS NO BINDER PREFIX** — no `∀ y < 2^W .`, no `∀ u < 2 .`; the block opens
 straight into `requires`.  That is checked here and not assumed, because a peer lost a column to a
 witness that met every conjunct under the WRONG prefix.
 
-⚠ **`D = 17 > cl = 16` AND `W3a = 8 > 2` ARE THE POINT, NOT ROUNDING.**  At `D = cl` the `gLoop2`
+**`D = 17 > cl = 16` AND `W3a = 8 > 2` ARE THE POINT, NOT ROUNDING.**  At `D = cl` the `gLoop2`
 and `gUnloop2` columns run `for u < D − cl = 0` — ZERO trips — and two of the six callees would be
 exercised by nothing.  At `W3a = 2` the `gLoop3` and `gUnloop3` round loops are both empty and two
 more would be.  Every conjunct would still hold and the witness would test a third of the gadget.
 
-⚠⚠ **AND THE CHECKER WAS VERIFIED BEFORE ITS GREEN WAS BELIEVED.**  `--controls` runs four
+**AND THE CHECKER WAS VERIFIED BEFORE ITS GREEN WAS BELIEVED.**  `--controls` runs four
 perturbed transcriptions; all four go RED.  One of them (`pyLoop2 := identity`) is SILENT at a
 4000-point window and fires only at `x0 = 65536 = 2^(W3a·w3)` — a control window shorter than the
 property's own modulus proves nothing. -/
@@ -2104,7 +2104,7 @@ theorem gOnePrime_column_is_satisfiable :
     (by norm_num) (by norm_num) (by norm_num [pAtN]) (by norm_num) (by norm_num)
     (by norm_num)
 
-/-- ⚠⚠ **THE ELABORATED CALL IS THE ONLY THING THAT PRICES.**  `Circ.cost?` is `none` on a
+/-- **THE ELABORATED CALL IS THE ONLY THING THAT PRICES.**  `Circ.cost?` is `none` on a
     surviving `.call`, so the `∃` in `SpecCost` is load-bearing: a `∀`-shaped wrapper would be
     satisfied by a program that REFUSES TO PRICE.  Checked on this column's own subject term. -/
 theorem gOnePrime_unelaborated_call_refuses_to_price (env : VarEnv) (aenv : ArrEnv) :

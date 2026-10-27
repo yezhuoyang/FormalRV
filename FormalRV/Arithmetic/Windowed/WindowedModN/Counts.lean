@@ -3,7 +3,7 @@
 import FormalRV.Arithmetic.Windowed.WindowedModN.Fold
 
 namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §12. Toffoli/T-counts (kernel-clean, exact).
 

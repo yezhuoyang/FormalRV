@@ -63,7 +63,7 @@ theorem lab0_reg4 (w : String → Nat) (z z' a r q : Nat) (hq : ¬ Spect4 w q) :
   exfalso; apply hq
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> assumption
 
-/-- ★ the fourth loop as a stage of the branch invariant, from its parsed row -/
+/-- the fourth loop as a stage of the branch invariant, from its parsed row -/
 theorem l4_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, cc.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

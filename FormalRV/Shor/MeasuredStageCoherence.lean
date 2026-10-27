@@ -34,7 +34,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open FormalRV.Framework.BaseUCom (proj)
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.EGateToUnitaryBridge
 open FormalRV.Shor.EGateShift
@@ -61,7 +61,7 @@ theorem embedU_toUCom_outer (dim : Nat) (g : Gate) (h_wt : Gate.WellTyped dim g)
       conj_outer_product₂ (uc_eval (Gate.toUCom dim g)) (f_to_vec dim f₁) (f_to_vec dim f₂),
       uc_eval_toUCom_acts_on_basis dim g h_wt f₁, uc_eval_toUCom_acts_on_basis dim g h_wt f₂]
 
-/-- **★ THE mz CLEAN-MEASUREMENT SLICE (off-diagonal) ★** — the measure-reset channel `measReset dim q`
+/-- **THE mz CLEAN-MEASUREMENT SLICE (off-diagonal) ** — the measure-reset channel `measReset dim q`
     preserves the outer product `|f₁⟩⟨f₂|` and resets wire `q`, PROVIDED `f₁ q = f₂ q`: it maps to
     `|update f₁ q 0⟩⟨update f₂ q 0|`.  This is where cross-branch coherence survives iff the measured
     wire carries the same value on both branches; if `f₁ q ≠ f₂ q` the measurement would decohere. -/
@@ -107,7 +107,7 @@ def MeasCompatible : EGate → (Nat → Bool) → (Nat → Bool) → Prop
   | .seq a b, f₁, f₂ => MeasCompatible a f₁ f₂
       ∧ MeasCompatible b (EGate.applyNat a f₁) (EGate.applyNat a f₂)
 
-/-- **★ THE OFF-DIAGONAL WHOLE-EGATE LIFT ★** — a well-typed measured `EGate` `g` preserves the outer
+/-- **THE OFF-DIAGONAL WHOLE-EGATE LIFT ** — a well-typed measured `EGate` `g` preserves the outer
     product `|f₁⟩⟨f₂|` (mapping it to `|applyNat g f₁⟩⟨applyNat g f₂|`) EXACTLY when `MeasCompatible g
     f₁ f₂` (every measured wire agrees on both branches at fire time).  Off-diagonal analogue of
     `eGate_toCom_basis`, by induction (base via `embedU_toUCom_outer`, `mz` via `measReset_outer`,
@@ -131,7 +131,7 @@ theorem eGate_toCom_outer (dim : Nat) : ∀ (g : EGate), EGate.WellTypedAt dim g
       rw [c_eval_useq, iha hwa f₁ f₂ hmca,
           ihb hwb (EGate.applyNat a f₁) (EGate.applyNat a f₂) hmcb]
 
-/-- **★ THE ROUTING SHELL ★** — a circuit `base A ; B ; base C` (unitary base gates `A`, `C` wrapping a
+/-- **THE ROUTING SHELL ** — a circuit `base A ; B ; base C` (unitary base gates `A`, `C` wrapping a
     measured inner `B`) preserves the outer product `|f₁⟩⟨f₂|` as soon as the INNER `B` does on the
     `A`-conjugated states.  The reusable CNOT-in/CNOT-out wrapper: it discharges the outer base gates
     with `embedU_toUCom_outer` (they are pure permutations, always coherence-preserving) and leaves
@@ -171,7 +171,7 @@ theorem mzList_MeasCompatible (L : List Nat) (f₁ f₂ : Nat → Bool) (h : ∀
       · rw [applyNat_mzList_preserves qs f₁ hq, applyNat_mzList_preserves qs f₂ hq]
         exact h q (List.mem_cons.mpr (Or.inl rfl))
 
-/-- **★ THE mzList CLEAN-MEASUREMENT SLICE (off-diagonal) ★** — a well-typed list of measured wires
+/-- **THE mzList CLEAN-MEASUREMENT SLICE (off-diagonal) ** — a well-typed list of measured wires
     `mzList L`, all AGREEING on both branches, preserves the outer product `|f₁⟩⟨f₂|` (resetting each
     wire of `L` to `0`).  The whole measure-uncompute register of a gadget, coherence-preserved. -/
 theorem mzList_outer (dim : Nat) (L : List Nat) (h_wt : EGate.WellTypedAt dim (mzList L))
@@ -180,7 +180,7 @@ theorem mzList_outer (dim : Nat) (L : List Nat) (h_wt : EGate.WellTypedAt dim (m
       = f_to_vec dim (EGate.applyNat (mzList L) f₁) * (f_to_vec dim (EGate.applyNat (mzList L) f₂))ᴴ :=
   eGate_toCom_outer dim (mzList L) h_wt f₁ f₂ (mzList_MeasCompatible L f₁ f₂ h)
 
-/-- **★ SHIFT TRANSPORT for `MeasCompatible` ★** — measurement-compatibility of a shifted gate reduces
+/-- **SHIFT TRANSPORT for `MeasCompatible` ** — measurement-compatibility of a shifted gate reduces
     to that of the un-shifted gate on the DOWN-shifted branches: if `eg` is `MeasCompatible` on
     `(·+m)`-down-shifted `f₁, f₂`, then `shiftEGate m eg` is `MeasCompatible` on `f₁, f₂`.  This is the
     routing wrapper that lets a controlled multiplier's compatibility be proven at offset `0` and lifted
@@ -205,7 +205,7 @@ theorem MeasCompatible_shiftEGate (m : Nat) : ∀ (eg : EGate) (f₁ f₂ : Nat 
               funext q; exact applyNat_shiftEGate_at m a f₂ q]
       exact hb
 
-/-- **★ MeasCompatible FROM FOOTPRINT AGREEMENT ★** — if a measured `EGate` is `boundedBy B` (all
+/-- **MeasCompatible FROM FOOTPRINT AGREEMENT ** — if a measured `EGate` is `boundedBy B` (all
     referenced wires `< B`) and the two branches AGREE on `[0, B)`, then it is `MeasCompatible`: every
     intermediate state agrees on `[0, B)` (by `EGate.applyNat_congr_lt`), so every `mz` wire (also `< B`)
     agrees on both branches.  The generic discharge for a measured subgadget whose entire footprint the
@@ -271,7 +271,7 @@ theorem applyNat_update_comm_of_AvoidsWire (c : Nat) :
         = update (EGate.applyNat b (EGate.applyNat a f)) c v
       rw [iha ha f v, ihb hb (EGate.applyNat a f) v]
 
-/-- **★ MeasCompatible FROM AVOIDING A BRANCH BIT ★** — if a measured `EGate` `eg` avoids wire `c`
+/-- **MeasCompatible FROM AVOIDING A BRANCH BIT ** — if a measured `EGate` `eg` avoids wire `c`
     (`AvoidsWire c eg`), then it is `MeasCompatible` on ANY two branches `update g c b₁`,
     `update g c b₂` that differ ONLY at `c`.  This is the "measured wires ignore the branch bit"
     lemma: every `mz` wire of `eg` is `≠ c` and every intermediate state agrees off `c` (the gate
@@ -337,7 +337,7 @@ theorem phasePerfect_of_MeasCompatible (dim : Nat) (B : EGate) (h_wt : EGate.Wel
     PhasePerfectPreserving dim B f₁ f₂ :=
   eGate_toCom_outer dim B h_wt f₁ f₂ h_mc
 
-/-- **★ PHASE-PERFECT COMPOSES OVER `seq` ★** — if measured `EGate` `A` is phase-perfect on `f₁, f₂`
+/-- **PHASE-PERFECT COMPOSES OVER `seq` ** — if measured `EGate` `A` is phase-perfect on `f₁, f₂`
     and `B` is phase-perfect on the POST-`A` branches (`applyNat A f₁`, `applyNat A f₂`), then `seq A B`
     is phase-perfect on `f₁, f₂`.  The compositional glue that lets a three-part circuit
     `lookup ; adder ; lookup` be reduced piecewise (the two lookups discharged via `MeasCompatible` +
@@ -413,7 +413,7 @@ theorem measANDUncompute_pure_step₂ {dim : Nat} (a b c : Nat)
       h0₁, h0₂, h1₁, h1₂, smul_outer_product₂, sqrt2_half_mul_star, ← add_smul]
   norm_num
 
-/-- **★ THE OFF-DIAGONAL PHASE-PERFECT MEASURED-AND SLICE ★** — Gidney's measurement-based
+/-- **THE OFF-DIAGONAL PHASE-PERFECT MEASURED-AND SLICE ** — Gidney's measurement-based
     AND-uncompute preserves the off-diagonal outer product `|f₁⟩⟨f₂|`, mapping it to
     `|update f₁ c 0⟩⟨update f₂ c 0|`, provided EACH branch independently satisfies its AND constraint
     `f_k c = f_k a ∧ f_k b` — with NO requirement that `f₁ c = f₂ c`.  This is EXACTLY the coherence
@@ -442,26 +442,26 @@ end FormalRV.Shor.MeasuredStageCoherence
 -- ✅ two-vector unitary conjugation + a base gate preserves outer products (off-diagonal):
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.conj_outer_product₂
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.embedU_toUCom_outer
--- ✅ ★ the mz CLEAN-MEASUREMENT SLICE: measure-reset preserves |f₁⟩⟨f₂| when f₁ q = f₂ q (cross-branch
+-- ✅ the mz CLEAN-MEASUREMENT SLICE: measure-reset preserves |f₁⟩⟨f₂| when f₁ q = f₂ q (cross-branch
 --    coherence survives iff the measured wire agrees — NOT diagonal-only):
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.measReset_outer
--- ✅ ★ the OFF-DIAGONAL whole-EGate lift (MeasCompatible ⟹ outer-product preservation) + the routing
+-- ✅ the OFF-DIAGONAL whole-EGate lift (MeasCompatible ⟹ outer-product preservation) + the routing
 --    SHELL (CNOT-in/CNOT-out wrapper reducing to the inner obligation):
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.eGate_toCom_outer
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.eGate_toCom_outer_conj
--- ✅ ★ the mzList CLEAN-MEASUREMENT SLICE: a whole measure-uncompute register (all wires agreeing on
+-- ✅ the mzList CLEAN-MEASUREMENT SLICE: a whole measure-uncompute register (all wires agreeing on
 --    both branches) preserves off-diagonal outer products:
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.mzList_MeasCompatible
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.mzList_outer
--- ✅ ★ SHIFT TRANSPORT for MeasCompatible: compatibility at the work-register offset m reduces to
+-- ✅ SHIFT TRANSPORT for MeasCompatible: compatibility at the work-register offset m reduces to
 --    compatibility of the un-shifted gate on the down-shifted branches (the routing wrapper):
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.MeasCompatible_shiftEGate
--- ✅ ★ MeasCompatible from FOOTPRINT AGREEMENT: a boundedBy-B measured gadget is MeasCompatible when
+-- ✅ MeasCompatible from FOOTPRINT AGREEMENT: a boundedBy-B measured gadget is MeasCompatible when
 --    the two branches agree on [0,B) (the generic route via EGate.applyNat_congr_lt):
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.MeasCompatible_of_boundedBy
--- ✅ ★ AvoidsWire ⟹ applyNat commutes with update at c (the gate neither reads nor writes c):
+-- ✅ AvoidsWire ⟹ applyNat commutes with update at c (the gate neither reads nor writes c):
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.applyNat_update_comm_of_AvoidsWire
--- ✅ ★ MeasCompatible from AVOIDING a branch bit: a subgadget that never touches c is MeasCompatible on
+-- ✅ MeasCompatible from AVOIDING a branch bit: a subgadget that never touches c is MeasCompatible on
 --    any two branches differing only at c — even when c is inside the subgadget's dimension (the route
 --    boundedBy CANNOT take); + the agreement-except-at-c face:
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.MeasCompatible_of_updateAt
@@ -469,10 +469,10 @@ end FormalRV.Shor.MeasuredStageCoherence
 -- ✅ the PHASE-PERFECT frontier interface + the easy direction (MeasCompatible ⟹ PhasePerfectPreserving);
 --    the residual obligation for branch-DEPENDENT measured wires (e.g. controlled-adder carries):
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.phasePerfect_of_MeasCompatible
--- ✅ ★ PhasePerfectPreserving COMPOSES over seq (density composition; neither piece need be
+-- ✅ PhasePerfectPreserving COMPOSES over seq (density composition; neither piece need be
 --    MeasCompatible) — the glue to peel lookups off a lookup;adder;lookup step:
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.PhasePerfectPreserving_seq
--- ✅ ★ THE OFF-DIAGONAL PHASE-PERFECT MEASURED-AND SLICE: measANDUncompute preserves |f₁⟩⟨f₂| even when
+-- ✅ THE OFF-DIAGONAL PHASE-PERFECT MEASURED-AND SLICE: measANDUncompute preserves |f₁⟩⟨f₂| even when
 --    the measured AND-ancilla carries DIFFERENT values on the two branches (f₁ c ≠ f₂ c) — the coherence
 --    measReset/MeasCompatible CANNOT supply; the correct model for a data-dependent measured wire:
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.measANDUncompute_pure_step₂

@@ -3,7 +3,7 @@
 import FormalRV.Arithmetic.Windowed.WindowedModN.Helpers
 
 namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §3. General-state constant comparator.
 

@@ -39,7 +39,7 @@ theorem pAt_at (fl : Nat) (hfl : 2 ≤ fl) (c' : Ctx) (hc : c'.lookupVar "i" = (
 
 end val
 
-/-- ★ the row's value clauses, as numbers -/
+/-- the row's value clauses, as numbers -/
 theorem op_val (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (hT : TB.At c)
     (hr : SProp'.holds gDefs (opFuel F v) c oprow.requires) : OPVal TB v := by

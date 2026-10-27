@@ -11,7 +11,7 @@ import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.QParamSpec.Hoare.GateAvoids
 
 /-!
-★ **THE TWO CONSTANT-ADDER WRAPPERS AS COHERENT ROWS AT THEIR PLACEMENT** (option A, 2026-09-16).
+**THE TWO CONSTANT-ADDER WRAPPERS AS COHERENT ROWS AT THEIR PLACEMENT** (option A, 2026-09-16).
 
 `addConstNoCarry` and `conditionalAddPNC` are the arithmetic primitives the second loop's step
 calls at `@ shift(dlogBase)`.  Their rows are `∀ base < dim . ∀α .` over a spectator-scoped
@@ -38,7 +38,7 @@ set_option maxHeartbeats 2000000
 namespace FormalRV.Audit.Gidney2025.HoareConstAddCoherent
 
 open scoped BigOperators ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo FormalRV.Arithmetic
+open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic FormalRV.Arithmetic
 open FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail
@@ -419,7 +419,7 @@ theorem prep_avoids_records (masked : Bool) (dim off W cb flag d : Nat)
     obtain ⟨hf, hfc⟩ := h.flag_geometry rfl
     exact gIn_shift_masked off W d flag _ (fun j hj ↦ by omega) (by omega)
 
-/-- ★ the placed body on the family: the output labels with the record band mixed -/
+/-- the placed body on the family: the output labels with the record band mixed -/
 theorem channel {ι : Type} (masked : Bool) (dim off W cb d flag : Nat)
     (h : LayoutAt masked dim off W cb flag) (S : Finset ι) (α : ι → ℂ) (z s x : ι → Nat)
     (hs : ∀ i ∈ S, s i < 2) :
@@ -1083,7 +1083,7 @@ theorem values_withBase (c : Ctx) (dim off0 W cb d flag : Nat)
     by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hflag,
     by simp [Ctx.withVar, Ctx.lookupVar]⟩
 
-/-- ★★ THE ROW'S CLAUSE at one amplitude: the parsed `requires`, `assumes` and `ensures` of
+/-- THE ROW'S CLAUSE at one amplitude: the parsed `requires`, `assumes` and `ensures` of
 the command placed at `base`, proved from the lowered body (this unit is an arithmetic
 primitive; its own callees' rows are the boundary of the coherent chain and are not consumed) -/
 theorem block_clause (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
@@ -1118,7 +1118,7 @@ theorem placed (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
   intro α hr
   exact block_clause masked F c dim off W cb d flag hv α hr
 
-/-- ★★ THE ROW AT EVERY PLACEMENT -/
+/-- THE ROW AT EVERY PLACEMENT -/
 theorem placed_row (masked : Bool) (F : Nat) (c : Ctx) (dim off0 W cb d flag : Nat)
     (hv : Values c dim off0 W cb d flag) :
     PlacedRow (row masked) gDefs F c dim (fun off ↦ commandAt masked dim off W cb d flag) :=
@@ -1255,7 +1255,7 @@ theorem family_delta (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : 
     rw [delta_amplitude masked c dim W p0 hm p hp, if_neg hne, zero_smul]
   · intro h; exact absurd hm h
 
-/-- ★ THE CELLS TRIPLE FROM THE PLACED ROW ALONE: any cell lists `L` (pinning the bands to the
+/-- THE CELLS TRIPLE FROM THE PLACED ROW ALONE: any cell lists `L` (pinning the bands to the
 operand `x` and, masked, the flag `s`: every basis input meeting `L` is the row's input label
 at its own spectator bits) and `M` (read off the output label, off the record band) -/
 theorem cells_of_placed (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)

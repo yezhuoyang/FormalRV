@@ -1009,7 +1009,7 @@ theorem jcRecycled_toff (v : String → Nat) (F : Nat) (hF : multAddK v + 40 ≤
 theorem jcProgram_is_the_call :
     jcProgram = Circ.call "jcRecycled" [.add (.var "tBase") (.var "bits")] (MapExpr.gen (.var "#i")) := rfl
 
-/-- ★★ **The parsed program prices, and its Toffoli field is `jcT`**, at every point whose
+/-- **The parsed program prices, and its Toffoli field is `jcT`**, at every point whose
 environment reads `v` and whose register has at least two bits. -/
 theorem jacinto_toffoli (v : String → Nat) (F : Nat) (hF : multAddK v + 40 ≤ F) (env lenv : VarEnv)
     (hv : Globals env aenv v) (hbits : 2 ≤ v "bits") :
@@ -1041,7 +1041,7 @@ theorem coset_at_point (v : String → Nat) (hv : MonolithicPoint v) : cosetT v 
   simp only [hodd, pow_zero, Nat.one_mul, h8]
   decide
 
-/-- ★★★ **At the monolithic point the parsed source has 1,591,270,802 Toffolis**: 606 windowed
+/-- **At the monolithic point the parsed source has 1,591,270,802 Toffolis**: 606 windowed
 multiplications of `2 · (415 · 3,158 + 2,168)` and two coset initialisers of 116,173.  The paper's
 own formulas give about `1.590 × 10⁹` (App. J states "on the order of 10¹⁰", finding J5). -/
 theorem jacinto_toffoli_at_point (v : String → Nat) (hv : MonolithicPoint v) : jcT v = 1591270802 := by
@@ -1050,7 +1050,7 @@ theorem jacinto_toffoli_at_point (v : String → Nat) (hv : MonolithicPoint v) :
   obtain ⟨-, -, -, -, h5, h6, -, -⟩ := hv
   simp only [jcT, multAddT, hs, hl, hc, h5, h6]
 
-/-- ★★★ The elaborated parsed program at the monolithic point prices with that Toffoli field. -/
+/-- The elaborated parsed program at the monolithic point prices with that Toffoli field. -/
 theorem jacinto_toffoli_monolithic (v : String → Nat) (hv : MonolithicPoint v) (F : Nat)
     (hF : 200 ≤ F) (env lenv : VarEnv) (hg : Globals env aenv v) :
     ∃ c : Cost, (elabAt jcGadgets aenv F env jcProgram).costN? 0 lenv aenv = some c

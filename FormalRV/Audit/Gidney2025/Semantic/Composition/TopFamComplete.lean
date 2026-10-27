@@ -3,7 +3,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow3
 import FormalRV.QParamSpec.Basis.Probability.PureEventSqrt
 
 /-!
-★★★ Completeness of the top's readout (finding S2, stage 6, towards theorem T6).
+Completeness of the top's readout (finding S2, stage 6, towards theorem T6).
 
 After the approximate modexp the top runs four commands: the measured accumulator, the gradient
 preparation and the two readouts. `TopFamChain.fam_chain_inv` gives, for any family `(S, a, L)`
@@ -77,7 +77,7 @@ theorem grad_fit : ∀ i, i < u "gradBits" → u "gradBase" + 1 + 3 * i < u "dim
   have hgb := N.gb; have hgD := N.gD; have hdd := N.dlogDim
   intro i hi; omega
 
-/-- ★ the trace of branch `M` of a state that satisfies the branch invariant in the gradient
+/-- the trace of branch `M` of a state that satisfies the branch invariant in the gradient
 frame is the trace of the branch's family (`TopDist.branch_trace` is this at the program's
 state) -/
 theorem fam_branch_trace {ι : Type} (S : Finset ι) (amp : Nat → ι → ℂ)
@@ -133,7 +133,7 @@ theorem q2_geometry : HoareQftMeasureLowering.Geometry (u "dim") (u "expBase" + 
   have hq2 : q2B u = q1B u + u "mx" + (u "mx" - 1) * (u "gradBits" - 1) := rfl
   exact ⟨N.my1, N.g2, Or.inr ⟨by omega, by omega⟩, by omega, by omega⟩
 
-/-- ★★ **Completeness of the readout.** The four commands after the approximate modexp (the
+/-- **Completeness of the readout.** The four commands after the approximate modexp (the
 measured accumulator, the gradient preparation, the two readouts) preserve the trace of every
 state: each is a well-formed program (`c_eval_trace_preserving`), the gradient preparation a
 unitary. -/
@@ -174,7 +174,7 @@ variable (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ)
   (hrb : c.recBase = u "top") (N : TopNum u)
 include hu hrb N
 
-/-- ★★★ **The readout's branches carry the whole weight of any admitted family.** Summed over
+/-- **The readout's branches carry the whole weight of any admitted family.** Summed over
 the two readout words, the squared norms of the branch vectors of a family `(S, a, L)` of
 admitted labels add up to the squared norm of the family's own vector: no weight is lost and
 none is created, whatever the amplitudes and whether or not the labels are distinct. -/

@@ -17,7 +17,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame (gIn WindowLocal)
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open GEWordContract
 open Matrix
 open scoped ComplexOrder
@@ -65,7 +65,7 @@ theorem wordKet_congr {dim : Nat} {u v : Nat → Nat} (h : ∀ z, z < 2 ^ dim �
     ∑ z ∈ Finset.range (2 ^ dim), β z • word dim (v z)
   exact Finset.sum_congr rfl (fun z hz ↦ by rw [h z (Finset.mem_range.mp hz)])
 
-/-- ★★ **A gate tree after forgotten records.** A positive state whose retained part (the
+/-- **A gate tree after forgotten records.** A positive state whose retained part (the
 records `B` forgotten) is the superposition of the words `u z`; the gates touch no record wire
 and carry each `u z` to `u' z`, bit by bit. Then the retained part after the gates is the
 superposition of the words `u' z`. -/

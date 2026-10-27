@@ -301,7 +301,7 @@ theorem W.cons {env : VarEnv} {off : Nat} {x : QParamPPMAST} {L : List QParamPPM
   | nil => simpa [QParamPPMAST.seqAll] using hx
   | cons y ys => simpa [QParamPPMAST.seqAll] using W.seq hx hL
 
-/-- ★ **Every block P5 lays, with or without `S-CCZ` and the Toffoli window rule (`S-CCX` or
+/-- **Every block P5 lays, with or without `S-CCZ` and the Toffoli window rule (`S-CCX` or
 `S-ACCX`, with or without the open window), has the claim** when the run's rotations act on the data. -/
 theorem W_selectRun (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof : TofForm)
     (d : PauliAlgebra.DistinctWires) :

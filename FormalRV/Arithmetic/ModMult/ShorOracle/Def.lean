@@ -8,7 +8,7 @@
 -/
 import FormalRV.Arithmetic.ModularAdder
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -24,4 +24,4 @@ def modMultInPlaceShor (bits N a ainv multBits : Nat) : Gate :=
                      (reverse_register_swap multBits 0 (adder_n_qubits (bits + 1))))
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

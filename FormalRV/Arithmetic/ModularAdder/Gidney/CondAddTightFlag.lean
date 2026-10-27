@@ -11,7 +11,7 @@
   flag IS `target_idx n`, the bit `l2fix` tests, so it necessarily sits inside the adder's
   DECLARED width even though the adder never touches it (`WellTypedTight`: the span is `3*n`).
 
-  ★★ **THE ROUTE AVOIDS RE-DERIVING THE FIVE LEMMAS UNDER THAT HYPOTHESIS.**  Instead of weakening
+  **THE ROUTE AVOIDS RE-DERIVING THE FIVE LEMMAS UNDER THAT HYPOTHESIS.**  Instead of weakening
   `_clean` and its four siblings, §2 observes that at a KNOWN flag value the masked prep simply IS
   the unmasked one:
 
@@ -22,7 +22,7 @@
   flag hypothesis at all.  The flag then rides through as an `update` above the band, by
   `applyNat_commute_update_above_dim` at the TIGHT `WellTyped (3*bits)`.
 
-  ⚠ That is the only place the tight bound is needed, and it is exactly why `WellTypedTight`
+  That is the only place the tight bound is needed, and it is exactly why `WellTypedTight`
   exists: at `3*bits + 2` the commute step does not reach `flagIdx = 3*bits + 1`.
 
   No `sorry`, no `axiom`, no `native_decide`.
@@ -34,7 +34,7 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.DirtyFlagWork
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 
@@ -58,7 +58,7 @@ theorem prepareConstRead_wt_at (D : Nat) : ∀ (bits c : Nat), 0 < D → 3 * bit
       · rw [if_neg hb]; exact hD
 
 
-/-- ★★★★ the MASKED prep's tight bound.  Unlike `prepareConstRead` it also READS `flagIdx`, so the
+/-- the MASKED prep's tight bound.  Unlike `prepareConstRead` it also READS `flagIdx`, so the
 band has to contain the flag — and the CX needs the flag distinct from every read wire, which is
 the SAME `h_disj` that `prepareMaskedConstRead_yields_input_F` asks for. -/
 theorem prepareMaskedConstRead_wt_at (D : Nat) :
@@ -83,7 +83,7 @@ The whole content of the file, and it splits cleanly by the flag: `CX flagIdx t`
 `flagIdx` reads `true` is `X t`, and on one that reads `false` is the IDENTITY.  The preps never
 write `flagIdx`, so the value survives every earlier step of the induction.
 
-⚠ Stating it as one lemma with `if flag then N else 0` does NOT work: `cases flag` leaves the
+Stating it as one lemma with `if flag then N else 0` does NOT work: `cases flag` leaves the
 `ite` unreduced inside a `Gate`, and every subsequent `rw` misses.  Two lemmas, no `ite`. -/
 
 theorem prepareConstRead_zero_id :
@@ -182,9 +182,9 @@ theorem condAdd_is_addConst_at_known_flag (bits N flagIdx : Nat) (flag : Bool) (
       rw [masked_is_id_flag_false flagIdx bits N Y2 hY2flag hdisj,
           prepareConstRead_zero_id bits Y2]
 
-/-! ## §4 ★★★★★★★ THE STATE EQUATION, AT THE TIGHT HYPOTHESIS
+/-! ## §4 THE STATE EQUATION, AT THE TIGHT HYPOTHESIS
 
-⚠ `3 * bits ≤ flagIdx`, where the shipped lemma wants `3 * bits + 2 ≤ flagIdx`.  Both give the
+`3 * bits ≤ flagIdx`, where the shipped lemma wants `3 * bits + 2 ≤ flagIdx`.  Both give the
 same conclusion; this one admits `gLoop2Step`'s `flagIdx = 3*n + 1`. -/
 
 theorem condAddGate_state_eq_tight (bits N flagIdx x : Nat) (flag : Bool)
@@ -208,4 +208,4 @@ theorem condAddGate_state_eq_tight (bits N flagIdx x : Nat) (flag : Bool)
             | true => simpa using hN
             | false => simpa using Nat.pos_of_ne_zero (by positivity)) hx]
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

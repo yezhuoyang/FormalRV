@@ -6,7 +6,7 @@
 -/
 import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.FrameLemmas
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -177,4 +177,4 @@ theorem gidney_adder_patched_target_decode
                           bits a b hbits ha hb
   exact ht i hi
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

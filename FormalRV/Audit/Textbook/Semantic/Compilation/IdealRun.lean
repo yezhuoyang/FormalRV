@@ -37,7 +37,7 @@ open FormalRV.Audit.Vanilla.ErrorBudget (rowApproxError)
 open FormalRV.SQIRPort (invFact)
 open scoped ComplexOrder
 
-/-- ★★★★★ **One run without logical error.**  The stage's ideal channel finds the order with
+/-- **One run without logical error.**  The stage's ideal channel finds the order with
 probability at least `4 / (π²·K(N)) − rowApproxError m`, and at most `1`. -/
 theorem ideal_run_success
     (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
@@ -101,7 +101,7 @@ theorem ideal_run_success
         ≤ 1 := by simpa [eventProb] using h1
     exact h2.trans h3
 
-/-- ★★ **Anti-vacuity: the hypotheses hold at the unit's witness point.**  `m = 4`, `bits = 3`,
+/-- **Anti-vacuity: the hypotheses hold at the unit's witness point.**  `m = 4`, `bits = 3`,
 `N = 3`, `a = ainv = 2`, `rec = 19`, the order `j = 2`, in the block's own context
 (`blockCtx`): the reading of the parameters, the record base, the row's `requires` and its guard
 are theorems there, so `ideal_run_success` applies at every layout the footprint fits. -/

@@ -16,7 +16,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxDefs cxGadgets relocUmaChainRev_lower)
 open FormalRV.Audit.CainXu2026.RelocWords

@@ -15,7 +15,7 @@ import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDecideWitnesses
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -417,4 +417,4 @@ example :
   unfold qianxu_q_A_RSA2048 gidney_adder_RSA2048_T_count_verified
   exact tcount_gidney_adder_full_faithful_no_measurement 31
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

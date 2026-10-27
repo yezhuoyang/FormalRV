@@ -59,7 +59,7 @@ theorem sqrt_sum_normSq_le_add {ι : Type*} (s : Finset ι) (f g : ι → ℂ) :
   have h2 := Real.sq_sqrt hB
   nlinarith
 
-/-- ★ **The root of an event's mass is Lipschitz in the vector.** For two complex families on a
+/-- **The root of an event's mass is Lipschitz in the vector.** For two complex families on a
 finite set `s` and an event inside it, the root of the event's mass under `g` exceeds the root
 of its mass under `f` by at most the root of the squared distance on all of `s`. No
 normalisation is used. -/
@@ -77,7 +77,7 @@ theorem sqrt_event_sub_le {ι : Type*} (event s : Finset ι) (h : event ⊆ s)
     exact Finset.sum_le_sum_of_subset_of_nonneg h fun _ _ _ ↦ Complex.normSq_nonneg _
   linarith
 
-/-- ★ **The same for branch vectors.** A family of column vectors `ψ k`, `φ k` indexed by the
+/-- **The same for branch vectors.** A family of column vectors `ψ k`, `φ k` indexed by the
 keys `k` of a finite set, with an event on the keys: the root of the good keys' mass under `φ`
 exceeds that under `ψ` by at most the root of the total squared distance over all keys. -/
 theorem sqrt_branch_event_sub_le {κ : Type*} {n : Nat} (keys : Finset κ) (good : κ → Prop)
@@ -101,7 +101,7 @@ theorem sqrt_branch_event_sub_le {κ : Type*} {n : Nat} (keys : Finset κ) (good
     (Finset.product_subset_product_left (Finset.filter_subset good keys))
     (fun p ↦ ψ p.1 p.2 0) (fun p ↦ φ p.1 p.2 0)
 
-/-- ★ **The square-root sibling of `born_event_isometry_sub_sq_le`.** Under a shared isometry
+/-- **The square-root sibling of `born_event_isometry_sub_sq_le`.** Under a shared isometry
 the root of an event's mass moves by at most the distance of the two vectors before the
 isometry. Unlike the squared form it needs no normalisation, and it loses no square root. -/
 theorem sqrt_born_event_isometry_sub_le {m n : Nat} (event : Finset (Fin m))

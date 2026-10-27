@@ -1,6 +1,6 @@
 /-
   FormalRV.Audit.CainXu2026.Semantic.ChainQcla —
-  ★★★★★★★★ **THE FIRST CHAINED ROW OF `CainXu2026.prog`: `qclaComputeInv` FROM ITS THREE
+  **THE FIRST CHAINED ROW OF `CainXu2026.prog`: `qclaComputeInv` FROM ITS THREE
   CALLEES' PARSED ROWS.**
 
   ── WHAT THIS IS ─────────────────────────────────────────────────────────────
@@ -36,10 +36,10 @@
         the caller's `assumes` an instance of `qclaCarryInv`'s.
     (2) `xorN(n−1, u/2, p/2)` has bit `k` equal to `v_{k+1}`  — `testBit_xorNN` twice plus
         `testBit_clear_low`: `p_{k+1} = u_{k+1} ⊕ v_{k+1}` above bit 0, so the `qclaInitP` stage
-        cancels `u` out of the `qb` band.  ⚠ WIRE `qb` ITSELF IS NOT A TARGET (the call starts at
+        cancels `u` out of the `qb` band.  WIRE `qb` ITSELF IS NOT A TARGET (the call starts at
         index 1) and it already holds `p₀ = v₀`, because `u − u%2` is even.
     (3) `xorN(n, andN(n,u,v), andN(n,u,v)) = 0`  — `testBit_xorNN`/`testBit_andNN`.  The
-        `qclaInitG` stage clears the `qz` band it wrote in the forward direction.  ⚠ WIRE `qz+0`
+        `qclaInitG` stage clears the `qz` band it wrote in the forward direction.  WIRE `qz+0`
         IS NOT IN THAT BAND (`q[qz+1, qz+n+1)`) and already holds `0`, because `2·g` is even.
 
   ── THE LOCALITY ─────────────────────────────────────────────────────────────
@@ -49,7 +49,7 @@
   directly.
 
   ── THE TWO SHAPES OF A LOWERED LOOP ─────────────────────────────────────────
-  ⚠ `qclaInitP_correct` and `qclaInitG_correct` state their circuits as `Com` FOLDS, while
+  `qclaInitP_correct` and `qclaInitG_correct` state their circuits as `Com` FOLDS, while
   `qclaComputeInv_lower` produces `gateCom dim (computeInvGate …)` — a `Gate` TREE.  They are the
   same command and nothing said so until `gateCom_cxLevel_eq_foldl` /
   `gateCom_ccxLevel_eq_foldl` (`QParamSpec/GateLocality.lean` §3).
@@ -59,7 +59,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaLocality
--- ★ `cxInitGReq` lives here, and `QclaCarry` does NOT reach it: the two leaf lanes are siblings.
+-- `cxInitGReq` lives here, and `QclaCarry` does NOT reach it: the two leaf lanes are siblings.
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCcx
 
 set_option autoImplicit false
@@ -73,7 +73,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel
@@ -91,7 +91,7 @@ the `.prog` text breaks the pin, not the proof below it. -/
 /-! ## §1  THE BAND WIRES, ONCE
 
 Every band in this file is one of five, and each reads through `wires_strided_q` / `wires_range_q`
-with the same three context lookups.  ⚠ `Band.wires` computes the strided cell count as
+with the same three context lookups.  `Band.wires` computes the strided cell count as
 `(hi − lo + st − 1)/st`; `stride_cells` is what turns that into `n`, and it needs `0 < st`. -/
 
 /-! ## §2  THE CALLER'S CELLS
@@ -101,7 +101,7 @@ stages differ only in `pv` and `zb`, so every membership/consistency fact is pro
 
 /-! ## §3  DECODERS — the parsed writers, as `ciCells`
 
-⚠ THE FUEL IS DIFFERENT IN EVERY ROW, and that is fine: each decoder runs at ITS OWN row's fuel and
+THE FUEL IS DIFFERENT IN EVERY ROW, and that is fine: each decoder runs at ITS OWN row's fuel and
 produces the SAME fuel-free cell list.  What must NOT differ is the list. -/
 
 /-! ### §3b  `qclaCarryInv`'s own two writers, as cells (three bands: `qb`, `qz`, `qx`) -/
@@ -111,7 +111,7 @@ produces the SAME fuel-free cell list.  What must NOT differ is the list. -/
 /-! ## §4  BIT ARITHMETIC — the three facts that join the rows
 
 Each is one line, and each is the reason a stage's `ensures` is the next stage's `assumes`.
-⚠ (2) and (3) are also where the OFF-BY-ONE lives: `qclaInitP` starts at index 1 and `qclaInitG`
+(2) and (3) are also where the OFF-BY-ONE lives: `qclaInitP` starts at index 1 and `qclaInitG`
 writes `q[qz+1, …)`, so wire `qb` and wire `qz` are NOT touched and must already hold the right
 bit.  Both do, and for the same reason — `u − u%2` and `2·g` are EVEN. -/
 
@@ -132,7 +132,7 @@ back into a band predicate — the form `gIn` proves locality at. -/
 Each is `CellStep.ofRow` at that callee's `assumes`-cells, and each has the SAME five obligations:
 the pre-list sits inside the caller's (`hpre`), the callee's own post is what its row says
 (`hMc`, from `specTriple_meets`), and the caller's post splits by whether a wire is in the callee's
-window (`hM` / `hpostF`).  ⚠ The `exfalso` branches are not padding: they are exactly the
+window (`hM` / `hpostF`).  The `exfalso` branches are not padding: they are exactly the
 disjointness the artifact's `requires` states, and dropping any one of them makes the link false. -/
 
 /-! ### §6b  the index shift `qa + st·i = (qa+st) + st·(i−1)`
@@ -141,10 +141,10 @@ disjointness the artifact's `requires` states, and dropping any one of them make
 Every appearance of that is one of these two lines; `omega` cannot do it (`st·i` is a product of
 two variables) and `ring` needs the successor form. -/
 
-/-! ## §7  ★★★★★★★★ THE ROW — `qclaComputeInv` FROM ITS THREE CALLEES
+/-! ## §7  THE ROW — `qclaComputeInv` FROM ITS THREE CALLEES
 
 `specTriple_of_cellStep` takes the parsed `assumes` to the parsed `ensures`; the three links do the
-work; `CellStep.seq` twice is the whole composition.  ⚠ `gateCom dim (Gate.seq g h)` IS
+work; `CellStep.seq` twice is the whole composition.  `gateCom dim (Gate.seq g h)` IS
 `Com.useq (gateCom dim g) (gateCom dim h)` — definitionally — so the `show` below is free and no
 lowering lemma is needed to split the circuit. -/
 

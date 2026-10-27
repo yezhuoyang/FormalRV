@@ -29,7 +29,7 @@ open HoareLoop4LoopLabels (accumulator)
 open HoareAddNoCarryCoherent (recs)
 open HoareDlogTables (Tables)
 
-/-- ★ the `gLoop4` row on a pair of its members -/
+/-- the `gLoop4` row on a pair of its members -/
 theorem l4_pair (F : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, cc.lookupVar s = (v s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

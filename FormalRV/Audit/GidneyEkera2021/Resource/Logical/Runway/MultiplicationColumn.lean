@@ -252,7 +252,7 @@ theorem gMultiplicationRwLoaded_rw_R_count_parsed (dim we wm Wv b g p mv nwm tsz
     exact toI_of_natCast_eq (valN_mul _ _ _ _ _ _ _
       (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) hnv) hme)
 
-/-- ★ the `gMultiplicationRwLoaded` column -/
+/-- the `gMultiplicationRwLoaded` column -/
 theorem gMultiplicationRwLoaded_rw_R_count_parsed_holds (dim we wm Wv b g p mv nwm tsz : Nat)
     (tT tB : Nat → Nat) (hb : 0 < b) (hg : 0 < g) (hgp : g ≤ p)
     (hnw : (nwm - 1) * wm ≤ vwWidthN ((b + g - 1) / g) g p) (hw2 : 2 ≤ we + wm) (env : VarEnv)

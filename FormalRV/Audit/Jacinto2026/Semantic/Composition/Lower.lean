@@ -67,7 +67,7 @@ def jBody (cbE : GExpr) : Circ :=
   .seq (.X (.var "aBase")) (.seq (jCI "aBase" cbE) (.seq (jCI "bBase" (.add cbE (.var "initRec")))
     (.seq (jLoop cbE) (jLast cbE))))
 
-/-- ★ **The driver is these statements, text for text.** -/
+/-- **The driver is these statements, text for text.** -/
 theorem driver_body :
     (GadgetEnv.find jcGadgets "jcRecycled").map (·.body) = some (jBody (.var "cb")) := rfl
 
@@ -109,7 +109,7 @@ theorem c_eval_jcLoopCom (dim xw R0 nA wE nE : Nat) (Mf : Nat → BaseCom dim)
       rw [c_eval_useq, c_eval_useq, c_eval_useq, h]
       rfl
 
-/-- ★ **The lowered program runs the prefix and the `nF + 1` windows of the shared loop.** -/
+/-- **The lowered program runs the prefix and the `nF + 1` windows of the shared loop.** -/
 theorem c_eval_jcProgCom (dim aB xw R0 nA wE nE nF : Nat) (CA CB : BaseCom dim)
     (Mf : Nat → BaseCom dim) (ρ : DensityMat dim) :
     c_eval (jcProgCom dim aB xw R0 nA wE nE nF CA CB Mf) ρ =
@@ -154,7 +154,7 @@ theorem read_lower (dim N : Nat) (aenv : ArrEnv) (env venv : VarEnv) (v : String
       (fun i ↦ stage_var env aenv v he i "readBase" (by decide) (by decide) (by decide))
       (fun i ↦ stage_var env aenv v he i "nA" (by decide) (by decide) (by decide)) hs]
 
-/-- ★★ **The program lowers to the flip, the two initialisers and the window loop**, every
+/-- **The program lowers to the flip, the two initialisers and the window loop**, every
 callee as its contract states. -/
 theorem prog_lower (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : String → Nat)
     (T : Nat → Nat) (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env0 aenv = v name)

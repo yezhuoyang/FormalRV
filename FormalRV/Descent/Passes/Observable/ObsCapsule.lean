@@ -103,7 +103,7 @@ def DualOn (dim D : Nat) (W : List Nat) (I : DensityMat dim → DensityMat dim) 
   ∀ O : Square dim, DObs D O → ∃ O', DObs D O' ∧
     ∀ X, CleanOn dim W X → (O * I X).trace = (O' * X).trace
 
-/-- ★ **An observable capsule** against an ideal map `I` on the data. -/
+/-- **An observable capsule** against an ideal map `I` on the data. -/
 structure OCapsule (dim D M lo hi : Nat) (Cp : BaseCom dim) (I : DensityMat dim → DensityMat dim)
     (ε : ℝ) : Prop where
   ordered : lo ≤ hi
@@ -123,7 +123,7 @@ structure OCapsule (dim D M lo hi : Nat) (Cp : BaseCom dim) (I : DensityMat dim 
   ideal : DualOn dim D (pool M lo hi) I
   error_nonneg : 0 ≤ ε
 
-/-- ★★ **Sequence: the errors add.** -/
+/-- **Sequence: the errors add.** -/
 theorem OCapsule.seq {a b c : Nat} {P1 P2 : BaseCom dim} {I1 I2 : DensityMat dim → DensityMat dim}
     {e1 e2 : ℝ} (h1 : OCapsule dim D M a b P1 I1 e1) (h2 : OCapsule dim D M b c P2 I2 e2) :
     OCapsule dim D M a c (Com.useq P1 P2) (I2 ∘ I1) (e1 + e2) := by
@@ -201,7 +201,7 @@ theorem OCapsule.skip (r : Nat) (hr : D ≤ r) (hb : r ≤ M) (hM : M < dim) :
 def Invis (D : Nat) (J : DensityMat dim → DensityMat dim) : Prop :=
   ∀ O : Square dim, (∀ w, D ≤ w → CommutesAt O w) → ∀ X, (O * J X).trace = (O * X).trace
 
-/-- ★ **An exact capsule is an observable capsule with error zero**, when its junk is invisible to
+/-- **An exact capsule is an observable capsule with error zero**, when its junk is invisible to
 data observables and its source is a well-formed command. -/
 theorem OCapsule.of_exact {lo hi : Nat} {Cp Cs : BaseCom dim} {J : DensityMat dim → DensityMat dim}
     (h : FormalRV.QParamSpecPPM.RegionComposition.Capsule dim D M lo hi Cp Cs J)
@@ -255,7 +255,7 @@ theorem OCapsule.source_congr {lo hi : Nat} {Cp Cs Cs' : BaseCom dim} {ε : ℝ}
 
 /-! ## A retained-record branch -/
 
-/-- ★★ **The branch rule.**  A body's capsule, run only when the retained record `r` (a data wire)
+/-- **The branch rule.**  A body's capsule, run only when the retained record `r` (a data wire)
 reads one, is a capsule for the branch with the same error.  The unselected branch is the same
 on both sides, so only the body's error remains, on the selected part of the state. -/
 theorem OCapsule.cond {lo hi r : Nat} {Bp Bs : BaseCom dim} {ε : ℝ}

@@ -66,7 +66,7 @@ def countNameL : List Char → List Char
   | '!' :: 'c' :: 't' :: 'l' :: '!' :: r => 'c' :: 't' :: 'l' :: '_' :: countNameL r
   | r => r
 
-/-- ★ **The identifier of a gadget's count functions**: `!rev!g` is `rev_g`, `!ctl!g` is `ctl_g`,
+/-- **The identifier of a gadget's count functions**: `!rev!g` is `rev_g`, `!ctl!g` is `ctl_g`,
 `!rev!!ctl!g` is `rev_ctl_g`; a name that does not start with `!` is its own identifier (the
 fast path keeps the kernel's evaluation of a source gadget's name as cheap as before). -/
 def countName (n : String) : String :=
@@ -82,7 +82,7 @@ def CountKind.fnameRaw : CountKind → String → String
   | .L, n => "NL_" ++ n
   | .T, n => "NT_" ++ n
 
-/-- ★ **On a name that does not start with `!` the two rules agree**: in particular on every
+/-- **On a name that does not start with `!` the two rules agree**: in particular on every
 gadget of the three paper artifacts, which derive no gadget. -/
 theorem fname_eq_raw (k : CountKind) (n : String) (h : n.startsWith "!" = false) :
     k.fname n = k.fnameRaw n := by
@@ -178,10 +178,10 @@ def renderLoop (v : String) (lo hi : GExpr) (body : Lin) : Except String Lin :=
     | .lit 0 => pure (0, [.sum v h body.toExpr])
     | _ => pure (0, [.sum v h (.iteCmp .lt (.var v) (← sidx lo) (.lit 0) body.toExpr)])
 
-/-- ★ **The count of a body, as a linear form of specification expressions.** -/
+/-- **The count of a body, as a linear form of specification expressions.** -/
 def renderLin (k : CountKind) : QParamPPMAST → Except String Lin
   | .nop => pure (0, [])
-  -- ★ a record parity is classical: no logical step, no magic state
+  -- a record parity is classical: no logical step, no magic state
   | .parityC _ _ _ _ _ => pure (0, [])
   | .meas q c => pure (k.leaf (.meas q c), [])
   | .measP P d => pure (k.leaf (.measP P d), [])
@@ -247,7 +247,7 @@ def pOK (S A : List String) : QParamPPMAST → Bool
 
 /-! ## Context agreement -/
 
-/-- ★ The specification context agrees with the environment off the names `S`, and on the arrays
+/-- The specification context agrees with the environment off the names `S`, and on the arrays
 `A`. -/
 def AgreeOff (S A : List String) (env : VarEnv) (ae : ArrEnv) (c : Ctx) : Prop :=
   (∀ s, S.contains s = false → c.lookupVar s = ((GExpr.var s).eval env ae : ℂ)) ∧
@@ -271,7 +271,7 @@ theorem eval_iteCmp (de : DefEnv) (fuel : Nat) (c : Ctx) (op : CmpOp) (a b x y :
       if cmpHolds op (SExpr.evalF de fuel c a) (SExpr.evalF de fuel c b) then
         SExpr.evalF de fuel c x else SExpr.evalF de fuel c y := by simp [SExpr.evalF]
 
-/-- ★ **The index translation evaluates to the index**, in an agreeing context. -/
+/-- **The index translation evaluates to the index**, in an agreeing context. -/
 theorem sidx_value {S A : List String} {env : VarEnv} {ae : ArrEnv} {c : Ctx}
     (h : AgreeOff S A env ae c) (de : DefEnv) (fuel : Nat) :
     ∀ (e : GExpr) (s : SExpr), sidx e = .ok s → gOK S A e = true →
@@ -524,7 +524,7 @@ theorem renderPred_value {S A : List String} {env : VarEnv} {ae : ArrEnv} {c : C
             exact_mod_cast hb
           simp [hb]
 
-/-- ★ **The table of count functions**: every gadget's count is a `define`, found first under its
+/-- **The table of count functions**: every gadget's count is a `define`, found first under its
 name, whose body reads what `pOK` allows. -/
 def TableOK (k : CountKind) (genv : PPMGadgetEnv) (de : DefEnv) (S A : List String) : Prop :=
   ∀ g ∈ genv, ∃ l : Lin, renderLin k g.body = .ok l ∧
@@ -542,7 +542,7 @@ theorem sum_foldl_re (de : DefEnv) (F : Nat) (c : Ctx) (v : String) (n : Nat) (b
       ((List.range n).map (fun j ↦ (SExpr.evalF de F (c.withVar v ((j : ℕ) : ℂ)) body).re)).sum := by
   rw [foldl_add_re]; simp
 
-/-- ★★★ **The count expression bounds the count of the instantiated program.**  At every fuel
+/-- **The count expression bounds the count of the instantiated program.**  At every fuel
 `F` at least the instantiation's, in a context agreeing with the environment, and with every
 request's array entry at least its weight. -/
 theorem renderLin_sound (k : CountKind) {genv : PPMGadgetEnv} {ae : ArrEnv} {de : DefEnv}

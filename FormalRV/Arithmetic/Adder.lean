@@ -18,7 +18,7 @@
 -/
 import FormalRV.Arithmetic.Correctness
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -148,4 +148,4 @@ theorem decodeReg_succ_eq (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
   rw [List.range_succ, List.foldl_append]
   simp only [List.foldl_cons, List.foldl_nil]
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

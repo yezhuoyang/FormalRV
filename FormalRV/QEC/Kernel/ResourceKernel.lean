@@ -22,7 +22,7 @@
     * a merge must span at least two patches                                        (closes A3)
     * every transition is checked against a finite `Device`                          (closes A4)
 
-  ## ★ WHY THIS IS THE SCALABILITY ARGUMENT
+  ## WHY THIS IS THE SCALABILITY ARGUMENT
 
   The question this layer exists to answer is whether a Shor-scale lattice-surgery program can be
   verified without expanding its trace.  It can, and §7 is the reason:
@@ -35,7 +35,7 @@
   with the program's runtime.  That is the sense in which a compact parametric generator can be a
   COMPLETE compilation result rather than an estimate.
 
-  ## ⚠ WHAT THIS MODULE DOES **NOT** DO
+  ## WHAT THIS MODULE DOES **NOT** DO
 
   * It does not prove the emitted syndrome circuit is fault-tolerant, nor that logical distance
     survives concurrent operations.  It proves SPACE SAFETY (disjointness + capacity) and PROTOCOL
@@ -151,7 +151,7 @@ def ge2021Board : Device :=
 
 /-! ## §3. Kernel state and the INVARIANT.
 
-⚠ The invariant is deliberately GLOBAL (pairwise disjointness over the whole live set, total area
+The invariant is deliberately GLOBAL (pairwise disjointness over the whole live set, total area
 against the device) while §5's transition guards are LOCAL (one new region against the live set).
 Keeping the two different is what makes §6 a theorem rather than a guard restating its own input —
 this repository has shipped guards that certified exactly the defect they were written to catch. -/
@@ -238,14 +238,14 @@ inductive QECOp where
   changes no FLOORPLAN state — the bank is a separate resource — but it has real latency and real
   qubits, which `Resource`/`Audit` charge. -/
   | magic (kind : MagicKind) (n : Nat)
-  /-- **A PAULI-FRAME UPDATE.**  ★ APPENDED AT THE END, never in the middle.
+  /-- **A PAULI-FRAME UPDATE.**  APPENDED AT THE END, never in the middle.
 
   It touches NO floorplan state: no patch comes online, no corridor is granted, no seam opens, no
   magic is drawn.  So `step` accepts it unconditionally and every `Resource` column charges it
   ZERO — and because it is a constructor rather than an omission, "a frame costs nothing" is a
   fact the ground semantics states rather than a claim in a docstring.
 
-  ⚠ IT IS NOT `skip`, AND THERE IS NO `skip` HERE.  `QECOp` is the reference monitor's alphabet;
+  IT IS NOT `skip`, AND THERE IS NO `skip` HERE.  `QECOp` is the reference monitor's alphabet;
   the reason this arm exists is that `evalStmt` must be TOTAL on `QECStmt`, which gained
   `frameUpd`/`condFrame` so the `.qec` layer could stop erasing the 2978 frame statements its own
   source carries. -/
@@ -295,11 +295,11 @@ def step (M : Device) (s : Kern) : QECOp → Option Kern
   | .release => if canRelease s then some { s with grant := none } else none
   | .decode _ => some s
   | .magic _ _ => some s
-  -- ★ UNCONDITIONALLY ACCEPTED, and the state is UNCHANGED: a frame update is classical
+  -- UNCONDITIONALLY ACCEPTED, and the state is UNCHANGED: a frame update is classical
   --   bookkeeping.  There is no guard because there is nothing it could violate.
   | .frame => some s
 
-/-! ## §6. ★ ONE-STEP PRESERVATION.
+/-! ## §6. ONE-STEP PRESERVATION.
 
 The local guard plus the global invariant give the global invariant again.  `alloc` is the case
 with content: it needs `disjointR_symm`, because the guard checks the NEW patch against the grant
@@ -387,7 +387,7 @@ theorem step_preserves (M : Device) (s s' : Kern) (op : QECOp)
       simp only [step] at hstep
       cases hstep
       exact hinv
-  -- ★ THE FRAME CASE IS THE `decode`/`magic` CASE: the state is returned unchanged, so the
+  -- THE FRAME CASE IS THE `decode`/`magic` CASE: the state is returned unchanged, so the
   --   invariant is the hypothesis.  No guard, because there is nothing a frame could violate.
   | frame =>
       simp only [step] at hstep
@@ -406,7 +406,7 @@ theorem step_preserves (M : Device) (s s' : Kern) (op : QECOp)
         · intro h; exact absurd h (by rw [hr.2]; simp)
       · rw [if_neg hr] at hstep; simp at hstep
 
-/-! ## §7. ★★ THE SCALABILITY THEOREM.
+/-! ## §7. THE SCALABILITY THEOREM.
 
 Safety for a trace of ANY length, and for a loop body run ANY number of times, from one induction.
 Nothing here grows with the program's runtime — the property that lets a compact parametric
@@ -419,7 +419,7 @@ def run (M : Device) (s : Kern) : List QECOp → Option Kern
                  | none => none
                  | some s' => run M s' ops
 
-/-- **★ SAFETY FOR A TRACE OF ANY LENGTH.** -/
+/-- **SAFETY FOR A TRACE OF ANY LENGTH.** -/
 theorem run_preserves (M : Device) : ∀ (ops : List QECOp) (s s' : Kern),
     KernOK M s → run M s ops = some s' → KernOK M s'
   | [], s, s', hinv, hrun => by
@@ -439,7 +439,7 @@ def runLoop (M : Device) (body : List QECOp) : Kern → Nat → Option Kern
                 | none => none
                 | some s' => runLoop M body s' n
 
-/-- **★★ SAFETY AT EVERY TRIP COUNT.**  Proved by induction on `n`, at arbitrary `n`: a body run
+/-- **SAFETY AT EVERY TRIP COUNT.**  Proved by induction on `n`, at arbitrary `n`: a body run
 `10^10` times is covered by the same proof term as a body run twice.  This is what makes a
 parametric Shor-scale program verifiable without expanding it. -/
 theorem runLoop_preserves (M : Device) (body : List QECOp) : ∀ (n : Nat) (s s' : Kern),
@@ -453,7 +453,7 @@ theorem runLoop_preserves (M : Device) (body : List QECOp) : ∀ (n : Nat) (s s'
           rw [hb] at hrun
           exact runLoop_preserves M body n t s' (run_preserves M body s t hinv hb) hrun
 
-/-- **★ THE DEVICE BOUND IS NEVER EXCEEDED**, at any trip count.  This is what a resource claim
+/-- **THE DEVICE BOUND IS NEVER EXCEEDED**, at any trip count.  This is what a resource claim
 actually needs: not "the tally says it fits" but "the machine is never over-committed, at any point
 of any execution". -/
 theorem runLoop_respects_device (M : Device) (body : List QECOp) (n : Nat) (s s' : Kern)
@@ -462,13 +462,13 @@ theorem runLoop_respects_device (M : Device) (body : List QECOp) (n : Nat) (s s'
   let h := runLoop_preserves M body n s s' hinv hrun
   ⟨h.patches, h.area⟩
 
-/-- **★ AND PATCHES NEVER OVERLAP**, at any trip count — the space-safety half. -/
+/-- **AND PATCHES NEVER OVERLAP**, at any trip count — the space-safety half. -/
 theorem runLoop_no_overlap (M : Device) (body : List QECOp) (n : Nat) (s s' : Kern)
     (hinv : KernOK M s) (hrun : runLoop M body s n = some s') :
     pairwiseDisjoint s'.live = true :=
   (runLoop_preserves M body n s s' hinv hrun).disj
 
-/-! ## §8. ★ ADMISSION CONTROL — the predicate whose absence is attack 4.
+/-! ## §8. ADMISSION CONTROL — the predicate whose absence is attack 4.
 
 Safety says the machine is never over-committed *during* a run.  Admission says *before* the run
 whether it can be accepted at all.  Both are needed: safety alone is satisfied by a kernel that
@@ -488,7 +488,7 @@ def admits (M : Device) (D : Demand) : Bool :=
   && decide (D.cells ≤ M.maxCells)
   && decide (D.checksPerRound ≤ M.decoderChecksPerRound)
 
-/-- **★ ADMISSION IS SOUND FOR THE KERNEL.**  Anything the kernel actually runs to completion was
+/-- **ADMISSION IS SOUND FOR THE KERNEL.**  Anything the kernel actually runs to completion was
 admissible.  This is the link that makes the planning-time test meaningful rather than advisory. -/
 theorem admits_of_run (M : Device) (ops : List QECOp) (s s' : Kern)
     (hinv : KernOK M s) (hrun : run M s ops = some s') :
@@ -497,9 +497,9 @@ theorem admits_of_run (M : Device) (ops : List QECOp) (s s' : Kern)
   simp only [admits, Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨⟨h.patches, h.area⟩, Nat.zero_le _⟩
 
-/-! ## §9. ★★ THE FOUR ATTACKS, REFUTED — and a POSITIVE control.
+/-! ## §9. THE FOUR ATTACKS, REFUTED — and a POSITIVE control.
 
-⚠ Each attack below differs from `baseline_accepted` in exactly ONE way, so a refusal is
+Each attack below differs from `baseline_accepted` in exactly ONE way, so a refusal is
 ATTRIBUTABLE to the defect it targets.  A negative control that differs in two places proves
 nothing about either. -/
 
@@ -526,7 +526,7 @@ theorem baseline_accepted :
       [.alloc pA, .alloc pB, .request corridorAB, .merge [0, 1],
        .extract 3, .split, .release]).isSome = true := by decide
 
-/-- **★ ATTACK 1 REFUTED — a grant must be a ROUTE, not a number.**  Same program, same one-tile
+/-- **ATTACK 1 REFUTED — a grant must be a ROUTE, not a number.**  Same program, same one-tile
 grant, but placed where it touches neither patch: the merge is REFUSED.  `RoutingRealizable`'s
 `0 < ancillaPerMerge` cannot express this, because it never sees a region. -/
 theorem attack1_disconnected_grant_refused :
@@ -534,7 +534,7 @@ theorem attack1_disconnected_grant_refused :
       [.alloc pA, .alloc pB, .request [(3, 3)], .merge [0, 1],
        .extract 3, .split, .release]).isSome = false := by decide
 
-/-- **★ ATTACK 2 REFUTED — the kernel SEES distance.**  The corridor that joins two neighbouring
+/-- **ATTACK 2 REFUTED — the kernel SEES distance.**  The corridor that joins two neighbouring
 patches does NOT join two distant ones.  Attack 2 is that `ancillaPerMerge k d` prices these
 identically; here they are not even both legal. -/
 theorem attack2_far_merge_refused_with_short_corridor :
@@ -554,7 +554,7 @@ theorem attack2_far_merge_accepted_with_long_corridor :
 refutation. -/
 theorem far_costs_more_than_near : corridorAB.length < corridorFar.length := by decide
 
-/-- **★ ATTACK 3 REFUTED — a merge over NO patches.**  `LasProtocol` accepts `merge z []`; the
+/-- **ATTACK 3 REFUTED — a merge over NO patches.**  `LasProtocol` accepts `merge z []`; the
 kernel refuses it. -/
 theorem attack3_empty_merge_refused :
     (run tinyBoard emptyKern
@@ -568,7 +568,7 @@ theorem attack3_singleton_merge_refused :
       [.alloc pA, .alloc pB, .request corridorAB, .merge [0],
        .extract 3, .split, .release]).isSome = false := by decide
 
-/-- **★ ATTACK 4 REFUTED — demand is bounded by a device.**  A corridor larger than the machine is
+/-- **ATTACK 4 REFUTED — demand is bounded by a device.**  A corridor larger than the machine is
 refused at the syscall. -/
 theorem attack4_oversized_request_refused :
     (run tinyBoard emptyKern
@@ -600,7 +600,7 @@ theorem patch_budget_binds :
       [.alloc [(0,0)], .alloc [(1,0)], .alloc [(2,0)], .alloc [(3,0)],
        .alloc [(4,0)]]).isSome = false := by decide
 
-/-- **★ AND THE INVARIANT HOLDS OF THE ACCEPTED RUN.**  Ties §9's positive control back to §6: the
+/-- **AND THE INVARIANT HOLDS OF THE ACCEPTED RUN.**  Ties §9's positive control back to §6: the
 program that is accepted is accepted *in a state satisfying the invariant*. -/
 theorem baseline_run_preserves_invariant (s' : Kern)
     (h : run tinyBoard emptyKern

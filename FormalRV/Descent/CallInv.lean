@@ -144,7 +144,7 @@ theorem expand_add (genv : GadgetEnv) : ∀ (m n : Nat) (c : Circ),
       rw [ih n (c.expand1 genv)]
       rfl
 
-/-- **★ FUEL STABILITY.**  Once `fuel` suffices — i.e. the result is call-free — every larger
+/-- **FUEL STABILITY.**  Once `fuel` suffices — i.e. the result is call-free — every larger
 budget produces the *literally same* program.  So `expand genv fuel c` above the threshold is a
 function of `c` alone, and "the inlined program" is well defined. -/
 theorem expand_stable (genv : GadgetEnv) (fuel k : Nat) (c : Circ)
@@ -202,13 +202,13 @@ fuel comes free from `expand_stable`, at zero further kernel cost. -/
 -- the frozen program's gadget library bottoms out: no `inv` either, which is what `noCall` adds.
 #guard (Circ.expand shorGadgets 16 shorProgram).noCall = true
 
-/-- **★ `expand_noCall` at the frozen program — the kernel-checked threshold.**
+/-- **`expand_noCall` at the frozen program — the kernel-checked threshold.**
 Nine `expand1` passes fully inline `shorProgram` against `shorGadgets`: no `call` and no
 unresolved `inv` remains.  Checked by the KERNEL (`decide`), not by `#eval`. -/
 theorem shorProgram_expand9_noCall :
     (Circ.expand shorGadgets 9 shorProgram).noCall = true := by decide
 
-/-- **★★ `expand_noCall`, for EVERY sufficient fuel.**  One kernel evaluation (above) plus
+/-- **`expand_noCall`, for EVERY sufficient fuel.**  One kernel evaluation (above) plus
 `expand_stable` gives the whole tail of the fuel axis — including the `16` that
 `AuditManifest.lean:37` and `ShorFull.shorProgramExpanded` actually use. -/
 theorem shorProgram_expand_noCall (fuel : Nat) (h : 9 ≤ fuel) :
@@ -403,10 +403,10 @@ theorem callsIdM_expand1 {genv : GadgetEnv} (hid : ∀ d ∈ genv, callsIdM d.bo
       rw [iha h.1, ihb h.2]; rfl
   | forRange _ _ _ b ih | forRangeH _ _ _ b ih | forRangeDown _ _ b ih => intro h; exact ih h
 
-/-- **★ THE DESCENT STEP.**  One `expand1` pass strictly lowers the rank ceiling of the calls that
+/-- **THE DESCENT STEP.**  One `expand1` pass strictly lowers the rank ceiling of the calls that
 remain — and preserves definedness, so the argument can be iterated.
 
-⚠ RESTATED 2026-10-03: two hypotheses added, `callsIdM c` (identity placements) and `hnr`
+RESTATED 2026-10-03: two hypotheses added, `callsIdM c` (identity placements) and `hnr`
 (no reversed gadget NAMES), because `Circ.expand1` gained placement and direction and the step is
 FALSE without them (§1c-0).  The conclusion is unchanged.  (The gadget-body guard `hid` is needed
 only to ITERATE the step, so it appears in `expand_hasCall_false_of_rank`, not here.) -/
@@ -476,11 +476,11 @@ theorem expand1_rank {genv : GadgetEnv} {rank : String → Nat}
   | forRange _ _ _ b ih | forRangeH _ _ _ b ih | forRangeDown _ _ b ih =>
       intro m hd hc hr; exact ih m hd hc hr
 
-/-- **★★ THE FUEL BOUND.**  In a stratified, closed environment, fuel `m` inlines every call whose
+/-- **THE FUEL BOUND.**  In a stratified, closed environment, fuel `m` inlines every call whose
 rank is below `m`.  In particular: `m = 1 + max rank` always suffices, and the bound is a
 statement about the ENVIRONMENT's shape, not about any particular program's size.
 
-⚠ RESTATED 2026-10-03 with the same two guards as `expand1_rank` (§1c-0); conclusion unchanged. -/
+RESTATED 2026-10-03 with the same two guards as `expand1_rank` (§1c-0); conclusion unchanged. -/
 theorem expand_hasCall_false_of_rank {genv : GadgetEnv} {rank : String → Nat}
     (hs : Stratified genv rank) (hcl : GenvClosed genv)
     (hid : ∀ d ∈ genv, callsIdM d.body = true) (hnr : ∀ d ∈ genv, isRev d.name = false) :
@@ -611,13 +611,13 @@ theorem eval_congr {e₁ e₂ : VarEnv} (h : EnvEq e₁ e₂) (aenv : ArrEnv) :
   | pow a b iha ihb => simp only [nexpr_eval, iha, ihb]
   | mod a b iha ihb => simp only [nexpr_eval, iha, ihb]
   | idx n i ih => simp only [nexpr_eval, ih]
-  -- ★ `ifLt` transfers like every other node: `eval` branches on the two comparands, and the IHs
+  -- `ifLt` transfers like every other node: `eval` branches on the two comparands, and the IHs
   --   already equate all four subexpressions.
   | tableMax n i ih => simp only [nexpr_eval, ih]
-  -- ★ `ifLt` transfers like every other node: `eval` branches on the two comparands, and the IHs
+  -- `ifLt` transfers like every other node: `eval` branches on the two comparands, and the IHs
   --   already equate all four subexpressions.
   | ifLt x y a b ihx ihy iha ihb => simp only [nexpr_eval, ihx, ihy, iha, ihb]
-  -- ★ and so does a record band (`GExpr.recBand`, `GRAMMAR.md` §7): `eval` decodes from the
+  -- and so does a record band (`GExpr.recBand`, `GRAMMAR.md` §7): `eval` decodes from the
   --   three index expressions and the `ArrEnv`, which this lemma holds fixed.
   | recBand lo hi st ihlo ihhi ihst => simp only [nexpr_eval, ihlo, ihhi, ihst]
 
@@ -629,7 +629,7 @@ theorem pred_congr {e₁ e₂ : VarEnv} (h : EnvEq e₁ e₂) (aenv : ArrEnv) :
   | isZero e => simp only [GPred.eval, eval_congr h aenv]
   | nonzero e => simp only [GPred.eval, eval_congr h aenv]
 
-/-- **★ `applyNat` respects lookup-equality of environments.**  Proved by a plain structural
+/-- **`applyNat` respects lookup-equality of environments.**  Proved by a plain structural
 induction; the three loop arms are where it earns its keep, since the binder must be pushed
 through the equality (`EnvEq.cons`). -/
 theorem applyNat_congr : ∀ (c : Circ) {e₁ e₂ : VarEnv}, EnvEq e₁ e₂ →
@@ -774,12 +774,12 @@ theorem eval_ground : ∀ (e : GExpr), GroundE e = true → ∀ (e₁ e₂ : Var
       intro h e₁ e₂ aenv
       have hi : GroundE i = true := (groundE_iff i).mpr ((groundE_iff _).mp h)
       simp only [nexpr_eval, ih hi e₁ e₂ aenv]
-  -- ★ `split` is stated for a BINARY node, so it does not reach a 4-ary one; the append is peeled
+  -- `split` is stated for a BINARY node, so it does not reach a 4-ary one; the append is peeled
   --   directly.  `freeVars` of `ifLt` is `x ++ y ++ a ++ b`, and `++` is LEFT-associative, so the
   --   conjunction `List.append_eq_nil_iff` produces is left-nested: `((x ∧ y) ∧ a) ∧ b`.
   | ifLt x y a b ihx ihy iha ihb =>
       intro h e₁ e₂ aenv
-      -- ⚠ `GExpr.freeVars` does NOT reduce by `rfl` here (it threads a `bound` argument), so the
+      -- `GExpr.freeVars` does NOT reduce by `rfl` here (it threads a `bound` argument), so the
       --   append form has to be produced by `simp`, not by a type ascription.
       have h0 := (groundE_iff _).mp h
       simp only [FormalRV.Symbolic.NExpr.freeVars, List.append_eq_nil_iff] at h0
@@ -789,7 +789,7 @@ theorem eval_ground : ∀ (e : GExpr), GroundE e = true → ∀ (e₁ e₂ : Var
         ihy ((groundE_iff y).mpr hy) e₁ e₂ aenv,
         iha ((groundE_iff a).mpr ha) e₁ e₂ aenv,
         ihb ((groundE_iff b).mpr hb) e₁ e₂ aenv]
-  -- ★ THE SAME PEEL, THREE WAYS.  ⚠ `++` is LEFT-associative, so `lo ++ hi ++ st` is
+  -- THE SAME PEEL, THREE WAYS.  `++` is LEFT-associative, so `lo ++ hi ++ st` is
   --   `(lo ++ hi) ++ st` and the conjunction `List.append_eq_nil_iff` produces is left-nested.
   | recBand lo hi st ihlo ihhi ihst =>
       intro h e₁ e₂ aenv
@@ -835,7 +835,7 @@ theorem GroundSub_filter (P : String × GExpr → Bool) : ∀ (σ : List (String
       · rw [List.filter_cons_of_neg (by simpa using hp)]
         exact ih (by simpa [GroundSub] using h.2)
 
-/-- **★ THE RE-ASSOCIATION LEMMA.**  Substituting under a binder puts `σ` OUTSIDE the binder;
+/-- **THE RE-ASSOCIATION LEMMA.**  Substituting under a binder puts `σ` OUTSIDE the binder;
 evaluating in the extended environment puts the binder outside `σ`.  Those two environments are
 different lists that answer every lookup alike — provided the entries `σ` contributes are the
 ones `substE` kept (it drops exactly the binder's own name).
@@ -1022,7 +1022,7 @@ theorem R_ForRangeDown {σ env} {v : String} {hi : GExpr} {b : Circ}
 
 /-! ### §2d. ASSEMBLY — one rule application per constructor. -/
 
-/-- **★ SUBSTITUTION IS SOUND.**  Bookkeeping only: every constructor discharges by its own rule.
+/-- **SUBSTITUTION IS SOUND.**  Bookkeeping only: every constructor discharges by its own rule.
 All the mathematics lives in §2c, which is what makes each obligation separately checkable. -/
 theorem substAt : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv),
     GroundSub σ = true → SubstAt σ env c := by
@@ -1055,14 +1055,14 @@ theorem substAt : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv),
 
 /-! ### §2e. THE β-RULE — what an inlined call means. -/
 
-/-- **★★ THE β-RULE FOR GADGET CALLS.**  Inlining `call n args` and running the result is running
+/-- **THE β-RULE FOR GADGET CALLS.**  Inlining `call n args` and running the result is running
 the gadget's BODY in the environment that binds its formal parameters to the arguments' values.
 
 This is the compositional statement `applyNat` alone cannot make (an un-inlined `call` denotes the
 identity by design), and it is what lets a gadget be verified ONCE, at its own parameters, and
 then used.
 
-⚠ RESTATED 2026-10-03: `hn : isRev n = false` added.  `Circ.expand1` now looks up `dropRev n`
+RESTATED 2026-10-03: `hn : isRev n = false` added.  `Circ.expand1` now looks up `dropRev n`
 (and reverses the body) when `n` carries the reversal marker, so for a gadget literally NAMED
 `!rev!g` the old statement is false.  `!` is not a surface identifier character, so every parsed
 call discharges `hn` by `decide`.  A reversed call (`Circ.callRev`) is not covered here. -/
@@ -1101,8 +1101,8 @@ impossible exactly then, and `q + 2·k` is fine as long as the callee does not i
 §2h proves that this suffices, so §2c's rules fire all the way down. -/
 
 -- Every loop binder a program introduces.
--- ⚠⚠ DE-DUPLICATED 2026-08-17 — canonical definition is `Circ.loopBinders` (`GateLang.lean` §8b).
--- ⚠ 2026-08-23: the de-duplication deleted the `def` but LEFT ITS `/-- … -/` BEHIND, which is a
+-- DE-DUPLICATED 2026-08-17 — canonical definition is `Circ.loopBinders` (`GateLang.lean` §8b).
+-- 2026-08-23: the de-duplication deleted the `def` but LEFT ITS `/-- … -/` BEHIND, which is a
 --   PARSE ERROR ("unexpected token '/--'; expected 'lemma'").  Demoted to a line comment;
 --   `scripts/checks/check_orphan_docstring.py` now catches this class repo-wide.
 -- ✓ 2026-10-03: the remaining API-drift breakage (the `expand1` call arm, `ifLt`'s left-nested
@@ -1165,7 +1165,7 @@ theorem eval_cons_notFree : ∀ (e : GExpr) (s : String), s ∉ e.freeVars [] �
   | tableMax n i ih =>
       intro s h k env aenv
       simp only [nexpr_eval, ih s h k env aenv]
-  -- ★ three peels of the same binary `split`, and they come off the LEFT: `ifLt`'s `freeVars` is
+  -- three peels of the same binary `split`, and they come off the LEFT: `ifLt`'s `freeVars` is
   --   `x ++ y ++ a ++ b`, a left-nested append (`++` is left-associative).
   | ifLt x y a b ihx ihy iha ihb =>
       intro s h k env aenv
@@ -1174,7 +1174,7 @@ theorem eval_cons_notFree : ∀ (e : GExpr) (s : String), s ∉ e.freeVars [] �
       obtain ⟨hx, hy⟩ := split _ _ s h2
       simp only [nexpr_eval, ihx s hx k env aenv, ihy s hy k env aenv,
         iha s ha k env aenv, ihb s hb k env aenv]
-  -- ★ TWO peels for a record band, and they come off the LEFT: `++` is left-associative, so
+  -- TWO peels for a record band, and they come off the LEFT: `++` is left-associative, so
   --   `lo ++ hi ++ st` is `(lo ++ hi) ++ st`.
   | recBand lo hi st ihlo ihhi ihst =>
       intro s h k env aenv
@@ -1183,7 +1183,7 @@ theorem eval_cons_notFree : ∀ (e : GExpr) (s : String), s ∉ e.freeVars [] �
       simp only [nexpr_eval, ihlo s hlo k env aenv, ihhi s hhi k env aenv,
         ihst s hst k env aenv]
 
-/-- **★ CAPTURE-FREEDOM DISCHARGES THE LOOP RULES' OBLIGATION** — the weaker hypothesis that
+/-- **CAPTURE-FREEDOM DISCHARGES THE LOOP RULES' OBLIGATION** — the weaker hypothesis that
 `GroundSub` was only ever a special case of. -/
 theorem stable_of_avoids {σ : List (String × GExpr)} {v : String}
     (h : ∀ p ∈ σ, v ∉ p.2.freeVars []) (env : VarEnv) (k : Nat) :
@@ -1205,7 +1205,7 @@ theorem AvoidsB_of_ground {σ : List (String × GExpr)} (hg : GroundSub σ = tru
   rw [this] at hs
   exact absurd hs List.not_mem_nil
 
-/-- **★★ SUBSTITUTION IS SOUND UNDER CAPTURE-FREEDOM.**  The same rules of §2c, assembled against
+/-- **SUBSTITUTION IS SOUND UNDER CAPTURE-FREEDOM.**  The same rules of §2c, assembled against
 the hereditary hypothesis — so the β-rule now fires through NESTED gadget inlining, where the
 arguments mention the caller's own loop index. -/
 theorem substAtA : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv),
@@ -1249,10 +1249,10 @@ theorem substAtA : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv),
         (fun p hp hv => ha p hp v hv (by simp [Circ.loopBinders])) env) (fun k => ih _ _ ?_)
       exact (ha.filter _).mono (fun x hx => List.mem_cons_of_mem _ hx)
 
-/-- **★★ THE β-RULE, COMPOSABLE FORM.**  The side condition is now decidable, hereditary, and
+/-- **THE β-RULE, COMPOSABLE FORM.**  The side condition is now decidable, hereditary, and
 satisfied by real gadget inlining: no argument may mention a loop binder of the CALLEE.
 
-⚠ RESTATED 2026-10-03 with `hn : isRev n = false`, for the reason given at `beta_call`. -/
+RESTATED 2026-10-03 with `hn : isRev n = false`, for the reason given at `beta_call`. -/
 theorem beta_call_avoids {genv : GadgetEnv} {n : String} {args : List GExpr} {d : GadgetDef}
     (hn : isRev n = false)
     (hd : genv.find n = some d)
@@ -1309,7 +1309,7 @@ def capC : Circ := .forRange "j" (.lit 0) (.lit 2) (.X (GExpr.var "x"))
 #guard Circ.applyNat [] (capC.substE capσ) (fun _ => false) 1 = true
 #guard Circ.applyNat (sigmaEval capσ [] ++ []) capC (fun _ => false) 1 = false
 
-/-- **★ THE CAPTURE OBSTRUCTION, PROVED.**  `SubstAt capσ [] capC` is FALSE.  A gap named and
+/-- **THE CAPTURE OBSTRUCTION, PROVED.**  `SubstAt capσ [] capC` is FALSE.  A gap named and
 demonstrated, not a caveat in a docstring. -/
 theorem substE_capture : ¬ SubstAt capσ [] capC := by
   intro h
@@ -1415,7 +1415,7 @@ theorem revRots_append (rs ss : List Rot) :
     revRots (rs ++ ss) = revRots ss ++ revRots rs := by
   simp [revRots]
 
-/-- **★ REVERSAL IS T-COUNT NEUTRAL.**  `Rot.inv` changes only `neg`, and the magic-state budget
+/-- **REVERSAL IS T-COUNT NEUTRAL.**  `Rot.inv` changes only `neg`, and the magic-state budget
 counts `π/8` ANGLES — so running a block backwards costs exactly what running it forwards costs.
 This is the resource-column statement, and it is what makes an uncompute's price predictable. -/
 theorem countPi8L_revRots (rs : List Rot) : countPi8L (revRots rs) = countPi8L rs := by
@@ -1432,7 +1432,7 @@ theorem lowerFlat_magicT_revRots (rs : List Rot) (a c : Nat) :
 
 /-! ### §4c. The DENOTATION — `revRots` really is the inverse operator. -/
 
-/-- **★★ `revRots` DENOTES THE INVERSE.**  Running the reversed, sign-flipped sequence after the
+/-- **`revRots` DENOTES THE INVERSE.**  Running the reversed, sign-flipped sequence after the
 original is the identity — EXACTLY, with no global phase and no approximation, because each
 cancellation is `rotOf θ · rotOf (−θ) = 1` (`rotOf_cancel`, already proved).
 
@@ -1506,7 +1506,7 @@ def Circ.toPPMI? (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (c : Circ) : Opt
 
 /-! ### §5a. NUMERIC VALIDATION of the extended compiler, before any proof. -/
 
--- ⚠ 2026-10-03: `Circ.inv` was DELETED on 2026-08-17 (reversal now rides on the callee's NAME,
+-- 2026-10-03: `Circ.inv` was DELETED on 2026-08-17 (reversal now rides on the callee's NAME,
 --   `Circ.callRev`), and with it `rotsI?`'s `inv` arm and the `demoInvC` witness these guards used.
 --   A reversed call is a CALL, so BOTH compilers refuse it — the gap §5 closed is open again for
 --   reversed calls.  The rotation-level content of an uncompute (`revRots`, §4) is validated
@@ -1588,7 +1588,7 @@ That pairing is the point: a compiler arm that produced the right list but the w
 would pass the first half and fail the second. -/
 
 -- `[R-Inv]`  **Assume the body compiles to `rs`; then `inv body` compiles to `revRots rs`.**
--- ⚠ 2026-08-23: likewise orphaned — the rule this described is gone and the docstring stayed,
+-- 2026-08-23: likewise orphaned — the rule this described is gone and the docstring stayed,
 --   giving "unexpected token '/-!'; expected 'lemma'".  Demoted to a line comment.
 -- WARNING (audit 2026-07-28): this rule DEFINES the compiler's treatment of `.inv` as `revRots`
 -- (reverse the list, flip each `Rot.neg`), and `R_Inv_denote` shows the two rotation sequences are

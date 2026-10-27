@@ -2,7 +2,7 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -1203,4 +1203,4 @@ theorem sqir_style_controlledModAddConst_gate_clean_from_BasicSetting
     (by omega : 1 ≤ n + 1) hN_pos hN_le hN2 hc hx hcontrol_out hcontrol_ne_flag
     h_control_workspace_lt
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

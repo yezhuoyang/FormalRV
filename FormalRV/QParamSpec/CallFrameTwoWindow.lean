@@ -1,6 +1,6 @@
 /-
   FormalRV.QParamSpec.CallFrameTwoWindow —
-  ★★★★★★ **THE CALL RULE WITH A READ WINDOW AND A WRITE WINDOW.**
+  **THE CALL RULE WITH A READ WINDOW AND A WRITE WINDOW.**
 
   `CellStep.ofCall` (`SpecTripleCallFrame.lean` §4) has ONE window `W`, doing three jobs at once:
 
@@ -27,14 +27,14 @@
   and a cell in `W \ V` **RIDES**: its post value is read off the CALLER's pre `L`, not off the
   callee's post `Mc`.  `hpostF : ∀ p ∈ M, ¬ V p.1 → p ∈ L` now covers it.
 
-  ⚠⚠ **NO SECOND PROOF PATH.**  Three things enforce that, all machine-checked below:
+  **NO SECOND PROOF PATH.**  Three things enforce that, all machine-checked below:
 
     1. §3 states the density-matrix argument ONCE, as `CellStep.ofMeet` ("π sends every label
        meeting `L` to a label meeting `M`").  That argument is currently INLINED twice — in
        `CellStep.ofCall` and in `CellStep.ofFrame`, whose docstring says outright that it "re-runs
        `ofCall`'s density-matrix argument with a different `hmeet`".  `ofMeet` is that shared core,
        and `CellStep.ofFrame_via_ofMeet` (§3) shows the second consumer is an instance of it.
-       ⚠ TODO for whoever may edit `SpecTripleCallFrame.lean`: MOVE `ofMeet` there and re-prove
+       TODO for whoever may edit `SpecTripleCallFrame.lean`: MOVE `ofMeet` there and re-prove
        `ofCall`/`ofFrame` from it, deleting the two inlined copies.  This file cannot: that module
        is registered and rebuilding it is not available here.
     2. §5 proves, for each of the FOUR existing one-window rules, a corollary whose statement is
@@ -45,7 +45,7 @@
     3. `WindowLocalRW W W π = WindowLocal W π` is `rfl` (§1): the locality predicate is not a new
        predicate either, it is the old one with the second window opened up.
 
-  ★ `V ⊆ W` is the intended discipline (a callee cannot write what it may not touch), and it is
+  `V ⊆ W` is the intended discipline (a callee cannot write what it may not touch), and it is
   where the two-window predicate meets the one-window one: `WindowLocalRW.toWindowLocal` and
   `WindowLocalRW.ofGate` both need it.  It is NOT needed for the soundness of the call rule, so it
   is not carried there as a dead hypothesis — `CellStep.ofCallRW` is stated without it.
@@ -67,7 +67,7 @@ open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf outerOf_self outerOf_self_ne_zero
   conj_outerOf_of_basisAction)
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
 open Matrix
@@ -88,7 +88,7 @@ def WindowLocalRW (W V : Nat → Prop) (π : BasisFn → BasisFn) : Prop :=
   (∀ f f' : BasisFn, (∀ q, W q → f q = f' q) → ∀ q, V q → π f q = π f' q) ∧
   (∀ (f : BasisFn) (q : Nat), ¬ V q → π f q = f q)
 
-/-- ★★ **THE ONE-WINDOW PREDICATE IS THE TWO-WINDOW ONE WITH `V := W`** — the same term, not an
+/-- **THE ONE-WINDOW PREDICATE IS THE TWO-WINDOW ONE WITH `V := W`** — the same term, not an
     equivalent one.  Nothing in this file introduces a second notion of locality. -/
 theorem WindowLocalRW_self_eq_WindowLocal (W : Nat → Prop) (π : BasisFn → BasisFn) :
     WindowLocalRW W W π = WindowLocal W π := rfl
@@ -97,7 +97,7 @@ theorem WindowLocalRW_self_eq_WindowLocal (W : Nat → Prop) (π : BasisFn → B
 theorem WindowLocal.toRW {W : Nat → Prop} {π : BasisFn → BasisFn} (h : WindowLocal W π) :
     WindowLocalRW W W π := h
 
-/-- widening both windows.  ⚠ the new write window must stay inside the new read window: a wire
+/-- widening both windows.  the new write window must stay inside the new read window: a wire
     that `π` never touches but that `V'` claims is only pinned by an agreement hypothesis, and the
     agreement hypothesis lives on `W'`. -/
 theorem WindowLocalRW.mono {W V W' V' : Nat → Prop} {π : BasisFn → BasisFn}
@@ -108,7 +108,7 @@ theorem WindowLocalRW.mono {W V W' V' : Nat → Prop} {π : BasisFn → BasisFn}
   · exact h.1 f f' (fun r hr => hff r (hWW r hr)) q hv
   · rw [h.2 f q hv, h.2 f' q hv]; exact hff q (hV'W' q hq)
 
-/-- ★ **NOTHING IS LOST**: a two-window local map is one-window local on its READ window.  This is
+/-- **NOTHING IS LOST**: a two-window local map is one-window local on its READ window.  This is
     the arrow that lets every existing rule consume an `RW` hypothesis, and it is the one place
     `V ⊆ W` is genuinely needed. -/
 theorem WindowLocalRW.toWindowLocal {W V : Nat → Prop} {π : BasisFn → BasisFn}
@@ -120,12 +120,12 @@ theorem WindowLocalRW.ofWindowLocal {W V : Nat → Prop} {π : BasisFn → Basis
     (h : WindowLocal V π) (hsub : ∀ q, V q → W q) : WindowLocalRW W V π :=
   ⟨fun f f' hff q hq => h.1 f f' (fun r hr => hff r (hsub r hr)) q hq, h.2⟩
 
-/-- ★ the identity WRITES NOTHING — the empty write window is inhabited, so `V` is not forced to
+/-- the identity WRITES NOTHING — the empty write window is inhabited, so `V` is not forced to
     be `W` by vacuity. -/
 theorem WindowLocalRW.id (W : Nat → Prop) : WindowLocalRW W (fun _ => False) id :=
   ⟨fun _ _ _ _ hq => absurd hq (fun h => h), fun _ _ _ => rfl⟩
 
-/-- two calls on the SAME pair of windows compose.  ⚠ the middle step is the one that needs the
+/-- two calls on the SAME pair of windows compose.  the middle step is the one that needs the
     frame: `π₁ f` and `π₁ f'` agree on all of `W`, not just on `V`, because off `V` they ARE `f`
     and `f'`. -/
 theorem WindowLocalRW.comp {W V : Nat → Prop} {π1 π2 : BasisFn → BasisFn}
@@ -147,7 +147,7 @@ theorem WindowLocalRW.comp {W V : Nat → Prop} {π1 π2 : BasisFn → BasisFn}
 every wire it WRITES satisfies `P` — so a `CX`'s control and a `CCX`'s two controls are exempt.
 That asymmetry is exactly the powerProduct situation: the address band is read by controls only. -/
 
-/-- every wire a gate WRITES satisfies `P`.  ⚠ controls are NOT written: `gOut P (CX c t) = P t`. -/
+/-- every wire a gate WRITES satisfies `P`.  controls are NOT written: `gOut P (CX c t) = P t`. -/
 def gOut (P : Nat → Prop) : Gate → Prop
   | .I         => True
   | .X q       => P q
@@ -155,7 +155,7 @@ def gOut (P : Nat → Prop) : Gate → Prop
   | .CCX _ _ c => P c
   | .seq g h   => gOut P g ∧ gOut P h
 
-/-- ★★ **A GATE FIXES EVERY WIRE OUTSIDE ITS WRITE FOOTPRINT** — the frame half of `WindowLocalRW`
+/-- **A GATE FIXES EVERY WIRE OUTSIDE ITS WRITE FOOTPRINT** — the frame half of `WindowLocalRW`
     for a `Gate` tree, at the WRITE window. -/
 theorem applyNat_frame_gOut (P : Nat → Prop) :
     ∀ g : Gate, gOut P g → ∀ (f : BasisFn) (q : Nat), ¬ P q → Gate.applyNat g f q = f q := by
@@ -220,7 +220,7 @@ theorem gOut_downGate (P : Nat → Prop) (gt : Nat → Gate) :
       intro seed hs h
       exact ih (Gate.seq seed (gt t)) ⟨hs, h t (by omega)⟩ (fun k hk => h k (by omega))
 
-/-- ★★★ **A `CCX` LEVEL WRITES ONLY ITS TARGET BAND** — the two control bands are read-only.  This
+/-- **A `CCX` LEVEL WRITES ONLY ITS TARGET BAND** — the two control bands are read-only.  This
     is the shape `powerProduct`'s body has, and the reason its address band can ride. -/
 theorem gOut_ccxLevel (P : Nat → Prop) (ca cs da ds ta ts : Nat) :
     ∀ m, (∀ k, k < m → P (ta + ts * k)) → gOut P (ccxLevel ca cs da ds ta ts m) :=
@@ -236,7 +236,7 @@ theorem gOut_xLevel (P : Nat → Prop) (ta ts : Nat) :
     ∀ m, (∀ k, k < m → P (ta + ts * k)) → gOut P (xLevel ta ts m) :=
   gOut_ascGate P (xCell ta ts)
 
-/-- ★★★★★ **THE LEAF**: a gate whose wires are all in `W` and whose TARGETS are all in `V` is
+/-- **THE LEAF**: a gate whose wires are all in `W` and whose TARGETS are all in `V` is
     `WindowLocalRW W V`.  `gIn` is discharged by `GateLocality` §1–§2; `gOut` by the combinators
     just above. -/
 theorem WindowLocalRW.ofGate (W V : Nat → Prop) (hsub : ∀ q, V q → W q) (g : Gate)
@@ -244,19 +244,19 @@ theorem WindowLocalRW.ofGate (W V : Nat → Prop) (hsub : ∀ q, V q → W q) (g
   ⟨fun f f' hff q hq => (WindowLocal.ofGIn W g hin).1 f f' hff q (hsub q hq),
    fun f q hq => applyNat_frame_gOut V g hout f q hq⟩
 
-/-! ## §3  ★★★★★★ `CellStep.ofMeet` — THE DENSITY ARGUMENT, STATED ONCE
+/-! ## §3  `CellStep.ofMeet` — THE DENSITY ARGUMENT, STATED ONCE
 
-⚠⚠ This is NOT a new proof path; it is the one both existing rules already contain.  `ofCall`
+This is NOT a new proof path; it is the one both existing rules already contain.  `ofCall`
 computes an `hmeet` from a window and a canonical callee state and then runs the basis expansion;
 `ofFrame`'s own docstring says it "re-runs `ofCall`'s density-matrix argument with a different
 `hmeet`".  Everything below the `hmeet` line is common, so it is stated once here and
 `CellStep.ofFrame_via_ofMeet` (immediately after) shows the second consumer is an instance.
 
-★ Content: `satCells` is stabilisation by `cellsProj`; a pair channel moves the basis expansion of
+Content: `satCells` is stabilisation by `cellsProj`; a pair channel moves the basis expansion of
 `ρ` label-wise; an entry whose two labels are not both met by `L` is `0` (`entries_of_stab`).  So
 the ONLY thing that can be asked of `π` is what it does to the labels `L` admits. -/
 
-/-- ★★★★★★ **`π` MAPS LABELS-MEETING-`L` TO LABELS-MEETING-`M` ⟹ `CellStep`.** -/
+/-- **`π` MAPS LABELS-MEETING-`L` TO LABELS-MEETING-`M` ⟹ `CellStep`.** -/
 theorem CellStep.ofMeet {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
     (hpair : IsPairChannel dim C π) (L M : List (Nat × Bool))
     (hLdim : ∀ p ∈ L, p.1 < dim) (hMdim : ∀ p ∈ M, p.1 < dim)
@@ -285,7 +285,7 @@ theorem CellStep.ofMeet {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
       · rw [cellsInd_eq_zero_of_ne_one _ _ hj, mul_zero, zero_mul] at he; exact he
     rw [hz, zero_smul, zero_smul]
 
-/-- ⚠ **THE SECOND CONSUMER, VERBATIM.**  The statement is copied character for character from
+/-- **THE SECOND CONSUMER, VERBATIM.**  The statement is copied character for character from
     `CellStep.ofFrame` (`GateLocality.lean` §5); the proof is `ofMeet` plus its one-line `hmeet`.
     Pinned by `ofFrame_is_an_ofMeet_instance` below. -/
 theorem CellStep.ofFrame_via_ofMeet {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
@@ -300,12 +300,12 @@ theorem CellStep.ofFrame_via_ofMeet {dim : Nat} (C : BaseCom dim) (π : BasisFn 
     rw [hloc.2 f p.1 (hout p hp)]
     exact hf p hp)
 
-/-- ★★ the `rfl` that makes the previous theorem meaningful: it inhabits the SAME proposition as
+/-- the `rfl` that makes the previous theorem meaningful: it inhabits the SAME proposition as
     the shipped `CellStep.ofFrame`, so `ofMeet` really does subsume it. -/
 theorem ofFrame_is_an_ofMeet_instance :
     @CellStep.ofFrame = @CellStep.ofFrame_via_ofMeet := rfl
 
-/-! ## §4  ★★★★★★ THE TWO-WINDOW CALL RULE
+/-! ## §4  THE TWO-WINDOW CALL RULE
 
 The `hmeet` of §3, computed from TWO windows.  A caller state in `L` is a combination of labels `f`
 meeting `L`; each such `f` agrees with the callee's canonical input `g₀` on the READ window `W`
@@ -316,9 +316,9 @@ meeting `L`; each such `f` agrees with the callee's canonical input `g₀` on th
   * `¬ V p.1` — `π f p.1 = f p.1` (`hframe`), so the value is read off the CALLER's pre: `hpostF`.
 
 The second bullet is the new one: it now fires on all of `W \ V`, where `ofCall` would have sent
-the cell to `hpostW`.  ★ `V ⊆ W` is NOT needed for soundness and is therefore not a hypothesis. -/
+the cell to `hpostW`.  `V ⊆ W` is NOT needed for soundness and is therefore not a hypothesis. -/
 
-/-- ★★★★★★ **THE READ/WRITE CALL RULE.**  `W` feeds `hcongr`; `V` feeds `hframe` and the post
+/-- **THE READ/WRITE CALL RULE.**  `W` feeds `hcongr`; `V` feeds `hframe` and the post
     split.  Cells of the caller's post inside `W \ V` RIDE: they are discharged from `L`. -/
 theorem CellStep.ofCallRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
     (hpair : IsPairChannel dim C π) (W V : Nat → Prop)
@@ -358,11 +358,11 @@ theorem CellStep.ofCallRWLocal {dim : Nat} (C : BaseCom dim) (π : BasisFn → B
     CellStep dim C L M :=
   CellStep.ofCallRW C π hpair W V hloc.1 hloc.2 L M Lpre g0 hLdim hMdim hW hpre hg0 hpostV hpostF
 
-/-- ★★★★★★ **THE RULE A LINK ACTUALLY CITES.**  The callee's post is the cell list `Mc` that
+/-- **THE RULE A LINK ACTUALLY CITES.**  The callee's post is the cell list `Mc` that
     `specTriple_meets` hands back; the caller's post is drawn from `Mc` only where the callee
     WRITES (`hM` at `V`), and from the caller's own pre everywhere else (`hpostF` at `¬V`).
 
-⚠ Compare `CellStep.ofCallCells`: there `hM` is quantified over `W p.1`, so a read-only band inside
+Compare `CellStep.ofCallCells`: there `hM` is quantified over `W p.1`, so a read-only band inside
 the footprint had to be a member of the callee's `ensures`.  That is the demand no `spec` block
 satisfies, and it is what this rule removes. -/
 theorem CellStep.ofCallCellsRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
@@ -379,7 +379,7 @@ theorem CellStep.ofCallCellsRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → B
   CellStep.ofCallRWLocal C π hpair W V hloc L M Lpre g0 hLdim hMdim hW hpre hg0
     (fun p hp hv => hMc p (hM p hp hv)) hpostF
 
-/-- ★★★★★★ **THE `ofRow` FORM**: the READ window is fixed to the wires the callee's `assumes`
+/-- **THE `ofRow` FORM**: the READ window is fixed to the wires the callee's `assumes`
     names, so `hW` disappears, and only the WRITE window `V` is left to choose.  This is the
     two-window rule a paper-lane link should cite. -/
 theorem CellStep.ofRowRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
@@ -396,7 +396,7 @@ theorem CellStep.ofRowRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn
   CellStep.ofCallCellsRW C π hpair (fun q => ∃ p ∈ Lpre, p.1 = q) V hloc L M Lpre Mc g0
     hLdim hMdim (fun _ hq => hq) hpre hg0 hMc hM hpostF
 
-/-! ## §5  ★★★★★★ THE GENERALISATION COROLLARIES — `V := W` GIVES BACK THE SHIPPED RULES
+/-! ## §5  THE GENERALISATION COROLLARIES — `V := W` GIVES BACK THE SHIPPED RULES
 
 Each theorem here has the statement of an EXISTING rule, copied verbatim, and a proof that is the
 new rule at `V := W`.  Each is then pinned by an equation `@<shipped> = @<here> := rfl`, which
@@ -404,7 +404,7 @@ type-checks only if the two are literally the same proposition (`Eq` needs one t
 proofs are then equal by definitional proof irrelevance).  Together they say: this file does not
 add a rule beside the old ones, it adds the rule the old ones are instances of.
 
-⚠ `WindowLocal W π` is passed where `WindowLocalRW W W π` is expected — legal because they are the
+`WindowLocal W π` is passed where `WindowLocalRW W W π` is expected — legal because they are the
 same term (§1). -/
 
 /-- the shipped `CellStep.ofCall`, proved from `ofCallRW`. -/
@@ -422,7 +422,7 @@ theorem CellStep.ofCall_via_ofCallRW {dim : Nat} (C : BaseCom dim) (π : BasisFn
     CellStep dim C L M :=
   CellStep.ofCallRW C π hpair W W hcongr hframe L M Lpre g0 hLdim hMdim hW hpre hg0 hpostW hpostF
 
-/-- ★★★★★★ **THE GENERALISATION PROOF.**  `CellStep.ofCall` IS `CellStep.ofCallRW` at `V := W`. -/
+/-- **THE GENERALISATION PROOF.**  `CellStep.ofCall` IS `CellStep.ofCallRW` at `V := W`. -/
 theorem ofCall_is_ofCallRW_at_V_eq_W :
     @CellStep.ofCall = @CellStep.ofCall_via_ofCallRW := rfl
 
@@ -458,7 +458,7 @@ theorem CellStep.ofCallCells_via_ofCallCellsRW {dim : Nat} (C : BaseCom dim)
     CellStep dim C L M :=
   CellStep.ofCallCellsRW C π hpair W W hloc L M Lpre Mc g0 hLdim hMdim hW hpre hg0 hMc hM hpostF
 
-/-- ★★★★★★ **THE SECOND GENERALISATION PROOF** — the rule the links actually cite. -/
+/-- **THE SECOND GENERALISATION PROOF** — the rule the links actually cite. -/
 theorem ofCallCells_is_ofCallCellsRW_at_V_eq_W :
     @CellStep.ofCallCells = @CellStep.ofCallCells_via_ofCallCellsRW := rfl
 
@@ -480,14 +480,14 @@ theorem CellStep.ofRow_via_ofRowRW {dim : Nat} (C : BaseCom dim) (π : BasisFn �
 theorem ofRow_is_ofRowRW_at_V_eq_W :
     @CellStep.ofRow = @CellStep.ofRow_via_ofRowRW := rfl
 
-/-! ## §6  ⚠ ANTI-VACUITY AND STRICTNESS
+/-! ## §6  ANTI-VACUITY AND STRICTNESS
 
 §5 shows the new rule is at least as strong.  This section shows it is STRICTLY stronger, on the
 smallest instance of the powerProduct shape: a `CX` whose control is a read-only "address" wire and
 whose target is the callee's output.  All of `ofCallCellsRW`'s hypotheses hold, the step is TRUE,
 and `ofCallCells`'s `hM` — quantified over the READ window — is FALSE for the same data. -/
 
-/-- ⚠ `gOut` does not see controls (that is the whole asymmetry)… -/
+/-- `gOut` does not see controls (that is the whole asymmetry)… -/
 theorem gOut_ignores_controls : gOut (fun q => q = 1) (Gate.CX 0 1) := rfl
 
 /-- …but it does see targets, so it is not vacuous. -/
@@ -496,7 +496,7 @@ theorem gOut_is_refutable : ¬ gOut (fun q => q < 3) (Gate.CX 0 5) := by
   have h5 : (5 : Nat) < 3 := h
   omega
 
-/-- ★★★★★★ **STRICTLY STRONGER.**  `dim = 2`, `C = CX 0 1`: the read window is `{0,1}`, the write
+/-- **STRICTLY STRONGER.**  `dim = 2`, `C = CX 0 1`: the read window is `{0,1}`, the write
     window is `{1}`.  The callee's post `Mc = [(1,1)]` is silent about wire `0` — exactly as
     `spec powerProduct`'s `ensures` is silent about the address band — yet the caller's post
     `M = [(0,1),(1,1)]` names it, because it RIDES.  `ofCallCellsRW` proves the step; the shipped

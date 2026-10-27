@@ -73,7 +73,7 @@ theorem re_trace_nonneg {ρ : Square dim} (h : ρ.PosSemidef) : 0 ≤ ρ.trace.r
 
 /-! ## Channels in the observable sense -/
 
-/-- ★ **A channel for the observable error**: positive, trace non-increasing, with a dual that
+/-- **A channel for the observable error**: positive, trace non-increasing, with a dual that
 maps observables to observables. -/
 structure Chan (I : Square dim → Square dim) : Prop where
   psd : ∀ ρ, ρ.PosSemidef → (I ρ).PosSemidef
@@ -106,7 +106,7 @@ theorem chan_conj (U : Square dim) (hU : Uᴴ * U = 1) : Chan (fun ρ ↦ U * ρ
       trace_mul_comm (M * U * X), show Uᴴ * (M * U * X) = Uᴴ * M * U * X by
         simp only [Matrix.mul_assoc]]
 
-/-- ★ **The measurement branch**: a projective split on wire `r`, each branch a channel.  On or
+/-- **The measurement branch**: a projective split on wire `r`, each branch a channel.  On or
 off the device (off it both projectors vanish). -/
 theorem chan_branch (r : Nat) {I₁ I₀ : Square dim → Square dim} (h₁ : Chan I₁) (h₀ : Chan I₀) :
     Chan (fun ρ ↦ I₁ (BaseUCom.proj r dim true * ρ * (BaseUCom.proj r dim true)ᴴ) +
@@ -162,7 +162,7 @@ theorem chan_branch (r : Nat) {I₁ I₀ : Square dim → Square dim} (h₁ : Ch
       rw [hdual, hP0, hQ0]
       simp
 
-/-- ★★ **Every well-formed command is a channel for the observable error.** -/
+/-- **Every well-formed command is a channel for the observable error.** -/
 theorem chan_c_eval : ∀ {C : BaseCom dim}, ComOK C → Chan (c_eval C) := by
   intro C h
   induction h with
@@ -219,7 +219,7 @@ theorem chan_conditionalJ (r : Nat) {J : Square dim → Square dim} (hJ : Chan J
 open FormalRV.QParamPPM.GenericQuarterChannel (CommutesAt)
 open FormalRV.QParamSpecPPM.Junk (ComFresh)
 
-/-- ★ **An observable on the data**: norm at most one, and trivial on every wire from `D` on. -/
+/-- **An observable on the data**: norm at most one, and trivial on every wire from `D` on. -/
 def DObs (D : Nat) (O : Square dim) : Prop := Obs O ∧ ∀ w, D ≤ w → CommutesAt O w
 
 /-- The Heisenberg dual of a command. -/
@@ -237,7 +237,7 @@ theorem trace_mul_conj (M A X : Square dim) :
     trace_mul_comm (M * A * X), show Aᴴ * (M * A * X) = Aᴴ * M * A * X by
       simp only [Matrix.mul_assoc]]
 
-/-- ★ The dual is the dual: `tr (M · C(X)) = tr (dual C M · X)`. -/
+/-- The dual is the dual: `tr (M · C(X)) = tr (dual C M · X)`. -/
 theorem trace_dualC : ∀ (C : BaseCom dim) (M X : Square dim),
     (M * c_eval C X).trace = (dualC C M * X).trace
   | .cskip, M, X => rfl
@@ -273,7 +273,7 @@ theorem conjTranspose_commutesAt {U : Square dim} {w : Nat}
   have := congrArg conjTranspose (h Vᴴ)
   simpa [conjTranspose_mul, pad_u_conjTranspose] using this.symm
 
-/-- ★ **The dual of a command fresh on `w` keeps an operator trivial on `w`.** -/
+/-- **The dual of a command fresh on `w` keeps an operator trivial on `w`.** -/
 theorem commutesAt_dualC {w : Nat} (hw : w < dim) :
     ∀ (C : BaseCom dim), ComFresh w C → ∀ {M : Square dim}, CommutesAt M w →
       CommutesAt (dualC C M) w
@@ -333,7 +333,7 @@ theorem commute_uc_eval_resource {D : Nat} {M : Square dim}
         Matrix.mul_assoc, hM n hn, Matrix.mul_assoc]
   | .app3 U _ _ _, _ => by cases U
 
-/-- ★ **A well-formed command on resource wires only is invisible to data observables**: its
+/-- **A well-formed command on resource wires only is invisible to data observables**: its
 dual fixes every operator trivial from `D` on. -/
 theorem dualC_resource {D : Nat} :
     ∀ {C : BaseCom dim}, ComOK C → (∀ w, w < D → ComFresh w C) →

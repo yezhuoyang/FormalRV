@@ -154,7 +154,7 @@ theorem comOK_clean1 {r : Nat} (hr : r < dim) :
       (Com.meas r (Com.embedU (BaseUCom.X r)) Com.cskip : BaseCom dim) :=
   .meas hr (.embedU (UCom.WellTyped.app1 hr)) .cskip
 
-/-- ★ **The template's junk is invisible to data observables.** -/
+/-- **The template's junk is invisible to data observables.** -/
 theorem invis_cczJunk {D : Nat} (x y z : Fin dim) (rx ry rz m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
     (J₁ J₂ J₃ : DensityMat dim → DensityMat dim)
     (h₁ : Invis D J₁) (h₂ : Invis D J₂) (h₃ : Invis D J₃)

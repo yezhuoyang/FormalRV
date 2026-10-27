@@ -99,7 +99,7 @@ def sequential (env : VarEnv) (inState : Cfg → (Nat → Bool)) :
 
 /-! ## §2. THE SECOND INTERPRETATION — `Circ.denote`
 
-★ `Circ.applyNat` is not enough for a real program, and the gap is not marginal.
+`Circ.applyNat` is not enough for a real program, and the gap is not marginal.
 
 `applyNat` takes NO `ArrEnv` and has NO classical register, so `applyNatDefined` is false for every
 gadget that reads a lookup table (`GExpr.idx "T"`) or performs a measured uncompute (`Circ.mz` =
@@ -133,19 +133,19 @@ def denoteSequential (env : VarEnv) (aenv : ArrEnv) (inState : Cfg → DState) :
   run_seq _ _ _ := rfl
 
 /-- The honest static guard for this interpretation: `basisDefined` ALONE — `measure`, `cif` and
-array reads are inside this semantics' domain, unlike `applyNat`'s.  ⚠ `basisDefined` is NOT a
+array reads are inside this semantics' domain, unlike `applyNat`'s.  `basisDefined` is NOT a
 complete guard: its catch-all arm accepts `.Rz`, which `Circ.denote` erases (`.Rz _ _, s => s`).
 The guarded wrapper `Circ.denote?` that used to advertise this was deleted 2026-08-13 as dead
 code; the guard belongs at the call site, where the caller can also rule out `Rz`. -/
 def denoteWellFormed : Cfg → Circ → Prop := fun _ c => c.basisDefined = true
 
-/-! ### §2b. ★ THE LOOP RULE for the workspace column
+/-! ### §2b. THE LOOP RULE for the workspace column
 
 `Contract.Sequential` is BINARY (`Obligation.lean:363`), and until now there was no loop or fold
 rule for ANY ancilla obligation, in any IR — while every GE2021 gadget is a loop.  So the binary
 composition rules bought two-gadget composites and nothing more.
 
-⚠ UPDATED 2026-07-29.  The paragraph here used to say the gap closes in this module "rather than in
+UPDATED 2026-07-29.  The paragraph here used to say the gap closes in this module "rather than in
 `Transfer.lean`, because it is not a fact about the obligations: it is a fact about `Circ.denote`'s
 own `List.foldl`".  Half of that was right and half was wrong, and the wrong half cost a duplicate.
 What is `Circ`-specific is that all three loop constructors DENOTE as a left fold of the body's
@@ -155,7 +155,7 @@ VALUE column, where an invariant is not the right shape.  Both inductions now li
 `Contract.Transfer` §4b (`invariant_foldRun`, `accumulates_foldRun`); this module supplies the
 `Circ`-side spelling and the three constructor arms.
 
-⚠ Note what the step hypothesis demands: preservation **from an arbitrary state satisfying the
+Note what the step hypothesis demands: preservation **from an arbitrary state satisfying the
 invariant**, not merely from the loop's own entry state.  That is the price of a loop rule and it
 is real — a frame-shaped lemma (∀-state) satisfies it, a register-shaped one stated only at its own
 `inState` does not.  Triaging each gadget's frame lemma for ∀-state-ness is the work; this rule is
@@ -164,7 +164,7 @@ not. -/
 /-- The engine: an invariant preserved by each step survives a left fold.  Stated over an arbitrary
 state type so both interpretations and both loop directions reuse it.
 
-★ The induction itself is NOT here any more.  It is `Contract.Transfer` §4b's `invariant_foldRun`,
+The induction itself is NOT here any more.  It is `Contract.Transfer` §4b's `invariant_foldRun`,
 the paper-agnostic loop rule, and this is its `Circ`-side spelling — the two differ only in the
 argument order of the step function (`S → Nat → S` here, `Nat → S → S` there, which is the form the
 accumulation rule needs).  Keeping this name is deliberate: five theorems below and both papers
@@ -174,7 +174,7 @@ theorem foldl_invariant {S : Type} (inv : S → Prop) (f : S → Nat → S)
     ∀ (ks : List Nat) (s : S), inv s → inv (ks.foldl f s) :=
   FormalRV.Contract.invariant_foldRun (step := fun k s => f s k) (fun k s hs => hf s k hs)
 
-/-- **★ `Circ.denote` of a `forRange` preserves any per-iteration invariant.** -/
+/-- **`Circ.denote` of a `forRange` preserves any per-iteration invariant.** -/
 theorem denote_forRange_invariant (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr)
     (b : Circ) (inv : DState → Prop)
     (hstep : ∀ s k, inv s → inv (Circ.denote ((v, lo.eval env aenv + k) :: env) aenv b s)) :
@@ -202,7 +202,7 @@ theorem denote_forRangeDown_invariant (env : VarEnv) (aenv : ArrEnv) (v : String
     (fun acc k => Circ.denote ((v, k) :: env) aenv b acc) s)
   exact foldl_invariant inv _ hstep _ s hs
 
-/-! ### ★★★ THE GENERIC FRAME — from a footprint fact to a semantic one
+/-! ### THE GENERIC FRAME — from a footprint fact to a semantic one
 
 `CircSyntax`'s `confinedTo` / `confinedIn` are containment facts about the emitted TERM: they say
 which wires a circuit *touches*, and — as that module's own header records — carry "no `Interp`, no
@@ -225,7 +225,7 @@ The `.H`, `.Rz`, `.prim`, `.call` and `.inv` arms are free: `denote` sends all f
 That is also why this lemma is safe on an un-expanded `call` — the `.call` trap makes `wires` empty,
 but it makes `denote` the identity too, so the two degenerate together rather than into unsoundness.
 
-## ⚠ `embedFree` is REQUIRED, and the reason is a genuine asymmetry — not defensive noise
+## `embedFree` is REQUIRED, and the reason is a genuine asymmetry — not defensive noise
 
 `Circ.embed o b` shifts the QUBIT indices by `o` but passes the CLASSICAL register through
 **unshifted** (`GateLang.lean`: `.embed o b, s => (fun i => …inner.1 (i - d)…, inner.2)`), whereas
@@ -252,7 +252,7 @@ theorem foldl_invariant_mem {S : Type} (inv : S → Prop) (f : S → Nat → S) 
       exact ih (fun t j hj ht => hf t j (List.mem_cons_of_mem k hj) ht) (f s k)
         (hf s k (List.mem_cons_self ..) hs)
 
-/-! ### ★★ THE BOUNDED LOOP RULES — `hstep` only where the loop goes
+/-! ### THE BOUNDED LOOP RULES — `hstep` only where the loop goes
 
 `denote_forRange_invariant` above demands the step at EVERY `k : Nat`. A loop visits only
 `k < hi − lo`, so that hypothesis is strictly stronger than the conclusion needs — and the difference
@@ -260,13 +260,13 @@ is not academic. A per-iteration step whose proof rests on a LAYOUT bound (windo
 below some fixed wire) holds for small `k` and fails for large `k`; with the ∀-`k` rule such a step
 cannot be fed to the loop at all, even though the loop never reaches the failing indices.
 
-★ The engine for this already existed — `foldl_invariant_mem` below, added for the frame column. These
+The engine for this already existed — `foldl_invariant_mem` below, added for the frame column. These
 two theorems are only its `forRange` spelling, which is why they are five lines rather than an
 induction. Recorded because the gap was in the SPELLING, not the mathematics: the bounded fold rule
 was present and the bounded loop rule was missing, so a caller with a bounded step had nothing to
 call. -/
 
-/-- **★★ `Circ.denote` of a `forRange`, with the step required only at the indices visited.** -/
+/-- **`Circ.denote` of a `forRange`, with the step required only at the indices visited.** -/
 theorem denote_forRange_invariant_lt (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr)
     (b : Circ) (inv : DState → Prop)
     (hstep : ∀ s k, k < hi.eval env aenv - lo.eval env aenv → inv s →
@@ -286,7 +286,7 @@ theorem denote_forRangeH_invariant_lt (env : VarEnv) (aenv : ArrEnv) (v : String
     ∀ s, inv s → inv (Circ.denote env aenv (Circ.forRangeH v lo hi b) s) :=
   denote_forRange_invariant_lt env aenv v lo hi b inv hstep
 
-/-- ⚠★ **The bounded rule is STRICTLY weaker in its hypothesis, and that is the whole point.**  The
+/-- **The bounded rule is STRICTLY weaker in its hypothesis, and that is the whole point.**  The
 unbounded rule is recovered by ignoring the bound, so nothing is lost by preferring the bounded one —
 but a step available only below a bound cannot be fed to the unbounded rule at all. -/
 theorem denote_forRange_invariant_of_forall (env : VarEnv) (aenv : ArrEnv) (v : String)
@@ -295,7 +295,7 @@ theorem denote_forRange_invariant_of_forall (env : VarEnv) (aenv : ArrEnv) (v : 
     ∀ s, inv s → inv (Circ.denote env aenv (Circ.forRange v lo hi b) s) :=
   denote_forRange_invariant_lt env aenv v lo hi b inv (fun s k _ hs => hstep s k hs)
 
-/-! ### ★★★★ THE INDEXED LOOP RULES — an invariant that may depend on HOW FAR the loop has run
+/-! ### THE INDEXED LOOP RULES — an invariant that may depend on HOW FAR the loop has run
 
 Every rule above carries an invariant of type `S → Prop`, i.e. one that must hold identically at
 every point of the loop.  That is the right shape for a frame ("this wire is never touched") and the
@@ -305,10 +305,10 @@ correct and the rest are still clean"*.  Neither can be stated as an `S → Prop
 could be closed with the rules above — not because the mathematics was missing but because the
 SPELLING was, exactly as the note above records for the bounded rules.
 
-★ The engine is the same three-line induction; only the invariant's type changes, from `S → Prop` to
+The engine is the same three-line induction; only the invariant's type changes, from `S → Prop` to
 `Nat → S → Prop`.  The unindexed rules are recovered by ignoring the index. -/
 
-/-- **★★★★ THE INDEXED FOLD RULE.**  The invariant is allowed to depend on the number of iterations
+/-- **THE INDEXED FOLD RULE.**  The invariant is allowed to depend on the number of iterations
 completed, and the step only has to advance it by one. -/
 theorem foldl_invariant_idx {S : Type} (inv : Nat → S → Prop) (f : S → Nat → S) :
     ∀ n, (∀ s k, k < n → inv k s → inv (k + 1) (f s k)) →
@@ -322,10 +322,10 @@ theorem foldl_invariant_idx {S : Type} (inv : Nat → S → Prop) (f : S → Nat
       exact hf _ m (Nat.lt_succ_self m)
         (ih (fun t k hk ht => hf t k (Nat.lt_succ_of_lt hk) ht) s hs)
 
-/-- **★★★★ …and its `Circ.denote` spelling.**  The step is required only at the indices the loop
+/-- **…and its `Circ.denote` spelling.**  The step is required only at the indices the loop
 visits, and may assume the invariant at exactly the index it is advancing.
 
-★ The index is the ITERATION COUNT `k`, not the loop variable's value `lo.eval env aenv + k`.  State
+The index is the ITERATION COUNT `k`, not the loop variable's value `lo.eval env aenv + k`.  State
 the invariant in `k` — the `forRange` arm binds the sum, so an invariant phrased in the bound value
 will not line up with the step case. -/
 theorem denote_forRange_invariant_idx (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr)
@@ -350,7 +350,7 @@ theorem denote_forRangeH_invariant_idx (env : VarEnv) (aenv : ArrEnv) (v : Strin
         (Circ.denote env aenv (Circ.forRangeH v lo hi b) s) :=
   denote_forRange_invariant_idx env aenv v lo hi b inv hstep
 
-/-- ⚠★★ **The indexed rule SUBSUMES the unindexed one**, so nothing is lost by preferring it — a
+/-- **The indexed rule SUBSUMES the unindexed one**, so nothing is lost by preferring it — a
 constant invariant is an indexed one that ignores its index.  Stated to keep the two families from
 drifting apart. -/
 theorem denote_forRange_invariant_lt_of_idx (env : VarEnv) (aenv : ArrEnv) (v : String)
@@ -368,7 +368,7 @@ def embedFree : Circ → Bool
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => embedFree b
   | _ => true
 
-/-- **★★★ THE FRAME.**  A wire the circuit does not touch is unchanged by `Circ.denote`, on the
+/-- **THE FRAME.**  A wire the circuit does not touch is unchanged by `Circ.denote`, on the
 qubit register AND on the classical register, at every state and every environment. -/
 theorem denote_frame : ∀ (c : Circ), embedFree c = true →
     ∀ (env : VarEnv) (aenv : ArrEnv) (s : DState) (p : Nat), p ∉ c.wires env aenv →
@@ -503,7 +503,7 @@ theorem denote_frame_classical (env : VarEnv) (aenv : ArrEnv) (c : Circ) (he : e
     (Circ.denote env aenv c s).2 p = s.2 p :=
   (denote_frame c he env aenv s p hp).2
 
-/-- **★ The frame, from a footprint certificate.**  This is the intended entry point: any
+/-- **The frame, from a footprint certificate.**  This is the intended entry point: any
 `confinedIn` result — of which the repo already has several, all proved with no semantics in
 sight — becomes a semantic frame for every wire outside the set. -/
 theorem denote_frame_of_confinedIn (env : VarEnv) (aenv : ArrEnv) (S : Cfg → Nat → Prop) (c : Cfg)
@@ -512,7 +512,7 @@ theorem denote_frame_of_confinedIn (env : VarEnv) (aenv : ArrEnv) (S : Cfg → N
     (Circ.denote env aenv prog s).1 p = s.1 p ∧ (Circ.denote env aenv prog s).2 p = s.2 p :=
   denote_frame prog he env aenv s p (fun hmem => hp (h p hmem))
 
-/-- **★★ THE `embedFree` HYPOTHESIS IS LOAD-BEARING — the failure, exhibited.**
+/-- **THE `embedFree` HYPOTHESIS IS LOAD-BEARING — the failure, exhibited.**
 
 `embed 100 (measure 0 5)` has `wires = [100, 105]`, so slot `5` is OUTSIDE the footprint; but
 `denote` writes the classical register at the UNSHIFTED slot `5`, because `embed`'s `.2` component
@@ -530,7 +530,7 @@ theorem denote_frame_classical_needs_embedFree :
   · show (if (5 : Nat) = 5 then decide (0 + 100 = 100) else false) ≠ false
     simp
 
-/-! ### ★★★ THE TARGET-ONLY FRAME — a register a circuit READS but never WRITES
+/-! ### THE TARGET-ONLY FRAME — a register a circuit READS but never WRITES
 
 `denote_frame` is keyed on `Circ.wires`, which lists every wire a circuit MENTIONS — controls
 included.  So it cannot express the commonest frame in a lookup-based circuit: *the address register
@@ -551,21 +551,21 @@ and it is a SOUND OVER-APPROXIMATION of the qubit writes:
 No `embedFree` guard is needed: the qubit component and `writeWires` shift together under `.embed`.
 That was only ever the classical half's problem. -/
 
-/-! ### ★★★ A FRAME THROUGH A LOAD/ACT/UNLOAD PALINDROME
+/-! ### A FRAME THROUGH A LOAD/ACT/UNLOAD PALINDROME
 
 GE2021's shipped per-window body is `c₁ ⨾ c₂ ⨾ inner ⨾ c₂ ⨾ c₁` — two `copyWindowTo` calls that load an
 address zone, the lookup-add, then the same two calls unloading it
 (`GE2021/Fold/TwoPass.gLaRwAtLoaded_is_loadUnload`).  Every frame theorem about the middle factor was
 therefore about only part of the shipped term.
 
-★ This lemma lifts them.  A wire framed by each of the three factors individually is framed by the
+This lemma lifts them.  A wire framed by each of the three factors individually is framed by the
 whole five-factor body — so a frame proved for `inner` plus two cheap wrapper frames gives a frame for
 the shipped body, with no new footprint reasoning.
 
 The hypotheses are ∀-STATE on purpose: the wrapper runs at four different intermediate states, and a
 frame keyed to one entry state could not be applied at all four. -/
 
-/-- **★★★ A frame survives a load/act/unload wrapper.**
+/-- **A frame survives a load/act/unload wrapper.**
 
 Generic in all three circuits; nothing here knows that `c₁`/`c₂` are copies or that `inner` is a
 lookup-add.  Note the wrapper factors appear twice each and the hypotheses are used at both
@@ -584,7 +584,7 @@ theorem denote_frame_loadUnload (env : VarEnv) (aenv : ArrEnv) (c₁ c₂ inner 
           (Circ.denote env aenv c₂ (Circ.denote env aenv c₁ s))))).1 p = s.1 p
   rw [h₁, h₂, hi, h₂, h₁]
 
-/-- ★ **And the wrapper is INVISIBLE to a framed wire even when `inner` moves it.**  The conclusion is
+/-- **And the wrapper is INVISIBLE to a framed wire even when `inner` moves it.**  The conclusion is
 `inner`'s action at the state the loads produce — so a VALUE theorem about `inner` transports through the
 wrapper too, once the caller knows what the loads did. -/
 theorem denote_loadUnload_reduces_to_inner (env : VarEnv) (aenv : ArrEnv) (c₁ c₂ inner : Circ)
@@ -602,13 +602,13 @@ theorem denote_loadUnload_reduces_to_inner (env : VarEnv) (aenv : ArrEnv) (c₁ 
           (Circ.denote env aenv c₂ (Circ.denote env aenv c₁ s))))).1 p = _
   rw [h₁, h₂]
 
-/-! ### ★★★ TWO-PASS ACCUMULATION — a register TRADE, composed generically
+/-! ### TWO-PASS ACCUMULATION — a register TRADE, composed generically
 
 `gMultiplicationRwLoaded` is `gMultiplyAddRwLoaded[pass=0] ⨾ gMultiplyAddRwLoaded[pass=1]`
 (`GE2021Paper.lean:366-379`), and the two passes **trade registers** — the paper's `swap(w,p)`
 compiled to a static circuit, so `pass` flips which register is read and which is written.
 
-★ **The consequence, and it is the whole difficulty:** pass 1's target holds `p`, which is NOT zero.
+**The consequence, and it is the whole difficulty:** pass 1's target holds `p`, which is NOT zero.
 A statement of the form "the target ends holding the product" — i.e. anything with a
 zero-accumulator hypothesis — is **UNINSTANTIABLE at pass 1**, and inserting a zeroing stage would
 edit the frozen program.  So the composition has to be stated on the INCREMENT, never on the value.
@@ -621,13 +621,13 @@ two-pass trade, and it never mentions zero.
 The boundary, as elsewhere in this section: the four per-pass facts are the work (each pass writes
 its own register and FRAMES the other's); the composition below is free. -/
 
-/-- **★★★ Two passes that trade registers each accumulate into their own.**
+/-- **Two passes that trade registers each accumulate into their own.**
 
 `decX`/`decY` are the two registers' decodes; `a`/`b` the two increments.  Four per-pass obligations:
 each pass accumulates into its target and frames the other register, and the invariant survives the
 first pass.
 
-⚠ No hypothesis says either register starts at `0`, and none can: at pass 1 the target holds the
+No hypothesis says either register starts at `0`, and none can: at pass 1 the target holds the
 running product.  `decX s + a` rather than `a` is the load-bearing shape. -/
 theorem denote_two_pass_accumulates (env : VarEnv) (aenv : ArrEnv) (A B : Circ)
     (inv : DState → Prop) (decX decY : DState → Nat) (a b : Nat)
@@ -645,7 +645,7 @@ theorem denote_two_pass_accumulates (env : VarEnv) (aenv : ArrEnv) (A B : Circ)
   exact ⟨(hBx _ (hAinv s hs)).trans (hAx s hs),
     (hBy _ (hAinv s hs)).trans (by rw [hAy s hs])⟩
 
-/-- ⚠★★ **The zero-accumulator form is UNINSTANTIABLE for a trade** — recorded so nobody reaches for
+/-- **The zero-accumulator form is UNINSTANTIABLE for a trade** — recorded so nobody reaches for
 it.  If both passes were required to start from a zero target, the second pass would need
 `decX s = 0` at a state produced by the first pass, which has just set `decX s = 0 + a`.  At `a ≠ 0`
 the two demands are contradictory.
@@ -658,7 +658,7 @@ theorem two_pass_zero_accumulator_is_contradictory (a : Nat) (ha : a ≠ 0) :
   rintro ⟨d, h0, ha'⟩
   omega
 
-/-! ### ★★★ FRAME ⇒ PRESERVATION — the transfer, once and for all
+/-! ### FRAME ⇒ PRESERVATION — the transfer, once and for all
 
 Every "gadget `c` preserves invariant field `X`" theorem in this repo has the same two-step shape: a
 FRAME says the gadget does not move the field's wires, and the field's hypothesis says what those
@@ -676,12 +676,12 @@ The abstraction boundary this fixes:
 * **generic, and free:** the transfer below.  It knows nothing about the gadget, the field, the index
   family, or the values.
 
-⚠ It does NOT apply to a field the gadget genuinely acts on.  `word_clean` is destroyed and
+It does NOT apply to a field the gadget genuinely acts on.  `word_clean` is destroyed and
 re-established inside a window; `high_clean` is restored by an adder that drives its addend.  Those
 need value theorems, and no amount of framing produces them — which is exactly why keeping the two
 kinds textually distinct is worth something. -/
 
-/-- **★★★ A framed wire family keeps its values.**
+/-- **A framed wire family keeps its values.**
 
 `F` is the wire family, `dom` its index domain, `val` the values the field asserts.  Generic in the
 index type, so it covers single wires (`ι = Unit`), one-parameter families (`ι = Nat`), and the
@@ -693,7 +693,7 @@ theorem denote_preserves_family {ι : Sort*} (c : Circ) (env : VarEnv) (aenv : A
     ∀ i, dom i → (Circ.denote env aenv c s).1 (F i) = val i :=
   fun i hi => (hframe i hi).trans (h i hi)
 
-/-- **★★★ THE TARGET-ONLY FRAME.**  A wire the circuit never DRIVES keeps its value, even if the
+/-- **THE TARGET-ONLY FRAME.**  A wire the circuit never DRIVES keeps its value, even if the
 circuit reads it — which `denote_frame` cannot say, since a control is in `Circ.wires`. -/
 theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv : ArrEnv)
     (s : DState) (p : Nat), p ∉ c.writeWires env aenv →
@@ -801,7 +801,7 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
         · exact ht
       · rw [if_neg hq]; exact ht
 
-/-- **★ The target-only frame is STRICTLY STRONGER than the `wires` one** on the qubit component:
+/-- **The target-only frame is STRICTLY STRONGER than the `wires` one** on the qubit component:
 `writeWires ⊆ wires`, so anything `denote_frame_qubit` proves this proves too, and it additionally
 covers every wire the circuit only READS.  A bare `CX` is the witness: wire `0` is its control, so
 it is in `wires` and not in `writeWires`. -/
@@ -810,7 +810,7 @@ theorem writeWires_sees_controls :
     ∧ (0 : Nat) ∉ (Circ.CX (.lit 0) (.lit 1)).writeWires [] [] := by
   constructor <;> decide
 
-/-- **⚠ …and the CLASSICAL half is FALSE with this key**, which is why only the qubit component is
+/-- **…and the CLASSICAL half is FALSE with this key**, which is why only the qubit component is
 stated.  `writeWires`'s `.measure q _ => [q]` arm names the measured QUBIT, so the classical slot
 `5` of `measure 0 5` is outside the write set while `denote` writes it. -/
 theorem denote_frame_classical_needs_writeWires :
@@ -822,7 +822,7 @@ theorem denote_frame_classical_needs_writeWires :
   · show (if (5 : Nat) = 5 then decide ((0 : Nat) = 0) else false) ≠ false
     simp
 
-/-- **★★ THE OBLIGATION FORM.**  `PreservesInvariant` for a loop, from an establishment fact and a
+/-- **THE OBLIGATION FORM.**  `PreservesInvariant` for a loop, from an establishment fact and a
 per-iteration step.  This is the rule that makes every GE2021 fold's ancilla column reachable —
 `Contract.Sequential` is binary and cannot express a `numWin`-fold. -/
 theorem preservesInvariant_forRange (env : VarEnv) (aenv : ArrEnv) (inState : Cfg → DState)
@@ -860,7 +860,7 @@ theorem applyNat_forRange_invariant (env : VarEnv) (v : String) (lo hi : GExpr) 
     (fun acc k => Circ.applyNat ((v, lo.eval env [] + k) :: env) b acc) s)
   exact foldl_invariant inv _ hstep _ s hs
 
-/-! ### ★★ THE REVERSIBLE RAIL WAS MISSING ITS BOUNDED AND INDEXED SPELLINGS
+/-! ### THE REVERSIBLE RAIL WAS MISSING ITS BOUNDED AND INDEXED SPELLINGS
 
 The `denote` rail has nine loop rules; the `applyNat` rail had exactly one — unbounded AND
 unindexed.  So a reversible gadget with an arithmetic invariant (one that says how far the loop has
@@ -868,7 +868,7 @@ got) or a step available only below the trip count had NOTHING to call, and had 
 fold.  The engines were already there; only these three lines were missing, for the third time in
 this file. -/
 
-/-- **★★ Bounded**: the step is required only at the indices the loop visits. -/
+/-- **Bounded**: the step is required only at the indices the loop visits. -/
 theorem applyNat_forRange_invariant_lt (env : VarEnv) (v : String) (lo hi : GExpr) (b : Circ)
     (inv : (Nat → Bool) → Prop)
     (hstep : ∀ s k, k < hi.eval env [] - lo.eval env [] → inv s →
@@ -879,10 +879,10 @@ theorem applyNat_forRange_invariant_lt (env : VarEnv) (v : String) (lo hi : GExp
     (fun acc k => Circ.applyNat ((v, lo.eval env [] + k) :: env) b acc) s)
   exact foldl_invariant_mem inv _ _ (fun t k hk ht => hstep t k (List.mem_range.mp hk) ht) s hs
 
-/-- **★★★★ Indexed**: the invariant may depend on how many iterations have run.
+/-- **Indexed**: the invariant may depend on how many iterations have run.
 
-★ This is what an arithmetic loop needs — "after `k` steps the entries below `2^(1+k)` are correct"
-cannot be phrased as a `(Nat → Bool) → Prop`.  ⚠ The index is the ITERATION COUNT `k`, not the
+This is what an arithmetic loop needs — "after `k` steps the entries below `2^(1+k)` are correct"
+cannot be phrased as a `(Nat → Bool) → Prop`.  The index is the ITERATION COUNT `k`, not the
 binder value `lo.eval env [] + k`. -/
 theorem applyNat_forRange_invariant_idx (env : VarEnv) (v : String) (lo hi : GExpr) (b : Circ)
     (inv : Nat → (Nat → Bool) → Prop)
@@ -1053,7 +1053,7 @@ theorem functionalCorrect_transport {V : Type} {env : VarEnv}
     {decode : Cfg → (Nat → Bool) → V} {eval : Cfg → V}
     {prog : Cfg → Circ} {gate : Cfg → FormalRV.Framework.Gate}
     (hact : ∀ c, Pre c →
-      FormalRV.BQAlgo.Gate.applyNat (gate c) = Circ.applyNat env (prog c))
+      FormalRV.Arithmetic.Gate.applyNat (gate c) = Circ.applyNat env (prog c))
     (hp : FunctionalCorrect (interp env inState) Pre decode eval prog) :
     FunctionalCorrect (GateIR.interp inState) Pre decode eval gate :=
   SameAction.functionalCorrect (φ₁ := interp env inState)
@@ -1064,7 +1064,7 @@ theorem returnsZero_transport {env : VarEnv} {inState : Cfg → (Nat → Bool)}
     {Pre : Cfg → Prop} {roles : WorkspaceRoles Cfg (Nat → Bool)}
     {prog : Cfg → Circ} {gate : Cfg → FormalRV.Framework.Gate}
     (hact : ∀ c, Pre c →
-      FormalRV.BQAlgo.Gate.applyNat (gate c) = Circ.applyNat env (prog c))
+      FormalRV.Arithmetic.Gate.applyNat (gate c) = Circ.applyNat env (prog c))
     (hz : ReturnsZero (interp env inState) Pre roles prog) :
     ReturnsZero (GateIR.interp inState) Pre roles gate :=
   SameAction.returnsZero (φ₁ := interp env inState)

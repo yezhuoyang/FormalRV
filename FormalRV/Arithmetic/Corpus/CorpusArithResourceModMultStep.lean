@@ -1,41 +1,41 @@
 /-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceModMultStep — ★★★★★
+  FormalRV.Arithmetic.Corpus.CorpusArithResourceModMultStep —
   **`mmStep`, THE ONE WINDOW OF `FormalRV/Arithmetic/ModMult/modmult.prog`.**
 
-  ★ `mmStep` IS `ccCtrlModAddConst` AT THIS FILE'S FIXED WIRE LAYOUT — `base = 2`, `flag = 1`,
+  `mmStep` IS `ccCtrlModAddConst` AT THIS FILE'S FIXED WIRE LAYOUT — `base = 2`, `flag = 1`,
   control on multiplier bit `j` at wire `2·bits + 3 + j`, constant `(a·2^j) % N`.  So its whole
   column is a CITATION of `CorpusArithResourceCuccaroChain`, which closed `ccCtrlModAddConst`
   earlier this session.  Nothing arithmetic is proved here.
 
-  ⚠ MEASURED FIRST.  At `(bits, N, a, j) = (4, 5, 3, 0)` the constant is `(3·1) % 5 = 3` and
+  MEASURED FIRST.  At `(bits, N, a, j) = (4, 5, 3, 0)` the constant is `(3·1) % 5 = 3` and
   `Circ.cost?` reports `(t, toff, cliff) = (224, 32, 89)`; `modmult.prog` declares
   `56·bits = 224`, `8·bits = 32`, and
   `16·4 + 3 + 2·popc(4,3) + 4·popc(4,11) + 2·popc(4,13) = 64+3+4+12+6 = 89`.  AGREES.
 
-  ## ⚠⚠ WHAT THIS FILE HAD TO ADD, AND WHY IT IS NOT A SECOND RAIL
+  ## WHAT THIS FILE HAD TO ADD, AND WHY IT IS NOT A SECOND RAIL
 
   `ccCtrlModAddConst_cost` was stated with LITERAL arguments and, for the constant, in the shape
   `GExpr.lit (CC+1)` — because at a literal successor the guard reduces STRUCTURALLY, so its
   `show` went through by plain whnf.
 
-  ⚠⚠ AND WRITING THIS FILE EXPOSED WHAT THAT `show` WAS HIDING.  `if not cst = 0` does **NOT**
+  AND WRITING THIS FILE EXPOSED WHAT THAT `show` WAS HIDING.  `if not cst = 0` does **NOT**
   parse to `GPred.nonzero`: the parser emits `GPred.isZero` with the two BRANCHES SWAPPED —
   `Circ.ite (isZero cst) Circ.skip <body>` — exactly as it does for `ulAddrFlips`'s `% 2 = 0`.
   `CorpusArithResourceCuccaroChain.ccCtrlModAddConst_cost` names `GPred.nonzero` in its `show`
   and is nevertheless SOUND, because both forms whnf to the same branch at a literal argument and
   the theorem it states is about the real `Circ.call`.  But the intermediate it names is not the
   parse, and here — where `rfl` must prove a SYNTACTIC `substE` equality rather than reduce
-  through `elabAt` — the difference is fatal.  ★ READ THE PARSE, NEVER THE SOURCE TEXT.
+  through `elabAt` — the difference is fatal.  READ THE PARSE, NEVER THE SOURCE TEXT.
 
   `mmStep` passes `(a·2^j) % N`, an **EXPRESSION**, and `substE` substitutes without evaluating —
   so no `GExpr.lit` appears at that position at all.  §1 therefore restates the row at an
   arbitrary constant expression, with the guard discharged from `hnz : cstE.eval ≠ 0` instead of
-  by reduction.  ★ THE LITERAL FORM IS THEN A ONE-LINE COROLLARY of the general one, so there is
+  by reduction.  THE LITERAL FORM IS THEN A ONE-LINE COROLLARY of the general one, so there is
   exactly one proof of the five-call composite in the tree and this file does not fork it.
 
-  ⚠⚠ `specCostOK` CONSTRAINS FIVE KEYS.  `ops` and `qubits` dispatch to `True`.
+  `specCostOK` CONSTRAINS FIVE KEYS.  `ops` and `qubits` dispatch to `True`.
 
-  ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.
+  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -59,15 +59,15 @@ open FormalRV.QParamSpec.CorpusArithResourceCuccaroChain
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq)
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
 
-/-! ## §1 ★★★★★★ `ccCtrlModAddConst` AT AN ARBITRARY CONSTANT **EXPRESSION**
+/-! ## §1 `ccCtrlModAddConst` AT AN ARBITRARY CONSTANT **EXPRESSION**
 
-⚠ THE GUARD IS THE WHOLE DIFFICULTY.  `ccCtrlModAddConst`'s body is `if not cst = 0`, and the
+THE GUARD IS THE WHOLE DIFFICULTY.  `ccCtrlModAddConst`'s body is `if not cst = 0`, and the
 literal-argument row discharged that by `rfl` — at `GExpr.lit (CC+1)` the elaborator's `GPred.eval`
 computes `Nat.beq (Nat.succ CC) 0`, which reduces to `false` structurally.  A caller passing an
 EXPRESSION gets `GExpr.lit v` for an opaque `v`, and no reduction is available: the guard has to be
 discharged from a HYPOTHESIS that `v ≠ 0`.
 
-★ That hypothesis is exactly `modmult.prog`'s own `requires 0 < (a * 2^j) % N`, so nothing is
+That hypothesis is exactly `modmult.prog`'s own `requires 0 < (a * 2^j) % N`, so nothing is
 being assumed that the `.prog` does not already demand. -/
 
 theorem ccCtrlModAddConst_cost_G (F B BA NN FL : Nat) (cstE ctlE : GExpr) (env : VarEnv)
@@ -145,8 +145,8 @@ theorem mm_bit_lookup : mmD.find? (fun p => p.1 == "bit")
     = some ("bit", { params := ["e","k"],
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
 
-/-- ★★★★★ `ccCtrlModAddConst`'s whole column, over `modmult.prog`'s OWN env.
-    ⚠ `modmult.prog` opens `use ../Cuccaro/cuccaro.prog`, so this is the `rfl` transport again. -/
+/-- `ccCtrlModAddConst`'s whole column, over `modmult.prog`'s OWN env.
+    `modmult.prog` opens `use ../Cuccaro/cuccaro.prog`, so this is the `rfl` transport again. -/
 theorem ccCtrlModAddConst_cost_mm (F B BA NN FL : Nat) (cstE ctlE : GExpr) (env : VarEnv)
     (hnz : cstE.eval env [] ≠ 0) :
     Circ.cost? env [] (elabAt mmG [] (F+19) env
@@ -159,7 +159,7 @@ theorem ccCtrlModAddConst_cost_mm (F B BA NN FL : Nat) (cstE ctlE : GExpr) (env 
   ccCtrlModAddConst_cost_G F B BA NN FL cstE ctlE env hnz
 
 
-/-! ## §3 ★★★★★★ `mmStep` — one window of the multiplier -/
+/-! ## §3 `mmStep` — one window of the multiplier -/
 
 qparmspec_def rMS from "FormalRV/Arithmetic/ModMult/modmult.prog" for "mmStep"
 
@@ -201,7 +201,7 @@ theorem mmStep_resource_is_the_parse :
 theorem mmStep_resource_is_not_empty : rMS.resource ≠ [] := by
   rw [mmStep_resource_is_the_parse]; simp
 
-/-- ★★★★★ **THE PRICED PARSE.**  ⚠ `hnz` IS THE `.prog`'s OWN `requires 0 < (a·2^j) % N`. -/
+/-- **THE PRICED PARSE.**  `hnz` IS THE `.prog`'s OWN `requires 0 < (a·2^j) % N`. -/
 theorem mmStep_cost (F B NN A J : Nat) (env : VarEnv) (hnz : (A * 2^J) % NN ≠ 0) :
     Circ.cost? env [] (elabAt mmG [] (F+20) env
         (Circ.call "mmStep" [GExpr.lit B, GExpr.lit NN, GExpr.lit A, GExpr.lit J] MapExpr.idM))
@@ -217,7 +217,7 @@ theorem mmStep_cost (F B NN A J : Nat) (env : VarEnv) (hnz : (A * 2^J) % NN ≠ 
 
 /-! ### §3a the `clifford` line as a VALUE -/
 
-/-- `(a·2^j) % N` as a value.  ⚠ `valN_mod` needs `0 < N`, which is the row's own `requires`. -/
+/-- `(a·2^j) % N` as a value.  `valN_mod` needs `0 < N`, which is the row's own `requires`. -/
 theorem v_cst (F : Nat) (c : Ctx) (A J NN : Nat)
     (ha : c.lookupVar "a" = ((A : ℕ) : ℂ)) (hj : c.lookupVar "j" = ((J : ℕ) : ℂ))
     (hn : c.lookupVar "N" = ((NN : ℕ) : ℂ)) (hpos : 0 < NN) :
@@ -291,8 +291,8 @@ theorem mmStep_specCostOK (F : Nat) (c : Ctx) (B A J NN : Nat)
       (v_ms F c B A J NN hb ha hj hn hpos hleN hleC)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops`    is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
 theorem mmStep_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B A J NN : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((A : ℕ) : ℂ))
@@ -319,7 +319,7 @@ theorem mmStep_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B A J NN : Nat)
         (v_ms F c B A J NN hb ha hj hn hpos hleN hleC)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠ INHABITED at the MEASURED point `(bits, N, a, j) = (4, 5, 3, 0)`: the constant is `3`, so the
+/-- INHABITED at the MEASURED point `(bits, N, a, j) = (4, 5, 3, 0)`: the constant is `3`, so the
     true `clifford` is `64 + 3 + 2·2 + 4·3 + 2·3 = 89`, which is what `Circ.cost?` printed. -/
 theorem mmStep_refutes_five_at_the_measured_point (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((3 : ℕ) : ℂ))
@@ -339,20 +339,20 @@ theorem the_measured_mmStep_clifford :
 
 
 
-/-! ## §4 ★★★★★★ `mmConstGate` — THE Σ OVER WINDOWS, AND THE `nz` GUARD AS A VALUE
+/-! ## §4 `mmConstGate` — THE Σ OVER WINDOWS, AND THE `nz` GUARD AS A VALUE
 
-★ `for 0 ≤ j < bits: mmStep(bits, N, a, j)`.  The cell's cost VARIES with `j` (through the window
+`for 0 ≤ j < bits: mmStep(bits, N, a, j)`.  The cell's cost VARIES with `j` (through the window
 constant `(a·2^j) % N`), so this is `CostCallLoop.cost_call_forRange_sum_env` — the same shape
 `ulMultiIteration` and `wdWindowedMul` use.
 
-⚠⚠ **THE HANDOFF SAID "no `valN_*` rule for that arm exists yet" AND THAT WAS WRONG.**
+**THE HANDOFF SAID "no `valN_*` rule for that arm exists yet" AND THAT WAS WRONG.**
 `BasisRail.valN_iteCmp_eq` (`Rail.lean:565`) is exactly the `=`-tested conditional rule, and
 `nz(x) = if x = 0 then 0 else 1` parses to `SExpr.iteCmp CmpOp.eq (var "x") (lit 0) (lit 0)
-(lit 1)`.  ★ I wrote that refusal MYSELF, hours earlier, and it was falsified by one `grep` for the
+(lit 1)`.  I wrote that refusal MYSELF, hours earlier, and it was falsified by one `grep` for the
 constructor name — which is precisely the habit §3 of the handoff exists to enforce.  A refusal is
 a hypothesis even when you are the one who filed it.
 
-★ WHY THE `nz` IS THERE AT ALL.  A window whose constant vanishes does not fire — `mmStep` bottoms
+WHY THE `nz` IS THERE AT ALL.  A window whose constant vanishes does not fire — `mmStep` bottoms
 out in `ccCtrlModAddConst`'s `if not cst = 0` guard and costs NOTHING — so an unconditional Σ would
 be FALSE at such a window.  Under this row's own `requires (∀ w < bits . 0 < (a·2^w) % N)` every
 factor is `1` and the Σ is the plain one; the `nz` is what keeps the line true when the hypothesis
@@ -371,7 +371,7 @@ theorem nz_unfold (F : Nat) (c : Ctx) (Xe : SExpr) :
   conv_lhs => rw [SExpr.evalF]
   rw [mm_nz_lookup]; rfl
 
-/-- ★★★★★ **`nz(e) = 1` WHENEVER `e ≠ 0`.**  ⚠ The `then` branch is discharged VACUOUSLY
+/-- **`nz(e) = 1` WHENEVER `e ≠ 0`.**  The `then` branch is discharged VACUOUSLY
     (`absurd`), which is the honest shape: the rule's `hthen` is an IMPLICATION, so a lane that
     knows the test fails never has to say what the other branch would give. -/
 theorem v_nz_pos (F : Nat) (c : Ctx) (Xe : SExpr) (v : Nat)
@@ -382,7 +382,7 @@ theorem v_nz_pos (F : Nat) (c : Ctx) (Xe : SExpr) (v : Nat)
     (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
     (fun h => absurd h hnz) (fun _ => valN_lit _ _ _ _)
 
-/-- ⚠⚠ ANTI-VACUITY — the rule really DISCRIMINATES.  At `x = 0` the same `define` reads `0`, so
+/-- ANTI-VACUITY — the rule really DISCRIMINATES.  At `x = 0` the same `define` reads `0`, so
     `v_nz_pos`'s `hnz` is load-bearing and not bureaucracy. -/
 theorem v_nz_zero (F : Nat) (c : Ctx) :
     SExpr.evalF mmD (F+1) c (SExpr.app "nz" [SExpr.lit 0]) = ((0 : ℕ) : ℂ) := by
@@ -396,7 +396,7 @@ abbrev mmCliff (B A NN j : Nat) : Nat :=
   16*B + 3 + 2 * popcN ((A * 2^j) % NN) B + 4 * popcN (2^B - NN) B
     + 2 * popcN (2^B - ((A * 2^j) % NN)) B
 
-/-- ★ `mmStep`'s cost at a general window INDEX — `mmConstGate`'s loop passes the binder, not a
+/-- `mmStep`'s cost at a general window INDEX — `mmConstGate`'s loop passes the binder, not a
     literal, and a literal-only lemma cannot instantiate `hcell`. -/
 theorem mmStep_cost_G (F B NN A : Nat) (jE : GExpr) (env : VarEnv)
     (hnz : (A * 2^(jE.eval env [])) % NN ≠ 0) :
@@ -455,7 +455,7 @@ theorem mmConstGate_resource_is_the_parse :
 theorem mmConstGate_resource_is_not_empty : rMC.resource ≠ [] := by
   rw [mmConstGate_resource_is_the_parse]; simp
 
-/-- ★★★★★★ **THE PRICED PARSE.**  ⚠ `hall` IS THE `.prog`'s OWN
+/-- **THE PRICED PARSE.**  `hall` IS THE `.prog`'s OWN
     `requires (∀ w < bits . 0 < (a·2^w) % N)`. -/
 theorem mmConstGate_cost (F B NN A : Nat) (env : VarEnv)
     (hall : ∀ w, (A * 2^w) % NN ≠ 0) :
@@ -499,7 +499,7 @@ theorem v_cstJ (F : Nat) (c : Ctx) (A NN j : Nat)
       (valN_pow mmD F _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hj')))
     (valN_var _ _ _ _ _ hn') hpos
 
-/-- ★ the `clifford` SUMMAND at window `j` — `nz(…)·(…)` with the `nz` evaluated to `1`. -/
+/-- the `clifford` SUMMAND at window `j` — `nz(…)·(…)` with the `nz` evaluated to `1`. -/
 theorem v_mcSummand (F : Nat) (c : Ctx) (B A NN j : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((A : ℕ) : ℂ))
     (hn : c.lookupVar "N" = ((NN : ℕ) : ℂ)) (hpos : 0 < NN) (hleN : NN ≤ 2^B)
@@ -552,7 +552,7 @@ theorem v_mcSummand (F : Nat) (c : Ctx) (B A NN j : Nat)
   have := valN_mul mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) _ _ 1 (mmCliff B A NN j) hnzv hbody
   simpa using this
 
-/-- ★ the `toffoli`/`t` summands — `nz(…)·(m·bits)`, i.e. `m·bits` under the guard. -/
+/-- the `toffoli`/`t` summands — `nz(…)·(m·bits)`, i.e. `m·bits` under the guard. -/
 theorem v_mcLin (F : Nat) (c : Ctx) (B A NN j m : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((A : ℕ) : ℂ))
     (hn : c.lookupVar "N" = ((NN : ℕ) : ℂ)) (hpos : 0 < NN) (hnz : (A * 2^j) % NN ≠ 0) :
@@ -600,7 +600,7 @@ theorem mmConstGate_specCostOK (F : Nat) (c : Ctx) (B A NN : Nat)
   · exact toI_of_natCast_eq (m := ∑ j ∈ Finset.range B, mmCliff B A NN j) hcl
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+  · trivial   -- `ops` is NOT a `specCostOK` key
 
 theorem mmConstGate_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B A NN : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((A : ℕ) : ℂ))
@@ -622,12 +622,12 @@ theorem mmConstGate_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B A NN : Nat)
   rw [← toI_of_natCast_eq (m := ∑ j ∈ Finset.range B, mmCliff B A NN j) hcl] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠ INHABITED at the MEASURED point `(bits, N, a) = (4, 5, 3)`: the four windows carry constants
+/-- INHABITED at the MEASURED point `(bits, N, a) = (4, 5, 3)`: the four windows carry constants
     `3, 1, 2, 4` and cost `89 + 89 + 87 + 85 = 350`, which is what `Circ.cost?` printed. -/
 theorem the_measured_mmConstGate_clifford :
     (∑ j ∈ Finset.range 4, mmCliff 4 3 5 j) = 350 := by decide
 
-/-- ★ AND THE FOUR WINDOWS REALLY DIFFER — `[89, 89, 87, 85]`, not four copies of one number.  A
+/-- AND THE FOUR WINDOWS REALLY DIFFER — `[89, 89, 87, 85]`, not four copies of one number.  A
     row whose Σ had collapsed to `bits · <one window>` would pass at neither. -/
 theorem the_four_windows_differ :
     mmCliff 4 3 5 0 = 89 ∧ mmCliff 4 3 5 1 = 89
@@ -641,19 +641,19 @@ theorem the_four_windows_differ :
 
 
 
-/-! ## §5 ★★★★★★ `mmInPlace` — A REFUTED ROW, REPAIRED AND THEN PROVED
+/-! ## §5 `mmInPlace` — A REFUTED ROW, REPAIRED AND THEN PROVED
 
-⚠⚠⚠ **THE `.prog` LINE WAS WRONG AND IT IS EDITED.**  `clifford`/`ops` read
+**THE `.prog` LINE WAS WRONG AND IT IS EDITED.**  `clifford`/`ops` read
 `Σ j < bits . ((nz(a…) + nz(b…)) * ((16 * bits) + 3))` — ONE sum over a COMBINED `nz`, with the
 per-window factor rounded to the skeleton and all four popcount layers dropped.
 
-★ **THE COMBINED SUM IS WHY THE DEFECT SURVIVED.**  While the factor was constant it could be
+**THE COMBINED SUM IS WHY THE DEFECT SURVIVED.**  While the factor was constant it could be
 pulled out of both halves, so `nz(a…) + nz(b…)` looked like a saving.  It is not: the two halves
 run at DIFFERENT constants (`a` and `(N − ainv) % N`), so their popcounts differ and one shared
 term cannot serve both.  §5.4 proves that as a THEOREM — the old expression is equal at two points
 where the circuit is not.
 
-⚠ `toffoli`/`t` were NOT touched and were always right: their per-window factor really is constant
+`toffoli`/`t` were NOT touched and were always right: their per-window factor really is constant
 (`8·bits`, `56·bits`), so the combined `nz` sum is honest there.  A "repair" that had rewritten
 them would have been damage. -/
 
@@ -662,7 +662,7 @@ abbrev cstB : SExpr :=
   SExpr.mod (SExpr.mul (SExpr.mod (SExpr.sub (SExpr.var "N") (SExpr.var "ainv")) (SExpr.var "N"))
     (SExpr.pow (SExpr.lit 2) (SExpr.var "j"))) (SExpr.var "N")
 
-/-- the per-window body, general in the constant.  ⚠ `mcSummand` (§4) IS `mcSummandOf 16 cstJ`. -/
+/-- the per-window body, general in the constant.  `mcSummand` (§4) IS `mcSummandOf 16 cstJ`. -/
 abbrev mcBody (m : Nat) (cst : SExpr) : SExpr :=
   SExpr.add
     (SExpr.add
@@ -675,8 +675,8 @@ abbrev mcBody (m : Nat) (cst : SExpr) : SExpr :=
 abbrev mcSummandOf (m : Nat) (cst : SExpr) : SExpr :=
   SExpr.mul (SExpr.app "nz" [cst]) (mcBody m cst)
 
-/-- §5.1 ★ the summand as a VALUE, GENERAL IN THE CONSTANT — one derivation serving both halves.
-    ⚠ That it CAN be general in the constant is exactly what the old `.prog` line got wrong: it is
+/-- §5.1 the summand as a VALUE, GENERAL IN THE CONSTANT — one derivation serving both halves.
+    That it CAN be general in the constant is exactly what the old `.prog` line got wrong: it is
     general in the constant's VALUE, not free of it. -/
 theorem v_mcSummandOf (F : Nat) (c : Ctx) (B NN CV j : Nat) (cst : SExpr)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (hn : c.lookupVar "N" = ((NN : ℕ) : ℂ))
@@ -775,7 +775,7 @@ theorem mmInPlace_resource_is_the_parse :
 theorem mmInPlace_resource_is_not_empty : rMIP.resource ≠ [] := by
   rw [mmInPlace_resource_is_the_parse]; simp
 
-/-- ★ the `clifford` line as a VALUE — `3·bits` plus BOTH sums, each at its own constant. -/
+/-- the `clifford` line as a VALUE — `3·bits` plus BOTH sums, each at its own constant. -/
 theorem v_mip (F : Nat) (c : Ctx) (B A NN AI : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((A : ℕ) : ℂ))
     (hn : c.lookupVar "N" = ((NN : ℕ) : ℂ)) (hai : c.lookupVar "ainv" = ((AI : ℕ) : ℂ))
@@ -851,11 +851,11 @@ theorem mmInPlace_specCostOK (F : Nat) (c : Ctx) (B A NN AI : Nat)
       (v_mip F c B A NN AI hb ha hn hai hpos hleAI hleN hleA hnzA hleB hnzB)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+  · trivial   -- `ops` is NOT a `specCostOK` key
 
-/-! ### §5.4 ⚠⚠⚠ THE REGRESSION CONTROL — THE OLD NUMBER IS RE-REFUSED, AND STRUCTURALLY
+/-! ### §5.4 THE REGRESSION CONTROL — THE OLD NUMBER IS RE-REFUSED, AND STRUCTURALLY
 
-★★★ A repair without a control is a different guess.  This one does not merely exhibit a point
+A repair without a control is a different guess.  This one does not merely exhibit a point
 where the old expression is wrong: it shows the old expression **cannot** be right, because it is
 CONSTANT across two parameter points where the circuit is not.  No numeral edit could have fixed
 it — the old line was not a function of the right things. -/
@@ -871,7 +871,7 @@ def newCliff (B A NN AI : Nat) : Nat :=
   3*B + (∑ j ∈ Finset.range B, mmCliff B A NN j)
       + (∑ j ∈ Finset.range B, mmCliff B ((NN - AI) % NN) NN j)
 
-/-- ⚠⚠⚠ **THE OLD EXPRESSION IS BLIND WHERE THE CIRCUIT IS NOT.**  At `(bits,N,a,ainv) = (4,5,2,3)`
+/-- **THE OLD EXPRESSION IS BLIND WHERE THE CIRCUIT IS NOT.**  At `(bits,N,a,ainv) = (4,5,2,3)`
     and `(4,7,3,5)` it returns `548` BOTH times, while the repaired one — which is what
     `Circ.cost?` measures — returns `712` and `682`.  A row cannot be fixed by changing a numeral
     when its expression is constant on a set where the cost varies. -/
@@ -880,7 +880,7 @@ theorem old_clifford_is_blind :
       ∧ newCliff 4 2 5 3 = 712 ∧ newCliff 4 3 7 5 = 682
       ∧ newCliff 4 2 5 3 ≠ newCliff 4 3 7 5 := by decide
 
-/-- ⚠ AND THE OLD NUMBER IS WRONG AT EVERY MEASURED POINT, not just the decisive pair.
+/-- AND THE OLD NUMBER IS WRONG AT EVERY MEASURED POINT, not just the decisive pair.
     `(3,3,2,2)`, `(4,5,2,3)`, `(4,7,3,5)`, `(5,13,2,7)` — old `315/548/548/845`,
     circuit `405/712/682/1065`. -/
 theorem old_clifford_is_wrong_everywhere :
@@ -889,7 +889,7 @@ theorem old_clifford_is_wrong_everywhere :
       ∧ (oldCliff 4 3 7 5, newCliff 4 3 7 5) = (548, 682)
       ∧ (oldCliff 5 2 13 7, newCliff 5 2 13 7) = (845, 1065) := by decide
 
-/-- ⚠⚠ AND THE COLUMN ITSELF REFUSES THE OLD NUMBER.  Not a comparison of two functions — the
+/-- AND THE COLUMN ITSELF REFUSES THE OLD NUMBER.  Not a comparison of two functions — the
     parsed block, at the repaired text, rejects a `Cost` carrying the old value. -/
 theorem mmInPlace_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B A NN AI : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((A : ℕ) : ℂ))
@@ -923,18 +923,18 @@ theorem mmInPlace_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B A NN AI : Nat)
 #print axioms mmInPlace_refutes_a_wrong_clifford
 
 
-/-! ## §6 ⚠ WHAT THIS FILE DOES **NOT** CLOSE
+/-! ## §6 WHAT THIS FILE DOES **NOT** CLOSE
 
 * ✅ ~~`mmConstGate`~~ — CLOSED in §4.  The handoff note that said it needed a `valN_*` rule that
   did not exist was WRONG: `BasisRail.valN_iteCmp_eq` is that rule.
   Its body is `for 0 ≤ j < bits: mmStep(bits, N, a, j)`, so the cost side is
   `CostCallLoop.cost_call_forRange_sum_env` at §3's lemma — the same shape as `ulMultiIteration`.
-  ⚠ What it still needs is the SPEC side: the declared block multiplies each window by
+  What it still needs is the SPEC side: the declared block multiplies each window by
   `nz((a·2^j) % N)`, where `nz(x) = if x = 0 then 0 else 1` is a `.prog` `define` carrying a
   CONDITIONAL.  No `valN_*` rule for that arm exists yet, and writing one is the row's whole cost.
-  ★ Under the row's own `requires (∀ w < bits . 0 < (a·2^w) % N)` every factor is `1`, so the
+  Under the row's own `requires (∀ w < bits . 0 < (a·2^w) % N)` every factor is `1`, so the
   answer is the plain Σ — the `nz` is there to keep the line true when a window vanishes.
-  ⚠ MEASURED: at `(bits, N, a) = (4, 5, 3)` the four windows carry constants `3, 1, 2, 4` and cost
+  MEASURED: at `(bits, N, a) = (4, 5, 3)` the four windows carry constants `3, 1, 2, 4` and cost
   `89 + 89 + 87 + 85 = 350`; `Circ.cost?` reports `(896, 128, 350)`. It AGREES.
 
 * **`mmInPlace`** — REFUTED, and re-confirmed: `toffoli`/`t` match but `clifford` is short by

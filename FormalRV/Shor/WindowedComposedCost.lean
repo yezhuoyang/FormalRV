@@ -35,7 +35,7 @@ def structPerLookup (n : ℚ) : ℚ := (2 ^ 10 - 1) + 2 * n
     times the cost of the lookup-addition we actually build. -/
 def structToffoliCount (n n_e : ℚ) : ℚ := lookupAdditionCount n n_e * structPerLookup n
 
-/-- **★ The exact per-lookup-addition gap ★.**  The paper's charge exceeds the
+/-- **The exact per-lookup-addition gap .**  The paper's charge exceeds the
     structurally-realised `babbushLookupAdd` cost by exactly `1 + n·g_pad/g_sep`
     (`g_pad = 3L+10`, `g_sep = 1024`): `+1` rounding of `2^w−1 → 2^w`, plus the
     runway-folding additions. -/
@@ -43,7 +43,7 @@ theorem perLookup_gap (n L : ℚ) :
     perLookupToffoli n L - structPerLookup n = 1 + n * (3 * L + 10) / 1024 := by
   unfold perLookupToffoli structPerLookup; ring
 
-/-- **★ The exact TOTAL gap ★** between the paper's reported `ToffoliCount` and the
+/-- **The exact TOTAL gap ** between the paper's reported `ToffoliCount` and the
     structurally-composed count (at the same `LookupAdditionCount`): it is precisely
     `LookupAdditionCount · (1 + n·g_pad/g_sep)` — no unexplained slack. -/
 theorem total_gap (n n_e L : ℚ) :

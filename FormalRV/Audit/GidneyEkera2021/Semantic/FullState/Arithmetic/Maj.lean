@@ -10,7 +10,7 @@ namespace GEFullStatePilot
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets xorBitAtN testBit_xorBitAtN_off
   testBit_xorBitAtN_at)
@@ -199,7 +199,7 @@ theorem maj_bits (z a b cin : Nat) (hab : a ≠ b) (hac : a ≠ cin) (hbc : b �
       · rw [FormalRV.Framework.update_neq _ _ _ _ hqb, FormalRV.Framework.update_neq _ _ _ _ hqa,
           testBit_xorBitAtN_off _ _ _ _ (bitN_lt _ _) hqb]
 
-/-- ★ The leaf's own gates carry every word pair to its `majWord` pair. -/
+/-- The leaf's own gates carry every word pair to its `majWord` pair. -/
 theorem maj_pairAction (dim a b cin : Nat) (G : MGeom dim a b cin) :
     PairAction (gateCom dim (cuccaro_MAJ a b cin)) id (fun z ↦ word dim (majN z a b cin)) :=
   gate_pairAction dim _ (cuccaro_MAJ_wellTyped dim a b cin G.ha G.hb G.hc G.ab G.ac G.bc) _
@@ -220,7 +220,7 @@ theorem mctx_word (c : Ctx) {dim a b cin : Nat} (hc : MCtx c dim a b cin) (g : N
     (z : Nat) : MCtx ((ampCtx c g).withVar "z" (z : ℂ)) dim a b cin :=
   (hc.amps g).bind "z" (by decide) _
 
-/-- ★ The new full-state MAJ row, from the leaf's own gates. -/
+/-- The new full-state MAJ row, from the leaf's own gates. -/
 theorem maj_block (F dim a b cin : Nat) (c : Ctx) (hc : MCtx c dim a b cin) :
     Block newMaj newDefs (F + 6) c dim (gateCom dim (cuccaro_MAJ a b cin)) := by
   apply block_of_pairAction newMaj newDefs (F + 6) dim c _ (.var "z") majE id
@@ -234,7 +234,7 @@ theorem maj_block (F dim a b cin : Nat) (c : Ctx) (hc : MCtx c dim a b cin) :
     rw [maj_requires] at hreq
     exact maj_pairAction dim a b cin (mgeom_new _ _ (hc.amps g) hreq)
 
-/-- ★ The parsed `cuccaroMAJ` call meets its full-state row. -/
+/-- The parsed `cuccaroMAJ` call meets its full-state row. -/
 theorem maj_parsedCall (F G dim a b cin : Nat) (c : Ctx) (hc : MCtx c dim a b cin)
     (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

@@ -7,7 +7,7 @@
 -/
 import FormalRV.Arithmetic.ModMult.ModMultDef
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -26,4 +26,4 @@ noncomputable def f_modmult_circuit_verified_bits (a ainv N bits : Nat) :
     Gate.toUCom (bits + sqir_modmult_rev_anc bits)
       (modmult_MCP_gate bits N ((a ^ (2 ^ i)) % N) ((ainv ^ (2 ^ i)) % N))
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

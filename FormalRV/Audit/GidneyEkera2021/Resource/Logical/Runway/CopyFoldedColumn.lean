@@ -141,7 +141,7 @@ theorem geCopyFoldedWindow_R_count_parsed (dim bits G L W k : Nat) (hb : 0 < bit
   · exact toI_of_natCast_eq (valN_min _ _ _ _ _ _ _ (lw 64)
       (valN_sub _ _ _ _ _ _ _ hvw (valN_mul _ _ _ _ _ _ _ (lk 64) (lw 64)) hk))
 
-/-- ★ the `geCopyFoldedWindow` column, on the windows the callers use -/
+/-- the `geCopyFoldedWindow` column, on the windows the callers use -/
 theorem geCopyFoldedWindow_R_count_parsed_holds (dim bits G L W k : Nat) (hb : 0 < bits)
     (hG : 0 < G) (hk : k * W ≤ vwWidthN ((bits + G - 1) / G) G L) (env : VarEnv)
     (aenv : ArrEnv) (off : Nat) (bE gE lE rE wE kE aE : GExpr) (m : MapExpr) (hm : m.isId = true)

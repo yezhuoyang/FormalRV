@@ -51,7 +51,7 @@ theorem setProj_sum {dim : Nat} {ι : Type} (adm : Nat → Prop) (S : Finset ι)
   refine Finset.sum_congr rfl (fun i hi ↦ ?_)
   rw [Matrix.mul_smul, setProj_word dim adm (hu i hi).1, if_pos (hu i hi).2, one_smul]
 
-/-- ★★ **The window's Hadamards and multiplication on the branch family.** -/
+/-- **The window's Hadamards and multiplication on the branch family.** -/
 theorem step_HM {dim : Nat} (H M : BaseCom dim) (inH : Nat → Nat) (outH : Nat → Vec dim)
     (inM gM : Nat → Nat) (R B : List Nat) (L : List (Nat × Bool))
     (hHact : PairAction H inH outH) (hHB : ∀ w ∈ B, ComAvoids w H)
@@ -116,7 +116,7 @@ section Step
 
 variable {K p1 p2 PL xw wE R0 nE : Nat}
 
-/-- ★★★ **One window on the branch family.**  The earlier records `B` forgotten, the state is the
+/-- **One window on the branch family.**  The earlier records `B` forgotten, the state is the
 sum over the record words `r < 2^p` of the branches `qpePhi … p r`; after the window's
 Hadamards, a measuring multiplication `M` (its records `R` forgotten too) whose word map moves the
 registers (`hreg`) and leaves `B` alone, and the readout of `w` bits, it is the sum over

@@ -12,7 +12,7 @@ set_option maxRecDepth 8000
 /-!
 # `ChainUnlookup` — `ge2021Unlookup`'s row, from its FIVE callee rows
 
-★★★★★★ the first link in the tree whose statement list MIXES a unitary prefix with a measuring
+the first link in the tree whose statement list MIXES a unitary prefix with a measuring
 tail.  `GE2021.prog`'s
 
     gadget ge2021Unlookup[q: dim, c: cb + W + (2^(w//2) - w//2 - 1) + (2^(w - w//2) - …)]
@@ -36,14 +36,14 @@ and the block proved here is that file's own `spec ge2021Unlookup:`, read off di
     half is already on the shelf (`FixesOn_ppAct` below `ppBase`, `Frames_ppAct` at and above
     `ppBase + 2^k`); only the congruence half is new, and it is one induction through the same four
     combinators the `FixesOn_*` family uses.
-§4  `meets_ofRW` — `MxStep`'s CELL half from a callee row and two windows.  ⚠ not a second path:
+§4  `meets_ofRW` — `MxStep`'s CELL half from a callee row and two windows.  not a second path:
     `ofCallRW_is_a_meets_ofRW_instance` re-proves the shipped `CellStep.ofCallRW` from it and pins
     the two with `rfl`.
-§5  one `powerProduct` call, from `powerProduct_correct`.  ★ its row is opened by
+§5  one `powerProduct` call, from `powerProduct_correct`.  its row is opened by
     `specTriple_meets_mx` at record width **0** — `MxLC dim base 0 C F` IS `ppWhole_basis`
     (`bandMix_zero`), so a unitary callee needs no `IsPairChannel` derivation.
 §6  one `powerProductRelease` call, from `ppr_correct`, at its own record band.
-§7  the MEASURING phase-up call, from `ge2021UnlookPhaseup_correct`.  ★ the READ window here is
+§7  the MEASURING phase-up call, from `ge2021UnlookPhaseup_correct`.  the READ window here is
     EMPTY (`phAct_at` makes the congruence unconditional); the WRITE window is the position band,
     and it is the ROW that says the caller's `|0⟩_q[posWire(…,i)]` is met.
 §8  the caller's own cells (`unlCells`), the composite command, and the five-step chain:
@@ -51,7 +51,7 @@ and the block proved here is that file's own `spec ge2021Unlookup:`, read off di
     ADJACENT record bands `[cb, cb+W)`, `[cb+W, cb+W+r₁)`, `[cb+W+r₁, cb+W+r₁+r₂)`.
 §9  the row: `ge2021Unlookup_from_chain`, through `specTriple_of_mxStep`.
 
-## ⚠ THE ONE HYPOTHESIS THE ARTIFACT DOES NOT STATE
+## THE ONE HYPOTHESIS THE ARTIFACT DOES NOT STATE
 
 `hkL : 0 < w / 2`.  `spec powerProduct`'s own `requires` opens with `0 < k`, and this caller's
 `requires` says only `0 < w`: at `w = 1` the LOW half is EMPTY and the callee's precondition is not
@@ -94,7 +94,7 @@ open FormalRV.Audit.Gidney2025.PPRelease (actFold relInnerAct relUndoAct relUndo
 
 /-! ### §3a the two windows of a `powerProduct` / `powerProductRelease` call -/
 
-/-- the WRITE window: the power-product band alone.  ⚠ THIS IS THE WHOLE POINT OF THE TWO-WINDOW
+/-- the WRITE window: the power-product band alone.  THIS IS THE WHOLE POINT OF THE TWO-WINDOW
 RULE — the address band is READ (every `CX`/`CCX` control) and never written, so the caller's
 `ensures |a⟩_q[addrBase, addrBase+w)` RIDES the call instead of having to be a member of the
 callee's own `ensures`, which is silent about it. -/
@@ -141,7 +141,7 @@ theorem relAct_off (k addrBase ppBase : Nat) (hsep : addrBase + k ≤ ppBase)
 `∀ f meeting L, ∀ p ∈ M, F f p.1 = p.2` — while `CellStep.ofCallRW` delivers a DENSITY statement.
 The rail has no arrow from a callee row to the FUNCTION-level half, so here it is.
 
-⚠ **IT IS NOT A SECOND PATH.**  It is exactly `CellStep.ofCallRW`'s `hmeet`, and §4a re-proves the
+**IT IS NOT A SECOND PATH.**  It is exactly `CellStep.ofCallRW`'s `hmeet`, and §4a re-proves the
 shipped `CellStep.ofCallRW` FROM it with a statement copied character for character, then pins the
 two with `rfl` (`ofCallRW_is_a_meets_ofRW_instance`). -/
 
@@ -164,7 +164,7 @@ theorem meets_ofRW (π : BasisFn → BasisFn) (W V : Nat → Prop)
   · rw [hcongr f g0 hagree p.1 hv]; exact hpostV p hp hv
   · rw [hframe f p.1 hv]; exact hf p (hpostF p hp hv)
 
-/-! ### §4a ⚠ THE ANTI-DUPLICATION PIN — the shipped rule IS this one plus the density argument -/
+/-! ### §4a THE ANTI-DUPLICATION PIN — the shipped rule IS this one plus the density argument -/
 
 theorem ofCallRW_via_meets {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
     (hpair : IsPairChannel dim C π) (W V : Nat → Prop)
@@ -183,7 +183,7 @@ theorem ofCallRW_via_meets {dim : Nat} (C : BaseCom dim) (π : BasisFn → Basis
       (meets_ofRW π W V hcongr hframe L M Lpre g0 hW hpre hg0 hpostV hpostF f
         ((cellsInd_eq_one_iff L f).mp hf)))
 
-/-- ★★ **THE SHIPPED TWO-WINDOW CALL RULE IS THIS FILE'S `meets_ofRW` PLUS `CellStep.ofMeet`** —
+/-- **THE SHIPPED TWO-WINDOW CALL RULE IS THIS FILE'S `meets_ofRW` PLUS `CellStep.ofMeet`** —
 the same proposition, so no second path was introduced. -/
 theorem ofCallRW_is_a_meets_ofRW_instance :
     @FormalRV.QParamSpec.CallFrame.CellStep.ofCallRW
@@ -195,7 +195,7 @@ The callee's row lives over its OWN `Ctx` and its OWN two binders `a < 2^k`, `S 
 supplies the instance `a := av` (the address bits its own `assumes` names on `[addrBase,
 addrBase+k)`) and reads the answer at each selector `S`.
 
-⚠ **THE ROW IS OPENED WITH `specTriple_meets_mx` AT `k = 0`, NOT WITH `specTriple_meets`.**  A
+**THE ROW IS OPENED WITH `specTriple_meets_mx` AT `k = 0`, NOT WITH `specTriple_meets`.**  A
 `MxLC dim base 0 C F` unfolds to `c_eval C (pureOf f) = bandMix dim base 0 (F f) = pureOf (F f)`
 (`bandMix_zero`), which is EXACTLY `ppWhole_basis` — so the unitary callee needs no
 `IsPairChannel` derivation at all, and the two side conditions of `specTriple_meets_mx` about the
@@ -209,16 +209,16 @@ windows are the same pair as `powerProduct`'s, because the two gadgets touch the
 
 /-! ## §7 THE MEASURING PHASE-UP CALL, CONSUMED FROM `ge2021UnlookPhaseup_correct`
 
-★★★★★★ THE STATEMENT `SpecTripleCallFrame.lean` CANNOT TOUCH.  Three of the callee's five
+THE STATEMENT `SpecTripleCallFrame.lean` CANNOT TOUCH.  Three of the callee's five
 statements MEASURE, so no `IsPairChannel` rule can open its row; `specTriple_meets_mx` opens it
 through the callee's own `MxLC_phLoop` ledger instead.
 
-★ The READ window here is EMPTY: `phAct` writes `false` on every position wire whatever the input
+The READ window here is EMPTY: `phAct` writes `false` on every position wire whatever the input
 is (`phAct_at`), so the congruence half of `WindowLocalRW` is unconditional and the caller needs no
 agreement with the callee's canonical state.  The WRITE window is the position band, and it is the
 ROW — not `phAct_at` — that says the caller's `|0⟩_q[posWire(…, i)]` is met.
 
-⚠ The callee's three value binders are instantiated at `b = u = v = 0`, and that is not a weakening:
+The callee's three value binders are instantiated at `b = u = v = 0`, and that is not a weakening:
 the only cell of the caller's post INSIDE the write window is the position wire, the row's claim
 about it is `|0⟩` at every instance, and the empty read window makes the transport to the caller's
 actual state unconditional.  The caller's `ppLow` / `ppHigh` cells are OUTSIDE the write window and
@@ -228,17 +228,17 @@ RIDE (`hMF`). -/
 
 /-! ### §8a the composite command and its composite basis action -/
 
-/-! ### §8b ★★★★★★ THE FIVE-STEP CHAIN
+/-! ### §8b THE FIVE-STEP CHAIN
 
 Two `MxStep.pureSeq`s for the unitary prefix, then two `MxStep.seq`s across the three ADJACENT
 record bands `[cb, cb+W)`, `[cb+W, cb+W+r₁)`, `[cb+W+r₁, cb+W+r₁+r₂)`.
 
-⚠ **THE ONE EXTRA HYPOTHESIS IS `0 < w/2`.**  `spec powerProduct`'s `requires` opens with `0 < k`,
+**THE ONE EXTRA HYPOTHESIS IS `0 < w/2`.**  `spec powerProduct`'s `requires` opens with `0 < k`,
 and the caller's `requires` says only `0 < w` — at `w = 1` the LOW half is empty and the callee's
 own precondition is not entailed.  The gap is in the artifact, not in the proof; it is carried here
 explicitly rather than hidden. -/
 
-/-! ## §9 ★★★★★★ THE ROW — `spec ge2021Unlookup`, FROM THE FIVE CALLEE ROWS
+/-! ## §9 THE ROW — `spec ge2021Unlookup`, FROM THE FIVE CALLEE ROWS
 
 Every hypothesis below except `hkL` is a conjunct of the block's own parsed `requires`
 (`geUnlookupReq.requires`, printed in §1's `#print`), read off the artifact and restated over the

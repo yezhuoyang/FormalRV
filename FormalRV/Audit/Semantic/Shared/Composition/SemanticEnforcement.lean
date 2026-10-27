@@ -25,9 +25,9 @@ open FormalRV.Framework.BaseCom
 open Matrix
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs gTopReq)
 
-/-! ## §1 ★★★★★★★ A ROW WHOSE `ensures` IS ALL-`|0⟩` IS SATISFIED BY THE EMPTY CIRCUIT
+/-! ## §1 A ROW WHOSE `ensures` IS ALL-`|0⟩` IS SATISFIED BY THE EMPTY CIRCUIT
 
-⚠ THE HYPOTHESES ARE EXACTLY THE SHAPE, NOTHING MORE.  `hzero` says the `assumes` prepares the
+THE HYPOTHESES ARE EXACTLY THE SHAPE, NOTHING MORE.  `hzero` says the `assumes` prepares the
 all-`|0⟩` assignment; `hpostZero` says every cell the `ensures` names demands `|0⟩` (and is a wire
 of the register — which the block's own `requires` supplies).  Under those, `Com.cskip` — and
 therefore ANY circuit that returns the register to `|0⟩`, correct or not — passes. -/
@@ -55,7 +55,7 @@ theorem cskip_satisfies_allZero_row (b : SpecBlock) (de : DefEnv) (F : Nat) (c :
   rw [hbnd, hA, hE]
   exact key
 
-/-! ## §2 ★★★★★★★ THE HEADLINE — INSTANTIATED AT `Gidney2025.prog`'s TOP-LEVEL BLOCK -/
+/-! ## §2 THE HEADLINE — INSTANTIATED AT `Gidney2025.prog`'s TOP-LEVEL BLOCK -/
 
 theorem setAt_false_fold : ∀ (ws : List Nat) (f : BasisFn), (∀ w, f w = false) →
     ∀ w, (ws.foldl (fun g u => setAt g u false) f) w = false
@@ -83,13 +83,13 @@ theorem gTop_binders : gTopReq.binders = [] := rfl
 theorem gTop_assumes : gTopReq.assumes = some { ket := .w gTopPre } := rfl
 theorem gTop_ensures : gTopReq.ensures = some { ket := .w gTopPost } := rfl
 
-/-- ★★★★★★★ **THE EMPTY CIRCUIT SATISFIES `Gidney2025.prog`'s TOP-LEVEL ROW.**
+/-- **THE EMPTY CIRCUIT SATISFIES `Gidney2025.prog`'s TOP-LEVEL ROW.**
 
-⚠⚠⚠ `hwires` is the ONLY hypothesis, and it is implied by the block's own `requires` (every wire
+`hwires` is the ONLY hypothesis, and it is implied by the block's own `requires` (every wire
 the `ensures` names is a wire of the register).  Under it, `Com.cskip` — which computes NOTHING —
 discharges the semantic column of the paper's headline program.
 
-★ THIS IS NOT A DEFECT IN `specTriple`.  The obligation is exactly what the artifact wrote: the
+THIS IS NOT A DEFECT IN `specTriple`.  The obligation is exactly what the artifact wrote: the
 `ensures` names all-`|0⟩` bands and the `assumes` already put them at `|0⟩`.  **The artifact asks
 for cleanliness, so cleanliness is all a green row can mean.**  The algorithmic content lives in
 `outcomes` (`Pr[ehGoodPair(…)] ≥ 1/8`), which `specTriple` does not read — and in
@@ -109,19 +109,19 @@ theorem cskip_satisfies_the_gidney2025_row (F : Nat) (c : Ctx) (dim : Nat)
         obtain ⟨q, _, rfl⟩ := h
         rfl
 
-/-! ## §3 ★★★★★★★ THE TARGET THAT **CANNOT** BE MET BY A CLEAN-BUT-IDLE CIRCUIT
+/-! ## §3 THE TARGET THAT **CANNOT** BE MET BY A CLEAN-BUT-IDLE CIRCUIT
 
 §2 shows the `ensures` column of the three papers does not distinguish the paper's circuit from
-`skip`.  §3 pins the obligation that does.  ⚠ It is not a new notion invented here — it is the
+`skip`.  §3 pins the obligation that does.  It is not a new notion invented here — it is the
 one `SQIRPort.Shor_correct_var` already consumes, and the one
 `Arithmetic/ModExp/ModExpCorrectness` already discharges for the tree's own modmult. -/
 
 open FormalRV.SQIRPort (MultiplyCircuitProperty ModMulImpl)
 
-/-- ★★★★★★★ **NO IDENTITY CIRCUIT SATISFIES `MultiplyCircuitProperty`.**  At `a = 2, N = 3` the
+/-- **NO IDENTITY CIRCUIT SATISFIES `MultiplyCircuitProperty`.**  At `a = 2, N = 3` the
 oracle must send `|1⟩ ↦ |2⟩`; a circuit that computes nothing sends `|1⟩ ↦ |1⟩`.
 
-★ THIS IS THE ENFORCEMENT.  Put beside §2 it says exactly what the standing complaint means:
+THIS IS THE ENFORCEMENT.  Put beside §2 it says exactly what the standing complaint means:
 `specTriple` on the papers' `ensures` is satisfied by `skip`, and `MultiplyCircuitProperty` is
 not — so a lane has closed Shor's QUANTUM-CIRCUIT correctness only when it has produced the
 latter, whatever its row count says. -/
@@ -133,7 +133,7 @@ theorem no_identity_satisfies_MultiplyCircuitProperty (c : BaseUCom (2 + 0))
   have hentry := congrArg (fun M => M ⟨1, by norm_num⟩ ⟨0, by norm_num⟩) h1
   norm_num [FormalRV.SQIRPort.basis_vector] at hentry
 
-/-- ★★★★★★ **AND THE CONTRAST IS NOT AN ARTEFACT OF A DEGENERATE `N`.**  The obligation moves the
+/-- **AND THE CONTRAST IS NOT AN ARTEFACT OF A DEGENERATE `N`.**  The obligation moves the
 state at EVERY `x` whose orbit is non-trivial, so it pins the circuit's action pointwise. -/
 theorem MultiplyCircuitProperty_pins_the_action (n anc a N : Nat) (c : BaseUCom (n + anc))
     (h : MultiplyCircuitProperty a N n anc c) (x : Nat) (hx : x < N) :
@@ -151,32 +151,32 @@ has produced, for its OWN `.prog` modexp family `f` lowered from the artifact:
 from which `SQIRPort.Shor_correct_var` gives `probability_of_success ≥ κ/(log₂ N)⁴` and
 `NumberTheory.ShorFactoring.shor_factoring_succeeds_good_base` gives a nontrivial FACTOR.
 
-⚠ THREE THINGS THAT ARE **NOT** THAT CONTRACT, EACH ALREADY A THEOREM SOMEWHERE IN THIS TREE:
+THREE THINGS THAT ARE **NOT** THAT CONTRACT, EACH ALREADY A THEOREM SOMEWHERE IN THIS TREE:
   * every `specTriple` row green — §2: `skip` passes the top-level one;
   * every `resource` column green — 77 of them are, and they price a circuit without reading it;
   * the ancillas returning to `|0⟩` — that is §2's `ensures`, verbatim.
 
-★ WHAT IS GENUINELY OWED, per lane: the `.prog`'s modexp gadget must be shown to ACT as
+WHAT IS GENUINELY OWED, per lane: the `.prog`'s modexp gadget must be shown to ACT as
 multiplication by `a^(2^i)` mod `N`.  In `Gidney2025.prog` that content sits in `gLoop3`'s
 `ensures` (`powMod(gpAt(i), dlog, pAt(i))`) — the ONE open row in the Gidney lane whose `ensures`
 names the modular exponential itself. -/
 
-/-! ## §5 ★★★★★★★ THE REPAIR — THE SPEC NOW *DOES* ENFORCE IT, AND NO EXTRA THEOREM IS NEEDED
+/-! ## §5 THE REPAIR — THE SPEC NOW *DOES* ENFORCE IT, AND NO EXTRA THEOREM IS NEEDED
 
-⚠⚠ §2 exists only because the ROW OBLIGATION was partial.  `specTriple` is ONE of the four columns
+§2 exists only because the ROW OBLIGATION was partial.  `specTriple` is ONE of the four columns
 a `.prog` block declares (`assumes`/`ensures`, `resource`, `outcomes`, and lowering), and the
 ledger counts it alone — so "122 of 146 proved" has always meant the STATE column.
 
-★ `Meaning.specSat` is the whole obligation, and on 2026-08-29 it gained the `outcomes` conjunct
+`Meaning.specSat` is the whole obligation, and on 2026-08-29 it gained the `outcomes` conjunct
 it had been documented as missing (`specOutcomesOf`).  With all four columns in, "the spec is
 proved" MEANS lowered ∧ `ensures` ∧ `resource` ∧ `outcomes` — and the algorithmic claim, which for
 all three papers lives in `outcomes`, is inside the obligation rather than beside it.
 
-★★ AND THE COMPLETED OBLIGATION REJECTS THE EMPTY CIRCUIT.  §2's witness passes `specTriple`; it
+AND THE COMPLETED OBLIGATION REJECTS THE EMPTY CIRCUIT.  §2's witness passes `specTriple`; it
 fails `specSat`, and the column that catches it is `resource`: a circuit that does nothing prices
 at zero Toffolis, and every block in the three papers declares a positive count. -/
 
-/-- ★★★★★★ **A ZERO-TOFFOLI COST FAILS ANY BLOCK THAT DECLARES A TOFFOLI.**  So `Circ.skip` —
+/-- **A ZERO-TOFFOLI COST FAILS ANY BLOCK THAT DECLARES A TOFFOLI.**  So `Circ.skip` —
 whose cost is zero in every key — cannot satisfy the `resource` column of any of the three papers'
 blocks, and therefore cannot satisfy `specSat`, however easily it satisfies `specTriple`. -/
 theorem zeroToff_fails_a_toffoli_block (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
@@ -191,7 +191,7 @@ theorem zeroToff_fails_a_toffoli_block (b : SpecBlock) (de : DefEnv) (fuel : Nat
 
 /-! ## §6 WHAT REMAINS TRUE EVEN SO — the honest residue
 
-★ Folding `outcomes` in makes the obligation complete AS THE ARTIFACT STATES IT.  It does not make
+Folding `outcomes` in makes the obligation complete AS THE ARTIFACT STATES IT.  It does not make
 the artifact's own statement strong: `Gidney2025.prog`'s `outcomes` is
 `Pr[ehGoodPair(mx-my, my, ehLogD, …)] ≥ 1/8`, and `ehGoodPair(m, l, d, j, k)` is
 `bmodAbs(d*j + 2^m*k, 2^(l+m)) ≤ 2^(m-2)`, which at `j = k = 0` reads `0 ≤ 2^(m-2)` — TRUE.
@@ -203,9 +203,9 @@ prover's: (i) the `outcomes` predicate should exclude the trivial pair, and (ii)
 gadget's `ensures` should name `a^x mod N` so the value is pinned where it is computed — which in
 `Gidney2025.prog` it ALREADY IS, in `gLoop3`'s `powMod(gpAt(i), dlog, pAt(i))`. -/
 
-/-! ## §7 ★★★★★★★ THE ARTIFACT SAYS WHAT WE THINK IT SAYS — three `rfl` pins
+/-! ## §7 THE ARTIFACT SAYS WHAT WE THINK IT SAYS — three `rfl` pins
 
-⚠⚠ **THE TOP-LEVEL `outcomes` LINE OF ALL THREE PAPERS WAS SATISFIED BY A CIRCUIT THAT OUTPUTS
+**THE TOP-LEVEL `outcomes` LINE OF ALL THREE PAPERS WAS SATISFIED BY A CIRCUIT THAT OUTPUTS
 ZEROS**, and it was repaired on 2026-08-29 by adding a nonzero-first-word conjunct.  The reason:
 `ehGoodPair(m,l,d,j,k) = bmodAbs(d*j + 2^m*k, 2^(l+m)) ≤ 2^(m-2)` is TRUE at `j = k = 0`, so an
 all-zeros record was a "good pair" and `Pr[…] ≥ 1/8` held with probability ONE for a program that
@@ -213,7 +213,7 @@ computes nothing.  MEASURED: 0 failures in 10,504 `(m,l,d)` settings, and `(0,0)
 good for EVERY `d`; with the conjunct there is NO constant pair good for every `d` (checked at
 `(m,l) = (4,3), (5,2), (6,3)`), so no constant-output circuit can pass.
 
-★ THESE THREE `rfl`s ARE THE GUARD.  If anyone re-flattens an `outcomes` line back to a bare
+THESE THREE `rfl`s ARE THE GUARD.  If anyone re-flattens an `outcomes` line back to a bare
 comparison, they FAIL — the repair cannot be silently undone. -/
 
 qparmspec_def g25Top  from "FormalRV/Audit/Gidney2025/Gidney2025.prog"      for "gidney2025"

@@ -7,7 +7,7 @@ import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning.QStartTargetAndWorkspacePorts
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 /-! ## R7d^xxix-L-3.15e.2 — q_start-parametric step-gate position
@@ -287,4 +287,4 @@ theorem modmult_step_carry_in_restored_qstart
     ((a * 2^j) % N) acc (mult_control_idx_qstart bits q_start j) flagPos (m.testBit j)
     hbits hN_pos hN hN2 (Nat.mod_lt _ hN_pos) hacc h_ctrl_out h_flag_out h_ctrl_ne_flag
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

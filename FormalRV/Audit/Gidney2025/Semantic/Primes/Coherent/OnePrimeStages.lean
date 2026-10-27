@@ -49,7 +49,7 @@ theorem local_off (f f' : Nat → Bool) (hag : ∀ w, w < dim → w ∉ B → f 
 
 end loc
 
-/-- ★ a spectator-local callee as a stage of the branch invariant, from its member pair rows
+/-- a spectator-local callee as a stage of the branch invariant, from its member pair rows
 with a weight of the member's region words -/
 theorem stage_local {dim : Nat} {ι κ : Type} (W B R : List Nat) (hW : ∀ w ∈ W, w < dim)
     (hB : ∀ w ∈ B, w < dim) (hR : ∀ w ∈ R, w < dim)

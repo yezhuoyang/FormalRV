@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopLower
 import FormalRV.QParamSpec.GenvCongr
 
 /-!
-★★ The parsed top program `gidney2025` lowers to the sequence of its statements' lowerings: the
+The parsed top program `gidney2025` lowers to the sequence of its statements' lowerings: the
 exponent Hadamards, `gApproxModexp(top)`, the measured accumulator, the gradient preparation and
 the two readouts at their record bases.
 -/
@@ -63,7 +63,7 @@ theorem progWith_g : progWith "gApproxModexp" = ResourceProof.gProgC := rfl
 /-- the gadgets the top's other statements call -/
 def topCallees : List String := ["mzDescending", "gGradientPrep", "gQftMeasure"]
 
-/-- ★★ the top program with its approximate modexp call naming `a`, elaborated in a gadget table
+/-- the top program with its approximate modexp call naming `a`, elaborated in a gadget table
 `ge` that elaborates the other statements as Gidney2025's, lowers to `topCmd` -/
 theorem top_lower_in (ge : GadgetEnv) (a : String) (G : Nat) (u : String → Nat) (aenv : ArrEnv)
     (env : VarEnv) (hv : ∀ s, (GExpr.var s).eval env aenv = u s) (N : TopNum u)
@@ -117,7 +117,7 @@ theorem top_lower_in (ge : GadgetEnv) (a : String) (G : Nat) (u : String → Nat
           rw [hv, hv, hv, hv, hcwa, q2B, q1B, hcb]
           ring)
 
-/-- ★★ the parsed program lowers to the sequence of its statements' lowerings -/
+/-- the parsed program lowers to the sequence of its statements' lowerings -/
 theorem top_lower (G : Nat) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (hv : ∀ s, (GExpr.var s).eval env aenv = u s) (N : TopNum u) (CA : BaseCom (u "dim"))
     (hA : (elabAt gGadgets aenv (G + 70) env (.call "gApproxModexp" [.var "top"] .idM)).toBaseCom

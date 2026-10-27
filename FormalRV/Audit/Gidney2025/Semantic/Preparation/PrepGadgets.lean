@@ -9,7 +9,7 @@
       addConstNoCarry(W, d, cb)    = prepConst(W, d)      ; gidneyAddNoCarry(W, cb) ; prepConst(W, d)
       conditionalAddPNC(W, f, p, cb) = prepMaskedP(W,p,f) ; gidneyAddNoCarry(W, cb) ; prepMaskedP(W,p,f)
 
-  ★★ AND THEY ARE THE SAME CIRCUITS `FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog` SHIPS.
+  AND THEY ARE THE SAME CIRCUITS `FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog` SHIPS.
   Byte for byte modulo the names:
 
       Gidney2025.prog:1642  prepMaskedP(W, p, flag):  for 0 ≤ j < W: if (p >> j) % 2 = 1: CX(flag, 3*j)
@@ -21,7 +21,7 @@
   BINDER (`j` against `k`), which sits in the `VarEnv` the cell is elaborated under, so
   `CorpusArithModularAdder`'s cell lemmas do not apply as stated.
 
-  ⚠ **AND `gGadgets` IS NOT `maGadgets`.**  `elabAt` recurses with the WHOLE gadget list and
+  **AND `gGadgets` IS NOT `maGadgets`.**  `elabAt` recurses with the WHOLE gadget list and
   `List.find?` returns the FIRST match, so no lowering transfers for free between two parses.
   `CorpusArithModularAdder` §3 records the same warning about `maGadgets` vs `gidGadgets`.  Every
   statement below is about `gGadgets`, settled against `Gidney2025.prog`'s own parse.
@@ -51,11 +51,11 @@ open FormalRV.QParamSpec.BasisRail (gateCom toBaseCom_unrollAsc_gate ascGate)
 open FormalRV.QParamSpec.CorpusArithModularAdder
   (maPrepConstCellG maPrepMaskedCellG prepareConstRead_eq_ascGate
    prepareMaskedConstRead_eq_ascGate)
-open FormalRV.BQAlgo (prepareConstRead prepareMaskedConstRead read_idx)
+open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead read_idx)
 
 /-! ## §1 THE CELLS
 
-⚠ The binder is `"j"` here and `"k"` in `gidney_modadd.prog`; that name is what the cell is
+The binder is `"j"` here and `"k"` in `gidney_modadd.prog`; that name is what the cell is
 elaborated under, so these are NOT `CorpusArithModularAdder`'s cell lemmas re-exported.  The
 `Gate` each cell denotes IS that file's (`maPrepConstCellG` / `maPrepMaskedCellG`) — the content
 is shared, only the plumbing is not. -/
@@ -100,9 +100,9 @@ theorem gpmCell_lower (dim P flag k F : Nat) (env venv : List (String × Nat)) :
     rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
-/-! ## §2 ★★★★★★ THE TWO GADGETS -/
+/-! ## §2 THE TWO GADGETS -/
 
-/-- ★★★★★★ **`Gidney2025.prog`'s `prepConst` IS `prepareConstRead`** — the same `Gate`
+/-- **`Gidney2025.prog`'s `prepConst` IS `prepareConstRead`** — the same `Gate`
     `FormalRV/Arithmetic/ModularAdder/` proves about, at a SYMBOLIC width. -/
 theorem g_prepConst_lower (dim W D F : Nat) (env venv : List (String × Nat)) :
     (elabAt gGadgets [] (F + 8) env
@@ -115,7 +115,7 @@ theorem g_prepConst_lower (dim W D F : Nat) (env venv : List (String × Nat)) :
         (fun k => gpcCell_lower dim D k F env venv) W,
       prepareConstRead_eq_ascGate D W]
 
-/-- ★★★★★★ **AND `prepMaskedP` IS `prepareMaskedConstRead`.**  The flag-gated twin: at `flag = 0`
+/-- **AND `prepMaskedP` IS `prepareMaskedConstRead`.**  The flag-gated twin: at `flag = 0`
     the read band stays clean and the adder it conjugates adds zero. -/
 theorem g_prepMaskedP_lower (dim W P flag F : Nat) (env venv : List (String × Nat)) :
     (elabAt gGadgets [] (F + 8) env
@@ -200,7 +200,7 @@ theorem gpmCell_lowerAt (dim off P flag k F : Nat) (env venv : List (String × N
     rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
-/-- ★★★★★★ `prepConst` at an offset IS the shifted `prepareConstRead`. -/
+/-- `prepConst` at an offset IS the shifted `prepareConstRead`. -/
 theorem g_prepConst_lowerAt (dim off W D F : Nat) (env venv : List (String × Nat))
     (aenv : ArrEnv := []) :
     (elabAt gGadgets aenv (F + 8) env
@@ -216,7 +216,7 @@ theorem g_prepConst_lowerAt (dim off W D F : Nat) (env venv : List (String × Na
         funext (fun k => prepCellAt_eq_shift off D k),
       ascGate_shiftGate off (maPrepConstCellG D) W, prepareConstRead_eq_ascGate D W]
 
-/-- ★★★★★★ …and `prepMaskedP` at an offset is the shifted `prepareMaskedConstRead`. -/
+/-- …and `prepMaskedP` at an offset is the shifted `prepareMaskedConstRead`. -/
 theorem g_prepMaskedP_lowerAt (dim off W P flag F : Nat) (env venv : List (String × Nat))
     (aenv : ArrEnv := []) :
     (elabAt gGadgets aenv (F + 8) env
@@ -236,7 +236,7 @@ theorem g_prepMaskedP_lowerAt (dim off W P flag F : Nat) (env venv : List (Strin
 
 /-! ## §V ANTI-VACUITY
 
-⚠ Both gadgets lower to `Circ.skip` when the constant is `0` — every bit clear, every cell an
+Both gadgets lower to `Circ.skip` when the constant is `0` — every bit clear, every cell an
 `else`.  So a pin that happened to be taken at `d = 0` would be a true statement about the
 IDENTITY.  These fix a constant with bits set. -/
 

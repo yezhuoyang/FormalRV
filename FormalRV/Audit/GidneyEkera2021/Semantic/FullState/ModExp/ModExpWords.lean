@@ -76,7 +76,7 @@ theorem me_get (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) (r z : Nat
         Bool.true_and, Bool.true_and, Nat.add_assoc]
     · rw [decide_eq_false hi, Bool.false_and, Bool.false_and]
 
-/-- ★ multiplication `m` takes the word before it to the word before `m + 1` -/
+/-- multiplication `m` takes the word before it to the word before `m + 1` -/
 theorem me_step (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) {m : Nat} (hm : m < nM)
     (z : Nat) :
     setRegN (mulQN T bits pb wb az (nW * lwS wE wM) ctrl (xw + m * wE) m nW tSize wE wM
@@ -118,7 +118,7 @@ theorem me_step (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) {m : Nat}
     simp (disch := omega) only [maPreN, maClrN, testBit_setRegN_in, testBit_setRegN_out,
       Nat.zero_testBit, Nat.sub_self]
 
-/-- ★ multiplication `m` admits the word before it -/
+/-- multiplication `m` admits the word before it -/
 theorem me_adm (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) {m : Nat} (hm : m < nM)
     (z : Nat) :
     maPreN bits pb wb az (nW * lwS wE wM) ctrl (cb + m * (2 * nW * laM (wE + wM) W))
@@ -220,7 +220,7 @@ theorem me_final (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) (z : Nat
   rw [Nat.add_sub_cancel_left, setRegN_comm (b := cb) (b' := pb) (Or.inr (by omega)),
     setRegN_comm (b := cb) (b' := wb) (Or.inr (by omega))]
 
-/-- ★ the multiplications in sequence, each read through any row that fixes the word before it
+/-- the multiplications in sequence, each read through any row that fixes the word before it
 and writes the word after it, on inputs precomposed with `v` -/
 theorem me_chainV (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) (C : Nat → BaseCom dim)
     (inp out : Nat → Nat → Nat)

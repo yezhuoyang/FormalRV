@@ -90,7 +90,7 @@ theorem a_facts :
   · exact le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (VC "helpBase") (M3 "ell" 2))
       (VC "addrBase") (holds_conj _ _ _ 29 _ hr)
 
-/-- ★ the prime loop's `requires`, from the row's -/
+/-- the prime loop's `requires`, from the row's -/
 theorem a_prow : SProp'.holds gDefs FL c prow.requires := by
   obtain ⟨p4, p10, p13, -, p38, -⟩ := a_facts FL hFL c u hu hr
   have VC (s : String) := valN_var gDefs FL c s (u s) (hu s)
@@ -197,7 +197,7 @@ theorem a_prow : SProp'.holds gDefs FL c prow.requires := by
   · rw [show conj 47 prow.requires = conj 48 arow.requires from rfl]
     exact holds_conj _ _ _ 48 _ hr
 
-/-- ★ the tail's `requires` at its call context, from the row's -/
+/-- the tail's `requires` at its call context, from the row's -/
 theorem a_trow (TT : Tables) (hT : TT.At c) (hF : 2 * u "P" + u "W1" + u "w1" + 10 ≤ FL) :
     SProp'.holds gDefs FL (ct c u) TailFramed.trow.requires := by
   obtain ⟨p4, p10, p13, p3, p38, p39, p37, p33, p36, p26, p27, p28, p29⟩ :=

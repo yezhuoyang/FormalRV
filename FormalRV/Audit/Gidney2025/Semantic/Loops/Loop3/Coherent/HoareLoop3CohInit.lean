@@ -30,7 +30,7 @@ open ResourceProof (gDefs)
 
 /-! ### The layout from the coherent `requires` -/
 
-/-- ★ The coherent `requires` is the production outer `requires` followed by `top ≤ cb`. -/
+/-- The coherent `requires` is the production outer `requires` followed by `top ≤ cb`. -/
 theorem layout_draft (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (hr : SProp'.holds l3Defs F c draft.requires) :
@@ -105,7 +105,7 @@ theorem spanE_value (fl : Nat) : SExpr.evalF l3Defs fl ck spanE = ((spanN v : Na
     (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (valN_lit _ _ _ 2) ha) hround))
     (vv "ell")) (valN_lit _ _ _ 1)
 
-/-- ★ Every band of the `assumes` writer, at fuel `F`. -/
+/-- Every band of the `assumes` writer, at fuel `F`. -/
 theorem in_bands :
     (Band.range .q (.lit 0) (.var "dim")).wires l3Defs F ck = strideWires 0 1 (v "dim") ∧
     dlogB.wires l3Defs F ck = strideWires (v "dlogBase" + 1) 3 (v "W3a" * v "w3") ∧

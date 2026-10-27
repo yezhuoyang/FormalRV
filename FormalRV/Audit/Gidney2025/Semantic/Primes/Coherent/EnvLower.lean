@@ -550,7 +550,7 @@ theorem callee_body (n : String) (d : GadgetDef) (hn : n ∈ R) (hd : genv.find 
   obtain ⟨h1, h2⟩ := cOnly_substE d.body d.params [] _ hσ hV hb
   exact ⟨h1, fun p hp => hc p (h2 ▸ hp)⟩
 
-/-- ★ elaboration reads the environment only at the names the circuit reads -/
+/-- elaboration reads the environment only at the names the circuit reads -/
 theorem inst_env_congr : ∀ (f : Nat) (E1 E2 : VarEnv) (c : Circ) (V : List String),
     cOnly V c = true → CallsIn genv R c → (∀ s ∈ V, get E1 s = get E2 s) →
     Circ.instantiate genv a f E1 c = Circ.instantiate genv a f E2 c := by
@@ -664,7 +664,7 @@ theorem inst_env_congr : ∀ (f : Nat) (E1 E2 : VarEnv) (c : Circ) (V : List Str
               · exact hE s hs)
         simp only [Circ.instantiate, eval_eOnly V E1 E2 a hE hi hc.1, hb]
 
-/-- ★★ a fully elaborated body with its parameters replaced by literals is the body with them
+/-- a fully elaborated body with its parameters replaced by literals is the body with them
 bound in front of the caller's environment -/
 theorem bridge : ∀ (f : Nat) (E : VarEnv) (c : Circ) (V : List String)
     (β : List (String × Nat)), groundAfter genv f c = true → cOnly V c = true →

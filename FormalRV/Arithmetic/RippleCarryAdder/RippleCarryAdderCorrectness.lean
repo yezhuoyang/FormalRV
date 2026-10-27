@@ -27,7 +27,7 @@
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderPropagationReverse
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderUncomputeCascade
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -91,4 +91,4 @@ theorem gidney_adder_correct_full (bits a b : Nat)
           (adder_input_F bits a b) (carry_idx i) = false) :=
   gidney_adder_patched_primitive bits a b hbits ha hb
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

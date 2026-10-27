@@ -181,7 +181,7 @@ theorem uq_regions (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (q : Nat
   have := Nat.pow_succ 2 d
   omega
 
-/-- ★ after the level: the entry XORed in, every ancilla and record clear -/
+/-- after the level: the entry XORed in, every ancilla and record clear -/
 theorem uq_final (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (z : Nat) :
     uqU6 W pb ps sl ss ab anc ctl base tOff cb d T z =
       setRegN (uqQN W pb ps sl ss ab anc ctl base tOff (d + 1) T z) cb

@@ -273,7 +273,7 @@ noncomputable def hInLabB (v : String → Nat) (ms z x r a : Nat) : Nat → Bool
   writeBits (strideWires (dlogLo v) 3 (v "w3")) x <|
   writeBits (strideWires 0 1 (v "dim")) z (fun _ ↦ false)
 
-/-- ★ The assumes label is the ensures label at the same accumulator. -/
+/-- The assumes label is the ensures label at the same accumulator. -/
 theorem hInLabB_eq (v : String → Nat) (h : HLayB v) (ms z x r a : Nat) :
     hInLabB v ms z x r a = hLabB v ms z x r a := by
   have hh := h.all
@@ -393,7 +393,7 @@ theorem outLabelB_trip_low (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k 
   unfold slotB0 at hh
   (ite_omega <;> try simp only [Nat.sub_zero])
 
-/-- ★ The trip row's exit label on the half's label is the half's label at the row's output. -/
+/-- The trip row's exit label on the half's label is the half's label at the row's output. -/
 theorem outL_hLabB (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b")
     (ms z x r a o : Nat) (hx : x < 2 ^ v "w3") (hr : r < 2 ^ (v "W3b" * v "w3")) :
     outLabel (trip v true k) (mB ms v k) (bitWord (hLabB v ms z x r a) (v "dim")) x

@@ -75,7 +75,7 @@ theorem rest3_given (TB : Tables) (v : String → Nat) (N : OPNum v) (hp : 2 ≤
     (hx : x ∈ restWires (v "dim") (outWires (w3v TB v))) : x ∉ givenW (w3v TB v) :=
   fun hg ↦ (mem_restWires _ _ x hx).2 (given_outWires (w3_geo TB v N hp) x hg)
 
-/-- ★ the reverse third loop forgets wires of its record band only, never a forward record -/
+/-- the reverse third loop forgets wires of its record band only, never a forward record -/
 theorem rest5 (F : Nat) (cc5 : Ctx) (TB : Tables) (v : String → Nat) (N : OPNum v) (hp : 2 ≤ TB.pr (v "i"))
     (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (tb : Nat → Nat)
     (hv5 : ∀ s, cc5.lookupVar s = (w5v TB v s : ℂ))

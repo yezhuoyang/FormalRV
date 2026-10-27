@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesLoop2
 
 /-!
-★★ The prime loop on the master family: after the first `n` primes, with their records
+The prime loop on the master family: after the first `n` primes, with their records
 forgotten, the state is the family of the loop labels after `n` primes. Each prime is consumed
 through its framed pair rows only.
 -/
@@ -56,7 +56,7 @@ variable (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) 
   (hr : SProp'.holds gDefs (pFuel F u) c prow.requires)
 include hu ht hb hT hr
 
-/-- ★★ after the first `n` primes the state is the family of the loop labels -/
+/-- after the first `n` primes the state is the family of the loop labels -/
 theorem loop_inv (a : Nat × Nat × Nat → ℂ) : ∀ n, n ≤ u "P" →
     BrInv [] (Bk u n) (PT u) (fun _ ↦ a) (fun _ ↦ glab TB u n)
       (c_eval (loopC TB u aenv tb n) (superOf (u "dim") (PT u) a (glab TB u 0))) := by

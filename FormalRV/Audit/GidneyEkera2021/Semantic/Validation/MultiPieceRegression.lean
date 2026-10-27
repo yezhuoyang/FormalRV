@@ -157,7 +157,7 @@ theorem req : RwTopReq v T tb := by
     exact ⟨53654387, 61972717, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
   all_goals decide
 
-/-- ★ the parsed top `requires` of the runway source holds at the two-piece point -/
+/-- the parsed top `requires` of the runway source holds at the two-piece point -/
 theorem requires_holds (F : Nat) : SProp'.holds newDefs (F + 6) context newTop.requires := by
   obtain ⟨-, -, -, vN, -, -, vgInv, -, -, -, -, -, -, vW, -⟩ := v_eq
   exact rw_requires_of_req F context v T tb context_var context_T context_Tbar req

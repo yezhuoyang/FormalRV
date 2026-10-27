@@ -288,14 +288,14 @@ theorem tail_carry {p : Nat} (hX : X.testBit p = false) :
   unfold maj3B
   cases Y.testBit p <;> cases carryAtB X Y p <;> rfl
 
-/-- ★ a tail release: the carry cell holds `c (j - 1) ∧ b j`, the phase of `CZ(c (j - 1), b j)` -/
+/-- a tail release: the carry cell holds `c (j - 1) ∧ b j`, the phase of `CZ(c (j - 1), b j)` -/
 theorem tail_release {j L : Nat} (hjL : j < L) (hX : X.testBit j = false) :
     xor (carryAtB X Y (j + 1)) (carryAtB X Y j) = (carryAtB X Y j && sB X Y L j) := by
   rw [sB_lt hjL, carryAtB_succ, hX]
   unfold maj3B
   cases Y.testBit j <;> cases carryAtB X Y j <;> rfl
 
-/-- ★ a reverse release: the carry cell holds `a i ∧ ¬b i`, the phase of `X b; CZ(a, b); X b` -/
+/-- a reverse release: the carry cell holds `a i ∧ ¬b i`, the phase of `X b; CZ(a, b); X b` -/
 theorem rev_release {i q : Nat} (hq : i < q) :
     xor (carryAtB X Y (i + 1)) (carryAtB X Y i) = (sA X Y q i && !uB X Y q i) := by
   rw [sA_lt hq, uB_lt hq, carryAtB_succ]

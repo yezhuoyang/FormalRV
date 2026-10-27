@@ -89,7 +89,7 @@ theorem pAnd_unfold (de : DefEnv) (hd : PTreeDefs de) (F : Nat) (c : Ctx) (Me Pe
                             ("a", SExpr.evalF de F c Ae)] ++ c.vars } pAndBody :=
   evalF_app_any de F c "pAnd" "pAnd" _ _ hd.pAnd
 
-/-- ⚠ the fuel grows with `m`: `pAnd` recurses `m` times. -/
+/-- the fuel grows with `m`: `pAnd` recurses `m` times. -/
 theorem pAnd_value (de : DefEnv) (hd : PTreeDefs de) (pv a : Nat) :
     ∀ (m F : Nat) (c : Ctx) (Me Pe Ae : SExpr),
       SExpr.evalF de (F + m) c Me = (m : ℂ) →
@@ -156,7 +156,7 @@ theorem pTreeBit_unfold (de : DefEnv) (hd : PTreeDefs de) (F : Nat) (c : Ctx)
                             ++ c.vars } pTreeBitBody :=
   evalF_app_any de F c "pTreeBit" "pTreeBit" _ _ hd.pTreeBit
 
-/-- ⚠ the fuel budget `F + n + L` pays for `L` levels of recursion and for the `pAnd` of width
+/-- the fuel budget `F + n + L` pays for `L` levels of recursion and for the `pAnd` of width
 `2^(t+1) ≤ n` inside a taken block; a smaller budget silently reads `0`. -/
 theorem pTreeBit_value (de : DefEnv) (hd : PTreeDefs de) (n pv w : Nat) :
     ∀ (L F : Nat) (c : Ctx) (Te Ne Pe We : SExpr),

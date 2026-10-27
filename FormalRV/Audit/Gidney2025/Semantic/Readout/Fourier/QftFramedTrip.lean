@@ -116,7 +116,7 @@ theorem Wr_lt (u : Nat) (hu : u ≤ Q.w) : ∀ w ∈ Wr Q u, w < Q.dim := by
 
 /-! ### The stage -/
 
-/-- ★ The stage `u` moves the pre-stage family to the canonical family of `u + 1` stages. -/
+/-- The stage `u` moves the pre-stage family to the canonical family of `u + 1` stages. -/
 theorem stage_step (u : Nat) (hu : u < Q.w) (B : List Nat)
     (hB : ∀ w ∈ B, Q.cb + Q.w ≤ w ∧ w < Q.dim) (C : BaseCom Q.dim) (R : StageRows Q u C)
     (rho : DensityMat Q.dim)
@@ -250,7 +250,7 @@ theorem kickFree_B (B : List Nat) (hB : ∀ w ∈ B, Q.cb + Q.w ≤ w ∧ w < Q.
   have := (hB w hw).1; have := G.grad_sep; have := G.base_cb
   refine ⟨?_, ?_, ?_⟩ <;> omega
 
-/-- ★ The kickback of trip `u` on the invariant: labels move by `kickAct`. -/
+/-- The kickback of trip `u` on the invariant: labels move by `kickAct`. -/
 theorem kick_step (u : Nat) (hu : u < Q.w) (B : List Nat)
     (hB : ∀ w ∈ B, Q.cb + Q.w ≤ w ∧ w < Q.dim) {ι : Type} (S : Finset ι)
     (a : Nat → ι → ℂ) (L : Nat → ι → Nat → Bool) (rho : DensityMat Q.dim)
@@ -300,7 +300,7 @@ theorem adderRec_top (u : Nat) (hu : 1 ≤ u) (huw : u < Q.w) :
     rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right _ (by omega)
   omega
 
-/-- ★ The adder of trip `u` on the invariant: labels move by `addAct`, its records join the
+/-- The adder of trip `u` on the invariant: labels move by `addAct`, its records join the
 forgotten wires. -/
 theorem adder_step (u : Nat) (hu : 1 ≤ u) (huw : u < Q.w)
     (B : List Nat) (hB : ∀ w ∈ B, Q.cb + Q.w ≤ w ∧ w < adderRec Q.w Q.g Q.cb u)

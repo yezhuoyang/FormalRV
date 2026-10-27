@@ -7,7 +7,7 @@
 -/
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.FirstBit
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -351,4 +351,4 @@ theorem gidney_adder_forward_uncompute_proper_eq_one
       rw [hstep, Matrix.one_mul]
       exact ih
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

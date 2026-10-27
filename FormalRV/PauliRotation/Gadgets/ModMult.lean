@@ -16,7 +16,7 @@ namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
 open FormalRV.Resource
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1. The out-of-place constant multiplier `acc += (a·m) mod N`. -/
 

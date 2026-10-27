@@ -229,7 +229,7 @@ theorem tail_lower (nn nL yB cB cb F : Nat) (h2 : 2 ≤ nn) (hlt : nn < nL) :
       simp [tailRel, czCom, czUCom,
         FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
 
-/-- ★★ **The placed measured adder lowers to the shared separate-register command**: the
+/-- **The placed measured adder lowers to the shared separate-register command**: the
 addend on `[tB, tB + nn)`, the target on `[yB, yB + nL)`, the carries on `[cB, cB + nL - 1)`. -/
 theorem adder_lower (nn nL tB yB cB cb F : Nat) (h2 : 2 ≤ nn) (hlt : nn < nL) :
     (elabAt jcGadgets aenv (F + 20) env

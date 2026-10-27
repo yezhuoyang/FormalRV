@@ -128,7 +128,7 @@ theorem mip_req (F : Nat) (c : Ctx) {dim bits cst cstInv reg acc add : Nat}
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb)
       (valN_lit _ _ _ _)) vm G.L.fits⟩
 
-/-- ★★ **`mulInPlaceConst` FROM ITS THREE CALLS' ROWS.** -/
+/-- **`mulInPlaceConst` FROM ITS THREE CALLS' ROWS.** -/
 theorem mip_parsedCall (F dim bits cst cstInv reg acc add : Nat) (c : Ctx)
     (hc : Binds c (mipBinds dim bits cst cstInv reg acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

@@ -31,7 +31,7 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.Def
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.FaithfulBackbone
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.SkeletonCost
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -193,4 +193,4 @@ theorem tcount_controlledModAddConstGate (n N c controlIdx flagIdx : Nat) :
 example : tcount (addConstGate 3 5) = 42 := by decide
 example : tcount (modAddConstGate 2 5 3) = 210 := by decide
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -14,7 +14,7 @@ namespace GEFullStatePilot
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves (MCtx MGeom mReq)
@@ -321,7 +321,7 @@ theorem chain_requires_of (F : Nat) (c : Ctx) {dim n accBase addBase : Nat}
       (valN_var _ _ _ _ _ h.add) (valN_var _ _ _ _ _ h.n)) (valN_lit _ _ _ _))
       (valN_var _ _ _ _ _ h.dim) L.fits⟩
 
-/-- ★★ **`relocUmaChainRev` FROM THE UMA ROW.** -/
+/-- **`relocUmaChainRev` FROM THE UMA ROW.** -/
 theorem uchain_parsedCall (F dim n accBase addBase : Nat) (c : Ctx)
     (hc : ChainCtx c dim n accBase addBase) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

@@ -113,7 +113,7 @@ theorem resLow_f : resLow v f = newN T v x old := by
     (fun t ht ↦ hres t (by have := (RWn_ge v).2; omega)),
     bitWord_testBit_mod, Nat.mod_eq_of_lt (by omega)]
 
-/-- ★ HalfA's accumulator on the member is `old`. -/
+/-- HalfA's accumulator on the member is `old`. -/
 theorem accA_f : accN v tanf (xW v f) (rW v f) (v "W3b") = old := by
   obtain ⟨p1, p2, -⟩ := pow_facts v ms tanf tb hN h hB L hT f x old hA0 hB0 hx hold hxw hres
   rw [xW_f v ms tanf tb hN h hB L hT f x old hA0 hB0 hx hold hxw hres,
@@ -203,7 +203,7 @@ theorem lab3_aW : aW (vbOf v ms) (piS v (piA v tanf f)) = newN T v x old := by
   rw [lab3_accW v ms tanf h hB L hT f hA0,
     resLow_f v ms tanf tb hN h hB L hT f x old hA0 hB0 hx hold hxw hres]
 
-/-- ★ HalfB's accumulator returns to `0`. -/
+/-- HalfB's accumulator returns to `0`. -/
 theorem accB_zero : accNB (vbOf v ms) tanf (newN T v x old) x old (v "W3b") = 0 := by
   rw [accNB_vb, accNB_eq v tanf tb hN x old _ hx
     (new_lt v ms tanf tb hN h hB L hT f x old hA0 hB0 hx hold hxw hres) _ le_rfl]

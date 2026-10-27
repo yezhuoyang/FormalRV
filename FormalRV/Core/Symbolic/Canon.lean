@@ -8,7 +8,7 @@
   gone and every consumer (`QParamPPM/CanonExprs.lean`, `scripts/lean_checks/CheckNatPolyAgreement.lean`, the
   tactics' pins) names these.
 
-  ★ `canon` is total; the `Option` is kept because every consumer was written against it (a
+  `canon` is total; the `Option` is kept because every consumer was written against it (a
   `none` was the refused record band of the former embeddings).
 -/
 import FormalRV.Core.Symbolic.Poly
@@ -18,7 +18,7 @@ namespace FormalRV.Symbolic
 /-- The canonical re-spelling of an expression: its normal form printed back as a tree. -/
 def NExpr.canon (e : NExpr) : Option NExpr := some (Poly.toExpr (norm e))
 
-/-- ★★ It means the same thing in every environment, list-shaped or function-shaped. -/
+/-- It means the same thing in every environment, list-shaped or function-shaped. -/
 theorem NExpr.canon_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (e e' : NExpr)
     (h : NExpr.canon e = some e') : NExpr.eval env aenv e' = NExpr.eval env aenv e := by
   simp only [NExpr.canon, Option.some.injEq] at h

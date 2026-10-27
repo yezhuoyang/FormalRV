@@ -287,7 +287,7 @@ theorem instantiated_lower :
     (cx_lower (G + 33) v aenv env)
 
 include hT hell hg hG in
-/-- ★ the parsed `gUnloop3` call, at any caller arguments evaluating to its formals -/
+/-- the parsed `gUnloop3` call, at any caller arguments evaluating to its formals -/
 theorem call_lower (args : List GExpr)
     (he : args.map (fun e ↦ e.eval env aenv) = params.map v) :
     (elabAt gGadgets aenv (G + 46) env (.call "gUnloop3" args .idM)).toBaseCom

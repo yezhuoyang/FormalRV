@@ -60,7 +60,7 @@ theorem crz_frame {c t : Nat} (hc : c < dim) (ht : t < dim) (hct : c ≠ t) (lam
   have h := FormalRV.SQIRPort.uc_eval_controlled_Rz_eq_pad_ctrl (dim := dim) c t hc ht hct lam
   exact h
 
-/-- ★ **The three Toffolis through a clean scratch wire are the controlled Toffoli.**  On every
+/-- **The three Toffolis through a clean scratch wire are the controlled Toffoli.**  On every
 basis state with `s = 0`: the first writes `c ∧ a` to `s`, the second flips `t` by `s ∧ b`, the
 third restores `s`. -/
 theorem toffoli3_agree {W : List Nat} (hW : ∀ w ∈ W, w < dim) {c a b t s : Nat} (hsW : s ∈ W)

@@ -6,7 +6,7 @@
 -/
 import FormalRV.Arithmetic.ModExp.ModExpDef
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -564,4 +564,4 @@ theorem Shor_correct_with_mcp_family (bits N a ainv m r : Nat)
         hbits hN_pos hN hN2))
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

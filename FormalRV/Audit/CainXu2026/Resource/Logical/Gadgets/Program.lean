@@ -6,13 +6,13 @@
          per `define`, in the association THE PARSE HAS), the `*_lookup` pins against `cxDefs`,
          the `define` values at ARBITRARY arguments, the Clifford/measurement Σ chains over both
          lookup tables, the spec half, and the WELD at §20's point.
-  * §21i-§21j″  ⚠⚠ THE CONTROLS, INCLUDING THE ONE THAT REFUTES THE POINT, and the admissibility
+  * §21i-§21j″  THE CONTROLS, INCLUDING THE ONE THAT REFUTES THE POINT, and the admissibility
          question measured on the `nA` and `wMul` axes separately after §21i was RETRACTED TWICE.
   * §21k  the anti-vacuity certificate this column never had (2026-08-25).
 
   Split out of `CainXu2026/ResourceProof.lean` on 2026-08-26; content byte-identical.
 
-  ⚠ §21j's two retractions are preserved verbatim.  They are the record of a point that was
+  §21j's two retractions are preserved verbatim.  They are the record of a point that was
   asserted admissible, refuted, and re-established on two isolated axes — deleting the superseded
   text would leave the current claim unfalsifiable by a reader.
 -/
@@ -23,7 +23,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.ResourceProof
 
--- ⚠ `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
+-- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
 --   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
@@ -35,41 +35,41 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
   draperPSum draperGSum draperCSum toN_cast)
 
-/-! ## §20 ⚠⚠ **THE WHOLE-PROGRAM COLUMN `cainxu2026` — WHAT IT IS BLOCKED ON, MEASURED**
+/-! ## §20 **THE WHOLE-PROGRAM COLUMN `cainxu2026` — WHAT IT IS BLOCKED ON, MEASURED**
 
-★★ THE SUBJECT IS NOT A `Circ.call`.  `cainxu2026` is a `program` block, so it is **ABSENT from
+THE SUBJECT IS NOT A `Circ.call`.  `cainxu2026` is a `program` block, so it is **ABSENT from
 `cxGadgets`** (`scripts/probes/ProbeCxProgramReach.lean`: 61 gadgets, and the program is not one of them).
 `prog_env` binds GADGETS only — the memory hook is
-`measadder-is-a-program-block-so-its-row-is-unstatable`.  ★ Here that does NOT block the row,
+`measadder-is-a-program-block-so-its-row-is-unstatable`.  Here that does NOT block the row,
 because `ProgramProof.lean` ALSO ships `prog_def cxProgC`, so the subject is
 `elabAt cxGadgets aenv F env cxProgC` rather than `elabAt … (Circ.call "cainxu2026" …)`.  A future
 agent must NOT reach for the `.call` shape: there is nothing to find.
 
-★★★ AND THE CIRCUIT PRICES.  At `bits=3, cm=2, N=Ninv=3, gSep=4, pieceLen=5, lgPiece=2,
+AND THE CIRCUIT PRICES.  At `bits=3, cm=2, N=Ninv=3, gSep=4, pieceLen=5, lgPiece=2,
 wExp=wMul=W=numMults=numWinMul=1, tSize=2, nA=1` and `aenv = []`, the whole program refuses at
 30 peels and reads `{ t := 826, toff := 118, cliff := 361, rot := 0, meas := 20 }` at 40.
 That is `§20a` below, and it is the machine-checked half.
 
-⚠ THOSE NUMBERS MOVED at `00143407`: they were `910 / 130 / 349` before the coset-prep narrowing.
+THOSE NUMBERS MOVED at `00143407`: they were `910 / 130 / 349` before the coset-prep narrowing.
 The program runs `cosetPrepFromZero` TWICE, each `−6` Toffoli and `−14` Clifford, so
 `130 − 12 = 118` and `349 − 28 = 321`; `t` is `7·toffoli` here because the `Σ tIdealRead` term is
 `0` at this point.
 
-⚠ `clifford` MOVED AGAIN at S2 (2026-10-05): `cxPhaseFixup` applies its phase grid once, as
+`clifford` MOVED AGAIN at S2 (2026-10-05): `cxPhaseFixup` applies its phase grid once, as
 `maskedPhaseParity` (one record-parity-guarded `CZ` per cell, charged once), so each unlookup
 charges `3·2^halfLo(w)·2^halfHi(w) = 12` Cliffords whatever `Tbar` holds; two unlookups here give
 `321 + 24 = 345`.
 
-⚠ AND AGAIN WITH THE DECODED LOOKUP (2026-10-11): `decodedQROMSegCoh` charges `9·(2^d − 1) + 2`
+AND AGAIN WITH THE DECODED LOOKUP (2026-10-11): `decodedQROMSegCoh` charges `9·(2^d − 1) + 2`
 Cliffords besides the table bits, where the unary lookup it replaces charged `7·(2^d − 1)`:
 `2^(d+1)` more per lookup, and nothing on the other four keys.  Two lookups at `d = 2` give
 `345 + 16 = 361`.
 
-⚠⚠⚠ **AND THE `resource` LINE READS THE SAME FIVE NUMBERS AT THAT POINT** — `t = 826`,
+**AND THE `resource` LINE READS THE SAME FIVE NUMBERS AT THAT POINT** — `t = 826`,
 `toffoli = 118`, `clifford = 321` (`345` since S2, `361` with the decoded lookup), `rot = 0`,
 `meas = 20`, computed key by key from
 `toffCosetPrep` / `toffLaChain` / `cliffCosetPrep` / `cliffLaChain` / `measLaChain` /
-`tIdealRead` / `rotIdealRead` / `cliffIdealRead`.  ⚠ **THAT HALF IS A HAND COMPUTATION, NOT A
+`tIdealRead` / `rotIdealRead` / `cliffIdealRead`.  **THAT HALF IS A HAND COMPUTATION, NOT A
 THEOREM** — `SExpr.evalF` is ℂ-valued and therefore `noncomputable`, so the line cannot be `#eval`'d
 and `decide` cannot see it; it was reproduced independently outside Lean and is recorded here as a
 SIGNAL, not as evidence.  `a-tally-is-not-a-text` applies: do not cite it as a proof.
@@ -83,12 +83,12 @@ NONE of which exists today at `cxGadgets`:
     cxPhaseFixup · decodedQROMSegCoh · powerProduct · powerProductRelease · maskedPhaseParity ·
     copyWindowTo · cxIQFT · cxIQFTRead
 
-⚠ THREE OF THOSE ARE PRICED IN `Audit/GidneyEkera2021/ResourceProof.lean` (`copyWindowTo`,
+THREE OF THOSE ARE PRICED IN `Audit/GidneyEkera2021/ResourceProof.lean` (`copyWindowTo`,
 `powerProduct`, `maskedPhaseParity`) — **but against `geGadgets`, a DIFFERENT `GadgetEnv`**, so they
 are TEMPLATES and not lemmas that can be applied here.  Restating them at `cxGadgets` is three of
 the fourteen.
 
-⚠ TWO OF THE FOURTEEN ARE NOT MERE COMPOSITION AND SHOULD BE COSTED FIRST:
+TWO OF THE FOURTEEN ARE NOT MERE COMPOSITION AND SHOULD BE COSTED FIRST:
 * `maskedPhaseParity` / `cxPhaseFixup` — until S2 (2026-10-05) the grid was the per-bit
   `maskedPhaseFlips`, whose cell cost read `Tbar[tOff + mL]`, so the `clifford` column was
   DATA-DEPENDENT and `aenv = []` (both rails reading `0`) was a DEGENERATE point.  The parity
@@ -98,7 +98,7 @@ the fourteen.
   is `ladderLen(wExp, nA, m, i)`, a `//`-valued bound.  At the point tested it is `0` for every
   `(m, i)`, which is why `rot = 0` above; that too is degenerate and the symbolic column needs
   `evalF_fdiv_nat` at the ladder, not the numeral.
-  ⚠⚠⚠ **RETRACTED 2026-08-25 — THE `//`-VALUED TRIP COUNT WAS THE WRONG SUSPECT.**  This bullet is
+  **RETRACTED 2026-08-25 — THE `//`-VALUED TRIP COUNT WAS THE WRONG SUSPECT.**  This bullet is
   right that the point is degenerate and right that `evalF_fdiv_nat` is needed; it is WRONG in
   naming `ladderLen` as the HAZARD.  When the readout columns were later measured off the degenerate
   point they did diverge — but `ladderLen` was correct at every point, both rails compute the trip
@@ -109,7 +109,7 @@ the fourteen.
 
 /-! ### §20a THE MACHINE-CHECKED HALF — the program's own circuit, priced -/
 
-/-- The point every number in §20 is measured at.  ⚠ It binds `dim` and `recSlots` as well: the
+/-- The point every number in §20 is measured at.  It binds `dim` and `recSlots` as well: the
     program's own `for … measure` tail reads `recSlots`-many record slots. -/
 def cxProgEnv : VarEnv :=
   [ ("bits", 3), ("cm", 2), ("N", 3), ("Ninv", 3), ("gSep", 4), ("pieceLen", 5)
@@ -118,14 +118,14 @@ def cxProgEnv : VarEnv :=
   , ("ancZone", 44), ("addrZone", 200), ("expWire", 300), ("recBase", 310), ("ctrlWire", 320)
   , ("dim", 4096), ("ehL", 0), ("recSlots", 64) ]
 
-/-- ⚠⚠ THE PROGRAM IS NOT A GADGET.  This is the control that stops a future agent spending a
+/-- THE PROGRAM IS NOT A GADGET.  This is the control that stops a future agent spending a
     session looking for `Circ.call "cainxu2026"`: `cxGadgets` does not contain it, and
     `prog_def cxProgC` is the only handle on the program's circuit. -/
 theorem cainxu2026_is_not_a_gadget :
     GadgetEnv.find cxGadgets "cainxu2026" = none := rfl
 
 set_option maxHeartbeats 4000000 in
-/-- ★★★★★ **THE WHOLE PROGRAM PRICES.**  Every `.call` in `cxProgC` — through `cxModExp`, the QROM,
+/-- **THE WHOLE PROGRAM PRICES.**  Every `.call` in `cxProgC` — through `cxModExp`, the QROM,
     the unlookup and the inverse QFT — inlines at 40 peels and the cost walk returns a vector.  This
     is the evidence that the `cainxu2026` row is REACHABLE; what it is missing is the fourteen
     SYMBOLIC pricing lemmas §20 names, not a rule and not a circuit. -/
@@ -135,48 +135,48 @@ theorem cainxu2026_program_prices_at_forty_peels :
       = some { t := 826, toff := 118, cliff := 361, rot := 0, meas := 20 } := rfl
 
 set_option maxHeartbeats 4000000 in
-/-- ⚠ …AND THE FUEL IS REAL: at 30 peels a `.call` still survives and the walk REFUSES.  A
+/-- …AND THE FUEL IS REAL: at 30 peels a `.call` still survives and the walk REFUSES.  A
     `∀`-shaped whole-program claim would have been satisfied by this `none`. -/
 theorem cainxu2026_program_at_thirty_peels_refuses :
     Circ.cost? cxProgEnv []
       (elabAt cxGadgets [] 30 cxProgEnv cxProgC) = none := rfl
 
 
-/-! ## §21 ★★★★★★ **THE WHOLE-PROGRAM COLUMN — §20's HAND COMPUTATION BECOMES A THEOREM**
+/-! ## §21 **THE WHOLE-PROGRAM COLUMN — §20's HAND COMPUTATION BECOMES A THEOREM**
 
-★★ WHAT §20 LEFT OPEN, PRECISELY.  §20a already proves the CIRCUIT half by `rfl`
+WHAT §20 LEFT OPEN, PRECISELY.  §20a already proves the CIRCUIT half by `rfl`
 (`cainxu2026_program_prices_at_forty_peels`).  What it did **not** have was the SPEC half: the
 sentence *"and the `resource` line reads the same five numbers at that point"* was flagged there,
 correctly, as **a hand computation, not a theorem** — `a-tally-is-not-a-text`.  This section
 supplies it, and then welds the two.
 
-★★★ AND THE SPEC HALF IS **NOT** PINNED TO THE POINT.  §21d states
+AND THE SPEC HALF IS **NOT** PINNED TO THE POINT.  §21d states
 `cainxu2026_R_count_parsed` at ARBITRARY `bits, cm, N, Ninv, gSep, pieceLen, lgPiece, wExp, wMul,
 W, numMults, numWinMul, tSize, nA` **and at an ARBITRARY lookup table** `T` (no key reads `Tbar`
 since S2) — the
 `aenv = []` reading §20 warned was DEGENERATE is one instantiation of it, not the statement.  Only
 the WELD is at a point, because only there does `Circ.cost?` return a vector.
 
-⚠⚠ **SO THE HONEST HEADLINE IS: the whole-program column is CLOSED AT ONE POINT, not for all
+**SO THE HONEST HEADLINE IS: the whole-program column is CLOSED AT ONE POINT, not for all
 parameters.**  That is strictly weaker than the 31 gadget columns above, every one of which is
 `∀`-quantified in its gadget's own arguments.  The gap is exactly §20's list of fourteen missing
 SYMBOLIC pricing lemmas: nothing here prices `cxModExp`, `cxLaAt`, `cxUnlookup`, … at a symbolic
 `n`, and this section does not pretend to.  What has moved is that the SPEC side of the whole
 program is now general and machine-checked, so the remaining work is entirely on the CIRCUIT side.
 
-⚠ AND THE POINT IS NOT ADMISSIBLE.  §21f measures `cainxu2026`'s own `requires` at `cxProgEnv` and
+AND THE POINT IS NOT ADMISSIBLE.  §21f measures `cainxu2026`'s own `requires` at `cxProgEnv` and
 finds THREE conjuncts FALSE (`numWinMul·wMul ≥ pieceCount·pieceLen`, the `numWinMul = ceilDiv(…)`
 equation, and the `recSlots` equation).  `specCostOK` is not conditioned on `requires`, so the
 column is a true and non-trivial claim there — but it is NOT the anti-vacuity certificate the other
 31 columns ship, and it must not be read as one.  §21f states the refutation rather than hiding it.
 
-## ★ WHAT IS REUSED, AND WHAT IS NEW
+## WHAT IS REUSED, AND WHAT IS NEW
 
 `QParamEval`'s `evalF_{add,mul,sub,fdiv,mod,sum,pow_two_var,bit}_nat` do all the walking; §12a/§15f/
 §18d/§19d's `evalF_app{1,2,3,4,5}_unfold` do the peeling.  New here: `evalF_app{6,8,9}_unfold` (the
 `define`s in this chain take up to NINE parameters), `evalF_min_nat` (`tIdealRead` is the file's
 first `SExpr.min`), `evalF_pow_two_at` (`2^halfLo(w)` — an exponent that is a `define` CALL, not a
-`.var`) and `evalF_idx_nat` (the ARRAY read `T[…]` / `Tbar[…]`).  ⚠ Those four are GENERIC facts
+`.var`) and `evalF_idx_nat` (the ARRAY read `T[…]` / `Tbar[…]`).  Those four are GENERIC facts
 about `SExpr.evalF` and belong in `QParamEval.lean`, not in an audit file; they are here only
 because this agent owns one file.  Promoting them is owed and is recorded in the report. -/
 
@@ -190,7 +190,7 @@ theorem evalF_pow_two_at (F : Nat) (c : Ctx) (A : SExpr) (e : Nat)
   rw [evalF_pow_any, evalF_lit_any, hA, toI_natCast, zpow_natCast]
   push_cast; ring
 
-/-- ★ **`min` AT TWO ℕ-VALUED ARGUMENTS.**  ⚠ `SExpr.min` compares REAL PARTS, so the bridge is
+/-- **`min` AT TWO ℕ-VALUED ARGUMENTS.**  `SExpr.min` compares REAL PARTS, so the bridge is
     not `rfl`: it is `Nat.cast_le` in both directions. -/
 theorem evalF_min_nat (F : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
     (ha : SExpr.evalF cxDefs F c a = ((av : ℕ) : ℂ))
@@ -206,11 +206,11 @@ theorem evalF_min_nat (F : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
         have : ((bv : ℕ) : ℝ) < ((av : ℕ) : ℝ) := by exact_mod_cast h2
         exact this.not_ge), min_eq_right h]
 
-/-- ★★ **`max(A − 1, 0)` IS ℕ-MONUS — AND THE `max` IS WHAT MAKES IT SO.**  Without the `max` the
+/-- **`max(A − 1, 0)` IS ℕ-MONUS — AND THE `max` IS WHAT MAKES IT SO.**  Without the `max` the
     two sides genuinely disagree at `A = 0` (ℂ gives `−1`, ℕ gives `0`), so `evalF_sub_nat` is the
     WRONG bridge for `rotIdealRead` and would need a `1 ≤ L` side condition the block's `requires`
     does not supply.  With the `max` they agree at EVERY `A` and nothing is assumed.
-    ⚠ A restatement at `cxDefs` of `Audit/GidneyEkera2021/ResourceProof.lean` §18a's
+    A restatement at `cxDefs` of `Audit/GidneyEkera2021/ResourceProof.lean` §18a's
     `evalF_max_sub_one`, which is `private` there and stated at `geDefs`.  Both belong in
     `QParamSpec/QParamEval.lean`; promoting them is owed. -/
 theorem evalF_max_sub_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
@@ -232,8 +232,8 @@ theorem evalF_max_sub_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
       exact h (by exact_mod_cast this)
     rw [if_neg hr, Nat.cast_sub h1]
 
-/-- ★★ **THE ARRAY READ.**  `T[E]` / `Tbar[E]` at a ctx whose `arrs` binds the name to a ℕ-valued
-    table.  ⚠ This is what makes §21's `clifford` column general in the lookup DATA rather than
+/-- **THE ARRAY READ.**  `T[E]` / `Tbar[E]` at a ctx whose `arrs` binds the name to a ℕ-valued
+    table.  This is what makes §21's `clifford` column general in the lookup DATA rather than
     true only where the table is all-zero. -/
 theorem evalF_idx_nat (F : Nat) (c : Ctx) (nm : String) (E : SExpr) (f : ℕ → ℕ) (iv : Nat)
     (harr : c.lookupArr nm = fun i => ((f i : ℕ) : ℂ))
@@ -298,7 +298,7 @@ theorem evalF_app9_unfold (nm p q r s t u v w x : String) (bd : SExpr)
 
 /-! ### §21b THE ℕ MODEL — one `def` per `define`, in the ASSOCIATION THE PARSE HAS
 
-⚠ These are not a second semantics: each is the ℕ value a §21c lemma PROVES the parsed `SExpr`
+These are not a second semantics: each is the ℕ value a §21c lemma PROVES the parsed `SExpr`
 reads to.  They are written left-associated exactly as the parser builds the tree, so the
 `evalF_add_nat` chain lands on them syntactically. -/
 
@@ -306,7 +306,7 @@ def halfLoN (w : Nat) : Nat := w / 2
 def halfHiN (w : Nat) : Nat := w - w / 2
 def toffPPN (k : Nat) : Nat := 2 ^ k - k - 1
 def cliffPPN (k : Nat) : Nat := k + 1
-/-- ⚠⚠ `5`, NOT `3` — the release cell is `H ⨾ measure ⨾ when(CZ ⨾ X)` and `CZ` is THREE Cliffords
+/-- `5`, NOT `3` — the release cell is `H ⨾ measure ⨾ when(CZ ⨾ X)` and `CZ` is THREE Cliffords
     (`crzCost 0 = { cliff := 3 }`, `CZ = H·CX·H`), so the cell is `1 + 3 + 1 = 5`.  The `.prog`
     line read `3*toffPP(k)` until 2026-08-25 and was refuted by its own circuit; `CainXu2026.prog`
     §`cliffPPRelease` records the five measured points. -/
@@ -333,7 +333,7 @@ def cliffDecQROMN (tf : ℕ → ℕ) (d ww base tOff : Nat) : Nat :=
 /-- the phase grid's `CZ` count: one parity-guarded `CZ` per cell, no table (S2) -/
 def czUnlookupN (w : Nat) : Nat := 2 ^ halfLoN w * 2 ^ halfHiN w
 
-/-- ⚠⚠ THE `3 *` ON `czUnlookupN` IS THE SECOND HALF OF THE 2026-08-25 CZ CORRECTION.  It was
+/-- THE `3 *` ON `czUnlookupN` IS THE SECOND HALF OF THE 2026-08-25 CZ CORRECTION.  It was
     **LATENT AT `Tbar ≡ 0`** while the grid read the table — exactly where §20/§21h took their
     measurements.  Since S2 the grid is table-free, so the term is charged at every point.
     `czUnlookup` counts CZ GATES; the Clifford column must charge `crzCost 0 = 3` for each. -/
@@ -361,7 +361,7 @@ def regWidthN (b sep plen : Nat) : Nat := pieceCountN b sep * (2 * plen + 1)
 
 def ladderLenN (we na m i : Nat) : Nat := (m * we + i) - (m * we / na) * na
 
-/-! ⚠⚠ THE TWO READOUT COLUMNS MOVED AT 2026-08-25, THE TRIP COUNT DID NOT.  `cxIQFTRead`'s inner
+/-! THE TWO READOUT COLUMNS MOVED AT 2026-08-25, THE TRIP COUNT DID NOT.  `cxIQFTRead`'s inner
 trip `k` sits at `u = lo + k`, so its `Rz` index is `d = L − k` with `L = ladderLen(we, na, m, i)`:
 the indices enumerate `L, L−1, …, 1` and **NEVER `0`**.  `crzCost` splits them in exactly one place —
 `crzCost 1 = { t := 2, cliff := 2 }`, `crzCost (j+2) = { rot := 2, cliff := 2 }` — so per inner loop
@@ -371,8 +371,8 @@ the indices enumerate `L, L−1, …, 1` and **NEVER `0`**.  `crzCost` splits th
   for a `ctrl Rz`; the frozen COST MODEL charges `2` (the filed defect
   `crzCost-undercounts-by-one-rotation`), and a `resource` line is an obligation about `Circ.cost?`.
 * `rotIdealReadN` was `3 * Σ L`, which billed the `d = 1` site as a rotation — but `rzCost 2` files
-  it under `t`, where `tIdealRead` ALSO charged it.  ★ That half is wrong under BOTH cost models.
-  ⚠ ℕ-monus `L - 1` is the `max(L − 1, 0)` the parsed body writes; the `max` is load-bearing, since
+  it under `t`, where `tIdealRead` ALSO charged it.  That half is wrong under BOTH cost models.
+  ℕ-monus `L - 1` is the `max(L − 1, 0)` the parsed body writes; the `max` is load-bearing, since
   `L = 0` genuinely happens (at `i = 0` with `m·we % na = 0`).
 * `cliffIdealReadN` is UNCHANGED — the Clifford column was right all along. -/
 
@@ -381,12 +381,12 @@ def rotIdealReadN (we na m : Nat) : Nat := 2 * ∑ i ∈ Finset.range we, (ladde
 def cliffIdealReadN (we na m : Nat) : Nat := we + 2 * ∑ i ∈ Finset.range we, ladderLenN we na m i
 
 /-- `k + 1 ≤ 2^k` — the ONE arithmetic fact `toffPP`'s two ℕ subtractions need, at every `k`.
-    ⚠ Without it `2^k − k − 1` in ℕ and in ℂ are different functions. -/
+    Without it `2^k − k − 1` in ℕ and in ℂ are different functions. -/
 theorem toffPP_guard (k : Nat) : k + 1 ≤ 2 ^ k := Nat.lt_two_pow_self
 
 /-! ### §21c THE `*_lookup` PINS — `rfl` AGAINST `cxDefs`
 
-⚠ One per `define` this section depends on.  `a-pin-on-a-call-cannot-witness-its-callee`: an
+One per `define` this section depends on.  `a-pin-on-a-call-cannot-witness-its-callee`: an
 `.app`-HEAD pin would survive a `.prog` edit that changed the body. -/
 
 theorem halfLo_lookup :
@@ -522,7 +522,7 @@ theorem tIdealRead_lookup :
               (.min (.app "ladderLen" [.var "we", .var "na", .var "m", .var "i"])
                     (.lit 1)))⟩) := rfl
 
-/-- ⚠ THE `max` IS PART OF THE PIN.  The parsed body is `2*(Σ i < we . max(ladderLen(…) − 1, 0))`;
+/-- THE `max` IS PART OF THE PIN.  The parsed body is `2*(Σ i < we . max(ladderLen(…) − 1, 0))`;
     a pin written `.sub` without the `.max` would be a pin on a DIFFERENT `define`. -/
 theorem rotIdealRead_lookup :
     cxDefs.find? (fun p => p.1 == "rotIdealRead")
@@ -542,7 +542,7 @@ theorem cliffIdealRead_lookup :
 
 /-! ### §21d THE `define` VALUES — one lemma per `define`, at ARBITRARY arguments
 
-⚠ THE FUEL OFFSET IS THE `define`'s CALL DEPTH, and it is not decoration: `evalF`'s `.app` arm
+THE FUEL OFFSET IS THE `define`'s CALL DEPTH, and it is not decoration: `evalF`'s `.app` arm
 spends exactly one unit, so a lemma stated one short is FALSE, not merely weaker. -/
 
 theorem evalF_sum_finset (F : Nat) (c : Ctx) (v : String) (bd bo : SExpr) (n : Nat)
@@ -573,7 +573,7 @@ theorem halfHi_value_at (F : Nat) (c : Ctx) (A : SExpr) (wv : Nat)
     (evalF_fdiv_nat cxDefs F c1 _ _ wv 2 (by rw [evalF_var_any]; exact l1)
       (evalF_lit_any cxDefs F c1 2))
 
-/-- ⚠ BOTH ℕ subtractions in `2^k − k − 1` are guarded by `toffPP_guard`; in ℂ they are not
+/-- BOTH ℕ subtractions in `2^k − k − 1` are guarded by `toffPP_guard`; in ℂ they are not
     subtractions of the same thing at all. -/
 theorem toffPP_value_at (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
     (hA : SExpr.evalF cxDefs F c A = ((kv : ℕ) : ℂ)) :
@@ -627,7 +627,7 @@ theorem measPPRelease_value_at (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
   have l1 : c1.lookupVar "k" = ((kv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
   exact toffPP_value_at F c1 (.var "k") kv (by rw [evalF_var_any]; exact l1)
 
-/-- ★ ONE PROOF, TWO `define`s: `toffQROM` and `measQROM` have the SAME body `2^d − 1` — the
+/-- ONE PROOF, TWO `define`s: `toffQROM` and `measQROM` have the SAME body `2^d − 1` — the
     decoded lookup's level `j` emits `2^j` Toffolis and its unlevel measures `2^j` flags, `j < d`. -/
 theorem qromLike_value_at (nm : String) (F : Nat) (c : Ctx) (A : SExpr) (dv : Nat)
     (hlk : cxDefs.find? (fun q => q.1 == nm)
@@ -781,7 +781,7 @@ theorem toffLaChain_value_at (F : Nat) (c : Ctx) (A B C D E G H I : SExpr)
 
 /-! ### §21e THE CLIFFORD AND MEASUREMENT CHAINS — the `Σ`s, and the two LOOKUP TABLES
 
-⚠⚠ `cliffDecQROM` reads `T[…]` (and, until S2, `czMasked` read `Tbar[…]`): the Clifford column is a
+`cliffDecQROM` reads `T[…]` (and, until S2, `czMasked` read `Tbar[…]`): the Clifford column is a
 function of the lookup DATA, not of the parameters alone.  §20 flagged that the numbers it
 reported were taken at `aenv = []`, where both tables read `0`, and warned that a future column
 "must not be validated only there".  These lemmas are stated at an ARBITRARY `tf : ℕ → ℕ`, so that
@@ -804,8 +804,8 @@ private theorem look_under3 (c : Ctx) (v1 v2 v3 s : String) (w1 w2 w3 z : ℂ)
     (((c.withVar v1 w1).withVar v2 w2).withVar v3 w3).lookupVar s = z :=
   look_under _ v3 s w3 z h3 (look_under2 c v1 v2 s w1 w2 z h1 h2 hz)
 
-/-- ★ A `Ctx` REBIND TOUCHES `vars` ONLY, so an array binding survives every `define` peel and
-    every `Σ` binder.  ⚠ This is `rfl`, and saying so is the point: it is why the table can be
+/-- A `Ctx` REBIND TOUCHES `vars` ONLY, so an array binding survives every `define` peel and
+    every `Σ` binder.  This is `rfl`, and saying so is the point: it is why the table can be
     carried as ONE hypothesis on the outermost context. -/
 private theorem arr_set (c : Ctx) (vs : List (String × ℂ)) (nm : String) (f : ℕ → ℕ)
     (h : c.lookupArr nm = fun i => ((f i : ℕ) : ℂ)) :
@@ -985,7 +985,7 @@ theorem cliffLookupAdd_value_at (F : Nat) (c : Ctx) (A B C D E G : SExpr) (tf : 
       (by rw [evalF_var_any]; exact lww) (by rw [evalF_var_any]; exact lw)
       (by rw [evalF_var_any]; exact ltoff)
 
-/-- ★★★★★★ **THE TRIPLE `Σ`.**  `cliffLaChain` runs `m < numMults`, `p < 2` (the pair of
+/-- **THE TRIPLE `Σ`.**  `cliffLaChain` runs `m < numMults`, `p < 2` (the pair of
     half-window passes) and `k < numWinMul`, and its cell's `tOff` MOVES with all three —
     `((2m+p)·nwm + k)·ts` — so the summand is a different lookup table SLICE at every trip.  A
     constant-cell rule would have been about a different circuit. -/
@@ -1191,7 +1191,7 @@ theorem regWidth_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (bv sv pv : Nat)
         (by rw [evalF_var_any]; exact lplen))
       (evalF_lit_any cxDefs (F + 2) c1 1))
 
-/-- ⚠ THE ℕ SUBTRACTION IS GUARDED BY `Nat.div_mul_le_self`, not by a hypothesis: `(m·we // na)·na`
+/-- THE ℕ SUBTRACTION IS GUARDED BY `Nat.div_mul_le_self`, not by a hypothesis: `(m·we // na)·na`
     never exceeds `m·we`, so the ℂ and ℕ readings agree at EVERY point.  Had it needed a side
     condition, that condition would have had to be checked against the program's own `requires`. -/
 theorem ladderLen_value_at (F : Nat) (c : Ctx) (A B C D : SExpr) (wev nav mv iv : Nat)
@@ -1276,7 +1276,7 @@ theorem rotIdealRead_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (wev nav mv : 
     (fun i => ladderLenN wev nav mv i - 1)
     (by rw [evalF_var_any, lwe]; exact toN_of_natCast _) ?_
   intro i _
-  -- ⚠ `evalF_max_sub_one`, NOT `evalF_sub_nat`: without the `max` the two sides disagree at `L = 0`.
+  -- `evalF_max_sub_one`, NOT `evalF_sub_nat`: without the `max` the two sides disagree at `L = 0`.
   refine evalF_max_sub_one (F + 1) _ _ (ladderLenN wev nav mv i) ?_
   exact ladderLen_value_at F _ (.var "we") (.var "na") (.var "m") (.var "i") wev nav mv i
     (by rw [evalF_var_any]; exact look_under c1 "i" "we" _ _ (by decide) lwe)
@@ -1317,7 +1317,7 @@ theorem cliffIdealRead_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (wev nav mv 
 
 /-! ### §21f THE CONTEXT, THE PARSE PIN AND THE COST WITNESS
 
-⚠ `cxCtxTop` binds the FOURTEEN names the program's `resource` line mentions, and — unlike every
+`cxCtxTop` binds the FOURTEEN names the program's `resource` line mentions, and — unlike every
 other context in this file — it also binds the two ARRAYS.  `ctxOf` cannot: it builds `arrs := []`,
 which is exactly the all-zero table §20 measured at.  Carrying `tf` is what makes §21h's column a
 statement about the lookup data rather than about one instance of it; since S2 no key reads
@@ -1353,7 +1353,7 @@ theorem cxCtxTop_Tbar (dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W
     (cxCtxTop dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul
         tSize nA ehL tf tbf).lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ) := rfl
 
-/-- ⚠ FIVE keys only — the program block writes no `depth`/`width`/`ops`/`qubits`, so unlike the
+/-- FIVE keys only — the program block writes no `depth`/`width`/`ops`/`qubits`, so unlike the
     gadget columns above there are no `True` entries to skip past.  Every key `specCostOK`
     constrains is constrained here. -/
 theorem cainxu2026_resource_is_the_parse :
@@ -1401,11 +1401,11 @@ def cxTopToffN (bits cm gSep pieceLen lgPiece wExp wMul numMults numWinMul : Nat
     + toffLaChainN wExp wMul bits gSep pieceLen lgPiece numMults numWinMul
 
 /-- The Clifford cost of one `cosetPrepFromZero` at offset `k`, as §19d's chain reads it.
-    ⚠ `mulFromLowCost` at `low = cm`, NOT `mulInPlaceCost` — `00143407`. -/
+    `mulFromLowCost` at `low = cm`, NOT `mulInPlaceCost` — `00143407`. -/
 def cxCosetCliffN (bits cm nn ninv k : Nat) : Nat :=
   (cm + (mulFromLowCost bits cm nn ninv).cliff) + (2 * popCount k bits + 4 * bits)
 
-/-- ★★★★★ **THE WHOLE PROGRAM'S COST VECTOR, AS THE PARSED LINE READS IT.**  Every summand is a
+/-- **THE WHOLE PROGRAM'S COST VECTOR, AS THE PARSED LINE READS IT.**  Every summand is a
     §21d/§21e closed form; nothing is a numeral, so this is the line at ARBITRARY parameters. -/
 def cxTopCost (tf : ℕ → ℕ)
     (bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul tSize nA ehL : Nat) :
@@ -1423,10 +1423,10 @@ def cxTopCost (tf : ℕ → ℕ)
   , meas := ((measLaChainN wExp wMul W numMults numWinMul + nA) + ehL)
               + regWidthN bits gSep pieceLen }
 
-/-! ### §21g ★★★★★★ **THE SPEC HALF — `cainxu2026`'s `resource` LINE HOLDS OF `cxTopCost`**
+/-! ### §21g **THE SPEC HALF — `cainxu2026`'s `resource` LINE HOLDS OF `cxTopCost`**
 
-★★ Stated at an ARBITRARY `Ctx` that binds the fourteen names and the two tables, so it is a fact
-about the LINE, not about one instantiation.  ⚠ The five side conditions are exactly the ℕ-vs-ℂ
+Stated at an ARBITRARY `Ctx` that binds the fourteen names and the two tables, so it is a fact
+about the LINE, not about one instantiation.  The five side conditions are exactly the ℕ-vs-ℂ
 subtraction guards the chain needs — `ninv ≤ 2^bits` (`cliffMulInPlace` computes `2^bits − cstInv`),
 `1 ≤ bits + gSep` (`ceilDiv`), and `ipToff`'s three at the PIECE width.  All five are implied by
 `cainxu2026`'s own `requires` (`0 < cm ∧ … ∧ Ninv < 2^bits ∧ 0 < gSep ∧ 2 < pieceLen ∧
@@ -1634,25 +1634,25 @@ theorem cainxu2026_R_count_parsed (dim bits cm nn ninv gSep pieceLen lgPiece wEx
     (by simp [Ctx.lookupVar, cxCtxTop_vars])
     hninv hbs hpl hlo hhi
 
-/-! ### §21h ★★★★★★ **THE WELD — `cainxu2026`'s COLUMN, AT §20's POINT**
+/-! ### §21h **THE WELD — `cainxu2026`'s COLUMN, AT §20's POINT**
 
-★ `SpecCost.intro` of §20a's `rfl` (the circuit prices) and §21g (the line reads the same five
-numbers).  ⚠⚠ THE `∃` IS LOAD-BEARING and is doing work here: `cainxu2026_program_at_thirty_peels_refuses`
+`SpecCost.intro` of §20a's `rfl` (the circuit prices) and §21g (the line reads the same five
+numbers).  THE `∃` IS LOAD-BEARING and is doing work here: `cainxu2026_program_at_thirty_peels_refuses`
 shows the same subject at 30 peels is `none`, so a `∀`-shaped wrapper would have been satisfied by a
 program that refuses to price. -/
 
-/-- The bridge from §21f's closed forms to the five numerals §20a measured.  ⚠ `decide`, not
+/-- The bridge from §21f's closed forms to the five numerals §20a measured.  `decide`, not
     `rfl`: `binWeight` is `(Nat.digits 2 ·).sum` and the three `Σ`s are `Finset.range` folds. -/
 theorem cxTopCost_at_the_point :
     cxTopCost (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1 0
       = { t := 826, toff := 118, cliff := 361, rot := 0, meas := 20 } := by decide
 
 set_option maxHeartbeats 4000000 in
-/-- ★★★★★★ **THE `cainxu2026` COLUMN, WELDED.**  The subject is `prog_def cxProgC` — the whole
+/-- **THE `cainxu2026` COLUMN, WELDED.**  The subject is `prog_def cxProgC` — the whole
     program's own circuit, elaborated against `cxGadgets` — and the obligation is the artifact's own
     `resource` block, read off disk by `qparmspec_def`.
 
-⚠⚠ AT ONE POINT, AND SAYING SO IS THE POINT.  The 31 gadget columns above are `∀`-quantified in
+AT ONE POINT, AND SAYING SO IS THE POINT.  The 31 gadget columns above are `∀`-quantified in
 their gadget's arguments; this one is not, because `Circ.cost?` only returns a vector once every
 `.call` has been peeled, and peeling them symbolically is §20's fourteen missing pricing lemmas.
 What §21g adds is that the SPEC side is now general — §21e is stated at an arbitrary lookup table —
@@ -1666,21 +1666,21 @@ theorem cainxu2026_R_count_parsed_holds :
     (by norm_num)
   rwa [cxTopCost_at_the_point] at h
 
-/-! ### §21i ⚠⚠ THE CONTROLS — INCLUDING THE ONE THAT REFUTES THE POINT
+/-! ### §21i THE CONTROLS — INCLUDING THE ONE THAT REFUTES THE POINT
 
-★ These are not decoration.  The first two show the column is not vacuous in the lookup DATA; the
+These are not decoration.  The first two show the column is not vacuous in the lookup DATA; the
 third RETRACTS any reading of §21h as an anti-vacuity certificate. -/
 
-/-- ⚠ THE LOOKUP TABLE IS LOAD-BEARING.  A `T ≡ 1` table adds one Clifford per address per output
+/-- THE LOOKUP TABLE IS LOAD-BEARING.  A `T ≡ 1` table adds one Clifford per address per output
     bit — `2^d · ww` of them — so the QROM column is genuinely a function of the data.
-    ⚠ The table's contribution is the invariant here (`+4` for this lookup, `+8` for the two
+    The table's contribution is the invariant here (`+4` for this lookup, `+8` for the two
     of the whole program); the base is `29 = 9·3 + 2` with the decoded lookup. -/
 theorem cliffDecQROM_sees_the_table :
     cliffDecQROMN (fun _ => 0) 2 1 0 0 = 29 ∧ cliffDecQROMN (fun _ => 1) 2 1 0 0 = 33 :=
   ⟨by decide, by decide⟩
 
 /-- …and it moves the WHOLE-PROGRAM Clifford column: the chain runs two lookup-additions at this
-    point, so a `T ≡ 1` table costs `2 · 4 = 8` Cliffords more.  ⚠ §20 reported `321` at
+    point, so a `T ≡ 1` table costs `2 · 4 = 8` Cliffords more.  §20 reported `321` at
     `aenv = []` and warned the reading was DEGENERATE; this is the measurement that says how.
     (The base is `345` since S2, which charges the phase grid at every table, and `361` with
     the decoded lookup.) -/
@@ -1689,7 +1689,7 @@ theorem cxTopCost_sees_the_table :
       ∧ (cxTopCost (fun _ => 1) 3 2 3 3 4 5 2 1 1 1 1 1 2 1 0).cliff = 369 :=
   ⟨by decide, by decide⟩
 
-/-- ⚠⚠⚠ **THE POINT §21h WELDS AT DOES NOT SATISFY `cainxu2026`'s OWN `requires`.**  Three
+/-- **THE POINT §21h WELDS AT DOES NOT SATISFY `cainxu2026`'s OWN `requires`.**  Three
     conjuncts are FALSE there, and they are stated rather than hidden:
 
 * `numWinMul·wMul ≥ pieceCount(bits, gSep)·pieceLen` — `1 · 1 = 1` but `1 · 5 = 5`;
@@ -1700,7 +1700,7 @@ theorem cxTopCost_sees_the_table :
 
 `specCostOK` is not conditioned on `requires`, so §21h is a true and non-trivial claim; but it is
 NOT the `*_column_is_satisfiable` certificate the other 31 columns ship, and it must not be read as
-one.  ⚠⚠⚠ **THE SENTENCE THAT USED TO STAND HERE — "making the point admissible needs `wMul ≥ 5`,
+one.  **THE SENTENCE THAT USED TO STAND HERE — "making the point admissible needs `wMul ≥ 5`,
 hence a `2^6`-address QROM, hence out of reach of `rfl`" — IS RETRACTED.  §21j measures it and it is
 false in both halves: the count of failing conjuncts (five, not three) and the obstruction (none —
 an admissible point exists at a `2^3`-address QROM and prices by `rfl` in ninety seconds).**  Read
@@ -1716,18 +1716,18 @@ theorem cainxu2026_point_violates_its_own_requires :
       ∧ (64 : Nat) ≠ (measLaChainN 1 1 1 1 1 + 1 * 1) + regWidthN 3 4 5 :=
   ⟨by decide, by decide, by decide⟩
 
-/-- ★ …and the three sub-counts that verdict rests on, so the numbers above are not hearsay. -/
+/-- …and the three sub-counts that verdict rests on, so the numbers above are not hearsay. -/
 theorem cainxu2026_point_subcounts :
     pieceCountN 3 4 = 1 ∧ measLaChainN 1 1 1 1 1 = 8 ∧ regWidthN 3 4 5 = 11
       ∧ cxTopToffN 3 2 4 5 2 1 1 1 1 = 118 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
 
-/-! ### §21j ⚠⚠⚠ **THE ADMISSIBILITY QUESTION, MEASURED — §21i RETRACTED TWICE, TWO REAL
+/-! ### §21j **THE ADMISSIBILITY QUESTION, MEASURED — §21i RETRACTED TWICE, TWO REAL
 DIVERGENCES FOUND BY STEPPING OFF THE DEGENERATE POINT, AND BOTH SINCE DISCHARGED BY A `.prog` FIX**
 (measured 2026-08-25 · discharged 2026-08-25)
 
-⚠⚠⚠ **READ THIS PARAGRAPH BEFORE ANY TABLE BELOW.**  When this section was written, the whole-program
+**READ THIS PARAGRAPH BEFORE ANY TABLE BELOW.**  When this section was written, the whole-program
 line and the whole-program circuit DISAGREED on three of five keys at the first admissible point.
 That refutation was correct, it was load-bearing, and it is what found the defect.  Both divergences
 have since been traced to two independent transcription errors in `CainXu2026.prog`'s `define`s
@@ -1737,7 +1737,7 @@ header are kept AS HISTORY** — they are what the file read BEFORE the fix — 
 now states the post-fix number.  Nothing here has been deleted, because the trail is why the defect
 was found at all.
 
-★ §21i asserted two things about `cxProgEnv`: that THREE `requires` conjuncts are false there, and
+§21i asserted two things about `cxProgEnv`: that THREE `requires` conjuncts are false there, and
 that making the point admissible "forces `wMul ≥ 5`, hence a `2^6`-address QROM, hence a circuit out
 of reach of `rfl`".  **Both are wrong.**  Both were settled by MEASUREMENT
 (`scripts/probes/ProbeCxAdmissiblePoint.lean`, `scripts/probes/ProbeCxLayoutFail.lean`,
@@ -1745,7 +1745,7 @@ of reach of `rfl`".  **Both are wrong.**  Both were settled by MEASUREMENT
 neither §20 nor §21 had: the whole-program column's agreement at §21h's point was an ARTIFACT OF
 THAT POINT, because §21h's point is exactly where BOTH defects happen to evaluate to zero.
 
-## ⚠⚠⚠ RETRACTION 1 — FIVE CONJUNCTS FAIL AT `cxProgEnv`, NOT THREE
+## RETRACTION 1 — FIVE CONJUNCTS FAIL AT `cxProgEnv`, NOT THREE
 
 The two `cainxu2026_point_violates_its_own_requires` does not name:
 
@@ -1759,7 +1759,7 @@ The two `cainxu2026_point_violates_its_own_requires` does not name:
   `cxProgEnv` that reads `200 + 1·8 = 208 ≤ 100` — FALSE.  The other eight layout conjuncts hold;
   `scripts/probes/ProbeCxLayoutFail.lean` prints all nine one by one.
 
-## ⚠⚠⚠ RETRACTION 2 — `wMul ≥ 5` IS NOT FORCED, AND THE ADMISSIBLE POINT IS *IN* `rfl` REACH
+## RETRACTION 2 — `wMul ≥ 5` IS NOT FORCED, AND THE ADMISSIBLE POINT IS *IN* `rfl` REACH
 
 §21i's arithmetic held `(gSep, pieceLen) = (4, 5)` fixed; nothing requires that.  At `bits = 4`,
 `gSep = pieceLen = 4` the demand is `numWinMul·wMul ≥ pieceCount(4,4)·4 = 4` with
@@ -1774,7 +1774,7 @@ QROM, not `2^6 = 64`.  The point
 satisfies **every** conjunct of `spec cainxu2026`'s `requires` (arithmetic AND layout), and the
 whole program still inlines at 40 peels and prices — `rfl`, ninety seconds, no `native_decide`.
 
-## ⚠⚠⚠ THE COLUMN DID **NOT** HOLD THERE — TWO DIVERGENCES, SEPARATED BY A SWEEP  *(HISTORY)*
+## THE COLUMN DID **NOT** HOLD THERE — TWO DIVERGENCES, SEPARATED BY A SWEEP  *(HISTORY)*
 
 At the admissible point the CIRCUIT read `{t := 2300, toff := 328, cliff := 1389, rot := 2}` and
 the LINE read `{t := 2302, toff := 328, cliff := 1365, rot := 9}`.  `toffoli` and `meas` agreed;
@@ -1797,7 +1797,7 @@ At `bits=3, wMul=1, numWinMul=1, numMults=3` (circuit ‖ line, BEFORE the fix):
 | 1 | 1470 ‖ 1470 | 0 ‖ 0 | 561 ‖ 561 |
 | 3 | 1474 ‖ **1474** | 2 ‖ **2** | 567 ‖ 567 |
 
-⚠⚠ **RETRACTED — §20's DIAGNOSIS OF THIS AXIS NAMED THE WRONG SUSPECT.**  §20 (and the first
+**RETRACTED — §20's DIAGNOSIS OF THIS AXIS NAMED THE WRONG SUSPECT.**  §20 (and the first
 draft of this section) blamed `ladderLen`'s `//`-valued TRIP COUNT: "the inner ladder runs
 `(m·wExp // nA)·nA ≤ u < m·wExp + i`, a `//`-valued bound".  **That was never the hazard.**  Both
 rails compute the trip count with the SAME `ladderLen`, and `ladderLen` was correct at every point
@@ -1820,14 +1820,14 @@ At `bits=4, numMults=1, numWinMul=2`, changing ONLY `wMul` (BEFORE ‖ AFTER on 
 | 2 | 663 | **655** | **663** |
 
 `−8` per multiplication window at `wMul = 2`, `0` at `wMul = 1`; at `numMults = 3` that was the
-`−24` seen above.  ⇒ the two axes were ORTHOGONAL and their gaps ADDED.  ★ The root cause is **the
+`−24` seen above.  ⇒ the two axes were ORTHOGONAL and their gaps ADDED.  The root cause is **the
 CZ, for the third time in this campaign**: `CZ(a,b)` parses to `Circ.ctrl a (Circ.Rz b (.lit 0))`
 and the frozen leaf price is `crzCost 0 = { cliff := 3 }` (`CZ = H·CX·H`), and TWO `define`s in
 `CainXu2026.prog` charged it ONE — `cliffPPRelease(k) = 3*toffPP(k) + …` (now `5*`, since the
 release cell is `H ⨾ measure ⨾ when(CZ ⨾ X)` = `1 + 3 + 1`) and `cliffUnlookup`'s
 `czUnlookup(ww,w,tOff)` term (now `3*czUnlookup(…)`).  The `wMul` axis sees only the FIRST of the
 two: `wMul : 1 → 2` moves `w = wExp + wMul` from `2` to `3`, and `toffPP(halfHi(3)) = toffPP(2) = 1`
-is the first non-zero release trip.  ⚠⚠ **THE SECOND WAS LATENT AT `Tbar ≡ 0`**, which is where
+is the first non-zero release trip.  **THE SECOND WAS LATENT AT `Tbar ≡ 0`**, which is where
 every number in §20/§21 was measured, so it contributed `0` to every table on this page and had
 to be exercised on purpose — see `cliffUnlookup_charges_three_per_CZ` (since S2 it is charged at
 every point).
@@ -1858,24 +1858,24 @@ def cxProgEnvAdm : VarEnv :=
   , ("dim", 4096), ("ehL", 0), ("recSlots", 120) ]
 
 set_option maxHeartbeats 8000000 in
-/-- ★★★★★ **THE ADMISSIBLE POINT PRICES.**  This alone refutes §21i's "out of reach of `rfl`". -/
+/-- **THE ADMISSIBLE POINT PRICES.**  This alone refutes §21i's "out of reach of `rfl`". -/
 theorem cainxu2026_prices_at_the_admissible_point :
     Circ.cost? cxProgEnvAdm [] (elabAt cxGadgets [] 40 cxProgEnvAdm cxProgC)
       = some { t := 2300, toff := 328, cliff := 1869, rot := 2, meas := 120 } := rfl
 
-/-- …and the LINE now reads THE SAME vector there.  ⚠ THIS NUMERAL MOVED at the 2026-08-25 `.prog`
+/-- …and the LINE now reads THE SAME vector there.  THIS NUMERAL MOVED at the 2026-08-25 `.prog`
     fix: it read `{ t := 2302, toff := 328, cliff := 1365, rot := 9, meas := 120 }` before, which is
-    the divergence §21j's header records as history.  ⚠ AND `clifford` MOVED AGAIN at S2
+    the divergence §21j's header records as history.  AND `clifford` MOVED AGAIN at S2
     (2026-10-05): `1389 + 12·(3·2^1·2^2) = 1677` — twelve lookup-additions, each now charging its
-    phase grid's `8` parity-guarded `CZ`s whatever `Tbar` holds.  ⚠ AND WITH THE DECODED LOOKUP
+    phase grid's `8` parity-guarded `CZ`s whatever `Tbar` holds.  AND WITH THE DECODED LOOKUP
     (2026-10-11): `1677 + 12·2^4 = 1869`. -/
 theorem cxTopCost_at_the_admissible_point :
     cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0
       = { t := 2300, toff := 328, cliff := 1869, rot := 2, meas := 120 } := by decide
 
-/-- ⚠⚠⚠ **WHAT USED TO BE A REFUTATION, RESTATED AS THE EQUALITY IT HAS BECOME.**
+/-- **WHAT USED TO BE A REFUTATION, RESTATED AS THE EQUALITY IT HAS BECOME.**
 
-★★ THE PREDECESSOR OF THIS THEOREM WAS `cainxu2026_line_and_circuit_disagree_at_the_admissible_point`,
+THE PREDECESSOR OF THIS THEOREM WAS `cainxu2026_line_and_circuit_disagree_at_the_admissible_point`,
 and it was a TRUE, load-bearing refutation of a real defect.  It asserted, key by key:
 
     toff = 328   meas = 120   t = 2300 + 2   cliff + 24 = 1389   rot = 2 + 7
@@ -1884,11 +1884,11 @@ and it was a TRUE, load-bearing refutation of a real defect.  It asserted, key b
 Three of those five keys were WRONG on the line side, the `.prog` was repaired, and the `≠` is now
 FALSE.  It has been restated rather than deleted — the row's history is that the disagreement was
 made, measured, localised to two `define`s on two orthogonal axes, and then discharged by a fix to
-the artifact.  ⚠ Deleting it would delete the reason the defect was ever found.  (§9c did the same
+the artifact.  Deleting it would delete the reason the defect was ever found.  (§9c did the same
 when the FIRST CZ fix made its own `¬ SpecCost` theorem false.)
 
-★ Stated key by key, exactly as its predecessor was, so the five agreements are not hearsay.
-⚠ The `clifford` value is `1869`: `1677` since S2 (both rails moved by the same `+288`), and
+Stated key by key, exactly as its predecessor was, so the five agreements are not hearsay.
+The `clifford` value is `1869`: `1677` since S2 (both rails moved by the same `+288`), and
 `+192` on both rails with the decoded lookup. -/
 theorem cainxu2026_line_and_circuit_agree_at_the_admissible_point :
     (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).toff = 328
@@ -1900,7 +1900,7 @@ theorem cainxu2026_line_and_circuit_agree_at_the_admissible_point :
           = { t := 2300, toff := 328, cliff := 1869, rot := 2, meas := 120 } := by
   refine ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
 
-/-- ⚠ …AND THE THREE OLD DELTAS ARE STILL RECORDED, as the arithmetic they were: `+2` on `t`,
+/-- …AND THE THREE OLD DELTAS ARE STILL RECORDED, as the arithmetic they were: `+2` on `t`,
     `−24` on `clifford`, `+7` on `rot`.  Keeping the numbers means a future reader can check that
     the fix moved the line by exactly the amount that was measured, rather than by "some amount". -/
 theorem cainxu2026_the_deltas_the_fix_closed :
@@ -1909,13 +1909,13 @@ theorem cainxu2026_the_deltas_the_fix_closed :
 
 /-! #### §21j′ THE `nA` AXIS — the readout ladder, isolated
 
-⚠ `numMults = 3` in BOTH rows; only `nA` moves.  This pair is what SEPARATED the readout defect from
+`numMults = 3` in BOTH rows; only `nA` moves.  This pair is what SEPARATED the readout defect from
 the chain defect: at `nA = 1` the two rails agreed even before the fix, and at `nA = 3` the line read
 `rot = 9` where the circuit lays down `2`, and `t = 1476` where the circuit reads `1474`.  **A column
 validated only at `nA = 1` would never have seen it**, which is precisely why §20's warning about
 the degenerate point mattered.
 
-★ AFTER the `.prog` fix both rows AGREE, and the pair is kept as a REGRESSION PIN: the `nA = 3` row
+AFTER the `.prog` fix both rows AGREE, and the pair is kept as a REGRESSION PIN: the `nA = 3` row
 is the only place in this file where `tIdealRead`'s `min` and `rotIdealRead`'s `max` are both
 exercised at a NON-ZERO ladder length (`L` runs `0, 1, 2` over `m < 3`), so it is what would fail
 first if either multiplier drifted back to `3`. -/
@@ -1944,10 +1944,10 @@ theorem cainxu2026_prices_at_nA_three :
     Circ.cost? cxProgEnvNAthree [] (elabAt cxGadgets [] 40 cxProgEnvNAthree cxProgC)
       = some { t := 1474, toff := 210, cliff := 687, rot := 2, meas := 38 } := rfl
 
-/-- ★★★★ **THE LADDER COLUMNS AGREE ON BOTH ROWS OF THE `nA` AXIS.**  Same `numMults`, same widths:
+/-- **THE LADDER COLUMNS AGREE ON BOTH ROWS OF THE `nA` AXIS.**  Same `numMults`, same widths:
     the line matches `cainxu2026_prices_at_nA_one` and `cainxu2026_prices_at_nA_three` exactly.
 
-⚠⚠ ITS PREDECESSOR WAS `cainxu2026_ladder_gap_opens_with_nA`, and it was TRUE when written: the
+ITS PREDECESSOR WAS `cainxu2026_ladder_gap_opens_with_nA`, and it was TRUE when written: the
 second row then read `{ t := 1476, toff := 210, cliff := 567, rot := 9, meas := 38 }` — `+2` on `t`
 and `+7` on `rot` against the circuit.  That gap is what localised the defect to `tIdealRead` /
 `rotIdealRead` and OFF `ladderLen`, because `clifford = 567` (a pure function of the same trip
@@ -1961,7 +1961,7 @@ theorem cainxu2026_ladder_columns_agree_on_the_nA_axis :
         = { t := 1474, toff := 210, cliff := 687, rot := 2, meas := 38 } :=
   ⟨by decide, by decide⟩
 
-/-- ⚠⚠⚠ **AND THE `ladderLen` DIAGNOSIS IS RETRACTED, AS A NUMBER.**  §20 named the `//`-valued trip
+/-- **AND THE `ladderLen` DIAGNOSIS IS RETRACTED, AS A NUMBER.**  §20 named the `//`-valued trip
     count as the hazard on this axis.  It is not: at `nA = 3, wExp = 1` the trip lengths over
     `m < 3` are `0, 1, 2` and BOTH the old (wrong) and the new (right) readout columns are computed
     from those same three numbers — the old ones as `3·Σ min(L,1) = 6` and `3·Σ L = 9`, the new as
@@ -1976,12 +1976,12 @@ theorem ladderLen_was_never_the_hazard :
 
 /-! #### §21j″ THE `wMul` AXIS — the lookup-addition chain, isolated
 
-⚠ ONE parameter moves (`wMul : 1 → 2`); `numMults = 1` throughout, so the readout ladder is
+ONE parameter moves (`wMul : 1 → 2`); `numMults = 1` throughout, so the readout ladder is
 silent (`rot = 0` on both rails, both rows) and this pair sees ONLY the chain defect.  Before the
 fix the Clifford column agreed at `wMul = 1` and the line was `8` SHORT at `wMul = 2`; after it,
 both rows agree.
 
-★ WHY `wMul` IS THE AXIS THAT EXPOSES IT: `w = wExp + wMul`, so `wMul : 1 → 2` moves `w` from `2`
+WHY `wMul` IS THE AXIS THAT EXPOSES IT: `w = wExp + wMul`, so `wMul : 1 → 2` moves `w` from `2`
 to `3`, and `toffPP(halfHi(3)) = toffPP(2) = 1` is the FIRST non-zero release trip — at `w = 2` both
 halves are `toffPP(1) = 0` and the `3 → 5` correction to `cliffPPRelease` multiplies zero. -/
 
@@ -2009,12 +2009,12 @@ theorem cainxu2026_prices_at_wMul_two :
     Circ.cost? cxProgEnvWMtwo [] (elabAt cxGadgets [] 40 cxProgEnvWMtwo cxProgC)
       = some { t := 1288, toff := 184, cliff := 823, rot := 0, meas := 46 } := rfl
 
-/-- ★★★★ **THE CHAIN COLUMN AGREES ON BOTH ROWS OF THE `wMul` AXIS.**  `595` at `wMul = 1`,
+/-- **THE CHAIN COLUMN AGREES ON BOTH ROWS OF THE `wMul` AXIS.**  `595` at `wMul = 1`,
     `823` at `wMul = 2` — matching `cainxu2026_prices_at_wMul_one` / `_two` exactly.  (They were
     `515` / `663` before S2, which adds `4·3·2^halfLo(w)·2^halfHi(w)` on both rails: `+48` / `+96`;
     the decoded lookup adds `4·2^(w+1)` on both rails: `+32` / `+64`.)
 
-⚠⚠ ITS PREDECESSOR WAS `cainxu2026_chain_gap_opens_with_wMul`, whose second conjunct read
+ITS PREDECESSOR WAS `cainxu2026_chain_gap_opens_with_wMul`, whose second conjunct read
 `… .cliff + 8 = 663` — i.e. the line was EIGHT SHORT of the circuit at `wMul = 2`.  That `+8` is
 `4` lookup-additions (`m < 1`, `p < 2`, `k < 2`) × `2` Cliffords each, and the `2` is
 `2·toffPP(halfHi(3)) = 2·toffPP(2)`, the `3 → 5` correction on `cliffPPRelease`.  Stated as an
@@ -2026,8 +2026,8 @@ theorem cainxu2026_chain_column_agrees_on_the_wMul_axis :
       ∧ (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 1 2 2 1 0).rot = 0 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
-/-- ★ THE `+8`, DECOMPOSED — so the fix is not a number that happened to land.  `4` lookup-additions
-    at this point, `2` extra Cliffords each, and the `2` is `2·toffPP(2)`.  ⚠ At `w = 2` (i.e.
+/-- THE `+8`, DECOMPOSED — so the fix is not a number that happened to land.  `4` lookup-additions
+    at this point, `2` extra Cliffords each, and the `2` is `2·toffPP(2)`.  At `w = 2` (i.e.
     `wMul = 1`) BOTH halves are `toffPP(1) = 0`, which is exactly why that row never moved. -/
 theorem cliffPPRelease_costs_five_per_release_trip :
     cliffPPReleaseN 1 = 2 ∧ cliffPPReleaseN 2 = 8
@@ -2036,14 +2036,14 @@ theorem cliffPPRelease_costs_five_per_release_trip :
               - (3 * toffPPN (halfHiN 3) + halfHiN 3 + 1)) = 8 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
-/-- ⚠⚠⚠ **THE SECOND CZ HALF, CHARGED AT EVERY POINT.**  `cliffUnlookup`'s `3*czUnlookup(…)` term
+/-- **THE SECOND CZ HALF, CHARGED AT EVERY POINT.**  `cliffUnlookup`'s `3*czUnlookup(…)` term
     contributed NOTHING at the all-zero table while the grid read `Tbar` (per-bit
     `maskedPhaseFlips`, `czMasked` a `Σ` over table bits), which is where §20, §21h and every
     divergence table on this page were measured; it was exercised then at `Tbar ≡ 1` and `Tbar ≡ 3`
     (`17 / 23 / 29`).  Since S2 the grid is one parity-guarded `CZ` per cell whatever the table
     holds, so the term is a function of `w` alone.
 
-★ At `(ww, w) = (1, 3)`: `halfLo(3) = 1`, `halfHi(3) = 2`, so the grid has `2^1 · 2^2 = 8` cells and
+At `(ww, w) = (1, 3)`: `halfLo(3) = 1`, `halfHi(3) = 2`, so the grid has `2^1 · 2^2 = 8` cells and
     the Clifford column is `17 + 3·8 = 41`. -/
 theorem cliffUnlookup_charges_three_per_CZ :
     czUnlookupN 3 = 8
@@ -2051,16 +2051,16 @@ theorem cliffUnlookup_charges_three_per_CZ :
       ∧ cliffUnlookupN 1 3 = 17 + 3 * czUnlookupN 3 :=
   ⟨by decide, by decide, by decide⟩
 
-/-- ⚠ AND THE TWO GAPS ADDED: `3 × 8 = 24` was exactly the Clifford delta at the admissible point,
+/-- AND THE TWO GAPS ADDED: `3 × 8 = 24` was exactly the Clifford delta at the admissible point,
     where `numMults = 3` and `wMul = 2`.  Kept because it is the arithmetic that showed the two
     axes were ORTHOGONAL — one defect per axis, gaps composing by addition, not one defect seen
     twice. -/
 theorem cainxu2026_the_two_gaps_added : (3 : Nat) * 8 = 24 := by decide
 
-/-- ⚠⚠ `N = 3` CANNOT BE MADE ADMISSIBLE.  `ehRootEq(p,d,N) ∧ 1 < ehFactorLow(d,N)` says `N` has
-    two factors both `> 1`; `3` has none.  ★ The sqrt-valued `ehFactorLow` is NOT reduced here —
+/-- `N = 3` CANNOT BE MADE ADMISSIBLE.  `ehRootEq(p,d,N) ∧ 1 < ehFactorLow(d,N)` says `N` has
+    two factors both `> 1`; `3` has none.  The sqrt-valued `ehFactorLow` is NOT reduced here —
     `decide` gets stuck on `Nat.sqrt` — so this states the arithmetic core, and the sweep over
-    `d < 64` that closes the gap lives in `scripts/probes/ProbeCxAdmissiblePoint.lean`.  ⚠ That sweep is a
+    `d < 64` that closes the gap lives in `scripts/probes/ProbeCxAdmissiblePoint.lean`.  That sweep is a
     MEASUREMENT, not a proof: `a-tally-is-not-a-text` applies to it exactly as §20 said of its own
     hand computation. -/
 theorem three_has_no_nontrivial_factor_pair :
@@ -2070,16 +2070,16 @@ theorem three_has_no_nontrivial_factor_pair :
 theorem nine_has_a_nontrivial_factor_pair : (3 : Nat) * 3 = 9 ∧ (3 : Nat) + 3 = 6 := by decide
 
 
-/-! ### §21k ★★★★★★ **THE ANTI-VACUITY CERTIFICATE THIS COLUMN NEVER HAD**  (2026-08-25)
+/-! ### §21k **THE ANTI-VACUITY CERTIFICATE THIS COLUMN NEVER HAD**  (2026-08-25)
 
-⚠⚠⚠ THE OTHER 32 COLUMNS EACH SHIP A `*_column_is_satisfiable`; `cainxu2026` shipped none, and that
+THE OTHER 32 COLUMNS EACH SHIP A `*_column_is_satisfiable`; `cainxu2026` shipped none, and that
 is not a bookkeeping omission — it is exactly how §21h read as CLOSED for hours while being welded at
 a point that violates **FIVE conjuncts of the program's own `requires`** (§21i names three;
 §21j found two more).  `specCostOK` is not conditioned on `requires`, so a weld at an inadmissible
 point is a TRUE theorem about a point the artifact forbids, and `unsatisfiable-hypothesis-passes-
 every-gate` is the failure mode it invites.
 
-★ THIS SECTION CLOSES THAT.  The witness is §21j's admissible point, every `requires` conjunct is
+THIS SECTION CLOSES THAT.  The witness is §21j's admissible point, every `requires` conjunct is
 evaluated NUMERICALLY below rather than asserted, and the resulting cost vector is NONZERO on all
 five keys (`{ t := 2300, toff := 328, cliff := 1869, rot := 2, meas := 120 }` — in particular
 `rot = 2 ≠ 0`, where §21h's point had `rot = 0` and §20 warned that reading was degenerate). -/
@@ -2088,7 +2088,7 @@ five keys (`{ t := 2300, toff := 328, cliff := 1869, rot := 2, meas := 120 }` �
 def zoneStrideN (we wm : Nat) : Nat :=
   2 * (we + wm) + 2 ^ halfLoN (we + wm) + 2 ^ halfHiN (we + wm)
 
-/-- ⚠ `isqrt` at the ONE argument the admissible point needs.  `decide` cannot reduce `Nat.sqrt`
+/-- `isqrt` at the ONE argument the admissible point needs.  `decide` cannot reduce `Nat.sqrt`
     (well-founded recursion), so the discriminant is settled as a lemma and the two `ehFactor*`
     values fall out by `norm_num`.  At `ehD = 6, N = 9` the discriminant is `36 − 36 = 0`, i.e. the
     admissible point sits exactly on the double root `p = q = 3` — which is why `N = 9` works and
@@ -2098,7 +2098,7 @@ theorem ehDiscriminant_at_the_admissible_point : Nat.sqrt (6 * 6 - 4 * 9) = 0 :=
 -- Migration 2026-09-04: the following theorem checks a historical transcription,
 -- not the current parsed requires. Its old tSize equality omits wMul from the exponent.
 -- The current parsed top rejects these values by Audit.TableLayout.cx_historical_witness_rejected.
-/-- ★★★★★★ **EVERY CONJUNCT OF `spec cainxu2026`'s `requires`, AT THE ADMISSIBLE POINT, AS A
+/-- **EVERY CONJUNCT OF `spec cainxu2026`'s `requires`, AT THE ADMISSIBLE POINT, AS A
     NUMBER.**  Transcribed conjunct-for-conjunct from `CainXu2026.prog:315-333`, in the order
     written there, at
 
@@ -2107,10 +2107,10 @@ theorem ehDiscriminant_at_the_admissible_point : Nat.sqrt (6 * 6 - 4 * 9) = 0 :=
         pBase=0 wBase=22 ancZone=44 addrZone=200 accBase=300 addBase=310
         expWire=320 recBase=330 ctrlWire=340 dim=4096
 
-⚠ THE `define`-VALUED CONJUNCTS USE §21b's ℕ MODEL (`pieceCountN`, `regWidthN`, `measLaChainN`,
+THE `define`-VALUED CONJUNCTS USE §21b's ℕ MODEL (`pieceCountN`, `regWidthN`, `measLaChainN`,
 `zoneStrideN`), each of which a §21d lemma proves IS what the parsed body evaluates to — so this is
 not a second transcription of the arithmetic, it is the same one the `resource` proof runs on.
-★ The three that §21i proved FALSE at `cxProgEnv` are conjuncts 20, 21 and 22 here, and the two
+The three that §21i proved FALSE at `cxProgEnv` are conjuncts 20, 21 and 22 here, and the two
 §21j added are 28 (`1 < ehFactorLow`) and the fourth layout conjunct. -/
 theorem cainxu2026_admissible_point_satisfies_its_requires :
     -- 1-5: the five positivity conjuncts
@@ -2127,11 +2127,11 @@ theorem cainxu2026_admissible_point_satisfies_its_requires :
     ∧ (9 % 2 = 1) ∧ (9 < 2 ^ 4) ∧ (9 * 9 % 2 ^ 4 = 1) ∧ (9 < 2 ^ 4)
     -- 18-19: tSize = 2^W ∧ 0 < W
     ∧ (2 = 2 ^ 1) ∧ (0 < 1)
-    -- 20: numWinMul·wMul ≥ pieceCount(bits,gSep)·pieceLen   ⚠ FALSE at cxProgEnv
+    -- 20: numWinMul·wMul ≥ pieceCount(bits,gSep)·pieceLen   FALSE at cxProgEnv
     ∧ (pieceCountN 4 4 * 4 ≤ 2 * 2)
-    -- 21: numWinMul = ceilDiv(pieceCount·pieceLen, wMul)     ⚠ FALSE at cxProgEnv
+    -- 21: numWinMul = ceilDiv(pieceCount·pieceLen, wMul)     FALSE at cxProgEnv
     ∧ (2 = (pieceCountN 4 4 * 4 + 2 - 1) / 2)
-    -- 22: recSlots = measLaChain + numMults·wExp + regWidth  ⚠ FALSE at cxProgEnv
+    -- 22: recSlots = measLaChain + numMults·wExp + regWidth  FALSE at cxProgEnv
     ∧ (120 = (measLaChainN 1 2 1 3 2 + 3 * 1) + regWidthN 4 4 4)
     -- 23-24: 2 ≤ ehM ∧ ehD < 2^ehM
     ∧ (2 ≤ 3) ∧ (6 < 2 ^ 3)
@@ -2139,10 +2139,10 @@ theorem cainxu2026_admissible_point_satisfies_its_requires :
     ∧ (3 = 0 + 3) ∧ (3 * 1 - 3 = 0)
     -- 27: 4N ≤ ehD²
     ∧ (4 * 9 ≤ 6 * 6)
-    -- 28-30: the two ehRootEq roots and 1 < ehFactorLow  ⚠ FALSE at cxProgEnv (N = 3 is PRIME)
+    -- 28-30: the two ehRootEq roots and 1 < ehFactorLow  FALSE at cxProgEnv (N = 3 is PRIME)
     ∧ ((6 + Nat.sqrt (6 * 6 - 4 * 9)) / 2 = 3) ∧ ((6 - Nat.sqrt (6 * 6 - 4 * 9)) / 2 = 3)
     ∧ (3 * 3 + 9 = 6 * 3) ∧ (1 < (3 : Nat))
-    -- 31-39: cxLayout's nine conjuncts  ⚠ the FOURTH is FALSE at cxProgEnv (208 ≤ 100)
+    -- 31-39: cxLayout's nine conjuncts  the FOURTH is FALSE at cxProgEnv (208 ≤ 100)
     ∧ (0 + regWidthN 4 4 4 ≤ 22) ∧ (22 + regWidthN 4 4 4 ≤ 44)
     ∧ (44 + regWidthN 4 4 4 ≤ 200) ∧ (200 + 2 * zoneStrideN 1 2 ≤ 300)
     ∧ (300 + 4 ≤ 310) ∧ (310 + 4 + 1 ≤ 320)
@@ -2156,7 +2156,7 @@ theorem cainxu2026_admissible_point_satisfies_its_requires :
     by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
     by decide⟩
 
-/-- ★ AND THE SUB-COUNTS THE THREE `define`-VALUED CONJUNCTS REST ON, so they are not hearsay:
+/-- AND THE SUB-COUNTS THE THREE `define`-VALUED CONJUNCTS REST ON, so they are not hearsay:
     one piece at `(bits, gSep) = (4, 4)`, a nine-wire runway register, a `108`-measurement lookup
     chain and a `12`-wire address zone stride. -/
 theorem cainxu2026_admissible_point_subcounts :
@@ -2166,10 +2166,10 @@ theorem cainxu2026_admissible_point_subcounts :
   ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 set_option maxHeartbeats 8000000 in
-/-- ★★★★★★ **`cainxu2026`'s COLUMN, WELDED AT AN ADMISSIBLE POINT WITH A NONZERO COST.**  This is
+/-- **`cainxu2026`'s COLUMN, WELDED AT AN ADMISSIBLE POINT WITH A NONZERO COST.**  This is
     the certificate the other 32 columns carry and this one never had.
 
-⚠⚠ WHAT MAKES IT DIFFERENT FROM `cainxu2026_R_count_parsed_holds`, which is NOT superseded and is
+WHAT MAKES IT DIFFERENT FROM `cainxu2026_R_count_parsed_holds`, which is NOT superseded and is
 kept: that weld is at `cxProgEnv`, where five `requires` conjuncts are FALSE
 (`cainxu2026_point_violates_its_own_requires` + §21j) and where `rot = 0` because `nA = 1`,
 `clifford` misses the release trips because `wMul = 1`, and (before S2) the second CZ half was
@@ -2178,7 +2178,7 @@ silenced by `Tbar ≡ 0`.  THIS weld is at `cxProgEnvAdm`, where
 and where the priced vector is `{ t := 2300, toff := 328, cliff := 1869, rot := 2, meas := 120 }` —
 nonzero on all five constrained keys, `rot` included.
 
-★ THE `∃` IS STILL LOAD-BEARING: `cainxu2026_program_at_thirty_peels_refuses` shows the same shape
+THE `∃` IS STILL LOAD-BEARING: `cainxu2026_program_at_thirty_peels_refuses` shows the same shape
 of subject is `none` at 30 peels, so a `∀`-shaped wrapper would have been satisfied by a program
 that refuses to price. -/
 theorem cainxu2026_column_is_satisfiable :
@@ -2190,7 +2190,7 @@ theorem cainxu2026_column_is_satisfiable :
     (by norm_num)
   rwa [cxTopCost_at_the_admissible_point] at h
 
-/-- ⚠ AND THE WITNESS IS NOT THE ZERO VECTOR ON ANY CONSTRAINED KEY.  `a-tally-is-not-a-text`: a
+/-- AND THE WITNESS IS NOT THE ZERO VECTOR ON ANY CONSTRAINED KEY.  `a-tally-is-not-a-text`: a
     column welded at a point where every key reads `0` would pass `specCostOK` and mean nothing. -/
 theorem cainxu2026_admissible_cost_is_nonzero :
     0 < (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).t

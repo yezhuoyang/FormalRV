@@ -433,7 +433,7 @@ theorem select_sound_rules {fam : String} {k : Nat} :
   | _, .rot _, _, h => by cases h
   | _, .frameC _, _, h => by cases h
   | _, .parityC _ _ _ _ _, _, h => by cases h
-  -- ⚠ refused by `select`'s wildcard: VQEC has no `|AutoCCZ>` request and no negated guard yet
+  -- refused by `select`'s wildcard: VQEC has no `|AutoCCZ>` request and no negated guard yet
   | _, .prepAutoCcz _, _, h => by cases h
   | _, .condNot _ _, _, h => by cases h
 

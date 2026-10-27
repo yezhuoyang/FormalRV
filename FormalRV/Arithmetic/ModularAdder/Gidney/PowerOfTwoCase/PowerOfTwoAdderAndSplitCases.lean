@@ -3,7 +3,7 @@ import FormalRV.Arithmetic.RippleCarryAdder
 import Mathlib.Data.Nat.Bitwise
 import FormalRV.Arithmetic.ModularAdder.Gidney.Def
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -437,4 +437,4 @@ theorem conditionalAddConstGate_target_decode
   rw [h_target i hi, Nat.add_comm]
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

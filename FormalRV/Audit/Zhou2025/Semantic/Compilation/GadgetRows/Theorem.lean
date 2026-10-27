@@ -28,7 +28,7 @@ open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.Zhou2025.Compilation
 open FormalRV.Audit.GidneyEkera2021.Compilation (countS countA)
 
-/-- ★★★★★★★ **Every gadget row of `Zhou2025.qppm` meets its printed located row, conditional on its
+/-- **Every gadget row of `Zhou2025.qppm` meets its printed located row, conditional on its
 source row.**  For every gadget row `d` of the artifact (`zhRows`, `zh_names`), at every parameter
 point where the gadget's source row holds of its elaborated call (`hsrc`), the call meets the
 gadget's admission contract `Admission.ZK Q D` (`hpre`, `Q ≤ D`), the outcome records are data,

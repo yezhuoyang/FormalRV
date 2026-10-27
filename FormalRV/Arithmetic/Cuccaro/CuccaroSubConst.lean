@@ -26,7 +26,7 @@
 -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroAddConst
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -233,4 +233,4 @@ not buildable from the current Cuccaro add-constant primitive
 alone**. A flag qubit (either internal or external) must be
 introduced. -/
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

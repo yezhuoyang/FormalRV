@@ -131,7 +131,7 @@ theorem valN_srcMod (F : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
   · rw [srcMod, if_neg hy]
     exact valN_mod _ _ _ _ _ _ _ ha hb (Nat.pos_of_ne_zero hy)
 
-/-- ★ **The residue-system modulus** `resProd(P) = Π i < P . pAt(i)` at the instance's primes. -/
+/-- **The residue-system modulus** `resProd(P) = Π i < P . pAt(i)` at the instance's primes. -/
 def resProdN (T : Tables) (P : Nat) : Nat := ∏ k ∈ Finset.range P, T.pr k
 
 private theorem foldl_range_mul_eq_prod' (g : Nat → Nat) (n : Nat) :

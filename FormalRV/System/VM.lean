@@ -12,12 +12,12 @@
   computes.  There is no gate semantics here, no `CodeSpec`, no rounds-per-operation, no notion of a
   logical operation at all.  An operation is a set of qubits and a duration.
 
-  ⚠ An earlier draft of this file got this wrong.  It was a sequential state machine with NO time,
+  An earlier draft of this file got this wrong.  It was a sequential state machine with NO time,
   so it could not express — let alone detect — two gates holding one qubit simultaneously; and it
   knew that a two-qubit gate costs `roundsPerLogicalOp`, which is semantics leaking into the core.
   Both are gone.
 
-  ## ⚠ ADVERSARIAL BY CONSTRUCTION — the ways a compiler could cheat, and why it cannot
+  ## ADVERSARIAL BY CONSTRUCTION — the ways a compiler could cheat, and why it cannot
 
   * **Zero-duration ops.**  An operation of length 0 overlaps nothing, so a prover could hide every
     conflict by declaring durations of zero.  `OccOK` requires `0 < dur`, and
@@ -58,7 +58,7 @@ structure Occ where
   dur : Nat
   deriving DecidableEq, Repr
 
-/-- ⚠ **A ZERO-LENGTH OPERATION IS NOT AN OPERATION.**  Without this, a prover hides every conflict
+/-- **A ZERO-LENGTH OPERATION IS NOT AN OPERATION.**  Without this, a prover hides every conflict
 by declaring `dur = 0`: such an interval overlaps nothing. -/
 def Occ.OK (o : Occ) : Prop := 0 < o.dur
 
@@ -72,11 +72,11 @@ def timeOverlap (a b : Occ) : Bool :=
 /-- Two occupancies share a QUBIT. -/
 def shareQubit (a b : Occ) : Bool := a.qubits.any (fun q => b.qubits.contains q)
 
-/-- **★★ A CONFLICT: the same qubit, at the same time, under two owners.**  This is the whole
+/-- **A CONFLICT: the same qubit, at the same time, under two owners.**  This is the whole
 correctness condition of the core. -/
 def conflict (a b : Occ) : Bool := timeOverlap a b && shareQubit a b
 
-/-! ## §2. ★★ OWNERSHIP OVER A TRACE. -/
+/-! ## §2. OWNERSHIP OVER A TRACE. -/
 
 /-- A trace: what the machine is asked to do. -/
 abbrev Trace := List Occ
@@ -86,7 +86,7 @@ def conflictsAny (o : Occ) : Trace → Bool
   | [] => false
   | x :: xs => conflict o x || conflictsAny o xs
 
-/-- **★★ EVERY QUBIT HAS AT MOST ONE OWNER AT EVERY INSTANT.** -/
+/-- **EVERY QUBIT HAS AT MOST ONE OWNER AT EVERY INSTANT.** -/
 def traceOK : Trace → Bool
   | [] => true
   | o :: os => !conflictsAny o os && traceOK os
@@ -103,30 +103,30 @@ structure Board where
   qubits : Nat
   deriving Repr
 
-/-- **★★ CAN THIS MACHINE RUN THIS TRACE?**  Ownership is respected, every operation takes time, and
+/-- **CAN THIS MACHINE RUN THIS TRACE?**  Ownership is respected, every operation takes time, and
 the footprint fits. -/
 def admits (B : Board) (t : Trace) : Bool :=
   traceOK t && t.all (fun o => decide (0 < o.dur)) && decide ((footprint t).length ≤ B.qubits)
 
-/-! ## §3. ★★ THE ADVERSARIAL TESTS — every cheat, blocked. -/
+/-! ## §3. THE ADVERSARIAL TESTS — every cheat, blocked. -/
 
-/-- **★★ TWO GATES, ONE QUBIT, SAME TIME — REJECTED.**  The property the owner named: the VM does not
+/-- **TWO GATES, ONE QUBIT, SAME TIME — REJECTED.**  The property the owner named: the VM does not
 care what the operations are for, only that qubit 0 cannot be held twice at once. -/
 theorem rejects_simultaneous_use :
     traceOK [⟨[0, 1], 0, 5⟩, ⟨[0, 2], 3, 5⟩] = false := by decide
 
-/-- **★★ THE SAME TWO GATES, DISJOINT IN TIME — ACCEPTED.**  Reuse is legitimate; simultaneity is
+/-- **THE SAME TWO GATES, DISJOINT IN TIME — ACCEPTED.**  Reuse is legitimate; simultaneity is
 not.  Stated beside the previous theorem so the rejection is attributable to the OVERLAP and not to
 the sharing. -/
 theorem accepts_sequential_reuse :
     traceOK [⟨[0, 1], 0, 3⟩, ⟨[0, 2], 3, 5⟩] = true := by decide
 
-/-- **★★ DIFFERENT QUBITS AT THE SAME TIME — ACCEPTED.**  Parallelism is legitimate; the VM forbids
+/-- **DIFFERENT QUBITS AT THE SAME TIME — ACCEPTED.**  Parallelism is legitimate; the VM forbids
 collision, not concurrency. -/
 theorem accepts_parallel_disjoint :
     traceOK [⟨[0, 1], 0, 5⟩, ⟨[2, 3], 0, 5⟩] = true := by decide
 
-/-- **★★ THE ZERO-DURATION CHEAT, EXHIBITED AND BLOCKED.**
+/-- **THE ZERO-DURATION CHEAT, EXHIBITED AND BLOCKED.**
 
 A prover that wants two owners of qubit 0 at time 0 declares one of them instantaneous: `traceOK`
 alone accepts it, because a zero-length interval overlaps nothing.  `admits` refuses, because
@@ -138,19 +138,19 @@ theorem zero_duration_hides_conflicts :
       ∧ admits ⟨"b", 100⟩ [⟨[0], 0, 0⟩, ⟨[0], 0, 5⟩] = false := by
   refine ⟨by decide, by decide⟩
 
-/-- **★★ FINITE QUBITS BIND.**  A trace naming three sites does not fit a two-qubit machine, however
+/-- **FINITE QUBITS BIND.**  A trace naming three sites does not fit a two-qubit machine, however
 well-scheduled it is. -/
 theorem finite_qubits_bind :
     admits ⟨"big", 3⟩ [⟨[0, 1], 0, 5⟩, ⟨[2], 6, 5⟩] = true
       ∧ admits ⟨"small", 2⟩ [⟨[0, 1], 0, 5⟩, ⟨[2], 6, 5⟩] = false := by
   refine ⟨by decide, by decide⟩
 
-/-- **★ AND THE VM IS SEMANTICS-BLIND.**  Two traces differing only in which qubits they name — a
+/-- **AND THE VM IS SEMANTICS-BLIND.**  Two traces differing only in which qubits they name — a
 "data" qubit and an "ancilla", say — are treated identically.  The VM has no way to prefer one. -/
 theorem vm_is_semantics_blind :
     traceOK [⟨[0], 0, 5⟩, ⟨[1], 0, 5⟩] = traceOK [⟨[42], 0, 5⟩, ⟨[99], 0, 5⟩] := by decide
 
-/-! ## §4. ★★ THE LIFTING — one body, any trip count.
+/-! ## §4. THE LIFTING — one body, any trip count.
 
 The only reason this VM reaches RSA scale.  Trips are sequential, so cross-trip conflict is
 impossible; conflict-freedom of the loop reduces to conflict-freedom of one body. -/
@@ -183,7 +183,7 @@ theorem conflictsAny_shift (Δ : Nat) (o : Occ) : ∀ t : Trace,
   | x :: xs => by
       simp only [shift, conflictsAny, conflict_shift, conflictsAny_shift Δ o xs]
 
-/-- **★★ TIME-SHIFTING PRESERVES CONFLICT-FREEDOM — exactly.**  A body that is safe is safe whenever
+/-- **TIME-SHIFTING PRESERVES CONFLICT-FREEDOM — exactly.**  A body that is safe is safe whenever
 it runs, and a body that is UNSAFE stays unsafe: an equality, not an implication, so the lifting
 cannot launder a broken body. -/
 theorem traceOK_shift (Δ : Nat) : ∀ t : Trace, traceOK (shift Δ t) = traceOK t
@@ -191,7 +191,7 @@ theorem traceOK_shift (Δ : Nat) : ∀ t : Trace, traceOK (shift Δ t) = traceOK
   | o :: os => by
       simp only [shift, traceOK, conflictsAny_shift, traceOK_shift Δ os]
 
-/-- **★★ ONE BODY CHECK SUFFICES FOR EVERY TRIP.**  A conflict-free body remains conflict-free at
+/-- **ONE BODY CHECK SUFFICES FOR EVERY TRIP.**  A conflict-free body remains conflict-free at
 trip `k`, at every `k` — so the VM checks the body once and the loop is safe at `10¹¹` trips.
 
 This is what replaces the FTQ-VM's `_expand_repeat`: a proof obligation instead of an enumeration. -/
@@ -199,14 +199,14 @@ theorem loop_safe_of_body_safe (body : Trace) (h : traceOK body = true) (k Δ : 
     traceOK (shift (k * Δ) body) = true := by
   rw [traceOK_shift]; exact h
 
-/-- **★ AND THE FOOTPRINT DOES NOT GROW WITH TRIPS.**  A shifted body names the same qubits, so a
+/-- **AND THE FOOTPRINT DOES NOT GROW WITH TRIPS.**  A shifted body names the same qubits, so a
 loop's space demand is its body's — the space/time asymmetry that makes a finite board sufficient for
 an unbounded computation. -/
 theorem footprint_shift (Δ : Nat) : ∀ t : Trace, footprint (shift Δ t) = footprint t
   | [] => rfl
   | o :: os => by simp only [shift, footprint, footprint_shift Δ os]
 
-/-! ## §5. ★ WHAT THIS CORE DELIBERATELY OMITS.
+/-! ## §5. WHAT THIS CORE DELIBERATELY OMITS.
 
 Named so nothing is mistaken for covered:
 
@@ -217,7 +217,7 @@ Named so nothing is mistaken for covered:
 * **Everything semantic.**  Whether the program computes anything is not a question this layer can
   ask, and `vm_is_semantics_blind` is the proof that it cannot. -/
 
-/-- **★ THE LIFTING HYPOTHESIS IS LOAD-BEARING.**  Two trips that DO overlap in time can conflict
+/-- **THE LIFTING HYPOTHESIS IS LOAD-BEARING.**  Two trips that DO overlap in time can conflict
 even though the body is conflict-free — so sequentiality is doing real work, not decoration. -/
 theorem overlapping_trips_can_conflict :
     traceOK [⟨[0], 0, 5⟩] = true

@@ -28,7 +28,7 @@ open HoareUnloop3RoundCells (Geometry railsS resHelpS cbB bandE)
 
 /-! ### A trip's block at any spelled record base -/
 
-/-- ★ `blockBody_of_stepReq` at a record base spelled by any expression `cbE`: the context may
+/-- `blockBody_of_stepReq` at a record base spelled by any expression `cbE`: the context may
 bind `cb` to anything, `cbE` supplies the trip's base. -/
 theorem blockBody_of_stepReq_at (F : Nat) (ck : Ctx) (w : String → Nat)
     (hw : ∀ s, s ≠ "cb" → ck.lookupVar s = (w s : ℂ)) (cbE : SExpr)
@@ -170,7 +170,7 @@ end vent
 
 /-! ### The round values, written back -/
 
-/-- ★ The round-values body from numbers (the converse of `roundVal_read`). -/
+/-- The round-values body from numbers (the converse of `roundVal_read`). -/
 theorem roundVal_write (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat → Nat)
     (hw : ∀ s, ck.lookupVar s = (w s : ℂ))
     (ht : ∀ n, ck.lookupArr "Tanf" n = (tanf n : ℂ)) (T : Tables) (hT : T.At ck)
@@ -262,7 +262,7 @@ theorem halfB_k2_values (ck : Ctx) (w : String → Nat) (hv : ∀ s, ck.lookupVa
   · rw [HoareUnloop3HalfCells.withK2_ne _ k2 s hk, HoareUnloop3HalfCells.withK2_ne _ k2 s hk]
     simp [halfBValues, HoareUnloop3RoundLowering.withCb, hs]
 
-/-- ★ The round's parsed `requires` from its numeric reading, at any context reading the round's
+/-- The round's parsed `requires` from its numeric reading, at any context reading the round's
 values and tables. -/
 theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, ck.lookupVar s = (w s : ℂ))

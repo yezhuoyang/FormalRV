@@ -57,7 +57,7 @@ theorem gadgets_are_the_rows : FormalRV.Audit.GidneyEkera2021.SemanticProof.geGa
 
 theorem program_is_the_row : GEFullStatePilot.newProg = geSourceProgram := rfl
 
-/-- ★★★★★ **`GE2021.qppm` meets `ge2021Ideal`**, within the synthesis budget of its
+/-- **`GE2021.qppm` meets `ge2021Ideal`**, within the synthesis budget of its
 instantiation, at every parameter point meeting the row's `requires` where admission and the
 footprint check pass. -/
 theorem artifact_meets_spec

@@ -96,7 +96,7 @@ theorem vwWord_lt (P G L y : Nat) : vwWordN P G L y < 2 ^ vwWidthN P G L := by
   simp only [Nat.mul_one] at h
   exact h
 
-/-- ★ window `k` of the folded register at `R` is window `k` of the virtual word of its pieces -/
+/-- window `k` of the folded register at `R` is window `k` of the virtual word of its pieces -/
 theorem vwWindow_fold {P G L R W k z : Nat} (hP : 0 < P) (hGL : G ≤ L) :
     vwWindowN P G L R W k (rwFoldN G L R P (P - 1) z) =
       (vwWordN P G L (getRegN z R (P * L)) >>> (k * W)) % 2 ^ W := by

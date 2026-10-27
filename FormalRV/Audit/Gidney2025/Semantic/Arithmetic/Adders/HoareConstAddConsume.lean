@@ -14,7 +14,7 @@ set_option maxHeartbeats 2000000
 namespace FormalRV.Audit.Gidney2025.HoareConstAddConsume
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
@@ -126,7 +126,7 @@ theorem prepared_output (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag
       (contextI_values masked (ampCtx c g) dim off W cb d flag hvc (canon i)) h _ _ _
       (contextI_z _ _ _) (contextI_x _ _ _) (fun hm ↦ by subst hm; exact contextI_s _ _) hp.1]
 
-/-! ## §4 ★ THE PLACED ROW ON A PARENT'S SUPERPOSITION -/
+/-! ## §4 THE PLACED ROW ON A PARENT'S SUPERPOSITION -/
 
 /-- the row's clause at the fiber amplitude reads the parent's state after the call off the
 row's `ensures`; the conclusion forgets any list `rs` containing the leaf's record band -/

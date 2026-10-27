@@ -54,7 +54,7 @@ variable (F : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → 
   (hr : ∀ g, SProp'.holds l3Defs (rdFuel F w) (ampCtxA c g) draftRound.requires)
 include hv ht hb hT hS hr
 
-/-- ★ The round row on its whole family at one amplitude table. -/
+/-- The round row on its whole family at one amplitude table. -/
 theorem rdR_family (g : Nat → ℂ) :
     forgetRest (w "dim") (recs (w "cb") (2 * w "W3b" * bandWidth w))
       (c_eval (HoareUnloop3RoundLowering.command w aenv tb) (vInR T w g * (vInR T w g)ᴴ)) =
@@ -107,7 +107,7 @@ theorem encR_injective (p q : Nat × Nat) (hp : p ∈ S0R w) (hq : q ∈ S0R w)
   have e2 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he)
   exact Prod.ext e1 e2
 
-/-- ★ The round row on the pair of any two of its members, with their phase products. -/
+/-- The round row on the pair of any two of its members, with their phase products. -/
 theorem rdR_members (p q : Nat × Nat) (hp : p ∈ S0R w) (hq : q ∈ S0R w) :
     forgetRest (w "dim") (recs (w "cb") (2 * w "W3b" * bandWidth w))
       (c_eval (HoareUnloop3RoundLowering.command w aenv tb)

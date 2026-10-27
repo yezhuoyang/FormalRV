@@ -21,7 +21,7 @@ namespace FormalRV.Examples.DJ.ArtifactIsTheCompilation
 
 open FormalRV.QParamPPM FormalRV.Descent.Passes FormalRV.Examples.DJ.GroundEndpoint
 
-/-- ★ **The pin**: the program and the gadget library of `DJ.qppm` are the pass chain's output on
+/-- **The pin**: the program and the gadget library of `DJ.qppm` are the pass chain's output on
 `DJ.prog`. -/
 theorem dj_artifact_is_the_compilation :
     (compileK djSource).map printed = some djArtifact.prog ∧

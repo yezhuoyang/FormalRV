@@ -50,7 +50,7 @@ open Matrix
 The coset superposition `cosetOut` is the shared semiclassical preparation's
 (`Shared/Preparation/SemiCoset/Loop`). -/
 
-/-- ★ **The coset initialiser's contract**: on every pair of admitted words, their register below
+/-- **The coset initialiser's contract**: on every pair of admitted words, their register below
 `N`, the command leaves, its records `R` forgotten, the pair of coset superpositions. -/
 def CosetAction {dim : Nat} (C : BaseCom dim) (Lc : List (Nat × Bool)) (R : List Nat)
     (zB nL cm N : Nat) : Prop :=
@@ -109,7 +109,7 @@ abbrev jcNS (v : String → Nat) : Nat := v "jL" - 1 + v "bits"
 /-- The exponent's length. -/
 abbrev jcNE (v : String → Nat) : Nat := v "nA" + v "ehL"
 
-/-- ★★ **The coset initialisers' contracts**, at their two parsed calls of `jcRecycled`, for every
+/-- **The coset initialisers' contracts**, at their two parsed calls of `jcRecycled`, for every
 environment carrying the point's values and every fuel above `f0`. -/
 structure JcCosetContracts (dim : Nat) (aenv : ArrEnv) (v : String → Nat) (f0 : Nat) : Prop where
   cosetA : ∀ (f : Nat) (env venv : VarEnv), EnvAt env aenv v → ∃ C : BaseCom dim,
@@ -125,7 +125,7 @@ structure JcCosetContracts (dim : Nat) (aenv : ArrEnv) (v : String → Nat) (f0 
         (v "N") ∧
       ∀ w ∈ recBand dim (jcRb v) (v "initRec"), ComAvoids w C
 
-/-- ★★ **The named contracts of Jacinto's new gadgets**: the coset initialisers' and the windowed
+/-- **The named contracts of Jacinto's new gadgets**: the coset initialisers' and the windowed
 multiplication's (discharged by `MulContract.jc_mult_contract`). -/
 structure JcContracts (dim : Nat) (aenv : ArrEnv) (v : String → Nat) (T : Nat → Nat)
     (f0 : Nat) : Prop extends JcCosetContracts dim aenv v f0 where
@@ -160,7 +160,7 @@ theorem getRegN_two_pow (b n : Nat) (hn : 0 < n) : getRegN (2 ^ b) b n = 1 := by
     simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]
     right; omega
 
-/-- ★★ **The prefix**: the flip of `aB`'s low bit and the two coset initialisers leave, both
+/-- **The prefix**: the flip of `aB`'s low bit and the two coset initialisers leave, both
 initialisers' records forgotten, the branch family before any window at one runway piece. -/
 theorem jc_prefix (T : Nat → Nat) (wM nW tSize nA : Nat) (hL : L = G + cm) (hG : 0 < G)
     (hcm : 0 < cm) (hN1 : 1 < N) (hNG : N < 2 ^ G)

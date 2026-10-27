@@ -68,7 +68,7 @@ noncomputable def zeroCtx (F : Nat) (c : Ctx) : Ctx :=
   withLoc c 0 0 0 (SExpr.evalF jcNoise.defs (F + 6) c jcNoise.nL)
     (SExpr.evalF jcNoise.defs (F + 6) c jcNoise.nT) ((0 : Nat) : ℂ)
 
-/-- ★ **The printed fault-free obligations are the row's.**  The noise block's `faults` line is the
+/-- **The printed fault-free obligations are the row's.**  The noise block's `faults` line is the
 paper fault model; its `success` line keeps the row's outcome less its logical-error term (the
 source bound less the synthesis budget), multiplied by `exp(−Λ)`; its `shots` line's bound is that
 same bound. -/
@@ -83,7 +83,7 @@ theorem success_line :
     jcNoise.success = some (.prPred eventRec .ge (.sub recBound splitBound)) := by
   rw [fault_clauses.2.1, source_outcomes]; rfl
 
-/-- ★★★★★★★ **The printed `success` line of `Jacinto2026.qppm`.**  Under the hypotheses of
+/-- **The printed `success` line of `Jacinto2026.qppm`.**  Under the hypotheses of
 `artifact_meets_printed_spec`, for a fitted footprint, every realisation `N` of the artifact with
 stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` meets the event `P` of the
 printed line `Pr[ P ]  ≥  exp(-Λ) * (b)` with probability at least `exp(−Λ)·b`, from every
@@ -159,7 +159,7 @@ theorem success_probability_printed
   exact fault_event_ge hden hN hlt Λ hΛ jcRow_defs (F + 6) (zeroCtx F c) eventRec hwd ρ hvρ.1 _
     hsucc
 
-/-- ★★★★★★★ **`Jacinto2026.qppm` under independent stochastic faults, evaluated.**  The printed
+/-- **`Jacinto2026.qppm` under independent stochastic faults, evaluated.**  The printed
 `success` line with its source bound read: the run recovers with probability at least
 `exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)`, `E` the printed synthesis budget. -/
 theorem success_probability_fault
@@ -211,7 +211,7 @@ theorem success_probability_fault
     (v "ehR0") (v "ehB") h5 (hlook _ (by decide)) (hlook _ (by decide)) (hlook _ (by decide))
     (hlook _ (by decide)) (hlook _ (by decide))] at h
 
-/-- ★★ **The printed `shots` line of `Jacinto2026.qppm`.**  If every run, whatever happened in the
+/-- **The printed `shots` line of `Jacinto2026.qppm`.**  If every run, whatever happened in the
 runs before it, fails with probability at most `1 − exp(−Λ)·b`, `b` the printed bound, the
 expected number of runs up to the first that recovers is at most `1 / (exp(−Λ)·b)`. -/
 theorem expected_runs_printed (F : Nat) (c : Ctx) (Λ : ℝ) (b : SExpr)
@@ -227,7 +227,7 @@ theorem expected_runs_printed (F : Nat) (c : Ctx) (Λ : ℝ) (b : SExpr)
 
 /-! ## The numbers at the monolithic point -/
 
-/-- ★★ **The printed synthesis budget at the monolithic point is at most `10^{−4}`**, with the
+/-- **The printed synthesis budget at the monolithic point is at most `10^{−4}`**, with the
 context's `synthEps` table the certified per-depth error. -/
 theorem printed_budget_at_point (fuel : Nat) (c : Ctx) (v : String → Nat) (T : Nat → Nat)
     (hv : ∀ name, name ∉ locNames → c.lookupVar name = (v name : ℂ)) (Rq : JcReq v T)
@@ -274,7 +274,7 @@ theorem jc_caps_mem : ∀ c ∈ jcCaps, 0 ≤ c ∧ c < 1 := by
   · unfold jcRateMagic; norm_num
   · unfold jcRateY jcRateBlock; norm_num
 
-/-- ★ **The budget of the recorded run's locations** is at most `0.5604`. -/
+/-- **The budget of the recorded run's locations** is at most `0.5604`. -/
 theorem jc_budget : (jcCaps.map (fun q ↦ q / (1 - q))).sum ≤ 5604 / 10000 := by
   rw [jcCaps, List.map_append, List.map_append, List.sum_append, List.sum_append,
     budget_replicate, budget_replicate, budget_replicate]
@@ -289,7 +289,7 @@ theorem exp_5604_le : Real.exp (5604 / 10000) ≤ 17514 / 10000 := by
   norm_num [Finset.sum_range_succ, Nat.factorial] at hb2
   linarith
 
-/-- ★★ **The bound at the paper's rates**: `exp(−0.5604) · s ≥ 0.4966` for a noiseless bound
+/-- **The bound at the paper's rates**: `exp(−0.5604) · s ≥ 0.4966` for a noiseless bound
 `s ≥ 0.8699`. -/
 theorem jc_value (s : ℝ) (hs : 8699 / 10000 ≤ s) :
     (4966 : ℝ) / 10 ^ 4 ≤ Real.exp (-(5604 / 10000)) * s := by
@@ -304,7 +304,7 @@ theorem jc_value (s : ℝ) (hs : 8699 / 10000 ≤ s) :
     _ ≤ (Real.exp (5604 / 10000))⁻¹ * s := by
       rw [mul_comm]; exact mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hpos.le)
 
-/-- ★★★★★★★ **The success probability at the monolithic point.**  At the paper point of
+/-- **The success probability at the monolithic point.**  At the paper point of
 `jacinto2026` (`ℓ = 1003`, `m = 1023`, `A = 2^1030`, `r₀ = 2^1006`, `ehB = 3`), with the context's
 `synthEps` table the certified per-depth error, every realisation of the artifact whose
 locations' fault budget is at most `0.5604` (the listing of record at the paper's rates,

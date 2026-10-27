@@ -22,7 +22,7 @@ namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
 open FormalRV.Resource
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1. The verified-oracle chain. -/
 
@@ -55,7 +55,7 @@ example : countPi8 (shorModExpVerifiedRot 2 15 7 13) = 1792 :=
 /-! ## §2. The counting-model chain. -/
 
 /-- The out-of-place counting-model chain as a rotation program
-(⚠ counting model: not a valid mod-exp; see header). -/
+(counting model: not a valid mod-exp; see header). -/
 def shorModExpRot (bits N a : Nat) : RotProg :=
   gateRotSchedule (shorModExp bits N a)
 

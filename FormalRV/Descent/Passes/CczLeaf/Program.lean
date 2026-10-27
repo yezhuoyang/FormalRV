@@ -31,7 +31,7 @@ theorem compileGadgetsW_false : ∀ gs : GadgetEnv, compileGadgetsW false .off g
   | g :: gs => by
       simp only [compileGadgetsW, compileGadgets, compileKW_false, compileGadgetsW_false gs]; rfl
 
-/-- ★ **A body compiled with the options reuses no resource**: in every execution no ancilla site
+/-- **A body compiled with the options reuses no resource**: in every execution no ancilla site
 is prepared twice and no outcome record is written twice (`alloc_fits`). -/
 theorem compileKW_no_reuse {ccz : Bool} {tof : TofForm} {c : Circ} {T : QParamPPMAST}
     (h : compileKW ccz tof c = some T) (ρ : Res) (aenv : ArrEnv) (env : VarEnv) :
@@ -41,7 +41,7 @@ theorem compileKW_no_reuse {ccz : Bool} {tof : TofForm} {c : Circ} {T : QParamPP
   rw [allocL_eq] at ha
   exact (alloc_fits ha ρ aenv env).1
 
-/-- ★ **Nor does its printed form.** -/
+/-- **Nor does its printed form.** -/
 theorem printedW_no_reuse {ccz : Bool} {tof : TofForm} {c : Circ} {T : QParamPPMAST}
     (h : (compileKW ccz tof c).map printed = some T) (ρ : Res) (aenv : ArrEnv) (env : VarEnv) :
     (claims ρ aenv T env).Nodup := by
@@ -50,7 +50,7 @@ theorem printedW_no_reuse {ccz : Bool} {tof : TofForm} {c : Circ} {T : QParamPPM
   rw [claims_printed]
   exact compileKW_no_reuse h₀ ρ aenv env
 
-/-- ★ **No gadget of a library compiled with the options reuses a resource.** -/
+/-- **No gadget of a library compiled with the options reuses a resource.** -/
 theorem compileGadgetsW_no_reuse {ccz : Bool} {tof : TofForm} {gs : GadgetEnv} {ts : List PPMGadget}
     (h : compileGadgetsW ccz tof gs = some ts) (t : PPMGadget) (ht : t ∈ ts)
     (ρ : Res) (aenv : ArrEnv) (env : VarEnv) : (claims ρ aenv t.body env).Nodup := by
@@ -126,7 +126,7 @@ theorem libCompiledW_raw (ccz : Bool) (tof : TofForm) : ∀ (gs : GadgetEnv) (ge
 
 /-! ## The endpoint, with calls and synthesis -/
 
-/-- ★★★★★ **The pass chain's endpoint, for programs with calls.**  The source library is closed
+/-- **The pass chain's endpoint, for programs with calls.**  The source library is closed
 and `callOK`; the target library is the source library compiled gadget by gadget; the body is
 admitted to call depth `n`, with the synthesised runs `admS` admits sound (`hsynth`).  Then, once
 the program's preparations and records fit the layout, the printed body over the printed library
@@ -150,7 +150,7 @@ theorem ground_endpoint_calls_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv)
       hshift (rootCfg ab mb ma) env rootCursor 0 [] (rootCursor_closed ae)
       (rootCfg_layout ae hD hA hR hM) (fun R hR ↦ hadm R hR))
 
-/-- ★★★★★★ **The pass chain's endpoint, with synthesis.**  As `ground_endpoint_calls`, with the
+/-- **The pass chain's endpoint, with synthesis.**  As `ground_endpoint_calls`, with the
 synthesised runs admitted by `SynthOK` and the policy certified (`SynthCert`): the artifact's
 channel is within `Σ eps` of its synthesis requests — the `Σ synthEps` of the cost model — of the
 source's, in the observable (trace-distance) sense, up to junk on fresh resources. -/

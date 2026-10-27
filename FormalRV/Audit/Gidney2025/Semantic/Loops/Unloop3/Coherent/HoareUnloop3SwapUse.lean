@@ -38,7 +38,7 @@ theorem swap_geo (w : String → Nat) (g : RdGeo w) :
     change w "resBase" + 1 + 3 * i ≠ w "helpBase" + 1 + 3 * j
     omega
 
-/-- ★ The round's swap premise, from the swap's parsed row. -/
+/-- The round's swap premise, from the swap's parsed row. -/
 theorem swapRow_of (c : Ctx) (w : String → Nat) (g : RdGeo w) : SwapRow w := by
   have G := swap_geo w g
   refine ⟨FormalRV.Audit.HoareSwapFullRow.row_pairAction 0 c (swapValues w)
@@ -47,7 +47,7 @@ theorem swapRow_of (c : Ctx) (w : String → Nat) (g : RdGeo w) : SwapRow w := b
   exact ⟨fun z i hi ↦ (t z).1 i hi, fun z i hi ↦ (t z).2.1 i hi,
     fun z q h1 h2 ↦ (t z).2.2 q ⟨h1, h2⟩⟩
 
-/-- ★★ The coherent `gUnloop3Round` source row from its callees' parsed rows alone. -/
+/-- The coherent `gUnloop3Round` source row from its callees' parsed rows alone. -/
 theorem rd_source_row_closed (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -56,7 +56,7 @@ theorem rd_source_row_closed (F : Nat) (c : Ctx) (v : String → Nat) (aenv : Ar
       (HoareUnloop3RoundLowering.command v aenv tb) :=
   rd_source_row F c v aenv tb hv ht hb T hT (fun w g ↦ swapRow_of c w g)
 
-/-- ★★ The coherent `gUnloop3Rounds` source row from the round's parsed row alone. -/
+/-- The coherent `gUnloop3Rounds` source row from the round's parsed row alone. -/
 theorem rs_source_row_closed (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

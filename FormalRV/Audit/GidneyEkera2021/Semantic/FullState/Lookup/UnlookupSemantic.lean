@@ -131,7 +131,7 @@ theorem ppr_out_inj {ab pp k cb : Nat} (hsep : ab + k ≤ pp) (hcb : pp + 2 ^ k 
   rw [testBit_setRegN, testBit_setRegN, testBit_setRegN, testBit_setRegN, ha]
   split_ifs with h1 h2 <;> first | rfl | exact hb q h2 h1
 
-/-- ★★ **`ge2021Unlookup`'s authored row, fair-record `outcomes` included**, for any five
+/-- **`ge2021Unlookup`'s authored row, fair-record `outcomes` included**, for any five
 commands meeting the calls' rows, the phase-up's `SemanticAt` included. -/
 theorem unl_semantic (F dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (unlBinds dim W pb ps sl ss w ab pl ph tv cb))
@@ -320,7 +320,7 @@ theorem unl_semantic (F dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat �
       c_eval_useq, c_eval_useq, c_eval_useq, c_eval_useq, ← hρ2, ← hρ3, ← hρ4, bw5, bw4]
     exact out3
 
-/-- ★★ **`ge2021Unlookup`, the parsed call and its row**, from its five calls' rows: the `Block`
+/-- **`ge2021Unlookup`, the parsed call and its row**, from its five calls' rows: the `Block`
 at every record index and (on its declared record base) `SemanticAt`, the fair-record `outcomes`
 included. -/
 theorem unl_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat → Nat)

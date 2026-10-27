@@ -49,7 +49,7 @@ import FormalRV.Arithmetic.Windowed.WindowedCircuitCorrect
 
 namespace FormalRV.Shor.WindowedComposedAt
 
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute FormalRV.Shor.MeasUncomputeAt
 open FormalRV.Shor.WindowedComposed
 open FormalRV.Shor.WindowedCircuit
@@ -139,7 +139,7 @@ theorem tcount_modExpAt (w W bits : Nat) (Tfam : Nat → Nat → Nat → Nat)
     obtain ⟨j, _, rfl⟩ := hg
     exact tcount_multiplicationAt _ _ _ _ _ _ _
 
-/-- **★ END-TO-END STRUCTURAL TOFFOLI COUNT ★** of the shared-accumulator modular
+/-- **END-TO-END STRUCTURAL TOFFOLI COUNT ** of the shared-accumulator modular
     exponentiation: `numMults · 2 · numWin · ((2^w − 1) + 2·bits)`. -/
 theorem toffoli_modExpAt (w W bits : Nat) (Tfam : Nat → Nat → Nat → Nat)
     (q_start numMults numWin : Nat) :

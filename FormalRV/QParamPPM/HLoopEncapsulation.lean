@@ -2,7 +2,7 @@ import FormalRV.QParamPPM.Quarter.QuarterRotEncapsulation
 import FormalRV.QParamSpecPPM.Semantics.CleanLowering
 
 /-!
-# ★★★★★ THE H LOOP — `for 0 ≤ i < n:` OF THE PPM `H` CELL ENCAPSULATES `n` HADAMARDS
+# THE H LOOP — `for 0 ≤ i < n:` OF THE PPM `H` CELL ENCAPSULATES `n` HADAMARDS
 
 The owner's rule: never reason about the `2^(9n)` measurement branches of `n` compiled Hadamards.
 The `H` cell is proved ONCE (`hCell_encapsulates`: three quarter-rotations on clean ancillas are
@@ -16,18 +16,18 @@ this file discharges from WIRE ARITHMETIC ALONE — is:
 | trip `k`'s junk commutes with trip `j`'s gate | `qrJunk_commutes_onWire`: `Q j` is none of `k`'s ancillas/records |
 | trip `k` leaves trip `j`'s clean set clean | `qrJunk_keeps_clean` ×3 and `cleanOn_conjBy_pad`: `k`'s wires miss `j`'s records, and `M` is untouched by the junk |
 
-⚠ THE LADDER ANCILLA `M` IS SHARED BY EVERY TRIP.  That is why the fold rule carries the STRONG
+THE LADDER ANCILLA `M` IS SHARED BY EVERY TRIP.  That is why the fold rule carries the STRONG
 preservation hypothesis (`CleanOn (W k) ρ → CleanOn (W j) ρ → CleanOn (W j) (c_eval (F k) ρ)`):
 trip `k` may only be trusted to return `M` clean when it FOUND `M` clean, which is exactly what
 `hCell_encapsulates` says and exactly what a cleanliness-free fold could not use.
 
-★ THE WIRES ARE ABSTRACT FUNCTIONS OF THE TRIP INDEX (`Q i`, `A i k`, `R i m`, shared `M`) so
+THE WIRES ARE ABSTRACT FUNCTIONS OF THE TRIP INDEX (`Q i`, `A i k`, `R i m`, shared `M`) so
 that ONE theorem serves the program loop (`Q i = off + i`), the `nparH` gadget loop
 (`Q i = off + base + i`) and any relabelling the emitter chooses.  The hypotheses are three list
 statements — in range, no duplicates within a trip, disjoint across trips — each of which is an
 `omega` at any concrete affine instantiation.
 
-★ THE TRIP BODY IS ALSO ABSTRACT (`F k`, with `c_eval (F k) = c_eval (hCellF … k)` pointwise),
+THE TRIP BODY IS ALSO ABSTRACT (`F k`, with `c_eval (F k) = c_eval (hCellF … k)` pointwise),
 because the artifact's body is one FLAT right-nested chain of fifteen leaves while the proved
 cell is grouped by rotation — `c_eval` cannot tell them apart, `rw` can.
 -/
@@ -59,7 +59,7 @@ ancilla, then the private twelve. -/
 def hCellWires (Q : Nat → Nat) (M : Nat) (A R : Nat → Nat → Nat) (i : Nat) : List Nat :=
   Q i :: M :: hCellPriv A R i
 
-/-- The wires trip `i` must FIND clean: the shared ancilla and its own records.  ⚠ Not the
+/-- The wires trip `i` must FIND clean: the shared ancilla and its own records.  Not the
 rotation ancillas — each is reset by its own `mzInto`. -/
 def hCellClean (M : Nat) (R : Nat → Nat → Nat) (i : Nat) : List Nat :=
   M :: hCellRec R i
@@ -174,7 +174,7 @@ theorem hCellJ_commutes {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R : Nat →
   · exact qrJunk_commutes_onWire hQj hA2 hR6 hR7 hR8 (onWire_H dim (Q j))
 
 /-- **(preservation)** Trip `k`, on an input clean on ITS wires, leaves a different trip `j`'s
-clean set clean.  ★ This is where the shared `M` is paid for: the trip is rewritten to
+clean set clean.  This is where the shared `M` is paid for: the trip is rewritten to
 `junk ∘ H_(Q k)` by the leaf — which needs `M` clean on entry — and the junk then provably
 touches only `k`'s own ancillas and records. -/
 theorem hCellF_preserves {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R : Nat → Nat → Nat}
@@ -199,9 +199,9 @@ theorem hCellF_preserves {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R : Nat �
     exact ⟨hwd, hwp _ (by simp [hCellPriv]), hwp _ (by simp [hCellPriv]),
       hwp _ (by simp [hCellPriv]), hwp _ (by simp [hCellPriv])⟩
 
-/-! ## §4 ★★★★★ THE LOOP -/
+/-! ## §4 THE LOOP -/
 
-/-- ★★★★★ **`n` COMPILED `H` CELLS LOWER `n` HADAMARDS, UP TO THE FOLDED JUNK, ON INPUTS CLEAN
+/-- **`n` COMPILED `H` CELLS LOWER `n` HADAMARDS, UP TO THE FOLDED JUNK, ON INPUTS CLEAN
 ON `M` AND EVERY RECORD.**
 
 The trip bodies `F k` are whatever the artifact lowers to, tied to the proved cell only through

@@ -185,13 +185,13 @@ execution order.  A guarded body is walked as if it fires (the claim is about st
 a parameter branch is resolved; a loop is unfolded; a call claims nothing here (its callee owns its
 own namespace); a synthesis request's band is local to its service invocation. -/
 def claims (ρ : Res) (aenv : ArrEnv) : QParamPPMAST → VarEnv → List Nat
-  -- ⚠ a `|CCZ⟩` claims its three sites
+  -- a `|CCZ⟩` claims its three sites
   | .prepMagic sp d, env =>
       if ρ = .anc then
         (if sp = .cczState then [d.eval env aenv, d.eval env aenv + 1, d.eval env aenv + 2]
          else [d.eval env aenv])
       else []
-  -- ★ an `|AutoCCZ⟩` claims its nine sites `d, …, d+8` (a `|CCZ⟩` claims three)
+  -- an `|AutoCCZ⟩` claims its nine sites `d, …, d+8` (a `|CCZ⟩` claims three)
   | .prepAutoCcz d, env =>
       if ρ = .anc then
         [d.eval env aenv, d.eval env aenv + 1, d.eval env aenv + 2, d.eval env aenv + 3,
@@ -199,7 +199,7 @@ def claims (ρ : Res) (aenv : ArrEnv) : QParamPPMAST → VarEnv → List Nat
          d.eval env aenv + 8]
       else []
   | .measP _ dst, env => if ρ = .recd ∧ dst.reg = .m then [dst.idx.eval env aenv] else []
-  -- ★ a record parity WRITES its destination record, exactly as a measurement writes one
+  -- a record parity WRITES its destination record, exactly as a measurement writes one
   | .parityC _ _ _ _ dst, env => if ρ = .recd ∧ dst.reg = .m then [dst.idx.eval env aenv] else []
   | .app a b, env => claims ρ aenv a env ++ claims ρ aenv b env
   | .cond _ b, env => claims ρ aenv b env
@@ -306,7 +306,7 @@ theorem injectAt_claims (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (a mb : GExpr)
     simp [injectAt, hn, claims_seqAll, claims, mAt, quarterAt_claims,
       FormalRV.Symbolic.NExpr.eval]
 
-/-- ★ **Each template claims exactly inside its demand**, without repetition. -/
+/-- **Each template claims exactly inside its demand**, without repetition. -/
 theorem inst_fits (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (a mb : GExpr) (t : Tmpl) :
     Fits (claims ρ aenv (t.inst a mb) env) ((base ρ a mb).eval env aenv)
       ((base ρ a mb).eval env aenv + t.demand ρ) := by
@@ -511,7 +511,7 @@ theorem Fits.append₃ {L₁ L₂ L₃ : List Nat} {a b c d : Nat} (h₁ : Fits 
     Fits (L₁ ++ (L₂ ++ L₃)) a d :=
   Fits.append h₁ (Fits.append h₂ h₃ hbc hcd) hab (le_trans hbc hcd)
 
-/-- ★★ **THE ALLOCATION THEOREM.**  In every execution, the ancilla sites a P6-allocated program
+/-- **THE ALLOCATION THEOREM.**  In every execution, the ancilla sites a P6-allocated program
 prepares — and the outcome records it writes — are pairwise distinct and lie in `[⟦σ⟧, ⟦σ'⟧)`;
 and the cursor only moves forward. -/
 theorem Alloc.fits {σ : Cursor} {pend : Block} {V : TmplIR} {T : QParamPPMAST} {σ' : Cursor}

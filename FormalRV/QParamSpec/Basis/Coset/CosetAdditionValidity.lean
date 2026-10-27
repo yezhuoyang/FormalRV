@@ -60,17 +60,17 @@ theorem coset_add_failure_boundary (bits cm N offset addend j : Nat)
 theorem relocAdder_coset_residue (bits cm N offset addend j accBase addBase : Nat)
     (f : Nat → Bool) (hv : accBase + bits ≤ addBase)
     (hclean : f (addBase + bits) = false)
-    (hacc : FormalRV.BQAlgo.decodeReg (fun i ↦ accBase + i) bits f = offset + j * N)
-    (harg : FormalRV.BQAlgo.decodeReg (fun i ↦ addBase + i) bits f = addend)
+    (hacc : FormalRV.Arithmetic.decodeReg (fun i ↦ accBase + i) bits f = offset + j * N)
+    (harg : FormalRV.Arithmetic.decodeReg (fun i ↦ addBase + i) bits f = addend)
     (hfit : N * 2 ^ cm ≤ 2 ^ bits) (hoff : offset < N) (hadd : addend < N)
     (hj : j < 2 ^ cm - 1) :
-    FormalRV.BQAlgo.decodeReg (fun i ↦ accBase + i) bits
-      (FormalRV.BQAlgo.Gate.applyNat
+    FormalRV.Arithmetic.decodeReg (fun i ↦ accBase + i) bits
+      (FormalRV.Arithmetic.Gate.applyNat
         (FormalRV.Framework.Gate.seq (ascGate (relocMajGt bits accBase addBase) bits)
           (ascGate (relocUmaGt bits accBase addBase) bits)) f) % N =
       (offset + addend) % N := by
   rw [relocAdder_applyNat accBase addBase bits hv f,
-    FormalRV.BQAlgo.relocated_sumCorrect bits accBase addBase f hv hclean, hacc, harg]
+    FormalRV.Arithmetic.relocated_sumCorrect bits accBase addBase f hv hclean, hacc, harg]
   exact coset_add_residue bits cm N offset addend j hfit hoff hadd hj
 
 /-! The following equalities retain the phases of the coherent coset sum. -/
@@ -78,7 +78,7 @@ theorem relocAdder_coset_residue (bits cm N offset addend j accBase addBase : Na
 /-- The existing relocated adder returns exactly the encoded sum, including its frame. -/
 theorem relocAdder_encReloc (bits accBase addBase x y : Nat)
     (hv : accBase + bits ≤ addBase) (hx : x < 2 ^ bits) (hy : y < 2 ^ bits) :
-    FormalRV.BQAlgo.Gate.applyNat
+    FormalRV.Arithmetic.Gate.applyNat
         (Gate.seq (ascGate (relocMajGt bits accBase addBase) bits)
           (ascGate (relocUmaGt bits accBase addBase) bits))
         (encReloc bits accBase addBase x y) =
@@ -86,7 +86,7 @@ theorem relocAdder_encReloc (bits accBase addBase x y : Nat)
   rw [relocAdder_applyNat accBase addBase bits hv]
   have hclean := encReloc_carry bits accBase addBase x y hv
   have hdec := encReloc_decodes bits accBase addBase x y hv hx hy
-  have hsum := FormalRV.BQAlgo.relocated_sumCorrect bits accBase addBase
+  have hsum := FormalRV.Arithmetic.relocated_sumCorrect bits accBase addBase
     (encReloc bits accBase addBase x y) hv hclean
   rw [hdec.1, hdec.2] at hsum
   have hoff (v z w : Nat) (ha : ¬ (accBase ≤ w ∧ w < accBase + bits))
@@ -100,29 +100,29 @@ theorem relocAdder_encReloc (bits accBase addBase x y : Nat)
   · have hi : w - accBase < bits := by omega
     have hw : w = accBase + (w - accBase) := by omega
     rw [hw, encReloc_acc _ _ _ _ _ _ hi hv]
-    have ht := FormalRV.BQAlgo.BabbushQROM.decodeReg_testBit
+    have ht := FormalRV.Arithmetic.BabbushQROM.decodeReg_testBit
       (fun i ↦ accBase + i) bits
-      (FormalRV.BQAlgo.Gate.applyNat
-        (FormalRV.BQAlgo.relocatedAdderCircuit accBase addBase bits)
+      (FormalRV.Arithmetic.Gate.applyNat
+        (FormalRV.Arithmetic.relocatedAdderCircuit accBase addBase bits)
         (encReloc bits accBase addBase x y)) (w - accBase) hi
     rw [hsum] at ht
     exact ht.symm
   by_cases hb : addBase ≤ w ∧ w < addBase + bits
   · have hi : w - addBase < bits := by omega
     have hw : w = addBase + (w - addBase) := by omega
-    rw [hw, FormalRV.BQAlgo.relocated_addendRestored _ _ _ _ hv _ hi,
+    rw [hw, FormalRV.Arithmetic.relocated_addendRestored _ _ _ _ hv _ hi,
       encReloc_add _ _ _ _ _ _ hi, encReloc_add _ _ _ _ _ _ hi]
   by_cases hc : w = addBase + bits
   · subst w
-    rw [FormalRV.BQAlgo.relocated_ancRestored _ _ _ _ hv hclean,
+    rw [FormalRV.Arithmetic.relocated_ancRestored _ _ _ _ hv hclean,
       encReloc_carry _ _ _ _ _ hv]
-  have hf : FormalRV.BQAlgo.Gate.applyNat
-      (FormalRV.BQAlgo.relocatedAdderCircuit accBase addBase bits)
+  have hf : FormalRV.Arithmetic.Gate.applyNat
+      (FormalRV.Arithmetic.relocatedAdderCircuit accBase addBase bits)
       (encReloc bits accBase addBase x y) w = encReloc bits accBase addBase x y w := by
     by_cases hg : accBase + bits ≤ w ∧ w < addBase
-    · exact FormalRV.BQAlgo.relocated_gap_frame _ _ _ _ _ hv hg.1 hg.2
-    · apply FormalRV.BQAlgo.relocated_frame _ _ _ _ _ hv
-      unfold FormalRV.BQAlgo.inBlock
+    · exact FormalRV.Arithmetic.relocated_gap_frame _ _ _ _ _ hv hg.1 hg.2
+    · apply FormalRV.Arithmetic.relocated_frame _ _ _ _ _ hv
+      unfold FormalRV.Arithmetic.inBlock
       omega
   rw [hf, hoff x y w ha hb, hoff ((x + y) % 2 ^ bits) y w ha hb]
 
@@ -131,7 +131,7 @@ theorem relocAdder_coherent_sum (dim bits accBase addBase : Nat) (s : Finset Nat
     (x : Nat → Nat) (y : Nat) (α : Nat → ℂ)
     (hv : accBase + bits ≤ addBase) (hdim : addBase + bits + 1 ≤ dim)
     (hx : ∀ j ∈ s, x j < 2 ^ bits) (hy : y < 2 ^ bits) :
-    uc_eval (FormalRV.BQAlgo.Gate.toUCom dim
+    uc_eval (FormalRV.Arithmetic.Gate.toUCom dim
         (Gate.seq (ascGate (relocMajGt bits accBase addBase) bits)
           (ascGate (relocUmaGt bits accBase addBase) bits))) *
         (∑ j ∈ s, α j • f_to_vec dim (encReloc bits accBase addBase (x j) y)) =
@@ -140,7 +140,7 @@ theorem relocAdder_coherent_sum (dim bits accBase addBase : Nat) (s : Finset Nat
   rw [Matrix.mul_sum]
   apply Finset.sum_congr rfl
   intro j hj
-  rw [Matrix.mul_smul, FormalRV.BQAlgo.uc_eval_toUCom_acts_on_basis dim _
+  rw [Matrix.mul_smul, FormalRV.Arithmetic.uc_eval_toUCom_acts_on_basis dim _
     (relocAdder_wellTyped dim bits accBase addBase hv hdim),
     relocAdder_encReloc bits accBase addBase (x j) y hv (hx j hj) hy]
 
@@ -198,7 +198,7 @@ This unnormalized identity retains the implemented final-word wrap and every rel
 theorem relocAdder_coset_boundary (dim bits cm N offset addend accBase addBase : Nat)
     (hv : accBase + bits ≤ addBase) (hdim : addBase + bits + 1 ≤ dim)
     (hfit : N * 2 ^ cm ≤ 2 ^ bits) (hoff : offset < N) (hadd : addend < N) :
-    uc_eval (FormalRV.BQAlgo.Gate.toUCom dim
+    uc_eval (FormalRV.Arithmetic.Gate.toUCom dim
         (Gate.seq (ascGate (relocMajGt bits accBase addBase) bits)
           (ascGate (relocUmaGt bits accBase addBase) bits))) *
         (∑ j ∈ range (2 ^ cm),
@@ -241,7 +241,7 @@ theorem relocAdder_coset_squared_error (dim bits cm N offset addend accBase addB
     (hv : accBase + bits ≤ addBase) (hdim : addBase + bits + 1 ≤ dim)
     (hfit : N * 2 ^ cm ≤ 2 ^ bits) (hoff : offset < N) (hadd : addend < N) :
     (∑ i : Fin (2 ^ dim), Complex.normSq
-      ((uc_eval (FormalRV.BQAlgo.Gate.toUCom dim
+      ((uc_eval (FormalRV.Arithmetic.Gate.toUCom dim
           (Gate.seq (ascGate (relocMajGt bits accBase addBase) bits)
             (ascGate (relocUmaGt bits accBase addBase) bits))) *
           (((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ cm) : ℂ)) •

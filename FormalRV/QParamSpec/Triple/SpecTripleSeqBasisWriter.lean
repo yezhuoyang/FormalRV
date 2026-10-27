@@ -1,8 +1,8 @@
 /-
   FormalRV.QParamSpec.SpecTripleSeqBasisWriter —
-  ★★★★★★★★ **THE SEQUENCE RULE FOR A BASIS-WRITER MIDDLE — the rule the corpus actually needs.**
+  **THE SEQUENCE RULE FOR A BASIS-WRITER MIDDLE — the rule the corpus actually needs.**
 
-  ── ⚠⚠⚠ WHY `weakenPost` + `seqBlind` CHAINS NOTHING IN `Shor.prog` ────────
+  ── WHY `weakenPost` + `seqBlind` CHAINS NOTHING IN `Shor.prog` ────────
   `SpecTriple.seqBlind` (`QParamCompose.lean`) requires the MIDDLE assertion to be a non-writer
   (`hket : Assertion.asWriter m = none`), because only then is `h1` a `forgetRest` EQUATION that can
   be fed to `h2`.  Every arithmetic gadget's `ensures` in the corpus is a BASIS WRITER
@@ -19,7 +19,7 @@
       `κ f f = 1`) whose action on the named wires depends only on the named wires,
   then `{pre} C1 ⨾ C2 {wpost}` follows from `{pre} C1 {wmid}` and `{wmid} C2 {wpost}`.
 
-  ★ THE ARGUMENT, in one paragraph.  Expand `ρmid := c_eval C1 ρin` in the basis pairs
+  THE ARGUMENT, in one paragraph.  Expand `ρmid := c_eval C1 ρin` in the basis pairs
   `|f_i⟩⟨f_j|`.  `h1` says every pair with a non-zero coefficient has BOTH labels agreeing with
   `wmid`'s cells.  `C2` sends such a pair to `κ • |π f_i⟩⟨π f_j|`; both labels then agree with
   `π g0` (`g0 := basisOf wmid …`) on `wmid`'s wires; `h2` says `π g0` meets every cell of `wpost`;
@@ -73,7 +73,7 @@ theorem sum_outerOf_labelOf_apply (dim : Nat) (coef : Fin (2 ^ dim) → Fin (2 ^
     mul_one, mul_zero, ite_and]
   simp
 
-/-- ★ **EVERY MATRIX IS A SUM OF BASIS PAIRS** with its own entries as coefficients. -/
+/-- **EVERY MATRIX IS A SUM OF BASIS PAIRS** with its own entries as coefficients. -/
 theorem expand_outerOf (dim : Nat) (ρ : DensityMat dim) :
     ρ = ∑ i, ∑ j, ρ i j • outerOf dim (labelOf dim i) (labelOf dim j) := by
   ext a b
@@ -134,7 +134,7 @@ theorem cellsProj_append (dim : Nat) (L M : List (Nat × Bool)) :
     cellsProj dim (L ++ M) = cellsProj dim L * cellsProj dim M := by
   simp [cellsProj, List.map_append, List.prod_append]
 
-/-- ★ **A CELL PROJECTOR SCALES A BASIS VECTOR BY ITS INDICATOR.** -/
+/-- **A CELL PROJECTOR SCALES A BASIS VECTOR BY ITS INDICATOR.** -/
 theorem cellsProj_mul_f_to_vec (dim : Nat) :
     ∀ (L : List (Nat × Bool)), (∀ p ∈ L, p.1 < dim) → ∀ (f : BasisFn),
       cellsProj dim L * f_to_vec dim f = cellsInd L f • f_to_vec dim f
@@ -151,7 +151,7 @@ theorem cellsProj_mul_f_to_vec (dim : Nat) :
       by_cases h1 : f p.1 = p.2 <;> by_cases h2 : L.all (fun q => f q.1 == q.2) = true <;>
         simp [h1, h2]
 
-/-- ★★ `Writer.proj` of a basis writer IS `cellsProj` of its cells — the two unfold to the same
+/-- `Writer.proj` of a basis writer IS `cellsProj` of its cells — the two unfold to the same
     fold, `proj` being `pad_u … (bool_to_matrix …)` by definition. -/
 theorem writerProj_eq_cellsProj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
     ∀ (w : Writer), isBasisWriter w = true →
@@ -237,7 +237,7 @@ theorem basisOf_eq_foldl (de : DefEnv) (fuel : Nat) (c : Ctx) :
   | .ketPlus _, hb, _ => by simp [isBasisWriter] at hb
   | .ketMinus _, hb, _ => by simp [isBasisWriter] at hb
 
-/-- ★ on its own wires, `basisOf w` agrees with EVERY assignment meeting `w`'s cells. -/
+/-- on its own wires, `basisOf w` agrees with EVERY assignment meeting `w`'s cells. -/
 theorem basisOf_agrees (de : DefEnv) (fuel : Nat) (c : Ctx) (w : Writer)
     (hw : isBasisWriter w = true) (f0 f : BasisFn)
     (hf : ∀ p ∈ writerCells de fuel c w, f p.1 = p.2) :
@@ -259,7 +259,7 @@ theorem conj_outerOf_of_scalarAction (dim : Nat) (P : Square dim) (χ : BasisFn 
   rw [hsplit, hP a, hP b, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
   rfl
 
-/-- ★★ **THE ENTRIES OF A STABILISED STATE CARRY THE SCALARS.**  If `P ρ Pᴴ = ρ` and `P` scales
+/-- **THE ENTRIES OF A STABILISED STATE CARRY THE SCALARS.**  If `P ρ Pᴴ = ρ` and `P` scales
     every basis vector, every entry `ρ i j` equals itself times `χ i · conj (χ j)` — so an entry
     at a pair of labels `P` kills is `0`. -/
 theorem entries_of_stab (dim : Nat) (P : Square dim) (χ : BasisFn → ℂ)
@@ -278,9 +278,9 @@ theorem entries_of_stab (dim : Nat) (P : Square dim) (χ : BasisFn → ℂ)
   rw [mul_comm]
   exact h2
 
-/-! ## §5  ★★★★★ THE SEMANTIC CORE: A BASIS-WRITER MIDDLE CHAINS THROUGH A PAIR CHANNEL -/
+/-! ## §5  THE SEMANTIC CORE: A BASIS-WRITER MIDDLE CHAINS THROUGH A PAIR CHANNEL -/
 
-/-- ★★★★★★ **`{wmid} C2 {wpost}` ON ONE STATE, PLUS `wmid`-SUPPORT OF `ρ`, GIVES `wpost` ON
+/-- **`{wmid} C2 {wpost}` ON ONE STATE, PLUS `wmid`-SUPPORT OF `ρ`, GIVES `wpost` ON
 `c_eval C2 ρ`.**  This is the whole content of the sequence rule; the rule itself is plumbing. -/
 theorem satisfiesWriter_chain (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (wmid wpost : Writer) (hmidB : isBasisWriter wmid = true) (hpostB : isBasisWriter wpost = true)
@@ -361,16 +361,16 @@ theorem satisfiesWriter_chain (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     rw [hz, zero_mul, zero_smul, zero_smul]
 
 
-/-! ## §6  ★★★★★★★★ THE RULE -/
+/-! ## §6  THE RULE -/
 
-/-- ★ **THE SIDE CONDITIONS OF THE RULE, READ IN THE EXTENDED CONTEXT.**  `Writer.wires` depends on
+/-- **THE SIDE CONDITIONS OF THE RULE, READ IN THE EXTENDED CONTEXT.**  `Writer.wires` depends on
 the block's binders (`base`, `n`, …), so the frame facts cannot be stated outside the `∀` prefix —
 they sit under it, exactly like the two triples they are combined with.
 
   1. `wmid`'s cells are in range;
-  2. `wpost` names only wires `wmid` names — ⚠ the delete-the-hypothesis control of §7;
+  2. `wpost` names only wires `wmid` names — the delete-the-hypothesis control of §7;
   3. `C2` is a PAIR channel `(κ, π)` with `κ f f = 1`, whose action on the named wires depends
-     only on the named wires — ⚠ the second control of §7. -/
+     only on the named wires — the second control of §7. -/
 def ChainFrame (de : DefEnv) (fuel : Nat) (c' : Ctx) (dim : Nat) (C2 : BaseCom dim)
     (wmid wpost : Writer) : Prop :=
   (∀ p ∈ writerCells de fuel c' wmid, p.1 < dim) ∧
@@ -395,7 +395,7 @@ theorem asWriter_of_ket {m : Assertion} {w : Writer} (h : m.ket = .w w) :
     Assertion.asWriter m = some w := by
   unfold Assertion.asWriter; rw [h]
 
-/-- ★★★★★★★★ **THE SEQUENCE RULE FOR A BASIS-WRITER MIDDLE.**
+/-- **THE SEQUENCE RULE FOR A BASIS-WRITER MIDDLE.**
 
     {pre} C1 {wmid}      {wmid} C2 {wpost}      ChainFrame
     ─────────────────────────────────────────────────────
@@ -449,15 +449,15 @@ theorem SpecTriple.seqBasisWriter {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Na
 /-! ## §6b  EVERY WELL-TYPED `Gate` TREE IS A PAIR CHANNEL — the `hpair` every arithmetic lane
     supplies.  `κ = 1`, `π = Gate.applyNat g`. -/
 
-open FormalRV.BQAlgo in
-/-- ★ a `Gate` tree conjugates basis pairs by `Gate.applyNat` with unit coefficient. -/
+open FormalRV.Arithmetic in
+/-- a `Gate` tree conjugates basis pairs by `Gate.applyNat` with unit coefficient. -/
 theorem gateCom_pair (dim : Nat) (g : Gate) (hwt : Gate.WellTyped dim g) (f h : BasisFn) :
     c_eval (gateCom dim g) (outerOf dim f h)
       = (1 : ℂ) • outerOf dim (Gate.applyNat g f) (Gate.applyNat g h) := by
   rw [c_eval_gateCom_conj g hwt, one_smul]
   exact conj_outerOf_of_basisAction dim _ _ (uc_eval_toUCom_acts_on_basis dim g hwt) f h
 
-/-! ## §7  ★★★ DELETE-THE-HYPOTHESIS CONTROLS
+/-! ## §7  DELETE-THE-HYPOTHESIS CONTROLS
 
 Each control keeps EVERY hypothesis of `satisfiesWriter_chain` but one, and refutes the conclusion.
 Both live at `dim = 2` with `wmid = |0⟩_q[0]` and `ρmid = |01⟩⟨01|` (wire 0 low, wire 1 high) —
@@ -505,7 +505,7 @@ theorem ctrl_allLow (de : DefEnv) (fuel : Nat) (c : Ctx) (w : Writer) (hw : isBa
   intro p hp
   exact ⟨(hc p hp).1, (hc p hp).2.symm⟩
 
-/-- ★ **CONTROL 1 — DELETE `hpostIn`.**  `wpost = |0⟩_q[0] ⊗ |0⟩_q[1]` names wire 1, which `wmid`
+/-- **CONTROL 1 — DELETE `hpostIn`.**  `wpost = |0⟩_q[0] ⊗ |0⟩_q[1]` names wire 1, which `wmid`
 does not; `C2 = skip`.  Every other hypothesis holds; the conclusion is FALSE, because `ρmid` has
 wire 1 high.  So the rule genuinely needs `wpost` to name only `wmid`'s wires. -/
 theorem control_drop_hpostIn (de : DefEnv) (fuel : Nat) (c : Ctx) :
@@ -559,8 +559,8 @@ theorem control_drop_hpostIn (de : DefEnv) (fuel : Nat) (c : Ctx) :
       rw [← hconj]; exact h
     exact outerOf_self_ne_zero 2 oneHigh this.symm
 
-open FormalRV.BQAlgo in
-/-- ★ **CONTROL 2 — DELETE THE CONGRUENCE.**  `wpost = wmid = |0⟩_q[0]` (so `hpostIn` is trivial)
+open FormalRV.Arithmetic in
+/-- **CONTROL 2 — DELETE THE CONGRUENCE.**  `wpost = wmid = |0⟩_q[0]` (so `hpostIn` is trivial)
 and `C2 = CX 1 0` — a pair channel with `κ = 1`, but one whose action on wire 0 READS wire 1, which
 `wmid` does not name.  Every other hypothesis holds; the conclusion is FALSE, because `CX 1 0`
 flips wire 0 of `|01⟩`.  So the rule genuinely needs `C2`'s action on the named wires to depend

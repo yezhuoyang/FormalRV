@@ -14,7 +14,7 @@ import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderPropagationReverse
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -171,4 +171,4 @@ theorem patched_full_reverse_eq_unpatched_at_read
   apply unpatched_propagation_reverse_indep_input_at_c_above n s_u _ (read_idx i)
   unfold read_idx carry_idx; omega
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

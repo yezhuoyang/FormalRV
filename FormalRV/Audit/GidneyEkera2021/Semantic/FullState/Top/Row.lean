@@ -18,7 +18,7 @@ open scoped ComplexOrder
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)

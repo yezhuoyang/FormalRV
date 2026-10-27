@@ -6,13 +6,13 @@ import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 import FormalRV.Arithmetic.ModExp
 
-namespace FormalRV.BQAlgo.WindowedShorConnection
+namespace FormalRV.Arithmetic.WindowedShorConnection
 
 open FormalRV.SQIRPort
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
-open VerifiedShor
-open VerifiedShor.Windowed
+open FormalRV.Arithmetic
+open FormalRV.Shor.VerifiedShor
+open FormalRV.Shor.VerifiedShor.Windowed
 
 /-! ## §1. The residual obligation: an `encodeDataZeroAnc`-layout
        modular multiplier family.
@@ -94,4 +94,4 @@ theorem shor_correct_of_encodeRoundTrip
   (W.toVerifiedModMulFamily a hN ainv0 hN1 h_inv0).shorCorrect r m h_setting
 
 
-end FormalRV.BQAlgo.WindowedShorConnection
+end FormalRV.Arithmetic.WindowedShorConnection

@@ -269,7 +269,7 @@ theorem blockAt (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c)
   simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
   rfl
 
-/-- ★ The spectator-framed `gGradientPrep` row at its lowered body. -/
+/-- The spectator-framed `gGradientPrep` row at its lowered body. -/
 theorem block (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c) :
     Block row gDefs F c dim (gpCom dim A M) := by
   unfold Block

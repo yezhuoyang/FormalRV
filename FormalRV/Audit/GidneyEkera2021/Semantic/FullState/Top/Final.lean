@@ -3,7 +3,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Row
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
-/-! ## ★★★ `ge2021Ideal` from its eight statements' rows
+/-! ## `ge2021Ideal` from its eight statements' rows
 
 The whole parsed program lowers to the eight commands its calls export; each command meets its
 callee's row, and nothing else about it is used (besides the two measuring leaves'

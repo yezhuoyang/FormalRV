@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxRun1
 
 /-!
-★★ The approximate modexp on its input family: the mask through its framed row, then the prime
+The approximate modexp on its input family: the mask through its framed row, then the prime
 loop and the tail as stages of the branch invariant through their framed pair rows; once the
 primes' and the tail's records are forgotten the state is the output family.
 -/

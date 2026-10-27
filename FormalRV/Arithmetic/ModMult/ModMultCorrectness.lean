@@ -13,7 +13,7 @@
 import FormalRV.Arithmetic.ModMult.ModMultDef
 import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -33,4 +33,4 @@ theorem modmult_correct (bits N a ainv : Nat)
   modmult_MCP_gate_satisfies_MultiplyCircuitProperty bits N a ainv
     hbits hN_pos hN hN2 h_ainv_le h_inv
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

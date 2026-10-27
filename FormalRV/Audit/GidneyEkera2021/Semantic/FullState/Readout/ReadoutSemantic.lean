@@ -44,7 +44,7 @@ theorem ro_cwires (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
       by omega]
   exact List.map_congr_left (fun j _ ↦ by omega)
 
-/-- ★★ **`readout`'s authored row, records and `outcomes` included**, for the leaf's own
+/-- **`readout`'s authored row, records and `outcomes` included**, for the leaf's own
 command. -/
 theorem ro_semantic (F dim bits g L pb wb nM cb : Nat) (c : Ctx)
     (hc : Binds c (roBinds dim bits g L pb wb nM cb)) (hrb : c.recBase = wb + roWS bits g L) :

@@ -206,7 +206,7 @@ theorem block (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     rw [input_names_all _ cc v hv' h] at hq
     exact absurd hq List.not_mem_nil
 
-/-- ★ The coherent `lookupPP` source row at the lowered parsed body. -/
+/-- The coherent `lookupPP` source row at the lowered parsed body. -/
 theorem source_row (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (tanf : Nat → Nat) (ht : ∀ j, c.lookupArr "Tanf" j = (tanf j : ℂ)) :
     SourceRow gLookupPPReq gDefs (fuel F v) c (v "dim") (command v tanf) :=

@@ -26,7 +26,7 @@ open FormalRV.Framework.BaseCom
 /-! ## §1 THE THREE LOWERINGS, AT `geGadgets` -/
 
 set_option maxHeartbeats 1000000 in
-/-- ★ `addConstInto` — prep, add, unprep, unconditional. -/
+/-- `addConstInto` — prep, add, unprep, unconditional. -/
 theorem addConstInto_lower {aenv : ArrEnv} (dim bits cst accBase addBase F : Nat)
     (env venv : List (String × Nat)) :
     (elabAt geGadgets aenv (F + 12) env
@@ -54,7 +54,7 @@ theorem addConstInto_lower {aenv : ArrEnv} (dim bits cst accBase addBase F : Nat
       (cPrepConst_lower dim addBase cst bits (F + 5) env venv))
 
 set_option maxHeartbeats 4000000 in
-/-- ★★★★★★ **`cosetPrepFromZero`'s PARSE IS `cosetCom`.** -/
+/-- **`cosetPrepFromZero`'s PARSE IS `cosetCom`.** -/
 theorem cosetPrepFromZero_lower {aenv : ArrEnv} (dim bits cm N Ninv kOff regBase accBase addBase F : Nat)
     (env venv : List (String × Nat)) :
     (elabAt geGadgets aenv (F + 20) env

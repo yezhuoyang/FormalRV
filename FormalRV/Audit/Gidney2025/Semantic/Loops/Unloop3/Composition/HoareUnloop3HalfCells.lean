@@ -22,7 +22,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.BQAlgo FormalRV.Arithmetic
+open FormalRV.Arithmetic FormalRV.Arithmetic
 open ResourceProof (gDefs gGadgets gU3SReq)
 open HoareUnloop3HalfLowering
 open HoareUnloop3StepCells (bandWidth lkRecords Layout addrC ppZ carryZ flagC band lkE ellE relE
@@ -110,7 +110,7 @@ def cbK (cbE : SExpr) : SExpr := cbE.add ((SExpr.var "k2").mul widthE)
 def pow2E : SExpr := (SExpr.lit 2).pow ((SExpr.lit 2).mul (.var "w3"))
 def slotS (high : Bool) : SExpr := if high then slotBS else slotAS
 
-/-- ★ the step's seventeen `requires` conjuncts as every caller's `∀ k2 < W3b` block spells
+/-- the step's seventeen `requires` conjuncts as every caller's `∀ k2 < W3b` block spells
 them: the trip's record base is the caller's expression `cbE` -/
 def blockBody (high : Bool) (cbE : SExpr) : SProp' :=
   .and (.cmp .le (.lit 2) (.var "ell")) (.and (.cmp .lt (.lit 0) (.var "w3"))
@@ -203,7 +203,7 @@ theorem requires_head (F : Nat) (c : Ctx) (v : String → Nat)
   · obtain ⟨h0, -⟩ := hr
     exact lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "W3b")) h0
 
-/-- ★ one trip of a caller's `∀ k2 < W3b` block satisfies the step's `requires`, read at the
+/-- one trip of a caller's `∀ k2 < W3b` block satisfies the step's `requires`, read at the
 block's context `ck` (the loop variable bound): the two slot conjuncts at ℤ, the rest at ℕ.
 `w'` is the trip's value map as the caller spells it (`w' "cb"` the trip's record base). -/
 theorem block_req (F : Nat) (ck : Ctx) (w : String → Nat)

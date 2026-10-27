@@ -7,7 +7,7 @@
   `FormalRV/Audit/CainXu2026/ResourceProof.lean`'s header for what the lane is and which of
   `specCostOK`'s nine keys it constrains (five: `toffoli t clifford rot meas`).
 
-  ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  The `prog_env`/`qparmspec_def`
+  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  The `prog_env`/`qparmspec_def`
   bindings this file reads come from `CainXu2026/ProgramProof.lean`; after editing
   `CainXu2026.prog`, touch THAT file or the constants below silently keep the OLD parse.
 
@@ -23,7 +23,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.ResourceProof
 
--- ⚠ `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
+-- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
 --   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
@@ -34,8 +34,8 @@ open FormalRV.Audit.CainXu2026.ProgramProof
 
 /-! ## §1 THE CONTEXT
 
-⚠ Built from the PROGRAM's block (`cxTopReq`), as every lane does, because `ctxOf` reads the
-`q:` width off the block it is given.  ★ It is sound to use it for the gadgets below for a reason
+Built from the PROGRAM's block (`cxTopReq`), as every lane does, because `ctxOf` reads the
+`q:` width off the block it is given.  It is sound to use it for the gadgets below for a reason
 worth stating rather than assuming: `ctxOf` sets `rbase` to that width, and
 `gadget-slot-base-is-added-twice-by-the-spec-reader` records that this is WRONG for a gadget that
 owns records — but every gadget proved in this file has `meas: 0` and no `c[…]` in its spec, so no
@@ -50,10 +50,10 @@ theorem cxCtx_vars (dim n : Nat) :
 theorem look_n (dim n : Nat) : (cxCtx dim n).lookupVar "n" = ((n : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, cxCtx_vars]
 
-/-! ## §2 ★★★ THE PARSE PINS
+/-! ## §2 THE PARSE PINS
 
-⚠ `rfl` against the PARSE, so a drifting `.prog` moves these lines rather than silently changing
-what the column below is about.  ★ Every list here was `#eval`'d off the artifact before it was
+`rfl` against the PARSE, so a drifting `.prog` moves these lines rather than silently changing
+what the column below is about.  Every list here was `#eval`'d off the artifact before it was
 written down (`scripts/probes/ProbeCainXuResource.lean`) — an obligation's shape is the parse, and a
 hand-written list that merely looks right will not close by `rfl`. -/
 

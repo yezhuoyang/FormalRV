@@ -181,7 +181,7 @@ theorem bandProj_stride_posSemidef (dim a n w : Nat) :
     (bandProj dim (strideWires a 1 n) (fun j => Nat.testBit w j)).PosSemidef :=
   posSemidef_of_proj (bandProj_stride_conjTranspose dim a n w) (bandProj_stride_mul_self dim a n w)
 
-/-- ★ The band projector reads the `EW` word of a basis label. -/
+/-- The band projector reads the `EW` word of a basis label. -/
 theorem bandProj_stride_mul_f_to_vec {dim EW n : Nat} (hEW : EW + n ≤ dim) (w : Nat)
     (hw : w < 2 ^ n) (a : BasisFn) :
     bandProj dim (strideWires EW 1 n) (fun j => Nat.testBit w j) * f_to_vec dim a
@@ -214,7 +214,7 @@ theorem trace_proj_mul_of_fixed {N : Type} [Fintype N] {Y σ : Matrix N N ℂ} (
     _ = Matrix.trace (Y * σ * Yᴴ) := by rw [hI]
     _ = Matrix.trace σ := by rw [hs]
 
-/-- ★ **A PSD state with no weight off a projector is fixed by it.** -/
+/-- **A PSD state with no weight off a projector is fixed by it.** -/
 theorem proj_conj_eq_self_of_trace_compl_zero {N : Nat} {Y σ : Matrix (Fin N) (Fin N) ℂ}
     (hH : Yᴴ = Y) (hI : Y * Y = Y) (hσ : σ.PosSemidef)
     (h : Matrix.trace ((1 - Y) * σ) = 0) : Y * σ * Yᴴ = σ := by
@@ -251,7 +251,7 @@ theorem proj_conj_eq_self_of_trace_compl_zero {N : Nat} {Y σ : Matrix (Fin N) (
 
 /-! ## §3  Exclusivity of record words -/
 
-/-- ★ If a record band reads `e` with certainty on a unit-trace PSD state, it reads any `w ≠ e`
+/-- If a record band reads `e` with certainty on a unit-trace PSD state, it reads any `w ≠ e`
 with probability `0`. -/
 theorem bandReadsProb_eq_zero_of_other_certain {dim CB n : Nat} (hCB : CB + n ≤ dim)
     {σ : DensityMat dim} (hσ : σ.PosSemidef) (htr : Matrix.trace σ = 1)
@@ -305,7 +305,7 @@ theorem bandReadsProb_eq_zero_of_other_certain {dim CB n : Nat} (hCB : CB + n �
 
 /-! ## §4  From the prepared inputs to every clean label -/
 
-/-- ★★ **Spectator locality extends a basis-vector action from the prepared inputs to every clean
+/-- **Spectator locality extends a basis-vector action from the prepared inputs to every clean
 label.**  If `E` commutes with every pad on a spectator wire and acts on each prepared input
 `|a₀ e⟩` by the scalar `c e`, then it acts on every clean basis label `a` by `c (EW-word of a)`. -/
 theorem mul_f_to_vec_of_clean {dim n EW RB CB : Nat} (E : Square dim) (c : Nat → ℂ)
@@ -406,7 +406,7 @@ theorem cleanRC_of_cellsInd {RB CB n : Nat} (a : BasisFn) (h : cellsInd (cleanCe
   exact ⟨h' (RB + k, false) (List.mem_append_left _ ((mem_zeroBandCells RB n _).mpr ⟨k, hk, rfl⟩)),
     h' (CB + k, false) (List.mem_append_right _ ((mem_zeroBandCells CB n _).mpr ⟨k, hk, rfl⟩))⟩
 
-/-- ★★ **Two matrices with the same action on every clean basis label agree after the clean
+/-- **Two matrices with the same action on every clean basis label agree after the clean
 projector `Z`.** -/
 theorem mul_cellsProj_eq_of_clean_action {dim n EW RB CB : Nat} (hRB : RB + n ≤ dim)
     (hCB : CB + n ≤ dim) (E Q : Square dim) (c : Nat → ℂ)
@@ -422,9 +422,9 @@ theorem mul_cellsProj_eq_of_clean_action {dim n EW RB CB : Nat} (hRB : RB + n �
     rw [h1, one_smul, hE _ hcl, hQ _ hcl]
   · rw [cellsInd_eq_zero_of_ne_one _ _ h1, zero_smul, Matrix.mul_zero, Matrix.mul_zero]
 
-/-! ## §5  ★★★ THE RECORD MARGINAL -/
+/-! ## §5  THE RECORD MARGINAL -/
 
-/-- ★★★ **A MEASURING GADGET'S BASIS ROWS DETERMINE ITS RECORD MARGINAL ON ANY CLEAN INPUT.**
+/-- **A MEASURING GADGET'S BASIS ROWS DETERMINE ITS RECORD MARGINAL ON ANY CLEAN INPUT.**
 
 `EW`, `RB`, `CB` are three pairwise-disjoint contiguous `n`-wire bands on the device; `C` is
 well-formed, touches only those bands, and its parsed row says that on every prepared input
@@ -513,9 +513,9 @@ theorem record_marginal_of_basis_rows {dim n EW RB CB : Nat}
     _ = Matrix.trace (Q * (Z * ρ * Zᴴ)) := by simp only [Matrix.mul_assoc]
     _ = Matrix.trace (Q * ρ) := by rw [hclean']
 
-/-! ## §6  ★★ THE CLEANUP COMPANION -/
+/-! ## §6  THE CLEANUP COMPANION -/
 
-/-- ★★ **THE ROW'S `ensures` ON `EW` TRANSPORTS TO ANY CLEAN INPUT.**  If on every prepared input
+/-- **THE ROW'S `ensures` ON `EW` TRANSPORTS TO ANY CLEAN INPUT.**  If on every prepared input
 the gadget leaves `EW` at `|0⟩`, it does so on every positive input with clean `RB`/`CB` bands. -/
 theorem cleanup_of_basis_rows {dim n EW RB CB : Nat}
     (hEW : EW + n ≤ dim) (hRB : RB + n ≤ dim) (hCB : CB + n ≤ dim)

@@ -185,7 +185,7 @@ theorem mxAdm_congr_off (v : String → Nat) (G : Geo v) (j : Nat) (hj : j < v "
 
 /-! ### The core of one window -/
 
-/-- ★ A retained family of copied window-`j` labels passes through the window's core to the
+/-- A retained family of copied window-`j` labels passes through the window's core to the
 retained family of copied window-`(j+1)` labels, the window's records forgotten with the older
 ones and with the caller's `E`. -/
 theorem window_core (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar n = (v n : ℂ))

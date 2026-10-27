@@ -13,7 +13,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
 
--- ⚠ `Binding` carries `ctxOf`; without it `geCtx` below elaborates to an `autoImplicit` and the
+-- `Binding` carries `ctxOf`; without it `geCtx` below elaborates to an `autoImplicit` and the
 --   whole file type-checks about nothing.  That is why `autoImplicit` is OFF above.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
@@ -21,9 +21,9 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §24 ★★★★★★ `ge2021Ideal` — **THE WHOLE-PROGRAM RESOURCE COLUMN AT A HISTORICAL POINT**
+/-! ## §24 `ge2021Ideal` — **THE WHOLE-PROGRAM RESOURCE COLUMN AT A HISTORICAL POINT**
 
-★★★ PRE-FLIGHT FIRST.  `ge2021Ideal` is `UNPRICEABLE` on the bare grid — 14400 tries, 14400
+PRE-FLIGHT FIRST.  `ge2021Ideal` is `UNPRICEABLE` on the bare grid — 14400 tries, 14400
 discarded, refused most often by `nA % wExp = 0` — so it was seeded:
 
 ```
@@ -41,28 +41,28 @@ tSize = 4 where 2^(wExp+wMul) = 16, and ehL = 0 where the success claim requires
 1 ≤ ehL. The resource equalities below remain valid; they establish no current full
 precondition witness.
 
-## ★★ THE SUBJECT IS NOT A `Circ.call`
+## THE SUBJECT IS NOT A `Circ.call`
 
 `ge2021Ideal` is a `program` block, so it is ABSENT from `geGadgets` (`ge2021Ideal_is_not_a_gadget`
 below is that fact as a theorem).  The subject is `elabAt geGadgets aenv 42 env geProgC`, where
-`geProgC` is `prog_def` — the file's own program circuit.  ⚠ A future agent must NOT reach for the
+`geProgC` is `prog_def` — the file's own program circuit.  A future agent must NOT reach for the
 `.call` shape: there is nothing to find.
 
-⚠⚠ AND `CainXu2026/PPMTransport.lean`'s CLAIM THAT GE2021 "does not come through `parseChecked`,
+AND `CainXu2026/PPMTransport.lean`'s CLAIM THAT GE2021 "does not come through `parseChecked`,
 so there is no `Circ` for the left-hand side" IS **RETRACTED HERE**: `prog_env geGadgets` has always
 gone through `parseChecked` (`FromProg.lean:elabProgEnv`), so the file parses, and `prog_def geProgC`
 in `Resource/Bindings.lean` binds the `Circ`.
 
-## ⚠ THE FUEL FLOOR IS 42, FITTED AS `last-bad + 1` AT TWO WIDTHS
+## THE FUEL FLOOR IS 42, FITTED AS `last-bad + 1` AT TWO WIDTHS
 
 `scripts/probes/ge_probe_top.lean` sweeps 0…64 at `numMults = 2` and at `numMults = 3`: `none` at 41,
-`some` at 42, **at both**, and the vector is unchanged at 42, 50, 55, 60, 70 and 96.  ⚠ NOT "raise
+`some` at 42, **at both**, and the vector is unchanged at 42, 50, 55, 60, 70 and 96.  NOT "raise
 it until it stops moving" (rule 2 — trustworthy fuel is not an up-set); the floor was located from
-below at two points and the plateau checked afterwards.  ★ And the elaborate is GROUND **and**
+below at two points and the plateau checked afterwards.  And the elaborate is GROUND **and**
 `freeVars`-clean at 42: the probe reads `(hasCall = false, freeVars = [])`, which is rule 1 — a
 free loop variable prices as `0` and `hasCall` cannot see it.
 
-## ⚠⚠ WHAT THIS COLUMN IS AND IS NOT
+## WHAT THIS COLUMN IS AND IS NOT
 
 The SPEC half (§24d) is `∀`-quantified in all fourteen parameters and both tables.  The CIRCUIT half
 is **at one point**, because `Circ.cost?` returns a vector only once every `.call` is peeled, and
@@ -70,7 +70,7 @@ the program's own top level is not a gadget so there is no `elab_call_idM` to pe
 Which keys: `toffoli t clifford rot meas`.  The block also declares `qubits`; `specCostOK` reads it
 as `True` and **this file does not prove the qubit column**. -/
 
-/-- ★ The program is NOT in the gadget environment — `prog_env` binds gadgets only.  This is the
+/-- The program is NOT in the gadget environment — `prog_env` binds gadgets only.  This is the
 `measadder-is-a-program-block-so-its-row-is-unstatable` shape; here `prog_def` supplies what is
 missing, and this theorem says which door was used. -/
 theorem ge2021Ideal_is_not_a_gadget : GadgetEnv.find geGadgets "ge2021Ideal" = none := rfl
@@ -98,7 +98,7 @@ def rotIdealReadN (weV nA mv : Nat) : Nat :=
 def cliffIdealReadN (weV nA mv : Nat) : Nat :=
   weV + 2 * ∑ i ∈ Finset.range weV, ladderLenN weV nA mv i
 
-/-- ★★★ THE WHOLE PROGRAM'S COST, spelled in the NESTING the artifact's own `resource` line parses
+/-- THE WHOLE PROGRAM'S COST, spelled in the NESTING the artifact's own `resource` line parses
 to — two coset preparations, the lookup-addition chain, the ideal-QFT readout ladder and the two
 measurement bands. -/
 def topCost (bits cm nn ninv weV wmV Wv g p nm nwm tsz nA : Nat) (tT : Nat → Nat) : Cost :=
@@ -115,7 +115,7 @@ def topCost (bits cm nn ninv weV wmV Wv g p nm nwm tsz nA : Nat) (tT : Nat → N
 
 /-! ### §24c THE CONTEXT AND THE PARSE PIN -/
 
-/-- ⚠ THIRTEEN names and TWO tables.  A name missing here reads as `0` (`specFreeName` vacuity) and
+/-- THIRTEEN names and TWO tables.  A name missing here reads as `0` (`specFreeName` vacuity) and
 the column would be about a different number — `cliffLaChain` alone reads nine of them. -/
 noncomputable def geCtxTop (dim bits cm nn ninv weV wmV Wv g p nm nwm tsz nA : Nat)
     (tT tB : Nat → Nat) : Ctx :=
@@ -146,7 +146,7 @@ theorem geCtxTop_lookupTbar (dim bits cm nn ninv weV wmV Wv g p nm nwm tsz nA : 
       = ((tB j : ℕ) : ℂ) := by
   simp [Ctx.lookupArr, geCtxTop]
 
-/-! ### §24d ★★★★★★ THE SPEC HALF — ∀-QUANTIFIED IN ALL FOURTEEN PARAMETERS AND BOTH TABLES -/
+/-! ### §24d THE SPEC HALF — ∀-QUANTIFIED IN ALL FOURTEEN PARAMETERS AND BOTH TABLES -/
 
 /-! ### §24e Historical arithmetic and layout checks
 
@@ -186,7 +186,7 @@ theorem ge2021Ideal_point_layout_holds :
   refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
     by decide, by decide⟩
 
-/-! ### §24f ★★★★★★ THE WELD -/
+/-! ### §24f THE WELD -/
 
 def geTopT : Nat → Nat := fun j => (7 * j + 3) % 8
 def geTopB : Nat → Nat := fun j => (5 * j + 1) % 8
@@ -205,21 +205,21 @@ def geTopEnv : VarEnv :=
    ("numMults", 2), ("numWin", 2), ("numWinMul", 2), ("tSize", 4),
    ("ctrl", 62), ("cb", 0), ("nA", 4), ("ehM", 4), ("ehL", 0), ("ehD", 8)]
 
-/-- ⚠⚠ **THE FUEL FLOOR IS REAL, AND THE `∃` IN `SpecCost` IS LOAD-BEARING.**  One peel less and
+/-- **THE FUEL FLOOR IS REAL, AND THE `∃` IN `SpecCost` IS LOAD-BEARING.**  One peel less and
 the same subject refuses to price at all, so a `∀`-shaped wrapper would be satisfied by a program
 that returns no vector. -/
 theorem ge2021Ideal_program_at_fortyone_peels_refuses :
     (elabAt geGadgets geTopTables 41 geTopEnv geProgC).costN? 0 geTopEnv geTopTables = none := rfl
 
-/-- The bridge from §24d's closed forms to the five numerals §24f measured.  ⚠ `decide`, not `rfl`:
+/-- The bridge from §24d's closed forms to the five numerals §24f measured.  `decide`, not `rfl`:
 `popcN` is a bit fold and four of the five keys carry `Finset.range` sums. -/
 theorem topCost_at_the_point :
     topCost 4 1 15 15 2 2 2 2 2 2 2 4 4 geTopT
       = { t := 2078, toff := 296, cliff := 2029, rot := 6, meas := 162 } := by decide
 
-/-! ### §24g ⚠⚠ THE NEGATIVE CONTROLS -/
+/-! ### §24g THE NEGATIVE CONTROLS -/
 
-/-- ⚠ …and the TABLE is load-bearing at the top too: at `T ≡ 0` the whole program's Clifford
+/-- …and the TABLE is load-bearing at the top too: at `T ≡ 0` the whole program's Clifford
 column drops from `2029` to `1901`, so the column is genuinely a function of the lookup DATA and
 not of the parameters alone (the unlookup's parity grid is table-independent; the lookup's is
 not). -/

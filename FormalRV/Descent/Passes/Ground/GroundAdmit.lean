@@ -59,7 +59,7 @@ theorem synthOK_of_b {D : Nat} {ae : ArrEnv} {c : Circ} {env : VarEnv} {off : Na
 variable (D : Nat) (ae : ArrEnv)
 
 mutual
-/-- ★ **The admission of an item, executable.** -/
+/-- **The admission of an item, executable.** -/
 def admitIB (admC : String → List GExpr → MapExpr → VarEnv → Nat → Bool)
     (admS : Circ → VarEnv → Nat → Bool) : VarEnv → Nat → Item Run → Bool
   | env, off, .leaf r => runOKB D env ae off r.src || admS r.src env off
@@ -98,7 +98,7 @@ variable {admC : String → List GExpr → MapExpr → VarEnv → Nat → Prop}
 variable {admS : Circ → VarEnv → Nat → Prop}
 
 mutual
-/-- ★ **The checker is sound**, for an item. -/
+/-- **The checker is sound**, for an item. -/
 theorem admitIB_sound (hC : ∀ g as m env off, admCB g as m env off = true → admC g as m env off)
     (hS : ∀ c env off, admSB c env off = true → admS c env off) :
     ∀ (env : VarEnv) (off : Nat) (i : Item Run), admitIB D ae admCB admSB env off i = true →
@@ -148,7 +148,7 @@ end
 
 /-! ## Calls -/
 
-/-- ★ **The admission of a call site to call depth `n`, executable.** -/
+/-- **The admission of a call site to call depth `n`, executable.** -/
 def admitCallB (gs : GadgetEnv) (D : Nat) (ae : ArrEnv) (admS : Circ → VarEnv → Nat → Bool) :
     Nat → String → List GExpr → MapExpr → VarEnv → Nat → Bool
   | 0, _, _, _, _, _ => false
@@ -197,7 +197,7 @@ theorem admitCallB_sound (gs : GadgetEnv)
             simp only [ho] at hs
             exact Or.inr ⟨o, rfl, hbody _ hs⟩
 
-/-- ★★ **Admission of a program body, by evaluation**: with synthesised runs and calls. -/
+/-- **Admission of a program body, by evaluation**: with synthesised runs and calls. -/
 theorem admit_of_b (gs : GadgetEnv) (n : Nat) (env : VarEnv) (off : Nat) (R : List (Item Run))
     (h : admitLB D ae (admitCallB gs D ae (synthOKB D ae) n) (synthOKB D ae) env off R = true) :
     AdmitL (AdmitCall gs (SynthOK D ae) D ae n) (SynthOK D ae) D ae env off R :=

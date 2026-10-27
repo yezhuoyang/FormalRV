@@ -3,7 +3,7 @@ import FormalRV.Audit.Zhou2025.Semantic.Compilation.Requires
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.PrintedSpec
 
 /-!
-# ★★★ `zhou2025`, from its statements' rows
+# `zhou2025`, from its statements' rows
 
 The source program lowers to the two runway preparations, the control flip and the window loop
 (`Lower.prog_lower`); each callee enters through its row's action only (GE2021's
@@ -50,7 +50,7 @@ def zhOutputWriter : Writer :=
 
 theorem zhTop_ensures : zhTop.ensures = some { ket := .w zhOutputWriter } := rfl
 
-/-- ★ **Zhou's `ensures` is cell support on the window wires, the zones and the output area.** -/
+/-- **Zhou's `ensures` is cell support on the window wires, the zones and the output area.** -/
 theorem zh_ensures_iff_cells (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ)) (hg : 0 < v "gSep")
     (ρ : DensityMat (v "dim")) :
@@ -85,7 +85,7 @@ theorem zh_ensures_iff_cells (F : Nat) (c : Ctx) (v : String → Nat)
 
 /-! ## The chain -/
 
-/-- ★★★ **The prefix and the window loop leave the final branch family**: all `nE` exponent bits
+/-- **The prefix and the window loop leave the final branch family**: all `nE` exponent bits
 read, the multiplications' records forgotten, the registers GE2021's `physT` after `nM` windows. -/
 theorem zh_chain {dim : Nat} (T : Nat → Nat) {bits G cm N pb wb ob add az xw wE ctrl R0 nE : Nat}
     {P L nZ X wM nW tSize nM nA : Nat} (hP : P = (bits + G - 1) / G) (hL : L = G + cm)
@@ -191,7 +191,7 @@ noncomputable abbrev zhPhiV (v : String → Nat) (T : Nat → Nat) (r : Nat) :
     (v "wExp") (v "ctrl" + 1 + v "readBase") (v "nA" + v "ehL") (zhRegsV v T) (zhP v * v "cm")
     (v "nA") (v "nA" + v "ehL") r
 
-/-- ★★★★ **The final family reads a recoverable outcome with probability at least
+/-- **The final family reads a recoverable outcome with probability at least
 `1 − ehTail − 2^{−ehB}`, and has trace one** (`Semiclassical.qpe_bound` at Zhou's point).  Any
 state whose retained part, the records `Bf` below the readout forgotten, is the final branch
 family. -/
@@ -284,7 +284,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open GEWordContract (Binds bindCtx)
 
-/-- ★★★★★ **`zhou2025`: the authored row, from its statements' rows.**  For every context
+/-- **`zhou2025`: the authored row, from its statements' rows.**  For every context
 meeting the top `requires`, the parsed program lowers to a command that meets the parsed
 `assumes`/`ensures`/`outcomes` and keeps states valid: the recycled-window readout reads an
 outcome recoverable by Ekerå's lattice step with probability at least `1 − ehTail − 2^{−ehB}`. -/
@@ -568,7 +568,7 @@ theorem source_gadgets_eq : Compilation.zhSourceGadgets = zhGadgets := rfl
 
 theorem source_program_eq : Compilation.zhSourceProgram = zhProgram := rfl
 
-/-- ★★★★★★ **The source contract holds**: every elaboration of the source program meets
+/-- **The source contract holds**: every elaboration of the source program meets
 `zhou2025`'s row, at every point meeting its `requires` with the tables given and the records at
 `ctrl + 1`.  This is the premise `Compilation.SourceContract` of the artifact's theorems. -/
 theorem source_contract (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx)

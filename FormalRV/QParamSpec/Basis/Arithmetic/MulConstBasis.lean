@@ -1,20 +1,20 @@
 /-
-  FormalRV.QParamSpec.Basis.MulConstBasis — ★★★★★★ **MULTIPLY-BY-A-CONSTANT, IN PLACE, SHARED.**
+  FormalRV.QParamSpec.Basis.MulConstBasis — **MULTIPLY-BY-A-CONSTANT, IN PLACE, SHARED.**
 
-  ⚠⚠ `mulInPlaceConst` and `mulFromLowConst` are declared by BOTH `CainXu2026.prog` and
+  `mulInPlaceConst` and `mulFromLowConst` are declared by BOTH `CainXu2026.prog` and
   `GE2021.prog`, and their ENTIRE dependency closure — 13 gadgets: `mulAccConst`,
   `mulAccConstLow`, `ctrlAddConst`, `cPrepMasked`, `accYSwapG`, `cxCascade`, `relocAdder`,
   `relocMajChain`, `relocUmaChainRev`, `cuccaroMAJ`, `cuccaroUMA` and the two roots — is
   IDENTICAL in the two files (measured; the one textual difference is a line break in
   `accYSwapG`'s header).  So this is ONE proof serving FOUR rows.
 
-  ★ THE ALGORITHM.  `acc += cst*x`; `swap(reg, acc)`; `acc += (2^bits - cstInv)*reg`.  After the
+  THE ALGORITHM.  `acc += cst*x`; `swap(reg, acc)`; `acc += (2^bits - cstInv)*reg`.  After the
   swap `reg = cst*x` and `acc = x`, so the third stage computes
   `x - cstInv*cst*x ≡ x - x = 0 (mod 2^bits)` — the accumulator is returned CLEAN and the register
   holds `cst*x`.  `cst*cstInv % 2^bits = 1` is the block's own `requires`, and it is the ONLY place
   that hypothesis is used.
 
-  ⚠ NOTHING HERE MENTIONS A GADGET TABLE.  The lowerings are `rfl` about a particular table and
+  NOTHING HERE MENTIONS A GADGET TABLE.  The lowerings are `rfl` about a particular table and
   live in each paper's lane; everything below is about `BasisFn`s and `Com`s.
 
   No `sorry`, no `axiom`, no `native_decide`.
@@ -39,7 +39,7 @@ open FormalRV.Framework.BaseCom
 
 /-! ## §1 THE MASKED FLIP, AS A BASIS MAP ON AN ARBITRARY STATE
 
-⚠⚠ **`ConstPrepBasis`'s `ctrlFlip_fold_eq` IS NOT USABLE HERE AND THAT IS NOT AN OVERSIGHT.**  It
+**`ConstPrepBasis`'s `ctrlFlip_fold_eq` IS NOT USABLE HERE AND THAT IS NOT AN OVERSIGHT.**  It
 is stated at the `cPrepMasked` ROW's own encoding — `writeBits … (update (fun _ => false) ctl d)`,
 a state that is `false` everywhere except one control and one band.  Inside `mulAccConst` the state
 also carries the source register, the accumulator and the carry, so the row's encoding is the wrong
@@ -47,7 +47,7 @@ shape.  What is needed is the POINTWISE action on an ARBITRARY `f`, which is wha
 one value per band wire, and a frame off the band. -/
 
 /-- one trip of `cPrepMasked`: flip band wire `a + k` by the control, when the mask's bit `k` is
-set.  ⚠ Stride ONE — `cPrepMasked`'s band is contiguous. -/
+set.  Stride ONE — `cPrepMasked`'s band is contiguous. -/
 def cmCell (a ctl cst k : Nat) (g : BasisFn) : BasisFn :=
   if Nat.testBit cst k then update g (a + k) (xor (g (a + k)) (g ctl)) else g
 
@@ -61,7 +61,7 @@ theorem cmFold_succ (a ctl cst m : Nat) (f : BasisFn) :
     cmFold a ctl cst (m + 1) f = cmCell a ctl cst m (cmFold a ctl cst m f) := by
   simp only [cmFold, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
 
-/-- ★ **THE FRAME.**  A wire the band does not name is untouched — this is what keeps the CONTROL
+/-- **THE FRAME.**  A wire the band does not name is untouched — this is what keeps the CONTROL
 readable on every trip, and what keeps the accumulator and the source register intact. -/
 theorem cmFold_off (a ctl cst : Nat) (f : BasisFn) :
     ∀ m (w : Nat), (∀ i, i < m → w ≠ a + i) → cmFold a ctl cst m f w = f w := by
@@ -77,10 +77,10 @@ theorem cmFold_off (a ctl cst : Nat) (f : BasisFn) :
       · rw [if_neg hb]
         exact ih w (fun i hi => hw i (by omega))
 
-/-- ★★★★★ **THE VALUE ON THE BAND.**  Wire `a + j` ends xored with `cst`'s bit `j` AND the
+/-- **THE VALUE ON THE BAND.**  Wire `a + j` ends xored with `cst`'s bit `j` AND the
 control — for every `j` the fold has reached.
 
-⚠ `hctl` IS LOAD-BEARING: without it the `k`-th trip could read a wire an earlier trip flipped,
+`hctl` IS LOAD-BEARING: without it the `k`-th trip could read a wire an earlier trip flipped,
 and the control would not be the same bit on every trip. -/
 theorem cmFold_at (a ctl cst : Nat) (hctl : ∀ i, ctl ≠ a + i) (f : BasisFn) :
     ∀ m (j : Nat), j < m →
@@ -117,7 +117,7 @@ noncomputable def cmCom (dim a ctl cst : Nat) (m : Nat) : BaseCom dim :=
       (if Nat.testBit cst k then Com.embedU (BaseUCom.CNOT ctl (a + k)) else Com.cskip))
     Com.cskip
 
-/-- ★★★★★ **THE PREP IS A BASIS MAP.** -/
+/-- **THE PREP IS A BASIS MAP.** -/
 theorem cmCom_basis (dim a ctl cst m : Nat) (hctl : ctl < dim)
     (hb : ∀ i, i < m → a + i < dim) (hne : ∀ i, ctl ≠ a + i) (f : BasisFn) :
     c_eval (cmCom dim a ctl cst m) (pureOf dim f) = pureOf dim (cmFold a ctl cst m f) :=
@@ -141,13 +141,13 @@ theorem cmCom_basis (dim a ctl cst m : Nat) (hctl : ctl < dim)
       relocAdder(bits, accBase, addBase) @ id()
       cPrepMasked(ctrlIdx, addBase, cst, bits) @ id()
 
-★★★★★★ **THE SECOND PREP IS WHY THE ADDEND BAND COMES BACK CLEAN.**  `relocAdder` RESTORES its
+**THE SECOND PREP IS WHY THE ADDEND BAND COMES BACK CLEAN.**  `relocAdder` RESTORES its
 addend (`relocated_addendRestored`), so after the add the band still holds `f ctl · cst`; xoring
 the same mask a second time returns it to zero.  Nothing about the adder is re-proved here — the
 three facts used are `relocated_sumCorrect`, `relocated_addendRestored` and
 `relocated_ancRestored`, each taking an ARBITRARY `f`.
 
-⚠ THE CONTROL MUST LIE BELOW THE WHOLE BLOCK (`ctl < accBase`).  It is read on every prep trip and
+THE CONTROL MUST LIE BELOW THE WHOLE BLOCK (`ctl < accBase`).  It is read on every prep trip and
 must survive the adder; `relocated_frame` gives that for `w < accBase`, and `ctl ≠ addBase + i`
 (which the prep needs) follows from the same bound.  In `mulAccConst` the control is
 `srcBase + i`, and `regBase + bits ≤ accBase` is the block's own `requires`. -/
@@ -159,7 +159,7 @@ def cacGate (bits accBase addBase : Nat) : Gate :=
 
 /-- the `Com` `ctrlAddConst` lowers to.
 
-⚠⚠ **RIGHT-NESTED.**  Three statements in a gadget body elaborate to `seq s1 (seq s2 s3)`, NOT
+**RIGHT-NESTED.**  Three statements in a gadget body elaborate to `seq s1 (seq s2 s3)`, NOT
 `seq (seq s1 s2) s3` — measured off the parsed body, not assumed.  The ACTION is the same either
 way (composition is associative) but the `Com` TERM is not, and `c_eval_useq_basis` matches on the
 term. -/
@@ -171,32 +171,32 @@ noncomputable def cacCom (dim bits cst ctl accBase addBase : Nat) : BaseCom dim 
 /-- its action. -/
 noncomputable def cacAct (bits cst ctl accBase addBase : Nat) (f : BasisFn) : BasisFn :=
   cmFold addBase ctl cst bits
-    (FormalRV.BQAlgo.Gate.applyNat (cacGate bits accBase addBase)
+    (FormalRV.Arithmetic.Gate.applyNat (cacGate bits accBase addBase)
       (cmFold addBase ctl cst bits f))
 
 theorem cacCom_basis (dim bits cst ctl accBase addBase : Nat)
     (hctl : ctl < dim) (hband : ∀ i, i < bits → addBase + i < dim)
     (hne : ∀ i, ctl ≠ addBase + i)
-    (hwt : FormalRV.BQAlgo.Gate.WellTyped dim (cacGate bits accBase addBase)) (f : BasisFn) :
+    (hwt : FormalRV.Arithmetic.Gate.WellTyped dim (cacGate bits accBase addBase)) (f : BasisFn) :
     c_eval (cacCom dim bits cst ctl accBase addBase) (pureOf dim f)
       = pureOf dim (cacAct bits cst ctl accBase addBase f) := by
   simp only [cacCom, cacAct]
-  -- ⚠ BOTH acts given EXPLICITLY.  `c_eval_useq_basis` splits the goal's action as `a2 (a1 f)`,
+  -- BOTH acts given EXPLICITLY.  `c_eval_useq_basis` splits the goal's action as `a2 (a1 f)`,
   --   and recovering that split from a three-stage composite is higher-order unification: left to
   --   Lean it does not fire, and the error names the composite rather than the split.
   refine c_eval_useq_basis _ _
     (fun g => cmFold addBase ctl cst bits g)
     (fun g => cmFold addBase ctl cst bits
-      (FormalRV.BQAlgo.Gate.applyNat (cacGate bits accBase addBase) g)) ?_ ?_ f
+      (FormalRV.Arithmetic.Gate.applyNat (cacGate bits accBase addBase) g)) ?_ ?_ f
   · exact fun g => cmCom_basis dim addBase ctl cst bits hctl hband hne g
   · intro g
     exact c_eval_useq_basis _ _
-      (fun h => FormalRV.BQAlgo.Gate.applyNat (cacGate bits accBase addBase) h)
+      (fun h => FormalRV.Arithmetic.Gate.applyNat (cacGate bits accBase addBase) h)
       (fun h => cmFold addBase ctl cst bits h)
       (fun h => c_eval_gateCom _ hwt h)
       (fun h => cmCom_basis dim addBase ctl cst bits hctl hband hne h) g
 
-/-- ★★★★★★ **WHAT ONE CONTROLLED CONSTANT ADD DOES**, in the four facts the fold above it needs:
+/-- **WHAT ONE CONTROLLED CONSTANT ADD DOES**, in the four facts the fold above it needs:
 the accumulator gains `f ctl · cst`, the addend band and the carry come back CLEAN, and everything
 outside the block is untouched. -/
 theorem cacAct_spec (bits cst ctl accBase addBase v : Nat)
@@ -204,8 +204,8 @@ theorem cacAct_spec (bits cst ctl accBase addBase v : Nat)
     (f : BasisFn)
     (hclean : ∀ j, j < bits → f (addBase + j) = false)
     (hcar : f (addBase + bits) = false)
-    (hacc : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits f = v) :
-    FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits
+    (hacc : FormalRV.Arithmetic.decodeReg (fun i => accBase + i) bits f = v) :
+    FormalRV.Arithmetic.decodeReg (fun i => accBase + i) bits
         (cacAct bits cst ctl accBase addBase f)
       = (v + (if f ctl then cst else 0)) % 2 ^ bits
   ∧ (∀ j, j < bits → cacAct bits cst ctl accBase addBase f (addBase + j) = false)
@@ -214,7 +214,7 @@ theorem cacAct_spec (bits cst ctl accBase addBase v : Nat)
       cacAct bits cst ctl accBase addBase f w = f w) := by
   have hne : ∀ i, ctl ≠ addBase + i := fun i => by omega
   set g1 : BasisFn := cmFold addBase ctl cst bits f with hg1
-  -- ★ AFTER THE FIRST PREP
+  -- AFTER THE FIRST PREP
   have hg1off : ∀ w, (∀ i, i < bits → w ≠ addBase + i) → g1 w = f w :=
     fun w hw => cmFold_off addBase ctl cst f bits w hw
   have hg1ctl : g1 ctl = f ctl := hg1off ctl (fun i _ => hne i)
@@ -223,8 +223,8 @@ theorem cacAct_spec (bits cst ctl accBase addBase v : Nat)
     rw [hg1, cmFold_at addBase ctl cst hne f bits j hj, hclean j hj, Bool.false_xor]
   have hg1car : g1 (addBase + bits) = false := by
     rw [hg1off _ (fun i _ => by omega)]; exact hcar
-  have hg1acc : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits g1 = v := by
-    rw [FormalRV.BQAlgo.decodeReg_ext _ bits g1 f (fun i hi => hg1off _ (fun k _ => by omega))]
+  have hg1acc : FormalRV.Arithmetic.decodeReg (fun i => accBase + i) bits g1 = v := by
+    rw [FormalRV.Arithmetic.decodeReg_ext _ bits g1 f (fun i hi => hg1off _ (fun k _ => by omega))]
     exact hacc
   have hmask : ∀ j, j < bits →
       g1 (addBase + j) = Nat.testBit (if f ctl then cst else 0) j := by
@@ -233,34 +233,34 @@ theorem cacAct_spec (bits cst ctl accBase addBase v : Nat)
     cases hd : f ctl <;> simp
   have hmlt : (if f ctl then cst else 0) < 2 ^ bits := by
     cases f ctl <;> simp [hcst]
-  have hg1add : FormalRV.BQAlgo.decodeReg (fun i => addBase + i) bits g1
+  have hg1add : FormalRV.Arithmetic.decodeReg (fun i => addBase + i) bits g1
       = (if f ctl then cst else 0) := by
-    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ bits _ _ hmask]
+    rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ bits _ _ hmask]
     exact Nat.mod_eq_of_lt hmlt
-  -- ★ AFTER THE ADD — three quoted theorems, each at an ARBITRARY `f`
-  set g2 : BasisFn := FormalRV.BQAlgo.Gate.applyNat (cacGate bits accBase addBase) g1 with hg2
-  have hbridge : g2 = FormalRV.BQAlgo.Gate.applyNat
-      (FormalRV.BQAlgo.relocatedAdderCircuit accBase addBase bits) g1 := by
+  -- AFTER THE ADD — three quoted theorems, each at an ARBITRARY `f`
+  set g2 : BasisFn := FormalRV.Arithmetic.Gate.applyNat (cacGate bits accBase addBase) g1 with hg2
+  have hbridge : g2 = FormalRV.Arithmetic.Gate.applyNat
+      (FormalRV.Arithmetic.relocatedAdderCircuit accBase addBase bits) g1 := by
     rw [hg2, cacGate]; funext w; rw [relocAdder_applyNat accBase addBase bits hv]
-  have hg2acc : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits g2
+  have hg2acc : FormalRV.Arithmetic.decodeReg (fun i => accBase + i) bits g2
       = (v + (if f ctl then cst else 0)) % 2 ^ bits := by
-    rw [hbridge, FormalRV.BQAlgo.relocated_sumCorrect bits accBase addBase g1 hv hg1car,
+    rw [hbridge, FormalRV.Arithmetic.relocated_sumCorrect bits accBase addBase g1 hv hg1car,
       hg1acc, hg1add]
   have hg2add : ∀ j, j < bits → g2 (addBase + j) = g1 (addBase + j) := by
     intro j hj
     rw [hbridge]
-    exact FormalRV.BQAlgo.relocated_addendRestored bits accBase addBase g1 hv j hj
+    exact FormalRV.Arithmetic.relocated_addendRestored bits accBase addBase g1 hv j hj
   have hg2car : g2 (addBase + bits) = false := by
     rw [hbridge]
-    exact FormalRV.BQAlgo.relocated_ancRestored bits accBase addBase g1 hv hg1car
+    exact FormalRV.Arithmetic.relocated_ancRestored bits accBase addBase g1 hv hg1car
   have hg2off : ∀ w, w < accBase ∨ addBase + bits < w → g2 w = g1 w := by
     intro w hw
     rw [hbridge]
-    exact FormalRV.BQAlgo.relocated_frame bits accBase addBase g1 w hv
-      (by unfold FormalRV.BQAlgo.inBlock; omega)
+    exact FormalRV.Arithmetic.relocated_frame bits accBase addBase g1 w hv
+      (by unfold FormalRV.Arithmetic.inBlock; omega)
   have hg2ctl : g2 ctl = f ctl := by rw [hg2off ctl (Or.inl hctl), hg1ctl]
-  -- ★ AFTER THE SECOND PREP
-  show FormalRV.BQAlgo.decodeReg _ bits (cmFold addBase ctl cst bits g2) = _
+  -- AFTER THE SECOND PREP
+  show FormalRV.Arithmetic.decodeReg _ bits (cmFold addBase ctl cst bits g2) = _
      ∧ (∀ j, j < bits → cmFold addBase ctl cst bits g2 (addBase + j) = false)
      ∧ cmFold addBase ctl cst bits g2 (addBase + bits) = false
      ∧ ∀ w, w < accBase ∨ addBase + bits < w → cmFold addBase ctl cst bits g2 w = f w
@@ -268,7 +268,7 @@ theorem cacAct_spec (bits cst ctl accBase addBase v : Nat)
       cmFold addBase ctl cst bits g2 w = g2 w :=
     fun w hw => cmFold_off addBase ctl cst g2 bits w hw
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [FormalRV.BQAlgo.decodeReg_ext _ bits _ g2 (fun i hi => hg3off _ (fun k _ => by omega))]
+  · rw [FormalRV.Arithmetic.decodeReg_ext _ bits _ g2 (fun i hi => hg3off _ (fun k _ => by omega))]
     exact hg2acc
   · intro j hj
     rw [cmFold_at addBase ctl cst hne g2 bits j hj, hg2ctl, hg2add j hj, hg1band j hj]
@@ -285,7 +285,7 @@ theorem cacAct_spec (bits cst ctl accBase addBase v : Nat)
       for 0 ≤ i < bits:
         ctrlAddConst(bits, (cst*2^i)%2^bits, srcBase + i, accBase, addBase) @ id()
 
-★★ **THE TRIP COUNT IS A PARAMETER HERE, AND THAT IS ONE PROOF SERVING TWO GADGETS.**
+**THE TRIP COUNT IS A PARAMETER HERE, AND THAT IS ONE PROOF SERVING TWO GADGETS.**
 `mulAccConstLow` is the same body with `for 0 ≤ i < low`; the `.prog` comment beside it says the
 two families are deliberately kept apart, and at the CIRCUIT level they are — but the invariant is
 the same fold, so it is stated at an arbitrary `T` and instantiated at `bits` and at `low`. -/
@@ -293,7 +293,7 @@ the same fold, so it is stated at an arbitrary `T` and instantiated at `bits` an
 /-- the running accumulator value, exactly as the circuit computes it: one `% 2^bits` per trip,
 because each `relocAdder` truncates.
 
-⚠ `v` IS THE STARTING ACCUMULATOR AND IT IS NOT ALWAYS ZERO.  `mulInPlaceConst`'s THIRD stage runs
+`v` IS THE STARTING ACCUMULATOR AND IT IS NOT ALWAYS ZERO.  `mulInPlaceConst`'s THIRD stage runs
 this fold on an accumulator already holding `x` (the swap put it there), so a `v = 0` version would
 not compose — the one place the whole development would have had to be redone. -/
 def macSum (bits cst x v : Nat) : Nat → Nat
@@ -301,10 +301,10 @@ def macSum (bits cst x v : Nat) : Nat → Nat
   | T + 1 => (macSum bits cst x v T + (if Nat.testBit x T then (cst * 2 ^ T) % 2 ^ bits else 0))
                % 2 ^ bits
 
--- ★ `mod_two_pow_succ` MOVED to `BasisRail` (2026-08-27): a generic `Nat` fact that
+-- `mod_two_pow_succ` MOVED to `BasisRail` (2026-08-27): a generic `Nat` fact that
 --   `Corpus.PhaseBandBasis` needed too.  Resolved through this file's `open … BasisRail`.
 
-/-- ★★★★★★ **THE RUNNING SUM IS THE TRUNCATED PRODUCT OF THE LOW `T` BITS.**  This is the whole
+/-- **THE RUNNING SUM IS THE TRUNCATED PRODUCT OF THE LOW `T` BITS.**  This is the whole
 arithmetic content of `mulAccConst`, and it holds at EVERY `T` — which is what lets `mulFromLowConst`
 loop over `low < bits` and still be right about `cst * x` when `x < 2^low`. -/
 theorem macSum_eq (bits cst x v : Nat) (hv : v < 2 ^ bits) :
@@ -334,7 +334,7 @@ noncomputable def macAct (bits cst srcBase accBase addBase T : Nat) (f : BasisFn
   (List.range T).foldl
     (fun g i => cacAct bits ((cst * 2 ^ i) % 2 ^ bits) (srcBase + i) accBase addBase g) f
 
-/-- ★ one more trip.  ⚠ `macAct` folds over `List.range`, which does NOT peel definitionally —
+/-- one more trip.  `macAct` folds over `List.range`, which does NOT peel definitionally —
 `List.range_succ` is a real step, and every consumer needs it. -/
 theorem macAct_succ (bits cst srcBase accBase addBase k : Nat) (f : BasisFn) :
     macAct bits cst srcBase accBase addBase (k + 1) f
@@ -346,7 +346,7 @@ theorem macCom_basis (dim bits cst srcBase accBase addBase T : Nat)
     (hsrc : ∀ i, i < T → srcBase + i < dim)
     (hband : ∀ i, i < bits → addBase + i < dim)
     (hne : ∀ i, i < T → ∀ j, srcBase + i ≠ addBase + j)
-    (hwt : FormalRV.BQAlgo.Gate.WellTyped dim (cacGate bits accBase addBase)) (f : BasisFn) :
+    (hwt : FormalRV.Arithmetic.Gate.WellTyped dim (cacGate bits accBase addBase)) (f : BasisFn) :
     c_eval (macCom dim bits cst srcBase accBase addBase T) (pureOf dim f)
       = pureOf dim (macAct bits cst srcBase accBase addBase T f) :=
   c_eval_loop_basis
@@ -357,11 +357,11 @@ theorem macCom_basis (dim bits cst srcBase accBase addBase T : Nat)
       (hsrc i (List.mem_range.mp hi)) hband (fun j => hne i (List.mem_range.mp hi) j) hwt g)
     f
 
-/-- ★★★★★★ **THE MULTIPLY-ACCUMULATE INVARIANT.**  After `T` trips the accumulator holds the
+/-- **THE MULTIPLY-ACCUMULATE INVARIANT.**  After `T` trips the accumulator holds the
 truncated product of `cst` with the source's low `T` bits, the addend band and the carry are CLEAN,
 and everything outside the block — the SOURCE REGISTER above all — is untouched.
 
-⚠ THE FOURTH CONJUNCT IS NOT DECORATION.  It is what keeps `f (srcBase + i)` readable on trip `i`
+THE FOURTH CONJUNCT IS NOT DECORATION.  It is what keeps `f (srcBase + i)` readable on trip `i`
 after `i` earlier trips have written the accumulator, and it is the reason `srcBase + bits ≤ accBase`
 appears in the block's `requires`. -/
 theorem macAct_spec (bits cst srcBase accBase addBase x : Nat)
@@ -369,10 +369,10 @@ theorem macAct_spec (bits cst srcBase accBase addBase x : Nat)
     (f : BasisFn)
     (hclean : ∀ j, j < bits → f (addBase + j) = false)
     (hcar : f (addBase + bits) = false)
-    (v : Nat) (hacc0 : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits f = v)
+    (v : Nat) (hacc0 : FormalRV.Arithmetic.decodeReg (fun i => accBase + i) bits f = v)
     (hsrcbits : ∀ i, i < bits → f (srcBase + i) = Nat.testBit x i) :
     ∀ T, T ≤ bits →
-      FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits
+      FormalRV.Arithmetic.decodeReg (fun i => accBase + i) bits
           (macAct bits cst srcBase accBase addBase T f) = macSum bits cst x v T
     ∧ (∀ j, j < bits → macAct bits cst srcBase accBase addBase T f (addBase + j) = false)
     ∧ macAct bits cst srcBase accBase addBase T f (addBase + bits) = false
@@ -414,13 +414,13 @@ theorem macAct_spec (bits cst srcBase accBase addBase x : Nat)
       cxCascade(bits, yStride, yBase, aStride, aBase) @ id()
       cxCascade(bits, aStride, aBase, yStride, yBase) @ id()
 
-★ `mulInPlaceConst` calls it as `accYSwapG(bits, regBase, 1, accBase, 1)`, so only STRIDE ONE is
+`mulInPlaceConst` calls it as `accYSwapG(bits, regBase, 1, accBase, 1)`, so only STRIDE ONE is
 developed here — the general-stride cascade is a different row (`Gidney2025.prog`'s `cxCascade`)
 and belongs with it. -/
 
 /-- one cascade at stride one: `tB + i ^= cB + i`, for `m` wires.
 
-⚠ **THIS IS `Corpus.CascadeBasis`'s CASCADE AT `cS = tS = 1`, AND IT SAYS SO IN THE DEFINITION.**
+**THIS IS `Corpus.CascadeBasis`'s CASCADE AT `cS = tS = 1`, AND IT SAYS SO IN THE DEFINITION.**
 `Gidney2025.prog`'s `cxCascade` needs the general-stride version; `accYSwapG` (both papers)
 needs only this one.  Defining it as the INSTANCE rather than re-running the induction is what
 stops the two from drifting — and the CROSS-INDEX separation the general lemma demands is exactly
@@ -447,7 +447,7 @@ theorem cascFold_at (cB tB : Nat) (f : BasisFn) :
     (fun i k hi hk hne => by simp only [Nat.one_mul]; omega)
   simpa [Nat.one_mul] using h
 
-/-- ★ the fold form, which `c_eval_loop_basis` produces. -/
+/-- the fold form, which `c_eval_loop_basis` produces. -/
 theorem cascFold_foldl (cB tB : Nat) (f : BasisFn) :
     ∀ m, cascFold cB tB m f
       = (List.range m).foldl
@@ -463,7 +463,7 @@ theorem cascFold_foldl (cB tB : Nat) (f : BasisFn) :
 def swapAct (aB yB m : Nat) (f : BasisFn) : BasisFn :=
   cascFold aB yB m (cascFold yB aB m (cascFold aB yB m f))
 
-/-- ★★★★★★ **THREE CASCADES SWAP THE TWO BANDS**, wire by wire — the ordinary XOR swap, and the
+/-- **THREE CASCADES SWAP THE TWO BANDS**, wire by wire — the ordinary XOR swap, and the
 reason `mulInPlaceConst` needs no extra register. -/
 theorem swapAct_bands (aB yB m : Nat)
     (hdisj : ∀ i k, i < m → k < m → aB + i ≠ yB + k) (f : BasisFn) :
@@ -512,7 +512,7 @@ theorem cascCom_basis (dim cB tB m : Nat)
       (ht i (List.mem_range.mp hi))
       (hdisj i i (List.mem_range.mp hi) (List.mem_range.mp hi)) g) f
 
-/-- the `Com` `accYSwapG` lowers to.  ⚠ RIGHT-nested, like every three-statement body. -/
+/-- the `Com` `accYSwapG` lowers to.  RIGHT-nested, like every three-statement body. -/
 noncomputable def swapCom (dim aB yB m : Nat) : BaseCom dim :=
   Com.useq (cascCom dim aB yB m) (Com.useq (cascCom dim yB aB m) (cascCom dim aB yB m))
 
@@ -540,21 +540,21 @@ theorem swapCom_basis (dim aB yB m : Nat)
       accYSwapG(bits, regBase, 1, accBase, 1) @ id()
       mulAccConst(bits, (2^bits - cstInv)%2^bits, regBase, accBase, addBase) @ id()
 
-★ `mulFromLowConst` is the SAME body with `mulAccConstLow(bits, low, …)` in the first stage, so the
+`mulFromLowConst` is the SAME body with `mulAccConstLow(bits, low, …)` in the first stage, so the
 first stage's trip count is a parameter `T` below and the two gadgets differ by `T = bits` vs
 `T = low`.  Nothing else about them differs. -/
 
-/-- ★★★★★★ **THE INVERSE CANCELS** — the one place `cst*cstInv % 2^bits = 1` is used, and the
+/-- **THE INVERSE CANCELS** — the one place `cst*cstInv % 2^bits = 1` is used, and the
 reason the accumulator comes back CLEAN rather than holding junk.
 
-★ After the swap the accumulator holds `x` and the register holds `y = cst·x mod 2^bits`; the third
+After the swap the accumulator holds `x` and the register holds `y = cst·x mod 2^bits`; the third
 stage adds `(2^bits − cstInv)·y`, and `x + (2^bits − cstInv)·y ≡ x − cstInv·cst·x ≡ x − x = 0`. -/
 theorem inverse_cancels (bits cst cstInv x : Nat)
     (hinv : cst * cstInv % 2 ^ bits = 1) (hci : cstInv < 2 ^ bits) :
     (x + (2 ^ bits - cstInv) * ((cst * x) % 2 ^ bits)) % 2 ^ bits = 0 := by
   have hn : 0 < 2 ^ bits := Nat.two_pow_pos bits
   set n : Nat := 2 ^ bits with hnd
-  -- ⚠ the mask is applied to `(cst*x) % n`, and `Nat.mul_mod` is what removes that inner `%`.
+  -- the mask is applied to `(cst*x) % n`, and `Nat.mul_mod` is what removes that inner `%`.
   have hred : (2 ^ bits - cstInv) * ((cst * x) % n) % n = (2 ^ bits - cstInv) * (cst * x) % n := by
     conv_lhs => rw [Nat.mul_mod]
     conv_rhs => rw [Nat.mul_mod]
@@ -562,7 +562,7 @@ theorem inverse_cancels (bits cst cstInv x : Nat)
   set A : Nat := (n - cstInv) * (cst * x) with hA
   set B : Nat := cstInv * (cst * x) with hB
   have hsum : A + B = n * (cst * x) := by rw [hA, hB, ← Nat.add_mul]; congr 1; omega
-  -- ★ `cstInv · cst · x ≡ x`, straight from the block's own `requires`
+  -- `cstInv · cst · x ≡ x`, straight from the block's own `requires`
   have hBx : B % n = x % n := by
     rw [hB, show cstInv * (cst * x) = (cst * cstInv) * x from by ring,
       Nat.mul_mod (cst * cstInv) x n, hinv, Nat.one_mul, Nat.mod_mod_of_dvd _ dvd_rfl]
@@ -598,7 +598,7 @@ theorem mipCom_basis (dim bits cst cstInv regBase accBase addBase T : Nat)
     (hT : T ≤ bits)
     (hne : ∀ i, i < bits → ∀ j, regBase + i ≠ addBase + j)
     (hra : ∀ i k, i < bits → k < bits → regBase + i ≠ accBase + k)
-    (hwt : FormalRV.BQAlgo.Gate.WellTyped dim (cacGate bits accBase addBase)) (f : BasisFn) :
+    (hwt : FormalRV.Arithmetic.Gate.WellTyped dim (cacGate bits accBase addBase)) (f : BasisFn) :
     c_eval (mipCom dim bits cst cstInv regBase accBase addBase T) (pureOf dim f)
       = pureOf dim (mipAct bits cst cstInv regBase accBase addBase T f) := by
   simp only [mipCom, mipAct]
@@ -614,17 +614,17 @@ theorem mipCom_basis (dim bits cst cstInv regBase accBase addBase T : Nat)
       (fun h => swapCom_basis dim regBase accBase bits hreg hacc hra h)
       (fun h => macCom_basis dim bits _ regBase accBase addBase bits hreg hband hne hwt h) g
 
-/-- ★★★★★★ **`mulInPlaceConst` / `mulFromLowConst` MEET THEIR `ensures`.**  The register ends
+/-- **`mulInPlaceConst` / `mulFromLowConst` MEET THEIR `ensures`.**  The register ends
 holding `cst·x mod 2^bits`; the accumulator, the addend band and the carry are ALL returned clean;
 everything outside the block is untouched.
 
-⚠ `hxT : x < 2^T` IS WHAT SEPARATES THE TWO GADGETS.  `mulInPlaceConst` binds `∀ x < 2^bits` and
+`hxT : x < 2^T` IS WHAT SEPARATES THE TWO GADGETS.  `mulInPlaceConst` binds `∀ x < 2^bits` and
 runs `T = bits` trips; `mulFromLowConst` binds `∀ x < 2^low` and runs `T = low` — fewer trips, and
 correct for exactly the inputs its own binder admits.  One theorem, because the invariant never
 cared how many bits of `x` could be non-zero, only that the trips cover them. -/
 theorem mipAct_spec (bits cst cstInv regBase accBase addBase x T : Nat)
     (hv : accBase + bits ≤ addBase) (hsrc : regBase + bits ≤ accBase)
-    -- ⚠ `cst < 2^bits` is in the block's `requires` and is NOT needed: every mask this fold
+    -- `cst < 2^bits` is in the block's `requires` and is NOT needed: every mask this fold
     --   applies is `(cst * 2^i) % 2^bits`, already reduced.  Left out rather than carried unused.
     (hinv : cst * cstInv % 2 ^ bits = 1) (hci : cstInv < 2 ^ bits)
     (hT : T ≤ bits) (hxT : x < 2 ^ T)
@@ -642,11 +642,11 @@ theorem mipAct_spec (bits cst cstInv regBase accBase addBase x T : Nat)
       mipAct bits cst cstInv regBase accBase addBase T f w = f w) := by
   have hn : 0 < 2 ^ bits := Nat.two_pow_pos bits
   have hxb : x < 2 ^ bits := lt_of_lt_of_le hxT (Nat.pow_le_pow_right (by omega) hT)
-  have hacc0 : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits f = 0 := by
-    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ bits 0 _
+  have hacc0 : FormalRV.Arithmetic.decodeReg (fun i => accBase + i) bits f = 0 := by
+    rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ bits 0 _
       (fun i hi => by rw [haccb i hi, Nat.zero_testBit])]
     simp
-  -- ★ STAGE 1 — the accumulator gains `cst·x`
+  -- STAGE 1 — the accumulator gains `cst·x`
   set s1 : BasisFn := macAct bits cst regBase accBase addBase T f with hs1
   obtain ⟨a1, b1, c1, d1⟩ := macAct_spec bits cst regBase accBase addBase x hv hsrc f
     hclean hcar 0 hacc0 hregb T hT
@@ -655,8 +655,8 @@ theorem mipAct_spec (bits cst cstInv regBase accBase addBase x T : Nat)
     fun i hi => (d1 _ (Or.inl (by omega))).trans (hregb i hi)
   have h1acc : ∀ i, i < bits → s1 (accBase + i) = Nat.testBit ((cst * x) % 2 ^ bits) i := by
     intro i hi
-    rw [← a1, FormalRV.BQAlgo.BabbushQROM.decodeReg_testBit (fun i => accBase + i) bits s1 i hi]
-  -- ★ STAGE 2 — the swap
+    rw [← a1, FormalRV.Arithmetic.BabbushQROM.decodeReg_testBit (fun i => accBase + i) bits s1 i hi]
+  -- STAGE 2 — the swap
   set s2 : BasisFn := swapAct regBase accBase bits s1 with hs2
   have hdisj : ∀ i k, i < bits → k < bits → regBase + i ≠ accBase + k :=
     fun i k hi hk => by omega
@@ -671,10 +671,10 @@ theorem mipAct_spec (bits cst cstInv regBase accBase addBase x T : Nat)
   have h2clean : ∀ j, j < bits → s2 (addBase + j) = false :=
     fun j hj => (h2off _ (Or.inr (by omega))).trans (b1 j hj)
   have h2car : s2 (addBase + bits) = false := (h2off _ (Or.inr (by omega))).trans c1
-  have h2accv : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits s2 = x := by
-    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ bits x _ h2acc]
+  have h2accv : FormalRV.Arithmetic.decodeReg (fun i => accBase + i) bits s2 = x := by
+    rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ bits x _ h2acc]
     exact Nat.mod_eq_of_lt hxb
-  -- ★ STAGE 3 — the inverse cancels
+  -- STAGE 3 — the inverse cancels
   have hy : (cst * x) % 2 ^ bits < 2 ^ bits := Nat.mod_lt _ hn
   obtain ⟨a3, b3, c3, d3⟩ := macAct_spec bits ((2 ^ bits - cstInv) % 2 ^ bits) regBase accBase
     addBase ((cst * x) % 2 ^ bits) hv hsrc s2 h2clean h2car x h2accv h2reg bits (le_refl bits)
@@ -684,7 +684,7 @@ theorem mipAct_spec (bits cst cstInv regBase accBase addBase x T : Nat)
     · exact h
   have hmask : (2 ^ bits - cstInv) % 2 ^ bits = 2 ^ bits - cstInv :=
     Nat.mod_eq_of_lt (by omega)
-  -- ⚠ `hmask` is discharged INSIDE this `have`, not rewritten into `a3`: `a3`'s left-hand side
+  -- `hmask` is discharged INSIDE this `have`, not rewritten into `a3`: `a3`'s left-hand side
   --   names the gadget's own constant `(2^bits - cstInv) % 2^bits`, and rewriting it there would
   --   change the circuit the statement is about.
   have hzero : (x + ((2 ^ bits - cstInv) % 2 ^ bits) * ((cst * x) % 2 ^ bits)) % 2 ^ bits = 0 := by
@@ -695,7 +695,7 @@ theorem mipAct_spec (bits cst cstInv regBase accBase addBase x T : Nat)
     rw [mipAct, ← hs1, ← hs2, d3 _ (Or.inl (by omega))]
     exact h2reg i hi
   · intro i hi
-    have hbit := FormalRV.BQAlgo.BabbushQROM.decodeReg_testBit (fun i => accBase + i) bits
+    have hbit := FormalRV.Arithmetic.BabbushQROM.decodeReg_testBit (fun i => accBase + i) bits
       (macAct bits ((2 ^ bits - cstInv) % 2 ^ bits) regBase accBase addBase bits s2) i hi
     rw [mipAct, ← hs1, ← hs2, ← hbit, a3, Nat.zero_testBit]
   · intro w hw
@@ -705,12 +705,12 @@ theorem mipAct_spec (bits cst cstInv regBase accBase addBase x T : Nat)
 
 /-! ## §6 ASSEMBLING THE LOWERINGS
 
-★★ **WHAT IS AND IS NOT SHAREABLE.**  A lowering has exactly one genv-specific step: the `rfl`
+**WHAT IS AND IS NOT SHAREABLE.**  A lowering has exactly one genv-specific step: the `rfl`
 that unfolds `Circ.call "g" …` into `g`'s body.  Everything AFTER that step — `toBaseCom` over a
 `Circ.seq` tree, or over an `unrollAsc` — is pure assembly, and that is what this section is.  A
 lane writes one `rfl` per gadget and then quotes these.
 
-⚠ THE CELL LOWERINGS BELOW MENTION `genv` ONLY AS A PARAMETER THEY NEVER LOOK AT: a `CX` leaf has
+THE CELL LOWERINGS BELOW MENTION `genv` ONLY AS A PARAMETER THEY NEVER LOOK AT: a `CX` leaf has
 no call in it, so its `toBaseCom` is the same at every table. -/
 
 /-- the cascade cell — a bare `CX` at stride one. -/
@@ -723,7 +723,7 @@ theorem cascCell_lower {aenv : ArrEnv} (genv : GadgetEnv) (dim cB tB i F : Nat) 
   show some (Com.embedU (BaseUCom.CNOT (0 + (cB + 1 * (0 + i))) (0 + (tB + 1 * (0 + i))))) = _
   simp only [Nat.zero_add, Nat.one_mul]
 
-/-- ★ an `unrollAsc` of cascade cells IS `cascCom`. -/
+/-- an `unrollAsc` of cascade cells IS `cascCom`. -/
 theorem toBaseCom_cascCom {aenv : ArrEnv} (genv : GadgetEnv) (dim cB tB m F : Nat)
     (env venv : List (String × Nat)) :
     (FormalRV.QParam.unrollAsc
@@ -735,7 +735,7 @@ theorem toBaseCom_cascCom {aenv : ArrEnv} (genv : GadgetEnv) (dim cB tB m F : Na
   toBaseCom_unrollAsc aenv dim venv 0 _ _
     (fun i => cascCell_lower genv dim cB tB i F env venv) m
 
-/-- ★ three cascades in a RIGHT-nested `seq` ARE `swapCom`. -/
+/-- three cascades in a RIGHT-nested `seq` ARE `swapCom`. -/
 theorem toBaseCom_swapCom {aenv : ArrEnv} (dim aB yB m : Nat) (venv : List (String × Nat))
     (C1 C2 C3 : Circ)
     (h1 : C1.toBaseCom aenv dim venv 0 = some (cascCom dim aB yB m))
@@ -744,7 +744,7 @@ theorem toBaseCom_swapCom {aenv : ArrEnv} (dim aB yB m : Nat) (venv : List (Stri
     (Circ.seq C1 (Circ.seq C2 C3)).toBaseCom aenv dim venv 0 = some (swapCom dim aB yB m) :=
   toBaseCom_seq aenv venv 0 _ _ _ _ h1 (toBaseCom_seq aenv venv 0 _ _ _ _ h2 h3)
 
-/-- ★ prep, add, unprep IS `cacCom`. -/
+/-- prep, add, unprep IS `cacCom`. -/
 theorem toBaseCom_cacCom {aenv : ArrEnv} (dim bits cst ctl accBase addBase : Nat) (venv : List (String × Nat))
     (P A P' : Circ)
     (hP : P.toBaseCom aenv dim venv 0 = some (cmCom dim addBase ctl cst bits))
@@ -754,7 +754,7 @@ theorem toBaseCom_cacCom {aenv : ArrEnv} (dim bits cst ctl accBase addBase : Nat
       = some (cacCom dim bits cst ctl accBase addBase) :=
   toBaseCom_seq aenv venv 0 _ _ _ _ hP (toBaseCom_seq aenv venv 0 _ _ _ _ hA hP')
 
-/-- ★ an `unrollAsc` of controlled constant adds IS `macCom`. -/
+/-- an `unrollAsc` of controlled constant adds IS `macCom`. -/
 theorem toBaseCom_macCom {aenv : ArrEnv} (dim bits cst srcBase accBase addBase T : Nat)
     (venv : List (String × Nat)) (cell : Nat → Circ)
     (hcell : ∀ i, (cell i).toBaseCom aenv dim venv 0
@@ -763,7 +763,7 @@ theorem toBaseCom_macCom {aenv : ArrEnv} (dim bits cst srcBase accBase addBase T
       = some (macCom dim bits cst srcBase accBase addBase T) :=
   toBaseCom_unrollAsc aenv dim venv 0 cell _ hcell T
 
-/-- ★ the three stages IS `mipCom`. -/
+/-- the three stages IS `mipCom`. -/
 theorem toBaseCom_mipCom {aenv : ArrEnv} (dim bits cst cstInv regBase accBase addBase T : Nat)
     (venv : List (String × Nat)) (S1 SW S3 : Circ)
     (h1 : S1.toBaseCom aenv dim venv 0 = some (macCom dim bits cst regBase accBase addBase T))
@@ -777,13 +777,13 @@ theorem toBaseCom_mipCom {aenv : ArrEnv} (dim bits cst cstInv regBase accBase ad
 
 /-! ## §7 THE ROW, ONCE, FOR ALL FOUR OF THEM
 
-★★★★★★ **`mulInPlaceConst` AND `mulFromLowConst` HAVE THE SAME `assumes` AND THE SAME `ensures`,
+**`mulInPlaceConst` AND `mulFromLowConst` HAVE THE SAME `assumes` AND THE SAME `ensures`,
 IN BOTH PAPERS.**  Measured, not assumed: the four blocks' writers are the same constructors over
 the same band expressions, and they differ ONLY in the binder's bound (`2^bits` vs `2^low`).  So
 the row is proved here over an arbitrary block and instantiated four times, which is the
 `prove-parametrically-never-instantiate` rule applied at the only place it can be.
 
-⚠ THE BAND EXPRESSIONS ARE MATCHED BY NAME (`regBase`, `accBase`, `addBase`, `bits`, `cst`).  That
+THE BAND EXPRESSIONS ARE MATCHED BY NAME (`regBase`, `accBase`, `addBase`, `bits`, `cst`).  That
 is safe precisely because the four blocks are the same TEXT; if either paper re-spelled a band, the
 `hA`/`hE` `rfl` in its lane would break rather than this driver silently proving the wrong thing. -/
 
@@ -831,10 +831,10 @@ theorem mcEnc_add (bits regBase accBase addBase x j : Nat) (hj : j ≤ bits) :
     exact ⟨j, by omega, by omega⟩)
 
 set_option maxHeartbeats 2000000 in
-/-- ★★★★★★ **THE MULTIPLY-BY-A-CONSTANT ROW.**  Register ends holding `cst·x mod 2^bits`;
+/-- **THE MULTIPLY-BY-A-CONSTANT ROW.**  Register ends holding `cst·x mod 2^bits`;
 accumulator, addend band and carry all returned CLEAN.
 
-⚠ `T` IS THE FIRST STAGE'S TRIP COUNT AND `bnd` IS THE BINDER'S BOUND, AND THEY MUST AGREE
+`T` IS THE FIRST STAGE'S TRIP COUNT AND `bnd` IS THE BINDER'S BOUND, AND THEY MUST AGREE
 (`hbndv`).  `mulInPlaceConst` has `T = bits` with `∀ x < 2^bits`; `mulFromLowConst` has `T = low`
 with `∀ x < 2^low`.  Passing one block's `T` with the other's `bnd` would be a row about a circuit
 that is not the one the block declares — which is why both come in as parameters tied by one
@@ -940,13 +940,13 @@ theorem specTriple_of_mulConst
 
 /-! ## §8 THE SAME CIRCUIT AS A `Gate` — and why a row over a SUPERPOSITION needs it
 
-⚠⚠ **THE DENSITY BRIDGE LOSES THE PHASE, SO IT CANNOT SERVE A Σ ROW.**  Everything above is stated
+**THE DENSITY BRIDGE LOSES THE PHASE, SO IT CANNOT SERVE A Σ ROW.**  Everything above is stated
 through `c_eval C (pureOf dim f) = pureOf dim (act f)`.  That says `M (v vᴴ) Mᴴ = w wᴴ`, which
 gives `M v = c · w` for SOME unit `c` — not `M v = w`.  A row whose `assumes` is a single basis
 state never notices; a row whose `assumes` is `Σ_j α_j |v_j⟩` notices immediately, because the
 per-term phases have to agree for the sum to come out right.
 
-★ THE FIX IS NOT A SECOND RAIL.  `Arithmetic.Correctness.uc_eval_toUCom_acts_on_basis` already
+THE FIX IS NOT A SECOND RAIL.  `Arithmetic.Correctness.uc_eval_toUCom_acts_on_basis` already
 proves `uc_eval (Gate.toUCom dim g) * f_to_vec dim f = f_to_vec dim (Gate.applyNat g f)` for every
 well-typed `Gate` — at the VECTOR level, phase included.  So the circuit is given a `Gate` form
 here and the two columns share it: `gateCom` recovers the `Com` (§2's `c_eval_gateCom`), and
@@ -977,7 +977,7 @@ theorem cmCom_eq_gateCom (dim a ctl cst : Nat) :
 
 theorem cmFold_eq_applyNat (a ctl cst : Nat) (f : BasisFn) :
     ∀ m, cmFold a ctl cst m f
-      = FormalRV.BQAlgo.Gate.applyNat (ascGate (cmGate a ctl cst) m) f := by
+      = FormalRV.Arithmetic.Gate.applyNat (ascGate (cmGate a ctl cst) m) f := by
   intro m
   induction m with
   | zero => rfl
@@ -1004,7 +1004,7 @@ theorem cascCom_eq_gateCom (dim cB tB : Nat) :
 
 theorem cascFold_eq_applyNat (cB tB : Nat) (f : BasisFn) :
     ∀ m, cascFold cB tB m f
-      = FormalRV.BQAlgo.Gate.applyNat (ascGate (cascGate cB tB) m) f := fun _ => rfl
+      = FormalRV.Arithmetic.Gate.applyNat (ascGate (cascGate cB tB) m) f := fun _ => rfl
 
 /-! ### §8a THE COMPOSITES -/
 
@@ -1031,16 +1031,16 @@ theorem cacCom_eq_gateCom (dim bits cst ctl accBase addBase : Nat) :
 
 theorem cacAct_eq_applyNat (bits cst ctl accBase addBase : Nat) (f : BasisFn) :
     cacAct bits cst ctl accBase addBase f
-      = FormalRV.BQAlgo.Gate.applyNat (cacGateAll bits cst ctl accBase addBase) f := by
-  simp only [cacAct, cacGateAll, FormalRV.BQAlgo.Gate.applyNat, cmFold_eq_applyNat]
+      = FormalRV.Arithmetic.Gate.applyNat (cacGateAll bits cst ctl accBase addBase) f := by
+  simp only [cacAct, cacGateAll, FormalRV.Arithmetic.Gate.applyNat, cmFold_eq_applyNat]
 
 theorem swapCom_eq_gateCom (dim aB yB m : Nat) :
     swapCom dim aB yB m = gateCom dim (swapGate aB yB m) := by
   simp only [swapCom, swapGate, gateCom, cascCom_eq_gateCom]
 
 theorem swapAct_eq_applyNat (aB yB m : Nat) (f : BasisFn) :
-    swapAct aB yB m f = FormalRV.BQAlgo.Gate.applyNat (swapGate aB yB m) f := by
-  simp only [swapAct, swapGate, FormalRV.BQAlgo.Gate.applyNat, cascFold_eq_applyNat]
+    swapAct aB yB m f = FormalRV.Arithmetic.Gate.applyNat (swapGate aB yB m) f := by
+  simp only [swapAct, swapGate, FormalRV.Arithmetic.Gate.applyNat, cascFold_eq_applyNat]
 
 theorem macCom_eq_gateCom (dim bits cst srcBase accBase addBase : Nat) :
     ∀ T, macCom dim bits cst srcBase accBase addBase T
@@ -1057,7 +1057,7 @@ theorem macCom_eq_gateCom (dim bits cst srcBase accBase addBase : Nat) :
 
 theorem macAct_eq_applyNat (bits cst srcBase accBase addBase : Nat) (f : BasisFn) :
     ∀ T, macAct bits cst srcBase accBase addBase T f
-      = FormalRV.BQAlgo.Gate.applyNat (macGate bits cst srcBase accBase addBase T) f := by
+      = FormalRV.Arithmetic.Gate.applyNat (macGate bits cst srcBase accBase addBase T) f := by
   intro T
   induction T with
   | zero => rfl
@@ -1076,8 +1076,8 @@ theorem mipCom_eq_gateCom (dim bits cst cstInv regBase accBase addBase T : Nat) 
 
 theorem mipAct_eq_applyNat (bits cst cstInv regBase accBase addBase T : Nat) (f : BasisFn) :
     mipAct bits cst cstInv regBase accBase addBase T f
-      = FormalRV.BQAlgo.Gate.applyNat (mipGate bits cst cstInv regBase accBase addBase T) f := by
-  simp only [mipAct, mipGate, FormalRV.BQAlgo.Gate.applyNat, macAct_eq_applyNat,
+      = FormalRV.Arithmetic.Gate.applyNat (mipGate bits cst cstInv regBase accBase addBase T) f := by
+  simp only [mipAct, mipGate, FormalRV.Arithmetic.Gate.applyNat, macAct_eq_applyNat,
     swapAct_eq_applyNat]
 
 
@@ -1088,8 +1088,8 @@ theorem mipAct_eq_applyNat (bits cst cstInv regBase accBase addBase T : Nat) (f 
       relocAdder(bits, accBase, addBase) @ id()
       cPrepConst(addBase, cst, bits) @ id()
 
-★ `ctrlAddConst` with the control removed: the mask is written unconditionally, added, and xored
-away again.  ⚠ `cosetPrepFromZero` calls it as `addConstInto(bits, kOff, regBase, addBase)` — with
+`ctrlAddConst` with the control removed: the mask is written unconditionally, added, and xored
+away again.  `cosetPrepFromZero` calls it as `addConstInto(bits, kOff, regBase, addBase)` — with
 `regBase` in the ACCUMULATOR slot, so it adds the constant into the register itself and uses
 `addBase` only as scratch.  Nothing here assumes the accumulator is the block's `accBase`. -/
 
@@ -1099,7 +1099,7 @@ def ccGate (a cst : Nat) (k : Nat) : Gate :=
 
 /-- the whole unconditional prep, as an act. -/
 def ccAct (a cst m : Nat) (f : BasisFn) : BasisFn :=
-  FormalRV.BQAlgo.Gate.applyNat (ascGate (ccGate a cst) m) f
+  FormalRV.Arithmetic.Gate.applyNat (ascGate (ccGate a cst) m) f
 
 theorem ccAct_off (a cst : Nat) (f : BasisFn) :
     ∀ m (w : Nat), (∀ i, i < m → w ≠ a + i) → ccAct a cst m f w = f w := by
@@ -1142,7 +1142,7 @@ theorem ccAct_at (a cst : Nat) (f : BasisFn) :
           have hoff : ccAct a cst j f (a + j) = f (a + j) :=
             ccAct_off a cst f j (a + j) (fun i _ => by omega)
           simp only [ccAct] at hoff
-          show FormalRV.BQAlgo.Gate.applyNat (ascGate (ccGate a cst) j) f (a + j) = _
+          show FormalRV.Arithmetic.Gate.applyNat (ascGate (ccGate a cst) j) f (a + j) = _
           rw [hoff, hbf, Bool.xor_false]
       · by_cases hb : Nat.testBit cst k
         · rw [if_pos hb]
@@ -1158,22 +1158,22 @@ def acGateAll (bits cst accBase addBase : Nat) : Gate :=
     (Gate.seq (cacGate bits accBase addBase) (ascGate (ccGate addBase cst) bits))
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★★★ **WHAT ONE UNCONDITIONAL CONSTANT ADD DOES.**  The accumulator gains `cst`, the addend
+/-- **WHAT ONE UNCONDITIONAL CONSTANT ADD DOES.**  The accumulator gains `cst`, the addend
 band and the carry come back CLEAN, and everything outside the block is untouched. -/
 theorem acGateAll_spec (bits cst accBase addBase v : Nat)
     (hv : accBase + bits ≤ addBase) (hcst : cst < 2 ^ bits)
     (f : BasisFn)
     (hclean : ∀ j, j < bits → f (addBase + j) = false)
     (hcar : f (addBase + bits) = false)
-    (hacc : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits f = v) :
-    FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits
-        (FormalRV.BQAlgo.Gate.applyNat (acGateAll bits cst accBase addBase) f)
+    (hacc : FormalRV.Arithmetic.decodeReg (fun i => accBase + i) bits f = v) :
+    FormalRV.Arithmetic.decodeReg (fun i => accBase + i) bits
+        (FormalRV.Arithmetic.Gate.applyNat (acGateAll bits cst accBase addBase) f)
       = (v + cst) % 2 ^ bits
   ∧ (∀ j, j < bits →
-      FormalRV.BQAlgo.Gate.applyNat (acGateAll bits cst accBase addBase) f (addBase + j) = false)
-  ∧ FormalRV.BQAlgo.Gate.applyNat (acGateAll bits cst accBase addBase) f (addBase + bits) = false
+      FormalRV.Arithmetic.Gate.applyNat (acGateAll bits cst accBase addBase) f (addBase + j) = false)
+  ∧ FormalRV.Arithmetic.Gate.applyNat (acGateAll bits cst accBase addBase) f (addBase + bits) = false
   ∧ (∀ w, w < accBase ∨ addBase + bits < w →
-      FormalRV.BQAlgo.Gate.applyNat (acGateAll bits cst accBase addBase) f w = f w) := by
+      FormalRV.Arithmetic.Gate.applyNat (acGateAll bits cst accBase addBase) f w = f w) := by
   set g1 : BasisFn := ccAct addBase cst bits f with hg1
   have hg1off : ∀ w, (∀ i, i < bits → w ≠ addBase + i) → g1 w = f w :=
     fun w hw => ccAct_off addBase cst f bits w hw
@@ -1182,39 +1182,39 @@ theorem acGateAll_spec (bits cst accBase addBase v : Nat)
     rw [hg1, ccAct_at addBase cst f bits j hj, hclean j hj, Bool.false_xor]
   have hg1car : g1 (addBase + bits) = false := by
     rw [hg1off _ (fun i _ => by omega)]; exact hcar
-  have hg1acc : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits g1 = v := by
-    rw [FormalRV.BQAlgo.decodeReg_ext _ bits g1 f (fun i hi => hg1off _ (fun k _ => by omega))]
+  have hg1acc : FormalRV.Arithmetic.decodeReg (fun i => accBase + i) bits g1 = v := by
+    rw [FormalRV.Arithmetic.decodeReg_ext _ bits g1 f (fun i hi => hg1off _ (fun k _ => by omega))]
     exact hacc
-  have hg1add : FormalRV.BQAlgo.decodeReg (fun i => addBase + i) bits g1 = cst := by
-    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ bits _ _ hg1band]
+  have hg1add : FormalRV.Arithmetic.decodeReg (fun i => addBase + i) bits g1 = cst := by
+    rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ bits _ _ hg1band]
     exact Nat.mod_eq_of_lt hcst
-  set g2 : BasisFn := FormalRV.BQAlgo.Gate.applyNat (cacGate bits accBase addBase) g1 with hg2
-  have hbridge : g2 = FormalRV.BQAlgo.Gate.applyNat
-      (FormalRV.BQAlgo.relocatedAdderCircuit accBase addBase bits) g1 := by
+  set g2 : BasisFn := FormalRV.Arithmetic.Gate.applyNat (cacGate bits accBase addBase) g1 with hg2
+  have hbridge : g2 = FormalRV.Arithmetic.Gate.applyNat
+      (FormalRV.Arithmetic.relocatedAdderCircuit accBase addBase bits) g1 := by
     rw [hg2, cacGate]; funext w; rw [relocAdder_applyNat accBase addBase bits hv]
-  have hg2acc : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits g2 = (v + cst) % 2 ^ bits := by
-    rw [hbridge, FormalRV.BQAlgo.relocated_sumCorrect bits accBase addBase g1 hv hg1car,
+  have hg2acc : FormalRV.Arithmetic.decodeReg (fun i => accBase + i) bits g2 = (v + cst) % 2 ^ bits := by
+    rw [hbridge, FormalRV.Arithmetic.relocated_sumCorrect bits accBase addBase g1 hv hg1car,
       hg1acc, hg1add]
   have hg2add : ∀ j, j < bits → g2 (addBase + j) = g1 (addBase + j) := by
     intro j hj
     rw [hbridge]
-    exact FormalRV.BQAlgo.relocated_addendRestored bits accBase addBase g1 hv j hj
+    exact FormalRV.Arithmetic.relocated_addendRestored bits accBase addBase g1 hv j hj
   have hg2car : g2 (addBase + bits) = false := by
     rw [hbridge]
-    exact FormalRV.BQAlgo.relocated_ancRestored bits accBase addBase g1 hv hg1car
+    exact FormalRV.Arithmetic.relocated_ancRestored bits accBase addBase g1 hv hg1car
   have hg2off : ∀ w, w < accBase ∨ addBase + bits < w → g2 w = g1 w := by
     intro w hw
     rw [hbridge]
-    exact FormalRV.BQAlgo.relocated_frame bits accBase addBase g1 w hv
-      (by unfold FormalRV.BQAlgo.inBlock; omega)
-  show FormalRV.BQAlgo.decodeReg _ bits (ccAct addBase cst bits g2) = _
+    exact FormalRV.Arithmetic.relocated_frame bits accBase addBase g1 w hv
+      (by unfold FormalRV.Arithmetic.inBlock; omega)
+  show FormalRV.Arithmetic.decodeReg _ bits (ccAct addBase cst bits g2) = _
      ∧ (∀ j, j < bits → ccAct addBase cst bits g2 (addBase + j) = false)
      ∧ ccAct addBase cst bits g2 (addBase + bits) = false
      ∧ ∀ w, w < accBase ∨ addBase + bits < w → ccAct addBase cst bits g2 w = f w
   have hg3off : ∀ w, (∀ i, i < bits → w ≠ addBase + i) → ccAct addBase cst bits g2 w = g2 w :=
     fun w hw => ccAct_off addBase cst g2 bits w hw
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [FormalRV.BQAlgo.decodeReg_ext _ bits _ g2 (fun i hi => hg3off _ (fun k _ => by omega))]
+  · rw [FormalRV.Arithmetic.decodeReg_ext _ bits _ g2 (fun i hi => hg3off _ (fun k _ => by omega))]
     exact hg2acc
   · intro j hj
     rw [ccAct_at addBase cst g2 bits j hj, hg2add j hj, hg1band j hj]
@@ -1227,21 +1227,21 @@ theorem acGateAll_spec (bits cst accBase addBase v : Nat)
 
 /-! ## §10 WELL-TYPEDNESS OF THE `Gate`s
 
-★ `uc_eval_toUCom_acts_on_basis` needs it, and so does `c_eval_gateCom_conj`.  Every hypothesis
+`uc_eval_toUCom_acts_on_basis` needs it, and so does `c_eval_gateCom_conj`.  Every hypothesis
 below is one conjunct of the block's own `requires`; nothing is assumed that the artifact does not
-state.  ⚠ `0 < dim` is `Gate.WellTyped`'s entire content at `Gate.I`, which is the `else` branch of
+state.  `0 < dim` is `Gate.WellTyped`'s entire content at `Gate.I`, which is the `else` branch of
 every masked cell — a mask with no bits set is still a well-typed circuit, and this is what says so. -/
 
 theorem cmGate_wellTyped (dim a ctl cst k : Nat) (h0 : 0 < dim) (hctl : ctl < dim)
     (hk : a + k < dim) (hne : ctl ≠ a + k) :
-    FormalRV.BQAlgo.Gate.WellTyped dim (cmGate a ctl cst k) := by
+    FormalRV.Arithmetic.Gate.WellTyped dim (cmGate a ctl cst k) := by
   rw [cmGate]
   by_cases hb : Nat.testBit cst k
   · rw [if_pos hb]; exact ⟨hctl, hk, hne⟩
   · rw [if_neg hb]; exact h0
 
 theorem ccGate_wellTyped (dim a cst k : Nat) (h0 : 0 < dim) (hk : a + k < dim) :
-    FormalRV.BQAlgo.Gate.WellTyped dim (ccGate a cst k) := by
+    FormalRV.Arithmetic.Gate.WellTyped dim (ccGate a cst k) := by
   rw [ccGate]
   by_cases hb : Nat.testBit cst k
   · rw [if_pos hb]; exact hk
@@ -1249,7 +1249,7 @@ theorem ccGate_wellTyped (dim a cst k : Nat) (h0 : 0 < dim) (hk : a + k < dim) :
 
 theorem cascGate_wellTyped (dim cB tB i : Nat) (hc : cB + i < dim) (ht : tB + i < dim)
     (hne : cB + i ≠ tB + i) :
-    FormalRV.BQAlgo.Gate.WellTyped dim (cascGate cB tB i) := by
+    FormalRV.Arithmetic.Gate.WellTyped dim (cascGate cB tB i) := by
   simp only [cascGate]
   refine cascGateS_wellTyped dim cB 1 tB 1 i ?_ ?_ ?_
   · simpa only [Nat.one_mul] using hc
@@ -1258,27 +1258,27 @@ theorem cascGate_wellTyped (dim cB tB i : Nat) (hc : cB + i < dim) (ht : tB + i 
 
 theorem cacGateAll_wellTyped (dim bits cst ctl accBase addBase : Nat) (h0 : 0 < dim)
     (hctl : ctl < accBase) (hv : accBase + bits ≤ addBase) (hdim : addBase + bits + 1 ≤ dim) :
-    FormalRV.BQAlgo.Gate.WellTyped dim (cacGateAll bits cst ctl accBase addBase) := by
-  have hprep : FormalRV.BQAlgo.Gate.WellTyped dim (ascGate (cmGate addBase ctl cst) bits) :=
+    FormalRV.Arithmetic.Gate.WellTyped dim (cacGateAll bits cst ctl accBase addBase) := by
+  have hprep : FormalRV.Arithmetic.Gate.WellTyped dim (ascGate (cmGate addBase ctl cst) bits) :=
     ascGate_wellTyped _ h0 bits (fun k hk =>
       cmGate_wellTyped dim addBase ctl cst k h0 (by omega) (by omega) (by omega))
   exact ⟨hprep, relocAdder_wellTyped dim bits accBase addBase hv hdim, hprep⟩
 
 theorem acGateAll_wellTyped (dim bits cst accBase addBase : Nat) (h0 : 0 < dim)
     (hv : accBase + bits ≤ addBase) (hdim : addBase + bits + 1 ≤ dim) :
-    FormalRV.BQAlgo.Gate.WellTyped dim (acGateAll bits cst accBase addBase) := by
-  have hprep : FormalRV.BQAlgo.Gate.WellTyped dim (ascGate (ccGate addBase cst) bits) :=
+    FormalRV.Arithmetic.Gate.WellTyped dim (acGateAll bits cst accBase addBase) := by
+  have hprep : FormalRV.Arithmetic.Gate.WellTyped dim (ascGate (ccGate addBase cst) bits) :=
     ascGate_wellTyped _ h0 bits (fun k hk => ccGate_wellTyped dim addBase cst k h0 (by omega))
   exact ⟨hprep, relocAdder_wellTyped dim bits accBase addBase hv hdim, hprep⟩
 
 theorem swapGate_wellTyped (dim aB yB m : Nat) (h0 : 0 < dim)
     (ha : ∀ i, i < m → aB + i < dim) (hy : ∀ i, i < m → yB + i < dim)
     (hne : ∀ i, i < m → aB + i ≠ yB + i) :
-    FormalRV.BQAlgo.Gate.WellTyped dim (swapGate aB yB m) := by
-  have h1 : FormalRV.BQAlgo.Gate.WellTyped dim (ascGate (cascGate aB yB) m) :=
+    FormalRV.Arithmetic.Gate.WellTyped dim (swapGate aB yB m) := by
+  have h1 : FormalRV.Arithmetic.Gate.WellTyped dim (ascGate (cascGate aB yB) m) :=
     ascGate_wellTyped _ h0 m (fun i hi => cascGate_wellTyped dim aB yB i (ha i hi) (hy i hi)
       (hne i hi))
-  have h2 : FormalRV.BQAlgo.Gate.WellTyped dim (ascGate (cascGate yB aB) m) :=
+  have h2 : FormalRV.Arithmetic.Gate.WellTyped dim (ascGate (cascGate yB aB) m) :=
     ascGate_wellTyped _ h0 m (fun i hi => cascGate_wellTyped dim yB aB i (hy i hi) (ha i hi)
       (fun h => hne i hi h.symm))
   exact ⟨h1, h2, h1⟩
@@ -1286,44 +1286,44 @@ theorem swapGate_wellTyped (dim aB yB m : Nat) (h0 : 0 < dim)
 theorem macGate_wellTyped (dim bits cst srcBase accBase addBase T : Nat) (h0 : 0 < dim)
     (hT : T ≤ bits) (hsrc : srcBase + bits ≤ accBase) (hv : accBase + bits ≤ addBase)
     (hdim : addBase + bits + 1 ≤ dim) :
-    FormalRV.BQAlgo.Gate.WellTyped dim (macGate bits cst srcBase accBase addBase T) :=
+    FormalRV.Arithmetic.Gate.WellTyped dim (macGate bits cst srcBase accBase addBase T) :=
   ascGate_wellTyped _ h0 T (fun i hi =>
     cacGateAll_wellTyped dim bits _ (srcBase + i) accBase addBase h0 (by omega) hv hdim)
 
 theorem mipGate_wellTyped (dim bits cst cstInv regBase accBase addBase T : Nat) (h0 : 0 < dim)
     (hT : T ≤ bits) (hsrc : regBase + bits ≤ accBase) (hv : accBase + bits ≤ addBase)
     (hdim : addBase + bits + 1 ≤ dim) :
-    FormalRV.BQAlgo.Gate.WellTyped dim (mipGate bits cst cstInv regBase accBase addBase T) :=
+    FormalRV.Arithmetic.Gate.WellTyped dim (mipGate bits cst cstInv regBase accBase addBase T) :=
   ⟨macGate_wellTyped dim bits cst regBase accBase addBase T h0 hT hsrc hv hdim,
    swapGate_wellTyped dim regBase accBase bits h0 (fun i hi => by omega) (fun i hi => by omega)
      (fun i hi => by omega),
    macGate_wellTyped dim bits _ regBase accBase addBase bits h0 (le_refl bits) hsrc hv hdim⟩
 
 
-/-- ⚠⚠ **THE GAP FRAME, AND IT IS EASY TO MISS.**  `acGateAll_spec`'s frame is
+/-- **THE GAP FRAME, AND IT IS EASY TO MISS.**  `acGateAll_spec`'s frame is
 `w < accBase ∨ addBase + bits < w` — it says nothing about `[accBase + bits, addBase)`, which lies
 INSIDE the adder's coarse bounding interval.  `cosetPrepFromZero` calls `addConstInto` with
 `regBase` in the accumulator slot, so the block's REAL accumulator band sits exactly in that gap
 and would be unconstrained without this.  Same trap as `RunwayAddBasis`'s cross-piece frame. -/
 theorem acGateAll_gap (bits cst accBase addBase : Nat) (hv : accBase + bits ≤ addBase)
     (f : BasisFn) (w : Nat) (h1 : accBase + bits ≤ w) (h2 : w < addBase) :
-    FormalRV.BQAlgo.Gate.applyNat (acGateAll bits cst accBase addBase) f w = f w := by
+    FormalRV.Arithmetic.Gate.applyNat (acGateAll bits cst accBase addBase) f w = f w := by
   show ccAct addBase cst bits
-      (FormalRV.BQAlgo.Gate.applyNat (cacGate bits accBase addBase)
+      (FormalRV.Arithmetic.Gate.applyNat (cacGate bits accBase addBase)
         (ccAct addBase cst bits f)) w = f w
   rw [ccAct_off addBase cst _ bits w (fun i _ => by omega), cacGate]
   rw [relocAdder_applyNat accBase addBase bits hv]
-  rw [FormalRV.BQAlgo.relocated_gap_frame bits accBase addBase _ w hv h1 h2]
+  rw [FormalRV.Arithmetic.relocated_gap_frame bits accBase addBase _ w hv h1 h2]
   exact ccAct_off addBase cst f bits w (fun i _ => by omega)
 
 
 /-! ## §11 THE FULL FRAME — every wire the multiplier does NOT touch
 
-⚠⚠ **`mipAct_spec`'s FRAME IS `w < regBase ∨ addBase + bits < w`, AND THAT IS NOT EVERY UNTOUCHED
+**`mipAct_spec`'s FRAME IS `w < regBase ∨ addBase + bits < w`, AND THAT IS NOT EVERY UNTOUCHED
 WIRE.**  It says nothing about the two GAPS — `[regBase+bits, accBase)` and `[accBase+bits,
 addBase)` — both of which lie inside the adder's coarse bounding interval.
 
-★ A basis ROW never needed them: `specTriple`'s `none` arm FORGETS the wires the `ensures` does not
+A basis ROW never needed them: `specTriple`'s `none` arm FORGETS the wires the `ensures` does not
 name.  A Σ row does: `specTriple_of_conjugation` asks for an exact VECTOR equality, so every wire
 of every term has to be pinned.  That is the whole reason this section exists, and it is the same
 gap that `relocated_gap_frame` closes one level down. -/
@@ -1341,18 +1341,18 @@ theorem cacAct_off_gen (bits cst ctl accBase addBase : Nat) (hv : accBase + bits
     intro i hi
     rcases hw with h | ⟨h1, h2⟩ | h <;> omega
   show cmFold addBase ctl cst bits
-      (FormalRV.BQAlgo.Gate.applyNat (cacGate bits accBase addBase)
+      (FormalRV.Arithmetic.Gate.applyNat (cacGate bits accBase addBase)
         (cmFold addBase ctl cst bits f)) w = f w
   rw [cmFold_off addBase ctl cst _ bits w hne, cacGate,
     relocAdder_applyNat accBase addBase bits hv]
   rcases hw with h | ⟨h1, h2⟩ | h
-  · rw [FormalRV.BQAlgo.relocated_frame bits accBase addBase _ w hv
-      (by unfold FormalRV.BQAlgo.inBlock; omega)]
+  · rw [FormalRV.Arithmetic.relocated_frame bits accBase addBase _ w hv
+      (by unfold FormalRV.Arithmetic.inBlock; omega)]
     exact cmFold_off addBase ctl cst f bits w hne
-  · rw [FormalRV.BQAlgo.relocated_gap_frame bits accBase addBase _ w hv h1 h2]
+  · rw [FormalRV.Arithmetic.relocated_gap_frame bits accBase addBase _ w hv h1 h2]
     exact cmFold_off addBase ctl cst f bits w hne
-  · rw [FormalRV.BQAlgo.relocated_frame bits accBase addBase _ w hv
-      (by unfold FormalRV.BQAlgo.inBlock; omega)]
+  · rw [FormalRV.Arithmetic.relocated_frame bits accBase addBase _ w hv
+      (by unfold FormalRV.Arithmetic.inBlock; omega)]
     exact cmFold_off addBase ctl cst f bits w hne
 
 theorem macAct_off_gen (bits cst srcBase accBase addBase : Nat)
@@ -1389,26 +1389,26 @@ theorem mipAct_off_gen (bits cst cstInv regBase accBase addBase T : Nat)
 theorem acGateAll_off_gen (bits cst accBase addBase : Nat) (hv : accBase + bits ≤ addBase)
     (f : BasisFn) (w : Nat)
     (hw : w < accBase ∨ (accBase + bits ≤ w ∧ w < addBase) ∨ addBase + bits < w) :
-    FormalRV.BQAlgo.Gate.applyNat (acGateAll bits cst accBase addBase) f w = f w := by
+    FormalRV.Arithmetic.Gate.applyNat (acGateAll bits cst accBase addBase) f w = f w := by
   have hne : ∀ i, i < bits → w ≠ addBase + i := by
     intro i hi
     rcases hw with h | ⟨h1, h2⟩ | h <;> omega
   show ccAct addBase cst bits
-      (FormalRV.BQAlgo.Gate.applyNat (cacGate bits accBase addBase) (ccAct addBase cst bits f))
+      (FormalRV.Arithmetic.Gate.applyNat (cacGate bits accBase addBase) (ccAct addBase cst bits f))
       w = f w
   rw [ccAct_off addBase cst _ bits w hne, cacGate, relocAdder_applyNat accBase addBase bits hv]
   rcases hw with h | ⟨h1, h2⟩ | h
-  · rw [FormalRV.BQAlgo.relocated_frame bits accBase addBase _ w hv
-      (by unfold FormalRV.BQAlgo.inBlock; omega)]
+  · rw [FormalRV.Arithmetic.relocated_frame bits accBase addBase _ w hv
+      (by unfold FormalRV.Arithmetic.inBlock; omega)]
     exact ccAct_off addBase cst f bits w hne
-  · rw [FormalRV.BQAlgo.relocated_gap_frame bits accBase addBase _ w hv h1 h2]
+  · rw [FormalRV.Arithmetic.relocated_gap_frame bits accBase addBase _ w hv h1 h2]
     exact ccAct_off addBase cst f bits w hne
-  · rw [FormalRV.BQAlgo.relocated_frame bits accBase addBase _ w hv
-      (by unfold FormalRV.BQAlgo.inBlock; omega)]
+  · rw [FormalRV.Arithmetic.relocated_frame bits accBase addBase _ w hv
+      (by unfold FormalRV.Arithmetic.inBlock; omega)]
     exact ccAct_off addBase cst f bits w hne
 
 
-/-- ★ the `assumes` assignment is `false` on every wire the three bands do NOT name — and
+/-- the `assumes` assignment is `false` on every wire the three bands do NOT name — and
 `mcOutside` is exactly that complement.  A Σ row needs it; a basis row never did. -/
 theorem mcEnc_off (bits regBase accBase addBase x w : Nat)
     (hsrc : regBase + bits ≤ accBase) (hv : accBase + bits ≤ addBase)
@@ -1430,7 +1430,7 @@ theorem mcEnc_off (bits regBase accBase addBase x w : Nat)
 
 /-! ## §12 THE UNCONDITIONAL PREP AS A `Com`, AND `addConstInto`'s LOWERING TARGET
 
-★ `cPrepConst_lower_gen` hands back a `Com` fold; `acGateAll` is a `Gate`.  These two bridges are
+`cPrepConst_lower_gen` hands back a `Com` fold; `acGateAll` is a `Gate`.  These two bridges are
 what let a lane's `rfl` chain end at the `Gate` the row is stated over. -/
 
 /-- the `Com` `cPrepConst_lower_gen` produces. -/

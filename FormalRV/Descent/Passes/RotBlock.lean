@@ -35,7 +35,7 @@ open scoped ComplexOrder
 
 variable {dim : Nat}
 
-/-- ★ **A capsule against a data unitary**, from an exact lowering up to invisible junk. -/
+/-- **A capsule against a data unitary**, from an exact lowering up to invisible junk. -/
 theorem OCapsule.of_unitary {D M lo hi : Nat} {Cp : BaseCom dim}
     {J : DensityMat dim → DensityMat dim} (U : Square dim) (hU : Uᴴ * U = 1)
     (hcomm : ∀ w, D ≤ w → CommutesAt U w) (hlo : lo ≤ hi) (hD : D ≤ lo) (hhi : hi ≤ M)
@@ -70,7 +70,7 @@ theorem OCapsule.of_unitary {D M lo hi : Nat} {Cp : BaseCom dim}
     fun X _ ↦ trace_mul_conj O U X⟩
   error_nonneg := le_rfl
 
-/-- ★ **Replacing the ideal unitary** by another costs their distance as seen by observables. -/
+/-- **Replacing the ideal unitary** by another costs their distance as seen by observables. -/
 theorem OCapsule.swap_unitary {D M lo hi : Nat} {Cp : BaseCom dim} {ε δ : ℝ} (U V : Square dim)
     (h : OCapsule dim D M lo hi Cp (fun ρ ↦ U * ρ * Uᴴ) ε) (hV : Vᴴ * V = 1)
     (hcomm : ∀ w, D ≤ w → CommutesAt V w) (hδ : 0 ≤ δ)
@@ -151,7 +151,7 @@ open FormalRV.QParamSpecPPM.PrimitiveRunAllocation (stages)
 open FormalRV.QParamSpecPPM.ExactRunComposition (commandFrom junkFrom cleanPool)
 
 open scoped Matrix.Norms.L2Operator in
-/-- ★★ **A block of primitive rotations on data axes is a capsule for their product**, with no
+/-- **A block of primitive rotations on data axes is a capsule for their product**, with no
 error and no source circuit. -/
 theorem block_capsule (cfg : Placement) (st : FormalRV.QParamSpecPPM.ContextualAllocation.Cursor)
     (ae : ArrEnv) (D : Nat) (base : GExpr) (rs : List RotSym)
@@ -229,7 +229,7 @@ def blockOrigin : Cursor := ⟨GExpr.lit 0, GExpr.lit 0⟩
 def blockBody (ae : ArrEnv) (rs : List RotSym) : QParamPPMAST :=
   QParamPPMAST.seqAll (groundBlock [] ae blockOrigin 0 0 rs)
 
-/-- ★★ **A block body satisfies the synthesis certificate's obligations** for any ideal its
+/-- **A block body satisfies the synthesis certificate's obligations** for any ideal its
 exact capsule converts to. -/
 theorem block_synth (genv : PPMGadgetEnv) (ae : ArrEnv) {D Bmax Rmax : Nat} (cfg : Placement)
     (hL : GLayout cfg ae dim D Bmax Rmax) (rs : List RotSym)

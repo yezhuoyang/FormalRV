@@ -9,7 +9,7 @@ set_option maxHeartbeats 400000
 
 namespace FormalRV.Audit.Gidney2025.HoarePrepCallCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam FormalRV.Arithmetic
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare

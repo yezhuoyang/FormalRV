@@ -55,7 +55,7 @@ theorem source_shift_free :
       zhSourceGadgets.all (fun d ↦ rawShiftFree d.body) = true := by
   decide +kernel
 
-/-- ★ **The source contract**, the premise of this module: every elaboration of the source program
+/-- **The source contract**, the premise of this module: every elaboration of the source program
 at the parameter point meets `zhou2025`'s row. -/
 def SourceContract (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (dim : Nat) : Prop :=
   ∀ Cs : BaseCom dim, GAt zhSourceGadgets aenv dim env 0 zhSourceProgram Cs →
@@ -70,7 +70,7 @@ theorem sourceContract_of_elab {F : Nat} {env venv : VarEnv} {aenv : ArrEnv} {c 
     SourceContract F env aenv c dim :=
   fun _ hCs ↦ semanticAt_of_gAt h hCs
 
-/-- ★★★ **The source program is admitted at every point meeting the row's `requires`**, from the
+/-- **The source program is admitted at every point meeting the row's `requires`**, from the
 contracts, with the quantum width `ctrl + 1`. -/
 theorem program_admitted (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -84,7 +84,7 @@ theorem program_admitted (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v :
     (Admission.main_admitted (v "ctrl" + 1) D aenv v env hargs (zh_req_of_requires F c v hv hreq)
       rfl hdata R hR)
 
-/-- ★★★★★★★ **`Zhou2025.qppm` meets `zhou2025` at every parameter point meeting the row's
+/-- **`Zhou2025.qppm` meets `zhou2025` at every parameter point meeting the row's
 `requires`, given the source contract**, within the certified synthesis budget `Σ ctEps` of the
 instantiated artifact's requests, with no admission or synthesis hypothesis. -/
 theorem artifact_meets_spec_e2e
@@ -128,7 +128,7 @@ theorem artifact_meets_spec_e2e
   rw [hLp, hTp] at hden hinst
   exact ⟨actual, ε, Gp, hden, hinst, hε, happ⟩
 
-/-- ★★★ **The artifact passes the located checker at every admitted, fitted point**, from the pins
+/-- **The artifact passes the located checker at every admitted, fitted point**, from the pins
 and the admission of the source program; with `locatedGround_trace_eq` it makes every located
 realisation of the artifact trace preserving.  No source contract is needed. -/
 theorem artifact_checked

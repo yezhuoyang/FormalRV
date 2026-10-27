@@ -1,10 +1,10 @@
 /- ToyWindow2Case3StateEquality — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.ToyWindow2Case3StateEquality.ArithmeticSpecsAndInterfaces
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
@@ -322,4 +322,4 @@ theorem windowedStepSpec_window2_v0
 
 
 end Windowed
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

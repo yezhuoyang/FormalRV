@@ -107,7 +107,7 @@ theorem lk_body_value (n : Nat) (hn : n < v "W3b") (c' : Ctx)
       (G + 1) + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3")) + 2 by omega]
   exact lookupVal_l3 tanf _ _ _ _ _ c' harr
 
-/-- ★ `u3Acc(n, …, a0, x, r)` at the `l3Defs` table is HalfB's accumulator after `n` trips. -/
+/-- `u3Acc(n, …, a0, x, r)` at the `l3Defs` table is HalfB's accumulator after `n` trips. -/
 theorem u3AccB_value (hl : 1 ≤ v "ell") : ∀ n, n ≤ v "W3b" → ∀ (c : Ctx) (args : List SExpr),
     (∀ j, c.lookupArr "Tanf" j = ((tanf j : Nat) : ℂ)) →
     args.map (SExpr.evalF l3Defs (accFuel v F n) c) = accVals v n a0 x r →
@@ -245,7 +245,7 @@ theorem lk_wrap_value (v : String → Nat) (tanf : Nat → Nat) (x r n : Nat) (h
       (G + 1) + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3")) + 2 by omega]
   exact lookupVal_l3 tanf _ _ _ _ _ c' harr
 
-/-- ★ `u3Wrap(n, …, a0, x, r)` at the `l3Defs` table is trip `n`'s wrap bit. -/
+/-- `u3Wrap(n, …, a0, x, r)` at the `l3Defs` table is trip `n`'s wrap bit. -/
 theorem u3Wrap_value (v : String → Nat) (tanf : Nat → Nat) (a0 x r F : Nat) (hl : 1 ≤ v "ell")
     (n : Nat) (hn : n < v "W3b") (c : Ctx) (args : List SExpr)
     (harr : ∀ j, c.lookupArr "Tanf" j = ((tanf j : Nat) : ℂ))
@@ -488,7 +488,7 @@ theorem hb_acc_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     valN_var _ _ _ _ _ ((hbm_values c v hv p "x").trans (by rw [hbv_x])),
     valN_var _ _ _ _ _ ((hbm_values c v hv p "r").trans (by rw [hbv_r]))]
 
-/-- ★ The parsed sign at a member is the product of the trips' row phases. -/
+/-- The parsed sign at a member is the product of the trips' row phases. -/
 theorem hb_sign_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (h : HLayB v)
@@ -713,7 +713,7 @@ theorem hb_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
     fun s ↦ bind_values c v hv "ms" ms s
   exact hb_blockAt F cc (bindValues v "ms" ms) aenv tb hvv (fun n ↦ ht n) (fun n ↦ hb n) hr
 
-/-- ★★ The coherent `gUnloop3HalfB` source row at the lowered half, from the proved
+/-- The coherent `gUnloop3HalfB` source row at the lowered half, from the proved
 parsed `gUnloop3Step` row at every trip; no premise. -/
 theorem hb_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))

@@ -41,7 +41,7 @@ section Lower
 
 variable (aenv : ArrEnv) (env venv : VarEnv) (dim : Nat)
 
-/-- ★ `jcScUncompute(nL, r, ctl, zB, cB, cb)`: the adder's reverse cells `nL − 2 − k`, recording
+/-- `jcScUncompute(nL, r, ctl, zB, cB, cb)`: the adder's reverse cells `nL − 2 − k`, recording
 on `cb + k` -/
 theorem uncompute_lower (nL r ctl zB cB cb F : Nat) (h2 : 2 ≤ nL) :
     (elabAt jcGadgets aenv (F + 12) env
@@ -71,7 +71,7 @@ macro "tab_simp" : tactic => `(tactic| simp [↓FormalRV.Symbolic.NExpr.eval_idx
   Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst,
   GPred.eval, GPred.subst])
 
-/-- ★ `jcScCtrlAddConst(nL, odd, r, ctl, zB, cB, cb)`, `odd` the low bit of `KC[r]`: the controlled
+/-- `jcScCtrlAddConst(nL, odd, r, ctl, zB, cB, cb)`, `odd` the low bit of `KC[r]`: the controlled
 addition of `KC[r]`, its records from `cb` -/
 theorem ctrlAdd_lower (nL odd r ctl zB cB cb F : Nat) (h2 : 2 ≤ nL)
     (hodd : odd ≠ 0 ↔ (kcT aenv r).testBit 0 = true) :
@@ -115,7 +115,7 @@ theorem ctrlAdd_lower (nL odd r ctl zB cB cb F : Nat) (h2 : 2 ≤ nL)
       czUCom, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
   · simp [show odd = 0 by by_contra h; exact hb (hodd.mp h), hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
 
-/-- ★ `jcScComparePhase(nL, r, xB, cB, cb)`: the comparator's phase with `KCbar[r]`, its records
+/-- `jcScComparePhase(nL, r, xB, cB, cb)`: the comparator's phase with `KCbar[r]`, its records
 from `cb` -/
 theorem cmp_lower (nL r xB cB cb F : Nat) (h2 : 2 ≤ nL) :
     (elabAt jcGadgets aenv (F + 16) env
@@ -155,7 +155,7 @@ theorem cmp_lower (nL r xB cB cb F : Nat) (h2 : 2 ≤ nL) :
   split_ifs with hb <;> simp [hb, cmpRevC, constTog, kcbT, e1, e2, e1', e3,
     FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell, czCom, czUCom, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
 
-/-- ★★ **`jcCosetInit` lowers to the shared semiclassical preparation**: where the tables hold
+/-- **`jcCosetInit` lowers to the shared semiclassical preparation**: where the tables hold
 `KC[k] = 2^k·N` and `KCbar[k] = 2^nL − 2^k·N` below `nc`, the call
 `jcCosetInit(nL, nc, N, zB, ctl, cB, cb)` lowers to `cosetCom zB cB nL ctl N cb nc` -/
 theorem coset_lower (nL nc N zB ctl cB cb F : Nat) (h2 : 2 ≤ nL)

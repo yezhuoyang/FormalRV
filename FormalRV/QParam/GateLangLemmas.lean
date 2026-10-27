@@ -3,7 +3,7 @@
   ══════════════════════════════════════════════════════════════════════════════════════════════
   **THE `gateShift` / `GExpr.eval` MICRO-LEMMAS — one copy each.**
 
-  ## ⚠⚠⚠ WHY THIS FILE EXISTS
+  ## WHY THIS FILE EXISTS
 
   Two facts that every lowering column needs were re-proved once per column:
 
@@ -16,7 +16,7 @@
   induction is written with `simp`, `show`+`rw`, or `rfl`.  Two of the `eval_var_cons_ne` copies
   are `private`, which is how four copies of a one-line `simp` survived a name census.
 
-  ## ★ WHY IT LIVES HERE
+  ## WHY IT LIVES HERE
 
   `gateShift` and `GExpr.eval` are both fixed by `FormalRV/QParam/GateLang.lean`, and this file
   imports that and nothing else, so it sits directly above the definitions and below every
@@ -45,7 +45,7 @@ theorem gateShift_zero (g : Gate) : gateShift 0 g = g := by
 -- the three variable-lookup facts every loop-body proof needs are stated ONCE on the carrier (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`); this module used to prove its own copies
 export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self)
 
-/-- ⚠ AND A NONZERO SHIFT IS NOT THE IDENTITY, so `gateShift_zero` is not `gateShift`'s only law. -/
+/-- AND A NONZERO SHIFT IS NOT THE IDENTITY, so `gateShift_zero` is not `gateShift`'s only law. -/
 theorem gateShift_succ_ne : gateShift 1 (Gate.X 0) ≠ Gate.X 0 := by decide
 
 /-! ## The CI gates the deleted copies used to carry, now carried once. -/

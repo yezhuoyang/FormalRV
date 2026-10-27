@@ -30,7 +30,7 @@ namespace FormalRV.Shor.WindowedLookupAdd
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-- Address-flip mask for table row `v` (babbush2018 unary iteration): X-flip every
     address bit that is `0` in `v`, so the prefix-AND cascade fires exactly when the

@@ -70,7 +70,7 @@ namespace FormalRV.Shor.ProgramAdapters.Denote
 -- (`shorProgram`, `shorGadgets`, `revIdx`, …) resolved by namespace.  They are adapters and
 -- now live in `ProgramAdapters`; the frozen names must therefore be opened explicitly.
 open FormalRV.Shor.Program
-open FormalRV.SQIRPort FormalRV.BQAlgo FormalRV.Framework
+open FormalRV.SQIRPort FormalRV.Arithmetic FormalRV.Framework
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.SpecTransplant
 open GExpr Circ

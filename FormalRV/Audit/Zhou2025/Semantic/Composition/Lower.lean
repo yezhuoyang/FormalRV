@@ -74,7 +74,7 @@ def zLoop (cbE : GExpr) : Circ := .forRange "m" (.lit 0) (.var "numMults") (zWin
 
 def zBody (cbE : GExpr) : Circ := .seq zSt0 (.seq zSt1 (.seq zSt2 (zLoop cbE)))
 
-/-- ★ **The driver is these statements, text for text.** -/
+/-- **The driver is these statements, text for text.** -/
 theorem driver_body : (GadgetEnv.find zhGadgets "zhRecycled").map (·.body) = some (zBody (.var "cb")) := rfl
 
 theorem driver_params : (GadgetEnv.find zhGadgets "zhRecycled").map (·.params) = some ["cb"] := rfl
@@ -102,7 +102,7 @@ theorem win_var (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat) (k : Nat)
       List.find?, hb]
   rw [h1, hargs s hs]
 
-/-- ★ **A window lowers to the parsed Hadamards and multiplication, then the readout.** -/
+/-- **A window lowers to the parsed Hadamards and multiplication, then the readout.** -/
 theorem win_lower (dim F G : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : String → Nat)
     (k c0 : Nat) (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env0 aenv = v name)
     (T tb : Nat → Nat) (hT : ∀ n, arrAt aenv "T" n = T n)
@@ -213,7 +213,7 @@ noncomputable def zProgCom (dim nM xw : Nat) (aenv : ArrEnv) (env0 : VarEnv) (c0
   Com.useq C1 (Com.useq C2 (Com.useq (Com.embedU (BaseUCom.X ctrl))
     (zLoopCom dim nM xw aenv env0 c0 Mf)))
 
-/-- ★★ **The program lowers to the two preparations, the control flip and the window loop**, every
+/-- **The program lowers to the two preparations, the control flip and the window loop**, every
 callee through its parsed row: the preparations' and each window's Hadamards' and multiplication's
 `Block`s, at the contexts given. -/
 theorem prog_lower (dim F f : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : String → Nat)

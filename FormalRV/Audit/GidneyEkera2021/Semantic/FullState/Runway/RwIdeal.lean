@@ -310,7 +310,7 @@ theorem rw_parsed_iqft_coset_probability (activeHigh : Bool)
   exact rw_modular_coset_spectrum_probability activeHigh dim P G cm N pBase wBase EW
     g ℓ m d bg hg hN hd hP hguard hsep hbefore hfit hcap out
 
-/-- ★★ the ideal runway state's nonzero good-pair probability after the inverse QFT is at
+/-- the ideal runway state's nonzero good-pair probability after the inverse QFT is at
 least one eighth -/
 theorem rw_ideal_iqft_selected_ge_eighth (activeHigh : Bool)
     (dim P G cm N pBase wBase EW we nm g ℓ m d : Nat) [NeZero N]

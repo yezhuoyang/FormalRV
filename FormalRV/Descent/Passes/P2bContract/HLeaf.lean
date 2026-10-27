@@ -113,7 +113,7 @@ noncomputable def Uneg : Matrix (Fin 2) (Fin 2) ℂ :=
 noncomputable def Upos : Matrix (Fin 2) (Fin 2) ℂ :=
   Rk 1 * (Rk 0 * (hMatrix * (Rk 2 * (Rk 1 * (Rk 0 * (hMatrix * Rk 1))))))
 
-/-- ★ `U⁺ · U⁻ = I`, with no leftover phase (a phase would be observable under the control). -/
+/-- `U⁺ · U⁻ = I`, with no leftover phase (a phase would be observable under the control). -/
 theorem Upos_Uneg : Upos * Uneg = 1 := by
   unfold Upos Uneg
   simp only [Matrix.mul_assoc, Rk0, Rk1, Rk2, D_mul_D_assoc]
@@ -123,7 +123,7 @@ theorem Upos_Uneg : Upos * Uneg = 1 := by
   have h2 : I * -I = 1 := by linear_combination (-1 : ℂ) * Complex.I_mul_I
   rw [h2, D_one]
 
-/-- ★★ `U⁺ · R0 · U⁻ = H`: the conjugation that makes `ctrl c (Rz q 0)` a controlled Hadamard. -/
+/-- `U⁺ · R0 · U⁻ = H`: the conjugation that makes `ctrl c (Rz q 0)` a controlled Hadamard. -/
 theorem Upos_R0_Uneg : Upos * (Rk 0 * Uneg) = hMatrix := by
   unfold Upos Uneg
   simp only [Matrix.mul_assoc, Rk0, Rk1, Rk2, D_mul_D_assoc]
@@ -146,7 +146,7 @@ theorem Upos_R0_Uneg : Upos * (Rk 0 * Uneg) = hMatrix := by
 
 variable {dim : Nat}
 
-/-- ★★★ **`ctrlH` is the controlled Hadamard, exactly**, as matrices on `dim` wires: the
+/-- **`ctrlH` is the controlled Hadamard, exactly**, as matrices on `dim` wires: the
 conjugation of the controlled `Z` by `U⁺`/`U⁻` on the target. -/
 theorem ctrlH_frame {c t : Nat} (ht : t < dim) (hct : c ≠ t) :
     pad_u dim t Upos * (frameM dim c (pad_u dim t (Rk 0)) * pad_u dim t Uneg) =

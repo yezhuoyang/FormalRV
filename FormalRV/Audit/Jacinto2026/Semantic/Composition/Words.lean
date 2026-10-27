@@ -40,7 +40,7 @@ def jcClearCells : List (Nat × Bool) := zeroBandCells sB nS ++ zeroBandCells rB
 /-- The multiplication's input map: its scratch and its record band cleared. -/
 def jcMulPre (z : Nat) : Nat := setRegN (setRegN z sB nS 0) rB nR 0
 
-/-- ★ **The multiplication by window `k`, at one runway piece**: the registers become GE2021's
+/-- **The multiplication by window `k`, at one runway piece**: the registers become GE2021's
 `rmPN`/`rmWN` of the window wires' value; the scratch and the record band are cleared. -/
 def jcMulOut (z : Nat) : Nat :=
   setRegN (setRegN (setRegN (setRegN z sB nS 0) aB L
@@ -60,7 +60,7 @@ theorem jcClearCells_iff (x : Nat) :
       (∀ i < nS, x.testBit (sB + i) = false) ∧ (∀ i < nR, x.testBit (rB + i) = false) := by
   simp only [jcClearCells, cells_append, cells_zeroBand]
 
-/-- ★ An admitted word is a fixed point of the multiplication's input map. -/
+/-- An admitted word is a fixed point of the multiplication's input map. -/
 theorem jcClearCells_pre (x : Nat) (hx : Cells (jcClearCells sB nS rB nR) x) :
     jcMulPre sB nS rB nR x = x := by
   obtain ⟨h1, h2⟩ := (jcClearCells_iff x).mp hx
@@ -72,7 +72,7 @@ theorem jcClearCells_pre (x : Nat) (hx : Cells (jcClearCells sB nS rB nR) x) :
   · have := h1 (q - sB) (by omega); rw [show sB + (q - sB) = q by omega] at this; simp [this]
   · rfl
 
-/-- ★ **The output agrees with the input off the wires it writes.** -/
+/-- **The output agrees with the input off the wires it writes.** -/
 theorem jcMulOut_off (z w : Nat) (hw : ¬ JcMulWrites L aB bB sB nS rB nR w) :
     (jcMulOut T G L aB bB xw wE wM nW tSize k sB nS rB nR z).testBit w = z.testBit w := by
   unfold JcMulWrites at hw
@@ -80,13 +80,13 @@ theorem jcMulOut_off (z w : Nat) (hw : ¬ JcMulWrites L aB bB sB nS rB nR w) :
   simp only [testBit_setRegN]
   split_ifs <;> first | rfl | omega
 
-/-- ★ The output clears its record band. -/
+/-- The output clears its record band. -/
 theorem jcMulOut_band (z w : Nat) (h1 : rB ≤ w) (h2 : w < rB + nR) :
     (jcMulOut T G L aB bB xw wE wM nW tSize k sB nS rB nR z).testBit w = false := by
   unfold jcMulOut
   rw [testBit_setRegN, if_pos ⟨h1, h2⟩, Nat.zero_testBit]
 
-/-- ★ **The output commutes with clearing wires it neither reads nor writes.** -/
+/-- **The output commutes with clearing wires it neither reads nor writes.** -/
 theorem jcMulOut_clrN (B : List Nat) (z : Nat)
     (hB : ∀ w ∈ B, ¬ JcMulWrites L aB bB sB nS rB nR w ∧ (w < xw ∨ xw + wE ≤ w)) :
     jcMulOut T G L aB bB xw wE wM nW tSize k sB nS rB nR (clrN B z) =
@@ -110,7 +110,7 @@ theorem jcMulOut_clrN (B : List Nat) (z : Nat)
     split_ifs <;> first | rfl | omega
   · simp only [if_neg hq]
 
-/-- ★★ **The multiplication by window `k` on a recycled-window word**: the registers become
+/-- **The multiplication by window `k` on a recycled-window word**: the registers become
 GE2021's `rmPN`/`rmWN` of the window's bits at one piece; the window wires and the records are
 kept. -/
 theorem jcMul_word {R0 nE : Nat} (hxa : xw + wE ≤ aB) (hab : aB + L ≤ bB) (hbs : bB + L ≤ sB)

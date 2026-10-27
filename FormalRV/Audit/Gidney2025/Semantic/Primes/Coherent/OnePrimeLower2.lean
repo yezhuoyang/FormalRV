@@ -6,7 +6,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.OnePrime
 
 /-!
-★★ The parsed call `gOnePrime(i, cb)` lowers to the unit's body, call by call, and the framed row
+The parsed call `gOnePrime(i, cb)` lowers to the unit's body, call by call, and the framed row
 holds at that lowered command.
 -/
 
@@ -40,7 +40,7 @@ theorem bodyR_eval (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat 
     c_eval (bodyR TB v aenv tb) ρ = c_eval (body TB v aenv tb) ρ := by
   simp only [bodyR, body, c_eval_useq]
 
-/-- ★★★ the framed `gOnePrime` row at the parsed body's lowering -/
+/-- the framed `gOnePrime` row at the parsed body's lowering -/
 theorem op_row_R (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -63,7 +63,7 @@ variable (G : Nat) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (env : Var
   (N : OPNum v)
 include hT hv hPm1 hPmod N
 
-/-- ★★ the parsed call `gOnePrime(i, cb)` lowers to the unit's body -/
+/-- the parsed call `gOnePrime(i, cb)` lowers to the unit's body -/
 theorem op_call_lower (iE cbE : GExpr) (hi : iE.eval env aenv = v "i")
     (hcb : cbE.eval env aenv = v "cb") :
     (elabAt gGadgets aenv (G + 62) env (.call "gOnePrime" [iE, cbE] .idM)).toBaseCom

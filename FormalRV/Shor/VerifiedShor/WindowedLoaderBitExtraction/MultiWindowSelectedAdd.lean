@@ -1,10 +1,10 @@
 /- WindowedLoaderBitExtraction — Part5 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction.PerWindowSelectedAddFrame
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
@@ -259,4 +259,4 @@ theorem toyWindow2SelectedAddGate_on_windowed2Input
 
 
 end Windowed
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

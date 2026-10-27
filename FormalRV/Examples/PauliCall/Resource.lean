@@ -1,32 +1,32 @@
 /-
-  FormalRV.Examples.Pauli.Resource — ★★★★★
+  FormalRV.Examples.Pauli.Resource —
   **THE RESOURCE COLUMN FOR THE `Small/9x_Pauli*` LADDER — AND RUNG 4 WAS REFUTED.**
 
   The five `90..94` files are the corpus's deliberately-minimal ladder: one gate, then sequencing,
   then a parametric loop, then a loop with a COMPILE-TIME conditional, then a gadget call.  Three
   columns are discharged here (`Pauli`, `PauliLoop`, `PauliCond`).
 
-  ⚠⚠⚠ **`PauliCond` DECLARED `clifford: n` FOR A BITMASK LOOP.**  Its `if` is decided at
+  **`PauliCond` DECLARED `clifford: n` FOR A BITMASK LOOP.**  Its `if` is decided at
   ELABORATION — the file's own margin says so — so cell `i` is an `X` when bit `i` of `cst` is set
   and `skip` otherwise, and the gate count is `popc(n, cst)`, never the register width.  Measured:
 
       n=3 cst=5  → clifford 2   (declared 3)
       n=5 cst=21 → clifford 3   (declared 5)
       n=4 cst=0  → clifford 0   (declared 4)
-      n=4 cst=15 → clifford 4   (declared 4)   ⚠ AGREES — and ONLY here
+      n=4 cst=15 → clifford 4   (declared 4)   AGREES — and ONLY here
 
-  ★★ **THE COINCIDENCE IS THE FINDING.**  `n` is right exactly at `cst = 2^n - 1`, the all-bits-set
+  **THE COINCIDENCE IS THE FINDING.**  `n` is right exactly at `cst = 2^n - 1`, the all-bits-set
   point — which is the first point anyone asking *"does the loop run n times?"* would pick.  The
   file already anticipates that trap for the STATE column (*"proving only the `then` branch would be
   sound exactly when `cst` has every bit set"*) and the RESOURCE column fell into it anyway.
   `r93_old_n_is_right_at_all_bits_set` states the agreement explicitly so the defect cannot be
   re-derived from it, and `r93_refutes_the_old_n` re-runs the predicate against the rejected number.
 
-  ⚠ `PauliCall` IS NOT CLOSED HERE.  Its whole point is that the two rails inline through
+  `PauliCall` IS NOT CLOSED HERE.  Its whole point is that the two rails inline through
   different doors (`elabAt` vs `toCircFreshInlined`); its column is owed a statement that says which
   door it is about, and guessing that is how a row becomes decoration.
 
-  ⚠ `depth` / `width` / `qubits` are NOT `specCostOK` keys and are left exactly as declared — they
+  `depth` / `width` / `qubits` are NOT `specCostOK` keys and are left exactly as declared — they
   are a different, still-unproved claim, and repairing them by eye would be this same defect in a
   new place.
 
@@ -68,12 +68,12 @@ theorem d94_bit_lookup : d94.find? (fun p => p.1 == "bit")
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
 
 
-/-- ⚠ THE PARSE, PINNED.  The program is ONE call, and its map is the identity — which is why the
+/-- THE PARSE, PINNED.  The program is ONE call, and its map is the identity — which is why the
     `elabAt` door inlines it at all. -/
 theorem p94_is_the_parse :
     p94 = Circ.call "loadConst" [GExpr.var "n", GExpr.var "cst"] MapExpr.idM := rfl
 
-/-- §8.1 ★★★★★ **THE GADGET, PRICED — STATED IN GENERAL ARGUMENT EXPRESSIONS.**  ⚠ `program` passes
+/-- §8.1 **THE GADGET, PRICED — STATED IN GENERAL ARGUMENT EXPRESSIONS.**  `program` passes
     `var "n"` and `var "cst"`, not literals, and `Circ.substE` SUBSTITUTES WITHOUT EVALUATING; a
     literal-only lemma could not be cited at the call site without a normalisation step. -/
 
@@ -105,7 +105,7 @@ theorem loadConst_cost (W K F : Nat) (env : List (String × Nat)) :
   loadConst_cost_G F env (GExpr.lit W) (GExpr.lit K)
 
 
-/-- §8.2 ★★★★★ **THE PROGRAM, PRICED.**  It IS the call, so this is §8.1 at the program's own
+/-- §8.2 **THE PROGRAM, PRICED.**  It IS the call, so this is §8.1 at the program's own
     variables — no second proof, and no re-derivation of the bitmask sum. -/
 theorem p94_cost (N C F : Nat) (env : List (String × Nat)) :
     Circ.cost? (("n", N) :: ("cst", C) :: env) []
@@ -138,7 +138,7 @@ theorem r94L_resource_is_not_empty : r94L.resource ≠ [] := by rw [r94L_parse];
 theorem r94_resource_is_not_empty : r94.resource ≠ [] := by rw [r94_parse]; simp
 
 
-/-- §8.3 ★★★★★★ **THE GADGET'S COLUMN.** -/
+/-- §8.3 **THE GADGET'S COLUMN.** -/
 theorem r94L_specCostOK (F : Nat) (c : Ctx) (W K : Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hk : c.lookupVar "k" = ((K : ℕ) : ℂ)) :
     specCostOK r94L d94 (F + 2) c
@@ -162,7 +162,7 @@ theorem r94L_specCostOK (F : Nat) (c : Ctx) (W K : Nat)
   · trivial
 
 
-/-- §8.4 ★★★★★★ **THE PROGRAM'S COLUMN.** -/
+/-- §8.4 **THE PROGRAM'S COLUMN.** -/
 theorem r94_specCostOK (F : Nat) (c : Ctx) (N C : Nat)
     (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((C : ℕ) : ℂ)) :
     specCostOK r94 d94 (F + 2) c
@@ -211,7 +211,7 @@ theorem r94L_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W K : Nat)
   have h2 := hcol _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-- ⚠⚠ INHABITED, AND AT THE RUNG-4 TRAP.  `93`'s defect was that `n` is right exactly at
+/-- INHABITED, AND AT THE RUNG-4 TRAP.  `93`'s defect was that `n` is right exactly at
     `cst = 2^n − 1`; this rung inherits the SAME expression, so the same coincidence exists here and
     the control is chosen off it: at `n = 5, cst = 21` the circuit costs `3` and the row REFUSES
     `5`, while at `n = 4, cst = 15` the two agree. -/

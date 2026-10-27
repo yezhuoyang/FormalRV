@@ -169,7 +169,7 @@ theorem fn_of_ctrlOne (slots : SlotTable) (anc cw : GExpr) {c p : Circ}
   | rz q k => rfl
   | h q => rfl
 
-/-- ★ **The body rules are the body function**: neither weaker nor stronger. -/
+/-- **The body rules are the body function**: neither weaker nor stronger. -/
 theorem ctrlOneG_iff (slots : SlotTable) (anc cw : GExpr) (c p : Circ) :
     ctrlOneG slots anc cw c = some p ↔ CtrlOne slots anc cw c p :=
   ⟨ctrlOne_of_fn slots anc cw c p, fn_of_ctrlOne slots anc cw⟩
@@ -325,7 +325,7 @@ theorem fn_of_elimCtrl (slots : SlotTable) (anc : GExpr) {c p : Circ}
   | cifPar v n c q b hr => simp [elimCtrlG, hr]
   | _ => rfl
 
-/-- ★ **The program rules are the program function.** -/
+/-- **The program rules are the program function.** -/
 theorem elimCtrlG_iff (slots : SlotTable) (anc : GExpr) (c p : Circ) :
     elimCtrlG slots anc c = some p ↔ ElimCtrl slots anc c p :=
   ⟨elimCtrl_of_fn slots anc c p, fn_of_elimCtrl slots anc⟩
@@ -430,7 +430,7 @@ theorem compileWithCtrl_spec {slots : SlotTable} {anc : GExpr} {u : SrcUnit}
       obtain ⟨rfl, rfl⟩ := hc
       exact ⟨rfl, rfl⟩
 
-/-- ★★ **No gadget of an artifact that is `compileWithCtrl` of its source reuses a resource** —
+/-- **No gadget of an artifact that is `compileWithCtrl` of its source reuses a resource** —
 the twins included. -/
 theorem compileWithCtrl_gadgets_no_reuse {slots : SlotTable} {anc : GExpr} {u : SrcUnit}
     {G : List PPMGadget} {T : QParamPPMAST} (h : compileWithCtrl slots anc u = some (G, T))
@@ -439,7 +439,7 @@ theorem compileWithCtrl_gadgets_no_reuse {slots : SlotTable} {anc : GExpr} {u : 
   obtain ⟨u', -, hG, -⟩ := compileWithCtrl_spec h
   exact compileGadgets_no_reuse hG t ht ρ aenv env
 
-/-- ★★ **Nor does its program body.** -/
+/-- **Nor does its program body.** -/
 theorem compileWithCtrl_program_no_reuse {slots : SlotTable} {anc : GExpr} {u : SrcUnit}
     {G : List PPMGadget} {T : QParamPPMAST} (h : compileWithCtrl slots anc u = some (G, T))
     (ρ : Res) (aenv : ArrEnv) (env : VarEnv) : (claims ρ aenv T env).Nodup := by

@@ -34,7 +34,7 @@ noncomputable def pairPrepP (p q u v : Fin n) (M : Square n) : Square n :=
 noncomputable def autoPrepP (x y z p1 q1 p2 q2 p3 q3 : Fin n) : Square n :=
   pairPrepP p3 q3 x y (pairPrepP p2 q2 x z (pairPrepP p1 q1 y z (prepP x y z)))
 
-/-- ★ **The emitted preparation is the wire-operator one.** -/
+/-- **The emitted preparation is the wire-operator one.** -/
 theorem rv_autoPrepW {x y z p1 q1 p2 q2 p3 q3 : Fin n} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
     rv n (autoPrepW x y z p1 q1 p2 q2 p3 q3) = autoPrepP x y z p1 q1 p2 q2 p3 q3 := by
   have hH : ∀ w : Fin n, rv n (wireOp n w hMatrix) = uc_eval (BaseUCom.H w : BaseUCom n) := by

@@ -21,7 +21,7 @@ open FormalRV.QParamSpec.SeqBasisWriter FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder FormalRV.Examples.MeasAdder.Spec
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.Program.GateLang
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open ConstAdders CarryClean
 
 qparmspec_def row from "FormalRV/Audit/Gidney2025/Gidney2025.prog"

@@ -8,7 +8,7 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.StepPositions
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 /-! ## Tick 76 — Deliverable D: One-step state equality. -/
@@ -409,4 +409,4 @@ theorem modmult_const_gate_target_decode_qstart
         hbits hN_pos hN hN2 (le_refl _) h_flag_lt_qstart h_workspace h_dim_covers_mult]
   exact modmult_acc_spec_eq_mul_mod bits N a m hN_pos hm
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

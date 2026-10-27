@@ -36,7 +36,7 @@ import FormalRV.Arithmetic.Correctness
 namespace FormalRV.Contract.GateIR
 
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 universe u
 
@@ -121,7 +121,7 @@ def gcountModel : CostModel Gate Nat := { name := "gcount", eval := Gate.gcount 
 /-- Sequential depth. -/
 def depthModel : CostModel Gate Nat := { name := "depth", eval := Gate.depth }
 
--- ★ These three took an `inState : Cfg → (Nat → Bool)` that their proofs
+-- These three took an `inState : Cfg → (Nat → Bool)` that their proofs
 -- (`⟨fun _ _ => rfl⟩`) never used: `Additive` was stated over `Sequential φ`, so
 -- naming a cost fact required fixing an interpretation.  With `Additive` over
 -- `SeqOp` the parameter is gone, and with it the reason a resource claim about

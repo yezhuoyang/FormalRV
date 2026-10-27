@@ -11,7 +11,7 @@ only the address's flag can be set, so the rows write the address's entry under 
 control and nothing else. This module lowers the parsed call, gives the loop its word map, and
 follows the lookup's states through it. -/
 
-namespace CxDQ
+namespace FormalRV.Audit.CainXu2026.CxDQ
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -96,7 +96,7 @@ noncomputable def wrCom (dim W fB pb ps sl ss base tOff d : Nat) (T : Nat → Na
     ((List.range W).foldl (fun acc k ↦ Com.useq acc
       (leafCell dim W pb ps sl ss (fB + l) (T (tOff + base + l)) k)) Com.cskip)) Com.cskip
 
-/-- ★ the parsed `decQROMWrite` call lowers to `wrCom` -/
+/-- the parsed `decQROMWrite` call lowers to `wrCom` -/
 theorem wr_lower (dim d W fB pb ps sl ss base tOff F : Nat) (T : Nat → Nat) (aenv : ArrEnv)
     (hT : ∀ n, arrAt aenv "T" n = T n) (env venv : VarEnv) :
     (elabAt cxGadgets aenv (F + 5) env
@@ -121,7 +121,7 @@ theorem wr_lower (dim d W fB pb ps sl ss base tOff F : Nat) (T : Nat → Nat) (a
 def wrStep (W fB pb ps sl ss base tOff : Nat) (T : Nat → Nat) (l x : Nat) : Nat :=
   posXorN pb ps sl ss x (bitN x (fB + l) * T (tOff + base + l)) W
 
-/-- ★ the lowered write acts as the fold of its rows' word maps -/
+/-- the lowered write acts as the fold of its rows' word maps -/
 theorem wr_pairAction {dim d W fB pb ps sl ss base tOff : Nat} {T : Nat → Nat}
     (hinj : PosInj pb ps sl ss W)
     (hfl : ∀ m, m < W → ∀ l, l < 2 ^ d → posWireN pb ps sl ss m ≠ fB + l)
@@ -178,7 +178,7 @@ theorem wrStep_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : 
   · unfold wrStep
     rw [testBit_posXorN_off _ _ _ _ _ _ W q hpos, dqSt_other _ _ _ _ hq hpos]
 
-/-- ★ **the write, on the state after the levels**: the address's entry under the control -/
+/-- **the write, on the state after the levels**: the address's entry under the control -/
 theorem wr_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : Nat)
     (T : Nat → Nat) (cv z : Nat) :
     foldWord (wrStep W fB pb ps sl ss base tOff T) (2 ^ d)
@@ -211,4 +211,4 @@ end States
 #verify_clean wr_pairAction
 #verify_clean wr_state
 
-end CxDQ
+end FormalRV.Audit.CainXu2026.CxDQ

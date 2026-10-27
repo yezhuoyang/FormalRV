@@ -10,7 +10,7 @@ set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareSource
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Arithmetic
 open FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CallFrame

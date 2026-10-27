@@ -110,7 +110,7 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String → Nat
   (hr : SProp'.holds gDefs FL c oprow.requires) (α : ℕ → ℂ)
 include hFL hv hT N hr
 
-/-- ★ the second loop's `requires` at its call context -/
+/-- the second loop's `requires` at its call context -/
 theorem req2 : SProp'.holds gDefs FL (ampC (ctx2 TB c v (cb2 v)) α)
     HoareLoop2Coherent.loopRow.requires := by
   have hw : ∀ s, (ampC (ctx2 TB c v (cb2 v)) α).lookupVar s = (w2v TB v (cb2 v) s : ℂ) :=
@@ -137,7 +137,7 @@ theorem req2 : SProp'.holds gDefs FL (ampC (ctx2 TB c v (cb2 v)) α)
     | (apply holds_lt <;> valn hvv, hw
        all_goals first | omega | (simp only [w2v_md, w2v_cb, l2W] at *; omega))
 
-/-- ★ the reverse second loop's `requires` at its call context -/
+/-- the reverse second loop's `requires` at its call context -/
 theorem req6 : SProp'.holds gDefs FL (ampC (ctx2 TB c v (cb6 v)) α)
     HoareUnloop2Coherent.loopRow.requires := by
   have hw : ∀ s, (ampC (ctx2 TB c v (cb6 v)) α).lookupVar s = (w2v TB v (cb6 v) s : ℂ) :=
@@ -192,7 +192,7 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (v : String → Nat)
   (hr : SProp'.holds gDefs FL c oprow.requires) (α : ℕ → ℂ)
 include hFL hv N hr
 
-/-- ★ the fourth loop's `requires` at its call context -/
+/-- the fourth loop's `requires` at its call context -/
 theorem req4 : SProp'.holds gDefs FL (ampC (ctx4 c v) α) gL4Req.requires := by
   set c4 := ampC (ctx4 c v) α with hc4
   have hw : ∀ s, c4.lookupVar s = (w4v v s : ℂ) := ctx4_values c v hv

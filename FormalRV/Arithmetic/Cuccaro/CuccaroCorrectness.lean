@@ -17,13 +17,13 @@ import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.GateToUCom
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.Framework.Boolean
 
-/-! ⚠ LANE REAP 2026-08-13 — SIX THEOREMS AND A WHOLE SEMANTICS DELETED FROM HERE.
+/-! LANE REAP 2026-08-13 — SIX THEOREMS AND A WHOLE SEMANTICS DELETED FROM HERE.
 
 `FormalRV/Core/Semantics.lean` defined a SECOND basis-state semantics on the `Gate` IR —
 `State n := Fin n → Bool` with `Gate.apply`, `State.getBit`, `State.flipBit`, `mkState3`,
@@ -48,7 +48,7 @@ rest of the repo cites:
 
 The survivors are strictly stronger: arbitrary distinct wires `a b c : Nat`, arbitrary state
 `f : Nat → Bool`, proved by rewriting rather than by enumerating 8 bit patterns.  So the deletion
-loses no fact — it removes a duplicate rail plus six `decide` proofs.  ★ Do NOT reintroduce a
+loses no fact — it removes a duplicate rail plus six `decide` proofs.  Do NOT reintroduce a
 `Fin n → Bool` gate semantics: state new gadget facts against `Gate.applyNat`, parametrically.
 Original module saved at `.autoresearch/ge2021/salvage/lane-reap/Semantics.lean`. -/
 
@@ -249,4 +249,4 @@ theorem cuccaro_input_F_at_a
   have h5 : (2 * i + 2 - 2) / 2 = i := by omega
   rw [h5]
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -38,7 +38,7 @@ def recoverableTest (M L D A R J K : SExpr) : SProp' :=
 variable `a` set. -/
 def Scope (c c' : Ctx) : Prop := c' = c ∨ ∃ i : ℕ, c' = c.withVar "a" (i : ℂ)
 
-/-- ★★ **The expanded test is the recoverable event.** Each operand is read at the fuel the
+/-- **The expanded test is the recoverable event.** Each operand is read at the fuel the
 evaluator uses for it: the `bmodAbs` arguments one level below the comparison. -/
 theorem holds_recoverableTest_iff (de : DefEnv) (fuel : Nat) (c : Ctx)
     (uName nName : String) (hne : nName ≠ uName) (M L D A R J K : SExpr)
@@ -167,7 +167,7 @@ theorem evalF_ehTailBody (de : DefEnv) (fuel : Nat) (c : Ctx) (mN lN AN rN : Str
   push_cast
   ring
 
-/-- ★★ **A call of the source's `ehTail` computes `Recover.ehTail`**, its arguments read one level
+/-- **A call of the source's `ehTail` computes `Recover.ehTail`**, its arguments read one level
 below the call. -/
 theorem evalF_ehTail (de : DefEnv) (fuel : Nat) (c : Ctx) (M L A R : SExpr) (m ℓ a r : Nat)
     (h5 : 5 ≤ ℓ + m)

@@ -10,7 +10,7 @@ set_option relaxedAutoImplicit false
 /-!
 # `FormalRV.Audit.GidneyEkera2021.Semantic.IdealIQFTRead` — `gIdealIQFTRead`'s row
 
-★★★★★★ **ONE OUTER TRIP OF THE SEMI-CLASSICAL INVERSE QFT, AS THE ARTIFACT WRITES IT.**  The unit
+**ONE OUTER TRIP OF THE SEMI-CLASSICAL INVERSE QFT, AS THE ARTIFACT WRITES IT.**  The unit
 is `GE2021.prog`'s
 
     gadget gIdealIQFTRead[q: expWire + (m + 1)*wExp](wExp, expWire, m, nA):
@@ -29,7 +29,7 @@ already-transformed middle `x` of width `ladderLen(wExp, nA, m, 0)`, and this tr
 
 ## How it is proved
 
-★ **The circuit is a SUFFIX of the ladder the vanilla lane already proved.**  Nothing new is
+**The circuit is a SUFFIX of the ladder the vanilla lane already proved.**  Nothing new is
 proved about rotations here.  `iqrCom`/`iqrMat` are `ascCom`/`ascMat` over
 `stageCom dim (expWire + L) (D + ·)` — the SAME `QftInv` stages `Shor.prog`'s inverse QFT is
 built from — with
@@ -53,11 +53,11 @@ so this unit runs stages `D … D + wExp - 1` of one ladder based at `expWire + 
 §11 the two halves meet (`gIdealIQFTRead_spec_is_about_the_parsed_call`), plus anti-vacuity.
 §12 the `resource` column, welded to the elaborated call's `Circ.cost?`.
 
-⚠ `qubits` IS NOT A KEY OF THIS BLOCK.  The `resource` line carries exactly
+`qubits` IS NOT A KEY OF THIS BLOCK.  The `resource` line carries exactly
 `toffoli, t, clifford, rot, meas`; `geIQRReq_resource_is_the_parse` pins that list, so a `qubits`
 key reappearing in the artifact turns this file RED rather than being read as `True`.
 
-⚠ THE ROW IS NOT VACUOUS.  `gIdealIQFTRead_is_satisfiable` exhibits `wExp = 1, expWire = 0, m = 1,
+THE ROW IS NOT VACUOUS.  `gIdealIQFTRead_is_satisfiable` exhibits `wExp = 1, expWire = 0, m = 1,
 nA = 2, dim = 2`, where the floor is `0` and the single stage really runs one controlled rotation
 and one `H`; `iqrCom_witness_is_not_skip` says that circuit is not `cskip`, and
 `geIQRReq_requires_is_inhabited` discharges the block's own `requires` at that point.
@@ -77,7 +77,7 @@ open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.CorpusShor.QftInv
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1W (bandOverW)
--- ⚠ `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
+-- `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
 open Matrix
@@ -91,7 +91,7 @@ theorem iqrFloor_le (wExp mv nA : Nat) : iqrFloor wExp mv nA ≤ mv * wExp :=
 /-- `D = ladderLen(wExp, nA, m, 0)`, in ℕ. -/
 def iqrDepth (wExp mv nA : Nat) : Nat := mv * wExp - iqrFloor wExp mv nA
 
-/-- ★ the circuit `gIdealIQFTRead` lowers to: stages `D … D+wExp-1` of the SAME swap-free
+/-- the circuit `gIdealIQFTRead` lowers to: stages `D … D+wExp-1` of the SAME swap-free
     inverse-QFT ladder the vanilla lane already proved, over the band starting at `expWire + L`. -/
 noncomputable def iqrCom (dim base' D w : Nat) : BaseCom dim :=
   ascCom (fun j => stageCom dim base' (D + j)) w
@@ -253,7 +253,7 @@ theorem iqr_writeBits_eq_bandOverW (b n V : Nat) (g : BasisFn) :
       FormalRV.QParam.Ex1W.bandOverW_off g (fun i => b + i) V n w (fun i hi => h i hi)
     rw [h1, h2]
 
-/-- ★ the THREE-band `assumes` writer, as ONE `bandOverW` over the `p` background. -/
+/-- the THREE-band `assumes` writer, as ONE `bandOverW` over the `p` background. -/
 theorem iqr_writeBits_splice (b D wd x z : Nat) (g : BasisFn) (hx : x < 2 ^ D) :
     writeBits (strideWires (b + D) 1 wd) z (writeBits (strideWires b 1 D) x g)
       = bandOverW g (fun i => b + i) (D + wd) (x + 2 ^ D * z) := by
@@ -503,7 +503,7 @@ theorem iqr_lookupVar_withVar_self (cc : Ctx) (v : String) (zz : ℂ) :
 
 /-! ## §12 THE `resource` COLUMN
 
-⚠ The three cost `define`s (`tIdealRead`, `cliffIdealRead`, `rotIdealRead`) and the elaborated
+The three cost `define`s (`tIdealRead`, `cliffIdealRead`, `rotIdealRead`) and the elaborated
 call's `Circ.cost?` are `Resource/Loops.lean`'s work; all that happens here is that the SAME parsed
 block whose `ensures` §10 proved is the one whose `resource` line is checked. -/
 

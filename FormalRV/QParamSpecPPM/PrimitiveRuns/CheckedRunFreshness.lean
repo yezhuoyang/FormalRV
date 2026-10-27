@@ -26,7 +26,7 @@ theorem leaf_fresh {D dim : Nat} {env : VarEnv} {ae : ArrEnv} {off : Nat} {c : C
     ComFresh w Cs := by
   cases h <;> simp only [Circ.toBaseCom, Option.some.injEq] at hs <;> subst Cs
   all_goals
-    simp only [ComFresh, FormalRV.BQAlgo.Gate.toUCom, BaseUCom.X, BaseUCom.H,
+    simp only [ComFresh, FormalRV.Arithmetic.Gate.toUCom, BaseUCom.X, BaseUCom.H,
       BaseUCom.Rz, BaseUCom.CCX, BaseUCom.T, BaseUCom.TDAG,
       BaseUCom.controlled_Rz, BaseUCom.CNOT, BaseUCom.is_fresh]
   all_goals omega

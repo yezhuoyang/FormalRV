@@ -1,6 +1,6 @@
 /-
   FormalRV.QParamSpec.Basis.MxLCFold —
-  ★★★★★★ **THE n-FOLD MIXTURE LEDGER — what every MEASURING `for` LOOP needs.**
+  **THE n-FOLD MIXTURE LEDGER — what every MEASURING `for` LOOP needs.**
 
   ## §0 THE GAP
 
@@ -8,7 +8,7 @@
   (`gLoop2`, `gUnloop2`, `gLoop3`, `gLoop4`, `gUnloop3`) needs the `n`-fold version, and there was
   none — measured 2026-08-29, `grep "MxLC.*foldl"` returns nothing.
 
-  ⚠ WHY THE PURE FOLD DOES NOT SERVE.  `FormalRV.Examples.Grover.Mcz.c_eval_foldl_pureOf` already folds a chain of
+  WHY THE PURE FOLD DOES NOT SERVE.  `FormalRV.Examples.Grover.Mcz.c_eval_foldl_pureOf` already folds a chain of
   cells that map `pureOf ↦ pureOf`.  These loops' cells do NOT: their bodies contain
   `addNoCarryComAt`, which MEASURES, so each cell maps `pureOf ↦ bandMix`.  A mixture of mixtures
   is what the fold has to track, and that is exactly `MxLC`.
@@ -17,7 +17,7 @@
 
   `MxLC dim base k C F` says `C` sends `pureOf f` to `bandMix dim base k (F f)` whenever the `k`
   record slots at `base` start clean.  Trips must therefore write ADJACENT record bands: trip `k`
-  at `base + Σ_{j<k} w j`, width `w k`.  ★ That is exactly the layout the artifacts use — e.g.
+  at `base + Σ_{j<k} w j`, width `w k`.  That is exactly the layout the artifacts use — e.g.
   `gLoop2` places trip `u` at `cb + u*(2D-2-u)` with width `2(D-1-u)-1`, and
 
       (u-1)*(2D-2-(u-1)) + (2(D-1-(u-1))-1)  =  u*(2D-2-u)
@@ -75,16 +75,16 @@ theorem Frames_foldMap (Bw : Nat) (Fc : Nat → BasisFn → BasisFn) :
       exact Frames_comp Bw (foldMap Fc n) (Fc n)
         (ih (fun k hk => hFc k (Nat.lt_succ_of_lt hk))) (hFc n (Nat.lt_succ_self n)) g s b hs
 
-/-- ★★★★★★ **THE n-FOLD MIXTURE LEDGER.**
+/-- **THE n-FOLD MIXTURE LEDGER.**
 
 If trip `k` (for `k < n`) is a mixture ledger of width `w k` at the abutting base
 `base + bandOffset w k`, and every such trip's bit-action fixes the wires below `Bw ≤ base`, then
 the whole `unrollAsc`-shaped fold is a mixture ledger of the SUMMED width, with the composed action.
 
-★ This is the loop rule the measuring `for` loops need: `MxLC_seq'` gives two trips, this gives `n`.
+This is the loop rule the measuring `for` loops need: `MxLC_seq'` gives two trips, this gives `n`.
 Induction on `n`, peeling the LAST trip (`unrollAsc`'s good end).
 
-⚠ THE PER-TRIP HYPOTHESES ARE BOUNDED BY `n`, AND THAT IS NOT COSMETIC.  The first version asked
+THE PER-TRIP HYPOTHESES ARE BOUNDED BY `n`, AND THAT IS NOT COSMETIC.  The first version asked
 for them at EVERY `k`.  That is unusable: a real loop's widths are `Nat`-truncated past its trip
 range — `gLoop2`'s trip `k` has width `2*(D-3-k)+3`, which stops shrinking at `k = D-3` and then
 makes `bandOffset` grow without bound, so the unbounded form demands ledgers that overflow `dim`
@@ -123,7 +123,7 @@ theorem MxLC_foldl {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
 
 
 
-/-! ## §2b ★★★★★ THE SHAPE A LOWERED `for` LOOP ACTUALLY LANDS ON
+/-! ## §2b THE SHAPE A LOWERED `for` LOOP ACTUALLY LANDS ON
 
 §2 states the ledger over `(List.range n).foldl …`.  But `ExE_Loops.toBaseCom_unrollAsc` — the
 lemma that lowers a `.prog` `for` loop cell by cell — emits `comAsc`, a RECURSIVE definition.  The
@@ -142,7 +142,7 @@ theorem comAsc_eq_foldl {dim : Nat} (cell : Nat → BaseCom dim) :
       rw [ih]
       simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
 
-/-- ★★★★★★ **THE n-FOLD LEDGER, AT THE LOWERING'S OWN SHAPE.**  `MxLC_foldl` restated over
+/-- **THE n-FOLD LEDGER, AT THE LOWERING'S OWN SHAPE.**  `MxLC_foldl` restated over
 `comAsc`, so a row can go straight from `toBaseCom_unrollAsc` to the ledger with no shape step. -/
 theorem MxLC_comAsc {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
     (Fc : Nat → BasisFn → BasisFn) (w : Nat → Nat)
@@ -169,7 +169,7 @@ slots at `u*(2D-2-u)`; the next trip's base is the previous base plus the previo
 at a concrete `D` so the arithmetic in §1's header is not merely asserted. -/
 theorem gLoop2_bands_abut (D u : Nat) (hu : u + 1 < D) :
     u * (2 * D - 2 - u) + (2 * (D - 1 - u) - 1) = (u + 1) * (2 * D - 2 - (u + 1)) := by
-  -- ⚠ `omega` is linear and `ring_nf` cannot see through Nat subtraction, so CLEAR the
+  -- `omega` is linear and `ring_nf` cannot see through Nat subtraction, so CLEAR the
   -- subtractions first: with `u + 1 < D` write `D = u + s + 2` and every term is a sum.
   obtain ⟨s, rfl⟩ : ∃ s, D = u + s + 2 := ⟨D - u - 2, by omega⟩
   have e1 : 2 * (u + s + 2) - 2 - u = u + 2 * s + 2 := by omega

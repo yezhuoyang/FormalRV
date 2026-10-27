@@ -1,7 +1,7 @@
 /- PowerOfTwoCase — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase.FrameRestorationAndUnderflowFlag
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -410,4 +410,4 @@ These frame lemmas close the gap-position blocker identified in the
 previous section. -/
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -110,7 +110,7 @@ theorem mx_repr (t : Nat) (h2 : (w "W3a" - 2) * w "W3b" ≤ t) :
   unfold lkN owN swN
   omega
 
-/-- ★ The forward record positions are pairwise distinct. -/
+/-- The forward record positions are pairwise distinct. -/
 theorem rec_inj (s t : Nat) (hs : s < recNN w) (ht : t < recNN w)
     (he : recPosW w s = recPosW w t) : s = t := by
   have hh := g.hl.all
@@ -245,7 +245,7 @@ theorem outIn_ite (T : Tables) (w : String → Nat) (z d q : Nat) :
 #verify_clean inIn_ite
 #verify_clean outIn_ite
 
-/-- ★ The forward round on `l3Old(u)` at window `u+2` is `l3Old(u+1)`. -/
+/-- The forward round on `l3Old(u)` at window `u+2` is `l3Old(u+1)`. -/
 theorem new_eq (T : Tables) (w : String → Nat) (u d : Nat) (hj : jR w = u + 2)
     (hp : 0 < T.pr (w "i")) (hcap : T.pr (w "i") ≤ 2 ^ (w "W3b" * w "w3")) :
     newN T w (d / 2 ^ ((u + 2) * w "w3") % 2 ^ w "w3") (oldN T (w "w3") (w "i") d u) =
@@ -288,7 +288,7 @@ theorem lab_rec (f : Nat → Bool) (t : Nat) (ht : t < recNN w) :
     writeBits (recWires w) (w "rec") f (recPosW w t) = (w "rec").testBit t :=
   writeBits_map_at _ _ _ (fun s t hs ht he ↦ rec_inj w g s t hs ht he) f t ht
 
-/-- ★ A member of the round's `assumes` is a round `Member`. -/
+/-- A member of the round's `assumes` is a round `Member`. -/
 theorem inLab_member (hp : 0 < T.pr (w "i")) (hcap : T.pr (w "i") ≤ 2 ^ (w "W3b" * w "w3")) :
     Member T w (w "rec" / 2 ^ (uR w * w "W3b") % 2 ^ w "W3b")
       (w "rec" / 2 ^ ((w "W3a" - 2) * w "W3b" + uR w * (w "ell" + 1)) % 2 ^ (w "ell" + 1))
@@ -408,7 +408,7 @@ theorem inLab_member (hp : 0 < T.pr (w "i")) (hcap : T.pr (w "i") ≤ 2 ^ (w "W3
     rw [hu]
     congr 1; omega
 
-/-- ★ The round's output on a member is the member's `ensures` label. -/
+/-- The round's output on a member is the member's `ensures` label. -/
 theorem updRes_eq (q : Nat) (hq : q < w "dim") :
     updRes w (inLab T w z d) (oldN T (w "w3") (w "i") d (uR w)) q = outLab T w z d q := by
   have hh := g.hl.all

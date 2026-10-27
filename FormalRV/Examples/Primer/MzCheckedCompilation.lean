@@ -7,7 +7,7 @@ import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
 The exact source quantum proof is reused. Its optional source outcome proof names the actual
 parsed source row and actual source command; target outcomes follow by compiler correctness.
 
-⚠ P8 v3 (2026-10-03): the artifact's `mz` row now prints `within ||Tr_anc(.)||_1 <= 2 * (L_mz)`
+P8 v3 (2026-10-03): the artifact's `mz` row now prints `within ||Tr_anc(.)||_1 <= 2 * (L_mz)`
 and its two `=` outcomes as four relaxed one-sided bounds.  The checker below is the exact
 (noiseless) compilation checker, so its target is the exact row: `checkedTarget` is the source's
 `spec mz:` read in the artifact's definitions (`qppm_source_row_def`, the same four constants

@@ -126,7 +126,7 @@ theorem get_append (β env : VarEnv) (s : String) :
 theorem eval_var_any (e : VarEnv) (ae ae' : ArrEnv) (s : String) :
     (GExpr.var s).eval e ae = (GExpr.var s).eval e ae' := by simp [nexpr_eval]
 
-/-- ★ Substituting literals is extending the environment. -/
+/-- Substituting literals is extending the environment. -/
 theorem eval_subst_lit (β : List (String × Nat)) (env : VarEnv) (ae : ArrEnv) :
     ∀ e : GExpr, (e.subst (litSub β)).eval env ae = e.eval (β ++ env) ae := by
   intro e
@@ -220,7 +220,7 @@ def calleesC : Circ → List String
   | .cifPar _ _ _ _ b => calleesC b
   | _ => []
 
-/-- ★ **No gadget captures a global.**  `S n` over-approximates the names gadget `n` reads without
+/-- **No gadget captures a global.**  `S n` over-approximates the names gadget `n` reads without
 binding them, in its own body and through its callees; none of these is a formal of a caller.
 The source elaborator substitutes a caller's formals away before it elaborates a callee, while
 `inst` binds them in the environment, so a callee's global of the same name as a caller's formal
@@ -513,7 +513,7 @@ def readsC (S : String → List String) (c : Circ) : List String :=
 
 variable (S : String → List String)
 
-/-- ★ **Elaboration reads only the free variables and the callees' globals.** -/
+/-- **Elaboration reads only the free variables and the callees' globals.** -/
 theorem elab_agree (gs : GadgetEnv) (ae : ArrEnv)
     (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true) (hS : NoCapture gs S) :
     ∀ (f : Nat) (c : Circ) (e₁ e₂ : VarEnv), callOK gs c = true → Agrees (readsC S c) e₁ e₂ →
@@ -722,7 +722,7 @@ theorem filter_keys (v : String) (β : List (String × Nat)) (x : String)
   obtain ⟨p, ⟨hp, _⟩, rfl⟩ := h
   exact ⟨p, hp, rfl⟩
 
-/-- ★★ **Substituting literals, then elaborating, is elaborating with the parameters bound**, when
+/-- **Substituting literals, then elaborating, is elaborating with the parameters bound**, when
 no callee reads, as a global, a name the substitution binds. -/
 theorem elab_subst (gs : GadgetEnv) (ae : ArrEnv)
     (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true) (hS : NoCapture gs S) :
@@ -891,7 +891,7 @@ theorem GAt.subst_iff (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat)
       (key g (le_of_max_le_right hg)).mpr (hf g (le_of_max_le_left hg))⟩
 
 omit S in
-/-- ★★★ **A call executes as its body with the parameters bound**, for a `GadgetsOK` library. -/
+/-- **A call executes as its body with the parameters bound**, for a `GadgetsOK` library. -/
 theorem GAt.call_iff (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) (hgs : GadgetsOK gs)
     {n : String} {args : List GExpr} {d : GadgetDef} (hd : gs.find n = some d)
     (hr : isRev n = false) (env : VarEnv) (off : Nat) (C : FormalRV.Framework.BaseCom dim) :

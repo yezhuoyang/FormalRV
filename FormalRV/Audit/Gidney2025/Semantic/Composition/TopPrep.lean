@@ -139,7 +139,7 @@ theorem gp_pair (z z' : Nat) (hz : z < 2 ^ dim) (hz' : z' < 2 ^ dim) :
   rw [hd z hz, hd z' hz'] at hp
   exact hp
 
-/-- ★ the entry into the gradient frame moves no admitted label -/
+/-- the entry into the gradient frame moves no admitted label -/
 theorem prep_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < dim)
     (hB : ∀ w ∈ B, w < dim) (hWB : ∀ w ∈ B, ∀ q ∈ W, q ≠ w)
     (hBoff : ∀ q ∈ B, ∀ i, i < M → wire A i ≠ q)

@@ -52,7 +52,7 @@ theorem B2_spect (x : Nat) (hx : v "cb" ≤ x ∧ x < cb3 v) : Spect3 (w3v TB v)
   omega
 
 include h R3 hv3 ht3 hT3 hr3 hrb3 G3 hend3 hp hW3a in
-/-- ★ the third loop on the master family -/
+/-- the third loop on the master family -/
 theorem run3 (B2 : List Nat) (hB2 : ∀ x ∈ B2, v "cb" ≤ x ∧ x < cb3 v)
     (rho2 : DensityMat (v "dim"))
     (I2 : BrInv [] B2 S (fun _ ↦ a)

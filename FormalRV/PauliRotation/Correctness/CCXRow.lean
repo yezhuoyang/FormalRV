@@ -21,7 +21,7 @@ namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
 open FormalRV.BQCode
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (update update_apply)
 open Matrix
 

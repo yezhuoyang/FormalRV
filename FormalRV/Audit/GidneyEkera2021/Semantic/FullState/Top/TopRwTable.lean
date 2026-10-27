@@ -79,7 +79,7 @@ theorem vwWeight_value (F : Nat) (c : Ctx) (Be Ge Le Ve : SExpr) (bits G L v : N
       (valN_sub _ _ _ _ _ _ _ (x "v" v rfl) hPG (by omega)) (x "pieceLen" L rfl) (by omega))
       (x "gSep" G rfl)) (x "pieceLen" L rfl)
 
-/-- ★ the `geSourceWindow`, evaluated -/
+/-- the `geSourceWindow`, evaluated -/
 theorem srcWin_value (F : Nat) (c : Ctx) (args : List SExpr) (bits G L W k y : Nat)
     (hb : 0 < bits) (hg : 0 < G)
     (hargs : args.map (SExpr.evalF newDefs (F + 4) c) =
@@ -139,7 +139,7 @@ theorem new_table_lookup : newDefs.find? (fun p ↦ p.1 == "geTableValue") =
 /-- the source's table answers the straddled factor's lookups -/
 theorem new_straddle_defs : StraddleDefs newDefs := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-- ★ the `geTableValue`, evaluated -/
+/-- the `geTableValue`, evaluated -/
 theorem tableRw_value (F : Nat) (c : Ctx) (args : List SExpr)
     (bits N g gInv wE wM G L nA nE m pass k a : Nat)
     (hN : 0 < N) (hb : 0 < bits) (hg : 0 < G)

@@ -21,7 +21,7 @@ import FormalRV.Arithmetic.GateToUCom
 
 namespace FormalRV.CFS
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-- `q` is not any qubit index touched by `g`. -/
 def Avoids (q : Nat) : Gate → Prop
@@ -97,7 +97,7 @@ def controlTcount : Gate → Nat
   | Gate.CCX _ _ _ => 21
   | Gate.seq g₁ g₂ => controlTcount g₁ + controlTcount g₂
 
-/-- **★ CONTROL SEMANTICS ★.**  `controlGate flag anc g` acts as `g` when the flag is set and as the
+/-- **CONTROL SEMANTICS .**  `controlGate flag anc g` acts as `g` when the flag is set and as the
     identity when it is clear, on any well-typed `g` disjoint from `flag`/`anc` with `anc` clean. -/
 theorem controlGate_applyNat (dim flag anc : Nat) :
     ∀ (g : Gate), Gate.WellTyped dim g → Avoids flag g → Avoids anc g → anc ≠ flag →

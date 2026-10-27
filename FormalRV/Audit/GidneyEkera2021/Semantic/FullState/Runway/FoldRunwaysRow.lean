@@ -92,7 +92,7 @@ theorem rwFoldSum_value (F : Nat) (c : Ctx) (Ge Le Re Ze Pe : SExpr) (G L R z p 
       (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "R" R rfl _) (valN_mul _ _ _ _ _ _ _
         (v "p" p rfl _) (v "pieceLen" L rfl _))) (v "gSep" G rfl _)) hw)
 
-/-- ★ the recursive body, with its six parameters bound -/
+/-- the recursive body, with its six parameters bound -/
 theorem rwFold_body_value {G L R P z : Nat} (hGL : G ≤ L) : ∀ (n F : Nat) (c : Ctx),
     c.lookupVar "p" = (n : ℂ) → c.lookupVar "gSep" = (G : ℂ) →
     c.lookupVar "pieceLen" = (L : ℂ) → c.lookupVar "R" = (R : ℂ) →
@@ -149,7 +149,7 @@ theorem rwFold_body_value {G L R P z : Nat} (hGL : G ≤ L) : ∀ (n F : Nat) (c
     rw [Nat.shiftRight_eq_div_pow]
     exact valN_shr _ _ _ _ _ _ _ (hS (F + 3 * n + 3)) (hw _)
 
-/-- ★ `rwFolded` of the register at `R` -/
+/-- `rwFolded` of the register at `R` -/
 theorem rwFolded_value (F : Nat) (c : Ctx) (Be Ge Le Re Ze : SExpr) (bits G L R z : Nat)
     (hb : 0 < bits) (hg : 0 < G) (hGL : G ≤ L)
     (hB : SExpr.evalF newDefs (F + 3 * ((bits + G - 1) / G - 1) + 6) c Be = (bits : ℂ))
@@ -222,7 +222,7 @@ theorem clr_scratch {G L P R ob : Nat} (z : Nat) :
   unfold clrFoldN
   exact getRegN_setRegN_zero_sub ⟨le_rfl, le_rfl⟩
 
-/-- ★ the fold loop over the per-runway fold rows -/
+/-- the fold loop over the per-runway fold rows -/
 theorem fold_loop {dim P G L R ob : Nat} (Gm : RwGeom dim P G L R ob) (Cm : Nat → BaseCom dim)
     (hcells : ∀ k, k + 1 < P →
       PairAction (Cm k) (fun w ↦ foldZ0N (L - G) (R + P * L + k) ob w)
@@ -240,7 +240,7 @@ theorem fold_loop {dim P G L R ob : Nat} (Gm : RwGeom dim P G L R ob) (Cm : Nat 
         (fun z hz ↦ rwFoldN_lt Gm (clrFoldN_lt Gm hz) k (by omega))).congr_inp
           (fun z _ ↦ (hs z).1)).congr (fun z _ ↦ by rw [(hs z).2]))
 
-/-- ★ the unfold loop, descending, over the per-runway unfold rows -/
+/-- the unfold loop, descending, over the per-runway unfold rows -/
 theorem unfold_loop {dim P G L R ob : Nat} (Gm : RwGeom dim P G L R ob)
     (Cm : Nat → BaseCom dim)
     (hcells : ∀ k, k + 1 < P →

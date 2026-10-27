@@ -86,8 +86,8 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open FormalRV.Framework.BaseUCom (proj)
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
-open VerifiedShor
+open FormalRV.Arithmetic
+open FormalRV.Shor.VerifiedShor
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.WindowedComposedAt (modExpAt)
 open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product)
@@ -164,7 +164,7 @@ def EGate.WellTypedAt (dim : Nat) : EGate → Prop
 /-! ## §3. THE REUSABLE LIFT — measured EGate = its Boolean semantics on basis
        (clean-ancilla) states, lifted from the gadget to the whole circuit. -/
 
-/-- **★ THE LIFT ★ — the measured-uncompute principle, whole-circuit.**  For
+/-- **THE LIFT — the measured-uncompute principle, whole-circuit.**  For
     every well-typed measured EGate `g` and every computational basis state `f`,
     the measured channel `c_eval (EGate.toCom dim g)` sends the basis density
     `|f⟩⟨f|` to `|EGate.applyNat g f⟩⟨…|` — i.e. the measured circuit acts

@@ -75,7 +75,7 @@ theorem autoK_rv {a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim}
     Bool.false_eq_true, Bool.true_and, Bool.and_true, Bool.false_and, Bool.and_false, rv_one,
     rv_zW, Idx.ma, Idx.mb, Idx.mc, Idx.sx, Idx.sy, Idx.sz]
 
-/-- ★★ **One branch of the `|AutoCCZ>` template is `CCZ`**, as the channel builds it. -/
+/-- **One branch of the `|AutoCCZ>` template is `CCZ`**, as the channel builds it. -/
 theorem autoK_eq {a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim}
     (hd : [a, b, c, x, y, z, p1, q1, p2, q2, p3, q3].Nodup)
     (ma mb mc sx sy sz s1 s2 t1 t2 w1 w2 : Bool) :

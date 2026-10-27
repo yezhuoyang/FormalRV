@@ -18,7 +18,7 @@ namespace FormalRV.Shor.EkeraHastad.Lattice2D
 
 open scoped BigOperators
 
-/-- ★ **1-D packing**: reals in `[-w, w]`, pairwise at least `δ > 0` apart, number at most
+/-- **1-D packing**: reals in `[-w, w]`, pairwise at least `δ > 0` apart, number at most
 `2w/δ + 1`. -/
 theorem card_le_of_separated (T : Finset ℝ) (w δ : ℝ) (hδ : 0 < δ) (hw0 : 0 ≤ w)
     (hw : ∀ t ∈ T, |t| ≤ w) (hsep : ∀ t ∈ T, ∀ t' ∈ T, t ≠ t' → δ ≤ |t - t'|) :
@@ -62,7 +62,7 @@ theorem card_le_of_separated (T : Finset ℝ) (w δ : ℝ) (hδ : 0 < δ) (hw0 :
 theorem along_across (p q a y : ℝ) :
     (p * a + q * y) ^ 2 + (p * y - q * a) ^ 2 = (p ^ 2 + q ^ 2) * (a ^ 2 + y ^ 2) := by ring
 
-/-- ★ **Coset points have cross products congruent mod `M`** relative to any lattice vector
+/-- **Coset points have cross products congruent mod `M`** relative to any lattice vector
 `b = (p, q)`, `q ≡ p j`: for `(a, y), (a', y')` with `y ≡ a j + c`, `y' ≡ a' j + c`,
 `M ∣ p (y - y') - q (a - a')`. -/
 theorem cross_dvd (M j c p q a y a' y' : ℤ) (hb : M ∣ q - p * j)
@@ -94,7 +94,7 @@ theorem integral_half_disk (R : ℝ) (hR : 0 ≤ R) :
   field_simp at hc
   linarith
 
-/-- ★ **Chords on separated lines**: heights `h ∈ H` in `[-R, R]`, pairwise at least `s` apart,
+/-- **Chords on separated lines**: heights `h ∈ H` in `[-R, R]`, pairwise at least `s` apart,
 have `∑ √(R² - h²) ≤ πR²/(2s) + 3R`. -/
 theorem sum_chords_le (R s : ℝ) (hR : 0 ≤ R) (hs : 0 < s) (H : Finset ℝ)
     (hH : ∀ h ∈ H, |h| ≤ R) (hsep : ∀ h ∈ H, ∀ h' ∈ H, h ≠ h' → s ≤ |h - h'|) :
@@ -216,7 +216,7 @@ def nrm (w : ℤ × ℤ) : ℤ := w.1 ^ 2 + w.2 ^ 2
 
 theorem nrm_nonneg (w : ℤ × ℤ) : 0 ≤ nrm w := by unfold nrm; positivity
 
-/-- ★ **A shortest nonzero vector of `L_j` exists.** -/
+/-- **A shortest nonzero vector of `L_j` exists.** -/
 theorem exists_shortest (M : ℕ) (hM : 0 < M) (j : ℤ) :
     ∃ b : ℤ × ℤ, InL M j b ∧ b ≠ 0 ∧ ∀ w, InL M j w → w ≠ 0 → nrm b ≤ nrm w := by
   classical
@@ -241,7 +241,7 @@ theorem exists_shortest (M : ℕ) (hM : 0 < M) (j : ℤ) :
       rcases hin with (h | h) | (h | h) <;> nlinarith [sq_nonneg w.1, sq_nonneg w.2]
     linarith
 
-/-- ★ **Pigeonhole**: `L_j` has a nonzero vector with `‖w‖² ≤ 2M + 6√M + 9`. -/
+/-- **Pigeonhole**: `L_j` has a nonzero vector with `‖w‖² ≤ 2M + 6√M + 9`. -/
 theorem exists_short_vector (M : ℕ) (hM : 1 ≤ M) (j : ℤ) :
     ∃ w : ℤ × ℤ, InL M j w ∧ w ≠ 0 ∧ nrm w ≤ 2 * M + 6 * Nat.sqrt M + 9 := by
   classical
@@ -332,7 +332,7 @@ noncomputable def diskPts (M : ℕ) (j c : ℤ) (R : ℕ) : Finset (ℤ × ℤ) 
   (Finset.Icc (-(R : ℤ)) R ×ˢ Finset.Icc (-(R : ℤ)) R).filter
     (fun w ↦ (M : ℤ) ∣ w.2 - (w.1 * j + c) ∧ nrm w ≤ (R : ℤ) ^ 2)
 
-/-- ★★ **Coset points in a disk, counted along a shortest vector** `b` of `L_j`:
+/-- **Coset points in a disk, counted along a shortest vector** `b` of `L_j`:
 at most `πR²/M + 6R/|b| + 2R|b|/M + 1`. -/
 theorem card_diskPts_le (M : ℕ) (hM : 0 < M) (j c : ℤ) (R : ℕ) (b : ℤ × ℤ)
     (hbL : InL M j b) (hb0 : b ≠ 0) (hbmin : ∀ w, InL M j w → w ≠ 0 → nrm b ≤ nrm w) :

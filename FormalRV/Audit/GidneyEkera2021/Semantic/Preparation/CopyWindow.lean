@@ -18,14 +18,14 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
--- ⚠ `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
+-- `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
 
-/-! ## §1b ★★★★★★ THE `Nat` MODEL OF `xorBitAt` AND `copyWindow` — the arithmetic half of
+/-! ## §1b THE `Nat` MODEL OF `xorBitAt` AND `copyWindow` — the arithmetic half of
 `copyWindowTo`, with NO parse in it
 
-★ Written first and kept separate on purpose: these are statements about `Nat`, so they can be read
+Written first and kept separate on purpose: these are statements about `Nat`, so they can be read
 and checked without any of the `.prog` machinery, and a fuel-bookkeeping mistake in the value chain
 (§3) cannot silently change what they say.
 
@@ -34,18 +34,18 @@ and checked without any of the `.prog` machinery, and a fuel-bookkeeping mistake
     define copyWindow(n+1, f, w, yBase, j, addrBase) =
              xorBitAt(copyWindow(n, …), copyTgt(addrBase, n), bit(f, copySrc(w, yBase, j, n)))
 
-⚠ `xorBitAt` is "x with bit p replaced by `x_p ⊕ v`" written out in ARITHMETIC, and the three
+`xorBitAt` is "x with bit p replaced by `x_p ⊕ v`" written out in ARITHMETIC, and the three
 summands occupy DISJOINT bit ranges — below `p`, exactly `p`, and above `p`.  That is the whole
 content, and `Nat.testBit_two_pow_mul_add` is the primitive that reads it. -/
 
--- ★ `bitN_lt_two` MOVED TO `BasisRail`, beside the `bitN` it is about — two lanes read it.
+-- `bitN_lt_two` MOVED TO `BasisRail`, beside the `bitN` it is about — two lanes read it.
 
-/-- the `.prog`'s `xorBitAt`, as a `Nat` function.  ⚠ Transcribed operator-for-operator, NOT
+/-- the `.prog`'s `xorBitAt`, as a `Nat` function.  Transcribed operator-for-operator, NOT
 simplified to `x ^^^ (v * 2^p)` — the row must be about what the artifact says. -/
 def xorBitAtN (x p v : Nat) : Nat :=
   x % 2^p + 2^p * (Nat.xor (bitN x p) v) + 2^(p+1) * (x >>> (p+1))
 
-/-- ★ the regrouping that makes the three summands one `2^p * _ + lo`, which is the shape
+/-- the regrouping that makes the three summands one `2^p * _ + lo`, which is the shape
 `Nat.testBit_two_pow_mul_add` consumes. -/
 theorem xorBitAtN_group (x p v : Nat) :
     xorBitAtN x p v = 2^p * (Nat.xor (bitN x p) v + 2 * (x >>> (p+1))) + x % 2^p := by
@@ -53,7 +53,7 @@ theorem xorBitAtN_group (x p v : Nat) :
   have h : (2:Nat)^(p+1) = 2^p * 2 := by rw [pow_succ]
   rw [h]; ring
 
-/-- ★★★★★ **`xorBitAt` TOUCHES BIT `p` AND NOTHING ELSE** — the off-bit half. -/
+/-- **`xorBitAt` TOUCHES BIT `p` AND NOTHING ELSE** — the off-bit half. -/
 theorem testBit_xorBitAtN_off (x p v q : Nat) (hv : v < 2) (hq : q ≠ p) :
     Nat.testBit (xorBitAtN x p v) q = Nat.testBit x q := by
   have hb : Nat.xor (bitN x p) v < 2 := by
@@ -73,7 +73,7 @@ theorem testBit_xorBitAtN_off (x p v q : Nat) (hv : v < 2) (hq : q ≠ p) :
     congr 1
     omega
 
-/-- ★★★★★ …and the AT-bit half: bit `p` becomes `x_p ⊕ v`. -/
+/-- …and the AT-bit half: bit `p` becomes `x_p ⊕ v`. -/
 theorem testBit_xorBitAtN_at (x p v : Nat) (hv : v < 2) :
     Nat.testBit (xorBitAtN x p v) p = xor (Nat.testBit x p) (decide (v = 1)) := by
   have hb : Nat.xor (bitN x p) v < 2 := by
@@ -88,18 +88,18 @@ theorem testBit_xorBitAtN_at (x p v : Nat) (hv : v < 2) :
   unfold bitN
   cases hx : Nat.testBit x p <;> interval_cases v <;> simp [Nat.testBit] <;> decide
 
-/-- the `.prog`'s `copyWindow`, as a `Nat` function.  ⚠ The recursion variable is the FIRST
+/-- the `.prog`'s `copyWindow`, as a `Nat` function.  The recursion variable is the FIRST
 argument and counts trips, exactly as the `define`'s `0` / `n+1` split does. -/
 def copyWindowN (f w yBase j addrBase : Nat) : Nat → Nat
   | 0     => f
   | n + 1 => xorBitAtN (copyWindowN f w yBase j addrBase n) (addrBase + n)
                (bitN f (yBase + j * w + n))
 
-/-- ★★★★★★ **WHAT `copyWindow` DOES TO EACH WIRE** — and it is the whole mathematical content of
+/-- **WHAT `copyWindow` DOES TO EACH WIRE** — and it is the whole mathematical content of
 the row.  Trip `i` XORs source bit `i` into target wire `addrBase + i`; every other wire is
 untouched.
 
-⚠ THE DISJOINTNESS `requires` IS LOAD-BEARING HERE AND NOWHERE ELSE: without it a later trip could
+THE DISJOINTNESS `requires` IS LOAD-BEARING HERE AND NOWHERE ELSE: without it a later trip could
 read a wire an earlier trip had already written, and `f`'s bit would not be the source. -/
 theorem testBit_copyWindowN_off (f w yBase j addrBase : Nat) :
     ∀ (n q : Nat), (∀ i, i < n → q ≠ addrBase + i) →
@@ -137,9 +137,9 @@ theorem testBit_copyWindowN_at (f w yBase j addrBase : Nat) :
         rw [testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two f _) hne]
         exact ih i (by omega)
 
-/-! ## §1c ★★★★★★ THE VALUE CHAIN — four `define`s, three of them NESTED
+/-! ## §1c THE VALUE CHAIN — four `define`s, three of them NESTED
 
-⚠⚠ **THE FUEL IS THE HARD PART AND IT IS ARITHMETIC, NOT TASTE.**  `.app` is the only
+**THE FUEL IS THE HARD PART AND IT IS ARITHMETIC, NOT TASTE.**  `.app` is the only
 fuel-consuming arm, and `copyWindow`'s body nests four calls:
 
     copyWindow(n)  =  xorBitAt( copyWindow(n-1),  copyTgt(…),  bit(f, copySrc(…)) )
@@ -149,7 +149,7 @@ so from `F'` at level `n` the RECURSIVE call sits at `F' - 2`, while `copySrc` �
 needs `F' - 3 ≥ 1`.  Level `n` therefore needs `F' = F + 2n + 2`: the `+2` is what makes the FIRST
 recursive level reach `copySrc`, and `F + 2n + 1` would fail there and nowhere else.
 
-★ All six arguments of the outer call are plain VARIABLES (`copyWindow(w, f, w, yBase, j,
+All six arguments of the outer call are plain VARIABLES (`copyWindow(w, f, w, yBase, j,
 addrBase)`), so their hypotheses are `∀ fuel` — a lookup ignores fuel.  Only the recursion argument
 `n - 1` moves, and it becomes a lookup in the substituted context, exactly as Rail §8a′'s
 `hpred` does. -/
@@ -231,8 +231,8 @@ theorem ge_copyTgt_value (F : Nat) (c : Ctx) (Ae Ie : SExpr) (addrBase i : Nat)
   rw [hu, hA, hI]
   exact valN_add _ _ _ _ _ addrBase i (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
 
-/-- ★★★★★ `xorBitAt` AS A VALUE — `xorBitAtN`, operator for operator.
-⚠ Fuel `F+2`: the unfold costs one and the `bit(x, p)` inside the body costs the second. -/
+/-- `xorBitAt` AS A VALUE — `xorBitAtN`, operator for operator.
+Fuel `F+2`: the unfold costs one and the `bit(x, p)` inside the body costs the second. -/
 theorem ge_xorBitAt_value (F : Nat) (c : Ctx) (Xe Pe Ve : SExpr) (x p v : Nat)
     (hX : SExpr.evalF geDefs (F+1) c Xe = ((x : ℕ) : ℂ))
     (hP : SExpr.evalF geDefs (F+1) c Pe = ((p : ℕ) : ℂ))
@@ -264,7 +264,7 @@ theorem ge_xorBitAt_value (F : Nat) (c : Ctx) (Xe Pe Ve : SExpr) (x p v : Nat)
     fun _ => valN_var _ _ _ _ _ rfl
   have hbit : SExpr.evalF geDefs (F+1) c' (SExpr.app "bit" [.var "x", .var "p"])
       = ((bitN x p : Nat) : ℂ) := bit_value_gen geDefs ge_bit_lookup F c' _ _ x p (hx _) (hp _)
-  -- ⚠ `valN_mod` carries a POSITIVITY side condition, and `valN_shr` concludes at `/ 2^k`
+  -- `valN_mod` carries a POSITIVITY side condition, and `valN_shr` concludes at `/ 2^k`
   --   while `xorBitAtN` is written with `>>>` — `Nat.shiftRight_eq_div_pow` is the bridge.
   have hshr : SExpr.evalF geDefs (F+1) c' (SExpr.shr (.var "x") (SExpr.add (.var "p") (.lit 1)))
       = ((x >>> (p+1) : Nat) : ℂ) := by
@@ -284,8 +284,8 @@ theorem ge_xorBitAt_value (F : Nat) (c : Ctx) (Xe Pe Ve : SExpr) (x p v : Nat)
         (valN_add _ _ _ _ _ p 1 (hp _) (valN_lit _ _ _ _)))
       hshr)
 
-/-- ★★★★★★ **`copyWindow` AS A VALUE** — the recursive chain, and the one that needed the fuel
-count above.  ⚠ `F + 2n + 2`: each level costs TWO (the `xorBitAt` wrapper plus the recursive call
+/-- **`copyWindow` AS A VALUE** — the recursive chain, and the one that needed the fuel
+count above.  `F + 2n + 2`: each level costs TWO (the `xorBitAt` wrapper plus the recursive call
 inside its first argument), and the `+2` is what lets the FIRST recursive level reach `copySrc`,
 which sits three `.app`s down.  At `F + 2n + 1` it fails there and nowhere else. -/
 theorem ge_copyWindow_value (f w yBase j addrBase : Nat) :
@@ -424,13 +424,13 @@ theorem ge_copyWindow_value (f w yBase j addrBase : Nat) :
         assumes   {{ |f⟩_q[0, dim) }}
         ensures   {{ |copyWindow(w, f, w, yBase, j, addrBase)⟩_q[0, dim) }}
 
-★★ **THE ONLY REMAINING ROW §9d REACHES.**  Its band is `q[0, dim)` — CONTIGUOUS AT BASE ZERO,
+**THE ONLY REMAINING ROW §9d REACHES.**  Its band is `q[0, dim)` — CONTIGUOUS AT BASE ZERO,
 which is exactly `specTriple_of_range_row`'s scope and exactly what every QCLA row is not.  So the
 binder and band plumbing is free here and the whole cost was the four-`define` value chain above. -/
 
-/-- ★★★★★★ **THE LOOP'S FOLD IS `copyWindowN`.**
+/-- **THE LOOP'S FOLD IS `copyWindowN`.**
 
-⚠⚠ THIS IS WHERE THE DISJOINTNESS `requires` IS SPENT, and it is spent on ONE step: the circuit
+THIS IS WHERE THE DISJOINTNESS `requires` IS SPENT, and it is spent on ONE step: the circuit
 reads the LIVE state for its source, while `copyWindow` reads the ORIGINAL `f`.  Those agree only
 because no earlier trip wrote the source wire — which is exactly
 `∀ i < w . ∀ i2 < w . copySrc(…, i) ≠ copyTgt(…, i2)`.  Drop it and the row is FALSE, not merely

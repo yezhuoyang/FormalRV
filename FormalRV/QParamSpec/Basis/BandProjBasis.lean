@@ -9,7 +9,7 @@ Against `f_to_vec dim f` each factor either acts as the identity (its bit agrees
 annihilates (it disagrees) — so the fold is the identity exactly when EVERY cell agrees, and `0`
 otherwise.  There is no third case, and that is the whole of this file.
 
-★ **WHY IT LIVES HERE AND NOT WHERE IT WAS WRITTEN.**  Both theorems below were `private`/local to
+**WHY IT LIVES HERE AND NOT WHERE IT WAS WRITTEN.**  Both theorems below were `private`/local to
 `Audit/TrivialCircuitFailsTheOutcomesColumn.lean`.  Nothing in them mentions a program, a lane or
 an artifact: they are facts about `bandProj` and `f_to_vec`, i.e. about the layer that DEFINES
 those.  Leaving them up there made them unreachable from any `Semantic/` module without importing
@@ -17,7 +17,7 @@ a file that sits ABOVE the lane aggregators — `TrivialCircuitFailsTheOutcomesC
 `Audit.SemanticEnforcement` → `Audit.GidneyEkera2021.SemanticProof` — which is a BUILD CYCLE.
 `GidneyEkera2021/Semantic/UnlookPhaseup.lean` hit exactly that.
 
-⚠ The fix is EXTRACTION, not duplication: this is the ONE copy, and both
+The fix is EXTRACTION, not duplication: this is the ONE copy, and both
 `Audit/TrivialCircuitFailsTheOutcomesColumn.lean` and
 `Audit/GidneyEkera2021/Semantic/UnlookPhaseup.lean` now read it from here.  A second copy would be
 a second proof path for the same fact, which the chaining discipline forbids.

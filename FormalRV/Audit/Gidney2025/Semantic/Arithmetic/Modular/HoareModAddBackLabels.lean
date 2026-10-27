@@ -26,7 +26,7 @@ structure InputFacts (off bits cb rOff b : Nat) (f : BasisFn) : Prop where
   persistent : f (cb + rOff) = false
 
 def copied (off bits : Nat) (f : BasisFn) : BasisFn :=
-  FormalRV.BQAlgo.Gate.applyNat (.CX (off + (3 * bits + 1)) (off + flagW bits)) f
+  FormalRV.Arithmetic.Gate.applyNat (.CX (off + (3 * bits + 1)) (off + flagW bits)) f
 
 theorem copied_flag (off bits cb rOff b : Nat) (f : BasisFn)
     (hf : InputFacts off bits cb rOff b f) :

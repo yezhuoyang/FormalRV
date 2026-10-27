@@ -1,6 +1,6 @@
 import FormalRV.QParamSpec.GateLocality
 
-/-! ★ **A BASIS ROW'S CELL STEP DETERMINES THE GATE'S CLASSICAL ACTION.**  A `CellStep` on a
+/-! **A BASIS ROW'S CELL STEP DETERMINES THE GATE'S CLASSICAL ACTION.**  A `CellStep` on a
 gate command says every state supported on the `L` cells lands on the `M` cells; read at the
 pure basis state the `L` cells name, with the gate local to those cells and `M` naming the same
 wires, that is the equation `Gate.applyNat g (cells L) = cells M`.  This is what lets a BASIS row
@@ -11,7 +11,7 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare
 
 open FormalRV.Framework FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail FormalRV.BQAlgo
+open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail FormalRV.Arithmetic
 
 /-- the basis state a cell list names (seed `false` everywhere else) -/
 def cellsFn (L : List (Nat × Bool)) : BasisFn :=
@@ -42,7 +42,7 @@ theorem cellStep_meets' {dim : Nat} {C : BaseCom dim} {π : BasisFn → BasisFn}
   rw [hpair.pure] at hout
   exact meets_of_satCells_pure dim M hM _ hout
 
-/-- ★ **THE CLASSICAL ACTION FROM THE CELL STEP.**  With the gate local to the `L` wires and `M`
+/-- **THE CLASSICAL ACTION FROM THE CELL STEP.**  With the gate local to the `L` wires and `M`
 naming exactly those wires, the named basis state maps to the named basis state. -/
 theorem applyNat_eq_of_cellStep {dim : Nat} (g : Gate) (hwt : Gate.WellTyped dim g)
     (L M : List (Nat × Bool)) (h : CellStep dim (gateCom dim g) L M)

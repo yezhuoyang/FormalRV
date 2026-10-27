@@ -5,7 +5,7 @@ set_option maxHeartbeats 1000000
 
 /-! ## Composing rows: reparameterisation, chaining, and the rounds rows' actions -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -107,7 +107,7 @@ theorem cRoundsInv_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : Base
 #verify_clean gRoundsInv_rowAction
 #verify_clean cRoundsInv_rowAction
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## `qclaCarry` and `qclaCarryInv`, from the four rounds rows each
 
@@ -119,13 +119,13 @@ on the rows' words, plus two tree identities: the last generate tree is the firs
 (`cTreeWordN_top`, needs `n < 2·2^lg`), and carry tree `0` is the carry word
 (`cTreeWordN_bottom`). -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxDefs cxGadgets cx_cWordPG_lookup
   cx_cFromPG_lookup cx_bit_lookup cx_cWordPG_value cFromPGBody)
@@ -307,7 +307,7 @@ end Joins
 
 /-! ### `qclaCarry` -/
 
-/-- ★★ **`qclaCarry` FROM ITS FOUR ROUNDS ROWS.** -/
+/-- **`qclaCarry` FROM ITS FOUR ROUNDS ROWS.** -/
 theorem carry_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
     (h : TreeRLk c dim n lg qb st qz qx) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -348,7 +348,7 @@ theorem carry_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
         (fun z _ ↦ by rw [join_Pinv_out T z, cTreeWordN_bottom])
       exact PairAction.then a1 (PairAction.then a2 (PairAction.then a3 a4))
 
-/-- ★★ **`qclaCarryInv` FROM ITS FOUR ROUNDS ROWS.** -/
+/-- **`qclaCarryInv` FROM ITS FOUR ROUNDS ROWS.** -/
 theorem carryInv_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
     (h : TreeRLk c dim n lg qb st qz qx) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -395,19 +395,19 @@ theorem carryInv_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
 #verify_clean carry_parsedCall
 #verify_clean carryInv_parsedCall
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## Tools for `qclaComputeInv`: the band leaves inside a gadget, the carry rows' action,
 and the ripple carry word -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxDefs cxGadgets cx_carryWord_lookup
   cx_carryAt_lookup cx_maj3_lookup cx_bit_lookup cx_carryWord_value carryAtBody maj3Body
@@ -668,7 +668,7 @@ theorem carryWord_val (F : Nat) (c : Ctx) (Ne Ue Ve : SExpr) (n uv vv : Nat)
 #verify_clean carryInv_rowAction
 #verify_clean carryWord_val
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## `qclaComputeInv`, from the `qclaCarryInv`, `qclaInitP` and `qclaInitG` rows
 
@@ -681,12 +681,12 @@ With `u = getRegS(z, qa, st, n)` and `v = getRegS(z, qb, st, n)` the row reads
 The carry-inverse row is read at the word whose `qb` band holds `p = (u − u%2) ⊕ v` and whose
 generate band holds `u ∧ v`; its carry word is `carryWord(n, u, v)` by `bitWord_cPG_cmp`. -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets cmpP cmpG bitWord_cPG_cmp
   testBit_clear_low testBit_clear_low_zero)
@@ -857,7 +857,7 @@ theorem ci_G (z : Nat) :
       Nat.testBit_lt_two_pow (x := ciU n qa st z) (i := i) (lt_of_lt_of_le (getRegSN_lt z qa st n)
         (Nat.pow_le_pow_right (by decide) (by omega : n ≤ i))), Bool.false_and]
 
-/-- ★ the carry-inverse row's input, at the generate/propagate word, is this row's input -/
+/-- the carry-inverse row's input, at the generate/propagate word, is this row's input -/
 theorem ci_join_in (z : Nat) :
     KOut n qb st qz qx (ciZp n qa qb st qz z) = ciIn n qa qb st qz qx z := by
   show setRegN (setRegN (ciZp n qa qb st qz z) qx n 0) qz (n + 1)
@@ -946,7 +946,7 @@ theorem m3_zk (z k : Nat) (hk : k < n) :
     rw [ciV, testBit_getRegSN, decide_eq_true hk, Bool.true_and]]
   cases (ciU n qa st z).testBit k <;> cases (ciV n qb st z).testBit k <;> rfl
 
-/-- ★ after the three rows the carry band and the tree band are clear and `qb` is `v` again -/
+/-- after the three rows the carry band and the tree band are clear and `qb` is `v` again -/
 theorem ci_join_out (z : Nat) : ciM3 n qa qb st qz qx z = ciOut n qz qx z := by
   apply Nat.eq_of_testBit_eq
   intro q
@@ -1029,7 +1029,7 @@ theorem ciZp_lt {dim n lg qa qb st qz qx z : Nat} (K : CmpFacts dim n lg qa qb s
     (hz : z < 2 ^ dim) : ciZp n qa qb st qz z < 2 ^ dim :=
   setRegN_lt (xorRegSN_lt K.T.st0 hz (stride_fit K.T.st0 K.T.fb)) (by have := K.T.fz; omega)
 
-/-- ★★ **`qclaComputeInv` FROM ITS THREE CALLEES' ROWS.** -/
+/-- **`qclaComputeInv` FROM ITS THREE CALLEES' ROWS.** -/
 theorem computeInv_parsedCall (F G dim n lg qa qb st qz qx : Nat) (c : Ctx)
     (h : CILk c dim n lg qa qb st qz qx) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -1100,7 +1100,7 @@ theorem computeInv_parsedCall (F G dim n lg qa qb st qz qx : Nat) (c : Ctx)
 #verify_clean ci_join_out
 #verify_clean computeInv_parsedCall
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## Band shapes: reading a machine word band by band
 
@@ -1110,7 +1110,7 @@ word `z0` had it.  `Shape z0 w fa fb fz fx` records exactly that of `w`; two wor
 shape are equal (`Shape.eq`).  Each callee row's word moves a shape in a way stated once below, so
 a parent composing those rows only tracks four bit functions. -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.QParamSpec.BasisRail
 open GEWordContract CxLevelWords
@@ -1131,7 +1131,7 @@ structure Shape (n qa qb st qz qx : Nat) (z0 w : Nat) (fa fb fz fx : Nat → Boo
   x : ∀ v, v < n → w.testBit (qx + v) = fx v
   o : ∀ q, OffAll n qa qb st qz qx q → w.testBit q = z0.testBit q
 
-/-- ★ two words of one shape are equal -/
+/-- two words of one shape are equal -/
 theorem Shape.eq {z0 w w' : Nat} {fa fb fz fx fa' fb' fz' fx' : Nat → Bool}
     (h : Shape n qa qb st qz qx z0 w fa fb fz fx)
     (h' : Shape n qa qb st qz qx z0 w' fa' fb' fz' fx')
@@ -1309,4 +1309,4 @@ end Moves
 #verify_clean Shape.sumIn
 #verify_clean Shape.notB
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves

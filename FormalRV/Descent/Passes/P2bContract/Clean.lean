@@ -119,7 +119,7 @@ theorem agreeOn_refl (W : List Nat) (M : Square dim) : AgreeOn W M M := rfl
 theorem agreeOn_of_eq {W : List Nat} {M N : Square dim} (h : M = N) : AgreeOn W M N := by
   rw [h]; rfl
 
-/-- ★ **Agreement from the basis.** -/
+/-- **Agreement from the basis.** -/
 theorem agreeOn_of_basis {W : List Nat} (hW : ∀ w ∈ W, w < dim) {M N : Square dim}
     (h : ∀ f, CleanF W f → M * f_to_vec dim f = N * f_to_vec dim f) : AgreeOn W M N := by
   apply FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action
@@ -129,7 +129,7 @@ theorem agreeOn_of_basis {W : List Nat} (hW : ∀ w ∈ W, w < dim) {M N : Squar
     exact h f hf
   · rw [Matrix.mul_assoc, Matrix.mul_assoc, cleanP_dirty hW hf, Matrix.mul_zero, Matrix.mul_zero]
 
-/-- ★ **Sequencing.**  If the first factor's reference commutes with `Π_W` (it neither touches
+/-- **Sequencing.**  If the first factor's reference commutes with `Π_W` (it neither touches
 `W` nor dirties it), agreement composes. -/
 theorem agreeOn_mul {W : List Nat} {X' NX Y' NY : Square dim} (h1 : AgreeOn W X' NX)
     (h2 : AgreeOn W Y' NY) (hc : NX * cleanP dim W = cleanP dim W * NX) :
@@ -166,7 +166,7 @@ theorem frameM_mul {c : Nat} (X Y : BaseCom dim) (hmf : MeasFree Y) (hfr : c ∉
 /-- A density matrix supported on the states clean on `W`. -/
 def Clean (W : List Nat) (ρ : Square dim) : Prop := cleanP dim W * ρ * cleanP dim W = ρ
 
-/-- ★ **Agreement on `W` is equality of the conjugation channels on clean states.** -/
+/-- **Agreement on `W` is equality of the conjugation channels on clean states.** -/
 theorem conj_agree {W : List Nat} {M N ρ : Square dim} (h : AgreeOn W M N) (hρ : Clean W ρ) :
     M * ρ * Mᴴ = N * ρ * Nᴴ := by
   unfold Clean at hρ

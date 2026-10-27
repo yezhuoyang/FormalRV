@@ -284,7 +284,7 @@ theorem via_top (c : Ctx) (u : String → Nat) (FL : Nat)
   exact (holds_agree ["cb"] envOK_loop FL _ (aSrc_ok p hp) (cA c u) c (ag_cA c u)).mpr
     (holds_conj _ _ _ p.2 _ hr)
 
-/-- ★ the `gApproxModexp` requirement at its call context, from the top requirement -/
+/-- the `gApproxModexp` requirement at its call context, from the top requirement -/
 theorem top_req_approx (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (u : String → Nat)
     (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hr : SProp'.holds gDefs FL c trow.requires) :
     SProp'.holds gDefs FL (cA c u) arow.requires := by

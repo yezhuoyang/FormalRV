@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopChain
 
 /-!
-★★ The top's six statements composed on the branch invariant (see `TopChain`).
+The top's six statements composed on the branch invariant (see `TopChain`).
 -/
 
 set_option autoImplicit false

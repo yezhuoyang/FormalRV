@@ -52,7 +52,7 @@ theorem append_lt {dim : Nat} {L M : List (Nat × Bool)} (h1 : ∀ p ∈ L, p.1 
   · exact h1 p hp
   · exact h2 p hp
 
-/-- ★★ statements 7 and 8 on the retained state -/
+/-- statements 7 and 8 on the retained state -/
 theorem top_meas {dim n xw rb cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
     (hxr : xw + n ≤ rb) (hrc : rb + n ≤ cb7) (hcc : cb7 + n ≤ cb8) (hfit : cb8 + RW ≤ dim)
     (hab : ab + RW ≤ cb7)

@@ -48,18 +48,18 @@ qparmspec_def gMxDescReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "m
 qparmspec_def gMzDescReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "mzDescending"
 qparmspec_def gVentCorrectReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "ventCorrectAt"
 
-/-- ★ The shape of the file, pinned, so a drifting `.prog` moves this line. -/
+/-- The shape of the file, pinned, so a drifting `.prog` moves this line. -/
 theorem gGadgets_count : gGadgets.length = 52 := rfl
 
-/-- ★ …and the program block is bound to the unit it NAMES. -/
+/-- …and the program block is bound to the unit it NAMES. -/
 theorem gTopReq_names_its_unit : gTopReq.unit = "gidney2025" := rfl
 
 /-! ## §2 THE CONTEXT
 
-⚠ Built from the PROGRAM's block (`gTopReq`), as every lane does, because `ctxOf` reads the `q:`
+Built from the PROGRAM's block (`gTopReq`), as every lane does, because `ctxOf` reads the `q:`
 width off the block it is given.
 
-⚠⚠ **AND HERE THAT CHOICE HAD TO BE JUSTIFIED, NOT COPIED.**  `gadget-slot-base-is-added-twice-by-
+**AND HERE THAT CHOICE HAD TO BE JUSTIFIED, NOT COPIED.**  `gadget-slot-base-is-added-twice-by-
 the-spec-reader` records that `ctxOf`'s `rbase` is WRONG for a gadget that owns records — and three
 of the five gadgets below (`mxDescending`, `mzDescending`, `ventCorrectAt`) DO touch the classical
 register.  It is still sound HERE for a reason that is specific and checkable: `specCostOK` reads
@@ -90,13 +90,13 @@ theorem look_width (dim n maskBits W width : Nat) :
     (gCtx dim n maskBits W width).lookupVar "width" = ((width : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, gCtx_vars]
 
-/-! ## §3 ★★★ THE PARSE PINS
+/-! ## §3 THE PARSE PINS
 
-⚠ `rfl` against the PARSE.  Every list here was `#eval`'d off the artifact
+`rfl` against the PARSE.  Every list here was `#eval`'d off the artifact
 (`scripts/probes/ProbeGidneyResource.lean`) before it was written down — an obligation's shape is the
 parse, and a hand-written list that merely looks right will not close by `rfl`.
 
-★ NOTE THE RAGGED KEY COUNTS.  `cxCascade` ships SIX keys, `scatterBand` NINE, the other three
+NOTE THE RAGGED KEY COUNTS.  `cxCascade` ships SIX keys, `scatterBand` NINE, the other three
 SEVEN.  A single nine-long `rcases` chain copied from the Cain–Xu lane would not have matched any
 of them; measuring first is what caught that. -/
 

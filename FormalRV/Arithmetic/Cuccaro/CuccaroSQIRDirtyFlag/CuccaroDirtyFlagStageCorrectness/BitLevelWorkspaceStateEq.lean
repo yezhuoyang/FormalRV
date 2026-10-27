@@ -1,7 +1,7 @@
 /- CuccaroDirtyFlagStageCorrectness — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness.ExactLayoutAndFlagUncompute
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -298,4 +298,4 @@ theorem sqir_style_modAddConst_dirtyFlag_state_eq
         h_xc_mod_N_lt).symm
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

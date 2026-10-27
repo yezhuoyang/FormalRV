@@ -15,7 +15,7 @@ import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.PairSupport
 
 /-!
-★ **Gidney2025's `tailAfterPrimes` ROW** — the first measuring-spine row proved as its own
+**Gidney2025's `tailAfterPrimes` ROW** — the first measuring-spine row proved as its own
 parsed `Block`.  The unit runs the first loop once more at `tOff = P·primeStride` (its `gLoop1`
 callee ROW, consumed as a `Block`), measures and resets the dlog rail (the inlined
 `mzDescending` body, `Semantic/MzOutcomes`), and then, window by window, copies the exponent
@@ -83,7 +83,7 @@ theorem relStride_split (v : String → Nat) (h1 : 1 ≤ v "w1" / 2) (h2 : 1 ≤
 
 /-! ## §2 THE FIRST LOOP'S COMMAND AVOIDS EVERY WIRE ABOVE ITS OWN RECORD BAND -/
 
-/-- ★ the whole first-loop command avoids every wire at or above `cb + W1 * recordStride`
+/-- the whole first-loop command avoids every wire at or above `cb + W1 * recordStride`
 (the coherent row's own frame lemma). -/
 theorem loop1_command_avoids (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -394,7 +394,7 @@ theorem iteration_instantiated_lower_parent (G : Nat) (v : String → Nat) (j : 
   rw [FormalRV.QParamSpec.Hoare.toBaseCom_env_congr _ hg (v "dim") aenv env (("j", j) :: env) 0]
   exact iteration_instantiated_lower G v j aenv env hD
 
-/-- ★ the `gLoop1` call, at the tail's actual arguments, is the first-loop command at
+/-- the `gLoop1` call, at the tail's actual arguments, is the first-loop command at
 `loopValues v` (the callee's own parameter values). -/
 theorem loop1_call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (hv : ∀ name, (GExpr.var name).eval env aenv = v name) (hD : 2 ≤ v "D") :
@@ -623,7 +623,7 @@ noncomputable def command (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat
 theorem tail_defines : ∃ d : GadgetDef, GadgetEnv.find gGadgets "tailAfterPrimes" = some d ∧
     d.params = ["cb"] ∧ d.body = body := ⟨_, rfl, rfl, rfl⟩
 
-/-- ★ the parsed call `tailAfterPrimes(cb)` lowers to the command above. -/
+/-- the parsed call `tailAfterPrimes(cb)` lowers to the command above. -/
 theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) (tb : Nat → Nat)
     (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hv : ∀ name, (GExpr.var name).eval env aenv = v name) (hD : 2 ≤ v "D")
@@ -962,7 +962,7 @@ theorem loop1_requires_of_table (F : Nat) (c : Ctx) (v : String → Nat)
     exact holds_eq gDefs (tailFuel F v) cc HoareLoop1LookupAgreement.actual
       HoareLoop1LookupAgreement.intended _ _ hl hi (htab j addr hj ha)
 
-/-- ★ the first-loop row's `requires` at the callee context, from the tail's own `requires`. -/
+/-- the first-loop row's `requires` at the callee context, from the tail's own `requires`. -/
 theorem loop1_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (h : Layout v)
     (hr : SProp'.holds gDefs (tailFuel F v) c tailReq.requires)
@@ -1409,7 +1409,7 @@ theorem relHigh_avoids (v : String → Nat) (h : Layout v) (j : Nat) (q : Nat)
 
 /-! ## §14 THE COPY ROW AT THE TAIL CONTEXT, THE READOUT STEP, AND ONE WINDOW -/
 
-/-- ★ the window copy and uncopy are the first-loop copy ROW (`cxCascade`'s parsed block) read
+/-- the window copy and uncopy are the first-loop copy ROW (`cxCascade`'s parsed block) read
 at the callee context that the tail's `requires` supplies; the valuation differs from the
 tail's only on `tOff`/`i`, which neither the copy command nor its registers mention. -/
 theorem copy_core (F G : Nat) (c : Ctx) (v : String → Nat)
@@ -1462,7 +1462,7 @@ theorem mz_geometry (v : String → Nat) (h : Layout v) :
     unfold mzBase at *
     omega
 
-/-- ★ the readout ROW at the tail's context: the parsed spectator-framed `mzDescending` row
+/-- the readout ROW at the tail's context: the parsed spectator-framed `mzDescending` row
 (`HoareMzFramedRow.chain_lists`), with the rest of the state carried by the row's spectator
 family. -/
 theorem mz_step (v : String → Nat) (h : Layout v) (x : Nat) :

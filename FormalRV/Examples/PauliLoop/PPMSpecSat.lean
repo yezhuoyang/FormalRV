@@ -11,19 +11,19 @@
   are provable at all, what they do NOT depend on, and the three things a reader should check — is
   in `FormalRV/Examples/PauliLadder.lean`, which also conjoins all five in one statement.
 
-  ★ THE OBLIGATION IS THE PARSE.  The `SpecBlock` below is `qppm_source_row_def` (P8 v3,
+  THE OBLIGATION IS THE PARSE.  The `SpecBlock` below is `qppm_source_row_def` (P8 v3,
   2026-10-03): the source's exact row read in the `.qppm`'s own definitions, beside the row the
   `.qppm` prints (`…Spec_artifact`, its own `within ||Tr_anc(.)||_1` bound); §T proves in the kernel
   that the printed row is the exact row transported.  Nothing is hand-written.
 
-  ★ THE `.prog` SIDE IS PROVED, NOT ASSUMED — `Proof.lean`'s `_correct` in this same folder.
+  THE `.prog` SIDE IS PROVED, NOT ASSUMED — `Proof.lean`'s `_correct` in this same folder.
 
-  ⚠ THE TRANSPORT IS AT THE CHANNEL, AND IT HAS TO BE.  `ppmSpecSat_of_denote_eq` wants
+  THE TRANSPORT IS AT THE CHANNEL, AND IT HAS TO BE.  `ppmSpecSat_of_denote_eq` wants
   `ppmDenote … = src.toBaseCom …`, which is FALSE here for a structural reason: the compiled
   program carries a seed `skip` and a placement offset the source does not.  `specTriple` reads the
   command only through `c_eval C ρin`, so the honest hypothesis is `c_equiv`.
 
-  ⚠ NON-VACUITY.  The `ppmSpecSat` below is paired with a satisfiable-precondition witness.  An
+  NON-VACUITY.  The `ppmSpecSat` below is paired with a satisfiable-precondition witness.  An
   unsatisfiable `requires` makes the obligation TRUE and empty.
 -/
 
@@ -67,16 +67,16 @@ theorem loop_columns :
   ∧ loopSpec.assumes = loopReq.assumes ∧ loopSpec.ensures = loopReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §6 ★★★★★ RUNG 3 — `PauliLoop`, A PARAMETRIC LOOP
+/-! ## §6 RUNG 3 — `PauliLoop`, A PARAMETRIC LOOP
 
-★ THE FIRST RUNG THAT IS NOT A FIXED CIRCUIT.  `n` is symbolic, so the lowering is a fold over
+THE FIRST RUNG THAT IS NOT A FIXED CIRCUIT.  `n` is symbolic, so the lowering is a fold over
 `List.range n` and the theorem holds at every `n` at once — §3's two inductions are what carry it.
 
-⚠ THE VALUE OF `n` IS READ OUT OF THE ENVIRONMENT THE CIRCUIT IS BUILT AT, not chosen.  That is
+THE VALUE OF `n` IS READ OUT OF THE ENVIRONMENT THE CIRCUIT IS BUILT AT, not chosen.  That is
 what `ctxOfEnv_lookupVar` is for: the spec and the circuit must be at the SAME point, and making
 that possible is the whole reason `ppmSpecSat` has the shape it does. -/
 
-/-- ⚠ THE PRECONDITION IS THE ONLY SOURCE OF `n ≤ dim`, and it must be read THROUGH the binder:
+/-- THE PRECONDITION IS THE ONLY SOURCE OF `n ≤ dim`, and it must be read THROUGH the binder:
 `SpecBlock.pre` wraps `requires` in `underBinders`, so the conjunction is reachable only after
 picking a `v` — and the bound is `2^n`, which is positive, so `v = 0` is admissible. -/
 theorem loop_pre_gives_le (de : DefEnv) (fuel : Nat) (dim : Nat) (env : VarEnv) (aenv : ArrEnv)
@@ -101,7 +101,7 @@ theorem loop_pre_gives_le (de : DefEnv) (fuel : Nat) (dim : Nat) (env : VarEnv) 
   simp only [SProp'.holds, CmpOp.rel, SExpr.evalF, hlk2, hd2, toI_natCast] at hle
   omega
 
-/-- ★ **WHAT `PauliLoop.qppm` LOWERS TO** — a fold, at a symbolic trip count. -/
+/-- **WHAT `PauliLoop.qppm` LOWERS TO** — a fold, at a symbolic trip count. -/
 theorem loop_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr) :
     ppmDenote [] 8 aenv dim ab mb ma env loopQppm.prog
       = some ((List.range ((GExpr.var "n").eval env aenv)).foldl
@@ -119,7 +119,7 @@ theorem loop_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr
   simp only [nexpr_eval, Nat.sub_zero, leaf_frameX aenv dim env]
   exact foldl_option_some _ _ _
 
-/-- ★★★★★★ **`PauliLoop` SATISFIES ITS `.qppm` SPEC, AT EVERY `n`.** -/
+/-- **`PauliLoop` SATISFIES ITS `.qppm` SPEC, AT EVERY `n`.** -/
 theorem loop_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : GExpr) :
     ppmSpecSat loopSpec de fuel [] 8 aenv ab mb ma loopQppm.prog := by
   refine ppmSpecSat_of_denote_cEquiv (fun dim env hpre => ?_)
@@ -133,7 +133,7 @@ theorem loop_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : G
       (ctxOfEnv_lookupVar dim env aenv "n" (by decide))
       (loop_pre_gives_le de fuel dim env aenv hpre))
 
-/-- ⚠ `92`'s BINDER BOUND IS `2^n`, NOT A LITERAL, so this cannot reuse `90`'s witness even though
+/-- `92`'s BINDER BOUND IS `2^n`, NOT A LITERAL, so this cannot reuse `90`'s witness even though
 the two `requires` columns are identical: `SpecBlock.pre` carries the binder prefix. -/
 theorem loop_is_satisfiable (de : DefEnv) (fuel : Nat) :
     ppmSpecSat_nonvacuous loopSpec de fuel := by
@@ -153,7 +153,7 @@ theorem loop_artifact_is_the_compilation :
 
 qppm_file_def badBoundQppm from "FormalRV/Examples/PauliLoop/PauliLoopBadBound.qppm"
 
-/-! ## §T ★ THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+/-! ## §T THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
 
 Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the

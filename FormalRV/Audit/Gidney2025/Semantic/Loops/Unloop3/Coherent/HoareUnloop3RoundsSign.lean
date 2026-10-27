@@ -27,7 +27,7 @@ theorem popC_body : l3Defs.find? (fun p ↦ p.1 == "popCountBelow") =
     some ("popCountBelow", ⟨["n", "a"], [],
       .sum "i" (.var "n") (.app "bit" [.var "a", .var "i"])⟩) := rfl
 
-/-- ★ `l3Phase(rec, w, A, B, E, i, dlog)` at the `l3Defs` table. -/
+/-- `l3Phase(rec, w, A, B, E, i, dlog)` at the `l3Defs` table. -/
 theorem l3Phase_value (G : Nat) (c : Ctx) (Rs Ws As Bs Es Is Ds : SExpr)
     (rec w a b e i d : Nat) (hG : 2 * a + 2 * b + 20 ≤ G) (ha : 2 ≤ a)
     (hR : SExpr.evalF l3Defs G c Rs = (rec : ℂ))
@@ -66,7 +66,7 @@ theorem l3Phase_value (G : Nat) (c : Ctx) (Rs Ws As Bs Es Is Ds : SExpr)
     (vs "i" i (by simp [cc, Ctx.lookupVar]) (by decide) _)
     (vs "dlog" d (by simp [cc, Ctx.lookupVar]) (by decide) _) T hT hp1 hcap
 
-/-- ★ `popCountBelow(n, a)` at the `l3Defs` table. -/
+/-- `popCountBelow(n, a)` at the `l3Defs` table. -/
 theorem popCount_value (F : Nat) (c : Ctx) (Ns As : SExpr) (n a : Nat)
     (hN : SExpr.evalF l3Defs (F + 1) c Ns = (n : ℂ))
     (hA : SExpr.evalF l3Defs (F + 1) c As = (a : ℂ)) :
@@ -97,7 +97,7 @@ noncomputable def sgnS (T : Tables) (v : String → Nat) (d : Nat) : ℂ :=
       phaseN T (v "w3") (v "W3a") (v "W3b") (v "ell") (v "i") (v "rec") d u) 0 +
     (List.range ((v "W3a" - 2) * v "W3b")).foldl (fun acc t ↦ acc + bitN (v "rec") t) 0)
 
-/-- ★ The product of the trips' round phases is the rounds' phase. -/
+/-- The product of the trips' round phases is the rounds' phase. -/
 theorem sign_prod (T : Tables) (v : String → Nat) (d : Nat) :
     ∏ u ∈ Finset.range (v "W3a" - 2), sgnR T (trip v u) (0, d) = sgnS T v d := by
   have hs : ∀ u ∈ Finset.range (v "W3a" - 2), sgnR T (trip v u) (0, d) = (-1 : ℂ) ^

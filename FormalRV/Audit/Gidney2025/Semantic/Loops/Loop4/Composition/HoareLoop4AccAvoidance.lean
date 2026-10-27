@@ -71,7 +71,7 @@ theorem band_read_diag (dim : Nat) (ws : List Nat) (hws : ∀ w ∈ ws, w < dim)
   rw [if_pos hc, one_mul] at e
   exact hi e
 
-/-- ★ Band avoidance transports back through `forgetRest` of wires off the band, for a positive
+/-- Band avoidance transports back through `forgetRest` of wires off the band, for a positive
 state whose marginal is a pair sum of avoiding labels. -/
 theorem supported_avoids_of_marginal {dim : Nat} {ι : Type} (K ws : List Nat)
     (hK : ∀ w ∈ K, w < dim) (hws : ∀ q ∈ ws, q < dim) (hdis : ∀ w ∈ K, ∀ q ∈ ws, q ≠ w)

@@ -42,7 +42,7 @@ theorem bitWord_testBit (x n : Nat) : bitWord x.testBit n = x % 2 ^ n :=
   (bitWord_eq_iff _ n _ (Nat.mod_lt _ (Nat.two_pow_pos n))).mpr
     (fun j hj ↦ by rw [Nat.testBit_mod_two_pow]; simp [hj])
 
-/-- ★ a window on a label whose target holds `ν`: the target then holds the entry plus `ν` -/
+/-- a window on a label whose target holds `ν`: the target then holds the entry plus `ν` -/
 theorem jcWinOut_oneLab (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (W eB E jL Du sB yB tOff : Nat)
     (F ν : Nat → Bool) (he : eB + E ≤ yB ∨ yB + jL ≤ eB) (hs : sB + Du + 1 ≤ yB ∨ yB + jL ≤ sB) :
     jcWinOut aenv W eB E jL Du sB yB tOff (oneLab yB jL F ν) =
@@ -65,7 +65,7 @@ abbrev jcEnt (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (eB E Du sB tOff : N
     (F : Nat → Bool) : Nat :=
   jcEntry aenv tOff (splitAddr (jcAw eB E sB) (E + Du) (sB + Du) F)
 
-/-- ★ the full windows leave the target holding its word plus their entries -/
+/-- the full windows leave the target holding its word plus their entries -/
 theorem jc_loop_value (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (W eB E jL wM src yB tO tS : Nat)
     (F : Nat → Bool) (he : eB + E ≤ yB ∨ yB + jL ≤ eB) :
     ∀ n, (∀ k, k < n → src + k * wM + (wM - 1) + 1 ≤ yB ∨ yB + jL ≤ src + k * wM) →
@@ -105,7 +105,7 @@ theorem jc_window_word (F : Nat → Bool) (s a h w L : Nat) (hh : h ≤ w) (hL :
 
 variable {dim eB E src yB cB tB W jL wM nF cbP S rb nR : Nat}
 
-/-- ★★ **What a pass adds**: the target ends holding its word plus, for each window `k`, the
+/-- **What a pass adds**: the target ends holding its word plus, for each window `k`, the
 table entry at the exponent window plus `2^E` times the source register's window `k`, each
 modulo `2^W` -/
 theorem jc_pass_value (Pl : JcPassLay dim eB E src yB cB tB W jL wM nF cbP S rb nR)

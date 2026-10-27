@@ -11,19 +11,19 @@
   are provable at all, what they do NOT depend on, and the three things a reader should check — is
   in `FormalRV/Examples/PauliLadder.lean`, which also conjoins all five in one statement.
 
-  ★ THE OBLIGATION IS THE PARSE.  The `SpecBlock` below is `qppm_source_row_def` (P8 v3,
+  THE OBLIGATION IS THE PARSE.  The `SpecBlock` below is `qppm_source_row_def` (P8 v3,
   2026-10-03): the source's exact row read in the `.qppm`'s own definitions, beside the row the
   `.qppm` prints (`…Spec_artifact`, its own `within ||Tr_anc(.)||_1` bound); §T proves in the kernel
   that the printed row is the exact row transported.  Nothing is hand-written.
 
-  ★ THE `.prog` SIDE IS PROVED, NOT ASSUMED — `Proof.lean`'s `_correct` in this same folder.
+  THE `.prog` SIDE IS PROVED, NOT ASSUMED — `Proof.lean`'s `_correct` in this same folder.
 
-  ⚠ THE TRANSPORT IS AT THE CHANNEL, AND IT HAS TO BE.  `ppmSpecSat_of_denote_eq` wants
+  THE TRANSPORT IS AT THE CHANNEL, AND IT HAS TO BE.  `ppmSpecSat_of_denote_eq` wants
   `ppmDenote … = src.toBaseCom …`, which is FALSE here for a structural reason: the compiled
   program carries a seed `skip` and a placement offset the source does not.  `specTriple` reads the
   command only through `c_eval C ρin`, so the honest hypothesis is `c_equiv`.
 
-  ⚠ NON-VACUITY.  The `ppmSpecSat` below is paired with a satisfiable-precondition witness.  An
+  NON-VACUITY.  The `ppmSpecSat` below is paired with a satisfiable-precondition witness.  An
   unsatisfiable `requires` makes the obligation TRUE and empty.
 -/
 
@@ -67,9 +67,9 @@ theorem cond_columns :
   ∧ condSpec.assumes = condReq.assumes ∧ condSpec.ensures = condReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §7 ★★★★★ RUNG 4 — `PauliCond`, A PARAMETRIC CONDITIONAL
+/-! ## §7 RUNG 4 — `PauliCond`, A PARAMETRIC CONDITIONAL
 
-★ `toBaseCom`'s `ite` arm takes the branch that RUNS, so the compiled fold's body is an `if` over
+`toBaseCom`'s `ite` arm takes the branch that RUNS, so the compiled fold's body is an `if` over
 the same `testBit` the source tests.  `93` is the general form of the four pure-frame constant-load
 gadgets already in the corpus. -/
 
@@ -119,7 +119,7 @@ theorem cond_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr
   simp only [nexpr_eval, Nat.sub_zero, leaf_frameX_ite aenv dim env]
   exact foldl_option_some _ _ _
 
-/-- ★★★★★★ **`PauliCond` SATISFIES ITS `.qppm` SPEC, AT EVERY `n` AND EVERY `cst`.** -/
+/-- **`PauliCond` SATISFIES ITS `.qppm` SPEC, AT EVERY `n` AND EVERY `cst`.** -/
 theorem cond_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : GExpr) :
     ppmSpecSat condSpec de fuel [] 8 aenv ab mb ma condQppm.prog := by
   refine ppmSpecSat_of_denote_cEquiv (fun dim env hpre => ?_)
@@ -149,7 +149,7 @@ theorem cond_artifact_is_the_compilation :
 
 qppm_file_def badPolQppm   from "FormalRV/Examples/PauliCond/PauliCondBadPolarity.qppm"
 
-/-! ## §T ★ THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+/-! ## §T THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
 
 Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the

@@ -55,7 +55,7 @@ theorem pcN_rwEnc_digit {G cm P g t p : Nat} (hp : p + 1 < P) :
 /-- digits leaving room for `n` additions -/
 def Room (P cm n t : Nat) : Prop := ∀ p, p + 1 < P → rwDigitN cm t p + n < 2 ^ cm
 
-/-- ★ a pass keeps a coset encoding with room a coset encoding -/
+/-- a pass keeps a coset encoding with room a coset encoding -/
 theorem pass_coset {P G cm N s j t n : Nat} {T : Nat → Nat} (hP : 0 < P) (hN : 0 < N)
     (hcap : N ≤ 2 ^ (P * G)) (hs : s < N) (ht : t < 2 ^ ((P - 1) * cm))
     (hroom : Room P cm n t) (hT : ∀ k < n, T k < 2 ^ (P * G))
@@ -96,7 +96,7 @@ theorem pass_coset {P G cm N s j t n : Nat} {T : Nat → Nat} (hP : 0 < P) (hN :
       omega,
     Nat.mod_eq_of_lt hlt]
 
-/-- ★ a coset encoding whose index is at least `J0` decodes exactly when `J0` copies of `N`
+/-- a coset encoding whose index is at least `J0` decodes exactly when `J0` copies of `N`
 exceed every runway weight. `J0 = 1` is the case where `N` alone does (`dec_coset`); a runway
 whose top piece holds fewer than `cm + 1` bits of `N` needs a larger floor. -/
 theorem dec_cosetJ {P G cm N s j t J0 : Nat} (hP : 0 < P) (hG : 0 < G)
@@ -116,7 +116,7 @@ theorem dec_cosetJ {P G cm N s j t J0 : Nat} (hP : 0 < P) (hG : 0 < G)
     have : J0 * N ≤ j * N := Nat.mul_le_mul_right N hj1
     omega
 
-/-- ★ a coset encoding with a positive index decodes exactly: `N` exceeds every runway weight -/
+/-- a coset encoding with a positive index decodes exactly: `N` exceeds every runway weight -/
 theorem dec_coset {P G cm N s j t : Nat} (hP : 0 < P) (hG : 0 < G)
     (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ N) (hcap : N ≤ 2 ^ (P * G))
     (hs : s < N) (hj1 : 1 ≤ j) (hj : j < 2 ^ cm) :
@@ -164,7 +164,7 @@ theorem ix_digits {cm P a : Nat} (ha : a < 2 ^ (P * cm)) : a >>> cm < 2 ^ ((P - 
   · rwa [show cm + (P - 1) * cm = P * cm by
       have := pred_mul_add (G := cm) (show 0 < P by omega); omega]
 
-/-- ★★ one multiplication's two passes map a good pair of cosets (source residue `r`, target
+/-- one multiplication's two passes map a good pair of cosets (source residue `r`, target
 residue `0`) to cosets of residues `F·r mod N` (target) and `0` (source). The pass tables are
 read through the sums they produce: `Σ T₀ ≡ F·(source)` and `Σ T₁ ≡ -Fᵢ·(target)`. The
 indices' coset parts are at least `J0`, and `J0` copies of `N` exceed every runway weight. -/
@@ -250,7 +250,7 @@ theorem mult_cosetJ {P G cm N n F Fi r au av J0 : Nat} (T0 T1 : Nat → Nat → 
   · rw [cosetEnc_ix hjv']; exact hv'e
   · rw [cosetEnc_ix (by omega), Nat.zero_add, eu]; exact hu'
 
-/-- ★★ one multiplication's two passes map a good pair of cosets (source residue `r`, target
+/-- one multiplication's two passes map a good pair of cosets (source residue `r`, target
 residue `0`) to cosets of residues `F·r mod N` (target) and `0` (source): `mult_cosetJ` at
 `J0 = 1`. -/
 theorem mult_coset {P G cm N n F Fi r au av : Nat} (T0 T1 : Nat → Nat → Nat)

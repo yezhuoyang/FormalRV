@@ -198,7 +198,7 @@ theorem sum_card_ehBe (ℓ m d : ℕ) (hd : d < 2 ^ m) :
     ring
   exact_mod_cast hcount
 
-/-- ★★ **The Ekerå–Håstad distribution sums to one** when `d < 2^m`. -/
+/-- **The Ekerå–Håstad distribution sums to one** when `d < 2^m`. -/
 theorem sum_ehProb_eq_one (ℓ m d : ℕ) (hd : d < 2 ^ m) :
     ∑ j ∈ Finset.range (2 ^ (ℓ + m)), ∑ k ∈ Finset.range (2 ^ ℓ), ehProb ℓ m d j k = 1 := by
   unfold ehProb
@@ -221,7 +221,7 @@ theorem sum_ehProb_eq_one (ℓ m d : ℕ) (hd : d < 2 ^ m) :
   have hpos : (2 : ℝ) ^ (2 * (2 * ℓ + m)) ≠ 0 := by positivity
   field_simp
 
-/-- ★★★ **The recoverable event's ideal mass.** Under the hypotheses of
+/-- **The recoverable event's ideal mass.** Under the hypotheses of
 `Recover.eh_unrecoverable_le`, the Ekerå–Håstad distribution gives the recoverable event mass at
 least `1 − ehTail ℓ m A r₀`. -/
 theorem recoverable_mass_ge (ℓ m d A r₀ : ℕ) (hℓm : 5 ≤ ℓ + m) (hA : 0 < A) (hr0 : 0 < r₀)

@@ -3,7 +3,7 @@ import FormalRV.Audit.CainXu2026.Semantic.FullState.Top.Program
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
-/-! ## ★★★ `cainxu2026` from its statements' rows
+/-! ## `cainxu2026` from its statements' rows
 
 The whole parsed program lowers to the seven commands its calls and gate export, followed by its own
 readout sweep. Each call's command meets its callee's row, and the composition uses nothing else
@@ -13,7 +13,7 @@ statements compose through GE2021's `top_chain`, with the zone band taken from `
 end of the address zones; the retained state is production's Fourier reference, whose success the
 production bound `fourier_success_of_top` controls. -/
 
-namespace CxTop
+namespace FormalRV.Audit.CainXu2026.CxTop
 
 open scoped ComplexOrder BigOperators
 open FormalRV.Framework FormalRV.Framework.BaseCom
@@ -26,7 +26,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Audit.CainXu2026.ProgramProof (cxDefs cxTopReq)
-open CxFullLeaves (cxNewDefs)
+open FormalRV.Audit.CainXu2026.CxFullLeaves (cxNewDefs)
 open CxIQFT (iqftState IQFTPar iqxBinds)
 open GEWordContract
 open FormalRV.Shor.EkeraHastad.Recover (ehTail)
@@ -44,7 +44,7 @@ abbrev cxNZ (v : String → Nat) : Nat :=
 abbrev cxMR (v : String → Nat) : Nat :=
   v "numMults" * (2 * v "numWinMul" * laM (v "wExp" + v "wMul") (v "W"))
 
-/-- ★★★ **`cainxu2026`'s authored row, from its statements' rows.** For every context meeting
+/-- **`cainxu2026`'s authored row, from its statements' rows.** For every context meeting
 the top `requires`, the parsed program lowers to a command that meets the parsed
 `assumes`/`ensures`/`outcomes` and keeps states valid. -/
 theorem cx_top_semantic
@@ -155,13 +155,13 @@ theorem cx_top_semantic
   obtain ⟨G5, hTW, hTab, hMF⟩ := CxME.mex_geom F cm0 hmb (fun j ↦ hT j) (fun j ↦ hB j)
     (modexp_req_of (F + 6) cm0 (hpre (fun _ ↦ 0)))
   -- the callees' contexts and geometries
-  let c1 := bindCtx c (CxCoset.cosetBinds "kOff" (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv")
+  let c1 := bindCtx c (FormalRV.Audit.CainXu2026.CxCoset.cosetBinds "kOff" (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv")
     1 (v "pBase") (v "accBase") (v "addBase"))
-  have hc1 : Binds c1 (CxCoset.cosetBinds "kOff" (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv")
+  have hc1 : Binds c1 (FormalRV.Audit.CainXu2026.CxCoset.cosetBinds "kOff" (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv")
       1 (v "pBase") (v "accBase") (v "addBase")) := by simp [c1, Binds, bindCtx, Ctx.lookupVar]
-  let c2 := bindCtx c (CxCoset.cosetBinds "kOff" (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv")
+  let c2 := bindCtx c (FormalRV.Audit.CainXu2026.CxCoset.cosetBinds "kOff" (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv")
     0 (v "wBase") (v "accBase") (v "addBase"))
-  have hc2 : Binds c2 (CxCoset.cosetBinds "kOff" (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv")
+  have hc2 : Binds c2 (FormalRV.Audit.CainXu2026.CxCoset.cosetBinds "kOff" (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv")
       0 (v "wBase") (v "accBase") (v "addBase")) := by simp [c2, Binds, bindCtx, Ctx.lookupVar]
   let c3 := bindCtx c (hadBinds (v "dim") (v "expWire") (v "nA" + v "ehL"))
   have hc3 : Binds c3 (hadBinds (v "dim") (v "expWire") (v "nA" + v "ehL")) := by
@@ -200,10 +200,10 @@ theorem cx_top_semantic
     have := roA_le (nM := v "numMults") (show v "pBase" ≤ v "wBase" by omega)
     omega
   -- the parsed calls
-  obtain ⟨C1, hl1, hb1⟩ := CxCoset.coset_parsedCall (fuel + 6 * (v "wExp" + v "wMul") + 27)
+  obtain ⟨C1, hl1, hb1⟩ := FormalRV.Audit.CainXu2026.CxCoset.coset_parsedCall (fuel + 6 * (v "wExp" + v "wMul") + 27)
     (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv") 1 (v "pBase") (v "accBase") (v "addBase")
     c1 hc1 aenv env venv
-  obtain ⟨C2, hl2, hb2⟩ := CxCoset.coset_parsedCall (fuel + 6 * (v "wExp" + v "wMul") + 26)
+  obtain ⟨C2, hl2, hb2⟩ := FormalRV.Audit.CainXu2026.CxCoset.coset_parsedCall (fuel + 6 * (v "wExp" + v "wMul") + 26)
     (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv") 0 (v "wBase") (v "accBase") (v "addBase")
     c2 hc2 aenv env venv
   obtain ⟨C3, hl3, hb3⟩ := CxShared.had_parsedCall F (fuel + 6 * (v "wExp" + v "wMul") + 42)
@@ -347,9 +347,9 @@ theorem cx_top_semantic
         (toBaseCom_seq _ _ _ _ _ _ _ e4 (toBaseCom_seq _ _ _ _ _ _ _ e5
           (toBaseCom_seq _ _ _ _ _ _ _ e6 e7))))))
   -- the rows' actions
-  have p1 := CxCoset.coset_rowAction (fuel + 6 * (v "wExp" + v "wMul") + 27) _ _ _ _ _ _ _ _ _ c1
+  have p1 := FormalRV.Audit.CainXu2026.CxCoset.coset_rowAction (fuel + 6 * (v "wExp" + v "wMul") + 27) _ _ _ _ _ _ _ _ _ c1
     hc1 G1 C1 hb1
-  have p2 := CxCoset.coset_rowAction (fuel + 6 * (v "wExp" + v "wMul") + 26) _ _ _ _ _ _ _ _ _ c2
+  have p2 := FormalRV.Audit.CainXu2026.CxCoset.coset_rowAction (fuel + 6 * (v "wExp" + v "wMul") + 26) _ _ _ _ _ _ _ _ _ c2
     hc2 G2 C2 hb2
   have p3 := had_rowAction F _ _ _ c3 hc3 (by omega) (by omega) C3
     (CxShared.shared_back (b1 := GEFullStatePilot.newHad) (b2 := CxShared.sHad)
@@ -536,4 +536,4 @@ theorem cx_top_semantic
 
 #verify_clean cx_top_semantic
 
-end CxTop
+end FormalRV.Audit.CainXu2026.CxTop

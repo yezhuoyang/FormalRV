@@ -42,7 +42,7 @@ open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ct_budget_le ground_endpoint_ct)
 
-/-- ★★★★★★★ **`GE2021.qppm` meets `ge2021Ideal` at every parameter point meeting the row's
+/-- **`GE2021.qppm` meets `ge2021Ideal` at every parameter point meeting the row's
 `requires`**, within the certified synthesis budget `Σ ctEps` (at most `2·10⁻⁹` per request), with
 no admission or synthesis hypothesis. -/
 theorem artifact_meets_spec_e2e

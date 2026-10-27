@@ -14,7 +14,7 @@ namespace GEFullStatePilot
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 open GEWordContract
@@ -74,7 +74,7 @@ theorem hold_value (F : Nat) (c : Ctx) {dim ctrl : Nat} (hc : Binds c (holdBinds
     (valN_var _ _ _ _ _ ((hc.word (by simp) g z).get "ctrl" ctrl)) (valN_lit _ _ _ _)
     (valN_lit _ _ _ _)
 
-/-- ★ the leaf's gate on the clear control wire -/
+/-- the leaf's gate on the clear control wire -/
 theorem hold_pairAction {dim ctrl : Nat} (hcd : ctrl < dim) :
     PairAction (gateCom dim (Gate.X ctrl)) (fun z ↦ setRegN z ctrl 1 0)
       (fun z ↦ word dim (setRegN z ctrl 1 1)) := by
@@ -94,7 +94,7 @@ theorem hold_block (F dim ctrl : Nat) (c : Ctx) (hc : Binds c (holdBinds dim ctr
       (valN_var _ _ _ _ _ ((hc.amp g).get "ctrl" ctrl))
       (valN_var _ _ _ _ _ ((hc.amp g).get "dim" dim)) hr))
 
-/-- ★★ **`holdCtrl`, the parsed call and its row**, from its own gate -/
+/-- **`holdCtrl`, the parsed call and its row**, from its own gate -/
 theorem hold_parsedCall (F G dim ctrl : Nat) (c : Ctx) (hc : Binds c (holdBinds dim ctrl))
     (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

@@ -39,7 +39,7 @@ noncomputable def jcLaCom (W tB L eB cB jL D Du sB yB tOff cb : Nat) : BaseCom d
     (Com.useq (adderCom dim tB yB cB W jL (cb + 2 ^ (D + 1) - 2))
       (jcUnlCom aenv dim W tB L eB cB Du sB tOff (cb + 2 ^ (D + 1) - 2 + jL - 1)))
 
-/-- ★★ **`jcLookupAdd` lowers to the lookup, the adder and the unlookup** -/
+/-- **`jcLookupAdd` lowers to the lookup, the adder and the unlookup** -/
 theorem la_lower (W tB L eB cB jL D Du sB yB tOff cb F : Nat) (h2 : 2 ≤ W) (hWj : W < jL)
     (hW : (GExpr.var "bits").eval env aenv = W) (htB : (GExpr.var "tBase").eval env aenv = tB)
     (hL : (GExpr.var "wExp").eval env aenv = L) (heB : (GExpr.var "expWire").eval env aenv = eB)
@@ -75,7 +75,7 @@ theorem la_lower (W tB L eB cB jL D Du sB yB tOff cb F : Nat) (h2 : 2 ≤ W) (hW
     exact unl_lower aenv env venv dim W tB L eB cB Du sB tOff _ (F + 12 * D + 7) hW0 htB0 hL0 heB0
       hcB0
 
-/-- ★ the lowered command is the shared lookup addition -/
+/-- the lowered command is the shared lookup addition -/
 theorem jcLa_eval (W tB L eB cB jL D Du sB yB tOff cb : Nat) (ρ : DensityMat dim) :
     c_eval (jcLaCom aenv dim W tB L eB cB jL D Du sB yB tOff cb) ρ =
       c_eval (laCom (dim := dim) (jcEntry aenv tOff) W tB yB cB jL (cb + 2 ^ (D + 1) - 2)

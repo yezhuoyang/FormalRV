@@ -7,11 +7,11 @@
   (`QParamQEC/FromQec.lean`).  Without it a `.qppm` is a document; with it the Lean constant IS
   the file, and a theorem about the constant is a theorem about the text.
 
-  ⚠ **`addAndCompile`, NOT `addDecl`** — `addDecl` installs for the KERNEL only, with no LCNF, and
+  **`addAndCompile`, NOT `addDecl`** — `addDecl` installs for the KERNEL only, with no LCNF, and
   every downstream `#eval`/`#guard` then fails with *"Failed to find LCNF signature"*.  The `.prog`
   rail records that exact incident.
 
-  ⚠ **THE STALENESS TRAP.**  Editing a `.qppm` changes nothing Lake tracks, so importers REPLAY.
+  **THE STALENESS TRAP.**  Editing a `.qppm` changes nothing Lake tracks, so importers REPLAY.
   After editing one, make a CONTENT change to the `.lean` that reads it before believing any build
   result.  `Pins.lean` records a control run for this.
 -/
@@ -28,20 +28,20 @@ open FormalRV.Shor.Program.GateLang FormalRV.PPM.Prog
 /-! ## Reflection instances — derived HERE, not by editing the shared types. -/
 deriving instance Lean.ToExpr for FormalRV.QParamPPM.MagicSpecies
 deriving instance Lean.ToExpr for PKind
--- ★ the register now rides on the SITE, so it must reflect too
+-- the register now rides on the SITE, so it must reflect too
 deriving instance Lean.ToExpr for FormalRV.QParamPPM.PReg
 -- `GExpr` is the one carrier; its `ToExpr` is derived once in `Core/Symbolic/ToExpr.lean`.
--- ⚠ AFTER `GExpr`: `CSite` mentions it, and a deriving handler needs its argument's instance first
+-- AFTER `GExpr`: `CSite` mentions it, and a deriving handler needs its argument's instance first
 deriving instance Lean.ToExpr for FormalRV.QParamPPM.CReg
 deriving instance Lean.ToExpr for FormalRV.QParamPPM.CSite
 deriving instance Lean.ToExpr for GPred
 deriving instance Lean.ToExpr for FormalRV.Descent.GateS
 deriving instance Lean.ToExpr for PFactorS
 deriving instance Lean.ToExpr for RotSym
--- ⚠ needed once QParamPPMAST gained `call`, which carries a placement map (Phase L0).
+-- needed once QParamPPMAST gained `call`, which carries a placement map (Phase L0).
 deriving instance Lean.ToExpr for MapExpr
 deriving instance Lean.ToExpr for QParamPPMAST
--- ⚠ needed by `qppm_file_def` below, which binds the WHOLE file rather than just its body.
+-- needed by `qppm_file_def` below, which binds the WHOLE file rather than just its body.
 deriving instance Lean.ToExpr for PPMGadget
 deriving instance Lean.ToExpr for QppmFile
 
@@ -73,7 +73,7 @@ def elabQppmDef : CommandElab := fun stx => do
 /-- `qppm_file_def name from "…/f.qppm"` — declare `name : QppmFile` as the parse of the WHOLE
 file: its `params`, its `gadget` blocks, its widths, AND its `spec` block's `resource` line.
 
-⚠⚠ **WHY THIS EXISTS: `qppm_def` ABOVE BINDS ONLY `f.prog`.**  Everything else the reader parsed
+**WHY THIS EXISTS: `qppm_def` ABOVE BINDS ONLY `f.prog`.**  Everything else the reader parsed
 was discarded at `toExpr f.prog`, with two consequences that defeated the point of a source-bound
 corpus:
 
@@ -82,7 +82,7 @@ corpus:
     silently supplying `gadgets := []`;
   * the `resource` line `specPPMCostOK` checks was HAND-TRANSCRIBED into Lean beside the constant
     (`zzSpec`'s literal `[("meas","1"), …]`).  A hand-written obligation is not the file's
-    obligation: change the `.qppm`'s `resource` line and nothing notices.  ★ The rule this breaks
+    obligation: change the `.qppm`'s `resource` line and nothing notices.  The rule this breaks
     is the one the corpus exists to enforce — THE OBLIGATION MUST *BE* THE PARSE.
 
 `qppm_def` is kept: a theorem pinning a program's SHAPE wants the bare `QParamPPMAST`. -/

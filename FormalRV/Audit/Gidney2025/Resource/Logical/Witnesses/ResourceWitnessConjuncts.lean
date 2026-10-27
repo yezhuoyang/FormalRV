@@ -99,7 +99,7 @@ private theorem winProdW (j a : Nat) (hj : j < 2) (ha : a < 4) :
     winProd 2 478606674682 765770679491 2 3 4 j a = wpW (j * 4 + a) := by
   interval_cases j <;> interval_cases a <;> decide
 
-/-- ★ the stored window logarithms `DLW[(i*W1 + j)*2^w1 + a] = dwW ((i*2 + j)*2^2 + a)` at the
+/-- the stored window logarithms `DLW[(i*W1 + j)*2^w1 + a] = dwW ((i*2 + j)*2^2 + a)` at the
 witness primes satisfy the two parsed table clauses: below `pAt(i) - 1`, and `gpAt(i)^e` is the
 window product `winProd(w1, mx, j, a)` modulo `pAt(i)`. -/
 theorem dwW_law (i j a : Nat) (hi : i < 6) (hj : j < 2) (ha : a < 4) :
@@ -111,7 +111,7 @@ theorem dwW_law (i j a : Nat) (hi : i < 6) (hj : j < 2) (ha : a < 4) :
     norm_num [dwW, wpW, pAtN, HoarePrimeArithmetic.gpAtN] <;>
     (apply powmod_of_zmod (by norm_num); try push_cast; reduce_mod_char)
 
-/-- ★ the six primes of the fixture are distinct primes, so the witness tables satisfy the
+/-- the six primes of the fixture are distinct primes, so the witness tables satisfy the
 reconstruction law `CrtUnits` (the 65th conjunct of the parsed `requires`) -/
 theorem adm_crtUnits : HoareResidueReconstruction.CrtUnits admTables 6 :=
   HoareResidueReconstruction.crtUnits_of_distinct_primes admTables 6
@@ -151,7 +151,7 @@ theorem adm_entry_range (tanf tbar : Nat → Nat) (F i j a : Nat)
   exact ⟨by simpa only [evalF_var_any, adm_P, toN_natCast] using hi,
     by simpa only [evalF_var_any, hW1, toN_natCast] using hj, by simpa using ha⟩
 
-/-- ★★ Every conjunct of the parsed top `requires` except the two table laws holds at the
+/-- Every conjunct of the parsed top `requires` except the two table laws holds at the
 witness, for any tables and every fuel above 400. -/
 theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
     (h57 : SProp'.holds gAdmDefs (F + 400) (admCtx tanf tbar) (leaf 57))

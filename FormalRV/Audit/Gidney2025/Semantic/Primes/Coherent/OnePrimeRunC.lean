@@ -65,7 +65,7 @@ variable (TB : Tables) (v : String → Nat) (h : OPGeo v) (F : Nat) (aenv : ArrE
   (A4 : Nat × Nat × Nat → Nat) (hp : 0 < TB.pr (v "i") ∧ TB.pr (v "i") ≤ 2 ^ v "ell")
 
 include h U3 hv5 ht5 hb5 hT5 hr5 hcb hdd hWR hp in
-/-- ★ the reverse third loop on the master family -/
+/-- the reverse third loop on the master family -/
 theorem run5 (B4 : List Nat) (hB4d : ∀ x ∈ B4, x < v "dim")
     (hB4W : ∀ x ∈ B4, ∀ q ∈ givenW (w3v TB v), q ≠ x) (hB4s : ∀ x ∈ B4, SpectU3 (w5v TB v) x)
     (rho4 : DensityMat (v "dim"))

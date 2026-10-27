@@ -3,7 +3,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRecover
 import FormalRV.Shor.EkeraHastad.RecoverEvent
 
 /-!
-★★★ `gidney2025` judged by single-shot recovery: the row `trowRec`, the parsed `gidney2025` row
+`gidney2025` judged by single-shot recovery: the row `trowRec`, the parsed `gidney2025` row
 with its `outcomes` column replaced by the Ekerå–Håstad recoverable test on the same two record
 words (`recPred`, the shape `RecoverEvent.recoverableTest` of a source's `ehRecoverable` define).
 
@@ -36,13 +36,13 @@ open ApproxFramed (aCmd)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 open FormalRV.Shor.EkeraHastad.RecoverEvent (recoverableTest holds_recoverableTest_iff Scope)
 
-/-- ★ **The recoverable test on the two record words**, as a source's
+/-- **The recoverable test on the two record words**, as a source's
 `ehRecoverable(mx - my, my, ehLogD, A, r₀, c[cb, cb + mx), c[base2, base2 + my))` expands. -/
 def recPred (A r₀ : Nat) : SProp' :=
   recoverableTest (.sub (.var "mx") (.var "my")) (.var "my") (.var "ehLogD") (.lit A) (.lit r₀)
     tBand1 tBand2
 
-/-- ★ **`gidney2025` judged by single-shot recovery**: the parsed row with its `outcomes` column
+/-- **`gidney2025` judged by single-shot recovery**: the parsed row with its `outcomes` column
 `Pr[ recoverable ] ≥ b`. -/
 def trowRec (A r₀ : Nat) (b : SExpr) : SpecBlock :=
   { trow with outcomes := .prPred (recPred A r₀) .ge b }
@@ -123,7 +123,7 @@ theorem rec_source_event_width (F : Nat) (c : Ctx) (v : String → Nat)
   rw [t_cBands] at h
   exact h
 
-/-- ★★ **The recoverable outcome is a bound on the output's selected diagonal**: the mass of the
+/-- **The recoverable outcome is a bound on the output's selected diagonal**: the mass of the
 basis indices whose two record words, as recorded, are recoverable. -/
 theorem rec_source_outcome_iff (F dim : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -216,7 +216,7 @@ variable (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lookupVar s 
   (I2 : StartInv T u CA)
 include hu N hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2 I2
 
-/-- ★★★ the recoverable outcome at the top's output is a bound on the record distribution -/
+/-- the recoverable outcome at the top's output is a bound on the record distribution -/
 theorem rec_top_outcome_iff_of (F3 : Nat) (hrb : c.recBase = u "top")
     (hm : 2 ≤ u "mx" - u "my") (A r₀ : Nat) (b : SExpr) (bv : ℝ)
     (hb : (SExpr.evalF gDefs (F3 + 3) c b).re = bv) :
@@ -274,7 +274,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrow2 : SourceRow QftMeasureFramed.mrow gDefs (F2 + 2) c2 (u "dim") C2)
 include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
 
-/-- ★★★ the recoverable outcome at the top's output is a bound on the record distribution -/
+/-- the recoverable outcome at the top's output is a bound on the record distribution -/
 theorem rec_top_outcome_iff (F3 : Nat) (hrb : c.recBase = u "top")
     (hm : 2 ≤ u "mx" - u "my") (A r₀ : Nat) (b : SExpr) (bv : ℝ)
     (hb : (SExpr.evalF gDefs (F3 + 3) c b).re = bv) :
@@ -291,7 +291,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrb : c.recBase = u "top") (CA : BaseCom (u "dim")) (I2 : StartInv T u CA)
 include hu hrb I2
 
-/-- ★★★ the recoverable outcome column at `topCmd` of any approximate modexp with the start
+/-- the recoverable outcome column at `topCmd` of any approximate modexp with the start
 invariant, from `|0⟩`, is the bound `b ≤ progMassOn (recoverable)` -/
 theorem rec_top_outcomes_iff_of (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
     (A r₀ : Nat) (b : SExpr) (bv : ℝ) (hbv : (SExpr.evalF gDefs (topFuel F u) c b).re = bv) :
@@ -324,7 +324,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (
   (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
 include hu hrb ht hb hTab hPmA hPm1A hT hv
 
-/-- ★★★ the recoverable outcome column at the program's output from `|0⟩` is the bound
+/-- the recoverable outcome column at the program's output from `|0⟩` is the bound
 `b ≤ progMassOn (recoverable)` on the explicit record distribution -/
 theorem rec_top_outcomes_iff (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
     (A r₀ : Nat) (b : SExpr) (bv : ℝ) (hbv : (SExpr.evalF gDefs (topFuel F u) c b).re = bv) :
@@ -337,7 +337,7 @@ theorem rec_top_outcomes_iff (hr : SProp'.holds gDefs (topFuel F u) c trow.requi
   exact rec_top_outcomes_iff_of F c T u hu hrb _ (start_inv (F + 1) c T u hu hTab N _ hra hrowA) hr
     A r₀ b bv hbv
 
-/-- ★★★ **The recoverable outcome column holds at the lowered program** under the paper's
+/-- **The recoverable outcome column holds at the lowered program** under the paper's
 Assumption 2 for the recoverable event and a margin for `b`'s value. -/
 theorem rec_top_outcomes (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
     (A r₀ : Nat) (h5 : 5 ≤ u "mx") (hA : 0 < A) (hr0 : 0 < r₀)

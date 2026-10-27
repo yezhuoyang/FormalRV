@@ -34,7 +34,7 @@ open HoareConstAddCoherent (writeBits_ite3)
 
 /-! ### The cascade's row on a pair -/
 
-/-- ★ The cascade's parsed row moves a pair exactly by the cascade map. -/
+/-- The cascade's parsed row moves a pair exactly by the cascade map. -/
 theorem cx_pair_gen (F : Nat) (c : Ctx) (u : String → Nat)
     (hg : HoareCascadeContract.Geometry u) (f g : Nat → Bool) :
     c_eval (HoareCascadeContract.command u) (outerOf (u "dim") f g) =
@@ -65,7 +65,7 @@ noncomputable def lkOut (v : String → Nat) (aenv : ArrEnv) (f : Nat → Bool) 
   HoareLookupConsume.familyLabel false (HoareLoop3InitCalls.lookupValues v) (arrAt aenv "Tanf")
     (HoareLookupConsume.canonical (HoareLoop3InitCalls.lookupValues v) f)
 
-/-- ★ The lookup's parsed row on a pair of admitted labels, its release records forgotten. -/
+/-- The lookup's parsed row on a pair of admitted labels, its release records forgotten. -/
 theorem lk_rows (F : Nat) (c : Ctx) (v : String → Nat) (h : HoareLoop3Layout.Layout v)
     (aenv : ArrEnv) (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (B : List Nat) :
@@ -128,7 +128,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (
     HoareLoop3RecordGuard.loopRow.requires)
 include hv h ht hT hold
 
-/-- ★ Copy, lookup and uncopy take the input label to the label whose residue lane holds
+/-- Copy, lookup and uncopy take the input label to the label whose residue lane holds
 `g^(dlog mod 2^(2w3)) mod p`. -/
 theorem init_labels (z d q : Nat) (hq : q < v "dim") :
     cpMap v (lkOut v aenv (cpMap v (lab0 v z d))) q =

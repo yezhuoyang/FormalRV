@@ -448,7 +448,7 @@ theorem cellsR_eq (v : String → Nat) (x y : Nat) :
     HoareCascadeCells.cells (HoareLoop3CopyContract.values v false) x y =
       winR v x ++ addrLo v y := rfl
 
-/-- ★ the copy ROW (`cxCascade`'s parsed block, `HoareCascadeContract.block`) read at a Dirac
+/-- the copy ROW (`cxCascade`'s parsed block, `HoareCascadeContract.block`) read at a Dirac
 amplitude: the target half of the address is XORed with the window -/
 theorem copy_cells (v : String → Nat) (h : Layout v) (c : Ctx) (high : Bool) (x y : Nat)
     (hx : x < 2 ^ v "w3") (hy : y < 2 ^ v "w3") :
@@ -591,7 +591,7 @@ theorem addback_layout (v : String → Nat) (h : Layout v) :
   unfold fixup at hfit
   exact ⟨by omega, by omega, le_rfl, by omega⟩
 
-/-- ★ the add-back block row (`HoareModAddBackPlacement.sequence`: the copy, the conditional
+/-- the add-back block row (`HoareModAddBackPlacement.sequence`: the copy, the conditional
 adder's placed row and the flag release) -/
 theorem addback_cells (v : String → Nat) (h : Layout v) (c : Ctx) (b : Nat)
     (hb : b < 2 ^ (v "ell" + 1)) :
@@ -647,7 +647,7 @@ theorem cif_x_pure (dim r q : Nat) (hr : r < dim) (hq : q < dim) (f : Nat → Bo
   · exact x_pure dim q hq f
   · exact c_eval_cskip_pure f
 
-/-- ★ `when c[fixup]: X flag ; when c[cb+rOff]: X flag ; measure flag → c[fixup+1] ;
+/-- `when c[fixup]: X flag ; when c[cb+rOff]: X flag ; measure flag → c[fixup+1] ;
 when c[fixup+1]: X flag` resets the flag whatever the two records hold -/
 theorem flag_dance (v : String → Nat) (h : Layout v) (L : List (Nat × Bool))
     (hL : ∀ p ∈ L, p.1 < v "dim") (hfl : ∀ p ∈ L, p.1 ≠ flag v)
@@ -773,7 +773,7 @@ theorem helper_split (v : String → Nat) (r0 r1 : Nat) (p : Nat × Bool) :
     · exact ⟨_, Or.inr ⟨i, hi, rfl⟩, by
         simp only [Prod.mk.injEq, eq_self_iff_true, and_true] <;> omega⟩
 
-/-- ★ the comparator ROW (`gidneyCompare`'s parsed block at its placement,
+/-- the comparator ROW (`gidneyCompare`'s parsed block at its placement,
 `HoareCompareCoherent.placed` at the helper offset) read at one basis label: the two operand
 rails, the carry rail and the flag are kept, its record band is consumed -/
 theorem cmp_cells (v : String → Nat) (h : Layout v) (c : Ctx) (a b : Nat)
@@ -879,7 +879,7 @@ theorem mx_geometry (v : String → Nat) (h : Layout v) (cb' : Nat)
     change i < v "ell" + 1 at hi
     omega
 
-/-- ★ the readout ROW (`mxDescending`, `HoareReadoutContracts.mx_support`) at the helper's
+/-- the readout ROW (`mxDescending`, `HoareReadoutContracts.mx_support`) at the helper's
 rail 0: fresh records clear the rail -/
 theorem mx_cells (v : String → Nat) (h : Layout v) (c : Ctx) (cb' : Nat)
     (hcb : v "addrBase" ≤ cb') (hfit : cb' + (v "ell" + 1) ≤ v "dim") :

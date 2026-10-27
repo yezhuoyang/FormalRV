@@ -34,7 +34,7 @@
   coexist on one index space, so a `physShift`-ed per-statement merge would name qubits that the
   rest of the program does not.  Every statement therefore merges over the same composite.
 
-  ⚠ CONSEQUENCE, STATED NOT HIDDEN: `MagicMerge.useTCircuit` (:118) / `useCCZCircuit` (:139) build
+  CONSEQUENCE, STATED NOT HIDDEN: `MagicMerge.useTCircuit` (:118) / `useCCZCircuit` (:139) build
   their own TWO-patch and six-patch composites.  Those are a DIFFERENT index space from the
   whole-board one, so this module does NOT call them and does NOT claim to equal them.  They
   remain unwired.  See `Separation.lean` for what is proved instead.
@@ -99,7 +99,7 @@ def firstMixedBlock (blocks : List CodeBlock) (P : PauliProduct) : Option Nat :=
 inside block `b`, of that slot's addressed logical operator (`lx` for an `X` factor, `lz` for a
 `Z` factor).
 
-⚠ The fold runs over ALL slots.  Taking only the head would silently lower a joint in-block
+The fold runs over ALL slots.  Taking only the head would silently lower a joint in-block
 operator `Z̄₀Z̄₁` to `Z̄₀` while every well-formedness check still passed. -/
 def blockSupp (blocks : List CodeBlock) (P : PauliProduct) (b : Nat) : BoolVec :=
   match blocks[b]? with
@@ -149,7 +149,7 @@ inductive QecStmt where
   /-- Conditional frame update on an XOR of AND-monomials: ZERO physical operations. -/
   | condFrameQ (mons : List (List CVar)) (thn els : PauliProduct)
   /-- `c<dst> := p<src>` — export a PPM outcome into the higher program's record register:
-  ZERO physical operations.  ★ It is carried rather than dropped because it is the only statement
+  ZERO physical operations.  It is carried rather than dropped because it is the only statement
   that says where an ALGORITHM'S ANSWER lives; a lowering that discarded it would hand the QEC
   layer a program whose result is anonymous again. -/
   | record (dst : Nat) (src : CVar)
@@ -256,7 +256,7 @@ def QecStmt.selected (outs : CVar → Bool) : QecStmt → List BoolVec
   | .frameUpd _ => []
   | .condFrame _ _ _ => []
   | .condFrameQ _ _ _ => []
-  -- ★ a record merges nothing: it names an outcome, it does not measure one.
+  -- a record merges nothing: it names an outcome, it does not measure one.
   | .record _ _ => []
   | .failed _ => []
 

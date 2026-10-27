@@ -67,7 +67,7 @@ theorem B3_spect4 (x : Nat) (hx : (v "cb" ≤ x ∧ x < cb4 v) ∨ x ∈ givenW 
   omega
 
 include h R4 hv4 ht4 hb4 hT4 hr4 hres hS4 hpy in
-/-- ★ the fourth loop on the master family, on every branch -/
+/-- the fourth loop on the master family, on every branch -/
 theorem run4 (hi : v "i" < v "P") (hrd : v "resBase" + 1 + 3 * (v "ell" + 1) ≤ v "dim")
     (had : v "accBase" + 1 + 3 * (v "f" + 1) ≤ v "dim")
     (B3 : List Nat) (hB3 : ∀ x ∈ B3, v "cb" ≤ x ∧ x < cb4 v)

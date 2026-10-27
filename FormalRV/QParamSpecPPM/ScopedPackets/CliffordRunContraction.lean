@@ -83,7 +83,7 @@ theorem source_leaf_bound {dim : Nat} {env : VarEnv} {ae : ArrEnv} {off : Nat} {
   · simp [c_eval]
   all_goals apply unitary_bound
   all_goals
-    simp only [FormalRV.BQAlgo.Gate.toUCom, BaseUCom.X, BaseUCom.H, BaseUCom.Rz,
+    simp only [FormalRV.Arithmetic.Gate.toUCom, BaseUCom.X, BaseUCom.H, BaseUCom.Rz,
       BaseUCom.CCX, BaseUCom.T, BaseUCom.TDAG, BaseUCom.controlled_Rz, BaseUCom.CNOT]
     repeat' first | (solve | omega) | constructor
 

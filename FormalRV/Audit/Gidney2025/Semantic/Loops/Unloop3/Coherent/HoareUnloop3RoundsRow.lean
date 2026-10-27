@@ -73,7 +73,7 @@ theorem rounds_p_two (F : Nat) (c : Ctx) (v : String → Nat)
     exact pAt_app_value _ c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr hTa.1
   exact le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 2) hpv e4
 
-/-- ★ The coherent `gUnloop3Rounds` row at one binder context. -/
+/-- The coherent `gUnloop3Rounds` row at one binder context. -/
 theorem rs_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, cc.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -159,7 +159,7 @@ theorem rs_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
   exact rs_blockAt F _ (bindValues (bindValues v "i" i) "rec" rec) aenv tb
     (fun s ↦ bind_values _ _ (bind_values c v hv "i" i) "rec" rec s) ht hb T (by exact hTa) hS hr
 
-/-- ★★ The coherent `gUnloop3Rounds` source row at the lowered loop, from the round's
+/-- The coherent `gUnloop3Rounds` source row at the lowered loop, from the round's
 parsed row (the swap's through `hS`). -/
 theorem rs_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

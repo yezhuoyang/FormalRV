@@ -80,7 +80,7 @@ theorem posWire_valueN (F : Nat) (c : Ctx) (a1 a2 a3 a4 a5 : SExpr) (pb ps sl ss
     (valN_mul _ _ _ _ _ ps _ (valN_var _ _ _ _ _ rfl)
       (valN_mod _ _ _ _ _ i sl (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) hsl))
 
-/-- ★ the recursive `posXor`: `F + 2n + 2` fuel -/
+/-- the recursive `posXor`: `F + 2n + 2` fuel -/
 theorem posXor_value (pb ps sl ss z v : Nat) (hsl : 0 < sl) : ∀ (n F : Nat) (c : Ctx)
     (Ne Ze Be Se Le Te Ve : SExpr),
     SExpr.evalF newDefs (F + 2 * n + 1) c Ne = (n : ℂ) →
@@ -176,7 +176,7 @@ theorem posGet_value (F : Nat) (c : Ctx) (Ne Ze Be Se Le Te : SExpr) (n z pb ps 
     intro i _
     simp
 
-/-- ★ `posSet`: `F + 2n + 5` fuel -/
+/-- `posSet`: `F + 2n + 5` fuel -/
 theorem posSet_value (F : Nat) (c : Ctx) (Ne Ze Be Se Le Te Ve : SExpr)
     (n z pb ps sl ss v : Nat)
     (hsl : 0 < sl)

@@ -10,13 +10,13 @@
   This file is the joint: it identifies `eventProb`'s FILTERED sum with `shor_bound_of_peak`'s
   WEIGHTED sum, and hands the result to the row.
 
-  ⚠ The two sums are not the same shape.  `eventProb` (`QParamMeaning.lean:981`) sums
+  The two sums are not the same shape.  `eventProb` (`QParamMeaning.lean:981`) sums
   `bandReadsProb` over the record values that SATISFY the predicate; `shor_bound_of_peak` sums
   `r_found x · P x` over ALL of `range (2^m)`.  `rFound_is_r_found` is what converts the filter
   into the 0/1 weight, and `sum_range_revN` is what absorbs the endianness — the artifact's outcome
   `v` is SQIR's `x = revN m v`.
 
-  ⚠ This file lives apart from both because `RequiresDecode` and `OutcomesOrbit` are SIBLINGS:
+  This file lives apart from both because `RequiresDecode` and `OutcomesOrbit` are SIBLINGS:
   each imports `RowClose`, neither imports the other.
 -/
 import FormalRV.Audit.Textbook.Semantic.Contracts.RequiresDecode
@@ -34,39 +34,39 @@ open FormalRV.QParamSpec.CorpusShor.QftInv (revN_lt revN_revN)
 open FormalRV.SQIRPort (r_found invFact)
 open FormalRV.Framework (DensityMat BaseCom)
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.BQAlgo (shor_bound_of_peak_invFact BasicSettingRelaxed_order)
+open FormalRV.Arithmetic (shor_bound_of_peak_invFact BasicSettingRelaxed_order)
 open Matrix   -- `ᴴ`, as `RequiresDecode` opens it
 
 /-! ## §1  THE WIDTH THE PREDICATE ASKS FOR
 
 `eventProb` reads its window width off the predicate's own `cBands`; for `shPred` the only `c`-band
-is `c[0,m)`.  ⚠ A `rfl` pin on `shPred.cBands` does NOT hold definitionally — `cBands` recurses
+is `c[0,m)`.  A `rfl` pin on `shPred.cBands` does NOT hold definitionally — `cBands` recurses
 through `.app`'s argument LIST, and that fold does not reduce at a variable-free-but-symbolic
 `SProp'`.  The width is therefore taken as a hypothesis (`hw`) and discharged at the call site,
 where the `evalF` readings are available.
 
-⚠⚠ **2026-09-04 — THE WINDOW IS THE BAND EXTENT NOW, AND THIS ROW IS THE PLACE IT DOES NOT MATTER.**
+**2026-09-04 — THE WINDOW IS THE BAND EXTENT NOW, AND THIS ROW IS THE PLACE IT DOES NOT MATTER.**
 `Meaning.eventWidth` was the maximum band WIDTH (`hi - lo`) and is now the maximum band EXTENT
 (`hi`), because at any nonzero `lo` the old window did not contain the slots the band names — see
 the definition's own docstring, and `Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero`
 for the general no-op.  `Shor.prog:161` writes `c[0, m)`, so `hi - lo = hi = m` and every number
 below is the number it was; `hw` merely names the definition instead of restating its body. -/
 
-/-! ## §2  ★★★★★★ THE FILTERED SUM IS THE WEIGHTED SUM
+/-! ## §2  THE FILTERED SUM IS THE WEIGHTED SUM
 
-⚠ `eventProb` is a `List.sum` over `List.range`, not a `Finset.sum`.  `Finset.range n`'s underlying
+`eventProb` is a `List.sum` over `List.range`, not a `Finset.sum`.  `Finset.range n`'s underlying
 multiset IS `List.range n`, so the bridge is definitional — but it must be crossed explicitly, and
 the `.re` has to be pushed through the list before the reindex. -/
 
 open scoped Classical in
-/-- ★★★★★ **`eventProb` OF THE ARTIFACT'S PREDICATE IS SQIR's WEIGHTED SUM.**
+/-- **`eventProb` OF THE ARTIFACT'S PREDICATE IS SQIR's WEIGHTED SUM.**
 
 Hypotheses, in order: the width reading (`m`), the per-outcome Born read (from
 `shorBandRead_eq_avg_qpe_prob`), and the predicate decode (from `rFound_is_r_found`).  Both of the
 latter are proved elsewhere and are passed in so this file states only the JOINT. -/
 theorem eventProb_shPred_eq_weighted
     (de : DefEnv) (F : Nat) (c : Ctx) (dim m r aa N : Nat) (ρ : DensityMat dim)
-    -- ⚠ 2026-09-04: the window is `Meaning.eventWidth` — the maximum band EXTENT — and no longer
+    -- 2026-09-04: the window is `Meaning.eventWidth` — the maximum band EXTENT — and no longer
     --   the maximum band WIDTH.  For `shPred` the two are the SAME NUMBER (`c[0,m)` has `lo = 0`,
     --   and `eventProb_is_unchanged_when_every_band_starts_at_zero` is the general statement of
     --   that), so this row reads exactly the value it read before; only the SPELLING of the
@@ -102,7 +102,7 @@ theorem eventProb_shPred_eq_weighted
         (((r_found (revN m v) m r aa N * qpeAvg m r (revN m v) : ℝ)) : ℂ))).sum).re
       = ((List.range (2 ^ m)).map (fun v =>
           (r_found (revN m v) m r aa N * qpeAvg m r (revN m v) : ℝ))).sum := by
-    -- ⚠ NOT a bare `simp`: it rewrites `↑(x * y)` to `↑x * ↑y` (`Complex.ofReal_mul`), after
+    -- NOT a bare `simp`: it rewrites `↑(x * y)` to `↑x * ↑y` (`Complex.ofReal_mul`), after
     --   which the goal no longer matches `ih`, whose cast is unsplit.  Restrict the set.
     induction (List.range (2 ^ m)) with
     | nil => simp
@@ -120,7 +120,7 @@ theorem eventProb_shPred_eq_weighted
 #print axioms eventProb_shPred_eq_weighted
 
 
-/-! ## §3  ★★★★★★★ THE COLUMN, CLOSED
+/-! ## §3  THE COLUMN, CLOSED
 
 Everything analytic is now discharged.  What `hstate` reduces to is ONE fact about the CIRCUIT:
 that the lowered program's action on its own `assumes` state is the post-IQFT superposition with
@@ -128,7 +128,7 @@ the record loop applied.  That fact is supplied per-`j` as `hterm`, and every ot
 the Born read, the predicate decode, the peak, the totient bound — is a theorem. -/
 
 open scoped Classical in
-/-- ★★★★★★★ **`Shor.prog`'s `outcomes` COLUMN.**
+/-- **`Shor.prog`'s `outcomes` COLUMN.**
 
 `specOutcomesOf shShorReq` — the PARSED column, not a restatement — from:
 
@@ -140,7 +140,7 @@ open scoped Classical in
 * `qpeAvg_nonneg` / `qpeAvg_peak`, the Dirichlet peak;
 * `shor_bound_of_peak_invFact`, the object-generic totient assembly with `φ(r)/r ≥ 1/invFact N`.
 
-★ `hbound` is the same mechanical `SExpr.evalF` reading `vanillaShor_outcomes_row_of_bound`
+`hbound` is the same mechanical `SExpr.evalF` reading `vanillaShor_outcomes_row_of_bound`
 already takes: the parsed bound evaluates to `4 / (π² · invFact N)`. -/
 theorem vanillaShor_outcomes_closed
     (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
@@ -152,10 +152,10 @@ theorem vanillaShor_outcomes_closed
     (hN0 : 0 < N)
     (hbound : ∀ j : Nat, (SExpr.evalF de F (c.withVar "r" ((j : Nat) : ℂ)) bound).re
       = 4 / (Real.pi ^ 2 * (invFact N : ℝ)))
-    -- ⚠ 2026-09-04: `Meaning.eventWidth`, the maximum band EXTENT.  `c[0,m)` starts at `0`, so
+    -- 2026-09-04: `Meaning.eventWidth`, the maximum band EXTENT.  `c[0,m)` starts at `0`, so
     --   this is the same number the old maximum-band-WIDTH reading gave.
     (hw : ∀ j : Nat, eventWidth de F (c.withVar "r" ((j : Nat) : ℂ)) shPred = m)
-    -- ★ THE ONE CIRCUIT FACT.  Everything else below is a theorem.
+    -- THE ONE CIRCUIT FACT.  Everything else below is a theorem.
     (hterm : ∀ j : Nat, j < N → ∀ v, v < 2 ^ m →
       (if SProp'.holds de F
             { (c.withVar "r" ((j : Nat) : ℂ)) with regs := fun k => Nat.testBit v k } shPred

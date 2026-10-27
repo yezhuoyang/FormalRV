@@ -50,7 +50,7 @@ theorem exponent_le_double {N m k : ℕ} (hN : N < 2 ^ k) (hm : 2 ^ m ≤ 2 * N 
 theorem exponent_le_4096 {N m : ℕ} (hN : N < 2 ^ 2048) (hm : 2 ^ m ≤ 2 * N ^ 2) : m ≤ 4096 :=
   exponent_le_double hN hm
 
-/-- ★★★★★ **The number of shots of the compiled stage, without logical error.**  At every
+/-- **The number of shots of the compiled stage, without logical error.**  At every
 parameter point of the row with a modulus below `2^2048`, where `j` is the order of `a`, whenever
 the stage's footprint fits the machine: on every valid input meeting the `assumes`, the stage's
 own channel finds the order with probability `pr` more than `1.1069·10⁻³`, and independent runs

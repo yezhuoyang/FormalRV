@@ -49,7 +49,7 @@ noncomputable def rotKappa (q : Nat) (wire : Nat → Nat) (angle : Nat → ℝ) 
     (f g : Nat → Bool) : ℂ :=
   cifKappa (wire t) (fun f g ↦ rzPhase (angle t) (f q) * star (rzPhase (angle t) (g q))) f g
 
-/-- ★ **The rotations' pair channel**: a scalar, the labels unchanged. -/
+/-- **The rotations' pair channel**: a scalar, the labels unchanged. -/
 theorem rotCells_pair (dim q D : Nat) (wire : Nat → Nat) (angle : Nat → ℝ) (hq : q < dim)
     (hw : ∀ t < D, wire t < dim) (f g : Nat → Bool) :
     c_eval (rotCells dim q D wire angle) (outerOf dim f g) =
@@ -69,7 +69,7 @@ theorem rotCells_pair (dim q D : Nat) (wire : Nat → Nat) (angle : Nat → ℝ)
 def stageOut (q k : Nat) (b : Bool) (f : Nat → Bool) : Nat → Bool :=
   update (update f k b) q false
 
-/-- ★★ **The stage's pair channel**, on a fresh record `k`. -/
+/-- **The stage's pair channel**, on a fresh record `k`. -/
 theorem stageCell_pair (dim q k D : Nat) (wire : Nat → Nat) (angle : Nat → ℝ) (hq : q < dim)
     (hk : k < dim) (hqk : q ≠ k) (hw : ∀ t < D, wire t < dim) (f g : Nat → Bool)
     (hf : f k = false) (hg : g k = false) :
@@ -131,7 +131,7 @@ theorem superOf_eq_outer {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → �
   refine Finset.sum_congr rfl (fun y _ ↦ ?_)
   rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
 
-/-- ★★★ **The stage on a superposition.**  When every label reads the same guards `c` and has a
+/-- **The stage on a superposition.**  When every label reads the same guards `c` and has a
 clear record `k`, the stage leaves one pure superposition per outcome, each label sent to
 `stageOut q k b` with the amplitude multiplied by `stageFactor … b (F x q)`. -/
 theorem stageCell_superOf {ι : Type} (dim q k D : Nat) (wire : Nat → Nat) (angle : Nat → ℝ)

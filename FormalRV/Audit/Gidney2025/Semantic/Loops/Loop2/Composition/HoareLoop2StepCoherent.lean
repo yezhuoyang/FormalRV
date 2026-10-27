@@ -16,7 +16,7 @@ set_option maxHeartbeats 2000000
 namespace FormalRV.Audit.Gidney2025.HoareLoop2StepCoherent
 
 open scoped BigOperators ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo FormalRV.Arithmetic
+open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic FormalRV.Arithmetic
 open FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail
@@ -286,7 +286,7 @@ theorem labMid_is_leaf2 (dim n cl modulus dlogBase cb z x : Nat)
     rw [if_neg (by omega), if_neg (fun e ↦ by omega), if_neg (by omega)]
     exact (testBit_bitWord_high _ _ _ (by omega)).symm
 
-/-- ★ the final label is the parsed `loop2Step` value: the two leaves compose to the define -/
+/-- the final label is the parsed `loop2Step` value: the two leaves compose to the define -/
 theorem labFin_eq (dim n cl modulus dlogBase cb z x : Nat)
     (h : Layout dim n cl modulus dlogBase cb) (hz : z < 2 ^ dim) :
     labFin dim n cl modulus dlogBase cb (z, x) = labSOut n cl modulus dlogBase cb z x := by
@@ -685,7 +685,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 ★ THE CHANNEL THROUGH THE TWO LEAF ROWS -/
+/-! ## §5 THE CHANNEL THROUGH THE TWO LEAF ROWS -/
 
 /-- the lowered body: the two placed leaves in sequence (`gLoop2Step_lower`) -/
 noncomputable def command (dim n cl modulus dlogBase cb : Nat) : BaseCom dim :=

@@ -103,7 +103,7 @@ theorem qpeRegs_zero (hL : L = G + cm) (x : (Nat × Nat) × Nat) :
       2 ^ (P * L) = _
     rw [Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt h1, zero_add]
 
-/-- ★ **One more window**: on the exponent extended by the window's bits `a`, the registers after
+/-- **One more window**: on the exponent extended by the window's bits `a`, the registers after
 window `m` are GE2021's multiplication `rmPN`/`rmWN` of the registers before it. -/
 theorem qpeRegs_succ (m : Nat) (x : (Nat × Nat) × Nat) (a : Nat) (hx : x.2 < 2 ^ (m * wE))
     (ha : a < 2 ^ wE) :
@@ -130,7 +130,7 @@ end Regs
 
 /-! ## The kernel -/
 
-/-- ★★★ **All `nE` bits read, the branch amplitude is GE2021's inverse-QFT coefficient**: the
+/-- **All `nE` bits read, the branch amplitude is GE2021's inverse-QFT coefficient**: the
 preparations' `hadS(Pcm)²`, the windows' Hadamards' `(√2/2)^nE`, and per register the ladder's
 entry. -/
 theorem semiAmp_iqft (Pcm nA nE v : Nat) (x : (Nat × Nat) × Nat) (hA : nA ≤ nE)
@@ -238,7 +238,7 @@ section Reads
 
 variable {K p1 p2 PL xw wE R0 nE : Nat}
 
-/-- ★★ **The records read `v`**: the fibre sum, over the register pairs, of the branch `v`'s
+/-- **The records read `v`**: the fibre sum, over the register pairs, of the branch `v`'s
 amplitudes. -/
 theorem qpe_band_read {dim : Nat} (LY : QPELayout p1 p2 PL xw wE R0 nE) (hK : K < 2 ^ dim)
     (h1 : p1 + PL ≤ dim) (h2 : p2 + PL ≤ dim) (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim)
@@ -301,7 +301,7 @@ section GE
 
 variable {pb wb PL nE : Nat}
 
-/-- ★★ **GE2021's exponent band reads `v` after its inverse QFT**, on a layout with the band at
+/-- **GE2021's exponent band reads `v` after its inverse QFT**, on a layout with the band at
 `xwV`: the same fibre sum, with the inverse QFT's coefficients. -/
 theorem ge_band_read {dimV xwV ctrlV : Nat} (regsF : (Nat × Nat) × Nat → Nat × Nat)
     (Pcm v : Nat) (c : ℂ) (κ : Nat → Nat → ℂ)
@@ -444,7 +444,7 @@ theorem virtual_iqft (c : Ctx) (dimV xwV nA nE : Nat) (h1 : 0 < nA) (h2 : nA < n
 
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (giqftCom giqftMat c_eval_giqftCom giqft_lower)
 
-/-- ★★★★ **The records read GE2021's inverse-QFT distribution**: for every outcome word `v`, the
+/-- **The records read GE2021's inverse-QFT distribution**: for every outcome word `v`, the
 probability that the records read `v` on the final branch family is the probability that
 GE2021's exponent band reads `v` after the inverse QFT on the actual runway family, on a layout
 with the band at `xwV` (the family `rw_pure_selected_ge_recoverableJ` bounds). -/
@@ -497,7 +497,7 @@ open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 open FormalRV.QParamSpec.BasisRail (bitWord)
 open FormalRV.QParamSpec.Hoare (bandReadsProb_forgetRest_eq)
 
-/-- ★★★★★ **The final branch family reads a recoverable outcome with probability at least
+/-- **The final branch family reads a recoverable outcome with probability at least
 `1 − ehTail − 2^{−B}`, and has trace one**: any state whose retained part, the records `Bf`
 off the readout forgotten, is the branch family after all `nE = (ℓ + m) + ℓ` bits.  The premises
 are GE2021's runway theorem's (`rw_pure_selected_ge_recoverableJ`, coset floor `J0`), the layout

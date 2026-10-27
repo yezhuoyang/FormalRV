@@ -287,7 +287,7 @@ theorem selectL_sound_rules :
   | _, _, .rot _, _, h => by cases h
   | _, _, .frameC _, _, h => by cases h
   | _, _, .parityC _ _ _ _ _, _, h => by cases h
-  -- ⚠ refused by `selectL`'s wildcard: VQEC has no `|AutoCCZ>` request and no negated guard yet
+  -- refused by `selectL`'s wildcard: VQEC has no `|AutoCCZ>` request and no negated guard yet
   | _, _, .prepAutoCcz _, _, h => by cases h
   | _, _, .condNot _ _, _, h => by cases h
 

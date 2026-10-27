@@ -8,14 +8,14 @@
   matters — STOP at a `Σ`.  `FormalRV/QParamSpec/FormalRV.Examples.Grover.Parsed.lean` grew them first; DJ's `resource` line
   needs the identical set.  A second copy is how a tree ends up with two evaluators.
 
-  ## ⚠⚠ THE ONE THING THESE EXIST TO PREVENT
+  ## THE ONE THING THESE EXIST TO PREVENT
 
   `simp only [SExpr.evalF]` unfolds EVERY arm, including `.sum` — which turns a parsed `Σ` into a
   `List.foldl` *before* a popcount lemma can fire, after which nothing matches and the goal is
   unrecognisable.  Naming the arms gives a `simp` set that descends through the arithmetic and
   STOPS where the real lemma lives.  `SExpr.evalF` itself must NOT be added to that set.
 
-  ## ⚠ AND TWO TRAPS THAT COST REAL TIME
+  ## AND TWO TRAPS THAT COST REAL TIME
 
   * **The `Σ` folds over a `List ℂ`, not a `List ℕ`.**  `evalF`'s `.sum` arm is written
     `(List.range n).foldl (fun acc k => acc + … (k : ℂ) …) 0`, and because `Ctx.withVar` forces
@@ -39,9 +39,9 @@ theorem evalF_add' (de : DefEnv) (c : Ctx) (a b : SExpr) :
     SExpr.evalF de 64 c (.add a b) = SExpr.evalF de 64 c a + SExpr.evalF de 64 c b := by
   simp [SExpr.evalF]
 
-/-- ★★ **`.add` AT ANY FUEL.**  The primed arms above are pinned at the literal fuel 64 the lanes
+/-- **`.add` AT ANY FUEL.**  The primed arms above are pinned at the literal fuel 64 the lanes
     use, which is right for them — but the STRUCTURAL rules of `QParamCompose` quantify `fuel`, so
-    the sum rule needs the fuel-polymorphic form.  ⚠ Only the arms that do NOT recurse through
+    the sum rule needs the fuel-polymorphic form.  Only the arms that do NOT recurse through
     `.app` may be stated this way; `.app` is the one fuel-consuming constructor. -/
 theorem evalF_add_any (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
     SExpr.evalF de f c (.add a b) = SExpr.evalF de f c a + SExpr.evalF de f c b := by
@@ -140,14 +140,14 @@ theorem evalF_mod' (de : DefEnv) (c : Ctx) (a b : SExpr) :
                   (toI (SExpr.evalF de 64 c b)) : ℤ) : ℂ)) := by
   simp [SExpr.evalF]
 
-/-- ⚠ The `if … then … else` of `GRAMMAR.md` §1, which DJ's `depth:` key is written in. -/
+/-- The `if … then … else` of `GRAMMAR.md` §1, which DJ's `depth:` key is written in. -/
 theorem evalF_iteCmp' (de : DefEnv) (c : Ctx) (op : CmpOp) (l r a b : SExpr) :
     SExpr.evalF de 64 c (.iteCmp op l r a b)
       = (if cmpHolds op (SExpr.evalF de 64 c l) (SExpr.evalF de 64 c r)
          then SExpr.evalF de 64 c a else SExpr.evalF de 64 c b) := by
   simp [SExpr.evalF]
 
-/-- ⚠ See the header: the `Σ` arm folds over a coerced LIST. -/
+/-- See the header: the `Σ` arm folds over a coerced LIST. -/
 theorem foldl_cast_list (l : List ℕ) (g : ℂ → ℂ → ℂ) (init : ℂ) :
     (l >>= fun a => pure ((a : ℕ) : ℂ)).foldl g init
       = l.foldl (fun acc j => g acc ((j : ℕ) : ℂ)) init := by
@@ -175,9 +175,9 @@ theorem evalF_idx_any (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (i : SExpr
     SExpr.evalF de f c (.idx nm i) = c.lookupArr nm (toN (SExpr.evalF de f c i)) := by
   simp [SExpr.evalF]
 
-/-- ★★★★ **THE ONE FUEL-CONSUMING ARM, UNFOLDED ONCE.**
+/-- **THE ONE FUEL-CONSUMING ARM, UNFOLDED ONCE.**
 
-⚠ THE SUBSTITUTION IS A `Ctx` PREPEND, NOT A SYNTACTIC SUBST.  The callee's parameters SHADOW the
+THE SUBSTITUTION IS A `Ctx` PREPEND, NOT A SYNTACTIC SUBST.  The callee's parameters SHADOW the
 caller's bindings of the same name, and the caller's own bindings stay visible underneath — so a
 `define` body that mentions a name it does not bind reads the CALLER's value.  That is the shipped
 semantics (`QParamExpr.lean:445`); this lemma just names it. -/
@@ -191,17 +191,17 @@ theorem evalF_app_any (de : DefEnv) (f : Nat) (c : Ctx) (nm k : String) (args : 
 
 /-! ## §2 THE TWO ℂ → ℤ BOUNDARIES -/
 
-/-- ★ the companion of `toI_natCast`, and what `.shr` produces. -/
+/-- the companion of `toI_natCast`, and what `.shr` produces. -/
 theorem toI_intCast (z : ℤ) : toI ((z : ℂ)) = z := by
   simp [toI]
 
-/-- ★ the shape every `specCostOK` / `specLayeringOK` clause reduces to. -/
+/-- the shape every `specCostOK` / `specLayeringOK` clause reduces to. -/
 theorem toI_of_natCast_eq {z : ℂ} {m : ℕ} (h : z = ((m : ℕ) : ℂ)) : (m : ℤ) = toI z := by
   rw [h, toI_natCast]
 
 /-! ## §3 THE POPCOUNT — the one spec function every lane inlines
 
-⚠ BOTH DJ AND GROVER NEED IT, AND BOTH DESIGN-CORPUS FILES DECLARE IT AS A `define`
+BOTH DJ AND GROVER NEED IT, AND BOTH DESIGN-CORPUS FILES DECLARE IT AS A `define`
 (`popCountBelow` in `FormalRV/QParamSpec/QParam/primer.prog`, `zeroBits` in `FormalRV/QParamSpec/QParam/Grover.prog`).  Neither can
 be used as declared: `zeroBits` is RECURSIVE, hence fuel-bounded, and `popCountBelow` reaches DJ
 only through `use primer.prog`, which is NOT file inclusion — the reader has no such mechanism,
@@ -209,7 +209,7 @@ so the name would resolve to nothing and evaluate to `0`.  Both lanes therefore 
 `Σ i < n . (x >> i) % 2`, and this section is the proof that the inlining is the same function. -/
 
 /-- The popcount of the low `n` bits, as the tree's own `List.filter` count.
-    ⚠ `FormalRV/QParamSpec/DJ.lean`'s `popCountBelow n a` is this with the arguments SWAPPED. -/
+    `FormalRV/QParamSpec/DJ.lean`'s `popCountBelow n a` is this with the arguments SWAPPED. -/
 def popCount (s n : Nat) : Nat := ((List.range n).filter (fun i => s.testBit i)).length
 
 theorem popCount_succ (s m : Nat) :
@@ -217,7 +217,7 @@ theorem popCount_succ (s m : Nat) :
   simp only [popCount, List.range_succ, List.filter_append, List.length_append]
   cases h : s.testBit m <;> simp [h]
 
-/-- ⚠ `(x >> i) % 2` in the spec language IS `Nat.testBit x i`, as a `0`/`1` in ℂ.  `.shr` is
+/-- `(x >> i) % 2` in the spec language IS `Nat.testBit x i`, as a `0`/`1` in ℂ.  `.shr` is
     `Int.fdiv` by `2^i` and `.mod` is `Int.emod`; at a NON-NEGATIVE `x` both agree with the ℕ
     operations, which is what makes the cast go through. -/
 theorem evalF_shr_nat (de : DefEnv) (c : Ctx) (nm iv : String) (s i : Nat)
@@ -243,7 +243,7 @@ theorem evalF_bit (de : DefEnv) (c : Ctx) (nm iv : String) (s i : Nat)
     if_neg (by norm_num : ¬((2 : ℕ) : ℤ) = 0)]
   norm_cast
 
-/-- ★★★ **THE PARSED `Σ` IS THE POPCOUNT.**  Proved by generalising over the fold's accumulator,
+/-- **THE PARSED `Σ` IS THE POPCOUNT.**  Proved by generalising over the fold's accumulator,
     which is what makes the induction go through at every prefix rather than only at `n`. -/
 theorem evalF_popcount (de : DefEnv) (c : Ctx) (nm bnd : String) (n s : Nat)
     (hn : c.lookupVar bnd = ((n : ℕ) : ℂ)) (hs : c.lookupVar nm = ((s : ℕ) : ℂ))
@@ -251,7 +251,7 @@ theorem evalF_popcount (de : DefEnv) (c : Ctx) (nm bnd : String) (n s : Nat)
     SExpr.evalF de 64 c
         (.sum "i" (.var bnd) (.mod (.shr (.var nm) (.var "i")) (.lit 2)))
       = ((popCount s n : ℕ) : ℂ) := by
-  -- ⚠ `hne` is load-bearing: the `Σ` binds `i` at the FRONT of `vars`, so a summand naming a
+  -- `hne` is load-bearing: the `Σ` binds `i` at the FRONT of `vars`, so a summand naming a
   --   variable actually called `i` would read the loop counter instead of the `params` entry.
   have hne' : ("i" == nm) = false := by
     rw [beq_eq_false_iff_ne]; exact fun h => hne h.symm
@@ -283,15 +283,15 @@ theorem evalF_popcount (de : DefEnv) (c : Ctx) (nm bnd : String) (n s : Nat)
   rw [key n 0]
   simp
 
-/-! ## §4 ★★★★★★ THE ℕ-VALUED `Σ`, AND `2^d`
+/-! ## §4 THE ℕ-VALUED `Σ`, AND `2^d`
 
-⚠ §3's `evalF_popcount` is pinned to ONE summand shape (`(x >> i) % 2`) at ONE fuel.  Lookup's
+§3's `evalF_popcount` is pinned to ONE summand shape (`(x >> i) % 2`) at ONE fuel.  Lookup's
 `clifford` line is `Σ k < 2^d . wordPop(W, T[k])` — a `Σ` over a `define` CALL over an ARRAY READ,
 with a second `Σ` inside the callee's body.  Rather than write a fourth bespoke popcount lemma, this
 section states the general fact once: **a `Σ` whose body reads as a ℕ-valued function of the index
 reads as that function's ℕ sum.** -/
 
-/-- ★★★★★ **THE `Σ` RULE.**  General in the fuel, the binder name, the bound and the body. -/
+/-- **THE `Σ` RULE.**  General in the fuel, the binder name, the bound and the body. -/
 theorem evalF_sum_nat (de : DefEnv) (f : Nat) (c : Ctx) (v : String) (bd bo : SExpr)
     (n : Nat) (g : Nat → Nat) (hn : toN (SExpr.evalF de f c bd) = n)
     (hpt : ∀ j, j < n → SExpr.evalF de f (c.withVar v ((j : ℕ) : ℂ)) bo = ((g j : ℕ) : ℂ)) :
@@ -313,7 +313,7 @@ theorem evalF_sum_nat (de : DefEnv) (f : Nat) (c : Ctx) (v : String) (bd bo : SE
         ring
   rw [key n le_rfl 0, zero_add]
 
-/-- `2^e` where the exponent is a bound VARIABLE.  ⚠ `.pow` evaluates through `toI`, so the result
+/-- `2^e` where the exponent is a bound VARIABLE.  `.pow` evaluates through `toI`, so the result
     is a ℂ `zpow`; this is the bridge back to the ℕ the `Cost` fields live in. -/
 theorem evalF_pow_any (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
     SExpr.evalF de f c (.pow a b)
@@ -327,9 +327,9 @@ theorem evalF_pow_two_var (de : DefEnv) (f : Nat) (c : Ctx) (v : String) (e : Na
   push_cast
   ring
 
-/-! ## §5 ★★★★★★ THE ℕ BRIDGES FOR `+`, `−`, `·` AND `//`
+/-! ## §5 THE ℕ BRIDGES FOR `+`, `−`, `·` AND `//`
 
-⚠⚠ **`//` WAS THE ONE MISSING ARM, AND IT GATED A WHOLE LANE.**  `SExpr.evalF` is ℂ-valued and
+**`//` WAS THE ONE MISSING ARM, AND IT GATED A WHOLE LANE.**  `SExpr.evalF` is ℂ-valued and
 `.fdiv` lands in `Int.fdiv`, so until now every `resource` entry that reached an integer division
 had no route back to the ℕ a `Cost` field lives in.  `evalF_shr_nat` covered the `2^i` special case
 only.  `FormalRV/Audit/GidneyEkera2021/ResourceProof.lean` §9 named this as *"the single rail hole
@@ -337,9 +337,9 @@ that gates this lane"*: `pieceCount(bits, gSep) = ceilDiv(bits, gSep) = (bits + 
 sits inside `regWidth`, and `regWidth` sits inside `readout`, `gLaRunwayAt`, `gModExpIdealLoaded`
 and `ge2021Ideal` alike.
 
-★ These are stated at ARBITRARY sub-expressions with their ℕ values as hypotheses, not at `.var`s,
+These are stated at ARBITRARY sub-expressions with their ℕ values as hypotheses, not at `.var`s,
 so they COMPOSE: the value of a nested `define` call is fed in as `ha`/`hb` and the same four
-lemmas walk any arithmetic tree.  ⚠ `.sub` needs `bv ≤ av` and there is no way around it — ℂ
+lemmas walk any arithmetic tree.  `.sub` needs `bv ≤ av` and there is no way around it — ℂ
 subtraction is not ℕ subtraction, and a lemma without that hypothesis would be FALSE, not merely
 weaker. -/
 
@@ -353,7 +353,7 @@ theorem evalF_mul_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : N
     SExpr.evalF de f c (.mul a b) = ((av * bv : ℕ) : ℂ) := by
   rw [evalF_mul_any, ha, hb]; push_cast; ring
 
-/-- ⚠ `hle` IS LOAD-BEARING.  `evalF` subtracts in ℂ; ℕ truncates at zero.  Without `bv ≤ av` the
+/-- `hle` IS LOAD-BEARING.  `evalF` subtracts in ℂ; ℕ truncates at zero.  Without `bv ≤ av` the
     two disagree on exactly the inputs a `requires` is there to exclude. -/
 theorem evalF_sub_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
     (hle : bv ≤ av)
@@ -361,9 +361,9 @@ theorem evalF_sub_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : N
     SExpr.evalF de f c (.sub a b) = ((av - bv : ℕ) : ℂ) := by
   rw [evalF_sub_any, ha, hb, Nat.cast_sub hle]
 
-/-- ★★★★★★ **THE DIVISION BRIDGE.**  `.fdiv` at two NON-NEGATIVE arguments is ℕ division.
+/-- **THE DIVISION BRIDGE.**  `.fdiv` at two NON-NEGATIVE arguments is ℕ division.
 
-    ★ The `bv = 0` case is not excluded and does not need to be: the spec language returns `0` on a
+    The `bv = 0` case is not excluded and does not need to be: the spec language returns `0` on a
     zero divisor and `Nat.div _ 0` is `0` as well, so the two agree there too.  That is worth
     stating rather than hypothesising away — a `0 < bv` side condition would have propagated into
     every column that uses it. -/
@@ -381,7 +381,7 @@ theorem evalF_fdiv_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : 
     rw [if_neg hb0, key]
     simp only [Int.cast_natCast]
 
-/-- The `%` companion.  ⚠ `0 < bv` IS REQUIRED HERE and is NOT required by `evalF_fdiv_nat`: the
+/-- The `%` companion.  `0 < bv` IS REQUIRED HERE and is NOT required by `evalF_fdiv_nat`: the
     spec language returns `0` on a zero divisor, `Nat.div _ 0` is `0` too — but `Nat.mod _ 0` is the
     DIVIDEND.  The two arms of the same `if` disagree in one case and agree in the other, which is
     exactly the sort of asymmetry a shared hypothesis would have hidden. -/

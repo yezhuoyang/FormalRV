@@ -22,7 +22,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 /-- The two-point family of a pair of labels. -/
 abbrev two (f g : Nat → Bool) : Bool → Nat → Bool := fun z ↦ if z then g else f
 
-/-- ★ Pair rows of a plain stage from its reading on every two-point family. -/
+/-- Pair rows of a plain stage from its reading on every two-point family. -/
 theorem rows_of_two {dim : Nat} (C : BaseCom dim) (R B : List Nat)
     (Adm : (Nat → Bool) → Prop) (φ : (Nat → Bool) → ℂ) (π : (Nat → Bool) → Nat → Bool)
     (hfam : ∀ f g, Adm f → Adm g → ∀ b : Bool → ℂ,
@@ -44,7 +44,7 @@ theorem rows_of_two {dim : Nat} (C : BaseCom dim) (R B : List Nat)
   simp only [id] at hp
   rw [hp]
 
-/-- ★ Branch rows of a record-writing stage from its reading on every two-point family. -/
+/-- Branch rows of a record-writing stage from its reading on every two-point family. -/
 theorem branch_rows_of_two {dim : Nat} (C : BaseCom dim) (N R B : List Nat)
     (Adm : (Nat → Bool) → Prop) (k : Nat) (φ : (Nat → Bool) → ℂ)
     (π : (Nat → Bool) → Nat → Bool)

@@ -233,7 +233,7 @@ theorem evalA_step (de : DefEnv) (A : List String) (fuel : Nat)
       simp only [arK] at hf
       exact happF f as x hf
 
-/-- ★ `SExpr.evalF` crosses a disagreement at arrays that neither the expression nor any
+/-- `SExpr.evalF` crosses a disagreement at arrays that neither the expression nor any
 `define` reads. -/
 theorem evalA_off (de : DefEnv) (A : List String) (hde : ∀ p ∈ de, FreshOff A (arK p.2.body)) :
     ∀ (fuel : Nat) (e : SExpr), FreshOff A (arK e) →
@@ -270,7 +270,7 @@ theorem evalA_off (de : DefEnv) (A : List String) (hde : ∀ p ∈ de, FreshOff 
             exact ihf d.body (hde _ (List.mem_of_find?_eq_some hfind)) _ _
               (by rw [hvals, hx]; exact h.prependVars _)
 
-/-- ★ `SProp'.holds` crosses the same disagreement. -/
+/-- `SProp'.holds` crosses the same disagreement. -/
 theorem holdsA_congr (de : DefEnv) (A : List String) (hde : ∀ p ∈ de, FreshOff A (arK p.2.body))
     (fuel : Nat) : ∀ (p : SProp'), FreshOff A (spArK p) → ∀ c1 c2 : Ctx, ArrAg A c1 c2 →
       (SProp'.holds de fuel c1 p ↔ SProp'.holds de fuel c2 p) := by
@@ -323,7 +323,7 @@ noncomputable def aenvP : ArrEnv :=
 theorem uP_recTop : uP "recTop" = 1056339811 := rfl
 theorem uP_dim : uP "dim" = 36893488148475443044 := rfl
 
-/-- ★ **The layout premises of the two paper-point theorems are jointly satisfiable.** The data
+/-- **The layout premises of the two paper-point theorems are jointly satisfiable.** The data
 region is the program's own `[0, recTop)`; above it a pool of `2^64` ancilla sites and then `2^64`
 record slots fit below `dim`. (Before 2026-10-10 the point had `dim = recTop`, which made the
 premises `recTop ≤ D ≤ ab`, `ab + Bmax ≤ mb`, `mb + Rmax ≤ ma`, `ma < dim` contradictory, so both
@@ -377,7 +377,7 @@ theorem topFuel_ge (F : Nat) : F + 44000 ≤ topFuel F uP := by
   norm_num [AnfFold.anfFuel]
   omega
 
-/-- ★ **The parsed top `requires` holds at the paper point at the top row's own fuel.** -/
+/-- **The parsed top `requires` holds at the paper point at the top row's own fuel.** -/
 theorem paper_point_requires_at_top_fuel (F : Nat) :
     SProp'.holds gDefs (topFuel F uP) pctx trow.requires := by
   obtain ⟨G, hG⟩ : ∃ G, topFuel F uP = G + 44000 :=
@@ -402,7 +402,7 @@ theorem accDelta_uP : accDelta uP = 168516 := by
     show uP "f" = 33 from rfl]
   exact devDelta_paper_point
 
-/-- ★★ **The losses at the RSA-2048 point, in numbers.** With `maskBits = 28`,
+/-- **The losses at the RSA-2048 point, in numbers.** With `maskBits = 28`,
 `N >> 2015 = 4753864465`, `accDelta = 168516`, `mx + my = 1280` and `gradBits = 32`:
 `√(13/100) ≤ 0.3606`, the readout gap `2π·1280/2^32 ≤ 3·10^-6`, the masked-state distance
 `√(2·168516/2^28) ≤ 71/2000 = 0.0355`, and their sum `0.396103` is below
@@ -432,14 +432,14 @@ theorem paper_point_margin_13 :
     norm_num
   linarith
 
-/-- ★★ **The instance's margin holds at the RSA-2048 point.** -/
+/-- **The instance's margin holds at the RSA-2048 point.** -/
 theorem paper_point_margin : SuccessMargin uP := by
   have h := paper_point_margin_13
   have h8 : Real.sqrt (1 / 8) ≤ Real.sqrt (13 / 100) := Real.sqrt_le_sqrt (by norm_num)
   unfold SuccessMargin
   linarith
 
-/-- ★★★ **The success mass at the RSA-2048 point, in numbers.** Under the paper's Assumption 2
+/-- **The success mass at the RSA-2048 point, in numbers.** Under the paper's Assumption 2
 (`Assumption2 uP`) alone (the readout gap of theorem T7 is `readoutGap_of_top`), the
 program's good-pair mass at the paper point is at least `13/100`:
 `(√((1 − S)/6) − 3·10^-6 − 71/2000)² ≥ 0.3606² ≥ 0.13`, with `S = 2^28/4753864465`, the readout
@@ -459,7 +459,7 @@ theorem paper_point_success_mass (hA2 : Assumption2 uP) :
 
 /-! ## §4  `EndToEnd` at the paper point -/
 
-/-- ★★★★★★★ **`artifact_meets_spec_e2e` AT THE RSA-2048 PAPER POINT.**  At the context `pctx`
+/-- **`artifact_meets_spec_e2e` AT THE RSA-2048 PAPER POINT.**  At the context `pctx`
 (`rsa2048.inputs`, `N = RSA2048.N`, `P = 21696` certified primes, the tables `TR`), at every fuel,
 under the paper's Assumption 2 and on any machine layout whose data region covers the record
 register: the artifact's footprint is computed, and whenever it fits, the artifact meets the top
@@ -492,7 +492,7 @@ noncomputable def synthArrs : List (String × (ℕ → ℂ)) :=
   , ("synthBits", fun d => ((ctDepthL d : ℕ) : ℂ))
   , ("tSynth", fun d => ((ctDepthT d : ℕ) : ℂ)) ]
 
-/-- ★ the paper-point context with the synthesis tables -/
+/-- the paper-point context with the synthesis tables -/
 noncomputable def pctxS : Ctx := { pctx with arrs := pctx.arrs ++ synthArrs }
 
 /-- the names of the synthesis tables -/
@@ -520,7 +520,7 @@ theorem defs_fresh_K :
 theorem requires_fresh_K : freshB synthNames (spArK trow.requires) = true := by
   qppm_kernel_rfl
 
-/-- ★ the parsed `requires` reads no synthesis table, so it transports from `pctx` to `pctxS` -/
+/-- the parsed `requires` reads no synthesis table, so it transports from `pctx` to `pctxS` -/
 theorem requires_transport (fuel : Nat) :
     SProp'.holds gDefs fuel pctx trow.requires ↔ SProp'.holds gDefs fuel pctxS trow.requires :=
   holdsA_congr gDefs synthNames
@@ -560,7 +560,7 @@ theorem paper_point_instantiates (D Bmax Rmax ab mb ma : Nat)
   obtain ⟨Gp, -, -, -, -, -, -, -, hi, -⟩ := groundFit_some h
   exact ⟨f, Gp, hi⟩
 
-/-- ★★★★★★★ **`artifact_meets_printed_spec` AT THE RSA-2048 PAPER POINT.**  At the paper-point
+/-- **`artifact_meets_printed_spec` AT THE RSA-2048 PAPER POINT.**  At the paper-point
 context with the certified synthesis tables (`pctxS`), under the paper's Assumption 2 and on any
 machine layout whose data region covers the record register, at every fuel above the nesting fuel
 at which the artifact instantiates: the footprint is computed, and whenever it fits, the ideal

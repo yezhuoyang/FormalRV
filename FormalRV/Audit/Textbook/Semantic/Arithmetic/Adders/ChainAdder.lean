@@ -1,6 +1,6 @@
 /-
   FormalRV.Audit.Vanilla.ChainAdder —
-  ★★★★★★★★ **ONE LINK, END TO END: `majChain ⨾ umaChainRev` IS THE `adder` ROW, BY THE SEQUENCE RULE.**
+  **ONE LINK, END TO END: `majChain ⨾ umaChainRev` IS THE `adder` ROW, BY THE SEQUENCE RULE.**
 
   ── WHAT THIS IS ─────────────────────────────────────────────────────────────
   The first CHAINED row of the corpus.  Two gadget specs parsed from `Shor.prog` —
@@ -54,11 +54,11 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1  the two writers, NAMED — as the parse states them (`majChain_ensures`, `adder_ensures`) -/
 
-/-- the middle writer: `majChain`'s `ensures` = `umaChainRev`'s `assumes`.  ⚠ Copied from the
+/-- the middle writer: `majChain`'s `ensures` = `umaChainRev`'s `assumes`.  Copied from the
     PIN `majChain_ensures`, and `midW_is_pinned` below checks it is that pin, not a paraphrase. -/
 def midW : Writer :=
   Writer.tensor
@@ -93,7 +93,7 @@ theorem postW_basis : isBasisWriter postW = true := rfl
 
 /-! ## §2  the wire sets, decoded from the parsed bands -/
 
-/-- ★ the middle writer names EXACTLY the window `[B, B + 2n]`: even offsets are the carry band,
+/-- the middle writer names EXACTLY the window `[B, B + 2n]`: even offsets are the carry band,
     odd offsets the `b` band, the top wire the final carry. -/
 theorem mid_wires_iff (F : Nat) (cc : Ctx) (B N : Nat)
     (hb : SExpr.evalF shDefs F cc (SExpr.var "base") = (B : ℂ))
@@ -128,9 +128,9 @@ theorem cell_wire_mem (de : DefEnv) (F : Nat) (cc : Ctx) (w : Writer)
   rw [← writerCells_map_fst de F cc w hw]
   exact List.mem_map_of_mem hp
 
-/-! ## §3  ★★★★★★★★ THE CHAINED ROW -/
+/-! ## §3  THE CHAINED ROW -/
 
-/-- ★★★★★★★★ **`majChain ⨾ umaChainRev` SATISFIES THE `adder` BLOCK** — by the sequence rule
+/-- **`majChain ⨾ umaChainRev` SATISFIES THE `adder` BLOCK** — by the sequence rule
     alone, from the two gadget rows.  Same hypotheses as the gadget rows. -/
 theorem adder_from_chain (F : Nat) (c : Ctx) (dim N B : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
@@ -187,7 +187,7 @@ theorem adder_circuit_is_chain (dim N B : Nat) :
       = Com.useq (gateCom dim (cuccaro_maj_chain N B))
           (gateCom dim (cuccaro_uma_chain_reverse N B)) := rfl
 
-/-- ★ the chained row, restated on `adder_correct`'s own circuit: the two proofs meet. -/
+/-- the chained row, restated on `adder_correct`'s own circuit: the two proofs meet. -/
 theorem adder_correct_via_chain (F : Nat) (c : Ctx) (dim N B : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hdim : B + 2*N + 1 ≤ dim) :

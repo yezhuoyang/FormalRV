@@ -38,7 +38,7 @@ theorem prod_norm_le_one (hone : ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ ≤ 1) :
               exact mul_le_mul h1 h2 (norm_nonneg _) zero_le_one
         _ = 1 := one_mul 1
 
-/-- **★★ THE TELESCOPING BOUND.**  Replacing each factor `Uᵢ` of a product by `Vᵢ` changes the
+/-- **THE TELESCOPING BOUND.**  Replacing each factor `Uᵢ` of a product by `Vᵢ` changes the
 product by at most `∑ᵢ ‖Uᵢ − Vᵢ‖`, provided every factor has norm at most one.
 
 This is the composition step the AQFT error budget needed and did not have: it turns a
@@ -113,7 +113,7 @@ theorem norm_diag_zero_right (z : ℂ) :
     intro i; fin_cases i <;> simp
   · simpa using norm_le_pi_norm ![(0 : ℂ), z] 1
 
-/-- **★ THE MATRIX-LEVEL DROP BOUND.**  Replacing a phase rotation by the identity moves the
+/-- **THE MATRIX-LEVEL DROP BOUND.**  Replacing a phase rotation by the identity moves the
 matrix by at most the angle — the form the telescoping lemma needs. -/
 theorem rotationMat_sub_one_norm_le (θ : ℝ) (M : Matrix (Fin 2) (Fin 2) ℂ)
     (hM : M = Matrix.diagonal ![1, Complex.exp ((θ : ℂ) * Complex.I)]) :
@@ -129,7 +129,7 @@ theorem rotationMat_sub_one_norm_le (θ : ℝ) (M : Matrix (Fin 2) (Fin 2) ℂ)
 
 /-! ## CLAIM C, assembled. -/
 
-/-- **★★★ CLAIM C — THE CIRCUIT-LEVEL AQFT ERROR BOUND.**
+/-- **CLAIM C — THE CIRCUIT-LEVEL AQFT ERROR BOUND.**
 
 If a compiler replaces, inside a product of norm-at-most-one gates, a set of phase rotations
 whose individual drop errors are bounded by the AQFT tail `∑ m ∈ [c, n), π/2^m`, then the

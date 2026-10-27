@@ -85,7 +85,7 @@ theorem ctx1_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
 theorem w1v_ne (v : String → Nat) (s : String) (h : s ∉ ["tOff"]) : w1v v s = v s := by
   simp only [w1v, bindValues]; rw [if_neg (by simpa using h)]
 
-/-- ★ the first loop's `requires` at its call context, from the unit's -/
+/-- the first loop's `requires` at its call context, from the unit's -/
 theorem req1 (FL : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (N : OPNum v) (hr : SProp'.holds gDefs FL c oprow.requires) (α : ℕ → ℂ) :
     SProp'.holds gDefs FL (HoareLoop1Contract.ampCtx (ctx1 c v) (w1v v) α) gL1Req.requires := by

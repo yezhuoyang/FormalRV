@@ -21,7 +21,7 @@ theorem card_symmDiff_add_inter {α : Type*} [DecidableEq α] (s t : Finset α) 
   rw [symmDiff_def, Finset.sup_eq_union, Finset.card_union_of_disjoint disjoint_sdiff_sdiff]
   omega
 
-/-- ★ one step: the image of the ideal support leaves the next ideal support only at bad labels -/
+/-- one step: the image of the ideal support leaves the next ideal support only at bad labels -/
 theorem step_symmDiff {ι α : Type*} [DecidableEq ι] [DecidableEq α] (S : Finset ι)
     (I I' : ι → α) (hI : Set.InjOn I S) (hI' : Set.InjOn I' S) (f : α → α)
     (hf : Function.Injective f) (good : ι → Prop) [DecidablePred good]
@@ -51,7 +51,7 @@ theorem card_symmDiff_triangle' {α : Type*} [DecidableEq α] (s t u : Finset α
     (s ∆ u).card ≤ (s ∆ t).card + (t ∆ u).card :=
   (Finset.card_le_card (symmDiff_triangle s t u)).trans (Finset.card_union_le _ _)
 
-/-- ★ per-step discrepancies accumulate along injective steps -/
+/-- per-step discrepancies accumulate along injective steps -/
 theorem steps_symmDiff {α : Type*} [DecidableEq α] (phys ideal : Nat → Finset α)
     (f : Nat → α → α) (hf : ∀ k, Function.Injective (f k)) (err : Nat → Nat)
     (h0 : phys 0 = ideal 0) (hphys : ∀ k, phys (k + 1) = (phys k).image (f k))

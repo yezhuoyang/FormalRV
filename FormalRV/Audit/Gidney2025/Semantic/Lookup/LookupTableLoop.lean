@@ -1,6 +1,6 @@
 /-
   FormalRV.Audit.Gidney2025.Semantic.LookupTableLoop —
-  ★★★★★★ **STEP 3 OF `lookupPP`: THE ANF TABLE LOOP, AS A `BasisFn` MAP.**
+  **STEP 3 OF `lookupPP`: THE ANF TABLE LOOP, AS A `BasisFn` MAP.**
 
   `lookupPP`'s middle stage is
 
@@ -107,7 +107,7 @@ theorem tbl_inner_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W S :
         have hjW : j < W := by omega
         have h1 : posStride * j < posStride * W := Nat.mul_lt_mul_of_pos_left hjW hstride
         omega
-      -- ⚠ a TARGETED equation, not `unfold`: unfolding `tblInner` rewrites it INSIDE the
+      -- a TARGETED equation, not `unfold`: unfolding `tblInner` rewrites it INSIDE the
       --   `List.foldl` lambda too, and then `hT`/`hR` no longer match.
       have hIf : ∀ (i : Nat) (g' : BasisFn),
           tblInner tanf tOff ppBase posBase posStride S i g'
@@ -222,7 +222,7 @@ theorem tblBit_eq_testBit (tanf : Nat → Nat) (tOff S j : Nat) :
   unfold tblBit bitN
   by_cases h : Nat.testBit (tanf (tOff + S)) j <;> simp [h]
 
-/-- ★★★★★★★ **THE LOOP'S ACCUMULATOR IS BIT `j` OF THE ANF FOLD.** -/
+/-- **THE LOOP'S ACCUMULATOR IS BIT `j` OF THE ANF FOLD.** -/
 theorem tblAcc_eq_anfFold_bit (tanf : Nat → Nat) (a W tOff addr : Nat) (sel : Nat → Bool)
     (hsel : ∀ S, FormalRV.Audit.Gidney2025.SubmaskPP.subProd addr S a
               = if sel S then 1 else 0)
@@ -266,7 +266,7 @@ DONE — the whole value side and both unitary stages of the body:
 REMAINING:
   1. **`powerProductRelease` — the MEASURING half, and the real remaining cost.**  Per cell it is
      `H ; measure ↦ c[…] ; when c[…] : CZ, X`, so the row's output is a MIXTURE, its driver is
-     `specTriple_of_basis_mixture`, and its ledger is an `MxLC`.  ⚠ GE2021 has NO row for it
+     `specTriple_of_basis_mixture`, and its ledger is an `MxLC`.  GE2021 has NO row for it
      either — `GE2021.prog` declares the gadget with no `spec` block — so nothing transports and
      it is new in BOTH lanes.  On the `gLoop2` calibration this is the ~1,400-line "new shape".
   2. the LOWERING of `lookupPP`'s own body (`elab_call_idM` → `elab_forRange_at` twice → the
@@ -275,7 +275,7 @@ REMAINING:
      (`Audit/CompositionRuleHasTeeth.seqWriter_hpres_has_teeth`) and the `⊗` split is available
      (`satisfiesWriter_tensor`).
 
-⚠ AND THE CONSUMPTION CONSTRAINT STANDS: `AnfFoldValue` §3 shows `lookupVal` needs fuel
+AND THE CONSUMPTION CONSTRAINT STANDS: `AnfFoldValue` §3 shows `lookupVal` needs fuel
 `F + 2^a*(W+2) + a + 3`, exponential in the window size.  A consumer at a numeral fuel gets the
 true value only for very small `a`. -/
 

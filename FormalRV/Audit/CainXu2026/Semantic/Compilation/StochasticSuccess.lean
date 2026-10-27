@@ -51,13 +51,13 @@ noncomputable def zeroCtx (F : Nat) (c : Ctx) : Ctx :=
   withLoc c 0 0 0 (SExpr.evalF cxNoise.defs (F + 6) c cxNoise.nL)
     (SExpr.evalF cxNoise.defs (F + 6) c cxNoise.nT) ((0 : Nat) : ℂ)
 
-/-- ★ **The printed fault-free obligations are the row's.**  The noise block's `faults` line is the
+/-- **The printed fault-free obligations are the row's.**  The noise block's `faults` line is the
 paper fault model; its `success` line keeps the row's outcome less its logical-error term (the
 source bound less the synthesis budget), multiplied by `exp(−Λ)`; its `shots` line's bound is that
 same bound. -/
 theorem fault_clauses :
     cxNoise.faults = some NoiseSurface.paperFaults ∧
-      cxNoise.success = some (widen readBound CxTop.sTop.outcomes) ∧
+      cxNoise.success = some (widen readBound FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes) ∧
       cxNoise.shots = some (.sub GidneyEkera2021.HoareReadoutEvent.recBound readBound) :=
   ⟨rfl, rfl, rfl⟩
 
@@ -67,7 +67,7 @@ theorem success_line :
       (.sub GidneyEkera2021.HoareReadoutEvent.recBound readBound)) := by
   rw [fault_clauses.2.1, source_outcomes]; rfl
 
-/-- ★★★★★★★ **The printed `success` line of `CainXu2026.qppm`, proved.**  Under the hypotheses of
+/-- **The printed `success` line of `CainXu2026.qppm`, proved.**  Under the hypotheses of
 `artifact_meets_printed_spec`, for a fitted footprint, every realisation `N` of the artifact with
 stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` meets the event `P` of the
 printed line `Pr[ P ]  ≥  exp(-Λ) * (b)` with probability at least `exp(−Λ)·b`, from every admitted
@@ -131,12 +131,12 @@ theorem success_probability_printed
   rw [hwidth, row_defs] at hrecord'
   have hbase : c.recBase = v "ctrlWire" + 1 := by
     obtain ⟨width, hw, hcw⟩ := hrecord'
-    rw [show CxTop.sTop.qWidth = some (.add (.var "ctrlWire") (.lit 1)) from rfl,
+    rw [show FormalRV.Audit.CainXu2026.CxTop.sTop.qWidth = some (.add (.var "ctrlWire") (.lit 1)) from rfl,
       Option.some.injEq] at hw
     subst hw
     rw [hcw, evalF_add_nat _ _ _ _ _ (v "ctrlWire") 1 (by rw [evalF_var_any, hv])
       (by rw [evalF_lit_any]), FormalRV.QParamSpec.BasisRail.toN_cast]
-  have htop := (CxTop.top_req_iff (F + 6) c).mp hreq'
+  have htop := (FormalRV.Audit.CainXu2026.CxTop.top_req_iff (F + 6) c).mp hreq'
   have hd := outcomes_on_data F c v D hv hbase htop hdata
   obtain ⟨hde, -, -, hfo⟩ := noise_fresh
   have hd0 := (outcomesOnData_congr cxRow_defs locNames hde (F + 6) (zeroCtx F c) c hagree D _
@@ -151,7 +151,7 @@ theorem success_probability_printed
     GidneyEkera2021.HoareReadoutEvent.eventRec hwd ρ hvρ.1 _ hsucc
 
 
-/-- ★★★★★★★ **`CainXu2026.qppm` under independent stochastic faults.**  Under the hypotheses of
+/-- **`CainXu2026.qppm` under independent stochastic faults.**  Under the hypotheses of
 `artifact_meets_printed_spec`, for a fitted footprint, every realisation `N` of the artifact with
 stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` recovers with probability
 at least `exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)`, `E` the printed synthesis budget, from every
@@ -203,7 +203,7 @@ theorem success_probability_fault
     (v "ehR0") (v "ehB") h5 (hlook _ (by decide)) (hlook _ (by decide)) (hlook _ (by decide))
     (hlook _ (by decide)) (hlook _ (by decide))] at h
 
-/-- ★★ **The printed `shots` line of `CainXu2026.qppm`, proved.**  If every run, whatever happened
+/-- **The printed `shots` line of `CainXu2026.qppm`, proved.**  If every run, whatever happened
 in the runs before it, fails with probability at most `1 − exp(−Λ)·b`, `b` the printed bound (as
 `success_probability_printed` gives every run of the artifact under faults of budget `Λ`), the
 expected number of runs up to the first that recovers is at most `1 / (exp(−Λ)·b)`. -/
@@ -262,7 +262,7 @@ theorem cx_caps_mem : ∀ c ∈ cxCaps, 0 ≤ c ∧ c < 1 := by
   · unfold cxRateT; norm_num
   · unfold cxRateL; norm_num
 
-/-- ★ **The budget of the `.qppm`'s locations** is at most `1,456.1`. -/
+/-- **The budget of the `.qppm`'s locations** is at most `1,456.1`. -/
 theorem cx_budget : (cxCaps.map (fun q ↦ q / (1 - q))).sum ≤ 14561 / 10 := by
   rw [cxCaps, List.map_append, List.map_append, List.map_append, List.sum_append,
     List.sum_append, List.sum_append, budget_replicate, budget_replicate, budget_replicate,

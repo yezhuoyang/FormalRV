@@ -66,7 +66,7 @@ theorem rsPL_value (fu : Nat) (c : Ctx) {bits G L : Nat} (hB : c.lookupVar "bits
     (pieceCount_value newDefs new_pieceCount_lookup new_ceilDiv_lookup fu c _ _ bits G
       (valN_var _ _ _ _ _ hB) (valN_var _ _ _ _ _ hG) hg) (valN_var _ _ _ _ _ hL))
 
-/-- ★ `rwModStep` -/
+/-- `rwModStep` -/
 theorem rsStep_value (F Fs : Nat) (c : Ctx) (Bs Gs Ls WE WM V E M C S : SExpr)
     (bits G L wE wM s e m nW tSize : Nat) (T : Nat → Nat)
     (hFs : Fs = F + 3 * ((bits + G - 1) / G - 1) + 12)
@@ -109,7 +109,7 @@ theorem rsStep_value (F Fs : Nat) (c : Ctx) (Bs Gs Ls WE WM V E M C S : SExpr)
   simp only [Nat.shiftRight_eq_div_pow]
   exact valN_add _ _ _ _ _ _ _ hPW.1 (valN_mul _ _ _ _ _ _ _ (hPL _) hPW.2)
 
-/-- ★ `rwModState`: `r` modular multiplications -/
+/-- `rwModState`: `r` modular multiplications -/
 theorem rsState_value (F bits G L wE wM x y e nW tSize : Nat) (T : Nat → Nat) (hb : 0 < bits)
     (hg : 0 < G) (hGL : G ≤ L) : ∀ (r : Nat) (c : Ctx) (Rs Bs Gs Ls WE WM X Y E C S : SExpr)
     (Fa : Nat), Fa = F + 3 * ((bits + G - 1) / G - 1) + 2 * r + 13 →
@@ -287,7 +287,7 @@ theorem reSt_value (F Fa : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
     (v _ _ (h.get "wMul" wM) _) g1 g2 g3 (v _ _ (h.get "numWinMul" nW) _)
     (v _ _ (h.get "tSize" tSize) _)
 
-/-- ★ the post word: the two registers hold the halves of `rwModState` -/
+/-- the post word: the two registers hold the halves of `rwModState` -/
 theorem reQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
     (h : Binds cc (meBinds dim wE wM W bits g L pb wb ob az xw nM nWin nW tSize ctrl cb nA))
     (harrT : ∀ j, cc.lookupArr "T" j = ((T j : Nat) : ℂ))

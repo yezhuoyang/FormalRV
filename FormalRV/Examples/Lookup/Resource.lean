@@ -7,7 +7,7 @@
   `LookupObligations`, at EVERY address width, EVERY table, EVERY word width and EVERY layout.
   With it, `lookupSpec_fourSlotsFilled` becomes `lookupSpec_fiveSlotsFilled` (§6).
 
-  ## ⚠ WHY THIS COULD NOT BE `rfl`, AND WHY THAT IS THE WHOLE DIFFICULTY
+  ## WHY THIS COULD NOT BE `rfl`, AND WHY THAT IS THE WHOLE DIFFICULTY
 
   DJ's, Grover's and MeasAdder's `R_holds` all open with a `rfl`:
   `Circ.costSym (Circ.pevalAt …) = some ce` for ONE literal `ce`, because those three programs call
@@ -34,7 +34,7 @@
      fuel `≥ n` takes `c` to `z`* — and `Reach.seq` is then true and provable.  `ConvC` puts the
      `CostExpr` on top, existentially quantified over `z`, so the induction never has to NAME the
      expanded circuit.
-     ⚠ `Reach.pred` is the load-bearing lemma; its `hasCall c = false` branch is where the fixpoint
+     `Reach.pred` is the load-bearing lemma; its `hasCall c = false` branch is where the fixpoint
      hypothesis is actually spent.
 
   2. **`seg_ConvC` (§3) — the induction on the `unaryQROMSegCoh` recursion, on the `R` rail.**
@@ -43,7 +43,7 @@
      generalisation, and the same 12 argument EXPRESSIONS — not literals.  `Circ.peval1`
      substitutes expressions, which is exactly why the shipped `CostExpr` still contains
      `.var "d"` inside its table indices (`Lookup.lean` §6's `rknown_must_carry_d`).
-     ⚠ `segBodyE` is pinned to the frozen gadget by `segCohE_defines` (`rfl`), exactly as
+     `segBodyE` is pinned to the frozen gadget by `segCohE_defines` (`rfl`), exactly as
      `segCoh_defines` pins `segBody`: a drift in `GidneyPrograms.unaryQROMSegCoh` is a build error,
      not a silent lookalike.
 
@@ -55,10 +55,10 @@
      the count is unchanged only because `(List.range n).map (n-1-·) = (List.range n).reverse`
      (`range_map_rev`).
 
-  ⚠ **NOTHING HERE MENTIONS `BaseCom`, `c_eval`, `pureOf` OR A MATRIX.**  `R` stays the independent
+  **NOTHING HERE MENTIONS `BaseCom`, `c_eval`, `pureOf` OR A MATRIX.**  `R` stays the independent
   column `SPEC_NORM.md` §5 requires and `Lookup.lean` §6's header claims.
 
-  ## ⚠ WHAT IS *NOT* HERE, AND WHY
+  ## WHAT IS *NOT* HERE, AND WHY
 
   `lookupRdepth` (`R_depth_holds`) is NOT discharged, and it is a different kind of problem.
   `Lookup.lean` §6 already records that this field goes through `elabAt`, not `pevalAt`; the
@@ -69,8 +69,8 @@
   indices through a `2^d`-node tree — a state-machine induction, not a fold, and nothing in this
   file's algebra reaches it.  Stated as the blocker rather than attempted.
 
-  ⚠ And discharging `R` does not make Lookup close: `hS` is UNPROVED at every point.
-  ⚠⚠ This paragraph read *"`hS` is PROVED uninhabited at `(d, tbl) = (1, demoTbl)`
+  And discharging `R` does not make Lookup close: `hS` is UNPROVED at every point.
+  This paragraph read *"`hS` is PROVED uninhabited at `(d, tbl) = (1, demoTbl)`
   (`LookupStructure.lookupS_holds_is_refuted_at_demoTbl`)"* until 2026-08-20, and it was correct of
   the `lookupS`-shaped hypothesis this file used to take.  The `S` obligation is now
   `lookupS_recorded` (`Lookup.lean` §4-bis) — CORRECT AND OPEN, where it was FALSE — so that
@@ -353,7 +353,7 @@ variable (aenv : ArrEnv) (known : VarEnv)
 theorem costSymN_segLeafE (a1 a4 a5 a6 a7 a8 a9 a10 : GExpr) :
     Circ.costSymN 0 (segLeafE a1 a4 a5 a6 a7 a8 a9 a10) = some (segCE 0 (.lit 0) a1 a9 a10) := rfl
 
-/-- ★★★★★ **THE INDUCTION ON THE `unaryQROMSegCoh` RECURSION, ON THE `R` RAIL.** -/
+/-- **THE INDUCTION ON THE `unaryQROMSegCoh` RECURSION, ON THE `R` RAIL.** -/
 theorem seg_ConvC (hj : (known.map (·.1)).contains "j" = false) :
     ∀ (d e : Nat) (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr),
       a0.eval known aenv = d →
@@ -417,7 +417,7 @@ theorem peval1_lookupProg2 :
               (.var "posStride") (.var "W") (.lit 0) (.var "ctrl") (.lit 0) (.lit 0)
               (.add (.var "ctrl") (.lit 1))) := rfl
 
-/-- ★ The whole program's symbolic cost: the opening `X(ctrl)` plus the tree. -/
+/-- The whole program's symbolic cost: the opening `X(ctrl)` plus the tree. -/
 def lookupCE (d : Nat) : CostExpr :=
   .add (.lit { cliff := 1 }) (segCE d (.var "d") (.var "W") (.lit 0) (.lit 0))
 
@@ -471,7 +471,7 @@ theorem range_map_rev : ∀ n : Nat,
       simp only [Function.comp_apply]
       omega
 
-/-- ★ The leaf loop counts the word's bits IN THE WINDOW, and the `W-1-j` reversal does not
+/-- The leaf loop counts the word's bits IN THE WINDOW, and the `W-1-j` reversal does not
 change the count. -/
 theorem filter_rev_len (n : Nat) (p : Nat → Bool) :
     ((List.range n).filter (fun j => p (n - 1 - j))).length
@@ -592,7 +592,7 @@ theorem rangeSum_eq_tablePop (d W : Nat) (tbl : List Nat) :
   rw [tablePop, foldl_add_eq_sum]
   simp
 
-/-- ★★★★★★ **DISCHARGED — `lookupSpec`'s `R_holds`, ∀ `d`, ∀ `tbl`.** -/
+/-- **DISCHARGED — `lookupSpec`'s `R_holds`, ∀ `d`, ∀ `tbl`.** -/
 theorem lookup_R_count_holds (d : Nat) (tbl : List Nat) : lookup_R_count d tbl := by
   refine ⟨lookupCE d, ?_, ?_⟩
   · obtain ⟨z, hreach, hcost⟩ :=
@@ -614,31 +614,31 @@ theorem lookup_R_count_holds (d : Nat) (tbl : List Nat) : lookup_R_count d tbl :
     simp only [FormalRV.Examples.DJ.Spec.cost_add_eq, lookupCost, Cost.mk.injEq]
     refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> first | trivial | omega
 
-/-- ★ …and in the record's own `R_holds` shape. -/
+/-- …and in the record's own `R_holds` shape. -/
 theorem lookup_R_holds (d : Nat) (tbl : List Nat) :
     ∃ ce : CostExpr,
       Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv tbl) (lookupRknown d) (lookupRfuel d)
         lookupProg) = some ce ∧ lookupRcount d tbl ce :=
   lookup_R_count_holds d tbl
 
-/-- ★★★ **THE ∀-`d` READING (§10) — DISCHARGED.** -/
+/-- **THE ∀-`d` READING (§10) — DISCHARGED.** -/
 theorem lookup_R_count_at_every_d_holds : lookup_R_count_at_every_d :=
   fun d tbl _ _ => lookup_R_count_holds d tbl
 
 
 /-! ## §6. THE SLOT-PIN — FIVE OF SEVEN FIELDS SUPPLIED
 
-⚠⚠★★★★★★ **THIS DOES NOT MAKE LOOKUP CLOSE, AND SAYING SO IS THE POINT OF THE NOTE.**  `hS` here
+**THIS DOES NOT MAKE LOOKUP CLOSE, AND SAYING SO IS THE POINT OF THE NOTE.**  `hS` here
 is the SAME hypothesis `lookupSpec_fourSlotsFilled` takes, and it is UNPROVED at every point.  It
 is exactly one slot better than its predecessor and no better than that.
 
-⚠⚠⚠★★★★★★ **AND UNTIL 2026-08-20 IT WAS WORSE THAN UNPROVED — IT WAS REFUTED.**  This note read:
+**AND UNTIL 2026-08-20 IT WAS WORSE THAN UNPROVED — IT WAS REFUTED.**  This note read:
 *"`LookupStructure.lookupS_holds_is_refuted_at_demoTbl` PROVES it uninhabited at
 `(d, tbl) = (1, demoTbl)`.  So this is still a function that cannot be applied at that index."*
 That was true and it made the whole slot-pin — and `lookup_A_holds_of_S`'s discharge of `A_holds`
 inside it — VACUOUS.  `hS` now carries `lookupS_recorded` (`Lookup.lean` §4-bis), the record-sliced
 reading Gidney's X-basis release can actually meet, and the refutation no longer applies to it.
-⚠ The `S` line is still OPEN; it is now open rather than false. -/
+The `S` line is still OPEN; it is now open rather than false. -/
 noncomputable def lookupSpec_fiveSlotsFilled (d : Nat) (tbl : List Nat)
     (hS : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
       (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
@@ -646,7 +646,7 @@ noncomputable def lookupSpec_fiveSlotsFilled (d : Nat) (tbl : List Nat)
     (hRdepth : lookupRdepth d tbl) : FormalRV.QParamSpec.GadgetSpec :=
   lookupSpec_fourSlotsFilled d tbl hS (lookup_R_count_holds d tbl) hRdepth
 
-/-- ★ The slot-pinned record still carries THE program, THE table and THE fuel. -/
+/-- The slot-pinned record still carries THE program, THE table and THE fuel. -/
 theorem lookupSpec_fiveSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _)
     (hRdepth : lookupRdepth d tbl) :
     (lookupSpec_fiveSlotsFilled d tbl hS hRdepth).prog = FormalRV.QParamSpec.Programs.lookup
@@ -654,39 +654,39 @@ theorem lookupSpec_fiveSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _)
       ∧ (lookupSpec_fiveSlotsFilled d tbl hS hRdepth).fuel [] = 6 * d + 10 :=
   ⟨rfl, rfl, rfl⟩
 
-/-- ★ TYPE-LEVEL PIN: `lookup_R_count_holds` inhabits EXACTLY the `hR` slot, unedited. -/
+/-- TYPE-LEVEL PIN: `lookup_R_count_holds` inhabits EXACTLY the `hR` slot, unedited. -/
 theorem hR_discharged (d : Nat) (tbl : List Nat) :
     ∃ ce : CostExpr,
       Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv tbl) (lookupRknown d) (lookupRfuel d)
         lookupProg) = some ce ∧ lookupRcount d tbl ce :=
   lookup_R_count_holds d tbl
 
-/-! ## §6-bis. ⚠⚠★★★★★★ THE ONE INDEX AT WHICH `hS` *IS* INHABITED — AND WHY TAKING IT WOULD BE
+/-! ## §6-bis. THE ONE INDEX AT WHICH `hS` *IS* INHABITED — AND WHY TAKING IT WOULD BE
 FRAUD
 
 A reader looking for an index where the record DOES close will find exactly one, and it
 is the degeneracy `LookupW.hd` exists to exclude: at `d = 0` the premise `lookupW 0 tbl dim env`
 is FALSE at every `dim` and every `env`, so `hS` is inhabited VACUOUSLY and asserts nothing.
 
-⚠⚠★★★★★★ **THIS SECTION OPENED WITH `lookupS_holds_is_refuted_at_demoTbl` UNTIL 2026-08-20, AND
+**THIS SECTION OPENED WITH `lookupS_holds_is_refuted_at_demoTbl` UNTIL 2026-08-20, AND
 THAT SENTENCE IS RETIRED WITH THE CLAUSE IT WAS ABOUT.**  It read: *"`lookupS_holds_is_refuted_at_demoTbl`
 shows `hS` is UNINHABITED at `(d, tbl) = (1, demoTbl)`."*  True of the OLD `hS` (`lookupS`); the
 `hS` above is `lookupS_recorded` and no refutation of it exists at the shipped lowering.
-⚠ **THE `d = 0` TRAP BELOW IS UNCHANGED AND IS THE REASON THIS SECTION SURVIVES.**  The `S` field
+**THE `d = 0` TRAP BELOW IS UNCHANGED AND IS THE REASON THIS SECTION SURVIVES.**  The `S` field
 moved, the vacuity at `d = 0` did not: `lookupW_at_d_zero_is_empty` is a statement about the
 PREMISE and is blind to which postcondition sits under it.  ⇒ an inhabited Lookup `GadgetSpec`
-obtained at `d = 0` is still worth nothing, whichever `S` it carries.  ★ That the CORRECTED `S`
+obtained at `d = 0` is still worth nothing, whichever `S` it carries.  That the CORRECTED `S`
 line has content at `d ≥ 1` is a separate fact and it is proved separately, by the negative control
 `Lookup.lean`'s `lookupS_recorded_fails_at_the_old_lowering` at `(d, tbl) = (1, demoTbl)`, an index
 `lookupW_is_inhabited` admits.
 
-⚠ It is proved here rather than left implicit for one reason: `lookupSpec_fiveSlotsFilled 0 tbl`
+It is proved here rather than left implicit for one reason: `lookupSpec_fiveSlotsFilled 0 tbl`
 now needs only `lookupRdepth 0 tbl`, and `lookupRdepth 0 tbl` is the EASY case of the depth
 obligation — at `d = 0` the elaborate contains no `CCX` at all, so `layerWidths` is `[]`,
 `toffoliDepth = 0 = 2^0 - 1` and `maxLayerWidth = 0 ≤ 1` hold for a completely uninformative
 reason (`Lookup.lean` §11 item 7 is the same trap, on the other side).  ⇒ **an inhabited
 `GadgetSpec` for Lookup is reachable at `d = 0` and would be worth nothing.**  Anyone assembling
-one must state that; this section is the statement.  ★ `d_zero_is_a_real_degeneracy`
+one must state that; this section is the statement.  `d_zero_is_a_real_degeneracy`
 (`Lookup.lean` §8) is the independent evidence that `d = 0` is a degeneracy of the PROGRAM and not
 merely of the precondition. -/
 theorem lookup_S_at_d_zero_is_vacuous (tbl : List Nat) : lookup_S 0 tbl := by
@@ -694,7 +694,7 @@ theorem lookup_S_at_d_zero_is_vacuous (tbl : List Nat) : lookup_S 0 tbl := by
   obtain ⟨W, addrBase, ancBase, posBase, posStride, ctrl, _, hW⟩ := hw
   exact absurd hW.hd (by omega)
 
-/-- ★ …and the vacuity is attributable: it is the PREMISE that is empty, not the conclusion that is
+/-- …and the vacuity is attributable: it is the PREMISE that is empty, not the conclusion that is
     weak.  At `d = 0` no `dim`/`env` satisfies `lookupW`. -/
 theorem lookupW_at_d_zero_is_empty (tbl : List Nat) (dim : Nat) (env : VarEnv) :
     ¬ lookupW 0 tbl dim env := by

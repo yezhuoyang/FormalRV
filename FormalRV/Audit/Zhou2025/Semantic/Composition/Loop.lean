@@ -49,7 +49,7 @@ theorem width_eval (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat)
     e "ehL" (by decide) (by decide)]
   rfl
 
-/-- ★ **Window `k`'s readout, evaluated.** -/
+/-- **Window `k`'s readout, evaluated.** -/
 theorem winCells_eq (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env0 aenv = v name) (c0 k : Nat) :
     zWinCells dim aenv env0 c0 k = qpeRead dim (v "expWire") (c0 + v "readBase") (v "nA")
@@ -66,7 +66,7 @@ theorem winCells_eq (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → 
   simp only [zStart, FormalRV.Symbolic.NExpr.eval] at h2 h3 ⊢
   rw [h2, h3]
 
-/-- ★ **The lowered loop is the evaluated loop.** -/
+/-- **The lowered loop is the evaluated loop.** -/
 theorem loopCom_eq (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env0 aenv = v name) (nM c0 : Nat)
     (Mf : Nat → BaseCom dim) :
@@ -101,7 +101,7 @@ theorem prefix_word {G cm P N pb wb xw wE ctrl R0 nE : Nat} (T : Nat → Nat) (w
   simp only [Nat.zero_testBit]
   split_ifs <;> first | rfl | omega | (simp; omega) | simp
 
-/-- ★★ **The prefix**: the two runway preparations and the control flip leave the branch family
+/-- **The prefix**: the two runway preparations and the control flip leave the branch family
 before any window, one branch with no read bit. -/
 theorem prefix_state {dim bits cm N G pb wb ob add xw wE ctrl R0 nE : Nat} (T : Nat → Nat)
     (wM nW tSize nA : Nat)

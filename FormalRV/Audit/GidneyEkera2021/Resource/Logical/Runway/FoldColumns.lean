@@ -214,7 +214,7 @@ theorem geUnfoldRunways_R_count_parsed (dim bits G L : Nat) (hb : 0 < bits) (hG 
   · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
   · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
 
-/-- ★ the `geFoldRunways` column -/
+/-- the `geFoldRunways` column -/
 theorem geFoldRunways_R_count_parsed_holds (dim bits G L : Nat) (hb : 0 < bits) (hG : 0 < G)
     (hGL : G ≤ L) (env : VarEnv) (aenv : ArrEnv) (off : Nat) (bE gE lE rE oE : GExpr)
     (m : MapExpr)
@@ -228,7 +228,7 @@ theorem geFoldRunways_R_count_parsed_holds (dim bits G L : Nat) (hb : 0 < bits) 
   rw [hbE, hgE, hlE] at h
   exact Meaning.SpecCost.intro h (geFoldRunways_R_count_parsed dim bits G L hb hG hGL)
 
-/-- ★ the `geUnfoldRunways` column -/
+/-- the `geUnfoldRunways` column -/
 theorem geUnfoldRunways_R_count_parsed_holds (dim bits G L : Nat) (hb : 0 < bits) (hG : 0 < G)
     (hGL : G ≤ L) (env : VarEnv) (aenv : ArrEnv) (off : Nat) (bE gE lE rE oE : GExpr)
     (m : MapExpr)

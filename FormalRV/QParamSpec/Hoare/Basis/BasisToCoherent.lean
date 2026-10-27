@@ -2,7 +2,7 @@ import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 import FormalRV.QParamSpec.Hoare.GateAvoids
 
-/-! ★ **A COHERENT (`∀α`) ROW FROM A GATE'S CLASSICAL ACTION** — the reverse bridge.
+/-! **A COHERENT (`∀α`) ROW FROM A GATE'S CLASSICAL ACTION** — the reverse bridge.
 
 If a gate is local to the wires a coherent row names and maps each named basis state `W(z)` to
 `W'(z)`, then the row `Σ z < N . α(z) * W(z) ⟹ Σ z < N . α(z) * W'(z)` holds at EVERY amplitude
@@ -10,7 +10,7 @@ family: the prepared Σ-state is the amplitude-weighted sum of basis vectors, a 
 sum term by term (`uc_eval_toUCom_acts_on_basis`), and `PreparedAt.block_of_avoids` carries the
 exact-state conclusion to every state whose marginal is that Σ-state.
 
-⚠ The rail already reads a COHERENT row at a BASIS input
+The rail already reads a COHERENT row at a BASIS input
 (`CoherentCells.cellStep_of_coherent_blockAt`, used by `HoareSwapCells.source_cells`); this is
 the OTHER direction, for gate-only gadgets, and it is not yet registered in the aggregate or
 consumed by any row. -/
@@ -23,7 +23,7 @@ open FormalRV.Framework FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QPara
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisForget
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open Matrix
 
 theorem lookupAmp_withVar (c : Ctx) (v : String) (z : ℂ) (a : String) :
@@ -62,7 +62,7 @@ theorem toVec_sum_amp (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     exact List.map_congr_left (fun j _ => hterm j)
   rw [hcast, hmap]
 
-/-- ★ **THE VECTOR-LEVEL REVERSE BRIDGE.**  If the prepared `assumes` vector is a linear combination
+/-- **THE VECTOR-LEVEL REVERSE BRIDGE.**  If the prepared `assumes` vector is a linear combination
 of basis vectors on which the gate acts by `π`, and the `ensures` vector is the SAME combination of
 the images, the exact prepared row holds — whatever ket syntax produced the two vectors. -/
 theorem preparedAt_of_gate_vectors {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
@@ -93,7 +93,7 @@ theorem preparedAt_of_gate_vectors {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c
   rw [← hUv, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
-/-- ★★★★★ **A COHERENT ROW FROM A GATE'S CLASSICAL ACTION.**  The gate must be local to the
+/-- **A COHERENT ROW FROM A GATE'S CLASSICAL ACTION.**  The gate must be local to the
 wires the `assumes` names (so it commutes with forgetting the rest) and the `ensures` may name
 only wires the `assumes` names. -/
 theorem coherent_blockAt_of_gate_vectors {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}

@@ -184,7 +184,7 @@ theorem control?_inj (q : Nat) :
       | meas _ _ _ => cases h2
   | meas _ _ _ _ _ => intro B₂ C h1; cases h1
 
-/-- ★ **The source execution of a controlled body, from the `ctrl` node's.** -/
+/-- **The source execution of a controlled body, from the `ctrl` node's.** -/
 theorem gat_ctrl_inv {env : VarEnv} {off : Nat} {cw : GExpr} {b : Circ} {C : BaseCom dim}
     (hrh : RzHeadFree b = true) (h : GAt gs ae dim env off (.ctrl cw b) C) :
     ∃ B, GAt gs ae dim env off b B ∧ Com.control? (off + cw.eval env ae) B = some C := by

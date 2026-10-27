@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow4
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.ResourceWitnessAdmissible
 
 /-!
-★★★ The top row is not vacuous. At the admissible witness of `ResourceWitnessAdmissible`
+The top row is not vacuous. At the admissible witness of `ResourceWitnessAdmissible`
 (`cl = 18`, disjoint table regions, constructed tables, the instance tables `admTables`) every
 section hypothesis of `TopRow4` holds
 and the parsed `gidney2025` `requires` holds at the row's own fuel, so `top_row`, `top_lowering`
@@ -90,7 +90,7 @@ theorem witness_fuel : 400 ≤ topFuel 0 uW := by
   norm_num [AnfFold.anfFuel]
   omega
 
-/-- ★★★ **THE TOP ROW'S PREMISES ARE JOINTLY SATISFIABLE.** Every section hypothesis of `TopRow4`
+/-- **THE TOP ROW'S PREMISES ARE JOINTLY SATISFIABLE.** Every section hypothesis of `TopRow4`
 and the parsed top `requires` at the row's fuel hold at one concrete context. -/
 theorem top_premises_satisfiable :
     ∃ (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv) (tb : Nat → Nat),

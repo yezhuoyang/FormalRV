@@ -40,7 +40,7 @@ theorem trip_eq (v : String → Nat) (u2 : Nat) (s : String) (hs : s ≠ "cb") :
   · subst s; rfl
   · rw [trip_ne v u2 s hu hs, withU2_ne v u2 s hu]
 
-/-- ★ The rounds' `requires`, read trip by trip. -/
+/-- The rounds' `requires`, read trip by trip. -/
 theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ))

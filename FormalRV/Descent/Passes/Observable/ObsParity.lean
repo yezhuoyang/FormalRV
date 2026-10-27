@@ -69,7 +69,7 @@ theorem Frame.xwx (h : Frame A A' W W' X Bf) : X * W * X = W' := by
 theorem Frame.xw'x (h : Frame A A' W W' X Bf) : X * W' * X = W := by
   rw [h.xW', mul_assoc, h.xx, mul_one]
 
-/-- ★ **The step.**  Flipping the parity wire on the record, then branching on the parity wire
+/-- **The step.**  Flipping the parity wire on the record, then branching on the parity wire
 and resetting it, is branching on the record after branching on the parity wire and resetting it:
 the body is its own inverse, and it commutes with both reads. -/
 theorem step (h : Frame A A' W W' X Bf) (σ : R) :
@@ -171,7 +171,7 @@ theorem flips_chain {ι : Type*} (pr : ι → R × R) {W W' X : R} {Bf : R → R
         step (h i List.mem_cons_self)]
       rfl
 
-/-- ★★ **The parity is the chain.**  On a state whose parity wire is clean, flipping the parity
+/-- **The parity is the chain.**  On a state whose parity wire is clean, flipping the parity
 wire once per record, branching on it once and resetting it is the per-record chain. -/
 theorem parity_eq_chain {ι : Type*} (pr : ι → R × R) {W W' X : R} {Bf : R → R}
     (L : List ι) (h : ∀ i ∈ L, Frame (pr i).1 (pr i).2 W W' X Bf) (hw : W * W' = 0)
@@ -209,7 +209,7 @@ theorem conj_fresh (B : BaseCom dim) {q : Nat} (hq : q < dim) (hf : ComFresh q B
   rw [hM] at this
   exact this.symm
 
-/-- ★ The frame of one record `r` and the parity wire `w`, for a body fresh on both that is its
+/-- The frame of one record `r` and the parity wire `w`, for a body fresh on both that is its
 own inverse. -/
 theorem frame (B : BaseCom dim) {r w : Nat} (hr : r < dim) (hw : w < dim) (hrw : r ≠ w)
     (hinv : ∀ ρ, c_eval B (c_eval B ρ) = ρ) (hfr : ComFresh r B) (hfw : ComFresh w B) :
@@ -260,7 +260,7 @@ noncomputable def flipsCom (w : Nat) (rs : List Nat) : BaseCom dim :=
 def chainCom (B : BaseCom dim) (rs : List Nat) : BaseCom dim :=
   rs.foldl (fun acc r ↦ Com.useq acc (Com.meas r B Com.cskip)) Com.cskip
 
-/-- ★ The record parity, grounded: the flips, then the body once on the parity wire. -/
+/-- The record parity, grounded: the flips, then the body once on the parity wire. -/
 noncomputable def parCom (w : Nat) (rs : List Nat) (B : BaseCom dim) : BaseCom dim :=
   Com.useq (flipsCom w rs) (Com.meas w B Com.cskip)
 
@@ -309,7 +309,7 @@ theorem c_eval_chainCom (B : BaseCom dim) (rs : List Nat) (σ : DensityMat dim) 
     c_eval (chainCom B rs) σ = FormalRV.Descent.Passes.ParityAlg.chain (pr dim) (c_eval B) rs σ :=
   c_eval_chainCom_aux B rs _ σ
 
-/-- ★ The reset of the parity wire is invisible to an observable trivial on it. -/
+/-- The reset of the parity wire is invisible to an observable trivial on it. -/
 theorem trace_reset (w : Nat) (hw : w < dim) (O : Square dim)
     (hO : FormalRV.QParamPPM.GenericQuarterChannel.CommutesAt O w) (τ : Square dim) :
     (O * FormalRV.Descent.Passes.ParityAlg.reset (BaseUCom.proj w dim true) (BaseUCom.proj w dim false) (Xw dim w) τ).trace
@@ -381,7 +381,7 @@ theorem flipsCom_ok (w : Nat) (hw : w < dim) (rs : List Nat) (hr : ∀ r ∈ rs,
     ComOK (flipsCom w rs : BaseCom dim) :=
   flipsCom_ok_aux w hw rs _ hr ComOK.cskip
 
-/-! ## ★★★ The capsule -/
+/-! ## The capsule -/
 
 open FormalRV.QParamSpecPPM.RegionComposition (pool mem_pool pool_sub pool_bounds)
 open FormalRV.QParamPPM.GenericQuarterChannel (CommutesAt)
@@ -393,7 +393,7 @@ open scoped ComplexOrder
 
 variable {D M : Nat}
 
-/-- ★★★ **THE RECORD-PARITY BRANCH RULE.**  A body whose capsule starts one record past the
+/-- **THE RECORD-PARITY BRANCH RULE.**  A body whose capsule starts one record past the
 parity record `lo` — and which is its own inverse and touches neither the parity record nor the
 retained records `rs` (data wires) — is, run once on the parity of `rs`, a capsule for the source's
 per-record chain, with the body's own error.  The parity record is junk the data cannot see. -/
@@ -449,7 +449,7 @@ theorem parity_capsule {lo hi : Nat} {Bp Bs : BaseCom dim} {ε : ℝ} (rs : List
       Matrix.trace_mul_comm (W' * τ), ← Matrix.mul_assoc, BaseUCom.proj_mul_proj, ← Matrix.trace_add,
       ← Matrix.add_mul, BaseUCom.proj_true_add_proj_false lo dim hlod, Matrix.one_mul]
   have hflipsOK := flipsCom_ok (dim := dim) lo hlod rs hrd
-  -- ★ the source is the reset of the body run once on the parity
+  -- the source is the reset of the body run once on the parity
   have hsrc : ∀ ρ, CleanOn dim (pool M lo hi) ρ → c_eval (chainCom Bs rs) ρ
       = FormalRV.Descent.Passes.ParityAlg.reset W W' (Xw dim lo)
           (c_eval Bs (W * c_eval (flipsCom lo rs) ρ * W) + W' * c_eval (flipsCom lo rs) ρ * W') := by
@@ -478,7 +478,7 @@ theorem parity_capsule {lo hi : Nat} {Bp Bs : BaseCom dim} {ε : ℝ} (rs : List
         intro hL ρ hρ
         exact ih (fun x hx ↦ hL x (List.mem_cons_of_mem _ hx)) _
           (branch_clean a b ha hb r (hL r List.mem_cons_self) ρ hρ)
-  -- ★ the source's dual on data observables, one record at a time (`OCapsule.cond`'s)
+  -- the source's dual on data observables, one record at a time (`OCapsule.cond`'s)
   have chain_dual : ∀ (L : List Nat), (∀ r ∈ L, r < D) → ∀ O : Square dim, DObs D O →
       ∃ O', DObs D O' ∧ ∀ X, CleanOn dim (pool M lo hi) X →
         (O * FormalRV.Descent.Passes.ParityAlg.chain (pr dim) (c_eval Bs) L X).trace = (O' * X).trace := by
@@ -533,7 +533,7 @@ theorem parity_capsule {lo hi : Nat} {Bp Bs : BaseCom dim} {ε : ℝ} (rs : List
       obtain ⟨O', hO', e⟩ := chain_dual rs hrs O hO
       exact ⟨O', hO', fun X hX ↦ by rw [c_eval_chainCom]; exact e X hX⟩
     error_nonneg := h.error_nonneg }
-  · -- ★ the lowering: the reset is invisible, and the only difference is the body on one branch
+  · -- the lowering: the reset is invisible, and the only difference is the body on one branch
     set τ := c_eval (flipsCom lo rs) ρ
     have hinvis := trace_reset lo hlod O (hO.2 lo hlo) (c_eval Bs (W * τ * W) + W' * τ * W')
     have hb := h.lowering _ (body_clean ρ hρ) (body_psd ρ hp) O hO

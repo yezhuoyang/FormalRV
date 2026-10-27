@@ -1,7 +1,7 @@
 /- PowerOfTwoCase — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase.PowerOfTwoAdderAndSplitCases
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -456,4 +456,4 @@ theorem patched_adder_sub_const_underflow_flag_bounded_sum
   exact subConstPow2WideSpec_high_bit_bounded_sum bits N s hN_pos hN hs
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

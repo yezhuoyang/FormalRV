@@ -392,7 +392,7 @@ theorem outcomesOnData_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh 
 
 /-! ## The noisy row, read with the rates -/
 
-/-- ★★★ **The noisy row in a context that adds names the source row does not read.**  The pass
+/-- **The noisy row in a context that adds names the source row does not read.**  The pass
 chain's contract `h` is read in `c`; the printed row in `c'`, which agrees with `c` off `S`. -/
 theorem noisyRow_ext {src row : SpecBlock} {de : DefEnv} {fuel : Nat} {c c' : Ctx} {D : Nat}
     {pool : List Nat} {ε lam : ℝ} {C : BaseCom dim} {N : Square dim → Square dim}

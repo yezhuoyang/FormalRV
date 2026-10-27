@@ -28,13 +28,13 @@ theorem copy_family (dim off bits cb rOff : Nat) (h : Layout dim off bits cb rOf
     c_eval (.embedU (BaseUCom.CNOT (off + (3 * bits + 1)) (off + flagW bits)))
       (superOf dim S a f) = superOf dim S a (fun i ↦ copied off bits (f i)) := by
   let G : FormalRV.Framework.Gate := .CX (off + (3 * bits + 1)) (off + flagW bits)
-  have hg : FormalRV.BQAlgo.Gate.WellTyped dim G := by
+  have hg : FormalRV.Arithmetic.Gate.WellTyped dim G := by
     have hd := h.records_after
     have hr := h.records_fit
-    simp only [G, FormalRV.BQAlgo.Gate.WellTyped, flagW]
+    simp only [G, FormalRV.Arithmetic.Gate.WellTyped, flagW]
     omega
   exact HoareConstAddCoherent.superOf_map dim S a f (gateCom dim G)
-    (FormalRV.BQAlgo.Gate.applyNat G) (fun _ _ _ _ ↦ IsPairChannel.gateCom dim G hg _ _)
+    (FormalRV.Arithmetic.Gate.applyNat G) (fun _ _ _ _ ↦ IsPairChannel.gateCom dim G hg _ _)
 
 theorem command_selected (F dim off bits p cb rOff : Nat) (c : Ctx)
     (h : Layout dim off bits cb rOff) {I : Type} (S : Finset I) (a : I → ℂ)

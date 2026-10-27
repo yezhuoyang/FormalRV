@@ -13,7 +13,7 @@ contributes
 since the rotations multiply to `ph (y mod 2^j) (j+1) = e^{−iπ (y mod 2^j)/2^j}` (`rotPhase_eq`)
 and the Hadamard's sign is `(−1)^{y_j} = ph (2^j·y_j) (j+1)`.
 
-★ `ladderAmp_eq`: the product of the stages over a data word `z` is the coherent ladder's matrix
+`ladderAmp_eq`: the product of the stages over a data word `z` is the coherent ladder's matrix
 entry, `(√2/2)^w · ph (y · rev_w z) w` (the form of `giqft_ladder_acts`, the swap-free inverse QFT
 of `Composition/Proof.lean`'s `stageMat`).  So measuring each bit right after its stage, and
 conditioning the later rotations on the records instead of on the qubits, reads the same
@@ -78,7 +78,7 @@ theorem rotPhase_partial (j : Nat) (y : Nat) :
       · simp only [if_true, bnat, mul_one]
         exact rot_factor n j (by omega)
 
-/-- ★ **The rotations of stage `j` multiply to `ph (y mod 2^j) (j+1)`.** -/
+/-- **The rotations of stage `j` multiply to `ph (y mod 2^j) (j+1)`.** -/
 theorem rotPhase_eq (j y : Nat) : rotPhase j y = ph (y % 2 ^ j) (j + 1) :=
   rotPhase_partial j y j le_rfl
 
@@ -92,7 +92,7 @@ theorem stage_phase (j y : Nat) :
   · simp only [bnat, if_true, mul_one]
     exact ph_half j
 
-/-- ★★★ **The semiclassical readout's kernel is the coherent ladder's**:
+/-- **The semiclassical readout's kernel is the coherent ladder's**:
 `∏_{j<w} stageAmp j (z_j) y = (√2/2)^w · ph (y · rev_w z) w`. -/
 theorem ladderAmp_eq (w z y : Nat) :
     ladderAmp w z y = (Real.sqrt 2 / 2 : ℂ) ^ w * ph (y * revN w z) w := by

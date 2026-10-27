@@ -2,10 +2,10 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.ReservedExtensionSlot
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
@@ -389,4 +389,4 @@ noncomputable def toyWindow2Case3SpecImpl (a N : Nat) :
 
 
 end Windowed
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

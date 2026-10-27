@@ -135,7 +135,7 @@ theorem hadS_mul_star (n : Nat) : hadS n * star (hadS n) = (1 / 2 : ℂ) ^ n := 
   rw [div_mul_div_comm, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   norm_num
 
-/-- ★ The leaf's own band: every clear-band word goes to the uniform superposition over the band. -/
+/-- The leaf's own band: every clear-band word goes to the uniform superposition over the band. -/
 theorem had_pairAction (dim base n : Nat) (hfit : base + n ≤ dim) :
     PairAction (FormalRV.QParam.Ex1.hBandCom dim base n) (fun z ↦ setRegN z base n 0)
       (fun z ↦ hadS n • ∑ x ∈ Finset.range (2 ^ n), word dim (setRegN z base n x)) := by
@@ -221,7 +221,7 @@ theorem had_req (F : Nat) (c : Ctx) {dim base n : Nat} (hc : Binds c (hadBinds d
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "base" base))
       (valN_var _ _ _ _ _ (hc.get "n" n))) (valN_var _ _ _ _ _ (hc.get "dim" dim)) hfit⟩
 
-/-- ★ The new full-state `hadamards` row, from the leaf's own band. -/
+/-- The new full-state `hadamards` row, from the leaf's own band. -/
 theorem had_block (F dim base n : Nat) (c : Ctx) (hc : Binds c (hadBinds dim base n)) :
     Block newHad newDefs (F + 1) c dim (FormalRV.QParam.Ex1.hBandCom dim base n) := by
   apply block_of_pairActionK newHad newDefs (F + 1) dim c _ hadP _ (fun z ↦ setRegN z base n 0)
@@ -230,7 +230,7 @@ theorem had_block (F dim base n : Nat) (c : Ctx) (hc : Binds c (hadBinds dim bas
   intro g hreq
   exact had_pairAction dim base n (had_geom _ _ (hc.amp g) hreq).2
 
-/-- ★ The parsed `hadamards` call meets its full-state row. -/
+/-- The parsed `hadamards` call meets its full-state row. -/
 theorem had_parsedCall (F G dim base n : Nat) (c : Ctx) (hc : Binds c (hadBinds dim base n))
     (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

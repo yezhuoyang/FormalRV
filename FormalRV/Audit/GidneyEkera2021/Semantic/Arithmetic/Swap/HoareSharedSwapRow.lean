@@ -2,7 +2,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareSharedL
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 
-/-! ★ **THE GE2021 `accYSwapG` ROW FROM GE2021's `cxCascade` ROW.**  GE2021's shared file states
+/-! **THE GE2021 `accYSwapG` ROW FROM GE2021's `cxCascade` ROW.**  GE2021's shared file states
 its swap and cascade rows as DOUBLE Σ-kets (`Σ x < 2^n . Σ y < 2^n . α(x + 2^n·y) …`), so neither
 `HoareSwapContracts.block_of_chain` (single Σ over `z < 2^(2n)`) nor the Gidney/CainXu cascade
 readings apply to them.  This module consumes the GE2021 cascade ROW (`SharedLeafRows.cc_block`)
@@ -25,7 +25,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisForget
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets accYSwapG_lower)
 open FormalRV.Audit.GidneyEkera2021.SharedLeafRows
@@ -40,7 +40,7 @@ theorem _root_.FormalRV.Audit.GidneyEkera2021.SharedLeafRows.CCGeom.symm
   ⟨G.tS_pos, G.cS_pos, fun i hi => ⟨(G.fit i hi).2, (G.fit i hi).1⟩,
     fun i j hi hj he => G.sep j i hj hi he.symm⟩
 
-/-! ## §3 ★ The GE2021 cascade ROW read at the basis input `(x, y)` -/
+/-! ## §3 The GE2021 cascade ROW read at the basis input `(x, y)` -/
 
 /-! ## §4 The cascade's classical action, FROM the row's cell step -/
 
@@ -60,6 +60,6 @@ theorem SWCtx.amps {c : Ctx} {dim bits aB aS yB yS : Nat} (h : SWCtx c dim bits 
     (g : ℕ → ℂ) : SWCtx { c with amps := ("α", g) :: c.amps } dim bits aB aS yB yS :=
   ⟨h.dim, h.bits, h.aB, h.aS, h.yB, h.yS⟩
 
-/-! ## §7 ★ The GE2021 `accYSwapG` row and its parsed call -/
+/-! ## §7 The GE2021 `accYSwapG` row and its parsed call -/
 
 end FormalRV.Audit.GidneyEkera2021.SharedSwapRow

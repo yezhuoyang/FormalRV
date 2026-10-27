@@ -7,7 +7,7 @@
 import FormalRV.Arithmetic.ModMult.ShorOracle.Def
 import FormalRV.Arithmetic.MCPBridge
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -115,4 +115,4 @@ theorem modMultInPlaceShor_MultiplyCircuitProperty
             h_const_pos_a h_const_pos_inv
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

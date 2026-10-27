@@ -2,7 +2,7 @@
   FormalRV.Core.Symbolic.TacticPins — the three tactics on the shapes the audit proofs contain,
   and the four PILOT TWINS of `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` Phase 2.
 
-  ⚠ THE TWINS ARE STANDALONE RESTATEMENTS, NOT IMPORTS.  The four pilot modules
+  THE TWINS ARE STANDALONE RESTATEMENTS, NOT IMPORTS.  The four pilot modules
   (`HoareUnloop3StepCells`, `HoareUnloop3HalfCells`, `HoareTailRow`, `OnePrime`) sit at the top
   of the Gidney semantic lane, which is not built in this cache and costs hours to build; so
   each twin restates the ORIGINAL'S ARITHMETIC over the same value map `v : String → Nat`, with

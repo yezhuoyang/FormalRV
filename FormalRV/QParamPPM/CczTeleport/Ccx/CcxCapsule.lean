@@ -51,7 +51,7 @@ noncomputable def measComX : BaseCom dim :=
 
 variable (Fa Fb Fc B₁ B₂ B₃ : BaseCom dim)
 
-/-- ★ The S-CCX template as commands. -/
+/-- The S-CCX template as commands. -/
 noncomputable def ccxCom : BaseCom dim :=
   Com.useq (resetCom x y z rx ry rz) (Com.useq (prepCom x y z)
     (Com.useq (measComX a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃)
@@ -65,7 +65,7 @@ noncomputable def ccxCom : BaseCom dim :=
 
 end template
 
-/-- ★★ **The S-CCX template is the `|CCZ>` template conjugated by `H` on the target.** -/
+/-- **The S-CCX template is the `|CCZ>` template conjugated by `H` on the target.** -/
 theorem hrel_ccx (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
     (Fa Fb Fc' Fc B₁' B₁ B₂' B₂ B₃ : BaseCom dim)
     (hcab : (c : Nat) ≠ a ∧ (c : Nat) ≠ b)
@@ -110,7 +110,7 @@ noncomputable def ccxJunk (c x y z : Fin dim) (rx ry rz m₁ m₂ m₃ s₁ s₂
   conjBy (hP dim c) (cczJunk x y z rx ry rz m₁ m₂ m₃ s₁ s₂ s₃ J₁ J₂ J₃ (conjBy (hP dim c) σ))
 
 set_option maxHeartbeats 800000 in
-/-- ★★ **The S-CCX template is `CCX` followed by junk**, on every input clean on the template's
+/-- **The S-CCX template is `CCX` followed by junk**, on every input clean on the template's
 records, reset records and fix-up resources, given the Z-basis pieces `ccz_channel` needs and
 X-basis pieces related to them by `H` on the target. -/
 theorem ccx_channel (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂ s₃ : Nat)

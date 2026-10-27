@@ -281,7 +281,7 @@ theorem wordMat_eq (X : Pair dim) :
     rw [Item.mat_eq X it (h it (by simp)), X.qm_mul, ← QD.eval_mul]
     exact wordMat_eq X items _ (fun j hj ↦ h j (by simp [hj]))
 
-/-- ★ **The word's matrix is its quaternion's.** -/
+/-- **The word's matrix is its quaternion's.** -/
 theorem qm_wordQ (X : Pair dim) (items : List Item) (h : ∀ it ∈ items, it.ok = true) :
     wordMat X items = X.qm (wordQ items).eval := by
   have := wordMat_eq X items QD.one h
@@ -493,7 +493,7 @@ def dotHi (g : GammaCert) (w : WordCert) : ℚ :=
   let q := wordQ w.items
   mulHi (q.a.lo g) (q.a.hi g) w.cosL w.cosH + mulHi (q.b.lo g) (q.b.hi g) w.sinLo w.sinHi
 
-/-- ★ **The certificate check**, by computation. -/
+/-- **The certificate check**, by computation. -/
 def check (g : GammaCert) (w : WordCert) : Bool :=
   g.check && w.items.all Item.ok && chainOK w.chain && decide (2 ≤ w.e) &&
     decide (w.e ≤ w.chain.length) &&
@@ -537,7 +537,7 @@ namespace WordCert
 
 variable {dim : Nat}
 
-/-- ★★ **A passing certificate bounds the word's error**, for every observable. -/
+/-- **A passing certificate bounds the word's error**, for every observable. -/
 theorem bound (g : GammaCert) (w : WordCert) (hc : w.check g = true) (X : Pair dim)
     {O ρ : Square dim} (hO : Obs O) (hρ : ρ.PosSemidef) :
     ‖(O * (wordMat X w.items * ρ * (wordMat X w.items)ᴴ -

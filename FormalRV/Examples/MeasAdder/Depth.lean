@@ -1,8 +1,8 @@
 /-
-  FormalRV.Examples.MeasAdder.Depth — ⚠⚠ `measAdder_R_depth` IS **REFUTED**, AND DISCHARGED UP TO ONE
+  FormalRV.Examples.MeasAdder.Depth — `measAdder_R_depth` IS **REFUTED**, AND DISCHARGED UP TO ONE
   SIDE CONDITION ON THE RECORD BASE.  MeasAdder is 4 of 10 through this route, not 5.
 
-  ⚠⚠⚠ **2026-08-18 — THE HEADLINE CHANGED, AND IT IS NOT A WEAKENING.**  `GateLangLower` now
+  **2026-08-18 — THE HEADLINE CHANGED, AND IT IS NOT A WEAKENING.**  `GateLangLower` now
   honours `Circ.measure`'s RECORD INDEX, so each release writes slot `cb + i` instead of aliasing
   the outcome onto the carry it resets.  `Layering.opSupports` puts record slots and qubits in ONE
   index space, `measAdder_W` constrains only `n` and `dim` — never `cb` — and the ASAP depth
@@ -18,10 +18,10 @@
   `measAdder_R_depth_holds_sep`: all three conjuncts at every `W`-admitted point whose record base
   is SEPARATED (`measAdder_RecSep`, §D2b), which the shipped `cb = 0` is.
 
-  ⚠ **NEITHER NUMBER MOVED.**  The depth is still `12n−5` and the operation count still `14n−6`
+  **NEITHER NUMBER MOVED.**  The depth is still `12n−5` and the operation count still `14n−6`
   (re-measured: `22, 36, 50, 64` at `n = 2…5`, and `cb`-blind).  What moved is the SIDE CONDITION.
 
-  ⚠ THE PRIOR RECON SAID A CHAIN INDUCTION "EXISTS NOWHERE" AND THAT WAS HALF WRONG — but the
+  THE PRIOR RECON SAID A CHAIN INDUCTION "EXISTS NOWHERE" AND THAT WAS HALF WRONG — but the
   correction is not simply "use `stepAll_chain`".  `FormalRV.QParam.ExH.stepAll_chain`
   (`ExH_QFT.lean:1004`) is USABLE and NOT SUFFICIENT, for two measured reasons:
     1. it has NO FRAME CLAUSE — it says nothing about wires outside the op's support, and measAdder
@@ -199,7 +199,7 @@ Cell `i` owns three wires: the addend `3i`, the target `3i+1`, and the carry anc
     `measure`, and the four cells of the `cif` body — every one of the latter five carries the
     RECORD `s` (the `measure`'s second index, then the `cif`'s classical dependency).
 
-    ⚠ **RESTATED 2026-08-18 — THE SECOND INDEX IS NOW A PARAMETER.**  It used to read
+    **RESTATED 2026-08-18 — THE SECOND INDEX IS NOW A PARAMETER.**  It used to read
     `[[3i+2], [3i+2, 3i+2], …]`: the lowering DISCARDED `Circ.measure`'s record index, so the cell
     aliased the outcome onto the carry it was about to reset and the whole chain rode on `3i+2`.
     The lowering honours the index and the cell is `measANDNRelease r t c s` with `s = cb + i`
@@ -225,7 +225,7 @@ def dwCas : Nat → List (List Nat)
   | 0 => []
   | m+1 => dwCas m ++ [[3*m, 3*m+1]]
 
-/-- ⚠⚠★ **SLOTS ARE HANDED OUT IN TIME ORDER (2026-08-19), SO A CELL TAKES ITS SLOT.**
+/-- **SLOTS ARE HANDED OUT IN TIME ORDER (2026-08-19), SO A CELL TAKES ITS SLOT.**
     These used to read `dwRel i (cb+i)`: every cell wrote `cb + <its own index>`, and since the
     reverse sweep runs cell `n-1` FIRST that made the record band DESCENDING in time.  The
     release cells now write the slot they are HANDED, so the first argument here is a SLOT, not
@@ -235,7 +235,7 @@ def dwMLast (s i : Nat) : List (List Nat) := [[3*(i-1)+2, 3*i+2]] ++ dwRel i s
 def dwMInt (s i : Nat) : List (List Nat) :=
   [[3*i+2, 3*(i+1)+1], [3*i+2, 3*(i+1)], [3*(i-1)+2, 3*i+2]] ++ dwRel i s
 
-/-- ⚠ `gidneyMeasFirstRev` writes the slot it is handed.  It runs LAST in time, so the caller
+/-- `gidneyMeasFirstRev` writes the slot it is handed.  It runs LAST in time, so the caller
     hands it `cb + n - 1`, the TOP of the band -- where before the re-allocation it was handed
     `cb` itself.  The definition is unchanged; what changed is what callers pass. -/
 def dwMFirst (s : Nat) : List (List Nat) := [[2, 4], [2, 3]] ++ dwRel 0 s
@@ -252,7 +252,7 @@ def dwAll (cb j : Nat) : List (List Nat) :=
 
 /-! ### §D2b. THE SEPARATION THE SCHEDULE NEEDS — and it is NOT free
 
-⚠⚠ **NEW 2026-08-18, AND IT IS A CHANGE OF CONTENT, NOT OF PRESENTATION.**  While the release
+**NEW 2026-08-18, AND IT IS A CHANGE OF CONTENT, NOT OF PRESENTATION.**  While the release
 measured the carry INTO ITSELF the support list was a function of `n` alone and the ASAP depth was
 too.  It is now a function of `n` AND the record base `cb`, and **the depth genuinely moves with
 `cb`** — measured on the shipped `elabProg`, `ExH.circDepth`:
@@ -278,7 +278,7 @@ Both require `cb` ODD and `cb ≤ 2n−3` / `cb ≤ 2n−1`; `n = 3, cb = 3` hit
 `i = 1`) and costs `+2`, which is exactly the measured `33`.  ⇒ the condition below is not a
 convenience hypothesis, it is the truth condition of the `12n−5` claim. -/
 
-/-- ⚠⚠★ **RESTATED 2026-08-19, BECAUSE THE SLOT MAP CHANGED.**  This used to read
+/-- **RESTATED 2026-08-19, BECAUSE THE SLOT MAP CHANGED.**  This used to read
 
         ∀ i, 1 ≤ i → i ≤ m → cb + i ≠ 3*(i-1)+2 ∧ cb + i ≠ 3*i+1
 
@@ -287,11 +287,11 @@ convenience hypothesis, it is the truth condition of the `12n−5` claim. -/
     the schedule actually needs is that the WHOLE band `[cb, cb+m+1)` clears the qubit register:
     every cell `i ≤ m` consumes `3(i-1)+2` and `3i+1`, both `< 3(m+1)`, so one inequality
     discharges every alias at once, whichever cell holds whichever slot.
-    ★ It is also STRONGER than what it replaces, and that is the point: it no longer depends on
+    It is also STRONGER than what it replaces, and that is the point: it no longer depends on
     the cell-to-slot assignment, so a future re-allocation cannot silently invalidate it. -/
 def RecSep (cb m : Nat) : Prop := 3*(m+1) ≤ cb
 
-/-- ⚠⚠ **`recSep_of_even` IS WITHDRAWN, AND IT IS NOW FALSE — NOT MERELY UNUSED.**  It said
+/-- **`recSep_of_even` IS WITHDRAWN, AND IT IS NOW FALSE — NOT MERELY UNUSED.**  It said
     "an even record base is always separated, in particular `cb = 0`, the shipped configuration".
     `cb = 0` put the record band ON the data qubits; it was separated only in the narrow sense
     that the parity dodged two specific aliases, and it is refuted outright by the band
@@ -303,7 +303,7 @@ theorem recSep_of_even_is_false : ¬ (∀ cb m : Nat, cb % 2 = 0 → RecSep cb m
   have := h 0 0 rfl
   simp [RecSep] at this
 
-/-- ★ **THE BAND ABOVE THE QUBIT REGISTER IS SEPARATED**, which after the 0-based change is
+/-- **THE BAND ABOVE THE QUBIT REGISTER IS SEPARATED**, which after the 0-based change is
     exactly where every record band sits.  At `m = n-1` this asks for `3n ≤ cb`, and the
     program passes `cb = 3·n`, so it holds with equality and no caller has to supply it. -/
 theorem recSep_of_high (cb m : Nat) (h : 3*(m+1) ≤ cb) : RecSep cb m := h
@@ -314,19 +314,19 @@ theorem recSep_of_high (cb m : Nat) (h : 3*(m+1) ≤ cb) : RecSep cb m := h
     the carry `3i+2`, op 2 (`measure c s`) reads it and busies the RECORD `s`, and ops 3–6 all carry
     `s` as the `cif`'s classical dependency.
 
-    ⚠ **RESTATED 2026-08-18.**  The chain used to ride on `3i+2` throughout, because the release
+    **RESTATED 2026-08-18.**  The chain used to ride on `3i+2` throughout, because the release
     measured the carry into itself.  It now rides on `3i+2` for one tick and on the record slot `s`
     thereafter — the DEPTH `+6` and the operand exit times are unchanged, but the frame clause has
     gained `q ≠ s`, which is not cosmetic: at `s = 3(i−1)+2` the release busies the incoming carry
     and the schedule of the NEXT cell down really does change (§D2b).
 
-    ⚠ **THE TWO OPERAND CLAUSES ARE NOW GUARDED, AND THE GUARDS ARE NOT FREE.**  They used to be
+    **THE TWO OPERAND CLAUSES ARE NOW GUARDED, AND THE GUARDS ARE NOT FREE.**  They used to be
     unconditional; both are FALSE at the corresponding alias.  At `s = 3i+1` op 6 re-busies the
     target and it exits at `+6`, not `+5`; at `s = 3i` ops 5 and 6 re-busy the read wire and it
     exits at `+6`, not `+4`.  The DEPTH, the `SBnd` invariant, the carry's exit time and the frame
     are unconditional — a six-step chain does not care which wire it rides on.
 
-    ⚠ Clause 5 (`3i`) is dead weight for the schedule below (nothing reads `3i` again) and is kept
+    Clause 5 (`3i`) is dead weight for the schedule below (nothing reads `3i` again) and is kept
     only so that the fact is not silently dropped; hanging its guard on the depth claim would have
     excluded `cb = 0`, `i = 0`, i.e. the SHIPPED configuration. -/
 theorem sched_dwRel (i s : Nat) (st : Sched) (hb : SBnd st) (hc : st.ready (3*i+2) = st.depth) :
@@ -472,7 +472,7 @@ theorem sched_dwCas (st0 : Sched) (hb : SBnd st0) (B : Nat) (hBd : B + 1 ≤ st0
 def SEnt (i D : Nat) (st : Sched) : Prop :=
   SBnd st ∧ st.depth = D + 1 ∧ st.ready (3*(i+1)+1) = D ∧ st.ready (3*i+2) ≤ D
 
-/-- ⚠ `hs1`/`hs2` are the two aliases of §D2b, instantiated at this cell: the record slot `cb+i`
+/-- `hs1`/`hs2` are the two aliases of §D2b, instantiated at this cell: the record slot `cb+i`
     must be neither the operand `3i+1` the next cell reads nor the incoming carry `3(i−1)+2` this
     cell has just consumed. -/
 theorem sched_dwMLast (sl i : Nat) (hi : 1 ≤ i) (st : Sched) (hb : SBnd st)
@@ -515,7 +515,7 @@ theorem sched_dwMInt (sl i : Nat) (hi : 1 ≤ i) (D : Nat) (st : Sched) (h : SEn
       e3 (3*(i-1)+2) (m1 _ _)]
     omega
 
-/-- ⚠ The FIRST cell needs no separation hypothesis: only its DEPTH is read afterwards, and the
+/-- The FIRST cell needs no separation hypothesis: only its DEPTH is read afterwards, and the
     depth of a six-step chain does not care which wires it rides on. -/
 theorem sched_dwMFirst (cb D : Nat) (st : Sched) (h : SEnt 0 D st) :
     (schedAll st (dwMFirst cb)).depth = D + 8 := by
@@ -546,7 +546,7 @@ theorem sched_dwRevSeg (cb j : Nat) (hsep : RecSep cb j) :
       have h1 := ih (by omega) D st h
       have hunf : dwRevSeg cb j (m+1) = dwRevSeg cb j m ++ dwMInt (cb+1+m) (j - m) := rfl
       rw [hunf, schedAll_append]
-      -- ★ trip `m` releases cell `j-m` into slot `cb+1+m`; both aliases of that cell are below
+      -- trip `m` releases cell `j-m` into slot `cb+1+m`; both aliases of that cell are below
       --   `3*(j+1)`, and `hsep` puts the whole band at or above it, so `omega` closes both.
       have hsep' : 3*(j+1) ≤ cb := hsep
       have h2 := sched_dwMInt (cb+1+m) (j - m) (by omega) (D + 8*m) _ h1 (by omega) (by omega)
@@ -557,7 +557,7 @@ theorem sched_dwRevSeg (cb j : Nat) (hsep : RecSep cb j) :
 
 /-! ### The whole schedule -/
 
-/-- **★★★★★ THE ASAP DEPTH OF THE MEASURED ADDER'S OPERATION LIST IS `12n − 5`** (`n = j+2`), at
+/-- **THE ASAP DEPTH OF THE MEASURED ADDER'S OPERATION LIST IS `12n − 5`** (`n = j+2`), at
     ABSTRACT width: `4n−3` for the forward sweep, `0` for the final CX cascade, `7` for the last
     carry's measured release, `8` per interior release, `7` for the first. -/
 theorem sched_dwAll (cb j : Nat) (hsep : RecSep cb (j+1)) :
@@ -585,7 +585,7 @@ theorem sched_dwAll (cb j : Nat) (hsep : RecSep cb (j+1)) :
       (dwLast (j+1))) (dwCas (j+2))).ready (3*(j+1)+2) = 4*j+5 := by
     rw [e3 (3*(j+1)+2) (fun k _ => ⟨by omega, by omega⟩), c3, a1]
   have hsep' : 3*(j+2) ≤ cb := hsep
-  -- ★ the LAST cell is released FIRST now, into slot `cb` itself.
+  -- the LAST cell is released FIRST now, into slot `cb` itself.
   have hC := sched_dwMLast cb (j+1) (by omega) _ e2 (by rw [hcarry, hdB]) (by omega) (by omega)
   rw [hdB] at hC
   have hC' : SEnt j (4*j+11) (schedAll (schedAll (schedAll (schedAll
@@ -597,7 +597,7 @@ theorem sched_dwAll (cb j : Nat) (hsep : RecSep cb (j+1)) :
   have hR := sched_dwRevSeg cb j hRS j (le_refl j)
     (4*j+11) _ hC'
   rw [Nat.sub_self] at hR
-  -- ★ the FIRST cell is released LAST now, into the TOP of the band.
+  -- the FIRST cell is released LAST now, into the TOP of the band.
   have hF := sched_dwMFirst (cb+j+1) (4*j+11 + 8*j) _ hR
   rw [hunf, hF]
   omega
@@ -607,9 +607,9 @@ theorem sched_dwAll (cb j : Nat) (hsep : RecSep cb (j+1)) :
 The §R7/§R9 skeleton of `MeasAdderResource.lean`, refined from a LENGTH to the wire supports
 themselves: one lemma per gadget, at the SAME fuel budgets, composed by the same three loop rules.
 
-⚠ Stated as `some M` with `M.map Prod.snd = L`, never through
+Stated as `some M` with `M.map Prod.snd = L`, never through
 `supportsOf = (opSupports …).getD []`: a REFUSED walk reads as `[]` there and every claim below
-would be refusal-satisfiable — the `supportsof-getd` defect class.  ⚠ Fixed at offset `0`, no
+would be refusal-satisfiable — the `supportsof-getd` defect class.  Fixed at offset `0`, no
 quantum controls and no classical dependencies, because that is what `circDepth` uses. -/
 
 def SupW (env : VarEnv) (aenv : ArrEnv) (c : Circ) (L : List (List Nat)) : Prop :=
@@ -629,7 +629,7 @@ theorem SupW_seq {env : VarEnv} {aenv : ArrEnv} {a b : Circ} {La Lb : List (List
 
 theorem SupW_skip {env : VarEnv} {aenv : ArrEnv} : SupW env aenv Circ.skip [] := ⟨[], rfl, rfl⟩
 
-/-- ★ **`SupW` IS AN INSTANCE OF THE ONE TRAVERSAL** (`FormalRV/QParamSpec/Core/Ledger.lean`): the
+/-- **`SupW` IS AN INSTANCE OF THE ONE TRAVERSAL** (`FormalRV/QParamSpec/Core/Ledger.lean`): the
     list-concatenation ledger, with `SupW_skip`/`SupW_seq` as its two facts.  Everything below
     that walks the elaborate — both loop rules and both `ite` arms — comes from there. -/
 def supWLedger (env : VarEnv) (aenv : ArrEnv) : FormalRV.QParamSpec.Core.Ledger (List (List Nat)) :=
@@ -685,7 +685,7 @@ theorem gidneyInterior_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (i
   rw [hi]
   exact ⟨_, rfl, by simp [dwInt]; and_intros <;> rfl⟩
 
-/-- ⚠ Same `i ≠ 0` truncation guard as `gidneyLast_elab_len` (§R9): where the guard fires the cell
+/-- Same `i ≠ 0` truncation guard as `gidneyLast_elab_len` (§R9): where the guard fires the cell
     emits its incoming-carry `CX`, and `3(i-1)+2` is not truncated onto `3i+2`. -/
 theorem gidneyLast_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (iE : GExpr)
     (mp : MapExpr) (hm : mp.isId = true) (i : Nat) (hi : iE.eval eenv aenv = i) (hi0 : i ≠ 0) :
@@ -723,12 +723,12 @@ theorem finalCxCascade_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (n
     (fun k => ⟨_, rfl, by simp; and_intros <;> rfl⟩)
     dwCas rfl (fun _ => rfl) nv
 
-/-- **★ THE X-BASIS MEASURED AND-UNCOMPUTE RELEASE EMITS `dwRel i s`.**  ⚠ The four `cif` cells all
+/-- **THE X-BASIS MEASURED AND-UNCOMPUTE RELEASE EMITS `dwRel i s`.**  The four `cif` cells all
     carry the RECORD SLOT `s` as a classical DEPENDENCY (`Layering.opSupports`'s `cif` arm pushes it
     onto `deps`), and the `CZ` fixup is a `ctrl` over an `Rz`, so its support carries the
     accumulated control `3i` as well.  That is what makes the release a serial chain.
 
-    ⚠ 2026-08-18 — `s` IS A FOURTH ARGUMENT NOW (`measANDNRelease r t c s`), and it is genuinely
+    2026-08-18 — `s` IS A FOURTH ARGUMENT NOW (`measANDNRelease r t c s`), and it is genuinely
     read: the `measure`'s second index and the `cif`'s index are `s`, not `c`.  Six entries before,
     six entries after; five of them changed VALUE. -/
 theorem release_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (r t c s : GExpr)
@@ -778,7 +778,7 @@ theorem gidneyMeasInteriorRev_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
       (SupW_seq (La := [[3*(i-1)+2, 3*i+2]]) ⟨_, rfl, by simp; and_intros <;> rfl⟩
         (release_elab_sw eenv lenv f _ _ _ _ i cb rfl rfl rfl rfl)))
 
-/-- ⚠ 2026-08-18 — this used to be stated at an ARBITRARY argument list, because `cb` was a
+/-- 2026-08-18 — this used to be stated at an ARBITRARY argument list, because `cb` was a
     parameter the body never mentioned.  The body mentions it now (`measure (lit 2) (v "cb")`), so
     the statement has to say WHICH argument is passed; a generic `args` would no longer be
     substitutable. -/
@@ -869,7 +869,7 @@ theorem gidneyMeasReverse_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
              GExpr.add (GExpr.add (.lit cb) (.lit 1)) (.var "k")] MapExpr.idM))
         (j + 2 - 2 - 0)) (dwRevSeg cb j j)
     rw [show j + 2 - 2 - 0 = j from by omega]
-    -- ★ THE SLOT NOW VARIES WITH THE TRIP.  Trip `k` releases cell `j-k` into slot `cb+1+k`, so
+    -- THE SLOT NOW VARIES WITH THE TRIP.  Trip `k` releases cell `j-k` into slot `cb+1+k`, so
     --   the walk family is indexed by BOTH, where it used to hand every trip the same `cb`.
     refine SupW_unrollAsc lenv aenv (fun k => dwMInt (cb+1+k) (j - k)) (fun k => ?_)
       (dwRevSeg cb j) rfl (fun _ => rfl) j
@@ -887,14 +887,14 @@ theorem gidneyMeasReverse_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     rw [hnE, hcb]
     omega
 
-/-- **★★★★★ THE SHIPPED SUPPORTS WALK EMITS EXACTLY `dwAll j` ON THE ELABORATE, AT ABSTRACT
+/-- **THE SHIPPED SUPPORTS WALK EMITS EXACTLY `dwAll j` ON THE ELABORATE, AT ABSTRACT
     `n = j+2`** — at abstract elaboration and analysis environments. -/
 theorem measAdderProg_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j cb : Nat)
     (hn : (GExpr.var "n").eval eenv aenv = j + 2)
     (hcb : (GExpr.mul (GExpr.lit 3) (GExpr.var "n")).eval eenv aenv = cb) :
     SupW lenv aenv (elabAt genv aenv (f + 19) eenv measAdder) (dwAll cb j) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyAddMeasured_defines
-  -- ⚠ THE PROGRAM NO LONGER PASSES `GExpr.var "cb"`.  Under the 0-based convention it hands the
+  -- THE PROGRAM NO LONGER PASSES `GExpr.var "cb"`.  Under the 0-based convention it hands the
   --   callee its OWN qubit width, `3·n`, so `cb` is DERIVED here rather than read from the
   --   environment — and `hcb` is `rfl` at every caller, since `cbOf` is defined as this very
   --   expression.  Naming the argument is what keeps this a drift detector.
@@ -911,7 +911,7 @@ theorem measAdderProg_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j 
 
 /-! ## §D5. `hRdepth` CONJUNCT 2, DISCHARGED — **ON THE CANONICAL DEPTH OBJECT**
 
-⚠⚠ **THE OBJECT CHANGED HERE ON 2026-08-16, THE NUMBER DID NOT.**  Every depth number below used to
+**THE OBJECT CHANGED HERE ON 2026-08-16, THE NUMBER DID NOT.**  Every depth number below used to
 be proved directly about `FormalRV.QParam.ExH.circDepth`, which is a SECOND scheduler
 (`ExH.schedAll`/`ExH.stepAll`) reading the walk through `Layering.supportsOf = (opSupports …).getD
 []`.  `FormalRV/QParam/DepthOne.lean` proves that scheduler EQUAL to `Layering`'s
@@ -924,7 +924,7 @@ shipped `measAdder_R_depth` names is DERIVED from it by `DepthOne.exH_circDepth_
 re-proved: `sched_dwAll` (§D3) is transported through `DepthOne.schedAll_eq` and
 `Layering.asapDepth_eq_acc`, and `measAdderProg_elab_sw` (§D4) is reused verbatim.
 
-⚠⚠⚠ **AND ON 2026-08-18 THE *STATEMENT* CHANGED, BECAUSE THE OLD ONE IS FALSE.**  See §D2b: the
+**AND ON 2026-08-18 THE *STATEMENT* CHANGED, BECAUSE THE OLD ONE IS FALSE.**  See §D2b: the
 release writes RECORD SLOT `cb + i`, `Layering.opSupports` puts qubits and record slots in ONE index
 space, and `measAdder_W` constrains only `n` and `dim` — never `cb`.  Measured on the shipped
 `elabProg`: at `n = 2, cb = 1` the ASAP depth is **20**, not `12·2 − 5 = 19`.  ⇒ the shipped
@@ -933,14 +933,14 @@ below is the term.  Everything here is therefore stated under `measAdder_RecSep`
 condition the schedule needs, and the two ways of meeting it (`cb` even — in particular the shipped
 `cb = 0` — or `cb` above the aliasing window) are theorems.
 
-⚠ The other two conjuncts are UNTOUCHED and remain unconditional: the `isSome` guard
+The other two conjuncts are UNTOUCHED and remain unconditional: the `isSome` guard
 (`measAdder_R_depth_supports`, §R7) and the operation count `14n − 6` (`measAdder_R_depth_ops`,
 §R9) are both `cb`-blind — that is a THEOREM in §R9, quantified over every `env`, not an
 observation — and `14n−6` was re-measured at `n = 2…5`: `22, 36, 50, 64`.  IT DID NOT MOVE.  Only
 the depth column acquired a hypothesis. -/
 
 /-- The shipped walk's output at the SHIPPED fuel, in `measAdder_W`'s own vocabulary.
-    ⚠ Now a function of the RECORD BASE as well as the width. -/
+    Now a function of the RECORD BASE as well as the width. -/
 theorem measAdder_elab_opWires (env : VarEnv) (j : Nat) (hj : nOf env = j + 2) :
     opWires env [] (elabProg env) = dwAll (cbOf env) j := by
   have h : SupW env [] (elabProg env) (dwAll (cbOf env) j) :=
@@ -952,18 +952,18 @@ theorem measAdder_elab_opWires (env : VarEnv) (j : Nat) (hj : nOf env = j + 2) :
 
 /-- **THE SEPARATION CONDITION, IN `measAdder_W`'s VOCABULARY** — §D2b's `RecSep` at the record base
     the program actually reads and over the cells the reverse sweep actually visits (`1 ≤ i ≤ n−1`).
-    ⚠ This is a genuine side condition on the ENVIRONMENT, not a tidiness clause: without it the
+    This is a genuine side condition on the ENVIRONMENT, not a tidiness clause: without it the
     `12n − 5` equation is false (`measAdder_R_depth_old_W_is_false`). -/
 def measAdder_RecSep (env : VarEnv) : Prop := RecSep (cbOf env) (nOf env - 1)
 
-/-! ⚠⚠ **`measAdder_RecSep_of_even` IS WITHDRAWN.**  It said "the shipped configuration is
+/-! **`measAdder_RecSep_of_even` IS WITHDRAWN.**  It said "the shipped configuration is
     separated: `cb = 0` is even, and both aliases need `cb` odd".  Both halves are gone: `cb = 0`
     is not the shipped configuration any more (the program passes `3·n`), and parity no longer
     decides separation now that `RecSep` asks for the whole band to clear the qubit register.
     See `recSep_of_even_is_false`. -/
 
-/-- ★ **A RECORD BAND PLACED ABOVE THE QUBIT BAND IS SEPARATED** — and that is now exactly what
-    `RecSep` says, so this is a repackaging rather than a derivation.  ⚠ The hypothesis moved from
+/-- **A RECORD BAND PLACED ABOVE THE QUBIT BAND IS SEPARATED** — and that is now exactly what
+    `RecSep` says, so this is a repackaging rather than a derivation.  The hypothesis moved from
     `2n ≤ cb` to `3n ≤ cb`: the weaker bound was enough only while separation meant dodging two
     aliases per cell.  Nothing is lost — `measAdder_RecSep_holds` below shows the program meets the
     stronger bound with equality, unconditionally. -/
@@ -972,7 +972,7 @@ theorem measAdder_RecSep_of_high (env : VarEnv) (hpos : 1 ≤ nOf env)
   show 3 * (nOf env - 1 + 1) ≤ cbOf env
   omega
 
-/-- ★★★ **AND IT IS UNCONDITIONAL.**  The program passes its own qubit width `3·n` as the
+/-- **AND IT IS UNCONDITIONAL.**  The program passes its own qubit width `3·n` as the
     record base, so the band starts exactly where the qubits end.  Every site that used to carry
     separation as a hypothesis now discharges it from here, at EVERY environment — including the
     ones `measAdder_W` excludes. -/
@@ -980,7 +980,7 @@ theorem measAdder_RecSep_holds (env : VarEnv) (hpos : 1 ≤ nOf env) :
     measAdder_RecSep env :=
   measAdder_RecSep_of_high env hpos (Nat.le_of_eq (cbOf_eq env).symm)
 
-/-- **★★ §D3's SCHEDULE, ON THE CANONICAL SCHEDULER.**  `sched_dwAll` is stated with `ExH.schedAll`;
+/-- **§D3's SCHEDULE, ON THE CANONICAL SCHEDULER.**  `sched_dwAll` is stated with `ExH.schedAll`;
     `Layering.asapDepth` is the canonical fold of the same list.  TRANSPORTED, not re-proved —
     `Layering.asapDepth_eq_acc` moves the recursive presentation onto the accumulator one and
     `DepthOne.schedAll_eq` identifies that accumulator with `ExH`'s. -/
@@ -990,15 +990,15 @@ theorem measAdder_asapDepth_dwAll (cb j : Nat) (hsep : RecSep cb (j+1)) :
     ← FormalRV.QParam.DepthOne.schedAll_eq (dwAll cb j) (fun _ => 0) 0]
   exact sched_dwAll cb j hsep
 
-/-- **★★★★★ THE DEPTH CLAIM, ON `Layering.circDepth?` — THE CANONICAL, REFUSING OBJECT.**
+/-- **THE DEPTH CLAIM, ON `Layering.circDepth?` — THE CANONICAL, REFUSING OBJECT.**
 
     `circDepth? env [] (elabProg env) = some (12n − 5)`, at every `W`-admitted point WHOSE RECORD
     BASE IS SEPARATED.  This is STRICTLY STRONGER than the `ExH.circDepth` equation below: `some`
     cannot be produced by a refused walk, so this single equation carries BOTH conjunct 1
-    (`isSome`) and conjunct 2 of `measAdder_R_depth`.  ⚠ It is the only statement in the MeasAdder
+    (`isSome`) and conjunct 2 of `measAdder_R_depth`.  It is the only statement in the MeasAdder
     depth column that is not exposed to the `supportsOf = (opSupports …).getD []` reading.
 
-    ⚠ 2026-08-18 — `hsep` IS NEW AND IS NOT DECORATION; drop it and the theorem is false at
+    2026-08-18 — `hsep` IS NEW AND IS NOT DECORATION; drop it and the theorem is false at
     `n = 2, cb = 1`. -/
 theorem measAdder_R_depth_canonical (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
     (hsep : measAdder_RecSep env) :
@@ -1018,15 +1018,15 @@ theorem measAdder_R_depth_canonical (dim : Nat) (env : VarEnv) (hw : measAdder_W
   rw [hMl, measAdder_asapDepth_dwAll (cbOf env) j hsep', hj]
   exact congrArg some (by omega)
 
-/-- **★★★★★ THE ASAP DEPTH OF THE ELABORATED MEASURED ADDER IS `12n − 5`**, ∀-parametrically in
+/-- **THE ASAP DEPTH OF THE ELABORATED MEASURED ADDER IS `12n − 5`**, ∀-parametrically in
     `dim` and `env`, at every `W`-admitted point WITH A SEPARATED RECORD BASE.
 
-    ⚠ 2026-08-18 — this used to be exactly the `hd` hypothesis of `measAdder_R_depth_of_depth`.
+    2026-08-18 — this used to be exactly the `hd` hypothesis of `measAdder_R_depth_of_depth`.
     It is no longer, and the difference is the point: `hd` quantifies over every `W`-admitted `env`,
     and that statement is FALSE (`measAdder_R_depth_old_W_is_false`).  The pin below,
     `hd_discharged_sep`, records the strongest true form.
 
-    ⚠ **DERIVED, NOT RE-PROVED.**  The content is `measAdder_R_depth_canonical`; the only step here
+    **DERIVED, NOT RE-PROVED.**  The content is `measAdder_R_depth_canonical`; the only step here
     is `DepthOne.exH_circDepth_eq`, which is what makes `ExH.circDepth` the DERIVED READING of the
     canonical depth rather than a second depth model. -/
 theorem measAdder_R_depth_depth (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
@@ -1035,11 +1035,11 @@ theorem measAdder_R_depth_depth (dim : Nat) (env : VarEnv) (hw : measAdder_W dim
   rw [FormalRV.QParam.DepthOne.exH_circDepth_eq, measAdder_R_depth_canonical dim env hw hsep]
   rfl
 
-/-- **★★ THE NON-VACUITY GUARD, AND IT NEEDS NO SEPARATION.**  ⚠ 2026-08-18 — this used to be a
+/-- **THE NON-VACUITY GUARD, AND IT NEEDS NO SEPARATION.**  2026-08-18 — this used to be a
     corollary of the canonical depth equation (`circDepth?` is `(opSupports …).map …`, and
     `none.map _ = none ≠ some _`).  That derivation would now drag `hsep` in, and conjunct 1 does
     not need it: the walk SUCCEEDS at every `cb`, aliasing or not.  So it is re-pointed at
-    `measAdderProg_elab_sw`, which produces the `some M` witness directly.  ⚠ Two proofs of the same
+    `measAdderProg_elab_sw`, which produces the `some M` witness directly.  Two proofs of the same
     conjunct (this and §R7's `measAdder_R_depth_supports`) is not a second rail — it is the SAME
     `opSupports` walk read twice. -/
 theorem measAdder_R_depth_supports_of_canonical (dim : Nat) (env : VarEnv)
@@ -1051,9 +1051,9 @@ theorem measAdder_R_depth_supports_of_canonical (dim : Nat) (env : VarEnv)
   rw [hM']
   rfl
 
-/-! ### ⚠⚠ THE ATTRIBUTABLE NEGATIVE CONTROL ON `cb` — the obligation as shipped is REFUTED
+/-! ### THE ATTRIBUTABLE NEGATIVE CONTROL ON `cb` — the obligation as shipped is REFUTED
 
-⚠ **ATTRIBUTABLE NEGATIVE CONTROL, MOVED 2026-08-16** — `measAdder_depth_at_width_one` /
+**ATTRIBUTABLE NEGATIVE CONTROL, MOVED 2026-08-16** — `measAdder_depth_at_width_one` /
 `measAdder_depth_false_at_width_one` (the ASAP depth at `n = 1` is `15`, not `12·1 − 5 = 7`) are
 LIMB 2 of the repaired `measAdder_N_false_at` and live in `FormalRV/QParamSpec/MeasAdder.lean` §5c.
 
@@ -1061,7 +1061,7 @@ The control below is a DIFFERENT one and it bites INSIDE `W`: `n = 2` is admitte
 admitted, and the depth is still not `12n − 5`.  It is attributable to the record base alone — the
 same `n`, the same `dim`, `cb = 0` gives `19` and `cb = 1` gives `20`. -/
 
-/-! ⚠⚠★ **THIS PAIR NO LONGER SEPARATES ANYTHING, AND SAYING SO IS THE POINT.**
+/-! **THIS PAIR NO LONGER SEPARATES ANYTHING, AND SAYING SO IS THE POINT.**
 
 `envAlias` was `[("n",2),("cb",1)]` and `envSep` `[("n",2),("cb",0)]`, and the contrast
 `circDepth envAlias = 20` vs `circDepth envSep = 19` was the evidence that an aliasing record
@@ -1070,11 +1070,11 @@ its own width (`cb = 3·n`) and reads no `"cb"` binding at all, so both environm
 to the SAME term and both depths are 19.  The old pair is therefore not "stale numbers" — it is
 a comparison with nothing on either side.
 
-⚠ The sweep had already found this pair was never attributable even on its own terms:
+The sweep had already found this pair was never attributable even on its own terms:
 `envSep` was called "the separated sibling", but at `cb = 0` the record slots ARE qubit wires
 `0` and `1` — a worse alias than `envAlias`'s.  So the contrast was alias-vs-alias.
 
-★ WHAT REPLACES IT: the inertness itself, pinned by `rfl`.  A future change that lets `"cb"`
+WHAT REPLACES IT: the inertness itself, pinned by `rfl`.  A future change that lets `"cb"`
 reach the program again breaks `measAdder_cb_binding_is_inert` loudly.  The depth-vs-base
 evidence lives where the base is still a free parameter — on the GADGET, in §7 of
 `FormalRV/QParamSpec/MeasAdder.lean`, which sweeps it. -/
@@ -1082,21 +1082,21 @@ def envAlias : VarEnv := [("n", 2), ("cb", 1)]
 
 def envSep : VarEnv := [("n", 2), ("cb", 0)]
 
-/-- ★★ **THE `"cb"` BINDING IS INERT AT THE PROGRAM.**  Two environments differing only in it
+/-- **THE `"cb"` BINDING IS INERT AT THE PROGRAM.**  Two environments differing only in it
     give the SAME elaborate — which is what makes every `cb`-swept guard on `elabProg` a single
     measurement repeated, and why they were moved to the gadget. -/
 theorem measAdder_cb_binding_is_inert : elabProg envAlias = elabProg envSep := rfl
 
-/-- ⚠ WAS `= 20`.  Re-measured, not adjusted: the binding is dead, so this is the `n = 2`
+/-- WAS `= 20`.  Re-measured, not adjusted: the binding is dead, so this is the `n = 2`
     depth `12·2−5 = 19`, the same number its former sibling reports. -/
 theorem measAdder_depth_at_cb_one : circDepth envAlias [] (elabProg envAlias) = 19 := rfl
 
 theorem measAdder_depth_at_cb_zero : circDepth envSep [] (elabProg envSep) = 19 := rfl
 
-/-! ⚠⚠★★★★★ **THE `measAdder_R_depth` THAT SHIPPED UNTIL 2026-08-18 WAS FALSE, AND HERE WAS THE
+/-! **THE `measAdder_R_depth` THAT SHIPPED UNTIL 2026-08-18 WAS FALSE, AND HERE WAS THE
     TERM.**  Not unproved — refuted, at a point the OLD `W` admitted.
 
-    ⚠⚠ **READ THE STATEMENT: THE HYPOTHESIS IS THE *OLD* `measAdder_W`, SPELLED OUT.**  It was
+    **READ THE STATEMENT: THE HYPOTHESIS IS THE *OLD* `measAdder_W`, SPELLED OUT.**  It was
     `2 ≤ n ∧ 3n ≤ dim` and said nothing about `cb`; the depth depends on `cb` now that the lowering
     honours `Circ.measure`'s record index, and `n = 2, cb = 1, dim = 6` satisfies every clause of
     it while the depth is `20`, not `12·2 − 5 = 19`.  ⇒ the obligation was UNSATISFIABLE and
@@ -1104,23 +1104,23 @@ theorem measAdder_depth_at_cb_zero : circDepth envSep [] (elabProg envSep) = 19 
     defect repaired on 2026-08-17, and found the same way: by measuring at a `cb` the record
     admits.
 
-    ★★ **THE REPAIR LANDED IN `W`, NOT IN A GUARD.**  `measAdder_W` now carries `3n ≤ cb` (and
+    **THE REPAIR LANDED IN `W`, NOT IN A GUARD.**  `measAdder_W` now carries `3n ≤ cb` (and
     `cb + n ≤ dim`), so `envAlias` is no longer admitted and the depth line needs no guard at all
     (`measAdder_R_depth_holds` below).  This theorem is KEPT, with the old `W` written out inline,
     because deleting it would erase the evidence that removing the guard was a consequence of
     strengthening `W` rather than a weakening of the depth claim. -/
 
-/-! ⚠⚠★ **`measAdder_R_depth_old_W_is_false` IS WITHDRAWN, AND ITS CLAIM IS NOW FALSE.**
+/-! **`measAdder_R_depth_old_W_is_false` IS WITHDRAWN, AND ITS CLAIM IS NOW FALSE.**
 
 It read: the unguarded depth law `2 ≤ n ∧ 3n ≤ dim → circDepth = 12n−5` is FALSE, witnessed
 by `envAlias` (`n = 2`, `cb = 1`) whose depth was `20`.  Both halves are gone: the witness no
 longer aliases (the program derives `cb = 3·n`, so `"cb"` is inert and the depth there is `19`),
 and with the base pinned above the qubit register NO reachable base aliases at all.
-★ So the guard the refutation existed to justify is not needed, and the honest replacement is
+So the guard the refutation existed to justify is not needed, and the honest replacement is
 the positive statement below.  Kept as history rather than deleted, because the guard it
 motivated (`cbOf env % 2 = 0`, later `3n ≤ cb`) shaped `measAdder_W` for two revisions. -/
 
-/-- ★★★ **THE UNGUARDED DEPTH LAW NOW HOLDS.**  `circDepth` reads `elabProg env`, which does
+/-- **THE UNGUARDED DEPTH LAW NOW HOLDS.**  `circDepth` reads `elabProg env`, which does
     not mention `dim` — so the containment clause is irrelevant to it and the law can be lifted
     from any width that admits the environment.  Proved at `4n`, the least such, and transported
     to the caller's `dim` for free. -/
@@ -1129,14 +1129,14 @@ theorem measAdder_R_depth_unguarded_now_holds :
       circDepth env [] (elabProg env) = 12 * nOf env - 5 := by
   rintro dim env ⟨h2, -⟩
   have hcb : cbOf env = 3 * nOf env := cbOf_eq env
-  -- ⚠ 2026-08-20: THROUGH `.mpr`.  `W` is the parse of `MeasAdderLegacy.prog`'s `requires` line, so the
+  -- 2026-08-20: THROUGH `.mpr`.  `W` is the parse of `MeasAdderLegacy.prog`'s `requires` line, so the
   -- three goals of a bare anonymous constructor come out spelled `GExpr.eval (…) …` and `omega`
   -- sees no linear facts about them.
   exact measAdder_R_depth_depth (4 * nOf env) env
     ((measAdder_W_eq (4 * nOf env) env).mpr ⟨h2, by omega, by omega⟩)
     (measAdder_RecSep_holds env (by omega))
 
-/-- ★ …and the old `W` really did admit it: `envAlias` satisfies every clause of the pre-2026-08-18
+/-- …and the old `W` really did admit it: `envAlias` satisfies every clause of the pre-2026-08-18
     `W` and violates exactly one clause of the current one — the SEPARATION clause `3n ≤ cb`, at
     `3·2 = 6 ≰ 1`.  ⇒ the refutation above is attributable to the clause that was added, and to
     nothing else. -/
@@ -1150,20 +1150,20 @@ theorem measAdder_envAlias_is_excluded_by_the_new_W :
   rw [hn, hc] at hfit
   omega
 
-/-- ⚠⚠ **AND THE CLAUSE THAT EXCLUDES IT IS NO LONGER THE ONE THE NAME SAYS.**  The theorem
+/-- **AND THE CLAUSE THAT EXCLUDES IT IS NO LONGER THE ONE THE NAME SAYS.**  The theorem
     above used to be attributable to `W`'s SEPARATION clause `3n ≤ cb`, at `3·2 = 6 ≰ 1`.  That
     clause is gone from `W` — it became the unconditional theorem `measAdder_recSep` once the
     program started deriving its base — and `cbOf envAlias` is now `6`, not `1`.  What excludes
     `dim = 6` today is CONTAINMENT (`cb + n = 8 ≰ 6`), a different clause for a different reason.
-    ★ So the honest partner is the admission: widen the device and the point is fine. -/
+    So the honest partner is the admission: widen the device and the point is fine. -/
 theorem measAdder_envAlias_is_admitted_at_its_real_width : measAdder_W 8 envAlias := by
   have hn : nOf envAlias = 2 := rfl
   have hc : cbOf envAlias = 6 := rfl
   exact (measAdder_W_eq 8 envAlias).mpr ⟨by omega, by omega, by rw [hn, hc]⟩
 
-/-- ★ TYPE-LEVEL PIN: the `hd` hypothesis of `measAdder_R_depth_of_depth` (§R9), EXACTLY.
+/-- TYPE-LEVEL PIN: the `hd` hypothesis of `measAdder_R_depth_of_depth` (§R9), EXACTLY.
 
-    ⚠⚠ **2026-08-18, SECOND PASS — `hsep` IS GONE FROM THE PIN, BECAUSE `W` NOW IMPLIES IT.**  The
+    **2026-08-18, SECOND PASS — `hsep` IS GONE FROM THE PIN, BECAUSE `W` NOW IMPLIES IT.**  The
     first pass on this date kept `measAdder_RecSep env →` as a hypothesis and recorded that the
     unguarded form was refuted; the repair then landed one level up, in `measAdder_W`, which
     carries `3n ≤ cb`.  `measAdder_RecSep_of_high` needs only `2n ≤ cb`, so the separation is now
@@ -1174,19 +1174,19 @@ theorem hd_discharged :
   fun dim env hw =>
     measAdder_R_depth_depth dim env hw (measAdder_RecSep_holds env (by have := ((measAdder_W_eq dim env).mp hw).1; omega))
 
-/-- ★ …and the stronger, hypothesis-carrying form is kept: it is what a caller with an
+/-- …and the stronger, hypothesis-carrying form is kept: it is what a caller with an
     UNSEPARATED record base would need, and it is the statement the schedule actually proves. -/
 theorem hd_discharged_sep :
     ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env → measAdder_RecSep env →
       circDepth env [] (elabProg env) = 12 * nOf env - 5 :=
   measAdder_R_depth_depth
 
-/-- **★★★★★ `measAdderSpec`'s `hRdepth` SLOT, DISCHARGED UP TO THE RECORD-BASE SEPARATION.**  All
+/-- **`measAdderSpec`'s `hRdepth` SLOT, DISCHARGED UP TO THE RECORD-BASE SEPARATION.**  All
     three conjuncts are theorems at every separated point: the `isSome` non-vacuity guard (§R7), the
     ASAP depth `12n − 5` (here), and the operation count `14n − 6` (§R9).  Two of the three hold
     unconditionally; only the depth needs `hsep`.
 
-    ⚠ **THIS IS NOT `measAdder_R_depth`, AND THE DIFFERENCE IS A REFUTATION, NOT A WEAKENING.**
+    **THIS IS NOT `measAdder_R_depth`, AND THE DIFFERENCE IS A REFUTATION, NOT A WEAKENING.**
     `measAdder_R_depth_holds : measAdder_R_depth` STOOD HERE UNTIL 2026-08-18 and it cannot: see
     `measAdder_R_depth_old_W_is_false`. -/
 theorem measAdder_R_depth_holds_sep :
@@ -1199,11 +1199,11 @@ theorem measAdder_R_depth_holds_sep :
      measAdder_R_depth_depth dim env hw hsep,
      measAdder_R_depth_ops dim env hw⟩
 
-/-- **★★★★★★ `measAdderSpec`'s `hRdepth` SLOT, DISCHARGED — UNCONDITIONALLY, AT EVERY
+/-- **`measAdderSpec`'s `hRdepth` SLOT, DISCHARGED — UNCONDITIONALLY, AT EVERY
     `W`-ADMITTED POINT.**  All three conjuncts: the `isSome` non-vacuity guard (§R7), the ASAP
     depth `12n − 5` (here), and the operation count `14n − 6` (§R9).
 
-    ⚠⚠ **RE-DERIVED 2026-08-18 AFTER `W` GREW `3n ≤ cb`.**  Between 2026-08-16 and that change this
+    **RE-DERIVED 2026-08-18 AFTER `W` GREW `3n ≤ cb`.**  Between 2026-08-16 and that change this
     theorem could only be stated with a `cbOf env % 2 = 0` guard INSIDE the obligation, because the
     unguarded depth equation is refuted at `n = 2, cb = 1` (`measAdder_R_depth_old_W_is_false`).
     The guard is gone from `measAdder_R_depth` and the separation comes from `W` instead —
@@ -1226,18 +1226,18 @@ noncomputable def measAdderSpec_fiveSlotsFilled
     GadgetSpec :=
   measAdderSpec_fourSlotsFilled hS hA measAdder_R_depth_holds hRspace hNmoves
 
-/-- ⚠ **NON-TRIVIALITY, AS A THEOREM RATHER THAN AN OBSERVATION.**  The ASAP schedule is NOT the
+/-- **NON-TRIVIALITY, AS A THEOREM RATHER THAN AN OBSERVATION.**  The ASAP schedule is NOT the
     trivial serialisation: `12n − 5 < 14n − 6` at every admitted, SEPARATED width, so the depth
-    clause is a real claim about the schedule and not a restatement of the operation count.  ⚠ The
+    clause is a real claim about the schedule and not a restatement of the operation count.  The
     gap is exactly `2n − 1` — `n` final-cascade CNOTs plus the `n − 1` leading CNOTs of the interior
-    releases — and NOTHING else in the program shares a layer.  ⚠ Re-measured 2026-08-18: `14n − 6`
+    releases — and NOTHING else in the program shares a layer.  Re-measured 2026-08-18: `14n − 6`
     is `22, 36, 50, 64` at `n = 2…5`, and `measAdder_R_depth_ops` (§R9) proves it `cb`-blind, so the
     gap `2n − 1` did NOT move either. -/
 theorem measAdder_depth_lt_ops (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
     (hsep : measAdder_RecSep env) :
     circDepth env [] (elabProg env) < (opWires env [] (elabProg env)).length := by
   rw [measAdder_R_depth_depth dim env hw hsep, measAdder_R_depth_ops dim env hw]
-  -- ⚠ 2026-08-20: THROUGH `.mp`.  `W` is the parse of `MeasAdderLegacy.prog`'s `requires` line now, so a
+  -- 2026-08-20: THROUGH `.mp`.  `W` is the parse of `MeasAdderLegacy.prog`'s `requires` line now, so a
   -- bare `hw.1` is stated in `GExpr.eval (("dim", dim) :: env) …` — defeq to `nOf env`, but `omega`
   -- matches atoms SYNTACTICALLY and the goal names `nOf env`.
   have := ((measAdder_W_eq dim env).mp hw).1

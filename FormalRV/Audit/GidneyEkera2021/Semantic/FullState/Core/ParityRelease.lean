@@ -87,7 +87,7 @@ theorem relCell0_xcov {dim w q r : Nat} (hwq : w ≠ q) (hwr : w ≠ r) :
     (XCov_useq dim w _ _ (XCov_meas dim w q _ _ hwq (XCov_X dim w r hwr) (XCov_skip dim w))
       (XCov_meas dim w r _ _ hwr (XCov_X dim w q hwq) (XCov_skip dim w)))
 
-/-- ★ one phase-free trip: the bit is cleared, the record is fresh, and the branch with record
+/-- one phase-free trip: the bit is cleared, the record is fresh, and the branch with record
 `1` carries the sign of the measured bit on both labels -/
 theorem relCell0_pair {dim q r : Nat} (hq : q < dim) (hr : r < dim) (hqr : q ≠ r)
     (s : Nat → ℂ) (f g : Nat → Bool) (hfr : f r = false) (hgr : g r = false)
@@ -122,7 +122,7 @@ theorem relCell0_pair {dim q r : Nat} (hq : q < dim) (hr : r < dim) (hqr : q ≠
 /-- the loop's record wires -/
 abbrev recs (cb W : Nat) : List Nat := (List.range W).map (fun j ↦ cb + j)
 
-/-- ★★ **the phase-free loop on a basis pair**: every position wire cleared, and each record's
+/-- **the phase-free loop on a basis pair**: every position wire cleared, and each record's
 flipped branch carrying the signs of its trip's measured bits -/
 theorem relLoop0_pair {dim : Nat} (pos : Nat → Nat) (cb W : Nat) (hcbd : cb + W ≤ dim)
     (hpos : ∀ i, i < W → pos i < cb)
@@ -174,7 +174,7 @@ theorem relLoop0_pair {dim : Nat} (pos : Nat → Nat) (cb W : Nat) (hcbd : cb + 
 
 /-! ### The parity command after the loop -/
 
-/-- ★ a command read on pairs with equal records as a phase times a linear map `L` that commutes
+/-- a command read on pairs with equal records as a phase times a linear map `L` that commutes
 with the records' flips (its own record mixture, say) turns the signed mixture into the plain one,
 when its phase moves by the inverse of each record's sign -/
 theorem pmix_phaseL {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → ℂ) (s : Nat → ℂ)
@@ -200,7 +200,7 @@ theorem pmix_phaseL {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → ℂ) 
         hsg w List.mem_cons_self a b hab, mix_cons, ← mix_xConj, ← hLw w List.mem_cons_self,
         FormalRV.QParamSpec.Hoare.xConj_outerOf dim w hw, smul_add]
 
-/-- ★ a diagonal command read on pairs with equal records turns the signed mixture into the plain
+/-- a diagonal command read on pairs with equal records turns the signed mixture into the plain
 one, when its phase moves by the inverse of each record's sign (`pmix_phaseL` at `L = id`) -/
 theorem pmix_phase {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → ℂ) (s : Nat → ℂ)
     (R : (Nat → Bool) → (Nat → Bool) → Prop)
@@ -228,7 +228,7 @@ def ParPair (β : Nat → (Nat → Bool) → Bool) (cb W : Nat) (f g a b : Nat �
   (∀ j, j < W → a (cb + j) = b (cb + j)) ∧ (∀ i, i < W → β i a = β i f) ∧
     (∀ i, i < W → β i b = β i g)
 
-/-- ★★★ **the phase-free loop followed by a parity command with its own linear part, on a basis
+/-- **the phase-free loop followed by a parity command with its own linear part, on a basis
 pair**: the command `Q` read only on pairs with equal records, as a phase times a linear map `L`
 that commutes with the loop records' flips (for instance the mixture of `Q`'s own records) -/
 theorem relLoopParL_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → ℂ)
@@ -305,7 +305,7 @@ theorem relLoopParL_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → 
     hω0 _ (fun j hj ↦ by rw [hrec f j hj, hfr j hj]),
     hω0 _ (fun j hj ↦ by rw [hrec g j hj, hgr j hj]), star_one, mul_one, one_smul]
 
-/-- ★★★ **the phase-free loop followed by the parity command, on a basis pair**: the same fair
+/-- **the phase-free loop followed by the parity command, on a basis pair**: the same fair
 record mixture as `relLoop_pair`, the command `Q` read only on pairs with equal records
 (`relLoopParL_pair` at `L = id`) -/
 theorem relLoopPar_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → ℂ)

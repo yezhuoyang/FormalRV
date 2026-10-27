@@ -60,7 +60,7 @@ open FormalRV.Examples.Shor.Compilation (sourceGadgets sourceProgram elaborated 
   gadgets_ok shift_free)
 open FormalRV.Audit.Vanilla.Compilation.Admission (elaborated_admitted four_le_exponent)
 
-/-- ★★ **The artifact's compiled library and body**: printed forms of a library compiled from
+/-- **The artifact's compiled library and body**: printed forms of a library compiled from
 the control-eliminated gadgets and of the compilation of the control-eliminated program. -/
 theorem vanilla_compiled :
     ∃ (L : PPMGadgetEnv) (T : QParamPPMAST),
@@ -121,7 +121,7 @@ theorem outcomes_on_data (Fs : Nat) (c : Ctx) (m rec D : Nat)
   rw [row_defs, shPred_width shDefs Fs c m hm, hrb]
   exact hD
 
-/-- ★★ **What the row gives at the order**: the reading of the parameters, the record base, the
+/-- **What the row gives at the order**: the reading of the parameters, the record base, the
 source row's `requires` and guard, the guard's bounds on `a` and on `2^m`, four exponent qubits,
 and the two layout bounds of the consequent. -/
 theorem row_facts (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
@@ -160,7 +160,7 @@ theorem row_facts (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
   exact ⟨G, hrb, hreq, hg, hbasic.1, hbasic.2.2.1,
     four_le_exponent hbasic.1.1 hbasic.1.2 hane hbasic.2.2.1.1, hrec, hdim⟩
 
-/-- ★★★★★★ **`Textbook.qppm` meets the source row, end to end**, on a machine without logical
+/-- **`Textbook.qppm` meets the source row, end to end**, on a machine without logical
 errors: at every parameter point where `j` is the order and the row's `requires` holds, whenever
 the artifact's footprint fits, its ideal channel is trace preserving, passes the located checker,
 and meets the row's contract within its certified synthesis budget. -/
@@ -222,7 +222,7 @@ theorem artifact_meets_spec_e2e
   rw [← hG, ← hP] at hden hinst hok
   exact ⟨actual', ε, Gp, hden, hinst, hε, htr, hok, happ⟩
 
-/-- ★★★★★★★ **`Textbook.qppm` meets its own printed `spec program:` row on a machine with located
+/-- **`Textbook.qppm` meets its own printed `spec program:` row on a machine with located
 logical errors**, as parsed from the file.
 
 At every parameter point where `j` is the order of `a` (the row's guard) and the row's parsed
@@ -349,7 +349,7 @@ theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
   rw [row_clauses.2.2.2.2, source_outcomes] at h2
   simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using h2
 
-/-- ★★ **The printed success bound, evaluated**: a located run finds the order with probability
+/-- **The printed success bound, evaluated**: a located run finds the order with probability
 at least `4 / (π² · K(N)) − E − L`, `K(N)` the largest `k` with `k! ≤ N`.  This is the
 hypothesis `hrow` of the shot count (`Resource/Logical/ErrorBudget/Shots.lean`). -/
 theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}

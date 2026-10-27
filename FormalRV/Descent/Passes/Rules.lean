@@ -17,12 +17,12 @@ Each pass is given twice: as an inductive judgement (the rules — what a proof 
 what a validator checks) and as a function (what runs).  `dict_iff` and friends prove the two
 agree, so the rules are neither weaker nor stronger than the implementation.
 
-★ The leaf tables are the EXISTING ones — `gateRotsSym`, `hRotsSym`, `rzRotSym`, `cpRungSym`,
+The leaf tables are the EXISTING ones — `gateRotsSym`, `hRotsSym`, `rzRotSym`, `cpRungSym`,
 `RotMerge.mergeCliffords` — whose semantic laws are already proved
 (`QParamSpecPPM/GateDictionary.lean` `local_rule`, `QParamPPM/RotMergeSoundness.lean`).  This
 module adds the rule SYSTEM around them, not a second dictionary.
 
-★ The record-parity guard is the skeleton's `condPar` item — the OCaml skeleton's `CondPar`
+The record-parity guard is the skeleton's `condPar` item — the OCaml skeleton's `CondPar`
 (`docs/design/RECORD_PARITY_GUARD.md`): [D-Par] carries a `Circ.cifPar`'s binder, count, source
 site and predicate over to it, and P6's [A-Par] lays its `parity` step and guarded body.
 -/
@@ -275,7 +275,7 @@ theorem Dict.deterministic {c : Circ} {R R' : RotIR} (h : Dict c R) (h' : Dict c
   have := (dict_of_Dict h).symm.trans (dict_of_Dict h')
   exact Option.some.inj this
 
-/-- ★ **The leaf rules ARE the compiler's run table.**  For every gate the existing compiler
+/-- **The leaf rules ARE the compiler's run table.**  For every gate the existing compiler
 treats as a run leaf, P3 emits exactly `Circ.runRots` with `Circ.runDistinct` — the objects whose
 matrix laws `GateDictionary.local_rule` proves.  So a D-Leaf derivation inherits that proof
 unchanged, and the dictionary cannot drift from the proved one. -/
@@ -448,7 +448,7 @@ def Tmpl.recs : Tmpl → Nat
   | .accxTel _ _ _ => 18
   | _ => 0
 
-/-- ★ The demand P5 assigns is the site count the existing compiler reserves. -/
+/-- The demand P5 assigns is the site count the existing compiler reserves. -/
 theorem select_anc (r : RotSym) : (select r).anc = rotAncSlots r := by
   unfold select rotAncSlots
   split

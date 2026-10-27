@@ -13,14 +13,14 @@
                  context, leaving an `omega`-shaped goal.  This is the manual recipe of the audit
                  proofs — unfold, inject every `2^` fact, then `omega` — made mechanical.
 
-  ★ THE KERNEL DOES THE ARITHMETIC.  `norm e₁ = norm e₂` is checked as an auxiliary lemma whose
+  THE KERNEL DOES THE ARITHMETIC.  `norm e₁ = norm e₂` is checked as an auxiliary lemma whose
   proof is `of_decide_eq_true (Eq.refl true)`, so the kernel evaluates `norm` by reduction and
   the elaborator never unfolds it (the route `QParamSpecPPM/KernelSyntax.lean` takes, and the
   reason: `rfl` in the elaborator blows up where the kernel does not).  The meta level runs the
   compiled `norm` first, so a false goal fails fast with both normal forms printed.
 
-  ⚠ ATOMS ARE COMPARED UP TO DEFINITIONAL EQUALITY (`isDefEq`), so `v "cb"` twice is one atom.
-  ⚠ THE ENVIRONMENT IS A CHAIN OF `Env.update`s keyed by the atom names `a0, a1, …`; the kernel
+  ATOMS ARE COMPARED UP TO DEFINITIONAL EQUALITY (`isDefEq`), so `v "cb"` twice is one atom.
+  THE ENVIRONMENT IS A CHAIN OF `Env.update`s keyed by the atom names `a0, a1, …`; the kernel
   resolves a lookup by deciding string equality on literals, which is cheap for a few dozen atoms.
 -/
 import Lean

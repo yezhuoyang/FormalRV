@@ -1,5 +1,5 @@
 /-
-  FormalRV.QParamSpec.Basis.AscProductBasis — ★★★★★ **AN ASCENDING `for` LOOP IS A PRODUCT, AND
+  FormalRV.QParamSpec.Basis.AscProductBasis — **AN ASCENDING `for` LOOP IS A PRODUCT, AND
   THE PRODUCT IS THE ONLY THING A ROW SHOULD HAVE TO NAME.**
 
   Every `for 0 ≤ i < n:` in the corpus lowers to the same left-nested `Com.useq` fold
@@ -7,12 +7,12 @@
   basis action for ONE cell shape (`Rz`); `CZBasis`'s masked grid needs them for another, and a
   grid needs them TWICE — the outer loop's cell is itself a whole inner loop.
 
-  ★ So the recursion is stated once here, over an ARBITRARY cell, with two facts:
+  So the recursion is stated once here, over an ARBITRARY cell, with two facts:
     - `c_eval_ascCom`   — a fold of conjugations conjugates by the fold of the matrices;
     - `ascMat_on_basis` — if every cell is DIAGONAL on one basis assignment, the fold is that
                           assignment times the PRODUCT of the cells' scalars.
 
-  ⚠ `ascMat_on_basis` is about ONE `f`, not about all of them.  That is exactly right for a phase
+  `ascMat_on_basis` is about ONE `f`, not about all of them.  That is exactly right for a phase
   layer (which never moves the assignment) and exactly wrong for anything that writes a wire — a
   row whose cells permute basis states must NOT reach for this.
 
@@ -38,7 +38,7 @@ noncomputable def ascCom (dim : Nat) (cell : Nat → BaseCom dim) : Nat → Base
   | 0     => Com.cskip
   | k + 1 => Com.useq (ascCom dim cell k) (cell k)
 
-/-- …and the matrix it conjugates by.  ⚠ The NEW factor is on the LEFT: `useq a b` runs `a` first,
+/-- …and the matrix it conjugates by.  The NEW factor is on the LEFT: `useq a b` runs `a` first,
     so `b`'s matrix multiplies last. -/
 noncomputable def ascMat (dim : Nat) (M : Nat → Square dim) : Nat → Square dim
   | 0     => 1
@@ -56,7 +56,7 @@ theorem ascMat_succ (dim : Nat) (M : Nat → Square dim) (k : Nat) :
 
 /-! ## §2 THE CHANNEL IDENTITY -/
 
-/-- ★★★★★ **A FOLD OF CONJUGATIONS CONJUGATES BY THE FOLD.** -/
+/-- **A FOLD OF CONJUGATIONS CONJUGATES BY THE FOLD.** -/
 theorem c_eval_ascCom (dim : Nat) (cell : Nat → BaseCom dim) (M : Nat → Square dim)
     (hcell : ∀ (k : Nat) (ρ : DensityMat dim), c_eval (cell k) ρ = M k * ρ * (M k).conjTranspose) :
     ∀ (m : Nat) (ρ : DensityMat dim),
@@ -75,9 +75,9 @@ theorem c_eval_ascCom (dim : Nat) (cell : Nat → BaseCom dim) (M : Nat → Squa
 
 /-! ## §3 THE BASIS ACTION -/
 
-/-- ★★★★★★ **A DIAGONAL FOLD IS THE PRODUCT OF ITS SCALARS.**
+/-- **A DIAGONAL FOLD IS THE PRODUCT OF ITS SCALARS.**
 
-⚠ The hypothesis is BOUNDED (`k < m`) for the reason every loop rule in this tree is: a cell family
+The hypothesis is BOUNDED (`k < m`) for the reason every loop rule in this tree is: a cell family
 is only constrained where the loop actually runs it, and an unbounded version is unmeetable by a
 `.prog` whose wire-fit `requires` is itself bounded. -/
 theorem ascMat_on_basis (dim : Nat) (M : Nat → Square dim) (φ : Nat → ℂ) (f : BasisFn) :
@@ -106,7 +106,7 @@ theorem ascCom_eq_foldl (dim : Nat) (cell : Nat → BaseCom dim) :
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ← ih]
       rfl
 
-/-- ★★★★★ **AN ASCENDING `Circ` LOOP LOWERS TO `ascCom`** — the cell's own lowering is the only
+/-- **AN ASCENDING `Circ` LOOP LOWERS TO `ascCom`** — the cell's own lowering is the only
 thing that names what the loop does. -/
 theorem toBaseCom_unrollAsc_asc {dim : Nat} (aenv : ArrEnv) (venv : List (String × Nat))
     (off : Nat) (g : Nat → Circ) (cell : Nat → BaseCom dim)
@@ -116,9 +116,9 @@ theorem toBaseCom_unrollAsc_asc {dim : Nat} (aenv : ArrEnv) (venv : List (String
   intro n
   rw [toBaseCom_unrollAsc aenv dim venv off g cell hg n, ascCom_eq_foldl]
 
-/-! ## §5 ⚠ ANTI-VACUITY -/
+/-! ## §5 ANTI-VACUITY -/
 
-/-- ⚠⚠ §3 IS NOT VACUOUS, AND NOT AT A TRIVIAL SCALAR: two `Z`s on wire `0` over `|1⟩` multiply to
+/-- §3 IS NOT VACUOUS, AND NOT AT A TRIVIAL SCALAR: two `Z`s on wire `0` over `|1⟩` multiply to
 `(-1)*(-1) = 1`, and the rule computes that product rather than assuming it. -/
 theorem ascMat_on_basis_is_satisfiable (dim : Nat) (hd : 0 < dim) :
     ascMat dim (fun _ => uc_eval (BaseUCom.Z 0 : BaseUCom dim)) 2

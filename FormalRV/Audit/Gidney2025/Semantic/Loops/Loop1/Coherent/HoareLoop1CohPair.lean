@@ -27,7 +27,7 @@ open HoareLoop1Contract (fuel input output indices encode amplitude context fami
   encode_injective ampCtx ampCtx_values family_mem output_wires valuesC assumes_shape
   ensures_shape dl_eq_accumulator Index)
 
-/-- ★ The `gLoop1` row on a pair of its members. -/
+/-- The `gLoop1` row on a pair of its members. -/
 theorem l1_pair (F : Nat) (cc0 : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, cc0.lookupVar s = (v s : ℂ))
     (ht : ∀ n, cc0.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

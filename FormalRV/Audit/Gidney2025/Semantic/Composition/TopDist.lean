@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopChain3
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopOutcome
 
 /-!
-★★★ The record distribution of `gidney2025`, from the composed invariant. The probability of the
+The record distribution of `gidney2025`, from the composed invariant. The probability of the
 parsed `outcomes` event on the program's actual output state is the sum, over the readout words
 the event accepts, of the explicit branch weights `topDist T u M` (the trace of branch `M`'s family:
 the uniform exponent and mask, weighted by `c0 · qφ₁ · qφ₂`, measured accumulator word recorded).
@@ -35,7 +35,7 @@ def goodM (u : String → Nat) (M : Nat) : Prop :=
   EHGoodPair (u "mx" - u "my") (u "my") (u "ehLogD") (M % 2 ^ u "mx") (M / 2 ^ u "mx") ∧
     M % 2 ^ u "mx" ≠ 0
 
-/-- ★ the weight of the readout words `M`: the trace of branch `M`'s family -/
+/-- the weight of the readout words `M`: the trace of branch `M`'s family -/
 noncomputable def topDist (T : Tables) (u : String → Nat) (M : Nat) : ℝ :=
   (Matrix.trace (superOf (u "dim") (S2 u) (amp6 T u M) (lab6 T u M))).re
 
@@ -116,7 +116,7 @@ variable (T : Tables) (u : String → Nat)
   (I2 : StartInv T u CA)
 include N hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2 I2
 
-/-- ★ the trace of the output's branch `M` is the weight `topDist T u M` -/
+/-- the trace of the output's branch `M` is the weight `topDist T u M` -/
 theorem branch_trace_of (M : Nat) (hM : M < 2 ^ (u "mx" + u "my")) :
     Matrix.trace (keyBranch (u "dim") (W6 u) M (ρ6 u CA CM CP C1 C2)) =
       Matrix.trace (superOf (u "dim") (S2 u) (amp6 T u M) (lab6 T u M)) := by
@@ -182,7 +182,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrow2 : SourceRow mrow gDefs (F2 + 2) c2 (u "dim") C2)
 include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
 
-/-- ★ the trace of the output's branch `M` is the weight `topDist T u M` -/
+/-- the trace of the output's branch `M` is the weight `topDist T u M` -/
 theorem branch_trace (M : Nat) (hM : M < 2 ^ (u "mx" + u "my")) :
     Matrix.trace (keyBranch (u "dim") (W6 u) M (ρ6 u CA CM CP C1 C2)) =
       Matrix.trace (superOf (u "dim") (S2 u) (amp6 T u M) (lab6 T u M)) :=

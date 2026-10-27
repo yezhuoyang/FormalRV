@@ -18,7 +18,7 @@ section UQStep
 
 variable {dim W pb ps sl ss d ab anc ctl base tOff cb : Nat} {T : Nat → Nat}
 
-/-- ★★ **One level from its two halves' rows.** The halves are opaque commands with the
+/-- **One level from its two halves' rows.** The halves are opaque commands with the
 lookup's own row at depth `d`; the level's gates and cell are its own. -/
 theorem uq_step (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (C1 C2 : BaseCom dim)
     (h1 : MargAction C1 (uqPreN anc cb d) (restWires dim (gapWires dim cb (cb + 2 ^ d - 1)))

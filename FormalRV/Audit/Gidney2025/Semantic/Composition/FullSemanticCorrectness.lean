@@ -1,6 +1,6 @@
 /-
   FormalRV.Audit.Gidney2025.FullSemanticCorrectness —
-  ★★★★★★★ **THE FULL SEMANTIC CORRECTNESS OF GIDNEY 2025, WITH THE `.prog` AS ONE CONJUNCT.**
+  **THE FULL SEMANTIC CORRECTNESS OF GIDNEY 2025, WITH THE `.prog` AS ONE CONJUNCT.**
 
   ## §0 THE SHAPE, AND WHY IT IS THE RIGHT ONE
 
@@ -22,7 +22,7 @@
       outcomes  Pr[ ehGoodPair(mx-my, my, ehLogD, c[cb, cb+mx), c[cb+mx+…, …+my))
                     ∧ c[cb, cb+mx) ≠ 0 ] ≥ 1/8
 
-  ★ So "the `.prog` is correct" and "the algorithm factors `N`" are not two tracks: the `outcomes`
+  So "the `.prog` is correct" and "the algorithm factors `N`" are not two tracks: the `outcomes`
   line IS the Ekerå–Håstad good-pair claim, and what remains is number theory.  This file states
   that composition, with the `.prog` obligation appearing as a hypothesis and a conjunct.
 
@@ -41,7 +41,7 @@
     (`MP`) rather than modulo a power of 2 (`2^m`)."*
   * **Assumption 1** — the modular deviation of the truncated CFS reconstruction is `≤ ε`.
 
-  Carried here as NAMED `Prop`s with those citations, never as `axiom`s.  ⚠ The masking infidelity
+  Carried here as NAMED `Prop`s with those citations, never as `axiom`s.  The masking infidelity
   `1 - |⟨ψ₁|ψ̃₁⟩|² ≤ ε/S` (eq:max-infidelity) is NOT in this list — the paper PROVES it, and the
   tree proves its analogue (`EHWeldedStateOverlap.ehGlobalLinearDeficit_le`).
 
@@ -51,12 +51,12 @@
   factorisation — `p ∣ N`, `1 < p < N`, and `p·(d - p + 2) = N`.  This is the conjunct the paper's
   RSA setting turns a recovered `d` into, and it is genuine arithmetic, not an assumption.
 
-  ## §V ⚠ WHAT THIS IS NOT
+  ## §V WHAT THIS IS NOT
 
   It does NOT prove the `.prog`'s `outcomes` row — that row is an open obligation and appears here
   as the hypothesis `hMeasuredOutcomesRow`.  What this file establishes is that the row is SUFFICIENT: given it,
   plus the paper's own assumptions, plus arithmetic, the algorithm factors `N`.  Anyone who closes
-  the row closes the theorem.  ⚠ Nor does it replace
+  the row closes the theorem.  Nor does it replace
   `Capstone/CleanEndToEndFinal.ourEH_end_to_end_clean_final` (axiom-clean, rebuilt 2026-08-29),
   which carries the STATE-side success-mass floor on the real welded circuit; that theorem's
   circuit is a Lean-side gate, and tying it to this artifact is a separate open arrow.
@@ -86,7 +86,7 @@ theorem below is about. -/
 /-- The block this file is about is the one the artifact NAMES `gidney2025`. -/
 theorem top_block_is_the_program : gTopReq.unit = "gidney2025" := rfl
 
-/-- ★ **THE ARTIFACT'S TOP-LEVEL CLAIM IS A LOWER-BOUNDED EVENT PROBABILITY.**  Its `outcomes` line
+/-- **THE ARTIFACT'S TOP-LEVEL CLAIM IS A LOWER-BOUNDED EVENT PROBABILITY.**  Its `outcomes` line
 is a single `Pr[ … ] ≥ …` — the Ekerå–Håstad good-pair bound.  (The predicate carries the `∧
 c[cb, cb+mx) ≠ 0` conjunct INSIDE the `Pr[…]`, which is why this is one `prPred` and not an
 `Outcomes.and`.) -/
@@ -103,11 +103,11 @@ theorem top_assumes_is_present : gTopReq.assumes ≠ none := by
 In the Ekerå–Håstad RSA setting the short discrete logarithm is `d = p + q - 2` for `N = p·q`
 (main.tex §2.3).  Recovering `d` therefore determines the factorisation: `q = d - p + 2`. -/
 
-/-- ★★★★★ **A RECOVERED SHORT DISCRETE LOG DETERMINES A NONTRIVIAL FACTOR.**  From the RSA
+/-- **A RECOVERED SHORT DISCRETE LOG DETERMINES A NONTRIVIAL FACTOR.**  From the RSA
 structure `N = p·q`, `d = p + q - 2` with both factors at least `2`: `p` divides `N`, is a proper
 nontrivial divisor, and satisfies the paper's own recovery identity `p·(d - p + 2) = N`.
 
-★ PROVED, not assumed — this is the arithmetic that turns the `outcomes` line's good pair into a
+PROVED, not assumed — this is the arithmetic that turns the `outcomes` line's good pair into a
 factorisation, and it is the same conjunct
 `CleanEndToEndFinal.ourEH_end_to_end_clean_final` carries. -/
 theorem factor_from_short_dlog (N d p q : Nat)
@@ -153,15 +153,15 @@ classical number theory and is assumed here exactly as the paper assumes it. -/
 def EHRecoversShortDlog {α : Type} (good : α → Prop) (recover : α → Nat) (d : Nat) : Prop :=
   ∀ a, good a → recover a = d
 
-/-! ## §6 ★★★★★★★ THE FULL SEMANTIC CORRECTNESS THEOREM
+/-! ## §6 THE FULL SEMANTIC CORRECTNESS THEOREM
 
-⚠⚠ **THE FIRST DRAFT OF THIS SECTION WAS VACUOUS AND IS RETRACTED.**  It concluded
+**THE FIRST DRAFT OF THIS SECTION WAS VACUOUS AND IS RETRACTED.**  It concluded
 `specOutcomesOf gTopReq … ∧ (∀ a, good a → … factor …)`, whose first conjunct is the hypothesis
 restated (`A → A`) and whose second conjunct's proof never mentions the `.prog` at all — so it held
 for ANY artifact, including one that computes nothing.  §8's `conjunct2_needs_no_prog_control`
 exhibits that defect as a compiled theorem rather than a note.
 
-★ **THE FIX: THE ARTIFACT'S ROW IS *CONSUMED*, NOT RESTATED.**  §6 unfolds
+**THE FIX: THE ARTIFACT'S ROW IS *CONSUMED*, NOT RESTATED.**  §6 unfolds
 `specOutcomesOf gTopReq …` — at the top-level block, whose `binders` are EMPTY — into an explicit
 inequality on the BORN PROBABILITY of the parsed `outcomes` predicate over the LOWERED program's
 output state `c_eval C ρ₀`.  Delete `hMeasuredOutcomesRow` and that inequality is unavailable: nothing else in
@@ -175,7 +175,7 @@ theorem top_block_parse_shape :
       ∧ gTopReq.outcomes = Outcomes.prPred pr CmpOp.ge bound :=
   ⟨_, _, _, rfl, rfl, rfl⟩
 
-/-- ★★★★★★ **THE ARTIFACT'S ROW *IS* A BORN BOUND ON THE LOWERED PROGRAM.**
+/-- **THE ARTIFACT'S ROW *IS* A BORN BOUND ON THE LOWERED PROGRAM.**
 
 `specOutcomesOf gTopReq de fuel c dim C` unfolds — using only the parse facts above — to
 
@@ -194,12 +194,12 @@ theorem outcomes_row_is_a_born_bound
       ≤ (eventProb de fuel c dim
           (c_eval C (Assertion.toVec de fuel c dim pre
             * (Assertion.toVec de fuel c dim pre)ᴴ)) pr).re := by
-  -- ★ ONE ROUTE: the generic unfolding in `QParamSpec/OutcomesBornBound.lean`, so every
+  -- ONE ROUTE: the generic unfolding in `QParamSpec/OutcomesBornBound.lean`, so every
   -- paper's final theorem consumes its parsed row through the SAME lemma.
   exact specOutcomesOf_born_bound_nil gTopReq de fuel c dim C pre pr bound
     hbind hass hout trivial hMeasuredOutcomesRow
 
-/-- ★★★★★★★ **GIDNEY 2025 FACTORS `N` — AND THE `.prog` ROW IS WHAT PAYS FOR IT.**
+/-- **GIDNEY 2025 FACTORS `N` — AND THE `.prog` ROW IS WHAT PAYS FOR IT.**
 
 * **(A)** `hMeasuredOutcomesRow` — the artifact's own obligation, read off `Gidney2025.prog` by
   `qparmspec_def` (`gTopReq`) and USED, not restated.
@@ -214,7 +214,7 @@ Conclusion, both halves about the SAME event — the one the artifact's `outcome
    bound, over the LOWERED program `C`; and
 2. every record satisfying it determines a proper nontrivial divisor of `N`.
 
-★ `hMeasuredOutcomesRow` is consumed by (1) and nothing else supplies a Born bound, so deleting it breaks the
+`hMeasuredOutcomesRow` is consumed by (1) and nothing else supplies a Born bound, so deleting it breaks the
 theorem — which is exactly what `conjunct2_needs_no_prog_control` shows the first draft failed. -/
 theorem gidney2025_factors_N
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
@@ -270,7 +270,7 @@ theorem paper_ledger_satisfiable :
   , masking := le_of_eq (by norm_num)
   , coppersmith := by unfold CoppersmithModMPApproximation; norm_num }
 
-/-- ⚠ **CONTROL (4) — THE VACUITY OF THE RETRACTED DRAFT, AS A THEOREM.**  The old §6's non-trivial
+/-- **CONTROL (4) — THE VACUITY OF THE RETRACTED DRAFT, AS A THEOREM.**  The old §6's non-trivial
 conjunct proves with NO artifact hypothesis at all: only `hEH` and arithmetic.  Contrast the
 current §6, whose conjunct (1) is a Born bound that `hMeasuredOutcomesRow` alone supplies.  Kept compiled so the
 defect cannot be re-introduced silently. -/

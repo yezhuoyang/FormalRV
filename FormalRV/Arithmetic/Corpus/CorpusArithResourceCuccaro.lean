@@ -1,19 +1,19 @@
 /-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro — ★★★★★
+  FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro —
   **THE PARAMETRIC RESOURCE COLUMNS OF `FormalRV/Arithmetic/Cuccaro/cuccaro.prog`.**
 
-  ★ WHAT THIS FILE ADDS.  `CorpusArithResource.lean` closed the three ALL-LITERAL cuccaro rows
+  WHAT THIS FILE ADDS.  `CorpusArithResource.lean` closed the three ALL-LITERAL cuccaro rows
   (`ccMAJ`, `ccUMA`, `ccMAJinv`) — bodies that are a fixed list of primitives, so `Circ.cost?`
   folds to a numeral and the proof is `rfl`.  Every remaining cuccaro gadget is PARAMETRIC: its
   cost is a function of `n`/`bits`/`cst`/`N` and no `rfl` can see it.  This file closes five of
   them, at ABSTRACT parameters.
 
-  ⚠⚠ **§8 USED TO RECORD THE OTHER FIFTEEN AS BLOCKED ON A MISSING `unrollHead` RULE.  THAT WAS
+  **§8 USED TO RECORD THE OTHER FIFTEEN AS BLOCKED ON A MISSING `unrollHead` RULE.  THAT WAS
   WRONG** — the rule exists, two of the rows were already proved elsewhere, and all fifteen are now
   discharged in `CorpusArithResourceCuccaroChain.lean`.  §8 is kept, corrected, as the record of
   how the refusal survived two sessions.
 
-  ★★ **NO NEW LOOP INDUCTION IS WRITTEN HERE.**  Three shapes occur in this `.prog` and all three
+  **NO NEW LOOP INDUCTION IS WRITTEN HERE.**  Three shapes occur in this `.prog` and all three
   are reachable from the consolidated rail:
 
     | `.prog` syntax             | elaborate    | rule used                                            |
@@ -22,16 +22,16 @@
     | `for n > k ≥ 0:`           | `unrollDown` | `ExE.unrollDown_eq_unrollAsc_rev` ⟶ `cost_unrollAsc_const` |
     | `for 0 ≤ k < n headfirst:` | `unrollHead` | `CorpusArithResourceSmall.cost_unrollHead_const` (§8) |
 
-  ⚠ The DESCENDING loop is handled WITHOUT a descending induction: `ExE_Loops`'s
+  The DESCENDING loop is handled WITHOUT a descending induction: `ExE_Loops`'s
   `unrollDown_eq_unrollAsc_rev` is a pure list-algebra identity (`unrollDown g n =
   unrollAsc (fun k => g (n-1-k)) n`) that turns the third loop shape into the first, after which
   the ONE ascending cost rule applies unchanged.  That is why §2/§3 below contain no `induction`.
 
-  ⚠⚠ `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `depth`,
+  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `depth`,
   `toffdepth`, `ops`, `qubits` dispatch to `True`.  The `trivial`s are one per line so that stays
   visible: those keys are DECORATION, not claims.
 
-  ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean, and `touch` does not either
+  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean, and `touch` does not either
   (lake hashes content).  After editing `cuccaro.prog`, change THIS file or the `rfl`-pinned
   parses below silently keep the OLD text.
 
@@ -52,26 +52,26 @@ namespace FormalRV.QParamSpec.CorpusArithResourceCuccaro
 open FormalRV.QParamSpec.CorpusArithResource
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum cost_unrollAsc_const)
 
-/-! ## §1 ★★★★★★ `popc` AS A VALUE — the `.prog` define, over an arbitrary `DefEnv`
+/-! ## §1 `popc` AS A VALUE — the `.prog` define, over an arbitrary `DefEnv`
 
-★ Four of this file's five rows have a `clifford` line written in `popc(bits, cst)`.  `popc` is a
+Four of this file's five rows have a `clifford` line written in `popc(bits, cst)`.  `popc` is a
 `.prog` `define` (`popc(n, x) = Σ b < n . bit(x, b)`) over a SECOND define (`bit`), so a row that
 mentions it needs a value chain before its `specCostOK` can even be stated truthfully.
 
-⚠⚠ THE NUMBER `Grover.sum_bitmask` PRODUCES IS `popcN`, AND THE `.prog` SAYS `popc`.  Those are
+THE NUMBER `Grover.sum_bitmask` PRODUCES IS `popcN`, AND THE `.prog` SAYS `popc`.  Those are
 two different objects until this section connects them — one is a `Finset` sum in ℕ, the other is
 an `SExpr` evaluated in ℂ through a `DefEnv`.  Without the bridge the cost side and the spec side
 of every bitmask row would be about different functions, and the row would be a well-typed claim
 about nothing.
 
-★ NO NEW `Σ` INDUCTION.  `QParamEval.evalF_sum_nat` is the general rule ("a `Σ` whose body reads
+NO NEW `Σ` INDUCTION.  `QParamEval.evalF_sum_nat` is the general rule ("a `Σ` whose body reads
 as a ℕ-valued function of the index reads as that function's ℕ sum"); `Rail.bit_value_gen` is the
 `bit` define.  All that is new below is `popc`'s own `.app` peel and the `List`/`Finset`
 reconciliation the two halves land on. -/
 
 abbrev popcBody : SExpr := SExpr.sum "b" (.var "n") (SExpr.app "bit" [.var "x", .var "b"])
 
-/-- ★ the `define` IS this, in the corpus's own `DefEnv`.  `rfl`, so it is the parse. -/
+/-- the `define` IS this, in the corpus's own `DefEnv`.  `rfl`, so it is the parse. -/
 theorem cuc_popc_lookup : cucGD.find? (fun p => p.1 == "popc")
     = some ("popc", { params := ["n","x"], body := popcBody }) := rfl
 
@@ -90,8 +90,8 @@ theorem popc_unfold_gen (de : DefEnv)
   conv_lhs => rw [SExpr.evalF]
   rw [hlk]; rfl
 
-/-- ★ the `List`-sum `evalF_sum_nat` answers with IS the `Finset`-sum `popcN` the cost rail
-    produces.  ⚠ `bitN e k` is `if Nat.testBit e k then 1 else 0` by definition, which is exactly
+/-- the `List`-sum `evalF_sum_nat` answers with IS the `Finset`-sum `popcN` the cost rail
+    produces.  `bitN e k` is `if Nat.testBit e k then 1 else 0` by definition, which is exactly
     `popcN`'s summand — so this is a fold reconciliation and nothing arithmetic. -/
 theorem list_range_sum_bitN (cv : Nat) : ∀ m : Nat,
     ((List.range m).map (fun j => bitN cv j)).sum = popcN cv m := by
@@ -102,9 +102,9 @@ theorem list_range_sum_bitN (cv : Nat) : ∀ m : Nat,
       rw [List.range_succ, List.map_append, List.sum_append, ih, popcN_succ]
       rfl
 
-/-- ★★★★★★ **`popc(n, x)` EVALUATES TO `popcN x n`.**  `DefEnv`-general, fuel-general.
+/-- **`popc(n, x)` EVALUATES TO `popcN x n`.**  `DefEnv`-general, fuel-general.
 
-⚠ THE FUEL IS `F+2`, NOT `F+1`.  `popc`'s body calls `bit`, so one unit enters `popc` and a second
+THE FUEL IS `F+2`, NOT `F+1`.  `popc`'s body calls `bit`, so one unit enters `popc` and a second
 enters `bit`; a lemma stated at `F+1` would bottom out inside the `Σ` and read `0` at every
 summand — a well-typed false claim, silently. -/
 theorem popc_value_gen (de : DefEnv)
@@ -131,7 +131,7 @@ theorem popc_value_gen (de : DefEnv)
   rw [evalF_sum_nat de (F+1) c' "b" (.var "n") (SExpr.app "bit" [.var "x", .var "b"])
         nv (fun j => bitN cv j) hb hpt, list_range_sum_bitN cv nv]
 
-/-- ⚠⚠ ANTI-VACUITY — the chain is REACHABLE over the corpus's own `DefEnv`, and the value it
+/-- ANTI-VACUITY — the chain is REACHABLE over the corpus's own `DefEnv`, and the value it
     lands on really counts bits (`5 = 0b101` over four bits is `2`, not `4` and not `0`). -/
 theorem popc_value_is_satisfiable (F : Nat) (c : Ctx) :
     SExpr.evalF cucGD (F+2) c (SExpr.app "popc" [.lit 4, .lit 5]) = ((popcN 5 4 : ℕ) : ℂ) :=
@@ -144,20 +144,20 @@ example : popcN 5 4 = 2 := by decide
 #print axioms popc_value_is_satisfiable
 
 
-/-! ## §2 ★★★★★★ `ccUmaChainRev` — a DESCENDING loop of calls, priced on the ASCENDING rail
+/-! ## §2 `ccUmaChainRev` — a DESCENDING loop of calls, priced on the ASCENDING rail
 
-★ The cell is a whole gadget call (`ccUMA`), not a primitive: `elabAt` inlines it at the loop
+The cell is a whole gadget call (`ccUMA`), not a primitive: `elabAt` inlines it at the loop
 binder and `Circ.cost?` folds the three primitives to `{t := 7, toff := 1, cliff := 2}` — the
 number `CorpusArithResource.ccUMA_cost` already pins for the leaf.  So `hg` is `fun _ => rfl` and
 the whole parametric column is the ONE ascending loop rule applied once.
 
-⚠ `for n > k ≥ 0` elaborates to `unrollDown`, whose peel changes the SEED, not the tail — an
+`for n > k ≥ 0` elaborates to `unrollDown`, whose peel changes the SEED, not the tail — an
 induction over it would be a genuinely different one.  `ExE.unrollDown_eq_unrollAsc_rev` removes
 the need: it is `Circ = Circ`, unconditional, at an abstract cell function. -/
 
 qparmspec_def rUmaRev from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccUmaChainRev"
 
-/-- the stride-2 chain cell, after parameter substitution at `base = BA`.  ⚠ STRIDE **2**: the
+/-- the stride-2 chain cell, after parameter substitution at `base = BA`.  STRIDE **2**: the
     three wires are `base+2k`, `base+2k+1`, `base+2k+2`.  Gidney's family is stride 3. -/
 abbrev chainCell (nm : String) (BA : Nat) : Circ :=
   Circ.call nm
@@ -166,7 +166,7 @@ abbrev chainCell (nm : String) (BA : Nat) : Circ :=
       ((GExpr.lit BA).add ((GExpr.lit 2).mul (GExpr.var "k"))).add (GExpr.lit 2) ]
     MapExpr.idM
 
-/-- §2.1 the parsed block, pinned.  ⚠ ANTI-DRIFT: edit the `.prog` and this `rfl` breaks. -/
+/-- §2.1 the parsed block, pinned.  ANTI-DRIFT: edit the `.prog` and this `rfl` breaks. -/
 theorem ccUmaChainRev_resource_is_the_parse :
     rUmaRev.resource
       = [(ResKey.toffoli, SExpr.var "n"),
@@ -178,12 +178,12 @@ theorem ccUmaChainRev_resource_is_the_parse :
          (ResKey.ops, SExpr.mul (SExpr.lit 3) (SExpr.var "n")),
          (ResKey.qubits, SExpr.add (SExpr.mul (SExpr.lit 2) (SExpr.var "n")) (SExpr.lit 1))] := rfl
 
-/-- §2.2 ⚠⚠ THE ANTI-VACUITY PIN.  `specCostOK` is `∀ (k,v) ∈ b.resource, …`, so an EMPTY
+/-- §2.2 THE ANTI-VACUITY PIN.  `specCostOK` is `∀ (k,v) ∈ b.resource, …`, so an EMPTY
     `resource` list holds of EVERY cost.  Without this the column below is green and dead. -/
 theorem ccUmaChainRev_resource_is_not_empty : rUmaRev.resource ≠ [] := by
   rw [ccUmaChainRev_resource_is_the_parse]; simp
 
-/-- §2.3 ★★★★★ **THE PRICED PARSE**, at ARBITRARY argument EXPRESSIONS. -/
+/-- §2.3 **THE PRICED PARSE**, at ARBITRARY argument EXPRESSIONS. -/
 theorem ccUmaChainRev_cost_G (F : Nat) (env : VarEnv) (nE baseE : GExpr) :
     Circ.cost? env [] (elabAt cucG [] (F+8) env
         (Circ.call "ccUmaChainRev" [nE, baseE] MapExpr.idM))
@@ -203,7 +203,7 @@ theorem ccUmaChainRev_cost (N B F : Nat) (env : VarEnv) :
       = some { t := 7*N, toff := N, cliff := 2*N, rot := 0, meas := 0 } :=
   ccUmaChainRev_cost_G F env (GExpr.lit N) (GExpr.lit B)
 
-/-- §2.4 ★★★★★★ **THE COLUMN.** -/
+/-- §2.4 **THE COLUMN.** -/
 theorem ccUmaChainRev_specCostOK (F : Nat) (c : Ctx) (N : Nat)
     (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) :
     specCostOK rUmaRev cucGD F c { t := 7*N, toff := N, cliff := 2*N, rot := 0, meas := 0 } := by
@@ -218,12 +218,12 @@ theorem ccUmaChainRev_specCostOK (F : Nat) (c : Ctx) (N : Nat)
       (valN_mul cucGD F c _ _ 2 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `depth`     is NOT a `specCostOK` key
-  · trivial   -- ⚠ `toffdepth` is NOT a `specCostOK` key
-  · trivial   -- ⚠ `ops`       is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits`    is NOT a `specCostOK` key
+  · trivial   -- `depth`     is NOT a `specCostOK` key
+  · trivial   -- `toffdepth` is NOT a `specCostOK` key
+  · trivial   -- `ops`       is NOT a `specCostOK` key
+  · trivial   -- `qubits`    is NOT a `specCostOK` key
 
-/-- §2.5 ⚠⚠ **THE NEGATIVE CONTROL — the column can REFUSE.**  At an ARBITRARY `Cost` whose
+/-- §2.5 **THE NEGATIVE CONTROL — the column can REFUSE.**  At an ARBITRARY `Cost` whose
     `cliff` differs, so it is about the COLUMN and not about one unlucky number. -/
 theorem ccUmaChainRev_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N : Nat)
     (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ 2*N) :
@@ -231,14 +231,14 @@ theorem ccUmaChainRev_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N : Nat)
   intro h
   have hmem : (ResKey.clifford, SExpr.mul (SExpr.lit 2) (SExpr.var "n")) ∈ rUmaRev.resource := by
     rw [ccUmaChainRev_resource_is_the_parse]; simp
-  -- ⚠ the type ascription is what REDUCES `specCostOK`'s `match` on the literal key.
+  -- the type ascription is what REDUCES `specCostOK`'s `match` on the literal key.
   have h2 : ((k.cliff : ℕ) : ℤ)
       = toI (SExpr.evalF cucGD F c (SExpr.mul (SExpr.lit 2) (SExpr.var "n"))) := h _ _ hmem
   rw [← toI_of_natCast_eq (m := 2*N)
         (valN_mul cucGD F c _ _ 2 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- §2.6 ⚠ AND THE CONTROL IS INHABITED. -/
+/-- §2.6 AND THE CONTROL IS INHABITED. -/
 theorem ccUmaChainRev_refutes_five_at_two (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((2 : ℕ) : ℂ)) :
     ¬ specCostOK rUmaRev cucGD F c { cliff := 5 } :=
@@ -299,12 +299,12 @@ theorem ccMajChainInv_specCostOK (F : Nat) (c : Ctx) (N : Nat)
       (valN_mul cucGD F c _ _ 2 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `depth`     is NOT a `specCostOK` key
-  · trivial   -- ⚠ `toffdepth` is NOT a `specCostOK` key
-  · trivial   -- ⚠ `ops`       is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits`    is NOT a `specCostOK` key
+  · trivial   -- `depth`     is NOT a `specCostOK` key
+  · trivial   -- `toffdepth` is NOT a `specCostOK` key
+  · trivial   -- `ops`       is NOT a `specCostOK` key
+  · trivial   -- `qubits`    is NOT a `specCostOK` key
 
-/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
 theorem ccMajChainInv_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N : Nat)
     (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ 2*N) :
     ¬ specCostOK rMajInv cucGD F c k := by
@@ -325,12 +325,12 @@ theorem ccMajChainInv_refutes_five_at_two (F : Nat) (c : Ctx)
 #print axioms ccMajChainInv_specCostOK
 
 
-/-! ## §4 ★★★★★★ `ccPrepareConstRead` — THE BITMASK LOOP, i.e. the `popc(bits, cst)` row
+/-! ## §4 `ccPrepareConstRead` — THE BITMASK LOOP, i.e. the `popc(bits, cst)` row
 
-★ `elabAt` decides `if (cst >> b) % 2 = 1` at ELABORATION time, so cell `b` is EITHER an `X` OR
+`elabAt` decides `if (cst >> b) % 2 = 1` at ELABORATION time, so cell `b` is EITHER an `X` OR
 `Circ.skip` — a VARYING cell, which is what `cost_unrollAsc_sum` walks.  `sum_bitmask` then turns
 its componentwise answer into `popcN cst bits`, and §1 turns the `.prog`'s `popc(bits, cst)` into
-the same number.  ⚠ `cost_unrollAsc_const` genuinely does NOT apply: at `cst = 5` cell 0 costs a
+the same number.  `cost_unrollAsc_const` genuinely does NOT apply: at `cst = 5` cell 0 costs a
 Clifford and cell 1 costs nothing. -/
 
 qparmspec_def rPrepC from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccPrepareConstRead"
@@ -340,7 +340,7 @@ abbrev prepCell (BA C : Nat) : Circ :=
     (Circ.X (((GExpr.lit BA).add ((GExpr.lit 2).mul (GExpr.var "b"))).add (GExpr.lit 2)))
     Circ.skip
 
-/-- ★ the bitmask cell, priced BY ITS INDEX.  ⚠ the elaborator emits the binder as `0 + k` and
+/-- the bitmask cell, priced BY ITS INDEX.  the elaborator emits the binder as `0 + k` and
     `Nat.add 0 k` does NOT reduce at symbolic `k`, so `Nat.zero_add` is the first step. -/
 theorem prepCell_cost (F BA C : Nat) (env : VarEnv) : ∀ k,
     Circ.cost? env [] (elabAt cucG [] (F+6) (("b", 0+k) :: env) (prepCell BA C))
@@ -391,7 +391,7 @@ theorem ccPrepareConstRead_cost (B BA C F : Nat) (env : VarEnv) :
       = some { t := 0, toff := 0, cliff := popcN C B, rot := 0, meas := 0 } :=
   ccPrepC_cost_G F env (GExpr.lit B) (GExpr.lit BA) (GExpr.lit C)
 
-/-- ⚠ THE FUEL IS `F+2` HERE AND ARBITRARY IN §2/§3.  A `resource` line that names a `define`
+/-- THE FUEL IS `F+2` HERE AND ARBITRARY IN §2/§3.  A `resource` line that names a `define`
     needs enough fuel to enter it; `popc` calls `bit`, so two units, and §1 is what says so. -/
 theorem ccPrepareConstRead_specCostOK (F : Nat) (c : Ctx) (B C : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((C : ℕ) : ℂ)) :
@@ -410,10 +410,10 @@ theorem ccPrepareConstRead_specCostOK (F : Nat) (c : Ctx) (B C : Nat)
   · exact toI_of_natCast_eq (m := popcN C B) hpop
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops`    is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
 theorem ccPrepareConstRead_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B C : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((C : ℕ) : ℂ))
     (k : Cost) (hk : k.cliff ≠ popcN C B) :
@@ -430,7 +430,7 @@ theorem ccPrepareConstRead_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B C : N
           (valN_var _ _ _ _ _ hb) (valN_var _ _ _ _ _ hc))] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠ AND THE CONTROL IS INHABITED: at `bits = 4`, `cst = 5` the true `clifford` is `2`, so a
+/-- AND THE CONTROL IS INHABITED: at `bits = 4`, `cst = 5` the true `clifford` is `2`, so a
     claimed `5` really is refused. -/
 theorem ccPrepareConstRead_refutes_five_at_four_five (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((5 : ℕ) : ℂ)) :
@@ -443,7 +443,7 @@ theorem ccPrepareConstRead_refutes_five_at_four_five (F : Nat) (c : Ctx)
 
 /-! ## §5 `ccPrepareMaskedConstRead` — the same bitmask loop with a `CX` cell
 
-⚠ THIS GADGET'S HEADER IS `[q: max(base + 2*bits + 1, ctl + 1)]`, and a `max` header is the shape
+THIS GADGET'S HEADER IS `[q: max(base + 2*bits + 1, ctl + 1)]`, and a `max` header is the shape
 that blocks `elabAt` at symbolic arguments elsewhere in this campaign.  It does NOT block here:
 the header is consumed by PLACEMENT, and this call is at `MapExpr.idM`, so the elaborate is a
 closed term at abstract `bits`/`base`/`cst`/`ctl` and the column goes through unchanged.  Worth
@@ -527,10 +527,10 @@ theorem ccPrepareMaskedConstRead_specCostOK (F : Nat) (c : Ctx) (B C : Nat)
   · exact toI_of_natCast_eq (m := popcN C B) hpop
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops`    is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
 theorem ccPrepareMaskedConstRead_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B C : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((C : ℕ) : ℂ))
     (k : Cost) (hk : k.cliff ≠ popcN C B) :
@@ -555,12 +555,12 @@ theorem ccPrepareMaskedConstRead_refutes_five_at_four_five (F : Nat) (c : Ctx)
 #print axioms ccPrepareMaskedConstRead_specCostOK
 
 
-/-! ## §6 ★★★★★★ `ccSubConstReverseOnly` — THE COMPOSITE, and the ℕ-SUBTRACTION TRAP
+/-! ## §6 `ccSubConstReverseOnly` — THE COMPOSITE, and the ℕ-SUBTRACTION TRAP
 
-★ The body is two calls in sequence, so the cost is `Grover.cost_seq` over §2 and §4 and nothing
+The body is two calls in sequence, so the cost is `Grover.cost_seq` over §2 and §4 and nothing
 else — no new loop, no new induction.
 
-⚠⚠ **THE `resource` LINE IS WRITTEN IN `2^bits − N` AND `SExpr.sub` IS TRUE SUBTRACTION OVER ℂ,
+**THE `resource` LINE IS WRITTEN IN `2^bits − N` AND `SExpr.sub` IS TRUE SUBTRACTION OVER ℂ,
 WHILE THE COST SIDE'S ARGUMENT IS ℕ-MONUS.**  They agree only under `N ≤ 2^bits`, which is exactly
 what this gadget's `requires` carries.  `hle` below IS that hypothesis; a version without it would
 be FALSE, not merely unprovable, and the failure would be silent — past `2^bits` the ℂ value goes
@@ -636,10 +636,10 @@ theorem ccSubConstReverseOnly_specCostOK (F : Nat) (c : Ctx) (B NN : Nat)
   · exact toI_of_natCast_eq (m := 2*B + popcN (2^B - NN) B) hcl
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops`    is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
 theorem ccSubConstReverseOnly_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B NN : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (hn : c.lookupVar "N" = ((NN : ℕ) : ℂ))
     (hle : NN ≤ 2^B) (k : Cost) (hk : k.cliff ≠ 2*B + popcN (2^B - NN) B) :
@@ -673,7 +673,7 @@ theorem ccSubConstReverseOnly_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B NN
   rw [← toI_of_natCast_eq (m := 2*B + popcN (2^B - NN) B) hcl] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠ AND THE CONTROL IS INHABITED: at `bits = 4`, `N = 5` the true `clifford` is
+/-- AND THE CONTROL IS INHABITED: at `bits = 4`, `N = 5` the true `clifford` is
     `2·4 + popc(4, 11) = 8 + 3 = 11`, so a claimed `5` really is refused. -/
 theorem ccSubConstReverseOnly_refutes_five_at_four_five (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) (hn : c.lookupVar "N" = ((5 : ℕ) : ℂ)) :
@@ -685,11 +685,11 @@ theorem ccSubConstReverseOnly_refutes_five_at_four_five (F : Nat) (c : Ctx)
 #print axioms ccSubConstReverseOnly_refutes_a_wrong_clifford
 
 
-/-! ## §7 ⚠⚠ ANTI-VACUITY — THE PARAMETRIC THEOREMS AGREE WITH THE MEASURED WALK
+/-! ## §7 ANTI-VACUITY — THE PARAMETRIC THEOREMS AGREE WITH THE MEASURED WALK
 
-★ Each `_cost` above is a claim at ABSTRACT parameters.  These instantiate it at concrete ones and
+Each `_cost` above is a claim at ABSTRACT parameters.  These instantiate it at concrete ones and
 pin the SAME numbers `#eval Circ.cost? …` reports, so the parametric statements are not merely
-well-typed: they reproduce the shipped walk's answers.  ⚠ The `cliff` column of §4/§5/§6 is
+well-typed: they reproduce the shipped walk's answers.  The `cliff` column of §4/§5/§6 is
 data-dependent (`popcN`), so the constants are chosen with DIFFERENT popcounts
 (`popc(4,0) = 0`, `popc(4,5) = 2`, `popc(4,15) = 4`, `popc(8,170) = 4`) — a single point would not
 have separated `popcN` from any other function of `bits`. -/
@@ -725,9 +725,9 @@ example : Circ.cost? [] [] (elabAt cucG [] 26 []
 example : 2*4 + popcN (2^4 - 5) 4 = 11 := by decide
 
 
-/-! ## §8 ✅⚠⚠⚠ THE REFUSAL RECORDED HERE WAS WRONG — ALL FOURTEEN ARE CLOSED
+/-! ## §8 ✅THE REFUSAL RECORDED HERE WAS WRONG — ALL FOURTEEN ARE CLOSED
 
-**⚠ WHAT THIS SECTION USED TO SAY, AND WHY IT IS KEPT:** *"FOURTEEN of the twenty cuccaro rows are
+**WHAT THIS SECTION USED TO SAY, AND WHY IT IS KEPT:** *"FOURTEEN of the twenty cuccaro rows are
 blocked, and ALL FOURTEEN are blocked by ONE hole"* — a missing `unrollHead` cost rule, said to be
 reachable only through `FormalRV.QParam.ExI.cost?_unrollHead`, whose module does not compile on
 HEAD.  **Every clause of that is false, and two of the fourteen were ALREADY PROVED on the day it
@@ -740,27 +740,27 @@ was written.**  Measured, not argued (2026-08-25):
   * `CorpusArithResourceSmall.ccMajChain_cost` (`:713`) and `ccAdder_cost` (`:736`) are FINISHED
     cost lemmas for two of the fourteen, at abstract `n`, abstract base and abstract fuel.  They
     were written so the five `runway.prog` rows could be stated, and nobody told this lane.
-  * ⚠ They are stated over `orwG` — `runway.prog`'s env — and `runway.prog` line 1 is
+  * They are stated over `orwG` — `runway.prog`'s env — and `runway.prog` line 1 is
     `use ../Cuccaro/cuccaro.prog`.  `use` SPLICES TEXTUALLY, so `elabAt` on the `ccMajChain`
     subtree is DEFEQ across the two envs and both transport by `rfl` at symbolic width, base and
     fuel.  The transport is three lines.
 
-**★ ALL FIFTEEN REMAINING ROWS ARE NOW DISCHARGED** in
+**ALL FIFTEEN REMAINING ROWS ARE NOW DISCHARGED** in
 `FormalRV/Arithmetic/Corpus/CorpusArithResourceCuccaroChain.lean`, with the six-piece column each
 and a `#print axioms`.  `cuccaro.prog`'s resource column is COMPLETE: 23 gadgets, 23 columns.
 Once `ccMajChain` and `ccAdder` were in hand the other thirteen fell out as `cost_seq`
 compositions — exactly what the dependency table below predicted.
 
-⚠⚠ **THE LESSON, WHICH IS THE REASON THIS SECTION SURVIVES AT ALL: A RECORDED REFUSAL IS A
+**THE LESSON, WHICH IS THE REASON THIS SECTION SURVIVES AT ALL: A RECORDED REFUSAL IS A
 HYPOTHESIS.**  This one was inherited, restated and acted on across two sessions without anyone
 grepping for the missing lemma's STATEMENT.  Doing that took under an hour and refuted it.
 
-★★ ONE JUDGEMENT BELOW WAS RIGHT AND STILL STANDS: writing a private `cost_unrollHead` induction
+ONE JUDGEMENT BELOW WAS RIGHT AND STILL STANDS: writing a private `cost_unrollHead` induction
 *here* was rejected on purpose, because it would have been a SECOND RAIL for a fact the tree
 already proves once.  That was correct reasoning from a false premise — the rule existed, and the
 right move was to find it.
 
-⚠ AND THE DESCENDING TWIN IS ALREADY REDUNDANT.  `ExI.cost?_downFrom` sits next to it, but §2/§3
+AND THE DESCENDING TWIN IS ALREADY REDUNDANT.  `ExI.cost?_downFrom` sits next to it, but §2/§3
 above show a descending loop needs no cost rule of its own: `ExE.unrollDown_eq_unrollAsc_rev`
 collapses it onto the ascending rail.  There is no such collapse for `unrollHead`
 (`ExE.forRangeH_elaborates_differently` REFUTES the identification at Layer 1), so the head-first
@@ -788,7 +788,7 @@ because it is what made the cascade finite once `ccMajChain` was in hand:**
   | `ccCtrlModAddConst`        | guarded 5-call composite                          |
   | `ccBoundedReduce`          | `ccCompareConst ⨾ ccCondSub ⨾ ccCompareConst`     |
 
-★★★ **NONE OF THE FOURTEEN IS REFUTED — every declared block was MEASURED and AGREES.**  Run at
+**NONE OF THE FOURTEEN IS REFUTED — every declared block was MEASURED and AGREES.**  Run at
 two or more parameter points with `Circ.cost? [] [] (elabAt cucG [] 24 [] (Circ.call … ))`, each
 against the `.prog`'s own `resource` line:
 
@@ -805,12 +805,12 @@ against the `.prog`'s own `resource` line:
   | `ccCtrlCompareConst`    | `(4,5)/(8,170)`      | `(56,8,23)` / `(112,16,41)`  | `4b+1+2·popc` ✓    |
 
 All fourteen were **DEFERRED, not REFUTED**, and that half of the diagnosis held: the numbers in
-`cuccaro.prog` are right and the statements are the right shape.  ⚠ These measurements were
+`cuccaro.prog` are right and the statements are the right shape.  These measurements were
 `#eval`s, NOT proofs — they are why no `.prog` line was ever touched, and every one of them has
 since been re-derived as a theorem in `CorpusArithResourceCuccaroChain` §19, at a SECOND width and
 with the popcounts deliberately separated.
 
-★ ONE MORE NON-BLOCKER, RECORDED BECAUSE IT LOOKS LIKE ONE.  Six of the fourteen carry a
+ONE MORE NON-BLOCKER, RECORDED BECAUSE IT LOOKS LIKE ONE.  Six of the fourteen carry a
 `max(...)` gadget header (`ccCompareConst`, `ccCondAdd`, `ccCondSub`, `ccCtrlCompareConst`,
 `ccCtrlModAddConst`, `ccBoundedReduce`).  §5 proves that is NOT an obstruction at `MapExpr.idM`:
 `ccPrepareMaskedConstRead` has the same `max` header and its column goes through at abstract

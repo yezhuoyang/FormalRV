@@ -34,7 +34,7 @@ open ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.TopFramed
 open ApproxFramed (aCmd)
 
-/-- ★★★★★★ **An artifact with pins meets a row its source's lowering meets, under the Clifford+T
+/-- **An artifact with pins meets a row its source's lowering meets, under the Clifford+T
 policy**, within `2·10⁻⁹` per synthesis request of its instantiation, at every parameter point
 where admission and the footprint check pass. No synthesis hypothesis remains. -/
 theorem artifact_meets_row_ct_in {SG : GadgetEnv} {SP : Circ} {Ar : QppmFile}
@@ -61,7 +61,7 @@ theorem artifact_meets_row_ct_in {SG : GadgetEnv} {SP : Circ} {Ar : QppmFile}
       hfit hsites hrec
   exact ⟨actual, ε, Gp, hden, hinst, hε.trans (ct_budget_le _ _ _ _ _ _ hinst), happ⟩
 
-/-- ★★★★★★ **`Gidney2025.qppm` meets the `gidney2025` row with any `outcomes` column the lowered
+/-- **`Gidney2025.qppm` meets the `gidney2025` row with any `outcomes` column the lowered
 program meets, under the Clifford+T policy**, within `2·10⁻⁹` per synthesis request of its
 instantiation, at every parameter point meeting the row's `requires` where admission and the
 footprint check pass. No synthesis hypothesis remains. -/
@@ -102,7 +102,7 @@ theorem artifact_meets_spec_ct_of
       hfit hsites hrec
   exact ⟨actual, ε, Gp, hden, hinst, hε.trans (ct_budget_le _ _ _ _ _ _ hinst), happ⟩
 
-/-- ★★★★★★ **`Gidney2025.qppm` meets `gidney2025` under the Clifford+T policy**, within
+/-- **`Gidney2025.qppm` meets `gidney2025` under the Clifford+T policy**, within
 `2·10⁻⁹` per synthesis request of its instantiation, at every parameter point meeting the
 row's `requires` where admission and the footprint check pass, under the paper's Assumption 2.
 No synthesis hypothesis remains. -/

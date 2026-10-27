@@ -34,10 +34,10 @@ def vaLib : List GadgetDef := eval% elaborated.1
 /-- The control-eliminated program body, as a literal. -/
 def vaMain : Circ := eval% elaborated.2
 
-/-- ★★ The literal library is the library control elimination produces. -/
+/-- The literal library is the library control elimination produces. -/
 theorem lib_eq : elaborated.1 = vaLib := by qppm_kernel_rfl
 
-/-- ★★ The literal body is the body control elimination produces. -/
+/-- The literal body is the body control elimination produces. -/
 theorem main_eq : elaborated.2 = vaMain := by qppm_kernel_rfl
 
 /-- Anti-vacuity: 46 gadgets. -/

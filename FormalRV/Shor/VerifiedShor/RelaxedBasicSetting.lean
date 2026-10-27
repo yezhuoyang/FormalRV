@@ -5,7 +5,7 @@ import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.ShorFromVerifiedModMulFamily
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -246,4 +246,4 @@ For Tick 82, we land the canonical-n bridge + `r_found_1_relaxed`
 (which removes one of the residual obstructions) but the QPE_MMI
 chain remains a future-tick blocker.  Status B per task spec. -/
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

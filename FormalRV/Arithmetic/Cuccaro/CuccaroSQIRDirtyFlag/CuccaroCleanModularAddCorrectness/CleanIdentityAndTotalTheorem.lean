@@ -3,7 +3,7 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -415,4 +415,4 @@ theorem sqir_style_modAddConst_clean_gate_clean_from_BasicSetting
     (by omega : 1 ≤ n + 1) hN_pos hN_le hN2 hc hx
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

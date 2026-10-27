@@ -91,24 +91,24 @@ def countS : List String := ["dim"]
 /-- The tables the count expressions read: the program has none. -/
 def countA : List String := []
 
-/-- ★ **The printed rate declarations** are the ones the located-noise theorems assume. -/
+/-- **The printed rate declarations** are the ones the located-noise theorems assume. -/
 theorem noise_rates : vaNoise.rates = NoiseSurface.paperRates := by decide
 
-/-- ★ **The printed count functions are the gadgets'**: the kernel renders every gadget's counts,
+/-- **The printed count functions are the gadgets'**: the kernel renders every gadget's counts,
 the controlled twins' included, and compares them with the noise block's definitions. -/
 theorem noise_tables :
     tableOKB .L vaArtifact.gadgets vaNoise.defs countS countA = true ∧
       tableOKB .T vaArtifact.gadgets vaNoise.defs countS countA = true := by
   constructor <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_L`, `N_T` are the program's counts.** -/
+/-- **The printed `N_L`, `N_T` are the program's counts.** -/
 theorem noise_program :
     (renderLin .L vaArtifact.prog).map Lin.toExpr = .ok vaNoise.nL ∧
       (renderLin .T vaArtifact.prog).map Lin.toExpr = .ok vaNoise.nT ∧
       pOK countS countA vaArtifact.prog = true := by
   refine ⟨?_, ?_, ?_⟩ <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
+/-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : vaNoise.nI = .var "V" := rfl
 
 open FormalRV.QParamSpec.QParamSpec.CtxCongr in

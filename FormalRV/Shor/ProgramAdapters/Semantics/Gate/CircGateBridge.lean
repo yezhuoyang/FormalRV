@@ -52,7 +52,7 @@
     wire; they differ otherwise.  Rather than smuggle in that side condition, this asks for
     `ctrlFree`, which every Cuccaro chain and every QROM leaf in the library satisfies outright.
 
-  ⚠ SCOPE.  `Circ.applyNat` evaluates index expressions at an EMPTY `ArrEnv`, so a gadget reading a
+  SCOPE.  `Circ.applyNat` evaluates index expressions at an EMPTY `ArrEnv`, so a gadget reading a
   lookup table (`GExpr.idx "T"`) is inside this theorem's *statement* but outside its *usefulness* —
   both sides read the table as `0`.  Combined with `classicalFree` this excludes every GE2021 gadget
   from the QROM upward (`unaryQROMSeg` has both a table read and a `Circ.mz`).  What it DOES cover is
@@ -67,7 +67,7 @@ namespace FormalRV.Shor.ProgramAdapters.CircGateBridge
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Arithmetic (shiftGate applyNat_shiftGate)
 
 /-! ## §1. Plumbing -/
@@ -107,7 +107,7 @@ theorem applyNat_foldr_seq (h : Nat → Gate) :
 
 /-! ## §2. The bridge -/
 
-/-- **★★★ THE BRIDGE.**  On the reversible, control-free fragment, the program language's
+/-- **THE BRIDGE.**  On the reversible, control-free fragment, the program language's
 basis-state semantics IS the repo `Gate`'s.
 
 This is the statement every weld in `Shor/Program/` was trying to express, obtained as a `Prop`
@@ -218,7 +218,7 @@ does not apply to the shipped object at all. -/
 
 /-- Loop BOUNDS normalise to literals: `toGate` only ever uses `hi.eval env`.
 
-⚠ Only `hi`.  `lo` must be left alone — the loop binder is `lo.eval env + k`, so rewriting `lo` to
+Only `hi`.  `lo` must be left alone — the loop binder is `lo.eval env + k`, so rewriting `lo` to
 `.lit 0` changes the circuit.  `lo_normalisation_is_false` below is the counterexample, kept as a
 theorem so the mistake cannot be re-proposed. -/
 theorem toGate_forRangeH_hi (env : VarEnv) (v : String) (lo hi : GExpr) (b : Circ) :
@@ -320,7 +320,7 @@ theorem applyNat_eq_of_toGate_eq {env : VarEnv} {c : Circ} {g : Gate}
 
 end FormalRV.Shor.ProgramAdapters.CircGateBridge
 
--- Axiom-cleanliness gates.  ★ These are the FIRST proof gates anywhere on the `Circ`↔`Gate` seam:
+-- Axiom-cleanliness gates.  These are the FIRST proof gates anywhere on the `Circ`↔`Gate` seam:
 -- `Shor/Program/` carries zero `#verify_clean` (and zero theorems), so until now a `sorry` on this
 -- seam would have built green.  A `#guard` cannot be gated — it creates no declaration for
 -- `collectAxioms` to inspect — which is exactly why the guards could never have played this role.

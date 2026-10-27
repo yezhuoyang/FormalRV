@@ -111,7 +111,7 @@ variable (FL : Nat) (hFL : 1 ≤ FL) (c : Ctx) (u : String → Nat)
   (ha : 2 ≤ u "W3a") (x : Nat × Nat × Nat)
 include hFL hu G hD hcl ha
 
-/-- ★ the `assumes` names every wire -/
+/-- the `assumes` names every wire -/
 theorem pIn_covers (q : Nat) (hq : q < u "dim") :
     q ∈ Writer.wires gDefs FL (pctx c x) pIn := by
   set cx := pctx c x with hcx
@@ -242,7 +242,7 @@ theorem core_mem_p (d e : SExpr) (q : Nat) :
     w12, w13, w14, w15, w16, w17, List.mem_append, mem_stride1, mem_stride3]
   omega
 
-/-- ★ the `ensures` names every wire but the records -/
+/-- the `ensures` names every wire but the records -/
 theorem pOut_mem (q : Nat) :
     q ∈ Writer.wires gDefs FL (pctx c x) pOut ↔
       q < u "dim" ∧ ¬ (u "cb" ≤ q ∧ q < u "cb" + u "P" * pW u) ∧

@@ -1,7 +1,7 @@
 /-
   FormalRV.QParam — THE CANONICAL CIRCUIT-LANGUAGE SUITE, aggregated.
 
-  ⚠ WHY THIS FILE EXISTS (gap M10).  Every module below was written, certified and reported
+  WHY THIS FILE EXISTS (gap M10).  Every module below was written, certified and reported
   green — and NONE of them was in the build closure of `FormalRV.lean`, the sole
   `defaultTarget`.  Nothing outside `FormalRV/QParam/` imported a `Lang` module, so `lake build`
   never compiled the suite and CI never ran one of its 915 `#verify_clean` gates.  A
@@ -36,6 +36,6 @@ import FormalRV.QParam.ExE_Loops
 import FormalRV.QParam.ExG_NestedShape
 import FormalRV.QParam.ExH_QFT
 import FormalRV.QParam.ExJK_ModExp
--- ★ The depth merge: `ExA.circDepth?`, `ExB.gateDepth` and `ExH.circDepth` are ONE function,
+-- The depth merge: `ExA.circDepth?`, `ExB.gateDepth` and `ExH.circDepth` are ONE function,
 -- proved equal to `Layering.circDepth?`.  Must be in the build, or the merge is a claim.
 import FormalRV.QParam.DepthOne

@@ -111,7 +111,7 @@ theorem shift_trips {base n s : Nat} (hs : 0 < s) (z : Nat) :
             · rw [if_pos h3, if_neg (by omega), if_neg (by omega)]
             · rw [if_neg h3, if_neg (by omega), if_neg (by omega)]
 
-/-- ★ the loop's word: the band moved up by `s`, the gap below it -/
+/-- the loop's word: the band moved up by `s`, the gap below it -/
 theorem shift_word {base n s : Nat} (hs : 0 < s) (z : Nat) :
     foldWord (shiftStep base n s) n (setRegN z (base + n) s 0) =
       setRegN (setRegN z (base + n) s 0) base (n + s) (2 ^ s * getRegN z base n) := by
@@ -201,7 +201,7 @@ theorem sh_action {dim n s base : Nat} (G : ShGeom dim n s base) (Cm : Nat → B
     (fun z hz ↦ setRegN_lt hz (by omega))
   exact h.congr (fun z _ ↦ by rw [shift_word G.hs z]; rfl)
 
-/-- ★★ **`geShiftUp` FROM ITS `accYSwapG` ROWS.** -/
+/-- **`geShiftUp` FROM ITS `accYSwapG` ROWS.** -/
 theorem sh_parsedCall (F dim n s base : Nat) (c : Ctx) (hc : Binds c (shBinds dim n s base))
     (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

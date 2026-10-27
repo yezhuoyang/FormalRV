@@ -14,7 +14,7 @@ set_option maxHeartbeats 1000000
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedStateAction
 
 open scoped BigOperators
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Shor.WindowedArith
 open FormalRV.QParamSpec.BasisRail
 open HoareLoadedArithmetic HoareLoadedLoop HoareLoadedModExp HoareLoadedStateValue
@@ -35,7 +35,7 @@ private theorem pass_word_bits (we wm n es src rb count e y x m pass ts : Nat)
       f' (rb + i) = (updateN n we wm x y e m pass count ts T).testBit i) ∧
     (∀ i, i < we → f' (es + i) = e.testBit i) := by
   have hd : decodeReg (fun i => rb + i) n f = x := by
-    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ _ _ _ (fun i hi => htgt i (hi.trans_le hcover)),
+    rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ _ _ _ (fun i hi => htgt i (hi.trans_le hcover)),
       Nat.mod_eq_of_lt hx]
   have hf := loaded_fold_values we wm n es src rb count e y
     (fun k => ((2 * m + pass) * count + k) * ts) T

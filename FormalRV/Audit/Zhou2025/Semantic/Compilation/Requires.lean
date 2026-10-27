@@ -30,7 +30,7 @@ open FormalRV.Audit.Zhou2025.Semantic (zhDefs zhTop zhou_resource_definitions)
 /-- The number of runway pieces at the point, `⌈bits / gSep⌉`. -/
 abbrev zhP (v : String → Nat) : Nat := (v "bits" + v "gSep" - 1) / v "gSep"
 
-/-- ★ **The clauses of Zhou's top `requires` the compilation reads.** -/
+/-- **The clauses of Zhou's top `requires` the compilation reads.** -/
 structure ZhReq (v : String → Nat) : Prop where
   bits : v "bits" = 2048
   wExp : v "wExp" = 3
@@ -56,7 +56,7 @@ structure ZhReq (v : String → Nat) : Prop where
   ac : v "addBase" + v "bits" + v "cm" + 1 ≤ v "ctrl"
   fitR : v "ctrl" + 1 + v "recSlots" ≤ v "dim"
 
-/-- ★★ **The compilation's clauses, read from Zhou's parsed `requires`.** -/
+/-- **The compilation's clauses, read from Zhou's parsed `requires`.** -/
 theorem zh_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hreq : SProp'.holds zhDefs (F + 6) c zhTop.requires) : ZhReq v := by
@@ -130,7 +130,7 @@ theorem zh_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
 abbrev zhJ0 (v : String → Nat) : Nat :=
   (2 ^ ((zhP v - 1) * v "gSep" + v "cm" + 1) + v "N" - 1) / v "N"
 
-/-- ★ **Zhou's top `requires`, decoded for the source proof.** -/
+/-- **Zhou's top `requires`, decoded for the source proof.** -/
 structure ZhSrcReq (v : String → Nat) (T tb : Nat → Nat) : Prop extends ZhReq v where
   ts : v "tSize" = 2 ^ (v "wExp" + v "wMul")
   numWin : v "numWin" = v "numMults"
@@ -167,7 +167,7 @@ structure ZhSrcReq (v : String → Nat) (T tb : Nat → Nat) : Prop extends ZhRe
           ((v "wExp" + v "wMul") - (v "wExp" + v "wMul") / 2)
           (fun a ↦ bitN (T (b * v "tSize" + a)) i) lo
 
-/-- ★★ **Every clause of Zhou's top `requires` the source proof reads.** -/
+/-- **Every clause of Zhou's top `requires` the source proof reads.** -/
 theorem zh_src_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
@@ -263,7 +263,7 @@ theorem zh_src_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : 
 
 #verify_clean zh_src_req_of_requires
 
-/-- ★★ **The decoded clauses are the parsed `requires`**: the converse of
+/-- **The decoded clauses are the parsed `requires`**: the converse of
 `zh_src_req_of_requires`, with the two inverse bounds the decoding does not read back. -/
 theorem zh_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))

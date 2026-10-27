@@ -1,17 +1,17 @@
 /-
-  FormalRV.QParamSpec.Basis.ConstPrepBasis — ★★★★★ **THE CONSTANT-MASK PREP, SHARED.**
+  FormalRV.QParamSpec.Basis.ConstPrepBasis — **THE CONSTANT-MASK PREP, SHARED.**
 
-  ⚠⚠ `cPrepConst` and `cPrepMasked` are BYTE-IDENTICAL in `CainXu2026.prog` and
+  `cPrepConst` and `cPrepMasked` are BYTE-IDENTICAL in `CainXu2026.prog` and
   `GE2021.prog`, and BOTH papers' `mulInPlaceConst` / `mulFromLowConst` reach `cPrepMasked`
   through `ctrlAddConst`.  A paper lane must never import another paper lane, so the part that does
   not mention a gadget table lives here.
 
-  ★ WHAT IS HERE: the two FOLD identities (`m` trips of a masked flip xor in the mask's low `m`
+  WHAT IS HERE: the two FOLD identities (`m` trips of a masked flip xor in the mask's low `m`
   bits — unconditional, and control-gated), the CELL lowering (which mentions no gadget table at
   all: the cell is an `ite` over two leaves), and the LOOP lowering over an arbitrary `genv` with
   the one call-unfolding `rfl` as a hypothesis.
 
-  ⚠ THE `if` MUST BE SPLIT BEFORE `elab_ite`.  `(if p then a else b).toBaseCom` is NOT `rfl`-equal
+  THE `if` MUST BE SPLIT BEFORE `elab_ite`.  `(if p then a else b).toBaseCom` is NOT `rfl`-equal
   to `if p then a.toBaseCom else b.toBaseCom` at a symbolic `p`; do the `by_cases` FIRST.  That is
   quoted from the row that discovered it, not rediscovered.
 
@@ -33,9 +33,9 @@ open FormalRV.Framework.BaseCom
 
 /-! ## §1 THE TWO FOLD IDENTITIES -/
 
-/-- ★★★★★ **`m` TRIPS OF A CONSTANT-MASKED FLIP XOR IN THE MASK'S LOW `m` BITS.**
+/-- **`m` TRIPS OF A CONSTANT-MASKED FLIP XOR IN THE MASK'S LOW `m` BITS.**
 
-★ `notB_fold_eq` is the `cst = 2^n - 1` case of this, but NOT an instance of it: there the cell is
+`notB_fold_eq` is the `cst = 2^n - 1` case of this, but NOT an instance of it: there the cell is
 an unconditional `update` and here it is an `if`, so the two `act` functions differ as TERMS and
 `c_eval_loop_basis` needs the one the circuit actually produces.  Kept apart deliberately. -/
 theorem constFlip_fold_eq (a st n cst : Nat) (hst : 0 < st) (y : Nat) :
@@ -87,12 +87,12 @@ theorem constFlip_fold_eq (a st n cst : Nat) (hst : 0 < st) (y : Nat) :
         intro j hj
         rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor]
         by_cases hjM : j = M
-        · -- ⚠ `rw [hjM]`, NOT `subst`: `subst` eliminates `M` in favour of `j`, and then every
+        · -- `rw [hjM]`, NOT `subst`: `subst` eliminates `M` in favour of `j`, and then every
           --   `hbM`/`hbM'` in scope is about a name that no longer exists.
           rw [hjM, hbM', hbM, (by simpa using hc : Nat.testBit cst M = false)]
         · rw [hb j hjM]
 
-/-- ★★★★★ **`m` TRIPS OF A CONTROL-GATED, CONSTANT-MASKED FLIP.**  The band ends up xored with
+/-- **`m` TRIPS OF A CONTROL-GATED, CONSTANT-MASKED FLIP.**  The band ends up xored with
 `(if d then cst else 0)`'s low `m` bits — the control multiplies the whole mask, which is exactly
 what the `.prog`'s `f*cst` says. -/
 theorem ctrlFlip_fold_eq (a n cst ctl : Nat) (hctl : ∀ i, i < n → ctl ≠ a + 1 * i)
@@ -112,7 +112,7 @@ theorem ctrlFlip_fold_eq (a n cst ctl : Nat) (hctl : ∀ i, i < n → ctl ≠ a 
   | succ M ih =>
       intro hM
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
-      -- ★ the CONTROL survives the band write, on every trip — this is what `hctl` buys.
+      -- the CONTROL survives the band write, on every trip — this is what `hctl` buys.
       have hctlv : ∀ V : Nat, writeBits (strideWires a 1 n) V
             (update (fun _ => false) ctl d) ctl = d := by
         intro V
@@ -158,7 +158,7 @@ theorem ctrlFlip_fold_eq (a n cst ctl : Nat) (hctl : ∀ i, i < n → ctl ≠ a 
 
 /-! ## §2 THE LOWERINGS
 
-★ The CELL lowering mentions no gadget table — the cell is an `ite` over two leaves — so it is
+The CELL lowering mentions no gadget table — the cell is an `ite` over two leaves — so it is
 stated once, unconditionally.  The LOOP lowering does need one `rfl` about a particular table (that
 `genv` really defines this gadget with this body), and that is its `hcall` hypothesis. -/
 
@@ -201,7 +201,7 @@ theorem cPrepMasked_cell_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim ctrlI
     rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
-/-- ★ the constant-mask prep, lowered.  ⚠ FUEL `F+4`: `.call` (1) + `elab_forRange` (1) + the
+/-- the constant-mask prep, lowered.  FUEL `F+4`: `.call` (1) + `elab_forRange` (1) + the
 `ite` (1) + the leaf (1).  The conditional is a term the elaborator must step through. -/
 theorem cPrepConst_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim addBase cst n F : Nat)
     (env venv : List (String × Nat))
@@ -223,7 +223,7 @@ theorem cPrepConst_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim addBase cst
   exact toBaseCom_unrollAsc aenv dim venv 0 _ _
     (fun k => cPrepConst_cell_lower_gen genv dim addBase cst k F env venv) n
 
-/-- ★ the control-gated mask prep, lowered. -/
+/-- the control-gated mask prep, lowered. -/
 theorem cPrepMasked_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim ctrlIdx addBase cst n F : Nat)
     (env venv : List (String × Nat))
     (hcall : elabAt genv aenv (F+4) env

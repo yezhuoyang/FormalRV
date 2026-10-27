@@ -19,7 +19,7 @@ open FormalRV.QParam (elabAt unrollAsc)
 open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
 open GEFullStatePilot GEWordContract
 
-/-- ★ a loop whose `k`-th cell maps the word after `k` trips to the word after `k + 1` -/
+/-- a loop whose `k`-th cell maps the word after `k` trips to the word after `k + 1` -/
 theorem PairAction.rangeSeq {dim : Nat} (cell : Nat → BaseCom dim) (Fk : Nat → Nat → Nat) :
     ∀ n, (∀ k, k < n → PairAction (cell k) (Fk k) (fun z ↦ word dim (Fk (k + 1) z))) →
       PairAction ((List.range n).foldl (fun a k ↦ Com.useq a (cell k)) Com.cskip) (Fk 0)
@@ -98,7 +98,7 @@ theorem fold_cells {dim P G L R ob : Nat} (Gm : RwGeom dim P G L R ob) {k : Nat}
     right; omega
   · right; omega
 
-/-- ★ a descending loop whose cell `k` maps the word `Fd (k + 1)` to `Fd k` -/
+/-- a descending loop whose cell `k` maps the word `Fd (k + 1)` to `Fd k` -/
 theorem PairAction.rangeSeqDown {dim : Nat} (cell : Nat → BaseCom dim) (Fd : Nat → Nat → Nat)
     (inp : Nat → Nat) :
     ∀ n (seed : BaseCom dim), PairAction seed inp (fun z ↦ word dim (Fd n z)) →
@@ -145,7 +145,7 @@ theorem fold_step {dim P G L R ob p : Nat} (Gm : RwGeom dim P G L R ob) (hp : p 
   rw [hz, h1, h2]
   rfl
 
-/-- ★ the per-runway unfold undoes the per-runway fold on clean cells -/
+/-- the per-runway unfold undoes the per-runway fold on clean cells -/
 theorem unfold_fold {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP add) (x : Nat)
     (hx : foldZ0N cm zP add x = x) :
     unfoldOutN cm rB acc zP add (foldOutN cm rB acc zP add x) = x := by

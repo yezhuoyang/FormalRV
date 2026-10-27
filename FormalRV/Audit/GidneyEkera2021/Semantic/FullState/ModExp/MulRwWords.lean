@@ -213,7 +213,7 @@ theorem rm_fO1 (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl cb
       getRegN_congr (y := y) (fun j hj ↦ hxy (tg + j) (Or.inl (by omega))),
       getRegN_congr (y := y) (fun j hj ↦ hxy (eb + ew * wE + j) (Or.inl (by omega)))]
 
-/-- ★ after both passes: the two registers hold `rwMulP` and `rwMulW` -/
+/-- after both passes: the two registers hold `rwMulP` and `rwMulW` -/
 theorem rm_final (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl cb) (z : Nat) :
     setRegN (mrQN T P g L pb wb ob sr tg az (lwS wE wM) ctrl (eb + ew * wE) m 1 nW tSize wE wM
       (rmX1 T P g L pb wb ob tg sr az (lwS wE wM) ctrl cb (laM (wE + wM) W) (eb + ew * wE) m nW
@@ -257,7 +257,7 @@ theorem rm_final (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl 
       simp (disch := omega) only [mrPreN, mrClrN, testBit_setRegN_in, testBit_setRegN_out,
         Nat.zero_testBit, Nat.sub_self]
 
-/-- ★★ the two passes in sequence -/
+/-- the two passes in sequence -/
 theorem rm_chain (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl cb)
     (C0 C1 : BaseCom dim)
     (h0 : MargAction C0 (mrPreN P L pb wb ob az (lwS wE wM) ctrl cb (nW * laM (wE + wM) W))

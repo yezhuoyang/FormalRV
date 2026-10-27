@@ -131,7 +131,7 @@ theorem t_out_col (α : ℕ → ℂ) :
   simp only [tamp, tEnc, ampC_lookup]
 
 include ht hT in
-/-- ★★ the framed `tailAfterPrimes` row on a pair of its members -/
+/-- the framed `tailAfterPrimes` row on a pair of its members -/
 theorem t_pair (p q : Nat × Nat) (hp : p ∈ TS v) (hq : q ∈ TS v) :
     forgetRest (v "dim") (tR v) (c_eval (HoareTailRow.command v aenv tb)
         (outerOf (v "dim") (tl TT v (arrAt aenv "Tanf") 0 p) (tl TT v (arrAt aenv "Tanf") 0 q))) =

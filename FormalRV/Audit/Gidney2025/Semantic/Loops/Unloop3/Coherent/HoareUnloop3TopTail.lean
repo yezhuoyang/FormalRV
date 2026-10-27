@@ -56,7 +56,7 @@ theorem lin_eq_lout (v : String → Nat) (G : HoareReadoutContracts.Geometry (mz
   rw [HoareMzFramedRow.lin_off (mzV v) 0 z q (fun k hk ↦ ⟨hr k hk, hc k hk⟩),
     HoareMzFramedRow.lout_off (mzV v) 0 z q (fun k hk ↦ ⟨hr k hk, hc k hk⟩)]
 
-/-- ★ The Z readout, read from its parsed row, leaves a pair with a zero rail and zero records
+/-- The Z readout, read from its parsed row, leaves a pair with a zero rail and zero records
 unchanged. -/
 theorem mz_pair (F : Nat) (v : String → Nat) (h : TopLayout v) (f g : Nat → Bool)
     (hfr : ∀ k < v "ell" + 1, f (v "helpBase" + 1 + 3 * k) = false)
@@ -155,7 +155,7 @@ variable {T : Tables} (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat �
   (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ)) (N : TopNum T v tanf tb)
 include F ht N
 
-/-- ★ The tail on a pair of admitted data labels: with the tail's records forgotten, the pair's
+/-- The tail on a pair of admitted data labels: with the tail's records forgotten, the pair's
 residue is cleared and nothing else changes. -/
 theorem tail_pair (f g : Nat → Bool) (d d' : Nat) (hf : TailIn T v f d) (hg : TailIn T v g d') :
     forgetRest (v "dim") (tailRecs v) (c_eval (tailCmd v tb) (outerOf (v "dim") f g)) =

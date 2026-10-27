@@ -217,7 +217,7 @@ theorem Inst.call {genv : PPMGadgetEnv} {ae : ArrEnv} {env : VarEnv} {name : Str
 theorem normApp_seqAll_one (p : QParamPPMAST) (h : leavesOf p = [p]) : normApp p = p := by
   simp [normApp, h, QParamPPMAST.seqAll]
 
-/-- ★ **The flattening is invisible at a parameter point.** -/
+/-- **The flattening is invisible at a parameter point.** -/
 theorem inst_normApp (genv : PPMGadgetEnv) (ae : ArrEnv) :
     ∀ (f : Nat) (env : VarEnv) (p : QParamPPMAST) (G : List QParamPPMAST),
       inst genv ae f env p = some G →
@@ -330,7 +330,7 @@ theorem inst_normApp (genv : PPMGadgetEnv) (ae : ArrEnv) :
 /-- The library a printed artifact carries: each compiled body printed. -/
 def printedLib (genv : PPMGadgetEnv) : PPMGadgetEnv := mapBodies printed genv
 
-/-- ★★ **A printed body at a parameter point** is the compiled body's instantiation, with the
+/-- **A printed body at a parameter point** is the compiled body's instantiation, with the
 printer's measurement spelling. -/
 theorem inst_printed (genv : PPMGadgetEnv) (ae : ArrEnv) (env : VarEnv) (p : QParamPPMAST)
     (G : List QParamPPMAST) (h : Inst genv ae env p G) :

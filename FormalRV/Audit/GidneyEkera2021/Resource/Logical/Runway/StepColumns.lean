@@ -156,7 +156,7 @@ theorem geSubRunway_R_count_parsed (dim n cm : Nat) :
   · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
   · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
 
-/-- ★ the `geSubRunway` column: the elaborated call prices to the parsed `resource` -/
+/-- the `geSubRunway` column: the elaborated call prices to the parsed `resource` -/
 theorem geSubRunway_R_count_parsed_holds (dim n cm : Nat) (env : VarEnv) (aenv : ArrEnv)
     (off : Nat) (nE cmE rE uE aE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (hn : nE.eval env aenv = n) (hcm : cmE.eval env aenv = cm) :
@@ -229,7 +229,7 @@ theorem geShiftUp_R_count_parsed (dim n : Nat) :
   · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
   · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
 
-/-- ★ the `geShiftUp` column -/
+/-- the `geShiftUp` column -/
 theorem geShiftUp_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     (nE sE bE : GExpr) (m : MapExpr) (hm : m.isId = true) (hn : nE.eval env aenv = n) :
     SpecCost env aenv (elabAt ResourceProof.geGadgets aenv (off + 8) env (Circ.call "geShiftUp"
@@ -438,7 +438,7 @@ theorem geUnfoldOne_R_count_parsed (dim cm : Nat) :
   · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
   · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
 
-/-- ★ the `geFoldOne` column -/
+/-- the `geFoldOne` column -/
 theorem geFoldOne_R_count_parsed_holds (dim cm : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     (cmE rE aE zE dE : GExpr) (m : MapExpr) (hm : m.isId = true) (hcm : cmE.eval env aenv = cm) :
     SpecCost env aenv (elabAt ResourceProof.geGadgets aenv (off + 13) env
@@ -447,7 +447,7 @@ theorem geFoldOne_R_count_parsed_holds (dim cm : Nat) (env : VarEnv) (aenv : Arr
   Meaning.SpecCost.intro (geFoldOne_elab_cost env env off cmE rE aE zE dE m hm cm hcm)
     (geFoldOne_R_count_parsed dim cm)
 
-/-- ★ the `geUnfoldOne` column -/
+/-- the `geUnfoldOne` column -/
 theorem geUnfoldOne_R_count_parsed_holds (dim cm : Nat) (env : VarEnv) (aenv : ArrEnv)
     (off : Nat) (cmE rE aE zE dE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (hcm : cmE.eval env aenv = cm) :

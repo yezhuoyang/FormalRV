@@ -53,7 +53,7 @@ theorem er_outcomes :
     newEM.outcomes = .prCmp (.range .c ((SExpr.var "cb").sub ((SExpr.var "expWire").add emN))
       (((SExpr.var "cb").add emN).sub ((SExpr.var "expWire").add emN))) emE .eq (.lit 1) := rfl
 
-/-- ★★ **`gExpAllMeasure`'s authored row, `outcomes` included**, for the leaf's own command. -/
+/-- **`gExpAllMeasure`'s authored row, `outcomes` included**, for the leaf's own command. -/
 theorem er_semantic (F dim wE xw nM cb : Nat) (c : Ctx)
     (hc : Binds c (erBinds dim wE xw nM cb)) (hrb : c.recBase = xw + nM * wE) :
     underBinders newDefs (F + 3) newEM.binders c (fun cc ↦

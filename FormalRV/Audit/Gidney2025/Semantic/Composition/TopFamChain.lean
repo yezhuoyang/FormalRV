@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopChain3
 
 /-!
-★★★ The top's readout chain on any admitted family (finding S2, stage 6, towards theorem T6).
+The top's readout chain on any admitted family (finding S2, stage 6, towards theorem T6).
 
 `TopChain3.chain_inv` composes the top's statements on the branch invariant for the program's own
 state, the family of `start_inv` with the word `eA`. Nothing after the approximate modexp reads
@@ -98,7 +98,7 @@ variable (u : String → Nat) (N : TopNum u) (CM CP C1 C2 : BaseCom (u "dim"))
   (hrow2 : SourceRow mrow gDefs (F2 + 2) c2 (u "dim") C2)
 include N hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
 
-/-- ★★★ **The readout chain on any admitted family.** From a state whose marginal (the
+/-- **The readout chain on any admitted family.** From a state whose marginal (the
 approximate modexp's records forgotten) is a family of admitted labels, the measured accumulator,
 the gradient preparation and the two readouts give, branch by branch of the two readout words,
 the same family with every member weighted by its two readout phases. `TopChain3.chain_inv` is

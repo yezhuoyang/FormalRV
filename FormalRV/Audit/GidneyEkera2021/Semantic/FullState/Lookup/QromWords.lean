@@ -64,7 +64,7 @@ theorem getRegN_cxN {a t z base k : Nat} (h : base + k ≤ t ∨ t < base) :
   getRegN_congr (fun j hj ↦ cxN_ne (by omega))
 
 theorem ccx_gate_bits (a b t z q : Nat) :
-    FormalRV.BQAlgo.Gate.applyNat (Gate.CCX a b t) (Nat.testBit z) q =
+    FormalRV.Arithmetic.Gate.applyNat (Gate.CCX a b t) (Nat.testBit z) q =
       (ccxN a b t z).testBit q := by
   show update (Nat.testBit z) t (xor (Nat.testBit z t) (Nat.testBit z a && Nat.testBit z b)) q = _
   by_cases hq : q = t
@@ -77,7 +77,7 @@ theorem ccx_pairAction {dim a b t : Nat} (ha : a < dim) (hb : b < dim) (ht : t <
       (fun z ↦ word dim (ccxN a b t z)) := by
   have hg : (Com.embedU (BaseUCom.CCX a b t) : BaseCom dim) = gateCom dim (Gate.CCX a b t) := rfl
   rw [hg]
-  exact gate_pairAction dim _ (by simp only [FormalRV.BQAlgo.Gate.WellTyped]; omega) _
+  exact gate_pairAction dim _ (by simp only [FormalRV.Arithmetic.Gate.WellTyped]; omega) _
     (fun z q _ ↦ ccx_gate_bits a b t z q)
 
 theorem cx_pairAction {dim a t : Nat} (ha : a < dim) (ht : t < dim) (hat : a ≠ t) :
@@ -139,7 +139,7 @@ theorem cellPre_bits {q ct ad r z : Nat} (hqr : q ≠ r) (hqc : q ≠ ct) (hqa :
   · rw [testBit_setRegN_out (by omega), testBit_setRegN_out (by omega)]
   · rw [testBit_setRegN_out (by omega), testBit_setRegN_out (by omega)]
 
-/-- ★ **The cell, as a measuring row.** On admitted words it clears the ancilla coherently; the
+/-- **The cell, as a measuring row.** On admitted words it clears the ancilla coherently; the
 record is a fair bit, forgotten. -/
 theorem cell_margAction {dim q ct ad r : Nat} (hq : q < dim) (hr : r < dim) (hct : ct < dim)
     (had : ad < dim) (hqr : q ≠ r) (hqc : q ≠ ct) (hqa : q ≠ ad) (hrc : r ≠ ct) (hra : r ≠ ad)
@@ -264,7 +264,7 @@ theorem leaf_fold_eq {W pb ps sl ss ctl t : Nat} (hinj : PosInj pb ps sl ss W)
   · push_neg at hq
     rw [ho q hq, testBit_posXorN_off _ _ _ _ _ _ W q hq]
 
-/-- ★ the leaf's own gates: the entry is XORed into the position wires under the control -/
+/-- the leaf's own gates: the entry is XORed into the position wires under the control -/
 theorem leaf_pairAction {dim W pb ps sl ss ctl t : Nat} (hinj : PosInj pb ps sl ss W)
     (hctl : ∀ m, m < W → posWireN pb ps sl ss m ≠ ctl) (hcd : ctl < dim)
     (hpd : ∀ m, m < W → posWireN pb ps sl ss m < dim) :

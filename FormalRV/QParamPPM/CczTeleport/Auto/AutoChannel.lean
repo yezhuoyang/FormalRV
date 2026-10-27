@@ -31,7 +31,7 @@ noncomputable def measKG (a b c x y z : Fin dim) (K0 : Square dim) (p : Idx) : S
       (projHalf (paulis dim [⟨b, .z⟩, ⟨y, .z⟩]) p.mb *
         (projHalf (paulis dim [⟨a, .z⟩, ⟨x, .z⟩]) p.ma * K0)))))
 
-/-- ★ **The measurements, after any preparation** within the wires `D6`. -/
+/-- **The measurements, after any preparation** within the wires `D6`. -/
 theorem after_meas_gen (a b c x y z : Fin dim) (M m₁ m₂ m₃ s₁ s₂ s₃ : Nat) (K0 : Square dim)
     (D6 : List Nat) (hin : ∀ q : Fin dim, q ∈ [a, b, c, x, y, z] → (q : Nat) ∈ D6)
     (hWprep : Within D6 K0)
@@ -202,7 +202,7 @@ theorem swap_mul {A B : Square dim} (h : A * B = B * A) (R : Square dim) :
   rw [← Matrix.mul_assoc, h, Matrix.mul_assoc]
 
 set_option maxHeartbeats 1000000 in
-/-- ★ **The preparation's gates on a state clean on the nine sites** are the emitted preparation
+/-- **The preparation's gates on a state clean on the nine sites** are the emitted preparation
 operator `autoPrepP`. -/
 theorem autoPrepCom_eval {x y z p1 q1 p2 q2 p3 q3 : Fin dim}
     (hd : [(x : Nat), y, z, p1, q1, p2, q2, p3, q3].Nodup) (τ : DensityMat dim)

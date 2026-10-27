@@ -6,10 +6,10 @@
   Sibling of `ResourceModel.lean` (house rule: spec ⟂ proof).  Each theorem reproduces a figure
   quoted in `QEC_SURFACE_DESIGN.md` §3, so the design document cannot drift from the code.
 
-  ⚠ **No `native_decide`.**  Trap 15 forbids it in a final chain, and 139 of 276 QEC files use it
+  **No `native_decide`.**  Trap 15 forbids it in a final chain, and 139 of 276 QEC files use it
   today; that habit is not inherited here.
 
-  ## ⚠ WHY `bb18` IS NOT PINNED HERE, THOUGH ITS NUMBERS ARE IN THE DESIGN DOC
+  ## WHY `bb18` IS NOT PINNED HERE, THOUGH ITS NUMBERS ARE IN THE DESIGN DOC
 
   `bb18` is 248 data qubits and 248 checks.  A `rfl` over matrices that size **crashed the Lean
   kernel** — exit `3221226505` (stack overrun) after 647 s, even at `maxRecDepth 40000` and
@@ -18,7 +18,7 @@
   So its figures (`cx = 1488 = 6n`, `phys = 496 = 2n`) are **evaluated, not kernel-proved**, and are
   labelled as such in `QEC_SURFACE_DESIGN.md` §3.  The structural control that `bb18` was going to
   serve is provided instead by **Steane vs surface**, at a size the kernel can check — §3 below.
-  ★ The claim is not weakened: what needed proving is that extraction cost is NOT a function of the
+  The claim is not weakened: what needed proving is that extraction cost is NOT a function of the
   code parameters, and two cheap codes establish that as well as two expensive ones.
 
   ## The two controls, and why a green file without them would be worthless
@@ -27,7 +27,7 @@
   are the theorems such a model FAILS:
 
   * **§3 — stabilizer structure.**  Steane and `rotatedSurface 5` disagree on CNOTs per data qubit.
-  * **§4 — logical index.**  ⚠⚠ Inside ONE `lp39` block at ONE distance, two logical qubits have
+  * **§4 — logical index.**  Inside ONE `lp39` block at ONE distance, two logical qubits have
     X-weights `4` and `10`.  `LPSurgeryCostModel.T5e_lp39_identical_footprints` proves the shipped
     `surgeryPhysQubits` returns `78` for BOTH — so §4 REFUTES a live model, it does not restate one.
 -/
@@ -67,7 +67,7 @@ theorem steane_roundCost : roundCost steaneCSS = ⟨7, 6, 13, 24, 6, 6⟩ := rfl
 /-- Steane's six checks are all weight 4, so `cx = 4 × checks`. -/
 theorem steane_cx_is_four_per_check : stabCx steaneCSS = 4 * checkCount steaneCSS := rfl
 
-/-! ## §2a. ★★ A LARGE CODE'S COST, WITHOUT INSTANTIATING IT.
+/-! ## §2a. A LARGE CODE'S COST, WITHOUT INSTANTIATING IT.
 
 **Standing rule: prove parametrically.**  `bb18` is 248 data qubits and 248 checks; a `rfl` over
 matrices that size crashed the kernel.  So Lean states the CONDITIONAL and
@@ -89,7 +89,7 @@ theorem bb_phys_from_law (c : CSSCode) (h : checkCount c = c.n) (hn : c.n = 248)
     patchPhys c = 496 := by
   rw [patchPhys_when_checks_eq_n c h, hn]
 
-/-! ## §3. ★ CONTROL ONE — extraction cost is NOT determined by the code parameters.
+/-! ## §3. CONTROL ONE — extraction cost is NOT determined by the code parameters.
 
 Steane spends `24/7` CNOTs per data qubit, `rotatedSurface 5` spends `80/25`.  Cross-multiplying
 (`24·25 = 600` vs `80·7 = 560`) avoids division and keeps this a `Nat` fact. -/
@@ -101,9 +101,9 @@ theorem cx_is_not_parameter_determined :
 theorem steane_costs_more_cx_per_qubit :
     stabCx (rotatedSurface 5) * steaneCSS.n < stabCx steaneCSS * (rotatedSurface 5).n := by decide
 
-/-! ## §4. ★★ CONTROL TWO — the cost depends on WHICH LOGICAL QUBIT, inside one block.
+/-! ## §4. CONTROL TWO — the cost depends on WHICH LOGICAL QUBIT, inside one block.
 
-⚠ Proved by REUSING `T5d_lp39_weight_spread` rather than recomputing: `lp39`'s logical basis needs
+Proved by REUSING `T5d_lp39_weight_spread` rather than recomputing: `lp39`'s logical basis needs
 Gaussian elimination, and the existing proof already paid for it at `maxRecDepth 16384`. -/
 
 open FormalRV.QEC.Codes.LP.CostModel FormalRV.QEC.LogicalFinder in

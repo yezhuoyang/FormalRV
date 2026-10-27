@@ -107,7 +107,7 @@ theorem c_eval_sum (C : BaseCom dim) {ι : Type*} (s : Finset ι) (f : ι → De
 
 /-! ## A record-controlled command -/
 
-/-- ★ **A record-controlled command on a branch sum**: it runs on exactly the branches whose
+/-- **A record-controlled command on a branch sum**: it runs on exactly the branches whose
 record is set, and leaves the others. -/
 theorem cond_step {ι : Type*} [Fintype ι] (r : Nat) (Q : BaseCom dim) (S S' : ι → DensityMat dim)
     (sel : ι → Bool) (hsupp : ∀ i, SuppAt dim r (sel i) (S i))
@@ -145,7 +145,7 @@ theorem flip_comm {r : Nat} {K : Square dim} (hK : CommutesAt K r) (b : Bool) (�
   · rfl
   · simp only [flip, if_true, ← conjBy_mul, hK σx]
 
-/-- ★ **A recorded Pauli measurement on a branch sum**: each branch splits by the outcome, which
+/-- **A recorded Pauli measurement on a branch sum**: each branch splits by the outcome, which
 is written to the record; the projector joins the branch's operator. -/
 theorem meas_step {ι : Type*} [Fintype ι] (M r : Nat) (P : PauliProduct) (hM : M < dim)
     (hd : (P.map PFactor.qubit).Nodup) (hw : ∀ f ∈ P, f.qubit < dim)

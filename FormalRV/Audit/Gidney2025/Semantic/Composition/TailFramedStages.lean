@@ -84,7 +84,7 @@ def PpCleanL (v : String → Nat) (f : Nat → Bool) : Prop :=
 def PpCleanH (v : String → Nat) (f : Nat → Bool) : Prop :=
   ∀ s, s < 2 ^ kH v → f (v "ppBase" + 2 ^ kL v + s) = false
 
-/-- ★ the low half power product's stage rows, from the `powerProduct` row -/
+/-- the low half power product's stage rows, from the `powerProduct` row -/
 theorem ppL_rows (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (B : List Nat) :
     ∀ f g, PpCleanL v f → PpCleanL v g →
@@ -112,7 +112,7 @@ theorem ppL_rows (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
       rw [trunc_lt (dim := v "dim") (q := v "ppBase" + s) f (by omega)]; exact hf s hs)
     (fun _ ↦ rfl)
 
-/-- ★ the high half power product's stage rows, from the `powerProduct` row -/
+/-- the high half power product's stage rows, from the `powerProduct` row -/
 theorem ppH_rows (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (B : List Nat) :
     ∀ f g, PpCleanH v f → PpCleanH v g →
@@ -218,7 +218,7 @@ theorem rel_after_pp (v : String → Nat) (h : Layout v) (j : Nat) :
   have := h.pp_top; have := h.top_cb
   unfold relBase mzBase; omega
 
-/-- ★ the low half release's stage rows, from the `powerProductRelease` row -/
+/-- the low half release's stage rows, from the `powerProductRelease` row -/
 theorem relL_rows (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (j : Nat) (hj : j < v "W1") (B : List Nat) :
     ∀ f g, RelAdmL v j f → RelAdmL v j g →
@@ -274,7 +274,7 @@ theorem relL_rows (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
         Finset.univ b Fm (fun z _ s hs ↦ (hF z).1 s hs) (fun z _ q h1 h2 ↦ (hF z).2 q h1 h2))
     hT (fun _ ↦ rfl)
 
-/-- ★ the high half release's stage rows, from the `powerProductRelease` row -/
+/-- the high half release's stage rows, from the `powerProductRelease` row -/
 theorem relH_rows (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (j : Nat) (hj : j < v "W1") (B : List Nat) :
     ∀ f g, RelAdmH v j f → RelAdmH v j g →

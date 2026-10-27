@@ -58,7 +58,7 @@ noncomputable def stmtDenote (d : Nat) (outs : List Bool) (outcome : Bool) :
       if xorParity outs par then axisMat d thn else axisMat d els
   | .correctQ mons thn els =>
       if qParity outs mons then axisMat d thn else axisMat d els
-  -- ★ A RECORD IS THE IDENTITY ON THE QUANTUM STATE.  It copies an already-bound PPM outcome into
+  -- A RECORD IS THE IDENTITY ON THE QUANTUM STATE.  It copies an already-bound PPM outcome into
   -- the higher program's record register: classical bookkeeping, no projector, no unitary.
   | .record _ _ => 1
   | .useT _ => 1

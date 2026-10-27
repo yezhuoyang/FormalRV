@@ -82,7 +82,7 @@ private def indicator : NExpr := .sub (n 1) (.sub (n 1) (.add (.add (v "rec") (v
                   (.mul (.sub (v "D") (v "cl")) (.sub (.add (v "D") (v "cl")) (n 2)))
        norm (Poly.toExpr (norm e)) = norm e
 
--- ★ THE KERNEL PATH: the same fold, checked by `decide`, not by the interpreter.
+-- THE KERNEL PATH: the same fold, checked by `decide`, not by the interpreter.
 example : norm indicator = [([], 1)] := by decide
 
 example : norm (.add (.mul (v "a") (v "p")) (.mul (v "a") (v "q")))

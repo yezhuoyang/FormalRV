@@ -174,7 +174,7 @@ theorem key_eq_iff (m u B k' : Nat) : m + 2 ^ u * B = m + 2 ^ u * k' ↔ B = k' 
     exact Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos u) h1
   · rintro rfl; rfl
 
-/-- ★ The combination at stage `u` of one spectator and readout word. -/
+/-- The combination at stage `u` of one spectator and readout word. -/
 theorem hcomb_core (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (s : Nat)
     (hs : s < 2 ^ Q.w) (m k' : Nat) (hm : m < 2 ^ u) (hk' : k' < 2) (z : Nat) (A : ℂ) :
     ∑ x ∈ Finset.range (2 ^ (Q.w - u)), ∑ k ∈ Finset.range (2 ^ Q.g),

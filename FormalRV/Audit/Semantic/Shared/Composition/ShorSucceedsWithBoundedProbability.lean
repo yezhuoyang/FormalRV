@@ -37,39 +37,39 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gDefs gBit_app_value)
 
 /-! ## §1 THE BOUND EVALUATES
 
-⚠ THIS IS THE STEP THAT MAKES THE LANE MEAN ANYTHING.  A Born bound whose right-hand side is an
+THIS IS THE STEP THAT MAKES THE LANE MEAN ANYTHING.  A Born bound whose right-hand side is an
 uninterpreted `SExpr` is compatible with `0 ≤ Pr[…]`. -/
 
-/-- ★ the artifact's `1/8` really is one eighth, at every `de`, `fuel` and ctx — it is a closed
+/-- the artifact's `1/8` really is one eighth, at every `de`, `fuel` and ctx — it is a closed
 literal quotient, so nothing about the environment can change it. -/
 theorem evalF_one_eighth (de : DefEnv) (fuel : Nat) (c : Ctx) :
     (SExpr.evalF de fuel c ((SExpr.lit 1).div (SExpr.lit 8))).re = 1 / 8 := by
   simp only [SExpr.evalF]
   norm_num
 
-/-- ★ **GIDNEY 2025's DECLARED BOUND IS `1/8`** — `rfl` against the parse. -/
+/-- **GIDNEY 2025's DECLARED BOUND IS `1/8`** — `rfl` against the parse. -/
 theorem g25_bound_is_one_eighth :
     ∃ (pr : SProp'),
       gTopReq.outcomes = Outcomes.prPred pr CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8)) :=
   ⟨_, rfl⟩
 
-/-- ★ **GIDNEY–EKERÅ 2021's DECLARED BOUND IS THE RECOVERABLE BOUND**
+/-- **GIDNEY–EKERÅ 2021's DECLARED BOUND IS THE RECOVERABLE BOUND**
 `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(ehM, ehL, ehA, ehR0) - 1/2^ehB` — `rfl` against the parse. -/
 theorem ge2021_bound_is_recoverable :
     geTopReq.outcomes = Outcomes.prPred eventRec CmpOp.ge recBound :=
   FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.outcomes_shapeRec
 
-/-- ★ **CAIN–XU 2026's DECLARED BOUND IS THE SAME RECOVERABLE BOUND**, on the same event. -/
+/-- **CAIN–XU 2026's DECLARED BOUND IS THE SAME RECOVERABLE BOUND**, on the same event. -/
 theorem cx_bound_is_recoverable :
     cxTopReq.outcomes = Outcomes.prPred eventRec CmpOp.ge recBound :=
   FormalRV.Audit.CainXu2026.HoareReadoutEvent.outcomes_shape
 
-/-! ## §2 ★★★★★★★★ THE HEADLINE, PER PAPER
+/-! ## §2 THE HEADLINE, PER PAPER
 
 The parsed numerical bound is now in the statement.  `hMeasuredOutcomesRow` is the artifact's own `outcomes` row; everything
 else is `rfl` off the parse. -/
 
-/-- ★★★★★★★★ **GIDNEY 2025 SUCCEEDS WITH PROBABILITY AT LEAST `1/8`.**
+/-- **GIDNEY 2025 SUCCEEDS WITH PROBABILITY AT LEAST `1/8`.**
 
 Given the artifact's `outcomes` row, the LOWERED program's output state assigns Born probability at
 least `1/8` to the event `Gidney2025.prog` itself names — the Ekerå–Håstad good pair with
@@ -126,32 +126,32 @@ theorem cainxu2026_outcomes_row_implies_recoverable_bound
 
 /-! ## §3 THE EVENT EXCLUDES THE TRIVIAL OUTPUT
 
-⚠⚠ THE DEFECT THIS PINS.  `ehGoodPair(m,l,d,j,k) = bmodAbs(d*j + 2^m*k, 2^(l+m)) ≤ 2^(m-2)` is TRUE
+THE DEFECT THIS PINS.  `ehGoodPair(m,l,d,j,k) = bmodAbs(d*j + 2^m*k, 2^(l+m)) ≤ 2^(m-2)` is TRUE
 at `j = k = 0`, so BEFORE the 2026-08-29 repair an all-zeros record was a "good pair" and every one
 of the three headline bounds held with probability ONE for a program that computes nothing.
 
-★ The repair added a `first word ≠ 0` conjunct.  The three theorems below are `rfl` against the
+The repair added a `first word ≠ 0` conjunct.  The three theorems below are `rfl` against the
 PARSE, so they certify that the conjunct is in the artifact these headlines actually read — if it
 were ever removed, this file would stop compiling. -/
 
-/-- ★★ **GIDNEY 2025's EVENT CARRIES THE `≠ 0` CONJUNCT.** -/
+/-- **GIDNEY 2025's EVENT CARRIES THE `≠ 0` CONJUNCT.** -/
 theorem g25_event_excludes_zero_first_word :
     ∃ (l : SProp') (e : SExpr) (bnd : SExpr),
       gTopReq.outcomes
         = Outcomes.prPred (SProp'.and l (SProp'.cmp CmpOp.ne e (SExpr.lit 0))) CmpOp.ge bnd :=
   ⟨_, _, _, rfl⟩
 
-/-- ★★ **GIDNEY–EKERÅ 2021's EVENT IS THE RECOVERABLE TEST** `ehRecoverable(…)` (2026-09-28). -/
+/-- **GIDNEY–EKERÅ 2021's EVENT IS THE RECOVERABLE TEST** `ehRecoverable(…)` (2026-09-28). -/
 theorem ge2021_event_is_the_recoverable_test :
     ∃ bnd : SExpr, geTopReq.outcomes = Outcomes.prPred eventRec CmpOp.ge bnd :=
   ⟨_, ge2021_bound_is_recoverable⟩
 
-/-- ★★ **AND CAIN–XU 2026's.** -/
+/-- **AND CAIN–XU 2026's.** -/
 theorem cx_event_is_the_recoverable_test :
     ∃ bnd : SExpr, cxTopReq.outcomes = Outcomes.prPred eventRec CmpOp.ge bnd :=
   ⟨_, cx_bound_is_recoverable⟩
 
-/-- ★★ **THE RECOVERABLE EVENT EXCLUDES A ZERO FIRST WORD.** At `j = 0` the vector `a = 1` of the
+/-- **THE RECOVERABLE EVENT EXCLUDES A ZERO FIRST WORD.** At `j = 0` the vector `a = 1` of the
 lattice `L_0` has residue `0`, so the no-short-vector clause fails for every `r₀ ≥ 2`: an all-zero
 first register is never recoverable. (The RSA-2048 paper points take `r₀ = 2^1006`.) -/
 theorem not_recoverable_zero_first_word (ℓ m d A r₀ k : ℕ) (hr : 2 ≤ r₀) :
@@ -183,7 +183,7 @@ theorem vanillaShor_bound_is_the_inverse_factorial_expression :
       shShorReq.outcomes = Outcomes.prPred pr CmpOp.ge vanillaShorBound :=
   ⟨_, rfl⟩
 
-/-- ⚠ CONTROL — **THE FOUR VERSIONS DO NOT ALL DECLARE THE SAME BOUND.**  Gidney 2025 says `1/8`;
+/-- CONTROL — **THE FOUR VERSIONS DO NOT ALL DECLARE THE SAME BOUND.**  Gidney 2025 says `1/8`;
 vanilla Shor says the expression that decays with `N`.  So a reader cannot transfer one headline's
 number to another version. -/
 theorem the_bounds_are_not_all_equal :
@@ -198,7 +198,7 @@ theorem the_bounds_are_not_all_equal :
 
 
 
-/-! ## §5 ★★★★★★★★ A ZEROS-OUTPUT CIRCUIT PROVABLY FAILS THE EVENT
+/-! ## §5 A ZEROS-OUTPUT CIRCUIT PROVABLY FAILS THE EVENT
 
 §3 pins that the `≠ 0` conjunct is IN the parse.  This section shows it BITES: on an all-zero
 register the artifact's own first-word expression reads `0`, so the event is FALSE there.  Together
@@ -211,7 +211,7 @@ event no longer applies `wordRev` to it). The pin and the zero-record theorem be
 that event: a band read of an all-zero register is `0` (`bandRead_zero_regs`). `wordRev_of_zero`
 is kept as a fact about the program's `wordRev` define; the event does not use it. -/
 
-/-- ⚠ `evalF`'s `.sum` arm folds over the range COERCED TO `ℂ`, not over the raw `List Nat` — the
+/-- `evalF`'s `.sum` arm folds over the range COERCED TO `ℂ`, not over the raw `List Nat` — the
 elaborator put the cast on the list, not on the binder.  So the vanishing lemma is stated by
 MEMBERSHIP, which does not care about the list's shape. -/
 theorem foldl_add_zero_of_mem (f : ℂ → ℂ) :
@@ -238,7 +238,7 @@ theorem bandFold_zero (g : Nat → Bool) (hg : ∀ w, g w = false) (a stv : Nat)
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih, hg]
       simp
 
-/-- ★★ **A BAND READS `0` ON AN ALL-ZERO REGISTER** — at either stride arm, so no side condition. -/
+/-- **A BAND READS `0` ON AN ALL-ZERO REGISTER** — at either stride arm, so no side condition. -/
 theorem bandRead_zero_regs (de : DefEnv) (fuel : Nat) (c : Ctx)
     (hregs : ∀ w, c.regs w = false) (sp : Space) (lo hi st : SExpr) :
     SExpr.evalF de fuel c (SExpr.bandRead sp lo hi st) = ((0 : Nat) : ℂ) := by
@@ -257,7 +257,7 @@ theorem gWordRev_lookup :
             ((SExpr.lit 2).pow (((SExpr.var "n").sub (SExpr.lit 1)).sub (SExpr.var "i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★★ **AND `wordRev` OF A ZERO WORD IS `0`.**
+/-- **AND `wordRev` OF A ZERO WORD IS `0`.**
 
 `wordRev(n, x) = Σ i < n . bit(x,i) * 2^(n-1-i)`, and at `x = 0` every `bit` vanishes. -/
 theorem wordRev_of_zero (F : Nat) (c : Ctx) (N X : SExpr) (nv : Nat)
@@ -284,7 +284,7 @@ theorem wordRev_of_zero (F : Nat) (c : Ctx) (N X : SExpr) (nv : Nat)
   simp
 
 
-/-- ★★★★★★★★ **THE ARTIFACT'S EVENT FORCES A NONZERO FIRST WORD.**
+/-- **THE ARTIFACT'S EVENT FORCES A NONZERO FIRST WORD.**
 
 Any record satisfying the parsed `outcomes` predicate has `toI` of its first-word expression
 nonzero — read straight off the `and`/`≠` structure §3 pinned. -/
@@ -297,7 +297,7 @@ theorem event_forces_nonzero_first_word (de : DefEnv) (fuel : Nat) (c : Ctx)
   simpa [toI] using h2
 
 
-/-- ★★ **THE ARTIFACT'S FIRST WORD IS A BAND READ** — `rfl` against the parse, so the composite
+/-- **THE ARTIFACT'S FIRST WORD IS A BAND READ** — `rfl` against the parse, so the composite
 below is about the predicate `gTopReq` actually carries: the record word as recorded, with no
 `wordRev` applied to it (finding S14). -/
 theorem g25_first_word_is_a_band_read :
@@ -307,14 +307,14 @@ theorem g25_first_word_is_a_band_read :
         CmpOp.ge bnd :=
   ⟨_, _, _, _, _, _, rfl⟩
 
-/-- ★★★★★★★★ **AN ALL-ZERO REGISTER FAILS THE EVENT.**
+/-- **AN ALL-ZERO REGISTER FAILS THE EVENT.**
 
 For any predicate of the artifact's shape — anything `∧ ⟨a band read⟩ ≠ 0` — a register that is
 identically `|0⟩` does not satisfy it, at every `define` environment and fuel: the band reads `0`
 there (`bandRead_zero_regs`).  With §2 that says the headline `≥ 1/8` is UNREACHABLE for a circuit
 that computes nothing.
 
-★ THIS IS THE DEFECT `4070f5ab` REPAIRED, CLOSED AS A THEOREM.  Before the repair the predicate was
+THIS IS THE DEFECT `4070f5ab` REPAIRED, CLOSED AS A THEOREM.  Before the repair the predicate was
 just `ehGoodPair(…)`, which is TRUE at `j = k = 0`, so the bound held with probability ONE for the
 empty circuit. -/
 theorem zeros_record_fails_the_event (de : DefEnv) (fuel : Nat) (c : Ctx) (l : SProp')
@@ -327,14 +327,14 @@ theorem zeros_record_fails_the_event (de : DefEnv) (fuel : Nat) (c : Ctx) (l : S
   simp [toI]
 
 
-/-! ## §6 ★★★★★★★★ ALL THREE PAPERS FACTOR `N`, ON ONE ROUTE
+/-! ## §6 ALL THREE PAPERS FACTOR `N`, ON ONE ROUTE
 
 `Gidney2025.FullSemanticCorrectness.gidney2025_factors_N` did this for one paper.  GE2021 and
 CainXu2026 carry Ekerå's recoverable bound and the short logarithm of his offset reduction,
 `d = (p − 1)/2 + (q − 1)/2 − 2^m`, so `p + q = 2(d + 2^m + 1)`. These are conditional conversions
 only.
 
-★ WHAT IS ASSUMED, NAMED: `hEH` is Ekerå–Håstad lattice recovery, stated AGAINST THE ARTIFACT'S OWN
+WHAT IS ASSUMED, NAMED: `hEH` is Ekerå–Håstad lattice recovery, stated AGAINST THE ARTIFACT'S OWN
 PREDICATE — every measured record satisfying the `.prog`'s `outcomes` predicate recovers the short
 discrete logarithm `d`.  That is classical post-processing the papers cite rather than prove, and
 it is assumed here exactly as they assume it.
@@ -377,7 +377,7 @@ theorem ge2021_factors_N_of_outcomes_row_and_recovery
 #verify_clean ge2021_factors_N_of_outcomes_row_and_recovery
 #verify_clean not_recoverable_zero_first_word
 
-/-- ★★★★★★★★ **CAIN–XU 2026 FACTORS `N`, WITH PROBABILITY AT LEAST `1 - ehTail - 1/2^B`** — GIVEN
+/-- **CAIN–XU 2026 FACTORS `N`, WITH PROBABILITY AT LEAST `1 - ehTail - 1/2^B`** — GIVEN
 its outcome row and a recovery map; neither is proved here. -/
 theorem cainxu2026_factors_N_of_outcomes_row_and_recovery
     (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim) (m ℓ A r B : Nat) (h5 : 5 ≤ ℓ + m)
@@ -406,7 +406,7 @@ theorem cainxu2026_factors_N_of_outcomes_row_and_recovery
   · nlinarith
   · simp [hN]
 
-/-- ⚠ ANTI-VACUITY — **THE RSA SETTING IS INHABITED AND THE FACTOR IS PROPER.**  At
+/-- ANTI-VACUITY — **THE RSA SETTING IS INHABITED AND THE FACTOR IS PROPER.**  At
 `N = 15 = 3·5`, `m = 1`, `d = (3 − 1)/2 + (5 − 1)/2 − 2 = 1`: `2(d + 2^m + 1) = 8 = 3 + 5`, and the
 conclusion's `p ∣ N ∧ 1 < p ∧ p < N` is a real statement about a real factorisation. -/
 theorem the_factoring_conclusion_is_inhabited :

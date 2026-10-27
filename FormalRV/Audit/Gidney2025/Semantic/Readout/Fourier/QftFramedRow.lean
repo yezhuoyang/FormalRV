@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftFramedParse
 
 /-!
-★ The spectator-framed `gQftMeasure` given row at its lowered body. The stage calls are read
+The spectator-framed `gQftMeasure` given row at its lowered body. The stage calls are read
 through the framed `gQftStage` row and the adder calls through the placed `gidneyAddNoCarry`
 row, each at its call's arguments; the kickback cells are the unit's own body. The parsed
 `assumes` is the canonical family of no stage, the unit ends in the canonical family of `w`
@@ -174,7 +174,7 @@ theorem post_of_inv (Q : Inst) (G : Geo Q) (F : Nat) (cc : Ctx) (hQV : QV Q cc) 
       I.br r (by rw [Wr_length]; exact hrw), vec_out Q G F cc hQV r hrw hrv,
       FormalRV.QParamSpec.BasisTransport.superOf_eq_ket]
 
-/-- ★★ The spectator-framed `gQftMeasure` given row at its lowered body. -/
+/-- The spectator-framed `gQftMeasure` given row at its lowered body. -/
 theorem gqft_source_row (F : Nat) (v : String → Nat) (c : Ctx)
     (hc : HoareQftMeasureValues.RowCtx v c) :
     SourceRow mrow gDefs (F + 2) c (v "dim")

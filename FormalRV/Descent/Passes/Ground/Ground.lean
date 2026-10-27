@@ -65,7 +65,7 @@ theorem litTable_eval (v : String) (ae : ArrEnv) (env : VarEnv) :
           simp only [litTable, nexpr_eval] at ih ⊢
           simp [hlt, ih]
 
-/-- ★ **The records a parity selects**, in order, at the parameter point: `src(k)` for each
+/-- **The records a parity selects**, in order, at the parameter point: `src(k)` for each
 `k < n` with `cond(k)`. -/
 def paritySel (env : VarEnv) (ae : ArrEnv) (v : String) (n : GExpr) (s : CSite) (q : GPred) :
     List Nat :=
@@ -92,7 +92,7 @@ def instOver (ks : List Nat) (g : Nat → Option (List QParamPPMAST)) :
 
 /-! ## Instantiation -/
 
-/-- ★ **A `.qppm` body at one parameter point**: a flat list of ground instructions.  Loops are
+/-- **A `.qppm` body at one parameter point**: a flat list of ground instructions.  Loops are
 unrolled in execution order, `if`s decided, calls inlined with their parameters bound to the
 evaluated arguments.  A synthesis request becomes a ground request, its depth and bands
 evaluated, for the synthesis policy to resolve.  Fuel bounds the nesting depth, as in `elabAt`;
@@ -142,7 +142,7 @@ def inst (genv : PPMGadgetEnv) (ae : ArrEnv) : Nat → VarEnv → QParamPPMAST �
     | .ppmRot neg P e m al ah cl ch =>
         some [.ppmRot neg (P.map (litF env ae)) (litE env ae e) (litE env ae m) (litE env ae al)
           (litE env ae ah) (litE env ae cl) (litE env ae ch)]
-    -- ★ A RECORD PARITY, EVALUATED: the selected source records become a literal table under
+    -- A RECORD PARITY, EVALUATED: the selected source records become a literal table under
     --   the binder, and the mask is spent — every entry of the table is selected.
     | .parityC v n s q d =>
         let rs := paritySel env ae v n s q
@@ -176,7 +176,7 @@ theorem instOver_congr (ks : List Nat) (g g' : Nat → Option (List QParamPPMAST
         simpa using hL
 
 set_option linter.unnecessarySimpa false in
-/-- ★ More fuel never changes a successful instantiation. -/
+/-- More fuel never changes a successful instantiation. -/
 theorem inst_mono (genv : PPMGadgetEnv) (ae : ArrEnv) :
     ∀ (f : Nat) (env : VarEnv) (p : QParamPPMAST) (L : List QParamPPMAST),
       inst genv ae f env p = some L → ∀ g, f ≤ g → inst genv ae g env p = some L := by

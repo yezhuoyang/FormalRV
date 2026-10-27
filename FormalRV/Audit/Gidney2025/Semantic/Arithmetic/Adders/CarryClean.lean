@@ -7,7 +7,7 @@
   — carries ZERO.  So composing them needs the FIRST one's output carries pinned, and
   `ConstAdders` §8's off-carry agreement is silent there by construction.
 
-  ★ The mechanism, read off the definitions:
+  The mechanism, read off the definitions:
 
       vFwd J        writes carries `0 … J` and the read/target of cells `1 … J+1`
       vCas W        writes TARGET wires only
@@ -18,7 +18,7 @@
   so carries `0 … J` come out FALSE, and carry `J+1` — the one the carry-free adder never
   computes — is never touched by anything and keeps its input value.
 
-  ⚠ **THE ZERO-CARRY INPUT HYPOTHESIS IS LOAD-BEARING, MEASURED.**  With arbitrary input carries,
+  **THE ZERO-CARRY INPUT HYPOTHESIS IS LOAD-BEARING, MEASURED.**  With arbitrary input carries,
   32 of the 64 width-2 states come out with a DIRTY carry band (`#eval`, and §V records it).  The
   claim is only about inputs whose carry band is already clean — which is what `basisOf` prepares,
   since a row's `assumes` names only the target band.
@@ -34,7 +34,7 @@ set_option maxHeartbeats 1000000
 namespace FormalRV.Audit.Gidney2025.CarryClean
 
 open FormalRV.Framework
-open FormalRV.BQAlgo (carry_idx)
+open FormalRV.Arithmetic (carry_idx)
 open FormalRV.QParamSpec.QParamSpec (BasisFn)
 open FormalRV.Examples.MeasAdder.Spec
 
@@ -163,7 +163,7 @@ theorem vRevSeg_carry_above (J : Nat) : ∀ (m : Nat), ∀ (g : BasisFn) (i : Na
       show vMInt (J - M) (vRevSeg J M g) (carry_idx i) = _
       rw [vMInt_carry_other (J - M) i _ (by omega), ih g i hi]
 
-/-! ## §4 ★★★★★★★ THE CHAIN IS CARRY-CLEAN
+/-! ## §4 THE CHAIN IS CARRY-CLEAN
 
 `ConstAdders`' data map, at the carry band.  Carries `0 … J` come out false unconditionally; carry
 `J+1` — the one a CARRY-FREE adder never computes — is untouched, so it inherits the input's. -/
@@ -180,7 +180,7 @@ theorem ncChain_carry_top (J : Nat) (g : BasisFn) (i : Nat) (hi : J < i) :
   rw [vMFirst_carry_other i _ (by omega), vRevSeg_carry_above J J _ i hi,
       vCas_carry (J + 2) i _, vFwd_carry_above J i hi g]
 
-/-- ★★★★★★★ **THE FORM A COMPOSITION CONSUMES.**  A clean carry band in, a clean carry band out. -/
+/-- **THE FORM A COMPOSITION CONSUMES.**  A clean carry band in, a clean carry band out. -/
 theorem ncChain_carry_clean (J : Nat) (g : BasisFn) (hg : ∀ i, g (carry_idx i) = false)
     (i : Nat) : vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J g))) (carry_idx i) = false := by
   by_cases hi : i ≤ J
@@ -189,12 +189,12 @@ theorem ncChain_carry_clean (J : Nat) (g : BasisFn) (hg : ∀ i, g (carry_idx i)
 
 /-! ## §V ANTI-VACUITY — the clean-in hypothesis is REQUIRED
 
-⚠ Measured, not asserted: with ARBITRARY input carries, `#eval` finds **32 of the 64** width-2
+Measured, not asserted: with ARBITRARY input carries, `#eval` finds **32 of the 64** width-2
 basis states whose output carry band is DIRTY.  So `ncChain_carry_clean`'s `hg` cannot be dropped,
 and §4's two halves are genuinely different statements — `ncChain_carry_low` needs no hypothesis,
 `ncChain_carry_top` is a pure frame fact and inherits whatever was there.
 
-★ And the two halves do not overlap: `low` covers `i ≤ J`, `top` covers `J < i`, so a reader cannot
+And the two halves do not overlap: `low` covers `i ≤ J`, `top` covers `J < i`, so a reader cannot
 mistake either for the whole claim. -/
 
 section AntiVacuity

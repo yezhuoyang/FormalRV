@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopWordMass
 
 /-!
-★★★ The paper's Assumption 2 on the instance's ideal masked state, and the success mass it gives
+The paper's Assumption 2 on the instance's ideal masked state, and the success mass it gives
 (finding S2, stage 6: the design's §4b and theorem T9).
 
 **The assumption.** `maskedIdealMassOn good u` is the mass of an event `good` on the two frequency
@@ -55,7 +55,7 @@ noncomputable def kappa (u : String → Nat) (y M : Nat) : ℂ :=
     ((((y % 2 ^ u "mx") * (M % 2 ^ u "mx") : ℕ) : ℂ) / (2 : ℂ) ^ u "mx" +
       (((y / 2 ^ u "mx") * (M / 2 ^ u "mx") : ℕ) : ℂ) / (2 : ℂ) ^ u "my"))
 
-/-- ★ **The mass of an event on the two frequency words for the ideal masked state, read by the
+/-- **The mass of an event on the two frequency words for the ideal masked state, read by the
 exact Fourier transform.** The state is `Σ_{(y, s) ∈ S2 u} |y⟩|eI u (y, s)⟩ / √(2^m · W)`; the
 output word `e0 < N >> t` is measured, and the amplitude of the frequency words `M` on the output
 `e0` is `Σ_{(y, s) : eI u (y, s) = e0} kappa u y M / (2^m · √W)`. -/
@@ -67,14 +67,14 @@ noncomputable def maskedIdealMassOn (good : Nat → Prop) (u : String → Nat) :
           ((2 : ℝ) ^ (2 * u "m") * (2 : ℝ) ^ u "maskBits")
     else 0
 
-/-- ★ The good-pair mass of the ideal masked state under the exact Fourier readout: the event is
+/-- The good-pair mass of the ideal masked state under the exact Fourier readout: the event is
 the parsed `outcomes` event `goodM`. -/
 noncomputable def maskedIdealMass (u : String → Nat) : ℝ := maskedIdealMassOn (goodM u) u
 
 /-- The share of the output space the mask covers: `S = 2^maskBits / (N >> t)`. -/
 noncomputable def maskShare (u : String → Nat) : ℝ := (2 : ℝ) ^ u "maskBits" / (tModN u : ℝ)
 
-/-- ★★ **Assumption 2 of the paper (masked period finding; main.tex l.785-792)**, on the
+/-- **Assumption 2 of the paper (masked period finding; main.tex l.785-792)**, on the
 instance's ideal masked state: a mask covering the share `S` of the output space costs at most the
 factor `1 - S` of the Ekerå–Håstad good-pair mass. The paper supports it numerically and does not
 prove it. -/
@@ -86,7 +86,7 @@ most `2π/2^gradBits`. -/
 noncomputable def readoutEta (u : String → Nat) : ℝ :=
   2 * Real.pi * ((u "mx" + u "my" : ℕ) : ℝ) / (2 : ℝ) ^ u "gradBits"
 
-/-- ★★ **Theorem T7, as a statement**: the program's banded readout of the ideal masked state
+/-- **Theorem T7, as a statement**: the program's banded readout of the ideal masked state
 loses at most `readoutEta u` in the root of the good-pair mass against the exact Fourier
 readout. -/
 def ReadoutGap (u : String → Nat) : Prop :=
@@ -109,7 +109,7 @@ def goodPairEv (u : String → Nat) (j k : Nat) : Prop :=
 
 theorem goodM_eq_wordEv (u : String → Nat) : goodM u = wordEv (goodPairEv u) u := rfl
 
-/-- ★ **The Ekerå–Håstad mass of an event on the two frequency words.** -/
+/-- **The Ekerå–Håstad mass of an event on the two frequency words.** -/
 noncomputable def idealMassOn (ev : Nat → Nat → Prop) (u : String → Nat) : ℝ :=
   ∑ j ∈ Finset.range (2 ^ u "mx"), ∑ k ∈ Finset.range (2 ^ u "my"),
     if ev j k then ehProb (u "my") (u "mx" - u "my") (u "ehLogD") j k else 0
@@ -119,7 +119,7 @@ theorem idealMass_eq_idealMassOn (u : String → Nat) : idealMass u = idealMassO
   refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
   congr 1
 
-/-- ★★ **The paper's Assumption 2 for an event** (main.tex l.785-792: masking with share `S` is an
+/-- **The paper's Assumption 2 for an event** (main.tex l.785-792: masking with share `S` is an
 `S` chance of the shot failing and a `1 − S` chance of a shot as without masking): a mask covering
 the share `S` of the output space costs at most the factor `1 − S` of the event's Ekerå–Håstad
 mass. `Assumption2` is its instance at the good-pair event (`assumption2_iff`). -/
@@ -159,7 +159,7 @@ theorem idealMass_ge_sixth : (1 / 6 : ℝ) ≤ idealMass u := by
 
 include hrb hTab
 
-/-- ★★★ **T9 for an event, in the root.** Under the parsed `requires`, the paper's Assumption 2
+/-- **T9 for an event, in the root.** Under the parsed `requires`, the paper's Assumption 2
 for the event `ev` and the readout gap of T7 for it, the root of the program's mass of `ev` is at
 least the root of `(1 − S)·L`, `L` any floor of the event's Ekerå–Håstad mass, less the readout gap
 `readoutEta u` and the masked-state distance `√(2·accDelta u / 2^maskBits)` of T5. -/
@@ -183,7 +183,7 @@ theorem sqrt_progMassOn_ge_of_assumption2On (ev : Nat → Nat → Prop) (L : ℝ
   unfold ReadoutGapOn at hgap
   linarith
 
-/-- ★★★ **T9 for an event, on the mass.** Every `b ≥ 0` whose root, with the two losses, fits
+/-- **T9 for an event, on the mass.** Every `b ≥ 0` whose root, with the two losses, fits
 under the root of `(1 − S)·L` is a lower bound of the program's mass of `ev`. -/
 theorem progMassOn_ge_of_assumption2On (ev : Nat → Nat → Prop) (L : ℝ) (hL0 : 0 ≤ L)
     (hL : L ≤ idealMassOn ev u) (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
@@ -196,7 +196,7 @@ theorem progMassOn_ge_of_assumption2On (ev : Nat → Nat → Prop) (L : ℝ) (hL
   have hsq : Real.sqrt b ≤ Real.sqrt (progMassOn (wordEv ev u) T u) := by linarith
   exact (Real.sqrt_le_sqrt_iff (wordMassOn_nonneg _ u _)).mp hsq
 
-/-- ★★★ **T9, in the root.** Under the parsed `requires` of `gidney2025`, the paper's Assumption 2
+/-- **T9, in the root.** Under the parsed `requires` of `gidney2025`, the paper's Assumption 2
 and the readout gap of T7, the root of the program's success mass is at least the root of the
 masked ideal mass's floor `(1 − S)/6`, less the readout gap `readoutEta u` and the masked-state
 distance `√(2·accDelta u / 2^maskBits)` of T5. -/
@@ -209,7 +209,7 @@ theorem sqrt_progMass_ge_of_assumption2 (hFL : 2 * u "P" + u "W1" + u "w1" + 14 
     (by norm_num) ((idealMass_ge_sixth FL c u hu hr).trans (idealMass_eq_idealMassOn u).le) hFL
     ((assumption2_iff u).mp hA2) hgap
 
-/-- ★★★ **T9, on the mass.** Every `b ≥ 0` whose root, with the two losses, fits under the root of
+/-- **T9, on the mass.** Every `b ≥ 0` whose root, with the two losses, fits under the root of
 `(1 − S)/6` is a lower bound of the program's success mass. -/
 theorem progMass_ge_of_margin (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
     (hA2 : Assumption2 u) (hgap : ReadoutGap u) (b : ℝ)
@@ -221,7 +221,7 @@ theorem progMass_ge_of_margin (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
     (by norm_num) ((idealMass_ge_sixth FL c u hu hr).trans (idealMass_eq_idealMassOn u).le) hFL
     ((assumption2_iff u).mp hA2) hgap b hb
 
-/-- ★★★ **T9.** Under the parsed `requires`, the paper's Assumption 2, the readout gap of T7 and
+/-- **T9.** Under the parsed `requires`, the paper's Assumption 2, the readout gap of T7 and
 the instance's margin, the program's success mass is at least `1/8`. -/
 theorem progMass_ge_eighth_of_assumption2 (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
     (hA2 : Assumption2 u) (hgap : ReadoutGap u) (hmargin : SuccessMargin u) :

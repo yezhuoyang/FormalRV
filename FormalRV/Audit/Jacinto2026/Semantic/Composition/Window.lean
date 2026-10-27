@@ -48,7 +48,7 @@ theorem jc_addr (eB E sB Du cB : Nat) (hsc : sB + Du + 1 ≤ cB) (F : Nat → Bo
   rw [addrOf_add, hlo, hhi, hhot, hm, pow_add]
   split <;> ring
 
-/-- ★ the unlookup's entry bit is the looked-up entry's -/
+/-- the unlookup's entry bit is the looked-up entry's -/
 theorem jc_hent (v : Nat → Nat) (W eB E sB Du cB : Nat) (hsc : sB + Du + 1 ≤ cB) :
     ∀ F i, i < W → unlBit eB E cB (sB + ·) (sB + Du) Du v i F =
       (v (splitAddr (jcAw eB E sB) (E + Du) (sB + Du) F)).testBit i := by
@@ -93,7 +93,7 @@ macro "win_facts" w:term : tactic => `(tactic| (
 /-- `omega` after beta-reducing the wire maps -/
 macro "bomega" : tactic => `(tactic| first | omega | (beta_reduce at *; omega))
 
-/-- ★★ **The three gadgets' wires on a window layout** -/
+/-- **The three gadgets' wires on a window layout** -/
 theorem jcWin_geom (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) :
     LAGeom (dim := dim) W tB yB cB jL (cb + 2 ^ (E + Du + 1) - 2) (jcAw eB E sB) cB (sB + Du)
       (E + Du) cbRec cb (cb + 2 ^ (E + Du + 1) - 2 + jL - 1) eB E cB (sB + ·) (cB + 2 ^ E) (sB + Du)
@@ -198,7 +198,7 @@ theorem jcWin_geom (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) :
     have := hL w hw
     exact hOff w (by bomega) (by bomega)
 
-/-- ★★ **One lookup addition of a window, as lowered**, is a measuring relabelling: on clean labels
+/-- **One lookup addition of a window, as lowered**, is a measuring relabelling: on clean labels
 it adds the entry at the address into the target -/
 theorem jc_window_mix (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (tOff : Nat)
     (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) :
@@ -214,7 +214,7 @@ theorem jc_window_mix (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (tOff : Nat
   (la_mix (jcWin_geom Wn) (jc_hent _ W eB E sB Du cB Wn.sc)).congr
     (fun ρ ↦ jcLa_eval aenv dim W tB E eB cB jL (E + Du) Du sB yB tOff cb ρ)
 
-/-- ★ the window does not see an `X` on a wire between the scratch and its records -/
+/-- the window does not see an `X` on a wire between the scratch and its records -/
 theorem jcWin_xcov (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (tOff : Nat)
     (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) {w : Nat} (h1 : tB + W ≤ w) (h2 : w < cb) :
     XCov dim w (jcLaCom aenv dim W tB E eB cB jL (E + Du) Du sB yB tOff cb) := by

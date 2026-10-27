@@ -3,14 +3,14 @@
 
   * §8  `gGradientPrep` — the sixth column, the first with a PIECEWISE cell; §8a is the closed
         form of the sum of `rzCost j` over `j < g`.
-  * §9  ⚠⚠⚠ THE ONE DEFECT THAT BLOCKED THE OTHER NINETEEN COLUMNS, **AS A THEOREM** rather
+  * §9  THE ONE DEFECT THAT BLOCKED THE OTHER NINETEEN COLUMNS, **AS A THEOREM** rather
         than as a paragraph — the file's own record that the blocker was measured, not assumed.
   * §10 the adder-chain ledger, against `gGadgets`.
-  * §11 ⚠ THE OPEN COLUMNS, RE-MEASURED 2026-08-25 — §7's table is stale, this one is dated.
+  * §11 THE OPEN COLUMNS, RE-MEASURED 2026-08-25 — §7's table is stale, this one is dated.
 
   Split out of `Gidney2025/ResourceProof.lean` on 2026-08-26; content byte-identical.
 
-  ⚠ THE `private` KEYWORD WAS DROPPED FROM 36 HELPER LEMMAS ACROSS THE LANE, AND FROM NOTHING
+  THE `private` KEYWORD WAS DROPPED FROM 36 HELPER LEMMAS ACROSS THE LANE, AND FROM NOTHING
   ELSE.  Seventeen of them are spent across what are now module boundaries (`qft_*` by §33,
   `l2_*`/`u2_*`/`l3Total_*` by §31, `evalF_sum_fin` by §30/§31/§32/§33), and a `private` cannot
   cross one.  THE SPLIT IS WHAT MADE THOSE CROSSINGS VISIBLE — inside one 17,101-line file they
@@ -32,19 +32,19 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §8 ★★★★★ `gGradientPrep` — THE SIXTH COLUMN, AND THE FIRST WITH A **PIECEWISE** CELL
+/-! ## §8 `gGradientPrep` — THE SIXTH COLUMN, AND THE FIRST WITH A **PIECEWISE** CELL
 
-★ This is the column §7 listed as blocked on "A (the `Rz`-index split)".  Blocker A is shut
+This is the column §7 listed as blocked on "A (the `Rz`-index split)".  Blocker A is shut
 (`Grover.cost_unrollAsc_sum`), and the split is handled where it belongs: not by a new loop rule,
 but by evaluating the ONE sum `Σ_{j<g} rzCost j` in closed form.  `rzCost` is a FOUR-WAY match on
 the index (`0 ↦ Z`, `1 ↦ S`, `2 ↦ T`, `≥3 ↦ rot`), so the cell cost is not merely varying — but the
 loop rule does not care, and the arithmetic is ordinary ℕ induction on `g`.
 
-⚠ THE LOOP RUNS THE INDICES BACKWARDS.  Trip `k` emits `Rz(_, g − k − 1)`, so the sum is over
+THE LOOP RUNS THE INDICES BACKWARDS.  Trip `k` emits `Rz(_, g − k − 1)`, so the sum is over
 `rzCost (g − 1 − k)`; `Finset.sum_range_reflect` is the whole of that step, and it is why the
 answer is symmetric in the four cases even though the circuit is not.
 
-★★ AND THIS IS THE COLUMN WHOSE `rot:` LINE WAS WRONG AND WAS FIXED (`cbb0902d`, `max(0, g−3)`).
+AND THIS IS THE COLUMN WHOSE `rot:` LINE WAS WRONG AND WAS FIXED (`cbb0902d`, `max(0, g−3)`).
 The proof below is the third independent witness the artifact's own note asks for: the previous two
 were a `#eval` of the elaborate and the top-level program block's agreeing line, and neither was a
 theorem at abstract `g`.  ⇒ if `rot:` ever goes back to `max(0, g−2)`, `gGradientPrep_R_count_parsed`
@@ -52,7 +52,7 @@ stops closing. -/
 
 qparmspec_def gGradPrepReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gGradientPrep"
 
-/-- ⚠ A SECOND CONTEXT, AND IT HAD TO BE ONE.  `g` is a GADGET parameter, not a file-level `params`
+/-- A SECOND CONTEXT, AND IT HAD TO BE ONE.  `g` is a GADGET parameter, not a file-level `params`
     name, so it is not among the five `gCtx` binds — extending `gCtx` would have moved five `rfl`
     pins for one gadget's benefit.  Same `ctxOf gTopReq` door, same `rbase` argument as §2. -/
 noncomputable def gCtxG (dim g : Nat) : Ctx := ctxOf gTopReq dim [("g", g)]
@@ -63,7 +63,7 @@ theorem gCtxG_vars (dim g : Nat) :
 theorem look_g (dim g : Nat) : (gCtxG dim g).lookupVar "g" = ((g : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, gCtxG_vars]
 
-/-- ★ NINE keys — the widest block in this file, and the `t:`/`rot:`/`clifford:` arms are the
+/-- NINE keys — the widest block in this file, and the `t:`/`rot:`/`clifford:` arms are the
     three shapes (`iteCmp`, `max`, `min`) none of the five columns above exercised. -/
 theorem gGradientPrep_resource_is_the_parse :
     gGradPrepReq.resource =
@@ -84,7 +84,7 @@ def gradPrepCost (g : Nat) : Cost :=
 
 /-! ### §8a THE CLOSED FORM OF `Σ_{j<g} rzCost j`
 
-⚠ Ordinary ℕ induction, NOT a new cost rule: the loop rule (`cost_unrollAsc_sum`) has already run
+Ordinary ℕ induction, NOT a new cost rule: the loop rule (`cost_unrollAsc_sum`) has already run
 by the time these are used, and what is left is a fold over `Finset.range`. -/
 
 theorem rzSum_cliff : ∀ g : Nat, ∑ j ∈ Finset.range g, (rzCost j).cliff = min g 2
@@ -137,7 +137,7 @@ theorem rzSum_meas : ∀ g : Nat, ∑ j ∈ Finset.range g, (rzCost j).meas = 0
       | 2 => rfl
       | _ + 3 => simp [rzCost]
 
-/-- ★ THE REFLECTION.  The loop emits index `g − k − 1` on trip `k`, so every componentwise sum
+/-- THE REFLECTION.  The loop emits index `g − k − 1` on trip `k`, so every componentwise sum
     below is the same sum read the other way round. -/
 theorem rz_reflect (F : Cost → Nat) (g : Nat) :
     ∑ k ∈ Finset.range g, F (rzCost (g - k - 1)) = ∑ j ∈ Finset.range g, F (rzCost j) := by
@@ -146,7 +146,7 @@ theorem rz_reflect (F : Cost → Nat) (g : Nat) :
 
 /-! ### §8b THE SPEC HALF -/
 
-/-- ★★★★ **`gGradientPrep`'s `resource` COLUMN HOLDS** — nine keys, five constrained, and all
+/-- **`gGradientPrep`'s `resource` COLUMN HOLDS** — nine keys, five constrained, and all
     three of `iteCmp`/`max`/`min` carry content rather than being waved through as `lit 0`. -/
 theorem gGradientPrep_R_count_parsed (dim g : Nat) :
     specCostOK gGradPrepReq gDefs 64 (gCtxG dim g) (gradPrepCost g) := by
@@ -213,8 +213,8 @@ theorem gGradientPrep_defines :
   ⟨_, rfl, rfl, rfl⟩
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★ **THE GRADIENT STATE COSTS `{ cliff := g + min(g,2), t := [3 ≤ g], rot := g − 3 }`.**
-    ⚠ Only the `g` argument is constrained; `gradBase` cannot move the vector because `Circ.costN?`
+/-- **THE GRADIENT STATE COSTS `{ cliff := g + min(g,2), t := [3 ≤ g], rot := g − 3 }`.**
+    Only the `g` argument is constrained; `gradBase` cannot move the vector because `Circ.costN?`
     prices by CONSTRUCTOR and never by wire — the same measured fact §6b records. -/
 theorem gGradientPrep_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (gE gradBaseE : GExpr) (m : MapExpr) (hm : m.isId = true) (gv : Nat)
@@ -257,7 +257,7 @@ theorem gGradientPrep_R_count_parsed_holds (dim g : Nat) (env : VarEnv) (off : N
     (gGradientPrep_elab_cost env env off gE gradBaseE m hm g hgE)
     (gGradientPrep_R_count_parsed dim g)
 
-/-- ⚠ ANTI-VACUITY at a NONZERO `g` past the piecewise boundary (`g = 5`: two Cliffords, one `T`,
+/-- ANTI-VACUITY at a NONZERO `g` past the piecewise boundary (`g = 5`: two Cliffords, one `T`,
     two genuine rotations — every one of the four `rzCost` arms is live). -/
 theorem gGradientPrep_column_is_satisfiable :
     SpecCost [("g", 5)] []
@@ -271,7 +271,7 @@ theorem gGradientPrep_unelaborated_call_refuses_to_price (env : VarEnv) :
       (elabAt gGadgets [] 0 env (Circ.call "gGradientPrep" [.var "g", .lit 0] MapExpr.idM))
       = none := rfl
 
-/-- ⚠⚠ THE FOUR-WAY SPLIT IS REAL, MEASURED ON THE ELABORATE.  At `g = 2` there is no `T` and no
+/-- THE FOUR-WAY SPLIT IS REAL, MEASURED ON THE ELABORATE.  At `g = 2` there is no `T` and no
     rotation; at `g = 5` there are both.  A cost walk that filed every `Rz` under one key would
     make these two vectors proportional, and every line above would still be green. -/
 theorem gradPrep_split_is_visible :
@@ -283,7 +283,7 @@ theorem gradPrep_split_is_visible :
       = some { t := 1, cliff := 7, rot := 2 } := by
   constructor <;> rfl
 
-/-! ## §9 ⚠⚠⚠ **THE ONE DEFECT THAT BLOCKS THE OTHER NINETEEN COLUMNS, AS A THEOREM**
+/-! ## §9 **THE ONE DEFECT THAT BLOCKS THE OTHER NINETEEN COLUMNS, AS A THEOREM**
 
 **2026-08-25 — MEASURED, THEN PROVED.  IT IS NOT TWENTY BLOCKERS.  IT IS ONE, AND IT IS OURS.**
 
@@ -309,7 +309,7 @@ at every width, with no drift — so it is a per-release CONSTANT, not a wrong e
 | `conditionalAddPNC(W,p)` | `W−1` | `+2(W−1)` | `cliffCondAdd = 2·pc+12W−13` | `2(W−1)` |
 | `powerProductRelease(k)` | `2^k−k−1` | `5·rel+k+1` | `cliffPPTotal`'s `3·rel` | `2·rel` |
 
-★★ **AND IT IS RUNG 4, NOT RUNG 1–3 — THIS IS OUR TRANSCRIPTION, AND THE PAPER PUBLISHES NO SUCH
+**AND IT IS RUNG 4, NOT RUNG 1–3 — THIS IS OUR TRANSCRIPTION, AND THE PAPER PUBLISHES NO SUCH
 NUMBER AT ALL.**  Checked, not assumed.  `main.tex:989` — *"Essentially all work performed by the
 algorithm is addition, lookup, and 'phaseup' operations"* — and the three bullets that follow
 (`:993`, `:996`, `:998`) give each one a **Toffoli cost and an ancilla cost, and nothing else**.
@@ -321,12 +321,12 @@ agree EXACTLY at every width on all six units above.  **The divergence is confin
 the paper never states.**  That is the cleanest possible reading of rung 4: not a wrong section,
 not a wrong variant, not the author's different cost model — our own arithmetic, in a column we
 added.
-★ AND THE TREE HAS ALREADY RULED ON THIS EXACT QUESTION IN ITS OTHER LANE: `MeasAdder.lean` §4
+AND THE TREE HAS ALREADY RULED ON THIS EXACT QUESTION IN ITS OTHER LANE: `MeasAdder.lean` §4
 records the `8n−6 → 14n−6` correction, whose whole content is the same `+6` per release
 (`MeasAdderResource.release_elab_cost` = `{ cliff := 7, meas := 1 }`).  `Gidney2025.prog` is on
 the wrong side of a ruling this repository already made.
 
-⚠ **THE FIX IS MECHANICAL AND IS NOT MINE TO MAKE** — the artifact is ACCEPTED and this agent does
+**THE FIX IS MECHANICAL AND IS NOT MINE TO MAKE** — the artifact is ACCEPTED and this agent does
 not edit it.  For the owner: `cliffAdd(n) = 14n−13−2` → `14n−15`; `cliffCmp(n) = 13n−3`;
 `cliffBack(bits,p) = 2·popCountBelow(bits+1,p) + 14·bits + 2`; `cliffCondAdd(W,p)` and
 `cliffAddConstNC(W,d)` → `2·pc + 14W − 15`; `cliffAddConst(W,d) → 2·pc + 14W − 6`;
@@ -334,17 +334,17 @@ not edit it.  For the owner: `cliffAdd(n) = 14n−13−2` → `14n−15`; `cliff
 through at least one of those six names, which is why ONE edit unblocks the lane and no proof
 below it can close first.
 
-⚠⚠ **DO NOT "FIX" THIS BY CHANGING `crzCost`.**  `crzCost 0 = 3` is the tree's frozen leaf price
+**DO NOT "FIX" THIS BY CHANGING `crzCost`.**  `crzCost 0 = 3` is the tree's frozen leaf price
 and five columns above are welded to it.  The line that is wrong is the one in the artifact.
 
-★ WHAT FOLLOWS IS THE DIAGNOSTIC ITSELF, WELDED: the subject is the same `elabAt gGadgets …
+WHAT FOLLOWS IS THE DIAGNOSTIC ITSELF, WELDED: the subject is the same `elabAt gGadgets …
 Circ.call` these columns use, the spec side is the same `gDefs`, and the conclusion is a REFUTATION
 of `SpecCost` rather than an assertion about it.  A spec-driven method is supposed to produce
 exactly this when the implementation and the line disagree. -/
 
 qparmspec_def gCmpReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gidneyCompare"
 
-/-- ★ FIVE keys, and `clifford` is an `.app` — the first column in this file whose spec side goes
+/-- FIVE keys, and `clifford` is an `.app` — the first column in this file whose spec side goes
     through a `define` rather than an inline expression. -/
 theorem gidneyCompare_resource_is_the_parse :
     gCmpReq.resource =
@@ -354,7 +354,7 @@ theorem gidneyCompare_resource_is_the_parse :
       , (ResKey.meas, .var "n")
       , (ResKey.clifford, .app "cliffCmp" [.var "n"]) ] := rfl
 
-/-- ⚠⚠ **A PIN ON A CALL CANNOT WITNESS ITS CALLEE** — the `resource` pin above only fixes the
+/-- **A PIN ON A CALL CANNOT WITNESS ITS CALLEE** — the `resource` pin above only fixes the
     `.app` HEAD.  This is the `rfl` against the real `DefEnv` that says what `cliffCmp` IS. -/
 theorem cliffCmp_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffCmp") = some ("cliffCmp", d)
@@ -385,8 +385,8 @@ theorem cliffCmp_evalF (dim n maskBits W width : Nat) :
 
 /-! ### §9a THE MEASURED TABLE — on the ELABORATE, at the shipped parse
 
-⚠ These are `rfl` against `Circ.cost?` of `elabAt gGadgets`, not against a hand-built composite.
-★ `toffoli`, `t`, `meas` and `rot` are RIGHT at every width — `n`, `7n`, `n`, `0` — which is what
+These are `rfl` against `Circ.cost?` of `elabAt gGadgets`, not against a hand-built composite.
+`toffoli`, `t`, `meas` and `rot` are RIGHT at every width — `n`, `7n`, `n`, `0` — which is what
 does not establish the state semantics. The comparator circuit was repaired on 2026-09-11. -/
 
 set_option maxHeartbeats 1000000 in
@@ -402,7 +402,7 @@ theorem gidneyCompare_measured_costs :
       = some { t := 42, toff := 6, cliff := 63, meas := 6 } :=
   ⟨rfl, rfl, rfl⟩
 
-/-- ★★ **THE GAP IS `2 × meas` AT EVERY WIDTH — FLAT.**  `23−19 = 4 = 2·2`, `49−41 = 8 = 2·4`,
+/-- **THE GAP IS `2 × meas` AT EVERY WIDTH — FLAT.**  `23−19 = 4 = 2·2`, `49−41 = 8 = 2·4`,
     `75−63 = 12 = 2·6`.  A per-release constant, not a drifting exponent: that is the arithmetic
     signature of a leaf price differing by a fixed amount, and it is why the fix is six `define`
     lines and not a re-derivation. -/
@@ -412,9 +412,9 @@ theorem gidneyCompare_gap_is_two_per_release :
   ∧ (75 : ℤ) - (11 * 6 - 3) = 2 * 6 := by
   refine ⟨by norm_num, by norm_num, by norm_num⟩
 
-/-! ### §9b ⚠⚠⚠ THE REFUTATION, WELDED
+/-! ### §9b THE REFUTATION, WELDED
 
-★ THE SUBJECT IS THE SAME OBJECT THE FIVE GREEN COLUMNS USE — `elabAt gGadgets [] fuel env
+THE SUBJECT IS THE SAME OBJECT THE FIVE GREEN COLUMNS USE — `elabAt gGadgets [] fuel env
 (Circ.call "gidneyCompare" …)` — and the conclusion is `¬ SpecCost`.  It is stated at the same
 `gCmpReq`/`gDefs`/`gCtx` triple `gidneyCompare_R_count_parsed_holds` WOULD have been stated at, so
 it is not a claim about a look-alike. -/
@@ -427,14 +427,14 @@ it is not a claim about a look-alike. -/
 point** — it was a statement about a defective artifact, and the artifact is no longer defective.
 It has been replaced by the positive fact it predicted, at the same three widths.
 
-★ **THE TRIPWIRE FIRED EXACTLY AS DESIGNED.** Correcting the `.prog` broke `cliffCmp_lookup` — the
+**THE TRIPWIRE FIRED EXACTLY AS DESIGNED.** Correcting the `.prog` broke `cliffCmp_lookup` — the
 `rfl` pin against the real `DefEnv` — and NOTHING ELSE in the file. That is what a callee pin is
 for: `gidneyCompare_resource_is_the_parse` pins only the `.app "cliffCmp" […]` HEAD and would have
 sailed through the edit unmoved, silently certifying the old number.
-⚠ **AND THE PARSE STILL ACCEPTS** — `Gidney2025.prog` is 53 gadgets / 25 specs before and after;
+**AND THE PARSE STILL ACCEPTS** — `Gidney2025.prog` is 53 gadgets / 25 specs before and after;
 this was a `define` right-hand side, not a structural change.
 
-★ RETAINED AS HISTORY: `gidneyCompare_gap_is_two_per_release` is stated in bare numerals
+RETAINED AS HISTORY: `gidneyCompare_gap_is_two_per_release` is stated in bare numerals
 (`23 − (11·2 − 3) = 2·2`, …) so it records what the OLD line said and stays true forever. -/
 
 /-- The current parsed definition agrees with the repaired circuit at widths 2, 4 and 6: 
@@ -448,7 +448,7 @@ theorem gidneyCompare_clifford_key_agrees (dim maskBits W width : Nat) :
   · rw [cliffCmp_evalF dim 4 maskBits W width]; norm_num
   · rw [cliffCmp_evalF dim 6 maskBits W width]; norm_num
 
-/-- ⚠ ANTI-VACUITY FOR THE REFUTATION ITSELF.  A `¬ SpecCost` is worthless if `SpecCost` is
+/-- ANTI-VACUITY FOR THE REFUTATION ITSELF.  A `¬ SpecCost` is worthless if `SpecCost` is
     unsatisfiable at this triple for a boring reason — e.g. the circuit refusing to price.  It does
     price (`gidneyCompare_measured_costs`), and the SAME shape at the SAME width is INHABITED once
     the `clifford` key is the measured one: `specCostOK` holds of the four keys the artifact got
@@ -472,7 +472,7 @@ theorem gidneyCompare_four_of_five_keys_hold (dim maskBits W width : Nat) :
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 4) (by simp only [evalF_var', look_n])
 
-/-! ## §10 ★★★★★ THE ADDER-CHAIN LEDGER, AGAINST `gGadgets`
+/-! ## §10 THE ADDER-CHAIN LEDGER, AGAINST `gGadgets`
 
 §7's table says `gLoop2Step`, `gUnloop2Step`, `gidneyCompare` and `gidneyModAddBack` "need no new
 rule, only `MeasAdderResource.lean`'s chain re-stated against `gGadgets` instead of `genv`" — and
@@ -488,10 +488,10 @@ which would have failed a copied `rfl`:
     from THIS parse — which is why they were `#eval`'d off `gGadgets` first
     (`scripts/ProbeG25Adder.lean`) rather than copied from the sibling lane.
 
-★ Every rule used is IMPORTED: `Grover.cost_seq`, `cost_unrollAsc_const`,
+Every rule used is IMPORTED: `Grover.cost_seq`, `cost_unrollAsc_const`,
 `Core.Ledger.elab_ite_pos`.  No new induction, no new loop walk.
 
-⚠ THE FUEL BUDGETS ARE FORCED BY THE BODIES, not chosen: `1 + depth(body)` for a leaf.  They
+THE FUEL BUDGETS ARE FORCED BY THE BODIES, not chosen: `1 + depth(body)` for a leaf.  They
 coincide with `MeasAdderResource` §R2's because the two parses have the same DEPTH even where they
 differ in associativity — which is a fact about `⨾` nesting, and is why (3) above costs nothing. -/
 
@@ -570,7 +570,7 @@ theorem gidneyInterior_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParam.elab_CX]
   rfl
 
-/-- ⚠ THE INCOMING-CARRY `CX` SITS BEHIND A TRUNCATION GUARD, so the hypothesis IS the guard —
+/-- THE INCOMING-CARRY `CX` SITS BEHIND A TRUNCATION GUARD, so the hypothesis IS the guard —
     stated, not assumed.  At `i = 0` the cost is `cliff 0`, and that degeneracy is visible here
     rather than papered over, exactly as `MeasAdderResource` §R2 keeps it. -/
 theorem gidneyLast_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (iE : GExpr)
@@ -603,7 +603,7 @@ theorem gFinalCxCascade_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §10b THE RELEASE, AND THE THREE REVERSAL CELLS
 
-★ `{ cliff := 7, meas := 1 }` — `H` 1, `measure` 1 `meas`, and the `cif` body `X`+`CZ`+`X`+`X`
+`{ cliff := 7, meas := 1 }` — `H` 1, `measure` 1 `meas`, and the `cif` body `X`+`CZ`+`X`+`X`
 = 1+3+1+1.  **THE `3` IS §9's WHOLE SUBJECT** (`crzCost 0 = { cliff := 3 }`, `CZ = H·CX·H`): the
 artifact's `cliff*` lines used to be written as though it were `1`, and this lemma is the reason
 the corrected `14n−15` / `13n−3` family is the right one. -/
@@ -734,7 +734,7 @@ theorem gidneyMeasFirstRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : N
       (gRelease_elab_cost eenv lenv f _ _ _ _))) ?_
   rfl
 
-/-- ⚠ ANTI-VACUITY FOR §10b, AND IT SEPARATES THE THREE CELLS.  `8`, `10`, `9` — if the walk were
+/-- ANTI-VACUITY FOR §10b, AND IT SEPARATES THE THREE CELLS.  `8`, `10`, `9` — if the walk were
     charging a release by anything coarser than its constructors these would collapse together and
     every composite below would still be green.  Measured on the elaborate. -/
 theorem gidney_release_cells_differ :
@@ -751,11 +751,11 @@ theorem gidney_release_cells_differ :
 
 /-! ### §10c THE THREE LOOPS, AND THE `max(0, n−2)` GUARD
 
-⚠ `gidneyForwardProp` is the one loop in the chain whose FIRST cell differs from the rest
+`gidneyForwardProp` is the one loop in the chain whose FIRST cell differs from the rest
 (`gidneyFirst` at `i = 0`, `gidneyInterior` after), which is what
 `FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest` exists for — imported, not re-derived.
 
-⚠⚠ **THE GUARD `max(0, n−2)` IS THE IDENTITY ON `n−2` AND THE PROOF SAYS SO.**  It parses to
+**THE GUARD `max(0, n−2)` IS THE IDENTITY ON `n−2` AND THE PROOF SAYS SO.**  It parses to
 `GExpr.ifLt 0 (n−2) (n−2) 0`, so its value is `if 0 < n−2 then n−2 else 0` — and on the `else`
 branch `n−2` IS `0` in ℕ.  The artifact's guard is defensive, not semantic; the trip count is
 unmoved.  Stated rather than absorbed, because a guard that DID move the count would change the
@@ -798,7 +798,7 @@ theorem gidneyMeasReverse_defines :
                 [GExpr.sub (GExpr.add (.var "cb") (.var "n")) (.lit 1)] MapExpr.idM)) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★★ **THE FORWARD PROPAGATION LOOP**, at an ABSTRACT trip count `j + 1`.  `1 ≤ nSeg` is not
+/-- **THE FORWARD PROPAGATION LOOP**, at an ABSTRACT trip count `j + 1`.  `1 ≤ nSeg` is not
     tidiness: at zero trips the `ite` on the binder never fires and there is no `gidneyFirst` to
     charge. -/
 theorem gidneyForwardProp_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (mE : GExpr)
@@ -851,8 +851,8 @@ theorem gidneyForward_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
     and_intros <;> first | omega | trivial
 
-/-- ★★★ **THE MEASURED REVERSAL COSTS `{ cliff := 10j + 17, meas := j + 2 }`** at `n = j + 2` —
-    i.e. `10n − 3` Cliffords and `n` measurements.  ⚠ THIS IS WHERE THE `max(0, n−2)` GUARD IS
+/-- **THE MEASURED REVERSAL COSTS `{ cliff := 10j + 17, meas := j + 2 }`** at `n = j + 2` —
+    i.e. `10n − 3` Cliffords and `n` measurements.  THIS IS WHERE THE `max(0, n−2)` GUARD IS
     DISCHARGED: `rw [hnE]` turns the trip count into `if 0 < j + 2 − 2 then j + 2 − 2 else 0`, and
     the `split <;> omega` below is the whole of the argument that it is `j`. -/
 theorem gidneyMeasReverse_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -932,7 +932,7 @@ theorem gidneyCompare_defines :
                     (compareReleaseCirc (.var "n") (.var "cb") (.var "k")))))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★ The `Z` in the middle is `Circ.Rz _ (.lit 0)` — `rzCost 0 = { cliff := 1 }`, a Clifford and
+/-- The `Z` in the middle is `Circ.Rz _ (.lit 0)` — `rzCost 0 = { cliff := 1 }`, a Clifford and
     NOT a rotation, which is why `rot` stays `0` on a gadget that contains an `Rz`. -/
 def compareCost (n : Nat) : Cost :=
   { t := 7 * n, toff := n, cliff := 11 * n - 3, meas := n }
@@ -1005,7 +1005,7 @@ theorem gidneyCompare_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, compareCost, Cost.mk.injEq]
   and_intros <;> first | omega | trivial
 
-/-! ### §10e ★★★★★★ **THE SEVENTH COLUMN — `gidneyCompare`, WELDED**
+/-! ### §10e **THE SEVENTH COLUMN — `gidneyCompare`, WELDED**
 
 The earlier resource repair raised the count to fit the old circuit. The 2026-09-11 coherent
 counterexample exposed a circuit error: the comparator used the adder's AND-NOT release.
@@ -1063,22 +1063,22 @@ theorem gidneyCompare_unelaborated_call_refuses_to_price (env : VarEnv) :
 #verify_clean gidneyCompare_R_count_parsed_holds
 #verify_clean gidneyCompare_column_is_satisfiable
 
-/-! ## §11 ⚠ **THE OPEN COLUMNS, RE-MEASURED 2026-08-25 — §7's TABLE IS STALE, THIS ONE IS DATED**
+/-! ## §11 **THE OPEN COLUMNS, RE-MEASURED 2026-08-25 — §7's TABLE IS STALE, THIS ONE IS DATED**
 
 §7 was retracted once for grouping blockers by SYMPTOM and going stale when its own fixes arrived.
 Its own advice is *"date them, and re-measure before quoting one as current"*, so this note does
 that rather than editing it: **§7's table predates §9's finding AND §9's fix, and every "C" entry
 in it now needs re-measuring, not quoting.**
 
-**⚠ 2026-08-25, LATER THE SAME DAY — THIS COUNT MOVED AND THE TABLE BELOW IS NOW HISTORY.**
+**2026-08-25, LATER THE SAME DAY — THIS COUNT MOVED AND THE TABLE BELOW IS NOW HISTORY.**
 The three units this section calls "ordinary proof work now" were DONE in §12 and §14.
 **10 of 25 columns are welded** — `cxCascade`, `scatterBand`, `mxDescending`, `mzDescending`,
 `ventCorrectAt` (§5/§6), `gGradientPrep` (§8), `gidneyCompare` (§10e), **`gidneyModAddBack` (§12f),
 `gLoop2Step` and `gUnloop2Step` (§14e)**.  Everything below stays because the MEASUREMENTS and the
 `requires` warning are still the record of how they were unblocked — but its "what each still
-needs" list is DISCHARGED, not pending.  ⚠ The remaining fifteen paragraph is still current.
+needs" list is DISCHARGED, not pending.  The remaining fifteen paragraph is still current.
 
-★★ **THREE MORE HAVE NO REMAINING DIVERGENCE — ALL FIVE KEYS AGREE, MEASURED** (✅ ALL THREE NOW
+**THREE MORE HAVE NO REMAINING DIVERGENCE — ALL FIVE KEYS AGREE, MEASURED** (✅ ALL THREE NOW
 PROVED — §12f, §14e)
 (`scripts/ProbeG25Step2.lean`, inside each block's own `requires`, against the corrected
 `cliff*` defines).  They are ordinary proof work now, not blocked on anything:
@@ -1092,14 +1092,14 @@ PROVED — §12f, §14e)
 | `gidneyModAddBack` | `bits=3,p=5` | `t 21 toff 3 cliff 48 meas 4` | `7·bits / bits / cliffBack = 48 / bits+1` |
 | `gidneyModAddBack` | `bits=5,p=21` | `t 35 toff 5 cliff 78 meas 6` | `78` |
 
-⚠⚠ **AND THE FIRST MEASUREMENT OF THESE THREE WAS TAKEN OUTSIDE THEIR OWN `requires` AND WAS
+**AND THE FIRST MEASUREMENT OF THESE THREE WAS TAKEN OUTSIDE THEIR OWN `requires` AND WAS
 MISLEADING.**  `cl = 2, modulus = 7` violates `modulus < 2^cl`, and at those parameters
 `2^n − md·2^(n−cl)` goes NEGATIVE, which ℕ-monus silently clamps to `0` — making `cliffU2Step`
 disagree with the circuit by 2 for a reason that has nothing to do with the circuit.
-★ **MEASURE INSIDE THE `requires`.**  A `resource` line is only a claim where the block's own
+**MEASURE INSIDE THE `requires`.**  A `resource` line is only a claim where the block's own
 precondition holds, and a spec function evaluated outside it is not evidence of anything.
 
-★ WHAT EACH OF THE THREE STILL NEEDED (✅ ALL DONE — §12 and §14; kept because the ROUTE it names
+WHAT EACH OF THE THREE STILL NEEDED (✅ ALL DONE — §12 and §14; kept because the ROUTE it names
 is the route that was taken, and one item on it turned out to be incomplete: it did not see that
 the SPEC half needed an `evalF_pow_nat` that `QParamEval` does not ship — see §14's header):
  * `gidneyModAddBack` — the circuit half needs `prepMaskedP`'s loop, whose cell is a BIT TEST on a
@@ -1107,22 +1107,22 @@ the SPEC half needed an `evalF_pow_nat` that `QParamEval` does not ship — see 
    POPCOUNT BRIDGE the rail already carries.  The spec half needs `popCountBelow` through
    `SExpr.evalF`'s `.sum` arm.  Both halves then compose over §10's leaves.
  * `gLoop2Step` / `gUnloop2Step` — the same two pieces, plus `Circ.embed` (their bodies are
-   `@ shift(dlogBase)` calls).  ⚠ `Circ.costN?`'s `.embed` arm is TRANSPARENT
+   `@ shift(dlogBase)` calls).  `Circ.costN?`'s `.embed` arm is TRANSPARENT
    (`GateLang.lean:2019`), which is why they price at all; do not assume it, it is measured above.
 
-⚠ `gidneyAddNoCarry`'s own loop — which all three go through — is the one shape §10 does NOT
+`gidneyAddNoCarry`'s own loop — which all three go through — is the one shape §10 does NOT
 cover: its LAST cell differs (trip `n−2` is `gidneyMeasFirstRev`, trips below it are
 `gidneyMeasInteriorRev`), and `cost_unrollAsc_head_rest` sees a differing HEAD, not a differing
 tail.  `cost_unrollAsc_sum` at `x k := if n−2−k ≠ 0 then {cliff 10, meas 1} else {cliff 9, meas 1}`
 plus one `Finset.sum_range_succ` peel is the route; **that is arithmetic, not a missing rule.**
 
-⚠ THE REMAINING FIFTEEN (`lookupPP`, `gQftMeasure`, `gLoop1`…`gUnloop3`, `gOnePrime`,
+THE REMAINING FIFTEEN (`lookupPP`, `gQftMeasure`, `gLoop1`…`gUnloop3`, `gOnePrime`,
 `gApproxModexp`, `tailAfterPrimes`, `gidney2025`) are UNMEASURED against the corrected defines as
 of this note.  They all run through `cliffLk`/`cliffPPTotal` or `cliffAdd`, all of which moved in
 `256e8a20`, so **§7's "blocked on C" verdict on them is exactly the stale kind of claim this
 section exists to stop being quoted.  Re-measure first.**
 
-⚠ SEPARATELY AND STILL OPEN, none of them touched by any column above:
+SEPARATELY AND STILL OPEN, none of them touched by any column above:
  * `Gidney2025.prog:996` writes `ell+1` slots no `when` reads, and `measU3` charges for them —
    dead and over-counted (`mzDescending` has no `H`, so its band being unread is FORCED).
  * the vents are AIMED wrong (`main.tex:1304-1313`, adjudicated CONFIRMED) — PHASE-ONLY, zero

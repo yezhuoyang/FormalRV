@@ -71,7 +71,7 @@ def pEval (π : Option GExpr) (Fi D : VarEnv) (w : Nat) : Nat :=
 /-- Every formal name of the library. -/
 def formals (gs : GadgetEnv) : List String := gs.flatMap (·.params)
 
-/-- ★ **The relation between the source's context and the inlined term's**: the source reads
+/-- **The relation between the source's context and the inlined term's**: the source reads
 every free variable as the inlined term reads it through its actual expressions, its wire map is
 the inlined one after the symbolic placement, the inlined formals are formal names, and no actual
 expression mentions `#i`. -/
@@ -176,7 +176,7 @@ theorem get_cons (k : String) (n : Nat) (E : VarEnv) (x : String) :
   · subst h; simp
   · simp [h]
 
-/-- ★ **The relation under a binder `v`**: both sides bind `v` in the dynamic environment and drop
+/-- **The relation under a binder `v`**: both sides bind `v` in the dynamic environment and drop
 the formals it shadows. -/
 theorem Rel.bind {v : String} {σ σ' : List (String × GExpr)} {π : Option GExpr}
     {Fi Fo D : VarEnv} {Wi Wo : Nat → Nat} {c b : Circ} (R : Rel gs ae σ π Fi Fo D Wi Wo c)
@@ -548,7 +548,7 @@ theorem pred_rel {σ : List (String × GExpr)} {π : Option GExpr} {Ti To D : Va
 /-! ## The walk keeps what the source executes to -/
 
 set_option maxHeartbeats 8000000 in
-/-- ★★ **The walk keeps what the source executes to**: when the inlined term, placed and
+/-- **The walk keeps what the source executes to**: when the inlined term, placed and
 substituted as the elaborator would (`ei`, `Ti`), executes from fuel `f` on in the inlined library,
 the source term, placed and substituted in the related context (`eo`, `To`), executes to the same
 command in the source library. -/
@@ -999,7 +999,7 @@ theorem walk_sound {gs' : GadgetEnv} {K : Nat} (hI : InlinedLib gs gs' K) (hlib 
               exact ⟨_, hplo, hgo.mpr hg⟩
 
 
-/-- ★★★★ **Map inlining preserves eventual source execution**: when `mapInline gs prog` returns
+/-- **Map inlining preserves eventual source execution**: when `mapInline gs prog` returns
 `(gs', prog')`, every command the inlined source eventually lowers to is one the source eventually
 lowers to.  The source's conditions: the covered shapes (`LibOK`, `shapeB`, no `embed`), no
 implicit read named like a formal (`AmbientOK`), and `#i` only inside maps (`IdxOK`, `idxFree`). -/

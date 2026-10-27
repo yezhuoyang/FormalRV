@@ -21,7 +21,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareLoop3Coherent (BrInv keyL keyBranch keyL_congr)
 
-/-- ★ a spectator-local stage writing the records `N` on its region, from its member branch rows -/
+/-- a spectator-local stage writing the records `N` on its region, from its member branch rows -/
 theorem stage_local_branch {dim : Nat} {ι κ : Type} (W B R N : List Nat)
     (hW : ∀ w ∈ W, w < dim) (hB : ∀ w ∈ B, w < dim) (hR : ∀ w ∈ R, w < dim)
     (hN : ∀ w ∈ N, w < dim)
@@ -85,7 +85,7 @@ theorem stage_local_branch {dim : Nat} {ι κ : Type} (W B R N : List Nat)
 
 #verify_clean stage_local_branch
 
-/-- ★ a spectator-local stage reading the invariant's records `W`: its member labels at a
+/-- a spectator-local stage reading the invariant's records `W`: its member labels at a
 reading hold the reading on `W`, and its rows hold at each reading -/
 theorem stage_local_keyed {dim : Nat} {ι κ : Type} (W B R : List Nat) (hW : ∀ w ∈ W, w < dim)
     (hB : ∀ w ∈ B, w < dim) (hR : ∀ w ∈ R, w < dim)

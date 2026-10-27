@@ -98,7 +98,7 @@ def paramPPM (bits N a ainv : Nat) : PPMProg :=
 def groundPPM (bits N a ainv : Nat) : PPMProg :=
   (Circ.toPPM? [] [] 0 40 0 (shorArith bits N a ainv)).getD []
 
--- ★ THE COMMUTING SQUARE, numerically, at four parameter tuples
+-- THE COMMUTING SQUARE, numerically, at four parameter tuples
 #guard paramPPM 2 3 2 2 == groundPPM 2 3 2 2
 #guard paramPPM 2 3 1 1 == groundPPM 2 3 1 1
 #guard paramPPM 3 5 2 3 == groundPPM 3 5 2 3
@@ -267,7 +267,7 @@ theorem P_ForRangeH {env aenv off} {v : String} {lo hi : GExpr} {b : Circ}
     simp only [hk]
     exact foldr_some_bridge _ _
 
-/-- **★ THE SQUARE COMMUTES.**  One rule application per constructor. -/
+/-- **THE SQUARE COMMUTES.**  One rule application per constructor. -/
 theorem sqAt : ∀ (c : Circ) (env : VarEnv) (aenv : ArrEnv) (off : Nat), SqAt env aenv off c := by
   intro c
   induction c with
@@ -290,7 +290,7 @@ theorem sqAt : ∀ (c : Circ) (env : VarEnv) (aenv : ArrEnv) (off : Nat), SqAt e
   | forRangeH v lo hi b ih => exact fun e a o => P_ForRangeH (fun k => ih _ a o)
   | forRangeDown v hi b ih => exact fun e a o => P_ForRangeDown (fun k => ih _ a o)
 
-/-- **★★ THE PARAMETRIC COMPILATION INSTANTIATES TO THE GROUND ONE**, at every environment.
+/-- **THE PARAMETRIC COMPILATION INSTANTIATES TO THE GROUND ONE**, at every environment.
 Therefore every semantic theorem already proved about the ground route transfers verbatim. -/
 theorem toPPMSym_elab (c : Circ) (p : PPMSym) (h : Circ.toPPMSym c = some p)
     (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) :

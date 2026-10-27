@@ -21,7 +21,7 @@ set_option maxHeartbeats 3000000
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedPreparation
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisMulConst
 open FormalRV.QParamSpec.BasisCosetPrep FormalRV.QParamSpec.BasisCosetReadout

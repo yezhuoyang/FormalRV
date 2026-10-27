@@ -39,7 +39,7 @@ def preDriver (wExp wMul W bits cm gSep pieceLen pB wB ob ab zn eb ctrl nM nE wr
     preMulFromLow Q (bits + cm) cm wB ob ab ∧ preInsert Q bits cm gSep wB ab ∧
     Q ≤ cb ∧ rb = nM * wr ∧ cb + rb + nE ≤ D
 
-/-- ★ **The Zhou2025 contracts**: the driver's, and GE2021's for every other name. -/
+/-- **The Zhou2025 contracts**: the driver's, and GE2021's for every other name. -/
 def ZK (g : String) : Contract :=
   if g = "zhRecycled" then
     ⟨fun e o ↦ o = 0 ∧ preDriver Q D (val e "wExp") (val e "wMul") (val e "W") (val e "bits")
@@ -67,7 +67,7 @@ local macro "zcall" : tactic => `(tactic| (
       Runway, preMulFromLow, preInsert, preAdder, Disj, pieces, regW, zone] <;>
     simp))
 
-/-- ★★ **The driver meets its contract**: both runway preparations, the multiplications and the
+/-- **The driver meets its contract**: both runway preparations, the multiplications and the
 `hadamards` by their contracts; the readout's rotations as synthesized runs, its measurements and
 branches on records below `D`. -/
 theorem ok_driver : GadgetKP zhSourceGadgets (SynthOK D ae) D ae (ZK Q D) "zhRecycled" := by
@@ -115,7 +115,7 @@ theorem source_names : (zhSourceGadgets.map (·.name)).all
       n == "zhRecycled") = true := by
   decide +kernel
 
-/-- ★★★ **The Zhou library meets its admission contracts**: the 40 GE2021 members by GE2021's
+/-- **The Zhou library meets its admission contracts**: the 40 GE2021 members by GE2021's
 proofs (`libKP_transfer`), the driver by `ok_driver`. -/
 theorem libKP (hQD : Q ≤ D) : LibKP zhSourceGadgets (SynthOK D ae) D ae (ZK Q D) := by
   refine libKP_transfer
@@ -139,7 +139,7 @@ theorem libKP (hQD : Q ≤ D) : LibKP zhSourceGadgets (SynthOK D ae) D ae (ZK Q 
       · exact hg hall
       · exact h hall
 
-/-- ★★★ **The program body is admitted against the contracts**, at every parameter point meeting
+/-- **The program body is admitted against the contracts**, at every parameter point meeting
 the row's layout, with the quantum width `ctrl + 1` and a data width covering the records. -/
 theorem main_admitted (v : String → Nat) (env : VarEnv)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env ae = v name)

@@ -79,7 +79,7 @@ theorem libCompiled_raw : ∀ (gs : GadgetEnv) (genvC : PPMGadgetEnv),
 
 /-! ## The endpoint, with calls and synthesis -/
 
-/-- ★★★★★ **The pass chain's endpoint, for programs with calls.**  The source library is closed
+/-- **The pass chain's endpoint, for programs with calls.**  The source library is closed
 and `callOK`; the target library is the source library compiled gadget by gadget; the body is
 admitted to call depth `n`, with the synthesised runs `admS` admits sound (`hsynth`).  Then, once
 the program's preparations and records fit the layout, the printed body over the printed library
@@ -101,7 +101,7 @@ theorem ground_endpoint_calls (gs : GadgetEnv) (policy : Synthesis.Policy)
       (callSound gs genvC ae dim D Bmax Rmax policy eps admS hsynth hgs hlibC n) hsynth c T hT
       hshift (rootCfg ab mb ma) env (rootCfg_layout ae hD hA hR hM) (fun R hR ↦ hadm R hR))
 
-/-- ★★★★★★ **The pass chain's endpoint, with synthesis.**  As `ground_endpoint_calls`, with the
+/-- **The pass chain's endpoint, with synthesis.**  As `ground_endpoint_calls`, with the
 synthesised runs admitted by `SynthOK` and the policy certified (`SynthCert`): the artifact's
 channel is within `Σ eps` of its synthesis requests — the `Σ synthEps` of the cost model — of the
 source's, in the observable (trace-distance) sense, up to junk on fresh resources. -/

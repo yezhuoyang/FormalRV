@@ -17,7 +17,7 @@ import FormalRV.Arithmetic.Adder
 import FormalRV.Arithmetic.Cuccaro.CuccaroFull
 import FormalRV.Arithmetic.Cuccaro.CuccaroDecoded
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -210,4 +210,4 @@ def cuccaroAdder : Adder where
     rw [← hagree q (by unfold inBlock; omega) (by intro i hi; constructor <;> omega)]
     exact hclean
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

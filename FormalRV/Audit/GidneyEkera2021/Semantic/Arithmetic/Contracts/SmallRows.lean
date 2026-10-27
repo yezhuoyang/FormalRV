@@ -16,7 +16,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
--- ⚠ `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
+-- `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
 
@@ -32,13 +32,13 @@ The whole block, as parsed:
       assumes   {{ |0⟩_q[ctrl] }}
       ensures   {{ |1⟩_q[ctrl] }}
 
-★ It is the smallest genuine triple in the three papers: no binder, one wire, one gate.  It is
+It is the smallest genuine triple in the three papers: no binder, one wire, one gate.  It is
 here FIRST because everything above it in the difficulty order reuses this exact skeleton —
 `_lower` by `rfl` at a stated fuel, then §4's driver fed one basis action. -/
 
 /-! ### §2a THE CIRCUIT — the parsed CALL, lowered
 
-⚠⚠ THE FUEL IS PART OF THE STATEMENT, AND `F+1` IS NOT ENOUGH — measured, not guessed.  A `.call`
+THE FUEL IS PART OF THE STATEMENT, AND `F+1` IS NOT ENOUGH — measured, not guessed.  A `.call`
 consumes one level and the LEAF consumes another (`Elab.elab_X` fires at `f+1`), so a one-gate
 gadget lowers at `F+2`.  At `F+1` the body sits UN-ELABORATED at symbolic fuel and the `rfl` fails
 with a metavariable mismatch that points at the call, not at the gate.  `CorpusArithCuccaro`'s
@@ -46,7 +46,7 @@ with a metavariable mismatch that points at the call, not at the gate.  `CorpusA
 
 /-! ### §2b THE ROW — §4's driver, fed one basis action
 
-★ The action is `update _ cw true`: the `assumes` writes `false` on wire `cw`, `X` flips it, and
+The action is `update _ cw true`: the `assumes` writes `false` on wire `cw`, `X` flips it, and
 the `ensures` reads `true` there.  That is the ENTIRE content of the row; the driver discharges
 the matrix algebra and the projector support. -/
 
@@ -57,7 +57,7 @@ lowering and the existing band matrix. The former zero-background row has been r
 -/
 
 set_option maxHeartbeats 1000000 in
-/-- ★ the Hadamard layer, reached through a CALL.  ⚠ `Ex1.hBandCom` is the CONTIGUOUS band, and
+/-- the Hadamard layer, reached through a CALL.  `Ex1.hBandCom` is the CONTIGUOUS band, and
 `hBandCom_eq_hBandComW` is what lets §14d′'s family-indexed bridge lower it. -/
 theorem hadamards_lower {aenv : ArrEnv} (dim regBase cm F : Nat) (env venv : List (String × Nat)) :
     (elabAt geGadgets aenv (F + 3) env

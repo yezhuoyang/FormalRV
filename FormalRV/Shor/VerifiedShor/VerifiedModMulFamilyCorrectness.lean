@@ -2,23 +2,23 @@ import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.ShorSuccessProbabilityTheorems
 import FormalRV.Shor.VerifiedShor.VerifiedShorTheorem
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
-open FormalRV.Framework (Gate)
-open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.SQIRPort
+open FormalRV.Arithmetic
+open FormalRV.Framework (Gate)
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
 
 
@@ -31,10 +31,10 @@ theorem correct
     (h_setting : ShorSetting a r N m (canonicalBits N))
     (h_inv : a * ainv % N = 1) :
     FormalRV.SQIRPort.probability_of_success a r N m (canonicalBits N)
-      (FormalRV.BQAlgo.sqir_modmult_rev_anc (canonicalBits N))
-      (FormalRV.BQAlgo.f_modmult_circuit_verified_bits a ainv N (canonicalBits N))
+      (FormalRV.Arithmetic.sqir_modmult_rev_anc (canonicalBits N))
+      (FormalRV.Arithmetic.f_modmult_circuit_verified_bits a ainv N (canonicalBits N))
       ≥ FormalRV.SQIRPort.κ / (Nat.log2 N : ℝ)^4 :=
-  FormalRV.BQAlgo.Shor_correct_with_sqir_verified_modmult_canonical_bits
+  FormalRV.Arithmetic.Shor_correct_with_sqir_verified_modmult_canonical_bits
     a r N m ainv h_setting h_inv
 
 /-- **General verified Shor theorem** — user picks the data-register
@@ -51,10 +51,10 @@ theorem correct_general
     (h_sizing : CircuitSizing N bits)
     (h_inv : a * ainv % N = 1) :
     FormalRV.SQIRPort.probability_of_success a r N m bits
-      (FormalRV.BQAlgo.sqir_modmult_rev_anc bits)
-      (FormalRV.BQAlgo.f_modmult_circuit_verified_bits a ainv N bits)
+      (FormalRV.Arithmetic.sqir_modmult_rev_anc bits)
+      (FormalRV.Arithmetic.f_modmult_circuit_verified_bits a ainv N bits)
       ≥ FormalRV.SQIRPort.κ / (Nat.log2 N : ℝ)^4 :=
-  FormalRV.BQAlgo.Shor_correct_with_sqir_verified_modmult_usable
+  FormalRV.Arithmetic.Shor_correct_with_sqir_verified_modmult_usable
     a r N m bits ainv h_setting h_sizing h_inv
 
 /-- **Parametric verified Shor theorem** — user supplies their own
@@ -66,7 +66,7 @@ theorem correct_parametric
     (h_wt : ∀ i, i < m → FormalRV.SQIRPort.uc_well_typed (u i)) :
     FormalRV.SQIRPort.probability_of_success a r N m n anc u
       ≥ FormalRV.SQIRPort.κ / (Nat.log2 N : ℝ)^4 :=
-  FormalRV.BQAlgo.Shor_correct_var_relaxed a r N m n anc u h_setting h_modmul h_wt
+  FormalRV.Arithmetic.Shor_correct_var_relaxed a r N m n anc u h_setting h_modmul h_wt
 
 /-! ## Framework interface: pluggable verified modular multipliers
 
@@ -112,4 +112,4 @@ structure VerifiedModMulFamily (a N bits anc : Nat) where
   /-- Every iterate is well-typed at total dimension `bits + anc`. -/
   wellTyped : ∀ i, FormalRV.SQIRPort.uc_well_typed (family i)
 
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

@@ -26,7 +26,7 @@ import FormalRV.Arithmetic.Windowed.WindowedCircuit
 
 namespace FormalRV.Shor.WindowedComposed
 
-open FormalRV.Framework FormalRV.BQAlgo FormalRV.Shor.MeasUncompute
+open FormalRV.Framework FormalRV.Arithmetic FormalRV.Shor.MeasUncompute
 
 /-! ### Folding a sequence of sub-circuits, with additive Toffoli accounting -/
 
@@ -120,7 +120,7 @@ theorem tcount_modExp (w W bits : Nat) (T : Nat → Nat) (numMults numWin : Nat)
     obtain ⟨j, _, rfl⟩ := hg
     exact tcount_multiplication _ _ _ _ _ _
 
-/-- **★ END-TO-END STRUCTURAL TOFFOLI COUNT ★** of the full modular exponentiation,
+/-- **END-TO-END STRUCTURAL TOFFOLI COUNT ** of the full modular exponentiation,
     composed from the babbush lookup-addition Gidney actually implements:
       `numMults · 2 · numWin · ((2^w − 1) + 2·bits)`. -/
 theorem toffoli_modExp (w W bits : Nat) (T : Nat → Nat) (numMults numWin : Nat) :

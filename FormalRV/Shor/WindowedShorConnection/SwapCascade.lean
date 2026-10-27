@@ -2,13 +2,13 @@
    Part of the `WindowedShorConnection` re-export shim (same namespace). -/
 import FormalRV.Shor.WindowedShorConnection.SwapAtoms
 
-namespace FormalRV.BQAlgo.WindowedShorConnection
+namespace FormalRV.Arithmetic.WindowedShorConnection
 
 open FormalRV.SQIRPort
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
-open VerifiedShor
-open VerifiedShor.Windowed
+open FormalRV.Arithmetic
+open FormalRV.Shor.VerifiedShor
+open FormalRV.Shor.VerifiedShor.Windowed
 
 /-! ## §5e. Gap-1 `h_tw` — the target↔windows SWAP cascade.
 
@@ -408,4 +408,4 @@ theorem swapTargetWindows_h_tw (bits acc w : Nat)
     (fun i j _ _ hij => by unfold wb1Idx; omega)
 
 
-end FormalRV.BQAlgo.WindowedShorConnection
+end FormalRV.Arithmetic.WindowedShorConnection

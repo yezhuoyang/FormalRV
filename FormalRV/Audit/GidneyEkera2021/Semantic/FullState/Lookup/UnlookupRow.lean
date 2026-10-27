@@ -188,7 +188,7 @@ theorem tbar_bounds {c : Ctx} {A : SExpr} {W w : Nat} (hW : c.lookupVar "W" = (W
   ⟨valN_toN (valN_var _ _ _ _ _ hW), valN_toN (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
     (halfLo_newA (F + 3) _ A hA.1 (hA.2 _ _ i 0).1))⟩
 
-/-- ★ the parsed packed-table conjunct gives the table law -/
+/-- the parsed packed-table conjunct gives the table law -/
 theorem tbar_decode (F : Nat) (c : Ctx) {A O : SExpr} {W w tv : Nat} {T tb : Nat → Nat}
     (hW : c.lookupVar "W" = (W : ℂ)) (hA : ReadsAt c A w) (hO : ReadsAt c O tv)
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ))
@@ -206,7 +206,7 @@ theorem tbar_decode (F : Nat) (c : Ctx) {A O : SExpr} {W w tv : Nat} {T tb : Nat
     A O (.var "i") (.var "lo") _ w tv i lo T tb ho h1 h2 h3 h4
     (fun a _ ↦ harrT (tv + a)) (harr _) hg'
 
-/-- ★ the table law gives the parsed packed-table conjunct -/
+/-- the table law gives the parsed packed-table conjunct -/
 theorem tbar_encode (F : Nat) (c : Ctx) {A O : SExpr} {W w tv : Nat} {T tb : Nat → Nat}
     (hW : c.lookupVar "W" = (W : ℂ)) (hA : ReadsAt c A w) (hO : ReadsAt c O tv)
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ))

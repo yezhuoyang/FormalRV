@@ -151,7 +151,7 @@ private theorem prime_of_clauseD (de : DefEnv) {nn : String} (hd : OffsetFactorD
       (valN_lit _ _ _ _) h
     exact this (Nat.mod_eq_zero_of_dvd hadvd)
 
-/-- ★★ **The factor clauses of the offset reduction, decoded**: distinct primes `p, q` with
+/-- **The factor clauses of the offset reduction, decoded**: distinct primes `p, q` with
 `N = pq` and `p + q = 2(ehD + 2^ehM + 1)`. -/
 theorem factorization_of_fieldsD (de : DefEnv) {nn : String} (hd : OffsetFactorDefs de nn) (F : Nat)
     (d m N : Nat) (c : Ctx)

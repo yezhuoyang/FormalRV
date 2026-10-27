@@ -5,7 +5,7 @@
 
   One fold over `QParamPPMAST`, collecting every `.call` with the argument list it was given.
 
-  ⚠ THIS IS A FACT ABOUT THE LANGUAGE, NOT ABOUT ANY EXAMPLE.  It lived in a cross-example sweep
+  THIS IS A FACT ABOUT THE LANGUAGE, NOT ABOUT ANY EXAMPLE.  It lived in a cross-example sweep
   file next to two theorems that used it; both of those are now per-example, and the fold is here
   because `QParamPPM` is where things true of every PPM program belong.
 

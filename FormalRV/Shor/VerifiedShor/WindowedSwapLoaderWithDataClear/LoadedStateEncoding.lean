@@ -1,10 +1,10 @@
 /- WindowedSwapLoaderWithDataClear — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedSwapLoaderWithDataClear.LoaderAdapterBitExtraction
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
@@ -214,8 +214,8 @@ noncomputable def windowedSwapLoadAdapter
       Gate.seq
         (windowedSwapLoadAdapter bits b0Idx b1Idx n)
         (Gate.seq
-          (FormalRV.BQAlgo.qubit_swap (bits - 1 - 2 * n) (b0Idx n))
-          (FormalRV.BQAlgo.qubit_swap (bits - 1 - (2 * n + 1)) (b1Idx n)))
+          (FormalRV.Arithmetic.qubit_swap (bits - 1 - 2 * n) (b0Idx n))
+          (FormalRV.Arithmetic.qubit_swap (bits - 1 - (2 * n + 1)) (b1Idx n)))
 
 /-- Zero-window SWAP loader is the identity. -/
 @[simp] theorem windowedSwapLoadAdapter_zero
@@ -229,8 +229,8 @@ noncomputable def windowedSwapLoadAdapter
       = Gate.seq
           (windowedSwapLoadAdapter bits b0Idx b1Idx n)
           (Gate.seq
-            (FormalRV.BQAlgo.qubit_swap (bits - 1 - 2 * n) (b0Idx n))
-            (FormalRV.BQAlgo.qubit_swap
+            (FormalRV.Arithmetic.qubit_swap (bits - 1 - 2 * n) (b0Idx n))
+            (FormalRV.Arithmetic.qubit_swap
               (bits - 1 - (2 * n + 1)) (b1Idx n))) := rfl
 
 /-- **Frame property: preserves positions disjoint from all sources
@@ -266,11 +266,11 @@ theorem windowedSwapLoadAdapter_preserves_disjoint
     have h_p_ne_b0n : p ≠ b0Idx n := h_p_ne_b0 n (Nat.lt_succ_self n)
     have h_p_ne_b1n : p ≠ b1Idx n := h_p_ne_b1 n (Nat.lt_succ_self n)
     -- Outer qubit_swap.
-    rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_swap1_n]
+    rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_swap1_n]
     rw [FormalRV.Framework.update_neq _ _ _ _ h_p_ne_b1n]
     rw [FormalRV.Framework.update_neq _ _ _ _ h_p_ne_src1n]
     -- Inner qubit_swap.
-    rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_swap0_n]
+    rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_swap0_n]
     rw [FormalRV.Framework.update_neq _ _ _ _ h_p_ne_b0n]
     rw [FormalRV.Framework.update_neq _ _ _ _ h_p_ne_src0n]
     -- Apply IH on the prefix.
@@ -284,4 +284,4 @@ theorem windowedSwapLoadAdapter_preserves_disjoint
 
 
 end Windowed
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

@@ -1,7 +1,7 @@
 /- ForwardFaithfulness — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.AdderAndConstReadFrames
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -411,4 +411,4 @@ theorem modAddConstArithmeticSpec_eq_mod
   exact h1
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -91,13 +91,13 @@ theorem claims_railNorm (ρ : Res) (aenv : ArrEnv) (p : QParamPPMAST) (env : Var
     claims ρ aenv (railNorm p) env = claims ρ aenv p env := by
   simp only [railNorm, normApp, claims_seqAll, claims_leavesOf, claims_measNorm]
 
-/-- ★ **The printed artifact claims what the compiled term claims.** -/
+/-- **The printed artifact claims what the compiled term claims.** -/
 theorem claims_printed (ρ : Res) (aenv : ArrEnv) (p : QParamPPMAST) (env : VarEnv) :
     claims ρ aenv (printed p) env = claims ρ aenv p env := by
   rw [printed, claims_railNorm,
     claims_mapExprs (fun e env aenv => GExpr.canonOrSelf_eval env aenv e)]
 
-/-- ★★ **An artifact body that is the printed compilation of a source body reuses no resource**:
+/-- **An artifact body that is the printed compilation of a source body reuses no resource**:
 in every execution no ancilla site is prepared twice and no outcome record is written twice. -/
 theorem printed_no_reuse {c : Circ} {T : QParamPPMAST} (h : (compileK c).map printed = some T)
     (ρ : Res) (aenv : ArrEnv) (env : VarEnv) : (claims ρ aenv T env).Nodup := by
@@ -139,7 +139,7 @@ theorem compileGadgets_mem : ∀ {gs : GadgetEnv} {ts : List PPMGadget},
           · obtain ⟨g', hg', h1, h2, h3⟩ := compileGadgets_mem hts t ht'
             exact ⟨g', List.mem_cons_of_mem _ hg', h1, h2, h3⟩
 
-/-- ★ **No gadget of an artifact that is the compilation of its source reuses a resource.** -/
+/-- **No gadget of an artifact that is the compilation of its source reuses a resource.** -/
 theorem compileGadgets_no_reuse {gs : GadgetEnv} {ts : List PPMGadget}
     (h : compileGadgets gs = some ts) (t : PPMGadget) (ht : t ∈ ts)
     (ρ : Res) (aenv : ArrEnv) (env : VarEnv) : (claims ρ aenv t.body env).Nodup := by

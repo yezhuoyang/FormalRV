@@ -1,7 +1,7 @@
 /-
   FormalRV.Shor.ProgramAdapters.VanillaRelaxed
   ────────────────────────────────────────────
-  ★ REPAIR: the frozen-program vanilla-Shor capstone applied to NO odd modulus.
+  REPAIR: the frozen-program vanilla-Shor capstone applied to NO odd modulus.
 
   ## The defect
 
@@ -47,7 +47,7 @@ import FormalRV.Shor.VerifiedShor.VerifiedShorTheorem
 
 namespace FormalRV.Shor.ProgramAdapters
 
-open FormalRV.SQIRPort FormalRV.BQAlgo
+open FormalRV.SQIRPort FormalRV.Arithmetic
 open FormalRV.Shor.ProgramAdapters.SpecTransplant
 open FormalRV.Shor.ProgramAdapters.Denote
 open FormalRV.Shor.ProgramAdapters.DenoteU
@@ -160,7 +160,7 @@ theorem witness15_sizing : VerifiedCircuitSizing 15 5 :=
 
 theorem witness15_inv : (2 * 8) % 15 = 1 := by norm_num
 
-/-- **★ THE CANARY — the frozen program's bound, fully discharged, at an ODD modulus.**
+/-- **THE CANARY — the frozen program's bound, fully discharged, at an ODD modulus.**
 
 No hypotheses.  `N = 15`, and the bound holds.  The strict capstone
 (`DenoteU.shorProgram_succeedsU`) cannot state this: §1's `strict_hyps_exclude_odd` proves its

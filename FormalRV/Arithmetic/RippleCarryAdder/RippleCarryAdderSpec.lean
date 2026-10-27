@@ -22,7 +22,7 @@ import FormalRV.PPM.Magic.GidneyAND
 import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -123,4 +123,4 @@ def inputF_1_plus_1_tickD : Nat → Bool
   | 1 => true   -- target[0] = 1 (LSB)
   | _ => false
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

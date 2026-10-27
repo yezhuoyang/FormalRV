@@ -29,7 +29,7 @@ import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 namespace FormalRV.Shor.RepeatedRuns
 
-/-- ★ **`k` runs all fail with probability at most `(1 - p)^k`.** -/
+/-- **`k` runs all fail with probability at most `(1 - p)^k`.** -/
 theorem all_fail_le {p : ℝ} (f : ℕ → ℝ) (hf0 : ∀ i, 0 ≤ f i) (hf : ∀ i, f i ≤ 1 - p) (k : ℕ) :
     ∏ i ∈ Finset.range k, f i ≤ (1 - p) ^ k := by
   calc ∏ i ∈ Finset.range k, f i
@@ -50,7 +50,7 @@ theorem one_sub_pow_le_exp (p : ℝ) (hp : p ≤ 1) (k : ℕ) :
         congr 1
         ring
 
-/-- ★★ **The expected number of runs is at most `1/p`.**  The sum of the probabilities that the
+/-- **The expected number of runs is at most `1/p`.**  The sum of the probabilities that the
 first `k` runs all fail converges, and it is at most `1/p`. -/
 theorem expected_shots_le {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) (f : ℕ → ℝ)
     (hf0 : ∀ i, 0 ≤ f i) (hf : ∀ i, f i ≤ 1 - p) :

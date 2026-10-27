@@ -28,7 +28,7 @@ open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthL ctDepthT)
 open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.GidneyEkera2021.Compilation
 
-/-- ★★★★★★★ **Every gadget row of `GE2021.qppm` meets its printed located row, conditional on its
+/-- **Every gadget row of `GE2021.qppm` meets its printed located row, conditional on its
 source row.**  For every gadget row `d` of the artifact (`geRows`, `ge_names`), at every parameter
 point where the gadget's SOURCE row holds of its elaborated call in the source's `define` table
 (`hsrc`), the call meets the paper's admission contract `Admission.K Q D` (`hpre`, `Q ≤ D`), the

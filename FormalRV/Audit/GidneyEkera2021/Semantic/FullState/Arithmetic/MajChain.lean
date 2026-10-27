@@ -15,7 +15,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs)
 open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves (MCtx MGeom mReq)
@@ -215,9 +215,9 @@ theorem majority_carry (x y k : Nat) :
     majority (carryB k x y) (x.testBit k) (y.testBit k) = carryB (k + 1) x y := by
   rw [← adder_carry_eq_carryB x y (k + 1), ← adder_carry_eq_carryB x y k]
   show _ = xor (xor (Nat.testBit x k && Nat.testBit y k)
-      (Nat.testBit y k && FormalRV.BQAlgo.Adder.carry false k _ _))
-    (Nat.testBit x k && FormalRV.BQAlgo.Adder.carry false k _ _)
-  cases FormalRV.BQAlgo.Adder.carry false k (fun i => Nat.testBit x i) (fun i => Nat.testBit y i)
+      (Nat.testBit y k && FormalRV.Arithmetic.Adder.carry false k _ _))
+    (Nat.testBit x k && FormalRV.Arithmetic.Adder.carry false k _ _)
+  cases FormalRV.Arithmetic.Adder.carry false k (fun i => Nat.testBit x i) (fun i => Nat.testBit y i)
     <;> cases x.testBit k <;> cases y.testBit k <;> rfl
 
 theorem majA_zero (n addBase : Nat) : majA n addBase 0 = addBase + n := by simp [majA]
@@ -441,7 +441,7 @@ theorem chain_cell_elab (F n accBase addBase k : Nat) (aenv : ArrEnv) (env : Var
     exact call3_args "cuccaroMAJ" ⟨_, rfl⟩ rfl (F + 3) aenv _ _ _ _ _
       (by simp [nexpr_eval, majA, hk]; omega)
 
-/-- ★★ **`relocMajChain` FROM THE MAJ ROW.** The only fact about each trip's command is the one
+/-- **`relocMajChain` FROM THE MAJ ROW.** The only fact about each trip's command is the one
 `maj_parsedCall` states: it is the lowering of the MAJ call, and it meets the MAJ row. -/
 theorem chain_parsedCall (F dim n accBase addBase : Nat) (c : Ctx)
     (hc : ChainCtx c dim n accBase addBase) (aenv : ArrEnv) (env venv : List (String × Nat)) :

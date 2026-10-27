@@ -8,7 +8,7 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant
 import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.SwapConcrete
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 /-! ## Tick 77 — Task 4: Modular inverse arithmetic. -/
@@ -289,4 +289,4 @@ theorem modmult_inplace_candidate_clean_qstart
     rw [h_state]
     exact mult_input_control_bit_qstart bits q_start ((a * x) % N) 0 k hk
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

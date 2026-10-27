@@ -25,7 +25,7 @@
 -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroDecoded
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -385,4 +385,4 @@ theorem cuccaro_addConstGate_clean
   · exact cuccaro_addConstGate_read_decode bits q_start c x
   · exact cuccaro_addConstGate_carry_in_bit bits q_start c x
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

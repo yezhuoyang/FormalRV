@@ -1,6 +1,6 @@
 /-
   FormalRV.Audit.Gidney2025.Semantic.Loop2Value —
-  ★★★★★★ **`Gidney2025.prog`'s `loop2Step(…)` EVALUATES TO `Loop2Arith.loop2StepNat`.**
+  **`Gidney2025.prog`'s `loop2Step(…)` EVALUATES TO `Loop2Arith.loop2StepNat`.**
 
   `gLoop2Step`'s `ensures` names `loop2Step(cl, modulus, x, n)`, an `SExpr` in the artifact's own
   `DefEnv`.  `Loop2Arith` computes a `Nat`.  This file is the bridge, and it is the standard
@@ -9,10 +9,10 @@
       loop2Step  →  l2fix  →  { bit , l2thr }
                  →  l2sub  →    l2thr
 
-  ⚠⚠ **EVERY `SExpr.sub` COSTS A SIDE CONDITION.**  `evalF` subtracts in ℂ and `Loop2Arith`
+  **EVERY `SExpr.sub` COSTS A SIDE CONDITION.**  `evalF` subtracts in ℂ and `Loop2Arith`
   subtracts in ℕ (monus), so `valN_sub` demands `y ≤ x` at each of the four occurrences.  Three are
   free (`m % k ≤ m`, and `thr % 2^(n+1) < 2^(n+1)`); the fourth, `clW ≤ n` inside `l2thr`, is a
-  genuine hypothesis — and it is the block's own `requires` conjunct `cl ≤ n`.  ★ So that conjunct
+  genuine hypothesis — and it is the block's own `requires` conjunct `cl ≤ n`.  So that conjunct
   is LOAD-BEARING too, for a different reason from `modulus * 2^(n-cl) < 2^n`.
 
   No `sorry`, no `axiom`, no `native_decide`.
@@ -206,7 +206,7 @@ theorem gL2Fix_value (F : Nat) (c : Ctx) (CL MD Y N : SExpr) (clv mdv yv nv : Na
     rw [l2fixNat, if_neg (by simp [hb])]
     exact vy _
 
-/-! ## §4 ★★★★★★★ `loop2Step` -/
+/-! ## §4 `loop2Step` -/
 
 theorem gLoop2Step_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "loop2Step") = some ("loop2Step", d)
@@ -217,8 +217,8 @@ theorem gLoop2Step_lookup :
            SExpr.var "n"] :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★★★★★★★ **THE `.prog`'s `loop2Step` IS `Loop2Arith.loop2StepNat`.**
-⚠ `cl ≤ n` is the block's own `requires` conjunct and it is spent HERE, on the `SExpr.sub` inside
+/-- **THE `.prog`'s `loop2Step` IS `Loop2Arith.loop2StepNat`.**
+`cl ≤ n` is the block's own `requires` conjunct and it is spent HERE, on the `SExpr.sub` inside
 `l2thr` — a second, independent reason that conjunct is load-bearing. -/
 theorem gLoop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv : Nat)
     (hCL : SExpr.evalF gDefs (F + 3) c CL = ((clv : Nat) : ℂ))
@@ -252,8 +252,8 @@ theorem gLoop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv 
 
 /-! ## §5 THE INVERSE CHAIN — `unloop2Step`
 
-★ THE SAME DESCENT, AND `gL2Thr_value` IS REUSED VERBATIM: both `u2borrow` and `u2add` call the
-same `l2thr`.  ⚠ `u2borrow`'s `iteCmp` guard is on the INPUT's bit `n`, exactly as `l2fix`'s is on
+THE SAME DESCENT, AND `gL2Thr_value` IS REUSED VERBATIM: both `u2borrow` and `u2add` call the
+same `l2thr`.  `u2borrow`'s `iteCmp` guard is on the INPUT's bit `n`, exactly as `l2fix`'s is on
 its own input's — so `valN_iteCmp_eq` + `gBit_app_value` carry over unchanged. -/
 
 theorem gU2Borrow_lookup :
@@ -405,7 +405,7 @@ theorem gUnloop2Step_lookup :
            SExpr.var "n"] :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★★★★★★★ **THE `.prog`'s `unloop2Step` IS `Loop2Arith.unloop2StepNat`.** -/
+/-- **THE `.prog`'s `unloop2Step` IS `Loop2Arith.unloop2StepNat`.** -/
 theorem gUnloop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv : Nat)
     (hCL : SExpr.evalF gDefs (F + 3) c CL = ((clv : Nat) : ℂ))
     (hMD : SExpr.evalF gDefs (F + 3) c MD = ((mdv : Nat) : ℂ))

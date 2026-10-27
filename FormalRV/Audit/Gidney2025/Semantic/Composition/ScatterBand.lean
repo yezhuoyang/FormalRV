@@ -12,17 +12,17 @@
         assumes    {{ |0⟩_q[accBase+1, accBase + 3*maskBits + 1 : 3) }}
         ensures    {{ Σ s < 2^maskBits . (1/sqrt(2^maskBits)) * |s⟩_q[…same band…] }}
 
-  ⚠⚠ **WHY THIS ROW NEEDED A RAIL CHANGE AND NOT A PROOF.**  `BasisRail` §14d's
+  **WHY THIS ROW NEEDED A RAIL CHANGE AND NOT A PROOF.**  `BasisRail` §14d's
   `specTriple_of_hband` closes exactly this shape — but only for a CONTIGUOUS band, because
   `Ex1_ParallelH`'s `bandAssign` reads membership as `base ≤ j ∧ j < base + n` and recovers the bit
   index as `j - base`.  `Gidney2025.prog` lays every register out at STRIDE THREE, so no block
   in this lane is contiguous and the whole file was unreachable from that rail.
 
-  ★ `QParam.Ex1_HBandWires` now proves the band's linear algebra over an ARBITRARY distinct-wire
+  `QParam.Ex1_HBandWires` now proves the band's linear algebra over an ARBITRARY distinct-wire
   family and `Ex1_ParallelH` §4a DERIVES the contiguous case from it — one rail, not two — and
   `BasisRail` §14d′ is the strided driver.  This file is the instantiation: a lowering and a row.
 
-  ⚠ THE GADGET TAKES NO PARAMETERS.  `accBase` and `maskBits` are free in its body and come from
+  THE GADGET TAKES NO PARAMETERS.  `accBase` and `maskBits` are free in its body and come from
   the CALLER's environment, so the lowering below is stated at an explicit `env`
   (`gadget-body-free-names-are-silently-wrong-circuits` is about a free name with NO binding
   anywhere; here the binding is the caller's, which is what `hA`/`hM` pin).
@@ -51,7 +51,7 @@ open FormalRV.Framework.BaseCom
 
 qparmspec_def gScatterReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "scatterBand"
 
-/-- ⚠ ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+/-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
 theorem gScatterReq_is_a_full_triple :
     (gScatterReq.assumes.isSome && gScatterReq.ensures.isSome) = true := rfl
 
@@ -69,8 +69,8 @@ theorem sb_binders : gScatterReq.binders = [("α", none)] := rfl
 
 /-! ## §2 THE LOWERING
 
-★ The cell is a bare `H` at a computed wire, so its lowering names the family and §14d′'s bridge
-does the rest.  ⚠ The family is written `accBase + 1 + 3*i` (what the driver's `a + st*i` shape
+The cell is a bare `H` at a computed wire, so its lowering names the family and §14d′'s bridge
+does the rest.  The family is written `accBase + 1 + 3*i` (what the driver's `a + st*i` shape
 wants) while the `.prog` writes `accBase + 3*b + 1`; they are the same wire and the `funext`/`omega`
 below is where that is discharged rather than assumed. -/
 

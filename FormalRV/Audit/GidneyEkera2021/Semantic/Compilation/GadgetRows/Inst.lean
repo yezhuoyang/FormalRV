@@ -74,7 +74,7 @@ theorem upp_args (dim W pb ps sl ss kL kH pl ph tv cb : Nat) (c : Ctx)
     hargs "tOff" (by simp), hargs "cb" (by simp), vW, vpb, vps, vsl, vss, vkL, vkH, vpl, vph,
     vtv, vcb]
 
-/-- ★★★★★★ **`ge2021UnlookPhaseup` meets its printed located row, from the library theorem.**
+/-- **`ge2021UnlookPhaseup` meets its printed located row, from the library theorem.**
 The gadget's row `d` of the list (`hfind`), at every binder instance `i < W`, `α`, in a context
 binding the gadget's formals, with the record base at `cb`, the tables, the row's `requires`, the
 contract precondition `prePhaseup Q D …` and the machine layout: the conclusion of
@@ -215,7 +215,7 @@ theorem unl_args (dim W pb ps sl ss w adr pl ph tv cb : Nat) (c : Ctx)
     hargs "tOff" (by simp), hargs "cb" (by simp), vW, vpb, vps, vsl, vss, vkL, vkH, vpl, vph,
     vtv, vcb]
 
-/-- ★★★★★★ **`ge2021Unlookup` meets its printed located row, from the library theorem.**
+/-- **`ge2021Unlookup` meets its printed located row, from the library theorem.**
 The gadget's row `d` of the list (`hfind`), at every binder instance `i < W`, `α`, in a context
 binding the gadget's formals, with the record base at `cb`, the tables, the row's `requires`, the
 contract precondition `preUnlookup Q D …` and the machine layout: the conclusion of

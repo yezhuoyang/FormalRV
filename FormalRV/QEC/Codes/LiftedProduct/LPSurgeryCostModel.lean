@@ -34,7 +34,7 @@
   | 5 | **T5** space: reported vs actual ancilla | **UNBOUNDED** — no `α` exists |
   | 6 | **T2** realisability: model prediction = compiled count | YES, parametrically |
 
-  ## ⚠ PRIOR WORK — what is NOT new here
+  ## PRIOR WORK — what is NOT new here
 
   `FormalRV/QEC/SyscallStudy/Calibration.lean` is the surface-code companion study and it
   already owns several results this file needs.  They are IMPORTED AND CITED, not
@@ -111,7 +111,7 @@ theorem canonicalX_meas_per_round (qec : QECCode) (ℓ : BoolVec) (tau bound : N
       = qec.hx.length + qec.hz.length + 2 :=
   FormalRV.QEC.SyscallStudy.canonicalX_check_count qec ℓ tau bound
 
-/-! ## §2. ★ T1 — THE TIME BOUND.  Reported `m·d`, actual `m·τ_s`; α = 3/2, TIGHT.
+/-! ## §2. T1 — THE TIME BOUND.  Reported `m·d`, actual `m·τ_s`; α = 3/2, TIGHT.
 
 Two conventions collide in this repository.
 
@@ -161,7 +161,7 @@ not a counterexample to it. -/
 theorem T1_tight_witness_is_admissible : 2 * 3 ≤ 3 * 2 ∧ (2 : Nat) ≤ 3 :=
   ⟨Nat.le_refl 6, Nat.le_succ 2⟩
 
-/-! ### §2.1 ★ The obligation bundle EXCLUDES the paper's convention.
+/-! ### §2.1 The obligation bundle EXCLUDES the paper's convention.
 
 T1 measures a gap.  This subsection shows the gap cannot be closed by supplying a
 different `RoutingSpec`: `RoutingSpecOK` does not merely PREFER `rounds = d`, it
@@ -188,11 +188,11 @@ theorem cainXuRouting_is_cheaper : cainXuRouting.roundsPerMerge 3 < 3 := by
   show (2 * 3 + 2) / 3 < 3
   omega
 
-/-- **★ THE STRUCTURAL OBSTRUCTION** (an INSTANCE of prior work).  `cainXuRouting` does
+/-- **THE STRUCTURAL OBSTRUCTION** (an INSTANCE of prior work).  `cainXuRouting` does
 not satisfy `RoutingSpecOK`.  The failing clause is `rounds_is_d`, which pins the round
 count to the code distance; the paper's `2d/3` violates it from `d = 3` on.
 
-⚠ The general fact is NOT new and is not proved here: it is
+The general fact is NOT new and is not proved here: it is
 `SyscallStudy.T3_no_conformant_spec_matches_min_rounds`, which quantifies over ALL
 routing specs and is strictly stronger.  We derive our instance from it, so the
 dependence is visible in the proof term rather than asserted in a comment.
@@ -210,7 +210,7 @@ theorem T1_gap_at_d3 :
     stripRouting.roundsPerMerge 3 = 3 ∧ cainXuRouting.roundsPerMerge 3 = 2 :=
   ⟨rfl, rfl⟩
 
-/-! ## §3. ★ T4 — WHAT THE VERIFIER CANNOT SEE, ON AN LP CODE.
+/-! ## §3. T4 — WHAT THE VERIFIER CANNOT SEE, ON AN LP CODE.
 
 `verify_surgery_gadget = dimensions_consistent && tau_s_sufficient && merged_is_qldpc
 && merged_is_css && targets_logical_correctly`. The CSS conjunct rejects anticommuting merges;
@@ -299,7 +299,7 @@ theorem T4d_fix_costs_no_time (qec : QECCode) (v : BoolVec) (tau bound : Nat) :
     (canonicalZSurgery qec v tau bound).tau_s = (canonicalXSurgery qec v tau bound).tau_s :=
   rfl
 
-/-! ## §4. ★ T3 — PARALLEL PPM: THE NON-INTERFERENCE CONDITION, AND WHAT IT COSTS.
+/-! ## §4. T3 — PARALLEL PPM: THE NON-INTERFERENCE CONDITION, AND WHAT IT COSTS.
 
 `CycleSchedule.wellFormed` admits a `par` junction exactly when the branches occupy
 DISJOINT VIRTUAL-QUBIT RANGES (`CycleOp.disjoint`).  That is the repository's
@@ -363,7 +363,7 @@ theorem T3c_parN_duration (g : SurgeryGadget) (s n : Nat) :
     rw [ih]
     exact Nat.max_self _
 
-/-! ### §4.2 ★ THE VIOLATING PAIR — high-rate surgery is inexpressible -/
+/-! ### §4.2 THE VIOLATING PAIR — high-rate surgery is inexpressible -/
 
 /-- **T3d — THE NEGATIVE CONTROL.**  Two PPMs placed on the SAME block are rejected by
 `wellFormed` whenever both footprints are non-empty — regardless of whether the
@@ -397,7 +397,7 @@ theorem T3d_witness_gadgets_verify :
     ∧ SurgeryGadget.verify_surgery_gadget gZoriented = true := by
   refine ⟨?_, ?_⟩ <;> decide
 
-/-! ## §5. ★ T5 — THE NEGATIVE RESULT.  SPACE HAS NO BOUNDED ERROR.
+/-! ## §5. T5 — THE NEGATIVE RESULT.  SPACE HAS NO BOUNDED ERROR.
 
 Cain–Xu App. C.1: a low-rate graph-based surgery gadget uses an ancilla system of size
 `|A| = O(|P̄| log³|P̄|)`, where `|P̄|` is the PHYSICAL Hamming weight of the measured
@@ -419,7 +419,7 @@ theorem T5a_footprint_ignores_the_logical (qec : QECCode) (ℓ₁ ℓ₂ : BoolV
       = surgeryPhysQubits (canonicalXSurgery qec ℓ₂ tau bound) := by
   rw [canonicalX_footprint, canonicalX_footprint]
 
-/-- **★ T5a′ — THE CONTRAST, FULLY PARAMETRIC.**  The per-round CNOT count DOES track
+/-- **T5a′ — THE CONTRAST, FULLY PARAMETRIC.**  The per-round CNOT count DOES track
 the logical's weight — `SyscallStudy.canonicalX_matW` proves it equals
 `matW H_X + matW H_Z + rowW ℓ + 2` — while the qubit count, by T5a, does not move at
 all.  So the builder is not uniformly weight-blind: it is weight-blind exactly in the
@@ -561,7 +561,7 @@ theorem T5f_two_parallel_ppms_cost_two_blocks (qec : QECCode) (ℓ₁ ℓ₂ : B
       canonicalX_footprint] at hsum
   omega
 
-/-! ## §6. ★ T2 — REALISABILITY.  The model prediction IS the compiled count.
+/-! ## §6. T2 — REALISABILITY.  The model prediction IS the compiled count.
 
 T5 says the model's SHAPE is wrong for qLDPC ancilla systems.  T2 says the model is
 nonetheless an honest description of the object the repository actually compiles: the

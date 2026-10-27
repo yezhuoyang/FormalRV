@@ -8,7 +8,7 @@ namespace FormalRV.Audit.Gidney2025.TableLoop
 
 open FormalRV.Shor.Program.GateLang
 
-/-- the parsed inner cell, verbatim.  ⚠ `Tanf` is an ARRAY NAME, not a variable: `substE` never
+/-- the parsed inner cell, verbatim.  `Tanf` is an ARRAY NAME, not a variable: `substE` never
 touches it, so it stays literal even after the call is inlined. -/
 def tblCellCirc (pbE poE psE toE : GExpr) : Circ :=
   Circ.ite

@@ -24,7 +24,7 @@ namespace FormalRV.Arithmetic.MeasuredAdder
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 
 /-! ## §1. Count (uncontrolled): `n` Toffoli — final-CX and the measured reverse are Toffoli-free. -/
@@ -41,7 +41,7 @@ theorem toffoli_gidneyAdderMeasured (n q_start : Nat) :
              tcount_gidney_adder_forward_faithful_full, tcount_gidney_final_cx_cascade]
   rw [Nat.mul_div_cancel_left _ (by norm_num)]
 
-/-- **★ HEADLINE — the measurement-uncompute HALVES the adder Toffoli count.**  The
+/-- **HEADLINE — the measurement-uncompute HALVES the adder Toffoli count.**  The
 measured Gidney adder costs exactly HALF the Toffolis of the reversible faithful
 `gidney_adder_full_faithful_no_measurement` (`n+2` vs `2·(n+2)`) — the verified
 statement that Gidney's measurement-based carry-uncompute realises Cain–Xu's
@@ -76,7 +76,7 @@ theorem toffoli_gidneyAdderMeasuredControlled (n q_start ctrl : Nat) :
   rw [show 7 * (n + 2) + 7 * (n + 2) = 2 * (n + 2) * 7 by ring,
       Nat.mul_div_cancel _ (by norm_num)]
 
-/-- **★ The control DOUBLES the measured-adder Toffoli count (E3 → E4).**  The
+/-- **The control DOUBLES the measured-adder Toffoli count (E3 → E4).**  The
 controlled measured adder costs exactly TWICE the uncontrolled measured Gidney
 adder `gidneyAdderMeasured` — Cain–Xu's `30 q_A = 2·q_A` (E4) vs `25 q_A = q_A`
 (E3) controlled-adder factor-2, on verified objects. -/

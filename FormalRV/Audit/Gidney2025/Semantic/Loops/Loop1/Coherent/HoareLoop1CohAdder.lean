@@ -36,7 +36,7 @@ open HoareAddNoCarryLabels (addAct)
 /-- the word a label holds on lane `r` of the placed adder -/
 def laneWord (off n r x : Nat) : Nat := bitWord (fun i ↦ x.testBit (off + 3 * i + r)) n
 
-/-- ★ a clean word is the member at its own spectator and lane words -/
+/-- a clean word is the member at its own spectator and lane words -/
 theorem member_self (dim J cb off x : Nat) (hx : x < 2 ^ dim) (hc : CleanP J cb off x) :
     inWordP dim off (J + 2) cb x (laneWord off (J + 2) 0 x) (laneWord off (J + 2) 1 x) = x := by
   apply Nat.eq_of_testBit_eq
@@ -121,7 +121,7 @@ theorem recF_perm (dim cb k : Nat) (hd : cb + k ≤ dim) : (recF dim cb k).Perm 
   · intro hw; omega
   · intro hw; omega
 
-/-- ★ The placed row at one placement moves every pair of members to the pair of added
+/-- The placed row at one placement moves every pair of members to the pair of added
 members once the record band is forgotten. -/
 theorem word_pair (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
     (C : Nat → BaseCom dim) (hrow : PlacedRow HoareAddNoCarry.row gDefs F c dim C)
@@ -216,7 +216,7 @@ theorem bits_bitWord (dim : Nat) (f : Nat → Bool) : Nat.testBit (bitWord f dim
 theorem bitWord_bits (dim y : Nat) (hy : y < 2 ^ dim) : bitWord (Nat.testBit y) dim = y :=
   (bitWord_eq_iff _ _ _ hy).mpr (fun _ _ ↦ rfl)
 
-/-- ★ the adder's row on a pair of admitted labels: the pair of `addAct` labels, once the
+/-- the adder's row on a pair of admitted labels: the pair of `addAct` labels, once the
 record band is forgotten -/
 theorem adder_label_pair (F dim J cb off : Nat) (c : Ctx) (h : Vals c dim (J + 2) cb)
     (C : Nat → BaseCom dim) (hrow : PlacedRow HoareAddNoCarry.row gDefs F c dim C)

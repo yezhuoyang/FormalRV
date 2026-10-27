@@ -232,7 +232,7 @@ noncomputable def OutcomesOnData (de : DefEnv) (fuel : Nat) (c : Ctx) (D : Nat) 
   | .prPred pr _ _ => c.recBase + eventWidth de fuel c pr ≤ D
   | .and l r => OutcomesOnData de fuel c D l ∧ OutcomesOnData de fuel c D r
 
-/-- ★★ **The outcome columns transport with the error `ε` itself.** -/
+/-- **The outcome columns transport with the error `ε` itself.** -/
 theorem outcomes_transport {D : Nat} {ε : ℝ} (de : DefEnv) (fuel : Nat) (c : Ctx)
     {ρ σ : DensityMat dim} (hdim : D ≤ dim) (hclose : DClose D ε ρ σ) :
     ∀ o : Outcomes, OutcomesOnData de fuel c D o → outcomesHolds de fuel c dim σ o →
@@ -252,7 +252,7 @@ theorem outcomes_transport {D : Nat} {ε : ℝ} (de : DefEnv) (fuel : Nat) (c : 
 
 /-! ## The approximate contract -/
 
-/-- ★ **The approximate semantic contract of a compiled program.**  Every valid input that meets
+/-- **The approximate semantic contract of a compiled program.**  Every valid input that meets
 `assumes` and is clean on the resource pool runs to a state that no observable on the data tells
 apart, by more than `ε`, from a valid state meeting the source's `ensures` and `outcomes`. -/
 def ApproxSemanticAt (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim D : Nat)
@@ -263,7 +263,7 @@ def ApproxSemanticAt (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim D
       ∃ σ : DensityMat dim, ValidState σ ∧ SemanticPost b de fuel c dim σ ∧
         DClose D ε (c_eval C ρ) σ
 
-/-- ★★★ **Specification transport.**  A source contract and an observable capsule from the
+/-- **Specification transport.**  A source contract and an observable capsule from the
 source to a command give the command the approximate contract, with the capsule's error. -/
 theorem transport {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {D M lo hi : Nat}
     {Cs Cp : BaseCom dim} {ε : ℝ} (hs : SemanticAt b de fuel c dim Cs)
@@ -276,7 +276,7 @@ theorem transport {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {D M lo h
   have h := hcap.lowering ρ hcl hv.1 O hO
   rwa [hv.2, Complex.one_re, mul_one] at h
 
-/-- ★★★ **The compiled program's outcomes**: each probability the source bounds is within `ε`
+/-- **The compiled program's outcomes**: each probability the source bounds is within `ε`
 of a value meeting the bound, when the outcome reads data records. -/
 theorem ApproxSemanticAt.outcomes {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     {D : Nat} {pool : List Nat} {ε : ℝ} {C : BaseCom dim}

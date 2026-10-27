@@ -33,7 +33,7 @@ theorem libCompiledW_false (gs : GadgetEnv) (genvC : PPMGadgetEnv) :
 variable (gs : GadgetEnv) (genvC : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat)
 variable (pol : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
 
-/-- ★★★ **The call rule, discharged**: to every call depth, every admitted call site is sound. -/
+/-- **The call rule, discharged**: to every call depth, every admitted call site is sound. -/
 theorem callSound_with (ccz : Bool) (tof : TofForm) (admS : Circ → VarEnv → Nat → Prop)
     (hrun : RunSound gs genvC ae dim D Bmax Rmax pol eps ccz tof
       (fun c env off ↦ RunOK D env ae off c ∨ admS c env off))

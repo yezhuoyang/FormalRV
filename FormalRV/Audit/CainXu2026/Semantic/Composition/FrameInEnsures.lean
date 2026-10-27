@@ -1,8 +1,8 @@
 /-
   FormalRV.Audit.CainXu2026.FrameInEnsures —
-  ★★★★★★★★ **THE FRAME BELONGS IN `ensures`, AND `cxModExp`/`cxIQFT` NOW PUT IT THERE.**
+  **THE FRAME BELONGS IN `ensures`, AND `cxModExp`/`cxIQFT` NOW PUT IT THERE.**
 
-  ⚠⚠⚠ **WHY `cainxu2026`'s TOP-LEVEL ROW WAS UNREACHABLE FROM THE OTHER 32.**
+  **WHY `cainxu2026`'s TOP-LEVEL ROW WAS UNREACHABLE FROM THE OTHER 32.**
   `program cainxu2026` calls `cxModExp` and `cxIQFT`, and NEITHER CARRIED A SPEC.  Its `ensures`
   says `ancZone` and `addrZone` end at `|0⟩`; `cxModExp` is what cleans them, and `cxIQFT` runs
   afterwards.  With no block for either, a caller had nothing to cite and had to reach THROUGH the
@@ -12,7 +12,7 @@
   **Gidney2025 14, GE2021 9, CainXu 14 distinct gadgets are called from a SPEC'D unit while
   carrying no spec of their own.**
 
-  ── ★★ THE FIX, AND WHY IT NEEDED NO NEW COLUMN ───────────────────────────────
+  ── THE FIX, AND WHY IT NEEDED NO NEW COLUMN ───────────────────────────────
   A first attempt added `preserves`/`touches` columns.  That was wrong and has been reverted: **a
   frame is just a postcondition.**  "This band is unchanged" is written by naming the band in BOTH
   `assumes` and `ensures`, joined to whatever else the block says with `⊗`:
@@ -24,14 +24,14 @@
   SPELL `anzBase`.  That is a `.prog` fix, not a language fix: the gadget now takes the seven extra
   names, its BODY IS UNCHANGED, and its spec can say what it leaves alone.
 
-  ⚠ `spec cxIQFT` deliberately says NOTHING about the exponent band.  `specTriple` constrains the
+  `spec cxIQFT` deliberately says NOTHING about the exponent band.  `specTriple` constrains the
   bands an `ensures` NAMES and is silent about the rest, so a partial postcondition is SOUND — it is
   simply weaker.  The exponent band's own row (the IQFT's Σ/ω output, the idiom `gGradientPrep`
   already uses) is a separate obligation and is not claimed here.
 
   This file PINS THE PARSE — the obligation must BE the parse, never a Lean restatement.
 
-  ── ★★★ 2026-09-07: BOTH ROWS ARE NOW COHERENT `∀α .` ROWS, AND THE PINS MOVED WITH THEM ──────
+  ── 2026-09-07: BOTH ROWS ARE NOW COHERENT `∀α .` ROWS, AND THE PINS MOVED WITH THEM ──────
   The frame-only rows above were TRUE OF A CIRCUIT THAT DOES NOTHING, and said nothing about the
   exponent, the coset registers or the table.  `spec cxModExp` is now the exact two-pass
   recurrence (`geModState`) over an arbitrary amplitude family, mirroring GE2021's
@@ -55,6 +55,6 @@ open FormalRV.QParamSpec.QParamSpec.Meaning (Assertion.asWriter)
 qparmspec_def cxModExpReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cxModExp"
 /-! ## §1  BOTH BLOCKS EXIST, AND BOTH SPEAK THROUGH THE STATE COLUMNS ONLY. -/
 
-/-! ## §2  ⚠⚠ ANTI-VACUITY — the frame is not the empty assertion, and the two blocks differ. -/
+/-! ## §2  ANTI-VACUITY — the frame is not the empty assertion, and the two blocks differ. -/
 
 end FormalRV.Audit.CainXu2026.FrameInEnsures

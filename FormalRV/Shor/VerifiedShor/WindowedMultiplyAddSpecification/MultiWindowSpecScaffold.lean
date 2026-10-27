@@ -1,10 +1,10 @@
 /- WindowedMultiplyAddSpecification — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedMultiplyAddSpecification.Case3NoOpAndComposedCorrect
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
@@ -457,4 +457,4 @@ theorem windowed2Input_eq_qstart_2
 
 
 end Windowed
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

@@ -18,7 +18,7 @@ namespace FormalRV.Audit.Gidney2025.HoareAddNoCarryLabels
 
 open FormalRV.Framework
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1 THE CARRY CHAIN OF A LABEL -/
 
@@ -412,7 +412,7 @@ theorem rev_props_zero (off J : Nat) (f g : Nat → Bool) (h : CasProps off J f 
   targetPend := fun j hj ↦ h.target j (by omega)
   rest := h.rest
 
-/-- ★ the release invariant of the interior cell `k < J` (position `I = J - k ≥ 1`): after its
+/-- the release invariant of the interior cell `k < J` (position `I = J - k ≥ 1`): after its
 three `CX`s the carry wire reads `read ∧ ¬target` -/
 theorem rev_release_int (off J k : Nat) (f g : Nat → Bool) (h : RevProps off J k f g)
     (hk : k < J) :
@@ -437,7 +437,7 @@ theorem rev_release_int (off J k : Nat) (f g : Nat → Bool) (h : RevProps off J
   rw [hcI, hcI1, hrI, htI, carryOf_succ off f (m + 1)]
   exact maj_release _ _ _
 
-/-- ★ the release invariant of the first cell (position `0`) -/
+/-- the release invariant of the first cell (position `0`) -/
 theorem rev_release_first (off J : Nat) (f g : Nat → Bool) (h : RevProps off J J f g) :
     revPre0 off g (off + 2) = (revPre0 off g (off + 0) && !revPre0 off g (off + 1)) := by
   have hc0 : g (off + 2) = carryOf off f 1 := by
@@ -625,7 +625,7 @@ theorem final_rest (off J : Nat) (f : Nat → Bool)
     addAct off J f w = f w :=
   (add_props off J f hclean).rest w hw
 
-/-- ★ the target rail carries the sum: on a label reading `a` and `b`, bit `j` of `(a + b)` -/
+/-- the target rail carries the sum: on a label reading `a` and `b`, bit `j` of `(a + b)` -/
 theorem final_target_sum (off J : Nat) (f : Nat → Bool)
     (hclean : ∀ j, j ≤ J + 1 → f (off + 3 * j + 2) = false) (a b : Nat)
     (ha : ∀ j, j ≤ J + 1 → f (off + 3 * j) = a.testBit j)

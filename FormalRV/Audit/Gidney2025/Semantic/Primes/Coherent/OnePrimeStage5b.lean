@@ -94,7 +94,7 @@ theorem tpOutW_wires_rec (c : Ctx) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hT
     eb "ppBase" (by decide), eb "helpBase" (by decide), eb "ell" (by decide)]
 
 omit hF in
-/-- ★ the row bound at any reading forgets the same wires -/
+/-- the row bound at any reading forgets the same wires -/
 theorem u3Rest_rec (cc : Ctx) (hv : ∀ s, cc.lookupVar s = (v s : ℂ)) (hT : T.At cc) (m : Nat)
     (G : Nat) (hG : tpFuel F v = G + 1) (hGF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ G) :
     restWires (bindValues v "rec" m "dim") (Ket.wires l3Defs (tpFuel F (bindValues v "rec" m))

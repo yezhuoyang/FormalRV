@@ -1,15 +1,15 @@
 /-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaroChain — ★★★★★★
+  FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaroChain —
   **THE REMAINING FIFTEEN RESOURCE COLUMNS OF `FormalRV/Arithmetic/Cuccaro/cuccaro.prog`.**
 
-  ★ WHAT THIS FILE CLOSES.  `CorpusArithResource` closed the three ALL-LITERAL cuccaro rows
+  WHAT THIS FILE CLOSES.  `CorpusArithResource` closed the three ALL-LITERAL cuccaro rows
   (`ccMAJ`, `ccUMA`, `ccMAJinv`); `CorpusArithResourceCuccaro` closed five parametric ones
   (`ccUmaChainRev`, `ccMajChainInv`, `ccPrepareConstRead`, `ccPrepareMaskedConstRead`,
   `ccSubConstReverseOnly`).  This file closes the OTHER FIFTEEN — the whole modular-arithmetic
   cascade from `ccMajChain` up to `ccCtrlModAddConst` — and with it `cuccaro.prog`'s resource
   column is COMPLETE: 23 gadgets, 23 discharged `specCostOK`s.
 
-  ## ⚠⚠⚠ §8 OF THE SIBLING FILE IS STALE, AND THAT IS THE FINDING
+  ## §8 OF THE SIBLING FILE IS STALE, AND THAT IS THE FINDING
 
   `CorpusArithResourceCuccaro` §8 records **"FOURTEEN of the twenty cuccaro rows are blocked, and
   ALL FOURTEEN are blocked by ONE hole"** — the missing `unrollHead` cost rule, said to be reachable
@@ -24,17 +24,17 @@
     * `CorpusArithResourceSmall.ccMajChain_cost` (`:713`) and `ccAdder_cost` (`:736`) are the
       finished cost lemmas for two of the fourteen, at abstract `n`, abstract base and abstract
       fuel.  They were written for the five `runway.prog` rows and nobody told the Cuccaro lane.
-    * ⚠ They are stated over `orwG` — `runway.prog`'s `prog_env`.  `runway.prog` line 1 is
+    * They are stated over `orwG` — `runway.prog`'s `prog_env`.  `runway.prog` line 1 is
       `use ../Cuccaro/cuccaro.prog`, and `use` SPLICES TEXTUALLY, so `elabAt` on the `ccMajChain`
       subtree is DEFEQ across the two envs and both lemmas transport by `rfl` at symbolic width,
       symbolic base and symbolic fuel.  §1 below is that transport and it is three lines.
 
   So the hole was never fourteen rows deep.  Once `ccMajChain` and `ccAdder` are in hand the other
   thirteen are `cost_seq` compositions of lemmas that already existed — which is exactly what §8's
-  own dependency table predicted would happen.  ★ THE HABIT THAT FOUND IT: `grep` for the missing
+  own dependency table predicted would happen.  THE HABIT THAT FOUND IT: `grep` for the missing
   lemma's STATEMENT before quoting a refusal.
 
-  ## ⚠ AND EVERY ONE OF THE FIFTEEN DECLARED BLOCKS IS RIGHT
+  ## AND EVERY ONE OF THE FIFTEEN DECLARED BLOCKS IS RIGHT
 
   All fifteen were priced through `Circ.cost?` at two or more parameter points with DIFFERENT
   popcounts before a line of proof was written; every one AGREES with `cuccaro.prog`.  No `.prog`
@@ -55,16 +55,16 @@
       fifteen one-liners, and the driver is stated over an ARBITRARY `SpecBlock` so it is the
       rail, not a copy.
 
-  ⚠⚠ `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `depth`,
+  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `depth`,
   `toffdepth`, `ops`, `qubits` dispatch to `True`.  The `trivial`s are one per line so that stays
   visible: those keys are DECORATION, not claims.
 
-  ⚠ NO LOOP INDUCTION IS WRITTEN HERE.  The only loops in this cascade are inside `ccMajChain`,
+  NO LOOP INDUCTION IS WRITTEN HERE.  The only loops in this cascade are inside `ccMajChain`,
   `ccUmaChainRev`, `ccMajChainInv`, `ccPrepareConstRead` and `ccPrepareMaskedConstRead`, and all
   five are already priced elsewhere.  Everything in this file is `cost_seq`, `elab_ite_true`, or a
   citation.
 
-  ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean, and `touch` does not either
+  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean, and `touch` does not either
   (lake hashes content).  After editing `cuccaro.prog`, change THIS file or the `rfl`-pinned
   parses below silently keep the OLD text.
 
@@ -88,20 +88,20 @@ open FormalRV.QParamSpec.CorpusArithResourceCuccaro
    ccPrepC_cost_G ccPrepM_cost_G ccMajChainInv_cost_G ccUmaChainRev_cost_G)
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq)
 
-/-! ## §1 ★★★★★★ THE TRANSPORT — `ccMajChain` AND `ccAdder`, FROM THE `runway.prog` LANE
+/-! ## §1 THE TRANSPORT — `ccMajChain` AND `ccAdder`, FROM THE `runway.prog` LANE
 
-★★ THIS IS THE WHOLE "BLOCKER".  `CorpusArithResourceSmall` proved both lemmas over `orwG`
+THIS IS THE WHOLE "BLOCKER".  `CorpusArithResourceSmall` proved both lemmas over `orwG`
 because the five runway rows could not be stated without them.  `runway.prog` opens with
 `use ../Cuccaro/cuccaro.prog`, `use` is FILE INCLUSION, and `elabAt` literalises arguments and
 then looks the callee up by name — so the elaborated `ccMajChain` subtree is the SAME `Circ` under
 either env and the transport is `rfl`.
 
-⚠ THIS IS NOT A RE-PROOF AND MUST NEVER BECOME ONE.  If a future edit makes these fail, the right
+THIS IS NOT A RE-PROOF AND MUST NEVER BECOME ONE.  If a future edit makes these fail, the right
 repair is at `CorpusArithResourceSmall`, not a second head-first induction here — §8 of the
 sibling file already rejected writing one, for the right reason, and that judgement stands even
 though its premise was wrong. -/
 
-/-- ★★★★★ `ccMajChain` COSTS `n` TOFFOLI / `7n` T / `2n` CLIFFORD, over `cuccaro.prog`'s OWN env.
+/-- `ccMajChain` COSTS `n` TOFFOLI / `7n` T / `2n` CLIFFORD, over `cuccaro.prog`'s OWN env.
     Cited verbatim from the runway lane; the two environments are joined by `use`. -/
 theorem ccMajChain_cost (N B F : Nat) (eenv lenv : VarEnv) :
     Circ.cost? lenv [] (elabAt cucG [] (F+8) eenv
@@ -109,27 +109,27 @@ theorem ccMajChain_cost (N B F : Nat) (eenv lenv : VarEnv) :
       = some { t := 7*N, toff := N, cliff := 2*N, rot := 0, meas := 0 } :=
   FormalRV.QParamSpec.CorpusArithResourceSmall.ccMajChain_cost N B F eenv lenv []
 
-/-- ★★★★★ `ccAdder` COSTS `2n` / `14n` / `4n`, over `cuccaro.prog`'s own env. -/
+/-- `ccAdder` COSTS `2n` / `14n` / `4n`, over `cuccaro.prog`'s own env. -/
 theorem ccAdder_cost (N B F : Nat) (eenv lenv : VarEnv) :
     Circ.cost? lenv [] (elabAt cucG [] (F+9) eenv
         (Circ.call "ccAdder" [GExpr.lit N, GExpr.lit B] MapExpr.idM))
       = some { t := 14*N, toff := 2*N, cliff := 4*N, rot := 0, meas := 0 } :=
   FormalRV.QParamSpec.CorpusArithResourceSmall.ccAdder_cost N B F eenv lenv []
 
-/-! ## §2 ★★★★★ THE SIX `clifford` SHAPES, AS VALUES
+/-! ## §2 THE SIX `clifford` SHAPES, AS VALUES
 
-★ Every `clifford` line in `cuccaro.prog`'s cascade is built from three pieces: `m * bits`, a bare
+Every `clifford` line in `cuccaro.prog`'s cascade is built from three pieces: `m * bits`, a bare
 literal, and `popc(bits, ·)` at either a parameter or `2^bits − parameter`.  The six lemmas below
 cover all fifteen rows.  Nothing here is new mathematics — `valN_*` is `BasisRail` §8 and
 `popc_value_gen` is the sibling file's §1; what is new is that the fifteen rows now share ONE
 value path instead of fifteen.
 
-⚠⚠ THE FUEL IS `F+2` WHEREVER A `popc` APPEARS.  `popc`'s body calls `bit`, so one unit enters
+THE FUEL IS `F+2` WHEREVER A `popc` APPEARS.  `popc`'s body calls `bit`, so one unit enters
 `popc` and a second enters `bit`; a row stated at `F+1` would bottom out inside the `Σ` and read
 `0` at every summand — a well-typed FALSE claim, silently.  The `popc`-free rows (§4, §5) are
 stated at arbitrary fuel and that difference is real, not cosmetic.
 
-⚠⚠ `SExpr.sub` IS TRUE SUBTRACTION OVER ℂ AND `Cost.cliff` IS ℕ.  They agree only under
+`SExpr.sub` IS TRUE SUBTRACTION OVER ℂ AND `Cost.cliff` IS ℕ.  They agree only under
 `p ≤ 2^bits`, which is exactly what every `2^bits − p` row's own `requires` carries (`N ≤ 2^bits`,
 `cst < N`).  `hle` below IS that hypothesis; a version without it would be FALSE, not merely
 unprovable, and the failure would be silent. -/
@@ -244,7 +244,7 @@ theorem v_E (F : Nat) (c : Ctx) (B C NN m j k₁ k₂ : Nat)
 /-- §2.10 SHAPE F — SHAPE E plus `(k₃ * popc(bits, 2^bits − cst))`.
     `ccModAddClean`, `ccModAddCleanGate`, `ccCtrlModAddConst`.
 
-    ★ THAT THE SAME TREE SERVES ALL THREE IS THE POINT: `ccModAddCleanGate` is `ccModAddClean` at a
+    THAT THE SAME TREE SERVES ALL THREE IS THE POINT: `ccModAddCleanGate` is `ccModAddClean` at a
     fixed wire layout and `ccCtrlModAddConst` is its controlled cousin, and all three carry
     IDENTICAL `resource` lines — which the measured columns of §12/§13 confirm rather than assume. -/
 theorem v_F (F : Nat) (c : Ctx) (B C NN m j k₁ k₂ k₃ : Nat)
@@ -266,21 +266,21 @@ theorem v_F (F : Nat) (c : Ctx) (B C NN m j k₁ k₂ k₃ : Nat)
     (valN_mul cucGD (F+2) c _ _ k₃ (popcN (2^B - C) B) (valN_lit _ _ _ _)
       (v_popc_sub F c B C "cst" hb hc hleC))
 
-/-! ## §3 ⚠⚠ THE NEGATIVE-CONTROL DRIVER — ONE LEMMA, FIFTEEN CONTROLS
+/-! ## §3 THE NEGATIVE-CONTROL DRIVER — ONE LEMMA, FIFTEEN CONTROLS
 
-★★★★★ Everything else in this file shows the block is SATISFIED by the priced cost.  Only a
+Everything else in this file shows the block is SATISFIED by the priced cost.  Only a
 refutation shows the column can REJECT, and a column that cannot reject is green and dead.
 
-★ THE DRIVER IS OVER AN ARBITRARY `SpecBlock`, so it is a rail rather than a copy: hand it the
+THE DRIVER IS OVER AN ARBITRARY `SpecBlock`, so it is a rail rather than a copy: hand it the
 block's `clifford` entry, that entry's VALUE, and any `Cost` whose `cliff` differs, and it refuses.
 The fifteen rows below each spend it twice — once at an arbitrary `Cost` (the general claim) and
 once at a concrete one (so the general claim is INHABITED and not a statement about an empty set).
 
-⚠ `clifford` IS THE RIGHT KEY TO CONTROL ON.  It is the only one of the five that is
+`clifford` IS THE RIGHT KEY TO CONTROL ON.  It is the only one of the five that is
 DATA-DEPENDENT in this cascade — `toffoli`/`t` are functions of `bits` alone, `rot`/`meas` are `0`.
 A control on `rot` would pass for the wrong reason. -/
 
-/-- ★★★★★★ **THE REFUTATION DRIVER.**  ⚠ The type ascription on `h2` is what REDUCES
+/-- **THE REFUTATION DRIVER.**  The type ascription on `h2` is what REDUCES
     `specCostOK`'s `match` on the literal key — without it the `have` is stuck and the proof
     fails with a goal that looks like a unification bug. -/
 theorem refutes_clifford_of_value {b : SpecBlock} {e : SExpr} {F : Nat} {c : Ctx} {v : Nat}
@@ -293,7 +293,7 @@ theorem refutes_clifford_of_value {b : SpecBlock} {e : SExpr} {F : Nat} {c : Ctx
   rw [← toI_of_natCast_eq (m := v) hval] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠⚠ AND THE DRIVER ITSELF IS NOT VACUOUS.  Without this, `refutes_clifford_of_value` could be
+/-- AND THE DRIVER ITSELF IS NOT VACUOUS.  Without this, `refutes_clifford_of_value` could be
     a lemma about an unsatisfiable `hmem` and every control below would be a statement about
     nothing.  `ccPrepareConstRead`'s block really does carry a `clifford` entry. -/
 theorem the_driver_has_an_inhabited_hypothesis :
@@ -309,7 +309,7 @@ theorem the_driver_has_an_inhabited_hypothesis :
 
 /-! ## §4 `ccMajChain` — the head-first chain
 
-⚠ NOTE THE FUEL: arbitrary `F`, not `F+2`.  This row's `resource` line names no `define`, so no
+NOTE THE FUEL: arbitrary `F`, not `F+2`.  This row's `resource` line names no `define`, so no
 fuel is spent entering `popc`.  Where a row DOES name one the statement changes and §2 says why. -/
 
 qparmspec_def rMajChain from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccMajChain"
@@ -342,10 +342,10 @@ theorem ccMajChain_specCostOK (F : Nat) (c : Ctx) (N : Nat)
       (valN_mul cucGD F c _ _ 2 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `depth`     is NOT a `specCostOK` key
-  · trivial   -- ⚠ `toffdepth` is NOT a `specCostOK` key
-  · trivial   -- ⚠ `ops`       is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits`    is NOT a `specCostOK` key
+  · trivial   -- `depth`     is NOT a `specCostOK` key
+  · trivial   -- `toffdepth` is NOT a `specCostOK` key
+  · trivial   -- `ops`       is NOT a `specCostOK` key
+  · trivial   -- `qubits`    is NOT a `specCostOK` key
 
 theorem ccMajChain_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N : Nat)
     (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ 2*N) :
@@ -425,15 +425,15 @@ theorem ccAdder_two_bit_cost :
 #print axioms ccAdder_two_bit_cost
 
 
-/-! ## §6 ★★★★★ `ccAddConst` — `prep ⨾ ccAdder ⨾ prep`, THE FIRST COMPOSITE
+/-! ## §6 `ccAddConst` — `prep ⨾ ccAdder ⨾ prep`, THE FIRST COMPOSITE
 
-★ THE FUEL ARITHMETIC, ONCE, BECAUSE EVERY ROW BELOW REPEATS IT.  `elab_call_idM` spends ONE unit
+THE FUEL ARITHMETIC, ONCE, BECAUSE EVERY ROW BELOW REPEATS IT.  `elab_call_idM` spends ONE unit
 entering the call, and `elab_seq` spends ONE PER NESTING LEVEL of the right-nested body.  A
 `k`-statement body from outer fuel `f` therefore lands statement `i` at `f − 1 − i` for
 `i < k − 1`, and the LAST TWO both at `f − (k − 1)`.  Here `k = 3` and the deepest citation is
 `ccAdder_cost`, which needs `F+9`, so the row is stated at `F+12`.
 
-⚠ STATED IN A GENERAL `cE` — that is not decoration.  `ccSubConst`'s body passes
+STATED IN A GENERAL `cE` — that is not decoration.  `ccSubConst`'s body passes
 `(2^bits) − N`, an EXPRESSION, so a literal-only lemma could not be cited there. -/
 
 qparmspec_def rAddConst from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccAddConst"
@@ -450,7 +450,7 @@ theorem ccAddConst_resource_is_the_parse :
 theorem ccAddConst_resource_is_not_empty : rAddConst.resource ≠ [] := by
   rw [ccAddConst_resource_is_the_parse]; simp
 
-/-- ★★★★★ **THE PRICED PARSE**, at an ARBITRARY constant EXPRESSION `cE`. -/
+/-- **THE PRICED PARSE**, at an ARBITRARY constant EXPRESSION `cE`. -/
 theorem ccAddConst_cost_G (F B BA : Nat) (cE : GExpr) (env : VarEnv) :
     Circ.cost? env [] (elabAt cucG [] (F+12) env
         (Circ.call "ccAddConst" [GExpr.lit B, GExpr.lit BA, cE] MapExpr.idM))
@@ -492,8 +492,8 @@ theorem ccAddConst_specCostOK (F : Nat) (c : Ctx) (B C : Nat)
   · exact toI_of_natCast_eq (m := 4*B + 2 * popcN C B) (v_A F c B C 4 2 "cst" hb hc)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops`    is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
 theorem ccAddConst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B C : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((C : ℕ) : ℂ))
@@ -503,7 +503,7 @@ theorem ccAddConst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B C : Nat)
     (by rw [ccAddConst_resource_is_the_parse]; simp)
     (v_A F c B C 4 2 "cst" hb hc) k hk
 
-/-- ⚠ INHABITED at `bits = 4`, `cst = 5`: the true `clifford` is `16 + 2·2 = 20`. -/
+/-- INHABITED at `bits = 4`, `cst = 5`: the true `clifford` is `16 + 2·2 = 20`. -/
 theorem ccAddConst_refutes_five_at_four_five (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK rAddConst cucGD (F+2) c { cliff := 5 } :=
@@ -515,7 +515,7 @@ theorem ccAddConst_refutes_five_at_four_five (F : Nat) (c : Ctx)
 
 /-! ## §7 `ccSubConst` — `ccAddConst` at `2^bits − N`, and the ℕ-MONUS BOUNDARY
 
-⚠⚠ The cost side's argument is `GExpr.sub`, which is ℕ MONUS; the `resource` line's is
+The cost side's argument is `GExpr.sub`, which is ℕ MONUS; the `resource` line's is
 `SExpr.sub`, which is TRUE subtraction over ℂ.  They agree only under `N ≤ 2^bits` — the row's own
 `requires`.  §2's `hle` is that hypothesis and §2.2 is where it is spent. -/
 
@@ -532,16 +532,16 @@ theorem ccSubConst_resource_is_the_parse :
 theorem ccSubConst_resource_is_not_empty : rSubConst.resource ≠ [] := by
   rw [ccSubConst_resource_is_the_parse]; simp
 
-/-- ⚠⚠ **THE INTERMEDIATE STEP MUST LAND ON A `Circ.seq`, NOT ON ANOTHER `Circ.call`.**  The
+/-- **THE INTERMEDIATE STEP MUST LAND ON A `Circ.seq`, NOT ON ANOTHER `Circ.call`.**  The
     obvious proof — unfold one level to `ccAddConst` and cite `ccAddConst_cost_G` — TIMES OUT at
     200 000 heartbeats, and the reason is worth recording: an `elabAt … (call …)` on the RIGHT of
     the defeq is itself reducible, so `isDefEq` whnfs it too and walks the whole
     `ccAddConst → ccAdder → ccMajChain` expansion instead of matching structurally.  Unfolding TWO
     levels to the three-statement body gives both sides a `Circ.seq` head, the match is
-    constructor-wise, and the check is cheap.  ⚠ `ccCondSub_cost` has the same shape for the same
+    constructor-wise, and the check is cheap.  `ccCondSub_cost` has the same shape for the same
     reason; both were measured, not guessed.
 
-    ★ The `cst` argument arrives ALREADY EVALUATED — `elab_call_idM` literalises before it
+    The `cst` argument arrives ALREADY EVALUATED — `elab_call_idM` literalises before it
     substitutes — so the inner `prep` calls carry `2^B − NN` as a `GExpr.lit`, and the ℕ-monus is
     fixed at that point rather than under the ℂ-valued `resource` line. -/
 theorem ccSubConst_cost (F B BA NN : Nat) (env : VarEnv) :
@@ -591,7 +591,7 @@ theorem ccSubConst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B NN : Nat)
     (by rw [ccSubConst_resource_is_the_parse]; simp)
     (v_B F c B NN 4 2 "N" hb hn hle) k hk
 
-/-- ⚠ INHABITED at `bits = 4`, `N = 5`: `16 + 2·popc(4, 11) = 16 + 6 = 22`. -/
+/-- INHABITED at `bits = 4`, `N = 5`: `16 + 2·popc(4, 11) = 16 + 6 = 22`. -/
 theorem ccSubConst_refutes_five_at_four_five (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) (hn : c.lookupVar "N" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK rSubConst cucGD (F+2) c { cliff := 5 } :=
@@ -660,7 +660,7 @@ theorem ccCompareConstForward_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B NN
     (by rw [ccCompareConstForward_resource_is_the_parse]; simp)
     (v_C F c B NN 2 "N" hb hn hle) k hk
 
-/-- ⚠ INHABITED at `bits = 4`, `N = 5`: `8 + popc(4, 11) = 8 + 3 = 11`. -/
+/-- INHABITED at `bits = 4`, `N = 5`: `8 + popc(4, 11) = 8 + 3 = 11`. -/
 theorem ccCompareConstForward_refutes_five_at_four_five (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) (hn : c.lookupVar "N" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK rCmpFwd cucGD (F+2) c { cliff := 5 } :=
@@ -673,9 +673,9 @@ theorem ccCompareConstForward_refutes_five_at_four_five (F : Nat) (c : Ctx)
 
 /-! ## §9 `ccCompareConst` — FOUR statements, and the `+1` is the bare `CX`
 
-★ The `+ 1` in `(4 * bits) + 1 + (2 * popc(…))` is not slack: it is the single `CX(base+2*bits,
+The `+ 1` in `(4 * bits) + 1 + (2 * popc(…))` is not slack: it is the single `CX(base+2*bits,
 flag)` that copies the comparison bit out before the chain is uncomputed.  The proof spends it as
-a `have`, never as an inline `(rfl : T)` — ⚠ an inline ascription inside `refine` lets `refine`
+a `have`, never as an inline `(rfl : T)` — an inline ascription inside `refine` lets `refine`
 solve the implicit from the GOAL, and a defeq-but-unreduced term then reaches `omega`. -/
 
 qparmspec_def rCmp from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccCompareConst"
@@ -753,7 +753,7 @@ theorem ccCompareConst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B NN : Nat)
     (by rw [ccCompareConst_resource_is_the_parse]; simp)
     (v_D F c B NN 4 1 2 "N" hb hn hle) k hk
 
-/-- ⚠ INHABITED at `bits = 4`, `N = 5`: `16 + 1 + 2·3 = 23`. -/
+/-- INHABITED at `bits = 4`, `N = 5`: `16 + 1 + 2·3 = 23`. -/
 theorem ccCompareConst_refutes_five_at_four_five (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) (hn : c.lookupVar "N" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK rCmp cucGD (F+2) c { cliff := 5 } :=
@@ -765,7 +765,7 @@ theorem ccCompareConst_refutes_five_at_four_five (F : Nat) (c : Ctx)
 
 /-! ## §10 `ccCondAdd` — `ccAddConst` with the constant read through a CONTROL
 
-⚠ THE `clifford` LINE IS THE SAME AS `ccAddConst`'S AND THAT IS CORRECT, NOT A COPY-PASTE.  The
+THE `clifford` LINE IS THE SAME AS `ccAddConst`'S AND THAT IS CORRECT, NOT A COPY-PASTE.  The
 masked read replaces each `X` by a `CX`; both are one Clifford, so the popcount term is unchanged
 while the CIRCUIT is not.  The `qubits` key moves (`+1` for the control) and it is not a
 `specCostOK` key — which is exactly the kind of difference the five-key restriction cannot see. -/
@@ -868,7 +868,7 @@ theorem ccCondSub_cost (F B BA NN CT : Nat) (env : VarEnv) :
           MapExpr.idM))
       = some { t := 14*B, toff := 2*B, cliff := 4*B + 2 * popcN (2^B - NN) B,
                rot := 0, meas := 0 } := by
-  -- ⚠ TWO levels, for the reason recorded at `ccSubConst_cost`: stopping at the `ccCondAdd` call
+  -- TWO levels, for the reason recorded at `ccSubConst_cost`: stopping at the `ccCondAdd` call
   -- leaves a reducible `elabAt … (call …)` on the right and `isDefEq` walks the whole expansion.
   show (Circ.seq
       (elabAt cucG [] (F+10) env (Circ.call "ccPrepareMaskedConstRead"
@@ -924,7 +924,7 @@ theorem ccCondSub_refutes_five_at_four_five (F : Nat) (c : Ctx)
 
 /-! ## §12 `ccCtrlCompareConst` — FIVE statements, the deepest ordinary composite
 
-⚠ THE `popc` IS AT `2^bits − cst`, NOT AT `cst`.  This row and `ccCompareConst` have the SAME
+THE `popc` IS AT `2^bits − cst`, NOT AT `cst`.  This row and `ccCompareConst` have the SAME
 clifford SHAPE at DIFFERENT arguments, which is why §2.8 is parameterised by the variable name
 rather than written twice.  A copy would have made a substitution error invisible. -/
 
@@ -1023,10 +1023,10 @@ theorem ccCtrlCompareConst_refutes_five_at_four_five (F : Nat) (c : Ctx)
 
 /-! ## §13 `ccBoundedReduce` — compare, conditionally subtract, compare AGAIN
 
-★ THE THIRD LEG IS NOT A FLAG UNCOMPUTE and the `.prog` margin proves it in the legacy layer.  For
+THE THIRD LEG IS NOT A FLAG UNCOMPUTE and the `.prog` margin proves it in the legacy layer.  For
 the RESOURCE column that distinction is invisible — three legs cost three legs — but it is the
 reason the `clifford` coefficient is `6·popc` and not `4·popc`: TWO comparators, not one plus an
-uncompute.  ⚠ So the `6` is load-bearing evidence about the circuit, not a fitted constant. -/
+uncompute.  So the `6` is load-bearing evidence about the circuit, not a fitted constant. -/
 
 qparmspec_def rBounded from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccBoundedReduce"
 
@@ -1093,7 +1093,7 @@ theorem ccBoundedReduce_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B M : Nat)
     (by rw [ccBoundedReduce_resource_is_the_parse]; simp)
     (v_D F c B M 12 2 6 "M" hb hm hle) k hk
 
-/-- ⚠ INHABITED at `bits = 4`, `M = 5`: `48 + 2 + 6·3 = 68`. -/
+/-- INHABITED at `bits = 4`, `M = 5`: `48 + 2 + 6·3 = 68`. -/
 theorem ccBoundedReduce_refutes_five_at_four_five (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) (hm : c.lookupVar "M" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK rBounded cucGD (F+2) c { cliff := 5 } :=
@@ -1172,7 +1172,7 @@ theorem ccModAddSkeleton_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B C NN : 
     (by rw [ccModAddSkeleton_resource_is_the_parse]; simp)
     (v_E F c B C NN 8 1 2 2 hb hc hn hle) k hk
 
-/-- ⚠ INHABITED at `bits = 4`, `cst = 3`, `N = 5`: `32 + 1 + 2·2 + 2·3 = 43`. -/
+/-- INHABITED at `bits = 4`, `cst = 3`, `N = 5`: `32 + 1 + 2·2 + 2·3 = 43`. -/
 theorem ccModAddSkeleton_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((3 : ℕ) : ℂ))
     (hn : c.lookupVar "N" = ((5 : ℕ) : ℂ)) :
@@ -1257,7 +1257,7 @@ theorem ccModAddDirty_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B C NN : Nat
     (by rw [ccModAddDirty_resource_is_the_parse]; simp)
     (v_E F c B C NN 12 1 2 4 hb hc hn hle) k hk
 
-/-- ⚠ INHABITED at `bits = 4`, `cst = 3`, `N = 5`: `48 + 1 + 2·2 + 4·3 = 65`. -/
+/-- INHABITED at `bits = 4`, `cst = 3`, `N = 5`: `48 + 1 + 2·2 + 4·3 = 65`. -/
 theorem ccModAddDirty_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((3 : ℕ) : ℂ))
     (hn : c.lookupVar "N" = ((5 : ℕ) : ℂ)) :
@@ -1268,9 +1268,9 @@ theorem ccModAddDirty_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
 #print axioms ccModAddDirty_refutes_a_wrong_clifford
 
 
-/-! ## §16 ★★★★★ `ccModAddClean` — the dirty add, a SECOND comparison, and an `X`
+/-! ## §16 `ccModAddClean` — the dirty add, a SECOND comparison, and an `X`
 
-★ THE `+3` IS THREE NAMED GATES: one `CX` inside each of the two `ccCompareConst` legs, plus the
+THE `+3` IS THREE NAMED GATES: one `CX` inside each of the two `ccCompareConst` legs, plus the
 final `X(flag)` that completes the complement argument.  Reading it as "three units of slack"
 would be wrong — this is the row where the flag is retired, and the arithmetic says so. -/
 
@@ -1353,7 +1353,7 @@ theorem ccModAddClean_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B C NN : Nat
     (by rw [ccModAddClean_resource_is_the_parse]; simp)
     (v_F F c B C NN 16 3 2 4 2 hb hc hn hleN hleC) k hk
 
-/-- ⚠ INHABITED at `bits = 4`, `cst = 3`, `N = 5`: `64 + 3 + 2·2 + 4·3 + 2·3 = 89`. -/
+/-- INHABITED at `bits = 4`, `cst = 3`, `N = 5`: `64 + 3 + 2·2 + 4·3 + 2·3 = 89`. -/
 theorem ccModAddClean_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((3 : ℕ) : ℂ))
     (hn : c.lookupVar "N" = ((5 : ℕ) : ℂ)) :
@@ -1367,16 +1367,16 @@ theorem ccModAddClean_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
 
 /-! ## §17 `ccModAddCleanGate` — THE GUARDED ROW, and why `cst = CC+1` is the honest statement
 
-⚠⚠ THE BODY IS `if not cst = 0:`, SO AN UNCONDITIONAL COST LINE WOULD BE FALSE AT `cst = 0` — an
+THE BODY IS `if not cst = 0:`, SO AN UNCONDITIONAL COST LINE WOULD BE FALSE AT `cst = 0` — an
 unfired body costs NOTHING.  The `.prog`'s own margin says exactly this and the `requires` carries
 `0 < cst`.  So the row is stated on the FIRING arm, at `cst = CC + 1`.
 
-★ AND THE GUARD IS DISCHARGED STRUCTURALLY, NOT BY A CASE SPLIT.  At `GExpr.lit (CC+1)` the
+AND THE GUARD IS DISCHARGED STRUCTURALLY, NOT BY A CASE SPLIT.  At `GExpr.lit (CC+1)` the
 elaborator's `GPred.eval` computes `Nat.beq (Nat.succ CC) 0`, which reduces to `false` by the
 MATCH — no hypothesis about `CC` is needed — so `elab_ite_true` applies with a `rfl` witness at
 symbolic `CC`.  This is the same mechanism that closed `gidLast`/`gidLastRev`.
 
-⚠ AND THE GUARD IS LOAD-BEARING: §19 shows the same gadget at `cst = 0` prices at `clifford 0`,
+AND THE GUARD IS LOAD-BEARING: §19 shows the same gadget at `cst = 0` prices at `clifford 0`,
 so a symbolic-`cst` row would be FALSE, not merely unprovable. -/
 
 qparmspec_def rCleanGate from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccModAddCleanGate"
@@ -1464,9 +1464,9 @@ theorem ccModAddCleanGate_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
 #print axioms ccModAddCleanGate_refutes_a_wrong_clifford
 
 
-/-! ## §18 ★★★★★★ `ccCtrlModAddConst` — THE TOP OF THE CASCADE
+/-! ## §18 `ccCtrlModAddConst` — THE TOP OF THE CASCADE
 
-★ FIVE statements under a guard, citing FOUR of the rows above plus one `CX`.  Its `resource` line
+FIVE statements under a guard, citing FOUR of the rows above plus one `CX`.  Its `resource` line
 is IDENTICAL to `ccModAddClean`'s, and that is a claim about the circuit, not a coincidence: the
 controlled cousin replaces `X(flag)` by `CX(ctl, flag)` and the second comparison by its controlled
 form, and BOTH substitutions are Clifford-for-Clifford.  §19 confirms it at two widths. -/
@@ -1591,13 +1591,13 @@ theorem ccCtrlModAddConst_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
 #print axioms ccCtrlModAddConst_refutes_a_wrong_clifford
 
 
-/-! ## §19 ⚠⚠ ANTI-VACUITY — THE PARAMETRIC THEOREMS REPRODUCE THE MEASURED WALK
+/-! ## §19 ANTI-VACUITY — THE PARAMETRIC THEOREMS REPRODUCE THE MEASURED WALK
 
-★ Each `_cost` above is a claim at ABSTRACT parameters.  These instantiate it at concrete ones and
+Each `_cost` above is a claim at ABSTRACT parameters.  These instantiate it at concrete ones and
 pin the SAME numbers `#eval Circ.cost? …` reports, so the parametric statements are not merely
 well-typed: they reproduce the shipped pricer's answers.
 
-⚠⚠ THE POINTS ARE CHOSEN WITH DIFFERENT POPCOUNTS ON PURPOSE.  `popc(4,5) = 2`, `popc(4,15) = 4`,
+THE POINTS ARE CHOSEN WITH DIFFERENT POPCOUNTS ON PURPOSE.  `popc(4,5) = 2`, `popc(4,15) = 4`,
 `popc(4,0) = 0`, `popc(8,170) = 4`, `popc(4,11) = 3`, `popc(4,13) = 3`, `popc(8,86) = 4`,
 `popc(8,171) = 5`.  A single point — or two symmetric ones — would not separate `popcN` from any
 other function of `bits`: TWO AGREEING POINTS ARE ONE POINT, and that trap has already cost this
@@ -1607,7 +1607,7 @@ theorem the_popcounts_used_here_really_differ :
     popcN 5 4 = 2 ∧ popcN 15 4 = 4 ∧ popcN 0 4 = 0 ∧ popcN 170 8 = 4
       ∧ popcN 11 4 = 3 ∧ popcN 13 4 = 3 ∧ popcN 86 8 = 4 ∧ popcN 171 8 = 5 := by decide
 
-/-- ★ THE MEASURED CLIFFORDS, AS NUMBERS.  Each example below leaves its `clifford` in the
+/-- THE MEASURED CLIFFORDS, AS NUMBERS.  Each example below leaves its `clifford` in the
     `popcN` form the theorem produces; these are the numerals `#eval Circ.cost? …` printed, so the
     two halves are pinned separately and neither can drift to meet the other. -/
 theorem the_measured_cliffords :
@@ -1635,7 +1635,7 @@ example : Circ.cost? [] [] (elabAt cucG [] 40 []
       = some { t := 56, toff := 8, cliff := 4*4 + 2*popcN 15 4, rot := 0, meas := 0 } :=
   ccAddConst_cost 28 4 0 15 []
 
-/-- ⚠ A ZERO-POPCOUNT POINT.  `cst = 0` makes the two `prep` legs EMPTY, so this separates the
+/-- A ZERO-POPCOUNT POINT.  `cst = 0` makes the two `prep` legs EMPTY, so this separates the
     `4·bits` term from the `2·popc` term — the one thing a nonzero point cannot do. -/
 example : Circ.cost? [] [] (elabAt cucG [] 40 []
     (Circ.call "ccAddConst" [GExpr.lit 5, GExpr.lit 3, GExpr.lit 0] MapExpr.idM))
@@ -1704,7 +1704,7 @@ example : Circ.cost? [] [] (elabAt cucG [] 52 []
                rot := 0, meas := 0 } :=
   ccModAddClean_cost 34 4 0 5 3 20 []
 
-/-- ★ AT `bits = 8` TOO — a SECOND width with DIFFERENT popcounts on all three terms
+/-- AT `bits = 8` TOO — a SECOND width with DIFFERENT popcounts on all three terms
     (`popc(8,85) = 4`, `popc(8,86) = 4`, `popc(8,171) = 5`), so the three coefficients
     `2 / 4 / 2` are separated rather than fitted. -/
 example : Circ.cost? [] [] (elabAt cucG [] 52 []
@@ -1722,7 +1722,7 @@ example : Circ.cost? [] [] (elabAt cucG [] 56 []
                rot := 0, meas := 0 } :=
   ccModAddCleanGate_cost 36 4 5 2 []
 
-/-- ★ AND THE TOP OF THE CASCADE LANDS ON THE SAME NUMBER AS `ccModAddClean` — measured, not
+/-- AND THE TOP OF THE CASCADE LANDS ON THE SAME NUMBER AS `ccModAddClean` — measured, not
     assumed.  That is the claim §18's margin makes about the controlled cousin. -/
 example : Circ.cost? [] [] (elabAt cucG [] 52 []
     (Circ.call "ccCtrlModAddConst"
@@ -1733,7 +1733,7 @@ example : Circ.cost? [] [] (elabAt cucG [] 52 []
                rot := 0, meas := 0 } :=
   ccCtrlModAddConst_cost 33 4 0 5 2 20 21 []
 
-/-- ⚠⚠⚠ **THE GUARD IS LOAD-BEARING AND HERE IS THE PROOF.**  At `cst = 0` the body of
+/-- **THE GUARD IS LOAD-BEARING AND HERE IS THE PROOF.**  At `cst = 0` the body of
     `ccModAddCleanGate` does NOT fire and the gadget costs NOTHING — so the `resource` line, which
     declares `16·bits + 3 + …`, would be FALSE if the row were stated at symbolic `cst`.  §17's
     restriction to `cst = CC + 1` is therefore a statement about the circuit, not a convenience. -/
@@ -1753,9 +1753,9 @@ theorem ccCtrlModAddConst_costs_nothing_at_cst_zero :
 #print axioms ccCtrlModAddConst_costs_nothing_at_cst_zero
 
 
-/-! ## §20 ⚠ WHAT THIS FILE DOES **NOT** CLOSE
+/-! ## §20 WHAT THIS FILE DOES **NOT** CLOSE
 
-★ `cuccaro.prog`'s RESOURCE column is now complete — all 23 gadgets carry a discharged
+`cuccaro.prog`'s RESOURCE column is now complete — all 23 gadgets carry a discharged
 `specCostOK`.  Three things remain open and none of them is a resource row:
 
   1. **The four DECORATION keys.**  `depth`, `toffdepth`, `ops`, `qubits` dispatch to `True` inside
@@ -1767,7 +1767,7 @@ theorem ccCtrlModAddConst_costs_nothing_at_cst_zero :
   3. **`specSat`.**  Zero uses repo-wide.  A discharged `specCostOK` plus a discharged `specTriple`
      is not yet the conjunction the obligation names.
 
-⚠ AND ONE STANDING CAVEAT.  The `_resource_is_the_parse` pins are `rfl` against the olean's cached
+AND ONE STANDING CAVEAT.  The `_resource_is_the_parse` pins are `rfl` against the olean's cached
 parse.  A `.prog` edit does NOT invalidate this olean.  If `cuccaro.prog` changes, touch this file
 or every claim above silently keeps the OLD text — that failure mode has already produced a
 green-and-wrong column elsewhere in this tree. -/

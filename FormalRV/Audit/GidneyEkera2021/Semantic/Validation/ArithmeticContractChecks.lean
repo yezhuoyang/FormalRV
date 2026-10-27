@@ -19,13 +19,13 @@ private def middle (n x y : Nat) : Nat :=
 
 private def check (n x y : Nat) : Bool :=
   let initial := encReloc n 0 (n+1) x y
-  let afterMaj := FormalRV.BQAlgo.Gate.applyNat (ascGate (relocMajGt n 0 (n+1)) n) initial
-  let afterUma := FormalRV.BQAlgo.Gate.applyNat (ascGate (relocUmaGt n 0 (n+1)) n) afterMaj
-  (FormalRV.BQAlgo.decodeReg (fun j => j) n afterMaj == Nat.xor x y) &&
-    (FormalRV.BQAlgo.decodeReg (fun j => n+1+j) n afterMaj == middle n x y) &&
+  let afterMaj := FormalRV.Arithmetic.Gate.applyNat (ascGate (relocMajGt n 0 (n+1)) n) initial
+  let afterUma := FormalRV.Arithmetic.Gate.applyNat (ascGate (relocUmaGt n 0 (n+1)) n) afterMaj
+  (FormalRV.Arithmetic.decodeReg (fun j => j) n afterMaj == Nat.xor x y) &&
+    (FormalRV.Arithmetic.decodeReg (fun j => n+1+j) n afterMaj == middle n x y) &&
     (afterMaj (2*n+1) == Nat.testBit y 0) &&
-    (FormalRV.BQAlgo.decodeReg (fun j => j) n afterUma == (x+y) % 2^n) &&
-    (FormalRV.BQAlgo.decodeReg (fun j => n+1+j) n afterUma == y) &&
+    (FormalRV.Arithmetic.decodeReg (fun j => j) n afterUma == (x+y) % 2^n) &&
+    (FormalRV.Arithmetic.decodeReg (fun j => n+1+j) n afterUma == y) &&
     (afterUma (2*n+1) == false)
 
 theorem middle_and_sum_small :

@@ -66,8 +66,8 @@ structure ExecState where
   frame    : PauliProduct
   magicT   : Nat
   magicCCZ : Nat
-  /-- ★ THE HIGHER PROGRAM'S RECORD TRACE (`recs[j]` = the source program's `c[j]`), written only
-  by `PPMStmt.record`.  ⚠ SEPARATE FROM `outs`, which is PPM's own outcome trace: a single `H`
+  /-- THE HIGHER PROGRAM'S RECORD TRACE (`recs[j]` = the source program's `c[j]`), written only
+  by `PPMStmt.record`.  SEPARATE FROM `outs`, which is PPM's own outcome trace: a single `H`
   contributes three teleportation outcomes to `outs` and nothing to `recs`.  Without this an
   algorithm's answer had no denotation distinct from the machine's bookkeeping. -/
   recs     : List Bool := []
@@ -123,7 +123,7 @@ def stepStmt (n : Nat) (outcome : Bool) (st : ExecState) : PPMStmt → ExecState
   | .correctQ mons thn els =>
       if qParity st.outs mons then { st with frame := mulF st.frame thn }
       else { st with frame := mulF st.frame els }
-  -- ★ EXPORT: copy the named PPM outcome into the higher program's record register.  It moves no
+  -- EXPORT: copy the named PPM outcome into the higher program's record register.  It moves no
   -- stabilizer, binds no PPM slot and consumes no magic — it names a result that already exists.
   | .record _ src => { st with recs := st.recs ++ [st.outs.getD src false] }
   | .useT _ => { st with magicT := st.magicT + 1 }

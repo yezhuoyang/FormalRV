@@ -20,7 +20,7 @@
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness
 import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -46,4 +46,4 @@ theorem modMultConst_wellTyped_at_shor_dim
       (modMultConstGate bits N a multBits) :=
   modMultConstGate_wellTyped_at_shor_dim bits N a multBits hbits
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -17,7 +17,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.ResourceProof
 
--- ⚠ `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
+-- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
 --   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
@@ -27,7 +27,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
 
-/-! ## §15 ★★★★★★ **THE CARRY TREE — `qclaCarry` AND `qclaCarryInv`, AND BOTH BLOCKERS DISCHARGED**
+/-! ## §15 **THE CARRY TREE — `qclaCarry` AND `qclaCarryInv`, AND BOTH BLOCKERS DISCHARGED**
 
 §10 named exactly two blockers on this family and was right about both.
 
@@ -35,21 +35,21 @@ open FormalRV.QParam (elabAt)
 `define wgt(n) = popCount(n, n)` — that is the only popcount the grammar has — while the circuit
 produces a Σ of shifts.  `BasisRail` §8b″ now supplies the missing halves: `popCount n n` IS
 `binWeight n` (`wgt_eq_binWeight`), and the three round sums in ADDITIVE form (`draperPSum` /
-`draperGSum` / `draperCSum`).  §15f spends them inside `SExpr.evalF`.  ⚠ They are stated additively
+`draperGSum` / `draperCSum`).  §15f spends them inside `SExpr.evalF`.  They are stated additively
 (`A + w(n) + lg = n`, never `A = n − w(n) − lg`) because a `resource` line is read through `toI`
 into ℤ and the additive form crosses that boundary with no side condition.
 
 **(b) A THREE-DEEP NEST WITH A VARYING TRIP COUNT.**  `qclaCarry` → `qclaPRounds` (loop over `s`)
 → `qclaPLevel` (loop `1 ≤ r < n//2^s`, TRIP COUNT VARYING WITH THE OUTER INDEX) → `ite` → `CCX`.
-★ NO NEW INDUCTION.  `Grover.cost_call_forRange_sum` is applied at a cell that is itself a CALL
+NO NEW INDUCTION.  `Grover.cost_call_forRange_sum` is applied at a cell that is itself a CALL
 whose own loop rule has already been discharged (§15c), and the descending families go through
 `Grover.cost_unrollDown_sum` exactly as §14d does.  The only new arithmetic is §15a's re-indexing.
 
-⚠ THE NINE CARRY-TREE INTERNALS SHIP WITH **NO `spec`** BY DESIGN (`ProgramProof.lean` header), so
+THE NINE CARRY-TREE INTERNALS SHIP WITH **NO `spec`** BY DESIGN (`ProgramProof.lean` header), so
 none of them gets a column.  What they get here is a PRICING LEMMA — a fact about `Circ.costN?`,
 not about a parsed obligation — and that distinction is why §15c/§15d are not columns.
 
-★ AND THE TWO COLUMNS ARE ABOUT THE ELABORATED CALL, WELDED, like every column above: the subject
+AND THE TWO COLUMNS ARE ABOUT THE ELABORATED CALL, WELDED, like every column above: the subject
 is `elabAt cxGadgets` of the gadget's own call at polymorphic fuel, and the obligation is the
 artifact's own `resource` line read off disk by `qparmspec_def`. -/
 
@@ -58,9 +58,9 @@ open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
 
 /-! ### §15a THE `*_defines` PINS — `rfl` AGAINST `cxGadgets`
 
-⚠ TRANSCRIBED FROM THE PARSE (`scripts/probes/ProbeCainXuCarry.lean`), not from the `.prog` text: the
+TRANSCRIBED FROM THE PARSE (`scripts/probes/ProbeCainXuCarry.lean`), not from the `.prog` text: the
 wire arithmetic below is what the READER produced, and a hand-written look-alike would not close
-by `rfl`.  ⚠ The placement is `MapExpr.gen (.var "#i")` — `@ id()` parses to the GENERATOR form
+by `rfl`.  The placement is `MapExpr.gen (.var "#i")` — `@ id()` parses to the GENERATOR form
 (§12d records the same trap). -/
 theorem qclaPLevel_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "qclaPLevel" = some d
@@ -240,7 +240,7 @@ theorem cRounds_add (n lg : Nat) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
     cRoundsToffN n lg + lg + 1 = n :=
   draperCSum n lg hlo hhi
 
-/-- ★ THE DESCENDING INVERSES SKIP TRIP `0` AND ARE THE SAME SUM RE-INDEXED. -/
+/-- THE DESCENDING INVERSES SKIP TRIP `0` AND ARE THE SAME SUM RE-INDEXED. -/
 theorem sum_skip_zero (h : Nat → Nat) : ∀ m,
     (∑ k ∈ Finset.range m, (if k = 0 then 0 else h k)) = ∑ k ∈ Finset.range (m - 1), h (1 + k) := by
   intro m
@@ -255,7 +255,7 @@ theorem sum_skip_zero (h : Nat → Nat) : ∀ m,
 
 /-! ### §15c THE THREE LEVEL PRICING LEMMAS -/
 
-/-- ⚠ A `CCX` prices the same AT EVERY FUEL, ZERO INCLUDED — `Circ.costN?` walks CONSTRUCTORS and
+/-- A `CCX` prices the same AT EVERY FUEL, ZERO INCLUDED — `Circ.costN?` walks CONSTRUCTORS and
     at zero fuel `elabAt` is the IDENTITY (`Elab.lean:106`), not a failure.  That is what lets the
     three level lemmas read their `ite` arms through `Ledger.elab_ite_any` without pinning a fuel
     to the arms. -/
@@ -266,13 +266,13 @@ theorem ccx_cost_any {aenv : ArrEnv} (lenv eenv : VarEnv) (F : Nat) (a b c : GEx
   | zero => rfl
   | succ p => rw [FormalRV.QParam.elab_CCX]; rfl
 
-/-- ★★★★★ **ONE P-LEVEL COSTS `n/2^s - 1` TOFFOLIS** — `log-adder.tex:363-370`.
+/-- **ONE P-LEVEL COSTS `n/2^s - 1` TOFFOLIS** — `log-adder.tex:363-370`.
 
-⚠ THE TWO ARMS ARE DIFFERENT CIRCUITS ON DIFFERENT WIRES AND THE SAME COST: at `s = 1` the level
+THE TWO ARMS ARE DIFFERENT CIRCUITS ON DIFFERENT WIRES AND THE SAME COST: at `s = 1` the level
 reads the propagate register `B`, above it the ancilla tree `X`.  `Ledger.elab_ite_any` reads the
 branch instead of deciding it, which is what makes the lemma hold at SYMBOLIC `s`.
 
-★ THE ARMS' WIRE EXPRESSIONS ARE OBTAINED, NOT TRANSCRIBED.  `Circ.costN?` prices by CONSTRUCTOR
+THE ARMS' WIRE EXPRESSIONS ARE OBTAINED, NOT TRANSCRIBED.  `Circ.costN?` prices by CONSTRUCTOR
 and never by index (§6b), so a hypothesis pinning them would claim content this proof does not
 have.  The LOOP BOUND and the PREDICATE — the two things a cost claim IS about — are written out,
 and `qclaPLevel_defines` pins the whole body by `rfl`. -/
@@ -303,7 +303,7 @@ theorem qclaPLevel_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, toffCost, Cost.mk.injEq]
   and_intros <;> omega
 
-/-- ★★★★★ **ONE G-LEVEL COSTS `n/2^s` TOFFOLIS** — `log-adder.tex:372-379`.  ⚠ The loop starts at
+/-- **ONE G-LEVEL COSTS `n/2^s` TOFFOLIS** — `log-adder.tex:372-379`.  The loop starts at
     `r = 0`, not `r = 1`: the generate tree has no missing bottom cell, and THAT is the whole
     difference between `n − w(n)` and `n − w(n) − ⌊log n⌋`. -/
 theorem qclaGLevel_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -333,8 +333,8 @@ theorem qclaGLevel_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, toffCost, Cost.mk.injEq]
   and_intros <;> omega
 
-/-- ★★★★★ **ONE C-LEVEL COSTS `(n/2^s + 1)/2 - 1` TOFFOLIS** — `log-adder.tex:381-389`.
-    ⚠ The bound is a CEILING written with `//`, because the grammar has no ceiling operator. -/
+/-- **ONE C-LEVEL COSTS `(n/2^s + 1)/2 - 1` TOFFOLIS** — `log-adder.tex:381-389`.
+    The bound is a CEILING written with `//`, because the grammar has no ceiling operator. -/
 theorem qclaCLevel_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE qbE stE qzE qxE sE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv sv : Nat)
     (hnE : nE.eval eenv aenv = nv) (hsE : sE.eval eenv aenv = sv) :
@@ -364,7 +364,7 @@ theorem qclaCLevel_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §15d THE SIX ROUND-FAMILY PRICING LEMMAS -/
 
-/-- ★ A loop whose every cell is `toffCost (x k)` prices as `toffCost (Σ x k)`.  The five
+/-- A loop whose every cell is `toffCost (x k)` prices as `toffCost (Σ x k)`.  The five
     componentwise sums `cost_unrollAsc_sum` / `cost_unrollDown_sum` answer with are collapsed HERE,
     once, instead of in each of the six lemmas below. -/
 theorem toffCost_sum (x : Nat → Nat) (N : Nat) :
@@ -379,7 +379,7 @@ theorem toffCost_sum (x : Nat → Nat) (N : Nat) :
 /-- The `Inv` round families' cell: FREE on trip `0` (the `ite` takes `skip`), a level elsewhere. -/
 def toffCellOrSkip (x : Nat → Nat) (k : Nat) : Cost := if k = 0 then {} else toffCost (x k)
 
-/-- ★ …and its sum, which is the SAME number as the forward family's, because the trip the `ite`
+/-- …and its sum, which is the SAME number as the forward family's, because the trip the `ite`
     throws away is the one the forward family's `1 ≤ s` never runs. -/
 theorem toffCellOrSkip_sum (x : Nat → Nat) (N : Nat) :
     ({ t     := ∑ k ∈ Finset.range N, (toffCellOrSkip x k).t
@@ -396,7 +396,7 @@ theorem toffCellOrSkip_sum (x : Nat → Nat) (N : Nat) :
         Finset.mul_sum]
   · exact sum_skip_zero x N
 
-/-- ★★★★★★ **THE P-ROUNDS COST `n − w(n) − ⌊log n⌋` TOFFOLIS** — and this is the FIRST THREE-DEEP
+/-- **THE P-ROUNDS COST `n − w(n) − ⌊log n⌋` TOFFOLIS** — and this is the FIRST THREE-DEEP
     NEST in this file: `call → forRange (over `s`) → call → forRange (over `r`, TRIP COUNT VARYING
     WITH THE OUTER INDEX) → ite → CCX`.  `Grover.cost_call_forRange_sum` is applied at a cell that
     is itself a CALL whose own loop rule has already been discharged; that nesting is exactly what
@@ -433,7 +433,7 @@ theorem qclaPRounds_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rw [hloop, toffCost_sum]
   rfl
 
-/-- ★★★★★★ **THE G-ROUNDS COST `n − w(n)` TOFFOLIS.**  ⚠ The loop is `1 ≤ s < lg + 1` — ONE MORE
+/-- **THE G-ROUNDS COST `n − w(n)` TOFFOLIS.**  The loop is `1 ≤ s < lg + 1` — ONE MORE
     round than the P-rounds, and its levels start at `r = 0` rather than `r = 1`.  Those two
     differences together are the whole `⌊log n⌋`. -/
 theorem qclaGRounds_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -470,7 +470,7 @@ theorem qclaGRounds_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rw [hloop, toffCost_sum]
   rfl
 
-/-- ★★★★★ **THE C-ROUNDS-INVERSE COST** — the ASCENDING spelling of the C family, `0 ≤ s < lg`. -/
+/-- **THE C-ROUNDS-INVERSE COST** — the ASCENDING spelling of the C family, `0 ≤ s < lg`. -/
 theorem qclaCRoundsInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE lgE qbE stE qzE qxE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv lgv : Nat)
     (hnE : nE.eval eenv aenv = nv) (hlgE : lgE.eval eenv aenv = lgv) :
@@ -505,7 +505,7 @@ theorem qclaCRoundsInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rw [hloop, toffCost_sum]
   rfl
 
-/-- ★★★★★ **THE C-ROUNDS, DESCENDING** — `for lg > s ≥ 0`.  ⚠ `Grover.cost_call_forRange_sum` does
+/-- **THE C-ROUNDS, DESCENDING** — `for lg > s ≥ 0`.  `Grover.cost_call_forRange_sum` does
     NOT apply: `forRangeDown` has no lower bound and its fold moves the SEED (`Elab.lean:404`), so
     the descent is written out and closed by `Grover.cost_unrollDown_sum`, as §14d does. -/
 theorem qclaCRounds_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -543,8 +543,8 @@ theorem qclaCRounds_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       toffCost_sum]
   rfl
 
-/-- ★★★★★ **THE P-ROUNDS INVERSE** — descending AND skipping trip `0`, so the cell family is
-    `if s = 0 then skip else one P-level`.  ⚠ Its total is the SAME `n − w(n) − ⌊log n⌋`. -/
+/-- **THE P-ROUNDS INVERSE** — descending AND skipping trip `0`, so the cell family is
+    `if s = 0 then skip else one P-level`.  Its total is the SAME `n − w(n) − ⌊log n⌋`. -/
 theorem qclaPRoundsInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE lgE qbE stE qxE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv lgv : Nat)
     (hnE : nE.eval eenv aenv = nv) (hlgE : lgE.eval eenv aenv = lgv) :
@@ -596,7 +596,7 @@ theorem qclaPRoundsInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       toffCellOrSkip_sum]
   rfl
 
-/-- ★★★★★ **THE G-ROUNDS INVERSE** — the same shape one round taller. -/
+/-- **THE G-ROUNDS INVERSE** — the same shape one round taller. -/
 theorem qclaGRoundsInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE lgE qbE stE qzE qxE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv lgv : Nat)
     (hnE : nE.eval eenv aenv = nv) (hlgE : lgE.eval eenv aenv = lgv) :
@@ -653,8 +653,8 @@ theorem qclaGRoundsInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §15e THE CARRY TREE ITSELF -/
 
-/-- ★★★★★★ **`qclaCarry` COSTS `2·pToff + gToff + cToff` TOFFOLIS** — Draper's four round families
-    in order, `Grover.cost_seq` three times.  ⚠ THE BODY IS RIGHT-NESTED `seq`, so the four calls
+/-- **`qclaCarry` COSTS `2·pToff + gToff + cToff` TOFFOLIS** — Draper's four round families
+    in order, `Grover.cost_seq` three times.  THE BODY IS RIGHT-NESTED `seq`, so the four calls
     elaborate at fuels `f+8`, `f+7`, `f+6`, `f+6`; each of the four lemmas above is stated at
     polymorphic fuel, which is why one statement covers every position. -/
 theorem qclaCarry_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -707,7 +707,7 @@ theorem qclaCarry_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
-/-- ★★★★★★ **`qclaCarryInv` COSTS THE SAME VECTOR** — P, C⁻¹, G⁻¹, P⁻¹.  ⚠ It is NOT the same
+/-- **`qclaCarryInv` COSTS THE SAME VECTOR** — P, C⁻¹, G⁻¹, P⁻¹.  It is NOT the same
     circuit and the two columns are NOT interchangeable: `cxCarryInvReq` is a different parsed
     block, proved separately, and the round families appear in a different order. -/
 theorem qclaCarryInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -762,11 +762,11 @@ theorem qclaCarryInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §15f THE `define` CHAIN — `wgt` / `pToff` / `gToff` / `cToff` / `carryToff`
 
-⚠⚠ THIS IS BLOCKER (a).  The `.prog` writes Draper's counts in the CLOSED form
+THIS IS BLOCKER (a).  The `.prog` writes Draper's counts in the CLOSED form
 `pToff(n,lg) = n − wgt(n) − ilog2(n)` with `wgt(n) = popCount(n, n)`, while the CIRCUIT produces a
 Σ of shifts.  `BasisRail` §8b″ supplies the two halves the tree was missing — `popCount n n` IS
 `binWeight n`, and the three round sums in ADDITIVE form — and this section spends them inside
-`SExpr.evalF`.  ⚠ `evalF` lands in ℂ and `toN` is noncomputable, so none of this is `#eval`able;
+`SExpr.evalF`.  `evalF` lands in ℂ and `toN` is noncomputable, so none of this is `#eval`able;
 it is symbolic throughout. -/
 
 theorem wgt_lookup :
@@ -797,7 +797,7 @@ theorem carryToff_lookup :
                        (SExpr.app "gToff" [.var "n", .var "lg"]))
             (SExpr.app "cToff" [.var "n", .var "lg"])⟩) := rfl
 
-/-- ★ `QParamEval.evalF_app_any` at a TWO-parameter `define`, with the callee context in CONS form.
+/-- `QParamEval.evalF_app_any` at a TWO-parameter `define`, with the callee context in CONS form.
     The one-parameter companion is §12a's `evalF_app1_unfold`; neither is a second unfolding rule. -/
 theorem evalF_app2_unfold (nm p q : String) (bd : SExpr)
     (hlk : cxDefs.find? (fun r => r.1 == nm) = some (nm, { params := [p, q], body := bd }))
@@ -815,7 +815,7 @@ private theorem look_n2 (c : Ctx) (v w : ℂ) :
     ({ c with vars := ("n", v) :: ("lg", w) :: c.vars } : Ctx).lookupVar "n" = v := by
   simp [Ctx.lookupVar]
 
-/-- ★★★★★★ **`wgt(n)` READS AS `binWeight n`** — the bridge, inside `evalF`.  ⚠ `popCount(n, n)`
+/-- **`wgt(n)` READS AS `binWeight n`** — the bridge, inside `evalF`.  `popCount(n, n)`
     is the only popcount the grammar can express, and `BasisRail.wgt_eq_binWeight` is what says it
     is Draper's `w`. -/
 theorem wgt_value (F : Nat) (c : Ctx) (nv : Nat) (hn : c.lookupVar "n" = ((nv : ℕ) : ℂ)) :
@@ -828,7 +828,7 @@ theorem wgt_value (F : Nat) (c : Ctx) (nv : Nat) (hn : c.lookupVar "n" = ((nv : 
         (by rw [evalF_var_any, look_n1]) (by rw [evalF_var_any, look_n1]),
       wgt_eq_binWeight]
 
-/-- ★★★★★★ **`pToff(n, lg)` READS AS THE P-ROUNDS' OWN Σ.**  ⚠ The `requires 2^lg ≤ n < 2·2^lg`
+/-- **`pToff(n, lg)` READS AS THE P-ROUNDS' OWN Σ.**  The `requires 2^lg ≤ n < 2·2^lg`
     is what makes `ilog2 n` read as `lg` (`BasisRail.log_eq_of_pow_le`) — the gadget's `lg`
     parameter is not an independent quantity. -/
 theorem pToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
@@ -847,7 +847,7 @@ theorem pToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
       = ((nv : ℕ) : ℂ) := by exact_mod_cast congrArg (fun m : ℕ => ((m : ℕ) : ℂ)) h
   rw [← hc]; ring
 
-/-- ★★★★★ **`gToff(n, lg)` READS AS THE G-ROUNDS' OWN Σ.** -/
+/-- **`gToff(n, lg)` READS AS THE G-ROUNDS' OWN Σ.** -/
 theorem gToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
     (hn : c.lookupVar "n" = ((nv : ℕ) : ℂ)) (hlg : c.lookupVar "lg" = ((lgv : ℕ) : ℂ))
     (hlo : 2 ^ lgv ≤ nv) (hhi : nv < 2 * 2 ^ lgv) :
@@ -862,7 +862,7 @@ theorem gToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
     exact_mod_cast congrArg (fun m : ℕ => ((m : ℕ) : ℂ)) h
   rw [← hc]; ring
 
-/-- ★★★★★ **`cToff(n, lg)` READS AS THE C-ROUNDS' OWN Σ.**  ⚠ WEIGHT-FREE — the shift half and
+/-- **`cToff(n, lg)` READS AS THE C-ROUNDS' OWN Σ.**  WEIGHT-FREE — the shift half and
     the ceiling half cancel it (`BasisRail.draperCSum`), which is why this line has no `wgt`. -/
 theorem cToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
     (hn : c.lookupVar "n" = ((nv : ℕ) : ℂ)) (hlg : c.lookupVar "lg" = ((lgv : ℕ) : ℂ))
@@ -878,7 +878,7 @@ theorem cToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
       = ((nv : ℕ) : ℂ) := by exact_mod_cast congrArg (fun m : ℕ => ((m : ℕ) : ℂ)) h
   rw [← hc]; push_cast; ring
 
-/-- ★★★★★★ **`carryToff(n, lg)` READS AS THE CIRCUIT'S OWN TOFFOLI COUNT.**  This is the equation
+/-- **`carryToff(n, lg)` READS AS THE CIRCUIT'S OWN TOFFOLI COUNT.**  This is the equation
     the whole column turns on: `2·P + G + C`, each side computed independently — the left from the
     paper's closed forms through `evalF`, the right from four `Circ` loops through `costN?`. -/
 theorem carryToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
@@ -900,7 +900,7 @@ theorem carryToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
 
 /-! ### §15g THE CONTEXT AND THE SPEC HALVES -/
 
-/-- ⚠ Bound to `n` AND `lg`, the two names the carry line mentions. -/
+/-- Bound to `n` AND `lg`, the two names the carry line mentions. -/
 noncomputable def cxCtxNL (dim n lg : Nat) : Ctx :=
   ctxOf cxTopReq dim [("n", n), ("lg", lg)]
 
@@ -991,13 +991,13 @@ theorem qclaCarryInv_R_count_parsed_holds (dim n lg : Nat) (env : VarEnv) (off :
     (qclaCarryInv_elab_cost env env off nE lgE qbE stE qzE qxE m hm n lg hnE hlgE)
     (qclaCarryInv_R_count_parsed dim n lg hlo hhi)
 
-/-! ### §15i ⚠ ANTI-VACUITY AND THE CONTROLS
+/-! ### §15i ANTI-VACUITY AND THE CONTROLS
 
 `qclaCarry`'s `requires` is `0 < n ∧ 0 < st ∧ 2^lg ≤ n ∧ n < 2·2^lg ∧ (disjointness) ∧
 qb + st*n ≤ dim ∧ qz + n + 1 ≤ dim ∧ qx + n ≤ dim`.  At `n = 5`, `lg = 2`, `st = 1`, `qb = 0`,
 `qz = 8`, `qx = 20`, `dim = 64`: `0 < 5` ✓, `0 < 1` ✓, `4 ≤ 5 < 8` ✓, the three bands
 `{0..4}`, `{9..13}`, `{20..24}` are pairwise disjoint ✓, `5 ≤ 64`, `14 ≤ 64`, `25 ≤ 64` ✓.
-★ `n = 5` is NOT a power of two, so `w(5) = 2` and `⌊log 5⌋ = 2` are different numbers and the
+`n = 5` is NOT a power of two, so `w(5) = 2` and `⌊log 5⌋ = 2` are different numbers and the
 column is not reachable by a degenerate reading: `P = 5 − 2 − 2 = 1`, `G = 5 − 2 = 3`,
 `C = 5 − 2 − 1 = 2`, total `2·1 + 3 + 2 = 7`. -/
 
@@ -1021,7 +1021,7 @@ theorem qclaCarryInv_column_is_satisfiable :
     (.var "n") (.var "lg") (.lit 0) (.lit 1) (.lit 8) (.lit 20) MapExpr.idM rfl rfl rfl
     (by norm_num) (by norm_num)
 
-/-- ⚠ …and the three round families really are three DIFFERENT numbers at that width, so the
+/-- …and the three round families really are three DIFFERENT numbers at that width, so the
     composite is not `4·P` in disguise. -/
 theorem carry_sums_at_five_two :
     pRoundsToffN 5 2 = 1 ∧ gRoundsToffN 5 2 = 3 ∧ cRoundsToffN 5 2 = 2 ∧ carryToffN 5 2 = 7 :=
@@ -1033,9 +1033,9 @@ theorem qclaCarry_unelaborated_call_refuses_to_price (env : VarEnv) :
         (Circ.call "qclaCarry" [.var "n", .var "lg", .lit 0, .lit 1, .lit 8, .lit 20]
           MapExpr.idM)) = none := rfl
 
-/-- ⚠⚠ THE FUEL CONTROL.  At SEVEN peels the four round calls are inlined but their LEVEL calls are
+/-- THE FUEL CONTROL.  At SEVEN peels the four round calls are inlined but their LEVEL calls are
     not, so `Circ.costN?` meets an un-priced `.call` and refuses outright — `none`, not a wrong
-    number.  ★ That is the healthy failure mode; §13's and §14's traps are the other one. -/
+    number.  That is the healthy failure mode; §13's and §14's traps are the other one. -/
 theorem qclaCarry_at_seven_peels_refuses :
     Circ.cost? [] []
       (elabAt cxGadgets [] 7 []
@@ -1048,21 +1048,21 @@ theorem qclaCarry_at_ten_peels_reads_seven_toffolis :
         (Circ.call "qclaCarry" [.lit 5, .lit 2, .lit 0, .lit 1, .lit 8, .lit 20] MapExpr.idM))
       = some { t := 49, toff := 7 } := rfl
 
-/-! ## §16 ★★★★★ **DRAPER'S OUT-OF-PLACE ADDER — FOUR MORE COLUMNS ON TOP OF THE CARRY TREE**
+/-! ## §16 **DRAPER'S OUT-OF-PLACE ADDER — FOUR MORE COLUMNS ON TOP OF THE CARRY TREE**
 
-`qclaCompute`, `qclaComputeInv`, `qclaOutOfPlace`, `qclaOutOfPlaceStd`.  ★ EVERY ONE IS A `⨾` OF
+`qclaCompute`, `qclaComputeInv`, `qclaOutOfPlace`, `qclaOutOfPlaceStd`.  EVERY ONE IS A `⨾` OF
 CALLS whose pieces are already priced — §6's `qclaInitG` / `qclaInitP`, §7's `qclaSumOut`, §15's
 `qclaCarry` / `qclaCarryInv` — so the circuit half is `Grover.cost_seq` and nothing else.  What is
 new is the SPEC half: two more `define`s (`oopToff`, `oopCliffD`) whose closed forms have to be
 shown equal to what the circuit counts.
 
-★★ **`oopToff` IS THE FIRST LINE WHERE THE PAPER'S ALGEBRA AND THE CIRCUIT'S ALGEBRA ARE
+**`oopToff` IS THE FIRST LINE WHERE THE PAPER'S ALGEBRA AND THE CIRCUIT'S ALGEBRA ARE
 DIFFERENT EXPRESSIONS OF THE SAME NUMBER.**  Draper writes `5n − 3w(n) − 3⌊log n⌋ − 1`
 (`oop-qcla-sec`, `log-adder.tex:521-523`); the circuit computes `n` init-G Toffolis plus
 `2·P + G + C`.  `oopToff_value` closes the gap with §15b's three ADDITIVE round identities and one
 `omega` — no ML monus anywhere, which is the whole reason those identities are stated additively.
 
-⚠⚠ **THE CLIFFORD COLUMNS NEED `1 ≤ n`, AND SAYING SO IS NOT BOOKKEEPING.**  The parsed lines are
+**THE CLIFFORD COLUMNS NEED `1 ≤ n`, AND SAYING SO IS NOT BOOKKEEPING.**  The parsed lines are
 `n − 1` and `3n − 1`, read through `evalF` into ℂ where subtraction is total; the circuit's counts
 are `(n−1) + n + 1 + (n−1)` under ℕ monus.  The two agree only above zero, and the hypothesis is
 carried explicitly rather than hidden — `qclaOutOfPlace`'s own `requires 1 < n` supplies it.
@@ -1138,7 +1138,7 @@ theorem qclaOutOfPlaceStd_defines :
 /-! ### §16b THE COST WITNESSES -/
 
 /-- Draper's out-of-place steps 1–3: `n` init-G Toffolis plus the carry tree, and `n − 1`
-    init-P CNOTs.  ⚠ `n − 1`, not `n`: step 2 runs `1 ≤ i < n` (`log-adder.tex:503-505`). -/
+    init-P CNOTs.  `n − 1`, not `n`: step 2 runs `1 ≤ i < n` (`log-adder.tex:503-505`). -/
 def computeCost (n lg : Nat) : Cost :=
   { t := 7 * n + 7 * carryToffN n lg, toff := n + carryToffN n lg, cliff := n - 1 }
 
@@ -1149,7 +1149,7 @@ def oopCost (n lg : Nat) : Cost :=
 
 /-! ### §16c THE PRICING LEMMAS -/
 
-/-- ⚠ A `CX` prices the same at every fuel, zero included — the `CCX` remark of §15c, at the
+/-- A `CX` prices the same at every fuel, zero included — the `CCX` remark of §15c, at the
     Clifford leaf `qclaOutOfPlace` step 5 spends. -/
 theorem cx_cost_any {aenv : ArrEnv} (lenv eenv : VarEnv) (F : Nat) (a b : GExpr) :
     (elabAt cxGadgets aenv F eenv (Circ.CX a b)).costN? 0 lenv aenv = some { cliff := 1 } := by
@@ -1329,7 +1329,7 @@ private theorem look_n2' (c : Ctx) (v w : ℂ) :
     ({ c with vars := ("n", v) :: ("lg", w) :: c.vars } : Ctx).lookupVar "n" = v := by
   simp [Ctx.lookupVar]
 
-/-- ★★★★★★ **`oopToff(n, lg)` READS AS `n + carryToff(n, lg)`.**  Draper's `5n − 3w(n) − 3⌊log n⌋
+/-- **`oopToff(n, lg)` READS AS `n + carryToff(n, lg)`.**  Draper's `5n − 3w(n) − 3⌊log n⌋
     − 1` (`oop-qcla-sec`, `log-adder.tex:521-523`) and the circuit's `n` init-G Toffolis plus its
     carry tree are the SAME NUMBER — and that they are is exactly §15b's three additive round
     identities plus `omega`, with no ℕ monus anywhere. -/
@@ -1354,7 +1354,7 @@ theorem oopToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
   push_cast at h2 ⊢
   first | linear_combination -h2 | linear_combination h2
 
-/-- ★★★★★ **`oopCliffD(n) = 3n − 1` READS AS THE CIRCUIT'S OWN CLIFFORD COUNT.**  ⚠ Needs `1 ≤ n`:
+/-- **`oopCliffD(n) = 3n − 1` READS AS THE CIRCUIT'S OWN CLIFFORD COUNT.**  Needs `1 ≤ n`:
     the ℂ-valued line is `3n − 1` outright while the circuit's is `(n−1) + n + 1 + (n−1)` under ℕ
     monus, and the two agree only above zero.  The gadget's `requires 1 < n` supplies it. -/
 theorem oopCliffD_value (F : Nat) (c : Ctx) (nv : Nat) (hn : c.lookupVar "n" = ((nv : ℕ) : ℂ))
@@ -1547,7 +1547,7 @@ theorem qclaOutOfPlaceStd_R_count_parsed_holds (dim n lg : Nat) (env : VarEnv) (
     (qclaOutOfPlaceStd_elab_cost env env off nE lgE m hm n lg hnE hlgE hpos)
     (qclaOutOfPlaceStd_R_count_parsed dim n lg hlo hhi hpos)
 
-/-! ### §16g ⚠ ANTI-VACUITY AND THE CONTROLS -/
+/-! ### §16g ANTI-VACUITY AND THE CONTROLS -/
 
 theorem qclaCompute_column_is_satisfiable :
     SpecCost [("n", 5), ("lg", 2)] []
@@ -1577,7 +1577,7 @@ theorem qclaOutOfPlaceStd_column_is_satisfiable :
   qclaOutOfPlaceStd_R_count_parsed_holds 64 5 2 [("n", 5), ("lg", 2)] 0
     (.var "n") (.var "lg") MapExpr.idM rfl rfl rfl (by norm_num) (by norm_num) (by norm_num)
 
-/-- ⚠ THE TWO SIDES REALLY ARE THE SAME NUMBER AT A NON-DEGENERATE WIDTH: Draper's
+/-- THE TWO SIDES REALLY ARE THE SAME NUMBER AT A NON-DEGENERATE WIDTH: Draper's
     `5·5 − 3·w(5) − 3·⌊log 5⌋ − 1 = 25 − 6 − 6 − 1 = 12` and the circuit's `5 + 7 = 12`. -/
 theorem oop_toffoli_agrees_at_five_two :
     5 + carryToffN 5 2 = 12 ∧ 5 * 5 - 3 * binWeight 5 - 3 * 2 - 1 = 12 ∧ binWeight 5 = 2 :=
@@ -1593,11 +1593,11 @@ theorem qclaOutOfPlaceStd_at_sixteen_peels_reads_the_vector :
       (elabAt cxGadgets [] 16 [] (Circ.call "qclaOutOfPlaceStd" [.lit 5, .lit 2] MapExpr.idM))
       = some { t := 84, toff := 12, cliff := 14 } := rfl
 
-/-! ## §17 ★★★★★★ **DRAPER'S MOD-2ⁿ IN-PLACE ADDER — SIX MORE COLUMNS, AND A SECOND LOG**
+/-! ## §17 **DRAPER'S MOD-2ⁿ IN-PLACE ADDER — SIX MORE COLUMNS, AND A SECOND LOG**
 
 `qclaInPlace`, `qclaInPlaceStd`, `qclaPieceAdd`, `qclaPieceAddC`.
 
-⚠⚠ **THE ONE PIECE OF REAL MATHEMATICS HERE IS `lgM1`.**  `mod-2n-sec` runs the carry tree at
+**THE ONE PIECE OF REAL MATHEMATICS HERE IS `lgM1`.**  `mod-2n-sec` runs the carry tree at
 width `n − 1`, so its count is in `w(n−1)` and `⌊log(n−1)⌋` — a SECOND log.  An earlier note in the
 `.prog` predicted that this forces a second log PARAMETER threaded through `qclaPieceAdd` /
 `qclaRunwayAdd` and the `Std` placements; that prediction was wrong, and
@@ -1606,17 +1606,17 @@ width `n − 1`, so its count is in `w(n−1)` and `⌊log(n−1)⌋` — a SECO
 `GExpr` (the CIRCUIT index language) has no `ilog2` and the `.prog` conditional is parsed at the
 wrong precedence.
 
-★ `lgM1_bounds` DISCHARGES THE SIDE CONDITION rather than assuming it: `2^lgM1 ≤ n−1 < 2·2^lgM1`,
-which is what §15's carry-tree lemmas demand at width `n−1`.  ⚠ IT HAS TWO CASES AND BOTH ARE
+`lgM1_bounds` DISCHARGES THE SIDE CONDITION rather than assuming it: `2^lgM1 ≤ n−1 < 2·2^lgM1`,
+which is what §15's carry-tree lemmas demand at width `n−1`.  IT HAS TWO CASES AND BOTH ARE
 REAL — at `n = 2^lg` the indicator is `0` and `lgM1` reads `lg − 1`, everywhere else it reads `lg`.
 `lgM1_switches` measures both branches; a proof that saw only one would be a proof about half the
 widths.
 
-★★ THE OTHER FIVE COLUMNS ARE FREE ONCE `qclaInPlace` IS PRICED.  `qclaInPlaceStd`,
+THE OTHER FIVE COLUMNS ARE FREE ONCE `qclaInPlace` IS PRICED.  `qclaInPlaceStd`,
 `qclaPieceAdd` and `qclaPieceAddC` are SINGLE CALLS to it at three different register geometries
 (and the geometry cannot move the vector — `Circ.costN?` prices by constructor).
 
-⚠ `2 < n` IS CARRIED EXPLICITLY through every theorem below, and it is not decoration: at `n = 2`
+`2 < n` IS CARRIED EXPLICITLY through every theorem below, and it is not decoration: at `n = 2`
 steps 6 and 8 are the width-`0` call `qclaInitP(0, …)`, and the Clifford identity
 `n + (n−1) + (n−1) + (n−2) + (n−2) + (n−1) = 6n − 7` is false under ℕ monus below it. -/
 
@@ -1627,9 +1627,9 @@ steps 6 and 8 are the width-`0` call `qclaInitP(0, …)`, and the Clifford ident
     so the indicator `[n > 2^lg]` is spelled as a truncated subtraction `d − (d − 1)`. -/
 def lgM1N (n lg : Nat) : Nat := lg - 1 + ((n - 2 ^ lg) - (n - 2 ^ lg - 1))
 
-/-- ★★★★★★ **THE SIDE CONDITION `qclaInPlace` OWES ITS CARRY TREE, DISCHARGED.**
+/-- **THE SIDE CONDITION `qclaInPlace` OWES ITS CARRY TREE, DISCHARGED.**
     `2^lg ≤ n < 2·2^lg` and `2 < n` force `2^lgM1 ≤ n−1 < 2·2^lgM1`, so §15's lemmas apply at
-    width `n−1`.  ⚠ TWO CASES AND BOTH ARE REAL: at `n = 2^lg` the indicator is `0` and `lgM1`
+    width `n−1`.  TWO CASES AND BOTH ARE REAL: at `n = 2^lg` the indicator is `0` and `lgM1`
     reads `lg − 1`; everywhere else it reads `lg`.  A proof that handled only one would be a
     proof about half the widths. -/
 theorem lgM1_bounds (n lg : Nat) (hn : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
@@ -1738,7 +1738,7 @@ def ipCost (n lg : Nat) : Cost :=
 
 /-! ### §17d THE PRICING LEMMAS
 
-⚠ `maxHeartbeats` IS RAISED FOR THIS ONE PROOF AND ONLY THIS ONE.  `qclaInPlace`'s body is EIGHT
+`maxHeartbeats` IS RAISED FOR THIS ONE PROOF AND ONLY THIS ONE.  `qclaInPlace`'s body is EIGHT
 calls deep in a right-nested `⨾`, so the `elab_seq` chain alone is seven peels and the final
 `Cost` equation carries eight summands; the default budget is not enough to check the `⨾`-tree by
 `whnf`.  Nothing about the proof changes — no `native_decide`, no `decide`, no extra axiom. -/
@@ -1913,7 +1913,7 @@ theorem qclaPieceAddC_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §17e THE `define` VALUES -/
 
--- ⚠ NOT `private`: `mulInPlaceConst`'s Σ (§19, now `Resource/MulSigma.lean`) spends this lemma,
+-- NOT `private`: `mulInPlaceConst`'s Σ (§19, now `Resource/MulSigma.lean`) spends this lemma,
 --   and a `private` cannot cross a module boundary.  The split of 2026-08-26 is what made that
 --   visible; nothing else about it changed.
 theorem look_n1p (c : Ctx) (v : ℂ) :
@@ -1941,7 +1941,7 @@ theorem ipCliffD_lookup :
           SExpr.add (SExpr.sub (SExpr.mul (.lit 4) (.var "n")) (.lit 5))
                     (SExpr.sub (SExpr.mul (.lit 2) (.var "n")) (.lit 2))⟩) := rfl
 
-/-- ★ `wgt` AT AN ARBITRARY ARGUMENT — `wgt_value` is the `N := .var "n"` instance, and
+/-- `wgt` AT AN ARBITRARY ARGUMENT — `wgt_value` is the `N := .var "n"` instance, and
     `qclaInPlace`'s line needs `wgt(n − 1)`. -/
 theorem wgt_value_at (F : Nat) (c : Ctx) (N : SExpr) (mv : Nat)
     (hN : SExpr.evalF cxDefs (F + 2) c N = ((mv : ℕ) : ℂ)) :
@@ -1954,9 +1954,9 @@ theorem wgt_value_at (F : Nat) (c : Ctx) (N : SExpr) (mv : Nat)
         (by rw [evalF_var_any]; simp [Ctx.lookupVar]),
       wgt_eq_binWeight]
 
-/-- ★★★★★★ **`ipToff(n, lg)` READS AS THE CIRCUIT'S OWN TOFFOLI COUNT.**
+/-- **`ipToff(n, lg)` READS AS THE CIRCUIT'S OWN TOFFOLI COUNT.**
     `mod-2n-sec`, `log-adder.tex:654`: `10n − 6w(n−1) − 6⌊log(n−1)⌋ − 12`; the circuit runs
-    `2(n−1)` init-G Toffolis and TWO `(n−1)`-bit carry trees.  ⚠ `⌊log(n−1)⌋` is `lgM1N n lg`
+    `2(n−1)` init-G Toffolis and TWO `(n−1)`-bit carry trees.  `⌊log(n−1)⌋` is `lgM1N n lg`
     only because `lgM1_bounds` says so — that side condition is discharged, not assumed. -/
 theorem ipToff_value_at (F : Nat) (c : Ctx) (A B : SExpr) (nv lgv : Nat)
     (hA : SExpr.evalF cxDefs (F + 4) c A = ((nv : ℕ) : ℂ))
@@ -1989,7 +1989,7 @@ theorem ipToff_value_at (F : Nat) (c : Ctx) (A B : SExpr) (nv lgv : Nat)
   push_cast at h2 ⊢
   first | linear_combination -h2 | linear_combination h2
 
-/-- The `.var "n"` / `.var "lg"` instance — the shape §17f's own line writes.  ⚠ `qclaRunwayAdd`'s
+/-- The `.var "n"` / `.var "lg"` instance — the shape §17f's own line writes.  `qclaRunwayAdd`'s
     line calls the SAME `define` at `plen`, which is why the general form above exists. -/
 theorem ipToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
     (hn : c.lookupVar "n" = ((nv : ℕ) : ℂ)) (hlg : c.lookupVar "lg" = ((lgv : ℕ) : ℂ))
@@ -2067,8 +2067,8 @@ theorem qclaPieceAddC_resource_is_the_parse :
       , (ResKey.ops, .add (.app "ipToff" [.var "n", .var "lg"])
           (.app "ipCliffD" [.var "n"])) ] := rfl
 
-/-- ★ THE FOUR IN-PLACE COLUMNS SHARE ONE SPEC HALF — the parsed lines are IDENTICAL, so this is
-    stated once over the block and instantiated four times.  ⚠ It is NOT one theorem about four
+/-- THE FOUR IN-PLACE COLUMNS SHARE ONE SPEC HALF — the parsed lines are IDENTICAL, so this is
+    stated once over the block and instantiated four times.  It is NOT one theorem about four
     blocks: each `*_resource_is_the_parse` is its own `rfl` against its own `qparmspec_def`. -/
 theorem ip_spec_half {B : SpecBlock} (dim n lg : Nat)
     (hB : B.resource =
@@ -2140,7 +2140,7 @@ theorem qclaPieceAddC_R_count_parsed_holds (dim n lg : Nat) (env : VarEnv) (off 
     (qclaPieceAddC_elab_cost env env off nE lgE accE addE qancE m hm n lg hnE hlgE hgt)
     (ip_spec_half dim n lg qclaPieceAddC_resource_is_the_parse hgt hlo hhi)
 
-/-! ### §17g ⚠ ANTI-VACUITY AND THE CONTROLS -/
+/-! ### §17g ANTI-VACUITY AND THE CONTROLS -/
 
 theorem qclaInPlaceStd_column_is_satisfiable :
     SpecCost [("n", 5), ("lg", 2)] []
@@ -2150,13 +2150,13 @@ theorem qclaInPlaceStd_column_is_satisfiable :
   qclaInPlaceStd_R_count_parsed_holds 64 5 2 [("n", 5), ("lg", 2)] 0
     (.var "n") (.var "lg") MapExpr.idM rfl rfl rfl (by norm_num) (by norm_num) (by norm_num)
 
-/-- ⚠ THE `lgM1` INDICATOR REALLY DOES SWITCH, and both branches are exercised: at `n = 4 = 2^2`
+/-- THE `lgM1` INDICATOR REALLY DOES SWITCH, and both branches are exercised: at `n = 4 = 2^2`
     it reads `1`, at `n = 5` it reads `2`.  A proof that only ever saw one branch would be a proof
     about half the widths. -/
 theorem lgM1_switches : lgM1N 4 2 = 1 ∧ lgM1N 5 2 = 2 ∧ lgM1N 8 3 = 2 ∧ lgM1N 9 3 = 3 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
-/-- ⚠ …and Draper's `mod-2n-sec` count and the circuit's agree at BOTH branches:
+/-- …and Draper's `mod-2n-sec` count and the circuit's agree at BOTH branches:
     `10·4 − 6·w(3) − 6·⌊log 3⌋ − 12 = 40 − 12 − 6 − 12 = 10` and
     `10·5 − 6·w(4) − 6·⌊log 4⌋ − 12 = 50 − 6 − 12 − 12 = 20`. -/
 theorem ip_toffoli_agrees_at_both_branches :
@@ -2173,33 +2173,33 @@ theorem qclaInPlaceStd_at_twentytwo_peels_reads_the_vector :
       (elabAt cxGadgets [] 22 [] (Circ.call "qclaInPlaceStd" [.lit 5, .lit 2] MapExpr.idM))
       = some { t := 140, toff := 20, cliff := 23 } := rfl
 
-/-! ## §18 ★★★★★★ **THE RUNWAY ADDERS — `qclaRunwayAdd` AND `qclaRunwayAddC`, THE SUBSTITUTION
+/-! ## §18 **THE RUNWAY ADDERS — `qclaRunwayAdd` AND `qclaRunwayAddC`, THE SUBSTITUTION
 ITSELF**
 
-★ `qclaRunwayAddC` IS THE ONE `GadgetDef` App. F REPLACES.  GE2021's `gRunwayAdd` is a `for` over
+`qclaRunwayAddC` IS THE ONE `GadgetDef` App. F REPLACES.  GE2021's `gRunwayAdd` is a `for` over
 `pieceCount(bits, gSep)` trips of the RIPPLE-CARRY `relocAdder`; Cain–Xu's is the same loop over
 `qclaPieceAddC → qclaInPlace`, the verified QCLA.  Both are a `for` over a CONSTANT cell, so the
 circuit half is `Grover.cost_call_forRange_const` at a cell that is itself **a call with a proved
 cost lemma** (§17d's `qclaPieceAdd_elab_cost` / `qclaPieceAddC_elab_cost`).  Nothing is unrolled and
 no cost induction is written.
 
-⚠ NO `costN?_env_congr` / `CostCallLoop` TRANSPORT IS NEEDED HERE, and that is worth recording
+NO `costN?_env_congr` / `CostCallLoop` TRANSPORT IS NEEDED HERE, and that is worth recording
 because the rail note calls that lemma "the hole under every loop whose cell is a call".  It is —
 for a `<g>_cost` lemma stated with ONE environment in both positions.  **Every `*_elab_cost` in this
 file takes `(eenv lenv : VarEnv) SEPARATELY`**, so `hcell`'s `elabAt … ((v, lo + k) :: eenv) … |>.costN?
-0 lenv` instantiates verbatim.  ★ That is the reason to keep the two-environment statement, and a
+0 lenv` instantiates verbatim.  That is the reason to keep the two-environment statement, and a
 future consolidation that collapses `eenv`/`lenv` into one would BREAK these two columns.
 
-⚠⚠ THE DIVISION RUNS ON TWO RAILS, AND §18d IS WHERE THEY MEET.  The circuit's trip count is
+THE DIVISION RUNS ON TWO RAILS, AND §18d IS WHERE THEY MEET.  The circuit's trip count is
 `(bits + gSep − 1) / gSep` in ℕ — the `.prog` spells the `ceilDiv` out INLINE, because a `define`
 call is refused inside a gadget body — while the `resource` line writes `pieceCount(bits, gSep)`,
 which unfolds through `ceilDiv` to `SExpr.fdiv` in ℂ.  `QParamEval.evalF_fdiv_nat` is the bridge.
-⚠ `hbs : 1 ≤ bits + gSep` IS LOAD-BEARING: `ceilDiv`'s body subtracts `1`, `evalF` subtracts in ℂ
+`hbs : 1 ≤ bits + gSep` IS LOAD-BEARING: `ceilDiv`'s body subtracts `1`, `evalF` subtracts in ℂ
 and ℕ truncates, so the ℕ subtraction has to be exact.  Both gadgets' own `requires` assert
 `0 < bits ∧ 0 < gSep`, strictly stronger, so this is the precondition CARRIED — not a new one. -/
 
 /-! ### §18a THE `*_defines` PINS — `rfl` AGAINST `cxGadgets`
-(`scripts/probes/ProbeCxRunway.lean`; ⚠ `qclaRunwayAddC`'s addend argument repeats the whole `ceilDiv`
+(`scripts/probes/ProbeCxRunway.lean`; `qclaRunwayAddC`'s addend argument repeats the whole `ceilDiv`
 sub-tree inline, because the runway's addend block starts at `pieceCount·pieceLen`.) -/
 
 theorem qclaRunwayAdd_defines :
@@ -2243,7 +2243,7 @@ theorem qclaRunwayAddC_defines :
 
 /-! ### §18b THE COST WITNESS
 
-⚠ SPELLED `pc * (7 * ipToffN pl lg)` AND NOT `7 * (pc * ipToffN pl lg)` ON PURPOSE: it is literally
+SPELLED `pc * (7 * ipToffN pl lg)` AND NOT `7 * (pc * ipToffN pl lg)` ON PURPOSE: it is literally
 what `cost_call_forRange_const` returns (`nv * c.t`), so §18c's last step is structural.  Written
 the other way the goal would be a NONLINEAR ℕ identity in two unknowns and `omega` refuses those. -/
 
@@ -2252,8 +2252,8 @@ def runwayQCost (pc pl lg : Nat) : Cost :=
 
 /-! ### §18c THE PRICING LEMMAS — the loop rule at a CALL cell -/
 
-/-- ★★★★★ **`qclaRunwayAdd`'s ELABORATED CALL COSTS `pieceCount · qclaInPlace(pieceLen)`.**
-    ⚠ `hpc` is the CIRCUIT's own ℕ division, handed in by the caller; nothing here assumes
+/-- **`qclaRunwayAdd`'s ELABORATED CALL COSTS `pieceCount · qclaInPlace(pieceLen)`.**
+    `hpc` is the CIRCUIT's own ℕ division, handed in by the caller; nothing here assumes
     `gSep ∣ bits` or `0 < gSep`. -/
 theorem qclaRunwayAdd_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE gSepE pieceLenE lgE qbaseE ancBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -2295,8 +2295,8 @@ theorem qclaRunwayAdd_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, runwayQCost, ipCost, Cost.mk.injEq]
   and_intros <;> trivial
 
-/-- ★★★★★ **`qclaRunwayAddC` COSTS THE SAME**, on GE2021's CONTIGUOUS runway geometry.
-    ⚠ Same `resource` line, DIFFERENT wires — the substitution changes where each piece sits, not
+/-- **`qclaRunwayAddC` COSTS THE SAME**, on GE2021's CONTIGUOUS runway geometry.
+    Same `resource` line, DIFFERENT wires — the substitution changes where each piece sits, not
     what it costs, which is exactly the claim App. F makes. -/
 theorem qclaRunwayAddC_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE gSepE pieceLenE lgE runBaseE ancBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -2393,8 +2393,8 @@ theorem cliffRunwayQ_lookup :
           SExpr.mul (.app "pieceCount" [.var "b", .var "sep"])
                     (.app "ipCliffD" [.var "plen"])⟩) := rfl
 
-/-- ★★★★★ **`pieceCount(A, B)` READS AS `⌈b/sep⌉`, AT ARBITRARY ARGUMENTS.**
-    ⚠ `hbs` is the exactness of the ℕ subtraction inside `ceilDiv`, not a divisibility assumption:
+/-- **`pieceCount(A, B)` READS AS `⌈b/sep⌉`, AT ARBITRARY ARGUMENTS.**
+    `hbs` is the exactness of the ℕ subtraction inside `ceilDiv`, not a divisibility assumption:
     `evalF_fdiv_nat` needs no `0 < sep` because both rails return `0` on a zero divisor. -/
 theorem pieceCount_value_at (F : Nat) (c : Ctx) (A B : SExpr) (bv sv : Nat)
     (hA : SExpr.evalF cxDefs (F + 1) c A = ((bv : ℕ) : ℂ))
@@ -2421,7 +2421,7 @@ theorem pieceCount_value_at (F : Nat) (c : Ctx) (A B : SExpr) (bv sv : Nat)
       (evalF_lit_any cxDefs F c3 1))
     (by rw [evalF_var_any]; exact n2)
 
-/-- ⚠ Bound to `bits`, `gSep`, `pieceLen` AND `lg` — the four names the runway lines mention. -/
+/-- Bound to `bits`, `gSep`, `pieceLen` AND `lg` — the four names the runway lines mention. -/
 noncomputable def cxCtxRW (dim b g p lg : Nat) : Ctx :=
   ctxOf cxTopReq dim [("bits", b), ("gSep", g), ("pieceLen", p), ("lg", lg)]
 
@@ -2446,9 +2446,9 @@ theorem look_lgRW (dim b g p lg : Nat) :
     (cxCtxRW dim b g p lg).lookupVar "lg" = ((lg : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, cxCtxRW_vars]
 
-/-- ★★★★★★ **`toffRunwayQ(bits, gSep, pieceLen, lg)` READS AS `⌈bits/gSep⌉ · ipToffN(pieceLen, lg)`**
+/-- **`toffRunwayQ(bits, gSep, pieceLen, lg)` READS AS `⌈bits/gSep⌉ · ipToffN(pieceLen, lg)`**
     — a `.app` inside a `.app` inside a `.app`, over BOTH the division bridge and the `wgt`/`ilog2`
-    descent §17e opened.  ⚠ `hgt`/`hlo`/`hhi` are `ipToff`'s side conditions AT THE PIECE WIDTH, not
+    descent §17e opened.  `hgt`/`hlo`/`hhi` are `ipToff`'s side conditions AT THE PIECE WIDTH, not
     at `bits`: the runway's carry trees are `pieceLen` wide. -/
 theorem toffRunwayQ_at_ctx (dim b g p lg : Nat) (hbs : 1 ≤ b + g)
     (hgt : 2 < p) (hlo : 2 ^ lg ≤ p) (hhi : p < 2 * 2 ^ lg) :
@@ -2519,7 +2519,7 @@ theorem qclaRunwayAddC_resource_is_the_parse :
           (.app "toffRunwayQ" [.var "bits", .var "gSep", .var "pieceLen", .var "lg"])
           (.app "cliffRunwayQ" [.var "bits", .var "gSep", .var "pieceLen"])) ] := rfl
 
-/-- ★ THE TWO RUNWAY COLUMNS SHARE ONE SPEC HALF — the parsed lines are IDENTICAL.  ⚠ It is NOT one
+/-- THE TWO RUNWAY COLUMNS SHARE ONE SPEC HALF — the parsed lines are IDENTICAL.  It is NOT one
     theorem about two blocks: each `*_resource_is_the_parse` is its own `rfl` against its own
     `qparmspec_def`, so a divergence between the two artifacts' lines would be caught there. -/
 theorem runway_spec_half {B : SpecBlock} (dim b g p lg : Nat)
@@ -2581,7 +2581,7 @@ theorem qclaRunwayAddC_R_count_parsed_holds (dim b g p lg : Nat) (env : VarEnv) 
       ((b + g - 1) / g) p lg (by rw [hbE, hgE]) hpE hlgE hgt)
     (runway_spec_half dim b g p lg qclaRunwayAddC_resource_is_the_parse hbs hgt hlo hhi)
 
-/-! ### §18g ⚠ ANTI-VACUITY AND THE CONTROLS
+/-! ### §18g ANTI-VACUITY AND THE CONTROLS
 
 `qclaRunwayAdd`'s `requires` is `0 < bits ∧ 0 < gSep ∧ 2 < pieceLen ∧ 2^lg ≤ pieceLen ∧
 pieceLen < 2·2^lg ∧ qbase + regWidth(bits,gSep,pieceLen) ≤ ancBase ∧
@@ -2612,7 +2612,7 @@ theorem qclaRunwayAddC_column_is_satisfiable :
     (.var "bits") (.var "gSep") (.var "pieceLen") (.var "lg") (.lit 0) (.lit 22) MapExpr.idM
     rfl rfl rfl rfl rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- ⚠⚠ THE NEGATIVE CONTROLS — an un-elaborated call refuses to price, so §18f's `∃` is evidence
+/-- THE NEGATIVE CONTROLS — an un-elaborated call refuses to price, so §18f's `∃` is evidence
     that no `.call` survived the elaboration. -/
 theorem qclaRunwayAdd_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env []
@@ -2628,10 +2628,10 @@ theorem qclaRunwayAddC_unelaborated_call_refuses_to_price (env : VarEnv) :
           [.lit 8, .lit 4, .lit 5, .lit 2, .lit 0, .lit 22] MapExpr.idM))
       = none := rfl
 
-/-- ⚠ …AND THE FUEL IS REAL.  MEASURED, not guessed (`scripts/probes/ProbeCxRunwayPeels.lean`): at 20
+/-- …AND THE FUEL IS REAL.  MEASURED, not guessed (`scripts/probes/ProbeCxRunwayPeels.lean`): at 20
     peels the inner `qclaPieceAdd → qclaInPlace` chain is still un-inlined and the walk REFUSES; at
     21 it reads TWO pieces of `qclaInPlace(5, 2)` — `2 · {t := 140, toff := 20, cliff := 23}`.
-    ★ `f + 24` in §18c is therefore a SUFFICIENT fuel, three peels of slack over the threshold at
+    `f + 24` in §18c is therefore a SUFFICIENT fuel, three peels of slack over the threshold at
     this width; the columns are stated at the polymorphic fuel, not at this numeral. -/
 theorem qclaRunwayAdd_at_twenty_peels_refuses :
     Circ.cost? [] []
@@ -2656,8 +2656,8 @@ theorem qclaRunwayAddC_at_twentytwo_peels_reads_two_pieces :
           [.lit 8, .lit 4, .lit 5, .lit 2, .lit 0, .lit 22] MapExpr.idM))
       = some { t := 280, toff := 40, cliff := 46 } := rfl
 
-/-- ⚠ …and the two runway variants price IDENTICALLY on the same parameters while sitting on
-    DIFFERENT wires — which is exactly the claim App. F's substitution makes.  ★ `runwayQCost 2 5 2`
+/-- …and the two runway variants price IDENTICALLY on the same parameters while sitting on
+    DIFFERENT wires — which is exactly the claim App. F's substitution makes.  `runwayQCost 2 5 2`
     is `{ t := 2·(7·20), toff := 2·20, cliff := 2·(6·5 − 7) }` = the vector both read. -/
 theorem the_two_runways_agree_numerically :
     runwayQCost 2 5 2 = { t := 280, toff := 40, cliff := 46 } := by

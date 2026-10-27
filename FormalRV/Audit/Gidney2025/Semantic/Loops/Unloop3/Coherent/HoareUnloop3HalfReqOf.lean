@@ -25,7 +25,7 @@ open HoareUnloop3HalfLowering (trip)
 open HoareUnloop3HalfCells (StepReq withK2 k2_values blockBody jS kS slotS slotAS slotBS cbK
   pow2E lk_at rel_at width_at)
 
-/-- ★ The per-trip block from the step's layout at the trip. -/
+/-- The per-trip block from the step's layout at the trip. -/
 theorem blockBody_of_stepReq (F : Nat) (ck : Ctx) (w : String → Nat)
     (hw : ∀ s, ck.lookupVar s = (w s : ℂ)) (high : Bool) (k2 : Nat) (hk2 : k2 < w "W3b")
     (hk2v : w "k2" = k2) (h : StepReq (trip w high k2)) :
@@ -151,7 +151,7 @@ structure TabsAt (w : String → Nat) (tanf tb : Nat → Nat) (k2 : Nat) : Prop 
   tabB : TabNum w tanf (HoareUnloop3HalfLowering.trip w true k2 "tOff")
   ventB : VentNum w tanf tb (HoareUnloop3HalfLowering.trip w true k2 "tOff")
 
-/-- ★ The per-trip table conjunct from the numeric table laws. -/
+/-- The per-trip table conjunct from the numeric table laws. -/
 theorem tripTables_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat → Nat)
     (hw : ∀ s, ck.lookupVar s = (w s : ℂ))
     (ht : ∀ n, ck.lookupArr "Tanf" n = (tanf n : ℂ))
@@ -200,7 +200,7 @@ theorem tabsAt_k2 (v : String → Nat) (tanf tb : Nat → Nat) (k2 : Nat) (h : T
   obtain ⟨h1, h2, h3, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
 
-/-- ★ A half's parsed `requires`, rebuilt from numeric facts at any context reading the
+/-- A half's parsed `requires`, rebuilt from numeric facts at any context reading the
 half's values. -/
 theorem halfReq_of (high : Bool) (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

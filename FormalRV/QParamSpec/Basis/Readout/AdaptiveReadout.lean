@@ -77,7 +77,7 @@ def stage (c : ℂ) : Bool → Bool → ℂ
   | false, true => c
   | true, true => -c
 
-/-- ★ the amplitude of the outcome word `r` on the data word `x` after `w` adaptive stages with
+/-- the amplitude of the outcome word `r` on the data word `x` after `w` adaptive stages with
 the phase table `c` -/
 noncomputable def kern : ℕ → (ℕ → ℕ → ℂ) → ℕ → ℕ → ℂ
   | 0, _, _, _ => 1
@@ -131,7 +131,7 @@ theorem kern_odd_hi (w : ℕ) (c : ℕ → ℕ → ℂ) (r x : ℕ) (hx : x < 2 
   show -(c 0 0) / (Real.sqrt 2 : ℂ) * kern w (shiftC c 1) r x = _
   ring
 
-/-- ★ **The kernel as a product over its stages.** Stage `u` reads data bit `w - 1 - u` and
+/-- **The kernel as a product over its stages.** Stage `u` reads data bit `w - 1 - u` and
 outcome bit `u`, with the phase the table gives at the earlier outcomes `r mod 2^u`. -/
 theorem kern_eq_prod : ∀ (w : ℕ) (c : ℕ → ℕ → ℂ) (r x : ℕ),
     kern w c r x =
@@ -234,7 +234,7 @@ def DistLe (K K' : ℕ → ℕ → ℂ) (w : ℕ) (E : ℝ) : Prop :=
     ∑ r ∈ range (2 ^ w), normSq (∑ x ∈ range (2 ^ w), (K r x - K' r x) * φ x) ≤
       E ^ 2 * ∑ x ∈ range (2 ^ w), normSq (φ x)
 
-/-- ★★ **An adaptive readout with unit phases preserves the squared norm**, whatever the phases
+/-- **An adaptive readout with unit phases preserves the squared norm**, whatever the phases
 and however they depend on the earlier outcomes. -/
 theorem kern_iso : ∀ (w : ℕ) (c : ℕ → ℕ → ℂ), (∀ u p, normSq (c u p) = 1) → IsIso (kern w c) w
   | 0, c, _ => by
@@ -302,7 +302,7 @@ theorem two_minkowski (a0 a1 e0 e1 p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q)
     nlinarith [mul_pos (sub_pos.mpr h') (by linarith : 0 < a0 * e0 + a1 * e1 + p * q)]
   nlinarith [ha, he, hx]
 
-/-- ★★ **Two adaptive readouts whose stage phases differ by at most `ε u` are at operator
+/-- **Two adaptive readouts whose stage phases differ by at most `ε u` are at operator
 distance at most `Σ_u ε u`.** The bound on stage `u` is uniform in the earlier outcomes. -/
 theorem kern_dist : ∀ (w : ℕ) (c c' : ℕ → ℕ → ℂ) (ε : ℕ → ℝ),
     (∀ u p, normSq (c u p) = 1) → (∀ u p, normSq (c' u p) = 1) → (∀ u, 0 ≤ ε u) →
@@ -399,7 +399,7 @@ theorem kern_dist : ∀ (w : ℕ) (c c' : ℕ → ℕ → ℂ) (ε : ℕ → ℝ
 
 /-! ## Two readouts in sequence -/
 
-/-- ★★ **Two readouts on two data words.** If the first pair of kernels is at distance `E1`, the
+/-- **Two readouts on two data words.** If the first pair of kernels is at distance `E1`, the
 second at `E2`, and the kernels kept in the two halves of the telescope preserve the norm, the
 pairs of readouts are at distance `E1 + E2`. -/
 theorem two_register (w1 w2 : ℕ) (K1 K1' K2 K2' : ℕ → ℕ → ℂ) (E1 E2 : ℝ) (hE1 : 0 ≤ E1)
@@ -607,7 +607,7 @@ theorem classAmp_sub (w1 w2 : ℕ) (K1 K1' K2 K2' : ℕ → ℕ → ℂ) (ψ : �
   refine sum_congr rfl fun x2 _ => ?_
   ring
 
-/-- ★ **Two pairs of readouts at a bounded operator distance give close event masses.** The
+/-- **Two pairs of readouts at a bounded operator distance give close event masses.** The
 readings are the words `M = r1 + 2^w1 · r2`; the event is any set of readings; the masses are summed
 over `T` classes whose inputs `ψ` have total squared norm at most `1`. -/
 theorem sqrt_classMass_sub_le (w1 w2 T : ℕ) (K1 K1' K2 K2' : ℕ → ℕ → ℂ) (E : ℝ) (hE : 0 ≤ E)

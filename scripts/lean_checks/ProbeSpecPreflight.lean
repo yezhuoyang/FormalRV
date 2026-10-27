@@ -1,5 +1,5 @@
 /-
-  scripts/lean_checks/ProbeSpecPreflight.lean — ★★★★★ **THE SPEC PRE-FLIGHT.**
+  scripts/lean_checks/ProbeSpecPreflight.lean — **THE SPEC PRE-FLIGHT.**
 
   ## WHY THIS FILE EXISTS
 
@@ -24,7 +24,7 @@
 
   1. **PARSE THROUGH `parseChecked`** — the door `prog_def` uses.  A bare `parseFile` reports green
      on a file `checkFile` refuses (`emitter-read-the-prog-through-the-wrong-door`).
-  2. **FILTER BY `requires`, MECHANICALLY.**  ⚠⚠ `gLoop2Step` was once measured at `cl=2,
+  2. **FILTER BY `requires`, MECHANICALLY.**  `gLoop2Step` was once measured at `cl=2,
      modulus=7`, violating its own `modulus < 2^cl`; `2^n − md·2^(n−cl)` went NEGATIVE, ℕ-monus
      clamped it to `0`, and the line "disagreed by 2" for a reason having nothing to do with the
      circuit.  That was two keystrokes from being published as a finding.  So every conjunct is
@@ -37,19 +37,19 @@
   5. **REPORT THE GAP AS A FUNCTION OF THE WIDTH.**  Defect 1's gap was `2 × releases` at EVERY
      width — that FLATNESS is what identified it as a leaf price rather than an exponent.
 
-  ## ⚠⚠ THE INSTRUMENT IS A SECOND IMPLEMENTATION, SO IT IS CALIBRATED BEFORE IT IS BELIEVED
+  ## THE INSTRUMENT IS A SECOND IMPLEMENTATION, SO IT IS CALIBRATED BEFORE IT IS BELIEVED
 
   `SExpr.evalF` is ℂ-valued and `noncomputable`; nothing can `#eval` it.  §1 below is a ℚ shadow of
-  it, arm for arm.  ★ ℚ and not ℤ: `evalF`'s `.div` is EXACT division in ℂ and only `toI` floors, so
+  it, arm for arm.  ℚ and not ℤ: `evalF`'s `.div` is EXACT division in ℂ and only `toI` floors, so
   an integer shadow would round at every intermediate `/` — and ℕ would monus a negative to `0`,
   the exact trap step 2 records.  Every arm `evalF` sends to ℝ/ℂ proper (`sqrt log2 exp sin cos pi
   omega iota amp appFun`) and `bandRead` (which needs a register model this harness does not have)
   return `none` — a LOUD "cannot decide", never a silent `0`.
 
-  ★ THE CALIBRATION IS `--controls`: the columns this campaign has already PROVED AND WELDED, i.e.
+  THE CALIBRATION IS `--controls`: the columns this campaign has already PROVED AND WELDED, i.e.
   every `<g>_R_count_parsed_holds` in the three `Audit/*/ResourceProof.lean` files.  There the spec
   side and the circuit side are equal BY THEOREM, so a `DIVERGES` there is the HARNESS's defect and
-  nothing else.  ⚠ Plus a NEGATIVE control: one key of one already-agreeing block is perturbed by
+  nothing else.  Plus a NEGATIVE control: one key of one already-agreeing block is perturbed by
   `+1` IN MEMORY and the run must go red on THAT KEY AND NO OTHER.  Two controls in this campaign
   were "refused" for a SYNTAX error, never reached the check under test, and printed green — so the
   negative control asserts on WHICH key fired, not merely that something did.
@@ -61,7 +61,7 @@
       lake env lean --run scripts/lean_checks/ProbeSpecPreflight.lean <file.prog> --only gGradientPrep,gLoop2Step
       lake env lean --run scripts/lean_checks/ProbeSpecPreflight.lean <file.prog> --points 5
 
-  ⚠ NOT IN THE BUILD GRAPH, and it imports NOTHING from `FormalRV/Audit/` — it re-reads the `.prog`
+  NOT IN THE BUILD GRAPH, and it imports NOTHING from `FormalRV/Audit/` — it re-reads the `.prog`
   files itself, so it never contends with the agents that own `ResourceProof.lean`.
 -/
 import FormalRV.QParam.Elab
@@ -74,16 +74,16 @@ set_option relaxedAutoImplicit false
 set_option maxRecDepth 20000
 
 open FormalRV.QParam (elabAt)
--- ⚠ `Circ`/`Cost`/`GExpr`/`ArrEnv` live HERE, not in `FormalRV.QParam` — `GateLang.lean` is
+-- `Circ`/`Cost`/`GExpr`/`ArrEnv` live HERE, not in `FormalRV.QParam` — `GateLang.lean` is
 --   misfiled under `Shor/`.  Without this `open` every name below elaborates as an autoImplicit.
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec
 
 namespace SpecPreflight
 
-/-! ## §1 ★★★ THE ℚ SHADOW OF `SExpr.evalF` — arm for arm against `QParamExpr.lean:380`
+/-! ## §1 THE ℚ SHADOW OF `SExpr.evalF` — arm for arm against `QParamExpr.lean:380`
 
-⚠ `Option Rat`, not `Rat`.  An arm `evalF` sends into ℝ/ℂ proper has no rational shadow, and the
+`Option Rat`, not `Rat`.  An arm `evalF` sends into ℝ/ℂ proper has no rational shadow, and the
 honest answer is "I cannot decide this", not a number.  A sentinel integer would be compared like
 any other and would manufacture a `DIVERGES`. -/
 
@@ -112,15 +112,15 @@ def qzpow (a : Rat) (e : Int) : Rat :=
   if 0 ≤ e then a ^ e.toNat
   else if a == 0 then 0 else (1 / a) ^ (-e).toNat
 
-/-! ### ★★★ `b^e mod m` WITHOUT BUILDING `b^e`
+/-! ### `b^e mod m` WITHOUT BUILDING `b^e`
 
-⚠⚠ **THIS IS NOT A NEW SEMANTICS AND NOT AN APPROXIMATION.**  For non-negative integers it is
+**THIS IS NOT A NEW SEMANTICS AND NOT AN APPROXIMATION.**  For non-negative integers it is
 EQUAL, value for value, to the `(.pow b e)` -> `.mod` path directly below; `natModPow_agrees`
 in `--controls` checks that on a grid before anything else runs, because a "fast path" that
 disagrees with the slow one is a second implementation of arithmetic and this file already carries
 one of those.
 
-★ IT EXISTS BECAUSE `gOnePrime` CANNOT BE MEASURED WITHOUT IT.  Its `requires` carries a Fermat
+IT EXISTS BECAUSE `gOnePrime` CANNOT BE MEASURED WITHOUT IT.  Its `requires` carries a Fermat
 check `powMod(gpAt(i), pAt(i) - 1, pAt(i)) = 1`, and the file defines
 `powMod(b, ex, md) = b^ex % md`, so the shadow was asked to BUILD `gpAt(i) ^ 35596` — a
 ten-thousand-digit integer — once per candidate point.  Measured: **234 s of CPU on a single
@@ -133,12 +133,12 @@ def natModPowGo (m : Nat) : Nat → Nat → Nat → Nat → Nat
       if e == 0 then acc
       else natModPowGo m f (b * b % m) (e / 2) (if e % 2 == 1 then acc * b % m else acc)
 
-/-- ⚠ The fuel is `log2 e + 2` — enough for EVERY `e`, since the exponent halves each step.  A
+/-- The fuel is `log2 e + 2` — enough for EVERY `e`, since the exponent halves each step.  A
     fixed fuel would silently truncate a large exponent to a plausible wrong residue. -/
 def natModPow (b e m : Nat) : Nat :=
   if m ≤ 1 then 0 else natModPowGo m (Nat.log2 e + 2) (b % m) e 1
 
-/-- `cmpHolds` — ⚠ `evalF`'s version compares ℂ DIRECTLY (`=`/`≠`, and `.re` for the orders); it
+/-- `cmpHolds` — `evalF`'s version compares ℂ DIRECTLY (`=`/`≠`, and `.re` for the orders); it
     does NOT floor.  Only `SProp'.holds`'s `.cmp` arm floors, through `toI`.  Keeping the two apart
     is not pedantry: `.iteCmp` sits inside `resource` lines and a floored comparison there would
     silently choose the wrong branch. -/
@@ -162,7 +162,7 @@ def qcmpFloored (op : CmpOp) (x y : Rat) : Bool :=
   | .gt => b < a
   | .ge => b ≤ a
 
-/-- ⚠ A quantifier whose bound is enormous is not checkable here; saying so is the point. -/
+/-- A quantifier whose bound is enormous is not checkable here; saying so is the point. -/
 def quantCap : Nat := 4096
 
 def evalQ (de : DefEnv) : Nat → QCtx → SExpr → Option Rat
@@ -175,7 +175,7 @@ def evalQ (de : DefEnv) : Nat → QCtx → SExpr → Option Rat
       match evalQ de f c a, evalQ de f c b with | some x, some y => some (x - y) | _, _ => none
   | f, c, .mul a b      =>
       match evalQ de f c a, evalQ de f c b with | some x, some y => some (x * y) | _, _ => none
-  -- ★ EXACT division, kept exact.  This is the whole reason the shadow is ℚ.
+  -- EXACT division, kept exact.  This is the whole reason the shadow is ℚ.
   | f, c, .div a b      =>
       match evalQ de f c a, evalQ de f c b with | some x, some y => some (x / y) | _, _ => none
   | f, c, .fdiv a b     =>
@@ -184,8 +184,8 @@ def evalQ (de : DefEnv) : Nat → QCtx → SExpr → Option Rat
           let xi := qFloor x; let yi := qFloor y
           some (if yi = 0 then 0 else ((Int.fdiv xi yi : Int) : Rat))
       | _, _ => none
-  -- ★ `b^e % m` takes the MODULAR path when every operand is a non-negative integer, and the
-  --   ORIGINAL path otherwise.  ⚠ The guard is the whole safety argument: a rational base, a
+  -- `b^e % m` takes the MODULAR path when every operand is a non-negative integer, and the
+  --   ORIGINAL path otherwise.  The guard is the whole safety argument: a rational base, a
   --   negative base, or a negative exponent falls through to `qzpow` exactly as before.
   | f, c, .mod a b      =>
       match evalQ de f c b with
@@ -249,11 +249,11 @@ def evalQ (de : DefEnv) : Nat → QCtx → SExpr → Option Rat
       match evalQ de f c l, evalQ de f c r with
       | some lv, some rv => if qcmpRaw op lv rv then evalQ de f c a else evalQ de f c b
       | _, _ => none
-  -- ⚠ THE ONLY FUEL-CONSUMING ARM, exactly as in `evalF`: a `define` may be recursive.
+  -- THE ONLY FUEL-CONSUMING ARM, exactly as in `evalF`: a `define` may be recursive.
   | 0,     _, .app _ _  => none
   | (f+1), c, .app nm args =>
       match de.find? (fun p => p.1 == nm) with
-      -- ⚠ `evalF` returns `0` for an undeclared name.  The shadow returns `none` DELIBERATELY:
+      -- `evalF` returns `0` for an undeclared name.  The shadow returns `none` DELIBERATELY:
       --   here that state means "this harness was handed the wrong `DefEnv`", which must be loud.
       | none => none
       | some (_, d) =>
@@ -262,7 +262,7 @@ def evalQ (de : DefEnv) : Nat → QCtx → SExpr → Option Rat
           else
             let vals := ovals.map (fun o => o.getD 0)
             evalQ de f { c with vars := (d.params.zip vals) ++ c.vars } d.body
-  -- ⚠ EVERY REMAINING ARM IS ANALYTIC (`sqrt log2 exp sin cos pi omega iota amp appFun`) or is
+  -- EVERY REMAINING ARM IS ANALYTIC (`sqrt log2 exp sin cos pi omega iota amp appFun`) or is
   --   `bandRead`, which needs a classical-register model this harness does not have.  `none` is
   --   the honest answer and it is reported as `UNPRICEABLE`, never as a number.
   | _, _, _             => none
@@ -317,7 +317,7 @@ def holdsQ (de : DefEnv) : Nat → QCtx → SProp' → Option Bool
                           | some true => some true
                           | _ => kOr acc (holdsQ de f (c.wv v ((k : Nat) : Rat)) bo))
             (some false)
-  -- ⚠ `∀α .` quantifies an AMPLITUDE FAMILY.  A finite witness cannot decide it.
+  -- `∀α .` quantifies an AMPLITUDE FAMILY.  A finite witness cannot decide it.
   | _, _, .allAmp _ _  => none
 
 /-! ## §2 CONJUNCTS — a `requires` is reported PER CONJUNCT, because "requires failed" is not a
@@ -339,7 +339,7 @@ def orderedConjuncts (p : SProp') : List SProp' :=
   let cs := conjuncts p
   cs.filter (fun c => !isQuantified c) ++ cs.filter isQuantified
 
-/-- Every name an expression mentions.  ⚠ An OVER-approximation — binders are not subtracted —
+/-- Every name an expression mentions.  An OVER-approximation — binders are not subtracted —
     and that is the safe direction here: its only use is deciding which FILE-LEVEL `params` a
     block needs bound, and binding one too many is harmless where binding one too few is the
     `GExpr.eval` reads-an-unbound-name-as-0 defect. -/
@@ -365,10 +365,10 @@ partial def spropVars : SProp' → List String
   | .allLt v bd bo | .exLt v bd bo => sexprVars bd ++ (spropVars bo).filter (· != v)
   | .allAmp _ bo => spropVars bo
 
-/-- ★ Verdict of the whole `requires` at a point, the INDEX of the first conjunct that REFUSED, and
+/-- Verdict of the whole `requires` at a point, the INDEX of the first conjunct that REFUSED, and
     the INDICES OF EVERY CONJUNCT THAT COULD NOT BE DECIDED.
 
-    ⚠⚠ **THE UNDECIDED INDICES ARE THE WHOLE POINT OF THE `UNPRICEABLE` TAXONOMY.**  "no admissible
+    **THE UNDECIDED INDICES ARE THE WHOLE POINT OF THE `UNPRICEABLE` TAXONOMY.**  "no admissible
     point" conflates three states that need three different responses: the grid missed a reachable
     point (more trials / a pin), the harness cannot represent one (a code change — LIMIT 1 was
     exactly this), or the `requires` is not EVALUABLE here at all (an analytic leaf, `∀α`, a band
@@ -387,7 +387,7 @@ def requiresVerdict (de : DefEnv) (fuel : Nat) (c : QCtx) (cs : List SProp') :
 
 /-! ## §3 THE GRID — a NAME-PRIOR, and then a search that the `requires` arbitrates
 
-⚠ THE PRIOR IS A PRIOR, NOT A CLASSIFICATION.  `a`/`b`/`cin` are wire indices in `cuccaroMAJ` and
+THE PRIOR IS A PRIOR, NOT A CLASSIFICATION.  `a`/`b`/`cin` are wire indices in `cuccaroMAJ` and
 `a` is an ADDRESS VALUE in `lookupPP`; `d` is a QROM depth in `unaryQROMSegCoh` and a CONSTANT
 ADDEND in `prepConst`.  No naming rule gets both right, so the prior only ORDERS each parameter's
 candidate pool and the block's own `requires` is the arbiter. -/
@@ -395,7 +395,7 @@ candidate pool and the block's own `requires` is the arbiter. -/
 inductive Role where | offs | strd | konst | size
   deriving DecidableEq, Repr
 
-/-- ★ Offsets are laid out in DISJOINT ZONES, `zoneW` apart.  Wire indices do not affect `cost?`
+/-- Offsets are laid out in DISJOINT ZONES, `zoneW` apart.  Wire indices do not affect `cost?`
     at all — only `requires` — so the zone may be enormous, and being enormous is what makes every
     `A + width ≤ B` and every `A + st*i ≠ B + st*j` conjunct hold by construction at the FIRST
     candidate point.  Without it a random search essentially never satisfies a disjointness line. -/
@@ -410,7 +410,7 @@ def offsetExact : List String :=
   ["cb", "qa", "qb", "qz", "qx", "qc", "qm", "qcat", "a", "b", "cin", "pplow", "pphigh",
    "top", "flag", "mb", "s", "j"]
 
-/-- ⚠ CASE-SENSITIVE on purpose: `N` is a modulus and `n` is a width, and they differ by nothing
+/-- CASE-SENSITIVE on purpose: `N` is a modulus and `n` is a width, and they differ by nothing
     else.  `d` is deliberately NOT here — it is a QROM DEPTH in `unaryQROMSegCoh` and a `2^d` loop
     bound, so drawing `33` for it would build a circuit with eight billion cells. -/
 def konstExact : List String := ["N", "Ninv", "cst", "cstInv", "modulus", "p", "P"]
@@ -427,12 +427,12 @@ def roleOf (nm : String) : Role :=
     offsets the prior happened to give the same role. -/
 def pool (r : Role) (k : Nat) : List Nat :=
   match r with
-  -- ⚠ 24 ZONES, NOT 8.  `cainxu2026` lays out NINE base parameters, and a modulus of 8 wrapped the
+  -- 24 ZONES, NOT 8.  `cainxu2026` lays out NINE base parameters, and a modulus of 8 wrapped the
   --   ninth back onto the first — two registers at the same address, and the layout predicate
   --   refused every point for a reason that was the harness's, not the artifact's.
   | .offs  => (List.range 24).map (fun i => ((k + i) % 24) * zoneW)
   | .strd  => [1, 2, 3]
-  -- ⚠ BOUNDED BY 6.  Several sizes are EXPONENTS (`2^n`, `2^d`, `2^kL`); a pool reaching 33 would
+  -- BOUNDED BY 6.  Several sizes are EXPONENTS (`2^n`, `2^d`, `2^kL`); a pool reaching 33 would
   --   ask `cost?` to fold a loop of 8·10⁹ cells and the harness would simply never return.
   | .size  => [2, 3, 4, 1, 5, 6, 0]
   | .konst => [3, 5, 7, 9, 11, 15, 1, 2, 4, 21, 33]
@@ -444,7 +444,7 @@ def poolWide (k : Nat) : List Nat :=
 
 def nextRand (s : Nat) : Nat := (s * 1103515245 + 12345) % 2147483648
 
-/-- A cheap two-argument hash.  ⚠ Two rounds, NOT an `n`-fold iteration: an earlier draft iterated
+/-- A cheap two-argument hash.  Two rounds, NOT an `n`-fold iteration: an earlier draft iterated
     `nextRand` `t*31 + i*7` times, which is thousands of multiplications per parameter per trial
     and turns a 400-trial search into a minute. -/
 def hash2 (a b : Nat) : Nat := nextRand (nextRand (a * 2654435761 + b * 40503 + 7))
@@ -460,18 +460,18 @@ inductive PriceResult where
   | unstable (f1 f2 : Nat)                    -- the tally moved when fuel grew
   | freeName (fuel : Nat) (names : List String)
 
-/-- ★ Price the elaborate, and DISTINGUISH THE FOUR WAYS IT CAN FAIL.
+/-- Price the elaborate, and DISTINGUISH THE FOUR WAYS IT CAN FAIL.
 
-    ⚠ `Circ.cost?` is `none` on any surviving `.call`, so a `none` at low fuel is a FUEL problem and
+    `Circ.cost?` is `none` on any surviving `.call`, so a `none` at low fuel is a FUEL problem and
     reporting it as a divergence would be a fabricated finding — the two must never print the same.
 
-    ⚠⚠ AND `costN?`'s `.ite` arm decides its predicate with `GExpr.eval`, and every loop bound is
+    AND `costN?`'s `.ite` arm decides its predicate with `GExpr.eval`, and every loop bound is
     an `eval` too — where an UNBOUND name reads as `0`, silently, producing a PLAUSIBLE wrong
     number.  So the elaborate's OWN `Circ.freeVars` is checked against the environment: this is an
     exact test, not the heuristic "does the answer move if I supply the environment", which cannot
     see a name whose true value happens to be 0.
 
-    ⚠⚠⚠ **AND `Circ.hasCall = false` IS NOT A SUFFICIENT GROUNDNESS TEST — MEASURED HERE, NOT
+    **AND `Circ.hasCall = false` IS NOT A SUFFICIENT GROUNDNESS TEST — MEASURED HERE, NOT
     ASSUMED.**  `qclaCtrlInPlace(4, 2, …)` elaborates CALL-FREE at fuel 24 and still carries a free
     loop variable `r`; at fuel 48 it is clean.  So an intermediate fuel can peel every `.call` while
     leaving a name un-substituted, and `Circ.cost?` would then price that name as `0` — a plausible
@@ -486,7 +486,7 @@ def priceAt (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (subject : Circ) :
       else
         let free := (el.freeVars (env.map (·.1))).eraseDups
         if !free.isEmpty then
-          -- ⚠ KEEP CLIMBING.  This is a FUEL state, not a defect in the artifact — reporting it as
+          -- KEEP CLIMBING.  This is a FUEL state, not a defect in the artifact — reporting it as
           --   `UNPRICEABLE` at the first rung would have called two PROVED columns unmeasurable.
           (match priceAt genv aenv env subject rest with
            | .ungroun => .freeName f free
@@ -520,7 +520,7 @@ structure Point where
   binders : List (String × Nat)
   /-- was this found by the prior-ordered search, or only by the role-flip fallback? -/
   wide    : Bool
-  /-- ⚠ CONJUNCT INDICES THAT WERE **NOT ENFORCED** at this point because they are undecidable in
+  /-- CONJUNCT INDICES THAT WERE **NOT ENFORCED** at this point because they are undecidable in
       ℚ.  Empty unless `--relax-undecidable` was passed.  Never empty and silent: every consumer
       of a `Point` prints these, because a verdict at a point whose `requires` was only partly
       checked is a WEAKER statement and must not read like the strict one. -/
@@ -544,22 +544,22 @@ def showPoint (p : Point) : String :=
   String.intercalate " " ((p.vals.map (fun q => s!"{q.1}={q.2}"))
     ++ (p.binders.map (fun q => s!"∀{q.1}={q.2}")))
 
-/-! ### ★★★★ THE ARRAY WITNESSES — AND THE TWO WAYS A TABLE LIES
+/-! ### THE ARRAY WITNESSES — AND THE TWO WAYS A TABLE LIES
 
 The array witnesses are DELIBERATELY NOT EQUAL to each other: two tables that agree cannot reveal a
 `resource` line that reads the wrong one.
 
-★ `--table zero` (formerly `--zerotables`) is a CONTROL, not a default.  Several columns are welded
+`--table zero` (formerly `--zerotables`) is a CONTROL, not a default.  Several columns are welded
 against `fun _ => 0`, and a `resource` line can be right at the all-zero table and wrong at a real
 one — so when a gap appears, re-running with `--table zero` says whether the gap is about the TABLE
 or about the CIRCUIT.
 
-⚠⚠ **LIMIT 2, MEASURED AND FIXED HERE — A SHORT-PERIOD TABLE HIDES A STRUCTURAL OFFSET AND THE
+**LIMIT 2, MEASURED AND FIXED HERE — A SHORT-PERIOD TABLE HIDES A STRUCTURAL OFFSET AND THE
 `AGREES` LOOKS EXACTLY THE SAME.**  The default table is `(7j + 3 + 5k) % 8`, of PERIOD 8.  Every
 window `cxTable` sums in `gUnloop3` is `2^(2·w3)` CONSECUTIVE rows — at `w3 = 2` that is 16 rows,
 i.e. TWO WHOLE PERIODS — so *any two such windows have equal sums*, and the `+ WB` offset that
 distinguishes `gUnloop3HalfB`'s cube block from `HalfA`'s is invisible.  An agent shipped a control
-asserting the two blocks differ and `decide` proved it FALSE.  ★ THE POINT IS NOT THAT THE DEFAULT
+asserting the two blocks differ and `decide` proved it FALSE.  THE POINT IS NOT THAT THE DEFAULT
 TABLE IS BAD — it is that in that configuration an `AGREES` carries NO INFORMATION about
 table-dependence, and the harness said nothing.  So two things are added:
   * `--table coarse` = `(j / 64 + 5k) % 8`, MEASURED PERIOD 512, which separates them; and
@@ -567,10 +567,10 @@ table-dependence, and the harness said nothing.  So two things are added:
     period — `sumWindowWarnings` below.  A silent blind spot in a checker is the defect class this
     campaign exists to catch.
 
-⚠⚠ **LIMIT 1, FIXED HERE — `--pin` COULD NOT SEED AN ARRAY.**  `--pin` parses into
+**LIMIT 1, FIXED HERE — `--pin` COULD NOT SEED AN ARRAY.**  `--pin` parses into
 `List (String × Nat)`: SCALARS ONLY.  `gOnePrime`'s `requires` says `Pmod[i] = pAt(i)` with `pAt` a
 FIVE-DIGIT PRIME, while every default table entry lies in `[0, 8)` — so no pin, of any value, could
-make that conjunct true, and the block reported `12000 tried / 12000 DISCARDED`.  ⚠ That was first
+make that conjunct true, and the block reported `12000 tried / 12000 DISCARDED`.  That was first
 written up as a *search* limit; it was a HARNESS limit.  `--arr` is the fix. -/
 
 inductive TableKind where | fine | coarse | zero
@@ -588,17 +588,17 @@ def tableFn : TableKind → Nat → Nat → Nat
   | .coarse, k, j => (j / 64 + 5 * k) % 8
   | .zero,   _, _ => 0
 
-/-- ★ THE PERIOD IS **MEASURED**, NEVER DECLARED.  A declared period is one more number that can
+/-- THE PERIOD IS **MEASURED**, NEVER DECLARED.  A declared period is one more number that can
     drift away from the function beside it, and the whole point of the warning is that it fires on
     the table that is ACTUALLY loaded — including one supplied by `--arr`, whose period nobody
-    wrote down.  ⚠ This is a measurement over a finite probe window and says so: `none` means "no
+    wrote down.  This is a measurement over a finite probe window and says so: `none` means "no
     period ≤ `periodCap` over the probe", not "aperiodic". -/
 def periodCap : Nat := 1024
-/-- ⚠ STRICTLY GREATER THAN `periodCap`, so that even the largest accepted candidate is checked
+/-- STRICTLY GREATER THAN `periodCap`, so that even the largest accepted candidate is checked
     over `periodProbe - periodCap = 3072` rows — three full periods — rather than zero. -/
 def periodProbe : Nat := 4096
 
-/-- ⚠⚠⚠ **THE PROBE WINDOW IS FIXED, NOT SCALED TO THE CANDIDATE — AND GETTING THAT WRONG MADE
+/-- **THE PROBE WINDOW IS FIXED, NOT SCALED TO THE CANDIDATE — AND GETTING THAT WRONG MADE
     THE WARNING FIRE ON EVERYTHING.**
 
     The first version probed candidate `p` over `min (4*p) 1024` rows, reasoning that four periods'
@@ -607,26 +607,26 @@ def periodProbe : Nat := 4096
     candidate `p = 1` was tested on rows 0,1,2,3 — all equal — and **accepted.  The table whose
     whole purpose is a period of 512 was reported as period 1.**
 
-    ★ The consequence was not a cosmetic misprint.  Period 1 divides EVERY window, so
+    The consequence was not a cosmetic misprint.  Period 1 divides EVERY window, so
     `sumWindowWarnings` fired on every summed window in the file under `--table coarse` — the exact
     flag the warning tells you to switch to.  Between this and the fuel bug in `collectSums`, the
     table-blindness check was silent where it should have spoken and deafening where it should have
     been silent: it had never once given a correct answer.
 
-    ⚠ You cannot decide "is `p` a period?" from `4p` samples of a function whose structure lives at
+    You cannot decide "is `p` a period?" from `4p` samples of a function whose structure lives at
     a larger scale.  Every candidate is now checked over the SAME full window. -/
 def measuredPeriod (f : Nat → Nat) : Option Nat :=
   (List.range periodCap).findSome? (fun i =>
     let p := i + 1
     if (List.range (periodProbe - p)).all (fun j => f j == f (j + p)) then some p else none)
 
-/-- ⚠ An `--arr` generator is `evalQ`'d, which is not free; a table read inside `Circ.cost?`'s loop
+/-- An `--arr` generator is `evalQ`'d, which is not free; a table read inside `Circ.cost?`'s loop
     folding would pay for it once per cell.  Memoised over the probe window. -/
 def memoTable (n : Nat) (f : Nat → Nat) : Nat → Nat :=
   let a : Array Nat := (Array.range n).map f
   fun j => if j < a.size then a[j]! else f j
 
-/-- What `--arr NAME=…` can bind.  ★ `gen` is the one that matters: `--arr Pmod=pAt` binds the
+/-- What `--arr NAME=…` can bind.  `gen` is the one that matters: `--arr Pmod=pAt` binds the
     array to the FILE'S OWN `define`, so `Pmod[i] = pAt(i)` becomes true BY CONSTRUCTION rather
     than by a search that cannot reach a five-digit value. -/
 inductive ArrSpec where
@@ -661,7 +661,7 @@ structure TableInfo where
   period : Option Nat
   src    : String
 
-/-- ⚠ AN `--arr` THAT NAMES NOTHING MUST BE LOUD.  A generator that is missing, arity-wrong, or
+/-- AN `--arr` THAT NAMES NOTHING MUST BE LOUD.  A generator that is missing, arity-wrong, or
     unevaluable in ℚ would otherwise fall back to `0` and the block would be measured against an
     all-zero array while printing that it had been seeded — the "green and dead" signal again. -/
 def buildTables (de : DefEnv) (kind : TableKind) (ovr : List (String × ArrSpec))
@@ -690,7 +690,7 @@ array generator must take exactly ONE (the index)"
               match evalQ de 48 {} (.app d [.lit j]) with
               | none => 0
               | some q => (qFloor q + off).toNat
-            -- ⚠ ANTI-VACUITY: `evalQ` returning `none` reads as `0` above, so the generator is
+            -- ANTI-VACUITY: `evalQ` returning `none` reads as `0` above, so the generator is
             --   PROBED before it is trusted.  Silently seeding an array with zeros is exactly the
             --   failure this flag exists to remove.
             let bad := (List.range 32).filter (fun j =>
@@ -708,7 +708,7 @@ and the clamp would be silent"
             let f := memoTable periodProbe raw
             out := out ++ [{ name := nm, fn := f, period := measuredPeriod f
                            , src := s!"--arr {nm}={ArrSpec.render (.gen d off)}" }]
-  -- ⚠ AND AN `--arr` NAMING AN ARRAY THE FILE DOES NOT DECLARE IS A TYPO, NOT A NO-OP.
+  -- AND AN `--arr` NAMING AN ARRAY THE FILE DOES NOT DECLARE IS A TYPO, NOT A NO-OP.
   let unknown := ovr.filter (fun p => !names.contains p.1)
   if !unknown.isEmpty then
     throw s!"--arr named array(s) {unknown.map (·.1)} that this `.prog` does not declare; \
@@ -729,10 +729,10 @@ def ctxOfPoint (arrs : List (String × (Nat → Rat))) (dim : Nat) (p : Point) :
 
 /-! ### The rejecting conjunct, in the corpus's own notation
 
-⚠ "conjunct #5 refused 5480 points" sends the reader counting `∧`s down a twenty-line `requires`.
+"conjunct #5 refused 5480 points" sends the reader counting `∧`s down a twenty-line `requires`.
 The conjunct itself says which equation is unsatisfiable, and derived `Repr` prints
 `SProp'.cmp (CmpOp.lt) (SExpr.lit 2) (SExpr.var "pieceLen")` for `2 < pieceLen` — technically the
-parse, practically unreadable.  ★ This renders the PARSED node, so it cannot drift from what was
+parse, practically unreadable.  This renders the PARSED node, so it cannot drift from what was
 actually evaluated; it is a printer, not a second reading. -/
 
 def ppCmp : CmpOp → String
@@ -783,9 +783,9 @@ partial def ppP : SProp' → String
 
 def showConjunct (p : SProp') : String := ppP p
 
-/-! ### ★★★★ **THE TABLE-PERIOD BLIND SPOT — DETECTED, NOT ASSUMED AWAY**
+/-! ### **THE TABLE-PERIOD BLIND SPOT — DETECTED, NOT ASSUMED AWAY**
 
-⚠⚠ MEASURED: `cxTable(a, W, tOff) = Σ s < 2^a . popCountBelow(W, Tanf[tOff + s])` sums `2^a`
+MEASURED: `cxTable(a, W, tOff) = Σ s < 2^a . popCountBelow(W, Tanf[tOff + s])` sums `2^a`
 CONSECUTIVE rows starting at `tOff`.  If `2^a` is a whole multiple of the table's period then
 **every window of that width has the same sum**, whatever `tOff` is — so a `resource` line that
 reads the WRONG `tOff` is indistinguishable from one that reads the right one, and `AGREES` is
@@ -793,14 +793,14 @@ consistent with a structurally wrong offset.  That is precisely the state `gUnlo
 `w3 = 2` under the default table: window `2^(2·w3) = 16`, period `8`.  An agent shipped a control
 asserting `gUnloop3HalfA`'s and `HalfB`'s cube blocks differ; `decide` proved it FALSE.
 
-★ SO THE HARNESS SAYS SO.  This walks the `resource` expressions — THROUGH the `define`s, since
+SO THE HARNESS SAYS SO.  This walks the `resource` expressions — THROUGH the `define`s, since
 `cxTable` sits three levels inside `cliffU3` — finds every `Σ` whose body indexes an array at an
 index that MOVES WITH THE BINDER, evaluates the bound at the admissible point, and compares it
-against the ACTIVE table's MEASURED period.  ⚠ It is a warning, never a verdict: a table-blind
+against the ACTIVE table's MEASURED period.  It is a warning, never a verdict: a table-blind
 `AGREES` is not a wrong `resource` line, it is an `AGREES` that carries no information about the
 offset — and the fix is `--table coarse`, not an edit to the artifact. -/
 
-/-- Arrays this expression reads at an index that moves with one of the TAINTED names.  ⚠ The taint
+/-- Arrays this expression reads at an index that moves with one of the TAINTED names.  The taint
     is propagated THROUGH `define` calls (`cliffU3 → cliffU3Step → cliffLk → cxTable`): an
     argument that mentions a tainted name taints the corresponding formal.  Without that the walk
     stops at the first `.app` and sees nothing. -/
@@ -835,7 +835,7 @@ partial def hitsArrays (de : DefEnv) (fuel : Nat) (tn : List String) : SExpr →
 
 /-- `(array, window width)` for every summed window in `e`, at the point `c`.
 
-    ⚠⚠⚠ **THE FUEL IS SPENT ONLY ON `define` EXPANSION — AND GETTING THAT WRONG SILENTLY DISARMED
+    **THE FUEL IS SPENT ONLY ON `define` EXPANSION — AND GETTING THAT WRONG SILENTLY DISARMED
     THE WHOLE WARNING.**  The first version of this walk decremented on EVERY arm, structural ones
     included.  `spec gUnloop3`'s clifford key is `cliffU3(…)`, whose body is an eleven-term `+`
     chain, and each `.add` ate a unit; the walk ran dry inside `cliffU3Step`'s own ten-term chain
@@ -843,7 +843,7 @@ partial def hitsArrays (de : DefEnv) (fuel : Nat) (tn : List String) : SExpr →
     entirely about — a `2^(2*w3) = 16`-row window over a period-8 table — `sumWindowWarnings`
     returned `[]` and the report printed a clean `AGREES` with no warning at all.
 
-    ★ A WARNING THAT CANNOT FIRE IS WORSE THAN NO WARNING, because it is READ AS EVIDENCE OF
+    A WARNING THAT CANNOT FIRE IS WORSE THAN NO WARNING, because it is READ AS EVIDENCE OF
     ABSENCE.  Fuel bounds RECURSIVE DEFINE EXPANSION and nothing else — exactly as in `evalQ`,
     whose only fuel-consuming arm is `.app`.  Structural arms recurse on strict subterms of a
     finite `SExpr` and need no bound. -/
@@ -869,7 +869,7 @@ partial def collectSums (de : DefEnv) (fuel : Nat) (c : QCtx) : SExpr → List (
       collectSums de fuel c lo ++ collectSums de fuel c hi ++ collectSums de fuel c st
   | .appFun _ as x =>
       (as.map (collectSums de fuel c)).flatten ++ collectSums de fuel c x
-  -- ⚠ THE ONLY FUEL-CONSUMING ARM.  A `define` may be recursive; nothing else here can diverge.
+  -- THE ONLY FUEL-CONSUMING ARM.  A `define` may be recursive; nothing else here can diverge.
   | .app nm as =>
       if fuel == 0 then [] else
       let here := (as.map (collectSums de fuel c)).flatten
@@ -882,7 +882,7 @@ partial def collectSums (de : DefEnv) (fuel : Nat) (c : QCtx) : SExpr → List (
             let vals := ovals.map (fun o => o.getD 0)
             here ++ collectSums de (fuel-1) { c with vars := (d.params.zip vals) ++ c.vars } d.body
 
-/-- ★ THE WARNING ITSELF.  Fires when a summed window is a whole multiple of the active table's
+/-- THE WARNING ITSELF.  Fires when a summed window is a whole multiple of the active table's
     MEASURED period — the configuration in which an `AGREES` carries no information about which
     window the line reads. -/
 def sumWindowWarnings (de : DefEnv) (ts : List TableInfo) (b : SpecBlock) (c : QCtx) :
@@ -903,16 +903,16 @@ into `{w.1}` is INDISTINGUISHABLE here, and this verdict says nothing about tabl
 Re-run with `--table coarse`."
           else none)
 
-/-- Values pinned on the command line (`--pin N=9,ehD=6`).  ★ THE HOOK FOR A BLOCK NO SEARCH CAN
+/-- Values pinned on the command line (`--pin N=9,ehD=6`).  THE HOOK FOR A BLOCK NO SEARCH CAN
     REACH: a whole-program `requires` with `ehRootEq`/`cxLayout` predicates over 26 parameters is a
-    constraint system, and a lane that knows the paper's configuration can hand it over.  ⚠ A pin
+    constraint system, and a lane that knows the paper's configuration can hand it over.  A pin
     does NOT bypass the filter — the pinned point is still checked against the whole `requires`, and
     a pin that makes it false is reported as a rejection like any other. -/
 abbrev Pins := List (String × Nat)
 
-/-! ### ★★★ THE ZONE ORDER IS READ OFF THE `requires`, NOT OFF THE DECLARATION LINE
+/-! ### THE ZONE ORDER IS READ OFF THE `requires`, NOT OFF THE DECLARATION LINE
 
-⚠⚠ **MEASURED, AFTER A DECLARATION-ORDER LAYOUT REFUSED 18 000 POINTS IN A ROW.**  `cainxu2026`
+**MEASURED, AFTER A DECLARATION-ORDER LAYOUT REFUSED 18 000 POINTS IN A ROW.**  `cainxu2026`
 declares `params … pBase, wBase, accBase, addBase … addrZone, ancZone, expWire, recBase …` but its
 `cxLayout` predicate demands
 
@@ -920,7 +920,7 @@ declares `params … pBase, wBase, accBase, addBase … addrZone, ancZone, expWi
 
 — `ancZone` before `addrZone`, and both before `accBase`.  Numbering the zones by DECLARATION order
 therefore violated the layout at two edges, and no amount of random perturbation recovers a nine-way
-ordering (9! = 362 880).  ★ So the order is DERIVED: every conjunct `A + … ≤ B` whose two sides
+ordering (9! = 362 880).  So the order is DERIVED: every conjunct `A + … ≤ B` whose two sides
 mention exactly one offset parameter each is an EDGE, and the zones are assigned along the longest
 path.  A cycle or a missing edge degrades to declaration order, which is what every gadget in the
 three papers already satisfies. -/
@@ -950,7 +950,7 @@ def relaxRanks (edges : List (String × String)) : Nat → List (String × Nat) 
 def zoneSlots (params : List String) (cs : List SProp') : List (String × Nat) :=
   let offs := params.filter (fun p => roleOf p == Role.offs)
   let ranks := relaxRanks (offsetEdges params cs) offs.length (offs.map (fun o => (o, 0)))
-  -- ⚠ TIE-BROKEN BY DECLARATION INDEX, so two unordered offsets still get DIFFERENT zones — a
+  -- TIE-BROKEN BY DECLARATION INDEX, so two unordered offsets still get DIFFERENT zones — a
   --   shared zone is two registers at one address and every disjointness conjunct refuses.
   let keyed := offs.zipIdx.map (fun q =>
     (q.1, (((ranks.find? (fun p => p.1 == q.1)).map (·.2)).getD 0, q.2)))
@@ -972,7 +972,7 @@ def samplePoint (zs : List (String × Nat)) (params : List String) (primary : Op
     if primary == some nm then (nm, pv)
     else if t == 0 then (nm, pl.headD 2)
     else
-      -- ⚠ trial 0 IS the zone layout; later trials perturb it.  Early trials perturb FEW
+      -- trial 0 IS the zone layout; later trials perturb it.  Early trials perturb FEW
       --   parameters, because a `requires` is usually one conjunct away from being satisfied.
       let seed := hash2 t i
       let keepDefault := (seed / 64) % 4 != 0 && t < 64
@@ -986,7 +986,7 @@ def sampleBinders (bs : List (String × Option SExpr)) (t : Nat) : List (String 
     else
       (q.1.1, (hash2 (t + 991) q.2) % 4))
 
-/-- ⚠ A BINDER BOUND IS PART OF ADMISSIBILITY.  `∀ u < 2^n .` is not decoration: `underBinders`
+/-- A BINDER BOUND IS PART OF ADMISSIBILITY.  `∀ u < 2^n .` is not decoration: `underBinders`
     only quantifies `u` BELOW the bound, so a point with `u ≥ 2^n` is outside the block's claim
     exactly as a point failing `requires` is. -/
 def bindersInRange (de : DefEnv) (fuel : Nat) (c : QCtx) (bs : List (String × Option SExpr))
@@ -1020,9 +1020,9 @@ def bumpHist (h : List (Nat × Nat)) (i : Nat) : List (Nat × Nat) :=
 def bumpAll (h : List (Nat × Nat)) (is : List Nat) : List (Nat × Nat) :=
   is.foldl bumpHist h
 
-/-! ### ★★★ SOLVE, DO NOT GUESS
+/-! ### SOLVE, DO NOT GUESS
 
-⚠⚠ A WHOLE-PROGRAM `requires` IS A SYSTEM OF EQUATIONS, NOT A BOX OF INDEPENDENT RANGES.
+A WHOLE-PROGRAM `requires` IS A SYSTEM OF EQUATIONS, NOT A BOX OF INDEPENDENT RANGES.
 `CainXu2026`'s program block writes
 
     tSize = 2^W  ∧  numWinMul = ceilDiv(pieceCount(bits,gSep)*pieceLen, wMul)
@@ -1031,7 +1031,7 @@ def bumpAll (h : List (Nat × Nat)) (is : List Nat) : List (Nat × Nat) :=
 
 `recSlots` is a five-argument `define` of four other parameters.  No grid, of any size, guesses it.
 But every one of those conjuncts has the shape `x = e` with `x` a parameter that does not occur in
-`e` — so `x` is DETERMINED, and the harness computes it instead of sampling it.  ★ This is not a
+`e` — so `x` is DETERMINED, and the harness computes it instead of sampling it.  This is not a
 weakening of the `requires` filter: the solved point is then checked against the WHOLE `requires`
 exactly like any other, and a bad solve is simply rejected. -/
 
@@ -1058,13 +1058,13 @@ def solvePass (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
              | none => acc
              | some q =>
                  let z := qFloor q
-                 -- ⚠ a NEGATIVE solution is discarded, not clamped.  ℕ-monus silently turning a
+                 -- a NEGATIVE solution is discarded, not clamped.  ℕ-monus silently turning a
                  --   negative into `0` is the exact trap `gLoop2Step` was measured inside of.
                  if z < 0 then acc
                  else acc.map (fun p => if p.1 == x then (p.1, z.toNat) else p))
     | _ => acc) vals
 
-/-- ★★ The parameters some conjunct DETERMINES.  ⚠⚠ THIS IS NOT DECORATION — IT IS THE FIX FOR A
+/-- The parameters some conjunct DETERMINES.  THIS IS NOT DECORATION — IT IS THE FIX FOR A
     DEFECT THAT COST AN AFTERNOON.  The width sweep pins its primary parameter to a LADDER of
     values, and it did so AFTER the solver ran — so when the primary happened to be a determined
     parameter (`numWinMul`, `recSlots`), the sweep OVERWROTE the solution with `2, 3, 4` and the
@@ -1088,7 +1088,7 @@ def solveEqs (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
 
 /-- Search for ONE admissible point with `primary` pinned to `pv`.  Structural on `budget`.
 
-    ⚠⚠ `relax` ACCEPTS A POINT WHOSE UNDECIDABLE CONJUNCTS WERE NOT ENFORCED, and records exactly
+    `relax` ACCEPTS A POINT WHOSE UNDECIDABLE CONJUNCTS WERE NOT ENFORCED, and records exactly
     which ones in `Point.skipped`.  It is OFF by default and it is NOT used by the controls: the
     `gLoop2Step` trap (a point violating its own `modulus < 2^cl`, ℕ-monus clamping the gap, and a
     "disagreement" that was about nothing) is what a `requires` filter exists to stop.  Relaxing an
@@ -1100,7 +1100,7 @@ def searchGo (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
     Nat → Nat → Search → Search
   | 0,          _, s => s
   | (budget+1), t, s =>
-      -- ⚠ EACH SAMPLE IS TRIED TWICE: once SOLVED and once RAW.  A solve can overshoot (two
+      -- EACH SAMPLE IS TRIED TWICE: once SOLVED and once RAW.  A solve can overshoot (two
       --   conjuncts may determine each other, e.g. `nA = ehL + ehM` beside
       --   `numMults*wExp − nA = ehL`), so the raw point must remain reachable.
       let applyPins := fun (v : List (String × Nat)) =>
@@ -1140,7 +1140,7 @@ def searchGo (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
             searchGo de arrs dim params bs cs primary pv wide pins relax budget (t+1)
               { s with undecided := s.undecided + 1, uhist := bumpAll s.uhist und }
 
-/-- ★ THE WIDTH SWEEP.  ⚠⚠ ONE POINT CANNOT TELL A CONSTANT OFFSET FROM A WRONG COEFFICIENT FROM A
+/-- THE WIDTH SWEEP.  ONE POINT CANNOT TELL A CONSTANT OFFSET FROM A WRONG COEFFICIENT FROM A
     WRONG EXPONENT — they look identical there.  So the primary size parameter is pinned to a
     LADDER of widths and the search is run once per rung; a gap that is FLAT across the rungs is a
     leaf-price defect (that flatness is exactly what identified the CZ defect), and one that DRIFTS
@@ -1150,9 +1150,9 @@ def widthLadder : List Nat := [2, 3, 4, 5, 6, 1]
 /-- The first genuinely size-like parameter — the one the sweep pins.  `konst` is excluded: a
     modulus is not a width, and sweeping it produces three points of the same size. -/
 def primaryOf (pins : Pins) (cs : List SProp') (params : List String) : Option String :=
-  -- ⚠ a PINNED parameter cannot also be the swept one — pinning it would collapse the ladder to
+  -- a PINNED parameter cannot also be the swept one — pinning it would collapse the ladder to
   --   one width, and one point cannot tell a constant offset from a wrong exponent.
-  -- ⚠⚠ nor can a DETERMINED one — see `determinedIn`.
+  -- nor can a DETERMINED one — see `determinedIn`.
   let det := determinedIn params cs
   (params.find? (fun p => roleOf p == Role.size && !pins.any (fun q => q.1 == p)
                           && !det.contains p))
@@ -1171,7 +1171,7 @@ def collectPoints (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : N
       else searchGo de arrs dim params bs cs prim pv false pins relax trials 0 s) s0
   if narrow.found.length ≥ 1 then narrow
   else
-    -- ⚠ THE ROLE-FLIP FALLBACK.  The name prior is a prior; when it is wrong for this gadget the
+    -- THE ROLE-FLIP FALLBACK.  The name prior is a prior; when it is wrong for this gadget the
     --   zone layout puts an address value at wire 8192 and every conjunct refuses.  Retrying from
     --   the union pool is what keeps `a` in `lookupPP` reachable — and the fact that it was needed
     --   is printed, because it means the prior misread this signature.
@@ -1191,9 +1191,9 @@ def rowsAt (de : DefEnv) (b : SpecBlock) (c : QCtx) (cost : Cost) : List KeyRow 
     | none      => none                       -- key ABSENT from the block; reported separately
     | some sv   => some { key := q.2, spec := sv, circ := costKey cost q.1 })
 
-/-! ### ★★★★ `UNPRICEABLE` IS NOT ONE VERDICT — THE HARNESS MUST SAY **WHICH**
+/-! ### `UNPRICEABLE` IS NOT ONE VERDICT — THE HARNESS MUST SAY **WHICH**
 
-⚠ Three states were printed identically and they need three different responses:
+Three states were printed identically and they need three different responses:
 
   (a) `GRID`  — the search did not reach a point the `requires` admits, but one EXISTS in the
       harness's representation.  More `--points`/`--trials`, or a `--pin`, may fix it.
@@ -1205,7 +1205,7 @@ def rowsAt (de : DefEnv) (b : SpecBlock) (c : QCtx) (cost : Cost) : List KeyRow 
       leaf, a `∀α`, a classical band read, or a quantifier bound past `quantCap`.  A verdict is
       simply not available; `--relax-undecidable` buys a WEAKER one, named as such.
 
-⚠⚠ **AND NONE OF THE THREE MEANS THE LINE IS WRONG.**  `UNPRICEABLE` is a statement about this
+**AND NONE OF THE THREE MEANS THE LINE IS WRONG.**  `UNPRICEABLE` is a statement about this
 harness meeting this artifact, never about the artifact.  Symmetrically `AGREES` never means a
 column is PROVED — `gApproxModexp` is `AGREES` and completely unproved. -/
 
@@ -1238,9 +1238,9 @@ structure BlockReport where
   usedWide : Bool
   /-- the parameter the width sweep pinned — what the gap is reported AS A FUNCTION OF -/
   prim    : Option String := none
-  /-- ★ conjuncts NOT ENFORCED at the kept points (`--relax-undecidable` only) -/
+  /-- conjuncts NOT ENFORCED at the kept points (`--relax-undecidable` only) -/
   relaxed : List String := []
-  /-- ★ summed windows that are a whole multiple of the active table's period -/
+  /-- summed windows that are a whole multiple of the active table's period -/
   warns   : List String := []
 
 def verdictTag : Verdict → String
@@ -1248,7 +1248,7 @@ def verdictTag : Verdict → String
   | .diverges ks => s!"DIVERGES [{String.intercalate ", " ks}]"
   | .unpriceable w => s!"UNPRICEABLE {w.tag} — {w.detail}"
 
-/-- ★ THE GAP, AS A FUNCTION OF THE WIDTH — not "mismatch".  A per-trip CONSTANT gap is a LEAF
+/-- THE GAP, AS A FUNCTION OF THE WIDTH — not "mismatch".  A per-trip CONSTANT gap is a LEAF
     PRICE defect; a DRIFTING one is a coefficient or an exponent.  Printing the shape is what makes
     the difference readable without a second run. -/
 def gapLine (prim : Option String) (key : String) (rs : List PointRow) : String :=
@@ -1277,7 +1277,7 @@ inductive Subject where
   | subj (circ : Circ)
   | absent
 
-/-- ★★ **THE UNIT'S OWN FORMALS — the names that become `Circ.call` ARGUMENTS.**  Empty for a
+/-- **THE UNIT'S OWN FORMALS — the names that become `Circ.call` ARGUMENTS.**  Empty for a
     `program` block, whose parameters arrive through the elaboration `VarEnv` instead. -/
 def ownParamsOf (f : ProgFile) (unit : String) : Option (List String) :=
   match f.gadgets.find? (fun g => g.name == unit) with
@@ -1286,13 +1286,13 @@ def ownParamsOf (f : ProgFile) (unit : String) : Option (List String) :=
       if (f.programs.any (fun p => p.name == unit)) || unit == f.progName then some []
       else none
 
-/-- ⚠⚠ **A GADGET MAY READ A FILE-LEVEL `params` ENTRY, AND `scatterBand()` READS ONLY THOSE.**
+/-- **A GADGET MAY READ A FILE-LEVEL `params` ENTRY, AND `scatterBand()` READS ONLY THOSE.**
     `gadget scatterBand[q: accBase + 3*maskBits + 2]():` takes NO formals: its width, its loop bound
     and its whole `requires` are file-level parameters.  A harness that bound only the formals gave
     `maskBits = 0`, so `0 < maskBits` refused every point AND the loop would have costed `0` — a
     green zero.  `gQftMeasure`'s `base + w ≤ top` is the same shape with `top`.
 
-    ★ So the searchable set is the formals PLUS every file-level `params` entry the block's own
+    So the searchable set is the formals PLUS every file-level `params` entry the block's own
     `requires`/`resource` mentions, and the latter are supplied as the elaboration `VarEnv`. -/
 
 def extraParamsOf (f : ProgFile) (b : SpecBlock) (own : List String) : List String :=
@@ -1318,20 +1318,20 @@ def subjectOf (f : ProgFile) (unit : String) (own : List String) (vals : List (S
 
 structure Opts where
   points : Nat := 3
-  /-- ⚠ each sample is tried TWICE (solved / raw), so this is a budget of `trials/2` samples. -/
+  /-- each sample is tried TWICE (solved / raw), so this is a budget of `trials/2` samples. -/
   trials : Nat := 800
   pins   : Pins := []
-  /-- ⚠ `zero` is a CONTROL: several columns are welded at the all-zero table.  `coarse` is the
+  /-- `zero` is a CONTROL: several columns are welded at the all-zero table.  `coarse` is the
       long-period table that separates windows the `fine` one cannot. -/
   table  : TableKind := .fine
-  /-- ★ LIMIT 1's fix: bind a named array to a `define` or to a literal cycle. -/
+  /-- LIMIT 1's fix: bind a named array to a `define` or to a literal cycle. -/
   arrOvr : List (String × ArrSpec) := []
-  /-- ⚠ OFF by default and NEVER used by the controls — see `searchGo`. -/
+  /-- OFF by default and NEVER used by the controls — see `searchGo`. -/
   relax  : Bool := false
   deriving Inhabited
 
 
-/-- ★★★★ MEASURE ONE BLOCK.  `override` lets the NEGATIVE CONTROL feed a PERTURBED copy of the
+/-- MEASURE ONE BLOCK.  `override` lets the NEGATIVE CONTROL feed a PERTURBED copy of the
     parsed block through the very same path — the perturbation is done IN MEMORY, never on the
     corpus, because editing a `.prog` to test it and editing it back is how a corpus acquires an
     edit nobody meant to keep. -/
@@ -1353,7 +1353,7 @@ def measureBlock (f : ProgFile) (de : DefEnv) (tables : List TableInfo) (b : Spe
     let missing := fiveKeys.filterMap (fun q =>
       if (b.resource.any (fun r => r.1 == q.1)) then none else some q.2)
     if srch.found.isEmpty then
-      -- ★ THE TOP THREE, not just the worst.  Half the trials are the un-solved fallback, so a
+      -- THE TOP THREE, not just the worst.  Half the trials are the un-solved fallback, so a
       --   single winner is usually the conjunct the SOLVER already handles — reporting one would
       --   send the reader to pin something that is already determined.
       let showTop := fun (h : List (Nat × Nat)) =>
@@ -1362,7 +1362,7 @@ def measureBlock (f : ProgFile) (de : DefEnv) (tables : List TableInfo) (b : Spe
           s!"{p.2}× [{txt}]")
       let top  := showTop srch.hist
       let utop := showTop srch.uhist
-      -- ⚠⚠ THE (a)/(c) SPLIT IS DECIDED BY WHICH HISTOGRAM DOMINATES, NOT BY A GUESS.  A block
+      -- THE (a)/(c) SPLIT IS DECIDED BY WHICH HISTOGRAM DOMINATES, NOT BY A GUESS.  A block
       --   whose every candidate died on a conjunct the ℚ shadow cannot evaluate is state (c) and
       --   `--points 500` will never help it; one that died on a FALSE conjunct is state (a).
       let why : Why :=
@@ -1386,7 +1386,7 @@ UNDECIDABLE, so even a point satisfying the rest would not be accepted without \
         match subjectOf f b.unit own pt.vals with
         | .absent => .error "no subject"
         | .subj circ =>
-            -- ★ the unit's OWN formals ride in the call arguments; everything else — the
+            -- the unit's OWN formals ride in the call arguments; everything else — the
             --   file-level `params` the block mentions — is the elaboration environment.
             let penv : VarEnv := pt.vals.filter (fun q => !own.contains q.1)
             (match priceAt f.env aenv penv circ fuelLadder with
@@ -1402,11 +1402,11 @@ name(s) {ns} — `GExpr.eval` would price them as 0, which is a plausible wrong 
 comparison is made"))
       let oks := priced.filterMap (fun e => match e with | .ok r => some r | .error _ => none)
       let errs := priced.filterMap (fun e => match e with | .error m => some m | .ok _ => none)
-      -- ★ conjuncts that were NOT ENFORCED at the kept points, in the corpus's own notation.
+      -- conjuncts that were NOT ENFORCED at the kept points, in the corpus's own notation.
       let relaxedTxt := ((srch.found.map (·.skipped)).flatten).eraseDups.map (fun i =>
         match cs[i]? with | some c => showConjunct c | none => "?")
       if oks.isEmpty then
-        -- ⚠ EVERY pricing failure is (b): a longer ladder, a `cost?` arm, or a substitution the
+        -- EVERY pricing failure is (b): a longer ladder, a `cost?` arm, or a substitution the
         --   elaborator does not do.  None of them is fixed by drawing more points.
         { unit := b.unit, verdict := .unpriceable (.repr (errs.headD "unknown")), points := [],
           missing := missing, tried := srch.tried, rejected := srch.rejected,
@@ -1442,7 +1442,7 @@ def printReport (r : BlockReport) : IO Unit := do
   IO.println s!"── {r.unit}   {verdictTag r.verdict}{relaxNote}"
   IO.println s!"   grid: {r.tried} tried, {r.rejected} DISCARDED for failing `requires`, \
 {r.undecided} undecidable, {r.points.length} kept{wideNote}"
-  -- ⚠ LOUD, ALWAYS: a relaxed verdict that reads like a strict one is worse than no verdict.
+  -- LOUD, ALWAYS: a relaxed verdict that reads like a strict one is worse than no verdict.
   for c in r.relaxed do
     IO.println s!"   ⚠ NOT ENFORCED (undecidable in ℚ): {c}"
   for w in r.warns do
@@ -1469,19 +1469,19 @@ absent key, so that is a silent claim of nothing"
 structure Loaded where
   file : ProgFile
   de   : DefEnv
-  /-- ★ THE RESOLVED TABLES — generator, MEASURED period, and where each came from. -/
+  /-- THE RESOLVED TABLES — generator, MEASURED period, and where each came from. -/
   tables : List TableInfo
   blocks : List SpecBlock          -- ONLY those carrying a `resource` line
 
 
-/-- ⚠ `o` is taken here because an `--arr` generator is a `define` of THIS file: the tables cannot
+/-- `o` is taken here because an `--arr` generator is a `define` of THIS file: the tables cannot
     be resolved before the `DefEnv` exists, and resolving them twice (once per side) is how the two
     sides of a comparison drift apart. -/
 def load (path : String) (o : Opts) : IO (Except String Loaded) := do
   let src ← try FormalRV.QParamSpec.Core.SourceLoad.loadProg path
             catch e => pure s!"\x00{e}"
   if src.startsWith "\x00" then return .error s!"SOURCE UNREADABLE — {(src.drop 1).take 160}"
-  -- ★ `parseChecked`, the door `prog_def` goes through.  A bare `parseFile` would report green on
+  -- `parseChecked`, the door `prog_def` goes through.  A bare `parseFile` would report green on
   --   a file `checkFile` refuses.
   match parseChecked src with
   | .error e => return .error s!"parseChecked REFUSED — {e.take 200}"
@@ -1502,10 +1502,10 @@ def printTables (ts : List TableInfo) : IO Unit := do
                | none   => s!"NO period ≤ {periodCap} over a {periodProbe}-row probe"
     IO.println s!"   table {t.name}: {t.src}   [{per}]"
 
-/-- ★★★ **CALIBRATE THE FAST PATH BEFORE ANYTHING USES IT.**  `natModPow` is a SECOND
+/-- **CALIBRATE THE FAST PATH BEFORE ANYTHING USES IT.**  `natModPow` is a SECOND
     implementation of `b^e % m`, and this file's opening argument is that a second implementation
     is believed only after it is checked against the first.  So: every `b, e, m` in a small grid,
-    fast path against `(b^e) % m` computed the long way.  ⚠ The grid deliberately includes `m = 1`
+    fast path against `(b^e) % m` computed the long way.  The grid deliberately includes `m = 1`
     (the `≤ 1` early return), `e = 0` (the `b^0 = 1` convention), `b = 0`, and `b > m`. -/
 def natModPowAgrees : Except String Unit := do
   for b in List.range 12 do
@@ -1516,7 +1516,7 @@ def natModPowAgrees : Except String Unit := do
           let fast := natModPow b e m
           if slow != fast then
             throw s!"natModPow {b} {e} {m} = {fast} but ({b}^{e}) % {m} = {slow}"
-  -- ⚠ AND ONE AT THE SCALE THAT MOTIVATED IT: the slow side here is a 10,700-digit integer, so a
+  -- AND ONE AT THE SCALE THAT MOTIVATED IT: the slow side here is a 10,700-digit integer, so a
   --   fast path that agrees only on small inputs would prove nothing about the case in hand.
   let p := 35597
   if natModPow 2 (p - 1) p != (2 ^ (p - 1)) % p then
@@ -1526,12 +1526,12 @@ def natModPowAgrees : Except String Unit := do
     throw s!"natModPow 2 {p-1} {p} = {natModPow 2 (p-1) p}, but Fermat says 1"
   return ()
 
-/-- ★★★ **CALIBRATE `measuredPeriod` AGAINST PERIODS THAT ARE KNOWN.**  ⚠ This control is the one
+/-- **CALIBRATE `measuredPeriod` AGAINST PERIODS THAT ARE KNOWN.**  This control is the one
     that would have caught the `4p`-probe bug immediately: `coarse` has period 512 BY CONSTRUCTION
     and the old probe called it 1.  A measurement with no known-answer test beside it is a number
     nobody has ever checked.
 
-    ⚠⚠ THE PLATEAU CASE IS THE POINT.  `stair` below is constant on `[0, 100)` — precisely the
+    THE PLATEAU CASE IS THE POINT.  `stair` below is constant on `[0, 100)` — precisely the
     shape that fools a probe scaled to the candidate — so it is here on purpose, not for coverage. -/
 def measuredPeriodAgrees : Except String Unit := do
   let cases : List (String × (Nat → Nat) × Option Nat) :=
@@ -1549,7 +1549,7 @@ def measuredPeriodAgrees : Except String Unit := do
       throw s!"measuredPeriod {nm} = {got}, expected {want}"
   return ()
 
-/-- ⚠⚠ **THE NEGATIVE CONTROL.**  Perturb ONE key of ONE already-agreeing block by `+1`, in a
+/-- **THE NEGATIVE CONTROL.**  Perturb ONE key of ONE already-agreeing block by `+1`, in a
     COPY of the parsed structure, and require the harness to report `DIVERGES` on THAT KEY AND NO
     OTHER.  A checker that cannot fail proves nothing — and asserting only that "something went
     red" is not enough either: two controls in this campaign were refused for a SYNTAX error, never
@@ -1568,7 +1568,7 @@ that is a failure of the control, not a pass"
       return false
   | some (b, _) =>
       let b' := perturb b key
-      -- ⚠ ANTI-VACUITY ON THE PERTURBATION ITSELF: it must have LANDED — the entry must now be an
+      -- ANTI-VACUITY ON THE PERTURBATION ITSELF: it must have LANDED — the entry must now be an
       --   `.add … (.lit 1)` node.  "the key exists" is not the same statement and would pass over
       --   a no-op edit.
       let changed := match b'.resource.find? (fun r => r.1 == key) with
@@ -1606,7 +1606,7 @@ NOTHING ELSE"
 the `resource` line at all"
           return false
 
-/-- ★ TWO KEYS, NOT ONE.  A harness that reported `DIVERGES` on whichever key it happened to look
+/-- TWO KEYS, NOT ONE.  A harness that reported `DIVERGES` on whichever key it happened to look
     at first would pass a single-key control; running `clifford` and `toffoli` and demanding that
     each fires ALONE is what makes the per-key claim load-bearing. -/
 def runNegativeControl (l : Loaded) (o : Opts) (agreeing : List (SpecBlock × BlockReport)) :
@@ -1621,15 +1621,15 @@ def runNegativeControl (l : Loaded) (o : Opts) (agreeing : List (SpecBlock × Bl
 
 /-! ## §10 THE POSITIVE CONTROLS — the columns already PROVED AND WELDED
 
-★ THE LIST IS DERIVED, NOT INVENTED: it is every `<g>_R_count_parsed_holds` theorem in the three
+THE LIST IS DERIVED, NOT INVENTED: it is every `<g>_R_count_parsed_holds` theorem in the three
 `FormalRV/Audit/*/ResourceProof.lean` files as of 2026-08-25 — the WELDED form, i.e. `∃ cost,
 Circ.cost? … = some cost ∧ specCostOK …`, which is the shape that carries the witness and is
 therefore the shape a `none` cannot satisfy.  For every one of these the spec side and the circuit
 side are equal BY THEOREM, so a `DIVERGES` here is THIS FILE's defect and nothing else.
 
-⚠ To re-derive after the papers move:
+To re-derive after the papers move:
     rg -n "^theorem (\w+)_R_count_parsed_holds" FormalRV/Audit -r '$1' -o | sort -u
-⚠ AND THE LIST IS CHECKED FOR PRESENCE.  A control name that no longer names a `resource`-carrying
+AND THE LIST IS CHECKED FOR PRESENCE.  A control name that no longer names a `resource`-carrying
 spec block is reported as MISSING, never silently skipped — a control that does not run is the
 "green and dead" signal this whole campaign exists to avoid. -/
 
@@ -1651,9 +1651,9 @@ def controlsCX : List String :=
    "qclaPieceAddC", "qclaCtrlInPlace", "qclaCtrlInPlaceStd", "qclaRunwayAdd", "qclaRunwayAddC",
    "mulInPlaceConst", "cosetPrepFromZero", "cainxu2026"]
 
-/-! ### ★★★★ THE CONTROL LIST IS **DERIVED FROM THE PROOFS**, NOT FROZEN BESIDE THEM
+/-! ### THE CONTROL LIST IS **DERIVED FROM THE PROOFS**, NOT FROZEN BESIDE THEM
 
-⚠⚠ THE LISTS ABOVE WERE CORRECT ON 2026-08-25 AND STALE BY **SIXTEEN COLUMNS** ONE DAY LATER.
+THE LISTS ABOVE WERE CORRECT ON 2026-08-25 AND STALE BY **SIXTEEN COLUMNS** ONE DAY LATER.
 They freeze 58; `rg "^theorem (\w+)_R_count_parsed_holds" FormalRV/Audit` now returns **74**.  The
 papers closed `gLoop1`, `gLoop3`, `gLoop4`, `gLoop3Step`, `gLoop4Step`, `gUnloop3`, `gUnloop3Step`,
 `gLookupPP`, `tailAfterPrimes`, `ge2021Ideal`, `ge2021Unlookup`, `gLaRunwayAt`, `gLaRwAtLoaded`,
@@ -1662,19 +1662,19 @@ grow with them.**  A calibration set that does not track what it calibrates agai
 the "green and dead" signal this file exists to refuse: every column the list forgets is a column
 whose `resource` line this harness silently stopped checking.
 
-★ It matters concretely here: **`gUnloop3` — the block LIMIT 2 is entirely about — was not in the
+It matters concretely here: **`gUnloop3` — the block LIMIT 2 is entirely about — was not in the
 frozen list at all.**  The table-blindness warning therefore never fired under `--controls`.
 
 ⇒ The set is now SCRAPED from `theorem <g>_R_count_parsed_holds` in each paper's `ResourceProof.lean`.
 
-⚠⚠ **AND THE SCRAPE CANNOT SHRINK THE SET.**  Another agent owns `ResourceProof.lean` and may be
+**AND THE SCRAPE CANNOT SHRINK THE SET.**  Another agent owns `ResourceProof.lean` and may be
 mid-write; a short read would quietly retire controls, which is the same failure in a new costume.
 So the frozen list is a **FLOOR**: the set actually run is `derived ∪ floor`, and any floor name the
 scrape did NOT find is reported as a SCRAPE REGRESSION rather than silently dropped. -/
 
 def provedSuffix : String := "_R_count_parsed_holds"
 
-/-- ⚠ Read-only, and by TEXT: this file imports nothing from `FormalRV/Audit/`, so it never
+/-- Read-only, and by TEXT: this file imports nothing from `FormalRV/Audit/`, so it never
     contends with the agents that own those modules. -/
 def scrapeProved (path : String) : IO (List String) := do
   if !(← System.FilePath.pathExists path) then return []
@@ -1733,7 +1733,7 @@ def runFile (path : String) (only : List String) (o : Opts) : IO (Tally × List 
         | .agrees => t := { t with agree := t.agree + 1 }
         | .diverges _ => t := { t with diverge := t.diverge + 1 }
         | .unpriceable _ => t := { t with unpriceable := t.unpriceable + 1 }
-      -- ⚠ ANTI-VACUITY: a control name that named nothing must be LOUD.
+      -- ANTI-VACUITY: a control name that named nothing must be LOUD.
       let present := l.blocks.map (·.unit)
       let miss := only.filter (fun n => !present.contains n)
       t := { t with missingCtl := miss }
@@ -1805,7 +1805,7 @@ def main (args : List String) : IO Unit := do
       | "fine"   => o := { o with table := .fine }
       | "coarse" => o := { o with table := .coarse }
       | "zero"   => o := { o with table := .zero }
-      -- ⚠ AN UNRECOGNISED TABLE NAME IS A TYPO, NOT A DEFAULT.  Silently falling back to `fine`
+      -- AN UNRECOGNISED TABLE NAME IS A TYPO, NOT A DEFAULT.  Silently falling back to `fine`
       --   would run the very configuration the flag was passed to leave.
       | other    => IO.println s!"⚠ --table {other}: unknown; expected fine|coarse|zero"
                     o := { o with table := .fine }
@@ -1833,13 +1833,13 @@ or NAME=v1,v2,…"
     IO.println "    THIS HARNESS's defect, not the column's."
     IO.println s!"  table: --table {o.table.tag} = {o.table.formula}"
     IO.println "════════════════════════════════════════════════════════════════════════════════"
-    -- ⚠⚠ THE CONTROLS RUN STRICT, ALWAYS.  A positive control taken under
+    -- THE CONTROLS RUN STRICT, ALWAYS.  A positive control taken under
     --   `--relax-undecidable` would be a control that passed because a conjunct was not checked —
     --   the "green and dead" shape this whole file exists to refuse.
     if o.relax then
       IO.println "  ⚠ --relax-undecidable IGNORED for --controls: a control must run STRICT."
     o := { o with relax := false }
-    -- ⚠⚠ THE ARITHMETIC FAST PATH IS CHECKED FIRST.  If `natModPow` and `^`-then-`%` disagree,
+    -- THE ARITHMETIC FAST PATH IS CHECKED FIRST.  If `natModPow` and `^`-then-`%` disagree,
     --   every `requires` verdict below is computed by an instrument that is wrong about
     --   arithmetic, and no later green line means anything.  So this ABORTS, it does not warn.
     match natModPowAgrees with
@@ -1867,7 +1867,7 @@ or NAME=v1,v2,…"
       scrapeMissed := scrapeMissed ++ missed.map (fun n => s!"{nm}:{n}")
       total := total + ctl.length
       let (t, rs) ← runFile path ctl o
-      /- ⚠⚠ A CONTROL NAME THAT MATCHED NOTHING IS NOT ONE THING EITHER.
+      /- A CONTROL NAME THAT MATCHED NOTHING IS NOT ONE THING EITHER.
            • a **FLOOR** name (hand-curated, known to have been a live control yesterday) that now
              matches no `resource`-carrying block is a REGRESSION — something was renamed or
              deleted out from under the calibration set.  That FAILS the run.
@@ -1900,7 +1900,7 @@ or NAME=v1,v2,…"
     | some l => negOK ← runNegativeControl l o firstAgreeing
     | none   => IO.println "  ✗ NEGATIVE CONTROL COULD NOT RUN — no agreeing block was produced"
 
-    /- ⚠⚠⚠ **THE VERDICT MUST BE ABLE TO GO RED, AND IT COULD NOT.**  Until now `--controls`
+    /- **THE VERDICT MUST BE ABLE TO GO RED, AND IT COULD NOT.**  Until now `--controls`
        printed its failures and then fell off the end of `main`, so the process exited **0** no
        matter what: a `DIVERGES` on a proved column, a negative control that never fired, a
        control naming nothing — all of it exited 0.  The commit that shipped the previous version

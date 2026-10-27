@@ -12,8 +12,7 @@ disjoint blocks (`deliver_deliver`), with conjugation and frames (`deliver_conj`
 `magic_frame_comm`), intertwines A·V = V·A_L (`deliver_intertwined`), and commutes with the
 projections and source branches of a measurement (`deliver_proj`, `deliver_sourceBranch`).
 Standard axioms only. Not yet used: the program-level lemma (a delivery moved ahead of a call
-is the same channel) is to be assembled from these. From formalrv-89's
-`compiler/_scratch/magic-in-20261007/LocalDeliver.lean` (2026-10-07).
+is the same channel) is to be assembled from these.
 -/
 
 set_option autoImplicit false

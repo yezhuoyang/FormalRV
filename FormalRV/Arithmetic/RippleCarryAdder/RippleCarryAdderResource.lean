@@ -30,7 +30,7 @@
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderForwardAndCost
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderCorrectness
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -103,4 +103,4 @@ theorem gidney_adder_verified (n a b : Nat)
    gidney_adder_read_preserved (n + 2) a b (by omega) ha hb,
    gidney_adder_tcount n⟩
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

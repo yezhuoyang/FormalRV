@@ -1,23 +1,23 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.CanonicalBitWidth
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
-open FormalRV.Framework (Gate)
-open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.SQIRPort
+open FormalRV.Arithmetic
+open FormalRV.Framework (Gate)
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
 
 
@@ -34,4 +34,4 @@ theorem circuitSizing_canonical (N : Nat) (hN : 0 < N) :
 
 /-! ## Verified modular multiplication layer -/
 
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

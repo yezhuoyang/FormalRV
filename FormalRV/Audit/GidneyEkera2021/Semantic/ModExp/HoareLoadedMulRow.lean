@@ -9,7 +9,7 @@ import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 
-/-! ★ **GE2021's `gMultiplicationRwLoaded` ROW (both windowed passes of one multiplication step)
+/-! **GE2021's `gMultiplicationRwLoaded` ROW (both windowed passes of one multiplication step)
 AS A `Block`.**  Port of `HoareLoadedPassRow` with the two-pass channel
 (`HoareLoadedComposition.parsed_multiplication_channel`) and the source's `geMulP`/`geMulW`
     values.  The row is a full-register coherent family (`Σ z e x y`, every wire named) with a
@@ -37,7 +37,7 @@ open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 open FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.BQAlgo (decodeReg)
+open FormalRV.Arithmetic (decodeReg)
 open ResourceProof (geDefs geGadgets measLookupAddN)
 open HoareLoadedPass (zoneSpan recordSpan)
 open HoareLoadedArithmetic (loadedAddAction)

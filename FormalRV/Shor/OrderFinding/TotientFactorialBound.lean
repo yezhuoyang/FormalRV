@@ -48,7 +48,7 @@ theorem factorial_card_succ_le_prod (s : Finset ℕ) :
     rw [Finset.prod_insert ha, Finset.card_insert_of_notMem ha, Nat.factorial_succ]
     exact Nat.mul_le_mul (by omega) (ih hs)
 
-/-- ★ `(ω(n) + 1)! ≤ n`: the distinct prime factors of `n` are at least `2` and their product
+/-- `(ω(n) + 1)! ≤ n`: the distinct prime factors of `n` are at least `2` and their product
 divides `n`. -/
 theorem factorial_card_primeFactors_succ_le (n : ℕ) (hn : 0 < n) :
     (n.primeFactors.card + 1)! ≤ n :=
@@ -57,7 +57,7 @@ theorem factorial_card_primeFactors_succ_le (n : ℕ) (hn : 0 < n) :
       (fun _ hp => (Nat.prime_of_mem_primeFactors hp).two_le))
     (Nat.le_of_dvd hn (Nat.prod_primeFactors_dvd n))
 
-/-- ★ **The inverse factorial**: the number of `k ≤ log₂ N` with `(k + 1)! ≤ N`.  For `N ≥ 1` it
+/-- **The inverse factorial**: the number of `k ≤ log₂ N` with `(k + 1)! ≤ N`.  For `N ≥ 1` it
 is the largest `k` with `k! ≤ N` (`invFact_le_of_lt_factorial`, `le_invFact_of_factorial_le`); it is
 written as this count because the specification row prints it so:
 `Σ k < ilog2 N + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)`. -/
@@ -95,7 +95,7 @@ theorem le_invFact_of_factorial_le (N K : ℕ) (h : K ! ≤ N) : K ≤ invFact N
   have := Finset.card_le_card hsub
   simpa [invFact] using this
 
-/-- ★★ **The number of distinct prime factors of `r ≤ N`, plus one, is at most `invFact N`.** -/
+/-- **The number of distinct prime factors of `r ≤ N`, plus one, is at most `invFact N`.** -/
 theorem card_primeFactors_succ_le_invFact (r N : ℕ) (hr : 0 < r) (hrN : r ≤ N) :
     r.primeFactors.card + 1 ≤ invFact N :=
   le_invFact_of_factorial_le N _ (le_trans (factorial_card_primeFactors_succ_le r hr) hrN)
@@ -119,7 +119,7 @@ theorem totient_div_eq_prod_totFactor (r : ℕ) (hr : 0 < r) :
   rw [Finset.prod_congr rfl h_factor_eq]
   field_simp
 
-/-- ★★★ **Euler's totient, the sharper elementary bound**: `φ(r)/r ≥ 1/invFact N` for
+/-- **Euler's totient, the sharper elementary bound**: `φ(r)/r ≥ 1/invFact N` for
 `0 < r ≤ N`. -/
 theorem totient_div_ge_inv_invFact (r N : ℕ) (hr : 0 < r) (hrN : r ≤ N) :
     (1 : ℝ) / (invFact N : ℝ) ≤ (Nat.totient r : ℝ) / (r : ℝ) := by
@@ -140,7 +140,7 @@ theorem invFact_pos (N : ℕ) (hN : 0 < N) : 0 < invFact N :=
 theorem two_pow_2048_le_factorial_301 : 2 ^ 2048 ≤ (301)! := by
   decide +kernel
 
-/-- ★ At a modulus of at most 2048 bits the totient ratio of every `0 < r ≤ N` is at least
+/-- At a modulus of at most 2048 bits the totient ratio of every `0 < r ≤ N` is at least
 `1/300`. -/
 theorem totient_div_ge_of_lt_two_pow_2048 (r N : ℕ) (hr : 0 < r) (hrN : r ≤ N)
     (hN : N < 2 ^ 2048) :

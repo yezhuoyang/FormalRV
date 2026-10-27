@@ -58,7 +58,7 @@ import FormalRV.Arithmetic.Windowed.WindowedLookupSelect
 
 namespace FormalRV.Shor.WindowedCircuit
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §0. Boolean and CX-fan-out-layer helpers. -/
 
@@ -624,7 +624,7 @@ theorem grayWalk_wellTyped (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) (dim 
         (fun j hj => ⟨(hpos j hj).1, by have := (hpos j hj).2; omega⟩)
     exact ⟨⟨⟨⟨⟨⟨haddr, hccx⟩, haddr⟩, hsub vPrefix⟩, hcx⟩, hsub (vPrefix + 2 ^ i)⟩, hccx⟩
 
-/-- **★ Well-typedness of the Gray-code QROM read** — the obligation `uc_eval_toUCom_acts_on_basis` needs.
+/-- **Well-typedness of the Gray-code QROM read** — the obligation `uc_eval_toUCom_acts_on_basis` needs.
     Same wire budget as the faithful `lookupReadAt_wellTyped`. -/
 theorem grayLookupReadAt_wellTyped (w W : Nat) (pos : Nat → Nat) (T : Nat → Nat) (dim : Nat)
     (hw : 0 < w) (hdim : 2 * w + 1 ≤ dim) (hpos : ∀ j, j < W → pos j < dim ∧ 2 * w < pos j) :

@@ -5,7 +5,7 @@ import FormalRV.Audit.Jacinto2026.Semantic.Composition.MulContract
 import FormalRV.Audit.Jacinto2026.Semantic.Composition.CosetContract
 
 /-!
-# ★★★ `jacinto2026`, from its new gadgets' contracts
+# `jacinto2026`, from its new gadgets' contracts
 
 The source program lowers to the flip of `aBase`, the two coset initialisers and the window loop
 (`Lower.prog_lower`), every callee as its contract states (`Contracts.JcContracts`, the named
@@ -52,7 +52,7 @@ def jcOutputWriter : Writer :=
 
 theorem jcTop_ensures : jcTop.ensures = some { ket := .w jcOutputWriter } := rfl
 
-/-- ★ **Jacinto's `ensures` is cell support on the window wires and the scratch.** -/
+/-- **Jacinto's `ensures` is cell support on the window wires and the scratch.** -/
 theorem jc_ensures_iff_cells (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ)) (htc : v "tBase" + v "bits" = v "cBase" + jcNS v)
     (ρ : DensityMat (v "dim")) :
@@ -88,7 +88,7 @@ theorem source_outcomes :
     jcTop.outcomes = .prPred FormalRV.Audit.ReadBaseEvent.eventRec .ge
       FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.recBound := rfl
 
-/-- ★★★★★ **`jacinto2026`, from its new gadgets' contracts.**  For every context meeting the top
+/-- **`jacinto2026`, from its new gadgets' contracts.**  For every context meeting the top
 `requires`, if the coset initialisers and the windowed multiplications meet their contracts
 (`JcContracts`), the parsed program lowers to a command that meets the parsed
 `assumes`/`ensures`/`outcomes` and keeps states valid: the recycled-window readout reads an
@@ -388,7 +388,7 @@ theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
 
 end Row
 
-/-- ★ the coset initialisers' contracts and the discharged multiplication's make the named
+/-- the coset initialisers' contracts and the discharged multiplication's make the named
 contracts, at fuel `f0 + 184` -/
 theorem jc_contracts_of_cosets {aenv : ArrEnv} {v : String → Nat} {T : Nat → Nat} {f0 : Nat}
     (R : JcReq v T) (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
@@ -403,7 +403,7 @@ theorem jc_contracts_of_cosets {aenv : ArrEnv} {v : String → Nat} {T : Nat →
     have h := jc_mult_contract R aenv hTT (f + f0) env venv e k hk
     rwa [show f + f0 + 184 = f + (f0 + 184) by ring] at h
 
-/-- ★★★★★ **`jacinto2026`, from the coset initialiser's contract alone**: the windowed
+/-- **`jacinto2026`, from the coset initialiser's contract alone**: the windowed
 multiplication's contract is discharged (`MulContract.jc_mult_contract`); for every context
 meeting the top `requires` whose table array is `T`, if the coset initialisers meet their
 contract, the parsed program lowers to a command that meets the parsed `assumes`/`ensures`/
@@ -427,7 +427,7 @@ theorem jc_top_semantic_of_cosets (F fuel f0 : Nat) (env venv : VarEnv) (aenv : 
   jc_top_semantic F fuel (f0 + 184) env venv aenv c v T hv hargs hrecord hT hreq
     (jc_contracts_of_cosets (jc_req_of_requires F c v T hv hT hreq) hTT hc)
 
-/-- ★★★★★★ **`jacinto2026`, the source row**: both new gadgets' contracts are discharged
+/-- **`jacinto2026`, the source row**: both new gadgets' contracts are discharged
 (`MulContract.jc_mult_contract`, `CosetContract.jc_coset_contracts`, the coset tables read from the
 `requires` by `jc_tables_of_requires`).  For every context meeting the top `requires` whose arrays
 `T`, `KC`, `KCbar` are the program's, the parsed program lowers to a command that meets the parsed

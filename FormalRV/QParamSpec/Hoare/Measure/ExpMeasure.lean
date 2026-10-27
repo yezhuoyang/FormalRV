@@ -19,7 +19,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.BasisMeasBasis
 open FormalRV.Shor.Program.GateLang
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-- The actual record-write primitive on a pair of basis vectors. -/
 theorem writeCell_pair_channel (dim q r : Nat) (hq : q < dim) (hr : r < dim)

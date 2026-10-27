@@ -42,7 +42,7 @@
 import FormalRV.Arithmetic.Cuccaro.CuccaroCompare
 import FormalRV.Shor.MainAlgorithm
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -812,4 +812,4 @@ construction once the budget mismatch is resolved at a higher
 level (either fix the Lean placeholder, or build a tighter custom
 modular multiplier). -/
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

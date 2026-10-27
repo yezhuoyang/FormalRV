@@ -67,7 +67,7 @@ theorem tableOK_of {k : CountKind} {genv : PPMGadgetEnv} {de : DefEnv} {S A : Li
 
 /-! ## The printed term -/
 
-/-- ★ `(1 + pL)^(N_L) * (1 + pT)^(N_T) - 1`, the rates and counts named by the global noise
+/-- `(1 + pL)^(N_L) * (1 + pT)^(N_T) - 1`, the rates and counts named by the global noise
 specification. -/
 def ltermE : SExpr :=
   .sub (.mul (.pow (.add (.lit 1) (.var "pL")) (.var "N_L"))
@@ -80,7 +80,7 @@ theorem zpow_ge_pow {x : ℝ} (hx : 1 ≤ x) {n : Nat} {m : ℤ} (hm : (n : ℤ)
   rw [zpow_natCast]
   exact pow_le_pow_right₀ hx (by exact_mod_cast hm)
 
-/-- ★ **The printed term is at least the noise factor minus one**, at any counts its `N_L`,
+/-- **The printed term is at least the noise factor minus one**, at any counts its `N_L`,
 `N_T` bound. -/
 theorem lterm_value (de : DefEnv) (F : Nat) (c : Ctx) (pL pT : ℝ) (xL xT : ℂ) (hL0 : 0 ≤ pL)
     (hT0 : 0 ≤ pT) (hpL : c.lookupVar "pL" = (pL : ℂ)) (hpT : c.lookupVar "pT" = (pT : ℂ))
@@ -110,7 +110,7 @@ theorem lterm_value (de : DefEnv) (F : Nat) (c : Ctx) (pL pT : ℝ) (xL xT : ℂ
 /-- The names the global noise specification binds. -/
 def noiseNames : List String := ["pL", "pT", "N_L", "N_T"]
 
-/-- ★ **A row's context with the noise specification's names bound**: the rates `pL`, `pT` and
+/-- **A row's context with the noise specification's names bound**: the rates `pL`, `pT` and
 the program's step counts `N_L`, `N_T`. -/
 noncomputable def withNoise (c : Ctx) (pL pT : ℝ) (xL xT : ℂ) : Ctx :=
   (((c.withVar "N_T" xT).withVar "N_L" xL).withVar "pT" (pT : ℂ)).withVar "pL" (pL : ℂ)
@@ -140,7 +140,7 @@ theorem withNoise_recBase (c : Ctx) (pL pT : ℝ) (xL xT : ℂ) :
 
 /-! ## The whole argument, for the Clifford+T policy -/
 
-/-- ★★★★ **A realisation is within the noise factor of its counted steps.**  On a machine with the
+/-- **A realisation is within the noise factor of its counted steps.**  On a machine with the
 noise rates `ns`, every realisation `N` of the program under the Clifford+T policy is a channel
 within `(1 + pL)^nL * (1 + pT)^nT - 1` of the ideal program on every observable, for step counts
 `nL`, `nT` at most the values of the program's count expressions `lL`, `lT` — read in the noise

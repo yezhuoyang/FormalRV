@@ -105,7 +105,7 @@ section Loop
 
 variable {K p1 p2 PL xw wE R0 nE : Nat}
 
-/-- ★★★★ **The window loop on the branch family.**  From the branch family before any window,
+/-- **The window loop on the branch family.**  From the branch family before any window,
 the records `B0` on `[b0, c0)` forgotten, the first `m` windows leave, their multiplications'
 records forgotten too, the branch family after `qpePos m` read bits with the registers
 `regsAt m`. -/

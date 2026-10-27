@@ -2,10 +2,10 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
@@ -320,4 +320,4 @@ theorem toyWindowed2SelectedAddGate_target_mul_correct
 
 
 end Windowed
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

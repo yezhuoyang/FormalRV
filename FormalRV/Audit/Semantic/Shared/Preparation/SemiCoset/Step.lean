@@ -110,7 +110,7 @@ section Step
 
 variable {dim : Nat} (zB cB nL ctl K r0 rec rc : Nat)
 
-/-- ★ one step: `H(ctl)`, the controlled addition of `K`, `H(ctl)`, the control measured into
+/-- one step: `H(ctl)`, the controlled addition of `K`, `H(ctl)`, the control measured into
 `rec`, and on `1` the control reset and the comparator's sign with `Kb = 2^nL − K` -/
 noncomputable def stepCom : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.H ctl))
@@ -282,7 +282,7 @@ theorem zWord_cosetLab {F : Nat → Bool} (a : Bool) (hv : (if a then K else 0) 
       unfold cosetLab; rw [if_pos (by omega), Nat.add_sub_cancel_left])
   rw [e, FormalRV.QParamSpec.Hoare.bitWord_testBit_lt hv]
 
-/-- ★ the comparator reads the added branch: its sign is `(−1)^a` -/
+/-- the comparator reads the added branch: its sign is `(−1)^a` -/
 theorem cmpSign_coset {F : Nat → Bool} (hK0 : 0 < K) (hK2 : 2 * K ≤ 2 ^ nL)
     (hu : zWord zB nL F < K) (a : Bool) {X : Nat → Bool}
     (hX : zWord zB nL X = zWord zB nL (cosetLab zB nL K F a)) :
@@ -316,7 +316,7 @@ noncomputable abbrev restCom (zB cB nL ctl K rec rc : Nat) : BaseCom dim :=
     (Com.meas rec (Com.useq (Com.embedU (BaseUCom.X ctl)) (cmpCom zB cB nL (2 ^ nL - K) rc))
       Com.cskip))
 
-/-- ★ one branch of the first `H`: the control set to `a` and `b`, the adder, the rest, the
+/-- one branch of the first `H`: the control set to `a` and `b`, the adder, the rest, the
 records forgotten -/
 theorem branch_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2 : 2 * K ≤ 2 ^ nL)
     {F G : Nat → Bool} (hF : StepClean cB nL ctl r0 rec rc F) (hG : StepClean cB nL ctl r0 rec rc G)
@@ -380,7 +380,7 @@ theorem branch_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2
   convert one_smul ℂ (outerOf dim (cosetLab zB nL K F a) (cosetLab zB nL K G b)) using 2
   cases a <;> cases b <;> norm_num
 
-/-- ★★★ **One step of the semiclassical coset preparation**: on a label pair whose register value
+/-- **One step of the semiclassical coset preparation**: on a label pair whose register value
 is below `K` and whose control, carries and records are clear, the step, its records forgotten, is
 `½ Σ_{a,b} |F + aK⟩⟨G + bK|` -/
 theorem step_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2 : 2 * K ≤ 2 ^ nL)
@@ -405,7 +405,7 @@ theorem step_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2 :
   abel
 
 open FormalRV.QParamSpec.Hoare (ComAvoids ComAvoids_H ComAvoids_X ComAvoids_writeCell) in
-/-- ★ the step never touches a wire off its register, carries, control and records -/
+/-- the step never touches a wire off its register, carries, control and records -/
 theorem step_avoids (Ly : StepLay dim zB cB nL ctl r0 rec rc) {w : Nat}
     (hwz : w < zB ∨ zB + nL ≤ w) (hwc : w < cB ∨ cB + nL ≤ w) (hwctl : w ≠ ctl)
     (hwr : w < r0 ∨ r0 + (nL - 1) ≤ w) (hwrec : w ≠ rec) (hwrc : w < rc ∨ rc + (nL - 1) ≤ w) :

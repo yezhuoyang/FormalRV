@@ -1,7 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareSharedArithLeaves
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocUmaRow
 
-/-! ★ **GE2021's `relocMajChain` / `relocUmaChainRev` ROWS FROM ITS `cuccaroMAJ` / `cuccaroUMA`
+/-! **GE2021's `relocMajChain` / `relocUmaChainRev` ROWS FROM ITS `cuccaroMAJ` / `cuccaroUMA`
 ROWS.**  Each chain row is a coherent double Σ-ket over the accumulator and addend bands (plus
 the carry wire); its body is a loop over one cell call.  The cell's classical action is read off
 the CELL'S ROW at a Dirac amplitude (never off the cell's circuit), the loop is the fold of that
@@ -21,7 +21,7 @@ open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisForget
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.Framework.Boolean (majority)
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets relocMajChain_lower
@@ -170,6 +170,6 @@ theorem ge_middle_value (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) (n x y : Nat)
 
 /-! ## §6 Vectors and wires -/
 
-/-! ## §7 ★ The two chain rows and their parsed calls -/
+/-! ## §7 The two chain rows and their parsed calls -/
 
 end FormalRV.Audit.GidneyEkera2021.SharedRelocChains

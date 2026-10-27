@@ -1,13 +1,13 @@
 /-
   FormalRV.Audit.Gidney2025.Semantic.Unloop2LoopValue —
-  ★★★★★★ **`Gidney2025.prog`'s RECURSIVE `pyUnloop2At` EVALUATES TO THE `unloop2StepNat` FOLD.**
+  **`Gidney2025.prog`'s RECURSIVE `pyUnloop2At` EVALUATES TO THE `unloop2StepNat` FOLD.**
 
   The mirror of `Semantic/Loop2LoopValue.lean`, and simpler in one respect: the forward lane needed
   `clv + kv ≤ Dv` to keep `gLoop2Step_value`'s own `cl ≤ n` alive at every level, because its index
   DESCENDS towards `cl`.  Here the index ASCENDS from `cl`, so `cl ≤ cl + t` is trivial and the
   statements below carry NO side condition at all.
 
-  ⚠ THE FUEL IS THE SAME `2*k + F + 5`: `pyUnloop2At` is a recursive `define`, costing two per level
+  THE FUEL IS THE SAME `2*k + F + 5`: `pyUnloop2At` is a recursive `define`, costing two per level
   on top of `unloop2Step`'s four.  Past the fuel `evalF`'s `.app` arm returns `0` and the clause is
   a different, silently satisfiable claim.
 
@@ -28,7 +28,7 @@ open FormalRV.Audit.Gidney2025.Loop2Arith (unloop2StepNat gUnloop2Step_value)
 
 /-! ## §1 THE PARSE, PINNED
 
-⚠ READ OFF THE PARSE.  The source writes TWO equations; the parser folds them into ONE body guarded
+READ OFF THE PARSE.  The source writes TWO equations; the parser folds them into ONE body guarded
 by `iteCmp .eq k 0`, with the recursive argument spelled `k - 1` and the index `clW + (k - 1)`. -/
 
 theorem gPyUnloop2At_lookup :
@@ -51,11 +51,11 @@ theorem gPyUnloop2_lookup :
            SExpr.var "md", SExpr.var "x0"] :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ## §2 ★★★★★★★ THE RECURSION, EVALUATED -/
+/-! ## §2 THE RECURSION, EVALUATED -/
 
-/-- ★★★★★★★ **`pyUnloop2At(k, D, cl, md, x0)` IS THE `k`-PREFIX OF THE `unloop2StepNat` FOLD.**
+/-- **`pyUnloop2At(k, D, cl, md, x0)` IS THE `k`-PREFIX OF THE `unloop2StepNat` FOLD.**
 
-★ NO SIDE CONDITION.  `gUnloop2Step_value` needs `cl ≤ n`, and here `n = cl + (k-1)`, so it holds
+NO SIDE CONDITION.  `gUnloop2Step_value` needs `cl ≤ n`, and here `n = cl + (k-1)`, so it holds
 outright at every level.  The forward lane's `clv + kv ≤ Dv` has no counterpart. -/
 theorem gPyUnloop2At_value :
     ∀ (kv F : Nat) (c : Ctx) (K DW CL MD X0 : SExpr) (Dv clv mdv x0v : Nat),
@@ -130,9 +130,9 @@ theorem gPyUnloop2At_value :
         ((List.range k).foldl (fun y t => unloop2StepNat clv mdv y (clv + t)) x0v)
         (clv + k) (vcl _) (vmd _) hrec (vN _) (by omega)
 
-/-! ## §3 ★★★★★★★ `pyUnloop2` — WHAT `gUnloop2`'s `assumes`/`ensures` PAIR RESTS ON -/
+/-! ## §3 `pyUnloop2` — WHAT `gUnloop2`'s `assumes`/`ensures` PAIR RESTS ON -/
 
-/-- ★★★★★★★ **`pyUnloop2(D, cl, md, x0)` IS THE FULL `D-cl`-TRIP FOLD**, at index `cl+t` on trip
+/-- **`pyUnloop2(D, cl, md, x0)` IS THE FULL `D-cl`-TRIP FOLD**, at index `cl+t` on trip
 `t` — exactly the order and index `Unloop2Row`'s state column runs. -/
 theorem gPyUnloop2_value (F : Nat) (c : Ctx) (DW CL MD X0 : SExpr) (Dv clv mdv x0v : Nat)
     (hDW : SExpr.evalF gDefs (2 * (Dv - clv) + F + 5) c DW = ((Dv : Nat) : ℂ))

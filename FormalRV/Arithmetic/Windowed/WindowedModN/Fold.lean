@@ -3,7 +3,7 @@
 import FormalRV.Arithmetic.Windowed.WindowedModN.StepInvariant
 
 namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §10. The fold: the invariant holds after every prefix of window steps. -/
 

@@ -37,7 +37,7 @@ spec_transport_def g25Specs from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
 #spec_text_transport "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   to "FormalRV/Audit/Gidney2025/Gidney2025.qppm" logical bare []
 
-/-- ★★★ **The artifact's spec rows are the source's spec rows, transported by P8**: the artifact's
+/-- **The artifact's spec rows are the source's spec rows, transported by P8**: the artifact's
 blocks, in order, are exactly what `transportAll` makes of the source rows along `g25Specs_plan`,
 every gadget row with its own logical-error term at the formals `g25Specs_formals` reads from the
 artifact, and the program row with `programLterm`. -/
@@ -45,13 +45,13 @@ theorem specs_are_the_transport :
     transportAll (some programLterm) g25Specs_formals g25Specs_source g25Specs_plan = some g25Specs_artifact := by
   qppm_kernel_rfl
 
-/-- ★★ **Every source spec row is the origin of exactly one artifact row**, and only the last
+/-- **Every source spec row is the origin of exactly one artifact row**, and only the last
 artifact row is the program's. -/
 theorem source_specs_used_once :
     usedOnce g25Specs_plan g25Specs_source.length = true ∧ programLast g25Specs_plan = true := by
   decide
 
-/-- ★★ **The artifact specifies exactly its gadgets, in order, then its program** — the gadgets
+/-- **The artifact specifies exactly its gadgets, in order, then its program** — the gadgets
 `gadgets_are_the_compilation` pins to the source's. -/
 theorem spec_units :
     g25Specs_artifact.map (·.1) = g25Artifact.gadgets.map (·.name) ++ ["program"] := by

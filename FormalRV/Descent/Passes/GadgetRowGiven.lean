@@ -51,7 +51,7 @@ variable {dim : Nat}
 
 /-! ## The post a row states -/
 
-/-- ★ **The post of a row**: its `ensures`, or with `given G` the `ConditionalPost` of `G` and
+/-- **The post of a row**: its `ensures`, or with `given G` the `ConditionalPost` of `G` and
 `ensures` (the selected record branch meets the assertion, the selected records are classical). -/
 noncomputable def RowPost (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (σ : DensityMat dim) : Prop :=
@@ -64,7 +64,7 @@ theorem rowPost_fields {b b' : SpecBlock} (he : b.ensures = b'.ensures) (hg : b.
     RowPost b de fuel c dim σ ↔ RowPost b' de fuel c dim σ := by
   unfold RowPost; rw [he, hg]
 
-/-- ★★ **The located row of a record-conditioned row**: `LocatedRow` with the row's post. -/
+/-- **The located row of a record-conditioned row**: `LocatedRow` with the row's post. -/
 def LocatedRowGiven (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim D : Nat)
     (pool : List Nat) (E : Option SExpr) (N : Square dim → Square dim) : Prop :=
   ExactAssertion b.assumes ∧ ExactAssertion b.ensures ∧
@@ -74,7 +74,7 @@ def LocatedRowGiven (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim D 
         TraceNormLe (forgetRest dim (ancWires D dim) (N ρ - σ)) (boundValue de fuel c E)) ∧
       outcomesHolds de fuel c dim (N ρ) b.outcomes
 
-/-- ★ **With no `given`, the located row is `LocatedRow`.** -/
+/-- **With no `given`, the located row is `LocatedRow`.** -/
 theorem locatedRowGiven_none {b : SpecBlock} (h : b.given = none) (de : DefEnv) (fuel : Nat)
     (c : Ctx) (D : Nat) (pool : List Nat) (E : Option SExpr) (N : Square dim → Square dim) :
     LocatedRowGiven b de fuel c dim D pool E N ↔ LocatedRow b de fuel c dim D pool E N := by
@@ -112,7 +112,7 @@ theorem sourceSemanticAt_fields {b b' : SpecBlock} (ha : b.assumes = b'.assumes)
 
 /-! ## The approximate contract of a record-conditioned row -/
 
-/-- ★ **The approximate contract**, with the row's post: every valid input meeting `assumes`, clean
+/-- **The approximate contract**, with the row's post: every valid input meeting `assumes`, clean
 on the pool, runs to a state no data observable tells apart by more than `ε` from a valid state
 meeting the row's post and outcomes. -/
 def ApproxGiven (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim D : Nat)
@@ -124,7 +124,7 @@ def ApproxGiven (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim D : Na
         (RowPost b de fuel c dim σ ∧ outcomesHolds de fuel c dim σ b.outcomes) ∧
         DClose D ε (c_eval C ρ) σ
 
-/-- ★★ **Specification transport, record-conditioned rows included** (`SpecTransport.transport`). -/
+/-- **Specification transport, record-conditioned rows included** (`SpecTransport.transport`). -/
 theorem transportG {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {D M lo hi : Nat}
     {Cs Cp : BaseCom dim} {ε : ℝ} (hs : SourceSemanticAt b de fuel c dim Cs)
     (hcap : OCapsule dim D M lo hi Cp (c_eval Cs) ε) :
@@ -136,7 +136,7 @@ theorem transportG {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {D M lo 
   have h := hcap.lowering ρ hcl hv.1 O hO
   rwa [hv.2, Complex.one_re, mul_one] at h
 
-/-- ★★ **The printed artifact meets the source's row**, `given` included (`endpoint_spec`). -/
+/-- **The printed artifact meets the source's row**, `given` included (`endpoint_spec`). -/
 theorem endpoint_specG {gs : GadgetEnv} {policy : Synthesis.Policy}
     {eps : Synthesis.Request → ℝ} {genvC : PPMGadgetEnv} {ae : ArrEnv}
     {D Bmax Rmax ab mb ma : Nat} {env : VarEnv} {cc : Circ} {T : QParamPPMAST}
@@ -230,7 +230,7 @@ theorem conditionalPost_defEnv_congr (fuel : Nat) (c : Ctx) (g : Band × SExpr)
   rw [hw, hsel, stateAssertionHolds_defEnv_congr de1 de2 S hag hcl fuel c post hp]
 
 include hag hcl in
-/-- ★★★ **A source row's record-conditioned contract moves to a larger table** that agrees on the
+/-- **A source row's record-conditioned contract moves to a larger table** that agrees on the
 names the row reaches. -/
 theorem sourceSemanticAt_defEnv_congr (fuel : Nat) (c : Ctx) (b : SpecBlock) (C : BaseCom dim)
     (hb : ∀ x ∈ rowAppsOf b ++ givenAppsOf b.given, x ∈ S) :
@@ -263,7 +263,7 @@ end DefCongr
 
 /-! ## The located row from the pass chain, with the row's post -/
 
-/-- ★★★ `locatedRow_ext` with the row's post: the pass chain's contract `h` read in `c`, the
+/-- `locatedRow_ext` with the row's post: the pass chain's contract `h` read in `c`, the
 printed row in `c'`, which agrees with `c` off `S`. -/
 theorem locatedRowGiven_ext {src row : SpecBlock} {de : DefEnv} {fuel : Nat} {c c' : Ctx}
     {D : Nat} {pool : List Nat} {ε lam : ℝ} {C : BaseCom dim} {N : Square dim → Square dim}
@@ -339,7 +339,7 @@ theorem transportRow_given {src : SpecBlock} {u : String} {E : Option SExpr} {l 
 
 /-! ## The theorem -/
 
-/-- ★★★★★★ **A compiled gadget meets its printed located row, record-conditioned rows included.**
+/-- **A compiled gadget meets its printed located row, record-conditioned rows included.**
 
 `gadget_row_located` with the source row read by `SourceSemanticAt` (`hsrc`) and the printed row by
 `LocatedRowGiven`; with no `given` both are the readings of `gadget_row_located`

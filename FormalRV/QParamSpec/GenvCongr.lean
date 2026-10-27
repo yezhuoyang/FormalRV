@@ -142,7 +142,7 @@ structure GenvAgree (genv1 genv2 : GadgetEnv) (S : List String) : Prop where
   closed : ∀ n ∈ S, ∀ d, genv1.find n = some d → ∀ x ∈ callNames d.body, x ∈ S
   resolve : ∀ n ∈ S, resolved n ∈ S
 
-/-- ★★ **ELABORATION READS ONLY THE GADGETS IT CALLS.** -/
+/-- **ELABORATION READS ONLY THE GADGETS IT CALLS.** -/
 theorem instantiate_genv_congr {genv1 genv2 : GadgetEnv} {S : List String}
     (h : GenvAgree genv1 genv2 S) (aenv : ArrEnv) :
     ∀ (fuel : Nat) (env : VarEnv) (c : Circ), (∀ x ∈ callNames c, x ∈ S) →
@@ -239,7 +239,7 @@ theorem assertionHolds_defEnv_congr (de1 de2 : DefEnv) (S : List String)
       exact satisfiesWriter_defEnv_congr de1 de2 S hag hcl fuel dim w hwv c ρ
     | none => exact satisfiesKetStab_defEnv_congr de1 de2 S hag hcl fuel dim post.ket hk c ρ
 
-/-- ★★ **THE `Block` TRANSPORTS.**  Two define tables that agree on the names a row reaches give
+/-- **THE `Block` TRANSPORTS.**  Two define tables that agree on the names a row reaches give
 the same `Block` obligation. -/
 theorem block_defEnv_congr (de1 de2 : DefEnv) (S : List String)
     (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (bl : SpecBlock)
@@ -256,7 +256,7 @@ theorem block_defEnv_congr (de1 de2 : DefEnv) (S : List String)
   · exact assertionHolds_defEnv_congr de1 de2 S hag hcl fuel dim d _ (memL (memR hbl)) ρ
   · exact assertionHolds_defEnv_congr de1 de2 S hag hcl fuel dim d _ (memR (memR hbl)) _
 
-/-- ★★★ **A PARSED ROW TRANSPORTS** to another artifact that declares the same gadget bodies, the
+/-- **A PARSED ROW TRANSPORTS** to another artifact that declares the same gadget bodies, the
 same spec text and the same defines on the names they reach. -/
 theorem parsedCall_transport {genv1 genv2 : GadgetEnv} {Sg : List String}
     (hg : GenvAgree genv1 genv2 Sg) {de1 de2 : DefEnv} {Sd : List String}

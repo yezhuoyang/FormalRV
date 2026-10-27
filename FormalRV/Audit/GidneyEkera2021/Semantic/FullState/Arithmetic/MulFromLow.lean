@@ -57,7 +57,7 @@ theorem swap_one {w r a n : Nat} (hra : r + n ≤ a) :
       cases w.testBit (r + (q - r)) <;> cases w.testBit (a + (q - r)) <;> rfl
     · simp only [if_neg h1, if_neg h2]
 
-/-- ★ `x + (-cstInv)·(cst·x) ≡ 0` when `cst·cstInv ≡ 1` -/
+/-- `x + (-cstInv)·(cst·x) ≡ 0` when `cst·cstInv ≡ 1` -/
 theorem inv_cancel {M cst cstInv : Nat} (hinv : cst * cstInv % M = 1) (hci : cstInv ≤ M)
     (x : Nat) : (x + (M - cstInv) % M * (cst * x % M)) % M = 0 := by
   apply Nat.mod_eq_zero_of_dvd
@@ -79,7 +79,7 @@ theorem mulPrep_facts {bits low reg acc add : Nat} (hra : reg + bits ≤ acc) (h
       getRegN_setRegN_same, Nat.mod_eq_of_lt (hx.trans_le (Nat.pow_le_pow_right (by decide) hlow))]
   · rw [getRegN_setRegN_off (Or.inl had), getRegN_setRegN_zero_sub ⟨le_rfl, le_rfl⟩]
 
-/-- ★ the three rows' composite, as register arithmetic -/
+/-- the three rows' composite, as register arithmetic -/
 theorem mfl_word {bits low reg acc add cst cstInv : Nat} (hra : reg + bits ≤ acc)
     (had : acc + bits ≤ add) (hlow : low ≤ bits) (hinv : cst * cstInv % 2 ^ bits = 1)
     (hci : cstInv < 2 ^ bits) (z : Nat) :
@@ -111,7 +111,7 @@ theorem mfl_word {bits low reg acc add cst cstInv : Nat} (hra : reg + bits ≤ a
   rw [setRegN_eq_self hself]
   exact setRegN_bits_eq (Nat.mod_mod _ _)
 
-/-- ★ the swap and the clearing multiply-accumulate, after any first row that writes `cst·x` into
+/-- the swap and the clearing multiply-accumulate, after any first row that writes `cst·x` into
 the cleared accumulator (`x = getReg(z, regBase, low)`): the three rows' composite. Shared by
 `mulFromLowConst` and `mulInPlaceConst`. -/
 theorem mul_inplace_tail {dim bits low cst cstInv reg acc add : Nat}
@@ -292,7 +292,7 @@ theorem mfl_req (F : Nat) (c : Ctx) {dim bits low cst cstInv reg acc add : Nat}
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb)
       (valN_lit _ _ _ _)) vm G.L.fits⟩
 
-/-- ★★ **`mulFromLowConst` FROM ITS THREE CALLS' ROWS.** -/
+/-- **`mulFromLowConst` FROM ITS THREE CALLS' ROWS.** -/
 theorem mfl_parsedCall (F dim bits low cst cstInv reg acc add : Nat) (c : Ctx)
     (hc : Binds c (mflBinds dim bits low cst cstInv reg acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

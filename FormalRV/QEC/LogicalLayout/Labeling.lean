@@ -44,7 +44,7 @@ def stmtQubits : PPMStmt → List Nat
   | .frame P => productQubits P
   | .correct _ thn els => productQubits thn ++ productQubits els
   | .correctQ _ thn els => productQubits thn ++ productQubits els
-  -- ★ a record names classical slots; it touches no qubit.
+  -- a record names classical slots; it touches no qubit.
   | .record .. => []
   | .useT q => [q]
   | .useCCZ a b c => [a, b, c]
@@ -196,7 +196,7 @@ def renderStmt (blocks : List CodeBlock) : PPMStmt → String
       s!"p{dst} = Measure {renderProduct blocks P}"
   | .measureSel _ dst Pt Pe =>
       s!"p{dst} = MeasureIf … then {renderProduct blocks Pt} else {renderProduct blocks Pe}"
-  -- ★ `c` is the higher program's record register, `p` is PPM's own — see `PPMStmt.record`.
+  -- `c` is the higher program's record register, `p` is PPM's own — see `PPMStmt.record`.
   | .record dst src => s!"c{dst} := p{src}"
   | .measureSel2 _ _ dst P00 P01 P10 P11 =>
       s!"p{dst} = MeasureSel2 {renderProduct blocks P00} {renderProduct blocks P01} "

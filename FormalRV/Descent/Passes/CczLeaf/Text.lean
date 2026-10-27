@@ -46,7 +46,7 @@ def cczList (s m : Nat → GExpr) (a b c : GExpr) : List QParamPPMAST :=
 /-- Literal sites and keys from a base. -/
 def litFrom (k : Nat) : Nat → GExpr := fun i ↦ .lit (k + i)
 
-/-- ★ **The `|CCZ>` template at a parameter point** is the instruction list at the evaluated
+/-- **The `|CCZ>` template at a parameter point** is the instruction list at the evaluated
 site, record base and operands. -/
 theorem inst_ccz (genv : PPMGadgetEnv) (ae : ArrEnv) (env : VarEnv) (f : Nat)
     (s mb a b c : GExpr) :
@@ -57,7 +57,7 @@ theorem inst_ccz (genv : PPMGadgetEnv) (ae : ArrEnv) (env : VarEnv) (f : Nat)
     cczList, czList, litFrom, NamedQuarterAllocation.instructions,
     FormalRV.Symbolic.NExpr.eval, Nat.add_assoc]
 
-/-- ★ **The scoper on the ground `|CCZ>` template**: its twelve sites become the next twelve
+/-- **The scoper on the ground `|CCZ>` template**: its twelve sites become the next twelve
 fresh ones; nothing else changes. -/
 theorem scopeL_ccz (genv : PPMGadgetEnv) (F bb A : Nat) (am : AMap) (m : Nat → GExpr)
     (a b c : GExpr) :

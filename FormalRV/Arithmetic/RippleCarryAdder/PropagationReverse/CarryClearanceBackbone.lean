@@ -7,7 +7,7 @@
 -/
 import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.PatchedCarryLemmas
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -369,4 +369,4 @@ theorem unpatched_propagation_reverse_commute_update_at_c_above (m : Nat) :
       rw [unpatched_interior_reverse_commute_update_at_c_above (k' + 1) (by omega) g j (by omega) v]
       rw [ih _ v j (by omega)]
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

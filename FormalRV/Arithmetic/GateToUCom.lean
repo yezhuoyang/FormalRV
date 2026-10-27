@@ -29,7 +29,7 @@ import FormalRV.Core.GateToUComDef
 -- bridge live in `FormalRV.Arithmetic.Cuccaro.CuccaroUComBridge`.
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -513,7 +513,7 @@ theorem wellTyped_toUCom_of_Gate_WellTyped
       obtain ⟨h₁, h₂⟩ := h
       exact UCom.WellTyped.seq (ih₁ h₁) (ih₂ h₂)
 
-/-- **★ REUSABLE BRIDGE (Deliverable 1) — `Gate.WellTyped` ⇒ `UCom.WellTyped (Gate.toUCom …)`.**
+/-- **REUSABLE BRIDGE (Deliverable 1) — `Gate.WellTyped` ⇒ `UCom.WellTyped (Gate.toUCom …)`.**
     Structural induction on the reversible `Gate`:
       • `I`   → `Gate.toUCom = BaseUCom.ID 0`, well-typed via `ID_well_typed` from `0 < dim`;
       • `X q` → `BaseUCom.X q`, `X_well_typed` from `q < dim`;
@@ -528,4 +528,4 @@ theorem Gate.WellTyped_toUCom (dim : Nat) (g : Gate) (h : Gate.WellTyped dim g) 
     UCom.WellTyped dim (Gate.toUCom dim g) :=
   wellTyped_toUCom_of_Gate_WellTyped dim g h
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

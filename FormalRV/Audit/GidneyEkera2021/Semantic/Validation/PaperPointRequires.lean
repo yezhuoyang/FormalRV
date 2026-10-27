@@ -158,14 +158,14 @@ theorem success_bound_at_point :
   simp only [ehM, ehL, FormalRV.Shor.EkeraHastad.Recover.ehTail]
   norm_num
 
-/-- ★ the parsed top `requires` of the runway source holds at the RSA-2048 paper point -/
+/-- the parsed top `requires` of the runway source holds at the RSA-2048 paper point -/
 theorem requires_holds (F : Nat) : SProp'.holds newDefs (F + 6) context newTop.requires := by
   obtain ⟨-, -, -, vN, -, -, vgInv, -, -, -, -, -, -, vW, -⟩ := v_eq
   exact rw_requires_of_req F context v T tb context_var context_T context_Tbar req
     (by rw [vgInv]; decide +kernel) (by rw [vgInv, vN]; decide +kernel)
     (by rw [vN, vW]; exact size_clauses.2.2.2.1)
 
-/-- ★ The machine-layout premises of `Compilation.artifact_meets_spec_e2e` and
+/-- The machine-layout premises of `Compilation.artifact_meets_spec_e2e` and
 `Compilation.artifact_meets_printed_spec` are jointly satisfiable at this point: the data region
 ends at `ctrl + 1 + recSlots`, then a pool of `2^64` sites and `2^64` record slots fit below `dim`.
 Not shown here: that the artifact's computed footprint fits that pool (it is not evaluated at the

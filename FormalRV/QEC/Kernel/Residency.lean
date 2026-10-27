@@ -3,7 +3,7 @@
   ─────────────────────────────
   **THE BOARD.**  How many logical patches must be resident at once for a program to run.
 
-  ## ⚠ WHY THIS MODULE EXISTS
+  ## WHY THIS MODULE EXISTS
 
   `Resource.progPeakTiles` reports the routing corridor plus the factory bank, and nothing else,
   because no arm of `Compile.compileStmt` emits `QECStmt.alloc`.  So the data register has never been
@@ -16,7 +16,7 @@
   imports no probability and no `Kern`, so it is neither fault-tolerance reasoning (out of scope) nor
   a breach of the deliberate `Resource`/`Exec` firewall.
 
-  ## ⚠ PATCHES, NEVER CELLS — AND WHY THAT IS NOT A LIMITATION
+  ## PATCHES, NEVER CELLS — AND WHY THAT IS NOT A LIMITATION
 
   `QECStmt.free` is NULLARY: it retires "the most recently allocated patch" (`live.tail`).  So when a
   `free`'s matching `alloc` lies in a different fragment, the retired patch's FOOTPRINT is not
@@ -26,7 +26,7 @@
   This costs nothing, because both papers work in logical qubits times a per-patch constant, which is
   exactly a patch count.  Cells are `patchQubits d` away, applied ONCE, at the audit.
 
-  ## ⚠ THE THREE-FIELD SUMMARY, AND WHY TWO FIELDS ARE NOT ENOUGH
+  ## THE THREE-FIELD SUMMARY, AND WHY TWO FIELDS ARE NOT ENOUGH
 
   A block is summarised by `⟨need, give, rise⟩`: patches it demands at entry, patches it leaves, and
   its peak ABOVE the entry level.  A summary carrying only a rise is unsound, and the witness is
@@ -65,7 +65,7 @@ def Ledger.id : Ledger := ⟨0, 0, 0⟩
 /-- **SEQUENTIAL COMPOSITION.**  The bracket-matching fold: `y`'s demand is met out of `x`'s surplus
 first, and only the shortfall propagates.
 
-⚠ EVERY SUBTRACTION HERE IS `Nat` MONUS AND EVERY ONE IS THE INTENDED VALUE, not a truncation.
+EVERY SUBTRACTION HERE IS `Nat` MONUS AND EVERY ONE IS THE INTENDED VALUE, not a truncation.
 `y.need - x.give` is a genuine shortfall (zero when `x` already supplies enough); `x.give - y.need`
 is a genuine leftover; and in `rise` the monus sits under a `max` with `x.rise ≥ 0`, so the clamp is
 the value the integer expression takes anyway.  `comp_rise_no_truncation` (§2) restates that arm with
@@ -80,12 +80,12 @@ level just large enough to satisfy the block's demand.  This — not `rise` — 
 must compare against `Device.maxPatches`. -/
 def Ledger.boardPatches (x : Ledger) : Nat := x.need + x.rise
 
-/-! ## §2. ★ THE LAWS OF THE LEDGER. -/
+/-! ## §2. THE LAWS OF THE LEDGER. -/
 
 /-- **WELL-FORMEDNESS.**  A block cannot END higher than it PEAKED: exit level `give - need` is at
 most the peak `rise`.
 
-⚠ THE `Ledger` TYPE ADMITS JUNK, AND THIS IS WHERE IT IS EXCLUDED.  `⟨0, 5, 0⟩` — "leaves five
+THE `Ledger` TYPE ADMITS JUNK, AND THIS IS WHERE IT IS EXCLUDED.  `⟨0, 5, 0⟩` — "leaves five
 patches, never rose above entry" — is a well-typed value describing no possible block, and
 `comp_id_right` is FALSE for it.  Rather than weaken the law, every ledger the walk can actually
 build is proved well-formed (`progLedger_wf`), and the laws that need it say so.  A candidate design
@@ -95,7 +95,7 @@ def Ledger.Wf (x : Ledger) : Prop := x.give ≤ x.rise + x.need
 
 theorem id_wf : Ledger.Wf Ledger.id := by simp [Ledger.Wf, Ledger.id]
 
-/-- ⚠ `x` need NOT be well-formed: `comp`'s `rise` arm picks up `x.give`, so composing ANY left
+/-- `x` need NOT be well-formed: `comp`'s `rise` arm picks up `x.give`, so composing ANY left
 factor with a well-formed right factor lands back in the well-formed fragment.  Stated minimally
 rather than with a decorative `Wf x` hypothesis that the proof does not use. -/
 theorem comp_wf {x y : Ledger} (hy : Ledger.Wf y) : Ledger.Wf (Ledger.comp x y) := by
@@ -105,20 +105,20 @@ theorem comp_wf {x y : Ledger} (hy : Ledger.Wf y) : Ledger.Wf (Ledger.comp x y) 
 @[simp] theorem comp_id_left (x : Ledger) : Ledger.comp Ledger.id x = x := by
   cases x; simp [Ledger.comp, Ledger.id]
 
-/-- ⚠ Needs well-formedness — see `Ledger.Wf`. -/
+/-- Needs well-formedness — see `Ledger.Wf`. -/
 theorem comp_id_right {x : Ledger} (h : Ledger.Wf x) : Ledger.comp x Ledger.id = x := by
   cases x
   simp only [Ledger.Wf] at h
   simp only [Ledger.comp, Ledger.id, Ledger.mk.injEq]
   refine ⟨by omega, by omega, by omega⟩
 
-/-- **★ AND THE INVARIANT IS NOT VACUOUS** — a junk ledger exists, and `comp_id_right` really does
+/-- **AND THE INVARIANT IS NOT VACUOUS** — a junk ledger exists, and `comp_id_right` really does
 fail for it.  Written here so the hypothesis is known to be load-bearing rather than decorative. -/
 theorem comp_id_right_fails_without_wf :
     ¬ Ledger.Wf ⟨0, 5, 0⟩ ∧ Ledger.comp ⟨0, 5, 0⟩ Ledger.id ≠ ⟨0, 5, 0⟩ := by
   refine ⟨by simp [Ledger.Wf], by decide⟩
 
-/-- **★★ COMPOSITION IS ASSOCIATIVE.**  Compiled programs are right-nested `seq`s, so a walk whose
+/-- **COMPOSITION IS ASSOCIATIVE.**  Compiled programs are right-nested `seq`s, so a walk whose
 composition depended on parenthesisation would report a different board for the same program written
 two ways.  One candidate design for this module failed exactly here. -/
 theorem comp_assoc (x y z : Ledger) :
@@ -127,7 +127,7 @@ theorem comp_assoc (x y z : Ledger) :
   simp only [Ledger.comp, Ledger.mk.injEq]
   refine ⟨by omega, by omega, by omega⟩
 
-/-- **★ THE `rise` ARM DOES NOT TRUNCATE.**  Restated additively: no `Nat` subtraction appears, so
+/-- **THE `rise` ARM DOES NOT TRUNCATE.**  Restated additively: no `Nat` subtraction appears, so
 the monus in `comp` is pinned to the value it is meant to have. -/
 theorem comp_rise_no_truncation (x y : Ledger) :
     (Ledger.comp x y).rise + x.need = max (x.rise + x.need) (max (x.give + y.rise) x.need) := by
@@ -143,7 +143,7 @@ theorem rise_ge_give_of_no_need (x y : Ledger) :
 
 /-- Ledger of ONE statement.  TEN EXPLICIT ARMS, NO CATCH-ALL.
 
-⚠ This is deliberate and it is the module's insurance.  `Resource.progAllocs` (:156) and `progFrees`
+This is deliberate and it is the module's insurance.  `Resource.progAllocs` (:156) and `progFrees`
 (:165) each hide a nested `| .stmt _ => 0`, which is the shape that silently scored `condMerge` as
 zero once already.  With every constructor listed, an eleventh `QECStmt` becomes a COMPILE ERROR here
 rather than a silent zero in a board figure. -/
@@ -159,13 +159,13 @@ def stmtLedger : QECStmt → Ledger
   | .release         => Ledger.id
   | .decode _ _        => Ledger.id
   | .magic _ _ _       => Ledger.id
-  -- ★ A FRAME MOVES NO PATCH.  It allocates nothing, frees nothing and changes no board
+  -- A FRAME MOVES NO PATCH.  It allocates nothing, frees nothing and changes no board
   --   figure — exactly as `request`/`extract`/`decode` do not.  Listed rather than caught by a
   --   `| _ =>`, which is this module's own insurance: an added constructor must be a COMPILE
   --   ERROR here rather than a silent zero in a board figure.
   | .frameUpd _        => Ledger.id
   | .condFrame _ _     => Ledger.id
-  -- ★ The rotation's ancilla band is DECLARED by the source, not allocated by this statement —
+  -- The rotation's ancilla band is DECLARED by the source, not allocated by this statement —
   --   `ppmRot` names `anc[lo,hi)` the way a merge names its seam.  So the ledger is unchanged.
   | .ppmRot ..         => Ledger.id
 
@@ -175,7 +175,7 @@ def ledgerOver (start : Nat) : Nat → (Nat → Ledger) → Ledger
   | 0,     _ => Ledger.id
   | n + 1, f => Ledger.comp (f start) (ledgerOver (start + 1) n f)
 
-/-- **★★ THE RESIDENCY WALK.**  Purely syntactic: no `Kern`, no `step`, no `used`. -/
+/-- **THE RESIDENCY WALK.**  Purely syntactic: no `Kern`, no `step`, no `used`. -/
 def progLedger (env : String → Nat) : QECProg → Ledger
   | .skip => Ledger.id
   | .stmt s => stmtLedger s
@@ -183,7 +183,7 @@ def progLedger (env : String → Nat) : QECProg → Ledger
   | .forRange v lo hi body =>
       ledgerOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progLedger (upd env v i) body)
-  -- ★ An unresolved call touches no board here — `QECProg.hasCall` is why that is not silent.
+  -- An unresolved call touches no board here — `QECProg.hasCall` is why that is not silent.
   | .call _ _ => Ledger.id
 
 /-- **THE BOARD A PROGRAM NEEDS**, in logical patches. -/
@@ -199,7 +199,7 @@ a rewrite rather than a `whnf` through the whole compiled program. -/
 @[simp] theorem progLedger_stmt (env : String → Nat) (s : QECStmt) :
     progLedger env (.stmt s) = stmtLedger s := rfl
 
-/-! ### ★ EVERY LEDGER THE WALK BUILDS IS WELL-FORMED.
+/-! ### EVERY LEDGER THE WALK BUILDS IS WELL-FORMED.
 
 So the `Ledger.Wf` hypothesis on `comp_id_right` is always dischargeable at a real program, and the
 junk value `⟨0,5,0⟩` is unreachable rather than merely unwanted. -/
@@ -213,7 +213,7 @@ theorem ledgerOver_wf (start n : Nat) (f : Nat → Ledger) (hf : ∀ i, Ledger.W
   | zero => exact id_wf
   | succ n ih => exact comp_wf (ih (start + 1))
 
-/-- **★★ THE WALK NEVER LEAVES THE WELL-FORMED FRAGMENT**, at every program. -/
+/-- **THE WALK NEVER LEAVES THE WELL-FORMED FRAGMENT**, at every program. -/
 theorem progLedger_wf (env : String → Nat) : ∀ p : QECProg, Ledger.Wf (progLedger env p)
   | .skip => id_wf
   | .stmt s => stmtLedger_wf s
@@ -221,7 +221,7 @@ theorem progLedger_wf (env : String → Nat) : ∀ p : QECProg, Ledger.Wf (progL
   | .forRange v lo hi b => ledgerOver_wf _ _ _ (fun i => progLedger_wf (upd env v i) b)
   | .call _ _ => id_wf
 
-/-! ## §4. ★ THE LOOP ARM — where the trip count either does or does not reach the board. -/
+/-! ## §4. THE LOOP ARM — where the trip count either does or does not reach the board. -/
 
 /-- A loop over the empty ledger stays empty, at every trip count.  This is what makes §5's
 statement of the defect provable at SYMBOLIC bounds rather than only at numerals. -/
@@ -231,11 +231,11 @@ theorem ledgerOver_id (start n : Nat) :
   | zero => rfl
   | succ n ih => simp [ledgerOver, ih]
 
-/-- **★★ A BALANCED BODY DOES NOT GROW THE BOARD.**  If every trip returns the board to where it
+/-- **A BALANCED BODY DOES NOT GROW THE BOARD.**  If every trip returns the board to where it
 found it (`need = 0`, `give = 0`), the loop's ledger is the body's — at EVERY trip count.  This is
 the space/time asymmetry that lets an unbounded computation run on a finite board.
 
-⚠ Note what is NOT assumed: nothing here requires the rise to be zero, so the law applies to the body
+Note what is NOT assumed: nothing here requires the rise to be zero, so the law applies to the body
 a register-bearing compiler actually emits.  A candidate design stated this law with the body's
 volume pinned to zero, which excluded every physically meaningful balanced body. -/
 theorem ledgerOver_balanced (start n r : Nat) (f : Nat → Ledger)
@@ -247,7 +247,7 @@ theorem ledgerOver_balanced (start n r : Nat) (f : Nat → Ledger)
       rw [ledgerOver, h start, ih (start + 1)]
       simp [Ledger.comp]
 
-/-- **★★ AND AN UNBALANCED BODY DOES.**  A body that leaves `g` patches behind every trip makes the
+/-- **AND AN UNBALANCED BODY DOES.**  A body that leaves `g` patches behind every trip makes the
 board grow LINEARLY in the trip count.  Stated so the growth is visible rather than clamped away:
 this is the case a rise-only summary silently reports as constant. -/
 theorem ledgerOver_drift (start n g r : Nat) (f : Nat → Ledger) (hwf : g ≤ r)
@@ -260,7 +260,7 @@ theorem ledgerOver_drift (start n g r : Nat) (f : Nat → Ledger) (hwf : g ≤ r
       simp only [Ledger.comp, Ledger.mk.injEq, Nat.succ_mul]
       refine ⟨by omega, by omega, by omega⟩
 
-/-! ## §5. ★★ THE DEFECT, AS A THEOREM. -/
+/-! ## §5. THE DEFECT, AS A THEOREM. -/
 
 /-- Does this program ever touch the board? -/
 def touchesBoard : QECProg → Bool
@@ -270,12 +270,12 @@ def touchesBoard : QECProg → Bool
   | .stmt _ => false
   | .seq a b => touchesBoard a || touchesBoard b
   | .forRange _ _ _ b => touchesBoard b
-  -- ⚠ `false` is the honest answer for a node with NO BODY, and it is safe only because
+  -- `false` is the honest answer for a node with NO BODY, and it is safe only because
   --   `progLedger` gives the same node `Ledger.id` — the two agree, which is what
   --   `noAlloc_ledger_id` needs.  Resolve before asking either question of a real program.
   | .call _ _ => false
 
-/-- **★★ A PROGRAM THAT NEVER ALLOCATES HAS NO BOARD.**  Not a caveat in a header — a theorem.
+/-- **A PROGRAM THAT NEVER ALLOCATES HAS NO BOARD.**  Not a caveat in a header — a theorem.
 Every program this repository compiles today satisfies the hypothesis, because no arm of
 `Compile.compileStmt` emits `alloc`; so every `physQubits` figure ever printed out of this layer is a
 corridor-and-factory figure, and this is the proof of it. -/
@@ -301,7 +301,7 @@ theorem noAlloc_board_zero (env : String → Nat) (p : QECProg) (h : touchesBoar
     progBoardPatches env p = 0 := by
   rw [progBoardPatches, noAlloc_ledger_id env p h]; rfl
 
-/-! ## §6. ★ NEGATIVE CONTROLS — the walk is not vacuous, and `rise` alone is not enough.
+/-! ## §6. NEGATIVE CONTROLS — the walk is not vacuous, and `rise` alone is not enough.
 
 Written in the SAME increment as the definitions, per the repository's own rule: a control added
 later tends to be a control that was made to pass. -/
@@ -315,7 +315,7 @@ def drainRefill : QECProg :=
   .seq (.stmt .free) (.seq (.stmt .free) (.seq (.stmt .free)
     (.seq (.stmt (.alloc slot)) (.seq (.stmt (.alloc slot)) (.stmt (.alloc slot))))))
 
-/-- **★★ THE WITNESS THAT `rise` ALONE IS UNSOUND.**  `drainRefill` is perfectly balanced and its
+/-- **THE WITNESS THAT `rise` ALONE IS UNSOUND.**  `drainRefill` is perfectly balanced and its
 rise is `0`; a summary carrying only a rise reports a board of `0` for it, and a balanced-body law
 then PROVES that `0`.  Its true demand is three patches, and `need` is exactly what sees it. -/
 theorem drainRefill_ledger : progLedger (fun _ => 0) drainRefill = ⟨3, 3, 0⟩ := rfl
@@ -323,13 +323,13 @@ theorem drainRefill_ledger : progLedger (fun _ => 0) drainRefill = ⟨3, 3, 0⟩
 /-- ...so the board figure is `3`, which `rise = 0` would have missed entirely. -/
 theorem drainRefill_board : progBoardPatches (fun _ => 0) drainRefill = 3 := rfl
 
-/-- **★ AND THE WALK IS NOT CONSTANT.**  Two programs, two different boards — so `progLedger` reads
+/-- **AND THE WALK IS NOT CONSTANT.**  Two programs, two different boards — so `progLedger` reads
 the program rather than returning a fixed summary. -/
 theorem ledger_reads_the_program :
     progBoardPatches (fun _ => 0) (.stmt (.alloc slot)) = 1
       ∧ progBoardPatches (fun _ => 0) drainRefill = 3 := ⟨rfl, rfl⟩
 
-/-- **★ AN ALLOCATING LOOP'S BOARD GROWS WITH ITS TRIP COUNT.**  A register file of `w` patches is
+/-- **AN ALLOCATING LOOP'S BOARD GROWS WITH ITS TRIP COUNT.**  A register file of `w` patches is
 `w` patches of board — at every `w`, from the syntax, with no loop entered.  This is the figure the
 corridor-only column could never produce. -/
 theorem allocLoop_board (env : String → Nat) (w : Nat) (hw : env "W" = w) :
@@ -342,7 +342,7 @@ theorem allocLoop_board (env : String → Nat) (w : Nat) (hw : env "W" = w) :
             (Nat.le_refl 1) (fun _ => rfl)]
       simp
 
-/-- **★ THE UNBOUND-NAME TRIPWIRE.**  An environment that does not bind the register width reports a
+/-- **THE UNBOUND-NAME TRIPWIRE.**  An environment that does not bind the register width reports a
 board of ZERO, not an error — `IdxExpr.eval` defaults an unbound name to `0`.  Pinned as a theorem
 because a plausible-looking wrong number is this repository's recorded failure mode: a width read
 through the wrong environment yields a figure that no other control detects. -/
@@ -350,7 +350,7 @@ theorem unbound_width_reports_zero :
     progBoardPatches (fun _ => 0)
       (.forRange "i" (.lit 0) (.var "W") (.stmt (.alloc slot))) = 0 := rfl
 
-/-- **★ AND THE DEFECT THEOREM IS NOT VACUOUS** — `touchesBoard` actually separates the two cases, so
+/-- **AND THE DEFECT THEOREM IS NOT VACUOUS** — `touchesBoard` actually separates the two cases, so
 `noAlloc_ledger_id` is not quantified over the empty set. -/
 theorem touchesBoard_separates :
     touchesBoard drainRefill = true

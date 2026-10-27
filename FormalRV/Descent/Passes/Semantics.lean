@@ -65,7 +65,7 @@ def namedAfter (cfg : Placement) (st : ACursor) (mb : GExpr) (r : RotSym) : ACur
       (.add (.add mb (.lit 4)) (.lit 0)) (.add (.add mb (.lit 4)) (.lit 1)) r.neg
   | _ => st
 
-/-- ★ **A P6 template instance means the existing primitive rotation command.**  The record keys
+/-- **A P6 template instance means the existing primitive rotation command.**  The record keys
 P6 threads are irrelevant beyond their distinctness. -/
 theorem inst_allocated (cfg : Placement) (st : ACursor) (aenv : ArrEnv) (dim : Nat)
     (env : VarEnv) (site mb : GExpr) (r : RotSym) (hc : closedE r.exp = true)
@@ -172,7 +172,7 @@ theorem blockList_allocated (cfg : Placement) (env : VarEnv) (aenv : ArrEnv) (di
           simpa [items, stages, rightCommand, QParamPPMAST.seqAll, PrimitiveRotation.step]
             using happ
 
-/-- ★ **A P6 block denotes the existing run command.** -/
+/-- **A P6 block denotes the existing run command.** -/
 theorem block_allocated (cfg : Placement) (st : ACursor) (env : VarEnv) (aenv : ArrEnv)
     (dim : Nat) (σ : Cursor) (rs : List RotSym)
     (hprim : ∀ r ∈ rs, closedE r.exp = true ∧ PrimitiveRotation.depth r ≤ 3) :
@@ -182,7 +182,7 @@ theorem block_allocated (cfg : Placement) (st : ACursor) (env : VarEnv) (aenv : 
   exact ⟨st', h.congr fun ρ =>
     PrimitiveRunAllocation.commandFrom_channel _ Com.cskip ρ⟩
 
-/-- ★★ **A P6 block realises its rotation list, exactly, up to junk on its resources** — under
+/-- **A P6 block realises its rotation list, exactly, up to junk on its resources** — under
 the existing compiler's finite admission `Ready` (bounds, data validity, resource separation). -/
 theorem block_certificate (cfg : Placement) (st : ACursor) (env : VarEnv) (aenv : ArrEnv)
     (dim : Nat) (σ : Cursor) (rs : List RotSym) (data : List Nat)
@@ -197,7 +197,7 @@ theorem block_certificate (cfg : Placement) (st : ACursor) (env : VarEnv) (aenv 
   exact ⟨st', ha, PrimitiveRunCertificate.certificate cfg st env aenv dim σ.anc rs data h⟩
 
 open FormalRV.QParamSpecPPM.Junk (ApproxLowersUpToJunkOn) in
-/-- ★★★ **P3–P6 on a straight-line source run.**  The block the pass chain emits for a run — its
+/-- **P3–P6 on a straight-line source run.**  The block the pass chain emits for a run — its
 gates' rotations, Clifford-merged, selected and allocated — exactly realises the source run on
 clean resources, up to junk on those resources.  Inputs: the source gates' dictionary laws
 (`RunDictionary.Certificate`, supplied by `GateDictionary.local_rule` under address validity),

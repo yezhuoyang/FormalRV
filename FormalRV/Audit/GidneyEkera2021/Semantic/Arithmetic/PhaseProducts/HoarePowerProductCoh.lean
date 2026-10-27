@@ -17,7 +17,7 @@ open FormalRV.QParam
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.Program.GateLang
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 

@@ -83,7 +83,7 @@ theorem canonOf_lab0 (w : String → Nat) (h : Layout w) (sp : Nat → Bool) (a 
   intro k hk
   exact HoareLoop4StepCoherent.lab0_res w sp a r h k (by omega)
 
-/-- ★ The framed step's exit on a loop-4 label is the label at the next accumulator. -/
+/-- The framed step's exit on a loop-4 label is the label at the next accumulator. -/
 theorem outLab_canon (T : Tables) (w : String → Nat) (h : Layout w) (z a r : Nat)
     (hz : z < 2 ^ w "dim") (ha : a < 2 ^ (w "f" + 1)) (hr : r < 2 ^ (w "ell" + 1)) :
     outLab T w (canonOf w (lab0 w (fun q ↦ z.testBit q) a r)) =

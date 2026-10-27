@@ -11,21 +11,21 @@ clear it from the lower half. The `2^j` flags move up by `2^j` places when the b
 when it is not. This module lowers the parsed call to the two gate loops, proves the word identity
 they implement, and gives the gadget its full-state row. -/
 
-namespace CxDQ
+namespace FormalRV.Audit.CainXu2026.CxDQ
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some)
 open GEWordContract CxLevelWords
 open GEFullStatePilot (newDefs new_setReg_lookup new_getReg_lookup new_bit_lookup)
-open CxFullLeaves (cxWN_at cxWN_off ccxWN_at ccxWN_off)
-open CxFixup (pfDefs pf_agree pf_closed)
+open FormalRV.Audit.CainXu2026.CxFullLeaves (cxWN_at cxWN_off ccxWN_at ccxWN_off)
+open FormalRV.Audit.CainXu2026.CxFixup (pfDefs pf_agree pf_closed)
 open CxGenvCongr (block_defEnv_congr)
 open Matrix
 
@@ -61,7 +61,7 @@ structure LVGeom (dim j fB cB : Nat) : Prop where
   hf : fB + 2 ^ (j + 1) ≤ dim
   hc : cB + 2 ^ (j + 1) - 1 ≤ dim
 
-/-- ★ the two loops move the flags as the row says -/
+/-- the two loops move the flags as the row says -/
 theorem lv_word {j fB cB : Nat}
     (hsep : fB + 2 ^ (j + 1) ≤ cB + 2 ^ j - 1 ∨ cB + 2 ^ (j + 1) - 1 ≤ fB) (z : Nat) :
     lvWN j fB cB (lvPreN j fB cB z) = lvQN j fB cB z := by
@@ -136,7 +136,7 @@ theorem lv_wellTyped {dim j fB cB : Nat} (G : LVGeom dim j fB cB) :
       (fun k hk ↦ ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩),
     cxLevel_wellTyped dim _ _ _ _ (by omega) _ (fun k hk ↦ ⟨by omega, by omega, by omega⟩)⟩
 
-/-- ★ the level's pair action on the row's input words -/
+/-- the level's pair action on the row's input words -/
 theorem lv_pairAction {dim j fB cB : Nat} (G : LVGeom dim j fB cB) :
     PairAction (gateCom dim (lvGate j fB cB)) (lvPreN j fB cB)
       (fun z ↦ word dim (lvQN j fB cB z)) := by
@@ -310,16 +310,16 @@ theorem lv_blockG (F dim j fB cB : Nat) (c : Ctx) (hc : Binds c (lvBinds dim j f
   intro g hreq
   exact lv_pairAction (lv_geom _ _ (hc.amp g) (lv_requires ▸ hreq))
 
-/-- ★★ **`decQROMLevel`, THE PARSED CALL AND ITS ROW** -/
+/-- **`decQROMLevel`, THE PARSED CALL AND ITS ROW** -/
 theorem lv_parsedCall (F G dim j fB cB : Nat) (c : Ctx) (hc : Binds c (lvBinds dim j fB cB))
     (aenv : ArrEnv) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
       (elabAt cxGadgets aenv (G + 4) env
         (Circ.call "decQROMLevel" [GExpr.lit j, GExpr.lit fB, GExpr.lit cB]
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
-      ∧ Block sLVx CxFullLeaves.cxNewDefs (F + 3) c dim C :=
+      ∧ Block sLVx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) c dim C :=
   ⟨_, lv_lower dim j fB cB G aenv env venv,
-    (block_defEnv_congr newDefs CxFullLeaves.cxNewDefs pfDefs pf_agree pf_closed (F + 3) sLVx
+    (block_defEnv_congr newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree pf_closed (F + 3) sLVx
       (by delta sLVx; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
         Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])
       (by delta sLVx; simp [SProp'.appsOf, SExpr.appsOf, pfDefs]) dim _ c).mp
@@ -330,4 +330,4 @@ theorem lv_parsedCall (F G dim j fB cB : Nat) (c : Ctx) (hc : Binds c (lvBinds d
 #verify_clean lv_lower
 #verify_clean lv_parsedCall
 
-end CxDQ
+end FormalRV.Audit.CainXu2026.CxDQ

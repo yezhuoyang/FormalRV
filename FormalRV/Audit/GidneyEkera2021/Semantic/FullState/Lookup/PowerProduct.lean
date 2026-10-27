@@ -54,7 +54,7 @@ theorem ppOuter_off (ab pp k t : Nat) (ht : 1 + t < k) (g : BasisFn) (q : Nat)
     update_neq _ _ _ _ (show q ≠ pp + 2 ^ (1 + t) by
       have := Nat.one_le_two_pow (n := 1 + t); omega)]
 
-/-- ★ `powerProduct`'s classical action moves no wire outside its band -/
+/-- `powerProduct`'s classical action moves no wire outside its band -/
 theorem action_off (ab pp k : Nat) (hk : 0 < k) (f : BasisFn) (q : Nat)
     (hq : q < pp ∨ pp + 2 ^ k ≤ q) : action ab pp k f q = f q := by
   have h2 : 2 ≤ 2 ^ k := by
@@ -95,7 +95,7 @@ def ppPreN (pp k z : Nat) : Nat := setRegN z pp (2 ^ k) 0
 /-- the output: the band holding the power products of the address -/
 def ppPostN (ab pp k z : Nat) : Nat := setRegN z pp (2 ^ k) (ppWordN k (getRegN z ab k))
 
-/-- ★ the command's action on the full machine word -/
+/-- the command's action on the full machine word -/
 theorem pp_pairAction {dim ab pp k : Nat} (hk : 0 < k) (hsep : ab + k ≤ pp)
     (hdim : pp + 2 ^ k ≤ dim) :
     PairAction (command dim ab pp k) (ppPreN pp k) (fun z ↦ word dim (ppPostN ab pp k z)) := by
@@ -259,7 +259,7 @@ theorem pp_block (F dim k ab pp : Nat) (c : Ctx) (hc : Binds c (ppBinds dim k ab
       have G := pp_geom (F + 4) _ (hc.amp g) hr
       exact pp_pairAction G.hk G.hsep G.hdim)
 
-/-- ★★ **`powerProduct`, the parsed call and its row.** -/
+/-- **`powerProduct`, the parsed call and its row.** -/
 theorem pp_parsedCall (F G dim k ab pp : Nat) (c : Ctx) (hc : Binds c (ppBinds dim k ab pp))
     (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

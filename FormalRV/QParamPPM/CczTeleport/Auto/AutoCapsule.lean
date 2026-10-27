@@ -21,7 +21,7 @@ open FormalRV.Compile.Passes.Fusion FormalRV.Compile.Passes.WireView
 
 variable {dim : Nat}
 
-/-- ★ **One reset triple**: the three sites land in `|0⟩`, and every other clean wire stays clean. -/
+/-- **One reset triple**: the three sites land in `|0⟩`, and every other clean wire stays clean. -/
 theorem reset3 {u v w : Fin dim} {ru rv rw : Nat} (huv : (u : Nat) ≠ v) (huw : (u : Nat) ≠ w)
     (hvw : (v : Nat) ≠ w) (hru : ru < dim) (hrv : rv < dim) (hrw : rw < dim)
     (h1 : ru ≠ rv) (h2 : ru ≠ rw) (h3 : rv ≠ rw)
@@ -106,7 +106,7 @@ noncomputable def autoCom : BaseCom dim :=
     (autoBody a b c x y z p1 q1 p2 q2 p3 q3 M m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂
       zc₁ zc₂ xc₁ xc₂ Fa Fb Fc)
 
-/-- ★ **The template's junk**: for each branch, its weight, the ancillas' readout states and the
+/-- **The template's junk**: for each branch, its weight, the ancillas' readout states and the
 written records, after the reset. -/
 noncomputable def autoJunk (σ : DensityMat dim) : DensityMat dim :=
   ∑ i : AIdx, (autoW i.base.ma i.base.mb i.base.mc i.base.sx i.base.sy i.base.sz i.s1 i.s2 i.t1 i.t2
@@ -173,7 +173,7 @@ end template
 /-! ## The channel -/
 
 set_option maxHeartbeats 0 in
-/-- ★★ **The `|AutoCCZ⟩` template is `CCZ` followed by junk.**  On every input clean on the
+/-- **The `|AutoCCZ⟩` template is `CCZ` followed by junk.**  On every input clean on the
 template's records and reset records, the template's command is `CCZ` on the data `a b c`, followed
 by `autoJunk`, which acts only on the sites and records. -/
 theorem auto_channel (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ : Nat)

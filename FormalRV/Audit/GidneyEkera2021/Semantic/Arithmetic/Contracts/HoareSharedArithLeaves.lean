@@ -2,7 +2,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Swap.HoareSharedSwapRo
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
 import FormalRV.Arithmetic.Cuccaro.CuccaroCorrectness
 
-/-! ★ **GE2021's `cuccaroMAJ` / `cuccaroUMA` ROWS.**  Both are coherent triple Σ-kets over three
+/-! **GE2021's `cuccaroMAJ` / `cuccaroUMA` ROWS.**  Both are coherent triple Σ-kets over three
 single wires (`Σ u < 2 . Σ v < 2 . Σ z < 2 . α(u + 2v + 4z) * (|u⟩_a ⊗ |v⟩_b ⊗ |z⟩_cin)`), the
 leaves of GE2021's shared-file adder subtree.  They are proved from the two cells' classical
 actions (`Arithmetic/Cuccaro/CuccaroCorrectness`) through the reverse bridge, in its finite-sum
@@ -20,7 +20,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisForget
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.Framework.Boolean (majority)
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets)
@@ -69,7 +69,7 @@ structure MGeom (dim a b cin : Nat) : Prop where
 
 /-! ## §5 The rows' vectors and wires -/
 
-/-! ## §6 ★ The two rows, and their parsed calls -/
+/-! ## §6 The two rows, and their parsed calls -/
 
 /-- the parsed `cuccaroMAJ` call, at `geGadgets` -/
 theorem cuccaroMAJ_lower {aenv : ArrEnv} (dim a b cin G : Nat) (env venv : List (String × Nat)) :

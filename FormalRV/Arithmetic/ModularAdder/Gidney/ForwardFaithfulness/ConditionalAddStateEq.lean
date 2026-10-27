@@ -1,7 +1,7 @@
 /- ForwardFaithfulness — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.DirtyFlagWorkspaceAndUncompute
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -325,4 +325,4 @@ theorem conditionalAddConstGate_state_eq
         rw [show (carry_idx (p/3)) % 3 = 2 from by unfold carry_idx; omega]
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -143,7 +143,7 @@ theorem f3b1_hi (i t r a : Nat) (hr : r < 8) :
 
 /-! ## §2  The tables -/
 
-/-- ★ offset `r` of prime `i`'s stride: the ANF word of the block `r` falls in, or `0`. -/
+/-- offset `r` of prime `i`'s stride: the ANF word of the block `r` falls in, or `0`. -/
 noncomputable def tanfAt (i r : Nat) : Nat :=
   if r < 8 then anfTab 2 21 (f1 i (r / 4)) (r % 4)
   else if 1024 ≤ r ∧ r < 1040 then anfTab 4 17 (f3c i) (r - 1024)
@@ -152,13 +152,13 @@ noncomputable def tanfAt (i r : Nat) : Nat :=
   else if 7168 ≤ r ∧ r < 7240 then anfTab 2 25 (f4 i ((r - 7168) / 4)) ((r - 7168) % 4)
   else 0
 
-/-- ★ THE WITNESS `Tanf`: entry `x` is offset `x % 8192` of prime `x / 8192`'s stride. -/
+/-- THE WITNESS `Tanf`: entry `x` is offset `x % 8192` of prime `x / 8192`'s stride. -/
 noncomputable def tanfW (x : Nat) : Nat := tanfAt (x / 8192) (x % 8192)
 
 /-- the split width of a phase block: `w4 // 2 = 1` for the loop-4 bases, `w3 = 2` otherwise -/
 def hOfW (base : Nat) : Nat := if 7168 ≤ base % 8192 then 1 else 2
 
-/-- ★ THE WITNESS `Tbar`: the transposed phase table over `tanfW`. -/
+/-- THE WITNESS `Tbar`: the transposed phase table over `tanfW`. -/
 noncomputable def tbarW : Nat → Nat := tbarOf hOfW 4 tanfW
 
 theorem tanfW_at (i r : Nat) (hr : r < 8192) : tanfW (i * 8192 + r) = tanfAt i r := by
@@ -281,7 +281,7 @@ def eB2 : SExpr :=
           (sv "k2")))
       eP16))
 
-/-- ★ evaluate a fuel-free arithmetic `SExpr` in a witness context to a natural number: every
+/-- evaluate a fuel-free arithmetic `SExpr` in a witness context to a natural number: every
 subtraction is discharged as a natural one by `omega`, then the two sides compare in `ℕ`. -/
 macro "ev" : tactic => `(tactic| (simp (disch := first | omega | decide) only [evalF_add_any,
     evalF_mul_any, evalF_sub_any, evalF_var_any, evalF_lit_any, ev_pow, evalF_fdiv_any,
@@ -323,7 +323,7 @@ theorem fuel4 : anfFuel 4 17 (2 ^ 4) + 2 ≤ 400 := by unfold anfFuel; norm_num
 theorem fuel21 : anfFuel 2 21 (2 ^ 2) + 2 ≤ 400 := by unfold anfFuel; norm_num
 theorem fuel25 : anfFuel 2 25 (2 ^ 2) + 2 ≤ 400 := by unfold anfFuel; norm_num
 
-/-- ★ a `lookupVal` over a block holding `anfTab a W g` reads back `g addr % 2^W`. -/
+/-- a `lookupVal` over a block holding `anfTab a W g` reads back `g addr % 2^W`. -/
 theorem lv_read (F : Nat) (c : Ctx) (harr : ∀ j, c.lookupArr "Tanf" j = ((tanfW j : Nat) : ℂ))
     (a W tOff addr : Nat) (g : Nat → Nat) (hF : anfFuel a W (2 ^ a) + 2 ≤ 400)
     (htab : ∀ s, s < 2 ^ a → tanfW (tOff + s) = anfTab a W g s) (haddr : addr < 2 ^ a)
@@ -501,7 +501,7 @@ theorem val_compl (fu : Nat) (c : Ctx) (E P L : SExpr) (w p l : Nat)
   valN_mod _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hE (valN_sub _ _ _ _ _ _ _ hP hL hl)
     ((Nat.sub_le _ _).trans hpw)) hE (Nat.two_pow_pos w)
 
-/-- ★ the transposed-table bit law at a block `base` whose split multiplier is `m = 2^h`. -/
+/-- the transposed-table bit law at a block `base` whose split multiplier is `m = 2^h`. -/
 theorem bit_law (F : Nat) (c : Ctx) (hc : Good c) (TbE TaE bE mHE : SExpr)
     (base b mL mH m : Nat) (hm : 2 ^ hOfW base = m) (hmL : mL < m)
     (hr : b * m + mL < 4096) (hmH : mH < 4)
@@ -774,12 +774,12 @@ def cL58 : SProp' :=
         (.app "lookup1"
           [(sv "P"), (sv "mx"), (sv "D"), (sv "w1"), (sv "P"), (sv "j"), (sv "addr")]))))
 
-/-- ★ leaf 57 of the parsed top `requires`, spelled out — by `rfl`. -/
+/-- leaf 57 of the parsed top `requires`, spelled out — by `rfl`. -/
 theorem leaf57_eq : leaf 57 =
     .allLt "i" (sv "P") (.and cL1 (.and cL3c (.and cL3a (.and (.and cL4a (.and cL4t cL4b))
       (.and cT3c (.allLt "u2" (.sub (sv "W3a") (sl 2)) (.and cL3bK cL3bK2))))))) := rfl
 
-/-- ★ leaf 58 of the parsed top `requires`, spelled out — by `rfl`. -/
+/-- leaf 58 of the parsed top `requires`, spelled out — by `rfl`. -/
 theorem leaf58_eq : leaf 58 = cL58 := rfl
 
 /-! ## §5  The clauses, one lemma each -/
@@ -1022,7 +1022,7 @@ theorem cL3bK2_holds (F i u2 : Nat) (hu2 : u2 < 7) :
 
 /-! ## §6  The two leaves -/
 
-/-- ★★★ **LEAF 57 HOLDS AT THE WITNESS**: every per-prime table law of the parsed top `requires`
+/-- **LEAF 57 HOLDS AT THE WITNESS**: every per-prime table law of the parsed top `requires`
 (loop-1, loop-3 forward/negated/coherent-pair, loop-4 blocks, and the transposed phase tables),
 for all six primes, at every fuel above `400`. -/
 theorem leaf57_holds (F : Nat) :
@@ -1035,7 +1035,7 @@ theorem leaf57_holds (F : Nat) :
       (holds_and (cT3c_holds F i) (holds_allLt _ _ _ _ _ _ 7 (by ev)
         (fun u2 hu2 => holds_and (cL3bK_holds F i u2 hu2) (cL3bK2_holds F i u2 hu2)))))))
 
-/-- ★★★ **LEAF 58 HOLDS AT THE WITNESS**: the top table (`i := P = 6`) reads back
+/-- **LEAF 58 HOLDS AT THE WITNESS**: the top table (`i := P = 6`) reads back
 `lookup1(P, mx, D, w1, P, j, addr)`. -/
 theorem leaf58_holds (F : Nat) :
     SProp'.holds WitnessPoint.gAdmDefs (F + 400) (WitnessPoint.admCtx tanfW tbarW)

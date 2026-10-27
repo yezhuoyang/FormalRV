@@ -12,12 +12,12 @@ with `P = pieceCount(bits, gSep)`.  Every piece row is read on the word whose wh
 region is clear; its `addWord` is the shared `rwStep`, and the shared `rw_fold` turns the
 `P` steps into `runwaySumWord` — the output word GE2021's `gRunwayAdd` states too. -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (gePieceCountBody geCeilDivBody geRegWidthBody)
@@ -37,7 +37,7 @@ theorem new_ceilDiv_lookup : cxNewDefs.find? (fun p => p.1 == "ceilDiv")
 theorem new_regWidth_lookup : cxNewDefs.find? (fun p => p.1 == "regWidth")
     = some ("regWidth", { params := ["bits", "gSep", "pieceLen"], body := geRegWidthBody }) := rfl
 
-/-- ★ the piece row's action — its only use -/
+/-- the piece row's action — its only use -/
 theorem piece_rowAction {F dim n lg accBase addBase qanc : Nat} {cc : Ctx} {C : BaseCom dim}
     (h : PieceLk cc dim n lg accBase addBase qanc) (h2n : 2 < n) (hlo : 2 ^ lg ≤ n)
     (hhi : n < 2 * 2 ^ lg) (hs1 : accBase + n ≤ addBase) (hs2 : addBase + n + 1 ≤ qanc)
@@ -168,7 +168,7 @@ def callRunway (bits gSep L lg runBase ancBase : Nat) : Circ := Circ.call "qclaR
   [GExpr.lit bits, GExpr.lit gSep, GExpr.lit L, GExpr.lit lg, GExpr.lit runBase,
     GExpr.lit ancBase] (MapExpr.gen (GExpr.var "#i"))
 
-/-- ★★ **`qclaRunwayAddC` FROM THE `qclaPieceAddC` ROW.** -/
+/-- **`qclaRunwayAddC` FROM THE `qclaPieceAddC` ROW.** -/
 theorem runway_parsedCall (F G dim bits gSep L lg runBase ancBase : Nat) (c : Ctx)
     (h : RunLk c dim bits gSep L lg runBase ancBase) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -251,7 +251,7 @@ theorem runway_parsedCall (F G dim bits gSep L lg runBase ancBase : Nat) (c : Ct
 
 #verify_clean runway_parsedCall
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## `qclaRunwayAddC`: the row's action, and the call as a parent writes it
 
@@ -259,7 +259,7 @@ A parent calls the runway with `@ id()` under its own lookup tables. That call l
 same command as `runway_parsedCall`'s, so the same row describes it. Callers read the runway
 only through `runway_rowAction`. -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -289,7 +289,7 @@ theorem run_req {fu : Nat} {c : Ctx} {dim bits gSep L lg runBase ancBase : Nat}
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.anc) (regW_val fu h hg))
       (valN_var _ _ _ _ _ h.dim) hdim⟩
 
-/-- ★ the runway row's pair action, read from the row alone -/
+/-- the runway row's pair action, read from the row alone -/
 theorem runway_rowAction (F dim bits gSep L lg runBase ancBase : Nat) (c : Ctx)
     (h : RunLk c dim bits gSep L lg runBase ancBase) (hb : 0 < bits) (hg : 0 < gSep)
     (h2L : 2 < L) (hlo : 2 ^ lg ≤ L) (hhi : L < 2 * 2 ^ lg)
@@ -306,7 +306,7 @@ theorem runway_rowAction (F dim bits gSep L lg runBase ancBase : Nat) (c : Ctx)
     (fun a _ ↦ fullKet_wires cxNewDefs (F + 5) dim _ runOutE h.dim)
     (fun a ↦ run_req (fu := F + 2) (h.amp a) hb hg h2L hlo hhi hrb hdim) hrow
 
-/-- ★★ **the runway call as a parent writes it**, with the same row -/
+/-- **the runway call as a parent writes it**, with the same row -/
 theorem runway_parsedCallId (F G dim bits gSep L lg runBase ancBase : Nat) (c : Ctx)
     (h : RunLk c dim bits gSep L lg runBase ancBase) (aenv : ArrEnv) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -325,4 +325,4 @@ theorem runway_parsedCallId (F G dim bits gSep L lg runBase ancBase : Nat) (c : 
 #verify_clean runway_rowAction
 #verify_clean runway_parsedCallId
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves

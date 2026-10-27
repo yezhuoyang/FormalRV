@@ -45,13 +45,13 @@ open HoareResidueReconstruction (CrtUnits)
 open FormalRV.Shor.Program.Gidney2025Residue (devNum devNum_mod_left devNum_mod_right
   devNum_add_left cycInterval mem_cycInterval cycInterval_injOn card_symmDiff_cycInterval_le)
 
-/-- ★ The masked state that holds the word `e`: the uniform superposition over the exponent `y`
+/-- The masked state that holds the word `e`: the uniform superposition over the exponent `y`
 and the mask value `s` of the labels `|y⟩|e (y, s)⟩`, each with the amplitude `c0`. -/
 noncomputable def wordKet (u : String → Nat) (e : Nat × Nat → Nat) :
     Matrix (Fin (2 ^ u "dim")) (Fin 1) ℂ :=
   ∑ x ∈ S2 u, c0 u • f_to_vec (u "dim") (L2 u x.1 (e x))
 
-/-- ★ The squared distance of two masked states. -/
+/-- The squared distance of two masked states. -/
 noncomputable def wordDist (u : String → Nat) (e e' : Nat × Nat → Nat) : ℝ :=
   ∑ i, Complex.normSq (wordKet u e i 0 - wordKet u e' i 0)
 
@@ -139,7 +139,7 @@ section words
 variable (u : String → Nat) (N : TopNum u) (T δ : Nat) (a b : Nat → Nat)
 include N
 
-/-- ★★ **The masked-state distance, on words.** Two masked states whose words are
+/-- **The masked-state distance, on words.** Two masked states whose words are
 `(s + a y) mod T` and `(s + b y) mod T`, with the offsets `a y` and `b y` within cyclic distance
 `δ` modulo `T` for every exponent `y`, are at squared distance at most `2δ/W`, `W = 2^maskBits`
 the number of mask values. The mask must fit the modulus (`W ≤ T`: distinct mask values give
@@ -238,7 +238,7 @@ theorem mask_fits_of_top (hFL : 1 ≤ FL) :
 
 include hTab
 
-/-- ★★★ **T5 with the reconstruction law as a hypothesis.** Under the parsed `requires` of
+/-- **T5 with the reconstruction law as a hypothesis.** Under the parsed `requires` of
 `gidney2025` and the reconstruction law `CrtUnits`, the masked state the program holds after the
 approximate modexp (word `eA`) and the ideal masked state (word `eI`) are at squared distance at
 most `2δ/W`: `δ = accDelta u` the deviation budget of T4, `W = 2^maskBits` the number of mask
@@ -266,7 +266,7 @@ theorem wordDist_eA_eI_le (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
   rw [hI]
   exact key
 
-/-- ★★★ **T5, from the parsed `requires` alone** (finding S12). The masked state the program
+/-- **T5, from the parsed `requires` alone** (finding S12). The masked state the program
 holds after the approximate modexp (word `eA`) and the ideal masked state (word `eI`) are at
 squared distance at most `2δ/W`, `δ = accDelta u`, `W = 2^maskBits`. -/
 theorem wordDist_eA_eI_le_of_top (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL) :

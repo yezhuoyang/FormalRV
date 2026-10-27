@@ -436,7 +436,7 @@ theorem loop_arith_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
   (loop_arith_iff F (loopCtx c v a) (loopValues v a) (loop_values c v a hv)).mpr
     (loop_guard_of_one_prime F c v hv hr a)
 
-/-- ⚠ The complete loop requires needs the loop's table law, which `gOnePrime`'s own `requires`
+/-- The complete loop requires needs the loop's table law, which `gOnePrime`'s own `requires`
 does not carry (nor `gLoop3`'s): it is stated here as the caller's open obligation. -/
 theorem loop_requires_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))

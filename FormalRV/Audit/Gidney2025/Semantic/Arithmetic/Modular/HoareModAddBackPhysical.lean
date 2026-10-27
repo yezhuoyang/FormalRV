@@ -80,7 +80,7 @@ theorem addNoCarry_comOK (dim off W CB : Nat) (hd : off + 3 * W ≤ dim)
     exact ncCell_comOK dim off W CB k hk hd (by omega)
 
 theorem gate_comOK (dim : Nat) (g : Gate)
-    (h : FormalRV.BQAlgo.Gate.WellTyped dim g) : ComOK (gateCom dim g) := by
+    (h : FormalRV.Arithmetic.Gate.WellTyped dim g) : ComOK (gateCom dim g) := by
   induction g with
   | I => exact .cskip
   | X q => exact .embedU (.app1 h)

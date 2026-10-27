@@ -7,7 +7,7 @@ import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -240,4 +240,4 @@ theorem modmult_swap_acc_mult_wellTyped
     Gate.WellTyped (sqir_modmult_rev_anc bits) (modmult_swap_acc_mult bits) :=
   modmult_swap_acc_mult_aux_wellTyped bits bits hbits (le_refl _)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

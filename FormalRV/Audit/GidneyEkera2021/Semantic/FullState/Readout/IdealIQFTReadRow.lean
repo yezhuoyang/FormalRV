@@ -31,7 +31,7 @@ theorem newIQR_assumes : newIQR.assumes = some { ket := fullKet (.var "z") } := 
 theorem newIQR_ensures : newIQR.ensures = some { ket := iqrQk } := rfl
 theorem newIQR_requires : newIQR.requires = iqrReq := rfl
 
-/-- ★★ **`gIdealIQFTRead` UNDER ITS FULL-STATE ROW.** -/
+/-- **`gIdealIQFTRead` UNDER ITS FULL-STATE ROW.** -/
 theorem iqr_parsedCall (F G dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m nA)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

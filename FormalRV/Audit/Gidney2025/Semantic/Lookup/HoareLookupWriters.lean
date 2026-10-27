@@ -5,7 +5,7 @@ import FormalRV.QParamSpec.Basis.BasisAct
 
 /-! Interpret the coherent lookup's actual source writers using the maintained ANF evaluator.
 
-★ SPECTATOR SCOPE (2026-09-16).  The family is `Σ z < 2^dim . Σ addr < 2^a . Σ y < 2^W .
+SPECTATOR SCOPE (2026-09-16).  The family is `Σ z < 2^dim . Σ addr < 2^a . Σ y < 2^W .
 α(z + 2^dim*(addr + 2^a*y))`: the register word `z` on every wire outside the record band
 (`spect`, the two slices written first), the three bands overwriting it (`label`), the record
 band clean on entry (`labelIn`) and unnamed on exit.  A coherent parent presents its entangled

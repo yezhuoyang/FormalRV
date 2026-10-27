@@ -45,7 +45,7 @@ theorem la_regions (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) (q : Na
   have hM : laM w W = 2 ^ w - 1 + (W + pprM (w / 2) + pprM (w - w / 2)) := rfl
   omega
 
-/-- ★ the unlookup admits the word after the runway add -/
+/-- the unlookup admits the word after the runway add -/
 theorem la_A3 (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) (z : Nat)
     (hY : T (tOff + getRegN z ab w) < 2 ^ W) :
     unlPreN W ob 1 g (L + 1) w (w / 2) (w - w / 2) ab pl ph tOff (cb + 2 ^ w - 1) T
@@ -81,7 +81,7 @@ theorem la_A3 (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) (z : Nat)
       simp (disch := omega) only [testBit_setRegN_out, testBit_setRegN_in, Nat.zero_testBit,
         testBit_posXorN_off _ _ _ _ _ _ W q hq, laPre_zero G z]
 
-/-- ★ after the three rows: the pieces hold `runwayLookupAdd`, everything else as it came in -/
+/-- after the three rows: the pieces hold `runwayLookupAdd`, everything else as it came in -/
 theorem la_final (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) (z : Nat)
     (hY : T (tOff + getRegN z ab w) < 2 ^ W) :
     laX3 P L g rb ob w W ab anc pl ph ctrl tOff cb T z =
@@ -209,7 +209,7 @@ theorem la_fOutU (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) :
 
 /-! #### The chain -/
 
-/-- ★★ **The three steps compose, the lookup given by its step alone**: on inputs precomposed
+/-- **The three steps compose, the lookup given by its step alone**: on inputs precomposed
 with any word map `v`, a command that takes the superposition of the inputs to the superposition
 of the words after the lookup (`laX1`), its records forgotten, followed by the runway add and
 the unlookup through their rows. The lookup's own row is not read, so any lookup with this step
@@ -292,7 +292,7 @@ theorem la_chainS (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
   rw [c_eval_useq, c_eval_useq, forgetRest_perm dim (gapRest_split2 (a := cb)
     (b := cb + 2 ^ w - 1) (by omega) (by omega) (show cb + laM w W ≤ dim by omega)), s3, hfun]
 
-/-- ★★ **The three rows compose**, on inputs precomposed with any word map `v`: lookup, runway
+/-- **The three rows compose**, on inputs precomposed with any word map `v`: lookup, runway
 add, unlookup, each only through its row. The runway row's input map `inp2` is any map that
 neither reads nor writes the lookup's records and fixes the word the lookup produced. -/
 theorem la_chainV (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
@@ -335,7 +335,7 @@ theorem la_chainV (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
         have := hR1 q hq
         simp (disch := omega) only [testBit_setRegN_in, Nat.zero_testBit]))
 
-/-- ★★ **The three rows compose**: lookup, runway add, unlookup, each only through its row.
+/-- **The three rows compose**: lookup, runway add, unlookup, each only through its row.
 The runway row's input map `inp2` is any map that neither reads nor writes the lookup's
 records and fixes the word the lookup produced. -/
 theorem la_chainG (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
@@ -366,7 +366,7 @@ theorem la_chainG (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
           (cb + laM w W - cb) 0) α)ᴴ := by
   exact la_chainV G hTW C1 C2 C3 h1 inp2 h2 hI hS id (fun _ h ↦ h) hfix h3 α
 
-/-- ★★ **The three rows compose**: lookup, runway add, unlookup, each only through its row. -/
+/-- **The three rows compose**: lookup, runway add, unlookup, each only through its row. -/
 theorem la_chain (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
     (hTW : ∀ a, a < 2 ^ w → T (tOff + a) < 2 ^ W) (C1 C2 C3 : BaseCom dim)
     (h1 : MargAction C1 (uqPreN anc cb w) (restWires dim (gapWires dim cb (cb + 2 ^ w - 1)))

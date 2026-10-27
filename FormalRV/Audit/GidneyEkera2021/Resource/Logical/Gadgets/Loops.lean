@@ -10,7 +10,7 @@
 
   Split out of `GidneyEkera2021/ResourceProof.lean` on 2026-08-26; content byte-identical.
 
-  ⚠ §14j's retraction text is load-bearing and is preserved verbatim: it is the record of a column
+  §14j's retraction text is load-bearing and is preserved verbatim: it is the record of a column
   that was asserted, refuted, and then re-closed by §17 against a MOVED artifact.
 -/
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Status
@@ -21,7 +21,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
 
--- ⚠ `Binding` carries `ctxOf`; without it `geCtx` below elaborates to an `autoImplicit` and the
+-- `Binding` carries `ctxOf`; without it `geCtx` below elaborates to an `autoImplicit` and the
 --   whole file type-checks about nothing.  That is why `autoImplicit` is OFF above.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
@@ -29,10 +29,10 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §14 ★★★★★★ `mulInPlaceConst` — THE FIRST **POPCOUNT-Σ** COLUMN IN THIS LANE, AND THE FIRST
+/-! ## §14 `mulInPlaceConst` — THE FIRST **POPCOUNT-Σ** COLUMN IN THIS LANE, AND THE FIRST
     SIX-LEVEL CALL DESCENT
 
-⚠⚠ §10.5 RECORDS THIS UNIT AS ONE OF THE TEN OPEN, GROUPED WITH `cosetPrepFromZero` UNDER
+§10.5 RECORDS THIS UNIT AS ONE OF THE TEN OPEN, GROUPED WITH `cosetPrepFromZero` UNDER
 "composite".  That grouping is by SYMPTOM.  The CAUSE here is two things at once, and neither is a
 missing rule:
 
@@ -44,15 +44,15 @@ missing rule:
      is a different number at every `i`.  `cost_unrollAsc_const` cannot see it; `cost_unrollAsc_sum`
      can, and `Grover.sum_bitmask` is what turns the `if testBit … then 1 else 0` cell into `popcN`.
 
-★ THE PRECEDENT IS `FormalRV/Arithmetic/Corpus/CorpusArithResourceCuccaro.lean` §1/§4
-(`popc_value_gen`, `ccPrepC_cost_G`) and this section copies its two shapes.  ⚠ IT IS **NOT**
+THE PRECEDENT IS `FormalRV/Arithmetic/Corpus/CorpusArithResourceCuccaro.lean` §1/§4
+(`popc_value_gen`, `ccPrepC_cost_G`) and this section copies its two shapes.  IT IS **NOT**
 IMPORTED, and could not be: the Cuccaro corpus declares `popc(n, x)` while `GE2021.prog`
 declares `popCount(x, n)` — the SAME function with its arguments the other way round — so the
 `hlk` hypothesis of `popc_value_gen` is unmeetable here.  `popCount_value` below is the same
 recipe re-spent at this lane's argument order, which is a transcription cost and is said rather
 than hidden.
 
-## ★★ THE NUMBER, MEASURED BEFORE ANYTHING WAS PROVED
+## THE NUMBER, MEASURED BEFORE ANYTHING WAS PROVED
 
 At `bits = 3, cst = 3, cstInv = 3` (a genuine inverse pair: `3·3 = 9 ≡ 1 mod 8`) the elaborated
 circuit prices to `{ t := 252, toff := 36, cliff := 99 }`, and the parsed `resource` block
@@ -65,7 +65,7 @@ evaluates to the same three numbers:
 **THE SPEC LINE WAS NOT ADJUSTED TO FIT A PROOF** — it is the artifact as shipped, and the
 agreement is what §14g pins.
 
-## ⚠ `Circ.cost?` PRICES BY CONSTRUCTOR, SO ONLY `bits`, `cst` AND `cstInv` ARE CONSTRAINED
+## `Circ.cost?` PRICES BY CONSTRUCTOR, SO ONLY `bits`, `cst` AND `cstInv` ARE CONSTRAINED
 
 `regBase`, `accBase` and `addBase` are universally quantified in every lemma below.  That is
 measured content and not laxity: no wire index can move the vector.  The `requires` conjuncts that
@@ -73,7 +73,7 @@ separate the three registers are the SPEC half's business (`specTriple`), not th
 
 /-! ### §14a THE CONTEXT — `bits`, `cst`, `cstInv`
 
-⚠ `mulInPlaceConst`'s `resource` line reads its OWN parameter names.  A context missing `cstInv`
+`mulInPlaceConst`'s `resource` line reads its OWN parameter names.  A context missing `cstInv`
 would evaluate that name to `0` (`specFreeName` vacuity) and `cliffMulInPlace` would silently be a
 column about `(2^bits − 0) % 2^bits = 0`, i.e. about a popcount of ZERO. -/
 noncomputable def geCtxMul (dim bits cst cstInv : Nat) : Ctx :=
@@ -98,7 +98,7 @@ theorem look_mcstInv (dim bits cst cstInv : Nat) :
 
 /-! ### §14b THE `*_defines` PINS — `rfl` AGAINST `geGadgets`
 
-⚠ Every one of these was `#eval`'d off the artifact before it was written down.  `@ id()` parses to
+Every one of these was `#eval`'d off the artifact before it was written down.  `@ id()` parses to
 `MapExpr.gen (.var "#i")`, not `MapExpr.idM`, which is why the call arms below say so. -/
 
 theorem cPrepMasked_defines :
@@ -211,7 +211,7 @@ theorem mulInPlaceConst_defines :
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
--- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
+-- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
 -- 50b5e466 and every line below is FALSE against the artifact as it now parses.
 -- theorem cosetPrepFromZero_defines :
 --     ∃ d : GadgetDef, GadgetEnv.find geGadgets "cosetPrepFromZero" = some d
@@ -231,7 +231,7 @@ theorem mulInPlaceConst_defines :
 
 /-! ### §14c THE COST WITNESSES — read off the FROZEN leaf costs, and SPELLED to match the spec
 
-⚠ THE SPELLING IS LOAD-BEARING, and §11f already paid for learning it: `toff` is written
+THE SPELLING IS LOAD-BEARING, and §11f already paid for learning it: `toff` is written
 `2 * (bits * (2 * bits))` and NOT `4 * bits^2` because that is the ORDER the `define` chain
 `toffMulInPlace → toffMulAccConst → toffRelocAdder` evaluates in. -/
 
@@ -248,7 +248,7 @@ def ctrlAddConstCost (bits cst : Nat) : Cost :=
   { t := 14 * bits, toff := 2 * bits,
     cliff := 2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN cst bits + 4 * bits }
 
-/-- ★★ **THE NON-CONSTANT CELL, AS A ℕ.**  Trip `i` prepares `(cst·2^i) mod 2^bits`, so the
+/-- **THE NON-CONSTANT CELL, AS A ℕ.**  Trip `i` prepares `(cst·2^i) mod 2^bits`, so the
     Clifford count of `mulAccConst` is a Σ over a popcount whose ARGUMENT moves with the index.
     This is exactly the `.prog`'s `cliffMulAccConst`, spelled in ℕ. -/
 def mulAccCliffN (bits cst : Nat) : Nat :=
@@ -277,11 +277,11 @@ def cosetPrepCost (bits cm nn ninv kk : Nat) : Cost :=
 
 /-! ### §14d THE PRICING LEMMAS — on the ELABORATED CALL, six levels down
 
-★ Each is stated at TWO environments (`eenv` for elaboration, `lenv` for pricing) exactly as §11's
+Each is stated at TWO environments (`eenv` for elaboration, `lenv` for pricing) exactly as §11's
 family is, which is what lets the loop rules instantiate them directly — the hole
 `CostEnvCongr.costN?_env_congr` was built to patch does not open here. -/
 
-/-- ★★★★ **THE BITMASK LEAF.**  `elabAt` decides `(cst >> i) % 2 = 1` at ELABORATION time, so cell
+/-- **THE BITMASK LEAF.**  `elabAt` decides `(cst >> i) % 2 = 1` at ELABORATION time, so cell
 `i` is EITHER a `CX` OR `Circ.skip` — a VARYING cell.  `cost_unrollAsc_const` genuinely does not
 apply: at `cst = 5` cell `0` costs a Clifford and cell `1` costs nothing.  `sum_bitmask` is the
 arithmetic that turns the componentwise answer into `popcN`. -/
@@ -338,8 +338,8 @@ theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simpa using
     FormalRV.QParamSpec.BasisCostAlgebra.sum_bitmask (cstE.eval eenv aenv) 1 (nE.eval eenv aenv)
 
-/-- ★ The SAME loop with `X` instead of `CX` — `addConstInto`'s constant is not controlled.
-    ⚠ The two leaves are separate theorems on purpose: they price the same but they are different
+/-- The SAME loop with `X` instead of `CX` — `addConstInto`'s constant is not controlled.
+    The two leaves are separate theorems on purpose: they price the same but they are different
     circuits, and a shared lemma would have had to quantify over the gate constructor. -/
 theorem cPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (addBaseE cstE nE : GExpr) (m : MapExpr) (hm : m.isId = true) (cstv nv : Nat)
@@ -459,7 +459,7 @@ theorem accYSwapG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
-/-- ★★★★★ **THE SIXTH LEVEL.**  `ctrlAddConst` is where the popcount leaf and §11's four-level
+/-- **THE SIXTH LEVEL.**  `ctrlAddConst` is where the popcount leaf and §11's four-level
 `relocAdder` meet; everything above it is a loop over this vector. -/
 theorem ctrlAddConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE cstE ctrlIdxE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -550,7 +550,7 @@ theorem addConstInto_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
-/-- ★★★★★★ **THE VARYING-CELL LOOP.**  Trip `i` calls `ctrlAddConst` at the constant
+/-- **THE VARYING-CELL LOOP.**  Trip `i` calls `ctrlAddConst` at the constant
 `(cst·2^i) mod 2^bits`, so `cost_unrollAsc_const` cannot apply and `cost_call_forRange_sum` is what
 walks it. -/
 theorem mulAccConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -667,7 +667,7 @@ theorem mulInPlaceConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega | ring | simp
 
--- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
+-- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
 -- 50b5e466 and every line below is FALSE against the artifact as it now parses.
 -- theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 --     (bitsE cmE nnE ninvE kE regBaseE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -727,10 +727,10 @@ theorem mulInPlaceConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §14e THE SPEC HALF — nine `define`s, and the Σ that reads a POPCOUNT
 
-⚠⚠ `de := []` IS A TRUE CLAIM ABOUT `0`.  Every lookup below is `rfl` against `geDefs`, the real
+`de := []` IS A TRUE CLAIM ABOUT `0`.  Every lookup below is `rfl` against `geDefs`, the real
 `DefEnv` the parser produced, and a `.prog` edit breaks the `rfl` rather than silently rebinding.
 
-⚠ THE FUEL BOOKKEEPING IS THE WHOLE DIFFICULTY.  `cliffCosetPrep` reaches `bit` through SIX
+THE FUEL BOOKKEEPING IS THE WHOLE DIFFICULTY.  `cliffCosetPrep` reaches `bit` through SIX
 `.app` levels (`cliffCosetPrep → cliffMulInPlace → cliffMulAccConst → cliffCtrlAddConst →
 popCount → bit`); a lemma stated one unit short bottoms out INSIDE the `Σ` and reads `0` at every
 summand — a well-typed FALSE claim, silently.  Each lemma below therefore names its own `F + k`. -/
@@ -753,7 +753,7 @@ theorem toffMulInPlace_lookup :
               { params := ["bits"],
                 body := SExpr.mul (.lit 2) (.app "toffMulAccConst" [.var "bits"]) }) := rfl
 
--- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
+-- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
 -- 50b5e466 and every line below is FALSE against the artifact as it now parses.
 -- theorem toffCosetPrep_lookup :
 --     geDefs.find? (fun p => p.1 == "toffCosetPrep")
@@ -798,7 +798,7 @@ theorem cliffMulInPlace_lookup :
                              .mod (.sub (.pow (.lit 2) (.var "bits")) (.var "cstInv"))
                                   (.pow (.lit 2) (.var "bits"))]) }) := rfl
 
--- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
+-- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
 -- 50b5e466 and every line below is FALSE against the artifact as it now parses.
 -- theorem cliffCosetPrep_lookup :
 --     geDefs.find? (fun p => p.1 == "cliffCosetPrep")
@@ -824,12 +824,12 @@ theorem evalF_app5_unfold (nm p1 p2 p3 p4 p5 : String) (bd : SExpr)
   conv_lhs => rw [SExpr.evalF]
   rw [hlk]; rfl
 
-/-- ★★★★★★ **`popCount(X, N)` READS AS `popcN`.**
+/-- **`popCount(X, N)` READS AS `popcN`.**
 
-⚠ THE ARGUMENT ORDER IS THE OPPOSITE OF THE CUCCARO LANE'S `popc(n, x)`, which is exactly why
+THE ARGUMENT ORDER IS THE OPPOSITE OF THE CUCCARO LANE'S `popc(n, x)`, which is exactly why
 `CorpusArithResourceCuccaro.popc_value_gen` cannot be reused: its `hlk` hypothesis pins
 `params := ["n","x"]` and this artifact says `["x","n"]`.  The recipe is the same; the lemma is
-not.  ⚠ THE FUEL IS `F+2`: one unit enters `popCount`, a second enters `bit`. -/
+not.  THE FUEL IS `F+2`: one unit enters `popCount`, a second enters `bit`. -/
 theorem popCount_value (F : Nat) (c : Ctx) (X N : SExpr) (xv nv : Nat)
     (hX : ∀ f, SExpr.evalF geDefs f c X = ((xv : ℕ) : ℂ))
     (hN : ∀ f, SExpr.evalF geDefs f c N = ((nv : ℕ) : ℂ)) :
@@ -853,7 +853,7 @@ theorem popCount_value (F : Nat) (c : Ctx) (X N : SExpr) (xv nv : Nat)
       (by rw [evalF_var_any]; exact m1) (by rw [evalF_var_any]; exact m2)
   · rw [list_map_sum_range]; rfl
 
-/-- ⚠⚠ ANTI-VACUITY — the chain COMPUTES, and it computes the right thing: `popCount(5, 3) = 2`,
+/-- ANTI-VACUITY — the chain COMPUTES, and it computes the right thing: `popCount(5, 3) = 2`,
     not `3` and not `0`.  A value lemma no instance can meet proves nothing. -/
 theorem popCount_value_is_satisfiable (F : Nat) (c : Ctx) :
     SExpr.evalF geDefs (F + 2) c (SExpr.app "popCount" [.lit 5, .lit 3]) = ((2 : Nat) : ℂ) := by
@@ -895,7 +895,7 @@ theorem toffMulInPlace_value (F : Nat) (c : Ctx) (B : SExpr) (bits : Nat)
   exact evalF_mul_nat geDefs (F + 2) c1 _ _ 2 (bits * (2 * bits))
     (evalF_lit_any geDefs (F + 2) c1 2) (toffMulAccConst_value F c1 _ bits l1)
 
--- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
+-- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
 -- 50b5e466 and every line below is FALSE against the artifact as it now parses.
 -- theorem toffCosetPrep_value (F : Nat) (c : Ctx) (B : SExpr) (bits : Nat)
 --     (hB : ∀ f, SExpr.evalF geDefs f c B = ((bits : ℕ) : ℂ)) :
@@ -935,7 +935,7 @@ theorem cliffCtrlAdd_shape_value (F : Nat) (c : Ctx) (nm : String) (B Cst : SExp
       (popCount_value F c1 _ _ cst bits l2 l1))
     (relocAdder_coef_value (F + 1) c1 "cliffRelocAdder" 4 _ bits cliffRelocAdder_lookup l1)
 
-/-- ★★★★★★ **THE Σ OVER A MOVING CONSTANT.**  This is the spec-side twin of
+/-- **THE Σ OVER A MOVING CONSTANT.**  This is the spec-side twin of
 `mulAccConst_elab_cost`: the summand's SECOND argument depends on the binder, so the two sides meet
 only because both are a `Finset.range` sum of the same ℕ-valued function. -/
 theorem cliffMulAccConst_value (F : Nat) (c : Ctx) (B Cst : SExpr) (bits cst : Nat)
@@ -974,7 +974,7 @@ theorem cliffMulAccConst_value (F : Nat) (c : Ctx) (B Cst : SExpr) (bits cst : N
       cliffCtrlAddConst_lookup mb harg
   · rw [list_map_sum_range]; rfl
 
-/-- ⚠ `hle : cstInv ≤ 2^bits` IS LOAD-BEARING AND IT IS THE BLOCK'S OWN `requires`.
+/-- `hle : cstInv ≤ 2^bits` IS LOAD-BEARING AND IT IS THE BLOCK'S OWN `requires`.
 `SExpr.evalF` subtracts in ℂ and ℕ truncates at zero, so without it the two disagree on exactly
 the inputs `mulInPlaceConst`'s `requires cstInv < 2^bits` is there to exclude.  Stated, not
 hypothesised away. -/
@@ -1014,7 +1014,7 @@ theorem cliffMulInPlace_value (F : Nat) (c : Ctx) (B Cst CstInv : SExpr)
         (lb (F + 4))))
     (cliffMulAccConst_value F c1 _ _ bits ((2 ^ bits - cstInv) % 2 ^ bits) lb harg)
 
--- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
+-- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
 -- 50b5e466 and every line below is FALSE against the artifact as it now parses.
 -- theorem cliffCosetPrep_value (F : Nat) (c : Ctx) (B Cm Nn Ninv K : SExpr)
 --     (bits cm nn ninv kv : Nat) (hle : ninv ≤ 2 ^ bits)
@@ -1054,7 +1054,7 @@ theorem cliffMulInPlace_value (F : Nat) (c : Ctx) (B Cst CstInv : SExpr)
 
 /-! ### §14f THE PARSE PINS AND THE COLUMNS
 
-⚠ SIX entries each — neither block declares `depth`, `width` or `ops`, and both DO declare
+SIX entries each — neither block declares `depth`, `width` or `ops`, and both DO declare
 `qubits`, which `specCostOK` reads as `True`.  The `rcases` chains are six long accordingly. -/
 
 theorem mulInPlaceConst_resource_is_the_parse :
@@ -1065,7 +1065,7 @@ theorem mulInPlaceConst_resource_is_the_parse :
       , (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
       , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
 
--- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
+-- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
 -- 50b5e466 and every line below is FALSE against the artifact as it now parses.
 -- theorem cosetPrepFromZero_resource_is_the_parse :
 --     geCosetReq.resource =
@@ -1105,9 +1105,9 @@ theorem mulInPlaceConst_R_count_parsed (dim bits cst cstInv : Nat) (hle : cstInv
   · exact toI_of_natCast_eq (m := mulInPlaceCliffN bits cst cstInv) hcliff
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-- ⚠ THE CONTEXT IS `geCtxMul`, NOT `geCtxCoset`: `cosetPrepFromZero`'s own names are
+/-- THE CONTEXT IS `geCtxMul`, NOT `geCtxCoset`: `cosetPrepFromZero`'s own names are
 `bits, cm, N, Ninv, k`, so it gets its OWN five-name context.  A shared one would read `N` as `0`
 and prove a column about `popcN 0 bits = 0`. -/
 noncomputable def geCtxCoset (dim bits cm nn ninv kv : Nat) : Ctx :=
@@ -1118,7 +1118,7 @@ theorem geCtxCoset_vars (dim bits cm nn ninv kv : Nat) :
       [("dim", ((dim : ℕ) : ℂ)), ("bits", ((bits : ℕ) : ℂ)), ("cm", ((cm : ℕ) : ℂ)),
        ("N", ((nn : ℕ) : ℂ)), ("Ninv", ((ninv : ℕ) : ℂ)), ("k", ((kv : ℕ) : ℂ))] := rfl
 
--- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
+-- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
 -- 50b5e466 and every line below is FALSE against the artifact as it now parses.
 -- theorem cosetPrepFromZero_R_count_parsed (dim bits cm nn ninv kv : Nat)
 --     (hle : ninv ≤ 2 ^ bits) :
@@ -1160,11 +1160,11 @@ theorem geCtxCoset_vars (dim bits cm nn ninv kv : Nat) :
 --             + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits)) hcliff
 --   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
 --   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
---   · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+--   · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-! ### §14g ★★★★★★ THE COLUMNS, WELDED
+/-! ### §14g THE COLUMNS, WELDED
 
-⚠⚠ The `∃` inside `SpecCost` is what makes these say something: `Circ.cost?` is `none` on any
+The `∃` inside `SpecCost` is what makes these say something: `Circ.cost?` is `none` on any
 surviving `.call`, so `some` here says NO `.call` survived the elaboration. -/
 
 theorem mulInPlaceConst_R_count_parsed_holds (dim bits cst cstInv : Nat)
@@ -1181,7 +1181,7 @@ theorem mulInPlaceConst_R_count_parsed_holds (dim bits cst cstInv : Nat)
       bits cst cstInv hbits hcst hcstInv)
     (mulInPlaceConst_R_count_parsed dim bits cst cstInv hle)
 
--- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
+-- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
 -- 50b5e466 and every line below is FALSE against the artifact as it now parses.
 -- theorem cosetPrepFromZero_R_count_parsed_holds (dim bits cm nn ninv kv : Nat)
 --     (hle : ninv ≤ 2 ^ bits) (env : VarEnv) (off : Nat)
@@ -1198,9 +1198,9 @@ theorem mulInPlaceConst_R_count_parsed_holds (dim bits cst cstInv : Nat)
 --       bits cm nn ninv kv hbits hcm hnn hni hk)
 --     (cosetPrepFromZero_R_count_parsed dim bits cm nn ninv kv hle)
 
-/-! ### §14h ⚠ ANTI-VACUITY — AT A POINT BOTH BLOCKS' OWN `requires` ADMIT
+/-! ### §14h ANTI-VACUITY — AT A POINT BOTH BLOCKS' OWN `requires` ADMIT
 
-⚠⚠ AN UNSATISFIABLE `requires` PASSES EVERY GATE.  The witnesses below are checked conjunct by
+AN UNSATISFIABLE `requires` PASSES EVERY GATE.  The witnesses below are checked conjunct by
 conjunct, NUMERICALLY, with non-overlapping registers:
 
 `mulInPlaceConst` at `bits = 3, cst = 3, cstInv = 3, regBase = 0, accBase = 3, addBase = 6`:
@@ -1220,7 +1220,7 @@ theorem mulInPlaceConst_column_is_satisfiable :
   mulInPlaceConst_R_count_parsed_holds 64 3 3 3 (by norm_num) [] 0
     (.lit 3) (.lit 3) (.lit 3) (.lit 0) (.lit 3) (.lit 6) MapExpr.idM rfl rfl rfl rfl
 
--- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
+-- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
 -- 50b5e466 and every line below is FALSE against the artifact as it now parses.
 -- theorem cosetPrepFromZero_column_is_satisfiable :
 --     SpecCost [] []
@@ -1232,7 +1232,7 @@ theorem mulInPlaceConst_column_is_satisfiable :
 --     (.lit 3) (.lit 2) (.lit 5) (.lit 5) (.lit 1) (.lit 0) (.lit 3) (.lit 6) MapExpr.idM rfl
 --     rfl rfl rfl rfl rfl
 
-/-- ⚠⚠ AND THE NUMBER IS NOT `0`.  `36` Toffoli, `252` T and `99` Clifford at `bits = 3` — the
+/-- AND THE NUMBER IS NOT `0`.  `36` Toffoli, `252` T and `99` Clifford at `bits = 3` — the
     three numbers §14's preamble quotes, computed by the elaborator off the artifact. -/
 theorem mulInPlaceConst_circuit_costs_thirtysix_toffoli :
     Circ.cost? [] []
@@ -1241,10 +1241,10 @@ theorem mulInPlaceConst_circuit_costs_thirtysix_toffoli :
           [.lit 3, .lit 3, .lit 3, .lit 0, .lit 3, .lit 6] MapExpr.idM))
       = some { t := 252, toff := 36, cliff := 99 } := rfl
 
-/-- ⚠⚠ **RE-MEASURED 2026-08-25 AND THE NUMBER MOVED.**  This line used to read
+/-- **RE-MEASURED 2026-08-25 AND THE NUMBER MOVED.**  This line used to read
 `{ t := 294, toff := 42, cliff := 115 }` and was named `…_fortytwo_toffoli`.  Commit `50b5e466`
 replaced `mulInPlaceConst` by `mulFromLowConst` inside `cosetPrepFromZero`, so the circuit is a
-different circuit and it costs `36` Toffolis, not `42`.  ★ The `rfl` is the only reason this was
+different circuit and it costs `36` Toffolis, not `42`.  The `rfl` is the only reason this was
 caught: a `Circ.cost?` pin against the ARTIFACT moves when the artifact does — which is exactly what
 `cosetPrepFromZero`'s `resource` column (now retracted, §14j) failed to do, because its olean was
 never invalidated. -/
@@ -1255,7 +1255,7 @@ theorem cosetPrepFromZero_circuit_costs_thirtysix_toffoli :
           [.lit 3, .lit 2, .lit 5, .lit 5, .lit 1, .lit 0, .lit 3, .lit 6] MapExpr.idM))
       = some { t := 252, toff := 36, cliff := 101 } := rfl
 
-/-! ### §14i ⚠⚠ THE NEGATIVE CONTROLS -/
+/-! ### §14i THE NEGATIVE CONTROLS -/
 
 theorem mulInPlaceConst_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env []
@@ -1268,8 +1268,8 @@ theorem cosetPrepFromZero_unelaborated_call_refuses_to_price (env : VarEnv) :
         [.lit 3, .lit 2, .lit 5, .lit 5, .lit 1, .lit 0, .lit 3, .lit 6] MapExpr.idM)
       = none := rfl
 
-/-- ⚠⚠ **THE COLUMN CAN REFUSE, AND THE POPCOUNT IS WHAT IT REFUSES ON.**  Stated at an ARBITRARY
-`Cost`, so it is about the COLUMN and not about one unlucky number.  ★ This is what separates a
+/-- **THE COLUMN CAN REFUSE, AND THE POPCOUNT IS WHAT IT REFUSES ON.**  Stated at an ARBITRARY
+`Cost`, so it is about the COLUMN and not about one unlucky number.  This is what separates a
 column that reads the constant `cst` from one blind to it: `cliffMulInPlace` genuinely depends on
 the multiplier's Hamming-weight profile, and a cost that gets it wrong is rejected. -/
 theorem mulInPlaceConst_refutes_a_wrong_clifford (dim bits cst cstInv : Nat)
@@ -1299,7 +1299,7 @@ theorem mulInPlaceConst_refutes_a_wrong_clifford (dim bits cst cstInv : Nat)
   rw [← toI_of_natCast_eq (m := mulInPlaceCliffN bits cst cstInv) hcliff] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠ AND THE CONTROL IS INHABITED — at `bits = 3, cst = 3, cstInv = 3` the true value is `99`,
+/-- AND THE CONTROL IS INHABITED — at `bits = 3, cst = 3, cstInv = 3` the true value is `99`,
     so a `Cost` claiming `98` is REJECTED.  Without this the refutation above could be vacuous. -/
 theorem mulInPlaceConst_refutes_ninetyeight :
     ¬ specCostOK geMulReq geDefs 64 (geCtxMul 64 3 3 3) { cliff := 98 } :=
@@ -1312,7 +1312,7 @@ theorem mulInPlaceConst_refutes_ninetyeight :
 
 
 
-/-! ### §14j ⚠⚠⚠ **THE `cosetPrepFromZero` COLUMN IS RETRACTED — 2026-08-25**
+/-! ### §14j **THE `cosetPrepFromZero` COLUMN IS RETRACTED — 2026-08-25**
 
 **IT WAS NOT DISPROVED.  ITS SUBJECT CIRCUIT CEASED TO EXIST.**  Commit `50b5e466` rewrote
 `cosetPrepFromZero` to call `mulFromLowConst` (a new gadget that runs `mulAccConstLow` over the low
@@ -1320,7 +1320,7 @@ theorem mulInPlaceConst_refutes_ninetyeight :
 took `GE2021.prog` from 33 gadgets to 35.  The ten declarations below are commented out, verbatim
 and in place, because deleting them would erase the evidence of what was claimed.
 
-## ⚠⚠ HOW IT WENT UNDETECTED, WHICH IS THE PART WORTH KEEPING
+## HOW IT WENT UNDETECTED, WHICH IS THE PART WORTH KEEPING
 
 `lake` does not track `.prog` files, so the commit that moved the artifact did not invalidate this
 module's olean.  The file kept reporting `Build completed successfully` against a CACHED parse.  The
@@ -1330,17 +1330,17 @@ and FIVE `rfl` pins failed at once:
   `geGadgets_count` (33 -> 35) · `cosetPrepFromZero_defines` · `toffCosetPrep_lookup` ·
   `cliffCosetPrep_lookup` · `cosetPrepFromZero_resource_is_the_parse`
 
-★ **THE PINS ARE WHAT SAID IT.**  A column whose obligation is `rfl` AGAINST THE PARSE cannot stay
+**THE PINS ARE WHAT SAID IT.**  A column whose obligation is `rfl` AGAINST THE PARSE cannot stay
 true about a stale circuit once anything forces a rebuild — which is exactly the property the
-`*_defines` / `*_lookup` / `*_is_the_parse` discipline is for.  ⚠ It is also the argument for this
+`*_defines` / `*_lookup` / `*_is_the_parse` discipline is for.  It is also the argument for this
 file's REBUILD MARKER, which `50b5e466` did not bump.
 
-## ★ WHAT WOULD RE-CLOSE IT, MEASURED
+## WHAT WOULD RE-CLOSE IT, MEASURED
 
 The `resource` line moved too: `toffCosetPrep` now takes `(bits, cm)`, and the descent gains a
 level.  What is missing is `mulAccConstLow_elab_cost` (the `mulAccConst` proof at a `low`-bounded
 loop), `mulFromLowConst_elab_cost`, and the four `define` values `toffMulAccConstLow`,
-`cliffMulAccConstLow`, `toffMulFromLow`, `cliffMulFromLow`.  ⚠ NO NEW RULE — §14's own
+`cliffMulAccConstLow`, `toffMulFromLow`, `cliffMulFromLow`.  NO NEW RULE — §14's own
 `mulAccConst_elab_cost`, `accYSwapG_elab_cost` and `popCount_value` are the shapes needed.  The
 concrete circuit now costs `{ t := 252, toff := 36, cliff := 101 }` at
 `(bits, cm, N, Ninv, k) = (3, 2, 5, 5, 1)`, which
@@ -1374,10 +1374,10 @@ concrete circuit now costs `{ t := 252, toff := 36, cliff := 101 }` at
 #print axioms mulInPlaceConst_refutes_a_wrong_clifford
 #print axioms mulInPlaceConst_refutes_ninetyeight
 
-/-! ## §15 ★★★★★★ `unaryQROMSegCoh` — THE FIRST **GENUINELY RECURSIVE** COLUMN IN THIS TREE, AND
+/-! ## §15 `unaryQROMSegCoh` — THE FIRST **GENUINELY RECURSIVE** COLUMN IN THIS TREE, AND
     THE RETRACTION OF "IT CANNOT BE STATED"
 
-⚠⚠⚠ **§10.4 SAYS THIS UNIT IS BLOCKED, AND THE REASON IT GIVES IS WRONG.**  It reads: *"It is
+**§10.4 SAYS THIS UNIT IS BLOCKED, AND THE REASON IT GIVES IS WRONG.**  It reads: *"It is
 genuinely RECURSIVE, so it is fuel-bounded: a `∀ d` claim at a FIXED fuel is FALSE past that fuel,
 and no loop rule applies because there is no loop."*  Both halves of that sentence are true and the
 conclusion drawn from them is not.  **THE FUEL DOES NOT HAVE TO BE FIXED.**  `elabAt`'s fuel is an
@@ -1385,13 +1385,13 @@ ordinary `Nat` argument, so the column can be stated at fuel `f + 6·d + 14` —
 recursion depth — and then proved by induction on `d` with `f` generalised.  No loop rule is needed
 because the induction IS the recursion; `elabAt`'s own `call` rule is the peel.
 
-★ THE SIX IS MEASURED, NOT CHOSEN.  One level of the body spends `call`(1) + `ite`(1) + seven `seq`s,
+THE SIX IS MEASURED, NOT CHOSEN.  One level of the body spends `call`(1) + `ite`(1) + seven `seq`s,
 and the two recursive calls sit at `+10` and `+8` above the residual fuel `h`.  So the DEEPER call is
 reached at `f + 6·(d−1) + 14` — the induction hypothesis at the SAME `f` — while the shallower one is
 reached at `f + 6·d + 10 = (f+2) + 6·(d−1) + 14`, the hypothesis at `f + 2`.  Generalising `f` inside
 the induction is what makes both instantiations legal, and it is the whole trick.
 
-## ★★ WHAT THE TREE ACTUALLY COSTS, AND WHY THE ARRAY-Σ IS NOT A SECOND PROBLEM
+## WHAT THE TREE ACTUALLY COSTS, AND WHY THE ARRAY-Σ IS NOT A SECOND PROBLEM
 
 `2^d − 1` internal nodes, each `CCX ; CX ; CX ; H ; measure ; when(H;CX;H;X)` =
 `{ toff := 1, t := 7, cliff := 7, meas := 1 }`, and `2^d` leaves.  The leaf at recursion base `b`
@@ -1401,11 +1401,11 @@ runs `for j < W: if bit(T[tOff+b], W−1−j) then CX`, i.e. exactly the POPCOUN
 `.prog`'s own `cliffQROM` Σ, and `qromLeafSum_succ` is the `Finset.sum_range_add` split that proves
 it.
 
-⚠ `Finset.sum_range_reflect` is load-bearing: the `resource` line indexes bits by `j`, the CIRCUIT by
+`Finset.sum_range_reflect` is load-bearing: the `resource` line indexes bits by `j`, the CIRCUIT by
 `W − 1 − j`.  Those agree only as SUMS, and at a table that is not bit-symmetric they are not
 term-equal.
 
-⚠ So the ARRAY-Σ half of this unit is `evalF_sum_nat`'s `.idx` arm exactly as §13 spent it; the
+So the ARRAY-Σ half of this unit is `evalF_sum_nat`'s `.idx` arm exactly as §13 spent it; the
 `clifford` key is the only one that reads `T`, and it needed no rule §13 did not already have.  The
 blocker was never the array. -/
 
@@ -1422,7 +1422,7 @@ private def posE (posBase segStride posStride segLen jE : GExpr) : GExpr :=
   GExpr.add (GExpr.add posBase (GExpr.mul segStride (GExpr.div jE segLen)))
             (GExpr.mul posStride (GExpr.mod jE segLen))
 
-/-- ★★★ THE BODY PIN — `rfl` against `geGadgets`.  ⚠ The recursive calls carry
+/-- THE BODY PIN — `rfl` against `geGadgets`.  The recursive calls carry
 `MapExpr.gen (GExpr.var "#i")`, which is what `@ id()` parses to; `isId` accepts it, which is why
 `elab_call_idM` applies to the callee as well as to the caller. -/
 theorem unaryQROMSegCoh_defines :
@@ -1528,7 +1528,7 @@ def qromCost (Wv tOff : Nat) (tb : Nat → Nat) (base dv : Nat) : Cost :=
     cliff := 7 * (2 ^ dv - 1) + qromLeafSum Wv tOff tb base dv, meas := 2 ^ dv - 1 }
 
 set_option maxHeartbeats 1000000 in
-/-- ★ **THE LEAF.**  ⚠ The `resource` line indexes bits by `j`, the CIRCUIT by `W − 1 − j`;
+/-- **THE LEAF.**  The `resource` line indexes bits by `j`, the CIRCUIT by `W − 1 − j`;
 `Finset.sum_range_reflect` is the whole of the reconciliation. -/
 theorem qrom_leaf_cost {aenv : ArrEnv} (tb : Nat → Nat)
     (hT : aenv.find? (fun p => p.1 == "T") = some ("T", tb))
@@ -1571,7 +1571,7 @@ theorem qrom_leaf_cost {aenv : ArrEnv} (tb : Nat → Nat)
   exact Finset.sum_range_reflect (fun j => if (tb (tOff + base)).testBit j then 1 else 0) Wv
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★ **THE INTERNAL NODE**, at ABSTRACT sub-call costs.  The fuel offsets `+10` and `+8` are the
+/-- **THE INTERNAL NODE**, at ABSTRACT sub-call costs.  The fuel offsets `+10` and `+8` are the
 measured positions of the two recursive calls inside the body; every other summand is `rfl`. -/
 theorem qrom_node_cost {aenv : ArrEnv} (h : Nat) (eenv lenv : VarEnv)
     (dv Wv ab nb pb ps sl ss ct bs tf cb : Nat) (hdv : dv ≠ 0) (c1 c2 : Cost)
@@ -1614,7 +1614,7 @@ theorem qrom_node_cost {aenv : ArrEnv} (h : Nat) (eenv lenv : VarEnv)
   simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Option.some_inj, Cost.mk.injEq]
   and_intros <;> omega
 
-/-- ★★ The leaf bases of a depth-`d+1` tree are the depth-`d` bases at `base` together with those at
+/-- The leaf bases of a depth-`d+1` tree are the depth-`d` bases at `base` together with those at
 `base + 2^d` — `Finset.sum_range_add` and nothing else. -/
 theorem qromLeafSum_succ (Wv tOff : Nat) (tb : Nat → Nat) (base dv : Nat) :
     qromLeafSum Wv tOff tb base (dv + 1)
@@ -1628,7 +1628,7 @@ theorem qromLeafSum_succ (Wv tOff : Nat) (tb : Nat → Nat) (base dv : Nat) :
   rw [he]
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★★★ **THE RECURSIVE COLUMN'S CIRCUIT HALF, AT EVERY `d`.**  The fuel is `f + 6·d + 14` and
+/-- **THE RECURSIVE COLUMN'S CIRCUIT HALF, AT EVERY `d`.**  The fuel is `f + 6·d + 14` and
 `f` is generalised inside the induction — that pair is exactly what §10.4 said could not be had. -/
 theorem unaryQROM_elab_cost {aenv : ArrEnv} (tb : Nat → Nat)
     (hT : aenv.find? (fun p => p.1 == "T") = some ("T", tb)) (Wv : Nat) :
@@ -1699,7 +1699,7 @@ theorem unaryQROM_elab_cost {aenv : ArrEnv} (tb : Nat → Nat)
 
 /-! ### §15a THE SPEC HALF — `toffQROM` / `measQROM` / `cliffQROM`, and the ARRAY-Σ over `T`
 
-⚠ THE CONTEXT CARRIES `arrs`, for the reason §13 spells out: `ctxOf` alone leaves `Ctx.arrs = []`,
+THE CONTEXT CARRIES `arrs`, for the reason §13 spells out: `ctxOf` alone leaves `Ctx.arrs = []`,
 `lookupArr` returns the constant `0`, the `Σ` collapses and the column would assert
 `clifford = 7·(2^d − 1)` — a SMALLER, FALSE number that no build would flag.
 `unaryQROMSegCoh_refutes_a_table_blind_cost` is the check that the `Σ` is load-bearing. -/
@@ -1805,7 +1805,7 @@ theorem measQROM_value (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
     (evalF_pow_two_var geDefs 63 c1 "d" dv l1) (evalF_lit_any geDefs 63 c1 1)
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★★ **THE ARRAY-Σ, TWO LEVELS DEEP, OVER A `T` READ.**  Same recipe as §13's `czMasked_value`;
+/-- **THE ARRAY-Σ, TWO LEVELS DEEP, OVER A `T` READ.**  Same recipe as §13's `czMasked_value`;
 the extra `.app` level and the three-term index `tOff + base + a` are the only differences. -/
 theorem cliffQROM_value (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
     SExpr.evalF geDefs 64 (geCtxQ dim dv Wv base tOff tb)
@@ -1896,7 +1896,7 @@ theorem cliffQROM_value (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
   exact evalF_add_nat geDefs 63 c1 _ _ (7 * (2 ^ dv - 1)) (qromLeafSum Wv tOff tb base dv)
     hleft hright
 
-/-- ★★★★ **`unaryQROMSegCoh`'s `resource` COLUMN HOLDS.**  All FIVE declared keys are among the five
+/-- **`unaryQROMSegCoh`'s `resource` COLUMN HOLDS.**  All FIVE declared keys are among the five
 `specCostOK` constrains, so — unlike `gRunwayAdd` — nothing here reads as `True`. -/
 theorem unaryQROMSegCoh_R_count_parsed (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
     specCostOK geQROMReq geDefs 64 (geCtxQ dim dv Wv base tOff tb)
@@ -1915,9 +1915,9 @@ theorem unaryQROMSegCoh_R_count_parsed (dim dv Wv base tOff : Nat) (tb : Nat →
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 2 ^ dv - 1) (measQROM_value dim dv Wv base tOff tb)
 
-/-! ### §15b ★★★★★★ THE COLUMN, WELDED -/
+/-! ### §15b THE COLUMN, WELDED -/
 
-/-- ★★★★★★ **`unaryQROMSegCoh`'s COLUMN, AT EVERY RECURSION DEPTH.**  ⚠ The fuel is `off + 6·d + 14`,
+/-- **`unaryQROMSegCoh`'s COLUMN, AT EVERY RECURSION DEPTH.**  The fuel is `off + 6·d + 14`,
 not a numeral: a recursive unit's elaboration cost is a FUNCTION of its depth and the `SpecCost`
 statement says so. -/
 theorem unaryQROMSegCoh_R_count_parsed_holds (dim dv Wv base tOff : Nat) (tb : Nat → Nat)
@@ -1936,9 +1936,9 @@ theorem unaryQROMSegCoh_R_count_parsed_holds (dim dv Wv base tOff : Nat) (tb : N
       dE WE addrE ancE pbE psE slE ssE ctE basE offE cbE m hm hd hW hb ho)
     (unaryQROMSegCoh_R_count_parsed dim dv Wv base tOff tb)
 
-/-! ### §15c ⚠ ANTI-VACUITY AND THE NEGATIVE CONTROLS
+/-! ### §15c ANTI-VACUITY AND THE NEGATIVE CONTROLS
 
-★ The witness table is `fun j => (7·j + 3) % 8`, which is NOT bit-symmetric — so the
+The witness table is `fun j => (7·j + 3) % 8`, which is NOT bit-symmetric — so the
 `W − 1 − j` / `j` reconciliation of §15's leaf is doing work rather than holding by accident. -/
 
 /-- A depth-2 QROM over a 3-bit window at table offset 5: `{ t := 21, toff := 3, cliff := 28,
@@ -1962,7 +1962,7 @@ theorem unaryQROMSegCoh_column_is_satisfiable :
     (.lit 2) (.lit 3) (.lit 0) (.lit 4) (.lit 20) (.lit 1) (.lit 2) (.lit 3) (.lit 30) (.lit 5)
     (.lit 0) (.lit 0) MapExpr.idM rfl rfl rfl rfl rfl
 
-/-- ⚠⚠ **AT ZERO FUEL THE CALL SURVIVES AND `Circ.cost?` REFUSES.**  This is what makes the `∃`
+/-- **AT ZERO FUEL THE CALL SURVIVES AND `Circ.cost?` REFUSES.**  This is what makes the `∃`
 inside `SpecCost` load-bearing on THIS unit's own subject term. -/
 theorem unaryQROMSegCoh_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env [("T", fun j => (7 * j + 3) % 8)]
@@ -1972,7 +1972,7 @@ theorem unaryQROMSegCoh_unelaborated_call_refuses_to_price (env : VarEnv) :
            .lit 0, .lit 0] MapExpr.idM))
       = none := rfl
 
-/-- ⚠⚠ **A TABLE-BLIND COST IS REFUTED BY THIS VERY COLUMN.**  Had `geCtxQ` been `ctxOf` alone, the
+/-- **A TABLE-BLIND COST IS REFUTED BY THIS VERY COLUMN.**  Had `geCtxQ` been `ctxOf` alone, the
 `Σ` would have read every `T[…]` as `0` and the `clifford` key would have come out
 `7·(2^d − 1)` — which this says is FALSE whenever the table has a set bit in the window. -/
 theorem unaryQROMSegCoh_refutes_a_table_blind_cost (dim dv Wv base tOff : Nat) (tb : Nat → Nat)
@@ -2005,9 +2005,9 @@ theorem unaryQROMSegCoh_refutes_a_table_blind_cost (dim dv Wv base tOff : Nat) (
 #print axioms unaryQROMSegCoh_unelaborated_call_refuses_to_price
 #print axioms unaryQROMSegCoh_refutes_a_table_blind_cost
 
-/-! ## §16 ★★★★★★ `mulFromLowConst` — THE NARROW-LOOP FAMILY, AND THE COLUMN §14j SAID WAS MISSING
+/-! ## §16 `mulFromLowConst` — THE NARROW-LOOP FAMILY, AND THE COLUMN §14j SAID WAS MISSING
 
-★ `50b5e466` added a SECOND multiply-accumulate family (`mulAccConstLow` / `mulFromLowConst`) whose
+`50b5e466` added a SECOND multiply-accumulate family (`mulAccConstLow` / `mulFromLowConst`) whose
 first loop runs to `low` rather than to `bits`, because `cosetPrepFromZero` feeds it a register that
 holds `x < 2^cm`.  §14j named exactly what was missing to price it: `mulAccConstLow_elab_cost`,
 `mulFromLowConst_elab_cost`, and the four `define` values `toffMulAccConstLow`,
@@ -2015,12 +2015,12 @@ holds `x < 2^cm`.  §14j named exactly what was missing to price it: `mulAccCons
 else — **NO NEW RULE**; the fuel is `f + 17`, the SAME as `mulInPlaceConst`, because the descent has
 the same depth.
 
-⚠⚠ ONLY THE **FIRST** LOOP NARROWS, and the artifact says so in two places at once: the circuit's
+ONLY THE **FIRST** LOOP NARROWS, and the artifact says so in two places at once: the circuit's
 second statement is still `mulAccConst(bits, …)` and the `define` `cliffMulFromLow` still ends in
 `cliffMulAccConst(bits, …)`.  A witness that narrowed both would be a DIFFERENT circuit; this column
 prices the one that is shipped.
 
-★ THE NUMBER, MEASURED BEFORE ANYTHING WAS PROVED.  At `bits = 3, low = 2, cst = 3, cstInv = 3`
+THE NUMBER, MEASURED BEFORE ANYTHING WAS PROVED.  At `bits = 3, low = 2, cst = 3, cstInv = 3`
 (a genuine inverse pair, `3·3 = 9 ≡ 1 mod 8`) the elaborated circuit prices to
 `{ t := 210, toff := 30, cliff := 85 }`:
   * `toffMulFromLow(3,2) = 2·(2·3) + 3·(2·3) = 12 + 18 = 30`, `t = 7·30 = 210`;
@@ -2029,7 +2029,7 @@ prices the one that is shipped.
 
 /-! ### §16a THE CONTEXT — FOUR NAMES, AND `low` IS ONE OF THEM
 
-⚠ `mulFromLowConst`'s `resource` line reads `bits`, `low`, `cst` and `cstInv`.  Reusing `geCtxMul`
+`mulFromLowConst`'s `resource` line reads `bits`, `low`, `cst` and `cstInv`.  Reusing `geCtxMul`
 would have evaluated `low` to `0` (`specFreeName` vacuity) and proved a column about an EMPTY first
 loop — a smaller, false number that no build would have flagged. -/
 noncomputable def geCtxMulLow (dim bits low cst cstInv : Nat) : Ctx :=
@@ -2072,7 +2072,7 @@ theorem mulAccConstLow_defines :
               (MapExpr.gen (.var "#i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ⚠ THE SECOND CALL IS `mulAccConst`, NOT `mulAccConstLow` — the narrowing is ONE-SIDED and this
+/-- THE SECOND CALL IS `mulAccConst`, NOT `mulAccConstLow` — the narrowing is ONE-SIDED and this
 `rfl` pin is where the artifact says so. -/
 theorem mulFromLowConst_defines :
     ∃ d : GadgetDef, GadgetEnv.find geGadgets "mulFromLowConst" = some d
@@ -2097,10 +2097,10 @@ theorem mulFromLowConst_defines :
 
 /-! ### §16c THE COST WITNESSES
 
-⚠ SPELLED TO MATCH THE `define` CHAIN'S EVALUATION ORDER, as §14c's note demands: `toff` is
+SPELLED TO MATCH THE `define` CHAIN'S EVALUATION ORDER, as §14c's note demands: `toff` is
 `low * (2 * bits) + bits * (2 * bits)` and NOT `(low + bits) * 2 * bits`. -/
 
-/-- the `low`-wide twin of `mulAccCliffN`.  ⚠ Note the `bits` in `popcN _ bits` does NOT narrow —
+/-- the `low`-wide twin of `mulAccCliffN`.  Note the `bits` in `popcN _ bits` does NOT narrow —
 only the RANGE does; that is exactly what `cliffMulAccConstLow`'s `Σ i < low` says. -/
 def mulAccLowCliffN (bits cst low : Nat) : Nat :=
   ∑ i ∈ Finset.range low,
@@ -2119,7 +2119,7 @@ def mulFromLowCost (bits low cst cstInv : Nat) : Cost :=
 
 /-! ### §16d THE PRICING LEMMAS -/
 
-/-- ★★★★★ **THE NARROW VARYING-CELL LOOP.**  Identical to `mulAccConst_elab_cost` except that the
+/-- **THE NARROW VARYING-CELL LOOP.**  Identical to `mulAccConst_elab_cost` except that the
 bound expression is `low`; the CELL is the same `ctrlAddConst` at the same moving constant, which is
 why the two families share `ctrlAddConstCost`. -/
 theorem mulAccConstLow_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -2310,8 +2310,8 @@ theorem toffMulFromLow_value (F : Nat) (c : Ctx) (B L : SExpr) (bits low : Nat)
     (toffMulAccConstLow_value F c1 _ _ bits low l1 l2)
     (toffMulAccConst_value F c1 _ bits l1)
 
-/-- ★★★★★ **THE NARROWED Σ OVER A MOVING CONSTANT** — the spec-side twin of
-`mulAccConstLow_elab_cost`.  ⚠ The `Σ`'s bound is `low` and the popcount's WIDTH is still `bits`;
+/-- **THE NARROWED Σ OVER A MOVING CONSTANT** — the spec-side twin of
+`mulAccConstLow_elab_cost`.  The `Σ`'s bound is `low` and the popcount's WIDTH is still `bits`;
 getting that pair the wrong way round is precisely the transcription error the two halves would
 never catch separately. -/
 theorem cliffMulAccConstLow_value (F : Nat) (c : Ctx) (B Cst L : SExpr) (bits cst low : Nat)
@@ -2352,7 +2352,7 @@ theorem cliffMulAccConstLow_value (F : Nat) (c : Ctx) (B Cst L : SExpr) (bits cs
       cliffCtrlAddConst_lookup mb harg
   · rw [list_map_sum_range]; rfl
 
-/-- ⚠ `hle : cstInv ≤ 2^bits` IS THE BLOCK'S OWN `requires cstInv < 2^bits`, for the reason
+/-- `hle : cstInv ≤ 2^bits` IS THE BLOCK'S OWN `requires cstInv < 2^bits`, for the reason
 `cliffMulInPlace_value` records: `SExpr.evalF` subtracts in ℂ, ℕ truncates at zero. -/
 theorem cliffMulFromLow_value (F : Nat) (c : Ctx) (B Cst CstInv L : SExpr)
     (bits cst cstInv low : Nat) (hle : cstInv ≤ 2 ^ bits)
@@ -2406,7 +2406,7 @@ theorem mulFromLowConst_resource_is_the_parse :
       , (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
       , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
 
-/-- ★★★★ **`mulFromLowConst`'s `resource` COLUMN HOLDS.**  ⚠ FOUR of the six declared keys are among
+/-- **`mulFromLowConst`'s `resource` COLUMN HOLDS.**  FOUR of the six declared keys are among
 the five `specCostOK` constrains (`toffoli`, `t`, `clifford`, `rot`, `meas` — all five of those, in
 fact); `qubits` reads as `True` and is the last `trivial`. -/
 theorem mulFromLowConst_R_count_parsed (dim bits low cst cstInv : Nat)
@@ -2443,9 +2443,9 @@ theorem mulFromLowConst_R_count_parsed (dim bits low cst cstInv : Nat)
   · exact toI_of_natCast_eq (m := mulFromLowCliffN bits cst cstInv low) hcliff
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-- ★★★★★★ **`mulFromLowConst`'s COLUMN, WELDED.** -/
+/-- **`mulFromLowConst`'s COLUMN, WELDED.** -/
 theorem mulFromLowConst_R_count_parsed_holds (dim bits low cst cstInv : Nat)
     (hle : cstInv ≤ 2 ^ bits) (env : VarEnv) (off : Nat)
     (bitsE lowE cstE cstInvE regBaseE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -2461,13 +2461,13 @@ theorem mulFromLowConst_R_count_parsed_holds (dim bits low cst cstInv : Nat)
       bits low cst cstInv hbits hlow hcst hcstInv)
     (mulFromLowConst_R_count_parsed dim bits low cst cstInv hle)
 
-/-! ### §16g ⚠ ANTI-VACUITY — EVERY `requires` CONJUNCT CHECKED NUMERICALLY
+/-! ### §16g ANTI-VACUITY — EVERY `requires` CONJUNCT CHECKED NUMERICALLY
 
 `mulFromLowConst` at `bits = 3, low = 2, cst = 3, cstInv = 3, regBase = 0, accBase = 3,
 addBase = 6`, `dim = 64`:
 `0 < 3` ✓; `0 < 2` ✓; `2 ≤ 3` ✓; `3·3 % 8 = 9 % 8 = 1` ✓ (a GENUINE inverse pair, not `1·1`);
 `3 < 8` ✓; `3 < 8` ✓; `0 + 3 ≤ 3` ✓; `3 + 3 ≤ 6` ✓; `6 + 3 + 1 = 10 ≤ 64` ✓.
-★ AND THE `∀ x < 2^low` BINDER IS INHABITED — `2^2 = 4 > 0`, so `x = 0` is admissible; `low = bits`
+AND THE `∀ x < 2^low` BINDER IS INHABITED — `2^2 = 4 > 0`, so `x = 0` is admissible; `low = bits`
 recovers `mulInPlaceConst`'s statement, which is the sense in which the narrower `requires` is a
 RE-DERIVATION and not a dodge. -/
 
@@ -2480,7 +2480,7 @@ theorem mulFromLowConst_column_is_satisfiable :
   mulFromLowConst_R_count_parsed_holds 64 3 2 3 3 (by norm_num) [] 0
     (.lit 3) (.lit 2) (.lit 3) (.lit 3) (.lit 0) (.lit 3) (.lit 6) MapExpr.idM rfl rfl rfl rfl rfl
 
-/-- ⚠⚠ AND THE NUMBER IS NOT `0`, and it is SMALLER than `mulInPlaceConst`'s at the same width —
+/-- AND THE NUMBER IS NOT `0`, and it is SMALLER than `mulInPlaceConst`'s at the same width —
 `30` Toffoli against `36`, which is the whole content of the narrowing. -/
 theorem mulFromLowConst_circuit_costs_thirty_toffoli :
     Circ.cost? [] []
@@ -2494,7 +2494,7 @@ theorem mulFromLowConst_unelaborated_call_refuses_to_price (env : VarEnv) :
       (Circ.call "mulFromLowConst"
         [.lit 3, .lit 2, .lit 3, .lit 3, .lit 0, .lit 3, .lit 6] MapExpr.idM) = none := rfl
 
-/-- ⚠⚠ **THE COLUMN CAN REFUSE, AND `low` IS ONE OF THE THINGS IT REFUSES ON.**  Stated at an
+/-- **THE COLUMN CAN REFUSE, AND `low` IS ONE OF THE THINGS IT REFUSES ON.**  Stated at an
 ARBITRARY `Cost`, so it is about the column and not one unlucky number. -/
 theorem mulFromLowConst_refutes_a_wrong_clifford (dim bits low cst cstInv : Nat)
     (hle : cstInv ≤ 2 ^ bits) (kc : Cost)
@@ -2530,7 +2530,7 @@ theorem mulFromLowConst_refutes_a_wrong_clifford (dim bits low cst cstInv : Nat)
   rw [← toI_of_natCast_eq (m := mulFromLowCliffN bits cst cstInv low) hcliff] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠ AND THE CONTROL IS INHABITED — at `(3,2,3,3)` the true value is `85`, so `84` is REJECTED. -/
+/-- AND THE CONTROL IS INHABITED — at `(3,2,3,3)` the true value is `85`, so `84` is REJECTED. -/
 theorem mulFromLowConst_refutes_eightyfour :
     ¬ specCostOK geMulLowReq geDefs 64 (geCtxMulLow 64 3 2 3 3) { cliff := 84 } :=
   mulFromLowConst_refutes_a_wrong_clifford 64 3 2 3 3 (by norm_num) { cliff := 84 }
@@ -2540,7 +2540,7 @@ theorem mulFromLowConst_refutes_eightyfour :
         | norm_num [mulFromLowCliffN, mulAccLowCliffN, mulAccCliffN,
             FormalRV.QParamSpec.BasisCostAlgebra.popcN, Finset.sum_range_succ])
 
-/-- ⚠⚠⚠ **AND THE NARROWING IS LOAD-BEARING, PROVED AS A `¬`.**  `mulInPlaceConst`'s Clifford count
+/-- **AND THE NARROWING IS LOAD-BEARING, PROVED AS A `¬`.**  `mulInPlaceConst`'s Clifford count
 at the same `(bits, cst, cstInv)` is `99`, `mulFromLowConst`'s at `low = 2` is `85`: a column that
 re-used the FULL-width `define` for the narrow gadget would be FALSE.  This is the negative control
 that the `low` in the `Σ` bound is not decorative. -/
@@ -2583,7 +2583,7 @@ pricing lemmas §14j named as missing, so the column is re-stated here **about t
 actually shipped** — the commented-out §14 declarations are left in place as the record of what was
 claimed about the old one.
 
-⚠ THE `resource` LINE MOVED TOO: `toffCosetPrep` now takes `(bits, cm)` and `cliffCosetPrep`
+THE `resource` LINE MOVED TOO: `toffCosetPrep` now takes `(bits, cm)` and `cliffCosetPrep`
 delegates to `cliffMulFromLow`.  Both lookups below are `rfl` against the CURRENT parse. -/
 
 theorem cosetPrepFromZero_defines :
@@ -2602,7 +2602,7 @@ theorem cosetPrepFromZero_defines :
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ⚠ SPELLED IN THE `define` CHAIN'S ORDER: `toffCosetPrep(bits, cm) = toffMulFromLow(bits, cm)
+/-- SPELLED IN THE `define` CHAIN'S ORDER: `toffCosetPrep(bits, cm) = toffMulFromLow(bits, cm)
     + toffRelocAdder(bits)`, i.e. `(cm·(2·bits) + bits·(2·bits)) + 2·bits`. -/
 def cosetPrepLowCost (bits cm nn ninv kk : Nat) : Cost :=
   { t := 7 * (cm * (2 * bits) + bits * (2 * bits) + 2 * bits),
@@ -2610,7 +2610,7 @@ def cosetPrepLowCost (bits cm nn ninv kk : Nat) : Cost :=
     cliff := cm + mulFromLowCliffN bits nn ninv cm
              + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kk bits + 4 * bits) }
 
-/-- ★ THE FUEL IS STILL `f + 20`.  `mulFromLowConst` costs the same `+17` as the `mulInPlaceConst`
+/-- THE FUEL IS STILL `f + 20`.  `mulFromLowConst` costs the same `+17` as the `mulInPlaceConst`
 it replaced — the descent gained a `define` level on the SPEC side, not a call level on the CIRCUIT
 side, and saying which is which is the point. -/
 theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -2791,7 +2791,7 @@ theorem cosetPrepFromZero_R_count_parsed (dim bits cm nn ninv kv : Nat)
               + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits)) hcliff
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
 theorem cosetPrepFromZero_R_count_parsed_holds (dim bits cm nn ninv kv : Nat)
     (hle : ninv ≤ 2 ^ bits) (env : VarEnv) (off : Nat)
@@ -2808,7 +2808,7 @@ theorem cosetPrepFromZero_R_count_parsed_holds (dim bits cm nn ninv kv : Nat)
       bits cm nn ninv kv hbits hcm hnn hni hk)
     (cosetPrepFromZero_R_count_parsed dim bits cm nn ninv kv hle)
 
-/-! ### §17d ⚠ ANTI-VACUITY — EVERY `requires` CONJUNCT CHECKED NUMERICALLY
+/-! ### §17d ANTI-VACUITY — EVERY `requires` CONJUNCT CHECKED NUMERICALLY
 
 `cosetPrepFromZero` at `bits = 3, cm = 2, N = 5, Ninv = 5, k = 1, regBase = 0, accBase = 3,
 addBase = 6`, `dim = 64`:
@@ -2838,19 +2838,19 @@ theorem cosetPrepFromZero_column_is_satisfiable :
 #print axioms cosetPrepFromZero_R_count_parsed_holds
 #print axioms cosetPrepFromZero_column_is_satisfiable
 
-/-! ## §18 ★★★★★★ `gIdealIQFT` — TWO NESTED VARYING-CELL LOOPS, AND THE FIRST `rot` COLUMN IN THIS
+/-! ## §18 `gIdealIQFT` — TWO NESTED VARYING-CELL LOOPS, AND THE FIRST `rot` COLUMN IN THIS
     LANE
 
-⚠⚠ §10.5 RECORDED THIS UNIT AS "the one INDEPENDENT remainder" and named its blocker as SHAPE:
+§10.5 RECORDED THIS UNIT AS "the one INDEPENDENT remainder" and named its blocker as SHAPE:
 *"its inner loop is `for (m·wExp//nA)·nA ≤ u < m·wExp + i`, a `forRange` whose LOWER bound is
 non-zero AND depends on the outer binder, and whose CELL costs `{cliff := 2, t := 2}` at `d = 1` and
-`{cliff := 2, rot := 2}` at `d ≥ 2`."*  ★ **EVERY CLAUSE OF THAT IS TRUE AND NONE OF IT IS A
+`{cliff := 2, rot := 2}` at `d ≥ 2`."*  **EVERY CLAUSE OF THAT IS TRUE AND NONE OF IT IS A
 BLOCKER.**  `Grover.cost_unrollAsc_sum` is indexed by the trip number `k`, not by the loop variable,
 so a non-zero lower bound is simply an offset inside the cell's own arithmetic; and the case split
 is `crzCost`'s, not a new rule's.  The work §10.5 said "was not attempted" is the ARITHMETIC below,
 and it is four `Finset` lemmas.
 
-## ★★ THE LADDER, AND WHY THE THREE `define`s ARE THE LINES THEY ARE
+## THE LADDER, AND WHY THE THREE `define`s ARE THE LINES THEY ARE
 
 Trip `k` of the inner loop sits at `u = lo + k` and its `Rz` index is `d = (m·wExp + i) − u
 = L − k`, where `L = ladderLen(wExp, nA, m, i)` is the trip count.  So the angle indices enumerate
@@ -2865,13 +2865,13 @@ Trip `k` of the inner loop sits at `u = lo + k` and its `Rz` index is `d = (m·w
 the `wExp` in the `clifford` line is the `H` column, which is the sort of thing that only becomes
 visible when the two halves are proved equal rather than eyeballed.
 
-⚠ `max(L−1, 0)` IS NOT `evalF_sub_nat`.  At `L = 0` the spec side subtracts in ℂ and gets `−1`; the
+`max(L−1, 0)` IS NOT `evalF_sub_nat`.  At `L = 0` the spec side subtracts in ℂ and gets `−1`; the
 `max` is what rescues it, and ℕ-monus agrees only AFTER the `max` is taken.  `evalF_max_sub_one`
 below is that step, and it is stated at an ARBITRARY sub-expression rather than assumed away with a
 `1 ≤ L` hypothesis that the block's `requires` does not supply (at `i = 0, m·wExp % nA = 0` the
 length genuinely IS zero).
 
-## ★ THE NUMBERS, MEASURED BEFORE ANYTHING WAS PROVED
+## THE NUMBERS, MEASURED BEFORE ANYTHING WAS PROVED
 
 `(wExp, expWire, numMults, nA) = (4, 0, 2, 4)` prices to `{ t := 12, cliff := 32, rot := 12 }`,
 which is `Σ_m {tIdealRead, cliffIdealRead, rotIdealRead}` exactly.
@@ -2879,7 +2879,7 @@ which is `Σ_m {tIdealRead, cliffIdealRead, rotIdealRead}` exactly.
 
 /-! ### §18a THE TWO MISSING ℕ BRIDGES — `min` AND A `max` OVER A ℂ SUBTRACTION
 
-⚠ These belong in `QParamSpec/QParamEval.lean` beside `evalF_add_nat`/`evalF_sub_nat`, and are
+These belong in `QParamSpec/QParamEval.lean` beside `evalF_add_nat`/`evalF_sub_nat`, and are
 stated HERE only because this pass owns one file.  **They are general — nothing in either mentions
 GE2021** except the `geDefs` instantiation.  Reported as a rail request rather than added behind a
 sibling's back. -/
@@ -2898,7 +2898,7 @@ private theorem evalF_min_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
       intro hc; exact h (by exact_mod_cast hc)
     rw [if_neg hr, show min av 1 = 1 from by omega]
 
-/-- ★★ **`max(A − 1, 0)` IS ℕ-MONUS — AND THE `max` IS WHAT MAKES IT SO.**  Without the `max` the
+/-- **`max(A − 1, 0)` IS ℕ-MONUS — AND THE `max` IS WHAT MAKES IT SO.**  Without the `max` the
     two sides genuinely disagree at `A = 0` (ℂ gives `−1`, ℕ gives `0`); with it they agree at
     EVERY `A`, so no side condition is needed and none is invented. -/
 private theorem evalF_max_sub_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
@@ -2922,14 +2922,14 @@ private theorem evalF_max_sub_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
 
 /-! ### §18b THE `crzCost` LADDER — the case split, and its four sums
 
-⚠ THE LEAF PRICES ARE QUOTED, NOT INVENTED, and neither moves: `crzCost 0 = { cliff := 3 }` is
+THE LEAF PRICES ARE QUOTED, NOT INVENTED, and neither moves: `crzCost 0 = { cliff := 3 }` is
 frozen (and unreachable here — the ladder never emits index `0`), `rzCost 2 = { t := 1 }`,
 `rzCost k = { rot := 1 }` for `k ≥ 3`. -/
 
 private theorem crzCost_ge_two (j : Nat) : crzCost (j + 2) = ({ rot := 2, cliff := 2 } : Cost) :=
   rfl
 
-/-- ⚠ THE PROJECTIONS ARE SEPARATE LEMMAS ON PURPOSE: `omega` does not reduce a structure
+/-- THE PROJECTIONS ARE SEPARATE LEMMAS ON PURPOSE: `omega` does not reduce a structure
 projection, so `rw [crzCost_ge_two]` alone leaves `({rot := 2, cliff := 2} : Cost).t` as an opaque
 atom and the arithmetic silently stops being provable. -/
 private theorem crzCost_one_t : (crzCost 1).t = 2 := rfl
@@ -2939,13 +2939,13 @@ private theorem crzCost_ge_two_t (j : Nat) : (crzCost (j + 2)).t = 0 := rfl
 private theorem crzCost_ge_two_rot (j : Nat) : (crzCost (j + 2)).rot = 2 := rfl
 private theorem crzCost_ge_two_cliff (j : Nat) : (crzCost (j + 2)).cliff = 2 := rfl
 
-/-- ★ A tiny leaf: an elaborated `ctrl q (Rz t k)` at ground indices is `crzCost k` and nothing
+/-- A tiny leaf: an elaborated `ctrl q (Rz t k)` at ground indices is `crzCost k` and nothing
     else.  Stated so the ladder proof never has to unfold `Circ.costN?` by hand. -/
 private theorem cost_ctrl_Rz_lit (lenv : VarEnv) (aenv : ArrEnv) (a b c : Nat) :
     (Circ.ctrl (GExpr.lit a) (Circ.Rz (GExpr.lit b) (GExpr.lit c))).costN? 0 lenv aenv
       = some (crzCost c) := rfl
 
-/-- ★ **THE REFLECTION.**  The summand's index is `L − k`, which runs DOWN; every sum below is
+/-- **THE REFLECTION.**  The summand's index is `L − k`, which runs DOWN; every sum below is
     stated at `j + 1`, which runs UP.  `Finset.sum_range_reflect` is the whole of the bridge —
     exactly as §15's leaf needed it for `W − 1 − j`. -/
 private theorem ladder_reflect (g : Nat → Nat) (L : Nat) :
@@ -3056,7 +3056,7 @@ def idealIQFTCost (wExp nA numMults : Nat) : Cost :=
 /-! ### §18d THE PRICING LEMMAS -/
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★★★ **THE NESTED VARYING-CELL LOOP.**  The inner `forRange`'s lower bound reads the OUTER
+/-- **THE NESTED VARYING-CELL LOOP.**  The inner `forRange`'s lower bound reads the OUTER
 binder, and `cost_unrollAsc_sum` does not care: it is indexed by the trip NUMBER. -/
 theorem gIdealIQFTRead_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (wExpE expWireE mE nAE : GExpr) (mp : MapExpr) (hmp : mp.isId = true)
@@ -3249,7 +3249,7 @@ theorem cliffIdealRead_lookup :
                               (.app "ladderLen"
                                 [.var "wExp", .var "nA", .var "m", .var "i"]))) }) := rfl
 
-/-- ⚠ THE `hle` FOR THE `.sub` IS FREE, AND SAYING SO IS THE POINT: `(x / nA) * nA ≤ x` is
+/-- THE `hle` FOR THE `.sub` IS FREE, AND SAYING SO IS THE POINT: `(x / nA) * nA ≤ x` is
 `Nat.div_mul_le_self`, so no `requires` conjunct is consumed and the value lemma holds at EVERY
 `(wExp, nA, m, i)` — including `nA = 0`, where `evalF_fdiv_nat` and `Nat./` agree on `0`. -/
 theorem ladderLen_value (F : Nat) (c : Ctx) (WE NE ME IE : SExpr) (wExp nA mv i : Nat)
@@ -3283,7 +3283,7 @@ theorem ladderLen_value (F : Nat) (c : Ctx) (WE NE ME IE : SExpr) (wExp nA mv i 
       (ln F))
 
 set_option maxHeartbeats 1000000 in
-/-- The three `Σ`-over-`ladderLen` value lemmas, one shape.  ⚠ The three bodies differ ONLY in the
+/-- The three `Σ`-over-`ladderLen` value lemmas, one shape.  The three bodies differ ONLY in the
 summand wrapper (`min _ 1`, `max (_ − 1) 0`, bare), which is exactly the difference between the `t`,
 `rot` and `clifford` keys. -/
 theorem ladderSum_value (F : Nat) (c : Ctx) (wExp nA mv : Nat)
@@ -3404,7 +3404,7 @@ theorem cliffIdealRead_value (F : Nat) (c : Ctx) (WE NE ME : SExpr) (wExp nA mv 
 
 /-! ### §18f THE CONTEXT, THE PARSE PIN AND THE COLUMN -/
 
-/-- ⚠ `gIdealIQFT`'s `resource` line reads `nE` and `nA`.  A context missing `nA` would divide by
+/-- `gIdealIQFT`'s `resource` line reads `nE` and `nA`.  A context missing `nA` would divide by
 `0` inside `ladderLen` and prove a column about `L = p + i` — LARGER, not smaller, so an "it would
 read as zero" heuristic would not have caught it. -/
 noncomputable def geCtxIQ (dim nA nE : Nat) : Ctx :=
@@ -3427,7 +3427,7 @@ theorem gIdealIQFT_resource_is_the_parse :
       , (ResKey.qubits, .var "nE") ] := rfl
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★ **`gIdealIQFT`'s `resource` COLUMN HOLDS** — and it is this file's FIRST column whose `rot`
+/-- **`gIdealIQFT`'s `resource` COLUMN HOLDS** — and it is this file's FIRST column whose `rot`
 key is not `0`. -/
 theorem gIdealIQFT_R_count_parsed (dim nA nE : Nat) :
     specCostOK geIQFTReq geDefs 64 (geCtxIQ dim nA nE) (idealIQFTCost 1 nA nE) := by
@@ -3476,9 +3476,9 @@ theorem gIdealIQFT_R_count_parsed (dim nA nE : Nat) :
     exact hsum "rotIdealRead" (fun mv => (idealReadCost 1 nA mv).rot)
       (fun c' mv hw hn hm => rotIdealRead_value 61 c' _ _ _ 1 nA mv hw hn hm)
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-- ★★★★★★ **`gIdealIQFT`'s COLUMN, WELDED.** -/
+/-- **`gIdealIQFT`'s COLUMN, WELDED.** -/
 theorem gIdealIQFT_R_count_parsed_holds (dim nA nE : Nat) (env : VarEnv) (off : Nat)
     (expWireE nEE nAE : GExpr) (mp : MapExpr) (hmp : mp.isId = true)
     (hne : nEE.eval env [] = nE) (hn : nAE.eval env [] = nA) :
@@ -3490,11 +3490,11 @@ theorem gIdealIQFT_R_count_parsed_holds (dim nA nE : Nat) (env : VarEnv) (off : 
     (gIdealIQFT_elab_cost env env off expWireE nEE nAE mp hmp nA nE hne hn)
     (gIdealIQFT_R_count_parsed dim nA nE)
 
-/-! ### §18g ⚠ ANTI-VACUITY — EVERY `requires` CONJUNCT CHECKED NUMERICALLY
+/-! ### §18g ANTI-VACUITY — EVERY `requires` CONJUNCT CHECKED NUMERICALLY
 
 `gIdealIQFT` at `expWire = 0, nE = 8, nA = 4`, `dim = 64`:
 `0 < nA = 4` ✓; `0 < nE − nA = 4` ✓; `nE − nA = 4 ≤ nA = 4` ✓; `expWire + nE = 8 ≤ dim = 64` ✓.
-★ AND THE POINT IS NOT VACUOUS EITHER: at this witness the `rot` key is `12`, not `0`, so the
+AND THE POINT IS NOT VACUOUS EITHER: at this witness the `rot` key is `12`, not `0`, so the
 column is about a circuit that genuinely contains synthesised rotations. -/
 
 theorem gIdealIQFT_column_is_satisfiable :
@@ -3505,7 +3505,7 @@ theorem gIdealIQFT_column_is_satisfiable :
   gIdealIQFT_R_count_parsed_holds 64 4 8 [] 0
     (.lit 0) (.lit 8) (.lit 4) MapExpr.idM rfl rfl rfl
 
-/-- ⚠⚠ AND THE NUMBERS ARE NOT `0`.  `{ t := 12, cliff := 32, rot := 12 }` — the pair §10.5 measured
+/-- AND THE NUMBERS ARE NOT `0`.  `{ t := 12, cliff := 32, rot := 12 }` — the pair §10.5 measured
     on 2026-08-25 (then as four windows of width 2); one read per bit is the same gate sequence. -/
 theorem gIdealIQFT_circuit_costs_twelve_rotations :
     Circ.cost? [] []
@@ -3513,7 +3513,7 @@ theorem gIdealIQFT_circuit_costs_twelve_rotations :
         (Circ.call "gIdealIQFT" [.lit 0, .lit 8, .lit 4] MapExpr.idM))
       = some { t := 12, cliff := 32, rot := 12 } := rfl
 
-/-- ★ THE SECOND WIDTH, so the agreement is not a coincidence at one point:
+/-- THE SECOND WIDTH, so the agreement is not a coincidence at one point:
     `(expWire, nE, nA) = (0, 6, 2)` gives `{ t := 6, cliff := 12 }` and `rot = 0` — with registers
     of width `2` every ladder is at most one rung long, so there is nothing to synthesise. -/
 theorem gIdealIQFT_circuit_costs_six_t_at_width_two :
@@ -3526,7 +3526,7 @@ theorem gIdealIQFT_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env []
       (Circ.call "gIdealIQFT" [.lit 0, .lit 8, .lit 4] MapExpr.idM) = none := rfl
 
-/-- ⚠⚠ **THE COLUMN CAN REFUSE, AND THE LADDER IS WHAT IT REFUSES ON.**  Stated at an ARBITRARY
+/-- **THE COLUMN CAN REFUSE, AND THE LADDER IS WHAT IT REFUSES ON.**  Stated at an ARBITRARY
 `Cost`: a witness whose `rot` is not the Σ over `rotIdealRead` is rejected, which is what separates
 a column that reads the ladder LENGTHS from one that only counts gates. -/
 theorem gIdealIQFT_refutes_a_wrong_rot (dim nA nE : Nat) (kc : Cost)
@@ -3546,7 +3546,7 @@ theorem gIdealIQFT_refutes_a_wrong_rot (dim nA nE : Nat) (kc : Cost)
   simp only [idealIQFTCost] at h2
   exact hk (by exact_mod_cast h2.symm)
 
-/-- ⚠ AND THE CONTROL IS INHABITED — at `(nA, nE) = (4, 8)` the true `rot` is `12`, so `11` is
+/-- AND THE CONTROL IS INHABITED — at `(nA, nE) = (4, 8)` the true `rot` is `12`, so `11` is
 REJECTED. -/
 theorem gIdealIQFT_refutes_eleven_rotations :
     ¬ specCostOK geIQFTReq geDefs 64 (geCtxIQ 64 4 8) { rot := 11 } :=

@@ -103,7 +103,7 @@ theorem canon4_acc (e py k : Nat) (he : e < 2 ^ (v "f" + 1)) :
     rw [Nat.testBit_lt_two_pow hlt,
       Nat.testBit_lt_two_pow (lt_of_lt_of_le he (Nat.pow_le_pow_right (by norm_num) (by omega)))]
 
-/-- ★ the fourth loop's member label at the master label's canonical member, with accumulator
+/-- the fourth loop's member label at the master label's canonical member, with accumulator
 `A`, is the master label holding `A` -/
 theorem l4_lab (e py k A : Nat) (hpy : py < 2 ^ (v "ell" + 1)) (q : Nat) (hq : q < v "dim") :
     lab0 w (zr4 w (canon4 w (oneLab v W z y d e py k)).1) A

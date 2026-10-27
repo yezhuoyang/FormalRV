@@ -1,8 +1,8 @@
 /-
-  FormalRV.QParamSpec.CostEnvCongr — ★★★★★★
+  FormalRV.QParamSpec.CostEnvCongr —
   **`Circ.costN?` DOES NOT READ ITS `VarEnv` ON A GROUND CIRCUIT.**
 
-  ⚠⚠ **WHY THIS EXISTS, AND WHAT IT UNBLOCKS.**  `Grover.cost_call_forRange_sum` — the rule for a
+  **WHY THIS EXISTS, AND WHAT IT UNBLOCKS.**  `Grover.cost_call_forRange_sum` — the rule for a
   loop with a VARYING cell — takes TWO environments, and its cell hypothesis is
 
       hcell : ∀ k, (elabAt genv aenv f ((v, lo.eval eenv aenv + k) :: eenv) cell).costN? 0 lenv aenv
@@ -12,7 +12,7 @@
   in this tree is stated with ONE environment in both positions
   (`Circ.cost? env [] (elabAt … env …)`), so **none of them can instantiate `hcell`**.
 
-  ★ That is invisible while the cell is a PRIMITIVE — `maPrepConst` / `maPrepMasked` price their
+  That is invisible while the cell is a PRIMITIVE — `maPrepConst` / `maPrepMasked` price their
   `X` / `CX` cell by `rfl` at any environment, so they never meet it.  It bites the moment the cell
   is A CALL WITH A PROVED COST LEMMA, which is exactly the shape of
   `maModMultConst`, `maModMultInPlace`, `mmInPlace`, the `Windowed` / `UnaryLookup` fold rows and
@@ -20,13 +20,13 @@
   "needs `cost_unrollAsc_sum` at a cell that is itself a call — one step, not a rail hole" was
   wrong: it IS a rail hole, and this is it.
 
-  ⚠ **THE HYPOTHESIS CANNOT BE "the term is closed".**  These rows live at a SYMBOLIC width, where
+  **THE HYPOTHESIS CANNOT BE "the term is closed".**  These rows live at a SYMBOLIC width, where
   `elabAt` produces `unrollAsc … (m+1)` and no kernel reduction finishes.  `isGround` is the right
   hypothesis precisely because it is PROVABLE there without being COMPUTABLE there —
   `Elab.isGround_unrollAsc` discharges it for an unrolled loop from a per-cell witness, which is
   what `Elab.lean` §7b′ says the decidable certificate cannot do.
 
-  ★★ **THE PROOF IS A STRUCTURAL INDUCTION, NOT A COST INDUCTION.**  Nothing here walks a loop or
+  **THE PROOF IS A STRUCTURAL INDUCTION, NOT A COST INDUCTION.**  Nothing here walks a loop or
   re-derives a tally; it is the twin of `CircGround.applyNat_env_congr` and `denote_env_congr` at
   the `Cost` carrier.  `Circ.costN?` (`QParam/GateLang.lean:1997`) reads `env` in exactly three
   arms — `.Rz` (through `k.eval env aenv`), `.ite` (the predicate) and the loop bounds — and
@@ -116,7 +116,7 @@ theorem costN?_cifPar (m : Nat) (env : VarEnv) (aenv : ArrEnv) (v : String) (n c
   | none => rfl
   | some y => simp [cost_zero_add]
 
-/-- ★ **The kept parity node costs its ground body once**, read at any environment — the column a
+/-- **The kept parity node costs its ground body once**, read at any environment — the column a
 resource row needs, with no table to unfold. -/
 theorem costN?_keptParity (m : Nat) (env : VarEnv) (aenv : ArrEnv) (v : String) (n c : GExpr)
     (q : GPred) (b : Circ) (h : isGround (.cifPar v n c q b) = true) :

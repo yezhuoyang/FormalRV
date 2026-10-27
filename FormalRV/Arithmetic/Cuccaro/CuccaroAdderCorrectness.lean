@@ -10,7 +10,7 @@
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
 import FormalRV.Arithmetic.Cuccaro.CuccaroDecoded
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -50,4 +50,4 @@ theorem cuccaro_adder_correct_full (bits q_start a b : Nat)
           (cuccaro_input_F q_start false a b) q_start = false :=
   cuccaro_n_bit_adder_full_primitive bits q_start a b ha hb
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -53,7 +53,7 @@ open FormalRV.Shor.Program.GateLang
 
 /-! ## §1. Extracting the operation supports.
 
-⚠ **Clifford gates must be extracted too, even though they cost nothing.**  They carry data
+**Clifford gates must be extracted too, even though they cost nothing.**  They carry data
 dependencies: GE2021's lookup writes its table rows through CNOTs, so the adder that consumes those
 rows depends on the lookup through gates that are not Toffolis.  A Toffoli-only walk cannot see
 that edge and reports the two stages running concurrently — which is how an early version of this
@@ -71,7 +71,7 @@ paper neglects their time — main.tex:760) but they PROPAGATE ready-times, whic
     exactly `(GateLang.blocksCost p).toff` — that equation is what keeps
     `FormalRV.Examples.Grover.Spec.opSupports_countP_eq_costN_toff` true after the widening.
 
-    ⚠ **THE DECLARED COARSENESS.**  Every emitted block is given the SAME support `s` (target
+    **THE DECLARED COARSENESS.**  Every emitted block is given the SAME support `s` (target
     wires ∪ controls ∪ classical deps).  The real `CCX` tree touches only three of those wires and
     the real `controlled_R` only two, so the schedule this produces SERIALISES blocks that a
     wire-exact model would let share a layer.  That is the conservative direction for a depth
@@ -79,7 +79,7 @@ paper neglects their time — main.tex:760) but they PROPAGATE ready-times, whic
 def blockSupports (s : List Nat) (p : Nat × Nat) : List (Bool × List Nat) :=
   List.replicate p.2 (true, s) ++ List.replicate p.1 (false, s)
 
-/-- ★★ **THE BRIDGE THAT KEEPS THE THREE WALKS PAIRED.**  The tagged-operation count of a block
+/-- **THE BRIDGE THAT KEEPS THE THREE WALKS PAIRED.**  The tagged-operation count of a block
     census IS its `Cost.toff`.  Every new arm of `opSupports` is a `blockSupports` of exactly the
     `ctrlBlocks` census its `costN?` twin prices, so this single lemma discharges all five of the
     widened cases of `FormalRV.Examples.Grover.Spec.opSupports_countP_eq_costN_toff`. -/
@@ -113,7 +113,7 @@ theorem mem_blockSupports_snd {s : List Nat} {p : Nat × Nat} {e : Bool × List 
     `none` in exactly the positions `Circ.costN?` gives `none`, and that is a THEOREM
     (`FormalRV.Examples.Grover.Spec.opSupports_isSome_iff_costN_isSome`), not a comment.
 
-    ⚠⚠ **2026-08-20 — WIDENED IN LOCKSTEP WITH THE TWO COST WALKS.**  This walk used to refuse
+    **2026-08-20 — WIDENED IN LOCKSTEP WITH THE TWO COST WALKS.**  This walk used to refuse
     every control depth past `Gate`'s three-gate ceiling (`.X` at 3+, `.CX` at 2+, `.CCX` at 1+),
     plus `.H` under any control and `.Rz` under two.  `Circ.toBaseCom` lowers all of those — it
     controls each `embedU` LEAF via `BaseUCom.control` — so `GateLang` §9a gave them prices, and
@@ -121,19 +121,19 @@ theorem mem_blockSupports_snd {s : List Nat} {p : Nat × Nat} {e : Bool × List 
     `ctrl w (CCX a b c)` (`none` here against `some 6` there).  This is the same lockstep the
     2026-08-17 `.inv` widening required; the precedent is recorded at §19 of `Grover.lean`.
 
-    ★ THE OLD VALUES SURVIVE UNCHANGED at every depth the old walk accepted, because
+    THE OLD VALUES SURVIVE UNCHANGED at every depth the old walk accepted, because
     `blockSupports s (ctrlBlocks 0 (0,1))` is DEFINITIONALLY `[(true, s)]` — the single tagged
     Toffoli the walk used to emit for `CCX`-at-0 / `CX`-at-1 / `X`-at-2 is the `k = 0` instance of
     the block recursion, not a case that was replaced.
 
-    ⚠ Consequence to be aware of when reading depth numbers: `supportsOf` is `(opSupports …).getD
+    Consequence to be aware of when reading depth numbers: `supportsOf` is `(opSupports …).getD
     []`, so on a program containing a controlled Toffoli this walk used to return `[]` and every
     depth/width claim about it was the vacuous `0`.  Those programs now get a REAL depth.  Numbers
     move only where they were previously refusal-satisfiable. -/
 def opSupports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat) :
     Circ → Option (List (Bool × List Nat))
   | .skip        => some []
-  -- ⚠⚠ **EVERY ARM THE OLD WALK ACCEPTED IS WRITTEN OUT VERBATIM, NOT ROUTED THROUGH
+  -- **EVERY ARM THE OLD WALK ACCEPTED IS WRITTEN OUT VERBATIM, NOT ROUTED THROUGH
   -- `blockSupports`.**  The `blockSupports` form is DEFINITIONALLY equal at those depths
   -- (`blockSupports_one_toffoli`), but it is not `simp`-transparent, and ~15 shipped proofs in
   -- `FormalRV/QParamSpec/{Grover,MeasAdder}Depth.lean` close their supports goals with `simp; rfl`.
@@ -176,12 +176,12 @@ def opSupports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat
         some [(false, (off + q.eval env aenv) :: (off + c.eval env aenv) :: deps)] else none
   | .prim _ _    => none
   | .call _ _ _  => none
-  -- ★★ PAIRED with the two cost walks: `opSupports_countP_eq_costN_toff`
+  -- PAIRED with the two cost walks: `opSupports_countP_eq_costN_toff`
   -- (`FormalRV/QParamSpec/Grover.lean`) relates this to `costN?`, so leaving this at `none` while
   -- `costN?` charges the body would REFUTE that theorem at `.inv (.CCX a b d)`.
   | .cif c b     =>
       if ctrls.isEmpty then opSupports env aenv off [] ((off + c.eval env aenv) :: deps) b else none
-  -- ★★ PAIRED with `costN?`'s `.cifPar` arm: the body ONCE, depending on every selected record.
+  -- PAIRED with `costN?`'s `.cifPar` arm: the body ONCE, depending on every selected record.
   --   The body under the binder, as the one-trip loop `v ∈ [0, 1)` the cost walk charges, at the
   --   same control depth.
   | .cifPar v n c q b =>
@@ -328,7 +328,7 @@ private def disjointCXLayer (n : Nat) : Circ :=
 private def sharedControlLayer (n : Nat) : Circ :=
   Circ.ctrl (lit 9999) (disjointCXLayer n)
 
--- ★ SERIAL is serial: depth n, every layer width 1.
+-- SERIAL is serial: depth n, every layer width 1.
 #guard
   (List.range 8).all fun i =>
     let n := i + 1
@@ -336,7 +336,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
       (toffoliDepth [] [] (serialChain n) == n
         && maxLayerWidth [] [] (serialChain n) == 1)
 
--- ★ DISJOINT is parallel: depth 1, one layer of width n.
+-- DISJOINT is parallel: depth 1, one layer of width n.
 #guard
   (List.range 8).all fun i =>
     let n := i + 1
@@ -344,7 +344,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
       (toffoliDepth [] [] (disjointLayer n) == 1
         && maxLayerWidth [] [] (disjointLayer n) == n)
 
--- ★★ ATTRIBUTABLE NEGATIVE CONTROL.  Adding ONE shared control to the fully-parallel layer
+-- ATTRIBUTABLE NEGATIVE CONTROL.  Adding ONE shared control to the fully-parallel layer
 --    collapses it to fully serial.  Naming the shared wire (9999) is what makes the failure
 --    attributable: the depth changes because of THAT wire and nothing else.  An extractor that
 --    dropped `ctrl` would report depth 1 here and every controlled-adder claim built on it would
@@ -359,7 +359,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
         && toffTotal [] [] (sharedControlLayer n) == toffTotal [] [] (disjointLayer n)
         && (n == 1 || toffoliDepth [] [] (sharedControlLayer n) != toffoliDepth [] [] (disjointLayer n)))
 
--- ★★★ ⚠⚠ **INVERTED 2026-08-20 — THIS GUARD USED TO ASSERT THE OPPOSITE, AND IT WAS WRONG.**
+-- **INVERTED 2026-08-20 — THIS GUARD USED TO ASSERT THE OPPOSITE, AND IT WAS WRONG.**
 --
 --     It read: "you cannot control a Toffoli in this gate set at all … `xCtrlCost 3` is `none`
 --     and the circuit has neither a cost nor a layer structure.  Both walks agree."  The two
@@ -372,7 +372,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
 --     9 controlled rotations, with no ancilla** — the 15-leaf `CCX` tree with each of its 6 CNOTs
 --     promoted to a `CCX` tree and each of its 9 single-qubit gates to a `controlled_R` block.
 --
---     ⚠ WHAT THIS DOES **NOT** LICENSE, and the Cain–Xu reading below still stands: "control
+--     WHAT THIS DOES **NOT** LICENSE, and the Cain–Xu reading below still stands: "control
 --     every gate of the QCLA on the same wire" is now a circuit with a cost, but that cost is
 --     ~9.36× per control level, so it is not the `4 log n` Cain–Xu quote for the controlled case
 --     (main.tex:760).  A cheap controlled QCLA still has to be BUILT (fan-out, or a redesigned
@@ -386,7 +386,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
       -- and the layering walk emits exactly the 6 Toffoli blocks the ledger charges
       && toffTotal [] [] ctrlToff == 6)
 
--- ★★★ THE CLIFFORD-DEPENDENCY REGRESSION.  Two disjoint Toffolis run in one layer; route a CNOT
+-- THE CLIFFORD-DEPENDENCY REGRESSION.  Two disjoint Toffolis run in one layer; route a CNOT
 --     between their targets and they must serialise, even though the CNOT costs nothing and
 --     occupies no layer.  This is the edge an earlier Toffoli-only walk could not see, and it is
 --     the edge that carries GE2021's lookup output into its adder.
@@ -399,7 +399,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
       && toffoliDepth [] [] linked == 2 && maxLayerWidth [] [] linked == 1
       && toffTotal [] [] indep == toffTotal [] [] linked)
 
--- ★★★ THE ANTI-VACUITY LINK: total width = the cost model's Toffoli count, on every test circuit.
+-- THE ANTI-VACUITY LINK: total width = the cost model's Toffoli count, on every test circuit.
 --     Without this the histogram could describe a different circuit than the resource ledger.
 #guard
   (List.range 8).all fun i =>
@@ -408,7 +408,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
       rep s!"width sum = toff count (n={n}): {toffTotal [] [] c} vs {(Circ.cost [] [] c).toff}"
         (toffTotal [] [] c == (Circ.cost [] [] c).toff || (Circ.cost [] [] c).toff == 0)
 
--- ★★ BATCHING.  A single layer of width `w` needs `⌈w/P⌉` batches, so the naive "one batch per
+-- BATCHING.  A single layer of width `w` needs `⌈w/P⌉` batches, so the naive "one batch per
 --    layer" reading under-counts by exactly `⌈w/P⌉ − 1` whenever `w > P`.
 #guard
   rep s!"batching: 2048-wide layer at P=1160 needs {batchCount 1160 [2048]} batches, not 1"
@@ -420,7 +420,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
 
 /-! ## §5. THE ASAP SCHEDULER, HOISTED FROM `FormalRV/QParam/ExA_Reversible.lean`
 
-⚠ RECONSTRUCTED 2026-08-16 after this section was lost from the working tree (it was uncommitted).
+RECONSTRUCTED 2026-08-16 after this section was lost from the working tree (it was uncommitted).
 Every definition below is PINNED BY A PROOF IN `FormalRV/QParam/DepthOne.lean`, which is why this is
 a reconstruction and not a guess:
 
@@ -431,8 +431,8 @@ a reconstruction and not a guess:
   * `asapAcc` — `DepthOne.schedAll_eq` steps it to `(max d (tickOf ready s), readyAfter ready s)`;
   * `asapAcc_fst` / `asapDepth_eq_acc` — `DepthOne.exH_circDepth_eq` consumes them by name.
 
-★ THE RECONSTRUCTION IS SELF-VERIFYING: if any body here were wrong those four proofs would not
-compile.  ⚠ Do not "simplify" these — `asapFrom` and `asapAcc` are two presentations (recursive and
+THE RECONSTRUCTION IS SELF-VERIFYING: if any body here were wrong those four proofs would not
+compile.  Do not "simplify" these — `asapFrom` and `asapAcc` are two presentations (recursive and
 accumulator) of ONE schedule, and `asapAcc_fst` is the bridge; collapsing them would break `ExH`. -/
 
 /-- The tick at which an operation with support `s` may run, given per-wire ready times. -/
@@ -457,7 +457,7 @@ def asapAcc : Nat × (Nat → Nat) → List (List Nat) → Nat × (Nat → Nat)
   | p,          []     => p
   | (d, ready), s :: r => asapAcc (max d (tickOf ready s), readyAfter ready s) r
 
-/-- ★ THE BRIDGE between the two presentations, at an ARBITRARY starting accumulator — which is
+/-- THE BRIDGE between the two presentations, at an ARBITRARY starting accumulator — which is
     what makes the induction in `DepthOne.exH_circDepth_eq` go through. -/
 theorem asapAcc_fst : ∀ (l : List (List Nat)) (d : Nat) (ready : Nat → Nat),
     (asapAcc (d, ready) l).1 = max d (asapFrom ready l) := by

@@ -62,7 +62,7 @@ theorem vOutA_apply (v : String → Nat) (tanf : Nat → Nat) (g : Nat → ℂ) 
       f_to_vec (v "dim") (hLab v p.1 p.2.1 p.2.2 (accN v tanf p.2.1 p.2.2 (v "W3b"))) := by
   simp [vOutA, LinearMap.sum_apply]
 
-/-- ★ The HalfA row on its whole family at one amplitude table. -/
+/-- The HalfA row on its whole family at one amplitude table. -/
 theorem rowA_family (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -119,7 +119,7 @@ theorem hEnc_injective (v : String → Nat) (p q : Nat × Nat × Nat) (hp : p �
   have e3 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he2)
   exact Prod.ext e1 (Prod.ext e2 e3)
 
-/-- ★ The HalfA row on the pair of any two of its members. -/
+/-- The HalfA row on the pair of any two of its members. -/
 theorem rowA_members (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -184,7 +184,7 @@ theorem vOutB_apply (v : String → Nat) (tanf : Nat → Nat) (g : Nat → ℂ) 
           (accNB v tanf p.2.2.2 p.2.1 p.2.2.1 (v "W3b"))) := by
   simp [vOutB, LinearMap.sum_apply, smul_smul]
 
-/-- ★ The HalfB row on its whole family at one amplitude table. -/
+/-- The HalfB row on its whole family at one amplitude table. -/
 theorem rowB_family (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -246,7 +246,7 @@ theorem hbEnc_injective (v : String → Nat) (p q : Nat × Nat × Nat × Nat) (h
   have e4 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he3)
   exact Prod.ext e1 (Prod.ext e2 (Prod.ext e3 e4))
 
-/-- ★ The HalfB row on the pair of any two of its members, with their phase products. -/
+/-- The HalfB row on the pair of any two of its members, with their phase products. -/
 theorem rowB_members (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -299,7 +299,7 @@ noncomputable def vOutV (v : String → Nat) :
   ∑ z ∈ Finset.range (2 ^ v "dim"), (LinearMap.proj z).smulRight
     (((-1 : ℂ) ^ HoareVentFull.cnt v z (v "width")) • f_to_vec (v "dim") (lab v z))
 
-/-- ★ The vent row on its whole family at one amplitude table (it names every wire). -/
+/-- The vent row on its whole family at one amplitude table (it names every wire). -/
 theorem rowV_family (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (h : Geometry v) (g : Nat → ℂ) :
     c_eval (HoareVent.command v) (vInV v g * (vInV v g)ᴴ) = vOutV v g * (vOutV v g)ᴴ := by
@@ -347,7 +347,7 @@ theorem rowV_family (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   rw [hE, hv2, ← hout]
   rfl
 
-/-- ★ The vent row on the pair of any two of its members: the two record-word signs. -/
+/-- The vent row on the pair of any two of its members: the two record-word signs. -/
 theorem rowV_members (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (h : Geometry v) (z z' : Nat) (hz : z < 2 ^ v "dim") (hz' : z' < 2 ^ v "dim") :
     c_eval (HoareVent.command v) (outerOf (v "dim") (lab v z) (lab v z')) =

@@ -54,7 +54,7 @@
   unresolved `inv`, and `ctrl`; §2 carries `c.ctrlFree = true` as a hypothesis, following the
   repo's own `applyNat_eq_toGate` (ProgramAdapters/CircGateBridge.lean:116).
 
-  ⚠ **`shorProgram` itself is NOT in this fragment** — it is three `prim`s wrapped around
+  **`shorProgram` itself is NOT in this fragment** — it is three `prim`s wrapped around
   `ctrl (var "j") (…)`, and `Gate.ctrlBy .CCX = none` (GateLang.lean:966), so `Circ.cost?` is
   ALREADY `none` on it before any descent exists.  §4 compiles the modular multiplier, which is
   the QPE loop body with the control wrapper removed.  That is a strictly smaller object than
@@ -116,7 +116,7 @@ open FormalRV.PauliRotation
 open FormalRV.PPM.Prog
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework (Gate update update_apply)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Resource (width)
 
 
@@ -359,7 +359,7 @@ control context through `rots?` and replacing `toGate?` with `ctrlAnc ∘ toGate
 reference.  Until then the assembly below carries `ctrlFree` — the boundary is a hypothesis of
 the theorem, not a remark in a docstring. -/
 
-/-- **★ ASSEMBLY.**  One rule application per constructor.  All the mathematics is in the rules;
+/-- **ASSEMBLY.**  One rule application per constructor.  All the mathematics is in the rules;
 this is bookkeeping, which is what a rule-by-rule presentation is for. -/
 theorem soundAt : ∀ (c : Circ), c.ctrlFree = true →
     ∀ (env : VarEnv) (aenv : ArrEnv) (off : Nat), SoundAt env aenv off c := by
@@ -409,7 +409,7 @@ theorem toPPM?_eq (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv : Arr
     Circ.toPPM? env aenv off a s c = some (lowerFlat a s (gateRots (gateShift off g))) := by
   simp [Circ.toPPM?, rots?_eq_toGate? c hf env aenv off, hg]
 
-/-- **★★ COMPILATION CORRECTNESS.**  The PPM program obtained by walking the `Circ` AST
+/-- **COMPILATION CORRECTNESS.**  The PPM program obtained by walking the `Circ` AST
 realises, ON EVERY MEASUREMENT BRANCH, the program's own `Gate`-IR basis-state semantics
 `applyMat`, up to the explicit branch scalar and global phase.
 
@@ -443,7 +443,7 @@ theorem tcount_gateShift (off : Nat) : ∀ g : Gate,
   | CCX a b c => rfl
   | seq g h ih1 ih2 => simp [gateShift, FormalRV.Framework.Gate.tcount, ih1, ih2]
 
-/-- **★★ THE ANCHOR.**  The number of magic `T` states the compiled PPM program consumes equals
+/-- **THE ANCHOR.**  The number of magic `T` states the compiled PPM program consumes equals
 the `T`-count of the source program's own `Gate` semantics.
 
 This is the obligation that makes the resource column mean something: an ERASING compiler (one
@@ -575,7 +575,7 @@ theorem ctrlAnc_mono (c : Nat) : ∀ (g : Gate) (anc : Nat), anc ≤ (ctrlAnc c 
   | CCX a b t => intro anc; exact Nat.le_succ _
   | seq p q ihp ihq => intro anc; exact Nat.le_trans (ihp anc) (ihq _)
 
-/-- **★★ TOTAL CONTROL IS CORRECT.**  With one fresh ancilla per Toffoli, the controlled gate
+/-- **TOTAL CONTROL IS CORRECT.**  With one fresh ancilla per Toffoli, the controlled gate
 acts as `g` when the control is set and as the identity when it is not — and every ancilla is
 restored, which is what the equation says (the right-hand side never mentions them). -/
 theorem applyNat_ctrlAnc (c : Nat) : ∀ (g : Gate) (anc : Nat) (f : Nat → Bool),

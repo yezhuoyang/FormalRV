@@ -44,7 +44,7 @@ theorem ph_scale (a m : Nat) : ∀ k, ph (2 ^ k * a) (m + k) = ph a m
     rw [show 2 ^ (k + 1) * a = 2 * (2 ^ k * a) by ring, show m + (k + 1) = (m + k) + 1 from rfl,
       ph_double, ph_scale a m k]
 
-/-- ★ the ladder's phase step -/
+/-- the ladder's phase step -/
 theorem ladder_phase (A w Y y R rA : Nat) :
     ph (Y * rA) A * ph ((Y + 2 ^ A * y) * R) (A + w)
       = ph ((Y + 2 ^ A * y) * (2 ^ w * rA + R)) (A + w) := by
@@ -145,7 +145,7 @@ theorem ladder_step (dim b0 w N z : Nat) :
           * ph ((Y + 2 ^ (N * w) * y) * revN w (getRegN z (b0 + N * w) w)) (N * w + w)) by ring,
     ladder_phase, ← pow_add]
 
-/-- ★★ **A LADDER OF READ ROWS IS THE FOURIER TRANSFORM OF ITS REGISTER.** -/
+/-- **A LADDER OF READ ROWS IS THE FOURIER TRANSFORM OF ITS REGISTER.** -/
 theorem ladder_fold {dim b0 w : Nat} (C : Nat → BaseCom dim) :
     ∀ N, (∀ i, i < N → PairAction (C i) id (ladOut dim b0 w i)) → b0 + N * w ≤ dim →
       PairAction ((List.range N).foldl (fun acc i ↦ Com.useq acc (C i)) Com.cskip) id
@@ -229,7 +229,7 @@ theorem iqft_combine (dim E w K K' z : Nat) :
   congr 1
   ring
 
-/-- ★★ **A FOLD OF IQFT READ ROWS IS THE TWO-REGISTER FOURIER TRANSFORM.** Reads `0 … K-1`
+/-- **A FOLD OF IQFT READ ROWS IS THE TWO-REGISTER FOURIER TRANSFORM.** Reads `0 … K-1`
 build the low register, reads `K … M-1` the high one. -/
 theorem iqft_fold {dim E w K M : Nat} (C : Nat → BaseCom dim) (hw : 0 < w) (hKM : K ≤ M)
     (hB : (M - K) * w ≤ K * w) (hfit : E + M * w ≤ dim)

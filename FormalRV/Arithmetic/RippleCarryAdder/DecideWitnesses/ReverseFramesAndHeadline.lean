@@ -8,7 +8,7 @@
 -/
 import FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.ReverseStepScaffold
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -542,4 +542,4 @@ theorem gidney_propagation_reverse_at_target_eq_interior_reverse
                 (by unfold carry_idx target_idx; omega))
             simpa [hjeq] using key
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

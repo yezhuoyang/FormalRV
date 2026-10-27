@@ -121,7 +121,7 @@ def cascadePerm (n : Nat) : List Nat :=
 /-- The index permutation `revPerm n` induces. -/
 def revPermPerm (n : Nat) : List Nat := (List.range (2 ^ n)).map (bitReverseVal n)
 
-/-- **★ MEASUREMENT 1b — THE HEADLINE MEASUREMENT (kernel-checked).**  The wire-reversing SWAP
+/-- **MEASUREMENT 1b — THE HEADLINE MEASUREMENT (kernel-checked).**  The wire-reversing SWAP
 cascade and the bit-reversing index permutation are THE SAME PERMUTATION, at every `n = 0..4`.
 (A priori they need not have been: one reverses wires, the other reverses bits of the numeric
 index.  They coincide precisely because `uc_eval` reads wire `q` as bit `n-1-q`.) -/
@@ -172,7 +172,7 @@ def msbSupport (n j t : Nat) : List Nat :=
 def lsbSupport (n j t : Nat) : List Nat :=
   (List.range (2 ^ n)).filter (fun w => w.testBit j && w.testBit t)
 
-/-- **★ MEASUREMENT 1d.**  For EVERY `(j,t)` the real ladder uses at `n = 3` and `n = 4`,
+/-- **MEASUREMENT 1d.**  For EVERY `(j,t)` the real ladder uses at `n = 3` and `n = 4`,
 `bitReverseVal n` maps the MSB support onto the LSB support as a SET.  (Sorted, because the
 `filter`/`map` orders differ.) -/
 def supportTransported (n j t : Nat) : Bool :=
@@ -236,7 +236,7 @@ theorem funbool_to_nat_applySwapsFrom (n : Nat) (f : Nat → Bool) :
   refine funbool_to_nat_congr n _ _ (fun i hi => ?_)
   rw [FormalRV.SQIRPort.applySwapsFrom_apply n f i hi, funbool_to_nat_testBit n f i hi]
 
-/-- **★★★ TARGET 1, CLOSED.**  `uc_eval` of the REAL bit-reversal SWAP cascade is EXACTLY the
+/-- **TARGET 1, CLOSED.**  `uc_eval` of the REAL bit-reversal SWAP cascade is EXACTLY the
 bit-reversal permutation matrix `revPerm n` that `Descent/DictionaryLeg.lean`'s entire dictionary
 conjugates by — no conjugation, no scalar, no phase.
 
@@ -256,7 +256,7 @@ theorem bit_reversal_swaps_eq_revPerm (n : Nat) (hn : 0 < n) :
 at the angle the REAL ladder uses, `lam = −(π / 2^(j−t))`, is the per-gate dictionary entry for
 `inverse_qft_phase_ladder`. -/
 
-/-- **★ TARGET 2, CLOSED.**  The per-gate dictionary entry AT THE REAL LADDER'S GATES: control
+/-- **TARGET 2, CLOSED.**  The per-gate dictionary entry AT THE REAL LADDER'S GATES: control
 `j`, target `t`, angle `−π/2^(j−t)`.  Same wire labels on both sides, same bit-reversal
 conjugation, no extra phase. -/
 theorem ladder_gate_dictionary (n j t : Nat) (ht : t < n) (hj : j < n) (hjt : t < j) :
@@ -310,7 +310,7 @@ theorem mem_ladder_range (n t : Nat) (ht : t < n) :
   rw [List.mem_range'_1] at hk
   omega
 
-/-- **★★★ TARGET 3, CLOSED — THE REAL LADDER.**  `uc_eval` of the REAL
+/-- **TARGET 3, CLOSED — THE REAL LADDER.**  `uc_eval` of the REAL
 `FormalRV.SQIRPort.inverse_qft_phase_ladder n t` is the bit-reversal conjugate of its
 LSB-convention twin, with ONE explicit real scalar `√2/2` (the ladder's single Hadamard; the
 rotation IR carries that factor in its global phase instead).  Wire labels are unchanged on both
@@ -345,7 +345,7 @@ noncomputable def countdownLSB (n : Nat) : Nat → Square n
   | 0 => 1
   | k + 1 => countdownLSB n k * (FormalRV.PauliRotation.hadSum n k * ladderFoldLSB n k)
 
-/-- **★★ The countdown transports**, with one `√2/2` per ladder (i.e. per Hadamard). -/
+/-- **The countdown transports**, with one `√2/2` per ladder (i.e. per Hadamard). -/
 theorem countdown_dictionary (n : Nat) (hn : 0 < n) :
     ∀ k, k ≤ n →
       (uc_eval (FormalRV.SQIRPort.real_QFTinv_layer.countdown n k : BaseUCom n) : Square n)
@@ -365,7 +365,7 @@ theorem countdown_dictionary (n : Nat) (hn : 0 < n) :
       congr 1
       ring
 
-/-- **★★★ TARGET 4, CLOSED — THE REAL `real_QFTinv_layer`.**
+/-- **TARGET 4, CLOSED — THE REAL `real_QFTinv_layer`.**
 
     uc_eval (real_QFTinv_layer n) = (√2/2)^n • (revPerm n * countdownLSB n n)
 
@@ -392,7 +392,7 @@ example : bitReverseVal 3 1 = 4 := by decide
 example : bitReverseVal 4 1 = 8 := by decide
 example : bitReverseVal 5 1 = 16 := by decide
 
-/-- **★ NON-TRIVIALITY.**  For `n ≥ 2` the bit-reversal permutation is NOT the identity matrix, so
+/-- **NON-TRIVIALITY.**  For `n ≥ 2` the bit-reversal permutation is NOT the identity matrix, so
 the single leading `revPerm n` in `real_QFTinv_layer_dictionary` is genuine content: the real
 inverse-QFT layer is NOT its LSB-convention twin up to a scalar. -/
 theorem revPerm_ne_one (n : Nat) (hn : 2 ≤ n) : revPerm n ≠ (1 : Square n) := by

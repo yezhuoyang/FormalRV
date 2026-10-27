@@ -8,7 +8,7 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant
 import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.SwapQStart
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 /-! ## Per-position behavior of `modmult_swap_acc_mult_aux`. -/
@@ -233,4 +233,4 @@ theorem modmult_swap_acc_mult_apply
           rw [if_neg (by omega : ¬ q < 2 + 2 * bits + 1 + bits)]
           rw [if_neg (by omega : ¬ q < 2 + 2 * bits + 1 + bits)]
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

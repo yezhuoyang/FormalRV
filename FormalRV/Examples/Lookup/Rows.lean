@@ -6,7 +6,7 @@
   the word width `W`, all four band bases, `posStride`, both segment slack parameters, the record
   base, `dim`, and an **arbitrary Nat-valued table**.
 
-  ## ⚠⚠ READ THIS BEFORE CITING THEM — TWO SIDE CONDITIONS THE OTHER `_correct` ROWS DO NOT CARRY
+  ## READ THIS BEFORE CITING THEM — TWO SIDE CONDITIONS THE OTHER `_correct` ROWS DO NOT CARRY
 
   `mcz_correct`, `djOracle_correct`, `gadgetPaper_correct` and `RowClose.shor_correct` thread their
   `lookupVar` hypotheses through `valN_var` natively.  These three go through a CONGRUENCE
@@ -20,7 +20,7 @@
      `.idx` and the family name in `.amp`, and `Band.varsOf` records no register — the congruence
      has no name list to localise those three lookups against.
 
-  ★ Both are conditions on the SHAPE of the context, not on the block's mathematics, and both are
+  Both are conditions on the SHAPE of the context, not on the block's mathematics, and both are
   discharged UNCONDITIONALLY at four structurally different contexts in `SegCohArbCtx` §5–§7
   (including one with reversed bindings, one with junk shadowing `segLen`/`segStride`/`cb`/`dim`,
   and one carrying wrong duplicate bindings for all nine named parameters).  They are also
@@ -29,12 +29,12 @@
   `evalF_congr_step → … → specTriple_congr` chain with `S : List String` replaced by a predicate —
   no new mathematics.  Until then, this difference is stated wherever these rows are advertised.
 
-  ⚠ `lookup_correct` pins `base = tOff = 0`.  That is CORRECT, not a gap: `Lookup.prog`'s
+  `lookup_correct` pins `base = tOff = 0`.  That is CORRECT, not a gap: `Lookup.prog`'s
   `program lookup` line passes `0, 0`, and its channel is `lkProgC`'s own `toBaseCom`.
-  ⚠ `0 < posStride` is the block's own `requires` conjunct 3 and is PROVED load-bearing
+  `0 < posStride` is the block's own `requires` conjunct 3 and is PROVED load-bearing
   (`SegCohStridedLeaf.strideBasisClaim_fails_at_posStride_zero`): at stride 0 every trip targets
   the same wire, so a two-bit table row emits `CX;CX` = identity while the law claims one flip.
-  ⚠ `posB + posS * W ≤ ct` is supplied by the CALLERS, not by `unaryQROMSegCoh`'s own `requires` —
+  `posB + posS * W ≤ ct` is supplied by the CALLERS, not by `unaryQROMSegCoh`'s own `requires` —
   see `SegCohInclusion.inclusion_is_false_without_the_ordered_pos_ctl_bound`, a compiled
   counterexample at which all thirteen of that block's conjuncts hold.
 
@@ -65,7 +65,7 @@ open FormalRV.Framework
 
 /-! ## §0 THE LEDGER BINDING
 
-⚠ `scripts/surveys/survey_basis_rows.py` only scans lean files that THEMSELVES bind a `Corpus/` `.prog`.
+`scripts/surveys/survey_basis_rows.py` only scans lean files that THEMSELVES bind a `Corpus/` `.prog`.
 Without these three lines the rows below would be PROVED AND UNCOUNTED — which is exactly what
 happened to `shor_correct` until `Audit/Vanilla/RowClose.lean` got its own binding.  The `rfl` pins
 are the point: they prove the locally bound `Req`s ARE the ones `Corpus/Lookup/Proof.lean` binds. -/
@@ -80,7 +80,7 @@ theorem lkLookupReqRow_is_the_corpus_req : lkLookupReqRow = lkLookupReq := rfl
 
 /-! ## §1 THE THREE ROWS -/
 
-/-- ★★★★★★★ **THE `unaryQROMSegCoh` ROW.**  Arbitrary `c : Ctx`, arbitrary table, arbitrary
+/-- **THE `unaryQROMSegCoh` ROW.**  Arbitrary `c : Ctx`, arbitrary table, arbitrary
     `base`/`tOff`, arbitrary `posStride > 0`, symbolic `d` and `W`, all four band bases free. -/
 theorem unaryQROMSegCoh_correct
     (c : Ctx) (extra : VarEnv)
@@ -99,7 +99,7 @@ theorem unaryQROMSegCoh_correct
   ArbCtx.lkSeg_row_at_an_arbitrary_ctx c extra d W addrB ancB posB posS sl ss ct base tOff cb dim
     tv tf hc htf hWf hps haa hap hpc hcc hcd htgt C hC
 
-/-- ★★★★★★★ **THE `unaryQROMCoh` ROW.**  Its body is one call to `unaryQROMSegCoh` at `u = 1`, so
+/-- **THE `unaryQROMCoh` ROW.**  Its body is one call to `unaryQROMSegCoh` at `u = 1`, so
     `SegToCoh.lkCoh_row_of_lkSeg_row_generic` — generic in `c` and mentioning no band — carries the
     segment row across with no further circuit work, at the SAME arbitrary offsets. -/
 theorem unaryQROMCoh_correct
@@ -120,8 +120,8 @@ theorem unaryQROMCoh_correct
     (unaryQROMSegCoh_correct c extra d W addrB ancB posB posS sl ss ct base tOff cb dim tv tf
       hc htf hWf hps haa hap hpc hcc hcd htgt C hC)
 
-/-- ★★★★★★★ **THE `lookup` ROW**, against `lkProgC`'s OWN `toBaseCom` — not an assembled channel.
-    ⚠ `base = tOff = 0` here is FORCED BY THE PROGRAM, not a residual pin: `Lookup.prog`'s
+/-- **THE `lookup` ROW**, against `lkProgC`'s OWN `toBaseCom` — not an assembled channel.
+    `base = tOff = 0` here is FORCED BY THE PROGRAM, not a residual pin: `Lookup.prog`'s
     `program lookup` line passes `0, 0`. -/
 theorem lookup_correct
     (c : Ctx) (extra : VarEnv) (d W addrB ancB posB posS ct dim : Nat)

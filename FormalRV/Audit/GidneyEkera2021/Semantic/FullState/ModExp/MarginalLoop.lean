@@ -23,7 +23,7 @@ open scoped ComplexOrder
 theorem gapRest_empty (dim a : Nat) (ha : a ≤ dim) : restWires dim (gapWires dim a a) = [] :=
   List.eq_nil_iff_forall_not_mem.mpr (fun w hw ↦ by have := (mem_gapRest ha w).mp hw; omega)
 
-/-- ★★ **The measured loop, after earlier records.** `st k` is the word before cell `k`, records
+/-- **The measured loop, after earlier records.** `st k` is the word before cell `k`, records
 cleared. -/
 theorem margLoopFrom {dim c0 : Nat} (off : Nat → Nat) (C : Nat → BaseCom dim)
     (inp out st : Nat → Nat → Nat) :
@@ -74,7 +74,7 @@ theorem margLoopFrom {dim c0 : Nat} (off : Nat → Nat) (C : Nat → BaseCom dim
       forgetRest_perm dim (gapRest_split2 (a := c0) (b := off n) (c := off (n + 1))
         (h0 n (by omega)) hle hd), s, hfun]
 
-/-- ★★ **The measured loop.** `st k` is the word before cell `k`, records cleared; cell `k`
+/-- **The measured loop.** `st k` is the word before cell `k`, records cleared; cell `k`
 records into `[cb + k·M, cb + k·M + M)`. -/
 theorem margLoop {dim cb M : Nat} (C : Nat → BaseCom dim) (inp out st : Nat → Nat → Nat) :
     ∀ (n : Nat), cb + n * M ≤ dim →

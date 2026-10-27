@@ -129,7 +129,7 @@ variable {dim : Nat} (bandA bandB : List Nat) (hA : ∀ w ∈ bandA, w < dim)
 include hA hB hLA hLV hLB hLVd hLBd hws hwsd rowsA hpiA rowsV hφV rowsS hkeepS hpiS rowsB hkeepB
   hpiB hφB h0A h1V h3B h3W
 
-/-- ★ The round as four retained-marginal stages: the output, with both record bands
+/-- The round as four retained-marginal stages: the output, with both record bands
 forgotten, is the family moved by the four label maps and weighted by the two sign phases. -/
 theorem round_chain :
     forgetRest dim (bandB ++ bandA)

@@ -2,7 +2,7 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircTwoRailBridge
 import FormalRV.Verifier.ProofGate
 
 /-!
-# ★★★★★★ THE SIGNED BASIS ACTION — the semantics the vent needs, and the one the repo lacked
+# THE SIGNED BASIS ACTION — the semantics the vent needs, and the one the repo lacked
 
 ## The gap this closes, stated as a theorem rather than as prose
 
@@ -19,7 +19,7 @@ whose conclusion is about `pureOf` can constrain a sign, no matter how many hypo
 `sign_is_invisible_to_pureOf` (§6) proves exactly that, and
 `Direct.DensityParametric.dSem_cannot_see_controlled_phase` is its syntactic shadow.
 
-⚠ It is ALSO not enough to move to vectors and keep a single basis state.  On `|f⟩` there is only
+It is ALSO not enough to move to vectors and keep a single basis state.  On `|f⟩` there is only
 ONE branch, so any sign is a GLOBAL phase and is physically meaningless.  A sign becomes observable
 only across a SUPERPOSITION.  That is why §4, not §2, is the load-bearing section, and why
 `sign_is_visible_on_a_superposition` (§6) is the control that shows this layer is not redundant.
@@ -110,7 +110,7 @@ theorem signed_CCX (dim a b c : Nat) (ha : a < dim) (hb : b < dim) (hc : c < dim
   rw [f_to_vec_CCX_proved dim a b c ha hb hc hab hac hbc f]
   simp [sgn]
 
-/-- **★★★★★ `Z` — the identity on bit values, and a NON-TRIVIAL sign.**
+/-- **`Z` — the identity on bit values, and a NON-TRIVIAL sign.**
 
 This is the whole point.  `π` is `id`, so every bit-value semantics in the repo — `applyNat`,
 `denote`, `dSem` — sends this gate to `skip`.  `σ` is `fun f => f n`, which is not constantly
@@ -135,7 +135,7 @@ theorem signed_seq {dim : Nat} {u₁ u₂ : BaseUCom dim} {σ₁ σ₂ π₁ π�
   show uc_eval u₂ * uc_eval u₁ * f_to_vec dim f = _
   rw [Matrix.mul_assoc, h₁ f, Matrix.mul_smul, h₂ (π₁ f), smul_smul, sgn_xor]
 
-/-! ## §4. ★★★★★★ TRANSPORT TO A SUPERPOSITION — the load-bearing section
+/-! ## §4. TRANSPORT TO A SUPERPOSITION — the load-bearing section
 
 §2 and §3 are still one-branch statements, and a sign on one branch is a global phase.  Here the
 sign becomes a RELATIVE phase: each branch of the superposition picks up its own `σ`. -/
@@ -152,14 +152,14 @@ theorem signed_superposition {dim : Nat} {ι : Type} {u : BaseUCom dim} {σ π}
 
 /-- The sign is trivial on every branch actually present in the state.
 
-⚠ Bounded to `S` on purpose.  A `∀ f, σ f = false` version would be FALSE for every gadget that
+Bounded to `S` on purpose.  A `∀ f, σ f = false` version would be FALSE for every gadget that
 contains a `Z`, and is not what the algorithm needs: the paper's vent does not make the phase
 trivial everywhere, it makes it trivial ON THE SUPPORT the algorithm reaches. -/
 def PhaseCleanOn {ι : Type} (σ : (Nat → Bool) → Bool) (S : Finset ι)
     (x : ι → (Nat → Bool)) : Prop :=
   ∀ i ∈ S, σ (x i) = false
 
-/-- **★★★★★★ THE PAYOFF.**  A phase-clean unitary transports a superposition with its amplitudes
+/-- **THE PAYOFF.**  A phase-clean unitary transports a superposition with its amplitudes
 INTACT — no relative phase is introduced.  This is what
 `.recycle_design/validate_g25_vent_phase.py` measures as `relative phase = 0.00e+00 turns`, and it
 is the statement `pureOf`-level theorems provably cannot make. -/
@@ -205,7 +205,7 @@ theorem signed_Z_sign_is_not_always_false (n : Nat) :
   have := h 0 (Finset.mem_univ 0)
   simp at this
 
-/-- **★★★★★★ NEGATIVE CONTROL, PART 1 — the density DIAGONAL IS BLIND TO `σ`, ALWAYS.**
+/-- **NEGATIVE CONTROL, PART 1 — the density DIAGONAL IS BLIND TO `σ`, ALWAYS.**
 
 Not just for `Z`: for EVERY signed action whatsoever, the `pureOf` channel sees only `π`.  The sign
 cancels against its own conjugate in `u ρ uᴴ`, which is the whole content of the obstruction that
@@ -234,7 +234,7 @@ theorem sign_is_invisible_to_pureOf (dim n : Nat) (h : n < dim) (f : Nat → Boo
     c_eval (Com.embedU (BaseUCom.Z n : BaseUCom dim)) (pureOf dim f) = pureOf dim f :=
   pureOf_is_blind_to_the_sign (signed_Z dim n h) f
 
-/-- **★★★ NEGATIVE CONTROL, PART 2 — and on a SUPERPOSITION it is visible.**
+/-- **NEGATIVE CONTROL, PART 2 — and on a SUPERPOSITION it is visible.**
 
 The same `Z`, on any two-branch superposition whose branches differ at wire `n`, maps the SUM to the
 DIFFERENCE.  Part 1 says the diagonal cannot tell this apart from the identity; this says the vector

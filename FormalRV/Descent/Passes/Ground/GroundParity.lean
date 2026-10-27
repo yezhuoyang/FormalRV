@@ -95,7 +95,7 @@ theorem toBaseCom_flipCirc (ae : ArrEnv) (v : String) (w : GExpr) (rs : List Nat
       simp [nexpr_eval]
     simp only [flipCell, Circ.toBaseCom, hq, ↓reduceIte, hs, Nat.zero_add, flipCom]
 
-/-- ★ **The allocated parity is the grounded parity command**: the flips of the fresh record's
+/-- **The allocated parity is the grounded parity command**: the flips of the fresh record's
 wire, then the body on that record. -/
 theorem allocated_parity {cfg : Placement} {s0 s1 : ACursor} {ae : ArrEnv} {v : String}
     {rs : List Nat} {d : Nat} {b : QParamPPMAST} {C : BaseCom dim}
@@ -121,7 +121,7 @@ theorem allocated_parity {cfg : Placement} {s0 s1 : ACursor} {ae : ArrEnv} {v : 
 
 /-! ## The source -/
 
-/-- ★ **The source's per-record chain.**  A body that executes to `Bs` at every binder value (it
+/-- **The source's per-record chain.**  A body that executes to `Bs` at every binder value (it
 does not read the binder) makes the record parity execute to a command related to the chain of
 `Bs` over the selected records. -/
 theorem GAt.cifPar_chain {gs : GadgetEnv} {ae : ArrEnv} {env : VarEnv} {off : Nat} {v : String}
@@ -183,7 +183,7 @@ noncomputable def leafCom (ae : ArrEnv) (env : VarEnv) (off : Nat) : Circ → Ba
       Com.embedU (BaseUCom.controlled_Rz (off + a.eval env ae) (off + t.eval env ae) (-Real.pi))
   | _ => Com.cskip
 
-/-- ★ An admitted leaf executes to its channel. -/
+/-- An admitted leaf executes to its channel. -/
 theorem GAt_leaf {gs : GadgetEnv} {ae : ArrEnv} {env : VarEnv} {off : Nat} :
     ∀ (b : Circ), parLeaf b = true → GAt gs ae dim env off b (leafCom ae env off b)
   | .X q, _ => ⟨2, fun g hg r ↦ by
@@ -197,7 +197,7 @@ theorem GAt_leaf {gs : GadgetEnv} {ae : ArrEnv} {env : VarEnv} {off : Nat} :
       rw [FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz]
       simp [Circ.toBaseCom, leafCom, nexpr_eval, BaseUCom.controlled_Rz]⟩
 
-/-- ★ An admitted leaf, on distinct in-range wires, is its own inverse. -/
+/-- An admitted leaf, on distinct in-range wires, is its own inverse. -/
 theorem leaf_invol {ae : ArrEnv} {env : VarEnv} {off : Nat} :
     ∀ (b : Circ), parLeaf b = true → (∀ x ∈ leafWires ae env off b, x < dim) →
       (leafWires ae env off b).Nodup →
@@ -215,7 +215,7 @@ theorem leaf_invol {ae : ArrEnv} {env : VarEnv} {off : Nat} :
       exact ParityInvolution.c_eval_embedU_invol _ (ParityInvolution.CZ_sq
         (hin _ (by simp [leafWires])) (hin _ (by simp [leafWires])) hnd)
 
-/-- ★ An admitted leaf is fresh on every wire it does not name. -/
+/-- An admitted leaf is fresh on every wire it does not name. -/
 theorem leaf_fresh {ae : ArrEnv} {env : VarEnv} {off : Nat} :
     ∀ (b : Circ), parLeaf b = true → ∀ x, x ∉ leafWires ae env off b →
       ComFresh x (leafCom ae env off b : BaseCom dim)
@@ -254,7 +254,7 @@ theorem leaf_binder {ae : ArrEnv} {env : VarEnv} {off : Nat} (v : String) (j : N
       | _ => exact ⟨rfl, rfl⟩
   | _ => exact ⟨rfl, rfl⟩
 
-/-- ★ **What a record parity's body must be** at a parameter point, as a check: an admitted leaf
+/-- **What a record parity's body must be** at a parameter point, as a check: an admitted leaf
 that does not read the binder, on distinct data wires, none of which is a selected record. -/
 def parBodyOK (D : Nat) (ae : ArrEnv) (env : VarEnv) (off : Nat) (v : String) (c : Circ)
     (rs : List Nat) : Bool :=
@@ -273,7 +273,7 @@ theorem parBodyOK_spec {D : Nat} {ae : ArrEnv} {env : VarEnv} {off : Nat} {v : S
 
 variable {gs : GadgetEnv} {cfg : Placement} {ae : ArrEnv} {env : VarEnv} {off D M : Nat}
 
-/-- ★★ **THE RECORD-PARITY BRANCH, AS A GROUND PACKET.**  The body's packet, laid one record past
+/-- **THE RECORD-PARITY BRANCH, AS A GROUND PACKET.**  The body's packet, laid one record past
 the parity record `lo`, becomes the packet of the parity branch with the body's error — when the
 body is its own inverse and fresh on the selected records (data wires) and on the parity record. -/
 theorem GP.parity {s0 s2 : ACursor} {hi : Nat} {v : String} {n k : GExpr} {q : GPred} {b : Circ}

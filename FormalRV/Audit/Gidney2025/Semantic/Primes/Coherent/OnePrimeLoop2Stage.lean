@@ -79,7 +79,7 @@ theorem canon2_spect (dim dlogBase D : Nat) (f : Nat → Bool) (w : Nat) (hw : w
 section stage
 open HoareLoop2Coherent
 
-/-- ★ the second loop as a stage of the branch invariant, from its parsed row -/
+/-- the second loop as a stage of the branch invariant, from its parsed row -/
 theorem l2_stage (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb)
     (hr : ∀ α, SProp'.holds gDefs (fuel F D cl) (ampC c α) loopRow.requires)
@@ -161,7 +161,7 @@ theorem unl_valF (D cl modulus x : Nat) (hclD : cl ≤ D) :
 noncomputable def canonU (dim dlogBase D cl modulus : Nat) (f : Nat → Bool) : Nat × Nat :=
   ((canon2 dim dlogBase D f).1, unl D cl modulus (canon2 dim dlogBase D f).2)
 
-/-- ★ the reverse second loop as a stage of the branch invariant, from its parsed row -/
+/-- the reverse second loop as a stage of the branch invariant, from its parsed row -/
 theorem u2_stage (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb)
     (hr : ∀ α, SProp'.holds gDefs (fuel F D cl) (ampC c α) loopRow.requires)

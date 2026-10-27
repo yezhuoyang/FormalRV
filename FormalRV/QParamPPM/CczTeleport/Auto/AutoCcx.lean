@@ -77,7 +77,7 @@ theorem hrel_pairCom {t : Nat} (ht : t < dim) (M m : Nat) (p q : Fin dim)
   exact HRel.useq ht (HRel.meas ht (Ne.symm hm) (hrel_zBlock ht M p q z1 z2 pu pv hp hq hM hz1 hz2
     hu hv rFu rFv)) (hrel_condNot ht m hm (hrel_xBlock ht M p q x1 x2 hp hq hM hx1 hx2 rFu rFv))
 
-/-- ★ The routing pairs and doubly guarded frames, with related frames. -/
+/-- The routing pairs and doubly guarded frames, with related frames. -/
 theorem hrel_pairsCom {t : Nat} (ht : t < dim) (a b c p1 q1 p2 q2 p3 q3 : Fin dim)
     (M m₁ m₂ m₃ : Nat) (za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat)
     {Fa' Fa Fb' Fb Fc' Fc : BaseCom dim}
@@ -131,7 +131,7 @@ theorem hrel_measComX (a b c x y z : Fin dim) (M m₁ m₂ m₃ s₁ s₂ s₃ :
 
 /-! ## The whole body -/
 
-/-- ★★ **The S-ACCX template (Toffoli form) is the `|AutoCCZ>` template conjugated by `H` on the
+/-- **The S-ACCX template (Toffoli form) is the `|AutoCCZ>` template conjugated by `H` on the
 target**, when the target is none of the other sites and records, the frames on `a`, `b` do not
 touch it, and the target frames are related by `H_c` (`hrel_frame` for an `X_c` / `Z_c` pair). -/
 theorem hrel_autoBody (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
@@ -169,7 +169,7 @@ theorem hrel_autoBody (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m�
     exact ⟨cM, cm₁, cm₂, cm₃, cza₁, cza₂, cxa₁, cxa₂, czb₁, czb₂, cxb₁, cxb₂, czc₁, czc₂, cxc₁,
       cxc₂⟩
 
-/-- ★ The same with the target frames given by their channels: `Fc'` an `X_c` frame and `Fc` a
+/-- The same with the target frames given by their channels: `Fc'` an `X_c` frame and `Fc` a
 `Z_c` frame. -/
 theorem hrel_autoBody_frames (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim)
     (M m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
@@ -189,7 +189,7 @@ theorem hrel_autoBody_frames (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim)
     (hrel_frame c.isLt hFc' hFc)
 
 set_option maxHeartbeats 1000000 in
-/-- ★★ **The S-ACCX template after its reset, Toffoli form**: on a state clean on its sites and
+/-- **The S-ACCX template after its reset, Toffoli form**: on a state clean on its sites and
 records it is `auto_body`'s branch sum seen through `H` on the target. -/
 theorem auto_bodyX (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
     (za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat) (Fa Fb Fc' Fc : BaseCom dim)

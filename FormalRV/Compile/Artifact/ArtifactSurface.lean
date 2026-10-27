@@ -383,7 +383,7 @@ def sourceProgram (level : Nat) : QParamPPMAST → Option (List String)
         ((← sourceProgram (level + 1) first) ++ [indent level ++ "else:"] ++
           (← sourceProgram (level + 1) second))
   | .ite .. | .gate .. | .rot .. | .frameC .. | .ppmRot .. | .parityC .. => none
-  -- ⚠ stage 2: this conservative source surface has no `|AutoCCZ>` / `when !` spelling yet; refuse
+  -- stage 2: this conservative source surface has no `|AutoCCZ>` / `when !` spelling yet; refuse
   | .prepAutoCcz .. | .condNot .. => none
 
 def sourceGadget (g : PPMGadget) : Option (List String) := do

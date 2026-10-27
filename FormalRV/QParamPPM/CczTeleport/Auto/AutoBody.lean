@@ -135,7 +135,7 @@ noncomputable def pairsT (za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ 
     (pairT za₁ za₂ xa₁ xa₂ i.base.ma i.s1 i.s2 (T i.base)))
 
 set_option maxHeartbeats 0 in
-/-- ★★ **The routing pairs and the guarded frames on a branch sum** over the base outcomes. -/
+/-- **The routing pairs and the guarded frames on a branch sum** over the base outcomes. -/
 theorem auto_pairs (a b c p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ : Nat)
     (za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat) (Fa Fb Fc : BaseCom dim)
     (D12 : List Nat) (hin : ∀ q : Fin dim, q ∈ [a, b, c, p1, q1, p2, q2, p3, q3] → (q : Nat) ∈ D12)
@@ -312,7 +312,7 @@ theorem within_pairsK {S : List Nat} {a b c p1 q1 p2 q2 p3 q3 : Fin dim} {K : Id
             (hK _) _ _ _ _ _) _ _ _ _ _) _ _ _ _ _)))
 
 set_option maxHeartbeats 1000000 in
-/-- ★ **The readout frames last**: the branch operator with the three readout frames after the
+/-- **The readout frames last**: the branch operator with the three readout frames after the
 pairs and the doubly guarded frames is `autoKI`. -/
 theorem autoKI_heads {a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim}
     (hD : [a, b, c, x, y, z, p1, q1, p2, q2, p3, q3].Nodup) (i : AIdx) :
@@ -373,7 +373,7 @@ noncomputable def autoBody (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m�
           (Com.meas s₃ Fc Com.cskip)))))
 
 set_option maxHeartbeats 0 in
-/-- ★★ **The template after its reset is the branch sum of `autoK`.** -/
+/-- **The template after its reset is the branch sum of `autoK`.** -/
 theorem auto_body (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
     (za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat) (Fa Fb Fc : BaseCom dim)
     (hD : [a, b, c, x, y, z, p1, q1, p2, q2, p3, q3].Nodup)

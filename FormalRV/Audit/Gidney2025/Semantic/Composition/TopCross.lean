@@ -170,7 +170,7 @@ theorem outerOf_idx (a b : Nat → Bool) :
     FormalRV.QParamSpec.SeqBasisWriter.f_to_vec_labelOf]
   rfl
 
-/-- ★ The cross term of two members sent to two basis projectors vanishes once a wire on which
+/-- The cross term of two members sent to two basis projectors vanishes once a wire on which
 the two projectors differ is forgotten. -/
 theorem cross_forget (Phi : DensityMat dim →ₗ[ℂ] DensityMat dim)
     (hpsd : ∀ X : DensityMat dim, X.PosSemidef → (Phi X).PosSemidef)

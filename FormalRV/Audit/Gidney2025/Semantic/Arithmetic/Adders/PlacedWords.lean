@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.PlacedWords
 
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder (maDefs)

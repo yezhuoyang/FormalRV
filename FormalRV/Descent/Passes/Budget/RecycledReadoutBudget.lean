@@ -55,7 +55,7 @@ def recycledLoopR : ReqE :=
 theorem ite_lt_eq_min (a b : Nat) : (if a < b then a else b) = min a b := by
   split <;> omega
 
-/-- ★ **The readout's symbolic budget reads `recycledWeight w nM wE (L + nA) nA`.** -/
+/-- **The readout's symbolic budget reads `recycledWeight w nM wE (L + nA) nA`.** -/
 theorem recycledLoopR_eval (w : Nat → ℝ) (ae : ArrEnv) (env : VarEnv) (nM wE L nA : Nat)
     (hnm : (GExpr.var "numMults").eval env ae = nM) (hwe : (GExpr.var "wExp").eval env ae = wE)
     (hL : (GExpr.var "ehL").eval env ae = L) (hna : (GExpr.var "nA").eval env ae = nA) :
@@ -88,7 +88,7 @@ theorem recycledWeight_mono {w w' : Nat → ℝ} (h : ∀ k, w k ≤ w' k) (nM w
   unfold recycledWeight
   refine List.sum_le_sum fun m _ ↦ List.sum_le_sum fun i _ ↦ List.sum_le_sum fun k _ ↦ h _
 
-/-- ★★ **The printed recycled-window budget is the weight of the context's `synthEps` table**,
+/-- **The printed recycled-window budget is the weight of the context's `synthEps` table**,
 when no window starts past the last exponent bit. -/
 theorem recycledBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nM wE L nA : Nat)
     (hnm : c.lookupVar "numMults" = (nM : ℂ)) (hwe : c.lookupVar "wExp" = (wE : ℂ))
@@ -151,7 +151,7 @@ theorem recycledBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nM wE L nA : N
       (by rw [evalF_lit_any])
   rw [evalF_idx_any, hidx, toN_cast, lookupArr_withVar, lookupArr_withVar, lookupArr_withVar]
 
-/-- ★★ **The printed recycled-window budget is at least the depth-weighted budget**, when every
+/-- **The printed recycled-window budget is at least the depth-weighted budget**, when every
 `synthEps[k]` is at least `w k` and no window starts past the last exponent bit. -/
 theorem recycledBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nM wE L nA : Nat)
     (w : Nat → ℝ) (hnm : c.lookupVar "numMults" = (nM : ℂ)) (hwe : c.lookupVar "wExp" = (wE : ℂ))
@@ -173,7 +173,7 @@ theorem windows_cover (wE nE : Nat) :
       simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
       omega
 
-/-- ★ **The recycled-window budget is at most `nE·C`** when every bit's prefix sum of weights is at
+/-- **The recycled-window budget is at most `nE·C`** when every bit's prefix sum of weights is at
 most `C`: each window reads at most its share of the `nE` bits. -/
 theorem recycledWeight_le (w : Nat → ℝ) (C : ℝ) (hC0 : 0 ≤ C)
     (hC : ∀ x, ((List.range x).map (fun k ↦ w (k + 2))).sum ≤ C) (nM wE nE nA : Nat) :
@@ -228,7 +228,7 @@ theorem ctDepthEps_le_drop (e : Nat) (h : 32 < e) : ctDepthEps e ≤ 16 * (1 / 2
   have hx0 : 0 ≤ Real.pi / 2 ^ e := by positivity
   nlinarith
 
-/-- ★★ **One bit's readout under the certified Clifford+T policy costs at most
+/-- **One bit's readout under the certified Clifford+T policy costs at most
 `29·10⁻⁹ + 2⁻²⁸`**, whatever its number of earlier bits: the depths 2 and 3 are exact, the 29
 depths from 4 to 32 are certified words, and the deeper rotations are dropped. -/
 theorem ctDepthEps_prefix_le (x : Nat) :

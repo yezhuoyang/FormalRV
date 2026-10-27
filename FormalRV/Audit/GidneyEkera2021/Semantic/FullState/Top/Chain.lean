@@ -100,7 +100,7 @@ theorem top_pre_fix {dim bits cm N pb wb acc add az nZ xw rb ctrl n MR : Nat}
 
 #verify_clean top_pre_fix
 
-/-- ★★ the eight statements, each through its row. The mod-exp row is read through any row
+/-- the eight statements, each through its row. The mod-exp row is read through any row
 that fixes the prepared words and writes `topOut5` of them (`hfix5`, `hout5`). -/
 theorem top_chain {dim bits cm N pb wb acc add az nZ xw rb ctrl wE wM nM nW tSize nA MR ab RW : Nat}
     (T : Nat → Nat) (G : TopGeom dim bits cm N pb wb acc add az nZ xw rb ctrl (nM * wE) MR)

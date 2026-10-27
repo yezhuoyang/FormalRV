@@ -75,7 +75,7 @@ theorem relR_widen {op : CmpOp} (hop : op ≠ .ne) {p x q e ε : ℝ} (hp : CmpO
   cases op <;> simp only [CmpOp.relR] at hp ⊢ <;>
     first | exact absurd rfl hop | exact ⟨by linarith, by linarith⟩ | linarith
 
-/-- ★ **A probability within `ε` of the exact bound meets the relaxed bound.** -/
+/-- **A probability within `ε` of the exact bound meets the relaxed bound.** -/
 theorem widen_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (E : SExpr) {ε : ℝ}
     (hε : ε ≤ (SExpr.evalF de fuel c E).re) (ρ : DensityMat dim) :
     ∀ o : Outcomes, NoNe o → outcomesWithin de fuel c dim ε ρ o →
@@ -98,7 +98,7 @@ theorem TraceNormLe.mono {A : Square dim} {ε ε' : ℝ} (h : TraceNormLe A ε) 
     TraceNormLe A ε' :=
   ⟨h.1, h.2.trans hε⟩
 
-/-- ★ **`ensures A within ||Tr_anc(.)||_1 <= E`, with the row's `outcomes`**, for the channel `C`
+/-- **`ensures A within ||Tr_anc(.)||_1 <= E`, with the row's `outcomes`**, for the channel `C`
 with data below `D` and fresh resources `pool`. -/
 def TraceNormRow (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim D : Nat)
     (pool : List Nat) (E : Option SExpr) (C : BaseCom dim) : Prop :=
@@ -110,7 +110,7 @@ def TraceNormRow (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim D : N
           (boundValue de fuel c E)) ∧
       outcomesHolds de fuel c dim (c_eval C ρ) b.outcomes
 
-/-- ★★★ **The approximate contract states the row.**  `src` is the exact row the pass chain
+/-- **The approximate contract states the row.**  `src` is the exact row the pass chain
 transports; the printed row has its `assumes` and `ensures`, and its outcomes relaxed by `Eo`.
 Both printed bounds must be at least the error, and the outcome records must be data wires. -/
 theorem traceNormRow_of {src row : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {D : Nat}

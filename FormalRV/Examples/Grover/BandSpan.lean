@@ -1,19 +1,19 @@
 /-
-  FormalRV.Examples.Grover.BandSpan — ★★★★★ **`BandSpan` IS A THEOREM.**  Grover's L1 is UNCONDITIONAL.
+  FormalRV.Examples.Grover.BandSpan — **`BandSpan` IS A THEOREM.**  Grover's L1 is UNCONDITIONAL.
 
   `FormalRV/QParamSpec/GroverIterate.lean:683` states `BandSpan` — `H^⊗n` maps a band basis state into
   the SPAN of the band's basis states — and every L1 result took it as a HYPOTHESIS.  Its own
   §3 header called it "the only remaining hypothesis".  It is now discharged, so
   `grover_iterate_on_superOf` and the four results below it lose their last hypothesis.
 
-  ★ WHY IT WAS TRACTABLE, and worth remembering: the coefficients in `BandSpan` are EXISTENTIAL.
+  WHY IT WAS TRACTABLE, and worth remembering: the coefficients in `BandSpan` are EXISTENTIAL.
   The Walsh–Hadamard SIGNS and character orthogonality are NOT needed — only that the H-band maps
   a band basis vector into the band's span.  The proof is an induction on the band width with a
   `splice` of the coefficient family at each step (`2^(n+1) = 2^n + 2^n`), and the wire just above
   the band is untouched (`bandUpd_at_top`), which is what makes the Hadamard sign factor constant
   in `y` so one splice covers the whole sum.
 
-  ⚠ WHAT THIS DOES **NOT** CLOSE — `grover_S` is still open.  L1 is the circuit→state level only.
+  WHAT THIS DOES **NOT** CLOSE — `grover_S` is still open.  L1 is the circuit→state level only.
   Untouched: (a) `MidSpec` proper still has circuit witnesses at band width ≤ 2 (the `mcz` route is
   moot — `GroverDiffusion` inhabits `MidSpecOffBandZero` at ∀ `n` from the gadget's own lowering);
   (b) NOTHING here connects `FormalRV.QParamSpec.Programs.grover`'s `toBaseCom` to these matrices; (c) L2 is
@@ -113,7 +113,7 @@ theorem splice_hi (n : Nat) (a b : ℂ) (c : Nat → ℂ) (z : Nat) :
 
 /-! ## §3. The general band-span lemma -/
 
-/-- ★★★★★★ **THE GENERAL BAND-SPAN LEMMA.**  For ANY wire assignment `g`, the H-band sends
+/-- **THE GENERAL BAND-SPAN LEMMA.**  For ANY wire assignment `g`, the H-band sends
     `|g⟩` into the span of the `2^n` assignments that agree with `g` OUTSIDE the band.  The
     coefficients are existential, so no Walsh–Hadamard sign bookkeeping and no character
     orthogonality is needed.  Induction on `n`, peeling the TOP wire — the same shape as
@@ -159,7 +159,7 @@ theorem bandMat_span (dim base : Nat) :
 
 /-! ## §4. `BandSpan` -/
 
-/-- ★★★★★★ **`BandSpan` IS A THEOREM.**  The last free-`Prop` hypothesis of
+/-- **`BandSpan` IS A THEOREM.**  The last free-`Prop` hypothesis of
     `grover_iterate_on_superOf` is discharged, ∀-parametrically in `dim`, `base`, `n`, `x`.
     (`x < 2 ^ n` is not even needed.) -/
 theorem bandSpan_holds : FormalRV.Examples.Grover.Spec.L1.BandSpan := by
@@ -192,7 +192,7 @@ theorem diffusion_half_unconditional
           (bandAssign base n) :=
   diffusion_half_of_bandSpan bandSpan_holds dim base n hfit Dmid hDmid α
 
-/-- ★★★★★★ **L1's HEADLINE, UNCONDITIONAL IN `BandSpan`.**  Only `hD` and `hDmid` remain, and
+/-- **L1's HEADLINE, UNCONDITIONAL IN `BandSpan`.**  Only `hD` and `hDmid` remain, and
     both are statements ABOUT the two sign-flip matrices, not free `Prop`s. -/
 theorem grover_iterate_on_superOf_unconditional
     (dim base n : Nat) (hfit : base + n ≤ dim) (p : Nat → Bool)
@@ -233,7 +233,7 @@ theorem grover_iterate_language_n2_unconditional (dim base : Nat) (hfit : base +
             (bandAssign base 2) :=
   grover_iterate_language_n2 bandSpan_holds dim base hfit p α
 
-/-- ★★★★★★★ **THE REAL PAYOFF.**  `GroverDiffusion`'s `grover_iterate_mcz_forall_n` was
+/-- **THE REAL PAYOFF.**  `GroverDiffusion`'s `grover_iterate_mcz_forall_n` was
     "ONE GROVER ITERATE AT ABSTRACT BAND WIDTH `n`, BOTH HALVES FROM THE `mcz` GADGET'S OWN
     LOWERING, CONDITIONAL ON `BandSpan` AND NOTHING ELSE".  `BandSpan` is discharged, so this is
     now unconditional. -/

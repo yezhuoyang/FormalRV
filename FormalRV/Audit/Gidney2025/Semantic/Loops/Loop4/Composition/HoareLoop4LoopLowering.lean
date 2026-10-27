@@ -90,7 +90,7 @@ theorem trip_lower (G : Nat) (v : String → Nat) (j a : Nat) (aenv : ArrEnv) (e
   exact HoareLoop4StepLowering.call_lower G (stepValues v j a) aenv _ tb hT hf _
     (trip_args v j a env aenv)
 
-/-- ★ the accumulator binder is not a formal of the step: the trip command is the same at every
+/-- the accumulator binder is not a formal of the step: the trip command is the same at every
 value of it (both lower the same parsed call) -/
 theorem step_cmd_irrelevant (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb)) (hf : 1 ≤ v "f") (j a : Nat) :
@@ -112,7 +112,7 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
   exact ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (v "W4")
     (fun j _ ↦ trip_lower G v j 0 aenv env tb hT hf)
 
-/-- ★ the parsed call, at any caller arguments evaluating to its formals -/
+/-- the parsed call, at any caller arguments evaluating to its formals -/
 theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (tb : Nat → Nat) (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hf : 1 ≤ v "f") (args : List GExpr)

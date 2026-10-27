@@ -17,7 +17,7 @@ namespace FormalRV.Audit.CainXu2026.RelocWords
 
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisRelocAdder
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Audit.CainXu2026.SemanticProof (cxDefs boolN bitN_eq_boolN bitWord_eq_foldl)
 open FormalRV.Audit.CainXu2026.QclaTreeWords (bitBody)
 

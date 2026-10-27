@@ -1,7 +1,7 @@
 /-
   FormalRV.Audit.Vanilla.SystemBounds.CostBounds
   ──────────────────────────────────────────────
-  **★★★★★ §1 — THE ∀-PARAMETERS BRACKET ON A SYMBOLIC COST: `evalFloor ≤ eval ≤ evalCeil`.**
+  **§1 — THE ∀-PARAMETERS BRACKET ON A SYMBOLIC COST: `evalFloor ≤ eval ≤ evalCeil`.**
 
   ## WHAT THIS FILE IS
   `Circ.costSym` turns the PARSED Vanilla-Shor program into a `CostExpr` — a cost vector as an
@@ -22,7 +22,7 @@
   because the body is invariant under the binder, which is exactly what `readsVarNP` certifies and
   `evalB_congr_NP` turns into an equation.
 
-  ## ⚠ WHY `readsVarNP` AND NOT `CostExpr.readsVar`
+  ## WHY `readsVarNP` AND NOT `CostExpr.readsVar`
   `CostExpr.readsVar` (`Shor/Program/CostSym.lean:328`) counts a variable as read when it occurs in
   an `iteE` PREDICATE.  `evalCeil`/`evalFloor` never evaluate a predicate — they take `max`/`min` of
   both arms — so predicate positions are irrelevant to them, and using `readsVar` would refuse the
@@ -34,7 +34,7 @@
   lemma to reuse — its hypothesis is about `readsVar`, which is strictly stronger than what
   `evalB` needs.  `evalB_congr_NP` is the congruence for the weaker hypothesis.
 
-  ## ⚠ WHY THE `GExpr` CONGRUENCE IS RE-PROVED HERE
+  ## WHY THE `GExpr` CONGRUENCE IS RE-PROVED HERE
   `FormalRV/Shor/Program/CostSymFast.lean` DOES NOT COMPILE in this working tree (2026-09-02):
   `GExpr` gained an `ifLt` constructor in an uncommitted edit to `FormalRV/QParam/GateLang.lean`
   and `GExpr.eval_congr`'s induction is missing that alternative
@@ -60,7 +60,7 @@
   Every headline is followed by `#verify_clean` (only `propext`, `Classical.choice`, `Quot.sound`).
   No `sorry`, no `axiom`, no `native_decide`, and no `#eval` is load-bearing.
 
-  ## ⚠ ANTI-VACUITY — THE CEILING MUST ACTUALLY WIDEN, AND THE ORDER MUST ACTUALLY REFUSE
+  ## ANTI-VACUITY — THE CEILING MUST ACTUALLY WIDEN, AND THE ORDER MUST ACTUALLY REFUSE
   `#verify_clean` cannot see vacuity.  A `Cost.le` that held of everything, or an `evalCeil` that
   simply agreed with `eval`, would pass every gate here and mean nothing.  §4 carries three
   KERNEL-CHECKED controls (not `#eval`s):
@@ -319,7 +319,7 @@ theorem GExpr.eval_congr_free (aenv : ArrEnv) :
         exact h s (by
           simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (Or.inr (Or.inr (by simpa using hs))))
       simp [nexpr_eval, ihx env1 env2 hx, ihy env1 env2 hy, iha env1 env2 ha, ihb env1 env2 hb]
-  -- ★ A RECORD BAND (`GExpr.recBand`, `GRAMMAR.md` §7) reads three index expressions, and its
+  -- A RECORD BAND (`GExpr.recBand`, `GRAMMAR.md` §7) reads three index expressions, and its
   --   register contents come from the `ArrEnv`, which this lemma holds FIXED — so the three
   --   sub-expressions are the whole of what the variable environment can move.
   | recBand lo hi st ihlo ihhi ihst =>
@@ -411,7 +411,7 @@ def CostExpr.evalFloor (env : VarEnv) (aenv : ArrEnv) (e : CostExpr) : Cost :=
 /-- **THE CONGRUENCE FOR `evalB`.**  Environments agreeing on every variable the expression reads
     OUTSIDE a predicate give `evalB` the same cost.
 
-    ⚠ This MIRRORS the shape of `CostExpr.eval_congr` (`CostSymFast.lean:155`); it does not reuse
+    This MIRRORS the shape of `CostExpr.eval_congr` (`CostSymFast.lean:155`); it does not reuse
     it.  `eval_congr`'s hypothesis quantifies over `readsVar`, which includes predicate positions;
     `evalB` never evaluates a predicate, so it is invariant under a strictly larger class of
     environment changes — and that extra strength is exactly what the `Cost.scale` collapse in the
@@ -644,14 +644,14 @@ theorem evalB_le_eval_of_dominated (comb : Cost → Cost → Cost)
           ((List.range (hi.eval env aenv)).reverse) ({} : Cost)
         simpa [cost_empty_add] using this
 
-/-- **★ THE CEILING IS AN UPPER BOUND — ∀ expression, ∀ environment.** -/
+/-- **THE CEILING IS AN UPPER BOUND — ∀ expression, ∀ environment.** -/
 theorem eval_le_evalCeil (e : CostExpr) (env : VarEnv) (aenv : ArrEnv) :
     Cost.le (e.eval env aenv) (e.evalCeil env aenv) :=
   eval_le_evalB_of_dominating Cost.max Cost.le_max_left Cost.le_max_right e env aenv
 
 #verify_clean FormalRV.Shor.Program.GateLang.eval_le_evalCeil
 
-/-- **★ THE FLOOR IS A LOWER BOUND — ∀ expression, ∀ environment.** -/
+/-- **THE FLOOR IS A LOWER BOUND — ∀ expression, ∀ environment.** -/
 theorem evalFloor_le_eval (e : CostExpr) (env : VarEnv) (aenv : ArrEnv) :
     Cost.le (e.evalFloor env aenv) (e.eval env aenv) :=
   evalB_le_eval_of_dominated Cost.min Cost.min_le_left Cost.min_le_right e env aenv

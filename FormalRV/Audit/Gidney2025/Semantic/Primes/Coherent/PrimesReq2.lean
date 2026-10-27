@@ -91,7 +91,7 @@ theorem p_layout :
   · exact le_of_holds _ _ _ _ _ _ _ (mt_at FL hFL c u (hu "modN") (hu "shT")) (VC "trunc" _)
       (holds_conj _ _ _ 47 _ hr)
 
-/-- ★ the `k`-th prime's `gOnePrime` requirement at its call context -/
+/-- the `k`-th prime's `gOnePrime` requirement at its call context -/
 theorem prime_req (k : Nat) (hk : k < u "P") :
     SProp'.holds gDefs FL (ck c u k) oprow.requires := by
   obtain ⟨p2, p8, p11, p37, p38, p39, p21, -, hM, hMt⟩ := p_layout FL hFL c u hu hr

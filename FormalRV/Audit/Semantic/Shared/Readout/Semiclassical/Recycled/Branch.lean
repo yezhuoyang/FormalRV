@@ -83,7 +83,7 @@ theorem semiBit_low (nA p : Nat) (b : Bool) (r r' : Nat) (hp : p < 2 * nA)
   unfold semiBit stageAmp
   rw [hw]
 
-/-- ★ **A readout stage's factor, with the window's Hadamard, is `semiBit`**: stage `p` of a
+/-- **A readout stage's factor, with the window's Hadamard, is `semiBit`**: stage `p` of a
 window rotates by the records `p − 1 − t`, `t < p mod nA`, and writes record `p`. -/
 theorem stage_semiBit (nA p : Nat) (a : Bool) (r' : Nat) (hnA : 0 < nA) (hp : p < 2 * nA) :
     (Real.sqrt 2 / 2 : ℂ) * stageFactor (p % nA) qpeAngle (fun t ↦ r'.testBit (p - 1 - t))
@@ -148,7 +148,7 @@ theorem ix_extend_sum {M : Type*} [AddCommMonoid M] (Pcm p w : Nat)
     (fun e ↦ f (c, e)) (2 ^ w)]
   exact Finset.sum_comm
 
-/-- ★ **The read bits' amplitude after one more window**: the window's Hadamards and stages
+/-- **The read bits' amplitude after one more window**: the window's Hadamards and stages
 extend the product over the read bits. -/
 theorem semiAmp_step (Pcm nA p w r b a : Nat) (x : (Nat × Nat) × Nat) (hnA : 0 < nA)
     (h2 : p + w ≤ 2 * nA) (hr : r < 2 ^ p) (hx : x.2 < 2 ^ p) :
@@ -191,7 +191,7 @@ section Read
 
 variable {K p1 p2 PL xw wE R0 nE : Nat}
 
-/-- ★★ **The readout on one record branch**: after the window's Hadamards and multiplication,
+/-- **The readout on one record branch**: after the window's Hadamards and multiplication,
 branch `r` holds the words of the exponent extended by the window's bits `a`; the readout leaves
 one branch per outcome word `b`, the branch `r + 2^p·b` of the longer exponent. -/
 theorem qpe_window_read {dim : Nat} (L : QPELayout p1 p2 PL xw wE R0 nE)

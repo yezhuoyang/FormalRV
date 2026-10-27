@@ -47,7 +47,7 @@ theorem digits_lt {L n : Nat} {a : Nat → Nat} (ha : ∀ p < n, a p < 2 ^ L) :
       Nat.pow_le_pow_right (by omega) (Nat.mul_le_mul_right _ (by omega))
     omega
 
-/-- ★ piece `q` of a sum of `L`-wire pieces is its `q`-th summand -/
+/-- piece `q` of a sum of `L`-wire pieces is its `q`-th summand -/
 theorem pcN_digits {L n : Nat} {a : Nat → Nat} (ha : ∀ p < n, a p < 2 ^ L) {q : Nat}
     (hq : q < n) : pcN L (∑ p ∈ Finset.range n, a p * 2 ^ (p * L)) q = a q := by
   induction n with
@@ -179,7 +179,7 @@ theorem rwGN_lowbits {G cm P g t : Nat} : ∀ k, k + 1 ≤ P →
       ih (by omega), Finset.sum_range_succ, rwUpper_eq, Nat.shiftRight_eq_div_pow]
     ring
 
-/-- ★ the decoded integer of an encoding: the reduced integer plus the runway digits -/
+/-- the decoded integer of an encoding: the reduced integer plus the runway digits -/
 theorem decN_rwEnc_eq {G cm P g t : Nat} (hP : 0 < P) :
     decN P G (G + cm) (rwEncN G cm P g t) =
       rwGN G cm P g t (P - 1) + rwDsumN G cm t (P - 1) := by
@@ -205,7 +205,7 @@ theorem decN_rwEnc_eq {G cm P g t : Nat} (hP : 0 < P) :
   rw [Nat.mul_comm (rwGN G cm (Q + 1) g t Q / 2 ^ (Q * G))]
   omega
 
-/-- ★ the decoded integer of an encoding is its integer modulo `M` -/
+/-- the decoded integer of an encoding is its integer modulo `M` -/
 theorem decN_rwEnc_mod {G cm P g t : Nat} (hP : 0 < P) (hg : g < 2 ^ (P * G + cm)) :
     decN P G (G + cm) (rwEncN G cm P g t) % 2 ^ (P * G + cm) = g := by
   rw [decN_rwEnc_eq hP]
@@ -216,7 +216,7 @@ theorem decN_rwEnc_mod {G cm P g t : Nat} (hP : 0 < P) (hg : g < 2 ^ (P * G + cm
   rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod, Nat.sub_add_cancel (by omega),
     Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hg]
 
-/-- ★ an integer at least its runway digits decodes exactly -/
+/-- an integer at least its runway digits decodes exactly -/
 theorem decN_rwEnc {G cm P g t : Nat} (hP : 0 < P) (hg : g < 2 ^ (P * G + cm))
     (hds : rwDsumN G cm t (P - 1) ≤ g) :
     decN P G (G + cm) (rwEncN G cm P g t) = g := by
@@ -268,7 +268,7 @@ theorem enc_card {G cm P : Nat} (hP : 0 < P) :
   rw [Nat.mul_add]
   omega
 
-/-- ★ every register pattern is the encoding of its decoded integer and its digits -/
+/-- every register pattern is the encoding of its decoded integer and its digits -/
 theorem rwEnc_surj {G cm P x : Nat} (hP : 0 < P) (hx : x < 2 ^ (P * (G + cm))) :
     rwEncN G cm P (decN P G (G + cm) x % 2 ^ (P * G + cm)) (digN P G (G + cm) x) = x := by
   classical
@@ -300,7 +300,7 @@ theorem pcN_addPN {P L x p : Nat} {A : Nat → Nat} (hp : p < P) :
     pcN L (addPN P L x A) p = (pcN L x p + A p) % 2 ^ L :=
   pcN_digits (fun _ _ ↦ Nat.mod_lt _ (Nat.two_pow_pos _)) hp
 
-/-- ★ while no non-top piece overflows, adding into the pieces adds to the decoded integer,
+/-- while no non-top piece overflows, adding into the pieces adds to the decoded integer,
 modulo `M` -/
 theorem decN_addPN {P G cm x : Nat} {A : Nat → Nat} (hP : 0 < P)
     (hno : ∀ p, p + 1 < P → pcN (G + cm) x p + A p < 2 ^ (G + cm)) :

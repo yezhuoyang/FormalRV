@@ -158,14 +158,14 @@ theorem legacy_lower :
   rfl
 
 theorem witness_forward (a r s : Bool) :
-    FormalRV.BQAlgo.Gate.applyNat (HoareForwardSource.forwardGate 0) (witness a r s) =
+    FormalRV.Arithmetic.Gate.applyNat (HoareForwardSource.forwardGate 0) (witness a r s) =
       witness a r s := by
   funext q
   by_cases h3 : q = 3 <;> by_cases h9 : q = 9 <;> by_cases h10 : q = 10 <;>
     simp_all [HoareForwardSource.forwardGate, HoareForwardSource.propGate,
       HoareForwardSource.propCellGate, HoareForwardSource.firstGate,
       HoareForwardSource.lastGate, FormalRV.QParamSpec.BasisRail.ascGate,
-      FormalRV.BQAlgo.Gate.applyNat, witness, update]
+      FormalRV.Arithmetic.Gate.applyNat, witness, update]
 
 theorem legacy_pair (a b : Bool) :
     c_eval legacyCommand (outerOf 11 (witness a false false) (witness b false false)) =

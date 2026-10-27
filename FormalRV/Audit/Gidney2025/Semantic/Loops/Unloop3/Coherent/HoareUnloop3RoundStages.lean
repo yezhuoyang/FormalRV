@@ -140,7 +140,7 @@ theorem lab3_accW (f : Nat → Bool) (hf : Meets (cellsA v) f) :
   intro hc
   omega
 
-/-- ★ The round's four stages at its own maps, from the four callee pair actions. -/
+/-- The round's four stages at its own maps, from the four callee pair actions. -/
 theorem round_stages (cmdA cmdV cmdS cmdB : BaseCom (v "dim"))
     (rA : ∀ p ∈ hIdx v, ∀ q ∈ hIdx v,
       forgetRest (v "dim") (bandA v) (c_eval cmdA

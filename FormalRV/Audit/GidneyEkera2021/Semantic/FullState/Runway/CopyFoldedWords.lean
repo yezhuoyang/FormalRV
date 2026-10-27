@@ -140,7 +140,7 @@ theorem testBit_vwWindow {P G L R W k z i : Nat} (hi : i < W) :
   by_cases hv : k * W + i < vwWidthN P G L <;> by_cases hb : z.testBit (vwPosN P G L R (k * W + i))
     <;> simp [hv, hb]
 
-/-- ★ the gates' word: the address band gains the window of the virtual word -/
+/-- the gates' word: the address band gains the window of the virtual word -/
 theorem cf_word {P G L R W k addr z : Nat} (hP : 0 < P) (hG : 0 < G) (hGL : G ≤ L)
     (hsep : R + P * (L + 1) ≤ addr) (hnd : (List.map Prod.snd (cfGates P G L R W k
         addr)).Nodup) :

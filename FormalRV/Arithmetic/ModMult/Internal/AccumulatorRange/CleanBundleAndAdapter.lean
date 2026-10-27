@@ -8,7 +8,7 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant
 import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.InverseAndInPlace
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 /-! ## Tick 77 — Task 6: Clean workspace bundle for in-place wrapper. -/
@@ -478,4 +478,4 @@ theorem modmult_MCP_gate_satisfies_MultiplyCircuitProperty
   intro x hx
   exact modmult_MCP_gate_apply_encode bits N a ainv x hbits hN_pos hN hN2 h_ainv_le hx h_inv
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

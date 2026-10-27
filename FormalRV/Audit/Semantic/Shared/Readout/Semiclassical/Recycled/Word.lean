@@ -54,7 +54,7 @@ theorem qpeWord_lt {dim : Nat} (hK : K < 2 ^ dim) (h1 : p1 + PL ≤ dim) (h2 : p
     qpeWord K p1 p2 PL xw wE R0 nE regs a r < 2 ^ dim :=
   setRegN_lt (setRegN_lt (setRegN_lt (setRegN_lt hK h1) h2) hx) hR
 
-/-- ★ The window's Hadamards set the window wires of a word whose window is clear. -/
+/-- The window's Hadamards set the window wires of a word whose window is clear. -/
 theorem qpeWord_setWin (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) (r n a : Nat)
     (hn : n ≤ wE) (ha : a < 2 ^ n) :
     setRegN (qpeWord K p1 p2 PL xw wE R0 nE regs 0 r) xw n a =
@@ -75,7 +75,7 @@ theorem qpeWord_setWin (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) 
           (Nat.pow_le_pow_right (by norm_num) (by omega)))).symm
       · rw [if_neg h2, if_neg h2]
 
-/-- ★ **The readout's output label on a word**: the window wires cleared and the outcome word
+/-- **The readout's output label on a word**: the window wires cleared and the outcome word
 written on the window's records, `r ↦ r + 2^p·b`. -/
 theorem qpeWord_readOut (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) (n p a r b : Nat)
     (hn : n ≤ wE) (ha : a < 2 ^ n) (hr : r < 2 ^ p) (hb : b < 2 ^ n) (hpn : p + n ≤ nE) :

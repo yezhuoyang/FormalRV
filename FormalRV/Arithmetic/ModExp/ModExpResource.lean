@@ -7,7 +7,7 @@
 
   * `shorModExp` (this section): chains the OUT-OF-PLACE `modmult_const_gate` (8·bits²
     Toffoli/step).  T-count EXACTLY `112·bits³` (= 16·bits³ Toffoli; `16·2048³ =
-    137 438 953 472`).  ⚠ This is a COUNTING MODEL only: an out-of-place multiplier writes
+    137 438 953 472`).  This is a COUNTING MODEL only: an out-of-place multiplier writes
     `a·x` into a FRESH accumulator with no feedback, so a chain of them does NOT compute
     modular exponentiation.  It is NOT the term the verified Shor algorithm uses.  Keep it
     only as the per-step structural skeleton.
@@ -29,13 +29,13 @@
 -/
 import FormalRV.Arithmetic.ModMult
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
 /-- COUNTING-MODEL chain of `m` OUT-OF-PLACE `const_gate` multipliers (step `k` multiplies by
-    `a^(2^k)`).  ⚠ Not a valid modular-exponentiation circuit (out-of-place = no feedback) and
+    `a^(2^k)`).  Not a valid modular-exponentiation circuit (out-of-place = no feedback) and
     NOT the verified Shor oracle term — kept only for its per-step Toffoli structure.  For the
     verified-oracle chain use `shorModExpVerified`. -/
 def shorModExpChain (m bits N a : Nat) : Gate :=
@@ -56,7 +56,7 @@ theorem tcount_shorModExpChain (m bits N a : Nat)
             (hcop.pow_left _) hodd h1]
       ring
 
-/-- COUNTING-MODEL mod-exp skeleton: `2·bits` out-of-place multipliers.  ⚠ Not a valid
+/-- COUNTING-MODEL mod-exp skeleton: `2·bits` out-of-place multipliers.  Not a valid
     mod-exp (no feedback) and not the verified oracle — see header; use `shorModExpVerified`. -/
 def shorModExp (bits N a : Nat) : Gate := shorModExpChain (2 * bits) bits N a
 
@@ -106,7 +106,7 @@ theorem tcount_shorModExpMCPChain (m bits N a ainv : Nat)
       ring
 
 /-- Mod-exp-shaped chain of `2·bits` VERIFIED in-place MCP oracles — the honest arithmetic
-    figure (each step is the term the verified Shor theorem uses).  ⚠ Count-only/SCAFFOLDED:
+    figure (each step is the term the verified Shor theorem uses).  Count-only/SCAFFOLDED:
     no proof yet that the chain computes `a^x mod N` (header); `2·bits` is structural. -/
 def shorModExpVerified (bits N a ainv : Nat) : Gate := shorModExpMCPChain (2 * bits) bits N a ainv
 
@@ -127,4 +127,4 @@ example : tcount (shorModExpVerified 2 15 7 13) = 224 * 2 ^ 3 :=
     (by decide) (by decide)
 #eval tcount (shorModExpVerified 2 15 7 13)   -- 1792  (actual MCP-chain traversal)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

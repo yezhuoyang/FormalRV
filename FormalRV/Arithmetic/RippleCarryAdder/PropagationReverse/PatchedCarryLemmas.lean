@@ -7,7 +7,7 @@
 -/
 import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.ApplyNatBridge
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -254,4 +254,4 @@ theorem patched_first_reverse_clears_carry_minimal
   unfold Adder.carry
   cases a.testBit 0 <;> cases b.testBit 0 <;> rfl
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

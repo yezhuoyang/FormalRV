@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopDist2
 
 /-!
-★★ The `ensures` column of `gidney2025` at the top's output: the discrete-log rail above the
+The `ensures` column of `gidney2025` at the top's output: the discrete-log rail above the
 gradient (which sits on the rail's first `gradBits` cells) and the accumulator rail read zero.
 Every branch of the composed invariant is a family whose labels hold zero there, and these wires
 are neither forgotten nor in the gradient frame, so the output is supported on them reading zero.
@@ -213,7 +213,7 @@ variable (T : Tables) (u : String → Nat)
   (I2 : StartInv T u CA)
 include N hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2 I2
 
-/-- ★★ the top's output reads zero on both rails -/
+/-- the top's output reads zero on both rails -/
 theorem top_rails_of : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 := by
   have I := chain_inv_of T u N CA CM CP C1 C2 FM cM hvM hblockM FP cP hvP hblockP
     F1 c1 hc1 hrow1 F2 c2 hc2 hrow2 I2
@@ -281,7 +281,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrow2 : SourceRow mrow gDefs (F2 + 2) c2 (u "dim") C2)
 include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
 
-/-- ★★ the top's output reads zero on both rails -/
+/-- the top's output reads zero on both rails -/
 theorem top_rails : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 :=
   top_rails_of T u N CA CM CP C1 C2 FM cM hvM hblockM FP cP hvP hblockP F1 c1 hc1 hrow1 F2 c2 hc2
     hrow2 (start_inv F c T u hu hTab N CA hra hrowA)

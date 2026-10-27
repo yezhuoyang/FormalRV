@@ -60,7 +60,7 @@ open FormalRV.PPM.Prog
   | nil => simp [emittedMerges]
   | cons p ps ih => cases p <;> simp [emittedMerges, ih]
 
-/-! ## §1. ★ ATTRIBUTION — the compiler emits the merges the statement names. -/
+/-! ## §1. ATTRIBUTION — the compiler emits the merges the statement names. -/
 
 /-- **THE CORRECTNESS THEOREM.**  For EVERY statement, every routing contract and every distance,
 the lattice surgery the compiler emits opens exactly the seams the PPM statement intends — same
@@ -105,7 +105,7 @@ theorem merge_split_balanced (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
     emittedMergeCount (compileStmt S d s) = emittedSplitCount (compileStmt S d s) := by
   cases s <;> simp [compileStmt, oneSurgery, mergeBlock, emittedMergeCount, emittedSplitCount]
 
-/-- **★ THE SYNDROME EXTRACTION IS THERE, AND IT IS `d` ROUNDS PER SEAM.**  Total rounds = `d` ×
+/-- **THE SYNDROME EXTRACTION IS THERE, AND IT IS `d` ROUNDS PER SEAM.**  Total rounds = `d` ×
 the number of seams — so a compiler that dropped the extraction, or ran it once instead of `d`
 times, fails this at every `d`. -/
 theorem extraction_is_d_per_merge (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
@@ -128,7 +128,7 @@ theorem helpers_balanced (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
       = (compileStmt S d s).countP (fun p => match p with | .release _ => true | _ => false) := by
   cases s <;> rfl
 
-/-! ## §3. ★ PARAMETRICITY — the compiler does not touch the loop. -/
+/-! ## §3. PARAMETRICITY — the compiler does not touch the loop. -/
 
 /-- **LOOPS PASS THROUGH UNCHANGED**: same loop variable, same symbolic bounds, body compiled once.
 The compiler never unrolls, never evaluates a bound, and never needs to know the trip count. -/
@@ -173,7 +173,7 @@ theorem lsRounds_eq_d_mul_merges (S : RoutingSpec) (d : Nat) (env : String → N
       simp only [compile, lsRounds, lsMerges, ih]
       rw [Nat.mul_left_comm]
 
-/-! ## §5. ★ NEGATIVE CONTROLS — the theorems are ABOUT the compiler.
+/-! ## §5. NEGATIVE CONTROLS — the theorems are ABOUT the compiler.
 
 Each of these fails for a compiler that ignores its input, which is the failure mode `#verify_clean`
 cannot see. -/
@@ -198,7 +198,7 @@ theorem compile_separates_ccz (S : RoutingSpec) (d : Nat) :
       ∧ emittedMergeCount (compileStmt S d (.meas (.lit 0) ⟨PKind.z, [.lit 0]⟩)) = 1 :=
   ⟨rfl, rfl⟩
 
-/-- **★ THE REFUTATION.**  No constant function can satisfy `attribution`: a compiler ignoring its
+/-- **THE REFUTATION.**  No constant function can satisfy `attribution`: a compiler ignoring its
 input emits the same merges for a frame update (which intends none) and for a measurement (which
 intends one).  So §1 is not satisfiable by a look-alike. -/
 theorem attribution_refutes_constant_compilers

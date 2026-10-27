@@ -9,7 +9,7 @@ CainXu's phase fixup measures every position first (the read sweep), then comput
 products, then applies the corrections. On a basis pair, the read sweep is a signed sum over
 the measured bitmask `s`: position `i` and record `cb + i` both carry bit `i` of `s`. -/
 
-namespace CxFixup
+namespace FormalRV.Audit.CainXu2026.CxFixup
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare (writeCell_pair_clean)
@@ -106,7 +106,7 @@ theorem testBit_top {n s y : Nat} (hs : s < 2 ^ n) (hy : y < 2) (i : Nat) :
       calc 2 = 2 ^ 1 := rfl
         _ ≤ 2 ^ (i - n) := Nat.pow_le_pow_right (by decide) this))]
 
-/-- ★ the read sweep on a basis pair with clear records -/
+/-- the read sweep on a basis pair with clear records -/
 theorem reads_pair (N : Nat) (hpos : ∀ i, i < N → pos i < dim) (hcb : cb + N ≤ dim)
     (hinj : ∀ i, i < N → ∀ j, j < N → pos i = pos j → i = j)
     (hsep : ∀ i, i < N → ∀ j, j < N → pos i ≠ cb + j)
@@ -151,7 +151,7 @@ theorem reads_pair (N : Nat) (hpos : ∀ i, i < N → pos i < dim) (hcb : cb + N
 
 end Sweep
 
-end CxFixup
+end FormalRV.Audit.CainXu2026.CxFixup
 
 /-! ## `cxPhaseFixup`'s channel: corrections, and the whole body on a basis pair
 
@@ -161,7 +161,7 @@ and the correction sweep clears the positions. On admitted inputs, each position
 parity of its masked phase, so every branch's sign cancels. What remains is GE2021's
 release-loop form: `(1/2)^W • mix(records)`. -/
 
-namespace CxFixup
+namespace FormalRV.Audit.CainXu2026.CxFixup
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare (xConj_outerOf)
@@ -243,7 +243,7 @@ theorem ω_clrP (ω : (Nat → Bool) → ℂ) (N : Nat)
     simp only [clrP]
     rw [hω n (by omega), ω_clrP ω N hω a n (by omega)]
 
-/-- ★ the correction sweep on a pair whose positions and records both read the bits of `s` -/
+/-- the correction sweep on a pair whose positions and records both read the bits of `s` -/
 theorem corrsX_pair (N : Nat) (hpos : ∀ i, i < N → pos i < dim) (hcb : cb + N ≤ dim)
     (hinj : ∀ i, i < N → ∀ j, j < N → pos i = pos j → i = j)
     (hsep : ∀ i, i < N → ∀ j, j < N → pos i ≠ cb + j)
@@ -285,11 +285,11 @@ theorem corrsX_pair (N : Nat) (hpos : ∀ i, i < N → pos i < dim) (hcb : cb + 
 
 end Corr
 
-end CxFixup
+end FormalRV.Audit.CainXu2026.CxFixup
 
 /-! ## `cxPhaseFixup`'s whole body on a basis pair -/
 
-namespace CxFixup
+namespace FormalRV.Audit.CainXu2026.CxFixup
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare (xConj_outerOf)
@@ -382,7 +382,7 @@ theorem coef_one (ω : Nat → (Nat → Bool) → ℂ) (A B f g : Nat → Bool) 
       ih, hA n (by omega), hB n (by omega), one_mul]
     cases s.testBit n <;> cases f (pos n) <;> cases g (pos n) <;> simp [sgnB]
 
-/-- ★ a mixture over the first `n` records is the sum over their assignments -/
+/-- a mixture over the first `n` records is the sum over their assignments -/
 theorem mix_sum (hcbd : cb + N ≤ dim) :
     ∀ n, n ≤ N → ∀ x y : Nat → Bool, (∀ i, i < n → x (cb + i) = false) →
       (∀ i, i < n → y (cb + i) = false) →
@@ -419,7 +419,7 @@ theorem mix_sum (hcbd : cb + N ≤ dim) :
     rw [ex, ey, recS_update cb x s _ _ n hoff, recS_update cb y s _ _ n hoff]
 
 include hinj hsep in
-/-- ★★ **THE PHASE FIXUP'S BODY ON A BASIS PAIR.** Reads, then a word-map row `PP`, then a
+/-- **THE PHASE FIXUP'S BODY ON A BASIS PAIR.** Reads, then a word-map row `PP`, then a
 command `Q` that signs every pair whose records agree, then the corrections. On admitted inputs
 this is GE2021's release-loop form. -/
 theorem pf_pair (hpos : ∀ i, i < N → pos i < dim) (hcbd : cb + N ≤ dim)
@@ -477,7 +477,7 @@ end Whole
 #verify_clean mix_sum
 #verify_clean pf_pair
 
-end CxFixup
+end FormalRV.Audit.CainXu2026.CxFixup
 
 /-! ## `cxPhaseFixup` as a measuring row
 
@@ -488,7 +488,7 @@ the products of the address, and the records forgotten. The two product calls en
 their rows only (`h1`, `h2`), and the parity-phase call through its row at every record band
 (`hCq`). -/
 
-namespace CxFixup
+namespace FormalRV.Audit.CainXu2026.CxFixup
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare
@@ -583,7 +583,7 @@ theorem ppLab_update (G : PFGeom dim W pb ps sl ss w kL kH ab pl ph cb) (a : Nat
         · rw [testBit_bitWord _ dim _ hqd, testBit_bitWord _ dim _ hqd, update_neq _ _ _ _ hqx]
         · rw [testBit_bitWord_high _ dim _ (by omega), testBit_bitWord_high _ dim _ (by omega)]
 
-/-- ★ the parity phase on a pair whose records both read `s`: the trips' phases at the set bits -/
+/-- the parity phase on a pair whose records both read `s`: the trips' phases at the set bits -/
 theorem uppOmega_wprod {kL kH pl ph tv : Nat} {tb : Nat → Nat} (hcbd : cb + W ≤ dim)
     (a b : Nat → Bool) (s : Nat) (ha : ∀ i, i < W → a (cb + i) = s.testBit i)
     (hb : ∀ i, i < W → b (cb + i) = s.testBit i) :
@@ -619,7 +619,7 @@ theorem uppOmega_wprod {kL kH pl ph tv : Nat} {tb : Nat → Nat} (hcbd : cb + W 
   rw [← finset_range_sum_eq_list, ← finset_range_sum_eq_list]
   exact key _ _ (hr a ha) (hr b hb) W le_rfl
 
-/-- ★★ **`cxPhaseFixup`'s MEASURING ROW, FROM ITS CALLS' ROWS.** -/
+/-- **`cxPhaseFixup`'s MEASURING ROW, FROM ITS CALLS' ROWS.** -/
 theorem pf_margAction (G : PFGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : Nat → Nat}
     (hT : UNLTable W kL kH tOff T tb) (C1 C2 : BaseCom dim)
     (h1 : PairAction C1 (ppPreN pl kL) (fun z ↦ word dim (ppPostN ab pl kL z)))
@@ -808,7 +808,7 @@ end Row
 
 #verify_clean pf_margAction
 
-end CxFixup
+end FormalRV.Audit.CainXu2026.CxFixup
 
 /-! ## `cxPhaseFixup`: the parsed call and its row
 
@@ -817,7 +817,7 @@ The lowering is the actual parsed body: the read sweep, the two `powerProduct` c
 row (`CxShared`). The row is built over GE2021's define table, whose value lemmas
 are reused, and then moved to CainXu's table through the fourteen defines it reads. -/
 
-namespace CxFixup
+namespace FormalRV.Audit.CainXu2026.CxFixup
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -933,11 +933,11 @@ theorem pfQE_value :
 
 end Values
 
-end CxFixup
+end FormalRV.Audit.CainXu2026.CxFixup
 
 /-! ## `cxPhaseFixup`: requires, lowering, and the row -/
 
-namespace CxFixup
+namespace FormalRV.Audit.CainXu2026.CxFixup
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -1133,11 +1133,11 @@ theorem pf_lower (dim fuel W pb ps sl ss w ab pl ph tv cb : Nat) (aenv : ArrEnv)
 #verify_clean pfQ_eq
 #verify_clean pf_lower
 
-end CxFixup
+end FormalRV.Audit.CainXu2026.CxFixup
 
 /-! ## `cxPhaseFixup`: the parsed call and its row -/
 
-namespace CxFixup
+namespace FormalRV.Audit.CainXu2026.CxFixup
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -1156,7 +1156,7 @@ def pfDefs : List String :=
   ["posSet", "posXor", "posGet", "posWire", "xorBitAt", "bit", "setReg", "getReg", "halfLo",
     "halfHi", "ppWord", "ppSpec", "gePhaseWord", "gePhaseCoeff"]
 
-theorem pf_agree : DefAgreeOn GEFullStatePilot.newDefs CxFullLeaves.cxNewDefs pfDefs := by
+theorem pf_agree : DefAgreeOn GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs := by
   intro nm hnm
   simp only [pfDefs, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -1168,7 +1168,7 @@ theorem pf_closed : DefClosedOn GEFullStatePilot.newDefs pfDefs := by
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl <;> (conv at hd => lhs; whnf) <;> cases hd <;> simp [SExpr.appsOf, pfDefs]
 
-/-- ★★ **`cxPhaseFixup`, THE PARSED CALL AND ITS ROW**, from its calls' rows only. -/
+/-- **`cxPhaseFixup`, THE PARSED CALL AND ITS ROW**, from its calls' rows only. -/
 theorem pf_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat → Nat)
     (c : Ctx) (hc : Binds c (unlBinds dim W pb ps sl ss w ab pl ph tv cb)) (aenv : ArrEnv)
     (htb : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))
@@ -1180,7 +1180,7 @@ theorem pf_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat
           [GExpr.lit W, GExpr.lit pb, GExpr.lit ps, GExpr.lit sl, GExpr.lit ss, GExpr.lit w,
             GExpr.lit ab, GExpr.lit pl, GExpr.lit ph, GExpr.lit tv, GExpr.lit cb]
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
-      ∧ Block sPF CxFullLeaves.cxNewDefs (F + 2 * W + 6) c dim C := by
+      ∧ Block sPF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2 * W + 6) c dim C := by
   have b1 : Binds (bindCtx c (ppBinds dim (w / 2) ab pl)) (ppBinds dim (w / 2) ab pl) := by
     simp [Binds, bindCtx, Ctx.lookupVar]
   have b2 : Binds (bindCtx c (ppBinds dim (w - w / 2) (ab + w / 2) ph))
@@ -1228,7 +1228,7 @@ theorem pf_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat
         (fun _ _ ↦ hact)
     · exact block_of_not_req sPF GEFullStatePilot.newDefs (F + 2 * W + 6) dim c _ sPF_binders
         (fun g hr ↦ hG (pf_geom (F + 2 * W + 2) _ (hc.amp g) harrT harr hr))
-  exact (block_defEnv_congr GEFullStatePilot.newDefs CxFullLeaves.cxNewDefs pfDefs pf_agree
+  exact (block_defEnv_congr GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
     pf_closed (F + 2 * W + 6) sPF
     (by delta sPF; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
       Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])
@@ -1238,4 +1238,4 @@ theorem pf_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat
 #verify_clean pf_closed
 #verify_clean pf_parsedCall
 
-end CxFixup
+end FormalRV.Audit.CainXu2026.CxFixup

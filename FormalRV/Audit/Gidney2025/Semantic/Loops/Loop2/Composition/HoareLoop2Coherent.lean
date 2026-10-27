@@ -16,7 +16,7 @@ set_option maxHeartbeats 2000000
 namespace FormalRV.Audit.Gidney2025.HoareLoop2Coherent
 
 open scoped BigOperators ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo FormalRV.Arithmetic
+open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic FormalRV.Arithmetic
 open FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail
@@ -697,7 +697,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 ★ THE STEP ROW ON THE LOOP'S SUPERPOSITION (at the fiber amplitude) -/
+/-! ## §5 THE STEP ROW ON THE LOOP'S SUPERPOSITION (at the fiber amplitude) -/
 
 section StepConsume
 
@@ -805,7 +805,7 @@ theorem step_prepared_output (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb :
         (canon i)) h _ _
       (HoareLoop2StepCoherent.contextI_z _ _) (HoareLoop2StepCoherent.contextI_x _ _) hp.1]
 
-/-- ★ the step's `Block` at the fiber amplitude reads the loop's state after the trip off the
+/-- the step's `Block` at the fiber amplitude reads the loop's state after the trip off the
 step's `ensures`; forgets any list containing the trip's record band -/
 theorem step_on_superposition (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (hv : HoareLoop2StepCoherent.Values c dim n cl modulus dlogBase cb)
@@ -856,7 +856,7 @@ theorem step_on_superposition (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb 
 
 end StepConsume
 
-/-! ## §6 ★ THE TRIPS: THE STEP ROW, ONE TRIP AT A TIME -/
+/-! ## §6 THE TRIPS: THE STEP ROW, ONE TRIP AT A TIME -/
 
 /-- the loop's context for trip `k`'s step -/
 def stepCtx (c : Ctx) (D cb k : Nat) : Ctx :=

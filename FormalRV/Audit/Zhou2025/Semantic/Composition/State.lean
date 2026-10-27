@@ -44,7 +44,7 @@ theorem zh_layout (hpw : pb + PL ≤ wb) (hwx : wb + PL ≤ xw) (hxc : xw + wE �
     (hcR : ctrl < R0) : QPELayout pb wb PL xw wE R0 nE :=
   ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
 
-/-- ★ **The multiplication's row admits the driver's words**: their carries, lookup-output area,
+/-- **The multiplication's row admits the driver's words**: their carries, lookup-output area,
 zones and record band are clear and the control is set. -/
 theorem zhWord_pre {P L ob az nZ cb nR : Nat} (hPL : PL = P * L)
     (hpw : pb + P * (L + 1) ≤ wb) (hwo : wb + P * (L + 1) ≤ ob) (hoz : ob + P * (L + 1) ≤ az)
@@ -59,7 +59,7 @@ theorem zhWord_pre {P L ob az nZ cb nR : Nat} (hPL : PL = P * L)
   simp only [mrPreN, mrClrN, testBit_setRegN, zhWord_bit, Nat.zero_testBit, Nat.testBit_one_zero]
   split_ifs <;> first | rfl | omega | (simp_all; omega) | simp_all
 
-/-- ★ **The multiplication by window `m` on a driver word**: the registers become GE2021's
+/-- **The multiplication by window `m` on a driver word**: the registers become GE2021's
 `rmPN`/`rmWN` of the window's bits; every other wire is kept, its record band cleared. -/
 theorem zhWord_mult (T : Nat → Nat) {P G L ob az nZ cb nR wM m nW tSize : Nat} (hPL : PL = P * L)
     (hpw : pb + P * (L + 1) ≤ wb) (hwo : wb + P * (L + 1) ≤ ob) (hoz : ob + P * (L + 1) ≤ az)
@@ -88,7 +88,7 @@ theorem zhWord_mult (T : Nat → Nat) {P G L ob az nZ cb nR wM m nW tSize : Nat}
   simp only [mrClrN, testBit_setRegN, zhWord_bit, Nat.zero_testBit, Nat.testBit_one_zero]
   split_ifs <;> first | rfl | omega | (simp_all; omega) | simp_all
 
-/-- ★ **The driver's words are admitted by the multiplication of any window.** -/
+/-- **The driver's words are admitted by the multiplication of any window.** -/
 theorem zhWord_cells {P L ob az nZ cb nR : Nat} (hPL : PL = P * L)
     (hpw : pb + P * (L + 1) ≤ wb) (hwo : wb + P * (L + 1) ≤ ob) (hoz : ob + P * (L + 1) ≤ az)
     (hzx : az + nZ ≤ xw) (hxc : xw + wE ≤ ctrl) (hcc : ctrl < cb) (hcR : cb + nR ≤ R0)

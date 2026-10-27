@@ -48,7 +48,7 @@ theorem pow2E_value (de : DefEnv) (f : Nat) (c : Ctx) (w3 : Nat)
     SExpr.evalF de f c pow2E = ((2 ^ (2 * w3) : Nat) : ℂ) :=
   valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ 2) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) h)
 
-/-- ★ The parsed lookup law at any table-base expression, as its numeric law. -/
+/-- The parsed lookup law at any table-base expression, as its numeric law. -/
 theorem tabAddr_iff (F : Nat) (c : Ctx) (w : String → Nat) (tanf : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (w s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ)) (hmod : w "modulus" ≤ 2 ^ w "ell")
@@ -148,7 +148,7 @@ theorem vent_atom_iff (F : Nat) (c : Ctx) (w off b lo hi : Nat) (tanf tb : Nat �
     unfold bitN
     rw [h]
 
-/-- ★ The parsed vent law at any table-base expression, as its numeric law. -/
+/-- The parsed vent law at any table-base expression, as its numeric law. -/
 theorem ventLaw_iff (F : Nat) (c : Ctx) (w : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (w s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ))
@@ -205,7 +205,7 @@ theorem ventLaw_iff (F : Nat) (c : Ctx) (w : String → Nat) (tanf tb : Nat → 
 
 /-! ### The step's parsed `requires` from numeric facts -/
 
-/-- ★ The reverse step's `requires` holds at any context reading `w`, from its layout, its
+/-- The reverse step's `requires` holds at any context reading `w`, from its layout, its
 modulus bound and its two numeric table laws. -/
 theorem step_requires_of (F : Nat) (c : Ctx) (w : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (w s : ℂ))
@@ -306,7 +306,7 @@ theorem jS_value (de : DefEnv) (f : Nat) (c : Ctx) (v : String → Nat)
   valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "W3a"))
     (valN_lit _ _ _ _) (by omega)) (valN_var _ _ _ _ _ (hv "u2")) (by omega)
 
-/-- ★ The coherent half's `requires`, read at every trip: the step's layout at the trip values and
+/-- The coherent half's `requires`, read at every trip: the step's layout at the trip values and
 the trip's first table pair (lookup and vent laws). -/
 theorem half_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

@@ -64,7 +64,7 @@ def LookupNumeric (T : Tables) (loop cmp : Bool) (v : String → Nat) (tanf : Na
         HoareContributionValues.windowContribution T (v "P") (v "modN") (v "shT") (v "w4") (v "i")
           (v "j") addr) % v "trunc") % 2 ^ (v "f" + 1)
 
-/-- ★ The comparison clause forces `0 < trunc`: at `trunc = 0` its right side would be
+/-- The comparison clause forces `0 < trunc`: at `trunc = 0` its right side would be
 `2^(f+1)`, beyond every `(f+1)`-bit lookup word. -/
 theorem trunc_pos_of_comparison (T : Tables) (loop : Bool) (v : String → Nat)
     (tanf : Nat → Nat) (h : LookupNumeric T loop true v tanf) : 0 < v "trunc" := by

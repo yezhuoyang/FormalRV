@@ -40,7 +40,7 @@ theorem gadgets_are_the_compilation :
     compileGadgets groverGadgets = some groverArtifact.gadgets := by
   qppm_kernel_rfl
 
-/-- ★ **The pin.** -/
+/-- **The pin.** -/
 theorem grover_artifact_is_the_compilation :
     (compileK groverSource).map printed = some groverArtifact.prog ∧
       compileGadgets groverGadgets = some groverArtifact.gadgets :=

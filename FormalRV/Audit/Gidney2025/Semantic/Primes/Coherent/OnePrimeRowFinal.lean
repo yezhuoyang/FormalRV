@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRowBlock
 
 /-!
-★★★ The framed `gOnePrime` row holds at the unit's body: the `assumes` family is the master
+The framed `gOnePrime` row holds at the unit's body: the `assumes` family is the master
 family on input, the body carries it call by call, and once this prime's records are forgotten the
 state is the `ensures` family.
 -/
@@ -134,7 +134,7 @@ theorem unitRecs_mem (w : Nat) (hw : w ∈ unitRecs F c TB v) :
     omega
 
 include ht hb hT in
-/-- ★★ the framed `gOnePrime` row at one context, from the unit's body -/
+/-- the framed `gOnePrime` row at one context, from the unit's body -/
 theorem op_blockAt : BlockAt oprow gDefs (unitFuel F v) c (v "dim") (body TB v aenv tb) := by
   have N := unit_num F c v hv hr
   have g := N.geo
@@ -176,7 +176,7 @@ theorem op_blockAt : BlockAt oprow gDefs (unitFuel F v) c (v "dim") (body TB v a
 
 end row
 
-/-- ★★★ the framed `gOnePrime` row at the unit's body, from its callees' parsed rows -/
+/-- the framed `gOnePrime` row at the unit's body, from its callees' parsed rows -/
 theorem op_block (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

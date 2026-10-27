@@ -1,24 +1,24 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.ModularMultiplicationGates
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 namespace ModMul
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
-open FormalRV.Framework (Gate)
-open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.SQIRPort
+open FormalRV.Arithmetic
+open FormalRV.Framework (Gate)
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
 
 
@@ -105,4 +105,4 @@ theorem circuitFamily_wellTyped
   f_modmult_circuit_verified_bits_uc_well_typed a ainv N bits hbits hN_pos hN hN2
 
 end ModMul
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

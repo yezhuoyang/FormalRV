@@ -7,7 +7,7 @@ import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -300,4 +300,4 @@ theorem modmult_acc_spec_eq_mul_mod
   rw [modmult_acc_spec_eq_mul_mod_pow N a m bits hN_pos]
   rw [Nat.mod_eq_of_lt hm]
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

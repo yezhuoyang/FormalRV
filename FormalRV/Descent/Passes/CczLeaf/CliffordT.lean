@@ -22,7 +22,7 @@ open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.DJTransport (measNorm)
 open FormalRV.Framework FormalRV.Framework.BaseCom
 
-/-- ★★★★★★★ **The pass chain's endpoint under the Clifford+T policy, with or without `S-CCZ` and
+/-- **The pass chain's endpoint under the Clifford+T policy, with or without `S-CCZ` and
 the Toffoli window rule.** -/
 theorem CliffordT.ground_endpoint_ct_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv) (genvC : PPMGadgetEnv)
     (ae : ArrEnv) (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv) (c : Circ) (T : QParamPPMAST)
@@ -39,7 +39,7 @@ theorem CliffordT.ground_endpoint_ct_with (ccz : Bool) (tof : TofForm) (gs : Gad
 
 variable {ae : ArrEnv} {D : Nat}
 
-/-- ★★★ **The call rule of the data condition, discharged, with the option.** -/
+/-- **The call rule of the data condition, discharged, with the option.** -/
 theorem callW_with (ccz : Bool) (tof : TofForm) {gs : GadgetEnv} {genvC : PPMGadgetEnv}
     (hlib : LibCompiledW ccz tof gs genvC) :
     ∀ n, CallW genvC ae D (AdmitCall gs (SynthOK D ae) D ae n)
@@ -73,7 +73,7 @@ theorem callW_with (ccz : Bool) (tof : TofForm) {gs : GadgetEnv} {genvC : PPMGad
             rw [inst_placed genvC ae f env g as m o ho] at hf
             exact ⟨f + 1, hf⟩
 
-/-- ★★★★★ **The checker holds for every admitted, fitted artifact**, with or without `S-CCZ` and the
+/-- **The checker holds for every admitted, fitted artifact**, with or without `S-CCZ` and the
 Toffoli window rule (`S-CCX` or `S-ACCX`). -/
 theorem groundOKB_of_admitted_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv) (genvC : PPMGadgetEnv)
     (ae : ArrEnv) (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv) (c : Circ) (T : QParamPPMAST)
@@ -94,7 +94,7 @@ theorem groundOKB_of_admitted_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv)
   obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
   exact DOK_measNorm y 0 (hd y hy)
 
-/-- ★★★★★ **For an admitted, fitted artifact the located noise model is satisfiable and trace
+/-- **For an admitted, fitted artifact the located noise model is satisfiable and trace
 preserving**, with no per-point hypothesis: the artifact has a meaning, its ideal run is a located
 realisation with no idle location and preserves trace, and it passes the checker — so every
 located realisation of it preserves trace (`locatedGround_trace_eq`). -/

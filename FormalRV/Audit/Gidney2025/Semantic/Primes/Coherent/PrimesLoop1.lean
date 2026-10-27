@@ -32,7 +32,7 @@ theorem ovh_vk (u : String → Nat) (k : Nat) :
   simp [OnePrimeFramed.ovh, OnePrimeFramed.o1, OnePrimeFramed.o2, OnePrimeFramed.o3,
     OnePrimeFramed.o4, OnePrimeFramed.o5, vk, bindValues]
 
-/-- ★ the `k`-th prime's unit fuel is the row's fuel -/
+/-- the `k`-th prime's unit fuel is the row's fuel -/
 theorem unit_fuel_k (F : Nat) (u : String → Nat) (k : Nat) (hk : k ≤ u "P") :
     OnePrimeFramed.unitFuel (F + 2 * (u "P" - k)) (vk u k) = pFuel F u := by
   unfold OnePrimeFramed.unitFuel OnePrimeFramed.opFuel pFuel
@@ -94,7 +94,7 @@ def labU (u : String → Nat) (cbk rbk z y d e : Nat) (q : Nat) : Bool :=
 theorem rs_vk (u : String → Nat) (k : Nat) : rs (vk u k) = rs u := by
   unfold rs; simp (disch := decide) only [vk_ne]
 
-/-- ★ the `k`-th prime's label in the caller's names -/
+/-- the `k`-th prime's label in the caller's names -/
 theorem oneLab_vk (u : String → Nat) (k : Nat) (hk : k ≤ u "P") (z y d e : Nat) :
     oneLab (vk u k) [] z y d e 0 0 =
       labU u (u "cb" + k * pW u) (u "recBase" + k * rs u) z y d e := by

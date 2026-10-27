@@ -43,7 +43,7 @@ theorem setRegN_zero_zero (b n : Nat) : setRegN 0 b n 0 = 0 := by
 theorem prepZeroN_zero (bits reg acc add : Nat) : prepZeroN bits reg acc add 0 = 0 := by
   simp only [prepZeroN, setRegN_zero_zero]
 
-/-- ★ statements 1-4 from the coset, Hadamard and gate actions -/
+/-- statements 1-4 from the coset, Hadamard and gate actions -/
 theorem top_prefix {dim bits cm N pb wb acc add xw n ctrl : Nat}
     (hpw : pb + bits ≤ wb) (hwa : wb + bits ≤ acc) (hacc : acc + bits ≤ add)
     (hax : add + bits + 1 ≤ xw) (hxc : xw + n ≤ ctrl) (hcd : ctrl < dim)

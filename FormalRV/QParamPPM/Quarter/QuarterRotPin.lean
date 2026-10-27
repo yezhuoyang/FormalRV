@@ -10,7 +10,7 @@ import FormalRV.QParamPPM.Quarter.QuarterRotEncapsulation
 — i.e. `c_eval Cp ρ = J (c_eval Cs ρ)` **only for inputs `ρ` that are `CleanOn` the ancilla and
 record wires**.  This file is its leaf-level companion: it proves, as a theorem, that the FIRST
 LEAF of the gadget, `mzIntoComC dim A rr`, is NOT the identity channel on every input
-(`¬ (∀ ρ, c_eval (mzIntoComC dim A rr) ρ = ρ)`).  ⚠ That is the whole of what is proved here.
+(`¬ (∀ ρ, c_eval (mzIntoComC dim A rr) ρ = ρ)`).  That is the whole of what is proved here.
 The UNCONDITIONAL encapsulation of `quarterRotZComC` is NOT refuted as a theorem in this file
 (see below); that the `CleanOn` hypothesis of `quarterRotZ_encapsulates` cannot be dropped is an
 INFORMAL inference from the leaf statement, not a theorem here.
@@ -37,7 +37,7 @@ both sides of the encapsulation run the SAME `mzIntoComC ⨾ prepYComC` on `A` (
 lemmas re-proved for the wrong `prepY` eigenstate, or the 64×64 computation.  Neither is cheap;
 the leaf refutation above is where the precondition actually breaks.
 
-⚠ The artifact pin of `quarterRotZComC` against the current `.qppm` artifact is done per-trip in
+The artifact pin of `quarterRotZComC` against the current `.qppm` artifact is done per-trip in
 `FormalRV/Examples/Primer/NparHPin.lean` — it is NOT duplicated here.
 -/
 
@@ -86,18 +86,18 @@ theorem f_to_vec_outer_ne_zero (dim : Nat) (f : Nat → Bool) :
   have := congrFun (congrFun h ⟨funbool_to_nat dim f, hi⟩) ⟨funbool_to_nat dim f, hi⟩
   simp [Matrix.mul_apply, f_to_vec_apply] at this
 
--- ⚠ THE QUANTITATIVE FORM IS ALREADY SHIPPED: `trace (f_to_vec dim f * (f_to_vec dim f)ᴴ) = 1`
+-- THE QUANTITATIVE FORM IS ALREADY SHIPPED: `trace (f_to_vec dim f * (f_to_vec dim f)ᴴ) = 1`
 --   is `Shor.ProgramAdapters.CircBornRail.trace_pureOf` (both `pureOf` declarations ARE that
 --   outer product, by definition), cited at a dozen-odd in-tree proof sites.  At THIS unfolded
 --   spelling the idiom is `show … from` (`Examples/DJ/GadgetSpec.lean:2805`,
 --   `Examples/Primer/NparHPPMSpecSat.lean:495`); at the `pureOf` spelling it is a type-ascribed
---   `have` (`Audit/DeterministicOutcomes.lean:73`) — ⚠ `pureOf` is declared TWICE and `rw`
+--   `have` (`Audit/DeterministicOutcomes.lean:73`) — `pureOf` is declared TWICE and `rw`
 --   matches syntactically, see `Audit/Gidney2025/Semantic/MzOutcomes.lean:238`.  Do not restate
 --   it here.
 
 /-! ## §2 THE LEAF ON A DIRTY RECORD -/
 
-/-- ★ **`mzIntoComC` FLIPS `A` WHEN `rr` IS DIRTY.**  On an input clean on `A` and supported at
+/-- **`mzIntoComC` FLIPS `A` WHEN `rr` IS DIRTY.**  On an input clean on `A` and supported at
 `|1⟩` on `rr`, the first measurement is the identity and the second applies `X_A` — the channel
 is `X_A`, not the identity the encapsulation proof needs. -/
 theorem mzInto_flips_A_on_dirty_rr {dim A rr : Nat} (ρ : DensityMat dim)
@@ -131,9 +131,9 @@ theorem dirtyOnRr_ne_zero (dim rr : Nat) : dirtyOnRr dim rr ≠ 0 :=
 
 /-! ## §3 THE REFUTATION -/
 
-/-- ★★★ **THE LEAF `mzIntoComC dim A rr` IS NOT THE IDENTITY ON ALL INPUTS, AT EVERY `dim` AND
+/-- **THE LEAF `mzIntoComC dim A rr` IS NOT THE IDENTITY ON ALL INPUTS, AT EVERY `dim` AND
 EVERY `A ≠ rr`.**  On `|A = 0, rr = 1⟩` it moves the support of `A` from `false` to `true`, and a
-state supported on both branches is `0`.  ⚠ This says nothing about `quarterRotZComC`. -/
+state supported on both branches is `0`.  This says nothing about `quarterRotZComC`. -/
 theorem mzInto_not_identity_on_dirty_general (dim A rr : Nat)
     (hA : A < dim) (hrr : rr < dim) (hArr : A ≠ rr) :
     ¬ (∀ ρ : DensityMat dim, c_eval (mzIntoComC dim A rr) ρ = ρ) := by
@@ -148,8 +148,8 @@ theorem mzInto_not_identity_on_dirty_general (dim A rr : Nat)
   rw [← hout, h] at hflip
   exact dirtyOnRr_ne_zero dim rr (suppAt_both_branches_zero hρA hflip)
 
-/-- ★★★ **THE LEAF AT `dim = 2`, `A = 0`, `rr = 1`**: `mzIntoComC 2 0 1` — the first leaf of
-`quarterRotZComC` — is NOT the identity channel on all inputs.  ⚠ Exactly that, and no more: the
+/-- **THE LEAF AT `dim = 2`, `A = 0`, `rr = 1`**: `mzIntoComC 2 0 1` — the first leaf of
+`quarterRotZComC` — is NOT the identity channel on all inputs.  Exactly that, and no more: the
 lift to `quarterRotZComC` / `EncapsulatesGateOn` is not done (header §"Lifting"), so "the
 `CleanOn` hypothesis of `quarterRotZ_encapsulates` cannot be dropped" is an informal inference
 from this statement, not a theorem of this file. -/

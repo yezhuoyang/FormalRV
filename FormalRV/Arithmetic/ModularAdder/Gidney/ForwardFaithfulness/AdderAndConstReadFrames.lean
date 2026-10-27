@@ -4,7 +4,7 @@ import Mathlib.Data.Nat.Bitwise
 import FormalRV.Arithmetic.ModularAdder.Gidney.Def
 import FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -353,4 +353,4 @@ theorem modAddConstGate_dirtyFlag_target_decode
   exact modAddConstArithmeticSpec_low_bit_correct bits N c x i hN_pos hN hx hc hi
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

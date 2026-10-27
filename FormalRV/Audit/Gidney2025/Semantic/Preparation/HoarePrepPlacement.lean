@@ -10,7 +10,7 @@ set_option maxHeartbeats 800000
 
 namespace FormalRV.Audit.Gidney2025.HoarePrepPlacement
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.BQAlgo FormalRV.Arithmetic
+open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Arithmetic FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.SeqBasisWriter

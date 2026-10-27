@@ -144,7 +144,7 @@ def CallTracePres (admC : String → List GExpr → MapExpr → VarEnv → Nat �
 
 include hD in
 mutual
-/-- ★ **An admitted IR list executes to a trace-preserving command.** -/
+/-- **An admitted IR list executes to a trace-preserving command.** -/
 theorem level_tracePres (admC : String → List GExpr → MapExpr → VarEnv → Nat → Prop)
     (hcall : CallTracePres (gs := gs) (ae := ae) (dim := dim) admC) :
     ∀ (is : List (Item Run)) (env : VarEnv) (off : Nat) (C : BaseCom dim),
@@ -162,7 +162,7 @@ theorem level_tracePres (admC : String → List GExpr → MapExpr → VarEnv →
       exact (item_tracePres admC hcall i env off A hadm.1 ha).useq
         (level_tracePres admC hcall (j :: is) env off B hadm.2 hb)
 
-/-- ★ **An admitted IR item executes to a trace-preserving command.** -/
+/-- **An admitted IR item executes to a trace-preserving command.** -/
 theorem item_tracePres (admC : String → List GExpr → MapExpr → VarEnv → Nat → Prop)
     (hcall : CallTracePres (gs := gs) (ae := ae) (dim := dim) admC) :
     ∀ (it : Item Run) (env : VarEnv) (off : Nat) (C : BaseCom dim),
@@ -247,7 +247,7 @@ theorem item_tracePres (admC : String → List GExpr → MapExpr → VarEnv → 
 end
 
 include hD in
-/-- ★★ **The call rule, discharged**: to every call depth, every admitted call site executes to a
+/-- **The call rule, discharged**: to every call depth, every admitted call site executes to a
 trace-preserving command. -/
 theorem callTracePres (hgs : GadgetsOK gs)
     (hlib : ∀ g d, gs.find g = some d → (∃ R, dict d.body = some R) ∧ rawShiftFree d.body = true) :
@@ -276,7 +276,7 @@ theorem callTracePres (hgs : GadgetsOK gs)
         exact body _ (hRa R hR) C (GAt.embed_iff.mp h)
 
 include hD in
-/-- ★★★ **An admitted source program executes to a trace-preserving command**, at every
+/-- **An admitted source program executes to a trace-preserving command**, at every
 parameter point where its IR is admitted, as the pass chain's endpoint asks. -/
 theorem source_tracePres (hgs : GadgetsOK gs)
     (hlib : ∀ g d, gs.find g = some d → (∃ R, dict d.body = some R) ∧ rawShiftFree d.body = true)

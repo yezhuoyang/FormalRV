@@ -25,7 +25,7 @@ open SemanticProof MzOutcomes HoareOutcomes
 open Matrix
 
 /-- The `.div` arm of the ONE evaluator, fuel-polymorphic like the `evalF_*_any` family of
-`QParamEval` (`.div` is fuel-transparent; only `.app` consumes fuel).  ⚠ `change` cannot see
+`QParamEval` (`.div` is fuel-transparent; only `.app` consumes fuel).  `change` cannot see
 through the mutual well-founded definition, so the arm must be named, not unfolded. -/
 theorem evalF_div_any (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
     SExpr.evalF de f c (.div a b) = SExpr.evalF de f c a / SExpr.evalF de f c b := by

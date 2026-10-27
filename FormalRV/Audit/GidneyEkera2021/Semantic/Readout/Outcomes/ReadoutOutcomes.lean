@@ -1,6 +1,6 @@
 /-
   FormalRV.Audit.GidneyEkera2021.Semantic.ReadoutOutcomes —
-  ★★★★★★★ **`GE2021.prog`'s `readout` BORN COLUMN: `Pr[ c[cb, cb+N) = u ] = 1`.**
+  **`GE2021.prog`'s `readout` BORN COLUMN: `Pr[ c[cb, cb+N) = u ] = 1`.**
 
   `Readout.lean` proves the `ensures` column (`readout_correct`).  The block declares a SECOND
   obligation that `specTriple` does not read:
@@ -15,11 +15,11 @@
   `Gidney2025.prog`'s `mzDescending` is a DESTRUCTIVE sweep — its cell is
   `writeCell j r ⨾ writeCell r j`, which also returns the qubit to `|0⟩`, and its channel is
   `writeCell_pair_pureOf`.  `readout` measures and leaves the register alone (`ensures = assumes`),
-  so its cell is a SINGLE `writeCell` and the fold is an assignment, not a swap.  ⚠ The two chains
+  so its cell is a SINGLE `writeCell` and the fold is an assignment, not a swap.  The two chains
   are genuinely different commands; only the Born-column ENDGAME (§4) is shared, and that part is
   already generic (`bandProj_recWires_support`, `bandReadsProb_of_support`, `trace_pureOf`).
 
-  ⚠ THE LANGUAGE CONTRACT IS LOAD-BEARING.  `Com` has no clear instruction, so `writeCell` FLIPS
+  THE LANGUAGE CONTRACT IS LOAD-BEARING.  `Com` has no clear instruction, so `writeCell` FLIPS
   the slot; it is an assignment only under `f r = false` — "records start at 0, a slot is written at
   most once".  `readout`'s input has that for free: `Assertion.toVec` pads every wire the `assumes`
   does not name with `|0⟩`, and the block's own `requires` separates the record band from the data
@@ -54,7 +54,7 @@ open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc valN_add valN_toN writer
   writeBits_stride_at writeBits_stride_off strideWires)
 open Matrix
 
-/-- ★★★★★★ **`readout`'s PARSED BODY LOWERS TO `roChain`.**  Anchored on `ro_is_the_parse`, so the
+/-- **`readout`'s PARSED BODY LOWERS TO `roChain`.**  Anchored on `ro_is_the_parse`, so the
 command the Born column is proved about is the one `GE2021.prog` declares. -/
 theorem ro_lower (dim B cb N gf : Nat) (env : VarEnv)
     (hNg : roNEg.eval env [] = N)
@@ -84,7 +84,7 @@ theorem ro_lower (dim B cb N gf : Nat) (env : VarEnv)
   rw [Nat.zero_add]
   rfl
 
-/-! ## §5  ★★★★★★★★ THE BORN COLUMN.
+/-! ## §5  THE BORN COLUMN.
 
 The record band's projector stabilises the final state one-sidedly (§2's value lemma, wire by
 wire), so the read collapses to the trace, which is `1`. -/
@@ -101,12 +101,12 @@ wire), so the read collapses to the trace, which is `1`. -/
 
 /-! ### §5b  A `creg`-TOLERANT ROW PRODUCER.
 
-⚠ `FormalRV.Examples.MeasAdder.specTriple_of_basis_mixture` asks for `b.ensures = some { ket := … }` — an
+`FormalRV.Examples.MeasAdder.specTriple_of_basis_mixture` asks for `b.ensures = some { ket := … }` — an
 assertion literal whose `creg` is the DEFAULT `[]`.  Since 2026-08-31 an `ensures` may carry a
 classical column, and `specTriple` does not read it (`Assertion.asWriter`/`toVec` look only at the
 ket), so the hypothesis is stricter than the conclusion needs.  This is the same proof with the two
 assertions taken apart from their kets. -/
-/-! ## §6  ★★★★★★★★★ ONE SET OF BAND FACTS — BOTH COLUMNS.
+/-! ## §6  ONE SET OF BAND FACTS — BOTH COLUMNS.
 
 The `ensures` now names the record band, so the post-condition and the Born read are about the SAME
 object.  §6a computes the final basis function on both bands; §6b turns that into the `ensures`
@@ -118,7 +118,7 @@ object.  §6a computes the final basis function on both bands; §6b turns that i
 
 /-! ### §6b  THE ROW — the `ensures`, record band included. -/
 
-/-! ### §6d  ★★★★★★★★★ THE CLASSICAL COLUMN — WHAT THE `ensures` SAYS ABOUT THE RECORD.
+/-! ### §6d  THE CLASSICAL COLUMN — WHAT THE `ensures` SAYS ABOUT THE RECORD.
 
 `specCregOf` is the meaning of the `ensures`' equational half (`c[cb, cb+N) = u`).  It is a SUPPORT
 statement, which is exactly what a Born read consumes — so §6e is a two-line corollary and needs no

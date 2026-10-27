@@ -16,10 +16,10 @@
   `maFix_fixes_smul_pureOf` already carries an `off`.  `MxLC dim CB m` itself never moves, because
   `Circ.toBaseCom`'s `.measure` arm deliberately leaves the RECORD index unshifted.
 
-  ★★ So no permutation-conjugation transport is needed.  The offset versions are the SAME proofs
+  So no permutation-conjugation transport is needed.  The offset versions are the SAME proofs
   with `off + ·` wires, and the data maps become `shiftMap off (…)` by `MeasAdderShift` §3.
 
-  ⚠ **`cxA_shift` READS `x + b`, THE CELLS ARE WRITTEN `off + x`.**  Same number, different term,
+  **`cxA_shift` READS `x + b`, THE CELLS ARE WRITTEN `off + x`.**  Same number, different term,
   so every use needs the commutation.  That is the friction the two shift conventions
   (`shiftGate`'s `q + b` against `gateShift`'s `off + q`) push down into this file.
 
@@ -81,7 +81,7 @@ theorem ma_release_chanAt (dim off I CB : Nat) (hd : off + (3 * I + 2) < dim) (h
 /-! ## §2 THE TWO CELLS
 
 `MxLC_maFirstRev` / `MxLC_maIntRev` verbatim, with `off + ·` wires, and the data map read through
-`MeasAdderShift` §3.  ⚠ Each `cxA_shift` use needs `Nat.add_comm`, because the shift lemmas are
+`MeasAdderShift` §3.  Each `cxA_shift` use needs `Nat.add_comm`, because the shift lemmas are
 stated `x + b` and the cells are written `off + x`. -/
 
 theorem vMFirst_shift (off : Nat) :
@@ -234,7 +234,7 @@ theorem MxLC_revLoopAt {dim : Nat} (off : Nat) (cell : Nat → BaseCom dim) (cb 
 
 /-! ## §4 …AND THE WHOLE CARRY-FREE TAIL
 
-`MxLC_ncTail` verbatim at an offset.  ⚠ Note what is NOT here: no `maIntRevComAt_zero` /
+`MxLC_ncTail` verbatim at an offset.  Note what is NOT here: no `maIntRevComAt_zero` /
 `maFirstRevComAt_zero`, because `ncCell_eq_maCells` already produces the `At` forms directly — the
 base-zero version had to specialise them, this one does not. -/
 

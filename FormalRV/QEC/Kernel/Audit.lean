@@ -15,13 +15,13 @@
       seams             progMerges
       peak tiles        progPeakTiles                  a max, parameter-free
 
-  ## ⚠ WHAT THE AUDIT DOES NOT CLAIM
+  ## WHAT THE AUDIT DOES NOT CLAIM
 
   * It is a RESOURCE audit.  It says nothing about whether the program is correct, and it must not:
     `Resource.lean` and `Exec.lean` are independent by construction, and this module sits on the
     resource side only.  That the numbers describe the executed program is a SEPARATE theorem
     (`Bridge.exec_cycle`), which this file does not use and does not need.
-  * ⚠ **CORRECTED.**  An earlier version of this file recorded that magic-state demand was NOT
+  * **CORRECTED.**  An earlier version of this file recorded that magic-state demand was NOT
     audited, because `QECStmt` had no magic node.  It now has one (`Syntax.QECStmt.magic`), and the
     report carries `magicStates`, `factoryTiles` and `syscallLatency`.  Charging zero for the system
     calls — which is what this layer did — made every runtime figure an underestimate.
@@ -48,15 +48,15 @@ structure SysReport where
   physQubits     : Nat
   /-- Syndrome-extraction cycles only. -/
   cycles         : Nat
-  /-- ★ Cycles spent WAITING ON SYSTEM CALLS — routing setup, decoder reaction, magic supply. -/
+  /-- Cycles spent WAITING ON SYSTEM CALLS — routing setup, decoder reaction, magic supply. -/
   syscallLatency : Nat
-  /-- ★ The honest runtime: extraction plus syscall latency. -/
+  /-- The honest runtime: extraction plus syscall latency. -/
   totalCycles    : Nat
   syscalls       : Nat
   merges         : Nat
-  /-- ★ Magic states consumed — a SUM, since states are used up. -/
+  /-- Magic states consumed — a SUM, since states are used up. -/
   magicStates    : Nat
-  /-- ★ Factory tiles at peak — a MAX, since the bank is reused. -/
+  /-- Factory tiles at peak — a MAX, since the bank is reused. -/
   factoryTiles   : Nat
   deriving DecidableEq, Repr
 
@@ -76,15 +76,15 @@ def audit (S : SyscallSpec) (env : String → Nat) (d : Nat) (p : QECProg) : Sys
     magicStates    := progMagic env p
     factoryTiles   := fac }
 
-/-! ## §2. ★ THE AUDIT IS `O(syntax)`.
+/-! ## §2. THE AUDIT IS `O(syntax)`.
 
 The loop arm of `progPeakTiles` is the BODY's peak, so the dominant space figure is read off the
 program text without knowing any trip count.  This is the property that makes an RSA-scale audit
 finite. -/
 
-/-- **★ THE SPACE FIGURE NOW SEES THE TRIP COUNT AND THE PARAMETERS — deliberately.**
+/-- **THE SPACE FIGURE NOW SEES THE TRIP COUNT AND THE PARAMETERS — deliberately.**
 
-⚠ Two theorems stood here: `audit_space_is_loop_invariant` (a loop's space equals its body's) and
+Two theorems stood here: `audit_space_is_loop_invariant` (a loop's space equals its body's) and
 `audit_space_is_parameter_free` (two environments, same space figure).  Both were `rfl`, and both
 were artefacts of `RegionE` being a concrete cell list: a footprint could not mention a parameter, so
 of course the space figure did not read one.  That is exactly how a data register came to occupy no
@@ -113,7 +113,7 @@ theorem audit_qubits_scale_with_d (S : SyscallSpec) (env : String → Nat) (p : 
       < (progPeakTiles env p + progFactoryTiles S p) * patchQubits 5
   exact Nat.mul_lt_mul_of_pos_left (by decide) hp
 
-/-! ## §3. ★ ADMISSION AGAINST A DEVICE — the audit decides fit. -/
+/-! ## §3. ADMISSION AGAINST A DEVICE — the audit decides fit. -/
 
 /-- Does the audited program fit the machine? -/
 def auditFitsSpaceAndTime (M : Device) (S : SyscallSpec) (env : String → Nat) (d budgetCycles : Nat)
@@ -121,23 +121,23 @@ def auditFitsSpaceAndTime (M : Device) (S : SyscallSpec) (env : String → Nat) 
   let r := audit S env d p
   decide (r.tilesPeak ≤ M.maxCells) && decide (r.totalCycles ≤ budgetCycles)
 
-/-- **★ THE FIT TEST BINDS ON SPACE.**  A program demanding more tiles than the board has is
+/-- **THE FIT TEST BINDS ON SPACE.**  A program demanding more tiles than the board has is
 rejected. -/
 theorem auditFitsSpaceAndTime_rejects_oversized :
     auditFitsSpaceAndTime tinyBoard demoSyscalls (fun _ => 0) 3 1000
       (.stmt (.request (.cells (List.map (fun i => ((IdxExpr.lit 5), IdxExpr.lit i)) (List.range 40)))))
       = false := by decide
 
-/-- **★ AND ON TIME.**  A program overrunning its cycle budget is rejected. -/
+/-- **AND ON TIME.**  A program overrunning its cycle budget is rejected. -/
 theorem auditFitsSpaceAndTime_rejects_overrun :
     auditFitsSpaceAndTime tinyBoard demoSyscalls (fun _ => 0) 3 2 (.stmt (.extract (.lit 99))) = false := by decide
 
-/-- **★ AND IT ACCEPTS A REAL PROGRAM.**  Without this the two rejections would be uninformative. -/
+/-- **AND IT ACCEPTS A REAL PROGRAM.**  Without this the two rejections would be uninformative. -/
 theorem auditFitsSpaceAndTime_accepts_feasible :
     auditFitsSpaceAndTime tinyBoard demoSyscalls (fun _ => 0) 3 100
       (.seq (.stmt (.request (.cells [(.lit 0, .lit 1)]))) (.stmt (.extract (.lit 3)))) = true := by decide
 
-/-! ## §4. ★ THE AUDIT READS THE PROGRAM.
+/-! ## §4. THE AUDIT READS THE PROGRAM.
 
 A tally that survived replacing the program would be a spreadsheet.  Each control below changes one
 feature of the program and shows the corresponding figure move. -/
@@ -163,7 +163,7 @@ theorem auditDemo_body_uniform (k d : Nat) : ∀ i,
             (.seq (.stmt .split) (.stmt .release))))) = d := by
   intro i; simp [progCycles, stmtCycles, QECStmt.merge, nexpr_eval, upd, demoEnv]
 
-/-- **★★ THE AUDIT IN CLOSED FORM**, per field, at every round count and distance.  Split by field
+/-- **THE AUDIT IN CLOSED FORM**, per field, at every round count and distance.  Split by field
 rather than as one record equality: the syscall columns are new, and stating them separately shows
 which of them the loop scales and which it does not. -/
 theorem auditDemo_cycles (k d : Nat) :
@@ -173,7 +173,7 @@ theorem auditDemo_cycles (k d : Nat) :
   show progCycles (demoEnv k d) auditDemo = _
   rw [auditDemo, progCycles_forRange_uniform _ _ _ _ _ d (auditDemo_body_uniform k d), hk]
 
-/-- **★ THE SYSCALL LATENCY SCALES WITH THE LOOP.**  Two calls per round — a `request` and a
+/-- **THE SYSCALL LATENCY SCALES WITH THE LOOP.**  Two calls per round — a `request` and a
 `release` — each costing a cycle, so the program waits `2k` cycles on the OS.  This column was
 identically zero before. -/
 theorem auditDemo_latency (k d : Nat) :
@@ -188,7 +188,7 @@ theorem auditDemo_latency (k d : Nat) :
   show progSyscallLatency demoSyscalls (demoEnv k d) auditDemo = _
   rw [auditDemo, progSyscallLatency, sumOver_uniform _ 2 huni, hk]
 
-/-- **★ THE SPACE FIGURE STILL DOES NOT.**  Tiles are reused; latency and material are not. -/
+/-- **THE SPACE FIGURE STILL DOES NOT.**  Tiles are reused; latency and material are not. -/
 theorem auditDemo_tiles (k d : Nat) (hk : 0 < k) :
     (audit demoSyscalls (demoEnv k d) d auditDemo).tilesPeak = 1 := by
   show progPeakTiles (demoEnv k d) auditDemo + progFactoryTiles demoSyscalls auditDemo = 1
@@ -196,13 +196,13 @@ theorem auditDemo_tiles (k d : Nat) (hk : 0 < k) :
         (by simpa [nexpr_eval, demoEnv] using hk) (fun _ => rfl)]
   rfl
 
-/-- **★ AND THIS PROGRAM'S FACTORY COLUMN IS ZERO** — because it draws nothing, not because
+/-- **AND THIS PROGRAM'S FACTORY COLUMN IS ZERO** — because it draws nothing, not because
 nothing could be counted.  (The magic-count law itself is `Resource.magic_count_grows_with_trips`;
 it is not restated here.) -/
 theorem auditDemo_no_factory (k d : Nat) :
     (audit demoSyscalls (demoEnv k d) d auditDemo).factoryTiles = 0 := rfl
 
-/-- **★★ THE HONEST RUNTIME** is extraction PLUS the time spent waiting on system calls.  At
+/-- **THE HONEST RUNTIME** is extraction PLUS the time spent waiting on system calls.  At
 `d = 25` that is `25k + 2k` cycles, not `25k`: charging zero for the OS understated it by 8%. -/
 theorem auditDemo_total (k : Nat) :
     (audit demoSyscalls (demoEnv k 25) 25 auditDemo).totalCycles = k * 25 + k * 2 := by
@@ -212,7 +212,7 @@ theorem auditDemo_total (k : Nat) :
       show progSyscallLatency demoSyscalls (demoEnv k 25) auditDemo = k * 2 from
         auditDemo_latency k 25]
 
-/-- **★ A MAGIC-DRAWING PROGRAM DOES CHARGE ITS FACTORY.**  Separating obligation for the two
+/-- **A MAGIC-DRAWING PROGRAM DOES CHARGE ITS FACTORY.**  Separating obligation for the two
 theorems above: a program that draws states reports them, and its factory tiles enter the qubit
 figure. -/
 def magicDemo : QECProg :=

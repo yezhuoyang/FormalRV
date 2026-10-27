@@ -10,7 +10,7 @@ unnamed (the helper's accumulator rail, the residue rail), so they are frames: t
 computational-basis measurement of ANY wire and a diagonal gate on an unnamed wire preserve
 every cell support, so the vent's record address need not be located).
 
-★ SOURCE (2026-09-14): this row's `requires` carries `resBase + 3*(ell+2) ≤ helpBase` (the
+SOURCE (2026-09-14): this row's `requires` carries `resBase + 3*(ell+2) ≤ helpBase` (the
 residue rail the swap moves lies below the helper) and `cb + 2*W3b*S ≤ recBase` (every trip's
 fixup slot lies above the round's record band); both are `gUnloop3`'s own conjuncts.
 
@@ -94,7 +94,7 @@ theorem satCells_add {dim : Nat} {L : List (Nat × Bool)} {ρ σ : DensityMat di
   unfold satCells at hρ hσ ⊢
   rw [Matrix.mul_add, Matrix.add_mul, hρ, hσ]
 
-/-- ★ a basis measurement of ANY wire, with branches that keep the cells, keeps the cells -/
+/-- a basis measurement of ANY wire, with branches that keep the cells, keeps the cells -/
 theorem satCells_meas_frame {dim : Nat} (L : List (Nat × Bool)) (n : Nat) (c₁ c₂ : BaseCom dim)
     (h₁ : Triple (satCells dim L) c₁ (satCells dim L))
     (h₂ : Triple (satCells dim L) c₂ (satCells dim L)) :
@@ -162,7 +162,7 @@ theorem i_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v 
 theorem withI_ne (v : String → Nat) (i : Nat) (s : String) (hs : s ≠ "i") : withI v i s = v s := by
   simp [withI, hs]
 
-/-- ★ a round's geometry from the six pieces of a round-shaped `requires`, read at a context `c`
+/-- a round's geometry from the six pieces of a round-shaped `requires`, read at a context `c`
 whose values are `w`; `w'` is the round's own value map (`w' "cb" = cb0`, the base the pieces
 spell as `cbE`).  `gUnloop3Round` reads this at `cbE = cb`; `gUnloop3Rounds` at
 `cbE = cb + u2*(2*W3b*S)` under its loop binder. -/

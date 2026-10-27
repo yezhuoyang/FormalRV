@@ -24,7 +24,7 @@ open FormalRV.Descent.Passes
 /-- The certified error of the depth-`e` word of one sign; `0` where the table has none. -/
 def certEps (e : ℕ) (neg : Bool) : ℚ := ((cert e neg).map WordCert.eps).getD 0
 
-/-- ★ **The certified error of a request of depth `e`.** -/
+/-- **The certified error of a request of depth `e`.** -/
 noncomputable def ctDepthEps (e : ℕ) : ℝ :=
   if e ≤ 3 then 0
   else if e ≤ 32 then ((max (certEps e false) (certEps e true) : ℚ) : ℝ)
@@ -58,7 +58,7 @@ theorem cert_range {e : ℕ} {neg : Bool} {w : WordCert} (h : cert e neg = some 
   rw [this] at h
   exact absurd h (by simp)
 
-/-- ★★★ **Every request of depth `e` costs at most `ctDepthEps e`.** -/
+/-- **Every request of depth `e` costs at most `ctDepthEps e`.** -/
 theorem ctEps_le_depth (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (q : Synthesis.Request)
     (e : ℕ) (he : q.exp = .lit e) : ctEps ae q ≤ ctDepthEps e := by
   have h0 := ctDepthEps_nonneg e

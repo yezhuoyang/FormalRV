@@ -129,7 +129,7 @@ theorem ma_src (G : MALay dim W bits pb wb tg sr az eb ew nW wE wM ctrl cb) {k :
           testBit_setRegN_in, Nat.zero_testBit]
   · rw [decide_eq_false hi, Bool.false_and, Bool.false_and]
 
-/-- ★ window `k`'s row takes the word before it to the word before window `k + 1` -/
+/-- window `k`'s row takes the word before it to the word before window `k + 1` -/
 theorem ma_step (G : MALay dim W bits pb wb tg sr az eb ew nW wE wM ctrl cb) {k : Nat}
     (hk : k < nW) (z : Nat) :
     maOut T bits tg sr az (lwS wE wM) ctrl cb (laM (wE + wM) W) eb ew m pass nW tSize wE wM k
@@ -168,7 +168,7 @@ theorem ma_step (G : MALay dim W bits pb wb tg sr az eb ew nW wE wM ctrl cb) {k 
     simp (disch := omega) only [maStN, maPreN, maClrN, lwClrN, testBit_setRegN_in,
       testBit_setRegN_out, Nat.zero_testBit, Nat.one_mul]
 
-/-- ★ window `k`'s row admits the word before it -/
+/-- window `k`'s row admits the word before it -/
 theorem ma_adm (G : MALay dim W bits pb wb tg sr az eb ew nW wE wM ctrl cb) {k : Nat}
     (hk : k < nW) (z : Nat) :
     maInp bits tg az (lwS wE wM) ctrl cb (laM (wE + wM) W) k
@@ -271,7 +271,7 @@ theorem ma_final (G : MALay dim W bits pb wb tg sr az eb ew nW wE wM ctrl cb) (z
   rw [Nat.add_sub_cancel_left]
   exact setRegN_comm (Or.inr (by rcases hts with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega))
 
-/-- ★ the pass's windows in sequence, each read through any row that fixes the word before it
+/-- the pass's windows in sequence, each read through any row that fixes the word before it
 and writes the word after it, on inputs precomposed with `v` -/
 theorem ma_chainV (G : MALay dim W bits pb wb tg sr az eb ew nW wE wM ctrl cb)
     (C : Nat → BaseCom dim) (inp out : Nat → Nat → Nat)

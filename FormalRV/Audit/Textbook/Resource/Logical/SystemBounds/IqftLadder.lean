@@ -1,7 +1,7 @@
 /-
   FormalRV.Audit.Vanilla.SystemBounds.IqftLadder
   ──────────────────────────────────────────────
-  **★★★★★ §2 — THE IQFT LADDER IN CLOSED FORM: the one sub-expression of the parsed cost that
+  **§2 — THE IQFT LADDER IN CLOSED FORM: the one sub-expression of the parsed cost that
   `evalCeil`'s `Cost.scale` collapse CANNOT reach.**
 
   ## WHY THIS FILE EXISTS
@@ -43,7 +43,7 @@
     and `:444-451`), with `iqftTDef/iqftRotDef/iqftCliffDef/iqftCellsDef` transcribed from those
     four `define` lines.  That is the statement that ties the closed form to the artifact's text.
 
-  ## ⚠ WHICH NODE OF `shCE` THIS MIRRORS (read this before consuming the file — W3-T13)
+  ## WHICH NODE OF `shCE` THIS MIRRORS (read this before consuming the file — W3-T13)
   `shCE = (Circ.costSym (Circ.pevalAt shGadgets [] [] 24 shProgC)).getD (.lit {})`.  The `qftInv`
   call is inlined by `pevalAt` at `n := m`, so the node is `iqftGadgetExpr (.var "m")`, i.e.
 
@@ -67,7 +67,7 @@
   sides.  Everything below is proved `∀ nE : GExpr, ∀ env, ∀ aenv`, so no re-proof is needed once
   the node is located.
 
-  ## ⚠ THE LEAF PRICES ARE `crzCost`'s, INCLUDING ITS FILED DEFECT
+  ## THE LEAF PRICES ARE `crzCost`'s, INCLUDING ITS FILED DEFECT
   `crzCost` (`QParam/GateLang.lean:1826`) charges TWO rotations for a term the lowering emits with
   THREE (`crzCost-undercounts-by-one-rotation`, filed 2026-08-20, deliberately NOT repaired).
   `Shor.prog:76-83` prices `iqftRot`/`iqftT` against `Circ.cost?`, not against the emission, for
@@ -89,12 +89,12 @@
   Every headline is followed by `#verify_clean` (only `propext`, `Classical.choice`, `Quot.sound`).
   No `sorry`, no `axiom`, no `native_decide`; no `#eval`/`#guard` is load-bearing.
 
-  ⚠ `ring` is NOT available at this import depth (measured: `unknown tactic`), nor is
+  `ring` is NOT available at this import depth (measured: `unknown tactic`), nor is
   `Nat.even_mul_succ_self`.  The quadratic algebra is done by `simp [Nat.add_mul, Nat.mul_add]`
   followed by `omega` (products of variables survive as atoms), and the parity of `n(n−1)` needed
   by `define iqftCells`'s `//` is proved here by induction (`two_dvd_mul_succ`).
 
-  ## ⚠ ANTI-VACUITY — A MIS-STATED LADDER WOULD STILL BE A THEOREM
+  ## ANTI-VACUITY — A MIS-STATED LADDER WOULD STILL BE A THEOREM
   `iqft_ladder` is an equation between two definitions written in this file; it would be equally
   provable of a WRONG closed form paired with a matching wrong fold.  What pins it to reality is
   that the fold is the parse's own (`iqftLadderExpr_eval`) and that the form reproduces the numbers
@@ -280,7 +280,7 @@ private theorem iqftFold_shifted (j : Nat) :
       refine costEq_of_fields ?_ ?_ ?_ ?_ ?_ <;>
         simp [Nat.add_mul, Nat.mul_add] <;> omega
 
-/-- **★ THE HEADLINE — the IQFT ladder in closed form, for EVERY `m`.**
+/-- **THE HEADLINE — the IQFT ladder in closed form, for EVERY `m`.**
 
     `iqftFold` is the double fold the parsed cost expression performs (quadratic in `m`);
     `iqftForm` is three products.  This equation is what lets a papers'-point pin at `m = 4096` be
@@ -332,7 +332,7 @@ private theorem iqftInner_eval (k : Nat) (env : VarEnv) (aenv : ArrEnv) :
   refine foldl_add_congr_pointwise _ _ _ _ (fun s => ?_)
   rfl
 
-/-- **★ THE BRIDGE.**  The parse's ladder node evaluates, at ANY environment, to `iqftFold` of the
+/-- **THE BRIDGE.**  The parse's ladder node evaluates, at ANY environment, to `iqftFold` of the
     loop bound. -/
 theorem iqftLadderExpr_eval (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     (iqftLadderExpr nE).eval env aenv = iqftFold (nE.eval env aenv) := by
@@ -346,7 +346,7 @@ theorem iqftLadderExpr_eval (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftLadderExpr_eval
 
-/-- **★ THE SPLICE.**  The parse's ladder node in CLOSED FORM — `iqftLadderExpr_eval` composed
+/-- **THE SPLICE.**  The parse's ladder node in CLOSED FORM — `iqftLadderExpr_eval` composed
     with `iqft_ladder`.  This is the equation W3-T13 rewrites with, at `nE = .var "m"`. -/
 theorem iqftLadderExpr_closed (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     (iqftLadderExpr nE).eval env aenv = iqftForm (nE.eval env aenv) := by
@@ -420,7 +420,7 @@ private theorem iqftGadgetFold (nv : Nat) :
   refine costEq_of_fields ?_ ?_ ?_ ?_ ?_ <;>
     simp [iqftForm, iqftTDef, iqftRotDef, iqftCliffDef] <;> omega
 
-/-- **★ THE ARTIFACT'S OWN NUMBERS.**  The whole `qftInv` cost node equals the `.prog`'s resource
+/-- **THE ARTIFACT'S OWN NUMBERS.**  The whole `qftInv` cost node equals the `.prog`'s resource
     line, `define` for `define`, at EVERY loop bound and EVERY environment.  (`toff = 0` and
     `meas = 0` by omission — the `.prog` writes `toffoli: 0`, `meas: 0` on the same line.) -/
 theorem iqftGadgetExpr_eval (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
@@ -451,7 +451,7 @@ theorem iqftGadgetExpr_eval (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftGadgetExpr_eval
 
-/-! ## §4c. ⚠ WHAT `pevalAt` ACTUALLY LEAVES WHERE THE `swapW` CALL WAS
+/-! ## §4c. WHAT `pevalAt` ACTUALLY LEAVES WHERE THE `swapW` CALL WAS
 
 `iqftGadgetExpr` writes the bit-reversal tail's body as the single literal `{ cliff := 3 }`.  That
 is the tail's VALUE, not its SYNTAX: `Circ.costSymN` refuses a `.call` outright
@@ -479,7 +479,7 @@ def iqftGadgetExprInlined (nE : GExpr) : CostExpr :=
 theorem swapCallExpr_eval (env : VarEnv) (aenv : ArrEnv) :
     swapCallExpr.eval env aenv = ({ cliff := 3 } : Cost) := rfl
 
-/-- **★ THE INLINED NODE IS PRICED BY THE SAME CLOSED FORM.**  So the identification of the `qftInv`
+/-- **THE INLINED NODE IS PRICED BY THE SAME CLOSED FORM.**  So the identification of the `qftInv`
     node inside `shCE` may be made against either shape. -/
 theorem iqftGadgetExprInlined_eval (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     (iqftGadgetExprInlined nE).eval env aenv =

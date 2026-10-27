@@ -84,7 +84,7 @@ private theorem window_count_of_top (F : Nat) (c : Ctx) (v : String → Nat)
       (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "m")) (valN_var _ _ _ _ _ (hv "w1")))
       hf.1)
 
-/-- ★ **`1 < modN` follows from the parsed top `requires`**: at `modN ≤ 1` the source's
+/-- **`1 < modN` follows from the parsed top `requires`**: at `modN ≤ 1` the source's
 `powMod(baseG, ehLogD, modN)` is `0`, so the instance relation
 `powMod(baseG, ehLogD, modN) * baseH % modN = 1` would read `0 = 1` (`modN = 0` is excluded by
 `1 ≤ Mtrunc(modN, shT)`). -/

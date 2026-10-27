@@ -105,7 +105,7 @@ theorem after_eval (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (σ : Cursor) (lo h
 theorem origin_eval (ρ : Res) (aenv : ArrEnv) (env : VarEnv) : (origin.get ρ).eval env aenv = 0 := by
   cases ρ <;> rfl
 
-/-- ★ **A program's footprint is independent of its base.**  Two runs of the allocator on the same
+/-- **A program's footprint is independent of its base.**  Two runs of the allocator on the same
 program from two cursors end the same distance from where they started.  (Stated additively, so the
 monus in the branch join needs no separate monotonicity fact.) -/
 theorem alloc_shift : ∀ (V : TmplIR) (σa σb : Cursor) (pend : Block) (Ta Tb : QParamPPMAST)
@@ -285,7 +285,7 @@ theorem not_mem_of_contains_false {xs : List String} {v : String}
   have : xs.contains v = true := List.contains_iff_mem.2 hm
   simp_all
 
-/-- ★★ **Every successful allocation is an `Alloc` derivation.**  So the allocation theorem
+/-- **Every successful allocation is an `Alloc` derivation.**  So the allocation theorem
 `Alloc.fits` holds of real allocator output, not only of hand-built derivations. -/
 theorem alloc_sound : ∀ (V : TmplIR) (σ : Cursor) (pend : Block) (T : QParamPPMAST) (σ' : Cursor),
     alloc σ pend V = some (T, σ') → Alloc σ pend V T σ'
@@ -419,7 +419,7 @@ theorem alloc_fits {σ : Cursor} {pend : Block} {V : TmplIR} {T : QParamPPMAST} 
 def compile (c : Circ) : Option QParamPPMAST :=
   (dict c).bind fun R => (alloc origin [] (selectIR (merge R))).map Prod.fst
 
-/-- ★★★ **Every body the pass chain compiles claims distinct resources**: in every execution, at
+/-- **Every body the pass chain compiles claims distinct resources**: in every execution, at
 every parameter point, no ancilla site is prepared twice and no outcome record is written twice. -/
 theorem compile_no_reuse {c : Circ} {T : QParamPPMAST} (h : compile c = some T)
     (ρ : Res) (aenv : ArrEnv) (env : VarEnv) : (claims ρ aenv T env).Nodup := by

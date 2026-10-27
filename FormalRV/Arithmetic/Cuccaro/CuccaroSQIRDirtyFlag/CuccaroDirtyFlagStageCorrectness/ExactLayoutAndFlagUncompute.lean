@@ -1,7 +1,7 @@
 /- CuccaroDirtyFlagStageCorrectness — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness.WellTypedAndSizing
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -339,4 +339,4 @@ clean-flag mod-N add is the immediate next milestone.
 6. **Optional**: c = 0 wrapper. -/
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

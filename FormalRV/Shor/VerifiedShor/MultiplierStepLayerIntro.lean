@@ -1,24 +1,24 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.ControlledModAddLayer
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 namespace ControlledModAdd
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
-open FormalRV.Framework (Gate)
-open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.SQIRPort
+open FormalRV.Arithmetic
+open FormalRV.Framework (Gate)
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
 
 
@@ -351,4 +351,4 @@ theorem sqirCuccaroImpl_targetDecode_eq
     h_control_workspace_lt
 
 end ControlledModAdd
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

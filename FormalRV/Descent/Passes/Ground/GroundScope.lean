@@ -18,7 +18,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls
 
 set_option linter.unnecessarySimpa false in
-/-- ★ More fuel never changes a successful scoping. -/
+/-- More fuel never changes a successful scoping. -/
 theorem inlineAt_mono (genv : PPMGadgetEnv) :
     ∀ (f : Nat) (base : GExpr) (am : AMap) (p : QParamPPMAST) (r : Result),
       inlineAt genv f base am p = some r → ∀ g, f ≤ g → inlineAt genv g base am p = some r := by

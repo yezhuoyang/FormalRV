@@ -51,7 +51,7 @@ theorem cx_ehTail_definition : cxDefs.find? (fun p => p.1 == "ehTail") =
         second := []
         body := ehTailBody "m" "l" "A" "r" }) := rfl
 
-/-- ★★ The parsed bound is `1 − ehTail − 1/2^ehB`. -/
+/-- The parsed bound is `1 − ehTail − 1/2^ehB`. -/
 theorem recBound_value (F : Nat) (c : Ctx) (m ℓ A r B : Nat) (h5 : 5 ≤ ℓ + m)
     (hM : c.lookupVar "ehM" = (m : ℂ)) (hL : c.lookupVar "ehL" = (ℓ : ℂ))
     (hA : c.lookupVar "ehA" = (A : ℂ)) (hR : c.lookupVar "ehR0" = (r : ℂ))

@@ -27,7 +27,7 @@
 import FormalRV.Arithmetic.Cuccaro.CuccaroAddConst
 import FormalRV.Arithmetic.Cuccaro.CuccaroSubConst
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -265,4 +265,4 @@ theorem cuccaro_compareConstForwardGate_primitive
     omega
   · exact cuccaro_compareConstForward_top_carry bits q_start N x hN_pos hN hx
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

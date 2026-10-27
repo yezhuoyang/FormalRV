@@ -1,8 +1,8 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCoherent
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareReverseSource
 
-/-! ★ **FIVE GIDNEY2025 ROWS, STATED ON THEIR OWN ROW CONSTANTS.**  `HoareConstAddCoherent`
-proves `addConstNoCarry`/`conditionalAddPNC` through the wrapper `row masked` (★ 2026-09-16:
+/-! **FIVE GIDNEY2025 ROWS, STATED ON THEIR OWN ROW CONSTANTS.**  `HoareConstAddCoherent`
+proves `addConstNoCarry`/`conditionalAddPNC` through the wrapper `row masked` (2026-09-16:
 coherent, spectator-scoped rows AT THEIR PLACEMENT — `∀ base < dim . ∀α .` — so the row is
 stated one placement at a time, `PlacedRow`, and bound to the literal parsed call at accumulator
 `off`), and `HoareReverseSource` proves `gidneyMeasFirstRev`/`gidneyMeasInteriorRev`/

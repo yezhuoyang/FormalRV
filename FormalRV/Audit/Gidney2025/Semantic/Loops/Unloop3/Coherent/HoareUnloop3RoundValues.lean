@@ -127,7 +127,7 @@ theorem pos_mod : 0 < v "modulus" := by
   have := hN.p_two
   rw [hN.mod_p]; omega
 
-/-- ★ HalfA's accumulator is the reverse partial sum `asumA` of the inverse terms. -/
+/-- HalfA's accumulator is the reverse partial sum `asumA` of the inverse terms. -/
 theorem accN_eq (x r : Nat) (hx : x < 2 ^ v "w3") : ∀ n, n ≤ v "W3b" →
     accN v tanf x r n = asumA (T.pr (v "i")) (ciN T (v "w3") (v "i") (v "W3a" - 1 - v "u2") x)
       (v "w3") (v "W3b") r n
@@ -149,7 +149,7 @@ theorem accN_eq (x r : Nat) (hx : x < 2 ^ v "w3") : ∀ n, n ≤ v "W3b" →
       hN.mod_p]
     rfl
 
-/-- ★ HalfB's accumulator is the partial sum `bsum` of the negated forward terms. -/
+/-- HalfB's accumulator is the partial sum `bsum` of the negated forward terms. -/
 theorem accNB_eq (x r a0 : Nat) (hx : x < 2 ^ v "w3") (ha0 : a0 < T.pr (v "i")) : ∀ n,
     n ≤ v "W3b" → accNB v tanf a0 x r n =
       bsum (T.pr (v "i")) (cN T (v "w3") (v "i") (v "W3a" - 1 - v "u2") x) (v "w3") (v "W3b") r
@@ -174,7 +174,7 @@ theorem accNB_eq (x r a0 : Nat) (hx : x < 2 ^ v "w3") (ha0 : a0 < T.pr (v "i")) 
       hN.mod_p]
     rfl
 
-/-- ★ HalfB's trip phase: its wrap bit, from its table values. -/
+/-- HalfB's trip phase: its wrap bit, from its table values. -/
 theorem phK_eq (m x r a0 : Nat) (hx : x < 2 ^ v "w3") (ha0 : a0 < T.pr (v "i")) (n : Nat)
     (hn : n < v "W3b") :
     phK v tanf m a0 x r n = (-1 : ℂ) ^ (mB m v n *

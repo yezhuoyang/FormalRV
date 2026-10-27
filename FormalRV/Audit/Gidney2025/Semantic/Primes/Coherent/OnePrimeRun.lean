@@ -38,7 +38,7 @@ def o5 (v : String → Nat) : Nat :=
 /-- room above every call's fuel -/
 def ovh (v : String → Nat) : Nat := o1 v + o2 v + o3 v + o4 v + o5 v + v "w4"
 
-/-- ★ the unit's fuel -/
+/-- the unit's fuel -/
 def unitFuel (F : Nat) (v : String → Nat) : Nat := opFuel (F + ovh v) v
 
 section fuel
@@ -104,7 +104,7 @@ noncomputable def unitRecs (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat
   allRecs TB v (unitFuel F v - o1 v) (unitFuel F v - o2 v) (unitFuel F v - o5 v)
     (unitFuel F v - o2 v) (ctx1 c v) (ctx2 TB c v (cb2 v)) (ctx5 TB c v) (ctx2 TB c v (cb6 v))
 
-/-- ★★ the unit's body at its own context: once every call's records are forgotten, each member of
+/-- the unit's body at its own context: once every call's records are forgotten, each member of
 the master family holds the next prime's dlog word and its accumulator plus the prime's
 contributions, modulo `trunc` -/
 theorem one_prime_run (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)

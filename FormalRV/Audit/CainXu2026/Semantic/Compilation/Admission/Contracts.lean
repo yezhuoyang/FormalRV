@@ -179,7 +179,7 @@ def preExpMeas (wExp ew rb nm cb : Nat) : Prop :=
 
 /-! ## The contract table -/
 
-/-- ★ **The CainXu2026 contracts.**  Gadgets the program never calls get `False`. -/
+/-- **The CainXu2026 contracts.**  Gadgets the program never calls get `False`. -/
 def K : String → Contract
   | "cuccaroMAJ" | "cuccaroUMA" =>
       ⟨fun e o ↦ o = 0 ∧ preCell Q (val e "a") (val e "b") (val e "cin"), fun _ ↦ 0⟩
@@ -323,14 +323,14 @@ variable (ae : ArrEnv)
 
 /-! ## The obligations -/
 
-/-- ★ **A gadget meets its contract**: its body is admitted under its precondition, every call
+/-- **A gadget meets its contract**: its body is admitted under its precondition, every call
 in it discharged by the callee's contract below the gadget's rank. -/
 def GadgetOK (g : String) : Prop :=
   ∀ d, GadgetEnv.find cxSourceGadgets g = some d → ∀ R, dict d.body = some R → ∀ env off,
     (K Q D g).pre env off →
       AdmitL (CallK cxSourceGadgets ae (K Q D) ((K Q D g).rank env)) (SynthOK D ae) D ae env off R
 
-/-- ★ **A call site from the callee's formals**: the precondition and rank read at the callee's
+/-- **A call site from the callee's formals**: the precondition and rank read at the callee's
 environment, where each formal is bound to its evaluated argument. -/
 theorem callK_intro {g : String} (ps : List String)
     (hps : ∀ d, GadgetEnv.find cxSourceGadgets g = some d → d.params = ps)

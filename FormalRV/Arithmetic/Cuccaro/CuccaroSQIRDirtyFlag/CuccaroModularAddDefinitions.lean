@@ -1,6 +1,6 @@
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -115,4 +115,4 @@ Next steps (Tick 61+):
    `decide(N ≤ (x+c)%N) = false`, XORing the dirty flag back to false.
 3. Controlled mod-N add (Phase 3 of the modarith-to-modexp plan). -/
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

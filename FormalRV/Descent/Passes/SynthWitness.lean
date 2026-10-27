@@ -166,13 +166,13 @@ theorem axis_invol {D : Nat} (hD : D ≤ dim) {ae : ArrEnv} {off : Nat} {q : Syn
   rw [e, Dictionary.revPerm_conj_mul, axisMat_mul_self, Matrix.mul_one,
     Dictionary.revPerm_mul_self]
 
-/-- ★ **The requested rotation is unitary.** -/
+/-- **The requested rotation is unitary.** -/
 theorem ideal_unitary {D : Nat} (hD : D ≤ dim) {ae : ArrEnv} {off : Nat} {q : Synthesis.Request}
     (h : DataAxis D [] ae off q.axis) : (reqU dim ae off q)ᴴ * reqU dim ae off q = 1 := by
   rw [reqU_eq hD h]
   exact rotOf_unitary (axis_herm h) (axis_invol hD h) _
 
-/-- ★ **The requested rotation acts on the data only.** -/
+/-- **The requested rotation acts on the data only.** -/
 theorem ideal_commutes {D : Nat} (hD : D ≤ dim) {ae : ArrEnv} {off : Nat} {q : Synthesis.Request}
     (h : DataAxis D [] ae off q.axis) : ∀ w, D ≤ w → CommutesAt (reqU dim ae off q) w := by
   intro w hw V
@@ -191,7 +191,7 @@ theorem commutesAt_ct {U : Square dim} {w : Nat} (h : CommutesAt U w) : Commutes
     have := congrArg conjTranspose (h Vᴴ)
     simpa [conjTranspose_mul, pad_u_conjTranspose] using this.symm
 
-/-- ★ **The truncation capsule**: nothing runs; the ideal is a unitary on the data; the error is
+/-- **The truncation capsule**: nothing runs; the ideal is a unitary on the data; the error is
 any bound on what data observables can see of the difference. -/
 theorem trunc_capsule {D M lo : Nat} (U : Square dim) (hU : Uᴴ * U = 1)
     (hcomm : ∀ w, D ≤ w → CommutesAt U w) (hD : D ≤ lo) (hlo : lo ≤ M) (hM : M < dim)
@@ -216,7 +216,7 @@ theorem trunc_capsule {D M lo : Nat} (U : Square dim) (hU : Uᴴ * U = 1)
     fun X _ ↦ trace_mul_conj O U X⟩
   error_nonneg := hε
 
-/-- ★★ **Truncation satisfies `SynthCert`**, with the trivial budget `2` per request.  So the
+/-- **Truncation satisfies `SynthCert`**, with the trivial budget `2` per request.  So the
 certified synthesis hypothesis is not vacuous. -/
 theorem truncate_cert (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat) :
     SynthCert genv ae dim D Bmax Rmax Synthesis.truncate (fun _ ↦ 2) := by
@@ -291,7 +291,7 @@ theorem trace_conj_swap (O U ρ : Square dim) :
     trace_mul_comm (O * U * ρ), show Uᴴ * (O * U * ρ) = Uᴴ * O * U * ρ by
       simp only [Matrix.mul_assoc]]
 
-/-- ★★ **Dropping a rotation by `θ` costs at most `2·|sin θ|·(|sin θ| + |cos θ|)`** in the
+/-- **Dropping a rotation by `θ` costs at most `2·|sin θ|·(|sin θ| + |cos θ|)`** in the
 observable sense: about `2|θ|` for a small angle, and at most `4·|sin θ|`. -/
 theorem trunc_lowering {M O ρ : Square dim} (hM : Mᴴ = M) (hMM : M * M = 1) (hO : Obs O)
     (hρ : ρ.PosSemidef) (θ : ℝ) :
@@ -339,11 +339,11 @@ theorem trunc_lowering {M O ρ : Square dim} (hM : Mᴴ = M) (hMM : M * M = 1) (
 noncomputable def reqTheta (ae : ArrEnv) (q : Synthesis.Request) : ℝ :=
   ((reqRot q).eval [] ae 0).theta
 
-/-- ★ **The truncation budget**: `2·|sin θ|·(|sin θ| + |cos θ|)` for a rotation by `θ`. -/
+/-- **The truncation budget**: `2·|sin θ|·(|sin θ| + |cos θ|)` for a rotation by `θ`. -/
 noncomputable def truncEps (ae : ArrEnv) (q : Synthesis.Request) : ℝ :=
   2 * |Real.sin (reqTheta ae q)| * (|Real.sin (reqTheta ae q)| + |Real.cos (reqTheta ae q)|)
 
-/-- ★★★ **Truncation is a certified synthesis policy with the budget
+/-- **Truncation is a certified synthesis policy with the budget
 `2·|sin θ|·(|sin θ| + |cos θ|)`.**  No assumption remains: the endpoint's `Σ eps` is that sum over
 the dropped rotations. -/
 theorem truncate_cert_sin (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat) :
@@ -408,7 +408,7 @@ theorem truncEps_le (ae : ArrEnv) (q : Synthesis.Request) :
   rw [e]
   nlinarith [Real.sin_le hx]
 
-/-- ★★★★★★ **The pass chain's endpoint with truncation, and no synthesis hypothesis.**  Every
+/-- **The pass chain's endpoint with truncation, and no synthesis hypothesis.**  Every
 synthesis request is dropped; the artifact's channel is within `Σ 2·|sin θ|·(|sin θ| + |cos θ|)`
 over the dropped rotations — at most `Σ 4π/2^k` — of the source's, in the observable (trace-distance) sense, up
 to junk on fresh resources. -/

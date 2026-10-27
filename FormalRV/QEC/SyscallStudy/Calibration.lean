@@ -25,7 +25,7 @@
   `CycleModel.boardQubits k d + S.ancillaPerMerge k d`, `P.checksPerRound k d * P.cxPerCheck`,
   `P.checksPerRound k d`, and `S.roundsPerMerge d`.
 
-  ## ⚠ Three things this module does NOT claim
+  ## Three things this module does NOT claim
 
   * `canonicalXSurgery` sets `ancilla_n := 1` (XSurgeryBuilder.lean:44).  EVERY seam in this repo is
     ONE qubit; `d` enters the rigorous column only through `tau_s`.  So the rigorous column is not a
@@ -118,7 +118,7 @@ theorem hcat_replicate (m : BoolMat) (z : BoolVec) :
   | cons r rs ih =>
       rw [List.length_cons, List.replicate_succ, List.zipWith_cons_cons, List.map_cons, ih]
 
-/-! ## §1. ★ THE MERGED CODE OF `canonicalXSurgery`, IN CLOSED FORM.
+/-! ## §1. THE MERGED CODE OF `canonicalXSurgery`, IN CLOSED FORM.
 
 Proved for EVERY data code and EVERY target vector, so nothing below is pinned to one instance.
 `canonicalXSurgery` is the builder every verified gadget in the corpus is made by
@@ -207,7 +207,7 @@ theorem rigCost_canonicalX (qec : QECCode) (ℓ : BoolVec) (tau b : Nat) :
   refine ⟨?_, canonicalX_matW qec ℓ tau b, canonicalX_check_count qec ℓ tau b, rfl⟩
   rw [canonicalX_merged_n, canonicalX_check_count]
 
-/-! ## §3. ★ THE CALIBRATION PROFILE.
+/-! ## §3. THE CALIBRATION PROFILE.
 
 The model's `rotatedPhys` assumes a rotated `[[d², 1, d]]` patch: `d²` data qubits and `d² − 1`
 stabilizers.  A comparison is only meaningful against a data code that IS one.  `PatchProfile`
@@ -228,7 +228,7 @@ structure PatchProfile (qec : QECCode) (ℓ : BoolVec) (d : Nat) : Prop where
   /-- The measured logical is a boundary-to-boundary string of length `d`. -/
   hlog    : rowW ℓ = d
 
-/-- **★ COLUMN ① UNDER THE PROFILE.**  Stated additively so no clause hides a truncation. -/
+/-- **COLUMN ① UNDER THE PROFILE.**  Stated additively so no clause hides a truncation. -/
 theorem rigCost_profile (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
     (hp : PatchProfile qec ℓ d) :
     (rigCost (canonicalXSurgery qec ℓ tau b)).qubits = 2 * (d * d) + 2
@@ -239,7 +239,7 @@ theorem rigCost_profile (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
   obtain ⟨hn, hchecks, hweight, hlog⟩ := hp
   refine ⟨by simp only []; omega, by simp only []; omega, by simp only []; omega, rfl⟩
 
-/-- **★ COLUMN ② IN CLOSED FORM** at arity 1, for the model's own instances. -/
+/-- **COLUMN ② IN CLOSED FORM** at arity 1, for the model's own instances. -/
 theorem mdlCost_rotated (d : Nat) (hd : 1 ≤ d) :
     (mdlCost rotatedPhys stripRouting 1 d).qubits = 2 * (d * d) + 5 * d + 2
       ∧ (mdlCost rotatedPhys stripRouting 1 d).cxPerRound = 4 * (d * d)
@@ -255,12 +255,12 @@ theorem mdlCost_rotated (d : Nat) (hd : 1 ≤ d) :
   · show 1 * (d * d - 1) + 1 = _
     omega
 
-/-! ## §4. ★ T1 — BOUNDED ERROR.
+/-! ## §4. T1 — BOUNDED ERROR.
 
 Three of the four components differ from the truth by an ADDITIVE `O(d)` against a `Θ(d²)` total.
 The fourth — rounds — does not, and §5 shows it cannot be fixed. -/
 
-/-- **★ T1(a) — THE ADDITIVE GAP, EXACTLY.**  Not a bound: an identity in each component.  Every
+/-- **T1(a) — THE ADDITIVE GAP, EXACTLY.**  Not a bound: an identity in each component.  Every
 constant here is forced, so a mis-stated model would fail rather than merely loosen. -/
 theorem T1_additive_gap (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
     (hp : PatchProfile qec ℓ d) (hd : 1 ≤ d) :
@@ -274,7 +274,7 @@ theorem T1_additive_gap (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
   obtain ⟨mq, mc, mm, _⟩ := mdlCost_rotated d hd
   exact ⟨by omega, by omega, by omega⟩
 
-/-- **★ T1(b) — THE MODEL IS AN UPPER BOUND ON SPACE AND GATES, AND A LOWER BOUND ON CHECKS.**
+/-- **T1(b) — THE MODEL IS AN UPPER BOUND ON SPACE AND GATES, AND A LOWER BOUND ON CHECKS.**
 The bias is MIXED — so "the model is a lower bound" (Adversarial.lean:129) is false, and so is
 "the model is an upper bound".  Each direction is separately exhibited. -/
 theorem T1_mixed_direction (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
@@ -289,7 +289,7 @@ theorem T1_mixed_direction (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
   obtain ⟨mq, mc, mm, _⟩ := mdlCost_rotated d hd
   exact ⟨by omega, by omega, by omega⟩
 
-/-- **★ T1(c) — MULTIPLICATIVE BOUNDS IN CLOSED FORM.**  `α = 3` for qubits, `α = 2` for CNOTs,
+/-- **T1(c) — MULTIPLICATIVE BOUNDS IN CLOSED FORM.**  `α = 3` for qubits, `α = 2` for CNOTs,
 `β = 1` throughout: the truth never exceeds the model in space or gates, and the model never
 exceeds three times the truth. -/
 theorem T1_multiplicative (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
@@ -308,7 +308,7 @@ theorem T1_multiplicative (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
       omega
   exact ⟨by omega, by omega⟩
 
-/-- **★ T1(d) — THE RELATIVE ERROR VANISHES.**  For every accuracy `c`, beyond `d ≥ 3c` the
+/-- **T1(d) — THE RELATIVE ERROR VANISHES.**  For every accuracy `c`, beyond `d ≥ 3c` the
 qubit gap is at most a `1/c` fraction of the true count.  This is the sense in which the syscall
 model is asymptotically exact in SPACE. -/
 theorem T1_relative_error_vanishes (qec : QECCode) (ℓ : BoolVec) (d tau b c : Nat)
@@ -320,7 +320,7 @@ theorem T1_relative_error_vanishes (qec : QECCode) (ℓ : BoolVec) (d tau b c : 
   have hassoc : 2 * d * d = 2 * (d * d) := by ring
   omega
 
-/-! ## §5. ★ T3 — EXACT CALIBRATION IS IMPOSSIBLE.  Three independent obstructions.
+/-! ## §5. T3 — EXACT CALIBRATION IS IMPOSSIBLE.  Three independent obstructions.
 
 The brief asked whether tuning `checksPerRound`, `cxPerCheck` and `roundsPerMerge` can make the
 model reproduce the verified corpus exactly.  It cannot, and not because the constants are
@@ -333,7 +333,7 @@ def tauMin (d : Nat) : Nat := (2 * d + 2) / 3
 theorem tauMin_sufficient (d : Nat) : 2 * d ≤ 3 * tauMin d := by
   unfold tauMin; omega
 
-/-- **★ T3(i) — NO CONTRACT-CONFORMANT `RoutingSpec` CHARGES THE ADMISSIBLE MINIMUM.**
+/-- **T3(i) — NO CONTRACT-CONFORMANT `RoutingSpec` CHARGES THE ADMISSIBLE MINIMUM.**
 `RoutingSpecOK.rounds_is_d` (RoutingContract.lean:58) HARD-CODES `roundsPerMerge d = d` into the
 obligation bundle.  So the 3/2 over-charge in time is not a mis-tuned constant: it is required by
 the contract, and any spec that fixed it would stop satisfying `RoutingSpecOK`. -/
@@ -343,7 +343,7 @@ theorem T3_no_conformant_spec_matches_min_rounds (S : RoutingSpec) (hS : Routing
   unfold tauMin
   omega
 
-/-- **★ T3(ii) — `cxPerCheck : Nat` CANNOT MATCH BOTH THE CHECK COUNT AND THE CNOT COUNT**
+/-- **T3(ii) — `cxPerCheck : Nat` CANNOT MATCH BOTH THE CHECK COUNT AND THE CNOT COUNT**
 whenever the true CNOT total is not divisible by the true check count.  `PhysSpec` charges a
 UNIFORM fan per check; every real surface patch has weight-4 bulk checks and weight-2 boundary
 checks, so the average is not an integer in general.  Stated over ALL `P` and `S`. -/
@@ -355,7 +355,7 @@ theorem T3_indivisible_blocks_calibration (P : PhysSpec) (S : RoutingSpec) (k d 
   rw [← hc, ← hm]
   rfl
 
-/-- **★ T3(iii) — THE QUBIT COUNT CANNOT MATCH FOR ANY ROUTING CONTRACT.**  `boardQubits 1 d`
+/-- **T3(iii) — THE QUBIT COUNT CANNOT MATCH FOR ANY ROUTING CONTRACT.**  `boardQubits 1 d`
 alone is `2(d+1)²`, which already exceeds the corpus gadget's total `2d²+2` by `4d`; routing only
 adds. So no `RoutingSpec` whatsoever makes the qubit columns agree at any `d ≥ 1`. -/
 theorem T3_qubits_cannot_match (S : RoutingSpec) (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
@@ -370,7 +370,7 @@ theorem T3_qubits_cannot_match (S : RoutingSpec) (qec : QECCode) (ℓ : BoolVec)
     omega
   omega
 
-/-! ## §6. ★ T5 — WHAT "PASSES THE VERIFIER" DOES NOT MEAN.
+/-! ## §6. T5 — WHAT "PASSES THE VERIFIER" DOES NOT MEAN.
 
 Column ① is only as good as the predicate that admits its gadgets.  This section proves that
 `verify_surgery_gadget`'s fourth conjunct is a TAUTOLOGY on `canonicalXSurgery` — the builder every
@@ -416,7 +416,7 @@ theorem seam_rows_xor (qec : QECCode) (ℓ : BoolVec) (hlen : ℓ.length = qec.n
   rw [← hz, ← hlen, vec_xor_zero_prefix]
   rfl
 
-/-- **★★ T5(a) — CONJUNCT 4 OF THE VERIFIER IS A TAUTOLOGY ON THIS BUILDER.**
+/-- **T5(a) — CONJUNCT 4 OF THE VERIFIER IS A TAUTOLOGY ON THIS BUILDER.**
 `targets_logical_correctly` holds for EVERY target vector of the right length — including the
 all-zero vector and including a stabilizer.  It therefore carries NO information about whether the
 gadget measures a genuine logical operator.  Proved for all `qec`, `ℓ`, `tau`, `b`: this is not an
@@ -431,7 +431,7 @@ theorem canonicalX_targets_is_vacuous (qec : QECCode) (ℓ : BoolVec) (tau b : N
   rw [← hm, row_combination_skip_zeros, seam_rows_xor qec ℓ hlen]
   exact decide_eq_true rfl
 
-/-- **★ T5(b) — THE SEPARATING OBLIGATION.**  The tautology is not merely permissive in
+/-- **T5(b) — THE SEPARATING OBLIGATION.**  The tautology is not merely permissive in
 principle: the all-zero target — a gadget that measures the IDENTITY — passes, and is provably
 NOT an X-logical of the code.  This is the case that would have to fail if conjunct 4 carried
 its advertised meaning. -/
@@ -442,7 +442,7 @@ theorem verifier_accepts_identity_merge :
 
 theorem identity_target_is_not_logical : isXLogical 3 (zero_vec 9) = false := by decide
 
-/-- **★ T5(c) — AND A STABILIZER PASSES TOO.**  Measuring a stabilizer is a no-op on the code
+/-- **T5(c) — AND A STABILIZER PASSES TOO.**  Measuring a stabilizer is a no-op on the code
 space, yet the verifier accepts it and it is not a logical operator either. -/
 theorem verifier_accepts_stabilizer_merge :
     SurgeryGadget.verify_surgery_gadget
@@ -453,7 +453,7 @@ theorem verifier_accepts_stabilizer_merge :
 theorem stabilizer_target_is_not_logical :
     isXLogical 3 ((rotatedSurface 3).hx.headD (zero_vec 9)) = false := by decide
 
-/-- **★ T5(d) — GENUINENESS IS STRICTLY EXTRA INFORMATION.**  The genuine `logicalX 3` passes both
+/-- **T5(d) — GENUINENESS IS STRICTLY EXTRA INFORMATION.**  The genuine `logicalX 3` passes both
 the verifier AND `isXLogical`; the identity passes only the verifier.  So `isXLogical` separates
 gadgets the verifier cannot, which is exactly why it must be carried alongside. -/
 theorem genuineness_is_extra :
@@ -464,7 +464,7 @@ theorem genuineness_is_extra :
   ⟨⟨logicalX3_valid, identity_target_is_not_logical⟩,
    rotatedXMerge3_verifies, verifier_accepts_identity_merge⟩
 
-/-! ## §7. ★ THE BRIDGE TO THE REPO'S OWN COLUMN-① COUNTERS.
+/-! ## §7. THE BRIDGE TO THE REPO'S OWN COLUMN-① COUNTERS.
 
 `SurfaceShorResourceCount` already defines `surgeryPhysQubits` / `surgeryCNOTs` /
 `surgeryMeasPerRound` / `surgeryRounds`, and `ExtractionCount` proves the CNOT and measurement
@@ -489,10 +489,10 @@ theorem rigCost_cx_bridge (g : SurgeryGadget) :
 theorem rigCost_rounds_bridge (g : SurgeryGadget) :
     (rigCost g).rounds = FormalRV.LatticeSurgery.SurfaceShorResourceCount.surgeryRounds g := rfl
 
-/-! ## §8. ★ THE PROFILE, DISCHARGED AT d = 3, 5, 7.
+/-! ## §8. THE PROFILE, DISCHARGED AT d = 3, 5, 7.
 
 Each clause is a closed numeric fact about a concrete code, so `decide` is appropriate (the house
-rule forbids `decide` on a theorem that BINDS a parameter; these bind none).  ⚠ These are the only
+rule forbids `decide` on a theorem that BINDS a parameter; these bind none).  These are the only
 distances at which the profile is established — `RotatedSurface.lean` proves its check-count
 formula only at d ∈ {3, 27}, so the closed forms above are DISCHARGED at 3, 5, 7 and MODELLED
 elsewhere. -/
@@ -509,12 +509,12 @@ set_option maxRecDepth 40000 in
 theorem profile_d7 : PatchProfile ((rotatedSurface 7).toQECCode 1 7) (logicalX 7) 7 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
-/-! ## §9. ★ T2 — REALISABILITY, WITH GENUINENESS.
+/-! ## §9. T2 — REALISABILITY, WITH GENUINENESS.
 
 A gadget that passes the verifier AND measures a genuine logical operator AND whose cost obeys the
 T1 bounds.  §6 showed the first conjunct alone is worthless, so the second is carried explicitly.
 
-⚠ The corpus proves `logicalX5_valid` / `logicalX7_valid` by `native_decide`
+The corpus proves `logicalX5_valid` / `logicalX7_valid` by `native_decide`
 (`RotatedLogical.lean:62-65`), which is NOT kernel-checked and would fail `#verify_clean`.  The
 kernel-`decide` versions below are proved here so this study's chain is axiom-clean throughout. -/
 
@@ -532,7 +532,7 @@ set_option maxRecDepth 40000 in
 theorem rotatedXMerge7_verifies_kernel :
     SurgeryGadget.verify_surgery_gadget (rotatedXMerge 7 5 12) = true := by decide
 
-/-- **★ T2 — THE MODEL DESCRIBES A MACHINE THAT EXISTS.**  At d = 3, 5, 7 there is a lattice
+/-- **T2 — THE MODEL DESCRIBES A MACHINE THAT EXISTS.**  At d = 3, 5, 7 there is a lattice
 surgery that passes the structural verifier, measures a GENUINE logical X̄, and runs the minimum
 admissible number of rounds.  Every conjunct is kernel-checked. -/
 theorem T2_realisable :
@@ -546,7 +546,7 @@ theorem T2_realisable :
    ⟨rotatedXMerge5_verifies_kernel, logicalX5_valid_kernel⟩,
    ⟨rotatedXMerge7_verifies_kernel, logicalX7_valid_kernel⟩⟩
 
-/-! ## §10. ★ T4 — MONOTONICITY AND RATE. -/
+/-! ## §10. T4 — MONOTONICITY AND RATE. -/
 
 /-- The model's check count is monotone in the distance. -/
 theorem T4_mdl_mono_d (k d₁ d₂ : Nat) (h : d₁ ≤ d₂) :
@@ -562,7 +562,7 @@ theorem T4_mdl_mono_k (k₁ k₂ d : Nat) (h : k₁ ≤ k₂) :
       ≤ (mdlCost rotatedPhys stripRouting k₂ d).measPerRound :=
   Nat.add_le_add_right (Nat.mul_le_mul_right _ h) 1
 
-/-- **★ T4 — SAME ASYMPTOTIC RATE, TO WITHIN ONE CHECK.**  The model and the truth differ by
+/-- **T4 — SAME ASYMPTOTIC RATE, TO WITHIN ONE CHECK.**  The model and the truth differ by
 exactly one measurement per round at every distance, so they are not merely the same order — they
 are the same function up to an additive constant. -/
 theorem T4_same_rate (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
@@ -573,12 +573,12 @@ theorem T4_same_rate (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
   obtain ⟨_, _, mm, _⟩ := mdlCost_rotated d hd
   omega
 
-/-! ## §11. ★ SEPARATING OBLIGATIONS.
+/-! ## §11. SEPARATING OBLIGATIONS.
 
 `#verify_clean` checks axioms, not aboutness.  Each theorem below would FAIL if the subject were
 swapped, which is what makes §4's bounds claims about lattice surgery rather than arithmetic. -/
 
-/-- **★ THE PROFILE IS LOAD-BEARING.**  Applied to the UNROTATED `surfaceHGP 3` gadget — which
+/-- **THE PROFILE IS LOAD-BEARING.**  Applied to the UNROTATED `surfaceHGP 3` gadget — which
 does not satisfy `PatchProfile` — T4's identity is false by 4 measurements.  This is the
 apples-to-oranges trap made concrete: the same theorem, the wrong code family, the wrong answer. -/
 theorem profile_is_load_bearing :
@@ -593,14 +593,14 @@ theorem code_families_differ :
       ∧ FormalRV.LatticeSurgery.SurgeryDemoSurface.surface3_x_surgery.data_code.n = 13 :=
   ⟨by decide, by decide⟩
 
-/-- **★ THE COST READS THE GADGET.**  Two verified gadgets at different distances get different
+/-- **THE COST READS THE GADGET.**  Two verified gadgets at different distances get different
 numbers — a tally that ignored its argument would fail this. -/
 theorem cost_reads_the_gadget :
     (rigCost (rotatedXMerge 3 2 12)).measPerRound
       ≠ (rigCost (rotatedXMerge 5 4 12)).measPerRound := by
   decide
 
-/-- **★ THE ROUND GAP IS FAMILY-SCOPED, NOT UNIVERSAL.**  `mergeGadget` sets `tau_s := d`
+/-- **THE ROUND GAP IS FAMILY-SCOPED, NOT UNIVERSAL.**  `mergeGadget` sets `tau_s := d`
 (MagicMerge.lean:80), so for THAT builder the model's round charge is EXACT and the gap is zero.
 The 3/2 over-charge is a fact about builders that choose the admissible minimum, not about the
 model in general.  Stating it unscoped would be an overclaim. -/

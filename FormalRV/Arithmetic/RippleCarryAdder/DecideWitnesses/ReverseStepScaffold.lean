@@ -6,7 +6,7 @@
 -/
 import FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.FinalCXLayer
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -203,4 +203,4 @@ theorem gidney_interior_bit_reverse_computes_sum
   cases a.testBit (j + 1) <;> cases b.testBit (j + 1) <;>
     cases (Adder.carry false (j + 1) a.testBit b.testBit) <;> rfl
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

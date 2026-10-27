@@ -49,7 +49,7 @@ theorem keyL_congr (ws : List Nat) (f f' : Nat → Bool) (h : ∀ q ∈ ws, f q 
   simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
   exact List.getElem_mem hj
 
-/-- ★ A positive state whose retained marginal is a family of labels all reading `m'` on kept
+/-- A positive state whose retained marginal is a family of labels all reading `m'` on kept
 record wires is its own `m'` branch, and every other branch of it is zero. -/
 theorem keyBranch_marginal {dim : Nat} {ι : Type} (ws K : List Nat) (hws : ∀ w ∈ ws, w < dim)
     (hK : ∀ w ∈ K, w < dim) (hdis : ∀ w ∈ K, ∀ q ∈ ws, q ≠ w) (X : DensityMat dim)
@@ -95,7 +95,7 @@ theorem classical_smul {dim : Nat} (ws : List Nat) (c : ℂ) (X : DensityMat dim
   rw [← Finset.smul_sum]
   exact congrArg (c • ·) h
 
-/-- ★ A linear map classical on the records at every admitted pair is classical on every
+/-- A linear map classical on the records at every admitted pair is classical on every
 supported state. -/
 theorem classical_of_pairs {dim : Nat} (ws : List Nat) (Adm : (Nat → Bool) → Prop)
     (Phi : DensityMat dim →ₗ[ℂ] DensityMat dim)
@@ -213,7 +213,7 @@ theorem branch_of_parts (Y : Nat → DensityMat dim)
   · intro hn
     exact absurd (Finset.mem_univ _) hn
 
-/-- ★ A stage that writes no record: every branch moves by the stage's pair rows. -/
+/-- A stage that writes no record: every branch moves by the stage's pair rows. -/
 theorem stage_plain (S : Finset ι) (amp : Nat → ι → ℂ) (lab : Nat → ι → Nat → Bool)
     (rho : DensityMat dim) (I : BrInv W B S amp lab rho)
     (Adm : (Nat → Bool) → Prop)
@@ -330,7 +330,7 @@ variable {dim : Nat} {ι : Type} (W B R N : List Nat) (hW : ∀ w ∈ W, w < dim
   (hNB : ∀ w ∈ B, ∀ q ∈ N, q ≠ w) (hNR : ∀ w ∈ R, ∀ q ∈ N, q ≠ w)
 include hW hB hR hN hWB hWR hNB hNR
 
-/-- ★ A stage that writes the records `N`: at every admitted pair the stage is classical on
+/-- A stage that writes the records `N`: at every admitted pair the stage is classical on
 `N`, and each reading `k` of `N` moves the pair by its branch rows. -/
 theorem stage_branch (S : Finset ι) (amp : Nat → ι → ℂ) (lab : Nat → ι → Nat → Bool)
     (rho : DensityMat dim) (I : BrInv W B S amp lab rho)

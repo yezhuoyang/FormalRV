@@ -8,7 +8,7 @@
 -/
 import FormalRV.Arithmetic.ModMult.ModMultDef
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -27,4 +27,4 @@ the external data register). -/
 def mult_input_F_shifted (bits x acc : Nat) : Nat → Bool :=
   fun q => if q < bits then false else modmult_input_F bits x acc (q - bits)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

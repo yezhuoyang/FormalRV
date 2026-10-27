@@ -19,7 +19,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (pBase pBase_step pBase_mono pBlock_lt_n pLevelGate
   pLevel_one_value pLevel_up_value pLevelGate_off pLevelGate_involutive pLevelGate_wellTyped
@@ -199,7 +199,7 @@ theorem level_value (n qb st qx pv m : Nat) (hst : 0 < st) (f : BasisFn)
 theorem sel_one (hi lo : Nat) : sel 1 hi lo = hi := if_pos rfl
 theorem sel_ne {b : Nat} (hb : b ≠ 1) (hi lo : Nat) : sel b hi lo = lo := if_neg hb
 
-/-- ★ the level's action on ANY basis state of the row's `assumes` shape: forward for `b = 0`
+/-- the level's action on ANY basis state of the row's `assumes` shape: forward for `b = 0`
 by the value lemma, backward for `b = 1` by the involution. -/
 theorem level_action (n qb st qx s pv b : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w) (f : BasisFn)

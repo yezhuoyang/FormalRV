@@ -163,7 +163,7 @@ variable (T : Tables) (v : String → Nat) (u : Nat) (g : RdGeo (trip v u))
   (hun : u < v "W3a" - 2) (hreg : v "cb" + allW v ≤ v "recBase")
 include g hun hreg
 
-/-- ★ After `u` trips the running label is trip `u`'s round `assumes` label at `z` with the
+/-- After `u` trips the running label is trip `u`'s round `assumes` label at `z` with the
 rounds' region cleared. -/
 theorem meet_in (z d q : Nat) (hq : q < v "dim") :
     updRes v (rsIn T v z d) (oldN T (v "w3") (v "i") d (v "W3a" - 2 - u)) q =
@@ -205,7 +205,7 @@ theorem meet_in (z d q : Nat) (hq : q < v "dim") :
     q < v "cb" + u * (2 * v "W3b" * bandWidth v) + 2 * v "W3b" * bandWidth v) by omega)]
   simp only [if_neg hr, if_neg creg]
 
-/-- ★ After the last trip the running label is the rounds' `ensures` label. -/
+/-- After the last trip the running label is the rounds' `ensures` label. -/
 theorem meet_out (z d q : Nat) (hq : q < v "dim") :
     updRes v (rsIn T v z d) (oldN T (v "w3") (v "i") d 0) q = rsOut T v z d q := by
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19,

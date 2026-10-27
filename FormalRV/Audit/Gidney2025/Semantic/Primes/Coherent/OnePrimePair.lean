@@ -176,7 +176,7 @@ theorem out_col (α : ℕ → ℂ) :
   simp only [oamp, oEnc, ampC_lookup, outLabel]
 
 include ht hb in
-/-- ★★ the framed `gOnePrime` row on a pair of its members -/
+/-- the framed `gOnePrime` row on a pair of its members -/
 theorem op_pair (p q : Nat × Nat × Nat) (hp : p ∈ OS v) (hq : q ∈ OS v) :
     forgetRest (v "dim") (oR v) (c_eval (bodyR TB v aenv tb)
         (outerOf (v "dim") (L0 TB v (dAf TB v) p) (L0 TB v (dAf TB v) q))) =

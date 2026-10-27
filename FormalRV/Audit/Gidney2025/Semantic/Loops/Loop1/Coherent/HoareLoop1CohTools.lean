@@ -107,13 +107,13 @@ theorem FramesIn.write_all {P : Nat → Prop} {F : (Nat → Bool) → Nat → Bo
     rw [ih (fun s' hs' ↦ hL s' (List.mem_cons_of_mem _ hs')),
       h g s (val s) (hL s List.mem_cons_self)]
 
-/-- ★ a map read on the cut label keeps the forgotten wires -/
+/-- a map read on the cut label keeps the forgotten wires -/
 theorem keep_of_framesIn {dim : Nat} (B : List Nat) (hB : ∀ w ∈ B, w < dim) (P : Nat → Prop)
     (hBP : ∀ w ∈ B, P w) (F : (Nat → Bool) → Nat → Bool) (hF : FramesIn P F)
     (f : Nat → Bool) (w : Nat) (hw : w ∈ B) : F (trunc dim f) w = f w := by
   rw [hF.fixes _ w (hBP w hw), trunc_lt f (hB w hw)]
 
-/-- ★ a map read on the cut label reads no forgotten wire -/
+/-- a map read on the cut label reads no forgotten wire -/
 theorem pi_of_framesIn {dim : Nat} (B : List Nat) (hB : ∀ w ∈ B, w < dim) (P : Nat → Prop)
     (hBP : ∀ w ∈ B, P w) (F : (Nat → Bool) → Nat → Bool) (hF : FramesIn P F)
     (f f' : Nat → Bool) (hag : ∀ w, w < dim → w ∉ B → f w = f' w) (w : Nat) (hw : w ∉ B) :
@@ -164,7 +164,7 @@ variable {dim : Nat} {ι : Type} (W B R : List Nat) (hW : ∀ w ∈ W, w < dim)
   (hWB : ∀ w ∈ B, ∀ q ∈ W, q ≠ w) (hWR : ∀ w ∈ R, ∀ q ∈ W, q ≠ w)
 include hW hB hR hWB hWR
 
-/-- ★ A stage whose rows hold on pairs reading one record word of `W`: each branch moves by
+/-- A stage whose rows hold on pairs reading one record word of `W`: each branch moves by
 its rows. -/
 theorem stage_keyed (S : Finset ι) (amp : Nat → ι → ℂ) (lab : Nat → ι → Nat → Bool)
     (rho : DensityMat dim) (I : BrInv W B S amp lab rho)
@@ -277,7 +277,7 @@ theorem agree_of_key (W : List Nat) (f g : Nat → Bool) (h : keyL W f = keyL W 
     List.getElem?_eq_getElem hj, Option.getD_some] at e
   exact e
 
-/-- ★ After a window: branches that differ only on their records `W`, at one weight `κ` with
+/-- After a window: branches that differ only on their records `W`, at one weight `κ` with
 `2^|W| |κ|² = 1`, merge into one retained family once `W` is forgotten with `B`. -/
 theorem merge_records {dim : Nat} {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < dim)
     (S : Finset ι) (a : ι → ℂ) (κ : ℂ) (hκ : (2 ^ W.length : ℂ) * (κ * star κ) = 1)

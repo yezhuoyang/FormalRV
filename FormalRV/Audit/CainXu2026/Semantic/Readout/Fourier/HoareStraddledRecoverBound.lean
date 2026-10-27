@@ -113,7 +113,7 @@ private theorem uniform_coset_sum_order (dim cm na nb : Nat) (C H : ℂ)
       intro a _
       exact Fin.sum_univ_eq_sum_range (fun b ↦ (C * H) • F a b ij.1 ij.2) (2 ^ nb)
 
-/-- ★★ the straddled loop's reference is the two-coset input of the parsed IQFT/readout, with the
+/-- the straddled loop's reference is the two-coset input of the parsed IQFT/readout, with the
 short logarithm of the offset base -/
 theorem arithmetic_reference_eq_cosetKetS
     (dim bits cm g gInv p q we mults pb wb EW ℓ m : Nat) (bg : Nat → Bool)
@@ -183,7 +183,7 @@ theorem arithmetic_reference_eq_cosetKetS
           ((Real.sqrt 2 / 2 : ℂ) ^ (2 * ℓ + m))
           (fun a b i j ↦ f_to_vec dim (basis a b i j))
 
-/-- ★★★ **The per-bit inverse QFT on the straddled loop's vector reads a recoverable outcome with
+/-- **The per-bit inverse QFT on the straddled loop's vector reads a recoverable outcome with
 probability at least `1 − ehTail − 2^{−B}`.** Only numeric, table, factorisation and period
 premises appear. -/
 theorem pure_iqft_selected_ge_recoverableS

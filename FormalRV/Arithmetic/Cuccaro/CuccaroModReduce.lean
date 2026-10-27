@@ -22,7 +22,7 @@
 -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroCompare
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -203,4 +203,4 @@ theorem cuccaro_subConstGate_not_modular_reduction
 (from Tick 46); this tick reinforces the decision request rather
 than closing it. -/
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

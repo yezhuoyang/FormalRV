@@ -3,7 +3,7 @@
 import FormalRV.Arithmetic.Windowed.WindowedModN.Step
 
 namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §8. The mod-N window-step invariant. -/
 

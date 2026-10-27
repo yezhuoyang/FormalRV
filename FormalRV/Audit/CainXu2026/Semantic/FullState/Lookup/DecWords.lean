@@ -13,12 +13,12 @@ has those words bit by bit, the blocks of the copy band, and the values the stag
 copies after each doubling round (`cvR`), the flags after each level (`fvJ`) and inside each
 un-level (`fvU`). -/
 
-namespace CxDQ
+namespace FormalRV.Audit.CainXu2026.CxDQ
 
 open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open GEWordContract
 
 /-! ### The copy band's blocks
@@ -278,7 +278,7 @@ theorem dqSt_lt (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (fv cv pv : Nat) {
   exact posXorN_lt (setRegN_lt (setRegN_lt (setRegN_lt (setRegN_lt hz (by omega)) (by omega))
     (by omega)) (by omega)) (fun i hi ↦ by have := G.hcb i hi; omega)
 
-/-- ★ a gate tree that leaves the positions and every wire outside the band alone, on a state:
+/-- a gate tree that leaves the positions and every wire outside the band alone, on a state:
 its bits there are the state its flags and copies name -/
 theorem dqSt_gate (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (g : Gate)
     (fv cv pv fv' cv' z : Nat)
@@ -310,7 +310,7 @@ theorem dqSt_gate (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (g : Gate)
     beta_reduce
     rw [ho q hq, dqSt_other _ _ _ _ hq hpos, dqSt_other _ _ _ _ hq hpos]
 
-/-- ★ a word is the state `(fv, cv, pv)` when its bits say so -/
+/-- a word is the state `(fv, cv, pv)` when its bits say so -/
 theorem eq_dqSt (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) {x fv cv pv z : Nat}
     (hf : ∀ i, i < 2 ^ d → x.testBit (fB + i) = fv.testBit i)
     (hc : ∀ p, p < 2 ^ d - 1 → x.testBit (fB + 2 ^ d + p) = cv.testBit p)
@@ -360,4 +360,4 @@ end Bits
 #verify_clean eq_dqSt
 #verify_clean dqSt_zero
 
-end CxDQ
+end FormalRV.Audit.CainXu2026.CxDQ

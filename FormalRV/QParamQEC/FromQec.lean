@@ -13,11 +13,11 @@
   Same shape as the logical layer's `prog_def` (`QParamSpec/FromProg.lean:153`), including its
   hard-won detail:
 
-  ⚠ **`addAndCompile`, NOT `addDecl`.**  `addDecl` installs for the KERNEL only, with no compiler
+  **`addAndCompile`, NOT `addDecl`.**  `addDecl` installs for the KERNEL only, with no compiler
   (LCNF) code, and every downstream `#eval`/`#guard` then fails with *"Failed to find LCNF
   signature"* and drags consumers into `noncomputable`.
 
-  ⚠ **THE STALENESS TRAP.**  Editing a `.qec` changes nothing Lake tracks, so importers REPLAY.
+  **THE STALENESS TRAP.**  Editing a `.qec` changes nothing Lake tracks, so importers REPLAY.
   After editing a `.qec`, make a CONTENT change to the `.lean` that reads it before believing any
   build result.  A negative control for this is the only way to know the binding is live —
   `FromQecPins` carries one.
@@ -32,7 +32,7 @@ open Lean Lean.Elab FormalRV.QEC.Parametric FormalRV.QEC.Kernel
 
 /-! ## Reflection instances.
 
-⚠ Derived HERE, not by editing `QEC/Parametric/Syntax.lean`.  `QecStmtS` has 21 users including
+Derived HERE, not by editing `QEC/Parametric/Syntax.lean`.  `QecStmtS` has 21 users including
 the CainXu headline theorems; adding a `deriving` clause there would pull `Lean` into a type at the
 bottom of that stack for no reason.  An instance may live anywhere, so it lives with the command
 that needs it. -/
@@ -42,7 +42,7 @@ deriving instance Lean.ToExpr for LogicalOp
 deriving instance Lean.ToExpr for QecStmtS
 deriving instance Lean.ToExpr for LFactor
 deriving instance Lean.ToExpr for RegionE
--- ★ §1b's surface fields.  `qec_def` turns a parsed file into a Lean CONSTANT, so every type a
+-- §1b's surface fields.  `qec_def` turns a parsed file into a Lean CONSTANT, so every type a
 --   statement now carries needs a `ToExpr` — otherwise the binding silently could not be built.
 deriving instance Lean.ToExpr for Band
 deriving instance Lean.ToExpr for SAddr

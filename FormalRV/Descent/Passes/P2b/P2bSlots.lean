@@ -197,7 +197,7 @@ def sitesTop (slots : SlotTable) (anc : GExpr) (gs : GadgetEnv) (ae : ArrEnv) :
       | .cifPar _ _ _ _ b => if ctrlPPMReady b then some [] else none
       | _ => some []
 
-/-- ★ **The slot table is sound for this program at this point**: every control site meets the
+/-- **The slot table is sound for this program at this point**: every control site meets the
 three conditions. -/
 def slotsOKAt (slots : SlotTable) (anc : GExpr) (gs : GadgetEnv) (ae : ArrEnv) (fuel : Nat)
     (env : VarEnv) (c : Circ) : Bool :=

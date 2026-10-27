@@ -131,7 +131,7 @@ theorem req_rest : JcReqRest v KC KCbar := by
   all_goals simp only [vbits, vW, vN, vgInv, vnM, vnWin]
   all_goals decide +kernel
 
-/-- ★ **The parsed `requires` of `jacinto2026` holds at the monolithic point.** -/
+/-- **The parsed `requires` of `jacinto2026` holds at the monolithic point.** -/
 theorem requires_holds (F : Nat) : SProp'.holds jcDefs (F + 6) context jcTop.requires :=
   jc_requires_of_req F context v T KC KCbar (witnessCtx_var params arrs) (fun _ ↦ rfl)
     (fun _ ↦ rfl) (fun _ ↦ rfl) req req_rest
@@ -145,7 +145,7 @@ def env : FormalRV.Shor.Program.GateLang.VarEnv := params
 /-- The program's arrays at the point: the three tables. -/
 def aenv : FormalRV.Shor.Program.GateLang.ArrEnv := [("T", T), ("KC", KC), ("KCbar", KCbar)]
 
-/-- ★★ **The source row of `jacinto2026` at the monolithic point**: if the coset initialiser and
+/-- **The source row of `jacinto2026` at the monolithic point**: if the coset initialiser and
 the windowed multiplication meet their contracts there, the parsed program lowers to a command
 that meets `assumes`/`ensures` and reads a recoverable outcome with probability at least
 `1 − ehTail(1003, 1023, 2^1030, 2^1006) − 2^{−3}`. -/
@@ -172,7 +172,7 @@ theorem source_row_at_point (F fuel f0 : Nat) (hcon : JcContracts (v "dim") aenv
 /-- the program's table array at the point is `T` -/
 theorem aenv_T (r : Nat) : FormalRV.Symbolic.tableOf aenv "T" r = T r := rfl
 
-/-- ★★ **The source row at the monolithic point, from the coset initialiser's contract alone**: the
+/-- **The source row at the monolithic point, from the coset initialiser's contract alone**: the
 windowed multiplication's contract is discharged there (`MulContract.jc_mult_contract`). -/
 theorem source_row_at_point_of_cosets (F fuel f0 : Nat)
     (hc : JcCosetContracts (v "dim") aenv v f0) :
@@ -184,7 +184,7 @@ theorem source_row_at_point_of_cosets (F fuel f0 : Nat)
   source_row_at_point F fuel (f0 + 184)
     (FormalRV.Audit.Jacinto2026.Driver.jc_contracts_of_cosets req aenv_T hc)
 
-/-- ★★★ **The source row of `jacinto2026` at the monolithic point, unconditional**: both new
+/-- **The source row of `jacinto2026` at the monolithic point, unconditional**: both new
 gadgets' contracts are discharged there (`MulContract.jc_mult_contract`,
 `CosetContract.jc_coset_contracts`, the coset tables being their defining formulas), so the parsed
 program lowers to a command that meets `assumes`/`ensures` and reads a recoverable outcome with
@@ -199,7 +199,7 @@ theorem source_row_at_point_full (F fuel : Nat) :
     (FormalRV.Audit.Jacinto2026.Driver.jc_coset_contracts req aenv (fun r hr ↦ req_rest.kc r hr)
       (fun r hr ↦ req_rest.kcbar r hr))
 
-/-- ★ **The bound at the point is at least `0.87`**: `1 − ehTail(1003, 1023, 2^1030, 2^1006) −
+/-- **The bound at the point is at least `0.87`**: `1 − ehTail(1003, 1023, 2^1030, 2^1006) −
 2^{−3}`, the noiseless source bound; the deviation term `2^{−3}` is the largest `ehB` the runway
 guard admits at `c_pad = 28`. -/
 theorem bound_at_point :

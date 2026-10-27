@@ -73,7 +73,7 @@ section Lower
 
 variable (aenv : ArrEnv) (env venv : VarEnv) (dim : Nat)
 
-/-- ★ `jcMeasureX(W, tB, cb)`: each wire of `[tB, tB + W)` measured in the `X` basis into
+/-- `jcMeasureX(W, tB, cb)`: each wire of `[tB, tB + W)` measured in the `X` basis into
 `cb + i` and reset -/
 theorem measX_lower (W tB cb F : Nat) :
     (elabAt jcGadgets aenv (F + 8) env
@@ -89,7 +89,7 @@ theorem measX_lower (W tB cb F : Nat) :
   gate_simp
   simp [relCell0, FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
 
-/-- ★ `jcUnaryInit(L, aB, uB)`: the unary encoding of `[aB, aB + L)` into `[uB, uB + 2^L)` -/
+/-- `jcUnaryInit(L, aB, uB)`: the unary encoding of `[aB, aB + L)` into `[uB, uB + 2^L)` -/
 theorem uinit_lower (L aB uB F : Nat) :
     (elabAt jcGadgets aenv (F + 8) env
         (.call "jcUnaryInit" ([L, aB, uB].map GExpr.lit) MapExpr.idM)).toBaseCom aenv dim venv 0 =
@@ -108,7 +108,7 @@ theorem uinit_lower (L aB uB F : Nat) :
   gate_simp
   simp [initCell]
 
-/-- ★ `jcUnaryDeinit(L, aB, uB, cb)`: the measured release of the unary register -/
+/-- `jcUnaryDeinit(L, aB, uB, cb)`: the measured release of the unary register -/
 theorem udeinit_lower (L aB uB cb F : Nat) :
     (elabAt jcGadgets aenv (F + 12) env
         (.call "jcUnaryDeinit" ([L, aB, uB, cb].map GExpr.lit) MapExpr.idM)).toBaseCom aenv dim
@@ -140,7 +140,7 @@ noncomputable def jcUnlCom (W tB L eB cB D sB tOff cb : Nat) : BaseCom dim :=
           (2 ^ (D + 1)))
         (unaryDeinitCom eB cB L (cb + W + 2 ^ (D + 1) - 2)))))
 
-/-- ★★ **`jcUnlookup` lowers to the measured unlookup's parts** -/
+/-- **`jcUnlookup` lowers to the measured unlookup's parts** -/
 theorem unl_lower (W tB L eB cB D sB tOff cb F : Nat)
     (hW : (GExpr.var "bits").eval env aenv = W) (htB : (GExpr.var "tBase").eval env aenv = tB)
     (hL : (GExpr.var "wExp").eval env aenv = L) (heB : (GExpr.var "expWire").eval env aenv = eB)
@@ -250,7 +250,7 @@ theorem unl_lower (W tB L eB cB D sB tOff cb F : Nat)
       (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, hW, hL, heB, hcB]) _ rfl]
     exact udeinit_lower aenv env venv dim L eB cB _ (F + 23)
 
-/-- ★ the lowered command is the shared measured unlookup -/
+/-- the lowered command is the shared measured unlookup -/
 theorem jcUnl_eval (W tB L eB cB D sB tOff cb : Nat) (ρ : DensityMat dim) :
     c_eval (jcUnlCom aenv dim W tB L eB cB D sB tOff cb) ρ =
       c_eval (unlookupCom (dim := dim) (tB + ·) W cb eB L cB (sB + ·) (cB + 2 ^ L) (sB + D) D

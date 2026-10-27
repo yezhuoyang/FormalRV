@@ -36,10 +36,10 @@ def ShorTarget (N : Nat) : Prop := 1 < N ∧ Odd N ∧ ¬ Nat.Prime N
 /-- The LOGICAL Shor algorithm meets its success bound on oracle family `u`: the REAL
     measurement-success metric, with `u` proven to implement modular multiplication. -/
 def LogicalShorSucceeds (a r N m bits : Nat)
-    (u : Nat → BaseUCom (bits + FormalRV.BQAlgo.sqir_modmult_rev_anc bits)) : Prop :=
-  VerifiedShor.ShorSetting a r N m bits ∧
-  ModMulImpl a N bits (FormalRV.BQAlgo.sqir_modmult_rev_anc bits) u ∧
-  probability_of_success a r N m bits (FormalRV.BQAlgo.sqir_modmult_rev_anc bits) u
+    (u : Nat → BaseUCom (bits + FormalRV.Arithmetic.sqir_modmult_rev_anc bits)) : Prop :=
+  FormalRV.Shor.VerifiedShor.ShorSetting a r N m bits ∧
+  ModMulImpl a N bits (FormalRV.Arithmetic.sqir_modmult_rev_anc bits) u ∧
+  probability_of_success a r N m bits (FormalRV.Arithmetic.sqir_modmult_rev_anc bits) u
     ≥ κ / (Nat.log2 N : ℝ) ^ 4
 
 /-- **Code realization (the L4↔L1 obligation).**  Each logical oracle `u i` is realized by a
@@ -51,7 +51,7 @@ def OracleRealizedOnCode (code : CSSCode) {k : Nat} (_L : LogicalBasis code k)
   ∀ i, ∃ (physical : FormalRV.Framework.Gate)
          (enc : Matrix (Fin (2 ^ code.n)) (Fin (2 ^ dim)) ℂ),
     enc.conjTranspose * enc = (1 : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) ∧
-    FormalRV.Framework.uc_eval (FormalRV.BQAlgo.Gate.toUCom code.n physical) * enc
+    FormalRV.Framework.uc_eval (FormalRV.Arithmetic.Gate.toUCom code.n physical) * enc
       = enc * FormalRV.Framework.uc_eval (u i)
 
 /-- **THE VERIFIER OBLIGATION.**  A complete, correct Shor implementation on the user's LP code
@@ -70,7 +70,7 @@ structure VerifiedShorOnCode (N Δ k : Nat) (code : CSSCode) (L : LogicalBasis c
       modular-multiplication oracle, AND that oracle is physically realized on THIS code. -/
   succeeds_on_code :
     ∃ (a r m bits : Nat)
-      (u : Nat → BaseUCom (bits + FormalRV.BQAlgo.sqir_modmult_rev_anc bits)),
+      (u : Nat → BaseUCom (bits + FormalRV.Arithmetic.sqir_modmult_rev_anc bits)),
       LogicalShorSucceeds a r N m bits u ∧
       OracleRealizedOnCode code L u
 

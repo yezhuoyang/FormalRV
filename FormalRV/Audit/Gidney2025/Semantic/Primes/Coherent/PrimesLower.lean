@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRowFinal
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopLowering
 
 /-!
-★★ The parsed call `gPrimes(cb)` lowers to the prime loop: each loop cell is the parsed call
+The parsed call `gPrimes(cb)` lowers to the prime loop: each loop cell is the parsed call
 `gOnePrime(i, cb + i·width)`, which elaborates to a ground circuit and so lowers alike under the
 loop index's binding, to that prime's body.
 -/
@@ -66,7 +66,7 @@ variable (G : Nat) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (env : Var
   (hD : 2 ≤ u "D") (hcl : u "cl" ≤ u "D") (ha : 2 ≤ u "W3a")
 include hT hv hD hcl ha
 
-/-- ★ the `k`-th loop cell lowers to the `k`-th prime's body -/
+/-- the `k`-th loop cell lowers to the `k`-th prime's body -/
 theorem cell_lower (k : Nat) (N : OnePrimeFramed.OPNum (vk u k))
     (hPmod : arrAt aenv "Pmod" k = TB.pr k) (hPm1 : arrAt aenv "Pm1" k = TB.pr k - 1) :
     (elabAt gGadgets aenv (G + 62) (("i", k) :: env)
@@ -93,7 +93,7 @@ theorem cell_lower (k : Nat) (N : OnePrimeFramed.OPNum (vk u k))
     (by rw [vk_i]; exact hPm1) (by rw [vk_i]; exact hPmod) N (.lit k)
     (.lit (u "cb" + k * pW u)) (by rw [vk_i]; rfl) (by rw [vk_cb]; rfl)
 
-/-- ★★ the parsed call `gPrimes(cb)` lowers to the prime loop -/
+/-- the parsed call `gPrimes(cb)` lowers to the prime loop -/
 theorem primes_call_lower (N : ∀ k < u "P", OnePrimeFramed.OPNum (vk u k))
     (hPmod : ∀ k < u "P", arrAt aenv "Pmod" k = TB.pr k)
     (hPm1 : ∀ k < u "P", arrAt aenv "Pm1" k = TB.pr k - 1)
@@ -107,7 +107,7 @@ theorem primes_call_lower (N : ∀ k < u "P", OnePrimeFramed.OPNum (vk u k))
 
 end lower
 
-/-- ★★★ the parsed call `gPrimes(cb)` lowers to a command at which the framed `gPrimes` row
+/-- the parsed call `gPrimes(cb)` lowers to a command at which the framed `gPrimes` row
 holds -/
 theorem primes_call_row (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (tb : Nat → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hTT : TB.At c)

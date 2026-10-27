@@ -9,12 +9,12 @@
       Poly := List (Mono × Nat)      monomial, coefficient ≥ 1; sorted by `compareMono`
                                      `[]` is 0; `([], c)` is the constant `c`
 
-  ★ THE ONE RULE OF THIS FILE: every operation is followed by the theorem that it changes no
+  THE ONE RULE OF THIS FILE: every operation is followed by the theorem that it changes no
   value — `Poly.eval env aenv (op p q) = Poly.eval env aenv p OP Poly.eval env aenv q` — for EVERY
   environment.  The compiler's policy that a printer-side simplification "must never claim two
   different expressions are one" (`compiler/lib/gexpr.ml:450`) is, here, `norm_eval`.
 
-  ⚠ ℕ IS NOT A RING.  `+`, `*` and a literal `^` get a true polynomial form.  Monus, division,
+  ℕ IS NOT A RING.  `+`, `*` and a literal `^` get a true polynomial form.  Monus, division,
   remainder, the conditional, table reads and bounded sums are ATOMS, and the only rules that
   touch them are the ones that hold in ℕ without side conditions:
     · `sub`: the common part of the two sides cancels (`cancel`), which is what turns the
@@ -25,12 +25,12 @@
       split off (`2^(w+1) = 2·2^w`, plan decision D1).
     · `ifLt`: equal branches, a closed comparison, or a comparison `le?` decides.
 
-  ⚠ EVERY FUNCTION IS STRUCTURAL (a `List.foldl` or a match), never `termination_by`: the
+  EVERY FUNCTION IS STRUCTURAL (a `List.foldl` or a match), never `termination_by`: the
   tactics evaluate `norm` inside the kernel (plan §2 item 3).  For the same reason every
   equality test is a structural Boolean one (`NExpr.eqB`, `Mono.eqB`, `Poly.eqB`, §2b), never a
   derived `DecidableEq`, and a sum merges its operands in one pass (§4).
 
-  ⚠ INVARIANTS (sortedness, positivity, no repeats) ARE MAINTAINED BY CONSTRUCTION AND NOT
+  INVARIANTS (sortedness, positivity, no repeats) ARE MAINTAINED BY CONSTRUCTION AND NOT
   ASSUMED BY ANY THEOREM.  `cancel`, in particular, is written as a walk that removes what it
   finds, so `cancel_eval` holds for ANY two lists.  Canonicity of the printed form is what the
   order buys; soundness never depends on it.
@@ -135,7 +135,7 @@ theorem Poly.eqB_iff : ∀ p q : Poly, Poly.eqB p q = true ↔ p = q
 
 /-! ## §3 Monomials
 
-⚠ A POWER NEVER CARRIES AN EXPONENT ABOVE 1.  `(2^w)^2` is `2^(2·w)`, merged the moment two
+A POWER NEVER CARRIES AN EXPONENT ABOVE 1.  `(2^w)^2` is `2^(2·w)`, merged the moment two
 copies of a `pow` atom meet (`insertAtom`) and when a bare `pow` atom is raised (`powConst`,
 `powSym`).  This is not cosmetic: the frozen `.qppm` printer (`GExpr.prettyP`) spells
 `pow (pow 2 w) 2` as `2^(w)^(2)`, which its own parser reads back as `2^(w^2)` — a different
@@ -556,7 +556,7 @@ theorem toExprTerms_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p :
   · next h => simp [listEval]; omega
   · simp [listEval, NExpr.eval]; omega
 
-/-- ★ THE CANONICAL RE-SPELLING, as a left-nested sum. -/
+/-- THE CANONICAL RE-SPELLING, as a left-nested sum. -/
 def Poly.toExpr (p : Poly) : NExpr :=
   match toExprTerms p with
   | [] => .lit 0
@@ -948,7 +948,7 @@ theorem Poly.ifLt_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (x y a
             rw [if_pos (by omega)]
         · rw [Poly.atom_eval]; simp only [NExpr.eval, Poly.toExpr_eval]
 
-/-! ## §14 ★ THE NORMALISER AND ITS SOUNDNESS
+/-! ## §14 THE NORMALISER AND ITS SOUNDNESS
 
 One structural pass over the expression (`normStep`), parameterised by the re-normaliser the
 monus rule needs; the re-normaliser is the pass itself at one unit less FUEL (`normF`).  Both
@@ -1030,26 +1030,26 @@ def NExpr.size : NExpr → Nat
   | .tableMax _ bound => bound.size + 1
   | .recBand lo hi st => lo.size + hi.size + st.size + 1
 
-/-- ★ THE NORMALISER. -/
+/-- THE NORMALISER. -/
 def norm (e : NExpr) : Poly := normF e.size e
 
-/-- ★★★ **`norm` CHANGES NO VALUE, IN ANY ENVIRONMENT.** -/
+/-- **`norm` CHANGES NO VALUE, IN ANY ENVIRONMENT.** -/
 theorem norm_eval (e : NExpr) {E : Type} [ScalarEnv E] :
     ∀ (env : E) (aenv : ArrEnv), Poly.eval env aenv (norm e) = e.eval env aenv :=
   fun env aenv => normF_eval e.size e env aenv
 
-/-- ★ Equal normal forms are equal values, everywhere. -/
+/-- Equal normal forms are equal values, everywhere. -/
 theorem eq_of_norm_eq {a b : NExpr} (h : norm a = norm b) {E : Type} [ScalarEnv E] :
     ∀ (env : E) (aenv : ArrEnv), a.eval env aenv = b.eval env aenv := by
   intro env aenv
   rw [← norm_eval a, ← norm_eval b, h]
 
-/-- ★ The canonical re-spelling of an expression means the same thing. -/
+/-- The canonical re-spelling of an expression means the same thing. -/
 theorem canon_eval (e : NExpr) {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     (Poly.toExpr (norm e)).eval env aenv = e.eval env aenv := by
   rw [Poly.toExpr_eval, norm_eval]
 
-/-- ★ A decided `≤` between normal forms holds everywhere. -/
+/-- A decided `≤` between normal forms holds everywhere. -/
 theorem le_of_norm_le {a b : NExpr} (h : Poly.le? (norm a) (norm b) = true) {E : Type} [ScalarEnv E] :
     ∀ (env : E) (aenv : ArrEnv), a.eval env aenv ≤ b.eval env aenv := by
   intro env aenv

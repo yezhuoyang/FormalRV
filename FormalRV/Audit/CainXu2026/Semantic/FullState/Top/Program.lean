@@ -14,7 +14,7 @@ The loop lowers to GE2021's `roChain` sweep (`cxRo_lower`), whose word action is
 state before the inverse QFT is the arithmetic reference on the `nA + ehL` Hadamarded exponent
 wires (`cx_arith_eq`). -/
 
-namespace CxTop
+namespace FormalRV.Audit.CainXu2026.CxTop
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -81,7 +81,7 @@ def cxSt5 : Circ := Circ.call "cxIQFT" cxA5 cxId
 def cxSt6 : Circ := Circ.call "cxExpMeasure" cxA6 cxId
 def cxSt7 : Circ := Circ.forRange "i" (.lit 0) cxRoN (Circ.measure (cxRoB.add (.var "i")) cxRoC)
 
-/-- ★ the parsed program is these eight statements, text for text -/
+/-- the parsed program is these eight statements, text for text -/
 theorem cxNewProg_split :
     cxNewProg = (cxSt0 ⨾ (cxSt1 ⨾ (cxSt2 ⨾ (cxSt3 ⨾ (cxSt4 ⨾ (cxSt5 ⨾ (cxSt6 ⨾ cxSt7))))))) :=
   rfl
@@ -117,7 +117,7 @@ theorem cxRecE_value (env : VarEnv) (aenv : ArrEnv) (v : String → Nat)
 
 /-! ### The readout loop -/
 
-/-- ★ the program's own readout loop lowers to the `roChain` sweep -/
+/-- the program's own readout loop lowers to the `roChain` sweep -/
 theorem cxRo_lower (dim G B cb N : Nat) (env venv : VarEnv) (aenv : ArrEnv)
     (hN : cxRoN.eval env aenv = N)
     (hB : ∀ x : Nat, (cxRoB.add (GExpr.var "i")).eval (("i", x) :: env) aenv = B + x)
@@ -189,7 +189,7 @@ theorem arith_vec_eq (v : String → Nat) (T : Nat → Nat) :
         (v "numMults") (v "numWinMul") (v "tSize") (v "pBase") (v "wBase") (v "expWire")
         (v "ctrlWire") T := rfl
 
-/-- ★ the rows' mod-exp output state is the arithmetic reference -/
+/-- the rows' mod-exp output state is the arithmetic reference -/
 theorem cx_arith_eq (T : Nat → Nat)
     {dim bits cm N wE wM nE nM nW tSize pb wb az nZ xw ctrl MR : Nat} (hN : 1 < N)
     (hcap : N * 2 ^ cm ≤ 2 ^ bits) (hcover : bits ≤ nW * wM) (hnw : nW * wM ≤ 2 * bits + 1)
@@ -228,4 +228,4 @@ theorem cx_arith_eq (T : Nat → Nat)
 #verify_clean meQN_zone
 #verify_clean cx_arith_eq
 
-end CxTop
+end FormalRV.Audit.CainXu2026.CxTop

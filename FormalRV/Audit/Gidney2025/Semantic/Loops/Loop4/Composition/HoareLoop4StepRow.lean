@@ -266,7 +266,7 @@ noncomputable def callees_at (Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv 
         (ReadoutGraphSemantic.absolute_values c (mxVal w (rec2 w))) rfl
       htb := fun k ↦ hbR k }
 
-/-- ★★ The framed `gLoop4Step` source row with no callee premise: at the lowered parsed body,
+/-- The framed `gLoop4Step` source row with no callee premise: at the lowered parsed body,
 every callee row discharged by its proved parsed row. -/
 theorem source_row_closed (F : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hvR : ∀ s, cRow.lookupVar s = (v s : ℂ))

@@ -70,7 +70,7 @@ block-cycle over months. GE2021's changes by less than 0.002.
 1. **The phase convention and bit order.** The prototype follows `gQftMeasure`'s mechanism
    with the programs' increasing bit order. That its records have the distribution of the
    coherent `giqftMat`-then-measure readout is a deferred-measurement statement, not yet
-   checked: the bridge is `FormalRV/QParamSpec/Basis/AdaptiveReadout.lean` (`kern`,
+   checked: the bridge is `FormalRV/QParamSpec/Basis/Readout/AdaptiveReadout.lean` (`kern`,
    `kern_dist`, `fourierK`), or the deleted `FormalRV/QFT/SemiClassical/*` (recoverable from
    `d76de297^`, older semantics). With it, the recover-bound theorems
    (`TopRwRecover.rw_pure_selected_ge_recoverable`, Cain–Xu `HoareStraddledRecoverBound`)

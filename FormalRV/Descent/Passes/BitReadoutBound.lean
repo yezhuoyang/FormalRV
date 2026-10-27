@@ -27,7 +27,7 @@ open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
 open FormalRV.QParamSpec.BasisRail (toN_cast)
 open FormalRV.Descent.Passes.CliffordT (ctDepthEps ctDepthEps_nonneg)
 
-/-- ★★ **The printed bit-serial budget is the depth weight of the context's `synthEps` table.** -/
+/-- **The printed bit-serial budget is the depth weight of the context's `synthEps` table.** -/
 theorem bitBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nE : SExpr) (ne na : Nat)
     (hne : toN (SExpr.evalF de fuel c nE) = ne) (hna : c.lookupVar "nA" = (na : ℂ)) :
     (SExpr.evalF de fuel c (bitBound nE)).re =
@@ -93,7 +93,7 @@ theorem list_range_sum (n : Nat) (g : ℕ → ℝ) :
       rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
       simp
 
-/-- ★ **The bit-serial weight is at most `nE · 3 · C`** when the weights are nonnegative and every
+/-- **The bit-serial weight is at most `nE · 3 · C`** when the weights are nonnegative and every
 prefix sum `Σ k < x . w (k + 2)` is at most `C`: bit `p`'s depths `3` to `p mod nA + 2` are a prefix
 of `2, 3, …` with its first term dropped. -/
 theorem bitWeight_le (w : Nat → ℝ) (C : ℝ) (hw : ∀ k, 0 ≤ w k)
@@ -125,7 +125,7 @@ theorem bitWeight_le (w : Nat → ℝ) (C : ℝ) (hw : ∀ k, 0 ≤ w k)
   calc _ ≤ ((List.range ne).map (fun _ ↦ 3 * C)).sum := List.sum_le_sum fun m _ ↦ hbit m
     _ = ne * (3 * C) := by simp [List.sum_replicate, nsmul_eq_mul]
 
-/-- ★★ **The printed bit-serial budget under the certified Clifford+T policy is at most
+/-- **The printed bit-serial budget under the certified Clifford+T policy is at most
 `nE · 3 · (29·10⁻⁹ + 2⁻²⁸)`**, when the context's `synthEps` table is the policy's per-depth error. -/
 theorem bitBound_le_cert (de : DefEnv) (fuel : Nat) (c : Ctx) (nE : SExpr) (ne na : Nat)
     (hne : toN (SExpr.evalF de fuel c nE) = ne) (hna : c.lookupVar "nA" = (na : ℂ))

@@ -123,7 +123,7 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
   exact ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (v "W3a" - 2)
     (fun u2 hu2 ↦ trip_lower G v u2 aenv env tb hT (hell (by omega)) hg hG)
 
-/-- ★ the parsed call, at any caller arguments evaluating to its formals (`1 ≤ ell` is only
+/-- the parsed call, at any caller arguments evaluating to its formals (`1 ≤ ell` is only
 needed when a round actually runs: with `W3a = 2` the loop is empty) -/
 theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (tb : Nat → Nat) (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))

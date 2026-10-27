@@ -47,7 +47,7 @@ import FormalRV.Arithmetic.Adder.Cuccaro
 import FormalRV.Shor.CFS.CoherentControl
 import FormalRV.Verifier.ProofGate
 
-namespace FormalRV.BQAlgo.BabbushQROM
+namespace FormalRV.Arithmetic.BabbushQROM
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -360,7 +360,7 @@ theorem reverse_wellTyped : ∀ (g : Gate) (d : Nat), Gate.WellTyped d g →
   | Gate.CCX _ _ _, _, h => h
   | Gate.seq g₁ g₂, d, h => ⟨reverse_wellTyped g₂ d h.2, reverse_wellTyped g₁ d h.1⟩
 
-/-- **★ G2.1 — the reversible Babbush lookup-add guarded VALUE ROUND-TRIP.**
+/-- **G2.1 — the reversible Babbush lookup-add guarded VALUE ROUND-TRIP.**
 
 Let `word j := q_start + 2j + 2` (the cuccaro addend register).  On a clean input
 (`hg` = `CleanBabbushLookupInput` with `decAddr f := decodeReg addr nAddr`), the
@@ -582,7 +582,7 @@ structure WindowLookupAddSpec
   /-- Bridge to the shared `toffoliCount` API. -/
   toffoli_count : toffoliCount gate = toffoli
 
-/-- **★ The Babbush INSTANCE of `WindowLookupAddSpec`.**  The reversible Babbush
+/-- **The Babbush INSTANCE of `WindowLookupAddSpec`.**  The reversible Babbush
 lookup-add gadget with the word register at the cuccaro addend `q_start + 2j + 2`,
 address decoder `decodeReg addr nAddr`, accumulator decoder
 `decodeReg (fun i => q_start+2i+1) bits`, and guard = `CleanBabbushLookupInput`
@@ -624,19 +624,19 @@ def babbushWindowLookupAddSpec
 
 /-! ## §7. Kernel-cleanliness certificates. -/
 
-#verify_clean FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit
-#verify_clean FormalRV.BQAlgo.decodeReg_eq_zero
-#verify_clean FormalRV.BQAlgo.BabbushQROM.decodeReg_lt_two_pow
-#verify_clean FormalRV.BQAlgo.decodeReg_succ_eq
-#verify_clean FormalRV.BQAlgo.BabbushQROM.decodeReg_testBit
-#verify_clean FormalRV.BQAlgo.BabbushQROM.babbushQROMRead_addend_decode
-#verify_clean FormalRV.BQAlgo.BabbushQROM.leafCopyFrom_avoids
-#verify_clean FormalRV.BQAlgo.BabbushQROM.qromTree_avoids
-#verify_clean FormalRV.BQAlgo.BabbushQROM.babbushQROMRead_avoids
-#verify_clean FormalRV.BQAlgo.BabbushQROM.applyNat_avoids_overwriteOn
-#verify_clean FormalRV.BQAlgo.BabbushQROM.reverse_avoids
-#verify_clean FormalRV.BQAlgo.BabbushQROM.reverse_wellTyped
-#verify_clean FormalRV.BQAlgo.BabbushQROM.babbushLookupAdd_value_roundtrip
-#verify_clean FormalRV.BQAlgo.BabbushQROM.babbushWindowLookupAddSpec
+#verify_clean FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit
+#verify_clean FormalRV.Arithmetic.decodeReg_eq_zero
+#verify_clean FormalRV.Arithmetic.BabbushQROM.decodeReg_lt_two_pow
+#verify_clean FormalRV.Arithmetic.decodeReg_succ_eq
+#verify_clean FormalRV.Arithmetic.BabbushQROM.decodeReg_testBit
+#verify_clean FormalRV.Arithmetic.BabbushQROM.babbushQROMRead_addend_decode
+#verify_clean FormalRV.Arithmetic.BabbushQROM.leafCopyFrom_avoids
+#verify_clean FormalRV.Arithmetic.BabbushQROM.qromTree_avoids
+#verify_clean FormalRV.Arithmetic.BabbushQROM.babbushQROMRead_avoids
+#verify_clean FormalRV.Arithmetic.BabbushQROM.applyNat_avoids_overwriteOn
+#verify_clean FormalRV.Arithmetic.BabbushQROM.reverse_avoids
+#verify_clean FormalRV.Arithmetic.BabbushQROM.reverse_wellTyped
+#verify_clean FormalRV.Arithmetic.BabbushQROM.babbushLookupAdd_value_roundtrip
+#verify_clean FormalRV.Arithmetic.BabbushQROM.babbushWindowLookupAddSpec
 
-end FormalRV.BQAlgo.BabbushQROM
+end FormalRV.Arithmetic.BabbushQROM

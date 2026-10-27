@@ -60,7 +60,7 @@ theorem rwPassApp_value (F Fq : Nat) (cc : Ctx) (X Y : SExpr)
     simp only [rwPassApp, List.map_cons, List.map_nil, v _ _ hB, v _ _ hG, v _ _ hL, v _ _ hwE,
       v _ _ hwM, v _ _ he, v _ _ hm, v _ _ hn, v _ _ ht, hX, hY, valN_lit])
 
-/-- ★ `rwMulP` and `rwMulW` -/
+/-- `rwMulP` and `rwMulW` -/
 theorem rmPW_value (F Fq : Nat) (c : Ctx) (As : List SExpr)
     (bits G L wE wM x y e m nW tSize : Nat) (hFq : Fq = F + 3 * ((bits + G - 1) / G - 1) + 11)
     (T : Nat → Nat) (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ)) (hb : 0 < bits)
@@ -175,7 +175,7 @@ theorem rmPreE_value (F : Nat) (cc : Ctx) {z : Nat}
     (mrClrE_value F cc (rz_of_rm h) hz hg) (valN_var _ _ _ _ _ (h.get "cb" cb))
     (rmNR_value (F + 3) cc h) (valN_lit _ _ _ _)
 
-/-- ★ the post word: the two registers hold `rwMulP` and `rwMulW` -/
+/-- the post word: the two registers hold `rwMulP` and `rwMulW` -/
 theorem rmQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
     (h : Binds cc (rmBinds dim wE wM W bits g L pb wb ob az eb ew m nWin nW tSize ctrl cb))
     (harrT : ∀ j, cc.lookupArr "T" j = ((T j : Nat) : ℂ))

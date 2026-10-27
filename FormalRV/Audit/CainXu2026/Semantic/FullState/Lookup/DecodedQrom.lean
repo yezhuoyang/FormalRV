@@ -16,7 +16,7 @@ words of the `assumes` and the `ensures` (`dqPreN`, `dqQN`), and the row's margi
 (`dqx_rowAction`). The row itself is proved in `DecodedQromRow.lean` (`dq_parsedCall`); the
 lookup-add step `cxLaRunwayAt` reads it through `dqx_rowAction` in `LookupAdd.lean`. -/
 
-namespace CxDQ
+namespace FormalRV.Audit.CainXu2026.CxDQ
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -29,7 +29,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open GEWordContract
 open GEFullStatePilot (newDefs uqHI uqPosW posWire_valueN posXor_value new_setReg_lookup
   new_getReg_lookup new_bit_lookup)
-open CxFixup (pfDefs pf_agree pf_closed)
+open FormalRV.Audit.CainXu2026.CxFixup (pfDefs pf_agree pf_closed)
 open CxGenvCongr (block_defEnv_congr)
 open Matrix
 
@@ -342,13 +342,13 @@ end Values
 
 /-! ### The row's action -/
 
-/-- ★ the row's marginal action, read from the row alone: on words with the flag and copy band
+/-- the row's marginal action, read from the row alone: on words with the flag and copy band
 and the records clear, the entry is XORed into the positions and the records are forgotten -/
 theorem dqx_rowAction (F dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : Nat → Nat)
     (c : Ctx) (hc : Binds c (dqBinds dim d W ab fB pb ps sl ss ctl base tOff cb))
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ))
     (G : DQGeom dim W pb ps sl ss d ab fB ctl cb)
-    (C : BaseCom dim) (hrow : Block sDQx CxFullLeaves.cxNewDefs (F + 2 * W + 2) c dim C) :
+    (C : BaseCom dim) (hrow : Block sDQx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2 * W + 2) c dim C) :
     MargAction C (dqPreN fB cb d) (restWires dim (gapWires dim cb (cb + 2 ^ d - 1)))
       (fun z ↦ setRegN (dqQN W pb ps sl ss ab fB ctl base tOff d T z) cb
         (cb + 2 ^ d - 1 - cb) 0) := by
@@ -362,7 +362,7 @@ theorem dqx_rowAction (F dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : 
     (fun g _ z ↦ valN_var _ _ _ _ _ ((hx g z).get "cb" cb))
     (fun g _ z ↦ dqHI_value _ _ (hx g z))
     (fun g ↦ dq_requires ▸ dq_req (F + 2 * W + 1) _ (hc.amp g) G)
-    ((block_defEnv_congr GEFullStatePilot.newDefs CxFullLeaves.cxNewDefs pfDefs pf_agree
+    ((block_defEnv_congr GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
       pf_closed (F + 2 * W + 2) sDQx
       (by delta sDQx; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
         Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])
@@ -374,4 +374,4 @@ theorem dqx_rowAction (F dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : 
 #verify_clean dqQE_value
 #verify_clean dqx_rowAction
 
-end CxDQ
+end FormalRV.Audit.CainXu2026.CxDQ

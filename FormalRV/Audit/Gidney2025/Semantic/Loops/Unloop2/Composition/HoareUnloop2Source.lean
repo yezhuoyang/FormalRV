@@ -134,7 +134,7 @@ theorem step_on_members (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
       superOf_eq_ket] using pure b) (Pi.single true 1) (Pi.single false 1)
   simpa [ik, ok, canon, outerOf, Fintype.sum_bool, Pi.single_apply] using hc
 
-/-- ★ The step row on the pair of any two clean labels. -/
+/-- The step row on the pair of any two clean labels. -/
 theorem step_on_clean (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (hv : HoareUnloop2StepCoherent.Values c dim n cl modulus dlogBase cb)
     (h : HoareUnloop2StepCoherent.Layout dim n cl modulus dlogBase cb)
@@ -164,7 +164,7 @@ theorem step_on_clean (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
 /-! ### The trips, one at a time, through the step row on the mixed state -/
 
 open FormalRV.QParamSpec.BasisMxLCFold (bandOffset bandOffset_zero) in
-/-- ★ After `k` trips, forgetting the record bands of the trips before `k`, the state is the
+/-- After `k` trips, forgetting the record bands of the trips before `k`, the state is the
 family at the `k`-fold step value. Each trip is the step row on the mixed state. -/
 theorem trips (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) (h : Layout dim D cl modulus dlogBase cb)
@@ -375,7 +375,7 @@ theorem prepared (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   rw [← forgetRest_absorb_subset dim B rsOut hsub hfit, ht,
     forgetRest_absorb_subset dim B rsOut hsub hfit]
 
-/-- ★★ THE `gUnloop2` ROW: its parsed binder, `requires`, `assumes` and `ensures`, on the
+/-- THE `gUnloop2` ROW: its parsed binder, `requires`, `assumes` and `ensures`, on the
 lowered chain of trips, from the reverse step row -/
 theorem block (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) :
@@ -402,7 +402,7 @@ theorem block (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   · rw [input_names_all (fuel F D cl) cc dim D cl modulus dlogBase cb hvc h] at hq
     exact (List.not_mem_nil hq).elim
 
-/-- ★ The `gUnloop2` source row at the lowered chain of trips. -/
+/-- The `gUnloop2` source row at the lowered chain of trips. -/
 theorem source_row (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) :
     SourceRow loopRow gDefs (fuel F D cl) c dim (command dim D cl modulus dlogBase cb) :=

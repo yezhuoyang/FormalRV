@@ -1,6 +1,6 @@
 /-
   FormalRV.Audit.Vanilla.ChainCondAdd —
-  ★★★★★★★★ **THE SECOND LINK: `prepMasked ⨾ adder ⨾ prepMasked` IS THE `condAdd` ROW — BY THE
+  **THE SECOND LINK: `prepMasked ⨾ adder ⨾ prepMasked` IS THE `condAdd` ROW — BY THE
   CALLEE ROWS, NOT BY THE CUCCARO THEOREM.**
 
   ── WHAT THIS IS ─────────────────────────────────────────────────────────────
@@ -54,7 +54,7 @@ open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1  the three cell shapes — the caller's window, the callee's windows -/
 
@@ -334,7 +334,7 @@ theorem caPM_pair (dim B C FL bits : Nat) (hfd : FL < dim) (hdim : B + 2*bits + 
 
 /-! ## §4  THE LINKS — each a `CellStep.ofCall` on the CALLEE's row -/
 
-/-- ★ `prepMasked` as a step on the caller's cells.  `Lpre` is `prepMasked`'s OWN `assumes`
+/-- `prepMasked` as a step on the caller's cells.  `Lpre` is `prepMasked`'s OWN `assumes`
     cells at the instantiated context; `hpostW` is `prepMasked_correct` read through
     `specTriple_meets`.  `e` is whatever value has the bits of `xorN bits u (f·cst)` —
     the caller supplies the bit identity it needs (`0 ⊕ x = x`, `x ⊕ x = 0`). -/
@@ -455,7 +455,7 @@ theorem pm_link (F : Nat) (cc : Ctx) (dim bits B C FL : Nat) (u odd jf : Nat)
       show FL = FL ∨ ∃ j, j < bits ∧ FL = B + 2*j + 2
       exact Or.inl rfl
 
-/-- ★ `adder` as a step on the caller's cells.  The callee binds `n := bits`; its `assumes` cells
+/-- `adder` as a step on the caller's cells.  The callee binds `n := bits`; its `assumes` cells
     are the carry + both bands (no flag), its `ensures` is `postW` — the row is
     `adder_correct_via_chain`, i.e. the `majChain`/`umaChainRev` chain.  The flag rides through
     by the adder's LOCALITY (`cuccaro_adder_within`). -/
@@ -588,7 +588,7 @@ theorem adder_link (F : Nat) (cc : Ctx) (dim bits B FL : Nat) (u v : Nat) (fl : 
 
 /-! ## §5  THE ROW — `condAdd` from its three callees -/
 
-/-- ★★★★★★ **`condAdd` FROM THE CHAIN.**  Same block, same circuit as `condAdd_correct`; the proof
+/-- **`condAdd` FROM THE CHAIN.**  Same block, same circuit as `condAdd_correct`; the proof
     cites `prepMasked_correct` (twice) and `adder_correct_via_chain` (which cites
     `majChain_correct` and `umaChainRev_correct`) and NOTHING about the adder's arithmetic. -/
 theorem condAdd_from_chain (F : Nat) (c : Ctx) (dim bits B C FL : Nat)

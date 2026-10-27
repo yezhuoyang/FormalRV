@@ -37,7 +37,7 @@
   library-level checkpoint requiring an instance/consumer audit. -/
 import FormalRV.Arithmetic.Adder
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -138,4 +138,4 @@ def Adder.toTwoBaseBounded (A : Adder) : TwoBaseBoundedAdder where
     intro n accBase addBase f g hv hagree hclean; subst addBase
     exact A.ancClean_ext n accBase f g hagree hclean
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

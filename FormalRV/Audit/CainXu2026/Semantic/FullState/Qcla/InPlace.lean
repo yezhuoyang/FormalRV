@@ -5,13 +5,13 @@ set_option maxHeartbeats 1000000
 
 /-! ## Row actions for `qclaInPlace`'s remaining callees -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qclaSumIn_lower_gate)
 open GEWordContract CxLevelWords
@@ -131,7 +131,7 @@ theorem computeInv_rowAction {F dim n lg qa qb st qz qx : Nat} {cc : Ctx} {C : B
 #verify_clean notB_rowAction
 #verify_clean computeInv_rowAction
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## `qclaInPlace`, from its eight callees' rows
 
@@ -142,12 +142,12 @@ on the zeroed-ancilla word, ending with `qb := (u + v) % 2^n`.  Every stage's wo
 its band shape; the carry and compute-inverse rows are joined by `Shape.eq`, with the ripple
 carry (`cPG_eq_carryAtB_below`) and the complemented sum (`carryAtB_congr_of_compl_sum`). -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets lgIn lgIn_bounds ipW testBit_ipW
   testBit_clear_low testBit_clear_low_zero)
@@ -311,7 +311,7 @@ theorem ipS6 (z : Nat) :
         Bool.xor_false]
     · rw [if_neg hin, if_neg hi1, if_neg hi1]
 
-/-- ★ the compute-inverse row, read at `qb := ¬s` (low `n−1` bits), is stage 6 -/
+/-- the compute-inverse row, read at `qb := ¬s` (low `n−1` bits), is stage 6 -/
 theorem ip_join7 (z : Nat) :
     ciIn (n - 1) qa qb st qz qx (ipY7 n qa qb st qz qx z) = ipW6 n qa qb st qz qx z := by
   have K' : CmpFacts dim n lg qa qb st qz qx := K
@@ -381,7 +381,7 @@ theorem ipS8 (z : Nat) :
     · rw [if_pos hv1]; simp
     · rw [if_neg hv1]
 
-/-- ★ after the eight rows, `qb` holds `(u + v) % 2^n` and both ancilla bands are clear -/
+/-- after the eight rows, `qb` holds `(u + v) % 2^n` and both ancilla bands are clear -/
 theorem ip_join_out (z : Nat) : ipW8 n qa qb st qz qx z = ipOut n qa qb st qz qx z := by
   have ho := Shape.setB K (m := n) (V := ipS n qa qb st z) le_rfl (ipS0 K h2 z)
   exact Shape.eq (ipS8 K h2 z) ho (fun _ _ ↦ rfl) (fun i hi ↦ by rw [if_pos hi])
@@ -408,16 +408,16 @@ end Joins
 #verify_clean ip_join_out
 #verify_clean ip_join3
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## The `qclaInPlace` row -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets lgIn lgIn_bounds ipW)
 open GEWordContract CxLevelWords
@@ -495,7 +495,7 @@ def callIP (n lg qa qb st qz qx : Nat) : Circ := Circ.call "qclaInPlace"
   [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
     GExpr.lit qx] (MapExpr.gen (GExpr.var "#i"))
 
-/-- ★★★ **`qclaInPlace` FROM ITS EIGHT CALLEES' ROWS.** -/
+/-- **`qclaInPlace` FROM ITS EIGHT CALLEES' ROWS.** -/
 theorem inPlace_parsedCall (F G dim n lg qa qb st qz qx : Nat) (c : Ctx)
     (h : CILk c dim n lg qa qb st qz qx) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -658,7 +658,7 @@ theorem inPlace_parsedCall (F G dim n lg qa qb st qz qx : Nat) (c : Ctx)
 
 #verify_clean inPlace_parsedCall
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## `qclaPieceAddC`, from the `qclaInPlace` row
 
@@ -668,12 +668,12 @@ end CxFullLeaves
 At stride `1` the strided registers are plain ones, so the in-place row's
 `setRegS(…, accBase, 1, n, (u + v) % 2^n)` is `addWord(n, accBase, addBase, …)`. -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open GEWordContract CxLevelWords
@@ -683,7 +683,7 @@ qparmspec_def sPiece from
   "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaPieceAddC"
 
-/-- ★ the in-place row's action — its only use -/
+/-- the in-place row's action — its only use -/
 theorem inPlace_rowAction {F dim n lg qa qb st qz qx : Nat} {cc : Ctx} {C : BaseCom dim}
     (h : CILk cc dim n lg qa qb st qz qx) (K : CmpFacts dim n lg qa qb st qz qx) (h2n : 2 < n)
     (hlo : 2 ^ lg ≤ n) (hrow : Block sInPlace cxNewDefs (F + 2 * n + 9) cc dim C) :
@@ -720,7 +720,7 @@ theorem piece_in (hn : 0 < n) (z : Nat) :
   simp only [ciOut, testBit_setRegN]
   split_ifs <;> first | rfl | (exfalso; omega) | simp
 
-/-- ★ at stride `1` the in-place row's sum is `addWord` -/
+/-- at stride `1` the in-place row's sum is `addWord` -/
 theorem piece_out (hsep : accBase + n ≤ addBase) (hn : 0 < n) (w : Nat)
     (hw : ciOut n qanc (qanc + n + 1) w = w) :
     ipOut n addBase accBase 1 qanc (qanc + n + 1) w = addN n accBase addBase w := by
@@ -801,7 +801,7 @@ def callPiece (n lg accBase addBase qanc : Nat) : Circ := Circ.call "qclaPieceAd
   [GExpr.lit n, GExpr.lit lg, GExpr.lit accBase, GExpr.lit addBase, GExpr.lit qanc]
   (MapExpr.gen (GExpr.var "#i"))
 
-/-- ★★ **`qclaPieceAddC` FROM THE `qclaInPlace` ROW.** -/
+/-- **`qclaPieceAddC` FROM THE `qclaInPlace` ROW.** -/
 theorem piece_parsedCall (F G dim n lg accBase addBase qanc : Nat) (c : Ctx)
     (h : PieceLk c dim n lg accBase addBase qanc) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -840,4 +840,4 @@ theorem piece_parsedCall (F G dim n lg accBase addBase qanc : Nat) (c : Ctx)
 #verify_clean setRegSN_one
 #verify_clean piece_parsedCall
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves

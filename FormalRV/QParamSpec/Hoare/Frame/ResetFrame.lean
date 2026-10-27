@@ -139,7 +139,7 @@ inductive ComAvoids {dim : Nat} (w : Nat) : BaseCom dim → Prop
   | meas (n : Nat) {c₁ c₂ : BaseCom dim} (hn : n ≠ w) (h₁ : ComAvoids w c₁)
       (h₂ : ComAvoids w c₂) : ComAvoids w (Com.meas n c₁ c₂)
 
-/-- ★ **A command avoiding `w` commutes with every pad-conjugation on `w`.** -/
+/-- **A command avoiding `w` commutes with every pad-conjugation on `w`.** -/
 theorem c_eval_pad_conj_of_avoids {dim w : Nat} {C : BaseCom dim} (h : ComAvoids w C)
     (N : Matrix (Fin 2) (Fin 2) ℂ) (ρ : DensityMat dim) :
     c_eval C (pad_u dim w N * ρ * (pad_u dim w N)ᴴ)
@@ -179,7 +179,7 @@ private theorem c_eval_resetAt_shape (dim w : Nat) (ρ : DensityMat dim) :
       + BaseUCom.proj w dim false * ρ * (BaseUCom.proj w dim false)ᴴ = _
   rw [uc_eval_X_eq]
 
-/-- ★ **A command avoiding `w` commutes with the reset of `w`.** -/
+/-- **A command avoiding `w` commutes with the reset of `w`.** -/
 theorem c_eval_resetAt_comm_of_avoids {dim w : Nat} {C : BaseCom dim} (h : ComAvoids w C)
     (ρ : DensityMat dim) :
     c_eval C (c_eval (resetAt dim w) ρ) = c_eval (resetAt dim w) (c_eval C ρ) := by
@@ -190,7 +190,7 @@ theorem c_eval_resetAt_comm_of_avoids {dim w : Nat} {C : BaseCom dim} (h : ComAv
   rw [c_eval_resetAt_shape, c_eval_resetAt_shape, c_eval_add,
     c_eval_pad_conj_of_avoids h σx, hP, hP]
 
-/-- ★★ **A command avoiding every wire of `rs` commutes with `forgetRest rs`.** -/
+/-- **A command avoiding every wire of `rs` commutes with `forgetRest rs`.** -/
 theorem c_eval_forgetRest_comm {dim : Nat} {C : BaseCom dim} (rs : List Nat)
     (h : ∀ w ∈ rs, ComAvoids w C) (ρ : DensityMat dim) :
     c_eval C (forgetRest dim rs ρ) = forgetRest dim rs (c_eval C ρ) := by
@@ -210,7 +210,7 @@ theorem c_eval_resetAt_conj_comm {dim w : Nat} {M : Square dim} (hM : PadComm di
     fun b => hM.pad_conj_eq (BaseUCom.bool_to_matrix b) ρ
   rw [hP true, hP false, hM.pad_conj_eq σx, Matrix.mul_add, Matrix.add_mul]
 
-/-- ★★ **`forgetRest rs` commutes with conjugation by anything that commutes with every pad on
+/-- **`forgetRest rs` commutes with conjugation by anything that commutes with every pad on
 every wire of `rs`.** -/
 theorem forgetRest_conj_comm {dim : Nat} (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
     (rs : List Nat)
@@ -256,7 +256,7 @@ theorem trace_mul_resetAt_eq {dim w : Nat} (P : Square dim) (hw : w < dim)
     ← Matrix.mul_add, ← Matrix.add_mul, ← pad_u_add, add_comm proj1 proj0,
     proj0_add_proj1_eq_id, pad_u_id hw, Matrix.one_mul]
 
-/-- ★★ **`forgetRest rs` is invisible to a trace against an operator that commutes with every pad
+/-- **`forgetRest rs` is invisible to a trace against an operator that commutes with every pad
 on every wire of `rs`.** -/
 theorem trace_mul_forgetRest_eq {dim : Nat} (P : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
     (rs : List Nat) (hw : ∀ w ∈ rs, w < dim)
@@ -270,7 +270,7 @@ theorem trace_mul_forgetRest_eq {dim : Nat} (P : Matrix (Fin (2 ^ dim)) (Fin (2 
       (fun v hv => hcomm v (List.mem_cons_of_mem _ hv)),
       trace_mul_resetAt_eq P (hw w List.mem_cons_self) (hcomm w List.mem_cons_self)]
 
-/-- ★★★ **A Born read of a band disjoint from `rs` is blind to `forgetRest rs`.** -/
+/-- **A Born read of a band disjoint from `rs` is blind to `forgetRest rs`.** -/
 theorem bandReadsProb_forgetRest_eq {dim : Nat} (ws rs : List Nat) (hw : ∀ w ∈ rs, w < dim)
     (hdis : ∀ w ∈ rs, ∀ q ∈ ws, q ≠ w) (v : Nat) (ρ : DensityMat dim) :
     bandReadsProb dim ws v (forgetRest dim rs ρ) = bandReadsProb dim ws v ρ :=
@@ -325,7 +325,7 @@ theorem cellsProj_mul_self (dim : Nat) (L : List (Nat × Bool)) :
           rw [← proj_comm_cellsProj]; simp only [Matrix.mul_assoc]
       _ = _ := by rw [BaseUCom.proj_mul_proj, ih]
 
-/-- ★★★ **Cell support on wires disjoint from `rs` transports BACK through `forgetRest rs`** for a
+/-- **Cell support on wires disjoint from `rs` transports BACK through `forgetRest rs`** for a
 positive-semidefinite state.  (`hL` is not needed by the argument; it is kept for the shape the
 callers have.) -/
 theorem satCells_of_forgetRest {dim : Nat} (L : List (Nat × Bool)) (rs : List Nat)

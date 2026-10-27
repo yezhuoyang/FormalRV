@@ -3,7 +3,7 @@
 import FormalRV.Arithmetic.Windowed.WindowedModN.Reduction
 
 namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §7. The per-window mod-N lookup-add step and the full circuit.
 

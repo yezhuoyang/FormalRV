@@ -22,7 +22,7 @@
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -868,4 +868,4 @@ theorem gcount_assoc_right_iter (n : Nat) (g : Gate) :
     show gcount (assoc_right_iter k (assoc_right_step g)) = gcount g
     rw [ih, gcount_assoc_right_step]
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

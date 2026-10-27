@@ -52,7 +52,7 @@ theorem outer_zero_apply (dim : Nat) (i j : Fin (2 ^ dim)) :
     funbool_false]
   split_ifs <;> simp_all
 
-/-- ★ a state the clean-register writer stabilises is its zero entry times the zero projector -/
+/-- a state the clean-register writer stabilises is its zero entry times the zero projector -/
 theorem clean_input (dim : Nat) (ρ : DensityMat dim)
     (h : bandProj dim (List.range dim) (fun _ ↦ false) * ρ *
       (bandProj dim (List.range dim) (fun _ ↦ false))ᴴ = ρ) :

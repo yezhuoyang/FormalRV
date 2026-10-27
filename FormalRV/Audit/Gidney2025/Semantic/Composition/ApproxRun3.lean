@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxRun2
 
 /-!
-★★ The approximate modexp's run: the mask, the prime loop and the tail, each through its own
+The approximate modexp's run: the mask, the prime loop and the tail, each through its own
 framed row, carry the input family to the output family once the primes' and the tail's records
 are forgotten.
 -/
@@ -57,7 +57,7 @@ theorem a_lay : ALay u := by
   exact ⟨G, p38, p33, p31⟩
 
 include ht hb hT in
-/-- ★★ the run on the input family -/
+/-- the run on the input family -/
 theorem approx_run :
     forgetRest (u "dim") (tR (tv u) ++ (pR u ++ []))
         (c_eval (HoareTailRow.command (tv u) aenv tb) (c_eval (loopC TB u aenv tb (u "P"))

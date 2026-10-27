@@ -74,7 +74,7 @@ theorem satCells_cover_smul {dim : Nat} (L : List (Nat × Bool)) (f : BasisFn)
     _ = (∑ i, ∑ j, ρ i j) • (f_to_vec dim f * (f_to_vec dim f)ᴴ) := by
         simp only [Finset.sum_smul]
 
-/-- ★ **Cells that cover the register pin a unit-trace state.**  `L` names every wire below `dim`
+/-- **Cells that cover the register pin a unit-trace state.**  `L` names every wire below `dim`
 with the bit of `f`; a state of trace `1` stabilised by `L` is `|f⟩⟨f|`.  No range or consistency
 hypothesis on `L`: a cell outside the register, or one against `f`, leaves only the zero matrix. -/
 theorem satCells_cover_pure {dim : Nat} (L : List (Nat × Bool)) (f : BasisFn)

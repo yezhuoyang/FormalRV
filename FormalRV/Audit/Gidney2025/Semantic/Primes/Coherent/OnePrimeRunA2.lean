@@ -60,7 +60,7 @@ theorem W_off_reg2 (q : Nat) (hq : q ∈ givenW (w3v TB v)) :
   rcases hw with hw | hw <;> omega
 
 include h R3 hS hmd hv2 hr2 in
-/-- ★ the second loop on the master family -/
+/-- the second loop on the master family -/
 theorem run2 (B1 : List Nat) (hB1 : ∀ x ∈ B1, v "cb" ≤ x ∧ x < cb2 v)
     (rho1 : DensityMat (v "dim"))
     (I1 : BrInv [] B1 S (fun _ ↦ a)

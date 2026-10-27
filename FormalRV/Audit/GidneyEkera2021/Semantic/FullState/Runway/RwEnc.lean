@@ -126,7 +126,7 @@ theorem rwDsumN_extend {G cm t d k : Nat} (ht : t < 2 ^ (k * cm)) :
   | zero => intro _; rfl
   | succ n ih => intro hn; rw [rwDsumN, rwDsumN, ih (by omega), rwDigitN_extend ht (by omega)]
 
-/-- ★ inserting runway `k` with digit `d`: the part above it loses `d`, modulo its width -/
+/-- inserting runway `k` with digit `d`: the part above it loses `d`, modulo its width -/
 theorem rwUpper_step {G cm P g t d k : Nat} (hk : k + 1 < P) (ht : t < 2 ^ (k * cm))
     (hd : d < 2 ^ cm) :
     rwUpperN G cm P g (t + 2 ^ (k * cm) * d) (k + 1) =
@@ -236,7 +236,7 @@ theorem rwPart_low {G cm P g t k : Nat} (hk : k + 1 ≤ P) :
   rw [Nat.mul_comm (rwUpperN G cm P g t k)]
   exact mod_split (rwPieces_lt k hk)
 
-/-- ★ one insertion, on the partial encoding -/
+/-- one insertion, on the partial encoding -/
 theorem rwPart_step {G cm P g t d k : Nat} (hk : k + 1 < P) (ht : t < 2 ^ (k * cm))
     (hd : d < 2 ^ cm) :
     rwPartN G cm P g (t + 2 ^ (k * cm) * d) (k + 1) =

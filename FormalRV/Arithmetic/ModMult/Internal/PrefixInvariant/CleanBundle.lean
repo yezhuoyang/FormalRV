@@ -8,7 +8,7 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.StateEq
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 /-! ## R7d^xxix-L-3.15f — q_start-parametric constant-multiplier
@@ -464,4 +464,4 @@ theorem modmult_swap_acc_mult_at_mult_out_range_qstart
     rw [update_neq _ _ _ _ h_ne_target_n]
     exact ih (by omega) (by omega)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

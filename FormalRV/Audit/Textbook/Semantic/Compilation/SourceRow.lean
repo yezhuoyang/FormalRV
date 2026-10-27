@@ -72,7 +72,7 @@ theorem shAssW_cells (de : DefEnv) (F : Nat) (cx : Ctx) (dim m bits R : Nat)
     cellsEq_ketE_stride de F cx _ _ m 1 bits R hB hR,
     cellsEq_ketConst_stride de F cx false _ (m + bits) 1 (dim - (m + bits)) hC]
 
-/-- ★ **`shor`'s `assumes` pins a valid state**: it is the basis state the writer denotes
+/-- **`shor`'s `assumes` pins a valid state**: it is the basis state the writer denotes
 (`shAssW_basis`). -/
 theorem shAssW_pins (de : DefEnv) (F : Nat) (cx : Ctx) (dim m bits R : Nat)
     (hm : SExpr.evalF de F cx (SExpr.var "m") = (m : ℂ))
@@ -138,7 +138,7 @@ theorem elaborated_lib_ok :
 theorem elaborated_main_dict : (dict elaborated.2).isSome = true := by
   qppm_kernel_rfl
 
-/-- ★★★★ **The source row, as a contract of the control-eliminated program.** -/
+/-- **The source row, as a contract of the control-eliminated program.** -/
 theorem elaborated_semantic (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
     (G : ShorGrounding shDefs Fs c m bits N aa ainv rec dim) (hrb : c.recBase = rec + m)
     (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs)

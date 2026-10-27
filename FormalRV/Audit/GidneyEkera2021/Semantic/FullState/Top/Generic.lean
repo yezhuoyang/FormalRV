@@ -75,7 +75,7 @@ theorem MargAction.on_sum {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat} {R
   rw [(hu i hi).2, (hu j hj).2] at h
   rw [h, forgetRest_word_pair_clean dim R hR (hgR j hj) (hgR i hi)]
 
-/-- ★ a per-word output superposing the band `[E, E+M)`, coefficients read from that band -/
+/-- a per-word output superposing the band `[E, E+M)`, coefficients read from that band -/
 noncomputable def BandSup (dim E M : Nat) (κ : Nat → Nat → ℂ) (z : Nat) : Vec dim :=
   ∑ v ∈ Finset.range (2 ^ M), κ (getRegN z E M) v • word dim (setRegN z E M v)
 
@@ -102,7 +102,7 @@ theorem getRegN_clrN_off (B : List Nat) (x E M : Nat) (hB : ∀ w ∈ B, w < E �
     · rfl
   · simp [hi]
 
-/-- ★★ **Forgetting off-band wires commutes with a band-superposition row.** The row's pair
+/-- **Forgetting off-band wires commutes with a band-superposition row.** The row's pair
 action on every word, and nothing about its command, is used. -/
 theorem forget_comm_bandSup {dim E M : Nat} {C : BaseCom dim} (κ : Nat → Nat → ℂ)
     (hC : PairAction C id (BandSup dim E M κ)) (B : List Nat) (hB : ∀ w ∈ B, w < dim)

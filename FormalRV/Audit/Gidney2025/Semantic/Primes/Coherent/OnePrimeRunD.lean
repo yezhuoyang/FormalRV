@@ -87,7 +87,7 @@ theorem W_clean (x : Nat × Nat × Nat) (w : Nat) (hw : w ∈ givenW (w3v TB v))
   rcases R3.wpos w hw with h1 | h1 <;> simp (disch := omega) only [if_pos, if_neg, ite_self]
 
 include h R3 hv6 hr6 hS hmd in
-/-- ★ the records merge, and the reverse second loop returns the dlog word -/
+/-- the records merge, and the reverse second loop returns the dlog word -/
 theorem run6 (B5 : List Nat) (hB5 : ∀ x ∈ B5, v "cb" ≤ x ∧ x < cb6 v)
     (hWB5 : ∀ x ∈ B5, ∀ q ∈ givenW (w3v TB v), q ≠ x)
     (hWd : ∀ x ∈ givenW (w3v TB v), x < v "dim") (rho5 : DensityMat (v "dim"))

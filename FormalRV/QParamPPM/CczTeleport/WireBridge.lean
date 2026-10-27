@@ -94,7 +94,7 @@ private theorem pauli_basis (U : Matrix (Fin 2) (Fin 2) ℂ) :
   fin_cases i <;> fin_cases j <;>
     simp [pauliMatrix, σx, σy, σz] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
 
-/-- ★ **The bit reversal carries a wire operator to the padded gate**, for every `2 × 2` matrix. -/
+/-- **The bit reversal carries a wire operator to the padded gate**, for every `2 × 2` matrix. -/
 theorem rv_wireOp (q : Fin n) (U : Matrix (Fin 2) (Fin 2) ℂ) :
     rv n (wireOp n q U) = pad_u n q U := by
   rw [pauli_basis U]

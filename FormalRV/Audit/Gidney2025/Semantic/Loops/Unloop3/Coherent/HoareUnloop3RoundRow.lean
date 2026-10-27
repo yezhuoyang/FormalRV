@@ -64,7 +64,7 @@ theorem halfBCtx_values (c : Ctx) (w : String → Nat) (hv : ∀ s, c.lookupVar 
   rw [vb_ne w ms s h2 h1]
   simpa [halfBCtx, Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using hv s
 
-/-- ★ The coherent `gUnloop3Round` row at one binder context. -/
+/-- The coherent `gUnloop3Round` row at one binder context. -/
 theorem rd_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, cc.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -209,7 +209,7 @@ theorem rd_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
     (fun s ↦ bind_values _ _ (bind_values c v hv "i" i) "rec" rec s) ht hb T (by exact hT)
     (hS _) hr
 
-/-- ★★ The coherent `gUnloop3Round` source row at the lowered round, from its callees'
+/-- The coherent `gUnloop3Round` source row at the lowered round, from its callees'
 parsed rows (the swap's through `hS`). -/
 theorem rd_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

@@ -65,7 +65,7 @@ theorem reqBudget_le_count (eps : Synthesis.Request → ℝ) {δ : ℝ}
   | .parityC _ _ _ _ _, _ | .prepAutoCcz _, _ => by
       simp [reqBudget, reqCount]
 
-/-- ★ **The budget is at most `δ` per request.** -/
+/-- **The budget is at most `δ` per request.** -/
 theorem budget_le_count (eps : Synthesis.Request → ℝ) {δ : ℝ}
     (h : ∀ q : Synthesis.Request, (∃ e, q.exp = .lit e) → eps q ≤ δ) (hδ : 0 ≤ δ) :
     ∀ G : List QParamPPMAST, (∀ x ∈ G, reqLit x = true) → budget eps G ≤ δ * countAll G
@@ -101,7 +101,7 @@ theorem instOver_reqLit (g : Nat → Option (List QParamPPMAST))
       · exact hg k x hx z hz
       · exact instOver_reqLit g hg ks y hy z hz
 
-/-- ★ **Instantiation writes every request's depth as a literal.** -/
+/-- **Instantiation writes every request's depth as a literal.** -/
 theorem inst_reqLit (genv : PPMGadgetEnv) (ae : ArrEnv) :
     ∀ (f : Nat) (env : VarEnv) (p : QParamPPMAST) (G : List QParamPPMAST),
       inst genv ae f env p = some G → ∀ x ∈ G, reqLit x = true := by

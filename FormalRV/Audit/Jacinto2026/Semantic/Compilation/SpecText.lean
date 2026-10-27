@@ -41,7 +41,7 @@ spec_transport_def jcSpecs from "FormalRV/Audit/Jacinto2026/Jacinto2026.prog"
 #spec_text_transport "FormalRV/Audit/Jacinto2026/Jacinto2026.prog"
   to "FormalRV/Audit/Jacinto2026/Jacinto2026.qppm" logical bare []
 
-/-- ★★★ **The artifact's spec rows are the source's spec rows, transported by P8**: the artifact's
+/-- **The artifact's spec rows are the source's spec rows, transported by P8**: the artifact's
 blocks, in order, are exactly what `transportAll` makes of the source rows along `jcSpecs_plan`,
 every gadget row with its own logical-error term at the formals `jcSpecs_formals` reads from the
 artifact, and the program row with `programLterm`. -/
@@ -49,13 +49,13 @@ theorem specs_are_the_transport :
     transportAll (some programLterm) jcSpecs_formals jcSpecs_source jcSpecs_plan = some jcSpecs_artifact := by
   qppm_kernel_rfl
 
-/-- ★★ **Every source spec row is the origin of exactly one artifact row**, and only the last
+/-- **Every source spec row is the origin of exactly one artifact row**, and only the last
 artifact row is the program's. -/
 theorem source_specs_used_once :
     usedOnce jcSpecs_plan jcSpecs_source.length = true ∧ programLast jcSpecs_plan = true := by
   decide
 
-/-- ★★ **The artifact specifies exactly its gadgets, in order, then its program** — the gadgets
+/-- **The artifact specifies exactly its gadgets, in order, then its program** — the gadgets
 `gadgets_are_the_compilation` pins to the source's. -/
 theorem spec_units :
     jcSpecs_artifact.map (·.1) = jcArtifact.gadgets.map (·.name) ++ ["program"] := by

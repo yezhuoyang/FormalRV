@@ -39,7 +39,7 @@ theorem natOf_lt (n : Nat) (f : Nat → Bool) : natOf n f < 2 ^ n := funbool_to_
 
 /-! ### Support from a marginal family -/
 
-/-- ★ A positive state whose marginal (forgetting `K`) is a family of admitted labels is
+/-- A positive state whose marginal (forgetting `K`) is a family of admitted labels is
 supported by any admission blind to `K`. -/
 theorem supported_of_family_off {dim : Nat} {ι : Type} (K : List Nat) (hK : ∀ w ∈ K, w < dim)
     (Adm : (Nat → Bool) → Prop)
@@ -149,7 +149,7 @@ variable {dim : Nat} {ι : Type} (n : Nat) (C : Nat → BaseCom dim) (B : Nat �
   (hlab : ∀ u, u < n → ∀ x ∈ S, Adm u (labAt π lab u x))
 include hB hAdm hkeep hpi hφ rows hlab
 
-/-- ★ The loop's first `u` trips, with their bands forgotten: the family moved by the trips' label
+/-- The loop's first `u` trips, with their bands forgotten: the family moved by the trips' label
 maps and weighted by their phases. -/
 theorem loop_chain : ∀ u, u ≤ n →
     forgetRest dim (preB B u) (c_eval (foldC C u) (superOf dim S a lab)) =

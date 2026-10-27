@@ -6,7 +6,7 @@
 -/
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.InteriorBit
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -161,4 +161,4 @@ theorem gidney_adder_bit_step_faithful_first_fwd_rev_eq_one
                          (BaseUCom.CCX (read_idx 0) (target_idx 0) (carry_idx 0))) = 1
   exact CCX_CCX_eq_one dim _ _ _ hr0 ht0 hc0 h_rt h_rc h_tc
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

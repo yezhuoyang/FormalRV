@@ -74,7 +74,7 @@ theorem upp_trip_lower (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
     (toBaseCom_seq_some aenv dim venv 0 _ _ _ _ (toBaseCom_measure aenv dim venv _ _)
       (toBaseCom_cif aenv dim venv _ _ _ (toBaseCom_X aenv dim venv _)))
 
-/-- ★ the parsed phaseup call lowers to the phase-free loop and the lowered parity call -/
+/-- the parsed phaseup call lowers to the phase-free loop and the lowered parity call -/
 theorem upp_lower (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
     (Wv pb ps sl ss kL kH pl ph tv cb : Nat) (Cq : BaseCom dim)
     (hCq : (elabAt geGadgets aenv (g + 10) eenv
@@ -283,7 +283,7 @@ theorem uppOmega_zero {dim W kL kH pl ph tv cb : Nat} {tb : Nat → Nat} (hcd : 
     exact Finset.sum_eq_zero (fun i _ ↦ by simp [bitN])
   rw [this, pow_zero]
 
-/-- ★ the parity call on a label pair with equal records, from its row at that band -/
+/-- the parity call on a label pair with equal records, from its row at that band -/
 theorem uppQ_pair {dim W kL kH pl ph tv cb : Nat} {tb : Nat → Nat} (hcd : cb + W ≤ dim)
     (Cq : BaseCom dim)
     (hCq : ∀ r, r < 2 ^ W → PairAction Cq (fun z ↦ setRegN z cb W r)
@@ -310,7 +310,7 @@ theorem uppQ_pair {dim W kL kH pl ph tv cb : Nat} {tb : Nat → Nat} (hcd : cb +
   unfold uppOmega
   rw [hreg]
 
-/-- ★ the phaseup on every admitted word pair: each record a fair coin, the data words
+/-- the phaseup on every admitted word pair: each record a fair coin, the data words
 uncomputed -/
 theorem upp_pair {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat}
     (G : UPPGeom dim W pb ps sl ss kL kH pl ph cb) (Cq : BaseCom dim)
@@ -404,7 +404,7 @@ theorem upp_pair {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat}
     FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ (hbits z')]
   try rfl
 
-/-- ★ the loop on every admitted word pair, its records forgotten -/
+/-- the loop on every admitted word pair, its records forgotten -/
 theorem upp_margAction {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat}
     (G : UPPGeom dim W pb ps sl ss kL kH pl ph cb) (Cq : BaseCom dim)
     (hCq : ∀ r, r < 2 ^ W → PairAction Cq (fun z ↦ setRegN z cb W r)

@@ -27,7 +27,7 @@ import FormalRV.Arithmetic.UnaryLookup.UnaryLookupIterationCorrectness
 
 namespace FormalRV.Shor.WindowedCircuit
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 open FormalRV.Shor.WindowedLookupAdd
 
 /-! ## §1. `Gate.applyNat` ↔ Boolean post-state model bridge.

@@ -7,11 +7,11 @@
   through `Compile.compileK` into the system-level `QECProg`, checked for syscall discipline, and
   audited — all at `d = 25`, at `n = 1024`, without a loop ever being entered.
 
-  ⚠ **`n = 1024` IS RSA-1024, NOT RSA-2048.**  Earlier revisions of this header and of §5 said
+  **`n = 1024` IS RSA-1024, NOT RSA-2048.**  Earlier revisions of this header and of §5 said
   "RSA-2048" while instantiating `n = 1024`; the figures below are RSA-1024 figures and the label
   has been corrected throughout.  RSA-2048 is `n = 2048`, which costs 8× more.
 
-  ## ⚠ WHICH SHOR THIS IS
+  ## WHICH SHOR THIS IS
 
   The TEXTBOOK decomposition, stated so it can be checked rather than trusted.  For an `n`-bit
   modulus:
@@ -29,7 +29,7 @@
   keeps every count a product with no truncated subtraction, and §6 instantiates them at
   `n = 1024`.
 
-  ## ⚠ WHAT IS AND IS NOT ESTABLISHED
+  ## WHAT IS AND IS NOT ESTABLISHED
 
   * **Structure and counts** — proved.  Seams, cycles and syscalls follow from the loop structure by
     the uniformity shortcut, except the IQFT, whose triangular nest is summed EXACTLY (§4).
@@ -46,7 +46,7 @@
     lives in `FormalRV/Descent/`; nothing here claims Shor works.
   * The per-statement lowering is `Compile.compileStmt`, so a Toffoli becomes one `magicCCZ`, which
     lowers to EIGHT `tBlock`s (the Cain–Xu 8T→CCZ gadget: 8 seams, 8 `|T⟩`), and an IQFT rotation
-    becomes a `magicT` plus a `measSel`.  ⚠ This is Gidney-2025's magic architecture; GE2021 instead
+    becomes a `magicT` plus a `measSel`.  This is Gidney-2025's magic architecture; GE2021 instead
     consumes ONE AutoCCZ per Toffoli (1905.09749 §"we need to distill approximately 3 billion CCZ
     states"), so our seam column is 2.67× and our magic column 8× that paper's, BY UNIT not by error.
 -/
@@ -87,7 +87,7 @@ def rotation : QecProgS :=
   .seq (.stmt (.magicT (.var "i") (.var "M")))
     (.stmt (.measSel (.var "i") [.var "k"] ⟨PKind.z, [.var "i"]⟩ ⟨PKind.x, [.var "i"]⟩))
 
-/-- ★ The inverse QFT: a TRIANGULAR ladder — the inner bound is the outer index. -/
+/-- The inverse QFT: a TRIANGULAR ladder — the inner bound is the outer index. -/
 def iqft : QecProgS :=
   .forRange "i" (.lit 0) (.var "R") (.forRange "k" (.lit 0) (.var "i") rotation)
 
@@ -100,7 +100,7 @@ def shorEnv (R A T : Nat) : String → Nat :=
 
 /-! ## §2. The compiled object at distance 25. -/
 
-/-- A placeholder floorplan: one corridor tile, whatever the merge.  ⚠ This is NOT a layout; it is
+/-- A placeholder floorplan: one corridor tile, whatever the merge.  This is NOT a layout; it is
 the smallest thing that lets the structure be compiled and counted.  Every tile figure below is a
 figure about THIS layout. -/
 def flatLayout : Layout := { name := "placeholder(1 tile)", corridor := fun _ => (.cells [(.lit 0, .lit 1)]) }
@@ -108,7 +108,7 @@ def flatLayout : Layout := { name := "placeholder(1 tile)", corridor := fun _ =>
 /-- **THE COMPILED PROGRAM AT `d = 25`.** -/
 def shorKProg : QECProg := compileK flatLayout (.lit 25) vanillaShor
 
-/-- **★ THE PRINTED PROGRAM IS BOUNDED**, independently of `R`, `A`, `T` — the parametricity test.
+/-- **THE PRINTED PROGRAM IS BOUNDED**, independently of `R`, `A`, `T` — the parametricity test.
 `compiled_nodes_bounded` gives the general fact; this is it at the Shor program. -/
 theorem shorKProg_is_printable : shorKProg.nodes ≤ 128 * vanillaShor.nodes :=
   compiled_nodes_bounded flatLayout (.lit 25) vanillaShor
@@ -116,16 +116,16 @@ theorem shorKProg_is_printable : shorKProg.nodes ≤ 128 * vanillaShor.nodes :=
 /-- ...and the source is 12 nodes, so the compiled program is a few hundred at every modulus size. -/
 theorem vanillaShor_source_size : vanillaShor.nodes = 10 := by decide
 
-/-! ## §3. ★★ THE SYSCALL DISCIPLINE HOLDS — at every parameter.
+/-! ## §3. THE SYSCALL DISCIPLINE HOLDS — at every parameter.
 
 `Syscall.syscallOK` is bound-blind, so this single `decide` covers every modulus size. -/
 
-/-- **★★ EVERY CORRIDOR SHOR TAKES IS RETURNED.**  The compiled program passes the static syscall
+/-- **EVERY CORRIDOR SHOR TAKES IS RETURNED.**  The compiled program passes the static syscall
 check, so by `Syscall.no_leak` no execution of it leaks a grant or leaves a seam open — at any
 values of `R`, `A`, `T`. -/
 theorem shor_syscalls_are_disciplined : Syscall.syscallOK shorKProg = true := by decide
 
-/-! ## §4. ★★ THE SEAM COUNT, IN CLOSED FORM.
+/-! ## §4. THE SEAM COUNT, IN CLOSED FORM.
 
 The modexp nest is uniform at every level, so the shortcut applies.  The IQFT is TRIANGULAR and is
 summed exactly — the case `Parametric.progMerges` gets wrong. -/
@@ -159,7 +159,7 @@ theorem modMul_merges (R A T : Nat) :
     (compileK flatLayout (.lit 25) modAdd) (T * 8) huni
   simpa [shorEnv, nexpr_eval] using h
 
-/-- **★ THE MODULAR EXPONENTIATION'S SEAM COUNT.** -/
+/-- **THE MODULAR EXPONENTIATION'S SEAM COUNT.** -/
 theorem modExp_merges (R A T : Nat) :
     progMerges (shorEnv R A T) (compileK flatLayout (.lit 25) modExp) = R * (A * (T * 8)) := by
   have huni : ∀ i, progMerges (upd (shorEnv R A T) "j" i)
@@ -180,7 +180,7 @@ theorem modExp_merges (R A T : Nat) :
 
 /-! ### The triangular half. -/
 
-/-- **★★ THE TRIANGULAR SUM.**  Stated additively so no `Nat` subtraction can silently truncate:
+/-- **THE TRIANGULAR SUM.**  Stated additively so no `Nat` subtraction can silently truncate:
 `Σ_{i<m} 2i + m = m(2s+m)`. -/
 theorem sumOver_double : ∀ (m s : Nat), sumOver s m (fun i => i * 2) + m = m * (2 * s + m)
   | 0, _ => by simp [sumOver]
@@ -194,7 +194,7 @@ theorem sumOver_double : ∀ (m s : Nat), sumOver s m (fun i => i * 2) + m = m *
         nlinarith [ih]
       exact hgoal
 
-/-- **★ THE IQFT'S SEAM COUNT.**  `Σ_{i<R} 2i = R² − R`, stated additively as `+ R = R²`.  The
+/-- **THE IQFT'S SEAM COUNT.**  `Σ_{i<R} 2i = R² − R`, stated additively as `+ R = R²`.  The
 uniformity shortcut does NOT apply here — the inner bound is the outer index — so this is the exact
 sum, which is why `progMerges` was defined that way. -/
 theorem iqft_merges (R A T : Nat) :
@@ -215,7 +215,7 @@ theorem iqft_merges (R A T : Nat) :
   have := sumOver_double R 0
   simpa using this
 
-/-- **★★ THE WHOLE PROGRAM'S SEAM COUNT.** -/
+/-- **THE WHOLE PROGRAM'S SEAM COUNT.** -/
 theorem shor_merges (R A T : Nat) :
     progMerges (shorEnv R A T) shorKProg + R = R * (A * (T * 8)) + R * R := by
   show progMerges (shorEnv R A T) (compileK flatLayout (.lit 25) modExp)
@@ -224,7 +224,7 @@ theorem shor_merges (R A T : Nat) :
   have := iqft_merges R A T
   omega
 
-/-! ## §4b. ★★ CYCLES ARE `d ×` SEAMS, FOR EVERY COMPILED PROGRAM.
+/-! ## §4b. CYCLES ARE `d ×` SEAMS, FOR EVERY COMPILED PROGRAM.
 
 A general law, not a Shor fact: every surgery block the compiler emits contains exactly one
 `extract d`, so the runtime column is the seam column scaled by the distance. -/
@@ -237,7 +237,7 @@ theorem sumOver_mul_right : ∀ (n s : Nat) (g : Nat → Nat) (c : Nat),
       simp only [sumOver_succ, sumOver_mul_right n (s + 1) g c]
       exact (Nat.add_mul _ _ _).symm
 
-/-- **★★ CYCLES = `d` × SEAMS**, for every source program and every numeric distance.  Proved by
+/-- **CYCLES = `d` × SEAMS**, for every source program and every numeric distance.  Proved by
 structural induction; the loop case needs only the scaling law above. -/
 theorem compiled_cycles_eq_d_merges (L : Layout) (D : Nat) : ∀ (p : QecProgS)
     (env : String → Nat),
@@ -260,7 +260,7 @@ theorem compiled_cycles_eq_d_merges (L : Layout) (D : Nat) : ∀ (p : QecProgS)
       rw [hb, sumOver_mul_right]
       rfl
 
-/-! ## §5. ★ THE AUDIT AT `d = 25`, `n = 1024` (RSA-1024).
+/-! ## §5. THE AUDIT AT `d = 25`, `n = 1024` (RSA-1024).
 
 `n = 1024`, so `R = 2048`, `A = 1024`, `T = 2047`.  Every figure below is discharged from the closed
 forms above — no loop is entered, and the cycle figure exceeds `10^11`. -/
@@ -270,12 +270,12 @@ def rsaToffolis : Nat := 2048 * (1024 * 2047)
 
 theorem rsaToffolis_value : rsaToffolis = 4292870144 := by norm_num [rsaToffolis]
 
-/-- **★★ SEAMS AT `n = 1024`.**  `8·R·A·T` from the modexp plus `R²−R` from the IQFT. -/
+/-- **SEAMS AT `n = 1024`.**  `8·R·A·T` from the modexp plus `R²−R` from the IQFT. -/
 theorem shor_merges_rsa :
     progMerges (shorEnv 2048 1024 2047) shorKProg + 2048
       = 2048 * (1024 * (2047 * 8)) + 2048 * 2048 := shor_merges 2048 1024 2047
 
-/-- ...which is `34 347 153 408` seams.  (⚠ this docstring read `12 885 948 416` while the theorem
+/-- ...which is `34 347 153 408` seams.  (this docstring read `12 885 948 416` while the theorem
 below read `34347153408`: it was left over from the 3-seams-per-Toffoli lowering, before a `magicCCZ`
 became eight `tBlock`s.  The THEOREM was always right; the prose was stale.) -/
 theorem shor_merges_rsa_value :
@@ -286,14 +286,14 @@ theorem shor_merges_rsa_value :
   rw [e1, e2] at h
   omega
 
-/-! ⚠ **THE RSA CYCLE FIGURE IS NOT STATED AS A THEOREM HERE.**  The general law
+/-! **THE RSA CYCLE FIGURE IS NOT STATED AS A THEOREM HERE.**  The general law
 `compiled_cycles_eq_d_merges` (cycles = `d` × seams, every program, §4b) and the seam figure
 `shor_merges_rsa_value` are both proved and gated; the product
 `25 × 34 347 153 408 = 858 678 835 200` follows by arithmetic.  Writing it as a Lean theorem forced
 a defeq unfolding of the compiled program that exhausts the elaborator, so it is DELETED rather than
 left red.  A reader gets the number from the two gated theorems, not from an unchecked claim. -/
 
-/-! ## §5b. ★★ THE COLUMNS THAT WERE ZERO BEFORE.
+/-! ## §5b. THE COLUMNS THAT WERE ZERO BEFORE.
 
 Magic states, factory tiles, decoder calls and the concrete extraction circuit — all now charged,
 because `compileStmt` draws every `|T⟩` by syscall, decodes every measurement, and synthesises a
@@ -307,7 +307,7 @@ theorem toffoli_magic (env : String → Nat) :
 theorem toffoli_syscalls (env : String → Nat) :
     Resource.progSyscalls env (compileK flatLayout (.lit 25) toffoli) = 32 := rfl
 
-/-- **★★ THE MAGIC-STATE DEMAND OF THE MODULAR EXPONENTIATION.**  `R·A·T·8` — at `n = 1024`,
+/-- **THE MAGIC-STATE DEMAND OF THE MODULAR EXPONENTIATION.**  `R·A·T·8` — at `n = 1024`,
 `34 342 961 152` distilled `|T⟩` states.  This column read ZERO before the factory syscall existed. -/
 theorem modExp_magic (R A T : Nat) :
     Resource.progMagic (shorEnv R A T) (compileK flatLayout (.lit 25) modExp)
@@ -331,7 +331,7 @@ theorem modExp_magic (R A T : Nat) :
       (compileK flatLayout (.lit 25) modMul)) (A * (T * 8)) huni
   simpa [Resource.progMagic, upd, shorEnv, nexpr_eval] using h R 0
 
-/-- **★★ THE CONCRETE SYNDROME-EXTRACTION CIRCUIT OF ONE TOFFOLI** at `d = 25`: eight two-patch
+/-- **THE CONCRETE SYNDROME-EXTRACTION CIRCUIT OF ONE TOFFOLI** at `d = 25`: eight two-patch
 merges of 25 rounds each measure `8 × 25 × 1249 = 249 800` checks, so 249 800 preps, 249 800
 measurements and 999 200 CNOTs.  Every one of these was zero before `Gadgets`. -/
 theorem toffoli_extraction_checks :
@@ -342,13 +342,13 @@ theorem toffoli_extraction_cnots :
     Gadgets.progCX ResourceLayers.rotatedPhys 25 2 (fun _ => 0)
       (compileK flatLayout (.lit 25) toffoli) = 999200 := by decide
 
-/-- **★ AND THE SYSCALL LATENCY OF ONE TOFFOLI** under `demoSyscalls`: eight draws at 10 cycles,
+/-- **AND THE SYSCALL LATENCY OF ONE TOFFOLI** under `demoSyscalls`: eight draws at 10 cycles,
 eight corridor round-trips at 2, eight decodes at 35. -/
 theorem toffoli_syscall_latency :
     Resource.progSyscallLatency Resource.demoSyscalls (fun _ => 0)
       (compileK flatLayout (.lit 25) toffoli) = 376 := by decide
 
-/-! ## §5c. ★★ EVERY COLUMN, FOR THE WHOLE PARAMETRIC PROGRAM.
+/-! ## §5c. EVERY COLUMN, FOR THE WHOLE PARAMETRIC PROGRAM.
 
 The six resource walks — seams, magic, syscalls, cycles, checks, latency — have the SAME shape:
 additive over `seq`, `trips × body` on a uniform loop.  Rather than repeat one induction six times,
@@ -369,7 +369,7 @@ theorem Column.loop_uniform (C : Column) (env : String → Nat) (v : String) (lo
     C.val env (.forRange v lo hi b) = (hi.eval env - lo.eval env) * c := by
   rw [C.loop_exact]; exact sumOver_uniform _ c h _ _
 
-/-- **★★ THE TRIANGULAR SUM, AT ANY WEIGHT.**  `Σ_{i<m} i·c`, stated additively so no `Nat`
+/-- **THE TRIANGULAR SUM, AT ANY WEIGHT.**  `Σ_{i<m} i·c`, stated additively so no `Nat`
 subtraction truncates.  The IQFT needs every weight, not just `c = 2`. -/
 theorem sumOver_linear : ∀ (m s c : Nat),
     2 * sumOver s m (fun i => i * c) + c * m = c * m * (2 * s + m)
@@ -379,7 +379,7 @@ theorem sumOver_linear : ∀ (m s c : Nat),
       simp only [sumOver_succ]
       nlinarith [ih]
 
-/-- **★★ THE MODEXP NEST, FOR ANY COLUMN.**  Three uniform loops, so `R·A·T·ctoff`. -/
+/-- **THE MODEXP NEST, FOR ANY COLUMN.**  Three uniform loops, so `R·A·T·ctoff`. -/
 theorem modExp_column (C : Column) (ctoff : Nat)
     (hT : ∀ env, C.val env (compileK flatLayout (.lit 25) toffoli) = ctoff) (R A T : Nat) :
     C.val (shorEnv R A T) (compileK flatLayout (.lit 25) modExp) = R * (A * (T * ctoff)) := by
@@ -401,7 +401,7 @@ theorem modExp_column (C : Column) (ctoff : Nat)
     (fun i => hMul _ (by simp [upd, shorEnv]) (by simp [upd, shorEnv]))
   simpa [nexpr_eval, shorEnv] using h
 
-/-- **★★ THE IQFT LADDER, FOR ANY COLUMN.**  Triangular, so the shortcut does NOT apply and the sum
+/-- **THE IQFT LADDER, FOR ANY COLUMN.**  Triangular, so the shortcut does NOT apply and the sum
 is exact.  Stated additively: `2·col + crot·R = crot·R²`, i.e. `col = crot·R(R−1)/2`. -/
 theorem iqft_column (C : Column) (crot : Nat)
     (hrot : ∀ env, C.val env (compileK flatLayout (.lit 25) rotation) = crot) (R A T : Nat) :
@@ -426,7 +426,7 @@ theorem iqft_column (C : Column) (crot : Nat)
   rw [houter]
   simpa using sumOver_linear R 0 crot
 
-/-- **★★ THE WHOLE PROGRAM, FOR ANY COLUMN.** -/
+/-- **THE WHOLE PROGRAM, FOR ANY COLUMN.** -/
 theorem shor_column (C : Column) (ctoff crot : Nat)
     (hT : ∀ env, C.val env (compileK flatLayout (.lit 25) toffoli) = ctoff)
     (hrot : ∀ env, C.val env (compileK flatLayout (.lit 25) rotation) = crot) (R A T : Nat) :
@@ -474,7 +474,7 @@ theorem rotation_checks_const (env : String → Nat) :
              Gadgets.progChecks_mergeOp, Gadgets.progChecks_condMerge, nexpr_eval]
   norm_num [ResourceLayers.rotatedPhys]
 
-/-- **★★ THE WHOLE PROGRAM'S SYNDROME-EXTRACTION CIRCUIT.**  `249 800` checks per Toffoli and
+/-- **THE WHOLE PROGRAM'S SYNDROME-EXTRACTION CIRCUIT.**  `249 800` checks per Toffoli and
 `62 450` per IQFT rotation, over the ENTIRE parametric program.  This column read zero two
 increments ago; the per-gadget constants now discharge through the equation lemmas rather than by
 unfolding eight nested surgery blocks. -/
@@ -485,7 +485,7 @@ theorem shor_checks (R A T : Nat) :
     toffoli_checks_const rotation_checks_const
     R A T
 
-/-- **★★ AND ITS SYSCALL LATENCY.**  `376` cycles per Toffoli, `84` per rotation — the time the
+/-- **AND ITS SYSCALL LATENCY.**  `376` cycles per Toffoli, `84` per rotation — the time the
 whole program spends waiting on the factory, the router and the decoder.  Also zero before. -/
 theorem shor_latency (R A T : Nat) :
     2 * Resource.progSyscallLatency Resource.demoSyscalls (shorEnv R A T) shorKProg + 84 * R
@@ -499,19 +499,19 @@ theorem shor_latency (R A T : Nat) :
                        Resource.stmtSyscallLatency, Resource.demoSyscalls, nexpr_eval])
     R A T
 
-/-- **★★ AND ITS MAGIC-STATE DEMAND**, whole program: eight `|T⟩` per Toffoli, one per rotation. -/
+/-- **AND ITS MAGIC-STATE DEMAND**, whole program: eight `|T⟩` per Toffoli, one per rotation. -/
 theorem shor_magic (R A T : Nat) :
     2 * Resource.progMagic (shorEnv R A T) shorKProg + 1 * R
       = 2 * (R * (A * (T * 8))) + 1 * R * R :=
   shor_column colMagic 8 1 (fun _ => rfl) (fun _ => rfl) R A T
 
-/-- **★ AND ITS SYSTEM-CALL COUNT**: 32 per Toffoli, 7 per rotation. -/
+/-- **AND ITS SYSTEM-CALL COUNT**: 32 per Toffoli, 7 per rotation. -/
 theorem shor_syscalls (R A T : Nat) :
     2 * Resource.progSyscalls (shorEnv R A T) shorKProg + 7 * R
       = 2 * (R * (A * (T * 32))) + 7 * R * R :=
   shor_column colSyscalls 32 7 (fun _ => rfl) (fun _ => rfl) R A T
 
-/-- **★ AND ITS SYNDROME CYCLES**: `8d` per Toffoli, `2d` per rotation, at `d = 25`. -/
+/-- **AND ITS SYNDROME CYCLES**: `8d` per Toffoli, `2d` per rotation, at `d = 25`. -/
 theorem shor_cycles (R A T : Nat) :
     2 * Resource.progCycles (shorEnv R A T) shorKProg + 50 * R
       = 2 * (R * (A * (T * 200))) + 50 * R * R :=

@@ -107,7 +107,7 @@ theorem pr_out (z j t : Nat) (hj : j < 2 ^ cm) :
 
 end PrWords
 
-/-- ★ the two rows compose to the prepared runway cosets -/
+/-- the two rows compose to the prepared runway cosets -/
 theorem pr_action {dim bits cm gSep N Ninv k reg acc add : Nat}
     (G : PrGeom dim bits cm gSep N Ninv k reg acc add) {C₁ C₂ : BaseCom dim}
     (p1 : PairAction C₁ (fun z ↦ prepZeroN (bits + cm) reg acc add z)

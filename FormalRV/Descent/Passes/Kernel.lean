@@ -59,7 +59,7 @@ def allocI : Cursor → Item Block → Option (QParamPPMAST × Cursor)
           | _, _ => none
 end
 
-/-- ★ **The structural allocator is the allocator.** -/
+/-- **The structural allocator is the allocator.** -/
 theorem allocL_eq : ∀ (V : TmplIR) (σ : Cursor) (pend : Block), allocL σ pend V = alloc σ pend V
   | [], σ, pend => by simp [allocL, alloc]
   | .leaf ts :: rest, σ, pend => by

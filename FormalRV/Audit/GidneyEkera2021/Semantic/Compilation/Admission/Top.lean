@@ -57,7 +57,7 @@ theorem all_ok : ∀ g ∈ geSourceGadgets.map (·.name), GadgetOK Q D ae g := b
     ok_iqftRead Q D ae hQD, ok_expMeas Q D ae, ok_readout Q D ae⟩
 
 include hQD in
-/-- ★★★ **The GE2021 library meets its admission contracts.** -/
+/-- **The GE2021 library meets its admission contracts.** -/
 theorem libK : LibK geSourceGadgets (SynthOK D ae) D ae (K Q D) := by
   intro g d hd R hR env off hpre
   have hmem : d ∈ geSourceGadgets := List.mem_of_find?_eq_some hd
@@ -76,7 +76,7 @@ theorem chain_eq (we wm W nm nw : Nat) :
 theorem ring4 (a b c : Nat) : a * (2 * (b * c)) = 2 * a * b * c := by ring
 
 set_option maxHeartbeats 2000000 in
-/-- ★★★ **The program body is admitted against the contracts**, at every parameter point meeting
+/-- **The program body is admitted against the contracts**, at every parameter point meeting
 the row's layout. -/
 theorem main_admitted (v : String → Nat) (T tb : Nat → Nat) (env : VarEnv)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env ae = v name)

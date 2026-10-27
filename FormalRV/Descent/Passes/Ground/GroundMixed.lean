@@ -52,7 +52,7 @@ local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
 /-! ## P5 decides every rotation -/
 
-/-- ★ **Selection is total**: a rotation is an exact template (closed depth at most three), or a
+/-- **Selection is total**: a rotation is an exact template (closed depth at most three), or a
 synthesis request. -/
 theorem select_cases (r : RotSym) :
     (closedE r.exp = true ∧ PrimitiveRotation.depth r ≤ 3) ∨ select r = .synth r := by
@@ -72,7 +72,7 @@ section Unitary
 
 variable {dim : Nat}
 
-/-- ★ **An exact lowering of a unitary on the data is an observable capsule with error zero**,
+/-- **An exact lowering of a unitary on the data is an observable capsule with error zero**,
 when its junk is invisible to data observables and keeps future resources clean.  The ideal side
 is the unitary itself; no source command is needed. -/
 theorem OCapsule.of_exact_unitary {D M lo hi : Nat} {Cp : BaseCom dim}
@@ -118,7 +118,7 @@ theorem cert_exact {env : VarEnv} {ae : ArrEnv} {off : Nat} {rs : List RotSym} {
     simpa using h.sound ρ hρ
   exact sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm h0 (norm_nonneg _)))
 
-/-- ★★ **Laid-out exact rotations are an observable capsule for their unitary**, with error
+/-- **Laid-out exact rotations are an observable capsule for their unitary**, with error
 zero.  The layout is the existing one (`ScopedRunIntervals.Layout`); the command is the existing
 run command; the ideal side is the rotations' unitary, given as `U`. -/
 theorem layout_capsule (cfg : Placement) (st : ACursor) (env : VarEnv) (ae : ArrEnv) (D : Nat)
@@ -168,7 +168,7 @@ end Unitary
 
 /-! ## Rotations, threaded -/
 
-/-- ★ **The claim for a list of rotations** at a parameter point: their resolved ground
+/-- **The claim for a list of rotations** at a parameter point: their resolved ground
 instructions `G'` scope and allocate from any state; once the end state fits the layout, the
 target is one observable capsule for the product of the rotations, within the synthesis budget of
 their ground instructions `G`.  It is the body of `Sound`, with the rotations as the ideal. -/
@@ -199,7 +199,7 @@ theorem RotsSound.nil (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (e
         (OCapsule.skip _ (by have := hL.data; have := hL.anc; omega)
           (by have := hL.recs; omega) hL.meas).ideal_congr (fun ρ ↦ by simp [c_eval])⟩⟩
 
-/-- ★ **Sequence: the errors add**, the ideal is the product. -/
+/-- **Sequence: the errors add**, the ideal is the product. -/
 theorem RotsSound.append {cfg : Placement} {env : VarEnv} {G1 G1' G2 G2' : List QParamPPMAST}
     {rs1 rs2 : List RotSym}
     (h1 : RotsSound genv ae dim D Bmax Rmax eps cfg env G1 G1' rs1)
@@ -231,7 +231,7 @@ theorem RotsSound.congr {cfg : Placement} {env : VarEnv} {G G' : List QParamPPMA
   obtain ⟨Cp, ε, hε, ha, hcap⟩ := hg hB hR
   exact ⟨Cp, ε, hε, ha, hcap.ideal_congr he⟩
 
-/-- ★ **A synthesis request**, by the certified policy. -/
+/-- **A synthesis request**, by the certified policy. -/
 theorem rotsSound_synth (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : Placement)
     (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv) (r : RotSym)
     (hax : DataAxis D env ae (cfg.dataOff.eval env ae) r.axis) :
@@ -253,7 +253,7 @@ theorem rotsSound_synth (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg
     rw [hbud]
     exact hε
 
-/-- ★★ **An exact template**: one quarter, injection, frame or phase template, scoped from any
+/-- **An exact template**: one quarter, injection, frame or phase template, scoped from any
 state and allocated from any cursor, is a capsule for its own rotation with error zero. -/
 theorem rotsSound_exact (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv)
     (σ : Cursor) (n mn : Nat) (r : RotSym)
@@ -311,7 +311,7 @@ theorem rotsSound_exact (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) 
       hall.congr fun ρ ↦ PrimitiveRunAllocation.commandFrom_channel _ Com.cskip ρ,
       key.ideal_congr (fun ρ ↦ by rw [← ideal_groundReq]; rfl)⟩
 
-/-- ★★★ **The rotations of a run, threaded**: each one, exact template or synthesis request,
+/-- **The rotations of a run, threaded**: each one, exact template or synthesis request,
 from the state the previous one left.  The run's P6 block instantiates and resolves, and is one
 capsule for the product of its rotations, within the sum of `eps` over its synthesis requests —
 the budget of its ground instructions; the exact templates cost nothing. -/
@@ -344,7 +344,7 @@ theorem mixed_acc (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : Pla
         exact ⟨_, Inst.seqAll_cons hi1 hi2, _,
           by rw [List.map_append]; exact rsv_append pol hv1 hv2, h1.append h2⟩
 
-/-- ★★★ **A mixed run at a parameter point.**  A checked source run, whatever P5 makes of its
+/-- **A mixed run at a parameter point.**  A checked source run, whatever P5 makes of its
 merged rotations, compiled and resolved by a certified policy, is sound against the source run
 within the sum of `eps` over its synthesis requests. -/
 theorem mixed_sound (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : Placement)
@@ -375,7 +375,7 @@ theorem mixed_sound (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : P
 
 /-! ## Admission -/
 
-/-- ★ **The admission of a run, exact, synthesised or mixed**: the run check.  It asks nothing
+/-- **The admission of a run, exact, synthesised or mixed**: the run check.  It asks nothing
 of the individual rotations, because P5 decides each one (`select_cases`): a closed depth of at
 most three is laid out as an exact template, anything else is a synthesis request. -/
 def MixedOK (D : Nat) (ae : ArrEnv) (c : Circ) (env : VarEnv) (off : Nat) : Prop :=
@@ -389,7 +389,7 @@ theorem mixedOK_of_synthOK {D : Nat} {ae : ArrEnv} {c : Circ} {env : VarEnv} {of
 theorem mixedOK_of_runOK {D : Nat} {ae : ArrEnv} {c : Circ} {env : VarEnv} {off : Nat}
     (h : RunOK D env ae off c) : MixedOK D ae c env off := h.1
 
-/-- ★★★ **The run rule, discharged** from a certified policy, for every checked run. -/
+/-- **The run rule, discharged** from a certified policy, for every checked run. -/
 theorem mixedSound_of_cert (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) :
     SynthSound gs genv ae dim D Bmax Rmax pol eps (MixedOK D ae) :=
   fun cfg env σ n mn c st bb am hL hst h ↦
@@ -414,7 +414,7 @@ theorem mixedOKB_of_runOKB {D : Nat} {ae : ArrEnv} {c : Circ} {env : VarEnv} {of
   simp only [runOKB, Bool.and_eq_true] at h
   exact h.1
 
-/-- ★★ **Admission of a program body, by evaluation**: with mixed runs and calls. -/
+/-- **Admission of a program body, by evaluation**: with mixed runs and calls. -/
 theorem admit_mixed_of_b (gs : GadgetEnv) (n : Nat) (env : VarEnv) (off : Nat)
     (R : List (Item Run))
     (h : admitLB D ae (admitCallB gs D ae (mixedOKB D ae) n) (mixedOKB D ae) env off R = true) :
@@ -424,7 +424,7 @@ theorem admit_mixed_of_b (gs : GadgetEnv) (n : Nat) (env : VarEnv) (off : Nat)
 
 /-! ## The endpoint -/
 
-/-- ★★★★★★ **The pass chain's endpoint, with mixed runs.**  As `ground_endpoint_synth`, with
+/-- **The pass chain's endpoint, with mixed runs.**  As `ground_endpoint_synth`, with
 every checked run admitted (`MixedOK`), whatever the mix of exact templates and synthesis
 requests among its merged rotations: the artifact's channel is within `Σ eps` of its synthesis
 requests of the source's, in the observable (trace-distance) sense, up to junk on fresh
@@ -465,7 +465,7 @@ open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM
 open FormalRV.Descent.Passes
 
-/-- ★★★★★★★ **The pass chain's endpoint under the Clifford+T policy, with mixed runs**, and no
+/-- **The pass chain's endpoint under the Clifford+T policy, with mixed runs**, and no
 synthesis hypothesis: once admitted and fitted, the printed artifact denotes a channel within
 `budget (ctEps ae)` — at most `2·10⁻⁹` per synthesis request, nothing for an exact template — of
 the source's, in the observable (trace-distance) sense, up to junk on fresh resources. -/

@@ -22,7 +22,7 @@ theorem testBit_cxStep (s t w q : Nat) :
     · simp [hq, Ne.symm hq]
   · simp [hs]
 
-/-- ★ the list's word: each target flips by its source, sources untouched -/
+/-- the list's word: each target flips by its source, sources untouched -/
 theorem testBit_cxList : ∀ (gs : List (Nat × Nat)) (w : Nat),
     (∀ g ∈ gs, ∀ g' ∈ gs, g.1 ≠ g'.2) → (gs.map Prod.snd).Nodup → ∀ q,
       (cxList gs w).testBit q =

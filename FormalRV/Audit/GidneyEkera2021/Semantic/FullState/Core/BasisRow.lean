@@ -92,7 +92,7 @@ theorem cellsProj_allCells_word {dim e x : Nat} (he : e < 2 ^ dim) (hx : x < 2 ^
   · subst h; simp
   · rw [if_neg h, if_neg (Ne.symm h)]; simp
 
-/-- ★ the projector onto every cell of a word is that word's projector -/
+/-- the projector onto every cell of a word is that word's projector -/
 theorem cellsProj_allCells (dim e : Nat) (he : e < 2 ^ dim) :
     cellsProj dim (allCells dim e) = word dim e * (word dim e)ᴴ := by
   apply ext_of_mul_basis
@@ -153,7 +153,7 @@ theorem pow_dim_value (de : DefEnv) (fuel dim : Nat) (c : Ctx)
     toN (SExpr.evalF de fuel c ((SExpr.lit 2).pow (.var "dim"))) = 2 ^ dim :=
   valN_toN (valN_pow de fuel c _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
 
-/-- ★ A proved word action is the parsed basis row. -/
+/-- A proved word action is the parsed basis row. -/
 theorem block_of_basisAction (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ctx)
     (C : BaseCom dim) (P Q : SExpr) (p q : Nat → Nat) (pre post : Assertion)
     (hbind : b.binders = [("z", some ((SExpr.lit 2).pow (.var "dim")))])
@@ -178,7 +178,7 @@ theorem block_of_basisAction (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c :
     satCells_allCells (hp z hz) hρ, c_eval_smul, hact z hz hreq]
   exact satCells_allCells_smul (hq z hz) _
 
-/-- ★ A well-formed command meeting its parsed basis row sends each word to its post word. -/
+/-- A well-formed command meeting its parsed basis row sends each word to its post word. -/
 theorem basisAction_of_block (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ctx)
     (C : BaseCom dim) (P Q : SExpr) (p q : Nat → Nat) (pre post : Assertion)
     (hbind : b.binders = [("z", some ((SExpr.lit 2).pow (.var "dim")))])
@@ -209,7 +209,7 @@ theorem basisAction_of_block (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c :
     trace_word_outer dim _ (hq z hz), smul_eq_mul, mul_one] at htr
   rw [hs, ← htr, one_smul]
 
-/-- ★★ **Record marginals through a basis row.** A well-formed command sending each admitted word
+/-- **Record marginals through a basis row.** A well-formed command sending each admitted word
 `x` to `g x`, whose band `CB` reads `x`'s band `B`, moves `B`'s distribution to `CB` on every
 state supported on the admitted words. -/
 theorem marginal_of_wordAction {dim n B CB : Nat} (hB : B + n ≤ dim) (hCB : CB + n ≤ dim)
@@ -250,7 +250,7 @@ theorem marginal_of_wordAction {dim n B CB : Nat} (hB : B + n ≤ dim) (hCB : CB
       obtain ⟨i, hi, rfl⟩ := hw
       omega), if_pos ⟨hpat, rfl⟩]
 
-/-- ★★ **Cleared cells through a basis row.** If every admitted word's image meets the cells
+/-- **Cleared cells through a basis row.** If every admitted word's image meets the cells
 `M`, so does the command's output on every positive state supported on the admitted words. -/
 theorem cells_of_wordAction {dim : Nat} (L M : List (Nat × Bool)) (hL : ∀ p ∈ L, p.1 < dim)
     (hM : ∀ p ∈ M, p.1 < dim) (C : BaseCom dim) (g : Nat → Nat)

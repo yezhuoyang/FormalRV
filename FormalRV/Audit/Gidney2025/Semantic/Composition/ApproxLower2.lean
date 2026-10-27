@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxLower
 
 /-!
-★★★ The parsed call `gApproxModexp(cb)` lowers to its body's lowering, at which the framed
+The parsed call `gApproxModexp(cb)` lowers to its body's lowering, at which the framed
 `gApproxModexp` row holds.
 -/
 
@@ -51,7 +51,7 @@ variable (G : Nat) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (env : Var
   (hD : 2 ≤ u "D") (hcl : u "cl" ≤ u "D") (ha : 2 ≤ u "W3a")
 include hT hv hD hcl ha
 
-/-- ★★ the parsed call `gApproxModexp(cb)` lowers to its body's lowering -/
+/-- the parsed call `gApproxModexp(cb)` lowers to its body's lowering -/
 theorem approx_call_lower (N : ∀ k < u "P", OnePrimeFramed.OPNum (vk u k))
     (hPmod : ∀ k < u "P", arrAt aenv "Pmod" k = TB.pr k)
     (hPm1 : ∀ k < u "P", arrAt aenv "Pm1" k = TB.pr k - 1)
@@ -79,7 +79,7 @@ theorem approx_call_lower (N : ∀ k < u "P", OnePrimeFramed.OPNum (vk u k))
 
 end lower
 
-/-- ★★★ the parsed call `gApproxModexp(cb)` lowers to a command at which the framed
+/-- the parsed call `gApproxModexp(cb)` lowers to a command at which the framed
 `gApproxModexp` row holds -/
 theorem approx_call_row (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (tb : Nat → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hTT : TB.At c)

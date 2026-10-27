@@ -117,7 +117,7 @@ def boundUnresolved (de : DefEnv) (bound : Option SExpr) (given : Option (Band �
     | none => {}
   ((nb ++ ng).apps.eraseDups).filter (fun x ↦ !(de.map Prod.fst).contains x)
 
-/-- ★ **The artifact's `spec <unit>:` row, with its trace-norm bound.**  The program row takes its
+/-- **The artifact's `spec <unit>:` row, with its trace-norm bound.**  The program row takes its
 record base from the `program[q: …]` header, as `BoundContract` does. -/
 def rowOf (src : String) (f : QppmFile) (unit : String) : Except String Row := do
   let pc ← SpecParse.pctxOf f
@@ -226,7 +226,7 @@ def stripBodies (src : String) : String := Id.run do
     out := out.push l
   return "\n".intercalate out.toList
 
-/-- ★ **A row read in the artifact's whole definition table**: its `define`s, then the noise
+/-- **A row read in the artifact's whole definition table**: its `define`s, then the noise
 block's count functions. -/
 def rowOfLoc (src : String) (f : QppmFile) (unit : String) : Except String Row :=
   rowOf src { f with defines := f.defines ++ countDefines src } unit

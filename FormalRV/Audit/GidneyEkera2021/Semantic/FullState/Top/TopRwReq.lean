@@ -294,7 +294,7 @@ structure RwTopReq (v : String → Nat) (T tb : Nat → Nat) : Prop where
   W0 : 0 < v "W"
   WP : v "W" ≤ v "gSep" * rwP v
 
-/-- ★★ every premise of the runway top row, read from its parsed `requires` -/
+/-- every premise of the runway top row, read from its parsed `requires` -/
 theorem rw_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))

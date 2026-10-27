@@ -4,7 +4,7 @@ import Mathlib.Data.Nat.Bitwise
 import FormalRV.Arithmetic.ModularAdder.Gidney.Def
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -409,4 +409,4 @@ theorem controlledModAddConstGate_commute_update_outer
                 (fun f7 => h_cond_ctrl c f7)))))))
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

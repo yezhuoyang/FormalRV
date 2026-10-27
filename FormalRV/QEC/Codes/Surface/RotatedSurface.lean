@@ -125,7 +125,7 @@ theorem rotatedSurface7_valid : (rotatedSurface 7).valid = true := by
 
 /-! ## §4. Syndrome-qubit accounting (footprint-exact).
 
-⚠ **WHY THE COUNTS BELOW NO LONGER NEED `native_decide`.**  `hx` is `(colourFaces d _).map suppRow`,
+**WHY THE COUNTS BELOW NO LONGER NEED `native_decide`.**  `hx` is `(colourFaces d _).map suppRow`,
 and each `suppRow` is a `d²`-element Boolean list.  Asking the kernel for `hx.length` DIRECTLY forces
 it to build all of them — at `d = 27` that is 364 × 729 ≈ 265 000 booleans per axis, which is why
 these were `native_decide`.
@@ -156,7 +156,7 @@ def rotatedPhysicalQubits (d : Nat) : Nat :=
 /-- `d = 3`: 9 data + 8 syndrome = 17 physical. -/
 theorem rotated3_physical : rotatedPhysicalQubits 3 = 17 := by decide
 
-/-- `d = 5`: 25 data + 24 syndrome = 49 physical.  ⚠ Was `native_decide`; now kernel, via
+/-- `d = 5`: 25 data + 24 syndrome = 49 physical.  Was `native_decide`; now kernel, via
 `hx_length_eq_faces`. -/
 theorem rotated5_physical : rotatedPhysicalQubits 5 = 49 := by
   simp only [rotatedPhysicalQubits, rotatedSyndromeQubits, rotatedSurface_n,
@@ -172,7 +172,7 @@ theorem rotatedSurface27_valid : (rotatedSurface 27).valid = true := by
 
 set_option maxRecDepth 40000 in
 /-- `d = 27`: 729 data qubits, 364 X-checks + 364 Z-checks = 728 syndrome
-(`= d² − 1`).  ⚠ Was `native_decide`; now KERNEL, via `hx_length_eq_faces`. -/
+(`= d² − 1`).  Was `native_decide`; now KERNEL, via `hx_length_eq_faces`. -/
 theorem rotatedSurface27_counts :
     (rotatedSurface 27).n = 729
       ∧ (rotatedSurface 27).hx.length = 364

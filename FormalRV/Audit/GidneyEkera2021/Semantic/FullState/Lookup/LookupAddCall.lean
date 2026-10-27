@@ -188,7 +188,7 @@ theorem la_lower (dim w W bits g L ab anc pl ph rb ob ctrl tv cb G : Nat) (aenv 
   · rw [show G + 6 * w + 27 = G + 6 * w + 26 + 1 from rfl,
       call_lit_bridge hl (G + 6 * w + 26) aenv env _ _ rfl]; exact h3
 
-/-- ★★ **`gLaRunwayAt`, the parsed call and its row**, from its three calls' rows. -/
+/-- **`gLaRunwayAt`, the parsed call and its row**, from its three calls' rows. -/
 theorem la_parsedCall (F G dim w W bits g L ab anc pl ph rb ob ctrl tv cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (laBinds dim w W bits g L ab anc pl ph rb ob ctrl tv cb)) (aenv : ArrEnv)

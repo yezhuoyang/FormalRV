@@ -62,7 +62,7 @@ theorem Cost.sum_map_le {α : Type} (xs : List α) (f g : α → Cost)
 def supported : QParamPPMAST → Bool
   | .nop | .meas _ _ | .measP _ _ | .frameP _ | .parityC _ _ _ _ _ => true
   | .prepMagic sp _ => sp != .cczState
-  -- ★ refused as `|CCZ>` is: `magicT` counts `|T>` states only, and this fragment has no CCZ column
+  -- refused as `|CCZ>` is: `magicT` counts `|T>` states only, and this fragment has no CCZ column
   | .prepAutoCcz _ => false
   | .app a b | .ite _ a b => supported a && supported b
   | .cond _ b | .embed _ b | .forRange _ _ _ b | .forRangeH _ _ _ b |
@@ -77,13 +77,13 @@ def costAt (reserve : Bool) (choose : List Nat → Bool) (env : VarEnv) (ae : Ar
   | .meas _ _ | .measP _ _ => ⟨1, 0, 0⟩
   | .frameP _ => ⟨0, 1, 0⟩
   | .prepMagic sp _ => ⟨0, 0, if sp == .tState then 1 else 0⟩
-  -- ★ as `prepMagic .cczState`: no `|T>` is consumed (and `supported` refuses it)
+  -- as `prepMagic .cczState`: no `|T>` is consumed (and `supported` refuses it)
   | .prepAutoCcz _ => {}
   | .app a b => (costAt reserve (fun p => choose (0 :: p)) env ae a).add
       (costAt reserve (fun p => choose (1 :: p)) env ae b)
   | .cond _ b => if reserve || choose [] then
       costAt reserve (fun p => choose (0 :: p)) env ae b else {}
-  -- ★ a negated guard fires on the opposite outcome; the reservation still charges its body
+  -- a negated guard fires on the opposite outcome; the reservation still charges its body
   | .condNot _ b => if reserve || !choose [] then
       costAt reserve (fun p => choose (0 :: p)) env ae b else {}
   | .embed _ b => costAt reserve choose env ae b

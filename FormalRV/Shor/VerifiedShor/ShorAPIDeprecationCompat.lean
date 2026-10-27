@@ -1,24 +1,24 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.WindowedSwapLoaderWithDataClear
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
-open FormalRV.Framework (Gate)
-open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.SQIRPort
+open FormalRV.Arithmetic
+open FormalRV.Framework (Gate)
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
 
 /-- **Data-position source classification.** Under exact coverage
@@ -528,8 +528,8 @@ noncomputable def windowedSwapUnloadAdapterDiag
   | n + 1 =>
       Gate.seq
         (Gate.seq
-          (FormalRV.BQAlgo.qubit_swap (bits - 1 - 2 * n) (b0Idx n))
-          (FormalRV.BQAlgo.qubit_swap (bits - 1 - (2 * n + 1)) (b1Idx n)))
+          (FormalRV.Arithmetic.qubit_swap (bits - 1 - 2 * n) (b0Idx n))
+          (FormalRV.Arithmetic.qubit_swap (bits - 1 - (2 * n + 1)) (b1Idx n)))
         (windowedSwapUnloadAdapterDiag bits b0Idx b1Idx n)
 
 /-- **DIAGNOSTIC — reverse-SWAP unloader pulls `x` bit back into data
@@ -559,8 +559,8 @@ theorem unloadDiag_data_msb_reads_old_x_at_numWin_1
   show Gate.applyNat
       (Gate.seq
         (Gate.seq
-          (FormalRV.BQAlgo.qubit_swap (bits - 1 - 2 * 0) (b0Idx 0))
-          (FormalRV.BQAlgo.qubit_swap (bits - 1 - (2 * 0 + 1)) (b1Idx 0)))
+          (FormalRV.Arithmetic.qubit_swap (bits - 1 - 2 * 0) (b0Idx 0))
+          (FormalRV.Arithmetic.qubit_swap (bits - 1 - (2 * 0 + 1)) (b1Idx 0)))
         (windowedSwapUnloadAdapterDiag bits b0Idx b1Idx 0))
       _ (bits - 1) = _
   -- Normalize indices.
@@ -571,8 +571,8 @@ theorem unloadDiag_data_msb_reads_old_x_at_numWin_1
   show Gate.applyNat
       (Gate.seq
         (Gate.seq
-          (FormalRV.BQAlgo.qubit_swap (bits - 1) (b0Idx 0))
-          (FormalRV.BQAlgo.qubit_swap (bits - 2) (b1Idx 0)))
+          (FormalRV.Arithmetic.qubit_swap (bits - 1) (b0Idx 0))
+          (FormalRV.Arithmetic.qubit_swap (bits - 2) (b1Idx 0)))
         Gate.I)
       _ (bits - 1) = _
   -- Apply Gate.applyNat_seq three times.
@@ -589,9 +589,9 @@ theorem unloadDiag_data_msb_reads_old_x_at_numWin_1
   have h_msb_ne_b1 : bits - 1 ≠ b1Idx 0 := fun h => h_b1_ne_msb h.symm
   have h_msb2_ne_b1 : bits - 2 ≠ b1Idx 0 := by omega
   -- Step 1: rewrite the inner swap.
-  rw [FormalRV.BQAlgo.qubit_swap_correct (bits - 1) (b0Idx 0) _ h_msb_ne_b0]
+  rw [FormalRV.Arithmetic.qubit_swap_correct (bits - 1) (b0Idx 0) _ h_msb_ne_b0]
   -- Step 2: rewrite the outer swap.
-  rw [FormalRV.BQAlgo.qubit_swap_correct (bits - 2) (b1Idx 0) _ h_msb2_ne_b1]
+  rw [FormalRV.Arithmetic.qubit_swap_correct (bits - 2) (b1Idx 0) _ h_msb2_ne_b1]
   -- Read at position bits - 1.
   -- The outermost update is at b1Idx 0; skip via h_msb_ne_b1.
   rw [FormalRV.Framework.update_neq _ _ _ _ h_msb_ne_b1]
@@ -627,8 +627,8 @@ theorem unloadDiag_ancilla_receives_acc_at_numWin_1_bits_4
   show Gate.applyNat
       (Gate.seq
         (Gate.seq
-          (FormalRV.BQAlgo.qubit_swap (4 - 1 - 2 * 0) (b0Idx 0))
-          (FormalRV.BQAlgo.qubit_swap (4 - 1 - (2 * 0 + 1)) (b1Idx 0)))
+          (FormalRV.Arithmetic.qubit_swap (4 - 1 - 2 * 0) (b0Idx 0))
+          (FormalRV.Arithmetic.qubit_swap (4 - 1 - (2 * 0 + 1)) (b1Idx 0)))
         (windowedSwapUnloadAdapterDiag 4 b0Idx b1Idx 0))
       _ (b0Idx 0) = _
   -- Normalize indices: bits - 1 = 3, bits - 2 = 2.
@@ -638,8 +638,8 @@ theorem unloadDiag_ancilla_receives_acc_at_numWin_1_bits_4
   show Gate.applyNat
       (Gate.seq
         (Gate.seq
-          (FormalRV.BQAlgo.qubit_swap 3 (b0Idx 0))
-          (FormalRV.BQAlgo.qubit_swap 2 (b1Idx 0)))
+          (FormalRV.Arithmetic.qubit_swap 3 (b0Idx 0))
+          (FormalRV.Arithmetic.qubit_swap 2 (b1Idx 0)))
         Gate.I)
       _ (b0Idx 0) = _
   simp only [Gate.applyNat_seq, Gate.applyNat_I]
@@ -649,9 +649,9 @@ theorem unloadDiag_ancilla_receives_acc_at_numWin_1_bits_4
   have h_b0_ne_2 : b0Idx 0 ≠ 2 := by omega
   have h_b0_ne_b1' : b0Idx 0 ≠ b1Idx 0 := h_b0_ne_b1
   -- Step 1: rewrite the inner swap (3 ↔ b0Idx 0).
-  rw [FormalRV.BQAlgo.qubit_swap_correct 3 (b0Idx 0) _ h_3_ne_b0]
+  rw [FormalRV.Arithmetic.qubit_swap_correct 3 (b0Idx 0) _ h_3_ne_b0]
   -- Step 2: rewrite the outer swap (2 ↔ b1Idx 0).
-  rw [FormalRV.BQAlgo.qubit_swap_correct 2 (b1Idx 0) _ h_2_ne_b1]
+  rw [FormalRV.Arithmetic.qubit_swap_correct 2 (b1Idx 0) _ h_2_ne_b1]
   -- Read at position b0Idx 0:
   -- Outermost update at b1Idx 0; skip via h_b0_ne_b1.
   rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1']
@@ -758,4 +758,4 @@ theorem cuccaroBPos_in_data_range (n bits : Nat)
   omega
 
 end Windowed
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

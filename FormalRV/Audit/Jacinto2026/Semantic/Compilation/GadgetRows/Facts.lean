@@ -26,7 +26,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.Jacinto2026.Compilation
 
-/-- ★ **The artifact's gadget rows.** -/
+/-- **The artifact's gadget rows.** -/
 abbrev jcRows : List GRow := gadgetRows xJC_formals xJC_source xJC_plan xJC_artifact
 
 /-- The count functions of the row table. -/
@@ -50,7 +50,7 @@ theorem jc_transport :
 
 theorem jc_defs : xJC_defs = xJC_srcDefs ++ jcCnt := by qppm_kernel_rfl
 
-/-- ★ **Coverage**: the list has a row for every gadget of the stored library, in order, but the
+/-- **Coverage**: the list has a row for every gadget of the stored library, in order, but the
 gadgets with no source spec. -/
 theorem jc_names : jcRows.map (·.g) =
     (jcArtifact.gadgets.map (·.name)).filter (fun n ↦ !jcBare.contains n) := by
@@ -91,7 +91,7 @@ theorem f_zero : (quietRows jcRows).map (requestBy (compileKW false .plainOpen) 
     quietGadgets) = (quietRows jcRows).map (fun _ ↦ some (some .zero)) := by
   qppm_kernel_rfl
 
-/-- ★★ **The Jacinto2026 library's facts**, against the inlined source. -/
+/-- **The Jacinto2026 library's facts**, against the inlined source. -/
 theorem jc_facts : LibFactsBy (compileKW false .plainOpen) jcInlinedGadgets jcArtifact.gadgets
     xJC_srcDefs jcCnt countS countA quietGadgets jcRows :=
   ⟨f_tableL, f_tableT, quiet_lib, f_fresh, f_cnt, f_body, f_checks, f_params, f_counts, f_zero⟩

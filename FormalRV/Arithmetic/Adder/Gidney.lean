@@ -26,7 +26,7 @@
 import FormalRV.Arithmetic.Adder
 import FormalRV.Arithmetic.RippleCarryAdder
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -706,4 +706,4 @@ def gidneyAdder : Adder where
           (by intro j hj; constructor <;> omega)]
     exact hclean i hi
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

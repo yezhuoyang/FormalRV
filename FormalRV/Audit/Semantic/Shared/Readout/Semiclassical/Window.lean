@@ -71,7 +71,7 @@ theorem testBit_add_two_pow_top (b n : Nat) (hb : b < 2 ^ n) (β : Nat) (hβ : �
   rw [Nat.add_mul_div_left _ _ (Nat.two_pow_pos n), Nat.div_eq_of_lt hb, zero_add,
     Nat.mod_eq_of_lt hβ]
 
-/-- ★★★ **The window on a superposition.** -/
+/-- **The window on a superposition.** -/
 theorem windowCells_superOf {ι : Type} (dim : Nat) (q k D : Nat → Nat)
     (wire : Nat → Nat → Nat) (angle : Nat → Nat → ℝ) (guard : Nat → Nat → Nat → Bool)
     (S : Finset ι) (α : ι → ℂ) (F : ι → (Nat → Bool)) :
@@ -175,7 +175,7 @@ theorem stageCell_avoids (dim q k D : Nat) (wire : Nat → Nat) (angle : Nat →
     (ComAvoids.useq (ComAvoids.meas _ (Ne.symm hq) (ComAvoids.embedU _ hk) ComAvoids.cskip)
       (ComAvoids.meas _ (Ne.symm hk) (ComAvoids.embedU _ hq) ComAvoids.cskip)))
 
-/-- ★ **The window avoids every wire none of its stages names.** -/
+/-- **The window avoids every wire none of its stages names.** -/
 theorem windowCells_avoids (dim n : Nat) (q k D : Nat → Nat) (wire : Nat → Nat → Nat)
     (angle : Nat → Nat → ℝ) (w : Nat)
     (h : ∀ i < n, w ≠ q i ∧ w ≠ k i ∧ ∀ t < D i, wire i t ≠ w) :
@@ -192,7 +192,7 @@ theorem windowCells_avoids (dim n : Nat) (q k D : Nat → Nat) (wire : Nat → N
       obtain ⟨h1, h2, h3⟩ := h n (by omega)
       exact ComAvoids.useq (ih (fun i hi ↦ h i (by omega))) (stageCell_avoids _ _ _ _ _ _ w h1 h2 h3)
 
-/-- ★ **On contiguous bands the window's label is closed-form**: the data band cleared, the
+/-- **On contiguous bands the window's label is closed-form**: the data band cleared, the
 outcome word written on the record band. -/
 theorem windowOut_contig (qb kb : Nat) (b : Nat) (f : Nat → Bool) (n : Nat)
     (hdis : qb + n ≤ kb ∨ kb + n ≤ qb) :

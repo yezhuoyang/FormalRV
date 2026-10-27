@@ -145,7 +145,7 @@ theorem cf_gates (bits G L R W k addr : Nat) :
   unfold cfGates cfS1 cfT1 cfS2 cfT2 cfS3 cfT3
   rw [e1, e2, e3, e4, e5]
 
-/-- ★ the three loops copy the virtual window into the address band -/
+/-- the three loops copy the virtual window into the address band -/
 theorem cf_pair {dim bits G L R W k addr : Nat} (hb : 0 < bits) (hG : 0 < G) (hGL : G ≤ L)
     (hsep : R + (bits + G - 1) / G * (L + 1) ≤ addr) (hfit : addr + W ≤ dim) :
     PairAction (cfCom bits G L R W k addr dim) id

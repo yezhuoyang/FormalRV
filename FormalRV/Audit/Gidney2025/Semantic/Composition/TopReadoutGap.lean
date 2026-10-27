@@ -46,7 +46,7 @@ theorem Q1_g (u : String → Nat) : (Q1 u).g = u "gradBits" := rfl
 theorem Q2_w (u : String → Nat) : (Q2 u).w = u "my" := rfl
 theorem Q2_g (u : String → Nat) : (Q2 u).g = u "gradBits" := rfl
 
-/-- ★ **The program's branch weight through the two readout kernels.** -/
+/-- **The program's branch weight through the two readout kernels.** -/
 theorem ampK_eq_kern (u : String → Nat) (hg : 1 ≤ u "gradBits") {ι : Type} (a : ι → ℂ)
     (L : ι → Nat → Bool) (M : Nat) (x : ι) :
     ampK u a L M x =
@@ -56,7 +56,7 @@ theorem ampK_eq_kern (u : String → Nat) (hg : 1 ≤ u "gradBits") {ι : Type} 
   unfold ampK
   rw [qφ_eq_kern (Q1 u) hg, qφ_eq_kern (Q2 u) hg, Q1_w, Q2_w]
 
-/-- ★★ **Theorem T7, the readout part, at the top's two readouts.** On any joint input `ψ` of the
+/-- **Theorem T7, the readout part, at the top's two readouts.** On any joint input `ψ` of the
 `mx`-bit and the `my`-bit data word, the program's two readouts differ from the two exact Fourier
 transforms by at most `readoutEta u = 2π(mx + my)/2^gradBits` times the norm of `ψ`. -/
 theorem top_readout_dist (u : String → Nat) (ψ : ℕ → ℕ → ℂ) :
@@ -265,7 +265,7 @@ theorem railW_L2 (y y' e : Nat) : railW (vM u) (L2 u y e) = railW (vM u) (L2 u y
   show L2 u y e (u "accBase" + 1 + 3 * k) = L2 u y' e (u "accBase" + 1 + 3 * k)
   exact L2_off_exp u y y' e _ (by omega)
 
-/-- ★ the label after the two readouts does not read the member's exponent -/
+/-- the label after the two readouts does not read the member's exponent -/
 theorem labK_congr (r1 r2 y y' e q : Nat) (hq : q < u "dim") :
     qπ (Q2 u) r2 (qπ (Q1 u) r1 (mzOut (vM u) (L2 u y e))) q =
       qπ (Q2 u) r2 (qπ (Q1 u) r1 (mzOut (vM u) (L2 u y' e))) q := by
@@ -286,7 +286,7 @@ theorem labK_congr (r1 r2 y y' e q : Nat) (hq : q < u "dim") :
       have a2 := (named_Q2 u q).not.mp hn2
       omega
 
-/-- ★ the label after the two readouts holds the member's accumulator word on the measured
+/-- the label after the two readouts holds the member's accumulator word on the measured
 stage's records -/
 theorem labK_rec (r1 r2 y e k : Nat) (hk : k < u "f" + 1) :
     qπ (Q2 u) r2 (qπ (Q1 u) r1 (mzOut (vM u) (L2 u y e))) (mzB u + k) = e.testBit k := by
@@ -305,7 +305,7 @@ theorem labK_rec (r1 r2 y e k : Nat) (hk : k < u "f" + 1) :
   rw [testBit_bitWord _ _ k hk,
     show u "accBase" + 1 + 3 * k = u "accBase" + (3 * k + 1) by omega, L2_acc u N y e k hk]
 
-/-- ★★ **The closed form of a branch.** For a word below `T ≤ 2^(f+1)`, the squared norm of the
+/-- **The closed form of a branch.** For a word below `T ≤ 2^(f+1)`, the squared norm of the
 branch of the readout words `M` is the sum, over the accumulator words `e0`, of the squared class
 sums of the members' weights through the two readout kernels. -/
 theorem wordVec_normSq_classes (e : Nat × Nat → Nat) (T : Nat) (hT : T ≤ 2 ^ (u "f" + 1))
@@ -351,7 +351,7 @@ theorem wordVec_normSq_classes (e : Nat × Nat → Nat) (T : Nat) (hT : T ≤ 2 
       (Finset.mem_filter.mp hx).1)).1
   rw [ampK_eq_kern u (by have := N.g2; omega), xw_Q1_mz u N, xw_Q2_mz u N _ _ _ hy]
 
-/-- ★★ the mass of a word under the program's readout, by classes -/
+/-- the mass of a word under the program's readout, by classes -/
 theorem wordMassOn_eq_class (e : Nat × Nat → Nat) (T : Nat) (hT : T ≤ 2 ^ (u "f" + 1))
     (he : ∀ x ∈ S2 u, e x < T) (good : Nat → Prop) :
     wordMassOn good u e = ∑ M ∈ Finset.range (2 ^ u "mx" * 2 ^ u "my"), if good M then
@@ -367,7 +367,7 @@ theorem wordMassOn_eq_class (e : Nat × Nat → Nat) (T : Nat) (hT : T ≤ 2 ^ (
     rfl
   · rw [if_neg hg, if_neg hg]
 
-/-- ★★ the mass of the ideal masked state under the exact Fourier readout, by classes -/
+/-- the mass of the ideal masked state under the exact Fourier readout, by classes -/
 theorem maskedIdealMassOn_eq_class (good : Nat → Prop) :
     maskedIdealMassOn good u = ∑ M ∈ Finset.range (2 ^ u "mx" * 2 ^ u "my"), if good M then
       ∑ e0 ∈ Finset.range (tModN u), Complex.normSq (classAmp (u "mx") (u "my")
@@ -455,7 +455,7 @@ variable (FL : Nat) (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = 
   (hr : SProp'.holds gDefs FL c trow.requires)
 include hu hr
 
-/-- ★★★ **Theorem T7 for any event: the readout gap, from the parsed `requires`.** Reading the
+/-- **Theorem T7 for any event: the readout gap, from the parsed `requires`.** Reading the
 ideal masked state with the program's two banded readouts instead of the exact Fourier transform
 loses at most `readoutEta u = 2π(mx + my)/2^gradBits` in the root of the mass of any event on the
 two readout words. Of the `requires` it uses the layout and width conjuncts collected in
@@ -488,7 +488,7 @@ theorem readoutGapOn_of_top (hFL : 1 ≤ FL) (good : Nat → Prop) : ReadoutGapO
     (top_readout_dist u) (psiW u (eI u))
     (psiW_sum_le u N (eI u) (tModN u) (fun y s => he (y, s)) hinj) good
 
-/-- ★★★ **Theorem T7: the readout gap, from the parsed `requires`**, at the parsed `outcomes`
+/-- **Theorem T7: the readout gap, from the parsed `requires`**, at the parsed `outcomes`
 event: the instance `readoutGapOn_of_top … (goodM u)`. -/
 theorem readoutGap_of_top (hFL : 1 ≤ FL) : ReadoutGap u :=
   (readoutGap_iff u).mpr (readoutGapOn_of_top FL c u hu hr hFL (goodM u))

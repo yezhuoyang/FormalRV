@@ -42,7 +42,7 @@ variable {dim : Nat}
 
 /-! ## The circuit checker -/
 
-/-- ★ **Every gate, measurement and record of the circuit is on the device**, at the environment
+/-- **Every gate, measurement and record of the circuit is on the device**, at the environment
 `env` and offset `off`: one-qubit gates on a wire below `dim`, `CX` and `CCX` on distinct wires
 below `dim`, a measurement's qubit and record below `dim`, a `cif`'s record below `dim`.  Loops,
 calls, quantum controls and record parities over a body are refused (no leaf emits them). -/
@@ -65,7 +65,7 @@ def circOKB (ae : ArrEnv) (dim : Nat) : VarEnv → Nat → Circ → Bool
       if p.eval env ae then circOKB ae dim env off a else circOKB ae dim env off b
   | _, _, _ => false
 
-/-- ★★ **A checked circuit lowers to a well-formed command.** -/
+/-- **A checked circuit lowers to a well-formed command.** -/
 theorem comOK_of_circOKB (ae : ArrEnv) : ∀ (c : Circ) (env : VarEnv) (off : Nat) (C : BaseCom dim),
     circOKB ae dim env off c = true → c.toBaseCom ae dim env off = some C → ComOK C
   | .skip, env, off, C, _, h => by
@@ -90,7 +90,7 @@ theorem comOK_of_circOKB (ae : ArrEnv) : ∀ (c : Circ) (env : VarEnv) (off : Na
       simp only [circOKB, decide_eq_true_eq] at hok
       simp only [Circ.toBaseCom, Option.some.injEq] at h; subst h
       refine .embedU ?_
-      simp only [FormalRV.BQAlgo.Gate.toUCom, BaseUCom.CCX, BaseUCom.H, BaseUCom.T,
+      simp only [FormalRV.Arithmetic.Gate.toUCom, BaseUCom.CCX, BaseUCom.H, BaseUCom.T,
         BaseUCom.TDAG, BaseUCom.CNOT, WellTyped_seq_iff, WellTyped_app1_iff, WellTyped_app2_iff]
       omega
   | .measure q c, env, off, C, hok, h => by
@@ -134,7 +134,7 @@ theorem comOK_of_circOKB (ae : ArrEnv) : ∀ (c : Circ) (env : VarEnv) (off : Na
   | .call _ _ _, _, _, _, hok, _ => by simp [circOKB] at hok
   | .prim _ _, _, _, _, hok, _ => by simp [circOKB] at hok
 
-/-- ★ **A checked circuit lowers**: `circOKB` refuses every constructor `toBaseCom` refuses. -/
+/-- **A checked circuit lowers**: `circOKB` refuses every constructor `toBaseCom` refuses. -/
 theorem toBaseCom_some_of_circOKB (ae : ArrEnv) : ∀ (c : Circ) (env : VarEnv) (off : Nat),
     circOKB ae dim env off c = true → ∃ C : BaseCom dim, c.toBaseCom ae dim env off = some C
   | .skip, _, _, _ => ⟨_, rfl⟩
@@ -183,7 +183,7 @@ def locShape : QParamPPMAST → Bool
   | .embed _ b => locShape b
   | x => isLeaf x
 
-/-- ★ **The checker of a ground program at a placement and cursor**: it has the located shape, the
+/-- **The checker of a ground program at a placement and cursor**: it has the located shape, the
 allocator accepts it, and the circuit the allocator emits passes `circOKB`. -/
 def progOKB (cfg : Placement) (s : ACursor) (ae : ArrEnv) (dim : Nat) (env : VarEnv)
     (x : QParamPPMAST) : Bool :=
@@ -192,7 +192,7 @@ def progOKB (cfg : Placement) (s : ACursor) (ae : ArrEnv) (dim : Nat) (env : Var
     | some r => circOKB ae dim env 0 r.1
     | none => false
 
-/-- ★ **The checker of one leaf**: `progOKB` on a leaf. -/
+/-- **The checker of one leaf**: `progOKB` on a leaf. -/
 def leafOKB (cfg : Placement) (s : ACursor) (ae : ArrEnv) (dim : Nat) (env : VarEnv)
     (x : QParamPPMAST) : Bool :=
   isLeaf x && progOKB cfg s ae dim env x
@@ -222,7 +222,7 @@ theorem progOKB_circ {cfg : Placement} {s : ACursor} {ae : ArrEnv} {env : VarEnv
   simp only [progOKB, h, Bool.and_eq_true] at hok
   exact hok.2
 
-/-- ★★ **A checked allocated program is a channel and preserves trace.** -/
+/-- **A checked allocated program is a channel and preserves trace.** -/
 theorem allocated_chan {cfg : Placement} {s s' : ACursor} {ae : ArrEnv} {env : VarEnv}
     {x : QParamPPMAST} {C : BaseCom dim} (hok : progOKB cfg s ae dim env x = true)
     (hA : AllocatedAs cfg s s' ae dim env x C) :
@@ -434,7 +434,7 @@ theorem idealAs_leaf {ae : ArrEnv} {env : VarEnv} {x : QParamPPMAST} (hx : isLea
     ∃ C' : BaseCom dim, IdealAs ae dim env cfg s s' x C' ∧ ∀ ρ, c_eval C' ρ = c_eval C ρ :=
   ⟨C, .leaf hx h (allocated_chan hok h).1, fun _ ↦ rfl⟩
 
-/-- ★★★ **A checked allocated program is an `IdealAs`**, for a command with the same channel. -/
+/-- **A checked allocated program is an `IdealAs`**, for a command with the same channel. -/
 theorem idealAs_of_allocated {ae : ArrEnv} {env : VarEnv} :
     ∀ (x : QParamPPMAST) (cfg : Placement) (s s' : ACursor) (C : BaseCom dim),
       AllocatedAs cfg s s' ae dim env x C → progOKB cfg s ae dim env x = true →
@@ -484,7 +484,7 @@ theorem idealAs_of_allocated {ae : ArrEnv} {env : VarEnv} :
 
 /-! ## Every located realisation of a checked program preserves trace -/
 
-/-- ★★★ **The located model implies trace preservation.**  Every located realisation of a checked
+/-- **The located model implies trace preservation.**  Every located realisation of a checked
 program preserves trace, on every input: the noise at a location preserves trace by the model, an
 ideal step because its command is well formed, a `when` because its record is on the device. -/
 theorem LocatedAs.trace_eq {rs : LocRates} (hrs : rs.Nonneg) {ae : ArrEnv} {env : VarEnv}
@@ -535,7 +535,7 @@ theorem LocatedAs.trace_eq {rs : LocRates} (hrs : rs.Nonneg) {ae : ArrEnv} {env 
     rw [progOKB_embed] at hok
     exact ihb hok
 
-/-- ★ **A noisy leaf**: a checked leaf followed by a location that fails with probability
+/-- **A noisy leaf**: a checked leaf followed by a location that fails with probability
 `p = locRate rs x ≤ 1`, applying a trace-preserving channel `Ψ`, is a located realisation. -/
 theorem LocatedAs.stochastic_leaf {rs : LocRates} (hrs : rs.Nonneg) {ae : ArrEnv} {env : VarEnv}
     {cfg : Placement} {s s' : ACursor} {x : QParamPPMAST} {C : BaseCom dim}
@@ -550,7 +550,7 @@ theorem LocatedAs.stochastic_leaf {rs : LocRates} (hrs : rs.Nonneg) {ae : ArrEnv
 
 /-! ## The ground program -/
 
-/-- ★ **The checker of a `.qppm` program at a parameter point**: instantiate, resolve, scope — as
+/-- **The checker of a `.qppm` program at a parameter point**: instantiate, resolve, scope — as
 `groundDenote` does — and check the scoped program at the root placement. -/
 def groundOKB (policy : Synthesis.Policy) (genv : PPMGadgetEnv) (f F : Nat) (ae : ArrEnv)
     (dim ab mb ma : Nat) (env : VarEnv) (p : QParamPPMAST) : Bool :=
@@ -564,7 +564,7 @@ def groundOKB (policy : Synthesis.Policy) (genv : PPMGadgetEnv) (f F : Nat) (ae 
       | none => false
       | some r => progOKB (rootCfg ab mb ma) rootCursor ae dim [] (QParamPPMAST.seqAll r.1)
 
-/-- ★★ **A checked program has a meaning**: `groundOKB` gives `groundDenote`'s command. -/
+/-- **A checked program has a meaning**: `groundOKB` gives `groundDenote`'s command. -/
 theorem groundDenote_of_groundOKB {policy : Synthesis.Policy} {genv : PPMGadgetEnv} {f F : Nat}
     {ae : ArrEnv} {ab mb ma : Nat} {env : VarEnv} {p : QParamPPMAST}
     (hok : groundOKB policy genv f F ae dim ab mb ma env p = true) :
@@ -594,7 +594,7 @@ theorem groundDenote_of_groundOKB {policy : Synthesis.Policy} {genv : PPMGadgetE
           refine ⟨C, ?_⟩
           simp only [groundDenote, hi, hv, hs, Option.bind_eq_bind, Option.bind_some, ht, hC]
 
-/-- ★★★★ **The ideal run is a located realisation and preserves trace.**  For a program that
+/-- **The ideal run is a located realisation and preserves trace.**  For a program that
 `groundDenote` gives a meaning and that passes the checker, the ideal channel is a located
 realisation with no idle location, on a machine of any non-negative rates. -/
 theorem locatedGround_ideal {rs : LocRates} (hrs : rs.Nonneg) {policy : Synthesis.Policy}
@@ -637,7 +637,7 @@ theorem locatedGround_ideal {rs : LocRates} (hrs : rs.Nonneg) {policy : Synthesi
             exact ⟨⟨G, G', outs, bx, am, ⟨next, cm⟩, 0, hi, hv, hs, hL, le_rfl⟩,
               (allocated_chan hok hA).2⟩
 
-/-- ★★★ **Every located realisation of a checked program preserves trace.** -/
+/-- **Every located realisation of a checked program preserves trace.** -/
 theorem locatedGround_trace_eq {rs : LocRates} (hrs : rs.Nonneg) {policy : Synthesis.Policy}
     {genv : PPMGadgetEnv} {f F : Nat} {ae : ArrEnv} {ab mb ma : Nat} {env : VarEnv}
     {p : QParamPPMAST} {N : Square dim → Square dim} {V : Nat}
@@ -648,7 +648,7 @@ theorem locatedGround_trace_eq {rs : LocRates} (hrs : rs.Nonneg) {policy : Synth
   simp only [groundOKB, hi, hv, hs] at hok
   exact hn.trace_eq hrs hok
 
-/-- ★★★★ **The located row for a checked program**: `locatedRow_of` with the trace preservation of
+/-- **The located row for a checked program**: `locatedRow_of` with the trace preservation of
 the machine's run derived from the model. -/
 theorem locatedRow_of_checked {rs : LocRates} (hrs : rs.Nonneg) {policy : Synthesis.Policy}
     {genv : PPMGadgetEnv} {f F : Nat} {ae : ArrEnv} {ab mb ma : Nat} {env : VarEnv}

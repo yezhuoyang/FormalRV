@@ -7,7 +7,7 @@
   (`IdxExpr.fmt`, `:68`) has always lived beside it; its READER lived one layer UP, inside
   `QParamSys/Parser.lean`, because the System surface was the first to need one.
 
-  ⚠ **That placement blocked the `.qec` surface.**  `QParamQEC` is the QEC layer's own surface, so
+  **That placement blocked the `.qec` surface.**  `QParamQEC` is the QEC layer's own surface, so
   importing `QParamSys.Parser` to reach `parseIdx` would point UP: QEC-surface → System-surface.
   The alternative — a second reader inside `QParamQEC` — is the duplication the one-home rule
   forbids, and it would be a reader for a printer it does not sit beside, free to drift from
@@ -18,7 +18,7 @@
   lives here.  `QParamSys/Parser.lean` imports it — System surface reaching DOWN to the QEC surface,
   which is the direction the layering allows.  Nothing is duplicated and nothing points up.
 
-  ⚠ An earlier draft of this file lived in `FormalRV/QEC/Parametric/`.  That was wrong: it put
+  An earlier draft of this file lived in `FormalRV/QEC/Parametric/`.  That was wrong: it put
   language machinery in the IR's home, which is exactly the scattering the owner's rule forbids —
   *"define everything in QParamQEC and QParamSpecQEC"*.
 
@@ -32,20 +32,20 @@
     `(if w1 `.
   * `/` and `%` bind at `*`'s level and are LEFT associative, matching `IdxExpr.fmt`.
 
-  ⚠ Two recursions carry fuel (`lexAux`, `pExpr`/`pClimb`) because neither is structural on its
+  Two recursions carry fuel (`lexAux`, `pExpr`/`pClimb`) because neither is structural on its
   argument.  Both bounds are derived from the token count, so neither can silently truncate: the
   fuel is always enough, and `parseIdx` refuses rather than returning a prefix.
 
-  ⚠⚠⚠ **AND `lexAux` CARRIES AN ACCUMULATOR, WHICH IS NOT STYLE — IT IS THE DIFFERENCE BETWEEN
+  **AND `lexAux` CARRIES AN ACCUMULATOR, WHICH IS NOT STYLE — IT IS THE DIFFERENCE BETWEEN
   READING THE PAPER LISTINGS AND CRASHING ON THEM.**  Written the obvious way —
   `(lexAux f rest).map (Tok.plus :: ·)` — the cons happens AFTER the recursive call returns, so the
   native stack depth is the TOKEN COUNT of the line.  `Gidney2025.sysprog`'s widest line is
   68,044 characters (≈ 20,000 tokens) of `rv_ancillabase` offset arithmetic and Lean died with
   *"deep recursion was detected at 'interpreter'"* — not a parse error with a line number, a
   CRASH, on the largest of the three artifacts whose numbers this whole layer exists to state.
-  ★ With `acc` the recursion is a genuine tail call and the depth is 1.  `List.reverse` is
+  With `acc` the recursion is a genuine tail call and the depth is 1.  `List.reverse` is
   tail-recursive too, so nothing above is reintroduced at the end.
-  ⚠ The repo has taken this exact failure four times before — `costOf`, `parseBlockAcc`, `sortBy`
+  The repo has taken this exact failure four times before — `costOf`, `parseBlockAcc`, `sortBy`
   and `prettyAt` all carry the same note.  A walk that dies on big inputs is a walk that silently
   stops checking the interesting cases.
 -/
@@ -73,11 +73,11 @@ inductive Tok where
 private def isIdentStart (c : Char) : Bool := c.isAlpha || c == '_'
 private def isIdentCont (c : Char) : Bool := c.isAlphanum || c == '_'
 
-/-- ⚠ Fuel decreases once per character consumed, and every branch consumes at least one, so
+/-- Fuel decreases once per character consumed, and every branch consumes at least one, so
 `lexAux s.length` is always enough.
 
-★★ **`acc` HOLDS THE TOKENS READ SO FAR, IN REVERSE.**  Every arm is a TAIL CALL, so the stack
-depth is 1 whatever the line length — see the ⚠⚠⚠ note in the header for the 68,044-character
+**`acc` HOLDS THE TOKENS READ SO FAR, IN REVERSE.**  Every arm is a TAIL CALL, so the stack
+depth is 1 whatever the line length — see the note in the header for the 68,044-character
 line that forced this shape.  `lex` reverses once at the end. -/
 private def lexAux : Nat → List Char → List Tok → Option (List Tok)
   | 0, cs, acc => if cs.isEmpty then some acc.reverse else none
@@ -138,7 +138,7 @@ private def pExpr (fuel : Nat) (minPrec : Nat) (ts : List Tok) : Option (IdxExpr
       match pExpr f 0 rest with
       | some (bound, .rpar :: rest') => pClimb f minPrec (.tableMax table bound) rest'
       | _ => none
-    -- ★ A NAME FOLLOWED BY `[` IS A TABLE READ, not a variable.  Tested here rather than in the
+    -- A NAME FOLLOWED BY `[` IS A TABLE READ, not a variable.  Tested here rather than in the
     --   lexer so the index can be any expression: `tSynth[j+1]` needs the full reader inside the
     --   brackets.  A `[` with no matching `]` is a REFUSAL, never a silent variable.
     | .name s :: .lbrack :: rest =>

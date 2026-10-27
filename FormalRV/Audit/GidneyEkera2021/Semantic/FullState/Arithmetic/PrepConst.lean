@@ -13,7 +13,7 @@ namespace GEFullStatePilot
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets cPrepConst_lower cPrepMasked_lower)
 open GEWordContract
@@ -160,7 +160,7 @@ theorem cpc_req (F : Nat) (c : Ctx) {dim addBase cst n : Nat}
     (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "addBase" addBase))
       (valN_var _ _ _ _ _ (hc.get "n" n))) (valN_var _ _ _ _ _ (hc.get "dim" dim)) hfit
 
-/-- ★ The new full-state `cPrepConst` row, from the leaf's own gates. -/
+/-- The new full-state `cPrepConst` row, from the leaf's own gates. -/
 theorem cpc_block (F dim addBase cst n : Nat) (c : Ctx)
     (hc : Binds c (cpcBinds dim addBase cst n)) :
     Block newCPC newDefs (F + 3) c dim (cpCom dim addBase cst n) := by
@@ -174,7 +174,7 @@ theorem cpc_block (F dim addBase cst n : Nat) (c : Ctx)
       (valN_var _ _ _ _ _ ((hc.amp g).get "n" n)))
     (valN_var _ _ _ _ _ ((hc.amp g).get "dim" dim)) hreq)
 
-/-- ★ The parsed `cPrepConst` call meets its full-state row. -/
+/-- The parsed `cPrepConst` call meets its full-state row. -/
 theorem cpc_parsedCall (F G dim addBase cst n : Nat) (c : Ctx)
     (hc : Binds c (cpcBinds dim addBase cst n)) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,
@@ -362,7 +362,7 @@ theorem cpm_geom (F : Nat) (c : Ctx) {dim ctrl addBase cst n : Nat}
   · exact Or.inl (lt_of_holds _ _ _ _ _ _ _ vc va h)
   · exact Or.inr (le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vn) vc h)
 
-/-- ★ The new full-state `cPrepMasked` row, from the leaf's own gates. -/
+/-- The new full-state `cPrepMasked` row, from the leaf's own gates. -/
 theorem cpm_block (F dim ctrl addBase cst n : Nat) (c : Ctx)
     (hc : Binds c (cpmBinds dim ctrl addBase cst n)) :
     Block newCPM newDefs (F + 3) c dim (cmCom dim ctrl addBase cst n) := by
@@ -373,7 +373,7 @@ theorem cpm_block (F dim ctrl addBase cst n : Nat) (c : Ctx)
   have G := cpm_geom _ _ (hc.amp g) hreq
   exact cpm_pairAction dim ctrl addBase cst n G.hctrl G.fit G.apart
 
-/-- ★ The parsed `cPrepMasked` call meets its full-state row. -/
+/-- The parsed `cPrepMasked` call meets its full-state row. -/
 theorem cpm_parsedCall (F G dim ctrl addBase cst n : Nat) (c : Ctx)
     (hc : Binds c (cpmBinds dim ctrl addBase cst n)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

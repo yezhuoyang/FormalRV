@@ -14,7 +14,7 @@
   `qclaInPlace`, the four `*Std` variants, the four `qcla*Add*` — is a composite over `qclaCarry`
   and `qclaCarryInv`.  Those two are the only leaves left.
 
-  ⚠⚠ **THE ARTIFACT DECLINES TO STATE THE INTERMEDIATE TREE STATES** (`CainXu2026.prog:405-408`:
+  **THE ARTIFACT DECLINES TO STATE THE INTERMEDIATE TREE STATES** (`CainXu2026.prog:405-408`:
   *"stateable in this grammar but I could not transcribe them with confidence, and a wrong `ensures`
   here is worse than none"*).  They are not guesswork here either — each was CHECKED against a
   transcription of the circuit before any Lean was written (`scratchpad/qcla_levels.py`), at the
@@ -28,11 +28,11 @@
   and the composite itself on 13,120 exhaustive (n ≤ 8) plus 5,600 sampled (n ≤ 64) inputs, all
   admitted, none falsified.
 
-  ⚠⚠⚠ **AND ONE FINDING: `qclaCarry`'s `p·g = 0` CLAUSE IS NOT NEEDED FOR THIS COLUMN.**  Over the
+  **AND ONE FINDING: `qclaCarry`'s `p·g = 0` CLAUSE IS NOT NEEDED FOR THIS COLUMN.**  Over the
   17,472 inputs that VIOLATE `∀ i < n-1 . bit(p,i+1)*bit(g,i+1) = 0`, the circuit still computes
   `cWordPG` exactly — 0 falsified.  The reason is that `cFromPG` is written with `⊕`, matching the
   `CCX`, where a textbook writes `∨`; the two differ only on `p·g ≠ 0`, which is precisely what the
-  clause excludes.  ★ The artifact ALREADY weakened this clause once for the same kind of reason
+  clause excludes.  The artifact ALREADY weakened this clause once for the same kind of reason
   (`CainXu2026.prog:466-472`).  Nothing here assumes it, so the theorems below are stronger than
   the block requires; the `.prog` is left alone because its RESOURCE column is another lane's.
 
@@ -74,7 +74,7 @@
   §17 **the P INVERSE** — the fourth and last measured invariant, and the one that needs NO
   arithmetic: `qclaPRoundsInv` runs the SAME levels reversed and each level is an INVOLUTION, so
   the composite is the identity on `qx` by `Rail.downGate_ascGate_cancel` without any reference to
-  what the levels compute.  ★ The G and C rounds in between never touch `qx`, which is why the
+  what the levels compute.  The G and C rounds in between never touch `qx`, which is why the
   cancellation still applies across them.
 
   ⭐ ALL FOUR MEASURED INVARIANTS ARE NOW THEOREMS.
@@ -96,7 +96,7 @@
 
   §21 the ENCODING — `qcEnc`, and `carryGate_enc`: the circuit takes one encoding to the other AT
   EVERY WIRE, which is the equality `specTriple` asks for and what §20's three band facts do not
-  yet say.  ⚠ FOUR CASES, and two exist only because `BasisFn` is TOTAL: the carry-IN wire
+  yet say.  FOUR CASES, and two exist only because `BasisFn` is TOTAL: the carry-IN wire
   `qz + 0`, which lies in the band and is written by NOTHING (the G levels start at `qz + 2^(e+1)`,
   the C levels at `qz + 3·2^e`), and a wire in no band at all.
 
@@ -123,13 +123,13 @@
   it, §30/§31 say what it does (`cmpP`/`cmpG`, and §6 is why the tree's (p,g) carry IS the ripple
   carry of the ORIGINAL operands), §32/§33 are the value chains its `ensures` names, and §34–§36
   are the encoding, the row and the weld.
-  ⚠ THE FUEL JUMPS TO `F + (2n + 2)`, AND `carryWord` IS WHY: a writer reads ALL its values at the
+  THE FUEL JUMPS TO `F + (2n + 2)`, AND `carryWord` IS WHY: a writer reads ALL its values at the
   band fuel, so ONE deeply nested `define` prices the whole row.  `carryAt` costs TWO fuels per
   level because it recurses through `maj3`'s ARGUMENTS.
-  §38–§40 CLOSE `qclaComputeInv`, WHICH IS THE SAME THREE STAGES REVERSED.  ★ The middle two cancel
+  §38–§40 CLOSE `qclaComputeInv`, WHICH IS THE SAME THREE STAGES REVERSED.  The middle two cancel
   because `cxLevel`/`ccxLevel` are involutions and the outer two because §26 already telescoped the
   carry tree, so §39 says NOTHING about carries — exactly as §26 said nothing about them.
-  ⚠ THE INVERSE ROW IS THE ONE THAT NEEDS THE FULL `BasisFn` EQUALITY (`computeGate_enc`, five
+  THE INVERSE ROW IS THE ONE THAT NEEDS THE FULL `BasisFn` EQUALITY (`computeGate_enc`, five
   cases) where §35 needed only the CELLS: its `act` is the inverse applied to the POST encoding,
   and the only cheap way to know that state is to say the forward circuit produced it.
 
@@ -137,25 +137,25 @@
   ADDITION.  §32's value chain gave `carryWord`; `Corpus/CarryAddBridge` is what says that word IS
   the ripple carry, by meeting `Adder.carry` — which the Arithmetic rail tied to `testBit (u + v)`
   long ago.  NO NEW ARITHMETIC IS PROVED IN THIS FILE.
-  ★ THE FUEL DROPS BACK TO `F + 2`.  A ROW'S FUEL IS A PROPERTY OF ITS `ensures` TEXT, NOT OF ITS
+  THE FUEL DROPS BACK TO `F + 2`.  A ROW'S FUEL IS A PROPERTY OF ITS `ensures` TEXT, NOT OF ITS
   CIRCUIT: `u + v` is an SExpr `add` and costs nothing, though the circuit is strictly BIGGER than
   `qclaCompute`'s.
-  ⚠ THE LONE `CX(qa, qz)` IS NOT AN AFTERTHOUGHT — `qclaInitP` runs from index 1, so `qb` bit 0
+  THE LONE `CX(qa, qz)` IS NOT AN AFTERTHOUGHT — `qclaInitP` runs from index 1, so `qb` bit 0
   keeps `v₀`, and this one CX is where `u₀` finally reaches the sum.
 
   §44–§47 ARE `qclaInPlace`, DRAPER'S IN-PLACE ADDER — EIGHT STAGES, AND THE ANSWER IS ALREADY
   THERE AFTER STAGE 4.  Stages 5–8 exist ONLY to clear `qz`, and they must do it WITHOUT `v`,
   which stage 4 overwrote.  §7 of `CarryTreeBasis` (“the carry cannot tell `v` from `¬s`”) is why
   that is possible; it is spent once, in `hZW`.
-  ⚠⚠ STAGE 7 IS THE ONLY ONE THAT CANNOT BE TRACKED BAND BY BAND.  `computeInvGate` is known only
+  STAGE 7 IS THE ONLY ONE THAT CANNOT BE TRACKED BAND BY BAND.  `computeInvGate` is known only
   through `computeInv_cancels`, an equality of WHOLE STATES — so §46 must produce a full `BasisFn`
   equality there, and THAT is why every intermediate carries an `off` fact and not just four band
-  facts.  ★ Everything else is `_at`/`_off` bookkeeping.
-  ⚠ `lgIn` IS A NAT-SUBTRACTION IDIOM FOR AN `if`: `lg - 1` when `n = 2^lg`, `lg` otherwise.
-  ⚠ THE WIDTH-`n-1` STAGE SEES **MASKED** OPERANDS — `computeGate_action` wants both below
+  facts.  Everything else is `_at`/`_off` bookkeeping.
+  `lgIn` IS A NAT-SUBTRACTION IDIOM FOR AN `if`: `lg - 1` when `n = 2^lg`, `lg` otherwise.
+  THE WIDTH-`n-1` STAGE SEES **MASKED** OPERANDS — `computeGate_action` wants both below
   `2^(n-1)` and `u` is only below `2^n`, hence `u2`/`W2` and `carryAtB_congr_below`.
 
-  ⚠⚠ §35 NEEDS `qz + 0` SEPARATIONS THE BLOCK'S `requires` DOES NOT STATE — see the row's
+  §35 NEEDS `qz + 0` SEPARATIONS THE BLOCK'S `requires` DOES NOT STATE — see the row's
   docstring.  The same hole is in `qclaCarry`/`qclaCarryInv`/`qclaComputeInv`.
 
   No `sorry`, no `axiom`, no `native_decide`.
@@ -181,7 +181,7 @@ open FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
-open Matrix FormalRV.BQAlgo
+open Matrix FormalRV.Arithmetic
 
 qparmspec_def cxCarryReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "qclaCarry"
 
@@ -189,12 +189,12 @@ qparmspec_def cxCarryReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "q
 
 /-! ## §2 THE VALUE CHAIN — `cFromPG` and `cWordPG`
 
-⚠⚠ `SExpr.evalF`'s `.app` arm resolves a `define` through `cxDefs.find?`, and **A `define` THAT
+`SExpr.evalF`'s `.app` arm resolves a `define` through `cxDefs.find?`, and **A `define` THAT
 DOES NOT RESOLVE EVALUATES TO `0`, SILENTLY**.  Both pins below are `rfl` against the current
 parse, so a rename or a re-spelling of either body is a RED BUILD rather than a row that quietly
 becomes about the constant zero.
 
-★ SHAPE FOLLOWED, NOT COPIED: `Rail` §8a′'s `xorN_value_at` is the same recursive-`define`
+SHAPE FOLLOWED, NOT COPIED: `Rail` §8a′'s `xorN_value_at` is the same recursive-`define`
 chain — `iteCmp` on `k = 0`, recursion on `k − 1` — and this is that argument at `cFromPG`'s body.
 If a second `.prog` ever declares `cFromPG`, generalise over the `DefEnv` exactly as §8a′ did
 rather than copying this. -/
@@ -207,11 +207,11 @@ abbrev cFromPGBody : SExpr :=
       (SExpr.mul (SExpr.app "bit" [.var "p", SExpr.sub (.var "k") (.lit 1)])
         (SExpr.app "cFromPG" [SExpr.sub (.var "k") (.lit 1), .var "p", .var "g"])))
 
-/-- ★ `define cFromPG(0,p,g) = 0`, `cFromPG(k+1,p,g) = bit(g,k) ⊕ (bit(p,k) * cFromPG(k,p,g))`. -/
+/-- `define cFromPG(0,p,g) = 0`, `cFromPG(k+1,p,g) = bit(g,k) ⊕ (bit(p,k) * cFromPG(k,p,g))`. -/
 theorem cx_cFromPG_lookup : cxDefs.find? (fun q => q.1 == "cFromPG")
     = some ("cFromPG", { params := ["k", "p", "g"], body := cFromPGBody }) := rfl
 
-/-- ★ `define cWordPG(n,p,g) = Σ j < n+1 . cFromPG(j,p,g) * 2^j`. -/
+/-- `define cWordPG(n,p,g) = Σ j < n+1 . cFromPG(j,p,g) * 2^j`. -/
 theorem cx_cWordPG_lookup : cxDefs.find? (fun q => q.1 == "cWordPG")
     = some ("cWordPG",
         { params := ["n", "p", "g"],
@@ -233,15 +233,15 @@ def boolN (b : Bool) : Nat := if b then 1 else 0
 
 theorem bitN_eq_boolN (x k : Nat) : bitN x k = boolN (Nat.testBit x k) := rfl
 
-/-- ★ the one `Bool`↔`Nat` step the recursion takes: `⊕` on bits is `Nat.xor` on their codes, and
-`&&` is multiplication.  ⚠ `*` is only `&&` because both factors are `0` or `1`. -/
+/-- the one `Bool`↔`Nat` step the recursion takes: `⊕` on bits is `Nat.xor` on their codes, and
+`&&` is multiplication.  `*` is only `&&` because both factors are `0` or `1`. -/
 theorem boolN_xor_mul (a b c : Bool) :
     Nat.xor (boolN a) (boolN b * boolN c) = boolN (xor a (b && c)) := by
   cases a <;> cases b <;> cases c <;> rfl
 
-/-- ★★★★★★ **`cFromPG(j, p, g)` IS `CarryTreeBasis.cPG`.**
+/-- **`cFromPG(j, p, g)` IS `CarryTreeBasis.cPG`.**
 
-⚠⚠ **THE FUEL IS `F + j`, AND IT HAS TO GROW WITH `j`.**  `cFromPG` recurses on `k − 1`, so
+**THE FUEL IS `F + j`, AND IT HAS TO GROW WITH `j`.**  `cFromPG` recurses on `k − 1`, so
 evaluating it at `j` costs `j` nested `.app` steps; at less fuel the arm returns `0` and the chain
 would silently read a SHORTER carry — the same over-strength-vs-unmeetable trap `valN_sum`'s
 bounded `hbo` records. -/
@@ -308,16 +308,16 @@ theorem cx_cFromPG_value (pv gv : Nat) :
 
 /-! ### §2b THE WORD -/
 
-/-- ★ the `List.range` fold `valN_sum` hands back IS `Rail.bitWord`. -/
+/-- the `List.range` fold `valN_sum` hands back IS `Rail.bitWord`. -/
 theorem bitWord_eq_foldl (b : Nat → Bool) : ∀ w,
     bitWord b w = (List.range w).foldl (fun acc j => acc + boolN (b j) * 2 ^ j) 0 := by
   intro w
   simpa only [boolN, ite_mul, one_mul, zero_mul] using
     FormalRV.QParamSpec.BasisReadoutEvent.bitWord_eq_foldl b w
 
-/-- ★★★★★★ **`cWordPG(n, p, g)` IS THE WORD WHOSE BIT `j` IS THE CARRY INTO POSITION `j`.**
+/-- **`cWordPG(n, p, g)` IS THE WORD WHOSE BIT `j` IS THE CARRY INTO POSITION `j`.**
 
-⚠ THE FUEL IS `F + (n + 2)`: the `Σ` itself costs one `.app`, and its body must afford
+THE FUEL IS `F + (n + 2)`: the `Σ` itself costs one `.app`, and its body must afford
 `cFromPG` at the LARGEST index the binder reaches, which is `n`. -/
 theorem cx_cWordPG_value (pv gv n F : Nat) (c : Ctx) (Ne Pe Ge : SExpr)
     (hN : SExpr.evalF cxDefs (F + (n + 1)) c Ne = (n : ℂ))
@@ -342,7 +342,7 @@ theorem cx_cWordPG_value (pv gv n F : Nat) (c : Ctx) (Ne Pe Ge : SExpr)
     valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
   refine Eq.trans (valN_sum cxDefs (F + (n + 1)) c' "j" _ _ (n + 1)
     (fun j => boolN (cPG pv gv j) * 2 ^ j) hbd (fun j hj => ?_)) ?_
-  · -- ★ the body at trip `j`: `cFromPG` gets fuel `(F + n - j) + (j + 1) = F + (n + 1)`, which is
+  · -- the body at trip `j`: `cFromPG` gets fuel `(F + n - j) + (j + 1) = F + (n + 1)`, which is
     --   why the budget had to be stated as a SUM and not as a bound.
     have hsplit : F + (n + 1) = (F + n - j) + (j + 1) := by omega
     have hsplit' : F + (n + 1) = (F + n - j) + j + 1 := by omega
@@ -360,12 +360,12 @@ theorem cx_cWordPG_value (pv gv n F : Nat) (c : Ctx) (Ne Pe Ge : SExpr)
 
 /-! ## §3 THE ANCILLA LAYOUT
 
-⚠ `qclaPLevel` at level `s` targets `qx + (n − n/2^(s−1)) + r` for `1 ≤ r < n/2^s`, and at `s ≥ 2`
+`qclaPLevel` at level `s` targets `qx + (n − n/2^(s−1)) + r` for `1 ≤ r < n/2^s`, and at `s ≥ 2`
 its CONTROLS are level `s−1`'s targets — a DIFFERENT block of the SAME band.  So `ccxLevel_at`'s
 two disjointness hypotheses are exactly the claim that the blocks do not overlap, and that is an
 arithmetic fact about `⌊n/2^s⌋` rather than a band separation the `requires` could supply.
 
-★ Indexed by the CHILD level `t = s − 1` so that no `Nat` subtraction appears in an exponent. -/
+Indexed by the CHILD level `t = s − 1` so that no `Nat` subtraction appears in an exponent. -/
 
 /-- the base of the block level `t+1` writes, as the artifact computes it. -/
 def pBase (n t : Nat) : Nat := n - n / 2 ^ t
@@ -373,11 +373,11 @@ def pBase (n t : Nat) : Nat := n - n / 2 ^ t
 theorem pBase_zero (n : Nat) : pBase n 0 = 0 := by
   rw [pBase, Nat.pow_zero, Nat.div_one, Nat.sub_self]
 
-/-- ★★★★★ **THE BLOCKS ARE ORDERED AND DO NOT OVERLAP.**  Level `t+1` occupies
+/-- **THE BLOCKS ARE ORDERED AND DO NOT OVERLAP.**  Level `t+1` occupies
 `[pBase n t + 1, pBase n t + n/2^(t+1))` and level `t+2` starts at `pBase n (t+1) + 1`, which is at
 or above where level `t+1` stopped.
 
-⚠ The whole content is `2·⌊n/2^(t+1)⌋ ≤ ⌊n/2^t⌋`, i.e. `2·⌊m/2⌋ ≤ m` — the ONE place the halving
+The whole content is `2·⌊n/2^(t+1)⌋ ≤ ⌊n/2^t⌋`, i.e. `2·⌊m/2⌋ ≤ m` — the ONE place the halving
 is not exact, and the reason the tree fits in `n` ancilla rather than `n log n`. -/
 theorem pBase_step (n t : Nat) : pBase n t + n / 2 ^ (t + 1) ≤ pBase n (t + 1) + 1 := by
   have hhalf : n / 2 ^ (t + 1) = n / 2 ^ t / 2 := by
@@ -390,18 +390,18 @@ theorem pBase_step (n t : Nat) : pBase n t + n / 2 ^ (t + 1) ≤ pBase n (t + 1)
 
 /-! ## §4 ONE P LEVEL, LOWERED
 
-⚠⚠ **TWO LEMMAS, BECAUSE THE CIRCUIT HAS TWO BRANCHES.**  `qclaPLevel`'s body is
+**TWO LEMMAS, BECAUSE THE CIRCUIT HAS TWO BRANCHES.**  `qclaPLevel`'s body is
 `ite (isZero (s − 1)) … …`, resolved at ELABORATION time, so at a SYMBOLIC `s` it does not reduce
 at all.  Level `1` reads the `qb` band; every level above reads the ancilla block the level below
 wrote.  Splitting here is not a convenience — it is the artifact's own branch.
 
-★ Both are `F + 4`, and each fuel is a constructor: `call`, `forRange`, `ite`, `CCX`.
+Both are `F + 4`, and each fuel is a constructor: `call`, `forRange`, `ite`, `CCX`.
 
-⚠ THE LOOP STARTS AT `r = 1`, so cell `k` is trip `r = k + 1` and every base below carries one
+THE LOOP STARTS AT `r = 1`, so cell `k` is trip `r = k + 1` and every base below carries one
 extra step.  `qclaGLevel` starts at `r = 0` and `qclaCLevel` at `r = 1`; getting this wrong shifts
 a whole level by one block and still type-checks. -/
 
-/-- ⚠⚠ **LITERAL ARGS, AND THAT IS WHAT MAKES THESE ENV-GENERIC.**  `elabAt`'s call arm
+/-- **LITERAL ARGS, AND THAT IS WHAT MAKES THESE ENV-GENERIC.**  `elabAt`'s call arm
 LITERALISES its arguments before substituting, so a call written with `GExpr.var` and the same call
 written with `GExpr.lit` of the looked-up value are the SAME elaboration.  Stating the two lemmas
 below at literals frees them from the caller's `VarEnv` SHAPE — which matters because
@@ -464,15 +464,15 @@ theorem qclaPLevel_lower_up (dim n qb st qx t F : Nat) (env venv : VarEnv) :
 
 /-! ## §5 WHAT ONE P LEVEL COMPUTES
 
-★ `pSpan_P_step` does the arithmetic; everything here is about WHICH WIRE holds what. -/
+`pSpan_P_step` does the arithmetic; everything here is about WHICH WIRE holds what. -/
 
-/-- ★ a two-bit block is just the two bits. -/
+/-- a two-bit block is just the two bits. -/
 theorem pSpan_two (p a : Nat) : pSpan p a 2 = (Nat.testBit p a && Nat.testBit p (a + 1)) := by
   rw [show (2 : Nat) = 1 + 1 from rfl, pSpan_split p a 1 1, pSpan_one, pSpan_one]
 
-/-- ★★★★★ **LEVEL 1 READS THE `qb` BAND AND WRITES WIDTH-2 BLOCKS.**
+/-- **LEVEL 1 READS THE `qb` BAND AND WRITES WIDTH-2 BLOCKS.**
 
-⚠ `hfresh` is the ancilla's `|0⟩`: without it the `CCX` would XOR onto whatever was there and the
+`hfresh` is the ancilla's `|0⟩`: without it the `CCX` would XOR onto whatever was there and the
 level would not COMPUTE the block, it would toggle it. -/
 theorem pLevel_one_value (n qb st qx p : Nat) (hst : 0 < st) (f : BasisFn)
     (hbits : ∀ i, i < n → f (qb + st * i) = Nat.testBit p i)
@@ -503,7 +503,7 @@ theorem pLevel_one_value (n qb st qx p : Nat) (hst : 0 < st) (f : BasisFn)
     show (2 : Nat) ^ 1 * (1 + k) = 2 * (1 + k) from by ring,
     show (2 : Nat) ^ 1 = 2 from by norm_num, pSpan_two]
 
-/-- ★★★★★★ **LEVEL `t+2` MERGES THE LEVEL BELOW.**  This is `pSpan_P_step`, wired: the two
+/-- **LEVEL `t+2` MERGES THE LEVEL BELOW.**  This is `pSpan_P_step`, wired: the two
 controls hold the two children and the target is fresh. -/
 theorem pLevel_up_value (n qx p t : Nat) (f : BasisFn)
     (hchild : ∀ r, 1 ≤ r → r < n / 2 ^ (t + 1) →
@@ -536,9 +536,9 @@ theorem pLevel_up_value (n qx p t : Nat) (f : BasisFn)
     show (2 : Nat) ^ (t + 1) * (2 * (1 + k)) = 2 ^ (t + 1) * (2 * (1 + k)) from rfl]
   exact pSpan_P_step p (t + 1) (1 + k)
 
-/-! ### §5b ⚠ ANTI-VACUITY — the level is not constant, and it reads `p`
+/-! ### §5b ANTI-VACUITY — the level is not constant, and it reads `p`
 
-★ `n = 8`, `qb = 0`, `st = 2`, `qx = 20`, `p = 207 = 0b11001111`.  The three width-2 blocks
+`n = 8`, `qb = 0`, `st = 2`, `qx = 20`, `p = 207 = 0b11001111`.  The three width-2 blocks
 `[2,4)`, `[4,6)`, `[6,8)` read `11`, `00`, `11`, so level 1 must write `true`, `false`, `true` —
 a level that ignored `p`, or read the wrong wire, could not produce all three. -/
 
@@ -546,7 +546,7 @@ a level that ignored `p`, or read the wrong wire, could not produce all three. -
 
 `qclaPRounds` is `for 1 ≤ s < lg: qclaPLevel(…, s)`, so its cell at loop index `k` is level
 `s = k + 1` — and THAT is why `pLevelGate`'s two arms are indexed `0` and `t + 1` rather than `1`
-and `t + 2`.  ★ Both arms are written with `pBase`, so level `m`'s targets are uniformly
+and `t + 2`.  Both arms are written with `pBase`, so level `m`'s targets are uniformly
 `qx + pBase n m + 1 + k`; §7 needs that uniformity and `pBase_zero` is what buys it. -/
 
 noncomputable def pLevelGate (n qb st qx : Nat) : Nat → Gate
@@ -587,7 +587,7 @@ theorem qclaPRounds_lower (dim n lg qb st qx F : Nat) (env venv : VarEnv) :
 
 /-! ## §7 WHAT THE P ROUNDS COMPUTE
 
-⚠⚠ **THE INDUCTION IS OVER LEVELS, AND EVERY LEVEL READS THE ONE BELOW IT.**  So the invariant
+**THE INDUCTION IS OVER LEVELS, AND EVERY LEVEL READS THE ONE BELOW IT.**  So the invariant
 cannot be "level `m`'s block is right" — it has to be "EVERY level below `m` is right", and the
 step needs three things at once: the CHILD block (from the IH), its own targets still FRESH (from
 `pRounds_off`, because the blocks are disjoint), and that disjointness (§3's `pBase_step`). -/
@@ -599,7 +599,7 @@ theorem pBase_mono (n : Nat) {t u : Nat} (h : t ≤ u) : pBase n t ≤ pBase n u
   rw [pBase, pBase]
   omega
 
-/-- ★ level `t`'s block sits strictly BELOW level `u`'s, for `t < u` — the blocks are ORDERED, not
+/-- level `t`'s block sits strictly BELOW level `u`'s, for `t < u` — the blocks are ORDERED, not
 merely distinct, which is what lets a single `<` discharge every disjointness side goal. -/
 theorem pBlock_lt (n t u r : Nat) (htu : t < u) (hr : r < n / 2 ^ (t + 1)) :
     pBase n t + r < pBase n u + 1 := by
@@ -607,7 +607,7 @@ theorem pBlock_lt (n t u r : Nat) (htu : t < u) (hr : r < n / 2 ^ (t + 1)) :
   have h2 := pBase_mono n (show t + 1 ≤ u from htu)
   omega
 
-/-- ★ …and every block stays inside the `n`-wire ancilla band.  ⚠ `r < n/2^(m+1)` is what forces
+/-- …and every block stays inside the `n`-wire ancilla band.  `r < n/2^(m+1)` is what forces
 `n/2^m ≥ 2`; at an EMPTY block the bound would be false and there is nothing to prove. -/
 theorem pBlock_lt_n (n m r : Nat) (hr : r < n / 2 ^ (m + 1)) : pBase n m + r < n := by
   have hhalf : n / 2 ^ (m + 1) = n / 2 ^ m / 2 := by rw [pow_succ, Nat.div_div_eq_div_mul]
@@ -615,7 +615,7 @@ theorem pBlock_lt_n (n m r : Nat) (hr : r < n / 2 ^ (m + 1)) : pBase n m + r < n
   rw [pBase]
   omega
 
-/-- ★ one level touches only its own block. -/
+/-- one level touches only its own block. -/
 theorem pLevelGate_off (n qb st qx m : Nat) (f : BasisFn) (w : Nat)
     (hw : ∀ k, k < n / 2 ^ (m + 1) - 1 → w ≠ qx + pBase n m + 1 + k) :
     Gate.applyNat (pLevelGate n qb st qx m) f w = f w := by
@@ -629,7 +629,7 @@ theorem pLevelGate_off (n qb st qx m : Nat) (f : BasisFn) (w : Nat)
       rw [show qx + pBase n (t + 1) + 1 + 1 * k = qx + pBase n (t + 1) + 1 + k from by ring]
       exact hw k hk
 
-/-- ★★ the rounds leave everything off the ancilla blocks — the `qb` band included — as they found
+/-- the rounds leave everything off the ancilla blocks — the `qb` band included — as they found
 it.  This is what carries `hbits` and the `|0⟩` through the whole tree. -/
 theorem pRounds_off (n qb st qx : Nat) (f : BasisFn) (w : Nat) :
     ∀ m, (∀ t, t < m → ∀ k, k < n / 2 ^ (t + 1) - 1 → w ≠ qx + pBase n t + 1 + k) →
@@ -643,23 +643,23 @@ theorem pRounds_off (n qb st qx : Nat) (f : BasisFn) (w : Nat) :
         pLevelGate_off n qb st qx M _ w (fun k hk => hw M (by omega) k hk),
         ih (fun t ht k hk => hw t (by omega) k hk)]
 
-/-! ### §7b ⚠ ANTI-VACUITY — the ROUNDS really merge
+/-! ### §7b ANTI-VACUITY — the ROUNDS really merge
 
-★ `n = 8`, `qb = 0`, `st = 2`, `qx = 20`, `p = 243 = 0b11110011`, two levels run.
+`n = 8`, `qb = 0`, `st = 2`, `qx = 20`, `p = 243 = 0b11110011`, two levels run.
 
     width-2 blocks   [2,4) = 00 → false      [4,6) = 11 → true    [6,8) = 11 → true
     width-4 block    [4,8) = 1111 → true
 
 So ONE run of the rounds leaves `false` at level 1's first block and `true` at level 2's — the
-level-2 value is the AND of the two level-1 values above it, which is exactly the merge.  ⚠ A tree
+level-2 value is the AND of the two level-1 values above it, which is exactly the merge.  A tree
 that never ran its second level, or that read the wrong child block, could not produce both.
 
-⚠ `qx + pBase 8 1 + 1 = 20 + 4 + 1 = 25` is the wire the CONCRETE elaboration of `qclaPLevel` at
+`qx + pBase 8 1 + 1 = 20 + 4 + 1 = 25` is the wire the CONCRETE elaboration of `qclaPLevel` at
 `s = 2` targets — the same `25` that appears in the `#eval` this file's §4 was read off. -/
 
 /-! ## §8 ONE G LEVEL, LOWERED
 
-`qclaGLevel` has the same two-branch shape as `qclaPLevel` and the same `F + 4`, but ⚠ **its loop
+`qclaGLevel` has the same two-branch shape as `qclaPLevel` and the same `F + 4`, but **its loop
 starts at `r = 0`, not `r = 1`** — so cell `k` is trip `r = k` and none of §4's `+1` shifts apply.
 Level `s` targets `qz + 2^s (r+1)`, i.e. exactly the multiples of `2^s` in `(0, n]`. -/
 
@@ -725,7 +725,7 @@ theorem qclaGLevel_lower_up (dim n qb st qz qx t F : Nat) (env venv : VarEnv) :
 ⭐ §9's `up` arm is `gSpan_G_step` VERBATIM — the merge, the operand order and the widths all come
 from `CarryTreeBasis`, and everything here is about WHICH WIRE holds what. -/
 
-/-- ★★★★★ **LEVEL 1 MERGES ADJACENT BITS.**  The `qz` band starts holding `|2g⟩`, so wire `j` holds
+/-- **LEVEL 1 MERGES ADJACENT BITS.**  The `qz` band starts holding `|2g⟩`, so wire `j` holds
 `g_(j−1)` = `gSpan p g (j−1) 1`; level 1 turns each even wire into a width-2 generate. -/
 theorem gLevel_one_value (n qb st qz p g : Nat) (hst : 0 < st) (f : BasisFn)
     (hzg : ∀ j, 1 ≤ j → j ≤ n → f (qz + j) = Nat.testBit g (j - 1))
@@ -752,15 +752,15 @@ theorem gLevel_one_value (n qb st qz p g : Nat) (hst : 0 < st) (f : BasisFn)
     show (2 : Nat) ^ 1 = 1 + 1 from by norm_num,
     gSpan_split p g (2 * k) 1 1, gSpan_one, gSpan_one, pSpan_one,
     show 2 * k + 1 - 1 = 2 * k from by omega, show 2 * k + 2 - 1 = 2 * k + 1 from by omega]
-  -- ⚠ `ccxLevel_at` returns `target ^^ (control₁ && control₂)` in the CIRCUIT's order; §2 states
+  -- `ccxLevel_at` returns `target ^^ (control₁ && control₂)` in the CIRCUIT's order; §2 states
   --   the law with the PROPAGATE first.  Same value, and this is the one `Bool` step that says so.
   cases Nat.testBit g (2 * k + 1) <;> cases Nat.testBit g (2 * k) <;>
     cases Nat.testBit p (2 * k + 1) <;> rfl
 
-/-- ★★★★★★ **LEVEL `t+2` IS `gSpan_G_step`.**  The target holds the UPPER half's generate, the
+/-- **LEVEL `t+2` IS `gSpan_G_step`.**  The target holds the UPPER half's generate, the
 `qz` control the LOWER half's, and the `qx` control the upper half's propagate.
 
-⚠ Every bound here is staged through `Nat.mul_le_mul_left` / `Nat.div_mul_le_self` before `omega`
+Every bound here is staged through `Nat.mul_le_mul_left` / `Nat.div_mul_le_self` before `omega`
 sees it: omega cannot divide by a SYMBOLIC `2^(t+1)`, nor multiply two atoms, so asking it to do
 either directly fails with a counterexample that looks like a real gap and is not one. -/
 theorem gLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
@@ -778,12 +778,12 @@ theorem gLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
   have hpow : (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 := by ring
   have hhalf : n / 2 ^ (t + 2) = n / 2 ^ (t + 1) / 2 := by
     rw [show t + 2 = (t + 1) + 1 from by omega, pow_succ, Nat.div_div_eq_div_mul]
-  -- ★ the block index bound, in the ONE form omega can chain
+  -- the block index bound, in the ONE form omega can chain
   have hA2 : 2 * (k + 1) ≤ n / 2 ^ (t + 1) := by
     have h1 : k + 1 ≤ n / 2 ^ (t + 2) := hk
     rw [hhalf] at h1
     omega
-  -- ★ `j ≤ n` for every wire this cell touches
+  -- `j ≤ n` for every wire this cell touches
   have hfitAll : ∀ c, c ≤ 2 * (k + 1) → 2 ^ (t + 1) * c ≤ n := by
     intro c hc
     have h1 : 2 ^ (t + 1) * c ≤ 2 ^ (t + 1) * (n / 2 ^ (t + 1)) :=
@@ -791,7 +791,7 @@ theorem gLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
     have h2 : 2 ^ (t + 1) * (n / 2 ^ (t + 1)) ≤ n := by
       rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ (t + 1))
     omega
-  -- ★ `A * (x + 1) - A = A * x`, three times
+  -- `A * (x + 1) - A = A * x`, three times
   have hsub1 : 2 ^ (t + 1) * (2 * (k + 1)) - 2 ^ (t + 1) = 2 ^ (t + 1) * (2 * k + 1) := by
     rw [show 2 ^ (t + 1) * (2 * (k + 1)) = 2 ^ (t + 1) * (2 * k + 1) + 2 ^ (t + 1) from by ring]
     exact Nat.add_sub_cancel _ _
@@ -804,7 +804,7 @@ theorem gLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
   rw [ccxLevel_at (qz + 2 ^ (t + 1)) (2 ^ (t + 2)) (qx + pBase n t + 1) 2
       (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (by omega) f (n / 2 ^ (t + 2))
       (fun i _ j _ => by
-        -- ⚠ NOT `omega` on `he` directly: after `hpow` the equation contains `2^(t+1) * 2 * i`,
+        -- NOT `omega` on `he` directly: after `hpow` the equation contains `2^(t+1) * 2 * i`,
         --   an atom times a VARIABLE, which omega cannot see through.  Re-associating BOTH sides
         --   into `2^(t+1) * _` first turns it into one cancellation.
         intro he
@@ -848,15 +848,15 @@ theorem gLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
       (pSpan p (2 ^ (t + 1) * (2 * k + 1)) (2 ^ (t + 1)))]
   exact gSpan_G_step p g (t + 1) k
 
-/-! ### §9b ⚠ ANTI-VACUITY — the G level really PROPAGATES a carry
+/-! ### §9b ANTI-VACUITY — the G level really PROPAGATES a carry
 
-★ `n = 8`, `qb = 0`, `st = 2`, `qz = 100`, `g = 1` (a carry born at position 0), and the propagate
+`n = 8`, `qb = 0`, `st = 2`, `qz = 100`, `g = 1` (a carry born at position 0), and the propagate
 word switched between `p = 2` (`p₁ = 1`) and `p = 0`.
 
     gSpan p g 0 2  =  g₁ ⊕ (p₁ && g₀)  =  0 ⊕ (p₁ && 1)
 
 so the merged wire is `true` exactly when `p₁` is set: at `p = 2` the carry travels through
-position 1, at `p = 0` it dies there.  ⚠ A level that dropped the `&&`, or read the wrong `qb`
+position 1, at `p = 0` it dies there.  A level that dropped the `&&`, or read the wrong `qb`
 wire, would give the same answer to both. -/
 
 /-! ## §10 THE G ROUNDS, LOWERED
@@ -906,10 +906,10 @@ state after level `s` as `Z[j] = gSpan p g (j − 2^e) (2^e)` with `e = min(ν j
     after `m` levels, EVERY MULTIPLE OF `2^m` holds its width-`2^m` generate.
 
 That is exactly `gLevel_up_value`'s `hzprev`, and it is exactly what level `m` re-establishes at
-`m + 1` — the wires with `ν j < m` are along for the ride and never consulted.  ★ Carrying `ν`
+`m + 1` — the wires with `ν j < m` are along for the ride and never consulted.  Carrying `ν`
 through the induction would have been a second, harder proof about the same circuit. -/
 
-/-- ★ one G level touches only the multiples of `2^(m+1)`. -/
+/-- one G level touches only the multiples of `2^(m+1)`. -/
 theorem gLevelGate_off (n qb st qz qx m : Nat) (f : BasisFn) (w : Nat)
     (hw : ∀ k, k < n / 2 ^ (m + 1) → w ≠ qz + 2 ^ (m + 1) * (k + 1)) :
     Gate.applyNat (gLevelGate n qb st qz qx m) f w = f w := by
@@ -935,26 +935,26 @@ theorem gRounds_off (n qb st qz qx : Nat) (f : BasisFn) (w : Nat) :
         gLevelGate_off n qb st qz qx M _ w (fun k hk => hw M (by omega) k hk),
         ih (fun t ht k hk => hw t (by omega) k hk)]
 
-/-! ### §11b ⚠ ANTI-VACUITY — a carry really travels the WHOLE tree
+/-! ### §11b ANTI-VACUITY — a carry really travels the WHOLE tree
 
-★ `n = 4`, `qb = 0`, `st = 2`, `qz = 100`, `qx = 20`, `g = 1` (a carry born at position 0), two G
+`n = 4`, `qb = 0`, `st = 2`, `qz = 100`, `qx = 20`, `g = 1` (a carry born at position 0), two G
 levels.  Wire `qz + 4` then holds the carry OUT of `[0, 4)`, and switching one propagate bit
 switches it:
 
     p = 0b1110   c₁=1, c₂=1, c₃=1, c₄=1   the carry crosses all four positions
     p = 0b1010   c₁=1, c₂=1, c₃=0, c₄=0   it dies at position 2, where p₂ = 0
 
-⚠ This is the FULL round induction, not one level: the answer at `qz + 4` is produced by level 2
+This is the FULL round induction, not one level: the answer at `qz + 4` is produced by level 2
 reading what level 1 left at `qz + 2`, and by the P tree's block at `qx + 1`. -/
 
 /-! ## §12 ONE C LEVEL, LOWERED
 
-⚠ THE THIRD SET OF INDEX CONVENTIONS IN ONE GADGET.  `qclaCLevel`'s `if` tests `s = 0` (not
+THE THIRD SET OF INDEX CONVENTIONS IN ONE GADGET.  `qclaCLevel`'s `if` tests `s = 0` (not
 `s − 1 = 0` as the P and G levels do), its loop starts at `r = 1`, and its trip count is
 `(n/2^s + 1)/2 − 1` — a CEILING half, not a floor.  Level `s` targets `qz + 2^s (2r+1)`: the wires
 whose 2-adic valuation is EXACTLY `s`, which is precisely the set the G rounds left half-finished.
 
-★ Both branches are `F + 4` again, and both were read off a concrete elaboration first
+Both branches are `F + 4` again, and both were read off a concrete elaboration first
 (`s = 0, 1, 2` at `n = 8`; at `s = 2` the trip count is already `0` and the level is `skip`). -/
 
 abbrev qcCallCLevel (n qb st qz qx s : Nat) : Circ := Circ.call "qclaCLevel"
@@ -1015,10 +1015,10 @@ theorem qclaCLevel_lower_up (dim n qb st qz qx t F : Nat) (env venv : VarEnv) :
 
 /-! ## §13 WHAT ONE C LEVEL COMPUTES — both arms are `gSpan_C_step`
 
-★ A C level merges a FINISHED PREFIX `[0, 2^(s+1) r)` with the block `[2^(s+1) r, 2^s(2r+1))` its
+A C level merges a FINISHED PREFIX `[0, 2^(s+1) r)` with the block `[2^(s+1) r, 2^s(2r+1))` its
 target already holds.  That is §3's third step, and both arms cite it unchanged. -/
 
-/-- ★★★★★ **LEVEL 0.**  The `qb` band supplies the one-bit propagate; the even wire below supplies
+/-- **LEVEL 0.**  The `qb` band supplies the one-bit propagate; the even wire below supplies
 the finished carry. -/
 theorem cLevel_zero_value (n qb st qz p g : Nat) (hst : 0 < st) (f : BasisFn)
     (hzodd : ∀ r, 1 ≤ r → 2 * r + 1 ≤ n → f (qz + (2 * r + 1)) = gSpan p g (2 * r) 1)
@@ -1044,9 +1044,9 @@ theorem cLevel_zero_value (n qb st qz p g : Nat) (hst : 0 < st) (f : BasisFn)
     hbits (2 * (1 + k)) (by omega), Bool.and_comm]
   exact gSpan_C_step p g 0 (1 + k)
 
-/-- ★★★★★★ **LEVEL `t+1` IS `gSpan_C_step`.**  Same three reads, one block up.
+/-- **LEVEL `t+1` IS `gSpan_C_step`.**  Same three reads, one block up.
 
-⚠ Every cell is fitted from its OWN index (`hfitc`).  An earlier draft bounded cell `j`'s wire by
+Every cell is fitted from its OWN index (`hfitc`).  An earlier draft bounded cell `j`'s wire by
 cell `k`'s — but `j` and `k` are INDEPENDENT indices of the same level and there is no `j ≤ k`.
 `omega` refused it, and it was right to. -/
 theorem cLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
@@ -1066,7 +1066,7 @@ theorem cLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
   have hpow : (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 := by ring
   have hdml : 2 ^ (t + 1) * (n / 2 ^ (t + 1)) ≤ n := by
     rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ (t + 1))
-  -- ★ omega cannot divide by a symbolic `2^(t+1)`; `generalize` makes the quotient a variable.
+  -- omega cannot divide by a symbolic `2^(t+1)`; `generalize` makes the quotient a variable.
   have hcell : ∀ i, i < (n / 2 ^ (t + 1) + 1) / 2 - 1 → 2 * (1 + i) < n / 2 ^ (t + 1) := by
     intro i hi
     generalize hA : n / 2 ^ (t + 1) = A at hi ⊢
@@ -1117,24 +1117,24 @@ theorem cLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
 
 /-! ## §14 THE ν-BRIDGE — what the G rounds leave at a wire of valuation EXACTLY `e`
 
-⚠⚠ **§11 IS NOT ENOUGH FOR §13, AND THIS IS THE GAP.**  §11 says: after `m` levels, every multiple
+**§11 IS NOT ENOUGH FOR §13, AND THIS IS THE GAP.**  §11 says: after `m` levels, every multiple
 of `2^m` holds its width-`2^m` generate.  A C level at `s = e` reads the wire `qz + 2^e u` with `u`
 ODD — whose valuation is exactly `e` — and asks what it holds after ALL `lg` G levels, not after
 `e` of them.
 
-★ THE ANSWER IS THAT NOTHING ABOVE LEVEL `e` TOUCHES IT.  G level `t` writes only multiples of
+THE ANSWER IS THAT NOTHING ABOVE LEVEL `e` TOUCHES IT.  G level `t` writes only multiples of
 `2^(t+1)`, and an odd multiple of `2^e` is not one of those once `t ≥ e`.  So the value is still
 what §11 established at `m = e`, and this section is that argument. -/
 
 /-! ## §15 THE C ROUNDS, LOWERED — the FIRST DESCENDING loop in this file
 
-⚠⚠ `qclaCRounds` is `for lg > s ≥ 0`, which elaborates through `unrollDown`, NOT `unrollAsc`.  The
+`qclaCRounds` is `for lg > s ≥ 0`, which elaborates through `unrollDown`, NOT `unrollAsc`.  The
 tree it builds is `downGate`, whose recursion changes the **SEED** rather than the tail
 (`Rail` §12b: *"a THIRD distinct induction … `Elab.lean` says outright that the descending shape
 has no seed-independent peel rule"*).  So §6/§10 are not the template here, and the seed has to be
 generalised — `toBaseCom_downFrom_gate` already does that, which is why this section is short.
 
-★ The binder carries NO `lo` offset: `forRangeDown` binds `("s", k)` directly, where the ascending
+The binder carries NO `lo` offset: `forRangeDown` binds `("s", k)` directly, where the ascending
 loops bind `("s", lo + k)`.  Cell `k` is therefore level `s = k` exactly, and `cLevelGate`'s arms
 are indexed `0` and `t + 1` to match the artifact's own `if s = 0`. -/
 
@@ -1172,7 +1172,7 @@ theorem qclaCRounds_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
   exact toBaseCom_downFrom_gate [] venv 0 _ (cLevelGate n qb st qz qx) hcell lg
     Circ.skip Gate.I rfl
 
-/-- ★ the descending tree, peeled at the OUTSIDE: level `0` runs LAST.  ⚠ This is the recursion the
+/-- the descending tree, peeled at the OUTSIDE: level `0` runs LAST.  This is the recursion the
 C-rounds induction will run on — `downGate_succ_outer` shifts the FAMILY, not the trip count, so
 the invariant has to be stated over an arbitrary starting level. -/
 theorem applyNat_cRun_succ (n qb st qz qx : Nat) (f : BasisFn) (s d : Nat) :
@@ -1190,21 +1190,21 @@ theorem applyNat_cRun_succ (n qb st qz qx : Nat) (f : BasisFn) (s d : Nat) :
 
 /-! ## §16 WHAT THE C ROUNDS COMPUTE
 
-★ THE INVARIANT: after the levels `s+d−1 … s` have run, EVERY MULTIPLE OF `2^s` holds `cPG`.
+THE INVARIANT: after the levels `s+d−1 … s` have run, EVERY MULTIPLE OF `2^s` holds `cPG`.
 
-⚠ Three cases at the step, and only one of them is the circuit doing work:
+Three cases at the step, and only one of them is the circuit doing work:
   - `u` EVEN — the wire is a multiple of `2^(s+1)`, level `s` never targets it, and the IH has it;
   - `u = 1` — never targeted either (the loop starts at `r = 1`), and it is ALREADY `cPG` because
     the G rounds left `gSpan p g (2^s − 2^s) (2^s) = gSpan p g 0 (2^s)` there;
   - `u = 2r+1`, `r ≥ 1` — level `s`'s own cell, which is §13.
 
-★ THE `u = 1` CASE IS WHY `qclaCLevel` CAN START ITS LOOP AT `r = 1`: the tree's leftmost wire at
+THE `u = 1` CASE IS WHY `qclaCLevel` CAN START ITS LOOP AT `r = 1`: the tree's leftmost wire at
 every level is already finished the moment the G rounds end.  A reader who assumed the loop was
 `0`-based would be looking for a gate that does not exist. -/
 
-/-- ★ one C level touches only the ODD multiples of `2^e` strictly above `2^e` itself.
+/-- one C level touches only the ODD multiples of `2^e` strictly above `2^e` itself.
 
-⚠ THE `≤ n` CLAUSE IS CARRIED, not dropped: the transports below need it (`hqbz`/`hqxz` are stated
+THE `≤ n` CLAUSE IS CARRIED, not dropped: the transports below need it (`hqbz`/`hqxz` are stated
 for wire indices inside the register), and it is available because a cell's index is bounded by the
 level's own trip count. -/
 theorem cLevelGate_off (n qb st qz qx e : Nat) (f : BasisFn) (w : Nat)
@@ -1251,10 +1251,10 @@ theorem cRun_off (n qb st qz qx : Nat) (f : BasisFn) (w : Nat) :
 
 ⭐⭐ **NOTHING IS RE-COMPUTED HERE.**  `qclaPRoundsInv` runs the SAME levels as `qclaPRounds`, in
 the opposite order, and each level is an INVOLUTION — so the composite is the identity on `qx` by
-`Rail.downGate_ascGate_cancel`, with no reference to what the levels compute.  ★ The G and C rounds
+`Rail.downGate_ascGate_cancel`, with no reference to what the levels compute.  The G and C rounds
 in between never touch `qx`, which is why the cancellation still applies across them.
 
-⚠ THE LOOP CARRIES AN `if s ≠ 0`, so its cell is a `Circ.ite` and `pInvLevelGate 0` is `Gate.I`.
+THE LOOP CARRIES AN `if s ≠ 0`, so its cell is a `Circ.ite` and `pInvLevelGate 0` is `Gate.I`.
 That is also the index shift: `qclaPLevel s` for `s = k+1` is `pLevelGate k`. -/
 
 noncomputable def pInvLevelGate (n qb st qx : Nat) : Nat → Gate
@@ -1310,9 +1310,9 @@ theorem qclaPRoundsInv_lower (dim n lg qb st qx F : Nat) (env venv : VarEnv) :
   exact toBaseCom_downFrom_gate [] venv 0 _ (pInvLevelGate n qb st qx) hcell lg
     Circ.skip Gate.I rfl
 
-/-- ★★★★★ **EACH P LEVEL IS AN INVOLUTION** — the layout fact, spent once.
+/-- **EACH P LEVEL IS AN INVOLUTION** — the layout fact, spent once.
 
-⚠ Level `0`'s controls are in the `qb` band and its targets in `qx`; every level above has BOTH in
+Level `0`'s controls are in the `qb` band and its targets in `qx`; every level above has BOTH in
 `qx`, one block apart.  Two different disjointness arguments, one conclusion. -/
 theorem pLevelGate_involutive (n qb st qx : Nat) (hst : 0 < st)
     (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
@@ -1356,7 +1356,7 @@ theorem pLevelGate_involutive (n qb st qx : Nat) (hst : 0 < st)
 
 `qclaCarry`'s body is four calls, RIGHT-nested as `seq c₁ (seq c₂ (seq c₃ c₄))`.
 
-⚠ **EVERY `seq` COSTS A FUEL, AND THEY ARE NOT ALL AT THE SAME DEPTH.**  At body fuel `F + 10`
+**EVERY `seq` COSTS A FUEL, AND THEY ARE NOT ALL AT THE SAME DEPTH.**  At body fuel `F + 10`
 the first call sits at `F + 9`, the second at `F + 8`, and the last TWO at `F + 7` — so the four
 round lemmas are instantiated at four DIFFERENT `F`s to land on one common fuel.  The `+ 11` is
 that plus the `call` itself. -/
@@ -1407,7 +1407,7 @@ theorem qclaCarry_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
     (qclaCRounds_lower dim n lg qb st qz qx (F + 1) env venv) ?_
   exact qclaPRoundsInv_lower dim n lg qb st qx F env venv
 
-/-- ★ the four stages, in the order the channel applies them. -/
+/-- the four stages, in the order the channel applies them. -/
 theorem applyNat_carryGate (n lg qb st qz qx : Nat) (f : BasisFn) :
     Gate.applyNat (carryGate n lg qb st qz qx) f
       = Gate.applyNat (downGate (pInvLevelGate n qb st qx) Gate.I lg)
@@ -1417,18 +1417,18 @@ theorem applyNat_carryGate (n lg qb st qz qx : Nat) (f : BasisFn) :
 
 /-! ## §19 THE FRAME FOR THE P INVERSE — the last obligation before the row
 
-⚠⚠ §17 restores `qx` from the state THE P ROUNDS LEFT.  In `qclaCarry` the uncompute's actual
+§17 restores `qx` from the state THE P ROUNDS LEFT.  In `qclaCarry` the uncompute's actual
 input is that state after the G and C rounds have run: it AGREES with it on `qb ∪ qx` (those rounds
 write only `qz`) without being EQUAL to it.  Turning agreement-before into agreement-after is what
 `Rail.downGate_frame` does, and `pFrame` is the relation it is instantiated at. -/
 
 /-! ## §20 THE COMPOSITE'S ACTION — the four stages, chained
 
-★ NOTHING NEW IS PROVED HERE.  Every band fact comes from §7/§14/§16/§19 and every "this stage
+NOTHING NEW IS PROVED HERE.  Every band fact comes from §7/§14/§16/§19 and every "this stage
 left that band alone" from the corresponding `_off`.  What the section supplies is the ORDER and
 the bookkeeping that lets each stage's output be the next one's hypothesis. -/
 
-/-- ★ the P-inverse tree leaves `qz` alone — its targets are all in `qx`. -/
+/-- the P-inverse tree leaves `qz` alone — its targets are all in `qx`. -/
 theorem pInvTree_off (n qb st qx lg : Nat) (w : Nat)
     (hw : ∀ t k, k < n / 2 ^ (t + 1) - 1 → w ≠ qx + pBase n t + 1 + k) (f : BasisFn) :
     Gate.applyNat (downGate (pInvLevelGate n qb st qx) Gate.I lg) f w = f w :=
@@ -1439,27 +1439,27 @@ theorem pInvTree_off (n qb st qx lg : Nat) (w : Nat)
       | succ j => exact pLevelGate_off n qb st qx j h w (fun m hm => hw j m hm))
     lg Gate.I (fun _ => rfl) f
 
-/-! ### §20b ⚠ ANTI-VACUITY — the WHOLE tree, end to end
+/-! ### §20b ANTI-VACUITY — the WHOLE tree, end to end
 
-★ `n = 4`, `lg = 2`, `qb = 0`, `st = 2`, `qz = 100`, `qx = 20`, `g = 1` (a carry born at position
+`n = 4`, `lg = 2`, `qb = 0`, `st = 2`, `qz = 100`, `qx = 20`, `g = 1` (a carry born at position
 0), and the propagate word switched between `p = 0b1110` and `p = 0b1010`.  All four stages run.
 
     p = 0b1110   c₄ = 1   the carry crosses all four positions
     p = 0b1010   c₄ = 0   it dies at position 2, where p₂ = 0
 
-⚠ AND THE ANCILLA COMES BACK in both cases — which is the claim §17/§19 exist for, checked here on
+AND THE ANCILLA COMES BACK in both cases — which is the claim §17/§19 exist for, checked here on
 a run that actually used it. -/
 
 /-! ## §21 THE ENCODING — from three band facts to ONE function equality
 
-⚠ §20 says what the circuit does ON the three bands.  `specTriple` wants an equality of `BasisFn`s,
+§20 says what the circuit does ON the three bands.  `specTriple` wants an equality of `BasisFn`s,
 i.e. at EVERY wire — so the missing half is that OFF the targets nothing moves, on either side.
 Both writers build from `fun _ => false` over the same three bands, so away from them the two sides
 are `false` for the same reason. -/
 
-/-- ★ the composite touches only its own targets.
+/-- the composite touches only its own targets.
 
-⚠⚠ THE HYPOTHESES ARE THE TARGET SETS, NOT THE BANDS, and the difference is load-bearing: wire
+THE HYPOTHESES ARE THE TARGET SETS, NOT THE BANDS, and the difference is load-bearing: wire
 `qz + 0` lies IN the `qz` band and is written by NOTHING — the G levels start at `qz + 2^(e+1)` and
 the C levels at `qz + 3·2^e`.  A version phrased over the band would be unusable exactly there, and
 `qz + 0` is where the carry-in lives. -/
@@ -1475,7 +1475,7 @@ theorem carryGate_off (n lg qb st qz qx : Nat) (f : BasisFn) (w : Nat)
     gRounds_off n qb st qz qx _ w lg (fun e _ k hk => hzG e k hk),
     pRounds_off n qb st qx _ w (lg - 1) (fun t _ k hk => hx t k hk)]
 
-/-- ★ the two `qz`-target families both fit inside the band, which is what lets a band-level
+/-- the two `qz`-target families both fit inside the band, which is what lets a band-level
     disjointness hypothesis discharge `carryGate_off`'s target-level ones. -/
 theorem qz_target_fits (n : Nat) :
     (∀ e k, k < n / 2 ^ (e + 1) → 2 ^ (e + 1) * (k + 1) ≤ n) := by
@@ -1488,15 +1488,15 @@ theorem qz_target_fits (n : Nat) :
 
 /-! ## §22 WELL-TYPEDNESS — six conditions per `CCX`, three level families
 
-⚠ `Gate.WellTyped` for a `CCX` wants THREE bounds and THREE distinctness facts, and the row has to
-supply all six for every cell of every level.  ★ The distinctness of the two CONTROLS is the one a
+`Gate.WellTyped` for a `CCX` wants THREE bounds and THREE distinctness facts, and the row has to
+supply all six for every cell of every level.  The distinctness of the two CONTROLS is the one a
 layout argument forgets: two controls that alias make the gate something other than a `CCX`.
 
-⚠⚠ EACH LEVEL IS UNFOLDED WITH AN EXPLICIT `show` BEFORE `ccxLevel_wellTyped` IS APPLIED.  Without
+EACH LEVEL IS UNFOLDED WITH AN EXPLICIT `show` BEFORE `ccxLevel_wellTyped` IS APPLIED.  Without
 it the trip count stays a METAVARIABLE, every cell hypothesis reads `k < ?m`, and the arithmetic
 side goals fail with counterexamples that look like missing facts and are not.
 
-★ THE LEMMAS ARE PER LEVEL FAMILY, not per composite, because `qclaCarryInv` is built from the
+THE LEMMAS ARE PER LEVEL FAMILY, not per composite, because `qclaCarryInv` is built from the
 SAME four families in different orders — inlining them would have made the inverse re-prove all of
 it. -/
 
@@ -1681,23 +1681,23 @@ theorem cLevelGate_wellTyped (dim n qb st qz qx m : Nat) (hst : 0 < st) (h0d : 0
 
 /-! ## §23 THE ROW
 
-★ `specTriple_of_basis_relabel` is the right arm: BOTH `assumes` and `ensures` are basis writers,
+`specTriple_of_basis_relabel` is the right arm: BOTH `assumes` and `ensures` are basis writers,
 so neither the `.smul` phase driver nor the Σ driver applies.  It asks for two things — that the
 channel RELABELS, and that the relabelled assignment matches the `ensures` cells — and §20/§21/§22
 have both. -/
 
 /-! ## §24 THE WELD AND THE WITNESS
 
-⚠ §23 is about `carryGate`.  THE WELD is what says `carryGate` is the circuit the `.prog` actually
+§23 is about `carryGate`.  THE WELD is what says `carryGate` is the circuit the `.prog` actually
 elaborates to — without it the row would be a true theorem about a Lean definition and not about
 `CainXu2026.prog`. -/
 
 /-! ## §25 THE G AND C LEVELS ARE INVOLUTIONS TOO
 
-★ §17 needed this of the P levels; `qclaCarryInv` needs it of all three families, because it runs
+§17 needed this of the P levels; `qclaCarryInv` needs it of all three families, because it runs
 `P ; C⁻¹ ; G⁻¹ ; P⁻¹` and every join telescopes only if each cell is self-inverse.
 
-⚠ THE CROSS-INDEX DISJOINTNESS (`∀ i, ∀ j`) IS WHAT `ccxLevel_involutive` ASKS FOR, and it is
+THE CROSS-INDEX DISJOINTNESS (`∀ i, ∀ j`) IS WHAT `ccxLevel_involutive` ASKS FOR, and it is
 strictly more than §22's same-index tuples: a control of cell `i` must miss the target of cell `j`
 for EVERY `j`, or the second pass would read a value the first pass moved. -/
 
@@ -1727,7 +1727,7 @@ theorem gLevelGate_involutive (n qb st qz qx : Nat) (hst : 0 < st)
         (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (n / 2 ^ (t + 2))) _ = _
       refine ccxLevel_involutive _ _ _ _ _ _ (by omega) _ (fun i _ j _ => ?_)
         (fun i hi j hj => ?_) f
-      · -- ★ an ODD multiple of `2^(t+1)` is never an EVEN one
+      · -- an ODD multiple of `2^(t+1)` is never an EVEN one
         intro he
         have e1 : qz + 2 ^ (t + 1) + 2 ^ (t + 2) * i = qz + 2 ^ (t + 1) * (2 * i + 1) := by
           rw [hpow]; ring
@@ -1806,7 +1806,7 @@ concatenation `P G C P⁻¹ P C⁻¹ G⁻¹ P⁻¹` from the middle outwards: `P
 then `PP⁻¹`.  Four cancellations, two in each direction — which is why `Rail` needed BOTH
 `downGate_ascGate_cancel` and `ascGate_downGate_cancel`, neither of which follows from the other.
 
-★ THE WHOLE CARRY TREE IS IRRELEVANT HERE.  A proof that re-derived `cWordPG` and then inverted it
+THE WHOLE CARRY TREE IS IRRELEVANT HERE.  A proof that re-derived `cWordPG` and then inverted it
 would repeat §7–§20 backwards; this one never mentions `gSpan`. -/
 
 noncomputable def gInvLevelGate (n qb st qz qx : Nat) : Nat → Gate
@@ -1821,7 +1821,7 @@ noncomputable def carryInvGate (n lg qb st qz qx : Nat) : Gate :=
 
 /-! ## §27 `qclaCarryInv`, LOWERED
 
-⚠ THE TWO INVERSE ROUND LOOPS RUN THE OPPOSITE WAY FROM THEIR FORWARD TWINS, AND ONLY ONE OF THEM
+THE TWO INVERSE ROUND LOOPS RUN THE OPPOSITE WAY FROM THEIR FORWARD TWINS, AND ONLY ONE OF THEM
 CARRIES AN `if`: `qclaCRoundsInv` is `for 0 ≤ s < lg` (ASCENDING, no guard), while
 `qclaGRoundsInv` is `for lg + 1 > s ≥ 0: if s ≠ 0` (DESCENDING, guarded).  So the C inverse builds
 an `ascGate` and the G inverse a `downGate` over `gInvLevelGate`. -/
@@ -1935,7 +1935,7 @@ theorem qclaCarryInv_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
 
 /-! ## §28 THE INVERSE ROW
 
-★ `qclaCarryInv`'s `assumes` IS `qclaCarry`'s `ensures` and vice versa, so this is §23 with the
+`qclaCarryInv`'s `assumes` IS `qclaCarry`'s `ensures` and vice versa, so this is §23 with the
 two writers swapped and `carryInvGate_enc` in place of `carryGate_enc`. -/
 
 qparmspec_def cxCarryInvReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
@@ -1947,10 +1947,10 @@ qparmspec_def cxCarryInvReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
     qclaInitP(n-1, qa+st, qb+st, st)          for 0 ≤ k < n-1: CX (…+st*k, …+st*k)
     qclaCarry(n, lg, qb, st, qz, qx)
 
-★ THE FIRST TWO ARE ALREADY `CcxLevelBasis` LEVELS — `ccxLevel qa st qb st (qz+1) 1 n` and
+THE FIRST TWO ARE ALREADY `CcxLevelBasis` LEVELS — `ccxLevel qa st qb st (qz+1) 1 n` and
 `cxLevel (qa+st) st (qb+st) st (n-1)` — so nothing new is unrolled here.
 
-⚠ `qclaInitP` IS CALLED AT WIDTH `n − 1` FROM INDEX 1, which is why bit `0` of the `qb` band keeps
+`qclaInitP` IS CALLED AT WIDTH `n − 1` FROM INDEX 1, which is why bit `0` of the `qb` band keeps
 its input value; `CarryTreeBasis` §6's `p₀` exemption is that call site, seen from the other end. -/
 
 theorem qclaInitG_lower_gate (dim n qa qb st qz F : Nat) (env venv : VarEnv) :
@@ -2006,10 +2006,10 @@ theorem qclaInitP_lower_gate (dim m qa qb st F : Nat) (env venv : VarEnv) :
 
 and §6's `cPG_eq_carryAtB` turns the last into the `carryWord` the block's `ensures` names.
 
-★ THE TWO WORDS ARE NAMED HERE so the row can talk about them: `g = u &&& v` and
+THE TWO WORDS ARE NAMED HERE so the row can talk about them: `g = u &&& v` and
 `p = xorN(n, u − u%2, v)`, which is the artifact's own spelling. -/
 
-/-- ⚠ bit 0 is the only one `u − u%2` changes — which is why `qclaInitP`'s width-`n−1` call from
+/-- bit 0 is the only one `u − u%2` changes — which is why `qclaInitP`'s width-`n−1` call from
 index 1 produces exactly this word. -/
 theorem testBit_clear_low (u i : Nat) (hi : 1 ≤ i) :
     Nat.testBit (u - u % 2) i = Nat.testBit u i := by
@@ -2018,17 +2018,17 @@ theorem testBit_clear_low (u i : Nat) (hi : 1 ≤ i) :
   rw [show u - u % 2 = u / 2 * 2 ^ 1 from by omega, Nat.testBit_mul_two_pow]
   simp [Nat.testBit_add_one]
 
-/-- ★ the propagate word the two `Init` stages leave on the `qb` band. -/
+/-- the propagate word the two `Init` stages leave on the `qb` band. -/
 def cmpP (n u v : Nat) : Nat := xorNN n (u - u % 2) v
 
-/-- ★ …and the generate word they leave on `qz`. -/
+/-- …and the generate word they leave on `qz`. -/
 def cmpG (u v : Nat) : Nat := u &&& v
 
 theorem testBit_cmpG (u v i : Nat) :
     Nat.testBit (cmpG u v) i = (Nat.testBit u i && Nat.testBit v i) := by
   rw [cmpG, Nat.testBit_and]
 
-/-- ★★ `cmpP` MEETS `cPG_eq_carryAtB`'s HYPOTHESIS — above bit 0, and unconditionally, because
+/-- `cmpP` MEETS `cPG_eq_carryAtB`'s HYPOTHESIS — above bit 0, and unconditionally, because
 `u`,`v` and `cmpP` are all below `2^n`. -/
 theorem testBit_cmpP (n u v : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) :
     ∀ i, 1 ≤ i → Nat.testBit (cmpP n u v) i = xor (Nat.testBit u i) (Nat.testBit v i) := by
@@ -2044,7 +2044,7 @@ theorem testBit_cmpP (n u v : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) :
     rw [h1, h2, h3]
     rfl
 
-/-- ★★★★★★ **THE (p,g) CARRY OF `qclaCompute`'S TWO WORDS IS THE RIPPLE CARRY OF `u` AND `v`.** -/
+/-- **THE (p,g) CARRY OF `qclaCompute`'S TWO WORDS IS THE RIPPLE CARRY OF `u` AND `v`.** -/
 theorem cPG_cmp_eq_carryAtB (n u v : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) :
     ∀ k, cPG (cmpP n u v) (cmpG u v) k = carryAtB u v k :=
   cPG_eq_carryAtB u v _ _ (testBit_cmpG u v) (testBit_cmpP n u v hu hv)
@@ -2057,12 +2057,12 @@ theorem bitWord_cPG_cmp (n u v : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) (w : Nat
 
 /-! ## §32 THE VALUE CHAIN FOR `carryAt` / `carryWord`
 
-⚠⚠ `qclaCompute`'s `ensures` names `carryWord(n,u,v)`, which is a `Σ` over `carryAt`, which is a
+`qclaCompute`'s `ensures` names `carryWord(n,u,v)`, which is a `Σ` over `carryAt`, which is a
 RECURSIVE `define` whose body calls `maj3` — three `define`s deep.  **AN UNRESOLVED `app`
 EVALUATES TO `0` SILENTLY**, so without this section the row would be green about the constant
 zero on the whole `qz` band.
 
-⚠ **EACH LEVEL COSTS TWO FUELS, NOT ONE.**  `carryAt k` unfolds to a `maj3` application whose
+**EACH LEVEL COSTS TWO FUELS, NOT ONE.**  `carryAt k` unfolds to a `maj3` application whose
 ARGUMENTS include `carryAt (k-1)`, and an `.app` spends one fuel before its arguments are
 evaluated — so the recursion descends through `maj3` as well as through itself.  The budget is
 `2k + 1`, and at `k + 1` the chain would silently read a SHORTER carry. -/
@@ -2077,7 +2077,7 @@ abbrev maj3Body : SExpr :=
   SExpr.xor (.var "z")
     (SExpr.mul (SExpr.xor (.var "u") (.var "z")) (SExpr.xor (.var "v") (.var "z")))
 
-/-- ★ `define maj3(u, v, z) = z ⊕ ((u ⊕ z) * (v ⊕ z))`. -/
+/-- `define maj3(u, v, z) = z ⊕ ((u ⊕ z) * (v ⊕ z))`. -/
 theorem cx_maj3_lookup : cxDefs.find? (fun q => q.1 == "maj3")
     = some ("maj3", { params := ["u", "v", "z"], body := maj3Body }) := rfl
 
@@ -2089,11 +2089,11 @@ abbrev carryAtBody : SExpr :=
        SExpr.app "bit" [.var "v", (SExpr.var "k").sub (.lit 1)],
        SExpr.app "bit" [.var "u", (SExpr.var "k").sub (.lit 1)]])
 
-/-- ★ `define carryAt(0,…) = cin`, `carryAt(k+1,…) = maj3(carryAt(k,…), bit(v,k), bit(u,k))`. -/
+/-- `define carryAt(0,…) = cin`, `carryAt(k+1,…) = maj3(carryAt(k,…), bit(v,k), bit(u,k))`. -/
 theorem cx_carryAt_lookup : cxDefs.find? (fun q => q.1 == "carryAt")
     = some ("carryAt", { params := ["k", "u", "v", "cin"], body := carryAtBody }) := rfl
 
-/-- ★ `define carryWord(n,u,v) = Σ j < n+1 . carryAt(j,u,v,0) * 2^j`. -/
+/-- `define carryWord(n,u,v) = Σ j < n+1 . carryAt(j,u,v,0) * 2^j`. -/
 theorem cx_carryWord_lookup : cxDefs.find? (fun q => q.1 == "carryWord")
     = some ("carryWord",
         { params := ["n", "u", "v"],
@@ -2101,7 +2101,7 @@ theorem cx_carryWord_lookup : cxDefs.find? (fun q => q.1 == "carryWord")
             (SExpr.mul (SExpr.app "carryAt" [.var "j", .var "u", .var "v", .lit 0])
               ((SExpr.lit 2).pow (.var "j"))) }) := rfl
 
-/-- ⚠ the unfold with the vars list WRITTEN OUT — see `carryAt_unfold` for why. -/
+/-- the unfold with the vars list WRITTEN OUT — see `carryAt_unfold` for why. -/
 theorem cx_maj3_unfold (F : Nat) (c : Ctx) (A B Z : SExpr) :
     SExpr.evalF cxDefs (F + 1) c (SExpr.app "maj3" [A, B, Z])
       = SExpr.evalF cxDefs F
@@ -2130,14 +2130,14 @@ theorem cx_maj3_value (F : Nat) (c : Ctx) (A B Z : SExpr) (a b z : Bool)
       { c with vars := [("u", SExpr.evalF cxDefs F c A), ("v", SExpr.evalF cxDefs F c B),
                         ("z", SExpr.evalF cxDefs F c Z)] ++ c.vars } (SExpr.var "z")
       = ((boolN z : Nat) : ℂ) := valN_var _ _ _ _ _ (by exact hz)
-  -- ⚠ OUTERMOST FIRST: `← boolN_mul` cannot fire while the head is still an `xor`.
+  -- OUTERMOST FIRST: `← boolN_mul` cannot fire while the head is still an `xor`.
   rw [show maj3B a b z = xor z (xor a z && xor b z) from rfl, ← boolN_xor, ← boolN_mul,
     ← boolN_xor, ← boolN_xor]
   exact valN_xor _ _ _ _ _ _ _ hz'
     (valN_mul _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hu' hz')
       (valN_xor _ _ _ _ _ _ _ hv' hz'))
 
-/-- ⚠ THE UNFOLD WITH THE VARS LIST WRITTEN OUT.  `evalF_app_any` carries them as
+/-- THE UNFOLD WITH THE VARS LIST WRITTEN OUT.  `evalF_app_any` carries them as
 `params.zip (List.map …)`, which `rw` cannot see through — the value hypotheses would be trapped
 inside a mapped lambda.  `cFromPG_unfold` is the same trick. -/
 theorem carryAt_unfold (F : Nat) (c : Ctx) (Ke Ue Ve Ce : SExpr) :
@@ -2151,7 +2151,7 @@ theorem carryAt_unfold (F : Nat) (c : Ctx) (Ke Ue Ve Ce : SExpr) :
   evalF_app_any cxDefs F c "carryAt" "carryAt" _ _ cx_carryAt_lookup
 
 set_option maxHeartbeats 2000000 in
-/-- ★★★★★★ **`carryAt(k, u, v, 0)` IS `CarryTreeBasis.carryAtB`.**  ⚠ Fuel `2k + 1`: the
+/-- **`carryAt(k, u, v, 0)` IS `CarryTreeBasis.carryAtB`.**  Fuel `2k + 1`: the
 recursion descends through `maj3` as well as through itself. -/
 theorem cx_carryAt_value (uv vv : Nat) :
     ∀ (k F : Nat) (c : Ctx) (Ke Ue Ve Ce : SExpr),
@@ -2221,7 +2221,7 @@ theorem cx_carryAt_value (uv vv : Nat) :
         rw [carryAtB_succ, show F + (2 * K + 2) = (F + (2 * K + 1)) + 1 from by omega]
         exact cx_maj3_value (F + (2 * K + 1)) c' _ _ _ _ _ _ hrec hbv hbu
 
-/-- ⚠ the unfold with the vars list WRITTEN OUT. -/
+/-- the unfold with the vars list WRITTEN OUT. -/
 theorem carryWord_unfold (F : Nat) (c : Ctx) (Ne Ue Ve : SExpr) :
     SExpr.evalF cxDefs (F + 1) c (SExpr.app "carryWord" [Ne, Ue, Ve])
       = SExpr.evalF cxDefs F
@@ -2234,9 +2234,9 @@ theorem carryWord_unfold (F : Nat) (c : Ctx) (Ne Ue Ve : SExpr) :
   evalF_app_any cxDefs F c "carryWord" "carryWord" _ _ cx_carryWord_lookup
 
 set_option maxHeartbeats 4000000 in
-/-- ★★★★★★ **`carryWord(n, u, v)` IS THE WORD WHOSE BIT `j` IS THE RIPPLE CARRY INTO `j`.**
+/-- **`carryWord(n, u, v)` IS THE WORD WHOSE BIT `j` IS THE RIPPLE CARRY INTO `j`.**
 
-⚠ FUEL `F + (2n + 2)`: the `Σ` costs one `.app`, and its body must afford `carryAt` at the LARGEST
+FUEL `F + (2n + 2)`: the `Σ` costs one `.app`, and its body must afford `carryAt` at the LARGEST
 index the binder reaches — which is `n`, at `2n + 1`. -/
 theorem cx_carryWord_value (uv vv n F : Nat) (c : Ctx) (Ne Ue Ve : SExpr)
     (hN : SExpr.evalF cxDefs (F + (2 * n + 1)) c Ne = ((n : Nat) : ℂ))
@@ -2253,7 +2253,7 @@ theorem cx_carryWord_value (uv vv n F : Nat) (c : Ctx) (Ne Ue Ve : SExpr)
     valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
   refine Eq.trans (valN_sum cxDefs (F + (2 * n + 1)) c' "j" _ _ (n + 1)
     (fun j => boolN (carryAtB uv vv j) * 2 ^ j) hbd (fun j hj => ?_)) ?_
-  · -- ★ `carryAt j` gets fuel `(F + 2n − 2j) + (2j + 1) = F + 2n + 1`, which is why the budget
+  · -- `carryAt j` gets fuel `(F + 2n − 2j) + (2j + 1) = F + 2n + 1`, which is why the budget
     --   had to be stated as a SUM: each trip spends a different split of the same total.
     have hsplit : F + (2 * n + 1) = (F + 2 * n - 2 * j) + (2 * j + 1) := by omega
     have hfix : F + 2 * n - 2 * j + 2 * j = F + 2 * n := by omega
@@ -2269,7 +2269,7 @@ theorem cx_carryWord_value (uv vv n F : Nat) (c : Ctx) (Ne Ue Ve : SExpr)
 
 /-! ## §34 `qclaCompute`'s ROW
 
-★ ONLY THE **PRE** ENCODING IS NEEDED.  `specTriple_of_basis_relabel`'s first obligation compares
+ONLY THE **PRE** ENCODING IS NEEDED.  `specTriple_of_basis_relabel`'s first obligation compares
 the `ensures` CELLS against `act c'`, and `computeGate_action` already gives `act` on all four
 bands — so unlike §21 there is no second encoding to build and no `funext` over all wires. -/
 
@@ -2278,16 +2278,16 @@ qparmspec_def cxComputeReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 
 /-! ## §35 **THE `qclaCompute` ROW**
 
-★ Same driver as §23.  ⚠ THE FUEL IS `F + (2n + 2)`, AND IT IS THE `carryWord` CHAIN THAT SETS IT
+Same driver as §23.  THE FUEL IS `F + (2n + 2)`, AND IT IS THE `carryWord` CHAIN THAT SETS IT
 (§33): `xorN` would have been happy with `n + 1`.  A writer's values are all read at the SAME fuel
 as its bands, so the whole row is priced by its most deeply nested `define`. -/
 
 /-! ## §36 THE WELD AND THE WITNESS FOR `qclaCompute`
 
-⚠ §35 is about `computeGate`.  THE WELD is what says `computeGate` is the circuit the `.prog`
+§35 is about `computeGate`.  THE WELD is what says `computeGate` is the circuit the `.prog`
 actually elaborates to — without it the row would be a true theorem about a Lean definition. -/
 
-/-! ## §37 ⚠⚠⚠ THE `requires` COLUMN WAS ONE WIRE SHORT — WHAT WAS WRONG AND WHY
+/-! ## §37 THE `requires` COLUMN WAS ONE WIRE SHORT — WHAT WAS WRONG AND WHY
 
 `qclaInitG` writes the band `q[qz + 1, qz + n + 1)`, and for THAT band
 `∀ i < n . ∀ j < n . qX + st*i ≠ qz + j + 1` is exactly right.  Four blocks whose `qz` band is one
@@ -2295,7 +2295,7 @@ wire WIDER — `q[qz, qz + n + 1)`, because they own the carry-IN — copied the
 so never separated their operand bands from `qz + 0`.  A second copy of the same slip left
 `∀ i < n . ∀ j < n . qz + i ≠ qx + j` one wire short at the TOP of the same band.
 
-⚠⚠ THAT IS NOT A MISSING CONVENIENCE — IT MAKES THE ROW **FALSE**, NOT MERELY UNPROVABLE.  Two
+THAT IS NOT A MISSING CONVENIENCE — IT MAKES THE ROW **FALSE**, NOT MERELY UNPROVABLE.  Two
 bands demanding opposite bits at one wire make `Writer.proj` a PRODUCT containing
 `proj w true * proj w false = 0`, so the whole projector vanishes and `satisfiesWriter` reads
 `0 = ρ`.  `BasisRail.satisfiesWriter_wire_collision_forces_zero` is that argument, machine-checked
@@ -2303,28 +2303,28 @@ and general.  Concretely: `qb + st*0 = qz + 0` forces `p`'s bit 0 to `false` in 
 (the `|2g⟩` band is written last), while the `ensures` demands both `bit(p,0)` and
 `bit(cWordPG …, 0) = false` there.
 
-★ THE ARTIFACT IS REPAIRED: all four blocks now say `∀ j < n + 1 . … ≠ qz + j` and
+THE ARTIFACT IS REPAIRED: all four blocks now say `∀ j < n + 1 . … ≠ qz + j` and
 `∀ i < n + 1 . qz + i ≠ qx + j`, which is the form `qclaOutOfPlace`/`qclaInPlace`
 — the CALLERS — had been stating all along.  The file was inconsistent with itself.
-★ NO PROVED ROW MOVES: §23/§28/§35 were always stated with the honest `∀ j ≤ n` hypotheses, so the
+NO PROVED ROW MOVES: §23/§28/§35 were always stated with the honest `∀ j ≤ n` hypotheses, so the
 repair CLOSES the gap between what the rows consume and what the blocks promise rather than
 changing either.
 
-⚠ THE REMAINING GAP, NAMED: a row's hypotheses are still written by hand beside the block instead
+THE REMAINING GAP, NAMED: a row's hypotheses are still written by hand beside the block instead
 of being DERIVED from `SpecBlock.pre`, so nothing but this section stops the two drifting again.
 Deriving them needs `SProp'.holds` elimination lemmas and is a corpus-wide change, not a CainXu
 one. -/
 
 /-! ## §38 `qclaComputeInv` — THE SECOND ENCODING, AND THE COMPOSITE'S FRAME
 
-⚠ THE INVERSE ROW IS THE ONE THAT NEEDS `computeGate_enc` (a `BasisFn` equality at EVERY wire),
+THE INVERSE ROW IS THE ONE THAT NEEDS `computeGate_enc` (a `BasisFn` equality at EVERY wire),
 where §35 needed only the CELLS: its `act` is `computeInvGate` applied to the POST encoding, and
 the only cheap way to know that state is to say the forward circuit produced it.  §21 is the same
 argument one band narrower. -/
 
 /-! ## §39 `qclaComputeInv` — THE THREE STAGES REVERSED
 
-★ `qclaCompute` runs `G ; P ; Carry`; `qclaComputeInv` runs `CarryInv ; P ; G`.  The middle two
+`qclaCompute` runs `G ; P ; Carry`; `qclaComputeInv` runs `CarryInv ; P ; G`.  The middle two
 cancel because `cxLevel`/`ccxLevel` are involutions, the outer two because §26 already showed the
 carry tree telescopes — so the composite cancellation costs three rewrites and says NOTHING about
 carries, exactly as §26 said nothing about them. -/
@@ -2378,26 +2378,26 @@ qparmspec_def cxComputeInvReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 
     qclaCompute(n, lg, qa, qb, st, qz, qx)      qz ⟵ carry word, qb ⟵ propagate word
     qclaSumOut(n, qb, st, qz)                   qz ⟵ carry ⊕ propagate, on the LOW n wires
-    CX(qa, qz)                                  ⚠ repairs bit 0, which `qclaInitP` never touched
+    CX(qa, qz)                                  repairs bit 0, which `qclaInitP` never touched
     qclaInitP(n - 1, qa + st, qb + st, st)      qb ⟵ v again
 
 ⭐ **THIS IS THE ROW THE WHOLE LANE WAS FOR**: `ensures |u + v⟩`, a real addition, not a word named
 after one.  §32's value chain gave `carryWord`; `CarryAddBridge` is what says that word IS the
 ripple carry, and therefore that `c_j ⊕ u_j ⊕ v_j` IS `testBit (u + v) j`.
 
-⚠ THE `CX(qa, qz)` IS NOT AN AFTERTHOUGHT.  `qclaInitP` runs from index 1, so `qb` bit 0 keeps
+THE `CX(qa, qz)` IS NOT AN AFTERTHOUGHT.  `qclaInitP` runs from index 1, so `qb` bit 0 keeps
 `v₀` and never becomes `u₀ ⊕ v₀`; this single CX is where `u₀` finally reaches the sum, and it is
 the whole reason the artifact's `ensures` on `qclaCompute` says `xorN(n, u − u%2, v)`. -/
 
 /-! ## §42 WHAT `qclaOutOfPlace` COMPUTES
 
-⚠⚠ **THE SUM BIT IS `c ⊕ u ⊕ v` AND THE TOP BIT IS THE CARRY-OUT** — `CarryAddBridge` is where
+**THE SUM BIT IS `c ⊕ u ⊕ v` AND THE TOP BIT IS THE CARRY-OUT** — `CarryAddBridge` is where
 those become `Nat.testBit (u + v)`, and it does so by meeting `Adder.carry`, which the Arithmetic
 rail already tied to addition.  NO NEW ARITHMETIC HAPPENS HERE. -/
 
 /-! ## §43 **THE `qclaOutOfPlace` ROW** — `ensures |u + v⟩`
 
-★ THE FUEL DROPS BACK TO `F + 2`.  §35 needed `F + (2n + 2)` because its `ensures` named
+THE FUEL DROPS BACK TO `F + 2`.  §35 needed `F + (2n + 2)` because its `ensures` named
 `carryWord`; this one names `u + v`, which is an SExpr `add` and costs no fuel at all.  ⇒ A ROW'S
 FUEL IS A PROPERTY OF ITS `ensures` TEXT, NOT OF ITS CIRCUIT — the circuit here is strictly bigger
 than `qclaCompute`'s. -/
@@ -2408,7 +2408,7 @@ qparmspec_def cxOutOfPlaceReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 /-! ## §44 `qclaInPlace` — EIGHT STAGES, LOWERED
 
     1  qclaInitG(n - 1, qa, qb, st, qz)          qz ⟵ generate word, width n-1
-    2  qclaInitP(n, qa, qb, st)                  ⚠ FULL WIDTH, FROM INDEX 0 — unlike `qclaCompute`
+    2  qclaInitP(n, qa, qb, st)                  FULL WIDTH, FROM INDEX 0 — unlike `qclaCompute`
     3  qclaCarry(n - 1, LGM, qb, st, qz, qx)     qz ⟵ the carries of (u, v)
     4  qclaSumIn(n - 1, qb + st, st, qz + 1)     qb ⟵ THE SUM.  ⭐ the answer is already here
     5  qclaNotB(n - 1, qb, st)                   ═╗
@@ -2416,7 +2416,7 @@ qparmspec_def cxOutOfPlaceReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
     7  qclaComputeInv(n - 1, LGM, qa, qb, st, …)  ║ which they do WITHOUT `v` — see §7 of
     8  qclaNotB(n - 1, qb, st)                   ═╝ `CarryTreeBasis`.
 
-⚠ `LGM = lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))` is a NAT-SUBTRACTION IDIOM FOR AN `if`: it is
+`LGM = lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))` is a NAT-SUBTRACTION IDIOM FOR AN `if`: it is
 `lg - 1` when `n = 2^lg` and `lg` otherwise, which is exactly what the inner call's own
 `2^lg' ≤ n-1 < 2·2^lg'` needs.  Measured at every width to 19 before any of this was written. -/
 
@@ -2538,11 +2538,11 @@ theorem qclaInPlace_lower (dim n lg qa qb st qz qx F : Nat) (env venv : VarEnv) 
 
 /-! ## §45 THE TWO ARITHMETIC PRELIMINARIES — the width idiom, and the complemented sum
 
-⚠ Neither is deep, and both are the kind of thing that silently goes wrong: `lgIn` is a NAT
+Neither is deep, and both are the kind of thing that silently goes wrong: `lgIn` is a NAT
 SUBTRACTION STANDING IN FOR AN `if`, and `ipW` is where "complement the low `n-1` bits" becomes a
 number. -/
 
-/-- ★★ **`lgIn` REALLY IS THE INNER CALL'S OWN `lg`.**  The artifact writes
+/-- **`lgIn` REALLY IS THE INNER CALL'S OWN `lg`.**  The artifact writes
 `lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))` because the `.prog` grammar has no `if`; the term is
 `lg - 1` when `n = 2^lg` and `lg` otherwise, and BOTH branches land inside `qclaCarry`'s
 `2^lg' ≤ n-1 < 2·2^lg'`. -/
@@ -2559,20 +2559,20 @@ theorem lgIn_bounds (n lg : Nat) (h2n : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2
     rw [pow_add, pow_one]
   have hppos : 0 < (2 : Nat) ^ (lg - 1) := Nat.two_pow_pos _
   rcases Nat.eq_or_lt_of_le hlo with heq | hlt
-  · -- ★ `n = 2^lg`: the idiom evaluates to `lg - 1`
+  · -- `n = 2^lg`: the idiom evaluates to `lg - 1`
     have hgi : lgIn n lg = lg - 1 := by
       rw [lgIn, show n - 2 ^ lg = 0 from by omega]
       omega
     rw [hgi]
     omega
-  · -- ★ `n > 2^lg`: it evaluates to `lg`
+  · -- `n > 2^lg`: it evaluates to `lg`
     have hgi : lgIn n lg = lg := by
       rw [lgIn, show n - 2 ^ lg - (n - 2 ^ lg - 1) = 1 from by omega]
       omega
     rw [hgi]
     omega
 
-/-- ★ the value stages 5–6 are heading for: the sum with its low `n - 1` bits COMPLEMENTED. -/
+/-- the value stages 5–6 are heading for: the sum with its low `n - 1` bits COMPLEMENTED. -/
 def ipW (n s : Nat) : Nat := s ^^^ (2 ^ (n - 1) - 1)
 
 theorem testBit_ipW (n s i : Nat) :
@@ -2585,7 +2585,7 @@ theorem testBit_ipW (n s i : Nat) :
 must do it WITHOUT `v`, which stage 4 overwrote.  §7 of `CarryTreeBasis` is why that is possible;
 here it is spent, once, in `hZW`.
 
-⚠ STAGE 7 IS THE ONLY ONE THAT CANNOT BE TRACKED BAND BY BAND.  `computeInvGate` is known only
+STAGE 7 IS THE ONLY ONE THAT CANNOT BE TRACKED BAND BY BAND.  `computeInvGate` is known only
 through `computeInv_cancels`, which is an equality of WHOLE STATES — so this proof must produce a
 full `BasisFn` equality (`hC`) at that point, and that is why every intermediate needs an `off`
 fact and not just four band facts. -/
@@ -2602,7 +2602,7 @@ piece adder on EVERY piece, but its row names only ONE piece's bands — and `ba
 wire the writer does not name with `|0⟩`.  So every OTHER trip runs on a block that is entirely
 zero, where the adder computes `(0 + 0) mod 2ⁿ = 0` and writes back what was already there.
 
-★ No frame lemma, no locality argument: the other trips are literally the identity ON THIS INPUT,
+No frame lemma, no locality argument: the other trips are literally the identity ON THIS INPUT,
 which `ascGate_only_trip` then turns into "the loop IS its `p`-th trip". -/
 
 end FormalRV.Audit.CainXu2026.SemanticProof

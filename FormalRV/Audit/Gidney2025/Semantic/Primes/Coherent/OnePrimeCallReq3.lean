@@ -80,7 +80,7 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String → Nat
   (hr : SProp'.holds gDefs FL c oprow.requires) (k : Nat) (α : ℕ → ℂ)
 include hFL hv hT N hr
 
-/-- ★ the third loop's `requires` at its call context, at every reading -/
+/-- the third loop's `requires` at its call context, at every reading -/
 theorem req3 : SProp'.holds HoareLoop3Coherent.l3Defs FL
     (ampC ((ctx3 TB c v).withVar "rec" (k : ℂ)) α) draft.requires := by
   show SProp'.holds gDefs FL _ draft.requires

@@ -1,7 +1,7 @@
 /-
   FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment
   ═════════════════════════════════════════════════════
-  ★★★★★ **THE MEASURED-FRAGMENT COLLAPSE — STEP 1: the unitary half, on the `BaseCom` side.**
+  **THE MEASURED-FRAGMENT COLLAPSE — STEP 1: the unitary half, on the `BaseCom` side.**
 
   ## Why the existing collapse cannot reach the frozen program
 
@@ -19,7 +19,7 @@
   `Com.meas` is not unitary.  `c_eval (Com.meas n c₁ c₂) ρ = c_eval c₁ (P₁ρP₁†) + c_eval c₂ (P₀ρP₀†)`
   (`DensitySem.lean:40-43`), which annihilates the `n`-off-diagonal block, whereas `c_eval (embedU u)`
   is `ρ ↦ UρU†` — injective whenever `uc_eval u` is invertible (`uc_eval_unitary_of_wellTyped`).
-  ⚠ §3 records this as the definitional UNFOLDING (`meas_c_eval_is_a_branch_sum`), not as an
+  §3 records this as the definitional UNFOLDING (`meas_c_eval_is_a_branch_sum`), not as an
   impossibility proof — no theorem here proves "no `embedU` can equal a `meas` channel".  The unfolding
   is what the normal form is designed against; so the next increment (the alternating normal form `AltNF`, right-nested
   *unitary block ; measurement with unitary branches ; …*) starts from a stated fact rather than a
@@ -63,7 +63,7 @@ def flattenU {dim : Nat} : BaseCom dim → BaseUCom dim
   | Com.useq a b => UCom.seq (flattenU a) (flattenU b)
   | Com.meas _ _ _ => BaseUCom.ID 0
 
-/-- **★★★★★ THE COLLAPSE.**  Every measurement-free `BaseCom` is `c_equiv` to a SINGLE embedded
+/-- **THE COLLAPSE.**  Every measurement-free `BaseCom` is `c_equiv` to a SINGLE embedded
     unitary — and the target is `BaseUCom`, so `H`, `Rz` and both `ctrl` lowering arms are covered,
     which `Gate` could not express.
 
@@ -117,7 +117,7 @@ theorem measFree_of_measFreeB {dim : Nat} :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment.measFree_of_measFreeB
 
-/-- **★★★★ THE USABLE FORM.**  Boolean side condition in, named unitary out. -/
+/-- **THE USABLE FORM.**  Boolean side condition in, named unitary out. -/
 theorem collapses_of_measFreeB {dim : Nat} (hd : 0 < dim) (c : BaseCom dim)
     (h : measFreeB c = true) : c_equiv c (Com.embedU (flattenU c)) :=
   measFree_collapses hd c (measFree_of_measFreeB c h)
@@ -130,10 +130,10 @@ theorem collapses_of_measFreeB {dim : Nat} (hd : 0 < dim) (c : BaseCom dim)
 §3b confirms the fragment is a proper subset. §3c states the structural reason no `embedU` target can
 ever cover measurement — the fact the NEXT increment (`AltNF`) has to start from. -/
 
-/-- ⚠★★★ **WHAT THE STATEMENT WOULD SAY WITHOUT `measFree`.**  `flattenU` sends every `Com.meas` to
+/-- **WHAT THE STATEMENT WOULD SAY WITHOUT `measFree`.**  `flattenU` sends every `Com.meas` to
     `ID 0`, so dropping the hypothesis would assert that measurement is the identity channel.
 
-    ⚠ ATTRIBUTABILITY, STATED HONESTLY: this is a `rfl` restatement of `flattenU`'s own defining
+    ATTRIBUTABILITY, STATED HONESTLY: this is a `rfl` restatement of `flattenU`'s own defining
     equation.  It documents what the unguarded claim would be; it does NOT refute that claim, and it
     would still elaborate if `measFree` were weakened to accept `Com.meas`.  The load-bearing control
     is `flattenU_forgets_every_measurement` below. -/
@@ -142,7 +142,7 @@ theorem without_measFree_the_target_is_the_identity {dim : Nat} (n : Nat) (c₁ 
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment.without_measFree_the_target_is_the_identity
 
-/-- ⚠★★★★★ **THE ATTRIBUTABLE CONTROL: `flattenU` FORGETS EVERY MEASUREMENT.**
+/-- **THE ATTRIBUTABLE CONTROL: `flattenU` FORGETS EVERY MEASUREMENT.**
 
 Any two measurements — different wires, different branches — get the SAME target.  So if `measFree`
 were dropped, §1 would force all measurement channels to be equal to each other, and in particular a
@@ -155,20 +155,20 @@ theorem flattenU_forgets_every_measurement {dim : Nat} (n m : Nat) (a b c d : Ba
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment.flattenU_forgets_every_measurement
 
-/-- ⚠★★★ **THE FRAGMENT IS PROPER** — `Com.meas` is outside it, so §1 is not vacuously about
+/-- **THE FRAGMENT IS PROPER** — `Com.meas` is outside it, so §1 is not vacuously about
     everything. -/
 theorem meas_is_outside_the_fragment {dim : Nat} (n : Nat) (c₁ c₂ : BaseCom dim) :
     ¬ measFree (Com.meas n c₁ c₂) := by simp [measFree]
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment.meas_is_outside_the_fragment
 
-/-- ⚠★★★ …and `measFreeB` agrees, so the decidable gate really does exclude it. -/
+/-- …and `measFreeB` agrees, so the decidable gate really does exclude it. -/
 theorem measFreeB_rejects_meas {dim : Nat} (n : Nat) (c₁ c₂ : BaseCom dim) :
     measFreeB (Com.meas n c₁ c₂) = false := rfl
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment.measFreeB_rejects_meas
 
-/-- ★★★★ **THE STRUCTURAL REASON MEASUREMENT NEEDS A DIFFERENT TARGET.**  `c_eval` of a measurement is
+/-- **THE STRUCTURAL REASON MEASUREMENT NEEDS A DIFFERENT TARGET.**  `c_eval` of a measurement is
     a SUM of two conjugated branches (`DensitySem.lean:40-43`), whereas `c_eval` of an `embedU` is a
     single conjugation.  Stated as the definitional unfolding, so the next increment's normal form
     (`AltNF`: right-nested *unitary ; meas-with-unitary-branches ; …*) is designed against a fact.

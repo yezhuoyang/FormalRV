@@ -18,7 +18,7 @@
   because `ResourceModelPins.lp39_surgery_cost_is_logical_index_dependent` proves it selects a
   different cost inside one block.
 
-  ## ⚠ THE CODE IS NAMED BY ITS CONSTRUCTION, NOT BY `(family, distance)`
+  ## THE CODE IS NAMED BY ITS CONSTRUCTION, NOT BY `(family, distance)`
 
   `rotatedSurface(3)` has `n = 9`; `surfaceHGP(3)` has `n = 13`.  Both are distance-3 surface codes,
   44% apart in qubit count.  A surface that accepted `surface(3)` would not determine
@@ -29,9 +29,9 @@
   Path → text is `QParamSpec.Core.SourceLoad`, whose header states it *"depends on NOTHING but `IO`
   and `String`, so it couples nothing"* and exists precisely so two rails share one file-inclusion
   meaning.  Writing a second loader here would be the duplication the one-home rule forbids.
-  ⚠ It is in another agent's column; this module IMPORTS it and never edits it.
+  It is in another agent's column; this module IMPORTS it and never edits it.
 
-  ⚠ **THE STALENESS TRAP.**  Editing a `.qec` file changes nothing Lake tracks, so a build after
+  **THE STALENESS TRAP.**  Editing a `.qec` file changes nothing Lake tracks, so a build after
   such an edit REPLAYS.  After editing a `.qec`, make a content change to the `.lean` that reads it
   before believing any result, green or red.
 -/
@@ -39,8 +39,8 @@ import FormalRV.QParamQEC.Statements
 import FormalRV.QEC.Codes.LiftedProduct.LPSurgeryCostModel
 import FormalRV.QEC.CodeDimension
 import FormalRV.QParamSpec.Core.SourceLoad
--- ★★ THE SECOND REGISTRY TIER (`codeOfName`'s LP arms, and the `[[n,k,·]]` numbers for them).
---   Its own header states what it trusts.  ⚠ It pulls in ~16 MB of `BasisImport` oleans, which is
+-- THE SECOND REGISTRY TIER (`codeOfName`'s LP arms, and the `[[n,k,·]]` numbers for them).
+--   Its own header states what it trusts.  It pulls in ~16 MB of `BasisImport` oleans, which is
 --   why it is a MODULE and not four more lines here: the dependency should be greppable.
 import FormalRV.QParamQEC.CodeRegistry
 
@@ -67,21 +67,21 @@ def unbracket (s : String) : String :=
 
 /-! ## §2. Codes — `name : count x construction(arg)`.
 
-⚠ The registry is CLOSED.  An unknown construction is a parse ERROR, never a default code: a
+The registry is CLOSED.  An unknown construction is a parse ERROR, never a default code: a
 silently-substituted code would make every resource number wrong while the file still parsed. -/
 
 /-- Build the code named by a construction and a distance. -/
 def codeOfName (nm : String) (d : Nat) : Option CSSCode :=
   if nm == "rotatedSurface" then some (Codes.Surface.rotatedSurface d)
-  -- ★ `Surface` is the TYPE NAME the typed-register grammar uses (`codes: Surface [[9,1,3]]`,
+  -- `Surface` is the TYPE NAME the typed-register grammar uses (`codes: Surface [[9,1,3]]`,
   --   `gadget probe(abase, Surface[9] Q)`).  Same construction, spelled the way a register
   --   declaration reads.  An ALIAS, not a second code: `codeOfName` stays the single registry, so
   --   a file cannot name a construction this function does not build.
   else if nm == "Surface" then some (Codes.Surface.rotatedSurface d)
   else if nm == "steane" || nm == "Steane" then some steaneCSS
   else if nm == "lp39" || nm == "LP39" then some Codes.LP.CostModel.lp39
-  -- ★★ THE FOUR CAIN–XU LIFTED-PRODUCT CODES, **DELEGATED** to `CodeRegistry` (plus `LPTiny`, the
-  --   pin fixture).  ⚠ DELEGATED, not copied: `codeOfName` must stay the SINGLE closed registry its
+  -- THE FOUR CAIN–XU LIFTED-PRODUCT CODES, **DELEGATED** to `CodeRegistry` (plus `LPTiny`, the
+  --   pin fixture).  DELEGATED, not copied: `codeOfName` must stay the SINGLE closed registry its
   --   header promises, and a second table here would be the one that drifts.  `CodeRegistry` is
   --   also where the LOGICAL BASIS for these names lives, and `#guard`s there tie the two together
   --   — a name buildable here but with no basis there is a real state (`bb18` would be one), and
@@ -90,7 +90,7 @@ def codeOfName (nm : String) (d : Nat) : Option CSSCode :=
 
 /-- The `(n, k)` a registry-supplied code is checked against, when there is one.
 
-⚠⚠ **THIS EXISTS TO KEEP `derivedK` OFF THE PARSE PATH.**  MEASURED: `rank lp20.hx` alone is 222 s,
+**THIS EXISTS TO KEEP `derivedK` OFF THE PARSE PATH.**  MEASURED: `rank lp20.hx` alone is 222 s,
 so `derivedK lp20` is ~7.5 min — paid by EVERY parse of EVERY file naming the code, on every build.
 For a registry code the declared `k` is checked against the length of its logical basis instead, and
 `n` against the registry's `n` rather than by forcing the ~15 s matrix construction.  Weaker, and
@@ -104,12 +104,12 @@ The declared `n` and `k` are verified against the constructed code: `n` against 
 against `CodeDimension.derivedK` (`n − rank hx − rank hz`).  A file that misstates either is
 REFUSED, so `[[n,k,d]]` is a claim the parser holds you to rather than a comment.
 
-⚠ **`d` IS NOT CHECKED.**  Computing a code distance is a minimum-weight search, far beyond what a
+**`d` IS NOT CHECKED.**  Computing a code distance is a minimum-weight search, far beyond what a
 parser may do; for `rotatedSurface` it is the CONSTRUCTOR argument so it is true by construction,
 but for `steane` and `lp39` it is taken on trust.  Write `?` where the distance is not established
 — `lp39` is `[[39,7,?]]` in this tree, whose own header writes `[[39, 7, ·]]`.
 
-⚠⚠ **AND FOR A `CodeRegistry` CODE, `k` IS THE REGISTRY'S, NOT `derivedK`'s.**  Same kind of
+**AND FOR A `CodeRegistry` CODE, `k` IS THE REGISTRY'S, NOT `derivedK`'s.**  Same kind of
 admission, in the same place: `derivedK lp20` is ~7.5 min (MEASURED) and cannot sit on a parse path,
 so `[[4350,1224,?]]`'s `1224` is checked against the length of the code's logical basis and its `n`
 against the registry's `n`.  `Instances.lean` records these codes' distances as UPPER BOUNDS
@@ -127,7 +127,7 @@ def parseCode (s : String) : Except String (CSSCode × Nat) :=
               match codeOfName nm.trim d with
               | none => .error s!"unknown code construction `{nm.trim}` — the registry is closed"
               | some c =>
-                  -- ★ ONE `match`, two arms, and the SAME two claims in both: `n` and `k` are
+                  -- ONE `match`, two arms, and the SAME two claims in both: `n` and `k` are
                   --   checked either against the constructed matrices or against the registry's
                   --   recorded numbers.  The registry arm is never a SKIP.
                   match registryNK nm.trim with
@@ -194,7 +194,7 @@ def commonAxis : List (PKind × Addr) → Option (PKind × List Addr)
 
 /-- **THE TWO CLASSICAL REGISTERS.**
 
-⚠⚠ THIS IS A REGISTER SPLIT, NOT A RENAME, AND THAT IS WHY THE TAG EXISTS.  The shipped corpus
+THIS IS A REGISTER SPLIT, NOT A RENAME, AND THAT IS WHY THE TAG EXISTS.  The shipped corpus
 writes `c[…]` for BOTH a seam's syndrome (decoder input) and a logical measurement's outcome (the
 algorithm's answer) — one index space carrying two things.  The owner's naming mandate separates
 them: *"The classical bits that store syndrome must be named `syndrome[i]` … the classical bits
@@ -202,7 +202,7 @@ storing other measurements use a different register, by default `c[i]`."*  A par
 the new spelling without recording WHICH register it saw would have thrown the distinction away at
 the door.
 
-★ THE DEFAULT IS `.c`, so every `⟨lo, hi⟩` already in the tree still elaborates and every legacy
+THE DEFAULT IS `.c`, so every `⟨lo, hi⟩` already in the tree still elaborates and every legacy
   file still parses to exactly what it parsed to before. -/
 inductive CReg where
   /-- `c[…]` — measurement outcomes, the algorithm's own answers. -/
@@ -219,13 +219,13 @@ def CReg.spelling : CReg → String
 structure CRange where
   lo : Nat
   hi : Nat
-  /-- ★ Which register.  Defaults to `.c` so legacy anonymous constructors are unaffected. -/
+  /-- Which register.  Defaults to `.c` so legacy anonymous constructors are unaffected. -/
   reg : CReg := .c
   deriving DecidableEq, Repr
 
 /-- `c[0,24)` → `⟨0,24,.c⟩`;  `syndrome[0,48)` → `⟨0,48,.syndrome⟩`.
 
-⚠ A grep for `c[` cannot tell you whether a reader ACCEPTS `syndrome[` — this one did not, and
+A grep for `c[` cannot tell you whether a reader ACCEPTS `syndrome[` — this one did not, and
   nothing in the tree did: the emitted `.qec` was refused at its first `extract … -> syndrome[…)`
   with `expected extract addr rounds=n -> c[lo,hi)`. -/
 def parseCRange (s : String) : Option CRange :=
@@ -250,7 +250,7 @@ def parseRounds (s : String) : Option Nat :=
 
 /-! ## §5. The program section lives in `ParserProgram.lean`.
 
-⚠ An earlier `parseFile` lived here and is DELETED, not kept alongside: `parseProgram` supersedes
+An earlier `parseFile` lived here and is DELETED, not kept alongside: `parseProgram` supersedes
 it, and two file parsers for one grammar is precisely the duplication the one-home rule forbids. -/
 
 end FormalRV.QParamQEC.Parser

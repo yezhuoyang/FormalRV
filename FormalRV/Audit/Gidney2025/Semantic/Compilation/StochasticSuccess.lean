@@ -56,7 +56,7 @@ noncomputable def zeroCtx (F : Nat) (u : String → Nat) (c : Ctx) : Ctx :=
   withLoc c 0 0 0 (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nL)
     (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nT) ((0 : Nat) : ℂ)
 
-/-- ★ **The printed fault-free obligations are the row's.**  The noise block's `faults` line is the
+/-- **The printed fault-free obligations are the row's.**  The noise block's `faults` line is the
 paper fault model; its `success` line keeps the row's outcome less its logical-error term (`1/8`
 less the synthesis budget), multiplied by `exp(−Λ)`; its `shots` line's bound is that same bound. -/
 theorem fault_clauses :
@@ -70,7 +70,7 @@ theorem success_line :
     g25Noise.success = some (.prPred tPred .ge (.sub ((SExpr.lit 1).div (SExpr.lit 8)) gradBound)) := by
   rw [fault_clauses.2.1, t_outcomes]; rfl
 
-/-- ★★★★★★★ **The printed `success` line of `Gidney2025.qppm`, proved.**  Under the hypotheses of
+/-- **The printed `success` line of `Gidney2025.qppm`, proved.**  Under the hypotheses of
 `artifact_meets_printed_spec`, for a fitted footprint, every realisation `N` of the artifact with
 stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` meets the event `P` of the
 printed line `Pr[ P ]  ≥  exp(-Λ) * (b)` with probability at least `exp(−Λ)·b`, from every admitted
@@ -147,7 +147,7 @@ theorem success_probability_printed
     hvρ.1 _ hsucc
 
 
-/-- ★★★★★★★ **`Gidney2025.qppm` under independent stochastic faults.**  Under the hypotheses of
+/-- **`Gidney2025.qppm` under independent stochastic faults.**  Under the hypotheses of
 `artifact_meets_printed_spec`, for a fitted footprint, every realisation `N` of the artifact with
 stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` meets the useful-pair event
 with probability at least `exp(−Λ) · (1/8 − E)`, `E` the printed synthesis budget, from every
@@ -188,7 +188,7 @@ theorem success_probability_fault
   have h := success_probability_printed F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hreq hA2 hmargin hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl _ _ success_line
   rwa [evalF_sub_any, Complex.sub_re, evalF_one_eighth'] at h
 
-/-- ★★ **The printed `shots` line of `Gidney2025.qppm`, proved.**  If every run, whatever
+/-- **The printed `shots` line of `Gidney2025.qppm`, proved.**  If every run, whatever
 happened in the runs before it, misses the useful pair with probability at most `1 − exp(−Λ)·b`,
 `b` the printed bound (as `success_probability_printed` gives every run of the artifact under
 faults of budget `Λ`), the expected number of runs up to the first useful pair is at most
@@ -256,7 +256,7 @@ theorem g25_caps_mem : ∀ c ∈ g25Caps, 0 ≤ c ∧ c < 1 := by
   · unfold g25RateT; norm_num
   · unfold g25RateL; norm_num
 
-/-- ★ **The budget of the `.qppm`'s locations** is at most `1.0807`. -/
+/-- **The budget of the `.qppm`'s locations** is at most `1.0807`. -/
 theorem g25_budget : (g25Caps.map (fun q ↦ q / (1 - q))).sum ≤ 10807 / 10000 := by
   rw [g25Caps, List.map_append, List.map_append, List.map_append, List.map_append,
     List.sum_append, List.sum_append, List.sum_append, List.sum_append, budget_replicate,
@@ -272,7 +272,7 @@ theorem exp_807_le : Real.exp (807 / 10000) ≤ 10841 / 10000 := by
   norm_num [Finset.sum_range_succ, Nat.factorial] at hb2
   linarith
 
-/-- ★★ **The bound at the published rates**: `exp(−1.0807) · s ≥ 0.0424` for a noiseless bound
+/-- **The bound at the published rates**: `exp(−1.0807) · s ≥ 0.0424` for a noiseless bound
 `s ≥ 0.1249999`. -/
 theorem g25_value (s : ℝ) (hs : 1249999 / 10000000 ≤ s) :
     (424 : ℝ) / 10 ^ 4 ≤ Real.exp (-(10807 / 10000)) * s := by

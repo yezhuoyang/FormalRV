@@ -3,7 +3,7 @@ import Mathlib.Data.Nat.Bitwise
 import FormalRV.Arithmetic.ModularAdder.Gidney.Def
 import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -385,4 +385,4 @@ theorem reverse_register_swap_aux_at_B
         rw [update_neq _ _ _ _ h_pos_B_ne_Ak]
         exact ih hj' hk_n
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

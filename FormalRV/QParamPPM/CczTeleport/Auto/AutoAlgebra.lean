@@ -771,7 +771,7 @@ theorem sgn_false' : sgn false = 1 := rfl
 
 theorem sgn_not (w : Bool) : sgn (!w) = - sgn w := by cases w <;> simp [sgn]
 
-/-- ★ **The frames agree**: the template's pair frames and doubly guarded frames, in its order, are
+/-- **The frames agree**: the template's pair frames and doubly guarded frames, in its order, are
 the collected frames of `auto_branch`. -/
 theorem frames_eq {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (ma mb mc s1 s2 t1 t2 w1 w2 : Bool) :
@@ -791,7 +791,7 @@ theorem frames_eq {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c
     simp only [Bool.true_and, Bool.false_and, sgn_false', show sgn true = -1 from rfl, one_mul,
       mul_one, Bool.xor_false, Bool.false_xor, Bool.xor_true, Bool.true_xor, sgn_not] <;> ring
 
-/-- ★ **One branch of the template, in its own order**: `auto_branch` with each pair's frames right
+/-- **One branch of the template, in its own order**: `auto_branch` with each pair's frames right
 after its readings and the doubly guarded frames last, as the channel applies them. -/
 theorem auto_branch_ch {a b c x y z p1 q1 p2 q2 p3 q3 : Fin n}
     (hd : [a, b, c, x, y, z, p1, q1, p2, q2, p3, q3].Nodup)

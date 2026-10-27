@@ -8,7 +8,7 @@
 -/
 import FormalRV.Arithmetic.ModMult
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 
@@ -25,4 +25,4 @@ def BasicSettingRelaxed (a r N m n : Nat) : Prop :=
 def VerifiedCircuitSizing (N bits : Nat) : Prop :=
   1 ≤ bits ∧ N ≤ 2 ^ bits ∧ 2 * N ≤ 2 ^ bits
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

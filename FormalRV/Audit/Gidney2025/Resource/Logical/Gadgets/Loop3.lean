@@ -37,7 +37,7 @@ theorem gLoop3Step_defines :
       ∧ d.body = HoareLoop3A2Lowering.body :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★ the step's vector, written at `ell = e + 1` so that every field is ADDITIVE.  `2 ≤ ell` is
+/-- the step's vector, written at `ell = e + 1` so that every field is ADDITIVE.  `2 ≤ ell` is
     the block's own `requires`; `1 ≤ ell` is all the circuit half needs, and writing `e + 1` is what
     discharges `gidneyAddNoCarry`'s `n = j + 2` and `gidneyModAddBackRec`'s `bits = j + 1` without
     a monus anywhere. -/
@@ -67,13 +67,13 @@ theorem gLoop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §22c THE SPEC HALF — THREE `define`s, ALL THREE STATED **GENERALLY**
 
-⚠⚠ **STATED AT AN ARBITRARY `Ctx` AND ARBITRARY ARGUMENT `SExpr`s THE FIRST TIME.**  §19b and §20a
+**STATED AT AN ARBITRARY `Ctx` AND ARBITRARY ARGUMENT `SExpr`s THE FIRST TIME.**  §19b and §20a
 each had to RE-DERIVE a `Ctx`-pinned value lemma to spend it under a `Σ` binder; `gLoop3`'s
 `cliffL3` is exactly `Σ j < WA−2 . Σ k < WB . cliffL3Step(…)`, so a pinned version of the three
 below would have to be re-derived immediately.  They are general here, and `gLoop3Step`'s own
 column is the INSTANCE. -/
 
-/-- ★ RAIL-SHAPED: `cliffBack(bits, p)` at arbitrary arguments and an arbitrary context.  §12e's
+/-- RAIL-SHAPED: `cliffBack(bits, p)` at arbitrary arguments and an arbitrary context.  §12e's
     `cliffBack_evalF` is this at `gCtxB` and at literal fuel `64`; it cannot be spent under a
     binder. -/
 theorem cliffBack_app_value (F : Nat) (c : Ctx) (bE pE : SExpr) (bv pv : Nat)
@@ -177,7 +177,7 @@ theorem measL3Step_app_value (F : Nat) (c : Ctx) (wE eE : SExpr) (wv ev : Nat)
         (by rw [evalF_var_any, he1])))
     (evalF_lit_any _ _ _ _)
 
-/-- ★★★★★ `cliffL3Step(wW, ellW, md, tOff)` AT ARBITRARY ARGUMENTS AND AN ARBITRARY CONTEXT, with
+/-- `cliffL3Step(wW, ellW, md, tOff)` AT ARBITRARY ARGUMENTS AND AN ARBITRARY CONTEXT, with
     the table read through `Ctx.arrs`.  Written at `ellW = e + 1` so that `cliffAdd(ellW+1)`'s
     ℕ-monus `14·(e+2) − 15` is honest without a side condition. -/
 theorem cliffL3Step_app_value (F : Nat) (c : Ctx) (wE eE mE tE : SExpr)
@@ -201,7 +201,7 @@ theorem cliffL3Step_app_value (F : Nat) (c : Ctx) (wE eE mE tE : SExpr)
   have hm1 : c1.lookupVar "md" = ((mv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hm]
   have ht1 : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, ht]
   have harr1 : ∀ j, c1.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ) := by rw [hc1]; exact harr
-  -- ⚠ THE SAME SUB-EXPRESSION AT TWO FUELS.  `.add`/`.mul` do not spend fuel but `.app` does, so
+  -- THE SAME SUB-EXPRESSION AT TWO FUELS.  `.add`/`.mul` do not spend fuel but `.app` does, so
   -- `ellW + 1` is read at `F + 3` inside `cliffLk`/`cliffAdd` and at `F + 4` inside `2·(ellW+1)`.
   -- One `have` cannot serve both; a fuel mismatch here is a TYPE error, not a wrong number.
   have he2 : SExpr.evalF gDefs (F + 3) c1 (SExpr.add (.var "ellW") (.lit 1))
@@ -293,7 +293,7 @@ theorem look_l3t (dim w3 ell modulus tOff : Nat) (tb : Nat → Nat) :
     (gCtxL3S dim w3 ell modulus tOff tb).lookupVar "tOff" = ((tOff : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, gCtxL3S_vars]
 
-/-! ### §22e ★★★★★★ **THE SIXTEENTH COLUMN, WELDED** -/
+/-! ### §22e **THE SIXTEENTH COLUMN, WELDED** -/
 
 theorem gLoop3Step_resource_is_the_parse :
     gL3StepReq.resource =
@@ -304,7 +304,7 @@ theorem gLoop3Step_resource_is_the_parse :
       , (ResKey.clifford,
           .app "cliffL3Step" [.var "w3", .var "ell", .var "modulus", .var "tOff"]) ] := rfl
 
-/-- ★ FIVE keys, all five `specCostOK`-constrained, and **no hypothesis at all on the SPEC side**:
+/-- FIVE keys, all five `specCostOK`-constrained, and **no hypothesis at all on the SPEC side**:
     every `define` in the three lines is additive except `cliffAdd(ell+1)`, whose monus
     `14·(e+2) − 15` is non-negative for every `e`. -/
 theorem gLoop3Step_R_count_parsed (dim w3 e mdv tv : Nat) (tb : Nat → Nat) :
@@ -339,8 +339,8 @@ theorem gLoop3Step_R_count_parsed (dim w3 e mdv tv : Nat) (tb : Nat → Nat) :
       (by rw [evalF_var_any, look_l3w]) (by rw [evalF_var_any, look_l3ell])
       (by rw [evalF_var_any, look_l3md]) (by rw [evalF_var_any, look_l3t])
 
-/-- ★★★★★★ **`gLoop3Step`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, at a REAL
-    table on both channels.  ⚠ `1 ≤ w3` is spent on the CIRCUIT half only (`lookupPP`'s `1 ≤ a`);
+/-- **`gLoop3Step`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, at a REAL
+    table on both channels.  `1 ≤ w3` is spent on the CIRCUIT half only (`lookupPP`'s `1 ≤ a`);
     `ell = e + 1` is the block's own `2 ≤ ell` weakened to what the two adders actually need. -/
 theorem gLoop3Step_R_count_parsed_holds (dim w3v e mdv tv : Nat) (tb : Nat → Nat)
     (env : VarEnv) (off : Nat)
@@ -358,7 +358,7 @@ theorem gLoop3Step_R_count_parsed_holds (dim w3v e mdv tv : Nat) (tb : Nat → N
       w3v e mdv tv tb haenv hwE heE hmdE htE hw)
     (gLoop3Step_R_count_parsed dim w3v e mdv tv tb)
 
-/-- ⚠ ANTI-VACUITY, **INSIDE `gLoop3Step`'s OWN `requires`**, EVERY CONJUNCT CHECKED NUMERICALLY at
+/-- ANTI-VACUITY, **INSIDE `gLoop3Step`'s OWN `requires`**, EVERY CONJUNCT CHECKED NUMERICALLY at
     `w3 = 2, ell = 2, modulus = 3, dlogBase = 0, resBase = 4, addrBase = 12, ppBase = 16,
     helpBase = 0, j = 2, k = 0, tOff = 0, rslot = 18, cb = 0`, with `W3a = 3`, `W3b = 1`,
     `dim = 256`, `recTop = 64`:
@@ -387,7 +387,7 @@ theorem gLoop3Step_column_is_satisfiable :
     (.lit 2) (.lit 2) (.lit 3) (.lit 0) (.lit 4) (.lit 12) (.lit 16) (.lit 0) (.lit 2) (.lit 0)
     (.lit 0) (.lit 18) (.lit 0) MapExpr.idM rfl rfl rfl rfl rfl rfl (by norm_num)
 
-/-- ★ …and the witness prices to a NONZERO vector on FOUR of the five keys — `toffoli 15`,
+/-- …and the witness prices to a NONZERO vector on FOUR of the five keys — `toffoli 15`,
     `t 105`, `clifford 188`, `meas 19`.  The `188` is `8 + 89 + 27 + 6 + 34 + 24`:
     four `cxCascade(2)`,
     one `lookupPP(4, 3)` reading a REAL table, one `cliffAdd(3)`, one `mxDescending(3)` and one
@@ -397,14 +397,14 @@ theorem gLoop3Step_witness_cost_is_nonzero :
   simp only [l3StepCost, lookupPPCost, cxTableN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- ⚠⚠ AND THE TABLE IS LOAD-BEARING: with the EMPTY table the `clifford` key drops by
+/-- AND THE TABLE IS LOAD-BEARING: with the EMPTY table the `clifford` key drops by
     `2 * Σ_{s<16} popCount(s, 3) = 48`.  A table-blind column would be green at both. -/
 theorem gLoop3Step_column_is_not_table_blind :
     (l3StepCost 2 1 0 3 (fun i => i)).cliff = 188
   ∧ (l3StepCost 2 1 0 3 (fun _ => 0)).cliff = 140 := by
   constructor <;> · simp only [l3StepCost, lookupPPCost, cxTableN]; decide
 
-/-- ⚠⚠ AND THE MODULUS IS LOAD-BEARING TOO — `popCount 3 3 = 2` vs `popCount 7 3 = 3`, so the two
+/-- AND THE MODULUS IS LOAD-BEARING TOO — `popCount 3 3 = 2` vs `popCount 7 3 = 3`, so the two
     columns differ by exactly `2`. -/
 theorem l3StepCost_moves_with_modulus :
     (l3StepCost 2 1 0 3 (fun i => i)).cliff = 188
@@ -418,22 +418,22 @@ theorem gLoop3Step_unelaborated_call_refuses_to_price (env : VarEnv) (tb : Nat �
          .lit 0, .lit 18, .lit 0] MapExpr.idM) = none :=
   rfl
 
-/-! ## §23 ★★★★★★ `gLoop3` — THE SEVENTEENTH COLUMN, AND THE FIRST **NESTED** LOOP
+/-! ## §23 `gLoop3` — THE SEVENTEENTH COLUMN, AND THE FIRST **NESTED** LOOP
 
-★ PRE-FLIGHT FIRST: `--pin ell=16,W3b=8,w3=2` (the block's `pAt(i) ≤ 2^ell` forces `ell ≥ 16`,
+PRE-FLIGHT FIRST: `--pin ell=16,W3b=8,w3=2` (the block's `pAt(i) ≤ 2^ell` forces `ell ≥ 16`,
 `ell ≤ W3b·w3` then forces `W3b ≥ 8`).  **AGREES on all five keys at `W3a = 2, 3, 4`** —
-toffoli `11 / 355 / 699`, clifford `114 / 4951 / 9788`, meas `28 / 533 / 1038`.  ⚠ `W3a = 2` is the
+toffoli `11 / 355 / 699`, clifford `114 / 4951 / 9788`, meas `28 / 533 / 1038`.  `W3a = 2` is the
 DEGENERATE point (both loops run zero trips); `W3a = 3` and `4` are the live ones, and they are what
 makes this measurement worth anything.
 
-★ THE SHAPE IS `head ⨾ head ⨾ head ⨾ (for j) ⨾ tail`, which is why neither §15a's
+THE SHAPE IS `head ⨾ head ⨾ head ⨾ (for j) ⨾ tail`, which is why neither §15a's
 `cost_call_forRange_sum_bdd` nor §17a's `cost_call_head_forRange_sum_bdd` fits: there is a TAIL as
 well as a head.  **That is not a missing rule** — `Grover.cost_seq` composes the two `for`s with the
 four straight-line statements directly, and §15a's bounded rule is applied twice, once per loop
-level.  ⚠ The bounded form is REQUIRED at BOTH levels: `gLoop3Step`'s own `requires` is `2 ≤ j`, so
+level.  The bounded form is REQUIRED at BOTH levels: `gLoop3Step`'s own `requires` is `2 ≤ j`, so
 a `∀ k` cell hypothesis is unsatisfiable at `j < 2` for exactly the reason §15b measures.
 
-⚠⚠ THE OUTER LOOP RUNS `j = 2 … W3a−1`, so trip `u` is `j = 2 + u` on the CIRCUIT side while
+THE OUTER LOOP RUNS `j = 2 … W3a−1`, so trip `u` is `j = 2 + u` on the CIRCUIT side while
 `cliffL3`'s Σ index is `j` with the cube written `(j+2)·WB + k`.  `2 + u` and `u + 2` are the same
 number and DIFFERENT TERMS; `l3InnerT` below fixes ONE spelling so the table argument is one atom on
 both channels.  A `Σ` whose body's table offset differs by an association is a `cxTableN` atom
@@ -488,7 +488,7 @@ theorem accYSwapG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §23b THE PARSE PIN
 
-⚠ THE FOUR LONG SLOT EXPRESSIONS ARE `∃`-ABSTRACTED, AND THAT IS A CORRECTNESS DEVICE, NOT
+THE FOUR LONG SLOT EXPRESSIONS ARE `∃`-ABSTRACTED, AND THAT IS A CORRECTNESS DEVICE, NOT
 LAZINESS.  `Circ.costN?` prices by CONSTRUCTOR and never by slot, so the record-band arguments of
 `gLoop3Step`, `mxDescending` and `mzDescending` cannot move any number below.  Writing them out
 would put ~80 lines of hand-transcribed `GExpr` between the reader and the four arguments that DO
@@ -542,14 +542,14 @@ theorem gLoop3_defines :
 
 /-! ### §23c THE THREE-LEVEL LEDGER -/
 
-/-- ★ the TABLE OFFSET of inner step `(u, v)`, spelled ONCE.  Outer trip `u` is `j = u + 2`. -/
+/-- the TABLE OFFSET of inner step `(u, v)`, spelled ONCE.  Outer trip `u` is `j = u + 2`. -/
 def l3InnerT (w3 W3b tv u v : Nat) : Nat :=
   tv + 2 ^ (2 * w3) + ((u + 2) * W3b + v) * 2 ^ (2 * w3)
 
 def l3Inner (w3 e W3b tv md : Nat) (tb : Nat → Nat) (u v : Nat) : Cost :=
   l3StepCost w3 e (l3InnerT w3 W3b tv u v) md tb
 
-/-- ★ outer trip `u`: `W3b` inner steps, one `accYSwapG(ell+1)` = `3·(ell+1)` Cliffords, and one
+/-- outer trip `u`: `W3b` inner steps, one `accYSwapG(ell+1)` = `3·(ell+1)` Cliffords, and one
     `mxDescending(ell+1)` = `2·(ell+1)` Cliffords and `ell+1` measurements. -/
 def l3Trip (w3 e W3b tv md : Nat) (tb : Nat → Nat) (u : Nat) : Cost :=
   { t     := ∑ v ∈ Finset.range W3b, (l3Inner w3 e W3b tv md tb u v).t
@@ -572,13 +572,13 @@ def l3Total (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) : Cost :=
 
 /-! ### §23d THE CIRCUIT HALF
 
-⚠ FIVE DISTINCT FUELS, COMPUTED FROM THE PARSE.  The body is `A ⨾ (B ⨾ (C ⨾ (LOOP ⨾ D)))`, so
+FIVE DISTINCT FUELS, COMPUTED FROM THE PARSE.  The body is `A ⨾ (B ⨾ (C ⨾ (LOOP ⨾ D)))`, so
 `A` sits at `F₀−1`, `B` at `F₀−2`, `C` at `F₀−3`, and `LOOP` and `D` share `F₀−4`.  The outer
 `for` spends one more, its cell one, the inner `for` one, and `gLoop3Step` uses the proved fuel `45`
 (§22) ⇒ `F₀ − 4 ≥ 48`, i.e. `F₀ = f + 52` and the call `f + 53`. -/
 
-/-- ★ RAIL MATERIAL — `elab_forRange` + §15a, for a `for` that is NOT the whole body of a call.
-    ⚠ IT EXISTS BECAUSE `rw` IS SYNTACTIC AND `Circ.substE` IS NOT.  `elab_call_idM` leaves the body
+/-- RAIL MATERIAL — `elab_forRange` + §15a, for a `for` that is NOT the whole body of a call.
+    IT EXISTS BECAUSE `rw` IS SYNTACTIC AND `Circ.substE` IS NOT.  `elab_call_idM` leaves the body
     as `Circ.substE σ (Circ.forRange …)`, which `rw [elab_forRange]` cannot see through even though
     the two are DEFEQ; `refine` against this lemma can, because it unifies up to reduction.  No new
     induction — `cost_unrollAsc_sum_bdd` does all the work. -/
@@ -597,12 +597,12 @@ theorem cost_forRange_sum_bdd {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rw [FormalRV.QParam.elab_forRange gGadgets aenv f eenv v lo hi cell, hn]
   exact cost_unrollAsc_sum_bdd lenv aenv 0 x nv hcell
 
-/-! ⚠⚠ **THE ARGUMENTS ARE LITERALS HERE, AND THAT IS A DELIBERATE NARROWING.**  §21's `gLoop1`
+/-! **THE ARGUMENTS ARE LITERALS HERE, AND THAT IS A DELIBERATE NARROWING.**  §21's `gLoop1`
 column is stated at arbitrary argument `GExpr`s because `gLoop1` is CALLED under a binder (from
 `tailAfterPrimes` and from `gOnePrime`).  `gLoop3`'s own column is not: what a caller needs from it
 is the ledger, and what this file needs from it is a welded column at a point its `requires`
 admits.  Stating it at `.lit` arguments removes ~40 `x.eval eenv aenv = v` side conditions whose
-only content is `rfl`.  ★ The lemma that DOES get spent under a binder — `gLoop3Step_elab_cost`,
+only content is `rfl`.  The lemma that DOES get spent under a binder — `gLoop3Step_elab_cost`,
 §22 — is fully general, and that is the one the two loop levels below apply. -/
 set_option maxHeartbeats 1000000 in
 theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -631,7 +631,7 @@ theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
           (cost_forRange_sum_bdd eenv lenv (f + 47) _ _ _ _
             (l3Trip w3v e W3bv tv mdv tb) (W3av - 2) rfl ?_)
           (mzDescending_elab_cost eenv lenv (f + 42) _ _ _ _ MapExpr.idM rfl (e + 2) rfl))))) ?_
-  · -- ★ OUTER TRIP `u`: `j = 2 + u`.  Inner loop, then `accYSwapG`, then `mxDescending`.
+  · -- OUTER TRIP `u`: `j = 2 + u`.  Inner loop, then `accYSwapG`, then `mxDescending`.
     intro u _
     refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (cost_forRange_sum_bdd (("j", (2 : Nat) + u) :: eenv) lenv (f + 45) _ _ _ _
@@ -641,7 +641,7 @@ theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
           MapExpr.idM rfl (e + 2) rfl)
         (mxDescending_elab_cost (("j", (2 : Nat) + u) :: eenv) lenv (f + 38) _ _ _ _
           MapExpr.idM rfl (e + 2) rfl))) ?_
-    · -- ★ INNER TRIP `v`: the table offset is the ONLY argument that moves.
+    · -- INNER TRIP `v`: the table offset is the ONLY argument that moves.
       intro v _
       refine gLoop3Step_elab_cost (("k", (0 : Nat) + v) :: ("j", (2 : Nat) + u) :: eenv) lenv f
         _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
@@ -652,7 +652,7 @@ theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                 (GExpr.pow (.lit 2) (GExpr.mul (.lit 2) (.lit w3v))))).eval
             (("k", (0 : Nat) + v) :: ("j", (2 : Nat) + u) :: eenv) aenv
           = l3InnerT w3v W3bv tv u v
-      -- ⚠ `"k" == "j"` DOES NOT REDUCE UNDER `simp only` WITHOUT BEING NAMED.  The `.var "j"`
+      -- `"k" == "j"` DOES NOT REDUCE UNDER `simp only` WITHOUT BEING NAMED.  The `.var "j"`
       -- lookup walks past the `"k"` binding, and the `List.find?` match stays stuck otherwise.
       have hkj : (("k" : String) == "j") = false := by decide
       simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, Option.map_some, Option.getD_some,
@@ -661,7 +661,7 @@ theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, l3Trip, mxDescCost,
         Cost.mk.injEq]
       and_intros <;> first | omega | trivial
-  -- ⚠ `lookupPPCost` IS IN THE SIMP SET FOR THE `rot` KEY AND NOTHING ELSE.  `omega` does not
+  -- `lookupPPCost` IS IN THE SIMP SET FOR THE `rot` KEY AND NOTHING ELSE.  `omega` does not
   -- reduce a structure projection, so `(lookupPPCost …).rot` stays an OPAQUE ATOM and the `rot`
   -- conjunct — `0 + (atom + (0 + (Σ + 0))) = Σ` — becomes unprovable.  MEASURED.
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, l3Total, cxCascadeCost,
@@ -670,7 +670,7 @@ theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §23e THE LEDGER REDUCTIONS
 
-★ THREE OF THE FIVE KEYS DO NOT SEE THE TABLE AT ALL, so their Σs collapse to products.  The
+THREE OF THE FIVE KEYS DO NOT SEE THE TABLE AT ALL, so their Σs collapse to products.  The
 `clifford` key does, and its double Σ is kept as a double Σ — that is the whole content of the
 column. -/
 
@@ -732,7 +732,7 @@ theorem l3Total_meas (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) :
   simp only [lookupPPCost, Finset.sum_const, Finset.card_range, smul_eq_mul]
   ring
 
-/-- ★ THE ONLY KEY WHOSE Σ SURVIVES.  `Finset.sum_add_distrib` splits the per-trip
+/-- THE ONLY KEY WHOSE Σ SURVIVES.  `Finset.sum_add_distrib` splits the per-trip
     `accYSwapG + mxDescending` constant off the table-dependent double sum. -/
 theorem l3Total_cliff (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) :
     (l3Total w3 W3a W3b e tv md tb).cliff
@@ -753,7 +753,7 @@ theorem l3Total_cliff (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) :
 
 /-! ### §23f THE SPEC HALF -/
 
-/-- ★ RAIL-SHAPED: `evalF_sum_nat` with the `List.sum` already converted to a `Finset.sum`. -/
+/-- RAIL-SHAPED: `evalF_sum_nat` with the `List.sum` already converted to a `Finset.sum`. -/
 theorem evalF_sum_fin (f : Nat) (c : Ctx) (v : String) (bd bo : SExpr)
     (n : Nat) (g : Nat → Nat) (hn : toN (SExpr.evalF gDefs f c bd) = n)
     (hpt : ∀ j, j < n → SExpr.evalF gDefs f (c.withVar v ((j : ℕ) : ℂ)) bo = ((g j : ℕ) : ℂ)) :
@@ -954,7 +954,7 @@ theorem cliffL3_evalF (dim w3 W3a W3b e md tv : Nat) (tb : Nat → Nat) (hWa : 2
     rw [hc1]; simp [Ctx.lookupVar, evalF_var_any, hc0, gCtxL3_vars]
   have harr1 : ∀ j, c1.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ) := by
     rw [hc1, hc0]; exact gCtxL3_arr dim w3 W3a W3b (e + 1) md tv tb
-  -- ★ THE DOUBLE Σ, ONE LEVEL AT A TIME.
+  -- THE DOUBLE Σ, ONE LEVEL AT A TIME.
   have hsum : SExpr.evalF gDefs 63 c1
       (SExpr.sum "j" (SExpr.sub (.var "WA") (.lit 2))
         (SExpr.sum "k" (.var "WB")
@@ -1069,7 +1069,7 @@ theorem cliffL3_evalF (dim w3 W3a W3b e md tv : Nat) (tb : Nat → Nat) (hWa : 2
       (evalF_lit_any _ _ _ _)]
   rw [l3Total_cliff]
 
-/-! ### §23g ★★★★★★ **THE SEVENTEENTH COLUMN, WELDED** -/
+/-! ### §23g **THE SEVENTEENTH COLUMN, WELDED** -/
 
 theorem gLoop3_resource_is_the_parse :
     gL3Req.resource =
@@ -1081,7 +1081,7 @@ theorem gLoop3_resource_is_the_parse :
           .app "cliffL3"
             [.var "w3", .var "W3a", .var "W3b", .var "ell", .var "modulus", .var "tOff"]) ] := rfl
 
-/-- ★ FIVE keys, all five `specCostOK`-constrained.  ⚠ `2 ≤ W3a` is the block's own `requires` and
+/-- FIVE keys, all five `specCostOK`-constrained.  `2 ≤ W3a` is the block's own `requires` and
     is spent EXACTLY where the ℕ-monus `WA − 2` appears — three times, once per line that mentions
     it.  Nothing else is assumed on this side. -/
 theorem gLoop3_R_count_parsed (dim w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) (hWa : 2 ≤ W3a) :
@@ -1105,8 +1105,8 @@ theorem gLoop3_R_count_parsed (dim w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) 
   · exact toI_of_natCast_eq (m := (l3Total w3 W3a W3b e tv md tb).cliff)
       (cliffL3_evalF dim w3 W3a W3b e md tv tb hWa)
 
-/-- ★★★★★★ **`gLoop3`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, at a REAL
-    table on both channels, over a NESTED loop.  ⚠ `1 ≤ w3` is spent on the CIRCUIT half only
+/-- **`gLoop3`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, at a REAL
+    table on both channels, over a NESTED loop.  `1 ≤ w3` is spent on the CIRCUIT half only
     (`lookupPP`'s `1 ≤ a`) and `2 ≤ W3a` on the SPEC half only (three `WA − 2` monuses). -/
 theorem gLoop3_R_count_parsed_holds (dim w3v W3av W3bv e mdv dbv rbv abv pbv hbv tv rcv cbv : Nat)
     (tb : Nat → Nat) (env : VarEnv) (off : Nat) (mm : MapExpr) (hm : mm.isId = true)
@@ -1123,7 +1123,7 @@ theorem gLoop3_R_count_parsed_holds (dim w3v W3av W3bv e mdv dbv rbv abv pbv hbv
       haenv hw)
     (gLoop3_R_count_parsed dim w3v W3av W3bv e tv mdv tb hWa)
 
-/-- ⚠ ANTI-VACUITY, **INSIDE `gLoop3`'s OWN `requires`**, every conjunct checked numerically at
+/-- ANTI-VACUITY, **INSIDE `gLoop3`'s OWN `requires`**, every conjunct checked numerically at
     `w3 = 2, W3a = 3, W3b = 8, ell = 16, modulus = 35597 = pAt(0), dlogBase = 0, resBase = 12,
     helpBase = 66, addrBase = 120, ppBase = 124, tOff = 0, recBase = 1024, cb = 0`, with
     `i = 0`, `D = 2`, `offL3c = 0`, `primeStride` ANY, `recTop = 2048`, `dim = 4096`:
@@ -1144,7 +1144,7 @@ theorem gLoop3_R_count_parsed_holds (dim w3v W3av W3bv e mdv dbv rbv abv pbv hbv
                                        → `11 + 1·(8·60 + 17) + 17 = 525 ≤ 2048` ✓
       `recBase + (W3a−2)·W3b ≤ recTop` → `1024 + 8 = 1032 ≤ 2048`   ✓
       `recTop ≤ dim`                   → `2048 ≤ 4096`              ✓
-    ⚠ `ell ≥ 16` IS FORCED, not chosen: `pAt(0) = 35597` and `pAt(i) ≤ 2^ell`.  A witness at a
+    `ell ≥ 16` IS FORCED, not chosen: `pAt(0) = 35597` and `pAt(i) ≤ 2^ell`.  A witness at a
     convenient `ell = 2` would be OUTSIDE the block's own `requires` — the exact trap §14 records
     `gLoop2Step` falling into. -/
 theorem gLoop3_column_is_satisfiable :
@@ -1157,7 +1157,7 @@ theorem gLoop3_column_is_satisfiable :
   gLoop3_R_count_parsed_holds 4096 2 3 8 15 35597 0 12 120 124 66 0 1024 0 (fun i => i) [] 0
     MapExpr.idM rfl rfl (by norm_num) (by norm_num)
 
-/-- ★★ …AND THE LEDGER REPRODUCES THE PRE-FLIGHT'S NUMBERS EXACTLY.  At `w3 = 2, W3a = 3, W3b = 8,
+/-- …AND THE LEDGER REPRODUCES THE PRE-FLIGHT'S NUMBERS EXACTLY.  At `w3 = 2, W3a = 3, W3b = 8,
     ell = 16` the harness measured `toffoli 355`, `t 2485`, `meas 533` on the ELABORATED call, by a
     completely independent ℚ-shadow implementation.  These three keys are TABLE-BLIND (only
     `clifford` reads `Tanf`), so they can be asserted here without a table and they are a genuine
@@ -1178,9 +1178,9 @@ theorem gLoop3_unelaborated_call_refuses_to_price (env : VarEnv) (tb : Nat → N
          .lit 66, .lit 0, .lit 1024, .lit 0] MapExpr.idM) = none :=
   rfl
 
-/-! ## §25 ★★★★★★ THE VENT LEDGER — ONE RECORD-PARITY GRID PER PHASEUP
+/-! ## §25 THE VENT LEDGER — ONE RECORD-PARITY GRID PER PHASEUP
 
-★ **THE PRE-FLIGHT WAS RUN FIRST** (`scripts/lean_checks/ProbeSpecPreflight.lean`, owner's standing
+**THE PRE-FLIGHT WAS RUN FIRST** (`scripts/lean_checks/ProbeSpecPreflight.lean`, owner's standing
 instruction), on the three columns this section serves:
 
   `gLoop4Step`   `--pin W4=2,ell=2,j=0,f=2,trunc=2000000,P=1`  → **AGREES** at `w4 = 2,3,4,5`
@@ -1189,11 +1189,11 @@ instruction), on the three columns this section serves:
 
 all five keys compared separately, **0 DIVERGES**, every point GROUND and fuel-stable.
 
-★ ONE FAMILY, THREE COLUMNS.  §22's header names `toffVent`/`czVent`/`cliffVent` as the one ledger
+ONE FAMILY, THREE COLUMNS.  §22's header names `toffVent`/`czVent`/`cliffVent` as the one ledger
 family this file did not carry, and it is exactly what separates `gLoop3Step` (vent-free) from its
 two twins.  It is built ONCE here, at arbitrary widths and an arbitrary table.
 
-⚠⚠ **A CZ IS THREE CLIFFORDS, AND THE ARTIFACT'S `czParity` COUNTS CZ GATES, NOT CLIFFORDS.**
+**A CZ IS THREE CLIFFORDS, AND THE ARTIFACT'S `czParity` COUNTS CZ GATES, NOT CLIFFORDS.**
 A phaseup cell emits `Circ.ctrl _ (Circ.Rz _ 0)`; MEASURED on the elaborate, one such gate prices
 to `{ cliff := 3 }` (`scripts/ProbeG25Cz.lean`).  `cliffVent`/`cliffL4Step`/`cliffU3Step` all carry
 the `3 *` in the artifact, and `gParityGrid_cost` below charges three a cell, so the two sides
@@ -1206,7 +1206,7 @@ def cliffPPTotalN (k : Nat) : Nat := 5 * (2 ^ k - k - 1) + 2 * k + 2
 /-- `toffVent(n)` — the two half-brackets' Toffolis (and, identically, their measurements). -/
 def toffVentN (n : Nat) : Nat := (2 ^ (n / 2) - n / 2 - 1) + (2 ^ (n - n / 2) - (n - n / 2) - 1)
 
-/-- ★ `Circ.cif` is TRANSPARENT to the cost walk, as a theorem on the elaborate — the classical
+/-- `Circ.cif` is TRANSPARENT to the cost walk, as a theorem on the elaborate — the classical
     guard never reaches the tally.  §17a's `cif_fan_cost` uses this fact through `rfl` on a leaf
     body; a CALL body needs it as a lemma. -/
 theorem cost_cif_body {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (e : GExpr) (b : Circ)
@@ -1214,7 +1214,7 @@ theorem cost_cif_body {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (e : GExpr) 
     (elabAt gGadgets aenv (f + 1) env (Circ.cif e b)).costN? 0 lenv aenv = some c := by
   rw [FormalRV.QParam.elab_cif]; exact h
 
-/-! ★★★ **ONE RECORD-PARITY GRID** (2026-10-09, `docs/design/GIDNEY2025_PHASEUP_PARITY.md`).  A phaseup
+/-! **ONE RECORD-PARITY GRID** (2026-10-09, `docs/design/GIDNEY2025_PHASEUP_PARITY.md`).  A phaseup
 is one grid: cell `(mL, mH)` is `when ⊕ i < W . (c[…] ∧ bit): CZ(…)`.  The kept parity costs its CZ
 ONCE (`costN?_cifPar`), whatever the records and the mask: three Cliffords a cell. -/
 set_option maxHeartbeats 1000000 in
@@ -1252,19 +1252,19 @@ theorem gParityGrid_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §25b THE TWO INLINED BLOCKS OF `gLoop4Step`, EACH AS ITS OWN THEOREM
 
-⚠⚠ **A `_` FOR AN INLINED BODY DOES NOT ELABORATE.**  `cost_embed`/`cost_cif_body` determine their
+**A `_` FOR AN INLINED BODY DOES NOT ELABORATE.**  `cost_embed`/`cost_cif_body` determine their
 body `b` by unifying their CONCLUSION with the goal, so an argument that is itself a `cost_seq`
 chain leaves `elabAt f env ?b =?= ?A ⨾ ?B` unsolvable.  MEASURED: written inline, both blocks below
 fail with an application type mismatch naming exactly that metavariable.  Stated as theorems with
 the constructors spelled out, they elaborate — and the first of them says, as a theorem rather than
 as a remark, that the artifact's INLINED `gidneyModAddBack` costs what the CALL costs. -/
 
-/-- ★★ **THE INLINED `gidneyModAddBack` COSTS EXACTLY `backCost`.**  `CX ⨾ conditionalAddPNC(j+2)
+/-- **THE INLINED `gidneyModAddBack` COSTS EXACTLY `backCost`.**  `CX ⨾ conditionalAddPNC(j+2)
     ⨾ H ⨾ measure ⨾ when: X` — the callee's body verbatim, with its measurement at the caller's
     own next free slot.  `Circ.costN?` prices by CONSTRUCTOR and never by slot, so the vector is
     `gidneyModAddBack`'s unchanged.
 
-    ⚠⚠ **I DELETED THIS ON 2026-09-01 AS "DEAD" AND THAT WAS WRONG — RESTORED THE SAME DAY.**
+    **I DELETED THIS ON 2026-09-01 AS "DEAD" AND THAT WAS WRONG — RESTORED THE SAME DAY.**
     `gLoop4Step`'s chain no longer uses it (the artifact flattened that block, so the five
     statements are spine links and the chain carries five cells inline).  But `Tail.lean`'s
     `gUnloop3Step` still does, and my grep for callers was truncated by a `head`.  A lemma with one
@@ -1293,11 +1293,11 @@ theorem backInline_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     Cost.mk.injEq, show j + 1 + 1 = j + 2 from rfl]
   and_intros <;> first | omega | trivial
 
-/-- ★ the `when c[wrapflag]:` block — a second `lookupPP` at the OTHER cube, `gidneyCompare` under
-    an `@ shift`, and the `mxDescending` that releases it.  ⚠ The guard is charged NOTHING and the
+/-- the `when c[wrapflag]:` block — a second `lookupPP` at the OTHER cube, `gidneyCompare` under
+    an `@ shift`, and the `mxDescending` that releases it.  The guard is charged NOTHING and the
     body is charged IN FULL: `Circ.costN?` prices a `cif` by its body, which is what makes the
     `resource` line a WORST-CASE bound and not an expectation. -/
--- ⚠⚠⚠ **FUEL RESTATED AS A BOUNDED VARIABLE, 2026-09-01 — THIS IS WHAT REMOVES THE FLOOR.**
+-- **FUEL RESTATED AS A BOUNDED VARIABLE, 2026-09-01 — THIS IS WHAT REMOVES THE FLOOR.**
 --
 -- It used to read `(f : Nat) … (elabAt … (f + 24) …)`.  That form can only be applied at a fuel
 -- LITERALLY of the shape `f + 24`, so a caller whose spine hands this cell `f + 20` would have to
@@ -1305,7 +1305,7 @@ theorem backInline_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 -- `gLoop4Step_elab_cost` to RAISE its own fuel by four, and the raise is what made the concrete
 -- instantiations downstream explode (200 k → 1 M → 4 M heartbeats, still climbing).
 --
--- ★ `(F : Nat) (hF : 24 ≤ F)` says the same thing without the arithmetic straitjacket: the lemma
+-- `(F : Nat) (hF : 24 ≤ F)` says the same thing without the arithmetic straitjacket: the lemma
 --   holds at EVERY sufficient fuel, and `omega` discharges the bound at each use.  The proof is
 --   unchanged — one `obtain` recovers the old shape.
 theorem cmpBlock_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (F : Nat) (hF : 24 ≤ F)
@@ -1334,18 +1334,18 @@ theorem cmpBlock_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (F : Nat) (hF : 
 
 /-! ### §25c `gLoop4Step` — THE EIGHTEENTH COLUMN, AND THE FIRST WITH A VENT
 
-★ THIRTEEN STATEMENTS, EVERY ONE OF THEM ALREADY PRICED: `cxCascade` ×2 (§6b), `lookupPP` ×2
+THIRTEEN STATEMENTS, EVERY ONE OF THEM ALREADY PRICED: `cxCascade` ×2 (§6b), `lookupPP` ×2
 (§20), `gidneyModAddSub` (§22a), `mxDescending` ×2 (§6b), the INLINED `gidneyModAddBack` (§25b),
 the `when` block (§25b), `powerProduct` ×2 and `powerProductRelease` ×2 (§20), and the two vent
 bands of §25a.
 
-⚠ THE FUEL FLOOR IS COMPUTED FROM THE PARSE, NOT RAISED UNTIL IT STOPPED MOVING.  The body is a
+THE FUEL FLOOR IS COMPUTED FROM THE PARSE, NOT RAISED UNTIL IT STOPPED MOVING.  The body is a
 13-statement `⨾` spine, so statement `i` (0-based) elaborates at `F₀ − 1 − i` and the last at
 `F₀ − 12`.  The deepest demand is the `when` block at `i = 5`: `1` for the `cif`, then §25b's `24`
 ⇒ `F₀ − 6 ≥ 25`, i.e. `F₀ ≥ 31`; the call itself is one more.  Hence `f + 32`.
-★ A CALL PEEL IS A LEVEL OF ITS OWN ON TOP OF THE `.seq`. -/
+A CALL PEEL IS A LEVEL OF ITS OWN ON TOP OF THE `.seq`. -/
 
--- ⚠⚠⚠ **RE-SIGNED 2026-09-01 — THE ARTIFACT'S SYNTAX MOVED AND THIS PIN DID NOT.**
+-- **RE-SIGNED 2026-09-01 — THE ARTIFACT'S SYNTAX MOVED AND THIS PIN DID NOT.**
 --
 -- `Gidney2025.prog` used to write five of these statements as a BLOCK:
 --     @ shift(accBase):
@@ -1355,12 +1355,12 @@ bands of §25a.
 -- which parses as ONE `Circ.embed` wrapped around a five-statement `seq`.  It now writes them at
 -- top level with ABSOLUTE wire indices, and only `conditionalAddPNC` carries `@ shift(accBase)`.
 --
--- ★★ THE CIRCUIT AND THE COST ARE UNCHANGED — this is a re-bracketing, which is why `l4StepCost`
+-- THE CIRCUIT AND THE COST ARE UNCHANGED — this is a re-bracketing, which is why `l4StepCost`
 --    and the `.prog`'s own `cliffL4Step` are untouched.  What changed is the TERM: those five
 --    statements are no longer a subterm, they are five links of the top-level spine.
--- ⚠ The break was LATENT: a `.prog` edit does not invalidate the olean that parses it, so this
+-- The break was LATENT: a `.prog` edit does not invalidate the olean that parses it, so this
 --   stayed green as a REPLAY until a rebuild was forced.
--- ⚠ Transcribed from the compiler's own printout of the parse, not hand-written.  Note the
+-- Transcribed from the compiler's own printout of the parse, not hand-written.  Note the
 --   parentheses: `⨾` is `infixr:25`, BELOW `=` at 50, so without them it swallows the equation.
 theorem gLoop4Step_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gLoop4Step" = some d
@@ -1488,7 +1488,7 @@ theorem gLoop4Step_defines :
                                             (MapExpr.gen (GExpr.var "#i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★ the step's vector, written at `f = e + 1` so that every field is ADDITIVE — `1 ≤ f` is the
+/-- the step's vector, written at `f = e + 1` so that every field is ADDITIVE — `1 ≤ f` is the
     block's own `requires`, and writing `e + 1` is what discharges `gidneyAddNoCarry`'s `n = j + 2`
     and `conditionalAddPNC`'s `W = j + 2` without a monus anywhere. -/
 def l4StepCost (w4 e tv trv : Nat) (tanf tbar : Nat → Nat) : Cost :=
@@ -1511,14 +1511,14 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (hwE : wE.eval eenv aenv = w4v) (hfE : fE.eval eenv aenv = e + 1)
     (htrE : trE.eval eenv aenv = trv) (htE : tE.eval eenv aenv = tv)
     (hw : 2 ≤ w4v)
-    -- ★★ THE FOUR EXTRA SPINE LINKS, PAID AS A SIDE CONDITION RATHER THAN AS DEPTH.
+    -- THE FOUR EXTRA SPINE LINKS, PAID AS A SIDE CONDITION RATHER THAN AS DEPTH.
     -- The deepest cell (`cmpBlock_elab_cost`) needs fuel ≥ 24 and the lengthened spine hands it
-    -- `f + 20`, so `4 ≤ f` is exactly what makes that sufficient.  ⚠ Raising the theorem's fuel to
+    -- `f + 20`, so `4 ≤ f` is exactly what makes that sufficient.  Raising the theorem's fuel to
     -- `f + 36` instead would ALSO work and is what I tried first — but it deepens elaboration for
     -- every caller, and the concrete instantiations downstream then failed to converge at four
     -- million heartbeats.  A bound costs nothing at elaboration time.
     (hf : 4 ≤ f) :
-    -- ★ `cmpBlock_elab_cost` is what made this necessary: it was written `lemma eenv lenv f`, so it
+    -- `cmpBlock_elab_cost` is what made this necessary: it was written `lemma eenv lenv f`, so it
     --   could be applied only at a fuel literally of shape `f + 24`, and `f - 4` is not expressible
     --   in ℕ.  It now takes a BOUNDED fuel (`F` with `24 ≤ F`), which turns "four more depth" into
     --   "four more slack" — a hypothesis instead of a deeper elaboration.
@@ -1531,7 +1531,7 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       FormalRV.QParam.elab_call_idM gGadgets aenv (f + 31) eenv hfind
         [wE, fE, trE, rbE, abE, adE, pbE, jE, tE, cbE] hm,
       hparams, hbody,
-      -- ⚠ SIXTEEN ones, not twelve: seventeen spine links now.  The BASE drops four (f+19 → f+15)
+      -- SIXTEEN ones, not twelve: seventeen spine links now.  The BASE drops four (f+19 → f+15)
       --   so the TOTAL is unchanged, and every cell below takes an offset four lower.
       show f + 31 = f + 15 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1
         from by omega]
@@ -1545,11 +1545,11 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       (gidneyModAddSub_elab_cost eenv lenv (f + 5) _ _ MapExpr.idM rfl e ?_))
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (mxDescending_elab_cost eenv lenv (f + 16) _ _ _ _ MapExpr.idM rfl (e + 2) ?_)
-    -- ⚠⚠ **EXPANDED 2026-09-01 — THE FIVE STATEMENTS ARE NO LONGER A SUBTERM.**
+    -- **EXPANDED 2026-09-01 — THE FIVE STATEMENTS ARE NO LONGER A SUBTERM.**
     -- They used to sit inside one `@ shift(accBase):` block, i.e. one `Circ.embed` around a
     -- five-statement `seq`, so `backInline_elab_cost` could cover them as ONE cell.  The artifact
     -- now writes them at top level, so they are five links of the SPINE and the chain must have
-    -- five cells.  ★ Same circuit, same total — only the bracketing moved.
+    -- five cells.  Same circuit, same total — only the bracketing moved.
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (cost_embed eenv lenv (f + 24) _ _ _
@@ -1559,7 +1559,7 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (cost_cif_body lenv eenv (f + 20) _ _ _
-      -- ★ the bounded fuel in use: the spine hands this cell `f + 20`, which the old `f + 24`
+      -- the bounded fuel in use: the spine hands this cell `f + 20`, which the old `f + 24`
       --   form could not accept without `f - 4`.  `omega` discharges `24 ≤ f + 20 + 4`.
       (cmpBlock_elab_cost eenv lenv (f + 20) (by omega) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
         w4v (e + 2) (tv + 2 ^ w4v) e tanf hanf ?_ ?_ ?_ (by omega) ?_ ?_))
@@ -1633,7 +1633,7 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w4v
     simpa using hwE
   · have hlk : w4v < 2 ^ w4v := pp_lt_two_pow w4v
-    -- ⚠ `condAddCost` IS NEW IN THIS SET (2026-09-01).  While the five statements were covered by
+    -- `condAddCost` IS NEW IN THIS SET (2026-09-01).  While the five statements were covered by
     --   `backInline_elab_cost` the sum mentioned only `backCost`; the expanded chain names the
     --   conditional adder's own vector, so it has to be unfolded here too or `omega` sees an atom.
     simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, l4StepCost, cxCascadeCost,
@@ -1641,13 +1641,13 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       cliffPPTotalN, toffVentN, Cost.mk.injEq, show e + 1 + 1 = e + 2 from rfl]
     and_intros <;> first | omega | trivial
 
-/-! ## §26 ★★★★★★ THE VENT **SPEC** LEDGER — SEVEN VALUE LEMMAS, EVERY ONE `Ctx`-GENERAL
+/-! ## §26 THE VENT **SPEC** LEDGER — SEVEN VALUE LEMMAS, EVERY ONE `Ctx`-GENERAL
 
 §25 built the CIRCUIT half of `gLoop4Step`.  This section builds the other half's vocabulary: the
 `define`s its `resource` block names, each as a value lemma **at an arbitrary argument `SExpr` and
 an arbitrary `Ctx`**.
 
-⚠⚠⚠ **THE GENERALITY IS THE POINT, AND THIS CAMPAIGN HAS PAID FOR LEARNING IT FOUR TIMES.**
+**THE GENERALITY IS THE POINT, AND THIS CAMPAIGN HAS PAID FOR LEARNING IT FOUR TIMES.**
 §19b re-derived §12's and §13's `Ctx`-pinned lemmas; §20a re-derived §15's and §11's.  A lemma
 stated at ONE context cannot be spent under a binder, and
 
@@ -1657,14 +1657,14 @@ binds `cliffL4Step` under a `Σ` immediately — as does `cliffU3`'s DOUBLE `Σ`
 general the first time and GE2021's three-level `Σ m . Σ p . Σ k` then needed **zero** new value
 lemmas.  Everything below takes `(F : Nat) (c : Ctx)` and arbitrary argument expressions.
 
-★ NOTHING HERE IS A NEW RULE.  Seven lemmas, all closed by rules that predate this section:
+NOTHING HERE IS A NEW RULE.  Seven lemmas, all closed by rules that predate this section:
 `evalF_app_any` · `evalF_app_sum_nat` · `evalF_sum_nat` · `sum_map_range_eq_finset_sum` ·
 `evalF_{add,mul,sub,pow,fdiv}_nat` · `gPopCountBelow_app_value` · `toffLk_app_value` ·
 `cliffLk_app_value` · `cliffAdd_app_value` · `cliffBack_app_value`. -/
 
 /-! ### §26a THE `define` PINS — `rfl` AGAINST `gDefs`
 
-⚠ EVERY `SExpr` BELOW WAS READ OFF THE PARSE with `scripts/ProbeG25VentDefs.lean` (`repr` dump)
+EVERY `SExpr` BELOW WAS READ OFF THE PARSE with `scripts/ProbeG25VentDefs.lean` (`repr` dump)
 before it was written down.  A hand-transcribed nested term that merely looks right does not close
 by `rfl`, and a `_lookup` that fails is the cheapest possible failure. -/
 
@@ -1721,7 +1721,7 @@ theorem gMeasL4Step_lookup :
           (SExpr.app "toffVent" [.var "wW"]) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★ TEN LEFT-ASSOCIATED SUMMANDS.  The `resource` line reads left to right and the parser
+/-- TEN LEFT-ASSOCIATED SUMMANDS.  The `resource` line reads left to right and the parser
     associates left, so the term below is `((((((((a+b)+c)+d)+e)+f)+g)+h)+i)+j` — nine `.add`s,
     which is exactly the nine nested `evalF_add_nat`s the value lemma spends. -/
 theorem gCliffL4Step_lookup :
@@ -1770,8 +1770,8 @@ theorem lookupVar_withVar_self (c : Ctx) (v : String) (w : ℂ) :
 
 /-! ### §26c THE FOUR LEAVES — `cliffCmp`, `cliffPPTotal`, `toffVent`, `czVent` -/
 
-/-- ★★★ `cliffCmp(n) = 11·n − 3`, at an arbitrary argument and an arbitrary `Ctx`.
-    ⚠ THE ℕ-MONUS IS A HYPOTHESIS, NOT A HOPE: `evalF` subtracts in ℂ and ℕ truncates at zero, so
+/-- `cliffCmp(n) = 11·n − 3`, at an arbitrary argument and an arbitrary `Ctx`.
+    THE ℕ-MONUS IS A HYPOTHESIS, NOT A HOPE: `evalF` subtracts in ℂ and ℕ truncates at zero, so
     `3 ≤ 11·n` is load-bearing exactly as `cliffAdd_app_value`'s `15 ≤ 14·n` is.  Both call sites
     (`cliffL4Step`, `cliffU3Step`) spell the argument `fW+1` / `ellW+1` with `1 ≤ f` in the block's
     own `requires`, so it discharges by `omega`. -/
@@ -1787,7 +1787,7 @@ theorem cliffCmp_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (evalF_mul_nat gDefs F c1 _ _ 11 _ (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hn1]))
     (evalF_lit_any _ _ _ _)
 
-/-- ★★★ `cliffPPTotal(k)`, **STANDALONE**.  ⚠ §20g proves this expression only INSIDE `cliffLk`'s
+/-- `cliffPPTotal(k)`, **STANDALONE**.  §20g proves this expression only INSIDE `cliffLk`'s
     callee context, where the argument is fixed to `.var "a"`; `cliffVent` needs it at TWO different
     arguments (`n // 2` and `n − n // 2`) in the SAME context, so the inlined version cannot be
     spent and this lemma is a real addition, not a copy. -/
@@ -1815,14 +1815,14 @@ theorem cliffPPTotal_app_value (F : Nat) (c : Ctx) (kE : SExpr) (kv : Nat)
         (by rw [evalF_var_any, hk1])))
     (evalF_lit_any _ _ _ _)
 
-/-- ★★★ `toffVent(n) = toffLk(n // 2) + toffLk(n − n // 2)`, at an arbitrary argument and `Ctx`.
+/-- `toffVent(n) = toffLk(n // 2) + toffLk(n − n // 2)`, at an arbitrary argument and `Ctx`.
 
-⚠⚠ **`//` PARSES TO `SExpr.fdiv`, AND `evalF_fdiv_nat` FLOORS.**  That is why this lemma is SOUND
+**`//` PARSES TO `SExpr.fdiv`, AND `evalF_fdiv_nat` FLOORS.**  That is why this lemma is SOUND
 AT ODD WIDTHS in a way a `/`-written line would not be: at `n = 5` the two half-brackets are
 `toffLk(2)` and `toffLk(3)`, not two copies of `toffLk(2.5)` rounded some other way, and the ℕ
 answer `n − n/2` is the honest complement of `n/2` for every `n`.  The `n / 2 ≤ n` side condition
 of the `sub` is `Nat.div_le_self`, which holds unconditionally — so this lemma carries **no width
-hypothesis at all**.  ★ `2 ≤ w4` is needed by the CIRCUIT half; the spec half does not want it. -/
+hypothesis at all**.  `2 ≤ w4` is needed by the CIRCUIT half; the spec half does not want it. -/
 theorem toffVent_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (hn : SExpr.evalF gDefs (F + 1) c nE = ((nv : ℕ) : ℂ)) :
     SExpr.evalF gDefs (F + 2) c (SExpr.app "toffVent" [nE]) = ((toffVentN nv : ℕ) : ℂ) := by
@@ -1844,7 +1844,7 @@ theorem toffVent_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (toffLk_app_value F c1 _ (nv / 2) hlo)
     (toffLk_app_value F c1 _ (nv - nv / 2) hhi)
 
-/-- ★★★ `czParity(n) = 2^(n//2) · 2^(n − n//2)`: the cells of one record-parity grid (2026-10-09),
+/-- `czParity(n) = 2^(n//2) · 2^(n − n//2)`: the cells of one record-parity grid (2026-10-09),
     each one guarded `CZ`.  It reads no table: the grid guards every cell by a record parity, so its
     count does not depend on `Tbar` (the per-bit vent's `czVent` did). -/
 theorem czParity_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
@@ -1866,7 +1866,7 @@ theorem czParity_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
 
 /-! ### §26d `cliffVent`, THE TWO STEP TALLIES, AND `cliffL4Step` -/
 
-/-- ★★★★ `cliffVent(n) = cliffPPTotal(n//2) + cliffPPTotal(n − n//2) + 3·czParity(n)`: the two
+/-- `cliffVent(n) = cliffPPTotal(n//2) + cliffPPTotal(n − n//2) + 3·czParity(n)`: the two
     power-product brackets and one record-parity grid, three Cliffords a `CZ` (§25, measured). -/
 theorem cliffVent_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (hn : SExpr.evalF gDefs (F + 3) c nE = ((nv : ℕ) : ℂ)) :
@@ -1896,7 +1896,7 @@ theorem cliffVent_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (evalF_mul_nat gDefs (F + 3) c1 _ _ 3 _ (evalF_lit_any _ _ _ _)
       (czParity_app_value (F + 2) c1 _ nv (by rw [evalF_var_any, hn1])))
 
-/-- ★ `toffL4Step(wW, fW) = 2·toffLk(wW) + 3·fW + 1 + toffVent(wW)`, at arbitrary arguments.
+/-- `toffL4Step(wW, fW) = 2·toffLk(wW) + 3·fW + 1 + toffVent(wW)`, at arbitrary arguments.
     Stated at a fully general `fW` — `gLoop4Step` instantiates it at `e+1`, but `toffL4`'s
     `WF·toffL4Step(wW, fW)` wants it with `fW` left alone. -/
 theorem toffL4Step_app_value (F : Nat) (c : Ctx) (wE fE : SExpr) (wv fv : Nat)
@@ -1922,7 +1922,7 @@ theorem toffL4Step_app_value (F : Nat) (c : Ctx) (wE fE : SExpr) (wv fv : Nat)
       (evalF_lit_any _ _ _ _))
     (toffVent_app_value F c1 _ wv (by rw [evalF_var_any, hw1]))
 
-/-- ★ `measL4Step(wW, fW) = 2·toffLk(wW) + 5·fW + 4 + toffVent(wW)`.  ⚠ SAME `toffVent` TERM as
+/-- `measL4Step(wW, fW) = 2·toffLk(wW) + 5·fW + 4 + toffVent(wW)`.  SAME `toffVent` TERM as
     the Toffoli line: a lookup's measurement count equals its Toffoli count, and the vent's two
     half-brackets are measured exactly as often as they are opened.  The lines differ ONLY in
     `3·fW + 1` vs `5·fW + 4` — the `+3 fW` and `+3` of the extra `H`/`measure`/`when` spine. -/
@@ -1949,23 +1949,23 @@ theorem measL4Step_app_value (F : Nat) (c : Ctx) (wE fE : SExpr) (wv fv : Nat)
       (evalF_lit_any _ _ _ _))
     (toffVent_app_value F c1 _ wv (by rw [evalF_var_any, hw1]))
 
--- ⚠ `set_option … in` GOES BEFORE THE DOCSTRING, NOT BETWEEN IT AND THE `theorem` — Lean reports
+-- `set_option … in` GOES BEFORE THE DOCSTRING, NOT BETWEEN IT AND THE `theorem` — Lean reports
 -- the latter as `unexpected token 'set_option'; expected 'lemma'`, which names neither.
 set_option maxHeartbeats 1000000 in
-/-- ★★★★★★ **`cliffL4Step(wW, fW, tr, tOff)` — TEN SUMMANDS, NINE NESTED `evalF_add_nat`s, AT AN
+/-- **`cliffL4Step(wW, fW, tr, tOff)` — TEN SUMMANDS, NINE NESTED `evalF_add_nat`s, AT AN
     ARBITRARY `Ctx` AND ARBITRARY ARGUMENT `SExpr`s, WITH BOTH TABLES ON THE `Ctx.arrs` CHANNEL.**
 
-★ THE ANSWER IS `l4StepCost`'s OWN `cliff` FIELD — the very vector §25's `gLoop4Step_elab_cost`
+THE ANSWER IS `l4StepCost`'s OWN `cliff` FIELD — the very vector §25's `gLoop4Step_elab_cost`
 proves of the elaborated circuit.  The two halves of the column therefore meet on a term, not on a
 transcription.
 
-⚠ WRITTEN AT `fW = e + 1`, exactly as §22's `cliffL3Step_app_value` is.  That is not a loss of
+WRITTEN AT `fW = e + 1`, exactly as §22's `cliffL3Step_app_value` is.  That is not a loss of
 generality: `1 ≤ f` is the block's own `requires`, and it is what makes `cliffAdd(fW+1)`'s
 `14·(e+2) − 15` and `cliffCmp(fW+1)`'s `11·(e+2) − 3` honest ℕ subtractions rather than clamped
 ones.  Both are restated as `14·e + 13` / `13·e + 23` right where they are produced, so the chain
 lands on `l4StepCost` literally and no arithmetic is deferred to the end.
 
-⚠ THE SAME SUB-EXPRESSION AT TWO FUELS.  `.add`/`.mul` do not spend fuel but `.app` does, so
+THE SAME SUB-EXPRESSION AT TWO FUELS.  `.add`/`.mul` do not spend fuel but `.app` does, so
 `fW + 1` is read at `F+3` inside `cliffLk`/`cliffAdd`/`cliffCmp`/`cliffVent`/`czVent` and at `F+4`
 inside the two bare `2·(fW+1)`s.  One `have` cannot serve both — a fuel mismatch here is a TYPE
 error, not a wrong number. -/
@@ -2009,8 +2009,8 @@ theorem cliffL4Step_app_value (F : Nat) (c : Ctx) (wE fE trE tE : SExpr)
     evalF_add_nat gDefs (F + 3) c1 _ _ tv (2 ^ wv) (by rw [evalF_var_any, ht1])
       (evalF_pow_nat gDefs (F + 3) c1 _ _ 2 wv (evalF_lit_any _ _ _ _)
         (by rw [evalF_var_any, hw1]))
-  -- ⚠ the two ℕ-monus lines, restated where they are produced
-  -- ⚠ `Eq.trans` + `Nat.cast_inj`, NOT `rw … ; congr 1 ; omega`: `14·(e+2) − 15` and `14·e + 13`
+  -- the two ℕ-monus lines, restated where they are produced
+  -- `Eq.trans` + `Nat.cast_inj`, NOT `rw … ; congr 1 ; omega`: `14·(e+2) − 15` and `14·e + 13`
   -- turn out to be DEFEQ (`Nat.mul` recurses on its second argument and `Nat.sub` peels 15
   -- successors), so `rw`'s own closing `rfl` fires and any tactic after it reports **"No goals to
   -- be solved"** — which reads as an arithmetic failure and is not one.  This form is correct
@@ -2054,20 +2054,20 @@ theorem cliffL4Step_app_value (F : Nat) (c : Ctx) (wE fE trE tE : SExpr)
     (evalF_mul_nat gDefs (F + 4) c1 _ _ 3 _ (evalF_lit_any _ _ _ _)
       (czParity_app_value (F + 3) c1 _ wv (by rw [evalF_var_any, hw1])))
 
-/-! ### §26e ★★★ **`gCtxL4S` — THE FIRST CONTEXT IN THIS FILE CARRYING *TWO* ARRAY CHANNELS**
+/-! ### §26e **`gCtxL4S` — THE FIRST CONTEXT IN THIS FILE CARRYING *TWO* ARRAY CHANNELS**
 
-⚠⚠ **NO EXISTING CONTEXT HERE WOULD DO, AND THAT IS A REAL GAP AND NOT A COPY JOB.**  `gCtxPP`
+**NO EXISTING CONTEXT HERE WOULD DO, AND THAT IS A REAL GAP AND NOT A COPY JOB.**  `gCtxPP`
 (§20h) and `gCtxL3S` (§22d) each set `arrs := [("Tanf", …)]` — ONE channel — because every line they
 serve reads `cxTable`, which reads `Tanf`.  `cliffL4Step` reads **both**: `cliffLk` → `cxTable` →
 `Tanf[·]`, and `cliffVent`/`czVent` → `Tbar[·]`.
 
-★ AND THE FAILURE MODE IF ONLY ONE WERE CARRIED IS SILENT, NOT LOUD.  `Ctx.lookupArr` is
+AND THE FAILURE MODE IF ONLY ONE WERE CARRIED IS SILENT, NOT LOUD.  `Ctx.lookupArr` is
 `(arrs.find? …).getD (fun _ => 0)`: a missing channel reads **zero at every index**, so a column
 proved at a one-table context would be TRUE and would test NOTHING about the other table — exactly
 the defect §19 measured for `ctxOf` (`ctxOf_has_no_array_channel`).  §26f exercises the `Tbar`
 channel on purpose for that reason.
 
-⚠ The four VARIABLES are the four the `resource` block names — `w4`, `f`, `trunc`, `tOff` — read
+The four VARIABLES are the four the `resource` block names — `w4`, `f`, `trunc`, `tOff` — read
 off `Gidney2025.prog:846-850`, not guessed. -/
 noncomputable def gCtxL4S (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) : Ctx :=
   { ctxOf gTopReq dim [("w4", w4), ("f", f), ("trunc", trunc), ("tOff", tOff)] with
@@ -2079,7 +2079,7 @@ theorem gCtxL4S_vars (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) :
       [ ("dim", ((dim : ℕ) : ℂ)), ("w4", ((w4 : ℕ) : ℂ)), ("f", ((f : ℕ) : ℂ))
       , ("trunc", ((trunc : ℕ) : ℂ)), ("tOff", ((tOff : ℕ) : ℂ)) ] := rfl
 
-/-- ★★ **BOTH TABLES ARE REACHABLE, AND THEY ARE DIFFERENT FUNCTIONS.**  The second conjunct is
+/-- **BOTH TABLES ARE REACHABLE, AND THEY ARE DIFFERENT FUNCTIONS.**  The second conjunct is
     the one that would have been false had `arrs` been written with a single entry, or with the
     same name twice. -/
 theorem gCtxL4S_arrs (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) (j : Nat) :
@@ -2103,12 +2103,12 @@ theorem look_l4t (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) :
     (gCtxL4S dim w4 f trunc tOff tanf tbar).lookupVar "tOff" = ((tOff : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, gCtxL4S_vars]
 
-/-! ### §26f ⚠⚠ THE CONTROLS — SATISFIABILITY, AND THE TABLE-NOT-BLIND CHECK
+/-! ### §26f THE CONTROLS — SATISFIABILITY, AND THE TABLE-NOT-BLIND CHECK
 
-⚠ AN UNSATISFIABLE HYPOTHESIS PASSES EVERY GATE, and a lemma that is only ever about `0` tests
+AN UNSATISFIABLE HYPOTHESIS PASSES EVERY GATE, and a lemma that is only ever about `0` tests
 nothing.  Each lemma above is exercised below at a CONCRETE point with a NONZERO answer. -/
 
-/-- ★ the five leaf lines, at `w4 = 4`, `f = 2`, `Tbar = id`, `W = 3`, `tOff = 0`.  Every number is
+/-- the five leaf lines, at `w4 = 4`, `f = 2`, `Tbar = id`, `W = 3`, `tOff = 0`.  Every number is
     nonzero and no two of them coincide. -/
 theorem vent_spec_leaves_are_satisfiable :
     (11 * 5 - 3 : Nat) = 52
@@ -2120,9 +2120,9 @@ theorem vent_spec_leaves_are_satisfiable :
   ∧ (2 * (2 ^ 4 - 4 - 1) + 5 * 2 + 4 + toffVentN 4 : Nat) = 38 :=
   ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
-/-- ★★ **`cliffL4Step`'s ANSWER IS A SPECIFIC, LARGE, NONZERO NUMBER.**  At `w4 = 4`, `e = 1`
+/-- **`cliffL4Step`'s ANSWER IS A SPECIFIC, LARGE, NONZERO NUMBER.**  At `w4 = 4`, `e = 1`
     (i.e. `f = 2`), `tOff = 0`, `trunc = 3`, `Tanf = Tbar = id`: `431` Cliffords, of which the two
-    `cliffLk` cubes contribute `89` each and the two parity-grid vents `70 + 48`.  ⚠ A step that
+    `cliffLk` cubes contribute `89` each and the two parity-grid vents `70 + 48`.  A step that
     priced to zero — or whose vent terms priced to zero — would satisfy the column and test nothing. -/
 theorem cliffL4Step_value_is_nonzero_and_measured :
     (l4StepCost 4 1 0 3 (fun i => i) (fun i => i)).cliff = 407
@@ -2130,7 +2130,7 @@ theorem cliffL4Step_value_is_nonzero_and_measured :
   ∧ (l4StepCost 4 1 0 3 (fun i => i) (fun i => i)).meas = 38 :=
   ⟨by decide, by decide, by decide⟩
 
-/-- ★ THE PARITY GRID'S COUNT, THROUGH `czParity_app_value` ITSELF, at a two-table context: `16` cells
+/-- THE PARITY GRID'S COUNT, THROUGH `czParity_app_value` ITSELF, at a two-table context: `16` cells
     at `n = 4`, at any `Tbar` — the grid guards every cell by a record parity, so the table chooses
     which records a cell reads, not whether the cell is there. -/
 theorem czParity_app_value_is_sixteen (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) :
@@ -2139,8 +2139,8 @@ theorem czParity_app_value_is_sixteen (dim w4 f trunc tOff : Nat) (tanf tbar : N
   rw [show (64 : Nat) = 63 + 1 from rfl, czParity_app_value 63 _ _ 4 (evalF_lit_any _ _ _ _)]
   norm_num
 
-/-- ⚠ AND THE `Tanf` CHANNEL IS STILL LOAD-BEARING: `cliffL4Step`'s two `cliffLk` cubes read `Tanf`,
-    and `l4StepCost` moves when `Tanf` does.  ★ `Tbar` no longer moves it (2026-10-09): the vent is a
+/-- AND THE `Tanf` CHANNEL IS STILL LOAD-BEARING: `cliffL4Step`'s two `cliffLk` cubes read `Tanf`,
+    and `l4StepCost` moves when `Tanf` does.  `Tbar` no longer moves it (2026-10-09): the vent is a
     parity grid whose cell count reads no table. -/
 theorem l4StepCost_reads_Tanf_and_not_Tbar :
     (l4StepCost 4 1 0 3 (fun i => i) (fun _ => 0)).cliff
@@ -2149,7 +2149,7 @@ theorem l4StepCost_reads_Tanf_and_not_Tbar :
       = (l4StepCost 4 1 0 3 (fun _ => 0) (fun _ => 0)).cliff :=
   ⟨by decide, by decide⟩
 
-/-! ### §26g ★★★★★★ **`gLoop4Step` — THE EIGHTEENTH COLUMN, WELDED**
+/-! ### §26g **`gLoop4Step` — THE EIGHTEENTH COLUMN, WELDED**
 
 §25 proved the circuit half (`gLoop4Step_elab_cost`, fuel `f + 32`); §26a-f built the spec half's
 vocabulary.  They meet here, and they meet on `l4StepCost` — the SAME term on both sides, so the
@@ -2166,10 +2166,10 @@ theorem gLoop4Step_resource_is_the_parse :
       , (ResKey.clifford,
           .app "cliffL4Step" [.var "w4", .var "f", .var "trunc", .var "tOff"]) ] := rfl
 
-/-- ★ FIVE keys, all five `specCostOK`-constrained, and — as in §22 — **no hypothesis at all on the
+/-- FIVE keys, all five `specCostOK`-constrained, and — as in §22 — **no hypothesis at all on the
     SPEC side**.  Writing `f = e + 1` is what buys that: it is the block's own `1 ≤ f`, and it makes
     `cliffAdd(f+1)`'s `14·(e+2) − 15` and `cliffCmp(f+1)`'s `11·(e+2) − 3` honest ℕ subtractions.
-    ⚠ `2 ≤ w4` is spent on the CIRCUIT half only (`lookupPP`'s `1 ≤ a`); `toffVent` needs no width
+    `2 ≤ w4` is spent on the CIRCUIT half only (`lookupPP`'s `1 ≤ a`); `toffVent` needs no width
     hypothesis at all, because `n/2 ≤ n` holds for every `n`. -/
 theorem gLoop4Step_R_count_parsed (dim w4 e trv tv : Nat) (tanf tbar : Nat → Nat) :
     specCostOK gL4StepReq gDefs 64 (gCtxL4S dim w4 (e + 1) trv tv tanf tbar)
@@ -2204,14 +2204,14 @@ theorem gLoop4Step_R_count_parsed (dim w4 e trv tv : Nat) (tanf tbar : Nat → N
         (by rw [evalF_var_any, look_l4w]) (by rw [evalF_var_any, look_l4f])
         (by rw [evalF_var_any, look_l4tr]) (by rw [evalF_var_any, look_l4t]))
 
-/-- ★★★★★★ **`gLoop4Step`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
+/-- **`gLoop4Step`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
     ELABORATED call, against a REAL `Tanf` AND a REAL `Tbar`.
 
-⚠⚠ THE `ArrEnv` IS LEFT GENERAL AND CONSTRAINED BY TWO `find?` HYPOTHESES, one per table.  §20i's
+THE `ArrEnv` IS LEFT GENERAL AND CONSTRAINED BY TWO `find?` HYPOTHESES, one per table.  §20i's
 weld could hardcode `[("Tanf", tb)]` because `lookupPP` reads one table; a step that reads two must
 say so, and the two `find?`s are what forbid an environment that carries only one.
 
-★ FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only.  Gidney 2025 publishes
+FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only.  Gidney 2025 publishes
 Toffolis and qubits (`tbl:logical-costs`) and Additions|Lookups|Phaseups|Toffolis
 (`tbl:subroutine-tallies`) — **no Clifford, T or measurement column exists in the paper**, so those
 three keys say "the circuit agrees with our own `resource` line", never "the circuit agrees with
@@ -2224,7 +2224,7 @@ theorem gLoop4Step_R_count_parsed_holds (dim w4v e trv tv : Nat) (tanf tbar : Na
     (hwE : wE.eval env aenv = w4v) (hfE : fE.eval env aenv = e + 1)
     (htrE : trE.eval env aenv = trv) (htE : tE.eval env aenv = tv)
     (hw : 2 ≤ w4v)
-    -- ★ inherited from `gLoop4Step_elab_cost`: the flattened block lengthened the spine by four,
+    -- inherited from `gLoop4Step_elab_cost`: the flattened block lengthened the spine by four,
     --   and this is the slack that pays for it.  Fuel is the caller's free choice, so it costs
     --   nothing to supply — unlike four extra levels of elaboration depth.
     (hoff : 4 ≤ off) :
@@ -2237,7 +2237,7 @@ theorem gLoop4Step_R_count_parsed_holds (dim w4v e trv tv : Nat) (tanf tbar : Na
       w4v e tv trv tanf tbar hanf hbar hwE hfE htrE htE hw hoff)
     (gLoop4Step_R_count_parsed dim w4v e trv tv tanf tbar)
 
-/-- ⚠ ANTI-VACUITY, **INSIDE `gLoop4Step`'s OWN `requires`**, at the pre-flight's own admissible
+/-- ANTI-VACUITY, **INSIDE `gLoop4Step`'s OWN `requires`**, at the pre-flight's own admissible
     point `W4 = 2, ell = 2, j = 0, f = 2, trunc = 2000000, P = 1` widened to `w4 = 4`, with
     `i = 0`, `offL4 = 0` (a free program `param`, so this is a CHOICE and not a claim about a fixed
     constant), `resBase = accBase = 0`, `addrBase = 12`, `ppBase = 16`, `cb = 0`, `dim = 256`,
@@ -2257,10 +2257,10 @@ theorem gLoop4Step_R_count_parsed_holds (dim w4v e trv tv : Nat) (tanf tbar : Na
       `cb + 2*(2^w4−w4) + 5f + 2^(w4//2) + 2^(w4−w4//2) − w4 ≤ recTop`
                                                       → `0+24+10+4+4−4 = 38 ≤ 64`      ✓
       `recTop ≤ dim`                                  → `64 ≤ 256`                     ✓ -/
--- ⚠ OFFSET 0 → 4 (2026-09-01).  `gLoop4Step_elab_cost` now carries `4 ≤ f`: the flattened
+-- OFFSET 0 → 4 (2026-09-01).  `gLoop4Step_elab_cost` now carries `4 ≤ f`: the flattened
 --   `@ shift(accBase):` block lengthened the spine by four links, and the deepest cell needs that
 --   slack.  At `off = 0` the theorem is genuinely unavailable — `4 ≤ 0` is false — so this witness
---   moves to the first offset where it holds.  ★ The FUEL is what it always effectively was
+--   moves to the first offset where it holds.  The FUEL is what it always effectively was
 --   (`4 + 32 = 36`); only the bookkeeping is now honest about where the four came from.
 theorem gLoop4Step_column_is_satisfiable :
     SpecCost [] [("Tanf", fun i => i), ("Tbar", fun i => i)]
@@ -2274,7 +2274,7 @@ theorem gLoop4Step_column_is_satisfiable :
     (.lit 4) (.lit 2) (.lit 2000000) (.lit 0) (.lit 0) (.lit 12) (.lit 16) (.lit 0) (.lit 0)
     (.lit 0) MapExpr.idM rfl rfl rfl rfl rfl rfl rfl (by norm_num) (by norm_num)
 
-/-- ★ …and the witness prices to a NONZERO vector on FOUR of the five keys.  The `427` decomposes
+/-- …and the witness prices to a NONZERO vector on FOUR of the five keys.  The `427` decomposes
     as `8 + 89 + 27 + 6 + 30 + 89 + 30 + 6 + 82 + 60`: two `cxCascade(4)`, two `lookupPP(4, 3)`
     cubes reading a REAL `Tanf` (`65 + 24` each), one `cliffAdd(3)`, two `mxDescending(3)`, the
     inlined `gidneyModAddBack` (`0 + 28 + 2` — `trunc = 2000000` is divisible by `2^7`, so its
@@ -2286,7 +2286,7 @@ theorem gLoop4Step_witness_cost_is_nonzero :
   simp only [l4StepCost, lookupPPCost, cxTableN, cliffPPTotalN, toffVentN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- ⚠⚠⚠ **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT (2026-10-09).**  `Tanf ≡ 0` drops `clifford` by
+/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT (2026-10-09).**  `Tanf ≡ 0` drops `clifford` by
     `48` — the two `cxTable` terms, `Σ_{s<16} popCount(s,3) = 24` each.  `Tbar ≡ 0` changes nothing:
     the vent is a record-parity grid charged three Cliffords a cell whatever the table. -/
 theorem gLoop4Step_column_reads_Tanf_not_Tbar :
@@ -2297,7 +2297,7 @@ theorem gLoop4Step_column_reads_Tanf_not_Tbar :
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     · simp only [l4StepCost, lookupPPCost, cxTableN, cliffPPTotalN, toffVentN]; decide
 
-/-- ⚠⚠ **THE VENT IS NOT FREE, AND IT IS NOT INVISIBLE.**  `toffVent` moves the Toffoli AND the
+/-- **THE VENT IS NOT FREE, AND IT IS NOT INVISIBLE.**  `toffVent` moves the Toffoli AND the
     measurement lines and NOT the Clifford line; `czParity` moves the Clifford line and NOT the
     Toffoli line.  Both are checked here because a ledger that folded them together would agree on
     the total and be wrong on both keys. -/

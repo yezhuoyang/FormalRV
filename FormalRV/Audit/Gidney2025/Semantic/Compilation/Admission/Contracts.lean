@@ -155,7 +155,7 @@ def rsE (e : VarEnv) : Nat := (val e "W3a" - 2) * val e "W3b" + 2
 
 /-! ## The contract table -/
 
-/-- ★ **The Gidney2025 contracts.**  Gadgets the program never calls get `False`. -/
+/-- **The Gidney2025 contracts.**  Gadgets the program never calls get `False`. -/
 def K : String → Contract
   -- the adder family, placed by shifts
   | "gidneyFirst" => ⟨fun _ o ↦ o + 5 ≤ Q, fun _ ↦ 0⟩
@@ -295,7 +295,7 @@ variable (ae : ArrEnv)
 
 /-! ## The obligations -/
 
-/-- ★ **A gadget meets its contract**: its body is admitted under its precondition, every call
+/-- **A gadget meets its contract**: its body is admitted under its precondition, every call
 in it discharged by the callee's contract below the gadget's rank, either placement. -/
 def GadgetOK (g : String) : Prop :=
   ∀ d, GadgetEnv.find g25SourceGadgets g = some d → ∀ R, dict d.body = some R → ∀ env off,
@@ -303,7 +303,7 @@ def GadgetOK (g : String) : Prop :=
       AdmitL (CallKP g25SourceGadgets ae (K Q D) ((K Q D g).rank env)) (SynthOK D ae) D ae env
         off R
 
-/-- ★ **An identity-placed call site from the callee's formals.** -/
+/-- **An identity-placed call site from the callee's formals.** -/
 theorem callKP_id {g : String} (ps : List String)
     (hps : ∀ d, GadgetEnv.find g25SourceGadgets g = some d → d.params = ps)
     (hex : ∃ d, GadgetEnv.find g25SourceGadgets g = some d) (hrev : isRev g = false)
@@ -317,7 +317,7 @@ theorem callKP_id {g : String} (ps : List String)
   · simpa only [calleeEnv, hp] using hr
   · simpa only [calleeEnv, hp] using hpre
 
-/-- ★ **A shift-placed call site from the callee's formals**: the callee's precondition at the
+/-- **A shift-placed call site from the callee's formals**: the callee's precondition at the
 caller's offset plus the shift. -/
 theorem callKP_shift {g : String} (ps : List String)
     (hps : ∀ d, GadgetEnv.find g25SourceGadgets g = some d → d.params = ps)

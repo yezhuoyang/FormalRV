@@ -27,7 +27,7 @@ open FormalRV.QParamSpecPPM.Junk (ComFresh)
 
 variable {gs : GadgetEnv} {ae : ArrEnv} {dim : Nat}
 
-/-- ★ **Eventual source execution**: from some fuel on, the source executes to `C`. -/
+/-- **Eventual source execution**: from some fuel on, the source executes to `C`. -/
 def GAt (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat) (c : Circ)
     (C : BaseCom dim) : Prop :=
   ∃ f, ∀ g, f ≤ g → At gs g ae dim env off c C
@@ -244,7 +244,7 @@ theorem parLeaf_toBaseCom_cons (r : VarEnv) (off : Nat) (v : String) (j : Nat) :
       simp only [Circ.toBaseCom, EmbedMap.eval_cons_notFree a v j r ae hv.1,
         EmbedMap.eval_cons_notFree t v j r ae hv.2.1, EmbedMap.eval_cons_notFree c v j r ae hv.2.2]
 
-/-- ★ **A record parity lowers as its per-record loop does** — at every reader environment, two
+/-- **A record parity lowers as its per-record loop does** — at every reader environment, two
 fuel units later (the loop and its compile-time branch each take one).  When elaboration keeps the
 parity as one node (`parKeeps`), its tables read back the loop's per-record values and its body —
 a parity leaf that does not read the binder — is the loop's body; otherwise the two elaborations
@@ -284,7 +284,7 @@ theorem toBaseCom_elab_cifPar_unfold (f : Nat) (env r : VarEnv) (off : Nat) (v :
     simp only [parTable_read v _ hj', parSel_read v _ hj', hB]
     cases q.eval ((v, j) :: env) ae <;> rfl
 
-/-- ★ **Fuel-free, a record parity executes exactly as its per-record loop.** -/
+/-- **Fuel-free, a record parity executes exactly as its per-record loop.** -/
 theorem GAt.cifPar_unfold {env : VarEnv} {off : Nat} {v : String} {n k : GExpr} {q : GPred}
     {b : Circ} {C : BaseCom dim} :
     GAt gs ae dim env off (.cifPar v n k q b) C ↔
@@ -589,7 +589,7 @@ end Rel
 
 /-! ## The regrouping is sound -/
 
-/-- ★★ **Sources equal up to association and `skip` units execute to related channels**, in
+/-- **Sources equal up to association and `skip` units execute to related channels**, in
 both directions, at every parameter point and offset. -/
 theorem SrcEquiv.sound {c c' : Circ} (h : SrcEquiv c c') :
     (∀ env off (C : BaseCom dim), GAt gs ae dim env off c C →

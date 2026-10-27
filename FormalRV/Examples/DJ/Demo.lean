@@ -3,7 +3,7 @@
   Program: `FormalRV.QParamSpec.Programs.dj`.  Oracle: `FormalRV.QParamSpec.Oracles.exerciseGadgets` (`djOracle`).
   Spec: `FormalRV/QParamSpec/SPECS.md` §1.  Maths: `FormalRV/QParamSpec/TUTORIAL.tex` §1.
 
-  ★ ONE PARAMETRIC ORACLE FOR THE WHOLE PROMISE CLASS.  `f_a(x) = a·x mod 2` is a linear
+  ONE PARAMETRIC ORACLE FOR THE WHOLE PROMISE CLASS.  `f_a(x) = a·x mod 2` is a linear
   functional on 𝔽₂ⁿ, hence identically zero or exactly 2-to-1:
       a = 0  ⟹  f ≡ 0        CONSTANT
       a ≠ 0  ⟹  f BALANCED   (|f⁻¹(1)| = 2^{n-1})
@@ -39,7 +39,7 @@ def djConstantInst : Circ := Circ.instantiate exerciseGadgets [] 64 constantEnv 
 #guard rep "DJ: well-scoped" (dj.wellScoped ["n", "a", "rec"] [])
 #guard rep "DJ: balanced instance emits" (!(Circ.wires balancedEnv [] djBalancedInst).isEmpty)
 
--- ⚠ THE ORACLE PARAMETER IS LIVE: the two instances are DIFFERENT circuits.
+-- THE ORACLE PARAMETER IS LIVE: the two instances are DIFFERENT circuits.
 #guard rep "DJ: balanced ≠ constant" (djBalancedInst != djConstantInst)
 
 -- The balanced oracle really touches the target wire `n = 3`; the constant one does NOT
@@ -53,7 +53,7 @@ def djConstantInst : Circ := Circ.instantiate exerciseGadgets [] 64 constantEnv 
 #guard rep "DJ: exactly n measurements (constant)"
   ((Circ.cost constantEnv [] djConstantInst).meas == 3)
 
--- ⚠ NO `prim` ANYWHERE: the instantiated program is fully elaborated (no residual call either).
+-- NO `prim` ANYWHERE: the instantiated program is fully elaborated (no residual call either).
 #guard rep "DJ: fully elaborated (no residual call)" (!djBalancedInst.hasCall)
 
 end FormalRV.Examples.DJ.Demo

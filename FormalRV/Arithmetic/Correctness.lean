@@ -33,7 +33,7 @@ import FormalRV.Core.PadAction
 import FormalRV.Arithmetic.GateToUCom
 import FormalRV.Verifier.ProofGate  -- for `#verify_clean` (Lean-only; no FormalRV deps, no cycle)
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -322,7 +322,7 @@ theorem Gate.applyNat_oob
       rw [ih₂ hwt₂ (Gate.applyNat g₁ f)]
       exact ih₁ hwt₁ f
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic
 
 namespace FormalRV.SQIRPort
 

@@ -30,7 +30,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes.CliffordT
   (ctPolicy ctEps ctPolicy_callFree ct_cert_checked ct_budget_le)
 
-/-- ★★★★★★ **`GE2021.qppm` meets `ge2021Ideal` under the Clifford+T policy**, within
+/-- **`GE2021.qppm` meets `ge2021Ideal` under the Clifford+T policy**, within
 `2·10⁻⁹` per synthesis request of its instantiation, at every parameter point meeting the
 row's `requires` where admission and the footprint check pass.  No synthesis hypothesis
 remains. -/

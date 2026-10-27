@@ -51,9 +51,9 @@ theorem source_shift_free :
 
 theorem gadgets_are_the_rows : FormalRV.Audit.CainXu2026.SemanticProof.cxGadgets = cxSourceGadgets := rfl
 
-theorem program_is_the_row : CxTop.cxNewProg = cxSourceProgram := rfl
+theorem program_is_the_row : FormalRV.Audit.CainXu2026.CxTop.cxNewProg = cxSourceProgram := rfl
 
-/-- ★★★★★ **`CainXu2026.qppm` meets `cainxu2026`**, within the synthesis budget of its
+/-- **`CainXu2026.qppm` meets `cainxu2026`**, within the synthesis budget of its
 instantiation, at every parameter point meeting the row's `requires` where admission and the
 footprint check pass. -/
 theorem artifact_meets_spec
@@ -63,13 +63,13 @@ theorem artifact_meets_spec
     (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    (hrecord : ∃ width, CxTop.sTop.qWidth = some width ∧
-      c.recBase = toN (SExpr.evalF CxFullLeaves.cxNewDefs (F + 6) c width))
+    (hrecord : ∃ width, FormalRV.Audit.CainXu2026.CxTop.sTop.qWidth = some width ∧
+      c.recBase = toN (SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c width))
     (hTT : ∀ row, arrAt aenv "T" row = T row)
     (hTB : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
     (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ))
-    (hreq : SProp'.holds CxFullLeaves.cxNewDefs (F + 6) c CxTop.sTop.requires)
+    (hreq : SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c FormalRV.Audit.CainXu2026.CxTop.sTop.requires)
     (D Bmax Rmax ab mb ma n : Nat)
     (hcert : ∀ genv, SynthCert genv aenv (v "dim") D Bmax Rmax policy eps)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v "dim")
@@ -84,7 +84,7 @@ theorem artifact_meets_spec
       groundDenote policy cxArtifact.gadgets f F' aenv (v "dim") ab mb ma env cxArtifact.prog =
         some actual ∧
       inst cxArtifact.gadgets aenv f env cxArtifact.prog = some Gp ∧ ε ≤ budget eps Gp ∧
-      ApproxSemanticAt CxTop.sTop CxFullLeaves.cxNewDefs (F + 6) c (v "dim") D
+      ApproxSemanticAt FormalRV.Audit.CainXu2026.CxTop.sTop FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c (v "dim") D
         (pool ma mb (mb + r)) ε actual := by
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
@@ -103,11 +103,11 @@ theorem artifact_meets_spec
     ma env cxSourceProgram T0 (hcert L) (gadgetsOK_of_b source_gadgets_ok) hlib hT0
     source_shift_free.1 hpol hD hA hR hM n hadm'
   have hsrc : ∀ Cs : BaseCom (v "dim"), GAt cxSourceGadgets aenv (v "dim") env 0 cxSourceProgram Cs →
-      SemanticAt CxTop.sTop CxFullLeaves.cxNewDefs (F + 6) c (v "dim") Cs := by
+      SemanticAt FormalRV.Audit.CainXu2026.CxTop.sTop FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c (v "dim") Cs := by
     intro Cs hCs
     refine semanticAt_of_gAt (k := 6 * (v "wExp" + v "wMul") + 48) (reader := venv)
       (fun f ↦ ?_) hCs
-    have h := CxTop.cx_top_semantic F f env venv aenv c v T tb hv hargs hrecord hTT hTB
+    have h := FormalRV.Audit.CainXu2026.CxTop.cx_top_semantic F f env venv aenv c v T tb hv hargs hrecord hTT hTB
       hT hB hreq
     rwa [gadgets_are_the_rows, program_is_the_row] at h
   have hfit' : groundFit policy (printedLib L) f F' aenv ab mb ma env (printed T0) =

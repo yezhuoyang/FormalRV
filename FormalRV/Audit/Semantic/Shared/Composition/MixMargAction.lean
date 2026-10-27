@@ -25,7 +25,7 @@ theorem bitWord_testBit_lt {dim z : Nat} (hz : z < 2 ^ dim) :
     FormalRV.QParamSpec.BasisRail.bitWord z.testBit dim = z :=
   (bitWord_eq_iff _ dim z hz).mpr (fun _ _ ↦ rfl)
 
-/-- ★★ **A measuring relabelling is a marginal action** on the words it admits -/
+/-- **A measuring relabelling is a marginal action** on the words it admits -/
 theorem MixAct.margAction {dim : Nat} {C : BaseCom dim} {P : (Nat → Bool) → Prop} {R : List Nat}
     {A : (Nat → Bool) → Nat → Bool} (h : MixAct C P R A) (inp out : Nat → Nat) (rs : List Nat)
     (hR : ∀ w ∈ R, w ∈ rs) (hinp : ∀ z, z < 2 ^ dim → inp z < 2 ^ dim)

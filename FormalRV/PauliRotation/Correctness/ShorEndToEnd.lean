@@ -213,7 +213,7 @@ theorem shorQPE_schedule_denote (n k : Nat) (oracleG : FormalRV.Framework.Gate)
 
 /-! ## §6. The Shor-15 instance (verified modexp oracle, 3 phase qubits). -/
 
-open FormalRV.BQAlgo in
+open FormalRV.Arithmetic in
 set_option maxRecDepth 10000 in
 /-- **Shor-15, compiled and parallelized, end to end**: with the verified
 in-place modexp oracle at `(N, a, ainv) = (15, 7, 13)` and three phase

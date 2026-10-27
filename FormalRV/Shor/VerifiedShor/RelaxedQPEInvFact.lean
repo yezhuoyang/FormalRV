@@ -11,7 +11,7 @@
   * `shor_bound_of_peak_invFact`: hence at least `4/(π² · invFact N)`;
   * `Shor_correct_var_relaxed_invFact`: the instance for `probability_of_success`.
 
-  ⚠ REPEATED PROOF STEPS, ON PURPOSE.  The three steps of `shor_sum_ge_totient` are the first three
+  REPEATED PROOF STEPS, ON PURPOSE.  The three steps of `shor_sum_ge_totient` are the first three
   steps inside the proof of `shor_bound_of_peak`.  They are repeated here instead of being factored
   out of that proof because `RelaxedQPE_MMI.lean` has 1,820 modules downstream (2026-10-13), and
   editing it makes every one of them rebuild.  When that file is next edited for another reason:
@@ -22,11 +22,11 @@
 import FormalRV.Shor.VerifiedShor.RelaxedQPE_MMI
 import FormalRV.Shor.OrderFinding.TotientFactorialBound
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-- ★ **The assembly up to the totient.**  The weighted sum is at least `(4/(π² r))·φ(r)`: the
+/-- **The assembly up to the totient.**  The weighted sum is at least `(4/(π² r))·φ(r)`: the
 `φ(r)` outcomes `s_closest i`, `gcd(i, r) = 1`, are distinct, each has `r_found = 1` and each has
 probability at least `4/(π² r)`.  Which lower bound on `φ(r)/r` follows is the caller's choice. -/
 theorem shor_sum_ge_totient
@@ -111,7 +111,7 @@ theorem shor_sum_ge_totient
           Finset.sum_le_sum h_step2
     _ ≤ ∑ x ∈ Finset.range (2^m), f x := h_step1
 
-/-- ★★ **The sharper form**: `shor_sum_ge_totient` with Euler's totient bounded by `1/invFact N`,
+/-- **The sharper form**: `shor_sum_ge_totient` with Euler's totient bounded by `1/invFact N`,
 `invFact N` the largest `k` with `k! ≤ N` (`totient_div_ge_inv_invFact`).  At a 2048-bit `N` this
 is `4/(300 π²) ≈ 1.35·10⁻³` where the textbook form gives `3.1·10⁻¹⁵`. -/
 theorem shor_bound_of_peak_invFact
@@ -144,7 +144,7 @@ theorem shor_bound_of_peak_invFact
     exact mul_le_mul_of_nonneg_left h_phi (by positivity)
   exact le_trans h_step4 (shor_sum_ge_totient a r N m n P h_basic_r hP_nonneg hP_peak)
 
-/-- ★ The same instance of `shor_bound_of_peak_invFact`: order finding succeeds with probability
+/-- The same instance of `shor_bound_of_peak_invFact`: order finding succeeds with probability
 at least `4/(π² · invFact N)`. -/
 theorem Shor_correct_var_relaxed_invFact
     (a r N m n anc : Nat) (u : Nat → FormalRV.SQIRPort.BaseUCom (n + anc))
@@ -161,4 +161,4 @@ theorem Shor_correct_var_relaxed_invFact
     (fun _ => FormalRV.SQIRPort.prob_partial_meas_nonneg _ _)
     (fun i hi => QPE_MMI_correct_relaxed a r N m n anc i u h_basic_r h_modmul h_wt hi)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

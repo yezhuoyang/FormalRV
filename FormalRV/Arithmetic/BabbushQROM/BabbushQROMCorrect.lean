@@ -14,7 +14,7 @@ import FormalRV.Arithmetic.BabbushQROM.BabbushQROMDef
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Verifier.ProofGate
 
-namespace FormalRV.BQAlgo.BabbushQROM
+namespace FormalRV.Arithmetic.BabbushQROM
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -516,4 +516,4 @@ example : Gate.applyNat (babbushQROMRead 2 2 smA smW smAn 30 smT) smf0 11 = fals
 
 end SmokeTests
 
-end FormalRV.BQAlgo.BabbushQROM
+end FormalRV.Arithmetic.BabbushQROM

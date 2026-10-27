@@ -17,7 +17,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets copyWindowN)
 open CxGenvCongr GEFullStatePilot GEWordContract
 
-/-- ★★ **`gLaRwAtLoaded` with a folded source, the parsed call and its row**, from its five
+/-- **`gLaRwAtLoaded` with a folded source, the parsed call and its row**, from its five
 calls' rows. -/
 theorem lr_parsedCall (F G dim wE wM W bits g L sb tg ob az eb ew m k ctrl tv cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)

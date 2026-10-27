@@ -72,7 +72,7 @@ theorem coset_full_vector (dim bits N Ninv offset regBase accBase addBase : Nat)
     (hinv : N * Ninv % 2 ^ bits = 1) (hNi : Ninv < 2 ^ bits)
     (hsrc : regBase + bits ≤ accBase) (hv : accBase + bits ≤ addBase)
     (hdim : addBase + bits + 1 ≤ dim) :
-    uc_eval (FormalRV.BQAlgo.Gate.toUCom dim
+    uc_eval (FormalRV.Arithmetic.Gate.toUCom dim
       (cosetGate bits bits N Ninv offset regBase accBase addBase)) *
       FormalRV.QParam.Ex1.bandMat dim regBase bits * FormalRV.QParam.Ex1.zeroKet dim =
       ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ bits) : ℂ)) •
@@ -85,7 +85,7 @@ theorem coset_full_vector (dim bits N Ninv offset regBase accBase addBase : Nat)
   apply congrArg _
   apply Finset.sum_congr rfl
   intro x hx
-  rw [FormalRV.BQAlgo.uc_eval_toUCom_acts_on_basis dim _ hwt,
+  rw [FormalRV.Arithmetic.uc_eval_toUCom_acts_on_basis dim _ hwt,
     cosetGate_term bits bits N Ninv offset regBase accBase addBase x (le_refl bits) hoff
       hN hinv hNi hsrc hv (mem_range.mp hx)]
 
@@ -101,7 +101,7 @@ theorem cosetCom_full_padding_independent
         (pureOf dim (fun _ ↦ false)) =
       c_eval (cosetCom dim bits bits N Ninv offset₂ regBase accBase addBase)
         (pureOf dim (fun _ ↦ false)) := by
-  let U (offset : Nat) := uc_eval (FormalRV.BQAlgo.Gate.toUCom dim
+  let U (offset : Nat) := uc_eval (FormalRV.Arithmetic.Gate.toUCom dim
     (cosetGate bits bits N Ninv offset regBase accBase addBase))
   have hvec : U offset₁ * FormalRV.QParam.Ex1.bandMat dim regBase bits *
       FormalRV.QParam.Ex1.zeroKet dim =

@@ -46,7 +46,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrb : c.recBase = u "top")
 include hu hrb
 
-/-- ★★★ **The `gidney2025` row with any `outcomes` column as a semantic contract** at `topCmd` of
+/-- **The `gidney2025` row with any `outcomes` column as a semantic contract** at `topCmd` of
 any approximate modexp with the start invariant: its `requires`, `assumes` and `ensures` are the parsed row's, and the column holds at the
 program's output from `|0⟩` (`hO`), under trace preservation of the lowered program. -/
 theorem top_semantic_of_outcomes_at (CA : BaseCom (u "dim")) (I2 : StartInv T u CA)
@@ -113,7 +113,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (
   (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
 include hu hrb ht hb hTab hPmA hPm1A hT hv
 
-/-- ★★★ **The `gidney2025` row with any `outcomes` column as a semantic contract** at the lowered
+/-- **The `gidney2025` row with any `outcomes` column as a semantic contract** at the lowered
 program: its `requires`, `assumes` and `ensures` are the parsed row's, and the column holds at the
 program's output from `|0⟩` (`hO`), under trace preservation of the lowered program. -/
 theorem top_semantic_of_outcomes (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
@@ -128,7 +128,7 @@ theorem top_semantic_of_outcomes (hr : SProp'.holds gDefs (topFuel F u) c trow.r
   exact top_semantic_of_outcomes_at F c T u hu hrb _
     (start_inv (F + 1) c T u hu hTab (top_num _ c u hu hr) _ hra hrowA) hr O hO htp
 
-/-- ★★★ **The `gidney2025` row as a semantic contract** at the lowered program, under the paper's
+/-- **The `gidney2025` row as a semantic contract** at the lowered program, under the paper's
 Assumption 2 (`Assumption2 u`), the instance's margin (`SuccessMargin u`) and trace preservation
 of the lowered program. -/
 theorem top_semantic (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)

@@ -5,7 +5,7 @@
         for 0 ≤ p < (bits + gSep - 1)//gSep:
           qclaPieceAdd(pieceLen, lg, qbase + p*(2*pieceLen + 1), ancBase + p*(2*pieceLen + 1))
 
-  ⚠⚠ THE SPEC BINDS **ONE** PIECE INDEX WHILE THE CIRCUIT RUNS **ALL** PIECES.  That is the whole
+  THE SPEC BINDS **ONE** PIECE INDEX WHILE THE CIRCUIT RUNS **ALL** PIECES.  That is the whole
   difficulty of these two rows, and the obvious route — a frame lemma saying "trip `q` writes only
   block `q`" — is much more work than needed.
 
@@ -15,7 +15,7 @@
   literally the IDENTITY on this input (`inPlaceGate_id_on_zero`), and `ascGate_only_trip` turns
   that into "the loop IS its `p`-th trip".
 
-  ⚠ `omega` CANNOT DO THE BLOCK ARITHMETIC.  Cross-piece disjointness is `p*W + a ≠ q*W + b`,
+  `omega` CANNOT DO THE BLOCK ARITHMETIC.  Cross-piece disjointness is `p*W + a ≠ q*W + b`,
   which multiplies two variables; §1 stages it through `Nat.mul_le_mul_right` instead.
 
   No `sorry`, no `axiom`, no `native_decide`.
@@ -38,11 +38,11 @@ open FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
-open Matrix FormalRV.BQAlgo
+open Matrix FormalRV.Arithmetic
 
 /-! ## §1 BLOCK ARITHMETIC — the two facts `omega` cannot reach
 
-⚠ Both multiply two variables, which `omega` refuses; both come straight from
+Both multiply two variables, which `omega` refuses; both come straight from
 `Nat.mul_le_mul_right` once the successor is exposed. -/
 
 /-! ## §2 `qclaRunwayAdd` — THE LOOP, AS A GATE -/
@@ -65,9 +65,9 @@ qparmspec_def cxRunwayAddReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
                       runBase + count*pieceLen + p*(pieceLen + 1),
                       ancBase + p*(2*pieceLen + 1))
 
-⚠ THREE DIFFERENT BLOCK WIDTHS IN ONE LOOP, and that is the whole difference from `qclaRunwayAdd`:
+THREE DIFFERENT BLOCK WIDTHS IN ONE LOOP, and that is the whole difference from `qclaRunwayAdd`:
 the accumulators are packed at stride `L`, the addends at stride `L + 1` (each carries a runway
-bit), and the ancillas at stride `2L + 1`.  ★ `regWidth = cnt*(2L+1)` is exactly
+bit), and the ancillas at stride `2L + 1`.  `regWidth = cnt*(2L+1)` is exactly
 `cnt*L + cnt*(L+1)` — the two data regions back to back — which is what puts every data wire below
 `ancBase`. -/
 

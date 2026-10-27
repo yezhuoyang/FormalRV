@@ -15,9 +15,9 @@
       row_grounded        row `i` of the IQFT emits `i² − i` seams
       modexp_grounded     the modexp emits `R·A·T·8`
       iqft_grounded       the ladder emits `Σ_{i<R} (i² − i)`
-      shor_grounded       ★★ the whole program's seam count, from the syntax
+      shor_grounded       the whole program's seam count, from the syntax
 
-  ## ⚠ WHAT THIS DOES AND DOES NOT SETTLE
+  ## WHAT THIS DOES AND DOES NOT SETTLE
 
   It settles that the SEAM COUNT is the circuit's.  It does not make the *comparison* with GE2021
   sound on its own — that still depends on the magic architecture, the `d`-rounds clock and `W = 5n`,
@@ -74,9 +74,9 @@ theorem progMerges_forRange_exact (env : String → Nat) (v : String) (lo hi : I
       = sumOver (lo.eval env) (hi.eval env - lo.eval env)
           (fun i => Resource.progMerges (upd env v i) b) := rfl
 
-/-! ## §2. ★★ THE PIECES, GROUNDED. -/
+/-! ## §2. THE PIECES, GROUNDED. -/
 
-/-- **★★ ONE TOFFOLI OF THE INDEXED PROGRAM EMITS EIGHT SEAMS**, at every layout, distance,
+/-- **ONE TOFFOLI OF THE INDEXED PROGRAM EMITS EIGHT SEAMS**, at every layout, distance,
 environment and wire triple — read off the compiled `QECProg`, not asserted. -/
 theorem toffoli_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) (j t a : IdxExpr) :
     progMerges env (Compile.compileK L d (toffoliAt j t a)) = 8 :=
@@ -87,7 +87,7 @@ theorem magicT_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat
     progMerges env (Compile.compileK L d (.stmt (.magicT q m))) = 1 :=
   Compile.compileStmt_merge_count L d env _
 
-/-- **★★ A ROTATION AT LADDER POSITION `k` EMITS `2k` SEAMS.**  Its body is a loop of
+/-- **A ROTATION AT LADDER POSITION `k` EMITS `2k` SEAMS.**  Its body is a loop of
 `rotWeight (k+1) = 2k` `|T⟩` injections, one seam each — so the DEPTH WEIGHT reaches the emitted
 circuit rather than living only in the cost model. -/
 theorem rotation_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) (i : IdxExpr)
@@ -100,9 +100,9 @@ theorem rotation_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → N
   simp only [rotWeight, rotDepth, nexpr_eval, hk, Nat.mul_one]
   omega
 
-/-! ## §3. ★★ THE LADDER. -/
+/-! ## §3. THE LADDER. -/
 
-/-- **★★ ROW `i` OF THE IQFT EMITS `i² − i` SEAMS** — the inner loop summed exactly, with no
+/-- **ROW `i` OF THE IQFT EMITS `i² − i` SEAMS** — the inner loop summed exactly, with no
 uniformity shortcut, because the rotation weight varies with `k`. -/
 theorem row_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) (i : Nat)
     (hi : env "i" = i) :
@@ -122,9 +122,9 @@ theorem row_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) (
     exact rotation_grounded L d (upd env "k" n) (.var "i") n (by simp [upd])
   rw [hf, sumOver_two_k_closed]
 
-/-! ## §4. ★★ THE WHOLE PROGRAM. -/
+/-! ## §4. THE WHOLE PROGRAM. -/
 
-/-- **★★ THE MODULAR EXPONENTIATION EMITS `R·A·T·8` SEAMS**, from the compiled circuit. -/
+/-- **THE MODULAR EXPONENTIATION EMITS `R·A·T·8` SEAMS**, from the compiled circuit. -/
 theorem modexp_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) (R A T : Nat)
     (hR : env "R" = R) (hA : env "A" = A) (hT : env "T" = T) :
     progMerges env (Compile.compileK L d modExpI) = R * (A * (T * 8)) := by
@@ -147,7 +147,7 @@ theorem modexp_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat
         (fun n => hMul _ (by simp [upd, hT]) (by simp [upd, hA]) (.var "j"))]
   simp [Rreg, nexpr_eval, hR]
 
-/-- **★★ THE IQFT LADDER EMITS `Σ_{i<R} (i² − i)` SEAMS**, from the compiled circuit — the
+/-- **THE IQFT LADDER EMITS `Σ_{i<R} (i² − i)` SEAMS**, from the compiled circuit — the
 triangular nest summed exactly. -/
 theorem iqft_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) (R : Nat)
     (hR : env "R" = R) :
@@ -161,7 +161,7 @@ theorem iqft_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) 
     exact row_grounded L d (upd env "i" n) n (by simp [upd])
   rw [hf]
 
-/-- **★★ AND THE LADDER'S SUM IS `iqftSeamsN`** — the closed form `ShorResource` uses, now identified
+/-- **AND THE LADDER'S SUM IS `iqftSeamsN`** — the closed form `ShorResource` uses, now identified
 with the walk over the compiled circuit rather than assumed equal to it. -/
 theorem iqft_sum_is_iqftSeamsN : ∀ R : Nat, sumOver 0 R (fun i => i * i - i) = iqftSeamsN R
   | 0 => rfl
@@ -174,7 +174,7 @@ theorem iqft_sum_is_iqftSeamsN : ∀ R : Nat, sumOver 0 R (fun i => i * i - i) =
           simp only [rowSeams, e]
           omega
 
-/-- **★★ THE WHOLE PROGRAM'S SEAM COUNT, FROM THE SYNTAX.**
+/-- **THE WHOLE PROGRAM'S SEAM COUNT, FROM THE SYNTAX.**
 
 `progMerges` of the compiled `ShorIndexed.shorI` equals `ShorResource.totalSeamsN R A T`.  Every
 number in the comparison with GE2021 now descends from this. -/
@@ -186,9 +186,9 @@ theorem shor_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) 
       iqft_grounded L d env R hR, iqft_sum_is_iqftSeamsN,
       totalSeamsN, totalSeamsAt, modexpSeamsAt, cainXuSeamsPerToffoli]
 
-/-! ## §5. ★★ THE RSA-2048 NUMERAL, GROUNDED. -/
+/-! ## §5. THE RSA-2048 NUMERAL, GROUNDED. -/
 
-/-- **★★ 297 700 515 840 SEAMS AT RSA-2048 — read off the compiled circuit.**
+/-- **297 700 515 840 SEAMS AT RSA-2048 — read off the compiled circuit.**
 
 This is the figure the comparison table reports, now proved to be `progMerges` of the `QECProg` the
 compiler emits, not a `Nat` function chosen to match. -/
@@ -197,7 +197,7 @@ theorem shor_seams_rsa2048 (L : Compile.Layout) (d : IdxExpr) :
   rw [shor_grounded L d _ 4096 2048 4095 (by simp [envI]) (by simp [envI]) (by simp [envI])]
   exact total_seams_2048
 
-/-- **★ AND THE COUNT READS THE PARAMETERS** — a smaller modulus gives strictly fewer seams, so the
+/-- **AND THE COUNT READS THE PARAMETERS** — a smaller modulus gives strictly fewer seams, so the
 figure is not a constant that happens to match. -/
 theorem seams_read_the_modulus (L : Compile.Layout) (d : IdxExpr) :
     progMerges (envI 2048 1024 1024 2047) (Compile.compileK L d shorI)

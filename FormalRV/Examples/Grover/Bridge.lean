@@ -1,11 +1,11 @@
 /-
-  FormalRV.Examples.Grover.Bridge — ★★★★★ THE CIRCUIT ⟶ MATRIX BRIDGE.
+  FormalRV.Examples.Grover.Bridge — THE CIRCUIT ⟶ MATRIX BRIDGE.
 
   `Spec/GroverIterate.lean` §6 records a "third, unclaimed gap": *"nothing here says the PROGRAM's
   lowering IS these matrices."*  L1 reasons about `bandMat`/`Dmid`; `grover_S` is about `c_eval C`
   for `C = Circ.toBaseCom` of `groverProg`.  This closes that gap for the loop body.
 
-  ★ Same route `Spec/FormalRV.Examples.Grover.Ancilla.lean` used for the ZeroAt rail: the unitary is EXTRACTED from
+  Same route `Spec/FormalRV.Examples.Grover.Ancilla.lean` used for the ZeroAt rail: the unitary is EXTRACTED from
   `Circ.toBaseCom`'s own output by the shipped `comUnitary`, bridged by `c_eval_of_comUnitary`.
   No new evaluator, no rival denotation.
 -/
@@ -22,7 +22,7 @@ open FormalRV.QParamSpec.BasisTransport
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.Program.GateLang
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc comUnitary_useq)
 open FormalRV.Shor.ProgramAdapters.SignedBasis
   (comUnitary c_eval_of_comUnitary comUnitary_embedU comUnitary_cskip)
@@ -252,13 +252,13 @@ theorem lowersTo_groverDiffusion {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env
     (lowersTo_seq hH1 (lowersTo_seq hX1 (lowersTo_seq hmcz (lowersTo_seq hX2 hH2)))) ?_
   simp only [Matrix.mul_assoc]
 
-/-! ## §6. ★★★★★★ ONE GROVER ITERATE: THE PROGRAM'S LOWERING **IS** THE L1 MATRIX PRODUCT
+/-! ## §6. ONE GROVER ITERATE: THE PROGRAM'S LOWERING **IS** THE L1 MATRIX PRODUCT
 
-⚠ §6.1 is the BRIDGE and it is UNCONDITIONAL — no `BandSpan`, no `hD`, no `hDmid` hypothesis:
+§6.1 is the BRIDGE and it is UNCONDITIONAL — no `BandSpan`, no `hD`, no `hDmid` hypothesis:
 every matrix in the product is extracted from `Circ.toBaseCom`'s own output by the shipped
 `comUnitary`.  §6.2 is the L1 CONSEQUENCE and inherits L1's one residual, `BandSpan`. -/
 
-/-- ★★★★★★ **§6.1 — THE THIRD, UNCLAIMED GAP OF `GroverIterate.lean`, CLOSED.**
+/-- **§6.1 — THE THIRD, UNCLAIMED GAP OF `GroverIterate.lean`, CLOSED.**
     `GroverIterate.lean` §6 residual 3: "nothing here says the PROGRAM's lowering IS these
     matrices."  This says exactly that, with NO hypothesis about the matrices:
 
@@ -290,7 +290,7 @@ theorem grover_iterate_lowering_is_the_L1_matrix_product
               (mark (maskPerm base (Nat.testBit s) n (bandAssign base n x)) = true ↔ x = s))
       ∧ MidSpecOffBandZero dim base n
           (maskMat dim base (fun _ => false) n * Dmcz * maskMat dim base (fun _ => false) n)
-      -- (3) ★ THE BRIDGE: the lowering's composite unitary IS L1's matrix product
+      -- (3) THE BRIDGE: the lowering's composite unitary IS L1's matrix product
       ∧ uc_eval U
           = (bandMat dim base n
               * (maskMat dim base (fun _ => false) n * Dmcz
@@ -335,8 +335,8 @@ theorem grover_iterate_lowering_is_the_L1_matrix_product
     mcz_masked_marks_exactly_one (base := base) (anc := anc) (n := n) h2 hna
       (fun g hg => hmarko g hg) s x hsn hx⟩, hspec, hUval⟩
 
-/-- ★★★★★★ **§6.2 — AND THEREFORE THE PROGRAM'S OWN CHANNEL OBEYS L1's AMPLITUDE LAW.**
-    ⚠ Conditional on `BandSpan` — L1's residual #1, unchanged and not touched here. -/
+/-- **§6.2 — AND THEREFORE THE PROGRAM'S OWN CHANNEL OBEYS L1's AMPLITUDE LAW.**
+    Conditional on `BandSpan` — L1's residual #1, unchanged and not touched here. -/
 theorem grover_iterate_lowering_is_the_L1_product
     (hBS : BandSpan) {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env envL : VarEnv)
     (fu base n s anc : Nat)
@@ -358,7 +358,7 @@ theorem grover_iterate_lowering_is_the_L1_product
               (mark (maskPerm base (Nat.testBit s) n (bandAssign base n x)) = true ↔ x = s))
       ∧ MidSpecOffBandZero dim base n
           (maskMat dim base (fun _ => false) n * Dmcz * maskMat dim base (fun _ => false) n)
-      -- (3) ★ THE BRIDGE: the lowering's composite unitary IS L1's matrix product
+      -- (3) THE BRIDGE: the lowering's composite unitary IS L1's matrix product
       ∧ uc_eval U
           = (bandMat dim base n
               * (maskMat dim base (fun _ => false) n * Dmcz
@@ -398,10 +398,10 @@ theorem grover_iterate_lowering_is_the_L1_product
 
 /-! ## §7. CONTROLS -/
 
-/-- ★ CONTROL 1 — **THE OBJECT IS THE PROGRAM'S OWN LOOP BODY.**  `rfl` against the PARSED
+/-- CONTROL 1 — **THE OBJECT IS THE PROGRAM'S OWN LOOP BODY.**  `rfl` against the PARSED
     `FormalRV.QParamSpec.Programs.grover`, so the term §6 is about is not a lookalike written here.
 
-    ⚠ **THE READOUT CELL IS `Circ.mzInto`, NOT `Circ.mzRecord`, AND ITS SLOT IS `(rec+n)+i`.**
+    **THE READOUT CELL IS `Circ.mzInto`, NOT `Circ.mzRecord`, AND ITS SLOT IS `(rec+n)+i`.**
     The tail band is `Circ.mzInto i ((rec+n)+i)` = `measure i ((rec+n)+i) ⨾ cif ((rec+n)+i) (X i)`
     — the measurement writes the RECORD slot directly, so the `CX` copy `Circ.mzRecord` needed is
     gone; and the slot is `(rec+n)+i` because under the 0-based private-record convention a
@@ -419,7 +419,7 @@ theorem control_iterate_is_the_program_loop_body :
               (Circ.mzInto (.var "i")
                 (((GExpr.var "rec").add (.var "n")).add (.var "i")))) := rfl
 
-/-- ★ CONTROL 2 — **NOT REFUSAL-SATISFIABLE, AND NOT ONLY AT `n = 2`.**  `dim = 20`, `base = 0`,
+/-- CONTROL 2 — **NOT REFUSAL-SATISFIABLE, AND NOT ONLY AT `n = 2`.**  `dim = 20`, `base = 0`,
     `n = 6`, `anc = 7`, `s = 5`: the `mcz` takes its AND-CHAIN arm with `m = 3` genuine trips, the
     iterate really lowers, and the amplitude law is the conclusion. -/
 theorem control_iterate_at_a_chain_setting (hBS : BandSpan) (α : Nat → ℂ) :

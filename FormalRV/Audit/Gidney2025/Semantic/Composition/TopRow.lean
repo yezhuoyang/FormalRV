@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopLower2
 
 /-!
-★★★ The top row `gidney2025`, from its callees' parsed rows.
+The top row `gidney2025`, from its callees' parsed rows.
 
 * `top_lowering`: the parsed program lowers to `topCmd`.
 * `top_row`: the framed `gidney2025` row (`assumes |0⟩`, `ensures` both rails zero) holds at it.

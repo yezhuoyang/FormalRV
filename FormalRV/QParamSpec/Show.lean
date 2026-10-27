@@ -6,13 +6,13 @@
   makes the `.prog` file "say what the AST means", and `FormalRV/QParamSpec/ParserCheck.lean` runs it on all
   five files at build time.
 
-  ⚠ THIS IS NOT `Circ.render`.  `FormalRV/Shor/Program/GateLang.lean`'s `Circ.render` is the frozen
+  THIS IS NOT `Circ.render`.  `FormalRV/Shor/Program/GateLang.lean`'s `Circ.render` is the frozen
   DEBUG printer, and its output is the LEGACY dialect (`for i in 0 ..< n do`, `at offset m:`,
   `measure(q) → c[k]`).  The old `.qprog` grammar was defined as "whatever `Circ.render` prints",
   which is precisely why the surface never modernised.  `Circ.render` stays where it is, for the
   `FormalRV/` column; `.prog` files are printed HERE and nowhere else.
 
-  ★ TWO CONSTRUCTORS ARE PRINTED WITH A LOUD MARKER RATHER THAN A SPELLING, because the grammar
+  TWO CONSTRUCTORS ARE PRINTED WITH A LOUD MARKER RATHER THAN A SPELLING, because the grammar
   has deliberately no production for them: `Circ.prim` (deleted — the canonical lowering refuses
   it) and a non-shift placement that the surface cannot express.  The marker does
   NOT parse, so a term that needs one turns the round-trip red instead of printing something a
@@ -39,7 +39,7 @@ private def unbase (base : GExpr) : GExpr → GExpr
 /-- The reserved local index of a map body. -/
 private def idxV : GExpr := .var idxVar
 
-/-- Print the placement of a CALL.  ★ THERE IS NO EMPTY CASE: the grammar refuses a call without
+/-- Print the placement of a CALL.  THERE IS NO EMPTY CASE: the grammar refuses a call without
     a placement, so the identity must PRINT as `@ id()` or the round-trip fails on its own output.
     That asymmetry — a mandatory field that prints as nothing — is how the old surface let 178
     call sites be silently placed at the identity. -/
@@ -54,7 +54,7 @@ private def placeSuffix (m : MapExpr) : String :=
 
 /-- Print a predicate. -/
 private def predStr : GPred → String
-  -- ★ the bit test prints as the ARITHMETIC it is: `>>` right-shifts, `% 2` takes the low bit,
+  -- the bit test prints as the ARITHMETIC it is: `>>` right-shifts, `% 2` takes the low bit,
   --   so `k = 0` is the least significant.  `bit k of e` said none of that.
   | .testBit c n => "(" ++ c.pretty ++ " >> " ++ n.pretty ++ ") % 2 = 1"
   | .isZero e    => e.pretty ++ " = 0"
@@ -62,7 +62,7 @@ private def predStr : GPred → String
 
 /-- Render a circuit as `.prog` lines at indent `k`.
 
-    ★ `base` is the PROGRAM's qubit width — the record base the parser folded into every slot.
+    `base` is the PROGRAM's qubit width — the record base the parser folded into every slot.
     Printing subtracts it again so the file reads 0-based, which is how it was written. -/
 partial def render (base : GExpr) (k : Nat) : Circ → List String
   | .skip              => []
@@ -74,13 +74,13 @@ partial def render (base : GExpr) (k : Nat) : Circ → List String
   | .CX a b            => [ind k ++ "CX(" ++ a.pretty ++ ", " ++ b.pretty ++ ")"]
   | .CCX a b c         =>
       [ind k ++ "CCX(" ++ a.pretty ++ ", " ++ b.pretty ++ ", " ++ c.pretty ++ ")"]
-  -- ★★★ BOTH INDICES PRINT.  There is no longer a shape the surface cannot express here: the
+  -- BOTH INDICES PRINT.  There is no longer a shape the surface cannot express here: the
   -- qubit and the classical slot are separate fields of `Circ.measure` and the grammar has a
   -- position for each.  (This case used to emit `<<UNPRINTABLE>>` whenever `q ≠ c`, which is
   -- exactly the disjoint record the language supports on `runAt` and the surface could not write.)
   | .measure q c       =>
       [ind k ++ "measure " ++ q.pretty ++ " -> c[" ++ (unbase base c).pretty ++ "]"]
-  -- ★ the READ names the same register slot the write named.
+  -- the READ names the same register slot the write named.
   | .cif c b           => (ind k ++ "when c[" ++ (unbase base c).pretty ++ "]:") :: render base (k + 1) b
   -- the record parity prints the form it parses from: `when ⊕ v < n . (c[k] ∧ P):`
   | .cifPar v n c q b  =>
@@ -116,14 +116,14 @@ partial def render (base : GExpr) (k : Nat) : Circ → List String
         :: render base (k + 1) b
   | .forRangeDown v hi b =>
       (ind k ++ "for " ++ hi.pretty ++ " > " ++ v ++ " >= 0:") :: render base (k + 1) b
-  -- ★ A REVERSED call prints as `uncompute g(…)`.  The `!rev!` marker is an INTERNAL spelling of
+  -- A REVERSED call prints as `uncompute g(…)`.  The `!rev!` marker is an INTERNAL spelling of
   -- the direction and must never reach the surface — printing it verbatim would emit a name no
   -- `gadget` block declares, so the round-trip would fail at the checker rather than the parser.
   | .call n args m     =>
       [ind k ++ (if isRev n then "uncompute " ++ dropRev n else n)
         ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"
         ++ placeSuffix m]
-  -- ⚠ NO PRODUCTION.  `Circ.prim` is deleted from the grammar; the canonical lowering refuses it.
+  -- NO PRODUCTION.  `Circ.prim` is deleted from the grammar; the canonical lowering refuses it.
   | .prim n args       =>
       [ind k ++ "<<UNPRINTABLE prim " ++ n ++ "("
         ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")>>"]
@@ -137,7 +137,7 @@ def renderGadget (base : GExpr) (d : GadgetDecl) : List String :=
 
 /-- A named map definition.
 
-    ⚠ THE LOCAL INDEX IS SUBSTITUTED BACK TO A WRITABLE NAME.  `MapExpr.gen`'s body is a function
+    THE LOCAL INDEX IS SUBSTITUTED BACK TO A WRITABLE NAME.  `MapExpr.gen`'s body is a function
     of `GateLang.idxVar = "#i"`, and `#` opens a COMMENT in this grammar — printing the body raw
     gives `map shift(b)(i) = b+` on the reparse, which is an empty index expression.  Caught by
     the Shor round-trip, which is what that check is for. -/
@@ -152,7 +152,7 @@ def renderMap (m : MapDef) : String :=
 
 /-! ### `spec` blocks
 
-⚠ THE ROUND-TRIP IS WHY THIS EXISTS.  `roundTrips` below re-parses this printer's own output, so a
+THE ROUND-TRIP IS WHY THIS EXISTS.  `roundTrips` below re-parses this printer's own output, so a
 `spec` block with no production here would VANISH on render and the comparison would still pass —
 the gate would go green on a file whose spec had been silently dropped.  Printing it, and comparing
 `specs` below, is what makes the gate cover the new column. -/
@@ -169,7 +169,7 @@ private def spLevel : SProp → Nat
   | .allLt .. | .exLt .. => 6
 
 /-- Print a proposition in the CANONICAL Unicode spelling of `FormalRV/QParamSpec/QParam/GRAMMAR.md`.
-    ★ `∧`/`∨`/`→` are printed RIGHT-associated (left operand at the tighter context), matching what
+    `∧`/`∨`/`→` are printed RIGHT-associated (left operand at the tighter context), matching what
     the parser reads and what Lean's connectives denote. -/
 partial def renderSProp (ctx : Nat) (p : SProp) : String :=
   let s :=
@@ -190,9 +190,9 @@ partial def renderSProp (ctx : Nat) (p : SProp) : String :=
 def renderSpec (s : SpecDecl) : List String :=
   ["spec " ++ s.unit ++ ":", "  requires  " ++ renderSProp 6 s.requires]
 
-/-! ### `define` declarations — and ⚠⚠ WHAT THE ROUND-TRIP CAN AND CANNOT MEAN HERE
+/-! ### `define` declarations — and WHAT THE ROUND-TRIP CAN AND CANNOT MEAN HERE
 
-★★★ **THE HONEST STATEMENT, BECAUSE THE EASY ONE WOULD BE FALSE.**  `define` is implemented by
+**THE HONEST STATEMENT, BECAUSE THE EASY ONE WOULD BE FALSE.**  `define` is implemented by
 PARSE-TIME EXPANSION (`FormalRV/QParamSpec/Parser.lean` §1c): by the time a `requires` reaches `SpecDecl`, the
 call `Order(a, r, N)` has been substituted away and **the call site no longer exists in the data**.
 No printer can recover it.  So `roundTrips` CANNOT compare pre-expansion text, and printing an
@@ -201,7 +201,7 @@ about what the file now means.
 
 WHAT `roundTrips` THEREFORE COMPARES, and why it still means something:
 
-  ⚠⚠ **THE `defines` TABLE IS NO LONGER COMPARED, AND ITS CLAUSE WAS DELETED AS VACUOUS.**  This
+  **THE `defines` TABLE IS NO LONGER COMPARED, AND ITS CLAUSE WAS DELETED AS VACUOUS.**  This
   note used to claim the round-trip compared `f.defines == f2.defines` and that the clause made the
   `define` column visible to the gate.  It did not.  `parseFile` pass 1 SKIPS every `define ` line
   (`Parser.lean`, the `inSkipped` branch), so `ProgFile.defines` is never populated on this rail and
@@ -213,10 +213,10 @@ WHAT `roundTrips` THEREFORE COMPARES, and why it still means something:
   * the `specs`, POST-EXPANSION on both sides.  The second parse re-reads an already-expanded
     proposition and expands nothing, so equality here says the expansion is STABLE — printing it
     and reading it back is the identity.  It does NOT say the expansion was correct; nothing a
-    printer does could say that.  ⚠ What DOES pin correctness is `FormalRV/QParamSpec/ParserCheck.lean` §15's
+    printer does could say that.  What DOES pin correctness is `FormalRV/QParamSpec/ParserCheck.lean` §15's
     accept-controls, which compare a `define`d `requires` against the same clause WRITTEN OUT.
 
-⚠ CONSEQUENCE, STATED PLAINLY: `renderFile` is NOT a source-recovering pretty-printer for a file
+CONSEQUENCE, STATED PLAINLY: `renderFile` is NOT a source-recovering pretty-printer for a file
 that uses `define`.  It prints a file with the SAME MEANING and fewer abbreviations.  A `define`
 that is declared and never called survives verbatim; one that is called is printed AND its call
 sites are printed expanded. -/
@@ -246,7 +246,7 @@ def roundTrips (src : String) : Except String Bool := do
     && (f.gadgets.zip f2.gadgets).all (fun (a, b) =>
           a.name == b.name && a.params == b.params && a.width == b.width
           && a.cwidth == b.cwidth && Exercise.Parser.nSeq a.body == Exercise.Parser.nSeq b.body)
-    -- ★ THE SPEC COLUMN IS IN THE ROUND-TRIP.  Compared with `==` (no `nSeq`-style normalisation
+    -- THE SPEC COLUMN IS IN THE ROUND-TRIP.  Compared with `==` (no `nSeq`-style normalisation
     --   is needed: an `SProp` has no association a flat text cannot carry, because the parser is
     --   right-associative and so is the printer).  Without this line a missing spec production
     --   would be invisible to the gate.

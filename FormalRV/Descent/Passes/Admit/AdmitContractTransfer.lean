@@ -62,7 +62,7 @@ theorem Item.callsL_fuse (A B : RotIR) :
     simp [Item.callsL_append, Item.callsL, Item.calls]
   · exact Item.callsL_append _ _
 
-/-- ★ **The dictionary's calls are the source's**: a call of the output names, after resolving a
+/-- **The dictionary's calls are the source's**: a call of the output names, after resolving a
 reverse, a gadget the source calls. -/
 theorem Dict.calls_sub {c : Circ} {R : RotIR} (h : Dict c R) :
     ∀ g ∈ Item.callsL R, resolved g ∈ callNames c := by
@@ -134,7 +134,7 @@ end
 
 /-! ## Contracts carried to a library that shares the gadgets -/
 
-/-- ★★★ **Contracts carry to a library that shares the gadgets.**  If `gs₂` agrees with `gs₁` on
+/-- **Contracts carry to a library that shares the gadgets.**  If `gs₂` agrees with `gs₁` on
 `names`, a set closed under calls, and the contract tables agree there, every gadget of `names`
 meets its contract in `gs₂` by `gs₁`'s proof; the gadgets outside `names` are proved directly. -/
 theorem libKP_transfer {gs₁ gs₂ : GadgetEnv} {K₁ K₂ : String → Contract} {names : List String}

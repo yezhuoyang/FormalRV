@@ -61,7 +61,7 @@ def ratio : ℚ := 100 / 743
 /-- Per-qubit, per-round idle failure at distance `d` (odd): `2 · 0.05 · (p/p_th)^((d+1)/2)`. -/
 def idle (d : Nat) : ℚ := 1 / 10 * ratio ^ ((d + 1) / 2)
 
-/-- ★ At `d = 35` the per-qubit term is below `2⁻⁵⁴`, so `1 - x` is `1` in binary64. -/
+/-- At `d = 35` the per-qubit term is below `2⁻⁵⁴`, so `1 - x` is `1` in binary64. -/
 theorem idle_d35_below_half_ulp : idle 35 < 1 / 2 ^ 54 := by
   unfold idle ratio; norm_num
 
@@ -103,7 +103,7 @@ theorem one_sub_pow_bounds (x : ℚ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (L : Nat) :
   have := pow_le_bonferroni x hx0 hx1 L
   exact ⟨by linarith, one_sub_pow_le x hx0 hx1 L⟩
 
-/-- ★★ At the published distance 35 the idle term of the 8,283 logical qubits is at least
+/-- At the published distance 35 the idle term of the 8,283 logical qubits is at least
 `1.7 × 10⁻¹³` per round, not `0`. -/
 theorem idle_all_qubits_d35_positive :
     (17 : ℚ) / 10 ^ 14 < 1 - (1 - idle 35) ^ 8283 := by

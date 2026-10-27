@@ -8,7 +8,7 @@
 -/
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.LastBitAndSkeletonRev
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -453,4 +453,4 @@ theorem gidney_adder_full_faithful_no_measurement_vs_measurement_factor
       gidney_adder_full_with_measurement_uncompute_tcount_eq]
   omega
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

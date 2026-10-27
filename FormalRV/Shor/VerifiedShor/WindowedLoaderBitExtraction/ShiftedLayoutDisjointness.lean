@@ -2,10 +2,10 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.WindowedMultiplyAddSpecification
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
@@ -178,4 +178,4 @@ Deferred to L-2 / L-3:
 
 
 end Windowed
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

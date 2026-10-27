@@ -25,7 +25,7 @@ open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.Zhou2025.Compilation
 open FormalRV.Audit.GidneyEkera2021.Compilation (countS countA)
 
-/-- ★ **The artifact's gadget rows.** -/
+/-- **The artifact's gadget rows.** -/
 abbrev zhRows : List GRow := gadgetRows xZH_formals xZH_source xZH_plan xZH_artifact
 
 /-- The count functions of the row table. -/
@@ -44,7 +44,7 @@ theorem zh_transport :
 
 theorem zh_defs : xZH_defs = xZH_srcDefs ++ zhCnt := by qppm_kernel_rfl
 
-/-- ★ **Coverage**: the list has a row for every gadget of the stored library, in order, but the
+/-- **Coverage**: the list has a row for every gadget of the stored library, in order, but the
 gadgets with no source spec. -/
 theorem zh_names : zhRows.map (·.g) =
     (zhArtifact.gadgets.map (·.name)).filter (fun n ↦ !zhBare.contains n) := by
@@ -84,7 +84,7 @@ theorem f_zero : (quietRows zhRows).map (requestBy (compileKW false .autoOpen) z
     quietGadgets) = (quietRows zhRows).map (fun _ ↦ some (some .zero)) := by
   qppm_kernel_rfl
 
-/-- ★★ **The Zhou2025 library's facts.** -/
+/-- **The Zhou2025 library's facts.** -/
 theorem zh_facts : LibFactsBy (compileKW false .autoOpen) zhSourceGadgets zhArtifact.gadgets
     xZH_srcDefs zhCnt countS countA quietGadgets zhRows :=
   ⟨f_tableL, f_tableT, quiet_lib, f_fresh, f_cnt, f_body, f_checks, f_params, f_counts, f_zero⟩

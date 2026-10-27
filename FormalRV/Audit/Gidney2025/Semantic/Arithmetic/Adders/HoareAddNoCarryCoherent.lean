@@ -34,7 +34,7 @@ open FormalRV.Audit.Gidney2025.ConstAdders (addNoCarryComAt)
 open FormalRV.Audit.Gidney2025.PPRelease (lamCZ)
 open FormalRV.Audit.Gidney2025.HoareAddNoCarryAvoids (ncCell_avoids)
 open HoareAddNoCarryLabels
-open FormalRV.BQAlgo (gate_ccx_acts_on_basis)
+open FormalRV.Arithmetic (gate_ccx_acts_on_basis)
 
 /-! ## §1 THE UNITARY CELLS ON A PAIR -/
 
@@ -52,7 +52,7 @@ theorem ccx_pair (dim a b c : Nat) (ha : a < dim) (hb : b < dim) (hc : c < dim)
     (uc_eval (BaseUCom.CCX a b c : BaseUCom dim))ᴴ = _
   exact conj_outerOf_of_basisAction dim _ (ccxA a b c) (fun h ↦ by
     have := gate_ccx_acts_on_basis dim a b c ha hb hc hab hac hbc h
-    rw [FormalRV.BQAlgo.Gate.toUCom_CCX] at this
+    rw [FormalRV.Arithmetic.Gate.toUCom_CCX] at this
     exact this) f g
 
 /-- a command avoiding a wire is covariant under the `X` flip of that wire -/
@@ -127,7 +127,7 @@ theorem fix_phase (dim Q0 Q1 : Nat) (h0 : Q0 < dim) (h1 : Q1 < dim) (h01 : Q0 �
   rw [hcz, c_eval_smul, embedU_X_pair dim Q1 h1, one_smul]
   simp only [update_eq, update_idem, Bool.not_not, update_self]
 
-/-- ★ one measured release (`relCom`: `H`, measure into the record, the conditional fix) on a pair
+/-- one measured release (`relCom`: `H`, measure into the record, the conditional fix) on a pair
 of labels whose carry wire holds `read ∧ ¬target`: the carry is released and the record is a
 fresh fair bit -/
 theorem relCom_pair (dim Q0 Q1 A CB : Nat) (h0 : Q0 < dim) (h1 : Q1 < dim) (hA : A < dim)
@@ -219,7 +219,7 @@ theorem ncCell_xcov (dim off J CB k q : Nat) (hcb : off + 3 * (J + 2) ≤ CB) (h
   · intro i hi; omega
   · omega
 
-/-- ★ the reverse cells on a pair of labels reaching them from the cascade: `n ≤ J + 1` cells
+/-- the reverse cells on a pair of labels reaching them from the cascade: `n ≤ J + 1` cells
 release `n` carries into `n` fresh fair records -/
 theorem rev_pair (dim off J CB : Nat) (hcb : off + 3 * (J + 2) ≤ CB) (hcd : CB + (J + 1) ≤ dim)
     (F G f g : Nat → Bool) (hF : CasProps off J F f) (hG : CasProps off J G g)
@@ -280,7 +280,7 @@ theorem addNoCarryComAt_eq (dim off J CB : Nat) :
   unfold addNoCarryComAt
   rfl
 
-/-- ★ `gidneyAddNoCarry`'s command on a pair of labels with clean carries and clean records -/
+/-- `gidneyAddNoCarry`'s command on a pair of labels with clean carries and clean records -/
 theorem addNoCarry_pair (dim off J CB : Nat) (hcb : off + 3 * (J + 2) ≤ CB)
     (hcd : CB + (J + 1) ≤ dim) (f g : Nat → Bool)
     (hfc : ∀ j, j ≤ J + 1 → f (off + 3 * j + 2) = false)
@@ -294,7 +294,7 @@ theorem addNoCarry_pair (dim off J CB : Nat) (hcb : off + 3 * (J + 2) ≤ CB)
   exact rev_pair dim off J CB hcb hcd f g _ _ (cas_props off J f hfc) (cas_props off J g hgc)
     hfr hgr (J + 1) le_rfl
 
-/-- ★★ `gidneyAddNoCarry`'s command on ANY superposition of labels with clean carries and clean
+/-- `gidneyAddNoCarry`'s command on ANY superposition of labels with clean carries and clean
 records: the label action on every branch, tensored with the uniform record mixture.  No
 normalisation, no distinctness of the family's labels, arbitrary spectators. -/
 theorem addNoCarry_superposition {ι : Type} (dim off J CB : Nat) (hcb : off + 3 * (J + 2) ≤ CB)

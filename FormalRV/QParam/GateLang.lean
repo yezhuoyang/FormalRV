@@ -39,7 +39,7 @@ abbrev ArrEnv : Type := FormalRV.Symbolic.ArrEnv
 
 /-! ## §1. Parameter expressions -/
 
-/-- Symbolic index/parameter expressions.  ★ **`GExpr` IS THE ONE CARRIER**
+/-- Symbolic index/parameter expressions.  **`GExpr` IS THE ONE CARRIER**
 `FormalRV.Symbolic.NExpr` (`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §9): the constructors
 `var lit add sub mul div pow mod idx ifLt recBand` are its, re-exported below so that `GExpr.var`,
 `.idx n i` in a pattern and `e.pretty` keep resolving; `tableMax` (the `.qec` layer's exact table
@@ -47,7 +47,7 @@ maximum) is the one constructor this layer never wrote and now must handle in an
 The docstrings of the constructors — why `ifLt` is the one conditional, why `recBand` reads the
 reserved `ArrEnv` key — are on the inductive itself.
 
-★★ **THE LAYER'S METHOD NAMES ARE TOKENS, NOT DECLARATIONS.**  `GExpr.eval`, `GExpr.subst`,
+**THE LAYER'S METHOD NAMES ARE TOKENS, NOT DECLARATIONS.**  `GExpr.eval`, `GExpr.subst`,
 `GExpr.freeVars`, `GExpr.arrSyms`, `GExpr.prettyP` are term macros for the one function under
 `FormalRV.Symbolic.NExpr`, so every spelling — `GExpr.eval env aenv e`, `e.eval env aenv` on a
 term typed `GExpr`, `a.eval env aenv` on a pattern-bound subterm typed `NExpr` — elaborates to
@@ -62,7 +62,7 @@ abbrev GExpr : Type := FormalRV.Symbolic.NExpr
 namespace GExpr
 /-! The constructor names of the carrier, as REAL declarations in this namespace (a `@[match_pattern]`
 abbreviation resolves in patterns and in terms, and — unlike an `export` alias — through a
-restricted `open … (GExpr)`).  ⚠ The binders are typed `GExpr`, not `NExpr`: field notation on a
+restricted `open … (GExpr)`).  The binders are typed `GExpr`, not `NExpr`: field notation on a
 receiver typed `GExpr` (`recE.add x`) accepts a function only if one of its parameters is typed literally
 like the receiver. -/
 @[match_pattern] abbrev var (s : String) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.var s
@@ -85,9 +85,9 @@ end GExpr
 export FormalRV.Symbolic (recRegsArr recRegsEnv recRegsOf decodeRecBand)
 
 /-- Evaluate an index expression under a variable environment (and, if the expression mentions
-    array parameters, an array environment — which defaults to empty).  ★ THE ONE EVALUATOR,
+    array parameters, an array environment — which defaults to empty).  THE ONE EVALUATOR,
     `FormalRV.Symbolic.NExpr.eval`; this is its name in the program layer. -/
-/- ⚠ The evaluator has an optional parameter, so its token is the APPLIED form only: a bare
+/- The evaluator has an optional parameter, so its token is the APPLIED form only: a bare
    constant would be eta-expanded with the default and then refuse its explicit arguments. -/
 syntax "GExpr.eval" (ppSpace colGt term:max)+ : term
 macro_rules | `(GExpr.eval $args*) => `(FormalRV.Symbolic.NExpr.eval $args*)
@@ -147,7 +147,7 @@ def _root_.FormalRV.Symbolic.NExpr.isAddSub : FormalRV.Symbolic.NExpr → Bool
 
 /-- Render, parenthesizing `+`/`-` under a tighter operator — the PROGRAM dialect (`·`, `^(…)`).
 
-⚠⚠ THE RIGHT OPERAND OF `+`/`-` MUST BE PARENTHESIZED WHEN IT IS ITSELF `+`/`-`.
+THE RIGHT OPERAND OF `+`/`-` MUST BE PARENTHESIZED WHEN IT IS ITSELF `+`/`-`.
 `+`/`-` read LEFT-associatively, so without this `add a (sub b c)` and `sub (add a b) c` BOTH
 printed `a+b-c` — two different trees, one string.  That is not cosmetic: `Nat` subtraction
 TRUNCATES, so at `b = 0` the readings are `a` and `a-1`.  A wire index silently off by one, and
@@ -159,7 +159,7 @@ back.  The sibling index language already did this correctly — see
 def _root_.FormalRV.Symbolic.NExpr.prettyP (paren : Bool) : FormalRV.Symbolic.NExpr → String
   | .var s   => s
   | .lit n   => toString n
-  -- ⚠ NO `+ 0` / `0 +` SIMPLIFICATION.  It was display-only and it made `x+0` and `x` print
+  -- NO `+ 0` / `0 +` SIMPLIFICATION.  It was display-only and it made `x+0` and `x` print
   -- identically — harmless arithmetically (0 is a unit) but it broke faithful round-tripping:
   -- `FormalRV/QParamSpec/`'s harness could not read `encodeAdapter` back, because its index really is
   -- `… + 0`.  A printer that hides structure misleads its reader; the extra `+0` is the price.
@@ -167,7 +167,7 @@ def _root_.FormalRV.Symbolic.NExpr.prettyP (paren : Bool) : FormalRV.Symbolic.NE
   -- stays faithful.)
   | .add a b => (if paren then "(" else "") ++ a.prettyP false ++ "+" ++ b.prettyP b.isAddSub ++ (if paren then ")" else "")
   | .sub a b => (if paren then "(" else "") ++ a.prettyP false ++ "-" ++ b.prettyP b.isAddSub ++ (if paren then ")" else "")
-  -- ⚠ ALWAYS PARENTHESISED: a conditional has the lowest precedence here, so an unbracketed
+  -- ALWAYS PARENTHESISED: a conditional has the lowest precedence here, so an unbracketed
   -- `if … then … else …` inside a `+` would re-associate on the way back in.
   | .ifLt x y a b =>
       "(if " ++ x.prettyP false ++ " < " ++ y.prettyP false ++ " then " ++ a.prettyP false
@@ -181,10 +181,10 @@ def _root_.FormalRV.Symbolic.NExpr.prettyP (paren : Bool) : FormalRV.Symbolic.NE
   -- reader never builds one, so this arm exists for exhaustiveness and for `tablemax` columns
   -- that travel through the shared carrier.
   | .tableMax n b => "tablemax(" ++ n ++ ", " ++ b.prettyP false ++ ")"
-  -- ★ THE SURFACE SPELLING OF §6, AND IT ROUND-TRIPS.  A `lit 1` stride prints as the CONTIGUOUS
+  -- THE SURFACE SPELLING OF §6, AND IT ROUND-TRIPS.  A `lit 1` stride prints as the CONTIGUOUS
   --   form `c[lo, hi)` — which is what the parser builds it from — so re-reading the printed text
   --   gives back this very node.  Any other stride prints the `: s` it carries.
-  --   ⚠ `c[e]` prints as `c[e, e+1)`: the single-slot spelling is SUGAR the parser expands (§6
+  --   `c[e]` prints as `c[e, e+1)`: the single-slot spelling is SUGAR the parser expands (§6
   --   gives the three forms one meaning), so there is no third node to print it back from.
   | .recBand lo hi st =>
       "c[" ++ lo.prettyP false ++ ", " ++ hi.prettyP false
@@ -196,7 +196,7 @@ syntax:max "GExpr.prettyP" : term
 macro_rules | `(GExpr.prettyP) => `(FormalRV.Symbolic.NExpr.prettyP)
 
 /-- Render an index expression in the program dialect (with correct operator precedence).
-⚠ A real declaration with a `GExpr`-typed binder, NOT a token: the `.qec` layer has its own
+A real declaration with a `GExpr`-typed binder, NOT a token: the `.qec` layer has its own
 `IdxExpr.pretty` (another dialect), so `e.pretty` resolves on a term typed `GExpr`, and on a
 subterm typed `NExpr` it fails loudly and is qualified by hand rather than picking a dialect. -/
 def GExpr.pretty (e : GExpr) : String := FormalRV.Symbolic.NExpr.prettyP false e
@@ -213,7 +213,7 @@ def _root_.FormalRV.Symbolic.NExpr.freeVars (bound : List String) : FormalRV.Sym
   | .ifLt x y a b =>
       x.freeVars bound ++ y.freeVars bound ++ a.freeVars bound ++ b.freeVars bound
   | .tableMax _ b => b.freeVars bound
-  -- ⚠ NO RESERVED NAME IS REPORTED HERE.  A `recBand` reads its contents from the `ArrEnv` key
+  -- NO RESERVED NAME IS REPORTED HERE.  A `recBand` reads its contents from the `ArrEnv` key
   --   `recRegsArr`, not from a VARIABLE, so the three sub-expressions are the whole of what this
   --   node can name.  `arrSyms` is where the reserved key is declared.
   | .recBand lo hi st => lo.freeVars bound ++ hi.freeVars bound ++ st.freeVars bound
@@ -229,10 +229,10 @@ def _root_.FormalRV.Symbolic.NExpr.arrSyms : FormalRV.Symbolic.NExpr → List St
   | .ifLt x y a b => x.arrSyms ++ y.arrSyms ++ a.arrSyms ++ b.arrSyms
   -- a table maximum reads the table exactly as `.idx` does
   | .tableMax n b => n :: b.arrSyms
-  -- ★★ THE RESERVED KEY IS REPORTED, exactly as `.idx` reports its array's name.  `eval` reads
+  -- THE RESERVED KEY IS REPORTED, exactly as `.idx` reports its array's name.  `eval` reads
   --   `aenv` at `recRegsArr`, so an arm that hid that would make `gexpr_eval_congr`
   --   (`ArrEnvIrrelevance.lean`: `arrSyms = [] → eval is `ArrEnv`-independent) FALSE.
-  --   ⚠ The scope check that refuses an UNDECLARED array must skip it — see
+  --   The scope check that refuses an UNDECLARED array must skip it — see
   --   `QParamSpec/Parser.lean` §checkFile, where it is filtered by name.
   | .recBand lo hi st => FormalRV.Symbolic.recRegsArr :: (lo.arrSyms ++ hi.arrSyms ++ st.arrSyms)
 
@@ -296,13 +296,13 @@ def GPred.arrSyms : GPred → List String
 
 /-! ## §1b. WIRE MAPS — where a callee's local wires land in the caller's wire space
 
-★★ A PLACEMENT IS A MAP, NOT AN OFFSET.  `Circ.embed` places a circuit at a CONTIGUOUS offset;
+A PLACEMENT IS A MAP, NOT AN OFFSET.  `Circ.embed` places a circuit at a CONTIGUOUS offset;
 that is ONE map (`MapExpr.shift`) and it cannot express `pair(x,y)` — the bit-reversal swap of the
 inverse QFT — or `stride(s,a)` — the MeasAdder interleave — at all.  So `Circ.call` carries a
 `MapExpr` FIELD (§2): the call site says exactly where the callee's local wires go, and
 `Circ.place` COMPOSES maps instead of re-deriving an offset.  `shift` gets no privileged syntax.
 
-⚠ WHY THE PLACEMENT CANNOT LIVE IN `args`.  A gadget call's arguments are NOT uniformly wire
+WHY THE PLACEMENT CANNOT LIVE IN `args`.  A gadget call's arguments are NOT uniformly wire
 indices: `call "MAJ" [q+2k, q+2k+1, q+2k+2]` passes three WIRES while `call "modMulConst"
 [bits, N, a]` passes a width, a modulus and a residue.  Nothing in the argument list distinguishes
 them, so remapping the arguments would corrupt the constants and not remapping them would leave the
@@ -314,26 +314,26 @@ composition of two maps with no traversal of `args` at all. -/
     `#` cannot occur in a surface identifier, so `#i` is unforgeable from program text. -/
 def idxVar : String := "#i"
 
-/-- ★★★★★★ **THE UNIT'S RECORD BASE** — the absolute wire where its classical band `c[0]` lives.
+/-- **THE UNIT'S RECORD BASE** — the absolute wire where its classical band `c[0]` lives.
 
-⚠⚠ **WHY THIS EXISTS (2026-08-31).**  `Circ` has NO width field: the `[q: …]` header reaches Lean
+**WHY THIS EXISTS (2026-08-31).**  `Circ` has NO width field: the `[q: …]` header reaches Lean
 only on the SPEC side, as `SpecBlock.qWidth`, and `blockCtx` turns it into `Ctx.rbase`.  So the
 lowering had no way to know where `c[j]` lives and wrote it at the RAW index `j` — while
 `eventProb` reads it at `rbase + j`.  Two conventions for the same band.
 
-★ `Shor.prog` is where that became a live defect: `measurePhase(m, 0, rec, 0)` passes `cb = 0`,
+`Shor.prog` is where that became a live defect: `measurePhase(m, 0, rec, 0)` passes `cb = 0`,
 so the lowered cell was `Com.meas 0 (X 0) cskip ⨾ Com.meas 0 (X 0) cskip` — it measured wire `0`,
 reset it, then measured the now-zero wire.  **The outcome was written onto the wire being reset and
 then erased.**  `specTriple` could not see it (the `ensures` is `|0⟩`, which the broken circuit DOES
 satisfy); only the `outcomes` column says the record holds the answer, and that column is never
 proved anywhere.
 
-★ A FREE NAME EVALUATES TO `0` (`GExpr.eval`'s `.var` arm is `getD 0`), so a program that does not
+A FREE NAME EVALUATES TO `0` (`GExpr.eval`'s `.var` arm is `getD 0`), so a program that does not
 set this key lowers EXACTLY as before — `Grover`, which hand-compensates by writing the absolute
-`(rec+n)+i` itself, is unaffected.  ⚠ That hand-compensation is now redundant and should migrate to
+`(rec+n)+i` itself, is unaffected.  That hand-compensation is now redundant and should migrate to
 the 0-based form in its own step; until it does, the two conventions coexist by design.
 
-⚠ `#` cannot occur in a surface identifier, so `#rbase` is unforgeable from program text — the same
+`#` cannot occur in a surface identifier, so `#rbase` is unforgeable from program text — the same
 guarantee `idxVar` relies on. -/
 def recBaseVar : String := "#rbase"
 
@@ -351,7 +351,7 @@ def closedE : GExpr → Bool
   | .ifLt x y a b => closedE x && closedE y && closedE a && closedE b
   -- a table maximum reads a table, as `.idx` does
   | .tableMax _ _ => false
-  -- ⚠ A RECORD BAND IS NEVER CLOSED, for the reason `.idx` is not: it READS AN ENVIRONMENT (the
+  -- A RECORD BAND IS NEVER CLOSED, for the reason `.idx` is not: it READS AN ENVIRONMENT (the
   --   reserved `recRegsArr` key), so it does NOT mean the same thing in every one.
   | .recBand _ _ _ => false
 
@@ -400,7 +400,7 @@ theorem closedE_eval : ∀ (e : GExpr), closedE e = true →
     TWO shapes, not three: an affine map like `shift(a)` or `stride(s,a)` is a `gen` whose shape a
     checker RECOGNISES rather than a constructor of its own.
 
-    ⚠ DOCSTRING CORRECTED 2026-08-17.  This used to say `table` exists "because
+    DOCSTRING CORRECTED 2026-08-17.  This used to say `table` exists "because
     `pair(x,y)(i) = if i = 0 then x else y` is NOT a `GExpr` — `GExpr` has no conditional".  `GExpr`
     NOW HAS ONE (`ifLt`), so `pair` is expressible as `gen (ifLt #i 1 x y)`.  `table` is kept
     because it is the shape the affine checker RECOGNISES and because `apply` on it REFUSES a
@@ -559,13 +559,13 @@ inductive Circ where
       (e.g. `call "cAddModN" [bits,q,N,c,…] MapExpr.idM`).  Keeps programs readable at gadget
       level; `expand` inlines it to elementary gates, applying `place` to the inlined body.
 
-      ★★ `place` IS MANDATORY AND HAS NO DEFAULT.  A defaulted field or a `def`-shim would keep
+      `place` IS MANDATORY AND HAS NO DEFAULT.  A defaulted field or a `def`-shim would keep
       every existing `.call n args` PATTERN compiling while silently narrowing it to the identity
       placement — and the tree has catch-all arms (`Circ.noCall`'s `| _ => true`,
       `Circ.classicalOK`, `Circ.basisDefined`, `Circ.reverseOk`) that would then certify a PLACED
       call as "fully expanded to primitives".  With no default every stale site is a hard error.
 
-      ★ THIS IS WHAT LETS AN OPAQUE CALL BE PLACED AT ALL.  A map is otherwise realised by
+      THIS IS WHAT LETS AN OPAQUE CALL BE PLACED AT ALL.  A map is otherwise realised by
       SUBSTITUTING into the callee's body; an un-expanded call has no body here, so before this
       field the only placement an un-expanded call admitted was the identity. -/
   | call (name : String) (args : List GExpr) (place : MapExpr)
@@ -589,7 +589,7 @@ inductive Circ where
       `hi`-independent body (`cell (q+2·k)`) instead of encoding the direction as `hi-1-k`
       arithmetic. Accumulate shape when translated. -/
   | forRangeDown (loopVar : String) (hi : GExpr) (body : Circ)
-  /-- ★★ **RECORD-PARITY GUARD** — `when ⊕ v < n . (c[rec] ∧ cond): body`
+  /-- **RECORD-PARITY GUARD** — `when ⊕ v < n . (c[rec] ∧ cond): body`
       (`docs/design/RECORD_PARITY_GUARD.md`).  `v` is a binder over `rec`, `cond` and `body`.
 
       * **Meaning, per record.**  The body runs once for every `k < n` with `cond(k)` whose record
@@ -606,7 +606,7 @@ inductive Circ where
   | cifPar (v : String) (n : GExpr) (rec : GExpr) (cond : GPred) (body : Circ)
 deriving Repr, DecidableEq
 
-/-! ★★★ **THERE IS NO `inv` CONSTRUCTOR, AND ITS ABSENCE IS THE DESIGN.**
+/-! **THERE IS NO `inv` CONSTRUCTOR, AND ITS ABSENCE IS THE DESIGN.**
 
   There used to be one, carrying the docstring *"this must be a CONSTRUCTOR, not a function:
   reversal has to happen AFTER a gadget call is inlined, and the structural `Circ.reverse` cannot
@@ -654,7 +654,7 @@ def Circ.mz (q : GExpr) : Circ := .seq (.measure q q) (.cif q (.X q))
 def Circ.mzRecord (q rec : GExpr) : Circ :=
   .seq (.measure q q) (.cif q (.seq (.CX q rec) (.X q)))
 
-/-- ★★★ **MEASURE `q` INTO RECORD `rec`, AND RESET `q`** — what `Circ.mzRecord` was trying to be.
+/-- **MEASURE `q` INTO RECORD `rec`, AND RESET `q`** — what `Circ.mzRecord` was trying to be.
 
     Compare:
       `mzRecord q rec` = `measure q q ⨾ cif q (CX q rec ⨾ X q)`   -- measure into ITSELF, then COPY
@@ -666,13 +666,13 @@ def Circ.mzRecord (q rec : GExpr) : Circ :=
     directly and the copy is redundant — one fewer Clifford per released qubit, and the
     `rec = 0` degeneracy where `mzRecord` emitted the self-controlled `CX(0,0)` cannot arise.
 
-    ⚠ THE RECORD MUST START AT |0>, and must not be written twice: a write is
+    THE RECORD MUST START AT |0>, and must not be written twice: a write is
     `rec := rec XOR outcome` (`GateLangLower.lean`, `.measure` arm), so one write assigns and two
     cancel.  `FormalRV/QParamSpec/Parser.lean`'s `checkFile` refuses a double write. -/
 def Circ.mzInto (q rec : GExpr) : Circ :=
   .seq (.measure q rec) (.cif rec (.X q))
 
-/-- ★★ **THE BODIES A RECORD PARITY LOWERS OVER** — one `X`, `CX`, `Rz` or singly-controlled `Rz`,
+/-- **THE BODIES A RECORD PARITY LOWERS OVER** — one `X`, `CX`, `Rz` or singly-controlled `Rz`,
     each of which `toBaseCom` emits as ONE unitary leaf at every environment.  `Circ.toBaseCom`
     lowers a `cifPar` only over such a body, so a lowered parity always carries its body's
     lowering and its cost (`LoweringDomain.costN?_isSome_of_lowers`).  The surface admits the
@@ -683,7 +683,7 @@ def Circ.parBody : Circ → Bool
   | .ctrl _ (.Rz _ _) => true
   | _ => false
 
-/-- ★ **THE GROUND SELECTOR OF A RECORD PARITY** — the literal table `v ↦ rs[v - i]` (`0` past the
+/-- **THE GROUND SELECTOR OF A RECORD PARITY** — the literal table `v ↦ rs[v - i]` (`0` past the
     end), read at the binder `v` only.  An elaborated parity carries its selected records and its
     0/1 selection as two such tables, so the node stays one node (charged once) while every
     per-record value is a literal. -/
@@ -784,7 +784,7 @@ def Circ.render (ind : String) : Circ → List String
   | .CX a b      => [ind ++ "CX(" ++ a.pretty ++ ", " ++ b.pretty ++ ")"]
   | .CCX a b c   => [ind ++ "CCX(" ++ a.pretty ++ ", " ++ b.pretty ++ ", " ++ c.pretty ++ ")"]
   | .H q         => [ind ++ "H(" ++ q.pretty ++ ")"]
-  -- ⚠ `k.prettyP true`, not `k.pretty`: a compound angle index printed bare gives `-π/2^i-t`,
+  -- `k.prettyP true`, not `k.pretty`: a compound angle index printed bare gives `-π/2^i-t`,
   -- which reads as `(2^i)-t`.  Same ambiguity class as `GExpr.prettyP`'s right operand.
   | .Rz q k      => [ind ++ "Rz(" ++ q.pretty ++ ", -π/2^" ++ k.prettyP true ++ ")"]
   | .measure q c => [ind ++ "measure(" ++ q.pretty ++ ") → c[" ++ c.pretty ++ "]"]
@@ -793,7 +793,7 @@ def Circ.render (ind : String) : Circ → List String
       (ind ++ "when ⊕ " ++ v ++ " < " ++ n.pretty ++ " . (c[" ++ c.pretty ++ "] ∧ " ++ q.pretty ++ "):")
         :: Circ.render (ind ++ "  ") b
   | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
-  -- ⚠ THE PLACEMENT PRINTS.  `@ (i ↦ …)` is suppressed ONLY for the identity, which is the
+  -- THE PLACEMENT PRINTS.  `@ (i ↦ …)` is suppressed ONLY for the identity, which is the
   -- absence of a placement; every other map is written out, because a printer that hides where a
   -- gadget was put is the same defect class as `GExpr.prettyP`'s dropped `+ 0`.
   | .call n args m =>
@@ -806,7 +806,7 @@ def Circ.render (ind : String) : Circ → List String
   | .ite p a b   => ((ind ++ "if " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") a)
                       ++ ((ind ++ "else:") :: Circ.render (ind ++ "  ") b)
   | .seq a b     => Circ.render ind a ++ Circ.render ind b
-  -- ⚠ `forH`, not `for`: `forRangeH` and `forRange` are DIFFERENT terms (head- vs tail-nested
+  -- `forH`, not `for`: `forRangeH` and `forRange` are DIFFERENT terms (head- vs tail-nested
   -- `seq`) and printed identically before 2026-08-14, so a printed circuit could not be read back.
   -- They are semantically equal (same unitary, same cost — proved in `FormalRV/QParamSpec/`), but a PRINTER
   -- must still distinguish them or the text is not a faithful record of the term.
@@ -852,7 +852,7 @@ def Circ.substE (σ : List (String × GExpr)) : Circ → Circ
       .cifPar v (n.subst σ) (c.subst (σ.filter (fun p => p.1 != v)))
         (q.subst (σ.filter (fun p => p.1 != v))) (b.substE (σ.filter (fun p => p.1 != v)))
   | .prim n args => .prim n (args.map (fun e => e.subst σ))
-  -- ⚠ THE MAP IS SUBSTITUTED TOO: a placement mentions the CALLER's parameters
+  -- THE MAP IS SUBSTITUTED TOO: a placement mentions the CALLER's parameters
   -- (`shift(m)`), so leaving it alone would freeze a stale `m` into the placed call.
   | .call n args m => .call n (args.map (fun e => e.subst σ)) (m.subst σ)
   | .ctrl c b    => .ctrl (c.subst σ) (b.substE σ)
@@ -869,13 +869,13 @@ def Circ.substE (σ : List (String × GExpr)) : Circ → Circ
 /-- **PLACE a circuit through a wire map** — the generalisation of `Circ.embed` from a contiguous
     offset to an arbitrary `MapExpr`, as a FUNCTION rather than a constructor.
 
-    ⚠ THIS IS NOT `Circ.substE`.  `substE` is SLOT-BLIND: it rewrites every `GExpr` field of every
+    THIS IS NOT `Circ.substE`.  `substE` is SLOT-BLIND: it rewrites every `GExpr` field of every
     node with the same substitution, so it would remap `Rz q k`'s ANGLE index and `forRange`'s
     BOUNDS as if they were wires.  `place` touches wire slots only — `Rz`'s `k` and every loop
     bound and predicate are left alone — which is possible because `Circ` keeps them in separate
     fields even though it does not distinguish them by type.
 
-    ⚠ IT IS PARTIAL, AND THE TWO REFUSALS ARE THE HONEST ONES:
+    IT IS PARTIAL, AND THE TWO REFUSALS ARE THE HONEST ONES:
       * `prim n args` — a primitive's arguments mix wires with parameters exactly as a call's do,
         and `prim` has no placement field, so there is nothing to compose into.  Refused rather
         than remapped (which would corrupt the parameters) or ignored (which would drop the
@@ -883,7 +883,7 @@ def Circ.substE (σ : List (String × GExpr)) : Circ → Circ
       * a `table` map met by a non-closed wire expression — `MapExpr.apply`'s own refusal.
     A `call` is NOT a refusal any more: its placement field takes the composition.
 
-    ⚠ `embed` IS CONSUMED, not preserved: `place m (embed o b)` is `place (m ∘ shift o) b`.  An
+    `embed` IS CONSUMED, not preserved: `place m (embed o b)` is `place (m ∘ shift o) b`.  An
     `embed` under a map cannot be kept, because `m` acts on the outer wire space and `embed o` maps
     inner to outer — keeping both would need `m` to commute with the shift, which no map does in
     general. -/
@@ -897,25 +897,25 @@ def Circ.place : MapExpr → Circ → Option Circ
   | m, .CCX a b c   => match m.apply a, m.apply b, m.apply c with
                        | some a', some b', some c' => some (.CCX a' b' c')
                        | _,       _,       _       => none
-  -- ⚠ `k` IS NOT A WIRE.  The rotation index is a parameter slot; mapping it is the
+  -- `k` IS NOT A WIRE.  The rotation index is a parameter slot; mapping it is the
   -- `Rz 5 8`-instead-of-`Rz 5 3` corruption a slot-blind traversal produces.
   | m, .Rz q k      => (m.apply q).map (fun q' => .Rz q' k)
-  -- ⚠⚠⚠ **A RECORD SLOT IS NOT A WIRE EITHER, AND MAPPING IT IS THE SAME CORRUPTION THE `Rz`
+  -- **A RECORD SLOT IS NOT A WIRE EITHER, AND MAPPING IT IS THE SAME CORRUPTION THE `Rz`
   -- ARM ABOVE REFUSES.  FIXED 2026-08-31; BOTH ARMS USED TO CARRY `m.apply c`.**
   --
   -- A placement addresses QUBITS.  The record namespace is GLOBAL, and a gadget's record base is
   -- SUPPLIED BY THE CALLER as an ordinary parameter (`Gidney2025.prog` §9.6), so it already
   -- arrives in the caller's absolute frame and must not be shifted again.
   --
-  -- ★ THE CONSEQUENCE WAS LIVE, NOT HYPOTHETICAL.  `Gidney2025.prog:732` places
+  -- THE CONSEQUENCE WAS LIVE, NOT HYPOTHETICAL.  `Gidney2025.prog:732` places
   --   `gidneyModAddBackRec(ell, modulus, …)` — which measures and reads `when c[…]` — under
   --   `@ shift(helpBase)`.  Its records landed at `helpBase + cb + …` while the unit's own `c:`
   --   band declares `cb + …`.
   --
-  -- ★ AND IT MAKES THE FOUR RAILS AGREE.  `Circ.toBaseCom`, `Circ.runAt` and `Circ.denote` all
+  -- AND IT MAKES THE FOUR RAILS AGREE.  `Circ.toBaseCom`, `Circ.runAt` and `Circ.denote` all
   --   leave the record unshifted (`EmbedIsAMap.lean`'s table); `Circ.place` was the only one that
   --   moved it, which is exactly why `embed o b ≡ place (shift o) b` needed a `RecordFree b` side
-  --   condition.  ⚠ That file's §5 negative control is stated against the OLD arm and must be
+  --   condition.  That file's §5 negative control is stated against the OLD arm and must be
   --   re-read as a record of the defect, not as a current fact.
   | m, .measure q c => (m.apply q).map (fun q' => .measure q' c)
   | m, .cif c b     => (Circ.place m b).map (fun b' => .cif c b')
@@ -924,7 +924,7 @@ def Circ.place : MapExpr → Circ → Option Circ
                        | some c', some b' => some (.ctrl c' b')
                        | _,       _       => none
   | _, .prim _ _    => none
-  -- ★ THE POINT OF THE FIELD: an OPAQUE call is placed by COMPOSING maps.  No body is needed and
+  -- THE POINT OF THE FIELD: an OPAQUE call is placed by COMPOSING maps.  No body is needed and
   -- nothing is dropped, which is what `Circ.embed` over a `call` could not do.
   | m, .call n args p => (m.comp p).map (fun p' => .call n args p')
   | m, .embed o b   => match m.comp (MapExpr.shift o) with
@@ -936,7 +936,7 @@ def Circ.place : MapExpr → Circ → Option Circ
   | m, .seq a b     => match Circ.place m a, Circ.place m b with
                        | some a', some b' => some (.seq a' b')
                        | _,       _       => none
-  -- ⚠ BOUNDS ARE NOT WIRES; only the body is placed.
+  -- BOUNDS ARE NOT WIRES; only the body is placed.
   | m, .forRange v lo hi b  => (Circ.place m b).map (Circ.forRange v lo hi)
   | m, .forRangeH v lo hi b => (Circ.place m b).map (Circ.forRangeH v lo hi)
   | m, .forRangeDown v hi b => (Circ.place m b).map (Circ.forRangeDown v hi)
@@ -956,9 +956,9 @@ abbrev GadgetEnv := List GadgetDef
 def GadgetEnv.find (genv : GadgetEnv) (n : String) : Option GadgetDef :=
   genv.find? (fun d => d.name == n)
 
-/-! ### §7c. ★★★ REVERSAL AS A GADGET NAME — the mechanism that lets `Circ.inv` be DELETED
+/-! ### §7c. REVERSAL AS A GADGET NAME — the mechanism that lets `Circ.inv` be DELETED
 
-⚠⚠ **THE ORDERING PROBLEM, AND WHY A CONSTRUCTOR WAS THE WRONG ANSWER TO IT.**
+**THE ORDERING PROBLEM, AND WHY A CONSTRUCTOR WAS THE WRONG ANSWER TO IT.**
 `Circ.reverse` cannot descend into an un-expanded `.call` — its `.call` arm returns the call
 UNCHANGED — so reversing before inlining silently yields the FORWARD circuit.  `Circ.inv` existed
 to defer reversal past inlining: keep a node, let `instantiate` inline first and reverse second.
@@ -969,13 +969,13 @@ not a wrapper around a call to one.  Naming it says so, and makes the ordering t
 CONSTRUCTION — the direction travels WITH the call and is resolved where the body arrives, so
 there is no window in which a reversal can be applied to something that has not been inlined yet.
 
-★ THE MARKER IS UNFORGEABLE.  `!` is not admitted in a surface identifier
+THE MARKER IS UNFORGEABLE.  `!` is not admitted in a surface identifier
 (`FormalRV/QParamSpec/Parser.lean`'s atom rule takes alphanumerics and `_` only), so `!rev!g` cannot be
 written in a `.prog` file and can only arise from `Circ.reverse`. -/
 
 /-- The prefix marking a gadget name as "run this gadget backwards", as a `List Char`.
 
-    ⚠⚠ **`List Char`, NOT `String.startsWith`, AND THAT IS LOAD-BEARING RATHER THAN STYLISTIC.**
+    **`List Char`, NOT `String.startsWith`, AND THAT IS LOAD-BEARING RATHER THAN STYLISTIC.**
     `String.startsWith` is the UTF-8 POSITIONAL API and DOES NOT REDUCE IN THE KERNEL — measured:
     neither `rfl` nor `decide` closes `"andChain".startsWith "!rev!" = false`.  Branching
     `Circ.instantiate` on it would leave the guard STUCK at every call, so every `rfl` about an
@@ -1008,14 +1008,14 @@ def Circ.callRev (n : String) (args : List GExpr) (m : MapExpr) : Circ :=
 /-- **STRUCTURAL REVERSE — AND THERE IS EXACTLY ONE OF THESE.**  `X`/`CX`/`CCX`/`H` are
     self-inverse; `seq` reverses; a loop runs its cells in the opposite order.
 
-    ★★★ THE `.call` ARM FLIPS THE CALLEE'S DIRECTION, and that one arm is the whole of what used
+    THE `.call` ARM FLIPS THE CALLEE'S DIRECTION, and that one arm is the whole of what used
     to be a SECOND function.  Until 2026-08-17 this file carried `Circ.reverse` (whose `.call` arm
     returned the call UNCHANGED — i.e. silently the FORWARD circuit) and `Circ.reverse` (which
     flipped it), identical on the other 16 arms.  Two functions differing only by a documented
     DEFECT is not a design, it is a second rail: every consumer had to know which one it had, and
     `lowerReadyUC` had grown one lemma for each.  The defective arm is deleted, not the function.
 
-    ⚠ `Rz`, `measure` and `prim` are STILL returned unchanged, and that is still not their adjoint
+    `Rz`, `measure` and `prim` are STILL returned unchanged, and that is still not their adjoint
     — `Rz q k` denotes `diag(1, e^{−iπ/2^k})` with a fixed sign.  `Circ.reverseOk` /
     `Circ.reverseOk` are the guards that say a term is genuinely reversible; they are NOT
     duplicates of each other (see their docstrings) and neither is merged here.
@@ -1032,10 +1032,10 @@ def Circ.reverse : Circ → Circ
   | .Rz q k      => .Rz q k
   | .measure q c => .measure q c
   | .prim n args => .prim n args
-  -- ★ THE ONE ARM THAT USED TO NEED A SECOND FUNCTION.
+  -- THE ONE ARM THAT USED TO NEED A SECOND FUNCTION.
   | .call n args m => .call (flipRev n) args m
   | .cif c b     => .cif c b.reverse
-  -- ★ the body reverses; the record order does not need to.  The per-record factors are all the
+  -- the body reverses; the record order does not need to.  The per-record factors are all the
   --   SAME involution (the surface admits only a body that does not read `v`), so they commute,
   --   and mirroring the binder would only make the reversed body's cost depend on `v`.
   | .cifPar v n c q b => .cifPar v n c q b.reverse
@@ -1095,8 +1095,8 @@ theorem Circ.parBody_place {m : MapExpr} {b b' : Circ} (hp : Circ.place m b = so
 /-- Inline every call ONE level, structurally. -/
 def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
   | .call n args m =>
-      -- ★★ ONE-LEVEL expansion of a REVERSED call pushes the direction into the body with
-      -- `Circ.reverse`, which flips any NESTED calls so the next step carries it on.  ⚠ This is NOT
+      -- ONE-LEVEL expansion of a REVERSED call pushes the direction into the body with
+      -- `Circ.reverse`, which flips any NESTED calls so the next step carries it on.  This is NOT
       -- term-identical to full instantiation (see `Circ.instantiate`): reversing before unrolling
       -- puts the loop's `skip` seed at the other end.  `expand1` is a one-level view, not the
       -- elaboration path, so that is the right trade here.
@@ -1104,7 +1104,7 @@ def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
       | some d =>
           let body0 := d.body.substE (d.params.zip args)
           let body := if isRev n then body0.reverse else body0
-          -- ★ THE PLACEMENT IS REALISED HERE, and ONLY here — inlining is what turns a map on a
+          -- THE PLACEMENT IS REALISED HERE, and ONLY here — inlining is what turns a map on a
           -- call into wire indices.  At the identity the body is returned untouched, so every
           -- program written before `place` existed expands to exactly the term it always did.
           if m.isId then body else (Circ.place m body).getD (.call (if isRev n then dropRev n else n) args m)
@@ -1122,7 +1122,7 @@ def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
 
 /-- Inline calls to depth `fuel`.
 
-    ⚠ An earlier docstring said "the library is non-recursive; fuel bounds the nesting depth".
+    An earlier docstring said "the library is non-recursive; fuel bounds the nesting depth".
     That is FALSE: `unaryQROM` recurses on its address width. Since `expand1` does not fold `ite`,
     the recursive branch is re-expanded forever and `expand` simply runs out of fuel mid-recursion,
     leaving `call`s behind. Use `expandAt` when the program contains a recursive gadget. -/
@@ -1153,7 +1153,7 @@ def Circ.hasCall : Circ → Bool
     otherwise both branches are kept. Loop binders are NOT added to `known`, so a guard depending
     on the loop index is correctly left symbolic for `CostExpr.iteE` to defer. -/
 def Circ.peval1 (genv : GadgetEnv) (aenv : ArrEnv) (known : VarEnv) : Circ → Circ
-  -- ★★ THE THIRD INLINER, AND IT MUST RESOLVE THE DIRECTION TOO.  ⚠ Unlike `instantiate` this is
+  -- THE THIRD INLINER, AND IT MUST RESOLVE THE DIRECTION TOO.  Unlike `instantiate` this is
   -- a ONE-LEVEL step under a fuel loop, so the body it substitutes may still contain calls and
   -- `Circ.reverse` (which cannot descend into one) would silently hand back the FORWARD circuit.
   -- `Circ.reverse` is the correct peel here: it flips any nested call's direction so the next step
@@ -1161,7 +1161,7 @@ def Circ.peval1 (genv : GadgetEnv) (aenv : ArrEnv) (known : VarEnv) : Circ → C
   | .call n args m =>
       match genv.find (if isRev n then dropRev n else n) with
       | some d =>
-          -- ⚠ REVERSE FIRST, THEN PLACE — the order `Circ.expand1` uses, and the order this arm
+          -- REVERSE FIRST, THEN PLACE — the order `Circ.expand1` uses, and the order this arm
           -- got WRONG until 2026-08-17.  Placing first meant that on a REFUSED placement the
           -- fallback `.call n args m` still carried `!rev!n`, and the reversal below then flipped
           -- it back to the FORWARD gadget: a silently un-reversed uncompute.  Reversing the
@@ -1203,7 +1203,7 @@ def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
   | .CX a b      => [ind ++ "CX(" ++ a.pretty ++ ", " ++ b.pretty ++ ")"]
   | .CCX a b c   => [ind ++ "CCX(" ++ a.pretty ++ ", " ++ b.pretty ++ ", " ++ c.pretty ++ ")"]
   | .H q         => [ind ++ "H(" ++ q.pretty ++ ")"]
-  -- ⚠ `k.prettyP true`, not `k.pretty`: a compound angle index printed bare gives `-π/2^i-t`,
+  -- `k.prettyP true`, not `k.pretty`: a compound angle index printed bare gives `-π/2^i-t`,
   -- which reads as `(2^i)-t`.  Same ambiguity class as `GExpr.prettyP`'s right operand.
   | .Rz q k      => [ind ++ "Rz(" ++ q.pretty ++ ", -π/2^" ++ k.prettyP true ++ ")"]
   | .measure q c => [ind ++ "measure(" ++ q.pretty ++ ") → c[" ++ c.pretty ++ "]"]
@@ -1225,7 +1225,7 @@ def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
   | .ite p a b     => ((ind ++ "if " ++ p.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") a)
                         ++ ((ind ++ "else:") :: Circ.renderG genv (ind ++ "  ") b)
   | .seq a b       => Circ.renderG genv ind a ++ Circ.renderG genv ind b
-  -- ⚠ `forH`, not `for`: `forRangeH` and `forRange` are DIFFERENT terms (head- vs tail-nested
+  -- `forH`, not `for`: `forRangeH` and `forRange` are DIFFERENT terms (head- vs tail-nested
   -- `seq`) and printed identically before 2026-08-14, so a printed circuit could not be read back.
   -- They are semantically equal (same unitary, same cost — proved in `FormalRV/QParamSpec/`), but a PRINTER
   -- must still distinguish them or the text is not a faithful record of the term.
@@ -1315,7 +1315,7 @@ def Circ.reverseOk : Circ → Bool
 /-- **`Circ.reverse` really is the inverse here** — the `Circ.reverse` counterpart of
     `Circ.reverseOk`, differing in exactly one arm and for exactly one reason.
 
-    ★★ THESE TWO GUARDS ARE NOT A SECOND RAIL, AND THE DIFFERENCE IS NOT COSMETIC.  They answer
+    THESE TWO GUARDS ARE NOT A SECOND RAIL, AND THE DIFFERENCE IS NOT COSMETIC.  They answer
     DIFFERENT QUESTIONS, and the `.call` arm is where the questions diverge:
 
       `Circ.reverseOk`   — "is this term its own inverse AS IT STANDS, without inlining?"
@@ -1330,7 +1330,7 @@ def Circ.reverseOk : Circ → Bool
     some terms it could now accept and nothing more.  Widening it would loosen a guard eleven
     consumer files rely on to exclude calls — the repo's permissive-constant vacuity shape.
 
-    ⚠ `Rz` IS REFUSED BY BOTH, and no mechanism changes that: `Rz q k` denotes
+    `Rz` IS REFUSED BY BOTH, and no mechanism changes that: `Rz q k` denotes
     `diag(1, e^{−iπ/2^k})` with a fixed sign and its conjugate is not an `Rz`. -/
 def Circ.reverseDOk : Circ → Bool
   | .measure _ _ | .Rz _ _ | .prim _ _ => false
@@ -1350,7 +1350,7 @@ def Circ.freeVars (bound : List String) : Circ → List String
   | .ite p a b       => p.freeVars bound ++ a.freeVars bound ++ b.freeVars bound
   | .seq a b         => a.freeVars bound ++ b.freeVars bound
   | .prim _ args     => (args.map (fun e => e.freeVars bound)).flatten
-  -- ⚠ THE MAP IS PART OF THE TERM: its free variables are the call's free variables.
+  -- THE MAP IS PART OF THE TERM: its free variables are the call's free variables.
   | .call _ args m   => (args.map (fun e => e.freeVars bound)).flatten ++ m.freeVars bound
   | .forRange v lo hi b | .forRangeH v lo hi b =>
       lo.freeVars bound ++ hi.freeVars bound ++ b.freeVars (v :: bound)
@@ -1373,9 +1373,9 @@ def Circ.arrSyms : Circ → List String
   | .forRangeDown _ hi b => hi.arrSyms ++ b.arrSyms
   | .cifPar _ n c q b => n.arrSyms ++ c.arrSyms ++ q.arrSyms ++ b.arrSyms
 
-/-! ### ★★★★★ GROUNDNESS — and why `hasCall = false` IS NOT IT
+/-! ### GROUNDNESS — and why `hasCall = false` IS NOT IT
 
-⚠⚠⚠ **`Circ.hasCall = false` IS AN INSUFFICIENT GROUNDNESS GUARD, AND THE TREE RELIED ON IT.**
+**`Circ.hasCall = false` IS AN INSUFFICIENT GROUNDNESS GUARD, AND THE TREE RELIED ON IT.**
 Measured 2026-08-25 on `elabAt cxGadgets [] f [] (Circ.call "qclaCtrlInPlace" [4,2,0,1,5,1,9,14,18,22])`
 (`CainXu2026.prog`), sweeping the fuel:
 
@@ -1390,7 +1390,7 @@ which every `hasCall` guard in this tree passes on a term that is not ground.** 
 `.call` nodes; it says nothing about a loop variable left behind by a partially-peeled
 `forRange`, and neither `Circ.cost?` nor `Circ.wires` refuses one.
 
-★ **WHAT A FREE VARIABLE COSTS, MEASURED — the two failure modes are different:**
+**WHAT A FREE VARIABLE COSTS, MEASURED — the two failure modes are different:**
 
   * IN A LOOP BOUND it silently prices as **ZERO TRIPS**.
     `forRange "i" 0 (var "nope") (X 0)` has `hasCall = false` and
@@ -1399,31 +1399,31 @@ which every `hasCall` guard in this tree passes on a term that is not ground.** 
   * IN A WIRE INDEX the cost is RIGHT and the WIRES are wrong: `X (var "nope")` costs
     `{ cliff := 1 }` (correct) but `wires [] [] = [0]` — the free name resolves to wire `0`.
 
-⚠ **RETRACTION, so the window is not oversold.**  The `qclaCtrlInPlace` term above is the SECOND
+**RETRACTION, so the window is not oversold.**  The `qclaCtrlInPlace` term above is the SECOND
 mode, not the first: its `cost?` at fuel 22/23/24 is `{ t := 126, toff := 18, cliff := 25 }` —
 **identical to fuel 48.**  That term's free `r` sits in a wire index, so its COST is not corrupted
 and only a wire claim would be.  The cost-corruption witness is the synthetic loop-bound one
 above, which is why both are shipped below.  A guard is still wrong to accept either.
 
-★ **THE FIX IS `groundIn`, NOT `freeVars` ALONE.**  Demanding `freeVars [] = []` outright is TOO
+**THE FIX IS `groundIn`, NOT `freeVars` ALONE.**  Demanding `freeVars [] = []` outright is TOO
 STRONG: an unexpanded program legitimately carries its own PARAMETERS free (`shorProgram` mentions
 `m`, `bits`, `N`, …), to be supplied by the `VarEnv` the cost walk is run under.  The honest
 predicate is therefore *call-free, and every remaining free name is one the environment
 supplies* — which is what `known` is. -/
 
-/-- ★★★★★ **THE GROUNDNESS GUARD.**  Call-free AND carrying no free name outside `known`.
+/-- **THE GROUNDNESS GUARD.**  Call-free AND carrying no free name outside `known`.
 
     `known` is the list of variables the ambient `VarEnv` supplies, so `groundIn [] c` is full
     groundness and `groundIn (env.map Prod.fst) c` is "ready to be priced under `env`".
 
-    ⚠ THIS IS STRICTLY STRONGER THAN `hasCall = false` — see the fuel window above.  Anywhere a
+    THIS IS STRICTLY STRONGER THAN `hasCall = false` — see the fuel window above.  Anywhere a
     guard means *"the elaborate is finished"*, this is the predicate and `hasCall` is not. -/
 def Circ.groundIn (known : List String) (c : Circ) : Bool :=
   !c.hasCall && (c.freeVars known).isEmpty
 
 /-- Full groundness: no calls, no free names at all.  `groundIn []`.
 
-    ⚠⚠⚠ **THE WORD "GROUND" IS TRIPLE-BOOKED IN THIS TREE, AND TWO OF THE THREE MEAN THE SAME
+    **THE WORD "GROUND" IS TRIPLE-BOOKED IN THIS TREE, AND TWO OF THE THREE MEAN THE SAME
     THING WHILE THIS ONE DOES NOT.**  Read this before writing `ground` anywhere:
 
     | name | means | accepts `forRange 0 3 (X (var "i"))`? |
@@ -1432,16 +1432,16 @@ def Circ.groundIn (known : List String) (c : Circ) : Bool :=
     | `ProgramAdapters.CircGround.ground` (`CircGround.lean:93`) | `instantiate`'s image — the SAME predicate, second copy | **no** |
     | `Circ.groundClosed` (here) | call-free ∧ no free names | **yes** |
 
-    ⚠ THE FIRST TWO ARE A PRE-EXISTING DUPLICATE — the same predicate ARM FOR ARM (the arms are
+    THE FIRST TWO ARE A PRE-EXISTING DUPLICATE — the same predicate ARM FOR ARM (the arms are
     written in a different ORDER and with different binder names, so a textual diff does not show
     it; each also carries its own private `isLitE`).  Not deduplicated here — neither is mine and
     both have consumers — but recorded so the next reader does not make it three.
 
-    ★ THIS ONE IS GENUINELY DIFFERENT and deliberately WEAKER: it accepts a loop whose bounds are
+    THIS ONE IS GENUINELY DIFFERENT and deliberately WEAKER: it accepts a loop whose bounds are
     closed, which is exactly the shape `elabAt`/`pevalAt` leave behind and exactly what `Circ.cost?`
     is built to price.  Demanding the other notion would refuse every term the cost walk exists for.
     So `isGround c = true → c.groundClosed = true`, and the converse is FALSE.
-    ⚠ VERIFIED, NOT ASSERTED: on `forRange "i" 0 3 (X (var "i"))` — the positive control below —
+    VERIFIED, NOT ASSERTED: on `forRange "i" 0 3 (X (var "i"))` — the positive control below —
     `(groundClosed, CircGround.ground) = (true, false)`. -/
 def Circ.groundClosed (c : Circ) : Bool := c.groundIn []
 
@@ -1456,7 +1456,7 @@ theorem Circ.freeVars_isEmpty_of_groundIn {known : List String} {c : Circ}
 /-- Every `call` in `c` names a gadget that EXISTS in `genv` and is applied to exactly as many
     arguments as it has parameters.
 
-    ★ This exists because a real bug got through without it.  `Circ.substE` zips a gadget's
+    This exists because a real bug got through without it.  `Circ.substE` zips a gadget's
     parameter list against the argument list, and `List.zip` TRUNCATES: calling an 8-parameter
     gadget with 7 arguments silently shifts every argument after the missing one by a position
     (`ctrl` takes `tOff`'s value, `tOff` takes `cb`'s, and the last parameter falls through to the
@@ -1466,7 +1466,7 @@ theorem Circ.freeVars_isEmpty_of_groundIn {known : List String} {c : Circ}
 
     An arity mismatch is never intentional, so this is a well-formedness check, not a lint. -/
 def Circ.callsWellFormed (genv : GadgetEnv) : Circ → Bool
-  -- ★ a REVERSED call is a call to the same gadget, so it is well-formed on the same terms.
+  -- a REVERSED call is a call to the same gadget, so it is well-formed on the same terms.
   | .call n args _ => match genv.find (if isRev n then dropRev n else n) with
       | some d => d.params.length == args.length
       | none   => false
@@ -1512,7 +1512,7 @@ def Circ.recWrites : Circ → List GExpr
     the slots written so far.  A loop body sees its own writes, because a later trip may legitimately
     read what an earlier trip stored. -/
 def Circ.recReadOK : List GExpr → Circ → Bool
-  -- ⚠ `.call` / `.prim` stay OPAQUE and therefore FALSE, exactly as the old `classicalOK` did.
+  -- `.call` / `.prim` stay OPAQUE and therefore FALSE, exactly as the old `classicalOK` did.
   -- Returning `true` would make this vacuous on a program that is a sequence of calls — which
   -- `ge2021FullShor` is, so its guard would certify nothing.  Run it on the INSTANTIATED program.
   | _,  .call _ _ _ | _, .prim _ _ => false
@@ -1526,7 +1526,7 @@ def Circ.recReadOK : List GExpr → Circ → Bool
       Circ.recReadOK (wr ++ b.recWrites) b
   | _,  _ => true
 
-/-- ★★★ **THE CLASSICAL-REGISTER DISCIPLINE.**  Two clauses, and neither is the old one.
+/-- **THE CLASSICAL-REGISTER DISCIPLINE.**  Two clauses, and neither is the old one.
 
     THIS USED TO BE `| .measure q c => q == c` — "every measurement records into its own wire".
     That was not a discipline, it was an ALIAS, and it was forced: `Circ.toBaseCom` DISCARDED the
@@ -1542,7 +1542,7 @@ def Circ.recReadOK : List GExpr → Circ → Bool
       WRITE-ONCE   a write is `rec := rec XOR outcome`, so ONE write assigns and TWO cancel;
       READ-AFTER-WRITE  records start at 0, so a `when` on an unwritten slot is a dead branch.
 
-    ⚠ Both are properties the ALIAS could not even express — with `c = q` every read trivially
+    Both are properties the ALIAS could not even express — with `c = q` every read trivially
     "followed" its write, and a second measurement of the same qubit was invisible. -/
 def Circ.classicalOK (c : Circ) : Bool :=
   c.recWrites.eraseDups.length == c.recWrites.length && Circ.recReadOK [] c
@@ -1571,7 +1571,7 @@ def Circ.wires (env : VarEnv) (aenv : ArrEnv) : Circ → List Nat
   | .forRangeDown v hi b =>
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => acc ++ b.wires ((v, k) :: env) aenv) []
-  -- ★ the body counts once at the binder value `costN?` and `opSupports` charge it at (`v = 0`),
+  -- the body counts once at the binder value `costN?` and `opSupports` charge it at (`v = 0`),
   --   selected record or not, and again at every selected record with that record's slot.
   | .cifPar v n c q b =>
       (List.range (n.eval env aenv)).foldl
@@ -1624,7 +1624,7 @@ def Circ.feeds (env : VarEnv) (aenv : ArrEnv) (a b : Circ) : Bool :=
 
 /-- The number of wires the circuit needs: one more than the largest index it touches.
 
-    ⚠ Like `classicalOK`, this is BLIND TO `call` — `Circ.wires` has no arm for it, so an
+    Like `classicalOK`, this is BLIND TO `call` — `Circ.wires` has no arm for it, so an
     un-inlined gadget contributes nothing and the bound comes out far too small. `wellTypedWithin`
     below therefore REFUSES a circuit containing a call rather than reporting a bound for it. -/
 def Circ.wireBound (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Nat :=
@@ -1643,7 +1643,7 @@ def Circ.wiresOutside (lo hi : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Circ) : 
 
 /-- Wires the circuit touches, deduplicated and sorted — the footprint.
 
-    ⚠ THIS COUNTS CLASSICAL SLOTS AS WIRES.  `Circ.wires` returns BOTH indices of `.measure q c`
+    THIS COUNTS CLASSICAL SLOTS AS WIRES.  `Circ.wires` returns BOTH indices of `.measure q c`
     and the condition index of `.cif c b` (`:711-712`), but `St` holds `q` and `c` in DISJOINT
     arrays (`:855-858`).  Over-approximating is the SAFE direction for a bound, which is why
     `wireBound`/`wellTypedWithin` are built on it — but it means a program that records to a high
@@ -1832,7 +1832,7 @@ def Circ.denote (env : VarEnv) (aenv : ArrEnv) :
   | .prim _ _,  s => s
   | .call _ _ _,  s => s
 
-/-! ⚠ LANE REAP 2026-08-13 — `Circ.denote?` DELETED (was here).  It read
+/-! LANE REAP 2026-08-13 — `Circ.denote?` DELETED (was here).  It read
 
       def Circ.denote? env aenv c s := if c.basisDefined then some (c.denote env aenv s) else none
 
@@ -1841,7 +1841,7 @@ and advertised itself as "the entry point a proof should use".  Nothing used it:
 docstrings, against 613 bare `.denote` call sites.  Worse, the guard did not guard what it
 claimed — `basisDefined` ACCEPTS `Rz` (see `basisDefined`, §7 above), so `denote?` returned
 `some` on rotation-carrying circuits whose `denote` erases the rotation.  A guard that admits
-the erased constructor is not a guard; it is a false receipt.  ★ If you need a guarded
+the erased constructor is not a guard; it is a false receipt.  If you need a guarded
 denotation, FIX `basisDefined` first and put the guard at the call site — do not re-add a
 second `denote`-shaped function.  Original in `.autoresearch/ge2021/salvage/lane-reap/`. -/
 
@@ -1907,7 +1907,7 @@ def Circ.toGate? (env : VarEnv) (aenv : ArrEnv) : Circ → Option FormalRV.Frame
           | _, _ => none)
         (some .I)
 
--- ⚠ DELETED 2026-08-13 — `Circ.toGate! (env) (aenv) (c) := (c.toGate? env aenv).getD .I`.
+-- DELETED 2026-08-13 — `Circ.toGate! (env) (aenv) (c) := (c.toGate? env aenv).getD .I`.
 -- A `.getD .I` wrapper is a SILENT-IDENTITY rail: every program `toGate?` refuses (every `H`,
 -- `Rz`, `measure`, `cif`, `prim`, un-expanded `call`, unresolved `inv`, unlowerable control)
 -- came back as `Gate.I`, so a theorem stated on it could not tell "lowers to the identity" from
@@ -1949,9 +1949,9 @@ theorem cost_zero_add (a : Cost) : ({} : Cost) + a = a := by
   simp only [Cost.add, Cost.mk.injEq]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> omega
 
-/-! ### §9a. ★★★ PRICING WHAT THE LOWERING ACTUALLY EMITS (2026-08-20)
+/-! ### §9a. PRICING WHAT THE LOWERING ACTUALLY EMITS (2026-08-20)
 
-⚠⚠ **THE DEFECT THIS SECTION FIXES.**  `xCtrlCost`'s docstring used to read *"Exactly
+**THE DEFECT THIS SECTION FIXES.**  `xCtrlCost`'s docstring used to read *"Exactly
 `Gate.ctrlBy`'s domain: `Gate` has `X`, `CX` and `CCX` and no ancilla, so three or more controls
 is not expressible"*.  **That stopped being true on 2026-08-13.**  `Circ.toBaseCom`'s `.ctrl` arm
 no longer routes the body through `Circ.toGate?`/`Gate.ctrlBy`; it lowers the body to a `BaseCom`
@@ -1974,12 +1974,12 @@ So one control is the linear map `(a₁, a₂) ↦ (4a₁ + 9a₂, 2a₁ + 6a₂
 `M = [[4,9],[2,6]]`, eigenvalues `5 ± √19` — **≈ 9.36× per control**.  `cskip ↦ cskip` costs
 nothing and `meas ↦ none` is refused, which is why the two `none`s that remain are real.
 
-⚠⚠ **DO NOT PRICE `Descent/CtrlElim.lean`.**  `Circ.ctrlOne` / `R_CtrlCCX` decompose a controlled
+**DO NOT PRICE `Descent/CtrlElim.lean`.**  `Circ.ctrlOne` / `R_CtrlCCX` decompose a controlled
 Toffoli into **3** Toffolis with a **borrowed ancilla**.  `toBaseCom` never calls them.  Costing
 one decomposition while lowering through another puts a NUMBER on one circuit and a MEANING on
 another — the two-rail failure re-created inside the cost model.
 
-⚠ **THE TARGET IS AN INCLUSION, NOT AN EQUALITY**, and it cannot be made an equality:
+**THE TARGET IS AN INCLUSION, NOT AN EQUALITY**, and it cannot be made an equality:
 `Com.control?` additionally refuses when the control wire lies in a leaf's `support`, and
 `Circ.costSymN` takes no `VarEnv`/`ArrEnv` so it cannot evaluate a wire to test that.  The
 freshness side condition is a `W`-level obligation and stays there.  What IS closed is
@@ -2001,7 +2001,7 @@ def ctrlBlocks : Nat → Nat × Nat → Nat × Nat
     its 2 `H` and 6 `CNOT` frame folded into that convention exactly as `xCtrlCost 2` always did.
     A `controlled_R` block is charged its literal leaf census: 4 single-qubit rotations + 2 CNOTs.
 
-    ⚠ **THE DECLARED APPROXIMATION.**  `controlled_R`'s four `app1`s are `Rz((φ+λ)/2)`,
+    **THE DECLARED APPROXIMATION.**  `controlled_R`'s four `app1`s are `Rz((φ+λ)/2)`,
     `Rz((λ−φ)/2)`, `R(−θ/2, 0, −(φ+λ)/2)` and `R(θ/2, φ, 0)`.  When the source leaf is a `Z`-type
     rotation (`θ = 0`, which is every `Rz`, `T`, `T†`, `S`) the fourth is `R 0 0 0 = I` and the
     other three are genuine `Rz`s; when it is an `H` or an `X` (`θ ≠ 0`) two of them are **not**
@@ -2021,7 +2021,7 @@ def blocksCost : Nat × Nat → Cost
     controls and a `.CCX` under `n−2` controls are the *same term*, and the recursion below is
     exact for both at every `n`.
 
-    ⚠⚠ **NAMED, DATED DEFECT — `xCtrlCost-undercounts-the-X-lineage`, 2026-08-20.**  The `.X`
+    **NAMED, DATED DEFECT — `xCtrlCost-undercounts-the-X-lineage`, 2026-08-20.**  The `.X`
     lineage does NOT coincide.  `.X` lowers to a single `app1` leaf, so under `n` controls it emits
     `ctrlBlocks (n−1) (1, 0)` blocks, not `ctrlBlocks (n−2) (0, 1)`: at `n = 3` the real emission is
     `(316, 188)` leaves against the `(90, 54)` charged here — a **≈3.5× UNDERCOUNT, the bad
@@ -2031,7 +2031,7 @@ def blocksCost : Nat × Nat → Cost
     existing cost theorem in the tree is pinned to those two values.  Recorded, not fixed.
     Fixing it means splitting the three call sites into three functions, and that is its own task.
 
-    ★ `xCtrlCost 2` is the `k = 0` instance of the recursion, not a special case — the new formula
+    `xCtrlCost 2` is the `k = 0` instance of the recursion, not a special case — the new formula
     REPRODUCES the frozen value rather than replacing it (`xCtrlCost_two`, below, is `rfl`).
     `xCtrlCost` is now TOTAL; the `Option` is kept so no signature moves. -/
 def xCtrlCost : Nat → Option Cost
@@ -2078,12 +2078,12 @@ theorem crzCost_one : crzCost 1 = { t := 2, cliff := 2 } := rfl
     `Rz(λ/2) cq ⨾ CNOT ⨾ Rz(−λ/2) ct ⨾ CNOT ⨾ Rz(λ/2) ct` — **3 `app1` + 2 `app2`**.  The remaining
     `n − 1` controls are per-leaf, so the block census is `ctrlBlocks (n−2) (3, 2)`.
 
-    ★ **It does not read `k`,** and it cannot: past the first control the rotation indices are the
+    **It does not read `k`,** and it cannot: past the first control the rotation indices are the
     halved angles of the ABC blocks, which `rzCost` cannot classify (see `blocksCost`).  That the
     price is a constant in `n` is what lets `costSymN` charge it as a `CostExpr.lit` — no new
     `CostExpr` constructor, hence no spec-syntax change.
 
-    ⚠ **SEPARATE PRE-EXISTING DEFECT, `crzCost-undercounts-by-one-rotation`, 2026-08-20, NOT FIXED
+    **SEPARATE PRE-EXISTING DEFECT, `crzCost-undercounts-by-one-rotation`, 2026-08-20, NOT FIXED
     HERE.**  The `n = 1` arm above (`crzCost`) charges `rzCost (k+1) + rzCost (k+1) + {cliff := 2}`
     — **two** rotations — for a term that emits **three** (`Rz(λ/2)` twice on the target and once
     on the control).  At `k = 0` the emission is 3 index-1 (S-class) + 2 CNOT = `{cliff := 5}`
@@ -2094,7 +2094,7 @@ def rzCtrlCost (k : Nat) : Cost := blocksCost (ctrlBlocks k (3, 2))
 
 /-! ### §8b. LOOP BINDERS AND REVERSAL-SAFETY — the canonical copies
 
-⚠⚠ **BOTH OF THESE WERE DEFINED DOWNSTREAM, IN DUPLICATE, AND `Circ.costN?` COULD NOT SEE EITHER.**
+**BOTH OF THESE WERE DEFINED DOWNSTREAM, IN DUPLICATE, AND `Circ.costN?` COULD NOT SEE EITHER.**
 `loopBinders` existed character-for-character twice (`FormalRV/Descent/CallInv.lean` and
 `FormalRV/QParam/EmbedIsAMap.lean`); `revCostOk` existed once, in `FormalRV/QParam/ExF_CallInvPrim.lean`,
 under a note saying the canonical copy "now lives in `GateLang.lean` §8b" — which it did not, so
@@ -2110,7 +2110,7 @@ def Circ.loopBinders : Circ → List String
   | .cifPar v _ _ _ b => v :: Circ.loopBinders b
   | _ => []
 
-/-- ★★★ **WHEN `.inv b` COSTS EXACTLY WHAT `b` COSTS.**
+/-- **WHEN `.inv b` COSTS EXACTLY WHAT `b` COSTS.**
 
     `Circ.reverse` is cost-preserving except on three shapes, and this is the decision procedure
     for "none of them occurs":
@@ -2121,10 +2121,10 @@ def Circ.loopBinders : Circ → List String
       that expression is evaluated INSIDE the loop, where an inner loop may have rebound one of
       `lo`/`hi`'s variables.
 
-    ⚠ `forRangeDown` needs NEITHER loop condition — its reverse carries no substitution at all,
+    `forRangeDown` needs NEITHER loop condition — its reverse carries no substitution at all,
     which is the payoff of keeping the descending constructor.
 
-    ⚠ THIS IS NOT `Circ.reverseOk` (§8 above).  That one asks whether a term is REVERSIBLE AT ALL
+    THIS IS NOT `Circ.reverseOk` (§8 above).  That one asks whether a term is REVERSIBLE AT ALL
     (it refuses `measure`, `Rz`, `call`, `prim`); this one asks whether reversal preserves the COST
     TALLY, which is a weaker and different question — `Rz` reverses to a different angle but the
     same `rot` count. -/
@@ -2144,9 +2144,9 @@ def Circ.revCostOk : Circ → Bool
         && Circ.revCostOk b
   | _ => true
 
-/-- ★ **PLACEMENT PRESERVES THE LOOP BINDERS.**  `Circ.place` maps WIRE expressions and leaves
+/-- **PLACEMENT PRESERVES THE LOOP BINDERS.**  `Circ.place` maps WIRE expressions and leaves
     every loop binder and bound untouched ("BOUNDS ARE NOT WIRES; only the body is placed"), so a
-    placed term binds exactly what its source bound.  ⚠ The `embed` arm DROPS its node — `place`
+    placed term binds exactly what its source bound.  The `embed` arm DROPS its node — `place`
     composes the shift into the map — and that is still fine here, because
     `loopBinders (.embed o b) = loopBinders b`. -/
 theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
@@ -2161,7 +2161,7 @@ theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
       first
         | (cases h; rfl)
         | (simp only [Option.map_eq_some_iff] at h; obtain ⟨_, _, rfl⟩ := h; rfl)
-        -- ⚠ THE SUCCESS BRANCH MUST BE TRIED FIRST.  `exact absurd h (by simp)` SUCCEEDS
+        -- THE SUCCESS BRANCH MUST BE TRIED FIRST.  `exact absurd h (by simp)` SUCCEEDS
         -- structurally on the success branch too and leaves `¬ CX a' b' = c` behind, which `first`
         -- does not backtrack out of.  `simp at h` closes the refusal branches by itself.
         | (simp at h)
@@ -2173,7 +2173,7 @@ theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
   | cif c0 b ih =>
       intro c m h
       simp only [Circ.place] at h
-      -- ⚠ NO `m.apply c0` SPLIT.  A placement does not touch a record slot (2026-08-31); the
+      -- NO `m.apply c0` SPLIT.  A placement does not touch a record slot (2026-08-31); the
       --   guard rides through unchanged and only the body is placed.
       cases hb : Circ.place m b with
       | none => rw [hb] at h; simp at h
@@ -2186,7 +2186,7 @@ theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
   | ctrl c0 b ih =>
       intro c m h
       simp only [Circ.place] at h
-      -- ★ a `ctrl`'s index IS a qubit wire, so it DOES move — unlike the `cif` guard above.
+      -- a `ctrl`'s index IS a qubit wire, so it DOES move — unlike the `cif` guard above.
       cases hq : m.apply c0 with
       | none => rw [hq] at h; simp at h
       | some c' =>
@@ -2253,7 +2253,7 @@ theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
       obtain ⟨c', hc', rfl⟩ := h
       simp only [Circ.loopBinders, ih c' m hc']
 
-/-- ★★ **PLACEMENT PRESERVES REVERSAL-SAFETY.**  This is the obligation the `.inv` widening
+/-- **PLACEMENT PRESERVES REVERSAL-SAFETY.**  This is the obligation the `.inv` widening
     CREATES: `Circ.costN?`'s `.inv` arm now reads `revCostOk` of its body, so a theorem relating
     `costN?` of a PLACED term to `costN?` of its source needs the guard to survive placement.  It
     does, and for the same reason as `loopBinders_place`: `place` touches wires, and every clause
@@ -2270,7 +2270,7 @@ theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
       first
         | (cases h; rfl)
         | (simp only [Option.map_eq_some_iff] at h; obtain ⟨_, _, rfl⟩ := h; rfl)
-        -- ⚠ THE SUCCESS BRANCH MUST BE TRIED FIRST.  `exact absurd h (by simp)` SUCCEEDS
+        -- THE SUCCESS BRANCH MUST BE TRIED FIRST.  `exact absurd h (by simp)` SUCCEEDS
         -- structurally on the success branch too and leaves `¬ CX a' b' = c` behind, which `first`
         -- does not backtrack out of.  `simp at h` closes the refusal branches by itself.
         | (simp at h)
@@ -2282,7 +2282,7 @@ theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
   | cif c0 b ih =>
       intro c m h
       simp only [Circ.place] at h
-      -- ⚠ NO `m.apply c0` SPLIT — see the `loopBinders` twin above.
+      -- NO `m.apply c0` SPLIT — see the `loopBinders` twin above.
       cases hb : Circ.place m b with
       | none => rw [hb] at h; simp at h
       | some b' =>
@@ -2294,7 +2294,7 @@ theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
   | ctrl c0 b ih =>
       intro c m h
       simp only [Circ.place] at h
-      -- ★ a `ctrl`'s index IS a qubit wire, so it DOES move — unlike the `cif` guard above.
+      -- a `ctrl`'s index IS a qubit wire, so it DOES move — unlike the `cif` guard above.
       cases hq : m.apply c0 with
       | none => rw [hq] at h; simp at h
       | some c' =>
@@ -2387,14 +2387,14 @@ def Circ.costN? (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
   | .measure _ _ => if n == 0 then some { meas := 1 } else none
   | .prim _ _    => none
   | .call _ _ _    => none
-  -- ★★ REVERSAL PRESERVES THE TALLY, so an `.inv` over a reversal-safe body costs its body.  This
+  -- REVERSAL PRESERVES THE TALLY, so an `.inv` over a reversal-safe body costs its body.  This
   -- arm used to be `none` outright, which made `Circ.costSym` REFUSE every uncompute — the reason
   -- `FormalRV/QParamSpec/Grover.lean`'s `grover_R_count_symbolic` is open, since `mcz` uncomputes its
   -- AND-chain with `.inv`.  The guard is not decoration: `revCostOk` is FALSE on a nested `.inv`
   -- and on a loop whose bounds read a rebound name, and on those `Circ.reverse` really does change
   -- the tally.
   | .cif _ b     => if n == 0 then b.costN? 0 env aenv else none
-  -- ★★ A RECORD PARITY CHARGES ITS BODY ONCE — the compiler emits one classical `parity` step and
+  -- A RECORD PARITY CHARGES ITS BODY ONCE — the compiler emits one classical `parity` step and
   --   ONE `when`, and a `when` charges its body unconditionally.  This arm is why `cifPar` is a
   --   constructor (RECORD_PARITY_GUARD.md §7): its per-record lowering would charge the body once
   --   per selected record, a table-dependent count of an operation that runs once.  Unlike `cif` it
@@ -2449,7 +2449,7 @@ def Circ.costDefined (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Bool :=
     `#guard c.costDefined env aenv`; `cost?` is the honest form. -/
 def Circ.cost (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Cost := (c.cost? env aenv).getD {}
 
-/-! ### §9c. ★★★ THE AGREEMENT PINS — NOTHING THAT WAS `some` MOVED.
+/-! ### §9c. THE AGREEMENT PINS — NOTHING THAT WAS `some` MOVED.
 
 The 2026-08-20 widening (§9a) is a pure `none → some` extension at THREE leaf arms — `xCtrlCost`
 at `n ≥ 3`, `.H` at `n ≥ 1`, `.Rz` at `n ≥ 2`.  Every arm that already returned a value returns
@@ -2457,11 +2457,11 @@ the SAME value, and these are the `rfl` pins that say so.  They are load-bearing
 cost theorem in the tree is a consequence of these numbers, so if one moved the build goes red
 HERE rather than in review.
 
-★ The three `xCtrlCost` pins are the strongest evidence that the new formula EXTENDS the old
+The three `xCtrlCost` pins are the strongest evidence that the new formula EXTENDS the old
 rather than replacing it — `xCtrlCost 2` is now the `k = 0` instance of the general recursion, so
 the frozen Toffoli price falls OUT of the block arithmetic instead of being a hand-written case.
 
-⚠ Not pinned here because they are textually unchanged and pinned by their own consumers:
+Not pinned here because they are textually unchanged and pinned by their own consumers:
 `rzCost`, `crzCost`, `Cost.add`, and every structural arm (`.skip`, `.seq`, `.ite`, `.embed`,
 `.ctrl`, `.cif`-at-0, `.measure`-at-0, `.inv`, the three loop arms). -/
 
@@ -2471,13 +2471,13 @@ theorem xCtrlCost_zero : xCtrlCost 0 = some { cliff := 1 } := rfl
 /-- `CX` — FROZEN. -/
 theorem xCtrlCost_one : xCtrlCost 1 = some { cliff := 1 } := rfl
 
-/-- ★ `CCX` — FROZEN, and now the `k = 0` instance of `ctrlBlocks`. -/
+/-- `CCX` — FROZEN, and now the `k = 0` instance of `ctrlBlocks`. -/
 theorem xCtrlCost_two : xCtrlCost 2 = some { t := 7, toff := 1 } := rfl
 
 /-- `H` at zero controls — FROZEN. -/
 theorem hCtrlCost_zero : hCtrlCost 0 = some { cliff := 1 } := rfl
 
-/-- ★★ **THE WIDENING IS CONSERVATIVE ON `xCtrlCost`'s OLD DOMAIN.**  Stated as an inclusion over
+/-- **THE WIDENING IS CONSERVATIVE ON `xCtrlCost`'s OLD DOMAIN.**  Stated as an inclusion over
     the old domain `{0, 1, 2}` — which is exactly what "no published number moved" means for the
     arm that carried three quarters of the tree's cost equations. -/
 theorem xCtrlCost_agrees_on_old_domain :
@@ -2506,7 +2506,7 @@ theorem costN?_Rz_one (q k : GExpr) (env : VarEnv) (aenv : ArrEnv) :
 
 /-! ### §9d. THE NEW VALUES, pinned so a later edit to `ctrlBlocks` cannot move them silently. -/
 
-/-- ★ **A CONTROLLED TOFFOLI COSTS 6 TOFFOLIS AND 9 CONTROLLED ROTATIONS — NO ANCILLA.**
+/-- **A CONTROLLED TOFFOLI COSTS 6 TOFFOLIS AND 9 CONTROLLED ROTATIONS — NO ANCILLA.**
     (Contrast `Descent/CtrlElim.lean`'s `R_CtrlCCX`: 3 Toffolis with a BORROWED ANCILLA.  That is
     a different circuit and `toBaseCom` does not emit it.) -/
 theorem xCtrlCost_three : xCtrlCost 3 = some { t := 42, toff := 6, cliff := 18, rot := 36 } := rfl
@@ -2526,7 +2526,7 @@ theorem rzCtrlCost_zero : rzCtrlCost 0 = { t := 14, toff := 2, cliff := 6, rot :
 
 theorem rzCtrlCost_one : rzCtrlCost 1 = { t := 126, toff := 18, cliff := 60, rot := 120 } := rfl
 
-/-- ★★ **THE THREE WIDENED ARMS ARE NOW TOTAL.**  Together with the `.CCX`/`.CX` offsets this is
+/-- **THE THREE WIDENED ARMS ARE NOW TOTAL.**  Together with the `.CCX`/`.CX` offsets this is
     what makes `FormalRV.QParamSpec.Norm.cost_is_total_on_lowerable` reachable: no leaf the compiler
     accepts is refused by depth any more.  The `none`s that remain — `.prim`, `.call`,
     `.measure`/`.cif` under a control — are refusals the LOWERING shares. -/
@@ -2536,7 +2536,7 @@ theorem xCtrlCost_isSome (n : Nat) : (xCtrlCost n).isSome := by
   | 1 => rfl
   | _ + 2 => rfl
 
-/-- ★ An admitted record-parity body (`Circ.parBody`) has a price at EVERY control depth — which is
+/-- An admitted record-parity body (`Circ.parBody`) has a price at EVERY control depth — which is
     why `costN?` can charge a `cifPar` at the ambient depth. -/
 theorem Circ.costN?_isSome_of_parBody {b : Circ} (hb : Circ.parBody b = true)
     (n : Nat) (env : VarEnv) (aenv : ArrEnv) : (b.costN? n env aenv).isSome = true := by
@@ -2580,24 +2580,24 @@ theorem hCtrlCost_isSome (n : Nat) : (hCtrlCost n).isSome := by
 
 section GroundnessControls
 
-/-! ⚠⚠ **A GUARD WITH NO NEGATIVE CONTROL IS A GUARD NOBODY CAN TRUST.**  Both directions are
+/-! **A GUARD WITH NO NEGATIVE CONTROL IS A GUARD NOBODY CAN TRUST.**  Both directions are
 checked here, on terms small enough that nothing about them is in doubt. -/
 
-/-- ⚠⚠ **THE NEGATIVE CONTROL — call-free, and NOT ground.**  A free name in a loop BOUND. -/
+/-- **THE NEGATIVE CONTROL — call-free, and NOT ground.**  A free name in a loop BOUND. -/
 private def freeLoopBound : Circ :=
   Circ.forRange "i" (GExpr.lit 0) (GExpr.var "nope") (Circ.X (GExpr.lit 0))
 
--- ⚠ `hasCall` ACCEPTS it — this is the defect, exhibited.
+-- `hasCall` ACCEPTS it — this is the defect, exhibited.
 #guard freeLoopBound.hasCall = false
--- ★ …and `groundClosed` REFUSES it.  If this line ever reads `true`, the guard is dead.
+-- …and `groundClosed` REFUSES it.  If this line ever reads `true`, the guard is dead.
 #guard freeLoopBound.groundClosed = false
--- ★★ AND THE NUMBER IT LETS THROUGH IS WRONG, NOT MERELY UNKNOWN — zero trips, silently.
+-- AND THE NUMBER IT LETS THROUGH IS WRONG, NOT MERELY UNKNOWN — zero trips, silently.
 #guard (Circ.cost? [] [] freeLoopBound).map (fun c => c.cliff) = some 0
 #guard (Circ.cost? [("nope", 7)] [] freeLoopBound).map (fun c => c.cliff) = some 7
--- ★ …and under the environment that SUPPLIES `nope`, `groundIn` accepts — `known` is the point.
+-- …and under the environment that SUPPLIES `nope`, `groundIn` accepts — `known` is the point.
 #guard freeLoopBound.groundIn ["nope"] = true
 
-/-- ⚠ THE SECOND NEGATIVE CONTROL — a free name in a WIRE index.  The cost is right and the
+/-- THE SECOND NEGATIVE CONTROL — a free name in a WIRE index.  The cost is right and the
     WIRES are wrong, which is the `qclaCtrlInPlace` shape. -/
 private def freeWireIndex : Circ := Circ.X (GExpr.var "nope")
 
@@ -2606,8 +2606,8 @@ private def freeWireIndex : Circ := Circ.X (GExpr.var "nope")
 #guard (Circ.cost? [] [] freeWireIndex).map (fun c => c.cliff) = some 1   -- cost blind to it
 #guard Circ.wires [] [] freeWireIndex = [0]                              -- wire silently `0`
 
-/-- ★ THE POSITIVE CONTROL — a genuinely ground term is ACCEPTED, so the guard is not
-    vacuously-false.  ⚠ Without this the two `= false` lines above would also pass on a `groundIn`
+/-- THE POSITIVE CONTROL — a genuinely ground term is ACCEPTED, so the guard is not
+    vacuously-false.  Without this the two `= false` lines above would also pass on a `groundIn`
     that returned `false` for everything. -/
 private def reallyGround : Circ :=
   Circ.forRange "i" (GExpr.lit 0) (GExpr.lit 3) (Circ.X (GExpr.var "i"))
@@ -2616,7 +2616,7 @@ private def reallyGround : Circ :=
 #guard reallyGround.groundClosed = true
 #guard (Circ.cost? [] [] reallyGround).map (fun c => c.cliff) = some 3
 
--- ⚠ AND A CALL IS STILL REFUSED — `groundIn` did not lose the half `hasCall` already had.
+-- AND A CALL IS STILL REFUSED — `groundIn` did not lose the half `hasCall` already had.
 #guard (Circ.call "anything" [] MapExpr.idM).groundClosed = false
 
 end GroundnessControls
@@ -2638,7 +2638,7 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
   | fuel+1, env, c =>
     match c with
     | .call n args m =>
-        -- ★★ A REVERSED CALL RESOLVES BY INLINING THE FORWARD GADGET AND REVERSING THE RESULT —
+        -- A REVERSED CALL RESOLVES BY INLINING THE FORWARD GADGET AND REVERSING THE RESULT —
         -- the ordering, BY CONSTRUCTION.  The body is present before `Circ.reverse` touches it, so the
         -- case `Circ.reverse` cannot handle (reversing an un-expanded call) never arises, and
         -- `Circ.reverse` flips any NESTED calls so the direction carries on down.
@@ -2647,7 +2647,7 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
             let args' := args.map (fun e => GExpr.lit (e.eval env aenv))
             let body := d.body.substE (d.params.zip args')
             let inst := Circ.instantiate genv aenv fuel env
-              -- ⚠⚠⚠ THE FALLBACK STRIPS THE MARKER, AND IT MUST.  When `Circ.place` REFUSES, this
+              -- THE FALLBACK STRIPS THE MARKER, AND IT MUST.  When `Circ.place` REFUSES, this
               -- hands the un-inlined call back to the RECURSION.  If it kept the `!rev!` prefix
               -- the inner step would flip the direction AGAIN, and the outer flip below would
               -- flip it a third time — so the result would depend on the PARITY OF REMAINING FUEL
@@ -2658,12 +2658,12 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
               (if m.isId then body else
                 (Circ.place (m.freeze env aenv) body).getD
                   (.call (if isRev n then dropRev n else n) args m))
-            -- ★★★ INSTANTIATE FULLY, *THEN* `Circ.reverse` — byte-for-byte what the deleted `.inv`
+            -- INSTANTIATE FULLY, *THEN* `Circ.reverse` — byte-for-byte what the deleted `.inv`
             -- node's arm did.  Reversing the INSTANTIATED body rather than the source body is what
             -- makes the migration TERM-PRESERVING; the other order gives the same circuit with the
             -- loop's `skip` seed at the opposite end, and with ~1900 `rfl`s downstream "same
             -- circuit" is not good enough.
-            -- ⚠ CORRECTION 2026-08-17: this comment used to read "no calls remain in `inst`: it is
+            -- CORRECTION 2026-08-17: this comment used to read "no calls remain in `inst`: it is
             -- fully instantiated".  THAT IS FALSE — `instantiate`'s `| 0, _, c => c` arm returns
             -- the argument untouched, so at low fuel the raw body reaches `Circ.reverse` with its
             -- calls intact.  It is no longer a defect only because `reverse`'s `.call` arm now
@@ -2678,7 +2678,7 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
     | .seq a b   => .seq (Circ.instantiate genv aenv fuel env a)
                          (Circ.instantiate genv aenv fuel env b)
     | .cif c b   => .cif (.lit (c.eval env aenv)) (Circ.instantiate genv aenv fuel env b)
-    -- ★★ AN ADMITTED PARITY STAYS ONE NODE.  Its count is literalised and its per-record record
+    -- AN ADMITTED PARITY STAYS ONE NODE.  Its count is literalised and its per-record record
     --   index and selection become literal tables over the binder, so `costN?` still charges the
     --   body once and the lowering is the per-record chain it always was.  A body that is not a
     --   parity leaf, or reads the binder, keeps the per-record `cif` chain (the image of

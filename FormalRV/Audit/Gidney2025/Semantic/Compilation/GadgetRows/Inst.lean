@@ -37,7 +37,7 @@ theorem vent_args (aenv : ArrEnv) (env : VarEnv) (v : String → Nat)
   rw [hargs "mBase" (by simp), hargs "stride" (by simp), hargs "width" (by simp),
     hargs "tgtBase" (by simp), hargs "tgtStride" (by simp)]
 
-/-- ★★★★★★ **`ventCorrectAt` meets its printed located row, from the library theorem.** -/
+/-- **`ventCorrectAt` meets its printed located row, from the library theorem.** -/
 theorem vent_row_lib
     (d : GRow) (hfind : g25Rows.find? (·.g == ventName) = some d)
     (F : Nat) (c : Ctx) (v : String → Nat) (hv : FormalRV.Audit.Gidney2025.HoareVent.Values c v)

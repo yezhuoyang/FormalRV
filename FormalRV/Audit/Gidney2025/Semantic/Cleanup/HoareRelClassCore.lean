@@ -115,7 +115,7 @@ def clsN (A Q0 Q1 x : Nat) : Nat := if clsL A Q0 Q1 (Nat.testBit x) then 1 else 
 theorem clsN_lt (A Q0 Q1 x : Nat) : clsN A Q0 Q1 x < 2 := by
   unfold clsN; split <;> omega
 
-/-- ★ one measured release on a pair of labels of the same relation class: the released wire
+/-- one measured release on a pair of labels of the same relation class: the released wire
 is cleared, the record is a fresh fair bit, and no relative phase remains -/
 theorem relCom_pair_cls (dim Q0 Q1 A CB : Nat) (h0 : Q0 < dim) (h1 : Q1 < dim) (hA : A < dim)
     (hC : CB < dim) (h01 : Q0 ≠ Q1) (h0A : Q0 ≠ A) (h1A : Q1 ≠ A) (h0C : Q0 ≠ CB)
@@ -400,7 +400,7 @@ theorem sum_outer {dim : Nat} (S : Finset Nat) (a : Nat → ℂ) (v : Nat → GE
   refine Finset.sum_congr rfl (fun z' _ ↦ ?_)
   rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
 
-/-- ★ The relation-class row at one amplitude table, from the pair action of its command on the
+/-- The relation-class row at one amplitude table, from the pair action of its command on the
 words of the class. -/
 theorem blockAt_of_clsPairs (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (cc : Ctx)
     (C : BaseCom dim) (CLS E : SExpr) (cb s : Nat) (cls e : Nat → Nat)
@@ -464,7 +464,7 @@ theorem clsVec_single (dim s : Nat) (cls w : Nat → Nat) (z : Nat) (hz : z < 2 
   rw [Finset.sum_eq_single z (fun x _ hx ↦ by simp [ampOf, hx])
     (fun hz' ↦ absurd (Finset.mem_range.mpr hz) hz'), ampOf_eq hc, if_pos rfl, one_smul]
 
-/-- ★ The pair action of the command on the words of the class, read from the parsed row alone
+/-- The pair action of the command on the words of the class, read from the parsed row alone
 (polarization at two one-word amplitude tables). -/
 theorem clsPairs_of_blockAt (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c0 : Ctx)
     (C : BaseCom dim) (CLS E : SExpr) (cb s : Nat) (cls e : Nat → Nat)
@@ -509,7 +509,7 @@ theorem clsPairs_of_blockAt (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c0 :
 
 /-! ## §6 What a caller reads from the pair action -/
 
-/-- ★ A caller's cell triple from the pair action: every basis input meeting `L` is a word of
+/-- A caller's cell triple from the pair action: every basis input meeting `L` is a word of
 the class with a clean record, and its output word meets `M` off the record. -/
 theorem cells_of_clsPairs {dim : Nat} (C : BaseCom dim) (cb s : Nat) (cls e : Nat → Nat)
     (hcbd : cb < dim)
@@ -543,7 +543,7 @@ theorem cells_of_clsPairs {dim : Nat} (C : BaseCom dim) (cb s : Nat) (cls e : Na
 noncomputable def inpOf (cb s : Nat) (cls : Nat → Nat) (w0 z : Nat) : Nat :=
   if cls z = s ∧ z.testBit cb = false then z else w0
 
-/-- ★ The pair action as a `MargAction` of the full-state calculus (every word is sent to an
+/-- The pair action as a `MargAction` of the full-state calculus (every word is sent to an
 admitted one first; on admitted words the input map is the identity). -/
 theorem margAction_of_clsPairs {dim : Nat} (C : BaseCom dim) (cb s : Nat) (cls e : Nat → Nat)
     (w0 : Nat) (hw0 : w0 < 2 ^ dim) (hw0c : cls w0 = s ∧ w0.testBit cb = false)

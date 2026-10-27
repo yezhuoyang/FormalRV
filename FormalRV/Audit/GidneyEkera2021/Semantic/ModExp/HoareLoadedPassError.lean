@@ -13,7 +13,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedPassError
 
 open scoped BigOperators symmDiff Classical
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisPermutationOverlap
@@ -162,7 +162,7 @@ theorem passResidue_eq_windows {α : Type*} (we wm N es src count : Nat)
   intro j hj
   have hjk := Finset.mem_range.mp hj
   have hde : decodeReg (fun i ↦ es + i) we (bg a) = exponent a := by
-    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ _ _ _ (heb a), Nat.mod_eq_of_lt (he a)]
+    rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ _ _ _ (heb a), Nat.mod_eq_of_lt (he a)]
   rw [hde, FormalRV.Audit.GidneyEkera2021.HoareLoadedLoop.decoded_window_of_word
     wm src j (sourceWord a) (bg a) (by
       intro i hi

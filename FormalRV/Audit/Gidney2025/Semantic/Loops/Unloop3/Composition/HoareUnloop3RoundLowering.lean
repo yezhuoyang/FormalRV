@@ -205,7 +205,7 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
   exact toBaseCom_seq_some aenv (v "dim") env 0 _ _ _ _ (swap_lower (G + 32) v aenv env)
     (halfB_lower G v aenv env tb hT hell hG)
 
-/-- ★ the parsed round call, at any caller arguments evaluating to its formals -/
+/-- the parsed round call, at any caller arguments evaluating to its formals -/
 theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) (tb : Nat → Nat)
     (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb)) (hell : 1 ≤ v "ell")
     (hg : Globals env aenv v) (args : List GExpr)

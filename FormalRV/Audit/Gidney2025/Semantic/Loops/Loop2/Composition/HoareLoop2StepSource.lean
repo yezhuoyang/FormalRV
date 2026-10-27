@@ -43,7 +43,7 @@ theorem superOf_product {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ
   unfold superOf
   rw [Finset.sum_product]
 
-/-- ★ The step's channel on its family, from the two leaves' parsed rows. -/
+/-- The step's channel on its family, from the two leaves' parsed rows. -/
 theorem step_channel (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (h : Layout dim n cl modulus dlogBase cb)
     {ι : Type} (S : Finset ι) (α : ι → ℂ) (z x : ι → Nat) (hz : ∀ i ∈ S, z i < 2 ^ dim)
@@ -233,7 +233,7 @@ theorem prepared (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (fun p ↦ p.1) (fun p ↦ p.2) (fun p hp ↦ ((mem_indices dim n p).mp hp).1) _
     (fun w h1 h2 ↦ records_rest (F + 4) c dim n cl modulus dlogBase cb hv h w h1 h2)
 
-/-- ★★ The `gLoop2Step` row: its parsed binder, `requires`, `assumes` and `ensures`, on the
+/-- The `gLoop2Step` row: its parsed binder, `requires`, `assumes` and `ensures`, on the
 lowered body, from the two leaf rows. -/
 theorem block (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (hv : Values c dim n cl modulus dlogBase cb) :
@@ -260,7 +260,7 @@ theorem block (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   · rw [input_names_all (F + 4) cc dim n cl modulus dlogBase cb hvc h] at hq
     exact (List.not_mem_nil hq).elim
 
-/-- ★ The `gLoop2Step` source row at the lowered parsed body. -/
+/-- The `gLoop2Step` source row at the lowered parsed body. -/
 theorem source_row (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (hv : Values c dim n cl modulus dlogBase cb) :
     SourceRow stepRow gDefs (F + 4) c dim (command dim n cl modulus dlogBase cb) :=

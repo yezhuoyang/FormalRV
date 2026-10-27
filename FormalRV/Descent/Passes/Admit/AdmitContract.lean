@@ -27,7 +27,7 @@ namespace FormalRV.Descent.Passes
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 
-/-- ★ **A gadget's admission contract**: when it may be called, and how deep its calls go. -/
+/-- **A gadget's admission contract**: when it may be called, and how deep its calls go. -/
 structure Contract where
   pre : VarEnv → Nat → Prop
   rank : VarEnv → Nat
@@ -39,13 +39,13 @@ variable (gs : GadgetEnv) (admS : Circ → VarEnv → Nat → Prop) (D : Nat) (a
 def calleeEnv (d : GadgetDef) (as : List GExpr) (env : VarEnv) : VarEnv :=
   d.params.zip (as.map (fun e ↦ e.eval env ae)) ++ env
 
-/-- ★ **A call site meets its callee's contract below rank `r`.** -/
+/-- **A call site meets its callee's contract below rank `r`.** -/
 def CallK (r : Nat) (g : String) (as : List GExpr) (m : MapExpr) (env : VarEnv) (off : Nat) :
     Prop :=
   ∃ d, gs.find g = some d ∧ isRev g = false ∧ d.params.length = as.length ∧ m = MapExpr.idM ∧
     (K g).pre (calleeEnv ae d as env) off ∧ (K g).rank (calleeEnv ae d as env) < r
 
-/-- ★★ **The library meets its contracts**: every gadget's body is admitted under its
+/-- **The library meets its contracts**: every gadget's body is admitted under its
 precondition, each call in it below the gadget's own rank. -/
 def LibK : Prop :=
   ∀ g d, gs.find g = some d → ∀ R, dict d.body = some R → ∀ env off, (K g).pre env off →
@@ -86,7 +86,7 @@ theorem AdmitL.mono {admC admC' : String → List GExpr → MapExpr → VarEnv �
   | env, off, i :: is, hi => ⟨AdmitI.mono h env off i hi.1, AdmitL.mono h env off is hi.2⟩
 end
 
-/-- ★★★ **Contracts admit calls**: a call site meeting its callee's contract below rank `n` is
+/-- **Contracts admit calls**: a call site meeting its callee's contract below rank `n` is
 admitted to call depth `n`. -/
 theorem callK_admit (hlib : LibK gs admS D ae K) :
     ∀ n g as m env off, CallK gs ae K n g as m env off → AdmitCall gs admS D ae n g as m env off
@@ -98,7 +98,7 @@ theorem callK_admit (hlib : LibK gs admS D ae K) :
           callK_admit hlib n g' as' m' env' off' (hc.mono hle))
         (calleeEnv ae d as env) off R (hlib g d hd R hR _ off hpre)
 
-/-- ★★★★ **A body admitted against the contracts is admitted**, to every call depth `n` above the
+/-- **A body admitted against the contracts is admitted**, to every call depth `n` above the
 ranks of its call sites. -/
 theorem admit_of_contracts (hlib : LibK gs admS D ae K) (n : Nat) (env : VarEnv) (off : Nat)
     (R : List (Item Run)) (h : AdmitL (CallK gs ae K n) admS D ae env off R) :

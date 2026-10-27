@@ -34,7 +34,7 @@
   `L = ∏P` is 94 bits, `L ≥ N² = 79 bits` ✓, `L mod N = 27501 < N ≫ f = 730295` ✓.
   The deviation bound `3|P|ℓ/2^f = 2.75e−4` is well below 1, so passing it means something.
 
-  ## ★ The negative control is the interesting part
+  ## The negative control is the interesting part
 
   Swapping ONE prime out of the six (35597 → 35603, the next prime up) makes `L mod N` jump from
   27,501 to 393,114,430,321 — the `Δ_N(L) < 2^{-f}` precondition fails — and the observed deviation
@@ -55,7 +55,7 @@ private def rep (name : String) (ok : Bool) : Bool :=
 
 /-! ## §1. Modular arithmetic helpers -/
 
--- ⚠ 2026-08-03: `private` REMOVED.  It blocked the only thing that could give `powMod` a
+-- 2026-08-03: `private` REMOVED.  It blocked the only thing that could give `powMod` a
 -- specification: proving `powMod b e m = b^e % m` is an induction on THIS function's fuel, and a
 -- private constant cannot be named from another module.  Making it visible changes no semantics and
 -- nothing outside referenced it.  See `ProgramAdapters/Gidney2025/Program/PowModBridge.lean`.
@@ -131,7 +131,7 @@ def t    : Nat := bitLen N - f
 #guard rep s!"instance shape: len N = {bitLen N}, t = {t}, ℓ = {ellP}, |P| = {P.length}, len e = {bitLen e}"
   (bitLen N == 40 && t == 20 && ellP == 16 && P.length == 6 && bitLen e == 2)
 
--- ★ THE PAPER'S OWN PRECONDITIONS (py:30 `assert L == lcm(*P) and L >= N**m and (L%N) < (N>>f)`).
+-- THE PAPER'S OWN PRECONDITIONS (py:30 `assert L == lcm(*P) and L >= N**m and (L%N) < (N>>f)`).
 -- `L = lcm P` holds iff the primes are DISTINCT, which is why the search samples without
 -- replacement.
 #guard
@@ -144,12 +144,12 @@ def t    : Nat := bitLen N - f
   rep s!"★ THE DEVIATION CONDITION Δ_N(L) < 2^-f: L mod N = {L % N} < N ≫ f = {N >>> f}"
     (L % N < N >>> f)
 
--- ★ `modInv` really inverts, on the values actually used.
+-- `modInv` really inverts, on the values actually used.
 #guard
   rep s!"modInv correct on every L/p: {P.map (fun p => (L / p) * modInv (L / p) p % p)}"
     (P.all (fun p => (L / p) * modInv (L / p) p % p == 1))
 
-/-! ## §4. ★★★ THE ALGORITHM REPRODUCES `g^e mod N` WITHIN THE PAPER'S BOUND
+/-! ## §4. THE ALGORITHM REPRODUCES `g^e mod N` WITHIN THE PAPER'S BOUND
 
 `Δ_N(V − Ṽ≪t) ≤ 3 · |P| · ℓ · 2^{-f}` is the bound `simple_example_code.py:84` asserts. Compared
 by cross-multiplication so nothing leaves `Nat`. -/
@@ -161,19 +161,19 @@ def devBoundNum : Nat := 3 * P.length * ellP * N
 def withinBound (g : Nat) : Bool :=
   devNum N (approxModexp g e N f P) (powMod g e N) * 2 ^ f ≤ devBoundNum
 
--- ★ NON-VACUITY FIRST: a bound of 1 would be satisfied by ANY output, since a modular deviation
+-- NON-VACUITY FIRST: a bound of 1 would be satisfied by ANY output, since a modular deviation
 -- never exceeds 1/2. This one is 2.75e-4.
 #guard
   rep s!"the bound is non-vacuous: 3·|P|·ℓ/2^f = {3 * P.length * ellP}/{2 ^ f}, i.e. ≈ 2.7e-4 ≪ 1"
     (3 * P.length * ellP * 1000 < 2 ^ f)
 
--- ★★★ THE CHECK: the truncated residue-arithmetic sum reproduces the modular exponentiation.
+-- THE CHECK: the truncated residue-arithmetic sum reproduces the modular exponentiation.
 #guard
   ([2, 3, 5, 7, 11, 13, 17, 19] : List Nat).all fun g =>
     rep s!"g = {g}: approx {approxModexp g e N f P} vs exact {powMod g e N}, deviation numerator {devNum N (approxModexp g e N f P) (powMod g e N)} (bound {devBoundNum / 2 ^ f})"
       (withinBound g)
 
--- ★ ...with a wide MARGIN, not scraping the bound. The worst case over the eight bases is a
+-- ...with a wide MARGIN, not scraping the bound. The worst case over the eight bases is a
 -- deviation numerator of 4,189,391 against an allowance of 210,325,198 — a factor of 50 of room.
 -- (An earlier version of this guard claimed the approximation was EXACT at g = 2 and g = 3. It is
 -- not: those cases have deviation numerators 8 and 27, which printed as `0.000000000` at nine
@@ -185,7 +185,7 @@ def withinBound (g : Nat) : Bool :=
   rep s!"deviation numerators {ds}; worst {worst} vs allowance {devBoundNum / 2 ^ f} — 50x margin"
     (worst * 2 ^ f * 50 ≤ devBoundNum && worst > 0)
 
--- ★ ...and g = 2 lands within 8 of the exact value out of a modulus of 765,770,679,491, i.e. a
+-- ...and g = 2 lands within 8 of the exact value out of a modulus of 765,770,679,491, i.e. a
 -- modular deviation of ~1e-11. The machinery is computing the right number, not just a number
 -- inside a loose interval.
 #guard
@@ -194,7 +194,7 @@ def withinBound (g : Nat) : Bool :=
   rep s!"near-exact at small bases: g=2 deviates by {d2}/{N}, g=3 by {d3}/{N}"
     (d2 ≤ 8 && d3 ≤ 27)
 
-/-! ## §5. ★★★ NEGATIVE CONTROL — Assumption 1's search is LOAD-BEARING
+/-! ## §5. NEGATIVE CONTROL — Assumption 1's search is LOAD-BEARING
 
 Replace one prime with the next prime up (35597 → 35603, a 0.02% change). `L` is still squarefree,
 still ≥ N², still a product of 16-bit primes — every structural condition still holds. Only
@@ -213,14 +213,14 @@ def Lbad : Nat := Pbad.foldl (· * ·) 1
   rep s!"the perturbed set still satisfies every STRUCTURAL condition: distinct = {distinct}, L ≥ N^m = {bigEnough}, same ℓ = {sameEll}, same size = {Pbad.length == P.length}"
     (distinct && bigEnough && sameEll && Pbad.length == P.length)
 
--- ★ ...and FAILS exactly the deviation condition, which is the ONE thing the search is for.
+-- ...and FAILS exactly the deviation condition, which is the ONE thing the search is for.
 #guard
   let bad  := decide (N >>> f ≤ Lbad % N)   -- the perturbed set violates Δ_N(L) < 2^-f
   let good := decide (L % N < N >>> f)      -- the searched set satisfies it
   rep s!"Δ_N(L) FAILS for the perturbed set: L mod N = {Lbad % N}, needed < {N >>> f} (the good set had {L % N})"
     (bad && good)
 
--- ★ ...and the approximation collapses. Every base's deviation now EXCEEDS the bound, by four to
+-- ...and the approximation collapses. Every base's deviation now EXCEEDS the bound, by four to
 -- five orders of magnitude over the good set's.
 #guard
   let gs : List Nat := [2, 3, 5, 7]
@@ -231,7 +231,7 @@ def Lbad : Nat := Pbad.foldl (· * ·) 1
   rep s!"NEGATIVE CONTROL: perturbed deviations {bad} vs good {good}; all exceed the bound = {allBust}"
     (allBust && allWorse)
 
-/-! ## §5b. ★★★ `coset` — WHERE THIS ARITHMETIC MEETS THE PROGRAM'S FOLD THEOREM
+/-! ## §5b. `coset` — WHERE THIS ARITHMETIC MEETS THE PROGRAM'S FOLD THEOREM
 
 `Gidney2025Full.program_fold_result_value` says the masked accumulator folds, over `|P|` primes, to
 
@@ -246,7 +246,7 @@ This section supplies it. `cosetOf` is prime `i`'s own term of §2's sum — the
 summing it over the primes reproduces the whole approximate modular exponentiation. That is the
 `coset` the fold theorem should be instantiated at.
 
-★ Note the SHAPE matches: `approxModexp` accumulates every term modulo `M = N ≫ t`, and addition
+Note the SHAPE matches: `approxModexp` accumulates every term modulo `M = N ≫ t`, and addition
 mod `M` is associative, so the per-prime partial sums compose exactly as `Σ coset_i mod M`. The
 fold theorem's `(mask + Σ coset_i) % tr` is then the masked accumulator's final value, with
 `tr = M`. -/
@@ -268,7 +268,7 @@ def cosetOf (g e N f : Nat) (P : List Nat) (i : Nat) : Nat :=
 def cosetSum (g e N f : Nat) (P : List Nat) : Nat :=
   ((List.range P.length).map (cosetOf g e N f P)).foldl (· + ·) 0
 
--- ★★★ THE BINDING: summing the per-prime cosets IS the approximate modular exponentiation.
+-- THE BINDING: summing the per-prime cosets IS the approximate modular exponentiation.
 -- With `mask = 0` the fold theorem's value `(0 + Σ coset_i) % tr` is exactly `approxModexp`'s
 -- accumulator, so instantiating `coset := cosetOf …` makes that theorem a statement about the
 -- arithmetic §4 validated against `g^e mod N`.
@@ -279,7 +279,7 @@ def cosetSum (g e N f : Nat) (P : List Nat) : Nat :=
     rep s!"coset binding at g = {g}: (Σ coset_i) mod M = {cosetSum g e N f P % M}, approxModexp ≫ t = {approxModexp g e N f P >>> t}"
       (cosetSum g e N f P % M == approxModexp g e N f P >>> t)
 
--- ★ ...and with a MASK, which is the shape the fold theorem actually has (`perPrimesFold_result_value`
+-- ...and with a MASK, which is the shape the fold theorem actually has (`perPrimesFold_result_value`
 -- is stated from an initial mask, not from |0…0⟩).
 #guard
   let t := bitLen N - f
@@ -289,7 +289,7 @@ def cosetSum (g e N f : Nat) (P : List Nat) : Nat :=
       rep s!"masked fold value at mask {mask}, g {g}: {(mask + cosetSum g e N f P) % M}"
         ((mask + cosetSum g e N f P) % M == (mask + (approxModexp g e N f P >>> t)) % M)
 
--- ★ NON-VACUITY / NEGATIVE CONTROL: every prime contributes. Dropping ONE coset changes the sum,
+-- NON-VACUITY / NEGATIVE CONTROL: every prime contributes. Dropping ONE coset changes the sum,
 -- so the equality above is not holding because the terms are all zero or all equal.
 #guard
   let t := bitLen N - f

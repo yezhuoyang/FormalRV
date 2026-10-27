@@ -81,7 +81,7 @@ noncomputable def L0 (x : Nat × Nat × Nat) : Nat → Bool :=
   oneLab v (givenW (w3v TB v)) x.1 x.2.1 (dA x.2.1) x.2.2 0 0
 
 include h R1 hS hmd hv1 ht1 hT1 hr1 in
-/-- ★ the first loop on the master family -/
+/-- the first loop on the master family -/
 theorem run1 :
     BrInv [] (restWires (v "dim") (Ket.wires gDefs (HoareLoop1Contract.fuel F (w1v v)) cc1
         (HoareLoop1Contract.family HoareLoop1Contract.output)) ++ []) S (fun _ ↦ a)

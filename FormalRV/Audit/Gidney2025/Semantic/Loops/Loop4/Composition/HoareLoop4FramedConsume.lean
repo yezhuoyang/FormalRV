@@ -106,7 +106,7 @@ def inLab (v : String → Nat) (p : HoareLoop4Family.Index) : Nat → Bool :=
 def outLab (T : Tables) (v : String → Nat) (p : HoareLoop4Family.Index) : Nat → Bool :=
   lab0 v (fun q ↦ p.1.testBit q) ((p.2.2 + contribution T v p.2.1) % v "trunc") p.2.1
 
-/-- ★ The framed row on any superposition of its members, forgetting any wires past its record
+/-- The framed row on any superposition of its members, forgetting any wires past its record
 band. -/
 theorem framed_on_family (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (T : Tables) (hT : T.At c) (hi : v "i" < v "P")
@@ -168,7 +168,7 @@ theorem framed_on_family (F : Nat) (c : Ctx) (v : String → Nat)
   rw [← forgetRest_absorb_subset (v "dim") _ rs hsub hfit, hE,
     forgetRest_absorb_subset (v "dim") _ rs hsub hfit]
 
-/-- ★ The framed row on the pair of any two members. -/
+/-- The framed row on the pair of any two members. -/
 theorem framed_on_members (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (T : Tables) (hT : T.At c) (hi : v "i" < v "P")
     (hpre : ∀ α : Nat → ℂ, SProp'.holds gDefs (fuel F v) (ampCtx c v α) gL4StepReq.requires)
@@ -209,7 +209,7 @@ theorem canon_mem (v : String → Nat) (u : Nat → Bool) (hacc : accW v u < v "
     canonOf v u ∈ rowIdx v :=
   (mem_rowIdx v _).mpr ⟨bitWord_lt _ _, bitWord_lt _ _, hacc⟩
 
-/-- ★ A label meeting the row's cells is its row member's entry label on the register. -/
+/-- A label meeting the row's cells is its row member's entry label on the register. -/
 theorem inLab_canon (v : String → Nat) (h : Layout v) (u : Nat → Bool)
     (hu : Meets (stepCellsL v) u) (w : Nat) (hw : w < v "dim") :
     inLab v (canonOf v u) w = u w := by
@@ -280,7 +280,7 @@ theorem inLab_canon (v : String → Nat) (h : Layout v) (u : Nat → Bool)
   rw [HoareLoop4StepCoherent.lab0_out v _ _ _ w ⟨h0, h1, h2, h3, hA, hP, hB⟩]
   exact testBit_bitWord u _ w hw
 
-/-- ★ The framed row on the pair of any two labels meeting its cells with an accumulator below the
+/-- The framed row on the pair of any two labels meeting its cells with an accumulator below the
 modulus: each goes to its row member's exit label. -/
 theorem framed_on_clean (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (T : Tables) (hT : T.At c) (h : Layout v)

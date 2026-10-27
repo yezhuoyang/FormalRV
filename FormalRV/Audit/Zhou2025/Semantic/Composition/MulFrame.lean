@@ -62,7 +62,7 @@ theorem mulCells_iff (x : Nat) :
     subst hp
     exact h6
 
-/-- ★ An admitted word is a fixed point of the multiplication's input map. -/
+/-- An admitted word is a fixed point of the multiplication's input map. -/
 theorem mulCells_pre (x : Nat) (hx : Cells (mulCells P L pb wb ob az nZ ctrl cb nR) x) :
     mrPreN P L pb wb ob az nZ ctrl cb nR x = x := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := (mulCells_iff x).mp hx
@@ -81,7 +81,7 @@ theorem mulCells_pre (x : Nat) (hx : Cells (mulCells P L pb wb ob az nZ ctrl cb 
     rw [show pb + P * L + (q - (pb + P * L)) = q by omega] at this; simp [this]
   · rfl
 
-/-- ★ **The output agrees with the input off the wires it writes.** -/
+/-- **The output agrees with the input off the wires it writes.** -/
 theorem mulOut_off (z w : Nat) (hw : ¬ MulWrites P L pb wb ob az nZ ctrl cb nR w) :
     (mulOut T P G L pb wb ob az nZ ctrl xw m nW tSize wE wM cb nR z).testBit w = z.testBit w := by
   unfold MulWrites at hw
@@ -90,13 +90,13 @@ theorem mulOut_off (z w : Nat) (hw : ¬ MulWrites P L pb wb ob az nZ ctrl cb nR 
   have hPL : P * (L + 1) = P * L + P := by ring
   split_ifs <;> first | rfl | omega
 
-/-- ★ The output clears its record band. -/
+/-- The output clears its record band. -/
 theorem mulOut_band (z w : Nat) (h1 : cb ≤ w) (h2 : w < cb + nR) :
     (mulOut T P G L pb wb ob az nZ ctrl xw m nW tSize wE wM cb nR z).testBit w = false := by
   unfold mulOut
   rw [testBit_setRegN, if_pos ⟨h1, h2⟩, Nat.zero_testBit]
 
-/-- ★ **The output commutes with clearing wires it neither reads nor writes.** -/
+/-- **The output commutes with clearing wires it neither reads nor writes.** -/
 theorem mulOut_clrN (B : List Nat) (z : Nat)
     (hB : ∀ w ∈ B, ¬ MulWrites P L pb wb ob az nZ ctrl cb nR w ∧ (w < xw ∨ xw + wE ≤ w)) :
     mulOut T P G L pb wb ob az nZ ctrl xw m nW tSize wE wM cb nR (clrN B z) =

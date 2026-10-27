@@ -19,7 +19,7 @@
 import FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderDef
 import FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderCorrectness
 import FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderResource
--- ★ the CARRY-FREE measured adder agrees with the carry-computing one on every read/target wire.
+-- the CARRY-FREE measured adder agrees with the carry-computing one on every read/target wire.
 --   `Gidney2025.prog:1658` validates that numerically over `n = 2..5`; this proves it at every
 --   width, from the frame lemmas already in this lane.
 import FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderNoCarry

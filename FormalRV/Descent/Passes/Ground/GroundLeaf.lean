@@ -40,7 +40,7 @@ def tmplList (a b c : GExpr) (m : Nat → GExpr) (r : RotSym) : List QParamPPMAS
   | 3 => NamedTAllocation.instructions a b c (m 0) (m 1) (m 2) (m 3) (m 4) (m 5) r
   | _ => []
 
-/-- ★ The P6 template text IS the instruction list. -/
+/-- The P6 template text IS the instruction list. -/
 theorem inst_eq_tmplList (a mb : GExpr) (r : RotSym) (hc : closedE r.exp = true)
     (hd : PrimitiveRotation.depth r ≤ 3) :
     (select r).inst a mb =
@@ -85,7 +85,7 @@ theorem groundRot_q (env : VarEnv) (ae : ArrEnv) (r : RotSym) (hq : ∀ f ∈ r.
   obtain ⟨g, hg, rfl⟩ := hf
   exact hq g hg
 
-/-- ★ **A template at a parameter point** is the same template, every index evaluated. -/
+/-- **A template at a parameter point** is the same template, every index evaluated. -/
 theorem inst_tmpl (genv : PPMGadgetEnv) (ae : ArrEnv) (env : VarEnv) (f : Nat)
     (a b c : GExpr) (m : Nat → GExpr) (r : RotSym) (hd : PrimitiveRotation.depth r ≤ 3) :
     inst genv ae (f + 16) env (QParamPPMAST.seqAll (tmplList a b c m r)) =
@@ -185,7 +185,7 @@ theorem scopeL_quarter (genv : PPMGadgetEnv) (F bb : Nat) (am : AMap) (a m0 m1 :
       scopeL_cons genv _ _ e2, scopeL_cons genv _ _ e3, scopeL_cons genv _ _ e4,
       scopeL_cons genv _ _ e5, scopeL_cons genv _ _ e6, scopeL_nil, Option.map_some]
 
-/-- ★ **The scoper on a ground template**: the preparations take the scoper's sites `bb, bb+1, …`;
+/-- **The scoper on a ground template**: the preparations take the scoper's sites `bb, bb+1, …`;
 nothing else changes. -/
 theorem scopeL_tmpl (genv : PPMGadgetEnv) (F bb : Nat) (am : AMap) (a b c : GExpr)
     (m : Nat → GExpr) (r : RotSym) (hd : PrimitiveRotation.depth r ≤ 3)
@@ -247,7 +247,7 @@ def tmplAfter (cfg : Placement) (st : ACursor) (m : Nat → GExpr) (r : RotSym) 
   | 3 => NamedTAllocation.after cfg st (m 0) (m 1) (m 2) (m 3) (m 4) (m 5) r.neg
   | _ => st
 
-/-- ★ **A scoped template means the primitive command at its first site**, for any keys whose
+/-- **A scoped template means the primitive command at its first site**, for any keys whose
 paired writes are distinct. -/
 theorem tmpl_allocated (cfg : Placement) (st : ACursor) (ae : ArrEnv) (dim : Nat)
     (env : VarEnv) (bb : Nat) (m : Nat → GExpr) (r : RotSym)
@@ -322,7 +322,7 @@ theorem groundAxis_ground (cfg : Placement) (ae : ArrEnv) (env : VarEnv)
   simp only [Function.comp, litF, litE, FormalRV.QParamPPM.ToCirc.wireOf]
   cases f.reg <;> simp [nexpr_eval, (hc.anc env).symm, (hc.data env).symm]
 
-/-- ★ **The ground command is the checked command**, relocated across environment and axis
+/-- **The ground command is the checked command**, relocated across environment and axis
 spelling. -/
 theorem ground_command (cfg : Placement) (ae : ArrEnv) (hc : ClosedCfg cfg ae)
     (stN stL : ACursor) (dim : Nat) (env : VarEnv) (bb : Nat) (site : GExpr) (r : RotSym)
@@ -405,7 +405,7 @@ def blockAfter (cfg : Placement) (recd : GExpr) : ACursor → Nat → List RotSy
       blockAfter cfg recd (tmplAfter cfg st (gkeys env ae recd mn) (groundRot env ae r))
         (mn + (select r).recs) rs
 
-/-- ★ **A P6 block at a parameter point** is its templates, every index evaluated. -/
+/-- **A P6 block at a parameter point** is its templates, every index evaluated. -/
 theorem inst_block (genv : PPMGadgetEnv) (σ : Cursor) :
     ∀ (rs : List RotSym) (n mn : Nat),
       (∀ r ∈ rs, closedE r.exp = true ∧ PrimitiveRotation.depth r ≤ 3) →
@@ -419,7 +419,7 @@ theorem inst_block (genv : PPMGadgetEnv) (σ : Cursor) :
       rw [inst_eq_tmplList _ _ r hr.1 hr.2]
       exact ⟨16, by simpa [gkeys] using inst_tmpl genv ae env 0 _ _ _ (keyOf _) r hr.2⟩
 
-/-- ★ **The scoper on a ground block.** -/
+/-- **The scoper on a ground block.** -/
 theorem scopeL_block (genv : PPMGadgetEnv) (F : Nat) (σ : Cursor) :
     ∀ (rs : List RotSym) (n mn bb : Nat) (am : AMap),
       (∀ r ∈ rs, closedE r.exp = true ∧ PrimitiveRotation.depth r ≤ 3) →
@@ -457,7 +457,7 @@ theorem blockAfter_base (cfg : Placement) (recd : GExpr) (e : VarEnv) :
       simp [ScopedRunAllocation.preparationCount, ScopedPrimitiveRotation.preparationCount,
         Nat.mul_add, Nat.add_assoc]
 
-/-- ★★ **A scoped ground block denotes the checked run command**, relocated from the empty
+/-- **A scoped ground block denotes the checked run command**, relocated from the empty
 environment with evaluated axes to the parameter point with symbolic ones. -/
 theorem groundBlock_allocated (cfg : Placement) (hc : ClosedCfg cfg ae) (dim : Nat)
     (recd : GExpr) :
@@ -522,7 +522,7 @@ theorem run_gat (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) (env : VarEnv) (off :
     (hadmit.source_uniform gs (depth c) le_rfl env).symm.trans (h env)
   exact ⟨depth c, fun g hg reader ↦ (hadmit.source_uniform gs g hg reader).trans hsrc⟩
 
-/-- ★★★ **The run leaf at a parameter point.**  A maximal source run `c`, compiled by P3–P6,
+/-- **The run leaf at a parameter point.**  A maximal source run `c`, compiled by P3–P6,
 instantiated at the parameter point and scoped by the VM, is a ground packet.  The admission is
 the existing run packet's: the run check, the backend check, and four scalar layout bounds. -/
 theorem run_gp (gs : GadgetEnv) (genv : PPMGadgetEnv) (cfg : Placement) (ae : ArrEnv)

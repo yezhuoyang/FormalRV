@@ -64,11 +64,11 @@ theorem all_ok : ∀ g ∈ vaLib.map (·.name), GadgetOK Q D ae g := by
     ok_modMulMCP Q D ae hQD⟩
 
 include hQD in
-/-- ★★★ **The control-eliminated library meets its admission contracts.** -/
+/-- **The control-eliminated library meets its admission contracts.** -/
 theorem libK : LibKP vaLib (SynthOK D ae) D ae (K Q D) :=
   libKP_of_names (all_ok Q D ae hQD)
 
-/-- ★★★ **The program body is admitted against the contracts**, at every parameter point whose
+/-- **The program body is admitted against the contracts**, at every parameter point whose
 record base leaves room for the three wires control elimination adds. -/
 theorem main_admitted (env : VarEnv) (m bits rec : Nat)
     (hm : (GExpr.var "m").eval env ae = m) (hb : (GExpr.var "bits").eval env ae = bits)
@@ -87,7 +87,7 @@ theorem main_admitted (env : VarEnv) (m bits rec : Nat)
   obl
   all_goals (first | (callk; all_goals obl) | (callk_shift; all_goals obl))
 
-/-- ★★★★ **The control-eliminated program is admitted at every such parameter point**, to call
+/-- **The control-eliminated program is admitted at every such parameter point**, to call
 depth 9: the hypothesis `vanilla_endpoint_ct` takes. -/
 theorem elaborated_admitted (env : VarEnv) (m bits rec : Nat)
     (hm : (GExpr.var "m").eval env ae = m) (hb : (GExpr.var "bits").eval env ae = bits)
@@ -100,7 +100,7 @@ theorem elaborated_admitted (env : VarEnv) (m bits rec : Nat)
   exact admit_of_contractsP (libK (rec + m) D ae (by omega)) 9 env 0 R
     (main_admitted (rec + m) D ae env m bits rec hm hb hr rfl hrec hD R hR)
 
-/-- ★ **The row's guard gives four exponent qubits**: an element `a ≠ 1` below `N`, and
+/-- **The row's guard gives four exponent qubits**: an element `a ≠ 1` below `N`, and
 `N² < 2^m`. -/
 theorem four_le_exponent {a N m : Nat} (ha : 0 < a) (haN : a < N) (ha1 : a % N ≠ 1)
     (hN : N ^ 2 < 2 ^ m) : 4 ≤ m := by
@@ -112,7 +112,7 @@ theorem four_le_exponent {a N m : Nat} (ha : 0 < a) (haN : a < N) (ha1 : a % N �
   have : 2 ^ m ≤ 2 ^ 3 := Nat.pow_le_pow_right (by decide) hm
   omega
 
-/-- ★★★★ **`Textbook.qppm` under the Clifford+T policy, at every parameter point of the row's
+/-- **`Textbook.qppm` under the Clifford+T policy, at every parameter point of the row's
 layout.**  With the row's `m + 4·bits + 3 ≤ rec` and `3 ≤ m`, the data width `rec + 2·m` and any
 layout it fits, the artifact's channel is an observable capsule for the control-eliminated
 program's, within the certified Clifford+T budget. -/

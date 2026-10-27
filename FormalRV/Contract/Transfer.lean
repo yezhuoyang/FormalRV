@@ -369,7 +369,7 @@ invariant composed with `π`, and the roles come along via `WorkspaceRoles.pull`
 `SameAction` is recovered at `π = id` (`sameAction_iff_simulatesVia_id`), so
 this generalises the §2 rail rather than duplicating it.
 
-★ SCOPE, by construction: only obligations that FACTOR THROUGH `π` transport.
+SCOPE, by construction: only obligations that FACTOR THROUGH `π` transport.
 An obligation about the part of the fine state `π` forgets — a measured outcome
 in the classical register, a feed-forward decision — is outside the image of
 `WorkspaceRoles.pull` and cannot be stated here, let alone proved.  That is the
@@ -589,7 +589,7 @@ contributes nothing beyond landing on stage 2's declared entry state.  Stage 1
 needs no `ResetSafe` certificate of its own — and must not be given one, since
 its reset wires are re-dirtied by stage 2.
 
-⚠ Do NOT copy this shape to `RestoresBorrowed`: see the next theorem. -/
+Do NOT copy this shape to `RestoresBorrowed`: see the next theorem. -/
 theorem resetSafe_seq_of_stages {ψ : Interp Cfg C S} {Pre : Cfg → Prop}
     {roles : WorkspaceRoles Cfg S} {i₁ i₂ : Cfg → C}
     (hrun : ψ.run = φ.run)
@@ -673,7 +673,7 @@ Two rules, because a loop crosses in exactly two ways:
 * **an ACCUMULATION** — a reading that each iteration *moves* by a per-index
   amount, so what crosses the loop is a SUM.
 
-★ THE ACCUMULATION RULE CARRIES THE INVARIANT, and that is not decoration.  The
+THE ACCUMULATION RULE CARRIES THE INVARIANT, and that is not decoration.  The
 ∀-state accumulation rule (`inv = fun _ => True`) is TRUE and, on any body whose
 value theorem needs a precondition, instantiable only at `word ≡ 0` — GE2021
 found this adversarially, not from the type checker: at the all-`false` state a
@@ -698,7 +698,7 @@ variable {S' : Type w}
 theorem foldRun_cons (step : Nat → S' → S') (k : Nat) (ks : List Nat) (s : S') :
     foldRun step (k :: ks) s = foldRun step ks (step k s) := rfl
 
-/-- **★★★ AN INVARIANT CROSSES A LOOP — with the step hypothesis restricted to
+/-- **AN INVARIANT CROSSES A LOOP — with the step hypothesis restricted to
 the indices actually visited.**
 
 The `k ∈ ks` guard is not decoration.  A loop body's precondition routinely
@@ -708,7 +708,7 @@ other `k`.  Demanding preservation at every `k : Nat` would then be unprovable,
 and a caller would fall back to a hand-rolled induction, which is exactly what
 `Audit/Gidney2025/.../CleanBodyWellTyped.lean` did.
 
-★ `S'` is any type, not just a state space.  Gidney2025's consumer folds over
+`S'` is any type, not just a state space.  Gidney2025's consumer folds over
 `Gate` — the accumulated TERM — with `Avoids p` as the invariant, so this rule
 crosses a syntactic fold as readily as a semantic one. -/
 theorem invariant_foldRun_mem {step : Nat → S' → S'} {inv : S' → Prop} :
@@ -722,7 +722,7 @@ theorem invariant_foldRun_mem {step : Nat → S' → S'} {inv : S' → Prop} :
       exact ih (fun k' hk' t ht => hpres k' (by simp [hk']) t ht)
         (step k s) (hpres k (by simp) s hs)
 
-/-- **★★★ AN INVARIANT CROSSES A LOOP.**  If every iteration re-establishes
+/-- **AN INVARIANT CROSSES A LOOP.**  If every iteration re-establishes
 `inv`, then so does the whole fold, over any index list.  The unguarded form,
 for the common case where the body's step is index-uniform. -/
 theorem invariant_foldRun {step : Nat → S' → S'} {inv : S' → Prop}
@@ -730,7 +730,7 @@ theorem invariant_foldRun {step : Nat → S' → S'} {inv : S' → Prop}
     ∀ (ks : List Nat) (s : S'), inv s → inv (foldRun step ks s) :=
   fun ks => invariant_foldRun_mem ks (fun k _ t ht => hpres k t ht)
 
-/-- **★★★ AN ACCUMULATION CROSSES A LOOP.**  If, at every state satisfying the
+/-- **AN ACCUMULATION CROSSES A LOOP.**  If, at every state satisfying the
 invariant, iteration `k` moves the reading `d` up by `word k`, then the whole
 fold moves it up by `Σ_{k ∈ ks} word k`.
 
@@ -751,15 +751,15 @@ theorem accumulates_foldRun {step : Nat → S' → S'} {inv : S' → Prop}
         List.map_cons, List.sum_cons]
       omega
 
-/-- **★★ THE BOUNDED ACCUMULATION RULE** — `hpres`/`hstep` required only at the indices the fold
+/-- **THE BOUNDED ACCUMULATION RULE** — `hpres`/`hstep` required only at the indices the fold
 visits.
 
-⚠ `invariant_foldRun_mem` (`:714`) already exists for the invariant column; this is the missing twin for
+`invariant_foldRun_mem` (`:714`) already exists for the invariant column; this is the missing twin for
 the accumulation column, and the asymmetry was load-bearing.  A per-iteration step whose proof rests on a
 LAYOUT bound holds for the indices a loop actually visits and fails beyond them — so with the ∀-`k` rule
 above it cannot be fed to the fold at all, even though the fold never reaches the failing index.
 
-★ Concretely, in GE2021: the loaded window geometry frames the sub-tree control wire at every window
+Concretely, in GE2021: the loaded window geometry frames the sub-tree control wire at every window
 EXCEPT `k = 71`, where the control coincides with that window's high power-product base.  `numWin = 2`, so
 the fold never goes near it — but `accumulates_foldRun`'s ∀-`k` hypothesis is unsatisfiable regardless. -/
 theorem accumulates_foldRun_mem {step : Nat → S' → S'} {inv : S' → Prop}
@@ -780,7 +780,7 @@ theorem accumulates_foldRun_mem {step : Nat → S' → S'} {inv : S' → Prop}
         hstep k (List.mem_cons_self ..) s hs, List.map_cons, List.sum_cons]
       omega
 
-/-- **★ The ∀-state accumulation rule is the `inv = True` instance** — so it is
+/-- **The ∀-state accumulation rule is the `inv = True` instance** — so it is
 not a second theorem, it is the degenerate one.  See the warning above: this is
 the form that forces `word ≡ 0` on any body with a real precondition. -/
 theorem accumulates_foldRun_trivial {step : Nat → S' → S'}
@@ -813,7 +813,7 @@ theorem CostBound.mono {P : Type x} [Preorder P] {model : CostModel C P}
 with `+`; for `P = Nat` it is `Nat.add_le_add`, for a resource vector it is the
 componentwise version.
 
-★ Stated over `SeqOp`, so NO `Interp` — hence no `Cfg`-indexed state space and no
+Stated over `SeqOp`, so NO `Interp` — hence no `Cfg`-indexed state space and no
 `inState` — is needed to compose a resource claim.  `Cfg` still appears, but only
 as the index of the precondition and the implementations, never as the domain of
 an interpretation. -/
@@ -981,7 +981,7 @@ theorem loop (l : G.Loop) (h : ∀ k : Nat, Generated G (G.enter l k ctx) b) :
 
 end Generated
 
-/-- **★ THE ASSEMBLY STEP.**  A compiler that discharges the five rule
+/-- **THE ASSEMBLY STEP.**  A compiler that discharges the five rule
 obligations satisfies its local obligation at every generated source program.
 
 This is what "one rule application per constructor" becomes once the shape is a
@@ -1085,7 +1085,7 @@ theorem Anchored.no_erasure {P : Type x} {srcCost : CostModel Src (Option P)}
   have := (h s t hs hf).symm.trans hp
   exact (Option.some.inj this)
 
-/-- **★ THE ERASING COMPILER IS EXCLUDED, machine-checked.**  A compiler that
+/-- **THE ERASING COMPILER IS EXCLUDED, machine-checked.**  A compiler that
 emits the same empty artifact for every source satisfies every structural law
 and every count-composition law; it fails `Anchored` on the very first source
 whose predicted cost is nonzero, because the right-hand side of the anchor is
@@ -1150,7 +1150,7 @@ This is the payoff of `ParametricSquare`: the parametric compiler is proved
 correct with NO new semantics, by composing the square with whatever the ground
 route already carries. -/
 
-/-- **★ Soundness is inherited.**  The parametric route, elaborated, is sound
+/-- **Soundness is inherited.**  The parametric route, elaborated, is sound
 against the ground route's own reference — one-directionally, which is exactly
 the strength the square provides. -/
 theorem ParametricSquare.compilesSoundly {Pre : Src → Prop} {fp : Src → Option Par}
@@ -1175,7 +1175,7 @@ theorem ParametricSquare.compilesSoundly {Pre : Src → Prop} {fp : Src → Opti
           simp only [Option.map_some, Option.some.injEq] at h2
           exact ⟨r, rfl, ht'.trans h2⟩
 
-/-- **★ The resource anchor is inherited too** — so a parametric compiler needs
+/-- **The resource anchor is inherited too** — so a parametric compiler needs
 no resource proof of its own. -/
 theorem ParametricSquare.anchored {P : Type x} {srcCost : CostModel Src (Option P)}
     {tgtCost : CostModel Tgt P} {Pre : Src → Prop} {fp : Src → Option Par}

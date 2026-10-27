@@ -33,7 +33,7 @@ namespace FormalRV.Shor.ProgramAdapters.EGateFlatten
 
 open FormalRV.Shor.MeasUncompute (EGate)
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 set_option autoImplicit false
 
@@ -86,7 +86,7 @@ theorem eflat_tcount (e : EGate) : ((eflat e).map atomTcount).sum = EGate.tcount
       show ((eflat a ++ eflat b).map atomTcount).sum = EGate.tcount a + EGate.tcount b
       rw [List.map_append, List.sum_append, ih1, ih2]
 
-/-- **★ Same atoms ⇒ same T-count.**  The cost half of `LowersToReader`: any `eflat` equality —
+/-- **Same atoms ⇒ same T-count.**  The cost half of `LowersToReader`: any `eflat` equality —
 which is exactly what `LowersToReader` asserts — transports a T-count across it with no re-proof.
 
 The TOFFOLI analogue already exists as `CircEGateRail.toffoli_eq_of_eflat_eq`, proved through
@@ -96,7 +96,7 @@ theorem tcount_eq_of_eflat_eq {a b : EGate} (h : eflat a = eflat b) :
     EGate.tcount a = EGate.tcount b := by
   rw [← eflat_tcount a, ← eflat_tcount b, h]
 
--- ⚠ NO Toffoli bridge here: `CircEGateRail.toffoli_eq_of_eflat_eq` (`CircEGateRail.lean:432`)
+-- NO Toffoli bridge here: `CircEGateRail.toffoli_eq_of_eflat_eq` (`CircEGateRail.lean:432`)
 -- already proves it, via `numCCX` rather than via `tcount`.  Use that one.
 
 /-- The action of a single atom. -/
@@ -135,7 +135,7 @@ theorem applyNat_eq_eapply_eflat (g : EGate) (f : Nat → Bool) :
       show EGate.applyNat b (EGate.applyNat a f) = _
       rw [show eflat (EGate.seq a b) = eflat a ++ eflat b from rfl, eapply_append, ← iha, ← ihb]
 
-/-- **★ The transport principle.**  Equal atom lists ⟹ equal actions at EVERY state.  This is the
+/-- **The transport principle.**  Equal atom lists ⟹ equal actions at EVERY state.  This is the
 lemma that makes the shipped program's identification a kernel `decide` on 43 list elements instead
 of an impossible `decide` on an exponential closure chain. -/
 theorem applyNat_eq_of_eflat_eq {g h : EGate} (hf : eflat g = eflat h) (f : Nat → Bool) :
@@ -151,7 +151,7 @@ theorem eflat_quotients_association_and_padding :
       = eflat (EGate.seq (EGate.base (Gate.CX 0 1))
                  (EGate.base (Gate.seq Gate.I (Gate.CX 2 3)))) := by decide
 
-/-! ## ★ Loop infrastructure for FORALL-PARAMETER flattening arguments
+/-! ## Loop infrastructure for FORALL-PARAMETER flattening arguments
 
 Two general facts, added because every `∀`-parameter lowering proof over a `forRange` needs them
 and both were absent.  `Circ.toGate` / `toEGate` / `toBaseCom` all emit a loop as a LEFT FOLD of

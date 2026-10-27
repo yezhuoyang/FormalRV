@@ -12,7 +12,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.HoareModExpSupport
 
 open scoped BigOperators symmDiff Classical
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisPermutationOverlap
 open HoareLoadedArithmetic (loadedAddAction)

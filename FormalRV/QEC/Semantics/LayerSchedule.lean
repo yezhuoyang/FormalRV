@@ -1,7 +1,7 @@
 /-
   FormalRV.QEC.Semantics.LayerSchedule
   ────────────────────────────────────
-  **★★★★★ THE SCHEDULER: GROUPING LOGICAL MEASUREMENTS INTO PARALLEL LAYERS.**
+  **THE SCHEDULER: GROUPING LOGICAL MEASUREMENTS INTO PARALLEL LAYERS.**
 
   `LogicalPPMCompile` proves that a LAYER decodes.  It does not say where layers come from.  A
   program is a *sequence* of logical measurements; turning it into a sequence of merges means
@@ -16,7 +16,7 @@
 
   **nothing lost, nothing invented, order preserved.**  §1 makes that the first clause of the check.
 
-  ## ★ THE SCHEDULER IS NOT WRITTEN, AND THAT IS THE POINT
+  ## THE SCHEDULER IS NOT WRITTEN, AND THAT IS THE POINT
 
   An earlier draft computed a greedy chunking and then had to prove the chunking correct — a
   well-founded recursion, a termination argument, and three inductions, all to establish a property
@@ -27,7 +27,7 @@
   destructuring.  That is smaller, strictly more general — any layering, not just consecutive runs —
   and it keeps the trusted surface at zero, which is the discipline the rest of the development uses.
 
-  ⚠ **THAT RULE IS NOW AMENDED — SEE §4c BEFORE RE-DELETING THE SCHEDULER.**  "The caller can simply
+  **THAT RULE IS NOW AMENDED — SEE §4c BEFORE RE-DELETING THE SCHEDULER.**  "The caller can simply
   exhibit the certificate" is true exactly as far as `decide` reaches, and it does not reach the
   objects this development schedules: 4 998 statements for the modular multiplier, 35 070 for the
   end-to-end QPE program, where `decide` is banned on parameters and would not terminate anyway.
@@ -35,7 +35,7 @@
   with a ∀-proof of its output.  The checker is untouched and the trusted surface is still zero —
   what changed is that certificates are now produced by a theorem instead of by `decide`.
 
-  ## ⚠ WHAT COMPATIBILITY MEANS HERE
+  ## WHAT COMPATIBILITY MEANS HERE
 
   `admissible` is parametric in the compatibility relation, deliberately.  The note establishes that
   the precondition every provable parallel-surgery scheme uses is **logical** disjointness relative
@@ -55,7 +55,7 @@ open FormalRV.QEC.Semantics.Res
 
 variable {α : Type*} [DecidableEq α]
 
-/-! ## §1. ★★★ THE CHECK. -/
+/-! ## §1. THE CHECK. -/
 
 /-- Every layer is pairwise compatible.  Reflexive pairs are exempted, so a singleton layer passes
 with nothing to check. -/
@@ -71,7 +71,7 @@ def layeringOK (compat : α → α → Bool) (w : Nat) (p : List α) (ls : List 
     && ls.all (fun c => decide c.Nodup)
     && admissible compat ls
 
-/-! ## §2. ★★★★★ SOUNDNESS. -/
+/-! ## §2. SOUNDNESS. -/
 
 /-- The five conjuncts, peeled once and for all.  Doing this by hand at each use site is where the
 first version of this file got the nesting wrong. -/
@@ -88,20 +88,20 @@ theorem layeringOK_parts {compat : α → α → Bool} {w : Nat} {p : List α} {
   have h4 := (Bool.and_eq_true _ _).mp h3.1
   exact ⟨h4.1, h4.2, h3.2, h2.2, h1.2⟩
 
-/-- **★★★★★★ A CHECKED LAYERING RUNS EXACTLY THE PROGRAM.**  Same measurements, same order, none
+/-- **A CHECKED LAYERING RUNS EXACTLY THE PROGRAM.**  Same measurements, same order, none
 dropped and none invented.  Every downstream theorem is about a layer; this is what makes them add
 up to a statement about the program. -/
 theorem layeringOK_flatten {compat : α → α → Bool} {w : Nat} {p : List α} {ls : List (List α)}
     (h : layeringOK compat w p ls = true) : ls.flatten = p :=
   of_decide_eq_true (layeringOK_parts h).1
 
-/-- **★★★ NO LAYER EXCEEDS THE GADGET'S WIDTH.** -/
+/-- **NO LAYER EXCEEDS THE GADGET'S WIDTH.** -/
 theorem layeringOK_width {compat : α → α → Bool} {w : Nat} {p : List α} {ls : List (List α)}
     (h : layeringOK compat w p ls = true) : ∀ c ∈ ls, c.length ≤ w := by
   intro c hc
   exact of_decide_eq_true ((List.all_eq_true.mp (layeringOK_parts h).2.1) c hc)
 
-/-- **★★ NO LAYER IS EMPTY** — an empty merge would cost a surgery window and extract nothing, so a
+/-- **NO LAYER IS EMPTY** — an empty merge would cost a surgery window and extract nothing, so a
 scheduler that emitted one would inflate the cycle count without inflating the output. -/
 theorem layeringOK_ne_nil {compat : α → α → Bool} {w : Nat} {p : List α} {ls : List (List α)}
     (h : layeringOK compat w p ls = true) : ∀ c ∈ ls, c ≠ [] := by
@@ -109,7 +109,7 @@ theorem layeringOK_ne_nil {compat : α → α → Bool} {w : Nat} {p : List α} 
   have := (List.all_eq_true.mp (layeringOK_parts h).2.2.1) c hc
   simpa using this
 
-/-- **★★★ EVERY LAYER IS PAIRWISE COMPATIBLE** — what a consumer relies on when building the layer's
+/-- **EVERY LAYER IS PAIRWISE COMPATIBLE** — what a consumer relies on when building the layer's
 gadget. -/
 theorem layeringOK_pairwise {compat : α → α → Bool} {w : Nat} {p : List α} {ls : List (List α)}
     (h : layeringOK compat w p ls = true) :
@@ -122,7 +122,7 @@ theorem layeringOK_pairwise {compat : α → α → Bool} {w : Nat} {p : List α
   · exact absurd (of_decide_eq_true h4) hab
   · exact h4
 
-/-- **⚠★★★★★ NO LAYER REPEATS A MEASUREMENT.**
+/-- **NO LAYER REPEATS A MEASUREMENT.**
 
 Without this clause the checker accepted `[[7,7,7,7,7]]` — five copies of ONE measurement, reported
 as a single merge.  That is precisely the fake speedup `Layered.duplicate_layer_is_refused` and
@@ -133,7 +133,7 @@ theorem layeringOK_nodup {compat : α → α → Bool} {w : Nat} {p : List α} {
   intro c hc
   exact of_decide_eq_true ((List.all_eq_true.mp (layeringOK_parts h).2.2.2.1) c hc)
 
-/-- **★★★★★ THE FULL GUARANTEE, IN ONE STATEMENT.** -/
+/-- **THE FULL GUARANTEE, IN ONE STATEMENT.** -/
 theorem layeringOK_sound {compat : α → α → Bool} {w : Nat} {p : List α} {ls : List (List α)}
     (h : layeringOK compat w p ls = true) :
     ls.flatten = p
@@ -144,9 +144,9 @@ theorem layeringOK_sound {compat : α → α → Bool} {w : Nat} {p : List α} {
   ⟨layeringOK_flatten h, layeringOK_width h, layeringOK_ne_nil h, layeringOK_nodup h,
    layeringOK_pairwise h⟩
 
-/-- **★★★★★ THE CONVERSE — HOW A CERTIFICATE IS *BUILT*.**
+/-- **THE CONVERSE — HOW A CERTIFICATE IS *BUILT*.**
 
-⚠ §2 was one-directional: every theorem above consumes `layeringOK … = true` and nothing produced
+§2 was one-directional: every theorem above consumes `layeringOK … = true` and nothing produced
 one except `decide`.  That is fine for a four-element example and useless at 4 998 statements, where
 `decide` is banned on parameters and infeasible besides.  This is the introduction rule, and it is
 what lets §4c's scheduler emit a checked layering of a program of any size. -/
@@ -176,7 +176,7 @@ theorem layeringOK_of {compat : α → α → Bool} {w : Nat} {p : List α} {ls 
   rw [h1, h2, h3, h4, h5]
   rfl
 
-/-- **★★★★ A LAYERING CHECKED AGAINST A STRICTER RELATION PASSES A LOOSER ONE.**
+/-- **A LAYERING CHECKED AGAINST A STRICTER RELATION PASSES A LOOSER ONE.**
 
 The point of use: a *scheduler* must refuse a pair for every reason at once — anticommutation AND
 patch contention — while the downstream obligation (`PPMBridge.LayeredPPM.hlayer`) is stated against
@@ -188,7 +188,7 @@ theorem layeringOK_mono {r q : α → α → Bool} (hrq : ∀ a b, r a b = true 
   obtain ⟨hf, hw, hne, hnd, hc⟩ := layeringOK_sound h
   exact layeringOK_of hf hw hne hnd (fun c hcm a ha b hb hab => hrq a b (hc c hcm a ha b hb hab))
 
-/-! ## §3. ★★★★★ THE RESOURCE CONSEQUENCE. -/
+/-! ## §3. THE RESOURCE CONSEQUENCE. -/
 
 /-- Merges cost: one per layer. -/
 def merges (ls : List (List α)) : Nat := ls.length
@@ -203,7 +203,7 @@ theorem sum_lengths_uniform {w : Nat} : ∀ (ls : List (List α)), (∀ c ∈ ls
       simp only [List.map_cons, List.sum_cons, List.length_cons, hc, hr]
       ring
 
-/-- **★★★★★ THE PARALLEL SPEEDUP, ON A CHECKED LAYERING.**  If every layer has exactly width `w`,
+/-- **THE PARALLEL SPEEDUP, ON A CHECKED LAYERING.**  If every layer has exactly width `w`,
 the program's length is `merges · w` — so `w`-wide layers cost `|p| / w` merges where the serial
 architecture costs `|p|`.  Stated as a product, so no `Nat` division can truncate silently. -/
 theorem merges_times_width {p : List α} {ls : List (List α)} {compat : α → α → Bool} {w : Nat}
@@ -212,7 +212,7 @@ theorem merges_times_width {p : List α} {ls : List (List α)} {compat : α → 
   rw [← layeringOK_flatten h, List.length_flatten, merges]
   exact sum_lengths_uniform ls huniform
 
-/-- **★★★★★★ THE HEADLINE, END TO END ON A SCHEDULE.**  The same program costs `2j` merges serially
+/-- **THE HEADLINE, END TO END ON A SCHEDULE.**  The same program costs `2j` merges serially
 and `j` merges at the verified width `2` — and the first clause guarantees the two schedules run the
 SAME measurements, which is exactly what a resource comparison must establish and what a cost column
 alone cannot. -/
@@ -225,31 +225,31 @@ theorem verified_width_two_halves_merges {p : List α} {ls : List (List α)}
   have := merges_times_width h huniform
   omega
 
-/-! ## §4. ★★ NON-VACUITY, AND NEGATIVE CONTROLS. -/
+/-! ## §4. NON-VACUITY, AND NEGATIVE CONTROLS. -/
 
 /-- A compatibility relation that permits everything. -/
 def allCompat : Nat → Nat → Bool := fun _ _ => true
 /-- ...and one that permits nothing. -/
 def neverCompat : Nat → Nat → Bool := fun _ _ => false
 
-/-- **★★ A GENUINE WIDTH-2 LAYERING PASSES.** -/
+/-- **A GENUINE WIDTH-2 LAYERING PASSES.** -/
 theorem good_layering : layeringOK allCompat 2 [0, 1, 2, 3] [[0, 1], [2, 3]] = true := by decide
 
-/-- **⚠★★★ A LAYERING THAT DROPS A MEASUREMENT IS REJECTED.**  This is the failure mode that would
+/-- **A LAYERING THAT DROPS A MEASUREMENT IS REJECTED.**  This is the failure mode that would
 silently invalidate every downstream theorem, so it is the control that matters most. -/
 theorem dropped_measurement_rejected :
     layeringOK allCompat 2 [0, 1, 2, 3] [[0, 1], [2]] = false := by decide
 
-/-- **⚠★★ A LAYERING THAT REORDERS IS REJECTED** — outcome slots are positional, so order is not
+/-- **A LAYERING THAT REORDERS IS REJECTED** — outcome slots are positional, so order is not
 free to change. -/
 theorem reordered_rejected :
     layeringOK allCompat 2 [0, 1, 2, 3] [[2, 3], [0, 1]] = false := by decide
 
-/-- **⚠★★ A LAYER WIDER THAN THE GADGET IS REJECTED.** -/
+/-- **A LAYER WIDER THAN THE GADGET IS REJECTED.** -/
 theorem overwide_rejected :
     layeringOK allCompat 2 [0, 1, 2, 3] [[0, 1, 2, 3]] = false := by decide
 
-/-- **⚠★★★★★ THE DUPLICATE LAYER IS REJECTED.**  Five copies of one measurement passed as a single
+/-- **THE DUPLICATE LAYER IS REJECTED.**  Five copies of one measurement passed as a single
 merge before the `Nodup` clause; it is the regression control for the defect this file shipped with
 and the reason the clause exists. -/
 theorem duplicate_layer_rejected :
@@ -262,7 +262,7 @@ theorem duplicate_program_serialises :
     ∧ merges ([[7], [7], [7], [7], [7]] : List (List Nat)) = 5 := by
   refine ⟨by decide, rfl⟩
 
-/-- **⚠★★★ AND AN INCOMPATIBLE PAIRING IS REJECTED** — so the compatibility clause is a real gate,
+/-- **AND AN INCOMPATIBLE PAIRING IS REJECTED** — so the compatibility clause is a real gate,
 not a constant `true`. -/
 theorem incompatible_rejected :
     layeringOK neverCompat 2 [0, 1, 2, 3] [[0, 1], [2, 3]] = false := by decide
@@ -280,9 +280,9 @@ theorem serial_flatten (p : List α) : (p.map (fun s => [s])).flatten = p := by
   | nil => rfl
   | cons a t ih => simp [ih]
 
-/-- **★★★★★ THE SERIAL LAYERING PASSES, FOR EVERY PROGRAM AND EVERY RELATION.**
+/-- **THE SERIAL LAYERING PASSES, FOR EVERY PROGRAM AND EVERY RELATION.**
 
-⚠ `serial_layering_always_ok` above is a single closed `decide` on a four-element `Nat` program — it
+`serial_layering_always_ok` above is a single closed `decide` on a four-element `Nat` program — it
 is NOT a ∀-statement and must not be cited as one.  This is the ∀-statement.
 
 `1 ≤ w` is the ONLY hypothesis.  Singleton layers are nonempty, `Nodup`, of length `1`, and offer
@@ -294,19 +294,19 @@ theorem serial_layering_ok (compat : α → α → Bool) (w : Nat) (p : List α)
     layeringOK compat w p (p.map (fun s => [s])) = true := by
   simp [layeringOK, admissible, serial_flatten, hw]
 
-/-- **★★★ AND THE TWO LAYERINGS RUN THE SAME PROGRAM** — so the trade is genuinely merges against
+/-- **AND THE TWO LAYERINGS RUN THE SAME PROGRAM** — so the trade is genuinely merges against
 compatibility, not a change of workload. -/
 theorem same_program_either_way :
     ([[0, 1], [2, 3]] : List (List Nat)).flatten
       = ([[0], [1], [2], [3]] : List (List Nat)).flatten := by decide
 
-/-- **★★★★★ THE COMPARISON, COMPUTED.**  Four measurements: four merges serially, two in parallel. -/
+/-- **THE COMPARISON, COMPUTED.**  Four measurements: four merges serially, two in parallel. -/
 theorem four_measurements_two_merges :
     merges ([[0], [1], [2], [3]] : List (List Nat)) = 4
     ∧ merges ([[0, 1], [2, 3]] : List (List Nat)) = 2 := by
   refine ⟨rfl, rfl⟩
 
-/-! ## §4c. ★★★★★★ A VERIFIED WIDTH-2 SCHEDULER — AND WHY THE HEADER'S RULE IS AMENDED.
+/-! ## §4c. A VERIFIED WIDTH-2 SCHEDULER — AND WHY THE HEADER'S RULE IS AMENDED.
 
 The header says the scheduler is deliberately not written, because the caller can exhibit the
 certificate.  That reasoning holds **exactly as far as `decide` reaches**.  It does not reach the
@@ -319,7 +319,7 @@ all**.  So the scheduler is written here, once, and *proved* rather than trusted
 trusted surface at zero exactly as before.  `layeringOK` is untouched; this produces certificates
 for it.
 
-⚠ **THE RELATION IS A PARAMETER AND THAT IS LOAD-BEARING.**  A scheduler must refuse a pair for
+**THE RELATION IS A PARAMETER AND THAT IS LOAD-BEARING.**  A scheduler must refuse a pair for
 every reason at once.  For PPM that is anticommutation *and* patch contention — `System/PPMListing`
 instantiates `r` with the conjunction and recovers the `ppmCompat`-only obligation through
 `layeringOK_mono`.  Measured on the real program, the second constraint is the binding one: 72% of
@@ -327,7 +327,7 @@ adjacent pairs commute, only 44% are patch-disjoint. -/
 
 /-- Two statements may share a layer under `r`: DISTINCT, and compatible BOTH WAYS.
 
-⚠ Both directions are required because `admissible` quantifies over ORDERED pairs.  A one-directional
+Both directions are required because `admissible` quantifies over ORDERED pairs.  A one-directional
 test here would build layerings `layeringOK` then rejects, and the failure would surface as an
 unprovable goal rather than as a wrong schedule — but only if someone tried to prove it. -/
 def pairable (r : α → α → Bool) (s t : α) : Bool := decide (s ≠ t) && r s t && r t s
@@ -335,7 +335,7 @@ def pairable (r : α → α → Bool) (s t : α) : Bool := decide (s ≠ t) && r
 /-- **THE GREEDY WIDTH-2 SCHEDULER.**  Walk the program left to right; emit a pair when the next two
 statements pass, otherwise emit the head alone and retry from the next one.
 
-⚠ Greedy and ADJACENT — the weakest useful strategy, chosen because it is the one the retraction in
+Greedy and ADJACENT — the weakest useful strategy, chosen because it is the one the retraction in
 `Audit/CainXu2026/VanillaShorOnLP15Parallel.lean` refutes for the teleport blocks.  It therefore
 cannot flatter itself: on a program of forced-sequential pairs it degenerates to the serial layering
 (`greedyLayers_never_is_serial`), and every layer it does merge is one the relation licensed. -/
@@ -352,7 +352,7 @@ theorem greedyLayers_pair (r : α → α → Bool) (s t : α) (rest : List α)
     greedyLayers r (s :: t :: rest) = [s, t] :: greedyLayers r rest := by
   simp [greedyLayers, h]
 
-/-- …and emits the head alone when it does not.  ⚠ These two exist because rewriting the `ite` in
+/-- …and emits the head alone when it does not.  These two exist because rewriting the `ite` in
 `greedyLayers` directly trips a `Decidable`-instance mismatch at every use site. -/
 theorem greedyLayers_split (r : α → α → Bool) (s t : α) (rest : List α)
     (h : pairable r s t = false) :
@@ -396,7 +396,7 @@ theorem greedyLayers_spec (r : α → α → Bool) : ∀ p : List α,
       · exact ⟨by simp, by simp, by simp, by simp⟩
       · exact hall c hc
 
-/-- **★★★★★★ THE SCHEDULER EMITS A CHECKED LAYERING, FOR EVERY PROGRAM AND EVERY RELATION.**
+/-- **THE SCHEDULER EMITS A CHECKED LAYERING, FOR EVERY PROGRAM AND EVERY RELATION.**
 
 This is the width-2 counterpart of `serial_layering_ok`, and it is what makes a *parallel* schedule
 of a thousands-statement program constructible at all.  No hypothesis: whatever the relation refuses,
@@ -407,7 +407,7 @@ theorem greedy_layering_ok (r : α → α → Bool) (p : List α) :
   exact layeringOK_of hf (fun c hc => (hall c hc).1) (fun c hc => (hall c hc).2.1)
     (fun c hc => (hall c hc).2.2.1) (fun c hc => (hall c hc).2.2.2)
 
-/-- **★★★★ IT NEVER COSTS MORE THAN THE SERIAL SCHEDULE**… -/
+/-- **IT NEVER COSTS MORE THAN THE SERIAL SCHEDULE**… -/
 theorem greedyLayers_length_le (r : α → α → Bool) : ∀ p : List α,
     (greedyLayers r p).length ≤ p.length := by
   intro p
@@ -421,7 +421,7 @@ theorem greedyLayers_length_le (r : α → α → Bool) : ∀ p : List α,
       rw [greedyLayers_split r s t rest (by simpa using hp)]
       simp only [List.length_cons] at *; omega
 
-/-- **⚠★★★★★ …AND IT CANNOT BEAT HALVING.**  `2 · layers ≥ |p|` at width 2, unconditionally.
+/-- **…AND IT CANNOT BEAT HALVING.**  `2 · layers ≥ |p|` at width 2, unconditionally.
 
 This is the anti-cheat.  A "scheduler" that dropped statements, or emitted an empty layer, or
 reported one merge for five copies of the same measurement, would report a layer count below this
@@ -441,9 +441,9 @@ theorem greedyLayers_length_ge (r : α → α → Bool) : ∀ p : List α,
       rw [greedyLayers_split r s t rest (by simpa using hp)]
       simp only [List.length_cons] at *; omega
 
-/-! ### ⚠ THE NEGATIVE CONTROLS — the layer count must be ATTRIBUTABLE TO THE RELATION. -/
+/-! ### THE NEGATIVE CONTROLS — the layer count must be ATTRIBUTABLE TO THE RELATION. -/
 
-/-- **⚠★★★★★ UNDER A RELATION THAT PERMITS NOTHING, GREEDY *IS* THE SERIAL LAYERING.**
+/-- **UNDER A RELATION THAT PERMITS NOTHING, GREEDY *IS* THE SERIAL LAYERING.**
 
 The control that matters: it rules out a scheduler that merges because of how it walks the list
 rather than because the pairs are compatible.  Every layer this thing widens was licensed by `r`, so
@@ -468,14 +468,14 @@ theorem greedyLayers_never_length : ∀ p : List α,
     (greedyLayers (fun _ _ => false) p).length = p.length := by
   intro p; rw [greedyLayers_never_is_serial]; simp
 
-/-- **★★★ AND IT DOES WIDEN WHEN THE RELATION ALLOWS** — four measurements, two merges, checked
+/-- **AND IT DOES WIDEN WHEN THE RELATION ALLOWS** — four measurements, two merges, checked
 against the relation rather than assumed. -/
 theorem greedy_widens_under_allCompat :
     greedyLayers allCompat [0, 1, 2, 3] = [[0, 1], [2, 3]]
     ∧ layeringOK allCompat 2 [0, 1, 2, 3] (greedyLayers allCompat [0, 1, 2, 3]) = true := by
   refine ⟨by decide, greedy_layering_ok _ _⟩
 
-/-- **⚠★★★ THE DISCRIMINATING PAIR, ON ONE PROGRAM.**  Same four measurements, two relations: the
+/-- **THE DISCRIMINATING PAIR, ON ONE PROGRAM.**  Same four measurements, two relations: the
 permissive one halves, the forbidding one does not.  Both layerings pass the checker, so the checker
 is not what changed — the licence is. -/
 theorem greedy_layer_count_tracks_the_relation :
@@ -483,7 +483,7 @@ theorem greedy_layer_count_tracks_the_relation :
     ∧ (greedyLayers neverCompat [0, 1, 2, 3]).length = 4 := by
   refine ⟨by decide, by decide⟩
 
-/-- ⚠ A repeated program is NOT falsely merged: `pairable` requires distinctness, so the five copies
+/-- A repeated program is NOT falsely merged: `pairable` requires distinctness, so the five copies
 of `7` that `duplicate_layer_rejected` refuses are serialised rather than collapsed. -/
 theorem greedy_refuses_the_duplicate_merge :
     greedyLayers allCompat [7, 7, 7, 7, 7] = [[7], [7], [7], [7], [7]] := by decide

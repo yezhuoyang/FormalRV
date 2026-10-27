@@ -89,7 +89,7 @@ noncomputable def restBody : BaseCom (v "dim") :=
 
 include N Vv hp hpl hpc hv1 ht1 hT1 hr1 hv2 hr2 hv3 ht3 hT3 hr3 hrb3 hv4 ht4 hb4 hT4 hr4 hv5 ht5 hb5
   hT5 hr5 hv6 hr6 hS in
-/-- ★★ the unit's five later calls on the family the first loop leaves: once every call's records
+/-- the unit's five later calls on the family the first loop leaves: once every call's records
 are forgotten, each member holds its dlog word and its accumulator plus the prime's
 contributions, modulo `trunc` (the first loop's context `cc1` only gives that word's value) -/
 theorem rest_chain (rho1 : DensityMat (v "dim"))

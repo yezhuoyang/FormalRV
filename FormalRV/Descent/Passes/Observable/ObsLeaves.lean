@@ -163,7 +163,7 @@ theorem invis_junkFrom : ∀ (steps : List (FormalRV.QParamSpecPPM.ExactRunCompo
         ((hs s (by simp)).comp hJ)
 
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement Cursor) in
-/-- ★ **A checked run's junk is invisible to data observables.** -/
+/-- **A checked run's junk is invisible to data observables.** -/
 theorem invis_runJunk (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv) (base : GExpr)
     (c : Circ)
     (h : ∀ i ∈ FormalRV.QParamSpecPPM.ScopedCheckedRun.items cfg st base c,
@@ -199,7 +199,7 @@ theorem comOK_leaf {D : Nat} (hD : D ≤ dim) {env : VarEnv} {ae : ArrEnv} {off 
   | ccx a b t ha hb ht hab hat hbt =>
       simp only [Circ.toBaseCom, Option.some.injEq] at hC; subst hC
       refine .embedU ?_
-      simp only [FormalRV.BQAlgo.Gate.toUCom, BaseUCom.CCX, BaseUCom.H, BaseUCom.T,
+      simp only [FormalRV.Arithmetic.Gate.toUCom, BaseUCom.CCX, BaseUCom.H, BaseUCom.T,
         BaseUCom.TDAG, BaseUCom.CNOT, WellTyped_seq_iff, WellTyped_app1_iff, WellTyped_app2_iff]
       omega
   | ctrlRz a b k ha hb hab =>
@@ -210,7 +210,7 @@ theorem comOK_leaf {D : Nat} (hD : D ≤ dim) {env : VarEnv} {ae : ArrEnv} {off 
       omega
 
 open FormalRV.QParamSpecPPM.RunCertificateProducer (Admitted) in
-/-- ★ **A checked source run lowers to a well-formed command.** -/
+/-- **A checked source run lowers to a well-formed command.** -/
 theorem comOK_admitted {D : Nat} (hD : D ≤ dim) {env : VarEnv} {ae : ArrEnv} {off : Nat} :
     ∀ {c : Circ}, Admitted D env ae off c → ∀ {C : BaseCom dim},
       c.toBaseCom ae dim env off = some C → ComOK C := by

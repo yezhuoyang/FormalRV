@@ -283,7 +283,7 @@ theorem blockAt (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c)
   rw [hρ, c_eval_hBandComW, vec_out F dim A M c h, ← hband_in dim A M hfit]
   simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
-/-- ★ The spectator-framed `scatterBand` row at its lowered body. -/
+/-- The spectator-framed `scatterBand` row at its lowered body. -/
 theorem block (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c) :
     Block row gDefs F c dim (hBandComW dim (fun i ↦ A + 1 + 3 * i) M) := by
   unfold Block

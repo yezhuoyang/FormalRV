@@ -122,7 +122,7 @@ theorem program_countE :
         [.var "expWire", .add (.var "ehL") (.var "nA"), .var "nA"] bitLoopE) := by
   qppm_kernel_rfl
 
-/-- ★★ **The instantiated artifact has `windowCount` synthesis requests**, at every parameter point
+/-- **The instantiated artifact has `windowCount` synthesis requests**, at every parameter point
 and fuel at which it instantiates. -/
 theorem program_requests (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
@@ -143,7 +143,7 @@ theorem program_budgetR :
         [.var "expWire", .add (.var "ehL") (.var "nA"), .var "nA"] bitLoopR) := by
   qppm_kernel_rfl
 
-/-- ★★ **The instantiated artifact's certified synthesis budget, depth by depth**: at most
+/-- **The instantiated artifact's certified synthesis budget, depth by depth**: at most
 `windowWeight ctDepthEps` at one bit per window, at every parameter point and fuel at which it
 instantiates. -/
 theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → Nat)
@@ -186,24 +186,24 @@ def countS : List String := ["dim"]
 /-- The tables the count expressions read. -/
 def countA : List String := ["T", "Tbar"]
 
-/-- ★ **The printed rate declarations** are the ones the theorem assumes. -/
+/-- **The printed rate declarations** are the ones the theorem assumes. -/
 theorem noise_rates : geNoise.rates = NoiseSurface.paperRates := by decide
 
-/-- ★ **The printed count functions are the gadgets'**: the kernel renders every gadget's counts
+/-- **The printed count functions are the gadgets'**: the kernel renders every gadget's counts
 and compares them with the noise block's definitions. -/
 theorem noise_tables :
     tableOKB .L geArtifact.gadgets geNoise.defs countS countA = true ∧
       tableOKB .T geArtifact.gadgets geNoise.defs countS countA = true := by
   constructor <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_L`, `N_T` are the program's counts.** -/
+/-- **The printed `N_L`, `N_T` are the program's counts.** -/
 theorem noise_program :
     (renderLin .L geArtifact.prog).map Lin.toExpr = .ok geNoise.nL ∧
       (renderLin .T geArtifact.prog).map Lin.toExpr = .ok geNoise.nT ∧
       pOK countS countA geArtifact.prog = true := by
   refine ⟨?_, ?_, ?_⟩ <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
+/-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : geNoise.nI = .var "V" := rfl
 
 open FormalRV.QParamSpec.QParamSpec.CtxCongr in
@@ -234,7 +234,7 @@ theorem count_agree (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat
     · rw [hT, ← hTT]; rfl
     · rw [hB]; simp [nexpr_eval, hTB]
 
-/-- ★★★ **The artifact passes the located checker at every admitted, fitted point.**  From the
+/-- **The artifact passes the located checker at every admitted, fitted point.**  From the
 pins, the admission of the source program at every parameter point meeting the row's `requires`
 (`Admission.main_admitted`) and the layout, with no per-point computation: the hypotheses are those
 of `artifact_meets_spec_e2e`.  With `locatedGround_trace_eq` it makes every located realisation
@@ -282,7 +282,7 @@ theorem twice_value (de : DefEnv) (F : Nat) (c : Ctx) (x : SExpr) :
     (SExpr.evalF de F c (.mul (.lit 2) x)).re = 2 * (SExpr.evalF de F c x).re := by
   simp [SExpr.evalF]
 
-/-- ★★★★★★★ **`GE2021.qppm` meets its own printed `spec program:` row on a machine with
+/-- **`GE2021.qppm` meets its own printed `spec program:` row on a machine with
 located logical errors**, as parsed from the file.
 
 At every parameter point meeting the row's parsed `requires`, with the context's `synthEps` table
@@ -420,7 +420,7 @@ theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
   rw [row_clauses.2.2.2.2, source_outcomes] at h2
   simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using h2
 
-/-- ★★ **The printed success bound, evaluated**: the outcome is recoverable by Ekerå's lattice step
+/-- **The printed success bound, evaluated**: the outcome is recoverable by Ekerå's lattice step
 with probability at least `1 − ehTail(ℓ, m, A, r₀) − 2^{−B} − E − L`, the names `ehM, ehL, ehA,
 ehR0, ehB` read in the row's context. -/
 theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}

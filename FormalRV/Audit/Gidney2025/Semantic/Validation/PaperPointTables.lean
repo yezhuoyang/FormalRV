@@ -63,11 +63,11 @@ def prR (n : Nat) : Nat := primes.getD n 0
 /-- their primitive roots -/
 def grR (n : Nat) : Nat := gens.getD n 0
 
-/-- ★ the instance tables: `Pmod = primes`, `Gpr = gens`, `DLW = dwT` (one logarithm per prime,
+/-- the instance tables: `Pmod = primes`, `Gpr = gens`, `DLW = dwT` (one logarithm per prime,
 loop-1 window and address) -/
 noncomputable def TR : Tables := ⟨prR, grR, dwT⟩
 
-/-- ★ every variable of the paper point: the instance `Resource/Inputs/Instance/rsa2048.inputs`
+/-- every variable of the paper point: the instance `Resource/Inputs/Instance/rsa2048.inputs`
 (`P`, `trunc = modN // 2^shT`, `shT = 2015`, `maskBits = 28`, `cb`, `recBase`, `recTop`, the table
 offsets) and the specialization's widths and bases; `modN = RSA2048.N`,
 `baseH = RSA2048Residue.baseH`, `ehLogD = RSA2048.ehD` (the literals are `PaperPointRequires`'s
@@ -173,7 +173,7 @@ theorem f3b1_hi (i t r a : Nat) (hr : r < 7) :
     f3b1 i (t * 14 + 7 + r) a = (TR.pr i - v3a i t r a) % TR.pr i :=
   PointContext.f3b1_hi TR i t r a hr
 
-/-- ★ offset `r` of prime `i`'s stride: the ANF word of the block `r` falls in, or `0`. -/
+/-- offset `r` of prime `i`'s stride: the ANF word of the block `r` falls in, or `0`. -/
 noncomputable def tanfAt (i r : Nat) : Nat :=
   if r < 13696 then anfTab 6 32 (f1 i (r / 64)) (r % 64)
   else if 13696 ≤ r ∧ r < 13760 then anfTab 6 22 (f3c i) (r - 13696)
@@ -182,13 +182,13 @@ noncomputable def tanfAt (i r : Nat) : Nat :=
   else if 31424 ≤ r ∧ r < 31744 then anfTab 5 34 (f4 i ((r - 31424) / 32)) ((r - 31424) % 32)
   else 0
 
-/-- ★ THE PAPER-POINT `Tanf`: entry `x` is offset `x % 32768` of prime `x / 32768`'s stride. -/
+/-- THE PAPER-POINT `Tanf`: entry `x` is offset `x % 32768` of prime `x / 32768`'s stride. -/
 noncomputable def tanfR (x : Nat) : Nat := tanfAt (x / 32768) (x % 32768)
 
 /-- the split width of a phase block: `w4 // 2 = 2` for the loop-4 bases, `w3 = 3` otherwise -/
 def hOfR (base : Nat) : Nat := if 31424 ≤ base % 32768 then 2 else 3
 
-/-- ★ THE PAPER-POINT `Tbar`: the transposed phase table over `tanfR`. -/
+/-- THE PAPER-POINT `Tbar`: the transposed phase table over `tanfR`. -/
 noncomputable def tbarR : Nat → Nat := tbarOf hOfR 8 tanfR
 
 theorem tanfR_at (i r : Nat) (hr : r < 32768) : tanfR (i * 32768 + r) = tanfAt i r := by
@@ -262,7 +262,7 @@ theorem hOfR_lo (base : Nat) (h : base % 32768 < 31424) : 2 ^ hOfR base = 8 := b
 theorem hOfR_hi (base : Nat) (h : 31424 ≤ base % 32768) : 2 ^ hOfR base = 4 := by
   unfold hOfR; rw [if_pos h]; rfl
 
-/-- ★ THE PAPER-POINT CONTEXT: the point's variables, the constructed tables, the instance
+/-- THE PAPER-POINT CONTEXT: the point's variables, the constructed tables, the instance
 arrays, and the record base at the program's declared width `q: top = 1695`
 (`PointContext.pointCtx`). -/
 noncomputable def pctx : Ctx := PointContext.pointCtx params tanfR tbarR TR 1695
@@ -329,7 +329,7 @@ theorem pa_Gpr (j : Nat) : pctx.lookupArr "Gpr" j = ((TR.gr j : Nat) : ℂ) :=
 theorem pa_DLW (j : Nat) : pctx.lookupArr "DLW" j = ((TR.dw j : Nat) : ℂ) :=
   PointContext.lookup_DLW j
 
-/-- ★ the paper-point context carries the instance tables `TR`
+/-- the paper-point context carries the instance tables `TR`
 (`Pmod = primes`, `Gpr = gens`, `DLW = dwT`). -/
 theorem tables_at : TR.At pctx := PointContext.pointCtx_tables
 end vals

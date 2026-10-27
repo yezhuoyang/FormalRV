@@ -24,7 +24,7 @@ variable (FL : Nat) (hFL : 1 ≤ FL) (c : Ctx) (TB : Tables) (u : String → Nat
   (ha : 2 ≤ u "W3a") (x : Nat × Nat × Nat)
 include hFL hu hT G hD hcl ha
 
-/-- ★ the `ensures` writer at a member writes the loop label after the last prime -/
+/-- the `ensures` writer at a member writes the loop label after the last prime -/
 theorem out_basis (hF : 2 * u "P" + u "W1" + u "w1" + u "w4" + 21 ≤ FL)
     (hz : x.1 < 2 ^ u "dim") :
     basisOf gDefs FL (pctx c x) pOut (fun _ ↦ false) = glab TB u (u "P") x := by

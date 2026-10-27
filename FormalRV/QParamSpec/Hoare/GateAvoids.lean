@@ -8,7 +8,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail
 
 theorem ComAvoids.gateCom (dim q : Nat) (g : Gate) (h : gIn (q ≠ ·) g) :

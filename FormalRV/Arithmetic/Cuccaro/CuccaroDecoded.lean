@@ -24,7 +24,7 @@
 import FormalRV.Arithmetic.Cuccaro.CuccaroFull
 import FormalRV.Arithmetic.RippleCarryAdder
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -311,4 +311,4 @@ theorem cuccaro_n_bit_adder_full_primitive
   · exact cuccaro_n_bit_adder_full_read_decode bits q_start a b false ha
   · exact cuccaro_n_bit_adder_full_carry_in_decode bits q_start a b false
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

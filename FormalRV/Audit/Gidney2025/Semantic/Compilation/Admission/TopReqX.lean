@@ -21,7 +21,7 @@ open ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.OnePrimeFramed (holds_conj)
 open FormalRV.Audit.Gidney2025.TopFramed (trow)
 
-/-- ★ **The loop-fit facts the row's `requires` states.** -/
+/-- **The loop-fit facts the row's `requires` states.** -/
 structure TopNumX (u : String → Nat) : Prop where
   W3aD : u "W3a" * u "w3" ≤ u "D"
   resHelp3 : u "resBase" + 3 * (u "W3b" * u "w3") ≤ u "helpBase"

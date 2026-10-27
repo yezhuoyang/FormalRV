@@ -6,7 +6,7 @@
 -/
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.UnfoldAndCarry
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -222,4 +222,4 @@ example :
    choice). The `Gidney.forward_cascade_post_invariant` def above
    remains as historical record of the original Iter 159 attempt. -/
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

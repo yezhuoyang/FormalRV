@@ -8,7 +8,7 @@
 
   ## THE ANSWER TO THE DESIGN QUESTION, UP FRONT
 
-  > ★ **THE DESIGN QUESTION: do `forRange` and `forRangeH` have the SAME unitary?**  They differ
+  > **THE DESIGN QUESTION: do `forRange` and `forRangeH` have the SAME unitary?**  They differ
   > only in `seq` association and composition is associative — **prove or refute**.  If they agree,
   > the language needs **one** loop constructor, not three.
 
@@ -32,7 +32,7 @@
       unrollDown g n  =  unrollAsc (fun k => g (n - 1 - k)) n
 
   i.e. a descending loop's elaborate *is* an ascending loop's elaborate over the reversed cell
-  function.  ⚠ But the reversal lives in the ENVIRONMENT (the binder is bound to `n-1-k`), and the
+  function.  But the reversal lives in the ENVIRONMENT (the binder is bound to `n-1-k`), and the
   source-level rewrite that would make this a `Circ`-to-`Circ` equation needs the body re-indexed
   by `hi-1-v`, i.e. a `substE` under `instantiate`.  That commutation is not available in this
   development, so the collapse of `forRangeDown` is proved at the CELL level and is honestly
@@ -121,7 +121,7 @@ theorem elab_forRangeH_at (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : Va
       = unrollHead (fun k => elabAt genv aenv f ((v, lo.eval env aenv + k) :: env) b) n := by
   rw [elab_forRangeH, hn]
 
-/-- **THE DESCENDING LOOP.**  ⚠ Note the binder: `forRangeDown` has NO `lo`, and the binder takes
+/-- **THE DESCENDING LOOP.**  Note the binder: `forRangeDown` has NO `lo`, and the binder takes
 the value `k` directly — so its cell function is NOT `lo + k`. -/
 theorem elab_forRangeDown_at (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (v : String) (hi : GExpr) (b : Circ) (n : Nat) (hn : hi.eval env aenv = n) :
@@ -129,7 +129,7 @@ theorem elab_forRangeDown_at (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env :
       = unrollDown (fun k => elabAt genv aenv f ((v, k) :: env) b) n := by
   rw [elab_forRangeDown, hn]
 
-/-! ## §1.2 ★★★ THE DESCENDING LOOP IS AN ASCENDING LOOP
+/-! ## §1.2 THE DESCENDING LOOP IS AN ASCENDING LOOP
 
 The first half of the design answer, and it is pure list algebra: `forRangeDown` folds LEFT over the
 REVERSED range, and a left fold over `l.reverse` is a left fold over `l` with the index reflected. -/
@@ -155,7 +155,7 @@ private theorem range_reverse_eq_map : ∀ n : Nat,
         omega
       rw [hl, hr, ih]
 
-/-- **★★★★★ THE DESCENDING UNROLLING IS THE ASCENDING UNROLLING OF THE REFLECTED CELL FUNCTION.**
+/-- **THE DESCENDING UNROLLING IS THE ASCENDING UNROLLING OF THE REFLECTED CELL FUNCTION.**
 ABSTRACT cell function `g`, ABSTRACT trip count `n`, unconditional, `Circ = Circ`.
 
 ⇒ `forRangeDown` contributes NO shape the ascending loop cannot produce.  The language's third loop
@@ -167,7 +167,7 @@ theorem unrollDown_eq_unrollAsc_rev (g : Nat → Circ) (n : Nat) :
 /-- **THE SAME STATEMENT AT THE LANGUAGE LEVEL.**  Elaborating a `forRangeDown` gives literally an
 ASCENDING unrolling — of the body elaborated with the binder bound to `n-1-k`.
 
-⚠ The reflection lives in the ENVIRONMENT, not in the term.  Turning this into a `Circ`-to-`Circ`
+The reflection lives in the ENVIRONMENT, not in the term.  Turning this into a `Circ`-to-`Circ`
 rewrite (`forRangeDown v hi b  ⇝  forRange v 0 hi (b[v := hi-1-v])`) would need `substE` to commute
 with `instantiate`, which this development does not have.  See finding **E-4**. -/
 theorem elab_forRangeDown_as_unrollAsc (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
@@ -178,7 +178,7 @@ theorem elab_forRangeDown_as_unrollAsc (genv : GadgetEnv) (aenv : ArrEnv) (f : N
 
 /-! ## §1.3 `W` — WELL-FORMEDNESS: THE BOUND MUST BE A VARIABLE ACTUALLY IN SCOPE
 
-> **W.** bound is a *bound* variable actually in scope. ⚠ An unbound name evaluates to `0`, so a
+> **W.** bound is a *bound* variable actually in scope. An unbound name evaluates to `0`, so a
 > typo makes a zero-trip loop that elaborates to `skip` — a successful elaboration of nothing.
 
 Three hazards, three theorems.  All are LANGUAGE defects, not proof artefacts. -/
@@ -196,7 +196,7 @@ theorem elab_loops_zero_trip (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env :
    by rw [elab_forRangeH_at genv aenv f env v lo hi b 0 h0, unrollHead_zero],
    by rw [elab_forRangeDown_at genv aenv f env v hi b 0 h0', unrollDown_zero]⟩
 
-/-- ⚠★★★★ **W, HAZARD 1 — A MISSPELLED BOUND IS A SUCCESSFUL ELABORATION OF NOTHING.**
+/-- **W, HAZARD 1 — A MISSPELLED BOUND IS A SUCCESSFUL ELABORATION OF NOTHING.**
 `GExpr.eval`'s `var` arm ends in `.getD 0` (`GateLang.lean:57`), so a name that is not in the
 environment is not an error: it is `0`.  A loop whose upper bound is an unbound name therefore
 makes ZERO trips and elaborates to `Circ.skip` — for ALL THREE constructors, at an ABSTRACT body.
@@ -212,7 +212,7 @@ theorem elab_loops_unbound_bound (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (e
   exact elab_loops_zero_trip genv aenv f env v (.lit 0) (.var nv) b
     (by simp only [hz]; rfl) hz
 
-/-- ⚠★★★ **W, HAZARD 2 — A BACKWARDS RANGE IS ALSO INVISIBLE.**  `hi - lo` is TRUNCATED `Nat`
+/-- **W, HAZARD 2 — A BACKWARDS RANGE IS ALSO INVISIBLE.**  `hi - lo` is TRUNCATED `Nat`
 subtraction, so `lo > hi` does not error and does not warn: it makes zero trips.  ABSTRACT bounds,
 stated through the inequality. -/
 theorem elab_forRange_backwards (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
@@ -220,7 +220,7 @@ theorem elab_forRange_backwards (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (en
     elabAt genv aenv (f + 1) env (.forRange v lo hi b) = Circ.skip := by
   rw [elab_forRange_at genv aenv f env v lo hi b 0 (by omega), unrollAsc_zero]
 
-/-- ⚠★★★ **W, HAZARD 3 — THE BOUND IS READ IN THE OUTER ENVIRONMENT, THE BODY IN THE EXTENDED ONE.**
+/-- **W, HAZARD 3 — THE BOUND IS READ IN THE OUTER ENVIRONMENT, THE BODY IN THE EXTENDED ONE.**
 `instantiate` evaluates `lo` and `hi` in `env` and only then conses `(v, …)` for the body
 (`GateLang.lean:1228-1232`).  So a bound that mentions the binder reads whatever `v` meant OUTSIDE the
 loop — a shadowed parameter, or `0` — and the loop does not diverge, it silently runs the wrong
@@ -236,7 +236,7 @@ theorem elab_forRange_bound_reads_outer (genv : GadgetEnv) (aenv : ArrEnv) (f : 
 `Elab.unrollAsc_ne_unrollHead` already refutes the Layer-1 identification of the two ascending
 loops.  The two theorems below add the other two separations the spec asks for. -/
 
-/-- ⚠★★ **ONE TRIP IS NOT `skip`.**  Unconditional and at an ABSTRACT cell function: the ascending
+/-- **ONE TRIP IS NOT `skip`.**  Unconditional and at an ABSTRACT cell function: the ascending
 unrolling always retains its `skip` SEED as a syntactic `seq` node, so a one-trip loop is never the
 empty circuit — not even when the body is.  (The `N` clause "moves: one trip is not `skip`", in its
 strongest, body-independent form.) -/
@@ -244,11 +244,11 @@ theorem unrollAsc_one_ne_skip (g : Nat → Circ) : unrollAsc g 1 ≠ Circ.skip :
   intro h
   exact Circ.noConfusion h
 
-/-- ⚠★★★ **THE DESCENDING LOOP IS NOT THE ASCENDING ONE.**  At two trips and an ABSTRACT cell
+/-- **THE DESCENDING LOOP IS NOT THE ASCENDING ONE.**  At two trips and an ABSTRACT cell
 function whose first two cells differ, the two unrollings are DIFFERENT circuits — so
 `unrollDown_eq_unrollAsc_rev`'s reflection is doing real work and is not a rewriting of the identity.
 
-⚠ This is a STRUCTURAL separation.  The SEMANTIC separation (the two channels differ) holds only
+This is a STRUCTURAL separation.  The SEMANTIC separation (the two channels differ) holds only
 when the cells fail to commute and is NOT proved here — see finding **E-5**. -/
 theorem unrollDown_ne_unrollAsc (g : Nat → Circ) (hne : g 0 ≠ g 1) :
     unrollDown g 2 ≠ unrollAsc g 2 := by
@@ -260,7 +260,7 @@ theorem unrollDown_ne_unrollAsc (g : Nat → Circ) (hne : g 0 ≠ g 1) :
   injection h' with _ h2
   exact hne h2
 
-/-- ★ **RESTATEMENT OF THE LAYER-1 REFUTATION.**  `Elab.unrollAsc_ne_unrollHead`: the two ascending
+/-- **RESTATEMENT OF THE LAYER-1 REFUTATION.**  `Elab.unrollAsc_ne_unrollHead`: the two ascending
 loops do NOT elaborate to the same circuit, witnessed at the emptiest possible body so that the
 difference is purely `seq` association.  Restated here because it is exactly the premise that makes
 §4's agreement theorems non-trivial. -/
@@ -278,7 +278,7 @@ proved here — where it belongs — not down in the resource section. -/
 ascending composition of `H (base + k)`, at an ABSTRACT environment, ABSTRACT identifiers and
 ABSTRACT fuel.
 
-⚠ `iv ≠ bv` is load-bearing: `instantiate` conses `(iv, …)` before elaborating the body, so a binder
+`iv ≠ bv` is load-bearing: `instantiate` conses `(iv, …)` before elaborating the body, so a binder
 sharing the base parameter's name SHADOWS it (`Ex1_ParallelH.elab_hLayer_capture`).
 
 REUSE: this is `Ex1_ParallelH.elab_hLayer`, restated because that module is a sibling exercise and
@@ -364,7 +364,7 @@ theorem c_eval_comHead {dim : Nat} :
       show c_eval (comHead (fun j => cell (j + 1)) n) (c_eval (cell 0) ρ) = _
       rw [ih, applyCells_shift]
 
-/-- **★★★★★★ THE TWO CHAINS ARE THE SAME CHANNEL.**  ∀ `dim`, ∀ cell function, ∀ trip count — and
+/-- **THE TWO CHAINS ARE THE SAME CHANNEL.**  ∀ `dim`, ∀ cell function, ∀ trip count — and
 with NO side condition whatsoever: the cells may contain measurement, classical feed-forward, any
 `BaseCom` at all.  This is the target-side half of the design answer, and it is strictly stronger
 than a unitary statement. -/
@@ -379,7 +379,7 @@ theorem c_eval_comAsc_eq_comHead {dim : Nat} (cell : Nat → BaseCom dim) (n : N
 
 Stated as an INVARIANT-PRESERVATION principle at an ABSTRACT predicate, which is what "clean if the
 body is" means once the ancilla is a wire rather than a type: whatever "the ancilla is at |0⟩" is
-as a predicate on states, if every trip restores it then so does the loop.  ⚠ The hypothesis is
+as a predicate on states, if every trip restores it then so does the loop.  The hypothesis is
 `∀ k` — PER TRIP.  There is no theorem deriving it from one trip, and §6's
 `index_blind_body_aliases` exhibits the aliasing the spec's second clause warns about. -/
 
@@ -392,7 +392,7 @@ theorem applyCells_preserves {dim : Nat} (Clean : DensityMat dim → Prop)
   | zero => intro ρ h; exact h
   | succ n ih => intro ρ h; exact hstep n _ (ih ρ h)
 
-/-- **★★★★ `A`, FOR THE ASCENDING LOOP.**  If every trip returns the ancilla to `|0⟩`, the loop
+/-- **`A`, FOR THE ASCENDING LOOP.**  If every trip returns the ancilla to `|0⟩`, the loop
 does — at ∀ trip count.  ABSTRACT predicate, ABSTRACT cells. -/
 theorem comAsc_preserves {dim : Nat} (Clean : DensityMat dim → Prop)
     (cell : Nat → BaseCom dim) (hstep : ∀ k ρ, Clean ρ → Clean (c_eval (cell k) ρ))
@@ -430,7 +430,7 @@ noncomputable def matProd {dim : Nat} (u : Nat → BaseUCom dim) : Nat → Squar
   | 0     => 1
   | k + 1 => uc_eval (u k) * matProd u k
 
-/-- ⚠ `0 < dim` is load-bearing and is NOT decoration: `BaseUCom.SKIP = ID 0`, whose matrix is
+/-- `0 < dim` is load-bearing and is NOT decoration: `BaseUCom.SKIP = ID 0`, whose matrix is
 `pad_u dim 0 σi` — the identity only when the register is non-empty (`uc_eval_SKIP_eq_one`).  Both
 chains carry exactly one `SKIP`, so at `dim = 0` both would be the ZERO matrix and the theorem would
 be true for the wrong reason. -/
@@ -466,7 +466,7 @@ theorem uc_eval_ucHead {dim : Nat} (hd : 0 < dim) :
       show uc_eval (ucHead (fun j => u (j + 1)) n) * uc_eval (u 0) = _
       rw [ih, matProd_shift]
 
-/-- **★★★★★★ THE TWO CHAINS ARE THE SAME UNITARY MATRIX.**  ∀ `dim > 0`, ∀ gate function, ∀ trip
+/-- **THE TWO CHAINS ARE THE SAME UNITARY MATRIX.**  ∀ `dim > 0`, ∀ gate function, ∀ trip
 count.  The literal answer to the design question. -/
 theorem uc_eval_ucAsc_eq_ucHead {dim : Nat} (hd : 0 < dim) (u : Nat → BaseUCom dim) (n : Nat) :
     uc_eval (ucAsc u n) = uc_eval (ucHead u n) := by
@@ -519,15 +519,15 @@ theorem toBaseCom_unrollAsc {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Na
       rfl
 
 
-/-- ★★★★★ **THE ASCENDING BRIDGE, WITH THE CELL HYPOTHESIS BOUNDED BY THE TRIP COUNT.**
+/-- **THE ASCENDING BRIDGE, WITH THE CELL HYPOTHESIS BOUNDED BY THE TRIP COUNT.**
 
-⚠ THE UNBOUNDED FORM ABOVE IS UNUSABLE FOR A REAL PARAMETRIC LOOP, AND NOT MARGINALLY SO.  Its
+THE UNBOUNDED FORM ABOVE IS UNUSABLE FOR A REAL PARAMETRIC LOOP, AND NOT MARGINALLY SO.  Its
 `∀ k` demands a lowering for cells the loop never runs, and a `.prog` loop's body typically has NO
 lowering there: `gLoop2`'s trip `u` calls `gLoop2Step(D-1-u, …)`, whose argument `Nat`-truncates to
 `0` past `u = D-1`, so the body at those indices is a DIFFERENT circuit — not merely an unproved
 case but a false one.  The bound `k < n` is exactly the artifact's own loop bound.
 
-★ Same defect, same shape, as `BasisMxLCFold.MxLC_foldl`'s: a lemma over an unrolled loop must
+Same defect, same shape, as `BasisMxLCFold.MxLC_foldl`'s: a lemma over an unrolled loop must
 quantify its per-trip hypotheses by the trip count, or it silently asks about trips off the end.
 Both were found by TRYING TO USE the lemma, not by reading it. -/
 theorem toBaseCom_unrollAsc_lt {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
@@ -546,7 +546,7 @@ theorem toBaseCom_unrollAsc_lt {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off :
       rw [ih (fun k hk => h k (Nat.lt_succ_of_lt hk)), h n (Nat.lt_succ_self n)]
       rfl
 
-/-- **THE HEAD-FIRST BRIDGE.**  ⚠ The induction has to generalise BOTH the cell function and the
+/-- **THE HEAD-FIRST BRIDGE.**  The induction has to generalise BOTH the cell function and the
 target chain, because `unrollHead_succ` peels the FRONT and shifts the body — the asymmetry
 `Elab.lean` records as the reason the two shapes force two proofs. -/
 theorem toBaseCom_unrollHead {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
@@ -617,7 +617,7 @@ theorem forRangeDown_lowers {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv) (f : 
   rw [elab_forRangeDown_at genv aenv f env v hi b n hn]
   exact toBaseCom_unrollDown aenv env off _ cell n hcell
 
-/-- **★★★★★★ THE DESIGN ANSWER, PART 1 — THE TWO ASCENDING LOOPS ARE THE SAME CHANNEL.**
+/-- **THE DESIGN ANSWER, PART 1 — THE TWO ASCENDING LOOPS ARE THE SAME CHANNEL.**
 
 Both spellings of the loop lower (the `Option` is discharged, not assumed), and their DENSITY
 channels are equal as functions.  ∀ `dim`, ∀ trip count, ∀ body — including a body containing
@@ -640,10 +640,10 @@ theorem forRangeH_same_channel {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv) (f
    forRangeH_lowers genv aenv f env off v lo hi b n hn cell hcell,
    c_eval_comAsc_eq_comHead cell n⟩
 
-/-- **★★★★★★ THE DESIGN ANSWER, PART 2 — …AND THE SAME UNITARY MATRIX.**
+/-- **THE DESIGN ANSWER, PART 2 — …AND THE SAME UNITARY MATRIX.**
 
 On the measurement-free fragment, both spellings extract to a `BaseUCom` and the two matrices are
-EQUAL (not merely equal up to phase, and not merely equal as channels).  ⚠ `0 < dim` is required and
+EQUAL (not merely equal up to phase, and not merely equal as channels).  `0 < dim` is required and
 is attributable: it is the `SKIP` seed both chains carry. -/
 theorem forRangeH_same_unitary {dim : Nat} (hd : 0 < dim) (genv : GadgetEnv) (aenv : ArrEnv)
     (f : Nat) (env : VarEnv) (off : Nat) (v : String) (lo hi : GExpr) (b : Circ) (n : Nat)
@@ -663,7 +663,7 @@ theorem forRangeH_same_unitary {dim : Nat} (hd : 0 < dim) (genv : GadgetEnv) (ae
       Option.bind_some]
     exact comUnitary_comHead n cell u hu
 
-/-- **★★★★ THE `A` OBLIGATION, END TO END.**  If every trip of the loop restores the ancilla
+/-- **THE `A` OBLIGATION, END TO END.**  If every trip of the loop restores the ancilla
 invariant, the whole loop does — at ∀ trip count, ∀ fuel, ∀ environment, ABSTRACT body, ABSTRACT
 invariant.  This is `comAsc_preserves` composed with §4's lowering. -/
 theorem forRange_preserves {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
@@ -683,19 +683,19 @@ theorem forRange_preserves {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv) (f : N
 
 > **R.** count: `Σ_{k<n} cost(b[k])`, `= n · cost b` when body cost is index-independent | depth:
 > `= depth b` if the bodies' supports are **pairwise disjoint** (the B1 case); `= n · depth b` if
-> they share a wire (the I1 case). ★ **All parallelism lives in this one spec.**
+> they share a wire (the I1 case). **All parallelism lives in this one spec.**
 
 Independent of §1–§4: nothing below mentions a state, a matrix or a `BaseCom`. -/
 
 /-! ## §5.1 THE COUNT — through the SHIPPED symbolic walk
 
-⚠★★★ **THE RESOURCE PATH ALREADY TREATS THE TWO ASCENDING LOOPS AS ONE.**  `Circ.costSymN`'s
+**THE RESOURCE PATH ALREADY TREATS THE TWO ASCENDING LOOPS AS ONE.**  `Circ.costSymN`'s
 `forRange` and `forRangeH` arms emit the SAME `CostExpr.sum` (`CostSym.lean:131-132`), and
 `Circ.costN?` (`GateLang.lean:1164`) and `Circ.wires` (`GateLang.lean:717`) go further: there the
 two constructors LITERALLY SHARE one match arm.  So the count half of the R-spec
 cannot distinguish them EVEN IN PRINCIPLE — the distinction is carried only by `instantiate`. -/
 
-/-- ⚠★★★ **THE COUNT CANNOT SEE THE DIFFERENCE.**  Definitional, at an ABSTRACT body and ABSTRACT
+/-- **THE COUNT CANNOT SEE THE DIFFERENCE.**  Definitional, at an ABSTRACT body and ABSTRACT
 bounds: the shipped symbolic cost of the two ascending loops is literally the same expression. -/
 theorem costSym_forRange_eq_forRangeH (v : String) (lo hi : GExpr) (b : Circ) :
     Circ.costSym (.forRange v lo hi b) = Circ.costSym (.forRangeH v lo hi b) := rfl
@@ -746,7 +746,7 @@ theorem foldl_cost_const (c : Cost) : ∀ (l : List Nat) (g : Nat → Cost) (ini
         ih g (init + c) (fun j hj => h j (List.mem_cons_of_mem _ hj))]
       simpa using cost_add_scale init c ks.length
 
-/-- **★★★★★ `Σ_{k<n} cost(b[k]) = n · cost b`.**  ∀ trip count, ∀ environment, at an ABSTRACT cost
+/-- **`Σ_{k<n} cost(b[k]) = n · cost b`.**  ∀ trip count, ∀ environment, at an ABSTRACT cost
 expression: when the body's cost does not depend on the loop index, the loop's cost is the trip
 count times the body's cost.  This is the paper-tally shape, derived rather than assumed. -/
 theorem eval_sum_const (v : String) (lo hi : GExpr) (ce : CostExpr) (env : VarEnv) (aenv : ArrEnv)
@@ -769,7 +769,7 @@ theorem eval_sumDown_const (v : String) (hi : GExpr) (ce : CostExpr) (env : VarE
     List.length_reverse, List.length_range]
   exact cost_zero_add _
 
-/-! ## §5.2 ★★★★★★ THE DEPTH — A LAYERING, BECAUSE THE TREE HAS NONE
+/-! ## §5.2 THE DEPTH — A LAYERING, BECAUSE THE TREE HAS NONE
 
 `Lang/Unitary.lean` §7 records the gap in terms:
 
@@ -863,7 +863,7 @@ theorem run_outside : ∀ (l : List (List Nat)) (t : Nat → Nat) (w : Nat),
       simp only [List.flatten_cons, List.mem_append, not_or] at hw
       rw [run, ih _ _ hw.2, step, if_neg hw.1]
 
-/-- ★ **LOCALITY — THE LEMMA PARALLELISM RESTS ON.**  The schedule of a gate sequence, restricted to
+/-- **LOCALITY — THE LEMMA PARALLELISM RESTS ON.**  The schedule of a gate sequence, restricted to
 the wires it touches, depends only on the initial ready-times of those wires.  ⇒ two gate sequences
 on disjoint wires cannot see each other. -/
 theorem run_congr : ∀ (l : List (List Nat)) (t₁ t₂ : Nat → Nat),
@@ -888,7 +888,7 @@ theorem run_congr : ∀ (l : List (List Nat)) (t₁ t₂ : Nat → Nat),
             step, step, if_pos hw, if_pos hw, hpk]
       · exact ih _ _ hstep w hw
 
-/-- **★★★★★★ DISJOINT SUPPORTS ⇒ THE DEPTHS DO NOT ADD, THEY MAX.**  ∀ two gate sequences whose
+/-- **DISJOINT SUPPORTS ⇒ THE DEPTHS DO NOT ADD, THEY MAX.**  ∀ two gate sequences whose
 wire sets are disjoint.  This is the entire content of "gates on disjoint wires share a layer", and
 every parallelism claim below is a corollary. -/
 theorem layerDepth_append_of_disjoint (l₁ l₂ : List (List Nat))
@@ -906,7 +906,7 @@ theorem layerDepth_append_of_disjoint (l₁ l₂ : List (List Nat))
   simp only [layerDepth, List.flatten_append, run_append, peak_append]
   rw [peak_congr hone, peak_congr htwo]
 
-/-- **★★★★★ A SHARED WIRE SERIALISES.**  If EVERY gate touches wire `q`, the schedule advances `q`
+/-- **A SHARED WIRE SERIALISES.**  If EVERY gate touches wire `q`, the schedule advances `q`
 by at least one layer per gate. -/
 theorem run_shared_ge (q : Nat) : ∀ (l : List (List Nat)), (∀ W ∈ l, q ∈ W) →
     ∀ t : Nat → Nat, t q + l.length ≤ run l t q := by
@@ -925,7 +925,7 @@ theorem run_shared_ge (q : Nat) : ∀ (l : List (List Nat)), (∀ W ∈ l, q ∈
       simp only [List.length_cons]
       omega
 
-/-- **★★★★★ THE `I1` CASE — NO PARALLELISM AT ALL.**  If every gate touches a common wire, the depth
+/-- **THE `I1` CASE — NO PARALLELISM AT ALL.**  If every gate touches a common wire, the depth
 is at least the gate count.  ∀ gate sequence, ∀ shared wire. -/
 theorem length_le_layerDepth (q : Nat) (l : List (List Nat)) (h : ∀ W ∈ l, q ∈ W) :
     l.length ≤ layerDepth l := by
@@ -940,7 +940,7 @@ theorem length_le_layerDepth (q : Nat) (l : List (List Nat)) (h : ∀ W ∈ l, q
       simp only [zeroT, Nat.zero_add] at h1
       omega
 
-/-- **★★★★★ THE `B2` CASE, EXACTLY.**  A chain of single-wire gates on ONE wire has depth equal to
+/-- **THE `B2` CASE, EXACTLY.**  A chain of single-wire gates on ONE wire has depth equal to
 its length — `n` gates, `n` layers.  The deliberate contrast to the parallel band. -/
 theorem layerDepth_of_all_singleton (q : Nat) : ∀ (l : List (List Nat)), (∀ W ∈ l, W = [q]) →
     layerDepth l = l.length := by
@@ -979,7 +979,7 @@ theorem layerDepth_of_all_singleton (q : Nat) : ∀ (l : List (List Nat)), (∀ 
       simp only [zeroT, Nat.zero_add] at this
       omega
 
-/-- A single gate is one layer.  ⚠ NOT `rfl`: `step` decides `w ∈ W`, and at an ABSTRACT wire `q`
+/-- A single gate is one layer.  NOT `rfl`: `step` decides `w ∈ W`, and at an ABSTRACT wire `q`
 the test `q ∈ [q]` does not reduce definitionally — which is exactly why this is a theorem and why
 none of the depth claims in this file is a closed-term evaluation. -/
 theorem layerDepth_single (q : Nat) : layerDepth [[q]] = 1 := by
@@ -1048,7 +1048,7 @@ theorem length_concatUpto (cs : Nat → List (List Nat)) (m : Nat) (h : ∀ k, (
       rw [List.length_append, ih, h n]
       ring
 
-/-- **★★★★★★ THE `B1` CASE — PAIRWISE-DISJOINT TRIPS DO NOT ADD DEPTH.**  ∀ trip count, at an
+/-- **THE `B1` CASE — PAIRWISE-DISJOINT TRIPS DO NOT ADD DEPTH.**  ∀ trip count, at an
 ABSTRACT per-trip gate sequence: if no two trips share a wire, the loop's depth is the LARGEST
 single trip's depth, not the sum.  **This is the entire parallelism claim of the E1 spec.** -/
 theorem layerDepth_concatUpto_of_disjoint (cs : Nat → List (List Nat))
@@ -1081,13 +1081,13 @@ end Sched
 the class `NORM.md` §2 exempts (`cost?`, `wires`, `footprint`, `wireBound`) — its result is a list
 of `Nat`s, not a state, a matrix, a probability or a rival IR.
 
-⚠ It is `none` on precisely the three constructors `Circ.toBaseCom` refuses (`.call`, `.prim`,
+It is `none` on precisely the three constructors `Circ.toBaseCom` refuses (`.call`, `.prim`,
 `.inv`), so a gadget that was never inlined can never be reported as free.  The `.ctrl` and `.cif`
 arms put the control / condition wire into EVERY cell of the body, which is the honest reading:
 a controlled block's gates all touch the control, so none of them can be scheduled in parallel with
 anything else on that wire.
 
-⚠⚠ **SCOPE, STATED SO IT IS NOT OVER-READ.**  The three loop arms mirror `Circ.wires`'
+**SCOPE, STATED SO IT IS NOT OVER-READ.**  The three loop arms mirror `Circ.wires`'
 (`GateLang.lean:717`) folds so that `cellsOf` is total on the `comReady` fragment, but NOTHING BELOW
 USES THEM: every depth theorem in this file is stated on the ELABORATED circuit, where no loop node
 survives, and the agreement between the loop arms and the elaborated form is NOT proved.  Do not
@@ -1154,7 +1154,7 @@ resource path: elaborate first, then schedule. -/
 def circLayerDepth (aenv : ArrEnv) (env : VarEnv) (c : Circ) : Option Nat :=
   (cellsOf aenv c env).map Sched.layerDepth
 
-/-- ⚠★★★ **THE REFUSAL IS LIVE.**  An un-inlined gadget call has NO gate sequence and therefore NO
+/-- **THE REFUSAL IS LIVE.**  An un-inlined gadget call has NO gate sequence and therefore NO
 depth — it is never silently reported as zero.  (`Circ.wires` reports `[]` for a `.call`, which is
 exactly the vacuity `WiresFootprint.lean` §7 is built around; `cellsOf` refuses instead.) -/
 theorem cellsOf_call (aenv : ArrEnv) (env : VarEnv) (n : String) (args : List GExpr) :
@@ -1181,7 +1181,7 @@ theorem cellsOf_unrollAsc (aenv : ArrEnv) (env : VarEnv) (g : Nat → Circ)
       rw [unrollAsc_succ]
       exact cellsOf_seq aenv env _ _ _ _ ih (h n)
 
-/-- ★★★★ **…AND SO IS THE HEAD-FIRST UNROLLING'S — THE SAME LIST.**  The two ascending loops do not
+/-- **…AND SO IS THE HEAD-FIRST UNROLLING'S — THE SAME LIST.**  The two ascending loops do not
 merely have the same COUNT, they have the same GATE SEQUENCE; so every schedule-derived quantity
 (depth, layer widths, qubit-time) agrees too, by construction. -/
 theorem cellsOf_unrollHead (aenv : ArrEnv) (env : VarEnv) :
@@ -1198,7 +1198,7 @@ theorem cellsOf_unrollHead (aenv : ArrEnv) (env : VarEnv) :
         (ih (fun k => g (k + 1)) (fun j => cs (j + 1)) (fun k => h (k + 1)))]
       rw [Sched.concatUpto_shift]
 
-/-- **★★★★★★ THE TWO ASCENDING LOOPS HAVE THE SAME DEPTH.**  The third strength of the design
+/-- **THE TWO ASCENDING LOOPS HAVE THE SAME DEPTH.**  The third strength of the design
 answer, and the one on the RESOURCE path: same gate sequence ⇒ same schedule ⇒ same depth, at
 ∀ trip count, ∀ environment, ABSTRACT body. -/
 theorem circLayerDepth_forRangeH_eq (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
@@ -1214,11 +1214,11 @@ theorem circLayerDepth_forRangeH_eq (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
 
 /-! ### §5.2.4 THE TWO SIDES OF THE PARALLELISM SPEC, AS THEOREMS ABOUT REAL GADGETS -/
 
-/-- **★★★★★★ `B1` — `n` GATES, DEPTH `1`.**  The parallel Hadamard band: `for i in 0..<n do H(base+i)`
+/-- **`B1` — `n` GATES, DEPTH `1`.**  The parallel Hadamard band: `for i in 0..<n do H(base+i)`
 elaborated at an ABSTRACT `base` and an ABSTRACT `n`, with the loop binder distinct from the base
 parameter.  Its gate sequence has `n` gates and its ASAP depth is `1`, for every `n ≥ 1`.
 
-⚠ The wire-disjointness is not assumed: it is DISCHARGED from `base + i ≠ base + j`, which is the
+The wire-disjointness is not assumed: it is DISCHARGED from `base + i ≠ base + j`, which is the
 obligation the spec says "*is* the obligation". -/
 theorem hBand_depth_one (aenv : ArrEnv) (env : VarEnv) (base n : Nat) :
     circLayerDepth aenv env (unrollAsc (fun k => Circ.H (.lit (base + k))) (n + 1)) = some 1 := by
@@ -1250,7 +1250,7 @@ theorem hBand_gate_count (aenv : ArrEnv) (env : VarEnv) (base n : Nat) :
   rw [Sched.length_concatUpto _ 1 (fun _ => rfl) n]
   omega
 
-/-- **★★★★★★ `B2` / `I1` — `n` GATES, DEPTH `n`.**  The same loop shape, same trip count, with the
+/-- **`B2` / `I1` — `n` GATES, DEPTH `n`.**  The same loop shape, same trip count, with the
 body on ONE wire (the phase ladder of spec §B2, and the abstract shape of the carry chain of §I1).
 Its depth is `n`, not `1`.
 
@@ -1267,7 +1267,7 @@ theorem sameWire_ladder_depth_n (aenv : ArrEnv) (env : VarEnv) (q n : Nat) :
     obtain ⟨i, _, hWi⟩ := Sched.mem_concatUpto _ W n hW
     simpa using hWi
 
-/-- ⚠★★★★ **THE GENERAL LOWER BOUND — A SHARED WIRE COSTS `n · depth b`.**  Not restricted to
+/-- **THE GENERAL LOWER BOUND — A SHARED WIRE COSTS `n · depth b`.**  Not restricted to
 single-gate bodies: if EVERY gate of EVERY trip touches a common wire, the loop's depth is at least
 the total gate count, which is `n` times the per-trip gate count.  ∀ trip count, ABSTRACT body. -/
 theorem loop_depth_ge_of_shared_wire (q : Nat) (cs : Nat → List (List Nat)) (m : Nat)
@@ -1287,7 +1287,7 @@ theorem loop_depth_ge_of_shared_wire (q : Nat) (cs : Nat → List (List Nat)) (m
 the claim is about the resource path as a whole: `elab → cellsOf → layerDepth` for the depth, and
 `elab-free costSymN → CostExpr.eval` for the count. -/
 
-/-- **★★★★★★ THE HEADLINE R-SPEC.**  For the spec's own §B1 gadget, at ∀ base, ∀ width `n+1`,
+/-- **THE HEADLINE R-SPEC.**  For the spec's own §B1 gadget, at ∀ base, ∀ width `n+1`,
 ∀ environment, ∀ fuel, ∀ identifiers with the binder distinct from the base parameter:
 
   * the SOURCE loop elaborates to a band of exactly `n+1` gates, and
@@ -1306,10 +1306,10 @@ theorem hBandLoop_count_and_depth (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (
   rw [elab_hBandLoop genv aenv f env bv nv iv hne, hb, hn]
   exact ⟨hBand_gate_count aenv env base (n + 1), hBand_depth_one aenv env base n⟩
 
-/-- **★★★★★ …AND THE SAME COUNT THROUGH THE SHIPPED SYMBOLIC COST WALK.**  `n` Clifford gates and
+/-- **…AND THE SAME COUNT THROUGH THE SHIPPED SYMBOLIC COST WALK.**  `n` Clifford gates and
 nothing else, as an EXPRESSION in the width parameter, evaluated at ∀ `n`.
 
-⚠ Note the fuel: `0`.  The count must be taken on the PARAMETRIC term — elaborating first would
+Note the fuel: `0`.  The count must be taken on the PARAMETRIC term — elaborating first would
 unroll the loop at a concrete width and destroy the ∀-quantifier the R-spec is made of. -/
 theorem hBandLoop_cost (bv nv iv : String) (env : VarEnv) (aenv : ArrEnv) (genv : GadgetEnv)
     (n : Nat) (hn : (GExpr.var nv).eval env aenv = n) :
@@ -1325,13 +1325,13 @@ theorem hBandLoop_cost (bv nv iv : String) (env : VarEnv) (aenv : ArrEnv) (genv 
 
 /-! # §6. NON-VACUITY AND THE ATTRIBUTABLE NEGATIVE CONTROLS -/
 
-/-- ⚠★★ **THE SCHEDULER IS NOT DEGENERATE.**  A single gate has depth `1`, and the empty program has
+/-- **THE SCHEDULER IS NOT DEGENERATE.**  A single gate has depth `1`, and the empty program has
 depth `0` — so `layerDepth` is not the constant `0` that would make every parallelism theorem
 vacuous. -/
 theorem layerDepth_nondegenerate (q : Nat) :
     Sched.layerDepth [] = 0 ∧ Sched.layerDepth [[q]] = 1 := ⟨rfl, Sched.layerDepth_single q⟩
 
-/-- ⚠★★★★ **THE ALIASING HAZARD OF THE `A` CLAUSE, WITNESSED.**  A body that IGNORES the loop index
+/-- **THE ALIASING HAZARD OF THE `A` CLAUSE, WITNESSED.**  A body that IGNORES the loop index
 puts every trip on the SAME wires.  The spec's `A` clause ("bodies do not alias each other's
 ancillas across trips") is therefore not automatic, and the failure is silent: the program
 elaborates, lowers, and costs exactly as the disjoint one does — only the DEPTH differs, `n`
@@ -1355,7 +1355,7 @@ theorem index_blind_body_aliases (aenv : ArrEnv) (env : VarEnv) (base n : Nat) :
   rw [Sched.length_concatUpto _ 1 (fun _ => rfl) (n + 1)]
   omega
 
-/-- ⚠★★★ **THE `A` PRINCIPLE IS NOT VACUOUS.**  Its hypothesis is satisfiable at an ABSTRACT
+/-- **THE `A` PRINCIPLE IS NOT VACUOUS.**  Its hypothesis is satisfiable at an ABSTRACT
 invariant and ABSTRACT cells: the identity chain preserves everything.  (Without this, §2.2 could
 be a true statement about an empty class of loops.) -/
 theorem comAsc_preserves_inhabited {dim : Nat} (Clean : DensityMat dim → Prop) (n : Nat)
@@ -1374,7 +1374,7 @@ private theorem H_body_cell {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv) (f : 
   rw [elab_H, hm]
   rfl
 
-/-- ⚠★★★ **THE C-SPEC IS NOT VACUOUS.**  All the hypotheses of §4 are JOINTLY satisfiable at
+/-- **THE C-SPEC IS NOT VACUOUS.**  All the hypotheses of §4 are JOINTLY satisfiable at
 ABSTRACT parameters: a real parametric loop over a real gate, at ∀ width, ∀ base, ∀ trip count,
 ∀ environment, ∀ offset, ∀ fuel — with the cells NAMED, so the conclusion has content. -/
 theorem forRange_lowers_inhabited {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
@@ -1386,7 +1386,7 @@ theorem forRange_lowers_inhabited {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv)
   forRange_lowers genv aenv (f + 1) env off v lo hi (Circ.H (.var v)) n hn _
     (fun k => H_body_cell genv aenv f env off v lo k)
 
-/-- ⚠★★★★ **THE DESIGN ANSWER IS NOT VACUOUS, CHANNEL FORM.**  Every hypothesis of
+/-- **THE DESIGN ANSWER IS NOT VACUOUS, CHANNEL FORM.**  Every hypothesis of
 `forRangeH_same_channel` is met on a real parametric loop, at ∀ `dim`, ∀ trip count, ∀ environment,
 ∀ offset, ∀ fuel.  Without this, "the two loops have the same channel" could be a true statement
 about an empty class of loops. -/
@@ -1402,7 +1402,7 @@ theorem forRangeH_same_channel_inhabited {dim : Nat} (genv : GadgetEnv) (aenv : 
   forRangeH_same_channel genv aenv (f + 1) env off v lo hi (Circ.H (.var v)) n hn _
     (fun k => H_body_cell genv aenv f env off v lo k)
 
-/-- ⚠★★★★ **…AND UNITARY FORM.**  Both hypotheses of `forRangeH_same_unitary` — the lowering AND the
+/-- **…AND UNITARY FORM.**  Both hypotheses of `forRangeH_same_unitary` — the lowering AND the
 extraction — are met at once, so the one-call entry point `circUnitary?` really does return a NAMED
 unitary for both spellings, and the two matrices really are equal. -/
 theorem forRangeH_same_unitary_inhabited {dim : Nat} (hd : 0 < dim) (genv : GadgetEnv)
@@ -1417,7 +1417,7 @@ theorem forRangeH_same_unitary_inhabited {dim : Nat} (hd : 0 < dim) (genv : Gadg
   forRangeH_same_unitary hd genv aenv (f + 1) env off v lo hi (Circ.H (.var v)) n hn _ _
     (fun k => H_body_cell genv aenv f env off v lo k) (fun _ => rfl)
 
-/-- ⚠★★★ **THE ZERO-TRIP CASE IS COMPUTED, NOT OMITTED.**  At `n = 0` all three loops lower to
+/-- **THE ZERO-TRIP CASE IS COMPUTED, NOT OMITTED.**  At `n = 0` all three loops lower to
 `Com.cskip`, whose channel is the identity — TRUE, and the case where every `S` claim degenerates.
 This is the `N` clause's "false at: `n = 0`" made explicit rather than hidden. -/
 theorem loops_zero_trip_lower {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
@@ -1432,14 +1432,14 @@ theorem loops_zero_trip_lower {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv) (f 
   obtain ⟨ha, hh, hd⟩ := elab_loops_zero_trip genv aenv f env v lo hi b h0 h0'
   exact ⟨by rw [ha]; rfl, by rw [hh]; rfl, by rw [hd]; rfl⟩
 
-/-- ⚠★★★ **THE RESOURCE ENTRY POINT REFUSES AN UN-INLINED LOOP BODY.**  A loop whose body is a
+/-- **THE RESOURCE ENTRY POINT REFUSES AN UN-INLINED LOOP BODY.**  A loop whose body is a
 gadget CALL has no symbolic cost — so a loop can never report a cost of `0` because its body was
 never inlined. -/
 theorem circCostSym?_forRange_call_none (v : String) (lo hi : GExpr) (nm : String)
     (args : List GExpr) (env : VarEnv) (genv : GadgetEnv) (aenv : ArrEnv) :
     circCostSym? (.forRange v lo hi (.call nm args MapExpr.idM)) env genv aenv 0 = none := rfl
 
-/-- ⚠★★★ …and so does the DEPTH entry point, on the same term. -/
+/-- …and so does the DEPTH entry point, on the same term. -/
 theorem circLayerDepth_forRange_call_none (v : String) (lo hi : GExpr) (nm : String)
     (args : List GExpr) (env : VarEnv) (aenv : ArrEnv) (n : Nat)
     (hn : hi.eval env aenv - lo.eval env aenv = n + 1) :
@@ -1478,7 +1478,7 @@ of the source rather than a proof.
   schedules.  `Lang/Unitary.lean` §7 names this as an open PATH GAP.  §5.2 closes it for the loop
   fragment: `Sched.layerDepth` is an ASAP scheduler over gate footprints, `cellsOf` is the `Circ`
   side, and `Sched.layerDepth_append_of_disjoint` is the parallelism theorem everything rests on.
-  ⚠ **What is NOT closed**, three things, none of them worked around:
+  **What is NOT closed**, three things, none of them worked around:
   (i) `layerDepth` is not proved SUBADDITIVE (`layerDepth (l₁ ++ l₂) ≤ layerDepth l₁ + layerDepth l₂`),
   which is what a general "depth of a loop `≤ n · depth b`" UPPER bound would need.  The disjoint
   case is proved EXACTLY (`layerDepth_concatUpto_of_disjoint`), the fully-shared single-wire case is

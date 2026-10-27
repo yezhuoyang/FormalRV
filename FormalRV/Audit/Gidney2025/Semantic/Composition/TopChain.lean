@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopStart
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopMz
 
 /-!
-★★ The top's six statements composed on the branch invariant, from the callees' parsed rows
+The top's six statements composed on the branch invariant, from the callees' parsed rows
 alone: the Hadamards and `gApproxModexp` (`start_inv`), `mzDescending` with its records
 forgotten, and in the gradient frame `gGradientPrep` and the two `gQftMeasure` readouts. The
 result is keyed on the two readout words; each branch is the uniform family over the exponent and

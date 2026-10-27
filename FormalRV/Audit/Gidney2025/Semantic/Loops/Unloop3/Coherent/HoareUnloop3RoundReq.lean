@@ -104,7 +104,7 @@ def roundValBody : SProp' :=
       (((SExpr.app "pAt" [.var "i"]).sub (.app "lookup3aVal" l3Args)).mod
         (.app "pAt" [.var "i"])))
 
-/-- ★ The round-values body as numbers. -/
+/-- The round-values body as numbers. -/
 theorem roundVal_read (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat → Nat)
     (hw : ∀ s, ck.lookupVar s = (w s : ℂ))
     (ht : ∀ n, ck.lookupArr "Tanf" n = (tanf n : ℂ)) (T : Tables) (hT : T.At ck)
@@ -228,7 +228,7 @@ theorem tabsAt_unk2 (v : String → Nat) (tanf tb : Nat → Nat) (k2 : Nat)
   obtain ⟨h1, h2, h3, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
 
-/-- ★ The round's `requires`, as numbers. -/
+/-- The round's `requires`, as numbers. -/
 structure RoundNum (T : Tables) (v : String → Nat) (tanf tb : Nat → Nat) : Prop where
   geo : Geometry v
   mod_p : v "modulus" = T.pr (v "i")

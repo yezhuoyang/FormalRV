@@ -51,7 +51,7 @@ def pprPreN (ab pp k cb z : Nat) : Nat :=
 /-- the band cleared -/
 def pprQ (pp k z : Nat) : Nat := setRegN z pp (2 ^ k) 0
 
-/-- ★ the release on every admitted word pair, its records forgotten -/
+/-- the release on every admitted word pair, its records forgotten -/
 theorem ppr_margAction {dim k ab pp cb : Nat} (hsep : ab + k ≤ pp) (hcb : pp + 2 ^ k ≤ cb)
     (hcbd : cb + pprM k ≤ dim) :
     MargAction (ppReleaseCom dim k ab pp cb lamCZ) (pprPreN ab pp k cb)
@@ -211,7 +211,7 @@ theorem ppr_block (F dim k ab pp cb : Nat) (c : Ctx) (hc : Binds c (pprBinds dim
   · exact block_of_not_req newPPR newDefs (F + 5) dim c _ ppr_binders
       (fun g hr ↦ hG (ppr_geom (F + 5) _ (hc.amp g) hr))
 
-/-- ★★ **`powerProductRelease`, the parsed call and its row.** -/
+/-- **`powerProductRelease`, the parsed call and its row.** -/
 theorem ppr_parsedCall (F G dim k ab pp cb : Nat) (c : Ctx)
     (hc : Binds c (pprBinds dim k ab pp cb)) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

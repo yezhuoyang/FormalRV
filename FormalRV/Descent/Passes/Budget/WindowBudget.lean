@@ -79,7 +79,7 @@ theorem sum_const_three (n : Nat) : ((List.range n).map (fun _ ↦ 3)).sum = 3 *
   | zero => rfl
   | succ n ih => rw [List.range_succ, List.map_append, List.sum_append, ih]; simp; ring
 
-/-- ★ **The readout loop requests `windowCount` rotations.** -/
+/-- **The readout loop requests `windowCount` rotations.** -/
 theorem windowLoopE_eval (ae : ArrEnv) (env : VarEnv) (nm we na : Nat)
     (hnm : (GExpr.var "numMults").eval env ae = nm) (hwe : (GExpr.var "wExp").eval env ae = we)
     (hna : (GExpr.var "nA").eval env ae = na) :
@@ -115,7 +115,7 @@ def windowBound : SExpr :=
 theorem lookupArr_withVar (c : Ctx) (s : String) (z : ℂ) :
     (c.withVar s z).lookupArr = c.lookupArr := rfl
 
-/-- ★★ **The printed budget is at least `δ` per request**, when every `synthEps` entry is. -/
+/-- **The printed budget is at least `δ` per request**, when every `synthEps` entry is. -/
 theorem windowBound_ge (de : DefEnv) (fuel : Nat) (c : Ctx) (nm we na : Nat) (δ : ℝ)
     (hnm : c.lookupVar "numMults" = (nm : ℂ)) (hwe : c.lookupVar "wExp" = (we : ℂ))
     (hna : c.lookupVar "nA" = (na : ℂ))
@@ -181,7 +181,7 @@ def windowLoopR : ReqE :=
           (.add (.var "i") (.mul (.var "m") (.var "wExp")))
           (.add (.req windowDepth) (.add (.req windowDepth) (.req windowDepth))))))
 
-/-- ★ **The readout's budget, each request of depth `e` costing `w e`.** -/
+/-- **The readout's budget, each request of depth `e` costing `w e`.** -/
 noncomputable def windowWeight (w : Nat → ℝ) (nm we na : Nat) : ℝ :=
   ((List.range nm).map (fun m ↦ ((List.range we).map (fun i ↦
     ((List.range (i + m * we - na * (m * we / na))).map (fun j ↦
@@ -203,7 +203,7 @@ theorem windowLoopR_eval (w : Nat → ℝ) (ae : ArrEnv) (env : VarEnv) (nm we n
   simp only [List.sum_map_mul_left]
   ring
 
-/-- ★★ **The printed budget is at least the depth-weighted budget**, when every `synthEps[k]` is at
+/-- **The printed budget is at least the depth-weighted budget**, when every `synthEps[k]` is at
 least `w k`. -/
 theorem windowBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nm we na : Nat) (w : Nat → ℝ)
     (hnm : c.lookupVar "numMults" = (nm : ℂ)) (hwe : c.lookupVar "wExp" = (we : ℂ))

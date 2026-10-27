@@ -31,7 +31,7 @@ open FormalRV.Audit.ShorSucceedsWithBoundedProbability
 acts as the identity (its bit agrees with `f`) or annihilates (it disagrees) — so the fold is the
 identity exactly when every cell agrees, and `0` otherwise.  There is no third case.
 
-⚠ `projFold_mul_f_to_vec` and `bandProj_mul_f_to_vec` USED TO BE DECLARED HERE.  Nothing in
+`projFold_mul_f_to_vec` and `bandProj_mul_f_to_vec` USED TO BE DECLARED HERE.  Nothing in
 either mentions a program, a lane or an artifact — they are facts about `bandProj` and
 `f_to_vec`, i.e. about the layer that DEFINES those.  Keeping them here made them unreachable
 from any `Semantic/` module, because this file sits ABOVE the lane aggregators
@@ -66,15 +66,15 @@ all-`|0⟩` state exactly one value carries weight — `v = 0` — and that is t
 `outcomes` predicate rejects.  So the sum is empty of mass: every term is `0`, for one of two
 DIFFERENT reasons, and neither reason covers the other. -/
 
-/-! ⚠⚠ **`eventWidth` USED TO BE DECLARED HERE, AND THAT IS WHY IT COULD DRIFT.**  It was a local
+/-! **`eventWidth` USED TO BE DECLARED HERE, AND THAT IS WHY IT COULD DRIFT.**  It was a local
 `abbrev` restating `eventProb`'s window width — so a repair to `eventProb` left this copy behind
 and the two silently disagreed.  It now lives WITH the definition it describes, in
 `QParamSpec/QParamMeaning.lean` (`Meaning.eventWidth`), which this file already opens; there is one
-copy and it cannot fall out of step.  ★ It is also no longer the band WIDTH: since 2026-09-04 the
+copy and it cannot fall out of step.  It is also no longer the band WIDTH: since 2026-09-04 the
 window is the maximum band EXTENT, so that a band written at a nonzero offset is inside it. -/
 
 open Classical in
-/-- ★★★★★ **A CIRCUIT THAT OUTPUTS ZEROS GIVES THE EVENT PROBABILITY ZERO.** -/
+/-- **A CIRCUIT THAT OUTPUTS ZEROS GIVES THE EVENT PROBABILITY ZERO.** -/
 theorem eventProb_zeros_eq_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (pr : SProp')
     (hw : ∀ j, j < eventWidth de fuel c pr → c.recBase + j < dim)
     (hfail : ¬ SProp'.holds de fuel { c with regs := fun _ => false } pr) :
@@ -118,7 +118,7 @@ theorem eventProb_zeros_eq_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
 
 
 
-/-! ## §3b.  ⚠⚠ EVERY PARAMETER AT A `blockCtx` IS A NATURAL NUMBER — SO A BARE PARAMETER
+/-! ## §3b.  EVERY PARAMETER AT A `blockCtx` IS A NATURAL NUMBER — SO A BARE PARAMETER
     (THE RECORD BASE `top`) IS NOT AN ASSUMPTION.
 
 `blockCtx` builds `vars` as `("dim", ↑dim) :: env.map (fun p => (p.1, ↑p.2))` — every entry is a
@@ -150,7 +150,7 @@ theorem evalF_var_is_a_nat (b : SpecBlock) (de : DefEnv) (fuel dim : Nat)
       = ((n : Nat) : ℂ) := by
   simpa [SExpr.evalF] using blockCtx_var_value_is_a_nat b de fuel dim env s
 
-/-- ⚠ And the same at a ctx whose `regs` have been overwritten: `lookupVar` reads `vars` only, so
+/-- And the same at a ctx whose `regs` have been overwritten: `lookupVar` reads `vars` only, so
     the record contents cannot change a parameter's value. -/
 theorem evalF_var_is_a_nat_at_zero_regs (b : SpecBlock) (de : DefEnv) (fuel efuel dim : Nat)
     (env : VarEnv) (s : String) :
@@ -168,12 +168,12 @@ theorem blockCtx_recBase_of_qWidth_var (b : SpecBlock) (de : DefEnv) (fuel dim :
 
 /-! ## §4.  THE GENERIC THEOREM.
 
-⚠ EVERY HYPOTHESIS IS READ OFF THE PARSED BLOCK, and §5 discharges each of them at
+EVERY HYPOTHESIS IS READ OFF THE PARSED BLOCK, and §5 discharges each of them at
 `Gidney2025.prog` — three by `rfl` against the artifact, one from the block's own wire bound, one
 from `zeros_record_fails_the_event`, one from `evalF_one_eighth`.  Nothing is a new column and
 nothing is assumed about the program beyond its being `Circ.skip`. -/
 
-/-- The trivial program elaborates to itself, at EVERY fuel.  ⚠ `QParam.elab_skip` is the shipped
+/-- The trivial program elaborates to itself, at EVERY fuel.  `QParam.elab_skip` is the shipped
 form and covers `f + 1` only; `specSat` quantifies over an arbitrary `efuel`, which includes the
 fuel floor, so the zero case has to be taken too. -/
 private theorem elabAt_skip (genv : GadgetEnv) (aenv : ArrEnv) (efuel : Nat) (env : VarEnv) :
@@ -181,7 +181,7 @@ private theorem elabAt_skip (genv : GadgetEnv) (aenv : ArrEnv) (efuel : Nat) (en
   cases efuel <;> rfl
 
 open Classical in
-/-- ★★★★★★★★ **A BLOCK WHOSE `outcomes` BOUND IS POSITIVE AND WHOSE EVENT REJECTS THE ALL-ZERO
+/-- **A BLOCK WHOSE `outcomes` BOUND IS POSITIVE AND WHOSE EVENT REJECTS THE ALL-ZERO
 RECORD IS NOT SATISFIED BY THE TRIVIAL PROGRAM.**
 
 This is the counterweight to `cskip_satisfies_the_gidney2025_row`.  The state column cannot see the
@@ -202,14 +202,14 @@ theorem trivial_program_fails_a_positive_outcomes_bound
       { blockCtx b de fuel dim env with regs := fun _ => false } pr)
     (hBoundIsPositive : 0 < (SExpr.evalF de fuel (blockCtx b de fuel dim env) bound).re)
     (hRequiresHolds : b.pre de fuel (blockCtx b de fuel dim env))
-    -- ⚠ NEW 2026-08-31: `specOutcomesOf` now GUARDS its column on `b.requires.guard` (the
+    -- NEW 2026-08-31: `specOutcomesOf` now GUARDS its column on `b.requires.guard` (the
     --   requires' ANTECEDENT).  The column is an implication, so a consumer must supply the
-    --   antecedent.  ★ For a block whose `requires` is not an implication this is `.tt`
+    --   antecedent.  For a block whose `requires` is not an implication this is `.tt`
     --   (`SProp'.guard_of_not_imp`) and §5 discharges it by `trivial` — no artifact changed.
     (hGuardHolds : SProp'.holds de fuel (blockCtx b de fuel dim env) b.requires.guard) :
     ¬ specSat b de fuel genv aenv Circ.skip efuel := by
   intro hsat
-  -- ⚠ EIGHT components since 2026-08-30: `specSat` gained a `specCregOf` conjunct AFTER
+  -- EIGHT components since 2026-08-30: `specSat` gained a `specCregOf` conjunct AFTER
   --   `specOutcomesOf`, so the trailing `-` is load-bearing — without it `hOutcomesOf` binds the
   --   PAIR and the `≤` below no longer typechecks.
   obtain ⟨C, hLowers, -, -, -, -, hOutcomesOf, -⟩ := hsat dim env hRequiresHolds
@@ -273,13 +273,13 @@ theorem g25_outcomes_carries_the_conjunct_and_the_bound :
 
 /-! ### THE ARTIFACT'S `outcomes` PREDICATE, WRITTEN OUT AND PINNED TO THE PARSE.
 
-⚠ `SExpr.cBands` recurses through `List.map` on the `.app` arm, so Lean compiles it by
+`SExpr.cBands` recurses through `List.map` on the `.app` arm, so Lean compiles it by
 WELL-FOUNDED recursion and it does NOT reduce definitionally — `rfl` cannot compute a band census.
 Writing the predicate out lets `simp` use the equation lemmas instead, and the `rfl` pin below is
 what guarantees the transcription is the artifact's own (get one leaf wrong and it fails to
 compile).  As a bonus the `.prog`'s `outcomes` line is now legible in Lean beside the text.
 
-★ `ehGoodPair(...)` is a `define`, and the parser has already expanded it to
+`ehGoodPair(...)` is a `define`, and the parser has already expanded it to
 `bmodAbs(ehLogD*⟨word1⟩ + 2^(mx-my)*⟨word2⟩, 2^(my + (mx-my))) ≤ 2^((mx-my)-2)`.  The two words are
 the two record bands as recorded (`g25Band1`, `g25Band2`). -/
 
@@ -315,12 +315,12 @@ def g25Pred : SProp' :=
       (SExpr.pow (SExpr.lit 2) (((SExpr.var "mx").sub (SExpr.var "my")).sub (SExpr.lit 2))))
     (SProp'.cmp CmpOp.ne g25Band1 (SExpr.lit 0))
 
-/-- ★★★ **THE TRANSCRIPTION IS THE ARTIFACT'S OWN `outcomes` LINE** — `rfl` against the parse,
+/-- **THE TRANSCRIPTION IS THE ARTIFACT'S OWN `outcomes` LINE** — `rfl` against the parse,
 bound and all. -/
 theorem g25_outcomes_is_g25Pred :
     gTopReq.outcomes = Outcomes.prPred g25Pred CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8)) := rfl
 
-/-- ★★ **EVERY `c`-BAND THE PREDICATE NAMES IS `mx` OR `my` WIDE**, and both widths are BARE
+/-- **EVERY `c`-BAND THE PREDICATE NAMES IS `mx` OR `my` WIDE**, and both widths are BARE
 PARAMETERS — so the record band's extent is COMPUTED from the artifact, never assumed. -/
 theorem g25_cBands_are_mx_and_my :
     g25Pred.cBands =
@@ -431,7 +431,7 @@ theorem g25_requires_holds (F dim : Nat) (env : VarEnv)
     SProp'.holds gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env) gTopReq.requires := by
   simpa [SpecBlock.pre, gTop_binders, underBinders] using h
 
-/-- ★★ **THE FOUR WRITTEN CLAUSES, AS FOUR INEQUALITIES.** -/
+/-- **THE FOUR WRITTEN CLAUSES, AS FOUR INEQUALITIES.** -/
 theorem g25_layout_bounds (F dim : Nat) (env : VarEnv)
     (h : gTopReq.pre gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env)) :
     toI (SExpr.evalF gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env)
@@ -454,7 +454,7 @@ theorem g25_layout_bounds (F dim : Nat) (env : VarEnv)
   rw [hdim] at hq
   exact hq
 
-/-- ★★★ **(i) THE `ensures` NAMES ONLY WIRES OF THE REGISTER** — was `hwires` of
+/-- **(i) THE `ensures` NAMES ONLY WIRES OF THE REGISTER** — was `hwires` of
 `cskip_satisfies_the_gidney2025_row`, a Lean-only obligation since that theorem was written.  Now
 it comes off the `.prog`. -/
 theorem g25_ensures_wires_fit_the_register (F dim : Nat) (env : VarEnv)
@@ -489,7 +489,7 @@ theorem g25_ensures_wires_fit_the_register (F dim : Nat) (env : VarEnv)
         ≤ dim := by simp only [toN]; omega
     omega
 
-/-- ★★ **THE WINDOW THE REPAIRED `eventProb` SAMPLES, COMPUTED OFF THE ARTIFACT'S OWN `cBands`.**
+/-- **THE WINDOW THE REPAIRED `eventProb` SAMPLES, COMPUTED OFF THE ARTIFACT'S OWN `cBands`.**
 
 `eventWidth` is the maximum band EXTENT since 2026-09-04, so for `g25Pred` it is the larger of the
 two band tops — `cb + mx` and `base2 + my`.  Nothing here is assumed: `g25_cBands_are_mx_and_my` is
@@ -558,7 +558,7 @@ theorem g25_record_band_fits_the_register (F dim : Nat) (env : VarEnv)
   have hw := hle.trans hend
   omega
 
-/-- ★★ …and the first word's WIDTH is the bare parameter `mx`: the word is the record band
+/-- …and the first word's WIDTH is the bare parameter `mx`: the word is the record band
 `c[cb, cb + mx)` at stride `1`, `rfl` against the parse.  Nothing about the artifact's expressions
 is left as a hypothesis. -/
 theorem g25_first_word_width_is_the_parameter_mx :
@@ -571,7 +571,7 @@ theorem g25_first_word_width_is_the_parameter_mx :
   ⟨_, rfl⟩
 
 open Classical in
-/-- ★★★★★★★★ **THE TRIVIAL PROGRAM DOES NOT SATISFY `Gidney2025.prog`'s TOP-LEVEL BLOCK.**
+/-- **THE TRIVIAL PROGRAM DOES NOT SATISFY `Gidney2025.prog`'s TOP-LEVEL BLOCK.**
 
 The counterweight to `cskip_satisfies_the_gidney2025_row`.  Same block, same artifact, same parse —
 and the obligation `specSat` refuses what the state column `specTriple` accepts. -/
@@ -583,28 +583,28 @@ theorem trivial_program_fails_the_gidney2025_obligation
     dim env gTopPre g25Pred ((SExpr.lit 1).div (SExpr.lit 8))
     gTop_binders gTop_assumes g25_outcomes_is_g25Pred rfl ?_
     (g25_record_band_fits_the_register F dim env hRequiresHolds) ?_ ?_ hRequiresHolds
-    -- ★ `gidney2025`'s `requires` is a CONJUNCTION, not an implication, so its guard is `.tt`.
+    -- `gidney2025`'s `requires` is a CONJUNCTION, not an implication, so its guard is `.tt`.
     trivial
   · -- the `assumes` prepares the all-|0> assignment (`setAt_false_fold`, shipped)
     funext w
     exact setAt_false_fold _ (fun _ => false) (fun _ => rfl) w
-  · -- ★ the artifact's own event REJECTS the all-zero record — the 2026-08-29 `≠ 0` repair
+  · -- the artifact's own event REJECTS the all-zero record — the 2026-08-29 `≠ 0` repair
     exact zeros_record_fails_the_event gDefs (F + 2) _ _ (fun _ => rfl) Space.c
       (SExpr.var "cb") ((SExpr.var "cb").add (SExpr.var "mx")) (SExpr.lit 1)
-  · -- ★ the artifact's own bound is 1/8, which is positive
+  · -- the artifact's own bound is 1/8, which is positive
     rw [evalF_one_eighth]; norm_num
 
-/-! ## §6.  ★★★★★★★★ THE PAIR — WHAT THE STATE COLUMN CANNOT SEE, AND WHAT THE OBLIGATION CAN. -/
+/-! ## §6.  THE PAIR — WHAT THE STATE COLUMN CANNOT SEE, AND WHAT THE OBLIGATION CAN. -/
 
 open Classical in
-/-- ★★★★★★★★ **ONE BLOCK, TWO VERDICTS.**
+/-- **ONE BLOCK, TWO VERDICTS.**
 
 `specTriple` — the state column, which is what every one of the corpus's 146 rows proves — ACCEPTS
 the empty circuit on Gidney-2025's top-level block.  `specSat` — the whole obligation — REFUSES it.
 The difference is `specOutcomesOf`, and the information that makes the difference is the
 `∧ c[cb, cb + mx) ≠ 0` conjunct written in the `.prog`.
 
-★ This is why "closing all 21 open `specTriple` rows would not prove Shor" is a statement about the
+This is why "closing all 21 open `specTriple` rows would not prove Shor" is a statement about the
 COLUMNS and not about the proofs: the state column is genuinely blind here, and the `outcomes`
 column genuinely is not. -/
 theorem the_outcomes_column_is_what_separates_skip_from_the_paper
@@ -619,7 +619,7 @@ theorem the_outcomes_column_is_what_separates_skip_from_the_paper
       (g25_ensures_wires_fit_the_register F dim env hRequiresHolds),
    trivial_program_fails_the_gidney2025_obligation F genv aenv efuel dim env hRequiresHolds⟩
 
-/-! ### §6a.  ⚠ ANTI-VACUITY — `¬ specSat` IS NOT TRUE HERE FOR AN UNRELATED REASON.
+/-! ### §6a.  ANTI-VACUITY — `¬ specSat` IS NOT TRUE HERE FOR AN UNRELATED REASON.
 
 `ProgramSatisfiesItsSpec.unbacked_resource_key_makes_the_spec_unsatisfiable` shows that a block
 whose `resource` mentions `qubits` / `ops` / `width` fails `specSat` for EVERY program.  If
@@ -645,7 +645,7 @@ about `Circ.skip` — it is true because the artifact declares a POSITIVE bound,
 if anyone weakened that line to `≥ 0`. -/
 
 open Classical in
-/-- ★ At bound `0` the very same `outcomes` line passes: `Pr[…] ≥ 0` holds of every state,
+/-- At bound `0` the very same `outcomes` line passes: `Pr[…] ≥ 0` holds of every state,
 including the one a program that computes nothing produces. -/
 theorem a_zero_bound_is_satisfied_by_the_trivial_output
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (pr : SProp')
@@ -660,7 +660,7 @@ theorem a_zero_bound_is_satisfied_by_the_trivial_output
     hEventRejectsAllZeroRecord]
   simp [SExpr.evalF]
 
-/-- ★ …and at the artifact's own `1/8` it does not.  ONE state, ONE predicate, TWO bounds, opposite
+/-- …and at the artifact's own `1/8` it does not.  ONE state, ONE predicate, TWO bounds, opposite
 verdicts — which is what makes `hBoundIsPositive` load-bearing rather than decorative. -/
 theorem the_one_eighth_bound_is_not_satisfied_by_the_trivial_output
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (pr : SProp')

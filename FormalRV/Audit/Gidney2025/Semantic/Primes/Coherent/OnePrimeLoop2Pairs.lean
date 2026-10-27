@@ -41,7 +41,7 @@ theorem enc2_inj (dim : Nat) (p q : Nat × Nat) (hp : p.1 < 2 ^ dim) (hq : q.1 <
 section loop2
 open HoareLoop2Coherent
 
-/-- ★ the `gLoop2` row on a pair of its members -/
+/-- the `gLoop2` row on a pair of its members -/
 theorem l2_pair (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb)
     (hr : ∀ α, SProp'.holds gDefs (fuel F D cl) (ampC c α) loopRow.requires)
@@ -93,7 +93,7 @@ end loop2
 section unloop2
 open HoareUnloop2Coherent
 
-/-- ★ the `gUnloop2` row on a pair of its members -/
+/-- the `gUnloop2` row on a pair of its members -/
 theorem u2_pair (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb)
     (hr : ∀ α, SProp'.holds gDefs (fuel F D cl) (ampC c α) loopRow.requires)

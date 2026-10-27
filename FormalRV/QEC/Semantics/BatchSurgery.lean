@@ -1,7 +1,7 @@
 /-
   FormalRV.QEC.Semantics.BatchSurgery
   ───────────────────────────────────
-  **★★★ HIGH-RATE SURGERY: ONE SEAM, MANY LOGICAL OPERATORS.**
+  **HIGH-RATE SURGERY: ONE SEAM, MANY LOGICAL OPERATORS.**
 
   ## THE PAPER
 
@@ -33,7 +33,7 @@
   the batch, and `duplicate_falsifies_the_conclusion` proves that conclusion is FALSE without it.
   Quote that theorem, not these.
 
-  ## ⚠⚠ THE HOLE THESE THEOREMS HAVE ON THEIR OWN (2026-08-01)
+  ## THE HOLE THESE THEOREMS HAVE ON THEIR OWN (2026-08-01)
 
   **MEASURED HOLE.**  `mergeBatch` accepts ANY target list.  Feeding the SAME operator five times
   gives `progPPMs = 5` and `progCycles = d` — a fake five-fold speedup for measuring one thing five
@@ -45,12 +45,12 @@
   be quoted as a speedup.  `duplicate_batch_is_a_fake_speedup` in §7 pins the hole so it cannot be
   forgotten.
 
-  ⚠ Logical disjointness would still be only a NECESSARY condition.  Cain–Xu's three gadget
+  Logical disjointness would still be only a NECESSARY condition.  Cain–Xu's three gadget
   obligations — merged-code distance `d̃ = Θ(d)`, qLDPC preservation, `τ_s = Θ(d)` — are instantiated
   in the paper only at `t = 1`, and the paper states no construction is known for an arbitrary
   non-overlapping set.  Nothing here discharges them.
 
-  ## ⚠ THE HONESTY GATE
+  ## THE HONESTY GATE
 
   A batch is only physical if a gadget measuring `t` operators at once EXISTS.  That is the
   provider's obligation, and the paper does not construct it.  §4 wires `progMaxBatch` to
@@ -75,7 +75,7 @@ open FormalRV.QEC.Kernel.Resource
 open FormalRV.QEC.Kernel.Compile
 open FormalRV.QEC.Syscall
 
-/-! ## §1. ★★ THE TWO BLOCKS. -/
+/-! ## §1. THE TWO BLOCKS. -/
 
 /-- One seam measuring ONE logical operator — the low-rate gadget, in `LTarget` form. -/
 def surgeryOneBlock (L : Layout) (d : IdxExpr) (t : LTarget) : QECProg :=
@@ -85,7 +85,7 @@ def surgeryOneBlock (L : Layout) (d : IdxExpr) (t : LTarget) : QECProg :=
         (.seq (.stmt .split)
           (.seq (.stmt .release) (.stmt (.decode d))))))
 
-/-- **★★★ ONE SEAM MEASURING `k` LOGICAL OPERATORS** — the high-rate gadget.  Structurally the
+/-- **ONE SEAM MEASURING `k` LOGICAL OPERATORS** — the high-rate gadget.  Structurally the
 same six-node block; only the merge statement and the corridor's extent differ, the corridor now
 spanning the union of every target's patches, which is the paper's own union-ancilla reading. -/
 def surgeryBatchBlock (L : Layout) (d : IdxExpr) (ts : List LTarget) : QECProg :=
@@ -100,7 +100,7 @@ def serialBlocks (L : Layout) (d : IdxExpr) : List LTarget → QECProg
   | [] => .skip
   | t :: ts => .seq (surgeryOneBlock L d t) (serialBlocks L d ts)
 
-/-! ## §2. ★★★ THE SPEEDUP, ∀ TARGET LIST AND ∀ DISTANCE. -/
+/-! ## §2. THE SPEEDUP, ∀ TARGET LIST AND ∀ DISTANCE. -/
 
 /-- The batched block costs ONE surgery window, whatever the batch width. -/
 theorem batch_cycles (L : Layout) (d : IdxExpr) (env : String → Nat) (ts : List LTarget) :
@@ -114,7 +114,7 @@ theorem batch_ppms (L : Layout) (d : IdxExpr) (env : String → Nat) (ts : List 
   show 0 + (ts.length + (0 + (0 + (0 + 0)))) = ts.length
   omega
 
-/-- **★ AND IT IS STILL ONE SEAM** — so the routing monitor, the space column and
+/-- **AND IT IS STILL ONE SEAM** — so the routing monitor, the space column and
 `compileStmt_cycle_count`'s `cycles = seams · d` law all keep their meaning. -/
 theorem batch_seams (L : Layout) (d : IdxExpr) (env : String → Nat) (ts : List LTarget) :
     progMerges env (surgeryBatchBlock L d ts) = 1 := by
@@ -144,11 +144,11 @@ theorem serial_cycles (L : Layout) (d : IdxExpr) (env : String → Nat) :
       rw [List.length_cons, Nat.succ_mul]
       omega
 
-/-- **⚠ QUARANTINED — see §7.**  This is an identity about the COST WALK.  It becomes a speedup
+/-- **QUARANTINED — see §7.**  This is an identity about the COST WALK.  It becomes a speedup
 claim only once `ts` is known well-formed (pairwise logically disjoint, nonempty); with duplicates
 it reports a speedup that does not exist.
 
-**★★★ THE HIGH-RATE SPEEDUP (conditional on well-formedness).**  Same logical operators measured, `k`-fold less time — ∀ target
+**THE HIGH-RATE SPEEDUP (conditional on well-formedness).**  Same logical operators measured, `k`-fold less time — ∀ target
 list, ∀ layout, ∀ distance, ∀ environment.  This is the statement the model previously could not
 make, and it is now a theorem rather than an aspiration. -/
 theorem high_rate_speedup (L : Layout) (d : IdxExpr) (env : String → Nat) (ts : List LTarget) :
@@ -159,7 +159,7 @@ theorem high_rate_speedup (L : Layout) (d : IdxExpr) (env : String → Nat) (ts 
   · rw [batch_ppms, serial_ppms]
   · rw [serial_cycles, batch_cycles]
 
-/-- **★★ AND THE SPEEDUP IS STRICT ONCE THE BATCH IS WIDE.** -/
+/-- **AND THE SPEEDUP IS STRICT ONCE THE BATCH IS WIDE.** -/
 theorem speedup_is_strict (L : Layout) (d : IdxExpr) (env : String → Nat) (ts : List LTarget)
     (hk : 2 ≤ ts.length) (hd : 0 < d.eval env) :
     progCycles env (surgeryBatchBlock L d ts) < progCycles env (serialBlocks L d ts) := by
@@ -167,14 +167,14 @@ theorem speedup_is_strict (L : Layout) (d : IdxExpr) (env : String → Nat) (ts 
   have : 2 * d.eval env ≤ ts.length * d.eval env := Nat.mul_le_mul_right _ hk
   omega
 
-/-! ## §3. ★★ THE BATCH RUNS, AND THE LEDGER IS GENERAL. -/
+/-! ## §3. THE BATCH RUNS, AND THE LEDGER IS GENERAL. -/
 
-/-- **★★ A BATCHED BLOCK PASSES THE KERNEL'S SYSCALL DISCIPLINE**, at every batch and every
+/-- **A BATCHED BLOCK PASSES THE KERNEL'S SYSCALL DISCIPLINE**, at every batch and every
 distance — the scan's new arm mirrors `mergeOp` exactly, because one batch is one seam. -/
 theorem batch_syscallOK (L : Layout) (d : IdxExpr) (ts : List LTarget) :
     FormalRV.QEC.Kernel.Syscall.syscallOK (surgeryBatchBlock L d ts) = true := rfl
 
-/-- **★★ OPERATORS MEASURED IS NEVER BELOW SEAMS OPENED**, on every statement but one — the ledger
+/-- **OPERATORS MEASURED IS NEVER BELOW SEAMS OPENED**, on every statement but one — the ledger
 in which the speedup is visible.  Equality for every pre-existing statement; a batch is where they
 part.  The hypothesis excludes the empty batch, which the control below exhibits. -/
 theorem stmtPPMs_ge_stmtMerges (s : QECStmt) (hne : ∀ ts, s = .mergeBatch ts → ts ≠ []) :
@@ -202,26 +202,26 @@ theorem stmtPPMs_ge_stmtMerges (s : QECStmt) (hne : ∀ ts, s = .mergeBatch ts �
   | condFrame _ _ => exact Nat.le_refl 0
   | ppmRot _ _ _ _ _ _ _ => exact Nat.le_refl 0
 
-/-- **⚠ THE ONE EXCEPTION, EXHIBITED.**  An EMPTY batch opens a seam and measures nothing.  The
+/-- **THE ONE EXCEPTION, EXHIBITED.**  An EMPTY batch opens a seam and measures nothing.  The
 ledger excludes it by hypothesis rather than absorbing it silently, and a well-formedness pass
 should reject it outright — a seam that measures no operator is not a physical gadget. -/
 theorem empty_batch_is_degenerate :
     stmtMerges (.mergeBatch []) = 1 ∧ stmtPPMs (.mergeBatch []) = 0 := ⟨rfl, rfl⟩
 
-/-! ## §4. ★★★ THE HONESTY GATE — A BATCH NEEDS A PROVIDER THAT CAN SERVE IT. -/
+/-! ## §4. THE HONESTY GATE — A BATCH NEEDS A PROVIDER THAT CAN SERVE IT. -/
 
 /-- Width of the widest batch a statement contains. -/
 def stmtBatchWidth : QECStmt → Nat
   | .mergeBatch ts => ts.length
   | _ => 0
 
-/-- **★★ THE WIDEST BATCH IN A PROGRAM** — the degree `t` a provider must exhibit to serve it. -/
+/-- **THE WIDEST BATCH IN A PROGRAM** — the degree `t` a provider must exhibit to serve it. -/
 def progMaxBatch : QECProg → Nat
   | .skip => 0
   | .stmt s => stmtBatchWidth s
   | .seq a b => max (progMaxBatch a) (progMaxBatch b)
   | .forRange _ _ _ b => progMaxBatch b
-  -- ⚠ ZERO, AND `QECProg.hasCall` IS WHAT MAKES THAT SAFE TO WRITE.  This walk takes no gadget
+  -- ZERO, AND `QECProg.hasCall` IS WHAT MAKES THAT SAFE TO WRITE.  This walk takes no gadget
   --   environment, so it cannot see a callee's batch width — the body is deliberately not in the
   --   node.  A program whose widest batch sits inside a gadget therefore reports `0` here, which is
   --   the "provider needs no degree at all" answer.  `QECProg.call`'s own docstring names the rule:
@@ -243,12 +243,12 @@ theorem progMaxBatch_serial (L : Layout) (d : IdxExpr) :
       show max (max 0 (max 0 (max 0 (max 0 (max 0 0))))) 0 = 0
       simp
 
-/-- **★★★ THE GATE.**  A program may be run only by a provider whose parallelism covers its widest
+/-- **THE GATE.**  A program may be run only by a provider whose parallelism covers its widest
 batch.  This is the clause that keeps the §2 speedup honest. -/
 def providerCovers (S : SurgeryProvider) (p : QECProg) : Bool :=
   decide (progMaxBatch p ≤ S.parallelism)
 
-/-- **★★★ THE REPOSITORY'S ONLY PROVIDER REFUSES EVERY BATCHED PROGRAM.**  `lowRateSequential` has
+/-- **THE REPOSITORY'S ONLY PROVIDER REFUSES EVERY BATCHED PROGRAM.**  `lowRateSequential` has
 `parallelism = 1` — the paper's low-rate surgery — so nothing built today may claim the high-rate
 speedup.  Exhibiting a `t > 1` provider and discharging `SurgeryProviderOK` is the outstanding work,
 and the paper does not do it either (`main.tex:778`, "future work can benchmark and optimize logical
@@ -268,7 +268,7 @@ theorem lowRate_accepts_serial (L : Layout) (d : IdxExpr) (ts : List LTarget) :
   rw [progMaxBatch_serial L d ts]
   decide
 
-/-- **★★ AND A DEGREE-`t` PROVIDER ACCEPTS BATCHES UP TO `t`** — the positive half, so the gate is
+/-- **AND A DEGREE-`t` PROVIDER ACCEPTS BATCHES UP TO `t`** — the positive half, so the gate is
 a real hinge rather than a blanket refusal. -/
 theorem wide_provider_accepts (S : SurgeryProvider) (L : Layout) (d : IdxExpr) (ts : List LTarget)
     (h : ts.length ≤ S.parallelism) :
@@ -277,9 +277,9 @@ theorem wide_provider_accepts (S : SurgeryProvider) (L : Layout) (d : IdxExpr) (
   rw [progMaxBatch_batchBlock]
   exact decide_eq_true h
 
-/-! ## §5. ★ WHAT THE BATCH COSTS IN SPACE — the trade, not a free lunch. -/
+/-! ## §5. WHAT THE BATCH COSTS IN SPACE — the trade, not a free lunch. -/
 
-/-- **★ THE CORRIDOR SPANS THE UNION.**  Time is flat in the batch width; the routing corridor is
+/-- **THE CORRIDOR SPANS THE UNION.**  Time is flat in the batch width; the routing corridor is
 not.  `L.corridor` is applied to every target's patches, so a wider batch demands a wider corridor —
 which is exactly the paper's `|𝒜| = O(|P̄| log³|P̄|)` scaling with the COMBINED support, and the
 reason `serveBatch` charges the provider for the summed weight. -/
@@ -291,7 +291,7 @@ theorem batch_corridor_is_the_union (L : Layout) (d : IdxExpr) (ts : List LTarge
               (.seq (.stmt .split)
                 (.seq (.stmt .release) (.stmt (.decode d)))))) := rfl
 
-/-! ## §7. ⚠⚠ THE HOLE, PINNED.
+/-! ## §7. THE HOLE, PINNED.
 
 Written in the same increment as the defect, so it cannot be lost.  These are `#guard`-style facts
 about the cost walk, and each one is a reason §2 may not be quoted as a physical speedup. -/
@@ -299,7 +299,7 @@ about the cost walk, and each one is a reason §2 may not be quoted as a physica
 /-- A single logical operator, spanning two patches. -/
 def oneOp : LTarget := [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]
 
-/-- **⚠⚠ THE SAME OPERATOR FIVE TIMES IS SCORED AS FIVE.**  `progPPMs = 5` at `progCycles = d`, so
+/-- **THE SAME OPERATOR FIVE TIMES IS SCORED AS FIVE.**  `progPPMs = 5` at `progCycles = d`, so
 §2's ledger reports a five-fold speedup for measuring one operator five times.  This is the hole a
 well-formedness predicate on `List LTarget` must close; until then §2 is a cost-walk identity and
 nothing more. -/
@@ -312,7 +312,7 @@ theorem duplicate_batch_is_a_fake_speedup (L : Layout) (env : String → Nat) :
   · show 0 + (0 + (25 + (0 + (0 + 0)))) = 25
     omega
 
-/-- **⚠ AND THE COST WALK CANNOT SEE THE DIFFERENCE.**  A genuine two-operator batch and a
+/-- **AND THE COST WALK CANNOT SEE THE DIFFERENCE.**  A genuine two-operator batch and a
 duplicated one-operator batch have identical columns — so no theorem in §2 distinguishes a real
 speedup from a fabricated one.  That is precisely why the predicate must live at the SYNTAX, not in
 a docstring. -/

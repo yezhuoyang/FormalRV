@@ -58,7 +58,7 @@ variable (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
     (ampC (cc.withVar "rec" (k : ℂ)) α) draft.requires)
 include hw ht hT hr
 
-/-- ★ the row bound at any reading forgets the same wires: those its `ensures` leaves unnamed -/
+/-- the row bound at any reading forgets the same wires: those its `ensures` leaves unnamed -/
 theorem l3Rest_rec (k : Nat) :
     l3Rest F (cc.withVar "rec" (k : ℂ)) (bindValues w "rec" k) =
       restWires (w "dim") (outWires w) := by
@@ -91,7 +91,7 @@ theorem l3Rest_rec (k : Nat) :
   intro q _
   rw [decide_eq_decide, named_iff G _ (bindValues w "rec" k) hw' hpg ha TB hT hp1 hcap hGb, eo]
 
-/-- ★ the third loop as a branching stage of the branch invariant, from its parsed given row -/
+/-- the third loop as a branching stage of the branch invariant, from its parsed given row -/
 theorem l3_stage (hrb : cc.recBase = w "top") (G3 : L3Geo w) (hend : endN w ≤ w "recBase")
     (W B : List Nat) (hW : ∀ x ∈ W, x < w "dim") (hB : ∀ x ∈ B, x < w "dim")
     (hWB : ∀ x ∈ B, ∀ q ∈ W, q ≠ x) (hBs : ∀ x ∈ B, Spect3 w x) (hWs : ∀ x ∈ W, Spect3 w x)

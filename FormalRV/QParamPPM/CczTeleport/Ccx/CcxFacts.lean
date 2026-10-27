@@ -45,7 +45,7 @@ theorem hP_eproj {c : Nat} (hc : c < dim) (P : Square dim) (b : Bool) :
 theorem hP_z (c : Fin dim) : hP dim c * pad_u dim c σz * hP dim c = pad_u dim c σx := by
   rw [hP, pad_u_mul_pad_u, pad_u_mul_pad_u, hMatrix_σz_hMatrix']
 
-/-- ★ `H_c CCZ H_c` is `CCX`, the CCZ form with the target's axis `X`. -/
+/-- `H_c CCZ H_c` is `CCX`, the CCZ form with the target's axis `X`. -/
 theorem ccxP_eq (a b c : Fin dim) (hac : a ≠ c) (hbc : b ≠ c) :
     ccxP a b c = ccxPad a b c := by
   have nac : (a : Nat) ≠ c := fun e ↦ hac (Fin.ext e)
@@ -77,7 +77,7 @@ theorem ccxP_eq (a b c : Fin dim) (hac : a ≠ c) (hbc : b ≠ c) :
     simp only [Matrix.mul_assoc]
   simp only [e3]
 
-/-- ★ `CCX` on three distinct wires is unitary. -/
+/-- `CCX` on three distinct wires is unitary. -/
 theorem ccxP_unitary {a b c : Fin dim} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     (ccxP a b c)ᴴ * ccxP a b c = 1 := by
   have hc := c.isLt
@@ -88,11 +88,11 @@ theorem ccxP_unitary {a b c : Fin dim} (hab : a ≠ b) (hac : a ≠ c) (hbc : b 
         simp only [Matrix.mul_assoc]
     _ = 1 := by rw [hP_sq hc, Matrix.mul_one, hU, Matrix.mul_one, hP_sq hc]
 
-/-- ★ `CCX` acts within its three wires. -/
+/-- `CCX` acts within its three wires. -/
 theorem ccxP_within (a b c : Fin dim) : Within [(a : Nat), b, c] (ccxP a b c) :=
   Within.mul (Within.mul (Within.pad (by simp) _) (cczP_within a b c)) (Within.pad (by simp) _)
 
-/-- ★ **The S-CCX junk is invisible to data observables**, the target being a data wire. -/
+/-- **The S-CCX junk is invisible to data observables**, the target being a data wire. -/
 theorem invis_ccxJunk {D : Nat} (c x y z : Fin dim) (rx ry rz m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
     (J₁ J₂ J₃ : DensityMat dim → DensityMat dim) (hcD : (c : Nat) < D)
     (h : Invis D (cczJunk x y z rx ry rz m₁ m₂ m₃ s₁ s₂ s₃ J₁ J₂ J₃)) :
@@ -126,7 +126,7 @@ theorem invis_ccxJunk {D : Nat} (c x y z : Fin dim) (rx ry rz m₁ m₂ m₃ s�
           rw [Matrix.mul_assoc (hP dim c * O) (hP dim c) (hP dim c), hP_sq hc, Matrix.mul_one]
         rw [e, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hP_sq hc, Matrix.one_mul]
 
-/-- ★ **The S-CCX junk keeps a clean wire other than the target clean.** -/
+/-- **The S-CCX junk keeps a clean wire other than the target clean.** -/
 theorem ccxJunk_supp (c x y z : Fin dim) (rx ry rz m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
     (J₁ J₂ J₃ : DensityMat dim → DensityMat dim) (W₁ W₂ W₃ : List Nat)
     (h₁ : LocalJ W₁ J₁) (h₂ : LocalJ W₂ J₂) (h₃ : LocalJ W₃ J₃) {w : Nat} (hwlt : w < dim)

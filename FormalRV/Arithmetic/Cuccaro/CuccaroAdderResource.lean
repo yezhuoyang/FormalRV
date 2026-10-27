@@ -16,7 +16,7 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
 import FormalRV.Arithmetic.Cuccaro.CuccaroFull
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -53,4 +53,4 @@ theorem cuccaro_adder_verified (bits q_start a b : Nat)
   ⟨cuccaro_adder_correct_full bits q_start a b ha hb,
    cuccaro_adder_tcount bits q_start⟩
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

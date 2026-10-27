@@ -1,7 +1,7 @@
 /-
   FormalRV.Shor.ProgramAdapters.BaseComAtoms
   ═══════════════════════════════════════════
-  ★ **A COMMAND'S CHANNEL IS THE FOLD OF ITS ATOMS.**
+  **A COMMAND'S CHANNEL IS THE FOLD OF ITS ATOMS.**
 
   `atoms C` lists the parts of `C` that are not sequences, left to right, with `cskip` contributing
   none.  `c_eval C` is the left-to-right composition of their channels (`c_eval_atoms`), so two
@@ -26,7 +26,7 @@ def atoms {dim : Nat} : BaseCom dim → List (BaseCom dim)
   | .embedU u => [.embedU u]
   | .meas n a b => [.meas n a b]
 
-/-- ★ a command's channel is the left-to-right composition of its atoms' channels -/
+/-- a command's channel is the left-to-right composition of its atoms' channels -/
 theorem c_eval_atoms {dim : Nat} : ∀ (C : BaseCom dim) (ρ : DensityMat dim),
     c_eval C ρ = (atoms C).foldl (fun σ a ↦ c_eval a σ) ρ
   | .cskip, ρ => c_eval_skip ρ

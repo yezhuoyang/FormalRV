@@ -4,10 +4,10 @@
       gadget qclaPieceAdd[q: …](n, lg, qbase, qanc):
         qclaInPlace(n, lg, qbase + 2, qbase + 1, 2, qanc, qanc + n + 1) @ id()
 
-  ★ One call, `st = 2`, into the paper's interleaved runway layout: `x` on the ODD offsets of the
+  One call, `st = 2`, into the paper's interleaved runway layout: `x` on the ODD offsets of the
   data block and `y` on the EVEN ones, with a single ancilla block behind it.
 
-  ⚠⚠ THE ROW IS NOT A RELABELLING OF `qclaInPlaceStd`'s, FOR TWO REASONS, AND BOTH ARE INVISIBLE
+  THE ROW IS NOT A RELABELLING OF `qclaInPlaceStd`'s, FOR TWO REASONS, AND BOTH ARE INVISIBLE
   UNTIL THE `basisOf` IS WRITTEN OUT:
 
     1. THE WRITER NAMES ITS BANDS IN THE OPPOSITE ORDER.  The `.prog` lists `|x⟩` (the TARGET)
@@ -18,7 +18,7 @@
        `|0⟩_q[qx, qx+n)`; this block writes ONE range `q[qanc, qanc+2n+1)` covering both.  Same
        WIRE SET, same value, different `Writer`.
 
-  ★ Nothing else costs anything: `inPlaceGate_action` applies verbatim, and every disjointness
+  Nothing else costs anything: `inPlaceGate_action` applies verbatim, and every disjointness
   hypothesis comes from the block's single `qbase + 2n + 2 ≤ qanc ∨ qanc + 2n + 1 ≤ qbase`.
 
   No `sorry`, no `axiom`, no `native_decide`.
@@ -40,7 +40,7 @@ open FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
-open Matrix FormalRV.BQAlgo
+open Matrix FormalRV.Arithmetic
 
 /-! ## §1 THE INTERLEAVED LAYOUT, AS PARSED -/
 
@@ -55,10 +55,10 @@ qparmspec_def cxPieceAddReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 
       qclaInPlace(n, lg, addBase, accBase, 1, qanc, qanc + n + 1)
 
-★ The `C` is for CONTIGUOUS, not controlled: the two data bands are plain ranges at stride 1
+The `C` is for CONTIGUOUS, not controlled: the two data bands are plain ranges at stride 1
 rather than the odd/even interleave, and the block's separations come from a CHAIN of bounds
 (`accBase + n ≤ addBase ≤ … ≤ qanc`) instead of a disjunction.
-⚠ NOTE THE ROLE SWAP: the accumulator `accBase` is the adder's `qb` (it receives the sum) and
+NOTE THE ROLE SWAP: the accumulator `accBase` is the adder's `qb` (it receives the sum) and
 `addBase` is its `qa`. -/
 
 qparmspec_def cxPieceAddCReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"

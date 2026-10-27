@@ -78,7 +78,7 @@ def scopedIn (params arrNames : List String) : Cfg → Circ → Prop :=
 
 /-! ### §1b. Layout predicates that mention NO semantics
 
-★ `wellFormed` above is `applyNatDefined`, which is the honest `LayoutSafe`
+`wellFormed` above is `applyNatDefined`, which is the honest `LayoutSafe`
 predicate *for the `applyNat` interpretation* — and only for it.  It is FALSE for
 most of a real program: `applyNatDefined = basisDefined && classicalFree &&
 arrSyms.isEmpty`, so any gadget that reads a lookup table (`GExpr.idx "T"`) or
@@ -113,7 +113,7 @@ def confinedTo (env : VarEnv) (aenv : ArrEnv) (lo hi : Cfg → Nat) : Cfg → Ci
 /-- **`classicalSlotsOK`** — the record file is used legally: every slot is written
 AT MOST ONCE, and every `cif` reads a slot something already wrote.
 
-⚠ **This docstring used to say "every `measure q c` stores into the slot named by
+**This docstring used to say "every `measure q c` stores into the slot named by
 its own wire".**  That was the ALIAS `q == c`, and it was forced by a lowering that
 DISCARDED the record index, so an outcome survived only while it sat on its own
 qubit.  `GateLangLower` now records for real (measure the qubit, flip the record
@@ -146,7 +146,7 @@ instance (c : Cfg) (p : Circ) : Decidable (classicalSlotsOK c p) :=
 
 /-! ### §1c. The layout column COMPOSES — at all parameters, with no `decide`
 
-★ This is where Task 0 pays off, and it is the difference between a certificate
+This is where Task 0 pays off, and it is the difference between a certificate
 and a `#guard`.
 
 A `#guard` on an instantiated program is a `Bool` at ONE parameter tuple.  So is
@@ -167,7 +167,7 @@ theorem wires_seq (env : VarEnv) (aenv : ArrEnv) (a b : Circ) :
 
 theorem hasCall_seq (a b : Circ) : (Circ.seq a b).hasCall = (a.hasCall || b.hasCall) := rfl
 
-/-! ### ⚠ `classicalOK` NO LONGER SPLITS OVER `seq` — and that is not a proof gap
+/-! ### `classicalOK` NO LONGER SPLITS OVER `seq` — and that is not a proof gap
 
 The claim that used to sit here was
 
@@ -273,7 +273,7 @@ theorem confinedTo_seq (env : VarEnv) (aenv : ArrEnv) (lo hi : Cfg → Nat)
 
 /-- **The record discipline composes — with the two side conditions it actually needs.**
 
-⚠ This used to be `(ha : classicalSlotsOK c a) (hb : classicalSlotsOK c b) → classicalSlotsOK c
+This used to be `(ha : classicalSlotsOK c a) (hb : classicalSlotsOK c b) → classicalSlotsOK c
 (a ⨾ b)`, discharged from the old homomorphism.  That hypothesis pair is now BOTH too weak and the
 wrong shape (see `classicalOK_seq`), so the rule is restated:
 
@@ -439,7 +439,7 @@ theorem mem_writeWires_cifPar (env : VarEnv) (aenv : ArrEnv) (v : String) (n c :
   · rintro ⟨k, hk, hq, hw⟩
     exact ⟨k, hk, by rw [if_pos hq]; exact hw⟩
 
-/-! ### ★★★ `WritesAbove` — a HALF-SPACE bound on the DRIVEN wires
+/-! ### `WritesAbove` — a HALF-SPACE bound on the DRIVEN wires
 
 `confinedTo`/`confinedIn` bound `Circ.wires`, which cannot separate a CCX CONTROL from its TARGET.
 That is fatal for the commonest frame question in this repo — *"does this gadget disturb the
@@ -454,7 +454,7 @@ Two reasons that shape, rather than a general predicate:
 * every combinator below is then hypothesis-free in the bound, so the leaf obligations are pure
   arithmetic (`b ≤ ppBase + 2^i`) that `omega` closes, with no set-membership reasoning at all.
 
-⚠ **Soundness note.** `writeWires` sends `.H` to `[]`, so `WritesAbove` does NOT bound a gadget's
+**Soundness note.** `writeWires` sends `.H` to `[]`, so `WritesAbove` does NOT bound a gadget's
 influence on an arbitrary semantics.  It is exactly matched to `Circ.denote`, whose `.H` arm is also
 the identity (`CircIR.denote_frame_qubit_of_writeWires` is the consumer, and it is the only
 consumer).  Do not point it at `toBaseCom`, which is H-faithful. -/
@@ -482,7 +482,7 @@ theorem writeWires_CCX (env : VarEnv) (aenv : ArrEnv) (a b c : GExpr) :
 theorem writeWires_measure (env : VarEnv) (aenv : ArrEnv) (q c : GExpr) :
     (Circ.measure q c).writeWires env aenv = [q.eval env aenv] := rfl
 
-/-- ★ The phase gates drive NOTHING: `Circ.Z q = .Rz q 0` and `.Rz` is in `writeWires`' catch-all.
+/-- The phase gates drive NOTHING: `Circ.Z q = .Rz q 0` and `.Rz` is in `writeWires`' catch-all.
 Stated so that a caller never has to unfold `Circ.Z` to see it. -/
 theorem writeWires_Z (env : VarEnv) (aenv : ArrEnv) (q : GExpr) :
     (Circ.Z q).writeWires env aenv = [] := rfl
@@ -575,7 +575,7 @@ theorem confinedTo_forRange (env : VarEnv) (aenv : ArrEnv) (lo hi : Cfg → Nat)
 
 /-- **Well-typedness descends through a loop.**
 
-⚠ `hcall` is a SEPARATE hypothesis, and it has to be.  `Circ.wires` of a loop is
+`hcall` is a SEPARATE hypothesis, and it has to be.  `Circ.wires` of a loop is
 a fold over the range, so an EMPTY range contributes no wires and the bound holds
 vacuously — but `Circ.hasCall (forRange v lo hi b) = b.hasCall` inspects the body
 regardless of the range.  So an empty-range loop over a body containing an
@@ -657,7 +657,7 @@ theorem width_forRange_le (env : VarEnv) (aenv : ArrEnv) (v : String) (elo ehi :
 
 /-! ### §1d. `GExpr.eval` NORMALISATION — structure only, variables left folded
 
-⚠ `simp only [nexpr_eval]` unfolds `.add`/`.pow`/`.lit` **and** `.var`, turning a variable read into
+`simp only [nexpr_eval]` unfolds `.add`/`.pow`/`.lit` **and** `.var`, turning a variable read into
 a raw `List.find?` term.  That is almost never what a certificate wants: its hypotheses are stated
 as `(GExpr.var "x").eval env aenv = v`, so unfolding the goal past `.var` leaves the two in
 different shapes — `rw` finds no pattern and `omega` sees unrelated atoms.  Every layout and cost
@@ -729,7 +729,7 @@ theorem eval_subst_var (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrE
         rw [hsub, ih]
         simp [nexpr_eval, List.find?, h]
 
-/-- **★ SUBSTITUTE-THEN-EVALUATE = EVALUATE-IN-THE-EXTENDED-ENVIRONMENT.** -/
+/-- **SUBSTITUTE-THEN-EVALUATE = EVALUATE-IN-THE-EXTENDED-ENVIRONMENT.** -/
 theorem eval_subst (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv) (e : GExpr) :
     (e.subst σ).eval env aenv
       = e.eval ((σ.map (fun p => (p.1, p.2.eval env aenv))) ++ env) aenv := by
@@ -743,14 +743,14 @@ theorem eval_subst (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv) 
   | pow a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, eval_pow, iha, ihb]
   | mod a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, eval_mod, iha, ihb]
   | idx n i ih => simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ih]
-  -- ★ The conditional transfers like every other node: substitution is a congruence and `eval`
+  -- The conditional transfers like every other node: substitution is a congruence and `eval`
   --   branches on the two SUBSTITUTED comparands, which the IHs already equate.
   | tableMax n i ih => simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ih]
-  -- ★ The conditional transfers like every other node: substitution is a congruence and `eval`
+  -- The conditional transfers like every other node: substitution is a congruence and `eval`
   --   branches on the two SUBSTITUTED comparands, which the IHs already equate.
   | ifLt x y a b ihx ihy iha ihb =>
       simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ihx, ihy, iha, ihb]
-  -- ★ And so does a record band (`GExpr.recBand`, `GRAMMAR.md` §7): `subst` rewrites its three
+  -- And so does a record band (`GExpr.recBand`, `GRAMMAR.md` §7): `subst` rewrites its three
   --   index expressions and `eval` decodes from the SUBSTITUTED ones, which the IHs equate.
   | recBand lo hi st ihlo ihhi ihst =>
       simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ihlo, ihhi, ihst]
@@ -1009,7 +1009,7 @@ theorem layoutSafe_seq_confined (env : VarEnv) (aenv : ArrEnv) (lo hi : Cfg → 
     LayoutSafe (confinedTo env aenv lo hi) Pre (fun c => Circ.seq (i₁ c) (i₂ c)) :=
   fun c hc => confinedTo_seq env aenv lo hi c _ _ (h₁ c hc) (h₂ c hc)
 
-/-- ⚠ **Restated with `classicalSlotsOK_seq`'s new side conditions.**  It used to take two plain
+/-- **Restated with `classicalSlotsOK_seq`'s new side conditions.**  It used to take two plain
 `LayoutSafe classicalSlotsOK` certificates; that is no longer sufficient (the two halves may collide
 in the record file) nor necessary (the second half may legally read the first's records).  `h₂` is
 correspondingly stated pointwise at `i₁ c`'s write set rather than as a standalone certificate. -/
@@ -1092,7 +1092,7 @@ def costModel (env : VarEnv) (aenv : ArrEnv) : CostModel Circ (Option Cost) wher
 
 /-- The model is additive over `Circ.seq`, by the definition of `cost?`.
 
-★ The `inState : Cfg → (Nat → Bool)` this used to take was never used by the
+The `inState : Cfg → (Nat → Bool)` this used to take was never used by the
 proof — `Additive` was stated over `Sequential φ`, so a purely syntactic cost
 fact could not be named without first fixing an interpretation.  That coupling
 is what would have forced the resource column to wait on the semantics column;

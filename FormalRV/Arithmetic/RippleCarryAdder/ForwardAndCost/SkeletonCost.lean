@@ -13,7 +13,7 @@ import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderPostStates
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderCostSkeleton
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -209,4 +209,4 @@ example :
     ∧ tcount (gidney_adder_full 33) = 462 := by
   refine ⟨?_, ?_⟩ <;> decide
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

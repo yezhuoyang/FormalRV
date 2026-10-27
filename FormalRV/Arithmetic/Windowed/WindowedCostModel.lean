@@ -2,7 +2,7 @@
   FormalRV.Shor.WindowedCostModel — verifying Gidney–Ekerå's reported resource numbers
   (1905.09749, "Abstract circuit model cost estimate", main.tex:685–731).
 
-  ⚠ AUDIT / SCOPE (read this).  Everything in THIS file is the PAPER'S cost-accounting
+  AUDIT / SCOPE (read this).  Everything in THIS file is the PAPER'S cost-accounting
   FORMULA arithmetic — `ℚ`-valued functions reproducing the paper's §"cost estimate"
   equations and proving they reduce to `0.3 n³ + …`.  These are NOT derived from a circuit;
   they verify that the paper's accounting is internally consistent.

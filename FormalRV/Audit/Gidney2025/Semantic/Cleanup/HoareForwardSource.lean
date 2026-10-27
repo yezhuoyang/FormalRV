@@ -19,7 +19,7 @@ set_option maxHeartbeats 3000000
 namespace FormalRV.Audit.Gidney2025.HoareForwardSource
 
 open scoped Matrix
-open FormalRV.Framework FormalRV.BQAlgo FormalRV.QParam
+open FormalRV.Framework FormalRV.Arithmetic FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr
@@ -208,7 +208,7 @@ theorem var_value (de : DefEnv) (F : Nat) (c : Ctx) (a : Nat → ℂ) (z : Nat) 
     SExpr.evalF de F ((ampCtx c a).withVar "z" (z : ℂ)) (.var s) = (n : ℂ) :=
   valN_var _ _ _ _ _ (by rw [lookupVar_withVar_ne' _ _ _ _ (Ne.symm hs)]; exact h)
 
-/-- ★ `gidneyFirst`'s placed row, from its own gates shifted by the placement. -/
+/-- `gidneyFirst`'s placed row, from its own gates shifted by the placement. -/
 theorem gidneyFirst_block (F dim : Nat) (c : Ctx) (hdim : c.lookupVar "dim" = (dim : ℂ)) :
     PlacedRow gidneyFirstRow gDefs (F+7) c dim
       (fun off ↦ gateCom dim (shiftGate off firstGate)) := by
@@ -234,7 +234,7 @@ theorem gidneyFirst_block (F dim : Nat) (c : Ctx) (hdim : c.lookupVar "dim" = (d
       (shift_wellTyped off dim 5 firstGate hd (first_geometry 5 le_rfl).1)
       (placeW off (vFwdNat 0)) (fun z q _ ↦ shift_bits off firstGate _ first_bits z q)
 
-/-- ★ `gidneyInterior`'s placed row, from its own gates shifted by the placement. -/
+/-- `gidneyInterior`'s placed row, from its own gates shifted by the placement. -/
 theorem gidneyInterior_block (F dim i : Nat) (c : Ctx) (hc : c.lookupVar "i" = (i : ℂ))
     (hdim : c.lookupVar "dim" = (dim : ℂ)) :
     PlacedRow gidneyInteriorRow gDefs (F+8) c dim
@@ -272,7 +272,7 @@ theorem gidneyInterior_block (F dim i : Nat) (c : Ctx) (hc : c.lookupVar "i" = (
     have hia : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "i" = (i : ℂ) := hci
     exact hi (le_of_holds _ _ _ _ _ 1 i (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hia) hr.1)
 
-/-- ★ `finalCxCascade`'s placed row, from its own gates shifted by the placement. -/
+/-- `finalCxCascade`'s placed row, from its own gates shifted by the placement. -/
 theorem finalCxCascade_block (F dim n : Nat) (c : Ctx) (hc : c.lookupVar "n" = (n : ℂ))
     (hdim : c.lookupVar "dim" = (dim : ℂ)) :
     PlacedRow finalCxCascadeRow gDefs (F+(2*n+5)) c dim
@@ -374,7 +374,7 @@ theorem gidneyInterior_pairs (F dim off k : Nat) (c : Ctx) (C : BaseCom dim) (hk
           (valN_var _ _ _ _ _ hci'))) (valN_lit _ _ _ _))
         (valN_var _ _ _ _ _ (dim_value c off dim hdim)) hd⟩) hrow
 
-/-- ★ `gidneyForwardProp`'s placed row, at one placement, from its callees' placed rows: the
+/-- `gidneyForwardProp`'s placed row, at one placement, from its callees' placed rows: the
 loop body's trip `k` is the call whose command is `cell k`; only the callees' parsed rows are
 consumed. -/
 theorem forwardProp_of_rows (F dim m off : Nat) (c : Ctx) (cell : Nat → BaseCom dim)
@@ -472,7 +472,7 @@ theorem prop_cells_at (dim off k : Nat) :
   | zero => simp [propCellGate, firstGate, gateCom, fpCell, shiftGate, Nat.add_comm]
   | succ j => simp [propCellGate, interiorGate, gateCom, fpCell, shiftGate, Nat.add_comm]
 
-/-- ★★ `gidneyForwardProp`'s placed row at its lowered loop, from the placed rows of
+/-- `gidneyForwardProp`'s placed row at its lowered loop, from the placed rows of
 `gidneyFirst` and `gidneyInterior` (proved above from their own gates). -/
 theorem gidneyForwardProp_block (F dim m : Nat) (c : Ctx)
     (hc : c.lookupVar "nSeg" = (m : ℂ)) (hdim : c.lookupVar "dim" = (dim : ℂ)) :

@@ -8,7 +8,7 @@ set_option relaxedAutoImplicit false
 /-!
 # `FormalRV.Audit.GidneyEkera2021.Semantic.ChainIdealIQFT` — `gIdealIQFT`'s row, from its loop
 
-★★★★★★ **THE IQFT ARM'S TOP GADGET.**  `GE2021.prog`'s
+**THE IQFT ARM'S TOP GADGET.**  `GE2021.prog`'s
 
     gadget gIdealIQFT[q: expWire + numMults*wExp](wExp, expWire, numMults, nA):
       for 0 ≤ m < numMults:
@@ -37,11 +37,11 @@ and the block proved here is that file's own `spec gIdealIQFT:`, read off disk b
     §6b the `requires` column DECODED, so the six ℕ side conditions are the parsed text.
 §7  **THE ROW**: `gIdealIQFT_correct`, `gIdealIQFT_correct_of_requires`, and
     `gIdealIQFT_from_chain` at the parsed call.
-§8  ★ **THE CALLEE ROW, CITED**: every trip of the caller's parsed loop IS the circuit
+§8  **THE CALLEE ROW, CITED**: every trip of the caller's parsed loop IS the circuit
     `gIdealIQFTRead_correct` is about, and satisfies the callee's PARSED block.
 §9  anti-vacuity.
 
-⚠⚠ **WHAT THIS FILE DOES *NOT* DO, AND WHY.**  The semantic step of §4 cites the callee's
+**WHAT THIS FILE DOES *NOT* DO, AND WHY.**  The semantic step of §4 cites the callee's
 `iqr_acts` — the general-background action of the callee's circuit — and NOT the callee's row
 `gIdealIQFTRead_correct`.  That is forced, not a shortcut:
 
@@ -82,7 +82,7 @@ open Matrix
 
 /-! ## §0 THE COMPOSED CIRCUIT AND ITS MATRIX -/
 
-/-- ★ the circuit the caller's `for` lowers to: trip `m` is the CALLEE's own `iqrCom`. -/
+/-- the circuit the caller's `for` lowers to: trip `m` is the CALLEE's own `iqrCom`. -/
 noncomputable def giqftCom (dim wExp expWire numMults nA : Nat) : BaseCom dim :=
   ascCom (fun m => iqrCom dim (expWire + iqrFloor wExp m nA) (iqrDepth wExp m nA) wExp) numMults
 
@@ -112,7 +112,7 @@ theorem giqft_body_subst (expWire nE nA : Nat) (eenv : VarEnv)
               [.lit 1, .lit expWire, .var "p", .lit nA] MapExpr.idM) :=
   ⟨_, rfl, by rw [← he, ← hne, ← hn]; rfl⟩
 
-/-- ★★★★★★ **THE PARSED CALL LOWERS TO A FOLD OF THE CALLEE'S CIRCUITS**, one per exponent bit.
+/-- **THE PARSED CALL LOWERS TO A FOLD OF THE CALLEE'S CIRCUITS**, one per exponent bit.
     Trip `p` is produced by `iqr_lower`, the callee's own lowering theorem — this file never opens
     `gIdealIQFTRead`'s body. -/
 theorem giqft_lower (dim expWire nE nA f : Nat) (venv eenv : VarEnv)
@@ -143,7 +143,7 @@ theorem giqft_lower (dim expWire nE nA f : Nat) (venv eenv : VarEnv)
 
 /-! ## §2 THE SPLICE — `numMults` chunks of `wExp` stages ARE two ladders -/
 
-/-- ★ a fold of `p + q` cells is the last `q` on top of the first `p`. -/
+/-- a fold of `p + q` cells is the last `q` on top of the first `p`. -/
 theorem giqft_ascMat_chunk {dim : Nat} (cell : Nat → Square dim) (p : Nat) :
     ∀ q, ascMat cell (p + q) = ascMat (fun t => cell (p + t)) q * ascMat cell p := by
   intro q
@@ -153,7 +153,7 @@ theorem giqft_ascMat_chunk {dim : Nat} (cell : Nat → Square dim) (p : Nat) :
       rw [show p + (i + 1) = (p + i) + 1 from by omega, ascMat_succ, ih, ascMat_succ,
           Matrix.mul_assoc]
 
-/-- ★ **THE LOW PHASE** — while `k*wExp ≤ nA` the floor is `0` and the trips are stages
+/-- **THE LOW PHASE** — while `k*wExp ≤ nA` the floor is `0` and the trips are stages
     `0 … k*wExp-1` of the ladder at `expWire`. -/
 theorem giqft_phase1 (dim wExp expWire nA : Nat) (hwE : 0 < wExp) :
     ∀ k, k * wExp ≤ nA →
@@ -175,7 +175,7 @@ theorem giqft_phase1 (dim wExp expWire nA : Nat) (hwE : 0 < wExp) :
       simp only [hfl, hdp, Nat.add_zero, iqrMat]
       rw [hsplit, giqft_ascMat_chunk (stageMat dim expWire) (j * wExp) wExp]
 
-/-- ★ **THE HIGH PHASE** — from trip `mA = nA / wExp` on, the floor is `nA` and the trips are the
+/-- **THE HIGH PHASE** — from trip `mA = nA / wExp` on, the floor is `nA` and the trips are the
     stages of the ladder at `expWire + nA`, on top of the whole low ladder. -/
 theorem giqft_phase2 (dim wExp expWire numMults nA mA : Nat) (hwE : 0 < wExp)
     (hmA : nA = mA * wExp) (hnT : numMults * wExp ≤ 2 * nA) :
@@ -212,7 +212,7 @@ theorem giqft_phase2 (dim wExp expWire numMults nA mA : Nat) (hwE : 0 < wExp)
       rw [hsplit, giqft_ascMat_chunk (stageMat dim (expWire + nA)) (i * wExp) wExp,
           Matrix.mul_assoc]
 
-/-- ★★★★★★ **THE COMPOSED MATRIX IS THE TWO LADDERS.**  The hypotheses are exactly the block's own
+/-- **THE COMPOSED MATRIX IS THE TWO LADDERS.**  The hypotheses are exactly the block's own
     `requires` conjuncts, read in ℕ. -/
 theorem giqft_mat_splits (dim wExp expWire numMults nA : Nat)
     (hwE : 0 < wExp) (hnA : 0 < nA) (hmod : nA % wExp = 0)
@@ -241,7 +241,7 @@ theorem giqft_mat_splits (dim wExp expWire numMults nA : Nat)
 
 /-! ## §3 THE BAND ALGEBRA -/
 
-/-- ★ two writes on DISJOINT contiguous bands commute. -/
+/-- two writes on DISJOINT contiguous bands commute. -/
 theorem giqft_writes_comm (b D wd x z : Nat) (g : BasisFn) :
     writeBits (strideWires (b + D) 1 wd) z (writeBits (strideWires b 1 D) x g)
       = writeBits (strideWires b 1 D) x (writeBits (strideWires (b + D) 1 wd) z g) := by
@@ -254,7 +254,7 @@ theorem giqft_iqrMat_zero (dim base n : Nat) :
     iqrMat dim base 0 n = ascMat (stageMat dim base) n := by
   simp only [iqrMat, Nat.zero_add]
 
-/-- ★★★★★ **A WHOLE LADDER, OVER ANY BACKGROUND** — `iqr_acts` (the CALLEE's action lemma) at
+/-- **A WHOLE LADDER, OVER ANY BACKGROUND** — `iqr_acts` (the CALLEE's action lemma) at
     depth `0`.  Nothing about the rotations is proved here. -/
 theorem giqft_ladder_acts (dim base n' w z : Nat) (bg : Nat → Bool)
     (hbn : base + n' ≤ dim) (hz : z < 2 ^ w) (hfit : w ≤ n') :
@@ -407,12 +407,12 @@ theorem giqft_wires_high (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
 
 /-! ### §6b THE `requires` COLUMN, DECODED
 
-⚠ `a-requires-conjunct-restated-in-nat-is-not-the-parsed-one`: `gIdealIQFT_correct` takes its six
+`a-requires-conjunct-restated-in-nat-is-not-the-parsed-one`: `gIdealIQFT_correct` takes its six
 side conditions in ℕ, and a ℕ restatement is not the parsed text.  These two theorems close that
 gap — the ℕ hypotheses are **derived from** `geIQFTReq.requires`, so `gIdealIQFT_correct_of_requires`
 holds at every point the block's own `requires` admits. -/
 
-/-- ⚠ the `sub` arm is HONEST ℂ subtraction, so its `toI` is an ℤ difference — NOT ℕ monus. -/
+/-- the `sub` arm is HONEST ℂ subtraction, so its `toI` is an ℤ difference — NOT ℕ monus. -/
 theorem giqft_toI_sub (x y : Nat) :
     toI (((x : Nat) : ℂ) - ((y : Nat) : ℂ)) = (x : ℤ) - (y : ℤ) := by
   have hc : (((x : Nat) : ℂ) - ((y : Nat) : ℂ)) = ((((x : ℤ) - (y : ℤ)) : ℤ) : ℂ) := by
@@ -420,7 +420,7 @@ theorem giqft_toI_sub (x y : Nat) :
   rw [hc, toI]
   simp
 
-/-- ★★★★★ **THE `ensures` COEFFICIENT IS THE TWO LADDERS' WEIGHTS.**  `1/sqrt(2^nT)` splits as
+/-- **THE `ensures` COEFFICIENT IS THE TWO LADDERS' WEIGHTS.**  `1/sqrt(2^nT)` splits as
     `(√2/2)^nA · (√2/2)^nB`, and each `ω(-rev·k, 2^n)` is the corresponding `ph`. -/
 theorem giqft_eval_COEF (F : Nat) (cc : Ctx) (wExp expWire numMults nA ev av bv : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) (hnA : 0 < nA)
@@ -832,7 +832,7 @@ theorem giqft_ladders_over (dim base na nb x z : Nat) (bg : Nat → Bool)
   intro k _
   rw [smul_smul, bketOver, ← iqr_writeBits_eq_bandOverW]
 
-/-- ★★★★★★ **THE `ensures` FAMILY IS THE MATRIX APPLIED TO THE `assumes` FAMILY** — for every
+/-- **THE `ensures` FAMILY IS THE MATRIX APPLIED TO THE `assumes` FAMILY** — for every
     source amplitude table, including all off-diagonal coherences between exponent words. -/
 theorem giqft_post_eq_mat_pre (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
     (h : GIQFTParamsAt c wExp expWire numMults nA)

@@ -36,7 +36,7 @@ theorem suppAt_sum' {k : Nat} {b : Bool} {ι : Type*} (s : Finset ι) (f : ι �
     exact suppAt_add (h a (Finset.mem_insert_self a s))
       (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
 
-/-- ★ **The template's junk keeps a clean outside wire clean.** -/
+/-- **The template's junk keeps a clean outside wire clean.** -/
 theorem cczJunk_supp (x y z : Fin dim) (rx ry rz m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
     (J₁ J₂ J₃ : DensityMat dim → DensityMat dim) (W₁ W₂ W₃ : List Nat)
     (h₁ : LocalJ W₁ J₁) (h₂ : LocalJ W₂ J₂) (h₃ : LocalJ W₃ J₃) {w : Nat} (hwlt : w < dim)

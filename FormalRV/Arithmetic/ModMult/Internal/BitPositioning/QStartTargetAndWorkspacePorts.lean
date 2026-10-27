@@ -7,7 +7,7 @@ import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning.InstallBridgeAndTargetDecode
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 /-! ## R7d^xxix-L-3.15c — q_start-parametric target-through-install
@@ -485,4 +485,4 @@ theorem modmult_prefix_gate_qstart_succ_eq
       = seq (modmult_prefix_gate_qstart bits q_start N a flagPos k)
             (modmult_step_gate_qstart bits q_start N a k flagPos) := rfl
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

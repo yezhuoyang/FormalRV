@@ -38,7 +38,7 @@ noncomputable def erCellCom (dim q c : Nat) : BaseCom dim :=
   Com.useq (Com.meas q (Com.embedU (BaseUCom.X c)) Com.cskip)
     (Com.meas c (Com.embedU (BaseUCom.X q)) Com.cskip)
 
-/-- ★ the cell is a basis map -/
+/-- the cell is a basis map -/
 theorem erCell_basis (dim q c : Nat) (hq : q < dim) (hc : c < dim) (f : BasisFn) :
     c_eval (erCellCom dim q c) (pureOf dim f) = pureOf dim (erAct q c f) := by
   show c_eval (Com.meas c _ _) (c_eval (Com.meas q _ _) (pureOf dim f)) = _
@@ -91,7 +91,7 @@ theorem erFold_succ (EW CB m : Nat) (f : BasisFn) :
   rw [List.range_succ, List.foldl_append]
   rfl
 
-/-- ★ after `m` trips the first `m` exponent wires are released and their records hold the
+/-- after `m` trips the first `m` exponent wires are released and their records hold the
 bits; the rest are as they started -/
 theorem erFold_bands (EW CB N e : Nat) (f : BasisFn)
     (hEC : ∀ a b : Nat, a < N → b < N → EW + a ≠ CB + b)
@@ -150,7 +150,7 @@ theorem erFold_off (EW CB N : Nat) (f : BasisFn) (w : Nat)
       rw [erAct_off (EW + n) (CB + n) _ w h1 h2]
       exact ih (by omega)
 
-/-- ★ the whole loop is a basis map -/
+/-- the whole loop is a basis map -/
 theorem erLoop_basis (dim EW CB N : Nat)
     (hE : ∀ k : Nat, k < N → EW + k < dim) (hC : ∀ k : Nat, k < N → CB + k < dim)
     (f : BasisFn) :
@@ -227,7 +227,7 @@ theorem emQN_lt {dim xw rb cb n z : Nat} (hz : z < 2 ^ dim) (hx : xw + n ≤ dim
     (hr : rb + n ≤ dim) (hc : cb + n ≤ dim) : emQN xw rb cb n z < 2 ^ dim :=
   setRegN_lt (setRegN_lt (setRegN_lt hz hx) hr) hc
 
-/-- ★ the measure-and-copy loop's word action -/
+/-- the measure-and-copy loop's word action -/
 theorem em_action {dim wE xw rb nM cb : Nat} (G : EMGeom dim wE xw rb nM cb) (z : Nat) :
     c_eval (emCom dim xw rb cb (nM * wE))
         (word dim (emPN rb cb (nM * wE) z) * (word dim (emPN rb cb (nM * wE) z))ᴴ) =
@@ -486,7 +486,7 @@ theorem erQN_bit {xw cb n z q : Nat} :
     · rw [if_pos h3, if_pos h3]; simp
     · rw [if_neg h3, if_neg h3]
 
-/-- ★ The leaf's word action, from its own cells. -/
+/-- The leaf's word action, from its own cells. -/
 theorem er_action {dim wE xw nM cb : Nat} (G : ERGeom dim wE xw nM cb) (z : Nat) :
     c_eval (erCom dim xw cb (nM * wE))
         (word dim (erPN cb (nM * wE) z) * (word dim (erPN cb (nM * wE) z))ᴴ) =
@@ -531,7 +531,7 @@ theorem erQN_lt {dim xw cb n z : Nat} (hz : z < 2 ^ dim) (hx : xw + n ≤ dim)
     (hc : cb + n ≤ dim) : erQN xw cb n z < 2 ^ dim :=
   setRegN_lt (setRegN_lt hz hx) hc
 
-/-- ★ The full-state `gExpAllMeasure` row, from the leaf's own cells. -/
+/-- The full-state `gExpAllMeasure` row, from the leaf's own cells. -/
 theorem er_block (F dim wE xw nM cb : Nat) (c : Ctx)
     (hc : Binds c (erBinds dim wE xw nM cb)) :
     Block newEM newDefs (F + 3) c dim (erCom dim xw cb (nM * wE)) := by
@@ -547,7 +547,7 @@ theorem er_block (F dim wE xw nM cb : Nat) (c : Ctx)
     intro z _ hr
     exact absurd (er_geom (F + 3) _ (hc.bind "z" (by simp) (z : ℂ)) hr) hG
 
-/-- ★★ The parsed `gExpAllMeasure` call meets its row and is well formed. -/
+/-- The parsed `gExpAllMeasure` call meets its row and is well formed. -/
 theorem er_parsedCall (F G dim wE xw nM cb : Nat) (c : Ctx)
     (hc : Binds c (erBinds dim wE xw nM cb)) (hG : ERGeom dim wE xw nM cb)
     (aenv : ArrEnv) (eenv venv : VarEnv) :

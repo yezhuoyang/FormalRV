@@ -48,7 +48,7 @@ open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ground_endpoint_ct)
 open ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.TopFramed
 
-/-- ★★★★★★★ **`Gidney2025.qppm` meets `gidney2025` at every parameter point meeting the row's
+/-- **`Gidney2025.qppm` meets `gidney2025` at every parameter point meeting the row's
 `requires`**, within the certified synthesis budget `Σ ctEps`, under the paper's Assumption 2, with
 no admission, synthesis or footprint hypothesis. -/
 theorem artifact_meets_spec_e2e

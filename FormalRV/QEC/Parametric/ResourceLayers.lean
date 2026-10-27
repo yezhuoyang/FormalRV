@@ -19,7 +19,7 @@
       L3  T FACTORY       — a costed SYSCALL.  The factory's construction is out of scope by the
                             owner's scoping; only its qubit cost and finite bandwidth are modelled.
 
-  ## ⚠ THE T COUNT IS NOT AMBIGUOUS — THE FLAT SYNTAX UNDER-DECLARES
+  ## THE T COUNT IS NOT AMBIGUOUS — THE FLAT SYNTAX UNDER-DECLARES
 
   Counting T states in a PPM program is exactly what it looks like: walk the AST, count the magic
   markers.  The difficulty is not in the counting; it is that the FLAT `PPMProg` syntax cannot
@@ -86,9 +86,9 @@ def stmtRes : PPMStmt → PPMRes
   | .frame _                => ⟨0, 0, 0, 1, 0⟩
   | .correct _ _ _          => ⟨0, 0, 0, 1, 0⟩
   | .correctQ _ _ _         => ⟨0, 0, 0, 1, 0⟩
-  -- ★ A RECORD COSTS NOTHING ON EVERY AXIS.  `c<dst> := p<src>` names an outcome the `p` register
+  -- A RECORD COSTS NOTHING ON EVERY AXIS.  `c<dst> := p<src>` names an outcome the `p` register
   -- already holds: no measurement, no magic, no frame update, and it binds no PPM SLOT (its own
-  -- `c` register is counted by `PPMProg.rwidth`, not here).  ⚠ All five zeros are load-bearing —
+  -- `c` register is counted by `PPMProg.rwidth`, not here).  All five zeros are load-bearing —
   -- this walk is the INDEPENDENT one, and `Resource/PPMCount.lean` must agree with it statement
   -- for statement, which is what the `rfl` laws below check.
   | .record _ _             => ⟨0, 0, 0, 0, 0⟩
@@ -100,7 +100,7 @@ def ppmRes : PPMProg → PPMRes
   | []     => PPMRes.zero
   | s :: p => PPMRes.add (stmtRes s) (ppmRes p)
 
-/-! ## §2. ★ L1 CROSS-CHECKS — the independent walk agrees with the repo's counters.
+/-! ## §2. L1 CROSS-CHECKS — the independent walk agrees with the repo's counters.
 
 Each is a separate induction. If either walk were wrong these would fail. -/
 
@@ -149,7 +149,7 @@ theorem stmtTStates_eq (st : PPMStmt) : stmtTStates st = (stmtRes st).tStates :=
 theorem stmtCczStates_eq (st : PPMStmt) : stmtCczStates st = (stmtRes st).cczStates := by
   cases st <;> rfl
 
-/-- **★ THE COMPILED OBJECT'S |T⟩ DEMAND EQUALS THE SOURCE PROGRAM'S.**  Joins `SurgeryFlat`'s
+/-- **THE COMPILED OBJECT'S |T⟩ DEMAND EQUALS THE SOURCE PROGRAM'S.**  Joins `SurgeryFlat`'s
 syscall walk to L1's AST walk — the cross-layer accuracy statement an audit rests on. -/
 theorem compiled_tStates_matches (S : RoutingSpec) (d mb : Nat) (p : PPMProg) :
     emittedTStates (compileFlat S d mb p) = (ppmRes p).tStates := by
@@ -160,7 +160,7 @@ theorem compiled_tStates_matches (S : RoutingSpec) (d mb : Nat) (p : PPMProg) :
       show stmtTStates st + (t.map stmtTStates).sum = (stmtRes st).tStates + (ppmRes t).tStates
       rw [ih, stmtTStates_eq]
 
-/-- **★ AND THE |CCZ⟩ DEMAND.**  Separately, per species. -/
+/-- **AND THE |CCZ⟩ DEMAND.**  Separately, per species. -/
 theorem compiled_cczStates_matches (S : RoutingSpec) (d mb : Nat) (p : PPMProg) :
     emittedCczStates (compileFlat S d mb p) = (ppmRes p).cczStates := by
   rw [cczStates_prog]
@@ -171,7 +171,7 @@ theorem compiled_cczStates_matches (S : RoutingSpec) (d mb : Nat) (p : PPMProg) 
              = (stmtRes st).cczStates + (ppmRes t).cczStates
       rw [ih, stmtCczStates_eq]
 
-/-! ## §3. ★ L1 → COMPILER: the seam count is the measurement + magic count.
+/-! ## §3. L1 → COMPILER: the seam count is the measurement + magic count.
 
 This is the bridge between the PPM-layer tally and `SurgeryFlat`'s seam tally: every measurement
 opens one seam, every `useT` one, every `useCCZ` three.  Proving it links two independently written
@@ -186,7 +186,7 @@ theorem seams_from_ppmRes (p : PPMProg) :
         (show stmtMergesP _ + progMergesP t = _; rw [ih]) <;>
         simp [ppmRes, stmtRes, PPMRes.add, stmtMergesP] <;> omega
 
-/-! ## §4. ⚠ THE T-COUNT AMBIGUITY, RECORDED.
+/-! ## §4. THE T-COUNT AMBIGUITY, RECORDED.
 
 `countMagicT` is the number of T states the FLAT program consumes.  It is not the only "T count" in
 the repo, and the two differ by a proved strict inequality (module header).  L1 counts the former;
@@ -300,7 +300,7 @@ theorem magicSupply_mono (F : TFactorySpec) (n m : Nat) (h : n ≤ m) :
   unfold magicSupplyUs
   exact Nat.mul_le_mul_right _ (Nat.div_le_div_right (by omega))
 
-/-- **THE MAGIC DEMAND IS THE PROGRAM'S, PER SPECIES.**  ⚠ Returned as a PAIR, never summed: a
+/-- **THE MAGIC DEMAND IS THE PROGRAM'S, PER SPECIES.**  Returned as a PAIR, never summed: a
 `|T⟩` and a `|CCZ⟩` come from different factories, and adding them would silently fix a CCZ→T
 conversion factor and change the headline. -/
 def programMagicDemand (p : PPMProg) : Nat × Nat :=

@@ -24,7 +24,7 @@
 -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRModAdd
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -967,4 +967,4 @@ cuccaro_input_F-style states is already proved. The remaining gap is
 the locality argument for transferring those theorems to states with
 `update` at outside-workspace positions. -/
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -27,7 +27,7 @@
 -/
 import FormalRV.Core.Gate
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -216,4 +216,4 @@ def gidney_adder_full_faithful_no_measurement_patched : Nat → Gate
                   (gidney_final_cx_cascade (n + 2)))
         (gidney_adder_forward_faithful_full_reverse_patched (n + 2))
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

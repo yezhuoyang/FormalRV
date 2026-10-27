@@ -327,7 +327,7 @@ theorem sub_action {dim n cm rB uB add : Nat} (G : SubGeom dim n cm rB uB add)
   rw [sub_word G z]
   rfl
 
-/-- ★★ **`geSubRunway` FROM ITS FIVE CALLS' ROWS.** -/
+/-- **`geSubRunway` FROM ITS FIVE CALLS' ROWS.** -/
 theorem sub_parsedCall (F dim n cm rB uB add : Nat) (c : Ctx)
     (hc : Binds c (subBinds dim n cm rB uB add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

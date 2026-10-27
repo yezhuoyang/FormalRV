@@ -44,7 +44,7 @@ theorem wordsQ_reg (u : String → Nat) (G : PGeo u) (g g' : Nat → Bool)
     FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
       h _ (by omega) (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))))]
 
-/-- ★ the prime loop as a stage of the branch invariant, from its framed pair rows -/
+/-- the prime loop as a stage of the branch invariant, from its framed pair rows -/
 theorem p_stage (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

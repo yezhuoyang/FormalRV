@@ -157,7 +157,7 @@ theorem tripCtxB_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar 
 theorem tripCtxB_arr (c : Ctx) (v : String → Nat) (k : Nat) (nm : String) (n : Nat) :
     (tripCtxB c v k).lookupArr nm n = c.lookupArr nm n := rfl
 
-/-- ★ The trip's row, from the proved parsed step row, at every amplitude table with the
+/-- The trip's row, from the proved parsed step row, at every amplitude table with the
 trip's saved reading: its `requires` rebuilt from the half's. -/
 theorem tripB_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -225,7 +225,7 @@ variable (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (mem i).2.2.2 < v "modulus")
 include hv ht hb h hf hmem
 
-/-- ★ After `k` trips, forgetting the record bands of those trips, the state is the half's
+/-- After `k` trips, forgetting the record bands of those trips, the state is the half's
 family at the `k`-th accumulator, each amplitude times its product of trip phases. -/
 theorem tripsB : ∀ k, k ≤ v "W3b" →
     forgetRest (v "dim") (recs (v "cb") (k * bandWidth v))

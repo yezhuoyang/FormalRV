@@ -52,7 +52,7 @@ theorem call_lits (aenv : ArrEnv) (f : Nat) (env : VarEnv) (n : String) (d : Gad
   rw [← he, List.map_map, List.map_map]
   rfl
 
-/-- ★ the second loop's call at the program's array environment -/
+/-- the second loop's call at the program's array environment -/
 theorem loop2_lower (F : Nat) (aenv : ArrEnv) (env : VarEnv) (dim D cl md db cb : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D) (args : List GExpr)
     (he : args.map (fun e ↦ e.eval env aenv) = [D, cl, md, db, cb]) :
@@ -67,7 +67,7 @@ theorem loop2_lower (F : Nat) (aenv : ArrEnv) (env : VarEnv) (dim D cl md db cb 
     ArrFreeLower.lower_congr gGadgets R2 R2_closed aenv [] _ env _ ⟨rfl, hn⟩ dim env 0]
   exact Loop2Row.gLoop2_lower dim D cl md db cb F hcl hclD env env
 
-/-- ★ the reverse second loop's call at the program's array environment -/
+/-- the reverse second loop's call at the program's array environment -/
 theorem unloop2_lower (F : Nat) (aenv : ArrEnv) (env : VarEnv) (dim D cl md db cb : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D) (args : List GExpr)
     (he : args.map (fun e ↦ e.eval env aenv) = [D, cl, md, db, cb]) :
@@ -106,7 +106,7 @@ theorem get_append_mem (β E1 E2 : VarEnv) (s : String) (hs : s ∈ β.map Prod.
         · exact absurd h.symm hp
         · exact ih h
 
-/-- ★ the third loop's call lowers to its parent command -/
+/-- the third loop's call lowers to its parent command -/
 theorem loop3_lower (G : Nat) (w : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (args : List GExpr) (he : args.map (fun e ↦ e.eval env aenv) = params3.map w) :
     (elabAt gGadgets aenv (G + 53) env (.call "gLoop3" args .idM)).toBaseCom aenv (w "dim") env 0 =

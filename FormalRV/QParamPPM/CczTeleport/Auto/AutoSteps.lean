@@ -28,7 +28,7 @@ theorem conjBy_sum_dm (K : Square dim) {ι : Type*} [Fintype ι] (f : ι → Den
 theorem pad_σx_sq (r : Nat) (hr : r < dim) : pad_u dim r σx * pad_u dim r σx = 1 := by
   rw [pad_u_mul_pad_u, σx_mul_σx, pad_u_id hr]
 
-/-- ★ **A negated record guard on a branch sum**: `X r; cif r Q; X r` runs `Q` on exactly the
+/-- **A negated record guard on a branch sum**: `X r; cif r Q; X r` runs `Q` on exactly the
 branches whose record is clear, and leaves the others, when `Q` does not act on `r`. -/
 theorem condNot_step {ι : Type*} [Fintype ι] (r : Nat) (hr : r < dim) (Q : BaseCom dim)
     (hQ : ∀ σ : DensityMat dim,
@@ -94,7 +94,7 @@ theorem cIfD {D : Square dim} {w : Nat} (h : CommutesAt D w) (s : Bool) : Commut
   · exact h
   · exact fun V ↦ by simp
 
-/-- ★ **A `Z` read block on a branch sum**: each branch splits by the two outcomes, written to
+/-- **A `Z` read block on a branch sum**: each branch splits by the two outcomes, written to
 `z1 z2`; the two projectors and the four frames join the branch operator. -/
 theorem zblock_sum (M : Nat) (p q : Fin dim) (z1 z2 pu pv : Nat) (Fu Fv : BaseCom dim)
     (Du Dv : Square dim) (hFu : ∀ σ, c_eval Fu σ = conjBy Du σ)
@@ -143,7 +143,7 @@ theorem zblock_sum (M : Nat) (p q : Fin dim) (z1 z2 pu pv : Nat) (Fu Fv : BaseCo
       ((cIfD (hDu pu (by simp)) _).mul (hK2 pu (by simp) r)))) _ (fun r ↦ selU r.1.1)
     (fun r ↦ flipS _ _ (Ne.symm hpu2) (flipS _ _ (Ne.symm hpu1) (hTu r.1.1)))]
 
-/-- ★ **An `X` read block on a branch sum**: each branch splits by the two outcomes, written to
+/-- **An `X` read block on a branch sum**: each branch splits by the two outcomes, written to
 `x1 x2`; the two projectors and the two frames join the branch operator. -/
 theorem xblock_sum (M : Nat) (p q : Fin dim) (x1 x2 : Nat) (Fu Fv : BaseCom dim)
     (Du Dv : Square dim) (hFu : ∀ σ, c_eval Fu σ = conjBy Du σ)
@@ -214,7 +214,7 @@ noncomputable def pairT (z1 z2 x1 x2 : Nat) (c s1 s2 : Bool) (T : DensityMat dim
   if c then flip z2 s2 (flip z1 s1 T) else flip x2 s2 (flip x1 s1 T)
 
 set_option maxHeartbeats 1000000 in
-/-- ★★ **A routing pair's guarded read blocks on a branch sum**: on each branch, the choice record
+/-- **A routing pair's guarded read blocks on a branch sum**: on each branch, the choice record
 `m` selects the `Z` block (records `z1 z2`) or the `X` block (records `x1 x2`); every branch
 splits by the two outcomes, and the pair's projectors and frames join the branch operator. -/
 theorem pair_step (M m : Nat) (p q : Fin dim) (z1 z2 x1 x2 pu pv : Nat) (Fu Fv : BaseCom dim)

@@ -161,8 +161,8 @@ theorem strict_row_on_pair (F : Nat) (c : Ctx) (dim off n cb : Nat)
         ((strictPhase off n f * star (strictPhase off n g)) • outerOf dim f g) := by
   obtain ⟨hn, hcb, hd⟩ := h
   let G := xLevel (off + 1) 3 n
-  let act := FormalRV.BQAlgo.Gate.applyNat G
-  have hwt : FormalRV.BQAlgo.Gate.WellTyped dim G :=
+  let act := FormalRV.Arithmetic.Gate.applyNat G
+  have hwt : FormalRV.Arithmetic.Gate.WellTyped dim G :=
     xLevel_wellTyped dim (off + 1) 3 (by omega) n (fun k hk ↦ by omega)
   have hpair := IsPairChannel.gateCom dim G hwt
   have hav : ∀ q ∈ rs, ComAvoids q (gateCom dim G) := fun q hq ↦

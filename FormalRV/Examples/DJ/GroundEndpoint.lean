@@ -76,7 +76,7 @@ theorem request_free :
 
 /-! ## The endpoint -/
 
-/-- ★★★★★ **`DJ.qppm` means `DJ.prog` at `n = 2, a = 1`, exactly on the data.** -/
+/-- **`DJ.qppm` means `DJ.prog` at `n = 2, a = 1`, exactly on the data.** -/
 theorem dj_artifact_means_source :
     ∃ (actual Cs : BaseCom 78),
       groundDenote Synthesis.truncate djArtifact.gadgets 50 50 ae 78 5 23 77 env

@@ -54,7 +54,7 @@
 -/
 import FormalRV.Core.Gate
 
-namespace FormalRV.BQAlgo.BabbushQROM
+namespace FormalRV.Arithmetic.BabbushQROM
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -168,4 +168,4 @@ def babbushQROMRead (nAddr nWord : Nat) (addr word anc : Nat → Nat) (root : Na
     (T : Nat → Nat) : Gate :=
   qromTree addr word anc nWord T nAddr (nAddr - 1) 0 root 0
 
-end FormalRV.BQAlgo.BabbushQROM
+end FormalRV.Arithmetic.BabbushQROM

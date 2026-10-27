@@ -231,7 +231,7 @@ theorem ir_step {k t d : Nat} (hk : k + 1 < (bits + gSep - 1) / gSep) (ht : t < 
 
 end IrStep
 
-/-- ★ the insertion loop over the per-runway rows -/
+/-- the insertion loop over the per-runway rows -/
 theorem ir_loop {dim bits cm gSep reg add : Nat} (G : IrGeom dim bits cm gSep reg add)
     (Cm : Nat → BaseCom dim)
     (hcells : ∀ k, k + 1 < (bits + gSep - 1) / gSep →
@@ -458,7 +458,7 @@ theorem ir_Qw (F : Nat) (c : Ctx) {dim bits cm gSep reg add : Nat}
   exact fullKet2_wires newDefs (F + 10) dim _ "cc" _ _ irE _ (by decide) ((hc.amp g).get "dim" dim)
     hN
 
-/-- ★★ **`geInsertRunways` FROM ITS `geInsertRunway` ROWS.** -/
+/-- **`geInsertRunways` FROM ITS `geInsertRunway` ROWS.** -/
 theorem ir_parsedCall (F dim bits cm gSep reg add : Nat) (c : Ctx)
     (hc : Binds c (irBinds dim bits cm gSep reg add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

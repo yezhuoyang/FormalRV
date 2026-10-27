@@ -7,14 +7,14 @@
 
       ensures  {{ Σ k < 2^g . (1/sqrt(2^g)) * ω(-k, 2^g) * |k⟩_q[gradBase+1, … : 3) }}
 
-  ★ Hadamards make the uniform superposition; the `Rz` layer stamps each `|k⟩` with `ω(-k, 2^g)`.
+  Hadamards make the uniform superposition; the `Rz` layer stamps each `|k⟩` with `ω(-k, 2^g)`.
 
-  ⚠⚠ **THIS IS A DIFFERENT PHASE ARM FROM `specTriple_of_phase_eigen`.**  That one is for a GLOBAL
+  **THIS IS A DIFFERENT PHASE ARM FROM `specTriple_of_phase_eigen`.**  That one is for a GLOBAL
   phase — every basis state picks up the same factor, so the state is an eigenvector.  Here the
   factor DEPENDS ON `k`, so there is no eigenvalue to name and the row must go term by term.
   `Corpus.PhaseBandBasis` is that arm; this file is its first instantiation.
 
-  ⚠ THE ANGLE'S EXPONENT COUNTS DOWN (`g - i - 1`), which is what gives wire `i` weight `2^i`:
+  THE ANGLE'S EXPONENT COUNTS DOWN (`g - i - 1`), which is what gives wire `i` weight `2^i`:
   `2^(g-i-1) · 2^(i+1) = 2^g`.  That identity needs `i < g` — at `i ≥ g` the `Nat` subtraction
   saturates and the weight would be wrong, which is why `gradAngle_eq` carries the bound.
 
@@ -44,7 +44,7 @@ open FormalRV.Framework.BaseCom
 
 qparmspec_def gGradReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gGradientPrep"
 
-/-- ⚠ ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+/-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
 theorem gGradReq_is_a_full_triple :
     (gGradReq.assumes.isSome && gGradReq.ensures.isSome) = true := rfl
 

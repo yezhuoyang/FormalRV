@@ -37,7 +37,7 @@ spec_transport_def zhSpecs from "FormalRV/Audit/Zhou2025/Zhou2025.prog"
 #spec_text_transport "FormalRV/Audit/Zhou2025/Zhou2025.prog"
   to "FormalRV/Audit/Zhou2025/Zhou2025.qppm" logical bare []
 
-/-- ★★★ **The artifact's spec rows are the source's spec rows, transported by P8**: the artifact's
+/-- **The artifact's spec rows are the source's spec rows, transported by P8**: the artifact's
 blocks, in order, are exactly what `transportAll` makes of the source rows along `zhSpecs_plan`,
 every gadget row with its own logical-error term at the formals `zhSpecs_formals` reads from the
 artifact, and the program row with `programLterm`. -/
@@ -45,13 +45,13 @@ theorem specs_are_the_transport :
     transportAll (some programLterm) zhSpecs_formals zhSpecs_source zhSpecs_plan = some zhSpecs_artifact := by
   qppm_kernel_rfl
 
-/-- ★★ **Every source spec row is the origin of exactly one artifact row**, and only the last
+/-- **Every source spec row is the origin of exactly one artifact row**, and only the last
 artifact row is the program's. -/
 theorem source_specs_used_once :
     usedOnce zhSpecs_plan zhSpecs_source.length = true ∧ programLast zhSpecs_plan = true := by
   decide
 
-/-- ★★ **The artifact specifies exactly its gadgets, in order, then its program** — the gadgets
+/-- **The artifact specifies exactly its gadgets, in order, then its program** — the gadgets
 `gadgets_are_the_compilation` pins to the source's. -/
 theorem spec_units :
     zhSpecs_artifact.map (·.1) = zhArtifact.gadgets.map (·.name) ++ ["program"] := by

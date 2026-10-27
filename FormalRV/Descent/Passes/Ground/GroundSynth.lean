@@ -115,7 +115,7 @@ theorem reqOK_groundReq {D : Nat} {env : VarEnv} {ae : ArrEnv} {off : Nat} {r : 
 variable (gs : GadgetEnv) (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat)
 variable (pol : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
 
-/-- ★ **A certified synthesis policy.**  For every ground request on a valid data axis, the
+/-- **A certified synthesis policy.**  For every ground request on a valid data axis, the
 policy returns a realisation which, scoped from any state and allocated from any cursor, is an
 observable capsule for the requested rotation within `eps` of the request. -/
 def SynthCert : Prop :=
@@ -136,7 +136,7 @@ def SynthCert : Prop :=
 
 variable {gs genv ae dim D Bmax Rmax pol eps}
 
-/-- ★★ **The requests of a run, threaded**: each realisation from the state the previous one
+/-- **The requests of a run, threaded**: each realisation from the state the previous one
 left; the run is one capsule for the product of its rotations, within the sum of their `eps`. -/
 theorem synth_acc (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : Placement)
     (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv) :
@@ -183,7 +183,7 @@ theorem synth_acc (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : Pla
           rw [show r :: rs = [r] ++ rs from rfl, idealRotations_append]
           simp only [Function.comp_apply, ideal_groundReq]
 
-/-- ★★★ **A synthesised run at a parameter point.**  A checked source run all of whose merged
+/-- **A synthesised run at a parameter point.**  A checked source run all of whose merged
 rotations P5 turns into synthesis requests, compiled and resolved by a certified policy, is sound
 against the source run within the sum of its requests' `eps`. -/
 theorem synth_sound (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : Placement)
@@ -215,12 +215,12 @@ theorem synth_sound (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : P
   rw [← hCs.ideal_eq ρ, ← FlushCertificate.ideal_merge dim env ae _ _ _ _ hgood hcomm ρ, hoff]
   rfl
 
-/-- ★ **The admission of a synthesised run**: the run check, and every merged rotation is a
+/-- **The admission of a synthesised run**: the run check, and every merged rotation is a
 synthesis request. -/
 def SynthOK (D : Nat) (ae : ArrEnv) (c : Circ) (env : VarEnv) (off : Nat) : Prop :=
   check D env ae off c = true ∧ ∀ r ∈ merged c, select r = .synth r
 
-/-- ★★★ **The synthesised-run rule, discharged** from a certified policy. -/
+/-- **The synthesised-run rule, discharged** from a certified policy. -/
 theorem synthSound_of_cert (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) :
     SynthSound gs genv ae dim D Bmax Rmax pol eps (SynthOK D ae) :=
   fun cfg env σ n mn c st bb am hL hst h ↦

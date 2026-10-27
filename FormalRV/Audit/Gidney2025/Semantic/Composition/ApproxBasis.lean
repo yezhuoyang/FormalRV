@@ -87,7 +87,7 @@ theorem ecwa_out (x : Nat × Nat × Nat) :
   rw [PrimesFramed.pW_pval, tw_pval] at this
   exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide))) this
 
-/-- ★ the `assumes` writer at an input member writes the clean master label -/
+/-- the `assumes` writer at an input member writes the clean master label -/
 theorem ain_basis (x : Nat × Nat) (hz : x.1 < 2 ^ u "dim") :
     basisOf gDefs FL (actx c x) aIn (fun _ ↦ false) = labA u x.1 x.2 0 0 := by
   set cx := actx c x with hcx

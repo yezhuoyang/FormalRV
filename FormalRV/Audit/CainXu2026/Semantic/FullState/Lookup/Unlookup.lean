@@ -5,7 +5,7 @@ set_option maxHeartbeats 1000000
 
 /-! ## `cxPhaseFixup`: the requires from the geometry, and the row's action for its callers -/
 
-namespace CxFixup
+namespace FormalRV.Audit.CainXu2026.CxFixup
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -16,7 +16,7 @@ open GEFullStatePilot (unlBinds posWire_valueN halfLo_new halfHi_new tbar_encode
   UNLGeom UNLTable)
 open CxGenvCongr (block_defEnv_congr)
 
-/-- ★ the unlookup geometry and the packed table law give the fixup's requires -/
+/-- the unlookup geometry and the packed table law give the fixup's requires -/
 theorem pf_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     {T tb : Nat → Nat} (hc : Binds c (unlBinds dim W pb ps sl ss w ab pl ph tv cb))
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ))
@@ -122,18 +122,18 @@ theorem pf_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     exact holds_lt _ _ _ _ _ _ _ (pw _ "u" m hcm (lk_top _ _ _))
       (v _ _ _ (hcm.get "cb" cb) _) (hcb m hm)
 
-/-- ★ the `cxPhaseFixup` row's marginal action, read from the row alone -/
+/-- the `cxPhaseFixup` row's marginal action, read from the row alone -/
 theorem pf_rowAction (F dim W pb ps sl ss w ab pl ph tv cb : Nat) (T : Nat → Nat) (c : Ctx)
     (hc : Binds c (unlBinds dim W pb ps sl ss w ab pl ph tv cb))
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ)) (hsl : 0 < sl) (hcbd : cb + W ≤ dim)
     (hreq : ∀ g, SProp'.holds GEFullStatePilot.newDefs (F + 2 * W + 6) (ampCtx c g)
       sPF.requires)
-    (C : BaseCom dim) (hrow : Block sPF CxFullLeaves.cxNewDefs (F + 2 * W + 6) c dim C) :
+    (C : BaseCom dim) (hrow : Block sPF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2 * W + 6) c dim C) :
     MargAction C (pfPreN W pb ps sl ss w (w / 2) (w - w / 2) ab pl ph tv cb T)
       (restWires dim (gapWires dim cb (cb + W)))
       (fun z ↦ setRegN (pfQN W pb ps sl ss (w / 2) (w - w / 2) ab pl ph z) cb (cb + W - cb) 0) := by
   have hx := fun g z ↦ hc.word (by simp) g z
-  have hB := (block_defEnv_congr GEFullStatePilot.newDefs CxFullLeaves.cxNewDefs pfDefs pf_agree
+  have hB := (block_defEnv_congr GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
     pf_closed (F + 2 * W + 6) sPF
     (by delta sPF; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
       Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])
@@ -152,7 +152,7 @@ theorem pf_rowAction (F dim W pb ps sl ss w ab pl ph tv cb : Nat) (T : Nat → N
 #verify_clean pf_req
 #verify_clean pf_rowAction
 
-end CxFixup
+end FormalRV.Audit.CainXu2026.CxFixup
 
 /-! ## `cxUnlookup`: the phase fixup's row, then the two releases
 
@@ -174,7 +174,7 @@ open GEFullStatePilot (unlBinds pprBinds pprM pprPreN pprQ ppPostN uppQN UNLGeom
   unlPreN unlQN unlU1 unlU2 unlU3 unl_regions unlP_pos unlP_band unlP_other unlP_getRegN unl_lt
   unl_release_tail unlPreE unlQE unlHI unlPreE_value unlQE_value unlHI_value unl_geom
   unlA_binders unl_assumes unl_ensures ppr_rowAction unl_req)
-open CxFixup (sPF pfPreN pfQN pfDefs pf_agree pf_closed fcast)
+open FormalRV.Audit.CainXu2026.CxFixup (sPF pfPreN pfQN pfDefs pf_agree pf_closed fcast)
 open CxGenvCongr (block_defEnv_congr)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some)
 open Matrix
@@ -227,7 +227,7 @@ theorem unlx_pfOut (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : Nat)
   rw [getRegN_setRegN_out (x := unlPreN W pb ps sl ss w kL kH ab pl ph tOff cb T z)
     (base := pl) (n := 2 ^ kL) (b := ab + kL) (k := kH) (by omega)]
 
-/-- ★★ **The three rows compose**: the retained state of the command on every admitted
+/-- **The three rows compose**: the retained state of the command on every admitted
 superposition. Each call enters only through its row's action. -/
 theorem unlx_chain (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (C3 C4 C5 : BaseCom dim)
     (h3 : MargAction C3 (pfPreN W pb ps sl ss w kL kH ab pl ph tOff cb T)
@@ -307,7 +307,7 @@ theorem unlx_lower (dim fuel W pb ps sl ss w ab pl ph tv cb : Nat) (aenv : ArrEn
 
 /-! ### The parsed call and its row -/
 
-/-- ★★ **`cxUnlookup`, THE PARSED CALL AND ITS ROW**, from its three calls' rows only. -/
+/-- **`cxUnlookup`, THE PARSED CALL AND ITS ROW**, from its three calls' rows only. -/
 theorem unlx_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat → Nat)
     (c : Ctx) (hc : Binds c (unlBinds dim W pb ps sl ss w ab pl ph tv cb)) (aenv : ArrEnv)
     (htb : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))
@@ -319,13 +319,13 @@ theorem unlx_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : N
           [GExpr.lit W, GExpr.lit pb, GExpr.lit ps, GExpr.lit sl, GExpr.lit ss, GExpr.lit w,
             GExpr.lit ab, GExpr.lit pl, GExpr.lit ph, GExpr.lit tv, GExpr.lit cb]
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
-      ∧ Block sUNLx CxFullLeaves.cxNewDefs (F + 2 * W + 6) c dim C := by
+      ∧ Block sUNLx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2 * W + 6) c dim C := by
   have b4 : Binds (bindCtx c (pprBinds dim (w / 2) ab pl (cb + W)))
       (pprBinds dim (w / 2) ab pl (cb + W)) := by simp [Binds, bindCtx, Ctx.lookupVar]
   have b5 : Binds (bindCtx c (pprBinds dim (w - w / 2) (ab + w / 2) ph (cb + W + pprM (w / 2))))
       (pprBinds dim (w - w / 2) (ab + w / 2) ph (cb + W + pprM (w / 2))) := by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  obtain ⟨C3, l3, r3⟩ := CxFixup.pf_parsedCall F G dim W pb ps sl ss w ab pl ph tv cb T tb c hc
+  obtain ⟨C3, l3, r3⟩ := FormalRV.Audit.CainXu2026.CxFixup.pf_parsedCall F G dim W pb ps sl ss w ab pl ph tv cb T tb c hc
     aenv htb harrT harr eenv venv
   obtain ⟨C4, l4, r4⟩ := CxShared.ppr_parsedCall F (G + 5) dim (w / 2) ab pl (cb + W) _ b4 aenv
     eenv venv
@@ -354,8 +354,8 @@ theorem unlx_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : N
         (fun g _ z ↦ valN_var _ _ _ _ _ ((hx g z).get "cb" cb))
         (fun g _ z ↦ unlHI_value (F + 2 * W + 5) _ (hx g z))
         (fun g _ ↦ unlx_chain G0 C3 C4 C5
-          (CxFixup.pf_rowAction F dim W pb ps sl ss w ab pl ph tv cb T c hc harrT hsl (by omega)
-            (fun g' ↦ CxFixup.pf_req (F + 2 * W + 2) _ (hc.amp g') harrT harr G0 hT) C3 r3)
+          (FormalRV.Audit.CainXu2026.CxFixup.pf_rowAction F dim W pb ps sl ss w ab pl ph tv cb T c hc harrT hsl (by omega)
+            (fun g' ↦ FormalRV.Audit.CainXu2026.CxFixup.pf_req (F + 2 * W + 2) _ (hc.amp g') harrT harr G0 hT) C3 r3)
           (ppr_rowAction F dim (w / 2) ab pl (cb + W) _ b4
             ⟨by omega, by omega, by omega, by omega⟩ C4
             (CxShared.shared_back (b1 := GEFullStatePilot.newPPR) (b2 := CxShared.sPPR)
@@ -368,7 +368,7 @@ theorem unlx_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : N
     · exact block_of_not_req GEFullStatePilot.unlA GEFullStatePilot.newDefs (F + 2 * W + 6)
         dim c _ unlA_binders
         (fun g hr ↦ hG (unl_geom (F + 2 * W + 2) _ (hc.amp g) harrT harr hr))
-  exact (block_defEnv_congr GEFullStatePilot.newDefs CxFullLeaves.cxNewDefs pfDefs pf_agree
+  exact (block_defEnv_congr GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
     pf_closed (F + 2 * W + 6) sUNLx
     (by delta sUNLx; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
       Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])
@@ -382,12 +382,12 @@ theorem unlx_rowAction (F dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat 
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ))
     (G : UNLGeom dim W pb ps sl ss w (w / 2) (w - w / 2) ab pl ph cb)
     (hT : UNLTable W (w / 2) (w - w / 2) tv T tb)
-    (C : BaseCom dim) (hrow : Block sUNLx CxFullLeaves.cxNewDefs (F + 2 * W + 6) c dim C) :
+    (C : BaseCom dim) (hrow : Block sUNLx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2 * W + 6) c dim C) :
     MargAction C (unlPreN W pb ps sl ss w (w / 2) (w - w / 2) ab pl ph tv cb T)
       (restWires dim (gapWires dim cb (cb + W + pprM (w / 2) + pprM (w - w / 2))))
       (fun z ↦ setRegN (unlQN W pb ps sl ss (w / 2) (w - w / 2) pl ph z) cb
         (cb + W + pprM (w / 2) + pprM (w - w / 2) - cb) 0) := by
-  have hB := (block_defEnv_congr GEFullStatePilot.newDefs CxFullLeaves.cxNewDefs pfDefs pf_agree
+  have hB := (block_defEnv_congr GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
     pf_closed (F + 2 * W + 6) sUNLx
     (by delta sUNLx; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
       Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])

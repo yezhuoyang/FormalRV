@@ -107,7 +107,7 @@ theorem inverse_qft_phase_ladder_loop_uc_eval_fold (n target : Nat) :
     conv_rhs => rw [foldl_leftmul_acc, Matrix.mul_one]
     rw [Matrix.mul_assoc]
 
-/-- **★ (ii) REAL-QFT CONNECTION.**  The REAL coherent `inverse_qft_phase_ladder n target`, at the REAL QFT
+/-- **(ii) REAL-QFT CONNECTION.**  The REAL coherent `inverse_qft_phase_ladder n target`, at the REAL QFT
     angles `-(π / 2^(j-target))`, unfolds to `uc_eval (H target)` times the (identity-seeded) left-multiplying
     fold of its `controlled_Rz` gates over the controls `j ∈ [target+1, n)`.  This exhibits the ladder as a
     genuine `controlled_Rz` fold on the true object — the coherent side of the by-target grouping.  (It does

@@ -23,7 +23,7 @@ import FormalRV.Shor.MainAlgorithm
 import FormalRV.Shor.PostQFT
 import FormalRV.Arithmetic.ModularAdder
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -415,7 +415,7 @@ theorem uc_well_typed_toUCom_of_Gate_WellTyped
     (dim : Nat) (g : Gate) (h : Gate.WellTyped dim g) :
     FormalRV.SQIRPort.uc_well_typed (Gate.toUCom dim g) := by
   unfold FormalRV.SQIRPort.uc_well_typed
-  exact FormalRV.BQAlgo.wellTyped_toUCom_of_Gate_WellTyped dim g h
+  exact FormalRV.Arithmetic.wellTyped_toUCom_of_Gate_WellTyped dim g h
 
 /-- **`f_modmult_gate_family` is `uc_well_typed` at every iterate.**
 The analog of `f_modmult_circuit_uc_well_typed` for our gate family
@@ -945,4 +945,4 @@ exact-budget modular multiplier using either:
 original closure requires new exact-budget circuit (Route B,
 multi-week).** -/
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

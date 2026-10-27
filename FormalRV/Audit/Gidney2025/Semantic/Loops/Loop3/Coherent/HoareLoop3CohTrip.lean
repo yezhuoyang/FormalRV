@@ -235,7 +235,7 @@ theorem labAt_low (u k M z d q : Nat) (hu : u < v "W3a" - 2) (hk : k ≤ v "W3b"
     rintro ⟨h1, h2, h3⟩
     exact hr ((q - (v "helpBase" + 1)) / 3) (by omega) (by omega))]
 
-/-- ★ The words a step reads off a trip label. -/
+/-- The words a step reads off a trip label. -/
 theorem step_words (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     dlogWin (stepV v u k) (labAt T v u k M z d) = window (v "w3") (u + 2) d ∧
     resWin (stepV v u k) (labAt T v u k M z d) = window (v "w3") k (residue T v u d) ∧
@@ -361,7 +361,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (
     HoareLoop3RecordGuard.loopRow.requires)
 include hv h ht hT hold
 
-/-- ★ The step's result on a trip label is the next accumulator. -/
+/-- The step's result on a trip label is the next accumulator. -/
 theorem step_res (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     stepRes (stepV v u k) aenv (labAt T v u k M z d) =
       accumulator T v (u + 2) (k + 1) d (residue T v u d) := by
@@ -379,7 +379,7 @@ theorem step_res (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     (accumulator T v (u + 2) k d (residue T v u d)) hu hk (xorNN_lt _ _ _) (Nat.mod_lt _ hpos)]
   exact HoareLoop3A2InnerInvariant.accumulator_succ T v (u + 2) k d (residue T v u d) hmod
 
-/-- ★ The step's wrap on a trip label is the parent table's borrow. -/
+/-- The step's wrap on a trip label is the parent table's borrow. -/
 theorem step_wrap (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     HoareModAddBackChain.wrap (v "ell") (stepWord (stepV v u k) aenv (labAt T v u k M z d)) =
       borrowAt T v u k d := by
@@ -397,14 +397,14 @@ theorem step_wrap (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     (accumulator T v (u + 2) k d (residue T v u d)) hu hk (xorNN_lt _ _ _) (Nat.mod_lt _ hpos)]
   rfl
 
-/-- ★ The step's branch amplitude on a trip label. -/
+/-- The step's branch amplitude on a trip label. -/
 theorem step_phi (u k M z d s : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     stepPhi (stepV v u k) aenv s (labAt T v u k M z d) =
       (Real.sqrt (1 / 2) : ℂ) * (-1 : ℂ) ^ (s * borrowAt T v u k d) := by
   unfold stepPhi stepPh
   rw [show stepV v u k "ell" = v "ell" from rfl, step_wrap F c v hv h aenv ht T hT hold u k M z d hu hk]
 
-/-- ★ The step moves a trip label to the next step's, its saved reading on top of the key. -/
+/-- The step moves a trip label to the next step's, its saved reading on top of the key. -/
 theorem step_label (u k M z d s : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b")
     (hM : M < 2 ^ (recW v u k).length) (q : Nat) :
     stepOut (stepV v u k) aenv s (labAt T v u k M z d) q =
@@ -500,7 +500,7 @@ theorem coefT_at (T : Tables) (v : String → Nat) (u r d : Nat) (hr : r < tripL
   rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hr,
     Nat.add_mul_div_right _ _ hT, Nat.div_eq_of_lt hr, Nat.zero_add]
 
-/-- ★ A step's saved reading extends the amplitude by its borrow sign. -/
+/-- A step's saved reading extends the amplitude by its borrow sign. -/
 theorem amp_step (T : Tables) (v : String → Nat) (u k M d : Nat) (hk : k < v "W3b")
     (hM : M < 2 ^ ((recW v u k).length + 1)) :
     ampAt T v (recW v u k).length (M % 2 ^ (recW v u k).length) d *
@@ -531,7 +531,7 @@ theorem phase_readout (base stride W m : Nat) (f : Nat → Bool) :
   refine Finset.prod_congr rfl (fun b _ ↦ ?_)
   cases m.testBit b <;> cases f (base + stride * b) <;> simp
 
-/-- ★ A trip's readout reading extends the amplitude by the old residue's signs. -/
+/-- A trip's readout reading extends the amplitude by the old residue's signs. -/
 theorem amp_mx (T : Tables) (v : String → Nat) (u M d : Nat) (f : Nat → Bool)
     (hM : M < 2 ^ ((recW v u (v "W3b")).length + (v "ell" + 1)))
     (hf : ∀ b < v "ell" + 1, f (v "helpBase" + 1 + 3 * b) = (residue T v u d).testBit b) :

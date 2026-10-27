@@ -118,7 +118,7 @@ theorem blockU_calls_B : ∀ name ∈ SProp'.appsOf (blockBody true (cbB cbU)), 
     HoareUnloop3StepCells.ellE, HoareUnloop3StepCells.relE, cbB, cbU, bandE,
     HoareUnloop3HalfCells.pow2E]
 
-/-- ★ The rounds' `∀ u2` block at trip `u2`, from the trip's numbers. -/
+/-- The rounds' `∀ u2` block at trip `u2`, from the trip's numbers. -/
 theorem blockU_of {T : Tables} (fl : Nat) (ck : Ctx) (v : String → Nat) (u2 : Nat) (tanf tb : Nat → Nat)
     (hvu : ∀ s, ck.lookupVar s = (withU2 v u2 s : ℂ)) (Tr : RdsTrip T v tanf tb u2) :
     SProp'.holds l3Defs fl ck blockU := by
@@ -269,7 +269,7 @@ theorem blockU_of {T : Tables} (fl : Nat) (ck : Ctx) (v : String → Nat) (u2 : 
 
 #verify_clean blockU_of
 
-/-- ★ The rounds' parsed `requires` from their numeric reading, at any context reading the
+/-- The rounds' parsed `requires` from their numeric reading, at any context reading the
 rounds' values and tables. -/
 theorem roundsReq_of (F : Nat) (ck : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, ck.lookupVar s = (v s : ℂ))

@@ -15,13 +15,13 @@ This module lowers the parsed call, follows the lookup's states through one un-l
 records of the un-levels before it were forgotten (`ul_step`), and then through all of them
 (`ulAll_step`). -/
 
-namespace CxDQ
+namespace FormalRV.Audit.CainXu2026.CxDQ
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some toBaseCom_CX toBaseCom_H
@@ -41,7 +41,7 @@ noncomputable def ulCom (dim j fB cB r0 : Nat) : BaseCom dim :=
     ((List.range (2 ^ j)).foldl (fun acc k ↦ Com.useq acc
       (blockComg dim (fB + 2 ^ j + k) (fB + k) (cB + 2 ^ j - 1 + k) (r0 + k))) Com.cskip)
 
-/-- ★ the parsed `decQROMUnlevel` call lowers to `ulCom` -/
+/-- the parsed `decQROMUnlevel` call lowers to `ulCom` -/
 theorem ul_lower (dim j fB cB r0 F : Nat) (aenv : ArrEnv) (env venv : VarEnv) :
     (elabAt cxGadgets aenv (F + 10) env
         (Circ.call "decQROMUnlevel" [GExpr.lit j, GExpr.lit fB, GExpr.lit cB, GExpr.lit r0]
@@ -97,7 +97,7 @@ section States
 
 variable {dim W pb ps sl ss d ab fB ctl cb : Nat}
 
-/-- ★ cell `k` of un-level `j` admits the state before it: its upper flag is its lower flag
+/-- cell `k` of un-level `j` admits the state before it: its upper flag is its lower flag
 under the level's copy of address bit `j`, and its record is clear -/
 theorem cell_fix (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv z : Nat) {j k r : Nat}
     (hj : j < d) (hk : k < 2 ^ j) (hr1 : cb ≤ r) (hr2 : r < cb + 2 ^ d - 1) :
@@ -156,7 +156,7 @@ theorem cell_fix (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv z : Nat) {j k
     rw [Nat.add_zero]
     exact hrec)
 
-/-- ★ cell `k` of un-level `j` clears its upper flag (and its record): the state before the
+/-- cell `k` of un-level `j` clears its upper flag (and its record): the state before the
 next cell -/
 theorem cell_out (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (cv pv z : Nat) {j k r : Nat}
     (hj : j < d) (hk : k < 2 ^ j) (hr1 : cb ≤ r) (hr2 : r < cb + 2 ^ d - 1) :
@@ -206,7 +206,7 @@ theorem cell_out (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (cv pv z : Nat) {
     · rw [if_neg hqr, testBit_setRegN_one, if_neg (by omega : ¬ q = fB + 2 ^ j + k),
         dqSt_other _ _ _ _ hq hpos]
 
-/-- ★★ **One un-level, after the records before it were forgotten.** The retained state
+/-- **One un-level, after the records before it were forgotten.** The retained state
 before is the superposition of the states after level `j`; after the un-level, with its `2^j`
 records forgotten too, it is the superposition of the states before level `j`. -/
 theorem ul_step (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv : Nat → Nat) {j r0 : Nat}
@@ -289,7 +289,7 @@ theorem ul_step (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv : Nat → Nat)
 theorem ulOff (d t : Nat) (ht : t ≤ d) : (2 ^ t - 1) * 2 ^ (d - t) = 2 ^ d - 2 ^ (d - t) := by
   rw [Nat.sub_mul, Nat.one_mul, ← Nat.pow_add, Nat.add_sub_of_le ht]
 
-/-- ★★ **All the un-levels.** From the state after the write, the first `n` un-levels leave
+/-- **All the un-levels.** From the state after the write, the first `n` un-levels leave
 the flag of the low `d - n` address bits, their records forgotten. -/
 theorem ulAll_step (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv : Nat → Nat)
     (ρ : DensityMat dim) (hρ : ρ.PosSemidef) (α : Nat → ℂ)
@@ -357,4 +357,4 @@ end States
 #verify_clean ul_step
 #verify_clean ulAll_step
 
-end CxDQ
+end FormalRV.Audit.CainXu2026.CxDQ

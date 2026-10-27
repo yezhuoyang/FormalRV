@@ -59,7 +59,7 @@ theorem instOver_callFree : ∀ (ks : List Nat) (g : Nat → Option (List QParam
   obtain ⟨k, hk, hx⟩ := hx
   exact hg k (L k) (hL k hk) x hx
 
-/-- ★ An instantiated program calls nothing: `inst` inlines every call. -/
+/-- An instantiated program calls nothing: `inst` inlines every call. -/
 theorem inst_callFree (genv : PPMGadgetEnv) (ae : ArrEnv) :
     ∀ (f : Nat) (env : VarEnv) (p : QParamPPMAST) (G : List QParamPPMAST),
       inst genv ae f env p = some G → ∀ x ∈ G, CallFree x = true := by
@@ -322,7 +322,7 @@ theorem callFree_rsv (pol : Synthesis.Policy)
 
 /-! ## The per-parameter semantics, and the endpoint -/
 
-/-- ★ **The per-parameter semantics of a `.qppm` program**: instantiate at the parameter point,
+/-- **The per-parameter semantics of a `.qppm` program**: instantiate at the parameter point,
 resolve every (now ground) synthesis request by the policy, give every preparation a fresh site
 (the VM scoper), allocate a fresh record for every write, interpret.  The layout is data, then
 `ab` ancilla sites, then `mb` records, then the parity workspace `ma`. -/
@@ -343,7 +343,7 @@ theorem rootCfg_layout (ae : ArrEnv) {dim D Bmax Rmax ab mb ma : Nat} (hD : D �
     GLayout (rootCfg ab mb ma) ae dim D Bmax Rmax :=
   ⟨⟨fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl⟩, hD, hA, hR, hM⟩
 
-/-- ★ **The footprint of a `.qppm` program at a parameter point**, by computation: the
+/-- **The footprint of a `.qppm` program at a parameter point**, by computation: the
 ancilla sites the scoper uses and the records the allocator uses, at fuel `f F`.  The layout fit
 of the endpoint is this check. -/
 def groundFit (policy : Synthesis.Policy) (genv : PPMGadgetEnv) (f F : Nat) (ae : ArrEnv)
@@ -372,7 +372,7 @@ theorem groundFit_some {policy : Synthesis.Policy} {genv : PPMGadgetEnv} {f F : 
   simp only [Option.pure_def, Option.some.injEq, Prod.mk.injEq] at h
   exact ⟨Gp, G', outs, bx, am', circ, next, cm, hi, hv, hs, ha, h.1, h.2⟩
 
-/-- ★★ **The endpoint claim.**  The footprint check succeeds at some fuel; and at every fuel where
+/-- **The endpoint claim.**  The footprint check succeeds at some fuel; and at every fuel where
 it returns sites `b ≤ Bmax` and records `r ≤ Rmax`, the printed artifact denotes a channel,
 which is an observable capsule for the source body's channel, on the records `[mb, mb + r)`,
 within the synthesis budget of the instantiated artifact. -/
@@ -388,7 +388,7 @@ def Endpoint (gs : GadgetEnv) (policy : Synthesis.Policy) (eps : Synthesis.Reque
       GAt gs ae dim env 0 c Cs ∧
       OCapsule dim D ma mb (mb + r) actual (c_eval Cs) ε
 
-/-- ★★ **From a sound root program to its per-parameter meaning.**  A `Sound` claim for the
+/-- **From a sound root program to its per-parameter meaning.**  A `Sound` claim for the
 compiled body, read at the printed artifact and the printed library.  Its allocation pins the
 records the footprint check reports; its scoping pins the sites. -/
 theorem endpoint_of_sound (gs : GadgetEnv) (policy : Synthesis.Policy)
@@ -445,7 +445,7 @@ theorem endpoint_of_sound (gs : GadgetEnv) (policy : Synthesis.Policy)
     simp only [rootCfg, nexpr_eval, FormalRV.Descent.Passes.rootCursor, Nat.add_zero] at hr
     exact hr.target_congr (fun ρ ↦ by rw [heq2])
 
-/-- ★★★★★ **The pass chain's endpoint.**  If P3–P6 compile a source body `c` to `T`, and the
+/-- **The pass chain's endpoint.**  If P3–P6 compile a source body `c` to `T`, and the
 source's IR is admitted at the parameter point, then — once the program's preparations fit `Bmax`
 sites and its records fit `Rmax` — the printed artifact denotes, under any call-free synthesis
 policy, a channel that lowers the source's channel up to junk on the fresh resources, within the

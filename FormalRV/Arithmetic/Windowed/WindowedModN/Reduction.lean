@@ -3,7 +3,7 @@
 import FormalRV.Arithmetic.Windowed.WindowedModN.CondSub
 
 namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §6. The register mod-N reduction primitive. -/
 

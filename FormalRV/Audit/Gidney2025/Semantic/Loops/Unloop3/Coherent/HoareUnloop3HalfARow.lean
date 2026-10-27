@@ -133,7 +133,7 @@ theorem u3Acc_body :
         body := .iteCmp .eq (.var "n") (.lit 0) (.var "a0")
           (.app "modAddBackVal" [.var "lW", .var "md", sumE]) }) := rfl
 
-/-- ★ `u3Acc(n, …)` at the `l3Defs` table is the half's accumulator after `n` trips. -/
+/-- `u3Acc(n, …)` at the `l3Defs` table is the half's accumulator after `n` trips. -/
 theorem u3Acc_value (v : String → Nat) (tanf : Nat → Nat) (x r F : Nat) (hl : 1 ≤ v "ell") :
     ∀ n, n ≤ v "W3b" → ∀ (c : Ctx) (args : List SExpr),
       (∀ j, c.lookupArr "Tanf" j = ((tanf j : Nat) : ℂ)) →
@@ -602,7 +602,7 @@ theorem ha_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
   intro g hr
   exact ha_blockAt F _ v aenv tb hv ht hb hr
 
-/-- ★★ The coherent `gUnloop3HalfA` source row at the lowered half, from the proved
+/-- The coherent `gUnloop3HalfA` source row at the lowered half, from the proved
 parsed `gUnloop3Step` row at every trip; no premise. -/
 theorem ha_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))

@@ -178,7 +178,7 @@ def body (code : CodeBlock) (decls : List (String × String × Nat))
         before input
   -- an executable leaf: the independent atom checker decides (it has no |AutoCCZ> atom yet)
   | .prepAutoCcz site => leaf code decls gadgets fuel ctx (.prepAutoCcz site) trivial before input
-  -- ⚠ REFUSAL: this producer has no derivation for a negated guard yet
+  -- REFUSAL: this producer has no derivation for a negated guard yet
   | .condNot _ _ => none
 
 def certify (code : CodeBlock) (decls : List (String × String × Nat))

@@ -266,7 +266,7 @@ theorem re_req (F : Nat) (c : Ctx)
       (maO_reads (m := m) (pass := p) (nW := nW) (tSize := tSize) _
         (hcp.mono (by simp)) k) harrT harr (hTab m hm p hp k hk))
 
-/-- ★★ **`gModExpIdealLoaded` with runways, the parsed call and its row**, from its
+/-- **`gModExpIdealLoaded` with runways, the parsed call and its row**, from its
 multiplications' rows. -/
 theorem re_parsedCall (F G dim wE wM W bits g L pb wb ob az xw nM nWin nW tSize ctrl cb nA : Nat)
     (T tb : Nat → Nat) (c : Ctx)

@@ -39,7 +39,7 @@ variable {dim : Nat}
 
 /-! ## The noisy per-parameter semantics -/
 
-/-- ★ **The machine's realisations of a `.qppm` program at a parameter point**: instantiate,
+/-- **The machine's realisations of a `.qppm` program at a parameter point**: instantiate,
 resolve the synthesis requests by the policy, scope — as `groundDenote` does — and realise the
 scoped program on a machine with the noise rates `ns`. -/
 def NoisyGround (ns : NoiseRates) (policy : Synthesis.Policy) (genv : PPMGadgetEnv) (f F : Nat)
@@ -50,7 +50,7 @@ def NoisyGround (ns : NoiseRates) (policy : Synthesis.Policy) (genv : PPMGadgetE
     scopeL genv F (.lit 0) [] G' = some (outs, bx, am) ∧
     NoisyAs ns ae dim [] (rootCfg ab mb ma) rootCursor s' (QParamPPMAST.seqAll outs) N
 
-/-- ★★★ **A realisation is within `F − 1` of the ideal program.** -/
+/-- **A realisation is within `F − 1` of the ideal program.** -/
 theorem noisyGround_close {ns : NoiseRates} (hns : ns.Nonneg) {policy : Synthesis.Policy}
     {genv : PPMGadgetEnv} {f F : Nat} {ae : ArrEnv} {ab mb ma : Nat} {env : VarEnv}
     {p : QParamPPMAST} {actual : BaseCom dim} {N : Square dim → Square dim}
@@ -86,7 +86,7 @@ theorem noisyGround_close {ns : NoiseRates} (hns : ns.Nonneg) {policy : Synthesi
 
 /-! ## The noisy row -/
 
-/-- ★ **The meaning of a row on the noisy machine**, for a realisation `N`: `TraceNormRow` with
+/-- **The meaning of a row on the noisy machine**, for a realisation `N`: `TraceNormRow` with
 `N` for the channel. -/
 def NoisyRow (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim D : Nat)
     (pool : List Nat) (E : Option SExpr) (N : Square dim → Square dim) : Prop :=
@@ -124,7 +124,7 @@ theorem widen_widen_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (E L : SExpr) {ε
       ⟨widen_widen_holds de fuel c E L hε hlam ρ l hne.1 hw.1,
         widen_widen_holds de fuel c E L hε hlam ρ r hne.2 hw.2⟩
 
-/-- ★★★ **The noisy row, from the pass chain and the logical-error bound.**  `h` is the pass
+/-- **The noisy row, from the pass chain and the logical-error bound.**  `h` is the pass
 chain's approximate contract for the ideal program `C`, within the synthesis error `ε`; `hN`
 bounds the realisation `N` against `C` by `lam` on every observable.  The printed row relaxes the
 outcomes by `E`, then by `L`, and bounds the trace norm by `Et`. -/

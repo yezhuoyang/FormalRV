@@ -22,14 +22,14 @@ open Matrix
 
 /-! ## §1 THE ACTUAL LOWERING — total, and pinned without a `.getD` default -/
 
-/-- ★★★★ **THE LOWERING IS TOTAL AT THE GROUND FUEL.**  `Circ.toBaseCom` returns `none` on an
+/-- **THE LOWERING IS TOTAL AT THE GROUND FUEL.**  `Circ.toBaseCom` returns `none` on an
     un-inlined `.call`, an `.inv` or a `.prim`; at `d = 2` and fuel 19 (`lkSeg_ground_fuel`) it
-    returns `some`.  ⚠ Stated as `isSome`, so no `.getD Com.cskip` can turn a refusal into a true
+    returns `some`.  Stated as `isSome`, so no `.getD Com.cskip` can turn a refusal into a true
     theorem about the identity. -/
 theorem lkSeg_lowering_is_total :
     ((elabAt lkGadgets aenvT 19 env2 lkSegBody).toBaseCom aenvT 10 env2 0).isSome = true := rfl
 
-/-- ★★★★★ **THE BLOCK'S OWN CHANNEL.**  `Option.get`, discharged by the theorem above — this is
+/-- **THE BLOCK'S OWN CHANNEL.**  `Option.get`, discharged by the theorem above — this is
     the `C` every statement below is about, not an arbitrary `BaseCom 10`. -/
 noncomputable def lkSegC : BaseCom 10 :=
   ((elabAt lkGadgets aenvT 19 env2 lkSegBody).toBaseCom aenvT 10 env2 0).get lkSeg_lowering_is_total
@@ -38,7 +38,7 @@ theorem lkSegC_is_the_lowering :
     (elabAt lkGadgets aenvT 19 env2 lkSegBody).toBaseCom aenvT 10 env2 0 = some lkSegC :=
   (Option.some_get lkSeg_lowering_is_total).symm
 
-/-! ## §2 ★★★★★★ THE COLLISION — `assumes` CANNOT SEE `u = 2`, `ensures` CAN
+/-! ## §2 THE COLLISION — `assumes` CANNOT SEE `u = 2`, `ensures` CAN
 
 `lkSegPre` is the block's own `assumes` (`lkSegPre_is_the_parse`), written out so `Ket.denote`
 can be unfolded on it. -/
@@ -67,7 +67,7 @@ theorem inVec_eq (jy ju : Nat) (g : ℕ → ℂ) :
     inVec jy ju g = Ket.toVec lkDefs 64 (ctxAt jy ju g) 10 lkSegPreKet := by
   rw [inVec, Assertion.toVec, lkSegPre_ket]
 
-/-- ⚠⚠⚠ **THE INPUT STATE IS THE SAME AT `u = 0` AND AT `u = 2`.**  `|u⟩_q[ctlW]` is a ONE-wire
+/-- **THE INPUT STATE IS THE SAME AT `u = 0` AND AT `u = 2`.**  `|u⟩_q[ctlW]` is a ONE-wire
     band, so `writeBits` writes `Nat.testBit u 0` and nothing else — and `testBit 0 0 = testBit 2 0`.
     This is the half of the refutation that does the work: the hypothesis of
     `lkSeg_row_at_d2_of_run` fixes `c_eval C` on this ONE vector twice, with two different
@@ -85,11 +85,11 @@ theorem lkSeg_inVec_collides_u1_u3 (jy : Nat) (g : ℕ → ℂ) : inVec jy 1 g =
   simp [lkSegPreKet, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
     SExpr.evalF, Ctx.lookupVar, Ctx.lookupAmp, toN, toI, writeBits, setAt]
 
-/-- ⚠⚠ **THE CONSEQUENCE, AS ONE LINE.**  Any `C` satisfying `lkSeg_row_at_d2_of_run`'s hypothesis
+/-- **THE CONSEQUENCE, AS ONE LINE.**  Any `C` satisfying `lkSeg_row_at_d2_of_run`'s hypothesis
     must send ONE input to TWO right-hand sides.  So the hypothesis is satisfiable IF AND ONLY IF
     those two right-hand sides coincide — and the numerics say they do not (`|out(.,0) - out(.,2)|`
     = 7.0e-01 at every `jy`; the run-vs-target residual at `ju = 2` is 6.125e-02, entirely on
-    wire 5).  ★ Stated as an implication rather than as `False` so that it carries no unproved
+    wire 5).  Stated as an implication rather than as `False` so that it carries no unproved
     inequality: it is the exact shape of the defect and it is fully proved. -/
 theorem lkSeg_run_hypothesis_forces_two_targets_to_agree (C : BaseCom 10)
     (h : ∀ (jy ju : Nat) (g : ℕ → ℂ),
@@ -101,9 +101,9 @@ theorem lkSeg_run_hypothesis_forces_two_targets_to_agree (C : BaseCom 10)
       = branchSum 10 (allMasks [7, 8, 9]) ((8 : ℂ)⁻¹ • (outVec jy 2 g * (outVec jy 2 g)ᴴ)) := by
   rw [← h jy 0 g, ← h jy 2 g, lkSeg_inVec_collides_u0_u2 jy g]
 
-/-! ## §3 ★★★★★★ THE CORRECTED REDUCTION — the hypothesis on the BINDER RANGE
+/-! ## §3 THE CORRECTED REDUCTION — the hypothesis on the BINDER RANGE
 
-★ `specTriple`'s prefix is `∀ y < 2^W . ∀ u < 2 . ∀α`; `lkSeg_row_at_d2_of_branches` throws both
+`specTriple`'s prefix is `∀ y < 2^W . ∀ u < 2 . ∀α`; `lkSeg_row_at_d2_of_branches` throws both
 bounds away.  Keeping them costs two `rfl`-shaped arithmetic facts and buys a hypothesis that is
 not refuted by §2. -/
 
@@ -118,7 +118,7 @@ theorem lkSeg_ubound (jy : Nat) :
     toN (SExpr.evalF lkDefs 64 (ctx2.withVar "y" ((jy : Nat) : ℂ)) (SExpr.lit 2)) = 2 := by
   simp [ctx2, Ctx.withVar, SExpr.evalF, toN, toI]
 
-/-- ★★★★★★★ **THE ROW AT `d = 2`, FROM A HYPOTHESIS THAT IS NOT SELF-CONTRADICTORY.**
+/-- **THE ROW AT `d = 2`, FROM A HYPOTHESIS THAT IS NOT SELF-CONTRADICTORY.**
     Identical conclusion to `lkSeg_row_at_d2_of_run`; the hypothesis is restricted to exactly the
     range the block's own `∀` prefix quantifies over. -/
 theorem lkSeg_row_at_d2_of_run_bounded (C : BaseCom 10)
@@ -140,7 +140,7 @@ theorem lkSeg_row_at_d2_of_run_bounded (C : BaseCom 10)
     exact lkSeg_branch_core_always_exists _
 
 
-/-! ## §5 ★★★★★★ THE TWO TARGETS ARE DIFFERENT — `outVec` DOES see bit 1 of `u`
+/-! ## §5 THE TWO TARGETS ARE DIFFERENT — `outVec` DOES see bit 1 of `u`
 
 The `define` table, off the parse (`find_bit`, `find_xorLow` in `Lookup/Proof.lean`), so the
 `xorLow` recursion can be evaluated. -/
@@ -156,7 +156,7 @@ theorem outVec_u0_entry (g : ℕ → ℂ) : outVec 0 0 g 0 0 = g 0 := by
     List.range_succ, List.sum_cons, List.sum_nil, Matrix.add_apply, Matrix.smul_apply,
     Matrix.zero_apply, Nat.testBit]
 
-/-- ⚠⚠ …and at `u = 2` it is ZERO, because `xorLow(2, 0, 2*T[k]) = 2` puts wire 5 at `|1⟩`. -/
+/-- …and at `u = 2` it is ZERO, because `xorLow(2, 0, 2*T[k]) = 2` puts wire 5 at `|1⟩`. -/
 theorem outVec_u2_entry (g : ℕ → ℂ) : outVec 0 2 g 0 0 = 0 := by
   unfold outVec Ket.toVec
   simp [lkSegKet, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
@@ -168,7 +168,7 @@ theorem outVec_u2_entry (g : ℕ → ℂ) : outVec 0 2 g 0 0 = 0 := by
   norm_num [Nat.shiftRight_eq_div_pow, show Nat.xor 0 1 = 1 from rfl,
     show ((2 : ℤ)).toNat = 2 from rfl] at h2
 
-/-- ⚠⚠⚠ **THE OTHER HALF OF THE REFUTATION.**  The `ensures` at `u = 0` and at `u = 2` are DIFFERENT
+/-- **THE OTHER HALF OF THE REFUTATION.**  The `ensures` at `u = 0` and at `u = 2` are DIFFERENT
     states — while §2 shows the `assumes` at those two points is the SAME state.  So
     `lkSeg_row_at_d2_of_run`'s hypothesis pins one channel output against two different targets. -/
 theorem lkSeg_outVec_differs_u0_u2 (g : ℕ → ℂ) (hg : g 0 ≠ 0) :
@@ -178,13 +178,13 @@ theorem lkSeg_outVec_differs_u0_u2 (g : ℕ → ℂ) (hg : g 0 ≠ 0) :
   rw [outVec_u0_entry, outVec_u2_entry] at e
   exact hg e
 
-/-- ★ the witness that the hypothesis of `lkSeg_outVec_differs_u0_u2` is satisfiable: `α ≡ 1`. -/
+/-- the witness that the hypothesis of `lkSeg_outVec_differs_u0_u2` is satisfiable: `α ≡ 1`. -/
 theorem lkSeg_outVec_differs_witness : outVec 0 0 (fun _ => 1) ≠ outVec 0 2 (fun _ => 1) :=
   lkSeg_outVec_differs_u0_u2 _ one_ne_zero
 
-/-! ## §6 ★★★★★★ THE RESIDUAL GOAL, SELF-CONTAINED AND AGAINST THE REAL CHANNEL -/
+/-! ## §6 THE RESIDUAL GOAL, SELF-CONTAINED AND AGAINST THE REAL CHANNEL -/
 
-/-- ★★★★★★★ **THE EXACT REMAINING OBLIGATION for `unaryQROMSegCoh` at `d = 2`.**
+/-- **THE EXACT REMAINING OBLIGATION for `unaryQROMSegCoh` at `d = 2`.**
     Numerically true: worst residual `1.804e-16` over `jy < 4`, `ju < 2` and five `α`
     (`delta_0`, `delta_3`, uniform, real, complex), against the lowering `lkSegC` itself. -/
 noncomputable def lkSegResidual : Prop :=
@@ -193,7 +193,7 @@ noncomputable def lkSegResidual : Prop :=
       = branchSum 10 (allMasks [7, 8, 9])
           ((8 : ℂ)⁻¹ • (outVec jy ju g * (outVec jy ju g)ᴴ))
 
-/-- ★ …and it closes the row. -/
+/-- …and it closes the row. -/
 theorem lkSeg_row_at_d2_of_residual (h : lkSegResidual) :
     specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC :=
   lkSeg_row_at_d2_of_run_bounded lkSegC h
@@ -218,7 +218,7 @@ theorem lkSeg_row_at_d2_of_residual (h : lkSegResidual) :
 #print axioms lkSeg_row_at_d2_of_residual
 
 
-/-! ## §7 ★★★★★★★ THE REFUTATION — NO CHANNEL SATISFIES THE UNBOUNDED HYPOTHESIS -/
+/-! ## §7 THE REFUTATION — NO CHANNEL SATISFIES THE UNBOUNDED HYPOTHESIS -/
 
 theorem proj_false_list (dim w : Nat) (hw : w < dim) :
     ∀ (M : List (ℂ × (Nat → Bool))), (∀ p ∈ M, p.2 w = false) →
@@ -257,7 +257,7 @@ theorem outVec_forget (ju : Nat) (g : ℕ → ℂ)
   · intro w hw
     rw [← Matrix.mul_assoc, hs w (by simpa using hw)]
 
-/-- ★★★★★★★ **`lkSeg_row_at_d2_of_run` IS VACUOUS: ITS HYPOTHESIS HAS NO MODEL.** -/
+/-- **`lkSeg_row_at_d2_of_run` IS VACUOUS: ITS HYPOTHESIS HAS NO MODEL.** -/
 theorem lkSeg_run_hypothesis_is_unsatisfiable (C : BaseCom 10)
     (h : ∀ (jy ju : Nat) (g : ℕ → ℂ),
       c_eval C (inVec jy ju g * (inVec jy ju g)ᴴ)

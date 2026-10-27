@@ -36,7 +36,7 @@ noncomputable def splitWeight (w : Nat → ℝ) (nF wE nE nA : Nat) : ℝ :=
   ((List.range (nE - nF * wE)).map (fun i ↦
     ((List.range ((i + nF * wE) % nA)).map (fun k ↦ w (k + 2))).sum)).sum
 
-/-- ★ **The split readout is the recycled readout at one more window**, when the full windows
+/-- **The split readout is the recycled readout at one more window**, when the full windows
 fit. -/
 theorem splitWeight_eq (w : Nat → ℝ) (nF wE nE nA : Nat) (h1 : nF * wE ≤ nE)
     (h2 : nE ≤ nF * wE + wE) :
@@ -71,7 +71,7 @@ def splitLoopR : ReqE :=
           (.lit 1))
         (.req (.add (.var "d") (.lit 1)))))
 
-/-- ★ **The split readout's symbolic budget reads `splitWeight w nF wE (L + nA) nA`.** -/
+/-- **The split readout's symbolic budget reads `splitWeight w nF wE (L + nA) nA`.** -/
 theorem splitLoopR_eval (w : Nat → ℝ) (ae : ArrEnv) (env : VarEnv) (nF wE L nA : Nat)
     (hnf : (GExpr.var "numFullExp").eval env ae = nF) (hwe : (GExpr.var "wExp").eval env ae = wE)
     (hL : (GExpr.var "ehL").eval env ae = L) (hna : (GExpr.var "nA").eval env ae = nA) :
@@ -114,7 +114,7 @@ theorem splitWeight_mono {w w' : Nat → ℝ} (h : ∀ k, w k ≤ w' k) (nF wE n
   · exact List.sum_le_sum fun m _ ↦ List.sum_le_sum fun i _ ↦ List.sum_le_sum fun k _ ↦ h _
   · exact List.sum_le_sum fun i _ ↦ List.sum_le_sum fun k _ ↦ h _
 
-/-- ★★ **The printed split budget is the weight of the context's `synthEps` table**, when the
+/-- **The printed split budget is the weight of the context's `synthEps` table**, when the
 full windows start before the last exponent bit. -/
 theorem splitBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nF wE L nA : Nat)
     (hnf : c.lookupVar "numFullExp" = (nF : ℂ)) (hwe : c.lookupVar "wExp" = (wE : ℂ))
@@ -185,7 +185,7 @@ theorem splitBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nF wE L nA : Nat)
         (by rw [evalF_lit_any])
     rw [evalF_idx_any, hidx, toN_cast, lookupArr_withVar, lookupArr_withVar]
 
-/-- ★★ **The printed split budget is at least the depth-weighted budget**, when every
+/-- **The printed split budget is at least the depth-weighted budget**, when every
 `synthEps[k]` is at least `w k`. -/
 theorem splitBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nF wE L nA : Nat)
     (w : Nat → ℝ) (hnf : c.lookupVar "numFullExp" = (nF : ℂ)) (hwe : c.lookupVar "wExp" = (wE : ℂ))

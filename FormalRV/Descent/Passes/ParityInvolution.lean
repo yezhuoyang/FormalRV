@@ -46,7 +46,7 @@ theorem exp_neg_pi_sq : Complex.exp (((-Real.pi : ℝ) : ℂ) * Complex.I) *
     norm_num
   rw [this]; norm_num
 
-/-- ★ The lowered `CZ` squares to the identity. -/
+/-- The lowered `CZ` squares to the identity. -/
 theorem CZ_sq {dim q t : Nat} (hq : q < dim) (ht : t < dim) (hqt : q ≠ t) :
     uc_eval (BaseUCom.controlled_Rz q t (-Real.pi) : BaseUCom dim)
       * uc_eval (BaseUCom.controlled_Rz q t (-Real.pi)) = 1 := by

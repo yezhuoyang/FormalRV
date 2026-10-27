@@ -38,7 +38,7 @@ theorem swapT_of (v : String → Nat) (h : HoareLoop3Layout.Layout v) : SwapT v 
   exact ⟨fun z i hi ↦ (t z).1 i hi, fun z i hi ↦ (t z).2.1 i hi,
     fun z q h1 h2 ↦ (t z).2.2 q ⟨h1, h2⟩⟩
 
-/-- ★ The swap's parsed row on a pair of labels. -/
+/-- The swap's parsed row on a pair of labels. -/
 theorem swap_pair (c : Ctx) (v : String → Nat) (h : HoareLoop3Layout.Layout v)
     (f g : Nat → Bool) :
     c_eval (FormalRV.Audit.HoareSwapContracts.command (HoareLoop3RoundCalls.swapValues v))
@@ -103,7 +103,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (
     HoareLoop3RecordGuard.loopRow.requires)
 include hv h ht hT hold
 
-/-- ★ The swap moves the last step's label to the swapped label. -/
+/-- The swap moves the last step's label to the swapped label. -/
 theorem swap_label (u M z d : Nat) (hu : u < v "W3a" - 2) (q : Nat) (hq : q < v "dim") :
     piS v (labAt T v u (v "W3b") M z d) q = labSw T v u M z d q := by
   have e3 := h.residue_helper; have e4 := h.helper_address; have e5 := h.address_product
@@ -214,7 +214,7 @@ theorem labSw_rail (u M z d : Nat) (hu : u < v "W3a" - 2) (b : Nat) (hb : b < v 
     HoareConstAddCoherent.writeBits_ite3, if_pos ⟨by omega, by omega, by omega⟩]
   congr 1; omega
 
-/-- ★ The swapped label meets the readout's admission with rail word `betaU`. -/
+/-- The swapped label meets the readout's admission with rail word `betaU`. -/
 theorem mx_adm (u M z d : Nat) (hu : u < v "W3a" - 2) (hd : d < 2 ^ (v "W3a" * v "w3")) :
     MxAdm (rdV v u) (betaU T v u) (labSw T v u M z d) := by
   have e1 := h.dlog_residue; have e2 := h.dlog_windows; have e3 := h.residue_helper
@@ -255,7 +255,7 @@ theorem mx_adm (u M z d : Nat) (hu : u < v "W3a" - 2) (hd : d < 2 ^ (v "W3a" * v
     simp (disch := omega) only [if_pos, if_neg]
     congr 1; omega
 
-/-- ★ The readout's branch at reading `m` moves the swapped label to the next trip's label. -/
+/-- The readout's branch at reading `m` moves the swapped label to the next trip's label. -/
 theorem mx_label (u M m z d : Nat) (hu : u < v "W3a" - 2)
     (hM : M < 2 ^ (recW v u (v "W3b")).length) (q : Nat) :
     HoareXReadoutInstrument.branch (v "helpBase" + 1) 3
@@ -330,7 +330,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (
     HoareLoop3RecordGuard.loopRow.requires)
 include hv h ht hT hold
 
-/-- ★ The swap and the readout of trip `u`: the family after the trip's last step goes to the
+/-- The swap and the readout of trip `u`: the family after the trip's last step goes to the
 next trip's family, from the swap's and the readout's parsed rows alone. -/
 theorem round_stage (u : Nat) (hu : u < v "W3a" - 2) (B : List Nat)
     (hB : BandOK v u (v "W3b") B) (a : Idx → ℂ) (rho : DensityMat (v "dim"))

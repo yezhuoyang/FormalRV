@@ -138,7 +138,7 @@ def mode (q : Synthesis.Request) : Mode :=
         | none => .drop
     | _ => .drop
 
-/-- ★ **The Clifford+T synthesis policy.** -/
+/-- **The Clifford+T synthesis policy.** -/
 def ctPolicy (ae : ArrEnv) : Synthesis.Policy := fun q ↦
   match mode q with
   | .phase => some .nop
@@ -146,7 +146,7 @@ def ctPolicy (ae : ArrEnv) : Synthesis.Policy := fun q ↦
   | .word w f rest => some (blockBody ae (wordRots w f rest))
   | .drop => some .nop
 
-/-- ★ **Its error per request.** -/
+/-- **Its error per request.** -/
 noncomputable def ctEps (ae : ArrEnv) (q : Synthesis.Request) : ℝ :=
   match mode q with
   | .phase => 0
@@ -216,7 +216,7 @@ theorem request_Rc : ∀ V, padProd (dim := dim) (pads ae off rest) * pad_u dim 
   simp only [List.map_cons, List.nodup_cons, List.mem_map] at hd
   exact fun h ↦ hd.1 ⟨g, hg, h⟩
 
-/-- ★ **The pair of a request axis.** -/
+/-- **The pair of a request axis.** -/
 noncomputable def requestPair : Pair dim :=
   mkPair (wire [] ae off f) (by have := hax.bounded f (by rw [hq]; simp); omega) f.kind
     (padProd (pads ae off rest))
@@ -338,7 +338,7 @@ theorem check_eps_nonneg {g : GammaCert} {w : WordCert} (h : w.check g = true) :
 
 variable (genv : PPMGadgetEnv) (ae : ArrEnv) (D Bmax Rmax : Nat)
 
-/-- ★★★ **The Clifford+T policy is certified**, with `ctEps`. -/
+/-- **The Clifford+T policy is certified**, with `ctEps`. -/
 theorem ct_cert (hcerts : CertsOK) :
     SynthCert genv ae dim D Bmax Rmax (ctPolicy ae) (ctEps ae) := by
   intro q cfg hL hok

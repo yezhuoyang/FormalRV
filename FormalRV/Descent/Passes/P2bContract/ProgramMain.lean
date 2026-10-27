@@ -17,7 +17,7 @@ open FormalRV.Descent.Passes FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes
 
 variable {gs gs' : GadgetEnv} {ae : ArrEnv} {dim : Nat} {slots : SlotTable} {S : String → List String}
 
-/-- ★ **What each `ctrl` node of the source needs, at a parameter point.**  The control is a wire
+/-- **What each `ctrl` node of the source needs, at a parameter point.**  The control is a wire
 below `dim` outside `W`; the body's head does not elaborate to a bare `Rz`; no loop of the body
 rebinds what the control or scratch expression reads; `WinOK` holds along the body; and the
 body's execution is well typed and touches neither the control nor `W` (`Fct`). -/
@@ -54,7 +54,7 @@ theorem progOK_ctrl {anc : GExpr} {W : List Nat} {F : Nat} {env : VarEnv} {off :
       ∀ B : BaseCom dim, GAt gs ae dim env off b B → Fct (off + cw.eval env ae) W B := by
   cases b <;> first | exact absurd rfl (hb _ _) | exact h
 
-/-- ★★★★ **P2b's program rule is sound.**  The eliminated program's execution has a source
+/-- **P2b's program rule is sound.**  The eliminated program's execution has a source
 execution, and on every state clean on `W` the two channels are equal (when the source names no
 wire of `W`). -/
 theorem prog_rel {anc : GExpr} {W : List Nat}
@@ -164,7 +164,7 @@ theorem find_append_of {gs X : GadgetEnv} {n : String} {d : GadgetDef} (h : gs.f
   rw [List.find?_append, h]
   rfl
 
-/-- ★★★★★ **P2b is sound.**  If `ctrlElim` maps the unit `(gs, c)` to `(gs', c')`, then for every
+/-- **P2b is sound.**  If `ctrlElim` maps the unit `(gs, c)` to `(gs', c')`, then for every
 execution `P` of `c'` over `gs'` there is an execution `C` of `c` — the program as written, with
 its `ctrl` nodes — over `gs`, and if `C` names no wire of `W` the two channels are equal on every
 state clean on `W`. -/

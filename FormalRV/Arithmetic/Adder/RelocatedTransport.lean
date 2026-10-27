@@ -25,7 +25,7 @@
 -/
 import FormalRV.Arithmetic.Adder.ContiguousTransport
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -318,4 +318,4 @@ theorem relocated_pass2_multiplicand_preserved (w bits : Nat) (f : Nat → Bool)
   relocated_gap_frame bits (1 + 2 * w) (1 + 2 * w + 2 * bits) f (1 + 2 * w + bits + i)
     (by omega) (by omega) (by omega)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

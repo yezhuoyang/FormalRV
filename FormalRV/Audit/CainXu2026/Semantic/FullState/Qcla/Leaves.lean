@@ -37,7 +37,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open GEWordContract
 open Matrix
 
@@ -118,13 +118,13 @@ end CxLevelWords
 
 /-! ## The four band leaves under their full-state rows (proposed source) -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open GEWordContract CxLevelWords
@@ -303,15 +303,15 @@ theorem ccxWord_value (F : Nat) (c : Ctx) (Me Ze CAe CSe DAe DSe TAe TSe : SExpr
 #verify_clean xWord_value
 #verify_clean ccxWord_value
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open GEWordContract CxLevelWords
@@ -574,17 +574,17 @@ theorem initG_block (F dim n qa qb st qz : Nat) (c : Ctx) (hd : c.lookupVar "dim
 
 /-! ### The parsed calls -/
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## The three carry-tree level leaves under their full-state rows (proposed source) -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets pBase pBase_zero pBlock_lt pBlock_lt_n
   qz_target_fits pLevelGate gLevelGate cLevelGate pLevelGate_wellTyped gLevelGate_wellTyped
@@ -622,7 +622,7 @@ def cLevelWN (n qb st qz qx : Nat) : Nat → Nat → Nat
   | t + 1, z => ccxWN ((n / 2 ^ (t + 1) + 1) / 2 - 1) z (qz + 2 ^ (t + 2)) (2 ^ (t + 2))
       (qx + pBase n t + 2) 2 (qz + 3 * 2 ^ (t + 1)) (2 ^ (t + 2))
 
-/-- ★ each P level's word reads, bit by bit, as that level's gates -/
+/-- each P level's word reads, bit by bit, as that level's gates -/
 theorem pLevelWN_bits (n qb st qx m z : Nat) (hst : 0 < st)
     (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w) (q : Nat) :
     (pLevelWN n qb st qx m z).testBit q
@@ -932,15 +932,15 @@ theorem cLevelBody_value (F : Nat) (c : Ctx) (n qb st qz qx s z : Nat)
 #verify_clean gLevelBody_value
 #verify_clean cLevelBody_value
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets pBase pBase_zero pLevelGate gLevelGate
   cLevelGate pLevelGate_wellTyped gLevelGate_wellTyped cLevelGate_wellTyped qcCallPLevel
@@ -1263,7 +1263,7 @@ theorem cLevel_parsedCall (F G dim n qb st qz qx s : Nat) (c : Ctx)
 #verify_clean gLevel_parsedCall
 #verify_clean cLevel_parsedCall
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## What one level's word does to the carry-tree bands
 
@@ -1271,7 +1271,7 @@ These are facts about the level rows' own words (`pLevelWN`, `gLevelWN`, `cLevel
 bit by bit with no gate in the statement.  A parent that consumes a level row sees only its word,
 and these lemmas are all it needs to read that word on a tree-shaped input. -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.CainXu2026.QclaPLevelRow (level_action pLevelGate_local pxWin sel)
@@ -1279,7 +1279,7 @@ open FormalRV.Audit.CainXu2026.QclaGLevelRow (glevel_action gLevelGate_local pzx
 open FormalRV.Audit.CainXu2026.QclaCLevelRow (clevel_action cLevelGate_local)
 open FormalRV.Audit.CainXu2026.QclaTreeWords (pTreeWordN gTreeWordN cTreeWordN)
 
-/-- ★ A P level's word moves the `qx` tree band one level (forward at `b ≠ 1`, back at `b = 1`),
+/-- A P level's word moves the `qx` tree band one level (forward at `b ≠ 1`, back at `b = 1`),
 keeps the propagate band, and keeps every wire outside the level's window. -/
 theorem pLevelWN_tree (n qb st qx s pv b w : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     (hbx : ∀ i, i < n → ∀ v, v < n → qb + st * i ≠ qx + v)
@@ -1295,7 +1295,7 @@ theorem pLevelWN_tree (n qb st qx s pv b w : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
   exact ⟨fun i hi ↦ (hbits _).trans (h1 i hi), fun v hv ↦ (hbits _).trans (h2 v hv),
     fun q hq ↦ (hbits q).trans ((pLevelGate_local n qb st qx (s - 1)).2 _ q hq)⟩
 
-/-- ★ A G level's word moves the `qz` generate band one level, reading the P tree `Lv`. -/
+/-- A G level's word moves the `qz` generate band one level, reading the P tree `Lv`. -/
 theorem gLevelWN_tree (n qb st qz qx s pv gv Lv b w : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     (hsL : s ≤ Lv + 1)
     (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
@@ -1318,7 +1318,7 @@ theorem gLevelWN_tree (n qb st qz qx s pv gv Lv b w : Nat) (hst : 0 < st) (hs1 :
     fun v hv ↦ (hbits _).trans (h3 v hv),
     fun q hq ↦ (hbits q).trans ((gLevelGate_local n qb st qz qx (s - 1)).2 _ q hq)⟩
 
-/-- ★ A C level's word moves the `qz` carry band one level, reading the P tree `Lv`. -/
+/-- A C level's word moves the `qz` carry band one level, reading the P tree `Lv`. -/
 theorem cLevelWN_tree (n qb st qz qx s pv gv Lv b w : Nat) (hst : 0 < st) (hsL : s ≤ Lv)
     (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
     (hxz : ∀ v, v < n → ∀ j, j ≤ n → qx + v ≠ qz + j)
@@ -1393,4 +1393,4 @@ theorem cLevelWN_lt {dim : Nat} (n qb st qz qx m z : Nat) (hst : 0 < st)
 #verify_clean gLevelWN_tree
 #verify_clean cLevelWN_tree
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves

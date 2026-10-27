@@ -15,7 +15,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (pBase pBlock_lt_n gLevelGate gLevel_one_value
   gLevel_up_value gLevelGate_off gLevelGate_involutive gLevelGate_wellTyped gLevelGate_gIn
@@ -155,7 +155,7 @@ theorem glevel_value (n qb st qz qx pv gv Lv m : Nat) (hst : 0 < st) (hmL : m �
   · rw [gLevelGate_off n qb st qz qx m f _ (fun k hk => Ne.symm (hzx _ (mult_le n m k hk) w hw))]
     exact hx w hw
 
-/-- ★ the level's action on ANY basis state of the row's `assumes` shape, both directions -/
+/-- the level's action on ANY basis state of the row's `assumes` shape, both directions -/
 theorem glevel_action (n qb st qz qx s pv gv Lv b : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     (hsL : s ≤ Lv + 1)
     (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)

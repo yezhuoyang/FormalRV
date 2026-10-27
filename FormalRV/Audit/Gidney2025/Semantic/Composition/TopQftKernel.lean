@@ -30,7 +30,7 @@ open QftMeasureFramed (Qr)
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisAdaptiveReadout (kern)
 
-/-- ★★ **At full precision the readout weight is the Fourier kernel of the reading.** For a
+/-- **At full precision the readout weight is the Fourier kernel of the reading.** For a
 readout with `w ≤ g`, the weight of the reading `r` on a label with the data word `xw Q f` is
 `exp(2πi · xw · r / 2^w) / √(2^w)`. -/
 theorem qφ_kernel (Q : Inst) (r : Nat) (f : Nat → Bool) (hg : Q.w ≤ Q.g) :
@@ -43,7 +43,7 @@ theorem qφ_kernel (Q : Inst) (r : Nat) (f : Nat → Bool) (hg : Q.w ≤ Q.g) :
   unfold qφ
   rw [show ω Q (P (Qr Q r) 0 (xw Q f) : ℤ) = ω (Qr Q r) (P (Qr Q r) 0 (xw Q f) : ℤ) from rfl, h]
 
-/-- ★★ **The readout weight is the adaptive kernel of the stage phases**, for every `g ≥ 1`: the
+/-- **The readout weight is the adaptive kernel of the stage phases**, for every `g ≥ 1`: the
 weight of the reading `r` on a label with the data word `xw Q f` is `kern w (stageC Q) r (xw Q f)`. -/
 theorem qφ_eq_kern (Q : Inst) (hg : 1 ≤ Q.g) (r : Nat) (f : Nat → Bool) :
     qφ Q r f = kern Q.w (stageC Q) r (xw Q f) :=

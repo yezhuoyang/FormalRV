@@ -188,7 +188,7 @@ theorem lw_tgt (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM) (z : Na
   exact getRegN_congr (fun j hj ↦ by
     simp (disch := omega) only [lwX2, lwX1, lwPreN, lwClrN, testBit_cwN_out, testBit_setRegN_out])
 
-/-- ★ the lookup-add admits the loaded word -/
+/-- the lookup-add admits the loaded word -/
 theorem lw_A3 (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM) (z : Nat) :
     laPreN P L ob (wE + wM) (zb + (wE + wM)) (zb + 2 * (wE + wM))
       (zb + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) ctrl cb W
@@ -207,7 +207,7 @@ theorem lw_A3 (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM) (z : Nat
     simp (disch := omega) only [lwX2, lwX1, lwPreN, lwClrN, testBit_cwN_in, testBit_cwN_out,
       testBit_setRegN_in, testBit_setRegN_out, Nat.zero_testBit, Nat.sub_self]
 
-/-- ★ after the uncopies: the target holds `runwayLookupAdd`, the zone is clear again -/
+/-- after the uncopies: the target holds `runwayLookupAdd`, the zone is clear again -/
 theorem lw_final (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM) (z : Nat) :
     copyWindowN (lwX4 P L g tg ob zb ctrl cb eb ew sb k wE wM W tOff T z) wE eb ew zb wE =
       setRegN (lwQN P L g tg ob zb (lwS wE wM) ctrl eb ew sb k wE wM tOff T z) cb

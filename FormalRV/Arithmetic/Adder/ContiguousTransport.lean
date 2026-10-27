@@ -28,7 +28,7 @@
 import FormalRV.Arithmetic.Adder.Cuccaro
 import FormalRV.Arithmetic.Adder.TwoBaseBoundedAdder
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -475,4 +475,4 @@ example (n q : Nat) (f : Nat → Bool) (hclean : cuccaroAdder.ancClean f n q) :
           + decodeReg (cuccaroAdder.toTwoBaseBounded.addIdx n q) n f) % 2 ^ n :=
   cuccaroAdder.toTwoBaseBounded.sumCorrect n q q f rfl hclean
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

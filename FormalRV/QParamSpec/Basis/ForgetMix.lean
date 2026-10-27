@@ -1,6 +1,6 @@
 /-
   FormalRV.QParamSpec.Basis.ForgetMix —
-  ★★★★★★★ **A MEASUREMENT MIXTURE HAS THE SAME MARGINAL AS ITS CORE.**
+  **A MEASUREMENT MIXTURE HAS THE SAME MARGINAL AS ITS CORE.**
 
   `MxLC dim base k C F` — the mixture ledger the whole measured-adder lane is written in — says
 
@@ -11,7 +11,7 @@
   in the corpus ends in one, and that is exactly why none of them can meet `specTripleTooStrong`:
   the record wires come back MIXED where a full density equality demands `|0⟩`.
 
-  ★ **THIS FILE IS THE BRIDGE FROM THAT LEDGER TO `specTriple`'s `| none =>` ARM.**  The `ensures`
+  **THIS FILE IS THE BRIDGE FROM THAT LEDGER TO `specTriple`'s `| none =>` ARM.**  The `ensures`
   of a measuring block does not name the record band, so those wires are in `restWires` — and
   `forgetRest` resets them.  Both halves of every `bandMix` step then collapse onto the same
   marginal (`ForgetBasis.forgetRest_pure_congr`: they differ only at `base + m`), the `1/2`s pair
@@ -20,7 +20,7 @@
   ⇒ `MxLC_satisfiesKetStab`: a proved `MxLC` row plus "the ensures' basis assignment agrees with
   `F f` off the rest-band" IS the `| none =>` arm.  No branch enumeration, no `2^k` blow-up.
 
-  ⚠ WHY THIS IS NOT `Lookup/ListDriver`'s `forgetRest_branchSum`.  That driver takes a BRANCH LIST
+  WHY THIS IS NOT `Lookup/ListDriver`'s `forgetRest_branchSum`.  That driver takes a BRANCH LIST
   with unit weights and returns `bs.length • marginal` — a COUNT, which is right for the shape it
   was built for and wrong here: `bandMix` carries its `1/2`s, so the count must come out as `1`.
   The two are complementary, not duplicates.
@@ -53,9 +53,9 @@ theorem forgetRest_add (dim : Nat) (rs : List Nat) (ρ σ : DensityMat dim) :
     forgetRest dim rs (ρ + σ) = forgetRest dim rs ρ + forgetRest dim rs σ :=
   FormalRV.Framework.BaseCom.c_eval_add _ _ _
 
-/-! ## §2 ★★★★★★★ THE COLLAPSE -/
+/-! ## §2 THE COLLAPSE -/
 
-/-- ★★★★★★★ **FORGETTING THE RECORD BAND ERASES THE MIXTURE.**  At every width, every base,
+/-- **FORGETTING THE RECORD BAND ERASES THE MIXTURE.**  At every width, every base,
 every core assignment — provided the band's own slots are among the forgotten wires, which is
 exactly what "the `ensures` does not name the record band" means. -/
 theorem forgetRest_bandMix (dim base : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs, w < dim) :
@@ -78,7 +78,7 @@ theorem forgetRest_bandMix (dim base : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs,
         hup, ← two_smul ℂ, smul_smul]
       norm_num
 
-/-! ## §3 ★★★★★★★ …SO AN `MxLC` ROW **IS** THE `| none =>` ARM
+/-! ## §3 …SO AN `MxLC` ROW **IS** THE `| none =>` ARM
 
 The three hypotheses are exactly what a measuring row already has: the ledger, the record band's
 cleanliness on the input, and the `ensures`'s own assignment.  Nothing else is asked. -/
@@ -91,7 +91,7 @@ theorem MxLC_forgetRest (dim base k : Nat) (C : BaseCom dim) (F : BasisFn → Ba
   rw [hC f hf]
   exact forgetRest_bandMix dim base rs hrs k hband (F f)
 
-/-- ★★★★★★★ **THE ARM ITSELF.**  `g` is the assignment the `ensures` prepares; the last
+/-- **THE ARM ITSELF.**  `g` is the assignment the `ensures` prepares; the last
 hypothesis says the channel's output agrees with it on every wire the `ensures` NAMES. -/
 theorem MxLC_satisfiesKetStab (de : DefEnv) (fuel : Nat) (c : Ctx) (dim base k : Nat)
     (C : BaseCom dim) (F : BasisFn → BasisFn) (kt : Ket)

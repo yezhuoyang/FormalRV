@@ -88,9 +88,9 @@ theorem pad_u_unitary (dim n : Nat) (M : Matrix (Fin 2) (Fin 2) ℂ)
     (pad_u dim n M).conjTranspose * pad_u dim n M = 1 := by
   rw [pad_u_conjTranspose, pad_u_mul_pad_u, hM, pad_u_one hn]
 
-/-! ## §2b. ★★ **THE MEASUREMENT PROJECTOR IS SELF-ADJOINT — THE ONE COPY.**
+/-! ## §2b. **THE MEASUREMENT PROJECTOR IS SELF-ADJOINT — THE ONE COPY.**
 
-⚠⚠ THIS FACT WAS PROVED **EIGHT TIMES** IN THIS TREE, IDENTICALLY, AND EVERY COPY WAS THE SAME THREE
+THIS FACT WAS PROVED **EIGHT TIMES** IN THIS TREE, IDENTICALLY, AND EVERY COPY WAS THE SAME THREE
 LINES (`pad_u_conjTranspose` then the 2x2 case split):
 
     QFT/SemiClassical/SemiClassicalQFTMarginal.lean      QParamSpec/Corpus/Lookup/ListDriver.lean
@@ -99,11 +99,11 @@ LINES (`pad_u_conjTranspose` then the 2x2 case split):
     Shor/ProgramAdapters/Gidney2025/Program/Release.lean Core/BornCore.lean
 
 They differed only in binder ORDER (`(q dim)` vs `(dim w)`) and in spelling `ᴴ` vs
-`.conjTranspose`; the proposition was identical in all eight.  ★ IT BELONGS HERE, beside
+`.conjTranspose`; the proposition was identical in all eight.  IT BELONGS HERE, beside
 `pad_u_conjTranspose`, which is the only thing its proof uses.  `BaseUCom.proj` is defined one file
 down (`Core/UnitaryOps.lean:912`) and every consumer already imports this module.
 
-★ ARGUMENT ORDER IS `(q dim b)`, matching `BaseUCom.proj`'s own `(q dim : Nat) (b : Bool)`.
+ARGUMENT ORDER IS `(q dim b)`, matching `BaseUCom.proj`'s own `(q dim : Nat) (b : Bool)`.
 Five of the eight already used that order; the two that used `(dim w b)` were the outliers. -/
 
 namespace BaseUCom

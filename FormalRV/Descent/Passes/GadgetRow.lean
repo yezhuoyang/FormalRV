@@ -102,7 +102,7 @@ theorem holds_widen_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (ρ : DensityMat d
 
 /-! ## What the transport of a row says -/
 
-/-- ★ **The transported row**: the source's `assumes` and `ensures`, the located bound, and the
+/-- **The transported row**: the source's `assumes` and `ensures`, the located bound, and the
 outcomes relaxed by `E` (when there is a budget), then by `l`, re-nested. -/
 theorem transportRow_spec {src : SpecBlock} {u : String} {E : Option SExpr} {l : SExpr}
     {r' : Row} (h : transportRow (Row.ofBlock src none) u E (some l) = some r') :
@@ -148,7 +148,7 @@ theorem varsOf_app_vars (f : String) (xs : List String) :
     rw [ih]
     simp [SExpr.varsOf]
 
-/-- ★ **The gadget's printed term is at least its located sum**, in a context binding the rates and
+/-- **The gadget's printed term is at least its located sum**, in a context binding the rates and
 `N_I`, the count functions read at the formals. -/
 theorem gadgetLterm_value (de : DefEnv) (F : Nat) (c : Ctx) (g : String) (xs : List String)
     (pL pT pI : ℝ) (xI : ℂ) (hL0 : 0 ≤ pL) (hT0 : 0 ≤ pT) (hI0 : 0 ≤ pI)
@@ -173,7 +173,7 @@ theorem gadgetLterm_value (de : DefEnv) (F : Nat) (c : Ctx) (g : String) (xs : L
 
 /-! ## The theorem -/
 
-/-- ★★★★★★ **A compiled gadget meets its printed located row.**
+/-- **A compiled gadget meets its printed located row.**
 
 `cg` is the gadget's source call (`call g(xs)`), `Tg` its compilation; the library `L` is the
 source library compiled gadget by gadget.  At a parameter point where

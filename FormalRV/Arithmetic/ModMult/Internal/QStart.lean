@@ -8,7 +8,7 @@
 -/
 import FormalRV.Arithmetic.ModMult.ModMultDef
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -76,4 +76,4 @@ def modmult_inplace_candidate_qstart (bits q_start N a ainv flagPos : Nat) : Gat
     (Gate.seq (modmult_swap_acc_mult_qstart bits q_start)
               (modmult_const_gate_qstart bits q_start N ((N - ainv) % N) flagPos))
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

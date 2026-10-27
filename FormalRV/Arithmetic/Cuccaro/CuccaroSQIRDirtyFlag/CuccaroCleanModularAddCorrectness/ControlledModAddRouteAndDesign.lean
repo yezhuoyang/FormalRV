@@ -1,7 +1,7 @@
 /- CuccaroCleanModularAddCorrectness — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness.CleanIdentityAndTotalTheorem
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -453,4 +453,4 @@ theorem sqir_style_compareConst_candidate_on_input_F_x_lt_N_eq_id_fun
         _ q hq_flag h_q_outside
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -22,7 +22,7 @@ namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
 open scoped BigOperators ComplexOrder
 open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)

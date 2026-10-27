@@ -20,7 +20,7 @@ open HoareDlogTables (Tables)
 open HoareContributionValues (residueValue residueValue_of_lt resProdN resProd_app_value)
 open FormalRV.Shor.Witness (winWord winWord_lt winWord_mod_of_lt)
 
-/-- ★ **The window word `X(y)`** of the instance: the product, over the `W1` loop-1 windows, of
+/-- **The window word `X(y)`** of the instance: the product, over the `W1` loop-1 windows, of
 the window products (each reduced modulo `modN`) that the exponent word `y` selects. -/
 def wordX (v : String → Nat) (y : Nat) : Nat :=
   winWord (v "baseG") (v "baseH") (v "modN") (v "w1") (v "mx") (v "m") (v "W1") y
@@ -53,13 +53,13 @@ theorem windows_pos : 0 < v "W1" := by
   · rw [h, zero_mul] at h1; omega
   · exact h
 
-/-- ★ `X(y) < modN ^ W1`: one factor below `modN` per window. -/
+/-- `X(y) < modN ^ W1`: one factor below `modN` per window. -/
 theorem wordX_lt_pow (hFL : 1 ≤ FL) (y : Nat) : wordX v y < v "modN" ^ v "W1" := by
   obtain ⟨F, rfl⟩ : ∃ F, FL = F + 1 := ⟨FL - 1, by omega⟩
   have hn := HoareDlogAdmission.modN_gt_one_of_top F c v hv htop
   exact winWord_lt _ _ _ _ _ _ _ y (by omega) (windows_pos _ c v hv htop)
 
-/-- ★ Modulo `modN` the window word is the two-base power `baseG^(y mod 2^mx) * baseH^(y / 2^mx)`,
+/-- Modulo `modN` the window word is the two-base power `baseG^(y mod 2^mx) * baseH^(y / 2^mx)`,
 for an exponent word `y` of `m` bits. -/
 theorem wordX_mod_modN (y : Nat) (hy : y < 2 ^ v "m") :
     wordX v y % v "modN" =
@@ -70,7 +70,7 @@ theorem wordX_mod_modN (y : Nat) (hy : y < 2 ^ v "m") :
 variable (T : Tables) (hT : T.At c)
 include hT
 
-/-- ★ `modN ^ W1 ≤ resProd(P)`, the `requires` conjunct at the instance's primes: the residue
+/-- `modN ^ W1 ≤ resProd(P)`, the `requires` conjunct at the instance's primes: the residue
 system holds every window word without wrap-around. -/
 theorem pow_le_resProd (hFL : 3 ≤ FL) : v "modN" ^ v "W1" ≤ resProdN T (v "P") := by
   have hf : SProp'.holds gDefs FL c
@@ -83,7 +83,7 @@ theorem pow_le_resProd (hFL : 3 ≤ FL) : v "modN" ^ v "W1" ≤ resProdN T (v "P
     (valN_pow _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "modN")) (valN_var _ _ _ _ _ (hv "W1")))
     (resProd_app_value F c (.var "P") (v "P") T hT (valN_var _ _ _ _ _ (hv "P"))) hf
 
-/-- ★ The residue register of prime `i` after loops 1 to 3 holds `X(y) mod p_i`: the source's
+/-- The residue register of prime `i` after loops 1 to 3 holds `X(y) mod p_i`: the source's
 `resAt(i, y)`, as the natural number `residueValue`, is the window word modulo `pAt(i)`. -/
 theorem residueValue_eq_wordX (hFL : 2 * v "P" + v "W1" + v "w1" + 14 ≤ FL) (i : Nat)
     (hi : i < v "P") (y : Nat) :
@@ -101,7 +101,7 @@ theorem residueValue_eq_wordX (hFL : 2 * v "P" + v "W1" + v "w1" + 14 ≤ FL) (i
   unfold wordX winWord
   exact_mod_cast h2.symm.trans h1
 
-/-- ★★ **T1, the window residues.** Under the parsed top `requires`, for every prime index
+/-- **T1, the window residues.** Under the parsed top `requires`, for every prime index
 `i < P` and exponent word `y`: the residue is `X(y) mod p_i`, and
 `X(y) < modN ^ W1 ≤ resProd(P)`. -/
 theorem window_residues (hFL : 2 * v "P" + v "W1" + v "w1" + 14 ≤ FL) :

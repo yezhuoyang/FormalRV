@@ -1,22 +1,22 @@
 /-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceGrayWalk — ★★★★★★
+  FormalRV.Arithmetic.Corpus.CorpusArithResourceGrayWalk —
   **`ulGrayWalk` — THE Σ-LEAF SELF-RECURSION, PRICED.  TWELVE ROWS SIT BEHIND THIS ONE.**
 
-  ★ `phPhaseWalkSkeleton` (`CorpusArithResourcePhaseup`) showed the fuel-indexed rule works when the
+  `phPhaseWalkSkeleton` (`CorpusArithResourcePhaseup`) showed the fuel-indexed rule works when the
   recursion bottoms out in `skip`.  **That is the easy case and it is the only one.**  `ulGrayWalk`
   bottoms out in a TABLE READ — a bitmask loop over `T[tOff + vPrefix]` — so its leaf depends on the
   SITE, and `unarylookup.prog` declares the total as
   `Σ k < 2^d . popc(W, T[tOff + vPrefix + k·2^i])` in exactly those characters.
 
-  ## ★★ WHAT MAKES THIS THE KEYSTONE
+  ## WHAT MAKES THIS THE KEYSTONE
 
   Measured, not assumed: `ulGrayRead` wraps `ulGrayWalk`; `Windowed`'s three Gray rows reach
   `ulGrayRead`; `phOneHotRead` IS a call to `ulGrayWalk` and `phPhaseupSkeleton` wraps it; and
   `msuMeasBitUncompute → phPhaseupSkeleton` puts all three `MeasuredSqrtUnlookup` rows behind it
-  too.  ⚠ I had recorded the `msu*` rows as constant-leaf and reachable without this — **that was
+  too.  I had recorded the `msu*` rows as constant-leaf and reachable without this — **that was
   wrong**, and reading the call chain is what corrected it.
 
-  ## ⚠⚠ THE THREE THINGS THAT ARE DIFFERENT FROM THE `skip`-LEAF CASE
+  ## THE THREE THINGS THAT ARE DIFFERENT FROM THE `skip`-LEAF CASE
 
   1. **THE TWO CHILDREN ARE AT DIFFERENT SITES.**  `unarylookup.prog:146,148` pass `vPrefix` and
      `vPrefix + 2^i` — this is a GRAY WALK, and the whole point is that the two subtrees read
@@ -30,11 +30,11 @@
      `2^d` each, enumerated EVEN/ODD in the low bit (`k = 2m` under `kidL`, `k = 2m+1` under
      `kidR`), which is `CostSelfRec.sum_range_two_mul_split` plus `2m·2^i = m·2^(i+1)`.
 
-  ⚠ THE FUEL DECOMPOSITION IS THE SAME TRAP AS BEFORE, one notch bigger: `h0` needs the `else`
+  THE FUEL DECOMPOSITION IS THE SAME TRAP AS BEFORE, one notch bigger: `h0` needs the `else`
   branch AND its loop AND the loop's cell, so `f = g + 5`; `hs` needs both children peelable by
   `elab_call_idM`, so `f = g + 9`.
 
-  ⚠⚠ `specCostOK` CONSTRAINS FIVE KEYS.  `ops`/`qubits` dispatch to `True`.
+  `specCostOK` CONSTRAINS FIVE KEYS.  `ops`/`qubits` dispatch to `True`.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -59,13 +59,13 @@ open FormalRV.QParamSpec.BasisCostAlgebra (popcN sum_bitmask cost_seq cost_add_e
 
 /-! ## §1 THE FAMILY — depth, FUEL, and a THREE-part site
 
-★ `σ = Nat × Nat × Nat` is `(i, parent, vPrefix)`.  `W`, `posBase`, `posStride`, `tOff` are fixed
+`σ = Nat × Nat × Nat` is `(i, parent, vPrefix)`.  `W`, `posBase`, `posStride`, `tOff` are fixed
 across the whole recursion, so they are parameters of the lane rather than of the site. -/
 
 variable (WD PB PS TO : Nat) (TVa : Nat → Nat) (G : GadgetEnv) (aenv : ArrEnv)
   (env lenv : VarEnv)
 
-/-! ⚠⚠⚠ **`lenv` IS NOT DECORATION.**  A `for` loop elaborates its cell under `("j", k) :: env` and
+/-! **`lenv` IS NOT DECORATION.**  A `for` loop elaborates its cell under `("j", k) :: env` and
 the loop rule asks for the cell's price AT THE CALLER'S env.  `cost_call_forRange_sum_env` bridges
 that with `groundAfter`, which **can never be true above a self-recursion**: it bottoms out at
 `isGround`, `isGround (.call …) = false` unconditionally, and it takes BOTH branches of an `ite`
@@ -73,7 +73,7 @@ without evaluating the predicate — so a `d != 0` recursion never terminates sy
 So the price is stated at a cost env `lenv` DECOUPLED from the elaboration env `env`, which costs
 nothing: a primitive's price does not read the env, so every `rfl` below is unchanged. -/
 
-/-- ⚠⚠⚠ **THE ONE FACT ABOUT THE ENVIRONMENT THIS LANE NEEDS — AND `rfl` TRANSPORT IS A MYTH.**
+/-- **THE ONE FACT ABOUT THE ENVIRONMENT THIS LANE NEEDS — AND `rfl` TRANSPORT IS A MYTH.**
     A cost lemma stated at `ulG` does NOT transport to a file that `use`s `unarylookup.prog` by
     `rfl`: `elabAt` matches FUEL first, so at a symbolic fuel both sides are stuck before any
     `GadgetEnv.find` happens, and closing the goal would need `phG ≡ ulG` — which is false (37
@@ -94,7 +94,7 @@ abbrev gwC (d f : Nat) (x : Nat × Nat × Nat) : Circ :=
       [GExpr.lit d, GExpr.lit x.1, GExpr.lit x.2.1, GExpr.lit x.2.2,
        GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO] MapExpr.idM)
 
-/-- the LEFT child keeps the prefix; the RIGHT child adds `2^i`.  ⚠ THIS is the Gray walk. -/
+/-- the LEFT child keeps the prefix; the RIGHT child adds `2^i`.  THIS is the Gray walk. -/
 abbrev gwKidL (_d : Nat) (x : Nat × Nat × Nat) : Nat × Nat × Nat :=
   (x.1 + 1, 2 * x.1 + 2, x.2.2)
 
@@ -104,8 +104,8 @@ abbrev gwKidR (_d : Nat) (x : Nat × Nat × Nat) : Nat × Nat × Nat :=
 /-- the per-node price: two `CCX` and three Clifford. -/
 abbrev gwP : Cost := { t := 14, toff := 2, cliff := 3, rot := 0, meas := 0 }
 
-/-- ★ the LEAF TOTAL under a site — the `.prog`'s own `Σ k < 2^d . popc(W, T[tOff+vPrefix+k·2^i])`.
-    ⚠ `toffoli`/`t` are ZERO at every leaf: the bottom of a Gray walk is CX-only. -/
+/-- the LEAF TOTAL under a site — the `.prog`'s own `Σ k < 2^d . popc(W, T[tOff+vPrefix+k·2^i])`.
+    `toffoli`/`t` are ZERO at every leaf: the bottom of a Gray walk is CX-only. -/
 abbrev gwS (d : Nat) (x : Nat × Nat × Nat) : Cost :=
   { t := 0, toff := 0,
     cliff := ∑ k ∈ Finset.range (2^d), popcN (TVa (TO + x.2.2 + k * 2 ^ x.1)) WD,
@@ -113,14 +113,14 @@ abbrev gwS (d : Nat) (x : Nat × Nat × Nat) : Cost :=
 
 abbrev gwThr (d : Nat) : Nat := 8 * d + 5
 
-/-- ★ `scale n gwP` with the five keys EXPOSED.  `specCostOK` projects on a key and `scale` does
+/-- `scale n gwP` with the five keys EXPOSED.  `specCostOK` projects on a key and `scale` does
     not reduce that far on its own, so every caller of the walk needs this bridge — it lives here
     so that `phaseup` and `windowed` cite one copy. -/
 theorem scale_gwP (n : Nat) :
     scale n gwP = { t := 14*n, toff := 2*n, cliff := 3*n, rot := 0, meas := 0 } := by
   simp [scale, Nat.mul_comm]
 
-/-! ## §2 ★★★★★ `hS` — THE INDEX SPLIT, AND IT IS THE ONLY `Finset` REASONING HERE -/
+/-! ## §2 `hS` — THE INDEX SPLIT, AND IT IS THE ONLY `Finset` REASONING HERE -/
 
 theorem gw_hS : ∀ d x, gwS WD TO TVa (d+1) x
     = gwS WD TO TVa d (gwKidL d x) + gwS WD TO TVa d (gwKidR d x) := by
@@ -134,7 +134,7 @@ theorem gw_hS : ∀ d x, gwS WD TO TVa (d+1) x
   have hR : ∀ m : Nat, TO + v + (2*m+1) * 2^i = TO + (v + 2^i) + m * 2^(i+1) := by
     intro m; rw [pow_succ]; ring
   simp only [gwS, gwKidL, gwKidR, cost_add_eq, Cost.mk.injEq]
-  -- ⚠ the four zero keys collapse to `True`, which `rfl` does not inhabit.
+  -- the four zero keys collapse to `True`, which `rfl` does not inhabit.
   refine ⟨trivial, trivial, ?_, trivial, trivial⟩
   rw [hpow, hsplit]
   congr 1
@@ -142,9 +142,9 @@ theorem gw_hS : ∀ d x, gwS WD TO TVa (d+1) x
   · exact Finset.sum_congr rfl (fun m _ => by rw [hR m])
 
 
-/-! ## §4 ★★★★★★ THE TWO CIRCUIT OBLIGATIONS — and `ulGrayWalk` CLOSES
+/-! ## §4 THE TWO CIRCUIT OBLIGATIONS — and `ulGrayWalk` CLOSES
 
-★ §2 discharged the only `Finset` obligation the rule leaves a lane.  What remained were the two
+§2 discharged the only `Finset` obligation the rule leaves a lane.  What remained were the two
 circuit facts, and neither needed a new rule: the LEAF is `ulWordCnots`'s column at a different
 control, and the NODE is `phPhaseWalkSkeleton`'s seven-statement chain with eight arguments instead
 of three. -/
@@ -174,7 +174,7 @@ abbrev gRecL (d i v : Nat) : Circ :=
      GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit i)) (GExpr.lit 2), GExpr.lit v,
      GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO] MapExpr.idM
 
-/-- the RIGHT recursive call — `vPrefix + 2^i`.  ⚠ THIS is the Gray walk. -/
+/-- the RIGHT recursive call — `vPrefix + 2^i`.  THIS is the Gray walk. -/
 abbrev gRecR (d i v : Nat) : Circ :=
   Circ.call "ulGrayWalk"
     [GExpr.sub (GExpr.lit (d+1)) (GExpr.lit 1), GExpr.add (GExpr.lit i) (GExpr.lit 1),
@@ -182,7 +182,7 @@ abbrev gRecR (d i v : Nat) : Circ :=
      GExpr.add (GExpr.lit v) (GExpr.pow (GExpr.lit 2) (GExpr.lit i)),
      GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO] MapExpr.idM
 
-/-- ★ the argument normalisation, once per child. -/
+/-- the argument normalisation, once per child. -/
 theorem gwL_norm (hG : gwHas G) (g d i v : Nat) :
     elabAt G aenv (g+1) env (gRecL WD PB PS TO d i v)
       = elabAt G aenv (g+1) env
@@ -203,8 +203,8 @@ theorem gwR_norm (hG : gwHas G) (g d i v : Nat) :
         (n := "ulGrayWalk") (hG.trans rfl) _ rfl]
   rfl
 
-/-- §4.1 ★★★★★ THE LEAF — a bitmask loop over `T[tOff + vPrefix]`, at `parent` as control.
-    ⚠ `gwThr 0 = 5`: call, `ite`, `forRange`, and then the cell's OWN `ite` needs its `_ + 1`. -/
+/-- §4.1 THE LEAF — a bitmask loop over `T[tOff + vPrefix]`, at `parent` as control.
+    `gwThr 0 = 5`: call, `ite`, `forRange`, and then the cell's OWN `ite` needs its `_ + 1`. -/
 theorem gw_h0 (hG : gwHas G) (TVa : Nat → Nat)
     (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b)) :
@@ -236,8 +236,8 @@ theorem gw_h0 (hG : gwHas G) (TVa : Nat → Nat)
   rw [Finset.sum_range_reflect (fun j => if Nat.testBit (TVa (TO + v)) j then 1 else 0) WD]
   simp [popcN]
 
-/-- §4.2 ★★★★★★ ONE UNFOLDING — the node, its five primitives, and its two children.
-    ⚠ `g + 9`, NOT `g + 8`: at `g + 8` the right child lands at `g`, where `elabAt` is stuck and
+/-- §4.2 ONE UNFOLDING — the node, its five primitives, and its two children.
+    `g + 9`, NOT `g + 8`: at `g + 8` the right child lands at `g`, where `elabAt` is stuck and
     the substituted `d + 1 − 1` can no longer be normalised to `d`.  Recorded at
     `CorpusArithResourcePhaseup` §3.2 and it cost a build to find there. -/
 theorem gw_hs (hG : gwHas G) (TVa : Nat → Nat) : ∀ d f x (a b : Cost), gwThr (d+1) ≤ f →
@@ -287,7 +287,7 @@ theorem gw_hs (hG : gwHas G) (TVa : Nat → Nat) : ∀ d f x (a b : Cost), gwThr
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, gwP]
   and_intros <;> first | trivial | omega
 
-/-- §4.3 ★★★★★★ **`ulGrayWalk`, PRICED AT EVERY DEPTH AND EVERY ADEQUATE FUEL.**
+/-- §4.3 **`ulGrayWalk`, PRICED AT EVERY DEPTH AND EVERY ADEQUATE FUEL.**
     THE FIRST Σ-LEAF SELF-RECURSION IN THIS TREE. -/
 theorem ulGrayWalk_cost (hG : gwHas G) (TVa : Nat → Nat)
     (hTa : ∀ (a b : Nat) (e : VarEnv),
@@ -309,9 +309,9 @@ theorem ulGrayWalk_cost (hG : gwHas G) (TVa : Nat → Nat)
 
 
 
-/-! ## §5 ★★★★★★ THE COLUMN — `ulGrayWalk`'s `resource` line, DISCHARGED
+/-! ## §5 THE COLUMN — `ulGrayWalk`'s `resource` line, DISCHARGED
 
-★ Five keys, all constrained: `rot`/`meas` are `0` and there is no `ops`/`qubits` line at all, so
+Five keys, all constrained: `rot`/`meas` are `0` and there is no `ops`/`qubits` line at all, so
 unlike most rows in this campaign NOTHING here dispatches to `True`. -/
 
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
@@ -340,7 +340,7 @@ theorem ulGrayWalk_resource_is_the_parse :
 theorem ulGrayWalk_resource_is_not_empty : rGW.resource ≠ [] := by
   rw [ulGrayWalk_resource_is_the_parse]; simp
 
-/-- ⚠ `2^d − 1` is ℕ MONUS on the cost side and TRUE subtraction on the spec side; they agree
+/-- `2^d − 1` is ℕ MONUS on the cost side and TRUE subtraction on the spec side; they agree
     because `1 ≤ 2^d`, which is `Nat.one_le_two_pow` and not an assumption of the row. -/
 theorem v_gw1 (F : Nat) (c : Ctx) (D mlt : Nat) (hd : c.lookupVar "d" = ((D : ℕ) : ℂ)) :
     SExpr.evalF ulD F c (SExpr.mul (SExpr.lit mlt) gw1) = (((mlt * (2^D - 1) : Nat)) : ℂ) :=
@@ -349,7 +349,7 @@ theorem v_gw1 (F : Nat) (c : Ctx) (D mlt : Nat) (hd : c.lookupVar "d" = ((D : �
       (valN_pow ulD F c _ _ 2 D (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
       (valN_lit _ _ _ _) Nat.one_le_two_pow)
 
-/-- ★ the leaf Σ as a value.  ⚠ The index is `tOff + vPrefix + k·2^i` — THREE variables and the
+/-- the leaf Σ as a value.  The index is `tOff + vPrefix + k·2^i` — THREE variables and the
     binder — so this is where the row's `i` and `vPrefix` actually enter the number. -/
 theorem v_gwSum (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat) (TVa : Nat → Nat)
     (hd : c.lookupVar "d" = ((D : ℕ) : ℂ)) (hw : c.lookupVar "W" = ((WDv : ℕ) : ℂ))
@@ -390,7 +390,7 @@ theorem v_gwSum (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat) (TVa : Nat → Nat)
   rw [evalF_sum_nat ulD (F+2) c "k" _ _ (2^D)
         (fun j => popcN (TVa (TOv + Vv + j * 2^Iv)) WDv) hbd hpt, list_range_map_sum]
 
-/-- ★★★★★★ **THE COLUMN.** -/
+/-- **THE COLUMN.** -/
 theorem ulGrayWalk_specCostOK (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat) (TVa : Nat → Nat)
     (hd : c.lookupVar "d" = ((D : ℕ) : ℂ)) (hw : c.lookupVar "W" = ((WDv : ℕ) : ℂ))
     (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ)) (hv : c.lookupVar "vPrefix" = ((Vv : ℕ) : ℂ))
@@ -415,7 +415,7 @@ theorem ulGrayWalk_specCostOK (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat) (TVa :
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
 
-/-- ⚠⚠ THE NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- THE NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
 theorem ulGrayWalk_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat)
     (TVa : Nat → Nat)
     (hd : c.lookupVar "d" = ((D : ℕ) : ℂ)) (hw : c.lookupVar "W" = ((WDv : ℕ) : ℂ))
@@ -436,7 +436,7 @@ theorem ulGrayWalk_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (D WDv TOv Vv Iv
   have h2 := hc _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-- ⚠ INHABITED at the MEASURED point `(d,W,tOff,vPrefix,i) = (2,4,0,0,0)` over `[5,3,9,14]`:
+/-- INHABITED at the MEASURED point `(d,W,tOff,vPrefix,i) = (2,4,0,0,0)` over `[5,3,9,14]`:
     `3·3 + (2+2+2+3) = 18`, which is what `Circ.cost?` printed. -/
 theorem the_measured_grayWalk :
     3 * (2^2 - 1) + (∑ k ∈ Finset.range (2^2),
@@ -447,12 +447,12 @@ theorem the_measured_grayWalk :
 
 
 
-/-! ## §6 ★★★★★ `ulGrayRead` — the walk at the ROOT, and `unarylookup.prog` CLOSES
+/-! ## §6 `ulGrayRead` — the walk at the ROOT, and `unarylookup.prog` CLOSES
 
-★ `unarylookup.prog:156` is `ulGrayWalk(w, 0, 0, 0, W, posBase, posStride, tOff)` and nothing else,
+`unarylookup.prog:156` is `ulGrayWalk(w, 0, 0, 0, W, posBase, posStride, tOff)` and nothing else,
 so this row is §4/§5 at `i = 0`, `parent = 0`, `vPrefix = 0`.
 
-⚠ THE ONE THING THAT IS NOT FREE.  At the root the leaf index is `tOff + 0 + k·2^0`, and the
+THE ONE THING THAT IS NOT FREE.  At the root the leaf index is `tOff + 0 + k·2^0`, and the
 declared block writes `tOff + v`.  Those are EQUAL but **not definitionally**: `k * 2^0` is
 `k * 1 = k * 0 + k = 0 + k`, and `0 + k` does not reduce at a symbolic `k`.  So the Σ needs a
 pointwise `Finset.sum_congr`, which is `omega` per term — the same `0 + k` trap that bit the loop
@@ -490,7 +490,7 @@ theorem ulGrayRead_resource_is_the_parse :
 theorem ulGrayRead_resource_is_not_empty : rGR.resource ≠ [] := by
   rw [ulGrayRead_resource_is_the_parse]; simp
 
-/-- §6.1 ★★★★★ THE PRICED PARSE.  ⚠ The step is `elab_call_idM`, not a `show` through
+/-- §6.1 THE PRICED PARSE.  The step is `elab_call_idM`, not a `show` through
     `Circ.cost?`: a body that is itself a CALL makes `isDefEq` walk the callee's expansion, and
     here that expansion is a self-recursion. -/
 theorem ulGrayRead_cost (hG : gwHas G) (hR : grHas G) (TVa : Nat → Nat)
@@ -511,7 +511,7 @@ theorem ulGrayRead_cost (hG : gwHas G) (hR : grHas G) (TVa : Nat → Nat)
            GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO] MapExpr.idM from rfl]
   exact ulGrayWalk_cost WD PB PS TO G aenv env lenv hG TVa hTa Wv g 0 0 0 (by omega)
 
-/-- §6.2 ⚠ THE ROOT'S LEAF INDEX, NORMALISED.  `tOff + 0 + k·2^0` is the walk's spelling and
+/-- §6.2 THE ROOT'S LEAF INDEX, NORMALISED.  `tOff + 0 + k·2^0` is the walk's spelling and
     `tOff + v` is the block's; they are equal but NOT definitionally, because `0 + k` is stuck. -/
 theorem gwS_root (TVa : Nat → Nat) (Wv : Nat) :
     (gwS WD TO TVa Wv (0, 0, 0)).cliff
@@ -520,7 +520,7 @@ theorem gwS_root (TVa : Nat → Nat) (Wv : Nat) :
   exact Finset.sum_congr rfl (fun j _ => by congr 2; omega)
 
 /-- §6.3 the block's own Σ as a value — `v_wc_gen` under `evalF_sum_nat`.
-    ⚠⚠ STATED AT AN ARBITRARY `DefEnv`, not at `ulD`.  `windowed.prog`'s `grayCliff` define has
+    STATED AT AN ARBITRARY `DefEnv`, not at `ulD`.  `windowed.prog`'s `grayCliff` define has
     THIS EXPRESSION as its body, character for character, so a version pinned to `ulD` would have
     forced a second copy one lane over — the same specialisation the genv fix removed above. -/
 theorem v_grSum_gen (de : DefEnv)
@@ -561,7 +561,7 @@ theorem v_grSum (F : Nat) (c : Ctx) (Wv WDv TOv : Nat) (TVa : Nat → Nat)
       = (((∑ v ∈ Finset.range (2^Wv), popcN (TVa (TOv + v)) WDv : Nat)) : ℂ) :=
   v_grSum_gen ulD ul_popc_lookup ul_bit_lookup F c Wv WDv TOv TVa hw hwd hto hTc
 
-/-- §6.4 ★★★★★★ **THE COLUMN.** -/
+/-- §6.4 **THE COLUMN.** -/
 theorem ulGrayRead_specCostOK (F : Nat) (c : Ctx) (Wv WDv TOv : Nat) (TVa : Nat → Nat)
     (hw : c.lookupVar "w" = ((Wv : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WDv : ℕ) : ℂ))
     (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ))
@@ -620,9 +620,9 @@ theorem ulGrayRead_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (Wv WDv TOv : Na
 #print axioms ulGrayRead_refutes_a_wrong_clifford
 
 
-/-! ## §7 ⚠ WHAT THIS FILE DOES **NOT** YET PROVE — NAMED AS STATEMENTS, NOT AS PROSE
+/-! ## §7 WHAT THIS FILE DOES **NOT** YET PROVE — NAMED AS STATEMENTS, NOT AS PROSE
 
-★ §2 is the piece that was genuinely missing and it is DONE: `gw_hS` discharges
+§2 is the piece that was genuinely missing and it is DONE: `gw_hS` discharges
 `CostSelfRec.cost_selfrec_binary_leafsum_fueled`'s `hS` for a Gray walk, which is the only
 `Finset` obligation the rule leaves to a lane.  What remains are the TWO CIRCUIT obligations, and
 both are shapes this tree already proves elsewhere — neither is a missing rule.
@@ -634,10 +634,10 @@ both are shapes this tree already proves elsewhere — neither is a missing rule
 `unarylookup.prog:150-153` is the `else` arm: a bitmask loop over `T[tOff + vPrefix]` with a
 REVERSED index.  That is `ulWordCnots`'s column verbatim
 (`CorpusArithResourceUnaryLookupIter` §4) — `cost_unrollAsc_sum`, `Finset.sum_range_reflect`,
-`Grover.sum_bitmask` — evaluated at the leaf instead of at a gadget boundary.  ⚠ The mask is an
+`Grover.sum_bitmask` — evaluated at the leaf instead of at a gadget boundary.  The mask is an
 ARRAY READ, so it must stay a `GExpr` and its value arrives as a hypothesis quantified over the
 `VarEnv`; `GExpr.idx` is not defeq to `GExpr.lit`.
-⚠ FUEL: `f = g + 5` (call, `ite`, `forRange`, then the cell's own `ite`).
+FUEL: `f = g + 5` (call, `ite`, `forRange`, then the cell's own `ite`).
 
 **OWED 2 — `gw_hs`, one unfolding.**
 
@@ -646,17 +646,17 @@ ARRAY READ, so it must stay a `GExpr` and its value arrives as a hypothesis quan
 The node is the SAME seven-statement right-nested chain as `phPhaseWalkSkeleton`'s
 (`CorpusArithResourcePhaseup` §3.2), with two differences: the two children carry EIGHT arguments
 instead of three, and `kidR`'s fourth argument is `vPrefix + 2^i` rather than `vPrefix`.
-⚠ FUEL: `f = g + 9`, not `g + 8` — at `g + 8` the second child lands at `g`, where `elabAt` is
+FUEL: `f = g + 9`, not `g + 8` — at `g + 8` the second child lands at `g`, where `elabAt` is
 stuck and the substituted `d + 1 − 1` can no longer be normalised to `d`.  That trap is written
 out in full at `CorpusArithResourcePhaseup`'s §3.2 and it cost a build to find.
 
-★ WITH THOSE TWO, `ulGrayWalk` CLOSES AND SO DO ELEVEN MORE: `ulGrayRead` wraps it,
+WITH THOSE TWO, `ulGrayWalk` CLOSES AND SO DO ELEVEN MORE: `ulGrayRead` wraps it,
 `Windowed`'s three Gray rows reach `ulGrayRead`, `phOneHotRead` IS a call to it,
 `phPhaseupSkeleton` wraps that, and all three `MeasuredSqrtUnlookup` rows sit behind
 `phPhaseupSkeleton`.  `bqTree`/`bqTreeRev` and their three wrappers take the same rule at their
 own node shape.
 
-⚠ DO NOT re-derive §2.  The index split is the part that is not obvious — a subtree's `2^(d+1)`
+DO NOT re-derive §2.  The index split is the part that is not obvious — a subtree's `2^(d+1)`
 leaves are its children's `2^d` each ENUMERATED EVEN/ODD IN THE LOW BIT, because the walk adds
 `2^i` at level `i`.  Getting that backwards type-checks and is wrong. -/
 

@@ -12,7 +12,7 @@
   `dim ≤ 3*n+1` to slip that flag past the adder, and `3*n+2` is one too many.  Every downstream
   lemma inherits the bound, so the whole `gLoop2Step` spine stops here.
 
-  ★★ **THE TIGHT BOUND WAS MEASURED, NOT GUESSED.**  A `span` function over the `Gate` tree gives,
+  **THE TIGHT BOUND WAS MEASURED, NOT GUESSED.**  A `span` function over the `Gate` tree gives,
   by `#eval`:
 
       full patched adder w        3*w        (w = 2,3,4 → 6, 9, 12)
@@ -27,7 +27,7 @@
 
   so `3 * bits` is not merely sufficient, it is SHARP: the span of the width-`w` adder IS `3*w`.
 
-  ⚠ **NOTHING HERE IS NEW MATHEMATICS.**  Each leaf is `WellTypedBackbone`'s own proof verbatim —
+  **NOTHING HERE IS NEW MATHEMATICS.**  Each leaf is `WellTypedBackbone`'s own proof verbatim —
   `unfold`, `simp only [Gate.WellTyped]`, `unfold` the three index functions, `refine ⟨…⟩`,
   `all_goals omega` — with the bound taken as a HYPOTHESIS instead of fixed at `adder_n_qubits`.
   That is the whole content: the shipped statements were conservative, not the proofs.
@@ -39,7 +39,7 @@ import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedBackbone
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 
@@ -155,7 +155,7 @@ theorem full_rev_patched_wt_at (D w : Nat) (hw : 2 ≤ w) (h : 3 * w ≤ D) :
   exact ⟨last_rev_wt_at D (n + 1) (by omega) (by omega),
     propagation_rev_wt_at D (n + 1) (by omega) (by omega)⟩
 
-/-- ★★★★★★★ **THE POINT.**  Two wires tighter than
+/-- **THE POINT.**  Two wires tighter than
 `gidney_adder_full_faithful_no_measurement_patched_wellTyped`, and SHARP -- the width-`w` adder's
 span IS `3*w`, so no smaller bound is true. -/
 theorem patched_wt_at (D w : Nat) (hw : 2 ≤ w) (h : 3 * w ≤ D) :
@@ -185,4 +185,4 @@ example : 9 < adder_n_qubits 3 := by unfold adder_n_qubits; omega
 
 end AntiVacuity
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -4,7 +4,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareRecoverEven
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
 
-/-! ## ★★★ `ge2021Ideal` with oblivious carry runways, from its eight statements' rows
+/-! ## `ge2021Ideal` with oblivious carry runways, from its eight statements' rows
 
 The program lowers to the eight commands its calls export; each command meets its
 callee's row and nothing else about it is used (besides the two measuring leaves'
@@ -39,7 +39,7 @@ theorem rw_event_eqRec (F dim : Nat) (c : Ctx) (ρ : DensityMat dim) :
       eventProb ResourceProof.geDefs F c dim ρ HoareReadoutEvent.eventRec := by
   rw [newDefs_eq_geDefs]
 
-/-- ★★★ **`ge2021Ideal` with runways: the authored row, from its eight statements' rows.** For
+/-- **`ge2021Ideal` with runways: the authored row, from its eight statements' rows.** For
 every context meeting the top `requires`, the parsed program lowers to a command that meets
 the parsed `assumes`/`ensures`/`outcomes` and keeps states valid. -/
 theorem rw_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx)

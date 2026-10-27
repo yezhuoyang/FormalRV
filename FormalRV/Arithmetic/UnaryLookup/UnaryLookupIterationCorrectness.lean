@@ -4,7 +4,7 @@ import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupDefinitions
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupGateDerivations
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -1154,4 +1154,4 @@ example :
         qianxu_E9_q_a_RSA2048
   rw [tcount_unary_lookup_multi_iteration, List.length_replicate]
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

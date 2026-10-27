@@ -1,7 +1,7 @@
 /-
-  FormalRV.QParamSpec.Basis.CosetPrepBasis — ★★★★★★ **COSET PREPARATION, SHARED.**
+  FormalRV.QParamSpec.Basis.CosetPrepBasis — **COSET PREPARATION, SHARED.**
 
-  ⚠⚠ `cosetPrepFromZero` is declared by BOTH `CainXu2026.prog` and `GE2021.prog`, with
+  `cosetPrepFromZero` is declared by BOTH `CainXu2026.prog` and `GE2021.prog`, with
   IDENTICAL bodies (the one difference is that CainXu names the offset `kOff` and GE2021 names it
   `k`) and identical specs.  So this is one proof serving two rows.
 
@@ -10,7 +10,7 @@
         mulFromLowConst(bits, cm, N, Ninv, regBase, accBase, addBase) @ id()
         addConstInto(bits, kOff, regBase, addBase) @ id()
 
-  ★ THE ALGORITHM: put the low `cm` wires into uniform superposition, multiply the register by `N`,
+  THE ALGORITHM: put the low `cm` wires into uniform superposition, multiply the register by `N`,
   add `kOff`.  The result is the uniform superposition over the COSET `{kOff + j·N}`.
 
   The Hadamard layer creates a superposition. The subsequent arithmetic must act with
@@ -39,11 +39,11 @@ open FormalRV.Framework.BaseCom
 
 /-! ## §1 THE CIRCUIT
 
-⚠ The Hadamard layer is NOT a `Gate` (a `Gate` is X/CX/CCX only), so the circuit is a `Com.useq` of
+The Hadamard layer is NOT a `Gate` (a `Gate` is X/CX/CCX only), so the circuit is a `Com.useq` of
 the H band and the `gateCom` of everything after it.  That split is exactly the phase story: the H
 layer makes the superposition, and the `Gate` half is what has to act on it term by term. -/
 
-/-- everything after the Hadamards, as one `Gate`.  ⚠ `addConstInto` gets `regBase` in the
+/-- everything after the Hadamards, as one `Gate`.  `addConstInto` gets `regBase` in the
 ACCUMULATOR slot — it adds the offset into the register itself. -/
 def cosetGate (bits cm N Ninv kOff regBase accBase addBase : Nat) : Gate :=
   Gate.seq (mipGate bits N Ninv regBase accBase addBase cm)
@@ -52,13 +52,13 @@ def cosetGate (bits cm N Ninv kOff regBase accBase addBase : Nat) : Gate :=
 theorem cosetGate_wellTyped (dim bits cm N Ninv kOff regBase accBase addBase : Nat)
     (h0 : 0 < dim) (hcmb : cm ≤ bits) (hsrc : regBase + bits ≤ accBase)
     (hv : accBase + bits ≤ addBase) (hdim : addBase + bits + 1 ≤ dim) :
-    FormalRV.BQAlgo.Gate.WellTyped dim (cosetGate bits cm N Ninv kOff regBase accBase addBase) :=
+    FormalRV.Arithmetic.Gate.WellTyped dim (cosetGate bits cm N Ninv kOff regBase accBase addBase) :=
   ⟨mipGate_wellTyped dim bits N Ninv regBase accBase addBase cm h0 hcmb hsrc hv hdim,
    acGateAll_wellTyped dim bits kOff regBase addBase h0 (by omega) (by omega)⟩
 
 /-! ## §2 WHAT IT DOES TO ONE TERM OF THE SUPERPOSITION
 
-★★★★★★ **THE WHOLE ARITHMETIC OF THE ROW, AND IT PROVES NONE OF ITS OWN.**  `mipAct_spec` does the
+**THE WHOLE ARITHMETIC OF THE ROW, AND IT PROVES NONE OF ITS OWN.**  `mipAct_spec` does the
 multiply; `acGateAll_spec` does the add; `acGateAll_gap` is what keeps the accumulator band clean
 across the second stage. -/
 
@@ -69,18 +69,18 @@ theorem cosetGate_applyNat (bits cm N Ninv kOff regBase accBase addBase x : Nat)
     (hsrc : regBase + bits ≤ accBase) (hv : accBase + bits ≤ addBase)
     (hx : x < 2 ^ cm) :
     (∀ i, i < bits →
-        FormalRV.BQAlgo.Gate.applyNat (cosetGate bits cm N Ninv kOff regBase accBase addBase)
+        FormalRV.Arithmetic.Gate.applyNat (cosetGate bits cm N Ninv kOff regBase accBase addBase)
             (FormalRV.QParam.Ex1.bandAssign regBase cm x) (regBase + i)
           = Nat.testBit ((kOff + x * N) % 2 ^ bits) i)
   ∧ (∀ i, i < bits →
-        FormalRV.BQAlgo.Gate.applyNat (cosetGate bits cm N Ninv kOff regBase accBase addBase)
+        FormalRV.Arithmetic.Gate.applyNat (cosetGate bits cm N Ninv kOff regBase accBase addBase)
             (FormalRV.QParam.Ex1.bandAssign regBase cm x) (accBase + i) = false)
   ∧ (∀ j, j ≤ bits →
-        FormalRV.BQAlgo.Gate.applyNat (cosetGate bits cm N Ninv kOff regBase accBase addBase)
+        FormalRV.Arithmetic.Gate.applyNat (cosetGate bits cm N Ninv kOff regBase accBase addBase)
             (FormalRV.QParam.Ex1.bandAssign regBase cm x) (addBase + j) = false) := by
   have hn : 0 < 2 ^ bits := Nat.two_pow_pos bits
   set f : BasisFn := FormalRV.QParam.Ex1.bandAssign regBase cm x with hf
-  -- ★ the `assumes` assignment, read on each band
+  -- the `assumes` assignment, read on each band
   have hfreg : ∀ i, i < bits → f (regBase + i) = Nat.testBit x i := by
     intro i hi
     rw [hf]
@@ -96,35 +96,35 @@ theorem cosetGate_applyNat (bits cm N Ninv kOff regBase accBase addBase x : Nat)
   have hfadd : ∀ j, j ≤ bits → f (addBase + j) = false := by
     intro j hj
     rw [hf]; simp only [FormalRV.QParam.Ex1.bandAssign]; rw [if_neg (by omega)]
-  -- ★ STAGE 1+2 — the multiplier, quoted
+  -- STAGE 1+2 — the multiplier, quoted
   obtain ⟨mr, ma, md, mc, _⟩ := mipAct_spec bits N Ninv regBase accBase addBase x cm
     hv hsrc hinv hNi hcmb hx f hfreg hfacc (fun j hj => hfadd j (by omega))
     (hfadd bits (le_refl bits))
-  have hgdec : FormalRV.BQAlgo.decodeReg (fun i => regBase + i) bits
+  have hgdec : FormalRV.Arithmetic.decodeReg (fun i => regBase + i) bits
       (mipAct bits N Ninv regBase accBase addBase cm f) = (N * x) % 2 ^ bits := by
-    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ bits _ _ mr]
+    rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ bits _ _ mr]
     exact Nat.mod_eq_of_lt (Nat.mod_lt _ hn)
-  -- ★ STAGE 3 — the offset, quoted
+  -- STAGE 3 — the offset, quoted
   obtain ⟨ar, aadd, acar, _⟩ := acGateAll_spec bits kOff regBase addBase _ (by omega)
     (by omega) (mipAct bits N Ninv regBase accBase addBase cm f) (fun j hj => md j hj) mc hgdec
   have hval : ((N * x) % 2 ^ bits + kOff) % 2 ^ bits = (kOff + x * N) % 2 ^ bits := by
     conv_lhs => rw [Nat.add_mod, Nat.mod_mod_of_dvd _ dvd_rfl, ← Nat.add_mod]
     rw [show N * x + kOff = kOff + x * N from by ring]
   rw [hval] at ar
-  -- ★ the two stages, split.  ⚠ `mipAct_eq_applyNat` is where §8's `Gate` form earns its keep:
+  -- the two stages, split.  `mipAct_eq_applyNat` is where §8's `Gate` form earns its keep:
   --   the arithmetic above is stated over the ACT, the row below needs the GATE.
-  have hsplit : ∀ w, FormalRV.BQAlgo.Gate.applyNat
+  have hsplit : ∀ w, FormalRV.Arithmetic.Gate.applyNat
         (cosetGate bits cm N Ninv kOff regBase accBase addBase) f w
-      = FormalRV.BQAlgo.Gate.applyNat (acGateAll bits kOff regBase addBase)
+      = FormalRV.Arithmetic.Gate.applyNat (acGateAll bits kOff regBase addBase)
           (mipAct bits N Ninv regBase accBase addBase cm f) w := by
     intro w
-    show FormalRV.BQAlgo.Gate.applyNat (acGateAll bits kOff regBase addBase)
-        (FormalRV.BQAlgo.Gate.applyNat (mipGate bits N Ninv regBase accBase addBase cm) f) w = _
+    show FormalRV.Arithmetic.Gate.applyNat (acGateAll bits kOff regBase addBase)
+        (FormalRV.Arithmetic.Gate.applyNat (mipGate bits N Ninv regBase accBase addBase cm) f) w = _
     rw [← mipAct_eq_applyNat]
   refine ⟨?_, ?_, ?_⟩
   · intro i hi
-    have hbit := FormalRV.BQAlgo.BabbushQROM.decodeReg_testBit (fun i => regBase + i) bits
-      (FormalRV.BQAlgo.Gate.applyNat (acGateAll bits kOff regBase addBase)
+    have hbit := FormalRV.Arithmetic.BabbushQROM.decodeReg_testBit (fun i => regBase + i) bits
+      (FormalRV.Arithmetic.Gate.applyNat (acGateAll bits kOff regBase addBase)
         (mipAct bits N Ninv regBase accBase addBase cm f)) i hi
     rw [hsplit, ← hbit, ar]
   · intro i hi
@@ -137,11 +137,11 @@ theorem cosetGate_applyNat (bits cm N Ninv kOff regBase accBase addBase x : Nat)
     · exact aadd j hb
     · rw [show j = bits from by omega]; exact acar
 
-/-- ★ …and the frame: every wire the three bands do not name comes back unchanged. -/
+/-- …and the frame: every wire the three bands do not name comes back unchanged. -/
 theorem cosetGate_off (bits cm N Ninv kOff regBase accBase addBase : Nat)
     (hsrc : regBase + bits ≤ accBase) (hv : accBase + bits ≤ addBase) (hcmb : cm ≤ bits)
     (f : BasisFn) (w : Nat) (hw : mcOutside regBase accBase addBase bits w) :
-    FormalRV.BQAlgo.Gate.applyNat (cosetGate bits cm N Ninv kOff regBase accBase addBase) f w
+    FormalRV.Arithmetic.Gate.applyNat (cosetGate bits cm N Ninv kOff regBase accBase addBase) f w
       = f w := by
   have hw2 : w < regBase ∨ (regBase + bits ≤ w ∧ w < addBase) ∨ addBase + bits < w := by
     rcases hw with h | ⟨h1, h2⟩ | ⟨h1, h2⟩ | h
@@ -149,15 +149,15 @@ theorem cosetGate_off (bits cm N Ninv kOff regBase accBase addBase : Nat)
     · exact Or.inr (Or.inl ⟨h1, by omega⟩)
     · exact Or.inr (Or.inl ⟨by omega, h2⟩)
     · exact Or.inr (Or.inr h)
-  show FormalRV.BQAlgo.Gate.applyNat (acGateAll bits kOff regBase addBase)
-      (FormalRV.BQAlgo.Gate.applyNat (mipGate bits N Ninv regBase accBase addBase cm) f) w = _
+  show FormalRV.Arithmetic.Gate.applyNat (acGateAll bits kOff regBase addBase)
+      (FormalRV.Arithmetic.Gate.applyNat (mipGate bits N Ninv regBase accBase addBase cm) f) w = _
   rw [← mipAct_eq_applyNat,
     acGateAll_off_gen bits kOff regBase addBase (by omega) _ w hw2]
   exact mipAct_off_gen bits N Ninv regBase accBase addBase cm hsrc hv hcmb f w hw
 
 /-! ## §3 THE TERM-BY-TERM IDENTIFICATION
 
-★★★★★★ **ONE TERM OF THE `assumes` GOES TO ONE TERM OF THE `ensures`.**  With the three band
+**ONE TERM OF THE `assumes` GOES TO ONE TERM OF THE `ensures`.**  With the three band
 values and the frame, the two assignments agree at EVERY wire — which is what a vector equality
 needs and what a basis row's `satisfiesKetStab` would have let us skip. -/
 
@@ -167,7 +167,7 @@ theorem cosetGate_term (bits cm N Ninv kOff regBase accBase addBase x : Nat)
     (hinv : N * Ninv % 2 ^ bits = 1) (hNi : Ninv < 2 ^ bits)
     (hsrc : regBase + bits ≤ accBase) (hv : accBase + bits ≤ addBase)
     (hx : x < 2 ^ cm) :
-    FormalRV.BQAlgo.Gate.applyNat (cosetGate bits cm N Ninv kOff regBase accBase addBase)
+    FormalRV.Arithmetic.Gate.applyNat (cosetGate bits cm N Ninv kOff regBase accBase addBase)
         (FormalRV.QParam.Ex1.bandAssign regBase cm x)
       = mcEnc bits regBase accBase addBase ((kOff + x * N) % 2 ^ bits) := by
   obtain ⟨hr, ha, hd⟩ := cosetGate_applyNat bits cm N Ninv kOff regBase accBase addBase x
@@ -208,7 +208,7 @@ theorem cosetGate_term (bits cm N Ninv kOff regBase accBase addBase x : Nat)
 
 /-! ## §4 THE ROW, ONCE, FOR BOTH PAPERS
 
-⚠ The two blocks differ ONLY in the offset's NAME (`kOff` in `CainXu2026.prog`, `k` in
+The two blocks differ ONLY in the offset's NAME (`kOff` in `CainXu2026.prog`, `k` in
 `GE2021.prog`), so the value expression is a PARAMETER here and each lane pins it. -/
 
 /-- the whole gadget's `Com`: the Hadamard layer, then the `Gate`. -/
@@ -217,7 +217,7 @@ noncomputable def cosetCom (dim bits cm N Ninv kOff regBase accBase addBase : Na
     (gateCom dim (cosetGate bits cm N Ninv kOff regBase accBase addBase))
 
 set_option maxHeartbeats 1000000 in
-/-- ★ the `ensures`, as a scaled `Finset` sum of encodings — the Σ counterpart of `mcEnc`. -/
+/-- the `ensures`, as a scaled `Finset` sum of encodings — the Σ counterpart of `mcEnc`. -/
 theorem toVec_coset_post (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (jv : String)
     (valE : SExpr) (bits cm N kOff regBase accBase addBase : Nat)
     (hN : toN (SExpr.evalF de F c ((SExpr.lit 2).pow (.var "cm"))) = 2 ^ cm)
@@ -271,10 +271,10 @@ theorem toVec_coset_post (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (jv : Str
   simp [hbr, List.smul_sum, finset_range_sum_eq_list, map_flatMap_singleton, Function.comp_def]
 
 set_option maxHeartbeats 4000000 in
-/-- ★★★★★★ **COSET PREPARATION MEETS ITS SPEC.**  `|0…0⟩` ↦ the uniform superposition over
+/-- **COSET PREPARATION MEETS ITS SPEC.**  `|0…0⟩` ↦ the uniform superposition over
 `{ (kOff + j·N) mod 2^bits : j < 2^cm }`, accumulator and addend band clean.
 
-⚠ THE `assumes` NEEDS NO BAND PINS AT ALL.  `|0⟩` over any band writes `false` onto an already
+THE `assumes` NEEDS NO BAND PINS AT ALL.  `|0⟩` over any band writes `false` onto an already
 all-`false` assignment, so which wires it names cannot matter — only the `ensures` side reads them.
 `toVec_uniform_band`'s docstring records the same observation for the contiguous H-band row. -/
 theorem specTriple_of_cosetPrep
@@ -314,7 +314,7 @@ theorem specTriple_of_cosetPrep
     hv hdim
   set G : Gate := cosetGate bits cm N Ninv kOff regBase accBase addBase with hG
   refine specTriple_of_conjugation b de F c dim _
-    (uc_eval (FormalRV.BQAlgo.Gate.toUCom dim G) * FormalRV.QParam.Ex1.bandMat dim regBase cm)
+    (uc_eval (FormalRV.Arithmetic.Gate.toUCom dim G) * FormalRV.QParam.Ex1.bandMat dim regBase cm)
     ?_ _ _ hA hE rfl ?_
   · intro ρ
     show c_eval (gateCom dim G) (c_eval (FormalRV.QParam.Ex1.hBandCom dim regBase cm) ρ) = _
@@ -332,7 +332,7 @@ theorem specTriple_of_cosetPrep
       rw [FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_eq _ _ (fun _ => rfl),
         FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_eq _ _ (fun _ => rfl)]
       exact FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_eq _ _ (fun _ => rfl)
-    show uc_eval (FormalRV.BQAlgo.Gate.toUCom dim G) * FormalRV.QParam.Ex1.bandMat dim regBase cm
+    show uc_eval (FormalRV.Arithmetic.Gate.toUCom dim G) * FormalRV.QParam.Ex1.bandMat dim regBase cm
         * Ket.toVec de F c dim _ = Ket.toVec de F c dim _
     rw [hpre, Matrix.mul_assoc,
       FormalRV.QParam.Ex1.bandMat_on_zeros_norm dim regBase cm (by omega),
@@ -341,7 +341,7 @@ theorem specTriple_of_cosetPrep
       FormalRV.QParam.Ex1.uniformBand, Matrix.mul_smul, Matrix.mul_sum]
     refine congrArg _ (Finset.sum_congr rfl (fun x hx => ?_))
     rw [Finset.mem_range] at hx
-    rw [FormalRV.BQAlgo.uc_eval_toUCom_acts_on_basis dim G hwt, hG,
+    rw [FormalRV.Arithmetic.uc_eval_toUCom_acts_on_basis dim G hwt, hG,
       cosetGate_term bits cm N Ninv kOff regBase accBase addBase x hcmb hkN hNb hinv hNi
         hsrc hv hx]
 

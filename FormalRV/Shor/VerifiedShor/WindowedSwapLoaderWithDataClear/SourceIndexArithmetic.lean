@@ -1,10 +1,10 @@
 /- WindowedSwapLoaderWithDataClear — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedSwapLoaderWithDataClear.LoadedStateEncoding
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
@@ -97,9 +97,9 @@ theorem windowedSwapLoadAdapter_succ_read_b1
     src0_ne_src1 bits n h_2n1_lt
   rw [windowedSwapLoadAdapter_succ]
   rw [Gate.applyNat_seq, Gate.applyNat_seq]
-  rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
+  rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
   rw [FormalRV.Framework.update_eq]
-  rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
+  rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
   rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0n_ne_src1n)]
   rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_src0n_ne_src1n)]
   -- Apply frame property of prefix loader at src1n
@@ -163,13 +163,13 @@ theorem windowedSwapLoadAdapter_succ_read_b0
   rw [windowedSwapLoadAdapter_succ]
   rw [Gate.applyNat_seq, Gate.applyNat_seq]
   -- Outer qubit_swap at (src1n, b1Idx n).
-  rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
+  rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
   -- update at b1Idx n (≠ b0Idx n).
   rw [FormalRV.Framework.update_neq _ _ _ _ h_b0n_ne_b1n_swap]
   -- update at src1n (≠ b0Idx n).
   rw [FormalRV.Framework.update_neq _ _ _ _ h_b0n_ne_src1n]
   -- Inner qubit_swap at (src0n, b0Idx n).
-  rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
+  rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
   -- update at b0Idx n: use update_eq.
   rw [FormalRV.Framework.update_eq]
   -- Goal: (applyNat prefix encode) src0n = x.testBit (2*n)
@@ -257,10 +257,10 @@ theorem windowedSwapLoadAdapter_read_b1
         src0_ne_above bits n _ h_2n_lt h_b0n_above
       rw [windowedSwapLoadAdapter_succ]
       rw [Gate.applyNat_seq, Gate.applyNat_seq]
-      rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
+      rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_b1n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_src1n]
-      rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
+      rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_b0n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_src0n]
       exact ih hk_lt_n (by omega)
@@ -323,10 +323,10 @@ theorem windowedSwapLoadAdapter_read_b0
         src0_ne_above bits n _ h_2n_lt h_b0n_above
       rw [windowedSwapLoadAdapter_succ]
       rw [Gate.applyNat_seq, Gate.applyNat_seq]
-      rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
+      rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_b0k_ne_b1n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_b0k_ne_src1n]
-      rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
+      rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_b0k_ne_b0n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_b0k_ne_src0n]
       exact ih hk_lt_n (by omega)
@@ -394,10 +394,10 @@ theorem windowedSwapLoadAdapter_clears_data_even
         src0_ne_src1 bits k h_2k1_lt
       have h_src0k_ne_b1k : bits - 1 - 2 * k ≠ b1Idx k := by omega
       rw [windowedSwapLoadAdapter_succ, Gate.applyNat_seq, Gate.applyNat_seq]
-      rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src1k_ne_b1k]
+      rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1k_ne_b1k]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_src0k_ne_b1k]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_src0k_ne_src1k]
-      rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src0k_ne_b0k]
+      rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0k_ne_b0k]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_src0k_ne_b0k]
       rw [FormalRV.Framework.update_eq]
       -- Goal: applyNat prefix encode (b0Idx k) = false
@@ -439,10 +439,10 @@ theorem windowedSwapLoadAdapter_clears_data_even
       have h_src0k_ne_src0n : bits - 1 - 2 * k ≠ bits - 1 - 2 * n := by omega
       have h_src0k_ne_src1n : bits - 1 - 2 * k ≠ bits - 1 - (2 * n + 1) := by omega
       rw [windowedSwapLoadAdapter_succ, Gate.applyNat_seq, Gate.applyNat_seq]
-      rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
+      rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_src0k_ne_b1n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_src0k_ne_src1n]
-      rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
+      rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_src0k_ne_b0n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_src0k_ne_src0n]
       exact ih hk_lt_n (by omega)
@@ -494,10 +494,10 @@ theorem windowedSwapLoadAdapter_clears_data_odd
       have h_b1k_ne_src0k : b1Idx k ≠ bits - 1 - 2 * k := by omega
       have h_b1k_ne_b0k : b1Idx k ≠ b0Idx k := Ne.symm h_b0k_ne_b1k
       rw [windowedSwapLoadAdapter_succ, Gate.applyNat_seq, Gate.applyNat_seq]
-      rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src1k_ne_b1k]
+      rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1k_ne_b1k]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_src1k_ne_b1k]
       rw [FormalRV.Framework.update_eq]
-      rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src0k_ne_b0k]
+      rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0k_ne_b0k]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_b0k]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_src0k]
       have h_prefix_swap0_ne : ∀ j, j < k → bits - 1 - 2 * j ≠ b0Idx j :=
@@ -539,10 +539,10 @@ theorem windowedSwapLoadAdapter_clears_data_odd
       have h_src1k_ne_src1n :
           bits - 1 - (2 * k + 1) ≠ bits - 1 - (2 * n + 1) := by omega
       rw [windowedSwapLoadAdapter_succ, Gate.applyNat_seq, Gate.applyNat_seq]
-      rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
+      rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_src1k_ne_b1n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_src1k_ne_src1n]
-      rw [FormalRV.BQAlgo.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
+      rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_src1k_ne_b0n]
       rw [FormalRV.Framework.update_neq _ _ _ _ h_src1k_ne_src0n]
       exact ih hk_lt_n (by omega)
@@ -556,4 +556,4 @@ theorem windowedSwapLoadAdapter_clears_data_odd
 
 
 end Windowed
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

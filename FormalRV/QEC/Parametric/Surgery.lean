@@ -45,7 +45,7 @@ inductive MagicKind where
   | cczState
   deriving DecidableEq, Repr, Inhabited
 
-/-- Logical patches one magic state occupies.  ⚠ A `|CCZ⟩` is ONE state on THREE patches — states
+/-- Logical patches one magic state occupies.  A `|CCZ⟩` is ONE state on THREE patches — states
 and patches are different quantities and conflating them triples the factory demand. -/
 def MagicKind.patches : MagicKind → Nat
   | .tState => 1
@@ -133,7 +133,7 @@ def compileStmt (S : RoutingSpec) (d : Nat) : QecStmtS → List LSPhase
       -- gate teleportation: ONE |T⟩, one joint Z̄⊗Z̄ merge, then the S-correction
       oneSurgery S d (some .tState) PKind.z [q, m] ++ [ .condFrameP [q] ⟨PKind.z, [q]⟩ ]
   | .magicCCZ a b c mA mB mC =>
-      -- ⚠ ONE |CCZ⟩ state on THREE patches, consumed by THREE merges that SHARE it.
+      -- ONE |CCZ⟩ state on THREE patches, consumed by THREE merges that SHARE it.
       -- One request/release for the state; three merge blocks against it.
       let h := reqFor S d (some .cczState) 2
       [ .request h ]

@@ -62,7 +62,7 @@ theorem all_ok : ∀ g ∈ g25SourceGadgets.map (·.name), GadgetOK Q D ae g := 
     ok_powerProduct Q D ae hQD, ok_powerProductRelease Q D ae hQD, ok_accYSwapG Q D ae⟩
 
 include hQD in
-/-- ★★★ **The Gidney2025 library meets its admission contracts**, both placements. -/
+/-- **The Gidney2025 library meets its admission contracts**, both placements. -/
 theorem libK : LibKP g25SourceGadgets (SynthOK D ae) D ae (K Q D) := by
   intro g d hd R hR env off hpre
   have hmem : d ∈ g25SourceGadgets := List.mem_of_find?_eq_some hd
@@ -71,7 +71,7 @@ theorem libK : LibKP g25SourceGadgets (SynthOK D ae) D ae (K Q D) := by
 
 open FormalRV.Audit.Gidney2025 in
 set_option maxHeartbeats 4000000 in
-/-- ★★★ **The program body is admitted against the contracts**, at every parameter point meeting
+/-- **The program body is admitted against the contracts**, at every parameter point meeting
 the row's layout (`TopNum`, `TopNumX`), with quantum width `top` and data width `D ≥ recTop`. -/
 theorem main_admitted (u : String → Nat) (env : VarEnv)
     (hv : ∀ s, (GExpr.var s).eval env ae = u s) (N : TopFramed.TopNum u) (X : TopNumX u)
@@ -108,7 +108,7 @@ theorem top_le_D (u : String → Nat) (N : FormalRV.Audit.Gidney2025.TopFramed.T
   omega
 
 open FormalRV.Audit.Gidney2025 in
-/-- ★★★★ **The program body is admitted, with the chain's call rule**, at call depth `12`: what
+/-- **The program body is admitted, with the chain's call rule**, at call depth `12`: what
 the channel endpoint asks of the source, now proved at every parameter point meeting the row's
 layout instead of checked at one. -/
 theorem main_admitCall (u : String → Nat) (env : VarEnv)
@@ -120,7 +120,7 @@ theorem main_admitCall (u : String → Nat) (env : VarEnv)
     (main_admitted D ae u env hv N X hD R hR)
 
 open FormalRV.QParamSpec.QParamSpec FormalRV.Audit.Gidney2025 in
-/-- ★★★★ **From the parsed `requires`**: at every context whose values `u` satisfy the
+/-- **From the parsed `requires`**: at every context whose values `u` satisfy the
 `gidney2025` row's `requires` (as the audit's decoder reads the source), with the environment
 reading the same values and the data width covering `recTop`, the program body is admitted. -/
 theorem main_admitCall_of_requires (FL : Nat) (c : Ctx) (u : String → Nat)

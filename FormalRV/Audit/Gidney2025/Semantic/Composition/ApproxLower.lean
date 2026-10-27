@@ -3,7 +3,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesLower2
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ScatterBand
 
 /-!
-★★ The parsed call `gApproxModexp(cb)` lowers to its body's lowering — the mask, the prime loop,
+The parsed call `gApproxModexp(cb)` lowers to its body's lowering — the mask, the prime loop,
 the tail — at any environment agreeing with the caller's values off the record base.
 The tail's own lowering is read at the environment binding its record base; its closure reads
 only its parameters, so the environments elaborate it alike, and its elaboration is ground.
@@ -68,7 +68,7 @@ def WT : List String := ["W1", "w1", "m", "D", "expBase", "dlogBase", "addrBase"
 theorem tail_ground : groundAfter gGadgets 25 (.call "tailAfterPrimes" [] .idM) = true := by
   decide
 
-/-- ★ the parsed call `tailAfterPrimes(cb)` lowers to the tail's command at any environment
+/-- the parsed call `tailAfterPrimes(cb)` lowers to the tail's command at any environment
 agreeing with the tail's values off the record base -/
 theorem tail_lower' (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) (tb : Nat → Nat)
     (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))

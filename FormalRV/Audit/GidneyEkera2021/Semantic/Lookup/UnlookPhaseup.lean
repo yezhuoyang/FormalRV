@@ -39,7 +39,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Examples.MeasAdder (MxLC)
 open FormalRV.Examples.MeasAdder.Spec (bandMix mxInto_chan_mixture Frames)
 open FormalRV.Audit.Gidney2025.PPRelease (actFold MxLC_loop Frames_update_false)
--- ⚠ `trace_bandMix` MOVED to the rail (`QParamSpec/SpecTripleMeasFrame.lean` §1), where the
+-- `trace_bandMix` MOVED to the rail (`QParamSpec/SpecTripleMeasFrame.lean` §1), where the
 --   converse of `bandMix_support` needs it; it was a general `bandMix` fact stranded here.
 open FormalRV.QParamSpec.MeasFrame (trace_bandMix)
 open Matrix
@@ -139,7 +139,7 @@ abbrev MpfDefines (genv : GadgetEnv) : Prop :=
                 Circ.skip))
 
 set_option maxHeartbeats 2000000 in
-/-- ★ the `maskedPhaseFlips` CALL, at ARBITRARY argument expressions, lowers to `mpfCom`. -/
+/-- the `maskedPhaseFlips` CALL, at ARBITRARY argument expressions, lowers to `mpfCom`. -/
 theorem mpf_arg_lower (genv : GadgetEnv) (hdef : MpfDefines genv) (dim f : Nat) (aenv : ArrEnv)
     (eenv venv : VarEnv)
     (kLE kHE plE phE toE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -224,7 +224,7 @@ abbrev uppBody (W PB PS SL SS KL KH PL PH TO CB : GExpr) : Circ :=
   Circ.seq (Circ.forRange "i" (.lit 0) W (uppCell PB PS SL SS CB))
     (Circ.call "maskedPhaseParity" [W, KL, KH, PL, PH, TO, CB] (MapExpr.gen (.var "#i")))
 
-/-- ★★★ **THE TRANSCRIPTION IS THE FILE.** -/
+/-- **THE TRANSCRIPTION IS THE FILE.** -/
 theorem upp_defines :
     ∃ d : GadgetDef, GadgetEnv.find geGadgets "ge2021UnlookPhaseup" = some d
       ∧ d.params = ["W", "posBase", "posStride", "segLen", "segStride", "kL", "kH",

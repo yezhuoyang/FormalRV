@@ -20,7 +20,7 @@
   here: that is `evalF_app_any` plus the body lookup, as the lane already does; `sexpr_nat`
   takes over once the body is a literal.
 
-  ★ ADDITIVE.  Nothing in `Rail.lean` changes; the lemmas are consumed by name (§2.8, G1).
+  ADDITIVE.  Nothing in `Rail.lean` changes; the lemmas are consumed by name (§2.8, G1).
 -/
 import Lean
 import FormalRV.QParamSpec.Basis.Rail

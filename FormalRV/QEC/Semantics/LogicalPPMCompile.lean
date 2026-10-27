@@ -1,14 +1,14 @@
 /-
   FormalRV.QEC.Semantics.LogicalPPMCompile
   ────────────────────────────────────────
-  **★★★★★★ COMPILING A LOGICAL PPM PROGRAM ONTO AN LP CODE.**
+  **COMPILING A LOGICAL PPM PROGRAM ONTO AN LP CODE.**
 
   Shor's algorithm compiles to a `PPMProg` — a sequence of Pauli-product measurements on the
   ALGORITHM's qubits (`Descent/FactoringBridge.lean`, hypothesis-free at `N = 15` and `N = 16385`).
   Running it on a qLDPC code means: each algorithm qubit is a LOGICAL qubit of the code, and each
   `measure P` is realised by a surgery gadget.  This module is that realisation layer.
 
-  ## ★ WHY IT IS PARAMETRIC AND NOT COMPUTATIONAL
+  ## WHY IT IS PARAMETRIC AND NOT COMPUTATIONAL
 
   Two facts force the design, and both were checked rather than assumed:
 
@@ -20,7 +20,7 @@
   also the better design: a larger code, a different algorithm, or a wider batch is a different
   input, not a different proof.
 
-  ## ★★ THE INTERFACE
+  ## THE INTERFACE
 
   A `Realization g` is a certificate that ONE logical Pauli is measured by the gadget `g`: the
   selected merged generators, plus the facts that they lie in the generator set, are single-sector,
@@ -29,7 +29,7 @@
   A `Layer g` is a LIST of realisations **on the same gadget** — that is exactly parallel PPM: one
   merge, several logical measurements.  §3 exhibits a genuine two-target layer on `lp15`.
 
-  ## ⚠ WHAT REMAINS TO HOOK UP SHOR
+  ## WHAT REMAINS TO HOOK UP SHOR
 
   §4 states it precisely, as a definition rather than prose: one needs a map from the program's
   `PauliProduct` targets to encoded symplectic vectors (the `BatchEncoding` bridge), and a
@@ -54,7 +54,7 @@ open FormalRV.QEC.Semantics.General
 open FormalRV.QEC.Semantics.Capstone
 open FormalRV.QEC.Semantics.LPSuite
 
-/-! ## §1. ★★★ THE REALISATION CERTIFICATE. -/
+/-! ## §1. THE REALISATION CERTIFICATE. -/
 
 /-- **A CERTIFICATE THAT ONE LOGICAL PAULI IS MEASURED BY THE GADGET `g`.**
 
@@ -79,23 +79,23 @@ structure Realization (g : SympGadget) where
       ∧ (∀ r ∈ rows, xs g.mergedN r = zero_vec g.mergedN))
   /-- **THE RECIPE**: they sum to the target. -/
   hsum : rows.foldr vec_xor (zero_vec (2 * g.mergedN)) = target
-  /-- **⚠★★★★★ NON-EMPTY.**  Without this the structure is INHABITED BY THE IDENTITY: `rows := []`
+  /-- **NON-EMPTY.**  Without this the structure is INHABITED BY THE IDENTITY: `rows := []`
   makes `hsub`/`hsingle` vacuous and reduces `hsum` to `zero_vec = target`, so
   `⟨zero_vec _, [], …⟩` was a valid `Realization` measuring NOTHING — and `Layer.width` counted it.
   A width-`n` layer of such certificates extracted zero bits and claimed `n`. -/
   hne : rows ≠ []
-  /-- **⚠★★★★★ THE GADGET PASSES ITS OWN CHECKER.**  `Realization.decodes` needs only `hiso`/`hwid`,
+  /-- **THE GADGET PASSES ITS OWN CHECKER.**  `Realization.decodes` needs only `hiso`/`hwid`,
   so nothing previously tied a realisation to a gadget that had been VERIFIED: one could certify a
   "logical measurement" on a merged set that fails `verify` outright. -/
   hverify : g.verify = true
-  /-- **⚠★★★ THE TARGET IS NOT THE IDENTITY.**  `hne` alone does not exclude a trivial target — a
+  /-- **THE TARGET IS NOT THE IDENTITY.**  `hne` alone does not exclude a trivial target — a
   non-empty row set can still XOR to zero.  This rules that out.
 
-  ⚠ It does NOT establish that the target is a genuine LOGICAL operator rather than a stabilizer;
+  It does NOT establish that the target is a genuine LOGICAL operator rather than a stabilizer;
   that is `TargetIsLogical` in §1b, which is stated as an obligation and NOT assumed here. -/
   hnontrivial : target ≠ zero_vec (2 * g.mergedN)
 
-/-- **★★★★★ A REALISATION DECODES.**  On the branch selected by the generators' outcomes, the
+/-- **A REALISATION DECODES.**  On the branch selected by the generators' outcomes, the
 target observable acts by the sign of their XOR.
 
 The two remaining hypotheses are the gadget's own: `hiso` is `mergedIsotropicOK`, the clause the
@@ -112,19 +112,19 @@ theorem Realization.decodes {g : SympGadget} (R : Realization g)
   · exact parallel_ppm_general_z g.mergedN g.mergedS R.rows out R.target
       R.hsub hiso hwid hl ht hout R.hsum
 
-/-- **★★★ THE TARGET'S OPERATOR IS THE PRODUCT OF THE SELECTED ONES** — in EITHER sector. -/
+/-- **THE TARGET'S OPERATOR IS THE PRODUCT OF THE SELECTED ONES** — in EITHER sector. -/
 theorem Realization.prod_rows {g : SympGadget} (R : Realization g) :
     (R.rows.map (rowMat g.mergedN)).prod = rowMat g.mergedN R.target := by
   rcases R.hsingle with ⟨hl, ht⟩ | ⟨hl, ht⟩
   · rw [General.prod_rowMat_xType g.mergedN R.rows hl ht, R.hsum]
   · rw [General.prod_rowMat_zType g.mergedN R.rows hl ht, R.hsum]
 
-/-- **★★★★ A REALISATION EXTRACTS AT LEAST ONE BIT.**  Direct from `hne` — and the reason `hne` was
+/-- **A REALISATION EXTRACTS AT LEAST ONE BIT.**  Direct from `hne` — and the reason `hne` was
 added: `Layer.width` previously counted certificates that decoded nothing. -/
 theorem Realization.width_pos {g : SympGadget} (R : Realization g) : 0 < R.rows.length :=
   List.length_pos_of_ne_nil R.hne
 
-/-! ## §1b. ⚠★★★★★ THE OBLIGATION THE CERTIFICATE STILL DOES NOT CARRY.
+/-! ## §1b. THE OBLIGATION THE CERTIFICATE STILL DOES NOT CARRY.
 
 `hnontrivial` excludes the identity target.  It does NOT exclude a target that lies in the merged
 STABILIZER group — such an operator is measured deterministically and carries no logical
@@ -137,7 +137,7 @@ linear functional vanishing on every generator but not on the target. -/
 def TargetIsLogical (g : SympGadget) (R : Realization g) : Prop :=
   ¬ InRowspace g.mergedS R.target
 
-/-! ## §2. ★★★★★ A LAYER: SEVERAL MEASUREMENTS, ONE MERGE.
+/-! ## §2. A LAYER: SEVERAL MEASUREMENTS, ONE MERGE.
 
 This is the definition of parallel PPM at the compiler's level.  A layer is a list of realisations
 sharing a gadget; the gadget is entered once, and every realisation in the list is decoded from that
@@ -146,7 +146,7 @@ single merge. -/
 /-- A parallel layer: several logical measurements realised by ONE gadget. -/
 abbrev Layer (g : SympGadget) := List (Realization g)
 
-/-- **★★★★★★ EVERY MEASUREMENT IN A LAYER DECODES, FROM THE ONE MERGE.**
+/-- **EVERY MEASUREMENT IN A LAYER DECODES, FROM THE ONE MERGE.**
 
 `∀ realisation in the layer, ∀ outcome string of matching length` — so the layer's measurements are
 decoded independently of one another, which is exactly what makes them parallel rather than
@@ -162,9 +162,9 @@ theorem Layer.all_decode {g : SympGadget} (L : Layer g)
 /-- The number of logical bits a layer extracts from its single merge. -/
 def Layer.width {g : SympGadget} (L : Layer g) : Nat := L.length
 
-/-! ## §2b. ★★★★★★ ONE MERGE, NOT SEVERAL.
+/-! ## §2b. ONE MERGE, NOT SEVERAL.
 
-⚠ `Layer.all_decode` gives each realisation its OWN projector over its OWN generators.  That is a
+`Layer.all_decode` gives each realisation its OWN projector over its OWN generators.  That is a
 statement about several small merges, not about one — and "parallel" means one.  The gap was real
 and is closed here.
 
@@ -179,7 +179,7 @@ theorem joint_cons {g : SympGadget} (R : Realization g) (L : Layer g) :
     Layer.joint (R :: L) = R.rows ++ Layer.joint L := by
   simp [Layer.joint]
 
-/-- **★★★★★★ THE FIRST TARGET, FROM THE JOINT MERGE.**  One projector over `R.rows ++ S.rows`;
+/-- **THE FIRST TARGET, FROM THE JOINT MERGE.**  One projector over `R.rows ++ S.rows`;
 `R`'s target reads the XOR of `R`'s outcomes. -/
 theorem joint_decode_fst {g : SympGadget} (R S : Realization g)
     (hiso : isotropic g.mergedN g.mergedS = true)
@@ -193,7 +193,7 @@ theorem joint_decode_fst {g : SympGadget} (R S : Realization g)
       bigProj_append (R.rows.map (rowMat g.mergedN)) outR (by simpa using hR) _ outS,
       ← Matrix.mul_assoc, R.decodes hiso hwid outR hR, Matrix.smul_mul]
 
-/-- **★★★★★★ AND THE SECOND TARGET, FROM THE SAME MERGE.**  `S`'s operator commutes past `R`'s block
+/-- **AND THE SECOND TARGET, FROM THE SAME MERGE.**  `S`'s operator commutes past `R`'s block
 because every generator of the layer lies in the isotropic merged set — the checker's own clause,
 through `isotropic_gives_commuting`. -/
 theorem joint_decode_snd {g : SympGadget} (R S : Realization g)
@@ -222,7 +222,7 @@ theorem joint_decode_snd {g : SympGadget} (R S : Realization g)
       Instr.comm_bigProj (R.rows.map (rowMat g.mergedN)) outR hcomm,
       Matrix.mul_assoc, S.decodes hiso hwid outS hS, Matrix.mul_smul]
 
-/-! ## §3. ★★★★★ THE `lp15` INSTANCE — A GENUINE TWO-TARGET LAYER. -/
+/-! ## §3. THE `lp15` INSTANCE — A GENUINE TWO-TARGET LAYER. -/
 
 /-- `X̄₀`, realised by generators `r6 = X₂X_{a₀}` and `r7 = X₃X_{a₀}`. -/
 def realX0 : Realization lpBatch2 where
@@ -277,12 +277,12 @@ def realX1 : Realization lpBatch2 where
   hverify := lpBatch2_verifies
   hnontrivial := by decide
 
-/-- **★★★★★ THE TWO-TARGET LAYER ON `lp15`.** -/
+/-- **THE TWO-TARGET LAYER ON `lp15`.** -/
 def lp15Layer : Layer lpBatch2 := [realX0, realX1]
 
 theorem lp15Layer_width : lp15Layer.width = 2 := rfl
 
-/-- **★★★★★★ THE LAYER IS CORRECT: TWO LOGICAL MEASUREMENTS, ONE MERGE, BOTH DECODED.**
+/-- **THE LAYER IS CORRECT: TWO LOGICAL MEASUREMENTS, ONE MERGE, BOTH DECODED.**
 
 Every hypothesis is discharged — isotropy from the checker's own clause, widths by shape — so this
 is a closed statement about operators on `(ℂ²)^{⊗17}`, not a conditional one. -/
@@ -292,17 +292,17 @@ theorem lp15Layer_correct :
         = sgn (out.foldr xor false) • bigProj (R.rows.map (rowMat 17)) out :=
   Layer.all_decode lp15Layer (by decide) mergedS_len
 
-/-- **★★★ AND THE TWO REALISATIONS MEASURE DIFFERENT OPERATORS** — so the layer extracts two bits,
+/-- **AND THE TWO REALISATIONS MEASURE DIFFERENT OPERATORS** — so the layer extracts two bits,
 not one bit twice. -/
 theorem lp15Layer_targets_differ : realX0.target ≠ realX1.target := by decide
 
-/-- **★★★ ...ON DISJOINT GENERATORS**, which is the structural reason one merge suffices. -/
+/-- **...ON DISJOINT GENERATORS**, which is the structural reason one merge suffices. -/
 theorem lp15Layer_rows_disjoint :
     ∀ r ∈ realX0.rows, r ∉ realX1.rows := by decide
 
-/-! ## §3b. ★★★★★★ THE CROSS-BLOCK LAYER — THE LAYOUT THAT IS ACTUALLY LOWERABLE.
+/-! ## §3b. THE CROSS-BLOCK LAYER — THE LAYOUT THAT IS ACTUALLY LOWERABLE.
 
-⚠ `lp15Layer` measures `X̄₀` and `X̄₁` of the SAME block.  That is the 3-per-block layout which
+`lp15Layer` measures `X̄₀` and `X̄₁` of the SAME block.  That is the 3-per-block layout which
 `SimSquare`'s `cx_not_homogeneous_at_three` rules out as unlowerable — so as a demonstration of a
 schedulable layer it is misleading, however correct its algebra.
 
@@ -334,7 +334,7 @@ def crossX1 : Realization lpCross2 where
   hverify := lpCross2_verifies
   hnontrivial := by decide
 
-/-- **★★★★★ THE CROSS-BLOCK LAYER.** -/
+/-- **THE CROSS-BLOCK LAYER.** -/
 def crossLayer : Layer lpCross2 := [crossX0, crossX1]
 
 set_option maxRecDepth 400000 in
@@ -343,7 +343,7 @@ theorem lpCross2_mergedS_len : ∀ r ∈ lpCross2.mergedS, r.length = 2 * lpCros
 set_option maxRecDepth 400000 in
 theorem lpCross2_iso : isotropic lpCross2.mergedN lpCross2.mergedS = true := by decide
 
-/-- **★★★★★★ TWO LOGICALS ON TWO DIFFERENT BLOCKS, DECODED FROM ONE MERGE.**
+/-- **TWO LOGICALS ON TWO DIFFERENT BLOCKS, DECODED FROM ONE MERGE.**
 
 This is the statement a compiler needs: the layout is block-homogeneous, so it is lowerable, and
 both targets come off the single joint measurement. -/
@@ -361,10 +361,10 @@ theorem crossLayer_joint_decode (outR outS : List Bool)
    joint_decode_snd crossX0 crossX1 lpCross2_iso lpCross2_mergedS_len outR outS hR hS⟩
 
 set_option maxRecDepth 400000 in
-/-- **★★★ THE TWO TARGETS ARE DIFFERENT OPERATORS** — two bits, not one bit twice. -/
+/-- **THE TWO TARGETS ARE DIFFERENT OPERATORS** — two bits, not one bit twice. -/
 theorem crossLayer_targets_differ : crossX0.target ≠ crossX1.target := by decide
 
-/-! ## §4. ⚠ THE SHOR HOOK-UP, STATED AS AN OBLIGATION.
+/-! ## §4. THE SHOR HOOK-UP, STATED AS AN OBLIGATION.
 
 What is missing is not a proof but two pieces of DATA, and naming them is more useful than prose. -/
 
@@ -381,7 +381,7 @@ vacuous here. -/
 def RealizesProgram (g : SympGadget) (targets : List SPauli) : Prop :=
   ∀ T ∈ targets, ∃ R : Realization g, R.target = T
 
-/-- **★★ THE `lp15` LAYER REALISES ITS PROGRAM** — the predicate is inhabited, so the interface is
+/-- **THE `lp15` LAYER REALISES ITS PROGRAM** — the predicate is inhabited, so the interface is
 not empty. -/
 theorem lp15_realizes :
     RealizesProgram lpBatch2 [realX0.target, realX1.target] := by
@@ -391,7 +391,7 @@ theorem lp15_realizes :
   · exact ⟨realX0, rfl⟩
   · exact ⟨realX1, rfl⟩
 
-/-- **⚠★★ THE INTERFACE IS AN OBLIGATION, NOT A TAUTOLOGY.**  It quantifies over the targets a
+/-- **THE INTERFACE IS AN OBLIGATION, NOT A TAUTOLOGY.**  It quantifies over the targets a
 program names; supplying it for a program the gadget library does not cover is impossible, and
 nothing above pretends otherwise.  What §3 establishes is only that it is SATISFIABLE — which is
 what stops `Layer.all_decode` from being vacuous. -/

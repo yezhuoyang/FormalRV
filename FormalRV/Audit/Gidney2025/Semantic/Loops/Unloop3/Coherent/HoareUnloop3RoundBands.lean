@@ -154,7 +154,7 @@ theorem strided3 (fl : Nat) (lo hi : SExpr) (a n : Nat)
   rw [wires_strided_q _ _ _ _ _ _ a (a + 3 * n) 3 hlo hhi (valN_lit _ _ _ 3) (by decide),
     show a + 3 * n - a + 3 - 1 = 3 * n + 3 - 1 by omega, stride_cells _ _ (by decide)]
 
-/-- ★ Every new band of the round's `assumes` and `ensures`, at fuel `F + 1`. -/
+/-- Every new band of the round's `assumes` and `ensures`, at fuel `F + 1`. -/
 theorem rd_bands :
     (Band.range .q (.lit 0) (.var "dim")).wires l3Defs (F + 1) ck = strideWires 0 1 (w "dim") ∧
     (Band.range .q (.lit 0) (.var "cb")).wires l3Defs (F + 1) ck = strideWires 0 1 (w "cb") ∧

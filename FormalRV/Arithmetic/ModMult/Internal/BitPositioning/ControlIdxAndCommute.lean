@@ -6,7 +6,7 @@ import FormalRV.Arithmetic.ModMult.Internal.Spec
 import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -397,4 +397,4 @@ theorem install_mult_bits_skip_j_at_above_eq
       rw [update_neq _ _ _ _ h_ne]
       exact ih (by omega)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

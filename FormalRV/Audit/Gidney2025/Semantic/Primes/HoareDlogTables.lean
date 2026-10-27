@@ -17,7 +17,7 @@ open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gBit_app_value)
 open FormalRV.Shor.Witness (winExpG winExpH winProd)
 
-/-- ★ **The instance's tables**: primes `Pmod`, generators `Gpr`, and the window logarithm table
+/-- **The instance's tables**: primes `Pmod`, generators `Gpr`, and the window logarithm table
 `DLW`, as functions. -/
 structure Tables where
   pr : Nat → Nat
@@ -144,7 +144,7 @@ private def selected (bitWeight : String) : SExpr :=
   .sum "b" (.var "wW") (.mul (.app "bit" [.var "a", .var "b"])
     (.app bitWeight [.var "wW", .var "mxW", .var "j", .var "b"]))
 
-/-- ★ `winProd(wW, mxW, j, a)` is the window product of the two bases modulo `modN`. -/
+/-- `winProd(wW, mxW, j, a)` is the window product of the two bases modulo `modN`. -/
 theorem winProd_app_value (F : Nat) (c : Ctx) (W M J A : SExpr) (w mx j a g h N m : Nat)
     (hw : SExpr.evalF gDefs (F + 3) c W = (w : ℂ))
     (hmx : SExpr.evalF gDefs (F + 3) c M = (mx : ℂ))
@@ -314,7 +314,7 @@ theorem allEntries_at (F : Nat) (c : Ctx) (v : String → Nat)
       (valN_var _ _ _ _ _ (hcj "w1" (by decide) (by decide))))]
     exact ha
 
-/-- ★ **The table clauses of the top row**, read off the parsed `requires`: every entry of the
+/-- **The table clauses of the top row**, read off the parsed `requires`: every entry of the
 window table is a logarithm of its window product, below `p - 1`, at every prime index `i < P`. -/
 theorem top_table_powers (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ)) (T : Tables) (hT : T.At c)

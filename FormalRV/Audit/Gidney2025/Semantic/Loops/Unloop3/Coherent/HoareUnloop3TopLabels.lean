@@ -182,7 +182,7 @@ section meet
 variable {T : Tables} (v : String → Nat) (tanf tb : Nat → Nat) (N : TopNum T v tanf tb)
 include N
 
-/-- ★ The top's `assumes` label is the rounds' `assumes` label at `z` with the tail's record
+/-- The top's `assumes` label is the rounds' `assumes` label at `z` with the tail's record
 region cleared. -/
 theorem tpIn_eq (z d q : Nat) (hq : q < v "dim") : tpIn T v z d q = rsIn T v (zT v z) d q := by
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18⟩ :=
@@ -213,7 +213,7 @@ theorem rsOut_zT (z d q : Nat) (hq : q < v "dim") (hnr : q < v "top" ∨
   unfold rsOut
   exact top_rec_off v tanf tb N _ q hnr
 
-/-- ★ The rounds' `ensures` label at a cleared word is admitted by the tail. -/
+/-- The rounds' `ensures` label at a cleared word is admitted by the tail. -/
 theorem tail_in (z d : Nat) : TailIn T v (rsOut T v (zT v z) d) d := by
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18⟩ :=
     top_all v tanf tb N
@@ -254,7 +254,7 @@ theorem old0_high (d k : Nat) (hk : v "ell" ≤ k) :
     _ ≤ 2 ^ v "ell" := a18
     _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
 
-/-- ★ The tail's closing branch of the rounds' `ensures` label at a cleared word is the top's
+/-- The tail's closing branch of the rounds' `ensures` label at a cleared word is the top's
 `ensures` label. -/
 theorem tpOut_eq (z d q : Nat) (hq : q < v "dim") :
     brX v 0 (rsOut T v (zT v z) d) q = tpOut T v z d q := by

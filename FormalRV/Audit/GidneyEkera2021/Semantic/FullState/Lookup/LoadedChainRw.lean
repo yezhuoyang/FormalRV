@@ -32,7 +32,7 @@ section LRChain
 
 variable {dim W g L P tg ob zb ctrl cb eb ew sr k wE wM tOff : Nat} {T : Nat → Nat}
 
-/-- ★ copy, virtual copy, lookup-add, virtual uncopy, uncopy: each row read from its own action,
+/-- copy, virtual copy, lookup-add, virtual uncopy, uncopy: each row read from its own action,
 on inputs precomposed with `v` -/
 theorem lr_chainV (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM)
     (C1 C2 C3 C4 C5 : BaseCom dim)
@@ -126,7 +126,7 @@ theorem lr_chainV (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM)
     funext (fun z ↦ lr_final G (v z))
   rw [c_eval_useq, c_eval_useq, c_eval_useq, c_eval_useq, s5, hfun]
 
-/-- ★ the five rows, at GE2021's own lookup-add row -/
+/-- the five rows, at GE2021's own lookup-add row -/
 theorem lr_chain (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM)
     (C1 C2 C3 C4 C5 : BaseCom dim)
     (h1 : PairAction C1 id (fun z ↦ word dim (copyWindowN z wE eb ew zb wE)))

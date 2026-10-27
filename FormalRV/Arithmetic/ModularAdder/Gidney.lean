@@ -14,7 +14,7 @@
   `Gidney/ForwardFaithfulness.lean`, `Gidney/ControlledPipeline.lean`,
   `Gidney/SwapSemantics.lean`.
 
-  ⚠️ Fully verified, but STANDALONE — the verified Shor multiplier uses the
+  Fully verified, but STANDALONE — the verified Shor multiplier uses the
   Cuccaro/SQIR family (`FormalRV.Arithmetic.ModularAdder.Cuccaro`). See
   `ModularAdder/README.md`.
 -/

@@ -1,6 +1,6 @@
 /-
   FormalRV.Audit.Vanilla.ChainModMulMCP —
-  ★★★★★★★★ **THE SIXTH LINK: `encodeAdapter(bits) ⨾ modMulInPlace(bits,N,a,ainv) @ shift(bits) ⨾
+  **THE SIXTH LINK: `encodeAdapter(bits) ⨾ modMulInPlace(bits,N,a,ainv) @ shift(bits) ⨾
   encodeAdapter(bits)` IS THE `modMulMCP` ROW — BY THE `encodeAdapter` ROW (TWICE) AND THE
   `modMulInPlace` ROW, TRANSPORTED BY AN OFFSET.**
 
@@ -32,7 +32,7 @@
   UNSHIFTED assignment `g0`, and the caller's channel acts by `applyNat (Gate.shift bits candidate)`
   on `q ↦ g0 (q − bits)` — `applyNat_shift_at_hi` closes the gap with no Com-level transport.
 
-  ── ⚠ CARRIED UP FROM THE FIFTH LINK ─────────────────────────────────────────
+  ── CARRIED UP FROM THE FIFTH LINK ─────────────────────────────────────────
   `modMulMCP`'s parsed `requires` does not entail `modMulConst`'s conjunct
   `∀ w < bits, 0 < (a·2^w) mod N` (counter-model `N = 2`), so this row too carries
   `hnp : ∀ j, N ≠ 2^j`.  The legacy `modMulMCP_correct` needs no such hypothesis.
@@ -40,7 +40,7 @@
   Verify:  `LEAN_NUM_THREADS=2 lake build FormalRV.Audit.Vanilla.ChainModMulMCP`
 -/
 import FormalRV.Audit.Textbook.Semantic.Composition.ChainModMulInPlace
--- ★ the general locality rail: `gIn`, `WindowLocal.ofGIn`, the loop-family combinators, the
+-- the general locality rail: `gIn`, `WindowLocal.ofGIn`, the loop-family combinators, the
 --   `gateCom (ascGate …) = foldl …` bridge, and `CellStep.ofRow`.
 import FormalRV.QParamSpec.GateLocality
 
@@ -57,7 +57,7 @@ open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework.BaseCom (c_eval)
 
 /-! ## §0  two facts about `rev` -/
@@ -72,12 +72,12 @@ theorem testBit_revN_zero (n i : Nat) (hi : i < n) : Nat.testBit (revN n 0) i = 
 
 /-! ## §1  locality: `gIn` NOW LIVES ON THE GENERAL RAIL
 
-⚠⚠ MOVED 2026-09-03 to `FormalRV/QParamSpec/GateLocality.lean` §1: `gIn` and
+MOVED 2026-09-03 to `FormalRV/QParamSpec/GateLocality.lean` §1: `gIn` and
 `WindowLocal.ofGIn` are the locality predicate EVERY chain link's `hloc` goes through — the
 paper lanes need them too — and an example-named home made them invisible.  They resolve here
 unqualified through this file's `open FormalRV.QParamSpec.CallFrame`.
 
-★ `gWithin_shift` STAYS: `Gate.shift` is an `Arithmetic/ModMult` definition, and the general
+`gWithin_shift` STAYS: `Gate.shift` is an `Arithmetic/ModMult` definition, and the general
 rail sits UNDER that layer. -/
 
 /-- `gWithin` transports along `Gate.shift`. -/
@@ -148,7 +148,7 @@ theorem shifted_local (bits N a ainv : Nat) (hb1 : 1 ≤ bits) :
     show bits ≤ q ∧ q < 4*bits+3
     omega)
 
-/-- ★ the shift arrow in the form the call rule needs: the shifted gate on `q ↦ g0 (q − off)` at
+/-- the shift arrow in the form the call rule needs: the shifted gate on `q ↦ g0 (q − off)` at
     `off + q` is the gate on `g0` at `q`. -/
 theorem applyNat_shift_on_shifted (off : Nat) (g : Gate) (g0 : BasisFn) (q : Nat) :
     Gate.applyNat (Gate.shift off g) (fun r => g0 (r - off)) (off + q) = Gate.applyNat g g0 q := by
@@ -169,7 +169,7 @@ theorem adapterCom_eq_gateCom (dim bits : Nat) :
   rw [show bits + mult_control_idx bits 0 = 3*bits+3 from by
         show bits + (2 + (2*bits + 1) + 0) = _; omega]
 
-/-- ★ a straight-line circuit's lowering is a pair channel with action `applyNat (gateShift off g)`
+/-- a straight-line circuit's lowering is a pair channel with action `applyNat (gateShift off g)`
     — from `toBaseCom_c_equiv_embedU_toGate` (the collapse) and `IsPairChannel.embedU`. -/
 theorem IsPairChannel.ofStraightLine (dim : Nat) (hd : 0 < dim) (c : Circ)
     (hfrag : straightLine c = true) (env : List (String × Nat)) (off : Nat) (g : Gate)
@@ -389,7 +389,7 @@ theorem midCells_dim (bits acc u dim : Nat) (hdim : 4*bits+3 ≤ dim) :
 
 /-! ## §4  THE LINKS — each call from its callee's row -/
 
-/-- ★★★ the FIRST `encodeAdapter(bits)` call, BY THE `encodeAdapter` ROW (`encodeAdapter_correct`,
+/-- the FIRST `encodeAdapter(bits)` call, BY THE `encodeAdapter` ROW (`encodeAdapter_correct`,
     a leaf proved from its parse): callee binders `u := rev(bits, ju)`, `v := 0`; the data register
     `rev(bits, ju)` moves to the top register as `ju`, and zeros come down. -/
 theorem encodeAdapter_link_in (F : Nat) (cc : Ctx) (dim bits ju : Nat)
@@ -483,7 +483,7 @@ theorem encodeAdapter_link_in (F : Nat) (cc : Ctx) (dim bits ju : Nat)
     · exact (mem_mcpCellL bits ju _).mpr (Or.inr ⟨w - bits, by omega, by congr 1; omega⟩)
     · exact absurd (Or.inr ⟨by omega, by omega⟩) hnw'
 
-/-- ★★★ the `modMulInPlace(bits,N,a,ainv) @ shift(bits)` call, BY THE `modMulInPlace` ROW
+/-- the `modMulInPlace(bits,N,a,ainv) @ shift(bits)` call, BY THE `modMulInPlace` ROW
     (`modMulInPlace_from_chain`) TRANSPORTED BY `bits`: the callee's cells are `midCells`'s upper
     part, its assignment is `q ↦ g0 (q − bits)`, and `applyNat_shift_on_shifted` relates the two
     actions.  Stated for ANY pair channel with the shifted action. -/
@@ -565,7 +565,7 @@ theorem modMulInPlace_link_shifted (F : Nat) (cc : Ctx) (dim bits N a ainv ju : 
     show basisOf shDefs F cc3 (mcW0 (.var "u")) (fun _ => false) (bits + q.1 - bits) = q.2
     rw [Nat.add_sub_cancel_left]
     exact hg0 q hq
-  · -- ★ the shift arrow: the shifted action on the shifted assignment meets the shifted post-cells
+  · -- the shift arrow: the shifted action on the shifted assignment meets the shifted post-cells
     intro p hp
     obtain ⟨q, hq, rfl⟩ := (mem_shiftCells _ _ _).mp hp
     show Gate.applyNat (Gate.shift bits (modmult_inplace_candidate bits N a ainv))
@@ -586,7 +586,7 @@ theorem modMulInPlace_link_shifted (F : Nat) (cc : Ctx) (dim bits N a ainv ju : 
       exact hnw ⟨Nat.le_add_right _ _, by show bits + q.1 < 4*bits+3; omega⟩
     · exact (mem_midCells bits 0 ju _).mpr (Or.inr ⟨i, hi, rfl⟩)
 
-/-- ★★★ the SECOND `encodeAdapter(bits)` call, BY THE `encodeAdapter` ROW: callee binders
+/-- the SECOND `encodeAdapter(bits)` call, BY THE `encodeAdapter` ROW: callee binders
     `u := 0`, `v := x`; the top register `x` comes down reversed, zeros go up. -/
 theorem encodeAdapter_link_out (F : Nat) (cc : Ctx) (dim bits x : Nat)
     (hb1 : 1 ≤ bits) (hdim : 4*bits + 3 ≤ dim) (hx : x < 2^bits) :
@@ -686,7 +686,7 @@ theorem encodeAdapter_link_out (F : Nat) (cc : Ctx) (dim bits x : Nat)
 
 /-! ## §5  THE CHAINED ROW -/
 
-/-- ★★★★★★ **THE SIXTH LINK.**  The `modMulMCP` row for
+/-- **THE SIXTH LINK.**  The `modMulMCP` row for
     `adapter ⨾ C2 ⨾ adapter`, for ANY `C2` that is a pair channel with the shifted callee's action
     — from the `encodeAdapter` row (twice) and the `modMulInPlace` row (transported by `bits`). -/
 theorem modMulMCP_from_chain_pieces (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
@@ -739,7 +739,7 @@ theorem modMulMCP_from_chain_pieces (F : Nat) (c : Ctx) (dim bits N a ainv : Nat
 
 /-! ## §6  the two specialisations -/
 
-/-- ★★★★★★ the `modMulMCP` row for `gateCom dim (modmult_MCP_gate bits N a ainv)` — the
+/-- the `modMulMCP` row for `gateCom dim (modmult_MCP_gate bits N a ainv)` — the
     arithmetic-layer gate — from the chain. -/
 theorem modMulMCP_from_chain_gate (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
@@ -761,10 +761,10 @@ theorem modMulMCP_from_chain_gate (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
   exact modMulMCP_from_chain_pieces F c dim bits N a ainv hnc hNc hac hb1 hN0 h2N hinv0 hle hinv
     hdim hnp _ (IsPairChannel.gateCom dim _ hwtS)
 
-/-- ★★★★★★ the same statement as `modMulMCP_correct` — the corpus lowering of the parsed
+/-- the same statement as `modMulMCP_correct` — the corpus lowering of the parsed
     `modMulMCP` body — proved from the chain.  The lowering is destructured exactly as
     `modMulMCP_channel` does; the `@ shift(bits)` embed becomes a pair channel by
-    `IsPairChannel.ofStraightLine`.  ⚠ carries `hnp`, which `modMulMCP_correct` does not need. -/
+    `IsPairChannel.ofStraightLine`.  carries `hnp`, which `modMulMCP_correct` does not need. -/
 theorem modMulMCP_from_chain (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
     (hac : c.lookupVar "a" = (a : ℂ))
@@ -823,7 +823,7 @@ theorem modMulMCP_from_chain (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
 
 #verify_clean FormalRV.QParamSpec.CorpusShor.testBit_revN_revN
 #verify_clean FormalRV.QParamSpec.CorpusShor.testBit_revN_zero
--- ★ `WindowLocal.ofGIn` moved to `QParamSpec/GateLocality.lean`; it is `#verify_clean`d there.
+-- `WindowLocal.ofGIn` moved to `QParamSpec/GateLocality.lean`; it is `#verify_clean`d there.
 #verify_clean FormalRV.QParamSpec.CorpusShor.gWithin_shift
 #verify_clean FormalRV.QParamSpec.CorpusShor.revSwapAux_gIn
 #verify_clean FormalRV.QParamSpec.CorpusShor.adapter_local

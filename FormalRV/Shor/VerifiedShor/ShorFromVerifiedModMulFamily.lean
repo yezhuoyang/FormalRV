@@ -3,7 +3,7 @@ import FormalRV.Arithmetic.ModularAdder
 import FormalRV.Arithmetic.MCPBridge
 import FormalRV.Arithmetic.ModMult
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 /-! ## Tick 79 — Verified ModMulImpl family.
@@ -216,4 +216,4 @@ theorem Shor_correct_with_sqir_verified_modmult_bits
     (fun i _ => f_modmult_circuit_verified_bits_uc_well_typed a ainv N bits
                   hbits hN_pos hN hN2 i)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

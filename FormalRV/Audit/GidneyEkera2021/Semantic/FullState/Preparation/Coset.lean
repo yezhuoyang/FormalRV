@@ -296,7 +296,7 @@ theorem coset_action {dim bits cm N Ninv k reg acc add : Nat}
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   rw [hclear, coset_out hra hsep hcm z x (Finset.mem_range.mp hx)]
 
-/-- ★★ **`cosetPrepFromZero` FROM ITS THREE CALLS' ROWS.** -/
+/-- **`cosetPrepFromZero` FROM ITS THREE CALLS' ROWS.** -/
 theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
     (hc : Binds c (cosetBinds dim bits cm N Ninv k reg acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

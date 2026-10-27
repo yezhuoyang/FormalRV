@@ -23,7 +23,7 @@ import FormalRV.Arithmetic.Windowed.WindowedCircuit
 
 namespace FormalRV.Shor.WindowedCircuit
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §1. Generic parallel-CX cascade semantics.
 

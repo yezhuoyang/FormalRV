@@ -1,7 +1,7 @@
 /- CuccaroCleanModularAddCorrectness — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness.StageHelpersAndControlFalse
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -435,4 +435,4 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_false
     exact update_eq _ _ _
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

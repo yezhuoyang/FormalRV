@@ -17,7 +17,7 @@
   and thereafter addresses logical qubits as `Luck[3][0]` — **family, block, logical index**, with
   the logical index written even at `k = 1`.
 
-  ⚠ **NO PROGRAM IR IS DECLARED HERE.**  One syntax per layer: `scripts/checks/check_one_syntax_per_layer.py`
+  **NO PROGRAM IR IS DECLARED HERE.**  One syntax per layer: `scripts/checks/check_one_syntax_per_layer.py`
   already records 15 program IRs under `QEC/`, and this module adds none.  It is the *context* a
   program is read against — the statement language is a separate question, still open.
 
@@ -28,7 +28,7 @@
   in-block logical qubit a unique index 0 .. k−1"*.  This module adds only the **family** layer
   (`N x code`), which is what makes 10 000 identical patches declarable in one line.
 
-  ★ **The logical index is load-bearing, not decoration.**  `ResourceModelPins`'
+  **The logical index is load-bearing, not decoration.**  `ResourceModelPins`'
   `lp39_surgery_cost_is_logical_index_dependent` proves that inside ONE `lp39` block at ONE
   distance, logical qubits 1 and 6 have X-weights 4 and 10 — a 3× spread in surgery ancillas.
   A surface that let you write `M[0]` and omit the logical index could not express the difference,
@@ -37,7 +37,7 @@
 
   ## The resource this declaration alone determines
 
-  ⚠ Everything here is **idle** cost — what the declared blocks cost while doing nothing but
+  Everything here is **idle** cost — what the declared blocks cost while doing nothing but
   holding state.  It is not a lower bound to be ignored: with 10 000 blocks and two in surgery,
   idle syndrome extraction outweighs the active work by ~5 000×, which is why **program duration
   is a QEC-layer quantity** (`idleCxOver`).
@@ -81,7 +81,7 @@ structure Addr where
   deriving DecidableEq, Repr
 
 /-- **THE ADDRESS IS IN RANGE.**  Mirrors `BlockLayout.wfAddr` (`idx < b.k`) and adds the family
-and block-count clauses the family layer introduces.  ⚠ An out-of-range address must be a PARSE
+and block-count clauses the family layer introduces.  An out-of-range address must be a PARSE
 error: `ResourceModel.xLogicalWt` returns `0` past the end of the basis, and a silent `0` weight
 would make a surgery look free. -/
 def addrOK (D : QecDecl) (a : Addr) : Bool :=
@@ -116,7 +116,7 @@ def totalLogical (D : QecDecl) : Nat :=
 /-- CNOTs one family spends per extraction round, idle. -/
 def familyCxPerRound (f : BlockFamily) : Nat := f.count * stabCx f.code
 
-/-- **⚠ IDLE SYNDROME EXTRACTION OVER `T` ROUNDS.**  Every declared block extracts every round
+/-- **IDLE SYNDROME EXTRACTION OVER `T` ROUNDS.**  Every declared block extracts every round
 whether or not it is in surgery.  This term is `blocks × rounds × Σweights`, and at scale it
 dominates: it is the reason duration belongs to this layer. -/
 def idleCxOver (D : QecDecl) (T : Nat) : Nat :=

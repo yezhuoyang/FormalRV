@@ -73,7 +73,7 @@ theorem word_values (de : DefEnv) (F : Nat) (c : Ctx) (rb na nb : Nat)
   exact ⟨evalF_bandRead_eq_bitWord de F c .c _ _ rb na hs ha,
     evalF_bandRead_eq_bitWord de F c .c _ _ (rb + na) nb ha hb⟩
 
-/-- ★★ **The parsed recoverable event is `Recoverable` on its two decoded words.** -/
+/-- **The parsed recoverable event is `Recoverable` on its two decoded words.** -/
 theorem event_holds_iff (F : Nat) (c : Ctx) (rb na m ℓ d A r : Nat)
     (hrb : c.lookupVar "readBase" = (rb : ℂ)) (hna : c.lookupVar "nA" = (na : ℂ))
     (hM : c.lookupVar "ehM" = (m : ℂ)) (hL : c.lookupVar "ehL" = (ℓ : ℂ))
@@ -115,7 +115,7 @@ theorem event_holds_iff (F : Nat) (c : Ctx) (rb na m ℓ d A r : Nat)
   · exact hv c (Or.inl rfl) "ehA" A (by decide) hA _
   · exact fun c' hc ↦ hv c' hc "ehR0" r (by decide) hR _
 
-/-- ★★ **The recoverable event's probability is the readout records' reading probability,
+/-- **The recoverable event's probability is the readout records' reading probability,
 summed over the recoverable words.** -/
 theorem eventProb_eq_band (F : Nat) (c : Ctx) (dim rb na m ℓ d A r : Nat)
     (hrb : c.lookupVar "readBase" = (rb : ℂ)) (hna : c.lookupVar "nA" = (na : ℂ))

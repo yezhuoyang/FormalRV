@@ -1,9 +1,9 @@
 /-
   FormalRV.QEC.GF2Witness
   ───────────────────────
-  **★★★★★ THE GF(2) LAYER STOPS BEING UNINTERPRETED.**
+  **THE GF(2) LAYER STOPS BEING UNINTERPRETED.**
 
-  ## ⚠ THE DEFECT THIS CLOSES
+  ## THE DEFECT THIS CLOSES
 
   `GF2Rank.lean` contains FIVE definitions (`leadIdx`, `reduceVec`, `rowReduce`, `rank`,
   `inRowspace`) and **ZERO theorems**.  Its own header concedes that correctness is
@@ -12,7 +12,7 @@
   `rank` and `inRowspace` meaning what their names suggest.  Nothing proved that.  So
   "the gadget measures these logicals" was a Boolean computation with no theorem behind it.
 
-  ## ★ THE FIX IS NOT TO VERIFY THE ALGORITHM
+  ## THE FIX IS NOT TO VERIFY THE ALGORITHM
 
   Proving `rank = dim span` and `inRowspace ↔ membership` for a hand-rolled Gaussian elimination
   over `List Bool` is a large, brittle development.  It is also the wrong shape: it verifies a
@@ -124,7 +124,7 @@ def InRowspace (mat : BoolMat) (v : BoolVec) : Prop :=
 def memWitness (mat : BoolMat) (v sel : BoolVec) : Bool :=
   row_combination sel mat == v
 
-/-- **★★★ A MEMBERSHIP WITNESS IS A PROOF.**  No search, no `rowReduce`, no trusted algorithm —
+/-- **A MEMBERSHIP WITNESS IS A PROOF.**  No search, no `rowReduce`, no trusted algorithm —
 the certificate carries the combination and the checker recomputes it. -/
 theorem memWitness_sound {mat : BoolMat} {v sel : BoolVec}
     (h : memWitness mat v sel = true) : InRowspace mat v :=
@@ -187,7 +187,7 @@ theorem dotBit_row_combination_of_orthogonal (n : Nat) (w : BoolVec) (hw : w.len
 def sepWitness (mat : BoolMat) (v w : BoolVec) : Bool :=
   mat.all (fun r => ! dotBit r w) && dotBit v w
 
-/-- **★★★ A SEPARATING WITNESS REFUTES MEMBERSHIP.**  For EVERY selection — so this is genuine
+/-- **A SEPARATING WITNESS REFUTES MEMBERSHIP.**  For EVERY selection — so this is genuine
 non-membership, not "the search failed". -/
 theorem sepWitness_sound (n : Nat) {mat : BoolMat} {v w : BoolVec}
     (hrect : RectAt n mat) (hw : w.length = n)
@@ -233,7 +233,7 @@ theorem steane_mem_sound :
     InRowspace steaneH [false,true,true,true,true,false,false] :=
   memWitness_sound steane_mem
 
-/-- **⚠ AND `1000000` IS NOT** — refuted by a FUNCTIONAL, not by a failed search.  The all-ones
+/-- **AND `1000000` IS NOT** — refuted by a FUNCTIONAL, not by a failed search.  The all-ones
 vector is a Hamming codeword, so it is orthogonal to every Steane check (all of weight 4); it pairs
 non-trivially with `1000000`.  Every Steane row has even weight, so no rank computation is
 involved anywhere in this refutation. -/
@@ -245,7 +245,7 @@ theorem steane_sep_sound :
     ¬ InRowspace steaneH [true,false,false,false,false,false,false] :=
   sepWitness_sound 7 steaneH_rect (by decide) steane_sep
 
-/-- **★★ AND THE EXCLUSION IS REAL** on this instance: the same functional cannot separate a vector
+/-- **AND THE EXCLUSION IS REAL** on this instance: the same functional cannot separate a vector
 that a witness has already placed inside the rowspace. -/
 theorem steane_exclusion :
     sepWitness steaneH [false,true,true,true,true,false,false]

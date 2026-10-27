@@ -42,7 +42,7 @@ theorem upTo_succ (v : String → Nat) (aenv : ArrEnv) (n : Nat) (rho : DensityM
   unfold upTo
   rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, c_eval_useq]
 
-/-- ★ the windows below `n` carry the window-`0` family to the retained window-`n` family -/
+/-- the windows below `n` carry the window-`0` family to the retained window-`n` family -/
 theorem trips (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar n = (v n : ℂ))
     (G : Geo v) (aenv : ArrEnv) {ι : Type} (S : Finset ι) (a : ι → ℂ) (sp : ι → Nat → Bool)
     (x0 y : ι → Nat) (hsp : ∀ x ∈ S, ∀ q, v "dim" ≤ q → sp x q = false)
@@ -61,7 +61,7 @@ theorem trips (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar 
     rw [upTo_succ]
     exact window_step F c v hv G aenv n (by omega) S a sp x0 y hsp _ hp he
 
-/-- ★★ The coherent `gLoop1` row at one binding of its binders. -/
+/-- The coherent `gLoop1` row at one binding of its binders. -/
 theorem l1_blockAt (F : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, cc.lookupVar s = (v s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -127,7 +127,7 @@ theorem l1_blockAt (F : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
     ← forgetRest_absorb_subset _ _ _ hsub hfit (superOf _ _ _ _)]
   exact congrArg _ hfin
 
-/-- ★★★ The coherent `gLoop1` row at the lowered parent, from its callees' parsed rows. -/
+/-- The coherent `gLoop1` row at the lowered parent, from its callees' parsed rows. -/
 theorem l1_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (T : Tables) (hT : T.At c) :

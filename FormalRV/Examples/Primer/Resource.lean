@@ -1,25 +1,25 @@
 /-
-  FormalRV.Examples.Primer.Resource — ★★★★★
+  FormalRV.Examples.Primer.Resource —
   **THE RESOURCE COLUMN FOR `FormalRV/Examples/Primer/primer.prog`.**
 
-  ★ SIX PIECES PER ROW, and all six or the row does not count:
-      `_resource_is_the_parse`  the parsed block, pinned by `rfl` (anti-drift).  ⚠ every one of
+  SIX PIECES PER ROW, and all six or the row does not count:
+      `_resource_is_the_parse`  the parsed block, pinned by `rfl` (anti-drift).  every one of
                                 these was READ off `#eval repr <row>.resource`, not guessed.
-      `_resource_is_not_empty`  ⚠⚠ `specCostOK` is `∀ (k,v) ∈ b.resource, …`, so an EMPTY list
+      `_resource_is_not_empty`  `specCostOK` is `∀ (k,v) ∈ b.resource, …`, so an EMPTY list
                                 holds of EVERY cost — without this the column is green and dead
       `_cost`                   `Circ.cost?` of the elaborated call
       `_specCostOK`             the parsed block met by the priced cost
-      `_refutes_a_wrong_*`      ⚠⚠ THE NEGATIVE CONTROL, at an ARBITRARY `Cost`, plus an
+      `_refutes_a_wrong_*`      THE NEGATIVE CONTROL, at an ARBITRARY `Cost`, plus an
                                 INHABITED instance at concrete parameters
       `#print axioms`           exactly `propext`, `Classical.choice`, `Quot.sound`
 
-  ⚠⚠ `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `ops`, `qubits`,
+  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `ops`, `qubits`,
   `depth`, `width` and `toffdepth` dispatch to `True`.  The `trivial`s below are one per line so
   that stays visible: those keys are DECORATION, not claims.
 
-  ⚠⚠⚠ **TWELVE OF TWELVE ROWS ARE PROVED — `rungCell` CLOSED 2026-08-25, §9.**
+  **TWELVE OF TWELVE ROWS ARE PROVED — `rungCell` CLOSED 2026-08-25, §9.**
 
-  ⚠⚠ **AND THE VERDICT THIS HEADER USED TO CARRY IS RETRACTED.**  It said *"ELEVEN OF TWELVE ROWS
+  **AND THE VERDICT THIS HEADER USED TO CARRY IS RETRACTED.**  It said *"ELEVEN OF TWELVE ROWS
   ARE PROVED.  `rungCell` IS REFUTED — §7"* (a §-pointer that was itself wrong; the row is §9) and
   *"AND THE `.prog` IS NOT THE SUSPECT"*, on the ground that the declared `rot: 3` recorded the
   true EMISSION — `rzCtrlCost`'s census, THREE `app1`s — while `crzCost`'s `2` was the filed
@@ -30,17 +30,17 @@
   rotation-class leaves out of a five-leaf term with THREE.  It was not "the emission"; it was the
   emission's `k ≥ 1` arm with an unconditional `rot` that double-counts `k = 0`.
 
-  ★ The `.prog` line is now `t: (if k = 0 then 2 else 0)`, `rot: (if k = 0 then 0 else 2)`,
+  The `.prog` line is now `t: (if k = 0 then 2 else 0)`, `rot: (if k = 0 then 0 else 2)`,
   `clifford: 2` — `Circ.cost?`'s value at every `k`, measured at `k ∈ {0,1,2,3,5,7}`.
   **`crzCost` AND `rzCost` DID NOT MOVE**, and the `crzCost`-vs-`rzCtrlCost` disagreement is still
   filed and still shipped as arithmetic (§9c).
 
-  ⚠ `rzLadder` IS STATED AT `j = jm + 3`, WHICH IS ITS OWN `requires 3 ≤ j`, AND THAT IS
+  `rzLadder` IS STATED AT `j = jm + 3`, WHICH IS ITS OWN `requires 3 ≤ j`, AND THAT IS
   LOAD-BEARING, not cosmetic: `rzCost` classifies an `Rz` BY INDEX, so at `j ∈ {0,1}` the cell is
   a Clifford and at `j = 2` it is a `T`.  §5c measures all three and shows the declared
   `clifford: 0, rot: n` is FALSE off the `requires`.
 
-  ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
+  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
   `primer.prog`, touch THIS file or the `rfl` parse pins silently keep the OLD parse.
 
   No `sorry`, no `axiom`, no `native_decide`.
@@ -65,7 +65,7 @@ set_option maxHeartbeats 1600000
 prog_env pG from "FormalRV/Examples/Primer/primer.prog"
 qparmspec_defs pGD from "FormalRV/Examples/Primer/primer.prog"
 
-/-- ⚠ ANTI-DRIFT: `primer.prog` is a LIBRARY with no `use` header, so its twelve gadgets are
+/-- ANTI-DRIFT: `primer.prog` is a LIBRARY with no `use` header, so its twelve gadgets are
     the whole environment.  A gadget added or removed breaks the build here. -/
 theorem pG_count : pG.length = 12 := rfl
 
@@ -74,17 +74,17 @@ theorem pG_names :
       = ["probe", "kickbackCX", "qubitSwap", "nparH", "hLayerCollapsed", "rzLadder", "rungCell",
          "MAJ", "deferMz", "mz", "gadgetPaper", "djOracle"] := rfl
 
-/-! ## §0a ★★★★ THE `popCountBelow` BRIDGE — the `.prog`'s own `define`, EVALUATED
+/-! ## §0a THE `popCountBelow` BRIDGE — the `.prog`'s own `define`, EVALUATED
 
-⚠ `primer.prog` declares `define popCountBelow(n, a) = Σ i < n . bit(a, i)` and
+`primer.prog` declares `define popCountBelow(n, a) = Σ i < n . bit(a, i)` and
 `define bit(e, k) = (e >> k) % 2`, so `djOracle`'s `clifford` line parses to
 `SExpr.app "popCountBelow" […]` and reaching a number means unfolding TWO nested defines.
-★ Nothing new is proved here: the `Σ` walk is `QParamEval.evalF_sum_nat`, the summand is
+Nothing new is proved here: the `Σ` walk is `QParamEval.evalF_sum_nat`, the summand is
 `QParamEval.evalF_bit_any`, and the `.app` step is `QParamEval.evalF_app_any`. -/
 
-/-- ★★★★★ **`popCountBelow(A, B)` IS `popcN`.**  Stated at ABSTRACT argument expressions, so the
+/-- **`popCountBelow(A, B)` IS `popcN`.**  Stated at ABSTRACT argument expressions, so the
     three `djOracle` keys that mention it are all instances.
-    ⚠ Fuel `F + 2`: one `.app` for `popCountBelow`, one for the `bit` it calls. -/
+    Fuel `F + 2`: one `.app` for `popCountBelow`, one for the `bit` it calls. -/
 theorem popCountBelow_app_eval_gen (de : DefEnv)
     (hlkP : de.find? (fun q => q.1 == "popCountBelow")
       = some ("popCountBelow", { params := ["n","a"],
@@ -107,7 +107,7 @@ theorem popCountBelow_app_eval_gen (de : DefEnv)
             rw [hA]; exact toN_natCast nv)
         (by intro j _
             rw [evalF_app_any de F _ "bit" "bit" [SExpr.var "a", SExpr.var "i"] _ hlkB]
-            -- ⚠ `SExpr.evalF` is a WF recursion, so the callee `Ctx` is NOT defeq-transparent
+            -- `SExpr.evalF` is a WF recursion, so the callee `Ctx` is NOT defeq-transparent
             --   until the two argument evaluations are rewritten by their own arm.
             simp only [List.map_cons, List.map_nil, evalF_var_any]
             refine evalF_bit_any de F _ "e" "k" xv j ?_ ?_
@@ -135,8 +135,8 @@ theorem evalF_iteCmp_any (de : DefEnv) (f : Nat) (c : Ctx) (op : CmpOp) (l r a b
 
 /-! ## §1 `probe` — the leaf with NO parameters
 
-★ A LEAF's cost is `rfl`: the body is one `CX`, so `elabAt` yields a closed term and `Circ.cost?`
-folds it to a numeral at ANY fuel `F + 2`.  ⚠ THE FUEL IS `F + 2`, NOT THE NUMERAL `2` — a caller
+A LEAF's cost is `rfl`: the body is one `CX`, so `elabAt` yields a closed term and `Circ.cost?`
+folds it to a numeral at ANY fuel `F + 2`.  THE FUEL IS `F + 2`, NOT THE NUMERAL `2` — a caller
 puts this callee at whatever fuel it had minus one, and a numeral pin cannot be composed. -/
 
 qparmspec_def probeR from
@@ -150,7 +150,7 @@ theorem probe_resource_is_the_parse :
          (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 1),
          (ResKey.qubits, SExpr.lit 2)] := rfl
 
-/-- ⚠⚠ `specCostOK` is `∀ (k,v) ∈ resource, …`; an EMPTY list holds of EVERY cost. -/
+/-- `specCostOK` is `∀ (k,v) ∈ resource, …`; an EMPTY list holds of EVERY cost. -/
 theorem probe_resource_is_not_empty : probeR.resource ≠ [] := by
   rw [probe_resource_is_the_parse]; simp
 
@@ -171,23 +171,23 @@ theorem probe_specCostOK (F : Nat) (c : Ctx) :
   · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `depth`  is NOT a `specCostOK` key
-  · trivial   -- ⚠ `width`  is NOT a `specCostOK` key
-  · trivial   -- ⚠ `ops`    is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `depth`  is NOT a `specCostOK` key
+  · trivial   -- `width`  is NOT a `specCostOK` key
+  · trivial   -- `ops`    is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
 theorem probe_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 1) :
     ¬ specCostOK probeR pGD F c k := by
   intro h
   have hmem : (ResKey.clifford, SExpr.lit 1) ∈ probeR.resource := by
     rw [probe_resource_is_the_parse]; simp
-  -- ⚠ the type ascription is what REDUCES `specCostOK`'s `match` on the literal key.
+  -- the type ascription is what REDUCES `specCostOK`'s `match` on the literal key.
   have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF pGD F c (SExpr.lit 1)) := h _ _ hmem
   rw [← toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠ AND THE CONTROL IS INHABITED. -/
+/-- AND THE CONTROL IS INHABITED. -/
 theorem probe_refutes_two (F : Nat) (c : Ctx) :
     ¬ specCostOK probeR pGD F c { cliff := 2 } :=
   probe_refutes_a_wrong_clifford F c { cliff := 2 } (by decide)
@@ -195,7 +195,7 @@ theorem probe_refutes_two (F : Nat) (c : Ctx) :
 
 /-! ## §2 `kickbackCX` — the leaf, PARAMETRIC in both wires
 
-⚠ `ctl` and `tgt` are universally quantified in the cost statement: they are WIRE INDICES and the
+`ctl` and `tgt` are universally quantified in the cost statement: they are WIRE INDICES and the
 cost walk never reads them.  That is the whole content of "a CNOT costs one Clifford wherever it
 sits". -/
 
@@ -228,11 +228,11 @@ theorem kickbackCX_specCostOK (F : Nat) (c : Ctx) :
   · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `depth` is NOT a `specCostOK` key
-  · trivial   -- ⚠ `width` is NOT a `specCostOK` key
-  · trivial   -- ⚠ `ops`   is NOT a `specCostOK` key
+  · trivial   -- `depth` is NOT a `specCostOK` key
+  · trivial   -- `width` is NOT a `specCostOK` key
+  · trivial   -- `ops`   is NOT a `specCostOK` key
 
-/-- ⚠⚠ NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
 theorem kickbackCX_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 1) :
     ¬ specCostOK kickbackCXR pGD F c k := by
   intro h
@@ -242,7 +242,7 @@ theorem kickbackCX_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk :
   rw [← toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠ INHABITED — a kickback is ONE Clifford, not the two a `CX`-plus-phase reading would give. -/
+/-- INHABITED — a kickback is ONE Clifford, not the two a `CX`-plus-phase reading would give. -/
 theorem kickbackCX_refutes_two (F : Nat) (c : Ctx) :
     ¬ specCostOK kickbackCXR pGD F c { cliff := 2 } :=
   kickbackCX_refutes_a_wrong_clifford F c { cliff := 2 } (by decide)
@@ -283,7 +283,7 @@ theorem qubitSwap_specCostOK (F : Nat) (c : Ctx) :
   · trivial
   · trivial
 
-/-- ⚠⚠ NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
 theorem qubitSwap_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 3) :
     ¬ specCostOK qubitSwapR pGD F c k := by
   intro h
@@ -293,7 +293,7 @@ theorem qubitSwap_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : 
   rw [← toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠ INHABITED — a SWAP is three `CX`s, not one. -/
+/-- INHABITED — a SWAP is three `CX`s, not one. -/
 theorem qubitSwap_refutes_one (F : Nat) (c : Ctx) :
     ¬ specCostOK qubitSwapR pGD F c { cliff := 1 } :=
   qubitSwap_refutes_a_wrong_clifford F c { cliff := 1 } (by decide)
@@ -314,7 +314,7 @@ theorem deferMz_resource_is_the_parse :
 theorem deferMz_resource_is_not_empty : deferMzR.resource ≠ [] := by
   rw [deferMz_resource_is_the_parse]; simp
 
-/-- ⚠⚠ THE `meas` KEY IS `0`, AND THAT IS THE POINT OF THE GADGET.  `deferMz` is the DEFERRED
+/-- THE `meas` KEY IS `0`, AND THAT IS THE POINT OF THE GADGET.  `deferMz` is the DEFERRED
     measurement: the `.prog` writes the swap-out coherently, so `Circ.cost?` sees NO `.measure`
     node.  Contrast §6's `mz`, whose `meas` really is `1`. -/
 theorem deferMz_cost (F a w : Nat) (env : VarEnv) :
@@ -337,7 +337,7 @@ theorem deferMz_specCostOK (F : Nat) (c : Ctx) :
   · trivial
   · trivial
 
-/-- ⚠⚠ NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
 theorem deferMz_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 2) :
     ¬ specCostOK deferMzR pGD F c k := by
   intro h
@@ -347,7 +347,7 @@ theorem deferMz_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.
   rw [← toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠⚠ AND A SECOND NEGATIVE CONTROL ON THE KEY THAT MATTERS: the block ALSO refuses a cost that
+/-- AND A SECOND NEGATIVE CONTROL ON THE KEY THAT MATTERS: the block ALSO refuses a cost that
     charges a measurement.  Without this the `meas: 0` line would be decoration. -/
 theorem deferMz_refutes_a_wrong_meas (F : Nat) (c : Ctx) (k : Cost) (hk : k.meas ≠ 0) :
     ¬ specCostOK deferMzR pGD F c k := by
@@ -358,7 +358,7 @@ theorem deferMz_refutes_a_wrong_meas (F : Nat) (c : Ctx) (k : Cost) (hk : k.meas
   rw [← toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠ INHABITED, on BOTH controls. -/
+/-- INHABITED, on BOTH controls. -/
 theorem deferMz_refutes_three (F : Nat) (c : Ctx) :
     ¬ specCostOK deferMzR pGD F c { cliff := 3 } :=
   deferMz_refutes_a_wrong_clifford F c { cliff := 3 } (by decide)
@@ -370,8 +370,8 @@ theorem deferMz_refutes_a_measured_cost (F : Nat) (c : Ctx) :
 
 /-! ## §5 `MAJ` — the Toffoli row
 
-★ THE ONLY ROW IN THIS FILE WITH A NONZERO `toffoli`/`t`, so it is the only one whose negative
-control can be about a MAGIC key rather than a Clifford one.  ⚠ `Circ.CCX`'s cost is
+THE ONLY ROW IN THIS FILE WITH A NONZERO `toffoli`/`t`, so it is the only one whose negative
+control can be about a MAGIC key rather than a Clifford one.  `Circ.CCX`'s cost is
 `xCtrlCost 2 = blocksCost (ctrlBlocks 0 (0,1))`, DEFEQ to `{t := 7, toff := 1}` but not
 syntactically it — which is why the `_cost` pin below is a bare `rfl` (full defeq) and not a
 `refine`d `cost_seq` chain (where the unreduced projection would reach an `omega` that cannot
@@ -408,12 +408,12 @@ theorem MAJ_specCostOK (F : Nat) (c : Ctx) :
   · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `depth`     is NOT a `specCostOK` key
-  · trivial   -- ⚠ `toffdepth` is NOT a `specCostOK` key
-  · trivial   -- ⚠ `width`     is NOT a `specCostOK` key
-  · trivial   -- ⚠ `ops`       is NOT a `specCostOK` key
+  · trivial   -- `depth`     is NOT a `specCostOK` key
+  · trivial   -- `toffdepth` is NOT a `specCostOK` key
+  · trivial   -- `width`     is NOT a `specCostOK` key
+  · trivial   -- `ops`       is NOT a `specCostOK` key
 
-/-- ⚠⚠ NEGATIVE CONTROL, at an ARBITRARY `Cost`, on the `t` key — the one a Toffoli row exists
+/-- NEGATIVE CONTROL, at an ARBITRARY `Cost`, on the `t` key — the one a Toffoli row exists
     to pin. -/
 theorem MAJ_refutes_a_wrong_t (F : Nat) (c : Ctx) (k : Cost) (hk : k.t ≠ 7) :
     ¬ specCostOK MAJR pGD F c k := by
@@ -433,7 +433,7 @@ theorem MAJ_refutes_a_wrong_toffoli (F : Nat) (c : Ctx) (k : Cost) (hk : k.toff 
   rw [← toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠ INHABITED — `{t := 4}` is the count a "T-count 4 Toffoli" (measurement-assisted) reading
+/-- INHABITED — `{t := 4}` is the count a "T-count 4 Toffoli" (measurement-assisted) reading
     would give, and this block REFUSES it. -/
 theorem MAJ_refutes_t_four (F : Nat) (c : Ctx) :
     ¬ specCostOK MAJR pGD F c { t := 4, toff := 1, cliff := 2 } :=
@@ -446,9 +446,9 @@ theorem MAJ_refutes_toffoli_zero (F : Nat) (c : Ctx) :
 
 /-! ## §6 `mz` — the MEASURING row
 
-★★ THE `meas` KEY IS REAL HERE.  The body is `measure q0 ↦ c[cb]` then `when c[cb]: X(q0)`, and
+THE `meas` KEY IS REAL HERE.  The body is `measure q0 ↦ c[cb]` then `when c[cb]: X(q0)`, and
 `Circ.costN?`'s `.cif` arm at `n = 0` prices the BODY UNCONDITIONALLY (`GateLang.lean:2017`) — so
-the `X` is charged whether or not the branch is taken.  ⚠⚠ THAT IS A WORST-CASE READING, and it is
+the `X` is charged whether or not the branch is taken.  THAT IS A WORST-CASE READING, and it is
 the reading `specCostOK` is an equality against; a `resource` line is a BOUND, not an expectation.
 The declared `clifford: 1` matches it exactly. -/
 
@@ -488,7 +488,7 @@ theorem mz_specCostOK (F : Nat) (c : Ctx) :
   · trivial
   · trivial
 
-/-- ⚠⚠ NEGATIVE CONTROL ON THE `meas` KEY, at an ARBITRARY `Cost` — the one key that separates
+/-- NEGATIVE CONTROL ON THE `meas` KEY, at an ARBITRARY `Cost` — the one key that separates
     `mz` from `deferMz`. -/
 theorem mz_refutes_a_wrong_meas (F : Nat) (c : Ctx) (k : Cost) (hk : k.meas ≠ 1) :
     ¬ specCostOK mzR pGD F c k := by
@@ -508,7 +508,7 @@ theorem mz_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff
   rw [← toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠ INHABITED — `deferMz`'s OWN cost (two Cliffords, no measurement) is REFUSED by `mz`'s
+/-- INHABITED — `deferMz`'s OWN cost (two Cliffords, no measurement) is REFUSED by `mz`'s
     block.  The two rows are genuinely different claims. -/
 theorem mz_refutes_the_deferMz_cost (F : Nat) (c : Ctx) :
     ¬ specCostOK mzR pGD F c { t := 0, toff := 0, cliff := 2, rot := 0, meas := 0 } :=
@@ -520,7 +520,7 @@ open FormalRV.QParamSpec.BasisRail (valN_add valN_mul valN_lit valN_var valN_ite
 
 /-! ## §7 THE FOUR LOOP ROWS — `nparH`, `hLayerCollapsed`, `rzLadder`, `djOracle`
 
-★ All four are one `for` over one leaf, so all four are `cost_unrollAsc_const` or
+All four are one `for` over one leaf, so all four are `cost_unrollAsc_const` or
 `cost_unrollAsc_sum` and NOT four inductions.  What differs is only the leaf:
 
   * `nparH` puts its `H` at `base + i` and `hLayerCollapsed` puts it at `base` — SAME COST, and
@@ -591,7 +591,7 @@ theorem nparH_refutes_one_at_four (F : Nat) (c : Ctx)
 
 /-! ### §7b `hLayerCollapsed` — the SAME cost at a COLLAPSED wire
 
-⚠⚠ The leaf is `H(base)` — the loop index is NOT in the wire, so all `n` gates hit the same qubit.
+The leaf is `H(base)` — the loop index is NOT in the wire, so all `n` gates hit the same qubit.
 The cost is still `n`, and `nparH_cost`/`hLayerCollapsed_cost` differing in nothing but the leaf's
 wire expression is the proof that the walk does not read it. -/
 
@@ -654,7 +654,7 @@ theorem hLayer_refutes_one_at_four (F : Nat) (c : Ctx)
 
 /-! ### §7c `rzLadder` — and `3 ≤ j` IS LOAD-BEARING
 
-⚠⚠ `rzCost` prices an `Rz` BY ITS INDEX: `j = 0` is `Z` and `j = 1` is `S` (Clifford), `j = 2` is
+`rzCost` prices an `Rz` BY ITS INDEX: `j = 0` is `Z` and `j = 1` is `S` (Clifford), `j = 2` is
 `T`, and only `j ≥ 3` is a `rot`.  The row declares `clifford: 0, t: 0, rot: n`, which is true ONLY
 on its own `requires 3 ≤ j` — at `j = 2` the same circuit is `t: n`, at `j ≤ 1` it is `clifford: n`.
 The cost lemma writes the hypothesis as `j = J + 3` so it cannot be dropped by accident. -/
@@ -683,7 +683,7 @@ theorem rzLadder_cost (F N Q J : Nat) (env : VarEnv) :
   rw [cost_unrollAsc_const env [] 0 ({ rot := 1 } : Cost) (fun _ => rfl) (N - 0)]
   simp
 
-/-- ⚠⚠ AND THE HYPOTHESIS IS NOT DECORATION: at `j = 2` the SAME ladder is `t: n`, so the declared
+/-- AND THE HYPOTHESIS IS NOT DECORATION: at `j = 2` the SAME ladder is `t: n`, so the declared
     `rot: n` / `t: 0` is FALSE there.  Measured at `n = 3, j = 2`. -/
 theorem rzLadder_at_index_two_is_T (F Q : Nat) (env : VarEnv) :
     Circ.cost? env [] (FormalRV.QParam.elabAt pG [] (F + 3) env
@@ -756,10 +756,10 @@ abbrev djOracleHas (E : GadgetEnv) : Prop :=
 
 theorem pG_has_djOracle : djOracleHas pG := rfl
 
-/-- ★★★★★ **THE ORACLE'S PRICE, AT AN ARBITRARY ENVIRONMENT.**
-    ⚠ Fuel `F + 4`, not `F + 3`: the cell is itself an `ite`, and a branch at a symbolic `F` is
+/-- **THE ORACLE'S PRICE, AT AN ARBITRARY ENVIRONMENT.**
+    Fuel `F + 4`, not `F + 3`: the cell is itself an `ite`, and a branch at a symbolic `F` is
     STUCK — the failure reads as a `rfl` mismatch on `Circ.skip`.
-    ⚠⚠ AND IT IS STATED AT AN ARBITRARY `G`.  `DJ.prog` `use`s this file, so `dj`'s row needs
+    AND IT IS STATED AT AN ARBITRARY `G`.  `DJ.prog` `use`s this file, so `dj`'s row needs
     this lemma at ITS env, and `rfl` transport does NOT work at a symbolic fuel — `elabAt` matches
     fuel first, so both sides are stuck before `GadgetEnv.find` is consulted.  What transports is
     the LOOKUP, and `djOracle`'s body calls nothing, so ONE name is the whole dependency. -/
@@ -826,8 +826,8 @@ theorem djOracle_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N A : Nat)
   have h2 := hcol _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-- ⚠⚠ INHABITED, AND OFF THE COINCIDENCE.  The oracle costs the POPCOUNT, not the width: at
-    `n = 5, a = 21` it is `3`, and the row REFUSES `5`.  ★ At `a = 2^n − 1` the two agree, which is
+/-- INHABITED, AND OFF THE COINCIDENCE.  The oracle costs the POPCOUNT, not the width: at
+    `n = 5, a = 21` it is `3`, and the row REFUSES `5`.  At `a = 2^n − 1` the two agree, which is
     the same trap `PauliCond` fell into — stated here so it cannot be rediscovered as a "fix". -/
 theorem djOracle_refutes_the_width_at_a_sparse_a (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((5 : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((21 : ℕ) : ℂ)) :
@@ -837,10 +837,10 @@ theorem djOracle_refutes_the_width_at_a_sparse_a (F : Nat) (c : Ctx)
 
 /-! ## §8 `gadgetPaper` — a MEASUREMENT-CONDITIONED body, priced
 
-★ `Circ.cif` costs its BODY at `n = 0` (`GateLang.lean`'s `costN?`), i.e. the WORST-CASE branch,
+`Circ.cif` costs its BODY at `n = 0` (`GateLang.lean`'s `costN?`), i.e. the WORST-CASE branch,
 which is what a `resource` line means.  The `2*n + 2` is `n` CXs + one `H` + `n` `Rz(·, 0)` — and
 `Rz` AT INDEX 0 IS A `Z`, a CLIFFORD, not a rotation — plus the `X` inside the `when`.
-⚠ Miss the `X` and the row reads `2*n + 1`; miss that `Rz(·,0)` is Clifford and it reads
+Miss the `X` and the row reads `2*n + 1`; miss that `Rz(·,0)` is Clifford and it reads
 `clifford: n + 2, rot: n`.  Both are one-token errors and neither is visible in the source text. -/
 
 qparmspec_def gadgetPaperR from
@@ -940,7 +940,7 @@ theorem gadgetPaper_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N : Nat)
   have h2 := hcol _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-- ⚠ INHABITED — and `2*n + 1` is the interesting wrong number: it is what dropping the `X` inside
+/-- INHABITED — and `2*n + 1` is the interesting wrong number: it is what dropping the `X` inside
     the `when` gives.  At `n = 3` the row is `8` and refuses `7`. -/
 theorem gadgetPaper_refutes_the_missing_X (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((3 : ℕ) : ℂ)) :
@@ -948,7 +948,7 @@ theorem gadgetPaper_refutes_the_missing_X (F : Nat) (c : Ctx)
   gadgetPaper_refutes_a_wrong_clifford F c 3 hn { cliff := 7 } (by decide)
 
 
-/-! ## §9 ★★★★★ `rungCell` — **CLOSED 2026-08-25.**  THE `.prog` LINE WAS THE SUSPECT AFTER ALL
+/-! ## §9 `rungCell` — **CLOSED 2026-08-25.**  THE `.prog` LINE WAS THE SUSPECT AFTER ALL
 
 `rungCell` is `ctrl (base+1+k): Rz(base, k+1)`.  `Circ.cost?` reaches ONE arm and only one: `.ctrl`
 costs its body at one more control, and `costN? 1` on an `.Rz` is `crzCost` of the `Rz`'s OWN index
@@ -959,7 +959,7 @@ costs its body at one more control, and `costN? 1` on an `.Rz` is `crzCost` of t
     k = 0 → rzCost 2 = { t := 1 },   twice  ⇒  { t := 2, cliff := 2 }
     k ≥ 1 → rzCost (k+2), k+2 ≥ 3           ⇒  { rot := 2, cliff := 2 }
 
-⚠⚠⚠ **THIS SECTION USED TO READ "THE ROW IS RIGHT AND THE COST MODEL IS WRONG".  RETRACTED.**  It
+**THIS SECTION USED TO READ "THE ROW IS RIGHT AND THE COST MODEL IS WRONG".  RETRACTED.**  It
 shipped `rungCell_circuit_refutes_the_declared_rot`, now DELETED, because the statement it refuted
 is no longer in the `.prog`.  The old line was
 
@@ -970,7 +970,7 @@ and the defence was that `3` is the true EMISSION: `rzCtrlCost`'s docstring cens
 + 2 `app2`"*, against `crzCost`'s two rotations (the filed defect
 `crzCost-undercounts-by-one-rotation`).
 
-★★ **THE DEFENCE DOES NOT SURVIVE `k = 0`, AND THE OLD SECTION NEVER MEASURED THAT POINT.**  The
+**THE DEFENCE DOES NOT SURVIVE `k = 0`, AND THE OLD SECTION NEVER MEASURED THAT POINT.**  The
 three `app1`s carry the HALVED angle — index `(k+1) + 1 = k + 2` — and `rzCost` classifies BY
 INDEX (that is its entire purpose).  So under the three-rotation model the row is
 
@@ -983,19 +983,19 @@ that number.  The line was not "the emission"; it was the emission's `k ≥ 1` a
 unconditional `rot` that double-counts the `k = 0` arm.  `§9b`'s
 `the_old_line_double_counted_at_k_zero` is that argument as arithmetic.
 
-★ **WHAT DID NOT MOVE.**  `crzCost` and `rzCost` are frozen leaf prices — `crzCost 0 = 3` is read
+**WHAT DID NOT MOVE.**  `crzCost` and `rzCost` are frozen leaf prices — `crzCost 0 = 3` is read
 by every `CZ`/`cphase` in the tree, and the last time a `CZ` price moved it moved nineteen columns.
 This row closed with the leaf prices untouched.  The `crzCost`-vs-`rzCtrlCost` disagreement is
 REAL, is NOT repaired here, and is still shipped as arithmetic in §9c.
 
-⚠ `ops: 5` and `depth: 4` are still written against the five-leaf form and are NOT corrected here.
+`ops: 5` and `depth: 4` are still written against the five-leaf form and are NOT corrected here.
 `specCostOK` dispatches both to `True` — they belong to `specLayeringOK`, a separate obligation —
 so they are DECORATION in this file and no claim below rests on them.  Flagged, not repaired. -/
 
 qparmspec_def rungCellR from
   "FormalRV/Examples/Primer/primer.prog" for "rungCell"
 
-/-- ⚠ READ OFF `#eval repr rungCellR.resource`, not transcribed.  BOTH the `t` and the `rot` value
+/-- READ OFF `#eval repr rungCellR.resource`, not transcribed.  BOTH the `t` and the `rot` value
     are now `iteCmp`s on `k`, and they take OPPOSITE arms. -/
 theorem rungCell_resource_is_the_parse :
     rungCellR.resource
@@ -1011,20 +1011,20 @@ theorem rungCell_resource_is_the_parse :
 theorem rungCell_resource_is_not_empty : rungCellR.resource ≠ [] := by
   rw [rungCell_resource_is_the_parse]; simp
 
-/-- ★★★★★ **THE CIRCUIT'S PRICE — `crzCost` AT THE ROW'S OWN INDEX.**  `.ctrl` costs its body at
+/-- **THE CIRCUIT'S PRICE — `crzCost` AT THE ROW'S OWN INDEX.**  `.ctrl` costs its body at
     ONE MORE control, and `costN? 1` on an `.Rz` is `crzCost` of the Rz's own index, here `k + 1`. -/
 theorem rungCell_cost (F B K : Nat) (env : VarEnv) :
     Circ.cost? env [] (FormalRV.QParam.elabAt pG [] (F + 3) env
         (Circ.call "rungCell" [GExpr.lit B, GExpr.lit K] MapExpr.idM))
       = some (crzCost (K + 1)) := rfl
 
-/-- ⚠⚠⚠ **AT `k ≥ 1` THE CIRCUIT COSTS TWO ROTATIONS AND THE ROW DECLARES THREE.** -/
+/-- **AT `k ≥ 1` THE CIRCUIT COSTS TWO ROTATIONS AND THE ROW DECLARES THREE.** -/
 theorem rungCell_cost_at_one (F B : Nat) (env : VarEnv) :
     Circ.cost? env [] (FormalRV.QParam.elabAt pG [] (F + 3) env
         (Circ.call "rungCell" [GExpr.lit B, GExpr.lit 1] MapExpr.idM))
       = some { t := 0, toff := 0, cliff := 2, rot := 2, meas := 0 } := rfl
 
-/-- ⚠⚠⚠ **AND AT `k = 0` IT COSTS TWO `T`s AND THE ROW DECLARES THREE.** -/
+/-- **AND AT `k = 0` IT COSTS TWO `T`s AND THE ROW DECLARES THREE.** -/
 theorem rungCell_cost_at_zero (F B : Nat) (env : VarEnv) :
     Circ.cost? env [] (FormalRV.QParam.elabAt pG [] (F + 3) env
         (Circ.call "rungCell" [GExpr.lit B, GExpr.lit 0] MapExpr.idM))
@@ -1032,12 +1032,12 @@ theorem rungCell_cost_at_zero (F B : Nat) (env : VarEnv) :
 
 /-! ### §9a THE ROW IS MET — BOTH ARMS OF ITS OWN `iteCmp`, SEPARATELY
 
-⚠⚠ ONE ARM IS NOT THE ROW.  The block's `t` and `rot` are both `if k = 0 …`, and they take
+ONE ARM IS NOT THE ROW.  The block's `t` and `rot` are both `if k = 0 …`, and they take
 OPPOSITE arms, so a proof at `k ≥ 1` alone leaves the `k = 0` point — the one the old section never
 measured — unchecked.  Both are below, each against the `Circ.cost?` value §9 computed. -/
 
-/-- ★★★★★ **AT `k ≥ 1` THE ROW IS EXACTLY `crzCost (k+1) = { rot := 2, cliff := 2 }`.**
-    ⚠ `t` takes the ELSE arm (`0`) and `rot` takes the ELSE arm (`2`) — opposite values, same
+/-- **AT `k ≥ 1` THE ROW IS EXACTLY `crzCost (k+1) = { rot := 2, cliff := 2 }`.**
+    `t` takes the ELSE arm (`0`) and `rot` takes the ELSE arm (`2`) — opposite values, same
     hypothesis. -/
 theorem rungCell_specCostOK_at_succ (F : Nat) (c : Ctx) (K : Nat)
     (hk : c.lookupVar "k" = (((K + 1) : ℕ) : ℂ)) :
@@ -1047,13 +1047,13 @@ theorem rungCell_specCostOK_at_succ (F : Nat) (c : Ctx) (K : Nat)
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · -- ⚠ `t` is `if k = 0 then 2 else 0`, and `k = K + 1` takes the ELSE arm.
+  · -- `t` is `if k = 0 then 2 else 0`, and `k = K + 1` takes the ELSE arm.
     exact toI_of_natCast_eq (m := 0)
       (valN_iteCmp_eq pGD F c _ _ _ _ (K+1) 0 0
         (by rw [evalF_var_any]; exact hk) (evalF_lit_any _ _ _ 0)
         (fun h => absurd h (by omega)) (fun _ => evalF_lit_any _ _ _ 0))
   · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
-  · -- ⚠ `rot` is `if k = 0 then 0 else 2` — the SAME hypothesis, the ELSE arm, value `2`.
+  · -- `rot` is `if k = 0 then 0 else 2` — the SAME hypothesis, the ELSE arm, value `2`.
     exact toI_of_natCast_eq (m := 2)
       (valN_iteCmp_eq pGD F c _ _ _ _ (K+1) 0 2
         (by rw [evalF_var_any]; exact hk) (evalF_lit_any _ _ _ 0)
@@ -1063,7 +1063,7 @@ theorem rungCell_specCostOK_at_succ (F : Nat) (c : Ctx) (K : Nat)
   · trivial
   · trivial
 
-/-- ★★★★★ **AT `k = 0` THE ROW IS EXACTLY `crzCost 1 = { t := 2, cliff := 2 }`** — the point the
+/-- **AT `k = 0` THE ROW IS EXACTLY `crzCost 1 = { t := 2, cliff := 2 }`** — the point the
     retracted section never measured, and the one that refuted its defence. -/
 theorem rungCell_specCostOK_at_zero (F : Nat) (c : Ctx)
     (hk : c.lookupVar "k" = ((0 : ℕ) : ℂ)) :
@@ -1089,7 +1089,7 @@ theorem rungCell_specCostOK_at_zero (F : Nat) (c : Ctx)
   · trivial
   · trivial
 
-/-- ⚠⚠ **THE NEGATIVE CONTROL, AT AN ARBITRARY `Cost`.**  At `k = K + 1` the block PINS `rot` to
+/-- **THE NEGATIVE CONTROL, AT AN ARBITRARY `Cost`.**  At `k = K + 1` the block PINS `rot` to
     `2`, so every cost whose `rot` is anything else is REFUSED.  Without this the row is
     green-and-dead: `specCostOK` is a `∀ (k,v) ∈ resource`, and a row that accepts everything
     proves nothing. -/
@@ -1109,7 +1109,7 @@ theorem rungCell_refutes_a_wrong_rot (F : Nat) (c : Ctx) (K : Nat)
   rw [← toI_of_natCast_eq (m := 2) h2] at h1
   exact hne (by exact_mod_cast h1)
 
-/-- ⚠⚠ **AND AT `k = 0` THE BLOCK PINS `t` TO `2`.**  The two arms need two controls; a control on
+/-- **AND AT `k = 0` THE BLOCK PINS `t` TO `2`.**  The two arms need two controls; a control on
     one arm cannot see a defect in the other. -/
 theorem rungCell_refutes_a_wrong_t_at_zero (F : Nat) (c : Ctx)
     (hk : c.lookupVar "k" = ((0 : ℕ) : ℂ)) (cost : Cost) (hne : cost.t ≠ 2) :
@@ -1127,22 +1127,22 @@ theorem rungCell_refutes_a_wrong_t_at_zero (F : Nat) (c : Ctx)
   rw [← toI_of_natCast_eq (m := 2) h2] at h1
   exact hne (by exact_mod_cast h1)
 
-/-- ⚠ INHABITED, AND `3` IS THE INTERESTING WRONG NUMBER — it is the OLD `.prog` line, and what
+/-- INHABITED, AND `3` IS THE INTERESTING WRONG NUMBER — it is the OLD `.prog` line, and what
     `rzCtrlCost`'s three-rotation census charges.  The corrected row REFUSES it. -/
 theorem rungCell_refutes_the_old_three_rotation_row (F : Nat) (c : Ctx) (K : Nat)
     (hk : c.lookupVar "k" = (((K + 1) : ℕ) : ℂ)) :
     ¬ specCostOK rungCellR pGD F c { t := 0, toff := 0, cliff := 2, rot := 3, meas := 0 } :=
   rungCell_refutes_a_wrong_rot F c K hk _ (by decide)
 
-/-- ⚠ INHABITED AT `k = 0` — the old line's `t: 3` is refused too. -/
+/-- INHABITED AT `k = 0` — the old line's `t: 3` is refused too. -/
 theorem rungCell_refutes_the_old_three_t_row (F : Nat) (c : Ctx)
     (hk : c.lookupVar "k" = ((0 : ℕ) : ℂ)) :
     ¬ specCostOK rungCellR pGD F c { t := 3, toff := 0, cliff := 2, rot := 0, meas := 0 } :=
   rungCell_refutes_a_wrong_t_at_zero F c hk _ (by decide)
 
-/-! ### §9b ★★ WHY THE OLD LINE WAS WRONG **UNDER ITS OWN DEFENCE** -/
+/-! ### §9b WHY THE OLD LINE WAS WRONG **UNDER ITS OWN DEFENCE** -/
 
-/-- ★★★★ **THE RETRACTION, AS ARITHMETIC.**  The three ABC `app1`s carry the HALVED angle, index
+/-- **THE RETRACTION, AS ARITHMETIC.**  The three ABC `app1`s carry the HALVED angle, index
     `(k+1)+1 = k+2`; at `k = 0` that is index `2`, which `rzCost` classifies as `T`.  So even the
     THREE-rotation emission model puts `t = 3` and `rot = 0` at `k = 0`.  The old line declared
     `t: 3` AND `rot: 3` there — `3 + 3 = 6` rotation-class leaves charged for a term whose census
@@ -1152,7 +1152,7 @@ theorem the_old_line_double_counted_at_k_zero :
       ∧ 3 * (rzCost 5).rot = 3 ∧ 3 * (rzCost 5).t = 0
       ∧ 3 + 3 ≠ 3 := by decide
 
-/-! ### §9c ⚠⚠ THE `crzCost` / `rzCtrlCost` DISAGREEMENT — STILL REAL, STILL NOT REPAIRED
+/-! ### §9c THE `crzCost` / `rzCtrlCost` DISAGREEMENT — STILL REAL, STILL NOT REPAIRED
 
 Closing the row did NOT close this.  Two functions in `GateLang.lean` price the SAME lowering arm:
 
@@ -1163,7 +1163,7 @@ Closing the row did NOT close this.  Two functions in `GateLang.lean` price the 
 about, so the rows are stated against it; the disagreement is filed as
 `crzCost-undercounts-by-one-rotation` and is a scoped decision for whoever owns the cost model. -/
 
-/-- ⚠⚠⚠ **THE MODEL CONTRADICTS ITSELF, AS ARITHMETIC.**  `rzCtrlCost 0` is the SAME innermost arm
+/-- **THE MODEL CONTRADICTS ITSELF, AS ARITHMETIC.**  `rzCtrlCost 0` is the SAME innermost arm
     under one further control, and its census `(3, 2)` charges THREE `controlled_R` blocks — `4`
     rotations each, so `12`.  `crzCost` charges `2`.  Three blocks against two: the missing
     rotation is the one on the CONTROL wire. -/

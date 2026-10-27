@@ -184,7 +184,7 @@ theorem colPh_ortho (Q : Inst) (hg : 1 ≤ Q.g) : ∀ n x0 x, x0 < 2 ^ n → x <
       have hx : x0 ≠ x := by rintro rfl; exact hb rfl
       simp only [hx, if_false]
 
-/-- ★ column orthogonality of the parsed readout phase word over the outcome words -/
+/-- column orthogonality of the parsed readout phase word over the outcome words -/
 theorem col_ortho (Q : HoareQftMeasureState.Inst) (hg : 1 ≤ Q.g) (x0 x : Nat)
     (hx0 : x0 < 2 ^ Q.w) (hx : x < 2 ^ Q.w) :
     ∑ s ∈ Finset.range (2 ^ Q.w),

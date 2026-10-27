@@ -299,7 +299,7 @@ noncomputable def outL (v : String → Nat) (aenv : ArrEnv) (m : Nat) (f : Nat �
 noncomputable def outPhase (v : String → Nat) (aenv : ArrEnv) (m : Nat) (f : Nat → Bool) : ℂ :=
   backPhase v m (coreL v (subL v aenv f))
 
-/-- ★ The whole lowered forward step on a coherent input family, through its callees' parsed
+/-- The whole lowered forward step on a coherent input family, through its callees' parsed
 rows: the saved record is classical, and each reading of it, with the local record band
 forgotten, is half of the pure family with the saved-sign phase and the output labels. -/
 theorem step_channel (F R B : Nat) (c : Ctx) (v : String → Nat)

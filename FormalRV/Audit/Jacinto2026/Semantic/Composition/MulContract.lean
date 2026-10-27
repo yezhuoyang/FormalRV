@@ -44,7 +44,7 @@ theorem JcPassLay.last_width (Pl : JcPassLay dim eB E src yB cB tB W jL wM nF cb
   simp only [jcWinWidth] at hs ⊢
   omega
 
-/-- ★ a pass's records lie in `[cbP, cbP + (nF + 1)·S)` -/
+/-- a pass's records lie in `[cbP, cbP + (nF + 1)·S)` -/
 theorem jcPass_recs (Pl : JcPassLay dim eB E src yB cB tB W jL wM nF cbP S rb nR) {w : Nat}
     (hw : w ∈ jcPassRecs W E jL wM nF cbP S) : cbP ≤ w ∧ w < cbP + (nF + 1) * S := by
   have e : (nF + 1) * S = nF * S + S := by ring
@@ -58,7 +58,7 @@ theorem jcPass_recs (Pl : JcPassLay dim eB E src yB cB tB W jL wM nF cbP S rb nR
 variable (aenv : FormalRV.Shor.Program.GateLang.ArrEnv)
 variable {aB bB nW tS : Nat}
 
-/-- ★ a pass does not see an `X` on a wire between the scratch and its records -/
+/-- a pass does not see an `X` on a wire between the scratch and its records -/
 theorem jcPass_xcov (m p : Nat)
     (Pl : JcPassLay dim eB E (jcSrc aB bB m p) (jcTgt aB bB m p) cB tB W jL wM nF cbP S rb nR)
     {w : Nat} (h1 : tB + W ≤ w) (h2 : w < cbP) :
@@ -68,7 +68,7 @@ theorem jcPass_xcov (m p : Nat)
     (XCov_comAsc _ nF (fun k hk ↦ jcWin_xcov aenv _ (Pl.win hk) h1 (by omega)))
     (jcWin_xcov aenv _ Pl.last h1 (by omega))
 
-/-- ★★ **The two passes of a multiplication** as one measuring relabelling -/
+/-- **The two passes of a multiplication** as one measuring relabelling -/
 theorem jc_mul_mix (m : Nat) (hnW : nW = nF + 1)
     (Pl0 : JcPassLay dim eB E (jcSrc aB bB m 0) (jcTgt aB bB m 0) cB tB W jL wM nF cbP S rb nR)
     (Pl1 : JcPassLay dim eB E (jcSrc aB bB m 1) (jcTgt aB bB m 1) cB tB W jL wM nF (cbP + nW * S) S rb
@@ -101,7 +101,7 @@ open FormalRV.Audit.Shared.MeasAdder (targetOf)
 theorem bitWord_reg (z b n : Nat) : bitWord (fun i ↦ z.testBit (b + i)) n = getRegN z b n :=
   (bitWord_eq_iff _ n _ (getRegN_lt z b n)).mpr (fun j hj ↦ by rw [testBit_getRegN]; simp [hj])
 
-/-- ★ the window sum a pass adds is GE2021's accumulator at one piece -/
+/-- the window sum a pass adds is GE2021's accumulator at one piece -/
 theorem jc_sum_mrAcc (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
     (m p x y e : Nat) (hnW : nW = nF + 1) (hx : x < 2 ^ jL) (hy : y < 2 ^ jL) :
     (y + ∑ k ∈ Finset.range (nF + 1), jcEntry aenv (((2 * m + p) * nW + k) * tS)
@@ -114,7 +114,7 @@ theorem jc_sum_mrAcc (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf a
   refine Finset.sum_congr rfl (fun k _ ↦ ?_)
   simp only [jcEntry, hTT, getRegN, Nat.add_assoc]
 
-/-- ★★ **The two passes on a word**: pass 0 reads `r0` and adds into `r1`, pass 1 reads the new
+/-- **The two passes on a word**: pass 0 reads `r0` and adds into `r1`, pass 1 reads the new
 `r1` and adds into `r0`; the registers end holding GE2021's accumulators, the rest the input -/
 theorem jc_two_pass_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
     (m : Nat) (hnW : nW = nF + 1) (r0 r1 : Nat)
@@ -175,7 +175,7 @@ theorem jc_two_pass_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.table
       (getRegN z r0 jL) (getRegN z eB E) nW) (by rw [hY0, Nat.mod_eq_of_lt hA0])]
   simp only [oneLab]
 
-/-- ★★ **The multiplication on a word**: the registers end holding GE2021's `rmPN`/`rmWN` at one
+/-- **The multiplication on a word**: the registers end holding GE2021's `rmPN`/`rmWN` at one
 piece, the scratch and the band cleared, the rest kept (`Words.jcMulOut`) -/
 theorem jc_mul_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
     (m : Nat) (hnW : nW = nF + 1)
@@ -215,7 +215,7 @@ theorem jc_mul_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf ae
     simp only [testBit_setRegN, Nat.zero_testBit, if_neg hm']
     split_ifs <;> first | rfl | omega
 
-/-- ★★★ **The multiplication's marginal action**: its two passes, their records forgotten, are
+/-- **The multiplication's marginal action**: its two passes, their records forgotten, are
 `Words.jcMulOut` on every word whose scratch and band are cleared -/
 theorem jc_mul_marg (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
     (m : Nat) (hnW : nW = nF + 1)
@@ -274,7 +274,7 @@ theorem jc_src_tgt {aB bB : Nat} (hab : aB ≤ bB) (m p : Nat) :
   · have h' : (m + p + 1) % 2 = 0 := by omega
     right; rw [h, h']; omega
 
-/-- ★ the passes' layout at the point, from the decoded `requires` -/
+/-- the passes' layout at the point, from the decoded `requires` -/
 theorem jc_pass_lay {v : String → Nat} {T : Nat → Nat} (R : JcReq v T) (k p cbP : Nat)
     (hk : k < v "numMults")
     (hc1 : jcC0 v + k * v "windowRecords" ≤ cbP)
@@ -301,7 +301,7 @@ theorem jc_pass_lay {v : String → Nat} {T : Nat → Nat} (R : JcReq v T) (k p 
       hc1, hst'.le, by rw [e2]; omega, by unfold jcC0 jcRb at *; omega, by omega, by omega,
       by omega, by rw [hwM]; omega, by rw [hwM]; omega⟩
 
-/-- ★★★★ **The windowed multiplication meets its named contract** (`JcContracts.mult`): at every
+/-- **The windowed multiplication meets its named contract** (`JcContracts.mult`): at every
 environment carrying the point's values, window `k`'s parsed call lowers, at fuel `f + 184`, to the
 window's Hadamards and the two passes, whose records forgotten are GE2021's runway multiplication
 at one piece (`Words.jcMulOut`) on every admitted word.  The table the program reads is `T`. -/

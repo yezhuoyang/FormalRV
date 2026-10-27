@@ -104,7 +104,7 @@ theorem getRegN_posSetN_addr (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb)
   getRegN_congr (fun j hj ↦ testBit_posSetN_off _ _ _ _ _ _ _ _
     (fun i hi he ↦ G.hadr i hi (b - ab + j) (by omega) (by rw [← he]; omega)))
 
-/-- ★ the phase-up admits the word after both products -/
+/-- the phase-up admits the word after both products -/
 theorem unl_adm3 (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : Nat → Nat}
     (hT : UNLTable W kL kH tOff T tb) (z : Nat) :
     uppPreN W pb ps sl ss kL kH pl ph tOff cb tb (unlU2 W pb ps sl ss w kL kH ab pl ph tOff cb T z)
@@ -190,7 +190,7 @@ theorem unl_adm5 (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : Nat) :
         testBit_posSetN_off _ _ _ _ _ _ _ q hq, unlP_band G z, unlP_other G z hq,
         getRegN_setRegN_out, getRegN_posSetN_addr G, unlP_getRegN G z, testBit_ppWordN]
 
-/-- ★ after the five rows: both bands, every position wire and every record clear -/
+/-- after the five rows: both bands, every position wire and every record clear -/
 theorem unl_final (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : Nat) :
     unlU5 W pb ps sl ss w kL kH ab pl ph tOff cb T z =
       setRegN (unlQN W pb ps sl ss kL kH pl ph z) cb (cb + W + pprM kL + pprM kH - cb) 0 := by
@@ -272,7 +272,7 @@ theorem unl_release_low (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb)
     ρ hρ α (unlU3 W pb ps sl ss w kL kH ab pl ph tOff cb T)
     (fun z hz ↦ ⟨(unl_lt G hz).2.2.2.1, unl_adm4 G z⟩) hret
 
-/-- ★ **The two release rows**, from the retained state after the phase-up (its records
+/-- **The two release rows**, from the retained state after the phase-up (its records
 forgotten) to the row's output. -/
 theorem unl_release_tail (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb)
     (C4 C5 : BaseCom dim)
@@ -397,7 +397,7 @@ theorem unl_upp_step (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : N
       have := hR3 w' hw'
       simp (disch := omega) only [testBit_setRegN_in, Nat.zero_testBit])
 
-/-- ★★ **The five rows compose**: the retained state of the command on every admitted
+/-- **The five rows compose**: the retained state of the command on every admitted
 superposition. Each call enters only through its row's action. -/
 theorem unl_chain (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : Nat → Nat}
     (hT : UNLTable W kL kH tOff T tb) (C1 C2 C3 C4 C5 : BaseCom dim)

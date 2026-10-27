@@ -237,7 +237,7 @@ def FreshTwin (S : String → List String) (d : GadgetDef) : Prop :=
   ctlCwParam ∉ d.params ∧ ctlAncParam ∉ d.params ∧ ctlCwParam ∉ readsC S d.body ∧
     ctlAncParam ∉ readsC S d.body ∧ NoBind (.var ctlCwParam) (.var ctlAncParam) d.body
 
-/-- ★ **The slot conditions along `ctrlOneG`'s arms, at a parameter point.**  `cv`/`av` are the
+/-- **The slot conditions along `ctrlOneG`'s arms, at a parameter point.**  `cv`/`av` are the
 frame's control and scratch, relative to `off`; `W` the wires clean on entry.  A `CCX` needs the
 scratch clean; a window needs its copy wire clean, and its inner frame is clean on `W` minus the
 copy wire; every callee needs its twin and fresh twin formals. -/
@@ -294,7 +294,7 @@ theorem eval_twin_anc (d : GadgetDef) (args : List GExpr) (env : VarEnv) (cv av 
   have h : (ctlCwParam == ctlAncParam) = false := beq_eq_false_iff_ne.mpr ctl_params_ne
   rw [eval_var_lookup, twinEnv]; simp [List.find?, h]
 
-/-- ★★ **A call to a twin.**  The twin's execution is its body's at the bound environment; its
+/-- **A call to a twin.**  The twin's execution is its body's at the bound environment; its
 body is `ctrlOneG` of the callee's, so one fuel level down the frame relation holds between the
 callee's body and the twin's, with the twin's formals bound to the call's control and scratch. -/
 theorem twin_step (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true) (hS : NoCapture gs S)

@@ -1,11 +1,11 @@
 /-
-  FormalRV.Examples.DJ.Proof — ★★★★★ **DEUTSCH–JOZSA, BOUND TO THE CORPUS FILE.**
+  FormalRV.Examples.DJ.Proof — **DEUTSCH–JOZSA, BOUND TO THE CORPUS FILE.**
 
-  ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
+  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
   dependency. After editing `DJ.prog`, change THIS file (not just `touch` it: lake hashes
   content) or the constants below silently keep the OLD parse.
 
-  ★ WHAT THIS FILE IS FOR.  `FormalRV/QParamSpec/DJ.lean` proves the Deutsch–Jozsa lane end to end
+  WHAT THIS FILE IS FOR.  `FormalRV/QParamSpec/DJ.lean` proves the Deutsch–Jozsa lane end to end
   (9 of 9 obligations, `dj_channel` at abstract `dim`/`env`).  This file's job is to bind that
   result to `DJ.prog` — and §2 below is the measurement that says exactly what stands between
   them, because it is NOT what the two files' text suggests.
@@ -38,9 +38,9 @@ prog_def djProgC from "FormalRV/Examples/DJ/DJ.prog"
 qparmspec_defs djCDefs from "FormalRV/Examples/DJ/DJ.prog"
 qparmspec_def djCReq from "FormalRV/Examples/DJ/DJ.prog" for "dj"
 
-/-! ## §2 ★★★★★★ THE MEASUREMENT — how `DJ.prog` DIFFERS from the shipped `programs/DJLegacy.prog`
+/-! ## §2 THE MEASUREMENT — how `DJ.prog` DIFFERS from the shipped `programs/DJLegacy.prog`
 
-⚠⚠ **THE BODIES ARE CHARACTER-IDENTICAL AND THE PROGRAMS ARE STILL NOT THE SAME TERM.**  Read the
+**THE BODIES ARE CHARACTER-IDENTICAL AND THE PROGRAMS ARE STILL NOT THE SAME TERM.**  Read the
 two files side by side and every statement matches (`for 0 ≤ i < n: H(i)`, `X(n)`, `H(n)`,
 `djOracle(n, a) @ id()`, the second `H` band, the `measure`/`when` loop).  What differs is the
 HEADER:
@@ -54,13 +54,13 @@ So the RECORD BASE is baked into the parsed term, and the two parses differ in e
     `Programs.dj`  measures into  `(rec + n) + i`
     `djProgC`      measures into  `(n + 1) + i`
 
-★ Everything else — including `MapExpr.gen (GExpr.var "#i")` on the oracle call — is identical.
+Everything else — including `MapExpr.gen (GExpr.var "#i")` on the oracle call — is identical.
 So `DJ.lean`'s results transplant at any environment where `rec` reads as `1`, and NOT otherwise;
 at an environment with no `rec` binding the shipped program's base collapses to `0 + n = n`
 (`gadget-body-free-names-are-silently-wrong-circuits`), which is the WRONG wire and would go
 unnoticed. -/
 
-/-- ★★★ **THE PARSE, PINNED.**  `rfl`, so a drifting `.prog` moves this line. -/
+/-- **THE PARSE, PINNED.**  `rfl`, so a drifting `.prog` moves this line. -/
 theorem djProgC_pin :
     djProgC =
       .seq (.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i")))
@@ -73,7 +73,7 @@ theorem djProgC_pin :
                     (Circ.cif (((GExpr.var "n").add (.lit 1)).add (.var "i"))
                       (Circ.X (.var "i"))))))))) := rfl
 
-/-- ★★★★★ **THE ONE DIFFERENCE, AS A THEOREM.**  The shipped program's record base and this one's
+/-- **THE ONE DIFFERENCE, AS A THEOREM.**  The shipped program's record base and this one's
     agree exactly when `rec` reads as `1` — which is what a transplant of `DJ.lean`'s `dj_channel`
     must supply, and the only thing it must supply about the wiring. -/
 theorem recBase_agree (env : VarEnv) (h : (GExpr.var "rec").eval env [] = 1) :
@@ -85,7 +85,7 @@ theorem recBase_agree (env : VarEnv) (h : (GExpr.var "rec").eval env [] = 1) :
   show 1 + (GExpr.var "n").eval env [] = (GExpr.var "n").eval env [] + 1
   omega
 
-/-- ⚠⚠ **AND THE REFUTATION AT `rec = 0`** — the case an environment that simply forgets to bind
+/-- **AND THE REFUTATION AT `rec = 0`** — the case an environment that simply forgets to bind
     `rec` lands in.  The two bases differ by the whole target wire, so a transplant that omits the
     `rec = 1` hypothesis is not merely unproved, it is FALSE. -/
 theorem recBase_disagree_without_rec (env : VarEnv) (h : (GExpr.var "rec").eval env [] = 0) :
@@ -99,7 +99,7 @@ theorem recBase_disagree_without_rec (env : VarEnv) (h : (GExpr.var "rec").eval 
 
 /-! ## §3 THE SPEC HALF, PINNED
 
-⚠⚠ **`dj`'s `ensures` IS A BARE WRITER**, so `Assertion.asWriter` returns `some` and `specTriple`
+**`dj`'s `ensures` IS A BARE WRITER**, so `Assertion.asWriter` returns `some` and `specTriple`
 takes the `satisfiesWriter` (band-STABILISATION) branch — **NOT** the state-equality arm the §14
 phase drivers feed.  The survey files `dj` under `phase` because its BODY carries `H`/`measure`, but
 it is not a §14 row and reaching for `specTriple_of_conjugation` here would be a category error. -/
@@ -119,14 +119,14 @@ theorem djC_ensures : djCReq.ensures
 theorem djC_ensures_is_a_writer :
     (djCReq.ensures.bind Assertion.asWriter).isSome = true := rfl
 
-/-! ## §4 ★★★★★★ THE LOWERING — every piece borrowed, none re-derived
+/-! ## §4 THE LOWERING — every piece borrowed, none re-derived
 
-★ `DJ.lean`'s band lemmas were stated over `djGenv` although their proofs never read it. They are
+`DJ.lean`'s band lemmas were stated over `djGenv` although their proofs never read it. They are
 generalised there now (`hBand_lower_gen`, `recordBand_lower_gen`), so this file cites them instead
 of copying them. The oracle comes from `CorpusPrimer` — `DJ.prog` `use`s the primer, and the
 gadget environments turn out to be the SAME LIST. -/
 
-/-- ★★★ **`DJ`'s GADGET ENVIRONMENT IS THE PRIMER'S**, by `rfl`: the file `use`s
+/-- **`DJ`'s GADGET ENVIRONMENT IS THE PRIMER'S**, by `rfl`: the file `use`s
 `primer.prog` and declares no gadget of its own. So every gadget fact proved in `CorpusPrimer`
 applies here unchanged — in particular `djOracle_lower`. -/
 theorem djGadgets_eq_primer :
@@ -142,7 +142,7 @@ theorem djC_hBand_lower (dim : Nat) (env : VarEnv) (g : Nat) :
   simp only [Nat.zero_add]
   rfl
 
-/-- ★★★★★ the READOUT band — and this is where the corpus's record base enters: `n + 1`, where the
+/-- the READOUT band — and this is where the corpus's record base enters: `n + 1`, where the
     shipped program has `rec + n` (§2). -/
 theorem djC_record_lower (dim : Nat) (env : VarEnv) (g : Nat) :
     (FormalRV.QParam.elabAt djGadgets [] (g + 5) env
@@ -183,7 +183,7 @@ theorem djC_oracle_lower0 (dim : Nat) (env : VarEnv) (f : Nat) :
   rfl
 
 open FormalRV.Examples.DJ.Spec in
-/-- ★★★★★★ **THE WHOLE CORPUS PROGRAM, LOWERED**, at abstract `dim` and `env` — six components,
+/-- **THE WHOLE CORPUS PROGRAM, LOWERED**, at abstract `dim` and `env` — six components,
     every one of them borrowed.  This is `FormalRV.Examples.DJ.Spec.djProg_lower_eq`'s shape with the record base at
     `n + 1` instead of `rec + n`, which §2 measured as the ONLY difference between the two
     programs. -/
@@ -234,21 +234,21 @@ theorem djProgC_lower {dim : Nat} (env : VarEnv) :
           (FormalRV.QParamSpec.lower_seq_eq [] (djC_hBand_lower dim env 57)
             (djC_record_lower dim env 54)))))
 
-/-! ## §5 ★★★★★★ THE CHANNEL
+/-! ## §5 THE CHANNEL
 
 `DJ.lean`'s `dj_channel` looked like it depended on `djGenv`/`djProg`; the dependency was ONE
 rewrite. `dj_channel_lowered` is the same theorem over the LOWERED form and an arbitrary record
 base, so this file's program — the same shape at base `n + 1` — gets it directly.
 
-⚠ The record base must sit STRICTLY above the data band. At `rb = n` the first record slot IS the
+The record base must sit STRICTLY above the data band. At `rb = n` the first record slot IS the
 `|−⟩` wire. Here `rb = n + 1`, which is the tightest value that works, and it is forced by the
 corpus header `program dj[q: n + 1, c: n]` rather than chosen. -/
 
 open FormalRV.Examples.DJ.Spec FormalRV.Framework.BaseCom Matrix in
-/-- ★★★★★★ **THE WHOLE CORPUS CHANNEL, AT ABSTRACT `dim`, `n`, `a`.**  On `|0…0⟩` the program
+/-- **THE WHOLE CORPUS CHANNEL, AT ABSTRACT `dim`, `n`, `a`.**  On `|0…0⟩` the program
     leaves a `|−⟩` on the target with the SECRET written on the record band.
 
-    ⚠ `pureOf` IS QUALIFIED ON PURPOSE.  There are TWO of them —
+    `pureOf` IS QUALIFIED ON PURPOSE.  There are TWO of them —
     `FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf` (what `DJ.lean` opens, and therefore
     what `dj_channel_lowered` is stated in) and `BasisRail.pureOf` (which this file opens).  They
     are the same definition but DIFFERENT CONSTANTS, and a bare `pureOf` here would silently pick
@@ -269,9 +269,9 @@ theorem djC_channel (dim : Nat) (env : VarEnv)
   subst hCe
   exact dj_channel_lowered dim env (djN env + 1) hn hnd (by omega) (by omega)
 
-/-! ## §6 ★★★★★★ `dj` MEETS ITS SPEC
+/-! ## §6 `dj` MEETS ITS SPEC
 
-⚠ This is the `satisfiesWriter` branch, NOT a §14 driver (§3).  The `ensures` writer names two
+This is the `satisfiesWriter` branch, NOT a §14 driver (§3).  The `ensures` writer names two
 bands and the output state must be STABILISED by both: `|0⟩_q[0,n)` because the correction loop
 resets every data wire, and `|−⟩_q[n]` because the target never left that eigenspace. -/
 
@@ -291,7 +291,7 @@ private theorem pmMat_pad_eq_minusProj (dim cw : Nat) :
   simp [pmMat]
 
 open FormalRV.Examples.DJ.Spec FormalRV.Framework.BaseCom Matrix in
-/-- ★★★★★★ **THE DEUTSCH–JOZSA PROGRAM MEETS ITS CORPUS SPEC**, ∀ `dim`, ∀ `n`, ∀ secret `a`.
+/-- **THE DEUTSCH–JOZSA PROGRAM MEETS ITS CORPUS SPEC**, ∀ `dim`, ∀ `n`, ∀ secret `a`.
 
 Every ingredient is borrowed: `djC_channel` for the state, `minusProj_minusAt` for the `|−⟩`
 factor, `proj_minusAt_eq` + `recBandAssign_input` for the reset data band, and
@@ -320,7 +320,7 @@ theorem djC_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv)
       = List.range (djN env) := BasisRail.wires_range_zero de F c _ _ hNc
   unfold specTriple
   rw [djC_binders]
-  -- ⚠ the residual `underBinders … []` is DEFINITIONALLY the body, but `rw` is syntactic and
+  -- the residual `underBinders … []` is DEFINITIONALLY the body, but `rw` is syntactic and
   -- cannot see through it (same trap as `CorpusPrimer.kickbackCX_correct`).
   show satisfiesWriter de F c dim
       ((Writer.ketConst false (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))).tensor
@@ -336,7 +336,7 @@ theorem djC_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv)
         = FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (fun _ => false) from rfl,
       djC_channel dim env hn hnd hfit C hC]
   refine satisfiesWriter_of_support de F c dim _ _ (outer_conjTranspose _) ?_
-  -- ★ THE `|−⟩` FACTOR, then the reset data band — the order `Writer.proj` multiplies them.
+  -- THE `|−⟩` FACTOR, then the reset data band — the order `Writer.proj` multiplies them.
   have hmin : (padBand dim (Band.wires de F c (Band.one Space.q (SExpr.var "n")))
         (fun _ => pmMat true))
         * (minusAt dim (djN env) g * (minusAt dim (djN env) g)ᴴ)
@@ -371,12 +371,12 @@ theorem djC_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv)
   exact hband
 
 open FormalRV.Examples.DJ.Spec in
-/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `djC_correct` takes five hypotheses AND a lowering; all six
+/-- **THE ANTI-VACUITY WITNESS.**  `djC_correct` takes five hypotheses AND a lowering; all six
     are inhabited at `n = 1`, `a = 1`, `dim = 3` (the smallest `dim` its own `hfit` admits).  The
     lowering is not assumed — `djProgC_lower` supplies it, so the row is a theorem about a REAL
     circuit (`tobaseCom-refuses-call-transport-vacuous` is the shape this rules out).
 
-    ⚠ The secret is `1`, not `0`: at `a = 0` the oracle is all-`cskip` and the row would hold for
+    The secret is `1`, not `0`: at `a = 0` the oracle is all-`cskip` and the row would hold for
     the trivial reason. -/
 theorem djC_row_is_satisfiable (de : DefEnv) (F : Nat) :
     ∃ C : BaseCom 3, specTriple djCReq de F { vars := [("n", ((1 : Nat) : ℂ))] } 3 C := by
@@ -389,27 +389,27 @@ theorem djC_row_is_satisfiable (de : DefEnv) (F : Nat) :
     refine valN_var _ _ _ _ _ ?_
     simp [Ctx.lookupVar]
 
-/-! ## §7 ★★★★★★ THE `outcomes` COLUMN — `Pr[ c[0,n) = a ] = 1`
+/-! ## §7 THE `outcomes` COLUMN — `Pr[ c[0,n) = a ] = 1`
 
-⚠⚠ **WHY THIS IS A SEPARATE THEOREM AND NOT PART OF `djC_correct`.**  `specTriple` conjoins
+**WHY THIS IS A SEPARATE THEOREM AND NOT PART OF `djC_correct`.**  `specTriple` conjoins
 `requires`/`assumes`/`ensures` and stops; `outcomes` has its own predicate, `Meaning.specOutcomes`.
 So `djC_correct` — which is a `specTriple` — proves the STATE half of this block and says nothing
 about the measurement statistics, even though the statistics are the POINT of Deutsch–Jozsa.  I
 closed that row on 2026-08-23 without flagging the gap and caught it two turns later by counting
 `outcomes` lines; `scripts/surveys/survey_basis_rows.py` now prints the offenders by name.
 
-★ **THE FIX IS THIS THEOREM, NOT A WIDER `specTriple`.**  Folding `specOutcomes` into `specTriple`
+**THE FIX IS THIS THEOREM, NOT A WIDER `specTriple`.**  Folding `specOutcomes` into `specTriple`
 is the owner's stated preference and is a live task, but it is a change to a shared core file with
 two `useq` composition rules over it (`QParamCompose:518`, `:583`), each of which would need a new
 `B.outcomes = B2.outcomes` side condition.  This theorem is what such a fold would CITE, so it is
 worth having either way, and the row's Born line stops being unproved today.
 
-★★ **THE ROUTE IS DJParsed's, TRANSPLANTED — SIX STEPS, EVERY ONE BORROWED.**  `djC_channel` for
+**THE ROUTE IS DJParsed's, TRANSPLANTED — SIX STEPS, EVERY ONE BORROWED.**  `djC_channel` for
 the state; `recBandAssign_rec` for what the record band picked up; `proj_minusAt_eq` for the
 one-sided support off the `|−⟩` wire; `Bridge.bandProj_recWires_support` to fold the cells into the
 band; `bandReadsProb_of_support` to collapse the read to a trace; `trace_minusAt` for `1`.
 
-⚠ **AND THE ONE-SIDED / CONJUGATED DISTINCTION IS THE WHOLE REASON IT IS SHORT.**  A Born read is
+**AND THE ONE-SIDED / CONJUGATED DISTINCTION IS THE WHOLE REASON IT IS SHORT.**  A Born read is
 `trace (P * ρ)`, so it needs `P * ρ = ρ`; an `ensures` needs `P * ρ * Pᴴ = ρ`.  Reaching for the
 `ensures` lemma here is what makes `outcomes` columns look hard. -/
 
@@ -421,7 +421,7 @@ theorem djC_outcomes_pin :
 
 open FormalRV.Examples.DJ.Spec in
 /-- The record band of `DJ.prog` is `[n+1, n+1+n)` — the corpus program's record base is `n+1`,
-    NOT the shipped lane's `rec + n` (§2).  ⚠ `hRec` is a HYPOTHESIS on the caller's `Ctx` because
+    NOT the shipped lane's `rec + n` (§2).  `hRec` is a HYPOTHESIS on the caller's `Ctx` because
     `Ctx.rbase` is a field, not a lookup of a variable called `rec` (`QParamAst:72`). -/
 theorem djC_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (env : VarEnv)
     (hNc : SExpr.evalF de F c (SExpr.var "n") = ((djN env : Nat) : ℂ))
@@ -433,7 +433,7 @@ theorem djC_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (env : VarEnv)
   simp
 
 open FormalRV.Examples.DJ.Spec FormalRV.Framework.BaseCom Matrix in
-/-- ★★★★★★ **THE DEUTSCH–JOZSA PROGRAM'S RECORD BAND READS THE SECRET WITH PROBABILITY 1**, ∀ `dim`,
+/-- **THE DEUTSCH–JOZSA PROGRAM'S RECORD BAND READS THE SECRET WITH PROBABILITY 1**, ∀ `dim`,
     ∀ `n`, ∀ secret `a` — the corpus block's `outcomes` line, as the parsed obligation. -/
 theorem djC_outcomes (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv)
     (hn : 0 < djN env) (hnd : djN env + 1 ≤ dim) (hfit : djN env + 1 + djN env ≤ dim)
@@ -476,8 +476,8 @@ theorem djC_outcomes (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv
   simp [CmpOp.relR, SExpr.evalF]
 
 open FormalRV.Examples.DJ.Spec FormalRV.Framework.BaseCom Matrix in
-/-- ⚠⚠ **ANTI-VACUITY FOR THE BORN COLUMN**, at `n = 1`, `a = 1`, `dim = 3`, with the lowering
-    supplied rather than assumed.  ⚠ `a = 1` again, not `0`: at `a = 0` the record band reads all
+/-- **ANTI-VACUITY FOR THE BORN COLUMN**, at `n = 1`, `a = 1`, `dim = 3`, with the lowering
+    supplied rather than assumed.  `a = 1` again, not `0`: at `a = 0` the record band reads all
     zeros and `Pr[…] = 1` would hold of a program that never ran the oracle. -/
 theorem djC_outcomes_is_satisfiable (de : DefEnv) (F : Nat) :
     ∃ C : BaseCom 3, specOutcomes djCReq de F

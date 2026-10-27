@@ -53,7 +53,7 @@ import FormalRV.Shor.MeasUncomputeValue
 
 namespace FormalRV.Shor.MeasUncomputeAt
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 open FormalRV.Shor.WindowedCircuit FormalRV.Shor.WindowedLookupAdd
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.WindowedEndToEnd
@@ -441,7 +441,7 @@ def CleanLookupAddAtInput (w W bits addrBase ancBase q_start : Nat) (T : Nat →
   ∧ decodeReg (fun i => q_start + 2 * i + 1) bits f
       + T (decodeReg (fun i => addrBase + i) w f) < 2 ^ bits
 
-/-- **★ HEADLINE — the guarded value-spec HOLDS at EVERY word width `W ≤ bits`.**
+/-- **HEADLINE — the guarded value-spec HOLDS at EVERY word width `W ≤ bits`.**
 With the QROM address/ancilla registers off the adder block, the layout-correct
 measured lookup-add `babbushLookupAddAt` realises one lookup-add step on every
 clean input, with the honest decoders

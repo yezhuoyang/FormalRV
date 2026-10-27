@@ -298,7 +298,7 @@ theorem p0_vmid (dim q mb : Nat) (hq : q < dim) (hne : q ≠ mb) (a : Nat → �
   rw [proj_vmid dim q mb hq hne a false, uvec]
   rfl
 
-/-- ★ The stage's channel on the family: the two readings, each a coherent family. -/
+/-- The stage's channel on the family: the two readings, each a coherent family. -/
 theorem channel (dim q mb : Nat) (hq : q < dim) (hmb : mb < dim) (hne : q ≠ mb)
     (a : Nat → ℂ) :
     c_eval (stageCom dim q mb) (vin dim q mb a * (vin dim q mb a)ᴴ) =
@@ -382,7 +382,7 @@ theorem rowAt (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (hg : G
     rw [satisfiesKetStab_eq_full _ _ _ _ _ _ (wires_out F v c hc), vec_out F v c hc r hr]
     rfl
 
-/-- ★ The spectator-framed `gQftStage` given row at its lowered body. -/
+/-- The spectator-framed `gQftStage` given row at its lowered body. -/
 theorem source_row (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
     SourceRow row gDefs F c (v "dim") (stageCom (v "dim") (v "base" + v "k") (v "mb")) := by
   unfold SourceRow RecordRows.Row

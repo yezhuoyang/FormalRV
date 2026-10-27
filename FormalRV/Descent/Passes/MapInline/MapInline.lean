@@ -140,7 +140,7 @@ def walkGadgets (gs : GadgetEnv) (k : Nat) : List GadgetDef → Option (List Gad
       | some b, some ds' => some ({ d with body := b } :: ds')
       | _, _ => none
 
-/-- ★ **Map inlining of a file**: the gadgets, then the program body; unchanged when no call is
+/-- **Map inlining of a file**: the gadgets, then the program body; unchanged when no call is
 non-affinely placed.  The inlining depth is the number of gadgets plus one, enough for any
 non-recursive mapped closure. -/
 def mapInline (gs : GadgetEnv) (prog : Circ) : Option (GadgetEnv × Circ) :=

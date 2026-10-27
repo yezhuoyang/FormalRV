@@ -56,7 +56,7 @@ import FormalRV.Arithmetic.Windowed.WindowedCircuitCorrect
 
 namespace FormalRV.Shor.MeasUncomputeValue
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 open FormalRV.Shor.WindowedCircuit FormalRV.Shor.WindowedLookupAdd
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.WindowedEndToEnd
@@ -342,7 +342,7 @@ def CleanLookupAddInput (w bits addrBase ancBase q_start : Nat) (T : Nat → Nat
 /-! ## §6. HEADLINE: the guarded spec HOLDS on the true regime (`W = 1`,
 `outBase = q_start + 2`). -/
 
-/-- **★ HEADLINE — the guarded value-spec HOLDS.**  At the (unique, see §7)
+/-- **HEADLINE — the guarded value-spec HOLDS.**  At the (unique, see §7)
 honest layout — `W = 1`, `outBase = q_start + 2` — with the QROM registers
 off the adder block, the measured lookup-add `babbushLookupAdd` realises one
 lookup-add step on every clean input, with the honest decoders

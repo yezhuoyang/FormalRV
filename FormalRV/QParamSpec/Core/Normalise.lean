@@ -1,7 +1,7 @@
 /-
   FormalRV.QParamSpec.Core.Normalise — `normE`, the ℕ-SOUND wire-expression normaliser, and its soundness.
 
-  ⚠ THIS IS ALL THAT SURVIVES OF `FormalRV/QParamSpec/Core/Syntax.lean`.  That module defined `SCirc`, a
+  THIS IS ALL THAT SURVIVES OF `FormalRV/QParamSpec/Core/Syntax.lean`.  That module defined `SCirc`, a
   SECOND surface AST with its own elaborator (`Core/Elab.lean`), sitting beside the `.qprog`
   parser — two concrete syntaxes for one circuit language, which is the shape
   `one-canonical-proof-path-no-second-rail` forbids.  `FormalRV/QParamSpec/Parser.lean` is now the ONE
@@ -23,7 +23,7 @@ set_option relaxedAutoImplicit false
 
 /-- Constant-fold and apply unit/zero laws to a wire expression.
 
-    ⚠ EVERY RULE HERE IS ℕ-SOUND, and `sub` is where that matters: `0 - b = 0` and `a - 0 = a` both
+    EVERY RULE HERE IS ℕ-SOUND, and `sub` is where that matters: `0 - b = 0` and `a - 0 = a` both
     hold in ℕ, but `a - b + b = a` does NOT, so no such rule appears.  ℕ truncation is the same trap
     `affineOf` refuses `sub` for. -/
 def normE : GExpr → GExpr
@@ -66,19 +66,19 @@ def normE : GExpr → GExpr
       | a', b' => .mod a' b'
   | .idx n i => .idx n (normE i)
   | .tableMax n b => .tableMax n (normE b)
-  -- ★ THE CONDITIONAL FOLDS ONLY WHEN THE COMPARISON IS CLOSED — the honest half of
+  -- THE CONDITIONAL FOLDS ONLY WHEN THE COMPARISON IS CLOSED — the honest half of
   -- `Core/PlacementLimit.lean` §1: at a symbolic band width it CANNOT fold, and pretending
   -- otherwise is what that file refutes.  Both sides literal ⇒ the branch is decided.
   | .ifLt x y a b =>
       match normE x, normE y with
       | .lit p, .lit q => if p < q then normE a else normE b
       | x', y'         => .ifLt x' y' (normE a) (normE b)
-  -- ★ A RECORD BAND NORMALISES ITS THREE INDEX EXPRESSIONS AND NOTHING ELSE.  There is no fold to
+  -- A RECORD BAND NORMALISES ITS THREE INDEX EXPRESSIONS AND NOTHING ELSE.  There is no fold to
   -- do at the node: the VALUE depends on the register contents, which no environment here fixes,
   -- so folding one would be inventing a reading of a record this pass cannot see.
   | .recBand lo hi st => .recBand (normE lo) (normE hi) (normE st)
 
-/-- ★★★ **SOUNDNESS — `normE` CHANGES NO VALUE, IN ANY ENVIRONMENT.**  This is what lets the
+/-- **SOUNDNESS — `normE` CHANGES NO VALUE, IN ANY ENVIRONMENT.**  This is what lets the
     elaborator normalise a placed wire without changing what the circuit means. -/
 theorem normE_eval : ∀ (e : GExpr) (env : VarEnv) (aenv : ArrEnv),
     (normE e).eval env aenv = e.eval env aenv := by

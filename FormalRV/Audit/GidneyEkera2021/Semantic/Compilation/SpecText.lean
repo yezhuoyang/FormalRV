@@ -37,7 +37,7 @@ spec_transport_def geSpecs from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 #spec_text_transport "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   to "FormalRV/Audit/GidneyEkera2021/GE2021.qppm" logical bare []
 
-/-- ★★★ **The artifact's spec rows are the source's spec rows, transported by P8**: the artifact's
+/-- **The artifact's spec rows are the source's spec rows, transported by P8**: the artifact's
 blocks, in order, are exactly what `transportAll` makes of the source rows along `geSpecs_plan`,
 every gadget row with its own logical-error term at the formals `geSpecs_formals` reads from the
 artifact, and the program row with `programLterm`. -/
@@ -45,13 +45,13 @@ theorem specs_are_the_transport :
     transportAll (some programLterm) geSpecs_formals geSpecs_source geSpecs_plan = some geSpecs_artifact := by
   qppm_kernel_rfl
 
-/-- ★★ **Every source spec row is the origin of exactly one artifact row**, and only the last
+/-- **Every source spec row is the origin of exactly one artifact row**, and only the last
 artifact row is the program's. -/
 theorem source_specs_used_once :
     usedOnce geSpecs_plan geSpecs_source.length = true ∧ programLast geSpecs_plan = true := by
   decide
 
-/-- ★★ **The artifact specifies exactly its gadgets, in order, then its program** — the gadgets
+/-- **The artifact specifies exactly its gadgets, in order, then its program** — the gadgets
 `gadgets_are_the_compilation` pins to the source's. -/
 theorem spec_units :
     geSpecs_artifact.map (·.1) = geArtifact.gadgets.map (·.name) ++ ["program"] := by

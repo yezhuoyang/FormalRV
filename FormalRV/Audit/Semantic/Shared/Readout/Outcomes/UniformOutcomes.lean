@@ -1,6 +1,6 @@
 /-
   FormalRV.Audit.UniformOutcomes —
-  ★★★★★★★★ **A MEASURED RECORD BAND READS EVERY VALUE WITH PROBABILITY `2^-m`.**
+  **A MEASURED RECORD BAND READS EVERY VALUE WITH PROBABILITY `2^-m`.**
 
   The `outcomes` column of the three papers has exactly NINE lines.  Four are deterministic
   (`Pr[c[...] = v] = 1`) and all four are proved.  The remaining five are genuinely probabilistic:
@@ -20,7 +20,7 @@
   `[cb, cb+m)`.  Reading it at ANY value `v` gives `2^-m` — no hypothesis on `v` at all, which is
   what makes it a UNIFORM law rather than a value-specific one.
 
-  ⚠ THE `Pr = 0` SIDE IS WHAT MAKES IT WORK.  The tree had only `bandReadsProb_of_support` (the
+  THE `Pr = 0` SIDE IS WHAT MAKES IT WORK.  The tree had only `bandReadsProb_of_support` (the
   projector fixes the state ⇒ probability = trace).  A mixture needs the OTHER side too: the branch
   whose top slot disagrees with `v` must ANNIHILATE.  That is `bandProj_mul_f_to_vec`, built for
   `TrivialCircuitFailsTheOutcomesColumn` — the same lemma, reused.
@@ -47,7 +47,7 @@ theorem bandProj_singleton (dim w : Nat) (b : Bool) :
   show (1 : Square dim) * BaseUCom.proj w dim b = _
   rw [Matrix.one_mul]
 
-/-- ★★★ **THE APPEND LAW.**  `bandProj` folds left over the band's `zipIdx`, so appending one wire
+/-- **THE APPEND LAW.**  `bandProj` folds left over the band's `zipIdx`, so appending one wire
 multiplies on the RIGHT by its projector — at index `ws.length`, which is exactly the bit position
 the new wire carries. -/
 theorem bandProj_append_one (dim : Nat) (ws : List Nat) (w : Nat) (bitAt : Nat → Bool) :
@@ -57,7 +57,7 @@ theorem bandProj_append_one (dim : Nat) (ws : List Nat) (w : Nat) (bitAt : Nat �
   rw [List.zipIdx_append, List.foldl_append]
   simp [bandProj]
 
-/-- ★ …and the record band peels the same way. -/
+/-- …and the record band peels the same way. -/
 theorem recWires_succ (cb m : Nat) :
     FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb (m + 1)
       = FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb m ++ [cb + m] := by
@@ -72,7 +72,7 @@ theorem recWires_length (cb m : Nat) :
 
 /-! ## §2  A PROJECTOR ABOVE THE BAND EITHER FIXES THE MIXTURE OR KILLS IT.
 
-⚠ Both directions are needed, and only one existed in the tree.  `bandMix dim cb m` varies the
+Both directions are needed, and only one existed in the tree.  `bandMix dim cb m` varies the
 slots `[cb, cb+m)` and NOTHING else, so a wire at or above `cb + m` still reads `g w` in every
 branch — hence the two-way `if`. -/
 theorem proj_bandMix (dim : Nat) (cb w : Nat) (hw : w < dim) (b : Bool) :
@@ -108,15 +108,15 @@ theorem proj_bandMix (dim : Nat) (cb w : Nat) (hw : w < dim) (b : Bool) :
         rfl
       · rw [if_neg h, if_neg h, if_neg h, add_zero, smul_zero]
 
-/-! ## §3  ★★★★★★★★ THE UNIFORM LAW. -/
+/-! ## §3  THE UNIFORM LAW. -/
 
-/-- ★★★★★★★★ **A MEASURED BAND READS EVERY VALUE WITH PROBABILITY `2^-m`.**
+/-- **A MEASURED BAND READS EVERY VALUE WITH PROBABILITY `2^-m`.**
 
 No hypothesis on `v`: that is what makes this the UNIFORM law.  The two hypotheses are the band
 fitting the register and the band being clean on the input — both `requires` conjuncts wherever a
 `.prog` block measures.
 
-★ The induction is the band's own recursion: the top slot's projector kills exactly one of the two
+The induction is the band's own recursion: the top slot's projector kills exactly one of the two
 branches (§2), and the survivor is the IH at width `m`. -/
 theorem bandMix_reads_uniformly (dim cb : Nat) :
     ∀ (m v : Nat) (g : BasisFn), (∀ i : Nat, i < m → cb + i < dim) →
@@ -179,9 +179,9 @@ theorem bandMix_reads_uniformly (dim cb : Nat) :
               = ((1 : ℂ) / 2) ^ m from this, smul_eq_mul]
           ring
 
-/-! ## §V  ⚠⚠ ANTI-VACUITY — the law is about a MIXTURE, not a basis state. -/
+/-! ## §V  ANTI-VACUITY — the law is about a MIXTURE, not a basis state. -/
 
-/-- ★★ **A PURE STATE DOES NOT READ UNIFORMLY.**  At `m = 1` the mixture reads `1/2`; the pure
+/-- **A PURE STATE DOES NOT READ UNIFORMLY.**  At `m = 1` the mixture reads `1/2`; the pure
 state `bandMix … 0` (which IS `pureOf`) reads its own value with probability `1`.  So the law is
 not a restatement of `bandReadsProb_of_support`. -/
 theorem uniform_is_not_the_deterministic_law : ((1 : ℂ) / 2) ^ 1 ≠ ((1 : ℂ) / 2) ^ 0 := by

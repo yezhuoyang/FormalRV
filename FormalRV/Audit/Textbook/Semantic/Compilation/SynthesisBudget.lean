@@ -65,7 +65,7 @@ theorem qftLoopR_eval (w : Nat → ℝ) (ae : ArrEnv) (env : VarEnv) (n : Nat)
   simp only [List.sum_map_mul_left]
   ring
 
-/-- ★★ **The instantiated artifact's certified synthesis budget** is at most the transform's
+/-- **The instantiated artifact's certified synthesis budget** is at most the transform's
 depth-weighted budget, at every parameter point and fuel at which it instantiates. -/
 theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (m : Nat)
     (hm : (GExpr.var "m").eval env aenv = m) {Gp : List QParamPPMAST}
@@ -77,7 +77,7 @@ theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (m : Nat)
   apply qftLoopR_eval
   simpa [nexpr_eval] using hm
 
-/-- ★★ **The printed budget is at least the depth-weighted budget**, when every `synthEps[k]` is
+/-- **The printed budget is at least the depth-weighted budget**, when every `synthEps[k]` is
 at least `w k`. -/
 theorem qftBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (m : Nat) (w : Nat → ℝ)
     (hm : c.lookupVar "m" = (m : ℂ)) (hsyn : ∀ k, w k ≤ (c.lookupArr "synthEps" k).re) :

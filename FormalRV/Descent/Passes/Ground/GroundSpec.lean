@@ -22,7 +22,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 
-/-- ★★★★ **The printed artifact meets the source's specification**, within the synthesis budget
+/-- **The printed artifact meets the source's specification**, within the synthesis budget
 of its instantiation, at every fuel whose footprint fits the layout. -/
 theorem endpoint_spec {gs : GadgetEnv} {policy : Synthesis.Policy}
     {eps : Synthesis.Request → ℝ} {genvC : PPMGadgetEnv} {ae : ArrEnv}
@@ -40,7 +40,7 @@ theorem endpoint_spec {gs : GadgetEnv} {policy : Synthesis.Policy}
   obtain ⟨actual, Cs, ε, Gp, hden, hinst, hε, hs, hcap⟩ := hE.2 f F sites r hfit hB hR
   exact ⟨actual, ε, Gp, hden, hinst, hε, transport (hsrc Cs hs) hcap⟩
 
-/-- ★★★★ **The printed artifact's outcomes**: on every valid input meeting `assumes` with clean
+/-- **The printed artifact's outcomes**: on every valid input meeting `assumes` with clean
 records, each probability the source bounds is within the synthesis budget of a value meeting
 the bound — the budget itself, with no dimension factor. -/
 theorem endpoint_outcomes {gs : GadgetEnv} {policy : Synthesis.Policy}

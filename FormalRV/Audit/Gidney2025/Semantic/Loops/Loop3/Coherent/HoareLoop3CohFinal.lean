@@ -50,7 +50,7 @@ theorem lin_eq_lout_gen (V : String → Nat) (G : HoareReadoutContracts.Geometry
   rw [HoareMzFramedRow.lin_off V 0 z q (fun k hk ↦ ⟨hr k hk, hc k hk⟩),
     HoareMzFramedRow.lout_off V 0 z q (fun k hk ↦ ⟨hr k hk, hc k hk⟩)]
 
-/-- ★ The Z readout, read from its parsed row, leaves a pair with a zero rail and zero records
+/-- The Z readout, read from its parsed row, leaves a pair with a zero rail and zero records
 unchanged. -/
 theorem mz_pair_gen (F : Nat) (c0 : Ctx) (V : String → Nat) (hvm : HoareMzFramedRow.Values c0 V)
     (G : HoareReadoutContracts.Geometry V) (f g : Nat → Bool)
@@ -218,7 +218,7 @@ theorem final_adm (M z d : Nat) :
       HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), lab0_ite]
     simp (disch := omega) only [if_pos, if_neg, ite_self]
 
-/-- ★ The final Z readout, from its parsed framed row, keeps the last trip's family. -/
+/-- The final Z readout, from its parsed framed row, keeps the last trip's family. -/
 theorem final_stage (a : Idx → ℂ) (rho : DensityMat (v "dim"))
     (I : BrInv (recW v (v "W3a" - 2) 0) (tripBands v (v "W3a" - 2)) (S0 v)
       (tripAmp T v (recW v (v "W3a" - 2) 0).length a) (tripLab T v (v "W3a" - 2) 0) rho)
@@ -264,7 +264,7 @@ theorem final_stage (a : Idx → ℂ) (rho : DensityMat (v "dim"))
           f g hf.1 hf.2 hg.1 hg.2))
   exact I1.congr' hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
 
-/-- ★★ The whole lowered `gLoop3` on the parsed input family. -/
+/-- The whole lowered `gLoop3` on the parsed input family. -/
 theorem parent_inv (a : Idx → ℂ) :
     BrInv (tripsW v (v "W3a" - 2)) (tripBands v (v "W3a" - 2)) (S0 v) (tripAmp T v (nRec v) a)
         (tripLab T v (v "W3a" - 2) 0)
@@ -346,7 +346,7 @@ theorem tripLab_off (M z d q : Nat) (hq : q ∉ tripsW v (v "W3a" - 2)) :
   unfold tripLab labAt
   rw [recW_zero, writeBits_notMem _ _ _ _ hq, HoareLoop3A2InnerInvariant.accumulator_zero]
 
-/-- ★ On every wire the `ensures` leaves unnamed, both labels are clean. -/
+/-- On every wire the `ensures` leaves unnamed, both labels are clean. -/
 theorem labels_unnamed (rec M z d q : Nat) (hq : q < v "dim") (hn : q ∉ outWires v) :
     tripLab T v (v "W3a" - 2) 0 M (z, d) q = false ∧
       outLab v (HoareUnloop3Coherent.oldN T (v "w3") (v "i") d (v "W3a" - 2)) rec z d q = false := by
@@ -373,7 +373,7 @@ theorem labels_unnamed (rec M z d q : Nat) (hq : q < v "dim") (hn : q ∉ outWir
       HoareConstAddCoherent.writeBits_ite1, HoareConstAddCoherent.writeBits_ite3]
     simp (disch := omega) only [if_pos, if_neg]
 
-/-- ★ On every wire the `ensures` names, the last trip's label is the `ensures` label. -/
+/-- On every wire the `ensures` names, the last trip's label is the `ensures` label. -/
 theorem labels_named (rec z d q : Nat) (hd : d < 2 ^ (v "W3a" * v "w3")) (hq : q < v "dim")
     (hn : q ∈ outWires v) :
     tripLab T v (v "W3a" - 2) 0
@@ -453,7 +453,7 @@ theorem recPos_ge_cb (v : String → Nat) (h : HoareLoop3Layout.Layout v) (t : N
     have := (HoareLoop3RoundCalls.record_geometry v h (n + 2) (by omega) (by omega)).1
     omega
 
-/-- ★ The given band's wires are the records at `l3RecPos`. -/
+/-- The given band's wires are the records at `l3RecPos`. -/
 theorem given_wires (G : Nat) (cc : Ctx) (v : String → Nat) (hw : ∀ s, cc.lookupVar s = (v s : ℂ))
     (h : HoareLoop3Layout.Layout v) (htop : v "top" ≤ v "cb") (hrb : cc.recBase = v "top") :
     (Band.mapped .c "t" NE (recPosE.sub (.var "top"))).wires l3Defs (G + 1) cc = givenW v := by
@@ -567,7 +567,7 @@ end row
 #verify_clean basis_at
 #verify_clean named_iff
 
-/-- ★★ The coherent `gLoop3` row at one binding of its parsed binders. -/
+/-- The coherent `gLoop3` row at one binding of its parsed binders. -/
 theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
     (hw : ∀ s, cc.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -700,7 +700,7 @@ theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
         Finset.mem_range.mp (Finset.mem_product.mp hx).2
       exact labels_named _ cc w hw h aenv ht T hT hold (w "rec") x.1 x.2 q hd hq hn
 
-/-- ★★★ The coherent `gLoop3` source row at the lowered parent, from its callees' parsed
+/-- The coherent `gLoop3` source row at the lowered parent, from its callees' parsed
 rows alone. -/
 theorem l3_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

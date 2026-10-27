@@ -7,7 +7,7 @@
 
       W.  band fits; n ≥ 1.
       S.  QFT_n : |x⟩ ↦ 2^(−n/2) Σ_{y<2^n} e^(2πi·xy/2^n)|y⟩;  IQFT_n ∘ QFT_n = id.
-          ⚠ STATE THE BIT REVERSAL EXPLICITLY — `Circ` has no swap constructor, so the gadget
+          STATE THE BIT REVERSAL EXPLICITLY — `Circ` has no swap constructor, so the gadget
           realises the transform *up to bit reversal*; a spec omitting it is FALSE.
       A.  none borrowed.
       R.  count: n H + n(n−1)/2 controlled phase rotations | depth: O(n) under the standard
@@ -84,7 +84,7 @@ open FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment (measFreeB flattenU)
 open FormalRV.QParam
 open Matrix
 
--- ⚠ `open FormalRV.SQIRPort` is DELIBERATELY not used: that namespace has its own `uc_eval` and
+-- `open FormalRV.SQIRPort` is DELIBERATELY not used: that namespace has its own `uc_eval` and
 -- its own `BaseUCom`, and opening it alongside `FormalRV.Framework` makes both names ambiguous —
 -- the exact "two rails, one name" hazard `NORM.md` §4 is about. Every SQIRPort object below is
 -- named in full, so which `uc_eval` a statement is about is never in doubt.
@@ -101,7 +101,7 @@ The textbook inverse-QFT phase ladder, written once, parametrically, in `Circ`:
       for j = t+1 .. n-1:  cphase j t (j - t)      -- controlled phase −π/2^(j−t)
       H t
 
-⚠ **THE BIT REVERSAL IS ABSENT AND CANNOT BE PRESENT.** `Circ`'s eighteen constructors
+**THE BIT REVERSAL IS ABSENT AND CANNOT BE PRESENT.** `Circ`'s eighteen constructors
 (`GateLang.lean:142`) contain no SWAP, and a swap is not derivable: `CX a b ⨾ CX b a ⨾ CX a b`
 would do it, but the ladder's register is in superposition and the exercise's point is that the
 gadget realises the transform *up to* the permutation, which §5 states and §7 proves is not
@@ -193,7 +193,7 @@ theorem elab_iqftLadder_zero (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env :
     elabAt genv aenv (f + 5) env (iqftLadder nv tv jv) = Circ.skip := by
   rw [elab_iqftLadder genv aenv f env nv tv jv htn hjt, h0, unrollDown_zero]
 
-/-- ⚠★★★★ **THE `W` CONDITION IS LOAD-BEARING — AND ITS FAILURE IS SILENT.** Drop the binder
+/-- **THE `W` CONDITION IS LOAD-BEARING — AND ITS FAILURE IS SILENT.** Drop the binder
     condition `tv ≠ nv` and the gadget still elaborates, still lowers, still costs — but every rung
     has VANISHED: the inner loop's upper bound `nv` now reads the loop BINDER, so its trip count is
     `t − (t+1) = 0` at every target. The captured gadget is exactly `SPECS.md` §B1's Hadamard layer,
@@ -241,7 +241,7 @@ noncomputable def downCom (dim base n : Nat) : BaseCom dim → Nat → BaseCom d
   | seed, 0 => seed
   | seed, k + 1 => downCom dim base n (Com.useq seed (ladderCom dim base n k)) k
 
-/-- **THE RUNG-CHAIN LOWERING.** ⚠ This is the arm that makes the exercise possible at all:
+/-- **THE RUNG-CHAIN LOWERING.** This is the arm that makes the exercise possible at all:
     `Circ.cphase = ctrl _ (Rz _ _)` hits `toBaseCom`'s dedicated controlled-phase arm
     (`GateLangLower.lean:96-118`), whose emitted term is DEFINITIONALLY
     `Framework.BaseUCom.controlled_Rz` — the very constant `FormalRV/QFT` proves the IQFT about.
@@ -356,7 +356,7 @@ theorem uc_eval_rungCom (dim : Nat) (hd : 0 < dim) (t : Nat) :
       simp only [List.foldl_cons, List.foldl_nil, Nat.zero_add]
       rw [show t + 1 + m - t = m + 1 from by omega]
 
-/-- ⚠ **THE TREE HAS TWO `controlled_Rz`s.** `FormalRV.SQIRPort.controlled_Rz`
+/-- **THE TREE HAS TWO `controlled_Rz`s.** `FormalRV.SQIRPort.controlled_Rz`
     (`QPE/ControlledGates.lean:129`) and `FormalRV.Framework.BaseUCom.controlled_Rz`
     (`QPE/QPE.lean:50`) are separate constants with identical bodies — the QFT column's fold lemma
     is stated about the first, and `Circ.toBaseCom`'s controlled-phase arm emits the second. They
@@ -400,7 +400,7 @@ theorem uc_eval_downCom (n : Nat) (hn : 0 < n) :
             * uc_eval (UCom.seq (flattenU seed) (flattenU (ladderCom n 0 n k))) = _
       rw [uc_eval_seq, uc_eval_ladderCom n hn k, Matrix.mul_assoc]
 
-/-- **★★★★★ THE LAYER-2 FACT — THE LADDER IS THE IQFT, UP TO BIT REVERSAL.**
+/-- **THE LAYER-2 FACT — THE LADDER IS THE IQFT, UP TO BIT REVERSAL.**
 
     On the basis state `|f⟩` the bit-reversal-free chain acts as the ideal inverse Fourier
     transform applied to the BIT-REVERSED input. Both halves of `SPECS.md` §H1's `S` warning are
@@ -458,7 +458,7 @@ theorem circUnitary_iqftLadder (genv : GadgetEnv) (aenv : ArrEnv) (f dim : Nat) 
   rw [circUnitary?_eq, iqftLadder_lowers genv aenv f dim env nv tv jv htn hjt 0 n hn]
   exact comUnitary_of_measFreeB _ (measFreeB_downCom dim 0 n n Com.cskip rfl)
 
-/-- **★★★★★★ THE C-SPEC (`SPECS.md` §H1 `S`), IN VECTOR FORM.**
+/-- **THE C-SPEC (`SPECS.md` §H1 `S`), IN VECTOR FORM.**
 
     For every width `n ≥ 1`, at every basis input `f`, the unitary that the canonical path extracts
     from the gadget maps `|f⟩` to the ideal inverse-Fourier transform of the BIT-REVERSED input.
@@ -474,7 +474,7 @@ theorem qft_S (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
   rw [(Option.some.inj hU).symm]
   exact downCom_acts n hn0 g
 
-/-- **★★★★★★ THE C-SPEC, IN THE SPEC'S OWN ENTRY FORM.**
+/-- **THE C-SPEC, IN THE SPEC'S OWN ENTRY FORM.**
 
         (U · |x⟩)_y  =  2^(−n/2) · exp(−2πi · x' · y / 2ⁿ),   x' = bitRev n x
 
@@ -498,13 +498,13 @@ theorem qft_S_entry (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
   rw [this]
   rfl
 
-/-- ⚠★★ **NON-VACUITY OF §5: THE HYPOTHESIS `hU` IS SATISFIABLE, AND THE DEFAULT ENTRY POINT
+/-- **NON-VACUITY OF §5: THE HYPOTHESIS `hU` IS SATISFIABLE, AND THE DEFAULT ENTRY POINT
     DISCHARGES IT.** `Elab.depth (iqftLadder …) = 5`, which is exactly the fuel `circUnitary?`
     supplies by default — so `circUnitary? n (iqftLadder nv tv jv) env` with every optional argument
     left alone is the call this exercise's C-spec is about. -/
 theorem depth_iqftLadder (nv tv jv : String) : depth (iqftLadder nv tv jv) = 5 := rfl
 
-/-- **★★★★ THE C-SPEC WITH NO HYPOTHESIS ON `U` AT ALL.** The path RETURNS a unitary, and that
+/-- **THE C-SPEC WITH NO HYPOTHESIS ON `U` AT ALL.** The path RETURNS a unitary, and that
     unitary is the inverse Fourier transform of the bit-reversed input. Nothing is assumed: a
     vacuous reading of §5 is impossible. -/
 theorem qft_S_total (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
@@ -586,7 +586,7 @@ The RESOURCE path. It shares only elaboration with §4-§5: nothing below mentio
 or `uc_eval`, and nothing above mentions `Cost`. `Circ.cost?` (`GateLang.lean:1187`) is the repo's
 own cost walk; this file does not define a second one.
 
-⚠ `Cost` has no algebraic instances in the repo, so the four monoid facts the loop's accumulator
+`Cost` has no algebraic instances in the repo, so the four monoid facts the loop's accumulator
 needs are proved here, field-wise, once. -/
 
 private theorem cost_add_assoc (a b c : Cost) : (a + b) + c = a + (b + c) := by
@@ -756,7 +756,7 @@ theorem rsum_zero_closed (n : Nat) :
 def qftCost (n : Nat) : Cost :=
   { cliff := n + n * (n - 1), t := 2 * (n - 1), rot := (n - 1) * (n - 2) }
 
-/-- **★★★★★ THE R-SPEC, COUNT (`SPECS.md` §H1 `R`).** ∀ n, ∀ env, ∀ aenv, ∀ genv, ∀ fuel ≥ 5. -/
+/-- **THE R-SPEC, COUNT (`SPECS.md` §H1 `R`).** ∀ n, ∀ env, ∀ aenv, ∀ genv, ∀ fuel ≥ 5. -/
 theorem qft_R_count (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (nv tv jv : String) (htn : (tv == nv) = false) (hjt : (jv == tv) = false)
     (n : Nat) (hn : (GExpr.var nv).eval env aenv = n) :
@@ -810,7 +810,7 @@ theorem qft_R_count_reading (n : Nat) :
 
 /-! ## §8. NON-VACUITY — a state it MOVES, and the configuration where the spec is FALSE -/
 
-/-- ⚠★ **N, "moves": `|0…0⟩ ↦` UNIFORM.** At the all-zero input every output amplitude is
+/-- **N, "moves": `|0…0⟩ ↦` UNIFORM.** At the all-zero input every output amplitude is
     `1/√2ⁿ` — so the gadget contains `SPECS.md` §B1's parallel-Hadamard claim as the `x = 0` case,
     exactly as `N` says. ∀ n ≥ 1, ∀ y. -/
 theorem qft_N_moves (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
@@ -829,7 +829,7 @@ theorem qft_N_moves (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
   rw [hz]
   norm_num
 
-/-- ⚠★★ …and the output is **not** the input: at `y = 1` the gadget's output amplitude is nonzero
+/-- …and the output is **not** the input: at `y = 1` the gadget's output amplitude is nonzero
     while `|0…0⟩`'s is zero. So the gadget is not the identity and not `skip` — the claim has
     content. -/
 theorem qft_N_not_identity (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
@@ -855,7 +855,7 @@ theorem qft_N_not_identity (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : V
 
 /-! ### N, "false at": OMITTING THE BIT REVERSAL, REFUTED AT `n = 2`
 
-⚠ The three `rfl`s below evaluate `funbool_to_nat` at a CLOSED assignment. That is deliberate and
+The three `rfl`s below evaluate `funbool_to_nat` at a CLOSED assignment. That is deliberate and
 unavoidable: `SPECS.md` §H1's `N` demands a *named configuration where the spec is false*, and a
 refutation of a ∀-statement IS a concrete witness. Everything the file CLAIMS is ∀-parametric
 (§5, §6, §7); only this counterexample is concrete, and it is a `¬`, so no vacuity can hide in it. -/
@@ -868,13 +868,13 @@ theorem funbool_gWit : funbool_to_nat 2 gWit = 1 := rfl
 
 theorem funbool_bitRev_gWit : funbool_to_nat 2 (bitRev 2 gWit) = 2 := rfl
 
-/-- ⚠★★★★ **N, "false at" (`SPECS.md` §H1): THE BIT-REVERSAL-FREE READING OF `S` IS FALSE.**
+/-- **N, "false at" (`SPECS.md` §H1): THE BIT-REVERSAL-FREE READING OF `S` IS FALSE.**
 
     At `n = 2` the canonical path's own unitary does NOT satisfy
 
         uc_eval U * |x⟩ = IQFT_matrix 2 * |x⟩     (i.e. `S` with the bit reversal dropped)
 
-    So the ⚠ in `SPECS.md` is not a stylistic warning: a spec omitting the permutation is refuted,
+    So the in `SPECS.md` is not a stylistic warning: a spec omitting the permutation is refuted,
     not merely unproved. The two sides are the Fourier columns at `x = 1` and `x = 2`, which differ
     already at output index `y = 2` (`−1` against `+1`, after the common normalisation). -/
 theorem qft_N_bitRev_required (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (U : BaseUCom 2)
@@ -911,7 +911,7 @@ theorem qft_N_bitRev_required (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (U : 
     Complex.exp_neg, Complex.exp_neg, Complex.exp_pi_mul_I, Complex.exp_two_pi_mul_I] at eexp
   norm_num at eexp
 
-/-- ⚠★★★★ **THE REFUTATION, WITH NOTHING ASSUMED.** The same statement as
+/-- **THE REFUTATION, WITH NOTHING ASSUMED.** The same statement as
     `qft_N_bitRev_required` with its hypothesis discharged: the path DOES return a unitary at
     `n = 2`, and that unitary refutes the bit-reversal-free reading. A vacuous reading of the
     refutation is therefore impossible. -/
@@ -924,7 +924,7 @@ theorem qft_N_bitRev_required_total (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
 
 /-! ## §9. THE R-SPEC, PART 2 — DEPTH, AND THE REFUTATION OF THE SPEC'S DEPTH CLAUSE
 
-⚠ **The shipped depth analysis cannot see this circuit.** `Layering.toffoliDepth` counts TOFFOLI
+**The shipped depth analysis cannot see this circuit.** `Layering.toffoliDepth` counts TOFFOLI
 layers (`Layering.lean:180`) and the QFT ladder contains no Toffoli, so it reports `0` for every
 width — true, and useless. The ASAP schedule below is the SAME greedy rule over the SAME shipped
 supports walk `Layering.opSupports` (which already carries the accumulated `ctrl` wires, so a
@@ -1231,11 +1231,11 @@ theorem foldSum_closed (n : Nat) : ∀ k, k ≤ n →
       ring_nf
       omega
 
-/-- **★★★★★ THE R-SPEC, DEPTH — AND THE SPEC'S DEPTH CLAUSE IS FALSE.**
+/-- **THE R-SPEC, DEPTH — AND THE SPEC'S DEPTH CLAUSE IS FALSE.**
 
     The ASAP depth of the gadget under the standard schedule is `Σ_{t<n} (n − t)`, and
 
-    ⚠ **that is exactly its operation count**: the schedule extracts NO parallelism whatsoever.
+    **that is exactly its operation count**: the schedule extracts NO parallelism whatsoever.
     Every consecutive pair of operations shares a wire — the rungs of one ladder all touch their
     target, the ladder's `H` touches it too, and the next ladder's first rung touches BOTH the old
     target and the new one — so the whole program is a single chain.
@@ -1279,7 +1279,7 @@ theorem qft_R_depth_closed (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : V
 `NORM.md` §3: anything the path cannot reach is a **merge to be made**, never a second rail. Two
 gaps are open after this exercise, and neither is worked around anywhere above. -/
 
-/-- ⚠★★★★ **PATH GAP 1 — `Circ` CANNOT WRITE THE FORWARD QFT, AND `.inv` DOES NOT HELP.**
+/-- **PATH GAP 1 — `Circ` CANNOT WRITE THE FORWARD QFT, AND `.inv` DOES NOT HELP.**
 
     `SPECS.md` §H1's `S` also asks for `IQFT_n ∘ QFT_n = id`. The obstruction is exact and is
     proved here, not asserted:
@@ -1294,7 +1294,7 @@ theorem inv_does_not_conjugate_Rz (q k : GExpr) :
     Circ.reverse (Circ.Rz q k) = Circ.Rz q k ∧ Circ.reverseOk (Circ.Rz q k) = false :=
   ⟨rfl, rfl⟩
 
-/-- ⚠★★★ **…AND THE ANGLE SET IS ONE-SIDED.** Every angle `Circ.toBaseCom` can emit for an `Rz`
+/-- **…AND THE ANGLE SET IS ONE-SIDED.** Every angle `Circ.toBaseCom` can emit for an `Rz`
     leaf is `−π/2^k`, which is STRICTLY NEGATIVE at every `k`. The adjoint of the ladder needs
     `+π/2^k`. So no single `Rz` leaf, at any parameter, is the adjoint of another. -/
 theorem rz_angle_neg (k : Nat) : -(Real.pi / (2 : ℝ) ^ k) < 0 := by
@@ -1302,7 +1302,7 @@ theorem rz_angle_neg (k : Nat) : -(Real.pi / (2 : ℝ) ^ k) < 0 := by
   have : (0 : ℝ) < Real.pi / (2 : ℝ) ^ k := div_pos Real.pi_pos h2
   linarith
 
-/-- ★★★ **THE CONSTRUCTIVE HALF OF THE MERGE.** The gap is closable without a new constructor,
+/-- **THE CONSTRUCTIVE HALF OF THE MERGE.** The gap is closable without a new constructor,
     because `Rz` is `diag(1, e^{iλ})` (`U_Rz λ = R 0 0 λ`, `QuantumGate.lean:106`) and therefore
     `2π`-periodic: chaining the phases `−π/2^j` for `j = 0 … k` gives total angle
     `−2π + π/2^k`, which is `+π/2^k` modulo `2π`. This is that arithmetic identity — the piece a
@@ -1326,7 +1326,7 @@ Every public declaration of this module, through the repo's own proof gate: no `
 `native_decide`, no new axiom. (`#verify_clean` prints the axiom set it accepted; the build log is
 the receipt, and an EXIT code is reported alongside it — a clean print alone is not a build.)
 
-⚠ Gate 1 of the exercise brief also forbids `decide`. There is none: the only closed evaluations in
+Gate 1 of the exercise brief also forbids `decide`. There is none: the only closed evaluations in
 this file are the two `funbool_to_nat` `rfl`s of §8's counterexample, which are kernel reductions,
 not a decision procedure. -/
 

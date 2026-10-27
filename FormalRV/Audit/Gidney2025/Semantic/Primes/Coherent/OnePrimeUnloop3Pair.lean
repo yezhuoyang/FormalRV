@@ -29,7 +29,7 @@ open HoareUnloop3StepLowering (flag)
 open HoareLoop4LawNumeric (bindValues)
 open HoareDlogTables (Tables)
 
-/-- ★ a family row with a weighted `ensures`, on a pair of its members -/
+/-- a family row with a weighted `ensures`, on a pair of its members -/
 theorem family_pairK (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (ctx : (Nat → ℂ) → Ctx)
     (C : BaseCom dim) (pre post : Assertion) (R : List Nat)
     (hA : b.assumes = some pre) (hE : b.ensures = some post)
@@ -97,7 +97,7 @@ theorem enc_S0R (dim : Nat) (v : String → Nat) (hd : v "dim" = dim) :
   exact enc2_inj (v "dim") p q (Finset.mem_range.mp (Finset.mem_product.mp hp).1)
     (Finset.mem_range.mp (Finset.mem_product.mp hq).1) e
 
-/-- ★ the reverse third loop's row on a pair of its members at the bound reading -/
+/-- the reverse third loop's row on a pair of its members at the bound reading -/
 theorem u3_pair (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, cc.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

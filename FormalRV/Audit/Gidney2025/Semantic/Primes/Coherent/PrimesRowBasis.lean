@@ -76,7 +76,7 @@ theorem ecw_at :
   rw [pW_pval] at this
   exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide))) this
 
-/-- ★ the `assumes` writer at a member writes the loop label before the first prime -/
+/-- the `assumes` writer at a member writes the loop label before the first prime -/
 theorem in_basis (hz : x.1 < 2 ^ u "dim") (hs : x.2.2 < 2 ^ u "maskBits") :
     basisOf gDefs FL (pctx c x) pIn (fun _ ↦ false) = glab TB u 0 x := by
   set cx := pctx c x with hcx

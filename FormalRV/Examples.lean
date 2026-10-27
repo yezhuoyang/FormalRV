@@ -6,12 +6,12 @@
   Every example owns `FormalRV/Examples/<Example>/`, holding its `.prog`, `.qppm`, `.qec`,
   `.sysprog` and all of its proofs.  This file is the aggregator that makes them reachable.
 
-  ⚠⚠ IT MUST LIST EVERY MODULE.  `lakefile.toml` has ONE `lean_lib` rooted at `FormalRV.lean`
+  IT MUST LIST EVERY MODULE.  `lakefile.toml` has ONE `lean_lib` rooted at `FormalRV.lean`
   and NO glob, so a module no root reaches is NEVER COMPILED and can be false indefinitely
   with no red signal.  Nine modules were orphaned for exactly one commit when the example
   imports left `FormalRV/QParamSpec.lean` and only the moved 41 were re-registered here.
 
-  ★ 41 of these used to live in `FormalRV/QParamSpec/` and were imported by
+  41 of these used to live in `FormalRV/QParamSpec/` and were imported by
   `FormalRV/QParamSpec.lean`, which made the LANE ROOT depend on its own examples.  The
   general rail they were tangled with -- the cost algebra (including `popcN`), the
   ancilla-freshness calculus, `BasisAct`, the `ZeroAt` transport -- was extracted to

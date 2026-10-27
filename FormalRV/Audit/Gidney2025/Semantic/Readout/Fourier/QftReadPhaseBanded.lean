@@ -82,7 +82,7 @@ theorem ω_bit_term (Q : Inst) (hg : 1 ≤ Q.g) (u j x : ℕ) :
     cases Q.r.testBit u <;> rfl
   · rw [if_pos rfl, one_mul, hterm]
 
-/-- ★ **The readout phase is an adaptive kernel.** For every number of gradient bits `g ≥ 1`,
+/-- **The readout phase is an adaptive kernel.** For every number of gradient bits `g ≥ 1`,
 `ω(qftReadPhase) / √(2^w)` is the kernel `kern` of the stage phases `stageC`, at the record word and
 the data word. -/
 theorem ω_P_eq_kern (Q : Inst) (hg : 1 ≤ Q.g) (x : ℕ) :
@@ -164,7 +164,7 @@ theorem turn_gap (g G u p : ℕ) (hgG : g ≤ G) :
           have : (0 : ℝ) ≤ (1 / 2) ^ (g + k) := by positivity
           linarith
 
-/-- ★ a stage phase with `g` gradient bits is within `2π/2^g` of the one with `G ≥ g` -/
+/-- a stage phase with `g` gradient bits is within `2π/2^g` of the one with `G ≥ g` -/
 theorem stageC_gap (Q : Inst) (G : ℕ) (hgG : Q.g ≤ G) (u p : ℕ) :
     Complex.normSq (stageC Q u p - stageC { Q with g := G } u p) ≤
       (2 * Real.pi / 2 ^ Q.g) ^ 2 := by
@@ -181,7 +181,7 @@ theorem stageC_gap (Q : Inst) (G : ℕ) (hgG : Q.g ≤ G) (u p : ℕ) :
   rw [div_eq_mul_one_div, ← one_div_pow]
   exact mul_le_mul_of_nonneg_left hgap.2 (by positivity)
 
-/-- ★★ **The banded readout is within `w · 2π/2^g` of the readout on `G ≥ g` gradient bits**, as
+/-- **The banded readout is within `w · 2π/2^g` of the readout on `G ≥ g` gradient bits**, as
 operators on the data word. -/
 theorem readout_distLe (Q : Inst) (G : ℕ) (hgG : Q.g ≤ G) :
     DistLe (kern Q.w (stageC Q)) (kern Q.w (stageC { Q with g := G })) Q.w
@@ -190,7 +190,7 @@ theorem readout_distLe (Q : Inst) (G : ℕ) (hgG : Q.g ≤ G) :
     (stageC_unit Q) (stageC_unit _) (fun _ => by positivity) (fun u p => stageC_gap Q G hgG u p)
   rwa [sum_const, card_range, nsmul_eq_mul] at h
 
-/-- ★★ with at least as many gradient bits as data bits the readout is the exact Fourier kernel -/
+/-- with at least as many gradient bits as data bits the readout is the exact Fourier kernel -/
 theorem kern_exact (Q : Inst) (G : ℕ) (hG1 : 1 ≤ G) (hG : Q.w ≤ G) :
     kern Q.w (stageC { Q with g := G }) = fourierK Q.w := by
   funext r x
@@ -200,7 +200,7 @@ theorem kern_exact (Q : Inst) (G : ℕ) (hG1 : 1 ≤ G) (hG : Q.w ≤ G) :
   rw [← h1, ω_P_kernel { Q with g := G, r := r } x hG]
   rfl
 
-/-- ★★ **Theorem T7, one readout.** The program's readout of `w` data bits on `g` gradient bits,
+/-- **Theorem T7, one readout.** The program's readout of `w` data bits on `g` gradient bits,
 as an operator from the data word to the outcome word, is within `w · 2π/2^g` of the exact Fourier
 transform, for every `g ≥ 1` (no `w ≤ g`). -/
 theorem readout_fourier_distLe (Q : Inst) :
@@ -215,7 +215,7 @@ theorem fourier_isIso (Q : Inst) : IsIso (fourierK Q.w) Q.w := by
   rw [← kern_exact Q (Q.w + 1) (by omega) (by omega)]
   exact kern_iso Q.w _ (stageC_unit _)
 
-/-- ★★ **Theorem T7, the two readouts in sequence.** On any joint input `ψ` of two data words, the
+/-- **Theorem T7, the two readouts in sequence.** On any joint input `ψ` of two data words, the
 two program readouts differ from the two exact Fourier transforms by at most
 `(wA · 2π/2^gA + wB · 2π/2^gB)` times the norm of `ψ`. -/
 theorem two_readout_dist (QA QB : Inst) (ψ : ℕ → ℕ → ℂ) :

@@ -37,7 +37,7 @@ theorem measNorm_quarter (a m0 m1 : GExpr) (r : RotSym) :
       NamedQuarterAllocation.instructions a m0 m1 r := by
   cases h : r.neg <;> simp [NamedQuarterAllocation.instructions, h, measNorm]
 
-/-- ★ The printer's measurement spelling does not touch a template. -/
+/-- The printer's measurement spelling does not touch a template. -/
 theorem measNorm_tmpl (a b c : GExpr) (m : Nat → GExpr) (r : RotSym) :
     (tmplList a b c m r).map measNorm = tmplList a b c m r := by
   unfold tmplList
@@ -169,7 +169,7 @@ theorem blockAfter_closed (env : VarEnv) (ae : ArrEnv) (cfg : Placement) (recd :
   rw [blockAfter_base env ae cfg recd e rs st mn hp, blockAfter_base env ae cfg recd [] rs st mn hp,
     hst e]
 
-/-- ★★ **Pending source runs**, each a checked maximal run, flushed as one P6 block. -/
+/-- **Pending source runs**, each a checked maximal run, flushed as one P6 block. -/
 theorem pend_gp (gs : GadgetEnv) (genv : PPMGadgetEnv) (cfg : Placement) (ae : ArrEnv)
     (hcfg : ClosedCfg cfg ae) (dim D : Nat) (env : VarEnv) (σ : Cursor) (F : Nat) :
     ∀ (ps : List Run) (n mn bb : Nat) (st : ACursor) (am : AMap),
@@ -283,7 +283,7 @@ theorem scopeL_meas (genv : PPMGadgetEnv) (F : Nat) (base : GExpr) (am : AMap) (
     (axis_data am [⟨a, .z, .q⟩] (by simp))
   simp only [SingleZMeasurement.target, scopeL_cons genv base am h, scopeL_nil, Option.map_some]
 
-/-- ★ **A source measurement, printed as a single-`Z` Pauli measurement.** -/
+/-- **A source measurement, printed as a single-`Z` Pauli measurement.** -/
 theorem meas_gp (gs : GadgetEnv) (cfg : Placement) (ae : ArrEnv) (hcfg : ClosedCfg cfg ae)
     (st : ACursor) (dim D M cursor : Nat) (env : VarEnv) (q k : GExpr)
     (hq : cfg.dataOff.eval env ae + q.eval env ae < D) (hr : k.eval env ae < D)
@@ -359,7 +359,7 @@ theorem foldr_useq_congr {dim : Nat} (X Y : Nat → BaseCom dim) :
       simp only [List.foldr_cons, h j (by simp),
         foldr_useq_congr X Y js (fun i hi ↦ h i (by simp [hi]))]
 
-/-- ★★ **Trips, threaded.**  Each trip, from whatever state the previous one left, scopes and
+/-- **Trips, threaded.**  Each trip, from whatever state the previous one left, scopes and
 allocates; once the stream's final state is known to fit, every trip is a ground packet, and the
 stream is one: its target is the trips' targets in order, its source channel the trips' channels
 composed head first, its error at most the sum of the trips' bounds `E`. -/

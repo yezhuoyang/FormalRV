@@ -2,7 +2,7 @@
   FormalRV.Audit.GidneyEkera2021.Semantic.Readout — the two MEASURING rows, `readout` and
   `gExpAllMeasure`.
 
-  ⚠ Both were FALSE as written until `02893ce9`: neither `requires` mentioned `cb`.  The
+  Both were FALSE as written until `02893ce9`: neither `requires` mentioned `cb`.  The
   separation conjuncts are what makes either provable.
 -/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
@@ -27,7 +27,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
--- ⚠ `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
+-- `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.BasisAncillaFreshness (BitAt bitAt_pureOf)
@@ -60,7 +60,7 @@ theorem ro_is_the_parse :
 
 /-! ### §4b THE ROW — RELOCATED 2026-08-31
 
-⚠ `readout_correct` proved the OLD `ensures` (quantum band only) through a `BitAt` route whose
+`readout_correct` proved the OLD `ensures` (quantum band only) through a `BitAt` route whose
 hypothesis EXCLUDED the record slots (`hq : q ≠ cb + x`) — so it cannot be extended to the repaired
 column, by construction.  The row is now proved in
 `FormalRV/Audit/GidneyEkera2021/Semantic/ReadoutOutcomes.lean` from the loop's CHANNEL, which
@@ -69,12 +69,12 @@ carries the record slots as ordinary wires; and the Born column falls out of the
 
 /-! ### §4c THE THREE `define`s `regWidth` STANDS ON
 
-★ `regWidth`, `pieceCount` and `ceilDiv` — and their three `rfl` lookup pins — live in
+`regWidth`, `pieceCount` and `ceilDiv` — and their three `rfl` lookup pins — live in
 `Semantic.Bindings`.  They moved there when `gRunwayAdd` became the second row to read them, which
 is the rule that file's header states: a pin more than one row needs belongs with the binding.
 They are rewritten into the evaluations below exactly as before. -/
 
-/-! ⚠ `readout_is_satisfiable` (the anti-vacuity witness at `bits=1, gSep=1, pieceLen=1`,
+/-! `readout_is_satisfiable` (the anti-vacuity witness at `bits=1, gSep=1, pieceLen=1`,
 `numMults=1`) instantiated the OLD row and moved with it — see `ReadoutOutcomes.lean`. -/
 
 /-! GE2021's `gExpAllMeasure` measures each exponent bit into its record and resets it;

@@ -40,7 +40,7 @@ def rwTopCost (bits cm N Ninv G L we wm Wv nm nwm tsz nA nL : Nat) (tT : Nat →
 private theorem gadgets_eq : ResourceProof.geGadgets = SemanticProof.geGadgets := rfl
 
 set_option maxHeartbeats 4000000 in
-/-- ★★ the circuit half: the parsed program prices to `rwTopCost` at every parameter -/
+/-- the circuit half: the parsed program prices to `rwTopCost` at every parameter -/
 theorem rw_top_elab_cost (fuel : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : String → Nat)
     (tT : Nat → Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
@@ -296,7 +296,7 @@ noncomputable def rsCtxTop (dim bits cm N Ninv we wm Wv G L nm nwm tsz nA nL : N
     arrs := [("T", fun j => ((tT j : ℕ) : ℂ)), ("Tbar", fun j => ((tB j : ℕ) : ℂ))] }
 
 set_option maxHeartbeats 4000000 in
-/-- ★★ the spec half: the parsed top `resource` line evaluates to `rwTopCost` -/
+/-- the spec half: the parsed top `resource` line evaluates to `rwTopCost` -/
 theorem rw_top_R_count_parsed (dim bits cm N Ninv we wm Wv G L nm nwm tsz nA nL : Nat)
     (tT tB : Nat → Nat) (hb : 0 < bits) (hG : 0 < G) (hGL : G ≤ L)
     (hle : Ninv ≤ 2 ^ (bits + cm)) (hnw : (nwm - 1) * wm ≤ vwWidthN ((bits + G - 1) / G) G L) :
@@ -401,7 +401,7 @@ theorem rw_top_R_count_parsed (dim bits cm N Ninv we wm Wv G L nm nwm tsz nA nL 
       (valN_add _ _ _ _ _ _ _ hml (lna 64)) (lnl 64)) hrw)
   · trivial
 
-/-- ★★★ the `ge2021Ideal` resource column: the parsed program prices to its parsed
+/-- the `ge2021Ideal` resource column: the parsed program prices to its parsed
 `resource` line, at every parameter point meeting the arithmetic side conditions -/
 theorem rw_top_R_count_parsed_holds (dim fuel : Nat) (env : VarEnv) (v : String → Nat)
     (tT tB : Nat → Nat)

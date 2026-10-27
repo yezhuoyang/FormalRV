@@ -188,7 +188,7 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (u : String → Nat)
   (ha : 2 ≤ u "W3a")
 include hFL hu L hD hcl ha
 
-/-- ★ the `assumes` names every wire -/
+/-- the `assumes` names every wire -/
 theorem ain_covers (x : Nat × Nat) (q : Nat) (hq : q < u "dim") :
     q ∈ Writer.wires gDefs FL (actx c x) aIn := by
   have G := L.G

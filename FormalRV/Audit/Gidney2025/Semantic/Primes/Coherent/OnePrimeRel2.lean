@@ -30,7 +30,7 @@ section rel2
 variable (TB : Tables) (v : String → Nat) (N : OPNum v) (hp : 2 ≤ TB.pr (v "i"))
 include N hp
 
-/-- ★ the third loop against the master label -/
+/-- the third loop against the master label -/
 theorem w3_rel : L3Rel v (w3v TB v) := by
   have L := w3_layout TB v N hp
   have gr := HoareLoop3FinalReadout.geometry (w3v TB v) L
@@ -59,11 +59,11 @@ theorem w3_given4 (q : Nat) (hq : q ∈ givenW (w3v TB v)) :
   · exact Or.inl h
   · exact Or.inr ⟨h.1, by omega⟩
 
-/-- ★ the first loop against the master label -/
+/-- the first loop against the master label -/
 theorem w1_rel : L1Rel v (w1v v) (givenW (w3v TB v)) :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, N.addr_pp1, N.pp_top1, w3_given4 TB v N hp⟩
 
-/-- ★ the fourth loop against the master label -/
+/-- the fourth loop against the master label -/
 theorem w4_rel : L4Rel v (w4v v) (givenW (w3v TB v)) := by
   have hW4 : 0 < v "W4" := by
     rcases Nat.eq_zero_or_pos (v "W4") with h0 | h0
@@ -95,7 +95,7 @@ theorem w5_recw : recWires (withU2 (w5v TB v) 0) = givenW (w3v TB v) := by
   rw [hcbF]
   rfl
 
-/-- ★ the reverse third loop against the master label -/
+/-- the reverse third loop against the master label -/
 theorem w5_rel : U3Rel v (w5v TB v) (givenW (w3v TB v)) := by
   have g := N.geo
   have := g.res_help; have := N.resW

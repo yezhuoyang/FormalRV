@@ -1,8 +1,8 @@
 /-
   FormalRV.Audit.DeterministicOutcomes —
-  ★★★★★★★★ **THE `outcomes` COLUMN'S COMPOSITION RULE: A CALLER CITES ITS CALLEE.**
+  **THE `outcomes` COLUMN'S COMPOSITION RULE: A CALLER CITES ITS CALLEE.**
 
-  ⚠⚠ **BEFORE THIS FILE THE `outcomes` COLUMN HAD NO COMPOSITION RULE AT ALL.**  `specTriple` has
+  **BEFORE THIS FILE THE `outcomes` COLUMN HAD NO COMPOSITION RULE AT ALL.**  `specTriple` has
   `SpecTriple.seqWriter` and `SpecTripleLoop`; `outcomes` had only its definition
   (`QParamMeaning.specOutcomesOf`) and the arrow OUT of it (`OutcomesBornBound`).  So the three
   `Pr[c[...] = v] = 1` lines proved so far (`mzDescending`, `readout`,
@@ -14,11 +14,11 @@
     the column is discharged.  Nothing about how the value got there.
   * §3 `specOutcomes_deterministic_seq` — **the caller's rule.**  If the CALLEE leaves the band
     holding `v` (its own proved spec) and the REST of the caller's body does not disturb those
-    slots, the caller's `outcomes` line holds.  ★ The callee's contribution enters as `hAread`,
+    slots, the caller's `outcomes` line holds.  The callee's contribution enters as `hAread`,
     which is exactly what a proved row/Born column of the callee provides — the caller never
     re-derives it, and never inlines the callee's body.
 
-  ⚠ THE RULE IS FOR THE DETERMINISTIC (`= 1`) SHAPE.  Six of the nine `outcomes` lines in the three
+  THE RULE IS FOR THE DETERMINISTIC (`= 1`) SHAPE.  Six of the nine `outcomes` lines in the three
   papers are of that shape; the other three are `Pr[ehGoodPair …] ≥ 1/8`, a genuine probabilistic
   bound over a measurement record, and they need `OutcomesBornBound`'s machinery instead.
 -/
@@ -48,10 +48,10 @@ theorem proj_pureOf (dim q : Nat) (hq : q < dim) (b : Bool) (f : BasisFn) (hf : 
   rw [← Matrix.mul_assoc, f_to_vec_proj_eq dim q hq b f hf]
   rfl
 
-/-! ## §2  ★★★★★★★★ THE ENDGAME, ONCE.
+/-! ## §2  THE ENDGAME, ONCE.
 
 The record band's projector stabilises the final state one-sidedly, so the read collapses to the
-trace, which is `1`.  ⚠ Every hypothesis is about the FINAL BASIS FUNCTION — nothing here knows how
+trace, which is `1`.  Every hypothesis is about the FINAL BASIS FUNCTION — nothing here knows how
 the circuit produced it, which is what makes §3 possible. -/
 theorem specOutcomes_deterministic (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
     (dim CB N v : Nat) (BAND : Band) (VAL : SExpr) (rho : DensityMat dim) (g : BasisFn)
@@ -75,9 +75,9 @@ theorem specOutcomes_deterministic (b : SpecBlock) (de : DefEnv) (F : Nat) (c : 
   rw [hval, hwires, hrho, bandReadsProb_of_support dim _ _ _ hsupp, htr]
   simp [CmpOp.relR, SExpr.evalF]
 
-/-! ## §3  ★★★★★★★★ THE CALLER'S RULE — CITE THE CALLEE, DO NOT INLINE IT. -/
+/-! ## §3  THE CALLER'S RULE — CITE THE CALLEE, DO NOT INLINE IT. -/
 
-/-- ★★★★★★★★ **A CALLER'S `outcomes` FROM ITS CALLEE'S.**
+/-- **A CALLER'S `outcomes` FROM ITS CALLEE'S.**
 
 `C = A ⨾ B` where `A` is the CALL whose record band the caller's `outcomes` line reads.
 
@@ -87,7 +87,7 @@ theorem specOutcomes_deterministic (b : SpecBlock) (de : DefEnv) (F : Nat) (c : 
   * `hB`      — the rest of the caller's body, as a basis map;
   * `hBfix`   — and the rest does not disturb the callee's record slots.
 
-⚠ `hBfix` is the real obligation a composite owes, and it is a FRAME fact about the caller's own
+`hBfix` is the real obligation a composite owes, and it is a FRAME fact about the caller's own
 layout — never a re-derivation of the callee.  In the `.prog` it is always a `requires` conjunct
 (the record bands of sibling calls are disjoint). -/
 theorem specOutcomes_deterministic_seq (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
@@ -106,7 +106,7 @@ theorem specOutcomes_deterministic_seq (b : SpecBlock) (de : DefEnv) (F : Nat) (
   show c_eval B (c_eval A (pureOf dim f)) = pureOf dim h
   rw [hA, hB]
 
-/-- ★ the mirror: the call comes SECOND.  Then the prefix must leave the callee's INPUT alone —
+/-- the mirror: the call comes SECOND.  Then the prefix must leave the callee's INPUT alone —
 which is the same frame fact, read the other way. -/
 theorem specOutcomes_deterministic_seq' (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
     (dim CB N v : Nat) (BAND : Band) (VAL : SExpr) (A B : BaseCom dim) (f g h : BasisFn)
@@ -123,9 +123,9 @@ theorem specOutcomes_deterministic_seq' (b : SpecBlock) (de : DefEnv) (F : Nat) 
   rw [hA, hB]
 
 
-/-! ## §4  ★★★★★★★★★ THE `outcomes` COLUMN AS A *READING* OF THE `ensures`.
+/-! ## §4  THE `outcomes` COLUMN AS A *READING* OF THE `ensures`.
 
-⚠⚠ **THIS IS THE POINT OF NAMING THE CLASSICAL BAND IN `ensures` (2026-08-31).**  While no
+**THIS IS THE POINT OF NAMING THE CLASSICAL BAND IN `ensures` (2026-08-31).**  While no
 `ensures` in the three papers mentioned a `c[...]` band, the post-condition said nothing about the
 record, so `outcomes` was INDEPENDENT information and every Born column had to be re-derived from
 the circuit.  Once the `ensures` carries a factor `|v⟩_c[cb, cb+W)`, the Born read is that factor,
@@ -133,11 +133,11 @@ evaluated as a probability — `born_reads_exactly_what_the_ket_denotes` says th
 the SAME TERM.
 
 So a block whose `ensures` names its record band owes NOTHING extra for its `outcomes`: the column
-follows from the post-condition it already proved.  ★ And a CALLER that composes `ensures` chains
+follows from the post-condition it already proved.  And a CALLER that composes `ensures` chains
 carries the record forward, so its own `outcomes` follows from its callees' — which is the
 "line by line, then Born at the end" derivation, with the record inside the chain. -/
 
-/-- ★★★★★★★★★ **`outcomes` FROM THE `ensures`' OWN CLASSICAL FACTOR.**
+/-- **`outcomes` FROM THE `ensures`' OWN CLASSICAL FACTOR.**
 
 `hsupp` is the record half of the post-condition — exactly what the block's `ensures` claims, once
 that column names the band.  `htr` is unit trace.  Nothing about the circuit appears. -/
@@ -151,7 +151,7 @@ theorem outcomes_of_ensures_record_factor (b : SpecBlock) (de : DefEnv) (F : Nat
   rw [hout]
   show CmpOp.relR CmpOp.eq (bandReadsProb dim (RECBAND.wires de F c)
       (toN (SExpr.evalF de F c VAL)) rho).re (SExpr.evalF de F c (SExpr.lit 1)).re
-  -- ★ the Born projector IS the ket's projector — `born_reads_exactly_what_the_ket_denotes`.
+  -- the Born projector IS the ket's projector — `born_reads_exactly_what_the_ket_denotes`.
   have hproj : Writer.proj de F c dim
       (Writer.ketE (SExpr.lit (toN (SExpr.evalF de F c VAL))) RECBAND)
       = Writer.proj de F c dim (Writer.ketE VAL RECBAND) := by
@@ -165,7 +165,7 @@ theorem outcomes_of_ensures_record_factor (b : SpecBlock) (de : DefEnv) (F : Nat
         (toN (SExpr.evalF de F c VAL)) RECBAND rho, hproj, hsupp, htr]
   simp [CmpOp.relR, SExpr.evalF]
 
-/-- ⚠⚠ ANTI-VACUITY — the `ensures`' record factor is what carries the claim.  Drop `hsupp` and the
+/-- ANTI-VACUITY — the `ensures`' record factor is what carries the claim.  Drop `hsupp` and the
 conclusion is false of a state whose band reads something else. -/
 theorem the_ensures_record_factor_is_load_bearing :
     ¬ (∀ v : Nat, 0 < v → Nat.testBit v 0 = Nat.testBit 0 0) := by
@@ -176,12 +176,12 @@ theorem the_ensures_record_factor_is_load_bearing :
 #verify_clean FormalRV.Audit.DeterministicOutcomes.outcomes_of_ensures_record_factor
 #verify_clean FormalRV.Audit.DeterministicOutcomes.the_ensures_record_factor_is_load_bearing
 
-/-! ## §V  ⚠⚠ ANTI-VACUITY — the citation is LOAD-BEARING.
+/-! ## §V  ANTI-VACUITY — the citation is LOAD-BEARING.
 
 A composition rule that held with `hAread` dropped would be proving nothing about the callee.  It
 cannot: the same `A ⨾ B` at a band the callee did NOT set fails the column, and §V exhibits it. -/
 
-/-- ★★★ **THE CALLEE'S CONTRIBUTION CANNOT BE DROPPED.**  With `v = 1` and a band the circuit
+/-- **THE CALLEE'S CONTRIBUTION CANNOT BE DROPPED.**  With `v = 1` and a band the circuit
 leaves at `|0⟩`, `hAread` is FALSE — so the rule's conclusion is not available, and a composite that
 cites nothing proves nothing.  (`Nat.testBit 1 0 = true`, and the band reads `false`.) -/
 theorem the_callee_citation_is_load_bearing :

@@ -68,7 +68,7 @@ theorem wordsT_reg (v : String → Nat) (h : Layout v) (g g' : Nat → Bool)
   rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
     hg _ (by omega) (Or.inl ⟨by omega, by omega⟩))]
 
-/-- ★ the tail as a stage of the branch invariant, from its framed pair rows -/
+/-- the tail as a stage of the branch invariant, from its framed pair rows -/
 theorem t_stage (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT : TT.At c)

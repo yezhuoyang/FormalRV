@@ -1,7 +1,7 @@
 /-
   FormalRV.Shor.ProgramAdapters.ArrEnvIrrelevance
   ═══════════════════════════════════════════════
-  CERTIFICATE tier.  ★ **A program that reads no table has an `ArrEnv`-independent semantics.**
+  CERTIFICATE tier.  **A program that reads no table has an `ArrEnv`-independent semantics.**
 
   (Not TRANSLATION, despite being a rail bridge: it consumes `Contract.Instances.CircIR`, which is
   SEMANTICS, and TRANSLATION sits below SEMANTICS.  The default `*` → CERTIFICATE is correct.)
@@ -101,14 +101,14 @@ theorem gexpr_eval_congr : ∀ (e : GExpr), e.arrSyms = [] →
           = (if p.eval env y < q.eval env y then a.eval env y else b.eval env y)
       rw [ihp h.1.1.1 env x y, ihq h.1.1.2 env x y, iha h.1.2 env x y, ihb h.2 env x y]
   | idx n i _ => intro h; exact absurd h (by simp [FormalRV.Symbolic.NExpr.arrSyms])
-  -- ★ A RECORD BAND NAMES AN ARRAY TOO — the RESERVED key `recRegsArr` its contents come from
+  -- A RECORD BAND NAMES AN ARRAY TOO — the RESERVED key `recRegsArr` its contents come from
   --   (`GateLang.lean`, `GExpr.recBand`).  So `arrSyms = []` is impossible for it, exactly as for
-  --   `.idx`, and the hypothesis is again absurd.  ⚠ That is not a technicality: were the arm to
+  --   `.idx`, and the hypothesis is again absurd.  That is not a technicality: were the arm to
   --   hide the key, this theorem would be FALSE of it — the value moves when the `ArrEnv` does.
   | tableMax n i _ => intro h; exact absurd h (by simp [FormalRV.Symbolic.NExpr.arrSyms])
-  -- ★ A RECORD BAND NAMES AN ARRAY TOO — the RESERVED key `recRegsArr` its contents come from
+  -- A RECORD BAND NAMES AN ARRAY TOO — the RESERVED key `recRegsArr` its contents come from
   --   (`GateLang.lean`, `GExpr.recBand`).  So `arrSyms = []` is impossible for it, exactly as for
-  --   `.idx`, and the hypothesis is again absurd.  ⚠ That is not a technicality: were the arm to
+  --   `.idx`, and the hypothesis is again absurd.  That is not a technicality: were the arm to
   --   hide the key, this theorem would be FALSE of it — the value moves when the `ArrEnv` does.
   | recBand lo hi st _ _ _ => intro h; exact absurd h (by simp [FormalRV.Symbolic.NExpr.arrSyms])
 
@@ -131,9 +131,9 @@ theorem gpred_eval_congr : ∀ (p : GPred), p.arrSyms = [] →
       show (e.eval env x != 0) = (e.eval env y != 0)
       rw [gexpr_eval_congr e h env x y]
 
-/-! ## §2. ★★★ THE PROGRAM CONGRUENCE -/
+/-! ## §2. THE PROGRAM CONGRUENCE -/
 
-/-- **★★★ A program that names no array denotes the same under every `ArrEnv`.**
+/-- **A program that names no array denotes the same under every `ArrEnv`.**
 
 Eighteen arms; the only content is that each index expression is array-free (§1) and that the
 three loop forms and `seq`/`ctrl`/`embed`/`ite` propagate the hypothesis. -/
@@ -241,9 +241,9 @@ theorem denote_congr : ∀ (c : Circ), c.arrSyms = [] →
         simp only [gpred_eval_congr q h.1.2 ((v, k) :: env) x y,
           gexpr_eval_congr c h.1.1.2 ((v, k) :: env) x y, ih h.2 ((v, k) :: env) x y acc]) _ s
 
-/-! ## §3. ★★★ THE GENERALISED BRIDGE -/
+/-! ## §3. THE GENERALISED BRIDGE -/
 
-/-- **★★★ `denote` refines `applyNat` under ANY array environment**, provided the subprogram reads
+/-- **`denote` refines `applyNat` under ANY array environment**, provided the subprogram reads
 no array.
 
 This is `CircIR.denote_eq_applyNat` with its `aenv = []` restriction removed — the restriction was

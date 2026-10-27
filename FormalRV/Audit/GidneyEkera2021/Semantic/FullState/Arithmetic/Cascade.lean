@@ -14,7 +14,7 @@ namespace GEFullStatePilot
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 open GEWordContract
@@ -298,7 +298,7 @@ theorem cc_Q (F : Nat) (c : Ctx) {dim n cS cB tS tB : Nat}
       (valN_var _ _ _ _ _ (h.get "cBase" cB)) (valN_var _ _ _ _ _ (h.get "cStride" cS))
       (valN_var _ _ _ _ _ (h.get "n" n)))
 
-/-- ★ The new full-state `cxCascade` row, from the leaf's own gates, at every stride. -/
+/-- The new full-state `cxCascade` row, from the leaf's own gates, at every stride. -/
 theorem cc_block (F dim n cS cB tS tB : Nat) (c : Ctx) (hc : Binds c (ccBinds dim n cS cB tS tB)) :
     Block newCC newDefs (F + 3) c dim (ccCom dim n cB cS tB tS) := by
   apply block_of_pairAction newCC newDefs (F + 3) dim c _ (.var "z") ccE id
@@ -308,7 +308,7 @@ theorem cc_block (F dim n cS cB tS tB : Nat) (c : Ctx) (hc : Binds c (ccBinds di
   rw [cc_requires] at hreq
   exact cc_pairAction (strided_geom _ _ (hc.amp g) (by simp) (by simp) hreq)
 
-/-- ★ The parsed `cxCascade` call meets its full-state row. -/
+/-- The parsed `cxCascade` call meets its full-state row. -/
 theorem cc_parsedCall (F G dim n cS cB tS tB : Nat) (c : Ctx)
     (hc : Binds c (ccBinds dim n cS cB tS tB)) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,
@@ -366,7 +366,7 @@ theorem swapBody_value (F : Nat) (c' : Ctx) {z aB aS yB yS n : Nat}
     _ yB yS n _ inner (v _ _ hyB _) (v _ _ hyS _) (v _ _ hn _)
     (valN_xor _ _ _ _ _ _ _ (gA (F + 1)) (gY (F + 1)))
 
-/-- ★ three cascades are the swap, as strided register arithmetic -/
+/-- three cascades are the swap, as strided register arithmetic -/
 theorem swap_word {n aB aS yB yS : Nat} (haS : 0 < aS) (hyS : 0 < yS)
     (hsep : ∀ i j, i < n → j < n → aB + aS * i ≠ yB + yS * j) (z : Nat) :
     xorRegSN
@@ -397,7 +397,7 @@ theorem swap_word {n aB aS yB yS : Nat} (haS : 0 < aS) (hyS : 0 < yS)
   · push_neg at hA hY
     simp only [xorRegSN_off hyS hY, xorRegSN_off haS hA]
 
-/-- ★★ **`accYSwapG` FROM THREE `cxCascade` ROWS.** -/
+/-- **`accYSwapG` FROM THREE `cxCascade` ROWS.** -/
 theorem sw_parsedCall (F dim bits aB aS yB yS : Nat) (c : Ctx)
     (hc : Binds c (stridedBinds "bits" "aStride" "aBase" "yStride" "yBase" dim bits aS aB yS yB))
     (aenv : ArrEnv) (env venv : List (String × Nat)) :

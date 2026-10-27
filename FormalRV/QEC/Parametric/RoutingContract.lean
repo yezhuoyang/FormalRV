@@ -145,7 +145,7 @@ theorem progMerges_forRange (env : String → Nat) (v : String) (lo hi : IdxExpr
     progMerges env (.forRange v lo hi b)
       = (hi.eval env - lo.eval env) * progMerges (fun t => if t = v then 0 else env t) b := rfl
 
-/-- **★ THE PEAK-ROUTING LOOP INVARIANT.**  A loop's routing peak is its BODY's peak — running the
+/-- **THE PEAK-ROUTING LOOP INVARIANT.**  A loop's routing peak is its BODY's peak — running the
 body a million times does not need a million routing regions, because the region is released and
 reused.  Stated at arbitrary bounds, so it is a fact about the syntax, not a numeral check. -/
 theorem peak_routing_loop_invariant (S : RoutingSpec) (d : Nat) (v : String) (lo hi : IdxExpr)
@@ -169,7 +169,7 @@ theorem progPhysQubits_mono (S : RoutingSpec) (d q₁ q₂ : Nat) (p : QecProgS)
     progPhysQubits S d q₁ p ≤ progPhysQubits S d q₂ p :=
   Nat.add_le_add_right h _
 
-/-! ## §6. ★ ANTI-SPREADSHEET CONTROLS.
+/-! ## §6. ANTI-SPREADSHEET CONTROLS.
 
 This repo has shipped a resource "match" that was a hand-transcribed ledger rather than a circuit
 count.  The defence is that the reported number must CHANGE when the program changes.  Each control
@@ -241,7 +241,7 @@ theorem qpeLoop_rounds (k : Nat) :
     progRounds stripRouting 27 (fun t => if t = "k" then k else 0) qpeLoop = 27 * (k * 2) := by
   rw [progRounds_eq stripRouting stripRouting_ok, qpeLoop_merges]
 
-/-- **★ ROUTING PEAK = 54, INDEPENDENT OF `k`.**  Two patches per merge, a width-27 channel each.
+/-- **ROUTING PEAK = 54, INDEPENDENT OF `k`.**  Two patches per merge, a width-27 channel each.
 The loop runs a million times and still needs 54 routing qubits — the fact that makes the audit
 meaningful rather than a sum. -/
 theorem qpeLoop_routing_peak : progPeakRouting stripRouting 27 qpeLoop = 54 := rfl

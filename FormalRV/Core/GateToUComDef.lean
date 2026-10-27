@@ -17,7 +17,7 @@
 import FormalRV.Core.Gate
 import FormalRV.Core.QuantumGate
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -52,4 +52,4 @@ noncomputable def Gate.toUCom (dim : Nat) : Gate → BaseUCom dim
     Gate.toUCom dim (Gate.seq g₁ g₂)
       = UCom.seq (Gate.toUCom dim g₁) (Gate.toUCom dim g₂) := rfl
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

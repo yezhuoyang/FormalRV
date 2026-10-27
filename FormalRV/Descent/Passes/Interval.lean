@@ -219,7 +219,7 @@ theorem not_mem_app {v : String} {xs ys : List String} (hx : v ∉ xs) (hy : v �
     v ∉ xs ++ ys := by
   simp [hx, hy]
 
-/-- ★ **The interval analysis is sound.** -/
+/-- **The interval analysis is sound.** -/
 theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
     (hhi : v ∉ hi.freeVars []) :
     ∀ {e l h : GExpr}, extremes v lo hi e = some (l, h) → Brackets v lo hi e l h := by
@@ -480,7 +480,7 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
         exact Brackets.self (notFree_iff.1 hnf)
       · simp at he
 
-/-- ★★ **The pitch is sound**: `v`-free, and it dominates `e` at every trip `lo + k`, `k < hi − lo`. -/
+/-- **The pitch is sound**: `v`-free, and it dominates `e` at every trip `lo + k`, `k < hi − lo`. -/
 theorem boundOver_spec {v : String} {lo hi e W : GExpr} (h : boundOver v lo hi e = some W) :
     v ∉ W.freeVars [] ∧
       ∀ (env : VarEnv) (aenv : ArrEnv) (k : Nat), k < hi.eval env aenv - lo.eval env aenv →

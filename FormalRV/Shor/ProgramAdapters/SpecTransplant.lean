@@ -27,7 +27,7 @@ namespace FormalRV.Shor.ProgramAdapters.SpecTransplant
 -- (`shorProgram`, `shorGadgets`, `revIdx`, …) resolved by namespace.  They are adapters and
 -- now live in `ProgramAdapters`; the frozen names must therefore be opened explicitly.
 open FormalRV.Shor.Program
-open FormalRV.SQIRPort FormalRV.BQAlgo FormalRV.Framework
+open FormalRV.SQIRPort FormalRV.Arithmetic FormalRV.Framework
 open FormalRV.Shor.Program.GateLang FormalRV.Shor.ProgramAdapters.Equiv
 
 /-- **The AST program's per-iterate oracle family.**

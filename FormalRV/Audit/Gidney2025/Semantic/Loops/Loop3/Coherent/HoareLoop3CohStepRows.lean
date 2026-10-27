@@ -65,7 +65,7 @@ variable (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (V : String → Nat)
   (hreq : SProp'.holds gDefs (HoareLoop3StepValue.fuel Q V) cs row.requires)
 include hv ht hr hreq
 
-/-- ★ The step's parsed row on any family of admitted labels. -/
+/-- The step's parsed row on any family of admitted labels. -/
 theorem step_post {I : Type} (S : Finset I) (a : I → ℂ) (lab : I → Nat → Bool)
     (hlab : ∀ i ∈ S, Meets (stepCells V) (lab i)) :
     HoareLoop3A2CoherentParentCall.post (HoareLoop3StepValue.fuel Q V) cs V S a
@@ -88,7 +88,7 @@ theorem rail1_in_state (x y a b i : Nat) (hi : i < V "ell" + 1) :
   right
   exact ⟨(3 * i + 1, b.testBit i), Or.inl (Or.inr ⟨i, hi, rfl⟩), rfl⟩
 
-/-- ★ The parsed output label at a saved reading is the closed-form `stepOut`. -/
+/-- The parsed output label at a saved reading is the closed-form `stepOut`. -/
 theorem out_label (a : Nat → ℂ) (m : Nat) (f : Nat → Bool) (hf : Meets (stepCells V) f)
     (q : Nat) (hq : q < V "dim") :
     basisOf gDefs (HoareLoop3StepValue.fuel Q V) (context (reading cs a m) (canon V f)) output
@@ -270,7 +270,7 @@ theorem out_phase (a : Nat → ℂ) (m : Nat) (f : Nat → Bool) :
     (by simp [HoareModAddBackDelta.values]) (by simp [HoareModAddBackDelta.values])]
   rfl
 
-/-- ★ The step at an admitted pair is classical on its saved slot. -/
+/-- The step at an admitted pair is classical on its saved slot. -/
 theorem step_classical (f g : Nat → Bool) (hf : Meets (stepCells V) f)
     (hg : Meets (stepCells V) g) :
     ClassicalOnWires (V "dim") (strideWires (V "rslot") 1 1)
@@ -294,7 +294,7 @@ theorem step_classical (f g : Nat → Bool) (hf : Meets (stepCells V) f)
   rw [LinearMap.coeFn_sum, Finset.sum_apply, sub_eq_zero] at hp
   exact hp
 
-/-- ★ The step's branch rows at an admitted pair, its local record band forgotten. -/
+/-- The step's branch rows at an admitted pair, its local record band forgotten. -/
 theorem step_pair (k : Nat) (hk : k < 2) (f g : Nat → Bool) (hf : Meets (stepCells V) f)
     (hg : Meets (stepCells V) g) :
     forgetRest (V "dim") (HoareLoop3StepCells.band V)

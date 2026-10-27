@@ -8,7 +8,7 @@
   `lookupElab` (table `[1,2,3,0,3,1,2,2,…]` padded to 32 rows, `ab=0, nb=d, pb=2d, ps=1,
   ctrl=pb+W`): `d=0 → 0`, `d=1 → 1`, `d=2 → 3`, matching `2^d−1`.
 
-  ⚠⚠ **WHAT IS FALSE IS THE INSTRUMENT, NOT THE OBLIGATION.**  `FormalRV/QParam/DepthOne.lean`'s
+  **WHAT IS FALSE IS THE INSTRUMENT, NOT THE OBLIGATION.**  `FormalRV/QParam/DepthOne.lean`'s
   `Ripple` walks the supports list carrying `p` = the support of the last **Toffoli-tagged**
   operation, and its `(false, s)` arm SKIPS Cliffords outright (`Ripple_false` is `Iff.rfl`).  For
   Lookup at `d = 4` that is unsatisfiable: the 8th tagged support is `[5,0,4]` and the 9th is
@@ -23,7 +23,7 @@
   the outgoing frontier as an index — with one extra constructor, `refront`, for a Clifford that
   hands the frontier on.
 
-  ★ **NOTHING IN `FormalRV/` IS TOUCHED.**  `Ripple_false` is `Iff.rfl` and ~15 shipped
+  **NOTHING IN `FormalRV/` IS TOUCHED.**  `Ripple_false` is `Iff.rfl` and ~15 shipped
   Grover/MeasAdder proofs close their supports goals by `simp; rfl` on it; changing it would break
   them for no gain.  The rungs are declared INTO `FormalRV.Shor.Program.Layering.Serial` from here,
   which is the precedent `FormalRV/QParamSpec/GroverDepth.lean:153` already set.  `RippleC_of_Ripple`
@@ -47,10 +47,10 @@ open FormalRV.Shor.Program.GateLang
 the frontier `p`.  What it cannot say is that a Clifford sharing an in-range wire with the frontier
 BECOMES the frontier.  That is the whole content of the Lookup schedule, and it is this rung. -/
 
-/-- ★★★ **A CLIFFORD MEETING THE FRONTIER CARRIES IT.**  `T` is unchanged (no new layer), but the
+/-- **A CLIFFORD MEETING THE FRONTIER CARRIES IT.**  `T` is unchanged (no new layer), but the
     outgoing frontier moves from `l` to `s`.
 
-    ⚠ The one structural difference from `stepSched_ripple_toff`: `counts` is NOT written, so `cnt`
+    The one structural difference from `stepSched_ripple_toff`: `counts` is NOT written, so `cnt`
     passes through untouched.  That is exactly why this rung adds no depth. -/
 theorem stepSched_ripple_cliff_refront (bound T : Nat) (l s : List Nat) (st : SchedSt)
     (hinv : RippleInv bound T (some l) st)
@@ -83,7 +83,7 @@ Three places, not two: `RippleC bound p L q` says "starting at frontier `p`, the
 ripples, and ends at frontier `q`".  `Ripple`'s outgoing frontier was the FUNCTION `lastTagged`,
 which is exactly what a Clifford refront cannot be. -/
 
-/-- ★★★★ **THE FRONTIER-CARRYING RIPPLE.**  Four constructors: `nil`, `toff` (as `Ripple`),
+/-- **THE FRONTIER-CARRYING RIPPLE.**  Four constructors: `nil`, `toff` (as `Ripple`),
     `keep` (a Clifford that is ignored, as `Ripple`), and — the new one — `refront`, a Clifford
     that shares an in-range wire with the frontier and therefore BECOMES it. -/
 inductive RippleC (bound : Nat) :
@@ -95,7 +95,7 @@ inductive RippleC (bound : Nat) :
   | refront {l s r q} (hsh : ∃ w, w ∈ l ∧ w ∈ s ∧ w < bound)
       (h : RippleC bound (some s) r q) : RippleC bound (some l) ((false, s) :: r) q
 
-/-- ★★★ **THE FOLD, WITH THE FRONTIER PINNED.**  Unlike `foldl_stepSched_ripple`, which can only
+/-- **THE FOLD, WITH THE FRONTIER PINNED.**  Unlike `foldl_stepSched_ripple`, which can only
     produce `∃ p'`, this returns the frontier the derivation names — which is what makes `refront`
     usable at all. -/
 theorem foldl_stepSched_rippleC (bound : Nat) :
@@ -124,7 +124,7 @@ theorem foldl_stepSched_rippleC (bound : Nat) :
       rw [List.foldl_cons, harith]
       exact ih T _ (stepSched_ripple_cliff_refront bound T l s st hinv hsh)
 
-/-- ★★★★★ **THE WIDENED SERIALISATION RULE.**  Same conclusion as `layerWidthsOf_ripple`, from a
+/-- **THE WIDENED SERIALISATION RULE.**  Same conclusion as `layerWidthsOf_ripple`, from a
     hypothesis that Lookup can actually satisfy. -/
 theorem layerWidthsOf_rippleC (bound : Nat) (sups : List (Bool × List Nat))
     (q : Option (List Nat)) (h : RippleC bound none sups q) :
@@ -138,7 +138,7 @@ theorem layerWidthsOf_rippleC (bound : Nat) (sups : List (Bool × List Nat))
   show (sups.foldl stepSched { ready := Array.replicate bound 0, counts := #[] }).counts.toList = _
   rw [hfin.cnt, Nat.zero_add]
 
-/-- ★★★★ **THE CIRCUIT-LEVEL READ-OFF**, widened.  Mirrors `depth_and_width_of_ripple`. -/
+/-- **THE CIRCUIT-LEVEL READ-OFF**, widened.  Mirrors `depth_and_width_of_ripple`. -/
 theorem depth_and_width_of_rippleC (env : VarEnv) (aenv : ArrEnv) (c : Circ)
     (q : Option (List Nat))
     (hrip : RippleC (Circ.wireBound env aenv c + 1) none (supportsOf env aenv c) q) :
@@ -155,11 +155,11 @@ theorem depth_and_width_of_rippleC (env : VarEnv) (aenv : ArrEnv) (c : Circ)
 
 /-! ## §3 THIS IS A WIDENING, NOT A SECOND RAIL
 
-★ Every existing `Ripple` proof lifts.  Without this, `RippleC` would be exactly the "second rail"
+Every existing `Ripple` proof lifts.  Without this, `RippleC` would be exactly the "second rail"
 that `HANDOFF_QPARMSPEC.md` R1 forbids, and the ~15 shipped Grover/MeasAdder depth proofs would have
 to be rewritten to use it. -/
 
-/-- ★★★ **EVERY `Ripple` DERIVATION IS A `RippleC` DERIVATION**, at frontier `lastTagged`. -/
+/-- **EVERY `Ripple` DERIVATION IS A `RippleC` DERIVATION**, at frontier `lastTagged`. -/
 theorem RippleC_of_Ripple (bound : Nat) :
     ∀ (sups : List (Bool × List Nat)) (p : Option (List Nat)),
       Ripple bound p sups → RippleC bound p sups (lastTagged p sups) := by
@@ -178,11 +178,11 @@ theorem RippleC_of_Ripple (bound : Nat) :
 
 /-! ### §V THE CONTROL THAT SHOWS THE RUNG IS LOAD-BEARING
 
-⚠ A widening that changes nothing provable is decoration.  This is the miniature of Lookup's real
+A widening that changes nothing provable is decoration.  This is the miniature of Lookup's real
 schedule: two Toffolis whose supports are **DISJOINT**, joined only through an interposed Clifford.
 `Ripple` cannot serialise it; `RippleC` can. -/
 
-/-- ⚠ **`Ripple` FAILS on the Lookup shape** — `[0,1]` and `[2,3]` share no wire, so the `(true,·)`
+/-- **`Ripple` FAILS on the Lookup shape** — `[0,1]` and `[2,3]` share no wire, so the `(true,·)`
     clause is unsatisfiable however the Clifford in between is scheduled. -/
 theorem ripple_cannot_do_lookup :
     ¬ Ripple 10 none [(true, [0,1]), (false, [1,2]), (true, [2,3])] := by
@@ -194,7 +194,7 @@ theorem ripple_cannot_do_lookup :
   simp at hw1 hw2
   omega
 
-/-- ★★★ …and `RippleC` DOES, because the Clifford `[1,2]` carries the frontier from `[0,1]` to
+/-- …and `RippleC` DOES, because the Clifford `[1,2]` carries the frontier from `[0,1]` to
     `[2,3]`.  Three ops, ONE Toffoli layer per Toffoli — the schedule Lookup actually has. -/
 theorem rippleC_does_lookup :
     layerWidthsOf 10 [(true, [0,1]), (false, [1,2]), (true, [2,3])] = [1, 1] :=

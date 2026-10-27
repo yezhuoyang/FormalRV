@@ -3,7 +3,7 @@
   ══════════════════════════════════════════════════════════════════════════════════════════════
   **THE `Ctx` / `BasisFn` MICRO-LEMMAS — one copy each.**
 
-  ## ⚠⚠⚠ WHY THIS FILE EXISTS
+  ## WHY THIS FILE EXISTS
 
   Three lemmas about the spec language's two carriers — a `Ctx` (variable environment) and a
   `BasisFn` (the basis state) — were re-proved once per consumer.  Every proof column that reads a
@@ -15,7 +15,7 @@
   | `lookupVar_withVar_ne` | 4 | `Audit/RecursiveDefinesAndFuel`, `Examples/Lookup/SegCohInclusion`, `Examples/Primer/NparHSpecReads`, … |
   | `foldl_setAt_false`    | 4 | `Examples/DJ/Parsed`, `Examples/MeasAdder/Proof`, `QParamSpec/Basis/Rail`, … |
 
-  ★ THE THIRD ONE WAS THREE DIFFERENT PROPOSITIONS WEARING ONE NAME, and that is the reason it was
+  THE THIRD ONE WAS THREE DIFFERENT PROPOSITIONS WEARING ONE NAME, and that is the reason it was
   worth doing rather than a tidy-up.  The three shapes were
 
       `Examples/DJ/Parsed`      (∀ k, f k = false) → ∀ k, (fold f) k = false
@@ -27,7 +27,7 @@
   That shape is the one kept here; the other two are derived below and keep their old statements,
   so no call site has to change its argument order.
 
-  ## ★ WHY IT LIVES HERE
+  ## WHY IT LIVES HERE
 
   Every statement mentions only `Ctx`/`toN`/`BasisFn`/`setAt` — no gate, no circuit, no spec.  Its
   consumers sit in `Audit/`, `Examples/` and `QParamSpec/Basis/`, so the home has to be below all
@@ -49,7 +49,7 @@ theorem lookupVar_withVar_ne (c : Ctx) (v s : String) (z : ℂ) (h : (v == s) = 
     (c.withVar v z).lookupVar s = c.lookupVar s := by
   simp only [Ctx.withVar, Ctx.lookupVar, List.find?_cons, h]
 
-/-- ★ The propositional-inequality form, for callers holding `v ≠ s` rather than `(v == s) = false`. -/
+/-- The propositional-inequality form, for callers holding `v ≠ s` rather than `(v == s) = false`. -/
 theorem lookupVar_withVar_ne' (c : Ctx) (v s : String) (z : ℂ) (h : v ≠ s) :
     (c.withVar v z).lookupVar s = c.lookupVar s :=
   lookupVar_withVar_ne c v s z (by simpa using h)
@@ -62,7 +62,7 @@ theorem toN_natCast (m : Nat) : toN ((m : ℕ) : ℂ) = m := by simp [toN, toI]
 
 /-! ## §3. `BasisFn` — a sweep of `setAt _ false` cannot set a bit -/
 
-/-- **★ THE STRONGEST SHAPE: the zero is assumed only AT THE POINT CONCLUDED ABOUT.**  Folding
+/-- **THE STRONGEST SHAPE: the zero is assumed only AT THE POINT CONCLUDED ABOUT.**  Folding
 `setAt · · false` over any list of wires keeps wire `w` false whenever it started false — the other
 wires in the list are irrelevant, which is what lets the `∀`-hypothesis callers instantiate it. -/
 theorem foldl_setAt_false : ∀ (L : List Nat) (h : BasisFn) (w : Nat), h w = false →
@@ -89,14 +89,14 @@ theorem foldl_setAt_false_eq : ∀ (ws : List Nat) (g : BasisFn), (∀ j, g j = 
   funext j
   rw [foldl_setAt_false ws g j (hg j), hg j]
 
-/-! ## ⚠ ANTI-VACUITY — the hypotheses are load-bearing. -/
+/-! ## ANTI-VACUITY — the hypotheses are load-bearing. -/
 
-/-- ⚠ WITHOUT the zero at `w` the conclusion is FALSE: a fold that never touches `w` returns what
+/-- WITHOUT the zero at `w` the conclusion is FALSE: a fold that never touches `w` returns what
 was there, and what was there can be `true`. -/
 theorem foldl_setAt_false_needs_the_hypothesis :
     [1, 2].foldl (fun g v => setAt g v false) (fun _ => true) 0 = true := by decide
 
-/-- ⚠ AND `lookupVar_withVar_ne` genuinely needs `v ≠ s`: at `v = s` the binding SHADOWS. -/
+/-- AND `lookupVar_withVar_ne` genuinely needs `v ≠ s`: at `v = s` the binding SHADOWS. -/
 theorem lookupVar_withVar_shadows (c : Ctx) (s : String) (z : ℂ) :
     (c.withVar s z).lookupVar s = z := by
   simp [Ctx.withVar, Ctx.lookupVar, List.find?_cons]

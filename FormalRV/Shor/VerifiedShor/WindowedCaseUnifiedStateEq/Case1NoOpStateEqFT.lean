@@ -1,10 +1,10 @@
 /- WindowedCaseUnifiedStateEq — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedCaseUnifiedStateEq.Case1NoOpStateEqTT
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
@@ -413,4 +413,4 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
 
 
 end Windowed
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

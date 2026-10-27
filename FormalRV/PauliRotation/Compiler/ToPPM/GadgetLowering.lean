@@ -122,9 +122,9 @@ theorem lowerGate_denote (m : Nat) (g : FormalRV.Framework.Gate)
       gateRots_denote_applyNat m g hops hw,
       smul_mulVec, stateOver_smul, smul_smul]
 
-/-! ## §2b. ★★★★★ **THE HADAMARD ROW, STANDALONE.**
+/-! ## §2b. **THE HADAMARD ROW, STANDALONE.**
 
-⚠⚠ **`H` WAS NOT COVERED BY `lowerGate_denote` AND NOTHING SAID SO.**  `Framework.Gate` is exactly
+**`H` WAS NOT COVERED BY `lowerGate_denote` AND NOTHING SAID SO.**  `Framework.Gate` is exactly
 `I | X | CX | CCX | seq` (`Core/Gate.lean:29`), so the capstone above says nothing whatever about a
 Hadamard.  The only place `H`'s lowering had a matrix-level theorem was BUNDLED inside
 `lowerShorQPE_denote`, as one factor of a QPE stage — unusable for any other caller, and invisible
@@ -134,7 +134,7 @@ Every ingredient already existed: `hGate_bounded` (the two syntactic side condit
 `kinds_hGate` (the third), and `hGate_denote` (the semantics, `Correctness/CircuitIdentities.lean`).
 This is their composition, and nothing else. -/
 
-/-- ★★★★★ **THE HADAMARD LOWERS CORRECTLY**, as a theorem about `H` alone.  The three π/4 rotations
+/-- **THE HADAMARD LOWERS CORRECTLY**, as a theorem about `H` alone.  The three π/4 rotations
 the dictionary emits for `hGate q`, lowered to PPM and run on any state, give the generalized
 Hadamard about `(X_q + Z_q)/√2` with the explicit global phase `−i`, up to the same branch scalar
 every other gadget carries. -/

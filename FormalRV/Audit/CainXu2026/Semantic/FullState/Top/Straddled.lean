@@ -14,7 +14,7 @@ width `nE` (`top_word_actualS`), and the eight statements compose with the per-b
 over the `nE` wires and the exponent measurement of those `nE` wires (`top_chainS`), the rest of
 the band staying clear. -/
 
-namespace CxTop
+namespace FormalRV.Audit.CainXu2026.CxTop
 
 open scoped ComplexOrder
 open FormalRV.Framework FormalRV.Framework.BaseCom
@@ -29,7 +29,7 @@ open GEWordContract
 open GEFullStatePilot
 open Matrix
 
-/-- ★ each mod-exp output word is the generic loop's family at exponent width `nE`: the exponent
+/-- each mod-exp output word is the generic loop's family at exponent width `nE`: the exponent
 is written on the band's first `nE` wires and read by the windows over the whole band -/
 theorem top_word_actualS {dim bits cm N wE wM nM nW tSize pb wb az nZ xw ctrl cb MR nE : Nat}
     (T : Nat → Nat) (hN : 1 < N) (hcap : N * 2 ^ cm ≤ 2 ^ bits) (hcover : bits ≤ nW * wM)
@@ -166,7 +166,7 @@ noncomputable def topV6S (dim : Nat) (T : Nat → Nat)
     (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR
       (topU4 bits N pb wb xw nE ctrl x.2 x.1.1 x.1.2))
 
-/-- ★★ the eight statements, each through its row, with the exponent on the first `nE` wires of
+/-- the eight statements, each through its row, with the exponent on the first `nE` wires of
 the mod-exp's band. The mod-exp row is read through any row that fixes the prepared words and
 writes `topOut5` of them (`hfix5`, `hout5`). -/
 theorem top_chainS
@@ -359,4 +359,4 @@ theorem top_chainS
 
 #verify_clean top_chainS
 
-end CxTop
+end FormalRV.Audit.CainXu2026.CxTop

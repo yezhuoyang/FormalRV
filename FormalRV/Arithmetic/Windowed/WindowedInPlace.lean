@@ -37,7 +37,7 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline
 
 namespace FormalRV.Shor.WindowedCircuit
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §1. Register-decode bit lemmas: reading individual bits back out. -/
 

@@ -103,7 +103,7 @@ theorem program_budgetR :
       some (.call ["cb"] [.add (.var "ctrl") (.lit 1)] recycledLoopR) := by
   qppm_kernel_rfl
 
-/-- ★★ **The instantiated artifact's certified synthesis budget, depth by depth**: at most
+/-- **The instantiated artifact's certified synthesis budget, depth by depth**: at most
 `recycledWeight ctDepthEps` over the `ehL + nA` exponent bits, at every parameter point and fuel at
 which it instantiates. -/
 theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → Nat)
@@ -139,24 +139,24 @@ theorem outcomes_on_data (F : Nat) (c : Ctx) (v : String → Nat) (D : Nat)
 
 /-! ## The printed specification -/
 
-/-- ★ **The printed rate declarations** are the ones the theorem assumes. -/
+/-- **The printed rate declarations** are the ones the theorem assumes. -/
 theorem noise_rates : zhNoise.rates = NoiseSurface.paperRates := by decide
 
-/-- ★ **The printed count functions are the gadgets'**: the kernel renders every gadget's counts
+/-- **The printed count functions are the gadgets'**: the kernel renders every gadget's counts
 and compares them with the noise block's definitions. -/
 theorem noise_tables :
     tableOKB .L zhArtifact.gadgets zhNoise.defs countS countA = true ∧
       tableOKB .T zhArtifact.gadgets zhNoise.defs countS countA = true := by
   constructor <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_L`, `N_T` are the program's counts.** -/
+/-- **The printed `N_L`, `N_T` are the program's counts.** -/
 theorem noise_program :
     (renderLin .L zhArtifact.prog).map Lin.toExpr = .ok zhNoise.nL ∧
       (renderLin .T zhArtifact.prog).map Lin.toExpr = .ok zhNoise.nT ∧
       pOK countS countA zhArtifact.prog = true := by
   refine ⟨?_, ?_, ?_⟩ <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
+/-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : zhNoise.nI = .var "V" := rfl
 
 open FormalRV.QParamSpec.QParamSpec.CtxCongr in
@@ -181,7 +181,7 @@ theorem record_base (F : Nat) (c : Ctx) (v : String → Nat)
   rw [hc, evalF_add_nat _ _ _ _ _ (v "ctrl") 1 (by rw [evalF_var_any, hv])
     (by rw [evalF_lit_any]), FormalRV.QParamSpec.BasisRail.toN_cast]
 
-/-- ★★★★★★★ **`Zhou2025.qppm` meets its own printed `spec program:` row on a machine with located
+/-- **`Zhou2025.qppm` meets its own printed `spec program:` row on a machine with located
 logical errors, given the source contract**, as parsed from the file.
 
 At every parameter point meeting the row's parsed `requires`, with the context's `synthEps` table
@@ -311,7 +311,7 @@ theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
   rw [row_clauses.2.2.2.2, source_outcomes] at h2
   simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using h2
 
-/-- ★★ **The printed success bound, evaluated**: the outcome is recoverable by Ekerå's lattice step
+/-- **The printed success bound, evaluated**: the outcome is recoverable by Ekerå's lattice step
 with probability at least `1 − ehTail(ℓ, m, A, r₀) − 2^{−B} − E − L`, the names `ehM, ehL, ehA,
 ehR0, ehB` read in the row's context. -/
 theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}

@@ -86,12 +86,12 @@ def wordL (w : WordCert) : Nat := (w.items.map (fun it ↦ stepsL it.k it.neg)).
 /-- The `pT` steps of a word. -/
 def wordT (w : WordCert) : Nat := (w.items.map (fun it ↦ stepsT it.k)).sum
 
-/-- ★ **The `pL` steps of the block for a request of depth `e`.** -/
+/-- **The `pL` steps of the block for a request of depth `e`.** -/
 def ctDepthL (e : Nat) : Nat :=
   if e ≤ 3 then max (stepsL e false) (stepsL e true)
   else max (((cert e false).map wordL).getD 0) (((cert e true).map wordL).getD 0)
 
-/-- ★ **The `pT` steps of the block for a request of depth `e`.** -/
+/-- **The `pT` steps of the block for a request of depth `e`.** -/
 def ctDepthT (e : Nat) : Nat :=
   if e ≤ 3 then stepsT e
   else max (((cert e false).map wordT).getD 0) (((cert e true).map wordT).getD 0)
@@ -102,7 +102,7 @@ theorem wordRots_count (w : WordCert) (f : PFactorS) (rest : List PFactorS) :
   simp only [wordRots, List.map_map, wordL, wordT]
   constructor <;> rfl
 
-/-- ★★ **Every block of the Clifford+T policy stays within the depth tables.** -/
+/-- **Every block of the Clifford+T policy stays within the depth tables.** -/
 theorem ctPolicy_within (ae : ArrEnv) : PolicyWithin ae (ctPolicy ae) ctDepthL ctDepthT := by
   intro q b h
   unfold ctPolicy at h

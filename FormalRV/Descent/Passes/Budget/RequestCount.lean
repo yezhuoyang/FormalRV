@@ -157,7 +157,7 @@ theorem inst_call {genv : PPMGadgetEnv} {ae : ArrEnv} {f : Nat} {env : VarEnv} {
           rw [← countAll_placed x s]
           cases s <;> simp_all
 
-/-- ★ **A part that requests nothing counts `0`.** -/
+/-- **A part that requests nothing counts `0`.** -/
 theorem countAll_rotFree {genv : PPMGadgetEnv} {S : List String} (ae : ArrEnv)
     (hS : LibRotFree genv S = true) :
     ∀ f env p L, rotFree S p = true → inst genv ae f env p = some L → countAll L = 0 := by
@@ -249,7 +249,7 @@ theorem countAll_rotFree {genv : PPMGadgetEnv} {S : List String} (ae : ArrEnv)
     | rot => simp [inst] at h
     | frameC => simp [inst] at h
 
-/-- ★★ **The symbolic count is the count.**  Whenever a body instantiates, its ground program has
+/-- **The symbolic count is the count.**  Whenever a body instantiates, its ground program has
 exactly as many synthesis requests as its `countOf` reads at the parameter point. -/
 theorem countOf_sound {genv : PPMGadgetEnv} {S : List String} (ae : ArrEnv)
     (hS : LibRotFree genv S = true) :
@@ -476,7 +476,7 @@ theorem CountE.eval_norm (ae : ArrEnv) : ∀ (e : CountE) (env : VarEnv),
         rfl
       · simp only [CountE.eval, ih]
 
-/-- ★★★ **The count of an instantiated body, from its normalised symbolic count.** -/
+/-- **The count of an instantiated body, from its normalised symbolic count.** -/
 theorem countAll_of_countOf {genv : PPMGadgetEnv} {S : List String} {ae : ArrEnv}
     (hS : LibRotFree genv S = true) {f k : Nat} {env : VarEnv} {p : QParamPPMAST}
     {L : List QParamPPMAST} {ce : CountE} (h : inst genv ae f env p = some L)

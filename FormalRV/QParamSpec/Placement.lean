@@ -1,9 +1,9 @@
 /-
   FormalRV.QParamSpec.Placement — **THE `@map` ON A GADGET CALL IS PART OF THE SEMANTICS.**
   ══════════════════════════════════════════════════════════════════════════════════════════
-  ★ LANDED 2026-08-15.  `lake build FormalRV.QParamSpec.Placement`, EXIT=0.
+  LANDED 2026-08-15.  `lake build FormalRV.QParamSpec.Placement`, EXIT=0.
 
-  ## ⚠⚠⚠ THE FINDING THIS FILE EXISTS FOR
+  ## THE FINDING THIS FILE EXISTS FOR
 
   `Circ.call` carries a MANDATORY placement `place : MapExpr` — how the called gadget's local wires
   map into the caller's circuit.  Without it a call has no meaning: `Circ.applyNat`'s own `.call`
@@ -16,12 +16,12 @@
   language design was not testing the design.  This file is the repair: the placement is exercised,
   load-bearing, and given a theorem on the canonical path.
 
-  ⚠ AND THE REASON IT WENT UNNOTICED IS WORTH RECORDING.  The five programs place their gadgets by
+  AND THE REASON IT WENT UNNOTICED IS WORTH RECORDING.  The five programs place their gadgets by
   passing WIRE INDICES AS PARAMETERS (`andChain n anc` — `anc` IS the placement) instead of by a
   map.  That is why `FormalRV/QParamSpec/GroverIterate.lean` and `FormalRV.Examples.Grover.Mcz.lean` between them thread
   **62** hand-rolled `hsep`/`hdim`/`hfit`/`hanc` side conditions: placement smuggled through
   parameters has to be re-proved collision-free at every single lemma.  A placement that is a MAP,
-  with a transport theorem, discharges that once at the gadget.  ★ Note `FormalRV/QParamSpec/GroverDepth.lean`
+  with a transport theorem, discharges that once at the gadget.  Note `FormalRV/QParamSpec/GroverDepth.lean`
   has ZERO such conditions — the RESOURCE column never needs placement, because wire SHARING is read
   off the support list.  So this is a cost of the semantics column specifically.
 
@@ -37,7 +37,7 @@
 
   `FormalRV/QParam/Elab.lean` states all three arms: `elab_call_idM` (identity — the body as written,
   so every program predating the field elaborates unchanged), `elab_call_placed` (the placement is
-  realised and *no longer exists as a field*), and ⚠ `elab_call_place_refuses_is_the_identity` —
+  realised and *no longer exists as a field*), and `elab_call_place_refuses_is_the_identity` —
   `Circ.place` REFUSES on a `prim`, and on a `table` map met by a symbolic wire, and the
   `(Circ.place m body).getD (.call n args m)` fallback then hands back the UN-INLINED CALL at every
   fuel.  `place_refuses_a_prim` below is that refusal, compiled.  It is caught by `isGround` /
@@ -49,11 +49,11 @@
   `shift_placed_lowers_at_shifted_offset`: a `shift o`-placed body lowers to the UNPLACED body's
   lowering at offset `off + o`.  On the canonical path, `toBaseCom`, no second rail — it is
   `EmbedMap.place_toBaseCom` at `MapExpr.shift`, whose FIVE side conditions are exactly the honest
-  cost: `MapTranslatesBy` (⚠ only TRANSLATIONS — a `table` map provably fails the class,
+  cost: `MapTranslatesBy` (only TRANSLATIONS — a `table` map provably fails the class,
   `translates_gen`), `EmbedsCaptureFree`, `CtrlArmStable`, `RecordFree`, and loop-binder
   independence of `o`.
 
-  ### ⚠⚠ `RecordFree` IS NEW (2026-08-18) AND THIS CLAIM IS STRICTLY WEAKER THAN IT WAS
+  ### `RecordFree` IS NEW (2026-08-18) AND THIS CLAIM IS STRICTLY WEAKER THAN IT WAS
 
   The transport now covers the RECORD-FREE FRAGMENT ONLY.  Without that hypothesis the statement
   is FALSE.  The cause is a DESIGN decision, not an omission.  `Shor/Program/GateLangLower.lean`
@@ -78,7 +78,7 @@
 
   `mzInto_is_outside_the_transport` below is the exercise suite's OWN readout cell,
   `Circ.mzInto i r = measure i r ⨾ cif r (X i)`, failing `RecordFree` — the fragment barrier bites
-  on the shipped programs, not only on a synthetic witness.  ★ And
+  on the shipped programs, not only on a synthetic witness.  And
   `placed_gadget_is_inside_the_transport` shows the gadget this file actually places, `andChain`,
   IS record-free, so §1 and §3 remain about the same object.
 
@@ -88,7 +88,7 @@
   lands in the state spec's offset argument and nowhere else.  That is the shape a gadget contract
   should have, and it is what would retire the 62 side conditions.
 
-  ## ⚠ WHAT IS STILL OWED
+  ## WHAT IS STILL OWED
 
   * The transport covers TRANSLATIONS only.  For a permutation / `pair` / `table` map there is no
     `toBaseCom` theorem yet — and those are exactly the maps `Circ.embed` could NOT already express,
@@ -139,7 +139,7 @@ theorem place_refuses_a_prim :
 
 -- §3  THE TRANSPORT: a shift-placed body lowers at a SHIFTED OFFSET.
 --
--- ⚠⚠⚠ STATEMENT CHANGED AGAIN 2026-08-31 — `hrf : RecordFree b` REMOVED, nothing else moved.  The
+-- STATEMENT CHANGED AGAIN 2026-08-31 — `hrf : RecordFree b` REMOVED, nothing else moved.  The
 -- 2026-08-18 note read: "`Circ.place` moves a `measure`'s / `cif`'s slot by `o` and `toBaseCom`
 -- does not move it back, so a record-carrying `b` separates the two sides by exactly `o`."  That
 -- was a true statement about a DEFECT in `Circ.place`, not a fact about placements: a placement
@@ -158,7 +158,7 @@ theorem shift_placed_lowers_at_shifted_offset {dim : Nat} (aenv : ArrEnv)
   place_toBaseCom aenv dim b (MapExpr.shift o) (fun env => o.eval env aenv) c
     (shift_translates aenv o ho) hcf hcs hloop hp
 
-/-- ⚠⚠⚠ **RE-SIGNED 2026-08-31 — THIS WAS `mzInto_is_outside_the_transport`, AND IT IS NOW THE
+/-- **RE-SIGNED 2026-08-31 — THIS WAS `mzInto_is_outside_the_transport`, AND IT IS NOW THE
     WITNESS THAT THE RELEASE CELL IS *INSIDE* IT.**
 
     `Circ.mzInto q r = measure q r ⨾ cif r (X q)` is the release cell every Exercise program uses,
@@ -176,13 +176,13 @@ theorem mzInto_is_inside_the_transport {dim : Nat} (aenv : ArrEnv) (q r : GExpr)
     ⟨trivial, trivial⟩ ⟨trivial, trivial⟩ (by intro v hv; exact absurd hv (by simp [Circ.mzInto,
       Circ.loopBinders])) hp
 
-/-- ⚠ …and the OLD fact is kept, because it is what the removed hypothesis said: `mzInto` really
+/-- …and the OLD fact is kept, because it is what the removed hypothesis said: `mzInto` really
     does fail `RecordFree` at both constructors.  Keeping it makes the re-signing checkable — the
     theorem above is not vacuous precisely BECAUSE this one is still true. -/
 theorem mzInto_would_have_been_excluded (q r : GExpr) : ¬ RecordFree (Circ.mzInto q r) := by
   intro h; exact h.1.elim
 
-/-- ★ …and it does NOT bite on the gadget this file places.  At `n = 5` the elaborated `andChain`
+/-- …and it does NOT bite on the gadget this file places.  At `n = 5` the elaborated `andChain`
     body is a `CCX` followed by the UNROLLED loop `(skip ⨾ CCX) ⨾ CCX` — no `measure`, no `cif` —
     so §1's object is inside §3's fragment and the two sections are about the same circuit.  The
     nesting of the proof term is the unrolled shape, which is why it is written out. -/

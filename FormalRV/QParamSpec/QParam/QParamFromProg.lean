@@ -19,9 +19,9 @@
   trust boundary is the same one and is stated in the same place — what is trusted is the PARSER
   and the `ToExpr` reflection, and nothing else.
 
-  ⚠ `addAndCompile`, not `addDecl`, for the same reason `FromProg` gives.
+  `addAndCompile`, not `addDecl`, for the same reason `FromProg` gives.
 
-  ## ⚠ WHAT IS STILL TWO THINGS, AND MUST NOT STAY THAT WAY
+  ## WHAT IS STILL TWO THINGS, AND MUST NOT STAY THAT WAY
 
   `FormalRV/QParamSpec/Parser.lean` reads the shipped corpus (`·`, ` mod `, `<=`) into `GExpr`/`SProp`;
   this reads `QParamSpec` (`*`, `%`, `≤`) into `SExpr`/`SProp'`.  Two parsers and two spec types are
@@ -52,7 +52,7 @@ def blockOf (src : String) (unit : String) : Except String SpecBlock := do
   | none =>
       throw s!"no `spec {unit}:` block (this file declares: {f.specs.map (·.unit)})"
 
-/-- ★★★★★ **THE FILE'S `define` TABLE.**  Same parse, same file, the other half of the pair. -/
+/-- **THE FILE'S `define` TABLE.**  Same parse, same file, the other half of the pair. -/
 def defenvOf (src : String) : Except String DefEnv := do
   let f ← parseSpecFile src
   return f.defenv
@@ -60,7 +60,7 @@ def defenvOf (src : String) : Except String DefEnv := do
 /-- `qparmspec_def name from "FormalRV/QParamSpec/QParam/Shor.prog" for "shor"` — declare `name : SpecBlock` as the
     PARSE of that file's `spec shor:` block.
 
-    ★ The whole block, not just `requires`: `assumes`, `ensures`, `outcomes` and `resource` are
+    The whole block, not just `requires`: `assumes`, `ensures`, `outcomes` and `resource` are
     the S, A and R columns, and the law is that ALL of them are parsed.  `spec_def` could only
     ever emit `requires`, because those four lines were refused by the shipped parser. -/
 syntax (name := specTemDef) "qparmspec_def " ident " from " str " for " str : command
@@ -87,9 +87,9 @@ def elabQParamDef : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-/-! ## §2 ★★★★★ `qparmspec_defs` — **THE `define` TABLE, AS A LEAN CONSTANT**
+/-! ## §2 `qparmspec_defs` — **THE `define` TABLE, AS A LEAN CONSTANT**
 
-⚠⚠ **WITHOUT THIS COMMAND EVERY USER-DECLARED FUNCTION IN A `.prog` FILE EVALUATES TO `0`.**
+**WITHOUT THIS COMMAND EVERY USER-DECLARED FUNCTION IN A `.prog` FILE EVALUATES TO `0`.**
 
 `SExpr.evalF` takes a `DefEnv` and its `.app` arm is `| none => 0` (`QParamExpr.lean:439`);
 `parseAtom` emits `.app f ps` for ANY name, declared or not (`QParamParser.lean:358`).  Until
@@ -98,7 +98,7 @@ def elabQParamDef : CommandElab := fun stx => do
 `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` therefore parsed cleanly and MEANT `Pr[…] = 0` —
 a false claim wearing the corpus's words, with no error and no warning.
 
-★ THE PAIRING IS THE RISK THIS COMMAND CREATES, so name it: a consumer that writes
+THE PAIRING IS THE RISK THIS COMMAND CREATES, so name it: a consumer that writes
 `specOutcomes groverReq lookupDefs …` is reading one file's line against another file's functions.
 Nothing here can prevent that. `FormalRV/QParamSpec/QParamBinding.lean` §0b carries a `rfl` control per
 lane pinning each `DefEnv` to a distinguishing member of its own file, which is what makes a

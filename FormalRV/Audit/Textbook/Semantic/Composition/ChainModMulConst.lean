@@ -1,6 +1,6 @@
 /-
   FormalRV.Audit.Vanilla.ChainModMulConst —
-  ★★★★★★★★ **THE FOURTH LINK: `for 0 ≤ w < bits: cAddModN(bits, 2, N, (a·2^w) mod N, 2+(2·bits+1)+w, 1)`
+  **THE FOURTH LINK: `for 0 ≤ w < bits: cAddModN(bits, 2, N, (a·2^w) mod N, 2+(2·bits+1)+w, 1)`
   IS THE `modMulConst` ROW — BY THE `cAddModN` ROW AND A LOOP RULE ON CELLS.**
 
   ── WHAT THIS IS ─────────────────────────────────────────────────────────────
@@ -44,7 +44,7 @@ open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §0  the arithmetic of the loop invariant -/
 
@@ -284,7 +284,7 @@ theorem step_cnWin_frame (dim : Nat) (C : BaseCom dim) (π : BasisFn → BasisFn
 
 /-! ## §6  THE LINK — iteration `k` from the `cAddModN` row -/
 
-/-- ★★★ iteration `k` of the loop, on the caller's cells, BY THE `cAddModN` ROW (`cAddModN_from_chain`)
+/-- iteration `k` of the loop, on the caller's cells, BY THE `cAddModN` ROW (`cAddModN_from_chain`)
     read through the window `cnWin 2 bits CT_k 1`.  `jd` is the control bit as a number
     (`Nat.testBit jd 0 = Nat.testBit u k`), the callee's second binder `d < 2`. -/
 theorem cAddModN_link (F : Nat) (cc : Ctx) (dim bits N a k acc u jd : Nat)
@@ -374,7 +374,7 @@ theorem cAddModN_link (F : Nat) (cc : Ctx) (dim bits N a k acc u jd : Nat)
 
 /-! ## §7  THE ROW — `modMulConst` from the `cAddModN` row and the loop rule -/
 
-/-- ★★★★★★ **`modMulConst` FROM THE CHAIN.**  Same block as `modMulConst_correct`, the circuit
+/-- **`modMulConst` FROM THE CHAIN.**  Same block as `modMulConst_correct`, the circuit
     written as the lowered `for` (`mcLoop`); the proof cites `cAddModN_from_chain` once per
     iteration through `CellStep.range`, the number lemma `mmAcc_step`, and NOTHING about the
     stages' circuits beyond their locality and well-typedness.  The precondition
@@ -437,7 +437,7 @@ theorem modMulConst_from_chain (F : Nat) (c : Ctx) (dim bits N a : Nat)
   rw [mmAcc_zero N a jv ju hjvN, mmAcc_last N a jv ju bits hjuP] at hloop
   exact hloop
 
-/-- ★★★★★★ the same statement as `modMulConst_correct` — the circuit is
+/-- the same statement as `modMulConst_correct` — the circuit is
     `gateCom dim (modmult_const_gate bits N a)` — proved from the chain. -/
 theorem modMulConst_from_chain_gate (F : Nat) (c : Ctx) (dim bits N a : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))

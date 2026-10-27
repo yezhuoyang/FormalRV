@@ -12,12 +12,12 @@ Each trip's command is known only through the parsed `qclaPLevel` row: its word
 `pLevelWord(…, s, z)`.  The arithmetic below reads those words on tree-shaped inputs through
 `pLevelWN_tree`, a fact about the level word itself. -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qcCallPLevel)
 open FormalRV.Audit.CainXu2026.QclaPLevelRow (pxWin sel)
@@ -141,7 +141,7 @@ theorem bx_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (n qb st qx : Nat)
 
 /-! ### Consuming the P-level row -/
 
-/-- ★ **THE ONLY USE OF A P-LEVEL CALL.**  Its parsed row, under the caller's facts, is the pair
+/-- **THE ONLY USE OF A P-LEVEL CALL.**  Its parsed row, under the caller's facts, is the pair
 action of its word. -/
 theorem pLevel_use {F dim n qb st qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h1 : 1 ≤ s)
     (hd : cc.lookupVar "dim" = (dim : ℂ)) (hn : cc.lookupVar "n" = (n : ℂ))
@@ -178,7 +178,7 @@ theorem pLevel_use {F dim n qb st qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h1 :
 
 /-! ### The tree arithmetic, on the level words -/
 
-/-- ★ one P level word, on a word whose `qx` band holds a tree, moves that band one level -/
+/-- one P level word, on a word whose `qx` band holds a tree, moves that band one level -/
 theorem pLevel_tree_step (n qb st qx s b z : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     (hbx : ∀ i, i < n → ∀ v, v < n → qb + st * i ≠ qx + v) :
     pLevelWN n qb st qx (s - 1)
@@ -211,7 +211,7 @@ theorem pLevel_tree_step (n qb st qx s b z : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
 theorem sel_zero (hi lo : Nat) : sel 0 hi lo = lo := if_neg (by decide)
 theorem sel_one' (hi lo : Nat) : sel 1 hi lo = hi := if_pos rfl
 
-/-- ★ `m` ascending levels build tree `m` on the zeroed `qx` band -/
+/-- `m` ascending levels build tree `m` on the zeroed `qx` band -/
 theorem pRounds_fold (n qb st qx z : Nat) (hst : 0 < st)
     (hbx : ∀ i, i < n → ∀ v, v < n → qb + st * i ≠ qx + v) :
     ∀ m, foldWord (fun k w ↦ pLevelWN n qb st qx k w) m (setRegN z qx n 0)
@@ -230,7 +230,7 @@ def pInvStep (n qb st qx : Nat) : Nat → Nat → Nat
   | 0, w => w
   | t + 1, w => pLevelWN n qb st qx t w
 
-/-- ★ `m` descending trips take tree `m − 1` back to the zeroed `qx` band -/
+/-- `m` descending trips take tree `m − 1` back to the zeroed `qx` band -/
 theorem pRoundsInv_fold (n qb st qx z : Nat) (hst : 0 < st)
     (hbx : ∀ i, i < n → ∀ v, v < n → qb + st * i ≠ qx + v) :
     ∀ m, (List.range m).reverse.foldl (fun w k ↦ pInvStep n qb st qx k w)
@@ -259,14 +259,14 @@ theorem pRoundsInv_fold (n qb st qx z : Nat) (hst : 0 < st)
 #verify_clean pRounds_fold
 #verify_clean pRoundsInv_fold
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qcCallPLevel)
 open FormalRV.Audit.CainXu2026.QclaTreeWords (pTreeWordN)
@@ -345,7 +345,7 @@ def callPRoundsInv (n lg qb st qx : Nat) : Circ := Circ.call "qclaPRoundsInv"
 def levelCtx (c : Ctx) (dim n qb st qx s : Nat) : Ctx :=
   bindCtx c [("dim", dim), ("n", n), ("qb", qb), ("st", st), ("qx", qx), ("s", s)]
 
-/-- ★★ **`qclaPRounds` FROM THE P-LEVEL ROW.**  Each trip's command is known only as the lowering
+/-- **`qclaPRounds` FROM THE P-LEVEL ROW.**  Each trip's command is known only as the lowering
 of its `qclaPLevel` call that meets the parsed `qclaPLevel` row. -/
 theorem pRounds_parsedCall (F G dim n lg qb st qx : Nat) (c : Ctx)
     (h : RoundsLk c dim n lg qb st qx) (env venv : VarEnv) :
@@ -404,7 +404,7 @@ def pInvCell (G n lg qb st qx : Nat) (env : VarEnv) (k : Nat) : Circ :=
     (qcCallPLevel n qb st qx k)
   else Circ.skip
 
-/-- ★★ **`qclaPRoundsInv` FROM THE P-LEVEL ROW.** -/
+/-- **`qclaPRoundsInv` FROM THE P-LEVEL ROW.** -/
 theorem pRoundsInv_parsedCall (F G dim n lg qb st qx : Nat) (c : Ctx)
     (h : RoundsLk c dim n lg qb st qx) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -476,7 +476,7 @@ theorem pRoundsInv_parsedCall (F G dim n lg qb st qx : Nat) (c : Ctx)
 #verify_clean pRounds_parsedCall
 #verify_clean pRoundsInv_parsedCall
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## The G and C rounds' arithmetic, on the level words
 
@@ -489,7 +489,7 @@ A level word that keeps `qb`/`qx`, writes `T'` into `qz` and keeps every wire of
 carries `Zn z T` to `Zn z T'` (`zframe_eq`).  `gLevelWN_tree`/`cLevelWN_tree` supply exactly those
 four facts. -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.CainXu2026.QclaPLevelRow (sel)
@@ -527,7 +527,7 @@ theorem zframe_bits (n lg qb st qz qx z T : Nat)
   · rw [Zn, Xn, testBit_setRegN, if_neg (fun h ↦ hxz v hv (qx + v - qz) (by omega) (by omega)),
       testBit_setRegN, if_pos (by omega), Nat.add_sub_cancel_left]
 
-/-- ★ a word map that keeps `qb`/`qx`, writes `T'` into `qz`, and keeps every wire off its
+/-- a word map that keeps `qb`/`qx`, writes `T'` into `qz`, and keeps every wire off its
 window, carries `Zn z T` to `Zn z T'` -/
 theorem zframe_eq (n lg qb st qz qx z T T' w : Nat)
     (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
@@ -619,7 +619,7 @@ variable (n lg qb st qz qx z : Nat) (hst : 0 < st)
 
 include hst hbz hbx hxz
 
-/-- ★ `m` ascending G levels build generate tree `m` -/
+/-- `m` ascending G levels build generate tree `m` -/
 theorem gRounds_fold (gv : Nat) : ∀ m, m ≤ lg →
     foldWord (fun k w ↦ gLevelWN n qb st qz qx k w) m
         (Zn n lg qb st qz qx z (gTreeWordN 0 n (getRegSN z qb st n) gv))
@@ -640,7 +640,7 @@ def gInvStep : Nat → Nat → Nat
   | 0, w => w
   | t + 1, w => gLevelWN n qb st qz qx t w
 
-/-- ★ `m` descending trips take generate tree `m − 1` back to tree `0` -/
+/-- `m` descending trips take generate tree `m − 1` back to tree `0` -/
 theorem gRoundsInv_fold (gv : Nat) : ∀ m, m ≤ lg + 1 →
     (List.range m).reverse.foldl (fun w k ↦ gInvStep n qb st qz qx k w)
         (Zn n lg qb st qz qx z (gTreeWordN (m - 1) n (getRegSN z qb st n) gv))
@@ -665,7 +665,7 @@ theorem gRoundsInv_fold (gv : Nat) : ∀ m, m ≤ lg + 1 →
       rw [h]
       exact ih'
 
-/-- ★ `m` descending C levels take carry tree `m` down to tree `0` -/
+/-- `m` descending C levels take carry tree `m` down to tree `0` -/
 theorem cRounds_fold (gv : Nat) : ∀ m, m ≤ lg →
     (List.range m).reverse.foldl (fun w k ↦ cLevelWN n qb st qz qx k w)
         (Zn n lg qb st qz qx z (cTreeWordN m n (getRegSN z qb st n) gv))
@@ -682,7 +682,7 @@ theorem cRounds_fold (gv : Nat) : ∀ m, m ≤ lg →
     rw [h]
     exact ih (by omega)
 
-/-- ★ `m` ascending C levels build carry tree `m` back up from tree `0` -/
+/-- `m` ascending C levels build carry tree `m` back up from tree `0` -/
 theorem cRoundsInv_fold (gv : Nat) : ∀ m, m ≤ lg →
     foldWord (fun k w ↦ cLevelWN n qb st qz qx k w) m
         (Zn n lg qb st qz qx z (cTreeWordN 0 n (getRegSN z qb st n) gv))
@@ -705,16 +705,16 @@ end Folds
 #verify_clean cRounds_fold
 #verify_clean cRoundsInv_fold
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## The G and C rounds and their inverses, from the G- and C-level rows alone -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qcCallGLevel qcCallCLevel)
 open FormalRV.Audit.CainXu2026.QclaTreeWords (pTreeWordN gTreeWordN cTreeWordN GCTreeDefs
@@ -879,7 +879,7 @@ theorem TreeFacts.bounds {dim n qb st qz qx : Nat} (T : TreeFacts dim n qb st qz
   ⟨stride_fit T.st0 T.fb, fun j hj ↦ by have := T.fz; omega,
     fun w hw ↦ by have := T.fx; omega⟩
 
-/-- ★ **THE ONLY USE OF A G-LEVEL CALL.** -/
+/-- **THE ONLY USE OF A G-LEVEL CALL.** -/
 theorem gLevel_use {F dim n qb st qz qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h1 : 1 ≤ s)
     (h : LevelLk cc dim n qb st qz qx s) (T : TreeFacts dim n qb st qz qx)
     (hrow : Block sGLevel cxNewDefs (F + 3) cc dim C) :
@@ -896,7 +896,7 @@ theorem gLevel_use {F dim n qb st qz qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h
     exact ⟨holds_le _ _ _ _ _ 1 s (valN_lit _ _ _ _) (valN_var _ _ _ _ _ ha.s) h1,
       T.stateHolds ha.dim ha.n ha.qb ha.st ha.qz ha.qx⟩
 
-/-- ★ **THE ONLY USE OF A C-LEVEL CALL.** -/
+/-- **THE ONLY USE OF A C-LEVEL CALL.** -/
 theorem cLevel_use {F dim n qb st qz qx s : Nat} {cc : Ctx} {C : BaseCom dim}
     (h : LevelLk cc dim n qb st qz qx s) (T : TreeFacts dim n qb st qz qx)
     (hrow : Block sCLevel cxNewDefs (F + 3) cc dim C) :
@@ -915,14 +915,14 @@ theorem cLevel_use {F dim n qb st qz qx s : Nat} {cc : Ctx} {C : BaseCom dim}
 #verify_clean gLevel_use
 #verify_clean cLevel_use
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qcCallGLevel qcCallCLevel)
 open FormalRV.Audit.CainXu2026.QclaTreeWords (pTreeWordN gTreeWordN cTreeWordN
@@ -1262,4 +1262,4 @@ theorem cRoundsInv_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
 #verify_clean cRounds_parsedCall
 #verify_clean cRoundsInv_parsedCall
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves

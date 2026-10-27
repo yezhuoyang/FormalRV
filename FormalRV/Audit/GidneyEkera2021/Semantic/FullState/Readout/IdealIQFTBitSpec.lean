@@ -244,7 +244,7 @@ theorem iqfs_block (F dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
     exact hact h1 h2 h3 h4
 
 include L hA hE hbind in
-/-- ★ the row's pair action, read from the row alone -/
+/-- the row's pair action, read from the row alone -/
 theorem iqfs_rowAct (F dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (hlt : nA < nE)
     (hreq : ∀ a, SProp'.holds de (F + 3) (ampCtx c a) b.requires)

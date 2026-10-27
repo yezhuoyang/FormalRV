@@ -167,7 +167,7 @@ theorem mode_drop {q : Synthesis.Request} (h : mode q = .drop) (e : ℕ) (he : q
     · rename_i hc
       exact ⟨by omega, hc⟩
 
-/-- ★★★ **Every request with a literal depth costs at most `2·10⁻⁹`.** -/
+/-- **Every request with a literal depth costs at most `2·10⁻⁹`.** -/
 theorem ctEps_le (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (q : Synthesis.Request)
     (hq : ∃ e, q.exp = .lit e) : ctEps ae q ≤ 2 / 10 ^ 9 := by
   obtain ⟨e, he⟩ := hq
@@ -199,7 +199,7 @@ theorem ctEps_le (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (q : Synthesis.Req
           gcongr
       _ ≤ 2 / 10 ^ 9 := by norm_num
 
-/-- ★★★★ **The Clifford+T policy is certified**, with no hypothesis. -/
+/-- **The Clifford+T policy is certified**, with no hypothesis. -/
 theorem ct_cert_checked (genv : FormalRV.QParamPPM.PPMGadgetEnv)
     (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (dim D Bmax Rmax : Nat) :
     FormalRV.Descent.Passes.SynthCert genv ae dim D Bmax Rmax (ctPolicy ae) (ctEps ae) :=

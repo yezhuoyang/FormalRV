@@ -105,7 +105,7 @@ theorem adm_after_kick (u m : Nat) (hu : 1 ≤ u) (huw : u < Q.w) (hm : m < 2 ^ 
       (fun j hj ↦ by simp only [Qr_w, Qr_base] at hj ⊢; omega)
       (fun j hj ↦ by simp only [Qr_cb] at hj ⊢; omega)
 
-/-- ★ Trip `u` moves the canonical family of `u` stages to the pre-stage family. -/
+/-- Trip `u` moves the canonical family of `u` stages to the pre-stage family. -/
 theorem trip_step (u : Nat) (hu : 1 ≤ u) (huw : u < Q.w)
     (B : List Nat) (hB : ∀ w ∈ B, Q.cb + Q.w ≤ w ∧ w < adderRec Q.w Q.g Q.cb u)
     (C : BaseCom Q.dim) (R : AdderRows Q u C) (rho : DensityMat Q.dim)
@@ -177,7 +177,7 @@ theorem run_trips (Ca Cs : Nat → BaseCom Q.dim)
     rw [show 1 + n + 1 = n + 1 + 1 by omega] at I2
     exact I2
 
-/-- ★ The whole unit: from the canonical family of no stage to that of `w` stages. -/
+/-- The whole unit: from the canonical family of no stage to that of `w` stages. -/
 theorem run (Ca Cs : Nat → BaseCom Q.dim)
     (hA : ∀ u, 1 ≤ u → u < Q.w → AdderRows Q u (Ca u))
     (hS : ∀ u, u < Q.w → StageRows Q u (Cs u)) (rho : DensityMat Q.dim)

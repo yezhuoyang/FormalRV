@@ -39,7 +39,7 @@ namespace FormalRV.Shor.ProgramAdapters.Equiv
 -- now live in `ProgramAdapters`; the frozen names must therefore be opened explicitly.
 open FormalRV.Shor.Program
 open FormalRV.Shor.Program.GateLang FormalRV.Shor.Program.Gadgets
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 
 /-- The AST program `c` (under `env`) acts on basis states exactly like the repo gate `g`. -/
 def Represents (env : List (String × Nat)) (c : Circ) (g : Gate) : Prop :=
@@ -292,7 +292,7 @@ def noVar (v : String) : GExpr → Bool
   | .idx _ i => noVar v i
   | .tableMax _ i => noVar v i
   | .ifLt x y a b => noVar v x && noVar v y && noVar v a && noVar v b
-  -- ★ a record band reads all three of its index expressions (`GExpr.recBand`, §7).
+  -- a record band reads all three of its index expressions (`GExpr.recBand`, §7).
   | .recBand lo hi st => noVar v lo && noVar v hi && noVar v st
 
 /-- Binding a variable that `e` does not mention leaves `e`'s value unchanged. -/

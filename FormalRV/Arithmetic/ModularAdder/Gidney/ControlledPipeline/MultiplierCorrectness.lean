@@ -1,7 +1,7 @@
 /- ControlledPipeline — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline.MultiplierCommuteAndReorder
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -451,4 +451,4 @@ theorem register_swap_aux_at_B
         exact ih hj' h_disjoint_k
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

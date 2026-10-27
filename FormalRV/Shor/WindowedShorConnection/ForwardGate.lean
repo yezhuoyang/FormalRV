@@ -2,13 +2,13 @@
    Part of the `WindowedShorConnection` re-export shim (same namespace). -/
 import FormalRV.Shor.WindowedShorConnection.Obligation
 
-namespace FormalRV.BQAlgo.WindowedShorConnection
+namespace FormalRV.Arithmetic.WindowedShorConnection
 
 open FormalRV.SQIRPort
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
-open VerifiedShor
-open VerifiedShor.Windowed
+open FormalRV.Arithmetic
+open FormalRV.Shor.VerifiedShor
+open FormalRV.Shor.VerifiedShor.Windowed
 
 /-! ## §4. Concrete windowed layout + the PROVEN forward gate.
 
@@ -82,4 +82,4 @@ theorem windowedForwardGate_apply
   rw [Nat.mod_eq_of_lt hx_pow]
 
 
-end FormalRV.BQAlgo.WindowedShorConnection
+end FormalRV.Arithmetic.WindowedShorConnection

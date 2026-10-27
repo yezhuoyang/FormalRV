@@ -1,5 +1,5 @@
 /-
-  FormalRV/QParamSpecSys/Bounds.lean — ★★★ **HOW FAST *COULD* THIS PROGRAM RUN?**
+  FormalRV/QParamSpecSys/Bounds.lean — **HOW FAST *COULD* THIS PROGRAM RUN?**
 
   ## §0. THE QUESTION THIS FILE ANSWERS, AND WHY IT IS A DIFFERENT QUESTION
 
@@ -13,7 +13,7 @@
       given a `.sysprog` with its `@t` prefixes ERASED — the parametric structure alone —
       what is the SHORTEST makespan any legal schedule could possibly achieve?
 
-  ⚠⚠⚠ **A LOWER BOUND IS A STATEMENT ABOUT SCHEDULES THAT DO NOT EXIST.**  That is exactly what makes
+  **A LOWER BOUND IS A STATEMENT ABOUT SCHEDULES THAT DO NOT EXIST.**  That is exactly what makes
   it worth proving rather than measuring: no amount of running the emitter can establish it, because
   the emitter produces ONE schedule and the claim quantifies over ALL of them.  It is the only
   statement in this layer that a measurement cannot even approximate.
@@ -26,17 +26,17 @@
 
   **(A) THE CRITICAL PATH — a LONGEST-PATH property.**  Weight each node by its duration and each
   edge by its latency; the longest path through the DAG is a lower bound on the makespan, because
-  every schedule must lay that chain out end to end.  ★ It is a bound *no amount of hardware* can
+  every schedule must lay that chain out end to end.  It is a bound *no amount of hardware* can
   beat: infinite decoders do not shorten a chain.
 
   **(B) THE AREA BOUND — a CUT/CAPACITY property.**  On axis `r`, the total work is
   `Σ demand_r(i) · dur(i)`.  A schedule of makespan `M` offers at most `cap_r · M` axis-seconds, and
-  a feasible schedule never exceeds `cap_r` at any instant.  So `M ≥ ⌈work_r / cap_r⌉`.  ★ This is
+  a feasible schedule never exceeds `cap_r` at any instant.  So `M ≥ ⌈work_r / cap_r⌉`.  This is
   the bound the CRITICAL PATH cannot see: a program with no dependences at all still cannot run
   faster than its total work divided by its capacity.
 
   `lowerBound := max (criticalPath) (max over axes of areaBound)`.  Both are lower bounds, so their
-  MAXIMUM is one.  ⚠ Their maximum is NOT the optimum: the two are the classic relaxations and
+  MAXIMUM is one.  Their maximum is NOT the optimum: the two are the classic relaxations and
   neither sees the interaction between them (a resource-constrained project scheduling optimum can
   exceed both).  `boundGap` reports the distance, and it is a distance to a BOUND, not to the
   optimum — quoting it as "how far from optimal" would overstate it.
@@ -50,7 +50,7 @@
   locally-good: optimal, with a certificate.  That is a strictly stronger statement than anything
   `tightAt` can make, and it is checkable from the artifact alone.
 
-  ## §2b. ⚠⚠⚠ **PRIOR ART, AND WHAT IS ACTUALLY NEW — READ THIS BEFORE ADDING A SECOND MODEL.**
+  ## §2b. **PRIOR ART, AND WHAT IS ACTUALLY NEW — READ THIS BEFORE ADDING A SECOND MODEL.**
 
   This layer already grew forty-six SUPERSEDED modules by re-modelling quantities that existed, and a
   critical-path bound is exactly the kind of thing that gets written twice.  A census of the tree
@@ -66,7 +66,7 @@
     FormalRV/Shor/Resource/ShorCriticalPathFloor.lean `ripple_adder_carry_chain_floor` — a
                                                        kernel-clean critical-path floor theorem
 
-  ★★★ **THEY ARE ALL ON A DIFFERENT IR, AND THAT IS THE WHOLE DIFFERENCE.**  Every one of them takes
+  **THEY ARE ALL ON A DIFFERENT IR, AND THAT IS THE WHOLE DIFFERENCE.**  Every one of them takes
   `InvariantFramework` / `DeviceSchedule` and an **ASSUMED** dependency structure —
   `ShorCriticalPathFloor` says so in its own header: "the dependency structure (the carry chain, the
   depth L, the per-op duration τ) below is ASSUMED, not derived from a verified circuit".
@@ -75,7 +75,7 @@
   are read off the instruction lines — shared sites, overlapping record bands, adaptivity — not
   posited.  That is the thing a bound on an assumed graph cannot claim, and it is the only reason a
   forty-seventh model is justified.
-  ⚠ NONE of those modules is imported here, and none of them cites this rail: `grep` measured 0 in
+  NONE of those modules is imported here, and none of them cites this rail: `grep` measured 0 in
     both directions.  If you find yourself importing one, stop — you are on the old IR.
 
   No `sorry`, no `axiom`, no `native_decide`.
@@ -94,12 +94,12 @@ open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSys.Parser
 Fuel-indexed, and the fuel is the task count — a DAG on `n` nodes has no path longer than `n` edges,
 so `chainStart n` is the fixed point.
 
-⚠⚠ FUEL, NOT WELL-FOUNDED RECURSION, AND THAT IS DELIBERATE.  A well-founded definition does not
+FUEL, NOT WELL-FOUNDED RECURSION, AND THAT IS DELIBERATE.  A well-founded definition does not
 REDUCE, and this layer has already lost a day to exactly that: `resolve` was compiled by WF recursion
 by accident and every `decide` on it failed with `Classical.choice` in the axiom list.  Fuel keeps
 the whole file kernel-reducible.
 
-★ THE RECURRENCE IS THE GRAPH PROPERTY.  `chainStart` at `b` is the max over predecessors `a` of
+THE RECURRENCE IS THE GRAPH PROPERTY.  `chainStart` at `b` is the max over predecessors `a` of
 `chainStart a + (a's occupancy under that edge kind) + (the edge's latency)` — which is precisely
 "longest path", with node weights `dur`/`siteHold` and edge weights `lam`. -/
 def chainStart (P : SysParams) (ts : List Task) : Nat → Task → Nat
@@ -108,7 +108,7 @@ def chainStart (P : SysParams) (ts : List Task) : Nat → Task → Nat
     ts.foldl (fun acc a =>
       match depBetween P a b with
       | some (k, lam) =>
-        -- ⚠ THE SAME `relEnd` SPLIT AS `releaseOf`: a SITE edge releases at `siteFin`, every other
+        -- THE SAME `relEnd` SPLIT AS `releaseOf`: a SITE edge releases at `siteFin`, every other
         --   edge at `fin`.  A bound computed with a different release rule is a bound on a
         --   different program.
         let occ := match k with | .site => a.siteHold | _ => a.dur
@@ -119,7 +119,7 @@ def chainStart (P : SysParams) (ts : List Task) : Nat → Task → Nat
 def criticalPath (P : SysParams) (ts : List Task) : Nat :=
   ts.foldl (fun acc b => max acc (chainStart P ts ts.length b + b.dur)) 0
 
-/-! ### ⚠⚠⚠ `chainStart` IS THE SPECIFICATION AND IT IS **EXPONENTIAL**.
+/-! ### `chainStart` IS THE SPECIFICATION AND IT IS **EXPONENTIAL**.
 
 It recomputes the entire predecessor subtree at every level: `chainStart (f+1) b` calls
 `chainStart f a` for EVERY predecessor `a`, with no sharing.  With fuel = `ts.length` that is
@@ -128,11 +128,11 @@ O(n^n).  MEASURED: `surfaceRound` (52 tasks) returns; `primer`'s 600-task file d
 fuel-indexed so it reduces — and a definition that is easy to prove about is worth having even when
 it cannot be run.
 
-★ **THE FAST ONE BELOW IS THE SAME RECURRENCE WITH THE ANSWERS REMEMBERED.**  `depBetween` requires
+**THE FAST ONE BELOW IS THE SAME RECURRENCE WITH THE ANSWERS REMEMBERED.**  `depBetween` requires
 `a.idx < b.idx`, so a task list built in emission order is ALREADY TOPOLOGICALLY SORTED: one
 left-to-right pass suffices, and every predecessor's value is already in the accumulator.
 
-⚠⚠ THAT IS A PRECONDITION, NOT A FACT — `idxSorted` states it, and `getD 0` below is sound ONLY
+THAT IS A PRECONDITION, NOT A FACT — `idxSorted` states it, and `getD 0` below is sound ONLY
 under it.  On an unsorted list a predecessor would silently read as 0 and the "bound" would be too
 small, which is the one direction a bound must never fail in. -/
 def idxSorted : List Task → Bool
@@ -140,7 +140,7 @@ def idxSorted : List Task → Bool
   | [_] => true
   | a :: b :: rest => decide (a.idx < b.idx) && idxSorted (b :: rest)
 
-/-- The chain start of every task, in one pass.  ⚠ Cons-and-reverse, never `acc ++ [x]`: this layer
+/-- The chain start of every task, in one pass.  Cons-and-reverse, never `acc ++ [x]`: this layer
 has already taken a stack overflow from a quadratic append inside a fold. -/
 def chainStartsFast (P : SysParams) (ts : List Task) : List (Nat × Nat) :=
   (ts.foldl (fun acc b =>
@@ -153,7 +153,7 @@ def chainStartsFast (P : SysParams) (ts : List Task) : List (Nat × Nat) :=
       | none => m) 0
     (b.idx, v) :: acc) []).reverse
 
-/-- **THE CRITICAL PATH, COMPUTED.**  ⚠ Equal to `criticalPath` only when `idxSorted ts`; the
+/-- **THE CRITICAL PATH, COMPUTED.**  Equal to `criticalPath` only when `idxSorted ts`; the
 agreement is PINNED on a real region in `Laws.lean` rather than assumed. -/
 def criticalPathFast (P : SysParams) (ts : List Task) : Nat :=
   let cs := chainStartsFast P ts
@@ -168,9 +168,9 @@ def workOn (ts : List Task) (r : Res) : Nat :=
 
 /-- **THE AREA BOUND ON ONE AXIS**, `⌈work / cap⌉`.
 
-⚠ CEILING, NOT TRUNCATION.  47 units of work on a capacity of 10 needs 5 instants, not 4; rounding
+CEILING, NOT TRUNCATION.  47 units of work on a capacity of 10 needs 5 instants, not 4; rounding
 down would make the "bound" smaller than a value every schedule exceeds, which is not a bound.
-⚠⚠ `none` ⇒ `0`.  An axis the machine block does not bound imposes no area constraint, and returning
+`none` ⇒ `0`.  An axis the machine block does not bound imposes no area constraint, and returning
 anything else would invent one.  `unboundedAxes` is the companion. -/
 def areaBound (cap : Res → Option Nat) (ts : List Task) (r : Res) : Nat :=
   match cap r with
@@ -187,28 +187,28 @@ def areaBoundAll (cap : Res → Option Nat) (ts : List Task) : Nat :=
 def lowerBound (P : SysParams) (cap : Res → Option Nat) (ts : List Task) : Nat :=
   max (criticalPath P ts) (areaBoundAll cap ts)
 
-/-- **THE UPPER BOUND** — what this schedule actually achieved.  ★ Not a bound in the same sense: it
+/-- **THE UPPER BOUND** — what this schedule actually achieved.  Not a bound in the same sense: it
 is EXHIBITED by the artifact, so it needs no proof, only a reading. -/
 def achievedMakespan (ts : List Task) : Nat :=
   ts.foldl (fun acc b => max acc b.fin) 0
 
-/-! ★ THE FAST PAIR, now that `areaBoundAll` and `achievedMakespan` are in scope. -/
+/-! THE FAST PAIR, now that `areaBoundAll` and `achievedMakespan` are in scope. -/
 def lowerBoundFast (P : SysParams) (cap : Res → Option Nat) (ts : List Task) : Nat :=
   max (criticalPathFast P ts) (areaBoundAll cap ts)
 
 def isProvablyOptimalFast (P : SysParams) (cap : Res → Option Nat) (ts : List Task) : Bool :=
   achievedMakespan ts == lowerBoundFast P cap ts
 
-/-- ⚠ THE DISTANCE TO THE BOUND — **NOT** the distance to the optimum.  The optimum lies somewhere in
+/-- THE DISTANCE TO THE BOUND — **NOT** the distance to the optimum.  The optimum lies somewhere in
 `[lowerBound, achievedMakespan]`; a non-zero gap means the bound is weak, the schedule is weak, or
 both, and this number cannot tell you which. -/
 def boundGap (P : SysParams) (cap : Res → Option Nat) (ts : List Task) : Nat :=
   achievedMakespan ts - lowerBound P cap ts
 
-/-- **★★★ THE CERTIFICATE OF OPTIMALITY.**  When the achieved makespan MEETS the lower bound, no
+/-- **THE CERTIFICATE OF OPTIMALITY.**  When the achieved makespan MEETS the lower bound, no
 schedule of this program can be shorter — the artifact carries its own proof of optimality.
 
-⚠ `false` MEANS NOTHING EITHER WAY.  It is not evidence the schedule is bad; the relaxations are not
+`false` MEANS NOTHING EITHER WAY.  It is not evidence the schedule is bad; the relaxations are not
 tight in general.  This is a one-sided certificate and must be quoted as one. -/
 def isProvablyOptimal (P : SysParams) (cap : Res → Option Nat) (ts : List Task) : Bool :=
   achievedMakespan ts == lowerBound P cap ts
@@ -220,7 +220,7 @@ def boundsOfRegion (P : SysParams) (f : SysFile) (ms : List (String × Nat)) (p 
   let ts := tasksOfRegion P f.env f.gadgets p
   (lowerBound P (capOf ms) ts, achievedMakespan ts, ts.length)
 
-/-- ⚠ THE REGIONS WHOSE SCHEDULE IS **PROVABLY OPTIMAL**, and the ones that are not, named. -/
+/-- THE REGIONS WHOSE SCHEDULE IS **PROVABLY OPTIMAL**, and the ones that are not, named. -/
 def optimalRegions (P : SysParams) (f : SysFile) (ms : List (String × Nat)) : List String :=
   (regionsOf f).filterMap (fun r =>
     let ts := tasksOfRegion P f.env f.gadgets r.2

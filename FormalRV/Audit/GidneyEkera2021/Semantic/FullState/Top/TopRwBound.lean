@@ -38,7 +38,7 @@ theorem rwV5_eq (dim : Nat) (T : Nat → Nat)
   unfold rwV5
   simp only [topB4_eq]
 
-/-- ★★ the decoded top `requires` bounds the recoverable-outcome probability of the rows'
+/-- the decoded top `requires` bounds the recoverable-outcome probability of the rows'
 state -/
 theorem rw_top_bound (v : String → Nat) (T tb : Nat → Nat) (R : RwTopReq v T tb) :
     let P := (v "bits" + v "gSep" - 1) / v "gSep"

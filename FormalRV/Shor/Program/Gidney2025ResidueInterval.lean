@@ -85,7 +85,7 @@ theorem card_symmDiff_cycInterval_of_shift (T W a b d : ℕ) (h : a % T = (d + b
   simp only [Nat.card_Ico]
   omega
 
-/-- ★ **The cyclic-interval lemma.** Two cyclic intervals of the same length modulo `T` whose
+/-- **The cyclic-interval lemma.** Two cyclic intervals of the same length modulo `T` whose
 starts are at cyclic distance `devNum T a b` differ in at most twice that many points. -/
 theorem card_symmDiff_cycInterval_le (T W a b : ℕ) (hT : 0 < T) :
     (cycInterval T W a ∆ cycInterval T W b).card ≤ 2 * devNum T a b := by

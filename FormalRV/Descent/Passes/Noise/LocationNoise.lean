@@ -48,7 +48,7 @@ def Within (δ : ℝ) (V U : Square dim → Square dim) : Prop :=
   ∀ σ : Square dim, σ.PosSemidef → ∀ O : Square dim, Obs O →
     ‖(O * (V σ - U σ)).trace‖ ≤ δ * σ.trace.re
 
-/-- ★★ **The hybrid argument.** A run of channels, step `t` within `δ t` of its ideal channel, is
+/-- **The hybrid argument.** A run of channels, step `t` within `δ t` of its ideal channel, is
 within `Σ_{t<n} δ t` of the ideal run. -/
 theorem chain_close {U V : ℕ → Square dim → Square dim} {δ : ℕ → ℝ}
     (hU : ∀ t, Chan (U t)) (hV : ∀ t, Chan (V t)) (hδ : ∀ t, 0 ≤ δ t)
@@ -81,7 +81,7 @@ theorem chain_close {U V : ℕ → Square dim → Square dim} {δ : ℕ → ℝ}
       _ ≤ (∑ t ∈ Finset.range n, δ t) * σ.trace.re + δ n * σ.trace.re := by gcongr
       _ = _ := by ring
 
-/-- ★ **Located noise.** The real step is the ideal step followed by a noise channel within `δ t`
+/-- **Located noise.** The real step is the ideal step followed by a noise channel within `δ t`
 of the identity. -/
 theorem located_close {U N : ℕ → Square dim → Square dim} {δ : ℕ → ℝ}
     (hU : ∀ t, Chan (U t)) (hN : ∀ t, Chan (N t)) (hδ : ∀ t, 0 ≤ δ t)
@@ -94,7 +94,7 @@ theorem located_close {U N : ℕ → Square dim → Square dim} {δ : ℕ → �
     _ ≤ δ t * (U t σ).trace.re := hloc t _ hτ O hO
     _ ≤ δ t * σ.trace.re := by gcongr; exact hδ t
 
-/-- ★ **A stochastic location.** Noise that leaves the state alone with probability `1 - ε` and
+/-- **A stochastic location.** Noise that leaves the state alone with probability `1 - ε` and
 applies some channel `Ψ` with probability `ε` is within `2ε` of the identity. -/
 theorem stochastic_within {N Ψ : Square dim → Square dim} {ε : ℝ} (hε : 0 ≤ ε) (hΨ : Chan Ψ)
     (hN : ∀ σ, N σ = ((1 - ε : ℝ) : ℂ) • σ + (ε : ℂ) • Ψ σ) : Within (2 * ε) N id := by
@@ -129,7 +129,7 @@ theorem obs_two_sub {P : Square dim} (h0 : P.PosSemidef) (h1 : (1 - P).PosSemide
     rw [e]
     exact h0.smul two
 
-/-- ★ **The event bound.** When the real and ideal runs preserve the trace, an event's
+/-- **The event bound.** When the real and ideal runs preserve the trace, an event's
 probability moves by at most half the run's bound. -/
 theorem event_close_half {V U : Square dim → Square dim} {δ : ℝ} (h : Within δ V U)
     {ρ P : Square dim} (hρ : ρ.PosSemidef) (h0 : P.PosSemidef) (h1 : (1 - P).PosSemidef)
@@ -183,7 +183,7 @@ theorem chan_mix {Ψ N : Square dim → Square dim} {ε : ℝ} (h0 : 0 ≤ ε) (
         Matrix.trace_smul, e X, Matrix.add_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.trace_add,
         Matrix.trace_smul, Matrix.trace_smul]
 
-/-- ★★★ **Success under stochastic located noise.** After each ideal step `t` the real run inserts a
+/-- **Success under stochastic located noise.** After each ideal step `t` the real run inserts a
 location that fails with probability `ε t` (it applies some channel `Ψ t`) and otherwise leaves the
 state alone. When both runs preserve the trace, an event's probability moves by at most
 `Σ_{t<n} ε t`: the location bound `L` of `docs/design/LOGICAL_NOISE_LOCATIONS.md`. -/

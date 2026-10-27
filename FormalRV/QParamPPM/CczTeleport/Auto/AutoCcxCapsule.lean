@@ -42,7 +42,7 @@ noncomputable def autoJunkX (σ : DensityMat dim) : DensityMat dim :=
 end template
 
 set_option maxHeartbeats 1000000 in
-/-- ★★ **The S-ACCX template is `CCX` followed by junk**, on every input clean on the template's
+/-- **The S-ACCX template is `CCX` followed by junk**, on every input clean on the template's
 records and reset records, given the Z-coupled pieces `auto_channel` needs and an X-frame on the
 target related to its Z-frame by `H`. -/
 theorem auto_ccx_channel (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim)

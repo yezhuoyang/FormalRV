@@ -78,7 +78,7 @@ theorem namedT_inline (gs : PPMGadgetEnv) (fuel : Nat) (base a b c m0 m1 m2 m3 m
       addIndex_lit_beq, ne_eq, one_ne_zero, not_false_eq_true, readsAnc_frameP_data hq,
       beq_self_eq_true, Bool.true_and, Bool.false_and, Bool.and_false, if_false]
 
-/-- ★ **The scoper on one P6 template instance**: P6's ancilla site `a` is discarded. -/
+/-- **The scoper on one P6 template instance**: P6's ancilla site `a` is discarded. -/
 theorem inst_inline (gs : PPMGadgetEnv) (fuel : Nat) (base a mb : GExpr) (am : AMap)
     (r : RotSym) (hc : closedE r.exp = true) (hd : PrimitiveRotation.depth r ≤ 3)
     (hq : ∀ f ∈ r.axis, f.reg = .q) :
@@ -124,7 +124,7 @@ open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
-/-- ★ **A scoped template instance means the existing primitive command at the scoper's site.** -/
+/-- **A scoped template instance means the existing primitive command at the scoper's site.** -/
 theorem scopedInst_allocated (cfg : Placement) (st : ACursor) (aenv : ArrEnv) (dim : Nat)
     (env : VarEnv) (base mb : GExpr) (r : RotSym) (hd : PrimitiveRotation.depth r ≤ 3) :
     AllocatedAs cfg st (namedAfter cfg st mb r) aenv dim env (scopedInst base mb r)
@@ -162,7 +162,7 @@ def namedAfterList (cfg : Placement) (recd : GExpr) : ACursor → Nat → List R
   | st, mn, r :: rs =>
       namedAfterList cfg recd (namedAfter cfg st (.add recd (.lit mn)) r) (mn + (select r).recs) rs
 
-/-- ★ **The scoper on a whole P6 block** is the instance-wise image, and it threads its fresh
+/-- **The scoper on a whole P6 block** is the instance-wise image, and it threads its fresh
 base exactly as it does through the existing compiler's run (`ScopedRunAllocation.finalBase`). -/
 theorem blockList_inline (gs : PPMGadgetEnv) (σ : Cursor) (rs : List RotSym)
     (hp : ∀ r ∈ rs, closedE r.exp = true ∧ PrimitiveRotation.depth r ≤ 3)
@@ -257,7 +257,7 @@ theorem scopedList_allocated (cfg : Placement) (env : VarEnv) (aenv : ArrEnv) (d
           simpa [ScopedRunAllocation.items, stages, rightCommand, QParamPPMAST.seqAll,
             PrimitiveRotation.step] using happ
 
-/-- ★ **A scoped P6 block denotes the existing run command.** -/
+/-- **A scoped P6 block denotes the existing run command.** -/
 theorem scopedBlock_allocated (cfg : Placement) (st : ACursor) (env : VarEnv) (aenv : ArrEnv)
     (dim : Nat) (recd base : GExpr) (rs : List RotSym)
     (hprim : ∀ r ∈ rs, closedE r.exp = true ∧ PrimitiveRotation.depth r ≤ 3) :
@@ -276,7 +276,7 @@ open FormalRV.QParam (depth)
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.QParamSpecPPM.ScopedCheckedRun (merged items command junk runFactor Ready)
 
-/-- ★★ **The run leaf.**  A maximal source run `c`, compiled by P3–P6 and scoped by the VM, is a
+/-- **The run leaf.**  A maximal source run `c`, compiled by P3–P6 and scoped by the VM, is a
 composable compilation packet.  Source execution and the region contract are the existing
 checked-run packet's; the allocation column is `scopedBlock_allocated`.  The premises are the
 existing run packet's, verbatim. -/

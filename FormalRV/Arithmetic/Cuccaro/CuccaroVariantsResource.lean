@@ -44,7 +44,7 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroModReduce
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRModAdd
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -247,4 +247,4 @@ example : tcount (cuccaro_addConstGate 4 0 11) = 56 := by decide
 example : tcount (cuccaro_compareConstForwardGate 4 0 11) = 28 := by decide
 example : tcount (sqir_style_modAddConst_clean_gate 3 5 2) = 168 := by decide
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

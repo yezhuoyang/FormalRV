@@ -30,7 +30,7 @@ open FormalRV.Audit.Jacinto2026.Semantic (jcDefs jcTop)
 
 theorem jacinto_resource_definitions : jcDefs = geDefs := rfl
 
-/-- ★ **The clauses of Jacinto's top `requires` the source proof reads.** -/
+/-- **The clauses of Jacinto's top `requires` the source proof reads.** -/
 structure JcReq (v : String → Nat) (T : Nat → Nat) : Prop where
   bits : v "bits" = 2048
   wExp : v "wExp" = 5
@@ -100,7 +100,7 @@ theorem stepRec_valN (F : Nat) (c : Ctx) (v : String → Nat)
       (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x _ "wMul"))
         (valN_lit _ _ _ _) (by rw [hwM]; norm_num))
 
-/-- ★★ **Every clause of Jacinto's top `requires` the source proof reads.** -/
+/-- **Every clause of Jacinto's top `requires` the source proof reads.** -/
 theorem jc_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
@@ -282,7 +282,7 @@ theorem kcbar_clause_of (KC KCbar : Nat → Nat) (hKC : ∀ r, c.lookupArr "KC" 
 
 end Converse
 
-/-- ★ **The coset table clauses of the parsed `requires`, read**: below `cm`,
+/-- **The coset table clauses of the parsed `requires`, read**: below `cm`,
 `KC[r] = 2^r·N mod 2^jL` and `KCbar[r] = 2^jL − KC[r]`. -/
 theorem jc_tables_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (KC KCbar : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -323,7 +323,7 @@ theorem jc_tables_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (KC KCbar
     (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
       (var_under_r c v hv r "jL" rfl _)) (hk r) hlt) (k2 r hr)
 
-/-- ★★ **The decoded clauses are the parsed `requires`**: the converse of `jc_req_of_requires`,
+/-- **The decoded clauses are the parsed `requires`**: the converse of `jc_req_of_requires`,
 with the clauses it does not read (`JcReqRest`). -/
 theorem jc_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T KC KCbar : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))

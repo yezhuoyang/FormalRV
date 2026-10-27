@@ -40,7 +40,7 @@ namespace FormalRV.Audit.Vanilla.ErrorBudget
 
 open FormalRV.SQIRPort (invFact invFact_pos invFact_le_of_lt_factorial two_pow_2048_le_factorial_301)
 
-/-- ★ **The ideal circuit at a modulus below `2^2048`**: the row's first term is at least
+/-- **The ideal circuit at a modulus below `2^2048`**: the row's first term is at least
 `4/(300 π²)`. -/
 theorem ideal_success_ge (N : ℕ) (hN : 0 < N) (h : N < 2 ^ 2048) :
     4 / (300 * Real.pi ^ 2) ≤ 4 / (Real.pi ^ 2 * (invFact N : ℝ)) := by
@@ -69,7 +69,7 @@ theorem success_gt_of_ideal (ideal pr E L : ℝ) (hideal : (13509 : ℝ) / 10000
     (11069 : ℝ) / 10000000 - L < pr := by
   linarith
 
-/-- ★★ **One run at the point.**  A run whose success `pr` meets the row, with approximation error
+/-- **One run at the point.**  A run whose success `pr` meets the row, with approximation error
 at most `2.44·10⁻⁴`, succeeds with probability more than `1.1069·10⁻³ − L`. -/
 theorem success_ge_of_row (N : ℕ) (hN : 0 < N) (h : N < 2 ^ 2048) (pr E L : ℝ)
     (hrow : 4 / (Real.pi ^ 2 * (invFact N : ℝ)) - E - L ≤ pr)
@@ -82,7 +82,7 @@ theorem success_ge_of_row (N : ℕ) (hN : 0 < N) (h : N < 2 ^ 2048) (pr E L : �
 theorem fail_le_of_success (x fi : ℝ) (h : x - 0 < 1 - fi) : fi ≤ 1 - x := by
   linarith
 
-/-- ★★★ **The number of shots without logical error.**  If every run meets the row with
+/-- **The number of shots without logical error.**  If every run meets the row with
 approximation error at most `2.44·10⁻⁴` and no logical error, then `k` runs all fail with
 probability at most `(1 - p)^k` for `p = 1.1069·10⁻³`, and the expected number of shots is at
 most `904`.  `f i` is the probability that run `i` fails given that the earlier runs failed. -/
@@ -98,7 +98,7 @@ theorem expected_shots_le_of_row (N : ℕ) (hN : 0 < N) (h : N < 2 ^ 2048) (E : 
   refine ⟨hs, le_trans hle ?_⟩
   norm_num
 
-/-- ★★★★ **At the RSA-2048 point, with the row's own approximation error.**  `m = 4096` exponent
+/-- **At the RSA-2048 point, with the row's own approximation error.**  `m = 4096` exponent
 qubits, a modulus below `2^2048`, no logical error: the expected number of shots is at most
 `904`.  The approximation error is no hypothesis here: it is `rowApproxError 4096`, bounded by
 `rowApproxError_rsa2048_le`. -/
@@ -122,13 +122,13 @@ theorem paperIdleRate_eq : paperIdleRate = 1 / 10 ^ 15 := by
   unfold paperIdleRate
   norm_num
 
-/-- ★ The idle term of the row at the paper's rate: more than `5152` expected logical failures. -/
+/-- The idle term of the row at the paper's rate: more than `5152` expected logical failures. -/
 theorem idle_term_at_paper_rate : (5152 : ℝ) < paperIdleRate * (idleBlockRounds : ℝ) := by
   rw [paperIdleRate_eq]
   unfold idleBlockRounds
   norm_num
 
-/-- ★★ **At the paper's distance and rate the row proves nothing**: its right side is negative
+/-- **At the paper's distance and rate the row proves nothing**: its right side is negative
 whatever the approximation error and the other two logical terms are (all non-negative). -/
 theorem row_negative_at_paper_rate (N : ℕ) (hN : 0 < N) (E Lother : ℝ) (hE : 0 ≤ E)
     (hL : 0 ≤ Lother) :

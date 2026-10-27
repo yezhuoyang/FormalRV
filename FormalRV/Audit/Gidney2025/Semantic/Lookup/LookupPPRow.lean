@@ -43,7 +43,7 @@ def ppLoopE (kE abE pbE : GExpr) : Circ :=
             (Circ.CCX (pbE.add (GExpr.var "S")) (abE.add (GExpr.var "i"))
               ((pbE.add (GExpr.var "S")).add ((GExpr.lit 2).pow (GExpr.var "i"))))))))
 
-/-- ★★★★★ **THE TRANSCRIPTION IS `Gidney2025.prog`'s OWN `powerProduct`** — and it is
+/-- **THE TRANSCRIPTION IS `Gidney2025.prog`'s OWN `powerProduct`** — and it is
 byte-identical to `GE2021.prog`'s, which is why the semantics is pure reuse. -/
 theorem g25_pp_is_the_parse :
     (GadgetEnv.find gGadgets "powerProduct").map (·.body)
@@ -53,8 +53,8 @@ theorem g25_pp_params :
     (GadgetEnv.find gGadgets "powerProduct").map (·.params)
       = some ["k", "addrBase", "ppBase"] := rfl
 
-/-- ★★★★ **THE INNER LOOP LOWERS.**  ⚠ two environments: `elabAt` reads the loop-extended `eenv`,
-`toBaseCom` reads the gadget's `venv`.  ⚠ `for 1 ≤ S` re-indexes: trip `s` carries `S = 1 + s`. -/
+/-- **THE INNER LOOP LOWERS.**  two environments: `elabAt` reads the loop-extended `eenv`,
+`toBaseCom` reads the gadget's `venv`.  `for 1 ≤ S` re-indexes: trip `s` carries `S = 1 + s`. -/
 theorem g25_pp_inner_lower (dim addrBase ppBase i gf : Nat) (abE pbE : GExpr) (aenv : ArrEnv)
     (eenv venv : VarEnv)
     (hi0 : (GExpr.var "i").eval eenv aenv = i)
@@ -93,7 +93,7 @@ theorem g25_pp_inner_lower (dim addrBase ppBase i gf : Nat) (abE pbE : GExpr) (a
   rw [h1, h2, h3]
   exact toBaseCom_CCX aenv dim venv _ _ _
 
-/-- ★★★★ **THE OUTER LOOP LOWERS.** -/
+/-- **THE OUTER LOOP LOWERS.** -/
 theorem g25_pp_outer_lower (dim addrBase ppBase k gf : Nat) (kE abE pbE : GExpr) (aenv : ArrEnv)
     (env : VarEnv)
     (hk : kE.eval env aenv = k)
@@ -134,8 +134,8 @@ theorem g25_pp_outer_lower (dim addrBase ppBase k gf : Nat) (kE abE pbE : GExpr)
   · exact g25_pp_inner_lower dim addrBase ppBase (1 + t) gf abE pbE aenv (("i", 1 + t) :: env) env
       hiv (fun x => hab (1 + t) x) (fun x => hpb (1 + t) x) (fun x => by simp [nexpr_eval])
 
-/-- ★★★★★ **`powerProduct`'s WHOLE BODY LOWERS** — prefix, then the outer fold.
-⚠ THE BODY IS RIGHT-NESTED: `seq X (seq CX loop)`, so the lowering is `useq X (useq CX fold)`. -/
+/-- **`powerProduct`'s WHOLE BODY LOWERS** — prefix, then the outer fold.
+THE BODY IS RIGHT-NESTED: `seq X (seq CX loop)`, so the lowering is `useq X (useq CX fold)`. -/
 theorem g25_pp_lower (dim addrBase ppBase k gf : Nat) (kE abE pbE : GExpr) (aenv : ArrEnv)
     (env : VarEnv)
     (hk : kE.eval env aenv = k)
@@ -179,7 +179,7 @@ def lookupPPBody : Circ :=
         [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase", GExpr.var "cb"]
         (MapExpr.gen (GExpr.var "#i"))))
 
-/-- ★★★★★ **THE TRANSCRIPTION IS THE FILE.** -/
+/-- **THE TRANSCRIPTION IS THE FILE.** -/
 theorem lookupPP_is_the_parse :
     (GadgetEnv.find gGadgets "lookupPP").map (·.body) = some lookupPPBody := rfl
 
@@ -187,16 +187,16 @@ theorem lookupPP_params :
     (GadgetEnv.find gGadgets "lookupPP").map (·.params)
       = some ["a", "W", "addrBase", "ppBase", "posBase", "posStride", "tOff", "cb"] := rfl
 
-/-- ★ both calls carry the IDENTITY placement, so `elab_call_idM` is the arm that fires. -/
+/-- both calls carry the IDENTITY placement, so `elab_call_idM` is the arm that fires. -/
 theorem lookupPP_maps_are_identity : (MapExpr.gen (GExpr.var "#i")).isId = true := rfl
 
-/-- ★★ inlining `powerProduct` replaces its three parameters by LITERALS. -/
+/-- inlining `powerProduct` replaces its three parameters by LITERALS. -/
 theorem pp_substE (A AB PB : Nat) :
     (ppLoopE (.var "k") (.var "addrBase") (.var "ppBase")).substE
         (["k", "addrBase", "ppBase"].zip [GExpr.lit A, GExpr.lit AB, GExpr.lit PB])
       = ppLoopE (.lit A) (.lit AB) (.lit PB) := rfl
 
-/-- ★★ …and inlining `powerProductRelease` replaces its four. -/
+/-- …and inlining `powerProductRelease` replaces its four. -/
 theorem pprel_substE (A AB PB CB : Nat) :
     (FormalRV.Audit.Gidney2025.PPRelease.ppRelBody
         (.var "k") (.var "addrBase") (.var "ppBase") (.var "cb")).substE
@@ -206,7 +206,7 @@ theorem pprel_substE (A AB PB CB : Nat) :
           (.lit A) (.lit AB) (.lit PB) (.lit CB) := rfl
 
 
-/-! ## §3.  ★★★★★★★ `lookupPP`'s WHOLE BODY LOWERS.
+/-! ## §3.  `lookupPP`'s WHOLE BODY LOWERS.
 
 Fuel: the body is `seq call₁ (seq tbl call₂)`, so at `gf + 12` the first call's inlined body meets
 `g25_pp_lower` at `(gf+4) + 6`, the table loop meets `tbl_loop_lower` at `(gf+6) + 4`, and the
@@ -336,7 +336,7 @@ theorem update_read_ne (g : BasisFn) (s : Nat) (b : Bool) (r : Nat) (h : r ≠ s
   show (if r = s then b else g r) = g r
   rw [if_neg h]
 
-/-- ★ a map that writes ONE wire below `Bw`, from a value that only reads wires below `Bw`. -/
+/-- a map that writes ONE wire below `Bw`, from a value that only reads wires below `Bw`. -/
 theorem Frames_write (Bw w : Nat) (val : BasisFn → Bool) (hw : w < Bw)
     (hval : ∀ (g : BasisFn) (s : Nat) (b : Bool), Bw ≤ s → val (update g s b) = val g) :
     Frames Bw (fun g => update g w (val g)) := by
@@ -442,7 +442,7 @@ noncomputable def lookupPPAct (a W addrBase ppBase posBase posStride tOff : Nat)
     (FormalRV.Audit.Gidney2025.TableLoop.tblAll tanf tOff ppBase posBase posStride W (2 ^ a)
       (ppAct a addrBase ppBase f))
 
-/-- ★ the two unitary prefixes together frame the record register. -/
+/-- the two unitary prefixes together frame the record register. -/
 theorem Frames_ppAct (a addrBase ppBase : Nat) (ha : 0 < a) (hsep : addrBase + a ≤ ppBase) :
     Frames (ppBase + 2 ^ a) (ppAct a addrBase ppBase) := by
   unfold ppAct

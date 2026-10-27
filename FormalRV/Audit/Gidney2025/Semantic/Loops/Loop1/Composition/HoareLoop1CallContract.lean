@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailRow
 
 /-!
-★ **Gidney2025's `gLoop1` ROW AT ITS PARSED CALL** — the coherent `∀ i . ∀α` row
+**Gidney2025's `gLoop1` ROW AT ITS PARSED CALL** — the coherent `∀ i . ∀α` row
 (`HoareLoop1Contract.parsed_contract`, bound to the parsed BODY) restated at a literal
 `.call "gLoop1" args .idM`, for any caller arguments evaluating to the unit's formals, in the
 shape the other Gidney rows carry (`HoareLoop4LoopCells.parsed_contract`,
@@ -25,7 +25,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs gGadgets gL1Req)
 open HoareTailRow (loopParams loopSubst loop1_defines iteration_instantiated_lower_parent)
 
-/-- ★ the parsed `gLoop1` call, at any caller arguments evaluating to its formals -/
+/-- the parsed `gLoop1` call, at any caller arguments evaluating to its formals -/
 theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (hD : 2 ≤ v "D") (args : List GExpr)
     (he : args.map (fun e ↦ e.eval env aenv) = loopParams.map v) :

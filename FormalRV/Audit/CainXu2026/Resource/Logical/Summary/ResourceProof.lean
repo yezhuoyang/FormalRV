@@ -1,11 +1,11 @@
 /-
-  FormalRV.Audit.CainXu2026.ResourceProof — ★★★★★ **CAIN–XU's `resource` COLUMN, GADGET BY GADGET.**
+  FormalRV.Audit.CainXu2026.ResourceProof — **CAIN–XU's `resource` COLUMN, GADGET BY GADGET.**
 
-  ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
+  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
   `CainXu2026.prog`, change THIS file (not just `touch` it: lake hashes content) or the
   constants below silently keep the OLD parse.
 
-  ## ★★★ THE CANONICAL PATH, AND NOTHING ELSE
+  ## THE CANONICAL PATH, AND NOTHING ELSE
 
   Every theorem here is one of exactly two shapes, both already in the tree:
 
@@ -13,12 +13,12 @@
     `SpecCost env aenv <circ> <parsedReq> cxDefs 64 <ctx>`  -- …AND the circuit prices to it
 
   The second is `QParamCompose.lean`'s **welded** judgment,
-  `∃ cost, Circ.cost? env aenv circ = some cost ∧ specCostOK …`.  ⚠⚠ THE `∃` IS LOAD-BEARING:
+  `∃ cost, Circ.cost? env aenv circ = some cost ∧ specCostOK …`.  THE `∃` IS LOAD-BEARING:
   `Circ.cost?` is `none` on any un-inlined `.call`, so a `∀`-shaped wrapper is satisfied by a
   program that REFUSES TO PRICE.  `FormalRV.Examples.MeasAdder.Parsed.lean` records that trap; do not restate the
   column without the weld.
 
-  ## ★★ WHAT IS REUSED — the lane supplies no calculus of its own
+  ## WHAT IS REUSED — the lane supplies no calculus of its own
 
   `SpecCost.intro` / `.seq` / `.unrollAsc` / `.conseq` (`QParamCompose.lean` §3) are the whole
   composition story, and they mention no lane: `p`, `q`, the blocks, the environment and the
@@ -26,15 +26,15 @@
   facts about what two or three parsed lines READ TO, discharged by `push_cast`/`omega`.
   ⇒ nothing in this file re-derives a cost walk, a loop rule, or a sequence rule.
 
-  ## ⚠⚠ NINE KEYS, NOT FIVE — and only five are constrained
+  ## NINE KEYS, NOT FIVE — and only five are constrained
 
   `MeasAdder.prog` writes five `resource` keys; **Cain–Xu writes nine** (`toffoli t clifford rot
   meas depth width ops qubits`), so every `rcases` chain below is nine long.  `specCostOK`
   constrains only the first five — `depth`/`width`/`ops`/`qubits` are `True` — which is why each
-  proof ends in four `trivial`s.  ★ That asymmetry is `speccostok-checks-five-of-ten-reskeys`, and
+  proof ends in four `trivial`s.  That asymmetry is `speccostok-checks-five-of-ten-reskeys`, and
   it is the honest reading: **this file does NOT prove the depth, width, ops or qubit columns.**
 
-  ## ★ THE NUMBERS WERE CHECKED AGAINST THE FROZEN LEAF COSTS BEFORE BEING WRITTEN
+  ## THE NUMBERS WERE CHECKED AGAINST THE FROZEN LEAF COSTS BEFORE BEING WRITTEN
 
   `xCtrlCost 2 = some { t := 7, toff := 1 }` (`GateLang.lean:2081`, FROZEN) and
   `xCtrlCost 1 = hCtrlCost 0 = some { cliff := 1 }` (`:2078`, `:2084`).  A body of `n` `CCX`s
@@ -43,7 +43,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 
-  ## ★★★ 2026-08-26 — **THIS FILE IS NOW A THIN RE-EXPORT.**
+  ## 2026-08-26 — **THIS FILE IS NOW A THIN RE-EXPORT.**
 
   The 9,482 lines below were one module until 2026-08-26.  They are now seven, under
   `FormalRV/Audit/CainXu2026/Resource/`, chained in the order the proofs depend on each other:
@@ -63,20 +63,20 @@
                               retractions of the admissibility point.
     Status.lean      §10      what remains and why, and the `#print axioms` block.
 
-  ⚠ NOTHING MOVED NAMESPACE.  Every declaration is still
+  NOTHING MOVED NAMESPACE.  Every declaration is still
   `FormalRV.Audit.CainXu2026.ResourceProof.*`, and importing THIS module still brings all
   thirty-three columns into scope, so `FormalRV.lean` and every `scripts/Probe*` is unaffected.
 
-  ⚠ ONE `private` WAS DROPPED, AND ONLY ONE: §17's `look_n1p` is spent by §19, and a `private`
+  ONE `private` WAS DROPPED, AND ONLY ONE: §17's `look_n1p` is spent by §19, and a `private`
   cannot cross a module boundary.  The split is what made that crossing visible; the statement and
   proof are unchanged.
 
-  ⚠ THE ANTI-VACUITY WITNESSES AND NEGATIVE CONTROLS WERE **NOT** GATHERED INTO A `Controls.lean`.
+  THE ANTI-VACUITY WITNESSES AND NEGATIVE CONTROLS WERE **NOT** GATHERED INTO A `Controls.lean`.
   They stay beside the column each one guards.  `specCostOK` is not conditioned on `requires`, so a
   column can be simultaneously true and vacuous; the only place a reader can check that it is not
   is next to the statement.
 
-  ⚠ THE COUNT DID NOT MOVE: thirty-three `*_R_count_parsed_holds` before the split, thirty-three
+  THE COUNT DID NOT MOVE: thirty-three `*_R_count_parsed_holds` before the split, thirty-three
   after.
 -/
 

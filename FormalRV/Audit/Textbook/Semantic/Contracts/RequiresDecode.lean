@@ -1,24 +1,24 @@
 /-
-  ★★★★★★ **THE ROW'S HYPOTHESIS IS THE PARSED `requires` — DECODED, NOT RESTATED.**
+  **THE ROW'S HYPOTHESIS IS THE PARSED `requires` — DECODED, NOT RESTATED.**
 
   `RowClose.shor_correct` concludes `specTriple shShorReq …`, which is the right SUBJECT (the
   parsed block), but it takes its precondition as SEVEN HAND-WRITTEN ℕ HYPOTHESES —
   `1 ≤ bits`, `m + 4·bits + 3 ≤ rec`, `rec + m + m ≤ dim`, `1 < N`, `2·N ≤ 2^bits`,
   `(a·ainv) % N = 1` — and NOTHING derived them from `shShorReq.pre`.
 
-  ⚠⚠ THAT IS THE `a-requires-conjunct-restated-in-nat-is-not-the-parsed-one` HAZARD, at the top
+  THAT IS THE `a-requires-conjunct-restated-in-nat-is-not-the-parsed-one` HAZARD, at the top
   block of the lane: `SProp'.holds` compares at **ℤ**, so a ℕ restatement is a DIFFERENT
   proposition that happens to read the same.  A reviewer had to check seven of them by eye against
   the artifact.  This file removes that obligation: §4 derives all of them FROM the parse.
 
-  ## ⚠ WHAT THE PARSE ACTUALLY IS (pinned, §2)
+  ## WHAT THE PARSE ACTUALLY IS (pinned, §2)
   `shShorReq.requires` is `SProp'.imp shAnt shCons` — the `define`s are MACRO-EXPANDED by the
   reader, so `BasicSetting` / `Order` / `CircuitSizing` are NOT in `shDefs`; they are inline
   `SProp'` trees.  §2 spells both halves and pins each to the artifact by `rfl`, the same
   discipline `RowClose.shModLoop_eq` uses for the loop body.  Change the `.prog` text and the
   `rfl` fails — the spelling cannot drift away from the artifact silently.
 
-  ## ⚠⚠ `1 < N` IS **NOT** IMPLIED BY THE CONSEQUENT — IT NEEDS THE ANTECEDENT
+  ## `1 < N` IS **NOT** IMPLIED BY THE CONSEQUENT — IT NEEDS THE ANTECEDENT
   The consequent gives `1 ≤ bits`, `2·N ≤ 2^bits`, `(a·ainv)%N = 1`, the two width bounds, `0 < m`
   and `a % N ≠ 1`.  NONE of those force `1 < N` (`N = 0` and `N = 1` satisfy every one of them:
   `a % 0 = a ≠ 1` and `a % 1 = 0 ≠ 1` are both consistent).  `1 < N` comes from the ANTECEDENT's
@@ -29,7 +29,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Textbook.Semantic.Composition.RowClose
--- ★ the ANALYTIC core of the `outcomes` line: `Shor_correct_var_relaxed_invFact` proves
+-- the ANALYTIC core of the `outcomes` line: `Shor_correct_var_relaxed_invFact` proves
 --   `probability_of_success ≥ 4 / (π² · invFact N)` UNCONDITIONALLY, over `BasicSettingRelaxed`,
 --   which is byte-identical to this artifact's own `BasicSetting`.  (`invFact N` is the largest `k`
 --   with `k! ≤ N`.  Until 2026-10-13 the row carried the textbook `κ / (log₂ N)⁴`, which the
@@ -50,14 +50,14 @@ open FormalRV.Framework.BaseCom (c_eval)
 
 /-! # §1  THE ELIMINATORS LIVE ON THE RAIL
 
-⚠ `le_of_holds` / `lt_of_holds` / `eq_of_holds` / `ne_of_holds` were written here first and then
+`le_of_holds` / `lt_of_holds` / `eq_of_holds` / `ne_of_holds` were written here first and then
 HOISTED to `Corpus/Rail.lean` §6d, beside the `valN_*` family and beside the four `holds_*`
 constructors — which had been proved in FOUR files, ten copies, byte for byte.  This file uses the
 rail's copy through the `open FormalRV.QParamSpec.BasisRail` above; there is no second spelling. -/
 
 /-! # §2  THE PARSE, SPELLED AND PINNED
 
-⚠ These two `def`s are a SPELLING of the artifact, never a second source of truth:
+These two `def`s are a SPELLING of the artifact, never a second source of truth:
 `shor_requires_split` proves by `rfl` that `shShorReq.requires` IS `imp shAnt shCons`. -/
 
 /-- `BasicSetting(a, r, N, m, bits)`, macro-expanded exactly as the reader expands it. -/
@@ -86,15 +86,15 @@ def shCons : SProp' :=
           (.and (.cmp .le (.add (.add (.var "rec") (.var "m")) (.var "m")) (.var "dim"))
             (.cmp .ne (.mod (.var "a") (.var "N")) (.lit 1))))))
 
-/-- ★★★★★ **THE PIN.**  The two spellings above ARE the artifact's `requires`. -/
+/-- **THE PIN.**  The two spellings above ARE the artifact's `requires`. -/
 theorem shor_requires_split : shShorReq.requires = SProp'.imp shAnt shCons := rfl
 
-/-- ★★ and the block's binder prefix is the artifact's own `∀ r < N`. -/
+/-- and the block's binder prefix is the artifact's own `∀ r < N`. -/
 theorem shor_binders_is_r : shShorReq.binders = [("r", some (SExpr.var "N"))] := rfl
 
 /-! # §3  GROUNDING — how the row's `Ctx` reads the seven program parameters
 
-⚠ This is the SAME shape `shor_correct` already takes (`∀ z : ℂ, evalF … (c.withVar "r" z) … = …`);
+This is the SAME shape `shor_correct` already takes (`∀ z : ℂ, evalF … (c.withVar "r" z) … = …`);
 the `s` fields are new only because the `Order` clause opens a second binder. -/
 
 structure ShorGrounding (de : DefEnv) (F : Nat) (c : Ctx)
@@ -107,7 +107,7 @@ structure ShorGrounding (de : DefEnv) (F : Nat) (c : Ctx)
   grec  : ∀ z : ℂ, SExpr.evalF de F (c.withVar "r" z) (SExpr.var "rec")  = (rec : ℂ)
   gdim  : ∀ z : ℂ, SExpr.evalF de F (c.withVar "r" z) (SExpr.var "dim")  = (dim : ℂ)
   gr    : ∀ z : ℂ, SExpr.evalF de F (c.withVar "r" z) (SExpr.var "r")    = z
-  -- ⚠ AT THE BARE `c`.  `underBinders` evaluates the binder's BOUND (`∀ r < N`) in the OUTER
+  -- AT THE BARE `c`.  `underBinders` evaluates the binder's BOUND (`∀ r < N`) in the OUTER
   --   context, BEFORE `r` is pushed — so the `withVar` fields above cannot discharge it.
   gNbare : SExpr.evalF de F c (SExpr.var "N") = (N : ℂ)
   gaS   : ∀ z w : ℂ, SExpr.evalF de F ((c.withVar "r" z).withVar "s" w) (SExpr.var "a") = (aa : ℂ)
@@ -116,7 +116,7 @@ structure ShorGrounding (de : DefEnv) (F : Nat) (c : Ctx)
 
 /-! # §4  THE DECODE -/
 
-/-- ★★★★★ **THE CONSEQUENT, READ BACK AS ℕ FACTS.** -/
+/-- **THE CONSEQUENT, READ BACK AS ℕ FACTS.** -/
 theorem shCons_decode (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec dim : Nat)
     (G : ShorGrounding de F c m bits N aa ainv rec dim) (hN0 : 0 < N) (z : ℂ)
     (h : SProp'.holds de F (c.withVar "r" z) shCons) :
@@ -146,7 +146,7 @@ theorem shCons_decode (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec di
   · exact ne_of_holds de F _ _ _ (aa % N) 1
       (valN_mod _ _ _ _ _ aa N (G.ga z) (G.gN z) hN0) (valN_lit _ _ _ _) hane
 
-/-- ★★★★★ **THE CONSEQUENT, BUILT FROM ℕ FACTS**: the converse of `shCons_decode`. -/
+/-- **THE CONSEQUENT, BUILT FROM ℕ FACTS**: the converse of `shCons_decode`. -/
 theorem shCons_holds (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec dim : Nat)
     (G : ShorGrounding de F c m bits N aa ainv rec dim) (hN0 : 0 < N) (z : ℂ)
     (hm : 0 < m) (hb : 1 ≤ bits) (h2N : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
@@ -175,7 +175,7 @@ theorem shCons_holds (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec dim
   · exact holds_ne de F _ _ _ (aa % N) 1
       (valN_mod _ _ _ _ _ aa N (G.ga z) (G.gN z) hN0) (valN_lit _ _ _ _) hane
 
-/-- ★★★★★ **THE ANTECEDENT, BUILT FROM THE ORDER.**  These ℕ hypotheses ARE `BasicSetting`
+/-- **THE ANTECEDENT, BUILT FROM THE ORDER.**  These ℕ hypotheses ARE `BasicSetting`
     read in the obvious way; supplying them is what "`r` is the order of `a` mod `N`" means. -/
 theorem shAnt_holds (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec dim r : Nat)
     (G : ShorGrounding de F c m bits N aa ainv rec dim)
@@ -212,9 +212,9 @@ theorem shAnt_holds (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec dim 
   · exact holds_lt de F _ _ _ N (2 ^ bits) (G.gN _)
       (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (G.gbits _)) hNb
 
-/-- ★★★★★★ **THE PARSED `requires` YIELDS EVERY HYPOTHESIS `shor_correct` ASKS FOR.**
+/-- **THE PARSED `requires` YIELDS EVERY HYPOTHESIS `shor_correct` ASKS FOR.**
 
-    ⚠ `1 < N` is among them and it comes from the ANTECEDENT (`0 < a ∧ a < N`), not the
+    `1 < N` is among them and it comes from the ANTECEDENT (`0 < a ∧ a < N`), not the
     consequent — see this file's header. -/
 theorem shor_pre_gives (de : DefEnv) (F : Nat) (c : Ctx)
     (m bits N aa ainv rec dim r : Nat)
@@ -240,7 +240,7 @@ theorem shor_pre_gives (de : DefEnv) (F : Nat) (c : Ctx)
   exact ⟨hN1, h1, h2, h3, h4, h5, h6, h7⟩
 
 
-/-! # §5  ⚠⚠ ANTI-VACUITY — IS `hpre` ACTUALLY CARRYING ANYTHING?
+/-! # §5  ANTI-VACUITY — IS `hpre` ACTUALLY CARRYING ANYTHING?
 
 The self-test this repository owes every "reads the parse" theorem is:
 **delete the `.prog` hypothesis and try to reprove the conclusion.**  Four of `shor_pre_gives`'s
@@ -256,7 +256,7 @@ eight conjuncts survive that deletion and four do NOT, and it matters which:
 FALSE — so the conclusion is not a theorem of the hypotheses minus `hpre`, and `shShorReq.pre` is
 load-bearing rather than decorative. -/
 
-/-- ★★★★★ **`hpre` IS LOAD-BEARING.**  At `a = 2, N = 3, r = 2` (2 really is the order of 2 mod 3),
+/-- **`hpre` IS LOAD-BEARING.**  At `a = 2, N = 3, r = 2` (2 really is the order of 2 mod 3),
     `m = 4`, `bits = 3` every antecedent conjunct of `shAnt` holds, yet `ainv = 0` makes the
     consequent's `(a·ainv) % N = 1` false.  So `shor_pre_gives` cannot be reproved with `hpre`
     deleted. -/
@@ -273,7 +273,7 @@ theorem shor_pre_is_load_bearing :
   interval_cases s
   · decide
 
-/-- ★★ …and the three that DO survive the deletion are named, so no reader mistakes the
+/-- …and the three that DO survive the deletion are named, so no reader mistakes the
     strength of the theorem above. -/
 theorem shor_pre_not_needed_for_these (m bits N aa : Nat)
     (ha0 : 0 < aa) (haN : aa < N)
@@ -296,13 +296,13 @@ theorem shor_pre_not_needed_for_these (m bits N aa : Nat)
 #print axioms shor_pre_is_load_bearing
 
 
-/-! # §6  ★★★★★★ THE ROW, WITH THE ARTIFACT'S OWN `requires` AS ITS HYPOTHESIS
+/-! # §6  THE ROW, WITH THE ARTIFACT'S OWN `requires` AS ITS HYPOTHESIS
 
 `RowClose.shor_correct` is unchanged and still does all the work; this is the same conclusion
 reached from `shShorReq.pre` instead of from six ℕ restatements of it.  What a reviewer must now
 check by eye drops from six `requires` conjuncts to zero: the `.prog` text IS the hypothesis.
 
-⚠ `hR` (the `rev` define's VALUE) and `hRv` stay hypotheses — they are `Ctx`-EVALUATION facts about
+`hR` (the `rev` define's VALUE) and `hRv` stay hypotheses — they are `Ctx`-EVALUATION facts about
 a `define`, not conjuncts of `requires`, and `RowClose.shor_hRv_from_the_rows_own_binder` already
 derives the second from the first at the corpus's own `shDefs`. -/
 
@@ -315,7 +315,7 @@ theorem shor_correct_from_the_parsed_requires
     (hr0 : 0 < r) (hord : aa ^ r % N = 1)
     (hmin : ∀ s, 0 < s → s < r → aa ^ s % N ≠ 1)
     (hsq : N ^ 2 < 2 ^ m) (hsq2 : 2 ^ m ≤ 2 * N ^ 2) (hNb : N < 2 ^ bits)
-    -- ★★★★★★ THE PARSED `requires` — the whole precondition, read from `Shor.prog`
+    -- THE PARSED `requires` — the whole precondition, read from `Shor.prog`
     (hpre : shShorReq.pre de Fs c)
     (hRv : R = revN bits 1)
     (hR : ∀ z : ℂ, toN (SExpr.evalF de Fs (c.withVar "r" z)
@@ -339,7 +339,7 @@ theorem shor_correct_from_the_parsed_requires
 #print axioms shor_correct_from_the_parsed_requires
 
 
-/-! # §7  ⚠⚠⚠ THE `outcomes` GUARD — AND THE CONTROL THAT IT HAS TEETH
+/-! # §7  THE `outcomes` GUARD — AND THE CONTROL THAT IT HAS TEETH
 
 **THE DEFECT (found 2026-08-31).**  `specOutcomesOf` applies `underBinders` to the block's
 `∀ r < N` **independently of the one `SpecBlock.pre` applies**, and `pre`'s consequent never
@@ -352,7 +352,7 @@ at any `j` it never returns the probability is exactly `0` while the bound is st
 **the column was FALSE, not merely strong.**  This is the same binder-distribution defect §11 found
 and repaired for `requires`, still present in `outcomes`.
 
-**THE REPAIR.**  `specOutcomesOf` now reads `SProp'.holds … b.requires.guard → …`.  ⚠ The guard is
+**THE REPAIR.**  `specOutcomesOf` now reads `SProp'.holds … b.requires.guard → …`.  The guard is
 the requires' ANTECEDENT, not the requires: §11 moved `BasicSetting` INTO the antecedent, so at a
 non-order `j` the implication `BasicSetting → …` is vacuously TRUE and guarding on it would admit
 every `j` and fix nothing.  `SProp'.guard` takes `.imp l _ ↦ l`.
@@ -360,10 +360,10 @@ every `j` and fix nothing.  `SProp'.guard` takes `.imp l _ ↦ l`.
 **THE CONTROL.**  A repair that changed nothing would be worse than none, so §7b exhibits a `j` the
 guard actually removes. -/
 
-/-- ★★★★★ **THE GUARD IS THE ARTIFACT'S OWN `BasicSetting`** — by `rfl`, against the parse. -/
+/-- **THE GUARD IS THE ARTIFACT'S OWN `BasicSetting`** — by `rfl`, against the parse. -/
 theorem shor_guard_is_shAnt : shShorReq.requires.guard = shAnt := rfl
 
-/-- ★★★★★★ **§7b THE CONTROL — THE GUARD REMOVES A `j` THE OLD COLUMN DEMANDED THE BOUND AT.**
+/-- **§7b THE CONTROL — THE GUARD REMOVES A `j` THE OLD COLUMN DEMANDED THE BOUND AT.**
     At any `j` that is not an exponent with `a^j ≡ 1 (mod N)`, the guard FAILS, so the guarded
     column claims nothing there — while the unguarded column demanded a strictly positive Born
     bound.  ⇒ the two readings differ, which is the only thing that shows the repair is real. -/
@@ -380,7 +380,7 @@ theorem shor_guard_excludes_a_non_order (de : DefEnv) (F : Nat) (c : Ctx)
       (valN_pow _ _ _ _ _ aa j (G.ga _) (G.gr _)) (G.gN _) hN0)
     (valN_lit _ _ _ _) hord)
 
-/-- ★★ …and that hypothesis is MET at the block's own smallest legal setting (`a = 2`, `N = 3`,
+/-- …and that hypothesis is MET at the block's own smallest legal setting (`a = 2`, `N = 3`,
     whose order is `2`): `j = 1` is `< N` and `2^1 % 3 = 2 ≠ 1`.  So the excluded set is NON-EMPTY
     and the control above is not about a vacuous case. -/
 theorem shor_guard_excludes_something_at_the_smallest_legal_setting :
@@ -397,16 +397,16 @@ theorem shor_guard_excludes_something_at_the_smallest_legal_setting :
 tree's unconditional Shor bound is stated over.  So the artifact's `outcomes` line follows from
 `Shor_correct_var_relaxed` plus a STATE CORRESPONDENCE, and nothing else. -/
 
-open FormalRV.BQAlgo (BasicSettingRelaxed Shor_correct_var_relaxed_invFact)
+open FormalRV.Arithmetic (BasicSettingRelaxed Shor_correct_var_relaxed_invFact)
 open FormalRV.SQIRPort (Order ModMulImpl uc_well_typed probability_of_success invFact
   cf_aux cf_aux_terminate cf_aux_succ_pos ContinuedFraction
   OF_post_step OF_post' OF_post r_found modexp)
 
-/-- ★★★★★★ **THE GUARD, DECODED — IT IS `BasicSettingRelaxed`.**
+/-- **THE GUARD, DECODED — IT IS `BasicSettingRelaxed`.**
 
-⚠ Conjunct for conjunct this is the artifact's `BasicSetting(a, r, N, m, bits)` and Lean's
+Conjunct for conjunct this is the artifact's `BasicSetting(a, r, N, m, bits)` and Lean's
 `BasicSettingRelaxed a r N m bits`; `Order` matches too (`0 < r ∧ a^r%N = 1 ∧ ∀ s < r . 0 < s →
-a^s%N ≠ 1`).  ⚠⚠ NOT `BasicSetting`: that one additionally demands `2^n ≤ 2*N`, which its own
+a^s%N ≠ 1`).  NOT `BasicSetting`: that one additionally demands `2^n ≤ 2*N`, which its own
 `Relaxed` sibling records as UNUSED and which this artifact deliberately does not state. -/
 theorem shAnt_decode (de : DefEnv) (F : Nat) (c : Ctx)
     (m bits N aa ainv rec dim j : Nat)
@@ -442,18 +442,18 @@ theorem shAnt_decode (de : DefEnv) (F : Nat) (c : Ctx)
   · exact lt_of_holds de F _ _ _ N (2 ^ bits) (G.gN _)
       (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (G.gbits _)) hNb
 
-/-- ★★ the artifact's `(ilog2 N)` IS `Nat.log2 N`: `SExpr.evalF`'s `.ilog2` arm is `Nat.log 2`, and
+/-- the artifact's `(ilog2 N)` IS `Nat.log2 N`: `SExpr.evalF`'s `.ilog2` arm is `Nat.log 2`, and
     Mathlib's `Nat.log2_eq_log_two` joins the two spellings. -/
 theorem ilog2_is_log2 (N : Nat) : (Nat.log 2 N : ℝ) = (Nat.log2 N : ℝ) := by
   rw [Nat.log2_eq_log_two]
 
-/-! ## §10  ★★★★★★ THE CONTINUED-FRACTION DEFINES, PINNED TO THE PARSE
+/-! ## §10  THE CONTINUED-FRACTION DEFINES, PINNED TO THE PARSE
 
 The `outcomes` predicate is `rFound(o,m,r,a,N) = (ofPost(a,N,rev(m,o),m) = r)`, and `ofPost`
 unfolds through `ofIter` / `cfStep` / `cfDen` / `modexpF` — five recursive `define`s that NO Lean
 theorem has ever touched (grep: documentation only).
 
-★ These five pins are `rfl` against `shDefs`, so they are DRIFT DETECTORS: if the parser folds the
+These five pins are `rfl` against `shDefs`, so they are DRIFT DETECTORS: if the parser folds the
 recursion differently than analysed, they go red here rather than silently proving something about
 a hand-written twin.  They must land BEFORE any value lemma, for exactly that reason. -/
 
@@ -506,7 +506,7 @@ Shape copied from `sh_revBits_value` (`Proof.lean:4389`): `evalF_app_any` to unf
 body at the pinned `_lookup`, then the `valN_*` eliminators to descend.  `modexpF` first — it is
 the only one of the five with no recursion. -/
 
-/-- ★★★ `modexpF(a,x,N) = a^x % N`, AT THE PARSE. -/
+/-- `modexpF(a,x,N) = a^x % N`, AT THE PARSE. -/
 theorem sh_modexpF_value (F : Nat) (c : Ctx) (Ae Xe Ne : SExpr) (aa x N : Nat)
     (ha : SExpr.evalF shDefs F c Ae = (aa : ℂ))
     (hx : SExpr.evalF shDefs F c Xe = (x : ℂ))
@@ -533,14 +533,14 @@ theorem sh_cfDen_unfold (F : Nat) (c : Ctx) (Ke Oe De QPe QCe : SExpr) :
                    (.var "qp")]))) :=
   evalF_app_any shDefs F c "cfDen" "cfDen" [Ke, Oe, De, QPe, QCe] _ sh_cfDen_lookup
 
-/-- ★★★★★★ **`cfDen` AT THE PARSE *IS* SQIR's `cf_aux` DENOMINATOR.**
+/-- **`cfDen` AT THE PARSE *IS* SQIR's `cf_aux` DENOMINATOR.**
 
-⚠ Stated against `FormalRV.SQIRPort`'s own `cf_aux` — NOT against a ℕ transcription of the
+Stated against `FormalRV.SQIRPort`'s own `cf_aux` — NOT against a ℕ transcription of the
 `.prog`.  A transcription would be a Lean restatement of the artifact, and a theorem relating two
 things I wrote would say nothing about what the file parses to.  Going straight to `cf_aux` keeps
 the obligation anchored to the parse on one side and to the shipped proof on the other.
 
-★ `pp`/`pc` are universally quantified because the `.2` (denominator) recursion never reads them —
+`pp`/`pc` are universally quantified because the `.2` (denominator) recursion never reads them —
 which is exactly why the artifact can carry only the `q` pair while SQIR carries both. -/
 theorem sh_cfDen_value :
     ∀ (k F o d qp qc pp pc : Nat) (c : Ctx) (Ke Oe De QPe QCe : SExpr),
@@ -612,14 +612,14 @@ theorem sh_cfDen_value :
           exact valN_add shDefs f c' _ _ ((o / d) * qc) qp
             (valN_mul shDefs f c' _ _ (o / d) qc
               (valN_fdiv shDefs f c' _ _ o d (hvo f) (hvd f) hdpos) (hvqc f)) (hvqp f)
-        -- ⚠ ARGUMENT ORDER: `ih` takes `F o d qp qc pp pc`, and the Euclidean step sends
+        -- ARGUMENT ORDER: `ih` takes `F o d qp qc pp pc`, and the Euclidean step sends
         --   `(o, d) ↦ (d, o % d)`, `(qp, qc) ↦ (qc, (o/d)·qc + qp)`, `(pp, pc) ↦ (pc, …)`.
-        -- ⚠ FUEL: `ih` concludes at `?F + (K+1)`, and the goal sits at `G = F + (K+1)`, so the
+        -- FUEL: `ih` concludes at `?F + (K+1)`, and the goal sits at `G = F + (K+1)`, so the
         --   induction hypothesis is applied at `F` — NOT at `G`, which would ask for one more.
         exact ih F d (o % d) qc ((o / d) * qc + qp) pc ((o / d) * pc + pp) c' _ _ _ _ _
           hpred hvd hmod hvqc hacc
 
-/-- ★★★★ **`cfStep` AT THE PARSE *IS* SQIR's `OF_post_step`.**
+/-- **`cfStep` AT THE PARSE *IS* SQIR's `OF_post_step`.**
 
 `ContinuedFraction step o m = cf_aux (step+1) o m 0 1 1 0`, so this is `sh_cfDen_value` at the
 artifact's own seeds — depth `s+1`, modulus `2^m`, `q_prev = 1`, `q_curr = 0`.  The artifact and
@@ -676,13 +676,13 @@ theorem sh_ofIter_unfold (F : Nat) (c : Ctx) (Ke Ae Ne Oe Me : SExpr) :
                 (.lit 0)))) :=
   evalF_app_any shDefs F c "ofIter" "ofIter" [Ke, Ae, Ne, Oe, Me] _ sh_ofIter_lookup
 
-/-- ★★★★★★★ **`ofIter` AT THE PARSE *IS* SQIR's `OF_post'`.**
+/-- **`ofIter` AT THE PARSE *IS* SQIR's `OF_post'`.**
 
-⚠ THE BRANCHES ARE SWAPPED, DELIBERATELY.  The artifact tests `ofIter(k-1,…) ≠ 0` and returns the
+THE BRANCHES ARE SWAPPED, DELIBERATELY.  The artifact tests `ofIter(k-1,…) ≠ 0` and returns the
 previous value; SQIR's `OF_post'` tests `pre = 0` and takes the modexp branch.  Same function, dual
 spelling — which is precisely why `valN_iteCmp_ne` had to exist before this could be stated at all.
 
-⚠ FUEL `F + k + 4`, and every summand is load-bearing: one for this unfold, `k` for the recursion,
+FUEL `F + k + 4`, and every summand is load-bearing: one for this unfold, `k` for the recursion,
 and the rest for the `cfStep` at depth `k-1` NESTED INSIDE `modexpF`'s argument — `modexpF` spends
 a fuel of its own before its arguments are evaluated, so the `+4` is not slack. -/
 theorem sh_ofIter_value :
@@ -774,7 +774,7 @@ theorem sh_ofIter_value :
           hmod (valN_lit _ _ _ _) ?_ ?_
         · intro hone
           rw [if_pos (by simpa [modexp] using hone)]
-          -- ⚠ this `cfStep` sits at fuel `G`, NOT at the `G-1` where `modexpF` evaluated its
+          -- this `cfStep` sits at fuel `G`, NOT at the `G-1` where `modexpF` evaluated its
           --   argument.  Same expression, different fuel, so it needs its own instance.
           have hstepG : SExpr.evalF shDefs G c'
               (SExpr.app "cfStep" [SExpr.sub (.var "k") (.lit 1), .var "o", .var "m"])
@@ -787,10 +787,10 @@ theorem sh_ofIter_value :
           rw [if_neg (by simpa [modexp] using hnone)]
           exact valN_lit _ _ _ _
 
-/-- ★★★★★★★ **`ofPost` AT THE PARSE *IS* SQIR's `OF_post`.**  The artifact's iteration budget
+/-- **`ofPost` AT THE PARSE *IS* SQIR's `OF_post`.**  The artifact's iteration budget
 `(2*m)+2` is SQIR's `2*m+2`, so this is `sh_ofIter_value` at the artifact's own depth. -/
 theorem sh_ofPost_value (F : Nat) (c : Ctx) (Ae Ne Oe Me : SExpr) (aa N o m : Nat)
-    -- ⚠ AT ONE FUEL, not `∀ f`.  The `o` argument at the call site is itself an `app`
+    -- AT ONE FUEL, not `∀ f`.  The `o` argument at the call site is itself an `app`
     -- (`rev(m, c[0,m))`), and an `app` evaluates only at the fuel its own depth demands — so a
     -- `∀ f` hypothesis here would be unsatisfiable by the very expression the artifact writes.
     (hA : SExpr.evalF shDefs (F + (2 * m + 2) + 4) c Ae = (aa : ℂ))
@@ -824,7 +824,7 @@ theorem sh_ofPost_value (F : Nat) (c : Ctx) (Ae Ne Oe Me : SExpr) (aa N o m : Na
 
 /-! ### §10b  THE BAND READ `c[0,m)` AS A ℕ VALUE
 
-⚠ NEW SHAPE.  DJ's and Grover's closed `outcomes` rows use `Outcomes.prCmp` — "this band equals
+NEW SHAPE.  DJ's and Grover's closed `outcomes` rows use `Outcomes.prCmp` — "this band equals
 this value" — so their Born read never had to evaluate a `SExpr.bandRead` sitting INSIDE an
 expression.  Shor's row is `Outcomes.prPred`: the band read is an ARGUMENT of `rFound`.  So the
 `.bandRead` arm of `SExpr.evalF` needs a value lemma, and it had none. -/
@@ -852,7 +852,7 @@ theorem foldl_testBit_eq_mod (v : Nat) : ∀ m : Nat,
         simp only [hb, if_true, h]
         omega
 
-/-- ★★★★ **`c[0,m)` READS THE RECORD VALUE.**  Under `eventProb`'s own `regs := testBit v`, the
+/-- **`c[0,m)` READS THE RECORD VALUE.**  Under `eventProb`'s own `regs := testBit v`, the
 parsed band read evaluates to `v % 2^m` — the low `m` bits, which is exactly the record word. -/
 theorem bandRead_of_testBit (de : DefEnv) (F : Nat) (c : Ctx) (m v : Nat) (Me : SExpr)
     (hM : SExpr.evalF de F c Me = (m : ℂ))
@@ -883,7 +883,7 @@ def shPred : SProp' :=
     `4 / (pi^2 * (Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)))`.
     The sum counts the `k ≤ ilog2 N` with `(k + 1)! ≤ N`: it is `invFact N`, the largest `k` with
     `k! ≤ N` (`ChainOutcomes.shBound_re`).
-    ⚠ `ilog2`, the INTEGER floor log — writing `log2` here would be a different claim. -/
+    `ilog2`, the INTEGER floor log — writing `log2` here would be a different claim. -/
 def shBound : SExpr :=
   .div (.lit 4)
     (.mul (.pow .pi (.lit 2))
@@ -891,18 +891,18 @@ def shBound : SExpr :=
         (.iteCmp .le (.prod "i" (.add (.var "k") (.lit 1)) (.add (.var "i") (.lit 1)))
           (.var "N") (.lit 1) (.lit 0))))
 
-/-- ★★★★★★ **THE PIN.**  Change the `.prog`'s `outcomes` line and this `rfl` fails. -/
+/-- **THE PIN.**  Change the `.prog`'s `outcomes` line and this `rfl` fails. -/
 theorem sh_outcomes_pin :
     shShorReq.outcomes = Outcomes.prPred shPred CmpOp.ge shBound := rfl
 
-/-! ### §10d  ★★★★★★★ THE PREDICATE, DECODED — `rFound` AT THE PARSE *IS* SQIR's `r_found` -/
+/-! ### §10d  THE PREDICATE, DECODED — `rFound` AT THE PARSE *IS* SQIR's `r_found` -/
 
-/-- ★★★★★★★ **THE ARTIFACT'S `outcomes` PREDICATE, READ BACK AS AN SQIR FACT.**
+/-- **THE ARTIFACT'S `outcomes` PREDICATE, READ BACK AS AN SQIR FACT.**
 
 `SProp'.holds` of the parsed `rFound(c[0,m), m, r, a, N)` holds exactly when SQIR's `OF_post`
 recovers `r` from the bit-reversed record word.
 
-★ The `rev` is the ONE deliberate difference between the artifact and SQIR (`r_found` takes the
+The `rev` is the ONE deliberate difference between the artifact and SQIR (`r_found` takes the
 outcome unreversed), and it is not a divergence: it is the endianness, the SAME `revN` that §1's
 `modexpAcc_eq_pow_revN` puts in the exponent.  `x_SQIR = revN m o_prog`. -/
 theorem rFound_decode (F : Nat) (c : Ctx) (m N aa r v : Nat)
@@ -934,7 +934,7 @@ theorem rFound_decode (F : Nat) (c : Ctx) (m N aa r v : Nat)
   · intro h
     exact holds_eq shDefs _ c _ _ _ r hofpost (hr _) h
 
-/-- ★★★★ **AND HENCE IT IS SQIR's `r_found` INDICATOR.**  `probability_of_success` weights each
+/-- **AND HENCE IT IS SQIR's `r_found` INDICATOR.**  `probability_of_success` weights each
 outcome by `r_found`; `eventProb` filters by the predicate.  This is the joint between them. -/
 theorem rFound_is_r_found (F : Nat) (c : Ctx) (m N aa r v : Nat)
     (hregs : ∀ k, c.regs k = Nat.testBit v k)
@@ -954,12 +954,12 @@ theorem rFound_is_r_found (F : Nat) (c : Ctx) (m N aa r v : Nat)
     rw [if_neg hne] at h
     exact absurd h (by norm_num)
 
-/-! ## §9  ★★★★★★ THE RECORD BASE IS FORCED BY THE PARSE, NOT ASSUMED
+/-! ## §9  THE RECORD BASE IS FORCED BY THE PARSE, NOT ASSUMED
 
 `eventProb` reads the wire list `(range w).map (c.recBase + ·)`.  Nothing tied that to the
 program's actual record wires `rec + m + i`, and `ShorGrounding` has no field for it.
 
-★ It needs none: `blockCtx` feeds `Ctx.rbase` from the block's OWN `qWidth`, and `sh_qWidth` is a
+It needs none: `blockCtx` feeds `Ctx.rbase` from the block's OWN `qWidth`, and `sh_qWidth` is a
 `rfl` against `shShorReq` — whose `.prog` line is `program shor[q: rec + m, c: m]`.  So the base is
 DERIVED from the parse.  An assumed `recBase` would have been exactly the restatement this project
 forbids; edit the `q:` width and `shor_blockCtx_recBase` goes red. -/
@@ -967,16 +967,16 @@ forbids; edit the `q:` width and `shor_blockCtx_recBase` goes red. -/
 theorem withVar_recBase (c : Ctx) (s : String) (v : ℂ) :
     (c.withVar s v).recBase = c.recBase := rfl
 
--- ⚠ A `shorGrounding_is_blind_to_the_record_base` helper was drafted here and DELETED: it needs
+-- A `shorGrounding_is_blind_to_the_record_base` helper was drafted here and DELETED: it needs
 -- `SExpr.evalF` to be congruent in `Ctx.rbase`, and no such congruence exists in the tree (the
 -- field-by-field transfer fails for the same reason the whole-structure defeq does).  It was a
 -- convenience with no consumer; the two theorems below carry the link on their own.
 
-/-- ★★★★★★ LINK 3. -/
+/-- LINK 3. -/
 theorem shor_blockCtx_recBase (de : DefEnv) (F : Nat) (dim m bits N aa ainv rec : Nat) :
     (blockCtx shShorReq de F dim (shorEnv m bits N aa ainv rec)).recBase = rec + m := by
   -- §1  the base IS the block's own `qWidth`, evaluated at the block's own `vars`.
-  --     ⚠ `shShorReq` is an opaque `qparmspec_def` constant with no equation lemmas, so
+  --     `shShorReq` is an opaque `qparmspec_def` constant with no equation lemmas, so
   --     `sh_qWidth` must be handed to `simp` — it is the rewrite that makes the `match` reduce,
   --     and it is the DRIFT DETECTOR: edit `program shor[q: …]` and this line goes red.
   have hqw : (blockCtx shShorReq de F dim (shorEnv m bits N aa ainv rec)).recBase
@@ -987,7 +987,7 @@ theorem shor_blockCtx_recBase (de : DefEnv) (F : Nat) (dim m bits N aa ainv rec 
     simp [blockCtx, Ctx.recBase, sh_qWidth]
   rw [hqw]
   -- §2  the two leaves are the environment's own `rec` and `m`.
-  --     ⚠ `blockCtx` evaluates the width at the BARE `{ vars := … }` ctx, not at itself; that is
+  --     `blockCtx` evaluates the width at the BARE `{ vars := … }` ctx, not at itself; that is
   --     harmless because `Ctx.lookupVar` reads `vars` only (same observation as `djCtx_vars`).
   have hrec : ({ vars := ("dim", ((dim : Nat) : ℂ)) ::
         (shorEnv m bits N aa ainv rec).map (fun p => (p.1, ((p.2 : Nat) : ℂ))) } : Ctx).lookupVar
@@ -998,7 +998,7 @@ theorem shor_blockCtx_recBase (de : DefEnv) (F : Nat) (dim m bits N aa ainv rec 
         "m" = ((m : Nat) : ℂ) := by
     simp [Ctx.lookupVar, shorEnv]
   simp only [SExpr.evalF, hrec, hm]
-  -- §3  the ONE boundary, ℂ → ℤ → ℕ.  ⚠ `Nat.cast`, deliberately: `toI_natCast`
+  -- §3  the ONE boundary, ℂ → ℤ → ℕ.  `Nat.cast`, deliberately: `toI_natCast`
   --     (QParamExpr.lean:118) is stated at `((n : ℕ) : ℂ)` and an `OfNat` literal would not match.
   rw [show ((rec : Nat) : ℂ) + ((m : Nat) : ℂ) = (((rec + m : Nat)) : ℂ) by push_cast; ring]
   simp only [toN, toI_natCast, Int.toNat_natCast]
@@ -1015,7 +1015,7 @@ theorem find_map_cast (env : List (String × Nat)) (name : String) :
     | true => simp [hp]
     | false => simpa [List.find?_cons, hp] using ih
 
-/-- ★ **The block's own context reads every name but `dim` as the environment binds it.** -/
+/-- **The block's own context reads every name but `dim` as the environment binds it.** -/
 theorem blockCtx_lookup (b : SpecBlock) (de : DefEnv) (F dim : Nat)
     (env : List (String × Nat)) (name : String) (h : name ≠ "dim") :
     (blockCtx b de F dim env).lookupVar name =
@@ -1024,7 +1024,7 @@ theorem blockCtx_lookup (b : SpecBlock) (de : DefEnv) (F dim : Nat)
   simp only [Ctx.lookupVar, blockCtx, List.find?_cons, hd]
   exact find_map_cast env name
 
-/-- ★★ the grounding at the same ctx — also a theorem, no hypotheses. -/
+/-- the grounding at the same ctx — also a theorem, no hypotheses. -/
 theorem shorGrounding_at_blockCtx (de : DefEnv) (F : Nat) (dim m bits N aa ainv rec : Nat) :
     ShorGrounding de F (blockCtx shShorReq de F dim (shorEnv m bits N aa ainv rec))
       m bits N aa ainv rec dim := by
@@ -1032,7 +1032,7 @@ theorem shorGrounding_at_blockCtx (de : DefEnv) (F : Nat) (dim m bits N aa ainv 
     intros <;>
     simp [SExpr.evalF, Ctx.lookupVar, Ctx.withVar, blockCtx, shorEnv]
 
-/-- ★★★★★★★ **THE `outcomes` ROW OF `Shor.prog`, DISCHARGED — MODULO THE STATE CORRESPONDENCE.**
+/-- **THE `outcomes` ROW OF `Shor.prog`, DISCHARGED — MODULO THE STATE CORRESPONDENCE.**
 
 Everything analytic is IN: `Shor_correct_var_relaxed` is unconditional, and §8's `shAnt_decode`
 turns the row's own guard into its `BasicSettingRelaxed` hypothesis.  What remains is `hstate`:
@@ -1041,7 +1041,7 @@ that the parsed row's event probability — a Born read of `c_eval C` against th
 `nparH → controlled-modexp loop → qftInv → measurePhase` composition, and it is the ONLY thing
 between this artifact and a closed `outcomes` column.
 
-⚠ `hbound` is mechanical, not mathematical: it says the parsed bound evaluates to the number `B`
+`hbound` is mechanical, not mathematical: it says the parsed bound evaluates to the number `B`
 the caller proves the event probability against.  For the row's own text, `shBound`, that number
 is `4 / (π² · invFact N)` (`ChainOutcomes.shBound_re`); it is left as a hypothesis here because
 `SExpr.evalF`'s sum, product and transcendental arms are a separate reduction. -/
@@ -1053,7 +1053,7 @@ theorem vanillaShor_outcomes_row_of_bound
     (hass : shShorReq.assumes = some pre)
     (hout : shShorReq.outcomes = Outcomes.prPred pr CmpOp.ge bound)
     (hbound : ∀ j : Nat, (SExpr.evalF de F (c.withVar "r" ((j : Nat) : ℂ)) bound).re = B)
-    -- ★ THE OBLIGATION, AS A BOUND.  The guard is handed BACK to the caller: it is what
+    -- THE OBLIGATION, AS A BOUND.  The guard is handed BACK to the caller: it is what
     --   carries `Order aa j N` (via `shAnt_decode`), and every route to this bound needs it.
     (hge : ∀ j : Nat, j < N →
       SProp'.holds de F (c.withVar "r" ((j : Nat) : ℂ)) shAnt →
@@ -1082,7 +1082,7 @@ theorem vanillaShor_outcomes_row
     (hwt : ∀ i, i < m → uc_well_typed (u i))
     (hbound : ∀ j : Nat, (SExpr.evalF de F (c.withVar "r" ((j : Nat) : ℂ)) bound).re
       = 4 / (Real.pi ^ 2 * (invFact N : ℝ)))
-    -- ★ THE ONE REMAINING GAP — the composition.
+    -- THE ONE REMAINING GAP — the composition.
     (hstate : ∀ j : Nat, j < N →
       (eventProb de F (c.withVar "r" ((j : Nat) : ℂ)) dim
         (c_eval C (Assertion.toVec de F (c.withVar "r" ((j : Nat) : ℂ)) dim pre

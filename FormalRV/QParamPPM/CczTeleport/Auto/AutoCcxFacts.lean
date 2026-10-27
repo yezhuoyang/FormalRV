@@ -23,7 +23,7 @@ open FormalRV.Descent.Passes (Invis)
 
 variable {dim : Nat}
 
-/-- ★ **Junk seen through `H` on a data wire is invisible** when the junk is. -/
+/-- **Junk seen through `H` on a data wire is invisible** when the junk is. -/
 theorem invis_hconj {D : Nat} (c : Fin dim) (J : DensityMat dim → DensityMat dim)
     (hcD : (c : Nat) < D) (h : Invis D J) :
     Invis D (fun σ ↦ conjBy (hP dim c) (J (conjBy (hP dim c) σ))) := by
@@ -53,7 +53,7 @@ theorem invis_hconj {D : Nat} (c : Fin dim) (J : DensityMat dim → DensityMat d
           rw [Matrix.mul_assoc (hP dim c * O) (hP dim c) (hP dim c), hP_sq hc, Matrix.mul_one]
         rw [e, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hP_sq hc, Matrix.one_mul]
 
-/-- ★ Junk seen through `H` on `c` keeps clean a clean wire other than `c` that the junk does. -/
+/-- Junk seen through `H` on `c` keeps clean a clean wire other than `c` that the junk does. -/
 theorem supp_hconj (c : Fin dim) (J : DensityMat dim → DensityMat dim) {w : Nat}
     (hwc : w ≠ (c : Nat))
     (hJ : ∀ σ : DensityMat dim, SuppAt dim w false σ → SuppAt dim w false (J σ))
@@ -63,7 +63,7 @@ theorem supp_hconj (c : Fin dim) (J : DensityMat dim → DensityMat dim) {w : Na
     (proj_hP_comm hwc false).symm
   exact suppAt_conjBy _ hU (hJ _ (suppAt_conjBy _ hU hσ))
 
-/-- ★ **The S-ACCX junk is invisible to data observables**, the target being a data wire. -/
+/-- **The S-ACCX junk is invisible to data observables**, the target being a data wire. -/
 theorem invis_autoJunkX {D : Nat} (c x y z p1 q1 p2 q2 p3 q3 : Fin dim)
     (rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ : Nat)
     (m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat)
@@ -74,7 +74,7 @@ theorem invis_autoJunkX {D : Nat} (c x y z p1 q1 p2 q2 p3 q3 : Fin dim)
       m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂) :=
   invis_hconj c _ hcD h
 
-/-- ★ **The S-ACCX junk keeps a clean wire outside its sites, records and target clean.** -/
+/-- **The S-ACCX junk keeps a clean wire outside its sites, records and target clean.** -/
 theorem autoJunkX_supp (c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ : Nat)
     (m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat)
     {w : Nat} (hwlt : w < dim) (hwc : w ≠ (c : Nat))

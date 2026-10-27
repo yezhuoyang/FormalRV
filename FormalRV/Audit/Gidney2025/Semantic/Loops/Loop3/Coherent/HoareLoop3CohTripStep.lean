@@ -157,7 +157,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (
     HoareLoop3RecordGuard.loopRow.requires)
 include hv h ht hT hold
 
-/-- ★ A trip label meets the step's admission cells. -/
+/-- A trip label meets the step's admission cells. -/
 theorem labAt_meets (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     Meets (stepCells (stepV v u k)) (labAt T v u k M z d) := by
   have e1 := h.dlog_residue; have e3 := h.residue_helper; have e4 := h.helper_address
@@ -286,7 +286,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (
     HoareLoop3RecordGuard.loopRow.requires)
 include hv h ht hT hold
 
-/-- ★ Step `k` of trip `u`: the trip family after `k` steps goes to the family after `k + 1`
+/-- Step `k` of trip `u`: the trip family after `k` steps goes to the family after `k + 1`
 steps, from the step's parsed row alone. -/
 theorem step_stage (u k : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") (B : List Nat)
     (hB : BandOK v u k B) (a : Idx → ℂ) (rho : DensityMat (v "dim"))

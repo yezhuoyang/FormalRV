@@ -339,7 +339,7 @@ theorem base_member (c : Ctx) (off z a b : Nat) (hb : c.lookupVar "base" = (off 
     lookupVar_withVar_ne' _ _ _ _ (by decide)]
   exact hb
 
-/-- ★ the basis label a member of either placed family writes -/
+/-- the basis label a member of either placed family writes -/
 theorem member_wordP (F dim n cb off z a b : Nat) (c : Ctx) (h : Vals c dim n cb)
     (hbase : c.lookupVar "base" = (off : ℂ)) (hn : 1 ≤ n) (hcb : off + 3*n ≤ cb)
     (_hd : cb + (n-1) ≤ dim) (bv : Nat) (B : SExpr)
@@ -461,7 +461,7 @@ theorem inWordP_clean (dim J cb off z a b : Nat) (hcb : off + 3*(J+2) ≤ cb)
   · rw [inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, if_neg (by omega), if_neg (by omega),
       if_pos (by omega)]
 
-/-- ★ the adder's word map on the placed members -/
+/-- the adder's word map on the placed members -/
 theorem added_wordP (dim J cb off z a b : Nat) (hcb : off + 3*(J+2) ≤ cb)
     (hd : cb + (J+1) ≤ dim) :
     wkP J cb off (J+1) (inWordP dim off (J+2) cb z a b) =
@@ -622,7 +622,7 @@ theorem wk_recordsP (dim J cb off x : Nat) (hcb : off + 3*(J+2) ≤ cb) (hd : cb
   have := hc.2 (w - cb) (by omega)
   rwa [show cb + (w - cb) = w by omega] at this
 
-/-- ★ The placed row at one placement, from the three placed callee actions. -/
+/-- The placed row at one placement, from the three placed callee actions. -/
 theorem block_of_partsP (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
     (hbase : c.lookupVar "base" = (off : ℂ))
     (Cf Cc : BaseCom dim) (Cr : Nat → BaseCom dim)
@@ -837,7 +837,7 @@ theorem release_commandP (dim J cb k off : Nat) :
     rw [HoareAddNoCarryChain.vals_i, HoareAddNoCarryChain.vals_cb,
       show J + 2 - 2 - k = J - k by omega]
 
-/-- ★ trip `k`'s placed marginal word action, from its placed relation-class row alone -/
+/-- trip `k`'s placed marginal word action, from its placed relation-class row alone -/
 theorem release_pairsP (dim J cb k off : Nat) (c : Ctx) (hk : k < J + 1)
     (hcb : off + 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim) (hoff : off < dim) :
     MargAction (MeasAdderShared.ncCell dim off (J+2) cb k) (inpP J cb off k) [cb + k]
@@ -900,7 +900,7 @@ theorem release_pairsP (dim J cb k off : Nat) (c : Ctx) (hk : k < J + 1)
     (placeW off (HoareReverseSource.word (branch J k) (J - k))) 0 (Nat.two_pow_pos _)
     ⟨by simp [clsVal_zero], Nat.zero_testBit _⟩ hp
 
-/-- ★★★ `gidneyAddNoCarry`'s placed row at its lowered body, from its callees' placed rows:
+/-- `gidneyAddNoCarry`'s placed row at its lowered body, from its callees' placed rows:
 `gidneyForwardProp` and `finalCxCascade` (full-register rows) and, at every release trip,
 `gidneyMeasInteriorRev`/`gidneyMeasFirstRev` (relation-class rows). -/
 theorem placed_block (F dim n cb : Nat) (c : Ctx) (h : Vals c dim n cb) :
@@ -957,7 +957,7 @@ theorem fam_singleP (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
       exact hne (Prod.ext e1 (Prod.ext e2 e3))
     simp only [if_neg hne', zero_smul]
 
-/-- ★ the basis cells of the row: the data lanes go from `(a, x, 0)` to `(a, (a+x) % 2^W, 0)`,
+/-- the basis cells of the row: the data lanes go from `(a, x, 0)` to `(a, (a+x) % 2^W, 0)`,
 read off the placed row at placement `0` and a one-member amplitude table (the member's
 spectators are the input's own bits) -/
 theorem cells_of_row (dim W cb a x : Nat) (c : Ctx) (hW : 2 ≤ W) (hcb : 3*W ≤ cb)

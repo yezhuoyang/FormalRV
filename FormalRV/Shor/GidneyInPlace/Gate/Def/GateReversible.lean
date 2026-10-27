@@ -23,7 +23,7 @@ import FormalRV.Arithmetic.Correctness
 
 namespace FormalRV.Shor.GidneyInPlace.GateReversible
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-- The inverse circuit: reverse the sequence; each generator is its own inverse. -/
 def Gate.reverse : Gate → Gate

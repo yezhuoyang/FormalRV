@@ -319,7 +319,7 @@ theorem mppCtx_binds (c : Ctx) (dim W kL kH pl ph tv cb : Nat) :
   simp only [mppBinds, List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [bindCtx, Ctx.lookupVar]
 
-/-- ★ the parity call's row, as the pair actions the phaseup reads -/
+/-- the parity call's row, as the pair actions the phaseup reads -/
 theorem upp_callAction (F dim W pb ps sl ss kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : Ctx)
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ)) (Cq : BaseCom dim)
     (hrow : Block newMPP newDefs (F + 3) (bindCtx c (mppBinds dim W kL kH pl ph tv cb)) dim Cq) :

@@ -20,7 +20,7 @@ import FormalRV.PPM.Magic.GidneyAND
 import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderSpec
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -255,4 +255,4 @@ def Gidney.reverse_step_invariant
     (post (target_idx j) = adder_sum_bit_classical a b j)
     ∧ (post (read_idx j) = a.testBit j)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

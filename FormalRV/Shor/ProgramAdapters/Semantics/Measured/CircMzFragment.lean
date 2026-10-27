@@ -5,7 +5,7 @@ import FormalRV.QPE.ControlledGates
 import FormalRV.Verifier.ProofGate
 
 /-!
-# ★★★★★ THE MEASURED FRAGMENT'S DENSITY CHANNEL — the general rule
+# THE MEASURED FRAGMENT'S DENSITY CHANNEL — the general rule
 
 `CircTwoRailBridge` §6 carries any *reversible* forward gadget's value to its density channel.  The
 G25 step gadgets are not reversible: `gidneyModAddSub`, `gidneyModAddBack`, `conditionalAddPNC`,
@@ -13,22 +13,22 @@ G25 step gadgets are not reversible: `gidneyModAddSub`, `gidneyModAddBack`, `con
 them and `Circ.applyNat` is USELESS on them — it sends `.measure` and `.cif` to the IDENTITY
 (`GateLang.lean:245-246`), erasing exactly the reset that makes the gadget work.
 
-★ The right target semantics is `EGate`: the `mz` peephole becomes `EGate.mz`, whose `applyNat` is a
+The right target semantics is `EGate`: the `mz` peephole becomes `EGate.mz`, whose `applyNat` is a
 genuine `Function.update … false`.  This module proves that on the fragment below, the density
 channel of a basis state IS that semantics, offset threaded.
 
-## ⚠ THE CARRIER IS `dSem`, NOT `CircEGateBridge.toEGate` — AND NOT AN `EGate` AT ALL
+## THE CARRIER IS `dSem`, NOT `CircEGateBridge.toEGate` — AND NOT AN `EGate` AT ALL
 
 `toEGate`'s peephole `mzPeep?` fires only when the `cif` body is literally `X q`.  The frozen
 `powerProductRelease` (`GidneyPrograms.lean:444-449`) — hence `lookupPP`, hence `gLoop3Step` — uses
 the paper's `mx_rz` cell, whose body is `CZ … ⨾ X q`.  On that cell `toEGate` returns the IDENTITY
 while the channel CLEARS the wire, so `toEGate` is not a sound target here.
 
-★★ AND `EGate` ITSELF IS NOT ENOUGH.  `EGate = base | mz | seq` has no conditional constructor, but
+AND `EGate` ITSELF IS NOT ENOUGH.  `EGate = base | mz | seq` has no conditional constructor, but
 `gLoop4Step` (`:984`) and `gUnloop3Step` (`:1035`) each carry a `Circ.cif` whose body MOVES
 AMPLITUDE.  No fixed `E : EGate` satisfies `EGate.applyNat E f = if f j then … else f` for every
 `f`.  §7c therefore takes the carrier to be a FUNCTION, `dSem`, which is all `EGate.applyNat` ever
-was — with one honest conditional arm.  ⚠ The density rail was never the obstruction:
+was — with one honest conditional arm.  The density rail was never the obstruction:
 `CircMeasuredRailBridge.cif_channel_pureOf` already handles a universally quantified body.
 
 ## Why this is not the refuted statement
@@ -44,29 +44,29 @@ about term equality.  It does not touch this theorem, which compares the two rai
 
 * `.H` alone — `dSem` sends it to the identity while `toBaseCom` emits a real Hadamard.  `H` is
   admitted ONLY as the head of a recognised X-basis cell (`isMx`, `isMxRz`).
-* ★★ `.Rz` is ACCEPTED, and no `rzFree` guard is needed.  `dSem` erases `Rz` to the identity
+* `.Rz` is ACCEPTED, and no `rzFree` guard is needed.  `dSem` erases `Rz` to the identity
   while `toBaseCom` emits a real rotation, which looks like a mismatch — but `Rz` is DIAGONAL, so
   `f_to_vec_Rz_uc_eval` (`Core/PadAction/PadActionGateEntry/PhaseGateEntries.lean:121`) scales the
   basis vector by a UNIT-MODULUS phase, and conjugation on `|f⟩⟨f|` cancels it.  ⇒ on the `pureOf`
   column the erasure is SOUND.  (It would NOT be sound on a coherence claim.)
 * `.ctrl` other than a controlled phase, `.call`, `.inv`, `.prim` — no basis-state reading.
-* a bare `.measure`, and ⚠ a peephole `mzPeepOf q c` with `c ≠ q`.  The second is the subtler one:
+* a bare `.measure`, and a peephole `mzPeepOf q c` with `c ≠ q`.  The second is the subtler one:
   `mzPeep?` maps ANY `mzPeepOf q c` to `EGate.mz q`, which is sound on the DENOTE rail (where `cif`
   reads classical slot `c`) but NOT on the density rail (where `Circ.cif` branches on the QUANTUM
   wire `c`).  `isMz` therefore recognises only the shipped `Circ.mz q`, in which the measured wire
   and the conditioning wire coincide.
-* ⚠ a `.cif` whose BODY leaves the fragment.  ⚠⚠ CORRECTED: the `.cif` arm is
+* a `.cif` whose BODY leaves the fragment.  CORRECTED: the `.cif` arm is
   `dFrag (.cif _ b) = dFrag b`, so a conditional whose body MOVES AMPLITUDE is ACCEPTED — that is
   what §7c's carrier change bought, and `dFrag_accepts_cif` (§10) proves it.  What is refused is a
   cif whose body is out of the fragment (`dFrag_refuses_cif_with_bad_body`), and §10's
   `dSafe_cif_bounds_the_guard_wire` pins that the guard WIRE still carries an obligation.
-  ⚠ An earlier version of this list claimed the compute-bodied cif was refused and cited a control
+  An earlier version of this list claimed the compute-bodied cif was refused and cited a control
   `dFrag_refuses_compute_cif` that no longer exists.  Both were stale.
 
 ⇒ So the density guard is strictly stronger than `mzFragment` in TWO independent ways (the
 crossed peephole and the bare `H`), and strictly WIDER in one (the conditional).
 
-## ⚠ SCOPE — diagonal only
+## SCOPE — diagonal only
 
 Every theorem here is `pureOf → pureOf`: it pins the channel's computational-basis diagonal.  That
 is enough for the measurement/reset bookkeeping the G25 release column needs.  It does NOT carry
@@ -85,7 +85,7 @@ open FormalRV.Shor.ProgramAdapters.CircEGateBridge
 open FormalRV.Shor.ProgramAdapters.CircGateBridge
 open FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
 open FormalRV.Shor.EGateShift
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Arithmetic (shiftGate)
 open scoped Matrix
 
@@ -93,7 +93,7 @@ set_option autoImplicit false
 
 /-! ## §1. THE RECOGNISERS — the three shipped release cells, and nothing else -/
 
-/-- Recognise exactly `Circ.mz q = .seq (.measure q q) (.cif q (.X q))`.  ⚠ Deliberately NARROWER
+/-- Recognise exactly `Circ.mz q = .seq (.measure q q) (.cif q (.X q))`.  Deliberately NARROWER
 than `CircEGateBridge.mzPeep?`, which accepts `mzPeepOf q c` for any classical slot `c`; see the
 module header for why that is unsound on the density rail. -/
 def isMz : Circ → Option GExpr
@@ -142,7 +142,7 @@ theorem isMx_eq_some {c : Circ} {q : GExpr} (h : isMx c = some q) :
       · exact absurd h (by simp)
   · exact absurd h (by simp)
 
-/-- ★★★★★ THE PAPER'S `mx_rz` CELL, as a `Circ`.
+/-- THE PAPER'S `mx_rz` CELL, as a `Circ`.
 
 Transcribed from the frozen `powerProductRelease` (`GidneyPrograms.lean:444-449`):
 
@@ -154,7 +154,7 @@ right-nesting below.  This is the cell `mzPeep?` cannot see. -/
 def mxRzCell (q : GExpr) (P : Circ) : Circ :=
   Circ.seq (Circ.H q) (Circ.seq (Circ.measure q q) (Circ.cif q (Circ.seq P (Circ.X q))))
 
-/-- Recognise the `mx_rz` cell, returning the released wire AND its phase fixup.  ⚠ Every one of the
+/-- Recognise the `mx_rz` cell, returning the released wire AND its phase fixup.  Every one of the
 four index positions is checked against `q`: a cell that measured one wire and conditioned on
 another would be a different circuit on this rail (§10 `isMxRz_refuses_crossed_cell`). -/
 def isMxRz : Circ → Option (GExpr × Circ)
@@ -215,7 +215,7 @@ own tiny grammar (`dPhase`) and their own wire conditions (`pSafe`), kept SEPARA
   compiler cannot see as structurally smaller, so `dSafe` could not recurse into it. -/
 
 /-- Circuits that are pure phase: `Rz`, controlled phase, and their sequences, conditionals and
-loops.  ⚠ The `.ite` arm is load-bearing: the frozen `maskedPhaseFlips`
+loops.  The `.ite` arm is load-bearing: the frozen `maskedPhaseFlips`
 (`GidneyPrograms.lean:456-462`) is `forRange / forRange / ite / ctrl _ (Circ.Z _)`, and without
 `.ite` the vent's phase body is refused (measured, §10). -/
 def dPhase : Circ → Bool
@@ -299,9 +299,9 @@ theorem shiftEGate_comp (m m' : Nat) : ∀ e : EGate,
   | mz q => show EGate.mz _ = EGate.mz _; rw [EGate.mz.injEq]; omega
   | seq _ _ ih1 ih2 => show EGate.seq _ _ = EGate.seq _ _; rw [ih1, ih2]
 
-/-- ★★★ THE BOUNDED LOOP-LOWERING RUNG, list-general.
+/-- THE BOUNDED LOOP-LOWERING RUNG, list-general.
 `CircBaseComBridge.toBaseCom_forRange_foldl` asks for the body's lowering at EVERY `k`; a caller that
-only knows its layout inside the loop cannot supply that.  ⚠ Asking for it anyway is the vacuity
+only knows its layout inside the loop cannot supply that.  Asking for it anyway is the vacuity
 trap — this is the rung to use.  Stated over an arbitrary index list so that BOTH `forRange` (over
 `List.range n`) and `forRangeDown` (over `(List.range n).reverse`) instantiate it. -/
 theorem toBaseCom_foldl_mem (dim : Nat) (aenv : ArrEnv) (off : Nat) (b : Circ)
@@ -334,7 +334,7 @@ theorem toBaseCom_forRange_foldl_mem (dim : Nat) (aenv : ArrEnv) (env : VarEnv) 
   exact toBaseCom_foldl_mem dim aenv off b (fun k => (v, lo.eval env aenv + k) :: env) cell _
     (fun k hk => hbody k (List.mem_range.mp hk)) _
 
-/-- ★★ The `forRangeDown` instance.  The fold runs over `(List.range hi).reverse`, whose membership
+/-- The `forRangeDown` instance.  The fold runs over `(List.range hi).reverse`, whose membership
 is still `k < hi` — so the per-cell obligation stays BOUNDED. -/
 theorem toBaseCom_forRangeDown_foldl_mem (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (v : String) (hi : GExpr) (b : Circ) (cell : Nat -> BaseCom dim)
@@ -364,13 +364,13 @@ theorem leaf_channel (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : Circ)
   rw [← gateShift_eq_shiftGate off g]
   exact straightLine_c_eval_pureOf dim hd aenv c hsl env off g hg hwt C hC f
 
-/-! ## §4b. ★★★★★ A DIAGONAL GATE IS INVISIBLE ON THE `pureOf` COLUMN
+/-! ## §4b. A DIAGONAL GATE IS INVISIBLE ON THE `pureOf` COLUMN
 
 `CircTwoRailBridge.c_eval_embedU_pureOf` needs the unitary to map a basis VECTOR to a basis vector
 on the nose.  A phase gate does not: it scales.  But the channel conjugates, so a unit-modulus
 scalar cancels — which is the whole reason `dSem` may erase `Rz` here. -/
 
-/-- ★★★★ THE PHASE-TOLERANT CONJUGATION RULE. -/
+/-- THE PHASE-TOLERANT CONJUGATION RULE. -/
 theorem c_eval_embedU_pureOf_phase (dim : Nat) (u : BaseUCom dim) (f f' : Nat -> Bool) (z : ℂ)
     (hz : z * star z = 1)
     (hu : uc_eval u * f_to_vec dim f = z • f_to_vec dim f') :
@@ -383,8 +383,8 @@ theorem c_eval_embedU_pureOf_phase (dim : Nat) (u : BaseUCom dim) (f f' : Nat ->
   rw [h1, hu, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hz,
     one_smul, pureOf]
 
-/-- ★★★★★ `Circ.Rz`'s DENSITY CHANNEL IS THE IDENTITY ON BASIS STATES — so the `EGate` rail's
-erasure of it is sound here.  ⚠ This is a statement about the DIAGONAL of the channel only; a phase
+/-- `Circ.Rz`'s DENSITY CHANNEL IS THE IDENTITY ON BASIS STATES — so the `EGate` rail's
+erasure of it is sound here.  This is a statement about the DIAGONAL of the channel only; a phase
 that is invisible on `pureOf` is emphatically NOT invisible to interference. -/
 theorem rz_channel_pureOf (dim : Nat) (j : Nat) (hj : j < dim) (lam : ℝ) (f : Nat -> Bool) :
     c_eval (Com.embedU (BaseUCom.Rz lam j : BaseUCom dim)) (pureOf dim f) = pureOf dim f := by
@@ -399,7 +399,7 @@ theorem rz_channel_pureOf (dim : Nat) (j : Nat) (hj : j < dim) (lam : ℝ) (f : 
     simp
   · rw [if_neg h]; simp
 
-/-- ★★★★★ …AND SO IS A CONTROLLED PHASE.  `Circ.ctrl q (.Rz t k)` — the language's `CZ`/`cphase` —
+/-- …AND SO IS A CONTROLLED PHASE.  `Circ.ctrl q (.Rz t k)` — the language's `CZ`/`cphase` —
 lowers to `BaseUCom.controlled_Rz`, which `QPE.controlled_Rz_acts_on_basis_correct` shows scales a
 basis vector by a unit-modulus phase.  Same conjugation argument as §4b.
 
@@ -420,21 +420,21 @@ theorem cphase_channel_pureOf (dim : Nat) (cq ct : Nat) (hq : cq < dim) (ht : ct
     simp
   · rw [if_neg h]; simp
 
-/-! ## §4c. ★★★★★ THE PHASE LAYER'S CHANNEL — proved on its own
+/-! ## §4c. THE PHASE LAYER'S CHANNEL — proved on its own
 
 A circuit built only from `Rz` and controlled phases is DIAGONAL, so its density channel fixes every
 `|f⟩⟨f|`.  §4c is that statement for a whole sub-circuit rather than one gate.
 
-★ It is proved by a DIRECT induction on `dPhase`'s six arms, deliberately NOT as a corollary of
+It is proved by a DIRECT induction on `dPhase`'s six arms, deliberately NOT as a corollary of
 §8's `dFrag_channel_pureOf`.  That is the layering: §8's `mx_rz` arm consumes this theorem, so
 routing this one through §8 would be circular.  Six arms is also less work than the corollary. -/
 
-/-- **★★★★★ A PHASE SUB-CIRCUIT'S DENSITY CHANNEL FIXES EVERY BASIS STATE.**
+/-- **A PHASE SUB-CIRCUIT'S DENSITY CHANNEL FIXES EVERY BASIS STATE.**
 
-⚠ On the DIAGONAL only.  This is precisely the content that makes `mx_rz`'s phase fixup inert for a
+On the DIAGONAL only.  This is precisely the content that makes `mx_rz`'s phase fixup inert for a
 `pureOf → pureOf` claim, and precisely the content that would be WRONG to quote for interference.
 
-★ NO `0 < dim` HYPOTHESIS, deliberately: `pSafe` carries a bound at every leaf (`.skip` asks for
+NO `0 < dim` HYPOTHESIS, deliberately: `pSafe` carries a bound at every leaf (`.skip` asks for
 `0 < dim` itself), so dimension-positivity is already implied wherever the statement is inhabited.
 Carrying it as well would read as a real requirement and is not one. -/
 theorem pSafe_channel_id (dim : Nat) :
@@ -512,7 +512,7 @@ theorem pSafe_channel_id (dim : Nat) :
   | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro hp; exact absurd hp (by simp [dPhase])
 
-/-- ★★★ …and a phase sub-circuit DOES fix any scalar multiple of a basis state, which is what the
+/-- …and a phase sub-circuit DOES fix any scalar multiple of a basis state, which is what the
 ON-branch of an X-basis measurement is.  This is the hypothesis `meas_body_swap` consumes. -/
 theorem dPhase_fixes_smul_pureOf (dim : Nat) (P : Circ) (hP : dPhase P = true)
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) (hs : pSafe dim off P env aenv)
@@ -536,23 +536,23 @@ theorem update_eq_funUpdate (f : Nat → Bool) (c : Nat) (v : Bool) :
   · subst h; rw [if_pos rfl, Function.update_self]
   · rw [if_neg h, Function.update_of_ne h]
 
-/-- ★★★★ **A CONDITIONAL WHOSE BODY FIXES EVERY BASIS STATE IS THE IDENTITY ON THE DIAGONAL.**
+/-- **A CONDITIONAL WHOSE BODY FIXES EVERY BASIS STATE IS THE IDENTITY ON THE DIAGONAL.**
 
 The rung the vent needs.  `Circ.cif c b` lowers to `Com.meas (off+c) b' Com.cskip`
 (`GateLangLower.lean:80-83`), i.e. it branches on the QUANTUM wire.  When the body is a phase
 network both branches are the identity, so the two rails agree — WHICHEVER way the branch falls, and
 therefore without any claim about what the wire holds.
 
-⚠ SINCE §7c THIS IS NO LONGER THE ONLY `cif` THE FRAGMENT ADMITS: `dSem` has a genuine conditional
+SINCE §7c THIS IS NO LONGER THE ONLY `cif` THE FRAGMENT ADMITS: `dSem` has a genuine conditional
 arm, so a body that moves amplitude is admitted too, via `cif_channel_pureOf`.  This lemma remains
 the cheap route for the phase-bodied case (`ventPhaseup`) and is kept for that.
 
-⚠ WHAT THIS DOES NOT SAY.  The vent (`ventPhaseup`) exists to apply a PHASE correction conditioned
+WHAT THIS DOES NOT SAY.  The vent (`ventPhaseup`) exists to apply a PHASE correction conditioned
 on a measurement outcome.  This theorem says that correction moves no probability mass, which is why
 the diagonal cannot distinguish the vent from a no-op.  It is emphatically NOT a proof that the vent
 is correct; that is a coherence claim and this column cannot see it.
 
-★ Assembled from the existing `CircMeasuredRailBridge.c_eval_meas_pureOf` — no projector algebra. -/
+Assembled from the existing `CircMeasuredRailBridge.c_eval_meas_pureOf` — no projector algebra. -/
 theorem cifPhase_channel_pureOf (dim j : Nat) (hj : j < dim) (A : BaseCom dim)
     (hA : ∀ f, c_eval A (pureOf dim f) = pureOf dim f) (f : Nat → Bool) :
     c_eval (Com.meas j A Com.cskip) (pureOf dim f) = pureOf dim f := by
@@ -561,20 +561,20 @@ theorem cifPhase_channel_pureOf (dim j : Nat) (hj : j < dim) (A : BaseCom dim)
   · rw [if_pos h, hA]
   · simp only [Bool.not_eq_true] at h; rw [h]; rfl
 
-/-! ## §6. ★★★★ THE `mx_rz` CELL
+/-! ## §6. THE `mx_rz` CELL
 
 `CircMeasuredRailBridge.mxCell_channel_pureOf` proves the X-basis release `H q ; mz q` clears its
 wire, by an explicit projector argument.  The frozen `powerProductRelease` release is the paper's
 `mx_rz`, which differs in ONE place: its classical-feedback body is `⟨phase network⟩ ; X q` rather
 than `X q`.
 
-★ §6 says that difference is invisible on the diagonal: if the conditional's extra prefix fixes the
+§6 says that difference is invisible on the diagonal: if the conditional's extra prefix fixes the
 ON-branch state, the whole conditional has the same channel.  So the `mx_rz` cell's channel reduces
 to `mxCell`'s WITHOUT redoing the projector algebra — the prefix is discharged by §4c and
 `c_eval_smul` (`Core/DensitySem.lean:503`), because the ON-branch state is a scalar multiple of a
 basis state. -/
 
-/-- **★★★★ A CONDITIONAL'S BODY MAY BE PREFIXED BY ANYTHING THAT FIXES THE ON-BRANCH STATE.** -/
+/-- **A CONDITIONAL'S BODY MAY BE PREFIXED BY ANYTHING THAT FIXES THE ON-BRANCH STATE.** -/
 theorem meas_body_swap (dim j : Nat) (A B : BaseCom dim) (rho : DensityMat dim)
     (hA : c_eval A (FormalRV.Framework.BaseUCom.proj j dim true * rho * (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ)
             = FormalRV.Framework.BaseUCom.proj j dim true * rho * (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ) :
@@ -588,13 +588,13 @@ theorem meas_body_swap (dim j : Nat) (A B : BaseCom dim) (rho : DensityMat dim)
       + c_eval Com.cskip (FormalRV.Framework.BaseUCom.proj j dim false * rho * (FormalRV.Framework.BaseUCom.proj j dim false)ᴴ) = _
   rw [hA]
 
-/-! ### §6b. ★★★★★ THE ON-BRANCH STATE OF AN X-BASIS MEASUREMENT
+/-! ### §6b. THE ON-BRANCH STATE OF AN X-BASIS MEASUREMENT
 
 The last computation the `mx_rz` cell needs.  After `H` and the bare measurement, projecting onto
 outcome 1 leaves a SCALAR MULTIPLE of a basis state — `½ · |f[j:=1]⟩⟨f[j:=1]|`.  That is exactly the
 shape `dPhase_fixes_smul_pureOf` consumes, so §6's swap applies and the phase prefix drops out.
 
-★ Stages 1–2 mirror `CircMeasuredRailBridge.mxCell_channel_pureOf`; only the final projection is
+Stages 1–2 mirror `CircMeasuredRailBridge.mxCell_channel_pureOf`; only the final projection is
 new. -/
 
 theorem mxOnBranch (dim j : Nat) (hj : j < dim) (f : Nat → Bool) :
@@ -658,12 +658,12 @@ theorem mxOnBranch (dim j : Nat) (hj : j < dim) (f : Nat → Bool) :
   rw [FormalRV.Shor.MeasuredANDUncompute.smul_outer_product, hbb]
   rfl
 
-/-! ### §6c. ★★★★★ THE `mx_rz` CELL'S CHANNEL — assembled
+/-! ### §6c. THE `mx_rz` CELL'S CHANNEL — assembled
 
 `lookupPP` and `ventPhaseup` release with the paper's `mx_rz`, whose frozen shape is `mxRzCell`.
 §6c proves its channel clears the wire.
 
-⚠⚠ **RESTATED 2026-08-17 — THE `off` ARGUMENT IS GONE, AND SO IS MOST OF THE OLD PROOF.**
+**RESTATED 2026-08-17 — THE `off` ARGUMENT IS GONE, AND SO IS MOST OF THE OLD PROOF.**
 `Circ.measure q c` now lowers to `Com.meas (off + q) (embedU (X c)) cskip`: the outcome is written to
 RECORD SLOT `c`, and the record index is **not** shifted by `off` (`GateLangLower.lean`, matching
 `Circ.runAt`'s `rd s.c`).  For `mxRzCell q P = H q ⨾ measure q q ⨾ cif q (P ⨾ X q)` that has three
@@ -676,7 +676,7 @@ consequences, each recorded rather than papered over.
    by `meas_body_swap` + `mxOnBranch` + `dPhase_fixes_smul_pureOf`.  Those three are still true and
    still stated (§4c/§6/§6b) — they are simply no longer on this path.
 
-2. **⚠ At `off ≠ 0` THE OLD ∀-OFFSET STATEMENT IS FALSE, not merely unproved.**  `H` puts wire
+2. **At `off ≠ 0` THE OLD ∀-OFFSET STATEMENT IS FALSE, not merely unproved.**  `H` puts wire
    `off + q` in an equal superposition; `measure q q` then records the outcome on the DIFFERENT wire
    `q`, and the `cif` resets `off + q` from it.  Both branches end with `off + q = 0` but with wire
    `q` holding DIFFERENT bits, so the output is the genuine MIXTURE
@@ -686,7 +686,7 @@ consequences, each recorded rather than papered over.
    every offset.)  Every measurement in the frozen tree lowers at `off = 0`, so no shipped gadget
    loses coverage; §8's `dSafe` now records the restriction as a wire condition.
 
-3. **⚠ AND ONE DIVERGENCE WORTH STATING.**  Because the record slot of `measure q q` IS the qubit,
+3. **AND ONE DIVERGENCE WORTH STATING.**  Because the record slot of `measure q q` IS the qubit,
    the reset in the first node CLEARS THE RECORD — so on the `toBaseCom` rail the cell's phase fixup
    `P` NEVER RUNS.  `Circ.runAt` keeps its record in a separate classical store and DOES run it.  The
    divergence is invisible to THIS theorem, because `P` is a `dPhase` circuit and therefore fixes
@@ -720,13 +720,13 @@ theorem mxRzCell_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
 
 /-! ## §7. THE FRAGMENT, ITS WIRE CONDITIONS, AND ITS CARRIER
 
-### ★★★★★ THE TARGET-CARRIER LIMIT — IDENTIFIED, THEN CLOSED
+### THE TARGET-CARRIER LIMIT — IDENTIFIED, THEN CLOSED
 
 Measured on the frozen program, `gLoop4Step` (`Gidney2025Direct.lean:984`) and `gUnloop3Step`
 (`:1035`) each carry a top-level `Circ.cif <slot> (lookupPP ⨾ embed _ gidneyCompare ⨾ mxDescending)`
 whose body MOVES AMPLITUDE.  They were the last two gadgets outside the fragment.
 
-⚠ **THE OBVIOUS DIAGNOSIS WAS WRONG, AND THE CORRECTION IS THE POINT.**  It is NOT that the density
+**THE OBVIOUS DIAGNOSIS WAS WRONG, AND THE CORRECTION IS THE POINT.**  It is NOT that the density
 rail cannot see such a conditional: `CircMeasuredRailBridge.cif_channel_pureOf` (:330) already gives
 its channel, for a body that is UNIVERSALLY QUANTIFIED —
 
@@ -741,7 +741,7 @@ erase the `cif`, which is sound only when both branches fix the state — i.e. o
 translation with `dSem`, a function, whose conditional arm is exactly `cif_channel_pureOf`'s
 conclusion.  Both gadgets are now IN (measured: `Direct/DensityFragment.lean` §3).
 
-⚠ WHAT THAT COST, stated rather than hidden: the fragment's semantics is no longer a measured-gate
+WHAT THAT COST, stated rather than hidden: the fragment's semantics is no longer a measured-gate
 SYNTAX.  A consumer that needs a `Gate`/`EGate` TERM — for cost counting, or to weld against
 `Gate.applyNat` — must restrict to the conditional-free sub-fragment.  Nothing in the repo needs
 that today (`toEGate` is untouched and still available), but it is a real narrowing of what this
@@ -768,7 +768,7 @@ def dFrag : Circ → Bool
 
 /-- Wire conditions, read off the syntax at the caller's environment AND offset.
 
-⚠⚠ **RESTATED 2026-08-17 — TWO ARMS CHANGED WITH THE LOWERING OF `measure`/`cif`.**
+**RESTATED 2026-08-17 — TWO ARMS CHANGED WITH THE LOWERING OF `measure`/`cif`.**
 
 * **The three release cells now require `off = 0`.**  A release aliases its record slot to its qubit
   (`Circ.mz q = measure q q ⨾ cif q (X q)`), and `Circ.toBaseCom` no longer shifts record slots, so
@@ -778,7 +778,7 @@ def dFrag : Circ → Bool
   `off ≠ 0` is a genuine MIXTURE and no `pureOf → pureOf` claim exists at all (§6c note 2).  ⇒ the
   restriction is FORCED, not cosmetic, and it is recorded here — in the wire conditions — rather than
   by silently narrowing §8.  Every measurement in the frozen tree lowers at `off = 0`.
-  ★ The ∀-offset release is not lost, it moved: `Circ.mzInto q rec` has a real record slot and
+  The ∀-offset release is not lost, it moved: `Circ.mzInto q rec` has a real record slot and
   `CircMeasuredRailBridge.mzInto_channel_pureOf` holds at every offset.
 * **A `cif`'s guard bound is on the RECORD SLOT, unshifted.**  `Circ.cif c b` lowers to
   `Com.meas (c.eval env aenv) b' cskip`, the same index `Circ.runAt` reads with `rd s.c`, so the
@@ -797,7 +797,7 @@ def dSafe (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
   | off, .ctrl q (.Rz t _), env, aenv =>
       off + q.eval env aenv < dim ∧ off + t.eval env aenv < dim
         ∧ q.eval env aenv ≠ t.eval env aenv
-  -- ⚠⚠ THE THREE RELEASE CELLS CARRY `off = 0`, AND IT IS FORCED (see §6c and the note below).
+  -- THE THREE RELEASE CELLS CARRY `off = 0`, AND IT IS FORCED (see §6c and the note below).
   | off, .seq a b, env, aenv =>
       match isMz (Circ.seq a b) with
       | some q => off = 0 ∧ off + q.eval env aenv < dim
@@ -808,7 +808,7 @@ def dSafe (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
           match isMxRz (Circ.seq a b) with
           | some (q, P) => off = 0 ∧ off + q.eval env aenv < dim ∧ pSafe dim off P env aenv
           | none => dSafe dim off a env aenv ∧ dSafe dim off b env aenv
-  -- ⚠ THE GUARD WIRE IS THE RECORD SLOT, UNSHIFTED — `Circ.cif c b` lowers to
+  -- THE GUARD WIRE IS THE RECORD SLOT, UNSHIFTED — `Circ.cif c b` lowers to
   -- `Com.meas (c.eval env aenv) b' cskip`, matching `Circ.runAt`'s `rd s.c`.  The BODY is still
   -- offset-shifted, because a body acts on qubits.
   | off, .cif c b, env, aenv => c.eval env aenv < dim ∧ dSafe dim off b env aenv
@@ -822,24 +822,24 @@ def dSafe (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
   | off, .embed o b, env, aenv => dSafe dim (off + o.eval env aenv) b env aenv
   | _, _, _, _ => False
 
-/-! ### §7b. ★★★★★ `dSafe` AS A VERIFIED DECISION PROCEDURE
+/-! ### §7b. `dSafe` AS A VERIFIED DECISION PROCEDURE
 
 `dSafe` is `Prop`-valued and quantifies over loop indices, so it is not a `Decidable` instance and
 `by decide` is both forbidden here and would not apply.  What IS available is REFLECTION: a `Bool`
 mirror that evaluates the same conditions, plus an `Iff` proved by structural induction.
 
-⚠ THIS IS NOT `decide` IN DISGUISE, and the difference is the whole point.  `by decide` asks the
+THIS IS NOT `decide` IN DISGUISE, and the difference is the whole point.  `by decide` asks the
 kernel to trust a `Decidable` instance it did not check; here the bridge from `Bool` to `Prop` is
 `dSafeB_iff`, an ordinary theorem with an ordinary induction, and the only thing left to the kernel
 is evaluating a `Bool`-valued program on closed data — which is exactly what `rfl` is for.
 
-★ WHAT IT BUYS.  A caller at a concrete layout writes `(dSafeB_iff …).mp rfl`: the wire conditions
+WHAT IT BUYS.  A caller at a concrete layout writes `(dSafeB_iff …).mp rfl`: the wire conditions
 of a fully-inlined 2000-gate gadget are discharged by evaluation instead of by 2000 `omega`s.
-★ AND THE `Iff` IS TWO-WAY ON PURPOSE — `.mpr` is what makes a NEGATIVE control possible: from
+AND THE `Iff` IS TWO-WAY ON PURPOSE — `.mpr` is what makes a NEGATIVE control possible: from
 `dSafeB dim … = false` one gets `¬ dSafe dim …`, so "this device is too small" is a theorem rather
 than a failed proof attempt.
 
-⚠ WHAT IT DOES NOT BUY: generality.  `rfl` pins ONE layout, exactly as `decide` would.  A theorem
+WHAT IT DOES NOT BUY: generality.  `rfl` pins ONE layout, exactly as `decide` would.  A theorem
 that should hold at every layout must still be proved parametrically; this is the tool for the
 CONTROLS and for exhibiting a shipped instance, not a substitute for the parametric statement. -/
 
@@ -935,7 +935,7 @@ theorem pSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : VarEnv) (aenv
   | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro off env aenv; simp [pSafeB, pSafe]
 
-/-- ★★★★★ **THE REFLECTION BRIDGE.**  `dSafeB` decides `dSafe`. -/
+/-- **THE REFLECTION BRIDGE.**  `dSafeB` decides `dSafe`. -/
 theorem dSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : VarEnv) (aenv : ArrEnv),
     dSafeB dim off c env aenv = true ↔ dSafe dim off c env aenv := by
   intro c
@@ -1071,12 +1071,12 @@ theorem dSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : VarEnv) (aenv
   | H _ | measure _ _ | prim _ _ | call _ _ | forRangeH _ _ _ _ | cifPar _ _ _ _ _ =>
       intro off env aenv; simp [dSafeB, dSafe]
 
-/-- ★★ The direction a caller uses: evaluate, then lift. -/
+/-- The direction a caller uses: evaluate, then lift. -/
 theorem dSafe_of_dSafeB {dim off : Nat} {c : Circ} {env : VarEnv} {aenv : ArrEnv}
     (h : dSafeB dim off c env aenv = true) : dSafe dim off c env aenv :=
   (dSafeB_iff dim c off env aenv).mp h
 
-/-- ★★ …and the direction a NEGATIVE control uses: a `false` evaluation REFUTES the wire
+/-- …and the direction a NEGATIVE control uses: a `false` evaluation REFUTES the wire
 conditions, so "this device is too small" becomes a theorem. -/
 theorem not_dSafe_of_dSafeB {dim off : Nat} {c : Circ} {env : VarEnv} {aenv : ArrEnv}
     (h : dSafeB dim off c env aenv = false) : ¬ dSafe dim off c env aenv := by
@@ -1084,26 +1084,26 @@ theorem not_dSafe_of_dSafeB {dim off : Nat} {c : Circ} {env : VarEnv} {aenv : Ar
   rw [(dSafeB_iff dim c off env aenv).mpr hs] at h
   exact absurd h (by simp)
 
-/-! ### §7d. ★★★★★ THE `dSafe` INTRODUCTION CALCULUS — one rule per constructor
+/-! ### §7d. THE `dSafe` INTRODUCTION CALCULUS — one rule per constructor
 
 `dSafeB`/`rfl` (§7b) discharges the wire conditions at ONE layout by evaluation.  That is the right
 tool for a control and the wrong tool for a theorem that should hold at every layout: `rfl` pins an
 instance exactly as `decide` would.
 
-★ §7d is the parametric route.  One introduction rule per `Circ` constructor, each stated at
+§7d is the parametric route.  One introduction rule per `Circ` constructor, each stated at
 SYMBOLIC wire expressions and an arbitrary environment, so a gadget's wire conditions are assembled
 from its limbs by ordinary lemma application — no evaluation, no fixed `dim`, no fixed layout.
 
-★ WHY THIS IS THE REUSABLE SHAPE.  `dSafe` is defined by a `match` whose `.seq` arm hides three
+WHY THIS IS THE REUSABLE SHAPE.  `dSafe` is defined by a `match` whose `.seq` arm hides three
 recogniser calls; unfolding it by hand at a use site means reproducing that cascade every time (the
 existing proofs in this file each carry a six-line `show`).  These rules absorb it once.
 
-⚠ BOUNDEDNESS IS BUILT IN.  Both loop rules quantify over `k < <the loop's own trip count>`, never
+BOUNDEDNESS IS BUILT IN.  Both loop rules quantify over `k < <the loop's own trip count>`, never
 over all `k`.  That is deliberate: an unbounded `∀ k` premise whose index outruns the register makes
 the conclusion vacuous while still passing `#verify_clean`, and this module has already been bitten
 by exactly that shape.
 
-★ EACH RULE IS AN `Iff` WHERE `dSafe` IS AN EQUIVALENCE, and an implication only where the arm
+EACH RULE IS AN `Iff` WHERE `dSafe` IS AN EQUIVALENCE, and an implication only where the arm
 genuinely loses information.  The `Iff`s let a caller ELIMINATE as well as introduce, which is what
 a negative control needs. -/
 
@@ -1133,7 +1133,7 @@ theorem dSafe_CCX_iff {a b c : GExpr} :
 theorem dSafe_Rz_iff {q k : GExpr} :
     dSafe dim off (Circ.Rz q k) env aenv ↔ off + q.eval env aenv < dim := Iff.rfl
 
-/-- The language's `CZ`/`cphase`.  ⚠ The distinctness clause is load-bearing: `controlled_Rz` on a
+/-- The language's `CZ`/`cphase`.  The distinctness clause is load-bearing: `controlled_Rz` on a
 single wire is not a controlled phase at all, and §11's demo is where a layout that aliases them is
 caught. -/
 theorem dSafe_cphase_iff {q t k : GExpr} :
@@ -1158,7 +1158,7 @@ theorem dSafe_ite_iff {p : GPred} {a b : Circ} :
       ↔ (if p.eval env aenv then dSafe dim off a env aenv else dSafe dim off b env aenv) :=
   Iff.rfl
 
-/-- ⚠ The branch NOT taken carries no obligation.  Combined with an unbound array symbol evaluating
+/-- The branch NOT taken carries no obligation.  Combined with an unbound array symbol evaluating
 to `0`, that is how a discharge at an empty `ArrEnv` can be true and nearly empty — saturate the
 tables before believing an `ite`-heavy gadget's wire conditions. -/
 theorem dSafe_ite_of {p : GPred} {a b : Circ}
@@ -1171,7 +1171,7 @@ theorem dSafe_ite_of {p : GPred} {a b : Circ}
 
 /-- The classical-feedback arm: bound the GUARD WIRE, then the body.
 
-⚠ CLAIM RESTATED: the guard bound is `c.eval env aenv < dim`, UNSHIFTED — `Circ.cif` lowers to a
+CLAIM RESTATED: the guard bound is `c.eval env aenv < dim`, UNSHIFTED — `Circ.cif` lowers to a
 `Com.meas` on the RECORD SLOT, which `Circ.toBaseCom` does not offset (see `dSafe`'s docstring).  The
 body's obligation still carries `off`, because a body acts on qubits. -/
 theorem dSafe_cif_iff {c : GExpr} {b : Circ} :
@@ -1180,7 +1180,7 @@ theorem dSafe_cif_iff {c : GExpr} {b : Circ} :
 
 /-! #### Sequencing — the arm that hides the recogniser cascade -/
 
-/-- ★★★ THE `seq` RULE.  The three recogniser hypotheses are `rfl` at any concrete head that is
+/-- THE `seq` RULE.  The three recogniser hypotheses are `rfl` at any concrete head that is
 neither `.measure` nor `.H`, which is every composite in the frozen program. -/
 theorem dSafe_seq_of {a b : Circ}
     (h0 : isMz (Circ.seq a b) = none) (h1 : isMx (Circ.seq a b) = none)
@@ -1218,13 +1218,13 @@ theorem dSafe_seq_elim {a b : Circ}
 
 /-! #### Loops — BOUNDED by construction -/
 
-/-- ★★★ `forRange v lo hi b` visits exactly `k < hi − lo`, binding `v ↦ lo + k`. -/
+/-- `forRange v lo hi b` visits exactly `k < hi − lo`, binding `v ↦ lo + k`. -/
 theorem dSafe_forRange_of {v : String} {lo hi : GExpr} {b : Circ} (hd : 0 < dim)
     (hb : ∀ k, k < hi.eval env aenv - lo.eval env aenv →
       dSafe dim off b ((v, lo.eval env aenv + k) :: env) aenv) :
     dSafe dim off (Circ.forRange v lo hi b) env aenv := ⟨hd, hb⟩
 
-/-- ★★★ `forRangeDown v hi b` visits exactly `k < hi`, binding `v ↦ k`.  ⚠ The DESCENDING order is
+/-- `forRangeDown v hi b` visits exactly `k < hi`, binding `v ↦ k`.  The DESCENDING order is
 invisible to `dSafe` — the obligation is over the same index set — which is why this rule and
 `dSafe_forRange_of` have the same shape even though the two loops emit gates in opposite orders. -/
 theorem dSafe_forRangeDown_of {v : String} {hi : GExpr} {b : Circ} (hd : 0 < dim)
@@ -1238,14 +1238,14 @@ exactly this kind and are listed here so the calculus reads as complete. -/
 
 end Introduction
 
-/-! ### §7f. ★★★★★ THE `dFrag` INTRODUCTION CALCULUS — the syntactic half, symbolically
+/-! ### §7f. THE `dFrag` INTRODUCTION CALCULUS — the syntactic half, symbolically
 
 `dFrag` is `Bool`-valued, so at CONCRETE arguments `rfl` decides it and no calculus is needed.
-⚠ At SYMBOLIC arguments it does not: `isMxRz` decides a `Circ` EQUALITY, and `DecidableEq GExpr`
+At SYMBOLIC arguments it does not: `isMxRz` decides a `Circ` EQUALITY, and `DecidableEq GExpr`
 cannot reduce on an opaque `GExpr` variable.  So a name-generic gadget lemma (§7e) can state its
 wire conditions but not its membership — unless `dFrag` is ASSEMBLED FROM RULES.
 
-★ §7f is those rules, mirroring §7d one-for-one.  With them, `dFrag` and `dSafe` are both available
+§7f is those rules, mirroring §7d one-for-one.  With them, `dFrag` and `dSafe` are both available
 at symbolic arguments, which is what lets a ∀-layout CHANNEL be stated at all. -/
 
 section FragIntro
@@ -1272,7 +1272,7 @@ theorem dFrag_ite_of (p : GPred) (ha : dFrag a = true) (hb : dFrag b = true) :
   show (dFrag a && dFrag b) = true
   rw [ha, hb]; rfl
 
-/-- ★★★ THE `seq` RULE.  As in §7d the three recogniser hypotheses are `rfl` at any concrete head
+/-- THE `seq` RULE.  As in §7d the three recogniser hypotheses are `rfl` at any concrete head
 that is neither `.measure` nor `.H` — which is every composite in the frozen program. -/
 theorem dFrag_seq_of
     (h0 : isMz (Circ.seq a b) = none) (h1 : isMx (Circ.seq a b) = none)
@@ -1287,9 +1287,9 @@ theorem dFrag_seq_of
 
 end FragIntro
 
-/-! ### §7e. ★★★★★ NON-CAPTURE — the side condition a NAME-GENERIC gadget lemma needs
+/-! ### §7e. NON-CAPTURE — the side condition a NAME-GENERIC gadget lemma needs
 
-⚠ **WHY THIS IS A BLOCKER AND NOT A CONVENIENCE.**  `Circ.expand` inlines by TEXTUAL SUBSTITUTION
+**WHY THIS IS A BLOCKER AND NOT A CONVENIENCE.**  `Circ.expand` inlines by TEXTUAL SUBSTITUTION
 (`Circ.expand1` → `substE`).  So the SAME shipped gadget body appears under DIFFERENT variable
 names depending on its caller: `powerProduct`'s first parameter is `k` standing alone, `a` inside
 `lookupPP`, and the EXPRESSION `2 * w3` inside `gLoop3Step`.  A wire-condition lemma stated about
@@ -1298,10 +1298,10 @@ compose.  Naming the arguments as arbitrary `GExpr`s fixes that — but only if 
 CAPTURED by the body's own loop binders, which is a live hazard here: the `gLoop1` capture bug
 (`Gidney2025Vocab.lean:35-41`) was exactly a caller's `j` captured by a callee's `j`.
 
-★ `AvoidsVar e x` is that side condition.  It is DECIDABLE (`freeVars` is a `List String`), so at
+`AvoidsVar e x` is that side condition.  It is DECIDABLE (`freeVars` is a `List String`), so at
 each concrete call site it discharges by `simp`.
 
-★ REUSE NOTE: `CostSymFast.GExpr.eval_congr` proves the general two-environment congruence, and its
+REUSE NOTE: `CostSymFast.GExpr.eval_congr` proves the general two-environment congruence, and its
 header documents why the head-pinned shape fails under a binder — worth reading before touching
 this.  It is not directly usable here because its `look` is `private`, so the one-binder shift is
 proved below. -/
@@ -1312,7 +1312,7 @@ def AvoidsVar (e : GExpr) (x : String) : Prop := x ∉ e.freeVars []
 instance (e : GExpr) (x : String) : Decidable (AvoidsVar e x) := by
   unfold AvoidsVar; infer_instance
 
-/-- ★★★ THE SHIFT LEMMA — what lets a caller's argument survive the callee's loop binders. -/
+/-- THE SHIFT LEMMA — what lets a caller's argument survive the callee's loop binders. -/
 theorem eval_cons_of_avoids {x : String} :
     ∀ (e : GExpr), AvoidsVar e x → ∀ (env : VarEnv) (aenv : ArrEnv) (v : Nat),
       e.eval ((x, v) :: env) aenv = e.eval env aenv := by
@@ -1380,7 +1380,7 @@ theorem eval_cons_of_avoids {x : String} :
       show FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (i.eval ((x, v) :: env) aenv)
           = FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (i.eval env aenv)
       rw [ih hi env aenv v]
-  -- ★ A RECORD BAND (`GExpr.recBand`, `GRAMMAR.md` §7) transfers like every other node: its
+  -- A RECORD BAND (`GExpr.recBand`, `GRAMMAR.md` §7) transfers like every other node: its
   --   three index expressions are the only things it reads from `env`, and the register contents
   --   come from `aenv`, which this lemma does not move.
   | recBand lo hi st ihlo ihhi ihst =>
@@ -1396,7 +1396,7 @@ theorem eval_cons2_of_avoids {x y : String} (e : GExpr) (hx : AvoidsVar e x) (hy
     e.eval ((y, u) :: (x, v) :: env) aenv = e.eval env aenv := by
   rw [eval_cons_of_avoids e hy, eval_cons_of_avoids e hx]
 
-/-- ⚠★★★★ THE CONTROL, ATTRIBUTABLE: the side condition is REAL, not a formality.  An argument that
+/-- THE CONTROL, ATTRIBUTABLE: the side condition is REAL, not a formality.  An argument that
 mentions the callee's binder is genuinely changed by it — which is the `gLoop1` capture bug in one
 line. -/
 theorem avoids_is_a_real_condition :
@@ -1407,7 +1407,7 @@ theorem avoids_is_a_real_condition :
   show (7 : Nat) ≠ 0
   omega
 
-/-! ### §7c. ★★★★★ THE CARRIER — a FUNCTION, because `EGate` cannot express the conditional
+/-! ### §7c. THE CARRIER — a FUNCTION, because `EGate` cannot express the conditional
 
 `CircEGateBridge.toEGate` lands in `EGate = base : Gate | mz : Nat | seq`
 (`MeasUncompute.lean:42`).  That type has **no conditional constructor**, and the frozen program has
@@ -1416,20 +1416,20 @@ one: `gLoop4Step` (`Gidney2025Direct.lean:984`) and `gUnloop3Step` (`:1035`) eac
 fixed `E : EGate` satisfies `EGate.applyNat E f = if f j then … else f` for every `f`, so NO
 `Circ → EGate` translation can be sound there — this module's own earlier `dEGate` included.
 
-⚠ The obstruction was never on the density rail: `CircMeasuredRailBridge.cif_channel_pureOf` (:330)
+The obstruction was never on the density rail: `CircMeasuredRailBridge.cif_channel_pureOf` (:330)
 already gives that conditional's channel for a UNIVERSALLY QUANTIFIED body.  It was the TARGET.
 
 ⇒ `dSem` is the target, as a function `(Nat → Bool) → (Nat → Bool)` — which is all
 `EGate.applyNat` ever was.  It is the previous `dEGate`'s ACTION arm for arm, plus one honest
-conditional arm.  ★ The proof got SHORTER: the `embed` and loop arms no longer need
+conditional arm.  The proof got SHORTER: the `embed` and loop arms no longer need
 `shiftEGate_comp` / `shiftEGate_foldl` / `egate_applyNat_foldl`, because `dSem` threads the offset
 directly instead of shifting a term.
 
-⚠ WHAT IS LOST, stated rather than hidden: a function is not a syntax.  A consumer needing a
+WHAT IS LOST, stated rather than hidden: a function is not a syntax.  A consumer needing a
 `Gate`/`EGate` TERM — to count cost, or to weld against `Gate.applyNat` — must restrict to the
 conditional-free sub-fragment; `dSem_leaf` below is the shape such a bridge would start from. -/
 
-/-- ★★★★★ **THE CARRIER.**  The fragment's semantics, offset threaded.
+/-- **THE CARRIER.**  The fragment's semantics, offset threaded.
 
 Like `toEGate` this is TOTAL and therefore LOSSY off the fragment (`H`, `prim`, an un-inlined
 `call`, an unresolved `inv` and a bare `measure` all become the identity).  `dFrag` is the guard
@@ -1458,8 +1458,8 @@ def dSem (aenv : ArrEnv) : Nat → Circ → VarEnv → (Nat → Bool) → (Nat �
   -- a record parity is outside `dFrag` (the fragment is stated on elaborated `cif` chains)
   | _, .cifPar _ _ _ _ _, _, f => f
   | off, .cif c b, env, f =>
-      -- ★ THE ARM `EGate` COULD NOT HOLD.  Matches `cif_channel_pureOf`'s conclusion exactly.
-      -- ⚠ CLAIM RESTATED 2026-08-17: the guard is read at `c.eval env aenv`, NOT `off + …`.  The
+      -- THE ARM `EGate` COULD NOT HOLD.  Matches `cif_channel_pureOf`'s conclusion exactly.
+      -- CLAIM RESTATED 2026-08-17: the guard is read at `c.eval env aenv`, NOT `off + …`.  The
       -- lowering branches on the RECORD SLOT, which it does not offset-shift, exactly as
       -- `Circ.runAt` reads `rd s.c (c.eval env aenv)`.  Both rails now branch on the same index.
       if f (c.eval env aenv) then dSem aenv off b env f else f
@@ -1537,12 +1537,12 @@ theorem dSem_seq_none {a b : Circ} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
             | none => dSem aenv off b env (dSem aenv off a env f)) = _
   rw [h0, h1, h2]
 
-/-! ## §8. ★★★★★ THE FRAGMENT'S DENSITY CHANNEL
+/-! ## §8. THE FRAGMENT'S DENSITY CHANNEL
 
 The rule this module exists for: on `dFrag`, with the wire conditions, the density channel of a
 basis state is the `dSem` semantics of the circuit, offset threaded.
 
-★ Note what is NOT assumed: no `Gate` is named, no `c_equiv` is used, the gadget may contain
+Note what is NOT assumed: no `Gate` is named, no `c_equiv` is used, the gadget may contain
 measurement-based uncomputation, and — since §7c — it may contain classical feed-forward whose body
 moves amplitude. -/
 theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
@@ -1592,7 +1592,7 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
           exact cphase_channel_pureOf dim _ _ h1 h2 (by omega) _ f
       all_goals exact absurd hfrag (by simp [dFrag])
   | cif cc bb ihb =>
-      -- ★★★★★ THE CONDITIONAL ARM.  `EGate` could not receive this; `dSem` can.
+      -- THE CONDITIONAL ARM.  `EGate` could not receive this; `dSem` can.
       -- Reuses `CircMeasuredRailBridge.cif_channel_pureOf`, which is already stated for a
       -- UNIVERSALLY QUANTIFIED body — the body may move amplitude.
       intro hfrag aenv env off hs
@@ -1614,7 +1614,7 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
       intro hfrag aenv env off hs
       cases hmz : isMz (Circ.seq a b) with
       | some q =>
-          -- ⚠ `off = 0` COMES FROM `dSafe`, and it is forced: see `dSafe`'s docstring and §6c.
+          -- `off = 0` COMES FROM `dSafe`, and it is forced: see `dSafe`'s docstring and §6c.
           have hcell : Circ.seq a b = Circ.mz q := isMz_eq_some hmz
           have h0 : (match isMz (Circ.seq a b) with
                   | some r => off = 0 ∧ off + r.eval env aenv < dim
@@ -1773,7 +1773,7 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
           (List.range (hi.eval env aenv - lo.eval env aenv))
           (fun k hk g => (hex k (List.mem_range.mp hk)).2 g) Com.cskip f f rfl
   | forRangeDown v hi b ih =>
-      -- ⚠ NOT a blocker, and measured: `powerProductRelease` — hence `lookupPP`, hence
+      -- NOT a blocker, and measured: `powerProductRelease` — hence `lookupPP`, hence
       -- `gLoop3Step` — is a `forRangeDown`.  `toBaseCom` and `dSem` fold it identically (foldl over
       -- the REVERSED range), and membership is still `k < n`, so the rung stays BOUNDED.
       intro hfrag aenv env off hs
@@ -1802,21 +1802,21 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
   | H _ | measure _ _ | prim _ _ | call _ _ | forRangeH _ _ _ _ | cifPar _ _ _ _ _ =>
       intro hfrag; exact absurd hfrag (by simp [dFrag])
 
-/-! ### §7g. ★★★★★ FULL COHERENCE ON THE REVERSIBLE SUB-FRAGMENT
+/-! ### §7g. FULL COHERENCE ON THE REVERSIBLE SUB-FRAGMENT
 
 Everything else in this module is `pureOf → pureOf` — the channel's computational-basis DIAGONAL.
 §7g is the one place that is not, and it says exactly how far coherence survives.
 
-★ On the REVERSIBLE sub-fragment the channel is CONJUGATION BY A SINGLE MATRIX, hence determined on
+On the REVERSIBLE sub-fragment the channel is CONJUGATION BY A SINGLE MATRIX, hence determined on
 EVERY density matrix, not just the diagonal.  Off-diagonal entries, relative phases and
 superpositions are all carried.
 
-⚠ WHY THIS MATTERS FOR HOW THE REST OF THE MODULE IS READ.  It shows the diagonal-only caveat is NOT
+WHY THIS MATTERS FOR HOW THE REST OF THE MODULE IS READ.  It shows the diagonal-only caveat is NOT
 a property of this column as a whole.  It enters at exactly one place: the `Com.meas` nodes that the
 release cells lower to.  So "we only know the diagonal" is a statement about the MEASURED cells, and
 `dRev` is the boundary. -/
 
-/-- The reversible sub-fragment: `dFrag` minus every construct that lowers to a `Com.meas`.  ⚠ No
+/-- The reversible sub-fragment: `dFrag` minus every construct that lowers to a `Com.meas`.  No
 `.cif`, no bare `.measure`, no `.H` — and therefore none of the three release cells. -/
 def dRev : Circ → Bool
   | .skip => true
@@ -1853,12 +1853,12 @@ theorem foldl_useq_conj (dim : Nat) (cell : Nat → BaseCom dim) (mat : Nat → 
       rw [Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
 
-/-- ★★★★ **THE REVERSIBLE FRAGMENT'S CHANNEL HAS CONJUGATION FORM — ON THE FULL DENSITY MATRIX.**
+/-- **THE REVERSIBLE FRAGMENT'S CHANNEL HAS CONJUGATION FORM — ON THE FULL DENSITY MATRIX.**
 
 Not `pureOf → pureOf`: this holds for EVERY `rho`.  The channel is a SINGLE Kraus operator, i.e. it
 has no measurement branch — in contrast to the `Com.meas` nodes the release cells lower to.
 
-⚠⚠ **WHAT THIS DOES NOT SAY, and an earlier docstring wrongly did.**  It does NOT say `M` is
+**WHAT THIS DOES NOT SAY, and an earlier docstring wrongly did.**  It does NOT say `M` is
 UNITARY, and therefore does not by itself say "coherence is fully carried".  There is no wire
 hypothesis here, and `uc_eval` is `0` on an out-of-range leaf (`pad_u`, and the `app3` arm is
 literally `0`), so at e.g. `Circ.X (GExpr.lit 99)` with `dim = 4` this theorem is discharged with
@@ -1887,7 +1887,7 @@ theorem dRev_channel_is_conjugation (dim : Nat) : ∀ c : Circ, dRev c = true �
         : BaseUCom dim), rfl, fun _ => rfl⟩
   | CCX a b c =>
       intro _ aenv env off
-      exact ⟨_, uc_eval (FormalRV.BQAlgo.Gate.toUCom dim
+      exact ⟨_, uc_eval (FormalRV.Arithmetic.Gate.toUCom dim
         (Gate.CCX (off + a.eval env aenv) (off + b.eval env aenv) (off + c.eval env aenv))),
         rfl, fun _ => rfl⟩
   | Rz q k =>
@@ -1984,10 +1984,10 @@ theorem dRev_dFrag : ∀ c : Circ, dRev c = true → dFrag c = true := by
   | H _ | measure _ _ | cif _ _ | cifPar _ _ _ _ _ | prim _ _ | call _ _ | forRangeH _ _ _ _ =>
       intro h; exact absurd h (by simp [dRev])
 
-/-- ⚠★★★★ WHERE THE BOUNDARY ACTUALLY FALLS.  `dRev` refuses the three release cells — AND every
+/-- WHERE THE BOUNDARY ACTUALLY FALLS.  `dRev` refuses the three release cells — AND every
 classical-feedback `.cif`, which `dFrag` accepts.
 
-⚠⚠ CORRECTED: an earlier version of this claimed `dRev` refuses "the three release cells and
+CORRECTED: an earlier version of this claimed `dRev` refuses "the three release cells and
 nothing else that `dFrag` accepts", and concluded the diagonal-only scope enters at exactly those
 cells.  That was FALSE.  `dRev` has no `.cif` arm, so it also excludes the compute-bodied
 conditionals of `gLoop4Step` / `gUnloop3Step` — which lower to `Com.meas` too.  The honest statement
@@ -2002,7 +2002,7 @@ theorem dRev_refuses_measurement_and_feedforward (q : GExpr) :
     ∧ dRev (Circ.CX (GExpr.lit 0) (GExpr.lit 1)) = true :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- ⚠★★★★★ THE DEGENERACY CONTROL for `dRev_channel_is_conjugation`: without a wire bound the
+/-- THE DEGENERACY CONTROL for `dRev_channel_is_conjugation`: without a wire bound the
 witness matrix can be ZERO, so "conjugation form" is not on its own a coherence claim.  `uc_eval`'s
 three-qubit arm is literally `0` (`UnitarySemantics.lean:410`), which exhibits it. -/
 theorem dRev_conjugation_can_be_degenerate (dim : Nat) (rho : DensityMat dim) :
@@ -2158,8 +2158,8 @@ theorem dPhase_dSem_id : ∀ c : Circ, dPhase c = true →
   | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro h; exact absurd h (by simp [dPhase])
 
-/-- **★★★★★ A PHASE SUB-CIRCUIT'S CHANNEL, VIA THE FRAGMENT.**  The §4c statement recovered as a
-corollary of §8, confirming the two routes agree.  ⚠ DIAGONAL ONLY. -/
+/-- **A PHASE SUB-CIRCUIT'S CHANNEL, VIA THE FRAGMENT.**  The §4c statement recovered as a
+corollary of §8, confirming the two routes agree.  DIAGONAL ONLY. -/
 theorem dPhase_channel_id (dim : Nat) (hd : 0 < dim) (c : Circ) (hp : dPhase c = true)
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) (hs : pSafe dim off c env aenv) :
     ∃ C : BaseCom dim, c.toBaseCom aenv dim env off = some C
@@ -2168,7 +2168,7 @@ theorem dPhase_channel_id (dim : Nat) (hd : 0 < dim) (c : Circ) (hp : dPhase c =
     (pSafe_dSafe dim c hp aenv env off hs)
   exact ⟨C, hC, fun f => by rw [hv f, dPhase_dSem_id c hp env aenv off f]⟩
 
-/-! ## §10. ⚠ CONTROLS — the guard is satisfiable, and each refusal is ATTRIBUTABLE -/
+/-! ## §10. CONTROLS — the guard is satisfiable, and each refusal is ATTRIBUTABLE -/
 
 /-- POSITIVE: the shipped Z-basis release cell is in the fragment, at ∀ wire expression. -/
 theorem dFrag_mz (q : GExpr) : dFrag (Circ.mz q) = true := by
@@ -2178,9 +2178,9 @@ theorem dFrag_mz (q : GExpr) : dFrag (Circ.mz q) = true := by
   rw [isMz_mz]
   rfl
 
-/-- ★★ The Z-basis cell's wire condition, packaged — the form a caller supplies.
+/-- The Z-basis cell's wire condition, packaged — the form a caller supplies.
 
-⚠ CLAIM RESTATED: `off = 0` is now part of the obligation, because the release aliases its record
+CLAIM RESTATED: `off = 0` is now part of the obligation, because the release aliases its record
 slot to its qubit and the lowering no longer shifts record slots (see `dSafe`'s docstring). -/
 theorem dSafe_mz (dim off : Nat) (q : GExpr) (env : VarEnv) (aenv : ArrEnv) (hoff : off = 0)
     (h : off + q.eval env aenv < dim) : dSafe dim off (Circ.mz q) env aenv := by
@@ -2200,7 +2200,7 @@ theorem dFrag_mx (q : GExpr) : dFrag (Circ.seq (Circ.H q) (Circ.mz q)) = true :=
   rw [isMx_mx]
   rfl
 
-/-- ★★ The X-basis cell's wire condition, packaged.  ⚠ CLAIM RESTATED with `off = 0`; here the
+/-- The X-basis cell's wire condition, packaged.  CLAIM RESTATED with `off = 0`; here the
 restriction is not merely a relabelling — at `off ≠ 0` the cell's output is a genuine MIXTURE (§6c
 note 2). -/
 theorem dSafe_mx (dim off : Nat) (q : GExpr) (env : VarEnv) (aenv : ArrEnv) (hoff : off = 0)
@@ -2215,7 +2215,7 @@ theorem dSafe_mx (dim off : Nat) (q : GExpr) (env : VarEnv) (aenv : ArrEnv) (hof
   rw [show isMz (Circ.seq (Circ.H q) (Circ.mz q)) = none from rfl, isMx_mx]
   exact ⟨hoff, h⟩
 
-/-- ★★★★★ POSITIVE: the paper's `mx_rz` cell is in the fragment, at ∀ wire expression and ∀ phase
+/-- POSITIVE: the paper's `mx_rz` cell is in the fragment, at ∀ wire expression and ∀ phase
 fixup.  This is the cell `mzPeep?` — hence `toEGate` — cannot see. -/
 theorem dFrag_mxRz (q : GExpr) (P : Circ) (hP : dPhase P = true) :
     dFrag (mxRzCell q P) = true := by
@@ -2226,7 +2226,7 @@ theorem dFrag_mxRz (q : GExpr) (P : Circ) (hP : dPhase P = true) :
   rw [isMz_none_of_mxRzCell, isMx_none_of_mxRzCell, isMxRz_mxRzCell]
   simp [hP]
 
-/-- ★★ …and its wire condition, packaged.  ⚠ CLAIM RESTATED with `off = 0` (§6c note 2). -/
+/-- …and its wire condition, packaged.  CLAIM RESTATED with `off = 0` (§6c note 2). -/
 theorem dSafe_mxRz (dim off : Nat) (q : GExpr) (P : Circ) (env : VarEnv) (aenv : ArrEnv)
     (hoff : off = 0) (h : off + q.eval env aenv < dim) (hPs : pSafe dim off P env aenv) :
     dSafe dim off (mxRzCell q P) env aenv := by
@@ -2242,7 +2242,7 @@ theorem dSafe_mxRz (dim off : Nat) (q : GExpr) (P : Circ) (env : VarEnv) (aenv :
   rw [isMz_none_of_mxRzCell, isMx_none_of_mxRzCell, isMxRz_mxRzCell]
   exact ⟨hoff, h, hPs⟩
 
-/-- ⚠★★★★★ NEGATIVE #1, ATTRIBUTABLE TO `isMz`'s NARROWNESS — and the sharpest control in this
+/-- NEGATIVE #1, ATTRIBUTABLE TO `isMz`'s NARROWNESS — and the sharpest control in this
 module.  A peephole whose classical slot DIFFERS from the measured wire passes `mzFragment`, because
 `mzPeep?` accepts it and the DENOTE rail is right to.  `dFrag` refuses it, because on the density
 rail `Circ.cif` branches on the QUANTUM wire, so this circuit measures wire 0 and then conditions on
@@ -2254,7 +2254,7 @@ theorem dFrag_refuses_crossed_peephole :
       (Circ.cif (GExpr.lit 1) (Circ.X (GExpr.lit 0)))) = false :=
   ⟨rfl, rfl⟩
 
-/-- ⚠★★★★★ NEGATIVE #2, ATTRIBUTABLE TO `isMxRz`'s four index checks: the same crossing, one level
+/-- NEGATIVE #2, ATTRIBUTABLE TO `isMxRz`'s four index checks: the same crossing, one level
 up, inside an `mx_rz` cell.  Measured on wire 0, conditioned on wire 1 ⇒ REFUSED, and it fails at
 the recogniser rather than anywhere downstream. -/
 theorem isMxRz_refuses_crossed_cell :
@@ -2266,12 +2266,12 @@ theorem isMxRz_refuses_crossed_cell :
           (Circ.seq (Circ.CZ (GExpr.lit 2) (GExpr.lit 3)) (Circ.X (GExpr.lit 0)))))) = none :=
   ⟨isMxRz_mxRzCell _ _, rfl⟩
 
-/-- ★★★★★ POSITIVE #4 — **THE CONDITIONAL ARM, AT BOTH BODY KINDS.**  A `cif` whose body is a
+/-- POSITIVE #4 — **THE CONDITIONAL ARM, AT BOTH BODY KINDS.**  A `cif` whose body is a
 PHASE network is in the fragment (that is `ventPhaseup`'s case, where both rails are the identity on
 the diagonal), and so is a `cif` whose body MOVES AMPLITUDE (that is `gLoop4Step`'s and
 `gUnloop3Step`'s case, where `dSem` genuinely branches).
 
-⚠ The second conjunct is what CHANGED when `dEGate` was replaced by `dSem` (§7c).  Under the old
+The second conjunct is what CHANGED when `dEGate` was replaced by `dSem` (§7c).  Under the old
 `EGate`-valued carrier it was `false`, and it HAD to be: `EGate` has no conditional constructor, so
 admitting a compute body would have claimed the channel runs nothing while it runs the body. -/
 theorem dFrag_accepts_cif :
@@ -2280,7 +2280,7 @@ theorem dFrag_accepts_cif :
     ∧ dFrag (Circ.cif (GExpr.lit 5) (Circ.CX (GExpr.lit 0) (GExpr.lit 1))) = true :=
   ⟨rfl, rfl, rfl⟩
 
-/-- ⚠★★★★ NEGATIVE #3, ATTRIBUTABLE TO THE BODY — the conditional arm is not a blanket amnesty.
+/-- NEGATIVE #3, ATTRIBUTABLE TO THE BODY — the conditional arm is not a blanket amnesty.
 A `cif` whose BODY leaves the fragment is still refused, so `dFrag` cannot launder an `H`, a bare
 `measure`, or an un-inlined `call` by wrapping it in a conditional. -/
 theorem dFrag_refuses_cif_with_bad_body :
@@ -2289,7 +2289,7 @@ theorem dFrag_refuses_cif_with_bad_body :
     ∧ dFrag (Circ.cif (GExpr.lit 5) (Circ.measure (GExpr.lit 0) (GExpr.lit 0))) = false :=
   ⟨rfl, rfl, rfl⟩
 
-/-- ⚠★★★ …and the conditional's GUARD WIRE carries a real obligation: `dSafe` bounds it, so a
+/-- …and the conditional's GUARD WIRE carries a real obligation: `dSafe` bounds it, so a
 `cif` reading a wire off the end of the device is refused. -/
 theorem dSafe_cif_bounds_the_guard_wire :
     ¬ dSafe 4 0 (Circ.cif (GExpr.lit 5) (Circ.X (GExpr.lit 0))) [] [] := by
@@ -2297,16 +2297,16 @@ theorem dSafe_cif_bounds_the_guard_wire :
   have h5 : (5 : Nat) < 4 := h
   omega
 
-/-- ★★★ `Circ.Rz` IS IN THE FRAGMENT.  ⚠ CORRECTION to an earlier reading of this column: no
+/-- `Circ.Rz` IS IN THE FRAGMENT.  CORRECTION to an earlier reading of this column: no
 `rzFree` guard is required.  The two rails really do disagree on `Rz` as TERMS, but the disagreement
 is a unit-modulus phase, and the `pureOf` column cannot see it (§4b). -/
 theorem dFrag_accepts_rz : dFrag (Circ.Rz (GExpr.lit 0) (GExpr.lit 1)) = true := rfl
 
-/-- ⚠★★ NEGATIVE #4 — a BARE `.H` is refused, so the fragment cannot silently absorb a Hadamard
+/-- NEGATIVE #4 — a BARE `.H` is refused, so the fragment cannot silently absorb a Hadamard
 outside a recognised X-basis cell. -/
 theorem dFrag_refuses_h : dFrag (Circ.H (GExpr.lit 0)) = false := rfl
 
-/-- ⚠★★ NEGATIVE #5 — `forRangeH` is still refused, and that is a MEASURED choice, not an oversight:
+/-- NEGATIVE #5 — `forRangeH` is still refused, and that is a MEASURED choice, not an oversight:
 no gadget in the frozen `envD` reachable from `gLoop3Step` / `gLoop4Step` / `gUnloop3Step` contains
 one.  `forRangeDown` IS admitted because `powerProductRelease` uses it.  Admitting `forRangeH` needs
 `foldr` twins of `toBaseCom_foldl_mem` and `foldl_useq_pureOf_mem`, which nothing currently pays
@@ -2314,7 +2314,7 @@ for. -/
 theorem dFrag_refuses_forRangeH :
     dFrag (Circ.forRangeH "k" (GExpr.lit 0) (GExpr.lit 3) (Circ.X (GExpr.lit 0))) = false := rfl
 
-/-- ⚠★★ NOT VACUOUS — a real two-gate phase network is in `dPhase`, and `.ite` (the arm the vent's
+/-- NOT VACUOUS — a real two-gate phase network is in `dPhase`, and `.ite` (the arm the vent's
 `maskedPhaseFlips` needs) is exercised. -/
 theorem dPhase_inhabited :
     dPhase (Circ.seq (Circ.Rz (GExpr.lit 0) (GExpr.lit 2))
@@ -2324,13 +2324,13 @@ theorem dPhase_inhabited :
           (Circ.CZ (GExpr.lit 0) (GExpr.lit 1)) Circ.skip)) = true :=
   ⟨rfl, rfl⟩
 
-/-- ⚠★★ …and it REFUSES anything that moves amplitude between basis states, which is what makes
+/-- …and it REFUSES anything that moves amplitude between basis states, which is what makes
 `pSafe_channel_id` a real constraint rather than a restatement. -/
 theorem dPhase_refuses_x : dPhase (Circ.X (GExpr.lit 0)) = false := rfl
 
 theorem dPhase_refuses_h : dPhase (Circ.H (GExpr.lit 0)) = false := rfl
 
-/-! ## §11. ★★★★ THE RULE FIRES ON A REAL COMPOSITE
+/-! ## §11. THE RULE FIRES ON A REAL COMPOSITE
 
 `gidneyModAddSub` (`gLoop3Step` limb 4) has the shape *reversible cascade ; loop of release cells ;
 reversible tail*, at an `embed` offset.  §11 runs the rule on exactly that shape, so the theorem is
@@ -2350,7 +2350,7 @@ theorem demoGadget_dFrag : dFrag demoGadget = true := by
   rw [dFrag_mz]
   rfl
 
-/-- ⚠★★★ **THE BAND IS AT 0, AND IT CANNOT BE ANYWHERE ELSE — THAT IS THE FINDING.**
+/-- **THE BAND IS AT 0, AND IT CANNOT BE ANYWHERE ELSE — THAT IS THE FINDING.**
 
     This used to read `[("base", 8)]`, and it was true while `Circ.toBaseCom` DISCARDED the record
     index: `Circ.mz q = measure q q ⨾ cif q (X q)` measured and re-measured the same shifted wire,
@@ -2359,7 +2359,7 @@ theorem demoGadget_dFrag : dFrag demoGadget = true := by
     and writes RECORD SLOT `q` — two different wires — and the release no longer closes.
     `dSafe_mz`'s `hoff : off = 0` is exactly that restriction, and it is why the band moved.
 
-    ★ THE PLACED RELEASE IS `Circ.mzInto q rec`, whose channel holds at ∀ offset
+    THE PLACED RELEASE IS `Circ.mzInto q rec`, whose channel holds at ∀ offset
     (`CircMeasuredRailBridge.mzInto_channel_pureOf`): naming the record separately is what lets it
     be placed.  `demoGadget_dSafe_refuses_a_placed_band` below pins the refusal, attributably. -/
 theorem demoGadget_dSafe : dSafe 32 0 demoGadget [("base", 0)] [] := by
@@ -2375,7 +2375,7 @@ theorem demoGadget_dSafe : dSafe 32 0 demoGadget [("base", 0)] [] := by
     show 0 + 0 + 2 * (0 + k) < 32
     omega
 
-/-- ★★ **THE ATTRIBUTABLE REFUSAL.**  Same gadget, same device, band moved off zero — and the
+/-- **THE ATTRIBUTABLE REFUSAL.**  Same gadget, same device, band moved off zero — and the
     obligation is now unsatisfiable, for the ONE reason above.  Without this the `base = 0` in
     `demoGadget_dSafe` reads as an arbitrary choice rather than the only admissible one. -/
 theorem demoGadget_dSafe_refuses_a_placed_band :
@@ -2386,7 +2386,7 @@ theorem demoGadget_dSafe_refuses_a_placed_band :
   have h0 := (hk 0 (by simp [nexpr_eval])).1
   simp [nexpr_eval] at h0
 
-/-- **★★★★ THE ENGINE, EXERCISED.**  A measured composite gadget's density channel, obtained from
+/-- **THE ENGINE, EXERCISED.**  A measured composite gadget's density channel, obtained from
 the general rule with no gadget-specific argument. -/
 theorem demoGadget_channel (f : Nat → Bool) :
     ∃ C : BaseCom 32, demoGadget.toBaseCom [] 32 [("base", 0)] 0 = some C
@@ -2396,7 +2396,7 @@ theorem demoGadget_channel (f : Nat → Bool) :
       demoGadget_dSafe
   exact ⟨C, hC, hv f⟩
 
-/-- ★★★★★ `powerProductRelease`'s SHAPE: a `forRangeDown` of `mx_rz` cells with a `CZ` fixup — the
+/-- `powerProductRelease`'s SHAPE: a `forRangeDown` of `mx_rz` cells with a `CZ` fixup — the
 two constructs this session added, in the arrangement the frozen gadget actually uses. -/
 def demoMxRzGadget : Circ :=
   Circ.forRangeDown "i" (GExpr.lit 3)
@@ -2406,7 +2406,7 @@ def demoMxRzGadget : Circ :=
 theorem demoMxRzGadget_dFrag : dFrag demoMxRzGadget = true :=
   dFrag_mxRz _ _ rfl
 
-/-- ⚠★★ The wire conditions at a real layout.  ATTRIBUTABLE: the fixup's control and target must
+/-- The wire conditions at a real layout.  ATTRIBUTABLE: the fixup's control and target must
 DIFFER, so the `CZ` is `CZ 0 (1+i)` and not `CZ 0 i` — the loop index reaches `0`, and at `CZ 0 i`
 this obligation is FALSE at `i = 0`.  That is the branch a bad layout is caught in;
 `demoMxRzGadget_dSafe_refuses_aliased_fixup` pins it. -/
@@ -2418,7 +2418,7 @@ theorem demoMxRzGadget_dSafe : dSafe 32 0 demoMxRzGadget [] [] := by
   · show 0 + 0 < 32 ∧ 0 + (1 + k) < 32 ∧ (0 : Nat) ≠ 1 + k
     exact ⟨by omega, by omega, by omega⟩
 
-/-- ⚠★★★★ THE NEGATIVE CONTROL FOR THE ABOVE, failing for the RIGHT reason: with the fixup aliased
+/-- THE NEGATIVE CONTROL FOR THE ABOVE, failing for the RIGHT reason: with the fixup aliased
 to the loop index (`CZ 0 i`), `pSafe`'s distinctness clause is unsatisfiable at `i = 0`.  So
 `dSafe`'s phase-fixup obligation is a real constraint on the layout, not a formality. -/
 theorem demoMxRzGadget_dSafe_refuses_aliased_fixup :
@@ -2426,7 +2426,7 @@ theorem demoMxRzGadget_dSafe_refuses_aliased_fixup :
   rintro ⟨-, -, h⟩
   exact absurd rfl h
 
-/-- **★★★★ THE `mx_rz` COLUMN, EXERCISED.** -/
+/-- **THE `mx_rz` COLUMN, EXERCISED.** -/
 theorem demoMxRzGadget_channel (f : Nat → Bool) :
     ∃ C : BaseCom 32, demoMxRzGadget.toBaseCom [] 32 [] 0 = some C
       ∧ c_eval C (pureOf 32 f) = pureOf 32 (dSem [] 0 demoMxRzGadget [] f) := by

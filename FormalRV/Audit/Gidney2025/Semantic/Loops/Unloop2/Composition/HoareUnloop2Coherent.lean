@@ -17,7 +17,7 @@ set_option maxHeartbeats 2000000
 namespace FormalRV.Audit.Gidney2025.HoareUnloop2Coherent
 
 open scoped BigOperators ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo FormalRV.Arithmetic
+open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic FormalRV.Arithmetic
 open FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail
@@ -168,7 +168,7 @@ theorem valU_eq_foldl (D cl modulus x0 : Nat) : ∀ k, valU D cl modulus x0 k =
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ← valU_eq_foldl]
     rfl
 
-/-- ★ after every trip the register is back to `x0` -/
+/-- after every trip the register is back to `x0` -/
 theorem valU_last (D cl modulus x0 : Nat) (hclD : cl ≤ D) : valU D cl modulus x0 (D - cl) = x0 := by
   rw [valU_eq_foldl, valF]
   exact pyUnloop2_inverts_pyLoop2 D cl modulus x0 hclD
@@ -667,7 +667,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 ★ THE REVERSE STEP ROW ON THE LOOP'S SUPERPOSITION (at the fiber amplitude) -/
+/-! ## §5 THE REVERSE STEP ROW ON THE LOOP'S SUPERPOSITION (at the fiber amplitude) -/
 
 section StepConsume
 
@@ -809,7 +809,7 @@ theorem step_on_superposition (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb 
 
 end StepConsume
 
-/-! ## §6 ★ THE TRIPS: THE STEP ROW, ONE TRIP AT A TIME -/
+/-! ## §6 THE TRIPS: THE STEP ROW, ONE TRIP AT A TIME -/
 
 def stepCtx (c : Ctx) (cl cb k : Nat) : Ctx :=
   (c.withVar "n" ((u2M cl k + 2 : Nat) : ℂ)).withVar "cb" ((cbAt cl cb k : Nat) : ℂ)

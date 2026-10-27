@@ -57,7 +57,7 @@ def fwdCellA (i : Nat) (G : Nat → Bool) : Nat → Bool :=
   let G4 := togA cB A i G3
   update G4 (cB + i) (xor (G4 (cB + i)) (G4 (cB + i - 1)))
 
-/-- ★ the forward chain after its first `i` carries -/
+/-- the forward chain after its first `i` carries -/
 def fwdLab (F : Nat → Bool) (i : Nat) : Nat → Bool := fun w ↦
   if cB ≤ w ∧ w < cB + i then cin zB nL A F (w - cB + 1)
   else if zB + 1 ≤ w ∧ w < zB + i then xor (F w) (cin zB nL A F (w - zB))
@@ -84,7 +84,7 @@ theorem off_update {F G : Nat → Bool} (hG : ∀ w, ¬ ChainW zB cB nL nC w →
 theorem maj_sweep (a z c : Bool) : xor ((xor c a) && (xor z c)) c = maj3B c z a := by
   cases a <;> cases z <;> cases c <;> rfl
 
-/-- ★ forward cell `i` adds carry `i` -/
+/-- forward cell `i` adds carry `i` -/
 theorem fwd_step (hA : Local zB cB nL nC A) (hsep : zB + nL ≤ cB ∨ cB + nC ≤ zB)
     {F : Nat → Bool} {i : Nat} (h1 : 1 ≤ i) (hiL : i < nL) (hiC : i < nC)
     (hF : F (cB + i) = false) :
@@ -139,7 +139,7 @@ section Sweep
 
 variable {dim : Nat} (zB cB nL nC : Nat) (A : (Nat → Bool) → Nat) (T : Nat → BaseCom dim)
 
-/-- ★ forward cell `i ≥ 1`: `CX(c_{i-1}, z_i); toggle; CCX(c_{i-1}, z_i, c_i); toggle;
+/-- forward cell `i ≥ 1`: `CX(c_{i-1}, z_i); toggle; CCX(c_{i-1}, z_i, c_i); toggle;
 CX(c_{i-1}, c_i)` -/
 noncomputable def fwdCell (i : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.CNOT (cB + i - 1) (zB + i)))
@@ -190,7 +190,7 @@ theorem fwdCell_avoids {i w : Nat} (hTw : FormalRV.QParamSpec.Hoare.ComAvoids w 
     (.useq (FormalRV.QParamSpec.Hoare.ComAvoids_CCX hwc' hwz hwc) (.useq hTw
       (FormalRV.QParamSpec.Hoare.ComAvoids_CNOT hwc' hwc))))
 
-/-- ★★ **The forward sweep**: on labels whose carries are clear, its `n` cells after the first
+/-- **The forward sweep**: on labels whose carries are clear, its `n` cells after the first
 carry leave the first `n + 1` carries -/
 theorem fwd_sweep (hT : TogPair cB nC A T) (hA : Local zB cB nL nC A)
     (hsep : zB + nL ≤ cB ∨ cB + nC ≤ zB) (hdz : zB + nL ≤ dim) (hdc : cB + nC ≤ dim) (n : Nat)

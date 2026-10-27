@@ -30,7 +30,7 @@
 import FormalRV.Arithmetic.RippleCarryAdder
 import Mathlib.Data.Nat.Bitwise
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -556,4 +556,4 @@ reversal (position `offsetA + i` swaps with `offsetB + (n - 1 - i)`). -/
 def reverse_register_swap (n offsetA offsetB : Nat) : Gate :=
   reverse_register_swap_aux n offsetA offsetB n
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -62,7 +62,7 @@ theorem w3_localEnd : HoareLoop3Layout.localEnd (w3v TB v) = cb4 v := by
   omega
 
 include hp in
-/-- ★ the third loop's layout, from the unit's `requires` -/
+/-- the third loop's layout, from the unit's `requires` -/
 theorem w3_layout : HoareLoop3Layout.Layout (w3v TB v) := by
   have g := N.geo
   have := g.exp_dlog; have := g.dlog_acc; have := g.acc_res; have := g.res_help
@@ -110,7 +110,7 @@ theorem w3_given (q : Nat) (hq : q ∈ givenW (w3v TB v)) :
     · omega
 
 include hp in
-/-- ★ the third loop's geometry on the unit -/
+/-- the third loop's geometry on the unit -/
 theorem w3_geo : L3Geo (w3v TB v) := by
   have L := w3_layout TB v N hp
   have g := N.geo

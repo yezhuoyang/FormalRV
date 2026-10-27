@@ -22,7 +22,7 @@
 -/
 import FormalRV.Core.Gate
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -66,4 +66,4 @@ Resource: `tcount_cuccaro_n_bit_adder_full = 14 * n` (CuccaroAdderResource). -/
 def cuccaro_n_bit_adder_full (n q_start : Nat) : Gate :=
   seq (cuccaro_maj_chain n q_start) (cuccaro_uma_chain_reverse n q_start)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

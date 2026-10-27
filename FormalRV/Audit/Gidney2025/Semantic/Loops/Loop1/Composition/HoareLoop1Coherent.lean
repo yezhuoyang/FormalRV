@@ -17,7 +17,7 @@ the ANF table (`HoareLookupCoherent.table_pair`), the measured adder
 (`HoareXReadoutInstrument.chain_family`), the vent (`vent_step`: a diagonal `Z` row under each
 readout record) and the release (`HoarePPReleaseCoh.release_superposition`).
 
-★ THE VENT CANCELS THE READOUT'S PHASE.  The X-readout of the lookup word `a` with outcome `m`
+THE VENT CANCELS THE READOUT'S PHASE.  The X-readout of the lookup word `a` with outcome `m`
 marks its branch with `(-1)^{popcount(m ∧ a)}` (`chain_family`'s `phase`).  On the live one-hot
 tree `pp[S] = [S ⊆ addr]` the vent's `Z`s apply, for every set outcome bit `b`,
 `(-1)^{#{S ⊆ addr : bit b of the cube entry T_S}}`, and bit `b` of the ANF word `a` is exactly
@@ -99,7 +99,7 @@ theorem superOf_congr_lab {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → �
   refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun y hy ↦ ?_))
   rw [h x hx, h y hy]
 
-/-- ★ a record-controlled DIAGONAL command on a family whose record is deterministic: the
+/-- a record-controlled DIAGONAL command on a family whose record is deterministic: the
 labels stay, the branch amplitude picks up the body's phase when the record is set -/
 theorem cif_phase_superOf {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
     (F : ι → Nat → Bool) (n : Nat) (hn : n < dim) (T : BaseCom dim) (ω : (Nat → Bool) → ℂ)
@@ -154,7 +154,7 @@ theorem bandOverW_congr (bg : Nat → Bool) (wire : Nat → Nat) :
     rw [bandOverW_succ, bandOverW_succ, bandOverW_congr bg wire n x y (fun k hk ↦ h k (by omega)),
       h n (by omega)]
 
-/-- ★ THE BRANCHES OF A CLEAN RECORD BAND SUM TO ITS MIXTURE: when the family's labels agree
+/-- THE BRANCHES OF A CLEAN RECORD BAND SUM TO ITS MIXTURE: when the family's labels agree
 off the band and the band starts clean, summing the label over every word on the band is
 `mix` over the band's wires -/
 theorem sum_branch_mix {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool)
@@ -537,7 +537,7 @@ theorem g3_off (G : Geo v) (q : Nat) (hq : ∀ k, k < v "D" → q ≠ v "dlogBas
   exact (tbl_outer_fold tanf (v "tOff" + j * 2 ^ v "w1") (v "ppBase") (v "dlogBase") 3 (v "D")
     (by omega) (by omega) _ (2 ^ v "w1")).1 q hq
 
-/-- ★ the table writes the ANF word of the window's slice onto rail 0 -/
+/-- the table writes the ANF word of the window's slice onto rail 0 -/
 theorem g3_rail0 (G : Geo v) (hj : j < v "W1") (k : Nat) (hk : k < v "D") :
     g3 v tanf sp x0 y j (v "dlogBase" + 3 * k) = (tv v tanf j y).testBit k := by
   have := G.dlog_addr; have := G.addr_pp
@@ -679,7 +679,7 @@ theorem g6_high (G : Geo v) (q : Nat) (hq : v "ppBase" + 2 ^ v "w1" ≤ q) :
   have hpow : 2 ^ (v "w1" - i) ≤ 2 ^ v "w1" := Nat.pow_le_pow_right (by omega) (by omega)
   omega
 
-/-- ★ the release returns every product cell to `|0⟩` -/
+/-- the release returns every product cell to `|0⟩` -/
 theorem g6_pp (G : Geo v) (hj : j < v "W1") (s : Nat) (hs : s < 2 ^ v "w1") :
     g6 v tanf sp x0 y j m (v "ppBase" + s) = false :=
   relAct_clears_pp (v "w1") (v "addrBase") (v "ppBase") (slice v j y) s G.w_pos G.addr_pp _ hs
@@ -699,7 +699,7 @@ theorem g6_spectator (G : Geo v) (q : Nat)
 
 /-! ### the window -/
 
-/-- ★ the window on the label family: rail 1 gains the window word, the readout records of
+/-- the window on the label family: rail 1 gains the window word, the readout records of
 window `j` hold `m`, nothing else moves -/
 theorem winAct_lab (G : Geo v) (hj : j < v "W1") :
     winAct v tanf sp x0 y j m =
@@ -804,7 +804,7 @@ theorem prod_sign (tOff b : Nat) (sel : Nat → Bool) : ∀ A : Nat,
     generalize sel A = s
     cases t <;> cases u <;> cases s <;> simp
 
-/-- ★ on the live one-hot tree the vent's row for bit `b` is exactly `(-1)^{bit b of the
+/-- on the live one-hot tree the vent's row for bit `b` is exactly `(-1)^{bit b of the
 window word}` -/
 theorem zph_eq (G : Geo v) (hj : j < v "W1") (b : Nat) (hb : b < v "D") :
     zph v tanf j b (g5 v tanf sp x0 y j m) = if (tv v tanf j y).testBit b then -1 else 1 := by
@@ -833,7 +833,7 @@ theorem phase_eq (G : Geo v) (hj : j < v "W1") :
   refine Finset.prod_congr rfl (fun k hk ↦ ?_)
   rw [g4_rail0 v tanf sp x0 y j G hj k (Finset.mem_range.mp hk)]
 
-/-- ★★ THE VENT CANCELS THE READOUT'S PHASE, branch by branch -/
+/-- THE VENT CANCELS THE READOUT'S PHASE, branch by branch -/
 theorem phase_cancel (G : Geo v) (hj : j < v "W1") :
     phase (v "dlogBase") 3 (v "D") m (g4 v tanf sp x0 y j) *
       ∏ b ∈ Finset.range (v "D"),
@@ -1010,7 +1010,7 @@ theorem vent_fold (G : Geo v) (j : Nat) (hj : j < v "W1") (m : Nat) (β : ι →
     dsimp only
     rw [Finset.prod_range_succ, mul_assoc]
 
-/-- ★★ THE VENT: on branch `m` it multiplies the readout's phase away and leaves the label -/
+/-- THE VENT: on branch `m` it multiplies the readout's phase away and leaves the label -/
 theorem vent_step (G : Geo v) (j : Nat) (hj : j < v "W1") (m : Nat) :
     c_eval (ventCommand v j aenv)
         (superOf (v "dim") S

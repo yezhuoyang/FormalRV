@@ -99,7 +99,7 @@ noncomputable def rOut (x : Nat × Nat × Nat) : Nat → Bool :=
 
 include N Vv hp hpl hpc hv1 ht1 hT1 hr1 hv2 hr2 hv3 ht3 hT3 hr3 hrb3 hv4 ht4 hb4 hT4 hr4 hv5 ht5 hb5
   hT5 hr5 hv6 hr6 in
-/-- ★★ the five later calls on a pair of members: the pair of the first loop's output labels
+/-- the five later calls on a pair of members: the pair of the first loop's output labels
 moves to the pair of the unit's output labels, the five calls' records forgotten -/
 theorem rest_pair (p q : Nat × Nat × Nat) (hpm : p.2.1 < 2 ^ v "m" ∧ p.2.2 < v "trunc")
     (hqm : q.2.1 < 2 ^ v "m" ∧ q.2.2 < v "trunc") :
@@ -247,7 +247,7 @@ theorem restRecs_oR (x : Nat) (hx : x ∈ restRecs TB v F2 F5 F6 c2 cc5 c6) : x 
 
 include N Vv hp hpl hpc hv1 ht1 hT1 hr1 hv2 hr2 hv3 ht3 hT3 hr3 hrb3 hv4 ht4 hb4 hT4 hr4 hv5 ht5 hb5
   hT5 hr5 hv6 hr6 in
-/-- ★ the five later calls as a stage of the branch invariant, from their framed pair rows: every
+/-- the five later calls as a stage of the branch invariant, from their framed pair rows: every
 admitted label holding the first loop's output on this prime's region moves to the unit's output -/
 theorem rest_stage (W B : List Nat) (hW : ∀ x ∈ W, x < v "dim") (hB : ∀ x ∈ B, x < v "dim")
     (hWB : ∀ x ∈ B, ∀ q ∈ W, q ≠ x) (hBreg : ∀ x ∈ B, ¬ RegP v x)

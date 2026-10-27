@@ -20,7 +20,7 @@
   contains `0`, and the freshness hypothesis `pad_u_comm_uc_eval_of_fresh` consumes would be
   UNSATISFIABLE at `q = 0` over any `cskip`-carrying body — i.e. over every unrolled loop.
   `comMat Com.cskip = 1` has no wire at all, so the commutation goes through on the compiler's
-  ACTUAL domain.  ⚠ This is not a cosmetic choice: it is the difference between a theorem that
+  ACTUAL domain.  This is not a cosmetic choice: it is the difference between a theorem that
   fires on `Shor`'s loop bodies and one that is vacuous there.
 
   ## WHAT IS DERIVED, NOT ASSUMED
@@ -29,7 +29,7 @@
   (§2).  The theorem's only hypotheses are `q < dim`, the compile itself, and `Com.LeafWT C`
   (which `control_compile_adequate` needs at the leaves).
 
-  ## ★ IT SUBSUMES `Relabels` (§6), AND REACHES WHERE `Relabels` CANNOT (§7)
+  ## IT SUBSUMES `Relabels` (§6), AND REACHES WHERE `Relabels` CANNOT (§7)
   `ControlLift.lean` §Z proves `Relabels` is STRICTLY narrower than `Com.control?`'s domain:
   `negI_not_relabels_any` (no `g` works for `negI = Z;X;Z;X`, a global `-I`) and `h_in_domain`
   (a Hadamard leaf is not a basis permutation at all).  §6 re-derives
@@ -43,23 +43,23 @@
     * `c_eval (ctrl₁ (H 0)) ρ = CH ρ CHᴴ` with `CH = pad_ctrl 2 1 0 hMatrix` — the compiled
       term IS the textbook controlled-Hadamard.
 
-  ## ⚠ WHAT THIS RETIRES (for whoever lands it)
+  ## WHAT THIS RETIRES (for whoever lands it)
   `Core/ControlCompile.lean:242-249` says "no theorem anywhere says the term `Com.control? c C`
   MEANS the controlled channel of `C`.  Do not cite this compile as adequate."  After this file
   that sentence is FALSE: `channelDecomp_control?` is that theorem.
-  ⚠⚠ **BUT NOT ON THE COMPILER'S *WHOLE* DOMAIN — AN EARLIER DRAFT OF THIS HEADER SAID SO AND WAS
+  **BUT NOT ON THE COMPILER'S *WHOLE* DOMAIN — AN EARLIER DRAFT OF THIS HEADER SAID SO AND WAS
   WRONG BY ONE HYPOTHESIS.**  `channelDecomp_control?` also needs `Com.LeafWT C`, which
   `Com.control? q C = some C'` does NOT imply: at `dim = 2`, `q = 0`, `C = Com.embedU (BaseUCom.X 5)`
   the compile SUCCEEDS (`0 ∉ (X 5).support = [5]`) while `UCom.WellTyped 2 (X 5)` is false.
   `LeafWT` is a syntactic wire-bound check and is discharged in every witness here, so this is a
   real but cheap side condition — not a reason to doubt the theorem, and not something to omit
   when quoting it.
-  ⚠ AND IT IS NOT YET WIRED: nothing in the tree imports this file, so the three docstrings named
+  AND IT IS NOT YET WIRED: nothing in the tree imports this file, so the three docstrings named
   below still stand as written.  Retiring them is a follow-up edit, not a consequence of landing.  `ProgramRow.lean` §13c's "(G2-1) `Com.control?` HAS NO SEMANTICS" and
-  `QParamSpec/FormalRV.Examples.Shor.R.lean:828`'s open item 3 want the same edit.  `ControlLift.lean`'s ⚠⚠⚠ header
+  `QParamSpec/FormalRV.Examples.Shor.R.lean:828`'s open item 3 want the same edit.  `ControlLift.lean`'s header
   ("THIS DOES NOT CLOSE (G2-1) AS THE TREE RECORDS IT") is likewise superseded — its §Z coverage
   limit is now a limit of `Relabels`, not of the lane (§6, §7 here).
-  ⚠ (G2-2) and (G2-3) are UNTOUCHED; Goal 2 is not closed by this file.
+  (G2-2) and (G2-3) are UNTOUCHED; Goal 2 is not closed by this file.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -71,7 +71,7 @@ namespace FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open FormalRV.Framework.BaseUCom
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.QParamSpec.CorpusShorRow.ControlLift
 open FormalRV.QParamSpec.CorpusShorRow.WorkBand (OuterRelabel)
 open FormalRV.Shor.MeasuredStageCoherence (conj_outer_product₂)
@@ -129,7 +129,7 @@ theorem channelDecomp_comMat {dim : Nat} :
       simp only [Matrix.mul_assoc]
   | meas n a b _ _ => intro hmf; exact ((measFree_meas_iff n a b).mp hmf).elim
 
-/-! # §2  ★★★ EVERY SIDE CONDITION IS A **CONCLUSION** OF THE COMPILE
+/-! # §2  EVERY SIDE CONDITION IS A **CONCLUSION** OF THE COMPILE
 
 `Com.control? q C = some C'` is not merely a syntactic fact: the `embedU` arm is GUARDED by
 `q ∉ u.support` and the `meas` arm returns `none`.  So the three hypotheses one would be
@@ -181,10 +181,10 @@ theorem measFree_tgt_of_control? {dim q : Nat} :
       exact ⟨iha a' ha, ihb b' hb⟩
   | meas n a b _ _ => intro C' h; exact absurd h (by simp)
 
-/-! # §3  ★★★★★ **THE LOAD-BEARING COMMUTATION** — a body fresh at `q` commutes with `pad_u q _`
+/-! # §3  **THE LOAD-BEARING COMMUTATION** — a body fresh at `q` commutes with `pad_u q _`
 
 This is `SQIRPort.pad_u_comm_uc_eval_of_fresh` lifted from a `BaseUCom` to a whole
-measurement-free `BaseCom`, along `Com.leafWires`.  ⚠ It is exactly where `comMat cskip = 1`
+measurement-free `BaseCom`, along `Com.leafWires`.  It is exactly where `comMat cskip = 1`
 (rather than `uc_eval SKIP`) pays: the `cskip` arm needs NO freshness at all. -/
 
 theorem pad_u_comm_comMat {dim q : Nat} (U : Matrix (Fin 2) (Fin 2) ℂ) :
@@ -223,12 +223,12 @@ theorem padq_p0_add_p1 {dim q : Nat} (hq : q < dim) :
     pad_u dim q proj0 + pad_u dim q proj1 = (1 : Square dim) := by
   rw [← pad_u_add, proj0_add_proj1_eq_id, pad_u_id hq]
 
-/-! # §4  ★★★★★★ **THE MATRIX LIFT (G2-1)** — `(P₀+P₁B)(P₀+P₁A) = P₀+P₁(BA)`, LIFTED OVER `Com` -/
+/-! # §4  **THE MATRIX LIFT (G2-1)** — `(P₀+P₁B)(P₀+P₁A) = P₀+P₁(BA)`, LIFTED OVER `Com` -/
 
 /-- **THE `useq` STEP, ISOLATED.**  This is the identity `ProgramRow.lean` §13c names as the
     missing half of (G2-1), on bare matrices, with its hypotheses explicit.
 
-    ★ **FINDING — THE HYPOTHESIS IS ASYMMETRIC.**  §13c's sketch asks that *both* `A` and `B`
+    **FINDING — THE HYPOTHESIS IS ASYMMETRIC.**  §13c's sketch asks that *both* `A` and `B`
     commute with the projectors.  Only `B` does any work: `A` never has to move past a
     projector, because it already sits to the RIGHT of everything.  The two cross terms are
     `P₀·(P₁A) = (P₀P₁)A = 0` (pure projector algebra, `A` untouched) and `(P₁B)·P₀ = P₁(BP₀)`
@@ -255,7 +255,7 @@ theorem proj_decomp_mul {dim q : Nat} (A B : Square dim)
             padq_p1_p1]]
   abel
 
-/-- ★★★★★★ **(G2-1), THE MATRIX HALF.**  The compiled term's composite matrix IS the projector
+/-- **(G2-1), THE MATRIX HALF.**  The compiled term's composite matrix IS the projector
     decomposition of the SOURCE's composite matrix.  Four arms mirroring `Com.control?`:
     `cskip` closes on `P₀ + P₁ = I`, `embedU` on the shipped LEAF adequacy
     (`SQIRPort.control_compile_adequate`), `useq` on `proj_decomp_mul` fed by §3, and `meas`
@@ -282,7 +282,7 @@ theorem comMat_control? {dim q : Nat} (hq : q < dim) :
       intro C' h hwt
       obtain ⟨a', b', ha, hb, rfl⟩ := Com.control?_useq_inv q h
       obtain ⟨hwa, hwb⟩ := (leafWT_useq_iff a b).mp hwt
-      -- ⚠ only the LATER half `b` needs the commutation; see `proj_decomp_mul`'s FINDING.
+      -- only the LATER half `b` needs the commutation; see `proj_decomp_mul`'s FINDING.
       have hmfb : MeasFree b := measFree_src_of_control? b b' hb
       have hfrb : q ∉ b.leafWires := not_mem_leafWires_of_control? b b' hb
       rw [comMat_useq, comMat_useq, iha a' ha hwa, ihb b' hb hwb]
@@ -291,9 +291,9 @@ theorem comMat_control? {dim q : Nat} (hq : q < dim) :
         (pad_u_comm_comMat proj1 b hmfb hfrb)
   | meas n a b _ _ => intro C' h; exact absurd h (by simp)
 
-/-! # §5  ★★★★★★ **THE `ChannelDecomp` DELIVERABLE** -/
+/-! # §5  **THE `ChannelDecomp` DELIVERABLE** -/
 
-/-- ★★★★★★ **(G2-1).**  `Com.control? q C = some C'` ⇒ the compiled term's CHANNEL is
+/-- **(G2-1).**  `Com.control? q C = some C'` ⇒ the compiled term's CHANNEL is
     conjugation by `M = |0⟩⟨0|_q ⊗ I + |1⟩⟨1|_q ⊗ (composite unitary of C)`.
     Hypotheses: `q < dim`, the compile, and `Com.LeafWT C`.  Freshness and
     measurement-freeness are DERIVED (§2). -/
@@ -315,7 +315,7 @@ theorem c_eval_control?_eq {dim q : Nat} (hq : q < dim)
           * (pad_u dim q proj0 + pad_u dim q proj1 * comMat C)ᴴ :=
   channelDecomp_control? hq C C' h hwt ρ
 
-/-! # §6  ★★★★★ **IT SUBSUMES `Relabels`** — §4 of `ControlLift.lean`, RE-DERIVED FROM THE MATRIX
+/-! # §6  **IT SUBSUMES `Relabels`** — §4 of `ControlLift.lean`, RE-DERIVED FROM THE MATRIX
 
 Nothing downstream is lost by moving to the matrix statement: on a body that IS a basis
 permutation, `channelDecomp_control?` re-proves `OuterRelabel dim C' (ctrlRelabel q g)`, which is
@@ -335,7 +335,7 @@ theorem relabels_comMat {dim : Nat} :
       rw [comMat_useq, Matrix.mul_assoc, iha g1 h1 f, ihb g2 h2 (g1 f), hcomp f]
   | meas n a b _ _ => intro g hg; exact ((relabels_meas_iff n a b g).mp hg).elim
 
-/-- **THE MATRIX ACTS BY `ctrlRelabel`.**  ⚠ the `q`-off branch is killed by
+/-- **THE MATRIX ACTS BY `ctrlRelabel`.**  the `q`-off branch is killed by
     `ControlLift.relabels_fixesWire`: `g f q = f q = false`, so `proj1` annihilates the body's
     output.  (That fact is itself a CONCLUSION of the compile, not a hypothesis.) -/
 theorem matrix_acts_ctrlRelabel {dim q : Nat} (hq : q < dim)
@@ -353,7 +353,7 @@ theorem matrix_acts_ctrlRelabel {dim q : Nat} (hq : q < dim)
   | false => simp
   | true => simp
 
-/-- ★★★★★ **SUBSUMPTION.**  `ControlLift.outerRelabel_control?`'s conclusion, re-derived from
+/-- **SUBSUMPTION.**  `ControlLift.outerRelabel_control?`'s conclusion, re-derived from
     the MATRIX theorem rather than from the `Relabels` induction.  Same hypotheses, same
     conclusion — so the matrix statement is at least as strong on the `Relabels` fragment. -/
 theorem outerRelabel_control?_via_matrix {dim q : Nat} (hq : q < dim)
@@ -367,7 +367,7 @@ theorem outerRelabel_control?_via_matrix {dim q : Nat} (hq : q < dim)
       matrix_acts_ctrlRelabel hq C C' g h hrel f,
       matrix_acts_ctrlRelabel hq C C' g h hrel f']
 
-/-- ★ …and the `hfix` conjunct too, so this is LITERALLY `ControlLift.outerRelabel_control?`'s
+/-- …and the `hfix` conjunct too, so this is LITERALLY `ControlLift.outerRelabel_control?`'s
     statement, reproved through the matrix.  (Nothing is lost by replacing the `Relabels`
     induction with §5; §7 shows something is GAINED.) -/
 theorem outerRelabel_control?_full_via_matrix {dim q : Nat} (hq : q < dim)
@@ -388,7 +388,7 @@ theorem outerRelabel_control?_gate_via_matrix {dim q : Nat} (hq : q < dim) (G : 
   outerRelabel_control?_via_matrix hq _ C' (Gate.applyNat G) h
     (leafWT_gateCom G hwt) (relabels_gateCom G hwt)
 
-/-! # §7  ★★★★★★ **THE TWO BODIES `Relabels` CANNOT REACH** — now with channels in closed form
+/-! # §7  **THE TWO BODIES `Relabels` CANNOT REACH** — now with channels in closed form
 
 `ControlLift.lean` §Z proves both are inside `Com.control?`'s domain and outside `Relabels`'.
 Below they get their channels. -/
@@ -409,7 +409,7 @@ theorem σx_σz_σx_σz : σx * (σz * (σx * σz)) = -σi := by
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two]
 
-/-- ★★★ **`negI` IS `-1` AS A MATRIX** (not merely `-|f⟩` on every basis state). -/
+/-- **`negI` IS `-1` AS A MATRIX** (not merely `-|f⟩` on every basis state). -/
 theorem uc_eval_negI_eq_neg_one : uc_eval negI = -(1 : Square 2) := by
   show uc_eval (BaseUCom.X 0 : BaseUCom 2)
       * (uc_eval (BaseUCom.Z 0 : BaseUCom 2)
@@ -429,7 +429,7 @@ theorem cnegI_matrix :
 
 theorem negI_leafWT : Com.LeafWT (Com.embedU negI) := negI_wt
 
-/-- ★★★★★★ **WITNESS 1 — A CHANNEL WHERE `Relabels` SAYS NOTHING.**
+/-- **WITNESS 1 — A CHANNEL WHERE `Relabels` SAYS NOTHING.**
     `Com.control? 1` ACCEPTS `negI` (`ControlLift.negI_in_domain`) and NO relabel describes it
     (`ControlLift.negI_not_relabels_any`), yet the matrix lift identifies the compiled term's
     channel exactly: **controlling a global `-I` produces a `Z` on the control wire.** -/
@@ -463,7 +463,7 @@ private def wOff : Nat → Bool := fun _ => false
 private theorem wOn1 : wOn 1 = true := by simp [wOn]
 private theorem wOff1 : wOff 1 = false := by simp [wOff]
 
-/-- ⚠⚠ **ANTI-VACUITY.**  The identified channel is genuinely non-trivial: on the coherence
+/-- **ANTI-VACUITY.**  The identified channel is genuinely non-trivial: on the coherence
     `|wOn⟩⟨wOff|` (control set on the left, clear on the right) it produces the NEGATION, and
     that is a different matrix.  So `witness_negI_channel` is not the identity map in disguise —
     and this relative sign is precisely what `OuterRelabel` could not survive
@@ -514,7 +514,7 @@ theorem cH_matrix :
   rw [comMat_embedU, uc_eval_H0]
   rfl
 
-/-- ★★★★★★ **WITNESS 2 — A NON-PERMUTATION BODY.**  A Hadamard leaf is in `Com.control?`'s
+/-- **WITNESS 2 — A NON-PERMUTATION BODY.**  A Hadamard leaf is in `Com.control?`'s
     domain (`ControlLift.h_in_domain`) and is not a basis permutation at all, so `Relabels`
     cannot speak about it (`h_not_relabels_any` below).  The matrix lift identifies the compiled
     channel as conjugation by the textbook controlled-Hadamard. -/
@@ -565,7 +565,7 @@ theorem two_term_not_basis {dim : Nat} (c d : ℂ) (fa fb fe : Nat → Bool)
     rw [if_neg hA] at ea
     exact ea
 
-/-- ★ the analogue of `ControlLift.negI_not_relabels_any` for a HADAMARD leaf: no relabel
+/-- the analogue of `ControlLift.negI_not_relabels_any` for a HADAMARD leaf: no relabel
     whatsoever describes it, because `H|00⟩` is a genuine superposition — `√2/2` at BOTH the
     label `00` and the label `10`, while a `f_to_vec` is `1` at one label and `0` elsewhere. -/
 theorem h_not_relabels_any :
@@ -586,7 +586,7 @@ theorem h_not_relabels_any :
   · exact hs2 hc
   · simp at hd
 
-/-- ⚠⚠ **ANTI-VACUITY for witness 2**, in ONE statement: the Hadamard body is in the compiler's
+/-- **ANTI-VACUITY for witness 2**, in ONE statement: the Hadamard body is in the compiler's
     domain, `Relabels` says nothing about it at ANY relabel, and the compiled channel is
     nevertheless pinned in closed form. -/
 theorem witness_H_nonvacuous :
@@ -597,7 +597,7 @@ theorem witness_H_nonvacuous :
             = pad_ctrl 2 1 0 hMatrix * ρ * (pad_ctrl 2 1 0 hMatrix)ᴴ) :=
   ⟨h_in_domain, h_not_relabels_any, witness_H_channel⟩
 
-/-- ⚠⚠ **ANTI-VACUITY for witness 1**, in the same shape. -/
+/-- **ANTI-VACUITY for witness 1**, in the same shape. -/
 theorem witness_negI_nonvacuous_bundle :
     Com.control? 1 (Com.embedU negI) = some (Com.embedU (control 1 negI))
       ∧ (∀ g, ¬ Relabels (Com.embedU negI) g)
@@ -609,7 +609,7 @@ theorem witness_negI_nonvacuous_bundle :
 
 /-! # §8  SATISFIABILITY OF THE GENERAL THEOREM ON A `useq` — the arm (G2-1) is ABOUT
 
-⚠ Both §7 witnesses are single `embedU` leaves, so on their own they exercise only
+Both §7 witnesses are single `embedU` leaves, so on their own they exercise only
 `control_compile_adequate`.  The `useq` arm — the actual missing step — needs a COMPOSITE body,
 and it must be one `Relabels` cannot reach or the exercise is circular.  `negI ⨾ H 0` is both. -/
 
@@ -628,7 +628,7 @@ theorem comMat_mixBody : comMat mixBody = pad_u 2 0 hMatrix * -(1 : Square 2) :=
   rw [show mixBody = Com.useq (Com.embedU negI) (Com.embedU (BaseUCom.H 0)) from rfl,
       comMat_useq, comMat_embedU, comMat_embedU, uc_eval_negI_eq_neg_one, uc_eval_H0]
 
-/-- ★★★★★ **THE `useq` ARM FIRES.**  A two-leaf body, neither leaf reachable by `Relabels`,
+/-- **THE `useq` ARM FIRES.**  A two-leaf body, neither leaf reachable by `Relabels`,
     compiled through the `useq` arm, gets its channel from the matrix lift. -/
 theorem witness_mixBody_channel :
     ∀ ρ : DensityMat 2,
@@ -640,7 +640,7 @@ theorem witness_mixBody_channel :
     mixBody_control? mixBody_leafWT ρ
   rw [h, comMat_mixBody]
 
-/-- ⚠⚠ **ANTI-VACUITY for §8** — the composite body is in the compiler's domain and is
+/-- **ANTI-VACUITY for §8** — the composite body is in the compiler's domain and is
     UNREACHABLE by `Relabels` (its FIRST leaf already is: `Relabels` on a `useq` demands a
     relabel for each half, and `negI` has none). -/
 theorem mixBody_not_relabels_any : ∀ g, ¬ Relabels mixBody g := by
@@ -649,7 +649,7 @@ theorem mixBody_not_relabels_any : ∀ g, ¬ Relabels mixBody g := by
     (relabels_useq_iff (Com.embedU negI) (Com.embedU (BaseUCom.H 0)) g).mp hg
   exact negI_not_relabels_any g1 h1
 
-/-! # §9  ⚠⚠ THE WITNESS ON A **LOWERING OUTPUT**, NOT A HAND-BUILT LOOKALIKE
+/-! # §9  THE WITNESS ON A **LOWERING OUTPUT**, NOT A HAND-BUILT LOOKALIKE
 
 §7/§8's bodies are hand-written `BaseCom`s.  This one is not: `gateCom 3 (Gate.CX 0 1)` is the
 corpus's own `Gate → BaseCom` lowering, and `ControlLift.cx_control?` shows the compiler turns it
@@ -659,7 +659,7 @@ theorem comMat_gateCom_CX :
     comMat (FormalRV.QParamSpec.BasisRail.gateCom 3 (Gate.CX 0 1))
       = uc_eval (BaseUCom.CNOT 0 1 : BaseUCom 3) := rfl
 
-/-- ★★★★★ **THE 15-GATE `CCX` TREE'S CHANNEL, FROM THE LOWERING.**  `Com.control? 2` applied to
+/-- **THE 15-GATE `CCX` TREE'S CHANNEL, FROM THE LOWERING.**  `Com.control? 2` applied to
     the LOWERED `Gate.CX 0 1` yields `CCX 2 0 1`, and its channel is conjugation by the projector
     decomposition of `CNOT 0 1` at wire 2. -/
 theorem witness_gateCom_cCNOT_channel :

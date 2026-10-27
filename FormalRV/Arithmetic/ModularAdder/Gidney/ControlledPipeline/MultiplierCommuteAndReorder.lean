@@ -1,7 +1,7 @@
 /- ControlledPipeline — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline.MultiplierStepBaseCases
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -320,4 +320,4 @@ theorem controlledModAddConstGate_on_mult_input_F
           hbits hN_pos hN hx hc_pos hc hk multBits (le_refl _)
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

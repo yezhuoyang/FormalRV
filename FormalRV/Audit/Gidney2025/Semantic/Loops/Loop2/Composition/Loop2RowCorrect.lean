@@ -1,6 +1,6 @@
 /-
   FormalRV.Audit.Gidney2025.Semantic.Loop2RowCorrect —
-  ★★★★★★★★ **`Gidney2025.prog`'s `gLoop2` MEETS ITS SPEC.**
+  **`Gidney2025.prog`'s `gLoop2` MEETS ITS SPEC.**
 
   The row itself.  Everything it consumes is already proved:
 
@@ -11,11 +11,11 @@
     * the JOIN      — `Loop2FoldState.l2Fold_target{,_carry,_helper}`, the ledger's bit-action read
                       at all three of the `ensures`' bands.
 
-  ⚠ THE `ensures` IS A THREE-FACTOR TENSOR — carry band `|0>`, data band `pyLoop2`, helper band
+  THE `ensures` IS A THREE-FACTOR TENSOR — carry band `|0>`, data band `pyLoop2`, helper band
   `|0>` — so the row asserts ancilla cleanliness AND the arithmetic.  Both come from the same
   whole-basis-function equality; see `Loop2FoldState` §3b.
 
-  ⚠ THE ROW'S FUEL IS ITS `ensures` TEXT, NOT ITS CIRCUIT.  `pyLoop2` is a RECURSIVE define, so the
+  THE ROW'S FUEL IS ITS `ensures` TEXT, NOT ITS CIRCUIT.  `pyLoop2` is a RECURSIVE define, so the
   clause needs `2*(D-cl) + F + 6`; at less it silently reads `= 0`.
 
   No `sorry`, no `axiom`, no `native_decide`.
@@ -48,7 +48,7 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
 /-! ## §1 THE PIN -/
 
-/-- ⚠ ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+/-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
 theorem gL2Row_is_a_full_triple :
     (gL2Row.assumes.isSome && gL2Row.ensures.isSome) = true := rfl
 
@@ -75,7 +75,7 @@ theorem writerCells_strided_const_mem (de : FormalRV.QParamSpec.QParamSpec.DefEn
   simp only [List.getElem_map, List.getElem_range] at hget
   simp [hget]
 
-/-! ★ RETIRED (2026-09-16): the basis-lane loop row proof `gLoop2_correct` (a `specTriple` on the
+/-! RETIRED (2026-09-16): the basis-lane loop row proof `gLoop2_correct` (a `specTriple` on the
 old `∀ x0 < modulus * 2^(D-cl) .` writer shape, read off the trips' channels) and its two
 call-bound restatements are gone with the spec: `spec gLoop2` is a coherent, spectator-scoped
 row at the gadget's declared `D+2`-cell register now, proved ONE TRIP AT A TIME FROM THE STEP ROW

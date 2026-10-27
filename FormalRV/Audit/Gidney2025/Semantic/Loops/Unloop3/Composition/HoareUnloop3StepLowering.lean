@@ -244,7 +244,7 @@ theorem flip_lower (dim off n F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (hiE 
   congr 3
   omega
 
-/-- ★ the literal instantiation of all thirteen formals lowers to `command`, at any caller
+/-- the literal instantiation of all thirteen formals lowers to `command`, at any caller
 environment: every callee through its own maintained lowering. The strict arm is one statement
 deeper than the rest of the spine allows at `G = 0`, hence `1 ≤ G`. -/
 theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
@@ -487,7 +487,7 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
   rw [elab_seq]
   exact toBaseCom_seq_some aenv (v "dim") env 0 _ _ _ _ (copyR (G + 10)) (copyD (G + 10))
 
-/-- ★ the actual parsed call, arguments evaluated once by QParam's call-by-value rule -/
+/-- the actual parsed call, arguments evaluated once by QParam's call-by-value rule -/
 theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (tb : Nat → Nat) (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hell : 1 ≤ v "ell") (args : List GExpr)

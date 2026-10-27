@@ -115,7 +115,7 @@ theorem budget_instOver (ks : List Nat) (g : Nat → Option (List QParamPPMAST))
         rw [budget_append, List.map_cons, List.sum_cons]
         exact add_le_add (h k (by simp) x hx) (ih (fun j hj ↦ h j (List.mem_cons_of_mem k hj)) y hy)
 
-/-- ★★ **The budget is at most the weighted symbolic sum.**  Whenever a body instantiates and
+/-- **The budget is at most the weighted symbolic sum.**  Whenever a body instantiates and
 each request of literal depth `e` costs at most `w e`, the budget of its ground program is at most
 its `reqOf` read with the weight `w`. -/
 theorem reqOf_sound {genv : PPMGadgetEnv} {S : List String} (ae : ArrEnv)
@@ -363,7 +363,7 @@ theorem ReqE.eval_norm (w : Nat → ℝ) (ae : ArrEnv) : ∀ (e : ReqE) (env : V
         rfl
       · simp only [ReqE.eval, ih]
 
-/-- ★★★ **The budget of an instantiated body, from its normalised symbolic budget.** -/
+/-- **The budget of an instantiated body, from its normalised symbolic budget.** -/
 theorem budget_of_reqOf {genv : PPMGadgetEnv} {S : List String} {ae : ArrEnv}
     (hS : LibRotFree genv S = true) (w : Nat → ℝ)
     (hw : ∀ q : Synthesis.Request, ∀ e, q.exp = .lit e → eps q ≤ w e) {f k : Nat} {env : VarEnv}

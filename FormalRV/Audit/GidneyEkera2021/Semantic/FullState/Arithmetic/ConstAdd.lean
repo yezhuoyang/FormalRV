@@ -99,7 +99,7 @@ theorem xor_carry_clean {bits add : Nat} (z v : Nat) :
     rw [getRegN_setRegN_off (Or.inr le_rfl), (work_clear z).2]
     rfl)
 
-/-- ★ prep (`xorRegN … mw`), add (the `relocAdder` row), unprep (`xorRegN … mw`) is a constant
+/-- prep (`xorRegN … mw`), add (the `relocAdder` row), unprep (`xorRegN … mw`) is a constant
 add of `mw` into the accumulator, when the unprep reads the same mask as the prep. -/
 theorem prep_add_unprep {dim bits acc add : Nat} (L : Layout dim bits acc add) (mw : Nat → Nat)
     {C₁ C₂ C₃ : BaseCom dim}
@@ -165,7 +165,7 @@ theorem chainCtx_bind (c : Ctx) (dim n acc add : Nat) :
       dim n acc add := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [bindCtx, Ctx.lookupVar]
 
-/-- ★★ **`addConstInto` FROM ITS THREE CALLS' ROWS.** -/
+/-- **`addConstInto` FROM ITS THREE CALLS' ROWS.** -/
 theorem aci_parsedCall (F dim bits cst acc add : Nat) (c : Ctx)
     (hc : Binds c (aciBinds dim bits cst acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :
@@ -279,7 +279,7 @@ theorem cac_req (F : Nat) (c : Ctx) {dim bits cst ctrl acc add : Nat}
     · exact Or.inl (holds_lt _ _ _ _ _ _ _ vc vd h)
     · exact Or.inr (holds_le _ _ _ _ _ _ _ vtop vc h)
 
-/-- ★★ **`ctrlAddConst` FROM ITS THREE CALLS' ROWS.** -/
+/-- **`ctrlAddConst` FROM ITS THREE CALLS' ROWS.** -/
 theorem cac_parsedCall (F dim bits cst ctrl acc add : Nat) (c : Ctx)
     (hc : Binds c (cacBinds dim bits cst ctrl acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

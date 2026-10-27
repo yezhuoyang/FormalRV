@@ -39,7 +39,7 @@ structure TripFactsB (v : String → Nat) (tanf tb : Nat → Nat) (k2 : Nat) : P
   tabB : TabNum v tanf (HoareUnloop3HalfLowering.trip v true k2 "tOff")
   ventB : VentNum v tanf tb (HoareUnloop3HalfLowering.trip v true k2 "tOff")
 
-/-- ★ The coherent HalfB `requires`, read at every trip. -/
+/-- The coherent HalfB `requires`, read at every trip. -/
 theorem halfB_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ))

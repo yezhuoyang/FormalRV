@@ -28,7 +28,7 @@ namespace FormalRV.Audit.Vanilla.ErrorBudget
 
 open FormalRV.Descent.Passes.CliffordT (ctDepthEps ctDepthEps_nonneg certEps)
 
-/-- ★ **The approximation error the row prints** for `m` exponent qubits. -/
+/-- **The approximation error the row prints** for `m` exponent qubits. -/
 noncomputable def rowApproxError (m : ℕ) : ℝ :=
   ∑ i ∈ Finset.range m, ∑ s ∈ Finset.range i, 3 * ctDepthEps (i - s + 2)
 
@@ -50,7 +50,7 @@ theorem ctDepthEps_eq_wordEps (d : ℕ) (hd : d < 30) :
 theorem wordEps_sum_le : ∑ d ∈ Finset.range 30, wordEps d ≤ 18390 / 10 ^ 12 := by
   decide +kernel
 
-/-- ★ The certified words of one full row: depths 3 to 32. -/
+/-- The certified words of one full row: depths 3 to 32. -/
 theorem words_sum_le : ∑ d ∈ Finset.range 30, ctDepthEps (d + 3) ≤ 18390 / 10 ^ 12 := by
   have h : ∑ d ∈ Finset.range 30, ctDepthEps (d + 3)
       = (((∑ d ∈ Finset.range 30, wordEps d : ℚ)) : ℝ) := by
@@ -90,7 +90,7 @@ theorem ctDepthEps_tail_le (e : ℕ) (he : 33 ≤ e) :
         linarith
     _ = 62832 / 10000 * (1 / 2) ^ e := by rw [hinv]
 
-/-- ★ All dropped rotations of one row, whatever its length: a geometric tail. -/
+/-- All dropped rotations of one row, whatever its length: a geometric tail. -/
 theorem tail_sum_le (i : ℕ) :
     ∑ d ∈ Finset.Ico 30 i, ctDepthEps (d + 3) ≤ 62832 / 10000 * (1 / 2) ^ 32 := by
   calc ∑ d ∈ Finset.Ico 30 i, ctDepthEps (d + 3)
@@ -118,7 +118,7 @@ theorem inner_reflect (i : ℕ) :
   congr 1
   omega
 
-/-- ★★ **One row of the triangle costs at most the full row**: the certified words and the
+/-- **One row of the triangle costs at most the full row**: the certified words and the
 geometric tail. -/
 theorem inner_sum_le (i : ℕ) :
     ∑ d ∈ Finset.range i, ctDepthEps (d + 3)
@@ -138,7 +138,7 @@ theorem inner_sum_le (i : ℕ) :
     have h3 := tail_sum_le i
     linarith
 
-/-- ★★★ **The approximation error of the row, for every `m`.** -/
+/-- **The approximation error of the row, for every `m`.** -/
 theorem rowApproxError_le (m : ℕ) :
     rowApproxError m
       ≤ (m : ℝ) * (3 * (18390 / 10 ^ 12 + 62832 / 10000 * (1 / 2) ^ 32)) := by
@@ -160,7 +160,7 @@ theorem rowApproxError_mono {m n : ℕ} (h : m ≤ n) : rowApproxError m ≤ row
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono h) (fun i _ _ ↦
     Finset.sum_nonneg fun s _ ↦ mul_nonneg (by norm_num) (ctDepthEps_nonneg _))
 
-/-- ★★★ **At the RSA-2048 point (`m = 4096`) the approximation error is at most `2.44·10⁻⁴`.** -/
+/-- **At the RSA-2048 point (`m = 4096`) the approximation error is at most `2.44·10⁻⁴`.** -/
 theorem rowApproxError_rsa2048_le : rowApproxError 4096 ≤ 244 / 1000000 := by
   have h := rowApproxError_le 4096
   have hnum : ((4096 : ℕ) : ℝ) * (3 * (18390 / 10 ^ 12 + 62832 / 10000 * (1 / 2) ^ 32))

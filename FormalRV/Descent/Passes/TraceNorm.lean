@@ -36,7 +36,7 @@ variable {dim : Nat}
 
 /-! ## The trace norm of a Hermitian matrix -/
 
-/-- ★ **The trace norm** `‖A‖₁ = Σ |λᵢ(A)|` of a Hermitian matrix. -/
+/-- **The trace norm** `‖A‖₁ = Σ |λᵢ(A)|` of a Hermitian matrix. -/
 noncomputable def traceNorm {A : Square dim} (hA : A.IsHermitian) : ℝ :=
   ∑ i, |hA.eigenvalues i|
 
@@ -76,7 +76,7 @@ theorem trace_mul_diagonal' (N : Square dim) (d : Fin (2 ^ dim) → ℂ) :
     (N * diagonal d).trace = ∑ i, N i i * d i := by
   simp [Matrix.trace, Matrix.mul_diagonal]
 
-/-- ★ **Hölder**: an observable sees at most the trace norm. -/
+/-- **Hölder**: an observable sees at most the trace norm. -/
 theorem trace_obs_le {O A : Square dim} (hO : Obs O) (hA : A.IsHermitian) :
     ‖(O * A).trace‖ ≤ traceNorm hA := by
   set U := (hA.eigenvectorUnitary : Square dim)
@@ -201,7 +201,7 @@ theorem reset_dual_comm {R : Type*} [Ring R] {P0 P1 X M : R}
       hXX, hX0, hX1, mul_zero, add_zero, zero_add, mul_one]
   exact add_comm _ _
 
-/-- ★ **The dual of resetting wire `w` is trivial on `w`**: resetting forgets the wire, so an
+/-- **The dual of resetting wire `w` is trivial on `w`**: resetting forgets the wire, so an
 observable seen through it cannot depend on the wire. -/
 theorem commutesAt_dualC_resetAt {w : Nat} (hw : w < dim) (M : Square dim) :
     CommutesAt (dualC (resetAt dim w) M) w := by
@@ -249,7 +249,7 @@ theorem fresh_resetChain (v : Nat) : ∀ rs : List Nat, v ∉ rs → ComFresh v 
       have hvw : v ≠ w := fun e ↦ h (by simp [e])
       exact ⟨⟨hvw, hvw, trivial⟩, fresh_resetChain v t fun hv ↦ h (by simp [hv])⟩
 
-/-- ★ **The dual of resetting a list of wires is trivial on every one of them.** -/
+/-- **The dual of resetting a list of wires is trivial on every one of them.** -/
 theorem commutesAt_dualC_resetChain :
     ∀ rs : List Nat, (∀ w ∈ rs, w < dim) → ∀ (M : Square dim), ∀ w ∈ rs,
       CommutesAt (dualC (resetChain dim rs) M) w
@@ -270,7 +270,7 @@ def ancWires (D dim : Nat) : List Nat := (List.range dim).filter (fun w ↦ D �
 theorem mem_ancWires {D w : Nat} : w ∈ ancWires D dim ↔ D ≤ w ∧ w < dim := by
   simp [ancWires, and_comm]
 
-/-- ★★★ **`DClose` is the trace norm of the data marginal.**  For Hermitian `X − Y`:
+/-- **`DClose` is the trace norm of the data marginal.**  For Hermitian `X − Y`:
 `sup {|tr (O (X − Y))| : −1 ≤ O ≤ 1, O trivial on anc} ≤ ε  ⟺  ‖Tr_anc (X − Y)‖₁ ≤ ε`. -/
 theorem dClose_iff_traceNormLe {D : Nat} {X Y : Square dim} (hH : (X - Y).IsHermitian) (ε : ℝ) :
     DClose D ε X Y ↔ TraceNormLe (forgetRest dim (ancWires D dim) (X - Y)) ε := by

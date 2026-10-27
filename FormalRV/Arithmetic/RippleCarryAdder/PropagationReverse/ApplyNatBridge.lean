@@ -8,7 +8,7 @@
 -/
 import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.SemanticCorrectness
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -437,4 +437,4 @@ theorem patched_n3_read_preserved :
   intro a b ha hb i hi
   interval_cases a <;> interval_cases b <;> interval_cases i <;> decide
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

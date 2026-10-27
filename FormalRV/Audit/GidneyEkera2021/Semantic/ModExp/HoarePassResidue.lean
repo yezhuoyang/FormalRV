@@ -12,7 +12,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.HoarePassResidue
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisEncodingValidity
 open FormalRV.QParamSpec.BasisRail

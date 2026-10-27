@@ -26,7 +26,7 @@ theorem gateOK_three {bd a b t : Nat} (hbd : bd ≤ dim) (h : gateOK bd [a, b, t
     a < dim ∧ b < dim ∧ t < dim ∧ a ≠ b ∧ a ≠ t ∧ b ≠ t := by
   simp [gateOK] at h; omega
 
-/-- ★★ **The checker is sound**: every wire of a source execution is in the checked list, and a
+/-- **The checker is sound**: every wire of a source execution is in the checked list, and a
 control-free walk certifies a well-typed execution. -/
 theorem srcChk_sound (hgs : GadgetsOK gs) {bd : Nat} (hbd : bd ≤ dim) :
     ∀ (F : Nat) (env : VarEnv) (off : Nat) (c : Circ) (C : BaseCom dim) (r : List Nat × Bool),

@@ -3,7 +3,7 @@
   ─────────────────────────────
   **THE SYMBOLIC GATE DICTIONARY *IS* THE VERIFIED ONE — so `compileGates` inherits its proof.**
 
-  ## ★★ WHAT THIS CLOSES
+  ## WHAT THIS CLOSES
 
   `gateToPPM` replaces each gate leaf by `gateRotsSym g`, and the ground dictionary it
   mirrors is verified: `PauliRotation/Correctness/Assembly.lean`
@@ -14,12 +14,12 @@
   **So `compileGates` needs no semantics of its own; it needs this bridge**, which says the
   symbolic recipes instantiate to the ground ones.
 
-  ⚠ THIS MATTERS BECAUSE THE BIT-VALUE COLUMN CANNOT CARRY `compileGates`.  `Denote.lean` §6
+  THIS MATTERS BECAUSE THE BIT-VALUE COLUMN CANNOT CARRY `compileGates`.  `Denote.lean` §6
   exhibits it: a `CX` flips its target, and its compiled form (three `π/4` rotations) does not —
   no basis-value semantics can see an individual `π/4`.  The two passes are carried by two
   different columns, and this is what lets the second one be someone else's theorem.
 
-  ## ⚠ THE SORT IS THE ONLY SUBTLETY, AND IT SPLITS THE CASES
+  ## THE SORT IS THE ONLY SUBTLETY, AND IT SPLITS THE CASES
 
   Both sides canonicalise, but at different times.  `RotSym.eval` `mergeSort`s each axis by qubit
   index at INSTANTIATION; the ground `mk2` sorts with an `if c < t`, and `gateRots (.CCX …)` sorts
@@ -31,7 +31,7 @@
   | `CX` | equal **unconditionally** — `mk2` sorts exactly as `mergeSort` does |
   | `CCX` | equal **when the operands are already sorted**; otherwise a PERMUTATION |
 
-  ★ THE `CCX` PERMUTATION IS HARMLESS AND THE REASON IS CHECKED, NOT ASSUMED: every rotation that
+  THE `CCX` PERMUTATION IS HARMLESS AND THE REASON IS CHECKED, NOT ASSUMED: every rotation that
   moves has an all-`Z` axis, and all-`Z` Pauli rotations commute pairwise.
   `scripts/lean_checks/CheckGateDictionaryBridge.lean` sweeps all six orderings at two offsets and REFUSES to
   excuse a swap of non-`Z` rotations — so if an edit ever makes a non-commuting rotation move, the
@@ -48,7 +48,7 @@ open FormalRV.PauliRotation FormalRV.Framework
 /-- The depth-parametric rotation type the symbolic layer instantiates into. -/
 abbrev RN := FormalRV.Descent.AngleDepth.RotN
 
-/-- ⚠ ONE DIRECTION ONLY, AND THAT IS FORCED.  `RAngle` has exactly four inhabitants; `RAngleN` is
+/-- ONE DIRECTION ONLY, AND THAT IS FORCED.  `RAngle` has exactly four inhabitants; `RAngleN` is
 a `Nat`.  Every ground angle is a depth, but a depth of 4 or more is no ground angle — which is
 precisely `ExactSynthesisImpossible`'s statement and why `ppmRot` exists. -/
 def angExp : RAngle → Nat
@@ -64,7 +64,7 @@ def symAt (env : VarEnv) (aenv : ArrEnv) (off : Nat) (g : GateS) : List RN :=
 def gndAt (env : VarEnv) (aenv : ArrEnv) (off : Nat) (g : GateS) : List RN :=
   (gateRots (GateS.eval env aenv off g)).map toN
 
-/-! ## §0. ⚠ `mergeSort` ON A PAIR — the one computation both canonicalisations turn on.
+/-! ## §0. `mergeSort` ON A PAIR — the one computation both canonicalisations turn on.
 
 Isolated as lemmas because inlining them lets the surrounding `simp` consume the ordering
 hypothesis before the comparison is reached, leaving `omega` with a goal it cannot see the
@@ -90,18 +90,18 @@ theorem bridge_X (env : VarEnv) (aenv : ArrEnv) (off : Nat) (q : GExpr) :
   simp [symAt, gndAt, gateRotsSym, xRotsSym, GateS.eval, gateRots, RotSym.eval, toN, angExp,
         PReg.offset, nexpr_eval]
 
-/-- ★★ **`CX` NEEDS EXACTLY ONE SIDE CONDITION, AND IT IS THE GROUND THEOREM'S OWN.**
+/-- **`CX` NEEDS EXACTLY ONE SIDE CONDITION, AND IT IS THE GROUND THEOREM'S OWN.**
 
 `mk2` is `if c < t then [c,t] else [t,c]` and `RotSym.eval`'s `mergeSort` orders the same pair by
 qubit, so the two canonicalisations agree whichever way distinct indices fall.
 
-⚠⚠ **THEY DISAGREE AT `c = t`, AND THAT IS NOT A GAP — IT IS `opsOK`.**  On a self-loop `CX q q`,
+**THEY DISAGREE AT `c = t`, AND THAT IS NOT A GAP — IT IS `opsOK`.**  On a self-loop `CX q q`,
 `mk2` returns `[⟨q, X⟩, ⟨q, Z⟩]` (its `<` test is false, so it swaps) while `mergeSort` is stable
 and keeps `[⟨q, Z⟩, ⟨q, X⟩]` — the same qubits with the KINDS the other way round.  The verified
 ground theorem `gateRots_denote_applyNat` carries `opsOK g = true`, which is exactly `c ≠ t`, so
 this bridge inherits the precondition rather than inventing one.
 
-⚠ AND THE DEGENERATE CASE IS NOT HYPOTHETICAL — `gidneyAddMeasured 1` is on record emitting
+AND THE DEGENERATE CASE IS NOT HYPOTHETICAL — `gidneyAddMeasured 1` is on record emitting
 `CX(2,2)`.  A caller that cannot discharge `c ≠ t` gets no theorem here, which is the correct
 outcome: it also gets none from the ground dictionary. -/
 theorem bridge_CX (env : VarEnv) (aenv : ArrEnv) (off : Nat) (c t : GExpr)
@@ -118,23 +118,23 @@ theorem bridge_CX (env : VarEnv) (aenv : ArrEnv) (off : Nat) (c t : GExpr)
           mergeSort_pair_swap ⟨off + c.eval env aenv, FormalRV.PPM.Prog.PKind.z⟩
             ⟨off + t.eval env aenv, FormalRV.PPM.Prog.PKind.x⟩ (Nat.not_le.mpr hlt)]
 
-/-! ## §2. ⚠⚠ THE SIDE CONDITION IS NECESSARY — exhibited, not assumed.
+/-! ## §2. THE SIDE CONDITION IS NECESSARY — exhibited, not assumed.
 
 A hypothesis nobody can violate is decoration, and this repo has been bitten by exactly that.  So
 the `c ≠ t` on `bridge_CX` is shown DOING WORK: at `c = t` the two dictionaries really do differ,
 and they differ in the KINDS rather than the indices, which is the shape a reader would not guess.
 -/
 
-/-- ⚠ AT `c = t` THE BRIDGE IS FALSE.  `mk2`'s `<` test fails and swaps to `[⟨q,X⟩, ⟨q,Z⟩ ]`;
+/-- AT `c = t` THE BRIDGE IS FALSE.  `mk2`'s `<` test fails and swaps to `[⟨q,X⟩, ⟨q,Z⟩ ]`;
 `mergeSort` is stable and keeps `[⟨q,Z⟩, ⟨q,X⟩]`.  Same qubits, opposite kinds. -/
 theorem bridge_CX_needs_distinct :
     symAt [] [] 0 (.CX (.lit 0) (.lit 0)) ≠ gndAt [] [] 0 (.CX (.lit 0) (.lit 0)) := by
-  -- ⚠ NOT `decide`: the `Decidable` instance gets stuck on `mergeSort` under a `GExpr.eval`.
+  -- NOT `decide`: the `Decidable` instance gets stuck on `mergeSort` under a `GExpr.eval`.
   --   And NOT `native_decide` — this repo does not admit it.
   simp [symAt, gndAt, gateRotsSym, cxRotsSym, GateS.eval, gateRots, cnotGate, mk2,
         RotSym.eval, toN, angExp, PReg.offset, nexpr_eval, List.mergeSort]
 
-/-- ★ …and it is satisfiable, so `bridge_CX` is not vacuous. -/
+/-- …and it is satisfiable, so `bridge_CX` is not vacuous. -/
 theorem bridge_CX_is_satisfiable :
     symAt [] [] 0 (.CX (.lit 0) (.lit 1)) = gndAt [] [] 0 (.CX (.lit 0) (.lit 1)) :=
   bridge_CX [] [] 0 (.lit 0) (.lit 1) (by decide)

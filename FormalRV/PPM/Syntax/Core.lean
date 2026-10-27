@@ -992,7 +992,7 @@ def Code4Code4_logicals : List PauliString :=
 /-- **40-check theorem**: every surgery PPM commutes with every
     extended logical operator.
 
-    **⚠ REVIEW FINDING (Iter 297, 2026-05-14, via Qiskit verification
+    **REVIEW FINDING (Iter 297, 2026-05-14, via Qiskit verification
     per John's directive)**: this 40-way commutation is also the
     SMOKING GUN that `Code4Code4_CNOT_surgery_schedule` does NOT
     implement a logical CNOT. If every PPM commutes with every

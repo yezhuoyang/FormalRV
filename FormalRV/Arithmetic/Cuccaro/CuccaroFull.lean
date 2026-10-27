@@ -30,7 +30,7 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Cuccaro.CuccaroCorrectness
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -514,7 +514,7 @@ generic 3-position version here. -/
 
 /-- **Algebraic UMA-after-MAJ identity (a-wire).**  Applying UMA to the
 state after a MAJ on the same triple restores the original `a` value at
-the a-wire.  ★ This is now the ONLY version: the closed 3-bit `decide` counterpart
+the a-wire.  This is now the ONLY version: the closed 3-bit `decide` counterpart
 `MAJ_then_UMA_restores_a` was deleted 2026-08-13 along with the duplicate `Fin n → Bool` gate
 semantics it was stated in (see the reap note in `CuccaroCorrectness.lean`). -/
 theorem cuccaro_UMA_undo_MAJ_a
@@ -872,4 +872,4 @@ The original SQIR placeholder axioms remain NOT closed; this tick
 delivers the COMPLETE symbolic semantic correctness of the
 exact-budget primitive adder. -/
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

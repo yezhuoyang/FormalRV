@@ -57,7 +57,7 @@ theorem czPhase_norm : czPhase * star czPhase = 1 := by
           ((1 + Complex.I) * (1 + -Complex.I)) := by ring
     _ = 1 := by rw [this]; ring_nf; rw [Complex.I_sq]; ring
 
-/-- ★ **The three quarters are `CZ`**, up to the phase `e^{iπ/4}`. -/
+/-- **The three quarters are `CZ`**, up to the phase `e^{iπ/4}`. -/
 theorem quarters_cz {A B : Square dim} (h : Tri A B 1) :
     rotOf (Real.pi / 4) (B * A) * (rotOf (-(Real.pi / 4)) B * rotOf (-(Real.pi / 4)) A) =
       czPhase • (eigP A + eigM A * B) := by
@@ -110,7 +110,7 @@ private theorem paulis_z2 (u v : Nat) :
     paulis dim [⟨u, .z⟩, ⟨v, .z⟩] = pad_u dim v σz * pad_u dim u σz := by
   simp [paulis_cons, FormalRV.QParamSpecPPM.GateDictionary.pauliMatrix]
 
-/-- ★ **The `CZ` block**: on a state clean on the three gadgets' resources, `CZ` and then the
+/-- **The `CZ` block**: on a state clean on the three gadgets' resources, `CZ` and then the
 three gadgets' junk. -/
 theorem czBlock_channel (M u v A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A₃ rr₃ p₃ q₃ : Nat)
     (hu : u < dim) (hv : v < dim) (huv : u ≠ v)

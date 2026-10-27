@@ -37,7 +37,7 @@
     §6  Non-vacuity: concrete `#guard`s and a `decide`-backed joint witness, with a NEGATIVE
         CONTROL at the adjacent depth (depth 3 converts, depth 4 does not).
 
-  ## ⚠ HONEST SCOPE — read before citing anything here
+  ## HONEST SCOPE — read before citing anything here
 
   * **`RAngleN` with `exp > 3` is NOT directly fault-tolerantly realizable.**  Nothing in this
     module lowers an extended rotation to a `PPMProg`.  The repo's lowering
@@ -149,7 +149,7 @@ theorem toRAngle?_val {r : RAngleN} {a : RAngle} (h : toRAngle? r = some a) : a.
   | 3 => simp [toRAngle?] at h; subst h; norm_num [RAngleN.val, RAngle.val]
   | (n + 4) => simp [toRAngle?] at h
 
-/-- **★★ THE TRUNCATION THEOREM.**  A depth-parametric angle is denotable by the EXISTING
+/-- **THE TRUNCATION THEOREM.**  A depth-parametric angle is denotable by the EXISTING
 four-constructor IR **iff its depth is at most 3**.  This is `Prims.RAngle_representable_iff`
 (`Descent/Prims.lean:811`) read at the new type; the obstruction is REUSED, not reproved. -/
 theorem RAngleN_representable_iff (r : RAngleN) :
@@ -376,7 +376,7 @@ def toRotProg? : RotNProg → Option RotProg
       | some L', some p' => some (L' :: p')
       | _, _ => none
 
-/-- **★★★ THE EXPRESSIBILITY THEOREM (list level).**  A list of extended rotations converts into
+/-- **THE EXPRESSIBILITY THEOREM (list level).**  A list of extended rotations converts into
 the EXISTING four-angle IR **iff its magic depth is at most 3**.  Both directions: `≤ 3` gives an
 actual `List Rot`, `≥ 4` gives `none`. -/
 theorem toRots?_isSome_iff (rs : List RotN) :
@@ -391,7 +391,7 @@ theorem toRots?_isSome_iff (rs : List RotN) :
       rw [max_le_iff, ← RotN.toRot?_isSome_iff, ← ih]
       cases hr : r.toRot? <;> cases ht : toRots? t <;> simp
 
-/-- **★★★ THE EXPRESSIBILITY THEOREM (program level).** -/
+/-- **THE EXPRESSIBILITY THEOREM (program level).** -/
 theorem toRotProg?_isSome_iff (p : RotNProg) :
     (toRotProg? p).isSome = true ↔ magicDepthProg p ≤ 3 := by
   induction p with
@@ -482,7 +482,7 @@ theorem rungAngle_val (d : Nat) : (rungAngle d).val = Real.pi / 2 ^ (d + 2) := r
 
 theorem rungAngle_exp (d : Nat) : (rungAngle d).exp = d + 2 := rfl
 
-/-- **★★★ EVERY RUNG IS EXPRESSIBLE IN `RAngleN`** — at every distance, with no error term and no
+/-- **EVERY RUNG IS EXPRESSIBLE IN `RAngleN`** — at every distance, with no error term and no
 synthesis obligation at the SYNTAX level.  This is trivial by construction, and that triviality is
 exactly the deliverable: the depth-parametric IR can NAME the exact QFT, whereas
 `Prims.QFTinv_rung_not_representable` says the four-angle IR cannot from `d = 2` on. -/
@@ -496,7 +496,7 @@ theorem rungAngle_RAngle_representable_iff (d : Nat) :
   simpa [rungAngle_val] using FormalRV.Descent.Prims.QFTinv_rung_representable_iff d
 
 /-- The negative form, REUSED from `Prims.QFTinv_rung_not_representable` (`Prims.lean:860`).
-⚠ SINGLE-angle statement — see the header's honest scope. -/
+SINGLE-angle statement — see the header's honest scope. -/
 theorem rungAngle_not_RAngle (d : Nat) (hd : 2 ≤ d) (a : RAngle) : a.val ≠ (rungAngle d).val := by
   rw [rungAngle_val]
   exact FormalRV.Descent.Prims.QFTinv_rung_not_representable d hd a
@@ -523,12 +523,12 @@ theorem iqftRungAngles_magicDepth_ge (m : Nat) (hm : 2 ≤ m) :
   have he : (rungAngle (m - 1)).exp = (m - 1) + 2 := rfl
   omega
 
-/-- **★★ THE ASYMMETRY, IN ONE STATEMENT.**  For `m ≥ 3` the exact `m`-wire inverse QFT is
+/-- **THE ASYMMETRY, IN ONE STATEMENT.**  For `m ≥ 3` the exact `m`-wire inverse QFT is
 * NAMEABLE in the depth-parametric IR at every rung, exactly, with no error term; and
 * OUT of the depth-3 truncation, hence not expressible in the existing four-angle `RAngle` IR.
 
 Making the depth a PARAMETER is therefore necessary and sufficient to state the exact QFT at this
-tier.  ⚠ This says nothing about FAULT-TOLERANT realizability of the extended angles — that is the
+tier.  This says nothing about FAULT-TOLERANT realizability of the extended angles — that is the
 M4 synthesis contract, not delivered here. -/
 theorem exact_iqft_expressible_but_not_at_depth_three (m : Nat) (hm : 3 ≤ m) :
     (∀ d, ∃ r : RAngleN, r.val = Real.pi / 2 ^ (d + 2)) ∧

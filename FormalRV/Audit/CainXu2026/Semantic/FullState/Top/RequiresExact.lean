@@ -504,7 +504,7 @@ structure CxTopReq (v : String → Nat) (T tb : Nat → Nat) : Prop where
   gb : v "gSep" = v "bits"
   pb : v "pieceLen" = v "bits"
 
-/-- ★★ CainXu's parsed top `requires`, from its numbers: the production decoders read backwards -/
+/-- CainXu's parsed top `requires`, from its numbers: the production decoders read backwards -/
 theorem cx_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))

@@ -2,7 +2,7 @@ import FormalRV.Core.Gate
 import FormalRV.Framework.PaperClaims
 import FormalRV.Arithmetic.Correctness
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -562,4 +562,4 @@ def Lookup.multi_iteration_xor_value_via_address_and
              (Lookup.effective_addr addr flips n_addr) n_addr)
           (Lookup.multi_iteration_xor_value_via_address_and ctrl addr n_addr rest p)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

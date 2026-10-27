@@ -13,13 +13,13 @@
 
   `shiftMap b F` is the missing half: `F` acting on the band starting at `b`.
 
-  ★★ **THE CONVENTION IS `Arithmetic/GateShift.lean`'s, DELIBERATELY.**  That file already shifts a
+  **THE CONVENTION IS `Arithmetic/GateShift.lean`'s, DELIBERATELY.**  That file already shifts a
   `Gate` (`shiftGate b`, `applyNat_shiftGate`), and it reads a shifted state as `fun j => f (j + b)`
-  at index `i - b` under `b ≤ i`.  ⚠ There is ALSO a `QParam.GateLang.gateShift` with the OPPOSITE
+  at index `i - b` under `b ≤ i`.  There is ALSO a `QParam.GateLang.gateShift` with the OPPOSITE
   argument order (`off + q`), so index expressions from the two lanes are not syntactically equal.
   Matching `GateShift` keeps this file on one side of that split rather than inventing a third.
 
-  ⚠ **§2's `shiftMap_comp` NEEDS NO SIDE CONDITION**, which is the fact that makes the whole
+  **§2's `shiftMap_comp` NEEDS NO SIDE CONDITION**, which is the fact that makes the whole
   approach work: a composite map shifts by shifting each factor, so `vAll`-style chains transport
   factor by factor with nothing to discharge.
 
@@ -136,8 +136,8 @@ theorem Frames_shiftMap (b B : Nat) (F : (Nat → Bool) → (Nat → Bool)) (h :
 
 /-! ## §V ANTI-VACUITY — the shift is not the identity, and `b = 0` is not the general case
 
-★ `shiftMap` genuinely moves the band: `cxA 0 1` shifted by `2` writes wire `3`, not wire `1`.
-★ And §4's bounds really do move — a map framed at `B` is framed at `b + B` and NOT at `B`, so a
+`shiftMap` genuinely moves the band: `cxA 0 1` shifted by `2` writes wire `3`, not wire `1`.
+And §4's bounds really do move — a map framed at `B` is framed at `b + B` and NOT at `B`, so a
 row cannot reuse the unshifted side condition. -/
 
 section AntiVacuity

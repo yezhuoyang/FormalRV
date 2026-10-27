@@ -21,7 +21,7 @@
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness
 import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -69,4 +69,4 @@ theorem controlledModAddConst_correct
   controlledModAddConstGate_correct bits N c x controlBit controlIdx flagIdx
     hbits hN_pos hN hx hc_pos hc hcontrolIdx hflagIdx
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

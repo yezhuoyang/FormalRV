@@ -175,7 +175,7 @@ theorem framesIn_revAct (k : Nat) (hk : k ≤ J) : FramesIn (OffBand off J) (rev
         (framesIn_update _ _ _ (h _ (by omega) (by omega)))
     exact H g s b hs
 
-/-- ★ an adder of width `J + 2` at `off` leaves every wire outside `[off, off + 3(J + 2))` alone,
+/-- an adder of width `J + 2` at `off` leaves every wire outside `[off, off + 3(J + 2))` alone,
 below the band as well as above it -/
 theorem framesIn_addAct_out : FramesIn (OffBand off J) (addAct off J) := by
   have h := offBand_not off J
@@ -238,7 +238,7 @@ theorem trunc_writeAll (Q : Inst) (z : Nat) (L : Nat → Bool)
     trunc Q.dim (writeAll (spectW Q) z.testBit L) = writeAll (spectW Q) z.testBit L :=
   trunc_of_high _ (fun i hi ↦ writeAll_high Q z L hL i hi)
 
-/-- ★ kick, adder, unkick on a spectator label: the gradient rail becomes
+/-- kick, adder, unkick on a spectator label: the gradient rail becomes
 `(kickWord + k) % 2^g` and nothing else changes -/
 theorem trip_labZ (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w)
     (z x k : Nat) :
@@ -268,7 +268,7 @@ theorem stage_lab (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (x k : Nat)
     rw [update_stage_hi Q G u hu x k hx, update_stage_self Q G u hu x k hx,
       update_stage_rec Q G u hu x k hx]
 
-/-- ★ the stage on a spectator label -/
+/-- the stage on a spectator label -/
 theorem stage_labZ (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (z x k : Nat)
     (hx : x < 2 ^ (Q.w - 1 - u)) (hi : Bool) :
     update (update (labZ Q z u u ((if hi then 2 ^ (Q.w - 1 - u) else 0) + x) k) (dataW Q u)

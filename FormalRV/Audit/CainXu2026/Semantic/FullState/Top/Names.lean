@@ -9,13 +9,13 @@ set_option maxHeartbeats 1000000
 so the production decoders of the top `requires` and the production success bound apply to it as
 they stand. `cxModExp`'s `requires` is read with the same table. -/
 
-namespace CxTop
+namespace FormalRV.Audit.CainXu2026.CxTop
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Audit.CainXu2026.ProgramProof (cxDefs cxTopReq)
-open CxFullLeaves (cxNewDefs)
+open FormalRV.Audit.CainXu2026.CxFullLeaves (cxNewDefs)
 
 qparmspec_def sTop from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cainxu2026"
 
@@ -50,4 +50,4 @@ theorem modexp_req_of (F : Nat) (c : Ctx)
 #verify_clean top_event_eq
 #verify_clean modexp_req_of
 
-end CxTop
+end FormalRV.Audit.CainXu2026.CxTop

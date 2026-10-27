@@ -124,7 +124,7 @@ theorem pW_bind (v : String → Nat) (s : String) (n : Nat)
     Ne.symm h.2.2.2.2.2.2.1, Ne.symm h.2.2.2.2.2.2.2.1, Ne.symm h.2.2.2.2.2.2.2.2.1,
     Ne.symm h.2.2.2.2.2.2.2.2.2.1, Ne.symm h.2.2.2.2.2.2.2.2.2.2]
 
-/-- ★ `cWidthApprox(n)` is `n` primes' records and the tail's -/
+/-- `cWidthApprox(n)` is `n` primes' records and the tail's -/
 theorem cwa_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (N : SExpr) (n : Nat) (hn : SExpr.evalF gDefs (F + 1) c N = (n : ℂ)) (hD : 2 ≤ v "D")
     (hcl : v "cl" ≤ v "D") (ha : 2 ≤ v "W3a") :
@@ -207,7 +207,7 @@ theorem rowFuel_tv (F : Nat) (u : String → Nat) :
   unfold TailFramed.rowFuel HoareTailRow.tailFuel HoareLoop1LookupAgreement.fuel
   simp (disch := decide) only [tv_ne]
 
-/-- ★ the row's fuel: the prime loop's fuel and the tail's alike -/
+/-- the row's fuel: the prime loop's fuel and the tail's alike -/
 def aFuel (F : Nat) (u : String → Nat) : Nat := F + pFuel 0 u + TailFramed.rowFuel 0 u
 
 theorem aFuel_p (F : Nat) (u : String → Nat) :

@@ -74,7 +74,7 @@ theorem c_eval_condNotCom (k : Nat) (Cb : BaseCom dim) (ρ : Square dim) :
     c_eval (condNotCom k Cb) ρ = recFlip k (c_eval (Com.meas k Cb Com.cskip) (recFlip k ρ)) := by
   simp only [condNotCom, recFlip, recFlipCom, c_eval_useq]
 
-/-- ★ **The located error rates of the PPM machine**, one per kind of location. -/
+/-- **The located error rates of the PPM machine**, one per kind of location. -/
 structure LocRates where
   /-- a logical measurement, a `|Y+>` preparation, a gate leaf -/
   pL : ℝ
@@ -116,7 +116,7 @@ theorem locRate_eq (rs : LocRates) (x : QParamPPMAST) (hx : isLeaf x = true) :
   | prepAutoCcz a => simp [locRate, countL, countT]
   | _ => simp [isLeaf] at hx
 
-/-- ★ **The noise at one location of rate `p`**: a channel, trace preserving, within `2·p` of the
+/-- **The noise at one location of rate `p`**: a channel, trace preserving, within `2·p` of the
 identity on every observable.  `‖(Nl − id)(ρ)‖₁ ≤ 2·p·tr ρ`. -/
 structure LocNoise (p : ℝ) (Nl : Square dim → Square dim) : Prop where
   chan : Chan Nl
@@ -131,7 +131,7 @@ theorem locNoise_id {p : ℝ} (hp : 0 ≤ p) : LocNoise p (id : Square dim → S
     simp only [id, sub_self, Matrix.mul_zero, Matrix.trace_zero, norm_zero]
     positivity⟩
 
-/-- ★ **A location that fails with probability `p ≤ 1`**, applying some trace-preserving channel
+/-- **A location that fails with probability `p ≤ 1`**, applying some trace-preserving channel
 `Ψ`, is noise of rate `p`. -/
 theorem locNoise_stochastic {Ψ Nl : Square dim → Square dim} {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1)
     (hΨ : Chan Ψ) (hΨt : ∀ σ : Square dim, (Ψ σ).trace = σ.trace)
@@ -142,7 +142,7 @@ theorem locNoise_stochastic {Ψ Nl : Square dim → Square dim} {p : ℝ} (h0 : 
     ring
   · exact LocationNoise.stochastic_within h0 hΨ hN ρ hρ O hO
 
-/-- ★★ **A located realisation of a ground program on a machine with the rates `rs`**, at the
+/-- **A located realisation of a ground program on a machine with the rates `rs`**, at the
 allocator's placement and cursor; the last index counts its idle locations.  Each step is the
 ideal step followed by the noise of its location; idle noise sits anywhere between steps. -/
 inductive LocatedAs (rs : LocRates) (ae : ArrEnv) (dim : Nat) (env : VarEnv) :
@@ -185,7 +185,7 @@ inductive LocatedAs (rs : LocRates) (ae : ArrEnv) (dim : Nat) (env : VarEnv) :
 
 /-! ## Accumulation -/
 
-/-- ★ **The located sum** `pL·N_L + pT·N_T + pI·v` of a ground program with `v` idle locations. -/
+/-- **The located sum** `pL·N_L + pT·N_T + pI·v` of a ground program with `v` idle locations. -/
 def locSum (rs : LocRates) (x : QParamPPMAST) (v : Nat) : ℝ :=
   rs.pL * countL x + rs.pT * countT x + rs.pI * v
 
@@ -258,7 +258,7 @@ theorem conj_step {F M I : Square dim → Square dim} {L : ℝ} (cF : Chan F)
     have h := er _ (cF.psd ρ hρ) O' hO'
     rwa [tF] at h
 
-/-- ★★★ **Located errors add.**  A located realisation of an allocated ground program is a channel
+/-- **Located errors add.**  A located realisation of an allocated ground program is a channel
 within `2·(pL·N_L + pT·N_T + pI·v)` of the ideal one on every observable; and the ideal channel is
 trace non-increasing. -/
 theorem LocatedAs.close {rs : LocRates} (hrs : rs.Nonneg) {ae : ArrEnv} {env : VarEnv}
@@ -405,7 +405,7 @@ theorem LocatedAs.ideal_leaf {rs : LocRates} (hrs : rs.Nonneg) {ae : ArrEnv} {en
     LocatedAs rs ae dim env cfg s s' x (c_eval C) 0 :=
   LocatedAs.leaf (Nl := id) hx hA (locNoise_id (locRate_nonneg hrs x)) hc
 
-/-- ★★ **The noise specification is satisfiable**: the ideal program, with no noise and no idle
+/-- **The noise specification is satisfiable**: the ideal program, with no noise and no idle
 location, is a located realisation, whenever each allocated leaf command is a channel. -/
 theorem LocatedAs.ideal {rs : LocRates} (hrs : rs.Nonneg) {ae : ArrEnv} {env : VarEnv}
     {cfg : Placement} {s s' : ACursor} {x : QParamPPMAST} {C : BaseCom dim}
@@ -451,7 +451,7 @@ local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
 variable {dim : Nat}
 
-/-- ★ **The machine's located realisations of a `.qppm` program at a parameter point**, with at
+/-- **The machine's located realisations of a `.qppm` program at a parameter point**, with at
 most `V` idle locations: instantiate, resolve, scope — as `groundDenote` does — and realise the
 scoped program on a machine with the rates `rs`. -/
 def LocatedGround (rs : LocRates) (policy : Synthesis.Policy) (genv : PPMGadgetEnv) (f F : Nat)
@@ -463,7 +463,7 @@ def LocatedGround (rs : LocRates) (policy : Synthesis.Policy) (genv : PPMGadgetE
     LocatedAs rs ae dim [] (rootCfg ab mb ma) rootCursor s' (QParamPPMAST.seqAll outs) N v ∧
     v ≤ V
 
-/-- ★★★ **A located realisation is within the located sum of the ideal program.** -/
+/-- **A located realisation is within the located sum of the ideal program.** -/
 theorem locatedGround_close {rs : LocRates} (hrs : rs.Nonneg) {policy : Synthesis.Policy}
     {genv : PPMGadgetEnv} {f F : Nat} {ae : ArrEnv} {ab mb ma : Nat} {env : VarEnv}
     {p : QParamPPMAST} {actual : BaseCom dim} {N : Square dim → Square dim} {V : Nat}
@@ -502,7 +502,7 @@ theorem locatedGround_close {rs : LocRates} (hrs : rs.Nonneg) {policy : Synthesi
         have hm := locSum_mono hrs (QParamPPMAST.seqAll outs) hvV
         exact (err ρ hρ O hO).trans (mul_le_mul_of_nonneg_right (by linarith) hr)
 
-/-- ★★★ **The located realisation is charged the instantiated program's counts.**  Every located
+/-- **The located realisation is charged the instantiated program's counts.**  Every located
 realisation with at most `V` idle locations is within `2·(pL·N_L + pT·N_T + pI·V)` of the ideal
 channel on every observable, where `N_L`, `N_T` are counted on the instantiated program `G`, each
 synthesis request of depth `d` charged `wL d`, `wT d`. -/
@@ -592,7 +592,7 @@ theorem dObs_two_sub {D : Nat} {P : Square dim} (h0 : P.PosSemidef) (hP : DObs D
     rw [Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul, this, Matrix.one_mul,
       Matrix.mul_one]⟩
 
-/-- ★ **The halving argument.**  Between states of equal trace, the Born weight of a positive
+/-- **The halving argument.**  Between states of equal trace, the Born weight of a positive
 data observable `P ≤ 1` moves by at most half the bound: `tr(PΔ) = ½·tr((2P − 1)Δ)`. -/
 theorem DClose.born_half {D : Nat} {ε : ℝ} {X Y P : Square dim} (h : DClose D ε X Y)
     (h0 : P.PosSemidef) (hP : DObs D P) (htr : X.trace = Y.trace) :
@@ -609,7 +609,7 @@ theorem DClose.born_half {D : Nat} {ε : ℝ} {X Y P : Square dim} (h : DClose D
   rw [Complex.sub_re] at h3
   linarith
 
-/-- ★★ **The outcome columns transport with half the error**, between states of equal trace.
+/-- **The outcome columns transport with half the error**, between states of equal trace.
 Every outcome form (`prCmp`, `prPred`, `and`) gets the half bound. -/
 theorem outcomes_transport_half {D : Nat} {ε : ℝ} (de : DefEnv) (fuel : Nat) (c : Ctx)
     {ρ σ : DensityMat dim} (hdim : D ≤ dim) (hclose : DClose D ε ρ σ)
@@ -636,7 +636,7 @@ theorem dObs_zero {D : Nat} : DObs D (0 : Square dim) :=
 
 /-! ## The located row -/
 
-/-- ★ **The meaning of a row on the located-noise machine**, for a realisation `N`:
+/-- **The meaning of a row on the located-noise machine**, for a realisation `N`:
 `TraceNormRow` with `N` for the channel (the shape of `NoisyRow`). -/
 def LocatedRow (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim D : Nat)
     (pool : List Nat) (E : Option SExpr) (N : Square dim → Square dim) : Prop :=
@@ -651,7 +651,7 @@ theorem locatedRow_iff_noisyRow (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : 
     (pool : List Nat) (E : Option SExpr) (N : Square dim → Square dim) :
     LocatedRow b de fuel c dim D pool E N ↔ NoisyRow b de fuel c dim D pool E N := Iff.rfl
 
-/-- ★★★ **The located row, from the pass chain and the located bound.**  `h` is the pass chain's
+/-- **The located row, from the pass chain and the located bound.**  `h` is the pass chain's
 approximate contract for the ideal program `C`, within the synthesis error `ε`; `hN` bounds the
 realisation `N` against `C` by `2·lam` on every observable; `hT` is the physical statement that the
 machine's run preserves the trace of a valid input.  The trace norm is bounded by `Et ≥ ε + 2·lam`;
@@ -707,7 +707,7 @@ open scoped ComplexOrder
 
 variable {dim : Nat}
 
-/-- ★★★ **The located row in a context that adds names the source row does not read.**  The pass
+/-- **The located row in a context that adds names the source row does not read.**  The pass
 chain's contract `h` is read in `c`; the printed row in `c'`, which agrees with `c` off `S`. -/
 theorem locatedRow_ext {src row : SpecBlock} {de : DefEnv} {fuel : Nat} {c c' : Ctx} {D : Nat}
     {pool : List Nat} {ε lam : ℝ} {C : BaseCom dim} {N : Square dim → Square dim}
@@ -766,13 +766,13 @@ open FormalRV.QParamSpecPPM.SpecSyntaxEquality
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthL ctDepthT ctPolicy_within ctPolicy_callFree)
 open scoped ComplexOrder
 
-/-- ★ `pL * N_L + pT * N_T + pI * N_I`, the rates and counts named by the global noise
+/-- `pL * N_L + pT * N_T + pI * N_I`, the rates and counts named by the global noise
 specification. -/
 def lsumE : SExpr :=
   .add (.add (.mul (.var "pL") (.var "N_L")) (.mul (.var "pT") (.var "N_T")))
     (.mul (.var "pI") (.var "N_I"))
 
-/-- ★ **The printed term is at least the located sum**, at any counts its `N_L`, `N_T`, `N_I`
+/-- **The printed term is at least the located sum**, at any counts its `N_L`, `N_T`, `N_I`
 bound. -/
 theorem lsum_value (de : DefEnv) (F : Nat) (c : Ctx) (pL pT pI : ℝ) (xL xT xI : ℂ)
     (hL0 : 0 ≤ pL) (hT0 : 0 ≤ pT) (hI0 : 0 ≤ pI)
@@ -793,7 +793,7 @@ theorem lsum_value (de : DefEnv) (F : Nat) (c : Ctx) (pL pT pI : ℝ) (xL xT xI 
 /-- The names the located noise specification binds. -/
 def locNames : List String := ["pL", "pT", "pI", "N_L", "N_T", "N_I"]
 
-/-- ★ **A row's context with the located noise specification's names bound**: the rates `pL`,
+/-- **A row's context with the located noise specification's names bound**: the rates `pL`,
 `pT`, `pI`, the program's step counts `N_L`, `N_T` and the idle bound `N_I`. -/
 noncomputable def withLoc (c : Ctx) (pL pT pI : ℝ) (xL xT xI : ℂ) : Ctx :=
   (((((c.withVar "N_I" xI).withVar "N_T" xT).withVar "N_L" xL).withVar "pI" (pI : ℂ)).withVar
@@ -825,7 +825,7 @@ theorem withLoc_arr (c : Ctx) (pL pT pI : ℝ) (xL xT xI : ℂ) :
 theorem withLoc_recBase (c : Ctx) (pL pT pI : ℝ) (xL xT xI : ℂ) :
     (withLoc c pL pT pI xL xT xI).recBase = c.recBase := rfl
 
-/-- ★★★★ **A located realisation is within the located sum of its counted steps.**  On a machine
+/-- **A located realisation is within the located sum of its counted steps.**  On a machine
 with the rates `rs`, every located realisation `N` of the program under the Clifford+T policy, with
 at most `V` idle locations, is a channel within `2·(pL·nL + pT·nT + pI·V)` of the ideal program on
 every observable, for step counts `nL`, `nT` at most the values of the program's count expressions
@@ -860,7 +860,7 @@ theorem located_counts_printed {dim : Nat} {rs : LocRates} (hrs : rs.Nonneg)
   rw [← Lin.toExpr_val] at sL sT
   exact ⟨cN, trC, _, _, sL, sT, hb⟩
 
-/-- ★★★★ **A located realisation is within twice the printed term.**  In any context `c'` that
+/-- **A located realisation is within twice the printed term.**  In any context `c'` that
 binds the six names — the rates, `N_L` and `N_T` at least the program's count expressions, `N_I` at
 least the idle bound `V` — the realisation is within `2 · (pL * N_L + pT * N_T + pI * N_I)` of the
 ideal program on every observable. -/

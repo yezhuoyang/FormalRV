@@ -13,7 +13,7 @@ import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderClassicalBridge
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -171,4 +171,4 @@ example :
   | 2, _ => refine ⟨?_, ?_, ?_⟩ <;> decide
   | _ + 3, h => omega
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

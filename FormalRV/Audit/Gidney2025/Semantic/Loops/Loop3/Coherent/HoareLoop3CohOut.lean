@@ -98,7 +98,7 @@ theorem mzBaseE_value : SExpr.evalF l3Defs F ck mzBaseE = ((mzB v : Nat) : ℂ) 
     HoareLoop3Layout.stepSize HoareLoop3State.recordCount
   omega
 
-/-- ★ Every band of the `ensures` writer other than the records. -/
+/-- Every band of the `ensures` writer other than the records. -/
 theorem out_bands :
     (Band.range .q (.lit 0) (.var "cb")).wires l3Defs F ck = strideWires 0 1 (v "cb") ∧
     (Band.range .q endE (.var "dim")).wires l3Defs F ck =
@@ -140,7 +140,7 @@ theorem out_bands :
         (vv "ell")) (lit 1))
     rwa [show mzB v + v "ell" + 1 - mzB v = v "ell" + 1 by omega] at this
 
-/-- ★ The `ensures` records sit at the given band's wires. -/
+/-- The `ensures` records sit at the given band's wires. -/
 theorem out_rec : recB.wires l3Defs (F + 1) ck = givenW v := by
   have vv (fl : Nat) (s : String) := valN_var l3Defs fl ck s (v s) (hw s)
   have lit (fl n : Nat) := valN_lit l3Defs fl ck n
@@ -230,7 +230,7 @@ variable (F : Nat) (ck : Ctx) (v : String → Nat) (hw : ∀ s, ck.lookupVar s =
   (hG : 2 * (v "W3a" - 2) + v "W3b" + 10 ≤ F + 1)
 include hw hpg ha hcap hG
 
-/-- ★ The `ensures` writer's label at a member. -/
+/-- The `ensures` writer's label at a member. -/
 theorem out_basis (hT : T.At ck) (hp1 : 1 < T.pr (v "i")) :
     basisOf l3Defs (F + 1) ck outW (fun _ ↦ false) =
     outLab v (HoareUnloop3Coherent.oldN T (v "w3") (v "i") (v "dlog") (v "W3a" - 2)) (v "rec")
@@ -296,7 +296,7 @@ variable (v : String → Nat) (h : HoareLoop3Layout.Layout v) (T : Tables)
   (hmod : v "modulus" = T.pr (v "i"))
 include h hmod
 
-/-- ★ The trips' phase at the stage-order key of a given reading is the parsed `l3Phase`. -/
+/-- The trips' phase at the stage-order key of a given reading is the parsed `l3Phase`. -/
 theorem phase_eq (rec d : Nat) :
     phaseAt T v (nRec v)
         (RecordOrderSelection.reorderReading (tripsW v (v "W3a" - 2)) (givenW v) rec) d =

@@ -46,7 +46,7 @@ def reqCountT (ae : ArrEnv) (w : Nat → Nat) : QParamPPMAST → Nat
 def PolicyWithin (ae : ArrEnv) (pol : Synthesis.Policy) (wL wT : Nat → Nat) : Prop :=
   ∀ q b, pol q = some b → countL b ≤ wL (q.exp.eval [] ae) ∧ countT b ≤ wT (q.exp.eval [] ae)
 
-/-- ★ **Resolution charges a request at most its declaration.** -/
+/-- **Resolution charges a request at most its declaration.** -/
 theorem resolve_count {ae : ArrEnv} {pol : Synthesis.Policy} {wL wT : Nat → Nat} (hpol : PolicyWithin ae pol wL wT) :
     ∀ (x x' : QParamPPMAST), Synthesis.resolve pol x = some x' →
       countL x' ≤ reqCountL ae wL x ∧ countT x' ≤ reqCountT ae wT x
@@ -136,7 +136,7 @@ theorem reqCountT_seqAll (ae : ArrEnv) (w : Nat → Nat) : ∀ L : List QParamPP
         reqCountT, reqCountT_seqAll ae w (y :: L)]
       simp
 
-/-- ★ **Resolving a ground list charges each request at most its declaration.** -/
+/-- **Resolving a ground list charges each request at most its declaration.** -/
 theorem rsv_count {ae : ArrEnv} {pol : Synthesis.Policy} {wL wT : Nat → Nat} (hpol : PolicyWithin ae pol wL wT) :
     ∀ (G G' : List QParamPPMAST), rsv pol G = some G' →
       (G'.map countL).sum ≤ (G.map (reqCountL ae wL)).sum ∧
@@ -208,7 +208,7 @@ theorem CallFree_substE (avoid : List String) : ∀ (σ : List (String × GExpr)
   | σ, .prepAutoCcz _ => by
       simp [QParamPPMAST.substEWithAvoid, CallFree]
 
-/-- ★ **The resource scoper preserves both counts** of a call-free instruction. -/
+/-- **The resource scoper preserves both counts** of a call-free instruction. -/
 theorem inlineAt_count (genv : PPMGadgetEnv) :
     ∀ (fuel : Nat) (base : GExpr) (am : AMap) (x : QParamPPMAST) (r : Result),
       CallFree x = true → inlineAt genv fuel base am x = some r →
@@ -283,7 +283,7 @@ theorem inlineAt_count (genv : PPMGadgetEnv) :
     | frameC r => simp [inlineAt] at h
     | ppmRot _ _ _ _ _ _ _ _ => simp [inlineAt] at h
 
-/-- ★ **Scoping a call-free ground list preserves both counts.** -/
+/-- **Scoping a call-free ground list preserves both counts.** -/
 theorem scopeL_count (genv : PPMGadgetEnv) (fuel : Nat) :
     ∀ (L : List QParamPPMAST) (base : GExpr) (am : AMap) (outs : List QParamPPMAST) (b : GExpr)
       (am' : AMap), (∀ x ∈ L, CallFree x = true) →
@@ -307,7 +307,7 @@ theorem scopeL_count (genv : PPMGadgetEnv) (fuel : Nat) :
 theorem pow_mono_one {p : ℝ} (hp : 0 ≤ p) {m n : Nat} (h : m ≤ n) : (1 + p) ^ m ≤ (1 + p) ^ n :=
   pow_le_pow_right₀ (by linarith) h
 
-/-- ★★★ **The machine's realisation is charged the instantiated program's counts.**  Every
+/-- **The machine's realisation is charged the instantiated program's counts.**  Every
 realisation of the program on a machine with the noise rates `ns` is within
 `(1 + pL)^N_L · (1 + pT)^N_T − 1` of the ideal channel on every observable, where `N_L`, `N_T` are
 counted on the instantiated program `G`, each synthesis request of depth `d` charged `wL d`,

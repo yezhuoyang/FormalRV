@@ -62,7 +62,7 @@ private theorem emod_le_self_of_nonneg {D T : ℤ} (hD : 0 ≤ D) (hT : 0 < T) :
   have := mul_nonneg hT.le (Int.ediv_nonneg hD hT.le)
   omega
 
-/-- ★ A word that differs from another by an integer `D` up to a multiple of `T` is within cyclic
+/-- A word that differs from another by an integer `D` up to a multiple of `T` is within cyclic
 distance `|D|` of it. -/
 theorem devNum_le_natAbs (T a b : ℕ) (D m : ℤ) (h : (a : ℤ) = b + D + T * m) :
     devNum T a b ≤ D.natAbs := by

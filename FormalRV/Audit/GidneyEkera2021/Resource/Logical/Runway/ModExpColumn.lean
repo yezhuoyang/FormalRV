@@ -293,7 +293,7 @@ theorem gModExpIdealLoaded_rw_R_count_parsed (dim we wm Wv b g p nm nwm tsz : Na
   · show ((modExpRwCost we wm Wv b g p nm nwm tsz tT).meas : ℤ) = _
     rw [f5]; exact toI_of_natCast_eq hml
 
-/-- ★ the `gModExpIdealLoaded` column -/
+/-- the `gModExpIdealLoaded` column -/
 theorem gModExpIdealLoaded_rw_R_count_parsed_holds (dim we wm Wv b g p nm nwm tsz : Nat)
     (tT tB : Nat → Nat) (hb : 0 < b) (hg : 0 < g) (hgp : g ≤ p)
     (hnw : (nwm - 1) * wm ≤ vwWidthN ((b + g - 1) / g) g p) (hw2 : 2 ≤ we + wm) (env : VarEnv)

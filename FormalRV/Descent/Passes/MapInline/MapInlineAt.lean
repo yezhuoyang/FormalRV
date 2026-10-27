@@ -331,7 +331,7 @@ theorem find_map_pair (f : String → Nat) (x : String) : ∀ (L : List String),
         · simp [hx]
         · simp [hx, Ne.symm h]
 
-/-- ★ **A map frozen at `env`** reads `#i` and nothing else, every other name at its value in
+/-- **A map frozen at `env`** reads `#i` and nothing else, every other name at its value in
 `env`. -/
 theorem freeze_eval (y : GExpr) (env env₂ : VarEnv) (w : Nat) :
     (match (MapExpr.gen y).freeze env ae with
@@ -513,7 +513,7 @@ structure LibOK (G : GadgetEnv) : Prop where
   embed : ∀ d ∈ G, noEmbed d.body = true
   params : paramsOK G
 
-/-- ★ **The elaborator's placed callee body** is the body with its formals bound to the arguments'
+/-- **The elaborator's placed callee body** is the body with its formals bound to the arguments'
 values, placed by a frozen map whose wires are the call's map read at the caller's environment:
 the identity when the map is, else the map frozen there. -/
 theorem callBody_frozen {env : VarEnv} {d : GadgetDef} {args : List GExpr} {y : GExpr} {b : Circ}
@@ -574,7 +574,7 @@ section Exec
 
 variable {G : GadgetEnv} {ae : ArrEnv} {dim : Nat} {env : VarEnv} {off : Nat} {C : BaseCom dim}
 
-/-- ★ **Execution at every fuel from `f` on**: `GAt` is `∃ f, AtFrom f`. -/
+/-- **Execution at every fuel from `f` on**: `GAt` is `∃ f, AtFrom f`. -/
 def AtFrom (G : GadgetEnv) (ae : ArrEnv) (dim : Nat) (f : Nat) (env : VarEnv) (off : Nat)
     (c : Circ) (C : BaseCom dim) : Prop :=
   ∀ g, f ≤ g → At G g ae dim env off c C
@@ -733,7 +733,7 @@ theorem atFrom_call {f : Nat} {n : String} {d : GadgetDef} {args : List GExpr} {
     (h : AtFrom G ae dim (f + 1) env off (.call n args m) C) : AtFrom G ae dim f env off b C :=
   fun g hg ↦ (at_call hd hr hb).mp (h (g + 1) (by omega))
 
-/-- ★ **A placed call executes as its callee's placed body.** -/
+/-- **A placed call executes as its callee's placed body.** -/
 theorem gAt_call {n : String} {d : GadgetDef} {args : List GExpr} {m : MapExpr} {b : Circ}
     (hd : G.find n = some d) (hr : isRev n = false) (hb : callBody ae env d args m = some b) :
     GAt G ae dim env off (.call n args m) C ↔ GAt G ae dim env off b C := by

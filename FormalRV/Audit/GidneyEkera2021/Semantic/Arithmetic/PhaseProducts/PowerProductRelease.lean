@@ -27,7 +27,7 @@ THE BLOCK, as the artifact states it (`GE2021.prog:908`), over the gadget declar
         resource  { toffoli: 0, t: 0, clifford: cliffPPRelease(k),
                     rot: 0, meas: measPPRelease(k) }
 
-★ It is the UNCOMPUTATION of `powerProduct` (§6): the whole `2^k`-wide power-product tree is
+It is the UNCOMPUTATION of `powerProduct` (§6): the whole `2^k`-wide power-product tree is
 measured away and the address band comes back untouched, at the cost of `2^k - k - 1` UNIFORM
 record bits.  It is the only MEASURING row in this paper's `powerProduct` spine, so the `assumes`
 is not a state the caller prepares out of `|0⟩` — it is the tree `powerProduct` left behind.
@@ -41,7 +41,7 @@ HOW IT IS PROVED, in the order the sections come:
        proves this at `gGadgets`; the body is a LEAF (no `Circ.call`), so the environment is
        inert, but the shipped statements PIN it — hence the five theorems are re-run here with
        `genv` abstract and instantiated at `geGadgets`.
-* §R2  the power-product WORD.  ⚠ The `.prog` `define`s the BIT (`ppSpec(k, a, S)`), and a band
+* §R2  the power-product WORD.  The `.prog` `define`s the BIT (`ppSpec(k, a, S)`), and a band
        writer needs the WORD; the block spells it inline as `Σ S < 2^k . ppSpec(k,a,S)*2^S`.
        `ppWordN` is that fold as a `Nat`, `testBit_ppWordN` says what its bits are.
 * §R3  the PARSE, pinned — `binders`/`assumes`/`ensures`/`qWidth`/`unit` by `rfl` against
@@ -52,7 +52,7 @@ HOW IT IS PROVED, in the order the sections come:
        address band rides).
 * §R5  the row over the ARTIFACT'S OWN BODY (`ppr_row_from_the_parse`), plus the two anti-vacuity
        halves: a witness point at `k = 2` and the block's own parsed `requires` HOLDING there.
-       ⚠ The row needs ONE condition the `requires` text does not state — that the gadget's
+       The row needs ONE condition the `requires` text does not state — that the gadget's
        declared record band `c: cb + 2^k - k - 1` ends inside `dim` — so that hypothesis is
        named, pinned as absent (`ppr_requires_is_the_parse`) and discharged at the witness
        (`ppr_record_band_fits_at_the_witness`) rather than quietly carried.
@@ -60,7 +60,7 @@ HOW IT IS PROVED, in the order the sections come:
        the artifact's `Circ.call`; `ppr_specCostOK` supplies the missing half — that the block's
        `resource` LINE denotes those numbers — with a negative control beside it.
 
-⚠ THE `requires` CARRIES NO `0 < k`, DELIBERATELY.  The circuit is correct at `k = 0` (both loops
+THE `requires` CARRIES NO `0 < k`, DELIBERATELY.  The circuit is correct at `k = 0` (both loops
 are empty and the trailing `X` clears the single wire holding the empty product), and the caller
 `ge2021Unlookup` cannot discharge `0 < halfLo(w)` at `w = 1`.  That is why §R4 needs
 `relAct_clears_pp_at_every_k` rather than Gidney-25's `relAct_clears_pp`, which assumes `0 < a`.
@@ -81,7 +81,7 @@ open FormalRV.Shor.Program.GateLang
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 
 open FormalRV.Framework
--- ⚠ `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
+-- `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
 open FormalRV.QParam (elabAt)
@@ -99,7 +99,7 @@ open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 
 /-! ## §R0 THE BLOCK, BOUND — the artifact, never a draft and never a hand-built `SpecBlock` -/
 
-/-- ★ THE TWO PAPERS' TRANSCRIPTIONS ARE THE SAME `Circ`.  `pprBody` is GE2021's pinned parse
+/-- THE TWO PAPERS' TRANSCRIPTIONS ARE THE SAME `Circ`.  `pprBody` is GE2021's pinned parse
 (`Resource/Chain.lean`), `ppRelBody` is Gidney-25's; they are DEFINITIONALLY equal, which is what
 lets §R1 reuse `Gidney2025.Semantic.PPReleaseLowering` instead of re-deriving it. -/
 theorem pprBody_eq_ppRelBody (K A P CB : GExpr) : pprBody K A P CB = ppRelBody K A P CB := rfl

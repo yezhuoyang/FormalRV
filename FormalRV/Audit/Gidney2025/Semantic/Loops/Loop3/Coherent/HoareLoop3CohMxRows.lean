@@ -136,7 +136,7 @@ theorem mx_family {ι : Type} (S : Finset ι) (a : ι → ℂ) (lab : ι → Nat
   unfold mxPhi
   ring
 
-/-- ★ The readout at an admitted pair is classical on its records. -/
+/-- The readout at an admitted pair is classical on its records. -/
 theorem mx_classical (f g : Nat → Bool) (hf : MxAdm v beta f) (hg' : MxAdm v beta g) :
     ClassicalOnWires (v "dim") (strideWires (v "cb") 1 (v "W"))
       (c_eval (mxChain (v "dim") (v "base") (v "stride") (v "cb") (v "W"))
@@ -171,7 +171,7 @@ theorem mx_classical (f g : Nat → Bool) (hf : MxAdm v beta f) (hg' : MxAdm v b
   rw [LinearMap.zero_apply, hD, sub_eq_zero] at hp
   exact hp
 
-/-- ★ The readout's branch rows at an admitted pair. -/
+/-- The readout's branch rows at an admitted pair. -/
 theorem mx_pair (k : Nat) (hk : k < 2 ^ v "W") (f g : Nat → Bool) (hf : MxAdm v beta f)
     (hg' : MxAdm v beta g) :
     keyBranch (v "dim") (strideWires (v "cb") 1 (v "W")) k

@@ -450,7 +450,7 @@ noncomputable def uqCom (dim W pb ps sl ss tOff : Nat) (T : Nat → Nat) :
             (Com.useq (Com.embedU (BaseUCom.CNOT ctl (anc + d)))
               (blockComg dim (anc + d) ctl (ab + d) (cb + 2 ^ (d + 1) - 2))))))
 
-/-- ★ the parsed call lowers to `uqCom` at every depth -/
+/-- the parsed call lowers to `uqCom` at every depth -/
 theorem uq_lower (d : Nat) : ∀ (f dim W ab anc pb ps sl ss ctl base tOff cb : Nat)
     (T : Nat → Nat) (aenv : ArrEnv), (∀ n, arrAt aenv "T" n = T n) →
     ∀ (eenv venv : List (String × Nat)),
@@ -479,7 +479,7 @@ theorem uq_lower (d : Nat) : ∀ (f dim W ab anc pb ps sl ss ctl base tOff cb : 
       geSegB_succ_elab]
     exact segElabStep_toBaseCom aenv dim venv d ab anc ctl cb _ _ _ _ l1 l2
 
-/-- ★★ **the row at every depth**, for any block with this row: each level's two depth-`d`
+/-- **the row at every depth**, for any block with this row: each level's two depth-`d`
 commands enter only through the row at the depth below. -/
 theorem uq_blockB {b : SpecBlock} {ctrlN : String} (B : UQBlock b ctrlN) (d : Nat) :
     ∀ (F dim W ab anc pb ps sl ss ctl base tOff cb : Nat) (T : Nat → Nat) (c : Ctx),
@@ -553,7 +553,7 @@ theorem uq_blockB {b : SpecBlock} {ctrlN : String} (B : UQBlock b ctrlN) (d : Na
     · exact block_of_not_req b newDefs (F + 2 * W + 2) dim c _ B.hbind
         (fun g hr ↦ hG (uq_geomN (F + 2 * W + 1) _ (hc.amp g) B.hN (B.hR ▸ hr)))
 
-/-- ★★ **`unaryQROMSegCoh`, the parsed call and its row, at every depth.** -/
+/-- **`unaryQROMSegCoh`, the parsed call and its row, at every depth.** -/
 theorem uq_parsedCall (d : Nat) : ∀ (F f dim W ab anc pb ps sl ss ctl base tOff cb : Nat)
     (T : Nat → Nat) (c : Ctx), Binds c (uqBinds dim d W ab anc pb ps sl ss ctl base tOff cb) →
     ∀ (aenv : ArrEnv), (∀ n, arrAt aenv "T" n = T n) →

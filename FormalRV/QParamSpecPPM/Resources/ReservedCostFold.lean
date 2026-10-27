@@ -71,10 +71,10 @@ theorem execution_le_fold (p : QParamPPMAST) (env : VarEnv) (ae : ArrEnv)
 symbolic allocation ceiling, including its binder-dependent `recordPitch` calculation. -/
 def recordWidth (env : VarEnv) (ae : ArrEnv) : QParamPPMAST → Nat
   | .measP _ dst => match dst.reg with | .m => 1 | .c => 0
-  -- ★ as `ToCirc.mWidth`: each prepared site's reset takes one slot (`|CCZ>` 3, `|AutoCCZ>` 9)
+  -- as `ToCirc.mWidth`: each prepared site's reset takes one slot (`|CCZ>` 3, `|AutoCCZ>` 9)
   | .prepMagic sp _ => if sp == .cczState then 3 else 1
   | .prepAutoCcz _ => 9
-  -- ★ a record parity's destination takes one fresh record, as a measurement's does
+  -- a record parity's destination takes one fresh record, as a measurement's does
   | .parityC _ _ _ _ dst => match dst.reg with | .m => 1 | .c => 0
   | .app a b | .ite _ a b => recordWidth env ae a + recordWidth env ae b
   | .cond _ b | .embed _ b => recordWidth env ae b

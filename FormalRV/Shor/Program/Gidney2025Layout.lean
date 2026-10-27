@@ -17,7 +17,7 @@
   register changes no gate count. Reproducing the paper's qubit number requires the program to
   REUSE its registers, and that requires a register map. This is that map.
 
-  ## ★ The result: the published Qubits column is the five-register sum
+  ## The result: the published Qubits column is the five-register sum
 
   `logical-cost-table.tex`'s `Qubits` column is exactly
 
@@ -44,7 +44,7 @@
   | 1409 | main.tex:1167 prose | the value of `m + f + 3ℓ + 3 len m` (the loop1 / Exit-Outer-Loop row of tbl:subroutine-qubit-tallies) |
   | 1432 | — | the value of `m + 3f + 2ℓ + len m` (the loop4 row), which is the MAXIMUM of that table |
 
-  ⚠ Two prose sentences do not match the formulas printed beside them. **Both are single-sentence
+  Two prose sentences do not match the formulas printed beside them. **Both are single-sentence
   slips with no downstream consequence, and neither is used by any result in the paper** — the
   cost table uses 1399 and the physical estimate uses 131. They are recorded here only so that a
   reader reconciling the numbers is not left thinking the reconciliation failed.
@@ -184,14 +184,14 @@ def tallyLoop1 (r : Row) : Nat := r.m + r.f + 3 * r.ell + 3 * lenm r
 /-- The `Qubits` column of `assets/gen/logical-cost-table.tex`, transcribed. -/
 def publishedQubits : List Nat := [742, 1074, 1399, 2043, 2692, 3978, 5261]
 
-/-! ## §3. ★★★ VALIDATION -/
+/-! ## §3. VALIDATION -/
 
--- ★ The published Qubits column IS `m + 2f + 2ℓ + len m`, exactly, on every row.
+-- The published Qubits column IS `m + 2f + 2ℓ + len m`, exactly, on every row.
 #guard
   rep s!"tableQubits reproduces all 7 published Qubits values: {table.map tableQubits} vs {publishedQubits}"
     (table.map tableQubits == publishedQubits)
 
--- ★ NEGATIVE CONTROL: the other two formulas miss EVERY row, so the hit above is not an accident
+-- NEGATIVE CONTROL: the other two formulas miss EVERY row, so the hit above is not an accident
 -- of a formula family that all happen to be close.
 #guard
   rep s!"NEGATIVE CONTROL: tallyPeakLoop4 = {table.map tallyPeakLoop4} matches no published row"
@@ -200,7 +200,7 @@ def publishedQubits : List Nat := [742, 1074, 1399, 2043, 2692, 3978, 5261]
   rep s!"NEGATIVE CONTROL: tallyLoop1 = {table.map tallyLoop1} matches no published row"
     ((table.map tallyLoop1).zip publishedQubits |>.all (fun p => p.1 != p.2))
 
--- ★ HOW THE PUBLISHED COLUMN RELATES TO THE PYTHON'S REGISTERS — stated exactly, not rounded.
+-- HOW THE PUBLISHED COLUMN RELATES TO THE PYTHON'S REGISTERS — stated exactly, not rounded.
 --
 -- The python allocates `Q_helper` at `ℓ+1` (py:178).  The published column's fifth term is `f`.
 -- They are not the same register: `m + 2f + 2ℓ + len m` decomposes as
@@ -216,13 +216,13 @@ def publishedQubits : List Nat := [742, 1074, 1399, 2043, 2692, 3978, 5261]
   rep s!"tableQubits − fiveRegisterTotal = f − ℓ − 3 on every row: {table.map (fun r => (tableQubits r, (regsOf r).total, r.f - r.ell - 3))}"
     (table.all (fun r => tableQubits r + (r.ell + 3) == (regsOf r).total + r.f))
 
--- ★ ...and `f ≥ ℓ+1` on every row, which is the side condition that makes `Q_helper` fit inside
+-- ...and `f ≥ ℓ+1` on every row, which is the side condition that makes `Q_helper` fit inside
 -- the f-wide scratch band.  Without it the table's decomposition would be unsound.
 #guard
   rep s!"f ≥ ℓ+1 on every row: {table.map (fun r => (r.f, r.ell))}"
     (table.all (fun r => r.ell + 1 ≤ r.f))
 
--- ★ WHICH ROW EACH PUBLISHED NUMBER IS. main.tex:1167 names the loop4 row (correctly — it is the
+-- WHICH ROW EACH PUBLISHED NUMBER IS. main.tex:1167 names the loop4 row (correctly — it is the
 -- maximum) and prints 1409, which is the loop1 row's value; the loop4 formula gives 1432. The
 -- sentence's claim survives either reading, since 1432 > 1409. Pinned so a later reader does not
 -- conclude the reconciliation failed.
@@ -232,7 +232,7 @@ def publishedQubits : List Nat := [742, 1074, 1399, 2043, 2692, 3978, 5261]
     (tallyPeakLoop4 r == 1432 && tallyLoop1 r == 1409 && tableQubits r == 1399
       && tallyLoop1 r < tallyPeakLoop4 r)
 
--- ★ main.tex:1169's "the remaining `3f+2ℓ+len m` = 131": the formula gives 152, but
+-- main.tex:1169's "the remaining `3f+2ℓ+len m` = 131": the formula gives 152, but
 -- `3f + ℓ + len m` gives 131 EXACTLY — so the number is a real evaluation and the two differ by a
 -- single `ℓ`. Recorded with both readings rather than declared an error.
 #guard
@@ -260,13 +260,13 @@ def rsa2048Regs : Regs := regsOf rsa2048
       && rsa2048Regs.residueBase == 1346 && rsa2048Regs.helperBase == 1368
       && rsa2048Regs.scratchBase == 1390)
 
-/-! ## §5. ★ THE INVARIANT A REBUILT PROGRAM MUST SATISFY
+/-! ## §5. THE INVARIANT A REBUILT PROGRAM MUST SATISFY
 
 The paper's claim is not "1399 qubits at `|P| = 20806`"; it is that the qubit count **does not
 depend on `|P|` at all**. That is the checkable form, it is what the current program violates by
 814,799x, and it is what `Gidney2025Paper`'s footprint guards are stated against. -/
 
--- ⚠ There is deliberately NO theorem here of the form "the total does not depend on |P|".
+-- There is deliberately NO theorem here of the form "the total does not depend on |P|".
 -- `regsOf` takes a `Row`, and `Row` has no `|P|` field, so any such statement would be a
 -- tautology that proves nothing about the program — the repo has been burned by exactly that
 -- kind of vacuous certificate. The real content is a property of the CIRCUIT, not of this map:

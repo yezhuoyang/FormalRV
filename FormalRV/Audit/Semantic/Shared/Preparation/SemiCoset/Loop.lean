@@ -78,12 +78,12 @@ section Loop
 
 variable {dim : Nat} (zB cB nL ctl N cb : Nat)
 
-/-- ★ step `k`: the addition of `2^k·N`, its records from `cb + 2k·nL` -/
+/-- step `k`: the addition of `2^k·N`, its records from `cb + 2k·nL` -/
 noncomputable def cosetStep (k : Nat) : BaseCom dim :=
   stepCom zB cB nL ctl (2 ^ k * N) (cb + k * (2 * nL)) (cb + k * (2 * nL) + nL - 1)
     (cb + k * (2 * nL) + nL)
 
-/-- ★ the preparation: `m` steps -/
+/-- the preparation: `m` steps -/
 noncomputable def cosetCom (m : Nat) : BaseCom dim := comAsc (cosetStep (dim := dim) zB cB nL ctl N cb) m
 
 /-- The preparation's wires: register, carries (the top one may be the control) and the record
@@ -132,7 +132,7 @@ theorem cosetStep_avoids {m : Nat} (Ly : CosetLay dim zB cB nL ctl cb m) {k : Na
   have := band_le (nL := nL) hk
   exact step_avoids (Ly.step hk) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
-/-- ★ the preparation never touches a wire off its register, carries, control and record band -/
+/-- the preparation never touches a wire off its register, carries, control and record band -/
 theorem cosetCom_avoids {m : Nat} (Ly : CosetLay dim zB cB nL ctl cb m) {w : Nat}
     (hwz : w < zB ∨ zB + nL ≤ w) (hwc : w < cB ∨ cB + nL ≤ w) (hwctl : w ≠ ctl)
     (hwr : w < cb ∨ cb + m * (2 * nL) ≤ w) :
@@ -164,7 +164,7 @@ theorem cLab_step {zB nL N : Nat} (F : Nat → Bool) {j m : Nat} (hv : zWord zB 
   congr 1
   cases a <;> simp only [if_true, Bool.false_eq_true, if_false] <;> ring
 
-/-- ★★★ **The semiclassical coset preparation, on label pairs**: on a pair whose register value is
+/-- **The semiclassical coset preparation, on label pairs**: on a pair whose register value is
 below `N` and whose control and carries are clear, `m' ≤ m` steps leave, every record forgotten,
 `2^(−m') Σ_{j,j' < 2^m'} |x + jN⟩⟨x' + j'N|` -/
 theorem coset_pair {m : Nat} (Ly : CosetLay dim zB cB nL ctl cb m) (hN : 0 < N)
@@ -280,7 +280,7 @@ theorem coset_pair {m : Nat} (Ly : CosetLay dim zB cB nL ctl cb m) (hN : 0 < N)
 
 /-! ## On words -/
 
-/-- ★ The coset superposition of the word `z` on the band `[zB, zB + nL)`: its value `x` becomes
+/-- The coset superposition of the word `z` on the band `[zB, zB + nL)`: its value `x` becomes
 `x + j·N` for every `j < 2^cm`, each with amplitude `2^(−cm/2)`. -/
 noncomputable def cosetOut (dim zB nL cm N z : Nat) : GEWordContract.Vec dim :=
   hadS cm • ∑ j ∈ Finset.range (2 ^ cm), word dim (setRegN z zB nL (getRegN z zB nL + j * N))
@@ -304,7 +304,7 @@ theorem bitWord_cLab {dim zB nL N z : Nat} (j : Nat) (hz : z < 2 ^ dim) (hd : zB
   · rw [FormalRV.QParamSpec.BasisRail.testBit_bitWord_high _ _ _ (by omega), if_neg (by omega),
       Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hz (Nat.pow_le_pow_right (by norm_num) (by omega)))]
 
-/-- ★★★ **The semiclassical coset preparation, on words**: on a pair of words whose register value
+/-- **The semiclassical coset preparation, on words**: on a pair of words whose register value
 is below `N` and whose control, carries and records are clear, `m` steps leave, the records
 forgotten, the pair of coset superpositions `2^(−m/2) Σ_{j < 2^m} |x + jN⟩` -/
 theorem coset_word {m : Nat} (Ly : CosetLay dim zB cB nL ctl cb m) (hN : 0 < N)

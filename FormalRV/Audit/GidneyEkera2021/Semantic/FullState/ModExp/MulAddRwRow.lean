@@ -54,7 +54,7 @@ theorem new_rwPass_lookup : newDefs.find? (fun p => p.1 == "rwPassSum") =
     some ("rwPassSum", { params := ["bits", "gSep", "pieceLen", "wExp", "wMul", "x", "y", "e",
       "m", "pass", "numWinMul", "tSize"], body := rwPassBody }) := rfl
 
-/-- ★ `vwWord` of a pattern -/
+/-- `vwWord` of a pattern -/
 theorem vwWord_value (F : Nat) (c : Ctx) (Be Ge Le Ye : SExpr) (bits G L y : Nat)
     (hb : 0 < bits) (hg : 0 < G) (hGL : G ≤ L)
     (hB : SExpr.evalF newDefs (F + 3 * ((bits + G - 1) / G - 1) + 8) c Be = (bits : ℂ))
@@ -86,7 +86,7 @@ theorem vwWord_value (F : Nat) (c : Ctx) (Be Ge Le Ye : SExpr) (bits G L y : Nat
     (vwPos_value (F + 3 * (P - 1) + 3) cv _ _ _ _ _ bits G L 0 v hb hg (x "bits" bits rfl _)
       (x "gSep" G rfl _) (x "pieceLen" L rfl _) (valN_lit _ _ _ _) (x "v" v rfl _))
 
-/-- ★ `rwPassSum`: the target after the pass's windows -/
+/-- `rwPassSum`: the target after the pass's windows -/
 theorem rwPass_value (F : Nat) (c : Ctx) (As : List SExpr)
     (bits G L wE wM x y e m pass nW tSize : Nat) (T : Nat → Nat)
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ)) (hb : 0 < bits) (hg : 0 < G)
@@ -285,7 +285,7 @@ theorem mrSr_value (fu : Nat) (cc : Ctx)
     SExpr.evalF newDefs fu cc maSrE = ((pb + ((m + pass) % 2) * (wb - pb) : Nat) : ℂ) := by
   exact maSr_value fu cc (ma_of_mr h) hpw
 
-/-- ★ the post word: the target holds `rwPassSum` of the target and the source -/
+/-- the post word: the target holds `rwPassSum` of the target and the source -/
 theorem mrQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
     (h : Binds cc (mrBinds dim wE wM W bits g L pb wb ob az eb ew m pass nWin nW tSize ctrl cb))
     (harrT : ∀ j, cc.lookupArr "T" j = ((T j : Nat) : ℂ))

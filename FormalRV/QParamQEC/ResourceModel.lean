@@ -28,7 +28,7 @@
   Both are properties of the stabilizer group, not of `(n, k, d)`.  That is why `stabCx` below
   folds over `hx`/`hz` rather than taking a parameter.
 
-  ## ⚠ THE ONE CONVENTION THIS MODULE DOES NOT DECIDE
+  ## THE ONE CONVENTION THIS MODULE DOES NOT DECIDE
 
   `extractionAnc` counts **both** bases — `|hx| + |hz|` — matching `widthC_extractionBlocks` and
   hence the proved `patchPhysQubits surface27 = 1457`.  Cain–Xu (arXiv:2603.28627) count **one**:
@@ -51,7 +51,7 @@ def rowWt (r : List Bool) : Nat := (r.filter id).length
 
 /-- Summed weight of a check matrix.
 
-⚠ `List.sum`, not `foldl`, deliberately: the parametric laws in §1a are proved by induction, and
+`List.sum`, not `foldl`, deliberately: the parametric laws in §1a are proved by induction, and
 `sum_cons` is the lemma that makes them one-liners.  This module must never need a large matrix
 INSTANTIATED to state a cost — see §1a. -/
 def matWt (m : List (List Bool)) : Nat := (m.map rowWt).sum
@@ -67,7 +67,7 @@ def stabCx (c : CSSCode) : Nat := matWt c.hx + matWt c.hz
 (`widthC_extractionBlocks`). -/
 def extractionAnc (c : CSSCode) : Nat := checkCount c
 
-/-- ⚠ **THE RIVAL CONVENTION**, stated not adopted: Cain–Xu measure the two bases sequentially and
+/-- **THE RIVAL CONVENTION**, stated not adopted: Cain–Xu measure the two bases sequentially and
 charge one basis of ancillas.  Kept here so the choice is explicit and the gap is computable. -/
 def extractionAncOneBasis (c : CSSCode) : Nat := max c.hx.length c.hz.length
 
@@ -78,7 +78,7 @@ def patchPhys (c : CSSCode) : Nat := c.n + extractionAnc c
 def stabPrep (c : CSSCode) : Nat := checkCount c
 def stabMeas (c : CSSCode) : Nat := checkCount c
 
-/-! ## §1a. ★★ THE PARAMETRIC LAWS — never instantiate a large check matrix in Lean.
+/-! ## §1a. THE PARAMETRIC LAWS — never instantiate a large check matrix in Lean.
 
 **Standing rule: PROVE PARAMETRICALLY.**  A `rfl` over `bb18`'s 248×248 matrices CRASHED the Lean
 kernel (exit `3221226505`, stack overrun, 647 s, at `maxRecDepth 40000`).  That is not a limit to
@@ -106,7 +106,7 @@ theorem matWt_uniform (w : Nat) :
       rw [hr, hrest, Nat.mul_succ]; omega
 
 /-- **THE CODE-LEVEL LAW.**  A code whose every check has weight `w` costs `w × checks` CNOTs per
-extraction round.  ★ This is the BB-code fact, stated without touching a 248×248 matrix. -/
+extraction round.  This is the BB-code fact, stated without touching a 248×248 matrix. -/
 theorem stabCx_uniform (c : CSSCode) (w : Nat)
     (hx : ∀ r ∈ c.hx, rowWt r = w) (hz : ∀ r ∈ c.hz, rowWt r = w) :
     stabCx c = w * checkCount c := by
@@ -119,7 +119,7 @@ theorem patchPhys_when_checks_eq_n (c : CSSCode) (h : checkCount c = c.n) :
     patchPhys c = 2 * c.n := by
   unfold patchPhys extractionAnc; omega
 
-/-! ## §2. ⚠⚠ THE COST IS NOT A FUNCTION OF `(n, k, d)` — the discriminating pair.
+/-! ## §2. THE COST IS NOT A FUNCTION OF `(n, k, d)` — the discriminating pair.
 
 `bb18` and a rotated surface patch are both CSS codes; their extraction costs differ by a factor
 the code parameters do not predict, because BB checks are uniformly weight 6 while surface checks
@@ -141,13 +141,13 @@ def roundCost (c : CSSCode) : RoundCost :=
     cx := stabCx c, prep := stabPrep c, meas := stabMeas c }
 
 /-- Idle patches extract too, so a block's cost over a run is `rounds ×` its per-round cost.
-★ This is why program DURATION is a QEC-layer quantity: with `B` blocks and `T` rounds the idle
+This is why program DURATION is a QEC-layer quantity: with `B` blocks and `T` rounds the idle
 term is `B × T`, which dominates whenever few blocks are in surgery. -/
 def idleCx (c : CSSCode) (blocks rounds : Nat) : Nat := blocks * rounds * stabCx c
 
 /-! ## §3. Per-LOGICAL-QUBIT weight — the quantity a gadget's resource depends on.
 
-⚠ `logicalX c` returns a BASIS, one vector per logical qubit.  Their weights need not agree, so
+`logicalX c` returns a BASIS, one vector per logical qubit.  Their weights need not agree, so
 surgery cost depends on WHICH logical qubit is addressed — not on the code alone.  This is the
 function `wt(X[q])` in the surface language, and §4 pins that it is genuinely non-constant. -/
 
@@ -164,14 +164,14 @@ def xLogicalWts (c : CSSCode) : List Nat := (LogicalFinder.logicalX c).map rowWt
 /-- **Ancilla DATA qubits of the chain construction** for a weight-`w` operator: one per gap
 (`Codes/LiftedProduct/LPSurgeryAncilla.lean`, *"ancillas `a₁ … a_{w-1}`, one per gap"*).
 
-⚠ **A BOUND FOR ONE CONSTRUCTION, NOT A LAW.**  `surface3_x_surgery` measures a weight-3 target
+**A BOUND FOR ONE CONSTRUCTION, NOT A LAW.**  `surface3_x_surgery` measures a weight-3 target
 with ONE ancilla, where this gives 2 — a different, also-correct construction trading ancilla count
 against check weight.  So a `.qec` file DECLARES its ancilla system and the checker verifies it;
 this function is what a declaration is *compared against*, never a substitute for one. -/
 def chainAncData (w : Nat) : Nat := w - 1
 
 /-- Ancilla CHECK qubits of the chain construction: one per new check.
-★ An ancilla system has BOTH kinds — the gross code's 103 = 54 data + 49 check. -/
+An ancilla system has BOTH kinds — the gross code's 103 = 54 data + 49 check. -/
 def chainAncCheck (w : Nat) : Nat := w
 
 end FormalRV.QParamQEC

@@ -125,7 +125,7 @@ theorem gradLoopR_eval (w : Nat → ℝ) (ae : ArrEnv) (env : VarEnv) (g gb : Na
       ((List.range g).map (fun i ↦ w (g - (i + 1) + 1))).sum := by
   simp [ReqE.eval, gradLoopR, nexpr_eval]
 
-/-- ★★ **The instantiated artifact's certified synthesis budget** is at most the certified error
+/-- **The instantiated artifact's certified synthesis budget** is at most the certified error
 of one request of each depth `g - i`, `i < gradBits`. -/
 theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (u : String → Nat)
     (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
@@ -139,7 +139,7 @@ theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (u : String → 
   simp only [nexpr_eval] at hg hb
   simp [ReqE.eval, gradLoopR, nexpr_eval, hg]
 
-/-- ★★ **An artifact whose library outside the gradient preparation requests no synthesis and
+/-- **An artifact whose library outside the gradient preparation requests no synthesis and
 whose program counts one request per gradient bit has `gradBits` synthesis requests**, once
 instantiated. -/
 theorem requests_of_countE (G : PPMGadgetEnv) (S : List String) (prog : QParamPPMAST)
@@ -156,7 +156,7 @@ theorem requests_of_countE (G : PPMGadgetEnv) (S : List String) (prog : QParamPP
   simp only [nexpr_eval] at hg
   simp [CountE.eval, nexpr_eval, hg]
 
-/-- ★★ **The instantiated artifact has `gradBits` synthesis requests.** -/
+/-- **The instantiated artifact has `gradBits` synthesis requests.** -/
 theorem program_requests (aenv : ArrEnv) (f : Nat) (env : VarEnv) (u : String → Nat)
     (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
     {Gp : List QParamPPMAST} (hinst : inst g25Artifact.gadgets aenv f env g25Artifact.prog = some Gp) :
@@ -212,24 +212,24 @@ def countS : List String := ["dim"]
 /-- The tables the count expressions read. -/
 def countA : List String := ["Tanf", "Tbar", "Pmod", "Pm1"]
 
-/-- ★ **The printed rate declarations** are the ones the theorem assumes. -/
+/-- **The printed rate declarations** are the ones the theorem assumes. -/
 theorem noise_rates : g25Noise.rates = NoiseSurface.paperRates := by decide
 
-/-- ★ **The printed count functions are the gadgets'**: the kernel renders every gadget's counts
+/-- **The printed count functions are the gadgets'**: the kernel renders every gadget's counts
 and compares them with the noise block's definitions. -/
 theorem noise_tables :
     tableOKB .L g25Artifact.gadgets g25Noise.defs countS countA = true ∧
       tableOKB .T g25Artifact.gadgets g25Noise.defs countS countA = true := by
   constructor <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_L`, `N_T` are the program's counts.** -/
+/-- **The printed `N_L`, `N_T` are the program's counts.** -/
 theorem noise_program :
     (renderLin .L g25Artifact.prog).map Lin.toExpr = .ok g25Noise.nL ∧
       (renderLin .T g25Artifact.prog).map Lin.toExpr = .ok g25Noise.nT ∧
       pOK countS countA g25Artifact.prog = true := by
   refine ⟨?_, ?_, ?_⟩ <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
+/-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : g25Noise.nI = .var "V" := rfl
 
 open FormalRV.QParamSpec.QParamSpec.CtxCongr in
@@ -261,7 +261,7 @@ theorem count_agree (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (u : String → Nat
   · rw [hPmA]; rfl
   · rw [hPm1A]; rfl
 
-/-- ★★★ **The artifact passes the located checker at every admitted, fitted point.**  From the
+/-- **The artifact passes the located checker at every admitted, fitted point.**  From the
 pins, the admission of the source program at every parameter point meeting the row's `requires`
 (`Admission.main_admitCall_of_requires`) and the layout, with no per-point computation and without
 Assumption 2.  With `locatedGround_trace_eq` it makes every located realisation of the artifact
@@ -302,7 +302,7 @@ theorem twice_value (de : DefEnv) (F : Nat) (c : Ctx) (x : SExpr) :
     (SExpr.evalF de F c (.mul (.lit 2) x)).re = 2 * (SExpr.evalF de F c x).re := by
   simp [SExpr.evalF]
 
-/-- ★★★★★★★ **`Gidney2025.qppm` meets its own printed `spec program:` row on a machine with
+/-- **`Gidney2025.qppm` meets its own printed `spec program:` row on a machine with
 located logical errors**, as parsed from the file, at every parameter point meeting the parsed
 `requires`, under the paper's Assumption 2.
 

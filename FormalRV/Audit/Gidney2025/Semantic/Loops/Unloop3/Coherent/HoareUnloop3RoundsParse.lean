@@ -48,7 +48,7 @@ theorem cbFsE_value (fl : Nat) :
   exact valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "cb"))
     (cwfE_value fl ck v hw ha) (by omega)) (l4wE_value fl ck v hw) (by omega)
 
-/-- ★ Every band of the rounds' `assumes` and `ensures`, at fuel `F + 1`. -/
+/-- Every band of the rounds' `assumes` and `ensures`, at fuel `F + 1`. -/
 theorem rs_bands :
     (Band.range .q (.lit 0) (.var "dim")).wires l3Defs (F + 1) ck = strideWires 0 1 (v "dim") ∧
     (Band.range .q (.lit 0) (.var "cb")).wires l3Defs (F + 1) ck = strideWires 0 1 (v "cb") ∧

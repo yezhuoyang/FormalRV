@@ -6,7 +6,7 @@
   the deterministic density-matrix semantics: each `Com` is interpreted as
   a `Superoperator` (a function on density matrices).
 
-  ⚠ LANE REAP 2026-08-13.  39 `c_equiv_*` gate-cancellation lemmas were deleted
+  LANE REAP 2026-08-13.  39 `c_equiv_*` gate-cancellation lemmas were deleted
   (every `_niter_*`, every involution/inverse-pair lift, both `SKIP` identities,
   both Hadamard-interchange identities, the `Rz` family, and the `_right`
   congruence).  Each was measured to have ZERO occurrences anywhere in the repo
@@ -16,7 +16,7 @@
   What survives is exactly what has consumers: `c_eval` itself, the four `simp`
   lemmas, `c_equiv` + `refl`/`sym`/`trans`, the `c_equiv_of_uc_equiv` bridge, the
   `useq_embedU_embedU` merge (35 external sites — the one everybody uses), and
-  `_left` / `_ID_l` / `_X_X`.  ★ Do NOT re-grow the catalogue: add a `c_equiv_*`
+  `_left` / `_ID_l` / `_X_X`.  Do NOT re-grow the catalogue: add a `c_equiv_*`
   lemma only when a caller already needs it, and delete it if the caller goes.
 -/
 import FormalRV.Core.UnitaryOps

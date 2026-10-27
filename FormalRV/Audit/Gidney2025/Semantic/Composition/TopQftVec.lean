@@ -198,7 +198,7 @@ theorem in_coef (Q : Inst) (hg : 1 ≤ Q.g) (f : Nat → Bool) (x k : Nat) (hx :
     ring
   · rw [zero_mul]
 
-/-- ★ an admitted label dressed with the gradient state is the `assumes` column at its table -/
+/-- an admitted label dressed with the gradient state is the `assumes` column at its table -/
 theorem in_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (hf : QAdm Q f) :
     inV Q (αf Q f) = gU Q.dim Q.gradBase Q.g * f_to_vec Q.dim f := by
   have hg1 : 1 ≤ Q.g := by have := G.g2; omega
@@ -238,7 +238,7 @@ theorem in_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (hf : QAdm Q f) :
     rw [bandOverW_off _ _ _ Q.g q (fun i hi h ↦ hb i hi h),
       bandOverW_off _ _ _ Q.g q (fun i hi h ↦ hb i hi h), labZ_adm Q G f hf q hq]
 
-/-- ★ at a label's table the `ensures` column of reading `r` is the read label, dressed -/
+/-- at a label's table the `ensures` column of reading `r` is the read label, dressed -/
 theorem out_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (r : Nat)
     (hr : r < 2 ^ Q.w) :
     outV Q r (αf Q f) = qφ Q r f • (gU Q.dim Q.gradBase Q.g * f_to_vec Q.dim (qπ Q r f)) := by

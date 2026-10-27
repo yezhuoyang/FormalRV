@@ -123,7 +123,7 @@ theorem splitMeasure_shorProgram : splitMeasure shorProgram = some (shorPrefix, 
     SQIR-faithful ancillas `3·bits+11`. -/
 abbrev dimOf (env : List (String × Nat)) (mv : String) (bitsE : GExpr) : Nat :=
   (GExpr.var mv).eval env
-    + (bitsE.eval env + FormalRV.BQAlgo.sqir_modmult_rev_anc (bitsE.eval env))
+    + (bitsE.eval env + FormalRV.Arithmetic.sqir_modmult_rev_anc (bitsE.eval env))
 
 /-- **THE UNITARY DENOTATION.** Denotes a program's `seq` spine stage by stage into the repo's own
     `BaseUCom` builders; any node it does not recognise denotes `none`.
@@ -154,8 +154,8 @@ noncomputable def denoteU (env : List (String × Nat)) (mv jv : String) (bitsE :
         some (FormalRV.Framework.BaseUCom.npar ((GExpr.var mv).eval env) (fun i =>
           FormalRV.Framework.BaseUCom.control i
             (map_qubits (fun q => (GExpr.var mv).eval env + q)
-              (FormalRV.BQAlgo.Gate.toUCom
-                  (bitsE.eval env + FormalRV.BQAlgo.sqir_modmult_rev_anc (bitsE.eval env))
+              (FormalRV.Arithmetic.Gate.toUCom
+                  (bitsE.eval env + FormalRV.Arithmetic.sqir_modmult_rev_anc (bitsE.eval env))
                 (Circ.toGate []
                   (FormalRV.Shor.ProgramAdapters.Equiv.cModMulMCP (bE.eval env) (nE.eval env)
                     (aArg.eval ((jv, i) :: env)) (ainvArg.eval ((jv, i) :: env))))))))
@@ -181,14 +181,14 @@ theorem shorProgram_skeleton_eq_QPE_var_lsb (cfg : ShorCfg) :
               (map_qubits (fun q => cfg.m + q)
                 (astModMulFamily cfg.a cfg.ainv cfg.N cfg.bits (revIndex cfg.m i)))))
           (FormalRV.Framework.BaseUCom.QFTinv cfg.m))
-      = QPE_var_lsb cfg.m (cfg.bits + FormalRV.BQAlgo.sqir_modmult_rev_anc cfg.bits)
+      = QPE_var_lsb cfg.m (cfg.bits + FormalRV.Arithmetic.sqir_modmult_rev_anc cfg.bits)
           (astModMulFamily cfg.a cfg.ainv cfg.N cfg.bits) := rfl
 
 /-- **The frozen prefix denotes the repo's QPE circuit.** Every stage was read off the program
     text; the result is the existing `QPE_var_lsb` at the existing AST oracle family. -/
 theorem denoteU_shorPrefix (cfg : ShorCfg) :
     denoteU cfg.env "m" "j" (var "bits") shorPrefix
-      = some (QPE_var_lsb cfg.m (cfg.bits + FormalRV.BQAlgo.sqir_modmult_rev_anc cfg.bits)
+      = some (QPE_var_lsb cfg.m (cfg.bits + FormalRV.Arithmetic.sqir_modmult_rev_anc cfg.bits)
                 (astModMulFamily cfg.a cfg.ainv cfg.N cfg.bits)) := rfl
 
 /-! ## 3. The measurement stage: the Born-rule sum. -/
@@ -239,7 +239,7 @@ noncomputable def denoteProbU (cfg : ShorCfg) (p : Circ) : Option ℝ :=
             | some U =>
                 some (bornPhaseSum (s.aE.eval cfg.env) cfg.r (s.NE.eval cfg.env)
                         ((GExpr.var s.mVar).eval cfg.env) (s.bitsE.eval cfg.env)
-                        (FormalRV.BQAlgo.sqir_modmult_rev_anc (s.bitsE.eval cfg.env)) U)
+                        (FormalRV.Arithmetic.sqir_modmult_rev_anc (s.bitsE.eval cfg.env)) U)
           else none
 
 /-- **The frozen program's denotation, with every stage's repo object explicit.** Read the RHS as
@@ -250,7 +250,7 @@ noncomputable def denoteProbU (cfg : ShorCfg) (p : Circ) : Option ℝ :=
 theorem denoteProbU_shorProgram_explicit (cfg : ShorCfg) :
     denoteProbU cfg shorProgram
       = some (bornPhaseSum cfg.a cfg.r cfg.N cfg.m cfg.bits
-                (FormalRV.BQAlgo.sqir_modmult_rev_anc cfg.bits)
+                (FormalRV.Arithmetic.sqir_modmult_rev_anc cfg.bits)
                 (FormalRV.Framework.UCom.seq (FormalRV.Framework.BaseUCom.npar_H cfg.m)
                   (FormalRV.Framework.UCom.seq
                     (FormalRV.Framework.BaseUCom.npar cfg.m (fun i =>
@@ -265,7 +265,7 @@ theorem denoteProbU_shorProgram_explicit (cfg : ShorCfg) :
 theorem denoteProbU_shorProgram (cfg : ShorCfg) :
     denoteProbU cfg shorProgram
       = some (probability_of_success cfg.a cfg.r cfg.N cfg.m cfg.bits
-                (FormalRV.BQAlgo.sqir_modmult_rev_anc cfg.bits)
+                (FormalRV.Arithmetic.sqir_modmult_rev_anc cfg.bits)
                 (astModMulFamily cfg.a cfg.ainv cfg.N cfg.bits)) := rfl
 
 /-- The compositional denotation agrees with `Denote.denoteShorProgram` on the frozen program: this
@@ -354,7 +354,7 @@ theorem denoteProbU_progNoEmbed (cfg : ShorCfg) : denoteProbU cfg progNoEmbed = 
 theorem denoteProbU_progSwapped (cfg : ShorCfg) :
     denoteProbU cfg progSwapped
       = some (probability_of_success cfg.ainv cfg.r cfg.N cfg.m cfg.bits
-                (FormalRV.BQAlgo.sqir_modmult_rev_anc cfg.bits)
+                (FormalRV.Arithmetic.sqir_modmult_rev_anc cfg.bits)
                 (astModMulFamily cfg.ainv cfg.a cfg.N cfg.bits)) := rfl
 
 /-- Data width changed from `bits` to `m` in the program text: the family, the register widths and
@@ -362,7 +362,7 @@ theorem denoteProbU_progSwapped (cfg : ShorCfg) :
 theorem denoteProbU_progWidthM (cfg : ShorCfg) :
     denoteProbU cfg progWidthM
       = some (probability_of_success cfg.a cfg.r cfg.N cfg.m cfg.m
-                (FormalRV.BQAlgo.sqir_modmult_rev_anc cfg.m)
+                (FormalRV.Arithmetic.sqir_modmult_rev_anc cfg.m)
                 (astModMulFamily cfg.a cfg.ainv cfg.N cfg.m)) := rfl
 
 /-! ### Sensitivity of the UNITARY stage itself (these are the checks only a compositional

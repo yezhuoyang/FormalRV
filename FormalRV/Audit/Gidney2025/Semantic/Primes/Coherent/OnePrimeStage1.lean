@@ -64,7 +64,7 @@ theorem words1_reg (w : String → Nat) (hexp : w "expBase" + w "m" ≤ w "dim")
     FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
       h _ (by omega) (Or.inr (Or.inl ⟨by omega, by omega⟩)))]
 
-/-- ★ the first loop as a stage of the branch invariant, from its parsed row -/
+/-- the first loop as a stage of the branch invariant, from its parsed row -/
 theorem l1_stage (F : Nat) (cc0 : Ctx) (w : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, cc0.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc0.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

@@ -5,7 +5,7 @@
 -/
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.SumfbTestBit
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -84,7 +84,7 @@ drop the hypothesis and carry the bound in the result instead, which is what a p
 yet established `j < n` needs — and what the measured modular adder's correctness proof uses at
 every one of its five register-class rewrites.
 
-★ PROMOTED HERE (R7: "a lemma found in two adapters is promoted downward").  These were duplicated
+PROMOTED HERE (R7: "a lemma found in two adapters is promoted downward").  These were duplicated
 in `FormalRV/Shor/GidneyRunwayMul.lean`, a 346-module closure that transitively imports
 `VerifiedShorTheorem` — so `GidneyModAddReg` was importing the whole modular-multiplier stack for
 three facts about `adder_input_F`.  Their home is here, beside the conditional forms, in a
@@ -197,4 +197,4 @@ theorem gidney_last_bit_post_state_in_bits
       h_cinit]
   simp
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

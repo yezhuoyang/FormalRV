@@ -232,7 +232,7 @@ end eval
 
 /-! ## §4 THE LOWERING -/
 
-/-- ★ the literal instantiation of all ten formals lowers to `command`, at any caller
+/-- the literal instantiation of all ten formals lowers to `command`, at any caller
 environment: every callee through its own maintained lowering. -/
 theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (tb : Nat → Nat) (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
@@ -432,7 +432,7 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
   rw [elab_seq]
   exact toBaseCom_seq_some aenv (v "dim") env 0 _ _ _ _ (relHigh (G + 7)) (copy (G + 14))
 
-/-- ★ the actual parsed call, arguments evaluated once by QParam's call-by-value rule -/
+/-- the actual parsed call, arguments evaluated once by QParam's call-by-value rule -/
 theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (tb : Nat → Nat) (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hf : 1 ≤ v "f") (args : List GExpr)

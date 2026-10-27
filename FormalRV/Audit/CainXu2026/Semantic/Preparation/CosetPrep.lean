@@ -1,13 +1,13 @@
 /-
   FormalRV.Audit.CainXu2026.Semantic.CosetPrep — `cosetPrepFromZero`.
 
-  ⚠⚠ **THE MATHEMATICS IS SHARED.**  `GE2021.prog` declares the SAME block over the same body
+  **THE MATHEMATICS IS SHARED.**  `GE2021.prog` declares the SAME block over the same body
   (its only textual difference is that it names the offset `k` where this file names it `kOff`), so
   `FormalRV.QParamSpec.Basis.CosetPrepBasis` carries the algorithm AND the row driver.
 
-  ★ WHAT IS CAIN–XU's: three lowerings at `cxGadgets` and one row.
+  WHAT IS CAIN–XU's: three lowerings at `cxGadgets` and one row.
 
-  ⚠ THIS IS THE FIRST ROW IN THIS LANE WHOSE `assumes` IS A SUPERPOSITION, and that is why the
+  THIS IS THE FIRST ROW IN THIS LANE WHOSE `assumes` IS A SUPERPOSITION, and that is why the
   shared module had to give the multiplier a `Gate` form — the density bridge
   (`c_eval C (pureOf f) = pureOf (act f)`) is PHASE-BLIND, and a Σ notices.
 
@@ -42,7 +42,7 @@ open FormalRV.Framework.BaseCom
 /-! ## §1 THE THREE LOWERINGS, AT `cxGadgets` -/
 
 set_option maxHeartbeats 1000000 in
-/-- ★ the Hadamard layer, reached through a CALL.  ⚠ `Ex1.hBandCom` is the CONTIGUOUS band, and
+/-- the Hadamard layer, reached through a CALL.  `Ex1.hBandCom` is the CONTIGUOUS band, and
 `hBandCom_eq_hBandComW` is what lets §14d′'s family-indexed bridge lower it. -/
 theorem hadamards_lower (dim regBase cm F : Nat) (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F + 3) env
@@ -62,7 +62,7 @@ theorem hadamards_lower (dim regBase cm F : Nat) (env venv : List (String × Nat
   rw [show 0 + (regBase + (0 + k)) = regBase + k from by omega]
 
 set_option maxHeartbeats 1000000 in
-/-- ★ `addConstInto` — prep, add, unprep, unconditional. -/
+/-- `addConstInto` — prep, add, unprep, unconditional. -/
 theorem addConstInto_lower (dim bits cst accBase addBase F : Nat)
     (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F + 12) env
@@ -90,7 +90,7 @@ theorem addConstInto_lower (dim bits cst accBase addBase F : Nat)
       (cPrepConst_lower dim addBase cst bits (F + 5) env venv))
 
 set_option maxHeartbeats 4000000 in
-/-- ★★★★★★ **`cosetPrepFromZero`'s PARSE IS `cosetCom`.** -/
+/-- **`cosetPrepFromZero`'s PARSE IS `cosetCom`.** -/
 theorem cosetPrepFromZero_lower (dim bits cm N Ninv kOff regBase accBase addBase F : Nat)
     (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F + 20) env

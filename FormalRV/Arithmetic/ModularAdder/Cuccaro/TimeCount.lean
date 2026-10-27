@@ -19,7 +19,7 @@
 import FormalRV.Arithmetic.ModularAdder.Cuccaro.Def
 import FormalRV.Arithmetic.Cuccaro.CuccaroVariantsResource
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -40,4 +40,4 @@ theorem tcount_cuccaro_style_controlledModAddConst_gate
       = if c = 0 then 0 else 56 * bits :=
   tcount_sqir_style_controlledModAddConst_gate bits q_start N c controlIdx flagPos
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

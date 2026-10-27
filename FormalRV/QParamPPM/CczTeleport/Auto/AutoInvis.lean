@@ -38,7 +38,7 @@ theorem proj0_keep {q : Nat} {V : DensityMat dim} (hV : SuppAt dim q false V) :
   show BaseUCom.proj q dim false * (BaseUCom.proj q dim false * V * BaseUCom.proj q dim false) = _
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, BaseUCom.proj_mul_proj, suppAt_keep hV]
 
-/-- ★ A wire left in `FormalRV.Compile.Passes.Fusion.col a b` and clean underneath weighs `|a|² + |b|²`. -/
+/-- A wire left in `FormalRV.Compile.Passes.Fusion.col a b` and clean underneath weighs `|a|² + |b|²`. -/
 theorem trace_conj_clean {O : Square dim} {w : Nat} (hO : CommutesAt O w) (a b : ℂ)
     {V : DensityMat dim} (hV : SuppAt dim w false V) :
     (O * conjBy (pad_u dim w (FormalRV.Compile.Passes.Fusion.col a b)) V).trace = (star a * a + star b * b) * (O * V).trace := by
@@ -167,7 +167,7 @@ theorem trace_allRecs {O : Square dim}
   rw [trace_pairT hc.1 hc.2, trace_pairT hb.1 hb.2, trace_pairT ha.1 ha.2, trace_recs hr.1 hr.2]
 
 set_option maxHeartbeats 1000000 in
-/-- ★ **The nine readout states weigh `8 · pn ma · pn mb · pn mc`** against an observable that
+/-- **The nine readout states weigh `8 · pn ma · pn mb · pn mc`** against an observable that
 commutes on the sites, on a state clean there. -/
 theorem trace_autoAnc (x y z p1 q1 p2 q2 p3 q3 : Fin dim) (hd : [x, y, z, p1, q1, p2, q2, p3, q3].Nodup)
     {O : Square dim} (hO : ∀ q : Fin dim, q ∈ [x, y, z, p1, q1, p2, q2, p3, q3] → CommutesAt O q)
@@ -218,7 +218,7 @@ theorem autoClean_lands (rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ : Nat) (hR : [rx
   · rw [h]; exact L2.2.2
 
 set_option maxHeartbeats 1000000 in
-/-- ★ **The reset lands the nine sites in `|0⟩`** on every input clean on the reset records. -/
+/-- **The reset lands the nine sites in `|0⟩`** on every input clean on the reset records. -/
 theorem autoReset_sites (x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ : Nat)
     (hd : [x, y, z, p1, q1, p2, q2, p3, q3].Nodup) (hR : [rx, ry, rz, r₃, r₄, r₅, r₆, r₇, r₈].Nodup)
     (hRS : ∀ r ∈ [rx, ry, rz, r₃, r₄, r₅, r₆, r₇, r₈], r ∉ [(x : Nat), y, z, p1, q1, p2, q2, p3, q3]) (hlt : ∀ r ∈ [rx, ry, rz, r₃, r₄, r₅, r₆, r₇, r₈], r < dim)
@@ -276,7 +276,7 @@ theorem autoReset_sites (x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r₄ 
   · rw [h]; exact C3
 
 set_option maxHeartbeats 1000000 in
-/-- ★★ **The `|AutoCCZ>` template's junk is invisible to data observables.** -/
+/-- **The `|AutoCCZ>` template's junk is invisible to data observables.** -/
 theorem invis_autoJunk {D : Nat} (x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ : Nat)
     (m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat)
     (hd : [x, y, z, p1, q1, p2, q2, p3, q3].Nodup) (hR : [rx, ry, rz, r₃, r₄, r₅, r₆, r₇, r₈, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂].Nodup)

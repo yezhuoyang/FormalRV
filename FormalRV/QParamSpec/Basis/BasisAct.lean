@@ -7,11 +7,11 @@
   basis-permuting gate has, and the algebra below is what lets a proof carry one through a
   composition, a conjugation, an outer product and a superposition.
 
-  ⚠ NOT ABOUT GROVER.  This lived in `QParamSpec/GroverIterate.lean` §0 because Grover's oracle
+  NOT ABOUT GROVER.  This lived in `QParamSpec/GroverIterate.lean` §0 because Grover's oracle
   was the first thing that needed it, and `Basis/AncillaFreshness.lean`'s freshness calculus then
   had to reach through a Grover file to state a diagonal-commutes-with-projector lemma.
 
-  ⚠ IT IS DELIBERATELY NOT AN EXISTENTIAL.  `CircPairRail.dRev_superposition` already transports
+  IT IS DELIBERATELY NOT AN EXISTENTIAL.  `CircPairRail.dRev_superposition` already transports
   `superOf` through the reversible fragment, but its phase is existentially bound with only
   `omega f * conj (omega f) = 1` recorded — so it cannot be identified with a SIGN FLIP, and it
   cannot say WHICH labels are marked.  That is exactly why this is stated on `BasisAct`.
@@ -40,7 +40,7 @@ open Matrix
 basis vector to a scalar multiple of another one".  It composes, and it transports `superOf` with
 its amplitudes.
 
-⚠ Deliberately NOT an existential.  `CircPairRail.dRev_superposition` already transports `superOf`
+Deliberately NOT an existential.  `CircPairRail.dRev_superposition` already transports `superOf`
 through the reversible fragment, but its phase `ω` is `∃`-bound with only `ω f · conj (ω f) = 1`
 recorded — so it cannot be identified with a SIGN FLIP, and it cannot say WHICH labels are marked.
 That is exactly why §1 is stated on `BasisAct` and not on `dRev`. -/
@@ -81,7 +81,7 @@ theorem outerOf_transport {dim : Nat} {M : Square dim} {φ : (Nat → Bool) → 
     smul_smul]
   rfl
 
-/-- ★★★★★ **`superOf` IS TRANSPORTED, AMPLITUDES AND LABELS.**  Arbitrary `Finset`, arbitrary
+/-- **`superOf` IS TRANSPORTED, AMPLITUDES AND LABELS.**  Arbitrary `Finset`, arbitrary
     amplitudes, arbitrary label map — exactly `CircPairRail.superOf`'s own generality. -/
 theorem superOf_transport {dim : Nat} {M : Square dim} {φ : (Nat → Bool) → ℂ}
     {π : (Nat → Bool) → (Nat → Bool)} (h : BasisAct dim M φ π)
@@ -98,7 +98,7 @@ theorem superOf_transport {dim : Nat} {M : Square dim} {φ : (Nat → Bool) → 
   rw [star_mul']
   ring
 
-/-- ★ `superOf` IS `|ψ⟩⟨ψ|` for the ket built from its OWN fields.  Needed by §2, where the
+/-- `superOf` IS `|ψ⟩⟨ψ|` for the ket built from its OWN fields.  Needed by §2, where the
     operator is NOT a `BasisAct` and the double sum must be recombined. -/
 theorem superOf_eq_ket (dim : Nat) {ι : Type} (S : Finset ι) (α : ι → ℂ)
     (F : ι → (Nat → Bool)) :

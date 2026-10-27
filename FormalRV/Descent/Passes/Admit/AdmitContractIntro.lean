@@ -28,7 +28,7 @@ theorem params_of_find {g : String} {ps : List String}
   rw [hd] at h
   simpa using h
 
-/-- ★ **A gadget meets its contract**, with both placements: its body is admitted under its
+/-- **A gadget meets its contract**, with both placements: its body is admitted under its
 precondition, every call in it discharged by the callee's contract below the gadget's rank. -/
 def GadgetKP (gs : GadgetEnv) (admS : Circ → VarEnv → Nat → Prop) (D : Nat) (ae : ArrEnv)
     (K : String → Contract) (g : String) : Prop :=
@@ -39,7 +39,7 @@ def GadgetKP (gs : GadgetEnv) (admS : Circ → VarEnv → Nat → Prop) (D : Nat
 theorem gadgetKP_unused (g : String) (h : ∀ e o, ¬ (K g).pre e o) : GadgetKP gs admS D ae K g :=
   fun _ _ _ _ env off hp ↦ absurd hp (h env off)
 
-/-- ★★ **The library meets its contracts when each of its gadgets does.** -/
+/-- **The library meets its contracts when each of its gadgets does.** -/
 theorem libKP_of_names (h : ∀ g ∈ gs.map (·.name), GadgetKP gs admS D ae K g) :
     LibKP gs admS D ae K := by
   intro g d hd R hR env off hpre
@@ -47,7 +47,7 @@ theorem libKP_of_names (h : ∀ g ∈ gs.map (·.name), GadgetKP gs admS D ae K 
   have hname : d.name = g := by simpa using List.find?_some hd
   exact h g (hname ▸ List.mem_map_of_mem hmem) d hd R hR env off hpre
 
-/-- ★ **An identity-placed call site from the callee's formals**: the precondition and the rank
+/-- **An identity-placed call site from the callee's formals**: the precondition and the rank
 read at the callee's environment, each formal bound to its evaluated argument, at the caller's
 offset. -/
 theorem callKP_id {g : String} (ps : List String)
@@ -63,7 +63,7 @@ theorem callKP_id {g : String} (ps : List String)
   · simpa only [calleeEnv, hp] using hr
   · simpa only [calleeEnv, hp] using hpre
 
-/-- ★ **A shifted call site from the callee's formals**: the same, with the precondition read at
+/-- **A shifted call site from the callee's formals**: the same, with the precondition read at
 the caller's offset plus the shift. -/
 theorem callKP_shift {g : String} (ps : List String)
     (hps : ∀ d, gs.find g = some d → d.params = ps) (hex : ∃ d, gs.find g = some d)

@@ -1,13 +1,13 @@
 /-
-  FormalRV.QParamSpec.Basis.CascadeBasis — ★★★★★ **A CX CASCADE AT TWO ARBITRARY STRIDES.**
+  FormalRV.QParamSpec.Basis.CascadeBasis — **A CX CASCADE AT TWO ARBITRARY STRIDES.**
 
       for 0 ≤ i < n:  CX(cBase + cStride*i, tBase + tStride*i)
 
-  ★ `Gidney2025.prog`'s `cxCascade` is this at general strides; `accYSwapG` (both papers) is it
+  `Gidney2025.prog`'s `cxCascade` is this at general strides; `accYSwapG` (both papers) is it
   three times at stride ONE.  `Corpus.MulConstBasis` takes its stride-one cascade from here rather
   than repeating the induction.
 
-  ⚠⚠ **THE SEPARATION HYPOTHESIS IS CROSS-INDEX, AND THAT IS THE WHOLE CONTENT OF THIS FILE.**
+  **THE SEPARATION HYPOTHESIS IS CROSS-INDEX, AND THAT IS THE WHOLE CONTENT OF THIS FILE.**
   `∀ i k, i < n → k < n → cBase + cStride*i ≠ tBase + tStride*k` — NOT the same-index form
   `cBase + cStride*i ≠ tBase + tStride*i`.  The same-index form permits the two bands to
   INTERLEAVE, and then trip `i` writes a wire trip `i+1` reads as its control, so the cascade is
@@ -34,7 +34,7 @@ def cascGateS (cB cS tB tS : Nat) (i : Nat) : Gate := Gate.CX (cB + cS * i) (tB 
 
 /-- `m` trips of it. -/
 def cascActS (cB cS tB tS m : Nat) (f : BasisFn) : BasisFn :=
-  FormalRV.BQAlgo.Gate.applyNat (ascGate (cascGateS cB cS tB tS) m) f
+  FormalRV.Arithmetic.Gate.applyNat (ascGate (cascGateS cB cS tB tS) m) f
 
 theorem cascActS_zero (cB cS tB tS : Nat) (f : BasisFn) : cascActS cB cS tB tS 0 f = f := rfl
 
@@ -46,7 +46,7 @@ theorem cascActS_succ (cB cS tB tS m : Nat) (f : BasisFn) :
   simp only [cascActS, applyNat_ascGate_succ, cascGateS]
   rfl
 
-/-- ★ **THE FRAME.**  A wire the TARGET band does not name is untouched. -/
+/-- **THE FRAME.**  A wire the TARGET band does not name is untouched. -/
 theorem cascActS_off (cB cS tB tS : Nat) (f : BasisFn) :
     ∀ m (w : Nat), (∀ i, i < m → w ≠ tB + tS * i) → cascActS cB cS tB tS m f w = f w := by
   intro m
@@ -57,9 +57,9 @@ theorem cascActS_off (cB cS tB tS : Nat) (f : BasisFn) :
       rw [cascActS_succ, update_neq _ _ _ _ (hw k (by omega))]
       exact ih w (fun i hi => hw i (by omega))
 
-/-- ★★★★★ **THE TARGET BAND, XORED WITH THE CONTROL BAND.**
+/-- **THE TARGET BAND, XORED WITH THE CONTROL BAND.**
 
-⚠⚠ `hdisj` IS CROSS-INDEX ON PURPOSE.  It is what keeps the CONTROL band readable on every trip;
+`hdisj` IS CROSS-INDEX ON PURPOSE.  It is what keeps the CONTROL band readable on every trip;
 with only the same-index form, trip `k` could be reading a wire trip `j < k` has already written. -/
 theorem cascActS_at (cB cS tB tS : Nat) (f : BasisFn) :
     ∀ m (j : Nat), j < m →
@@ -87,16 +87,16 @@ theorem cascActS_at (cB cS tB tS : Nat) (f : BasisFn) :
 
 theorem cascGateS_wellTyped (dim cB cS tB tS i : Nat) (hc : cB + cS * i < dim)
     (ht : tB + tS * i < dim) (hne : cB + cS * i ≠ tB + tS * i) :
-    FormalRV.BQAlgo.Gate.WellTyped dim (cascGateS cB cS tB tS i) := ⟨hc, ht, hne⟩
+    FormalRV.Arithmetic.Gate.WellTyped dim (cascGateS cB cS tB tS i) := ⟨hc, ht, hne⟩
 
 theorem cascGateS_ascGate_wellTyped (dim cB cS tB tS n : Nat) (h0 : 0 < dim)
     (hc : ∀ i, i < n → cB + cS * i < dim) (ht : ∀ i, i < n → tB + tS * i < dim)
     (hne : ∀ i, i < n → cB + cS * i ≠ tB + tS * i) :
-    FormalRV.BQAlgo.Gate.WellTyped dim (ascGate (cascGateS cB cS tB tS) n) :=
+    FormalRV.Arithmetic.Gate.WellTyped dim (ascGate (cascGateS cB cS tB tS) n) :=
   ascGate_wellTyped _ h0 n (fun i hi => cascGateS_wellTyped dim cB cS tB tS i (hc i hi)
     (ht i hi) (hne i hi))
 
-/-- ★ the cell, lowered — no gadget table involved. -/
+/-- the cell, lowered — no gadget table involved. -/
 theorem cascCellS_lower (genv : GadgetEnv) (dim cB cS tB tS i F : Nat)
     (env venv : List (String × Nat)) (aenv : ArrEnv := []) :
     (FormalRV.QParam.elabAt genv aenv (F + 1) (("i", 0 + i) :: env)
@@ -108,7 +108,7 @@ theorem cascCellS_lower (genv : GadgetEnv) (dim cB cS tB tS i F : Nat)
   simp only [Nat.zero_add, cascGateS]
   rfl
 
-/-- ★★★★★ **THE LOOP LOWERS TO THE `Gate` TREE.** -/
+/-- **THE LOOP LOWERS TO THE `Gate` TREE.** -/
 theorem toBaseCom_cascS (genv : GadgetEnv) (dim cB cS tB tS n F : Nat)
     (env venv : List (String × Nat)) (aenv : ArrEnv := []) :
     (FormalRV.QParam.unrollAsc

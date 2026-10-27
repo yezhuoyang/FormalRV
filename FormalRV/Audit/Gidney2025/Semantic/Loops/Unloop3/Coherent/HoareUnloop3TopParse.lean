@@ -58,7 +58,7 @@ theorem topEndE_value (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb") 
 
 end vals
 
-/-- ★ `pyLoop3(w3, W3a, W3b, i, dlog)` at the `l3Defs` table is the forward residue after
+/-- `pyLoop3(w3, W3a, W3b, i, dlog)` at the `l3Defs` table is the forward residue after
 `W3a-2` rounds. -/
 theorem py_value (G : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ha : 2 ≤ v "W3a") (T : Tables) (hT : T.At c) (hp1 : 1 < T.pr (v "i"))

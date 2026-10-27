@@ -60,7 +60,7 @@ def PauliProduct.width : PauliProduct → Nat
 /-- A PPM outcome slot (`p0, p1, …`): the index of the measurement whose ±1
 outcome it holds (numbered in program order).
 
-⚠⚠ **THIS IS THE PPM MACHINE'S OWN REGISTER, AND IT IS NOT THE HIGHER PROGRAM'S.**  Lowering a
+**THIS IS THE PPM MACHINE'S OWN REGISTER, AND IT IS NOT THE HIGHER PROGRAM'S.**  Lowering a
 single `H` emits three rotations, each of which teleports through an ancilla and binds outcome
 slots that exist only to drive the Pauli frame.  Those are PPM's own bookkeeping.  The SOURCE
 program's records — what `measure q ↦ c[j]` writes, the bits an algorithm actually reads — are a
@@ -121,7 +121,7 @@ inductive PPMStmt where
   `GRAMMAR.md` §9.6 (surface slots are 0-based, private, and handed out in TIME order) is the
   same as the surface index the program wrote.
 
-  ⚠ WHY A STATEMENT AND NOT A SIDE TABLE.  The allocator already computed this correspondence —
+  WHY A STATEMENT AND NOT A SIDE TABLE.  The allocator already computed this correspondence —
   `Alloc.cmap` — and then THREW IT AWAY: `lower` returns `.1` and the map is discarded, so nothing
   downstream could say which slot held an algorithm's answer. A side table that no consumer reads
   is not a correspondence, it is a comment. As a statement it is in the program, it renders, and
@@ -171,7 +171,7 @@ def PPMStmt.wfAt (bound : Nat) : PPMStmt → Bool
         && mons.all (fun mon =>
             !mon.isEmpty && mon.all (fun c => decide (c < bound)))
         && sortedStrict thn && !thn.isEmpty && sortedStrict els
-  -- ★ a record EXPORTS an already-bound PPM outcome; it binds no PPM slot of its own, so the
+  -- a record EXPORTS an already-bound PPM outcome; it binds no PPM slot of its own, so the
   --   `bound` counter is unchanged and only the source has to be in range.  Its OWN register's
   --   sequencing is `rwfFrom` below — a separate counter, because the two are separate registers.
   | .record _ src        => decide (src < bound)
@@ -185,7 +185,7 @@ def PPMProg.wfFrom : Nat → PPMProg → Bool
 
 /-! ### The SECOND register's sequencing — `c`, the higher program's records.
 
-⚠ Kept as its own counter rather than threaded into `wfFrom`.  `wfFrom`'s recursion, `cwidth`, and
+Kept as its own counter rather than threaded into `wfFrom`.  `wfFrom`'s recursion, `cwidth`, and
 `wfFrom_append` / `cwidth_append` below are load-bearing for the whole PPM layer; widening them to
 a pair would re-prove all of it to say something about a register they do not describe.  A record
 binds ZERO PPM slots, so the two counters genuinely do not interact. -/
@@ -201,7 +201,7 @@ def PPMProg.rwidth : PPMProg → Nat
   | s :: p => s.rbinds + PPMProg.rwidth p
 
 /-- Record-register well-formedness from a starting count: records bind SEQUENTIALLY from `c0`,
-exactly as PPM slots do.  ⚠ Without this a program could export `c5` first and the `c` register
+exactly as PPM slots do.  Without this a program could export `c5` first and the `c` register
 would have holes — an algorithm's answer at an index nothing determines. -/
 def PPMProg.rwfFrom : Nat → PPMProg → Bool
   | _, []               => true
@@ -215,10 +215,10 @@ def PPMProg.wf (p : PPMProg) : Bool := PPMProg.wfFrom 0 p
 /-- **Record-register well-formedness**: the `c` register binds sequentially from `c0`. -/
 def PPMProg.rwf (p : PPMProg) : Bool := PPMProg.rwfFrom 0 p
 
-/-- **★ BOTH REGISTERS.**  Use this for any program that EXPORTS records — anything out of
+/-- **BOTH REGISTERS.**  Use this for any program that EXPORTS records — anything out of
 `Descent/QParamPPM.lean`'s `alloc`, which emits a `record` per source measurement.
 
-⚠ `wf` is deliberately left alone rather than strengthened in place.  It is asserted by `#guard`s
+`wf` is deliberately left alone rather than strengthened in place.  It is asserted by `#guard`s
 and consumed by theorems throughout the PPM and QEC layers (`lowerRotN_wf`, the surgery lowerings,
 `bandedCStages`), all of which are statements about the `p` register and remain exactly as true as
 they were.  Widening the name they already use would have forced every one of those proofs to
@@ -236,7 +236,7 @@ def PPMStmt.width : PPMStmt → Nat
   | .frame P           => P.width
   | .correct _ thn els => max thn.width els.width
   | .correctQ _ thn els => max thn.width els.width
-  -- ★ a record is classical bookkeeping: it touches no qubit.
+  -- a record is classical bookkeeping: it touches no qubit.
   | .record ..         => 0
   | .useT q            => q + 1
   | .useCCZ a b c      => max (a + 1) (max (b + 1) (c + 1))
@@ -251,7 +251,7 @@ def PPMProg.cwidth : PPMProg → Nat
   | []     => 0
   | s :: p => s.binds + PPMProg.cwidth p
 
-/-- A nonempty Pauli product is not `isEmpty`.  ⚠ THE ONE COPY: this was proved identically in
+/-- A nonempty Pauli product is not `isEmpty`.  THE ONE COPY: this was proved identically in
 `Descent/ShorCapstone.lean:305` AND `Descent/ShorCapstoneWF.lean:302`, both of which are unbuildable,
 so the fact was unreachable from anywhere that could compile.  It belongs beside `PauliProduct`. -/
 theorem isEmpty_eq_false_of_ne {P : PauliProduct} (h : P ≠ []) : P.isEmpty = false := by

@@ -10,14 +10,14 @@
   its evaluator and printer re-exported in this namespace, so that every `(lo hi : IdxExpr)`,
   every `| .arr nm i =>` and every `e.eval env` in `QEC/`, `System/` and `Audit/` keeps resolving.
 
-  ## ⚠ THE FILE MOVES; THE NAMESPACE DOES NOT
+  ## THE FILE MOVES; THE NAMESPACE DOES NOT
   The NAMESPACE stays `FormalRV.QEC.Parametric`, because it is a separate axis and changing it
   buys nothing: dozens of files write `(lo hi : IdxExpr)` while opening only that namespace.
-  ⚠ Renaming it does not fail loudly — `autoBound` turns the unresolved `IdxExpr` into an
+  Renaming it does not fail loudly — `autoBound` turns the unresolved `IdxExpr` into an
   IMPLICIT UNIVERSE VARIABLE and the error surfaces far away as *"field projection operates on
   types of the form `C ...`"* (measured at `RoutingContract.lean:145`).
 
-  ## ⚠ WHY THIS DOES NOT INVERT THE LAYERING
+  ## WHY THIS DOES NOT INVERT THE LAYERING
   `QEC/Kernel/Syntax.lean` uses `IdxExpr` for every field of `QECStmt`, so the kernel must import
   this module.  This module imports ONLY `FormalRV.Core.Symbolic.NExpr`, which imports nothing:
   `scripts/checks/check_layering.py` R2 forbids `FormalRV/QEC/` from importing `FormalRV.Shor.*`, and
@@ -30,7 +30,7 @@
   this layer handles them like any other arm; `fmt` prints them in the spelling the OCaml `.qec`
   printer gives them, so a listing that carried one would still round-trip.
 
-  ⚠ `GExpr.prettyP` (the program dialect) parenthesises `+`/`-` on the right; `IdxExpr.fmt` below
+  `GExpr.prettyP` (the program dialect) parenthesises `+`/`-` on the right; `IdxExpr.fmt` below
   is precedence-driven and `QParamSys/RoundTrip.lean` is the control that holds it to that.
 -/
 import FormalRV.Core.Symbolic.NExpr
@@ -52,7 +52,7 @@ namespace IdxExpr
 
 /-! The constructor names of the carrier, as REAL declarations in this namespace (a `@[match_pattern]`
 abbreviation resolves in patterns and in terms, and — unlike an `export` alias — through a
-restricted `open … (IdxExpr)`).  ⚠ The binders are typed `IdxExpr`, not `NExpr`: field notation on a
+restricted `open … (IdxExpr)`).  The binders are typed `IdxExpr`, not `NExpr`: field notation on a
 receiver typed `IdxExpr` (`recE.add x`) accepts a function only if one of its parameters is typed literally
 like the receiver. -/
 @[match_pattern] abbrev var (s : String) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.var s
@@ -78,12 +78,12 @@ abbrev IdxArrEnv : Type := FormalRV.Symbolic.ArrEnv
 -- supplied table is assumed.
 export FormalRV.Symbolic (tableMaximum)
 
-/-- Instantiate the parameters.  Truncated subtraction, matching `Nat`.  ★ THE ONE EVALUATOR,
+/-- Instantiate the parameters.  Truncated subtraction, matching `Nat`.  THE ONE EVALUATOR,
 `FormalRV.Symbolic.NExpr.eval`, on this layer's function environment; `aenv` is DEFAULTED, so every
 existing call site compiles unchanged; `simp [nexpr_eval, …]` (the equations below) gives
-every proof the shapes it was written against.  ★ A TOKEN, not a declaration, for the reason
+every proof the shapes it was written against.  A TOKEN, not a declaration, for the reason
 `GateLang.lean` gives: every spelling elaborates to the one constant.
-⚠ An unbound table reads `0`, exactly as an unbound `var` does.  That is a silent default and the
+An unbound table reads `0`, exactly as an unbound `var` does.  That is a silent default and the
 reason `witness` must declare every table a file mentions; the parser is what refuses the gap, not
 this function. -/
 syntax "IdxExpr.eval" (ppSpace colGt term:max)+ : term
@@ -153,7 +153,7 @@ def fmt (prec : Nat) : IdxExpr → String
   -- Nested powers are parenthesized on either side, matching the executable OCaml printer.
   -- The reader remains right-associative; the extra exponent parentheses preserve that AST.
   | .pow a b => wrapP (prec > 30) (fmt 31 a ++ "^" ++ fmt 31 b)
-  -- ★ A table read binds tighter than every operator and needs no parentheses of its own: the
+  -- A table read binds tighter than every operator and needs no parentheses of its own: the
   --   brackets ARE the delimiter.  Printed at prec 0 INSIDE them, so `tSynth[j+1]` keeps its `+`.
   | .idx nm i => nm ++ "[" ++ fmt 0 i ++ "]"
   -- `/` and `%` bind exactly as `*` does (level 20, LEFT associative), matching every

@@ -50,7 +50,7 @@ theorem getRegN_eq_of_bits {x b n v : Nat} (hv : v < 2 ^ n)
   · have hp : 2 ^ n ≤ 2 ^ i := Nat.pow_le_pow_right (by omega) (by omega)
     simp [hi, Nat.testBit_lt_two_pow (by omega : v < 2 ^ i)]
 
-/-- ★ each mod-exp output word is the production label of its seed -/
+/-- each mod-exp output word is the production label of its seed -/
 theorem top_word_actual {dim bits cm N g gInv wE wM nA nM nW tSize pb wb az nZ xw ctrl cb MR : Nat}
     (T : Nat → Nat) (hN : 1 < N) (hcap : N * 2 ^ cm ≤ 2 ^ bits) (hcover : bits ≤ nW * wM)
     (hnw : nW * wM ≤ 2 * bits + 1) (hpw : pb + (2 * bits + 1) ≤ wb)

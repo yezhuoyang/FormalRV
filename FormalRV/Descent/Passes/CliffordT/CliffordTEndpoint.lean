@@ -65,7 +65,7 @@ theorem ctPolicy_callFree (ae : ArrEnv) :
   · exact callFree_seqAll _ (callFree_groundBlock [] ae blockOrigin 0 0 _)
   · rfl
 
-/-- ★★★ **The Clifford+T budget of an instantiated program is at most `2·10⁻⁹` per synthesis
+/-- **The Clifford+T budget of an instantiated program is at most `2·10⁻⁹` per synthesis
 request.** -/
 theorem ct_budget_le (genv : PPMGadgetEnv) (ae : ArrEnv) (f : Nat) (env : VarEnv)
     (p : QParamPPMAST) (G : List QParamPPMAST) (h : inst genv ae f env p = some G) :
@@ -73,7 +73,7 @@ theorem ct_budget_le (genv : PPMGadgetEnv) (ae : ArrEnv) (f : Nat) (env : VarEnv
   budget_le_count (ctEps ae) (fun q hq ↦ ctEps_le ae q hq) (by norm_num) G
     (inst_reqLit genv ae f env p G h)
 
-/-- ★★★★★★★ **The pass chain's endpoint under the Clifford+T policy**, with no synthesis
+/-- **The pass chain's endpoint under the Clifford+T policy**, with no synthesis
 hypothesis: once admitted and fitted, the printed artifact denotes a channel within
 `budget (ctEps ae)` — at most `2·10⁻⁹` per synthesis request — of the source's, in the observable
 (trace-distance) sense, up to junk on fresh resources. -/

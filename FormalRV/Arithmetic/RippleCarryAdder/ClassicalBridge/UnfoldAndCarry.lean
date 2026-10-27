@@ -14,7 +14,7 @@ import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderForwardAndCost
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -453,4 +453,4 @@ theorem Adder.carry_succ (b₀ : Bool) (n : Nat) (f g : Nat → Bool) :
       = xor (xor (f n && g n) (g n && Adder.carry b₀ n f g))
             (f n && Adder.carry b₀ n f g) := rfl
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

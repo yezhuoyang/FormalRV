@@ -484,7 +484,7 @@ theorem cmp_geometry (v : String → Nat) (h : Layout v) :
   unfold lk at this ⊢
   constructor <;> omega
 
-/-- ★ the comparator ROW (`gidneyCompare`'s parsed block at its placement,
+/-- the comparator ROW (`gidneyCompare`'s parsed block at its placement,
 `HoareCompareCoherent.placed` at the accumulator) read at one basis label: the two operand
 rails, the carry rail and the flag are kept, its record band is consumed -/
 theorem cmp_cells (v : String → Nat) (h : Layout v) (c : Ctx) (a b : Nat)
@@ -588,7 +588,7 @@ theorem mx_geometry (v : String → Nat) (h : Layout v) (cb' : Nat)
     change i < v "f" + 1 at hi
     omega
 
-/-- ★ the readout ROW (`mxDescending`, `HoareReadoutContracts.mx_support`) at the accumulator's
+/-- the readout ROW (`mxDescending`, `HoareReadoutContracts.mx_support`) at the accumulator's
 rail 0: fresh records clear the rail -/
 theorem mx_cells (v : String → Nat) (h : Layout v) (c : Ctx) (cb' : Nat)
     (hcb : v "addrBase" ≤ cb') (hfit : cb' + (v "f" + 1) ≤ v "dim") :
@@ -729,7 +729,7 @@ theorem guard_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
   ((step_guard_iff (fuel F v - 1) c v hv).mp (by
     rwa [show fuel F v - 1 + 1 = fuel F v by unfold fuel; omega])).2
 
-/-- ★ the row's own table law, read numerically: the ANF word at the step's cube is the encoded
+/-- the row's own table law, read numerically: the ANF word at the step's cube is the encoded
 subtraction operand of the logical contribution -/
 theorem law_numeric (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

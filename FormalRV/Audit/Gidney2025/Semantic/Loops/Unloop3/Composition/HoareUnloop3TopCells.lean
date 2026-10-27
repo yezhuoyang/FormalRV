@@ -148,7 +148,7 @@ theorem step_facts (v : String → Nat) (u2 : Nat) (hu2 : u2 < v "W3a" - 2)
 theorem bandWidth_halfB (w : String → Nat) : bandWidth (halfBValues w) = bandWidth w := rfl
 theorem bandWidth_withCb (w : String → Nat) (c : Nat) : bandWidth (withCb w c) = bandWidth w := rfl
 
-/-- ★ THE CHAIN'S ARITHMETIC: every trip of HalfA of every round satisfies the step's `requires`,
+/-- THE CHAIN'S ARITHMETIC: every trip of HalfA of every round satisfies the step's `requires`,
 from the unit's own conjuncts -/
 theorem step_req_of_top_A (v : String → Nat) (h : TopLayout v) (u2 : Nat)
     (hu2 : u2 < v "W3a" - 2) (k2 : Nat) (hk2 : k2 < v "W3b") :
@@ -185,7 +185,7 @@ theorem step_req_of_top_A (v : String → Nat) (h : TopLayout v) (u2 : Nat)
   · omega
   · omega
 
-/-- ★ and every trip of HalfB -/
+/-- and every trip of HalfB -/
 theorem step_req_of_top_B (v : String → Nat) (h : TopLayout v) (u2 : Nat)
     (hu2 : u2 < v "W3a" - 2) (k2 : Nat) (hk2 : k2 < v "W3b") :
     StepReq (HoareUnloop3HalfLowering.trip (halfBValues (trip v u2)) true k2) := by

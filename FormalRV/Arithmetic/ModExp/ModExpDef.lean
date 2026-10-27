@@ -6,7 +6,7 @@
 -/
 import FormalRV.Arithmetic.ModMult
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -63,4 +63,4 @@ noncomputable def modexpFamilyMCP (bits N a ainv : Nat) :
   modexpOracleFamily (bits + sqir_modmult_rev_anc bits) N a ainv
     (fun c cinv => modmult_MCP_gate bits N c cinv)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

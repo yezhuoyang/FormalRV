@@ -256,7 +256,7 @@ theorem instantiated_lower (dim base w gradBase g cb G : Nat) (aenv : ArrEnv) (e
   rw [h1]
   exact trip_lower dim base w gradBase g cb (1 + k) (G + 1) aenv env env
 
-/-- ★ the parsed call, at any caller arguments evaluating to its formals -/
+/-- the parsed call, at any caller arguments evaluating to its formals -/
 theorem call_lower (dim base w gradBase g cb G : Nat) (aenv : ArrEnv) (env : VarEnv)
     (args : List GExpr)
     (he : args.map (fun e ↦ e.eval env aenv) = [base, w, gradBase, g, cb]) :

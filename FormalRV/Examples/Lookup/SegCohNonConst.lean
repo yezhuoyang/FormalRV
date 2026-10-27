@@ -71,7 +71,7 @@ noncomputable def vUgen (dim an ct ad : Nat) (L0 L1 : Square dim) : Square dim :
     (L1 * (uc_eval (BaseUCom.CNOT ct an : BaseUCom dim) *
       (L0 * uc_eval (BaseUCom.CCX ct ad an : BaseUCom dim))))
 
-/-- ★★★★★★ **THE NET DATA MAP OF ONE LEVEL: AN ADDRESS-SELECTED WRITE.**
+/-- **THE NET DATA MAP OF ONE LEVEL: AN ADDRESS-SELECTED WRITE.**
     `ct` gates the whole thing; `ad` chooses which of the two sub-bodies fires.  At a CONSTANT
     table `δ0 = δ1` and this collapses to `CNOT ct tg`; at a non-constant table it does not (§5). -/
 def qFun (ct ad : Nat) (δ0 δ1 : BasisFn → BasisFn) (f : BasisFn) : BasisFn :=
@@ -100,8 +100,8 @@ theorem ctl_step (dim an : Nat) (L : Square dim) (δ : BasisFn → BasisFn)
       show f_to_vec dim (δ (update f an true)) = f_to_vec dim (update (δ f) an true)
       rw [hb f true]
 
-/-- ★★★★★★ **THE BASIS ACTION OF THE PREFIX, AT `L0 ≠ L1`.**
-    ⚠ NO involutivity of `L0`/`L1` and NO `L0 * L1 = L1 * L0` is used — see §6's closing note. -/
+/-- **THE BASIS ACTION OF THE PREFIX, AT `L0 ≠ L1`.**
+    NO involutivity of `L0`/`L1` and NO `L0 * L1 = L1 * L0` is used — see §6's closing note. -/
 theorem vUgen_basis (dim an ct ad : Nat) (L0 L1 : Square dim) (δ0 δ1 : BasisFn → BasisFn)
     (han : an < dim) (hct : ct < dim) (had : ad < dim)
     (h1 : ct ≠ ad) (h2 : ct ≠ an) (h3 : ad ≠ an)
@@ -293,7 +293,7 @@ theorem recC2gen (han : an < dim) (hct : ct < dim) (had : ad < dim) (hr : r < di
         f_to_vec_X_uc_eval dim r hr, proj_false_on_f_to_vec dim r hr, update_eq, hg]
       simp
 
-/-- ★★★★★★★ **THE PER-LEVEL LEMMA AT `L0 ≠ L1`.**  `SegCohGeneric.block_run_g` is the special
+/-- **THE PER-LEVEL LEMMA AT `L0 ≠ L1`.**  `SegCohGeneric.block_run_g` is the special
     case `L0 = L1 = CX(an,tg)`, `Q = CX(ct,tg)` (§6). -/
 theorem block_run_gen
     (han : an < dim) (hct : ct < dim) (had : ad < dim) (hr : r < dim)
@@ -384,7 +384,7 @@ end Block
 
 /-! ## §4 THE DEPTH RECURSION AT AN ARBITRARY TABLE -/
 
-/-- ★★★★★ **THE DEPTH-`d` UNCONTROLLED DATA MAP.**  The address wires `addrB + (d-1) … addrB`
+/-- **THE DEPTH-`d` UNCONTROLLED DATA MAP.**  The address wires `addrB + (d-1) … addrB`
     select one word out of `2^d`, starting at word base `wb`; `word wb` is the leaf's write.
     At a CONSTANT table `word` is independent of `wb` and this is constant in `wb` too. -/
 def wordMap (addrB : Nat) (word : Nat → BasisFn → BasisFn) : Nat → Nat → BasisFn → BasisFn
@@ -427,7 +427,7 @@ theorem wordMap_blind (addrB : Nat) (word : Nat → BasisFn → BasisFn) (S : Na
       · exact wordMap_blind addrB word S hword e (wb + 2 ^ e) w hS
           (fun j hj => hne j (Nat.lt_succ_of_lt hj)) f x
 
-/-- ★★★★★★ **THE DEPTH-`d` CHANNEL WITH AN ABSTRACT LEAF.**  `SegCohGeneric.segChan` is the case
+/-- **THE DEPTH-`d` CHANNEL WITH AN ABSTRACT LEAF.**  `SegCohGeneric.segChan` is the case
     `leaf ct _ = Com.embedU (BaseUCom.CNOT ct tg)` (§6).  The extra index `wb` is the WORD BASE:
     the first sub-call handles the `ad = 1` half (`wb + 2^d`), the second the `ad = 0` half. -/
 noncomputable def segChanG (dim addrB ancB : Nat) (leaf : Nat → Nat → BaseCom dim)
@@ -510,7 +510,7 @@ theorem XCov_segChanG
       exact XCov_blockComg dim (ancB + d) ct (addrB + d) (cb + 2 ^ (d + 1) - 2) w
         hw hct hadlt (by omega) (by omega) (by omega) (by omega) hnr2
 
-/-- ★★★★★★★ **THE DEPTH INDUCTION AT `L0 ≠ L1`.**  `SegCohGeneric.segChan_run` is the case
+/-- **THE DEPTH INDUCTION AT `L0 ≠ L1`.**  `SegCohGeneric.segChan_run` is the case
     `word wb f = update f tg (!f tg)` (independent of `wb`) — see §6. -/
 theorem segChan_run_gen
     (hword : ∀ wb w, S w → Blind (word wb) w)
@@ -603,7 +603,7 @@ theorem segChan_run_gen
         (by omega) (by omega) hSanD (fun j hj => hSanc j (by omega)) (fun j hj => hSaddr j (by omega))
         (fun r hr => hSrec r (hmem1 r hr)) hv1anc hv1rec
       rw [← hv2] at hIH1
-      -- ★ the projector commutation past an ABSTRACT `Qop`: read off `CtlOp`
+      -- the projector commutation past an ABSTRACT `Qop`: read off `CtlOp`
       have hPRQ : ∀ (e ct' wb' w : Nat), e ≤ d + 1 → ancB ≤ ct' → ct' < dim → S ct' →
           w < dim → S w → w ≠ ct' →
           BaseUCom.proj w dim false * Qop e ct' wb'
@@ -798,7 +798,7 @@ def word2 (p0 p1 : Nat) : Nat → BasisFn → BasisFn
 theorem wordMap_word2 (addrB p0 p1 : Nat) (f : BasisFn) :
     wordMap addrB (word2 p0 p1) 1 0 f = cond (f addrB) (flipAt p1 f) (flipAt p0 f) := rfl
 
-/-- ★★★★★★ **THE CONTROL: AT A NON-CONSTANT TABLE THE LEVEL'S NET MAP IS NOT *ANY* `CNOT`.**
+/-- **THE CONTROL: AT A NON-CONSTANT TABLE THE LEVEL'S NET MAP IS NOT *ANY* `CNOT`.**
     `qFun ct ad (flipAt tg) (flipAt tg)` is exactly the basis action of `CX(ct,tg)`
     (`BasisOp_CNOT`), so this says `block_run_gen`'s conclusion at `δ0 ≠ δ1` is provably OUTSIDE
     the reach of `SegCohGeneric.block_run_g`, whose conclusion is hardcoded to a `CNOT`.
@@ -935,7 +935,7 @@ theorem segChan_run_of_gen (dim addrB ancB tg : Nat) (d : Nat) :
 /-- THE PIN: same statement as `SegCohGeneric.segChan_run`, argument for argument. -/
 example : @SegCohGeneric.segChan_run = @segChan_run_of_gen := rfl
 
-/-! ### ⚠ WHAT THE COLLAPSE ACTUALLY NEEDS — the answer to the involutivity question
+/-! ### WHAT THE COLLAPSE ACTUALLY NEEDS — the answer to the involutivity question
 
 **NEITHER involutivity of each `Lᵢ` NOR `L0 * L1 = L1 * L0` is required.**  The five-gate
 "cancellation" of `SegCohGeneric.vUg` is NOT a cancellation of the two data operators at all; it
@@ -963,7 +963,7 @@ At the constant table `δ0 = δ1 = flipAt tg` and `qFun` degenerates to `CX(ct,t
 #print axioms block_run_g_of_gen
 #print axioms segChan_run_of_gen
 
-/-! ## §7 ⚠⚠ THE ANTI-VACUITY WITNESS AT A **NON-CONSTANT** TABLE
+/-! ## §7 THE ANTI-VACUITY WITNESS AT A **NON-CONSTANT** TABLE
 
 §6 satisfies the whole bundle at `T ≡ 1`, where `δ0 = δ1`.  That alone would leave open the
 possibility that the generalisation is vacuous exactly where it is supposed to bite.  This section
@@ -998,7 +998,7 @@ theorem vU2_is_vUgen (n an ct ad t1 t2 : Nat) :
       = vUgen n an ct ad (uc_eval (BaseUCom.CNOT an t1 : BaseUCom n))
           (uc_eval (BaseUCom.CNOT an t2 : BaseUCom n)) := rfl
 
-/-- ★★★★★★★ **`LookupD1Run.block_run` — THE WORKED NON-CONSTANT CASE — RE-DERIVED FROM
+/-- **`LookupD1Run.block_run` — THE WORKED NON-CONSTANT CASE — RE-DERIVED FROM
     `block_run_gen`.**  This is the witness that `block_run_gen` is not a dressed-up
     `block_run_g`: here `δ0 = flipAt t1` and `δ1 = flipAt t2` are DIFFERENT, and the conclusion is
     `wD`, which §5 proves is not the basis map of any `CNOT`. -/
@@ -1053,7 +1053,7 @@ theorem wordMap_word2_succ_base (addrB p0 p1 : Nat) (k : Nat) (f : BasisFn) :
   show cond (f (addrB + 0)) (word2 p0 p1 (k + 1 + 2 ^ 0) f) (word2 p0 p1 (k + 1) f) = flipAt p1 f
   cases f (addrB + 0) <;> rfl
 
-/-- ★★★★★★★ **THE WHOLE BUNDLE OF `segChan_run_gen`, DISCHARGED AT A NON-CONSTANT TABLE.**
+/-- **THE WHOLE BUNDLE OF `segChan_run_gen`, DISCHARGED AT A NON-CONSTANT TABLE.**
     Layout = the shipped `d = 1` lookup: `dim = 6`, address wire `0`, ancilla `1`, positions
     `2, 3`, control `4`, record `5`.  The net operator that comes out is `wD 6 4 0 3 2`. -/
 theorem segChanG_run_at_nonconstant_table (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
@@ -1100,7 +1100,7 @@ theorem segChanG_run_at_nonconstant_table (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
     show ((2 : ℂ) ^ (2 ^ 1 - 1))⁻¹ = (2 : ℂ)⁻¹ from by norm_num] at key
   exact key
 
-/-- ★ …and the bundle is satisfied by a NON-ZERO state, so the conclusion is not about the zero
+/-- …and the bundle is satisfied by a NON-ZERO state, so the conclusion is not about the zero
     channel. -/
 theorem segChanG_nonconstant_witness_is_nonzero :
     ∃ v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ,
@@ -1109,7 +1109,7 @@ theorem segChanG_nonconstant_witness_is_nonzero :
   · rw [proj_false_on_f_to_vec 6 1 (by norm_num)]; simp
   · rw [proj_false_on_f_to_vec 6 5 (by norm_num)]; simp
 
-/-- ★★★★★★ **AND THE DATA MAP IT RUNS ON IS NOT ANY CONSTANT TABLE'S.**  The depth-1 `wordMap` at
+/-- **AND THE DATA MAP IT RUNS ON IS NOT ANY CONSTANT TABLE'S.**  The depth-1 `wordMap` at
     `T = [T₀, T₁]` differs from `wordMap` at EVERY constant table — the direct analogue of
     `SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table`, one layer up (there: the leaf
     CIRCUITS differ; here: the depth-1 net DATA MAP differs, which is what `block_run_gen`
@@ -1135,7 +1135,7 @@ theorem wordMap_word2_ne_wordMap_const (addrB p0 p1 : Nat)
     exact hx
   exact h01 (hp0.trans hp1.symm)
 
-/-- ★★★★★★★ **AND IT IS NOT A LOOKALIKE: THE REAL `d = 1` LOOKUP LOWERING *IS* `X 4` FOLLOWED BY
+/-- **AND IT IS NOT A LOOKALIKE: THE REAL `d = 1` LOOKUP LOWERING *IS* `X 4` FOLLOWED BY
     THE GENERIC CHANNEL AT `T = [1,2]`.**  `LookupD1.lkupC` is the `Option.get` of the actual
     `elabAt … |>.toBaseCom` (see `LookupD1Run.lkupCom_pin`); `segChanG` differs from it only by the
     leading `X(ctlW)` and the `Com.cskip`s the `for`-loop leaves where `T`'s bit is `0`.
@@ -1151,9 +1151,9 @@ theorem lkupC_is_X_then_segChanG (ρ : DensityMat 6) :
   -- the ONLY residual difference is `Gate.toUCom 6 (Gate.CCX a b c)` vs `BaseUCom.CCX a b c`
   rfl
 
-/-! ### ⚠ THE ONE RESIDUAL, AS A SELF-CONTAINED `def` -/
+/-! ### THE ONE RESIDUAL, AS A SELF-CONTAINED `def` -/
 
-/-- ⚠ **THE ONLY DEMAND `segChan_run_gen` MAKES THAT THIS FILE DOES NOT CONSTRUCT.**  For each
+/-- **THE ONLY DEMAND `segChan_run_gen` MAKES THAT THIS FILE DOES NOT CONSTRUCT.**  For each
     depth `e ≤ d` it needs a MATRIX whose basis action is the depth-`e` address-selected write.
     Such a matrix exists mathematically whenever each `word wb` is a permutation of basis
     assignments (a QROM write is: it is an XOR), but this file builds no GENERIC basis-permutation

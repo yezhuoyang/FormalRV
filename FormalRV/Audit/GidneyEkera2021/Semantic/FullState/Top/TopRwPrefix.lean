@@ -53,7 +53,7 @@ theorem cosetEnc_prep (G cm P N k t : Nat) :
   unfold cosetEnc
   rw [Nat.shiftRight_eq_div_pow]
 
-/-- ★ statements 1-4 from the preparations', Hadamards' and gate's actions -/
+/-- statements 1-4 from the preparations', Hadamards' and gate's actions -/
 theorem rw_prefix {dim bits cm N G pb wb acc add xw n ctrl : Nat}
     (hpw : pb + (bits + G - 1) / G * (G + cm) ≤ wb)
     (hwa : wb + (bits + G - 1) / G * (G + cm) ≤ acc) (hacc : acc + bits + cm ≤ add)

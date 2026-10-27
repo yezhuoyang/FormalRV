@@ -7,7 +7,7 @@
 -/
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.InputEval
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -602,4 +602,4 @@ example :
   | 1, _ => refine ⟨?_, ?_, ?_⟩ <;> decide
   | _ + 2, h => omega
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -421,7 +421,7 @@ theorem blockAt (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hv : Val
   rw [hin, fam_density de F c v hv outW rfl (lout v x) (basis_out de F c v hv hg x hx)]
   exact chain_family v hg x _
 
-/-- ★★ The approved spectator-framed `mzDescending` row, from the gadget's own lowered body,
+/-- The approved spectator-framed `mzDescending` row, from the gadget's own lowered body,
 at every measured value `x < 2^W` and every amplitude table. -/
 theorem block (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) :
     Block mzRow de F c (v "dim")
@@ -448,7 +448,7 @@ theorem dirac_sum (dim z0 : Nat) (hz : z0 < 2 ^ dim) (G : Nat → Matrix (Fin (2
   · intro z _ hne; simp [dirac, hne]
   · intro h; exact absurd (Finset.mem_range.mpr hz) h
 
-/-- ★ Consume the parsed row at the input's own Dirac amplitude: the rail is reset, the records
+/-- Consume the parsed row at the input's own Dirac amplitude: the rail is reset, the records
 carry the measured word, and every other cell is retained. -/
 theorem row_cells (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (hg : Geometry v) (C : BaseCom (v "dim"))
@@ -598,7 +598,7 @@ theorem out_fit (v : String → Nat) (hg : Geometry v) (x : Nat) :
     dsimp only
     omega
 
-/-- ★ The row consumed at any measured word, with retained caller cells `R`. -/
+/-- The row consumed at any measured word, with retained caller cells `R`. -/
 theorem row_cells_any (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (hg : Geometry v) (C : BaseCom (v "dim")) (rows : Block mzRow de F c (v "dim") C)
     (x : Nat) (R : List (Nat × Bool)) (hR : ∀ p ∈ R, p.1 < v "dim")
@@ -609,7 +609,7 @@ theorem row_cells_any (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hv
     R hR hRa
   rwa [dataCells_mod, recordCells_mod] at h
 
-/-- ★ The row consumed with the caller's own cell lists: every output cell is produced by the
+/-- The row consumed with the caller's own cell lists: every output cell is produced by the
 row (rail reset, records = `x`) or retained from the input off the rail and the records. -/
 theorem row_frame (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (hg : Geometry v) (C : BaseCom (v "dim")) (rows : Block mzRow de F c (v "dim") C)
@@ -646,7 +646,7 @@ theorem rowContext_values (v : String → Nat) : Values (rowContext v) v := by
   simp only [names, List.mem_cons, List.not_mem_nil, or_false] at hs
   rcases hs with rfl | rfl | rfl | rfl | rfl <;> simp [rowContext, names, Ctx.lookupVar]
 
-/-- ★ `row_frame` at the lowered sweep, its row supplied by `block`. -/
+/-- `row_frame` at the lowered sweep, its row supplied by `block`. -/
 theorem chain_frame (v : String → Nat) (hg : Geometry v) (x : Nat)
     (I O : List (Nat × Bool)) (hI : ∀ p ∈ I, p.1 < v "dim")
     (hin : ∀ p ∈ zeroBandCells (v "cb") (v "W") ++ dataCells v x, p ∈ I)
@@ -656,7 +656,7 @@ theorem chain_frame (v : String → Nat) (hg : Geometry v) (x : Nat)
   row_frame ResourceProof.gDefs 0 (rowContext v) v (rowContext_values v) hg _
     (block _ _ _ v (rowContext_values v)) x I O hI hin hout
 
-/-- ★ `row_lists` at the lowered sweep, its row supplied by `block`. -/
+/-- `row_lists` at the lowered sweep, its row supplied by `block`. -/
 theorem chain_lists (v : String → Nat) (hg : Geometry v) (x : Nat)
     (R I O : List (Nat × Bool)) (hR : ∀ p ∈ R, p.1 < v "dim")
     (hRa : ∀ p ∈ R, railAvoid v p.1) (hI : ∀ p ∈ I, p.1 < v "dim")
@@ -708,7 +708,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open SemanticProof MzOutcomes HoareOutcomes
 open Matrix
 
-/-- ★ The parsed `mzDescending` row at one row context, its Born column included: the framed
+/-- The parsed `mzDescending` row at one row context, its Born column included: the framed
 family's state columns from `HoareMzFramedRow.blockAt`, and the record band, which every member
 of the output family sets to `x`, read with probability one from a normalized input. -/
 theorem mz_semantic (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)

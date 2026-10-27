@@ -35,7 +35,7 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroFull
 
 namespace FormalRV.Shor.MeasUncompute
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 open FormalRV.Shor.WindowedCircuit FormalRV.Shor.WindowedLookupAdd
 
 /-- Measurement-augmented gate IR. -/

@@ -93,7 +93,7 @@ theorem cw_value (k : Nat) (K : SExpr) (hK : ∀ f, SExpr.evalF gDefs f (mctx c 
   push_cast; ring
 
 include hT in
-/-- ★ the `assumes` writer at a member writes the master family's input label -/
+/-- the `assumes` writer at a member writes the master family's input label -/
 theorem in_basis (hFL : 2 * v "i" + v "W1" + v "w1" + 12 ≤ FL) (hz : x.1 < 2 ^ v "dim") :
     basisOf gDefs FL (mctx c x) oIn (fun _ ↦ false) =
       oneLab v [] x.1 x.2.1 (dAf TB v x.2.1) x.2.2 0 0 := by

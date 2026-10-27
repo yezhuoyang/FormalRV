@@ -68,7 +68,7 @@ def preMCP (o bits cw : Nat) : Prop := 4 * bits + 5 ≤ cw ∧ o + cw < Q
 
 /-! ## The contract table -/
 
-/-- ★ **The contracts of the control-eliminated unit.** -/
+/-- **The contracts of the control-eliminated unit.** -/
 def K : String → Contract
   | "nparH" | "qftInv" =>
       ⟨fun e o ↦ o + val e "base" + val e "n" ≤ Q, fun _ ↦ 1⟩
@@ -133,7 +133,7 @@ def K : String → Contract
 
 variable (ae : ArrEnv)
 
-/-- ★ **A gadget of the control-eliminated unit meets its contract.** -/
+/-- **A gadget of the control-eliminated unit meets its contract.** -/
 abbrev GadgetOK (g : String) : Prop := GadgetKP vaLib (SynthOK D ae) D ae (K Q D) g
 
 /-! ## Proof tactics -/

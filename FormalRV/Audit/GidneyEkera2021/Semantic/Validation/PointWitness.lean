@@ -70,7 +70,7 @@ noncomputable def arrsOf : List (String × (Nat → ℂ)) :=
 /-- the witness's context: the parameters and the two tables -/
 noncomputable def ctxOf : Ctx := witnessCtx ps (arrsOf ps)
 
-/-- ★ **The arithmetic clauses of the decoded `requires`, as one test**, and the three bounds
+/-- **The arithmetic clauses of the decoded `requires`, as one test**, and the three bounds
 `rw_requires_of_req` reads besides (`0 < gInv < N`, `N < 2^W`). -/
 def numericOK : Bool :=
   let v := paramOf ps
@@ -107,7 +107,7 @@ def numericOK : Bool :=
 section
 open FormalRV.Shor.Witness.RSA2048
 
-/-- ★★ **The decoded `requires` at a list that checks**, with the certified witness's modulus,
+/-- **The decoded `requires` at a list that checks**, with the certified witness's modulus,
 generator and Ekerå–Håstad numbers. -/
 theorem req_of (hN : paramOf ps "N" = N) (hg : paramOf ps "g" = g) (hnA : paramOf ps "nA" = nA)
     (hehD : paramOf ps "ehD" = ehD) (hehL : paramOf ps "ehL" = ehL) (hehM : paramOf ps "ehM" = ehM)
@@ -135,7 +135,7 @@ theorem req_of (hN : paramOf ps "N" = N) (hg : paramOf ps "g" = g) (hnA : paramO
       factors := ⟨p, q, p_prime, q_prime, Nat.ne_of_lt hpq, by rw [hN]; rfl,
         by rw [hehD, hehM]; exact hS⟩ }
 
-/-- ★★★ **GE2021's parsed top `requires` holds at a list that checks**, in the list's witness
+/-- **GE2021's parsed top `requires` holds at a list that checks**, in the list's witness
 context, with the certified witness's modulus, generator and Ekerå–Håstad numbers. -/
 theorem requires_holds_of (hN : paramOf ps "N" = N) (hg : paramOf ps "g" = g)
     (hnA : paramOf ps "nA" = nA) (hehD : paramOf ps "ehD" = ehD) (hehL : paramOf ps "ehL" = ehL)
@@ -158,7 +158,7 @@ def envOf : FormalRV.Shor.Program.GateLang.VarEnv := ps
 /-- the program's arrays at the list: the two tables -/
 def aenvOf : FormalRV.Shor.Program.GateLang.ArrEnv := [("T", TOf ps), ("Tbar", tbOf ps)]
 
-/-- ★★★ **GE2021's source row at a list that checks**: the parsed program lowers to a command that
+/-- **GE2021's source row at a list that checks**: the parsed program lowers to a command that
 meets the parsed `assumes`/`ensures` and reads a recoverable outcome with probability at least
 `1 − ehTail − 2^{−ehB}` (`GERunway.rw_top_semantic`, the records at `ctrl + 1`). -/
 theorem source_row_of (hN : paramOf ps "N" = N) (hg : paramOf ps "g" = g)
@@ -189,7 +189,7 @@ theorem source_row_of (hN : paramOf ps "N" = N) (hg : paramOf ps "g" = g)
 
 end
 
-/-- ★ **The layout premises are satisfiable** when `dim` leaves a pool of `2^64` sites and `2^64`
+/-- **The layout premises are satisfiable** when `dim` leaves a pool of `2^64` sites and `2^64`
 record slots above the data region `[0, ctrl + 1 + recSlots)`. -/
 theorem layout_of
     (hdim : paramOf ps "dim" = paramOf ps "ctrl" + 1 + paramOf ps "recSlots" + 2 * 2 ^ 64 + 1) :

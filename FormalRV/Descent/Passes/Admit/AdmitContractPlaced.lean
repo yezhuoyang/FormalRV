@@ -25,7 +25,7 @@ open FormalRV.QParamPPM
 variable (gs : GadgetEnv) (admS : Circ → VarEnv → Nat → Prop) (D : Nat) (ae : ArrEnv)
   (K : String → Contract)
 
-/-- ★ **A call site meets its callee's contract below rank `r`**, identity-placed or shifted. -/
+/-- **A call site meets its callee's contract below rank `r`**, identity-placed or shifted. -/
 def CallKP (r : Nat) (g : String) (as : List GExpr) (m : MapExpr) (env : VarEnv) (off : Nat) :
     Prop :=
   ∃ d, gs.find g = some d ∧ isRev g = false ∧ d.params.length = as.length ∧
@@ -33,7 +33,7 @@ def CallKP (r : Nat) (g : String) (as : List GExpr) (m : MapExpr) (env : VarEnv)
     ((m = MapExpr.idM ∧ (K g).pre (calleeEnv ae d as env) off) ∨
       (∃ o, shiftOf m = some o ∧ (K g).pre (calleeEnv ae d as env) (off + o.eval env ae)))
 
-/-- ★★ **The library meets its contracts**, with both placements. -/
+/-- **The library meets its contracts**, with both placements. -/
 def LibKP : Prop :=
   ∀ g d, gs.find g = some d → ∀ R, dict d.body = some R → ∀ env off, (K g).pre env off →
     AdmitL (CallKP gs ae K ((K g).rank env)) admS D ae env off R
@@ -52,7 +52,7 @@ theorem CallKP.of_callK {r : Nat} {g : String} {as : List GExpr} {m : MapExpr} {
   obtain ⟨d, hd, hrev, har, hm, hpre, hrank⟩ := h
   exact ⟨d, hd, hrev, har, hrank, Or.inl ⟨hm, hpre⟩⟩
 
-/-- ★★★ **Contracts admit calls, either placement**: a call site meeting its callee's contract
+/-- **Contracts admit calls, either placement**: a call site meeting its callee's contract
 below rank `n` is admitted to call depth `n`. -/
 theorem callKP_admit (hlib : LibKP gs admS D ae K) :
     ∀ n g as m env off, CallKP gs ae K n g as m env off → AdmitCall gs admS D ae n g as m env off
@@ -70,7 +70,7 @@ theorem callKP_admit (hlib : LibKP gs admS D ae K) :
       · exact Or.inr ⟨o, ho, fun R hR ↦
           AdmitL.mono ih (calleeEnv ae d as env) _ R (hlib g d hd R hR _ _ hpre)⟩
 
-/-- ★★★★ **A body admitted against the contracts is admitted**, to every call depth `n` above the
+/-- **A body admitted against the contracts is admitted**, to every call depth `n` above the
 ranks of its call sites, with both placements. -/
 theorem admit_of_contractsP (hlib : LibKP gs admS D ae K) (n : Nat) (env : VarEnv) (off : Nat)
     (R : List (Item Run)) (h : AdmitL (CallKP gs ae K n) admS D ae env off R) :

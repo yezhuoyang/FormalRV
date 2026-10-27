@@ -1,14 +1,14 @@
 /-
   FormalRV.QParamPPM.QuarterRotEncapsulation
   ──────────────────────────────────────────
-  **★★★★★★ THE `quarterRot` LEAF — the compiled Z-axis quarter rotation IS the gate `S`, up to
+  **THE `quarterRot` LEAF — the compiled Z-axis quarter rotation IS the gate `S`, up to
   junk, at DENSITY level and at EVERY `dim`.**
 
   This is the leaf `LoweringComposition` §9 was built for.  `DJ.qppm`'s `quarterRotZSym`
   compiles (`PPMSyntaxPins.quarterRotZSym_alloc`, `rfl`; lowered to `BaseCom` by
   `QuarterRotPin.quarterRotZ_lowers`) to ONE reset, ONE `|Y+⟩` preparation, TWO measurements and
-  TWO record-conditioned frame corrections — `2^2 = 4` outcome branches.  ★ THIS FILE IS STATED
-  AT ABSTRACT WIRES `Q A M rr r0 r1 : Nat` and imports no paper artifact.  ★ THE FOUR BRANCHES ARE COLLAPSED HERE, ONCE, on the OPERATOR
+  TWO record-conditioned frame corrections — `2^2 = 4` outcome branches.  THIS FILE IS STATED
+  AT ABSTRACT WIRES `Q A M rr r0 r1 : Nat` and imports no paper artifact.  THE FOUR BRANCHES ARE COLLAPSED HERE, ONCE, on the OPERATOR
   `W_A = pad_u A (S·H·P₀)` (not per input state), by `QuarterRotGeneral.branch_*`; past this
   file the gadget is `Com.embedU (Rz (π/2) Q)` and the program proof is the `.prog` proof.
 
@@ -21,7 +21,7 @@
   and of the measurement ancilla `M`.  Wires: `Q` data, `A = anc[0]` the rotation ancilla,
   `M = measAnc` the parity ancilla, `rr, r0, r1 = m[base], m[base+1], m[base+2]` the records.
 
-  ## ⚠⚠ WHY THE RELATION IS CONDITIONAL (`CleanLowering.lean`)
+  ## WHY THE RELATION IS CONDITIONAL (`CleanLowering.lean`)
   The unconditional `EncapsulatesGate` is FALSE: a dirty `r0` inverts the `Z_Q` correction
   (`quarterRotZ_not_encapsulates_unconditionally`, §8).  The precondition — `M, rr, r0, r1` in
   `|0⟩` — is exactly what the `.qppm` `assumes` pins, so it costs the obligation nothing.
@@ -35,7 +35,7 @@
   ## Discipline
   `c_eval` is never unfolded past the constructor lemmas (`c_eval_useq`, `c_eval_skip`) and the
   five leaf rewrites of `MeasureResetCore` §5a; every gate matrix enters through a stated 2×2
-  fact (§1).  ⚠ Never `show`/`rfl` through `uc_eval` — its `rotation` is transcendental.
+  fact (§1).  Never `show`/`rfl` through `uc_eval` — its `rotation` is transcendental.
 
   Verify: `lake build FormalRV.QParamPPM.QuarterRotEncapsulation`.
 -/
@@ -58,7 +58,7 @@ open Matrix
 
 /-! ## §1 THE 2×2 FACTS — every gate matrix, stated once
 
-⚠ `Core` states `rotation_Z` at `+π` and `rotation_S` at `+π/2`; the lowering carries `−π/2^k`
+`Core` states `rotation_Z` at `+π` and `rotation_S` at `+π/2`; the lowering carries `−π/2^k`
 (`GateLangLower.lean`, the `.Rz` arm), so the two literal angles are re-proved here at the sign the
 compiler emits. -/
 
@@ -85,7 +85,7 @@ theorem sdgMatrix_mul_σz : sdgMatrix * σz = sMatrix := by
 /-- **THE PREPARED-ANCILLA OPERATOR** `S·H·P₀` — what the prep does on a `|0⟩` ancilla. -/
 noncomputable def prepY : Matrix (Fin 2) (Fin 2) ℂ := sMatrix * hMatrix * proj0
 
-/-- ★★★ **THE `|Y+⟩` INVARIANT**: `X · (S H P₀) = i · Z · (S H P₀)`.  Both sides are
+/-- **THE `|Y+⟩` INVARIANT**: `X · (S H P₀) = i · Z · (S H P₀)`.  Both sides are
 `(1/√2)·!![i, 0; 1, 0]`; no `√2` is ever squared. -/
 theorem σx_mul_prepY : σx * prepY = Complex.I • (σz * prepY) := by
   ext i j
@@ -108,7 +108,7 @@ theorem proj0_conjTranspose : (proj0 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj0 :=
 theorem sMatrix_conjTranspose : sMatrixᴴ = sdgMatrix := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [sMatrix, sdgMatrix, Matrix.conjTranspose_apply]
 
-/-- ★ `1 − i·Z = (1 − i)·S` — the rotated-frame operator of `QuarterRotGeneral` §3 IS the gate
+/-- `1 − i·Z = (1 − i)·S` — the rotated-frame operator of `QuarterRotGeneral` §3 IS the gate
 `S`, up to the unit scalar `(1−i)/√2`. -/
 theorem one_sub_I_σz : (1 : Matrix (Fin 2) (Fin 2) ℂ) - Complex.I • σz
     = (1 - Complex.I) • sMatrix := by
@@ -225,14 +225,14 @@ noncomputable def quarterRotZComC (dim Q A M rr r0 r1 : Nat) : BaseCom dim :=
       (Com.useq (measP1ComC dim A M r1)
         (Com.useq (corrZComC dim Q r0) (corrZComC dim Q r1))))
 
-/-! ⚠ THE PIN `quarterRotZ_lowers` — `PPMSyntaxPins.quarterRotZCirc` lowers to `quarterRotZComC` at
+/-! THE PIN `quarterRotZ_lowers` — `PPMSyntaxPins.quarterRotZCirc` lowers to `quarterRotZComC` at
 the evaluated wires — lives in `FormalRV.QParamPPM.QuarterRotPin`, so that THIS file (the
 semantics, at abstract wires) does not depend on any one paper's artifact. -/
 
 
 /-! ## §4 OPERATOR CALCULUS — `conjBy`, `halfProj`, support transport
 
-Every stage below is stated as a sum of `conjBy K ρ` terms.  ★ THE WHOLE BRANCH COLLAPSE IS THEN
+Every stage below is stated as a sum of `conjBy K ρ` terms.  THE WHOLE BRANCH COLLAPSE IS THEN
 EQUALITIES BETWEEN THE `K`s — operators, never the three-part `K * ρ * Kᴴ` — which is what makes
 the four branches ONE rewrite each. -/
 
@@ -268,7 +268,7 @@ theorem suppAt_conjBy_eq {dim k : Nat} {b : Bool} {σ : DensityMat dim}
   rw [BaseUCom.proj_conjTranspose]
   exact h
 
-/-- ★ Support transport by a two-sided sandwich — no Hermiticity needed. -/
+/-- Support transport by a two-sided sandwich — no Hermiticity needed. -/
 theorem suppAt_sandwich {dim k : Nat} {b : Bool} {σ : DensityMat dim} (U V : Square dim)
     (hU : U * BaseUCom.proj k dim b = BaseUCom.proj k dim b * U)
     (hV : BaseUCom.proj k dim b * V = V * BaseUCom.proj k dim b)
@@ -342,7 +342,7 @@ theorem mul_halfProj_of_eq {dim : Nat} (s : ℂ) {N N' P : Square dim} (h : P * 
     P * halfProj dim s N = P * halfProj dim s N' := by
   simp only [halfProj, Matrix.mul_smul, Matrix.mul_add, Matrix.mul_one, h]
 
-/-- ★ A sandwich by `Π3` on a `P`-supported state is the sandwich by `Π` when the two agree
+/-- A sandwich by `Π3` on a `P`-supported state is the sandwich by `Π` when the two agree
 against `P` on both sides. -/
 theorem conjBy_reduce {dim : Nat} (Pi3 Pi P : Square dim) (σ : DensityMat dim)
     (hσ : P * σ * P = σ) (h1 : Pi3 * P = Pi * P) (h2 : P * Pi3 = P * Pi) :
@@ -356,7 +356,7 @@ theorem conjBy_reduce {dim : Nat} (Pi3 Pi P : Square dim) (σ : DensityMat dim)
 
 /-! ### §5a  `mzInto` — the reset lands the rotation ancilla in `|0⟩` -/
 
-/-- ★ `mzInto A rr` on an `rr`-clean state leaves `A` clean — `mz_lands_in_zero`'s shape, for the
+/-- `mzInto A rr` on an `rr`-clean state leaves `A` clean — `mz_lands_in_zero`'s shape, for the
 compiler's `measure ; cif` pair rather than the source `mz` gadget. -/
 theorem mzInto_lands_clean (dim A rr : Nat) (hA : A < dim) (hrr : rr < dim) (hArr : A ≠ rr)
     (ρ : DensityMat dim) (hρ : SuppAt dim rr false ρ) :
@@ -401,7 +401,7 @@ theorem prepY_channel (dim A : Nat) (ρ₁ : DensityMat dim) (hρ₁ : SuppAt di
 
 /-! ### §5c  `measP2` — the joint `Z_Q Z_A Z_M` measurement, recorded in `r0` -/
 
-/-- ★★★ `measP2` IS the projective measurement of `Z_A Z_Q Z_M` with the outcome copied into `r0`
+/-- `measP2` IS the projective measurement of `Z_A Z_Q Z_M` with the outcome copied into `r0`
 by `X_{r0}` — unconditionally, at every input.  (`ladder2_conj_proj` does the ladder.) -/
 theorem measP2_channel (dim Q A M r0 : Nat) (hQ : Q < dim) (hA : A < dim) (hM : M < dim)
     (hQA : Q ≠ A) (hQM : Q ≠ M) (hAM : A ≠ M) (hr0Q : r0 ≠ Q) (hr0A : r0 ≠ A) (hr0M : r0 ≠ M)
@@ -432,7 +432,7 @@ theorem measP2_channel (dim Q A M r0 : Nat) (hQ : Q < dim) (hA : A < dim) (hM : 
 noncomputable def projZZ (dim Q A : Nat) (b : Bool) : Square dim :=
   halfProj dim (signOf b) (pad_u dim A σz * pad_u dim Q σz)
 
-/-- ★ Hermitian-`P` reduction in `conjBy` form: only ONE side (`h1`) is needed — the other is its
+/-- Hermitian-`P` reduction in `conjBy` form: only ONE side (`h1`) is needed — the other is its
 adjoint. -/
 theorem conjBy_reduce_herm {dim : Nat} (Pi3 Pi P : Square dim) (σ : DensityMat dim)
     (hP : Pᴴ = P) (hσ : conjBy P σ = σ) (h1 : Pi3 * P = Pi * P) :
@@ -453,14 +453,14 @@ theorem pauliProjZZZ_mul_proj0 (dim Q A M : Nat) (b : Bool) :
   apply halfProj_mul_of_eq
   simp only [Matrix.mul_assoc, padZ_mul_proj0]
 
-/-- ★ On an `M`-clean state the `M` factor of the joint projector is invisible. -/
+/-- On an `M`-clean state the `M` factor of the joint projector is invisible. -/
 theorem conjBy_pauliProjZZZ_clean {dim Q A M : Nat} (b : Bool) {τ : DensityMat dim}
     (hτ : SuppAt dim M false τ) :
     conjBy (pauliProjZZZ dim Q A M b) τ = conjBy (projZZ dim Q A b) τ :=
   conjBy_reduce_herm _ _ _ τ (BaseUCom.proj_conjTranspose M dim false) (suppAt_conjBy_eq hτ)
     (pauliProjZZZ_mul_proj0 dim Q A M b)
 
-/-- ★ `measP2` on an `M`-clean input measures `Z_A Z_Q` into `r0`. -/
+/-- `measP2` on an `M`-clean input measures `Z_A Z_Q` into `r0`. -/
 theorem measP2_channel_clean (dim Q A M r0 : Nat) (hQ : Q < dim) (hA : A < dim) (hM : M < dim)
     (hQA : Q ≠ A) (hQM : Q ≠ M) (hAM : A ≠ M) (hr0Q : r0 ≠ Q) (hr0A : r0 ≠ A) (hr0M : r0 ≠ M)
     (τ : DensityMat dim) (hτ : SuppAt dim M false τ) :
@@ -528,7 +528,7 @@ theorem padH_padZ_padH (dim A : Nat) :
     pad_u dim A hMatrix * (pad_u dim A σz * pad_u dim A hMatrix) = pad_u dim A σx := by
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, ← Matrix.mul_assoc, hMatrix_σz_hMatrix]
 
-/-- ★ On an `M`-clean state, `H_A Λ_b H_A` acts as the `X_A` projector. -/
+/-- On an `M`-clean state, `H_A Λ_b H_A` acts as the `X_A` projector. -/
 theorem conjBy_measX_clean {dim A M : Nat} (hA : A < dim) (hAM : A ≠ M) (b : Bool)
     {τ : DensityMat dim} (hτ : SuppAt dim M false τ) :
     conjBy (pad_u dim A hMatrix
@@ -547,7 +547,7 @@ theorem conjBy_measX_clean {dim A M : Nat} (hA : A < dim) (hAM : A ≠ M) (b : B
   rw [halfProj_conj _ (padH_mul_padH dim A hA), padH_padZ_padH]
   rfl
 
-/-- ★ `measP1` on an `M`-clean state IS the `X_A` measurement, recorded into `r1`. -/
+/-- `measP1` on an `M`-clean state IS the `X_A` measurement, recorded into `r1`. -/
 theorem measP1_channel_clean (dim A M r1 : Nat) (hA : A < dim) (hM : M < dim) (hAM : A ≠ M)
     (hr1A : r1 ≠ A) (hr1M : r1 ≠ M) (τ : DensityMat dim) (hτ : SuppAt dim M false τ) :
     c_eval (measP1ComC dim A M r1) τ
@@ -625,7 +625,7 @@ theorem conjBy_padZ_padZ (dim Q : Nat) (hQ : Q < dim) (σ : DensityMat dim) :
     conjBy (pad_u dim Q σz) (conjBy (pad_u dim Q σz) σ) = σ := by
   rw [← conjBy_mul, padZ_mul_padZ dim Q hQ, conjBy_one]
 
-/-- ★ A record-conditioned `Z` on a state whose `r`-support is split between two summands fires on
+/-- A record-conditioned `Z` on a state whose `r`-support is split between two summands fires on
 exactly the tagged one. -/
 theorem corr_on_split {dim : Nat} (Z P1 P0 : Square dim) (σt σf : DensityMat dim)
     (ht1 : conjBy P1 σt = σt) (ht0 : conjBy P0 σt = 0)
@@ -691,7 +691,7 @@ theorem qrJunkCom_fresh {dim A rr r1 w : Nat} (hwA : w ≠ A) (hwrr : w ≠ rr) 
     ∧ ComFresh w (prepYComC dim A) ∧ ComFresh w (measXrecComC dim A r1)
   exact ⟨mzInto_fresh hwA hwrr, prepY_fresh hwA, measXrec_fresh hwA hwr1⟩
 
-/-! ## §7 ★★★★★ THE BRANCH COLLAPSE — four operator identities, one scalar each
+/-! ## §7 THE BRANCH COLLAPSE — four operator identities, one scalar each
 
 `branch_00/01/10/11` (QuarterRotGeneral) at `A := Z_A Z_Q`, `B := X_A`, `C := Z_Q`, `v := W_A`.
 The `|Y+⟩` invariant `hY` is `X_A W_A = i · Z_A W_A` (`σx_mul_prepY`, padded) — an OPERATOR
@@ -755,7 +755,7 @@ theorem branch_scalar_b :
   rw [Complex.star_def, Complex.mul_conj]
   norm_num [Complex.normSq_apply]
 
-/-- ★★★★★ **EACH BRANCH, AFTER ITS CORRECTION, IS `S_Q` UP TO A SCALAR OF MODULUS `1/√2`.** -/
+/-- **EACH BRANCH, AFTER ITS CORRECTION, IS `S_Q` UP TO A SCALAR OF MODULUS `1/√2`.** -/
 theorem branch_operator (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A)
     (b b' : Bool) :
     ∃ c : ℂ, c * star c = 1 / 2 ∧
@@ -810,7 +810,7 @@ theorem branch_conjBy (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠
   simp only [← conjBy_mul]
   rw [h, conjBy_smul, hc]
 
-/-! ## §8 ★★★★★ THE ASSEMBLY — `quarterRot` on clean ancillas IS `S_Q` up to junk
+/-! ## §8 THE ASSEMBLY — `quarterRot` on clean ancillas IS `S_Q` up to junk
 
 The four branch instances (`branch_tt/ft/tf/ff`) are the ONLY place the four branches are
 mentioned; everything after is bookkeeping about WHICH record wire is set. -/
@@ -853,7 +853,7 @@ theorem branch_tf (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A)
   rw [corrOp_tf] at h
   exact h
 
-/-- ★ The record-conditioned `Z_Q` on a state split by its `r`-record. -/
+/-- The record-conditioned `Z_Q` on a state split by its `r`-record. -/
 theorem corrZ_on_split (dim Q r : Nat) (σt σf : DensityMat dim)
     (ht : SuppAt dim r true σt) (hf : SuppAt dim r false σf) :
     c_eval (corrZComC dim Q r) (σt + σf) = conjBy (pad_u dim Q σz) σt + σf := by
@@ -861,7 +861,7 @@ theorem corrZ_on_split (dim Q r : Nat) (σt σf : DensityMat dim)
   exact corr_on_split _ _ _ σt σf (suppAt_conjBy_eq ht) (suppAt_conjBy_kill_tf ht)
     (suppAt_conjBy_kill_ft hf) (suppAt_conjBy_eq hf)
 
-/-- ★★★★★ **AFTER THE `|Y+⟩` PREP, ON CLEAN `M r0 r1`, THE REST OF `quarterRot` IS `S_Q`
+/-- **AFTER THE `|Y+⟩` PREP, ON CLEAN `M r0 r1`, THE REST OF `quarterRot` IS `S_Q`
 UP TO THE RECORD WIRES.** The four `T_{r0 r1}` branches collapse to `S_Q P^X_{r1} W_A`; the
 scalar `1/2` is the Born weight of `r0`, which the junk decoheres (`mixOn r0`). -/
 theorem quarterRot_after_prep (dim Q A M r0 r1 : Nat)
@@ -971,7 +971,7 @@ theorem quarterRot_after_prep (dim Q A M r0 r1 : Nat)
   simp only [conjBy_smul_arg, smul_add]
   abel
 
-/-- ★★★★★★ **THE LEAF: `quarterRot` (Z-axis) ENCAPSULATES `S_Q` ON CLEAN ANCILLAS.**
+/-- **THE LEAF: `quarterRot` (Z-axis) ENCAPSULATES `S_Q` ON CLEAN ANCILLAS.**
 
 `EncapsulatesGateOn [M, rr, r0, r1] (compiled quarterRot) (Rz (π/2) Q) qrJunk` — the compiled
 gadget, on any input whose four ancilla/record wires are `|0⟩`, equals `S_Q` followed by a
@@ -1023,16 +1023,16 @@ theorem quarterRotZ_encapsulates (dim Q A M rr r0 r1 : Nat)
   abel
 
 
-/-! ## §9 ★★★★★ THE `X`-AXIS LEAF — `H_Q`-CONJUGATION TRANSPORT, NOT A SECOND BRANCH COLLAPSE
+/-! ## §9 THE `X`-AXIS LEAF — `H_Q`-CONJUGATION TRANSPORT, NOT A SECOND BRANCH COLLAPSE
 
 `quarterRotX` differs from `quarterRotZ` in exactly two places: the parity ladder is wrapped in
 `H_Q` (`measP2XCircAt`), and the two corrections are `X_Q` instead of `Z_Q`.  Both are the `H_Q`
 conjugates of the `Z` pieces, and every other stage is `Q`-fresh — so the compiled `X` gadget IS
 `H_Q ∘ quarterRotZ ∘ H_Q` as a channel (`quarterRotX_eq_conjH`), and its encapsulation is the `Z`
-one transported.  ⚠ No branch is re-examined here: the four-way collapse of §7 is used, not
+one transported.  No branch is re-examined here: the four-way collapse of §7 is used, not
 repeated. -/
 
-/-- ⚠ `c_eval_useq`/`c_eval_skip`/`c_eval_embedU_conj` are `rfl` theorems, so `simp` uses them
+/-- `c_eval_useq`/`c_eval_skip`/`c_eval_embedU_conj` are `rfl` theorems, so `simp` uses them
 DEFINITIONALLY and hands the kernel a `c_eval` unfolding of the whole gadget — which times out on
 a 12-node body.  These wrappers are NOT `rfl` proofs, so `simp` rewrites with a proof term. -/
 theorem c_eval_useq_rw {dim : Nat} (c₁ c₂ : BaseCom dim) (ρ : DensityMat dim) :
@@ -1146,7 +1146,7 @@ theorem quarterRotX_fresh {dim Q A M rr r0 r1 w : Nat} (hwQ : w ≠ Q) (hwA : w 
     measP2X_fresh hwQ hwA hwM hwr0, measP1_fresh hwA hwM hwr1,
     corrX_fresh hwQ hwr0, corrX_fresh hwQ hwr1⟩
 
-/-- ★★★★ **THE `X` GADGET IS THE `Z` GADGET CONJUGATED BY `H_Q`** — as a channel, on EVERY input. -/
+/-- **THE `X` GADGET IS THE `Z` GADGET CONJUGATED BY `H_Q`** — as a channel, on EVERY input. -/
 theorem quarterRotX_eq_conjH (dim Q A M rr r0 r1 : Nat) (hQ : Q < dim)
     (hQA : Q ≠ A) (hQM : Q ≠ M) (hQrr : Q ≠ rr) (hQr0 : Q ≠ r0) (hQr1 : Q ≠ r1)
     (ρ : DensityMat dim) :
@@ -1168,7 +1168,7 @@ theorem quarterRotX_eq_conjH (dim Q A M rr r0 r1 : Nat) (hQ : Q < dim)
 
 /-! ### §9a  The junk is transparent to `Q`, and keeps other wires clean -/
 
-/-- ★★ **`qrJunk` IS RESOURCE-LOCAL FOR ANY OPERATOR ON A WIRE IT DOES NOT TOUCH.**  This is
+/-- **`qrJunk` IS RESOURCE-LOCAL FOR ANY OPERATOR ON A WIRE IT DOES NOT TOUCH.**  This is
 the transparency the sequence rule asks for, at every gate on the data wire. -/
 theorem qrJunk_resourceLocal {dim A rr r0 r1 Q : Nat} (hQ : Q < dim)
     (hQA : Q ≠ A) (hQrr : Q ≠ rr) (hQr0 : Q ≠ r0) (hQr1 : Q ≠ r1)
@@ -1207,7 +1207,7 @@ theorem onWire_seq {dim Q : Nat} {U₁ U₂ : BaseUCom dim} (h₁ : OnWire Q U�
     show uc_eval U₂ * uc_eval U₁ = _
     rw [h₁, h₂, pad_u_mul_pad_u]⟩
 
-/-- ★★ A resource-local junk commutes with every one-wire gate on its free wire. -/
+/-- A resource-local junk commutes with every one-wire gate on its free wire. -/
 theorem qrJunk_commutes_onWire {dim A rr r0 r1 Q : Nat} (hQ : Q < dim)
     (hQA : Q ≠ A) (hQrr : Q ≠ rr) (hQr0 : Q ≠ r0) (hQr1 : Q ≠ r1)
     {U : BaseUCom dim} (hU : OnWire Q U) :
@@ -1219,7 +1219,7 @@ theorem qrJunk_commutes_onWire {dim A rr r0 r1 Q : Nat} (hQ : Q < dim)
   rw [hN]
   exact qrJunk_resourceLocal hQ hQA hQrr hQr0 hQr1 N ρ
 
-/-- ★★ **THE JUNK LEAVES EVERY WIRE IT DOES NOT TOUCH CLEAN.** -/
+/-- **THE JUNK LEAVES EVERY WIRE IT DOES NOT TOUCH CLEAN.** -/
 theorem qrJunk_keeps_clean {dim A rr r0 r1 : Nat} (hr0 : r0 < dim) {W : List Nat}
     (hW : ∀ w ∈ W, w < dim ∧ w ≠ A ∧ w ≠ rr ∧ w ≠ r0 ∧ w ≠ r1) :
     ∀ ρ, CleanOn dim W ρ → CleanOn dim W (qrJunk dim A rr r0 r1 ρ) := by
@@ -1230,14 +1230,14 @@ theorem qrJunk_keeps_clean {dim A rr r0 r1 : Nat} (hr0 : r0 < dim) {W : List Nat
       (fun w hw => qrJunkCom_fresh (hW w hw).2.1 (hW w hw).2.2.1 (hW w hw).2.2.2.2) hρ)
   exact mixOn_resourceLocal_of_comm _ (proj_comm_padX dim r0 w false hr0 (Ne.symm (hW w hw).2.2.2.1))
 
-/-- ★★ Cleanliness of `Q`-free wires survives `H_Q`. -/
+/-- Cleanliness of `Q`-free wires survives `H_Q`. -/
 theorem cleanOn_conjBy_pad {dim Q : Nat} (N : Matrix (Fin 2) (Fin 2) ℂ) {W : List Nat}
     (hQW : ∀ w ∈ W, Q ≠ w) {ρ : DensityMat dim} (hρ : CleanOn dim W ρ) :
     CleanOn dim W (conjBy (pad_u dim Q N) ρ) := by
   intro w hw
   exact suppAt_conjBy _ (pad_comm_proj dim Q w (hQW w hw) N false) (hρ w hw)
 
-/-- ★★★★★★ **THE `X` LEAF: `quarterRotX` ENCAPSULATES `H_Q S_Q H_Q` ON CLEAN ANCILLAS** — with
+/-- **THE `X` LEAF: `quarterRotX` ENCAPSULATES `H_Q S_Q H_Q` ON CLEAN ANCILLAS** — with
 the SAME junk as the `Z` leaf, because the junk never sees `Q`. -/
 theorem quarterRotX_encapsulates (dim Q A M rr r0 r1 : Nat)
     (hQ : Q < dim) (hA : A < dim) (hM : M < dim) (hrr : rr < dim) (hr0 : r0 < dim)
@@ -1257,20 +1257,20 @@ theorem quarterRotX_encapsulates (dim Q A M rr r0 r1 : Nat)
   rw [quarterRotX_eq_conjH dim Q A M rr r0 r1 hQ hQA hQM hQrr hQr0 hQr1 ρ,
       quarterRotZ_encapsulates dim Q A M rr r0 r1 hQ hA hM hrr hr0 hr1 hQA hQM hQrr hQr0 hQr1
         hAM hArr hAr0 hAr1 hMrr hMr0 hMr1 hrr0 hrr1 hr0r1 _ hρ']
-  -- ⚠ `c_eval_embedU_seq` must fire BEFORE `c_eval_embedU_rw`, or the outer `embedU (seq …)`
+  -- `c_eval_embedU_seq` must fire BEFORE `c_eval_embedU_rw`, or the outer `embedU (seq …)`
   -- becomes `conjBy (uc_eval (seq …))` and the closing unification computes matrices (whnf timeout)
   simp only [c_eval_embedU_seq, c_eval_useq_rw]
   simp only [c_eval_embedU_rw, uc_eval_H_eq]
   exact qrJunk_conjBy_pad hQ hQA hQrr hQr0 hQr1 hMatrix _
 
-/-! ## §10 ★★★★★★ THREE QUARTER TURNS ARE ONE `H` — THE CELL
+/-! ## §10 THREE QUARTER TURNS ARE ONE `H` — THE CELL
 
 `S_Q · (H_Q S_Q H_Q) · S_Q = e^{iπ/4} · H_Q`, a 2×2 identity; `conjBy` kills the phase.  So the
 `Z ; X ; Z` cell — three encapsulated gadgets chained by the sequence rule — encapsulates `H_Q`.
-★ THE CELL'S JUNK IS THE COMPOSITE OF THE THREE LEAF JUNKS, and each is transparent to the next
+THE CELL'S JUNK IS THE COMPOSITE OF THE THREE LEAF JUNKS, and each is transparent to the next
 gate because none of them sees `Q`. -/
 
-/-- The phase: `S H S H S = ((1+i)·√2/2) · H`.  ⚠ Right-nested, the way `← conjBy_mul` leaves it. -/
+/-- The phase: `S H S H S = ((1+i)·√2/2) · H`.  Right-nested, the way `← conjBy_mul` leaves it. -/
 theorem sMatrix_hMatrix_sMatrix_hMatrix_sMatrix :
     sMatrix * (hMatrix * (sMatrix * (hMatrix * sMatrix)))
       = ((1 + Complex.I) * ((Real.sqrt 2 : ℂ) / 2)) • hMatrix := by
@@ -1303,7 +1303,7 @@ noncomputable def hCellGate (dim Q : Nat) : BaseUCom dim :=
     (UCom.seq (UCom.seq (BaseUCom.H Q) (UCom.seq (BaseUCom.Rz (Real.pi / 2) Q) (BaseUCom.H Q)))
               (BaseUCom.Rz (Real.pi / 2) Q))
 
-/-- ★★★ **AND IT IS `H_Q`** — as a channel. -/
+/-- **AND IT IS `H_Q`** — as a channel. -/
 theorem c_eval_hCellGate (dim Q : Nat) (ρ : DensityMat dim) :
     c_eval (Com.embedU (hCellGate dim Q)) ρ = c_eval (Com.embedU (BaseUCom.H Q)) ρ := by
   simp only [hCellGate, c_eval_embedU_seq, c_eval_useq_rw]
@@ -1325,7 +1325,7 @@ theorem encapsulatesGateOn_congr_gate {dim : Nat} {W : List Nat} {Cp : BaseCom d
   rw [← hU]
   exact h ρ hρ
 
-/-- The cell's junk: three leaf junks, in execution order.  ⚠ ASSOCIATED AS THE SEQUENCE RULE
+/-- The cell's junk: three leaf junks, in execution order.  ASSOCIATED AS THE SEQUENCE RULE
 PRODUCES IT — `Z ; (X ; Z)` gives `(J₃ ∘ J₂) ∘ J₁`.  With the other bracketing the closing
 unification is `qrJunk₃ ∘ qrJunk₂ =?= qrJunk₃`, which unfolds `qrJunk` into `c_eval` of the
 junk gadget and times out at `whnf` — a bracketing mismatch, not a heavy proof. -/
@@ -1339,9 +1339,9 @@ noncomputable def hCellComC (dim Q M A₁ rr₁ r0₁ r1₁ A₂ rr₂ r0₂ r1�
   Com.useq (quarterRotZComC dim Q A₁ M rr₁ r0₁ r1₁)
     (Com.useq (quarterRotXComC dim Q A₂ M rr₂ r0₂ r1₂) (quarterRotZComC dim Q A₃ M rr₃ r0₃ r1₃))
 
-/-- ★★★★★★ **THE CELL ENCAPSULATES `H_Q`.**  Fourteen wires, pairwise distinct and in range; the
+/-- **THE CELL ENCAPSULATES `H_Q`.**  Fourteen wires, pairwise distinct and in range; the
 junk is the three leaf junks composed.  The wire set is the shared ladder ancilla and the nine
-record slots — ⚠ the three rotation ancillas are NOT in it: each is reset by its own `mzInto`
+record slots — the three rotation ancillas are NOT in it: each is reset by its own `mzInto`
 and need not arrive clean. -/
 theorem hCell_encapsulates (dim Q M A₁ rr₁ r0₁ r1₁ A₂ rr₂ r0₂ r1₂ A₃ rr₃ r0₃ r1₃ : Nat)
     (hlt : ∀ w ∈ [Q, M, A₁, rr₁, r0₁, r1₁, A₂, rr₂, r0₂, r1₂, A₃, rr₃, r0₃, r1₃], w < dim)

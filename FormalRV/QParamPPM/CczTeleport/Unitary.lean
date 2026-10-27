@@ -56,14 +56,14 @@ theorem tri_pad3 {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     pad_u_disjoint_comm' n c a σz σz (Ne.symm (nx hac)),
     pad_u_disjoint_comm' n c b σz σz (Ne.symm (nx hbc))⟩
 
-/-- ★ `CCZ` on three distinct wires is unitary. -/
+/-- `CCZ` on three distinct wires is unitary. -/
 theorem cczP_unitary {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     (cczP a b c)ᴴ * cczP a b c = 1 := by
   have hz : ∀ q : Fin n, (pad_u n q σz)ᴴ = pad_u n q σz := fun q ↦ by
     rw [pad_u_conjTranspose, σz_conjTranspose]
   rw [cczP, ccz3_herm (tri_pad3 hab hac hbc) (hz a) (hz b) (hz c), ccz3_sq (tri_pad3 hab hac hbc)]
 
-/-- ★ `CCZ` acts within its three wires. -/
+/-- `CCZ` acts within its three wires. -/
 theorem cczP_within (a b c : Fin n) : Within [(a : Nat), b, c] (cczP a b c) :=
   Within.diag3' (Within.pad (by simp) _) (Within.pad (by simp) _) (Within.pad (by simp) _) _
 

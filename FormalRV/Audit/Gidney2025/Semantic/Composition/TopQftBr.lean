@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopQftStage
 
 /-!
-★★ The framed `gQftMeasure` given row as a record-writing stage of the branch invariant in the
+The framed `gQftMeasure` given row as a record-writing stage of the branch invariant in the
 gradient frame. Each branch of its reading `r` moves an admitted label to the label with the data
 word reversed and the records written, weighted by the parsed readout phase `qφ`, once the
 adders' records are forgotten.
@@ -75,7 +75,7 @@ variable (F : Nat) (v : String → Nat) (c : Ctx) (hc : HoareQftMeasureValues.Ro
 include hc N hrow
 
 
-/-- ★ the readout as a stage of the branch invariant, in the gradient frame -/
+/-- the readout as a stage of the branch invariant, in the gradient frame -/
 theorem qft_stage {ι : Type} (W B : List Nat)
     (hoff : ∀ q, q ∈ W ∨ q ∈ B → q < v "dim" ∧ ¬ Named (HoareQftMeasureValues.inst v 0) q)
     (hWB : ∀ w ∈ B, ∀ q ∈ W, q ≠ w)

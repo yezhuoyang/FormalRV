@@ -107,8 +107,8 @@ Consolidation needs a Lean edit and a compile check per group, so it runs after 
 | `crzCost_one` | `FormalRV/QParam/GateLang.lean (beside crzCost)` | 2 |  |
 | `cost_zero_add` | `FormalRV/QParam/GateLang.lean (move the public copy down from QParamSpec/Basis/CostAlgebra.lean)` | 4 |  |
 | `litSub_filter` | `FormalRV/QParam/GateLang.lean (single litSub and litSub_filter beside Circ.substE)` | 2 | FormalRV/Descent/Passes/SourceSubst.lean (formalrv-46, Descent/Passes/**) |
-| `advance_eval` | `FormalRV/QParamPPM/TRecordAllocation.lean` | 1 |  |
-| `record_eval` | `FormalRV/QParamPPM/TRecordAllocation.lean` | 1 |  |
+| `advance_eval` | `FormalRV/QParamPPM/T/TRecordAllocation.lean` | 1 |  |
+| `record_eval` | `FormalRV/QParamPPM/T/TRecordAllocation.lean` | 1 |  |
 | `cost_add_eq` | `FormalRV/QParamSpec/Basis/CostAlgebra.lean` | 1 |  |
 | `cost_ext` | `FormalRV/QParamSpec/Basis/CostAlgebra.lean` | 2 |  |
 | `popcN_eq_list_sum` | `FormalRV/QParamSpec/Basis/CostAlgebra.lean` | 3 |  |
@@ -122,11 +122,11 @@ Consolidation needs a Lean edit and a compile check per group, so it runs after 
 | `forgetRest_add` | `FormalRV/QParamSpec/Basis/ForgetMix.lean` | 2 |  |
 | `forgetRest_smul` | `FormalRV/QParamSpec/Basis/ForgetMix.lean` | 1 |  |
 | `forgetRest_zero` | `FormalRV/QParamSpec/Basis/ForgetMix.lean` | 2 |  |
-| `bandProj_mul_outerOf` | `FormalRV/QParamSpec/Basis/FourierReadout.lean` | 1 |  |
-| `bandReadsProb_of_sum_outer` | `FormalRV/QParamSpec/Basis/FourierReadout.lean` | 1 |  |
-| `gram_eq_fibre_normSq` | `FormalRV/QParamSpec/Basis/FourierReadout.lean` | 1 |  |
-| `sqrt2_half_pow_mul` | `FormalRV/QParamSpec/Basis/FourierReadout.lean` | 1 |  |
-| `trace_outerOf_indicator` | `FormalRV/QParamSpec/Basis/FourierReadout.lean` | 1 |  |
+| `bandProj_mul_outerOf` | `FormalRV/QParamSpec/Basis/Readout/FourierReadout.lean` | 1 |  |
+| `bandReadsProb_of_sum_outer` | `FormalRV/QParamSpec/Basis/Readout/FourierReadout.lean` | 1 |  |
+| `gram_eq_fibre_normSq` | `FormalRV/QParamSpec/Basis/Readout/FourierReadout.lean` | 1 |  |
+| `sqrt2_half_pow_mul` | `FormalRV/QParamSpec/Basis/Readout/FourierReadout.lean` | 1 |  |
+| `trace_outerOf_indicator` | `FormalRV/QParamSpec/Basis/Readout/FourierReadout.lean` | 1 |  |
 | `applyNat_downGate_seed` | `FormalRV/QParamSpec/Basis/Rail.lean` | 1 |  |
 | `bitN_lt_two` | `FormalRV/QParamSpec/Basis/Rail.lean` | 1 | FormalRV/Audit/Gidney2025/Semantic/Composition/TopOrtho.lean (formalrv-0e); FormalRV/Audit/Gidney2025/Semantic/Readout/F |
 | `clear_ite1` | `FormalRV/QParamSpec/Basis/Rail.lean` | 2 | all 2 copies claimed by formalrv-0e |
@@ -138,25 +138,25 @@ Consolidation needs a Lean edit and a compile check per group, so it runs after 
 | `writeBits_ite3` | `FormalRV/QParamSpec/Basis/Rail.lean` | 2 | all 2 copies claimed by formalrv-0e |
 | `mem_stride3` | `FormalRV/QParamSpec/Basis/Rail.lean (general mem_strideWires)` | 3 | FormalRV/Audit/Gidney2025/Semantic/Arithmetic/Adders/HoareConstAddCoherent.lean (formalrv-0e); FormalRV/Audit/Gidney2025 |
 | `mem_stride1` | `FormalRV/QParamSpec/Basis/Rail.lean (new general lemma beside strideWires)` | 5 | FormalRV/Audit/Gidney2025/Semantic/Arithmetic/Adders/HoareConstAddCoherent.lean (formalrv-0e); FormalRV/Audit/Gidney2025 |
-| `band_read_diag` | `FormalRV/QParamSpec/Basis/ReadoutEvent.lean` | 2 | all 2 copies claimed by formalrv-0e |
-| `band_read_outer` | `FormalRV/QParamSpec/Basis/ReadoutEvent.lean` | 2 | all 2 copies claimed by formalrv-0e |
-| `band_read_pairs` | `FormalRV/QParamSpec/Basis/ReadoutEvent.lean` | 2 | all 2 copies claimed by formalrv-0e |
+| `band_read_diag` | `FormalRV/QParamSpec/Basis/Readout/ReadoutEvent.lean` | 2 | all 2 copies claimed by formalrv-0e |
+| `band_read_outer` | `FormalRV/QParamSpec/Basis/Readout/ReadoutEvent.lean` | 2 | all 2 copies claimed by formalrv-0e |
+| `band_read_pairs` | `FormalRV/QParamSpec/Basis/Readout/ReadoutEvent.lean` | 2 | all 2 copies claimed by formalrv-0e |
 | `lookupVar_withVar_ne` | `FormalRV/QParamSpec/ExprLemmas.lean` | 1 |  |
-| `projector_one` | `FormalRV/QParamSpec/Hoare/RecordMeasurement.lean` | 1 |  |
-| `resetAt_outerOf` | `FormalRV/QParamSpec/Hoare/ResetFrame.lean` | 2 | all 2 copies claimed by formalrv-0e |
+| `projector_one` | `FormalRV/QParamSpec/Hoare/Record/RecordMeasurement.lean` | 1 |  |
+| `resetAt_outerOf` | `FormalRV/QParamSpec/Hoare/Frame/ResetFrame.lean` | 2 | all 2 copies claimed by formalrv-0e |
 | `lower_unrollAsc_eq` | `FormalRV/QParamSpec/LoweringDomain.lean (proposed, beside lower_unrollAsc at line 448; core build)` | 2 |  |
 | `lower_seq_ops_left` | `FormalRV/QParamSpec/LoweringDomain.lean (proposed, next to lower_seq and def comOps)` | 2 |  |
 | `lower_seq_ops_right` | `FormalRV/QParamSpec/LoweringDomain.lean (proposed, next to lower_seq and def comOps)` | 2 |  |
-| `setAt_ne` | `FormalRV/QParamSpec/QParamAst.lean (proposed, next to def setAt at line 52)` | 2 |  |
-| `dj_qWidth_is_the_declaration` | `FormalRV/QParamSpec/QParamBinding.lean` | 1 |  |
-| `toI_intCast` | `FormalRV/QParamSpec/QParamEval.lean` | 1 | FormalRV/Audit/Gidney2025/Semantic/Lookup/LookupPPValue.lean (formalrv-0e) |
-| `aff_value` | `FormalRV/QParamSpec/QParamExpr.lean` | 2 | FormalRV/Audit/CainXu2026/Semantic/FullState/Qcla/Leaves.lean (formalrv-8e) |
-| `evalF_div_any` | `FormalRV/QParamSpec/QParamExpr.lean` | 2 | all 2 copies claimed by formalrv-0e |
-| `evalF_iteCmp_any` | `FormalRV/QParamSpec/QParamExpr.lean` | 2 | FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/OnePrime.lean (formalrv-0e) |
-| `toN_of_natCast` | `FormalRV/QParamSpec/QParamExpr.lean` | 2 | FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Program.lean (formalrv-8e); FormalRV/Audit/Gidney2025/Resource/Logica |
-| `twice_value` | `FormalRV/QParamSpec/QParamExpr.lean` | 3 | FormalRV/Audit/CainXu2026/Semantic/Compilation/PrintedSpec.lean (formalrv-8e,formalrv-46); FormalRV/Audit/Gidney2025/Sem |
-| `toVec_sumBasis` | `FormalRV/QParamSpec/QParamMeaning.lean (proposed, next to denote_singleton_of_isBasis)` | 2 |  |
-| `bindPure` | `FormalRV/QParamSpec/QParamMeaning.lean (proposed, with toVec_sumBasis)` | 2 |  |
+| `setAt_ne` | `FormalRV/QParamSpec/QParam/QParamAst.lean (proposed, next to def setAt at line 52)` | 2 |  |
+| `dj_qWidth_is_the_declaration` | `FormalRV/QParamSpec/QParam/QParamBinding.lean` | 1 |  |
+| `toI_intCast` | `FormalRV/QParamSpec/QParam/QParamEval.lean` | 1 | FormalRV/Audit/Gidney2025/Semantic/Lookup/LookupPPValue.lean (formalrv-0e) |
+| `aff_value` | `FormalRV/QParamSpec/QParam/QParamExpr.lean` | 2 | FormalRV/Audit/CainXu2026/Semantic/FullState/Qcla/Leaves.lean (formalrv-8e) |
+| `evalF_div_any` | `FormalRV/QParamSpec/QParam/QParamExpr.lean` | 2 | all 2 copies claimed by formalrv-0e |
+| `evalF_iteCmp_any` | `FormalRV/QParamSpec/QParam/QParamExpr.lean` | 2 | FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/OnePrime.lean (formalrv-0e) |
+| `toN_of_natCast` | `FormalRV/QParamSpec/QParam/QParamExpr.lean` | 2 | FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Program.lean (formalrv-8e); FormalRV/Audit/Gidney2025/Resource/Logica |
+| `twice_value` | `FormalRV/QParamSpec/QParam/QParamExpr.lean` | 3 | FormalRV/Audit/CainXu2026/Semantic/Compilation/PrintedSpec.lean (formalrv-8e,formalrv-46); FormalRV/Audit/Gidney2025/Sem |
+| `toVec_sumBasis` | `FormalRV/QParamSpec/QParam/QParamMeaning.lean (proposed, next to denote_singleton_of_isBasis)` | 2 |  |
+| `bindPure` | `FormalRV/QParamSpec/QParam/QParamMeaning.lean (proposed, with toVec_sumBasis)` | 2 |  |
 | `classical_injective` | `FormalRV/QParamSpecSys/CompositionalSSA.lean` | 1 |  |
 | `quantum_injective` | `FormalRV/QParamSpecSys/CompositionalSSA.lean` | 1 |  |
 | `left_only` | `FormalRV/QParamSpecSys/LifetimeInterleaving.lean` | 2 |  |

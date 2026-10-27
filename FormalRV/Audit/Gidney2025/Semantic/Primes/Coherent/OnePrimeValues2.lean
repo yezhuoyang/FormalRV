@@ -21,7 +21,7 @@ def accSum (TB : Tables) (v : String → Nat) (r n : Nat) : Nat :=
   ∑ j ∈ Finset.range n, windowContribution TB (v "P") (v "modN") (v "shT") (v "w4") (v "i") j
     (r / 2 ^ (j * v "w4") % 2 ^ v "w4")
 
-/-- ★ the fourth loop's accumulator is the input word plus the contributions, modulo `trunc` -/
+/-- the fourth loop's accumulator is the input word plus the contributions, modulo `trunc` -/
 theorem A4_value (TB : Tables) (v : String → Nat) (r a : Nat) (ha : a < v "trunc") :
     A4 TB v r a = (a + accSum TB v r (v "W4")) % v "trunc" := by
   have key : ∀ n, n ≤ v "W4" →

@@ -79,7 +79,7 @@ def zhBody (cbE : GExpr) : Circ :=
       (Circ.seq (Circ.X (.var "ctrl"))
         (Circ.forRange "m" (.lit 0) (.var "numMults") (windowBody cbE))))
 
-/-- ★ The parsed driver is `zhBody` over its one formal: a pin, so an edit of the file moves it. -/
+/-- The parsed driver is `zhBody` over its one formal: a pin, so an edit of the file moves it. -/
 theorem zhRecycled_defines :
     ∃ d : GadgetDef, GadgetEnv.find zhGadgets "zhRecycled" = some d
       ∧ d.params = ["cb"] ∧ d.body = zhBody (.var "cb") :=
@@ -225,7 +225,7 @@ theorem window_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : Stri
       omega
 
 set_option maxHeartbeats 4000000 in
-/-- ★ The inlined driver prices to `zhCost` at every parameter point. -/
+/-- The inlined driver prices to `zhCost` at every parameter point. -/
 theorem zhBody_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : String → Nat)
     (tT : Nat → Nat) (cbE : GExpr)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
@@ -264,7 +264,7 @@ theorem zhBody_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : Stri
       exact window_elab_cost (f + 1) env lenv aenv v tT cbE k hargs hTT hw2
 
 set_option maxHeartbeats 4000000 in
-/-- ★★ **The parsed call `zhRecycled(cb)` prices to `zhCost`**, in the Zhou program's own gadget
+/-- **The parsed call `zhRecycled(cb)` prices to `zhCost`**, in the Zhou program's own gadget
 table, at every parameter point: the call is inlined, its body is moved to GE2021's table by
 `zhou_arithmetic_elab`, and every statement is priced by GE2021's lemmas. -/
 theorem zhRecycled_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : String → Nat)
@@ -296,7 +296,7 @@ private theorem prepRwCost_toff (b cm N Ninv k G : Nat) :
     (prepRwCost b cm N Ninv k G).toff = toffPrepN b cm G := by
   simp [prepRwCost, cosetPrepLowCost, insAllCost, cost_add_eq, toffPrepN]
 
-/-- ★ The Toffoli field is the source's `define`s: two preparations and `numMults` two-pass
+/-- The Toffoli field is the source's `define`s: two preparations and `numMults` two-pass
 multiplications, nothing from the Hadamards or the readout cells. -/
 theorem zhCost_toff (v : String → Nat) (tT : Nat → Nat)
     (hnw : (v "numWinMul" - 1) * v "wMul"
@@ -337,7 +337,7 @@ theorem zhCost_toff_at_table_two (v : String → Nat) (tT : Nat → Nat) (hv : T
   rw [zhCost_toff v tT (by rw [h1, h3, h4, h6, h10]; decide), h1, h2, h3, h4, h5, h6, h9, h10]
   decide
 
-/-- ★★★ **At Table II's point the parsed source has 6,902,206,416 Toffolis**, against the paper's
+/-- **At Table II's point the parsed source has 6,902,206,416 Toffolis**, against the paper's
 stated `3 × 10⁹` CCZ (Sec. 3.6): in any environment whose names read Table II's values, the
 elaborated call `zhRecycled(cb)` of the parsed file prices, and its Toffoli field is that number. -/
 theorem zhou_toffoli_at_table_two (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : String → Nat)

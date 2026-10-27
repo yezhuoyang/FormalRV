@@ -254,7 +254,7 @@ noncomputable def hInLab (v : String → Nat) (z x r : Nat) : Nat → Bool :=
   writeBits (strideWires (dlogLo v) 3 (v "w3")) x <|
   writeBits (strideWires 0 1 (v "dim")) z (fun _ ↦ false)
 
-/-- ★ The assumes label is the ensures label at accumulator `0`. -/
+/-- The assumes label is the ensures label at accumulator `0`. -/
 theorem hInLab_eq (v : String → Nat) (h : HLay v) (z x r : Nat) :
     hInLab v z x r = hLab v z x r 0 := by
   have hh := h.all
@@ -399,7 +399,7 @@ theorem outLabel_congr_z (w : String → Nat) (m Z Z' X Y o q : Nat)
   · refine ite_congr rfl (fun _ ↦ ?_) (fun _ ↦ rfl)
     simpa using hz
 
-/-- ★ The trip row's exit label on the half's label is the half's label at the row's output. -/
+/-- The trip row's exit label on the half's label is the half's label at the row's output. -/
 theorem outL_hLab (v : String → Nat) (h : HLay v) (k : Nat) (hk : k < v "W3b")
     (z x r a o : Nat) (hx : x < 2 ^ v "w3") (hr : r < 2 ^ (v "W3b" * v "w3")) :
     outLabel (trip v false k) 0 (bitWord (hLab v z x r a) (v "dim")) x (winR v k r) o =

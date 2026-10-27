@@ -3,7 +3,7 @@
 
   Import this module (not just `EvalSimpEnv.lean`) to use `simp only [nexpr_eval, nexpr_env, …]`.
 
-  ★ The three variable-lookup lemmas at the end are the ones SIX modules used to prove for
+  The three variable-lookup lemmas at the end are the ones SIX modules used to prove for
   themselves (`Ex1_ParallelH`, `ExH_QFT`, `GateLangLemmas`, `Grover/Depth`, two Gidney audit
   modules), each under its own name: a `cons` of a DIFFERENT name is skipped, a `cons` of the SAME
   name shadows, an unbound name reads `0`.  Stated once here on the carrier for the

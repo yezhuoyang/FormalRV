@@ -5,7 +5,7 @@
 
       LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckGateDictionaryBridge.lean
 
-  ## ★★ WHY THIS DECIDES WHETHER `compileGates` IS CORRECT
+  ## WHY THIS DECIDES WHETHER `compileGates` IS CORRECT
 
   `gateToPPM` replaces each gate leaf by `gateRotsSym g`, and its docstring says those
   are *"the SYMBOLIC mirror of `PauliRotation/Compiler/GateDictionary.lean`, whose ground versions
@@ -19,7 +19,7 @@
   transport and needs no second semantics.**  That is the whole question, and nothing had asked it:
   the only existing cross-checks are three `#guard`s on lengths and exponents in `Pins.lean`.
 
-  ## ⚠ AND THE ANSWER IS "YES, UP TO A PERMUTATION" — WHICH IS WHY THIS SCRIPT REPORTS THREE VERDICTS
+  ## AND THE ANSWER IS "YES, UP TO A PERMUTATION" — WHICH IS WHY THIS SCRIPT REPORTS THREE VERDICTS
 
   `gateRots (.CCX a b t)` SORTS its operands (`sort3`); `cczRotsSym` cannot — `GExpr` indices are
   not comparable until an environment exists.  `QParamPPM.lean` already anticipated this and
@@ -27,7 +27,7 @@
   canonical printing order"*.  **That claim is now MEASURED rather than asserted**, and it is a
   claim about MULTISETS — the lists genuinely differ in ORDER whenever the operands are unsorted.
 
-  ★ AND THE REORDER IS HARMLESS FOR A REASON THIS SCRIPT CHECKS: every rotation that moves has an
+  AND THE REORDER IS HARMLESS FOR A REASON THIS SCRIPT CHECKS: every rotation that moves has an
   ALL-`Z` axis, and all-`Z` Pauli rotations commute pairwise.  A permutation of commuting factors
   does not change the product, so `gateRots_denote_applyNat` transports regardless.  If a future
   edit ever makes a NON-`Z` rotation move, that argument silently stops being valid — so the
@@ -36,7 +36,7 @@
   Verdicts:
     EXACT       the two lists are equal, so the transport is immediate
     COMMUTING   equal as multisets, and every rotation that moved is all-`Z` ⇒ transport still holds
-    ⚠ DIFFER    anything else — the transport argument does NOT hold and `compileGates` is unbacked
+    DIFFER    anything else — the transport argument does NOT hold and `compileGates` is unbacked
 -/
 import FormalRV.Descent.CoherentPPM
 import FormalRV.PauliRotation.Compiler.GateBridge
@@ -46,7 +46,7 @@ open FormalRV.PauliRotation FormalRV.Framework
 
 abbrev RN := FormalRV.Descent.AngleDepth.RotN
 
-/-- The ground angle enum, as the depth the parametric layer uses.  ⚠ `RAngle` has exactly four
+/-- The ground angle enum, as the depth the parametric layer uses.  `RAngle` has exactly four
 inhabitants and `RAngleN` is a `Nat`, so this direction is total and the other is not. -/
 def angExp : RAngle → Nat
   | .pi => 0 | .piHalf => 1 | .piQuarter => 2 | .piEighth => 3
@@ -56,7 +56,7 @@ def toN (r : Rot) : RN := ⟨r.neg, ⟨angExp r.angle⟩, r.axis⟩
 def symSide (off : Nat) (g : GateS) : List RN := (gateRotsSym g).map (RotSym.eval [] [] off)
 def gndSide (off : Nat) (g : GateS) : List RN := (gateRots (GateS.eval [] [] off g)).map toN
 
-/-- ★ An all-`Z` axis.  Two Pauli products commute when they share no anticommuting factor; two
+/-- An all-`Z` axis.  Two Pauli products commute when they share no anticommuting factor; two
 all-`Z` products always do, which is the fact the COMMUTING verdict rests on. -/
 def allZ (r : RN) : Bool := r.axis.all (fun f => f.kind == FormalRV.PPM.Prog.PKind.z)
 
@@ -90,7 +90,7 @@ def perms : List (Nat × Nat × Nat) :=
    (3,7,5), (7,3,5), (5,7,3), (10,2,6), (6,10,2), (2,6,10)]
 
 def main : IO Unit := do
-  -- ★★ A CHECK THAT CANNOT FAIL IS NOT A CHECK.  The comparator is shown returning each of its
+  -- A CHECK THAT CANNOT FAIL IS NOT A CHECK.  The comparator is shown returning each of its
   --   three verdicts before any of them is believed — including `differ` on a dictionary that is
   --   deliberately wrong, which is the one that matters.
   let z1 : RN := ⟨false, ⟨3⟩, [⟨0, FormalRV.PPM.Prog.PKind.z⟩]⟩
@@ -100,7 +100,7 @@ def main : IO Unit := do
   let selfChecks : List (String × Bool) :=
     [ ("equal lists read EXACT",        verdictOf [z1, z2] [z1, z2] == .exact)
     , ("commuting swap reads COMMUTING", verdictOf [z1, z2] [z2, z1] == .commuting)
-    , -- ⚠ THE LOAD-BEARING ONE: a swap of NON-commuting (X-type) rotations must NOT be excused
+    , -- THE LOAD-BEARING ONE: a swap of NON-commuting (X-type) rotations must NOT be excused
       ("non-Z swap reads DIFFER",       verdictOf [x1, x2] [x2, x1] == .differ)
     , ("a missing rotation reads DIFFER", verdictOf [z1, z2] [z1] == .differ)
     , ("a changed rotation reads DIFFER", verdictOf [z1, z2] [z1, x2] == .differ)

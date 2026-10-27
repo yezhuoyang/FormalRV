@@ -25,7 +25,7 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : HoareDlogTables.Tables) (u 
   (ha : 2 ≤ u "W3a") (x : Nat × Nat × Nat)
 include hFL hu hT L hD hcl ha
 
-/-- ★ the `ensures` writer at a member writes the master label with the accumulated residue -/
+/-- the `ensures` writer at a member writes the master label with the accumulated residue -/
 theorem aout_basis (hF : 2 * u "P" + u "W1" + u "w1" + u "w4" + 21 ≤ FL)
     (hz : x.1 < 2 ^ u "dim") :
     basisOf gDefs FL (pctx c x) aOut (fun _ ↦ false) =

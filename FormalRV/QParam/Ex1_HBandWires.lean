@@ -1,18 +1,18 @@
 /-
-  FormalRV.QParam.Ex1_HBandWires — ★★★★★★ **A BAND OF HADAMARDS, OVER AN ARBITRARY WIRE FAMILY.**
+  FormalRV.QParam.Ex1_HBandWires — **A BAND OF HADAMARDS, OVER AN ARBITRARY WIRE FAMILY.**
 
-  ⚠⚠ **`Ex1_ParallelH`'s §4 IS THIS DEVELOPMENT AT `wire i = base + i`, AND NOTHING ELSE.**  Its
+  **`Ex1_ParallelH`'s §4 IS THIS DEVELOPMENT AT `wire i = base + i`, AND NOTHING ELSE.**  Its
   `bandAssign` reads the band's membership test as `base ≤ j ∧ j < base + n` and recovers the bit
   index as `j - base`; both are the CONTIGUOUS family showing through, and neither is what the
   linear algebra needs.  What the induction actually uses is that the `n` wires are DISTINCT — the
   Hadamard sign is `+1` only because the wire being opened was untouched by the earlier trips.
 
-  ★ SO THE FAMILY IS A PARAMETER HERE and the contiguous band is derived from it
+  SO THE FAMILY IS A PARAMETER HERE and the contiguous band is derived from it
   (`Ex1_ParallelH` §4a).  `Gidney2025.prog` lays its registers out at STRIDE THREE
   (`q[accBase+1, accBase + 3*maskBits + 1 : 3)`), so its `scatterBand` is a band of Hadamards on
   `wire b = accBase + 3*b + 1` — reachable from here, and unreachable from a `base + i` rail.
 
-  ⚠ THE ASSIGNMENT IS DEFINED BY RECURSION, NOT BY A MEMBERSHIP TEST.  `fun j => if ∃ i < n,
+  THE ASSIGNMENT IS DEFINED BY RECURSION, NOT BY A MEMBERSHIP TEST.  `fun j => if ∃ i < n,
   j = wire i then testBit x (that i) else false` would need to INVERT the family; peeling one wire
   at a time needs nothing but the family itself, and it is the shape the induction below wants.
 
@@ -33,7 +33,7 @@ open FormalRV.Framework.BaseCom (c_eval c_eval_embedU)
 
 /-- writes the low `n` bits of `x` onto `wire 0 … wire (n-1)`, everything else `false`.
 
-⚠ `x` is an INDEX, not "the integer in the band": bit `i` lands on `wire i`.  §3's injectivity is
+`x` is an INDEX, not "the integer in the band": bit `i` lands on `wire i`.  §3's injectivity is
 what makes the `2^n`-term sum below a sum over `2^n` DISTINCT basis states. -/
 def bandAssignW (wire : Nat → Nat) : Nat → Nat → (Nat → Bool)
   | 0,     _ => fun _ => false
@@ -46,7 +46,7 @@ theorem bandAssignW_succ (wire : Nat → Nat) (n x : Nat) :
     bandAssignW wire (n + 1) x
       = update (bandAssignW wire n x) (wire n) (Nat.testBit x n) := rfl
 
-/-- ★ **THE FRAME.**  A wire the family does not name below `n` is untouched. -/
+/-- **THE FRAME.**  A wire the family does not name below `n` is untouched. -/
 theorem bandAssignW_off (wire : Nat → Nat) (x : Nat) :
     ∀ n (w : Nat), (∀ i, i < n → w ≠ wire i) → bandAssignW wire n x w = false := by
   intro n
@@ -57,7 +57,7 @@ theorem bandAssignW_off (wire : Nat → Nat) (x : Nat) :
       rw [bandAssignW_succ, update_neq _ _ _ _ (hw k (by omega))]
       exact ih w (fun i hi => hw i (by omega))
 
-/-- ★★★★★ **THE VALUE ON THE BAND** — and INJECTIVITY is the only thing it needs from the family.
+/-- **THE VALUE ON THE BAND** — and INJECTIVITY is the only thing it needs from the family.
 Without it the `i`-th wire could be reopened by a later trip and would not read back `x`'s bit. -/
 theorem bandAssignW_at (wire : Nat → Nat) (x : Nat) :
     ∀ n i, i < n → (∀ a b, a < n → b < n → wire a = wire b → a = b) →
@@ -106,7 +106,7 @@ theorem bandAssignW_snoc_true (wire : Nat → Nat) (n x : Nat) (hx : x < 2 ^ n) 
 
 /-! ## §2 THE BAND'S UNITARY, AND WHAT IT DOES TO |0…0⟩ -/
 
-/-- ⚠ `uc_eval (H q)` is `pad_u … hMatrix`, but only after `rotation_H`.  `Ex1_ParallelH` has the
+/-- `uc_eval (H q)` is `pad_u … hMatrix`, but only after `rotation_H`.  `Ex1_ParallelH` has the
 same one-line bridge under the name `uc_eval_H_eq_pad`; that file is now DOWNSTREAM of this one, so
 the bridge is stated here and re-exported there rather than copied. -/
 theorem uc_eval_H_eq_padW (dim q : Nat) :
@@ -114,7 +114,7 @@ theorem uc_eval_H_eq_padW (dim q : Nat) :
   show pad_u dim q (rotation (Real.pi / 2) 0 Real.pi) = _
   rw [rotation_H]
 
-/-- ⚠ `bandMatW … 0 = 1` UNCONDITIONALLY, matching `Com.cskip` — the same reason
+/-- `bandMatW … 0 = 1` UNCONDITIONALLY, matching `Com.cskip` — the same reason
 `Ex1_ParallelH.bandMat` is defined recursively rather than as `uc_eval (npar …)` (its defect D5). -/
 noncomputable def bandMatW (dim : Nat) (wire : Nat → Nat) : Nat → Square dim
   | 0     => 1
@@ -126,7 +126,7 @@ theorem bandMatW_succ (dim : Nat) (wire : Nat → Nat) (k : Nat) :
     bandMatW dim wire (k + 1) = pad_u dim (wire k) hMatrix * bandMatW dim wire k := rfl
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★★★ **`H^{⊗n}|0…0⟩` OVER AN ARBITRARY DISTINCT-WIRE FAMILY.**  One induction, and the two
+/-- **`H^{⊗n}|0…0⟩` OVER AN ARBITRARY DISTINCT-WIRE FAMILY.**  One induction, and the two
 hypotheses are exactly what it consumes: every wire is IN RANGE (so `f_to_vec_H_proved` applies)
 and the wires are DISTINCT (so the one being opened is still `false`). -/
 theorem bandMatW_on_zeros (dim : Nat) (wire : Nat → Nat) :
@@ -164,14 +164,14 @@ theorem bandMatW_on_zeros (dim : Nat) (wire : Nat → Nat) :
         ← Finset.smul_sum, ← smul_add, smul_smul, ← pow_succ]
       rw [show (2 : Nat) ^ (n + 1) = 2 ^ n + 2 ^ n by ring, Finset.sum_range_add]
 
-/-! ## §3b ★★★★★★ THE SAME BAND OVER AN ARBITRARY BACKGROUND
+/-! ## §3b THE SAME BAND OVER AN ARBITRARY BACKGROUND
 
-⚠⚠ **WHY THIS EXISTS.**  `bandMatW_on_zeros` starts from `|0…0⟩` — every wire `false`.  A real
+**WHY THIS EXISTS.**  `bandMatW_on_zeros` starts from `|0…0⟩` — every wire `false`.  A real
 program's Hadamard layer does NOT: `Shor.prog`'s `nparH(m, 0)` runs on
 `|0⟩_q[0,m) ⊗ |rev(bits,1)⟩_q[m,m+bits) ⊗ |0⟩`, whose DATA band is non-zero.  All the layer needs is
 that the wires IT opens are `false`; the rest of the register is carried through untouched.
 
-★ NOTHING IS DUPLICATED: `bandAssignW` is the `bg = fun _ => false` instance (`bandOverW_false`),
+NOTHING IS DUPLICATED: `bandAssignW` is the `bg = fun _ => false` instance (`bandOverW_false`),
 and `bandMatW_on_zeros` is `bandMatW_on_band_zero` at that instance (`bandMatW_on_zeros'`). -/
 
 /-- `bandAssignW` over a general BACKGROUND `bg`: the low `n` bits of `x` land on
@@ -187,7 +187,7 @@ theorem bandOverW_succ (bg : Nat → Bool) (wire : Nat → Nat) (n x : Nat) :
     bandOverW bg wire (n + 1) x
       = update (bandOverW bg wire n x) (wire n) (Nat.testBit x n) := rfl
 
-/-- ★★ **`bandAssignW` IS THE ZERO-BACKGROUND INSTANCE.**  So §3b adds a generalisation, not a
+/-- **`bandAssignW` IS THE ZERO-BACKGROUND INSTANCE.**  So §3b adds a generalisation, not a
     second definition of the same object. -/
 theorem bandOverW_false (wire : Nat → Nat) :
     ∀ n x, bandOverW (fun _ => false) wire n x = bandAssignW wire n x := by
@@ -207,7 +207,7 @@ theorem bandOverW_off (bg : Nat → Bool) (wire : Nat → Nat) (x : Nat) :
       rw [bandOverW_succ, update_neq _ _ _ _ (hw k (by omega))]
       exact ih w (fun i hi => hw i (by omega))
 
-/-- ★ **THE VALUE ON THE BAND** — unchanged by the background, and INJECTIVITY is all it needs,
+/-- **THE VALUE ON THE BAND** — unchanged by the background, and INJECTIVITY is all it needs,
     exactly as `bandAssignW_at`.  This is the read every `_acts` proof performs. -/
 theorem bandOverW_at (bg : Nat → Bool) (wire : Nat → Nat) (x : Nat) :
     ∀ n i, i < n → (∀ a b, a < n → b < n → wire a = wire b → a = b) →
@@ -252,7 +252,7 @@ theorem bandOverW_snoc_true (bg : Nat → Bool) (wire : Nat → Nat) (n x : Nat)
     rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hx]; rfl
   rw [bandOverW_succ, htop, hlow]
 
-/-- ★★★★★★★ **THE HADAMARD BAND ON AN ARBITRARY BACKGROUND.**  Its only hypothesis beyond
+/-- **THE HADAMARD BAND ON AN ARBITRARY BACKGROUND.**  Its only hypothesis beyond
     `bandMatW_on_zeros`' is `hbg`: the wires the layer opens are `false` going in. -/
 theorem bandMatW_on_band_zero (dim : Nat) (bg : Nat → Bool) (wire : Nat → Nat) :
     ∀ n, (∀ i, i < n → wire i < dim) →
@@ -292,7 +292,7 @@ theorem bandMatW_on_band_zero (dim : Nat) (bg : Nat → Bool) (wire : Nat → Na
         ← Finset.smul_sum, ← smul_add, smul_smul, ← pow_succ]
       rw [show (2 : Nat) ^ (n + 1) = 2 ^ n + 2 ^ n by ring, Finset.sum_range_add]
 
-/-- ★★ **AND THE ORIGINAL IS ITS `bg = false` INSTANCE** — kept as a corollary so the two
+/-- **AND THE ORIGINAL IS ITS `bg = false` INSTANCE** — kept as a corollary so the two
     statements cannot drift apart. -/
 theorem bandMatW_on_zeros' (dim : Nat) (wire : Nat → Nat) (n : Nat)
     (hfit : ∀ i, i < n → wire i < dim)
@@ -305,7 +305,7 @@ theorem bandMatW_on_zeros' (dim : Nat) (wire : Nat → Nat) (n : Nat)
 
 /-! ## §4 NORMALISATION
 
-★ MOVED HERE from `Ex1_ParallelH` §4 (2026-08-26) so the family version can use it; that file
+MOVED HERE from `Ex1_ParallelH` §4 (2026-08-26) so the family version can use it; that file
 `export`s the three names back into `Ex1`, so `FormalRV.QParam.Ex1.sqrt2_half_pow` still resolves
 for its two outside callers.  Pure real analysis — nothing about bands. -/
 
@@ -344,7 +344,7 @@ theorem bandMatW_on_zeros_norm (dim : Nat) (wire : Nat → Nat) (n : Nat)
 
 /-! ## §5 THE LOWERED OBJECT
 
-⚠ `hBandComW … 0 = Com.cskip`, matching what a zero-trip loop actually lowers to — the same
+`hBandComW … 0 = Com.cskip`, matching what a zero-trip loop actually lowers to — the same
 choice, and the same reason, as `Ex1_ParallelH`'s `hBandCom`. -/
 
 noncomputable def hBandComW (dim : Nat) (wire : Nat → Nat) : Nat → BaseCom dim
@@ -373,7 +373,7 @@ theorem c_eval_hBandComW (dim : Nat) (wire : Nat → Nat) :
 
 /-! ## §3 ANTI-COLLAPSE — the `2^n` summands are DISTINCT BASIS STATES
 
-⚠ Distinct wire ASSIGNMENTS is not enough: `f_to_vec` reads only wires `[0, dim)`, so two
+Distinct wire ASSIGNMENTS is not enough: `f_to_vec` reads only wires `[0, dim)`, so two
 assignments differing outside the register would name the same basis vector.  This closes that
 gap, so "uniform superposition over `2^n` states" is a claim about `2^n` distinct ones. -/
 

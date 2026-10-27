@@ -77,15 +77,15 @@ theorem relocAdder_support_symmDiff_card_le_two {β : Type*} [DecidableEq β]
     (hv : accBase + bits ≤ addBase) (hfit : N * 2 ^ cm ≤ 2 ^ bits)
     (hoff : offset < N) (hadd : addend < N) :
     ((Finset.range (2 ^ cm)).image (fun j ↦ embed
-        (FormalRV.BQAlgo.Gate.applyNat
-          (FormalRV.BQAlgo.relocatedAdderCircuit accBase addBase bits)
+        (FormalRV.Arithmetic.Gate.applyNat
+          (FormalRV.Arithmetic.relocatedAdderCircuit accBase addBase bits)
           (encReloc bits accBase addBase (offset + j * N) addend))) ∆
       (Finset.range (2 ^ cm)).image (fun j ↦ embed
         (encReloc bits accBase addBase ((offset + addend) % N + j * N) addend))).card ≤ 2 := by
   have hNq : N ≤ 2 ^ bits := by nlinarith [Nat.two_pow_pos cm]
   have hact : (Finset.range (2 ^ cm)).image (fun j ↦ embed
-      (FormalRV.BQAlgo.Gate.applyNat
-        (FormalRV.BQAlgo.relocatedAdderCircuit accBase addBase bits)
+      (FormalRV.Arithmetic.Gate.applyNat
+        (FormalRV.Arithmetic.relocatedAdderCircuit accBase addBase bits)
         (encReloc bits accBase addBase (offset + j * N) addend))) =
       (Finset.range (2 ^ cm)).image (fun j ↦ embed
         (encReloc bits accBase addBase ((offset + j * N + addend) % 2 ^ bits) addend)) := by
@@ -130,8 +130,8 @@ theorem labelled_relocAdder_support_card_le {α β : Type*} [DecidableEq β]
     (hfit : N * 2 ^ cm ≤ 2 ^ bits)
     (hoff : ∀ a ∈ labels, offset a < N) (hadd : ∀ a ∈ labels, addend a < N) :
     ((labels.biUnion fun a ↦ (Finset.range (2 ^ cm)).image (fun j ↦ embed a
-        (FormalRV.BQAlgo.Gate.applyNat
-          (FormalRV.BQAlgo.relocatedAdderCircuit accBase addBase bits)
+        (FormalRV.Arithmetic.Gate.applyNat
+          (FormalRV.Arithmetic.relocatedAdderCircuit accBase addBase bits)
           (encReloc bits accBase addBase (offset a + j * N) (addend a))))) ∆
       (labels.biUnion fun a ↦ (Finset.range (2 ^ cm)).image (fun j ↦ embed a
         (encReloc bits accBase addBase ((offset a + addend a) % N + j * N)
@@ -154,7 +154,7 @@ theorem encReloc_coset_injOn (bits cm N offset addend accBase addBase : Nat)
   have hxi := coset_term_lt bits cm N offset i hfit hoff (Finset.mem_range.mp hi)
   have hxj := coset_term_lt bits cm N offset j hfit hoff (Finset.mem_range.mp hj)
   have hy := lt_of_lt_of_le hadd hNq
-  have hd := congrArg (FormalRV.BQAlgo.decodeReg (fun k ↦ accBase + k) bits) he
+  have hd := congrArg (FormalRV.Arithmetic.decodeReg (fun k ↦ accBase + k) bits) he
   rw [(encReloc_decodes bits accBase addBase (offset + i * N) addend hv hxi hy).1,
     (encReloc_decodes bits accBase addBase (offset + j * N) addend hv hxj hy).1] at hd
   exact Nat.eq_of_mul_eq_mul_right (by omega : 0 < N) (Nat.add_left_cancel hd)
@@ -163,26 +163,26 @@ theorem encReloc_coset_injOn (bits cm N offset addend accBase addBase : Nat)
 theorem relocAdder_coset_injOn (bits cm N offset addend accBase addBase : Nat)
     (hv : accBase + bits ≤ addBase) (hfit : N * 2 ^ cm ≤ 2 ^ bits)
     (hoff : offset < N) (hadd : addend < N) :
-    Set.InjOn (fun j ↦ FormalRV.BQAlgo.Gate.applyNat
-        (FormalRV.BQAlgo.relocatedAdderCircuit accBase addBase bits)
+    Set.InjOn (fun j ↦ FormalRV.Arithmetic.Gate.applyNat
+        (FormalRV.Arithmetic.relocatedAdderCircuit accBase addBase bits)
         (encReloc bits accBase addBase (offset + j * N) addend))
       (Finset.range (2 ^ cm) : Set Nat) := by
   intro i hi j hj he
   have hNq : N ≤ 2 ^ bits := by nlinarith [Nat.two_pow_pos cm]
   have hy := lt_of_lt_of_le hadd hNq
   have hread (k : Nat) (hk : k ∈ Finset.range (2 ^ cm)) :
-      FormalRV.BQAlgo.decodeReg (fun w ↦ accBase + w) bits
-        (FormalRV.BQAlgo.Gate.applyNat
-          (FormalRV.BQAlgo.relocatedAdderCircuit accBase addBase bits)
+      FormalRV.Arithmetic.decodeReg (fun w ↦ accBase + w) bits
+        (FormalRV.Arithmetic.Gate.applyNat
+          (FormalRV.Arithmetic.relocatedAdderCircuit accBase addBase bits)
           (encReloc bits accBase addBase (offset + k * N) addend)) =
         (offset + k * N + addend) % 2 ^ bits := by
     have hdec := encReloc_decodes bits accBase addBase (offset + k * N) addend hv
       (coset_term_lt bits cm N offset k hfit hoff (Finset.mem_range.mp hk)) hy
-    have hsum := FormalRV.BQAlgo.relocated_sumCorrect bits accBase addBase
+    have hsum := FormalRV.Arithmetic.relocated_sumCorrect bits accBase addBase
       (encReloc bits accBase addBase (offset + k * N) addend) hv
       (encReloc_carry bits accBase addBase (offset + k * N) addend hv)
     simpa only [hdec.1, hdec.2] using hsum
-  have hd := congrArg (FormalRV.BQAlgo.decodeReg (fun k ↦ accBase + k) bits) he
+  have hd := congrArg (FormalRV.Arithmetic.decodeReg (fun k ↦ accBase + k) bits) he
   rw [hread i hi, hread j hj] at hd
   have hm := Nat.ModEq.add_right_cancel' addend hd
   change (offset + i * N) % 2 ^ bits = (offset + j * N) % 2 ^ bits at hm
@@ -233,8 +233,8 @@ theorem labelled_relocAdder_support_card {α : Type*} (labels : Finset α)
     (hv : accBase + bits ≤ addBase) (hfit : N * 2 ^ cm ≤ 2 ^ bits)
     (hoff : ∀ a ∈ labels, offset a < N) (hadd : ∀ a ∈ labels, addend a < N) :
     (labels.biUnion fun a ↦ (Finset.range (2 ^ cm)).image (fun j ↦
-      (a, FormalRV.BQAlgo.Gate.applyNat
-        (FormalRV.BQAlgo.relocatedAdderCircuit accBase addBase bits)
+      (a, FormalRV.Arithmetic.Gate.applyNat
+        (FormalRV.Arithmetic.relocatedAdderCircuit accBase addBase bits)
         (encReloc bits accBase addBase (offset a + j * N) (addend a))))).card =
         labels.card * 2 ^ cm := by
   exact labelled_range_image_card labels _ _ fun a ha ↦

@@ -134,7 +134,7 @@ theorem superOf_trunc {dim : Nat} {ι : Type} (S : Finset ι) (a : ι → ℂ) (
   unfold superOf
   simp only [outerOf_trunc]
 
-/-- ★ Stage rows from a reading on every family of admitted labels, on the cut labels. -/
+/-- Stage rows from a reading on every family of admitted labels, on the cut labels. -/
 theorem rows_of_reading {dim : Nat} (C : BaseCom dim) (R B : List Nat)
     (Adm : (Nat → Bool) → Prop) (φ : (Nat → Bool) → ℂ) (π₀ : (Nat → Bool) → Nat → Bool)
     (hread : ∀ (b : Bool → ℂ) (Fm : Bool → Nat → Bool), (∀ z, Adm (Fm z)) →
@@ -155,7 +155,7 @@ theorem rows_of_reading {dim : Nat} (C : BaseCom dim) (R B : List Nat)
   simp only [hφT] at e
   exact e
 
-/-- ★ A stage whose map commutes with writes to the records, read on the cut labels. -/
+/-- A stage whose map commutes with writes to the records, read on the cut labels. -/
 theorem stage_frames {dim cb : Nat} {ι : Type} (W B R : List Nat) (hW : ∀ w ∈ W, w < dim)
     (hB : ∀ w ∈ B, w < dim) (hR : ∀ w ∈ R, w < dim)
     (hWB : ∀ w ∈ B, ∀ q ∈ W, q ≠ w) (hWR : ∀ w ∈ R, ∀ q ∈ W, q ≠ w)
@@ -202,7 +202,7 @@ theorem copy_frames : FramesIn (fun s ↦ v "cb" ≤ s) (copyAct v j) := by
     (fun i hi ↦ by omega) (fun i hi ↦ by omega) (fun i hi ↦ by omega))
 
 include G hj in
-/-- ★ the copy (and uncopy) stage rows, from the `cxCascade` row on every family -/
+/-- the copy (and uncopy) stage rows, from the `cxCascade` row on every family -/
 theorem copy_rows (F : Nat) (c : Ctx) (B : List Nat) :
     ∀ f g, True → True →
       forgetRest (v "dim") ([] ++ B) (c_eval (copyCommand v j) (outerOf (v "dim") f g)) =
@@ -225,7 +225,7 @@ theorem pp_frames : FramesIn (fun s ↦ v "cb" ≤ s) (ppAct (v "w1") (v "addrBa
     G.addr_pp)).mono (fun _ hs ↦ le_trans G.pp_cb hs)
 
 include G j in
-/-- ★ the power-product stage rows, from the `powerProduct` row on every clean family -/
+/-- the power-product stage rows, from the `powerProduct` row on every clean family -/
 theorem pp_rows (F : Nat) (c : Ctx) (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (B : List Nat) :
     ∀ f g, PpClean v f → PpClean v g →
       forgetRest (v "dim") ([] ++ B) (c_eval (ppCommand v) (outerOf (v "dim") f g)) =
@@ -262,7 +262,7 @@ theorem table_frames (aenv : ArrEnv) : FramesIn (fun s ↦ v "cb" ≤ s) (tblAct
     (fun i hi ↦ by omega))
 
 include G in
-/-- ★ the table stage rows: the parent's own inline `CX` statements -/
+/-- the table stage rows: the parent's own inline `CX` statements -/
 theorem table_rows (aenv : ArrEnv) (B : List Nat) :
     ∀ f g, True → True →
       forgetRest (v "dim") ([] ++ B) (c_eval (tableCommand v j aenv) (outerOf (v "dim") f g)) =
@@ -288,7 +288,7 @@ theorem adder_frames :
   exact framesIn_of_frames (frames_addAct _ _ _ (by omega))
 
 include G hj in
-/-- ★ the adder stage rows, from the placed `gidneyAddNoCarry` row at `dlogBase` -/
+/-- the adder stage rows, from the placed `gidneyAddNoCarry` row at `dlogBase` -/
 theorem adder_rows (F : Nat) (c : Ctx) (B : List Nat) :
     ∀ f g, AdderAdm (v "D" - 2) (v "cb" + j * HoareLoop1LookupContract.recordStride v)
         (v "dlogBase") f →
@@ -387,7 +387,7 @@ theorem key_bit (a n m : Nat) (f : Nat → Bool) (h : keyL (strideWires a 1 n) f
   exact e
 
 include G hj in
-/-- ★ the vent's keyed rows: on a pair of labels reading one record word, the vent is the
+/-- the vent's keyed rows: on a pair of labels reading one record word, the vent is the
 diagonal phase `ventPhi` -/
 theorem vent_rows (aenv : ArrEnv) (R B : List Nat) :
     ∀ m < 2 ^ (strideWires (mxBase v j) 1 (v "D")).length, ∀ f g, True → True →
@@ -443,7 +443,7 @@ theorem release_frames :
     (v "ppBase") G.addr_pp)).mono (fun _ hs ↦ le_trans G.pp_cb hs)
 
 include G hj in
-/-- ★ the release stage rows, from the `powerProductRelease` row on every admitted family -/
+/-- the release stage rows, from the `powerProductRelease` row on every admitted family -/
 theorem release_rows (F : Nat) (c : Ctx) (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (B : List Nat) :
     ∀ f g, RelAdm v j f → RelAdm v j g →
       forgetRest (v "dim") (HoareAddNoCarryCoherent.recs (relBase v j) (lk v) ++ B)

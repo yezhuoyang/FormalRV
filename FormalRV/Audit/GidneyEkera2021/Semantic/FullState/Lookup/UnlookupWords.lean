@@ -78,7 +78,7 @@ theorem mpfCount_ite3 (A B C : Bool) :
       if (A && B && C) then 1 else 0 := by
   cases A <;> cases B <;> cases C <;> rfl
 
-/-- ★ **The packed table makes each trip's masked-phase parity the looked-up bit.** -/
+/-- **The packed table makes each trip's masked-phase parity the looked-up bit.** -/
 theorem unl_parity {W w kL kH ab pl ph tOff : Nat} {T tb : Nat → Nat} (hk : kL + kH = w)
     (hT : UNLTable W kL kH tOff T tb) {x z j : Nat} (hj : j < W)
     (hlo : ∀ S, S < 2 ^ kL → x.testBit (pl + S) = ppUpto (getRegN z ab kL) S kL)

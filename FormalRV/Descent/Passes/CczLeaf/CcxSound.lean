@@ -51,7 +51,7 @@ variable {genv : PPMGadgetEnv} {ae : ArrEnv} {dim D Bmax Rmax : Nat}
 variable {eps : Synthesis.Request → ℝ}
 
 set_option maxHeartbeats 1600000 in
-/-- ★★★ **The S-CCX template is one capsule for the Toffoli window**, with error zero, from
+/-- **The S-CCX template is one capsule for the Toffoli window**, with error zero, from
 any scoper base and allocator state: twelve sites, 36 records. -/
 theorem rotsSound_ccx (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv)
     (A K : Nat) (a b c : GExpr)

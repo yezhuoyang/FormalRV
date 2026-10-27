@@ -248,7 +248,7 @@ theorem mr_regions (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl 
         (q < cb + k * laM (wE + wM) W ∨ cb + k * laM (wE + wM) W + laM (wE + wM) W ≤ q)) := by
   omega
 
-/-- ★ window `k`'s row admits the word before it -/
+/-- window `k`'s row admits the word before it -/
 theorem mr_adm (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) {k : Nat}
     (hk : k < nW) (z : Nat) :
     lwPreN P L ob (az) (lwS wE wM) ctrl (cb + k * laM (wE + wM) W)
@@ -300,7 +300,7 @@ theorem mr_src (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) 
     rcases hts with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     simp (disch := omega) only [testBit_setRegN_out, mrPreN, mrClrN])
 
-/-- ★ window `k` read from the folded source is window `k` of the source's virtual word -/
+/-- window `k` read from the folded source is window `k` of the source's virtual word -/
 theorem mr_vw (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) (k z : Nat) :
     vwWindowN P g L sr wM k (mrStN T P g L pb wb ob tg sr az (lwS wE wM) ctrl cb
       (nW * laM (wE + wM) W) (eb + ew * wE) m pass nW tSize wE wM k z) =
@@ -315,7 +315,7 @@ theorem mr_vw (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) (
   unfold mrFN
   rw [vwWindow_fold hP (le_of_lt hgL), hs]
 
-/-- ★ window `k`'s row takes the word before it to the word before window `k + 1` -/
+/-- window `k`'s row takes the word before it to the word before window `k + 1` -/
 theorem mr_step (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) {k : Nat}
     (hk : k < nW) (z : Nat) :
     setRegN (lrQN P L g tg ob (az) (lwS wE wM) ctrl eb ew sr k wE wM
@@ -476,7 +476,7 @@ theorem mr_fO (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) {
       getRegN_congr (y := y) (fun j hj ↦ hxy (eb + ew * wE + j) (Or.inl (by omega))),
       vw_congr (y := y) hP hg (le_of_lt hgL) (fun q h1 h2 ↦ hxy q (Or.inl (by omega)))]
 
-/-- ★★ the pass: the source folded, the windows' rows by `margLoop`, the source unfolded -/
+/-- the pass: the source folded, the windows' rows by `margLoop`, the source unfolded -/
 theorem mr_chain (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb)
     (Cf Cu : BaseCom dim) (Cm : Nat → BaseCom dim)
     (hf : PairAction Cf (fun z ↦ clrFoldN g L P sr ob z)

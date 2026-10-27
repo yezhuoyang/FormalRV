@@ -34,7 +34,7 @@ theorem getRegN_div_pow (z b n m : Nat) (h : m ≤ n) :
   · simp [hi, show m + i < n by omega, Nat.add_assoc]
   · simp [hi, show ¬ m + i < n by omega]
 
-/-- ★ `iqftState` is a band superposition over the exponent band -/
+/-- `iqftState` is a band superposition over the exponent band -/
 theorem iqftState_bandSup (dim E w nA M : Nat) (hle : nA ≤ M * w) :
     iqftState dim E w nA M = BandSup dim E (M * w) (iqftK w nA M) := by
   funext z

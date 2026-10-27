@@ -59,7 +59,7 @@ theorem paper_point_budget : accDelta u = 168516 ∧ u "maskBits" = 28 := by
   rw [value_eq u hu "P" 21696 pv_P, value_eq u hu "W4" 5 pv_W4,
     value_eq u hu "trunc" 4753864465 pv_trunc, value_eq u hu "f" 33 pv_f, devDelta_paper_point]
 
-/-- ★★ **T5 at the RSA-2048 paper point, with no hypothesis left.** The masked state the
+/-- **T5 at the RSA-2048 paper point, with no hypothesis left.** The masked state the
 program holds after the approximate modexp is within squared distance `2 · 168516 / 2^28` of the
 ideal masked state. -/
 theorem paper_point_masked_distance :
@@ -71,7 +71,7 @@ theorem paper_point_masked_distance :
   rw [hδ, hmb] at h
   exact_mod_cast h
 
-/-- ★★ **T5 and T6 at the RSA-2048 paper point, with no hypothesis left.** The root of the
+/-- **T5 and T6 at the RSA-2048 paper point, with no hypothesis left.** The root of the
 program's good-outcome mass is at least the root of the ideal word's mass under the program's
 readout, less `√(2 · 168516 / 2^28)`. -/
 theorem paper_point_sqrt_progMass :

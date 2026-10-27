@@ -171,7 +171,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → 
   (hreg : v "cb" + allW v ≤ v "recBase")
 include F hv ht hb hTa hS hT hreg
 
-/-- ★ Trip `u` on two admitted labels: the round row's pair action. -/
+/-- Trip `u` on two admitted labels: the round row's pair action. -/
 theorem trip_rows (u : Nat) (hu : u < v "W3a" - 2) (f f₂ : Nat → Bool) (hf : rAdm T v u f)
     (hf₂ : rAdm T v u f₂) :
     forgetRest (v "dim") (rB v u ++ preB (rB v) u)
@@ -227,7 +227,7 @@ theorem trip_rows (u : Nat) (hu : u < v "W3a" - 2) (f f₂ : Nat → Bool) (hf :
 
 #verify_clean trip_rows
 
-/-- ★ The rounds loop on the rounds' `assumes` family: with the rounds' region forgotten, the
+/-- The rounds loop on the rounds' `assumes` family: with the rounds' region forgotten, the
 `ensures` family times every trip's round phase. -/
 theorem rounds_family (hn : 0 < v "W3a" - 2) (a : Nat × Nat → ℂ) :
     forgetRest (v "dim") (preB (rB v) (v "W3a" - 2))

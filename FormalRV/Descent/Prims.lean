@@ -30,7 +30,7 @@
         sweep correct on basis states; §2 instantiates them at the phase register.
     §3  **(C) `QFTinv`** — not compilable exactly by the SINGLE-ANGLE route, obstruction PROVED:
 
-    ⚠ **HONEST SCOPE (audit 2026-07-28).**  What is kernel-proved is that no SINGLE `RAngle`
+    **HONEST SCOPE (audit 2026-07-28).**  What is kernel-proved is that no SINGLE `RAngle`
     denotes the required phase (`RAngle_representable_iff : (∃ α : RAngle, α.val = π/2^e) ↔ e ≤ 3`).
     No theorem here rules out a SEQUENCE of `RAngle` rotations realising a rung.  The argument is
     available — rotations about a fixed axis compose additively, and π/2^e for e ≥ 4 is not an
@@ -162,7 +162,7 @@ def Circ.rotsH? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (Li
   | .CX a b      => some (gateRots (.CX (off + a.eval env aenv) (off + b.eval env aenv)))
   | .CCX a b c   => some (gateRots (.CCX (off + a.eval env aenv) (off + b.eval env aenv)
                                           (off + c.eval env aenv)))
-  -- ★ THE NEW ARM: the exact three-rotation Hadamard of the standard dictionary.
+  -- THE NEW ARM: the exact three-rotation Hadamard of the standard dictionary.
   | .H q         => some ((hGate (off + q.eval env aenv)).flatten)
   | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ _ | .prim _ _ => none
   | .cifPar _ _ _ _ _ => none
@@ -269,7 +269,7 @@ theorem A_ForRangeDown {env aenv off} {v : String} {hi : GExpr} {b : Circ}
   show ((List.range _).reverse).foldl _ (some []) = ((List.range _).reverse).foldl _ (some [])
   congr 1; funext acc k; rw [hb k]; rfl
 
-/-- **★ THE EXTENSION IS CONSERVATIVE.**  One rule application per constructor. -/
+/-- **THE EXTENSION IS CONSERVATIVE.**  One rule application per constructor. -/
 theorem agreesAt : ∀ (c : Circ), hFree c = true →
     ∀ (env : VarEnv) (aenv : ArrEnv) (off : Nat), AgreesAt env aenv off c := by
   intro c
@@ -550,7 +550,7 @@ theorem hLayerRots_axes (k : Nat) :
   rcases hrq with rfl | rfl | rfl <;>
     exact ⟨rfl, by simp [PauliProduct.width]; omega⟩
 
-/-- **★★ (A) CLOSED: `npar_H` COMPILES TO PPM, AND THE PPM PROGRAM IS THE H LAYER.**
+/-- **(A) CLOSED: `npar_H` COMPILES TO PPM, AND THE PPM PROGRAM IS THE H LAYER.**
 
 On EVERY measurement branch, the PPM program emitted for `npar_H k` — applied to
 `ψ ⊗ (its stabilizer ancillas)` — is the explicit branch scalar times the H-layer matrix
@@ -583,7 +583,7 @@ theorem nparH_toPPMH?_eq (env : VarEnv) (aenv : ArrEnv) (a s : Nat) (n : GExpr) 
   rw [R_NparH_zero (env := env) (aenv := aenv) (n := n)]
   rfl
 
-/-- **★★ (A), on the COMPILER'S OWN OUTPUT.**  The same statement as `nparH_toPPM_denote`, but
+/-- **(A), on the COMPILER'S OWN OUTPUT.**  The same statement as `nparH_toPPM_denote`, but
 about the program the compiler actually emits for the `Circ` term `nparH n` — the two are tied by
 `nparH_toPPMH?_eq` at ancilla base `n` and slot base `outs.length` (the convention
 `lowerFlat_denote` fixes).  This is the shape `FormalRV.Descent.toPPM?_denote` has one tier up. -/
@@ -716,7 +716,7 @@ theorem R_MzSweep (n : Nat) (L : List Nat) (hL : ∀ q ∈ L, q < n)
             = EGate.applyNat (mzList L) (fun k => (x : Nat).testBit k) b :=
   lowerMzList_denote_basis n L hL ω outs x
 
-/-- **★★ (B) CLOSED: `measure_phase` COMPILES TO PPM AND MEASURES THE PHASE REGISTER.**
+/-- **(B) CLOSED: `measure_phase` COMPILES TO PPM AND MEASURES THE PHASE REGISTER.**
 
 On every branch the emitted program takes a basis state `|x⟩` to a scalar times a basis state
 `|y⟩` in which every phase wire `q < m` has been READ OUT and cleared, and every wire outside the
@@ -806,7 +806,7 @@ theorem RAngle_val_ge (α : RAngle) : Real.pi / 8 ≤ α.val := by
   have hpi := Real.pi_pos
   cases α <;> simp [RAngle.val] <;> linarith
 
-/-- **★★ THE REPRESENTABILITY BOUNDARY, EXACTLY.**  The phase `π / 2 ^ e` is a discrete angle of
+/-- **THE REPRESENTABILITY BOUNDARY, EXACTLY.**  The phase `π / 2 ^ e` is a discrete angle of
 this IR **iff `e ≤ 3`**.  Both directions are proved: `e ≤ 3` by exhibiting the constructor,
 `e ≥ 4` because `π/2^e ≤ π/16 < π/8 ≤ α.val` for every `α`. -/
 theorem RAngle_representable_iff (e : Nat) :
@@ -847,7 +847,7 @@ theorem Rz_representable_iff (k : Nat) :
     (∃ α : RAngle, α.val = Real.pi / 2 ^ (k + 1)) ↔ k ≤ 2 := by
   rw [RAngle_representable_iff]; omega
 
-/-- **★★ THE `QFTinv` OBSTRUCTION.**  An inverse-QFT ladder rung at distance `d` is representable
+/-- **THE `QFTinv` OBSTRUCTION.**  An inverse-QFT ladder rung at distance `d` is representable
 in this rotation IR **iff `d ≤ 1`**.  An `m`-qubit `QFTinv` has `m(m−1)/2` rungs, of which only
 the `m−1` nearest-neighbour ones (`d = 1`) are representable; the remaining `(m−1)(m−2)/2 = Θ(m²)`
 need a phase that no SINGLE `RAngle` denotes (a SEQUENCE is not ruled out here — see the header's

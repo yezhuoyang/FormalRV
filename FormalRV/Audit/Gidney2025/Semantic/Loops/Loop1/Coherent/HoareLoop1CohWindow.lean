@@ -48,7 +48,7 @@ theorem stride1_eq_recs (a n : Nat) : strideWires a 1 n = HoareAddNoCarryCoheren
   unfold strideWires HoareAddNoCarryCoherent.recs
   simp only [Nat.one_mul]
 
-/-- ★ the records a window forgets, in the order its stages forget them, are the next
+/-- the records a window forgets, in the order its stages forget them, are the next
 window's record prefix -/
 theorem window_perm (v : String → Nat) (G : Geo v) (j : Nat) :
     (strideWires (mxBase v j) 1 (v "D") ++ (HoareAddNoCarryCoherent.recs (relBase v j) (lk v) ++
@@ -132,7 +132,7 @@ theorem mxAdm_congr (v : String → Nat) (G : Geo v) (j : Nat) (hj : j < v "W1")
 
 /-! ### One window -/
 
-/-- ★ A retained family of window-`j` labels passes through window `j` to the retained family
+/-- A retained family of window-`j` labels passes through window `j` to the retained family
 of window-`(j+1)` labels, the window's records forgotten with the older ones. -/
 theorem window_step (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar n = (v n : ℂ))
     (G : Geo v) (aenv : ArrEnv) (j : Nat) (hj : j < v "W1") {ι : Type} (S : Finset ι)

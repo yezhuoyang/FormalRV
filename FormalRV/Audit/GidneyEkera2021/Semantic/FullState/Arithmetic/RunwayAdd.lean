@@ -238,7 +238,7 @@ theorem rwa_req (F : Nat) (c : Ctx) {dim bits gSep L rb ob : Nat}
         (valN_var _ _ _ _ _ h.gSep) (valN_var _ _ _ _ _ h.len) G.hg))
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) G.hfit⟩
 
-/-- ★★ **`gRunwayAdd` FROM ITS `relocAdder` ROWS.** -/
+/-- **`gRunwayAdd` FROM ITS `relocAdder` ROWS.** -/
 theorem rwa_parsedCall (F dim bits gSep L rb ob : Nat) (c : Ctx)
     (hc : Binds c (rwaBinds dim bits gSep L rb ob)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

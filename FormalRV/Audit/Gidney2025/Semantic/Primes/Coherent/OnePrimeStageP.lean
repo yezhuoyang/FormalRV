@@ -71,7 +71,7 @@ theorem wordsP_reg (v : String → Nat) (N : OPNum v) (g g' : Nat → Bool)
     FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
       h _ (by omega) (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))))]
 
-/-- ★ one prime as a stage of the branch invariant, from its framed pair rows -/
+/-- one prime as a stage of the branch invariant, from its framed pair rows -/
 theorem op_stage (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

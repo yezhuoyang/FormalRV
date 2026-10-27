@@ -45,7 +45,7 @@ abbrev jcWinOut (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (W eB E jL Du sB 
 
 variable {dim eB E sB Du yB cB tB W jL cb rb nR : Nat}
 
-/-- ★ a window's records lie in its stretch `[cb, cb + width)` -/
+/-- a window's records lie in its stretch `[cb, cb + width)` -/
 theorem jcWin_recs (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) {w : Nat}
     (hw : w ∈ jcWinRecs W E jL Du cb) : cb ≤ w ∧ w < cb + jcWinWidth W E jL Du := by
   win_facts Wn
@@ -59,7 +59,7 @@ theorem jcWin_recs (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) {w : Nat}
   · have := (levelRec_split (cb + 2 ^ (E + Du + 1) - 2 + jL - 1 + W) Du 0).2 w h; omega
   · have := mem_deinitRecs_band h; omega
 
-/-- ★ a clean label is clean for each lookup addition -/
+/-- a clean label is clean for each lookup addition -/
 theorem jcWin_clean (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) {F : Nat → Bool}
     (hF : ScrClean cB tB W rb nR F) :
     LAClean W tB cB jL (cb + 2 ^ (E + Du + 1) - 2) cB (E + Du) cbRec cb
@@ -79,7 +79,7 @@ theorem jcWin_clean (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) {F : Nat 
   · have := mem_deinitRecs_band hw
     exact hb _ (by omega) (by omega)
 
-/-- ★ each lookup addition keeps a label clean -/
+/-- each lookup addition keeps a label clean -/
 theorem laOut_scr (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) (v : Nat → Nat)
     (aw : Nat → Nat) (msb D : Nat) {F : Nat → Bool} (hF : ScrClean cB tB W rb nR F) :
     ScrClean cB tB W rb nR (laOut v W yB jL aw msb D F) := by
@@ -118,7 +118,7 @@ theorem pass_facts {k : Nat} (hk : k ≤ nF) : k * wM ≤ nF * wM ∧ (k + 1) * 
       k * S ≤ nF * S ∧ (nF + 1) * S = nF * S + S := by
   refine ⟨Nat.mul_le_mul_right _ hk, by ring, by ring, Nat.mul_le_mul_right _ hk, by ring⟩
 
-/-- ★ the layout of full window `k` -/
+/-- the layout of full window `k` -/
 theorem JcPassLay.win (Pl : JcPassLay dim eB E src yB cB tB W jL wM nF cbP S rb nR) {k : Nat}
     (hk : k < nF) :
     JcWin dim eB E (src + k * wM) (wM - 1) yB cB tB W jL (cbP + k * S) rb nR := by
@@ -135,7 +135,7 @@ theorem JcPassLay.win (Pl : JcPassLay dim eB E src yB cB tB W jL wM nF cbP S rb 
   exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
     by omega, by omega, by omega, by omega, by omega⟩
 
-/-- ★ the layout of the last window, of the remaining `jL − nF·wM` bits -/
+/-- the layout of the last window, of the remaining `jL − nF·wM` bits -/
 theorem JcPassLay.last (Pl : JcPassLay dim eB E src yB cB tB W jL wM nF cbP S rb nR) :
     JcWin dim eB E (src + nF * wM) (jL - nF * wM - 1) yB cB tB W jL (cbP + nF * S) rb nR := by
   obtain ⟨g1, g2, g3, g4, g5⟩ := pass_facts (wM := wM) (S := S) (k := nF) le_rfl
@@ -188,7 +188,7 @@ theorem jcPass_recs_below (Pl : JcPassLay dim eB E src yB cB tB W jL wM nF cbP S
 variable (aenv : FormalRV.Shor.Program.GateLang.ArrEnv)
 variable {aB bB nW tS : Nat}
 
-/-- ★★ **A pass as a measuring relabelling**: on a clean label it applies its windows' additions in
+/-- **A pass as a measuring relabelling**: on a clean label it applies its windows' additions in
 turn; its records are a uniform mixture -/
 theorem jc_pass_mix (m p : Nat)
     (Pl : JcPassLay dim eB E (jcSrc aB bB m p) (jcTgt aB bB m p) cB tB W jL wM nF cbP S rb nR) :

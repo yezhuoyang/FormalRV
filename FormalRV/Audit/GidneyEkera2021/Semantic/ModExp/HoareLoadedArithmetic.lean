@@ -30,7 +30,7 @@ open FormalRV.QParamSpec.BasisMulConst
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open HoareCopyWindow
 

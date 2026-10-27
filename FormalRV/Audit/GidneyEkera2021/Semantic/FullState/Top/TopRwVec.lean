@@ -37,7 +37,7 @@ theorem eWin_window (wE e j : Nat) : eWin wE e j = FormalRV.Shor.WindowedArith.w
   unfold eWin FormalRV.Shor.WindowedArith.window
   rw [Nat.shiftRight_eq_div_pow, ← pow_mul, Nat.mul_comm]
 
-/-- ★ the running residue of a packed exponent word is its EH signed label -/
+/-- the running residue of a packed exponent word is its EH signed label -/
 theorem rres_packed (g gInv p q wE nM ℓ m a b : Nat)
     (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
     (hg : g.Coprime (p * q)) (hInv : g * gInv % (p * q) = 1 % (p * q))
@@ -90,7 +90,7 @@ theorem rtw_ideal_word {dim pb wb xw ctrl PL na nb : Nat} (hpw : pb + PL ≤ wb)
     | (rw [show q = ctrl by omega, Nat.sub_self, update_eq]; rfl)
     | (rw [update_neq _ _ _ _ (by omega)])
 
-/-- ★★ the ideal runway family is the runway reference state -/
+/-- the ideal runway family is the runway reference state -/
 theorem rw_ideal_eq (dim P G cm g gInv p q wE nM pb wb xw ctrl ℓ m : Nat)
     (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
     (hg : g.Coprime (p * q)) (hInv : g * gInv % (p * q) = 1 % (p * q))

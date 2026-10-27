@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxRun3
 
 /-!
-★★★ The framed `gApproxModexp` row holds at its body's lowering: the `assumes` family is the
+The framed `gApproxModexp` row holds at its body's lowering: the `assumes` family is the
 clean input family, the mask, the prime loop and the tail carry it through their own framed rows,
 and once every record is forgotten the state is the `ensures` family.
 -/
@@ -111,7 +111,7 @@ theorem a_rest (q : Nat) (hq : q ∈ tR (tv u) ++ (pR u ++ [])) :
   · exact this.2 h
 
 include ht hb hT in
-/-- ★★ the framed `gApproxModexp` row at one context, from its callees' rows -/
+/-- the framed `gApproxModexp` row at one context, from its callees' rows -/
 theorem a_blockAt : BlockAt arow gDefs (aFuel F u) c (u "dim") (aCmd TB u aenv tb) := by
   intro ρ hρ
   have hin : ρ = superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labA u x.1 x.2 0 0) := by
@@ -139,7 +139,7 @@ theorem a_blockAt : BlockAt arow gDefs (aFuel F u) c (u "dim") (aCmd TB u aenv t
 
 end row
 
-/-- ★★ the framed `gApproxModexp` block at its body's lowering -/
+/-- the framed `gApproxModexp` block at its body's lowering -/
 theorem a_block (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -151,7 +151,7 @@ theorem a_block (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : A
   exact a_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hu s)
     (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n) hT hr
 
-/-- ★★★ the framed `gApproxModexp` row at its body's lowering, from its callees' parsed rows -/
+/-- the framed `gApproxModexp` row at its body's lowering, from its callees' parsed rows -/
 theorem a_row (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

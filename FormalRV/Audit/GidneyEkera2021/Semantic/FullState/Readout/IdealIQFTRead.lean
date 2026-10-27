@@ -319,7 +319,7 @@ theorem iqr_vec (dim E m w nA u : Nat) (hdim : E + (m + 1) * w ≤ dim) :
   rw [bketOver, GEFullStatePilot.bandOverW_setRegN]
   rfl
 
-/-- ★ the read circuit, on whole machine words -/
+/-- the read circuit, on whole machine words -/
 theorem iqr_pairAction (dim E m w nA : Nat) (hdim : E + (m + 1) * w ≤ dim) :
     PairAction (iqrCom dim (E + iqrFloor w m nA) (iqrDepth w m nA) w) id (iqrOut dim E m w nA) := by
   intro z z' _ _
@@ -364,7 +364,7 @@ theorem iqr_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (N : String) (d : Gadge
 
 /-! ### The row -/
 
-/-- ★ GE2021's `fullKet2_toVec` with a coefficient that depends on the word and the branch -/
+/-- GE2021's `fullKet2_toVec` with a coefficient that depends on the word and the branch -/
 theorem fullKet2_toVecF (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N A E : SExpr)
     (m : Nat) (s : Nat → Nat → ℂ) (e : Nat → Nat → Nat) (hvd : v ≠ "dim")
     (hd : c.lookupVar "dim" = (dim : ℂ))
@@ -435,7 +435,7 @@ theorem iqr_block (F dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m nA)
     exact iqr_pairAction dim E m w nA (iqr_req (iqp_amp h a) hd hr).2.2
 
 include L hA hE hbind hR in
-/-- ★ the read row's action, read from the row alone -/
+/-- the read row's action, read from the row alone -/
 theorem iqr_rowAction (F dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m nA)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (hnA : 0 < nA) (hw : 0 < w)
     (hdim : E + (m + 1) * w ≤ dim) (C : BaseCom dim) (hrow : Block b de (F + 4) c dim C) :

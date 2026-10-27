@@ -7,11 +7,11 @@
   Lean emitter (`scripts/emitters/EmitQppmExamples.lean`), over the Lean `.qppm` AST, with `NExpr.canon`
   (`Core/Symbolic/Canon.lean`, proved value-preserving by `NExpr.canon_eval`).
 
-  ★ ADDITIVE.  Nothing here changes an existing definition; the emitter calls `QppmFile.canonExprs`
+  ADDITIVE.  Nothing here changes an existing definition; the emitter calls `QppmFile.canonExprs`
   once, before `Render.renderFile`.  Spec blocks and `define` lines are TEXT in `QppmFile` and are
   left as the author wrote them (the same rule the OCaml compiler follows).
 
-  ⚠ A PLACEMENT KEEPS ITS SHAPE.  `Render.mapOf` prints `.gen (.add a (.var #i))` as `@ shift(a)`;
+  A PLACEMENT KEEPS ITS SHAPE.  `Render.mapOf` prints `.gen (.add a (.var #i))` as `@ shift(a)`;
   re-spelling the whole map body could move `#i` and change the printed form, so only the offset
   `a` is canonicalised and a map of any other shape is printed as it is.
 -/
@@ -30,7 +30,7 @@ def GExpr.canonOrSelf (e : GExpr) : GExpr :=
   | some e' => e'
   | none => e
 
-/-- ★★ The pass preserves values: `canonOrSelf` means the same thing in every environment. -/
+/-- The pass preserves values: `canonOrSelf` means the same thing in every environment. -/
 theorem GExpr.canonOrSelf_eval (env : VarEnv) (aenv : ArrEnv) (e : GExpr) :
     (GExpr.canonOrSelf e).eval env aenv = e.eval env aenv := by
   unfold GExpr.canonOrSelf

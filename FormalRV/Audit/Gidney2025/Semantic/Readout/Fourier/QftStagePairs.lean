@@ -104,7 +104,7 @@ theorem sum_single (dim : Nat) {M : Type} [AddCommMonoid M] (zf : Nat) (hzf : zf
   rw [Finset.sum_eq_single_of_mem zf (Finset.mem_range.mpr hzf)
     (fun z hz hne ↦ h z (Finset.mem_range.mp hz) hne)]
 
-/-- ★ the family member at `αf` is the label -/
+/-- the family member at `αf` is the label -/
 theorem vin_αf (dim q mb : Nat) (f : Nat → Bool) (hmb : f mb = false) :
     vin dim q mb (αf dim q f) = f_to_vec dim f := by
   have hzf : bitWord f dim < 2 ^ dim := bitWord_lt _ _
@@ -217,7 +217,7 @@ theorem at_row (k : Nat) (hk : k < 2) (α : Nat → ℂ) :
   exact hrow k (by rw [valN_toN (valN_lit _ _ _ _)]; exact hk) α
     (requires_of_geometry F v _ (actx_row hc k α) hg)
 
-/-- ★ The row on one family: classical on the record, and the branch at `k` is `uvec`. -/
+/-- The row on one family: classical on the record, and the branch at `k` is `uvec`. -/
 theorem fam_post (k : Nat) (hk : k < 2) (α : Nat → ℂ) :
     ClassicalOnWires (v "dim") [v "mb"]
         (c_eval C (vin (v "dim") (v "base" + v "k") (v "mb") α *
@@ -252,7 +252,7 @@ theorem fam_post (k : Nat) (hk : k < 2) (α : Nat → ℂ) :
     simp only [selectedRecord, keyBranch, slot_wires F v _ hca hg.records_after,
       valN_toN (valN_var _ _ _ _ _ hr)]
 
-/-- ★ The stage's branch rows on basis pairs with clean records. -/
+/-- The stage's branch rows on basis pairs with clean records. -/
 theorem stage_pair (k : Nat) (hk : k < 2) (f g : Nat → Bool) (hf : f (v "mb") = false)
     (hg' : g (v "mb") = false) :
     keyBranch (v "dim") [v "mb"] k (c_eval C (outerOf (v "dim") f g)) =
@@ -269,7 +269,7 @@ theorem stage_pair (k : Nat) (hk : k < 2) (f g : Nat → Bool) (hf : f (v "mb") 
       exact (fam_post F v c hc hg C hrow k hk _).2)
   simpa using hp
 
-/-- ★ The stage's output on basis pairs with clean records is classical on the record. -/
+/-- The stage's output on basis pairs with clean records is classical on the record. -/
 theorem stage_classical (f g : Nat → Bool) (hf : f (v "mb") = false)
     (hg' : g (v "mb") = false) :
     ClassicalOnWires (v "dim") [v "mb"] (c_eval C (outerOf (v "dim") f g)) := by

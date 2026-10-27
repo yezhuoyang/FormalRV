@@ -47,7 +47,7 @@ proofs: `HoareUnloop3StepCells.lean:242-294` (eleven offset equations by hand),
 | layer | type | file | monus | `x/0` | extra constructors |
 |---|---|---|---|---|---|
 | `.prog` body, `.qppm` | `GExpr` | `FormalRV/QParam/GateLang.lean:40` | yes | `0` | `idx`, `ifLt`, `recBand` |
-| `.prog` spec columns | `SExpr` (exact ℂ tower) | `FormalRV/QParamSpec/QParamExpr.lean:175` | no (true `-`) | exact `/`, `fdiv` | `sum`, `prod`, `app`, `max`, `min`, `shr`, real leaves |
+| `.prog` spec columns | `SExpr` (exact ℂ tower) | `FormalRV/QParamSpec/QParam/QParamExpr.lean:175` | no (true `-`) | exact `/`, `fdiv` | `sum`, `prod`, `app`, `max`, `min`, `shr`, real leaves |
 | `.qec`, `.sysprog` | `IdxExpr` | `FormalRV/QParamQEC/IdxExpr.lean:56` | yes | `0` | `arr`, `tableMax` |
 | OCaml `.prog`/`.qppm` | `Gexpr.gexpr` | `compiler/lib/gexpr.ml:18` | yes | raises | `GSum` (no Lean twin) |
 | OCaml `.qec`/`.sysprog` | `Gexpr.idx` | `compiler/lib/gexpr.ml:71` | yes | raises (`idx_eval`) | `TableMax` |

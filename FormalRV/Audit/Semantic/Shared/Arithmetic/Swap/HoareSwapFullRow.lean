@@ -174,7 +174,7 @@ theorem label_post (v : String → Nat) (h : Geometry v) (w : Nat) :
         xorRegSN_off h.target_stride (fun i hi he ↦ ht ⟨i, hi, he⟩)]
       rfl
 
-/-- ★ The pair action of the lowered cascade, read from the parsed cascade row alone. -/
+/-- The pair action of the lowered cascade, read from the parsed cascade row alone. -/
 theorem cascade_pairAction (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry v) :
     PairAction (Gidney2025.HoareCascadeContract.command v) id
       (fun w ↦ word (v "dim") (cascadeWord v w)) := by
@@ -194,7 +194,7 @@ theorem cascadeWord_lt (v : String → Nat) (h : Geometry v) (w : Nat)
 
 open HoareSwapContracts (forward reverse reverse_geometry)
 
-/-- ★ The pair action of the lowered swap body, composed from the three cascade rows. -/
+/-- The pair action of the lowered swap body, composed from the three cascade rows. -/
 theorem swap_pairAction (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry (forward v)) :
     PairAction (HoareSwapContracts.command v) id (fun w ↦ word (v "dim")
       (GEFullStatePilot.swapRegSN w (v "aBase") (v "aStride") (v "yBase") (v "yStride")
@@ -291,7 +291,7 @@ theorem requires_of_geometry (de : DefEnv) (F : Nat) (c : Ctx) (v : String → N
     fun i hi ↦ ⟨by exact_mod_cast h.control_fit i hi, by exact_mod_cast h.target_fit i hi⟩,
     fun i hi k hk ↦ by exact_mod_cast h.separated i k hi hk⟩
 
-/-- ★★ The approved full-register `accYSwapG` row holds for its lowered body, at every
+/-- The approved full-register `accYSwapG` row holds for its lowered body, at every
 admitted amplitude table. -/
 theorem block (F : Nat) (c : Ctx) (v : String → Nat) :
     Block swapRow gDefs (F + 5) (HoareSwapContracts.context c v) (v "dim")
@@ -307,7 +307,7 @@ theorem block (F : Nat) (c : Ctx) (v : String → Nat) :
     { c with amps := ("α", a) :: c.amps } v hreq
   exact swap_pairAction F c v G
 
-/-- ★ The row binds to the actual parsed gadget at every evaluated call. -/
+/-- The row binds to the actual parsed gadget at every evaluated call. -/
 theorem parsed_call (F G : Nat) (c : Ctx) (v : String → Nat)
     (aenv : ArrEnv)
     (env : VarEnv) :
@@ -318,7 +318,7 @@ theorem parsed_call (F G : Nat) (c : Ctx) (v : String → Nat)
       Block swapRow gDefs (F + 5) (HoareSwapContracts.context c v) (v "dim") C :=
   ⟨_, rfl, rfl, _, HoareSwapContracts.gidney_lower G v aenv env, block F c v⟩
 
-/-- ★ The swap's word action, read from the parsed row alone (the caller-side reading). -/
+/-- The swap's word action, read from the parsed row alone (the caller-side reading). -/
 theorem row_pairAction (F : Nat) (c : Ctx) (v : String → Nat) (C : BaseCom (v "dim"))
     (h : Geometry (forward v))
     (hrow : Block swapRow gDefs (F + 5) (HoareSwapContracts.context c v) (v "dim") C) :

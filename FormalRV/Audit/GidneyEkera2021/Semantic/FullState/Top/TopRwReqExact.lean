@@ -373,7 +373,7 @@ theorem fields_of_factorizationO (F : Nat) (d m N : Nat) (c : Ctx)
 
 /-! ### The whole `requires` -/
 
-/-- ★★ the parsed top `requires`, from its numbers: `rw_req_of_requires` read backwards -/
+/-- the parsed top `requires`, from its numbers: `rw_req_of_requires` read backwards -/
 theorem rw_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))

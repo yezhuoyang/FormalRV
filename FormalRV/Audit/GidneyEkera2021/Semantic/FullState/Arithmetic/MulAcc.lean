@@ -56,7 +56,7 @@ theorem mac_fold {bits cst src acc : Nat} (hsrc : src + bits ≤ acc) (w : Nat) 
     rw [getRegN_succ]
     exact mac_mod _ _ _ _ _
 
-/-- ★ `low` trips of `ctrlAddConst` rows add `cst * (x mod 2^low)` into the accumulator. -/
+/-- `low` trips of `ctrlAddConst` rows add `cst * (x mod 2^low)` into the accumulator. -/
 theorem mac_loop {dim bits cst src acc add : Nat} (L : Layout dim bits acc add)
     (hsrc : src + bits ≤ acc) (low : Nat) (hlow : low ≤ bits) (Cm : Nat → BaseCom dim)
     (hcells : ∀ k, k < low → PairAction (Cm k) (fun z ↦ setRegN z add (bits + 1) 0)
@@ -277,7 +277,7 @@ theorem mac_unroll (F bits cst src acc add : Nat) (aenv : ArrEnv) (env : VarEnv)
   simp only [Nat.zero_add]
   exact hlow k
 
-/-- ★★ **`mulAccConst` FROM THE `ctrlAddConst` ROW.** -/
+/-- **`mulAccConst` FROM THE `ctrlAddConst` ROW.** -/
 theorem mac_parsedCall (F dim bits cst src acc add : Nat) (c : Ctx)
     (hc : Binds c (macBinds dim bits cst src acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :
@@ -335,7 +335,7 @@ theorem mac_rowAction (F dim bits cst src acc add : Nat) (c : Ctx)
         (fun _ ↦ valN_var _ _ _ _ _ (h.get "bits" bits)))
     (fun g ↦ mac_req _ _ (hc.amp g) G) hrow
 
-/-- ★★ **`mulAccConstLow` FROM THE `ctrlAddConst` ROW.** -/
+/-- **`mulAccConstLow` FROM THE `ctrlAddConst` ROW.** -/
 theorem macl_parsedCall (F dim bits low cst src acc add : Nat) (c : Ctx)
     (hc : Binds c (maclBinds dim bits low cst src acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

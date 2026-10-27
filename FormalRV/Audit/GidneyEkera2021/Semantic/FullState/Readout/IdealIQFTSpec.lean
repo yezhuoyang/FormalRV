@@ -219,7 +219,7 @@ theorem iqft_decode {de : DefEnv} {fu : Nat} {cc : Ctx} {w E M nA dim : Nat}
     omega
   exact ⟨hwE, hmod, hlt, hhi, hdimN⟩
 
-/-- ★ the six shared conjuncts, from the layout facts: `iqft_decode`'s converse -/
+/-- the six shared conjuncts, from the layout facts: `iqft_decode`'s converse -/
 theorem iqft_encode {de : DefEnv} {fu : Nat} {cc : Ctx} {w E M nA dim : Nat}
     (h : IQFTPar cc w E M nA) (hd : cc.lookupVar "dim" = (dim : ℂ)) (hw : 0 < w)
     (hmod : nA % w = 0) (hlt : nA < M * w) (hhi : M * w - nA ≤ nA) (hfit : E + M * w ≤ dim) :
@@ -317,7 +317,7 @@ theorem iqft_block (F dim w E M nA : Nat) (c : Ctx) (h : IQFTPar c w E M nA)
     exact hact h1 h2 h3 h4 h5
 
 include L hA hE hbind in
-/-- ★ the row's pair action, read from the row alone -/
+/-- the row's pair action, read from the row alone -/
 theorem iqft_rowAct (F dim w E M nA : Nat) (c : Ctx) (h : IQFTPar c w E M nA)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (hlt : nA < M * w)
     (hreq : ∀ a, SProp'.holds de (F + 3) (ampCtx c a) b.requires)

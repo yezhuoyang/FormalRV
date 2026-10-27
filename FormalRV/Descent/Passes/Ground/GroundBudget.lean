@@ -32,7 +32,7 @@ def reqBudget (eps : Synthesis.Request → ℝ) : QParamPPMAST → ℝ
   | .embed _ b => reqBudget eps b
   | _ => 0
 
-/-- ★ **The error budget of a ground list**: `Σ eps` over its synthesis requests. -/
+/-- **The error budget of a ground list**: `Σ eps` over its synthesis requests. -/
 def budget (eps : Synthesis.Request → ℝ) (L : List QParamPPMAST) : ℝ :=
   (L.map (reqBudget eps)).sum
 
@@ -136,7 +136,7 @@ theorem budget_free (L : List QParamPPMAST) (h : ∀ x ∈ L, ReqFree x = true) 
 
 /-! ## Resolution of a ground list -/
 
-/-- ★ **Resolve the synthesis requests of a ground list** with the policy. -/
+/-- **Resolve the synthesis requests of a ground list** with the policy. -/
 def rsv (pol : Synthesis.Policy) (L : List QParamPPMAST) : Option (List QParamPPMAST) :=
   L.mapM (Synthesis.resolve pol)
 

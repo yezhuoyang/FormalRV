@@ -41,7 +41,7 @@ private theorem paulis_z2' (u v : Nat) :
     paulis dim [⟨u, .z⟩, ⟨v, .z⟩] = pad_u dim v σz * pad_u dim u σz := by
   simp [paulis_cons, FormalRV.QParamSpecPPM.GateDictionary.pauliMatrix]
 
-/-- ★ **The reordered `CZ` block**: on a state clean on the three gadgets' resources, `CZ` and
+/-- **The reordered `CZ` block**: on a state clean on the three gadgets' resources, `CZ` and
 then the three gadgets' junk. -/
 theorem czBlock2_channel (M u v A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A₃ rr₃ p₃ q₃ : Nat)
     (hu : u < dim) (hv : v < dim) (huv : u ≠ v)

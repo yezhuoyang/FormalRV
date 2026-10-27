@@ -1,6 +1,6 @@
 /-
   FormalRV.Examples.Lookup.SegCohCtxCongr —
-  ★★★★★★★ **`unaryQROMCoh` ⟵ `unaryQROMSegCoh`, GENERICALLY — AND THE `lookup` ROW WITH IT.**
+  **`unaryQROMCoh` ⟵ `unaryQROMSegCoh`, GENERICALLY — AND THE `lookup` ROW WITH IT.**
 
   ## WHAT THIS FILE IS
 
@@ -9,7 +9,7 @@
   (`LookupGeneric.segCtx_is_cohCtx_withVar`, by `rfl`).  Carrying the obligation across that one
   difference is what `QParamCtxCongr` does; **this file is the Lookup lane's USE of it.**
 
-  ★ The congruence family itself (§0–§4f as originally written here) was promoted to
+  The congruence family itself (§0–§4f as originally written here) was promoted to
   `FormalRV/QParamSpec/QParamCtxCongr.lean` — it mentions no corpus block and belongs beside
   `QParamMeaning.lean`.  Nothing below fixes `d`, `W`, `dim`, the layout, the table, the `DefEnv`
   or the fuel.
@@ -33,9 +33,9 @@ set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 set_option maxHeartbeats 1000000
 
-/-! ## §5 ★★★★★★★ `unaryQROMCoh` ⟵ `unaryQROMSegCoh`, GENERICALLY
+/-! ## §5 `unaryQROMCoh` ⟵ `unaryQROMSegCoh`, GENERICALLY
 
-⚠ THE TWO BLOCKS' BINDER PREFIXES DIFFER BY ONE `∀ u < 2`, so `underBinders` hands their bodies
+THE TWO BLOCKS' BINDER PREFIXES DIFFER BY ONE `∀ u < 2`, so `underBinders` hands their bodies
 contexts that differ by exactly one `Ctx.withVar "u"` — and §0–§4 is what carries an assertion
 across that difference.  Nothing below fixes `d`, `W`, `dim`, the layout, the table, the `DefEnv`
 or the fuel. -/
@@ -74,7 +74,7 @@ noncomputable def xorESeg : SExpr :=
 theorem lkSegPre_pin : lkSegReq.assumes = some { ket := sumKetU (.var "y") (.var "u") } := rfl
 theorem lkSegKet_pin : lkSegReq.ensures = some { ket := sumKetU xorESeg (.var "u") } := rfl
 
-/-- ⚠ **THE BINDER PREFIXES, PINNED** — the difference is exactly one `∀ u < 2`. -/
+/-- **THE BINDER PREFIXES, PINNED** — the difference is exactly one `∀ u < 2`. -/
 theorem lkSeg_binders_pin :
     lkSegReq.binders
       = [("y", some ((SExpr.lit 2).pow (.var "W"))), ("u", some (SExpr.lit 2)), ("α", none)] := rfl
@@ -122,7 +122,7 @@ theorem toVec_sumKetU_nf (de : DefEnv) (fuel dim : Nat) (c : Ctx) (e ue : SExpr)
                     (fun _ => false)))).sum :=
   toVec_sumBasis de fuel c dim "k" _ "α" _ (wrapWU e ue) (wrapWU_isBasis e ue) _ rfl
 
-/-- ★★★★★★ **THE `u = 1` SLICE, AT THE STATE LEVEL AND GENERICALLY.**  The segment block's ket
+/-- **THE `u = 1` SLICE, AT THE STATE LEVEL AND GENERICALLY.**  The segment block's ket
     denotes the coherent block's whenever (i) the ctl value's bit 0 is `b` and (ii) the two pos
     expressions agree as indices. -/
 theorem toVec_sumKetU_eq_sumKet (de : DefEnv) (fuel dim : Nat) (c : Ctx) (e1 e2 ue : SExpr)
@@ -136,7 +136,7 @@ theorem toVec_sumKetU_eq_sumKet (de : DefEnv) (fuel dim : Nat) (c : Ctx) (e1 e2 
   refine congrArg List.sum (List.map_congr_left (fun j _ => ?_))
   rw [basisOf_wrapWU, basisOf_wrapWL, hb j, basisOf_coreW_pos_congr de fuel _ e1 e2 _ (hpos j)]
 
-/-- ★★★★★ **…AND THEY NAME THE SAME WIRES, UNCONDITIONALLY** — `Writer.wires` reads BANDS, and the
+/-- **…AND THEY NAME THE SAME WIRES, UNCONDITIONALLY** — `Writer.wires` reads BANDS, and the
     two ctl writers carry the SAME band. -/
 theorem wires_sumKetU_eq_sumKet (de : DefEnv) (fuel : Nat) (c : Ctx) (e1 e2 ue : SExpr) (b : Bool) :
     Ket.wires de fuel c (sumKetU e1 ue) = Ket.wires de fuel c (sumKet e2 b) := rfl
@@ -170,11 +170,11 @@ theorem var_u_fresh (nm : String) (h : nm ≠ "u") : FreshOff ["u"] (SExpr.var n
   simp only [SExpr.varsOf, List.mem_singleton] at hm
   exact h hm.symm
 
-/-! ### §5d ★★★★★★★ THE ROW -/
+/-! ### §5d THE ROW -/
 
-/-- ★★★★★★★ **`unaryQROMCoh`'s ROW IS `unaryQROMSegCoh`'s AT `u = 1` — AT EVERY POINT.**
+/-- **`unaryQROMCoh`'s ROW IS `unaryQROMSegCoh`'s AT `u = 1` — AT EVERY POINT.**
 
-⚠ THE TWO SIDE CONDITIONS ARE HONEST, AND NEITHER IS ABOUT THE CIRCUIT:
+THE TWO SIDE CONDITIONS ARE HONEST, AND NEITHER IS ABOUT THE CIRCUIT:
 * `hde` — no `define` body in the environment mentions the segment block's own binder `u`.  It is
   DECIDABLE, and true of `Lookup.prog`'s own `lkDefs`.  Without it a `define` could read `u`
   and the coherent block's assertions would not be `u`-blind.
@@ -267,9 +267,9 @@ theorem lkCoh_row_of_lkSeg_row_generic
 
 end FormalRV.Examples.Lookup.SegToCoh
 
-/-! ## §6 ★★★★★★ ANTI-VACUITY — THE WHOLE HYPOTHESIS BUNDLE HAS A MODEL, AND THE ROW IS CLOSED
+/-! ## §6 ANTI-VACUITY — THE WHOLE HYPOTHESIS BUNDLE HAS A MODEL, AND THE ROW IS CLOSED
 
-⚠⚠ A reduction whose hypotheses no point satisfies is worth nothing.  §6 discharges BOTH side
+A reduction whose hypotheses no point satisfies is worth nothing.  §6 discharges BOTH side
 conditions at the corpus's own environment and then produces a **CLOSED `Prop`**: the segment row
 at `d = 2` is PROVED (`SegCohD2Run.unaryQROMSegCoh_row_at_d2`), so `unaryQROMCoh`'s row at that
 point follows with no hypothesis and no new circuit content. -/
@@ -292,14 +292,14 @@ theorem lkDefs_u_fresh : DefEnvFresh lkDefs ["u"] := by
   simp only [lkDefs, List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [SExpr.varsOf]
 
-/-- ★★★★★★★ **THE `unaryQROMCoh` ROW AT `d = 2`, CLOSED.**  No hypothesis, no numerics: the
+/-- **THE `unaryQROMCoh` ROW AT `d = 2`, CLOSED.**  No hypothesis, no numerics: the
     segment row is a theorem and this file's reduction is the only thing added. -/
 theorem lkCoh_row_at_d2_via_generic :
     specTriple lkCohReq lkDefs 64 ctx2 10 SegCohD2.lkSegC :=
   lkCoh_row_of_lkSeg_row_generic lkDefs 64 10 ctx2 SegCohD2.lkSegC
     lkDefs_u_fresh (by norm_num) SegCohD2Run.unaryQROMSegCoh_row_at_d2
 
-/-- ★ **THE CONTROL — THE GENERIC REDUCTION INHABITS `CohD2.lkCoh_row_at_d2_of_lkSeg_row`'s OWN
+/-- **THE CONTROL — THE GENERIC REDUCTION INHABITS `CohD2.lkCoh_row_at_d2_of_lkSeg_row`'s OWN
     TYPE.**  The two `example`s below are the same statement, discharged twice: once by the point
     lemma this file replaces, once by the generic one. -/
 theorem generic_subsumes_CohD2 (C : BaseCom 10)
@@ -313,13 +313,13 @@ example : ∀ (C : BaseCom 10), specTriple lkSegReq lkDefs 64 ctx2 10 C →
 example : ∀ (C : BaseCom 10), specTriple lkSegReq lkDefs 64 ctx2 10 C →
     specTriple lkCohReq lkDefs 64 ctx2 10 C := generic_subsumes_CohD2
 
-/-! ### §6a ★★★★★★★ …AND THE WHOLE `lookup` ROW, IN ONE COMPOSITION
+/-! ### §6a …AND THE WHOLE `lookup` ROW, IN ONE COMPOSITION
 
 `LookupGeneric.lookup_row_of_coh_row_of_offsets` already turns `lookup` into `unaryQROMCoh`
 generically (three scalars of the caller's `Ctx` and the `X(ctlW)` prefix).  Chaining it with §5
 collapses the corpus's THREE Lookup rows into ONE obligation — `unaryQROMSegCoh`'s. -/
 
-/-- ★★★★★★★ **`lookup` ⟸ `unaryQROMSegCoh`, GENERICALLY** — no numeral for `d`, `W`, `dim`, the
+/-- **`lookup` ⟸ `unaryQROMSegCoh`, GENERICALLY** — no numeral for `d`, `W`, `dim`, the
     layout or the table anywhere in the statement. -/
 theorem lookup_row_of_lkSeg_row_generic
     (de : DefEnv) (fuel dim w : Nat) (c : Ctx) (C : BaseCom dim)
@@ -331,7 +331,7 @@ theorem lookup_row_of_lkSeg_row_generic
   LookupGeneric.lookup_row_of_coh_row_of_offsets de fuel dim w c C hfuel hw hctl ht hb
     (lkCoh_row_of_lkSeg_row_generic de fuel dim c C hde hfuel hseg)
 
-/-- ⚠ **THE `u` BINDER IS LOAD-BEARING, NOT DECORATIVE** — the segment block's control wire
+/-- **THE `u` BINDER IS LOAD-BEARING, NOT DECORATIVE** — the segment block's control wire
     carries bit `0` of `u`'s value, so the `ju = 1` instantiation is doing work.  (Compare
     `LookupGeneric.ctl_flip_is_observable`, which refutes the same thing for the `X(ctlW)`
     prefix.) -/

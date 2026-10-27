@@ -45,7 +45,7 @@ theorem sum_packed_words (ℓ m : Nat) (f : Nat → Nat → ℝ) :
     Fin.sum_univ_eq_sum_range (fun j ↦ ∑ k : Fin (2 ^ ℓ), f j k.val) (2 ^ (ℓ + m))]
   exact Finset.sum_congr rfl (fun j _ ↦ Fin.sum_univ_eq_sum_range (f j) (2 ^ ℓ))
 
-/-- ★★ **The packed Ekerå–Håstad distribution puts mass `≥ 1 − ehTail` on the recoverable
+/-- **The packed Ekerå–Håstad distribution puts mass `≥ 1 − ehTail` on the recoverable
 outcomes**, the two words read as the sources read them, when its total mass is one. -/
 theorem packed_recoverable_ge (ℓ m d A r₀ : Nat) (hℓm : 5 ≤ ℓ + m) (hA : 0 < A)
     (hr0 : 0 < r₀) (hr : r₀ ≤ 2 ^ m) (hd : d < 2 ^ m)
@@ -69,7 +69,7 @@ theorem packed_recoverable_ge (ℓ m d A r₀ : Nat) (hℓm : 5 ≤ ℓ + m) (hA
     sum_packed_words ℓ m (fun j k ↦ if Recoverable ℓ m d A r₀ j k then 0 else ehProb ℓ m d j k)]
   linarith [eh_unrecoverable_le ℓ m d A r₀ hℓm hA hr0 hr hd]
 
-/-- ★★ **A trace-one state whose exponent band reads the Ekerå–Håstad distribution reads a
+/-- **A trace-one state whose exponent band reads the Ekerå–Håstad distribution reads a
 recoverable outcome with probability at least `1 − ehTail`.** -/
 theorem recoverable_ge_of_ehProb (dim EW ℓ m d A r₀ : Nat) (ρ : DensityMat dim)
     (hfit : EW + ((ℓ + m) + ℓ) ≤ dim) (hℓm : 5 ≤ ℓ + m) (hA : 0 < A) (hr0 : 0 < r₀)
@@ -94,7 +94,7 @@ theorem recoverable_ge_of_ehProb (dim EW ℓ m d A r₀ : Nat) (ρ : DensityMat 
   · exact (hp v hv).symm
   · rfl
 
-/-- ★★★ **The maintained inverse QFT on the ideal two-coset reference reads a recoverable outcome
+/-- **The maintained inverse QFT on the ideal two-coset reference reads a recoverable outcome
 with probability at least `1 − ehTail`**, whenever its output has trace one. -/
 theorem ideal_iqft_recoverable_ge (activeHigh : Bool)
     (dim bits cm N pBase wBase EW we nm g ℓ m d A r₀ : Nat) [NeZero N]

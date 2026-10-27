@@ -1,7 +1,7 @@
 /- ForwardFaithfulness — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.ConditionalAddStateEq
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -360,4 +360,4 @@ theorem controlled_step4_true
   rw [update_update_comm _ flagIdx controlIdx (decide ((x + c) < N)) true h_flag_ne_ctrl]
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

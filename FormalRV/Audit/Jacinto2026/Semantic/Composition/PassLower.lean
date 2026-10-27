@@ -104,7 +104,7 @@ noncomputable def jcPass (m p cbP : Nat) : BaseCom dim :=
       (aB := aB) (bB := bB) (nF := nF) (nW := nW) (tS := tS) (S := S) m p cbP)
 
 variable {env} in
-/-- ★ `jcMultiplyAddFull(m, p, cbP)`: the `nF` full windows -/
+/-- `jcMultiplyAddFull(m, p, cbP)`: the `nF` full windows -/
 theorem maf_lower (He : JcEnv env aenv W tB E eB cB jL wM aB bB nF nW tS S) (m p cbP F : Nat)
     (hwM : 1 ≤ wM) (h2 : 2 ≤ W) (hWj : W < jL) :
     (elabAt jcGadgets aenv (F + 12 * (E + wM) + 58) env
@@ -135,7 +135,7 @@ theorem maf_lower (He : JcEnv env aenv W tB E eB cB jL wM aB bB nF nW tS S) (m p
     (by omega) (by omega) h2 hWj Hk.bits Hk.tBase Hk.wExp Hk.expWire Hk.cBase Hk.jL
 
 variable {env} in
-/-- ★ `jcMultiplyAdd(m, p, cbP)`: the pass -/
+/-- `jcMultiplyAdd(m, p, cbP)`: the pass -/
 theorem madd_lower (He : JcEnv env aenv W tB E eB cB jL wM aB bB nF nW tS S) (m p cbP F : Nat)
     (hwM : 1 ≤ wM) (hl1 : nF * wM < jL) (hl2 : jL - nF * wM ≤ wM) (h2 : 2 ≤ W) (hWj : W < jL) :
     (elabAt jcGadgets aenv (F + 12 * (E + wM) + 60) env
@@ -206,7 +206,7 @@ section Mul
 variable (aenv : ArrEnv) (dim : Nat) {env : VarEnv} (venv : VarEnv)
 variable {W tB E eB cB jL wM aB bB nF nW tS S : Nat}
 
-/-- ★★ **`jcMultiplication(m, cnt, cb)` lowers to the Hadamards and the two passes** -/
+/-- **`jcMultiplication(m, cnt, cb)` lowers to the Hadamards and the two passes** -/
 theorem mul_lower (He : JcEnv env aenv W tB E eB cB jL wM aB bB nF nW tS S) (m cnt cb F : Nat)
     (hwM : 1 ≤ wM) (hl1 : nF * wM < jL) (hl2 : jL - nF * wM ≤ wM) (h2 : 2 ≤ W) (hWj : W < jL) :
     (elabAt jcGadgets aenv (F + 12 * (E + wM) + 64) env

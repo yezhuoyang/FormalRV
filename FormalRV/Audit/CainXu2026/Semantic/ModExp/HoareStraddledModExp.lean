@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.CainXu2026.HoareStraddledModExp
 
 open scoped BigOperators symmDiff Classical
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisEncodingValidity
 open FormalRV.QParamSpec.BasisPermutationOverlap
@@ -503,7 +503,7 @@ theorem ideal_index_injectiveF
   · intro e; exact Nat.mod_lt _ hN
   · intro _; exact hN
 
-/-- ★★ the loop's vector and the reference are normalised, and their squared distance is at most
+/-- the loop's vector and the reference are normalised, and their squared distance is at most
 `2·K/2^cm`, `K = 2·m·windows` additions -/
 theorem modexp_vector_errorF
     (dim bits cm N we wm mults windows tSize pb wb EW expBits : Nat)

@@ -34,7 +34,7 @@ variable {dim : Nat} (v : Nat → Nat) (W tB yB cB L r0 : Nat) (aw : Nat → Nat
   (recL : Nat → Nat → Nat → Nat) (cbL cbm aU LU uB : Nat) (awU : Nat → Nat) (ancU msbU DU : Nat)
   (recU : Nat → Nat → Nat) (cbd : Nat)
 
-/-- ★ the lookup addition: the split word lookup into `[tB, tB + W)`, the measured adder of that
+/-- the lookup addition: the split word lookup into `[tB, tB + W)`, the measured adder of that
 register into `[yB, yB + L)` (carries at `cB`, records from `r0`), the measured unlookup -/
 noncomputable def laCom : BaseCom dim :=
   Com.useq (splitCom aw anc (wordLeaf (dim := dim) v W tB) recL D msb cbL)
@@ -52,7 +52,7 @@ def LAClean (F : Nat → Bool) : Prop :=
     (∀ k, k < L - 1 → F (r0 + k) = false) ∧ UClean LU uB ancU DU recU cbd F ∧
     ∀ i, i < W → F (cbm + i) = false
 
-/-- ★ its output: the entry at the address, modulo `2^W`, added into the target modulo `2^L` -/
+/-- its output: the entry at the address, modulo `2^W`, added into the target modulo `2^L` -/
 def laOut (F : Nat → Bool) : Nat → Bool := fun w ↦
   if yB ≤ w ∧ w < yB + L then
     (v (splitAddr aw D msb F) % 2 ^ W + targetOf yB L F).testBit (w - yB)
@@ -103,7 +103,7 @@ theorem unlBit_ty (G : LAGeom (dim := dim) W tB yB cB L r0 aw anc msb D recL cbL
   unlBit_congr (fun j hj ↦ hag _ (G.aU_ty j hj)) (fun j hj ↦ hag _ (G.awU_ty j hj))
     (hag _ G.msbU_ty) G.ug.aw_u G.ug.msb_u i
 
-/-- ★ the three gadgets' actions composed, on clean labels -/
+/-- the three gadgets' actions composed, on clean labels -/
 theorem la_out (G : LAGeom (dim := dim) W tB yB cB L r0 aw anc msb D recL cbL cbm aU LU uB awU
       ancU msbU DU recU cbd) {F : Nat → Bool}
     (hF : LAClean W tB cB L r0 anc D recL cbL cbm LU uB ancU DU recU cbd F) :
@@ -143,7 +143,7 @@ theorem la_out (G : LAGeom (dim := dim) W tB yB cB L r0 aw anc msb D recL cbL cb
       · exact bitWord_congr _ _ L (fun j hj ↦ wordWr_off _ (by unfold wordTgt; omega))
     · rw [if_neg hY, addOut_off hs hc1 (by omega), wordWr_off _ (by unfold wordTgt; omega)]
 
-/-- ★ the lookup addition does not see an `X` on a wire none of its three gadgets touches -/
+/-- the lookup addition does not see an `X` on a wire none of its three gadgets touches -/
 theorem la_xcov (G : LAGeom (dim := dim) W tB yB cB L r0 aw anc msb D recL cbL cbm aU LU uB awU
       ancU msbU DU recU cbd) {w : Nat} (hw : w < dim)
     (hwl : ¬ wordTgt W tB w ∧ w ≠ msb ∧ w ∉ splitRecs recL D cbL ∧
@@ -166,7 +166,7 @@ theorem la_xcov (G : LAGeom (dim := dim) W tB yB cB L r0 aw anc msb D recL cbL c
           (fun h ↦ hwr (List.mem_append_right _ h)) hwi) (XCov_X dim w msb hwm))))
     (XCov_useq dim w _ _ (adder_xcov G.lay hw hwa.1 hwa.2) (unlookup_xcov G.ug h1 h2 h3 h4 h5))
 
-/-- ★★ **The lookup addition** as a measuring relabelling: on a clean label it adds the entry at
+/-- **The lookup addition** as a measuring relabelling: on a clean label it adds the entry at
 the address into the target, and its records are a uniform mixture. -/
 theorem la_mix (G : LAGeom (dim := dim) W tB yB cB L r0 aw anc msb D recL cbL cbm aU LU uB awU
       ancU msbU DU recU cbd)

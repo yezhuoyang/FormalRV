@@ -16,7 +16,7 @@
   the smallest parameters (k=1, bits=2, N=3, famWidth = 149).  A flat QEC image of it would be
   strictly larger.  Loops must survive compilation, or there is nothing to print.
 
-  ## ⚠ `IdxExpr` NO LONGER LIVES HERE
+  ## `IdxExpr` NO LONGER LIVES HERE
 
   It moved to `FormalRV/QParamQEC/IdxExpr.lean`.  The owner's rule is that the `.qec` language is
   defined in `QParamQEC/` and `QParamSpecQEC/`, and the index algebra is part of that language.
@@ -34,7 +34,7 @@ open FormalRV.PPM.Prog
 
 /-! ## §1. Symbolic index expressions — MOVED to `FormalRV/QParamQEC/IdxExpr.lean`.
 
-★ The `.qec` language owns its index algebra (owner's rule: everything for that language lives in
+The `.qec` language owns its index algebra (owner's rule: everything for that language lives in
 `QParamQEC/`).  `IdxExpr` is a LEAF module with zero imports, so this file importing it creates no
 cycle — see that file's header.  `IdxExpr`, `IdxArrEnv`, `eval`, `fmt` and `pretty` arrive via the
 namespace `FormalRV.QEC.Parametric`, which that file still declares — only its FILE moved. -/

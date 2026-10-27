@@ -46,7 +46,7 @@
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRStyle
 import FormalRV.Arithmetic.Cuccaro.CuccaroAddConst
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -217,4 +217,4 @@ theorem sqir_style_modAddConst_skeleton_clean
   · exact sqir_style_modAddConst_skeleton_carry_in_bit bits q_start N c x flagPos
       hN_pos hN hc hx h_flag_above
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -14,7 +14,7 @@ import FormalRV.Arithmetic.ModMult.ModMultDef
 import FormalRV.Arithmetic.ModMult.Internal.ToffoliCount
 import FormalRV.Arithmetic.ModMult.ModMultCorrectness
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -44,4 +44,4 @@ theorem modmult_verified (bits N a ainv : Nat)
   ⟨modmult_correct bits N a ainv hbits hN_pos hN hN2 h_ainv_le h_inv,
    modmult_tcount bits N a ainv hcop hcopinv hpos hlt hodd h1⟩
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

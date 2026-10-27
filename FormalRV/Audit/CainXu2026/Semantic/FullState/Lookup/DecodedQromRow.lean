@@ -16,19 +16,19 @@ under the control, the flag and copy band clear, the records forgotten.
 literal gates from that fuel on, whatever the depth (its un-level calls sit five sequences and
 one loop deep and need fuel 10 themselves). -/
 
-namespace CxDQ
+namespace FormalRV.Audit.CainXu2026.CxDQ
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open GEWordContract
 open GEFullStatePilot (newDefs uqHI gate_afterS wordKet_congr)
-open CxFixup (pfDefs pf_agree pf_closed)
+open FormalRV.Audit.CainXu2026.CxFixup (pfDefs pf_agree pf_closed)
 open CxGenvCongr (block_defEnv_congr)
 open Matrix
 open scoped ComplexOrder
@@ -66,7 +66,7 @@ theorem dq_final (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : Nat)
     · rfl
     · rw [testBit_posXorN_off _ _ _ _ _ _ W q hpos]
 
-/-- ★★★ **THE LOOKUP, ON EVERY SUPERPOSITION OF ITS ADMITTED WORDS.** -/
+/-- **THE LOOKUP, ON EVERY SUPERPOSITION OF ITS ADMITTED WORDS.** -/
 theorem dq_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : Nat)
     (T : Nat → Nat) (α : Nat → ℂ) :
     forgetRest dim (restWires dim (gapWires dim cb (cb + 2 ^ d - 1)))
@@ -160,7 +160,7 @@ end State
 
 /-! ### The row -/
 
-/-- ★★ the row of the lowered lookup, at GE2021's table, whose defines the spec reads -/
+/-- the row of the lowered lookup, at GE2021's table, whose defines the spec reads -/
 theorem dq_block (F dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : Nat → Nat)
     (c : Ctx) (hc : Binds c (dqBinds dim d W ab fB pb ps sl ss ctl base tOff cb))
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ)) :
@@ -180,7 +180,7 @@ theorem dq_block (F dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : Nat �
   · exact block_of_not_req sDQx newDefs (F + 2 * W + 2) dim c _ dq_binders
       (fun g hr ↦ hG (dq_geom (F + 2 * W + 1) _ (hc.amp g) (dq_requires ▸ hr)))
 
-/-- ★★★ **`decodedQROMSegCoh`, THE PARSED CALL AND ITS ROW.** Every parsed call of the decoded
+/-- **`decodedQROMSegCoh`, THE PARSED CALL AND ITS ROW.** Every parsed call of the decoded
 lookup, elaborated at fuel 17 or more, lowers to a command that meets the gadget's row. -/
 theorem dq_parsedCall (F f dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : Nat → Nat)
     (c : Ctx) (hc : Binds c (dqBinds dim d W ab fB pb ps sl ss ctl base tOff cb))
@@ -192,9 +192,9 @@ theorem dq_parsedCall (F f dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T 
           [GExpr.lit d, GExpr.lit W, GExpr.lit ab, GExpr.lit fB, GExpr.lit pb, GExpr.lit ps,
             GExpr.lit sl, GExpr.lit ss, GExpr.lit ctl, GExpr.lit base, GExpr.lit tOff,
             GExpr.lit cb] MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
-      ∧ Block sDQx CxFullLeaves.cxNewDefs (F + 2 * W + 2) c dim C :=
+      ∧ Block sDQx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2 * W + 2) c dim C :=
   ⟨_, dq_lower f dim d W ab fB pb ps sl ss ctl base tOff cb T aenv hT eenv venv,
-    (block_defEnv_congr newDefs CxFullLeaves.cxNewDefs pfDefs pf_agree pf_closed
+    (block_defEnv_congr newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree pf_closed
       (F + 2 * W + 2) sDQx
       (by delta sDQx; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
         Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])
@@ -206,4 +206,4 @@ theorem dq_parsedCall (F f dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T 
 #verify_clean dq_block
 #verify_clean dq_parsedCall
 
-end CxDQ
+end FormalRV.Audit.CainXu2026.CxDQ

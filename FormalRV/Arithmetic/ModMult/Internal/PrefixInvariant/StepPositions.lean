@@ -8,7 +8,7 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.OneStep
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 /-! ## Tick 76 — Carry-in restoration chain. -/
@@ -281,4 +281,4 @@ theorem modmult_step_preserves_all_control_bits_qstart
           ((a * 2^j) % N) flagPos bits _ h_flag_lt_qstart]
     exact install_mult_bits_skip_j_at_mult_k_eq_qstart bits q_start m j bits k _ hk h_kj
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

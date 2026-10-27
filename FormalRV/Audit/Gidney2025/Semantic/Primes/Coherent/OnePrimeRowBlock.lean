@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRowBasis2
 
 /-!
-★★★ The framed `gOnePrime` row: its `assumes` is the master family on input, its body carries it
+The framed `gOnePrime` row: its `assumes` is the master family on input, its body carries it
 call by call, and its `ensures` is the master family on output once this prime's records are
 forgotten.
 -/
@@ -229,7 +229,7 @@ theorem rec_ends :
   · rw [← hrb1]; unfold rbE rsE; valn hvv, hw
     all_goals omega
 
-/-- ★ the `assumes` names every wire -/
+/-- the `assumes` names every wire -/
 theorem oIn_covers (q : Nat) (hq : q < v "dim") :
     q ∈ Writer.wires gDefs FL (mctx c x) oIn := by
   have hw := mctx_values c v hv x
@@ -251,7 +251,7 @@ theorem oIn_covers (q : Nat) (hq : q < v "dim") :
   rw [cm]
   omega
 
-/-- ★ the `ensures` names every wire but this prime's records -/
+/-- the `ensures` names every wire but this prime's records -/
 theorem oOut_mem (q : Nat) :
     q ∈ Writer.wires gDefs FL (mctx c x) oOut ↔
       q < v "dim" ∧ ¬ (v "cb" ≤ q ∧ q < v "cb" + pW v) ∧ ¬ (rb v ≤ q ∧ q < rb v + rs v) := by

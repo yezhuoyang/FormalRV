@@ -1,12 +1,12 @@
 /-
-  FormalRV.QParamSpec.CorpusArithGidney — ★★★★★ **`FormalRV/Arithmetic/Adder/gidney.prog`,
+  FormalRV.QParamSpec.CorpusArithGidney — **`FormalRV/Arithmetic/Adder/gidney.prog`,
   BOUND TO LEAN.**
 
-  ★ The Gidney ripple-carry family sits on the STRIDE-3 layout (`read_idx`/`target_idx`/`carry_idx`,
+  The Gidney ripple-carry family sits on the STRIDE-3 layout (`read_idx`/`target_idx`/`carry_idx`,
   `RippleCarryAdderDef.lean:40,43,46`), not Cuccaro's stride-2.  `CorpusArithCuccaro` is the
   companion file; between them they are the whole `Adder/` directory.
 
-  ★★ SAME ONE PROOF PATH, NO SECOND RAIL.  Every row here is `BasisRail` §12c
+  SAME ONE PROOF PATH, NO SECOND RAIL.  Every row here is `BasisRail` §12c
   `specTriple_of_gate_transplant` over §10 `toBaseCom_unrollAsc`, and quotes
   `FormalRV/Arithmetic/`'s theorems rather than re-deriving them:
 
@@ -14,7 +14,7 @@
                           `_target_action` / `_preserves_read`   (DecideWitnesses/FinalCXLayer.lean:75,45)
                           `_wellTyped`                           (UncomputeCascade/WellTypedBackbone.lean:128)
 
-  ⚠⚠ **A FINDING, RECORDED BECAUSE IT SHAPES EVERY REMAINING GIDNEY ROW.**  `gidney_final_cx_cascade`
+  **A FINDING, RECORDED BECAUSE IT SHAPES EVERY REMAINING GIDNEY ROW.**  `gidney_final_cx_cascade`
   has the UNIFORM recursion `| 0 => I | n+1 => seq (cascade n) (cell n)`, which is exactly the fold
   §10's `toBaseCom_unrollAsc` produces — so the shape bridge below is an induction whose step is
   `rfl`.  The three CASCADES of `RippleCarryAdderDef.lean` do **not**: `forward_with_propagation` is
@@ -25,10 +25,10 @@
   file closes the cascade with the uniform recursion FIRST and leaves the other three to the row
   that needs them.
 
-  ⚠⚠ REBUILD MARKER TOUCHED 2026-08-23b — `gidney.prog`'s `gidLast`/`gidLastRev` GAINED A GUARD
+  REBUILD MARKER TOUCHED 2026-08-23b — `gidney.prog`'s `gidLast`/`gidLastRev` GAINED A GUARD
   and two cascades were re-shaped to the `ascGate` form.  See `Arithmetic/PROGS.md`.
 
-  ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean, and `touch` does not either
+  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean, and `touch` does not either
   (lake hashes content).  After editing `gidney.prog`, change THIS file or the constants below
   silently keep the OLD parse.
 
@@ -39,7 +39,7 @@ import FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.FinalCXLayer
 import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.ApplyNatBridge
 import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedBackbone
 -- for `gidney_target_val_testBit`: the BITWISE form the corpus's `ensures` cells need.
--- ⚠ `gidney_adder_correct_full`'s target conjunct is a VALUE (`gidney_target_val … = (a+b)%2^n`);
+-- `gidney_adder_correct_full`'s target conjunct is a VALUE (`gidney_target_val … = (a+b)%2^n`);
 --   a row reads CELLS, so the value theorem alone is not enough.
 import FormalRV.Arithmetic.Adder.Gidney
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -52,7 +52,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShor
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1 THE FILE, AS A PARSE -/
 
@@ -64,11 +64,11 @@ qparmspec_def gidAdderReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog
 
 /-! ### §1b THE FOUR CASCADE ROWS, BOUND (2026-08-24)
 
-★ These four gadgets carried a `spec` but no binding, so their obligations could not be STATED —
+These four gadgets carried a `spec` but no binding, so their obligations could not be STATED —
 the survey counts a spec, the ledger counts a `qparmspec_def`, and only the second is an
 obligation.  Binding them first turns "text that parses" into "a `Prop` a proof can target".
 
-★★ THE LOWERINGS FOR ALL FOUR ALREADY EXIST in §6–§9 (`gidForwardProp_lower_G`,
+THE LOWERINGS FOR ALL FOUR ALREADY EXIST in §6–§9 (`gidForwardProp_lower_G`,
 `gidForwardFull_lower_G`, `gidPropRevPatched_lower_G`, `gidForwardFullRevPatched_lower_G`), as do
 their `applyNat` bridges to the legacy cascades and their `WellTyped` facts.  So the CIRCUIT half
 of every one of these rows is already discharged; what each still owes is the SPEC half. -/
@@ -87,7 +87,7 @@ theorem gidPropRevPReq_present :
 theorem gidFullRevPReq_present :
     (gidFullRevPReq.assumes.isSome && gidFullRevPReq.ensures.isSome) = true := rfl
 
-/-- ★ the five new `define`s reached Lean.  ⚠ Without this the `ensures` would name functions the
+/-- the five new `define`s reached Lean.  Without this the `ensures` would name functions the
     `DefEnv` does not carry, and every value lemma below would be about `0` — the same vacuity the
     `prog-defines-never-reach-lean` note records. -/
 theorem gid_defs_carry_the_carry_chain :
@@ -96,7 +96,7 @@ theorem gid_defs_carry_the_carry_chain :
 
 /-- the file declares the SAME `define bit` / `define xorN` as `Shor.prog`, so the generalised
     value chain serves it unchanged — no `gidDefs` copy is written.
-    ⚠ MOVED ABOVE §1c on 2026-08-24: `gCarry_value_is_satisfiable` instantiates the `bit` lookup,
+    MOVED ABOVE §1c on 2026-08-24: `gCarry_value_is_satisfiable` instantiates the `bit` lookup,
     so it has to be in scope before the carry chain, not after it. -/
 theorem gid_bit_lookup : gidDefs.find? (fun p => p.1 == "bit")
     = some ("bit", { params := ["e","k"],
@@ -105,20 +105,20 @@ theorem gid_bit_lookup : gidDefs.find? (fun p => p.1 == "bit")
 theorem gid_xorN_lookup : gidDefs.find? (fun p => p.1 == "xorN")
     = some ("xorN", { params := ["k","x","y"], body := xorNBody }) := rfl
 
-/-! ## §1c ★★★★★★ THE CARRY CHAIN AS A VALUE — `gCarry` ⟶ the legacy `Adder.carry`
+/-! ## §1c THE CARRY CHAIN AS A VALUE — `gCarry` ⟶ the legacy `Adder.carry`
 
-★★ **THIS IS THE ONE PIECE THE FOUR CASCADE ROWS COULD NOT PROCEED WITHOUT.**  Their `ensures`
+**THIS IS THE ONE PIECE THE FOUR CASCADE ROWS COULD NOT PROCEED WITHOUT.**  Their `ensures`
 name `gCarry`/`gAWord`/`gBWord`/`gCWord`, which are `.prog` `define`s; every legacy invariant
 (`Gidney.post_last_bit_invariant`, `Gidney.propagation_step_invariant`) is stated in
 `Adder.carry false j a.testBit b.testBit`.  Without a bridge the two halves of a row are about
 different functions and no assembly is possible.
 
-★ **STATED `DefEnv`-GENERAL, IN THE SHAPE `Rail.lean` §8a′ USES FOR `xorN`.**  It is housed here
+**STATED `DefEnv`-GENERAL, IN THE SHAPE `Rail.lean` §8a′ USES FOR `xorN`.**  It is housed here
 rather than on the Rail because `gCarry`/`maj3` are declared by `gidney.prog` alone; the moment a
 SECOND corpus row wants them, move this section to `Corpus/Rail.lean` unchanged — the hypotheses
 are already the two `find?` lookups, so nothing about it is gidney-specific. -/
 
-/-! ### ⚠⚠ NO NEW NAT MODEL IS DEFINED HERE, AND THE FIRST DRAFT OF THIS SECTION DEFINED THREE.
+/-! ### NO NEW NAT MODEL IS DEFINED HERE, AND THE FIRST DRAFT OF THIS SECTION DEFINED THREE.
 
 I wrote `maj3N`, a Bool-case lemma and a `carryN` before checking, and all three already existed
 in `Audit/Vanilla/Proof.lean` §N.5:
@@ -130,28 +130,28 @@ in `Audit/Vanilla/Proof.lean` §N.5:
 A second `maj3N` in the tree is a second rail for one function.  This section now DEFINES NOTHING
 at the `Nat` level and reuses those three.
 
-★ `gCarry` STILL NEEDS ITS OWN PARSE-SIDE CHAIN — the `.prog` define is 3-ary where cuccaro's
+`gCarry` STILL NEEDS ITS OWN PARSE-SIDE CHAIN — the `.prog` define is 3-ary where cuccaro's
 `carryAt` is 4-ary, so the body, lookup, unfold and value lemma below are genuinely new.  What is
 shared is the MEANING they land on, which is the point.
 
-⚠ RAIL MATERIAL, AND THE SECOND CONSUMER HAS NOW ARRIVED.  `maj3N`/`carryAtN`/`maj3N_eq_majority`
+RAIL MATERIAL, AND THE SECOND CONSUMER HAS NOW ARRIVED.  `maj3N`/`carryAtN`/`maj3N_eq_majority`
 are `Nat`-level and `DefEnv`-free — general meta-theory sitting in one lane's proof file, which is
 exactly what §8a/§8a′ of `Corpus/Rail.lean` say should move to the Rail once a second corpus wants
 it.  This file is that second corpus.  The move is OWED; it is deferred only because `Rail.lean` is
 imported by every lane and the rebuild cascades.  Nothing below depends on where they live. -/
 
-/-! ★★★★★★ **THE `.prog`'s CARRY CHAIN IS GIDNEY'S LEGACY CARRY.**  `carryAtN k a b 0` — which is
+/-! **THE `.prog`'s CARRY CHAIN IS GIDNEY'S LEGACY CARRY.**  `carryAtN k a b 0` — which is
 what `gCarry` evaluates to — is the 0/1 encoding of `Adder.carry false k a.testBit b.testBit`, the
 function every `Gidney.*_invariant` is written in.
 
-⚠ THIS IS THE NEW BRIDGE, AND IT IS NOT THE EXISTING ONE.  `carryAtN_eq_cuccaro_carry`
+THIS IS THE NEW BRIDGE, AND IT IS NOT THE EXISTING ONE.  `carryAtN_eq_cuccaro_carry`
 (`Shor/Proof.lean` §N.5) sends the same `carryAtN` to **`cuccaro_carry`**; the Gidney cascades are
 stated in **`Adder.carry`**.  Two legacy adders, two carry functions, one shared `Nat` model — so
 the corpus owes one bridge per legacy layer and this is the second.
-★ It is exactly the reason a cascade row can be an ASSEMBLY rather than new arithmetic. -/
-/-- ★ `Boolean.majority` (an `||` of three conjunctions) and `Adder.carry`'s step (an `xor` of
+It is exactly the reason a cascade row can be an ASSEMBLY rather than new arithmetic. -/
+/-- `Boolean.majority` (an `||` of three conjunctions) and `Adder.carry`'s step (an `xor` of
     three conjunctions) are the same function on `Bool`.  Eight cases; `decide`.
-    ⚠ NOT `rfl` — the corpus's majority reaches the shared `Nat` model through
+    NOT `rfl` — the corpus's majority reaches the shared `Nat` model through
     `maj3N_eq_majority`, and Gidney's legacy carry is written in the `xor` form, so SOME step has
     to reconcile the two spellings.  Naming it keeps that visible instead of burying it. -/
 theorem gid_majority_is_the_carry_step (aa bb cc : Bool) :
@@ -168,7 +168,7 @@ theorem carryAtN_eq_adder_carry (a b : Nat) : ∀ k : Nat,
       rw [ih]
       show maj3N (if Adder.carry false m (Nat.testBit a) (Nat.testBit b) then 1 else 0)
              (if Nat.testBit b m then 1 else 0) (if Nat.testBit a m then 1 else 0) = _
-      -- ⚠ `Boolean.majority` is `(a&&b) || (a&&c) || (b&&c)` while `Adder.carry`'s step is
+      -- `Boolean.majority` is `(a&&b) || (a&&c) || (b&&c)` while `Adder.carry`'s step is
       --   `xor (xor (a&&b) (b&&c)) (a&&c)`.  The two are the same FUNCTION and not the same TERM,
       --   so `rfl` does not close the gap — eight cases do, and stating that as its own step is
       --   what keeps the induction readable.
@@ -186,7 +186,7 @@ abbrev gCarryBody : SExpr :=
        SExpr.app "bit" [.var "b", SExpr.sub (.var "k") (.lit 1)],
        SExpr.app "bit" [.var "a", SExpr.sub (.var "k") (.lit 1)]])
 
-/-- ★ the two `define`s ARE these, in the corpus's own `DefEnv`.  `rfl`, so it is the parse. -/
+/-- the two `define`s ARE these, in the corpus's own `DefEnv`.  `rfl`, so it is the parse. -/
 theorem gid_maj3_lookup : gidDefs.find? (fun p => p.1 == "maj3")
     = some ("maj3", { params := ["u","v","w"], body := maj3Body }) := rfl
 
@@ -232,14 +232,14 @@ theorem maj3_value_gen (de : DefEnv)
     (valN_xor de F c' _ _ u w (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
     (valN_xor de F c' _ _ v w (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
 
-/-- ★★★★★★ **`gCarry` AS A VALUE — the fuel-bounded chain.**
+/-- **`gCarry` AS A VALUE — the fuel-bounded chain.**
 
-⚠⚠ **THE FUEL GROWS BY *TWO* PER LEVEL, NOT ONE.**  `xorN`'s recursive call sits directly in its
+**THE FUEL GROWS BY *TWO* PER LEVEL, NOT ONE.**  `xorN`'s recursive call sits directly in its
 body, so entering costs 1 and its bound is `F + (k+1)`.  `gCarry`'s recursive call sits INSIDE A
 `maj3` ARGUMENT, so a level costs one unit to enter `gCarry` and a second to enter `maj3` before
 the recursion is reached — the shape `vCas` pays.  The bound is `F + 2*k + 1`, and at level `k`
 the inner call lands at exactly `F + 2*(k-1) + 1`, which IS the induction hypothesis.
-⚠ Getting this wrong is silent: one unit short and the recursion bottoms out at the `k = 0` arm,
+Getting this wrong is silent: one unit short and the recursion bottoms out at the `k = 0` arm,
 so the whole chain would read `0` and every row built on it would be a well-typed false claim. -/
 theorem gCarry_value_gen (de : DefEnv)
     (hlkG : de.find? (fun p => p.1 == "gCarry")
@@ -298,7 +298,7 @@ theorem gCarry_value_gen (de : DefEnv)
         exact bit_value_gen de hlkB (F + 2*m) c' (.var "a") _ a m
           (valN_var _ _ _ _ _ rfl) (hsub _)
 
-/-- ⚠⚠ **ANTI-VACUITY — the chain is REACHABLE over the corpus's own `DefEnv`.**  All three
+/-- **ANTI-VACUITY — the chain is REACHABLE over the corpus's own `DefEnv`.**  All three
     lookups instantiate at `gidDefs`, and `k = 3` really enters the `maj3` nesting three times.
     A value lemma whose hypotheses no instance can meet proves nothing. -/
 theorem gCarry_value_is_satisfiable (F : Nat) (c : Ctx) :
@@ -308,7 +308,7 @@ theorem gCarry_value_is_satisfiable (F : Nat) (c : Ctx) :
     3 F c _ _ _ (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _)
     (fun _ => valN_lit _ _ _ _)
 
-/-- ★ and the value it lands on is the LEGACY carry, not a number of my own devising. -/
+/-- and the value it lands on is the LEGACY carry, not a number of my own devising. -/
 theorem carryAtN_matches_gidney_legacy_at_3 :
     carryAtN 3 5 3 0 = (if Adder.carry false 3 (Nat.testBit 5) (Nat.testBit 3) then 1 else 0) :=
   carryAtN_eq_adder_carry 5 3 3
@@ -324,7 +324,7 @@ theorem gidFinalCxReq_present :
 
 /-! ## §2 THE STRIDE-3 BANDS
 
-★ `wires_strided_q` is the one band reader; these are its three instances at the Gidney layout.
+`wires_strided_q` is the one band reader; these are its three instances at the Gidney layout.
 They take the `DefEnv` and the fuel as ARGUMENTS, so every later row quotes them rather than
 re-deriving a band. -/
 
@@ -353,8 +353,8 @@ theorem wires_gid_target (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
 
 /-! ## §3 THE CIRCUIT — obligation 1, over `gidGadgets`
 
-★ The cell is a BARE `CX` at two index expressions, so its lowering is `rfl` once the `0 + k` the
-unroller emits is normalised.  ⚠ `Nat.add 0 k` does not reduce at symbolic `k`; the pin must be
+The cell is a BARE `CX` at two index expressions, so its lowering is `rfl` once the `0 + k` the
+unroller emits is normalised.  `Nat.add 0 k` does not reduce at symbolic `k`; the pin must be
 STATED at `0 + k`. -/
 
 abbrev fcBody : Circ :=
@@ -371,9 +371,9 @@ theorem fcCell_lower (dim k F : Nat) (env venv : List (String × Nat)) :
   show _ = some (gateCom dim (Gate.CX (3*k) (3*k+1)))
   rfl
 
-/-! ## §2b ★★★★★★ **`seq` ASSOCIATION — THE SYSTEMATIC MISMATCH BETWEEN THE LEGACY IR AND A PARSE**
+/-! ## §2b **`seq` ASSOCIATION — THE SYSTEMATIC MISMATCH BETWEEN THE LEGACY IR AND A PARSE**
 
-⚠⚠ A `.prog` body parses RIGHT-nested (`s₁ ⨾ (s₂ ⨾ s₃)`), and the two legacy families disagree
+A `.prog` body parses RIGHT-nested (`s₁ ⨾ (s₂ ⨾ s₃)`), and the two legacy families disagree
 about which way they associate:
 
     cuccaro_MAJ  = seq (CX c b) (seq (CX c a) (CCX a b c))            RIGHT-nested  ✓ matches
@@ -384,10 +384,10 @@ That single fact is why `ccMAJ`/`ccAdder` pinned to their parse by `rfl` and why
 steps cannot: `gateCom` is a STRUCTURAL map, so a differently-associated `Gate` is a different
 `BaseCom` TERM, and §12c pins a `gateCom` equality.
 
-★ What rescues it is that `Gate.applyNat` is DEFINITIONALLY blind to the association — both sides
+What rescues it is that `Gate.applyNat` is DEFINITIONALLY blind to the association — both sides
 reduce to `applyNat c (applyNat b (applyNat a f))`.  So a row may take the RIGHT-nested gate that
 matches its parse and still quote a legacy theorem stated over the LEFT-nested one.
-⚠ This is NOT a licence to ignore association: it is invisible to `applyNat` and VISIBLE to
+This is NOT a licence to ignore association: it is invisible to `applyNat` and VISIBLE to
 `gateCom`.  Use it only to bridge an `applyNat` fact, never to claim two circuits are the same
 term. -/
 
@@ -395,21 +395,21 @@ theorem applyNat_seq_assoc (a b c : Gate) (f : BasisFn) :
     Gate.applyNat (Gate.seq (Gate.seq a b) c) f
       = Gate.applyNat (Gate.seq a (Gate.seq b c)) f := rfl
 
-/-- ★★★★★ `gidney_final_cx_cascade` **IS** `BasisRail` §12b′'s `ascGate` at the CX cell.
-    ⚠ Its recursion is the UNIFORM `| 0 => I | n+1 => seq (cascade n) (cell n)`, which is exactly
+/-- `gidney_final_cx_cascade` **IS** `BasisRail` §12b′'s `ascGate` at the CX cell.
+    Its recursion is the UNIFORM `| 0 => I | n+1 => seq (cascade n) (cell n)`, which is exactly
     `ascGate`'s, so the step is `rfl` — contrast the three cascades of `RippleCarryAdderDef.lean`,
     whose special case at `1` breaks it.
 
-    ★ THIS REPLACES A HAND-ROLLED INDUCTION.  The first version of this file proved
+    THIS REPLACES A HAND-ROLLED INDUCTION.  The first version of this file proved
     `foldl … = gateCom …` directly, which was the THIRD copy of that induction in the tree
     (`pcFold_eq_gateCom`, `prefixFold_eq_gateCom` were the other two).  §12b′'s
     `toBaseCom_unrollAsc_gate` is now the one lemma and this is a two-line identification. -/
 theorem gidney_final_cx_eq_ascGate : ∀ n : Nat,
     gidney_final_cx_cascade n = ascGate (fun k => Gate.CX (read_idx k) (target_idx k)) n :=
-  -- ★ §12b‴ — the uniform recursion IS `ascGate`, so both hypotheses are `rfl`.
+  -- §12b‴ — the uniform recursion IS `ascGate`, so both hypotheses are `rfl`.
   ascGate_of_recursion rfl (fun _ => rfl)
 
-/-- ★★★★★★ **THE PARSE OF `gidFinalCxCascade` IS `gidney_final_cx_cascade`.** -/
+/-- **THE PARSE OF `gidFinalCxCascade` IS `gidney_final_cx_cascade`.** -/
 theorem gidFinalCx_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt gidGadgets [] (F+8) env
         (Circ.call "gidFinalCxCascade" [GExpr.lit N] MapExpr.idM)).toBaseCom [] dim venv 0
@@ -449,9 +449,9 @@ theorem gidFinalCx_ensures : gidFinalCxReq.ensures
           (Band.strided Space.q (.lit 1)
             (SExpr.add (SExpr.mul (.lit 3) (.var "n")) (.lit 1)) (.lit 3)))) } := rfl
 
-/-! ## §5 ★★★★★★ THE ROW — the cascade stamps the sum bit, and NO arithmetic is proved here
+/-! ## §5 THE ROW — the cascade stamps the sum bit, and NO arithmetic is proved here
 
-★ Obligation (B) is three quotes and nothing else:
+Obligation (B) is three quotes and nothing else:
     `gidney_final_cx_cascade_applyNat`   turns the `Gate` into the legacy post-state;
     `_target_action` / `_preserves_read` read that post-state per band;
     `testBit_xorNN`                      is the `define` side, already `DefEnv`-general. -/
@@ -483,7 +483,7 @@ theorem gidFinalCx_correct (F : Nat) (c : Ctx) (dim N : Nat)
   have hXN : toN (SExpr.evalF gidDefs (F + (N+1)) cc
       (SExpr.app "xorN" [.var "n", .var "a", .var "b"])) = xorNN N ja jb :=
     valN_toN (xorN_value_gen gidDefs gid_xorN_lookup gid_bit_lookup ja jb N F cc _ _ _ hn ha hb)
-  -- ★ the encoding, normalised ONCE.  ⚠ §12c hands the goal over with `enc` still an
+  -- the encoding, normalised ONCE.  §12c hands the goal over with `enc` still an
   --   UNREDUCED beta-redex, so `rw` finds nothing; `simp only` beta-reduces first.
   set g := writeBits (strideWires 1 3 N) jb
             (writeBits (strideWires 0 3 N) ja (fun _ => false)) with hg
@@ -543,31 +543,31 @@ theorem gidFinalCx_meets_its_spec (F : Nat) (c : Ctx) (dim N : Nat)
   cases hC
   exact gidFinalCx_correct F c dim N hnc hdim
 
-/-- ⚠⚠ ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering. -/
+/-- ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering. -/
 theorem gidFinalCx_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((2 : Nat) : ℂ)) :
     specTriple gidFinalCxReq gidDefs (F + (2+1)) c 8
       (gateCom 8 (gidney_final_cx_cascade 2)) :=
   gidFinalCx_meets_its_spec F c 8 2 hnc (by omega) _ (gidFinalCx_lower 8 2)
 
-/-! ## §5b ★★★★★★ **THE RESOURCE COLUMN** — the corpus's FIRST, and the template for the rest
+/-! ## §5b **THE RESOURCE COLUMN** — the corpus's FIRST, and the template for the rest
 
-⚠⚠ **EVERY PROVED ROW IN `FormalRV/Arithmetic/` UNTIL NOW DISCHARGED `specTriple` ONLY.**  That is
+**EVERY PROVED ROW IN `FormalRV/Arithmetic/` UNTIL NOW DISCHARGED `specTriple` ONLY.**  That is
 the STATE half.  The `resource` block sitting three lines below the `ensures` in every one of the
 115 `.prog` gadgets was an unproved CLAIM, and `specSat` — the definition that conjoins state and
 cost — has zero theorem uses repo-wide.  This section closes the cost half for one row.
 
-★ WHY THIS IS CHEAP, AND WHY IT GENERALISES.  `Circ.cost?` walks the elaborated `Circ` directly:
+WHY THIS IS CHEAP, AND WHY IT GENERALISES.  `Circ.cost?` walks the elaborated `Circ` directly:
 no `toBaseCom`, no `Gate`, no basis action, no transplant.  The resource column is therefore
 INDEPENDENT of the state column and reachable for every gadget in the corpus, including the ones
 whose state column is still open.
 
-⚠ AND WHAT IT DOES **NOT** COVER.  `specCostOK` matches five keys — `toffoli`, `t`, `clifford`,
+AND WHAT IT DOES **NOT** COVER.  `specCostOK` matches five keys — `toffoli`, `t`, `clifford`,
 `rot`, `meas`.  `ops` and `qubits` fall to `True` (see the two `trivial`s below).  They are
 DECORATION in every row of this corpus, not claims.  "The resource column is discharged" means
 five keys, and the arms are written out one per line so that is visible rather than buried. -/
 
-/-- §5b.1 the parsed block, pinned.  ⚠ ANTI-DRIFT: edit the `.prog` and this `rfl` breaks. -/
+/-- §5b.1 the parsed block, pinned.  ANTI-DRIFT: edit the `.prog` and this `rfl` breaks. -/
 theorem gidFinalCx_resource_is_the_parse :
     gidFinalCxReq.resource
       = [(ResKey.toffoli, SExpr.lit 0), (ResKey.t, SExpr.lit 0),
@@ -575,13 +575,13 @@ theorem gidFinalCx_resource_is_the_parse :
          (ResKey.meas, SExpr.lit 0), (ResKey.ops, SExpr.var "n"),
          (ResKey.qubits, SExpr.mul (SExpr.lit 2) (SExpr.var "n"))] := rfl
 
-/-- §5b.2 ⚠⚠ THE ANTI-VACUITY PIN.  `specCostOK` is `∀ (k,v) ∈ b.resource, …`, so an EMPTY
+/-- §5b.2 THE ANTI-VACUITY PIN.  `specCostOK` is `∀ (k,v) ∈ b.resource, …`, so an EMPTY
     `resource` list holds of EVERY cost — including a wrong one.  Without this the column below
     would be green and dead. -/
 theorem gidFinalCx_resource_is_not_empty : gidFinalCxReq.resource ≠ [] := by
   rw [gidFinalCx_resource_is_the_parse]; simp
 
-/-- §5b.3 ★★★★★ **THE PRICED PARSE.**  One `cost_unrollAsc_const` at the CX cell — no induction
+/-- §5b.3 **THE PRICED PARSE.**  One `cost_unrollAsc_const` at the CX cell — no induction
     here; the loop walk is `Core.Ledger.unrollAsc`, derived once. -/
 theorem gidFinalCx_cost (N F : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt gidGadgets [] (F+8) env
@@ -593,7 +593,7 @@ theorem gidFinalCx_cost (N F : Nat) (env : List (String × Nat)) :
   rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 1 } (fun _ => rfl) N]
   simp
 
-/-- §5b.4 ★★★★★★ **THE COLUMN.**  The parsed `resource` block, met by the priced parse. -/
+/-- §5b.4 **THE COLUMN.**  The parsed `resource` block, met by the priced parse. -/
 theorem gidFinalCx_specCostOK (F : Nat) (c : Ctx) (N : Nat)
     (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) :
     specCostOK gidFinalCxReq gidDefs F c { t := 0, toff := 0, cliff := N, rot := 0, meas := 0 } := by
@@ -606,10 +606,10 @@ theorem gidFinalCx_specCostOK (F : Nat) (c : Ctx) (N : Nat)
   · exact toI_of_natCast_eq (m := N) (by rw [evalF_var_any]; exact hn)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops`    is NOT a `specCostOK` key — it dispatches to `True`.
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key — it dispatches to `True`.
+  · trivial   -- `ops`    is NOT a `specCostOK` key — it dispatches to `True`.
+  · trivial   -- `qubits` is NOT a `specCostOK` key — it dispatches to `True`.
 
-/-- §5b.5 ⚠⚠ **THE NEGATIVE CONTROL — the column can REFUSE.**
+/-- §5b.5 **THE NEGATIVE CONTROL — the column can REFUSE.**
     Everything above shows the parsed block is SATISFIED by the priced cost; none of it shows the
     block is capable of REJECTING one.  With an empty `resource` list it would not have been.
     Stated at an ARBITRARY `Cost` whose `cliff` differs, so it is about the COLUMN and not about
@@ -620,13 +620,13 @@ theorem gidFinalCx_resource_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N : Na
   intro h
   have hmem : (ResKey.clifford, SExpr.var "n") ∈ gidFinalCxReq.resource := by
     rw [gidFinalCx_resource_is_the_parse]; simp
-  -- ⚠ the type ascription is what REDUCES `specCostOK`'s `match` on the literal `ResKey.clifford`;
+  -- the type ascription is what REDUCES `specCostOK`'s `match` on the literal `ResKey.clifford`;
   -- without it the hypothesis stays a stuck `match` and no cast lemma applies.
   have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF gidDefs F c (SExpr.var "n")) := h _ _ hmem
   rw [evalF_var_any, hn, ← toI_of_natCast_eq (m := N) rfl] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- §5b.6 ⚠ AND THE CONTROL IS INHABITED: at `N = 2` the cost `{cliff := 5}` really is refused,
+/-- §5b.6 AND THE CONTROL IS INHABITED: at `N = 2` the cost `{cliff := 5}` really is refused,
     so §5b.5 is not a statement about an empty family. -/
 theorem gidFinalCx_refutes_five_at_two (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((2 : ℕ) : ℂ)) :
@@ -635,16 +635,16 @@ theorem gidFinalCx_refutes_five_at_two (F : Nat) (c : Ctx)
 
 
 
-/-! ## §5c ★★★★★ **THE LEAF RESOURCE COLUMNS** — seven rows, the same six pieces
+/-! ## §5c **THE LEAF RESOURCE COLUMNS** — seven rows, the same six pieces
 
-★ A LEAF's cost is `rfl`.  Its body is a fixed list of primitives, so `elabAt` produces a closed
+A LEAF's cost is `rfl`.  Its body is a fixed list of primitives, so `elabAt` produces a closed
 term and `Circ.cost?` folds it to a numeral — no loop rule, no `cost_seq`, nothing to compose.
 
-⚠ THE FUEL MUST BE A NUMERAL.  `elabAt … (F+4) …` does NOT reduce (`F+4` is not a literal), so
+THE FUEL MUST BE A NUMERAL.  `elabAt … (F+4) …` does NOT reduce (`F+4` is not a literal), so
 the `rfl` fails with a bare metavariable mismatch that reads like a wrong cost.  Every statement
 below uses a literal fuel and quantifies `env` instead — which is the stronger claim anyway.
 
-⚠ `gidLastRevPatched` IS STATED AT `i = m+1`, NOT AT SYMBOLIC `i`.  It calls `gidLastRev`, whose
+`gidLastRevPatched` IS STATED AT `i = m+1`, NOT AT SYMBOLIC `i`.  It calls `gidLastRev`, whose
 body is guarded by `if i ≠ 0`, so its cost genuinely DIFFERS at `i = 0` — the guard drops a CX.
 Its `spec` says `requires 1 ≤ i`, and this is that hypothesis in the only form `elabAt` can act
 on.  A symbolic-`i` statement here would be FALSE, not merely unprovable. -/
@@ -676,10 +676,10 @@ theorem gfirst_specCostOK (F : Nat) (c : Ctx) :
   · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
 theorem gfirst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 2) :
     ¬ specCostOK rFirst gidDefs F c k := by
   intro h
@@ -716,10 +716,10 @@ theorem gfrev_specCostOK (F : Nat) (c : Ctx) :
   · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
 theorem gfrev_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 2) :
     ¬ specCostOK rFirstRev gidDefs F c k := by
   intro h
@@ -756,10 +756,10 @@ theorem gint_specCostOK (F : Nat) (c : Ctx) :
   · exact toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
 theorem gint_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 3) :
     ¬ specCostOK rInt gidDefs F c k := by
   intro h
@@ -796,10 +796,10 @@ theorem gintrev_specCostOK (F : Nat) (c : Ctx) :
   · exact toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
 theorem gintrev_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 3) :
     ¬ specCostOK rIntRev gidDefs F c k := by
   intro h
@@ -836,10 +836,10 @@ theorem gfrevp_specCostOK (F : Nat) (c : Ctx) :
   · exact toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
 theorem gfrevp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 3) :
     ¬ specCostOK rFirstRevP gidDefs F c k := by
   intro h
@@ -876,10 +876,10 @@ theorem gintrevp_specCostOK (F : Nat) (c : Ctx) :
   · exact toI_of_natCast_eq (m := 4) (evalF_lit_any _ _ _ 4)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
 theorem gintrevp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 4) :
     ¬ specCostOK rIntRevP gidDefs F c k := by
   intro h
@@ -916,10 +916,10 @@ theorem glastrevp_specCostOK (F : Nat) (c : Ctx) :
   · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
 theorem glastrevp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 2) :
     ¬ specCostOK rLastRevP gidDefs F c k := by
   intro h
@@ -930,14 +930,14 @@ theorem glastrevp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : 
   exact hk (by exact_mod_cast h2)
 
 
-/-! ## §6 ★★★★★★ THE PER-BIT CELLS, AS `Gate`s THAT MATCH THE PARSE
+/-! ## §6 THE PER-BIT CELLS, AS `Gate`s THAT MATCH THE PARSE
 
-★ Each cell below is the RIGHT-nested gate the `.prog` body parses to.  The legacy
+Each cell below is the RIGHT-nested gate the `.prog` body parses to.  The legacy
 `gidney_adder_bit_step_faithful_*` are the same gates LEFT-nested (§2b), so the two are
 interchangeable under `applyNat` and NOT under `gateCom` — which is exactly why the parse-side
 gate is defined here rather than the legacy one being quoted directly.
 
-⚠ `gidIntG i` uses `3*i - 1` where the legacy uses `carry_idx (i-1)`.  At `i ≥ 1` these are the
+`gidIntG i` uses `3*i - 1` where the legacy uses `carry_idx (i-1)`.  At `i ≥ 1` these are the
 same wire.  At `i = 0` they are NOT: ℕ-monus sends the legacy to `carry_idx 0 = 2` and the parse to
 `0`.  The cell family is therefore only claimed at `i ≥ 1`, which is where `gidForwardProp` calls
 it — and it is the same `i = 0` truncation that made `gidLast` emit `CX(q,q)` before its guard. -/
@@ -950,11 +950,11 @@ def gidIntG (i : Nat) : Gate :=
     (Gate.seq (Gate.CX (3*i-1) (3*i+2))
       (Gate.seq (Gate.CX (3*i+2) (3*i+3)) (Gate.CX (3*i+2) (3*i+4))))
 
-/-- ★★★★★ the parse-side FIRST cell has the legacy's action — `rfl`, by §2b. -/
+/-- the parse-side FIRST cell has the legacy's action — `rfl`, by §2b. -/
 theorem gidFirstG_applyNat (f : BasisFn) :
     Gate.applyNat gidFirstG f = Gate.applyNat gidney_adder_bit_step_faithful_first f := rfl
 
-/-- ★★★★★ …and so does the INTERIOR cell, at every `i ≥ 1`. -/
+/-- …and so does the INTERIOR cell, at every `i ≥ 1`. -/
 theorem gidIntG_applyNat (J : Nat) (f : BasisFn) :
     Gate.applyNat (gidIntG (J+1)) f
       = Gate.applyNat (gidney_adder_bit_step_faithful_interior (J+1)) f := by
@@ -968,7 +968,7 @@ theorem gidIntG_applyNat (J : Nat) (f : BasisFn) :
 
 /-! ### the CELL of `gidForwardProp`, by cases on the trip
 
-★ `if i ≠ 0` cannot be resolved at a symbolic `i`, but inside `unrollAsc` the index is a bound `k`,
+`if i ≠ 0` cannot be resolved at a symbolic `i`, but inside `unrollAsc` the index is a bound `k`,
 so a single `cases k` makes both branches `rfl` — the `gidneyForwardProp_lower` recipe from
 `Corpus/MeasAdder/Proof.lean` §10, reused unchanged. -/
 
@@ -989,18 +989,18 @@ theorem gidPropCell_lower (dim k F : Nat) (env venv : List (String × Nat)) :
   cases k with
   | zero => rfl
   | succ J =>
-      -- ⚠ the elaborator emits every wire as `0 + e`, and `Nat.add 0 e` does NOT reduce at a
+      -- the elaborator emits every wire as `0 + e`, and `Nat.add 0 e` does NOT reduce at a
       --   symbolic `e`.  At `k = 0` the wires are literals so `rfl` closes it; at `J+1` they are
       --   not, and `Nat.zero_add` is the only non-`rfl` step — the same one `fcCell_lower` pays.
       show _ = some (gateCom dim (gidIntG (J+1)))
       simp only [gidIntG, Nat.zero_add]
-      -- ⚠ `rfl` on the whole `Option` equality does NOT close it: the LHS is `toBaseCom (elabAt …)`,
+      -- `rfl` on the whole `Option` equality does NOT close it: the LHS is `toBaseCom (elabAt …)`,
       --   which the elaborator will not unfold against a goal whose RHS still carries `0 + e`.
       --   Pushing under `some` with `congrArg` lets `Nat.zero_add` fire on the payload first, and
       --   then the two `BaseCom`s ARE definitionally equal.
       exact congrArg some (by simp only [Nat.zero_add]; rfl)
 
-/-- ★★★★★★ **THE PARSE OF `gidForwardProp` IS `ascGate gidPropCellG`.** -/
+/-- **THE PARSE OF `gidForwardProp` IS `ascGate gidPropCellG`.** -/
 theorem gidForwardProp_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt gidGadgets [] (F+8) env
         (Circ.call "gidForwardProp" [GExpr.lit N] MapExpr.idM)).toBaseCom [] dim venv 0
@@ -1011,9 +1011,9 @@ theorem gidForwardProp_lower_G (dim N F : Nat) (env venv : List (String × Nat))
   exact toBaseCom_unrollAsc_gate [] venv 0 _ gidPropCellG
     (fun k => gidPropCell_lower dim k F env venv) N
 
-/-- ★★★★★★ **THE ASCENDING TREE HAS THE LEGACY CASCADE'S ACTION.**
+/-- **THE ASCENDING TREE HAS THE LEGACY CASCADE'S ACTION.**
 
-⚠ This is the bridge §2b exists for, and it is where the legacy's non-uniform base case is paid
+This is the bridge §2b exists for, and it is where the legacy's non-uniform base case is paid
 for.  `gidney_adder_forward_with_propagation` is `| 0 => I | 1 => first | n+2 => seq (prop …) …`,
 so at `n = 1` it is `first` while `ascGate` is `seq I first`.  They are DIFFERENT TERMS and the
 same FUNCTION; `applyNat` cannot tell them apart and `gateCom` can. -/
@@ -1037,20 +1037,20 @@ theorem ascGate_prop_applyNat : ∀ (n : Nat) (f : BasisFn),
 
 /-! ## §7 THE LAST CELL AND THE FULL FORWARD CASCADE
 
-★ `gidLast` is the cell that carried the `CX(q,q)` defect until its `if i ≠ 0` guard was added.
+`gidLast` is the cell that carried the `CX(q,q)` defect until its `if i ≠ 0` guard was added.
 The guard is why `gidLastG` is defined BY CASES: at trip `0` the body is the bare `CCX`, and only
 at `J+1` does the chain `CX` appear.  The legacy `gidney_adder_bit_step_faithful_last` has NO
 guard and is therefore claimed here only at `i ≥ 1`. -/
 
 def gidLastG : Nat → Gate
-  -- ⚠ THE `Gate.I` IS NOT DECORATION.  At `i = 0` the guard's ELSE branch is `skip`, which lowers
+  -- THE `Gate.I` IS NOT DECORATION.  At `i = 0` the guard's ELSE branch is `skip`, which lowers
   --   to `Com.cskip`, so the parse is `useq (CCX …) cskip` — NOT the bare `CCX`.  `gateCom dim
   --   Gate.I = Com.cskip` is what makes the two match; dropping the `I` here fails `rfl` at trip 0.
   | 0     => Gate.seq (Gate.CCX 0 1 2) Gate.I
   | J + 1 => Gate.seq (Gate.CCX (3*(J+1)) (3*(J+1)+1) (3*(J+1)+2))
                (Gate.CX (3*(J+1)-1) (3*(J+1)+2))
 
-/-- ★★★★★ the guarded parse-side LAST cell IS the legacy one, at every `i ≥ 1`. -/
+/-- the guarded parse-side LAST cell IS the legacy one, at every `i ≥ 1`. -/
 theorem gidLastG_eq (J : Nat) :
     gidLastG (J+1) = gidney_adder_bit_step_faithful_last (J+1) := by
   show Gate.seq _ _ = Gate.seq _ _
@@ -1082,7 +1082,7 @@ theorem gidLast_lower_G (dim i F : Nat) (env venv : List (String × Nat)) :
 
 def gidFullG (n : Nat) : Gate := Gate.seq (ascGate gidPropCellG (n-1)) (gidLastG (n-1))
 
-/-- ★★★★★★ **THE PARSE OF `gidForwardFull` IS `gidFullG`.**  Two statements, so ONE
+/-- **THE PARSE OF `gidForwardFull` IS `gidFullG`.**  Two statements, so ONE
     `toBaseCom_seq` (§13) over the two halves already pinned. -/
 theorem gidForwardFull_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt gidGadgets [] (F+10) env
@@ -1096,8 +1096,8 @@ theorem gidForwardFull_lower_G (dim N F : Nat) (env venv : List (String × Nat))
   exact toBaseCom_seq [] venv 0 _ _ _ _
     (gidForwardProp_lower_G dim (N-1) F env venv) (gidLast_lower_G dim (N-1) F env venv)
 
-/-- ★★★★★ **THE FULL CASCADE HAS THE LEGACY'S ACTION**, at every width `≥ 2`.
-    ⚠ Stated at `m+2` because `gidney_adder_forward_faithful_full` is `Gate.I` at `n ≤ 1` — the
+/-- **THE FULL CASCADE HAS THE LEGACY'S ACTION**, at every width `≥ 2`.
+    Stated at `m+2` because `gidney_adder_forward_faithful_full` is `Gate.I` at `n ≤ 1` — the
     same non-uniform base case `ascGate_prop_applyNat` pays for one level down. -/
 theorem gidFullG_applyNat (m : Nat) (f : BasisFn) :
     Gate.applyNat (gidFullG (m+2)) f
@@ -1107,17 +1107,17 @@ theorem gidFullG_applyNat (m : Nat) (f : BasisFn) :
   rfl
 
 
-/-! ## §8 ★★★★★★ THE PATCHED REVERSE CASCADE — a DESCENDING loop, so `downGate`
+/-! ## §8 THE PATCHED REVERSE CASCADE — a DESCENDING loop, so `downGate`
 
-⚠ `gidPropRevPatched` writes `for n > j ≥ 0`, which parses to `unrollDown`/`downFrom` and lowers by
+`gidPropRevPatched` writes `for n > j ≥ 0`, which parses to `unrollDown`/`downFrom` and lowers by
 §12b's `toBaseCom_downFrom_gate` to a `downGate` — the THIRD loop shape, and the one that changes
 the SEED rather than the tail.
 
-★ The legacy `..._reverse_patched` cascade PREPENDS (`| n+2 => seq (int (n+1)) (prop (n+1))`) while
+The legacy `..._reverse_patched` cascade PREPENDS (`| n+2 => seq (int (n+1)) (prop (n+1))`) while
 `downGate` accumulates left with a seed.  Those are different TERMS applying the same cells in the
 same TIME ORDER, so the bridge is again at `applyNat`, not at `gateCom`. -/
 
-/-- ★★★★★ the SEED comes out front.  This is what makes a `downGate` induction possible at all:
+/-- the SEED comes out front.  This is what makes a `downGate` induction possible at all:
     the recursion changes the seed, so the seed has to be generalised before it can be peeled. -/
 theorem applyNat_downGate_seed (gt : Nat → Gate) : ∀ (n : Nat) (seed : Gate) (f : BasisFn),
     Gate.applyNat (downGate gt seed n) f
@@ -1127,7 +1127,7 @@ theorem applyNat_downGate_seed (gt : Nat → Gate) : ∀ (n : Nat) (seed : Gate)
   | zero => intro seed f; rfl
   | succ m ih =>
       intro seed f
-      -- ⚠ BOTH sides carry a `downGate _ _ (m+1)`; the `show` peels BOTH before either `ih`
+      -- BOTH sides carry a `downGate _ _ (m+1)`; the `show` peels BOTH before either `ih`
       --   fires, otherwise the second rewrite has nothing to match on the right.
       show Gate.applyNat (downGate gt (Gate.seq seed (gt m)) m) f
          = Gate.applyNat (downGate gt (Gate.seq Gate.I (gt m)) m) (Gate.applyNat seed f)
@@ -1171,7 +1171,7 @@ theorem gidIntRevPG_applyNat (J : Nat) (f : BasisFn) :
   rw [h]
   rfl
 
-/-- ★★★★★★ **THE DESCENDING TREE HAS THE LEGACY REVERSE CASCADE'S ACTION.** -/
+/-- **THE DESCENDING TREE HAS THE LEGACY REVERSE CASCADE'S ACTION.** -/
 theorem downGate_propRev_applyNat : ∀ (n : Nat) (f : BasisFn),
     Gate.applyNat (downGate gidPropRevCellG Gate.I n) f
       = Gate.applyNat (gidney_adder_forward_with_propagation_reverse_patched n) f := by
@@ -1196,7 +1196,7 @@ theorem downGate_propRev_applyNat : ∀ (n : Nat) (f : BasisFn),
           rfl
 
 
-/-! ## §9 ★★★★★★ THE REVERSE LOWERINGS, AND `gidAdder` — the parse, end to end -/
+/-! ## §9 THE REVERSE LOWERINGS, AND `gidAdder` — the parse, end to end -/
 
 abbrev fprBody : Circ :=
   Circ.ite (GPred.nonzero (GExpr.var "j"))
@@ -1214,8 +1214,8 @@ theorem gidPropRevCell_lower (dim k F : Nat) (env venv : List (String × Nat)) :
       simp only [gidIntRevPG, gidIntRevG, Nat.zero_add]
       exact congrArg some (by simp only [Nat.zero_add]; rfl)
 
-/-- ★★★★★★ **THE PARSE OF `gidPropRevPatched` IS `downGate gidPropRevCellG Gate.I`.**
-    ⚠ A descending loop is `downFrom … Circ.skip`, and its seed lowers to `Com.cskip = gateCom I`. -/
+/-- **THE PARSE OF `gidPropRevPatched` IS `downGate gidPropRevCellG Gate.I`.**
+    A descending loop is `downFrom … Circ.skip`, and its seed lowers to `Com.cskip = gateCom I`. -/
 theorem gidPropRevPatched_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt gidGadgets [] (F+10) env
         (Circ.call "gidPropRevPatched" [GExpr.lit N] MapExpr.idM)).toBaseCom [] dim venv 0
@@ -1227,7 +1227,7 @@ theorem gidPropRevPatched_lower_G (dim N F : Nat) (env venv : List (String × Na
     (fun k => gidPropRevCell_lower dim k F env venv) N Circ.skip Gate.I rfl
 
 def gidLastRevPG : Nat → Gate
-  -- ⚠ the guard comes FIRST in `gidLastRev`, so at trip 0 the parse is `seq skip (CCX)` —
+  -- the guard comes FIRST in `gidLastRev`, so at trip 0 the parse is `seq skip (CCX)` —
   --   the `Gate.I` is on the LEFT.  It is on the RIGHT in `gidLastG`, where the guard is last.
   | 0     => Gate.seq (Gate.seq Gate.I (Gate.CCX 0 1 2)) (Gate.CX 0 2)
   | J + 1 => Gate.seq (Gate.seq (Gate.CX (3*(J+1)-1) (3*(J+1)+2))
@@ -1280,7 +1280,7 @@ theorem gidFullRevPG_applyNat (m : Nat) (f : BasisFn) :
   rw [gidLastRevPG_applyNat m f, downGate_propRev_applyNat (m+1) _]
   rfl
 
-/-! ### ★★★★★★ `gidAdder` — three statements, two `toBaseCom_seq`s -/
+/-! ### `gidAdder` — three statements, two `toBaseCom_seq`s -/
 
 def gidAdderG (n : Nat) : Gate :=
   Gate.seq (gidFullG n) (Gate.seq (gateOfCascade n) (gidFullRevPG n))
@@ -1291,7 +1291,7 @@ theorem gidAdder_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt gidGadgets [] (F+17) env
         (Circ.call "gidAdder" [GExpr.lit N] MapExpr.idM)).toBaseCom [] dim venv 0
       = some (gateCom dim (gidAdderG N)) := by
-  -- ⚠ A `.seq` DECREMENTS FUEL and a three-statement body parses RIGHT-nested as
+  -- A `.seq` DECREMENTS FUEL and a three-statement body parses RIGHT-nested as
   --   `s₁ ⨾ (s₂ ⨾ s₃)`, so from an outer `F+17` the call costs 1, the outer seq 1 and the inner
   --   seq 1: the three statements sit at `F+15`, `F+14`, `F+14`.  ONE fixed fuel cannot serve all
   --   three positions, and the deepest callee here needs `F+14`.
@@ -1310,9 +1310,9 @@ theorem gidAdder_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
       (gidFinalCx_lower_G dim N (F+6) env venv)
       (gidForwardFullRevPatched_lower_G dim N F env venv))
 
-/-- ★★★★★★ **THE PARSE OF `gidAdder` HAS THE LEGACY ADDER'S ACTION.**
+/-- **THE PARSE OF `gidAdder` HAS THE LEGACY ADDER'S ACTION.**
 
-⚠ The legacy top level is LEFT-nested — `seq (seq forward finalCx) reverse` — and the `.prog`'s
+The legacy top level is LEFT-nested — `seq (seq forward finalCx) reverse` — and the `.prog`'s
 three statements parse RIGHT-nested.  §2b is what lets the two meet. -/
 theorem gidAdderG_applyNat (m : Nat) (f : BasisFn) :
     Gate.applyNat (gidAdderG (m+2)) f
@@ -1326,8 +1326,8 @@ theorem gidAdderG_applyNat (m : Nat) (f : BasisFn) :
 
 /-! ## §10 THE CARRY BAND, AND `gidAdder`'s `Gate.WellTyped`
 
-★ The carry band completes the stride-3 triple; `wires_gid_read`/`_target` are §2's other two.
-★ `WellTyped` comes from §12b″'s three loop lemmas plus one `omega` per cell — no induction is
+The carry band completes the stride-3 triple; `wires_gid_read`/`_target` are §2's other two.
+`WellTyped` comes from §12b″'s three loop lemmas plus one `omega` per cell — no induction is
 written here, which is the point of having put them on the rail. -/
 
 theorem wires_gid_carry (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
@@ -1405,24 +1405,24 @@ theorem gidLastRevPG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (hN : 2 ≤ N) :
 theorem gidFullRevPG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (hN : 2 ≤ N) :
     Gate.WellTyped dim (gidFullRevPG N) :=
   ⟨gidLastRevPG_wt dim N hdim hN,
-   -- ⚠ the seed's obligation is `Gate.WellTyped dim Gate.I`, which is DEFINITIONALLY `0 < dim`
+   -- the seed's obligation is `Gate.WellTyped dim Gate.I`, which is DEFINITIONALLY `0 < dim`
    --   but not SYNTACTICALLY: `omega` cannot see through the definition and reports a spurious
    --   counterexample.  The `show` is what hands it a goal it can read.
    downGate_wellTyped gidPropRevCellG (N-1) Gate.I (by show (0:Nat) < dim; omega)
      (fun k hk => gidPropRevCellG_wt dim N hdim k hk)⟩
 
-/-- ★★★★★ `gidAdder`'s parse is WELL TYPED — three components, each from §12b″ plus `omega`. -/
+/-- `gidAdder`'s parse is WELL TYPED — three components, each from §12b″ plus `omega`. -/
 theorem gidAdderG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (hN : 2 ≤ N) :
     Gate.WellTyped dim (gidAdderG N) :=
   ⟨gidFullG_wt dim N hdim hN, gidFinalCx_wt dim N hdim, gidFullRevPG_wt dim N hdim hN⟩
 
 
-/-! ## §11 ★★★★★★ THE ENCODING BRIDGE — `TRANSPLANT.md`'s obligation (A), the only new work
+/-! ## §11 THE ENCODING BRIDGE — `TRANSPLANT.md`'s obligation (A), the only new work
 
-★ The corpus writes three bands; the prior design writes one function `adder_input_F`.  This says
+The corpus writes three bands; the prior design writes one function `adder_input_F`.  This says
 they are THE SAME ASSIGNMENT — a FUNCTION equality, not an agreement on the cells we care about.
 
-⚠ Off the bands both sides must also agree, and there they do for a structural reason rather than a
+Off the bands both sides must also agree, and there they do for a structural reason rather than a
 numeric one: past `3*N` the corpus has written nothing (so `fun _ => false`) and `adder_input_F`'s
 `decide (k / 3 < n)` guard is false.  The stride-3 layout TILES `[0, 3N)` exactly — read, target
 and carry take `k % 3 = 0, 1, 2` — so the `funext` has no uncovered case.  A layout that did not
@@ -1512,9 +1512,9 @@ theorem gidAdder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (N ja jb : Nat)
         rcases (by omega : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2) with h | h | h <;> rw [h] <;> rfl
 
 
-/-! ## §12 ★★★★★★ **THE `gidAdder` ROW** — every §12c input assembled
+/-! ## §12 **THE `gidAdder` ROW** — every §12c input assembled
 
-★ The three `ensures` cell families come straight off `gidney_adder_correct_full`:
+The three `ensures` cell families come straight off `gidney_adder_correct_full`:
     READ band   its third conjunct, per index, directly;
     TARGET band `gidney_target_val_testBit` composed with its second conjunct;
     CARRY band  its fourth conjunct.
@@ -1607,7 +1607,7 @@ theorem gidAdder_correct (F : Nat) (c : Ctx) (dim N : Nat)
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 1 3 N q hq
       refine ⟨by simp only [hqe]; omega, ?_⟩
       simp only [hqe, hact]
-      -- ⚠ the `h` of `gidney_target_val_testBit` must be given EXPLICITLY: in the ← direction it
+      -- the `h` of `gidney_target_val_testBit` must be given EXPLICITLY: in the ← direction it
       --   is the head of the pattern, and a `_` there is a metavariable `rw` refuses.
       rw [show (1:Nat) + 3 * q.2 = target_idx q.2 by unfold target_idx; omega,
           ← gidney_target_val_testBit N
@@ -1622,7 +1622,7 @@ theorem gidAdder_correct (F : Nat) (c : Ctx) (dim N : Nat)
       rw [show (2:Nat) + 3 * q.2 = carry_idx q.2 by unfold carry_idx; omega]
       exact hfull.2.2.2 q.2 hlt
 
-/-- the lowering at the `var` spelling the row's `hC` is written in.  ★ `elabAt` literalises
+/-- the lowering at the `var` spelling the row's `hC` is written in.  `elabAt` literalises
     arguments immediately, so this is DEFEQ to the `lit` form and costs nothing (TRANSPLANT.md). -/
 theorem gidAdder_lower (dim N : Nat) :
     (FormalRV.QParam.elabAt gidGadgets [] 17 [("n", N)]
@@ -1630,7 +1630,7 @@ theorem gidAdder_lower (dim N : Nat) :
       = some (gateCom dim (gidAdderG N)) :=
   gidAdder_lower_G dim N 0 _ _
 
-/-- ★★★★★★ **THE TWO HALVES MEET** for the Gidney adder. -/
+/-- **THE TWO HALVES MEET** for the Gidney adder. -/
 theorem gidAdder_meets_its_spec (F : Nat) (c : Ctx) (dim N : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hN : 2 ≤ N) (hdim : 3*N + 2 ≤ dim) (C : BaseCom dim)
     (hC : (FormalRV.QParam.elabAt gidGadgets [] 17 [("n", N)]
@@ -1641,7 +1641,7 @@ theorem gidAdder_meets_its_spec (F : Nat) (c : Ctx) (dim N : Nat)
   cases hC
   exact gidAdder_correct F c dim N hnc hN hdim
 
-/-- ⚠⚠ ANTI-VACUITY at the SMALLEST legal setting (`n = 2`, `dim = 8`), with `hC` supplied by the
+/-- ANTI-VACUITY at the SMALLEST legal setting (`n = 2`, `dim = 8`), with `hC` supplied by the
     corpus's own lowering rather than assumed. -/
 theorem gidAdder_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((2 : Nat) : ℂ)) :

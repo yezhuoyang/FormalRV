@@ -38,7 +38,7 @@ theorem famCol_single (dim : Nat) {ι : Type} (S : Finset ι) (enc : ι → Nat)
   rw [Finset.sum_eq_single_of_mem p hp (fun q hq hne ↦ by
     rw [if_neg (fun h ↦ hne (henc q hq p hp h)), zero_smul]), if_pos rfl, one_smul]
 
-/-- ★ A family-shaped row, polarized over its amplitude table, moves every pair of input
+/-- A family-shaped row, polarized over its amplitude table, moves every pair of input
 members to the pair of output members once its forgotten band `R` is reset. -/
 theorem family_pair (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (ctx : (Nat → ℂ) → Ctx)
     (C : BaseCom dim) (pre post : Assertion) (R : List Nat)
@@ -66,7 +66,7 @@ theorem family_pair (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (ctx : (Nat �
 open HoareLoop3Coherent (BrInv keyL keyBranch sum_branches)
 open GEWordContract (forgetRest_sum' forgetRest_smul' forgetRest_comm forgetRest_perm)
 
-/-- ★ Branches that differ only on their records `W`, with a per-branch weight `κ m` of one
+/-- Branches that differ only on their records `W`, with a per-branch weight `κ m` of one
 modulus (`2^|W| |κ m|² = 1`), merge into one retained family once `W` is forgotten. -/
 theorem merge_records_signed {dim : Nat} {ι : Type} (W B : List Nat)
     (hW : ∀ w ∈ W, w < dim) (S : Finset ι) (a : ι → ℂ) (κ : Nat → ℂ)

@@ -12,19 +12,19 @@ open FormalRV.QParamSpec.BasisAncillaFreshness
 /-!
 # `Grover.prog` MEETS THE CORPUS RAIL — the AND-chain's VALUE COLUMN
 
-⚠⚠ **NOTHING BOUND THE DESIGN-CORPUS GROVER FILE BEFORE THIS.**  `FormalRV.Examples.Grover.Gadgets.lean` and
+**NOTHING BOUND THE DESIGN-CORPUS GROVER FILE BEFORE THIS.**  `FormalRV.Examples.Grover.Gadgets.lean` and
 `QParamBinding.lean` bind `FormalRV/Examples/Grover/GroverLegacy.spec` and `programs/GroverLegacy.prog` — a DIFFERENT,
 smaller file (3.4 kB vs 8.1 kB) with no `@ id()` maps and no `define` column.  So the eight blocks
 `scripts/surveys/survey_basis_rows.py` counts for `Grover.prog` had no Lean binding at all, and the two
 basis-reachable ones (`andChain`, `andChainRev`) could not even be STATED.  This file binds it.
 
-★ What is proved here is the VALUE half of both rows: the `.prog`'s `andChainBit` recurrence and
+What is proved here is the VALUE half of both rows: the `.prog`'s `andChainBit` recurrence and
 its `Σ`-summed `andChainOut` word, as Nat functions with a `testBit` reading.  The CIRCUIT half
 (the `CCX` fold, the lowering, the two rows) is next — and needs no new machinery: `elab_forRange`
 already handles the NON-ZERO lower bound `for 1 ≤ j < n-2` by emitting cells at `lo + k` with trip
 count `hi - lo`, so §10's `toBaseCom_unrollAsc` applies unchanged.
 
-⚠ **THE FUEL IS `F + (k+2)`, NOT `F + (k+1)`.**  `xorN`'s zero branch is the literal `0`, so it
+**THE FUEL IS `F + (k+2)`, NOT `F + (k+1)`.**  `xorN`'s zero branch is the literal `0`, so it
 costs nothing; `andChainBit`'s zero branch is `bit(y,0) ⊕ bit(x,0)*bit(x,1)` and calls `bit` THREE
 times.  One extra level, uniformly — and getting it wrong shows up only at `k = 0`.
 -/
@@ -38,7 +38,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShor
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 prog_env grGadgets from "FormalRV/Examples/Grover/Grover.prog"
 qparmspec_defs grDefs from "FormalRV/Examples/Grover/Grover.prog"
@@ -256,7 +256,7 @@ theorem gr_acOut_unfold (F : Nat) (c : Ctx) (M X Y : SExpr) :
   rw [gr_acOut_lookup]
   rfl
 
-/-- ★★★★★★ `andChainOut` AS A VALUE.  ⚠ The Σ body calls `andChainBit` at every `j < m`, and the
+/-- `andChainOut` AS A VALUE.  The Σ body calls `andChainBit` at every `j < m`, and the
     DEEPEST of those needs `F + ((m-1)+1) = F + m`; `valN_sum` evaluates the body at the SAME fuel
     as the sum, so the whole thing sits at `F + m + 1` — one for the `andChainOut` unfold. -/
 theorem gr_acOut_value (F : Nat) (c : Ctx) (M X Y : SExpr) (m x y : Nat)
@@ -279,7 +279,7 @@ theorem gr_acOut_value (F : Nat) (c : Ctx) (M X Y : SExpr) (m x y : Nat)
     (fun f => valN_var _ _ _ _ _ rfl) (fun f => valN_var _ _ _ _ _ rfl)
     (fun f => valN_var _ _ _ _ _ rfl)
 
-/-! ## ★★★★★★ **THE `andChain` ROW** — Grover's first, and the corpus's first NON-ZERO-LOWER-BOUND loop
+/-! ## **THE `andChain` ROW** — Grover's first, and the corpus's first NON-ZERO-LOWER-BOUND loop
 
 ```
 gadget andChain[q: anc + n - 2](n, anc):
@@ -288,17 +288,17 @@ gadget andChain[q: anc + n - 2](n, anc):
     CCX(j+1, anc+j-1, anc+j)
 ```
 
-★ A leading cell, then a loop whose lower bound is **1, not 0** — and that needed no new machinery:
+A leading cell, then a loop whose lower bound is **1, not 0** — and that needed no new machinery:
 `elab_forRange` emits cells at `lo + k` with trip count `hi - lo`, so §10's `toBaseCom_unrollAsc`
 applies unchanged and the trip count comes out `n-2-1`.
-⚠ `n-2-1` is NOT definitionally `n-3` at a symbolic `n`; the lowering rewrites it once.
+`n-2-1` is NOT definitionally `n-3` at a symbolic `n`; the lowering rewrites it once.
 
-★ The state argument is POINTWISE and needs BOTH directions at each step: cell `k` reads
+The state argument is POINTWISE and needs BOTH directions at each step: cell `k` reads
 `anc+k` (the previous ancilla, by the induction hypothesis) and `k+2` (an INPUT wire, untouched
 because every target is `≥ anc ≥ n`), and writes `anc+k+1` (fresh, untouched by earlier cells).
 `acFold_off` supplies the two untouched halves.
 
-⚠ **THE `1*j` TRAP, AGAIN.**  A contiguous band is `strideWires _ 1 _`, so a read is at `a + 1*j`.
+**THE `1*j` TRAP, AGAIN.**  A contiguous band is `strideWires _ 1 _`, so a read is at `a + 1*j`.
 Rewriting `i = 0 + 1*i` with a bare `rw` hits the `Nat.testBit jx i` on the RIGHT as well and the
 goal stops being provable — `conv_lhs` is what confines it. -/
 
@@ -326,7 +326,7 @@ theorem ccxLit_lower_G (genv : GadgetEnv) (dim a b t F : Nat) (env venv : List (
     (FormalRV.QParam.elabAt genv [] (F+1) env
         (Circ.CCX (GExpr.lit a) (GExpr.lit b) (GExpr.lit t))).toBaseCom [] dim venv 0
       = some (ccxCom dim a b t) := by
-  show some (Com.embedU (FormalRV.BQAlgo.Gate.toUCom dim
+  show some (Com.embedU (FormalRV.Arithmetic.Gate.toUCom dim
       (Gate.CCX (0+a) (0+b) (0+t)))) = _
   simp only [Nat.zero_add]
   rw [Gate.toUCom_CCX]
@@ -351,7 +351,7 @@ theorem acFold_off (anc : Nat) (g : BasisFn) (w : Nat) :
       rw [acFold_succ, ccxA_off _ _ _ _ w (hw p (by omega))]
       exact ih (fun k hk => hw k (by omega))
 
-/-- ★★★★★★ the AND chain, POINTWISE: after the leading `CCX` and `m` cells, ancilla `anc+j`
+/-- the AND chain, POINTWISE: after the leading `CCX` and `m` cells, ancilla `anc+j`
     holds `andChainBit j`. -/
 theorem acFold_at (n anc x y : Nat) (hn : 3 ≤ n) (hanc : n ≤ anc) (s : BasisFn)
     (hx : ∀ i, i < n → s i = Nat.testBit x i)
@@ -556,7 +556,7 @@ theorem andChain_meets_its_spec (F : Nat) (c : Ctx) (dim n anc : Nat)
   cases hC
   exact andChain_correct F c dim n anc hnc hac hn hanc hdim
 
-/-- ⚠⚠ ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering. -/
+/-- ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering. -/
 theorem andChain_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((3 : Nat) : ℂ)) :
     specTriple grAndChainReq grDefs (F + (3-2) + 2) c 4
@@ -566,7 +566,7 @@ theorem andChain_row_is_satisfiable (F : Nat) (c : Ctx)
   andChain_meets_its_spec F c 4 3 3 hnc hac (by omega) (by omega) (by omega) 0 [] [] _
     (andChain_lower_G 4 3 3 0 [] [])
 
-/-! ## ★★★★★★ **THE `andChainRev` ROW** — the UNCOMPUTE, and Grover's basis column is CLOSED
+/-! ## **THE `andChainRev` ROW** — the UNCOMPUTE, and Grover's basis column is CLOSED
 
 ```
 gadget andChainRev[q: anc + n - 2](n, anc):
@@ -575,25 +575,25 @@ gadget andChainRev[q: anc + n - 2](n, anc):
   CCX(0, 1, anc)
 ```
 
-★ The same cells as `andChain`, in REVERSE, and its `assumes`/`ensures` are `andChain`'s writers
+The same cells as `andChain`, in REVERSE, and its `assumes`/`ensures` are `andChain`'s writers
 SWAPPED — so `acAssumesW` and `acEnsuresW` are both reused verbatim and only the value chain is
 shared work.  Nothing about "reverse" needed a new concept: each `CCX` is its own inverse, and the
 loop simply visits the ancillas top-down.
 
-★ **THE INVARIANT CARRIES BOTH HALVES AT ONCE.**  After `m` reverse cells the TOP `m` ancillas hold
+**THE INVARIANT CARRIES BOTH HALVES AT ONCE.**  After `m` reverse cells the TOP `m` ancillas hold
 `y`'s bits and the rest still hold the chain's, so the statement is an `if m0 - m < j`, not two
 separate lemmas — the step needs the PENDING half at `anc+(m0-1-m)` and the DONE half nowhere else.
 
-⚠ **THE WHOLE ROW IS STATED AT `n = m0 + 3`, DELIBERATELY.**  The cell indices are
+**THE WHOLE ROW IS STATED AT `n = m0 + 3`, DELIBERATELY.**  The cell indices are
 `n-1-j`, `anc+n-3-j`, `anc+n-2-j` with `j = 1+k`, and at a symbolic `n` with truncated subtraction
 every `omega` side condition becomes a case analysis on whether `n ≥ 3`.  Substituting the
 `requires` bound up front makes all of them linear.
 
-⚠ `acRFold_x` NEEDS `m ≤ m0`.  Without it `anc + m0 - k` can truncate to `0` at a large `k` and
+`acRFold_x` NEEDS `m ≤ m0`.  Without it `anc + m0 - k` can truncate to `0` at a large `k` and
 collide with an input wire — the "untouched" claim is then FALSE, not merely unprovable.  omega
 found it.
 
-⚠ `anc + 0` IS definitionally `anc` (`Nat.add` recurses on its SECOND argument), so the `j = 0`
+`anc + 0` IS definitionally `anc` (`Nat.add` recurses on its SECOND argument), so the `j = 0`
 branch needs no conversion — but `rw [show anc = anc + 0 …]` rewrites EVERY `anc`, including the
 ones inside `acRFold anc` and `strideWires anc`, and the goal stops matching.  Normalise the
 HYPOTHESIS with `Nat.add_zero` instead. -/
@@ -631,7 +631,7 @@ theorem acRFold_x (m0 anc x : Nat) (hanc : m0+3 ≤ anc) (s : BasisFn)
   rw [acRFold_off anc m0 s i m (fun k hk => by omega)]
   exact hx i hi
 
-/-- ★★★★★★ the AND chain, UNCOMPUTED.  After `m` reverse cells the TOP `m` ancillas hold `y`'s
+/-- the AND chain, UNCOMPUTED.  After `m` reverse cells the TOP `m` ancillas hold `y`'s
     bits and the rest still hold the chain's; the invariant has to carry BOTH halves. -/
 theorem acRFold_inv (m0 anc x y : Nat) (hanc : m0+3 ≤ anc) (s : BasisFn)
     (hx : ∀ i, i < m0+3 → s i = Nat.testBit x i)
@@ -852,7 +852,7 @@ theorem andChainRev_row_is_satisfiable (F : Nat) (c : Ctx)
     (andChainRev_lower_G 4 0 3 0 [] [])
 
 /-!
-# ★★★★★★ THE `mcz` ROW OF `Grover.prog`, BOTH ARMS
+# THE `mcz` ROW OF `Grover.prog`, BOTH ARMS
 
 `mcz` is the corpus's first Σ-with-amplitudes row: its `assumes` is
 `Σ x < 2^n . α(x) * (|x⟩_q[0,n) ⊗ |0⟩_q[anc, anc+n-2))` and its `ensures` is the same with
@@ -860,20 +860,20 @@ theorem andChainRev_row_is_satisfiable (F : Nat) (c : Ctx)
 `specTriple_of_basis_relabel` cannot state it; it lands in `specTriple`'s state-EQUALITY arm and
 is discharged by Rail §14 `specTriple_of_conjugation`.
 
-★ THE DRIVER'S ARBITRARY `M` IS WHAT MAKES THIS WORK.  The corpus's `andChain` lowers to a
+THE DRIVER'S ARBITRARY `M` IS WHAT MAKES THIS WORK.  The corpus's `andChain` lowers to a
 LEFT-nested `List.range.foldl` and its `andChainRev` to another one, so the composite has no
 `comUnitary` normal form to match against a hand-built right-nested chain.  `ConjBy` (§M2) builds
 `M` compositionally out of the lowering's own shape, and `PermAct` (§M3) reads its basis action off
 the same shape — nothing is ever re-associated.
 
-★ §M10b is the physics, in one line: on a clean-ancilla input word the whole gadget is the SIGN
+§M10b is the physics, in one line: on a clean-ancilla input word the whole gadget is the SIGN
 `(-1)^[x = 2ⁿ-1]`.  §M11/§M12 are bookkeeping over the Σ.
 
-⚠ BOTH ARMS OF THE GADGET'S COMPILE-TIME `if n - 2 ≠ 0` ARE PROVED: `mcz_correct` at `n = m0+3`
+BOTH ARMS OF THE GADGET'S COMPILE-TIME `if n - 2 ≠ 0` ARE PROVED: `mcz_correct` at `n = m0+3`
 (the AND-chain arm) and `mcz_correct_n2` at `n = 2` (the bare `CZ(0,1)`).  Together they cover the
 whole parsed `requires 2 ≤ n ∧ n ≤ anc ∧ anc + n ≤ dim`.
 
-⚠ `ConjBy`/`PermAct`/`conjBy_*`/`permAct_*` (§M2–§M3) are RAIL material, not `mcz` material — they
+`ConjBy`/`PermAct`/`conjBy_*`/`permAct_*` (§M2–§M3) are RAIL material, not `mcz` material — they
 belong in `Corpus/Rail.lean` beside §13 once a second row wants them.
 -/
 
@@ -925,20 +925,20 @@ theorem mcz_lower_G (dim m0 anc F : Nat) (env venv : List (String × Nat)) :
 
 /-- `C`'s channel is conjugation by `M`.
 
-    ⚠ RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+    RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 def ConjBy {dim : Nat} (C : BaseCom dim)
     (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) : Prop :=
   ∀ ρ : DensityMat dim, c_eval C ρ = M * ρ * Matrix.conjTranspose M
 
-/-- ⚠ RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem conjBy_embedU {dim : Nat} (u : BaseUCom dim) : ConjBy (Com.embedU u) (uc_eval u) :=
   fun ρ => c_eval_embedU u ρ
 
-/-- ⚠ RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem conjBy_cskip {dim : Nat} : ConjBy (Com.cskip : BaseCom dim) 1 := by
@@ -946,7 +946,7 @@ theorem conjBy_cskip {dim : Nat} : ConjBy (Com.cskip : BaseCom dim) 1 := by
   show ρ = _
   rw [Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one]
 
-/-- ⚠ RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem conjBy_useq {dim : Nat} {A B : BaseCom dim}
@@ -956,7 +956,7 @@ theorem conjBy_useq {dim : Nat} {A B : BaseCom dim}
   rw [c_eval_useq, hA, hB, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
-/-- ⚠ RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem conjBy_foldl {dim : Nat} (cell : Nat → BaseCom dim)
@@ -975,20 +975,20 @@ theorem conjBy_foldl {dim : Nat} (cell : Nat → BaseCom dim)
 
 /-- `M` sends every basis vector to a basis vector.
 
-    ⚠ RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+    RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 def PermAct {dim : Nat} (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
     (π : BasisFn → BasisFn) : Prop :=
   ∀ g : BasisFn, M * f_to_vec dim g = f_to_vec dim (π g)
 
-/-- ⚠ RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem permAct_one {dim : Nat} : PermAct (1 : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) id := by
   intro g; rw [Matrix.one_mul]; rfl
 
-/-- ⚠ RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem permAct_comp {dim : Nat} {MA MB : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ}
@@ -997,7 +997,7 @@ theorem permAct_comp {dim : Nat} {MA MB : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim))
   intro g
   rw [Matrix.mul_assoc, hA, hB]
 
-/-- ⚠ RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem permAct_ccx {dim : Nat} (a b t : Nat) (ha : a < dim) (hb : b < dim) (ht : t < dim)
@@ -1009,7 +1009,7 @@ theorem permAct_ccx {dim : Nat} (a b t : Nat) (ha : a < dim) (hb : b < dim) (ht 
   rw [h]
   rfl
 
-/-- ⚠ RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem permAct_foldl {dim : Nat} (mc : Nat → Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
@@ -1321,13 +1321,13 @@ theorem toVec_sumN (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   rw [toVec_sum]
   exact congrArg List.sum (map_flatMap_singleton _ _ _)
 
--- ★ `mul_list_sum` MOVED to `BasisRail` (2026-08-26): a two-line matrix fact that
+-- `mul_list_sum` MOVED to `BasisRail` (2026-08-26): a two-line matrix fact that
 --   `Gidney2025.prog`'s `cxCascade` needed too.  Resolved through this file's
 --   `open … BasisRail`.
 
 /-! ## §M10b THE `mcz` MATRIX ON THE INPUT BAND — the whole physical content, once -/
 
-/-- ★★★★★★ the `mcz` matrix is a PURE SIGN on a clean-ancilla input word, and the sign is
+/-- the `mcz` matrix is a PURE SIGN on a clean-ancilla input word, and the sign is
     `-1` exactly at the all-ones word. -/
 theorem mczMat_on_input_band (dim m0 anc j : Nat)
     (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) (hjlt : j < 2^(m0+3)) :
@@ -1353,7 +1353,7 @@ theorem mczMat_on_input_band (dim m0 anc j : Nat)
   · rw [if_pos ((mcz_sign_iff m0 j hjlt).mpr hje), if_pos hje]
   · rw [if_neg (fun h => hje ((mcz_sign_iff m0 j hjlt).mp h)), if_neg hje]
 
-/-- ⚠⚠ ANTI-VACUITY: the sign really IS `-1` somewhere, so `mczMat` is not the identity and
+/-- ANTI-VACUITY: the sign really IS `-1` somewhere, so `mczMat` is not the identity and
     the row is not a fixed-point claim. -/
 theorem mczMat_is_not_the_identity (dim m0 anc : Nat)
     (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) :
@@ -1364,7 +1364,7 @@ theorem mczMat_is_not_the_identity (dim m0 anc : Nat)
   have h1 : 1 ≤ 2^(m0+3) := Nat.one_le_two_pow
   rw [mczMat_on_input_band dim m0 anc (2^(m0+3)-1) hanc hdim (by omega), if_pos rfl]
 
-/-- ⚠⚠ ANTI-VACUITY on the SPEC side: the parsed `ensures` amplitude really is the NEGATION of
+/-- ANTI-VACUITY on the SPEC side: the parsed `ensures` amplitude really is the NEGATION of
     the `assumes` amplitude at the marked word — `grvMcz` is not the identity either. -/
 theorem grvMcz_flips_the_marked_amplitude (F : Nat) (c : Ctx) (n : Nat)
     (hn : c.lookupVar "n" = ((n : Nat) : ℂ))
@@ -1472,7 +1472,7 @@ theorem mcz_meets_its_spec (F : Nat) (c : Ctx) (dim m0 anc : Nat)
   cases hC
   exact mcz_correct F c dim m0 anc hnc hac hanc hdim
 
-/-- ⚠⚠ ANTI-VACUITY at a real setting, `hC` supplied from the corpus's own lowering. -/
+/-- ANTI-VACUITY at a real setting, `hC` supplied from the corpus's own lowering. -/
 theorem mcz_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((0+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((3 : Nat) : ℂ)) :
     specTriple grMczReq grDefs (F+3) c 6
@@ -1485,7 +1485,7 @@ theorem mcz_row_is_satisfiable (F : Nat) (c : Ctx)
 abbrev mczWitCtx : Ctx :=
   { vars := [("n", ((3:Nat):ℂ)), ("anc", ((3:Nat):ℂ)), ("dim", ((6:Nat):ℂ))] }
 
-/-- ⚠⚠ the anti-vacuity companion: `mcz_row_is_satisfiable`'s environment is not merely
+/-- the anti-vacuity companion: `mcz_row_is_satisfiable`'s environment is not merely
     consistent, it SATISFIES the block's own `requires` (`2 ≤ 3`, `3 ≤ 3`, `3 + 3 ≤ 6`). -/
 theorem mcz_requires_is_satisfiable :
     SProp'.holds grDefs (0+3) mczWitCtx grMczReq.requires := by
@@ -1680,7 +1680,7 @@ theorem mcz_n2_row_holds_at_the_witness :
 #print axioms mcz_n2_requires_is_satisfiable
 #print axioms mcz_n2_row_holds_at_the_witness
 
-/-! ## §M16 ⚠⚠ A WITNESS WHERE THE AND-CHAIN LOOP ACTUALLY RUNS, AND THE `∀α` `requires`
+/-! ## §M16 A WITNESS WHERE THE AND-CHAIN LOOP ACTUALLY RUNS, AND THE `∀α` `requires`
 
 `mcz_row_holds_at_the_witness` above sits at `n = 3`, i.e. `m0 = 0`, where the AND-chain's
 `(List.range m0).foldl` is the EMPTY fold — the loop body is never entered, so that witness alone
@@ -1690,7 +1690,7 @@ CONSTRUCTED rather than hypothesised while the lowering is SUPPLIED rather than 
 abbrev mczWitCtxL : Ctx :=
   { vars := [("n", ((4:Nat):ℂ)), ("anc", ((4:Nat):ℂ)), ("dim", ((8:Nat):ℂ))] }
 
-/-- ⚠⚠ THE LOAD-BEARING ANTI-VACUITY WITNESS: `n = 4`, so `m0 = 1` and the chain's `List.range m0`
+/-- THE LOAD-BEARING ANTI-VACUITY WITNESS: `n = 4`, so `m0 = 1` and the chain's `List.range m0`
     really has a cell.  The lowering is produced here, not assumed. -/
 theorem mcz_row_holds_at_a_real_loop_cell :
     ∃ C : BaseCom 8,
@@ -1743,7 +1743,7 @@ theorem mcz_n2_pre_holds_at_the_witness : grMczReq.pre grDefs (0+3) mczWitCtx2 :
 -- ===================== PASTE FROM HERE INTO Corpus/Grover/Proof.lean =====================
 
 /-!
-# ★★★★★★ THE `groverOracle` ROW OF `Grover.prog`, BOTH ARMS
+# THE `groverOracle` ROW OF `Grover.prog`, BOTH ARMS
 
 ```
 gadget groverOracle[q: anc + n - 2](n, s, anc):
@@ -1760,32 +1760,32 @@ gadget groverOracle[q: anc + n - 2](n, s, anc):
 moved from `2ⁿ-1` to `s`: `grvMark(s, α)(x) = α(x) − 2·δ(x,s)·α(s)`.  Its `assumes` writer is
 `mcz`'s VERBATIM (`mczW` / `mczKet` are reused unchanged), so everything new here is the mask.
 
-★ **THE ROW IS PROVED ONCE, AT A SYMBOLIC `n`.**  `groverOracle_correct_of_kernel` takes the
+**THE ROW IS PROVED ONCE, AT A SYMBOLIC `n`.**  `groverOracle_correct_of_kernel` takes the
 sandwiched kernel as a PARAMETER — a `BaseCom`, its conjugating matrix, and one hypothesis saying
 the matrix is the sign "every one of the `n` input wires is set" — and both arms of `mcz`'s own
 compile-time `if n - 2 ≠ 0` are then instantiations of it (§O9).  Nothing about the mask, the Σ or
 `grvMark` is proved twice.
 
-★ **THE SIGN IS CARRIED ON BITS, NOT ON A NUMBER.**  `mczMat_on_input_band` (§M10b) is stated at
+**THE SIGN IS CARRIED ON BITS, NOT ON A NUMBER.**  `mczMat_on_input_band` (§M10b) is stated at
 the literal word `writeBits (strideWires 0 1 n) x 0`; the MASKED state is not that term, and
 manufacturing the masked NUMBER `x ⊕ ((2ⁿ-1) ⊕ s)` would drag `Nat.xor` bounds in for nothing.
 `acFold_conj` (§O4) restates the AND-chain's top ancilla as the CONJUNCTION of the low wires — a
 statement about `BasisFn`s — and `mczMat_sign_bits` takes the marker as a `Bool` PARAMETER with an
 `↔` characterisation, so the oracle simply supplies `decide (x = s)`.
 
-★ `oracleMat_act` (§O7) is `Grover.L1.BasisAct.conj_perm`'s content on the corpus rail's own
+`oracleMat_act` (§O7) is `Grover.L1.BasisAct.conj_perm`'s content on the corpus rail's own
 `ConjBy`/`PermAct` pair (`GroverIterate.lean:236` is stated over `Square dim`/`BasisAct`, a
 different column that the rail does not import).  The mask cancels because `maskFold_involutive`,
 which is proved POINTWISE — the cells commute, and a fold-level involution argument would have had
 to say so.
 
-⚠ **THE `.prog`'s `if (s >> i) % 2 = 0:` PARSES WITH THE BRANCHES SWAPPED.**  `Parser.lean:1029`
+**THE `.prog`'s `if (s >> i) % 2 = 0:` PARSES WITH THE BRANCHES SWAPPED.**  `Parser.lean:1029`
 returns `(GPred.testBit s i, NEGATED)` and `Parser.lean:1222` turns the polarity bit into
 `Circ.ite p b a`, so the parse is `ite (testBit s i) skip (X i)` — `skip` in the THEN arm.  Reading
 the source text instead of the parse would have produced the mask with the polarity flipped, and
 `maskCell_lower_G` REFUSES that (checked as a negative control).
 
-⚠ Both `_lower` pins are at `off = 0`, like every other row in this lane: they compose
+Both `_lower` pins are at `off = 0`, like every other row in this lane: they compose
 `mcz_lower_G`, which is itself stated only at `0`.  Generalising the offset is a `mcz`/`andChain`
 change, not a `groverOracle` one.
 -/
@@ -1812,7 +1812,7 @@ def xA (q : Nat) (f : BasisFn) : BasisFn := update f q (!f q)
 
 noncomputable abbrev xCom (dim q : Nat) : BaseCom dim := Com.embedU (BaseUCom.X q)
 
-/-- the mask CELL: an `X` exactly where `s`'s bit is ZERO.  ⚠ `Com.cskip` sits in the `testBit`
+/-- the mask CELL: an `X` exactly where `s`'s bit is ZERO.  `Com.cskip` sits in the `testBit`
     arm because that is where the PARSE puts it — see the header. -/
 noncomputable def maskCell (dim s k : Nat) : BaseCom dim :=
   if Nat.testBit s k then Com.cskip else xCom dim k
@@ -1840,7 +1840,7 @@ theorem maskCom_conj (dim s n : Nat) : ConjBy (maskCom dim s n) (maskMat dim s n
       · rw [if_neg hb, if_neg hb]; exact conjBy_embedU _)
     (List.range n) _ _ conjBy_cskip
 
-/-- the `X` companion of §M3's `permAct_ccx`.  ⚠ RAIL MATERIAL, like the rest of §M2–§M3. -/
+/-- the `X` companion of §M3's `permAct_ccx`.  RAIL MATERIAL, like the rest of §M2–§M3. -/
 theorem permAct_x {dim : Nat} (q : Nat) (hq : q < dim) :
     PermAct (uc_eval (BaseUCom.X q : BaseUCom dim)) (xA q) := by
   intro g
@@ -1903,7 +1903,7 @@ theorem maskFold_ge (s : Nat) (g : BasisFn) (n w : Nat) (hw : n ≤ w) :
     maskFold s n g w = g w :=
   maskFold_off s g w n (fun hm => absurd (List.mem_range.mp hm) (by omega))
 
-/-- ★★★★★ the X-mask, READ OFF: inside the band a wire is flipped exactly where `s` is ZERO. -/
+/-- the X-mask, READ OFF: inside the band a wire is flipped exactly where `s` is ZERO. -/
 theorem maskFold_at (s : Nat) (g : BasisFn) :
     ∀ n i, i < n → maskFold s n g i = xor (g i) (!Nat.testBit s i) := by
   intro n
@@ -1925,7 +1925,7 @@ theorem maskFold_at (s : Nat) (g : BasisFn) :
       · rw [maskAct_off _ _ _ _ hip]
         exact ih i (by omega)
 
-/-- ★ the hypothesis `conj_perm` consumes — proved POINTWISE, because the cells commute. -/
+/-- the hypothesis `conj_perm` consumes — proved POINTWISE, because the cells commute. -/
 theorem maskFold_involutive (s n : Nat) (g : BasisFn) :
     maskFold s n (maskFold s n g) = g := by
   funext w
@@ -1939,11 +1939,11 @@ theorem maskFold_involutive (s n : Nat) (g : BasisFn) :
 theorem xLit_lower_G (genv : GadgetEnv) (dim q F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt genv [] (F+1) env (Circ.X (GExpr.lit q))).toBaseCom [] dim venv 0
       = some (xCom dim q) := by
-  show some (Com.embedU (FormalRV.BQAlgo.Gate.toUCom dim (Gate.X (0+q)))) = _
+  show some (Com.embedU (FormalRV.Arithmetic.Gate.toUCom dim (Gate.X (0+q)))) = _
   simp only [Nat.zero_add]
   rw [Gate.toUCom_X]
 
-/-- ★★★★★★ **THE COMPILE-TIME `if` INSIDE A LOOP BODY.**  `elab_ite` resolves the predicate at
+/-- **THE COMPILE-TIME `if` INSIDE A LOOP BODY.**  `elab_ite` resolves the predicate at
     elaboration time against the loop's own binding of `i`, so the cell is a `BaseCom`-level `if`
     on `Nat.testBit s k` and nothing conditional survives into the circuit. -/
 theorem maskCell_lower_G (dim s k F : Nat) (env venv : List (String × Nat)) :
@@ -2026,7 +2026,7 @@ theorem groverOracle_lower_G_n2 (dim s anc F : Nat) (env venv : List (String × 
 
 /-! ## §O5 the SIGN KERNEL, ON BITS -/
 
-/-- ★★★★★★ the AND chain's TOP ancilla is the CONJUNCTION of the low wires — stated on BITS, so
+/-- the AND chain's TOP ancilla is the CONJUNCTION of the low wires — stated on BITS, so
     no `Nat` has to be manufactured for the X-MASKED word.  (`acFold_at` gives the same fact
     against a NUMBER `x`; the masked state has no such number to hand.) -/
 theorem acFold_conj (m0 anc : Nat) (hanc : m0+3 ≤ anc) (g : BasisFn)
@@ -2066,9 +2066,9 @@ theorem acFold_conj (m0 anc : Nat) (hanc : m0+3 ≤ anc) (g : BasisFn)
       · intro h
         exact ⟨h (p+2) (by omega), fun i hi => h i (by omega)⟩
 
-/-- ★★★★★★ **THE `mcz` KERNEL, ON BITS.**  On a clean-ancilla assignment the whole AND-chain /
+/-- **THE `mcz` KERNEL, ON BITS.**  On a clean-ancilla assignment the whole AND-chain /
     `CZ` / uncompute sandwich is the SIGN `-1` exactly when every one of the `n` input wires is
-    set.  ★ The marker is a `Bool` PARAMETER plus its `↔` characterisation, so a caller may supply
+    set.  The marker is a `Bool` PARAMETER plus its `↔` characterisation, so a caller may supply
     any decision procedure it likes — the oracle supplies `decide (x = s)`, and no `Decidable`
     instance for a `∀ i < n` has to be conjured inside an `if`. -/
 theorem mczMat_sign_bits (dim m0 anc : Nat) (hanc : m0+3 ≤ anc) (hdim : anc+(m0+3) ≤ dim)
@@ -2144,7 +2144,7 @@ theorem gr_grvMark_value (F : Nat) (c : Ctx) (sv j : Nat)
       valN_lit, toN_cast, toN_cast, hc2a]
   norm_num
 
-/-- ⚠⚠ ANTI-VACUITY on the SPEC side: at the marked word the parsed `ensures` amplitude really is
+/-- ANTI-VACUITY on the SPEC side: at the marked word the parsed `ensures` amplitude really is
     the NEGATION of the `assumes` amplitude, so `grvMark` is not the identity. -/
 theorem grvMark_flips_the_marked_amplitude (F : Nat) (c : Ctx) (sv : Nat)
     (hs : c.lookupVar "s" = ((sv : Nat) : ℂ))
@@ -2169,7 +2169,7 @@ theorem eq_of_lowBits (n x y : Nat) (hx : x < 2^n) (hy : y < 2^n)
 
 /-! ## §O7 the CONJUGATED sign, and ONE BRANCH of the Σ -/
 
-/-- ★★★★★★ `X-mask ⨾ K ⨾ X-mask` is the kernel's sign RE-INDEXED, and the mask cancels because it
+/-- `X-mask ⨾ K ⨾ X-mask` is the kernel's sign RE-INDEXED, and the mask cancels because it
     is its own inverse.  This is `Grover.L1.BasisAct.conj_perm`'s content on the corpus rail's own
     `PermAct`/`ConjBy` pair. -/
 theorem oracleMat_act (dim s n : Nat) (hn : n ≤ dim)
@@ -2273,7 +2273,7 @@ theorem oracle_branch (F : Nat) (dim n s anc j : Nat) (cx : Ctx)
 /-! ## §O8 THE ROW, ONCE, AT A SYMBOLIC `n` -/
 
 set_option maxHeartbeats 4000000 in
-/-- ★★★★★★ **THE `groverOracle` ROW, KERNEL-PARAMETRIC.**  Everything that is about the ORACLE —
+/-- **THE `groverOracle` ROW, KERNEL-PARAMETRIC.**  Everything that is about the ORACLE —
     the X-mask, the Σ, `grvMark` — is here, at a symbolic `n`; everything that is about the
     MULTI-CONTROLLED `Z` is in the `hsign` hypothesis.  Both arms of `mcz`'s compile-time
     `if n - 2 ≠ 0` are instantiations (§O9). -/
@@ -2363,7 +2363,7 @@ theorem groverOracle_meets_its_spec_n2 (F : Nat) (c : Ctx) (dim s anc : Nat)
 
 /-! ## §O10 ANTI-VACUITY -/
 
-/-- ⚠⚠ THE CIRCUIT SIDE: the oracle really is `-1` at the SEARCHED word `s` — so `oracleMat` is
+/-- THE CIRCUIT SIDE: the oracle really is `-1` at the SEARCHED word `s` — so `oracleMat` is
     not the identity, the mask is not cancelling the sign, and the row is not a fixed-point
     claim. -/
 theorem groverOracle_flips_the_marked_word (dim m0 s anc : Nat)
@@ -2392,7 +2392,7 @@ theorem groverOracle_flips_the_marked_word (dim m0 s anc : Nat)
       (mczMat_sign_bits dim m0 anc hanc hdim _ hy true ⟨fun _ => hall, fun _ => rfl⟩)
   simpa using h
 
-/-- ⚠⚠ **THE PARAMETER POINT, AND WHY IT IS REAL.**  `n = 4`, i.e. `m0 = 1`, so the AND-chain's
+/-- **THE PARAMETER POINT, AND WHY IT IS REAL.**  `n = 4`, i.e. `m0 = 1`, so the AND-chain's
     `List.range m0` really has a cell (at `n = 3` it is the EMPTY fold and no chain cell would be
     exercised).  `s = 5 = 0b0101`, so the X-mask's compile-time `if` takes BOTH arms — `X` on wires
     1 and 3, nothing on wires 0 and 2 — and a mask that was constantly-`skip` or constantly-`X`
@@ -2406,7 +2406,7 @@ theorem grOracleWit_mask_takes_both_arms :
     maskCell 8 5 2 = (Com.cskip : BaseCom 8) ∧ maskCell 8 5 3 = xCom 8 3 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- ⚠⚠ THE LOAD-BEARING ANTI-VACUITY WITNESS: the lowering is PRODUCED here, not assumed, and the
+/-- THE LOAD-BEARING ANTI-VACUITY WITNESS: the lowering is PRODUCED here, not assumed, and the
     `Ctx` is CONSTRUCTED rather than hypothesised. -/
 theorem groverOracle_row_holds_at_a_real_loop_cell :
     ∃ C : BaseCom 8,
@@ -2630,7 +2630,7 @@ theorem bandAssign_bandIdx (n : Nat) (g : BasisFn) (hg : ∀ w, n ≤ w → g w 
 noncomputable def gdMid (dim n m0 anc : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
   xBandMat dim n * mczMat dim m0 anc * xBandMat dim n
 
-/-- ⚠ `MidSpecOffBandZero`'s `±1` is at **ℤ** (`zsmul`); the corpus's `mczMat_on_input_band`
+/-- `MidSpecOffBandZero`'s `±1` is at **ℤ** (`zsmul`); the corpus's `mczMat_on_input_band`
     delivers a **ℂ** scalar.  This is the one-line bridge. -/
 theorem zsmul_pm_one {dim : Nat} (P : Prop) [Decidable P]
     (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
@@ -2704,7 +2704,7 @@ theorem gdMat_on_input_band (dim m0 anc j : Nat)
 
 /-! ## §D7 `grvNegDiffuse`, AS A VALUE -/
 
-/-- ⚠ `QParamEval` ships `evalF_mul_any`/`evalF_sub_any`/`evalF_neg_any` but NO `div` arm. -/
+/-- `QParamEval` ships `evalF_mul_any`/`evalF_sub_any`/`evalF_neg_any` but NO `div` arm. -/
 theorem gr_evalF_div (F : Nat) (c : Ctx) (a b : SExpr) :
     SExpr.evalF grDefs F c (SExpr.div a b)
       = SExpr.evalF grDefs F c a / SExpr.evalF grDefs F c b := by
@@ -2878,7 +2878,7 @@ theorem foldl_add_eq_sum (f : Nat → ℂ) : ∀ N : Nat,
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih,
           Finset.sum_range_succ]
 
-/-- ★★★★★ **THE DIFFUSION IS NOT DIAGONAL, SO THE ROW CANNOT CLOSE BRANCHWISE.**  Every branch's
+/-- **THE DIFFUSION IS NOT DIAGONAL, SO THE ROW CANNOT CLOSE BRANCHWISE.**  Every branch's
     image carries the WHOLE band sum; this is the one identity that puts them back together. -/
 theorem gd_sum_identity {dim : Nat} (N : Nat) (a : Nat → ℂ)
     (v : Nat → Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (K : ℂ) :
@@ -2891,7 +2891,7 @@ theorem gd_sum_identity {dim : Nat} (N : Nat) (a : Nat → ℂ)
 /-! ## §D11 THE ROW -/
 
 set_option maxHeartbeats 4000000 in
-/-- ★★★★★★ **THE `groverDiffusion` DRIVER.**  Every step that is about the PARSE — the `∀α`
+/-- **THE `groverDiffusion` DRIVER.**  Every step that is about the PARSE — the `∀α`
     binder, the `Σ x < 2ⁿ`, the parsed writer, the `grvNegDiffuse` value chain — is discharged
     here, at an ARBITRARY `n ≥ 2` and an ARBITRARY matrix.  A caller owes exactly two facts: the
     circuit conjugates by `M`, and `M` reflects about the band's uniform vector.  Both arms of the
@@ -2985,7 +2985,7 @@ theorem groverDiffusion_meets_its_spec (F : Nat) (c : Ctx) (dim m0 anc : Nat)
 
 /-! ## §D13 …AT A WITNESS WHERE EVERY LOOP IN THE GADGET REALLY RUNS
 
-⚠ `n = 3` (`m0 = 0`) would already exercise the two H bands and the two X bands (3 cells each),
+`n = 3` (`m0 = 0`) would already exercise the two H bands and the two X bands (3 cells each),
 but the `mcz` it wraps degenerates there: its AND-chain fold is `List.range 0`.  `n = 4` runs
 every loop in the block — 4 H cells, 4 X cells, one AND-chain cell, one reverse cell — and the
 `Σ x < 2⁴` of the assumes/ensures has 16 branches. -/
@@ -3019,7 +3019,7 @@ theorem groverDiffusion_pre_holds_at_a_real_loop_cell : grDiffReq.pre grDefs (0+
 
 `groverDiffusion`'s `requires` is `2 ≤ n`, and at `n = 2` the `mcz` it wraps compiles to
 `CZ(0, 1)` with no ancilla at all.  Stating the row only at `n = m0+3` would leave a third of the
-`requires` unproved, so the second arm is discharged here from the SAME driver.  ★ Note it needs
+`requires` unproved, so the second arm is discharged here from the SAME driver.  Note it needs
 NO off-band-zero hypothesis: the bare `CZ` is diagonal on every label, so this arm inhabits the
 FULL middle spec and `MidSpecOffBandZero` is obtained by forgetting the hypothesis. -/
 
@@ -3154,14 +3154,14 @@ theorem groverDiffusion_n2_pre_holds_at_the_witness : grDiffReq.pre grDefs (0+2)
            (valN_add _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
            (valN_var _ _ _ _ _ rfl) (by omega)⟩
 
-/-! ## §D15 ⚠⚠ THE TWO ANTI-VACUITY CONTROLS
+/-! ## §D15 THE TWO ANTI-VACUITY CONTROLS
 
 The row is an EQUALITY between two states, and an equality is cheap if either side is secretly
 the identity.  Both sides are checked here: the middle really carries `-1` at the all-zero band
 word (so `gdMid` is a reflection, not `I`), and the parsed `ensures` amplitude really differs from
 the parsed `assumes` amplitude at a legal `α` (so `grvNegDiffuse` is not the identity either). -/
 
-/-- ⚠⚠ CIRCUIT SIDE: the X-masked `mcz` really is `-1` on the all-zero word. -/
+/-- CIRCUIT SIDE: the X-masked `mcz` really is `-1` on the all-zero word. -/
 theorem gdMid_flips_the_zero_word (dim m0 anc : Nat)
     (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) :
     gdMid dim (m0+3) m0 anc * f_to_vec dim (fun _ => false)
@@ -3174,7 +3174,7 @@ abbrev flatCtx (n j : Nat) : Ctx :=
   { vars := [("n", ((n : Nat) : ℂ)), ("x", ((j : Nat) : ℂ))],
     amps := [("α", fun _ => (1 : ℂ))] }
 
-/-- ⚠⚠ SPEC SIDE: at the flat family `α ≡ 1` the parsed `ensures` amplitude is `-1`, not `1` —
+/-- SPEC SIDE: at the flat family `α ≡ 1` the parsed `ensures` amplitude is `-1`, not `1` —
     so the `ensures` is not a restatement of the `assumes`. -/
 theorem grvNegDiffuse_is_not_the_identity (F n j : Nat) :
     SExpr.evalF grDefs (F+2) (flatCtx n j)
@@ -3194,7 +3194,7 @@ theorem grvNegDiffuse_is_not_the_identity (F n j : Nat) :
 
 /-! ## §D16 the row at the witness, in the `_row_is_satisfiable` shape -/
 
-/-- ⚠⚠ ANTI-VACUITY at a real setting, `hC` supplied from the corpus's own lowering. -/
+/-- ANTI-VACUITY at a real setting, `hC` supplied from the corpus's own lowering. -/
 theorem groverDiffusion_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((1+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((4 : Nat) : ℂ)) :
     specTriple grDiffReq grDefs (F+2) c 8 (gdCom 8 (1+3) (mczCom 8 1 4)) :=
@@ -3219,17 +3219,17 @@ theorem groverDiffusion_row_is_satisfiable (F : Nat) (c : Ctx)
 #print axioms gdMid_flips_the_zero_word
 #print axioms grvNegDiffuse_is_not_the_identity
 
-/-! ## §16 ★★★★ THE THREE REMAINING GROVER BLOCKS, **BOUND** — and their arms, pinned
+/-! ## §16 THE THREE REMAINING GROVER BLOCKS, **BOUND** — and their arms, pinned
 
-⚠⚠ **THESE THREE ROWS WERE NOT "UNPROVED". THEY WERE UNSTATABLE.**  `specTriple <Req> …` needs a
+**THESE THREE ROWS WERE NOT "UNPROVED". THEY WERE UNSTATABLE.**  `specTriple <Req> …` needs a
 `Req`, and until this section `Grover.prog`'s `groverStep`, `groverIterate` and `groverProgram`
 had NO `qparmspec_def` anywhere in the tree — so no theorem about them could be written down at
 all.  The survey counted them as ordinary open rows and every handoff costed them as glue.
 `scripts/surveys/survey_basis_rows.py` now separates the two grades and names them.
 
-★ Binding them is also the only compiled proof that the blocks PARSE.  All three elaborate.
+Binding them is also the only compiled proof that the blocks PARSE.  All three elaborate.
 
-★★ **THE PINS BELOW ARE THE POINT, NOT DECORATION.**  Each is `rfl` against the `qparmspec_def`
+**THE PINS BELOW ARE THE POINT, NOT DECORATION.**  Each is `rfl` against the `qparmspec_def`
 constant, so it states what the FILE says — and it is what turns a `.prog` edit, or a change to
 `Parser.lean` underneath, from a silent re-meaning into a RED build.  (`Grover.prog` was edited
 at `e4bb41dc` and `prog-edit-does-not-invalidate-the-olean` means a green build can be reading the
@@ -3239,12 +3239,12 @@ qparmspec_def grStepReq    from "FormalRV/Examples/Grover/Grover.prog" for "grov
 qparmspec_def grIterReq    from "FormalRV/Examples/Grover/Grover.prog" for "groverIterate"
 qparmspec_def grProgramReq from "FormalRV/Examples/Grover/Grover.prog" for "groverProgram"
 
-/-- ★ the two gadget blocks open with the AMPLITUDE binder `∀α`; the PROGRAM opens with none. -/
+/-- the two gadget blocks open with the AMPLITUDE binder `∀α`; the PROGRAM opens with none. -/
 theorem grStep_binders    : grStepReq.binders    = [("α", none)] := rfl
 theorem grIter_binders    : grIterReq.binders    = [("α", none)] := rfl
 theorem grProgram_binders : grProgramReq.binders = []            := rfl
 
-/-! ### §16a ★★★★★ **WHICH `specTriple` ARM EACH ROW TAKES — one `rfl` decides the bucket**
+/-! ### §16a **WHICH `specTriple` ARM EACH ROW TAKES — one `rfl` decides the bucket**
 
 `specTriple` dispatches on `Assertion.asWriter ensures`: `some w` is BAND STABILISATION (a
 measurement on wires the `ensures` does not name is harmless), `none` is a FULL `dim`-wire
@@ -3252,7 +3252,7 @@ rank-one DENSITY EQUALITY.  For a block that MEASURES, the `none` arm is false b
 the record band carries a mixture the `ensures` grammar cannot name.  So this pair of facts, and
 not a reading of the gadget body, is what sorts a row into "reachable" or "blocked". -/
 
-/-- ⚠ `none` arm — but `groverStep` does NOT measure, so the equality is sound for it.  ★ An
+/-- `none` arm — but `groverStep` does NOT measure, so the equality is sound for it.  An
     EQUALITY composes by transitivity, which is exactly the route: `groverOracle ⨾ groverDiffusion`. -/
 theorem grStep_ensures_is_not_a_writer :
     grStepReq.ensures.map (fun a => (Assertion.asWriter a).isSome) = some false := rfl
@@ -3260,7 +3260,7 @@ theorem grStep_ensures_is_not_a_writer :
 theorem grIter_ensures_is_not_a_writer :
     grIterReq.ensures.map (fun a => (Assertion.asWriter a).isSome) = some false := rfl
 
-/-- ★★★ **AND THE PROGRAM IS THE OTHER WAY ROUND.**  `groverProgram` measures every data wire and
+/-- **AND THE PROGRAM IS THE OTHER WAY ROUND.**  `groverProgram` measures every data wire and
     conditionally resets it, yet its `ensures` is the bare writer `|0⟩_q[0, rec+n)` — so it takes
     the STABILISATION arm, which ignores the record band.  That is why a measuring PROGRAM is
     reachable while the measuring gadget `gadgetPaper` is not: the difference is the shape of the
@@ -3268,7 +3268,7 @@ theorem grIter_ensures_is_not_a_writer :
 theorem grProgram_ensures_is_a_writer :
     grProgramReq.ensures.map (fun a => (Assertion.asWriter a).isSome) = some true := rfl
 
-/-! ### §16b ⚠ `groverStep` and `groverIterate` are NOT equal as blocks — the transfer is at the
+/-! ### §16b `groverStep` and `groverIterate` are NOT equal as blocks — the transfer is at the
 OBLIGATION
 
 The two blocks are written identically in `Grover.prog` (bodies and spec columns alike), and a
@@ -3276,7 +3276,7 @@ handoff recorded them as "field-for-field equal".  **They are not**: `grStepReq 
 NOT a definitional equality — at minimum the `name` field differs, and `SpecBlock` carries more
 than the three fields the obligation reads.
 
-★ What IS true is better, because it is exactly what a row needs: `specTriple` reads `binders`,
+What IS true is better, because it is exactly what a row needs: `specTriple` reads `binders`,
 `assumes` and `ensures` and nothing else, and those three ARE `rfl`-equal.  So ONE proof discharges
 BOTH rows — via `specTriple_grStep_eq_grIter` below, not via block equality. -/
 
@@ -3285,15 +3285,15 @@ theorem grStep_ensures_eq_grIter  : grStepReq.ensures  = grIterReq.ensures  := r
 theorem grStep_requires_eq_grIter : grStepReq.requires = grIterReq.requires := rfl
 theorem grStep_binders_eq_grIter  : grStepReq.binders  = grIterReq.binders  := rfl
 
-/-- ★★★★★ **ONE PROOF CLOSES BOTH ROWS.**  The two obligations are the SAME `Prop`, definitionally
+/-- **ONE PROOF CLOSES BOTH ROWS.**  The two obligations are the SAME `Prop`, definitionally
     — so whichever of `groverStep` / `groverIterate` is proved first, this transports it to the
-    other with no second argument.  ⚠ Stated as an equality of `Prop`s rather than an `Iff` so it
+    other with no second argument.  Stated as an equality of `Prop`s rather than an `Iff` so it
     can be used by `rw` in either direction. -/
 theorem specTriple_grStep_eq_grIter (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (C : FormalRV.Framework.BaseCom dim) :
     specTriple grStepReq de fuel c dim C = specTriple grIterReq de fuel c dim C := rfl
 
-/-- ⚠⚠ **ANTI-VACUITY FOR §16.**  Every theorem above is an `rfl`, and an `rfl` about a constant
+/-- **ANTI-VACUITY FOR §16.**  Every theorem above is an `rfl`, and an `rfl` about a constant
     that failed to parse would still typecheck if the constant were a default/empty block.  This
     witnesses that the three `Req`s carry REAL content: each has both an `assumes` and an
     `ensures`, and the two gadget blocks really do carry the `∀α` prefix (an empty binder list
@@ -3303,9 +3303,9 @@ theorem grNewRows_are_present :
   && grIterReq.assumes.isSome    && grIterReq.ensures.isSome
   && grProgramReq.assumes.isSome && grProgramReq.ensures.isSome) = true := rfl
 
-/-- ★ and the two binder pins are not the SAME pin: the gadget prefix and the program's really do
+/-- and the two binder pins are not the SAME pin: the gadget prefix and the program's really do
     differ, so `grStep_binders` is not vacuously agreeing with `grProgram_binders`.
-    ⚠ `SpecBlock`/`SExpr` have no `DecidableEq` (a `decide` here fails to synthesise one), so this
+    `SpecBlock`/`SExpr` have no `DecidableEq` (a `decide` here fails to synthesise one), so this
     goes through the two `rfl` pins rather than through a decision procedure. -/
 theorem grStep_binders_ne_grProgram : grStepReq.binders ≠ grProgramReq.binders := by
   rw [grStep_binders, grProgram_binders]
@@ -3317,28 +3317,28 @@ theorem grStep_binders_ne_grProgram : grStepReq.binders ≠ grProgramReq.binders
 #print axioms grProgram_ensures_is_a_writer
 #print axioms specTriple_grStep_eq_grIter
 
-/-! ## §L ★★★★★★ `l1Update` AS A VALUE — the piece `groverStep`/`groverIterate` were missing
+/-! ## §L `l1Update` AS A VALUE — the piece `groverStep`/`groverIterate` were missing
 
-⚠⚠ `l1Update` APPEARED NOWHERE IN THIS FILE: no lookup pin, no unfold, no value lemma — while
+`l1Update` APPEARED NOWHERE IN THIS FILE: no lookup pin, no unfold, no value lemma — while
 every other Grover define has all three.  That, and not the physics, is what left the two step
 rows open.
 
-★ AND THE REASON IT WAS MISSING IS ONE GENERALISATION.  `l1Update`'s body sums `grvMark(s,α)(y)`
+AND THE REASON IT WAS MISSING IS ONE GENERALISATION.  `l1Update`'s body sums `grvMark(s,α)(y)`
 over the `Σ`-binder `y`, but the shipped `gr_grvMark_value` is pinned to the variable `x`, so it
 does not apply to the cell.  `gr_grvMark_unfold` already takes the argument as an arbitrary
 `SExpr`, so `gr_grvMark_value_gen` below is the SAME proof with `X` free.
 
-★ WHAT IT SAYS: `l1Update` is `grvMark` minus twice the marked mean — i.e. `grvNegDiffuse` applied
+WHAT IT SAYS: `l1Update` is `grvMark` minus twice the marked mean — i.e. `grvNegDiffuse` applied
 to the MARKED family, since `−(2·S/2ⁿ − m(x)) = m(x) − 2·S/2ⁿ`.  That identity is exactly why one
 Grover iteration is `groverOracle ⨾ groverDiffusion`, and it was checked numerically (0.000e+00
 over 109200 points) BEFORE any of this was written.
-⚠ It is NOT the nested call `grvNegDiffuse(n, grvMark(s,α))(x)` — that parses with the inner
+It is NOT the nested call `grvNegDiffuse(n, grvMark(s,α))(x)` — that parses with the inner
 `grvMark` as a scalar `.app` and silently drops the oracle, which is the defect `e4bb41dc` deleted.
 The VALUES coincide; the SPELLINGS must not. -/
 
-/-- ★ `gr_grvMark_value` AT AN ARBITRARY ARGUMENT EXPRESSION.
+/-- `gr_grvMark_value` AT AN ARBITRARY ARGUMENT EXPRESSION.
 
-⚠ The shipped `gr_grvMark_value` is pinned to the variable `x`.  `l1Update`'s `Σ` binds `y`, so
+The shipped `gr_grvMark_value` is pinned to the variable `x`.  `l1Update`'s `Σ` binds `y`, so
 its cell is `grvMark(s,α)(y)` and that lemma does not apply.  `gr_grvMark_unfold` already takes
 the argument as an arbitrary `SExpr`, so this is the same proof with `X` free — the generalisation
 the `Σ` needed and the reason `l1Update` had no value chain. -/
@@ -3425,9 +3425,9 @@ theorem gr_markSum_value (F : Nat) (c : Ctx) (bd : SExpr) (sv N : Nat)
   simp only [hcell, markSum]
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★★★ **`l1Update` AS A VALUE** — the piece `groverStep`'s row was missing.
+/-- **`l1Update` AS A VALUE** — the piece `groverStep`'s row was missing.
 
-★ It is `grvMark` minus twice the marked mean, which is exactly `grvNegDiffuse` applied to the
+It is `grvMark` minus twice the marked mean, which is exactly `grvNegDiffuse` applied to the
 MARKED family: `−(2·S/2ⁿ − m(x)) = m(x) − 2·S/2ⁿ`.  That identity is what makes one Grover
 iteration `oracle ⨾ negDiffusion` — verified numerically at 0.000e+00 over 109200 points before
 this was written. -/
@@ -3474,23 +3474,23 @@ theorem gr_l1Update_value (F : Nat) (c : Ctx) (n sv j : Nat)
 #print axioms gr_grvMark_value_gen
 #print axioms gr_l1Update_value
 
-/-! ## §16c ★★★★★★ THE STEP ROW — `groverOracle ⨾ groverDiffusion`, AND BOTH ROWS WITH IT
+/-! ## §16c THE STEP ROW — `groverOracle ⨾ groverDiffusion`, AND BOTH ROWS WITH IT
 
-★ §16a already said the route: the `none` arm is an EQUALITY and an equality composes by
+§16a already said the route: the `none` arm is an EQUALITY and an equality composes by
 transitivity.  Both neighbours go through `specTriple_of_conjugation`, so the composition happens
 at the MATRIX level — `M_step = gdMat ∘ (maskMat·mczMat·maskMat)`, with `conjBy_useq` supplying the
 `ConjBy` for the sequence.  Nothing is added to the rail.
 
-★ THE ONE THING THAT WAS MISSING WAS §L's `l1Update` VALUE CHAIN, and with it the branch algebra is
+THE ONE THING THAT WAS MISSING WAS §L's `l1Update` VALUE CHAIN, and with it the branch algebra is
 the diffusion driver's, instantiated at the MARKED amplitudes instead of at `α`: `oracle_branch`
 turns `α j` into `grvMark`'s value, `hact` applies the reflection, and `gd_sum_identity` collects
 the sum.  `gr_l1Update_value` is what makes the right-hand side meet it.
 
-★★ THE MATHS WAS SETTLED NUMERICALLY BEFORE ANY OF IT WAS WRITTEN — `l1Update ≡ negDiffuse ∘ mark`
+THE MATHS WAS SETTLED NUMERICALLY BEFORE ANY OF IT WAS WRITTEN — `l1Update ≡ negDiffuse ∘ mark`
 to 0.000e+00 over 109200 points, one iteration reproducing `l1Update` to 1.6e-15, and a `+diffusion`
 control breaking by 3.0.  That is why the driver landed on the first compile.
 
-⚠ FUEL: the row sits at `F+3` because `l1Update` needs three levels; `oracle_branch` is
+FUEL: the row sits at `F+3` because `l1Update` needs three levels; `oracle_branch` is
 instantiated at `F+1` so its own `F'+2` lands on the same `F+3`.  One off and the `l1Update` call
 bottoms out at `0` and the row would be a well-typed false claim. -/
 
@@ -3502,7 +3502,7 @@ theorem grStep_ensures : grStepReq.ensures
         [SExpr.var "n", SExpr.var "s", SExpr.var "α"] (SExpr.var "x")) } := rfl
 
 set_option maxHeartbeats 4000000 in
-/-- ★★★★★★ **ONE GROVER ITERATION MEETS ITS SPEC** — `groverOracle ⨾ groverDiffusion`. -/
+/-- **ONE GROVER ITERATION MEETS ITS SPEC** — `groverOracle ⨾ groverDiffusion`. -/
 theorem groverStep_row_of_matrices (F : Nat) (c : Ctx) (dim n s anc : Nat)
     (CO CD : FormalRV.Framework.BaseCom dim)
     (MK MD : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
@@ -3582,7 +3582,7 @@ theorem groverStep_row_of_matrices (F : Nat) (c : Ctx) (dim n s anc : Nat)
   rw [Finset.sum_congr rfl hL, Finset.sum_congr rfl hR]
   exact gd_sum_identity (2 ^ n) mk _ _
 
-/-- ★★★★★★ **`groverStep` MEETS ITS SPEC** at `n ≥ 3`. -/
+/-- **`groverStep` MEETS ITS SPEC** at `n ≥ 3`. -/
 theorem groverStep_correct (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
     (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hsc : c.lookupVar "s" = ((s : Nat) : ℂ))
     (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
@@ -3601,7 +3601,7 @@ theorem groverStep_correct (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
     (fun j hj => gdMat_on_input_band dim m0 anc j hanc hdim hj)
     (by omega) hanc hdim hslt hnc hsc hac
 
-/-- ★★★★★★ **AND `groverIterate` — the SAME obligation, so one proof closes both.** -/
+/-- **AND `groverIterate` — the SAME obligation, so one proof closes both.** -/
 theorem groverIterate_correct (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
     (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hsc : c.lookupVar "s" = ((s : Nat) : ℂ))
     (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
@@ -3620,7 +3620,7 @@ theorem groverIterate_correct (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
 
 /-! # §17 THE PROGRAM ROW `groverProgram` — the release calculus over `grGadgets`.
 
-⚠ These `open`s are placed HERE, not in the file header, so the 3600 lines above are unaffected.
+These `open`s are placed HERE, not in the file header, so the 3600 lines above are unaffected.
 -/
 
 open FormalRV.Framework.BaseUCom (proj)
@@ -3891,7 +3891,7 @@ theorem kz_groverIterationsC {dim q : Nat} (env envL : VarEnv) (fu : Nat)
 
 /-! ## §8 THE ASSEMBLER'S INSTANCE — (e) AT FUEL **30**, at `groverEnv`
 
-`30 = 13 + 17`, and `30 + 1 + 1 = 32` is the whole program's fuel.  ⚠ `hkn`/`hka` are `rfl` at
+`30 = 13 + 17`, and `30 + 1 + 1 = 32` is the whole program's fuel.  `hkn`/`hka` are `rfl` at
 `groverEnv` because the loop binder is `"r"` and `groverEnv` binds `"n"`/`"anc"` — a binder named
 `"n"` would have SHADOWED and this would be false. -/
 
@@ -3966,10 +3966,10 @@ theorem kz_groverProgC {dim q : Nat} (env envL : VarEnv) (fu : Nat)
 
 prog_def grProgC from "FormalRV/Examples/Grover/Grover.prog"
 
-/-- ★ the parsed corpus program IS `grProgTerm`. -/
+/-- the parsed corpus program IS `grProgTerm`. -/
 theorem grProgC_eq : grProgC = grProgTerm := rfl
 
-/-- ★★★★★ the whole corpus program keeps every ancilla wire `anc + j` clean, at fuel 32. -/
+/-- the whole corpus program keeps every ancilla wire `anc + j` clean, at fuel 32. -/
 theorem kz_grProgC_at32 {dim : Nat} (n k s anc rec j : Nat)
     (hn : 2 ≤ n) (hanc : n ≤ anc) (hrec : anc + (n - 2) ≤ rec) (hdim : rec + n + n ≤ dim)
     (hj : j < n - 2) :
@@ -3989,7 +3989,7 @@ theorem kz_grProgC_at32 {dim : Nat} (n k s anc rec j : Nat)
     show anc + j ≠ rec + n + w
     omega
 
-/-- ⚠ **AND THE COLUMN IS NOT EMPTY THERE.**  `KZ` is vacuously true whenever the lowering fails,
+/-- **AND THE COLUMN IS NOT EMPTY THERE.**  `KZ` is vacuously true whenever the lowering fails,
     so existence alone is not enough and neither is the `KZ` alone — this pairs them at a point
     where `n = 4` forces the `mcz` gadget's compile-time `if` into the **AND-chain** arm
     (`m0 = 1`, one real chain trip) and `k = 1` makes the iteration loop run. -/
@@ -4029,7 +4029,7 @@ theorem kz_iterations_is_not_vacuous :
 #print axioms kz_grProgC_at32
 #print axioms kz_iterations_is_not_vacuous
 
-/-! ## §11 ★★★ THE DATA BAND `[0, n)` — RELEASED BY THE READOUT
+/-! ## §11 THE DATA BAND `[0, n)` — RELEASED BY THE READOUT
 
 Not preserved: the `H` band and the iterations WRITE these wires.  They come back to `|0⟩` because
 the readout MEASURES each one into its record slot and then `X`-corrects — the release calculus,
@@ -4071,7 +4071,7 @@ theorem grProgC_zeroAt_inputs {dim : Nat} (n k s anc rec : Nat)
     (FormalRV.QParamSpec.BasisZeroAt.zeroAt_pureOf dim (rec + n + i) _ hsd rfl)
   rwa [Nat.zero_add] at hres
 
-/-! ## §12 ★★★ THE REST OF THE BAND `[n, rec + n)` — NEVER TOUCHED, OR UNCOMPUTED
+/-! ## §12 THE REST OF THE BAND `[n, rec + n)` — NEVER TOUCHED, OR UNCOMPUTED
 
 Includes the ancilla band `[anc, anc + n - 2)`, which IS written (by `andChain`) and comes back to
 `|0⟩` only because `mcz` uncomputes it — that is `mcz_mat_act`'s permutation `id`, inside
@@ -4102,7 +4102,7 @@ theorem grProgC_zeroAt_above_inputs {dim : Nat} (n k s anc rec : Nat)
       omega
   exact hkz C hC _ (FormalRV.QParamSpec.BasisZeroAt.zeroAt_pureOf dim q _ hqd rfl)
 
-/-! ## §13 ★★★★★ THE WHOLE `ensures` BAND `[0, rec + n)`, END TO END -/
+/-! ## §13 THE WHOLE `ensures` BAND `[0, rec + n)`, END TO END -/
 
 theorem grProgC_zeroAt_below_records {dim : Nat} (n k s anc rec : Nat)
     (hn : 2 ≤ n) (hanc : n ≤ anc) (hrec : anc + (n - 2) ≤ rec) (hdimW : rec + n + n ≤ dim)
@@ -4119,7 +4119,7 @@ theorem grProgC_zeroAt_below_records {dim : Nat} (n k s anc rec : Nat)
 
 qparmspec_def grProgReq from "FormalRV/Examples/Grover/Grover.prog" for "groverProgram"
 
-/-- ★ the two parses agree — no second block was introduced. -/
+/-- the two parses agree — no second block was introduced. -/
 theorem gp_is_grProgramReq : grProgReq = grProgramReq := rfl
 
 theorem gp_binders : grProgReq.binders = [] := rfl
@@ -4127,7 +4127,7 @@ theorem gp_binders : grProgReq.binders = [] := rfl
 theorem gp_ensures_is_a_writer :
     grProgReq.ensures.map (fun a => (Assertion.asWriter a).isSome) = some true := rfl
 
-/-- ★ THE OBLIGATION, REDUCED — as a top-level `rfl` (an inline `show` measurably fails). -/
+/-- THE OBLIGATION, REDUCED — as a top-level `rfl` (an inline `show` measurably fails). -/
 theorem gp_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim) :
     specTriple grProgReq de F c dim C
       = satisfiesWriter de F c dim
@@ -4140,7 +4140,7 @@ theorem gp_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom
                   (.w (.ketConst false
                     (.range .q (.lit 0) ((SExpr.var "rec").add (SExpr.var "n"))))))ᴴ)) := rfl
 
-/-- ★★★ **`groverProgram` MEETS ITS CORPUS SPEC**, given the per-wire release family. -/
+/-- **`groverProgram` MEETS ITS CORPUS SPEC**, given the per-wire release family. -/
 theorem groverProgram_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim n k s anc rec : Nat)
     (hRN : SExpr.evalF de F c ((SExpr.var "rec").add (SExpr.var "n")) = ((rec + n : Nat) : ℂ))
     (C : BaseCom dim)
@@ -4155,11 +4155,11 @@ theorem groverProgram_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim n k s anc r
       List.mem_range] at hq
   exact hzero q hq
 
-/-- ★★★★★★ **THE ROW, CLOSED — NO `hzero` HYPOTHESIS LEFT.**
+/-- **THE ROW, CLOSED — NO `hzero` HYPOTHESIS LEFT.**
 
 Every hypothesis is a conjunct of the block's own `requires`, and the circuit is the PARSE of
 `Grover.prog`'s `groverProgram` (`grProgC`), lowered over the file's own gadget env
-(`grGadgets`).  ⚠ `rec + n + n ≤ dim` is the record-band bound the `requires` line was MISSING —
+(`grGadgets`).  `rec + n + n ≤ dim` is the record-band bound the `requires` line was MISSING —
 the readout writes `c[i]` at absolute wire `rec + n + i`, so without it the lowering refuses and
 `specSat`'s existence conjunct is unsatisfiable.  It was added to the `.prog` text. -/
 theorem groverProgram_row_closed (de : DefEnv) (F : Nat) (c : Ctx) (dim n k s anc rec : Nat)
@@ -4174,7 +4174,7 @@ theorem groverProgram_row_closed (de : DefEnv) (F : Nat) (c : Ctx) (dim n k s an
 
 /-! ## §15 ANTI-VACUITY -/
 
-/-- ⚠ **THE ROW IS NOT MET BY REFUSAL** — the lowering EXISTS at a live point, and the `ensures`
+/-- **THE ROW IS NOT MET BY REFUSAL** — the lowering EXISTS at a live point, and the `ensures`
     band there has TWELVE wires, so `padBand dim [] M = 1` is not what makes it true. -/
 theorem groverProgram_row_is_satisfiable :
     ∃ C : BaseCom 16,

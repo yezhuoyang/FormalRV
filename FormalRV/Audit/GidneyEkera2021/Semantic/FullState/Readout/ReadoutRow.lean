@@ -250,7 +250,7 @@ theorem roFold_off (B cb : Nat) : ∀ (W : Nat) (f : Nat → Bool) (q : Nat),
       show update (roFold B cb M f) (cb + M) _ q = _
       rw [update_neq _ _ _ _ (hq M (by omega)), ih f q (fun k hk ↦ hq k (by omega))]
 
-/-- ★ The leaf's word action, from its own sweep, at any register width. -/
+/-- The leaf's word action, from its own sweep, at any register width. -/
 theorem ro_actionN {dim n pb wb nM cb : Nat} (G : ROGeomN dim n pb wb cb) (z : Nat) :
     c_eval (roChain dim (roA pb wb nM) cb n)
         (word dim (roPN cb n z) * (word dim (roPN cb n z))ᴴ) =
@@ -292,7 +292,7 @@ theorem roPN_lt {dim cb n z : Nat} (hz : z < 2 ^ dim) (hc : cb + n ≤ dim) :
 theorem roQN_lt {dim ab cb n z : Nat} (hz : z < 2 ^ dim) (hc : cb + n ≤ dim) :
     roQN ab cb n z < 2 ^ dim := setRegN_lt hz hc
 
-/-- ★ The new full-state `readout` row, from the leaf's own sweep. -/
+/-- The new full-state `readout` row, from the leaf's own sweep. -/
 theorem ro_block (F dim bits g L pb wb nM cb : Nat) (c : Ctx)
     (hc : Binds c (roBinds dim bits g L pb wb nM cb)) :
     Block newRO newDefs (F + 5) c dim (roChain dim (roA pb wb nM) cb (roWS bits g L)) := by
@@ -308,7 +308,7 @@ theorem ro_block (F dim bits g L pb wb nM cb : Nat) (c : Ctx)
     intro z _ hr
     exact absurd (ro_geom (F + 2) _ (hc.bind "z" (by simp) (z : ℂ)) hr) hG
 
-/-- ★★ The parsed `readout` call meets its row and is well formed. -/
+/-- The parsed `readout` call meets its row and is well formed. -/
 theorem ro_parsedCall (F G dim bits g L pb wb nM cb : Nat) (c : Ctx)
     (hc : Binds c (roBinds dim bits g L pb wb nM cb)) (hG : ROGeomS dim bits g L pb wb cb)
     (aenv : ArrEnv) (eenv venv : VarEnv) :

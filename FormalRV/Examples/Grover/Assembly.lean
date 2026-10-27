@@ -1,22 +1,22 @@
 /-
   FormalRV.Examples.Grover.Assembly — the `grover_S` assembly and its honest residual.
 
-  ⚠ Produced in parallel with `FormalRV.Examples.Grover.Init.lean`, which reduces `grover_S` to a SINGLE hypothesis;
+  Produced in parallel with `FormalRV.Examples.Grover.Init.lean`, which reduces `grover_S` to a SINGLE hypothesis;
   this module's `grover_S_of_pieces` takes two.  Both are kept: they are independent reductions of
   the same obligation, and having two makes the residual checkable from either side.
 
-  ⚠⚠ **THE READOUT CELL MIGRATED AND `gR` MOVED WITH IT.**  `Circ.toBaseCom` now honours
+  **THE READOUT CELL MIGRATED AND `gR` MOVED WITH IT.**  `Circ.toBaseCom` now honours
   `Circ.measure`'s RECORD index, so the program's own readout cell is
   `Circ.mzInto i r = measure i r ⨾ cif r (X i)` where it was
   `Circ.mzRecord i r = measure i i ⨾ cif i (CX i r ⨾ X i)` — the `CX` copy is gone.  `gR` (§1) is
-  pinned to `groverProg` by `rfl`, so it is written at the new cell.  ⚠ NOTHING ELSE HERE MOVED:
+  pinned to `groverProg` by `rfl`, so it is written at the new cell.  NOTHING ELSE HERE MOVED:
   the fuel split is still 32 → 31/30/30, and `Read.grover_readsProb_of_premeasurement` is still
   applied at `g = 25` (its `g + 5` binder), so no claim in this file changed CONTENT.
 -/
 
 /-
   LANE: Grover — the `grover_S` assembly.
-  ⚠ This block used to read "SCRATCH — `grover_S` ASSEMBLY.  Contains a deliberate SENTINEL that
+  This block used to read "SCRATCH — `grover_S` ASSEMBLY.  Contains a deliberate SENTINEL that
   MUST error."  That claim is FALSE and is corrected rather than deleted: there is no sentinel in
   this file, the module compiles clean, and what states its standing is the five `#verify_clean`
   lines at the foot.
@@ -55,13 +55,13 @@ def gK : Circ := Circ.forRange "t" n0 (v "k")
 
 /-- The record band.
 
-    ⚠ **THE CELL MIGRATED — `Circ.mzRecord` → `Circ.mzInto`.**  The lowering now honours
+    **THE CELL MIGRATED — `Circ.mzRecord` → `Circ.mzInto`.**  The lowering now honours
     `Circ.measure`'s record index, so the program's own readout cell is
     `mzInto i r = measure i r ⨾ cif r (X i)` in place of
     `mzRecord i r = measure i i ⨾ cif i (CX i r ⨾ X i)`; the `CX` copy is gone.  This `def` is
     pinned to the program by `groverProg_split`'s `rfl`, so it had to move with it.
 
-    ⚠⚠ **AND THE SLOT MOVED TO `(rec + n) + i` (2026-08-18).**  A program's surface slot `c[j]` is
+    **AND THE SLOT MOVED TO `(rec + n) + i` (2026-08-18).**  A program's surface slot `c[j]` is
     record wire `qubits + j` under the 0-based private-record convention, and `grover` declares
     `q: rec + n`.  `groverProg_split` is `rfl`, so this `def` cannot drift from the program
     silently — write the old base here and the module stops compiling, which is why the pin is
@@ -69,7 +69,7 @@ def gK : Circ := Circ.forRange "t" n0 (v "k")
 def gR : Circ := Circ.forRange "i" n0 (v "n")
   (Circ.mzInto (v "i") (GExpr.add (GExpr.add (v "rec") (v "n")) (v "i")))
 
-/-- ★ NOT A SECOND PROGRAM: the three blocks ARE `groverProg`, by `rfl`. -/
+/-- NOT A SECOND PROGRAM: the three blocks ARE `groverProg`, by `rfl`. -/
 theorem groverProg_split : groverProg = (gH ⨾ (gK ⨾ gR)) := rfl
 
 /-- The fuel bookkeeping, spelled out: `groverFuel = 32`, `elab_seq` peels one per `⨾`. -/
@@ -179,7 +179,7 @@ Two things at once, and they are the two structurally hard ones:
   * one body — `groverOracle ⨾ groverDiffusion` — acts on band superpositions as conjugation by a
     single matrix `G` meeting `L2.L1Step G 0 n s`, i.e. L1's amplitude update.
 
-⚠ The `∃ G` is OUTSIDE the `∀ α`: the same `G` at every step, which is what makes iteration legal
+The `∃ G` is OUTSIDE the `∀ α`: the same `G` at every step, which is what makes iteration legal
 (the same lift `L2.mcz_l1Step` performs for the `mcz` gadget). -/
 def LoopIsIterate : Prop :=
   ∀ (dim n k s anc rec : Nat), GroverW dim n k s anc rec →
@@ -193,7 +193,7 @@ def LoopIsIterate : Prop :=
 
 /-! ## §3.  THE ASSEMBLY -/
 
-/-- ★★★★★★ **`grover_S` FROM THE TWO OWED PIECES.**
+/-- **`grover_S` FROM THE TWO OWED PIECES.**
 
 Everything else is LANDED and used directly:
 
@@ -207,7 +207,7 @@ Everything else is LANDED and used directly:
 The band-layout side conditions are DISCHARGED from `GroverW`, not assumed: `rec + n + n ≤ dim`
 is `GroverW.hdim` verbatim, and `s < 2^n` is `GroverW.hs`.
 
-⚠ The separation `n ≤ rec` used to be derived here from `hanc`/`hrec` and handed to the read
+The separation `n ≤ rec` used to be derived here from `hanc`/`hrec` and handed to the read
 lemma.  It is gone: the record band now sits at `rec + n`, so the separation the lemma actually
 needs is `n ≤ rec + n`, which holds for every `rec`.  Deriving it would have been ceremony around
 a hypothesis no instantiation could fail. -/
@@ -237,7 +237,7 @@ theorem grover_S_of_pieces (h1 : HBandUniform) (h2 : LoopIsIterate) : grover_S :
 
 #print axioms grover_S_of_pieces
 
-/-- ★★★★★★★ **THE HONEST RESIDUAL, IN ONE HYPOTHESIS.**  Piece 1 is discharged above, so
+/-- **THE HONEST RESIDUAL, IN ONE HYPOTHESIS.**  Piece 1 is discharged above, so
 `grover_S` now rests on `LoopIsIterate` ALONE. -/
 theorem grover_S_of_loop (h2 : LoopIsIterate) : grover_S :=
   grover_S_of_pieces hBandUniform_holds h2
@@ -251,7 +251,7 @@ theorem grover_S_of_loop (h2 : LoopIsIterate) : grover_S :=
 (i) the loop unrolling and (ii) the identification of `groverOracle ⨾ groverDiffusion`'s lowering
 with the `mczG` sandwich.
 
-⚠ AND IT EXPOSES A REAL HYPOTHESIS GAP: `mcz_l1Step` needs `base + anc + n < dim` STRICTLY, while
+AND IT EXPOSES A REAL HYPOTHESIS GAP: `mcz_l1Step` needs `base + anc + n < dim` STRICTLY, while
 `GroverW` gives only `anc + (n−2) + n ≤ dim`.  At `n = 2` those differ (`anc + 2 ≤ dim` vs
 `anc + 2 < dim`), so the `mcz` inhabitant does NOT cover the whole of `GroverW` as stated. -/
 theorem loopIsIterate_interface_is_inhabited (dim n s anc : Nat)
@@ -266,7 +266,7 @@ theorem loopIsIterate_interface_is_inhabited (dim n s anc : Nat)
 
 #print axioms loopIsIterate_interface_is_inhabited
 
-/-- ⚠ **`LoopIsIterate` IS NOT VACUOUSLY TRUE.**  Its `∀ CK, lowering = some CK → …` premise is
+/-- **`LoopIsIterate` IS NOT VACUOUSLY TRUE.**  Its `∀ CK, lowering = some CK → …` premise is
 SATISFIED at every `W`-admitted point: `grover_W_holds` says the WHOLE program lowers, and
 `seq_lower_inv` splits that into the three blocks.  So a lane cannot "close" `grover_S` by
 arranging for `gK` not to lower. -/

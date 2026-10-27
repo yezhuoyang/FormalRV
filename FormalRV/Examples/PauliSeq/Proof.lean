@@ -3,7 +3,7 @@
   ──────────────────────────────────────
   **THE `Corpus/Small/` LANE'S `.prog` SPECS, PROVED — the `hSrc` the meta theorem assumes.**
 
-  ★ **RESTORED HERE 2026-08-26.**  This is where the file was born.  On 2026-08-24 another session
+  **RESTORED HERE 2026-08-26.**  This is where the file was born.  On 2026-08-24 another session
   moved it to `FormalRV/PPM/Proofs/SmallProgSpecs.lean` — in a commit whose subject was about
   GE2021 and mentioned neither file — and `survey_basis_rows.py`'s own docstring records the cost:
   its six `_correct` theorems went UNSCANNED (`TOTAL proved 57 -> 51`, `basis 35/35 -> 34/35`) and
@@ -11,7 +11,7 @@
   `PauliLoop`, `PauliCond` and `PauliCall`, its namespace never stopped being
   `FormalRV.QParamSpec.Basis.Small`, and it imports NOTHING from PPM.
 
-  ⚠⚠ **AND WHILE IT WAS DISPLACED IT SILENTLY STOPPED COMPILING.**  `1a71a7de` added
+  **AND WHILE IT WAS DISPLACED IT SILENTLY STOPPED COMPILING.**  `1a71a7de` added
   `err : Option SExpr := none` to `Assertion`; this file has FOURTEEN positional `⟨…⟩` Assertion
   literals, every one of which then had too few fields.  That commit's own census reported
   *"zero positional `Assertion.mk`"* — a grep cannot see a TYPE-DIRECTED `⟨…⟩`, and no aggregator
@@ -20,7 +20,7 @@
   blocks.  ⇒ **A LANE IS WHATEVER BINDS IT, NOT WHATEVER DIRECTORY IT SITS IN** — and a file no
   aggregator builds can be false for days without a red signal.
 
-  ★★★★ WHY THIS FILE EXISTS.  `CompilerCorrect.ppmSpecSat_of_resourceLocal` takes the `.prog` triple
+  WHY THIS FILE EXISTS.  `CompilerCorrect.ppmSpecSat_of_resourceLocal` takes the `.prog` triple
   as a HYPOTHESIS, on the owner's framing that *"you can directly assume the `.prog`'s specs are
   already proven"*.  For the small ladder that assumption is not needed and should not be made: the
   program is one `X`, so the source triple can simply be PROVED, and then the `.qppm` obligation
@@ -35,7 +35,7 @@
   | **the source triple** | **here** |
   | ⇒ the `.qppm` obligation | `SmallPauli.pauli_qppm_spec_holds` |
 
-  ⚠ THE PROOF IS `Corpus/Primer/Proof.lean`'s `probe_correct`, ARM FOR ARM, with `CNOT` replaced by
+  THE PROOF IS `Corpus/Primer/Proof.lean`'s `probe_correct`, ARM FOR ARM, with `CNOT` replaced by
   `X` and one binder instead of two.  That is deliberate: a second idiom for the same obligation is
   the duplication this repo forbids, and reusing the shipped one is also the evidence that the
   small ladder is on the SAME rail as the corpus rather than beside it.
@@ -43,13 +43,13 @@
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamMeaning
--- ⚠ `GroverMcz` FOR `c_eval_embedU_pure`, and **NOT** `Corpus.Rail`.  `Corpus.Rail` pulls in
+-- `GroverMcz` FOR `c_eval_embedU_pure`, and **NOT** `Corpus.Rail`.  `Corpus.Rail` pulls in
 --   `QParamCompose`, which another session had open and broken (uncommitted) while this was
 --   written — importing it would make this file hostage to someone else's half-finished edit.
 --   Same reasoning `DJTransport.lean` records for not importing `Corpus/DJ/Proof.lean`.
 import FormalRV.Examples.Grover.Mcz
--- ★ `Corpus.Rail` FOR §9d's DRIVER (`specTriple_of_range_row`) and the `valN_*` evaluators.
---   ⚠ Earlier this session it was avoided because it pulls `QParamCompose`, which another session
+-- `Corpus.Rail` FOR §9d's DRIVER (`specTriple_of_range_row`) and the `valN_*` evaluators.
+--   Earlier this session it was avoided because it pulls `QParamCompose`, which another session
 --   had broken; that is resolved and the dependency is now safe.
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Arithmetic.Correctness
@@ -59,7 +59,7 @@ namespace FormalRV.Examples.PauliSeq
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
--- ⚠ `c_eval` lives in `Framework.BaseCom`; §5's `show` names it explicitly to expose
+-- `c_eval` lives in `Framework.BaseCom`; §5's `show` names it explicitly to expose
 --   `c_eval (useq a b) = c_eval b ∘ c_eval a`, which is the whole content of the sequence step.
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
@@ -90,12 +90,12 @@ theorem seq_ensures :
                   (Writer.ketE ((SExpr.lit 1).xor (SExpr.var "w"))
                       (Band.one Space.q (SExpr.lit 1)))), none, []⟩ := rfl
 
--- ⚠ THE DEFAULT HEARTBEAT BUDGET IS NOT ENOUGH: this proof carries TWO gate actions and a
+-- THE DEFAULT HEARTBEAT BUDGET IS NOT ENOUGH: this proof carries TWO gate actions and a
 --   two-factor writer, so the `basisOf` simp calls are roughly double `pauli_correct`'s.
 set_option maxHeartbeats 1000000 in
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 
-/-- ★★★★★ **`PauliSeq`'s PROGRAM SATISFIES ITS FILE'S SPEC** — two `X`s, two wires, one `useq`. -/
+/-- **`PauliSeq`'s PROGRAM SATISFIES ITS FILE'S SPEC** — two `X`s, two wires, one `useq`. -/
 theorem seq_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < dim) :
     specTriple seqReq de fuel c dim
       (Com.useq (Com.embedU (BaseUCom.X 0)) (Com.embedU (BaseUCom.X 1))) := by
@@ -118,7 +118,7 @@ theorem seq_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < d
   set g := basisOf de fuel cc
       ((Writer.ketE (SExpr.var "v") (Band.one Space.q (SExpr.lit 0))).tensor
         (Writer.ketE (SExpr.var "w") (Band.one Space.q (SExpr.lit 1)))) (fun _ => false) with hg
-  -- ★ THE TWO GATE ACTIONS, IN ORDER.  `c_eval (useq a b) = c_eval b ∘ c_eval a`.
+  -- THE TWO GATE ACTIONS, IN ORDER.  `c_eval (useq a b) = c_eval b ∘ c_eval a`.
   have hact0 : uc_eval (BaseUCom.X 0 : BaseUCom dim) * f_to_vec dim g
       = f_to_vec dim (update g 0 (!g 0)) := by
     rw [← Gate.toUCom_X dim 0]; exact gate_x_acts_on_basis dim 0 h0 g
@@ -165,8 +165,8 @@ theorem seq_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < d
     _ = f_to_vec dim G * (f_to_vec dim G)ᴴ := by rw [p1, p0]
 
 
-/-- ★ `PauliSeq` acts on wires 0 and 1, so it needs `1 < dim`; its `requires 1 < n ∧ n ≤ dim`
-supplies it.  ⚠ TWO binders to instantiate here, not one. -/
+/-- `PauliSeq` acts on wires 0 and 1, so it needs `1 < dim`; its `requires 1 < n ∧ n ≤ dim`
+supplies it.  TWO binders to instantiate here, not one. -/
 theorem seq_pre_gives_dim_gt_one (de : DefEnv) (fuel : Nat) (dim : Nat) (e : List (String × ℂ))
     (h : seqReq.pre de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e }) : 1 < dim := by
   unfold SpecBlock.pre at h
@@ -177,13 +177,13 @@ theorem seq_pre_gives_dim_gt_one (de : DefEnv) (fuel : Nat) (dim : Nat) (e : Lis
   simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, toI] at hn hnd
   omega
 
-/-! ## §5b ★★★★★ RUNG 3 — `PauliLoop`, **A PARAMETRIC LOOP**
+/-! ## §5b RUNG 3 — `PauliLoop`, **A PARAMETRIC LOOP**
 
-★ THE FIRST ROW THAT IS NOT A FIXED CIRCUIT: one theorem for every `n` at once, at a SYMBOLIC trip
+THE FIRST ROW THAT IS NOT A FIXED CIRCUIT: one theorem for every `n` at once, at a SYMBOLIC trip
 count.  It goes through `BasisRail` §9d's driver, so the binder/band/matrix plumbing is absorbed
 and what is left IS the content — the band width, the `ensures` value, and the loop's basis action.
 
-⚠⚠ **THE `ensures` HAD TO BE `v ⊕ (2^n - 1)`, AND THAT IS FORCED, NOT COSMETIC.**  The driver's
+**THE `ensures` HAD TO BE `v ⊕ (2^n - 1)`, AND THAT IS FORCED, NOT COSMETIC.**  The driver's
 `hrun` is `∀ j` **UNBOUNDED** (it has `j < bd` in scope and discards it), so the `ensures` value
 must be correct at EVERY `j`, not only below the binder's bound:
 * `xorN(n, v, 2^n-1)` — a RECURSIVE define, so true only for `n < fuel`;
@@ -203,7 +203,7 @@ theorem seq_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
   rw [seq_requires]
   simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI, toN]
 
-/-! ## §7 ⚠⚠⚠ **A DEFECT IN `PauliLoop` / `PauliCond` AS I WROTE THEM — RECORDED, NOT FIXED**
+/-! ## §7 **A DEFECT IN `PauliLoop` / `PauliCond` AS I WROTE THEM — RECORDED, NOT FIXED**
 
 Their `ensures` cites `xorN`, a **RECURSIVE `define`**.  `SExpr.evalF`'s `.app` arm is the only
 fuel-consuming one and a recursive define burns a unit per step, so `xorN(n, …)` needs `fuel > n`:
@@ -212,36 +212,36 @@ past the fuel the recursion bottoms out at `0` and the clause silently reads `= 
 ⇒ **THOSE TWO SPECS ARE TRUE ONLY FOR `n < fuel`**, and every consumer passes `fuel := 64`.  That is
 a hidden bound inside a numeral — exactly what this tree's own rule forbids.
 
-★ THE FIX IS A FUEL-FREE SPELLING, and `Σ` consumes NO fuel:
+THE FIX IS A FUEL-FREE SPELLING, and `Σ` consumes NO fuel:
 * `PauliLoop` — the complement of an `n`-bit `v` is plain arithmetic: `2^n - 1 - v`.  No define
   at all.
 * `PauliCond` — `Σ i < n . 2^i * ((bit(v,i) + bit(cst,i)) % 2)`.
 
-⚠ NOT APPLIED YET, AND DELIBERATELY.  Editing a `.prog` obliges re-emitting its `.qppm`, and the
+NOT APPLIED YET, AND DELIBERATELY.  Editing a `.prog` obliges re-emitting its `.qppm`, and the
 emitter currently **segfaults** (exit 139) against the half-refactored `QParamPPM/File.lean` another
 session left in the tree.  Changing the source without re-emitting would leave the artifact stale
 against it — the precise hazard `EmitQppmExamples.lean`'s own docstring names.  So the two `.prog`
 files are left alone and the defect is written down here instead. -/
 
-/-! ## §8 ★★★★★★ RUNG 4 — `PauliCond`, THE COMPILE-TIME CONDITIONAL
+/-! ## §8 RUNG 4 — `PauliCond`, THE COMPILE-TIME CONDITIONAL
 
-⚠ §7's RECORDED DEFECT IS STALE FOR THIS RUNG, AND THE `rfl` PINS BELOW ARE THE EVIDENCE.  §7 says
+§7's RECORDED DEFECT IS STALE FOR THIS RUNG, AND THE `rfl` PINS BELOW ARE THE EVIDENCE.  §7 says
 `PauliLoop`/`PauliCond`'s `ensures` cite `xorN` — a recursive `define`, hence fuel-bounded —
 and that the fuel-free respelling was "NOT APPLIED YET".  It HAS been applied: `92` now reads
 `v ⊕ (2^n - 1)` and `93` reads `v ⊕ cst`, neither of which calls a define.  `cond_ensures` is `rfl`
 against the current parse, so if the old spelling were still there this section would not compile.
 
-★ This rung is `PauliLoop` with an `if` inside the loop body, and it is the general form of the
+This rung is `PauliLoop` with an `if` inside the loop body, and it is the general form of the
 four pure-frame gadgets already in the corpus (`ccPrepareConstRead`, `prepConst`, `cPrepConst`):
 load a CONSTANT into a register by flipping the wires whose bit is set.
 
-⚠⚠ **THE `if` IS RESOLVED AT ELABORATION, NOT ON THE DEVICE.**  `Circ.ite`'s predicate is a `GPred`
+**THE `if` IS RESOLVED AT ELABORATION, NOT ON THE DEVICE.**  `Circ.ite`'s predicate is a `GPred`
 over the environment, so a trip contributes an `X` or a `cskip` — the cell family is
-`fun k => if Nat.testBit CST k then … else …` and BOTH arms are real.  ★ Proving only the `then`
+`fun k => if Nat.testBit CST k then … else …` and BOTH arms are real.  Proving only the `then`
 arm would be sound exactly when `cst` has every bit set, i.e. at the one degenerate constant; the
 case split below is what stops that, and it is why `condflip_lt`/`condflip_ge` each carry it.
 
-★ THE ROW IS THE SAME DRIVER AS RUNG 3 — `BasisRail.specTriple_of_range_row`, fed a different
+THE ROW IS THE SAME DRIVER AS RUNG 3 — `BasisRail.specTriple_of_range_row`, fed a different
 cell action.  Nothing new was added to the rail for the conditional. -/
 
 end FormalRV.Examples.PauliSeq

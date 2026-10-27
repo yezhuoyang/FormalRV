@@ -3,7 +3,7 @@ import FormalRV.Framework.PaperClaims
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupDefinitions
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -1416,4 +1416,4 @@ example :
     ∧ prefix_and_uncompute_post_state 3 (prefix_and_cascade_post_state 3 f) 2 = f 2
     := by decide
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

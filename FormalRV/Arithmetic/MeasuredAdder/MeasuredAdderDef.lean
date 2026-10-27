@@ -30,7 +30,7 @@
 
   Gidney's temporary-AND replaces ONLY the reverse sweep's AND-**uncompute** (each
   `CCX(read i, target i, carry i)`) by an X-basis MEASUREMENT of `carry i` plus a
-  classically-controlled phase fixup.  ⚠ Density-layer justification (corrected
+  classically-controlled phase fixup.  Density-layer justification (corrected
   2026-07-02): at each carry's fire time — AFTER `forward ; final_cx`, where
   `target_j = a_j⊕b_j` (`Gidney.post_forward_final_cx_invariant`) — the measured
   carry holds `read i ∧ ¬(target i)`, NOT `read i ∧ target i`; so the faithful
@@ -63,7 +63,7 @@ namespace FormalRV.Arithmetic.MeasuredAdder
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 
 /-! ## §0. A small bridge: `EGate.mz` reset matches the project `update`. -/

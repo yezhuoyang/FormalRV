@@ -25,7 +25,7 @@ import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.Cuccaro.CuccaroFull
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -277,4 +277,4 @@ theorem tcount_sqir_modmult_MCP_gate_shor
   · have hc : Nat.Coprime ((N - ainv) % N) N := coprime_modsub ainv N hcopinv hpos hlt
     exact fun j _ => modmult_step_const_ne_zero ((N - ainv) % N) N hc hodd h1 j
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

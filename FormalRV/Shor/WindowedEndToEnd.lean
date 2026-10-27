@@ -39,12 +39,12 @@ import FormalRV.Shor.WindowedComposedCost
 namespace FormalRV.Shor.WindowedEndToEnd
 
 open FormalRV.SQIRPort
-open VerifiedShor
-open FormalRV.BQAlgo.WindowedShorConnection
+open FormalRV.Shor.VerifiedShor
+open FormalRV.Arithmetic.WindowedShorConnection
 open FormalRV.Shor.WindowedComposed
 open FormalRV.Shor.MeasUncompute
 
-/-- **★ Windowed Shor — BOTH axes, one statement.**  For the standard Shor sizing/setting (plus
+/-- **Windowed Shor — BOTH axes, one statement.**  For the standard Shor sizing/setting (plus
     the base modular inverse `a·ainv0 % N = 1`), the windowed pipeline delivers simultaneously:
 
     (A) **semantics** — the verified windowed modular-multiplier family hits the canonical Shor

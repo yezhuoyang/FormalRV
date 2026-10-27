@@ -23,21 +23,21 @@ open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.Programs (measAdder)
 
--- ⚠ A `theorem SENTINEL : (1:Nat) = 2 := rfl` sat here for every verification run of this
+-- A `theorem SENTINEL : (1:Nat) = 2 := rfl` sat here for every verification run of this
 -- file and ERRORED every time; it is removed only so the shipped file is EXIT=0.
 
 /-! ## §S0. THE PROGRAM, AND THREE GENERIC HELPERS -/
 
 /-- `measAdder` IS the one call, at the identity placement.
 
-⚠⚠ **2026-08-19 — THE SECOND ARGUMENT MOVED FROM `.var "cb"` TO `.mul (.lit 3) (.var "n")`, AND
+**2026-08-19 — THE SECOND ARGUMENT MOVED FROM `.var "cb"` TO `.mul (.lit 3) (.var "n")`, AND
 THIS `rfl` IS WHAT CAUGHT IT.**  `cb` left `MeasAdderLegacy.prog`'s `params`: a program's slot `c[j]` IS
 record wire `qubits + j`, so the record base it hands its callee must be its OWN declared qubit
 width `3·n` and can no longer be a free parameter.  The old statement was a `rfl` against the
 shipped `FormalRV.QParamSpec.Programs.measAdder`, so it FAILED loudly ("Not a definitional equality") rather
 than drifting — which is the entire reason this theorem exists and is not a docstring.
 
-★ Every §S2/§S4 proof below that names the argument list is repaired to match; the two that do
+Every §S2/§S4 proof below that names the argument list is repaired to match; the two that do
 (`measAdderProg_elab_isGround`, `measAdderProg_elab_lower_ops`) `rw` with the literal list, so a
 future change to the base fails there too and not merely here. -/
 theorem measAdder_is_the_call :
@@ -45,7 +45,7 @@ theorem measAdder_is_the_call :
       = Circ.call "gidneyAddMeasured"
           [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] MapExpr.idM := rfl
 
-/-- ★ **AND THE ARGUMENT THE PROGRAM PASSES IS EXACTLY `MeasAdder.lean`'s `cbOf`** — the bridge
+/-- **AND THE ARGUMENT THE PROGRAM PASSES IS EXACTLY `MeasAdder.lean`'s `cbOf`** — the bridge
     between this file's SYNTACTIC pin and the root's contract, by `rfl`.  Without it the two could
     describe different bases and both stay green; with it, `cbOf`'s docstring and
     `measAdder_is_the_call` are one fact stated twice.  (`cbOf_eq` then gives `= 3 * nOf env`.) -/
@@ -82,24 +82,24 @@ private theorem lower_CCX_ops {dim : Nat} (aenv : ArrEnv) (a b c : GExpr) (env :
 
 /-! ## §S1. THE ELEVEN GADGETS OF `measAdder`'s CALL CLOSURE, DOC-INSENSITIVELY
 
-⚠ `GadgetDef` carries `doc : String`, so a `genv.find nm = some ⟨…⟩` equation is prose-sensitive
+`GadgetDef` carries `doc : String`, so a `genv.find nm = some ⟨…⟩` equation is prose-sensitive
 and a docstring edit breaks the build.  The `∃ d, find = some d ∧ d.params = … ∧ d.body = …` shape
 (`DJ.lean:930`) is the one to use, and this is it.
 
-⚠ `v`, `n0`–`n3`, `gc`, `nz` and `measANDNRelease` are `private def`s of
+`v`, `n0`–`n3`, `gc`, `nz` and `measANDNRelease` are `private def`s of
 `FormalRV.Shor.Program.GidneyPrograms`, so the bodies are spelled out here in raw constructors.
 `Circ.CZ r t` is written as `Circ.ctrl r (Circ.Rz t (.lit 0))` — its definition
 (`GateLang.lean:429`) — because that is the shape `Norm.lean`'s `ctrlFree` refuses and
 `lower_ctrl_Rz` accepts.
 
-⚠⚠ **2026-08-18 — THE THREE REVERSE-PASS TRANSCRIPTIONS CARRY A RECORD SLOT NOW, AND THAT IS A
+**2026-08-18 — THE THREE REVERSE-PASS TRANSCRIPTIONS CARRY A RECORD SLOT NOW, AND THAT IS A
 CONTENT CHANGE, NOT A RE-INDENT.**  `GateLangLower` used to DISCARD `Circ.measure`'s second index,
 so `measANDNRelease r t c` measured the carry INTO ITSELF and the three bodies below read
 `measure (3i+2) (3i+2) ⨾ cif (3i+2) …` (and `measure 2 2 ⨾ cif 2 …` in the first cell).  The
 lowering now honours the index and the cell is `measANDNRelease r t c s`
 (`GidneyPrograms.lean:145`), so the bodies below are `measure (3i+2) s ⨾ cif s …`.
 
-⚠⚠⚠ **2026-08-19 — AND THE SLOT EXPRESSION MOVED AGAIN: EACH CELL IS NOW HANDED THE SLOT IT
+**2026-08-19 — AND THE SLOT EXPRESSION MOVED AGAIN: EACH CELL IS NOW HANDED THE SLOT IT
 WRITES, INSTEAD OF COMPUTING `cb + i` FROM ITS OWN INDEX.  THIS IS THE REVERSAL, AND IT IS
 VISIBLE HERE AND NOWHERE ELSE IN THIS FILE.**
 
@@ -120,13 +120,13 @@ ASCENDING `[3n, 4n)` — see §S6.  Slots are now allocated in TIME order, so:
   `gidneyMeasFirstRev` call, and in nothing else.
 ⇒ slot `cb+k` is written by cell `n−1−k`, the REVERSE of the previous allocation.
 
-★ These are `rfl` equations against the SHIPPED `genv`, so they cannot be adjusted to fit: a
+These are `rfl` equations against the SHIPPED `genv`, so they cannot be adjusted to fit: a
 transcription that named the old slot is exactly what failed to compile, and the FOUR failures
 (`gidneyMeasLastRev`, `gidneyMeasInteriorRev`, `gidneyMeasReverse`, plus `measAdder_is_the_call` in
 §S0) were the whole of the breakage on this lane.  `gidneyMeasFirstRev` already took a bare slot
 and did NOT move — recorded so that "all three release cells changed" is not inferred.
 
-★ NOTHING ELSE MOVED.  The fuel budgets (`+4`/`+5`/`+8`/`+10`/`+11`/`+12`/`+16`/`+19`) are
+NOTHING ELSE MOVED.  The fuel budgets (`+4`/`+5`/`+8`/`+10`/`+11`/`+12`/`+16`/`+19`) are
 unchanged: `FormalRV.QParam.depth_substE` makes `Circ` depth blind to the GExpr an argument carries,
 so `measure q (.var "cb")`, `measure q (cb+i)` and `measure q q` all have the same constructor
 depth.  MEASURED, not argued: the negative control `measAdder_elab_is_not_ground_at_18` below is
@@ -254,15 +254,15 @@ theorem gidneyMeasFirstRev_defines :
                           ⨾ Circ.X (.lit 2)))))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★★ **THE SLOT ALLOCATOR, TRANSCRIBED.**  This one gadget is where the record's TIME ORDER is
+/-- **THE SLOT ALLOCATOR, TRANSCRIBED.**  This one gadget is where the record's TIME ORDER is
     decided, and the three arithmetic expressions below are the whole of it: `cb` to the cell that
     measures FIRST (`Last`, index `n−1`), `cb+1+k` to interior trip `k` (index `n−2−k`), and
     `(cb+n)−1` to the cell that measures LAST (`First`, index `0`).
 
-    ⚠ Read against the cell indices in the SAME line, this is the reversal: trip `k` has index
+    Read against the cell indices in the SAME line, this is the reversal: trip `k` has index
     `n−2−k` and slot `cb+1+k`, i.e. `slot(i) = cb + n − 1 − i`.  Until 2026-08-19 every cell
     computed `cb + i` from its own index, which is the opposite map — and `Circ.measSlots` was
-    DESCENDING as a result.  ★ This file cannot see that consequence (nothing here evaluates an
+    DESCENDING as a result.  This file cannot see that consequence (nothing here evaluates an
     index); `MeasAdder.lean` §7 measures it — the guard "measSlots is ASCENDING [3n, 4n) in PROGRAM
     order (time-order alloc)" (`MeasAdder.lean:1814`) is POSITIONAL, and it is what a re-reversal
     would trip.  A set-valued guard could not, which is why both exist there. -/
@@ -294,13 +294,13 @@ THE GADGETS, where `cb` still exists)
 `Circ.toBaseCom` returns `none` on any surviving `.call`, `.ite`, `forRange*` or `.inv`, so the
 FIRST thing `lowers` needs is that elaboration has removed all four — which is `isGround`.
 
-★ SEVEN of the eleven gadget bodies are CALL-FREE, so `FormalRV.QParam.ground_of_elab` — the repo's
+SEVEN of the eleven gadget bodies are CALL-FREE, so `FormalRV.QParam.ground_of_elab` — the repo's
 own groundness theorem, whose only hypotheses are `hasCall = false` and `depth ≤ fuel` — discharges
 them WHOLE, `ite` arms and release cell included.  Only the four that call (`gidneyAddMeasured`,
 `gidneyForward`, `gidneyForwardProp`, `gidneyMeasReverse`) need the structural walk, and there the
 loops go through `isGround_unrollAsc` at an ABSTRACT trip count.
 
-⚠ THE FUEL IS A SHAPE, AND EVERY LEVEL IS FORCED: at fuel `0` elaboration is the IDENTITY
+THE FUEL IS A SHAPE, AND EVERY LEVEL IS FORCED: at fuel `0` elaboration is the IDENTITY
 (`elab_fuel_zero`), so dropping a level does not make a lemma harder to prove — it makes it FALSE.
 The per-gadget budgets below are `1 + depth(body)` for a leaf and `1 + (structure)` for a caller;
 they compose to `19`, which is exactly the measured floor recorded at `elabFuel`
@@ -390,7 +390,7 @@ theorem gidneyMeasFirstRev_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat
   rw [FormalRV.QParam.depth_substE]
   exact Nat.le_add_left _ _
 
-/-- **★ THE FORWARD PROPAGATION LOOP ELABORATES GROUND**, ∀ trip count, ∀ fuel ≥ 8.
+/-- **THE FORWARD PROPAGATION LOOP ELABORATES GROUND**, ∀ trip count, ∀ fuel ≥ 8.
 
     One `forRange` whose body is an `ite` ON THE BINDER, and whose BOTH ARMS ARE CALLS — one level
     harder than DJ's oracle, whose arms are leaves.  The `ite` is resolved AT ELABORATION, so each
@@ -443,20 +443,20 @@ theorem gidneyMeasReverse_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat)
   refine FormalRV.QParam.isGround_unrollAsc (fun k => ?_) _
   exact gidneyMeasInteriorRev_elab_isGround aenv _ f _ _ rfl
 
-/-- **★★★★★ THE WHOLE MEASURED ADDER ELABORATES GROUND — ∀ `env`, ∀ fuel ≥ 19.**
+/-- **THE WHOLE MEASURED ADDER ELABORATES GROUND — ∀ `env`, ∀ fuel ≥ 19.**
 
     This is the Layer-1 half of `measAdderSpec`'s `hLowers`: without it there is no `BaseCom` for
-    `measAdder_S`, `measAdder_A` or `measAdder_N_*` to be about.  ⚠ Nothing here evaluates `n` —
+    `measAdder_S`, `measAdder_A` or `measAdder_N_*` to be about.  Nothing here evaluates `n` —
     the three loops are handled at an abstract trip count and the two compile-time `ite`s by the
     generic `ite_ground`, so it is a ∀-width statement and not a measurement at one size.
 
-    ⚠ 2026-08-19 — THIS DOCSTRING SAID "∀ `n`, ∀ `cb`, ∀ `env`" AND THE "∀ `cb`" IS NOW EMPTY, so
+    2026-08-19 — THIS DOCSTRING SAID "∀ `n`, ∀ `cb`, ∀ `env`" AND THE "∀ `cb`" IS NOW EMPTY, so
     it is deleted rather than left to read as a second quantifier.  `cb` is no longer a top-level
     parameter: the program passes `3·n` (`measAdder_is_the_call`, `cbOf`).  The ∀-`cb` content that
     remains is real but lives ONE LEVEL DOWN, on the gadget — `gidneyMeasReverse_elab_isGround`
     takes `cbE : GExpr` abstract, and that is where it should be read.
 
-    ⚠ NINETEEN fuel levels, and the bound is TIGHT IN SHAPE: `19 = 1` (the `gidneyAddMeasured`
+    NINETEEN fuel levels, and the bound is TIGHT IN SHAPE: `19 = 1` (the `gidneyAddMeasured`
     call) `+ 2` (its two `.seq` nodes) `+ 16` (the reverse pass, the deepest of the three
     components).  It reproduces `MeasAdder.lean`'s MEASURED floor of `19` at `n ≥ 3` exactly, from
     the definition rather than from a `#guard`. -/
@@ -479,16 +479,16 @@ theorem measAdderProg_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
 
 /-! ## §S3. `hLoopsLive` — ONE LINE, AND HONESTLY VACUOUS -/
 
-/-- **★ DISCHARGED — `measAdderSpec`'s `hLoopsLive`.**  Immediate from
+/-- **DISCHARGED — `measAdderSpec`'s `hLoopsLive`.**  Immediate from
     `measAdderProg_elab_isGround` and `Norm.lean`'s `loopsRun_of_isGround`:
     `elabFuel = 24 = 5 + 19`, so the elaborate is ground and a ground circuit has no loop to run.
 
-    ⚠⚠ AND THAT IS EXACTLY WHY THE FIELD IS VACUOUS — the same finding `DJ.lean:1044` records for
+    AND THAT IS EXACTLY WHY THE FIELD IS VACUOUS — the same finding `DJ.lean:1044` records for
     `dj_loopsLive_holds`, and the same one `MeasAdder.lean:727-735` already states in prose.  The
     proof never mentions `n`, never uses `hw`, and would go through verbatim at `n = 0`.  It is
     BOOKKEEPING, not a guard.
 
-    ★ WORSE HERE THAN IN DJ, AND WORTH SAYING: DJ carries a SECOND, non-vacuous field
+    WORSE HERE THAN IN DJ, AND WORTH SAYING: DJ carries a SECOND, non-vacuous field
     `DJObligations.loopsLiveSource` on the SOURCE program, where the `forRange`s still exist.
     `measAdderSpec` has NO source-side field, so on this lane nothing at all constrains the trip
     counts — and on the object that does keep loops symbolic (`Circ.pevalAt genv [] [] rFuel
@@ -504,20 +504,20 @@ theorem measAdder_loopsLive_holds (dim : Nat) (env : VarEnv) (_hw : measAdder_W 
 
 Each component below is one line: state which rule fires.
 
-⚠ **TWO ENVIRONMENTS, AND THEY ARE NOT THE SAME ONE.**  Every lemma here carries `eenv` (the
+**TWO ENVIRONMENTS, AND THEY ARE NOT THE SAME ONE.**  Every lemma here carries `eenv` (the
 ELABORATION environment, which a `forRange` extends with its binder) and `lenv` (the LOWERING
 environment, which it does not — `Circ.toBaseCom` is applied to the OUTER `env` at every cell,
 `GateLangLower.lean:161`).  Collapsing them to one `env` type-checks at the top level and then
 fails to unify inside any loop; that is a real property of the two arrows, not a presentation
 choice, and it is why `lower_unrollAsc` quantifies the cells over `g k` and not over the env.
 
-⚠⚠ **`toBaseCom_isSome_of_comReady_ctrlFree` DOES NOT APPLY ON THIS LANE, AND THE OBSTRUCTION IS
+**`toBaseCom_isSome_of_comReady_ctrlFree` DOES NOT APPLY ON THIS LANE, AND THE OBSTRUCTION IS
 REAL.**  Gidney's release is an X-BASIS measured AND-uncompute whose fixup contains
 `Circ.CZ r t = Circ.ctrl r (Circ.Rz t (.lit 0))` — a controlled PHASE.  `Norm.lean`'s `ctrlFree`
 refuses EVERY `.ctrl` node (`Norm.lean:168`), so `ctrlFree (elabProg env) = false` while
 `comReady (elabProg env) = true`, and `Norm.lean:245`'s hypothesis is unsatisfiable here.
 
-★ The refusal is `ctrlFree`'s, NOT the lowering's: `Circ.toBaseCom`'s `.ctrl q (.Rz t k)` arm
+The refusal is `ctrlFree`'s, NOT the lowering's: `Circ.toBaseCom`'s `.ctrl q (.Rz t k)` arm
 (`GateLangLower.lean:105`) PRECEDES the general `.ctrl` arm and always succeeds, which is why
 `Norm.lean:625`'s `lower_ctrl_Rz` is a bare `rfl` with no side condition.  Grover records the same
 finding as a compiled theorem
@@ -556,7 +556,7 @@ theorem gidneyInterior_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarE
       (lower_CX aenv _ _ lenv off))
     (lower_CX aenv _ _ lenv off)
 
-/-- ★ The one gadget whose lowering is NAMED rather than merely `isSome`: `gidneyLast` opens with
+/-- The one gadget whose lowering is NAMED rather than merely `isSome`: `gidneyLast` opens with
     an UNCONDITIONAL `CCX`, so its lowering has a `Com.embedU` leaf and `0 < comOps` follows
     WITHOUT using `W`'s `2 ≤ n`.  (The `ite` behind it is the `i = 0` truncation guard and may be
     `skip`; the `CCX` never is.) -/
@@ -598,10 +598,10 @@ theorem finalCxCascade_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarE
   simp only [FormalRV.QParam.elab_CX]
   exact lower_CX aenv _ _ lenv off
 
-/-- **★ THE X-BASIS MEASURED AND-UNCOMPUTE RELEASE LOWERS**, ∀ `r`, `t`, `c`, `s`, ∀ offset,
+/-- **THE X-BASIS MEASURED AND-UNCOMPUTE RELEASE LOWERS**, ∀ `r`, `t`, `c`, `s`, ∀ offset,
     ∀ fuel ≥ 8 — the cell shared by all three reverse-pass gadgets.
 
-    ⚠ 2026-08-18 — **THE CELL GAINED A RECORD SLOT AND THIS STATEMENT FOLLOWED IT.**  It used to be
+    2026-08-18 — **THE CELL GAINED A RECORD SLOT AND THIS STATEMENT FOLLOWED IT.**  It used to be
     stated on `measure c c ⨾ cif c …`, i.e. the release measuring the carry INTO ITSELF, because
     `GateLangLower` discarded `Circ.measure`'s second index.  The lowering now honours that index and
     `GidneyPrograms.measANDNRelease r t c s` writes RECORD SLOT `s` (`GidneyPrograms.lean:145`), so
@@ -609,7 +609,7 @@ theorem finalCxCascade_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarE
     `c`.  ⇒ strictly more general than the statement it replaces (the old one is the `s := c`
     instance), and the proof is unchanged: `lower_measure`/`lower_cif` never look at the index.
 
-    ★ 2026-08-19 — **AND THAT ABSTRACTION IS WHY THE TIME-ORDER REVERSAL COST THIS THEOREM
+    2026-08-19 — **AND THAT ABSTRACTION IS WHY THE TIME-ORDER REVERSAL COST THIS THEOREM
     NOTHING.**  The three callers changed which EXPRESSION they hand as `s` (`.var "cb"` in the
     cell, `cb` / `cb+1+k` / `(cb+n)−1` at the allocator — §S1); `s` here is a universally quantified
     `GExpr`, so every one of those is an instance and this statement did not move.  A version that
@@ -617,7 +617,7 @@ theorem finalCxCascade_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarE
     weaker theorem the whole time.  Recorded because "unchanged" here is a PROPERTY of the
     statement, not evidence that nothing happened downstream.
 
-    ⚠ THIS IS THE `ctrlFree` OBSTRUCTION, DISCHARGED: the fifth rule below is `lower_ctrl_Rz`,
+    THIS IS THE `ctrlFree` OBSTRUCTION, DISCHARGED: the fifth rule below is `lower_ctrl_Rz`,
     which fires on `Circ.CZ r t` — the node `ctrlFree` refuses and the lowering always accepts. -/
 theorem release_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv) (f : Nat)
     (r t c s : GExpr) (off : Nat) :
@@ -736,10 +736,10 @@ theorem gidneyMeasReverse_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : V
   · refine gidneyMeasFirstRev_elab_lowers aenv eenv lenv (f + 2) _ _ ?_ off
     rfl
 
-/-- **★★★★★ THE WHOLE MEASURED ADDER LOWERS, AND DOES AT LEAST ONE OPERATION** — ∀ `dim`, ∀ `env`,
+/-- **THE WHOLE MEASURED ADDER LOWERS, AND DOES AT LEAST ONE OPERATION** — ∀ `dim`, ∀ `env`,
     ∀ offset, ∀ fuel ≥ 19.
 
-    ⚠ `0 < comOps` is not decoration: a lowering that was `cskip`, or a `useq` chain of `cskip`s,
+    `0 < comOps` is not decoration: a lowering that was `cskip`, or a `useq` chain of `cskip`s,
     would satisfy `= some C` and prove nothing (`Norm.lean:78`).  The positive witness is
     `gidneyLast (n−1)`'s UNCONDITIONAL `CCX`, whose lowering is a single `Com.embedU` leaf — so the
     count is positive INDEPENDENTLY of `n`, and this survives even the `n ≤ 1` points `W` excludes.
@@ -770,9 +770,9 @@ theorem measAdderProg_elab_lower_ops {dim : Nat} (aenv : ArrEnv) (eenv lenv : Va
   · refine gidneyMeasReverse_elab_lowers aenv eenv lenv f _ _ _ ?_ off
     rfl
 
-/-- **★★★★★ DISCHARGED — `measAdderSpec`'s `hLowers`.**  ∀ `dim`, ∀ `env`, at every `W`-admitted
+/-- **DISCHARGED — `measAdderSpec`'s `hLowers`.**  ∀ `dim`, ∀ `env`, at every `W`-admitted
     point: the elaboration of the measured Gidney adder lowers into the canonical IR, and the
-    result does at least one operation.  ★ `hw` is UNUSED, and that is a CLAIM rather than an
+    result does at least one operation.  `hw` is UNUSED, and that is a CLAIM rather than an
     oversight — see `measAdderProg_elab_lower_ops`. -/
 theorem measAdder_lowers_holds (dim : Nat) (env : VarEnv) (_hw : measAdder_W dim env) :
     ∃ C : BaseCom dim, lowerProg dim env = some C ∧ 0 < comOps C :=
@@ -787,27 +787,27 @@ theorem measAdderProg_elab_isGround_at_shipped_fuel (env : VarEnv) :
     FormalRV.QParam.isGround (elabProg env) = true :=
   measAdderProg_elab_isGround [] env 5
 
-/-- ⚠ NEGATIVE CONTROL, AND IT IS ATTRIBUTABLE: `19` is the floor, not slack.  At `n = 3` — the
+/-- NEGATIVE CONTROL, AND IT IS ATTRIBUTABLE: `19` is the floor, not slack.  At `n = 3` — the
     smallest width at which the interior loop is non-empty, and therefore the width at which the
     deepest path (`gidneyMeasReverse` → `forRange` → `gidneyMeasInteriorRev` → the release → `cif`
     → the fixup body) exists — fuel `18` leaves the program NOT ground.  A closed `Bool`
     computation, so `rfl`.
 
-    ⚠ 2026-08-19 — **THE WITNESS ENVIRONMENT WAS `[("n", 3), ("cb", 0)]` AND IS NOW `[("n", 3)]`.
+    2026-08-19 — **THE WITNESS ENVIRONMENT WAS `[("n", 3), ("cb", 0)]` AND IS NOW `[("n", 3)]`.
     NOTHING ABOUT THE CONTROL BECAME FALSE; A BINDING BECAME DEAD.**  `cb` left `MeasAdderLegacy.prog`'s
     `params`, so the program never reads the slot `"cb"` — carrying `("cb", 0)` would have made the
     control read as if it were pinned at a particular base, which is exactly the "argued, not
     measured" shape.  It is RESTATED here rather than silently repointed, and the fact that the
     old witness is INERT (not merely unused) is MEASURED by
     `measAdder_elab_at_18_is_blind_to_a_cb_binding` immediately below — so the history is kept as a
-    theorem, not as prose.  ★ `[("n", 3)]` is also `MeasAdder.lean` §7's canonical `E 3`, so the
+    theorem, not as prose.  `[("n", 3)]` is also `MeasAdder.lean` §7's canonical `E 3`, so the
     control and the guards are now at the same point. -/
 theorem measAdder_elab_is_not_ground_at_18 :
     FormalRV.QParam.isGround (elabAt genv [] 18 [("n", 3)] measAdder) = false := rfl
 
-/-- ★ **THE OLD WITNESS, KEPT AND MEASURED: A `"cb"` BINDING CHANGES THE TERM BY NOTHING.**  The
+/-- **THE OLD WITNESS, KEPT AND MEASURED: A `"cb"` BINDING CHANGES THE TERM BY NOTHING.**  The
     environment the negative control above used until 2026-08-19 produces the SAME `Circ`, so the
-    move of the control is provably a simplification and not a change of subject.  ⚠ This is also
+    move of the control is provably a simplification and not a change of subject.  This is also
     the local statement of the vacuity trap `cbOf`'s docstring names: after `cb` left `params`,
     ANY spec object that still reads `"cb"` out of the environment is reading a variable the program
     ignores.  Here that is stated as an equation instead of being assumed. -/
@@ -815,13 +815,13 @@ theorem measAdder_elab_at_18_is_blind_to_a_cb_binding :
     elabAt genv [] 18 [("n", 3), ("cb", 0)] measAdder = elabAt genv [] 18 [("n", 3)] measAdder :=
   rfl
 
-/-- ★ THE `ctrlFree` OBSTRUCTION AT `measAdder`'s OWN NODE — **now REPAIRED, and this records the
+/-- THE `ctrlFree` OBSTRUCTION AT `measAdder`'s OWN NODE — **now REPAIRED, and this records the
     repair rather than the complaint.**  `Circ.CZ` is the release's phase fixup, and
     `Circ.CZ a b = .ctrl a (.Rz b (.lit 0))`, so it is a controlled PHASE: `Circ.toBaseCom`'s
     dedicated `CRz` arm accepts it unconditionally, and `Norm.lean`'s `ctrlFree` now says so.
     At ABSTRACT `r`, `t`, `dim`, `aenv`, `env`, `off`.
 
-    ⚠ HISTORY.  This theorem previously asserted `ctrlFree (Circ.CZ r t) = false` and was cited as
+    HISTORY.  This theorem previously asserted `ctrlFree (Circ.CZ r t) = false` and was cited as
     the reason `Norm.lean:245` (`toBaseCom_isSome_of_comReady_ctrlFree`) is UNUSABLE on this lane.
     Half of that is still true and half is not, and the difference matters:
       * the GUARD no longer refuses the fixup — that was the defect, and it is fixed;
@@ -834,24 +834,24 @@ theorem ctrlFree_admits_the_release_fixup {dim : Nat} (aenv : ArrEnv) (env : Var
       ∧ ((Circ.CZ r t).toBaseCom aenv dim env off).isSome = true :=
   ⟨rfl, rfl⟩
 
-/-- ★ TYPE-LEVEL PIN: this is EXACTLY `measAdderSpec`'s `hLowers` hypothesis, not a lookalike.
+/-- TYPE-LEVEL PIN: this is EXACTLY `measAdderSpec`'s `hLowers` hypothesis, not a lookalike.
     If the record's field type moves, this breaks. -/
 theorem hLowers_discharged :
     ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
       ∃ C : BaseCom dim, lowerProg dim env = some C ∧ 0 < comOps C :=
   measAdder_lowers_holds
 
-/-- ★ TYPE-LEVEL PIN: this is EXACTLY `measAdderSpec`'s `hLoopsLive` hypothesis. -/
+/-- TYPE-LEVEL PIN: this is EXACTLY `measAdderSpec`'s `hLoopsLive` hypothesis. -/
 theorem hLoopsLive_discharged :
     ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
       loopsRun [] env (elabProg env) = true :=
   measAdder_loopsLive_holds
 
-/-! ### §S5a. ⚠⚠ THE TWO PINS ARE NOT VACUOUS, AND HERE IS WHY, TWICE OVER
+/-! ### §S5a. THE TWO PINS ARE NOT VACUOUS, AND HERE IS WHY, TWICE OVER
 
 `hLowers_discharged` and `hLoopsLive_discharged` both have the shape `∀ dim env, W dim env → …`.
 That shape is TRUE FOR FREE at any `W` with no inhabitant, and 2026-08-19 is precisely a day on
-which `measAdder_W` could have acquired that defect silently.  ⚠ Stated exactly, because the
+which `measAdder_W` could have acquired that defect silently.  Stated exactly, because the
 counterfactual is about the `W` that EXISTED that morning, not the one shipped now: `GExpr.eval`'s
 var arm returns `0` for an UNBOUND variable, so had `cbOf` been left reading `"cb"` after `cb` left
 `params` WHILE `W` still carried its separation conjunct `3 * nOf env ≤ cbOf env`, that conjunct
@@ -871,14 +871,14 @@ Two independent reasons this file is immune, and both are stated as theorems rat
    `dim = 8` device.  The two theorems below CONSUME `measAdder_W_inhabited`, so if `W` ever loses
    its inhabitant this file goes RED rather than quietly true. -/
 
-/-- ★ `hLowers` FIRES AT A REAL POINT — `measAdder_W 8 [("n", 2)]`, the smallest admitted
+/-- `hLowers` FIRES AT A REAL POINT — `measAdder_W 8 [("n", 2)]`, the smallest admitted
     configuration.  A consumer of `measAdder_W_inhabited`, so the antecedent cannot go empty
     unnoticed. -/
 theorem measAdder_lowers_at_the_inhabited_point :
     ∃ C : BaseCom 8, lowerProg 8 [("n", 2)] = some C ∧ 0 < comOps C :=
   hLowers_discharged 8 [("n", 2)] measAdder_W_inhabited
 
-/-- ★ …and so does `hLoopsLive`, at the same point.  ⚠ This one is true for a REASON THAT IS NOT
+/-- …and so does `hLoopsLive`, at the same point.  This one is true for a REASON THAT IS NOT
     THE PROGRAM'S (§S3): the elaborate has no loops.  Stated anyway, because the anti-vacuity
     obligation is about the ANTECEDENT here, not about the consequent's strength. -/
 theorem measAdder_loopsLive_at_the_inhabited_point :
@@ -917,8 +917,8 @@ theorem measAdder_loopsLive_at_the_inhabited_point :
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_lowers_at_the_inhabited_point
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_loopsLive_at_the_inhabited_point
 
-/-- **★★★★★★ THE RECORD ACCEPTS BOTH, IN ITS OWN SLOTS.**  `measAdderSpec`'s NINE hypotheses, with
-    `hLowers` and `hLoopsLive` SUPPLIED and the other seven still open.  (⚠ It was TEN until
+/-- **THE RECORD ACCEPTS BOTH, IN ITS OWN SLOTS.**  `measAdderSpec`'s NINE hypotheses, with
+    `hLowers` and `hLoopsLive` SUPPLIED and the other seven still open.  (It was TEN until
     2026-08-16; the tenth, `hNrefuted`, is now DISCHARGED inside `measAdderSpec` itself by
     `measAdder_N_refuted_holds` — see `MeasAdder.lean` §5a–§5c.)  This is the pin that no
     lookalike type can pass: it is the record's own application, positionally. -/
@@ -940,7 +940,7 @@ noncomputable def measAdderSpec_structuralSlotsFilled
 
 METHOD: temporary `#eval` blocks appended inside this namespace, read off the `lake build` log, then
 REMOVED.  Nothing below is derived from a definition; where a figure IS derived, or cited from
-another agent's report, it says so.  ⚠ The two numbers this file's proofs depend on — the per-gadget
+another agent's report, it says so.  The two numbers this file's proofs depend on — the per-gadget
 fuel budgets and the `19` floor — are ALSO compiled facts (`measAdderProg_elab_isGround` and
 `measAdder_elab_is_not_ground_at_18`), so the log is corroboration, not the only evidence.
 
@@ -979,11 +979,11 @@ fuel budgets and the `19` floor — are ALSO compiled facts (`measAdderProg_elab
    is what licenses the negative control's move off `[("n",3),("cb",0)]`, and it is also the local
    evidence that any surviving `"cb"` read in this column is reading a variable the program ignores.
 
-⚠ NOT MEASURED HERE, AND NOT CLAIMED: cost, depth, `opWires`, `Circ.qubitWires`, `Circ.denote`.
+NOT MEASURED HERE, AND NOT CLAIMED: cost, depth, `opWires`, `Circ.qubitWires`, `Circ.denote`.
 Those are `MeasAdder.lean`'s columns (§4, §7) and this file states nothing about them. -/
 
-/-- ★ **MEASUREMENT 3, AS A COMPILED THEOREM.**  At `n = 3` the program elaborates to EXACTLY its
-    own callee with both parameters literalised at `n = 3`, `cb = 9 = 3n`.  ⚠ A PIN at one width,
+/-- **MEASUREMENT 3, AS A COMPILED THEOREM.**  At `n = 3` the program elaborates to EXACTLY its
+    own callee with both parameters literalised at `n = 3`, `cb = 9 = 3n`.  A PIN at one width,
     not a claim: its job is that a change of base makes the numeral `9` visibly wrong.  The
     ∀-parametric content is `measAdder_is_the_call` + `measAdder_call_base_is_cbOf`, which this
     instantiates. -/

@@ -7,7 +7,7 @@
   parameters stay parameters, and the printed form is bounded independently of every parameter.
   This module does the same at the SYSTEM/QEC level, which had no such object.
 
-  ## ⚠ WHAT THIS REPLACES, AND WHY
+  ## WHAT THIS REPLACES, AND WHY
 
   The first version of this kernel executed `List QECOp` — a FLAT list — with the loop supplied as a
   Lean-level trip count (`runLoop M body s n`).  That is not a parametric program:
@@ -28,7 +28,7 @@
   REUSED here rather than duplicated.  A region's tiles are therefore symbolic — a corridor may
   depend on the loop variable — and `evalRegion` instantiates them.
 
-  ## ★ THE INDEPENDENCE DISCIPLINE
+  ## THE INDEPENDENCE DISCIPLINE
 
   This module defines syntax and evaluation. Nothing else.  Two SEPARATE consumers import it and
   NEITHER imports the other:
@@ -57,7 +57,7 @@ abbrev CellE := IdxExpr × IdxExpr
 
 /-- A symbolic region: a patch footprint or a routing corridor.
 
-⚠ **`rect` IS WHY THIS IS AN INDUCTIVE AND NOT A `List CellE`.**  A concrete cell list has a
+**`rect` IS WHY THIS IS AN INDUCTIVE AND NOT A `List CellE`.**  A concrete cell list has a
 syntactic length, so no patch and no corridor could have a size that depends on a parameter — a
 register of width `W` was literally not writable, and `Routing.corridor_width_is_not_parametric`
 proved it.  That blocked every parametric statement about the board: "these two logical blocks do not
@@ -100,7 +100,7 @@ def RegionE.sizeE : RegionE → IdxExpr
   | .cells cs => .lit cs.length
   | .rect _ _ w => w
 
-/-- **★★ THE TILE COUNT IS THE SYMBOLIC SIZE, EVALUATED.**  Replaces the old `evalRegion_length`,
+/-- **THE TILE COUNT IS THE SYMBOLIC SIZE, EVALUATED.**  Replaces the old `evalRegion_length`,
 which said a region's length is independent of the environment.  That was true only because no region
 could be parametric; it is now false, and deliberately so — a board that scales with the modulus MUST
 depend on the modulus. -/
@@ -110,13 +110,13 @@ theorem evalRegion_length (env : String → Nat) (r : RegionE) :
   | cells cs => simp [evalRegion, RegionE.sizeE, nexpr_eval]
   | rect row col0 w => simp [evalRegion, RegionE.sizeE]
 
-/-- **★ AND A REGION'S SIZE REALLY CAN READ A PARAMETER** — the negative control against the property
+/-- **AND A REGION'S SIZE REALLY CAN READ A PARAMETER** — the negative control against the property
 this change was made to destroy.  A rectangle of width `W` occupies `W` tiles, at every `W`. -/
 theorem rect_size_reads_the_parameter (env : String → Nat) (w : Nat) (hw : env "W" = w) :
     (evalRegion env (.rect (.lit 1) (.lit 0) (.var "W"))).length = w := by
   simp [evalRegion, nexpr_eval, hw]
 
-/-! ## §1a. ★ THE MEASURED OPERATOR — the one generalisation the language needs.
+/-! ## §1a. THE MEASURED OPERATOR — the one generalisation the language needs.
 
 A merge measures a logical Pauli PRODUCT.  Naming it takes three pieces per factor, and the shape is
 deliberately the one the layer above already uses: `PPM.Prog.PauliProduct = List PFactor`, with the
@@ -156,7 +156,7 @@ abbrev LTarget := List LFactor
 needs.  The logical indices and Pauli kinds are invisible to it by design. -/
 def LTarget.patches (t : LTarget) : List IdxExpr := t.map LFactor.patch
 
-/-! ## §1b. ★★★ THE SURFACE FIELDS — which BITS and which ANCILLAS, stated in the program.
+/-! ## §1b. THE SURFACE FIELDS — which BITS and which ANCILLAS, stated in the program.
 
 **Owner, 2026-08-24:** *"there should be explicit specification which set of classical bits store
 syndrome data, which set of Ancilla qubits help Lattice Merge."*
@@ -171,7 +171,7 @@ so five surface fields existed in the TEXT and nowhere in the term.  The reader 
 threw them away, the printer could not write them back, and nothing holding a `QECStmt` could say
 which bits a syndrome landed in.  These four types are those fields.
 
-⚠⚠ **EVERY ONE IS AN `Option`, AND THAT IS THE DESIGN, NOT A CONVENIENCE.**  88 sites in 41 files
+**EVERY ONE IS AN `Option`, AND THAT IS THE DESIGN, NOT A CONVENIENCE.**  88 sites in 41 files
 CONSTRUCT these statements — the resource proofs, the Shor board, the audit layers — and none has a
 syndrome band to state.  A default `⟨.lit 0, .lit 0⟩` would put a FABRICATED bit range into every
 one of them, which is the plausible-number defect this repo keeps paying for.  `none` means **this
@@ -185,7 +185,7 @@ structure Band where
   deriving Repr, Inhabited
 
 /-- A symbolic address `family[block][logical]` — the `T0[0][0]` an `extract` names.
-⚠ Distinct from `Addr` (`Layout.lean`), whose indices are `Nat` and so cannot name `P[i][0]`
+Distinct from `Addr` (`Layout.lean`), whose indices are `Nat` and so cannot name `P[i][0]`
 inside a loop. -/
 structure SAddr where
   family  : String
@@ -194,10 +194,10 @@ structure SAddr where
   deriving Repr, Inhabited
 
 /-- The block a merge BINDS: `mergedSurface[[18,1,3]] T0 = … with anc[0,5)`.
-★ `n` is checked against the operands — a merge preserves data — so it is a claim, not a label. -/
+`n` is checked against the operands — a merge preserves data — so it is a claim, not a label. -/
 structure MergedBlk where
   /-- The code TYPE this block has, as `codes:` declares it — `mergedSurface`, `bridged`, `lp39`.
-  ★ The parameters live in `codes:`, not here: repeating `[[n,k,d]]` at every merge site stated the
+  The parameters live in `codes:`, not here: repeating `[[n,k,d]]` at every merge site stated the
   same thing many times and let the statements disagree. -/
   ty   : String
   /-- The block this merge BINDS — the `T0` an `extract` then names. -/
@@ -209,7 +209,7 @@ structure MergedBlk where
 
 /-- What a `split` YIELDS: the block being split, and the logical operators it comes apart into.
 
-★★ SYMMETRIC TO THE MERGE, deliberately.  A merge reads `<Type> T0 = merge Z[…] X[…] with anc[…)`;
+SYMMETRIC TO THE MERGE, deliberately.  A merge reads `<Type> T0 = merge Z[…] X[…] with anc[…)`;
 a split reads `Z[…] X[…] = split T0`.  Owner, 2026-08-24: *"You split which logical qubit into what
 set of logical qubits?"*  A bare `split` named neither, so the text said a seam closed without
 saying what came out of it — and "a split must yield exactly what was merged" was a property no
@@ -247,7 +247,7 @@ inductive QECStmt where
   `Parametric.QecStmtS.measSel` compiles to.  Without it a `measSel` could only be compiled by
   discarding one of its branches, which no semantic argument about that statement could survive.
 
-  ⚠ The reference monitor cannot know which branch will run, so `evalStmt` grounds this to a merge
+  The reference monitor cannot know which branch will run, so `evalStmt` grounds this to a merge
   over the UNION of both branches' patches.  That is the conservative reading: the corridor the OS
   grants must reach everything either outcome could touch.  It over-approximates the space demand
   and never under-approximates it. -/
@@ -260,14 +260,14 @@ inductive QECStmt where
   the reference monitor needs no change: `evalStmt` grounds this the same way it already grounds
   `condMerge`, over a union.
 
-  ⚠ The targets must have pairwise-disjoint LOGICAL support for the batch to be physical.  That is
+  The targets must have pairwise-disjoint LOGICAL support for the batch to be physical.  That is
   a well-formedness obligation, checked by `Syscall.PPMContract.batchDisjoint`, not by the monitor —
   the monitor sees only patch indices. -/
   | mergeBatch (tgts : List LTarget)
   /-- Run syndrome extraction for a symbolic number of rounds.
-  ★ `site` is §1b: the block read and the bits written.  `none` = not stated at this layer. -/
+  `site` is §1b: the block read and the bits written.  `none` = not stated at this layer. -/
   | extract (rounds : IdxExpr) (site : Option ExtractSite := none)
-  /-- Close the seam.  ★ `site` names the block and what it yields — §1b. -/
+  /-- Close the seam.  `site` names the block and what it yields — §1b. -/
   | split (site : Option SplitSite := none)
   /-- SYSCALL: hand the corridor back. -/
   | release
@@ -286,18 +286,18 @@ inductive QECStmt where
   the magic demand of a program is invisible at this layer and no audit can charge it — which was
   the state of affairs before, recorded in `Audit`'s header and now repaired. -/
   | magic (kind : MagicKind) (count : IdxExpr) (dst : Option Band := none)
-  /-- **THE PAULI FRAME UPDATE.**  ★ APPENDED AT THE END OF THE INDUCTIVE, NEVER IN THE MIDDLE:
+  /-- **THE PAULI FRAME UPDATE.**  APPENDED AT THE END OF THE INDUCTIVE, NEVER IN THE MIDDLE:
   inserting a constructor shifts the indices of everything after it, and a module compiled against
   the older inductive then MISREADS one constructor as its neighbour.
 
-  ⚠⚠ **WHY THIS ARM HAD TO EXIST, MEASURED.**  The frame statement count across the three layers
+  **WHY THIS ARM HAD TO EXIST, MEASURED.**  The frame statement count across the three layers
   was `.qppm` **2978** → `.qec` **0** → `.sysprog` **2291**.  A Pauli-frame update costs zero
   physical operations, which is why this layer refused it — and that argument is right about COST
   and wrong about INFORMATION.  With no frame arm the `.sysprog`'s 2291 `pauliFrameUpdate` lines
   are not derivable from their own source: they were manufactured by the emitter from data the
   `.qec` did not contain.
 
-  ★ It still costs ZERO in every `Kernel/Resource.lean` column — see `progCycles` etc., where it
+  It still costs ZERO in every `Kernel/Resource.lean` column — see `progCycles` etc., where it
   is charged exactly as `skip` is.  What it carries is the OUTCOME SIGN: a measurement result must
   be XOR'd with the symplectic commutation parity of the live frame with the measured product, and
   dropping the frame makes every downstream outcome bit wrong by a sign with no error anywhere.
@@ -311,12 +311,12 @@ inductive QECStmt where
   | condFrame (sel : List IdxExpr) (tgt : LTarget)
   /-- **A PARAMETRIC ROTATION `e^{∓i(π/2^exp)·axis}`, KEPT AS AN INSTRUCTION.**
 
-  ⚠⚠ IT USED TO BE DECOMPOSED to `alloc; magic; free`, with the angle, the axis and the classical
+  IT USED TO BE DECOMPOSED to `alloc; magic; free`, with the angle, the axis and the classical
   synthesis band dropped and counted.  A rotation at SYMBOLIC depth has no fixed Clifford+T
   sequence — that is the entire reason `ppmRot` exists one layer up — so the exponent IS the
   instruction, and decomposing it discards the only thing that says which rotation this is.
 
-  ★ WHAT THIS LAYER ADDS IS `rounds`, AND IT COMES FROM THE DECLARED CODE.  The source names its
+  WHAT THIS LAYER ADDS IS `rounds`, AND IT COMES FROM THE DECLARED CODE.  The source names its
   magic count and its two bands; it cannot name the round count, because that is a property of the
   code the program will run on, not of the rotation. -/
   | ppmRot (neg : Bool) (axis : LTarget) (exp magic : IdxExpr)
@@ -353,7 +353,7 @@ inductive QECProg where
   | forRange (v : String) (lo hi : IdxExpr) (body : QECProg)
   /-- `g(e₁, …, e_k)` — A CALL, BY NAME.
 
-  ⚠⚠⚠ **THE BODY IS NOT IN THIS NODE, AND THAT IS THE WHOLE POINT.**
+  **THE BODY IS NOT IN THIS NODE, AND THAT IS THE WHOLE POINT.**
 
   **Owner, 2026-08-24:** *"Don't inline call! This makes the proof non-parametricable!"*
 
@@ -369,7 +369,7 @@ inductive QECProg where
   — and a property of a gadget is proved ONCE and instantiated at each call site, which is what
   "parametric" means.
 
-  ★ `callProg` IS NOT DELETED.  It stops being how a call is REPRESENTED and stays what it always
+  `callProg` IS NOT DELETED.  It stops being how a call is REPRESENTED and stays what it always
   was semantically: the COST identity.  `QECProg.resolve` (`QParamQEC/File.lean` §15) rewrites
   `.call` to exactly that encoding against a gadget environment, so every existing cost column
   keeps its meaning and its proofs without a signature change. -/
@@ -380,7 +380,7 @@ namespace QECProg
 
 /-- Syntax nodes — the size of the PRINTED program, independent of every parameter.
 
-★ A `.call` is ONE node whatever the callee contains.  That is the parametricity claim, stated
+A `.call` is ONE node whatever the callee contains.  That is the parametricity claim, stated
 arithmetically: were the body spliced in, this number would depend on the gadget table. -/
 def nodes : QECProg → Nat
   | .skip => 1
@@ -392,7 +392,7 @@ def nodes : QECProg → Nat
 /-- Trip count of a loop at a given environment. -/
 def trips (env : String → Nat) (lo hi : IdxExpr) : Nat := hi.eval env - lo.eval env
 
-/-- **★★ THE ANTI-VACUITY COMPANION FOR EVERY COST COLUMN.**
+/-- **THE ANTI-VACUITY COMPANION FOR EVERY COST COLUMN.**
 
 A cost column walks a `QECProg` and has no gadget environment, so it CANNOT price a `.call` — the
 body is deliberately not in the node.  Every column therefore charges an unresolved call **ZERO**,
@@ -404,7 +404,7 @@ undeclared callee and a silently-skipped constructor all look like.
 gadget table) and quote this predicate beside any number you report — exactly as
 `QParamSpecQEC.resourceKeysPresent` must be quoted beside any `specQECCostOK`.
 
-★ This is why the call arm may be a plain `0` in ten columns without that being a silent default:
+This is why the call arm may be a plain `0` in ten columns without that being a silent default:
 the default is LOUD, because this function exists and the discipline names it. -/
 def hasCall : QECProg → Bool
   | .skip => false
@@ -441,12 +441,12 @@ def evalStmt (env : String → Nat) : QECStmt → QECOp
   | .release => .release
   | .decode r _ => .decode (r.eval env)
   | .magic k c _ => .magic k (c.eval env)
-  -- ★ A FRAME IS CLASSICAL: it grounds to the same `QECOp` `skip` does, which is what makes
+  -- A FRAME IS CLASSICAL: it grounds to the same `QECOp` `skip` does, which is what makes
   --   "a frame costs zero physical operations" a FACT about the ground semantics rather than a
   --   claim in a docstring.  The information it carries lives in the SYNTAX, for the layer below.
   | .frameUpd _ => .frame
   | .condFrame _ _ => .frame
-  -- ★ A rotation's ground image is its MAGIC DRAW: that is the resource the monitor arbitrates.
+  -- A rotation's ground image is its MAGIC DRAW: that is the resource the monitor arbitrates.
   --   The angle is not a floorplan fact and the kernel has nothing to do with it.
   | .ppmRot _ _ _ m _ _ _ => .magic .tState (m.eval env)
 
@@ -501,7 +501,7 @@ def QECProg.pretty (ind : Nat) : QECProg → String
   | .forRange v lo hi body =>
       indent ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " .. " ++ hi.pretty ++ ":\n"
         ++ QECProg.pretty (ind + 1) body
-  -- ★ ONE LINE, whatever the callee holds — the printed size of a call is the parametricity
+  -- ONE LINE, whatever the callee holds — the printed size of a call is the parametricity
   --   claim made visible.
   | .call nm args =>
       indent ind ++ nm ++ "(" ++ String.intercalate ", " (args.map IdxExpr.pretty) ++ ")"

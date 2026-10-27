@@ -96,7 +96,7 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String → Nat
   (hr : SProp'.holds gDefs FL c oprow.requires) (m : Nat) (α : ℕ → ℂ)
 include hFL hv hT N hr
 
-/-- ★ the reverse third loop's `requires` at its call context, at every reading -/
+/-- the reverse third loop's `requires` at its call context, at every reading -/
 theorem req5 : SProp'.holds HoareUnloop3Coherent.l3Defs FL
     (ampC ((ctx5 TB c v).withVar "rec" (m : ℂ)) α) draftTop.requires := by
   show SProp'.holds gDefs FL _ draftTop.requires

@@ -38,7 +38,7 @@ theorem inlined_names : jcInlinedLit.map (·.name) =
   qppm_kernel_rfl
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★ **The inlined library meets its admission contracts.** -/
+/-- **The inlined library meets its admission contracts.** -/
 theorem libKP (hQD : Q ≤ D) : LibKP jcInlinedLit (SynthOK D ae) D ae (K Q D) := by
   refine libKP_of_names (fun g hg ↦ ?_)
   rw [inlined_names] at hg
@@ -66,7 +66,7 @@ theorem libKP (hQD : Q ≤ D) : LibKP jcInlinedLit (SynthOK D ae) D ae (K Q D) :
     | exact ok_scComparePhase Q D ae
     | exact gadgetKP_unused _ (by simp [K])
 
-/-- ★★★ **The program body is admitted against the contracts**, at every parameter point meeting
+/-- **The program body is admitted against the contracts**, at every parameter point meeting
 the row's `requires`, with the quantum width `tBase + bits` and a data width covering the
 records. -/
 theorem main_admitted (v : String → Nat) (T : Nat → Nat) (env : VarEnv)

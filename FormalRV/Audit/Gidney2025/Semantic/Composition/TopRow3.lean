@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow2
 
 /-!
-★★★ The top row `gidney2025` at its lowered program (see `TopRow`).
+The top row `gidney2025` at its lowered program (see `TopRow`).
 -/
 
 set_option autoImplicit false

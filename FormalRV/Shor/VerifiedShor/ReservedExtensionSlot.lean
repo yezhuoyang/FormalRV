@@ -1,24 +1,24 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.McpAdapterLayerIntro
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 namespace MCPAdapter
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
-open FormalRV.Framework (Gate)
-open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.SQIRPort
+open FormalRV.Arithmetic
+open FormalRV.Framework (Gate)
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
 
 
@@ -327,4 +327,4 @@ theorem sqirCuccaro_satisfiesMultiplyCircuitProperty_real_via_interfaces
     hbits hN_pos hN hN2 h_ainv_le hx h_inv
 
 end MCPAdapter
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

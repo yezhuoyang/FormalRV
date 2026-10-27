@@ -8,7 +8,7 @@
 
       ensures  {{ |unloop2Step(cl, modulus, x, n)⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
 
-  ★★ **THE SAME TWO UNITS AS `gLoop2Step`, IN THE OTHER ORDER, WITH OTHER CONSTANTS.**  Nothing
+  **THE SAME TWO UNITS AS `gLoop2Step`, IN THE OTHER ORDER, WITH OTHER CONSTANTS.**  Nothing
   about the adders is re-proved: `ConstAdderMaps` states `cB1`/`cB2` at an ARBITRARY constant, and
   this file only
 
@@ -17,7 +17,7 @@
     §3  composes them into `unloop2Step` (`Loop2Arith` §6, numerically validated first)
     §4  reads the composite at the strided band, and §5 is the row.
 
-  ⚠⚠ **BOTH BLOCKS SHIPPED WITHOUT SEPARATING THE RECORD BAND FROM THE DATA BAND, AND THAT WAS
+  **BOTH BLOCKS SHIPPED WITHOUT SEPARATING THE RECORD BAND FROM THE DATA BAND, AND THAT WAS
   REPAIRED (2026-08-29).**  `requires` said only `cb + 2*n - 1 ≤ dim`, so `cb = dlogBase + 1` —
   target bit 0 of the very register the `ensures` describes — was admitted.  Under that overlap
   the measured adders write their release outcomes ONTO data wires, and a released slot is a 50/50
@@ -49,7 +49,7 @@ open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_at shiftMap_comp Frames
   vCas vFwd vMFirst vRevSeg)
 open FormalRV.Examples.MeasAdder (MxLC MxLC_seq')
 open FormalRV.Arithmetic (shiftGate shiftGate_wellTyped)
-open FormalRV.BQAlgo (prepareConstRead prepareMaskedConstRead adder_input_F Gate.applyNat
+open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead adder_input_F Gate.applyNat
   prepareConstRead_wt_at prepareMaskedConstRead_wt_at)
 open FormalRV.Audit.Gidney2025.ConstAdders (l2P addNoCarryComAt Frames_of_wellTyped
   MxLC_addConstNoCarryAt MxLC_condAddPNCAt)
@@ -60,7 +60,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 
 /-! ## §1 THE LEDGER
 
-⚠ THE RECORD BAND SPLITS THE OTHER WAY.  `conditionalAddPNC(n, …)` owns `n-1 = m+1` slots at `cb`
+THE RECORD BAND SPLITS THE OTHER WAY.  `conditionalAddPNC(n, …)` owns `n-1 = m+1` slots at `cb`
 and `addConstNoCarry(n+1, …)` owns `n = m+2` at `cb + (n-1)` — the mirror of `gLoop2Step`, whose
 first callee is the wider one.  The total `2n-1 = 2m+3` is the same. -/
 
@@ -99,22 +99,22 @@ noncomputable def u2sMap2 (dlogBase m cl modulus : Nat) : BasisFn → BasisFn :=
 
 /-! ## §1b THE TWO FRAMING FACTS, AT AN ARBITRARY BOUND
 
-⚠ SAME EXTRACTION AS `ConstAdders`' §18b, AND FOR THE SAME REASON.  `MxLC_gUnloop2Step` proved its
+SAME EXTRACTION AS `ConstAdders`' §18b, AND FOR THE SAME REASON.  `MxLC_gUnloop2Step` proved its
 framing facts inline at `cb` — the trip's OWN record base.  `Frames` is ANTITONE in its bound, so a
 fact at a trip's base does NOT transport to the loop's (smaller) base, and the loop rule needs one
 bound shared by every trip.  Giving the bound its own name `B` fixes it once.
 
-★ They hold at the loop's base because of the `.prog` repair (`dlogBase + 3*(D+2) ≤ cb`): every
+They hold at the loop's base because of the `.prog` repair (`dlogBase + 3*(D+2) ≤ cb`): every
 trip's `m` is at most `D-3`, so the separation is available at all of them. -/
 
 theorem Frames_u2sMap1 (dlogBase m cl modulus B : Nat)
     (hqcb : dlogBase + (3 * m + 12) ≤ B) :
     Frames B (u2sMap1 dlogBase m cl modulus) := by
-  have hmaskWT : FormalRV.BQAlgo.Gate.WellTyped (3 * m + 8)
+  have hmaskWT : FormalRV.Arithmetic.Gate.WellTyped (3 * m + 8)
       (prepareMaskedConstRead (m + 2) (u2C m cl modulus) (3 * (m + 2) + 1)) :=
     prepareMaskedConstRead_wt_at (3 * m + 8) (m + 2) _ (3 * (m + 2) + 1)
       (by omega) (by omega) (by omega)
-      (fun j _ => by unfold FormalRV.BQAlgo.read_idx; omega)
+      (fun j _ => by unfold FormalRV.Arithmetic.read_idx; omega)
   have hpM : Frames B (Gate.applyNat (shiftGate dlogBase
       (prepareMaskedConstRead (m + 2) (u2C m cl modulus) (3 * (m + 2) + 1)))) :=
     Frames_mono (Frames_of_wellTyped (dlogBase + (3 * m + 8)) _
@@ -179,18 +179,18 @@ theorem Frames_u2sMap2 (dlogBase m cl modulus B : Nat)
     (Gate.applyNat (shiftGate dlogBase
       (prepareConstRead (m + 1 + 2) (l2P (m + 2) cl modulus)))) hFrB1 hpC
 
-/-- ★★★★★★ **THE INVERSE STEP'S MIXTURE LEDGER.**  ⚠ BOTH FACTORS PINNED at every `Frames_comp`
+/-- **THE INVERSE STEP'S MIXTURE LEDGER.**  BOTH FACTORS PINNED at every `Frames_comp`
 and at `MxLC_seq'`: with `_`s the higher-order unifier takes `F := id`. -/
 theorem MxLC_gUnloop2Step (dim m cl modulus dlogBase cb : Nat)
     (hqcb : dlogBase + (3 * m + 12) ≤ cb) (hcbd : cb + (2 * m + 3) ≤ dim) :
     MxLC dim cb (2 * m + 3)
       (Com.useq (u2sCom1 dim dlogBase m cl modulus cb) (u2sCom2 dim dlogBase m cl modulus cb))
       (fun f => u2sMap2 dlogBase m cl modulus (u2sMap1 dlogBase m cl modulus f)) := by
-  have hmaskWT : FormalRV.BQAlgo.Gate.WellTyped (3 * m + 8)
+  have hmaskWT : FormalRV.Arithmetic.Gate.WellTyped (3 * m + 8)
       (prepareMaskedConstRead (m + 2) (u2C m cl modulus) (3 * (m + 2) + 1)) :=
     prepareMaskedConstRead_wt_at (3 * m + 8) (m + 2) _ (3 * (m + 2) + 1)
       (by omega) (by omega) (by omega)
-      (fun j _ => by unfold FormalRV.BQAlgo.read_idx; omega)
+      (fun j _ => by unfold FormalRV.Arithmetic.read_idx; omega)
   have hA : MxLC dim cb (m + 1) (u2sCom1 dim dlogBase m cl modulus cb)
       (u2sMap1 dlogBase m cl modulus) :=
     MxLC_condAddPNCAt dim dlogBase m (u2C m cl modulus) (3 * (m + 2) + 1) (3 * m + 8) cb
@@ -287,7 +287,7 @@ theorem u2sMap_eq_shift (dlogBase m cl modulus : Nat) :
   rw [shiftMap_comp dlogBase (cB2 m (u2C m cl modulus)) (cB1 m (l2P (m + 2) cl modulus)),
     u2sMap1_eq_shift, u2sMap2_eq_shift]
 
-/-! ## §3 ★★★★★★★ THE TWO STATEMENTS, COMPOSED, ARE `unloop2Step` -/
+/-! ## §3 THE TWO STATEMENTS, COMPOSED, ARE `unloop2Step` -/
 
 theorem wideCond_is_u2borrow (m cl modulus x : Nat)
     (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) :
@@ -297,7 +297,7 @@ theorem wideCond_is_u2borrow (m cl modulus x : Nat)
 theorem wideAdd_is_u2add (m cl modulus Y : Nat) :
     wideAdd m (l2P (m + 2) cl modulus) Y = u2addNat cl modulus Y (m + 2) := rfl
 
-/-- ★★★★★★★ **THE WHOLE GADGET'S DATA MAP, AT BASE ZERO, IS `unloop2Step`.** -/
+/-- **THE WHOLE GADGET'S DATA MAP, AT BASE ZERO, IS `unloop2Step`.** -/
 theorem u2sBoth_state (m cl modulus x : Nat)
     (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) :
     cB1 m (l2P (m + 2) cl modulus) (cB2 m (u2C m cl modulus) (adder_input_F (m + 4) 0 x))
@@ -306,9 +306,9 @@ theorem u2sBoth_state (m cl modulus x : Nat)
   rfl
 
 
-/-- ★★★★★★★ **THE WIDTH-GENERIC FORM — what a LOOP over this gadget must compose through.**
+/-- **THE WIDTH-GENERIC FORM — what a LOOP over this gadget must compose through.**
 
-⚠ A LOOP CANNOT CITE `gUnloop2Step`'s ROW: that row's binder is `∀ x < 2^(n+2)`, this gadget's OWN
+A LOOP CANNOT CITE `gUnloop2Step`'s ROW: that row's binder is `∀ x < 2^(n+2)`, this gadget's OWN
 register width, and `gUnloop2` feeds it values from a register `2^k` times larger.  Stating the MAP
 at an arbitrary band width `W` removes the obstruction — the mirror of `Loop2StepRow`'s
 `l2sBoth_state_at`, and for the same reason. -/
@@ -321,7 +321,7 @@ theorem u2sBoth_state_at (m cl modulus x W : Nat) (hW : m + 3 ≤ W)
       wideAdd_is_u2add, wideCond_is_u2borrow m cl modulus x hthr]
   rfl
 
-/-- ★ **THE FIXED-WIDTH STATEMENT IS THE `W := m+4` INSTANCE** — so the generalisation is strict
+/-- **THE FIXED-WIDTH STATEMENT IS THE `W := m+4` INSTANCE** — so the generalisation is strict
 and nothing downstream of `u2sBoth_state` needs re-proving. -/
 theorem u2sBoth_state_at_extends (m cl modulus x : Nat)
     (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) :
@@ -345,15 +345,15 @@ theorem u2Map_target (dlogBase m cl modulus xv j : Nat)
     show (1 + 3 * j) / 3 = j from by omega]
   simp [hj]
 
-/-! ## §5 ★★★★★★★ THE ROW -/
+/-! ## §5 THE ROW -/
 
 qparmspec_def gU2SReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop2Step"
 
-/-- ⚠ ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+/-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
 theorem gU2SReq_is_a_full_triple :
     (gU2SReq.assumes.isSome && gU2SReq.ensures.isSome) = true := rfl
 
-/-! ★ RETIRED (2026-09-16): the basis-lane row proof `gUnloop2Step_correct` (a `specTriple` on the
+/-! RETIRED (2026-09-16): the basis-lane row proof `gUnloop2Step_correct` (a `specTriple` on the
 old `∀ x < 2^(n+2) .` writer shape, which named the data rail only) is gone with the spec:
 `spec gUnloop2Step` is a coherent, spectator-scoped row now — the two work rails named clean —
 proved from the two leaf rows in `HoareUnloop2StepCoherent` (`parsed_contract`).  The data-map

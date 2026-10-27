@@ -245,7 +245,7 @@ theorem cf_P (F : Nat) (c : Ctx) (g : Nat → ℂ) (z : Nat) :
     SExpr.evalF newDefs F ((ampCtx c g).withVar "z" (z : ℂ)) (.var "z") = ((id z : Nat) : ℂ) :=
   valN_var _ _ _ _ _ (wordVar c g z)
 
-/-- ★★ **`geCopyFoldedWindow` FROM ITS OWN GATES.** -/
+/-- **`geCopyFoldedWindow` FROM ITS OWN GATES.** -/
 theorem cf_parsedCall (F dim bits G L R W k addr : Nat) (c : Ctx)
     (hc : Binds c (cfBinds dim bits G L R W k addr)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

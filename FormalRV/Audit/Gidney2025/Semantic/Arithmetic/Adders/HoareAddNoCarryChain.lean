@@ -192,7 +192,7 @@ theorem release_cls (J k : Nat) (hk : k ≤ J) (g : Nat → Bool) (F : Nat → B
     rw [hr]
     cases g (3 * (m + 1)) <;> cases g (3 * (m + 1) + 1) <;> rfl
 
-/-- ★ the arithmetic invariant: after `k` releases a clean input word is at the labels of
+/-- the arithmetic invariant: after `k` releases a clean input word is at the labels of
 `HoareAddNoCarryLabels`, and it is admitted by release `k` -/
 theorem wk_props (dim J cb : Nat) (hcb : 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim)
     (x : Nat) (hx : x < 2 ^ dim) (hc : Clean J cb x) :
@@ -282,7 +282,7 @@ theorem outK_clrN (J cb k : Nat) (hk : k ≤ J) (hcb : 3*(J+2) ≤ cb) (B : List
       rw [GEWordContract.testBit_clrN, if_neg (fun h ↦ by have := (hB r h).1; omega)]) q hq
   · rw [hloc.2 _ q hq, hloc.2 _ q hq, GEWordContract.testBit_clrN]
 
-/-- ★★ The chain: the cascade and the releases carry any superposition of clean words to the
+/-- The chain: the cascade and the releases carry any superposition of clean words to the
 superposition of their added words, once every record is forgotten. -/
 theorem chain (dim J cb : Nat) (hcb : 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim)
     (Cf Cc : BaseCom dim) (Cr : Nat → BaseCom dim)
@@ -585,7 +585,7 @@ theorem start_bits (J off x : Nat) :
   rw [testBit_placeW_shift off _ _ (fun y ↦ cas_bits y (J+2)),
     testBit_placeW_shift off _ _ (fun y ↦ fwd_bits y J), ← fwdFold_shift, ← casFold_shift]
 
-/-- ★ the arithmetic invariant at the placement -/
+/-- the arithmetic invariant at the placement -/
 theorem wk_propsP (dim J cb off : Nat) (hcb : off + 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim)
     (x : Nat) (hx : x < 2 ^ dim) (hc : CleanP J cb off x) :
     ∀ k, k ≤ J + 1 →
@@ -659,7 +659,7 @@ theorem outK_clrNP (J cb off k : Nat) (hk : k ≤ J) (hcb : off + 3*(J+2) ≤ cb
       rw [GEWordContract.testBit_clrN, if_neg (fun h ↦ by have := (hB r h).1; omega)]) q hq
   · rw [hloc.2 _ q hq, hloc.2 _ q hq, GEWordContract.testBit_clrN]
 
-/-- ★★ The chain at a placement: the placed cascade and releases carry any superposition of
+/-- The chain at a placement: the placed cascade and releases carry any superposition of
 clean words to the superposition of their added words, once every record is forgotten. -/
 theorem chainP (dim J cb off : Nat) (hcb : off + 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim)
     (Cf Cc : BaseCom dim) (Cr : Nat → BaseCom dim)

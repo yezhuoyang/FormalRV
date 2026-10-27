@@ -37,7 +37,7 @@ theorem digit_split {w lo q r : Nat} (hlo : lo < 2 ^ (q * w)) :
   rw [Nat.shiftRight_eq_div_pow, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _),
     Nat.div_eq_of_lt hlo, Nat.zero_add]
 
-/-- ★ digit `q` of an index below `2^(k*w)` lies in `B` for exactly `|B|·2^((k-1)w)` indices -/
+/-- digit `q` of an index below `2^(k*w)` lies in `B` for exactly `|B|·2^((k-1)w)` indices -/
 theorem count_digit (w k q : Nat) (hq : q < k) (B : Nat → Prop) [DecidablePred B] :
     ∑ a ∈ Finset.range (2 ^ (k * w)), (if B (digit w a q) then 1 else 0) =
       (∑ d ∈ Finset.range (2 ^ w), if B d then 1 else 0) * 2 ^ ((k - 1) * w) := by
@@ -145,7 +145,7 @@ theorem count_low_top (w n J0 : Nat) :
     _ = n + J0 := Nat.add_comm _ _
 
 open Classical in
-/-- ★★ at most `(P*n + J0)·2^((P-1)cm)` of the `2^(P*cm)` register indices are bad when the
+/-- at most `(P*n + J0)·2^((P-1)cm)` of the `2^(P*cm)` register indices are bad when the
 coset index must be at least `J0` -/
 theorem count_badJ (P cm n J0 : Nat) (hP : 0 < P) :
     ∑ a ∈ Finset.range (2 ^ (P * cm)), (if GoodIxJ J0 P cm n a then 0 else 1) ≤
@@ -198,7 +198,7 @@ theorem count_badJ (P cm n J0 : Nat) (hP : 0 < P) :
         ring
 
 open Classical in
-/-- ★★ at most `(P*n + 1)·2^((P-1)cm)` of the `2^(P*cm)` register indices are bad -/
+/-- at most `(P*n + 1)·2^((P-1)cm)` of the `2^(P*cm)` register indices are bad -/
 theorem count_bad (P cm n : Nat) (hP : 0 < P) :
     ∑ a ∈ Finset.range (2 ^ (P * cm)), (if GoodIx P cm n a then 0 else 1) ≤
       (P * n + 1) * 2 ^ ((P - 1) * cm) :=

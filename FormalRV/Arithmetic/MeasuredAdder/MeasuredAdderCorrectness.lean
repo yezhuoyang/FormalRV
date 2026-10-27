@@ -38,7 +38,7 @@ namespace FormalRV.Arithmetic.MeasuredAdder
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 
 /-! ## §1. Value correctness (uncontrolled): the FAITHFUL sum `(a+b) % 2^bits`. -/

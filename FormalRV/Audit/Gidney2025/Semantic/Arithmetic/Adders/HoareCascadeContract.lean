@@ -294,7 +294,7 @@ theorem writeBits_nil (x : Nat) (f : Nat → Bool) : writeBits [] x f = f := rfl
 /-- the cascade takes the family's member at `x >> n` to the member at
 `bitXor(n, x >> n, x % 2^n)`, whatever the spectator word. -/
 theorem action (v : String → Nat) (h : Geometry v) (p : Index) :
-    FormalRV.BQAlgo.Gate.applyNat
+    FormalRV.Arithmetic.Gate.applyNat
       (ascGate (cascGateS (v "cBase") (v "cStride") (v "tBase") (v "tStride")) (v "n"))
       (label v (fun x ↦ x >>> v "n") p) =
     label v (fun x ↦ xorNN (v "n") (x >>> v "n") (x % 2 ^ v "n")) p :=

@@ -6,7 +6,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Condition
 
 /-!
-★ The parsed `gLoop3Step` source row (conditional on its saved record) at the lowered parsed
+The parsed `gLoop3Step` source row (conditional on its saved record) at the lowered parsed
 body, from its callees' parsed rows, with no callee premise: the two copies and two uncopies
 (`cxCascade`), `powerProduct`, `gidneyModAddSub`, `mxDescending`, `powerProductRelease` and the
 conditional `gidneyModAddBackRec` row, each discharged by its proved parsed row. The inline ANF
@@ -190,7 +190,7 @@ theorem row_at (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → Nat)
   · rw [HoareLoop3A2PostFamily.source_shape]
     simp [cregHolds]
 
-/-- ★★ The parsed `gLoop3Step` source row at the lowered parsed body, over both parsed binders
+/-- The parsed `gLoop3Step` source row at the lowered parsed body, over both parsed binders
 (`∀ m < 2 . ∀α`), with no callee premise: every callee row is discharged by its proved parsed
 row, and the step's own table and vent gates are evaluated directly. -/
 theorem source_row_closed (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → Nat)
@@ -207,7 +207,7 @@ theorem source_row_closed (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → 
     rwa [valN_toN (valN_lit gDefs _ _ 2)] at hm
   exact row_at Q aenv cs vs hv ht hr a m hm' hreq
 
-/-- ★★ The same row in the universal form the `gLoop3` parent consumes
+/-- The same row in the universal form the `gLoop3` parent consumes
 (`HoareLoop3ParentRow.block_of_step_rows`, premise `steps`). -/
 theorem step_rows (Q : Nat) (aenv : ArrEnv) :
     ∀ (cs : Ctx) (vs : String → Nat), (∀ s, cs.lookupVar s = (vs s : ℂ)) →

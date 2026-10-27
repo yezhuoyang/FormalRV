@@ -14,20 +14,20 @@ These links point to the current source files; theorem hypotheses and proof
 status are stated there.
 
 - [ActionOfCellStep.lean](ActionOfCellStep.lean)
-- [BasisCover.lean](BasisCover.lean)
-- [BasisOutcome.lean](BasisOutcome.lean)
-- [BasisSpectator.lean](BasisSpectator.lean)
-- [BasisSupport.lean](BasisSupport.lean)
-- [BasisToCoherent.lean](BasisToCoherent.lean)
+- [BasisCover.lean](Basis/BasisCover.lean)
+- [BasisOutcome.lean](Basis/BasisOutcome.lean)
+- [BasisSpectator.lean](Basis/BasisSpectator.lean)
+- [BasisSupport.lean](Basis/BasisSupport.lean)
+- [BasisToCoherent.lean](Basis/BasisToCoherent.lean)
 - [Cells.lean](Cells.lean)
-- [CoherentCells.lean](CoherentCells.lean)
-- [CoherentFrame.lean](CoherentFrame.lean)
-- [CoherentPairs.lean](CoherentPairs.lean)
-- [CoherentReindex.lean](CoherentReindex.lean)
+- [CoherentCells.lean](Coherent/CoherentCells.lean)
+- [CoherentFrame.lean](Coherent/CoherentFrame.lean)
+- [CoherentPairs.lean](Coherent/CoherentPairs.lean)
+- [CoherentReindex.lean](Coherent/CoherentReindex.lean)
 
 <details>
 <summary>Additional modules in this directory</summary>
 
-[DefinitionTransport](DefinitionTransport.lean), [ExpMeasure](ExpMeasure.lean), [ExpMeasureContract](ExpMeasureContract.lean), [ExpMeasureSupport](ExpMeasureSupport.lean), [FiniteFamilyWriter](FiniteFamilyWriter.lean), [GateAvoids](GateAvoids.lean), [GroundArrays](GroundArrays.lean), [KrausForm](KrausForm.lean), [LoweringEnv](LoweringEnv.lean), [MarginalComposition](MarginalComposition.lean), [MeasuredOrder](MeasuredOrder.lean), [MeasuredRange](MeasuredRange.lean), [MeasuredUncompute](MeasuredUncompute.lean), [MeasuringRow](MeasuringRow.lean), [Outcomes](Outcomes.lean), [PairRange](PairRange.lean), [PairSupport](PairSupport.lean), [Parsed](Parsed.lean), [Physical](Physical.lean), [PlacedRow](PlacedRow.lean), [PreparedComposition](PreparedComposition.lean), [PreparedFrame](PreparedFrame.lean), [RangeBasisContract](RangeBasisContract.lean), [Readout](Readout.lean), [ReadoutContract](ReadoutContract.lean), [RecordAssertion](RecordAssertion.lean), [RecordChannelFrame](RecordChannelFrame.lean), [RecordColumns](RecordColumns.lean), [RecordConsume](RecordConsume.lean), [RecordFamily](RecordFamily.lean), [RecordFrame](RecordFrame.lean), [RecordJointSelection](RecordJointSelection.lean), [RecordMarginalRow](RecordMarginalRow.lean), [RecordMeasurement](RecordMeasurement.lean), [RecordMeasurementFrame](RecordMeasurementFrame.lean), [RecordMixtureConsume](RecordMixtureConsume.lean), [RecordNormalization](RecordNormalization.lean), [RecordOrderSelection](RecordOrderSelection.lean), [RecordPackedMarginal](RecordPackedMarginal.lean), [RecordPackedSelection](RecordPackedSelection.lean), [RecordPackedSequence](RecordPackedSequence.lean), [RecordPartition](RecordPartition.lean), [RecordPlacement](RecordPlacement.lean), [RecordRelativePlacement](RecordRelativePlacement.lean), [RecordRows](RecordRows.lean), [ResetFrame](ResetFrame.lean), [ResetFrameCells](ResetFrameCells.lean), [Semantic](Semantic.lean), [SourceRows](SourceRows.lean), [UnitaryFrame](UnitaryFrame.lean).
+[DefinitionTransport](DefinitionTransport.lean), [ExpMeasure](Measure/ExpMeasure.lean), [ExpMeasureContract](Measure/ExpMeasureContract.lean), [ExpMeasureSupport](Measure/ExpMeasureSupport.lean), [FiniteFamilyWriter](FiniteFamilyWriter.lean), [GateAvoids](GateAvoids.lean), [GroundArrays](GroundArrays.lean), [KrausForm](KrausForm.lean), [LoweringEnv](LoweringEnv.lean), [MarginalComposition](MarginalComposition.lean), [MeasuredOrder](Measure/MeasuredOrder.lean), [MeasuredRange](Measure/MeasuredRange.lean), [MeasuredUncompute](Measure/MeasuredUncompute.lean), [MeasuringRow](Measure/MeasuringRow.lean), [Outcomes](Readout/Outcomes.lean), [PairRange](PairRange.lean), [PairSupport](PairSupport.lean), [Parsed](Parsed.lean), [Physical](Physical.lean), [PlacedRow](PlacedRow.lean), [PreparedComposition](PreparedComposition.lean), [PreparedFrame](Frame/PreparedFrame.lean), [RangeBasisContract](RangeBasisContract.lean), [Readout](Readout/Readout.lean), [ReadoutContract](Readout/ReadoutContract.lean), [RecordAssertion](Record/RecordAssertion.lean), [RecordChannelFrame](Record/RecordChannelFrame.lean), [RecordColumns](Record/RecordColumns.lean), [RecordConsume](Record/RecordConsume.lean), [RecordFamily](Record/RecordFamily.lean), [RecordFrame](Record/RecordFrame.lean), [RecordJointSelection](Record/RecordJointSelection.lean), [RecordMarginalRow](Record/RecordMarginalRow.lean), [RecordMeasurement](Record/RecordMeasurement.lean), [RecordMeasurementFrame](Record/RecordMeasurementFrame.lean), [RecordMixtureConsume](Record/RecordMixtureConsume.lean), [RecordNormalization](Record/RecordNormalization.lean), [RecordOrderSelection](Record/RecordOrderSelection.lean), [RecordPackedMarginal](Record/RecordPackedMarginal.lean), [RecordPackedSelection](Record/RecordPackedSelection.lean), [RecordPackedSequence](Record/RecordPackedSequence.lean), [RecordPartition](Record/RecordPartition.lean), [RecordPlacement](Record/RecordPlacement.lean), [RecordRelativePlacement](Record/RecordRelativePlacement.lean), [RecordRows](Record/RecordRows.lean), [ResetFrame](Frame/ResetFrame.lean), [ResetFrameCells](Frame/ResetFrameCells.lean), [Semantic](Semantic.lean), [SourceRows](SourceRows.lean), [UnitaryFrame](Frame/UnitaryFrame.lean).
 
 </details>

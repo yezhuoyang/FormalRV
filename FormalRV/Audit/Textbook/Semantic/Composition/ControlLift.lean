@@ -1,19 +1,19 @@
 /-
   **(G2-1), PARTLY — `Com.control?` GETS A SEMANTICS ON THE PHASE-FREE PERMUTATION FRAGMENT.**
 
-  ⚠⚠⚠ **THIS DOES NOT CLOSE (G2-1) AS THE TREE RECORDS IT, AND §Z BELOW PROVES THE GAP.**
+  **THIS DOES NOT CLOSE (G2-1) AS THE TREE RECORDS IT, AND §Z BELOW PROVES THE GAP.**
   `ProgramRow.lean` §13c defines (G2-1) as "`Com.control?` has no semantics", with the named
   missing step being the MATRIX `useq` lift `(P0+P1A)(P0+P1B) = P0+P1(AB)`.  That identity is NOT
   proved here; `control_compile_adequate` is used only at `embedU` LEAVES.  What is proved is a
   semantics for the fragment carved out by `Relabels` — basis permutations, no phases.
-  ⚠ `Core/ControlCompile.lean:249` and `ProgramRow.lean` §13c remain literally true.  Do not read
+  `Core/ControlCompile.lean:249` and `ProgramRow.lean` §13c remain literally true.  Do not read
   this file as retiring them.
 
   The single bottleneck for `shor` Goal 2: `WorkBandLinearity.shorWorkClean_wire_of_R2` needs
   `OuterRelabel dim C_loop g` for the controlled-modmult loop, and `Com.control?` had no adequacy
   theorem (`Core/ControlCompile.lean:246-249` said so in prose).
 
-  ## ⚠⚠⚠ THE OBVIOUS SIGNATURE IS **FALSE**, AND `outerRelabel_is_NOT_enough` PROVES IT
+  ## THE OBVIOUS SIGNATURE IS **FALSE**, AND `outerRelabel_is_NOT_enough` PROVES IT
 
   The natural statement — "`OuterRelabel dim C g` + `q ∉ support` ⇒ `OuterRelabel dim C' (ctrlRelabel q g)`"
   — is REFUTED here by a 6-way conjunction in which every hypothesis holds and the conclusion is
@@ -23,15 +23,15 @@
   {R, CNOT} alphabet, so `Com.control? 1` compiles it to a CZ-like relative phase.
   `negI_outerRelabel` + `negI_not_relabels` pin the gap as exactly the global phase.
 
-  ★ THE FIX: a VECTOR-LEVEL structural predicate `Relabels`, by recursion mirroring
+  THE FIX: a VECTOR-LEVEL structural predicate `Relabels`, by recursion mirroring
   `Com.control?`'s four arms (`cskip` / `embedU` / `useq` with an ∃ on the intermediate relabel /
   `meas => False`). It is STRICTLY stronger than `OuterRelabel`, and `outerRelabel_of_relabels` is
   the arrow back down — so nothing downstream changes: `outerRelabel_control?` still CONCLUDES
   `OuterRelabel`, which is exactly the `hrel` slot of `shorWorkClean_wire_of_R2`.
-  ⚠ The `meas => False` arm is not a gap — `Com.control?` refuses a measured body outright, so the
+  The `meas => False` arm is not a gap — `Com.control?` refuses a measured body outright, so the
   arm is unreachable, exactly as in `FormalRV.Examples.Grover.Ancilla.freshC_control?`.
 
-  ## ★ AND `hfix` IS DERIVED, NOT ASSUMED
+  ## AND `hfix` IS DERIVED, NOT ASSUMED
   "the body does not move the control wire" (`∀ f, g f c = f c`) does NOT have to be a side
   condition: `Com.control? c C = some C'` already forces `c ∉ u.support` at every `embedU` leaf, a
   unitary fresh at `c` COMMUTES with `pad_u c proj_b`, and that pins wire `c` after the relabel
@@ -50,7 +50,7 @@ namespace FormalRV.QParamSpec.CorpusShorRow.ControlLift
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open FormalRV.Framework.BaseUCom
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.QParamSpec.CorpusShorRow.WorkBand (OuterRelabel outerRelabel_useq)
 open FormalRV.QParamSpec.BasisRail (gateCom)
 open FormalRV.Shor.MeasuredStageCoherence (conj_outer_product₂)
@@ -64,7 +64,7 @@ def ctrlRelabel (c : Nat) (g : (Nat → Bool) → (Nat → Bool)) : (Nat → Boo
 
 /-- **THE VECTOR-LEVEL, STRUCTURAL RELABEL PREDICATE**, mirroring `Com.control?`'s four arms.
 
-    ⚠⚠ It is *deliberately* not `OuterRelabel`.  §6 exhibits a `BaseCom` for which
+    It is *deliberately* not `OuterRelabel`.  §6 exhibits a `BaseCom` for which
     `OuterRelabel dim C id` HOLDS, `Com.control? c C = some C'`, and
     `OuterRelabel dim C' (ctrlRelabel c id)` is **FALSE** — the conjugation form is blind to a
     global phase, and a control TURNS A GLOBAL PHASE INTO A RELATIVE ONE.  So the lift cannot be
@@ -95,7 +95,7 @@ theorem leafWT_useq_iff {dim : Nat} (a b : BaseCom dim) :
 theorem leafWT_embedU_iff {dim : Nat} (u : BaseUCom dim) :
     Com.LeafWT (Com.embedU u) ↔ UCom.WellTyped dim u := Iff.rfl
 
-/-! # §2  ★★★★★ **A FRESH LEAF DOES NOT MOVE THE CONTROL WIRE** — `hfix` is DERIVED, not assumed
+/-! # §2  **A FRESH LEAF DOES NOT MOVE THE CONTROL WIRE** — `hfix` is DERIVED, not assumed
 
 The task sketch carries `∀ f, g f c = f c` as a side condition.  It does not have to be assumed:
 `Com.control? c C = some C'` already forces `c ∉ u.support` at every `embedU` leaf, and a unitary
@@ -174,10 +174,10 @@ theorem outerRelabel_of_relabels {dim : Nat} :
       exact hs
   | meas n a b _ _ => intro g hg; exact ((relabels_meas_iff n a b g).mp hg).elim
 
-/-! # §4  ★★★★★★ **THE LIFT** -/
+/-! # §4  **THE LIFT** -/
 
 /-- THE LEAF.  `M := |0⟩⟨0|_c ⊗ I + |1⟩⟨1|_c ⊗ U` sends `|f⟩` to `|ctrlRelabel c g f⟩`.
-    ⚠ the `c` off branch is killed by §2: `g f c = f c = false`, so `proj1` annihilates `U|f⟩`. -/
+    the `c` off branch is killed by §2: `g f c = f c = false`, so `proj1` annihilates `U|f⟩`. -/
 theorem relabels_control_embedU {dim c : Nat} (hc : c < dim) (u : BaseUCom dim)
     (hsupp : c ∉ u.support) (hwt : UCom.WellTyped dim u)
     (g : (Nat → Bool) → (Nat → Bool))
@@ -194,7 +194,7 @@ theorem relabels_control_embedU {dim c : Nat} (hc : c < dim) (u : BaseUCom dim)
   | false => simp
   | true => simp
 
-/-- ★★★★★★ **`Com.control?` HAS A SEMANTICS.**  A compiled body relabels the basis by
+/-- **`Com.control?` HAS A SEMANTICS.**  A compiled body relabels the basis by
     `ctrlRelabel c g`.  Four arms, mirroring `Com.control?` exactly. -/
 theorem relabels_control? {dim c : Nat} (hc : c < dim) :
     ∀ (C C' : BaseCom dim), Com.control? c C = some C' → Com.LeafWT C →
@@ -233,7 +233,7 @@ theorem relabels_control? {dim c : Nat} (hc : c < dim) :
       | true => simp only [if_true, hcomp f, hfix1 f, hf]
   | meas n a b _ _ => intro _ _ _ g hg; exact ((relabels_meas_iff n a b g).mp hg).elim
 
-/-- ★★★★★★ **THE DELIVERABLE (G2-1).**  In the shape the task asked for, with `hfix` DERIVED
+/-- **THE DELIVERABLE (G2-1).**  In the shape the task asked for, with `hfix` DERIVED
     (it is a CONCLUSION, not a hypothesis) and `hrel` at the strength §6 proves is necessary. -/
 theorem outerRelabel_control? {dim c : Nat} (C C' : BaseCom dim)
     (g : (Nat → Bool) → (Nat → Bool))
@@ -283,7 +283,7 @@ theorem leafWT_gateCom {dim : Nat} : ∀ (G : Gate), Gate.WellTyped dim G →
         hwt.2.2.2.2.1 hwt.2.2.2.2.2
   | seq G1 G2 ih1 ih2 => intro hwt; exact ⟨ih1 hwt.1, ih2 hwt.2⟩
 
-/-- ★★★★★ **THE CONTROLLED GATE TREE, END TO END.**  Every well-typed `Gate` whose wires avoid
+/-- **THE CONTROLLED GATE TREE, END TO END.**  Every well-typed `Gate` whose wires avoid
     the control wire compiles, and the compiled term relabels by `ctrlRelabel c (Gate.applyNat G)`. -/
 theorem outerRelabel_control?_gate {dim c : Nat} (hc : c < dim) (G : Gate)
     (hwt : Gate.WellTyped dim G) (C' : BaseCom dim)
@@ -293,7 +293,7 @@ theorem outerRelabel_control?_gate {dim c : Nat} (hc : c < dim) (G : Gate)
   outerRelabel_control? (gateCom dim G) C' (Gate.applyNat G) hc h
     (leafWT_gateCom G hwt) (relabels_gateCom G hwt)
 
-/-! # §5b  ★★★★★★ **THE JOIN** — (G2-1) DROPS STRAIGHT INTO `WorkBandLinearity` §9b
+/-! # §5b  **THE JOIN** — (G2-1) DROPS STRAIGHT INTO `WorkBandLinearity` §9b
 
 `shorWorkClean_wire_of_R2`'s `hrel` slot is `OuterRelabel dim C2 g` for the LOOP BODY.  §4 supplies
 exactly that for a body that is a `Com.control?` COMPILE, with `g` replaced by `ctrlRelabel c g`.
@@ -318,7 +318,7 @@ theorem shorWorkClean_wire_of_controlled_body (dim m bits R q c : Nat)
     C2' C3 (ctrlRelabel c g)
     (outerRelabel_control? C2 C2' g hc hctl hwt hrel).1 hR2 htail
 
-/-! # §6  ⚠⚠⚠ **THE CONTROL THAT REFUTES THE OBVIOUS SIGNATURE** — `OuterRelabel` IS NOT ENOUGH
+/-! # §6  **THE CONTROL THAT REFUTES THE OBVIOUS SIGNATURE** — `OuterRelabel` IS NOT ENOUGH
 
 The task sketch proposed `hrel : OuterRelabel dim C g` as the hypothesis.  **That theorem is
 FALSE.**  `OuterRelabel` is a CONJUGATION statement, so it is blind to a global phase; a CONTROL
@@ -348,7 +348,7 @@ private theorem hx_act (g : Nat → Bool) :
   rw [rotation_X]
   exact pad_u_σx_on_f_to_vec 2 0 (by norm_num) g
 
-/-- ★★★ `negI` really is `-I` on every basis state. -/
+/-- `negI` really is `-I` on every basis state. -/
 theorem negI_action (f : Nat → Bool) :
     uc_eval negI * f_to_vec 2 f = -(f_to_vec 2 f) := by
   have hassoc : uc_eval negI * f_to_vec 2 f
@@ -398,7 +398,7 @@ theorem negI_wt : UCom.WellTyped 2 negI :=
 theorem negI_supp : (1 : Nat) ∉ negI.support := by
   simp [negI, BaseUCom.Z, BaseUCom.X, UCom.support]
 
-/-- ★ `OuterRelabel` HOLDS for `negI` at `id` — the conjugation kills the global sign. -/
+/-- `OuterRelabel` HOLDS for `negI` at `id` — the conjugation kills the global sign. -/
 theorem negI_outerRelabel : OuterRelabel 2 (Com.embedU negI) id := by
   intro f f'
   show uc_eval negI * (f_to_vec 2 f * (f_to_vec 2 f')ᴴ) * (uc_eval negI)ᴴ = _
@@ -407,7 +407,7 @@ theorem negI_outerRelabel : OuterRelabel 2 (Com.embedU negI) id := by
   simp only [id_eq, Matrix.conjTranspose_neg, Matrix.neg_mul, Matrix.mul_neg]
   exact neg_neg _
 
-/-- ★ …and `Relabels` genuinely FAILS there.  So `Relabels` is STRICTLY stronger. -/
+/-- …and `Relabels` genuinely FAILS there.  So `Relabels` is STRICTLY stronger. -/
 theorem negI_not_relabels : ¬ Relabels (Com.embedU negI) id := by
   intro h
   have hact := (relabels_embedU_iff negI id).mp h (fun _ => false)
@@ -447,7 +447,7 @@ private theorem cneg_off : uc_eval (control 1 negI) * f_to_vec 2 fF = f_to_vec 2
       Matrix.mul_neg, pad_u_proj1_on_f_to_vec 2 1 (by norm_num) fF, fF1, if_neg (by simp)]
   simp
 
-/-- ★★★★★★ **THE REFUTATION.**  Every hypothesis of the task's proposed signature holds —
+/-- **THE REFUTATION.**  Every hypothesis of the task's proposed signature holds —
     `1 < 2`, `Com.control? 1 C = some C'`, `Com.LeafWT C`, `OuterRelabel 2 C id`, and even
     `∀ f, id f 1 = f 1` — and the CONCLUSION `OuterRelabel 2 C' (ctrlRelabel 1 id)` is FALSE. -/
 theorem outerRelabel_is_NOT_enough :
@@ -486,7 +486,7 @@ theorem outerRelabel_is_NOT_enough :
   rw [Matrix.neg_mul, Matrix.neg_apply, hprod] at hentry
   norm_num at hentry
 
-/-! # §7  ⚠⚠ **THE CONTROL FOR `hfix`** — the `useq` composition law is FALSE without it -/
+/-! # §7  **THE CONTROL FOR `hfix`** — the `useq` composition law is FALSE without it -/
 
 /-- the composition law the `useq` arm of §4 runs on. -/
 theorem ctrlRelabel_comp (c : Nat) (g1 g2 : (Nat → Bool) → (Nat → Bool))
@@ -502,7 +502,7 @@ private def badG1 : (Nat → Bool) → (Nat → Bool) := fun f => update f 0 fal
 private def badG2 : (Nat → Bool) → (Nat → Bool) := fun f => update f 1 true
 private def badF : Nat → Bool := fun k => decide (k = 0)
 
-/-- ★★★ **`hfix` IS LOAD-BEARING.**  Drop it and `ctrlRelabel_comp` is FALSE. -/
+/-- **`hfix` IS LOAD-BEARING.**  Drop it and `ctrlRelabel_comp` is FALSE. -/
 theorem hfix_is_load_bearing :
     (¬ ∀ f, badG1 f 0 = f 0)
       ∧ ctrlRelabel 0 badG2 (ctrlRelabel 0 badG1 badF)
@@ -524,7 +524,7 @@ theorem cx_control? :
   show Com.control? 2 (Com.embedU (BaseUCom.CNOT 0 1 : BaseUCom 3)) = _
   rw [Com.control?_embedU_of_not_mem 2 _ (by simp [BaseUCom.CNOT]), control_CNOT]
 
-/-- ★★★★★ **THE WITNESS.**  `ctrl₂ (CNOT 0 1)` — the shipped 15-gate `CCX 2 0 1` tree — relabels
+/-- **THE WITNESS.**  `ctrl₂ (CNOT 0 1)` — the shipped 15-gate `CCX 2 0 1` tree — relabels
     the basis PAIRS by `ctrlRelabel 2 (Gate.applyNat (Gate.CX 0 1))`. -/
 theorem witness_cCNOT :
     OuterRelabel 3 (Com.embedU (BaseUCom.CCX 2 0 1))
@@ -535,7 +535,7 @@ theorem witness_cCNOT :
 private def wOn : Nat → Bool := fun k => decide (k = 0 ∨ k = 2)
 private def wOff : Nat → Bool := fun k => decide (k = 0)
 
-/-- ⚠⚠ **ANTI-VACUITY.**  The witness's relabel is not `id` and not the uncontrolled gate: on
+/-- **ANTI-VACUITY.**  The witness's relabel is not `id` and not the uncontrolled gate: on
     `wOn` (control set) it FLIPS wire 1; on `wOff` (control clear) it is the identity, while the
     UNcontrolled `CX 0 1` flips wire 1 there too.  So the control genuinely gates. -/
 theorem witness_cCNOT_nonvacuous :
@@ -551,7 +551,7 @@ theorem witness_cCNOT_nonvacuous :
     have h1 := congrFun h 1
     simp [wOff, Gate.applyNat, update] at h1
 
-/-! # §Z ⚠⚠⚠ **THE COVERAGE LIMIT, PROVED — `Relabels` IS NARROWER THAN `Com.control?`'s DOMAIN**
+/-! # §Z **THE COVERAGE LIMIT, PROVED — `Relabels` IS NARROWER THAN `Com.control?`'s DOMAIN**
 
 An adversarial re-check of this file produced the theorems below, and they are the honest boundary
 of everything above: **there are terms the control compiler ACCEPTS about which this file says
@@ -566,7 +566,7 @@ free.  **For every other body shape the downstream obligation is now STRICTLY HA
 (`negI_outerRelabel` + `negI_not_relabels` pin the strict containment).  That is the real price of
 soundness here, and it is not hidden. -/
 
-/-- ★ `Relabels` fails for `negI` at EVERY relabel, not just at `id`. -/
+/-- `Relabels` fails for `negI` at EVERY relabel, not just at `id`. -/
 theorem negI_not_relabels_any :
     ∀ g : (Nat → Bool) → (Nat → Bool), ¬ Relabels (Com.embedU negI) g := by
   intro g h
@@ -589,7 +589,7 @@ theorem negI_in_domain :
       ∧ Com.LeafWT (Com.embedU negI) :=
   ⟨negI_control?, negI_wt⟩
 
-/-- ★ a HADAMARD body is also in `Com.control?`'s domain and is not a basis permutation either —
+/-- a HADAMARD body is also in `Com.control?`'s domain and is not a basis permutation either —
     so the gap is not a curiosity about one hand-built phase circuit. -/
 theorem h_in_domain :
     Com.control? 1 (Com.embedU (BaseUCom.H 0 : BaseUCom 2))

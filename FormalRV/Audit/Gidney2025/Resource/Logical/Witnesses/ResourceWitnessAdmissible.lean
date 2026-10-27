@@ -48,7 +48,7 @@ open FormalRV.Shor.Witness (winProd)
 
 /-! ## §2 HOW MANY CONJUNCTS THERE ARE, AND WHAT IS NOT AMONG THEM
 
-⚠ THE COUNT IS A GUARD, NOT DECORATION.  The number also appears in `ResourceProof.lean` §33f's
+THE COUNT IS A GUARD, NOT DECORATION.  The number also appears in `ResourceProof.lean` §33f's
 docstring and in the prober's verdict line, and in both places it is PROSE.  Here it is the parse
 -- which is why THIS line, and only this line, went red when the `.prog` gained four clauses
 (55 on 2026-09-20; 59 after the 2026-09-30 table-law and requires-propagation edits; 60 after the
@@ -129,7 +129,7 @@ theorem gidney2025_requires_names_the_prime_arrays :
       ∧ pMentions "Pm1" gAdmTopReq.requires = true
       ∧ pMentions "pAt" gAdmTopReq.requires = true := ⟨rfl, rfl, rfl⟩
 
-/-- ★ …and the CONTROL that says the detector has teeth.  Without this the theorem above is
+/-- …and the CONTROL that says the detector has teeth.  Without this the theorem above is
     satisfied just as well by a `pMentions` that returns `false` for everything. -/
 theorem gidney2025_mentions_detector_has_teeth :
     pMentions "cl" gAdmTopReq.requires = true
@@ -145,10 +145,10 @@ theorem gidney2025_mentions_detector_has_teeth :
 functions the table laws name, and `tbarW` its bit transposition, so the two table conjuncts hold
 for every index at once (`leaf57_holds`, `leaf58_holds`); nothing is enumerated. -/
 
-/-- ★ THE ADMISSIBLE CONTEXT: the witness point with its constructed tables. -/
+/-- THE ADMISSIBLE CONTEXT: the witness point with its constructed tables. -/
 noncomputable def gAdmCtx : Ctx := admCtx tanfW tbarW
 
-/-- ★★★ **EVERY CONJUNCT OF THE ACTUAL PARSED `requires` HOLDS AT THE WITNESS**, at every fuel
+/-- **EVERY CONJUNCT OF THE ACTUAL PARSED `requires` HOLDS AT THE WITNESS**, at every fuel
 above 400 (the table laws' `lookupVal` needs `anfFuel 4 17 16 + 2 = 311`). -/
 theorem gidney2025_admissible_point_satisfies_its_parsed_requires (F : Nat) :
     SProp'.holds gAdmDefs (F + 400) gAdmCtx gAdmTopReq.requires :=
@@ -173,7 +173,7 @@ noncomputable def gAdmArr : ArrEnv :=
   [ ("Tanf", tanfW), ("Tbar", tbarW), ("Pmod", pAtN), ("Pm1", fun k => pAtN k - 1)
   , ("Gpr", gpAtN), ("DLW", dwW) ]
 
-/-- ★★ the parsed resource column is priced at the admissible point, tables included -/
+/-- the parsed resource column is priced at the admissible point, tables included -/
 theorem gidney2025_column_is_satisfiable_at_the_admissible_point :
     SpecCost gAdmEnv gAdmArr (elabAt gGadgets gAdmArr (1 + 64) gAdmEnv gProgC) gTopReq gDefs 64
       (gCtxTop 103929 4 1 6 2 2 21 18 2 9 8 15 2 9 23 730295 8192 0 1024 2048 1024 7168 3 1 2
@@ -188,7 +188,7 @@ theorem gidney2025_column_is_satisfiable_at_the_admissible_point :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)
 
-/-- ★★★ **THE ADMISSIBILITY POINT IS THE COLUMN'S POINT.**  `gAdmCtx`'s variables are the column
+/-- **THE ADMISSIBILITY POINT IS THE COLUMN'S POINT.**  `gAdmCtx`'s variables are the column
 context's, verbatim, with the thirteen layout names and the four instance parameters appended,
 and its arrays are the column context's arrays with the two instance arrays appended. -/
 theorem gAdmCtx_extends_the_column_context :
@@ -199,11 +199,11 @@ theorem gAdmCtx_extends_the_column_context :
       (gCtxTop 103929 4 1 6 2 2 21 18 2 9 8 15 2 9 23 730295 8192 0 1024 2048 1024 7168 3 1 2
         tanfW tbarW).arrs ++ admArrs := ⟨rfl, rfl⟩
 
-/-- ★ the admissible context carries the witness instance tables `admTables`
+/-- the admissible context carries the witness instance tables `admTables`
 (`Pmod = pAtN`, `Gpr = gpAtN`, `DLW = dwW`). -/
 theorem gAdmCtx_tables : admTables.At gAdmCtx := adm_tables tanfW tbarW
 
-/-- ★★ THE THREE HYPOTHESES `gidney2025_R_count_parsed_holds` NEEDS AND THIS BLOCK DOES NOT STATE,
+/-- THE THREE HYPOTHESES `gidney2025_R_count_parsed_holds` NEEDS AND THIS BLOCK DOES NOT STATE,
     HOLDING AT THE WITNESS: `pAt(i) − 1 < 2^cl` over the prime table, and the `Pmod`/`Pm1` array
     channel the elaborated program reads. -/
 theorem gidney2025_three_absent_callee_preconditions_hold_at_the_witness :
@@ -219,7 +219,7 @@ noncomputable def gCostCtx : Ctx :=
   gCtxTop 35065 4 1 2 2 2 21 17 2 9 8 15 2 9 23 14000000 8192 0 1024 2048 3072 4096 3 1 2
     (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)
 
-/-- ⚠ the cost context does not bind `ehLogD`, and `Ctx.lookupVar` answers `0` -/
+/-- the cost context does not bind `ehLogD`, and `Ctx.lookupVar` answers `0` -/
 theorem gCost_ehLogD : gCostCtx.lookupVar "ehLogD" = (0 : ℂ) := rfl
 
 /-- The cost-only context omits the positive short-logarithm parameter (and its `cl = 17` has

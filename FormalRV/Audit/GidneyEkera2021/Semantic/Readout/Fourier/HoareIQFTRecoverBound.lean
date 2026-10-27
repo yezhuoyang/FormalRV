@@ -24,7 +24,7 @@ open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail two_sqrt_error_le_pow
 open HoareModExpError HoareArithmeticReference HoareCosetIQFT HoareIQFTIsometry
 open HoareIdealOutcome SemanticProof
 
-/-- ★★★ **The parsed inverse QFT on the actual arithmetic vector reads a recoverable outcome with
+/-- **The parsed inverse QFT on the actual arithmetic vector reads a recoverable outcome with
 probability at least `1 − ehTail − 2^{-B}`.** Only numeric, table, factorization and period
 premises appear. -/
 theorem pure_iqft_selected_ge_recoverable

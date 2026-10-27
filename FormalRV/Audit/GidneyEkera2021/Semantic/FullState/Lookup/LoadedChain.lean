@@ -22,7 +22,7 @@ section LWChain
 
 variable {dim W g L P tg ob zb ctrl cb eb ew sb k wE wM tOff : Nat} {T : Nat → Nat}
 
-/-- ★ copy, copy, lookup-add, uncopy, uncopy: each row read from its own action, on inputs
+/-- copy, copy, lookup-add, uncopy, uncopy: each row read from its own action, on inputs
 precomposed with `v` -/
 theorem lw_chainV (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM)
     (C1 C2 C3 C4 C5 : BaseCom dim)

@@ -261,7 +261,7 @@ theorem rm_req (F : Nat) (c : Ctx)
         (by decide)) (maO_reads (m := m) (pass := p) (nW := nW) (tSize := tSize) _
         (hcp.mono (by simp)) k) harrT harr (hTab p hp k hk))
 
-/-- ★★ **`gMultiplicationRwLoaded` with runways, the parsed call and its row**, from its two
+/-- **`gMultiplicationRwLoaded` with runways, the parsed call and its row**, from its two
 passes' rows. -/
 theorem rm_parsedCall (F G dim wE wM W bits g L pb wb ob az eb ew m nWin nW tSize ctrl cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)

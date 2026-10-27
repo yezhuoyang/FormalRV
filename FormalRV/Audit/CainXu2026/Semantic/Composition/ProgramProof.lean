@@ -56,9 +56,9 @@ qparmspec_def cxMulInPlaceConstReq from "FormalRV/Audit/CainXu2026/CainXu2026.pr
 qparmspec_def cxCosetPrepReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cosetPrepFromZero"
 qparmspec_def cxExpMeasureReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cxExpMeasure"
 
-/-! ## §3 ★★★ THE PINS
+/-! ## §3 THE PINS
 
-⚠ These are `rfl` against the PARSE, so a drifting `.prog` moves them.  That is the point: the
+These are `rfl` against the PARSE, so a drifting `.prog` moves them.  That is the point: the
 alternative is a Lean file that keeps compiling while the program it claims to be about has
 changed underneath it. -/
 

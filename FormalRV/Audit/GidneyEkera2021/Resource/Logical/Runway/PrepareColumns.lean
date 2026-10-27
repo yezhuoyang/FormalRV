@@ -273,7 +273,7 @@ theorem geInsertRunway_R_count_parsed (dim bits cm G p : Nat) (hb : 0 < bits) (h
   · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
   · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
 
-/-- ★ the `geInsertRunway` column -/
+/-- the `geInsertRunway` column -/
 theorem geInsertRunway_R_count_parsed_holds (dim bits cm G p : Nat) (hb : 0 < bits)
     (hG : 0 < G) (hp : p < (bits + G - 1) / G - 1) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     (bE cE gE pE rE aE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -318,7 +318,7 @@ theorem geInsertRunways_R_count_parsed (dim bits cm G : Nat) (hb : 0 < bits) (hG
   · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
   · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
 
-/-- ★ the `geInsertRunways` column -/
+/-- the `geInsertRunways` column -/
 theorem geInsertRunways_R_count_parsed_holds (dim bits cm G : Nat) (hb : 0 < bits) (hG : 0 < G)
     (env : VarEnv) (aenv : ArrEnv) (off : Nat) (bE cE gE rE aE : GExpr) (m : MapExpr)
     (hm : m.isId = true) (hbE : bE.eval env aenv = bits) (hcE : cE.eval env aenv = cm)
@@ -517,7 +517,7 @@ theorem gePrepareRunways_R_count_parsed (dim bits cm N Ninv k G : Nat) (hb : 0 <
   · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
   · trivial
 
-/-- ★ the `gePrepareRunways` column -/
+/-- the `gePrepareRunways` column -/
 theorem gePrepareRunways_R_count_parsed_holds (dim bits cm N Ninv k G : Nat) (hb : 0 < bits)
     (hG : 0 < G) (hle : Ninv ≤ 2 ^ (bits + cm)) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     (bE cE nE iE kE gE rE acE adE : GExpr) (m : MapExpr) (hm : m.isId = true)

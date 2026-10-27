@@ -411,7 +411,7 @@ end columns
 
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 
-/-- ★ the framed `tailAfterPrimes` row at one context, from the run -/
+/-- the framed `tailAfterPrimes` row at one context, from the run -/
 theorem tail_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT : TT.At c)
@@ -449,7 +449,7 @@ theorem tail_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aen
     ← forgetRest_absorb_subset _ _ _ hsub hfit (superOf _ _ _ _), hin]
   exact congrArg _ (tail_run F c v TT aenv tb h hv ht hT htab (tamp c v))
 
-/-- ★★★ the framed `tailAfterPrimes` row at the lowered call, from its callees' parsed rows -/
+/-- the framed `tailAfterPrimes` row at the lowered call, from its callees' parsed rows -/
 theorem tail_block (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT : TT.At c) :

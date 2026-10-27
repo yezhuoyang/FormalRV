@@ -1,7 +1,7 @@
 /-
   FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderCostSkeleton
   ─────────────────────────────────────────────────────────────────
-  ⚠️ A deliberately-WRONG "cost-only skeleton" Gidney adder family.
+  A deliberately-WRONG "cost-only skeleton" Gidney adder family.
   **Definitions only — no proofs.**
 
   This family has the right Toffoli / T-count but the WRONG logical action:
@@ -23,13 +23,13 @@ import FormalRV.PPM.Magic.GidneyAND
 import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 open FormalRV.BQCode
 
-/-- ⚠️ COST-ONLY SKELETON per-bit step: right Toffoli count, wrong carry (omits
+/-- COST-ONLY SKELETON per-bit step: right Toffoli count, wrong carry (omits
 the propagation CXs). Correct version: `gidney_adder_bit_step_faithful_*`. -/
 def gidney_adder_bit_step (i : Nat) : Gate :=
   if i = 0 then
@@ -39,7 +39,7 @@ def gidney_adder_bit_step (i : Nat) : Gate :=
       (Gate.CCX (read_idx i) (target_idx i) (carry_idx i))
       (Gate.CX (carry_idx (i - 1)) (carry_idx i))
 
-/-- ⚠️ COST-ONLY SKELETON gate-reverse of `gidney_adder_bit_step` (`CX; CCX`
+/-- COST-ONLY SKELETON gate-reverse of `gidney_adder_bit_step` (`CX; CCX`
 at `i > 0`); the per-bit inverse used by the proper-reverse cascade. -/
 def gidney_adder_bit_step_reverse (i : Nat) : Gate :=
   if i = 0 then
@@ -49,25 +49,25 @@ def gidney_adder_bit_step_reverse (i : Nat) : Gate :=
       (Gate.CX (carry_idx (i - 1)) (carry_idx i))
       (Gate.CCX (read_idx i) (target_idx i) (carry_idx i))
 
-/-- ⚠️ COST-ONLY SKELETON forward pass. Use `gidney_adder_forward_faithful_full`. -/
+/-- COST-ONLY SKELETON forward pass. Use `gidney_adder_forward_faithful_full`. -/
 def gidney_adder_forward : Nat → Gate
   | 0       => Gate.I
   | n + 1   => Gate.seq (gidney_adder_forward n) (gidney_adder_bit_step n)
 
-/-- ⚠️ COST-ONLY SKELETON reverse pass: forward bit-steps in reverse bit order
+/-- COST-ONLY SKELETON reverse pass: forward bit-steps in reverse bit order
 (right `7n` Toffoli count, but not a true gate-level inverse of the forward). -/
 def gidney_adder_uncompute : Nat → Gate
   | 0       => Gate.I
   | n + 1   => Gate.seq (gidney_adder_bit_step n) (gidney_adder_uncompute n)
 
-/-- ⚠️ COST-ONLY SKELETON proper reverse cascade: the true gate-by-gate inverse
+/-- COST-ONLY SKELETON proper reverse cascade: the true gate-by-gate inverse
 of `gidney_adder_forward`, built from `gidney_adder_bit_step_reverse`. -/
 def gidney_adder_uncompute_proper : Nat → Gate
   | 0       => Gate.I
   | n + 1   => Gate.seq (gidney_adder_bit_step_reverse n)
                         (gidney_adder_uncompute_proper n)
 
-/-- ⚠️ COST-ONLY SKELETON full adder (forward + reverse + final CX). Its T-count
+/-- COST-ONLY SKELETON full adder (forward + reverse + final CX). Its T-count
 `14n` is valid (and is what the measurement-gap theorem uses); it is NOT
 semantically correct. -/
 def gidney_adder_full (n : Nat) : Gate :=
@@ -82,4 +82,4 @@ Gidney-AND cycle per bit; matches qianxu Eq. E3). -/
 def gidney_adder_full_with_measurement_uncompute_tcount (n : Nat) : Nat :=
   gidney_adder_bit_with_measurement_uncompute_tcount * n
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

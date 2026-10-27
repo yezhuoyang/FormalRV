@@ -29,7 +29,7 @@ open FormalRV.QParamSpecPPM.SymbolicPauliExchange (DataAxis wire DistinctValid k
 
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
-/-- ★ What a `S-CCZ` match is: the run starts with the seven rotations of `ccz(a, b, c)`, on
+/-- What a `S-CCZ` match is: the run starts with the seven rotations of `ccz(a, b, c)`, on
 wires the run declares pairwise distinct. -/
 theorem matchCcz_spec {d : PauliAlgebra.DistinctWires} {rs rest : List RotSym} {a b c : GExpr}
     (h : matchCcz d rs = some ((a, b, c), rest)) :
@@ -126,7 +126,7 @@ theorem closeCcx_spec {opn : Bool} {a b t a' b' t' : GExpr} {rest' rest : List R
       · exact Or.inl rfl
       · exact Or.inr hx
 
-/-- ★ What a Toffoli window match is: the whole window (quarters of depth 2, the middle `Z_t` of
+/-- What a Toffoli window match is: the whole window (quarters of depth 2, the middle `Z_t` of
 depth 1) followed by the rest the rule gives back has the product of the run's rotations, on axes
 the run carries, on wires the run declares pairwise distinct.  The closed window is the run
 itself; the open one (`opn`) gives back `Q(−Z_t)`, which cancels the template's closing
@@ -203,7 +203,7 @@ theorem matchCcx_spec {d : PauliAlgebra.DistinctWires} {opn : Bool} {rs rest : L
 variable {gs : GadgetEnv} {genv : PPMGadgetEnv} {ae : ArrEnv} {dim D Bmax Rmax : Nat}
 variable {pol : Synthesis.Policy} {eps : Synthesis.Request → ℝ}
 
-/-- ★★★ **The rotations of a run under the window rules, threaded.**  Where the head of the run
+/-- **The rotations of a run under the window rules, threaded.**  Where the head of the run
 is a Toffoli window and `S-CCX` is on, one S-CCX template; else, where it is a Toffoli on
 declared-distinct wires and `S-CCZ` is on, one `|CCZ>` template; elsewhere the rotation's own
 template.  The block instantiates, resolves, and is one capsule for the product of the run's
@@ -347,7 +347,7 @@ theorem mixed_acc_with (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg 
           exact ⟨_, Inst.seqAll_cons hi1 hi2, _,
             by rw [List.map_append]; exact rsv_append pol hv1 hv2, h1.append h2⟩
 
-/-- ★★★ **A run at a parameter point, under the window rule.**  A checked source run, compiled
+/-- **A run at a parameter point, under the window rule.**  A checked source run, compiled
 with or without `S-CCZ` and `S-CCX` and resolved by a certified policy, is sound against the source run
 within the sum of `eps` over its synthesis requests. -/
 theorem mixed_sound_with (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : Placement)

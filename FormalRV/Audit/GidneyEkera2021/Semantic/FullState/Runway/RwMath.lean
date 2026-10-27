@@ -24,7 +24,7 @@ theorem mod_split {a W lo y : Nat} (hlo : lo < 2 ^ a) :
   have h4 : 2 ^ a ≤ 2 ^ a * 2 ^ W := Nat.le_mul_of_pos_right _ (Nat.two_pow_pos W)
   omega
 
-/-- ★ subtracting `d·2^a` modulo `2^(a+W)`, read above bit `a`, subtracts `d` from the high part
+/-- subtracting `d·2^a` modulo `2^(a+W)`, read above bit `a`, subtracts `d` from the high part
 modulo `2^W` -/
 theorem sub_shift {a W X d : Nat} (hX : X < 2 ^ (a + W)) :
     ((X + 2 ^ (a + W) * d - d * 2 ^ a) % 2 ^ (a + W)) / 2 ^ a =

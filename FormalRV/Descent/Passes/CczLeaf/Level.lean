@@ -68,7 +68,7 @@ variable (hrun : RunSound gs genv ae dim D Bmax Rmax pol eps ccz tof
 include hcall hrun
 
 mutual
-/-- ★★★ **The pass chain is sound at every parameter point** (list form, with pending runs). -/
+/-- **The pass chain is sound at every parameter point** (list form, with pending runs). -/
 theorem level_sound_with :
     ∀ (is : List (Item Run)) (σ : Cursor) (ps : List Run) (out : QParamPPMAST) (σ' : Cursor),
       (∀ r ∈ ps, r.Faithful) → (∀ r ∈ leavesL is, r.Faithful) →
@@ -187,7 +187,7 @@ theorem level_sound_with :
             (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using h)
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
 
-/-- ★★★ **The pass chain is sound at every parameter point** (item form). -/
+/-- **The pass chain is sound at every parameter point** (item form). -/
 theorem item_sound_with :
     ∀ (it : Item Run) (σ : Cursor) (out : QParamPPMAST) (σ' : Cursor),
       (∀ r ∈ leavesI it, r.Faithful) →
@@ -303,7 +303,7 @@ theorem compileKW_false (c : Circ) : compileKW false .off c = compileK c := by
 
 theorem compileKW_false_eq : compileKW false .off = compileK := funext compileKW_false
 
-/-- ★★★★ **The pass chain is sound, with or without `S-CCZ` and `S-CCX`**, from any scoper base and
+/-- **The pass chain is sound, with or without `S-CCZ` and `S-CCX`**, from any scoper base and
 allocator state. -/
 theorem compile_sound_at_with (hcall : CallSound gs genv ae dim D Bmax Rmax pol eps admC)
     (hrun : RunSound gs genv ae dim D Bmax Rmax pol eps ccz tof

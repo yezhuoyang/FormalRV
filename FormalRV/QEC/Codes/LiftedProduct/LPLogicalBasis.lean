@@ -50,7 +50,7 @@ open FormalRV.QEC FormalRV.QEC.Algebraic FormalRV.QEC.LogicalFinder
 open FormalRV.Framework.LDPC
 open FormalRV.QEC.Codes.LP
 
-/-! ## §1. ★ THE CERTIFICATE CRITERION — parametric, and the reason this scales. -/
+/-! ## §1. THE CERTIFICATE CRITERION — parametric, and the reason this scales. -/
 
 /-- `gf2dot` on a cons pair: the head contributes, the tail recurses.  Everything in §1 is an
 induction on this. -/
@@ -161,7 +161,7 @@ theorem gf2dot_row_combination_false (w : BoolVec) (n : Nat) :
           rw [gf2dot_vec_xor r (c :: cs) w (by rw [hrn, hcl]), hr, hrest]
           rfl
 
-/-- **★★ THE CRITERION.**  A witness `w` orthogonal to every row of `M` but not to `v` proves `v`
+/-- **THE CRITERION.**  A witness `w` orthogonal to every row of `M` but not to `v` proves `v`
 is no combination of `M`'s rows.  Linear in the matrix; no elimination anywhere. -/
 theorem not_row_combination_of_witness (M : BoolMat) (v w : BoolVec) (n : Nat)
     (hM : ∀ r ∈ M, gf2dot r w = false)
@@ -202,14 +202,14 @@ structure LogicalPair (c : CSSCode) where
   /-- They anticommute with each other — the certificate. -/
   paired : gf2dot lx lz = true
 
-/-- **★ THE X-REPRESENTATIVE IS A GENUINE LOGICAL.**  Not a product of X-stabilizers, certified by
+/-- **THE X-REPRESENTATIVE IS A GENUINE LOGICAL.**  Not a product of X-stabilizers, certified by
 its own partner.  No elimination is performed. -/
 theorem LogicalPair.lx_not_stabilizer {c : CSSCode} (P : LogicalPair c) (n : Nat)
     (hlen : ∀ r ∈ c.hx, r.length = n) :
     ∀ sel : BoolVec, row_combination sel c.hx ≠ P.lx :=
   not_row_combination_of_witness c.hx P.lx P.lz n P.hz_comm hlen P.paired
 
-/-- **★ AND SO IS THE Z-REPRESENTATIVE**, by the same certificate read the other way. -/
+/-- **AND SO IS THE Z-REPRESENTATIVE**, by the same certificate read the other way. -/
 theorem LogicalPair.lz_not_stabilizer {c : CSSCode} (P : LogicalPair c) (n : Nat)
     (hlen : ∀ r ∈ c.hz, r.length = n) :
     ∀ sel : BoolVec, row_combination sel c.hz ≠ P.lz := by
@@ -227,7 +227,7 @@ theorem LogicalPair.lz_not_stabilizer {c : CSSCode} (P : LogicalPair c) (n : Nat
         | cons b bs => rw [gf2dot_cons, gf2dot_cons, ih bs]; cases a <;> cases b <;> simp
   rw [hsym]; exact h
 
-/-! ## §3. ★ THE INSTANCE: `lp15 = LP(A, A†)`, `ℓ = 3`, `A = (1  x)` — `[[15, 3, ·]]`.
+/-! ## §3. THE INSTANCE: `lp15 = LP(A, A†)`, `ℓ = 3`, `A = (1  x)` — `[[15, 3, ·]]`.
 
 The basis below was found in Python and is re-checked here.  Every check is a dot product; the
 whole section is linear in the parity matrices. -/
@@ -257,7 +257,7 @@ theorem lp15_commutation :
     ∧ (lp15LZ.all (fun v => commutesWithB lp15.hx v)) = true := by
   refine ⟨rfl, rfl⟩
 
-/-- **★ THE SYMPLECTIC PAIRING** — `⟨X̄_i, Z̄_j⟩ = δ_ij`, all nine entries.  This is the certificate:
+/-- **THE SYMPLECTIC PAIRING** — `⟨X̄_i, Z̄_j⟩ = δ_ij`, all nine entries.  This is the certificate:
 the diagonal gives genuineness in both sectors, the off-diagonal gives addressability (measuring
 logical `i` does not disturb logical `j`). -/
 theorem lp15_pairing :
@@ -276,7 +276,7 @@ def lp15Pair (i : Nat) (hx : commutesWithB lp15.hz (lp15LX.getD i []) = true)
     hz_comm := commutesWith_of_B _ _ hz
     paired := hp }
 
-/-- **★★ LOGICAL QUBIT 0 OF `lp15`, CERTIFIED.**  Its `X̄` is not a product of X-stabilizers and its
+/-- **LOGICAL QUBIT 0 OF `lp15`, CERTIFIED.**  Its `X̄` is not a product of X-stabilizers and its
 `Z̄` is not a product of Z-stabilizers — established by three dot-product checks and §1's lemma,
 with no elimination performed at any point. -/
 def lp15Logical0 : LogicalPair lp15 := lp15Pair 0 rfl rfl rfl
@@ -298,7 +298,7 @@ theorem lp15_basis_complete :
     ∧ lp15Logical2.lx = lp15LX.getD 2 [] :=
   ⟨rfl, rfl, rfl⟩
 
-/-! ## §4. ★ SEPARATING CONTROLS.
+/-! ## §4. SEPARATING CONTROLS.
 
 The certificate must reject things it should reject, or §3 certifies nothing. -/
 

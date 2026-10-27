@@ -1,7 +1,7 @@
 /-
   FormalRV.Shor.ProgramAdapters.CircBaseComCPTP
   ═════════════════════════════════════════════
-  ★★★★★★ **A LOWERED `Circ` IS A QUANTUM CHANNEL** — the bridge from wire conditions to `ComOK`.
+  **A LOWERED `Circ` IS A QUANTUM CHANNEL** — the bridge from wire conditions to `ComOK`.
 
   `BaseComCPTP` proves every `ComOK` term is a channel.  `ComOK` is a `Prop` about a `BaseCom`, so a
   caller holding a `Circ` cannot use it directly.  This module supplies the missing step:
@@ -18,7 +18,7 @@
   any program the lowering accepts, at any layout satisfying its wire conditions, the density image
   is trace-preserving and positivity-preserving.**
 
-  ⚠⚠ **THREE SCOPE CORRECTIONS, from an adversarial audit of this module:**
+  **THREE SCOPE CORRECTIONS, from an adversarial audit of this module:**
   * NOT "CPTP" — complete positivity is proved nowhere (see `BaseComCPTP`'s header).
   * `toBaseCom_comOK` ranges over all 18 `Circ` constructors, but only **14 are proved
     substantively**: `call`/`inv`/`prim` are closed by ABSURDITY from `lowerReady`, and `ctrl` is
@@ -30,13 +30,13 @@
   * The layout hypothesis is load-bearing for the TRACE half only: `c_eval_psd_preserving` needs no
     `ComOK` and no wire condition at all.
 
-  ## ⚠ SCOPE — this is CPTP-ness, not correctness
+  ## SCOPE — this is CPTP-ness, not correctness
 
   It says the image IS a channel.  It says nothing about WHICH channel, and in particular nothing
   about what the program computes.  It is the hypothesis every downstream Born argument needs and
   none of them had.
 
-  ⚠ It also does not repair the feed-forward defect: `Circ.toBaseCom` remains unfaithful wherever a
+  It also does not repair the feed-forward defect: `Circ.toBaseCom` remains unfaithful wherever a
   `cif` reads a slot written under a nonzero `embed` (`CircBaseComFF` §3, proved on the frozen
   `gLoop4Step`).  A channel can be the WRONG channel.  `wireOK` constrains wires, not slots.
 
@@ -73,7 +73,7 @@ def wireOK (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
         ∧ b.eval env aenv ≠ c.eval env aenv
   | off, .H q,       env, aenv => off + q.eval env aenv < dim
   | off, .Rz q _,    env, aenv => off + q.eval env aenv < dim
-  -- ★ the outcome is written onto the (unshifted) record wire, as `toBaseCom` writes it
+  -- the outcome is written onto the (unshifted) record wire, as `toBaseCom` writes it
   | off, .measure q c, env, aenv => off + q.eval env aenv < dim ∧ c.eval env aenv < dim
   | off, .cif c b,   env, aenv => off + c.eval env aenv < dim ∧ wireOK dim off b env aenv
   | off, .ctrl q (.Rz t _), env, aenv =>
@@ -91,15 +91,15 @@ def wireOK (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
         wireOK dim off b ((v, lo.eval env aenv + k) :: env) aenv
   | off, .forRangeDown v hi b, env, aenv =>
       ∀ k, k < hi.eval env aenv → wireOK dim off b ((v, k) :: env) aenv
-  -- ★ a record parity measures each selected record wire (unshifted, as `toBaseCom` reads it).
+  -- a record parity measures each selected record wire (unshifted, as `toBaseCom` reads it).
   | off, .cifPar v n c q b, env, aenv =>
       ∀ k, k < n.eval env aenv → q.eval ((v, k) :: env) aenv = true →
         c.eval ((v, k) :: env) aenv < dim ∧ wireOK dim off b ((v, k) :: env) aenv
   | _, _, _, _ => False
 
-/-! ## §2. ★★★★★★ THE BRIDGE -/
+/-! ## §2. THE BRIDGE -/
 
-/-- **★★★★★★ A LOWERED `Circ` IS WELL-FORMED.**  Under `lowerReady` (which excludes `call`/`inv`/
+/-- **A LOWERED `Circ` IS WELL-FORMED.**  Under `lowerReady` (which excludes `call`/`inv`/
     `prim` and non-`Rz` `ctrl`) and the wire conditions, the density image satisfies `ComOK` — hence
     is a channel, by `BaseComCPTP`. -/
 theorem toBaseCom_comOK (dim : Nat) (aenv : ArrEnv) :
@@ -244,9 +244,9 @@ theorem toBaseCom_comOK (dim : Nat) (aenv : ArrEnv) :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComCPTP.toBaseCom_comOK
 
-/-! ## §3. ★★★★★★ THE CONSEQUENCE — a lowered program is a channel -/
+/-! ## §3. THE CONSEQUENCE — a lowered program is a channel -/
 
-/-- **★★★★★★ A LOWERED `Circ` PRESERVES TRACE.**  Total probability is conserved by the whole
+/-- **A LOWERED `Circ` PRESERVES TRACE.**  Total probability is conserved by the whole
     program, measurements included. -/
 theorem toBaseCom_trace_preserving (dim : Nat) (aenv : ArrEnv) (c : Circ)
     (hlr : lowerReady c = true) (env : VarEnv) (off : Nat)

@@ -48,7 +48,7 @@ theorem mrEnt_table (hT : ∀ m < nM, ∀ pass < 2, ∀ k < nW, ∀ a < 2 ^ (wE 
   rw [pow_add]
   omega
 
-/-- ★ the table facts `mult_coset` consumes, from the top table law -/
+/-- the table facts `mult_coset` consumes, from the top table law -/
 theorem table_facts (hP : 0 < P) (hG : 0 < G) (hGL : G < L) (hL2 : L < 2 * G)
     (hcover : vwWidthN P G L ≤ nW * W) (hN : 0 < N) (hInv : g * gInv % N = 1 % N)
     (hT : ∀ m < nM, ∀ pass < 2, ∀ k < nW, ∀ a < 2 ^ (wE + W),
@@ -223,7 +223,7 @@ theorem physT_injOn (T : Nat → Nat) {P G L cm N wE W nW tSize n : Nat} (hL : L
 
 /-! ### The vector error -/
 
-/-- ★★ the actual runway family after the modular exponentiation and the ideal coset family are
+/-- the actual runway family after the modular exponentiation and the ideal coset family are
 normalised and at most `2·(2·nM·(P·nW + J0 + 1)) / 2^cm` apart in squared norm, when the coset
 indices start at `J0` and `J0` copies of `N` exceed every runway weight -/
 theorem rw_vector_errorJ (T : Nat → Nat)
@@ -338,7 +338,7 @@ theorem rw_vector_errorJ (T : Nat → Nat)
         nlinarith [Nat.cast_nonneg (α := ℝ) nM, Nat.cast_nonneg (α := ℝ) (P * nW),
           Nat.cast_nonneg (α := ℝ) J0]
 
-/-- ★★ the actual runway family after the modular exponentiation and the ideal coset family are
+/-- the actual runway family after the modular exponentiation and the ideal coset family are
 normalised and at most `2·(2·nM·(P·nW + 2)) / 2^cm` apart in squared norm: `rw_vector_errorJ` at
 `J0 = 1` -/
 theorem rw_vector_error (T : Nat → Nat)

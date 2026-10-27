@@ -55,7 +55,7 @@ variable (site : Nat → GExpr) (a b c : GExpr)
 noncomputable def xFrame (x : GExpr) : BaseCom dim :=
   frameCom ae dim env cfg.ancBase cfg.dataOff [⟨x, .x, .q⟩]
 
-/-- ★ The command the scoped S-CCX template allocates to. -/
+/-- The command the scoped S-CCX template allocates to. -/
 noncomputable def ccxAllocCom : BaseCom dim :=
   let M := cfg.measAnc.eval env ae
   let W := fun k : Nat ↦ (cczRec cfg st m k).eval env ae
@@ -81,7 +81,7 @@ noncomputable def ccxAllocCom : BaseCom dim :=
     (Com.useq (Com.meas (W 0) (Com.meas (W 2) (F b) Com.cskip) Com.cskip)
       (Com.meas (W 1) (Com.meas (W 2) (F a) Com.cskip) Com.cskip)))))))))))))))
 
-/-- ★★ **The scoped S-CCX template allocates to `ccxAllocCom`**, for distinct keys. -/
+/-- **The scoped S-CCX template allocates to `ccxAllocCom`**, for distinct keys. -/
 theorem ccx_allocated (hm : Function.Injective m) :
     AllocatedAs cfg st (cczAfter cfg st m) ae dim env
       (QParamPPMAST.seqAll (ccxList site m a b c))

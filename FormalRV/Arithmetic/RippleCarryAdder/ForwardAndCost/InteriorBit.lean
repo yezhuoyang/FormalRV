@@ -6,7 +6,7 @@
 -/
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.SkeletonCost
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -322,4 +322,4 @@ theorem bit_disjointness_for_cascade (dim n : Nat) (h : 3 * n + 5 ≤ dim) :
     used by the interior bit-step. -/
 example : 3 * 33 + 5 ≤ 104 := by decide
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

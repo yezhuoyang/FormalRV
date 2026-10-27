@@ -22,7 +22,7 @@ open FormalRV.QParamPPM
 open FormalRV.Descent.CtrlGadget
 open FormalRV.Descent.Passes
 
-/-- ★★★ **The endpoint, behind P2b.**  If `(P6 ∘ P5 ∘ P4 ∘ P3) ∘ P2b` of a unit is `(G, P)`, then
+/-- **The endpoint, behind P2b.**  If `(P6 ∘ P5 ∘ P4 ∘ P3) ∘ P2b` of a unit is `(G, P)`, then
 `G` and `P` are the printed forms of a compiled library and body of the control-eliminated unit
 `u'`, and at every layout and parameter point where `u'` is closed, shift-free and admitted, the
 artifact's channel is an observable capsule for the channel of `u'`'s program, within the

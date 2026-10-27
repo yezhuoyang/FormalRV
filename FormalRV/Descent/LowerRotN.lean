@@ -43,7 +43,7 @@
   everywhere.  The flag is never disturbed, so one wire serves the whole rotation, and
   `stateOver`'s `[]`-amplitude arm already builds it (`Induction.lean:41`, `tensorHigh m 1 0`).
 
-  ## ⚠ HONEST SCOPE — read before citing anything here
+  ## HONEST SCOPE — read before citing anything here
 
   * **`useT` is emitted ONLY by the terminal `π/8` block.**  `Resource/PPMCount.lean:41`
     counts `useT` occurrences and `useT` MEANS a T state; the depth-`≥ 4` blocks consume
@@ -138,7 +138,7 @@ private def stepPF (w : Nat) (outs : List Bool) (o : Bool) (st : PPMStmt)
   | .frame P => applyPF w P v
   | .correct par thn els => if xorParF outs par then applyPF w thn v else applyPF w els v
   | .correctQ _ thn _ => applyPF w thn v
-  -- ★ a record touches no amplitude: it names an outcome the `p` register already holds.
+  -- a record touches no amplitude: it names an outcome the `p` register already holds.
   | .record _ _ => v
   | .useT _ => v
   | .useCCZ _ _ _ => v
@@ -225,7 +225,7 @@ def lowerRotN (a c : Nat) (r : RotN) : PPMProg :=
 
 /-- **LOWER A ROTATION SEQUENCE**, threading the ancilla and slot counters.
 
-⚠⚠⚠ THIS WAS DEFINED TWICE, BYTE FOR BYTE, IN TWO NAMESPACES — and the duplication was not
+THIS WAS DEFINED TWICE, BYTE FOR BYTE, IN TWO NAMESPACES — and the duplication was not
 cosmetic, it was the reason a proof did not apply to the compiler:
 
     FormalRV.QParamPPM.lowerFlatN            (`Descent/CoherentPPM.lean:1111`) — what the EMITTER uses
@@ -236,14 +236,14 @@ sequence's own unitary, on every measurement branch, at every depth.  Because it
 constant, it said nothing whatever about the program `Circ.toQParamPPMAST` actually produces.  Two
 definitionally-equal constants are still two constants.
 
-★ ONE DEFINITION, HERE, BESIDE `lowerRotN`/`rotAncN`/`rotSlotsN` — the module that already owns
+ONE DEFINITION, HERE, BESIDE `lowerRotN`/`rotAncN`/`rotSlotsN` — the module that already owns
 every ingredient and that BUILDS.  Both former sites import this file already. -/
 def lowerFlatN (a c : Nat) : List RotN → PPMProg
   | []      => []
   | r :: rs => lowerRotN a c r ++ lowerFlatN (a + rotAncN r) (c + rotSlotsN r) rs
 
 /-- **The DISTILLATION LEDGER.**  The depths of the magic states a depth-`e` rotation consumes
-BESIDES its one T state, deepest first: `e, e−1, …, 4`.  ⚠ A NAMED OBLIGATION — this module
+BESIDES its one T state, deepest first: `e, e−1, …, 4`.  A NAMED OBLIGATION — this module
 does not produce, price, or bound the cost of these states. -/
 def deepMagicDepths (e : Nat) : List Nat := ((List.range' 4 (e - 3)).reverse)
 
@@ -351,7 +351,7 @@ private def sweepProg (e : Nat) : PPMProg :=
 
 /-! ## §5. The conservative extension, and well-formedness. -/
 
-/-- **★★ AGREEMENT AT DEPTH ≤ 3.**  On the image of the embedding `ofRot`
+/-- **AGREEMENT AT DEPTH ≤ 3.**  On the image of the embedding `ofRot`
 (`AngleDepth.lean:200`) the new lowering IS the old one — syntactically, not merely
 denotationally.  That is what makes `lowerRotN` a CONSERVATIVE EXTENSION of `lowerRot`. -/
 theorem lowerRotN_ofRot (a c : Nat) (r : Rot) : lowerRotN a c (ofRot r) = lowerRot a c r := by
@@ -449,7 +449,7 @@ theorem lowerRotN_cwidth (a c : Nat) (r : RotN) :
 terminal `π/8` block, so `countMagicT` remains an honest T-count and does NOT silently absorb the
 deeper magic states — those are the named obligation `deepMagicDepths`.
 
-⚠ Scope: this is about `cascTail`, not about a whole rotation. Per ROTATION the count is
+Scope: this is about `cascTail`, not about a whole rotation. Per ROTATION the count is
 `if 3 ≤ exp then 1 else 0` — it is **zero** at depths 0–2 (`π`, `π/2`, `π/4` emit no magic at all),
 so "one per rotation at every depth" would be false. -/
 theorem cascTail_magicT (neg : Bool) (P : PauliProduct) (g : Nat) :
@@ -515,7 +515,7 @@ theorem cascTail_wf (neg : Bool) (P : PauliProduct) (g : Nat)
           cascTail_wf neg P g hs hne (k + 1) (q + 1) c (c + 2) (by omega) (by omega)]
       rfl
 
-/-- **★★ THE LOWERING IS WELL-FORMED AT EVERY DEPTH.**  Slots bind sequentially from `c`, every
+/-- **THE LOWERING IS WELL-FORMED AT EVERY DEPTH.**  Slots bind sequentially from `c`, every
 selector and every correction references only already-bound outcomes, and every emitted Pauli
 product is canonical and nonempty — proved by induction on the depth, NOT by `decide`. -/
 theorem lowerRotN_wf (a c : Nat) (r : RotN) (hs : sortedStrict r.axis = true)
@@ -1064,7 +1064,7 @@ theorem condTail_denote (neg : Bool) (n g : Nat) (hgn : g < n) (P : PauliProduct
         unfold Rot.denote
         rw [tTheta_one_eq neg P]]
 
-/-- **★★★ THE CASCADE THEOREM (tail form), AT EVERY DEPTH.**  A `k`-block adaptive tail,
+/-- **THE CASCADE THEOREM (tail form), AT EVERY DEPTH.**  A `k`-block adaptive tail,
 run on `Φ ⊗ (magic states)` with the flag at wire `g` in `|0⟩`, equals an explicit branch
 scalar times `e^{∓i·(π/2^(k+2))·P}` applied to the data — when its selector is SET; and the
 identity (or, on the branches the flag makes impossible, `0`) when its selector is CLEAR.
@@ -1183,7 +1183,7 @@ theorem RotN_denote_deep (neg : Bool) (P : PauliProduct) (k m : Nat) :
   rw [FormalRV.Descent.RotN.denote_def]
   congr 1
 
-/-- **★★★ `lowerRotN` IS EXACT AT EVERY DEPTH `≥ 4`.**  On each outcome branch the emitted
+/-- **`lowerRotN` IS EXACT AT EVERY DEPTH `≥ 4`.**  On each outcome branch the emitted
 `PPMProg`, run on `ψ ⊗ |0⟩_flag ⊗ (the `e−2` magic states)`, equals an explicit branch scalar
 times the extended rotation's OWN matrix semantics `RotN.denote` (`Descent/RotN.lean:132`)
 applied to the data, tensored with the collapsed ancillas.  No approximation, no synthesis
@@ -1193,7 +1193,7 @@ Together with `lowerRotN_ofRot` (depth `≤ 3` IS the old `lowerRot`, syntactica
 `lowerRotN` a total, exact, CONSERVATIVE extension of the repo's lowering to the whole
 depth-parametric angle IR.
 
-⚠ The `e − 3` deeper magic states are a NAMED DISTILLATION OBLIGATION (`deepMagicDepths`);
+The `e − 3` deeper magic states are a NAMED DISTILLATION OBLIGATION (`deepMagicDepths`);
 this theorem assumes them present, exactly as the existing T-block theorem assumes `|T⟩`. -/
 theorem lowerRotN_denote_deep (neg : Bool) (P : PauliProduct)
     (hs : sortedStrict P = true)

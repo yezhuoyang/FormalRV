@@ -8,7 +8,7 @@ import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 
-/-! ★ **GE2021's `gMultiplyAddRwLoaded` ROW (one windowed pass of the loaded arithmetic) AS A
+/-! **GE2021's `gMultiplyAddRwLoaded` ROW (one windowed pass of the loaded arithmetic) AS A
 `Block`.**  The row is a full-register coherent family (`Σ z e x y`, every wire named) with a
 measured record band.  Its `Block` is the density statement on the exact prepared input
 (`PreparedAt.block_of_full_input`): the parsed pass command's channel is the maintained
@@ -34,7 +34,7 @@ open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 open FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.BQAlgo (decodeReg)
+open FormalRV.Arithmetic (decodeReg)
 open ResourceProof (geDefs geGadgets geMulAddReq measLookupAddN)
 open HoareLoadedPass (zoneSpan recordSpan)
 open HoareLoadedArithmetic (loadedAddAction)

@@ -7,10 +7,10 @@
   owner removed on 2026-08-28.  Everything here is a total function on SYNTAX
   (`Circ -> Option QParamPPMAST`, `QParamPPMAST -> QParamPPMAST`); nothing denotes anything.
 
-  ★ `Examples/<Example>/ArtifactIsTheCompilation.lean` — "this `.qppm` IS the compilation of its
+  `Examples/<Example>/ArtifactIsTheCompilation.lean` — "this `.qppm` IS the compilation of its
   `.prog`", by `decide` — is stated over these, one file per example, and is a SYNTAX pin worth
   keeping.  `FormalRV/Examples/README.md` records which units it closes and which three it does
-  not.  ⚠ `railNorm` is not
+  not.  `railNorm` is not
   cosmetic: without it the artifact equation is FALSE, because the reader and the compiler build the
   same program with different `.app` association.
 -/
@@ -27,13 +27,13 @@ open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 
 /-- The emitter's pipeline, named once so §1 cannot drift from what actually ran. -/
 def compilePPM (c : Circ) : Option QParamPPMAST :=
-  -- ⚠ WAS `.map (fun p => p.compileGates.synthesise.injectT)`.  Those three passes redeemed the
+  -- WAS `.map (fun p => p.compileGates.synthesise.injectT)`.  Those three passes redeemed the
   --   `.gate`/`.rot` IOUs the emitter used to leave behind; the emitter now applies the rule at
   --   the leaf, so the pipeline IS the emitter and there is nothing left to redeem.
   Circ.toQParamPPMAST c
 
 /-- **NORMALISATION 1 — the single-wire measurement, as the reader spells it.**
-⚠ Not a convenience: `File.lean` has no production that yields `.meas`, so this is the only form a
+Not a convenience: `File.lean` has no production that yields `.meas`, so this is the only form a
 parsed `.qppm` can contain. -/
 def measNorm : QParamPPMAST → QParamPPMAST
   | .meas q c           => .measP [⟨q, FormalRV.PPM.Prog.PKind.z, PReg.q⟩] ⟨c, CReg.c⟩
@@ -51,7 +51,7 @@ def measNorm : QParamPPMAST → QParamPPMAST
 body.  `renderBody` FLATTENS `.app`, so this difference is invisible in the artifact's text and
 shows up only when the TERMS are compared.
 
-⚠ WRITTEN AS ONE STRUCTURAL RECURSION, WITH `seqAll` INLINED AT EACH BODY.  As a `mutual` block
+WRITTEN AS ONE STRUCTURAL RECURSION, WITH `seqAll` INLINED AT EACH BODY.  As a `mutual` block
 with a `normApp` helper, Lean compiles it by WELL-FOUNDED recursion — and `WellFounded.fix` does
 not reduce in the kernel, so every `decide` below got stuck on it.  Structural recursion evaluates. -/
 def leavesOf : QParamPPMAST → List QParamPPMAST

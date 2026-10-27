@@ -108,7 +108,7 @@ theorem step_requires_at_amplitude (F : Nat) (c : Ctx) (v : String → Nat)
   step_requires_at F c v hv hr tanf tb ht hb T hT j hj a ha _
     (HoareLoop1Contract.ampCtx_values _ _ (step_values c v j a hv) α) ht hb hT
 
-/-- ★ `0 < trunc` from the loop's own comparison clause at window `0` (the arithmetic guard
+/-- `0 < trunc` from the loop's own comparison clause at window `0` (the arithmetic guard
 `Mtrunc(modN, shT) ≤ trunc` alone does not give it). -/
 theorem trunc_pos_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

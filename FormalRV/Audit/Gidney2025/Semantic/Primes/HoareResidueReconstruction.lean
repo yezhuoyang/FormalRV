@@ -27,7 +27,7 @@ open HoareContributionValues (crtCoefficient resProdN)
 open FormalRV.Shor.Program.Gidney2025Residue (coprime_of_units crt_sum_modEq_of_units
   coeff_unit_of_distinct_primes)
 
-/-- ★ **The reconstruction law of the prime table**: every coefficient
+/-- **The reconstruction law of the prime table**: every coefficient
 `contribOf(resProd(P), pAt(i)) = (L / p_i) * ((L / p_i)^(p_i - 2) mod p_i)` is `1` modulo its own
 prime `p_i`. -/
 def CrtUnits (T : Tables) (P : Nat) : Prop :=
@@ -43,7 +43,7 @@ theorem CrtUnits.modEq {T : Tables} {P : Nat} (h : CrtUnits T P) (hp2 : ∀ i < 
   unfold Nat.ModEq
   rw [h1, Nat.mod_eq_of_lt (hp2 i hi)]
 
-/-- ★ Distinct primes satisfy the law (Fermat). -/
+/-- Distinct primes satisfy the law (Fermat). -/
 theorem crtUnits_of_distinct_primes (T : Tables) (P : Nat) (hp : ∀ i < P, (T.pr i).Prime)
     (hinj : ∀ i < P, ∀ k < P, T.pr i = T.pr k → i = k) : CrtUnits T P := by
   intro i hi
@@ -51,7 +51,7 @@ theorem crtUnits_of_distinct_primes (T : Tables) (P : Nat) (hp : ∀ i < P, (T.p
   unfold Nat.ModEq at h
   rwa [Nat.mod_eq_of_lt (hp i hi).one_lt] at h
 
-/-- ★ **T2 at the instance's table.** Under the law, the residues modulo the `pAt(i)` rebuild any
+/-- **T2 at the instance's table.** Under the law, the residues modulo the `pAt(i)` rebuild any
 `X` modulo `resProd(P)`: `Σ_i (X mod p_i) · contribOf(L, p_i) ≡ X (mod L)`. -/
 theorem crt_sum_of_crtUnits {T : Tables} {P : Nat} (h : CrtUnits T P)
     (hp2 : ∀ i < P, 2 ≤ T.pr i) (X : Nat) :
@@ -60,13 +60,13 @@ theorem crt_sum_of_crtUnits {T : Tables} {P : Nat} (h : CrtUnits T P)
   crt_sum_modEq_of_units T.pr
     (fun i => ((∏ k ∈ range P, T.pr k) / T.pr i) ^ (T.pr i - 2) % T.pr i) P (h.modEq hp2) X
 
-/-- ★ The law forces the primes of the table to be pairwise coprime. -/
+/-- The law forces the primes of the table to be pairwise coprime. -/
 theorem CrtUnits.coprime {T : Tables} {P : Nat} (h : CrtUnits T P) (hp2 : ∀ i < P, 2 ≤ T.pr i) :
     ∀ i < P, ∀ k < P, i ≠ k → Nat.Coprime (T.pr i) (T.pr k) :=
   coprime_of_units T.pr
     (fun i => ((∏ k ∈ range P, T.pr k) / T.pr i) ^ (T.pr i - 2) % T.pr i) P (h.modEq hp2)
 
-/-- ★ A table that repeats a prime does not satisfy the law. -/
+/-- A table that repeats a prime does not satisfy the law. -/
 theorem not_crtUnits_of_repeated (T : Tables) (P i k : Nat) (hp2 : ∀ j < P, 2 ≤ T.pr j)
     (hi : i < P) (hk : k < P) (hik : i ≠ k) (heq : T.pr i = T.pr k) : ¬ CrtUnits T P := by
   intro h
@@ -114,7 +114,7 @@ theorem crtCoefficient_mod_value (F : Nat) (c : Ctx) (T : Tables) (hT : T.At c) 
       (resProd_app_value F _ (.var "P") p T hT' (vP _)) (vp _) (by omega))
     (vp _) (by omega)
 
-/-- ★ **The clause is the reconstruction law.** At a context that carries the tables `T` and binds
+/-- **The clause is the reconstruction law.** At a context that carries the tables `T` and binds
 `P` to `p`, with every prime at least `2`, the parsed clause holds exactly when `CrtUnits T p`
 does. -/
 theorem holds_crtClause_iff (F : Nat) (c : Ctx) (T : Tables) (hT : T.At c) (p : Nat)

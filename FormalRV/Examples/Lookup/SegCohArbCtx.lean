@@ -6,7 +6,7 @@
   ARBITRARY `c : Ctx`, constrained only by NAMED `lookupVar` equations — the shape every shipped
   `<block>_correct` in this corpus has.
 
-  ⚠⚠ **THE FIRST CONGRUENCE HAD THE WRONG POLARITY, AND THAT WAS THE WHOLE OF THE WORK.**
+  **THE FIRST CONGRUENCE HAD THE WRONG POLARITY, AND THAT WAS THE WHOLE OF THE WORK.**
   `CtxCongr.specTriple_congr` transports the obligation across `CtxAgreeOff S c1 c2` — agreement
   on every name OUTSIDE a finite list `S`.  An ARBITRARY `c` agrees with `segCtxGen` outside NO
   finite list, so `specTriple_congr` alone cannot reach one; and `evalF_ctx_congr` (`S = []`) is
@@ -14,7 +14,7 @@
   direction — agreement ON a finite COVERING list — picks `S := (keys c1 ++ keys c2).filter (· ∉ V)`
   and uses the fact that a name that is a key of NEITHER context reads as `0` in both.
 
-  ★ That direction is BLOCK-INDEPENDENT and was promoted out of this file: it is
+  That direction is BLOCK-INDEPENDENT and was promoted out of this file: it is
   `QParamCtxCongr` §5 (`lookupVar_off_keys`, `CoversOn`, `specTriple_of_agreeOn`).  **This file is
   the Lookup lane's USE of it** — §1 is now just the pointer.
 
@@ -50,7 +50,7 @@ open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 
-/-! ## §1 ★ THE POLARITY FLIP — **PROMOTED, NOT DELETED**
+/-! ## §1 THE POLARITY FLIP — **PROMOTED, NOT DELETED**
 
 `lookupVar_off_keys`, `CoversOn` and `specTriple_of_agreeOn` mention no corpus block, so they now
 live beside the rest of the congruence family in `FormalRV/QParamSpec/QParamCtxCongr.lean` §5
@@ -59,7 +59,7 @@ Lookup lane's USE of them. -/
 
 /-! ## §2 THE COVERING LIST FOR `Lookup.prog`'s THREE BLOCKS -/
 
-/-- ⚠ the names that are ALWAYS shadowed before they are read — the three blocks' own binders
+/-- the names that are ALWAYS shadowed before they are read — the three blocks' own binders
     (`y`, `u`, `α`, the `Σ k` of the ket) and the seven `define`s' parameters and Σ/Π binders.
     `SExpr.varsOf` and `DefEnvFresh` are binder- and parameter-BLIND, so the congruence still
     demands agreement at them: an arbitrary `c` must leave them unbound. -/
@@ -67,7 +67,7 @@ def lkShadowNames : List String :=
   ["y", "u", "α", "k", "e", "m", "n", "x", "b", "s", "ss", "ps", "sl", "off", "j", "rows", "wd"]
 
 /-- the NINE names the three blocks actually read off the caller's context, plus the shadowed
-    seventeen.  ⚠ `segLen`, `segStride`, `cb` and `dim` are NOT here — no block mentions them. -/
+    seventeen.  `segLen`, `segStride`, `cb` and `dim` are NOT here — no block mentions them. -/
 def lkNames : List String :=
   ["d", "W", "addrBase", "ancBase", "posBase", "posStride", "ctlW", "base", "tOff",
    "y", "u", "α", "k",
@@ -105,7 +105,7 @@ theorem lkLookup_covered : CoversOn lkNames lkLookupReq lkDefs := by
 
 /-! ## §3 FROM NINE NAMED EQUATIONS TO AGREEMENT WITH `segCtxGen` -/
 
-/-- ★★★★★ the NINE named `lookupVar` equations plus "the shadowed seventeen are unbound" ARE
+/-- the NINE named `lookupVar` equations plus "the shadowed seventeen are unbound" ARE
     agreement on the covering list. -/
 theorem agreeOn_segCtxGen
     (c : Ctx) (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat) (tf : ℕ → ℂ)
@@ -152,7 +152,7 @@ theorem agreeOn_segCtxGen
   · exact hsh "rows" (by decide)
   · exact hsh "wd" (by decide)
 
-/-- ★ the FOUR non-`vars` fields, pinned at their `segCtxGen` values.  ⚠ These are EQUALITIES and
+/-- the FOUR non-`vars` fields, pinned at their `segCtxGen` values.  These are EQUALITIES and
     not weaker `lookupArr`/`lookupAmp` conditions BY NECESSITY: `SExpr.varsOf` does not record the
     NAME of an array (`.idx nm i ↦ i.varsOf`) or of an amplitude family (`.amp nm i ↦ i.varsOf`),
     so the congruence has no way to localise either lookup to a name list, and `Band.varsOf`
@@ -177,7 +177,7 @@ structure LkCtxAt (c : Ctx) (d W addrB ancB posB posS ct base tOff : Nat) (tf : 
   shadow    : ∀ s ∈ lkShadowNames, c.lookupVar s = 0
   fields    : FieldsPinned c tf
 
-/-- ★★★★★★ the transport, packaged: any block covered by `lkNames` moves from `segCtxGen` to `c`. -/
+/-- the transport, packaged: any block covered by `lkNames` moves from `segCtxGen` to `c`. -/
 theorem transport_to_c (b : SpecBlock) (hcov : CoversOn lkNames b lkDefs)
     (c : Ctx) (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat) (tf : ℕ → ℂ)
     (h : LkCtxAt c d W addrB ancB posB posS ct base tOff tf) (C : BaseCom dim)
@@ -191,9 +191,9 @@ theorem transport_to_c (b : SpecBlock) (hcov : CoversOn lkNames b lkDefs)
     (by rw [h.fields.arrs]; rfl) (by rw [h.fields.amps]; rfl)
     (by rw [h.fields.regs]; rfl) (by rw [h.fields.rbase]; rfl)).mpr hrow
 
-/-! ## §4 ★★★★★★★ THE THREE `Lookup.prog` ROWS AT AN ARBITRARY `c : Ctx` -/
+/-! ## §4 THE THREE `Lookup.prog` ROWS AT AN ARBITRARY `c : Ctx` -/
 
-/-- ★★★★★★★ **THE `unaryQROMSegCoh` ROW AT AN ARBITRARY CONTEXT AND AN ARBITRARY POSITIVE
+/-- **THE `unaryQROMSegCoh` ROW AT AN ARBITRARY CONTEXT AND AN ARBITRARY POSITIVE
     STRIDE.**  `c` is a bare `Ctx` variable; the only things said about it are the nine named
     `lookupVar` equations, the seventeen shadowed names, and the four field pins (`LkCtxAt`). -/
 theorem lkSeg_row_at_an_arbitrary_ctx
@@ -216,7 +216,7 @@ theorem lkSeg_row_at_an_arbitrary_ctx
       tv tf htf hWf (leafActsStrided_holds dim W posB posS sl ss hps)
       (leafXCovStrided_holds dim W posB posS sl ss hps) hps haa hap hpc hcc hcd htgt C hC)
 
-/-- ★★★★★★★ **ALL THREE ROWS AT AN ARBITRARY CONTEXT.**  ⚠ the `lookup` row — and only it — pins
+/-- **ALL THREE ROWS AT AN ARBITRARY CONTEXT.**  the `lookup` row — and only it — pins
     `base = tOff = 0`, exactly as `SegCohStride.all_three_rows_at_an_arbitrary_stride` does. -/
 theorem all_three_rows_at_an_arbitrary_ctx
     (c : Ctx) (extra : VarEnv) (d W addrB ancB posB posS sl ss ct cb dim : Nat)
@@ -244,7 +244,7 @@ theorem all_three_rows_at_an_arbitrary_ctx
     transport_to_c lkLookupReq lkLookup_covered c d W addrB ancB posB posS sl ss ct 0 0 cb dim tf
       hc _ h3⟩
 
-/-- ★★★★★★★ **THE `lookup` ROW AT AN ARBITRARY CONTEXT, AGAINST `lkProgC`'s OWN `toBaseCom`.**
+/-- **THE `lookup` ROW AT AN ARBITRARY CONTEXT, AGAINST `lkProgC`'s OWN `toBaseCom`.**
     The `= some C` is about the parse of the `program lookup` block, not a hand-built channel. -/
 theorem lookup_row_at_an_arbitrary_ctx
     (c : Ctx) (extra : VarEnv) (d W addrB ancB posB posS ct dim : Nat)
@@ -265,7 +265,7 @@ theorem lookup_row_at_an_arbitrary_ctx
     transport_to_c lkLookupReq lkLookup_covered c d W addrB ancB posB posS W 0 ct 0 0 (ct + 1) dim
       tf hc C hrow⟩
 
-/-! ## §5 ⚠⚠ CONTROL 1 — THE NEW FORM **SUBSUMES** `SegCohStride`'s
+/-! ## §5 CONTROL 1 — THE NEW FORM **SUBSUMES** `SegCohStride`'s
 
 Instantiating at `c := segCtxGen …` re-derives `SegCohStride.lkSeg_row_at_an_arbitrary_stride` and
 `SegCohStride.all_three_rows_at_an_arbitrary_positive_stride` VERBATIM, so §4 is a strengthening
@@ -289,7 +289,7 @@ theorem lkCtxAt_segCtxGen (d W addrB ancB posB posS sl ss ct base tOff cb dim : 
     rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> rfl
   fields := ⟨rfl, rfl, rfl, rfl⟩
 
-/-- ★★★★★ **CONTROL — THE ARBITRARY-`Ctx` ROW RE-DERIVES THE SHIPPED ONE.** -/
+/-- **CONTROL — THE ARBITRARY-`Ctx` ROW RE-DERIVES THE SHIPPED ONE.** -/
 theorem the_arbitrary_ctx_row_subsumes_the_segCtxGen_row
     (extra : VarEnv) (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat)
     (tv : ℕ → ℕ) (tf : ℕ → ℂ)
@@ -307,7 +307,7 @@ theorem the_arbitrary_ctx_row_subsumes_the_segCtxGen_row
     (lkCtxAt_segCtxGen d W addrB ancB posB posS sl ss ct base tOff cb dim tf)
     htf hWf hps haa hap hpc hcc hcd htgt C hC
 
-/-! ## §6 ⚠⚠ CONTROL 2 — CONTEXTS BUILT A **DIFFERENT WAY**
+/-! ## §6 CONTROL 2 — CONTEXTS BUILT A **DIFFERENT WAY**
 
 This is the point of the generalisation.  Two contexts that `SegCohStride`'s statement cannot even
 mention: the same thirteen bindings in REVERSE order, and a context that additionally binds
@@ -342,7 +342,7 @@ theorem lkCtxAt_segCtxRev (d W addrB ancB posB posS sl ss ct base tOff cb dim : 
     rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> rfl
   fields := ⟨rfl, rfl, rfl, rfl⟩
 
-/-- ⚠ it really IS a different context — the binding order differs, so the two `vars` lists are
+/-- it really IS a different context — the binding order differs, so the two `vars` lists are
     not the same list.  (Read off the KEYS, so it holds at every parameter value.) -/
 theorem segCtxRev_ne_segCtxGen (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat)
     (tf : ℕ → ℂ) :
@@ -381,7 +381,7 @@ theorem lkCtxAt_segCtxJunk (d W addrB ancB posB posS sl ss ct base tOff cb dim :
     rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> rfl
   fields := ⟨rfl, rfl, rfl, rfl⟩
 
-/-- ⚠⚠ **AND ITS `segLen` / `segStride` / `cb` / `dim` REALLY DISAGREE WITH THE ROW'S OWN
+/-- **AND ITS `segLen` / `segStride` / `cb` / `dim` REALLY DISAGREE WITH THE ROW'S OWN
     PARAMETERS.**  So this is a context at which `SegCohStride`'s statement is not merely unproved
     — it is unstatable. -/
 theorem segCtxJunk_disagrees (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat)
@@ -397,7 +397,7 @@ theorem segCtxJunk_disagrees (d W addrB ancB posB posS sl ss ct base tOff cb dim
       ∧ (segCtxJunk d W addrB ancB posB posS sl ss ct base tOff cb dim tf).vars.length = 18 :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-- ★★★★★★ **THE ROW FIRES AT BOTH.** -/
+/-- **THE ROW FIRES AT BOTH.** -/
 theorem the_row_at_two_differently_built_contexts
     (extra : VarEnv) (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat)
     (tv : ℕ → ℕ) (tf : ℕ → ℂ)
@@ -420,7 +420,7 @@ theorem the_row_at_two_differently_built_contexts
       (lkCtxAt_segCtxJunk d W addrB ancB posB posS sl ss ct base tOff cb dim tf)
       htf hWf hps haa hap hpc hcc hcd htgt C hC⟩
 
-/-! ## §7 ⚠⚠ CONTROL 3 — ANTI-VACUITY: THE WHOLE BUNDLE HAS A MODEL, UNCONDITIONALLY
+/-! ## §7 CONTROL 3 — ANTI-VACUITY: THE WHOLE BUNDLE HAS A MODEL, UNCONDITIONALLY
 
 `SegCohStride.all_three_rows_at_posStride_two_unconditional` supplies a REAL elaborated channel at
 `posStride = 2` on a gapped layout against a NON-CONSTANT table.  Feeding it to §4 at the JUNK
@@ -444,7 +444,7 @@ theorem all_three_rows_at_a_junk_context_unconditional :
   · exact transport_to_c lkLookupReq lkLookup_covered _ 1 2 0 2 5 2 2 0 12 0 0 14 16 tfNC
       (lkCtxAt_segCtxJunk 1 2 0 2 5 2 2 0 12 0 0 14 16 tfNC) _ h3
 
-/-- ⚠ **AND THE SHADOW LIST IS LOAD-BEARING, NOT DECORATIVE.**  A context that BINDS one of the
+/-- **AND THE SHADOW LIST IS LOAD-BEARING, NOT DECORATIVE.**  A context that BINDS one of the
     seventeen — here the ket's own `Σ k` binder name — fails `LkCtxAt`, so §4 does not silently
     apply to it. -/
 theorem the_shadow_condition_is_refutable
@@ -459,7 +459,7 @@ theorem the_shadow_condition_is_refutable
   have h1 : ((1:Nat):ℂ) = 0 := hk
   norm_num at h1
 
-/-- ⚠ **`segCtxJunk` REALLY IS A DIFFERENT CONTEXT** — five more bindings. -/
+/-- **`segCtxJunk` REALLY IS A DIFFERENT CONTEXT** — five more bindings. -/
 theorem segCtxJunk_ne_segCtxGen (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat)
     (tf : ℕ → ℂ) :
     segCtxJunk d W addrB ancB posB posS sl ss ct base tOff cb dim tf
@@ -498,7 +498,7 @@ theorem lkCtxAt_segCtxShadowed (d W addrB ancB posB posS sl ss ct base tOff cb d
     rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> rfl
   fields := ⟨rfl, rfl, rfl, rfl⟩
 
-/-- ★★★★★ **AND THE ROW FIRES THERE TOO.** -/
+/-- **AND THE ROW FIRES THERE TOO.** -/
 theorem the_row_at_a_shadowed_context
     (extra : VarEnv) (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat)
     (tv : ℕ → ℕ) (tf : ℕ → ℂ)
@@ -516,7 +516,7 @@ theorem the_row_at_a_shadowed_context
     (lkCtxAt_segCtxShadowed d W addrB ancB posB posS sl ss ct base tOff cb dim tf)
     htf hWf hps haa hap hpc hcc hcd htgt C hC
 
-/-- ⚠ and it too is a genuinely different context — nine WRONG shadowed duplicates. -/
+/-- and it too is a genuinely different context — nine WRONG shadowed duplicates. -/
 theorem segCtxShadowed_ne_segCtxGen (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat)
     (tf : ℕ → ℂ) :
     segCtxShadowed d W addrB ancB posB posS sl ss ct base tOff cb dim tf
@@ -525,7 +525,7 @@ theorem segCtxShadowed_ne_segCtxGen (d W addrB ancB posB posS sl ss ct base tOff
   have hk := congrArg (fun x => (Ctx.vars x).length) h
   simp [segCtxShadowed, segCtxGen] at hk
 
-/-- ★ **WHAT WAS ACTUALLY GAINED, STATED HONESTLY**: at any single `c` satisfying `LkCtxAt` the
+/-- **WHAT WAS ACTUALLY GAINED, STATED HONESTLY**: at any single `c` satisfying `LkCtxAt` the
     two forms are EQUIVALENT — the transport is an `Iff`.  The strengthening is in the
     QUANTIFIER: `SegCohStride`'s rows speak about one constructed context, this one about every
     context that satisfies nine named equations. -/
@@ -542,7 +542,7 @@ theorem the_two_forms_are_equivalent_at_a_fixed_context
     (by rw [hc.fields.arrs]; rfl) (by rw [hc.fields.amps]; rfl)
     (by rw [hc.fields.regs]; rfl) (by rw [hc.fields.rbase]; rfl)
 
-/-- ⚠⚠ **AND §7's WITNESS IS NOT MET BY A `cskip`** — `SegCohStride`'s own control, re-cited so
+/-- **AND §7's WITNESS IS NOT MET BY A `cskip`** — `SegCohStride`'s own control, re-cited so
     the anti-vacuity claim is self-contained: the elaborated body is GROUND, records from `14`,
     and is a DIFFERENT circuit from the `posStride = 1` one. -/
 theorem the_junk_context_witness_is_a_real_circuit :
@@ -554,7 +554,7 @@ theorem the_junk_context_witness_is_a_real_circuit :
           (segEnv [] 1 2 0 2 5 2 2 0 12 0 0 14) lkSegBody) = [14] :=
   the_stride_two_elaboration_is_not_the_stride_one_one
 
-/-- ⚠⚠ **THE NINE NAMED EQUATIONS ARE LOAD-BEARING, NOT DECORATIVE** — `LkCtxAt` at the WRONG
+/-- **THE NINE NAMED EQUATIONS ARE LOAD-BEARING, NOT DECORATIVE** — `LkCtxAt` at the WRONG
     depth is refutable, so `lkSeg_row_at_an_arbitrary_ctx` cannot be aimed at a context whose `d`
     disagrees with the `d` of its own lowering hypothesis. -/
 theorem the_named_equations_are_load_bearing
@@ -566,7 +566,7 @@ theorem the_named_equations_are_load_bearing
   have : (d : ℕ) = d + 1 := by exact_mod_cast hd
   omega
 
-/-! ### §7b ⚠⚠ …AND `CoversOn` IS NOT TRIVIALLY TRUE
+/-! ### §7b …AND `CoversOn` IS NOT TRIVIALLY TRUE
 
 Both halves of it bite.  A list carrying only the block's own nine parameters FAILS on the
 `define` lane, so the seventeen shadowed names in `lkShadowNames` are FORCED by the conservative

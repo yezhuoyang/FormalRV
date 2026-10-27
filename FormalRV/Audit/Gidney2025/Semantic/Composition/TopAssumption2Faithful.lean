@@ -3,7 +3,7 @@ import FormalRV.Shor.EkeraHastad.ModularFourier
 import FormalRV.QParamSpec.Basis.Readout.AdaptiveReadout
 
 /-!
-★★ Faithfulness of the ideal masked mass (finding S2, stage 6: theorem T8).
+Faithfulness of the ideal masked mass (finding S2, stage 6: theorem T8).
 
 `maskedIdealMass u` (`TopAssumption2`) is defined on the instance's values only. With no mask
 (`maskBits = 0`) and no truncation (`shT = 0`) it is the Ekerå–Håstad good-pair probability
@@ -195,7 +195,7 @@ private theorem pair_fibres_eq_ehProb (g h N ℓ m Q d j k : ℕ) (hQ : ℓ + m 
   · exact hc
   · exact fun ab _ ↦ hfg ab
 
-/-- ★ **One frequency word, unmasked and untruncated.** With `maskBits = 0` and `shT = 0` the
+/-- **One frequency word, unmasked and untruncated.** With `maskBits = 0` and `shT = 0` the
 mass of the frequency words `M` on the ideal state, summed over the measured output word, is the
 Ekerå–Håstad probability `ehProb` of the pair `(M mod 2^mx, M div 2^mx)`. -/
 theorem maskedIdealMass_fibres_unmasked (u : String → Nat)
@@ -292,7 +292,7 @@ theorem maskedIdealMass_fibres_unmasked (u : String → Nat)
       (u "mx") (u "ehLogD") (M % 2 ^ u "mx") (M / 2 ^ u "mx") hL hg hN hh hd hguard)
   rw [hinner e0]
 
-/-- ★★ **T8, faithfulness.** With no mask (`maskBits = 0`) and no truncation (`shT = 0`) the mass
+/-- **T8, faithfulness.** With no mask (`maskBits = 0`) and no truncation (`shT = 0`) the mass
 `maskedIdealMass` is the Ekerå–Håstad good-pair probability `idealMass`. -/
 theorem maskedIdealMass_unmasked (u : String → Nat)
     (hmb : u "maskBits" = 0) (hsh : u "shT" = 0)

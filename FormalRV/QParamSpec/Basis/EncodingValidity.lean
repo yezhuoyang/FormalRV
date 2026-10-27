@@ -57,7 +57,7 @@ theorem cosetGate_term_unwrapped (bits cm N Ninv offset regBase accBase addBase 
     (hinv : N * Ninv % 2 ^ bits = 1) (hNi : Ninv < 2 ^ bits)
     (hsrc : regBase + bits ≤ accBase) (hv : accBase + bits ≤ addBase)
     (hj : j < 2 ^ cm) (hfit : N * 2 ^ cm ≤ 2 ^ bits) :
-    FormalRV.BQAlgo.Gate.applyNat
+    FormalRV.Arithmetic.Gate.applyNat
         (cosetGate bits cm N Ninv offset regBase accBase addBase)
         (FormalRV.QParam.Ex1.bandAssign regBase cm j) =
       mcEnc bits regBase accBase addBase (offset + j * N) := by
@@ -71,10 +71,10 @@ four-bit physical pieces with logical radix eight instead gives eight. This is a
 explicit sum of existing register decoders, not a newly postulated encoding semantics. -/
 theorem contiguous_coset_is_not_runway_encoded :
     15 * 2 ^ 1 ≤ (2 ^ 5 : Nat) ∧
-      (let f := FormalRV.BQAlgo.Gate.applyNat (cosetGate 5 1 15 15 1 0 18 23)
+      (let f := FormalRV.Arithmetic.Gate.applyNat (cosetGate 5 1 15 15 1 0 18 23)
         (FormalRV.QParam.Ex1.bandAssign 0 1 1)
-       FormalRV.BQAlgo.decodeReg (fun i ↦ raAcc 0 4 0 + i) 4 f +
-         2 ^ 3 * FormalRV.BQAlgo.decodeReg (fun i ↦ raAcc 0 4 1 + i) 4 f) = 8 ∧
+       FormalRV.Arithmetic.decodeReg (fun i ↦ raAcc 0 4 0 + i) 4 f +
+         2 ^ 3 * FormalRV.Arithmetic.decodeReg (fun i ↦ raAcc 0 4 1 + i) 4 f) = 8 ∧
       (8 : Nat) % 15 ≠ 1 := by
   refine ⟨by decide, ?_, by decide⟩
   dsimp only
@@ -87,11 +87,11 @@ theorem contiguous_coset_is_not_runway_encoded :
 zero in its four accumulator bits. The corresponding sum modulo five is four. -/
 theorem runway_no_slack_drops_carry :
     let f := fun w ↦ decide (w = 0 ∨ w = 1 ∨ w = 4)
-    FormalRV.BQAlgo.decodeReg (fun i ↦ i) 4 f = 3 ∧
-      FormalRV.BQAlgo.decodeReg (fun i ↦ raAdd 0 2 2 0 + i) 2 f = 1 ∧
+    FormalRV.Arithmetic.decodeReg (fun i ↦ i) 4 f = 3 ∧
+      FormalRV.Arithmetic.decodeReg (fun i ↦ raAdd 0 2 2 0 + i) 2 f = 1 ∧
       f 6 = false ∧ f 9 = false ∧
-      FormalRV.BQAlgo.decodeReg (fun i ↦ i) 4
-        (FormalRV.BQAlgo.Gate.applyNat (ascGate (raGt 0 2 2) 2) f) = 0 ∧
+      FormalRV.Arithmetic.decodeReg (fun i ↦ i) 4
+        (FormalRV.Arithmetic.Gate.applyNat (ascGate (raGt 0 2 2) 2) f) = 0 ∧
       (3 + 1) % 5 = (4 : Nat) := by
   decide
 

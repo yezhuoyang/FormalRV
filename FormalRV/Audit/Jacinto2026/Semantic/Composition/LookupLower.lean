@@ -91,7 +91,7 @@ theorem leaf_lower (W tB ctl base tOff F : Nat) :
   · simp [hb, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval,
       FormalRV.Symbolic.ScalarEnv.get]
 
-/-- ★ **`jcQROM` lowers to the shared unary-iteration lookup**, at every depth `d` and fuel at
+/-- **`jcQROM` lowers to the shared unary-iteration lookup**, at every depth `d` and fuel at
 least `12 d + 12`. -/
 theorem qrom_lower (W eB we sB ancB tB tOff : Nat) : ∀ (d ctl base cb F : Nat),
     (elabAt jcGadgets aenv (F + 12 * d + 12) env (.call "jcQROM"
@@ -138,7 +138,7 @@ theorem qrom_lower (W eB we sB ancB tB tOff : Nat) : ∀ (d ctl base cb F : Nat)
         FormalRV.Examples.Lookup.SegCohGeneric.blockComg,
         FormalRV.Examples.Lookup.SegCohGeneric.bodyComg, haw, cbRec]
 
-/-- ★ **`jcLookup` lowers to the shared split lookup**: depth `D = wq - 1`, the address's top bit
+/-- **`jcLookup` lowers to the shared split lookup**: depth `D = wq - 1`, the address's top bit
 on the source register's top wire `sB + hq - 1`. -/
 theorem lookup_lower (D hq W eB we sB ancB tB tOff cb F : Nat) :
     (elabAt jcGadgets aenv (F + 12 * D + 32) env (.call "jcLookup"

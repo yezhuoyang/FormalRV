@@ -9,7 +9,7 @@
   circuit emits ONE measurement per ROW of `hx ++ hz`, so the parities a round produces is
   `patchChecks`, and `patchChecks` of a lifted product is what §2 computes.
 
-  ## ⚠ THE ROW COUNT IS NOT `n − k`, AND THE VM PRICED `n − k`
+  ## THE ROW COUNT IS NOT `n − k`, AND THE VM PRICED `n − k`
 
   A lifted product has REDUNDANT checks: the rows of `hx` are not independent, so the number of
   independent generators (`n − k`, the rank) is strictly smaller than the number of rows. Both
@@ -95,9 +95,9 @@ theorem pKron_length (ℓ : Nat) (A B : List (List Circ)) :
     (pHcat L R).length = min L.length R.length := by
   simp [pHcat]
 
-/-! ## §2. ★★★ THE CHECK COUNT OF ANY LIFTED PRODUCT. -/
+/-! ## §2. THE CHECK COUNT OF ANY LIFTED PRODUCT. -/
 
-/-- **★★★ A LIFTED PRODUCT MEASURES `2·rA·nA·ℓ` PARITIES PER ROUND.**
+/-- **A LIFTED PRODUCT MEASURES `2·rA·nA·ℓ` PARITIES PER ROUND.**
 
 `hx` and `hz` each contribute `rA·nA·ℓ`.  Hypotheses say only that the seed `A` is genuinely
 `rA × nA`; no property of the ring, the circulants or the code's distance is used. -/
@@ -124,7 +124,7 @@ theorem lp_axes_balanced (ℓ rA nA : Nat) (A : List (List Circ))
 
 /-! ## §3. The four shipped Cain–Xu codes.
 
-⚠ `decide` here is on a CLOSED term — the seeds are literals — so no parameter is bound.  The
+`decide` here is on a CLOSED term — the seeds are literals — so no parameter is bound.  The
 counts are read off `§2`, not recomputed, so the kernel never builds a 990 × 1122 matrix. -/
 
 theorem lpproc_seed_shape : A_lpproc.length = 3 ∧ (A_lpproc.headD []).length = 5 := by
@@ -139,7 +139,7 @@ theorem lp20_seed_shape : A_lp20.length = 3 ∧ (A_lp20.headD []).length = 7 := 
 theorem lp24_seed_shape : A_lp24.length = 3 ∧ (A_lp24.headD []).length = 7 := by
   constructor <;> rfl
 
-/-- **★★★ THE PROCESSING BLOCK MEASURES 990 PARITIES PER ROUND** — against a declared 974. -/
+/-- **THE PROCESSING BLOCK MEASURES 990 PARITIES PER ROUND** — against a declared 974. -/
 theorem patchChecks_lpproc : patchChecks lpproc = 990 := by
   obtain ⟨hr, hc⟩ := lpproc_seed_shape
   rw [show lpproc = liftedProduct 33 A_lpproc 3 5 from rfl,
@@ -160,12 +160,12 @@ theorem patchChecks_lp24 : patchChecks lp24 = 3822 := by
   rw [show lp24 = liftedProduct 91 A_lp24 3 7 from rfl,
       patchChecks_liftedProduct 91 3 7 A_lp24 hr hc]
 
-/-! ## §4. ★★ THE DEFECT, AS A THEOREM.
+/-! ## §4. THE DEFECT, AS A THEOREM.
 
 The shipped presets declare `checks_per_block = n − k`.  These say what the extraction actually
 measures.  They differ, and the direction is an UNDER-declaration of the decoder's input. -/
 
-/-- **★★ THE ROW COUNT EXCEEDS THE RANK — the decoder is fed more than `n − k` bits.**
+/-- **THE ROW COUNT EXCEEDS THE RANK — the decoder is fed more than `n − k` bits.**
 
 `lpproc` is `[[1122, 148]]`, so `n − k = 974`; the extraction measures 990.  A model that prices the
 decoder on `n − k` under-charges by 16 parities per block per round. -/
@@ -181,7 +181,7 @@ theorem lp20_rows_exceed_rank : patchChecks lp20 = 3126 + 24 := by
 theorem lp24_rows_exceed_rank : patchChecks lp24 = 3798 + 24 := by
   rw [patchChecks_lp24]
 
-/-- **★★ AND THE COUNT IS NOT A CONSTANT OF THE FAMILY** — it moves with the ring size, so a model
+/-- **AND THE COUNT IS NOT A CONSTANT OF THE FAMILY** — it moves with the ring size, so a model
 that hardcoded one block's figure would be wrong on the other three. -/
 theorem lp_count_varies :
     patchChecks lpproc < patchChecks lp16

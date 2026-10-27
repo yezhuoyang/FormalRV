@@ -1,16 +1,16 @@
 /-
 
-  FormalRV.Examples.MeasAdder — ★★★★ **`MeasAdder.prog`, BOUND TO LEAN.**
+  FormalRV.Examples.MeasAdder — **`MeasAdder.prog`, BOUND TO LEAN.**
 
 
 
-  ★ The corpus's largest uniform block: 12 gadgets, 13 spec blocks.  **10 of the 13 are proved
+  The corpus's largest uniform block: 12 gadgets, 13 spec blocks.  **10 of the 13 are proved
 
   here** — §6–§11 are the six `basis → basis` rows, and §12–§16 are FOUR MEASURING rows.
 
 
 
-  ⚠⚠ **THE "13 OF 13 ARE `basis → basis`" LINE THIS HEADER USED TO CARRY WAS WRONG**, and §12
+  **THE "13 OF 13 ARE `basis → basis`" LINE THIS HEADER USED TO CARRY WAS WRONG**, and §12
 
   is why: `MeasAdderState.StL_release_refuted` PROVES that a release cell has no basis-function
 
@@ -24,7 +24,7 @@
 
 
 
-  ⚠ A corpus of `qparmspec_def`s with no theorem about them is
+  A corpus of `qparmspec_def`s with no theorem about them is
 
   `a-green-module-can-be-dead-only-a-consumer-reveals-it` — the parse is not the proof.  The pins
 
@@ -32,7 +32,7 @@
 
 
 
-  ⚠⚠ The `define` table here is DEEP — `flip`/`xorInto`/`cxV` call each other, and `.app` is the
+  The `define` table here is DEEP — `flip`/`xorInto`/`cxV` call each other, and `.app` is the
 
   only fuel-consuming arm, so any row mentioning them must carry `fuel + k` for `k` at least the
 
@@ -50,13 +50,13 @@ import FormalRV.QParamSpec.QParam.QParamFromProg
 
 import FormalRV.QParamSpec.FromProg
 
--- ⚠ §12–§16 (the four MEASURING rows) need the release calculus, which this lane did not reach
+-- §12–§16 (the four MEASURING rows) need the release calculus, which this lane did not reach
 -- before: `mxInto_chan_mixture` / `maFix*` / `mxInto_output_not_pureOf` live in `MeasAdderState`,
 -- and `OneAt` / `zeroAt_release_cell` / `projAt_conj_*` in `MeasAdderAncilla`.
 -- `release-calculus-exists-do-not-rebuild-it` — these are IMPORTED, never re-derived.
 -- `Corpus/Primer/Proof.lean` already sets the precedent by importing `MeasAdderAncilla` for its
 -- release row; this is the same move one file lower.  No cycle: neither module reaches `Corpus/`.
--- ⚠ `FormalRV.Examples.MeasAdder.Spec` is deliberately NOT imported — see the note in §16d.
+-- `FormalRV.Examples.MeasAdder.Spec` is deliberately NOT imported — see the note in §16d.
 import FormalRV.Examples.MeasAdder.State
 import FormalRV.QParamSpec.Basis.MeasChainBasis
 import FormalRV.Examples.MeasAdder.Ancilla
@@ -87,7 +87,7 @@ open FormalRV.QParamSpec.BasisRail
 
 
 
--- ★★★★★ UNBLOCKED 2026-08-22 by `bea24fc0` (`Circ.rebaseRecArgs`): a program-level record-base
+-- UNBLOCKED 2026-08-22 by `bea24fc0` (`Circ.rebaseRecArgs`): a program-level record-base
 -- ARGUMENT is a SURFACE offset, and the elaborator adds the caller's surface base.  The checker had
 -- implemented the legacy absolute reading and refused this file; `parseChecked` is now 6/6.
 prog_env maGadgets from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
@@ -127,11 +127,11 @@ qparmspec_def maMeasANDNReleaseReq from "FormalRV/Examples/MeasAdder/MeasAdder.p
 
 
 
-/-! ## §3 ★★★ THE PINS — every block is really present, and every gadget parsed
+/-! ## §3 THE PINS — every block is really present, and every gadget parsed
 
 
 
-⚠ `isSome`, not a shape: a `qparmspec_def` that found nothing would still elaborate.  These are the
+`isSome`, not a shape: a `qparmspec_def` that found nothing would still elaborate.  These are the
 
 cheapest facts that go RED if a block is renamed or deleted in the `.prog`. -/
 
@@ -171,18 +171,18 @@ theorem maMeasANDNReleaseReq_present : (maMeasANDNReleaseReq.assumes.isSome && m
 
 
 
-/-! ## §4 ★★★ THE `define` TABLE, PINNED — the integer model of the gates
+/-! ## §4 THE `define` TABLE, PINNED — the integer model of the gates
 
-⚠⚠ These six `define`s ARE the specification of what this file's gadgets do.  `vFirst` is literally
+These six `define`s ARE the specification of what this file's gadgets do.  `vFirst` is literally
 the body of `gidneyFirst` (`CCX(0,1,2); CX(2,3); CX(2,4)`) written as arithmetic on the register-as-
 a-number.  So a row here is proved by showing the CIRCUIT's basis action equals the DEFINE's value —
 and `BasisRail` §7 (`flip_eq_xor`) is the bridge that makes the two comparable at all.
 
-★ `rfl`, so these pin the FILE's bodies.  If a `define` drifts, these break before any row does.
-⚠ An unresolved `define` evaluates to `0` silently, so a row must be stated against `maDefs` — the
+`rfl`, so these pin the FILE's bodies.  If a `define` drifts, these break before any row does.
+An unresolved `define` evaluates to `0` silently, so a row must be stated against `maDefs` — the
 `qparmspec_defs` parse of this same file — never against `[]`.
 
-★ Reduced through `flip_eq_xor`, the model is exactly the gates:
+Reduced through `flip_eq_xor`, the model is exactly the gates:
       `cxV(u,w,x)     = if testBit x u then x ^^^ 2^w else x`
       `ccxV(u,v,w,x)  = if testBit x u && testBit x v then x ^^^ 2^w else x` -/
 
@@ -220,11 +220,11 @@ theorem vFirst_lookup : maDefs.find? (fun p => p.1 == "vFirst")
                                     SExpr.app "ccxV" [.lit 0, .lit 1, .lit 2, .var "x"]]] }) := rfl
 
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
-/-! ## §4b ★★★ THE CELL MODEL — `cxV`/`ccxV` as Nat functions, and their BITS
+/-! ## §4b THE CELL MODEL — `cxV`/`ccxV` as Nat functions, and their BITS
 
-★ Named so a row can talk about the value; PINNED to the parse by `ma_cxV_value`/`ma_ccxV_value`
+Named so a row can talk about the value; PINNED to the parse by `ma_cxV_value`/`ma_ccxV_value`
 below, so this is not a second model of the gates — it is the file's own `define`, read. -/
 
 def cxNat (u w x : Nat) : Nat := if Nat.testBit x u then x ^^^ 2 ^ w else x
@@ -247,14 +247,14 @@ theorem testBit_ccxNat (u v w x j : Nat) :
   · simp [h]
   · simp [h, Nat.testBit_xor, Nat.testBit_two_pow]
 
-/-! ## §4c ★★★★★ THE CELL ACTIONS, AND WHY THEY ARE THE SAME OBJECT AS `cxNat`/`ccxNat`
+/-! ## §4c THE CELL ACTIONS, AND WHY THEY ARE THE SAME OBJECT AS `cxNat`/`ccxNat`
 
-⚠ `c_eval_cx_basis` hands back `update f t (xor (f t) (f c))` and the corpus's `define` hands back
+`c_eval_cx_basis` hands back `update f t (xor (f t) (f c))` and the corpus's `define` hands back
 `cxNat c t x`.  Naming the first makes the two SPELLINGS of one gate line up syntactically, and the
 band lemmas below are then the ONE bridge between them — `BasisRail` §9c does the work.
 
-★ THE PAYOFF: a straight-line band row stops open-coding a `funext` + case split per gadget.
-⚠ `gidneyFirst_correct` (§6) and `gidneyInterior_correct` (§7) predate these and still carry their
+THE PAYOFF: a straight-line band row stops open-coding a `funext` + case split per gadget.
+`gidneyFirst_correct` (§6) and `gidneyInterior_correct` (§7) predate these and still carry their
 own `hfin` blocks; `vFirstAct_band` / `vIntAct_band` in §10 are exactly those blocks, factored.
 Refolding §6/§7 onto them is the obvious next simplification and is NOT done here. -/
 
@@ -264,7 +264,7 @@ def cxAct (cw tw : Nat) (f : BasisFn) : BasisFn := update f tw (xor (f tw) (f cw
 /-- the basis action of one `CCX a b → t`. -/
 def ccxAct (a b tw : Nat) (f : BasisFn) : BasisFn := update f tw (xor (f tw) (f a && f b))
 
-/-- ★★★★★ **A `CX` ON A CONTIGUOUS BAND IS `cxNat` ON THE VALUE.**  Both wires must be INSIDE the
+/-- **A `CX` ON A CONTIGUOUS BAND IS `cxNat` ON THE VALUE.**  Both wires must be INSIDE the
     band — outside it the band write is `false` and the gate would read a wire the value does not
     own. -/
 theorem cxAct_band (W cw tw v : Nat) (hc : cw < W) (ht : tw < W) :
@@ -280,7 +280,7 @@ theorem cxAct_band (W cw tw v : Nat) (hc : cw < W) (ht : tw < W) :
   exact update_writeBits_range W tw v (cxNat cw tw v) ht
     (fun j hj => by rw [testBit_cxNat, decide_eq_false (fun h => hj h.symm)]; simp)
 
-/-- ★★★★★ …and a `CCX` on a contiguous band is `ccxNat` on the value. -/
+/-- …and a `CCX` on a contiguous band is `ccxNat` on the value. -/
 theorem ccxAct_band (W a b tw v : Nat) (ha : a < W) (hb : b < W) (ht : tw < W) :
     ccxAct a b tw (writeBits (List.range W) v (fun _ => false))
       = writeBits (List.range W) (ccxNat a b tw v) (fun _ => false) := by
@@ -336,7 +336,7 @@ theorem vFirst_bit4 (x : Nat) :
       = (Nat.testBit x 4 ^^ (Nat.testBit x 2 ^^ (Nat.testBit x 0 && Nat.testBit x 1))) := by
   vfirst_bits x
 
-/-- ★ wires 5 and above are UNTOUCHED — the row needs this for `k ∉ {0,1,2,3,4}`. -/
+/-- wires 5 and above are UNTOUCHED — the row needs this for `k ∉ {0,1,2,3,4}`. -/
 theorem vFirst_bit_high (x j : Nat) (hj : 5 ≤ j) :
     Nat.testBit (cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))) j = Nat.testBit x j := by
   simp only [testBit_cxNat, testBit_ccxNat]
@@ -382,7 +382,7 @@ theorem ma_flip_unfold (F : Nat) (c : Ctx) (X K : SExpr) :
   rw [flip_lookup]
   rfl
 
-/-- ★★★ the corpus's ARITHMETIC flip IS bitwise XOR — `BasisRail.flip_eq_xor` is the bridge, and
+/-- the corpus's ARITHMETIC flip IS bitwise XOR — `BasisRail.flip_eq_xor` is the bridge, and
     the `true` branch is where `valN_sub`'s `2^k ≤ x` side condition is discharged. -/
 theorem ma_flip_value (F : Nat) (c : Ctx) (X K : SExpr) (x k : Nat)
     (hx : SExpr.evalF maDefs (F+1) c X = (x : ℂ))
@@ -544,7 +544,7 @@ theorem ma_vFirst_unfold (F : Nat) (c : Ctx) (X : SExpr) :
   rw [vFirst_lookup]
   rfl
 
-/-- ★★★★★ **`vFirst` IS THE BODY OF `gidneyFirst`, AS ARITHMETIC.**  Seven `.app` levels deep, so
+/-- **`vFirst` IS THE BODY OF `gidneyFirst`, AS ARITHMETIC.**  Seven `.app` levels deep, so
     `F+7`; each nested call is one §8 chain. -/
 theorem ma_vFirst_value (F : Nat) (c : Ctx) (X : SExpr) (x : Nat)
     (hx : SExpr.evalF maDefs (F+6) c X = (x : ℂ)) :
@@ -563,7 +563,7 @@ theorem ma_vFirst_value (F : Nat) (c : Ctx) (X : SExpr) (x : Nat)
 
 
 
-/-! ## §6 ★★★★★★ `gidneyFirst` — THE ROW -/
+/-! ## §6 `gidneyFirst` — THE ROW -/
 
 
 
@@ -703,7 +703,7 @@ theorem gidneyFirst_correct (F : Nat) (c : Ctx) (dim : Nat) (hdim : 5 ≤ dim) :
     rw [hfin]
     rfl
 
-/-- ★★★★★★ **THE TWO HALVES MEET** — the circuit is not named here; it is whatever the CORPUS
+/-- **THE TWO HALVES MEET** — the circuit is not named here; it is whatever the CORPUS
     lowers to, and the spec is whatever the CORPUS parses. -/
 theorem gidneyFirst_meets_its_spec (F : Nat) (c : Ctx) (dim : Nat) (hdim : 5 ≤ dim)
     (env : VarEnv) (C : BaseCom dim)
@@ -738,13 +738,13 @@ theorem gidneyInterior_lower (dim off I : Nat) :
                             (Com.embedU (BaseUCom.CNOT (off+(3*I+2)) (off+(3*(I+1)+1))))))) := rfl
 
 
-/-! ## §7 ★★★★★ `gidneyInterior` — THE FIRST PARAMETRIC ROW
+/-! ## §7 `gidneyInterior` — THE FIRST PARAMETRIC ROW
 
-⚠ `gidneyFirst` could enumerate its five wires; this one cannot.  Its band is `q[0, 3*i+5)` and its
+`gidneyFirst` could enumerate its five wires; this one cannot.  Its band is `q[0, 3*i+5)` and its
 six wires are `3*(i-1)+2 … 3*i+4`, so it runs entirely on `BasisRail` §9 (`basisOf_range_eval`)
 and the distinctness side conditions become `omega` obligations under `1 ≤ i`.
 
-⚠ `3*(i-1)+2` is MONUS at `i = 0` — it would read wire `2`, aliasing the first cell — which is
+`3*(i-1)+2` is MONUS at `i = 0` — it would read wire `2`, aliasing the first cell — which is
 exactly what the block's `requires 1 ≤ i` rules out.  `hI1` below is that `requires`, and
 `valN_sub` cannot even be applied without it. -/
 
@@ -785,7 +785,7 @@ theorem ma_vInt_unfold (F : Nat) (c : Ctx) (I X : SExpr) :
   rw [vInt_lookup]
   rfl
 
-/-- ★★★★★ `vInt` IS the body of `gidneyInterior`, as arithmetic.  Eight `.app` levels deep. -/
+/-- `vInt` IS the body of `gidneyInterior`, as arithmetic.  Eight `.app` levels deep. -/
 theorem ma_vInt_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
     (hI : SExpr.evalF maDefs (F+7) c Ie = (I : ℂ))
     (hx : SExpr.evalF maDefs (F+7) c Xe = (x : ℂ))
@@ -1012,7 +1012,7 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
     rw [hfin]
     rfl
 
-/-- ★★★★★★ **THE TWO HALVES MEET**, parametrically. -/
+/-- **THE TWO HALVES MEET**, parametrically. -/
 theorem gidneyInterior_meets_its_spec (F : Nat) (c : Ctx) (dim I : Nat)
     (hIc : c.lookupVar "i" = (I : ℂ)) (hI1 : 1 ≤ I) (hdim : 3*I+5 ≤ dim)
     (C : BaseCom dim)
@@ -1025,16 +1025,16 @@ theorem gidneyInterior_meets_its_spec (F : Nat) (c : Ctx) (dim I : Nat)
   simpa using gidneyInterior_correct F c dim I hIc hI1 hdim
 
 
-/-! ## §8 ★★★★★ `gidneyLast` — the row whose body has a COMPILE-TIME BRANCH
+/-! ## §8 `gidneyLast` — the row whose body has a COMPILE-TIME BRANCH
 
-⚠ The gadget is `CCX(3*i, 3*i+1, 3*i+2)` followed by `if i ≠ 0: CX(3*(i-1)+2, 3*i+2)`, i.e.
+The gadget is `CCX(3*i, 3*i+1, 3*i+2)` followed by `if i ≠ 0: CX(3*(i-1)+2, 3*i+2)`, i.e.
 `Circ.ite (GPred.nonzero (GExpr.var "i")) …`.  `GPred.nonzero e` evaluates to `e.eval ≠ 0`, which
 does NOT reduce while `i` is a variable — so a bare `rfl` lowering pin is impossible.
 
-★ THE TRICK, and it keeps the pin a `rfl`: the block's `requires 1 ≤ i` means `i` is a SUCCESSOR.
+THE TRICK, and it keeps the pin a `rfl`: the block's `requires 1 ≤ i` means `i` is a SUCCESSOR.
 Writing it as `J+1` makes `(J+1) != 0` reduce STRUCTURALLY (succ vs zero), the `ite` resolves during
 elaboration, and the whole lowering is `rfl` again.  No `elab_ite_true` rewriting is needed.
-⚠ `(J+1)-1` likewise reduces to `J`, so the control wire literalises to `3*J+2`. -/
+`(J+1)-1` likewise reduces to `J`, so the control wire literalises to `3*J+2`. -/
 
 /-- the Nat reading of the file's `vLast` — pinned to the parse by `ma_vLast_value`. -/
 def vLastNat (I x : Nat) : Nat :=
@@ -1063,7 +1063,7 @@ theorem ma_vLast_unfold (F : Nat) (c : Ctx) (I X : SExpr) :
   rw [vLast_lookup]
   rfl
 
-/-- ★★★★★ `vLast` IS the body of `gidneyLast`, as arithmetic.  Six `.app` levels deep. -/
+/-- `vLast` IS the body of `gidneyLast`, as arithmetic.  Six `.app` levels deep. -/
 theorem ma_vLast_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
     (hI : SExpr.evalF maDefs (F+5) c Ie = (I : ℂ))
     (hx : SExpr.evalF maDefs (F+5) c Xe = (x : ℂ))
@@ -1123,7 +1123,7 @@ theorem gidneyLast_ensures : maGidneyLastReq.ensures
     = some { ket := .w (.ketE (.app "vLast" [.var "i", .var "x"])
         (.range .q (.lit 0) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 3)))) } := rfl
 
-/-- ★★★ the lowering, WITH THE COMPILE-TIME BRANCH RESOLVED — `rfl`, because `i = J+1`. -/
+/-- the lowering, WITH THE COMPILE-TIME BRANCH RESOLVED — `rfl`, because `i = J+1`. -/
 theorem gidneyLast_lower (dim off J : Nat) :
     (FormalRV.QParam.elabAt maGadgets [] 8 [("i", J+1)]
         (Circ.call "gidneyLast" [GExpr.var "i"] MapExpr.idM)).toBaseCom
@@ -1213,7 +1213,7 @@ theorem gidneyLast_correct (F : Nat) (c : Ctx) (dim I : Nat)
     rw [hfin]
     rfl
 
-/-- ★★★★★★ **THE TWO HALVES MEET** — `i` written as `J+1`, which is the block's `requires 1 ≤ i`. -/
+/-- **THE TWO HALVES MEET** — `i` written as `J+1`, which is the block's `requires 1 ≤ i`. -/
 theorem gidneyLast_meets_its_spec (F : Nat) (c : Ctx) (dim J : Nat)
     (hIc : c.lookupVar "i" = ((J+1 : Nat) : ℂ)) (hdim : 3*(J+1)+3 ≤ dim)
     (C : BaseCom dim)
@@ -1226,34 +1226,34 @@ theorem gidneyLast_meets_its_spec (F : Nat) (c : Ctx) (dim J : Nat)
   simpa using gidneyLast_correct F c dim (J+1) hIc (by omega) hdim
 
 
-/-! ## §9 ★★★★★★ `finalCxCascade` — THE FIRST `for` ROW **AND** THE FIRST RECURSIVE `define`
+/-! ## §9 `finalCxCascade` — THE FIRST `for` ROW **AND** THE FIRST RECURSIVE `define`
 
 Two firsts land together here, because the corpus pairs them: a `for` in the PROGRAM column is
 specified by a RECURSIVE `define` in the SPEC column, and neither half was reachable before.
 
-★ THE PROGRAM HALF is `for 0 ≤ i < n: CX(3*i, 3*i+1)` — `elab_forRange` is a `rfl`, so the
+THE PROGRAM HALF is `for 0 ≤ i < n: CX(3*i, 3*i+1)` — `elab_forRange` is a `rfl`, so the
 elaboration IS `unrollAsc`, and `BasisRail` §10 turns that into a `Com` fold at a SYMBOLIC trip
 count.  Nothing is unrolled at a numeral.
 
-★ THE SPEC HALF is `vCas`, written in the file as TWO source lines:
+THE SPEC HALF is `vCas`, written in the file as TWO source lines:
 
 ```
 define vCas(0, x)   = x
 define vCas(m+1, x) = cxV(3*m, 3*m+1, vCas(m, x))
 ```
 
-⚠⚠ **THEY PARSE TO ONE ENTRY, NOT TWO.**  `QParamParser.collectDefines` folds a recursive pair into
+**THEY PARSE TO ONE ENTRY, NOT TWO.**  `QParamParser.collectDefines` folds a recursive pair into
 a single body whose BASE CASE IS THE `iteCmp` GUARD, substituting `m := m-1` through the step body:
 `vCas(m,x) = if m = 0 then x else cxV(3*(m-1), 3*(m-1)+1, vCas(m-1, x))`.  A row that expected two
 entries would be proving a claim about whichever line won the name lookup.  `vCas_lookup` pins the
 FOLDED body, so the assumption is checked and not made.
 
-⚠ **THE FOLD DIRECTIONS AGREE — CHECKED, NOT ASSUMED.**  `(List.range n).foldl` applies `k = 0`
+**THE FOLD DIRECTIONS AGREE — CHECKED, NOT ASSUMED.**  `(List.range n).foldl` applies `k = 0`
 FIRST; `vCasNat (m+1)` applies `cxNat (3*m) (3*m+1)` OUTERMOST, i.e. LAST, at `k = m = n-1`.  Same
 order.  (Had they disagreed the row would need `List.reverse`, and `inverse-folds-peel-opposite-ends`
 is the memory of that going wrong elsewhere.)
 
-⚠ **THE BAND IS `q[0, 3*n-1)`, WHICH IS MONUS.**  `valN_sub` cannot be applied without `1 ≤ 3*n`,
+**THE BAND IS `q[0, 3*n-1)`, WHICH IS MONUS.**  `valN_sub` cannot be applied without `1 ≤ 3*n`,
 so the block's `requires 1 ≤ n` is load-bearing here exactly as it is in `gidneyInterior`. -/
 
 /-- the Nat reading of the file's `vCas` — pinned to the parse by `ma_vCas_value`. -/
@@ -1261,7 +1261,7 @@ def vCasNat : Nat → Nat → Nat
   | 0,   x => x
   | m+1, x => cxNat (3*m) (3*m+1) (vCasNat m x)
 
-/-- the file's `vCas` body AFTER the recursive-pair fold.  ⚠ `Lean`'s structure-instance column
+/-- the file's `vCas` body AFTER the recursive-pair fold.  `Lean`'s structure-instance column
     rule breaks a multi-line `_lookup` pin, so the body is named first (as `vIntBody` is). -/
 abbrev vCasBody : SExpr :=
   SExpr.iteCmp CmpOp.eq (.var "m") (.lit 0) (.var "x")
@@ -1283,9 +1283,9 @@ theorem ma_vCas_unfold (F : Nat) (c : Ctx) (M X : SExpr) :
   rw [vCas_lookup]
   rfl
 
-/-- ★★★★★★ **A RECURSIVE `define`, AS A VALUE — AND THE FUEL CLOSES EXACTLY.**
+/-- **A RECURSIVE `define`, AS A VALUE — AND THE FUEL CLOSES EXACTLY.**
 
-⚠⚠ `recursive-defines-are-fuel-bounded`: a `∀ m` claim about a recursive `define` is FALSE past its
+`recursive-defines-are-fuel-bounded`: a `∀ m` claim about a recursive `define` is FALSE past its
 fuel, so the fuel is part of the statement.  Entering `vCas` costs 1 and its `cxV` costs 4, giving
 `fuel 0 = 1` and `fuel m = fuel (m-1) + 2`; `2*m+5` is the smallest bound that carries, with no
 slack anywhere:
@@ -1298,12 +1298,12 @@ slack anywhere:
 | its arguments                 | `2*m+3`   |
 | …and `2*m+3 = 2*(m-1)+5`      | **the induction hypothesis, on the nose** |
 
-★ THE LEADING `F` IS SLACK, DELIBERATELY.  Extra fuel changes nothing — every arm above is stated
+THE LEADING `F` IS SLACK, DELIBERATELY.  Extra fuel changes nothing — every arm above is stated
 at an arbitrary base — and without it this could only ever be cited at the TOP of an expression.
 `vAll` nests `vCas` four levels down (`vMFirst(vRevSeg(…, vMLast(…, vCas(…))))`), so the composable
 form is the one that admits whatever fuel arrives.
 
-★ THE CONTEXT IS GENERALISED TOO, and that is not cosmetic: the recursive call happens in the
+THE CONTEXT IS GENERALISED TOO, and that is not cosmetic: the recursive call happens in the
 callee's context `c'` (which binds `m` and `x`), not in the caller's `c`. -/
 theorem ma_vCas_value (x : Nat) :
     ∀ (m F : Nat) (c : Ctx) (Me Xe : SExpr),
@@ -1332,7 +1332,7 @@ theorem ma_vCas_value (x : Nat) :
         fun f => valN_var _ _ _ _ _ rfl
       have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = ((x:Nat):ℂ) :=
         fun f => valN_var _ _ _ _ _ rfl
-      -- ⚠ `m-1` is MONUS, and `valN_sub` needs `1 ≤ m` — which the `else` arm of the guard is.
+      -- `m-1` is MONUS, and `valN_sub` needs `1 ≤ m` — which the `else` arm of the guard is.
       have hpred : ∀ f, SExpr.evalF maDefs f c' (SExpr.sub (.var "m") (.lit 1)) = ((M:Nat):ℂ) := by
         intro f
         have h := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1 (hvm f)
@@ -1345,7 +1345,7 @@ theorem ma_vCas_value (x : Nat) :
           (SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1))) (.lit 1))
           = ((3*M+1:Nat):ℂ) :=
         fun f => valN_add _ _ _ _ _ (3*M) 1 (hu f) (valN_lit _ _ _ _)
-      -- ★ THE RECURSIVE CALL, at the ARGUMENT fuel of the enclosing `cxV` — and it is exactly the
+      -- THE RECURSIVE CALL, at the ARGUMENT fuel of the enclosing `cxV` — and it is exactly the
       --   induction hypothesis's, which is what "no slack" means.
       have hrec : SExpr.evalF maDefs ((F + (2*M+2)) + 3) c'
           (SExpr.app "vCas" [SExpr.sub (.var "m") (.lit 1), .var "x"])
@@ -1368,7 +1368,7 @@ theorem ma_vCas_value (x : Nat) :
       · intro hc0; exact absurd hc0 (by omega)
       · intro _; exact hstep
 
-/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `ma_vCas_value` has two `∀ fuel` hypotheses and a fuel bound;
+/-- **THE ANTI-VACUITY WITNESS.**  `ma_vCas_value` has two `∀ fuel` hypotheses and a fuel bound;
     a bound that were never met would make it green and useless.  This one COMPUTES: two trips of
     the cascade carry `3` to `1` (`cxV(0,1,·)` clears bit 1's XOR, `cxV(3,4,·)` is inert), at the
     stated fuel and against the FILE's `maDefs`. -/
@@ -1393,9 +1393,9 @@ theorem finalCxCascade_ensures : maFinalCxCascadeReq.ensures
     = some { ket := .w (.ketE (.app "vCas" [.var "n", .var "x"])
         (.range .q (.lit 0) (SExpr.sub (SExpr.mul (.lit 3) (.var "n")) (.lit 1)))) } := rfl
 
-/-- ★★★★★ **THE LOWERING OF A `for`, AT A SYMBOLIC TRIP COUNT.**  `elab_forRange` is a `rfl`, so
+/-- **THE LOWERING OF A `for`, AT A SYMBOLIC TRIP COUNT.**  `elab_forRange` is a `rfl`, so
     the `show` below is the whole elaboration; §10's `toBaseCom_unrollAsc` does the rest.
-    ⚠ The binder is bound to `lo + k`, so the cell's wires arrive as `3*(0+k)` — the `Nat.zero_add`
+    The binder is bound to `lo + k`, so the cell's wires arrive as `3*(0+k)` — the `Nat.zero_add`
     is not cosmetic, it is the only step that is not `rfl`. -/
 theorem finalCxCascade_lower (dim off N : Nat) :
     (FormalRV.QParam.elabAt maGadgets [] 8 [("n", N)]
@@ -1413,9 +1413,9 @@ theorem finalCxCascade_lower (dim off N : Nat) :
 
 /-! ### the loop's BASIS fold IS `vCasNat` -/
 
-/-- ★★★★★ the arithmetic half of the row: `m` trips of the cell carry the band write of `x` to the
+/-- the arithmetic half of the row: `m` trips of the cell carry the band write of `x` to the
     band write of `vCasNat m x`.
-    ⚠ `m ≤ N` is load-bearing.  Trip `k` writes wire `3*k+1`, which is inside `q[0, 3*N-1)` exactly
+    `m ≤ N` is load-bearing.  Trip `k` writes wire `3*k+1`, which is inside `q[0, 3*N-1)` exactly
     while `k < N`; past that the cell would write OUTSIDE the band and the two sides would differ
     on a wire the band pins to `false`. -/
 theorem vCas_fold_eq (N jx : Nat) :
@@ -1443,7 +1443,7 @@ theorem vCas_fold_eq (N jx : Nat) :
 
 /-! ### THE ROW -/
 
-/-! ★★★ **THROUGH `BasisRail` §9d's DRIVER.**  ⚠ This row was 45 lines of binder/band plumbing
+/-! **THROUGH `BasisRail` §9d's DRIVER.**  This row was 45 lines of binder/band plumbing
 plus 12 lines of content; the driver absorbs the plumbing and what is left below IS the content:
 the band width (`3*n-1`, where `requires 1 ≤ n` is spent on the MONUS), the `define`'s value, and
 the loop's action.  Every remaining contiguous-band row should be written this way. -/
@@ -1460,14 +1460,14 @@ theorem finalCxCascade_correct (F : Nat) (c : Ctx) (dim N : Nat)
     fun j f => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
   refine specTriple_of_range_row _ _ _ _ _ _ "x" _ _ _ (3*N-1) (vCasNat N)
     finalCxCascade_binders finalCxCascade_assumes finalCxCascade_ensures
-    -- the band width — ⚠ MONUS, so `requires 1 ≤ n` is what lets `valN_sub` fire
+    -- the band width — MONUS, so `requires 1 ≤ n` is what lets `valN_sub` fire
     (fun j => valN_sub _ _ _ _ _ (3*N) 1
       (valN_mul _ _ _ _ _ 3 N (valN_lit _ _ _ _) (hvn j _)) (valN_lit _ _ _ _) (by omega))
     -- the `define`'s value
     (fun j => ma_vCas_value j N F _ _ _ (hvn j)
       (fun f => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])))
     hdim ?_
-  -- the CHANNEL: ⚠ the cell's wires GROW with `k`, so `c_eval_cx_basis`'s `< dim` is available
+  -- the CHANNEL: the cell's wires GROW with `k`, so `c_eval_cx_basis`'s `< dim` is available
   -- only under `k ∈ List.range N` — which is exactly why §5's hypothesis is bounded.
   intro j
   have hloop := c_eval_loop_basis (dim := dim)
@@ -1480,7 +1480,7 @@ theorem finalCxCascade_correct (F : Nat) (c : Ctx) (dim N : Nat)
     (writeBits (List.range (3*N-1)) j (fun _ => false))
   exact hloop.trans (congrArg (pureOf dim) (vCas_fold_eq N j N (le_refl N)))
 
-/-- ★★★★★★ **THE TWO HALVES MEET**, over a `for` at a symbolic trip count. -/
+/-- **THE TWO HALVES MEET**, over a `for` at a symbolic trip count. -/
 theorem finalCxCascade_meets_its_spec (F : Nat) (c : Ctx) (dim N : Nat)
     (hNc : c.lookupVar "n" = (N : ℂ)) (hN1 : 1 ≤ N) (hdim : 3*N-1 ≤ dim)
     (C : BaseCom dim)
@@ -1492,7 +1492,7 @@ theorem finalCxCascade_meets_its_spec (F : Nat) (c : Ctx) (dim N : Nat)
   cases hC
   simpa using finalCxCascade_correct F c dim N hNc hN1 hdim
 
-/-- ⚠⚠ **THE ANTI-VACUITY WITNESS FOR THE ROW.**  `1 ≤ n`, `3*n-1 ≤ dim` and `hC` could in
+/-- **THE ANTI-VACUITY WITNESS FOR THE ROW.**  `1 ≤ n`, `3*n-1 ≤ dim` and `hC` could in
     principle be jointly unsatisfiable, and the row would still be green
     (`unsatisfiable-hypothesis-passes-every-gate`).  Here they are all discharged at once, and `hC`
     is supplied by THE CORPUS'S OWN LOWERING rather than assumed — so there is no circuit
@@ -1506,7 +1506,7 @@ theorem finalCxCascade_row_is_satisfiable (F : Nat) (c : Ctx)
   finalCxCascade_meets_its_spec F c 5 2 hc (by omega) (by omega) _ (finalCxCascade_lower 5 0 2)
 
 
-/-! ## §10 ★★★★★★ `gidneyForwardProp` — A `for` WHOSE CELL IS A **DIFFERENT GADGET** EACH TRIP
+/-! ## §10 `gidneyForwardProp` — A `for` WHOSE CELL IS A **DIFFERENT GADGET** EACH TRIP
 
 ```
 gadget gidneyForwardProp[q: 3*m+2](m):
@@ -1516,23 +1516,23 @@ gadget gidneyForwardProp[q: 3*m+2](m):
 ensures {{ |vFwd(m-1, x)⟩_q[0, 3*m+2) }}
 ```
 
-★ `finalCxCascade` (§9) had ONE cell shape repeated; this one alternates, and the two branches do
+`finalCxCascade` (§9) had ONE cell shape repeated; this one alternates, and the two branches do
 not even have the same gate count (3 vs 4).  The `if` is a COMPILE-TIME branch — `GPred.nonzero`
 does not reduce at a variable — but inside `unrollAsc` the trip index is a bound `k`, so a single
 `cases k` makes BOTH branches `rfl`.  That is the whole trick, and it is why `fpCell`/`fpAct` are
 defined by cases on the trip rather than as one expression.
 
-⚠ `elab_forRange` binds the body at `lo + k`, so the wires arrive as `3*(0+k)`.  `Nat.zero_add` is
+`elab_forRange` binds the body at `lo + k`, so the wires arrive as `3*(0+k)`.  `Nat.zero_add` is
 the only step of the lowering that is not `rfl`.
 
-★ THE SPEC HALF is `vFwd`, the corpus's second recursive `define`, read exactly as `vCas` was:
+THE SPEC HALF is `vFwd`, the corpus's second recursive `define`, read exactly as `vCas` was:
 
 ```
 define vFwd(0, x)   = vFirst(x)
 define vFwd(m+1, x) = vInt(m+1, vFwd(m, x))
 ```
 
-⚠ The trip counts line up ONE OFF: `m` trips of the loop realise `vFwd(m-1, ·)`, because trip `0`
+The trip counts line up ONE OFF: `m` trips of the loop realise `vFwd(m-1, ·)`, because trip `0`
 is `vFirst` (which is `vFwd`'s BASE case, not a step).  The block's `ensures` says `vFwd(m-1, x)`
 and that is what makes it true; `requires 1 ≤ m` is what makes `m-1` meaningful. -/
 
@@ -1541,7 +1541,7 @@ def vFwdNat : Nat → Nat → Nat
   | 0,   x => cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))
   | m+1, x => vIntNat (m+1) (vFwdNat m x)
 
-/-- the file's `vFwd` body after the recursive-pair fold.  ⚠ the step's index argument is
+/-- the file's `vFwd` body after the recursive-pair fold.  the step's index argument is
     `(m-1)+1`, NOT `m`: the source writes `vInt(m+1, …)` and `collectDefines` substitutes
     `m := m-1` through it. -/
 abbrev vFwdBody : SExpr :=
@@ -1564,12 +1564,12 @@ theorem ma_vFwd_unfold (F : Nat) (c : Ctx) (M X : SExpr) :
   rw [vFwd_lookup]
   rfl
 
-/-- ★★★★★★ **THE SECOND RECURSIVE `define`, AS A VALUE.**  The fuel recurrence is `vCas`'s with
+/-- **THE SECOND RECURSIVE `define`, AS A VALUE.**  The fuel recurrence is `vCas`'s with
     different constants: the base case is a `vFirst` call (7 levels) rather than a variable, and
     the step is a `vInt` call (8 levels), so `fuel 0 = 8` and `fuel m = fuel (m-1) + 2`, i.e.
     `2*m+8`.  Again exact — the step's argument fuel is `2*m+6 = 2*(m-1)+8`, the hypothesis on the
     nose.
-    ⚠ `ma_vInt_value`'s `1 ≤ I` is discharged from the `else` arm: `I = (m-1)+1`. -/
+    `ma_vInt_value`'s `1 ≤ I` is discharged from the `else` arm: `I = (m-1)+1`. -/
 theorem ma_vFwd_value (x : Nat) :
     ∀ (m F : Nat) (c : Ctx) (Me Xe : SExpr),
       (∀ f, SExpr.evalF maDefs f c Me = (m : ℂ)) →
@@ -1627,7 +1627,7 @@ theorem ma_vFwd_value (x : Nat) :
       · intro hc0; exact absurd hc0 (by omega)
       · intro _; exact hstep
 
-/-- ⚠⚠ ANTI-VACUITY: `ma_vFwd_value` COMPUTES.  `vFwd(0, 3)` is `vFirst(3)`: bits 0 and 1 are set,
+/-- ANTI-VACUITY: `ma_vFwd_value` COMPUTES.  `vFwd(0, 3)` is `vFirst(3)`: bits 0 and 1 are set,
     so the Toffoli sets bit 2 and the two `CX`s then set bits 3 and 4 — `31`. -/
 theorem ma_vFwd_value_is_satisfiable (c : Ctx) :
     SExpr.evalF maDefs 10 c (SExpr.app "vFwd" [SExpr.lit 0, SExpr.lit 3])
@@ -1640,7 +1640,7 @@ theorem ma_vFwd_value_is_satisfiable (c : Ctx) :
 
 /-! ### the two cell ACTIONS, and their band form — §4c's bridge, applied
 
-⚠ These ARE the `hfin` blocks of §6 and §7, stated once.  `vIntAct I` is `vIntNat I` with `cxAct`
+These ARE the `hfin` blocks of §6 and §7, stated once.  `vIntAct I` is `vIntNat I` with `cxAct`
 for `cxNat`; the band lemma is four applications of §4c and nothing else. -/
 
 def vFirstAct (f : BasisFn) : BasisFn := cxAct 2 4 (cxAct 2 3 (ccxAct 0 1 2 f))
@@ -1659,7 +1659,7 @@ theorem vFirstAct_band (W v : Nat) (h : 5 ≤ W) :
       cxAct_band W 2 3 _ (by omega) (by omega),
       cxAct_band W 2 4 _ (by omega) (by omega)]
 
-/-- ⚠ `1 ≤ I` again: at `I = 0` the third cell's control `3*(I-1)+2` is MONUS and collapses onto
+/-- `1 ≤ I` again: at `I = 0` the third cell's control `3*(I-1)+2` is MONUS and collapses onto
     its own target, exactly as in §7. -/
 theorem vIntAct_band (W I v : Nat) (hI : 1 ≤ I) (h : 3*I+5 ≤ W) :
     vIntAct I (writeBits (List.range W) v (fun _ => false))
@@ -1689,7 +1689,7 @@ def fpAct : Nat → BasisFn → BasisFn
   | 0   => vFirstAct
   | J+1 => vIntAct (J+1)
 
-/-- ★★★★★ **THE LOWERING.**  ⚠ The `if i ≠ 0` cannot be resolved at a symbolic `i`, but inside
+/-- **THE LOWERING.**  The `if i ≠ 0` cannot be resolved at a symbolic `i`, but inside
     `unrollAsc` the index is a bound `k`, and `cases k` makes `(J+1) != 0` reduce STRUCTURALLY —
     so both branches are `rfl` with no `elab_ite_*` rewriting, exactly as `gidneyLast` does it. -/
 theorem gidneyForwardProp_lower (dim off M : Nat) :
@@ -1738,8 +1738,8 @@ theorem fpCell_succ_basis (dim J : Nat) (h : 3*(J+1)+4 < dim) (f : BasisFn) :
   rw [c_eval_cx_basis dim (3*(J+1)+2) (3*((J+1)+1)+1) (by omega) (by omega) (by omega) _]
   rfl
 
-/-- ★★★★★ `m+1` trips of the loop realise `vFwd(m, ·)` — the ONE-OFF the block's `ensures`
-    records.  ⚠ `3*m+5 ≤ W` is what keeps the LAST cell inside the band. -/
+/-- `m+1` trips of the loop realise `vFwd(m, ·)` — the ONE-OFF the block's `ensures`
+    records.  `3*m+5 ≤ W` is what keeps the LAST cell inside the band. -/
 theorem vFwd_fold_eq (W jx : Nat) :
     ∀ m, 3*m+5 ≤ W →
       (List.range (m+1)).foldl (fun g k => fpAct k g)
@@ -1819,7 +1819,7 @@ theorem gidneyForwardProp_correct (F : Nat) (c : Ctx) (dim M : Nat)
                  valN_toN (hvx _)]
     rw [hin]
     simp only [hV]
-    -- ⚠ BOTH branches of the cell need their wires inside `dim`, and only `k < M` gives that.
+    -- BOTH branches of the cell need their wires inside `dim`, and only `k < M` gives that.
     have hloop := c_eval_loop_basis (dim := dim) (fpCell dim 0) fpAct (List.range M)
       (fun k hk f => by
         have hkM := List.mem_range.mp hk
@@ -1828,11 +1828,11 @@ theorem gidneyForwardProp_correct (F : Nat) (c : Ctx) (dim M : Nat)
         | succ J => exact fpCell_succ_basis dim J (by omega) f)
       (writeBits (List.range (3*M+2)) jx (fun _ => false))
     refine hloop.trans (congrArg (pureOf dim) ?_)
-    -- ★ `M` trips, `vFwd (M-1)`: writing `M = m₀+1` makes `(M-1)+1` reduce to `M`.
+    -- `M` trips, `vFwd (M-1)`: writing `M = m₀+1` makes `(M-1)+1` reduce to `M`.
     obtain ⟨m0, rfl⟩ : ∃ m0, M = m0 + 1 := ⟨M-1, by omega⟩
     exact vFwd_fold_eq (3*(m0+1)+2) jx m0 (by omega)
 
-/-- ★★★★★★ **THE TWO HALVES MEET** over a loop whose cell is a different gadget each trip. -/
+/-- **THE TWO HALVES MEET** over a loop whose cell is a different gadget each trip. -/
 theorem gidneyForwardProp_meets_its_spec (F : Nat) (c : Ctx) (dim M : Nat)
     (hMc : c.lookupVar "m" = (M : ℂ)) (hM1 : 1 ≤ M) (hdim : 3*M+2 ≤ dim)
     (C : BaseCom dim)
@@ -1844,7 +1844,7 @@ theorem gidneyForwardProp_meets_its_spec (F : Nat) (c : Ctx) (dim M : Nat)
   cases hC
   exact gidneyForwardProp_correct F c dim M hMc hM1 hdim
 
-/-- ⚠⚠ ANTI-VACUITY: `1 ≤ m`, `3*m+2 ≤ dim` and `hC` discharged together at `m = 2`, `dim = 8`,
+/-- ANTI-VACUITY: `1 ≤ m`, `3*m+2 ≤ dim` and `hC` discharged together at `m = 2`, `dim = 8`,
     with `hC` supplied by the corpus's own lowering. -/
 theorem gidneyForwardProp_row_is_satisfiable (F : Nat) (c : Ctx)
     (hc : c.lookupVar "m" = ((2 : Nat) : ℂ)) :
@@ -1854,7 +1854,7 @@ theorem gidneyForwardProp_row_is_satisfiable (F : Nat) (c : Ctx)
     (gidneyForwardProp_lower 8 0 2)
 
 
-/-! ## §11 ★★★★★★ `gidneyForward` — THE FIRST **COMPOSITE** ROW, AND IT NEEDS NO FRAME RULE
+/-! ## §11 `gidneyForward` — THE FIRST **COMPOSITE** ROW, AND IT NEEDS NO FRAME RULE
 
 ```
 gadget gidneyForward[q: 3*n](n):
@@ -1863,11 +1863,11 @@ gadget gidneyForward[q: 3*n](n):
 ensures {{ |vLast(n-1, vFwd(n-2, x))⟩_q[0, 3*n) }}
 ```
 
-★ Every row before this had a body of GATES; this one's body is two gadget CALLS.  `elabAt` inlines
+Every row before this had a body of GATES; this one's body is two gadget CALLS.  `elabAt` inlines
 both — `Circ.seq` of the two elaborations, `rfl` — and `Circ.toBaseCom`'s `.seq` arm turns that into
 one `Com.useq`.
 
-⚠⚠ **AND IT IS DELIBERATELY *NOT* PROVED BY COMPOSING THE TWO SUB-TRIPLES.**  `gidneyForwardProp`'s
+**AND IT IS DELIBERATELY *NOT* PROVED BY COMPOSING THE TWO SUB-TRIPLES.**  `gidneyForwardProp`'s
 own band is `q[0, 3*(n-1)+2)` = `q[0, 3*n-1)` — ONE WIRE NARROWER than this block's `q[0, 3*n)`.
 Chaining the two `specTriple`s would therefore need a band-WIDENING (frame) rule, which does not
 exist and would be a second rail if written here.  Proved directly on the OUTER band instead, the
@@ -1875,12 +1875,12 @@ row costs one `c_eval_loop_basis` and one cell: the loop's `hcell` and `vFwd_fol
 verbatim from §10 at the wider `W`, because both were stated at an arbitrary band width for exactly
 this reason.
 
-⚠ The `ensures` is a NESTED `define` call, `vLast(n-1, vFwd(n-2, x))`, which is the shape §8 was
+The `ensures` is a NESTED `define` call, `vLast(n-1, vFwd(n-2, x))`, which is the shape §8 was
 built for: `toN` is lossy, so the inner `vFwd` must deliver an ℂ VALUE to the outer `vLast`, not a
 `toN`.  Fuel `F + (2*J+9)` at `n = J+2`: `ma_vLast_value` wants its arguments at `+5`, and
 `(F + (2*J+3)) + 5 = F + (2*J+8)` is `ma_vFwd_value`'s bound at `m = J` exactly.
 
-★ `n` is written `J+2`, which IS the block's `requires 2 ≤ n` — the same device `gidneyLast` uses
+`n` is written `J+2`, which IS the block's `requires 2 ≤ n` — the same device `gidneyLast` uses
 for `1 ≤ i`, and what makes `n-1` and `n-2` reduce instead of staying monus. -/
 
 /-- the basis action of the `gidneyLast` cell — `vLastNat` with `cxAct` for `cxNat`. -/
@@ -1926,7 +1926,7 @@ theorem gidneyForward_ensures : maGidneyForwardReq.ensures
                        SExpr.app "vFwd" [SExpr.sub (.var "n") (.lit 2), .var "x"]])
         (.range .q (.lit 0) (SExpr.mul (.lit 3) (.var "n")))) } := rfl
 
-/-- ★★★★★ **A BODY OF TWO CALLS LOWERS TO ONE `useq`.**  ⚠ The inner calls run at fuel 6 and their
+/-- **A BODY OF TWO CALLS LOWERS TO ONE `useq`.**  The inner calls run at fuel 6 and their
     loop cells at 4 — NOT the 8 and 6 of §10 — so `gidneyForwardProp_lower` does not apply and the
     `unrollAsc` bridge is re-applied here at the fuel this context actually supplies. -/
 theorem gidneyForward_lower (dim off J : Nat) :
@@ -2004,7 +2004,7 @@ theorem gidneyForward_correct (F : Nat) (c : Ctx) (dim J : Nat)
   have hWd : ∀ f, SExpr.evalF maDefs f cc (SExpr.mul (.lit 3) (.var "n"))
       = ((3*(J+2) : Nat) : ℂ) :=
     fun f => valN_mul _ _ _ _ _ 3 (J+2) (valN_lit _ _ _ _) (hvn f)
-  -- ⚠ the INNER `define` delivers an ℂ value, not a `toN` — §8's whole point.
+  -- the INNER `define` delivers an ℂ value, not a `toN` — §8's whole point.
   have hfwd : SExpr.evalF maDefs (F + (2*J+8)) cc
       (SExpr.app "vFwd" [SExpr.sub (SExpr.var "n") (SExpr.lit 2), SExpr.var "x"])
       = ((vFwdNat J jx : Nat) : ℂ) := ma_vFwd_value jx J F cc _ _ hn2 hvx
@@ -2036,7 +2036,7 @@ theorem gidneyForward_correct (F : Nat) (c : Ctx) (dim J : Nat)
                  valN_toN (hvx _)]
     rw [hin]
     simp only [hV]
-    -- ★ §10's loop machinery, reused VERBATIM at the WIDER band — no frame rule needed.
+    -- §10's loop machinery, reused VERBATIM at the WIDER band — no frame rule needed.
     have hloop := c_eval_loop_basis (dim := dim) (fpCell dim 0) fpAct (List.range (J+1))
       (fun k hk f => by
         have hkM := List.mem_range.mp hk
@@ -2053,7 +2053,7 @@ theorem gidneyForward_correct (F : Nat) (c : Ctx) (dim J : Nat)
     exact congrArg (pureOf dim)
       (vLastAct_band (3*(J+2)) (J+1) (vFwdNat J jx) (by omega) (by omega))
 
-/-- ★★★★★★ **THE TWO HALVES MEET** over a body of two gadget CALLS. -/
+/-- **THE TWO HALVES MEET** over a body of two gadget CALLS. -/
 theorem gidneyForward_meets_its_spec (F : Nat) (c : Ctx) (dim J : Nat)
     (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ)) (hdim : 3*(J+2) ≤ dim)
     (C : BaseCom dim)
@@ -2065,7 +2065,7 @@ theorem gidneyForward_meets_its_spec (F : Nat) (c : Ctx) (dim J : Nat)
   cases hC
   exact gidneyForward_correct F c dim J hNc hdim
 
-/-- ⚠⚠ ANTI-VACUITY: `2 ≤ n`, `3*n ≤ dim` and `hC` discharged together at the SMALLEST legal
+/-- ANTI-VACUITY: `2 ≤ n`, `3*n ≤ dim` and `hC` discharged together at the SMALLEST legal
     setting, `n = 2`, `dim = 6`, with `hC` from the corpus's own lowering. -/
 theorem gidneyForward_row_is_satisfiable (F : Nat) (c : Ctx)
     (hc : c.lookupVar "n" = ((2 : Nat) : ℂ)) :
@@ -2076,21 +2076,21 @@ theorem gidneyForward_row_is_satisfiable (F : Nat) (c : Ctx)
   gidneyForward_meets_its_spec F c 6 0 hc (by omega) _ (gidneyForward_lower 6 0 0)
 
 
-/-! ## §12 ★★★★★ THE SHARED HALF OF THE FOUR **MEASURING** ROWS
+/-! ## §12 THE SHARED HALF OF THE FOUR **MEASURING** ROWS
 
-★ §6–§11 are all `pureOf → pureOf` relabels.  The four rows below (§13–§16) are the lane's RELEASE
+§6–§11 are all `pureOf → pureOf` relabels.  The four rows below (§13–§16) are the lane's RELEASE
 cells: each one measures a carry wire into a record slot and feeds the outcome back through
 `X; CZ; X; X`.  Their output is an honest two-term MIXTURE — `MeasAdderState.StL_release_refuted`
 PROVES that no basis-function ledger entry exists for a release cell — so
 `BasisRail.specTriple_of_basis_relabel`, whose last hypothesis is `c_eval C ρin = pureOf …`,
 CANNOT carry any of them.
 
-★★ **AND THE ROWS ARE STILL TRUE, BECAUSE `specTriple`'s `ensures` IS A *WRITER*.**  A bare writer
+**AND THE ROWS ARE STILL TRUE, BECAUSE `specTriple`'s `ensures` IS A *WRITER*.**  A bare writer
 names a BAND and constrains that band only; the two mixture legs differ exactly at the record slot,
 which every one of these blocks keeps OFF its band by a `requires`.  So what a released row owes is
 one-sided SUPPORT on the band, and that is what the driver below asks for.
 
-⚠ Exactly two things are common to all four and both live here: the `relV` `define` (§12a), which
+Exactly two things are common to all four and both live here: the `relV` `define` (§12a), which
 is the ARITHMETIC of a release, and the support driver (§12b).  Each row still refines the driver
 its own way — §13a takes a bare `satisfiesWriter`, §16f takes an explicit `∃ σ` mixture — so §12b
 is the common denominator, not the only one. -/
@@ -2102,11 +2102,11 @@ open FormalRV.Examples.MeasAdder.Ancilla (OneAt projAt_conj_comm projAt_conj_pro
 open FormalRV.Examples.MeasAdder.Spec (maFix maFix_toBaseCom maFix_fixes_smul_pureOf
   mxInto_chan_mixture)
 
-/-! ### §12a ★★★★★ `relV` — THE RELEASE `define`, PINNED AND READ AS A VALUE
+/-! ### §12a `relV` — THE RELEASE `define`, PINNED AND READ AS A VALUE
 
-⚠ `relV(w,x) = if bit(x,w) = 1 then x - 2^w else x` CLEARS bit `w`; that is the `define` every
+`relV(w,x) = if bit(x,w) = 1 then x - 2^w else x` CLEARS bit `w`; that is the `define` every
 release cell realises, and `BasisRail.flip_eq_xor` is again the bridge from the corpus's
-ARITHMETIC spelling to the bitwise one.  ★ ONE copy — §13, §14, §15 and §16 all read it, and four
+ARITHMETIC spelling to the bitwise one.  ONE copy — §13, §14, §15 and §16 all read it, and four
 copies of the same `_lookup`/`_unfold`/`_value` chain would be four chances to drift. -/
 
 abbrev relVBody : SExpr :=
@@ -2116,7 +2116,7 @@ abbrev relVBody : SExpr :=
 theorem relV_lookup : maDefs.find? (fun p => p.1 == "relV")
     = some ("relV", { params := ["w","x"], body := relVBody }) := rfl
 
-/-- the Nat reading of `relV` — CLEARING one bit.  ★ It is `cxNat w w`, so §4b's `testBit_cxNat`
+/-- the Nat reading of `relV` — CLEARING one bit.  It is `cxNat w w`, so §4b's `testBit_cxNat`
     is the only bit lemma needed. -/
 def relNat (w x : Nat) : Nat := if Nat.testBit x w then x ^^^ 2 ^ w else x
 
@@ -2129,7 +2129,7 @@ theorem testBit_relNat (w x j : Nat) :
   · subst h; simp
   · rw [if_neg h, decide_eq_false (fun hh => h hh.symm)]; simp
 
-/-- ★ a release CLEARS its own wire — the half of `testBit_relNat` the `ensures` cells read at the
+/-- a release CLEARS its own wire — the half of `testBit_relNat` the `ensures` cells read at the
     measured wire. -/
 theorem relNat_bit_self (w x : Nat) : Nat.testBit (relNat w x) w = false := by
   rw [testBit_relNat]; simp
@@ -2150,7 +2150,7 @@ theorem ma_relV_unfold (F : Nat) (c : Ctx) (W X : SExpr) :
   rw [relV_lookup]
   rfl
 
-/-- ★★★ the corpus's ARITHMETIC release IS a bit CLEAR — same `flip_eq_xor` bridge as `flip`, and
+/-- the corpus's ARITHMETIC release IS a bit CLEAR — same `flip_eq_xor` bridge as `flip`, and
     the `true` branch is where `valN_sub`'s `2^w ≤ x` is discharged. -/
 theorem ma_relV_value (F : Nat) (c : Ctx) (W X : SExpr) (w x : Nat)
     (hw : SExpr.evalF maDefs (F+1) c W = (w : ℂ))
@@ -2186,15 +2186,15 @@ theorem ma_relV_value (F : Nat) (c : Ctx) (W X : SExpr) (w x : Nat)
     rw [show relNat w x = x by unfold relNat; rw [hb]; simp]
     exact hvx (F+1)
 
-/-! ### §12b ★★★★★★ THE **MEASURING** DRIVER — a released row is a per-wire SUPPORT claim
+/-! ### §12b THE **MEASURING** DRIVER — a released row is a per-wire SUPPORT claim
 
-⚠⚠ `BasisRail.specTriple_of_basis_relabel` DOES NOT REACH THIS ROW, and that is not a gap in the
+`BasisRail.specTriple_of_basis_relabel` DOES NOT REACH THIS ROW, and that is not a gap in the
 rail: it demands `c_eval C (pureOf …) = pureOf …`, i.e. a PURE output, and this gadget's output is
 a two-term MIXTURE — the record wire `c[cb]` carries the measurement outcome, so the two branches
 differ at that wire.  What survives is `satisfiesWriter`, which constrains only the band the
 `ensures` NAMES; the mixture lives entirely off that band.
 
-★ So the driver here asks for exactly the fact `satisfiesWriter_of_support` consumes, and it is the
+So the driver here asks for exactly the fact `satisfiesWriter_of_support` consumes, and it is the
 same one-sided per-wire statement (`proj w dim b * σ = σ`) the release calculus already produces. -/
 theorem specTriple_of_basis_support
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
@@ -2218,7 +2218,7 @@ theorem specTriple_of_basis_support
     (c_eval_conjTranspose C _ (outer_conjTranspose _)) hc'
 
 
-/-! ## §13 ★★★★★★ `gidneyMeasLastRev` — THE LANE'S FIRST **MEASURING** ROW
+/-! ## §13 `gidneyMeasLastRev` — THE LANE'S FIRST **MEASURING** ROW
 
 ```
 gadget gidneyMeasLastRev[q: 3*i+3, c: cb+1](i, cb):
@@ -2229,18 +2229,18 @@ gadget gidneyMeasLastRev[q: 3*i+3, c: cb+1](i, cb):
 ensures {{ |vMLast(i, x)⟩_q[0, 3*i+3) }}
 ```
 
-★ Every row in §6–§11 is a `pureOf → pureOf` relabel.  **THIS ONE IS NOT, AND CANNOT BE**:
+Every row in §6–§11 is a `pureOf → pureOf` relabel.  **THIS ONE IS NOT, AND CANNOT BE**:
 `MeasAdderState.StL_release_refuted` PROVES that no basis-function ledger entry exists for the
 release cell — `H` makes the outcome genuinely 50/50, the outcome is written to slot `cb`, and NO
 later gate clears it, so the output is an honest two-term mixture.  ⇒ `specTriple_of_basis_relabel`
 is unavailable here and §13a supplies the weaker driver the row actually needs.
 
-★★ **AND THE ROW IS STILL TRUE, BECAUSE `specTriple`'s `ensures` IS A *WRITER*.**  A bare writer
+**AND THE ROW IS STILL TRUE, BECAUSE `specTriple`'s `ensures` IS A *WRITER*.**  A bare writer
 names a BAND and constrains that band only.  The two mixture legs differ exactly at wire `cb`,
 which lies OUTSIDE `q[0, 3*i+3)`; on the band they are the same assignment.  So the obligation is
 one-sided support at each leg, and `satisfiesWriter_of_support` + `writer_proj_support` close it.
 
-⚠ **THE BLOCK'S `requires 3*i + 3 ≤ cb` IS LOAD-BEARING TWICE**, and both are places where the row
+**THE BLOCK'S `requires 3*i + 3 ≤ cb` IS LOAD-BEARING TWICE**, and both are places where the row
 would be FALSE without it:
   1. `mxInto_chan_mixture` demands `f s = false` — a record write is `s := s XOR outcome`, so on a
      slot that is already set the two cancel, the guard reads `false`, and the reset NEVER FIRES.
@@ -2248,28 +2248,28 @@ would be FALSE without it:
   2. the `ensures` cells all have `p.1 < 3*i+3 ≤ cb`, which is what makes the `update … cb true`
      leg agree with the band — i.e. what makes the outcome bit INVISIBLE to the writer.
 
-★ `i` is written `J+1`, which IS the block's `requires 1 ≤ i` — the same device `gidneyLast` (§8)
+`i` is written `J+1`, which IS the block's `requires 1 ≤ i` — the same device `gidneyLast` (§8)
 uses, and what makes the compile-time `if i ≠ 0` reduce STRUCTURALLY so the lowering stays a `rfl`.
 At `i = 0` the prefix would be `CX(2,2)`, a self-loop, and `c_eval_cx_basis`'s `c ≠ t` is exactly
 what rules it out. -/
 
-/-! ### §13a ★★★★★ THE DRIVER FOR A NON-RELABELLING ROW — NOW ON THE RAIL
+/-! ### §13a THE DRIVER FOR A NON-RELABELLING ROW — NOW ON THE RAIL
 
-⚠⚠ `specTriple_of_writer_support` MOVED to `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §6
+`specTriple_of_writer_support` MOVED to `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §6
 (namespace `FormalRV.QParamSpec.BasisMeasChain`) and is exported back to this namespace below, so
 every use site in this file and in the lanes is unchanged and there is exactly ONE definition.
 
 `specTriple_of_basis_relabel` bakes in `c_eval C (pureOf …) = pureOf (act …)`, which a MIXTURE can
 never meet.  This is the same theorem with that conjunct REMOVED: it does the `underBinders` /
 `asWriter` / `toVec_of_isBasis` plumbing and hands the row a bare `satisfiesWriter` goal, which a
-mixture can meet.  ★ It belongs on the rail because nothing in it mentions this lane: it is the
+mixture can meet.  It belongs on the rail because nothing in it mentions this lane: it is the
 entry point EVERY measuring row needs. -/
 
 export FormalRV.QParamSpec.BasisMeasChain (specTriple_of_writer_support)
 
-/-! ### §13b ★★★★★ `vMLast` — THE ARITHMETIC HALF
+/-! ### §13b `vMLast` — THE ARITHMETIC HALF
 
-⚠ `vMLast(i,x) = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, x))`: the prefix `CX`, and then the RELEASE of
+`vMLast(i,x) = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, x))`: the prefix `CX`, and then the RELEASE of
 the carry wire.  `relV` — the arithmetic of that release — is read once in §12a and reused here;
 what is left below is the outer `vMLast` layer and the fuel that carries it. -/
 
@@ -2298,7 +2298,7 @@ theorem ma_vMLast_unfold (F : Nat) (c : Ctx) (I X : SExpr) :
 def vMLastNat (I x : Nat) : Nat :=
   relNat (3*I+2) (cxNat (3*(I-1)+2) (3*I+2) x)
 
-/-- ★★★★★ `vMLast` IS the body of `gidneyMeasLastRev`, as arithmetic.  Six `.app` levels deep —
+/-- `vMLast` IS the body of `gidneyMeasLastRev`, as arithmetic.  Six `.app` levels deep —
     the same depth as `vLast` (§8), because `relV`'s two levels replace `ccxV`'s two. -/
 theorem ma_vMLast_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
     (hI : SExpr.evalF maDefs (F+5) c Ie = (I : ℂ))
@@ -2316,7 +2316,7 @@ theorem ma_vMLast_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
   have eA : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 2)) = ((3*I+2 : Nat) : ℂ) :=
     fun f => valN_add _ _ _ _ _ (3*I) 2 (e3i f) (valN_lit _ _ _ _)
-  -- ⚠ `3*(i-1)+2` is MONUS at `i = 0`; `valN_sub` cannot fire without the block's `requires 1 ≤ i`.
+  -- `3*(i-1)+2` is MONUS at `i = 0`; `valN_sub` cannot fire without the block's `requires 1 ≤ i`.
   have eC : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "i") (.lit 1))) (.lit 2))
       = ((3*(I-1)+2 : Nat) : ℂ) :=
@@ -2339,9 +2339,9 @@ theorem gidneyMeasLastRev_ensures : maGidneyMeasLastRevReq.ensures
     = some { ket := .w (.ketE (.app "vMLast" [.var "i", .var "x"])
         (.range .q (.lit 0) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 3)))) } := rfl
 
-/-! ### §13d ★★★ THE LOWERING, WITH THE COMPILE-TIME BRANCH RESOLVED
+/-! ### §13d THE LOWERING, WITH THE COMPILE-TIME BRANCH RESOLVED
 
-⚠ Note the asymmetry, which is `toBaseCom`'s: the QUBIT indices carry `off`, the RECORD slot `cb`
+Note the asymmetry, which is `toBaseCom`'s: the QUBIT indices carry `off`, the RECORD slot `cb`
 does NOT.  Same shape `mz_lower` records in the Primer lane, and it is why a gadget's `c[cb]` is a
 bare wire in the caller's classical space. -/
 
@@ -2363,7 +2363,7 @@ theorem gidneyMeasLastRev_lower (dim off J CB : Nat) :
 
 /-! ### §13e THE FIXUP IS INERT — borrowed, not re-derived
 
-★ `CZ(a,b)` parses to `Circ.ctrl a (Circ.Rz b (.lit 0))` (`Parser.lean:1281`), so the corpus's
+`CZ(a,b)` parses to `Circ.ctrl a (Circ.Rz b (.lit 0))` (`Parser.lean:1281`), so the corpus's
 `X(3i+1); CZ(3i,3i+1); X(3i+1)` IS `MeasAdderState.maFix (3i) (3i+1)` — the same `Circ`, and
 `maFix_fixes_smul_pureOf` is the same theorem.  Nothing about the phase is re-proved here. -/
 
@@ -2388,14 +2388,14 @@ theorem mlrFix_fixes (dim I : Nat) (hd : 3*I+1 < dim) (z : ℂ) (g : Nat → Boo
   simp only [Nat.zero_add] at h
   exact h
 
-/-! ### §13f ★★★★★★ THE ROW
+/-! ### §13f THE ROW
 
-★ Three steps and nothing else: the prefix `CX` relabels (§2 + §4c), `mxInto_chan_mixture` runs the
+Three steps and nothing else: the prefix `CX` relabels (§2 + §4c), `mxInto_chan_mixture` runs the
 release EXACTLY (it is stated on the LOWERED term, so it is genv-free and citable here), and the
 released assignment IS the band write of the `ensures` value (§9c's `update_writeBits_range`, whose
 `hO` comes from `testBit_relNat`).
 
-⚠ `mxInto_chan_mixture` wants the `when` body as `Com.useq Pc (X q)`; the parser right-nests, so
+`mxInto_chan_mixture` wants the `when` body as `Com.useq Pc (X q)`; the parser right-nests, so
 the lowered body is `A ⨾ (B ⨾ (C ⨾ D))`.  The two `Com`s are NOT equal — but `c_eval` of both
 reduces to `c_eval D ∘ c_eval C ∘ c_eval B ∘ c_eval A`, so the `have hmix : … := …` below is a
 DEFEQ re-association and no `c_useq_assoc` rewriting is needed. -/
@@ -2447,13 +2447,13 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
       (fun _ => false) = g0 := by
     simp only [basisOf, wires_range_zero maDefs (F+6) cc _ (3*I+3) (hN (F+6)),
                valN_toN (hvx (F+6)), hg0]
-  -- ⚠ `3*(I-1)+2 ≠ 3*I+2` is `requires 1 ≤ i`: at `i = 0` the monus aliases control onto target.
+  -- `3*(I-1)+2 ≠ 3*I+2` is `requires 1 ≤ i`: at `i = 0` the monus aliases control onto target.
   have hcx : c_eval (Com.embedU (BaseUCom.CNOT (3*(I-1)+2) (3*I+2)) : BaseCom dim)
       (pureOf dim g0) = pureOf dim g1 := by
     rw [show pureOf dim g0 = f_to_vec dim g0 * (f_to_vec dim g0)ᴴ from rfl,
         c_eval_cx_basis dim (3*(I-1)+2) (3*I+2) (by omega) (by omega) (by omega) g0]
     exact congrArg (pureOf dim) (cxAct_band (3*I+3) (3*(I-1)+2) (3*I+2) jx (by omega) (by omega))
-  -- ★ THE RECORD SLOT STARTS CLEAR.  This IS `requires 3*i+3 ≤ cb`.
+  -- THE RECORD SLOT STARTS CLEAR.  This IS `requires 3*i+3 ≤ cb`.
   have hg1cb : g1 CB = false := by rw [hg1, writeBits_range, if_neg (by omega)]
   -- the release, exactly — a TWO-TERM MIXTURE, not a `pureOf`
   have hmix : c_eval
@@ -2497,7 +2497,7 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
     show c_eval _ (c_eval (Com.embedU (BaseUCom.CNOT (3*(I-1)+2) (3*I+2)) : BaseCom dim)
       (pureOf dim g0)) = _
     rw [hcx, hmix, hclear]
-  -- ⚠ the residual `underBinders … []` is DEFINITIONALLY the body but `rw` cannot see through it.
+  -- the residual `underBinders … []` is DEFINITIONALLY the body but `rw` cannot see through it.
   show satisfiesWriter maDefs (F+6) cc dim _ _
   rw [hin, hchan]
   have hcells : ∀ p ∈ writerCells maDefs (F+6) cc
@@ -2508,7 +2508,7 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
   refine satisfiesWriter_of_support maDefs (F+6) cc dim _ _ ?_ ?_
   · -- Hermiticity: each leg is an outer product and `1/2` is real
     simp [pureOf, Matrix.conjTranspose_add, Matrix.conjTranspose_smul, Matrix.conjTranspose_mul]
-  · -- one-sided support, leg by leg.  ★ the `cb`-leg agrees BECAUSE `p.1 < 3*i+3 ≤ cb`.
+  · -- one-sided support, leg by leg.  the `cb`-leg agrees BECAUSE `p.1 < 3*i+3 ≤ cb`.
     rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
         writer_proj_support maDefs (F+6) cc dim _ rfl (update h0 CB true) (by
           intro p hp
@@ -2524,7 +2524,7 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
           rw [hh0, writeBits_range, if_pos hlt]
           exact hval.symm)]
 
-/-! ### §13g ★★★★★★ THE TWO HALVES MEET -/
+/-! ### §13g THE TWO HALVES MEET -/
 
 theorem gidneyMeasLastRev_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)
     (hIc : c.lookupVar "i" = ((J+1 : Nat) : ℂ))
@@ -2539,7 +2539,7 @@ theorem gidneyMeasLastRev_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)
   cases hC
   exact gidneyMeasLastRev_correct F c dim (J+1) CB hIc (by omega) hdim hcbd hcb
 
-/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `1 ≤ i`, `3*i+3 ≤ dim`, `cb+1 ≤ dim`, `3*i+3 ≤ cb`, the
+/-- **THE ANTI-VACUITY WITNESS.**  `1 ≤ i`, `3*i+3 ≤ dim`, `cb+1 ≤ dim`, `3*i+3 ≤ cb`, the
     `Ctx` binding for `i` and `hC` are ALL discharged together at a CONCRETE point, and `hC` is
     SUPPLIED by the corpus's own lowering rather than assumed — so no circuit hypothesis and no
     context hypothesis survives.  `i = 1`, `cb = 6`, `dim = 7`. -/
@@ -2554,7 +2554,7 @@ theorem gidneyMeasLastRev_row_is_satisfiable (F : Nat) :
     gidneyMeasLastRev_meets_its_spec F { vars := [("i", ((1 : Nat) : ℂ))] } 7 0 6
       rfl (by omega) (by omega) (by omega) _ (gidneyMeasLastRev_lower 7 0 0 6)⟩
 
-/-- ⚠⚠ **AND THE WITNESS IS NOT AT A DEGENERATE PARAMETER.**  A witness whose loop range is empty
+/-- **AND THE WITNESS IS NOT AT A DEGENERATE PARAMETER.**  A witness whose loop range is empty
     or whose cell aliases itself proves nothing; each clause below rules one of those out.
 
   * `i = 1` is the SMALLEST value `requires 1 ≤ i` admits, and it is exactly where the prefix
@@ -2576,16 +2576,16 @@ theorem gidneyMeasLastRev_witness_is_not_degenerate :
     · show relNat _ (cxNat _ _ _) = _
       decide
 
-/-- ⚠ **THE RELEASE IS LOAD-BEARING IN THE `ensures`, NOT DECORATION.**  A proof that stopped after
+/-- **THE RELEASE IS LOAD-BEARING IN THE `ensures`, NOT DECORATION.**  A proof that stopped after
     the prefix `CX` would be about `cxNat`, and `cxNat` DISAGREES with `vMLast` on the released
     wire — so it would not meet this block's cells. -/
 theorem gidneyMeasLastRev_release_is_load_bearing :
     Nat.testBit (vMLastNat 1 4) 5 ≠ Nat.testBit (cxNat 2 5 4) 5 := by decide
 
 
-/-- ⚠⚠ **THE `requires` THIS ROW LEANS ON, PINNED TO THE PARSE.**  `hcb : 3*i+3 ≤ cb` is not an
+/-- **THE `requires` THIS ROW LEANS ON, PINNED TO THE PARSE.**  `hcb : 3*i+3 ≤ cb` is not an
     assumption the row invented: `6605c469` put the record-band separation into the `.prog` and the
-    fourth conjunct below IS it.  ★ A `rfl`, so it goes RED if the conjunct is ever dropped — which
+    fourth conjunct below IS it.  A `rfl`, so it goes RED if the conjunct is ever dropped — which
     matters because `specTriple` does not read `requires` at all, so nothing else in this file
     would notice (`the-obligation-must-BE-the-parse-not-a-lean-def`). -/
 theorem gidneyMeasLastRev_requires_pinned : maGidneyMeasLastRevReq.requires
@@ -2599,7 +2599,7 @@ theorem gidneyMeasLastRev_requires_pinned : maGidneyMeasLastRevReq.requires
               (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.var "i")) (SExpr.lit 3))
               (SExpr.var "cb")))) := rfl
 
-/-! ## §14 ★★★★★★ `gidneyMeasInteriorRev` — THE **INTERIOR** RELEASE CELL
+/-! ## §14 `gidneyMeasInteriorRev` — THE **INTERIOR** RELEASE CELL
 
 ```
 gadget gidneyMeasInteriorRev[q: 3*i+5, c: cb+1](i, cb):
@@ -2612,14 +2612,14 @@ gadget gidneyMeasInteriorRev[q: 3*i+5, c: cb+1](i, cb):
 ensures {{ |vMInt(i, x)⟩_q[0, 3*i+5) }}
 ```
 
-★ §13 is this gadget's LAST-cell sibling: one prefix `CX` there, THREE here, and the same release
-tail.  ⚠ The two rows do NOT share a proof shape, and that is deliberate — §13 evaluates the
+§13 is this gadget's LAST-cell sibling: one prefix `CX` there, THREE here, and the same release
+tail.  The two rows do NOT share a proof shape, and that is deliberate — §13 evaluates the
 release to an explicit two-term mixture (`mxInto_chan_mixture`) and then supports each leg, while
 this one never names the mixture at all: it transports a per-wire READING through the whole tail
 (§14c) and hands §12b one support fact per wire of the band.  The second route is the one that
 scales to a band whose width is symbolic, which is why it is here and not there.
 
-★ `1 ≤ i` is the block's `requires`, and it is what stops `3*(i-1)+2` from collapsing onto its own
+`1 ≤ i` is the block's `requires`, and it is what stops `3*(i-1)+2` from collapsing onto its own
 target by MONUS — at `i = 0` the third prefix gate would be the self-loop `CX(2,2)`
 (`gidney-adder-n1-emits-cx-self-loop`). -/
 
@@ -2638,7 +2638,7 @@ theorem mIntRev_ensures : maGidneyMeasInteriorRevReq.ensures
 
 /-! ### §14b THE `define` TABLE — `vMInt`, READ
 
-⚠ `vMInt` is the `define` no shipped row had needed before this one; `relV` is read once in §12a,
+`vMInt` is the `define` no shipped row had needed before this one; `relV` is read once in §12a,
 and the other four (`bit`/`flip`/`xorInto`/`cxV`) are already read by §5 and reused verbatim. -/
 
 abbrev vMIntBody : SExpr :=
@@ -2675,7 +2675,7 @@ theorem ma_vMInt_unfold (F : Nat) (c : Ctx) (I X : SExpr) :
   rw [vMInt_lookup]
   rfl
 
-/-- ★★★★★ `vMInt` IS the body of `gidneyMeasInteriorRev`, as arithmetic — the three prefix `CX`s
+/-- `vMInt` IS the body of `gidneyMeasInteriorRev`, as arithmetic — the three prefix `CX`s
     and then the release of the carry wire.  Eight `.app` levels deep, exactly like `vInt`. -/
 theorem ma_vMInt_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
     (hI : SExpr.evalF maDefs (F+7) c Ie = (I : ℂ))
@@ -2718,9 +2718,9 @@ theorem ma_vMInt_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
     (cxNat (3*I+2) (3*(I+1)) (cxNat (3*I+2) (3*(I+1)+1) x)) (eC (F+5)) (eA (F+5)) h2
   exact ma_relV_value (F+5) c' _ _ (3*I+2) _ (eA (F+6)) h3
 
-/-! ### §14c ★★★★★ THE READING CALCULUS — `proj w dim v * σ = σ`, TRANSPORTED
+/-! ### §14c THE READING CALCULUS — `proj w dim v * σ = σ`, TRANSPORTED
 
-★ `Grover.ZeroAt` is this at `v = false` and `FormalRV.Examples.MeasAdder.Ancilla.OneAt` at `v = true`; the row needs
+`Grover.ZeroAt` is this at `v = false` and `FormalRV.Examples.MeasAdder.Ancilla.OneAt` at `v = true`; the row needs
 it at an ARBITRARY bit, on every wire of a `3*i+5`-wide band, so it is stated once over `v`. -/
 
 /-- a gate that does not touch `w` carries the reading. -/
@@ -2731,8 +2731,8 @@ theorem rd_embedU_fresh (dim w : Nat) (v : Bool) (u : BaseUCom dim)
   FormalRV.Examples.MeasAdder.Ancilla.projAt_conj_comm dim w v (uc_eval u)
     (FormalRV.SQIRPort.pad_u_comm_uc_eval_of_fresh w u hfr _) ρ h
 
-/-- ★★★ **`proj w` COMMUTES WITH A `controlled_Rz` AT *EVERY* WIRE, INCLUDING ITS TARGET.**
-    ⚠ `FormalRV.Examples.Grover.Spec.proj_comm_controlled_Rz` carries `q ≠ ct` and therefore cannot see the target wire —
+/-- **`proj w` COMMUTES WITH A `controlled_Rz` AT *EVERY* WIRE, INCLUDING ITS TARGET.**
+    `FormalRV.Examples.Grover.Spec.proj_comm_controlled_Rz` carries `q ≠ ct` and therefore cannot see the target wire —
     which is the one this gadget's `CZ(3*i, 3*i+1)` fixup needs.  Both matrices are DIAGONAL in the
     computational basis (each scales `f_to_vec f` by a scalar), and scalars commute. -/
 theorem rd_proj_comm_crz (dim w cq ct : Nat) (hw : w < dim) (hcq : cq < dim) (hct : ct < dim)
@@ -2794,7 +2794,7 @@ theorem rd_meas_other (dim w r : Nat) (v : Bool) (c1 c0 : BaseCom dim) (hwr : w 
 /-! ### §14d THE GADGET'S TWO HALVES, AS `BaseCom`s -/
 
 /-- the fixup the record slot drives — `X(3i+1); CZ(3i,3i+1); X(3i+1); X(3i+2)`, lowered.
-    ⚠ `CZ` is `.ctrl a (.Rz b 0)`, so it lowers to the FIVE-GATE `controlled_Rz` sandwich; there is
+    `CZ` is `.ctrl a (.Rz b 0)`, so it lowers to the FIVE-GATE `controlled_Rz` sandwich; there is
     no `Z` in `BaseUCom` and no `Gate` arm for it. -/
 noncomputable def fixCom (dim Q0 Q1 A : Nat) (lam : ℝ) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.X Q1))
@@ -2807,7 +2807,7 @@ noncomputable def relCom (dim Q0 Q1 A CB : Nat) (lam : ℝ) : BaseCom dim :=
     (Com.useq (Com.meas A (Com.embedU (BaseUCom.X CB)) Com.cskip)
       (Com.meas CB (fixCom dim Q0 Q1 A lam) Com.cskip))
 
-/-- ★★★★★ **THE FIXUP IS THE IDENTITY ON EVERY READING OFF THE CARRY WIRE.**
+/-- **THE FIXUP IS THE IDENTITY ON EVERY READING OFF THE CARRY WIRE.**
     The `X(Q1) … X(Q1)` pair flips the reading and flips it back, and the `CZ` between them is
     DIAGONAL, so it never disturbs either — which is exactly why the corpus can write the fixup as
     a phase correction and still claim a basis `ensures`. -/
@@ -2832,7 +2832,7 @@ theorem rd_fix (dim Q0 Q1 A w : Nat) (v : Bool) (lam : ℝ)
     have h2 := rd_crz dim w Q0 Q1 hw hQ0 hQ1 hQ01 v lam _ h1
     exact rd_embedU_fresh dim w v (BaseUCom.X Q1) hwQ1 _ h2
 
-/-- ★★★★★ …and so is the whole release tail, at every wire other than the carry and the slot. -/
+/-- …and so is the whole release tail, at every wire other than the carry and the slot. -/
 theorem rd_rel (dim Q0 Q1 A CB w : Nat) (v : Bool) (lam : ℝ)
     (hw : w < dim) (hQ0 : Q0 < dim) (hQ1 : Q1 < dim) (hQ01 : Q0 ≠ Q1)
     (hwA : w ≠ A) (hwCB : w ≠ CB)
@@ -2851,7 +2851,7 @@ theorem rd_rel (dim Q0 Q1 A CB w : Nat) (v : Bool) (lam : ℝ)
     (fun σ hσ => rd_fix dim Q0 Q1 A w v lam hw hQ0 hQ1 hQ01 hwA σ hσ)
     (fun _ hσ => hσ) _ h1
 
-/-- ★★★★★★ **THE CARRY WIRE IS RELEASED.**  `FormalRV.Examples.MeasAdder.Ancilla.zeroAt_release_cell` verbatim; the
+/-- **THE CARRY WIRE IS RELEASED.**  `FormalRV.Examples.MeasAdder.Ancilla.zeroAt_release_cell` verbatim; the
     only thing this row owes is that THIS fixup clears a `|1⟩` carry, which is `X(A)` at the end
     with three carry-fresh gates before it. -/
 theorem rd_rel_carry (dim Q0 Q1 A CB : Nat) (lam : ℝ)
@@ -2877,7 +2877,7 @@ theorem rd_rel_carry (dim Q0 Q1 A CB : Nat) (lam : ℝ)
 /-! ### §14e the ensures band, as a SUPPORT obligation -/
 
 /-- the `ketE` counterpart of `satisfiesWriter_ketConst_of_support` — a `|e⟩` band supports as soon
-    as every one of its cells does.  ⚠ `writer_proj_support` states this only at `pureOf`, and the
+    as every one of its cells does.  `writer_proj_support` states this only at `pureOf`, and the
     output of a MEASURING gadget is not a `pureOf`. -/
 theorem writer_ketE_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (e : SExpr) (band : Band) (σ : DensityMat dim)
@@ -2904,7 +2904,7 @@ theorem vMIntNat_bit_off (I x j : Nat) (hj : j ≠ 3*I+2) :
     Nat.testBit (vMIntNat I x) j = Nat.testBit (vM3 I x) j := by
   rw [vMIntNat_eq, testBit_relNat, if_neg hj]
 
-/-! ### §14g ★★★ THE LOWERING, PINNED BY `rfl` -/
+/-! ### §14g THE LOWERING, PINNED BY `rfl` -/
 
 theorem mIntRev_lower (dim off I CB : Nat) :
     (FormalRV.QParam.elabAt maGadgets [] 8 [("i", I), ("cb", CB)]
@@ -2917,7 +2917,7 @@ theorem mIntRev_lower (dim off I CB : Nat) :
            (relCom dim (off+(3*I)) (off+(3*I+1)) (off+(3*I+2)) CB
              (-(Real.pi / (2:ℝ)^(0:ℕ))))))) := rfl
 
-/-! ### §14h ★★★★★★ THE ROW -/
+/-! ### §14h THE ROW -/
 
 set_option maxHeartbeats 1000000 in
 theorem gidneyMeasInteriorRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
@@ -2953,7 +2953,7 @@ theorem gidneyMeasInteriorRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
       (fun _ => false) = writeBits (List.range (3*I+5)) jx (fun _ => false) := by
     simp only [basisOf, wires_range_zero maDefs (F+8) cc _ (3*I+5) (hN (F+8)),
                valN_toN (hvx (F+8))]
-  -- ⚠ the residual `underBinders … []` is DEFINITIONALLY the body but `rw` cannot see through it.
+  -- the residual `underBinders … []` is DEFINITIONALLY the body but `rw` cannot see through it.
   show Writer.proj maDefs (F+8) cc dim
       (Writer.ketE (SExpr.app "vMInt" [SExpr.var "i", SExpr.var "x"])
         (Band.range Space.q (SExpr.lit 0)
@@ -3036,7 +3036,7 @@ theorem gidneyMeasInteriorRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
       (by omega) (by omega) (by omega) (by omega) hpA (by omega) _
       (pad_u_pureOf dim p.1 _ _ (by omega) (hG3 p.1 hlt))
 
-/-- ★★★★★★ **THE TWO HALVES MEET**, parametrically — the row is about the circuit the FILE
+/-- **THE TWO HALVES MEET**, parametrically — the row is about the circuit the FILE
     lowers to, not about a hand-built `Com`. -/
 theorem gidneyMeasInteriorRev_meets_its_spec (F : Nat) (c : Ctx) (dim I CB : Nat)
     (hIc : c.lookupVar "i" = (I : ℂ)) (hI1 : 1 ≤ I) (hdim : 3*I+5 ≤ dim)
@@ -3050,31 +3050,31 @@ theorem gidneyMeasInteriorRev_meets_its_spec (F : Nat) (c : Ctx) (dim I CB : Nat
   cases hC
   simpa using gidneyMeasInteriorRev_correct F c dim I CB hIc hI1 hdim hCB hCBd
 
-/-! ### §14i ⚠⚠ ANTI-VACUITY — THE WITNESS, AND WHY `i = 1` IS NOT DEGENERATE
+/-! ### §14i ANTI-VACUITY — THE WITNESS, AND WHY `i = 1` IS NOT DEGENERATE
 
-★ `i = 1` is the SMALLEST parameter the block admits (`requires 1 ≤ i`) and it already exercises a
+`i = 1` is the SMALLEST parameter the block admits (`requires 1 ≤ i`) and it already exercises a
 REAL cell: the gadget's six wires are `3*(i-1)+2, 3*i, 3*i+1, 3*i+2, 3*(i+1), 3*(i+1)+1`, which at
 `i = 1` are `2, 3, 4, 5, 6, 7` — PAIRWISE DISTINCT.  So all three prefix `CX`s move a bit between
 two different wires, the `CZ` has distinct control and target, and the carry wire `5` is genuinely
 written by `CX(2,5)` before it is measured.
-⚠ At `i = 0` — which the `requires` forbids — `3*(i-1)+2` is MONUS and evaluates to `2`, aliasing
+At `i = 0` — which the `requires` forbids — `3*(i-1)+2` is MONUS and evaluates to `2`, aliasing
 the carry wire with its own control and emitting a self-loop `CX(2,2)`
 (`gidney-adder-n1-emits-cx-self-loop`).  That is the degeneracy this witness must avoid, and `1 ≤ i`
 is exactly what rules it out.
-⚠ `cb = 8` and `dim = 9` are likewise the SMALLEST admissible: `cb` must clear the `3*i+5 = 8`-wide
+`cb = 8` and `dim = 9` are likewise the SMALLEST admissible: `cb` must clear the `3*i+5 = 8`-wide
 band (§14j) and `cb + 1 ≤ dim`. -/
 
-/-- ⚠ the six wires at `i = 1` really are six DIFFERENT wires — no aliasing, no self-loop. -/
+/-- the six wires at `i = 1` really are six DIFFERENT wires — no aliasing, no self-loop. -/
 theorem mIntRev_witness_wires_distinct :
     [3*(1-1)+2, 3*1, 3*1+1, 3*1+2, 3*(1+1), 3*(1+1)+1] = [2,3,4,5,6,7]
     ∧ ([2,3,4,5,6,7] : List Nat).Nodup := by
   refine ⟨rfl, by decide⟩
 
-/-- ⚠ …and the cell is not the identity on values: bit `5` is set on input and CLEARED on output,
+/-- …and the cell is not the identity on values: bit `5` is set on input and CLEARED on output,
     and the two `CX` targets `6`,`7` really receive it.  `32 = 2^5`, `192 = 2^6 + 2^7`. -/
 theorem mIntRev_witness_cell_acts : vMIntNat 1 32 = 192 := by decide
 
-/-- ⚠⚠ **THE ANTI-VACUITY WITNESS**, at `i = 1`, `cb = 8`, `dim = 9` — and the lowering is
+/-- **THE ANTI-VACUITY WITNESS**, at `i = 1`, `cb = 8`, `dim = 9` — and the lowering is
     SUPPLIED by `mIntRev_lower` rather than assumed, so the row is a theorem about the circuit the
     file really parses to. -/
 theorem gidneyMeasInteriorRev_row_is_satisfiable (F : Nat) :
@@ -3090,7 +3090,7 @@ theorem gidneyMeasInteriorRev_row_is_satisfiable (F : Nat) :
     (mIntRev_lower 9 0 1 8)
 
 
-/-! ### §14j ⚠⚠ **THE `requires` OF THIS BLOCK — AND THE DEFECT IT USED TO CARRY**
+/-! ### §14j **THE `requires` OF THIS BLOCK — AND THE DEFECT IT USED TO CARRY**
 
 `6605c469` added a record-band separation conjunct to the reverse-sweep blocks —
 `gidneyMeasLastRev` (`3*i + 3 ≤ cb`), `gidneyMeasFirstRev` (`5 ≤ cb`), `measANDNRelease`
@@ -3104,7 +3104,7 @@ EXACTLY the `hCB` hypothesis §14h assumes.
 ⇒ the row assumes nothing the block does not promise, so a `specSat`-level composition — which
 DOES read `requires`, unlike `specTriple` — can discharge it.
 
-★ THE PIN IS A `rfl` ON THE PARSE.  If the conjunct is ever dropped again this goes RED, which is
+THE PIN IS A `rfl` ON THE PARSE.  If the conjunct is ever dropped again this goes RED, which is
 the only durable form the observation can take: at `cb = 3*(i+1)+1` the record write would land on
 a wire the gadget's first `CX` has just written, the fixup would be selected by a DATA bit rather
 than by the outcome, and both the `ensures` and the release would fail on the general input. -/
@@ -3120,15 +3120,15 @@ theorem mIntRev_requires_pinned : maGidneyMeasInteriorRevReq.requires
               (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.var "i")) (SExpr.lit 5))
               (SExpr.var "cb")))) := rfl
 
-/-- ⚠ …and the §14i witness point really is admitted by ALL FOUR conjuncts, read as arithmetic:
-    `i = 1`, `cb = 8`, `dim = 9`.  ★ Paired with `mIntRev_requires_pinned` — which says the parsed
+/-- …and the §14i witness point really is admitted by ALL FOUR conjuncts, read as arithmetic:
+    `i = 1`, `cb = 8`, `dim = 9`.  Paired with `mIntRev_requires_pinned` — which says the parsed
     `requires` IS these four comparisons — this is what makes §14i a point of the block and not a
-    point outside it (`unsatisfiable-hypothesis-passes-every-gate`).  ⚠ `cb = 8` and `dim = 9` are
+    point outside it (`unsatisfiable-hypothesis-passes-every-gate`).  `cb = 8` and `dim = 9` are
     the SMALLEST admissible: `cb` must clear the `3*i+5 = 8`-wide band and `cb + 1 ≤ dim`. -/
 theorem mIntRev_witness_meets_the_requires :
     1 ≤ 1 ∧ 3*1+5 ≤ 9 ∧ 8+1 ≤ 9 ∧ 3*1+5 ≤ (8:Nat) := by decide
 
-/-! ## §15 ★★★★★★ `gidneyMeasFirstRev` — THE **FIRST** RELEASE CELL, AND THE ONLY ONE AT
+/-! ## §15 `gidneyMeasFirstRev` — THE **FIRST** RELEASE CELL, AND THE ONLY ONE AT
 LITERAL WIRES
 
 ```
@@ -3141,17 +3141,17 @@ gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
 ensures {{ |vMFirst(x)⟩_q[0, 5) }}
 ```
 
-★ The reverse-sweep counterpart of §6's `gidneyFirst`: five literal wires, no `i`, so the band can
-be ENUMERATED and the row reads back cell by cell exactly as §6 does.  ⚠ What it does NOT share
+The reverse-sweep counterpart of §6's `gidneyFirst`: five literal wires, no `i`, so the band can
+be ENUMERATED and the row reads back cell by cell exactly as §6 does.  What it does NOT share
 with §6 is the channel — the `H(2)`/measure/feed-forward makes the output a mixture, so the row
 runs on §12b's support driver and on the release calculus below, not on
 `specTriple_of_basis_relabel`.
 
-⚠ `5 ≤ cb` is the block's `requires` and it is LOAD-BEARING: `zeroAt_release_cell` needs the record
+`5 ≤ cb` is the block's `requires` and it is LOAD-BEARING: `zeroAt_release_cell` needs the record
 slot to start at `|0⟩`, and the `assumes` band writes `x`'s bits over wires `0..4`.  §15g CONTROL 2
 exhibits the dirty slot at `cb = 2`.
 
-⚠⚠ **THE ROW STEM MUST BE THE BLOCK NAME.**  This row was developed as `gmfr_*`;
+**THE ROW STEM MUST BE THE BLOCK NAME.**  This row was developed as `gmfr_*`;
 `scripts/surveys/survey_basis_rows.py` matches a `.prog` block to its `<blockName>_correct` theorem through
 an explicit ALIAS table and NOTHING ELSE, so an abbreviated stem does not inflate the ledger — it
 silently DEFLATES it, and the row reads as unproved.  Spelled out, it counts. -/
@@ -3202,10 +3202,10 @@ theorem readsAt_pureOf (dim q : Nat) (f : BasisFn) (hq : q < dim) :
   rw [f_to_vec_proj_eq dim q hq (f q) f rfl]
   rfl
 
-/-- ★★★★★★ **A `controlled_Rz` IS DIAGONAL, SO IT COMMUTES WITH EVERY COMPUTATIONAL-BASIS READING
+/-- **A `controlled_Rz` IS DIAGONAL, SO IT COMMUTES WITH EVERY COMPUTATIONAL-BASIS READING
 — INCLUDING AT ITS OWN CONTROL AND TARGET.**
 
-⚠ This is the one operator fact the row needed and the tree did not have in this form.  The corpus's
+This is the one operator fact the row needed and the tree did not have in this form.  The corpus's
 `CZ(0,1)` lowers (`GateLangLower.lean:133`, the `.ctrl q (.Rz t k)` arm) to exactly
 `SQIRPort.controlled_Rz 0 1 (-(π/2^0))`, and `BaseUCom.is_fresh` is FALSE at wires `0` and `1` — so
 `pad_u_comm_uc_eval_of_fresh` cannot carry a reading of wire `0` or `1` past the correction.
@@ -3308,7 +3308,7 @@ noncomputable abbrev gmfrCom (dim CB : Nat) : BaseCom dim :=
         (Com.useq (Com.meas 2 (Com.embedU (BaseUCom.X CB)) Com.cskip)
           (Com.meas CB (gmfrFix dim) Com.cskip))))
 
-/-- ★★★ **`gidneyMeasFirstRev` LOWERS TO `gmfrCom`.**  ⚠ Note the asymmetry, which is
+/-- **`gidneyMeasFirstRev` LOWERS TO `gmfrCom`.**  Note the asymmetry, which is
     `toBaseCom`'s: the QUBIT index carries `off`, the RECORD index does not
     (`GateLangLower.lean:108`), so the slot is the bare `CB`. -/
 theorem gidneyMeasFirstRev_lower (dim off CB : Nat) :
@@ -3358,7 +3358,7 @@ theorem gmfrFix_reads_one (dim : Nat) (v : Bool) (h0 : (0:Nat) < dim) (h1 : (1:N
           (readsAt_X_flip dim 1 v σ h)))
   rwa [Bool.not_not] at step
 
-/-- ★ …and at the MEASURED wire `2` it clears the carry — this is `hF` of
+/-- …and at the MEASURED wire `2` it clears the carry — this is `hF` of
     `zeroAt_release_cell`, and the only place the correction's `X(2)` is used. -/
 theorem gmfrFix_release (dim : Nat) (h0 : (0:Nat) < dim) (h1 : (1:Nat) < dim) (h2 : (2:Nat) < dim)
     (σ : DensityMat dim) (h : OneAt dim 2 σ) : ZeroAt dim 2 (c_eval (gmfrFix dim) σ) := by
@@ -3375,10 +3375,10 @@ measurement outcomes and the record wire `CB` carries the outcome.  What survive
 `satisfiesWriter`'s ONE-SIDED support on the band the `ensures` names, which is exactly
 `satisfiesWriter_of_support`. -/
 
-/-! ### §15f ★★★★★★ THE ROW -/
+/-! ### §15f THE ROW -/
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★★★ **`gidneyMeasFirstRev` MEETS ITS `ensures`.**
+/-- **`gidneyMeasFirstRev` MEETS ITS `ensures`.**
 
 The `assumes` is a five-wire basis band; the channel measures wire `2` and feeds the outcome back
 through `X(1); CZ(0,1); X(1); X(2)`.  Wires `0`,`1`,`3`,`4` are carried by `ReadsAt` — the two
@@ -3412,7 +3412,7 @@ theorem gidneyMeasFirstRev_correct (F : Nat) (c : Ctx) (dim CB : Nat)
       (fun _ => false) = writeBits [0,1,2,3,4] xv (fun _ => false) := by
     simp only [basisOf, hwir, valN_toN (hvx (F+7))]
   rw [hin, writer_ketE_is_padBand, hwir, hV]
-  -- ★ the input assignment, read back
+  -- the input assignment, read back
   set g : BasisFn := writeBits [0,1,2,3,4] xv (fun _ => false) with hg
   have g0 : g 0 = Nat.testBit xv 0 := wb5_0 xv
   have g1 : g 1 = Nat.testBit xv 1 := wb5_1 xv
@@ -3420,7 +3420,7 @@ theorem gidneyMeasFirstRev_correct (F : Nat) (c : Ctx) (dim CB : Nat)
   have g3 : g 3 = Nat.testBit xv 3 := wb5_3 xv
   have g4 : g 4 = Nat.testBit xv 4 := wb5_4 xv
   have gCB : g CB = false := wb5_hi xv CB hcb
-  -- ★ the two CNOTs relabel
+  -- the two CNOTs relabel
   set f1 : BasisFn := update g 4 (xor (g 4) (g 2)) with hf1
   set f2 : BasisFn := update f1 3 (xor (f1 3) (f1 2)) with hf2
   have e20 : f2 0 = Nat.testBit xv 0 := by simp only [hf2, hf1, update]; simp [g0]
@@ -3438,7 +3438,7 @@ theorem gidneyMeasFirstRev_correct (F : Nat) (c : Ctx) (dim CB : Nat)
     c_eval_cx_basis dim 2 4 d2 d4 (by omega) g
   have hc2 : c_eval (Com.embedU (BaseUCom.CNOT 2 3)) (pureOf dim f1) = pureOf dim f2 :=
     c_eval_cx_basis dim 2 3 d2 d3 (by omega) f1
-  -- ★ so the whole channel is the RELEASE PAIR run on `H(2)` applied to a pure basis state
+  -- so the whole channel is the RELEASE PAIR run on `H(2)` applied to a pure basis state
   have hCeval : c_eval (gmfrCom dim CB) (pureOf dim g)
       = c_eval (Com.useq (Com.meas 2 (Com.embedU (BaseUCom.X CB)) Com.cskip)
                   (Com.meas CB (gmfrFix dim) Com.cskip))
@@ -3449,19 +3449,19 @@ theorem gidneyMeasFirstRev_correct (F : Nat) (c : Ctx) (dim CB : Nat)
     rw [hc1, hc2]
   rw [hCeval]
   set ρH : DensityMat dim := c_eval (Com.embedU (BaseUCom.H 2)) (pureOf dim f2) with hρH
-  -- ★ the record slot is clean, which is what `5 ≤ cb` buys
+  -- the record slot is clean, which is what `5 ≤ cb` buys
   have hclean : ZeroAt dim CB ρH := by
     have hb : ReadsAt dim CB (f2 CB) (pureOf dim f2) := readsAt_pureOf dim CB f2 dCB
     rw [e2CB] at hb
     have nCB2 : CB ≠ 2 := by omega
     exact readsAt_embedU_fresh dim CB false (BaseUCom.H 2) nCB2 _ hb
-  -- ★ the RELEASE — wire 2 comes back to |0⟩
+  -- the RELEASE — wire 2 comes back to |0⟩
   have hrel : ZeroAt dim 2
       (c_eval (Com.useq (Com.meas 2 (Com.embedU (BaseUCom.X CB)) Com.cskip)
                 (Com.meas CB (gmfrFix dim) Com.cskip)) ρH) :=
     zeroAt_release_cell dim 2 CB (by omega) (gmfrFix dim)
       (fun σ hσ => gmfrFix_release dim d0 d1 d2 σ hσ) ρH hclean
-  -- ★ the four DATA wires ride through untouched
+  -- the four DATA wires ride through untouched
   have hdata : ∀ w : Nat, w < dim → w ≠ 2 → w ≠ CB →
       (∀ σ : DensityMat dim, ReadsAt dim w (f2 w) σ →
          ReadsAt dim w (f2 w) (c_eval (gmfrFix dim) σ)) →
@@ -3482,7 +3482,7 @@ theorem gidneyMeasFirstRev_correct (F : Nat) (c : Ctx) (dim CB : Nat)
     (fun σ hσ => gmfrFix_reads_off dim 3 (f2 3) d3 d0 d1 (by omega) (by omega) σ hσ)
   have h4' := hdata 4 d4 (by omega) (by omega)
     (fun σ hσ => gmfrFix_reads_off dim 4 (f2 4) d4 d0 d1 (by omega) (by omega) σ hσ)
-  -- ★ …and that is the band, cell by cell
+  -- …and that is the band, cell by cell
   refine padBand_support dim [0,1,2,3,4] _ _ ?_
   intro p hp
   simp only [List.zipIdx, List.mem_cons, List.not_mem_nil, or_false] at hp
@@ -3498,7 +3498,7 @@ theorem gidneyMeasFirstRev_correct (F : Nat) (c : Ctx) (dim CB : Nat)
   · show proj 4 dim (Nat.testBit (vMFirstNat xv) 4) * _ = _
     rw [vMFirst_bit4, ← e24]; exact h4'
 
-/-- ★★★★★★ **THE TWO HALVES MEET** — the circuit is not named here; it is whatever the CORPUS
+/-- **THE TWO HALVES MEET** — the circuit is not named here; it is whatever the CORPUS
     lowers to, and the spec is whatever the CORPUS parses. -/
 theorem gidneyMeasFirstRev_meets_its_spec (F : Nat) (c : Ctx) (dim CB : Nat)
     (hdim : 5 ≤ dim) (hCB : CB + 1 ≤ dim) (hcb : 5 ≤ CB) (C : BaseCom dim)
@@ -3510,11 +3510,11 @@ theorem gidneyMeasFirstRev_meets_its_spec (F : Nat) (c : Ctx) (dim CB : Nat)
   cases hC
   exact gidneyMeasFirstRev_correct F c dim CB hdim hCB hcb
 
-/-- ⚠⚠ **THE ANTI-VACUITY WITNESS**, at `dim = 6`, `cb = 5` — and the lowering is SUPPLIED by
+/-- **THE ANTI-VACUITY WITNESS**, at `dim = 6`, `cb = 5` — and the lowering is SUPPLIED by
 `gidneyMeasFirstRev_lower_zero` rather than assumed, so the row is a theorem about the circuit the file really
 parses to, not about a hand-built `Com`.
 
-⚠ `dim = 6` / `cb = 5` is the SMALLEST point admitted by the `requires` (`5 ≤ dim`, `cb + 1 ≤ dim`,
+`dim = 6` / `cb = 5` is the SMALLEST point admitted by the `requires` (`5 ≤ dim`, `cb + 1 ≤ dim`,
 `5 ≤ cb`), and it is NOT degenerate: all five data wires `0..4` exist and are distinct from the
 record wire `5`, so the `CX(2,4)`, `CX(2,3)`, the `H(2)`/measure and BOTH branches of the
 feed-forward really run.  There is no loop in this gadget, so there is no empty-range failure mode;
@@ -3530,12 +3530,12 @@ theorem gidneyMeasFirstRev_row_is_satisfiable (F : Nat) (c : Ctx) :
 
 /-! ### §15g THE CONTROLS -/
 
-/-- ⚠ CONTROL 1 — **the `ensures` is not the identity**, so the row is not a claim about a no-op.
+/-- CONTROL 1 — **the `ensures` is not the identity**, so the row is not a claim about a no-op.
     `x = 4` is `|00100⟩`: the carry bit is SET, so both `CX`s fire and the release really clears
     wire `2`.  `24 = 0b11000`. -/
 theorem vMFirstNat_is_not_the_identity : vMFirstNat 4 = 24 := by decide
 
-/-- ⚠ CONTROL 2 — **`5 ≤ cb` IS LOAD-BEARING, NOT DECORATION.**  `zeroAt_release_cell` needs the
+/-- CONTROL 2 — **`5 ≤ cb` IS LOAD-BEARING, NOT DECORATION.**  `zeroAt_release_cell` needs the
     record slot to start at `|0⟩`; the `assumes` band writes `x`'s bits over wires `0..4`, so at
     `cb = 2` the slot carries `x`'s bit `2` and is DIRTY on exactly the inputs the gadget exists to
     uncompute.  Here is that dirty slot, at the `x = 4` of CONTROL 1. -/
@@ -3543,13 +3543,13 @@ theorem gidneyMeasFirstRev_slot_is_dirty_below_five :
     writeBits [0,1,2,3,4] 4 (fun _ => false) 2 = true := by
   rw [wb5_2 4]; decide
 
-/-- ⚠ CONTROL 3 — the band the `ensures` names really is the five data wires, and the record wire
+/-- CONTROL 3 — the band the `ensures` names really is the five data wires, and the record wire
     of the witness (`5`) is OUTSIDE it. -/
 theorem gidneyMeasFirstRev_band_is_five_wires (de : DefEnv) (F : Nat) (c : Ctx) :
     Band.wires de F c (Band.range Space.q (SExpr.lit 0) (SExpr.lit 5)) = [0,1,2,3,4] :=
   gidneyFirst_wires de F c
 
-/-! ## §16 ★★★★★★ `measANDNRelease` — THE RELEASE CELL AS AN **EXPLICIT** MIXTURE
+/-! ## §16 `measANDNRelease` — THE RELEASE CELL AS AN **EXPLICIT** MIXTURE
 
 ```
 gadget measANDNRelease[q: anc+1, c: s+1](r, tgt, anc, s):
@@ -3559,14 +3559,14 @@ gadget measANDNRelease[q: anc+1, c: s+1](r, tgt, anc, s):
 ensures {{ |relV(anc, x)⟩_q[0, anc+1) }}
 ```
 
-★ The release cell with its wires left FREE — §13/§14/§15 are the three places the reverse sweep
-instantiates it, and this block is the shape they all are.  ⚠ It is the one of the four whose row
+The release cell with its wires left FREE — §13/§14/§15 are the three places the reverse sweep
+instantiates it, and this block is the shape they all are.  It is the one of the four whose row
 NAMES the mixture: §16f's driver hands the row an `∃ σ`, `marCell_channel` supplies the two-term
 `mxInto_chan_mixture` output as that `σ`, and `measANDNRelease_output_is_not_pure` then PROVES that
 no `pureOf` equals it — so `specTriple_of_basis_relabel` and `specTriple_of_range_row` are both
 unusable here as a matter of fact, not of convenience.
 
-⚠ `anc < s` is the block's `requires` and it is what makes the record slot start CLEAR;
+`anc < s` is the block's `requires` and it is what makes the record slot start CLEAR;
 `mxInto_chan_mixture`'s `f s = false` is exactly that, and without it the record write would cancel
 against an already-set slot and the reset would never fire. -/
 
@@ -3575,7 +3575,7 @@ against an already-set slot and the reset would never fire. -/
 /-! ### §16b the LOWERED release cell, and the `rfl` pin that says it is the file's -/
 
 /-- `H anc ⨾ measure anc ↦ c[s] ⨾ when c[s]: (X tgt ⨾ CZ r tgt ⨾ X tgt ⨾ X anc)`, lowered.
-    ⚠ `Parser.parseBlock` RIGHT-folds a statement list, so the four-statement `when` body is
+    `Parser.parseBlock` RIGHT-folds a statement list, so the four-statement `when` body is
     `X ⨾ (CZ ⨾ (X ⨾ X))` — NOT `mxIntoCell`'s `(X ⨾ CZ ⨾ X) ⨾ X`.  The two associations are
     the SAME channel, and §16d crosses between them by `rfl` at `c_eval`. -/
 noncomputable def marCell (dim r t a s : Nat) : BaseCom dim :=
@@ -3633,7 +3633,7 @@ theorem marFix_inert (dim R T : Nat) (hR : R < dim) (hT : T < dim) (hRT : R ≠ 
   maFix_fixes_smul_pureOf dim [] [] 0 (GExpr.lit R) (GExpr.lit T)
     (by simpa using hR) (by simpa using hT) hRT _ (marFix_toBaseCom0 dim R T) z g
 
-/-- ★★★★★★ **THE CELL'S CHANNEL, EXACTLY.**  ⚠ The `:=` is the ASSOCIATION BRIDGE: the corpus's
+/-- **THE CELL'S CHANNEL, EXACTLY.**  The `:=` is the ASSOCIATION BRIDGE: the corpus's
     right-folded `when` body and `mxIntoCell`'s left-folded one are DEFEQ at `c_eval`. -/
 theorem marCell_channel (dim R T A S : Nat)
     (hR : R < dim) (hT : T < dim) (hRT : R ≠ T)
@@ -3650,7 +3650,7 @@ theorem marCell_channel (dim R T A S : Nat)
     (marFix_inert dim R T hR hT hRT) f hf
 
 
-/-! ⚠ **THE `bandMix` READING OF THIS CELL IS DELIBERATELY *NOT* RESTATED IN LEAN.**  The mixture
+/-! **THE `bandMix` READING OF THIS CELL IS DELIBERATELY *NOT* RESTATED IN LEAN.**  The mixture
 above is exactly `FormalRV.Examples.MeasAdder.Spec.bandMix dim S 1 (update f A false)` — the MeasAdder layer's own name
 for a ONE-slot record mixture, peeled at slot `s` — so this row's output is the `n = 1` cell of the
 `measAdder_S` ledger, not a new shape, and `FormalRV.Examples.MeasAdder.Spec.bandMix_succ_low` composes it.  Saying that
@@ -3661,7 +3661,7 @@ and it is stated in the two-term form that side already consumes. -/
 
 /-! ### §16e the two facts a MIXTURE owes that a pure state does not -/
 
-/-- ⚠⚠ `outer_conjTranspose` is RANK-ONE.  A `bandMix`/two-term mixture is not a `v * vᴴ`, so
+/-- `outer_conjTranspose` is RANK-ONE.  A `bandMix`/two-term mixture is not a `v * vᴴ`, so
     `satisfiesWriter_of_support`'s `hσ` needs this instead. -/
 theorem mix2_conjTranspose (dim : Nat) (g h : BasisFn) :
     (((1:ℂ)/2) • pureOf dim g + ((1:ℂ)/2) • pureOf dim h)ᴴ
@@ -3682,10 +3682,10 @@ theorem mix2_proj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (w : Writer)
 
 /-! ### §16f the DRIVER — §4's `specTriple_of_basis_relabel`, with the output free to be MIXED
 
-⚠ `specTriple_of_basis_relabel` (Rail §4) and `specTriple_of_range_row` (Rail §9d) BOTH end in
+`specTriple_of_basis_relabel` (Rail §4) and `specTriple_of_range_row` (Rail §9d) BOTH end in
 `c_eval C ρin = pureOf dim (act c')`, and `mxInto_output_not_pureOf` proves NO `pureOf` equals a
 release cell's output.  So neither driver can carry a measuring row: what a MIXTURE owes is the
-`satisfiesWriter` support fact directly.  ★ The `∃ σ` is pinned by its third conjunct, so it
+`satisfiesWriter` support fact directly.  The `∃ σ` is pinned by its third conjunct, so it
 cannot be met vacuously. -/
 theorem specTriple_of_basis_mixture
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
@@ -3734,7 +3734,7 @@ theorem mar_cells (F : Nat) (cc : Ctx) (dim A jx : Nat)
     rw [update_eq, relNat_bit_self]
   · rw [update_neq _ _ _ _ hpa, writeBits_range, if_pos hlt, relNat_bit_other _ _ _ hpa]
 
-/-! ### §16h ★★★★★★ THE ROW -/
+/-! ### §16h THE ROW -/
 
 set_option maxHeartbeats 1000000 in
 theorem measANDNRelease_correct (F : Nat) (c : Ctx) (dim R T A S : Nat)
@@ -3781,7 +3781,7 @@ theorem measANDNRelease_correct (F : Nat) (c : Ctx) (dim R T A S : Nat)
   · rw [hbasis]
     exact marCell_channel dim R T A S (by omega) (by omega) hRT hAd hSd (by omega) f0 hfS
 
-/-! ### §16i ⚠⚠ THE ANTI-VACUITY WITNESS — at the SMALLEST NON-DEGENERATE PARAMETER POINT
+/-! ### §16i THE ANTI-VACUITY WITNESS — at the SMALLEST NON-DEGENERATE PARAMETER POINT
 
 `r < anc ∧ tgt < anc ∧ r ≠ tgt` needs TWO distinct wires strictly below `anc`, so `anc ≥ 2`;
 `anc < s` then forces `s ≥ 3` and `s < dim` forces `dim ≥ 4`.  ⇒ `(r,tgt,anc,s,dim) = (0,1,2,3,4)`
@@ -3789,7 +3789,7 @@ is the SMALLEST point the `requires` admits at all, and every cell of the gadget
 the band `q[0,3)` is three real wires, the `CZ` runs on two DISTINCT in-band wires `0`/`1`, the
 measured ancilla `2` is inside the band, and the record slot `3` is a real wire outside it.
 The `∀ x < 2^(anc+1) = 8` prefix ranges over EIGHT basis inputs, so no branch is empty.
-★ The lowering is SUPPLIED by `measANDNRelease_lower`, not assumed. -/
+The lowering is SUPPLIED by `measANDNRelease_lower`, not assumed. -/
 theorem measANDNRelease_row_is_satisfiable (F : Nat) :
     ∃ C : BaseCom 4,
       (FormalRV.QParam.elabAt maGadgets [] 8 [("r",0),("tgt",1),("anc",2),("s",3)]
@@ -3802,7 +3802,7 @@ theorem measANDNRelease_row_is_satisfiable (F : Nat) :
   exact measANDNRelease_correct F _ 4 0 1 2 3 (by simp [Ctx.lookupVar])
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
-/-- ★★★★★★ **THE TWO HALVES MEET** — the circuit is whatever the CORPUS lowers to. -/
+/-- **THE TWO HALVES MEET** — the circuit is whatever the CORPUS lowers to. -/
 theorem measANDNRelease_meets_its_spec (F : Nat) (c : Ctx) (dim R T A S : Nat)
     (hancC : c.lookupVar "anc" = (A : ℂ))
     (hRA : R < A) (hTA : T < A) (hRT : R ≠ T)
@@ -3817,7 +3817,7 @@ theorem measANDNRelease_meets_its_spec (F : Nat) (c : Ctx) (dim R T A S : Nat)
   cases hC
   simpa using measANDNRelease_correct F c dim R T A S hancC hRA hTA hRT hAd hSd hAS
 
-/-- ⚠⚠ …AND THE PARAMETER POINT REALLY IS ADMITTED BY THE PARSED `requires`.  Without this the
+/-- …AND THE PARAMETER POINT REALLY IS ADMITTED BY THE PARSED `requires`.  Without this the
     witness above could sit outside the block's own precondition and prove nothing about it
     (`unsatisfiable-hypothesis-passes-every-gate`). -/
 theorem measANDNRelease_requires_is_satisfiable (F : Nat) :
@@ -3828,7 +3828,7 @@ theorem measANDNRelease_requires_is_satisfiable (F : Nat) :
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [SProp'.holds, CmpOp.rel, SExpr.evalF, Ctx.lookupVar, Ctx.withVar, toI]
 
-/-- ★★★★★★ **WHY §16f HAD TO EXIST.**  The cell's output is a MIXTURE: no `pureOf` equals it, so
+/-- **WHY §16f HAD TO EXIST.**  The cell's output is a MIXTURE: no `pureOf` equals it, so
     Rail §4's `specTriple_of_basis_relabel` and §9d's `specTriple_of_range_row` — whose last
     hypothesis is `c_eval C ρin = pureOf dim (act c')` — are BOTH unusable here, not merely
     inconvenient.  ⇒ this row could not have been a copy of the twelve above it. -/
@@ -3839,13 +3839,13 @@ theorem measANDNRelease_output_is_not_pure (dim R T A S : Nat)
   rw [marCell_channel dim R T A S hR hT hRT hA hS hAS f hf]
   exact FormalRV.Examples.MeasAdder.Spec.mxInto_output_not_pureOf dim A S hS hAS f hf g
 
-/-! ## §17 ★★★★★★ `vRevSeg` AS A VALUE — the last `define` in this file with no `Nat` model
+/-! ## §17 `vRevSeg` AS A VALUE — the last `define` in this file with no `Nat` model
 
-★ Every other `v*` define here has a `*Nat` companion and a fuel-bounded `ma_*_value` lemma;
+Every other `v*` define here has a `*Nat` companion and a fuel-bounded `ma_*_value` lemma;
 `vRevSeg` and `vAll` were the two that did not, and they are exactly the two the OPEN rows
 (`gidneyMeasReverse`, `gidneyAddMeasured`) name in their `ensures`.  This closes the first.
 
-⚠⚠⚠ **RETRACTED 2026-08-25 — THE PARAGRAPH THAT STOOD HERE WAS FALSE, AND `gidneyMeasReverse`,
+**RETRACTED 2026-08-25 — THE PARAGRAPH THAT STOOD HERE WAS FALSE, AND `gidneyMeasReverse`,
 `gidneyAddMeasured` AND `measAdder` ARE ALL CLOSED IN §18 BELOW.**
 
 It claimed: "There is no composition rule in this lane, and the asymmetry is structural rather than
@@ -3871,9 +3871,9 @@ Every clause of that is wrong, and each was refuted by CHECKING rather than reas
 ⇒ **A "STRUCTURAL" BLOCKER IN A DOCSTRING IS A HYPOTHESIS.**  Grep the lemma's STATEMENT and `#eval`
 the row's arm before believing one — including one written here.
 
-★ The value chain below is genuine and is consumed by §18. -/
+The value chain below is genuine and is consumed by §18. -/
 
-/-- the Nat reading of the file's `vRevSeg`.  ⚠ `vRevSeg(m+1,j,x) = vMInt(j - m, vRevSeg(m,j,x))`,
+/-- the Nat reading of the file's `vRevSeg`.  `vRevSeg(m+1,j,x) = vMInt(j - m, vRevSeg(m,j,x))`,
     so the recursion applies `vMInt` at a DESCENDING index and the innermost application is at
     `j`, not at `j - m`. -/
 def vRevSegNat : Nat → Nat → Nat → Nat
@@ -3900,14 +3900,14 @@ theorem ma_vRevSeg_unfold (F : Nat) (c : Ctx) (M J X : SExpr) :
   rw [vRevSeg_lookup]
   rfl
 
-/-- ★★★★★★ **`vRevSeg` AS A VALUE.**
+/-- **`vRevSeg` AS A VALUE.**
 
-⚠⚠ **THE FUEL GROWS BY TWO PER LEVEL AND THE CONSTANT IS `ma_vMInt_value`'s, NOT MINE.**  That
+**THE FUEL GROWS BY TWO PER LEVEL AND THE CONSTANT IS `ma_vMInt_value`'s, NOT MINE.**  That
 lemma puts its call at `F+8` with its arguments at `F+7`; the recursive `vRevSeg` sits in an
 ARGUMENT, so one level costs 1 to enter `vRevSeg` plus the gap `vMInt` opens.  The bound is
 `F + 2*m + 9`, and at level `m+1` the inner call lands at exactly `F + 2*m + 9` — the IH.
 
-⚠ `hmj : m ≤ j` IS LOAD-BEARING, NOT HOUSEKEEPING.  `ma_vMInt_value` demands `1 ≤ I`, and the
+`hmj : m ≤ j` IS LOAD-BEARING, NOT HOUSEKEEPING.  `ma_vMInt_value` demands `1 ≤ I`, and the
 index here is `j - m`; at `m = j` the innermost application is `vMInt 1` and one step further
 would be `vMInt 0`, which that lemma refuses.  The corpus meets it exactly: the row instantiates
 at `m = j = n-2`. -/
@@ -3915,7 +3915,7 @@ theorem ma_vRevSeg_value (j x : Nat) :
     ∀ (m F : Nat) (c : Ctx) (Me Je Xe : SExpr), m ≤ j →
       (∀ f, SExpr.evalF maDefs f c Me = (m : ℂ)) →
       (∀ f, SExpr.evalF maDefs f c Je = (j : ℂ)) →
-      -- ⚠⚠ ONE FUEL, NOT `∀ f`, AND THE DIFFERENCE IS THE WHOLE LEMMA'S REACHABILITY.
+      -- ONE FUEL, NOT `∀ f`, AND THE DIFFERENCE IS THE WHOLE LEMMA'S REACHABILITY.
       --   `SExpr.evalF`'s zero-fuel arm is `| 0, _, .app _ _ => 0` (QParamExpr.lean:443), so a
       --   `∀ f` hypothesis on `Xe` FORCES `x = 0` the moment `Xe` is an application — and the row
       --   this lemma exists for puts `vMLast[n-1, x]` in exactly that slot.  Stated with `∀ f`
@@ -3976,10 +3976,10 @@ theorem ma_vRevSeg_value (j x : Nat) :
       · have : F + 2*M + 2 + 7 = F + 2*M + 9 := by omega
         rw [this]; exact hrec
 
-/-- ⚠⚠ ANTI-VACUITY — reachable over the corpus's own `maDefs` at `m = j = 2`: two real levels of
+/-- ANTI-VACUITY — reachable over the corpus's own `maDefs` at `m = j = 2`: two real levels of
 the `vMInt` nesting, indices `2` then `1` (the tightest `1 ≤ I` allows), AT A VALUE THAT MOVES.
 
-⚠⚠ **THE FIRST VERSION OF THIS WITNESS WAS ITSELF VACUOUS, TWICE OVER.**  It used `x = 7`, and
+**THE FIRST VERSION OF THIS WITNESS WAS ITSELF VACUOUS, TWICE OVER.**  It used `x = 7`, and
 `vRevSegNat 2 2 7 = 7` — the IDENTITY, so the lemma would have stayed green if `vRevSeg` were
 `fun _ _ x => x`.  `x = 292 ↦ 1732` is a genuine three-stage move; 3072 of the first 4096 inputs
 move, so hitting a fixed point was luck, not scarcity. -/
@@ -3990,16 +3990,16 @@ theorem ma_vRevSeg_value_is_satisfiable (F : Nat) (c : Ctx) :
   ma_vRevSeg_value 2 292 2 F c _ _ _ (by omega)
     (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _) (valN_lit _ _ _ _)
 
-/-- ★ and the witness really is non-degenerate — the value MOVES. -/
+/-- and the witness really is non-degenerate — the value MOVES. -/
 theorem ma_vRevSeg_witness_is_not_the_identity : vRevSegNat 2 2 292 ≠ 292 := by decide
 
 /-! ### the LOOP ⟷ DEFINE bridge
 
-★ The gadget body is `for 0 ≤ k < n-2: gidneyMeasInteriorRev(n-2-k, …)`, i.e. a `foldl` applying
+The gadget body is `for 0 ≤ k < n-2: gidneyMeasInteriorRev(n-2-k, …)`, i.e. a `foldl` applying
 `vMInt` at a DESCENDING index; the `define` is a right-nested recursion.  This says they are the
 same function — the same shape `majWordN_foldl` and `bandWordN_foldl` carry for their words.
 
-⚠ THE DIRECTIONS AGREE, AND THAT IS CHECKED HERE RATHER THAN ASSUMED.  `(List.range m).foldl`
+THE DIRECTIONS AGREE, AND THAT IS CHECKED HERE RATHER THAN ASSUMED.  `(List.range m).foldl`
 applies `k = 0` FIRST, and `vRevSegNat (m+1)` applies `vMIntNat (j-m)` OUTERMOST — i.e. LAST.  So
 the loop's first trip is the recursion's innermost application.  Had they disagreed the row would
 need a `List.reverse`, which is what `inverse-folds-peel-opposite-ends` records going wrong. -/
@@ -4010,7 +4010,7 @@ theorem vRevSegNat_foldl (j x : Nat) : ∀ m : Nat,
   | zero => rfl
   | succ M ih => rw [List.range_succ, List.foldl_append, ih]; rfl
 
-/-- ⚠ and the loop's own index spelling — trip `k` of `for k < n-2` calls `gidneyMeasInteriorRev`
+/-- and the loop's own index spelling — trip `k` of `for k < n-2` calls `gidneyMeasInteriorRev`
     at `n-2-k`, which is `j - k` at `j := n-2`.  Stated so the row does not have to re-derive it. -/
 theorem vRevSegNat_foldl_at (n x : Nat) :
     (List.range (n-2)).foldl (fun v k => vMIntNat ((n-2) - k) v) x
@@ -4025,7 +4025,7 @@ end FormalRV.Examples.MeasAdder
 
 /-! # §18  THE THREE PROGRAM/COMPOSITE ROWS — `gidneyMeasReverse`, `gidneyAddMeasured`, `measAdder`.
 
-⚠ §17's blocker paragraph is RETRACTED IN PLACE (see the ⚠⚠⚠ note there): the composition calculus
+§17's blocker paragraph is RETRACTED IN PLACE (see the note there): the composition calculus
 it called missing already EXISTS, this lane already imports it, and these rows were never on the
 `none` arm.  Nothing in `QParamMeaning.lean` changed. -/
 
@@ -4042,7 +4042,7 @@ open Matrix
 
 /-! ## P1 `bandMix` is Hermitian and lives under any projector that only reads BELOW the band
 
-⚠⚠ BOTH MOVED to `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §2 and exported back here.
+BOTH MOVED to `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §2 and exported back here.
 Neither mentions a gadget, a program or an artifact — they are facts about `bandMix`, which is
 itself on the rail now. -/
 
@@ -4133,16 +4133,16 @@ theorem ma_release_chan (dim I CB : Nat) (hd : 3*I+2 < dim) (hsd : CB < dim)
 
 /-! ## P4 the BaseCom-level mixture ledger
 
-⚠⚠ `MxLC`, `MxLC_seq'` and `MxLC_pure_seq` MOVED to
+`MxLC`, `MxLC_seq'` and `MxLC_pure_seq` MOVED to
 `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §5 and are exported back here.
 
-★★★★★★ **THIS IS THE RULE THE `IsPairChannel` TABLE CANNOT STATE.**  Every canonical composition
+**THIS IS THE RULE THE `IsPairChannel` TABLE CANNOT STATE.**  Every canonical composition
 rule in `QParamSpec/SpecTripleCallFrame.lean` takes `hpair : IsPairChannel`, and a pair channel
 maps a coherence to a coherence while a MEASUREMENT maps it to a MIXTURE.  `MxLC` is what a
 measuring callee DOES satisfy, `MxLC_seq'` composes two of them, and `MxLC_pure_seq` composes a
 unitary prefix with a measuring tail.  Keeping them in this example-named file is what kept them
 out of reach of `Basis/MxLCFold.lean` and `Basis/ForgetMix.lean`, which had to import THIS file —
-an upward edge from the rail into `Examples/`.  ⚠ `MxLC_revLoop` below stays: it names this lane's
+an upward edge from the rail into `Examples/`.  `MxLC_revLoop` below stays: it names this lane's
 `vMInt` / `vRevSeg`. -/
 
 export FormalRV.QParamSpec.BasisMeasChain (MxLC MxLC_seq' MxLC_pure_seq)
@@ -4312,7 +4312,7 @@ theorem maIntRevComAt_zero (dim I CB : Nat) :
 theorem maFirstRevComAt_zero (dim CB : Nat) :
     maFirstRevComAt dim 0 CB = maFirstRevCom dim CB := rfl
 
-/-- ★★★ the whole reverse sweep, lowered — a leaf, a `for` at a SYMBOLIC trip count, a leaf. -/
+/-- the whole reverse sweep, lowered — a leaf, a `for` at a SYMBOLIC trip count, a leaf. -/
 theorem maRev_lower (dim off J CB : Nat) :
     (FormalRV.QParam.elabAt maGadgets [] 20 [("n", J+2), ("cb", CB)]
         (Circ.call "gidneyMeasReverse" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).toBaseCom
@@ -4544,7 +4544,7 @@ theorem gidneyMeasReverse_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
     exact MxLC_maRev dim J CB (by omega) (by omega) (by omega) _
       (fun i hi => by rw [writeBits_range, if_neg (by omega)])
 
-/-- ★★★★★★ **THE TWO HALVES MEET** — the circuit is the CORPUS's own lowering. -/
+/-- **THE TWO HALVES MEET** — the circuit is the CORPUS's own lowering. -/
 theorem gidneyMeasReverse_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)
     (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ))
     (hdim : 3*J+6 ≤ dim) (hcbn : 3*J+6 ≤ CB) (hcbd : CB + (J+2) ≤ dim)
@@ -4557,7 +4557,7 @@ theorem gidneyMeasReverse_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)
   cases hC
   exact gidneyMeasReverse_correct F c dim J CB hNc hdim hcbn hcbd
 
-/-- ⚠⚠ **ANTI-VACUITY.**  `2 ≤ n`, `3*n ≤ dim`, `cb + n ≤ dim`, `3*n ≤ cb` and `hC` are ALL
+/-- **ANTI-VACUITY.**  `2 ≤ n`, `3*n ≤ dim`, `cb + n ≤ dim`, `3*n ≤ cb` and `hC` are ALL
     discharged together at the SMALLEST point the `requires` admits — `n = 2`, `cb = 6`,
     `dim = 8` — and `hC` is SUPPLIED by the corpus's own lowering, not assumed. -/
 theorem gidneyMeasReverse_row_is_satisfiable (F : Nat) :
@@ -4571,7 +4571,7 @@ theorem gidneyMeasReverse_row_is_satisfiable (F : Nat) :
     gidneyMeasReverse_meets_its_spec F { vars := [("n", ((2 : Nat) : ℂ))] } 8 0 6
       rfl (by omega) (by omega) (by omega) _ (maRev_lower_zero 8 0 6)⟩
 
-/-- ⚠⚠ …AND THE WITNESS POINT IS ADMITTED BY THE PARSED `requires` ITSELF. -/
+/-- …AND THE WITNESS POINT IS ADMITTED BY THE PARSED `requires` ITSELF. -/
 theorem gidneyMeasReverse_requires_is_satisfiable (F : Nat) :
     maGidneyMeasReverseReq.pre maDefs (F + 2*0 + 10)
       { vars := [("dim", ((8:Nat) : ℂ)), ("n", ((2:Nat) : ℂ)), ("cb", ((6:Nat) : ℂ))] } := by
@@ -4599,7 +4599,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder.Spec
 open Matrix
 
-/-- ⚠⚠ **`ma_vCas_value` IS UNUSABLE INSIDE `vAll`** — its `Xe` hypothesis is `∀ f`, and
+/-- **`ma_vCas_value` IS UNUSABLE INSIDE `vAll`** — its `Xe` hypothesis is `∀ f`, and
     `SExpr.evalF`'s zero-fuel arm sends every `.app` to `0`, so `∀ f` FORCES `x = 0` the moment
     `Xe` is an application.  `vAll` puts `vLast[j+1, vFwd[j,x]]` in exactly that slot.  This is the
     SINGLE-FUEL restatement, at the one fuel the proof actually consumes. -/
@@ -4955,7 +4955,7 @@ theorem maCasCom_zero (dim N : Nat) : maCasCom dim 0 N = maCasCom0 dim N := by
 theorem maRevComAt_zero (dim J CB : Nat) : maRevComAt dim 0 J CB = maRevCom dim J CB := rfl
 
 /-- the final `CX` cascade on a contiguous band IS `vCasNat` on the value, at ANY band width the
-    cells fit in.  ⚠ the lane's `vCas_fold_eq` is pinned to `3*n-1`; this row needs `3*n`. -/
+    cells fit in.  the lane's `vCas_fold_eq` is pinned to `3*n-1`; this row needs `3*n`. -/
 theorem vCas_fold_W (W jx : Nat) : ∀ m, 3*m ≤ W →
     (List.range m).foldl (fun g k => cxAct (3*k) (3*k+1) g)
         (writeBits (List.range W) jx (fun _ => false))
@@ -5093,7 +5093,7 @@ theorem gidneyAddMeasured_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
   · rw [hbasis]
     exact hchan
 
-/-- ★★★★★★ **THE TWO HALVES MEET** — the circuit is the CORPUS's own lowering. -/
+/-- **THE TWO HALVES MEET** — the circuit is the CORPUS's own lowering. -/
 theorem gidneyAddMeasured_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)
     (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ))
     (hdim : 3*J+6 ≤ dim) (hcbn : 3*J+6 ≤ CB) (hcbd : CB + (J+2) ≤ dim)
@@ -5106,7 +5106,7 @@ theorem gidneyAddMeasured_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)
   cases hC
   exact gidneyAddMeasured_correct F c dim J CB hNc hdim hcbn hcbd
 
-/-- ⚠⚠ **ANTI-VACUITY** at the smallest point the block's `requires` admits: `n = 2`, `cb = 6`,
+/-- **ANTI-VACUITY** at the smallest point the block's `requires` admits: `n = 2`, `cb = 6`,
     `dim = 8`, with the circuit SUPPLIED by the corpus's own lowering. -/
 theorem gidneyAddMeasured_row_is_satisfiable (F : Nat) :
     ∃ C : BaseCom 8,
@@ -5144,12 +5144,12 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder.Spec
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open Matrix
 
 prog_def maProgC from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
-/-- ★★★ **THE PROGRAM'S RECORD BASE IS ALREADY PHYSICAL.**  The surface `gidneyAddMeasured(n, 0)`
+/-- **THE PROGRAM'S RECORD BASE IS ALREADY PHYSICAL.**  The surface `gidneyAddMeasured(n, 0)`
     arrives here as `cb := 3*n` — `Circ.rebaseRecArgs` substituted the program's declared `q:`
     width for the surface `0`.  ⇒ the record band is `[3n, 4n)` and `requires 4*n ≤ dim` is exactly
     what contains it. -/
@@ -5284,7 +5284,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder.Spec
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open Matrix
 
 abbrev maBand (o : Nat) : Band :=
@@ -5342,7 +5342,7 @@ theorem maG0_high (N av bv w : Nat) (hw : 3*N ≤ w) : maG0 N av bv w = false :=
   rw [writeBits_stride_off 1 3 bv N _ w (fun j hj => by omega),
     writeBits_stride_off 0 3 av N _ w (fun j hj => by omega)]
 
-/-! ### ★★★★★★ THE ROW -/
+/-! ### THE ROW -/
 
 set_option maxHeartbeats 4000000 in
 theorem measAdder_correct (F : Nat) (c : Ctx) (dim J : Nat)
@@ -5446,7 +5446,7 @@ theorem measAdder_meets_its_spec (F : Nat) (c : Ctx) (dim J : Nat)
   cases hC
   exact measAdder_correct F c dim J hNc hdim
 
-/-- ⚠⚠ **ANTI-VACUITY**: `2 ≤ n`, `3*n ≤ dim`, `4*n ≤ dim` and `hC` discharged together at the
+/-- **ANTI-VACUITY**: `2 ≤ n`, `3*n ≤ dim`, `4*n ≤ dim` and `hC` discharged together at the
     smallest admitted point `n = 2`, `dim = 8`, with the circuit SUPPLIED by the corpus's own
     `prog_def` lowering. -/
 theorem measAdder_row_is_satisfiable (F : Nat) :

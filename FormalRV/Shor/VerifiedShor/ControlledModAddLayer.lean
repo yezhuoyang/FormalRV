@@ -1,23 +1,23 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.SqirModMulFamilyInstance
 
-namespace VerifiedShor
+namespace FormalRV.Shor.VerifiedShor
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
-open FormalRV.Framework (Gate)
-open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.SQIRPort
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.SQIRPort
+open FormalRV.Arithmetic
+open FormalRV.Framework (Gate)
+open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
 
 
@@ -115,4 +115,4 @@ VerifiedModMulFamily       (the Shor-level contract, Phase R3)
               └── (future) RegisterLayout / CircuitBackend (R6/R7)
 ``` -/
 
-end VerifiedShor
+end FormalRV.Shor.VerifiedShor

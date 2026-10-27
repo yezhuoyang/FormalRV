@@ -98,7 +98,7 @@ private def xCtrlSym (n : Nat) : Option CostExpr := (xCtrlCost n).map CostExpr.l
 
 /-- Lift `hCtrlCost`'s `Option Cost` to an `Option CostExpr`.
 
-    ★ The `.X`/`.CX`/`.CCX` widening of 2026-08-20 needed NO edit in this file — it rides in
+    The `.X`/`.CX`/`.CCX` widening of 2026-08-20 needed NO edit in this file — it rides in
     through `xCtrlSym`, which is the structural reason the depth-keyed interface was kept instead
     of computing a control's cost from its body's `CostExpr` (that would have needed a new
     `CostExpr` constructor, i.e. a spec-adjacent change).  The `.H` arm needs this twin only
@@ -112,12 +112,12 @@ private def hCtrlSym (n : Nat) : Option CostExpr := (hCtrlCost n).map CostExpr.l
     `costN?` gives `none`: a `prim`, an un-inlined `call`, an unresolved `inv`, or a `measure`/
     `cif` under a quantum control.
 
-    ⚠ **2026-08-20 — THE CONTROL-DEPTH REFUSALS ARE GONE, IN LOCKSTEP WITH `costN?`.**  `H` under
+    **2026-08-20 — THE CONTROL-DEPTH REFUSALS ARE GONE, IN LOCKSTEP WITH `costN?`.**  `H` under
     a control, `Rz` under two, and `X`/`CX`/`CCX` past `Gate`'s three-gate ceiling all have prices
     now, because `Circ.toBaseCom` lowers them (per-`embedU`-leaf `BaseUCom.control`; `GateLang`
     §9a).  Both walks were widened at the SAME three arms in the SAME shape — that is what keeps
     `costSymN_sound` a theorem rather than a false statement, exactly as the 2026-08-17 `.inv`
-    widening did.  ★ Both new prices are CONSTANTS in `n`, so both are `CostExpr.lit`s: no new
+    widening did.  Both new prices are CONSTANTS in `n`, so both are `CostExpr.lit`s: no new
     `CostExpr` constructor was added and the spec syntax is untouched. -/
 def Circ.costSymN : Nat → Circ → Option CostExpr
   | _, .skip        => some (.lit {})
@@ -133,11 +133,11 @@ def Circ.costSymN : Nat → Circ → Option CostExpr
   | n, .measure _ _ => if n == 0 then some (.lit { meas := 1 }) else none
   | _, .prim _ _    => none
   | _, .call _ _ _  => none
-  -- ★★ PAIRED WITH `Circ.costN?`'s `.inv` arm, and it MUST be paired: widening one side alone
+  -- PAIRED WITH `Circ.costN?`'s `.inv` arm, and it MUST be paired: widening one side alone
   -- makes `costSymN_sound` FALSE rather than unproved, because the two walks would disagree on
   -- exactly the `.inv` nodes.  Same guard, same shape.
   | n, .cif _ b     => if n == 0 then Circ.costSymN 0 b else none
-  -- ★★ PAIRED with `Circ.costN?`'s `.cifPar` arm: the body ONCE, as the one-trip loop `v ∈ [0, 1)`.
+  -- PAIRED with `Circ.costN?`'s `.cifPar` arm: the body ONCE, as the one-trip loop `v ∈ [0, 1)`.
   | n, .cifPar v _ _ _ b => (Circ.costSymN n b).map (CostExpr.sum v (.lit 0) (.lit 1))
   | n, .ctrl _ b    => Circ.costSymN (n + 1) b
   | n, .embed _ b   => Circ.costSymN n b
@@ -173,7 +173,7 @@ private theorem foldl_opt_sound (f : Nat → Option Cost) (g : Nat → Cost)
       simp only [List.foldl_cons, h k]
       exact foldl_opt_sound f g h ks (init + g k)
 
-/-- **★ SOUNDNESS.**  Whenever the parametric walk succeeds, evaluating its expression at any
+/-- **SOUNDNESS.**  Whenever the parametric walk succeeds, evaluating its expression at any
     environment gives exactly what the concrete walk computes there.  So the parametric counter
     is not a second cost model that could drift from the concrete one — it is the same rules. -/
 theorem costSymN_sound (aenv : ArrEnv) :
@@ -197,7 +197,7 @@ theorem costSymN_sound (aenv : ArrEnv) :
       simp only [Circ.costSymN, xCtrlSym, Option.map_eq_some_iff] at h
       obtain ⟨x, hx, rfl⟩ := h
       simp [Circ.costN?, hx, CostExpr.eval]
-  -- ★ 2026-08-20: this case USED to discharge by `simp … at h` producing `False` for `n ≠ 0`.
+  -- 2026-08-20: this case USED to discharge by `simp … at h` producing `False` for `n ≠ 0`.
   -- Now `.H` has a price at every depth, so it is the same three-line shape as `X`/`CX`/`CCX`:
   -- destructure the `Option.map`, then the two walks agree by `rfl` on the lifted literal.
   | H q =>
@@ -205,7 +205,7 @@ theorem costSymN_sound (aenv : ArrEnv) :
       simp only [Circ.costSymN, hCtrlSym, Option.map_eq_some_iff] at h
       obtain ⟨x, hx, rfl⟩ := h
       simp [Circ.costN?, hx, CostExpr.eval]
-  -- ★ 2026-08-20: the `m + 2` arm used to be the vacuous `simp … at h`; it is now a real case,
+  -- 2026-08-20: the `m + 2` arm used to be the vacuous `simp … at h`; it is now a real case,
   -- and it closes by `rfl` because `rzCtrlCost m` is a LITERAL on both sides.
   | Rz q k =>
       intro n ce env h
@@ -220,7 +220,7 @@ theorem costSymN_sound (aenv : ArrEnv) :
       · simp [Circ.costSymN, hn] at h
   | prim s args => intro n ce env h; simp [Circ.costSymN] at h
   | call s args m => intro n ce env h; simp [Circ.costSymN] at h
-  -- ★★ THE PAIRED ARM.  Both walks now charge `.inv b` the body's own tally under the SAME guard
+  -- THE PAIRED ARM.  Both walks now charge `.inv b` the body's own tally under the SAME guard
   -- `b.revCostOk`, so the case is exactly the induction hypothesis at `b`.  When the guard is
   -- false both walks are `none` and the hypothesis `h` is absurd — which is why widening one side
   -- alone would have made this case FALSE rather than merely harder.
@@ -232,7 +232,7 @@ theorem costSymN_sound (aenv : ArrEnv) :
         simp only [Circ.costN?, beq_self_eq_true, if_true]
         exact ih 0 ce env h
       · simp [Circ.costSymN, hn] at h
-  -- ★ the one-trip loop `v ∈ [0, 1)`: the `forRange` case at `lo = 0`, `hi = 1`.
+  -- the one-trip loop `v ∈ [0, 1)`: the `forRange` case at `lo = 0`, `hi = 1`.
   | cifPar v n0 c q b ih =>
       intro n ce env h
       simp only [Circ.costSymN, Option.map_eq_some_iff] at h

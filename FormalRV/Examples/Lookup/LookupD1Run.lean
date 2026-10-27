@@ -5,7 +5,7 @@
   Structure copied from `Corpus/Lookup/SegCohD2Run.lean` (the worked example at THREE
   measurements); this is the ONE-measurement case, so `allMasks [5]` is a two-branch split.
 
-  ⚠ THE ONE STRUCTURAL DIFFERENCE FROM THE SIBLING: the two `CX(anc, pos)` writes of a `d = 1`
+  THE ONE STRUCTURAL DIFFERENCE FROM THE SIBLING: the two `CX(anc, pos)` writes of a `d = 1`
   lookup go to **DIFFERENT** target wires (`T[1] = 2` sets wire 3, `T[0] = 1` sets wire 2), so the
   net data unitary is NOT a `CNOT`: it is `t1 ^= ct∧ad , t2 ^= ct∧¬ad` (`wD`).  That is the whole
   content of a lookup — an address-DEPENDENT write — and it is why `SegCohD2Run.vU_basis` cannot be
@@ -24,7 +24,7 @@
   * §L     two controls: the write is address-dependent, and the channel is not the identity.
   * §M     what generalising costs, with the fuel and record band MEASURED at `d = 1,2,3`.
 
-  ⚠⚠ **DELIBERATELY NOT `lookup_correct`** — see the docstring on `lookup_row_at_d1`.
+  **DELIBERATELY NOT `lookup_correct`** — see the docstring on `lookup_row_at_d1`.
 -/
 import FormalRV.Examples.Lookup.LookupD1
 import FormalRV.Core.GateDecompositions
@@ -77,7 +77,7 @@ theorem hh_star : (starRingEnd ℂ) hh = hh := by
 
 /-! ## §A THE NET DATA UNITARY — `t1 ^= ct∧ad`, `t2 ^= ct∧¬ad`
 
-⚠ This is where `lookup` differs from `unaryQROMSegCoh` at a CONSTANT table: the two branches of
+This is where `lookup` differs from `unaryQROMSegCoh` at a CONSTANT table: the two branches of
 the unary recursion write to two DIFFERENT position wires, so what survives the measure-uncompute
 is a pair of Toffolis, not a `CNOT`. -/
 
@@ -160,7 +160,7 @@ theorem vU2_basis (n an ct ad t1 t2 : Nat)
 
 /-! ## §C THE `when` BODY — `H ad ; CX ct ad ; H ad ; X an` = `X an ∘ CZ ct ad`
 
-⚠ its `CZ` is a RELATIVE phase (it depends on the ADDRESS), not a global one; `recC5` is what
+its `CZ` is a RELATIVE phase (it depends on the ADDRESS), not a global one; `recC5` is what
 cancels it.  Reading `H;CX;H` as invisible breaks the DATA marginal, not merely a phase. -/
 
 noncomputable def bodyM (n an ct ad : Nat) : Square n :=
@@ -319,7 +319,7 @@ theorem recC2 (han : an < n) (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 :
         f_to_vec_X_uc_eval n r hr, proj_false_on_f_to_vec n r hr, update_eq, hg]
       simp
 
-/-- ★★★★★ **THE `when` BODY'S RELATIVE PHASE CANCELS.**  `Bd · X_r · Bd = X_r`. -/
+/-- **THE `when` BODY'S RELATIVE PHASE CANCELS.**  `Bd · X_r · Bd = X_r`. -/
 theorem recC5 (han : an < n) (hct : ct < n) (had : ad < n) (hr : r < n)
     (hca : ct ≠ ad) (hcn : ct ≠ an) (hdn : ad ≠ an)
     (hra : r ≠ an) (hrc : r ≠ ct) (hrd : r ≠ ad) :
@@ -368,7 +368,7 @@ theorem cEvalMeasPure1 (n m : Nat) (T E : BaseCom n) (x : Matrix (Fin (2 ^ n)) (
     c_eval (Com.meas m T E) (x * xᴴ)
       = c_eval T ((BaseUCom.proj m n true * x) * (BaseUCom.proj m n true * x)ᴴ)
         + c_eval E ((BaseUCom.proj m n false * x) * (BaseUCom.proj m n false * x)ᴴ) := by
-  -- ⚠ `proj_conjTranspose` MOVED to `Core/UComUnitary.lean` and takes `(q dim b)` — the OPPOSITE
+  -- `proj_conjTranspose` MOVED to `Core/UComUnitary.lean` and takes `(q dim b)` — the OPPOSITE
   --   order to the `(n m)` this file passes.  Qualified and re-ordered, not re-proved.
   rw [FormalRV.Framework.BaseCom.c_eval_meas,
     BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose,
@@ -419,7 +419,7 @@ theorem bodyCom_pure (n an ct ad : Nat) (x : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
           (c_eval (Com.embedU (BaseUCom.H ad)) (x * xᴴ)))) = _
   rw [cEval_embedU_pure, cEval_embedU_pure, cEval_embedU_pure, cEval_embedU_pure, hb]
 
-/-! ## §H ★★★★★★ THE BLOCK RUN — two equal-weight branches differing by an `X` on the record -/
+/-! ## §H THE BLOCK RUN — two equal-weight branches differing by an `X` on the record -/
 
 theorem block_run (n an ct ad t1 t2 r : Nat)
     (han : an < n) (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 : t2 < n) (hr : r < n)
@@ -496,20 +496,20 @@ theorem block_run (n an ct ad t1 t2 r : Nat)
   rw [FormalRV.Framework.BaseCom.c_eval_skip, bodyCom_pure, Matrix.mul_smul, hbody]
   rw [outerSmul, outerSmul, hh_star, hh_sq, add_comm]
 
-/-! ## §I ★★★★★★ THE WHOLE CHANNEL — `lkupC` IS THIS TERM -/
+/-! ## §I THE WHOLE CHANNEL — `lkupC` IS THIS TERM -/
 
 noncomputable def lkupCom : BaseCom 6 :=
   Com.useq (Com.embedU (BaseUCom.X 4))
-    (Com.useq (Com.embedU (FormalRV.BQAlgo.Gate.toUCom 6 (Gate.CCX 4 0 1)))
+    (Com.useq (Com.embedU (FormalRV.Arithmetic.Gate.toUCom 6 (Gate.CCX 4 0 1)))
       (Com.useq (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 3))) Com.cskip)
         (Com.useq (Com.embedU (BaseUCom.CNOT 4 1))
           (Com.useq (Com.useq (Com.useq Com.cskip Com.cskip) (Com.embedU (BaseUCom.CNOT 1 2)))
             (Com.useq (Com.embedU (BaseUCom.CNOT 4 1)) (blockCom 6 1 4 0 5))))))
 
-/-- ★★★★★★ **THE LOWERING IS THIS TERM** — `rfl` against `lkupC`. -/
+/-- **THE LOWERING IS THIS TERM** — `rfl` against `lkupC`. -/
 theorem lkupCom_pin : lkupC = lkupCom := rfl
 
-/-- ★★★★★★★ **THE RUN OF THE WHOLE PROGRAM** — two equal-weight branches over the ONE record
+/-- **THE RUN OF THE WHOLE PROGRAM** — two equal-weight branches over the ONE record
     wire `5`, over the common core `wD ∘ X(ctlW)`. -/
 theorem lkup_run (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
     (hv1 : BaseUCom.proj 1 6 false * v = v) (hv5 : BaseUCom.proj 5 6 false * v = v) :
@@ -554,7 +554,7 @@ noncomputable def posBandL : Band :=
   Band.strided .q (.var "posBase")
     (.add (.var "posBase") (.mul (.var "posStride") (.var "W"))) (.var "posStride")
 
-/-- ⚠ the `assumes` and the `ensures` differ in TWO places — the pos value AND the ctl bit
+/-- the `assumes` and the `ensures` differ in TWO places — the pos value AND the ctl bit
     (`|0⟩` vs `|1⟩`, the program's leading `X(ctlW)`).  Both are parameters here. -/
 noncomputable def wrapWL (e : SExpr) (b : Bool) : Writer :=
   Writer.tensor
@@ -621,7 +621,7 @@ theorem mul_map_sum (n : Nat) (U : Square n) (a : Nat → ℂ) (F : Nat → Basi
       simp only [List.map_cons, List.sum_cons, Matrix.mul_add, Matrix.mul_smul,
         mul_map_sum n U a F t]
 
-/-- ★★★★★ **THE BASIS ASSIGNMENT A `wrapWL e b` WRITES, WIRE BY WIRE.**  The pos value stays an
+/-- **THE BASIS ASSIGNMENT A `wrapWL e b` WRITES, WIRE BY WIRE.**  The pos value stays an
     UNEVALUATED `e` and the ctl bit an unevaluated `b`, so this one lemma serves both sides. -/
 theorem wrapWL_at (e : SExpr) (b : Bool) (jy : Nat) (g : ℕ → ℂ) (j : Nat) (i : Nat) :
     basisOf lkDefs 64 (cKL jy g j) (wrapWL e b) (fun _ => false) i
@@ -643,10 +643,10 @@ theorem wrapWL_at (e : SExpr) (b : Bool) (jy : Nat) (g : ℕ → ℂ) (j : Nat) 
     have e4 : ¬ (i = 4) := by omega
     simp [e0, e1, e2, e3, e4]
 
-/-- ★★★★★★ **`xorLow(W, y, T[k])` AT `d = 1, W = 2` IS THE NAT XOR `y ^^^ T[k]`**, evaluated off
-    the parse (`find_xorLow`, `find_bit`), at every admitted `(y, k)`.  ⚠ `T` is NON-constant here
+/-- **`xorLow(W, y, T[k])` AT `d = 1, W = 2` IS THE NAT XOR `y ^^^ T[k]`**, evaluated off
+    the parse (`find_xorLow`, `find_bit`), at every admitted `(y, k)`.  `T` is NON-constant here
     (`T[k] = k+1`), so the two leaves really are different circuits.
-    ⚠ the two `show ((2:ℂ) - 1) = 1` rewrites are what make the recursion terminate under `simp`:
+    the two `show ((2:ℂ) - 1) = 1` rewrites are what make the recursion terminate under `simp`:
     without them the `xorLow` unfolding never decides `2 - 1 - 1 = 0` and the goal grows a 64-deep
     `if`-tower (the failure recorded in `LookupD1.lean`'s closing note). -/
 theorem xorValL (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) (j : Nat) (hj : j < 2) :
@@ -659,7 +659,7 @@ theorem xorValL (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) (j : Nat) (hj : j < 
     norm_num [Int.emod_def, show Nat.xor 0 0 = 0 from rfl, show Nat.xor 0 1 = 1 from rfl,
       show Nat.xor 1 0 = 1 from rfl, show Nat.xor 1 1 = 0 from rfl] <;> rfl
 
-/-- ★★★★★★ **AND ON THE TWO POS WIRES IT IS THE ADDRESS-DEPENDENT WRITE** — wire `posBase`
+/-- **AND ON THE TWO POS WIRES IT IS THE ADDRESS-DEPENDENT WRITE** — wire `posBase`
     flips on `¬k`, wire `posBase+1` on `k`.  That asymmetry IS the lookup. -/
 theorem posOutL (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) (j : Nat) (hj : j < 2) :
     Nat.testBit (toN (SExpr.evalF lkDefs 64 (cKL jy g j) xorEL)) 0
@@ -673,7 +673,7 @@ theorem yValL (jy : Nat) (g : ℕ → ℂ) (j : Nat) :
     toN (SExpr.evalF lkDefs 64 (cKL jy g j) (SExpr.var "y")) = jy := by
   simp [cKL, ctxAtL, ctxL, Ctx.withVar, SExpr.evalF, Ctx.lookupVar, toN, toI]
 
-/-- ★★★★★★ **THE `ensures` BASIS ASSIGNMENT IS THE `assumes` ONE WITH `X(ctlW)` THEN `wD`
+/-- **THE `ensures` BASIS ASSIGNMENT IS THE `assumes` ONE WITH `X(ctlW)` THEN `wD`
     APPLIED** — the exact composite the program lowers to. -/
 theorem basis_relL (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) (j : Nat) (hj : j < 2) (i : Nat) :
     basisOf lkDefs 64 (cKL jy g j) postWL (fun _ => false) i
@@ -691,7 +691,7 @@ theorem basis_relL (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) (j : Nat) (hj : j
     have e4 : ¬ (i = 4) := by omega
     simp [e0, e1, e2, e3, e4]
 
-/-- ★★★★★★★ **THE `ensures` STATE IS THE PROGRAM'S DATA UNITARY APPLIED TO THE `assumes` STATE.** -/
+/-- **THE `ensures` STATE IS THE PROGRAM'S DATA UNITARY APPLIED TO THE `assumes` STATE.** -/
 theorem outVecL_is_wD (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) :
     outVecL jy g
       = wD 6 4 0 3 2 * (uc_eval (BaseUCom.X 4 : BaseUCom 6) * inVecL jy g) := by
@@ -712,7 +712,7 @@ theorem preAtL_false (jy : Nat) (g : ℕ → ℂ) (j w : Nat)
   rw [preWL, wrapWL_at]
   simp [h0, h2, h3]
 
-/-- ★★★★★ **THE `assumes` STATE IS CLEAN ON THE ANCILLA AND THE RECORD WIRE** — the hypothesis
+/-- **THE `assumes` STATE IS CLEAN ON THE ANCILLA AND THE RECORD WIRE** — the hypothesis
     `lkup_run` needs, at both wires it needs it. -/
 theorem inVecL_supp (jy : Nat) (g : ℕ → ℂ) (w : Nat) (hw : w < 6)
     (h0 : w ≠ 0) (h2 : w ≠ 2) (h3 : w ≠ 3) :
@@ -720,7 +720,7 @@ theorem inVecL_supp (jy : Nat) (g : ℕ → ℂ) (w : Nat) (hw : w < 6)
   rw [inVecL_nf]
   exact proj_false_map 6 w hw _ _ _ (fun j _ => preAtL_false jy g j w h0 h2 h3)
 
-/-! ## §K ★★★★★★★ THE RESIDUAL IS DISCHARGED, AND THE ROW CLOSES -/
+/-! ## §K THE RESIDUAL IS DISCHARGED, AND THE ROW CLOSES -/
 
 theorem lookupResidual_holds : lookupResidual := by
   unfold lookupResidual
@@ -731,24 +731,24 @@ theorem lookupResidual_holds : lookupResidual := by
       (inVecL_supp jy g 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num)),
     outVecL_is_wD jy hjy g]
 
-/-- ★★★★★★★ **THE `lookup` ROW AT `d = 1`.**  `specTriple` at the program's own `Req`, the file's
+/-- **THE `lookup` ROW AT `d = 1`.**  `specTriple` at the program's own `Req`, the file's
     own `DefEnv`, the separated `d = 1` point (`LookupD1.lkup_requires_holds_at_the_point`), and
     the REAL lowering `lkupC` — with NO hypothesis.
 
-    ⚠⚠ **DELIBERATELY *NOT* `lookup_correct`.**  `ctxL` pins `d = 1`, `W = 2`, `dim = 6` and the
+    **DELIBERATELY *NOT* `lookup_correct`.**  `ctxL` pins `d = 1`, `W = 2`, `dim = 6` and the
     table `T[k] = k+1`.  Every `<block>_correct` in this corpus is GENERIC over `c : Ctx`, `dim`
     and the block's parameters; `survey_basis_rows.py` keys on the stem and would count this as
     equal to those.  ⇒ the ledger does NOT move until this is generic in `d`, `W` and `T`. -/
 theorem lookup_row_at_d1 : specTriple lkLookupReq lkDefs 64 ctxL 6 lkupC :=
   lookup_row_of_residual lookupResidual_holds
 
-/-! ## §L ★ CONTROLS — the row is NOT about a trivial channel
+/-! ## §L CONTROLS — the row is NOT about a trivial channel
 
-⚠ `lookupResidual_holds` is an EQUATION that is proved, not a hypothesis, so it cannot be vacuous
+`lookupResidual_holds` is an EQUATION that is proved, not a hypothesis, so it cannot be vacuous
 in the `unsatisfiable-hypothesis-passes-every-gate` sense.  The risk that remains is that the row
 is about a channel that does nothing.  Both halves of "it does something" are below. -/
 
-/-- ★★ **THE WRITE IS ADDRESS-DEPENDENT.**  With the control at `|1⟩`: address `0` flips pos wire
+/-- **THE WRITE IS ADDRESS-DEPENDENT.**  With the control at `|1⟩`: address `0` flips pos wire
     `posBase = 2` and leaves `3`; address `1` does the opposite.  A CONSTANT table cannot do this,
     and it is exactly what `SegCohD2Run` (which runs at `T ≡ 1`) never exercises. -/
 theorem lkup_write_is_address_dependent :
@@ -785,7 +785,7 @@ theorem projFT (n w : Nat) : BaseUCom.proj w n false * BaseUCom.proj w n true = 
   show pad_u n w (proj0 * proj1) = 0
   rw [proj0_mul_proj1, pad_u_zero]
 
-/-- ★★ **THE PROGRAM'S LEADING `X(ctlW)` IS OBSERVABLE** — the `ensures` state is NOT the
+/-- **THE PROGRAM'S LEADING `X(ctlW)` IS OBSERVABLE** — the `ensures` state is NOT the
     `assumes` state, so `lookup_row_at_d1` is not a theorem about the identity channel. -/
 theorem lkup_flips_the_control (g : ℕ → ℂ) (hg : g 0 ≠ 0) : outVecL 0 g ≠ inVecL 0 g := by
   intro hcon
@@ -803,9 +803,9 @@ theorem lkup_flips_the_control (g : ℕ → ℂ) (hg : g 0 ≠ 0) : outVecL 0 g 
 theorem lkup_flips_the_control_witness : outVecL 0 (fun _ => 1) ≠ inVecL 0 (fun _ => 1) :=
   lkup_flips_the_control _ one_ne_zero
 
-/-! ## §M ★★★★★★ WHAT GENERALISING COSTS — MEASURED, NOT GUESSED
+/-! ## §M WHAT GENERALISING COSTS — MEASURED, NOT GUESSED
 
-★ **THE LAYOUT HALF IS ALREADY GENERIC.**  Read the statements of §A–§H: `dataF`, `wD`, `wD_basis`,
+**THE LAYOUT HALF IS ALREADY GENERIC.**  Read the statements of §A–§H: `dataF`, `wD`, `wD_basis`,
 `vU2`, `vU2_basis`, `bodyM`, `bodyM_basis`, `branch0`, `branch1`, `recC1`–`recC5`, `bodyCom`,
 `blockCom` and `block_run` are universally quantified over the width `n` AND over the six wire
 indices `an, ct, ad, t1, t2, r`, with side conditions that are only `< n` and pairwise
@@ -853,7 +853,7 @@ def envL2 : VarEnv :=
   [("d", 2), ("W", 2), ("addrBase", 0), ("ancBase", 2), ("posBase", 4), ("posStride", 1),
    ("ctlW", 6)]
 
-/-- ★★ **THE FUEL AND THE RECORD BAND BOTH GROW WITH `d`, MEASURED ON `lkProgC` ITSELF** at the
+/-- **THE FUEL AND THE RECORD BAND BOTH GROW WITH `d`, MEASURED ON `lkProgC` ITSELF** at the
     NON-constant table.  Ground fuel `6d + 10` (16 at `d = 1` by `LookupD1.lkup_ground_fuel`,
     22 here, 28 at `d = 3` by `#eval`); record band `2^d − 1` wires (`[5]` / `[7,8,9]` /
     `[9,…,15]`).  This is the arithmetic behind blockers (1) and (3) above. -/
@@ -863,7 +863,7 @@ theorem lkup_fuel_and_band_grow_with_d :
       ∧ ListDriverLane.recLits (elabAt lkGadgets aenvL 22 envL2 lkProgC) = [7, 8, 9] :=
   ⟨⟨rfl, rfl⟩, by decide⟩
 
-/-- ★ **THE BLOCK MACHINERY IS LAYOUT-GENERIC — DEMONSTRATED, NOT ASSERTED.**  The same
+/-- **THE BLOCK MACHINERY IS LAYOUT-GENERIC — DEMONSTRATED, NOT ASSERTED.**  The same
     `block_run` at `dim = 12`, `an = 7`, `ct = 9`, `ad = 3`, targets `5` and `2`, record `11`. -/
 theorem block_run_at_another_layout (v : Matrix (Fin (2 ^ 12)) (Fin 1) ℂ)
     (hva : BaseUCom.proj 7 12 false * v = v) (hvr : BaseUCom.proj 11 12 false * v = v) :

@@ -1,16 +1,16 @@
 /-
   FormalRV.Audit.Gidney2025.Semantic.Unloop2FoldState —
-  ★★★★★★★ **`gUnloop2`'s TWO COLUMNS MEET — AND THEN THE INVERSE COLLAPSES THEM.**
+  **`gUnloop2`'s TWO COLUMNS MEET — AND THEN THE INVERSE COLLAPSES THEM.**
 
   The mirror of `Semantic/Loop2FoldState.lean`: the state column's bit-action, read at the block's
   own band, IS the `unloop2StepNat` fold that `Unloop2LoopValue.gPyUnloop2_value` identifies with
   the `.prog`'s `pyUnloop2`.
 
-  ★ AND THEN ONE MORE STEP THE FORWARD LANE DOES NOT NEED.  `gUnloop2`'s `assumes` is the FORWARD
+  AND THEN ONE MORE STEP THE FORWARD LANE DOES NOT NEED.  `gUnloop2`'s `assumes` is the FORWARD
   fold and its `ensures` is `x0`, so the row needs the composite to collapse — which is exactly
   `Loop2Inverse.pyUnloop2_inverts_pyLoop2`.
 
-  ⚠ THE SIDE CONDITIONS ARE BOTH TRIVIAL HERE, unlike the forward lane's.  `u2sBoth_state_at`'s
+  THE SIDE CONDITIONS ARE BOTH TRIVIAL HERE, unlike the forward lane's.  `u2sBoth_state_at`'s
   threshold is `l2thrNat cl modulus (cl+u) < 2^(cl+u)`, and `cl ≤ cl+u` holds outright; its width
   condition `(cl+u-2)+3 ≤ W` is tightest at the LAST trip, not the first, and reads `D ≤ W`.
 
@@ -29,7 +29,7 @@ open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits)
 open FormalRV.QParamSpec.BasisRail (strideWires)
 open FormalRV.QParamSpec.BasisMxLCFold (foldMap foldMap_succ)
 open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_id shiftMap_at shiftMap_comp)
-open FormalRV.BQAlgo (adder_input_F)
+open FormalRV.Arithmetic (adder_input_F)
 open FormalRV.Audit.Gidney2025.ConstAdders (l2P)
 open FormalRV.Audit.Gidney2025.ConstAdderMaps (cB1 cB2 adder_input_apply input_shiftAt)
 open FormalRV.Audit.Gidney2025.Loop2Arith (unloop2StepNat l2thrNat thr_lt_of_modulus_lt)
@@ -51,7 +51,7 @@ theorem u2F_is_shift (dlogBase cl modulus u : Nat) :
 
 /-! ## §1 THE BASE-ZERO FOLD IS THE VALUE COLUMN'S FOLD -/
 
-/-- ★★★★★★★ **THE STATE COLUMN'S BIT-ACTION IS THE `unloop2StepNat` FOLD.** -/
+/-- **THE STATE COLUMN'S BIT-ACTION IS THE `unloop2StepNat` FOLD.** -/
 theorem u2Base_fold_is_unloop2StepNat_fold (D cl modulus W x0 : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D) (hW : D ≤ W) (hmd : modulus < 2 ^ cl) :
     ∀ n, n ≤ D - cl →
@@ -98,9 +98,9 @@ theorem foldMap_u2F_is_shift (dlogBase cl modulus : Nat) :
       funext f
       rw [foldMap_succ, ih, u2F_is_shift]
 
-/-! ## §3 ★★★★★★★★ THE JOIN, AND THE INVERSE THAT COLLAPSES IT -/
+/-! ## §3 THE JOIN, AND THE INVERSE THAT COLLAPSES IT -/
 
-/-- ★★★★★★★ the ledger's bit-action at every data wire. -/
+/-- the ledger's bit-action at every data wire. -/
 theorem u2Fold_target (dlogBase D cl modulus W x0 j : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D) (hW : D ≤ W) (hmd : modulus < 2 ^ cl) (hj : j < W) :
     foldMap (u2F dlogBase cl modulus) (D - cl)
@@ -117,7 +117,7 @@ theorem u2Fold_target (dlogBase D cl modulus W x0 j : Nat)
     show (1 + 3 * j) / 3 = j from by omega]
   simp [hj]
 
-/-- ★★★★★★★★ **AND ON THE FORWARD FOLD'S OUTPUT IT RETURNS `x0`.**
+/-- **AND ON THE FORWARD FOLD'S OUTPUT IT RETURNS `x0`.**
 
 This is the shape `gUnloop2`'s row needs: its `assumes` writes `pyLoop2(x0)` onto the band, and its
 `ensures` demands `x0` back.  The inverse is what closes the gap. -/
@@ -134,7 +134,7 @@ theorem u2Fold_target_inverts (dlogBase D cl modulus W x0 j : Nat)
   rw [u2Fold_target dlogBase D cl modulus W _ j hcl hclD hW hmd hj,
     FormalRV.Audit.Gidney2025.Loop2Inverse.pyUnloop2_inverts_pyLoop2 D cl modulus x0 hclD]
 
-/-- ★ the carry residue comes back to `|0⟩` — free, for the same reason as the forward lane. -/
+/-- the carry residue comes back to `|0⟩` — free, for the same reason as the forward lane. -/
 theorem u2Fold_target_carry (dlogBase D cl modulus W x0 j : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D) (hW : D ≤ W) (hmd : modulus < 2 ^ cl) :
     foldMap (u2F dlogBase cl modulus) (D - cl)

@@ -183,7 +183,7 @@ theorem canonical_labIn (masked : Bool) (dim off W cb flag : Nat)
     unfold labIn
     rw [if_pos (by omega), if_pos (by omega), show (off + 3 * j + 1 - off) / 3 = j by omega]
 
-/-- ★ The placed row on the pair of any two clean labels; the output labels are the member
+/-- The placed row on the pair of any two clean labels; the output labels are the member
 outputs at the labels' family indices. -/
 theorem row_on_clean (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
     (hv : Values c dim off W cb d flag) (h : LayoutAt masked dim off W cb flag)

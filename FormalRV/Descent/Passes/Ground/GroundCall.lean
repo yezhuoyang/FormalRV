@@ -33,7 +33,7 @@ def LibCompiled (gs : GadgetEnv) (genvC : PPMGadgetEnv) : Prop :=
     genvC.find? (fun g ↦ g.name == n) = some pg ∧ pg.params = d.params ∧
       compileK d.body = some pg.body ∧ rawShiftFree d.body = true
 
-/-- ★ **Admission of a call site, to call depth `n`**: the callee exists, is called forward at its
+/-- **Admission of a call site, to call depth `n`**: the callee exists, is called forward at its
 arity, identity-placed or shifted, and its IR is admitted at the bound parameter point, one call
 level down. -/
 def AdmitCall (gs : GadgetEnv) (admS : Circ → VarEnv → Nat → Prop) (D : Nat) (ae : ArrEnv) :
@@ -106,7 +106,7 @@ theorem call_idM_sound (hgs : GadgetsOK gs) {g : String} {as : List GExpr} {d : 
     exact ⟨P, S, ε, hε,
       ⟨(GAt.call_iff gs ae dim hgs hd hr env _ S).mpr gp.source, gp.allocated, gp.region⟩⟩
 
-/-- ★★★ **The call rule, discharged**: to every call depth, every admitted call site is sound. -/
+/-- **The call rule, discharged**: to every call depth, every admitted call site is sound. -/
 theorem callSound (admS : Circ → VarEnv → Nat → Prop)
     (hsynth : SynthSound gs genvC ae dim D Bmax Rmax pol eps admS)
     (hgs : GadgetsOK gs) (hlib : LibCompiled gs genvC) :

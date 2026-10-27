@@ -1748,7 +1748,7 @@ theorem block_of_eval_eq {bl : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {
   unfold Block at hC ⊢
   rwa [hf] at hC
 
-/-- ★ The coherent reverse-step source row, at the lowered parsed body, from the parsed callee
+/-- The coherent reverse-step source row, at the lowered parsed body, from the parsed callee
 rows at each binding of the saved reading. -/
 theorem source_row (F Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hvR : ∀ s, cRow.lookupVar s = (v s : ℂ))
@@ -1855,7 +1855,7 @@ noncomputable def callees_at (Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv 
       copyRows := fun high ↦
         HoareCascadeContract.block Fc c (HoareLoop3CopyContract.values w high) }
 
-/-- ★★ THE `gUnloop3Step` SOURCE ROW with no callee premise: the coherent reverse-step row at
+/-- THE `gUnloop3Step` SOURCE ROW with no callee premise: the coherent reverse-step row at
 the lowered parsed body, every callee row discharged by its proved parsed row. -/
 theorem source_row_closed (F : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hvR : ∀ s, cRow.lookupVar s = (v s : ℂ))

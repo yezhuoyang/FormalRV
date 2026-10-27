@@ -37,7 +37,7 @@ theorem trace_outerOf_indicator (dim : Nat) (f g : Nat → Bool) :
       = if funbool_to_nat dim f = funbool_to_nat dim g then (1 : ℂ) else 0 := by
   by_cases h : funbool_to_nat dim f = funbool_to_nat dim g
   · rw [if_pos h]
-    -- ★ `f_to_vec` is DEFINED through `funbool_to_nat` (see `f_to_vec_congr`'s own proof), so
+    -- `f_to_vec` is DEFINED through `funbool_to_nat` (see `f_to_vec_congr`'s own proof), so
     --   equal indices give equal vectors by unfolding — no basis-equiv lemma needed, and in
     --   particular not `f_to_vec_eq_basis_funboolEquiv`, which is OUTSIDE this lane's closure.
     have hv : f_to_vec dim g = f_to_vec dim f := by
@@ -61,14 +61,14 @@ theorem bandReadsProb_of_sum_outer {ι : Type*}
           (if (∀ p ∈ ws.zipIdx, bas t p.1 = Nat.testBit v p.2)
                 ∧ funbool_to_nat dim (bas t) = funbool_to_nat dim (bas t')
             then coeff t * (starRingEnd ℂ) (coeff t') else 0) := by
-  -- ⚠ `Matrix.conjTranspose_smul` emits `star c`, the `outcomes` lane (and `Complex.mul_conj`)
+  -- `Matrix.conjTranspose_smul` emits `star c`, the `outcomes` lane (and `Complex.mul_conj`)
   --   speak `starRingEnd ℂ`.  `starRingEnd_apply` is `rfl`, but converting ONCE here beats
   --   relying on `rw`'s closing `rfl` to see through the `DFunLike.coe`.
-  --   ⚠ NO `classical`: it would make `if_pos` below synthesise `Classical.propDecidable` and
+  --   NO `classical`: it would make `if_pos` below synthesise `Classical.propDecidable` and
   --   then `kabstract` could not match the goal's `List.decidableBAll`.
   simp only [starRingEnd_apply]
   -- (A) `|ψ⟩⟨ψ|` IS a double sum of outer products.
-  -- ⚠ `Matrix.sum_mul` / `Matrix.mul_sum` are `protected`; the qualified names are mandatory.
+  -- `Matrix.sum_mul` / `Matrix.mul_sum` are `protected`; the qualified names are mandatory.
   have hexp : (∑ t ∈ T, coeff t • f_to_vec dim (bas t))
         * (∑ t ∈ T, coeff t • f_to_vec dim (bas t))ᴴ
       = ∑ t ∈ T, ∑ t' ∈ T,
@@ -87,7 +87,7 @@ theorem bandReadsProb_of_sum_outer {ι : Type*}
               ∧ funbool_to_nat dim (bas t) = funbool_to_nat dim (bas t')
           then coeff t * star (coeff t') else 0 := by
     intro t t'
-    -- ⚠ ASCRIBED, not `rw`-ed raw: instantiating `bitAt := fun j => Nat.testBit v j` leaves a
+    -- ASCRIBED, not `rw`-ed raw: instantiating `bitAt := fun j => Nat.testBit v j` leaves a
     --   β-redex `(fun j => Nat.testBit v j) p.2` inside the `if`'s condition AND inside its
     --   `Decidable` instance.  The ascription forces the check against the β-reduced form and
     --   pins the instance to the one this file's own statement infers.
@@ -156,7 +156,7 @@ theorem gram_eq_fibre_normSq {ι : Type} (S : Finset ι) (cf : ι → ℂ) (val 
         rw [if_neg hne, zero_mul]
       · rw [if_pos hw0.symm, if_pos (show val b = g w0.val from by rw [← hab]; exact hw0.symm),
           one_mul]
-    · -- ⚠ the RHS is still an `ite`; `sum_eq_zero` cannot match it until `hab` collapses it,
+    · -- the RHS is still an `ite`; `sum_eq_zero` cannot match it until `hab` collapses it,
       --   which is why the instance metavariable was stuck.
       rw [if_neg hab]
       refine Finset.sum_eq_zero (fun w _ => ?_)

@@ -47,7 +47,7 @@ theorem kPair_good (ℓ m d j : ℕ) (hj : j ∈ goodOutcomes ℓ m d) :
   have hex : ∃ k : ℕ, k < 2 ^ ℓ ∧ EHGoodPair m ℓ d j k := (Finset.mem_filter.mp hj).2
   unfold kPair; rw [dif_pos hex]; exact hex.choose_spec.2
 
-/-- **★ The EH single-run success floor `≥ 1/8`, on the paper's probability formula. ★**  The
+/-- **The EH single-run success floor `≥ 1/8`, on the paper's probability formula. **  The
     probability of observing SOME good pair in one run is `∑_{good j} ehProb(j, k_j) ≥ 1/8`:
     each good-`j` term is `≥ 2^{-(m+ℓ+2)}` (`ehProb_ge_of_good`), and there are `≥ 2^{ℓ+m-1}` good `j`
     (`count_good_pairs_lower_bound_general`), so the sum is `≥ 2^{ℓ+m-1}·2^{-(m+ℓ+2)} = 2^{-3} = 1/8`. -/

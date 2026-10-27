@@ -40,7 +40,7 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroFull
 import FormalRV.Shor.GidneyInPlace.Gate.Def.GateReversible
 import FormalRV.Verifier.ProofGate
 
-namespace FormalRV.BQAlgo.BabbushQROM
+namespace FormalRV.Arithmetic.BabbushQROM
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -86,7 +86,7 @@ theorem tcount_babbushLookupAdd (nAddr nWord : Nat) (addr word anc : Nat → Nat
       tcount_babbushQROMRead]
   ring
 
-/-- **★ PART B headline — the lookup-addition Toffoli count.**
+/-- **PART B headline — the lookup-addition Toffoli count.**
 `toffoliCount(babbushLookupAdd) = 2·(2^nAddr − 1) + 2·addWidth`.
 
 Term-identified with GE2021's per-window cost (main.tex:706): `2·addWidth = 2n`
@@ -121,9 +121,9 @@ theorem babbush_read_uncompute_le_perEntry (w : Nat) (h : 0 < w) :
     exact Nat.mul_le_mul_right _ this
   exact le_trans h1 h2
 
-#verify_clean FormalRV.BQAlgo.BabbushQROM.tcount_reverse
-#verify_clean FormalRV.BQAlgo.BabbushQROM.tcount_babbushLookupAdd
-#verify_clean FormalRV.BQAlgo.BabbushQROM.babbushLookupAdd_toffoliCount
-#verify_clean FormalRV.BQAlgo.BabbushQROM.babbush_read_uncompute_le_perEntry
+#verify_clean FormalRV.Arithmetic.BabbushQROM.tcount_reverse
+#verify_clean FormalRV.Arithmetic.BabbushQROM.tcount_babbushLookupAdd
+#verify_clean FormalRV.Arithmetic.BabbushQROM.babbushLookupAdd_toffoliCount
+#verify_clean FormalRV.Arithmetic.BabbushQROM.babbush_read_uncompute_le_perEntry
 
-end FormalRV.BQAlgo.BabbushQROM
+end FormalRV.Arithmetic.BabbushQROM

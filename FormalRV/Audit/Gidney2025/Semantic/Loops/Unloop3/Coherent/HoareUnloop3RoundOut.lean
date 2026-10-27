@@ -53,7 +53,7 @@ variable {T : Tables} (v : String → Nat) (ms R : Nat) (tanf tb : Nat → Nat)
   (f : Nat → Bool) (x old : Nat) (M : Member T v ms R f x old)
 include hN h hB L hT M
 
-/-- ★ The round's output label on a member: the input with `old` on the residue slots. -/
+/-- The round's output label on a member: the input with `old` on the residue slots. -/
 theorem lab4_eq (q : Nat) (hq : q < v "dim") :
     piB v ms tanf (piS v (piA v tanf f)) q = updRes v f old q := by
   have hh := h.all
@@ -173,7 +173,7 @@ theorem phB_lab3 : phB v ms tanf (piS v (piA v tanf f)) = sgnB T v ms x old := b
 
 end out
 
-/-- ★ The round on a family of members: the output is the family with `old` on the residue
+/-- The round on a family of members: the output is the family with `old` on the residue
 slots, each member weighted by its record sign and HalfB's wrap signs. -/
 theorem round_family {T : Tables} (v : String → Nat) (ms R : Nat) (tanf tb : Nat → Nat)
     (hN : RoundNum T v tanf tb) (h : HLay v) (hB : HLayB (vbOf v ms)) (L : RLink v)

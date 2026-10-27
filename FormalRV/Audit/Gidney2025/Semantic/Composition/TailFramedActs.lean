@@ -20,7 +20,7 @@ open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppWordN testBit_ppWord
 /-- the address word a label holds on `k` wires from `a` -/
 def addrWord (f : Nat → Bool) (a k : Nat) : Nat := bitWord (fun j ↦ f (a + j)) k
 
-/-- ★ the power product on a clean workspace, pointwise below the register -/
+/-- the power product on a clean workspace, pointwise below the register -/
 theorem ppAct_below (v : String → Nat) (f : Nat → Bool) (hk : 0 < v "k")
     (hsep : v "addrBase" + v "k" ≤ v "ppBase")
     (hpp : ∀ j < 2 ^ v "k", f (v "ppBase" + j) = false) (q : Nat) (hq : q < v "dim") :
@@ -50,7 +50,7 @@ theorem ppAct_below (v : String → Nat) (f : Nat → Bool) (hk : 0 < v "k")
         omega]
     · rw [writeBits_stride_off _ _ _ _ _ _ (fun i hi ↦ by omega), testBit_bitWord _ _ _ hq]
 
-/-- ★ the release on a workspace holding the products, pointwise below the register -/
+/-- the release on a workspace holding the products, pointwise below the register -/
 theorem relAct_below (v : String → Nat) (f : Nat → Bool)
     (hsep : v "addrBase" + v "k" ≤ v "ppBase")
     (hpp : ∀ j < 2 ^ v "k", f (v "ppBase" + j) =
@@ -281,7 +281,7 @@ theorem wR2_off (q : Nat) (hq : q < v "dim")
   rw [wR2_eq v j h hj f ha hp q hq, if_neg hA, wR1_eq v j h hj f ha hp q hq, if_neg hB,
     wP2_eq v j h hj f ha hp q hq, if_neg hA, wP1_eq v j h hj f ha hp q hq, if_neg hB]
 
-/-- ★ a tail window returns a label with a clean address and workspace to itself -/
+/-- a tail window returns a label with a clean address and workspace to itself -/
 theorem wU_eq (q : Nat) (hq : q < v "dim") : wU v j f q = f q := by
   have p0 := Nat.two_pow_pos (kL v); have p1 := Nat.two_pow_pos (kH v)
   have p2 := Nat.two_pow_pos (v "w1")

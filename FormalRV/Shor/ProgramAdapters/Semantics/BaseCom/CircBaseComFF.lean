@@ -1,9 +1,9 @@
 /-
   FormalRV.Shor.ProgramAdapters.CircBaseComFF
   ═══════════════════════════════════════════
-  ★★★★★ **A FEED-FORWARD-FAITHFUL LOWERING — and the record-band question that outlives it.**
+  **A FEED-FORWARD-FAITHFUL LOWERING — and the record-band question that outlives it.**
 
-  ## ⚠⚠ 2026-08-18 — THE DEFECT THIS FILE WAS BUILT AROUND HAS BEEN FIXED AT THE SOURCE
+  ## 2026-08-18 — THE DEFECT THIS FILE WAS BUILT AROUND HAS BEEN FIXED AT THE SOURCE
 
   This header used to open with a section called "The defect", quoting `Circ.toBaseCom` as
 
@@ -33,13 +33,13 @@
   rail does now.  Nothing was weakened: the new §3 has FEWER hypotheses than the old one (the fix holds
   at every base, where the defect needed `0 < base`).
 
-  ## ★ WHERE THE TWO RAILS STAND — read this before assuming they are interchangeable
+  ## WHERE THE TWO RAILS STAND — read this before assuming they are interchangeable
 
   **CONVERGED — the two CLASSICAL arms.**  `toBaseComFF … recBase` and `Circ.toBaseCom` emit the same
   shape; the sole difference is the record BASE: `recBase + c` here, bare `c` there.  Setting
   `recBase = 0` makes them agree up to `Nat.zero_add`.
 
-  ⚠ That difference is not cosmetic, and it is the reason this file still has content.  `recBase = 0`
+  That difference is not cosmetic, and it is the reason this file still has content.  `recBase = 0`
   lays the record band ON TOP OF the qubit index space — and `recBandDisjoint_fails_at_zero`
   (§FF-H.2) proves `RecBandDisjoint dim 0` is UNSATISFIABLE for `Circ.measure q q`.  So the canonical
   rail is the FF rail with the record band's disjointness obligation pushed onto the caller, exactly
@@ -68,7 +68,7 @@
   `Circ.toBaseCom` now does the same thing at `recBase = 0`; what `recBase` buys on top of that is a
   record band that can be placed DISJOINT from the qubits (§FF-H.2).
 
-  ## ⚠ WHAT IS AND IS NOT PROVED HERE — read before quoting anything below
+  ## WHAT IS AND IS NOT PROVED HERE — read before quoting anything below
 
   PROVED: the two arm equations (by `rfl`, so they anchor the definition); the CONVERGENCE of the two
   rails' classical arms on the composite shape, as an equation with no side hypotheses; a DIVERGENCE
@@ -125,24 +125,24 @@ noncomputable def toBaseComFF (aenv : ArrEnv) (dim : Nat) (recBase : Nat) :
   | .CX a b,    env, off =>
       some (Com.embedU (BaseUCom.CNOT (off + a.eval env aenv) (off + b.eval env aenv)))
   | .CCX a b c, env, off =>
-      some (Com.embedU (FormalRV.BQAlgo.Gate.toUCom dim
+      some (Com.embedU (FormalRV.Arithmetic.Gate.toUCom dim
         (Gate.CCX (off + a.eval env aenv) (off + b.eval env aenv) (off + c.eval env aenv))))
   | .H q,       env, off => some (Com.embedU (BaseUCom.H (off + q.eval env aenv)))
   | .Rz q k,    env, off =>
       some (Com.embedU
         (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (k.eval env aenv))) (off + q.eval env aenv)))
-  -- ★ THE FIRST CHANGED ARM.  Measure the wire, and COPY the outcome onto record wire `recBase + c`.
+  -- THE FIRST CHANGED ARM.  Measure the wire, and COPY the outcome onto record wire `recBase + c`.
   --   `Com.meas j A B` runs `A` exactly when wire `j` reads 1, so this is a controlled `X` on the
   --   record wire — the pattern `record_wire_copies_the_outcome` proves copies an outcome.
   | .measure q c, env, off =>
       some (Com.meas (off + q.eval env aenv)
         (Com.embedU (BaseUCom.X (recBase + c.eval env aenv))) Com.cskip)
-  -- ★ THE SECOND CHANGED ARM.  Branch on the RECORD wire, whose index does not mention `off`.
+  -- THE SECOND CHANGED ARM.  Branch on the RECORD wire, whose index does not mention `off`.
   | .cif c b,   env, off =>
       match toBaseComFF aenv dim recBase b env off with
       | some b' => some (Com.meas (recBase + c.eval env aenv) b' Com.cskip)
       | none    => none
-  -- ★ a record parity, per record, branching on each selected RECORD wire — `Circ.toBaseCom`'s
+  -- a record parity, per record, branching on each selected RECORD wire — `Circ.toBaseCom`'s
   --   `.cifPar` arm with this rail's record resolution, and like it only over an admitted body.
   | .cifPar v n c q b, env, off =>
       match Circ.parBody b with
@@ -172,7 +172,7 @@ noncomputable def toBaseComFF (aenv : ArrEnv) (dim : Nat) (recBase : Nat) :
       match b.toGate? env aenv with
       | some g =>
           match Gate.ctrlBy (q.eval env aenv) g with
-          | some g' => some (Com.embedU (FormalRV.BQAlgo.Gate.toUCom dim (gateShift off g')))
+          | some g' => some (Com.embedU (FormalRV.Arithmetic.Gate.toUCom dim (gateShift off g')))
           | none    => none
       | none   => none
   | .embed o b, env, off => toBaseComFF aenv dim recBase b env (off + o.eval env aenv)
@@ -231,9 +231,9 @@ theorem toBaseComFF_cif (aenv : ArrEnv) (dim recBase off : Nat) (env : VarEnv) (
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.toBaseComFF_cif
 
-/-! ## §3. ★★★★★ THE TWO RAILS, COMPARED — ON AN ABSTRACTED SHAPE, NOT ON THE FROZEN TERM
+/-! ## §3. THE TWO RAILS, COMPARED — ON AN ABSTRACTED SHAPE, NOT ON THE FROZEN TERM
 
-⚠⚠ **§3 USED TO BE "THE DEFECT, MACHINE-CHECKED".  IT IS NOT ANY MORE, AND THE THREE STATEMENTS IT
+**§3 USED TO BE "THE DEFECT, MACHINE-CHECKED".  IT IS NOT ANY MORE, AND THE THREE STATEMENTS IT
 CARRIED ARE NAMED HERE SO THE CHANGE IS NOT SILENT:**
 
     toBaseCom_composite_reads_the_wrong_wire  — measurement at `off+base+w`, branch at `off+w`, `≠`
@@ -258,19 +258,19 @@ quantified over `base`, `w`, `body`, `off`, `env`, `aenv`.  It is still NOT stat
 about that program, only about a pattern it contains BY READING.  Same for `gUnloop3Step`
 (`:1048-1058`), whose base is `helpBase`. -/
 
-/-- ★★★★★ **THE COMPOSITE ON THE CANONICAL RAIL — one record index, written and read.**
+/-- **THE COMPOSITE ON THE CANONICAL RAIL — one record index, written and read.**
 
     For the shape `embed base (measure w w) ⨾ cif w body`, `Circ.toBaseCom` emits a `Com` that
     measures QUANTUM wire `off + base + w`, records the outcome at index `w`, and then branches on
     index `w`.  **The written index and the read index are the same term**, and neither mentions
     `off` or `base` — which is the property the old §3 proved was missing.
 
-    ⚠ Read the emitted term, not the name: the record index is BARE `w`, i.e. this rail is
+    Read the emitted term, not the name: the record index is BARE `w`, i.e. this rail is
     `toBaseComFF` at `recBase = 0`.  It lives in the same index space as the qubits, so the caller
     still owes `RecBandDisjoint`-style separation — and `recBandDisjoint_fails_at_zero` (§FF-H.2)
     shows that at `recBase = 0` the obligation is not free.
 
-    ★ No `hbase`: this holds at EVERY base, where the statement it replaces needed `0 < base`. -/
+    No `hbase`: this holds at EVERY base, where the statement it replaces needed `0 < base`. -/
 theorem toBaseCom_composite_records_and_reads_one_slot
     (aenv : ArrEnv) (dim off : Nat) (env : VarEnv) (base w : GExpr) (body : Circ)
     (body' : BaseCom dim) (hb : body.toBaseCom aenv dim env off = some body') :
@@ -295,14 +295,14 @@ theorem toBaseCom_composite_records_and_reads_one_slot
 #verify_clean
   FormalRV.Shor.ProgramAdapters.CircBaseComFF.toBaseCom_composite_records_and_reads_one_slot
 
-/-- ★★★★★ **THE FIX IS EXHIBITED AT THE FROZEN LAYOUT'S OWN BASE, WITH NO HYPOTHESES LEFT.**
+/-- **THE FIX IS EXHIBITED AT THE FROZEN LAYOUT'S OWN BASE, WITH NO HYPOTHESES LEFT.**
     (Replaces `defect_is_inhabited`, which exhibited the defect at the same base.)
 
     `layoutD` (`Gidney2025Direct.lean:1572-1582`) puts `expBase = 3·(24+1)+1 = 76` and
     `accBase = expBase + m + 3(D+2) > 76`, so a nonzero base is not hypothetical.  At `base = 76`,
     `body = skip`: the outcome is recorded at index `w` and the guard reads index `w`.
 
-    ⚠ The second conjunct is the part worth reading, and it cuts BOTH ways.  The measured QUANTUM
+    The second conjunct is the part worth reading, and it cuts BOTH ways.  The measured QUANTUM
     wire `off + 76 + w` is a DIFFERENT index from the record `w` — which is why the record survives
     the source qubit's reset, and simultaneously why the record band's disjointness is a real
     obligation: at `recBase = 0` the record `w` is itself a legal qubit index. -/
@@ -320,7 +320,7 @@ theorem fix_is_exhibited_at_layout_base (aenv : ArrEnv) (dim off : Nat) (env : V
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.fix_is_exhibited_at_layout_base
 
-/-- ⚠★★★★★ **ATTRIBUTABLE CONTROL — the record index is BASE-FREE, and something else is not.**
+/-- **ATTRIBUTABLE CONTROL — the record index is BASE-FREE, and something else is not.**
     (Re-aims `toBaseCom_composite_is_fine_at_zero_base`, whose point — "the divergence is caused by
     the embed base" — no longer has a divergence to attribute.)
 
@@ -351,7 +351,7 @@ theorem toBaseCom_composite_record_is_base_free
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.toBaseCom_composite_record_is_base_free
 
-/-- ⚠★★★★★ **WHERE THE TWO RAILS STILL PART: THE GENERAL `.ctrl` ARM.**
+/-- **WHERE THE TWO RAILS STILL PART: THE GENERAL `.ctrl` ARM.**
 
     The classical arms have converged (up to `recBase`), but §1's general `.ctrl` arm is the RETIRED
     route — `Circ.toGate?` + `Gate.ctrlBy` — which is `none` on every body outside `{I, X, CX}`,
@@ -359,7 +359,7 @@ theorem toBaseCom_composite_record_is_base_free
     `Com.control?` (`GateLangLower.lean:177-180`).  On a controlled `H` the two sides are visibly
     different objects: FF REFUSES, the canonical rail routes an `H` leaf into the control compiler.
 
-    ⚠ Stated as two equations, not as a disequality: whether `Com.control?` SUCCEEDS on that leaf
+    Stated as two equations, not as a disequality: whether `Com.control?` SUCCEEDS on that leaf
     depends on its per-leaf adequacy guard, and `GateLangLower.lean:162-176` records that the
     semantic adequacy of that arm is OPEN.  Claiming `none ≠ some …` here would be claiming something
     about `Com.control?` that this file has not checked. -/
@@ -373,7 +373,7 @@ theorem rails_diverge_at_general_ctrl (aenv : ArrEnv) (dim recBase off : Nat) (e
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.rails_diverge_at_general_ctrl
 
-/-! ## §4. ★★★★★ THE FIX — the same composite, lowered feed-forward-faithfully
+/-! ## §4. THE FIX — the same composite, lowered feed-forward-faithfully
 
 `toBaseComFF`'s record wire is `recBase + c`, with no `off` and no `base` anywhere.  §4 exhibits the
 whole composite so that the write target and the read wire are both visible in one term: the `X` that
@@ -381,7 +381,7 @@ records the outcome targets `recBase + w`, and the guard that reads it measures 
 index, at EVERY offset and EVERY base — including the nonzero bases where §3 proves `toBaseCom`
 diverges.  That is the repair, and it is an equation about the lowering, not an assertion about it. -/
 
-/-- ★★★★★ **THE FIX.**  Compare the emitted term with §3's: the recording `X` targets
+/-- **THE FIX.**  Compare the emitted term with §3's: the recording `X` targets
     `recBase + w` and the guard measures `recBase + w`.  Neither mentions `off` or `base`. -/
 theorem toBaseComFF_composite_writes_and_reads_one_record
     (aenv : ArrEnv) (dim recBase off : Nat) (env : VarEnv) (base w : GExpr) (body : Circ)
@@ -408,7 +408,7 @@ theorem toBaseComFF_composite_writes_and_reads_one_record
 #verify_clean
   FormalRV.Shor.ProgramAdapters.CircBaseComFF.toBaseComFF_composite_writes_and_reads_one_record
 
-/-! ## §5. ★★★★★ THE TOTALITY COLUMN — the FF image EXISTS
+/-! ## §5. THE TOTALITY COLUMN — the FF image EXISTS
 
 Everything in §3–§4 is about single statements.  Until the FF lowering is known to SUCCEED on a whole
 program, every downstream FF claim is a claim about `none` — the exact vacuity `toBaseCom!`'s
@@ -438,7 +438,7 @@ theorem toBaseComFF_seq_isSome (aenv : ArrEnv) (dim recBase : Nat) (env : VarEnv
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.toBaseComFF_seq_isSome
 
-/-- A `cif` FF-lowers when its body does.  ⚠ This docstring used to read "this is where the FF and
+/-- A `cif` FF-lowers when its body does.  This docstring used to read "this is where the FF and
     the frozen lowering differ in CONTENT (record wire vs `off + c`)".  **No longer true**:
     `Circ.toBaseCom`'s `cif` arm now branches on the bare record index `c` (`GateLangLower.lean:104`),
     so the two differ only by the record BASE (`recBase + c` vs `c`).  They still agree in TOTALITY,
@@ -553,7 +553,7 @@ private theorem ff_parity_fold_isSome {dim : Nat} (cell : Nat → Option (BaseCo
       obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp (hc k)
       rw [hx, hy]; rfl
 
-/-- **★★★★★ `lowerReady` IS SOUND FOR THE FF LOWERING TOO** — the same decidable syntactic guard
+/-- **`lowerReady` IS SOUND FOR THE FF LOWERING TOO** — the same decidable syntactic guard
     certifies that the feed-forward-faithful image exists, at every dimension, record base,
     environment and offset.
 
@@ -646,9 +646,9 @@ theorem lowerReady_soundFF (aenv : ArrEnv) (dim recBase : Nat) :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.lowerReady_soundFF
 
-/-! ## §6. THE WIRE AUDITOR — ⚠ NOW AN AUDITOR OF THE **OLD** OFFSET DISCIPLINE
+/-! ## §6. THE WIRE AUDITOR — NOW AN AUDITOR OF THE **OLD** OFFSET DISCIPLINE
 
-⚠⚠ **SCOPE CORRECTION (2026-08-18).**  This section's prose used to say that both collectors thread
+**SCOPE CORRECTION (2026-08-18).**  This section's prose used to say that both collectors thread
 `off` through `Circ.embed` *"exactly as `Circ.toBaseCom` does … they report the wires the frozen
 lowering actually touches"*.  **That is now false for `cifGuardWires`.**  `Circ.toBaseCom`'s `cif`
 arm branches on the BARE record index `c` (`GateLangLower.lean:104`), with no `off`; `cifGuardWires`
@@ -663,14 +663,14 @@ What changed is the CONSEQUENCE: on the old rail a nonempty `orphanGuards` meant
 branched on an unwritten wire; on today's rail it means only that the program relies on the record
 index being offset-free, which the lowering now guarantees.
 
-★ The auditor that matches TODAY's rail already exists and is NOT re-created here (one canonical
+The auditor that matches TODAY's rail already exists and is NOT re-created here (one canonical
 path): `Circ.measSlots` (`Shor/Program/Elaborate.lean:62`) collects the classical slots a program
 WRITES, offset-free — `#guard Circ.measSlots (.embed (.lit 100) (.measure (.lit 0) (.lit 3))) [] []
 = [3]` (`Elaborate.lean:113`) is precisely the `embed`-transparency the new `.measure` arm has.  A
 record-side orphan check belongs there, against a matching offset-free `cif`-slot collector, not in
 this file. -/
 
-/-- Every wire a program's `.measure`s measure.  ★ Still matches `Circ.toBaseCom`'s measured wire
+/-- Every wire a program's `.measure`s measure.  Still matches `Circ.toBaseCom`'s measured wire
     (`off + q`) after the 2026-08-18 change. -/
 def measWires (aenv : ArrEnv) : Circ → VarEnv → Nat → List Nat
   | .measure q _, env, off => [off + q.eval env aenv]
@@ -695,7 +695,7 @@ def measWires (aenv : ArrEnv) : Circ → VarEnv → Nat → List Nat
   | _, _, _ => []
 
 /-- Every wire a program's `.cif`s BRANCH on, under the OLD (pre-2026-08-18) `toBaseCom` offset
-    discipline.  ⚠ `Circ.toBaseCom` no longer adds `off` here — it branches on the bare record index
+    discipline.  `Circ.toBaseCom` no longer adds `off` here — it branches on the bare record index
     `c`.  Read this as "the guard slot, shifted to the site's embed offset", which is the quantity
     the orphan audit below is about. -/
 def cifGuardWires (aenv : ArrEnv) : Circ → VarEnv → Nat → List Nat
@@ -724,7 +724,7 @@ def cifGuardWires (aenv : ArrEnv) : Circ → VarEnv → Nat → List Nat
 /-- **ORPHAN GUARDS** — the shifted guard slots a program branches on that are not among the wires
     it measures.
 
-    ⚠ The old docstring continued: *"On the `toBaseCom` rail each of these is a conditional reading a
+    The old docstring continued: *"On the `toBaseCom` rail each of these is a conditional reading a
     wire no measurement ever wrote: at best stale data, at worst a live data wire of another
     register."*  **Withdrawn as of 2026-08-18** — `Circ.toBaseCom`'s `cif` reads the record index
     unshifted, so a nonempty list no longer implies the emitted `Com` misreads.  It now says: this
@@ -734,7 +734,7 @@ def cifGuardWires (aenv : ArrEnv) : Circ → VarEnv → Nat → List Nat
 def orphanGuards (aenv : ArrEnv) (c : Circ) (env : VarEnv) (off : Nat) : List Nat :=
   (cifGuardWires aenv c env off).filter (fun w => !((measWires aenv c env off).contains w))
 
-/-- ★ A well-formed measure-and-reset has NO orphan guard: `Circ.mz` puts its `measure` and its `cif`
+/-- A well-formed measure-and-reset has NO orphan guard: `Circ.mz` puts its `measure` and its `cif`
     at the same `off`, so the guard wire is measured.  This is the control that makes a nonempty
     `orphanGuards` mean something. -/
 theorem mz_has_no_orphan (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q : GExpr) :
@@ -748,12 +748,12 @@ theorem mz_has_no_orphan (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q : GExpr) 
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.mz_has_no_orphan
 
-/-- ★ …and the auditor DOES fire on the cross-offset pattern: an `mz` under `Circ.embed base`
+/-- …and the auditor DOES fire on the cross-offset pattern: an `mz` under `Circ.embed base`
     followed by a bare `cif` at the same RELATIVE index orphans the guard whenever `base ≠ 0`.
     Together with `mz_has_no_orphan` this shows `orphanGuards` separates the two cases rather than
     always firing.
 
-    ⚠ The word "defective" has been removed from this docstring.  Since 2026-08-18 this pattern
+    The word "defective" has been removed from this docstring.  Since 2026-08-18 this pattern
     lowers CORRECTLY — `toBaseCom_composite_records_and_reads_one_slot` (§3) shows the record index
     is `w` on both sides.  What the nonempty list now reports is that the program's `cif` and its
     `mz` sit at different embed offsets, i.e. that the program DEPENDS on the record index being
@@ -782,7 +782,7 @@ theorem embedded_mz_then_bare_cif_orphans (aenv : ArrEnv) (env : VarEnv) (off : 
 A second auditor, for a question `orphanGuards` does not answer: does a program contain a conditional
 whose body COMPUTES, as opposed to one that merely corrects?
 
-⚠ This is genuinely not a naive scan.  A measured-uncompute program is full of `Circ.cif` — every
+This is genuinely not a naive scan.  A measured-uncompute program is full of `Circ.cif` — every
 `Circ.mz q = measure q q ⨾ cif q (X q)` contributes one, and every phase fixup contributes another —
 so counting `cif` nodes says nothing.  The DISCRIMINATOR used here is the **Toffoli**: reversible
 arithmetic (adders, comparators, table lookups) emits `CCX`; the corrections a release emits (`X`
@@ -807,7 +807,7 @@ def hasComputeBodiedCif : Circ → Bool
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hasComputeBodiedCif b
   | _ => false
 
-/-- ★ The discriminator is sharp on the two shapes that matter: a measure-and-reset tail is NOT
+/-- The discriminator is sharp on the two shapes that matter: a measure-and-reset tail is NOT
     compute-bodied, while a conditional wrapping a Toffoli IS. -/
 theorem hasComputeBodiedCif_discriminates (q a b c : GExpr) :
     hasComputeBodiedCif (Circ.mz q) = false
@@ -818,9 +818,9 @@ theorem hasComputeBodiedCif_discriminates (q a b c : GExpr) :
 
 end
 
-/-! ## §FF-H. ★★★★★★ THE FEED-FORWARD HOARE TRIPLE
+/-! ## §FF-H. THE FEED-FORWARD HOARE TRIPLE
 
-⚠⚠ **THE MOTIVATION IN THIS PARAGRAPH IS HISTORICAL, AND THE CORRECTION IS PART OF THE RECORD.**
+**THE MOTIVATION IN THIS PARAGRAPH IS HISTORICAL, AND THE CORRECTION IS PART OF THE RECORD.**
 It used to read: *"`HoareDensity.HTriple` is hardwired to `Circ.toBaseCom`, whose `.measure` arm
 **discards the classical slot** — `GateLangLower.lean:78` is literally `| .measure q _, env, off =>
 …`.  So no assertion `HTriple` can state mentions a measurement OUTCOME."*  As of 2026-08-18 that
@@ -835,11 +835,11 @@ case that `recBandDisjoint_fails_at_zero` (§FF-H.2) shows is not satisfiable fo
 `HTripleFF` is the same judgement over `toBaseComFF`, which copies each outcome onto a record wire
 `recBase + c` that `Circ.embed` cannot shift and that a caller can place OFF the computational band.
 
-★ The three structural rules re-prove VERBATIM from `HoareDensity`: `skip`, `seq` and `conseq` use
+The three structural rules re-prove VERBATIM from `HoareDensity`: `skip`, `seq` and `conseq` use
 only `c_eval_useq` and composition of the lowering, and neither knows WHICH lowering it is.  That is
 the whole reason this tier is cheap to start.
 
-⚠ What this does NOT yet carry, stated so nobody quotes it as more: the record band's side
+What this does NOT yet carry, stated so nobody quotes it as more: the record band's side
 conditions (`recBase` disjoint from the computational band, record wires starting in `|0⟩`) are not
 assumed or discharged here, and no assertion below is INDEXED by the record — so a postcondition
 still cannot say "conditioned on record `m`, the phase is `(−1)^{f m}`".  Those are the next two
@@ -854,7 +854,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail
 
 variable {dim recBase off : Nat} {env : VarEnv} {aenv : ArrEnv}
 
-/-- **★★★★★★ A HOARE TRIPLE ON THE FEED-FORWARD RAIL.**  `c` lowers through `toBaseComFF`, and its
+/-- **A HOARE TRIPLE ON THE FEED-FORWARD RAIL.**  `c` lowers through `toBaseComFF`, and its
     channel carries `P` to `Q`. -/
 def HTripleFF (dim recBase off : Nat) (env : VarEnv) (aenv : ArrEnv)
     (P : DensityMat dim → Prop) (c : Circ) (Q : DensityMat dim → Prop) : Prop :=
@@ -865,7 +865,7 @@ theorem htripleFF_skip (P : DensityMat dim → Prop) :
     HTripleFF dim recBase off env aenv P Circ.skip P :=
   ⟨Com.cskip, rfl, fun _ h => h⟩
 
-/-- **★★★★★ SEQ.**  The engine is `c_eval_useq`, which is `rfl` — exactly as on the `toBaseCom`
+/-- **SEQ.**  The engine is `c_eval_useq`, which is `rfl` — exactly as on the `toBaseCom`
     rail, because the rule never inspects the lowering. -/
 theorem htripleFF_seq (P Q R : DensityMat dim → Prop) (a b : Circ)
     (ha : HTripleFF dim recBase off env aenv P a Q)
@@ -879,7 +879,7 @@ theorem htripleFF_seq (P Q R : DensityMat dim → Prop) (a b : Circ)
     rw [hA, hB]
   · exact hQR _ (hPQ ρ hp)
 
-/-- **★★★★★ CONSEQUENCE.**  Strengthen the pre, weaken the post. -/
+/-- **CONSEQUENCE.**  Strengthen the pre, weaken the post. -/
 theorem htripleFF_conseq (P P' Q Q' : DensityMat dim → Prop) (c : Circ)
     (hP : ∀ ρ, P' ρ → P ρ) (hQ : ∀ ρ, Q ρ → Q' ρ)
     (h : HTripleFF dim recBase off env aenv P c Q) :
@@ -887,7 +887,7 @@ theorem htripleFF_conseq (P P' Q Q' : DensityMat dim → Prop) (c : Circ)
   obtain ⟨C, hC, hPQ⟩ := h
   exact ⟨C, hC, fun ρ hp => hQ _ (hPQ ρ (hP ρ hp))⟩
 
-/-- ⚠★★★ **THE LOWERING REQUIREMENT BITES HERE TOO.**  `Circ.call` does not lower, so it has no
+/-- **THE LOWERING REQUIREMENT BITES HERE TOO.**  `Circ.call` does not lower, so it has no
     FF triple either — the discipline is not weakened by moving rails. -/
 theorem callFF_has_no_triple (P Q : DensityMat dim → Prop) (n : String) (args : List GExpr) :
     ¬ HTripleFF dim recBase off env aenv P (Circ.call n args MapExpr.idM) Q := by
@@ -895,14 +895,14 @@ theorem callFF_has_no_triple (P Q : DensityMat dim → Prop) (n : String) (args 
   rw [show toBaseComFF aenv dim recBase (Circ.call n args MapExpr.idM) env off = none from rfl] at hC
   simp at hC
 
-/-! ### §FF-H.2 ★★★★★ THE RECORD BAND'S SIDE CONDITIONS
+/-! ### §FF-H.2 THE RECORD BAND'S SIDE CONDITIONS
 
 The file's own header names the two obligations an FF image needs before any SEMANTIC claim is made
 through it: *"a faithful record band needs `recBase` disjoint from the computational band and record
 wires starting in `|0⟩`."*  They split by kind — one syntactic, one about the state — so they are
 two definitions, not one.
 
-★ Both are stated against `measWires`/`cifGuardWires`, the file's existing enumerations, so the
+Both are stated against `measWires`/`cifGuardWires`, the file's existing enumerations, so the
 obligation is about the wires this program actually touches rather than a blanket range. -/
 
 /-- **SYNTACTIC half.**  Every record wire is on the device and is not a wire the program itself
@@ -919,7 +919,7 @@ def RecBandClear (recBase : Nat) (aenv : ArrEnv) (c : Circ) (env : VarEnv) (off 
     (f : Nat → Bool) : Prop :=
   ∀ w ∈ measWires aenv c env off, f (recBase + w) = false
 
-/-- ⚠★★★★ **THE DISJOINTNESS OBLIGATION IS NOT FREE** — at `recBase = 0` a program that measures any
+/-- **THE DISJOINTNESS OBLIGATION IS NOT FREE** — at `recBase = 0` a program that measures any
     wire violates it, because the record wire IS the measured wire.  So `RecBandDisjoint` rules
     something out, which is what a side condition has to do to be worth stating. -/
 theorem recBandDisjoint_fails_at_zero (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (q : GExpr)
@@ -931,7 +931,7 @@ theorem recBandDisjoint_fails_at_zero (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
     exact List.mem_singleton_self _
   exact hne _ hm _ hm (Nat.zero_add _)
 
-/-- ★★ …and it is INHABITED: a program that measures nothing satisfies it at every `recBase`, so the
+/-- …and it is INHABITED: a program that measures nothing satisfies it at every `recBase`, so the
     predicate is not empty either. -/
 theorem recBandDisjoint_skip (dim recBase : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
     RecBandDisjoint dim recBase aenv Circ.skip env off :=
@@ -940,7 +940,7 @@ theorem recBandDisjoint_skip (dim recBase : Nat) (aenv : ArrEnv) (env : VarEnv) 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.recBandDisjoint_fails_at_zero
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.recBandDisjoint_skip
 
-/-! ### §FF-H.3 ★★★★★★ RECORD-INDEXED ASSERTIONS — the one genuinely new predicate FORM
+/-! ### §FF-H.3 RECORD-INDEXED ASSERTIONS — the one genuinely new predicate FORM
 
 `HTriple`'s and `HTripleFF`'s assertions are `DensityMat dim → Prop`.  That type has **no slot for a
 measurement outcome**, so no assertion in either can say anything conditioned on what was measured —
@@ -953,10 +953,10 @@ than just a new lowering. -/
 /-- An assertion indexed by the measurement record. -/
 abbrev RecPred (dim : Nat) : Type := (Nat → Bool) → DensityMat dim → Prop
 
-/-- **★★★★★ THE RECORD-INDEXED TRIPLE.**  The record threads through unchanged: this states what an
+/-- **THE RECORD-INDEXED TRIPLE.**  The record threads through unchanged: this states what an
     assertion may MENTION, and does not yet model how the record is produced.
 
-    ⚠ That limitation is the next step, not an oversight — a rule that grows the record needs the
+    That limitation is the next step, not an oversight — a rule that grows the record needs the
     `.measure` arm's semantics, which is where `RecBandDisjoint`/`RecBandClear` become load-bearing. -/
 def HTripleRec (dim recBase off : Nat) (env : VarEnv) (aenv : ArrEnv)
     (P : RecPred dim) (c : Circ) (Q : RecPred dim) : Prop :=
@@ -984,12 +984,12 @@ theorem htripleRec_conseq (P P' Q Q' : RecPred dim) (c : Circ)
   obtain ⟨C, hC, hPQ⟩ := h
   exact ⟨C, hC, fun m ρ hp => hQ m _ (hPQ m ρ (hP m ρ hp))⟩
 
-/-- ★★★ **AN ASSERTION THE UNINDEXED FORM CANNOT EXPRESS**: "if the record read 1 on wire `w` the
+/-- **AN ASSERTION THE UNINDEXED FORM CANNOT EXPRESS**: "if the record read 1 on wire `w` the
     state is `A`, otherwise `B`".  Its truth depends on the record, not only on the state. -/
 def BranchOnRecord (dim w : Nat) (A B : DensityMat dim) : RecPred dim :=
   fun m ρ => if m w then ρ = A else ρ = B
 
-/-- ⚠★★★★ **AND IT GENUINELY DEPENDS ON THE RECORD** — whenever `A ≠ B`, the two records disagree
+/-- **AND IT GENUINELY DEPENDS ON THE RECORD** — whenever `A ≠ B`, the two records disagree
     about the same state, so `BranchOnRecord` is not secretly a bare `DensityMat dim → Prop`.
 
     ⇒ Without a control like this, "we added a record index" would be a change of type with no
@@ -1003,7 +1003,7 @@ theorem branchOnRecord_is_record_dependent (dim w : Nat) (A B : DensityMat dim) 
   · show ¬ (if false then A = A else A = B)
     simpa using hAB
 
-/-! ### §FF-H.4 ⚠ NUMERICAL VALIDATION FIRST — what `mzRecord` actually does, before any rule
+/-! ### §FF-H.4 NUMERICAL VALIDATION FIRST — what `mzRecord` actually does, before any rule
 
 Repo discipline, and the right order here: `c_eval` and `toBaseComFF` are both `noncomputable`, so
 the CHANNEL cannot be `#eval`'d.  What CAN be evaluated is `Circ.runOnC` — the executable bit-value
@@ -1013,9 +1013,9 @@ step is a `CX` between QUBITS, so its intent is fully visible there.
 `Circ.mzRecord q rec = .seq (.measure q q) (.cif q (.seq (.CX q rec) (.X q)))`:
 measure `q` into slot `q`; if it read 1, copy `q` onto `rec` and flip `q` back.
 
-★ Wires: `q = 0`, `rec = 1`, two qubits, one classical slot.  Input `x` is a bitmask over the qubits.
+Wires: `q = 0`, `rec = 1`, two qubits, one classical slot.  Input `x` is a bitmask over the qubits.
 
-⚠ These are `#guard`s on `runOnC`, NOT on the FF channel — a different rail.  They pin the GADGET's
+These are `#guard`s on `runOnC`, NOT on the FF channel — a different rail.  They pin the GADGET's
 intent; they do not stand in for the rule.  Saying which is which is the point of stating it here. -/
 
 -- x = 0 (q reads 0): nothing fires — record stays 0, source stays 0.
@@ -1023,7 +1023,7 @@ intent; they do not stand in for the rule.  Saying which is which is the point o
 -- x = 1 (q reads 1): the outcome is RECORDED on wire 1 and the source is RESET to 0.
 #guard (Circ.mzRecord (GExpr.lit 0) (GExpr.lit 1)).runOnC [] [] 2 1 1 == ([false, true], [true])
 
-/-! ⚠⚠ **AND THE ATTRIBUTABLE NEGATIVE CONTROL** — this is what makes `RecBandClear` a real side
+/-! **AND THE ATTRIBUTABLE NEGATIVE CONTROL** — this is what makes `RecBandClear` a real side
 condition rather than a decoration.  Start the record wire at 1 (`x = 2`, i.e. `rec` already set)
 and the recording is WRONG: on a source that reads 0 the record stays 1, and on a source that reads
 1 the `CX` clears it to 0.  In both cases the record is the NEGATION of the outcome. -/
@@ -1037,9 +1037,9 @@ and the recording is WRONG: on a source that reads 0 the record stays 1, and on 
 exactly the hypothesis that turns that into `outcome`, and the two guards above are the evidence
 that dropping it gives the wrong answer rather than merely a weaker one. -/
 
-/-! ### §FF-H.5 ★★★★★★ THE RECORDING MEASUREMENT — REUSED, NOT RE-PROVED
+/-! ### §FF-H.5 THE RECORDING MEASUREMENT — REUSED, NOT RE-PROVED
 
-⚠ **Do not prove a recording-measurement channel here.  It exists.**
+**Do not prove a recording-measurement channel here.  It exists.**
 `FormalRV/QFT/RecycledQFT/Support/RecycledOutcomeRecord.lean` already carries it, for the recycled-QFT
 column, kernel-clean:
 
@@ -1055,7 +1055,7 @@ column, kernel-clean:
   * `cnot_records_bit` (`:637`) — the non-vacuity guard: on `f ctrl = true`, `f rec = false`, the
     CNOT maps `|f⟩` to `|update f rec true|`.
 
-★ Only the FACTORIZATION is wire-0-specific, because `kronSq`/`ptraceFirst 1 t` factor the LEADING
+Only the FACTORIZATION is wire-0-specific, because `kronSq`/`ptraceFirst 1 t` factor the LEADING
 wire.  The FF rail does not need that presentation — it needs the reset-and-record CHANNEL, and that
 is already parametric.
 
@@ -1064,15 +1064,15 @@ is already parametric.
 `recordResetBody (off + q) (off + rec)` unfolded — spelled out rather than imported, so this file
 gains no dependency on the RecycledQFT column and either side can be moved without breaking the other. -/
 
-/-- **★★★★★★ THE RECORD GROWS.**  On a basis input with a CLEAR record wire, the FF lowering of
+/-- **THE RECORD GROWS.**  On a basis input with a CLEAR record wire, the FF lowering of
     `Circ.measure q c` leaves the record wire holding the measured bit.
 
-    ★ Reused, not re-proved: `toBaseComFF_measure` (`:179`, `rfl`) gives the `BaseCom`;
+    Reused, not re-proved: `toBaseComFF_measure` (`:179`, `rfl`) gives the `BaseCom`;
     `CircMeasuredRailBridge.c_eval_meas_pureOf` splits the branch — it is stated about a RAW
     `Com.meas`, so it transports to this rail unchanged; `CircTwoRailBridge.c_eval_embedU_pureOf`
     fed `f_to_vec_X_uc_eval` discharges the recording `X`.  No projector algebra here.
 
-    ⚠ `hclear` is `RecBandClear`'s content at this wire, and it is what merges the two branches.
+    `hclear` is `RecBandClear`'s content at this wire, and it is what merges the two branches.
     Without it the record is `rec₀ XOR outcome` — measured in §FF-H.4's negative controls. -/
 theorem ff_measure_grows_the_record (dim recBase off : Nat) (aenv : ArrEnv) (env : VarEnv)
     (q c : GExpr) (f : Nat → Bool)
@@ -1101,14 +1101,14 @@ theorem ff_measure_grows_the_record (dim recBase off : Nat) (aenv : ArrEnv) (env
     · subst hi; simp [update, hclear]
     · simp [update, hi]
 
-/-- **★★★★★★ THE SAME RULE AT PAIR (OFF-DIAGONAL) STRENGTH — which is the one the algorithm needs.**
+/-- **THE SAME RULE AT PAIR (OFF-DIAGONAL) STRENGTH — which is the one the algorithm needs.**
 
     On `|f⟩⟨g|` the FF measurement records BOTH labels' bits, with coefficient `[f n = g n]`: the
     measurement **annihilates pairs whose labels disagree on the measured wire**, which is exactly
     the decoherence a measurement should cause, and it is visible here rather than hidden in an
     existential.
 
-    ★ Again reused, not re-proved: `CircPairRail.cif_pair_channel` (raw `Com`) with its hypothesis
+    Again reused, not re-proved: `CircPairRail.cif_pair_channel` (raw `Com`) with its hypothesis
     discharged verbatim by the existing `embedU_X_pair`.
 
     ⇒ Since `outerOf_self = pureOf` by `rfl`, this SUBSUMES the diagonal rule above at `g := f`,
@@ -1150,31 +1150,31 @@ theorem ff_measure_grows_the_record_pair (dim recBase off : Nat) (aenv : ArrEnv)
   · simp [cifKappa, hfg]
   · simp [cifKappa, hfg]
 
-/-! ### §FF-H.7 ★★★★★ `Circ.mz` ON THE FF RAIL — the record SURVIVES the reset
+/-! ### §FF-H.7 `Circ.mz` ON THE FF RAIL — the record SURVIVES the reset
 
 `Circ.mz q = .seq (.measure q q) (.cif q (.X q))`.
 
-⚠ This paragraph used to say: *"On the PLAIN rail its outcome is lost: the `.measure` arm discards
+This paragraph used to say: *"On the PLAIN rail its outcome is lost: the `.measure` arm discards
 the slot and the `.cif` re-reads the DATA wire, which the reset then clears."*  **Withdrawn
 2026-08-18** — the canonical `.measure` arm keeps the slot, so on the plain rail `mz q` now records
 at index `q` and the `cif` reads index `q`.  The outcome is NOT lost there any more.
 
-⚠⚠ But note what `mz q` becomes on the canonical rail, because it is the sharpest illustration of the
+But note what `mz q` becomes on the canonical rail, because it is the sharpest illustration of the
 `recBase` gap: the source aliases data wire and slot (`measure q q`), so at `recBase = 0` the record
 index `q` IS the measured wire's index.  On the FF rail at `recBase ≠ 0` the outcome lands on
 `recBase + q` — a wire the reset cannot touch, so the two `update`s in
 `ff_mz_records_and_resets`'s conclusion are at genuinely different indices.
 
-⚠ Measured, not assumed: that theorem's `hne` hypothesis is UNUSED (the compiler says so), because
+Measured, not assumed: that theorem's `hne` hypothesis is UNUSED (the compiler says so), because
 the nested `update`s already give the right answer when the two indices coincide — the outer one
 wins.  It is left in the statement as documentation of the intended regime, not as a load-bearing
 hypothesis; do not cite it as evidence that the separation was needed.
 
-⚠ This is the shape `Inline.mzDescendingBody_records_last` proves on the `denote` rail (bit-values,
+This is the shape `Inline.mzDescendingBody_records_last` proves on the `denote` rail (bit-values,
 classical register, one loop index).  §FF-H.7 is the DENSITY-rail counterpart, so the record fact
 lives where coherence does. -/
 
--- ★ NUMERICS FIRST: `Circ.mz` measures and resets, with the outcome in the classical register.
+-- NUMERICS FIRST: `Circ.mz` measures and resets, with the outcome in the classical register.
 --   (`runOnC`, the executable rail — one qubit, one slot.)
 #guard (Circ.mz (GExpr.lit 0)).runOnC [] [] 1 1 0 == ([false], [false])
 #guard (Circ.mz (GExpr.lit 0)).runOnC [] [] 1 1 1 == ([false], [true])
@@ -1189,11 +1189,11 @@ theorem toBaseComFF_mz (aenv : ArrEnv) (dim recBase off : Nat) (env : VarEnv) (q
           (Com.meas (recBase + q.eval env aenv)
             (Com.embedU (BaseUCom.X (off + q.eval env aenv))) Com.cskip)) := rfl
 
-/-- **★★★★★★ `Circ.mz` RECORDS AND RESETS.**  The record wire ends holding the measured bit and the
+/-- **`Circ.mz` RECORDS AND RESETS.**  The record wire ends holding the measured bit and the
     data wire ends at `0` — so this is a MEASUREMENT, not merely a reset, and the distinction is
     visible in the conclusion.
 
-    ★ Both halves are the reused rule: `ff_measure_grows_the_record`'s ingredients applied twice. -/
+    Both halves are the reused rule: `ff_measure_grows_the_record`'s ingredients applied twice. -/
 theorem ff_mz_records_and_resets (dim recBase off : Nat) (aenv : ArrEnv) (env : VarEnv)
     (q : GExpr) (f : Nat → Bool)
     (hq : off + q.eval env aenv < dim)

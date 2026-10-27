@@ -61,7 +61,7 @@ import FormalRV.Arithmetic.Windowed.WindowedCircuitCorrect
 
 namespace FormalRV.Shor.WindowedCircuit
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §1. The circuit: the windowed multiplier with the Gray-code read in the
 lookup slot.  Mirrors `lookupAddAtOf` / `windowStepOf` / `windowedMulOf` /

@@ -125,7 +125,7 @@ theorem p_out_col (α : ℕ → ℂ) :
   simp only [pamp, pEnc, ampC_lookup]
 
 include ht hb hT in
-/-- ★★ the framed `gPrimes` row on a pair of its members -/
+/-- the framed `gPrimes` row on a pair of its members -/
 theorem p_pair (p q : Nat × Nat × Nat) (hp : p ∈ PT u) (hq : q ∈ PT u) :
     forgetRest (u "dim") (pR u) (c_eval (loopC TB u aenv tb (u "P"))
         (outerOf (u "dim") (glab TB u 0 p) (glab TB u 0 q))) =

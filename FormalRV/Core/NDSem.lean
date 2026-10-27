@@ -7,7 +7,7 @@
   can produce state ψ'". The relation is non-deterministic: measurement
   branches.
 
-  ⚠ LANE REAP 2026-08-13.  This module used to carry a full `BaseCom.nd_equiv`
+  LANE REAP 2026-08-13.  This module used to carry a full `BaseCom.nd_equiv`
   ALGEBRA — the `nd_equiv` relation plus ~55 `nd_equiv_*` / `nd_*` structural
   and gate-cancellation theorems (lines 55–569 of the old file), a mirror of
   `DensitySem`'s `c_equiv_*` layer.  Every one of them had ZERO consumers
@@ -18,7 +18,7 @@
   What survives is what is actually used: the state-vector vocabulary
   (`StateVec`, `basisState`, `prob_outcome`) — 78 / 42 external sites — and the
   `nd_eval` inductive itself, whose one consumer is
-  `FormalRV/QParam/Ex3_MeasUncompute.lean`.  ★ Do NOT re-grow the equivalence
+  `FormalRV/QParam/Ex3_MeasUncompute.lean`.  Do NOT re-grow the equivalence
   algebra here: `Core/DensitySem.lean`'s `c_equiv` is the surviving one.
 -/
 import FormalRV.Core.UnitaryOps

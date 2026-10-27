@@ -35,7 +35,7 @@ def bitLoopE : CountE :=
         (.loop "u" (.mul (.var "nA") (.div (.mul (.var "m") (.var "wExp")) (.var "nA")))
           (.add (.var "i") (.mul (.var "m") (.var "wExp"))) (.lit 3))))
 
-/-- ★ **The bit-serial loop requests `windowCount nE 1 nA` rotations.** -/
+/-- **The bit-serial loop requests `windowCount nE 1 nA` rotations.** -/
 theorem bitLoopE_eval (ae : ArrEnv) (env : VarEnv) (ne na : Nat)
     (hne : (GExpr.var "nE").eval env ae = ne) (hna : (GExpr.var "nA").eval env ae = na) :
     bitLoopE.eval ae env = windowCount ne 1 na := by
@@ -85,7 +85,7 @@ def bitBound (nE : SExpr) : SExpr :=
         (.add (.mul (.var "nA") (.fdiv (.var "rv_p") (.var "nA"))) (.var "rv_u")))
         (.lit 2))))))
 
-/-- ★★ **The printed bit-serial budget is at least the depth-weighted budget**, when every
+/-- **The printed bit-serial budget is at least the depth-weighted budget**, when every
 `synthEps[k]` is at least `w k`. -/
 theorem bitBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nE : SExpr) (ne na : Nat)
     (w : Nat → ℝ) (hne : toN (SExpr.evalF de fuel c nE) = ne)

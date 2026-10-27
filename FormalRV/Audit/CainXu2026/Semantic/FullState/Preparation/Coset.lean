@@ -11,7 +11,7 @@ and over the define table (`CosetLk`). GE2021's statements are the `kN := "k"` i
 `newDefs` (`ge_coset_*` below). The composite itself is GE2021's `coset_action`, which never
 reads the name. -/
 
-namespace CxCoset
+namespace FormalRV.Audit.CainXu2026.CxCoset
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -210,11 +210,11 @@ end Row
 #verify_clean coset_geom
 #verify_clean coset_req
 
-end CxCoset
+end FormalRV.Audit.CainXu2026.CxCoset
 
 /-! ## CainXu2026's `cosetPrepFromZero` row, from the generic coset lemmas -/
 
-namespace CxCoset
+namespace FormalRV.Audit.CainXu2026.CxCoset
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -228,7 +228,7 @@ qparmspec_def sCoset from
   "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "cosetPrepFromZero"
 
-theorem cx_coset_lk : CosetLk CxFullLeaves.cxNewDefs := ⟨rfl, rfl⟩
+theorem cx_coset_lk : CosetLk FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs := ⟨rfl, rfl⟩
 
 theorem sCoset_binders : sCoset.binders = [("α", none)] := rfl
 theorem sCoset_assumes : sCoset.assumes = some { ket := fullKet cosetP } := rfl
@@ -236,7 +236,7 @@ theorem sCoset_ensures : sCoset.ensures = some { ket := cosetQk "kOff" } := rfl
 theorem sCoset_requires : sCoset.requires = cosetReq "kOff" := rfl
 
 open GEFullStatePilot (hadBinds mflBinds aciBinds) in
-/-- ★★ **`cosetPrepFromZero` FROM ITS THREE CALLS' ROWS**, on CainXu's tables -/
+/-- **`cosetPrepFromZero` FROM ITS THREE CALLS' ROWS**, on CainXu's tables -/
 theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
     (hc : Binds c (cosetBinds "kOff" dim bits cm N Ninv k reg acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :
@@ -245,7 +245,7 @@ theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
         (Circ.call "cosetPrepFromZero" [GExpr.lit bits, GExpr.lit cm, GExpr.lit N,
           GExpr.lit Ninv, GExpr.lit k, GExpr.lit reg, GExpr.lit acc, GExpr.lit add]
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
-      ∧ Block sCoset CxFullLeaves.cxNewDefs (F + 5) c dim C := by
+      ∧ Block sCoset FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 5) c dim C := by
   have h1 : Binds (bindCtx c (hadBinds dim reg cm)) (hadBinds dim reg cm) := by
     simp [Binds, bindCtx, Ctx.lookupVar]
   have h2 : Binds (bindCtx c (mflBinds dim bits cm N Ninv reg acc add))
@@ -273,7 +273,7 @@ theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
                 GExpr.lit add] MapExpr.idM))) := rfl
     rw [hseq]
     exact toBaseCom_seq aenv venv 0 _ _ _ _ hl₁ (toBaseCom_seq aenv venv 0 _ _ _ _ hl₂ hl₃)
-  · apply block_of_pairActionK sCoset CxFullLeaves.cxNewDefs (F + 5) dim c _ cosetP _
+  · apply block_of_pairActionK sCoset FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 5) dim c _ cosetP _
       (fun z ↦ prepZeroN bits reg acc add z) _ sCoset_binders sCoset_assumes sCoset_ensures
       (hc.get "dim" dim)
       (fun g z ↦ by
@@ -304,4 +304,4 @@ theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
 
 #verify_clean coset_parsedCall
 
-end CxCoset
+end FormalRV.Audit.CainXu2026.CxCoset

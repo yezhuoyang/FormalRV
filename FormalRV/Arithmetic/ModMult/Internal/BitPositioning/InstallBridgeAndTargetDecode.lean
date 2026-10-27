@@ -7,7 +7,7 @@ import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning.ControlIdxAndCommute
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 /-! ## Deliverable B — Bridge: `modmult_input_F` as install over `F_j`. -/
@@ -296,4 +296,4 @@ theorem modmult_step_target_decode
       hbits hN_pos hN hN2 hc_pos hacc h_ctrl_out h_ctrl_ne_flag h_ctrl_lt
   exact h_tgt
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

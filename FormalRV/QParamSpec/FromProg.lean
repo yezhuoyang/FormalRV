@@ -1,5 +1,5 @@
 /-
-  FormalRV.QParamSpec.FromProg — ★★★★★ **THE `.prog` FILE IS THE SOURCE, AND THE LEAN TERM IS ITS PARSE.**
+  FormalRV.QParamSpec.FromProg — **THE `.prog` FILE IS THE SOURCE, AND THE LEAN TERM IS ITS PARSE.**
 
   `prog_def dj from "FormalRV/Examples/DJ/DJLegacy.prog"` is a COMMAND that, at elaboration time:
     1. reads the file,
@@ -12,14 +12,14 @@
   no second copy that could drift, and every theorem about `name` is a theorem about what the
   `.prog` says.
 
-  ⚠ WHY NOT A `rfl` THEOREM OVER THE PARSER?  MEASURED, so it is not re-attempted blind.  Making
+  WHY NOT A `rfl` THEOREM OVER THE PARSER?  MEASURED, so it is not re-attempted blind.  Making
   `Programs.dj = parseFile (include_str …)` a `rfl` theorem needs the KERNEL to run the parser.
   `String.splitOn` does not reduce (the UTF-8 positional API); a `List Char` rewrite WOULD reduce,
   but `src.toList.length = 592` on DJ alone already needs `maxRecDepth 4000000` and ~87 s, and
   `ShorLegacy.prog` is 6× larger.  Reflection at elaboration time is the right mechanism: the compiler
   runs the parser once, and the KERNEL only ever sees the finished `Circ`.
 
-  ⚠ TRUST BOUNDARY, STATED PLAINLY.  What is trusted is `Exercise.Parser` and the `ToExpr`
+  TRUST BOUNDARY, STATED PLAINLY.  What is trusted is `Exercise.Parser` and the `ToExpr`
   instances below.
 
 -/
@@ -36,7 +36,7 @@ open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl)
 
 /-! ## §1. REFLECTION — the parsed AST, back into a Lean term.
 
-⚠ These four instances are the trusted core.  Each is one line per constructor, matching
+These four instances are the trusted core.  Each is one line per constructor, matching
 `GateLang.lean`'s inductives exactly; a constructor added there without a line here is a
 COMPILE ERROR at the `match`, not a silent omission. -/
 
@@ -87,7 +87,7 @@ instance : ToExpr Circ where
   toExpr := circToExpr
   toTypeExpr := mkConst ``Circ
 
-/-- A gadget DEFINITION, reflected.  ⚠ `doc` is reflected as `""`: the surface syntax carries no
+/-- A gadget DEFINITION, reflected.  `doc` is reflected as `""`: the surface syntax carries no
     docstring, so a `.qprog` can never supply one and inventing it here would be a fiction.  That
     is why the agreement theorems in `FormalRV/QParamSpec/ProgramsQ.lean` compare `name`/`params`/`body` and
     not the whole structure. -/
@@ -100,7 +100,7 @@ instance : ToExpr GadgetDef where
 
 /-! ### The SPEC side — same discipline, one line per constructor.
 
-★ `GExpr` IS REUSED AS THE ARITHMETIC LEAF, so `SProp.cmp` goes through the `ToExpr GExpr` instance
+`GExpr` IS REUSED AS THE ARITHMETIC LEAF, so `SProp.cmp` goes through the `ToExpr GExpr` instance
 above rather than through a second expression reflector.  That reuse is why adding the spec column
 costs two instances and not five. -/
 
@@ -152,7 +152,7 @@ def elabProgDef : CommandElab := fun stx => do
       | .ok f =>
           let val := toExpr f.prog
           liftTermElabM do
-            -- ⚠ `addAndCompile`, NOT `addDecl`: `addDecl` installs the definition for the KERNEL
+            -- `addAndCompile`, NOT `addDecl`: `addDecl` installs the definition for the KERNEL
             --   only, with no compiler (LCNF) code.  Downstream `#eval`/`#guard` on these programs
             --   then fail with "Failed to find LCNF signature", and every consumer gets dragged
             --   into `noncomputable`.  `FormalRV/QParamSpec/Core/WireCensus.lean` is where that surfaced.
@@ -168,7 +168,7 @@ def elabProgDef : CommandElab := fun stx => do
 /-- `prog_env name from "FormalRV/Examples/DJ/DJLegacy.prog"` — declare `name : GadgetEnv` as the GADGET BLOCKS of
     that file.
 
-    ★ WHY THIS EXISTS.  `prog_def` takes only the `program:` section and DISCARDS the file's
+    WHY THIS EXISTS.  `prog_def` takes only the `program:` section and DISCARDS the file's
     `gadget` blocks, so on its own it leaves the gadget definitions sourced from Lean.  That gap is
     real and was caught by a negative control: editing `djOracle`'s body inside `DJ.qprog` did NOT
     move `qprog_def`'s output at all.  With both commands the WHOLE file is the source. -/
@@ -186,14 +186,14 @@ def elabProgEnv : CommandElab := fun stx => do
       | .ok f =>
           let val := toExpr f.env
           liftTermElabM do
-            -- ⚠ `addAndCompile`, NOT `addDecl`: `addDecl` installs the definition for the KERNEL
+            -- `addAndCompile`, NOT `addDecl`: `addDecl` installs the definition for the KERNEL
             --   only, with no compiler (LCNF) code.  Downstream `#eval`/`#guard` on these programs
             --   then fail with "Failed to find LCNF signature", and every consumer gets dragged
             --   into `noncomputable`.  `FormalRV/QParamSpec/Core/WireCensus.lean` is where that surfaced.
             Lean.addAndCompile (.defnDecl {
               name        := (← getCurrNamespace) ++ nm.getId
               levelParams := []
-              -- ⚠ `List` is universe-polymorphic: `mkConst ``List` with no level is a KERNEL
+              -- `List` is universe-polymorphic: `mkConst ``List` with no level is a KERNEL
               --   error ("incorrect number of universe levels"), not an elaboration one.
               type        := mkApp (mkConst ``List [levelZero]) (mkConst ``GadgetDef)
               value       := val
@@ -204,17 +204,17 @@ def elabProgEnv : CommandElab := fun stx => do
 /-- `spec_def dj_requires from "FormalRV/Examples/DJ/DJLegacy.prog" for "program"` — declare `dj_requires : SProp`
     AS THE PARSE of that file's `spec program:` block's `requires` line.
 
-    ★ EXACTLY THE SAME MECHANISM AS `prog_def`, on the same file, through the same
+    EXACTLY THE SAME MECHANISM AS `prog_def`, on the same file, through the same
     `parseChecked` — so a spec and the circuit it is about cannot come from two different texts.
     The declared constant is DATA (`SProp`), never a `Prop`: the `Prop` appears only when a
     consumer applies the one interpreter, `FormalRV.QParamSpec.Core.SProp.holds`.
 
-    ⚠ THE UNIT MUST EXIST IN THE FILE.  `parseChecked` already refuses a `spec` block naming a unit
+    THE UNIT MUST EXIST IN THE FILE.  `parseChecked` already refuses a `spec` block naming a unit
     the file does not declare (`Err.specUnknownUnit`); this command additionally refuses a
     `spec_def` naming a unit the file has no `spec` block FOR — so neither half can drift into
     silence.
 
-    ⚠ THE SEPARATOR IS `for`, NOT `unit`, AND THAT IS NOT A STYLE CHOICE.  A `syntax` atom is
+    THE SEPARATOR IS `for`, NOT `unit`, AND THAT IS NOT A STYLE CHOICE.  A `syntax` atom is
     added to the GLOBAL token table, so spelling it `" unit "` would reserve `unit` as a keyword in
     every module downstream of this one — this file's own `let unit := …` stopped parsing, which is
     how it was found.  `for` is already a Lean token, so referencing it costs nothing. -/
@@ -238,7 +238,7 @@ def elabSpecDef : CommandElab := fun stx => do
           | some s =>
               let val := toExpr s.requires
               liftTermElabM do
-                -- ⚠ `addAndCompile`, NOT `addDecl` — see `elabProgDef` above.
+                -- `addAndCompile`, NOT `addDecl` — see `elabProgDef` above.
                 Lean.addAndCompile (.defnDecl {
                   name        := (← getCurrNamespace) ++ nm.getId
                   levelParams := []

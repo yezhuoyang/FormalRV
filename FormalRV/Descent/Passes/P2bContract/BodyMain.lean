@@ -35,7 +35,7 @@ theorem callOK_call {n : String} {args : List GExpr} {m : MapExpr} (h : callOK g
     simp only [hd, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at h
     exact ⟨d, rfl, h.1.1, h.1.2, h.2⟩
 
-/-- ★★★ **P2b's body rule is sound**, to every fuel. -/
+/-- **P2b's body rule is sound**, to every fuel. -/
 theorem body_rel (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true) (hS : NoCapture gs S)
     (hgs' : GadgetsOK gs') : ∀ F, BodyIH slots gs gs' S ae dim F := by
   intro F

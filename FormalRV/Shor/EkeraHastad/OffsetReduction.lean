@@ -45,7 +45,7 @@ theorem pow_half_totient_modEq_one (g p q : Nat)
     simpa using hfq.pow ((p - 1) / 2)
   exact (Nat.modEq_and_modEq_iff_modEq_mul ((Nat.coprime_primes hp hq).mpr hpq)).mp ⟨h1, h2⟩
 
-/-- ★★ **Ekerå's offset base**: `g^{(pq−1)/2 − s} ≡ g^{(p−1)/2 + (q−1)/2 − s} (mod pq)` for odd
+/-- **Ekerå's offset base**: `g^{(pq−1)/2 − s} ≡ g^{(p−1)/2 + (q−1)/2 − s} (mod pq)` for odd
 distinct primes and any offset `s ≤ (p − 1)/2 + (q − 1)/2`. -/
 theorem pow_semiprime_offset_modEq (g p q s : Nat)
     (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
@@ -85,7 +85,7 @@ theorem public_offset_power_eq (g p q s : Nat)
     (pow_semiprime_offset_modEq g p q s hp hq hpq hp2 hq2 hg hs)
   simpa using h
 
-/-- ★★ **The inverse offset base gives the signed exponent `A − dB`**, `d` the short logarithm. -/
+/-- **The inverse offset base gives the signed exponent `A − dB`**, `d` the short logarithm. -/
 theorem public_offset_product_eq_integer_power (g p q s A B : Nat)
     (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
     (hg : g.Coprime (p * q)) (hs : s ≤ (p - 1) / 2 + (q - 1) / 2) :

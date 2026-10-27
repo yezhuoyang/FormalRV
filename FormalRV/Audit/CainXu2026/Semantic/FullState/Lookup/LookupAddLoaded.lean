@@ -28,7 +28,7 @@ open GEFullStatePilot (LWGeom LWLay lw_lay lwS laM laBuild lwBuild lw_ev lwZbE l
   lwPc_valueCD lwW_valueC lw_chainV lw_A3 cwBinds CWGeom cw_rowAction UNLTable pprM
   readsAt_add readsAt_var tbar_decode tbar_encode testBit_cwN_out)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (copyWindowN)
-open CxFixup (pfDefs fcast)
+open FormalRV.Audit.CainXu2026.CxFixup (pfDefs fcast)
 open CxLA (LAGeom laPreN laQN anzE anzBinds anzE_value laxBinds RunFacts DecFit laxDefs laOwE
   cx_pfHolds)
 open Matrix
@@ -51,7 +51,7 @@ abbrev lwX2 (P L tg zb ctrl cb eb ew sb k wE wM W z : Nat) : Nat :=
   GEFullStatePilot.lwX2 P L (tg + P * L) zb ctrl cb eb ew sb k wE wM W z
 
 /-- CainXu's table agrees with GE2021's on the loaded words' defines -/
-theorem cx_lwBuild : DefAgreeOn GEFullStatePilot.newDefs CxFullLeaves.cxNewDefs lwBuild := by
+theorem cx_lwBuild : DefAgreeOn GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs lwBuild := by
   intro nm hnm
   simp only [lwBuild, laBuild, List.cons_append, List.nil_append, List.mem_cons,
     List.not_mem_nil, or_false] at hnm
@@ -59,18 +59,18 @@ theorem cx_lwBuild : DefAgreeOn GEFullStatePilot.newDefs CxFullLeaves.cxNewDefs 
     <;> rfl
 
 /-- CainXu's table carries `zoneBase`, the one zone at `addrZone` -/
-theorem cx_zoneBase : ZoneBaseDefs CxFullLeaves.cxNewDefs := rfl
+theorem cx_zoneBase : ZoneBaseDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs := rfl
 
 theorem cx_lwZb (F : Nat) (cc : Ctx)
     {dim wE wM W bits g L sb tg az eb ew k ctrl tv cb : Nat}
     (h : Binds cc (lwBindsC "ctrlIdx" dim wE wM W bits g L sb tg az eb ew k ctrl tv cb)) :
-    SExpr.evalF CxFullLeaves.cxNewDefs (F + 4) cc lwZbE = (az : ℂ) := by
+    SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) cc lwZbE = (az : ℂ) := by
   exact lwZb_valueCD _ cx_zoneBase F cc h
 
 theorem cx_lwZs (F : Nat) (cc : Ctx)
     {dim wE wM W bits g L sb tg az eb ew k ctrl tv cb : Nat}
     (h : Binds cc (lwBindsC "ctrlIdx" dim wE wM W bits g L sb tg az eb ew k ctrl tv cb)) :
-    SExpr.evalF CxFullLeaves.cxNewDefs (F + 3) cc lwZsE = (lwS wE wM : ℂ) := by
+    SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) cc lwZsE = (lwS wE wM : ℂ) := by
   rw [lw_ev _ cx_lwBuild _ _ (by simp [CallsWithin, SExpr.appsOf, lwZsE, lwBuild, laBuild]) cc]
   exact lwZs_valueC F cc h
 
@@ -122,7 +122,7 @@ theorem lwx_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     (hc : Binds c (lwxBinds dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb))
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ))
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ))
-    (hr : SProp'.holds CxFullLeaves.cxNewDefs (F + 4) c sLWx.requires) :
+    (hr : SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c sLWx.requires) :
     LWGeom dim W bits g L sb tg az eb ew k ctrl cb wE wM ∧
       (∀ a, a < 2 ^ (wE + wM) → T (tv + a) < 2 ^ W) ∧
       UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) tv T tb ∧
@@ -130,17 +130,17 @@ theorem lwx_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
   obtain ⟨h1, h2, h3, hfit, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
     h19, h20, h21, h22, h23, h24, h25⟩ := hr
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
-    valN_var CxFullLeaves.cxNewDefs fu c' s x hs
+    valN_var FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu c' s x hs
   have hs : Binds c (lwBindsC "ctrlIdx" dim wE wM W bits g L sb tg az eb ew k ctrl tv cb) :=
     hc.mono (by simp)
   have hg := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "gSep" g) _) h15
-  have hrw := regWidth_value CxFullLeaves.cxNewDefs CxFullLeaves.new_regWidth_lookup
-    CxFullLeaves.new_pieceCount_lookup CxFullLeaves.new_ceilDiv_lookup (F + 1) c _ _ _ bits g L
+  have hrw := regWidth_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs FormalRV.Audit.CainXu2026.CxFullLeaves.new_regWidth_lookup
+    FormalRV.Audit.CainXu2026.CxFullLeaves.new_pieceCount_lookup FormalRV.Audit.CainXu2026.CxFullLeaves.new_ceilDiv_lookup (F + 1) c _ _ _ bits g L
     (v _ _ _ (hc.get "bits" bits) _)
     (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "pieceLen" L) _) hg
   have hzz := valN_add _ _ _ _ _ _ _ (cx_lwZb F c hs) (cx_lwZs (F + 1) c hs)
   have vL := v _ _ _ (hc.get "pieceLen" L) (F + 4)
-  have vp := valN_pow CxFullLeaves.cxNewDefs (F + 4) c _ _ 2 lg (valN_lit _ _ _ _)
+  have vp := valN_pow FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c _ _ 2 lg (valN_lit _ _ _ _)
     (v _ _ _ (hc.get "lg" lg) _)
   have hmx := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
     (valN_max (v _ _ _ (hc.get "srcBase" sb) _) (v _ _ _ (hc.get "tgtBase" tg) _)) hrw)
@@ -208,11 +208,11 @@ theorem lwx_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
         (v _ _ _ (hcj.get "wExp" wE) _)) (v _ _ _ (lk_top _ _ _) _)) e
   · intro a ha
     have hca := hc.bind "a" (by simp) (a : ℂ)
-    have hwv : toN (SExpr.evalF CxFullLeaves.cxNewDefs (F + 4) c ((SExpr.lit 2).pow
+    have hwv : toN (SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c ((SExpr.lit 2).pow
         ((SExpr.var "wExp").add (.var "wMul")))) = 2 ^ (wE + wM) :=
       valN_toN (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (lwW_valueC c hs _ _))
     have hx := (h24 a (by rw [hwv]; exact ha)).2
-    have hidx : SExpr.evalF CxFullLeaves.cxNewDefs (F + 4) (c.withVar "a" (a : ℂ))
+    have hidx : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) (c.withVar "a" (a : ℂ))
         (.idx "T" ((SExpr.var "tOff").add (.var "a"))) = ((T (tv + a) : Nat) : ℂ) := by
       rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _ (v _ _ _ (hca.get "tOff" tv) _)
         (v _ _ _ (lk_top _ _ _) _))]
@@ -228,19 +228,19 @@ theorem lwx_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     (hTW : ∀ a, a < 2 ^ (wE + wM) → T (tv + a) < 2 ^ W)
     (hT : UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) tv T tb)
     (hR : LwFacts wE wM bits g L lg sb tg anz az) :
-    SProp'.holds CxFullLeaves.cxNewDefs (F + 4) c sLWx.requires := by
+    SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c sLWx.requires := by
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
-    valN_var CxFullLeaves.cxNewDefs fu c' s x hs
+    valN_var FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu c' s x hs
   have hs : Binds c (lwBindsC "ctrlIdx" dim wE wM W bits g L sb tg az eb ew k ctrl tv cb) :=
     hc.mono (by simp)
   obtain ⟨hL2, hlo, hhi, hmx, haz, hfit⟩ := hR
-  have hrw := regWidth_value CxFullLeaves.cxNewDefs CxFullLeaves.new_regWidth_lookup
-    CxFullLeaves.new_pieceCount_lookup CxFullLeaves.new_ceilDiv_lookup (F + 1) c _ _ _ bits g L
+  have hrw := regWidth_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs FormalRV.Audit.CainXu2026.CxFullLeaves.new_regWidth_lookup
+    FormalRV.Audit.CainXu2026.CxFullLeaves.new_pieceCount_lookup FormalRV.Audit.CainXu2026.CxFullLeaves.new_ceilDiv_lookup (F + 1) c _ _ _ bits g L
     (v _ _ _ (hc.get "bits" bits) _)
     (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "pieceLen" L) _) G.hg
   have hzz := valN_add _ _ _ _ _ _ _ (cx_lwZb F c hs) (cx_lwZs (F + 1) c hs)
   have vL := v _ _ _ (hc.get "pieceLen" L) (F + 4)
-  have vp := valN_pow CxFullLeaves.cxNewDefs (F + 4) c _ _ 2 lg (valN_lit _ _ _ _)
+  have vp := valN_pow FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c _ _ 2 lg (valN_lit _ _ _ _)
     (v _ _ _ (hc.get "lg" lg) _)
   refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "wExp" wE) _) G.hwE,
     holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "wMul" wM) _) G.hwM,
@@ -305,11 +305,11 @@ theorem lwx_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
         (v _ _ _ (hcj.get "wExp" wE) _)) (v _ _ _ (lk_top _ _ _) _)) (G.hdisj i hi j hj)
   · intro a ha
     have hca := hc.bind "a" (by simp) (a : ℂ)
-    have hwv : toN (SExpr.evalF CxFullLeaves.cxNewDefs (F + 4) c ((SExpr.lit 2).pow
+    have hwv : toN (SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c ((SExpr.lit 2).pow
         ((SExpr.var "wExp").add (.var "wMul")))) = 2 ^ (wE + wM) :=
       valN_toN (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (lwW_valueC c hs _ _))
     rw [hwv] at ha
-    have hidx : SExpr.evalF CxFullLeaves.cxNewDefs (F + 4) (c.withVar "a" (a : ℂ))
+    have hidx : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) (c.withVar "a" (a : ℂ))
         (.idx "T" ((SExpr.var "tOff").add (.var "a"))) = ((T (tv + a) : Nat) : ℂ) := by
       rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _ (v _ _ _ (hca.get "tOff" tv) _)
         (v _ _ _ (lk_top _ _ _) _))]
@@ -407,7 +407,7 @@ theorem lwx_lower (dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb G : N
 
 def lwxDefs : List String := laxDefs ++ ["zoneStride"]
 
-theorem lwx_agree : DefAgreeOn GEFullStatePilot.newDefs CxFullLeaves.cxNewDefs lwxDefs := by
+theorem lwx_agree : DefAgreeOn GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs lwxDefs := by
   intro nm hnm
   simp only [lwxDefs, laxDefs, pfDefs, List.cons_append, List.nil_append, List.mem_cons,
     List.not_mem_nil, or_false] at hnm
@@ -429,15 +429,15 @@ theorem lwx_values (F : Nat) (c : Ctx)
     {dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb : Nat} {T : Nat → Nat}
     (hc : Binds c (lwxBinds dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb))
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ)) (hg : 0 < g) (a : Nat → ℂ) (z : Nat) :
-    SExpr.evalF CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ))
+    SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ))
         (lwPreEc "ctrlIdx" lwObE laOwE anzE) =
       (lwPreN ((bits + g - 1) / g) L tg az (lwS wE wM) ctrl cb (laM (wE + wM) W)
         (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0) : ℂ) ∧
-    SExpr.evalF CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ))
+    SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ))
         (lwQEc "ctrlIdx" lwObE laOwE anzE) =
       (lwQN ((bits + g - 1) / g) L g tg az (lwS wE wM) ctrl eb ew sb k wE wM tv
         T (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0) : ℂ) ∧
-    SExpr.evalF CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ)) lwHI =
+    SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ)) lwHI =
       ((cb + laM (wE + wM) W : Nat) : ℂ) := by
   have hx := hc.word (by simp) a z
   have hs : Binds ((ampCtx c a).withVar "z" (z : ℂ))
@@ -445,11 +445,11 @@ theorem lwx_values (F : Nat) (c : Ctx)
   have hZ := anzE_value (bits := bits) (g := g) (L := L) (anz := anz) F _ (hx.mono (by simp))
     (wordVar c a z) hg
   have hPc := lwPc_valueCD _ cx_lwBuild (F + 5) _ hs hg
-  have hOb : SExpr.evalF CxFullLeaves.cxNewDefs (F + 4 + 3) ((ampCtx c a).withVar "z" (z : ℂ))
+  have hOb : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4 + 3) ((ampCtx c a).withVar "z" (z : ℂ))
       lwObE = ((tg + (bits + g - 1) / g * L : Nat) : ℂ) :=
     valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hs.get "tgtBase" tg))
       (valN_mul _ _ _ _ _ _ _ hPc (valN_var _ _ _ _ _ (hs.get "pieceLen" L)))
-  have hOw : SExpr.evalF CxFullLeaves.cxNewDefs (F + 4 + 3) ((ampCtx c a).withVar "z" (z : ℂ))
+  have hOw : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4 + 3) ((ampCtx c a).withVar "z" (z : ℂ))
       laOwE = (((bits + g - 1) / g * (L + 1) : Nat) : ℂ) :=
     valN_mul _ _ _ _ _ _ _ hPc
       (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hs.get "pieceLen" L)) (valN_lit _ _ _ _))
@@ -457,7 +457,7 @@ theorem lwx_values (F : Nat) (c : Ctx)
     fcast (lwQEc_valueD _ cx_zoneBase cx_lwBuild (F + 4) _ hs harrT hZ hOb hOw hg) (by omega),
     fcast (lwHI_valueCD _ cx_lwBuild (F + 7) _ hs) (by omega)⟩
 
-/-- ★★ **`cxLaAt`, THE PARSED CALL AND ITS ROW**, from its five calls' rows only. -/
+/-- **`cxLaAt`, THE PARSED CALL AND ITS ROW**, from its five calls' rows only. -/
 theorem lwx_parsedCall
     (F G dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)
@@ -472,7 +472,7 @@ theorem lwx_parsedCall
           [.lit wE, .lit wM, .lit W, .lit bits, .lit g, .lit L, .lit lg, .lit sb, .lit tg,
             .lit anz, .lit az, .lit eb, .lit ew, .lit k, .lit ctrl, .lit tv, .lit cb]
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
-      ∧ Block sLWx CxFullLeaves.cxNewDefs (F + 11) c dim C := by
+      ∧ Block sLWx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) c dim C := by
   have b1 : Binds (bindCtx c (cwBinds dim wE eb ew az)) (cwBinds dim wE eb ew az) := by
     simp [Binds, bindCtx, Ctx.lookupVar]
   have b2 : Binds (bindCtx c (cwBinds dim wM sb k (az + wE))) (cwBinds dim wM sb k (az + wE)) := by
@@ -518,7 +518,7 @@ theorem lwx_parsedCall
     have CG2 : CWGeom dim wM sb k (az + wE) :=
       ⟨hwM, fun i hi i2 hi2 ↦ G0.hdisj i hi i2 hi2, by omega, by omega⟩
     have back := fun (C : BaseCom dim) (w' yb j' ab' : Nat) (r : Block CxShared.sCW
-        CxFullLeaves.cxNewDefs (F + 2 * w' + 2) (bindCtx c (cwBinds dim w' yb j' ab')) dim C) ↦
+        FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2 * w' + 2) (bindCtx c (cwBinds dim w' yb j' ab')) dim C) ↦
       CxShared.shared_back (b1 := GEFullStatePilot.newCW) (b2 := CxShared.sCW)
         ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok CxShared.sCW) (by apps_ok CxShared.sCW) r
     have m1 := cw_rowAction F dim wE eb ew az _ b1 CG1 C1 (back C1 _ _ _ _ r1)
@@ -529,7 +529,7 @@ theorem lwx_parsedCall
     have m4 := cw_rowAction F dim wM sb k (az + wE) _ b2 CG2 C4 (back C4 _ _ _ _ r4)
     have m5 := cw_rowAction F dim wE eb ew az _ b1 CG1 C5 (back C5 _ _ _ _ r5)
     have hanz := lwx_anz (W := W) G0 hmx haz
-    exact block_of_gapState sLWx CxFullLeaves.cxNewDefs (F + 11) dim c _
+    exact block_of_gapState sLWx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) dim c _
       (lwPreEc "ctrlIdx" lwObE laOwE anzE) (.var "cb") lwHI (lwQEc "ctrlIdx" lwObE laOwE anzE)
       (fun z ↦ lwPreN ((bits + g - 1) / g) L tg az (lwS wE wM) ctrl cb (laM (wE + wM) W)
         (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))
@@ -545,10 +545,10 @@ theorem lwx_parsedCall
         (fun z hz ↦ setRegN_lt hz (by omega))
         (fun z ↦ by rw [hanz z]; exact lw_A3 LY _)
         (fun z ↦ by rw [hanz z]; rfl) g')
-  · exact block_of_not_req sLWx CxFullLeaves.cxNewDefs (F + 11) dim c _ lwx_binders
+  · exact block_of_not_req sLWx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) dim c _ lwx_binders
       (fun g' hr ↦ hG (lwx_geom (F + 7) _ (hc.amp g') harrT harr hr))
 
-/-- ★ the `cxLaAt` row's marginal action, read from the row alone -/
+/-- the `cxLaAt` row's marginal action, read from the row alone -/
 theorem lwx_rowAction (F dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (lwxBinds dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb))
@@ -558,14 +558,14 @@ theorem lwx_rowAction (F dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb
     (hTW : ∀ a, a < 2 ^ (wE + wM) → T (tv + a) < 2 ^ W)
     (hTab : UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) tv T tb)
     (hR : LwFacts wE wM bits g L lg sb tg anz az)
-    (C : BaseCom dim) (hrow : Block sLWx CxFullLeaves.cxNewDefs (F + 11) c dim C) :
+    (C : BaseCom dim) (hrow : Block sLWx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) c dim C) :
     MargAction C (fun z ↦ lwPreN ((bits + g - 1) / g) L tg az (lwS wE wM) ctrl cb
         (laM (wE + wM) W) (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))
       (restWires dim (gapWires dim cb (cb + laM (wE + wM) W)))
       (fun z ↦ setRegN (lwQN ((bits + g - 1) / g) L g tg az (lwS wE wM) ctrl
         eb ew sb k wE wM tv T (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0)) cb
         (cb + laM (wE + wM) W - cb) 0) := by
-  exact margAction_of_gapBlock sLWx CxFullLeaves.cxNewDefs (F + 11) dim c C
+  exact margAction_of_gapBlock sLWx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) dim c C
     (lwPreEc "ctrlIdx" lwObE laOwE anzE) (.var "cb") lwHI (lwQEc "ctrlIdx" lwObE laOwE anzE)
     (fun z ↦ lwPreN ((bits + g - 1) / g) L tg az (lwS wE wM) ctrl cb
       (laM (wE + wM) W) (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))

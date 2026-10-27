@@ -69,7 +69,7 @@ theorem inv_lookup : l3Defs.find? (fun q ↦ q.1 == "lookup3aInvVal") =
             (.pow (.lit 2) (.mul (.var "j") (.var "wW"))),
           .app "pAt" [.var "i"]])) (.app "pAt" [.var "i"])⟩) := rfl
 
-/-- ★ `lookup3aInvVal` at the `l3Defs` table: the window term times `c⁻¹ = (g^(p-2))^e mod p`. -/
+/-- `lookup3aInvVal` at the `l3Defs` table: the window term times `c⁻¹ = (g^(p-2))^e mod p`. -/
 theorem lookup3aInv_app_value (F : Nat) (c : Ctx) (W I J K A : SExpr) (w i j k a : Nat)
     (hw : SExpr.evalF l3Defs (F + 5) c W = (w : ℂ))
     (hi : SExpr.evalF l3Defs (F + 5) c I = (i : ℂ))

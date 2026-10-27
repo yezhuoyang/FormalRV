@@ -101,7 +101,7 @@ theorem vout_s :
     f_to_vec_congr _ _ _ (fun q hq ↦ lout_labA u L z y s q (Finset.mem_range.mp hs) hq)]
   congr 1
 
-/-- ★ the mask on the input family, through its framed row -/
+/-- the mask on the input family, through its framed row -/
 theorem scatter_step :
     c_eval (hBandComW (u "dim") (wire (u "accBase")) (u "maskBits"))
         (superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labA u x.1 x.2 0 0)) =

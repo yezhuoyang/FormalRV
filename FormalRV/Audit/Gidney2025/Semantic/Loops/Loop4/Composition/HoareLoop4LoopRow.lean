@@ -109,7 +109,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → 
   (hcan : ∀ x ∈ S, canon x ∈ rowIdx v)
 include hv ht hb hT hr hi hcan
 
-/-- ★ After `k` trips, forgetting the record bands of those trips, the state is the parent family
+/-- After `k` trips, forgetting the record bands of those trips, the state is the parent family
 at the `k`-th accumulator. Each trip is the framed step row on the mixed state. -/
 theorem tripsL : ∀ k, k ≤ v "W4" →
     forgetRest (v "dim") (recs (v "cb") (k * stepSize v))
@@ -699,7 +699,7 @@ theorem loop_block (F : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv) (
   exact loop_blockAt F _ (bindValues v "i" i) aenv tb (fun s ↦ hv' s) ht hb T hT hr
     (by simpa [bindValues] using hP)
 
-/-- ★★ The framed `gLoop4` source row at the lowered loop, from the framed step row at
+/-- The framed `gLoop4` source row at the lowered loop, from the framed step row at
 every trip; no callee premise. -/
 theorem loop_source_row (F : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hv : ∀ s, cRow.lookupVar s = (v s : ℂ))

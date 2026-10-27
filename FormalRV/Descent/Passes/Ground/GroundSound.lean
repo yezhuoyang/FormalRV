@@ -224,7 +224,7 @@ theorem GLayout.embed {cfg : Placement} {ae : ArrEnv} {dim D Bmax Rmax : Nat}
 variable (gs : GadgetEnv) (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat)
 variable (pol : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
 
-/-- ★ **The claim for one fragment** at a parameter point, from a scoper base `bb` and an
+/-- **The claim for one fragment** at a parameter point, from a scoper base `bb` and an
 allocator state `st`: the compiled fragment instantiates to a ground list `G`; its printed form's
 synthesis requests resolve (`rsv`) and the result scopes; and once the fragment's end state fits
 the layout, source and target are one ground packet within the synthesis budget of `G`.  The
@@ -329,7 +329,7 @@ theorem Sound.seqAll {cfg : Placement} {env : VarEnv} {st : ACursor} {bb : Nat} 
   obtain ⟨A', B', ha, hb, rfl⟩ := Inst.app_inv hi
   exact ⟨A' ++ B', Inst.seqAll_append ha hb, rest⟩
 
-/-- ★ **The synthesised-run rule, as a hypothesis**: every admitted synthesised run, at any
+/-- **The synthesised-run rule, as a hypothesis**: every admitted synthesised run, at any
 block offsets and from any state, is sound.  It is discharged from a certified synthesis policy
 (`GroundSynth.synthSound_of_cert`). -/
 def SynthSound (admS : Circ → VarEnv → Nat → Prop) : Prop :=
@@ -352,7 +352,7 @@ theorem pend1_sound (admS : Circ → VarEnv → Nat → Prop)
       st bb am hst (fun x hx ↦ by simp only [List.mem_singleton] at hx; rw [hx]; exact h)
   · exact hsynth cfg env σ n mn r.src st bb am hL hst h
 
-/-- ★ **Pending runs, each exact or synthesised**, flushed at block offsets `n mn`. -/
+/-- **Pending runs, each exact or synthesised**, flushed at block offsets `n mn`. -/
 theorem pendL_sound (admS : Circ → VarEnv → Nat → Prop)
     (hsynth : SynthSound gs genv ae dim D Bmax Rmax pol eps admS) (cfg : Placement)
     (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv) (σ : Cursor) :
@@ -435,7 +435,7 @@ theorem ite_sound (cfg : Placement) (env : VarEnv) (st : ACursor) (bb : Nat) (am
   obtain ⟨P, S, ε, hε, g⟩ := hg hB hR
   exact ⟨P, S, ε, hε, g.ite⟩
 
-/-- ★ **A retained-record branch.**  The record is a data wire below `D`; the body is sound; the
+/-- **A retained-record branch.**  The record is a data wire below `D`; the body is sound; the
 branch is sound with the body's budget. -/
 theorem cond_sound (cfg : Placement) (env : VarEnv) (st : ACursor) (bb : Nat) (am : AMap)
     (s : CSite) (hs : s.reg = .c) (hr : s.idx.eval env ae < D) (b : Circ) (ob : QParamPPMAST)
@@ -460,7 +460,7 @@ theorem cond_sound (cfg : Placement) (env : VarEnv) (st : ACursor) (bb : Nat) (a
     rw [hlit]
     exact g.cond hr
 
-/-- ★★ **A record-parity branch.**  The records are data wires below `D`; the body is an admitted
+/-- **A record-parity branch.**  The records are data wires below `D`; the body is an admitted
 leaf that is sound laid past the parity record; the branch is sound with the body's budget. -/
 theorem condPar_sound (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv)
     (st : ACursor) (bb : Nat) (am : AMap) (hst : ClosedE ae st.base) (v : String) (n k : GExpr)
@@ -602,7 +602,7 @@ theorem choose_trips (cfg : Placement) (envOf : Nat → VarEnv) (n : Nat) (body 
     (fun k hk ↦ let ⟨G, hi, G', hv, _⟩ := trips k hk st bb am hst; ⟨(G, G'), hi, hv⟩)
   exact ⟨fun k ↦ (f k).1, fun k ↦ (f k).2, hf⟩
 
-/-- ★ **An ascending loop, unrolled at the parameter point.** -/
+/-- **An ascending loop, unrolled at the parameter point.** -/
 theorem forRange_sound (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv)
     (st : ACursor) (bb : Nat) (am : AMap) (hst : ClosedE ae st.base) (v : String) (lo hi : GExpr)
     (body : Circ) (ob : QParamPPMAST)
@@ -683,7 +683,7 @@ theorem forRangeDown_sound (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rma
 /-! ## Admission at a parameter point -/
 
 mutual
-/-- ★ **What the source must satisfy at a parameter point** for the channel theorem: every run
+/-- **What the source must satisfy at a parameter point** for the channel theorem: every run
 passes the run and backend checks, or is an admitted synthesised run (`admS`); every measurement
 names a data qubit and a distinct record in range; every trip, every placed body and every branch body is admitted;
 a branch conditions on a retained record, a data wire below `D`; a call is admitted by `admC`. -/
@@ -707,7 +707,7 @@ def AdmitI (admC : String → List GExpr → MapExpr → VarEnv → Nat → Prop
   | env, off, .cond s b =>
       s.reg = .c ∧ s.idx.eval env ae < D ∧ AdmitL admC admS D ae env off b
   | env, off, .call g as m => admC g as m env off
-  -- ★ a record-parity branch reads retained records (data wires below `D`); its body is an
+  -- a record-parity branch reads retained records (data wires below `D`); its body is an
   --   admitted leaf on other data wires that does not read the binder (`parBodyOK`)
   | env, off, .condPar v n s q b =>
       s.reg = .c ∧ (∀ r ∈ paritySel env ae v n s q, r < D) ∧
@@ -721,7 +721,7 @@ def AdmitL (admC : String → List GExpr → MapExpr → VarEnv → Nat → Prop
   | env, off, i :: is => AdmitI admC admS D ae env off i ∧ AdmitL admC admS D ae env off is
 end
 
-/-- ★ **The call rule, as a hypothesis**: every admitted call site, from any state, is sound.
+/-- **The call rule, as a hypothesis**: every admitted call site, from any state, is sound.
 It is discharged by induction on the call depth (`GroundCall`). -/
 def CallSound (admC : String → List GExpr → MapExpr → VarEnv → Nat → Prop) : Prop :=
   ∀ (g : String) (as : List GExpr) (m : MapExpr) (cfg : Placement) (env : VarEnv) (st : ACursor)
@@ -781,7 +781,7 @@ variable (hsynth : SynthSound gs genv ae dim D Bmax Rmax pol eps admS)
 include hcall hsynth
 
 mutual
-/-- ★★★ **The pass chain is sound at every parameter point** (list form, with pending runs). -/
+/-- **The pass chain is sound at every parameter point** (list form, with pending runs). -/
 theorem level_sound :
     ∀ (is : List (Item Run)) (σ : Cursor) (ps : List Run) (out : QParamPPMAST) (σ' : Cursor),
       (∀ r ∈ ps, r.Faithful) → (∀ r ∈ leavesL is, r.Faithful) →
@@ -900,7 +900,7 @@ theorem level_sound :
             (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [rotsOf] using h)
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
 
-/-- ★★★ **The pass chain is sound at every parameter point** (item form). -/
+/-- **The pass chain is sound at every parameter point** (item form). -/
 theorem item_sound :
     ∀ (it : Item Run) (σ : Cursor) (out : QParamPPMAST) (σ' : Cursor),
       (∀ r ∈ leavesI it, r.Faithful) →
@@ -1018,7 +1018,7 @@ def rootCursor : ACursor := ⟨.lit 0, []⟩
 
 theorem rootCursor_closed (ae : ArrEnv) : ClosedE ae rootCursor.base := fun _ ↦ rfl
 
-/-- ★★★★ **The pass chain is sound**, from any scoper base and allocator state.  If P3–P6
+/-- **The pass chain is sound**, from any scoper base and allocator state.  If P3–P6
 compile a source body `c` to `T`, then at every parameter point where the source's IR is
 admitted, the source and the printed ground scoping of `T` are one ground packet, exact up to junk
 on fresh resources — once the program's preparations and records fit the layout. -/

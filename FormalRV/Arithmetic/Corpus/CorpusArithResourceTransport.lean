@@ -1,5 +1,5 @@
 /-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceTransport — ★★★★
+  FormalRV.Arithmetic.Corpus.CorpusArithResourceTransport —
 
   **`transport.prog`'s `adGidneyAt` — TWO OF THREE ARMS PROVED PARAMETRICALLY, AND THE THIRD
   MEASURED AT THREE WIDTHS.**
@@ -15,7 +15,7 @@
   * The `bits ≥ 2` arm is `gidAdder(bits) @ shift(base)`, a PLACED call, and it is the only thing
     still owed.  It is priced here at three concrete widths, also parametrically in `base`.
 
-  ## ⚠⚠⚠ WHAT THE `bits ≥ 2` ARM NEEDS — and three facts already checked for it
+  ## WHAT THE `bits ≥ 2` ARM NEEDS — and three facts already checked for it
 
   `elabAt` takes `elab_call_placed` on that arm, and no cost lemma in the tree is on that branch.
   The missing piece is ONE rail lemma — the elab/place COMMUTATION:
@@ -32,7 +32,7 @@
      (`place (m.comp p) X = place m (place p X)`), which is exactly the `.call` case of that
      induction: `elabAt` inlines with the composed map while `place ∘ elabAt` places twice.
 
-  ⚠ AND TWO CASES MAKE THE NAIVE STATEMENT FALSE, so the rail needs a side condition:
+  AND TWO CASES MAKE THE NAIVE STATEMENT FALSE, so the rail needs a side condition:
   `place m (.embed o b)` CONSUMES the embed (`place (m.comp (shift o)) b`), which leaves the two
   sides one fuel apart; and a `.prim` in a callee body makes the placed side a stuck `.call`
   (cost `none`) while the unplaced side may still price.  Both are excluded by one decidable
@@ -58,7 +58,7 @@ qparmspec_def rad from "FormalRV/Arithmetic/Adder/transport.prog" for "adGidneyA
 
 theorem adG_is_the_file : adG.length = 16 := rfl
 
-/-- ⚠ THE PARSE.  Every key is guarded by `ge(bits, 2)` or `isOne(bits)` — the row is written as
+/-- THE PARSE.  Every key is guarded by `ge(bits, 2)` or `isOne(bits)` — the row is written as
     ARITHMETIC over the three arms because `resource` is an EXACT count and the arms differ. -/
 theorem adGidneyAt_resource_is_the_parse :
     rad.resource
@@ -85,9 +85,9 @@ theorem adGidneyAt_resource_is_the_parse :
 theorem adGidneyAt_resource_is_not_empty : rad.resource ≠ [] := by
   rw [adGidneyAt_resource_is_the_parse]; simp
 
-/-! ## §2 ★★★★★ THE TWO ARMS THAT NEED NO PLACEMENT — PARAMETRIC IN `base`
+/-! ## §2 THE TWO ARMS THAT NEED NO PLACEMENT — PARAMETRIC IN `base`
 
-★ `base` is a WIRE INDEX and the cost walk never reads one, which is why both of these are `rfl` at
+`base` is a WIRE INDEX and the cost walk never reads one, which is why both of these are `rfl` at
 a symbolic `base`.  That is the same fact `nparH`/`hLayerCollapsed` make in the primer, here doing
 real work: it is what keeps the two easy arms from needing a sampled point. -/
 
@@ -107,9 +107,9 @@ theorem adGidneyAt_cost_at_one (F base : Nat) (env : VarEnv) :
 
 /-! ## §3 THE PLACED ARM, AT THREE WIDTHS — still parametric in `base`
 
-⚠⚠ These are the `bits ≥ 2` arm, i.e. `gidAdder(bits) @ shift(base)` — the PLACED call.  They are
+These are the `bits ≥ 2` arm, i.e. `gidAdder(bits) @ shift(base)` — the PLACED call.  They are
 proved, and they are proved at a SYMBOLIC `base`, so what is missing is only the width parameter.
-★ Three widths, and the three `clifford` values `10, 18, 26` are what pin the `8*bits − 6` shape: a
+Three widths, and the three `clifford` values `10, 18, 26` are what pin the `8*bits − 6` shape: a
 row of the form `a*bits + b` fitted to two of them would be confirmed by the third, and a row of any
 other shape would not. -/
 
@@ -128,7 +128,7 @@ theorem adGidneyAt_cost_at_four (base : Nat) (env : VarEnv) :
         (Circ.call "adGidneyAt" [GExpr.lit 4, GExpr.lit base] MapExpr.idM))
       = some { t := 56, toff := 8, cliff := 26, rot := 0, meas := 0 } := rfl
 
-/-! ## §4 ⚠⚠ THE ROW'S NUMBER, CHECKED AGAINST ALL FOUR — this is what makes it a DEFERRAL
+/-! ## §4 THE ROW'S NUMBER, CHECKED AGAINST ALL FOUR — this is what makes it a DEFERRAL
 
 `ge(bits,2)` is `1` exactly for `bits ≥ 2` and `isOne(bits)` is `1` exactly at `bits = 1`, so the
 declared triple is:
@@ -137,7 +137,7 @@ declared triple is:
     bits = 2 → (2·2, 14·2, 8·2 − 6) = (4, 28, 10)
     bits = 4 → (2·4, 14·4, 8·4 − 6) = (8, 56, 26)
 
-and §2/§3 prove the circuit costs exactly those.  ★ A row that had dropped the `isOne` term would
+and §2/§3 prove the circuit costs exactly those.  A row that had dropped the `isOne` term would
 be right at `bits = 0, 2, 4` and WRONG only at `bits = 1` — which is why the `bits = 1` arm is
 proved rather than sampled. -/
 
@@ -147,7 +147,7 @@ theorem the_measured_transport :
       ∧ ((4 : Nat), (28 : Nat), (10 : Nat)) = (2*2, 14*2, 8*2 - 6)
       ∧ ((8 : Nat), (56 : Nat), (26 : Nat)) = (2*4, 14*4, 8*4 - 6) := by decide
 
-/-- ⚠⚠ AND THE `isOne` TERM IS NOT DECORATION: without it the row reads `0` at `bits = 1`, where
+/-- AND THE `isOne` TERM IS NOT DECORATION: without it the row reads `0` at `bits = 1`, where
     the circuit costs `1`.  That is the one width at which the two disagree. -/
 theorem dropping_isOne_is_wrong_only_at_one :
     (0 : Nat) ≠ 1 ∧ (0 : Nat) = 0 ∧ (10 : Nat) = 8*2 - 6 := by decide
@@ -160,13 +160,13 @@ theorem dropping_isOne_is_wrong_only_at_one :
 #print axioms adGidneyAt_cost_at_four
 
 
-/-! ## §5 ★★★★★ `ge` AND `isOne` AS VALUES — the `≤` compare the rail was missing
+/-! ## §5 `ge` AND `isOne` AS VALUES — the `≤` compare the rail was missing
 
-⚠ `BasisRail` ships `valN_iteCmp_eq` and NOTHING for `≤`, which is why this row's keys had no
+`BasisRail` ships `valN_iteCmp_eq` and NOTHING for `≤`, which is why this row's keys had no
 value side.  `cmpHolds .le x y` is `decide (x.re ≤ y.re)` (`QParamExpr.lean:471`), so on `Nat` casts
 it is `decide (x ≤ y)` — the same three-line shape as the `eq` rule. -/
 
-/-- ★ `ge(A, B)` is `1` when `B ≤ A` and `0` otherwise — at ABSTRACT argument expressions, so all
+/-- `ge(A, B)` is `1` when `B ≤ A` and `0` otherwise — at ABSTRACT argument expressions, so all
     three keys that mention it are instances. -/
 theorem ge_app_eval (F : Nat) (c : Ctx) (A B : SExpr) (xv yv : Nat)
     (hA : SExpr.evalF adD (F + 1) c A = ((xv : ℕ) : ℂ))
@@ -183,8 +183,8 @@ theorem ge_app_eval (F : Nat) (c : Ctx) (A B : SExpr) (xv yv : Nat)
   · intro h; rw [if_pos h]; exact evalF_lit_any _ _ _ 1
   · intro h; rw [if_neg h]; exact evalF_lit_any _ _ _ 0
 
-/-- ★ `isOne(n)` is `ge(n,1) * ge(1,n)` — `1` exactly at `n = 1`.
-    ⚠ Fuel `F + 3`: one `.app` for `isOne` and one for each `ge` it calls. -/
+/-- `isOne(n)` is `ge(n,1) * ge(1,n)` — `1` exactly at `n = 1`.
+    Fuel `F + 3`: one `.app` for `isOne` and one for each `ge` it calls. -/
 theorem isOne_app_eval (F : Nat) (c : Ctx) (A : SExpr) (nv : Nat)
     (hA : SExpr.evalF adD (F + 2) c A = ((nv : ℕ) : ℂ)) :
     SExpr.evalF adD (F + 3) c (SExpr.app "isOne" [A])
@@ -198,9 +198,9 @@ theorem isOne_app_eval (F : Nat) (c : Ctx) (A : SExpr) (nv : Nat)
   · exact ge_app_eval F _ (SExpr.lit 1) (SExpr.var "n") 1 nv (evalF_lit_any _ _ _ 1)
       (by rw [evalF_var_any]; show SExpr.evalF adD (F + 2) c A = _; exact hA)
 
-/-! ## §6 ★★★★★★ THE COLUMN, AT THE THREE ARMS
+/-! ## §6 THE COLUMN, AT THE THREE ARMS
 
-★ Stated three times because the row IS three arms — `ge(bits,2)` and `isOne(bits)` are the
+Stated three times because the row IS three arms — `ge(bits,2)` and `isOne(bits)` are the
 `.prog`'s own way of writing the case split, and a single parametric statement would have to
 re-derive them anyway. -/
 
@@ -244,7 +244,7 @@ theorem adGidneyAt_specCostOK_at_two_or_more (F : Nat) (c : Ctx) (M : Nat)
   · trivial   -- ops
   · trivial   -- qubits
 
-/-- ⚠⚠ THE NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- THE NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
 theorem adGidneyAt_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (M : Nat)
     (hb : c.lookupVar "bits" = (((M + 2 : ℕ)) : ℂ)) (k : Cost)
     (hk : k.cliff ≠ 8*(M+2) - 6) :
@@ -260,7 +260,7 @@ theorem adGidneyAt_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (M : Nat)
   have h2 := hcol _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-- ⚠ INHABITED at the MEASURED point `bits = 2`: the circuit costs `10` Cliffords
+/-- INHABITED at the MEASURED point `bits = 2`: the circuit costs `10` Cliffords
     (`adGidneyAt_cost_at_two`) and the row REFUSES `2*bits = 4`. -/
 theorem adGidneyAt_refutes_two_bits_at_two (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = (((2 : ℕ)) : ℂ)) :

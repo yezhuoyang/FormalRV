@@ -162,7 +162,7 @@ variable (F : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → 
   (N : RsNum T w (arrAt aenv "Tanf") tb)
 include F hv ht hb hTa hS N
 
-/-- ★ The rounds row on its whole family at one amplitude table. -/
+/-- The rounds row on its whole family at one amplitude table. -/
 theorem rsR_family (g : Nat → ℂ) :
     forgetRest (w "dim") (recs (w "cb") (allW w))
       (c_eval (HoareUnloop3RoundsLowering.command w aenv tb) (vInS T w g * (vInS T w g)ᴴ)) =
@@ -216,7 +216,7 @@ theorem rsR_family (g : Nat → ℂ) :
   rw [rs_out_rest G cc w hvc hW2 htop0 T hTa hp1 hcap hGF hg, hout] at hE
   exact hE
 
-/-- ★ The rounds row on the pair of any two of its members, with their phase products. -/
+/-- The rounds row on the pair of any two of its members, with their phase products. -/
 theorem rsR_members (p q : Nat × Nat) (hp : p ∈ S0R w) (hq : q ∈ S0R w) :
     forgetRest (w "dim") (recs (w "cb") (allW w))
       (c_eval (HoareUnloop3RoundsLowering.command w aenv tb)

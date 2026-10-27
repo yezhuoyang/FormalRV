@@ -33,7 +33,7 @@ open FormalRV.Audit.Gidney2025.WitnessTablesAt (g_inv_lookup)
 
 /-! ## §1  The context of a point -/
 
-/-- ★ THE CONTEXT OF A POINT: its variables `params`, the constructed tables `Tanf`/`Tbar`, the
+/-- THE CONTEXT OF A POINT: its variables `params`, the constructed tables `Tanf`/`Tbar`, the
 instance arrays of `TB` (`Pmod = TB.pr`, `Pm1 = TB.pr - 1`, `Gpr = TB.gr`, `DLW = TB.dw`), and the
 record base `rb` at the program's declared width. -/
 noncomputable def pointCtx (params : List (String × Nat)) (tanf tbar : Nat → Nat) (TB : Tables)
@@ -75,7 +75,7 @@ theorem lookup_DLW (j : Nat) :
     (pointCtx params tanf tbar TB rb).lookupArr "DLW" j = ((TB.dw j : Nat) : ℂ) := by
   simp [Ctx.lookupArr, pointCtx]
 
-/-- ★ a point's context carries its instance tables. -/
+/-- a point's context carries its instance tables. -/
 theorem pointCtx_tables : TB.At (pointCtx params tanf tbar TB rb) :=
   ⟨lookup_Pmod, lookup_Gpr, lookup_DLW⟩
 
@@ -101,7 +101,7 @@ theorem find_natEnv_off (S : List String) (s : String) (hs : s ∉ S) :
         if_true] at ih ⊢
       cases q.1 == s <;> simp only [ih]
 
-/-- ★ two contexts of points whose variables agree off `S` (the same list once the names of `S`
+/-- two contexts of points whose variables agree off `S` (the same list once the names of `S`
 are dropped), over the same tables, agree off `S`: a clause that reads no name of `S` holds at
 one exactly when it holds at the other (`PrimesFramed.holds_agree`). -/
 theorem ag_pointCtx (S : List String) {p1 p2 : List (String × Nat)} {tanf tbar : Nat → Nat}
@@ -189,7 +189,7 @@ theorem GoodAt.wv {tanf tbar : Nat → Nat} {TB : Tables} {c : Ctx} (h : GoodAt 
     (s : String) (x : ℂ) : GoodAt tanf tbar TB (c.withVar s x) :=
   ⟨h.tanf, h.tbar, h.tab⟩
 
-/-- ★ a point's context carries the point's tables. -/
+/-- a point's context carries the point's tables. -/
 theorem goodAt_pointCtx (params : List (String × Nat)) (tanf tbar : Nat → Nat) (TB : Tables)
     (rb : Nat) : GoodAt tanf tbar TB (pointCtx params tanf tbar TB rb) :=
   ⟨lookup_Tanf, lookup_Tbar, pointCtx_tables⟩

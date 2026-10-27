@@ -1,9 +1,9 @@
 /-
   FormalRV.QEC.Semantics.PPMInstrument
   ────────────────────────────────────
-  **★★★★★★ THE STATE LAYER: WHAT A PAULI-PRODUCT MEASUREMENT ACTUALLY DOES.**
+  **THE STATE LAYER: WHAT A PAULI-PRODUCT MEASUREMENT ACTUALLY DOES.**
 
-  ## ⚠ THE GAP THIS CLOSES
+  ## THE GAP THIS CLOSES
 
   Every clause of the gadget checker, and every theorem built on it, is a statement about `GF(2)`
   matrices.  `SympGadgetLocality.checker_is_not_a_measurement_claim` ships the embarrassment as a
@@ -14,7 +14,7 @@
 
   This module builds the missing object and proves the missing theorem.
 
-  ## ★ THE OBJECT
+  ## THE OBJECT
 
   For commuting Hermitian involutions `M₁ … M_k` and an outcome string `m`, the ideal PPM
   instrument is
@@ -24,7 +24,7 @@
   §2 proves `Π_m` is an idempotent, that distinct outcomes are orthogonal, and that the branches
   sum to `1` — so `I` really is an instrument and Born probabilities really are probabilities.
 
-  ## ★★★ THE THEOREM THAT MAKES `recipeOK` MEAN SOMETHING
+  ## THE THEOREM THAT MAKES `recipeOK` MEAN SOMETHING
 
   §3 proves the **decode theorem**: if `M = M₁ ⋯ M_k`, then
 
@@ -42,7 +42,7 @@
   instruction "XOR these measured checks", and this module proves that instruction reads the
   declared logical.
 
-  ## ⚠ WHAT IS STILL NOT CLOSED — read §6 before quoting anything
+  ## WHAT IS STILL NOT CLOSED — read §6 before quoting anything
 
   The commutation hypothesis is *discharged by computation* only at small width (§4).  At
   `lp15`'s width the merged generators are `2^15 × 2^15` matrices; the general discharge needs a
@@ -61,7 +61,7 @@ open FormalRV.PauliRotation
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
 
-/-! ## §1. ★★ THE BRANCH PROJECTOR OF AN INVOLUTION. -/
+/-! ## §1. THE BRANCH PROJECTOR OF AN INVOLUTION. -/
 
 /-- The `±1` sign an outcome bit selects. -/
 def sgn (b : Bool) : ℂ := if b then (-1 : ℂ) else 1
@@ -86,7 +86,7 @@ theorem projHalf_add (M : Matrix d d ℂ) :
   simp only [projHalf_norm, sgn_false, sgn_true]
   module
 
-/-- **★★★ THE EIGENVALUE EQUATION.**  On its own branch, an involution acts by the sign the
+/-- **THE EIGENVALUE EQUATION.**  On its own branch, an involution acts by the sign the
 outcome names.  This is the single fact everything below is built from. -/
 theorem projHalf_eigen {M : Matrix d d ℂ} (hM : M * M = 1) (b : Bool) :
     M * projHalf M b = sgn b • projHalf M b := by
@@ -112,7 +112,7 @@ theorem projHalf_orth {M : Matrix d d ℂ} (hM : M * M = 1) :
              smul_add, smul_smul]
   module
 
-/-! ## §2. ★★★ THE INSTRUMENT FOR A LIST OF OBSERVABLES. -/
+/-! ## §2. THE INSTRUMENT FOR A LIST OF OBSERVABLES. -/
 
 /-- `Π_m = ∏ᵢ projHalf Mᵢ mᵢ`, truncating at the shorter list. -/
 noncomputable def bigProj : List (Matrix d d ℂ) → List Bool → Matrix d d ℂ
@@ -169,7 +169,7 @@ theorem comm_bigProj {M : Matrix d d ℂ} :
           rw [bigProj_cons, ← Matrix.mul_assoc, comm_projHalf hN, Matrix.mul_assoc,
               ih cs hNs, ← Matrix.mul_assoc]
 
-/-- **★★★★★ THE PROJECTOR OF A CONCATENATION SPLITS.**  This is what makes "one merge" expressible:
+/-- **THE PROJECTOR OF A CONCATENATION SPLITS.**  This is what makes "one merge" expressible:
 the joint projector over ALL of a layer's generators factors into the per-target projectors, so a
 statement about one target can be read off the single joint measurement. -/
 theorem bigProj_append : ∀ (A : List (Matrix d d ℂ)) (a : List Bool), A.length = a.length →
@@ -184,14 +184,14 @@ theorem bigProj_append : ∀ (A : List (Matrix d d ℂ)) (a : List Bool), A.leng
       show _ = (projHalf M x * bigProj As as) * bigProj B b
       rw [Matrix.mul_assoc]
 
-/-! ## §3. ★★★★★ THE DECODE THEOREM. -/
+/-! ## §3. THE DECODE THEOREM. -/
 
 /-- The `±1` an outcome string names: `(−1)^{m₁ ⊕ ⋯ ⊕ m_k}`. -/
 def parity : List Bool → ℂ
   | [] => 1
   | b :: bs => sgn b * parity bs
 
-/-- **★★★★★ XOR-ING THE MEASURED OUTCOMES READS THE PRODUCT OBSERVABLE.**
+/-- **XOR-ING THE MEASURED OUTCOMES READS THE PRODUCT OBSERVABLE.**
 
 If `M₁ … M_k` pairwise commute and each squares to `1`, then on the branch selected by outcomes
 `m` the product `M₁ ⋯ M_k` is *deterministic*, with eigenvalue the XOR of the outcomes.
@@ -241,7 +241,7 @@ theorem prod_eigen :
                 rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
             _ = parity (b :: bs) • (projHalf M b * bigProj Ms bs) := rfl
 
-/-- **★★ THE PRODUCT IS DETERMINISTIC ON EVERY BRANCH** — restated as the statement a decoder
+/-- **THE PRODUCT IS DETERMINISTIC ON EVERY BRANCH** — restated as the statement a decoder
 uses: applying the product observable to a post-measurement state multiplies it by a KNOWN sign. -/
 theorem prod_deterministic_on_branch (Ms : List (Matrix d d ℂ)) (m : List Bool) (ρ : Matrix d d ℂ)
     (hlen : Ms.length = m.length)
@@ -251,12 +251,12 @@ theorem prod_deterministic_on_branch (Ms : List (Matrix d d ℂ)) (m : List Bool
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, prod_eigen Ms m hlen hinv hcomm,
       Matrix.smul_mul, Matrix.smul_mul]
 
-/-! ### §3b. ★★★ "PARITY" REALLY IS THE XOR. -/
+/-! ### §3b. "PARITY" REALLY IS THE XOR. -/
 
 theorem sgn_xor (b c : Bool) : sgn (xor b c) = sgn b * sgn c := by
   cases b <;> cases c <;> simp [sgn]
 
-/-- **★★★ THE SIGN IS THE XOR OF THE OUTCOMES.**  Without this, `parity` is just a product of
+/-- **THE SIGN IS THE XOR OF THE OUTCOMES.**  Without this, `parity` is just a product of
 signs and the phrase "XOR the selected checks' outcomes" is an interpretation.  With it, the decode
 the theorem literally says: fold the outcome bits with `xor`, and that bit is the
 eigenvalue. -/
@@ -265,7 +265,7 @@ theorem parity_eq_sgn_xor (m : List Bool) : parity m = sgn (m.foldr xor false) :
   | nil => rfl
   | cons b bs ih => rw [parity, ih, ← sgn_xor]; rfl
 
-/-- **★★★★★ THE DECODE THEOREM, IN THE FORM A DECODER USES.**  ∀ commuting involutions, ∀ outcome
+/-- **THE DECODE THEOREM, IN THE FORM A DECODER USES.**  ∀ commuting involutions, ∀ outcome
 string of matching length: the product observable acts on the post-measurement branch by the sign
 of the XOR of the recorded outcomes. -/
 theorem decode_reads_product (Ms : List (Matrix d d ℂ)) (m : List Bool)
@@ -275,7 +275,7 @@ theorem decode_reads_product (Ms : List (Matrix d d ℂ)) (m : List Bool)
   rw [← parity_eq_sgn_xor]
   exact prod_eigen Ms m hlen hinv hcomm
 
-/-! ## §4. ★★★ NON-VACUITY: THE HYPOTHESES ARE SATISFIABLE, AND THE CONCLUSIONS BITE.
+/-! ## §4. NON-VACUITY: THE HYPOTHESES ARE SATISFIABLE, AND THE CONCLUSIONS BITE.
 
 Every theorem above is `∀`-quantified over a class that a reader must be shown is inhabited.  These
 are concrete `2 × 2` and `4 × 4` complex matrices, with the involution and commutation hypotheses
@@ -294,7 +294,7 @@ theorem X1_inv : X1 * X1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [X1, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.one_apply]
 
-/-- **★★ THE `+1` BRANCH OF `Z` IS `|0⟩⟨0|`** — computed, not asserted. -/
+/-- **THE `+1` BRANCH OF `Z` IS `|0⟩⟨0|`** — computed, not asserted. -/
 theorem projHalf_Z1_false : projHalf Z1 false = !![1, 0; 0, 0] := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [projHalf, Z1, Matrix.one_apply] <;> norm_num
@@ -304,7 +304,7 @@ theorem projHalf_Z1_true : projHalf Z1 true = !![0, 0; 0, 1] := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [projHalf, Z1, Matrix.one_apply] <;> norm_num
 
-/-- **★★ THE INSTRUMENT IS NOT THE IDENTITY CHANNEL.**  It genuinely collapses: feeding the
+/-- **THE INSTRUMENT IS NOT THE IDENTITY CHANNEL.**  It genuinely collapses: feeding the
 maximally-mixed-like state `!![1,1;1,1]` (the un-normalised `|+⟩⟨+|`) through the `+1` branch
 returns `|0⟩⟨0|`, destroying the coherence.  A vacuous instrument could not do this. -/
 theorem instrument_collapses :
@@ -314,7 +314,7 @@ theorem instrument_collapses :
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_succ] <;> norm_num
 
-/-- **★★★ AND THE COMPLEMENTARY BRANCH IS NOT ZERO EITHER** — both outcomes occur, so the
+/-- **AND THE COMPLEMENTARY BRANCH IS NOT ZERO EITHER** — both outcomes occur, so the
 instrument is a genuine two-outcome measurement and not a disguised deterministic map. -/
 theorem instrument_both_branches_live :
     instrument [Z1] [false] !![1, 1; 1, 1] ≠ 0
@@ -347,13 +347,13 @@ theorem ZI_inv : ZI * ZI = 1 := by mat4
 theorem IZ_inv : IZ * IZ = 1 := by mat4
 theorem ZI_IZ_comm : ZI * IZ = IZ * ZI := by mat4
 
-/-- **★★★ THEIR PRODUCT IS `Z ⊗ Z`** — the two-operator batch really does have the product we
+/-- **THEIR PRODUCT IS `Z ⊗ Z`** — the two-operator batch really does have the product we
 claim, computed. -/
 theorem ZI_IZ_prod : [ZI, IZ].prod = ZZ := by
   rw [List.prod_cons, List.prod_cons, List.prod_nil, Matrix.mul_one]
   mat4
 
-/-- **★★★★★ THE DECODE THEOREM, INSTANTIATED AND NON-VACUOUS.**  Measuring `Z⊗I` and `I⊗Z` and
+/-- **THE DECODE THEOREM, INSTANTIATED AND NON-VACUOUS.**  Measuring `Z⊗I` and `I⊗Z` and
 XOR-ing the outcomes reads `Z⊗Z`: on the `(true, false)` branch — outcomes `1` and `0`, XOR `1` —
 the product observable acts as `−1`.  Every hypothesis is discharged by computation. -/
 theorem ZZ_read_by_xor :
@@ -409,7 +409,7 @@ theorem ZZ_XX_comm : ZZ * XX = XX * ZZ := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [ZZ, XX, Matrix.mul_apply, Fin.sum_univ_succ] <;> norm_num
 
-/-- **★★★ A THREE-OPERATOR BATCH.**  `{Z⊗Z, X⊗X}` is the stabilizer group of the Bell state, and
+/-- **A THREE-OPERATOR BATCH.**  `{Z⊗Z, X⊗X}` is the stabilizer group of the Bell state, and
 adding their product `−Y⊗Y` gives a three-element commuting family; the decode theorem applies at
 `t = 3`, so §3 is not an artefact of two. -/
 theorem three_operator_decode :
@@ -428,7 +428,7 @@ theorem three_operator_decode :
     · exact ZZ_XX_comm.symm
     · rfl
 
-/-- **★★ THE BRANCHES REALLY DIFFER.**  `Π_{00} ≠ Π_{01}` for `{Z⊗I, I⊗Z}`, so the instrument
+/-- **THE BRANCHES REALLY DIFFER.**  `Π_{00} ≠ Π_{01}` for `{Z⊗I, I⊗Z}`, so the instrument
 distinguishes outcomes rather than collapsing them together — the parallel measurement extracts
 TWO bits, not one. -/
 theorem two_bits_are_distinguished :
@@ -437,16 +437,16 @@ theorem two_bits_are_distinguished :
   have := congrFun (congrFun h 0) 0
   simp [bigProj, projHalf, ZI, IZ, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.one_apply] at this
 
-/-- **★★ AND ALL FOUR BRANCHES SUM TO THE IDENTITY** on one observable — the completeness that
+/-- **AND ALL FOUR BRANCHES SUM TO THE IDENTITY** on one observable — the completeness that
 makes Born weights probabilities. -/
 theorem branches_complete_Z1 : projHalf Z1 false + projHalf Z1 true = 1 := projHalf_add Z1
 
-/-! ## §5. ⚠ NEGATIVE CONTROLS: EVERY HYPOTHESIS IS LOAD-BEARING.
+/-! ## §5. NEGATIVE CONTROLS: EVERY HYPOTHESIS IS LOAD-BEARING.
 
 A theorem whose hypotheses could be dropped is a theorem about nothing.  These exhibit failure the
 moment either hypothesis goes. -/
 
-/-- **⚠★★★ DROP THE INVOLUTION HYPOTHESIS AND IDEMPOTENCE FAILS.**  `2·1` is Hermitian and
+/-- **DROP THE INVOLUTION HYPOTHESIS AND IDEMPOTENCE FAILS.**  `2·1` is Hermitian and
 commutes with everything, but does not square to `1`; its "branch projector" is not a projector. -/
 theorem involution_is_load_bearing :
     projHalf ((2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) false
@@ -457,7 +457,7 @@ theorem involution_is_load_bearing :
   simp [projHalf, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.one_apply] at this
   norm_num at this
 
-/-- **⚠★★★ DROP COMMUTATION AND THE DECODE THEOREM FAILS.**  `X` and `Z` are both involutions but
+/-- **DROP COMMUTATION AND THE DECODE THEOREM FAILS.**  `X` and `Z` are both involutions but
 anticommute; the conclusion of `prod_eigen` is FALSE for them, so the hypothesis cannot be
 weakened to "involutions". -/
 theorem commutation_is_load_bearing :
@@ -470,7 +470,7 @@ theorem commutation_is_load_bearing :
         Matrix.one_apply] at this
   norm_num at this
 
-/-- **⚠★★ AND `X`,`Z` GENUINELY DO NOT COMMUTE** — so the previous control is attributable to the
+/-- **AND `X`,`Z` GENUINELY DO NOT COMMUTE** — so the previous control is attributable to the
 commutation hypothesis and not to an accident of the matrices. -/
 theorem X1_Z1_not_comm : X1 * Z1 ≠ Z1 * X1 := by
   intro h
@@ -478,7 +478,7 @@ theorem X1_Z1_not_comm : X1 * Z1 ≠ Z1 * X1 := by
   simp [X1, Z1, Matrix.mul_apply, Fin.sum_univ_succ] at this
   norm_num at this
 
-/-! ## §6. ⚠ THE REMAINING OBLIGATION, AS A DEFINITION.
+/-! ## §6. THE REMAINING OBLIGATION, AS A DEFINITION.
 
 The decode theorem takes pairwise commutation as a hypothesis.  For a gadget on `lp15` the
 observables are `2^15 × 2^15` matrices, so §4's computational discharge does not scale.  The
@@ -492,7 +492,7 @@ def SymplecticCommutationBridge
     (toMat : List Bool → Matrix d d ℂ) (sympZero : List Bool → List Bool → Prop) : Prop :=
   ∀ p q, sympZero p q → toMat p * toMat q = toMat q * toMat p
 
-/-- **⚠ AND IT IS NOT DISCHARGED.**  Stated so that `#verify_clean` records the shape of what is
+/-- **AND IT IS NOT DISCHARGED.**  Stated so that `#verify_clean` records the shape of what is
 missing: the bridge is a `Prop` with no instance in this file.  What §4 discharges is the same
 condition at width 1 and 2, by computation. -/
 theorem bridge_is_stated_not_proved :

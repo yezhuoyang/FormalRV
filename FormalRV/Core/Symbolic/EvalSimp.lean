@@ -8,7 +8,7 @@
 
       simp only [nexpr_eval, hwE, htE]
 
-  ★ The set is OPT-IN (a registered simp attribute, not `@[simp]`), so no existing `simp` call
+  The set is OPT-IN (a registered simp attribute, not `@[simp]`), so no existing `simp` call
   changes behaviour; `EvalSimpCore.lean` tags the carrier's own lemmas and the companions every
   evaluation needs (environment lookups, `Nat.zero_add`, …); each layer tags its equation lemmas
   where it states them (`QParam/GateLang.lean`, `QParamQEC/IdxExpr.lean`).

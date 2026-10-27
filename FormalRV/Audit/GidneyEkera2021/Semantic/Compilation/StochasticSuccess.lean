@@ -55,7 +55,7 @@ noncomputable def zeroCtx (F : Nat) (c : Ctx) : Ctx :=
   withLoc c 0 0 0 (SExpr.evalF geNoise.defs (F + 6) c geNoise.nL)
     (SExpr.evalF geNoise.defs (F + 6) c geNoise.nT) ((0 : Nat) : ℂ)
 
-/-- ★ **The printed fault-free obligations are the row's.**  The noise block's `faults` line is the
+/-- **The printed fault-free obligations are the row's.**  The noise block's `faults` line is the
 paper fault model; its `success` line keeps the row's outcome less its logical-error term (the
 source bound less the synthesis budget), multiplied by `exp(−Λ)`; its `shots` line's bound is that
 same bound. -/
@@ -71,7 +71,7 @@ theorem success_line :
       (.sub HoareReadoutEvent.recBound readBound)) := by
   rw [fault_clauses.2.1, source_outcomes]; rfl
 
-/-- ★★★★★★★ **The printed `success` line of `GE2021.qppm`, proved.**  Under the hypotheses of
+/-- **The printed `success` line of `GE2021.qppm`, proved.**  Under the hypotheses of
 `artifact_meets_printed_spec`, for a fitted footprint, every realisation `N` of the artifact with
 stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` meets the event `P` of the
 printed line `Pr[ P ]  ≥  exp(-Λ) * (b)` with probability at least `exp(−Λ)·b`, from every admitted
@@ -154,7 +154,7 @@ theorem success_probability_printed
   exact fault_event_ge hden hN hlt Λ hΛ geRow_defs (F + 6) (zeroCtx F c)
     HoareReadoutEvent.eventRec hwd ρ hvρ.1 _ hsucc
 
-/-- ★★★★★★★ **`GE2021.qppm` under independent stochastic faults, evaluated.**  The printed
+/-- **`GE2021.qppm` under independent stochastic faults, evaluated.**  The printed
 `success` line with its source bound read: the run recovers with probability at least
 `exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)`, `E` the printed synthesis budget. -/
 theorem success_probability_fault
@@ -205,7 +205,7 @@ theorem success_probability_fault
     (v "ehR0") (v "ehB") h5 (hlook _ (by decide)) (hlook _ (by decide)) (hlook _ (by decide))
     (hlook _ (by decide)) (hlook _ (by decide))] at h
 
-/-- ★★ **The printed `shots` line of `GE2021.qppm`, proved.**  If every run, whatever happened in
+/-- **The printed `shots` line of `GE2021.qppm`, proved.**  If every run, whatever happened in
 the runs before it, fails with probability at most `1 − exp(−Λ)·b`, `b` the printed bound (as
 `success_probability_printed` gives every run of the artifact under faults of budget `Λ`), the
 expected number of runs up to the first that recovers is at most `1 / (exp(−Λ)·b)`. -/
@@ -263,7 +263,7 @@ theorem ge_caps_mem : ∀ c ∈ geCaps, 0 ≤ c ∧ c < 1 := by
   · unfold geRateMagic; norm_num
   · unfold geRateL; norm_num
 
-/-- ★ **The budget of the `.qppm`'s locations** is at most `12.0860`. -/
+/-- **The budget of the `.qppm`'s locations** is at most `12.0860`. -/
 theorem ge_budget : (geCaps.map (fun q ↦ q / (1 - q))).sum ≤ 120860 / 10000 := by
   rw [geCaps, List.map_append, List.map_append, List.sum_append, List.sum_append,
     budget_replicate, budget_replicate, budget_replicate]
@@ -278,7 +278,7 @@ theorem exp_860_le : Real.exp (860 / 10000) ≤ 10899 / 10000 := by
   norm_num [Finset.sum_range_succ, Nat.factorial] at hb2
   linarith
 
-/-- ★★ **The bound at the published rates**: `exp(−12.0860) · s ≥ 5.57·10⁻⁶` for a noiseless bound
+/-- **The bound at the published rates**: `exp(−12.0860) · s ≥ 5.57·10⁻⁶` for a noiseless bound
 `s ≥ 0.9897`. -/
 theorem ge_value (s : ℝ) (hs : 9897 / 10000 ≤ s) :
     (557 : ℝ) / 10 ^ 8 ≤ Real.exp (-(120860 / 10000)) * s := by

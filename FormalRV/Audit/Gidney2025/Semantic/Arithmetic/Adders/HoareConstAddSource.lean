@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCoherent
 
-/-! ★ RETIRED WRAPPER (2026-09-16).  The two constant-adder rows `addConstNoCarry` and
+/-! RETIRED WRAPPER (2026-09-16).  The two constant-adder rows `addConstNoCarry` and
 `conditionalAddPNC` are coherent, spectator-scoped rows AT THEIR PLACEMENT now
 (`∀ base < dim . ∀α .` over `Σ z < 2^dim …`), bound and proved in `HoareConstAddCoherent` from
 the lowered bodies (`prep ; gidneyAddNoCarry ; prep` at the offset).  The former `block` here —

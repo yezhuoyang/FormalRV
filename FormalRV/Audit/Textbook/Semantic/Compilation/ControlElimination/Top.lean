@@ -65,7 +65,7 @@ scoped macro "wmem" : tactic => `(tactic| (
   simp only [mcp_cw, mcp_anc, inPlace_cw, inPlace_anc]
   simp [twinEnv, ctlCwParam, ctlAncParam, nexpr_eval, Wadd] <;> omega))
 
-/-- ★★ **The slot conditions along the controlled multiplication**, at every parameter point. -/
+/-- **The slot conditions along the controlled multiplication**, at every parameter point. -/
 theorem mul_win (env : VarEnv) (hm : (GExpr.var "m").eval env ae = m)
     (hb : (GExpr.var "bits").eval env ae = bits) (a1 a2 : GExpr) (mp : MapExpr) (cv av : Nat) :
     WinOK shSlots sourceGadgets elaborated.1 S0 ae 40 env 0 cv av (Wadd m bits)
@@ -82,7 +82,7 @@ theorem mul_win (env : VarEnv) (hm : (GExpr.var "m").eval env ae = m)
 
 /-! ## The wires of the source -/
 
-/-- ★★ **The controlled multiplication names only the wires `[m, m + 4·bits + 3)`**, and is well
+/-- **The controlled multiplication names only the wires `[m, m + 4·bits + 3)`**, and is well
 typed. -/
 theorem mul_src (hB : m + 4 * bits + 3 ≤ dim) (env : VarEnv)
     (hm : (GExpr.var "m").eval env ae = m) (hb : (GExpr.var "bits").eval env ae = bits)
@@ -94,7 +94,7 @@ theorem mul_src (hB : m + 4 * bits + 3 ≤ dim) (env : VarEnv)
   repeat' sstep
   scall (src_modMulMCP ae dim m (m + 4 * bits + 3) hB)
 
-/-- ★★ **The source program names only wires below `m + 4·bits + 3` and records from `rec + m`
+/-- **The source program names only wires below `m + 4·bits + 3` and records from `rec + m`
 on.** -/
 theorem program_src (rec : Nat) (env : VarEnv) (hm : (GExpr.var "m").eval env ae = m)
     (hb : (GExpr.var "bits").eval env ae = bits) (hr : (GExpr.var "rec").eval env ae = rec)
@@ -116,7 +116,7 @@ theorem program_src (rec : Nat) (env : VarEnv) (hm : (GExpr.var "m").eval env ae
 
 /-! ## The pass -/
 
-/-- ★★★ **The slot conditions of control elimination on `Shor.prog`**, at every parameter point
+/-- **The slot conditions of control elimination on `Shor.prog`**, at every parameter point
 of the layout. -/
 theorem prog_ok (rec : Nat) (env : VarEnv) (hm : (GExpr.var "m").eval env ae = m)
     (hb : (GExpr.var "bits").eval env ae = bits) (h4 : 4 ≤ m) (hrec : m + 4 * bits + 3 ≤ rec)
@@ -146,7 +146,7 @@ theorem prog_ok (rec : Nat) (env : VarEnv) (hm : (GExpr.var "m").eval env ae = m
       unfold Reg
       omega
 
-/-- ★★★★ **Control elimination on `Shor.prog` is sound at every parameter point of the
+/-- **Control elimination on `Shor.prog` is sound at every parameter point of the
 layout.**  For every execution `P` of the control-eliminated program there is an execution `C`
 of the source as written, with its `ctrl` nodes, and the two channels are equal on every state
 that is `|0⟩` on the four added wires. -/

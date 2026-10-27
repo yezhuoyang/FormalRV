@@ -1,6 +1,6 @@
 /-
   FormalRV.Audit.Vanilla.ChainCAddModN —
-  ★★★★★★★★ **THE THIRD LINK: `condAdd ⨾ compareConst ⨾ condSub ⨾ ctrlCompare ⨾ CX(ctrl,flag)`
+  **THE THIRD LINK: `condAdd ⨾ compareConst ⨾ condSub ⨾ ctrlCompare ⨾ CX(ctrl,flag)`
   IS THE `cAddModN` ROW — BY THE FOUR CALLEE ROWS, NOT BY `cAddModN_chain`.**
 
   ── WHAT THIS IS ─────────────────────────────────────────────────────────────
@@ -49,7 +49,7 @@ open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1  windows and locality -/
 
@@ -638,7 +638,7 @@ theorem cx_cellStep (dim B bits FL CT v : Nat) (fl ct : Bool)
 
 /-! ## §5  the links — one per callee row -/
 
-/-- ★★★★ THE GENERIC `condAdd`-SHAPED LINK.  Any block with `condAdd`'s binders, `caAssumesW`
+/-- THE GENERIC `condAdd`-SHAPED LINK.  Any block with `condAdd`'s binders, `caAssumesW`
     as `assumes`, and `caEnsuresWG Ce` as `ensures` (for ANY constant expression `Ce` that reads
     as `Cv`), proved for a circuit `C` that is a pair channel local to `caWin B bits X`, yields a
     cell step on the caller's cells through that window.  `condAdd` and `condSub` are both
@@ -765,7 +765,7 @@ theorem compareConst_link (F : Nat) (cc : Ctx) (dim bits B N X : Nat) (u jf : Na
   exact basisOf_meets shDefs (F+1) cc1 caAssumesW rfl
     (by rw [hAc]; exact caCells_consistent B bits X u 0 _ hXout) (fun _ => false)
 
-/-- ★★★★ **`condSub` FROM ITS ONE CALL.**  The `condSub` block is `condAdd(bits, base, 2^bits−N, flag)`
+/-- **`condSub` FROM ITS ONE CALL.**  The `condSub` block is `condAdd(bits, base, 2^bits−N, flag)`
     and nothing else; its row follows from `condAdd`'s row (hence from `prepMasked`/`adder`). -/
 theorem condSub_from_chain (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
@@ -920,7 +920,7 @@ theorem cmpGEN_lt_two (x N : Nat) : cmpGEN x N < 2 := by
   unfold cmpGEN
   split <;> omega
 
-/-- ★★★★★★ **`cAddModN` FROM THE CHAIN.**  Same block, same circuit as `cAddModN_correct`; the
+/-- **`cAddModN` FROM THE CHAIN.**  Same block, same circuit as `cAddModN_correct`; the
     proof cites `condAdd_from_chain` (twice — once through `condSub_from_chain`),
     `compareConst_correct`, `ctrlCompare_correct`, the number lemma `cAddModN_arith`, and NOTHING
     about the stages' circuits beyond their locality and well-typedness. -/

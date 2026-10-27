@@ -1,6 +1,6 @@
 /-
   FormalRV.QParamSpec.SpecTripleMeasFrame —
-  ★★★★★★ **THE CALL / FRAME RULE FOR A *MEASURING* CALLEE.**
+  **THE CALL / FRAME RULE FOR A *MEASURING* CALLEE.**
 
   ## §0 THE GAP THIS FILE CLOSES
 
@@ -35,19 +35,19 @@
   `bandMix_support`**, which is what a caller needs to read a measuring callee's `ensures` back out
   of the mixture the callee produced, and which did not exist anywhere in the tree.
 
-  ★ **BOTH DIRECTIONS ARE ONE LEMMA** — §2's `bandMix_conj_of_scalarAction`:
+  **BOTH DIRECTIONS ARE ONE LEMMA** — §2's `bandMix_conj_of_scalarAction`:
 
       P scales basis vectors by χ,  χ blind to the band
         ⟹  P * bandMix dim base k g * Pᴴ = (χ g * star (χ g)) • bandMix dim base k g
 
   Read at `χ g = 1` it is the support statement; read at `χ g = 0` it says the mixture is `0`, which
-  `bandMix_ne_zero` refutes.  ⚠ The route suggested by the analysis — the DIAGONAL ENTRY at the
+  `bandMix_ne_zero` refutes.  The route suggested by the analysis — the DIAGONAL ENTRY at the
   label `g`, whose `bandMix` value is `2^-k ≠ 0` — also works, but it has to rule out cancellation
   among the `2^k` summands, i.e. it needs the entries' POSITIVITY, which over `ℂ` costs a detour
   through `ℝ`.  The trace does the same job with no case split at all, because EVERY summand has
   trace exactly `1`: see §1.
 
-  ⚠ **NOTHING HERE ASKS FOR `IsPairChannel`, AND NOTHING HERE COULD BE DERIVED FROM IT.**
+  **NOTHING HERE ASKS FOR `IsPairChannel`, AND NOTHING HERE COULD BE DERIVED FROM IT.**
 
   ## §0a WHAT MOVED, AND FROM WHERE
 
@@ -81,14 +81,14 @@ open Matrix
 
 /-! ## §1 THE BAND MIXTURE IS A STATE — IT IS NEVER `0`
 
-⚠ THIS IS THE ONLY ANALYTIC INPUT TO THE CONVERSE, AND IT IS NOT ANALYTIC.  `bandMix` is a
+THIS IS THE ONLY ANALYTIC INPUT TO THE CONVERSE, AND IT IS NOT ANALYTIC.  `bandMix` is a
 `2^k`-fold average of pure basis states; each has trace `1` (`CircBornRail.trace_pureOf`), and the
 weights sum to `1` by construction, so the trace is `1` at every width with no positivity argument
 and no case split on which summands coincide. -/
 
 /-- `Tr (bandMix dim cb m g) = 1` — the band mixture is normalised at every width.
 
-⚠ MOVED from `Audit/GidneyEkera2021/Semantic/UnlookPhaseup.lean:707` (namespace
+MOVED from `Audit/GidneyEkera2021/Semantic/UnlookPhaseup.lean:707` (namespace
 `…GidneyEkera2021.SemanticProof`), which is a LANE file above the rail; its one consumer,
 `slot_reads_half`, now reads it from here.  `grep` for the definition finds exactly one site. -/
 theorem trace_bandMix (dim cb : Nat) : ∀ (m : Nat) (g : BasisFn),
@@ -105,7 +105,7 @@ theorem trace_bandMix (dim cb : Nat) : ∀ (m : Nat) (g : BasisFn),
       rw [Matrix.trace_smul, Matrix.trace_add, ih g, ih (update g (cb + m) true)]
       norm_num
 
-/-- ★ **A BAND MIXTURE IS NEVER THE ZERO MATRIX.**  This is the whole content of the converse: a
+/-- **A BAND MIXTURE IS NEVER THE ZERO MATRIX.**  This is the whole content of the converse: a
 projector that KILLS the mixture cannot have been a projector the mixture satisfies. -/
 theorem bandMix_ne_zero (dim cb m : Nat) (g : BasisFn) : bandMix dim cb m g ≠ 0 := by
   intro h
@@ -113,7 +113,7 @@ theorem bandMix_ne_zero (dim cb m : Nat) (g : BasisFn) : bandMix dim cb m g ≠ 
   rw [h, Matrix.trace_zero] at ht
   exact zero_ne_one ht
 
-/-! ## §2 ★★★★★★ THE CONJUGATION LAW — ONE LEMMA, BOTH DIRECTIONS
+/-! ## §2 THE CONJUGATION LAW — ONE LEMMA, BOTH DIRECTIONS
 
 `cellsProj` scales every basis vector by its indicator (`cellsProj_mul_f_to_vec`), so a cell list
 acts on `bandMix` by a SCALAR.  The band is where the mixture spreads, so the scalar is well defined
@@ -132,13 +132,13 @@ theorem cellsInd_congr (L : List (Nat × Bool)) (f f' : BasisFn)
         (fun h1 => hf (fun p hp => by
           rw [h p hp]; exact (cellsInd_eq_one_iff L f').mp h1 p hp))]
 
-/-- **★★★★★★ A PROJECTOR BLIND TO THE RECORD BAND CONJUGATES THE BAND MIXTURE BY A SCALAR.**
+/-- **A PROJECTOR BLIND TO THE RECORD BAND CONJUGATES THE BAND MIXTURE BY A SCALAR.**
 
 `hP` is the scalar action (`cellsProj_mul_f_to_vec` for a cell list, `bandProj`/`Writer.proj` for a
 parsed writer); `hχ` says the scalar does not change when a record slot is written, which is what
 "the post's wires are disjoint from `[base, base+k)`" buys.
 
-★ Read at `χ g = 1` this is the two-sided strengthening of `BasisMeasChain.bandMix_support`
+Read at `χ g = 1` this is the two-sided strengthening of `BasisMeasChain.bandMix_support`
 (which gives one-sided `P * ρ = ρ` and demands `P` read only STRICTLY BELOW the band); read at
 `χ g = 0` it says `P` annihilates the mixture, which §1 refutes.  Everything in §3–§6 is one of
 those two readings. -/
@@ -162,16 +162,16 @@ theorem bandMix_conj_of_scalarAction (dim base : Nat) (P : Square dim) (χ : Bas
         hχ g k (by omega), ← smul_add, smul_comm]
       rfl
 
-/-! ## §3 ★★★★★★ THE CONVERSE OF `bandMix_support`, AS AN IFF -/
+/-! ## §3 THE CONVERSE OF `bandMix_support`, AS AN IFF -/
 
-/-- **★★★★★★ A CELL LIST OFF THE RECORD BAND IS SATISFIED BY THE MIXTURE IFF IT IS SATISFIED BY
+/-- **A CELL LIST OFF THE RECORD BAND IS SATISFIED BY THE MIXTURE IFF IT IS SATISFIED BY
 THE CORE.**
 
 `→` is **the converse of `BasisMeasChain.bandMix_support`** — the arrow a caller needs: the callee
 handed back a MIXTURE, and the caller must read the callee's `ensures` cells off the mixture's core
 `g`.  `←` is the support direction, in the two-sided `satCells` form.
 
-⚠ `hdisj` IS NOT DECORATION, AND IT IS THE `←` DIRECTION IT PROTECTS.  A cell INSIDE the band is a
+`hdisj` IS NOT DECORATION, AND IT IS THE `←` DIRECTION IT PROTECTS.  A cell INSIDE the band is a
 claim about the band's DISTRIBUTION, which the core cannot make: at `k = 1` and `L = [(base, false)]`
 the core `g` with `g base = false` meets `L`, while `bandMix dim base 1 g` is the EVEN mixture of `g`
 and `update g base true` and carries weight `1/2` on `base = 1`.  Mechanically, `hdisj` is exactly
@@ -201,7 +201,7 @@ theorem satCells_bandMix_iff (dim base k : Nat) (L : List (Nat × Bool))
     show cellsProj dim L * bandMix dim base k g * (cellsProj dim L)ᴴ = bandMix dim base k g
     rw [hconj, (cellsInd_eq_one_iff L g).mpr hmeet, star_one, one_mul, one_smul]
 
-/-- ★ **THE CONVERSE, AT THE PARSED WRITER.**  From `satisfiesWriter post (bandMix …)` with `post`'s
+/-- **THE CONVERSE, AT THE PARSED WRITER.**  From `satisfiesWriter post (bandMix …)` with `post`'s
 wires off the record band, the core meets `post`'s cells. -/
 theorem meets_of_satisfiesWriter_bandMix (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim base k : Nat) (w : Writer) (hw : isBasisWriter w = true)
@@ -212,7 +212,7 @@ theorem meets_of_satisfiesWriter_bandMix (de : DefEnv) (fuel : Nat) (c : Ctx)
   (satCells_bandMix_iff dim base k _ hdim hdisj g).mp
     ((satisfiesWriter_iff_satCells de fuel c dim w hw _).mp h)
 
-/-- ★ **AND THE SUPPORT DIRECTION, AT THE PARSED WRITER.**  This is the arrow every measured row
+/-- **AND THE SUPPORT DIRECTION, AT THE PARSED WRITER.**  This is the arrow every measured row
 proves by hand today (`ge2021UnlookPhaseup_correct` spends ~20 lines on it through
 `bandMix_support`); it is the `←` half of §3. -/
 theorem satisfiesWriter_bandMix_of_meets (de : DefEnv) (fuel : Nat) (c : Ctx)
@@ -224,27 +224,27 @@ theorem satisfiesWriter_bandMix_of_meets (de : DefEnv) (fuel : Nat) (c : Ctx)
   (satisfiesWriter_iff_satCells de fuel c dim w hw _).mpr
     ((satCells_bandMix_iff dim base k _ hdim hdisj g).mpr h)
 
-/-! ## §4 ★★★★★★ `MxStep` — THE HOARE STEP OF A MEASURING CALLEE, AND ITS `.seq`
+/-! ## §4 `MxStep` — THE HOARE STEP OF A MEASURING CALLEE, AND ITS `.seq`
 
-The measuring twin of `CallFrame.CellStep`.  ⚠ THE TWO HALVES HAVE DIFFERENT QUANTIFIER SCOPE, AND
+The measuring twin of `CallFrame.CellStep`.  THE TWO HALVES HAVE DIFFERENT QUANTIFIER SCOPE, AND
 THAT IS FORCED, not a design choice: the CHANNEL half must hold at EVERY clean input, because
 composing two of them pushes the second callee through the first one's whole band mixture
 (`MxL_push'` inside `MxLC_seq'`) and therefore evaluates it at every branch label; the CELL half is
 the Hoare part and is stated only on the caller's precondition `L`.  `CellStep` has the same split —
 there the channel half is `IsPairChannel`, likewise global. -/
 
-/-- ★ `C` writes the record band `[base, base+k)` with core action `F`, and carries the caller's
+/-- `C` writes the record band `[base, base+k)` with core action `F`, and carries the caller's
 cells `L` into `M`. -/
 def MxStep (dim base k : Nat) (C : BaseCom dim) (F : BasisFn → BasisFn)
     (L M : List (Nat × Bool)) : Prop :=
   MxLC dim base k C F ∧ ∀ f : BasisFn, (∀ p ∈ L, f p.1 = p.2) → ∀ p ∈ M, F f p.1 = p.2
 
-/-- **★★★★★★ TWO MEASURING CALLEES OVER *ADJACENT* RECORD BANDS COMPOSE.**  `A` runs first and
+/-- **TWO MEASURING CALLEES OVER *ADJACENT* RECORD BANDS COMPOSE.**  `A` runs first and
 writes `[base, base+m)`; `B` runs second and writes `[base+m, base+m+k)`.  The channel half is
 `MxLC_seq'` (ascending slot convention: first in time writes the BOTTOM slots); the cell half is
 function application, exactly as in `CellStep.seq`.
 
-★ `N` is threaded with `hN : m + k = N` for the same reason `MxLC_seq'` threads it: use sites need
+`N` is threaded with `hN : m + k = N` for the same reason `MxLC_seq'` threads it: use sites need
 the total in the form `j+2`, and `1 + (j+1)` is not defeq to `j+2`. -/
 theorem MxStep.seq {dim : Nat} (Bw base m k N : Nat) (A B : BaseCom dim)
     (Fa Fb : BasisFn → BasisFn) (L M P : List (Nat × Bool))
@@ -255,7 +255,7 @@ theorem MxStep.seq {dim : Nat} (Bw base m k N : Nat) (A B : BaseCom dim)
   ⟨MxLC_seq' Bw base m k N A B Fa Fb hBw hN ha.1 hb.1 hFa hFb,
    fun f hf => hb.2 (Fa f) (ha.2 f hf)⟩
 
-/-- ★ A MEASUREMENT-FREE prefix meeting a measuring tail: `A` writes no record slot, so there is no
+/-- A MEASUREMENT-FREE prefix meeting a measuring tail: `A` writes no record slot, so there is no
 band for the composition order to be wrong about (`MxLC_pure_seq`). -/
 theorem MxStep.pureSeq {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
     (Fa Fb : BasisFn → BasisFn) (L M P : List (Nat × Bool)) (hBw : Bw ≤ base)
@@ -282,7 +282,7 @@ theorem MxStep.strengthenPre {dim base k : Nat} {C : BaseCom dim} {F : BasisFn �
     MxStep dim base k C F L' M :=
   ⟨h.1, fun f hf => h.2 f (fun p hp => hf p (hsub p hp))⟩
 
-/-- ★ an `MxStep` whose cell half is vacuous — the ledger alone.  This is how a callee that says
+/-- an `MxStep` whose cell half is vacuous — the ledger alone.  This is how a callee that says
 nothing about the caller's cells (a pure release) still composes. -/
 theorem MxStep.ofMxLC {dim base k : Nat} {C : BaseCom dim} {F : BasisFn → BasisFn}
     (L : List (Nat × Bool)) (h : MxLC dim base k C F) : MxStep dim base k C F L [] :=
@@ -290,14 +290,14 @@ theorem MxStep.ofMxLC {dim base k : Nat} {C : BaseCom dim} {F : BasisFn → Basi
 
 /-! ## §5 THE ROW, FROM AN `MxStep` — the measuring twin of `specTriple_of_cellStep` -/
 
-/-- **★★★★★★ A CALLER'S ROW FROM A MEASURING CHAIN.**  The input is the parsed `assumes`
+/-- **A CALLER'S ROW FROM A MEASURING CHAIN.**  The input is the parsed `assumes`
 (consistent), the output the parsed `ensures`; the step is whatever §4 produced.
 
 The three side conditions are all about the PARSED `ensures`: its wires are in range, its wires are
 OFF the record band (`hdisj` — without it the row would be claiming something about the record
 distribution, which §3's warning shows is false), and the parsed `assumes` starts the band clean.
 
-⚠ `specTriple_of_basis_relabel` cannot be used here and never could: it bakes in
+`specTriple_of_basis_relabel` cannot be used here and never could: it bakes in
 `c_eval C (pureOf …) = pureOf (act …)`, which a mixture can never meet.  The driver underneath is
 `BasisMeasChain.specTriple_of_writer_support`, which is that theorem MINUS that conjunct. -/
 theorem specTriple_of_mxStep
@@ -320,7 +320,7 @@ theorem specTriple_of_mxStep
   exact satisfiesWriter_bandMix_of_meets de fuel c' dim base k post hpostB hdim hdisj _
     (hstep.2 _ (basisOf_meets de fuel c' pre hpreB hcons (fun _ => false)))
 
-/-! ## §6 ★★★★★★ THE MISSING TWIN — A MEASURING CALLEE'S *ROW*, READ AS CELLS
+/-! ## §6 THE MISSING TWIN — A MEASURING CALLEE'S *ROW*, READ AS CELLS
 
 `CallFrame.specTriple_meets` turns a callee's row into `∀ p ∈ cells(post), π g₀ p.1 = p.2` for a
 UNITARY callee, and every call rule consumes it as `hpostW`.  There was no such arrow for a

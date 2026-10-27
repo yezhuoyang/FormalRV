@@ -286,7 +286,7 @@ theorem action_eq (k : ReverseCell) (i : Nat) (f : Nat → Bool) :
     action k i f = relA (relW k i) (pre k i f) := by
   cases k <;> rfl
 
-/-- ★ one cell on a pair of labels of the same relation class with a clean record -/
+/-- one cell on a pair of labels of the same relation class with a clean record -/
 theorem cell_pair (k : ReverseCell) (v : String → Nat) (h : Geometry k v) (f g : Nat → Bool)
     (hfr : f (v "cb") = false) (hgr : g (v "cb") = false)
     (hcls : clsL (relW k (v "i")) (q0W k (v "i")) (q1W k (v "i")) (pre k (v "i") f) =
@@ -413,7 +413,7 @@ theorem record_clean (cb z : Nat) :
     (Nat.testBit (clr1 cb z)) cb = false := by
   rw [testBit_clr1, if_pos rfl]
 
-/-- ★ the pair action of a cell on the words of one class, as the relation-class row needs -/
+/-- the pair action of a cell on the words of one class, as the relation-class row needs -/
 theorem cell_pairs (k : ReverseCell) (v : String → Nat) (h : Geometry k v) (s : Nat) :
     ∀ z z', z < 2 ^ v "dim" → z' < 2 ^ v "dim" → clsVal k (v "i") z = s →
       clsVal k (v "i") z' = s →
@@ -446,7 +446,7 @@ theorem source_fields (k : ReverseCell) (hk : k = .last) :
   subst hk
   exact ⟨rfl, rfl, rfl⟩
 
-/-- ★★ The relation-class row of the unplaced last cell, from its own gates. -/
+/-- The relation-class row of the unplaced last cell, from its own gates. -/
 theorem block (k : ReverseCell) (hk : k = .last) (F : Nat) (c : Ctx) (v : String → Nat) :
     Block (row k) gDefs (F+8) (context c v) (v "dim") (command k v) := by
   unfold Block
@@ -476,7 +476,7 @@ theorem block (k : ReverseCell) (hk : k = .last) (F : Nat) (c : Ctx) (v : String
 
 /-! ### What a caller reads from the row -/
 
-/-- ★ The row alone gives the cell's pair action on the words of each class. -/
+/-- The row alone gives the cell's pair action on the words of each class. -/
 theorem row_pairs (k : ReverseCell) (hk : k = .last) (F : Nat) (c : Ctx)
     (v : String → Nat)
     (C : BaseCom (v "dim")) (hG : Geometry k v)
@@ -697,7 +697,7 @@ theorem down_clr (off cb z : Nat) (h : off ≤ cb) :
   · rw [if_pos hj, if_pos (by omega)]
   · rw [if_neg hj, if_neg (by omega)]
 
-/-- ★ one cell at its placement on a pair of labels of the same relation class -/
+/-- one cell at its placement on a pair of labels of the same relation class -/
 theorem cell_pair_at (k : ReverseCell) (hk : k ≠ .last) (v : String → Nat) (off : Nat)
     (h : GeometryAt k off v) (f g : Nat → Bool)
     (hfr : f (v "cb") = false) (hgr : g (v "cb") = false)
@@ -772,7 +772,7 @@ theorem action_word_at (k : ReverseCell) (dim i cb off z : Nat) (hw : off + widt
   · rw [shiftMap_below _ _ _ q (by omega), testBit_clr1, if_neg (by omega), if_pos (by omega),
       if_pos (by omega)]
 
-/-- ★ the pair action of a placed cell on the words of one class -/
+/-- the pair action of a placed cell on the words of one class -/
 theorem cell_pairs_at (k : ReverseCell) (hk : k ≠ .last) (v : String → Nat) (off : Nat)
     (h : GeometryAt k off v) (s : Nat) :
     ∀ z z', z < 2 ^ v "dim" → z' < 2 ^ v "dim" → clsVal k (v "i") (z / 2 ^ off) = s →
@@ -882,7 +882,7 @@ theorem word_value_P (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c : Ctx) (a
         (shr_value _ c a off z hb) (by simpa using hk1))
   | last => exact absurd rfl hk
 
-/-- ★★ The placed relation-class row of each measured reverse cell the adder calls, from its
+/-- The placed relation-class row of each measured reverse cell the adder calls, from its
 own gates at the placement. -/
 theorem placed_row (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c : Ctx) (v : String → Nat) :
     PlacedRow (row k) gDefs (F+8) (context c v) (v "dim")
@@ -950,7 +950,7 @@ theorem requires_of_geometry_P (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c
       holds_lt _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb) (valN_var _ _ _ _ _ hd) h3⟩
   | last => exact absurd rfl hk
 
-/-- ★ The placed row alone gives the placed cell's pair action on the words of each class. -/
+/-- The placed row alone gives the placed cell's pair action on the words of each class. -/
 theorem row_pairsP (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c : Ctx) (v : String → Nat)
     (off : Nat) (hoff : off < v "dim") (C : Nat → BaseCom (v "dim")) (hG : GeometryAt k off v)
     (hrow : PlacedRow (row k) gDefs (F+8) (context c v) (v "dim") C) (s : Nat) (hs : s < 2) :

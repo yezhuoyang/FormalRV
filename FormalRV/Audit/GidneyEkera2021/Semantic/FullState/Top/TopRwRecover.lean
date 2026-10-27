@@ -27,7 +27,7 @@ open FormalRV.Audit.GidneyEkera2021
 open GEFullStatePilot GEWordContract
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail two_sqrt_error_le_pow)
 
-/-- ★★★ **the parsed inverse QFT on the actual runway family reads a recoverable outcome with
+/-- **the parsed inverse QFT on the actual runway family reads a recoverable outcome with
 probability at least `1 − ehTail − 2^{-B}`**, for runways whose coset indices start at `J0`: `J0`
 copies of `N` exceed every runway weight (`hwrap`), and the padding guard counts the `J0` low
 coset indices as bad. Only numeric, table, factorisation and period premises. -/
@@ -146,7 +146,7 @@ theorem rw_pure_selected_ge_recoverableJ
         ((U * actual) * (U * actual).conjTranspose)).re else 0
   linarith
 
-/-- ★★★ **the parsed inverse QFT on the actual runway family reads a recoverable outcome with
+/-- **the parsed inverse QFT on the actual runway family reads a recoverable outcome with
 probability at least `1 − ehTail − 2^{-B}`.** Only numeric, table, factorisation and period
 premises: `rw_pure_selected_ge_recoverableJ` at `J0 = 1`. -/
 theorem rw_pure_selected_ge_recoverable

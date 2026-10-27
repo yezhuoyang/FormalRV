@@ -154,7 +154,7 @@ theorem holds_conjuncts (de : DefEnv) (fuel : Nat) (c : Ctx) {dim : Nat} (ρ : D
   | .prCmp _ _ _ _ => by simp [conjuncts]
   | .prPred _ _ _ => by simp [conjuncts]
 
-/-- ★ **Re-nesting a conjunction changes nothing it says.** -/
+/-- **Re-nesting a conjunction changes nothing it says.** -/
 theorem renest_holds (de : DefEnv) (fuel : Nat) (c : Ctx) {dim : Nat} (ρ : DensityMat dim)
     (o : Outcomes) : outcomesHolds de fuel c dim ρ (renest o) ↔ outcomesHolds de fuel c dim ρ o := by
   rw [renest, holds_nestRight, holds_conjuncts]
@@ -168,7 +168,7 @@ def locBound (E : Option SExpr) (l : SExpr) : SExpr :=
   | none => .mul (.lit 2) l
   | some e => .add e (.mul (.lit 2) l)
 
-/-- ★ **P8 on one row.**  The source row must be exact.  With no budget and no logical-error term the
+/-- **P8 on one row.**  The source row must be exact.  With no budget and no logical-error term the
 row is unchanged.  With a budget `E` alone the row states `within E` and its outcomes relaxed by `E`.
 With a logical-error term `L` it states `within E + 2 * L` (`within 2 * L` with no budget) and its
 outcomes relaxed by `E` (if any), then by `L`. -/
@@ -199,7 +199,7 @@ def countIdentL : List Char → List Char
 def countIdent (n : String) : String :=
   if n.startsWith "!" then String.ofList (countIdentL n.toList) else n
 
-/-- ★ **The logical-error term of gadget `g`'s row**: `pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I`, its
+/-- **The logical-error term of gadget `g`'s row**: `pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I`, its
 own counts at its formals `xs`. -/
 def gadgetLterm (g : String) (xs : List String) : SExpr :=
   .add (.add (.mul (.var "pL") (.app ("NL_" ++ countIdent g) (xs.map SExpr.var)))
@@ -235,7 +235,7 @@ def transportStep (L : Option SExpr) (fs : List (String × List String)) (src : 
         | some l, b => some (u, some (unspecRow u (locBound b l)))
       else (fs.lookup u).map fun xs ↦ (u, some (unspecRow u (locBound s.budget (gadgetLterm u xs))))
 
-/-- ★ **P8 on a file**: the artifact's spec blocks, in order. -/
+/-- **P8 on a file**: the artifact's spec blocks, in order. -/
 def transportAll (L : Option SExpr) (fs : List (String × List String)) (src : List Row) :
     List Step → Option (List (String × Option Row))
   | [] => some []
@@ -616,7 +616,7 @@ def splitGivenClause (a : Clause) : List Clause :=
       | _ => [a]
   | _ => [a]
 
-/-- ★ **One artifact block against its source block**, as clause lists: the mismatches.
+/-- **One artifact block against its source block**, as clause lists: the mismatches.
 `lgc` is the logical-error term the row must carry (every gadget row; a program row). -/
 def checkRow (lgc : Option String) (unit : String) (S A : List Clause) : List String :=
   Id.run do
@@ -728,7 +728,7 @@ structure Report where
 
 def Report.ok (r : Report) : Bool := r.mismatches.isEmpty
 
-/-- ★ **The artifact's spec blocks are the source's, up to P8** — on the two texts.  Coverage:
+/-- **The artifact's spec blocks are the source's, up to P8** — on the two texts.  Coverage:
 the artifact's spec units are exactly its gadgets, in order, then `program`; its gadgets are the
 source's, in order, plus derived twins of source gadgets; every source spec names a gadget or the
 program and is compared; no name is specified twice. -/

@@ -82,7 +82,7 @@ def admTables : Tables := ⟨pAtN, gpAtN, dwW⟩
 noncomputable def admArrs : List (String × (Nat → ℂ)) :=
   [ ("Gpr", fun j => ((gpAtN j : Nat) : ℂ)), ("DLW", fun j => ((dwW j : Nat) : ℂ)) ]
 
-/-- ★ THE WITNESS CONTEXT: the column context at the witness point, with the layout and the
+/-- THE WITNESS CONTEXT: the column context at the witness point, with the layout and the
 instance parameters appended, the instance arrays appended, and the record base at the program's
 declared width `q: top = 295` (the column context, which reads no record, leaves it `0`). -/
 noncomputable def admCtx (tanf tbar : Nat → Nat) : Ctx :=
@@ -163,7 +163,7 @@ theorem adm_DLW (j : Nat) :
     (admCtx tanf tbar).lookupArr "DLW" j = ((dwW j : Nat) : ℂ) := by
   simp [Ctx.lookupArr, admCtx, gCtxTop, admArrs]
 
-/-- ★ the witness context carries the witness instance tables -/
+/-- the witness context carries the witness instance tables -/
 theorem adm_tables : admTables.At (admCtx tanf tbar) :=
   ⟨adm_Pmod tanf tbar, adm_Gpr tanf tbar, adm_DLW tanf tbar⟩
 end vals

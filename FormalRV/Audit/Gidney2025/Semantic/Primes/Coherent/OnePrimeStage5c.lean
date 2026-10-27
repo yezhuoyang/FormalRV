@@ -27,7 +27,7 @@ open HoareLoop3Coherent (keyL BrInv)
 open HoareLoop4LawNumeric (bindValues bind_values)
 open HoareDlogTables (Tables)
 
-/-- ★ the reverse third loop as a keyed stage of the branch invariant, from its parsed row -/
+/-- the reverse third loop as a keyed stage of the branch invariant, from its parsed row -/
 theorem u3_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, cc.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

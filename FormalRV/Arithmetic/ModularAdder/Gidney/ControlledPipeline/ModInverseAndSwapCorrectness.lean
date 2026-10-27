@@ -1,7 +1,7 @@
 /- ControlledPipeline — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline.MultiplierCorrectness
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -270,4 +270,4 @@ theorem mult_target_swap_aux_at_target
         exact ih hj' h_n_le'
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

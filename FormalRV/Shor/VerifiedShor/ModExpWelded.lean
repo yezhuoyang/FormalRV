@@ -23,7 +23,7 @@ import FormalRV.Verifier.ProofGate
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 import FormalRV.Arithmetic.ModExp
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -62,7 +62,7 @@ theorem tcount_verified_modexp_chain (a ainv N bits m : Nat)
       tcount_verified_family_iterate a ainv N bits i hcop_a hcop_ainv hodd h1)
   rw [h, Finset.sum_const, Finset.card_range, smul_eq_mul]
 
-/-- **★ WS1a — the WELDED modexp theorem.** ONE family
+/-- **WS1a — the WELDED modexp theorem.** ONE family
 (`f_modmult_circuit_verified_bits`, the term the verified Shor success theorem
 consumes) simultaneously carries:
   (i)   the modular-multiplication SEMANTICS (`ModMulImpl`: iterate `i` is `×a^(2^i) mod N`);
@@ -84,7 +84,7 @@ theorem shor_modexp_welded (a ainv N m bits : Nat)
   · exact f_modmult_circuit_verified_bits_uc_well_typed a ainv N bits hbits (by omega) hN hN2
   · exact tcount_verified_modexp_chain a ainv N bits m hcop_a hcop_ainv hodd (by omega)
 
-/-- **★ WS1a — success bound AND resource count, one theorem, one circuit.**
+/-- **WS1a — success bound AND resource count, one theorem, one circuit.**
 Chains the welded family into the verified Shor success theorem: at the canonical
 register size `bits = log₂(2N)+1`, the SAME family `f_modmult_circuit_verified_bits`
 both (i) drives order-finding to success probability `≥ κ/(log₂N)⁴` and (ii) has the
@@ -132,7 +132,7 @@ theorem family_eq_toUCom_shorModExpGate (a ainv N bits : Nat) :
       = f_modmult_circuit_verified_bits a ainv N bits := by
   funext i; exact (family_iterate_gate a ainv N bits i).symm
 
-/-- **★ WS1a' — Standard Shor: success AND resource count on ONE syntactic gate. ★**  Both
+/-- **WS1a' — Standard Shor: success AND resource count on ONE syntactic gate. **  Both
     (i) the order-finding success bound `≥ κ/(log₂N)⁴` and (ii) the exact total T-count `m·112·bits²`
     are stated about the SAME per-iterate syntactic gate `shorModExpGate` — success via the
     PROVEN `family_iterate_gate` lift (now load-bearing through `family_eq_toUCom_shorModExpGate`),
@@ -165,4 +165,4 @@ theorem shor_resource_welded_one_object (a r N m ainv : Nat)
 #verify_clean shor_resource_welded
 #verify_clean shor_resource_welded_one_object
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

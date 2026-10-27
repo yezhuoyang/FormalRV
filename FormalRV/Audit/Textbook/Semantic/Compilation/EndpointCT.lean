@@ -33,7 +33,7 @@ open FormalRV.Audit.Vanilla.CtrlDescend (shSlots shAnc)
 open FormalRV.Examples.Shor.Compilation (sourceGadgets sourceProgram elaborated witness
   ctrlElim_accepts gadgets_ok shift_free admitted)
 
-/-- ★★★ **The endpoint behind P2b, under the Clifford+T policy.**  If
+/-- **The endpoint behind P2b, under the Clifford+T policy.**  If
 `(P6 ∘ P5 ∘ P4 ∘ P3) ∘ P2b` of a unit is `(G, P)`, then `G` and `P` are the printed forms of a
 compiled library and body of the control-eliminated unit `u'`, and at every layout and parameter
 point where `u'` is closed, shift-free and admitted, the artifact's channel is an observable
@@ -57,7 +57,7 @@ theorem endpoint_after_ctrl_ct {slots : SlotTable} {anc : GExpr} {u : SrcUnit}
   exact ground_endpoint_ct u'.1 L ae dim D Bmax Rmax ab mb ma env u'.2 T hgs
     (libCompiled_raw u'.1 L hL hshl) hT' hsh hD hA hR hM n hadm
 
-/-- ★★★★ **`Textbook.qppm` under the Clifford+T policy, at every admitted point.**  There are a
+/-- **`Textbook.qppm` under the Clifford+T policy, at every admitted point.**  There are a
 compiled library `L` and body `T` whose printed forms are the artifact's, and at every array
 environment, layout and parameter point where the control-eliminated program is admitted, the
 endpoint holds for them against the unit control elimination produces. -/
@@ -85,7 +85,7 @@ theorem vanilla_endpoint_ct :
   exact hend ae dim D Bmax Rmax ab mb ma env n (gadgetsOK_of_b gadgets_ok) shift_free.1
     (fun d hd ↦ List.all_eq_true.mp shift_free.2 d hd) hD hA hR hM hadm
 
-/-- ★ The hypotheses can be met: at the unit's witness point (`m=4, bits=3, N=3`, 27 data wires)
+/-- The hypotheses can be met: at the unit's witness point (`m=4, bits=3, N=3`, 27 data wires)
 the control-eliminated program is admitted by kernel evaluation, so the endpoint holds at every
 layout the footprint fits. -/
 theorem vanilla_endpoint_ct_at_witness (dim Bmax Rmax ab mb ma : Nat)

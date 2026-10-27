@@ -51,7 +51,7 @@ theorem acc_value (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL) (htr 
   exact valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "a")) e)
     (valN_var _ _ _ _ _ (hvv "trunc" (by decide))) htr
 
-/-- ★ the `ensures` writer at a member writes the master family's output label -/
+/-- the `ensures` writer at a member writes the master family's output label -/
 theorem out_basis (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL)
     (hz : x.1 < 2 ^ v "dim") (htr : 0 < v "trunc") :
     basisOf gDefs FL (mctx c x) oOut (fun _ ↦ false) =

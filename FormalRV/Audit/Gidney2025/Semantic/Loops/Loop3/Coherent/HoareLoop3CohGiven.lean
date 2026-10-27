@@ -301,7 +301,7 @@ theorem givenW_idxOf (s : Nat) (hs : s < nRec v) :
   rw [← he]
   exact (givenW_nodup v h).idxOf_getElem _ hl
 
-/-- ★ The stage-order key of a given reading holds the given bit of each record. -/
+/-- The stage-order key of a given reading holds the given bit of each record. -/
 theorem reorder_bit (rec s : Nat) (hs : s < nRec v) :
     (RecordOrderSelection.reorderReading (tripsW v (v "W3a" - 2)) (givenW v) rec).testBit s =
       rec.testBit (gidx v s) := by

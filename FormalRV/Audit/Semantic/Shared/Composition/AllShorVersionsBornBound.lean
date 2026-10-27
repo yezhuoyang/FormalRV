@@ -1,6 +1,6 @@
 /-
   FormalRV.Audit.AllShorVersionsBornBound —
-  ★★★★★★ **THE CONVENTION, INSTANTIATED FOR EVERY VERSION OF SHOR IN THIS REPO.**
+  **THE CONVENTION, INSTANTIATED FOR EVERY VERSION OF SHOR IN THIS REPO.**
 
   ## §0 THE RULE
 
@@ -27,10 +27,10 @@
   | Gidney 2025       | `Gidney2025.prog`  | `gTopReq` (`"gidney2025"`)   | none |
   | Cain–Xu 2026      | `CainXu2026.prog`  | `cxTopReq` (`"cainxu2026"`)  | none |
 
-  ⚠ The vanilla block's `∀ r < N` is NOT dropped — it goes through the one-binder form, so the
+  The vanilla block's `∀ r < N` is NOT dropped — it goes through the one-binder form, so the
   bound is delivered at every admissible `r`.
 
-  ## §V ⚠ WHAT THIS DOES NOT DO
+  ## §V WHAT THIS DOES NOT DO
 
   It proves no row.  Each theorem below is `row → Born bound`; the rows themselves are the open
   obligations.  What is established is that closing a row buys a statement about the LOWERED
@@ -66,7 +66,7 @@ theorem gidney2025_parse_shape :
   ⟨_, _, _, rfl, rfl, rfl⟩
 
 open FormalRV.Audit.Gidney2025.ResourceProof (gTopReq) in
-/-- ★ **GIDNEY 2025's ROW IS A BORN BOUND ON ITS LOWERED PROGRAM.** -/
+/-- **GIDNEY 2025's ROW IS A BORN BOUND ON ITS LOWERED PROGRAM.** -/
 theorem gidney2025_row_is_a_born_bound
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr)
@@ -88,7 +88,7 @@ theorem ge2021_parse_shape :
   ⟨_, _, _, rfl, rfl, rfl⟩
 
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geTopReq) in
-/-- ★ **GIDNEY–EKERÅ 2021's ROW IS A BORN BOUND ON ITS LOWERED PROGRAM.** -/
+/-- **GIDNEY–EKERÅ 2021's ROW IS A BORN BOUND ON ITS LOWERED PROGRAM.** -/
 theorem ge2021_row_is_a_born_bound
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr)
@@ -110,7 +110,7 @@ theorem cainxu2026_parse_shape :
   ⟨_, _, _, rfl, rfl, rfl⟩
 
 open FormalRV.Audit.CainXu2026.ProgramProof (cxTopReq) in
-/-- ★ **CAIN–XU 2026's ROW IS A BORN BOUND ON ITS LOWERED PROGRAM.** -/
+/-- **CAIN–XU 2026's ROW IS A BORN BOUND ON ITS LOWERED PROGRAM.** -/
 theorem cainxu2026_row_is_a_born_bound
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr)
@@ -125,7 +125,7 @@ theorem cainxu2026_row_is_a_born_bound
 /-! ## §5 VANILLA SHOR — `Shor.prog`, block `shor` (the `∀ r < N` one) -/
 
 open FormalRV.QParamSpec.CorpusShor (shShorReq) in
-/-- ★ **VANILLA SHOR'S ROW IS A BORN BOUND AT EVERY `r` THE BLOCK'S OWN `requires` ADMITS.**
+/-- **VANILLA SHOR'S ROW IS A BORN BOUND AT EVERY `r` THE BLOCK'S OWN `requires` ADMITS.**
 Its block carries the artifact's `∀ r < N`, so the one-binder form is used and the quantifier is
 respected rather than dropped — and since 2026-08-31 the block's `requires` GUARDS it, so "every
 admissible `r`" means every `r` satisfying `BasicSetting`, not every `r < N`. -/
@@ -134,9 +134,9 @@ theorem vanillaShor_row_is_a_born_bound
     (pre : Assertion) (pr : SProp') (bound : SExpr) (v : String) (bd : SExpr)
     (hbind : shShorReq.binders = [(v, some bd)]) (hass : shShorReq.assumes = some pre)
     (hout : shShorReq.outcomes = Outcomes.prPred pr CmpOp.ge bound)
-    -- ★★★★★★ THE GUARD (2026-08-31).  `shShorReq.requires` is `BasicSetting(a,r,N,m,bits) → …`,
+    -- THE GUARD (2026-08-31).  `shShorReq.requires` is `BasicSetting(a,r,N,m,bits) → …`,
     -- so `SProp'.guard` is that ANTECEDENT: the bound is claimed only at a `j` that really IS the
-    -- order of `a` mod `N`.  ⚠ WITHOUT THIS the row demanded the bound at EVERY `j < N`, including
+    -- order of `a` mod `N`.  WITHOUT THIS the row demanded the bound at EVERY `j < N`, including
     -- values `ofPost` never returns, where the probability is `0` against a positive bound — i.e.
     -- the old statement was FALSE, not merely strong.  See `specOutcomesOf`.
     (hg : ∀ j : Nat, j < toN (SExpr.evalF de fuel c bd) →
