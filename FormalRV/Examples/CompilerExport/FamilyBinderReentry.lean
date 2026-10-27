@@ -1,6 +1,6 @@
 import FormalRV.Compile.Lowering.Walk.RecordFamilyBinderContext
-import FormalRV.Compile.Lowering.Scoped.ScopedLoopScope
-import FormalRV.Compile.Lowering.Scoped.ScopedLoopSyntax
+import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopScope
+import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopSyntax
 import FormalRV.Examples.CompilerExport.ScopedFamilyConsumers
 
 /-! Actual multiple-writer exports survive the consumer loop's binding. Reusing the producer's

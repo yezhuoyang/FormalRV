@@ -2,7 +2,7 @@ import FormalRV.Compile.CodeBlock.FastCertifiedCodeBlock
 import FormalRV.Compile.Code.CodeSelection
 import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.Compile.Artifact.ArtifactText
-import FormalRV.Compile.Passes.EncodingInstance
+import FormalRV.Compile.Passes.Encoding.EncodingInstance
 
 /-!
 # A certified receipt for the Surface [[9,1,3]] code of the example artifacts

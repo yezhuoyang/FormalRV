@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.ChoiceLowering
+import FormalRV.Compile.Lowering.Walk.Choice.ChoiceLowering
 
 /-! Extensional transport across administrative scalar bindings. The target environment is
 retained in measurement actions; only index-dependent context assertions are transported. -/

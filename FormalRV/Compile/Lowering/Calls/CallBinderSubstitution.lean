@@ -1,5 +1,5 @@
 import FormalRV.Compile.Lowering.Records.CallSubstitution
-import FormalRV.Compile.Lowering.Walk.LoopBinderContext
+import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 
 /-! Simultaneous substitution beneath a loop binder. Bounds use the full outer substitution;
 the body drops shadowed formal bindings. Retained replacement expressions must be free of the

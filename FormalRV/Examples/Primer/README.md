@@ -195,7 +195,7 @@ measurements inside synthesis. No independent-fault assumption is needed for
 the additive noise argument.
 
 [Proof.lean](Proof.lean) proves the exact source rotation behavior. The
-[located-noise theorem](../../Descent/Passes/LocatedNoise.lean) supplies the
+[located-noise theorem](../../Descent/Passes/Noise/LocatedNoise.lean) supplies the
 conditional additive noise rule; it does not itself certify a synthesis
 implementation. [RzDropApproximation.lean](RzDropApproximation.lean) concerns
 the different optimization of dropping rotations and uses a different norm.
@@ -227,9 +227,9 @@ H_1\,\mathrm{CX}_{0,1}\,H_1=\mathrm{CZ}_{0,1}.
 ```
 
 The optional `fuse-hcxh` pass recognizes the lowered pattern and selects a
-surgery CZ. [The matcher](../../Compile/Passes/FusePass.lean),
-[gate algebra](../../Compile/Passes/FusionAlgebra.lean) and
-[pass theorem](../../Compile/Passes/FusePassSound.lean) separate recognition,
+surgery CZ. [The matcher](../../Compile/Passes/Fuse/FusePass.lean),
+[gate algebra](../../Compile/Passes/Fuse/FusionAlgebra.lean) and
+[pass theorem](../../Compile/Passes/Fuse/FusePassSound.lean) separate recognition,
 the matrix identity and preservation of successful executions. The matrix
 identity alone is not a physical resource proof: helper allocation, extraction,
 decoding and machine contention still determine the resulting schedule's cost.

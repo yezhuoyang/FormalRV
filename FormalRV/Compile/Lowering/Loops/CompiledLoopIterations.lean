@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.LoopBinderContext
+import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 import FormalRV.Compile.Lowering.Loops.LoopBodyReentry
 import FormalRV.Compile.Lowering.Loops.SparsePreparationLoop
 

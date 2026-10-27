@@ -1,4 +1,4 @@
-import FormalRV.Descent.Passes.GroundSource
+import FormalRV.Descent.Passes.Ground.GroundSource
 
 /-!
 # A source call means its body with the parameters bound

@@ -1,7 +1,7 @@
 import FormalRV.Descent.Passes.CczLeaf.Channel
 import FormalRV.QParamPPM.CczTeleport.Unitary
 import FormalRV.QParamPPM.CczTeleport.Junk
-import FormalRV.Descent.Passes.GroundMixed
+import FormalRV.Descent.Passes.Ground.GroundMixed
 
 /-!
 # The `|CCZ>` template is a capsule for its seven rotations

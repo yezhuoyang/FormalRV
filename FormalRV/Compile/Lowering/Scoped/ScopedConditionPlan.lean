@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedRecursiveLowering
+import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveLowering
 
 /-! First-order semantic obligations extracted from the same scoped lowering receipt.
 The plan retains measurement declarations, rotation bands, moved operands and lexical ranges.

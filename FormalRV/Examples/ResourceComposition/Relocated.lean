@@ -1,5 +1,5 @@
-import FormalRV.Compile.NativePlan.NativeResourceLoops
-import FormalRV.Compile.NativePlan.NativeResourceConstruction
+import FormalRV.Compile.NativePlan.Resource.NativeResourceLoops
+import FormalRV.Compile.NativePlan.Resource.NativeResourceConstruction
 import FormalRV.Examples.ResourceComposition.Uniform
 import FormalRV.Examples.ResourceComposition.Emitted
 

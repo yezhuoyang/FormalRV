@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.RecordCompiler.CallEntryAdmission
+import FormalRV.Compile.Lowering.RecordCompiler.Call.CallEntryAdmission
 
 /-! A callee uses the published administrative scalar names for its four resource bases.
 These symbolic offsets are independent of the parameter environment. Their values are still

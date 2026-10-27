@@ -1,4 +1,4 @@
-import FormalRV.Compile.Injection.SelectedTCorrectness
+import FormalRV.Compile.Injection.Selected.SelectedTCorrectness
 import FormalRV.Compile.FileCertificate.DynamicFileQuantum
 
 /-! Complete certified QEC injection instruments, with exact selected-data states and records.

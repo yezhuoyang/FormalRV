@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Compilation.PrintedSpec
-import FormalRV.Descent.Passes.LocatedStochastic
+import FormalRV.Descent.Passes.Noise.LocatedStochastic
 
 /-!
 # `CainXu2026.qppm` under independent stochastic faults: a success bound that stays positive

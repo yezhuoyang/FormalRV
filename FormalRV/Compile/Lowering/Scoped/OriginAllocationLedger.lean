@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedPortRelocation
+import FormalRV.Compile.Lowering.Scoped.Port.ScopedPortRelocation
 
 /-! Individual logical reservations, rather than one convex interval per allocation depth.
 This permits interleaved allocations while retaining the separation needed by relocation. -/

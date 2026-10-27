@@ -1,5 +1,5 @@
-import FormalRV.Descent.Passes.BitReadoutBudget
-import FormalRV.Descent.Passes.RecycledReadoutBudget
+import FormalRV.Descent.Passes.Budget.BitReadoutBudget
+import FormalRV.Descent.Passes.Budget.RecycledReadoutBudget
 
 /-!
 # The printed synthesis budget of the bit-serial readout, from above

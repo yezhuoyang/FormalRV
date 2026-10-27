@@ -1,6 +1,6 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Bindings.Source
-import FormalRV.Descent.Passes.MapInlineSound
-import FormalRV.Descent.Passes.MapInlineReflect
+import FormalRV.Descent.Passes.MapInline.MapInlineSound
+import FormalRV.Descent.Passes.MapInline.MapInlineReflect
 import FormalRV.QParamSpecPPM.Surface.KernelSyntax
 
 /-!

@@ -1,6 +1,6 @@
 import FormalRV.Audit.CainXu2026.Semantic.Compilation.ArtifactMeetsSpec
 import FormalRV.Audit.CainXu2026.Semantic.Compilation.Admission.Top
-import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.CliffordT.CliffordTEndpoint
 import FormalRV.Descent.Passes.CczLeaf.CliffordT
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFTRequires
 

@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.PrintedSpec
-import FormalRV.Descent.Passes.LocatedStochastic
+import FormalRV.Descent.Passes.Noise.LocatedStochastic
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!

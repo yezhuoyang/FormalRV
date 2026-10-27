@@ -1,5 +1,5 @@
 import FormalRV.Compile.Lowering.Records.RecordFamilies
-import FormalRV.Compile.Lowering.Walk.LoopBinderContext
+import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 
 /-! Retained record histories survive rebinding an unrelated loop variable. The check covers
 family bounds, pitch, base and every body row. A family's own binder shadows the outer value,

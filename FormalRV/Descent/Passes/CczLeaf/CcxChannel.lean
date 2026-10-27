@@ -1,6 +1,6 @@
 import FormalRV.Descent.Passes.CczLeaf.CcxAlloc
 import FormalRV.Descent.Passes.CczLeaf.Channel
-import FormalRV.QParamPPM.CczTeleport.CcxFacts
+import FormalRV.QParamPPM.CczTeleport.Ccx.CcxFacts
 import FormalRV.QParamPPM.CczTeleport.Fresh
 
 /-!

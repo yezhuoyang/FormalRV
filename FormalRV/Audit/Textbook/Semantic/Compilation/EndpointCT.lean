@@ -1,5 +1,5 @@
-import FormalRV.Descent.Passes.P2bEndpoint
-import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.P2b.P2bEndpoint
+import FormalRV.Descent.Passes.CliffordT.CliffordTEndpoint
 import FormalRV.Examples.Shor.GroundEndpoint
 import FormalRV.Audit.Textbook.Semantic.Compilation.ArtifactIsTheCompilation
 

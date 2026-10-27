@@ -1,5 +1,5 @@
 import FormalRV.Compile.Lowering.Calls.CallLocalOperands
-import FormalRV.Compile.Lowering.Walk.LocalLowering
+import FormalRV.Compile.Lowering.Walk.Local.LocalLowering
 
 /-! Exact decoding correspondence for call-local preparation, frame and rotation primitives.
 Delivery species and bands remain explicit in both syntaxes. -/

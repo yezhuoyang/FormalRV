@@ -20,7 +20,7 @@
   value at this point, `2.4287·10⁻⁴` (calculated; `Resource/README.md`).
 -/
 
-import FormalRV.Descent.Passes.CliffordTDepth
+import FormalRV.Descent.Passes.CliffordT.CliffordTDepth
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecificLimits.Basic
 

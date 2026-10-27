@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.CczLeaf.Level
-import FormalRV.Descent.Passes.GroundCall
+import FormalRV.Descent.Passes.Ground.GroundCall
 
 /-!
 # Calls under the window rule

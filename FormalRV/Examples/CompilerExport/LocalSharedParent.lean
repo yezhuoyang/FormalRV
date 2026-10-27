@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.LocalLoweringScope
+import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringScope
 import FormalRV.Examples.CompilerExport.SharedParentCorrect
 
 /-! Allocation construction for an actual custom [[4,2,2]] source. Shared and distinct parents

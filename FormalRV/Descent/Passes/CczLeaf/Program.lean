@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.CczLeaf.Call
-import FormalRV.Descent.Passes.GroundProgram
+import FormalRV.Descent.Passes.Ground.GroundProgram
 
 /-!
 # A whole artifact under the window rule

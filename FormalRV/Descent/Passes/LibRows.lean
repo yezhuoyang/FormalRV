@@ -1,7 +1,7 @@
 import FormalRV.Descent.Passes.GadgetRowGiven
-import FormalRV.Descent.Passes.AdmitContractPlaced
-import FormalRV.Descent.Passes.CliffordTDepth
-import FormalRV.Descent.Passes.RequestBudget
+import FormalRV.Descent.Passes.Admit.AdmitContractPlaced
+import FormalRV.Descent.Passes.CliffordT.CliffordTDepth
+import FormalRV.Descent.Passes.Budget.RequestBudget
 
 /-!
 # Every gadget row of a library at once

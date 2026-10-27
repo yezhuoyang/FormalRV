@@ -1,5 +1,5 @@
 import FormalRV.Compile.Lowering.RecordCompiler.LinkedRecordCompilerCertificate
-import FormalRV.Compile.Lowering.Scoped.RecursiveCallReturn
+import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveCallReturn
 
 /-! Derive caller record returns from the accepted linked body receipt. No execution history
 or per-iteration writes are additional inputs. Full resource/port call return and emitted-call

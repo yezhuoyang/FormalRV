@@ -275,7 +275,7 @@ These numbers illustrate the calculation; they are not certified synthesis-table
 or machine values. The proof requires witnesses for the chosen synthesis bounds,
 workspace discipline and noise contracts. The repository checks the
 [ideal source rotation](FormalRV/Examples/Primer/Proof.lean) and provides the
-[trace-norm noise-composition theorem](FormalRV/Descent/Passes/LocatedNoise.lean);
+[trace-norm noise-composition theorem](FormalRV/Descent/Passes/Noise/LocatedNoise.lean);
 this example does not claim a completed noisy certificate for the saved ladder.
 Recheck those existing components from the repository root:
 

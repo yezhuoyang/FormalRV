@@ -2,8 +2,8 @@ import FormalRV.Audit.Jacinto2026.Semantic.Compilation.Admission.Coset
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.Admission.Arithmetic
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.Admission.Lookup
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.Admission.Driver
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.Requires
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.Lower
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.Requires
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.Lower
 
 /-!
 # Jacinto2026 admission: the library and the program

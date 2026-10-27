@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Compilation.ArtifactMeetsSpec
-import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.CliffordT.CliffordTEndpoint
 
 /-!
 # `CainXu2026.qppm` meets `cainxu2026` under the Clifford+T policy

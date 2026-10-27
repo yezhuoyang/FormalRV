@@ -1,6 +1,6 @@
 import FormalRV.Descent.Passes.CczLeaf.AccxChannel
 import FormalRV.Descent.Passes.CczLeaf.CcxSound
-import FormalRV.QParamPPM.CczTeleport.AutoCcxFacts
+import FormalRV.QParamPPM.CczTeleport.Auto.AutoCcxFacts
 
 /-!
 # The S-ACCX template is a capsule for the Toffoli window

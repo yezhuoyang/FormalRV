@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.P2bContract.Program
-import FormalRV.Descent.Passes.P2bSlots
+import FormalRV.Descent.Passes.P2b.P2bSlots
 
 /-!
 # The wires a source execution names, from a walk of the source

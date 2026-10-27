@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedSequenceReplay
+import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceReplay
 import FormalRV.Compile.Lowering.Walk.RecordFamilyGuards
 
 /-! Runtime guard return retains resource reservations and producer origins while weakening

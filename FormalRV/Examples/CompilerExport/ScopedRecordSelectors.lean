@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedRecordWrites
+import FormalRV.Compile.Lowering.Scoped.Record.ScopedRecordWrites
 import FormalRV.Compile.Lowering.Scoped.ScopedConditional
 import FormalRV.Examples.CompilerExport.ScopedLeafParents
 import FormalRV.Examples.CompilerExport.RecursiveOrigins

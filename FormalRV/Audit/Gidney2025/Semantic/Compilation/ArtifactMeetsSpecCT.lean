@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.ArtifactMeetsSpec
-import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.CliffordT.CliffordTEndpoint
 
 /-!
 # `Gidney2025.qppm` meets `gidney2025` under the Clifford+T policy

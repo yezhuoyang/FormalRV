@@ -1,6 +1,6 @@
-import FormalRV.Compile.Lowering.Scoped.RecursiveReturnHistory
-import FormalRV.Compile.Lowering.Scoped.RecursiveRecordSelector
-import FormalRV.Compile.Lowering.Scoped.RecursiveCallReturn
+import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveReturnHistory
+import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordSelector
+import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveCallReturn
 import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Examples.CompilerExport.RecursivePortPreservationChecks

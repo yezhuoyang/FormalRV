@@ -1,4 +1,4 @@
-import FormalRV.Descent.Passes.BitReadoutBudget
+import FormalRV.Descent.Passes.Budget.BitReadoutBudget
 import FormalRV.Audit.Textbook.Resource.Logical.ErrorBudget.ApproxError
 import FormalRV.Audit.Textbook.Semantic.Compilation.PrintedRow
 

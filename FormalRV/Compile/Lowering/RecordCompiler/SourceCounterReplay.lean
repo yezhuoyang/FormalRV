@@ -1,5 +1,5 @@
-import FormalRV.Compile.Lowering.Walk.SourceCounterExpansion
-import FormalRV.Compile.Lowering.Scoped.ScopedSparseReplay
+import FormalRV.Compile.Lowering.Walk.Source.SourceCounterExpansion
+import FormalRV.Compile.Lowering.Scoped.Sparse.ScopedSparseReplay
 
 /-! An unused target counter does not affect canonical source replay. Transport preserves the
 actual target actions and all cursor histories; in particular, it does not erase the environment

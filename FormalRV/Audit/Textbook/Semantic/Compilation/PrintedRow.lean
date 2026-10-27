@@ -2,7 +2,7 @@ import FormalRV.Audit.Textbook.Semantic.Compilation.ArtifactIsTheCompilation
 import FormalRV.Audit.Textbook.Semantic.Contracts.RequiresDecode
 import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
 import FormalRV.QParamSpecPPM.Surface.NoiseSurface
-import FormalRV.Descent.Passes.LocatedAdmit
+import FormalRV.Descent.Passes.Noise.LocatedAdmit
 
 /-!
 # The printed row of `Textbook.qppm`, read from the file

@@ -18,7 +18,7 @@ point of the row's layout, and meets its printed row (additive form `1 − ehTai
 and stochastic form `exp(−Λ)·(1 − ehTail − 2^{−ehB} − E)`, at Table II at least `0.0175` per run;
 each Toffoli through one `|AutoCCZ>`, as the paper's MAJ and UMA).
 The source contract (`Compilation.SourceContract`) is proved by the recycled-window driver's
-semantic proof (`Semantic/Driver`, `Driver.source_contract`): the semiclassical readout's records
+semantic proof (`Semantic/Composition`, `Driver.source_contract`): the semiclassical readout's records
 read GE2021's inverse-QFT distribution on the actual runway family. The parsed `requires` holds at
 the Table II point with the RSA-2048 witness, and the source row is instantiated there
 (`Validation/PaperPointRequires`). The artifact's spec blocks are the source's, transported by P8

@@ -1,4 +1,4 @@
-import FormalRV.Descent.Passes.GroundAdmit
+import FormalRV.Descent.Passes.Ground.GroundAdmit
 import FormalRV.Descent.Passes.SynthWitness
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpecPPM.Surface.FromQppm

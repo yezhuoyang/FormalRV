@@ -1,6 +1,6 @@
 import FormalRV.Descent.Passes.CczLeaf.AccxAlloc
 import FormalRV.Descent.Passes.CczLeaf.CcxChannel
-import FormalRV.QParamPPM.CczTeleport.AutoCcxCapsule
+import FormalRV.QParamPPM.CczTeleport.Auto.AutoCcxCapsule
 
 /-!
 # The S-ACCX template at one parameter point: its channel

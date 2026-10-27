@@ -1,5 +1,5 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.Admission.Contracts
-import FormalRV.Descent.Passes.GroundAdmit
+import FormalRV.Descent.Passes.Ground.GroundAdmit
 
 /-!
 # Jacinto2026 admission: the multiplication and the recycled-window driver

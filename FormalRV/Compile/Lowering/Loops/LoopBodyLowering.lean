@@ -1,5 +1,5 @@
 import FormalRV.Compile.Lowering.Loops.LoopRecordOutcomes
-import FormalRV.Compile.Lowering.Walk.RecursiveChoiceCorrect
+import FormalRV.Compile.Lowering.Walk.Recursive.RecursiveChoiceCorrect
 import FormalRV.Compile.Lowering.Records.RecordFamilies
 import FormalRV.Compile.Lowering.Resources.SymbolicBoundWalk
 

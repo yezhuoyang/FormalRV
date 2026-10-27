@@ -1,4 +1,4 @@
-import FormalRV.Descent.Passes.GroundLeaf
+import FormalRV.Descent.Passes.Ground.GroundLeaf
 
 /-!
 # The `|CCZ>` template at one parameter point: its text

@@ -1,7 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.ArtifactIsTheCompilation
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFinal
-import FormalRV.Descent.Passes.GroundSpec
-import FormalRV.Descent.Passes.GroundAdmit
+import FormalRV.Descent.Passes.Ground.GroundSpec
+import FormalRV.Descent.Passes.Ground.GroundAdmit
 
 /-!
 # `GE2021.qppm` meets the `ge2021Ideal` specification

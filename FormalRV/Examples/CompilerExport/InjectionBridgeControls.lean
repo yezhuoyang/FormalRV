@@ -1,5 +1,5 @@
-import FormalRV.Compile.Injection.CanonicalInjectionAxes
-import FormalRV.Compile.Injection.CanonicalInjectionReset
+import FormalRV.Compile.Injection.Canonical.CanonicalInjectionAxes
+import FormalRV.Compile.Injection.Canonical.CanonicalInjectionReset
 import FormalRV.Compile.Preparation.PreparationStates
 
 /-! Controls for the two representation hazards in the injection bridge: ordered Pauli

@@ -1,5 +1,5 @@
 import FormalRV.Compile.Lowering.Walk.LoweringHistory
-import FormalRV.Compile.Lowering.Walk.HierarchicalSparse
+import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalSparse
 
 /-! Relative histories survive canonical sparse replay. Reservation padding never becomes a
 write. The receipt and the sparse cursor correspondence are constructed from accepted lowering;

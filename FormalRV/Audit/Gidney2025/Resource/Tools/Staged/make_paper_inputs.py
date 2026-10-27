@@ -16,7 +16,7 @@ Tables:
                  exceed the VM's explicit-table limit, so only its guard envelope is used
   Tbar           bound[4096*P*primeStride, 0, 255]: tbarOf … 8 words (tbarOf_lt)
   synthBits,     the certified per-depth Clifford+T counts ctDepthL / ctDepthT of
-  tSynth         FormalRV/Descent/Passes/CliffordTNoise.lean, evaluated by Lean (depths 0..63;
+  tSynth         FormalRV/Descent/Passes/CliffordT/CliffordTNoise.lean, evaluated by Lean (depths 0..63;
                  the certificates cover depths up to 32, zero beyond)
   synthAnc       1 where a depth has a certified word (ctDepthL > 0), else 0
 """

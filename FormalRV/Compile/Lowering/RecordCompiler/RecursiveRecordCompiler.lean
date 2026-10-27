@@ -1,6 +1,6 @@
 import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerLoop
 import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerChoice
-import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerCounterReturn
+import FormalRV.Compile.Lowering.RecordCompiler.Counter.RecordCompilerCounterReturn
 
 /-! One recursive source walk constructs compositional receipts for sequences and retained
 ascending and descending loops at arbitrary depth. Both resource-sizing passes recursively

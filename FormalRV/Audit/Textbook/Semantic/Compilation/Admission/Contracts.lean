@@ -1,4 +1,4 @@
-import FormalRV.Descent.Passes.AdmitContractIntro
+import FormalRV.Descent.Passes.Admit.AdmitContractIntro
 import FormalRV.Audit.Textbook.Semantic.Compilation.Admission.Library
 
 /-!

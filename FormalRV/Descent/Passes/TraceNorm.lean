@@ -1,4 +1,4 @@
-import FormalRV.Descent.Passes.ObsLeaves
+import FormalRV.Descent.Passes.Observable.ObsLeaves
 import FormalRV.Descent.Passes.SpecTransport
 import FormalRV.QParamPPM.MeasureResetCore
 import Mathlib.Analysis.Matrix.Spectrum

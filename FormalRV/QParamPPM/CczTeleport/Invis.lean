@@ -1,5 +1,5 @@
 import FormalRV.QParamPPM.CczTeleport.Capsule
-import FormalRV.Descent.Passes.ObsLeaves
+import FormalRV.Descent.Passes.Observable.ObsLeaves
 
 /-!
 # The template's junk is invisible to data observables

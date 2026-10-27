@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedRecursiveSyntax
+import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveSyntax
 
 /-! Reusable decoding and branch selection for two complementary retained choice loops.
 Bodies are supplied uniformly in their actual target environments, so retained loops inside

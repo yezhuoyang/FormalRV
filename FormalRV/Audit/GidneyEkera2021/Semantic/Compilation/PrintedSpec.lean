@@ -1,10 +1,10 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.EndToEnd
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareRecoverEvent
 import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
-import FormalRV.Descent.Passes.BitReadoutBudget
-import FormalRV.Descent.Passes.CliffordTDepth
+import FormalRV.Descent.Passes.Budget.BitReadoutBudget
+import FormalRV.Descent.Passes.CliffordT.CliffordTDepth
 import FormalRV.QParamSpecPPM.Surface.NoiseSurface
-import FormalRV.Descent.Passes.LocatedAdmit
+import FormalRV.Descent.Passes.Noise.LocatedAdmit
 
 /-!
 # `GE2021.qppm` meets its own printed specification, on a machine with located logical errors

@@ -1,10 +1,10 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.ArtifactMeetsSpecCT
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.EndToEnd
 import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
-import FormalRV.Descent.Passes.BitReadoutBudget
-import FormalRV.Descent.Passes.CliffordTDepth
+import FormalRV.Descent.Passes.Budget.BitReadoutBudget
+import FormalRV.Descent.Passes.CliffordT.CliffordTDepth
 import FormalRV.QParamSpecPPM.Surface.NoiseSurface
-import FormalRV.Descent.Passes.LocatedAdmit
+import FormalRV.Descent.Passes.Noise.LocatedAdmit
 
 /-!
 # `Gidney2025.qppm` meets its own printed specification, on a machine with located logical errors

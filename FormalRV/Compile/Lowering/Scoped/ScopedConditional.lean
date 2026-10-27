@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedRecordWrites
+import FormalRV.Compile.Lowering.Scoped.Record.ScopedRecordWrites
 
 /-! Conditional-frame emission reads tagged record histories and prepared-port origins.
 The executable result supplies the exact selector and operands to both syntax decoding and

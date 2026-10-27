@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.P2bContract.Rel
-import FormalRV.Descent.Passes.P2b
+import FormalRV.Descent.Passes.P2b.P2b
 import FormalRV.Descent.Passes.SourceSubst
 
 /-!

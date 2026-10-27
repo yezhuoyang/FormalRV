@@ -1,5 +1,5 @@
 import FormalRV.Compile.Lowering.Walk.ContextHistory
-import FormalRV.Compile.Lowering.Walk.HierarchicalCorrect
+import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalCorrect
 
 /-! Accepted lowering constructs relative write histories together with source correspondence.
 The history witnesses are conclusions, including for every taken and skipped nested guard.

@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.RecursiveRecordSelector
+import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordSelector
 
 /-! Regression controls for substituted families: pre-binder bounds and allocation pitch,
 body shadowing, simultaneous replacement precedence, capture refusal and guarded barriers. -/

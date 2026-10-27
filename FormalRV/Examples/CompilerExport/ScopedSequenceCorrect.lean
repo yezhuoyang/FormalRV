@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedSequenceReplay
+import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceReplay
 import FormalRV.Examples.CompilerExport.ScopedCursorSequence
 import FormalRV.Compile.Execution.DynamicReplayProducer
 

@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.LocalLoweringContext
+import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringContext
 import FormalRV.Compile.Execution.DynamicReplay
 
 /-! Enter and leave a source embedding without changing ancilla or record namespaces.

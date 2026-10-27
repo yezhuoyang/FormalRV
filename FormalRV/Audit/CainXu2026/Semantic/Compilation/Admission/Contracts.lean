@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Compilation.ArtifactIsTheCompilation
-import FormalRV.Descent.Passes.AdmitContract
+import FormalRV.Descent.Passes.Admit.AdmitContract
 
 /-!
 # CainXu2026 admission contracts

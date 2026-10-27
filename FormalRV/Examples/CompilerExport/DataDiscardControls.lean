@@ -1,5 +1,5 @@
-import FormalRV.Compile.Injection.SelectedDataAction
-import FormalRV.Compile.Injection.SelectedTChannel
+import FormalRV.Compile.Injection.Selected.SelectedDataAction
+import FormalRV.Compile.Injection.Selected.SelectedTChannel
 import FormalRV.Examples.CompilerExport.TCompositionControls
 
 /-! One three-qubit observation for the actual five/six-wire injection examples. Both

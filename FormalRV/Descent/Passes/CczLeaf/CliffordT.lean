@@ -1,6 +1,6 @@
 import FormalRV.Descent.Passes.CczLeaf.Program
 import FormalRV.Descent.Passes.CczLeaf.LocLevel
-import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.CliffordT.CliffordTEndpoint
 
 /-!
 # The Clifford+T endpoints under the window rule

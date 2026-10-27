@@ -13,12 +13,12 @@ See the [compiler walkthrough](../../compiler/README.md). A theorem about the Le
 These links point to the current source files; theorem hypotheses and proof
 status are stated there.
 
-- [Passes/GroundSpec.lean](Passes/GroundSpec.lean)
-- [Passes/GroundEndpoint.lean](Passes/GroundEndpoint.lean)
-- [Passes/GroundSound.lean](Passes/GroundSound.lean)
-- [Passes/GroundAdmit.lean](Passes/GroundAdmit.lean)
-- [Passes/CliffordTEndpoint.lean](Passes/CliffordTEndpoint.lean)
-- [Passes/ObsCapsule.lean](Passes/ObsCapsule.lean)
+- [Passes/GroundSpec.lean](Passes/Ground/GroundSpec.lean)
+- [Passes/GroundEndpoint.lean](Passes/Ground/GroundEndpoint.lean)
+- [Passes/GroundSound.lean](Passes/Ground/GroundSound.lean)
+- [Passes/GroundAdmit.lean](Passes/Ground/GroundAdmit.lean)
+- [Passes/CliffordTEndpoint.lean](Passes/CliffordT/CliffordTEndpoint.lean)
+- [Passes/ObsCapsule.lean](Passes/Observable/ObsCapsule.lean)
 - [Passes/TraceNormSpec.lean](Passes/TraceNormSpec.lean)
 - [CoherentPPM.lean](CoherentPPM.lean)
 - [AngleDepth.lean](AngleDepth.lean)

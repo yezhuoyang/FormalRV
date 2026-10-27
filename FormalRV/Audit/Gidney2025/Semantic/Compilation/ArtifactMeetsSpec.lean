@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.ArtifactMeansSource
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.TopSemantic
-import FormalRV.Descent.Passes.GroundSpec
+import FormalRV.Descent.Passes.Ground.GroundSpec
 
 /-!
 # `Gidney2025.qppm` meets the `gidney2025` specification

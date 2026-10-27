@@ -1,5 +1,5 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.Inlined
-import FormalRV.Descent.Passes.AdmitContractIntro
+import FormalRV.Descent.Passes.Admit.AdmitContractIntro
 
 /-!
 # Jacinto2026 admission: the contracts

@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedPortRelocation
+import FormalRV.Compile.Lowering.Scoped.Port.ScopedPortRelocation
 import FormalRV.Compile.Lowering.Walk.SurgeryComposition
 
 /-! Compile a measurement's operands with allocation origins, relocate them, and emit its

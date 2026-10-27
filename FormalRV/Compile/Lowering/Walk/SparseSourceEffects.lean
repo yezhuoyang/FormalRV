@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.EffectInference
+import FormalRV.Compile.Lowering.Walk.Effect.EffectInference
 import FormalRV.Compile.Target.SparseReplayCoverage
 
 /-! Source effect inference applies to sparse replay as well as dense composition. Reservation

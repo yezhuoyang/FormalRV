@@ -1,5 +1,5 @@
 import FormalRV.Compile.Passes.FamilyTable
-import FormalRV.Compile.Passes.EncodingInstanceM
+import FormalRV.Compile.Passes.Encoding.EncodingInstanceM
 
 /-!
 # The locality law of a code model, and its support facts for `codeModelM`

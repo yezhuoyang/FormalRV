@@ -1,5 +1,5 @@
 import FormalRV.Compile.Passes.CallScope
-import FormalRV.Compile.Passes.SelectLayout
+import FormalRV.Compile.Passes.Select.SelectLayout
 import FormalRV.Verifier.ProofGate
 
 /-!

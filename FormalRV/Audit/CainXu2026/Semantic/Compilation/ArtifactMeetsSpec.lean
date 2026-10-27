@@ -1,7 +1,7 @@
 import FormalRV.Audit.CainXu2026.Semantic.Compilation.ArtifactIsTheCompilation
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Top.Semantic
-import FormalRV.Descent.Passes.GroundSpec
-import FormalRV.Descent.Passes.GroundAdmit
+import FormalRV.Descent.Passes.Ground.GroundSpec
+import FormalRV.Descent.Passes.Ground.GroundAdmit
 
 /-!
 # `CainXu2026.qppm` meets the `cainxu2026` specification

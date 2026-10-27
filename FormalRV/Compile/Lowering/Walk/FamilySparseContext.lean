@@ -1,5 +1,5 @@
 import FormalRV.Compile.Lowering.Walk.FamilyCompilerContext
-import FormalRV.Compile.Lowering.Walk.HierarchicalSparse
+import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalSparse
 
 /-! A joint sparse compiler context with parametric record families. The allocation boundary
 is separate from the ports active on each branch. Factor and record lookup use the actual

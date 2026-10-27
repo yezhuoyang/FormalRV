@@ -1,6 +1,6 @@
 import FormalRV.QParamSpec.GenvCongr
 import FormalRV.Descent.Passes.SpecTransport
-import FormalRV.Descent.Passes.NoisyCongr
+import FormalRV.Descent.Passes.Noise.NoisyCongr
 
 /-!
 # The located row's clauses under a larger definition table

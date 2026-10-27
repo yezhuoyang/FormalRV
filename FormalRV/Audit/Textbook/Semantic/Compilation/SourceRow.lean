@@ -1,7 +1,7 @@
 import FormalRV.Audit.Textbook.Semantic.Compilation.ControlElimination.Top
 import FormalRV.Audit.Textbook.Semantic.Compilation.Admission.Top
 import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.ChainOutcomes
-import FormalRV.Descent.Passes.GroundChannel
+import FormalRV.Descent.Passes.Ground.GroundChannel
 import FormalRV.QParamSpec.Hoare.Semantic
 
 import FormalRV.QParamSpec.Hoare.BasisCover

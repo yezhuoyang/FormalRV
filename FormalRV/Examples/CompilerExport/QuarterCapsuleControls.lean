@@ -1,4 +1,4 @@
-import FormalRV.Compile.Injection.CanonicalQuarterCorrect
+import FormalRV.Compile.Injection.Canonical.CanonicalQuarterCorrect
 import FormalRV.Examples.CompilerExport.FullInjectionCertificate
 
 /-! The quarter corrections occurring in the actual T/Tdag source exports use the generic

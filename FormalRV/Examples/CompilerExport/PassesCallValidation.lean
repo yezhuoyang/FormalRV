@@ -1,4 +1,4 @@
-import FormalRV.Compile.Passes.Validate
+import FormalRV.Compile.Passes.Validate.Validate
 import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Compile.Artifact.ArtifactReflection

@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.PlacedLoopAdmission
+import FormalRV.Compile.Lowering.Scoped.Placed.PlacedLoopAdmission
 import FormalRV.Compile.Lowering.RecordCompiler.LoopPairContext
 
 /-! Allocation readiness for two simultaneously changing scalar bindings. The actual frontier

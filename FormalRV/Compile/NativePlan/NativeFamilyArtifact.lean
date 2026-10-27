@@ -1,5 +1,5 @@
 import FormalRV.Compile.NativePlan.NativeLocalContracts
-import FormalRV.Compile.NativePlan.NativeResourceGraph
+import FormalRV.Compile.NativePlan.Resource.NativeResourceGraph
 
 /-! Public family endpoint: D1/D2 artifact admission and D3 allocation use identical objects.
 The only source associations are the existing exact, formal-renaming and normalization gates.

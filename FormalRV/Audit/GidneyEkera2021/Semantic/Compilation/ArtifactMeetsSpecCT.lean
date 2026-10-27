@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.ArtifactMeetsSpec
-import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.CliffordT.CliffordTEndpoint
 
 /-!
 # `GE2021.qppm` meets `ge2021Ideal` under the Clifford+T policy

@@ -1,4 +1,4 @@
-import FormalRV.Compile.Injection.SelectedTChannel
+import FormalRV.Compile.Injection.Selected.SelectedTChannel
 
 /-! The ideal injection instrument retains all external outcomes. A skipped positive
 correction writes no records; each executed quarter contributes four equally weighted branches. -/

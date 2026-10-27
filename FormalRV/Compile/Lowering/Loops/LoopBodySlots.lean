@@ -1,5 +1,5 @@
 import FormalRV.Compile.Lowering.Loops.LoopBodyLowering
-import FormalRV.Compile.Lowering.Walk.LoopBinderContext
+import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 
 /-! Derive all four iteration-room inequalities from the envelopes produced by accepted body
 lowering. These operations position resource counters only: relocating the body instructions

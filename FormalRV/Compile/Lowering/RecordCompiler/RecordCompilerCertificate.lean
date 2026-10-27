@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.RecordCompiler.RecordContextProgram
+import FormalRV.Compile.Lowering.RecordCompiler.Context.RecordContextProgram
 
 /-! A compositional compiler receipt. Its executable tree and budget accompany erased proofs
 of replay, exact histories, resources, and decoding. The interface does not assume flat-record

@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedSequenceContext
+import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceContext
 
 /-! Accepted source preparation constructs the matcher for the actual relocated state
 delivery. Its source index, allocation band and updated active ports are derived. -/

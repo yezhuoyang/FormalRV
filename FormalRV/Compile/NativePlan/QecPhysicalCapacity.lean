@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativePlan.NativeResourceAudit
+import FormalRV.Compile.NativePlan.Resource.NativeResourceAudit
 
 /-! Physical storage for the admitted QEC reservations. Each encoded ancilla slot is a
 complete code block, including for codes with several logical qubits. The ordinary physical

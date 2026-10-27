@@ -1,5 +1,5 @@
 import FormalRV.QParamSpecPPM.GateDictionary.GateDictionaryPauli
-import FormalRV.Compile.Passes.CczAlgebra
+import FormalRV.Compile.Passes.Ccz.CczAlgebra
 import FormalRV.Core.UnitarySem.SkipIdEquivalences
 
 /-!

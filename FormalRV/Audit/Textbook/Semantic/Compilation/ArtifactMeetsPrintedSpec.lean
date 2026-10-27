@@ -1,8 +1,8 @@
 import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
 import FormalRV.QParamSpecPPM.Surface.NoiseSurface
-import FormalRV.Descent.Passes.CliffordTDepth
-import FormalRV.Descent.Passes.LocatedAdmit
-import FormalRV.Descent.Passes.GroundSpec
+import FormalRV.Descent.Passes.CliffordT.CliffordTDepth
+import FormalRV.Descent.Passes.Noise.LocatedAdmit
+import FormalRV.Descent.Passes.Ground.GroundSpec
 import FormalRV.Audit.Textbook.Semantic.Compilation.SourceRow
 import FormalRV.Audit.Textbook.Semantic.Compilation.SynthesisBudget
 

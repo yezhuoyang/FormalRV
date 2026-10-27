@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.EffectInference
+import FormalRV.Compile.Lowering.Walk.Effect.EffectInference
 import FormalRV.Compile.Lowering.Calls.CallReturn
 
 /-! Namespace-wide barriers for recursive record exports. Such an export has no source index

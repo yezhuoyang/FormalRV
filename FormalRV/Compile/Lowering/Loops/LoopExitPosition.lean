@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.LoopBinderContext
+import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 import FormalRV.Compile.Lowering.Records.CallSubstitution
 
 /-! Construct the enclosing allocation state by substituting the terminal loop index. The

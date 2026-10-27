@@ -1,5 +1,5 @@
-import FormalRV.Compile.Lowering.Walk.LocalGuardContext
-import FormalRV.Compile.Lowering.Walk.LocalLoweringStructure
+import FormalRV.Compile.Lowering.Walk.Local.LocalGuardContext
+import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringStructure
 import FormalRV.Compile.Target.TargetContinuation
 
 /-! Construct a retained runtime block guard and its branch join from accepted local body

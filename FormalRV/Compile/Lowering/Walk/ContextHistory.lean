@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.LocalGuardContext
+import FormalRV.Compile.Lowering.Walk.Local.LocalGuardContext
 
 /-! Compositional differences between compiler contexts. Histories contain only new writes,
 in newest-first execution order. Unlike an absolute tracking invariant, this interface fixes

@@ -1,5 +1,5 @@
 (* The optional pass `dead-port-read` on VQEC (docs/design/QPPM_TO_QEC_PASSES.md §8.10;
-   Lean: FormalRV/Compile/Passes/ReadoutPass.lean, `readoutPass`).
+   Lean: FormalRV/Compile/Passes/Readout/ReadoutPass.lean, `readoutPass`).
 
    R1's policy (`Rules1.dead_port_readout`): every measurement of one port factor of kind X or Z
    becomes a destructive readout of its block, when the code's logical-0 representative of that

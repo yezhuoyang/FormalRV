@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.ArtifactIsTheCompilation
-import FormalRV.Descent.Passes.AdmitContractPlaced
+import FormalRV.Descent.Passes.Admit.AdmitContractPlaced
 
 /-!
 # Gidney2025 admission contracts

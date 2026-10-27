@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativePlan.NativeResourceAudit
+import FormalRV.Compile.NativePlan.Resource.NativeResourceAudit
 import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Compile.Artifact.ArtifactReflection
 import FormalRV.Compile.Target.TargetComposition

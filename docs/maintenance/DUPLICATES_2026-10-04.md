@@ -46,12 +46,12 @@ Consolidation needs a Lean edit and a compile check per group, so it runs after 
 | `getRegN_split` | `FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Core/WordContract.lean` | 2 |  |
 | `related_output` | `FormalRV/Compile/DynamicReplay.lean` | 2 |  |
 | `run_one` | `FormalRV/Compile/ExecutionLaws.lean` | 1 |  |
-| `guard_implements` | `FormalRV/Compile/Passes/CczTarget.lean` | 1 |  |
-| `sameE_eval` | `FormalRV/Compile/Passes/FusePassSound.lean` | 1 |  |
-| `sameR_cell` | `FormalRV/Compile/Passes/FusePassSound.lean` | 1 |  |
-| `enter_congr` | `FormalRV/Compile/Passes/LayoutCall.lean` | 1 |  |
-| `condFrame_implements` | `FormalRV/Compile/Passes/LayoutSound.lean` | 1 |  |
-| `stmt_prepState` | `FormalRV/Compile/Passes/LayoutSound.lean` | 1 |  |
+| `guard_implements` | `FormalRV/Compile/Passes/Ccz/CczTarget.lean` | 1 |  |
+| `sameE_eval` | `FormalRV/Compile/Passes/Fuse/FusePassSound.lean` | 1 |  |
+| `sameR_cell` | `FormalRV/Compile/Passes/Fuse/FusePassSound.lean` | 1 |  |
+| `enter_congr` | `FormalRV/Compile/Passes/Layout/LayoutCall.lean` | 1 |  |
+| `condFrame_implements` | `FormalRV/Compile/Passes/Layout/LayoutSound.lean` | 1 |  |
+| `stmt_prepState` | `FormalRV/Compile/Passes/Layout/LayoutSound.lean` | 1 |  |
 | `parity_succ` | `FormalRV/Core/Boolean.lean (proposed home)` | 2 |  |
 | `cEvalMeasPure1` | `FormalRV/Core/DensitySem.lean (proposed, next to c_eval_meas at line 112)` | 2 |  |
 | `cEvalMeasPure2` | `FormalRV/Core/DensitySem.lean (proposed, next to c_eval_meas)` | 2 |  |
@@ -73,18 +73,18 @@ Consolidation needs a Lean edit and a compile check per group, so it runs after 
 | `PR_X` | `FormalRV/Core/UComUnitary.lean (proposed, with proj_X_swap)` | 2 |  |
 | `proj0_mul_` | `FormalRV/Core/UnitarySem/MatrixFoundations.lean` | 1 |  |
 | `uc_eval_X_eq` | `FormalRV/Core/UnitarySem/UnitarySemantics.lean (new lemma beside uc_eval)` | 3 |  |
-| `half_pow` | `FormalRV/Descent/Passes/AdmitContract.lean` | 3 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/Gidney202 |
-| `lt_two_pow'` | `FormalRV/Descent/Passes/AdmitContract.lean` | 2 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/GidneyEke |
-| `mul_step` | `FormalRV/Descent/Passes/AdmitContract.lean` | 3 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/ModExp.lean (formalrv-8e,formalrv-46); FormalRV/Audit/Gidney202 |
-| `one_le_two_pow'` | `FormalRV/Descent/Passes/AdmitContract.lean` | 2 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/GidneyEke |
-| `par_cases` | `FormalRV/Descent/Passes/AdmitContract.lean` | 2 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/ModExp.lean (formalrv-8e,formalrv-46); FormalRV/Audit/GidneyEke |
-| `pieces_one` | `FormalRV/Descent/Passes/AdmitContract.lean` | 3 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/CainXu202 |
-| `release_offset` | `FormalRV/Descent/Passes/AdmitContract.lean` | 3 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/Gidney202 |
-| `rev_lt` | `FormalRV/Descent/Passes/AdmitContract.lean` | 2 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/GidneyEke |
-| `runway_pos` | `FormalRV/Descent/Passes/AdmitContract.lean` | 2 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/GidneyEke |
-| `step_pow` | `FormalRV/Descent/Passes/AdmitContract.lean` | 2 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/GidneyEke |
-| `two_pow_lt` | `FormalRV/Descent/Passes/AdmitContract.lean` | 3 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/Gidney202 |
-| `two_pow_succ_le` | `FormalRV/Descent/Passes/AdmitContract.lean` | 3 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/Gidney202 |
+| `half_pow` | `FormalRV/Descent/Passes/Admit/AdmitContract.lean` | 3 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/Gidney202 |
+| `lt_two_pow'` | `FormalRV/Descent/Passes/Admit/AdmitContract.lean` | 2 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/GidneyEke |
+| `mul_step` | `FormalRV/Descent/Passes/Admit/AdmitContract.lean` | 3 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/ModExp.lean (formalrv-8e,formalrv-46); FormalRV/Audit/Gidney202 |
+| `one_le_two_pow'` | `FormalRV/Descent/Passes/Admit/AdmitContract.lean` | 2 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/GidneyEke |
+| `par_cases` | `FormalRV/Descent/Passes/Admit/AdmitContract.lean` | 2 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/ModExp.lean (formalrv-8e,formalrv-46); FormalRV/Audit/GidneyEke |
+| `pieces_one` | `FormalRV/Descent/Passes/Admit/AdmitContract.lean` | 3 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/CainXu202 |
+| `release_offset` | `FormalRV/Descent/Passes/Admit/AdmitContract.lean` | 3 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/Gidney202 |
+| `rev_lt` | `FormalRV/Descent/Passes/Admit/AdmitContract.lean` | 2 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/GidneyEke |
+| `runway_pos` | `FormalRV/Descent/Passes/Admit/AdmitContract.lean` | 2 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/GidneyEke |
+| `step_pow` | `FormalRV/Descent/Passes/Admit/AdmitContract.lean` | 2 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/GidneyEke |
+| `two_pow_lt` | `FormalRV/Descent/Passes/Admit/AdmitContract.lean` | 3 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/Gidney202 |
+| `two_pow_succ_le` | `FormalRV/Descent/Passes/Admit/AdmitContract.lean` | 3 | FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46); FormalRV/Audit/Gidney202 |
 | `xConj_pureV` | `FormalRV/Examples/Lookup/ListDriver.lean (next to def xConj at line 162)` | 2 |  |
 | `find_xorLow` | `FormalRV/Examples/Lookup/Proof.lean (beside lkDefs_names)` | 2 |  |
 | `find_bit` | `FormalRV/Examples/Lookup/Proof.lean (beside lkDefs_names, where lkDefs is declared by qparmspec_defs)` | 2 |  |
@@ -167,7 +167,7 @@ Consolidation needs a Lean edit and a compile check per group, so it runs after 
 | `costScaleSucc` | `FormalRV/Shor/Program/CostSym.lean` | 2 |  |
 | `cost_scale_succ` | `FormalRV/Shor/Program/CostSym.lean` | 3 |  |
 | `cif_toBaseCom` | `FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComBridge.lean` | 1 |  |
-| `foldl_congr_mem` | `FormalRV/Shor/ProgramAdapters/Semantics/Core/CircGround.lean` | 1 | FormalRV/Descent/Passes/GroundSource.lean (formalrv-46) |
+| `foldl_congr_mem` | `FormalRV/Shor/ProgramAdapters/Semantics/Core/CircGround.lean` | 1 | FormalRV/Descent/Passes/Ground/GroundSource.lean (formalrv-46) |
 | `hasCall_false_of_noCall` | `FormalRV/Shor/ProgramAdapters/Semantics/Core/CircGround.lean` | 1 | FormalRV/Descent/CallInv.lean (formalrv-46) |
 | `superOf_congr_amp` | `FormalRV/Shor/ProgramAdapters/Semantics/Pair/CircPairRail.lean` | 3 | FormalRV/Audit/Gidney2025/Semantic/Arithmetic/Adders/HoareConstAddConsume.lean (formalrv-0e); FormalRV/Audit/Gidney2025/ |
 | `superOf_congr_lab` | `FormalRV/Shor/ProgramAdapters/Semantics/Pair/CircPairRail.lean` | 2 | all 2 copies claimed by formalrv-0e |

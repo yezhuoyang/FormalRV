@@ -1,7 +1,7 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.EndToEnd
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.ReadBaseEvent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.PrintedSpec
-import FormalRV.Descent.Passes.SplitReadoutBudget
+import FormalRV.Descent.Passes.Budget.SplitReadoutBudget
 
 /-!
 # `Jacinto2026.qppm` meets its own printed specification

@@ -1,7 +1,7 @@
 import FormalRV.Descent.Passes.SpecText
-import FormalRV.Descent.Passes.LocatedAdmit
-import FormalRV.Descent.Passes.GroundSpec
-import FormalRV.Descent.Passes.NoisyCongr
+import FormalRV.Descent.Passes.Noise.LocatedAdmit
+import FormalRV.Descent.Passes.Ground.GroundSpec
+import FormalRV.Descent.Passes.Noise.NoisyCongr
 import FormalRV.Descent.Passes.CczLeaf.CliffordT
 
 /-!

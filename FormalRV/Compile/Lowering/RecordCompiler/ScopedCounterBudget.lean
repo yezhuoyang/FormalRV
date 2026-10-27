@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.RecordCompiler.CounterResourceSubstitution
+import FormalRV.Compile.Lowering.RecordCompiler.Counter.CounterResourceSubstitution
 
 /-! Generate bounds for emitted counter positions by checking a source-index substitution.
 The existing descending bound walk supplies every numeric inequality, including symbolic

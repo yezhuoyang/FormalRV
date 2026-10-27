@@ -1,7 +1,7 @@
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.ArtifactIsTheCompilation
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.Requires
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.Admission.Top
-import FormalRV.Descent.Passes.AdmitContractTransfer
+import FormalRV.Descent.Passes.Admit.AdmitContractTransfer
 
 /-!
 # Zhou2025 admission: the contracts, the library and the program

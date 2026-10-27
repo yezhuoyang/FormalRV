@@ -1,4 +1,4 @@
-import FormalRV.Compile.Passes.SelectLayout
+import FormalRV.Compile.Passes.Select.SelectLayout
 import FormalRV.Compile.Passes.CodeModel
 import FormalRV.Verifier.ProofGate
 

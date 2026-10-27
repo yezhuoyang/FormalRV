@@ -1,6 +1,6 @@
 import FormalRV.Descent.Passes.CczLeaf.Level
 import FormalRV.Descent.Passes.CczLeaf.AccxText
-import FormalRV.Descent.Passes.LocatedAdmit
+import FormalRV.Descent.Passes.Noise.LocatedAdmit
 
 /-!
 # The data condition under the window rule

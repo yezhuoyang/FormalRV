@@ -1,4 +1,4 @@
-import FormalRV.Compile.NativePlan.NativeResourceAudit
+import FormalRV.Compile.NativePlan.Resource.NativeResourceAudit
 import FormalRV.Compile.Source.SourceFormalRenaming
 import FormalRV.Compile.Source.SourceNormalization
 

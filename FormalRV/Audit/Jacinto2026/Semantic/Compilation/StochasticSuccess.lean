@@ -1,7 +1,7 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.PrintedSpec
 import FormalRV.Audit.Jacinto2026.Semantic.Validation.PaperPointRequires
 import FormalRV.Audit.Jacinto2026.Resource.Logical.PaperModel
-import FormalRV.Descent.Passes.LocatedStochastic
+import FormalRV.Descent.Passes.Noise.LocatedStochastic
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!

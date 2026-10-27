@@ -59,7 +59,7 @@ A **location** is one of:
   the compiler's ideal-scope correctness: the `.qppm` semantics are proved; the `.qec` and `.sysprog`
   steps are the compiler's and the VM's job.
 
-**Theorem** (`FormalRV/Descent/Passes/LocationNoise.lean`, standard axioms):
+**Theorem** (`FormalRV/Descent/Passes/Noise/LocationNoise.lean`, standard axioms):
 
 - `chain_close`: a run of channels whose step `t` is within `δ_t` of its ideal channel is within
   `Σ δ_t` (the hybrid argument).
@@ -200,5 +200,5 @@ about 63× the paper's per-run time. That gap belongs to the runtime ledger.
 - `Q_CCZ ≈ 1.1·10¹⁰` (compiled Toffolis). At the paper's `μ_CCZ ≈ 10⁻¹⁰` this term alone is 1.1.
 - `V` waits on the counters. The kernel schedule is 27.8× the paper's time with H4 granted.
 
-**Build (2026-09-29 17:58).** `FormalRV/Descent/Passes/LocationNoise.lean` was built in the shared cache,
+**Build (2026-09-29 17:58).** `FormalRV/Descent/Passes/Noise/LocationNoise.lean` was built in the shared cache,
 in 03's combined build: 6 accepts, 0 rejects, 0 warnings.

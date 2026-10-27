@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.SourceContextTransport
+import FormalRV.Compile.Lowering.Walk.Source.SourceContextTransport
 import FormalRV.Compile.Execution.CheckedExecution
 
 /-! Retained loops bind source scalars without replacing the caller's placement map.

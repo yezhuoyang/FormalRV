@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.ArtifactIsTheCompilation
-import FormalRV.Descent.Passes.AdmitContract
+import FormalRV.Descent.Passes.Admit.AdmitContract
 
 /-!
 # GE2021 admission contracts

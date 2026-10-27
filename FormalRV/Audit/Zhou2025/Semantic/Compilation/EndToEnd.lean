@@ -1,7 +1,7 @@
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.Admission
-import FormalRV.Descent.Passes.GroundSpec
-import FormalRV.Descent.Passes.GroundAdmit
-import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.Ground.GroundSpec
+import FormalRV.Descent.Passes.Ground.GroundAdmit
+import FormalRV.Descent.Passes.CliffordT.CliffordTEndpoint
 import FormalRV.Descent.Passes.CczLeaf.CliffordT
 
 /-!

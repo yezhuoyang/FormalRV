@@ -1,4 +1,4 @@
-import FormalRV.Compile.Injection.CanonicalRotation
+import FormalRV.Compile.Injection.Canonical.CanonicalRotation
 import FormalRV.Compile.FileCertificate.DynamicFileQuantum
 
 /-! A common quantum certificate connects the actual QEC rotation file to the exact source

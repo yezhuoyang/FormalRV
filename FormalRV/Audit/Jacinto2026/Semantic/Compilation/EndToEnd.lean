@@ -1,9 +1,9 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.ArtifactIsTheCompilation
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.Admission.Top
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.Top
-import FormalRV.Descent.Passes.GroundSpec
-import FormalRV.Descent.Passes.GroundAdmit
-import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.Top
+import FormalRV.Descent.Passes.Ground.GroundSpec
+import FormalRV.Descent.Passes.Ground.GroundAdmit
+import FormalRV.Descent.Passes.CliffordT.CliffordTEndpoint
 import FormalRV.Descent.Passes.CczLeaf.CliffordT
 
 /-!

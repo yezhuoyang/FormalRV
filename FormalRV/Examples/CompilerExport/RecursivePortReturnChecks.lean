@@ -1,5 +1,5 @@
-import FormalRV.Compile.Lowering.Scoped.RecursivePortReturnHistory
-import FormalRV.Compile.Lowering.Scoped.RecursiveStubReturn
+import FormalRV.Compile.Lowering.Scoped.Recursive.RecursivePortReturnHistory
+import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveStubReturn
 import FormalRV.Compile.FileCertificate.DynamicFileStructure
 import FormalRV.Compile.Artifact.ArtifactReflection
 import FormalRV.Compile.Artifact.ArtifactText

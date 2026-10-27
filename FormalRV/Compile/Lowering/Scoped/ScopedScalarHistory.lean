@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedRecursiveRecordCorrect
+import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveRecordCorrect
 
 /-! A scalar body prefix has one origin-tagged row per possible measurement. Exact scoped
 histories recover each row's actual outcome without losing duplicate writes or skipped guards.

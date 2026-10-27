@@ -1,6 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.ArtifactMeetsSpec
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.Admission.Top
-import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.CliffordT.CliffordTEndpoint
 import FormalRV.Descent.Passes.CczLeaf.CliffordT
 
 /-!

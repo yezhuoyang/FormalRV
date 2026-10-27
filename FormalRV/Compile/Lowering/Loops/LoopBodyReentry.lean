@@ -1,5 +1,5 @@
 import FormalRV.Compile.Lowering.Loops.LoopBodyLowering
-import FormalRV.Compile.Lowering.Walk.LoopReentryContext
+import FormalRV.Compile.Lowering.Walk.Loop.LoopReentryContext
 import FormalRV.Compile.Lowering.Walk.SparseSourceEffects
 
 /-! Accepted loop-body lowering constructs the next boundary's joint context. Inferred source

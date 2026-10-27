@@ -1,5 +1,5 @@
 import FormalRV.Compile.Lowering.Resources.ProgramRelocation
-import FormalRV.Compile.Lowering.Scoped.ScopedRecursiveContext
+import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveContext
 import FormalRV.Compile.Lowering.Scoped.ScopedSurgeryLowering
 
 /-! Validate the actual relocated surgery instructions, including all four resource

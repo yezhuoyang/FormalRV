@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedRecordWrites
+import FormalRV.Compile.Lowering.Scoped.Record.ScopedRecordWrites
 import FormalRV.Compile.Lowering.Records.SymbolicFamilySelector
 
 /-! Conditional-frame lowering with lexical reader scopes and generated family selectors.

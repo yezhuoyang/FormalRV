@@ -1,5 +1,5 @@
 import FormalRV.Compile.Lowering.Loops.BoundedDescendingSlot
-import FormalRV.Compile.Lowering.Scoped.ScopedLoopExitState
+import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopExitState
 
 /-! Resource bounds for descending bodies in all four namespaces. The source binder decreases
 while resource positions increase. The separate exit handles the last trip and zero trips;

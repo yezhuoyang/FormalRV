@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.LocalLoweringTarget
+import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringTarget
 import FormalRV.Examples.CompilerExport.LocalSequenceFixture
 import FormalRV.Compile.FileCertificate.CertifiedFuel
 

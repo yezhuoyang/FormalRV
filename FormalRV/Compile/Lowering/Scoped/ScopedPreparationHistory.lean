@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedSequenceSyntax
+import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceSyntax
 
 /-! Placing a preparation moves every new port, including all three CCZ ports, while
 preserving earlier imported ports. A skipped preparation reserves space without an active write. -/

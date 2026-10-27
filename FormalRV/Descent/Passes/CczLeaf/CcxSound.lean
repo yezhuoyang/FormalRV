@@ -1,6 +1,6 @@
 import FormalRV.Descent.Passes.CczLeaf.CcxChannel
 import FormalRV.Descent.Passes.CczLeaf.Sound
-import FormalRV.Descent.Passes.GroundMixed
+import FormalRV.Descent.Passes.Ground.GroundMixed
 
 /-!
 # The S-CCX template is a capsule for the Toffoli window

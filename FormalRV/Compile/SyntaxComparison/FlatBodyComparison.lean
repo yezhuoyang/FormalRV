@@ -1,5 +1,5 @@
 import FormalRV.Compile.SyntaxComparison.ProtocolSyntaxComparison
-import FormalRV.Compile.Lowering.Walk.LocalLowering
+import FormalRV.Compile.Lowering.Walk.Local.LocalLowering
 import FormalRV.Compile.SyntaxComparison.PrimitiveSyntaxComparison
 
 /-! Compare straight-line preparation, surgery and primitive bodies without evaluating parameters.

@@ -1,4 +1,4 @@
-import FormalRV.Compile.Passes.LayoutSim
+import FormalRV.Compile.Passes.Layout.LayoutSim
 
 /-!
 # Encoded deliveries commute with what acts off their wires (`prefetch-magic`)

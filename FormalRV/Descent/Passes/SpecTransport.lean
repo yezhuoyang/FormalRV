@@ -1,5 +1,5 @@
-import FormalRV.Descent.Passes.ObsCapsule
-import FormalRV.Descent.Passes.GroundSource
+import FormalRV.Descent.Passes.Observable.ObsCapsule
+import FormalRV.Descent.Passes.Ground.GroundSource
 import FormalRV.QParamSpec.Hoare.Semantic
 import FormalRV.QParamSpec.Basis.ReadoutEvent
 

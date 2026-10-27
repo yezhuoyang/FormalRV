@@ -1,5 +1,5 @@
-import FormalRV.Descent.Passes.GroundProgram
-import FormalRV.Descent.Passes.ObsBasic
+import FormalRV.Descent.Passes.Ground.GroundProgram
+import FormalRV.Descent.Passes.Observable.ObsBasic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import FormalRV.QParamSpecPPM.GateDictionary.GateDictionaryPauli
 import Mathlib.Analysis.InnerProductSpace.Positive

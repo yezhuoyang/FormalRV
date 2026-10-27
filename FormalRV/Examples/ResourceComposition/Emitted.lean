@@ -1,5 +1,5 @@
 import FormalRV.Examples.ResourceComposition.Uniform
-import FormalRV.Compile.NativePlan.NativeResourceAudit
+import FormalRV.Compile.NativePlan.Resource.NativeResourceAudit
 
 /-! The independently decoded, emitted ReservationLoop program has disjoint, bounded
 allocations for every natural parameter value. This includes its initialProtocol, rebased loop body,

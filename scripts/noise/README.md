@@ -29,7 +29,7 @@ Command template, from the repository root; replace `ARTIFACT.qppm` with the
 complete stage path and `POINT.json` with a JSON object assigning its scalar parameters:
 
 ```sh
-python scripts/noise/noise_counts.py ARTIFACT.qppm POINT.json --tables ones --pL 1e-6 --pT 1e-5 --pI 1e-7 --NI 2000
+python3 scripts/noise/noise_counts.py ARTIFACT.qppm POINT.json --tables ones --pL 1e-6 --pT 1e-5 --pI 1e-7 --NI 2000
 ```
 
 | Input | Meaning |
@@ -42,14 +42,14 @@ python scripts/noise/noise_counts.py ARTIFACT.qppm POINT.json --tables ones --pL
 The evaluator memoizes calls using the arguments that affect the count and
 multiplies binder-independent loops by their trip count. It reads complete stages
 through the shared program reader. Its synthesis tables match the policy described
-in [CliffordTNoise.lean](../../FormalRV/Descent/Passes/CliffordTNoise.lean);
+in [CliffordTNoise.lean](../../FormalRV/Descent/Passes/CliffordT/CliffordTNoise.lean);
 recheck that correspondence if the policy changes.
 
 ## What the result establishes
 
 This is a numerical evaluation of expressions printed by the compiler. The
 [compiler's count emitter](../../compiler/lib/prog_to_qppm/noise_count.ml) and the
-[Lean count proof](../../FormalRV/Descent/Passes/NoiseRender.lean) provide different
+[Lean count proof](../../FormalRV/Descent/Passes/Noise/NoiseRender.lean) provide different
 parts of the argument; a Python total alone is not that proof.
 
 Historical September counts used earlier artifacts and an older success bound.

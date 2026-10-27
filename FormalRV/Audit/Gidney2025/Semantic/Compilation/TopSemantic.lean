@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow4
-import FormalRV.Descent.Passes.GroundChannel
+import FormalRV.Descent.Passes.Ground.GroundChannel
 
 /-!
 # The `gidney2025` row as a semantic contract

@@ -1,4 +1,4 @@
-import FormalRV.Compile.Passes.RegisterCat
+import FormalRV.Compile.Passes.Register.RegisterCat
 
 /-!
 # Zero-padding the unused logical qubits of a family

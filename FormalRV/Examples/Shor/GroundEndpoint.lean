@@ -1,7 +1,7 @@
 import FormalRV.Examples.Shor.ArtifactIsTheCompilation
-import FormalRV.Descent.Passes.P2bEndpoint
+import FormalRV.Descent.Passes.P2b.P2bEndpoint
 import FormalRV.Audit.Textbook.Semantic.Composition.CtrlDescend
-import FormalRV.Descent.Passes.GroundAdmit
+import FormalRV.Descent.Passes.Ground.GroundAdmit
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpecPPM.Surface.FromQppm
 import FormalRV.QParamSpecPPM.Surface.KernelSyntax

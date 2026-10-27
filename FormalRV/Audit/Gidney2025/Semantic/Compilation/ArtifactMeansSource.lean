@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.ArtifactIsTheCompilation
-import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.CliffordT.CliffordTEndpoint
 import FormalRV.Descent.Passes.CczLeaf.CliffordT
-import FormalRV.Descent.Passes.GroundAdmit
+import FormalRV.Descent.Passes.Ground.GroundAdmit
 
 /-!
 # `Gidney2025.qppm` means `Gidney2025.prog`

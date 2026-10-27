@@ -1,6 +1,6 @@
 import FormalRV.Descent.Passes.CczLeaf.AccxText
 import FormalRV.Descent.Passes.CczLeaf.CcxAlloc
-import FormalRV.QParamPPM.CczTeleport.AutoSteps
+import FormalRV.QParamPPM.CczTeleport.Auto.AutoSteps
 
 /-!
 # The S-ACCX template at one parameter point: its allocation

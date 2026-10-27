@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedSparseReplay
+import FormalRV.Compile.Lowering.Scoped.Sparse.ScopedSparseReplay
 
 /-! Transport canonical sparse replay between independently decoded target bodies. Protocol
 syntax may differ after framing, but its validation result, measured operands and public
