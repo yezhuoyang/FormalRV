@@ -10,10 +10,10 @@ Owner rulings, 2026-08-19, all encoded below:
 6. **No redundancy.** A line implied by another line is deleted. A fact already declared in a
    header is not restated in a spec.
 
-★ **The test for any line:** could a reader who has never opened this repository determine what it
+**The test for any line:** could a reader who has never opened this repository determine what it
 asserts? If answering needs a `.lean` file, the line is illegal.
 
-⚠ Logic symbols are written in Unicode (`∧ ∨ ¬ ∀ ∃ → ↔ ⊕ ⊗ Σ Π`), consistent with `⊗`. There are
+Logic symbols are written in Unicode (`∧ ∨ ¬ ∀ ∃ → ↔ ⊕ ⊗ Σ Π`), consistent with `⊗`. There are
 **no ASCII aliases** — one spelling per meaning. Say the word if you want ASCII instead; it is a
 mechanical substitution.
 
@@ -21,7 +21,7 @@ mechanical substitution.
 
 ## §1 THE NUMERIC TOWER — one meaning per operator
 
-**ℕ ⊆ ℤ ⊆ ℝ ⊆ ℂ.** Every operator below is **exact**. ⚠⚠ **There is no truncated subtraction and no
+**ℕ ⊆ ℤ ⊆ ℝ ⊆ ℂ.** Every operator below is **exact**. **There is no truncated subtraction and no
 silent floor division anywhere in this language.** That decision kills an entire defect class: the
 previous grammar reused `-` for Nat-monus and `/` for floor division, which silently turned
 `ω(0−n, N)` into `ω(0,N) = 1` (six false phase claims) and collapsed `1 − 3/2^τ` to the constant `1`.
@@ -35,14 +35,14 @@ previous grammar reused `-` for Nat-monus and `/` for floor division, which sile
 | `%` | modulus, `a - b·(a//b)`, sign of `b` | ℤ |
 | `^` | power, right-associative | widest |
 | `>>` | `a >> k` ≡ `a // 2^k` | ℤ |
-| ⚠ `bit` is **NOT** a leaf | it is an ordinary `define bit(e, k) = (e >> k) % 2`, which every file must declare. A grammar built-in would be a magic function, which ruling 2 forbids. It is a SPEC function and may not appear in a program body (§9.3). | — |
+| `bit` is **NOT** a leaf | it is an ordinary `define bit(e, k) = (e >> k) % 2`, which every file must declare. A grammar built-in would be a magic function, which ruling 2 forbids. It is a SPEC function and may not appear in a program body (§9.3). | — |
 | `max(a,b)` `min(a,b)` | clamping; **write `max(0, e)` where ℕ-truncation is genuinely intended** | as args |
 | `sqrt e` `log2 e` `exp e` `sin e` `cos e` `pi` | **real** leaves | ℝ |
 | `isqrt e` `ilog2 e` `floor e` | **integer** leaves, distinct symbols from the real ones | ℤ |
 | `ω(k, N)` | `exp(2πi·k/N)`, root of unity | ℂ |
-| `ι` | the imaginary unit. ⚠ **Not `i`** — `i` is an ordinary identifier (§4) and is a loop variable in 118 loops | ℂ |
+| `ι` | the imaginary unit. **Not `i`** — `i` is an ordinary identifier (§4) and is a loop variable in 118 loops | ℂ |
 
-⚠ `sqrt` and `isqrt` are **different functions** and so are `log2` and `ilog2`. Shor's success bound
+`sqrt` and `isqrt` are **different functions** and so are `log2` and `ilog2`. Shor's success bound
 divides by the **integer** floor log; writing `log2` there is a false statement that reads correctly.
 
 ## §2 LOGIC
@@ -58,7 +58,7 @@ divides by the **integer** floor log; writing `log2` there is a false statement 
 | `∀α . P` | quantifier over a **declared** amplitude family (§4) |
 | `Σ v < e . e` `Π v < e . e` | bounded sum, bounded product |
 
-## §3 ★ PRECEDENCE AND ASSOCIATIVITY — binding tightest first
+## §3 PRECEDENCE AND ASSOCIATIVITY — binding tightest first
 
 | level | operators | associativity | sort |
 |---:|---|---|---|
@@ -78,9 +78,9 @@ divides by the **integer** floor log; writing `log2` there is a false statement 
 | 14 | `↔` | **non-associative** | prop |
 | 15 | `if e then e else e` · `∀` `∃` `Σ` `Π` (body extends maximally right) | — | as branches |
 
-⚠ `.` is **only** a binder separator (`∀ v < e . P`).
+`.` is **only** a binder separator (`∀ v < e . P`).
 
-★★ **THE TABLE IS SORT-STRATIFIED, AND THAT IS WHAT FIXES TWO REAL BUGS.** Numeric operators
+**THE TABLE IS SORT-STRATIFIED, AND THAT IS WHAT FIXES TWO REAL BUGS.** Numeric operators
 (levels 2–7) all bind **tighter** than the comparisons at 9, which produce a `prop`; the
 propositional connectives (10–14) are looser still. Two consequences, both previously wrong:
 
@@ -92,18 +92,18 @@ propositional connectives (10–14) are looser still. Two consequences, both pre
 
 A precedence rule that is only safe because every author parenthesises is not a precedence rule.
 
-⚠⚠ **`∧` AND `∨` ARE RIGHT-ASSOCIATIVE, AND THIS IS LOAD-BEARING.** They were specified as left,
+**`∧` AND `∨` ARE RIGHT-ASSOCIATIVE, AND THIS IS LOAD-BEARING.** They were specified as left,
 which was an error found by implementing the parser. A five-clause `requires` must denote
 `a ∧ (b ∧ (c ∧ (d ∧ e)))`, because that is the shape every `obtain ⟨h₁,h₂,h₃,h₄,h₅⟩` in the proof
 tree destructures. A left-associative parse denotes `(((a ∧ b) ∧ c) ∧ d) ∧ e`, which is a different
 term, and re-sourcing `dj_W` under it would have broken every consumer that projects the
 precondition. The associativity of a connective in a specification language is not a free choice
 when the specification has to denote into a proof assistant.
-⚠ **`if e then e else e` is an expression**, at level 15: its branches extend maximally right, so
+**`if e then e else e` is an expression**, at level 15: its branches extend maximally right, so
 inside a comma-separated `resource` block it must be parenthesised — `t: (if k = 0 then 2 else 0),`
 — exactly as a `Σ` body would be. The condition is a `prop`; the two branches must share a sort.
 
-⚠⚠ **`•` IS DELETED.** Scalar-times-ket is `*`, the same symbol as numeric multiplication — scalar
+**`•` IS DELETED.** Scalar-times-ket is `*`, the same symbol as numeric multiplication — scalar
 action on a vector space *is* multiplication, not a second concept. Two symbols for one operation
 broke ruling 5. The reassociation this causes (`*` binds at level 4, tighter than `⊗` at 7, so
 `a * |x⟩ ⊗ |y⟩` reads `(a * |x⟩) ⊗ |y⟩`) is **semantically inert by bilinearity**. A scalar must be
@@ -118,27 +118,27 @@ written on the left.
   define  f(…) = e               a function
 ```
 
-★ **An amplitude family is a total function ℕ → ℂ.** It must be **declared** in `amps`; `α` is no
+**An amplitude family is a total function ℕ → ℂ.** It must be **declared** in `amps`; `α` is no
 longer a reserved glyph, and two families may be bound (`∀α . ∀β .`). A `define` taking one returns
 one via the `(x)` suffix: `define l1Update(n, s, α)(x) = …`.
-⚠ **No normalisation is assumed** — matching the repo, where both sides of such a claim are
+**No normalisation is assumed** — matching the repo, where both sides of such a claim are
 homogeneous in `α` so `Σ|α|² = 1` would be a hypothesis no proof could use. Consequence, stated
 because it is not obvious: **`α = 0` satisfies every `∀α` spec trivially.**
 
-★ **`dim` is a RESERVED name**, always in scope: the ambient device width. It is not a `params`
+**`dim` is a RESERVED name**, always in scope: the ambient device width. It is not a `params`
 entry and must not be declared as one. Every `q[…]` band and every wire index must lie below it.
 (Previously `dim` was applied in 7 of 8 files while bound by nothing.)
 
-⚠ **`q`, `c`, `t`, `ctrl` are RESERVED and may not name a parameter or a gadget formal.** `q[…]` /
+**`q`, `c`, `t`, `ctrl` are RESERVED and may not name a parameter or a gadget formal.** `q[…]` /
 `c[…]` are the band sigils, `t:` is a Cost key, and `ctrl` is a statement keyword (§9.2);
 `cAddModN[q: 4*bits+3](bits, q, N, c, …)` wrote `q[q]`, which is unreadable.
 
-⚠ **`i` is NOT the imaginary unit.** §1 formerly listed it as one, while §4 forbade it as a free
+**`i` is NOT the imaginary unit.** §1 formerly listed it as one, while §4 forbade it as a free
 name and the corpus uses it as a loop variable in 118 loops and as a ℕ-valued gadget formal in 8
 headers — so `requires 1 ≤ i` read as an order relation on `√-1`. The imaginary unit is written
 **`ι`**, and `ω(k, N)` covers every actual use in the corpus. `i` is an ordinary identifier.
 
-### ★ THE FIVE BINDERS — this list is exhaustive
+### THE FIVE BINDERS — this list is exhaustive
 
 | binder | binds | scope |
 |---|---|---|
@@ -148,21 +148,21 @@ headers — so `requires 1 ≤ i` read as an order relation on `√-1`. The imag
 | **loop variables** `for lo ≤ v < hi:` | `v` | that loop's body only — **not** visible to any `spec` |
 | block binders `∀ v < e .` / `∀α .` | `v` / `α` | all five lines of that `spec` |
 
-⚠ **Gadget formals are a binder, and this was the largest hole in §4.** A gadget-level spec must
+**Gadget formals are a binder, and this was the largest hole in §4.** A gadget-level spec must
 talk about its gadget's arguments; under the previous four-binder list `MeasAdder` (which
 declares only `params n`) used `i, m, cb, r, tgt, anc, s` free and **did not parse**, and so did the
 majority of the corpus. A formal **shadows** a file-level `params` name of the same spelling.
-⚠ Shadowing must not be silent: where a formal shadows a `params` entry the elaborator **warns**,
+Shadowing must not be silent: where a formal shadows a `params` entry the elaborator **warns**,
 because in `spec MAJ` both readings of `a` type-check and denote different numbers.
 
-⚠ **Loop variables never escape.** A `spec` may not mention `v`; a claim about the whole loop is a
+**Loop variables never escape.** A `spec` may not mention `v`; a claim about the whole loop is a
 claim about its bounds. This is why `Grover`'s `for 0 ≤ t < k` was legal-looking and wrong: `t`
 is reserved (above), and a loop variable could never have reached the `t:` key anyway.
 
-⚠ **Unit names are unique within a file, and across the files a program is assembled from** (§9.6).
+**Unit names are unique within a file, and across the files a program is assembled from** (§9.6).
 `GE2021.prog` declared `spec program:` twice, so a cross-reference could not resolve.
 
-⚠ **Every other free name is a parse error.** `off`, `Tanf`, `Pmod`, `Pm1` all appeared unbound in
+**Every other free name is a parse error.** `off`, `Tanf`, `Pmod`, `Pm1` all appeared unbound in
 an earlier draft; array indexing was used while absent from the grammar entirely.
 
 ## §5 `define` — a small TOTAL functional language
@@ -186,7 +186,7 @@ calls only to earlier `define`s. No fuel, no termination checker.
   define djF(k+1, a, x)      = bit(a,k) * bit(x,k) ⊕ djF(k, a, x)
 ```
 
-⚠⚠ **A `define` can silently mis-transcribe.** One wrong bit yields a spec that is self-consistent,
+**A `define` can silently mis-transcribe.** One wrong bit yields a spec that is self-consistent,
 readable and **false** — precisely because it is Lean-independent. Each `define` owes a one-off
 agreement proof against the function it replaces, which is then deleted (the `dj_is_unchanged`
 pattern, `Programs.lean:27`).
@@ -199,10 +199,10 @@ pattern, `Programs.lean:27`).
   writer ::= |e⟩_qband  |  |0⟩_qband  |  |1⟩_qband  |  |+⟩_qband  |  |−⟩_qband
            |  writer ⊗ writer
   ket    ::= writer  |  e * ket  |  Σ v < e . ket  |  ⊗ v < e . ket  |  ket + ket  |  α(e)
-  assert ::= {{ ket }}                     ⚠ MIX is deleted — see the surface above
+  assert ::= {{ ket }}                     MIX is deleted — see the surface above
 ```
 
-★★★ **`⊗ v < e . ket` — THE INDEXED TENSOR (added 2026-08-24), and it exists for one reason: a
+**`⊗ v < e . ket` — THE INDEXED TENSOR (added 2026-08-24), and it exists for one reason: a
 register made of a SYMBOLIC number of disjoint segments.** `⊗` between writers is BINARY, so a
 `k`-segment postcondition — `k` independent adders at bases `j·(2·gSep+3)`, the oblivious-runway
 shape — was **not expressible**: you cannot write a `k`-fold `⊗` when `k` is a parameter, and no
@@ -215,13 +215,13 @@ missing piece was the same binder over **composition** instead of **superpositio
   input untouched), and `tensorIx_two_is_binary` — `⊗ j < 2 . |1⟩_q[j]` **is** `|1⟩_q[0] ⊗ |1⟩_q[1]`,
   on the nose. So the constructor adds no new notion of state: everything it denotes was already
   denotable at every CONCRETE bound; what is new is a SYMBOLIC one.
-- ⚠ **Disjointness is still the author's obligation**, exactly as for binary `⊗` — now over the
+- **Disjointness is still the author's obligation**, exactly as for binary `⊗` — now over the
   `v`-indexed family. The constructor inherits that check; it does not weaken it.
-- ⚠ **It is a `ket` production, not a `writer` one**, even though §6 says `⊗` lives in writers.
+- **It is a `ket` production, not a `writer` one**, even though §6 says `⊗` lives in writers.
   `Writer.denote` fixes its `Ctx` before the match, so a writer arm cannot re-enter itself under a
   new binding — the binder would have nowhere to bind. `Ket.denote` already takes the `Ctx` after
   the colon (that is how `Σ` works), so this is a drop-in there and a signature change nowhere else.
-- ⚠ **There is no binary `⊗` at KET level**, so a fixed part outside the fold must live inside the
+- **There is no binary `⊗` at KET level**, so a fixed part outside the fold must live inside the
   body. A FIXED number of segments never needed this syntax: `orwRunwayAdd2`'s two segments (of
   different widths) are an ordinary binary `⊗`. Only a symbolic count does.
 - **Parsing is unambiguous by position**: a binary `A ⊗ B` never starts with `⊗`, a binder always
@@ -233,14 +233,14 @@ missing piece was the same binder over **composition** instead of **superpositio
 - `⊗` is legal **between writers only**, on **disjoint** bands. A writer denotes a band-writing
   function, so `⊗` is composition — no Kronecker product exists in this repo for arbitrary bands.
   Two superpositions cannot be `⊗`-ed; write the double sum.
-- ★ **`|+⟩` and `|−⟩` are WRITERS, not sugar.** They were previously "sugar" for
+- **`|+⟩` and `|−⟩` are WRITERS, not sugar.** They were previously "sugar" for
   `Σ b < 2 . ((-1)^b / sqrt 2) * |b⟩_q[k]` — which is a `ket`, not a `writer`, so `writer ⊗ |−⟩`
   **was not generated by this grammar**, and the phase-kickback idiom it rules out is the one
   `primer`'s `kickbackCX` and `djOracle` exist to teach (7 sites). They are now primitive
   writers, with the expansion above as their *meaning*, not their syntax:
   `|+⟩_q[k]` ≡ `Σ b < 2 . (1 / sqrt 2) * |b⟩_q[k]`, `|−⟩_q[k]` ≡ `Σ b < 2 . ((-1)^b / sqrt 2) * |b⟩_q[k]`.
-- ★ **BIT ORDER IS LSB-FIRST, FOR EVERY BAND FORM.** `|x⟩_q[a,b)` gives bit 0 to wire `a`;
-  `|x⟩_q[lo,hi : s)` gives bit `j` to wire `lo + s*j`. ⚠ The strided case was previously undefined,
+- **BIT ORDER IS LSB-FIRST, FOR EVERY BAND FORM.** `|x⟩_q[a,b)` gives bit 0 to wire `a`;
+  `|x⟩_q[lo,hi : s)` gives bit `j` to wire `lo + s*j`. The strided case was previously undefined,
   which left **every strided ket in `MeasAdder` and `Gidney2025` ambiguous** — the two files
   that use nothing else. `|x⟩_c[…]` is illegal (§7); the same LSB-first decoding applies to
   classical band values in `requires`, `given`, and `outcomes`.
@@ -259,11 +259,11 @@ spec <unit>:
   resource   { key: e , … }  cost
 ```
 
-★★ **FIVE LINES, FIVE SORTS.** This is not the duplication ruling 6 forbids: `clean` was deleted
+**FIVE LINES, FIVE SORTS.** This is not the duplication ruling 6 forbids: `clean` was deleted
 because it was the *same sort* as `ensures` (projector support on a band) in a second syntax. A
 classical register holding a measurement outcome is **not a quantum state**, so it gets its own line.
 
-★ **`c[band]` IS A VALUE, AND IT MAY APPEAR IN `requires`.** `c[band]` denotes the LSB-first
+**`c[band]` IS A VALUE, AND IT MAY APPEAR IN `requires`.** `c[band]` denotes the LSB-first
 decoding (§6) of the record band — a number, usable anywhere §1 admits one. On `outcomes` it is the
 random variable a `Pr[…]` speaks about; in `requires` it is a **precondition on records already
 written**, which some other unit's `measure` produced.
@@ -276,10 +276,10 @@ both bound the record with `∀ mr < 2^width` and constrained it nowhere, so eac
 `requires c[mBase, mBase + stride*width : stride) = mr`, which turns the `∀` into an ordinary case
 split over an already-written record.
 
-⚠ `requires` may **not** mention `q[…]`: a quantum precondition is `assumes`, and that separation is
+`requires` may **not** mention `q[…]`: a quantum precondition is `assumes`, and that separation is
 what §7 is for.
 
-⚠⚠ **KETS RANGE OVER QUBIT BANDS ONLY.** `|ψ⟩_c[…]` is illegal — it treats classical bits as
+**KETS RANGE OVER QUBIT BANDS ONLY.** `|ψ⟩_c[…]` is illegal — it treats classical bits as
 qubits. 23 sites did this, in both directions:
 
 * `assumes {{ … ⊗ |0⟩_c[0,recTop) }}` — **redundant**: records are `0` by convention at entry, so
@@ -287,7 +287,7 @@ qubits. 23 sites did this, in both directions:
 * `ensures {{ … ⊗ |x⟩_c[cb,cb+n) }}` — a **measurement outcome wearing a ket**. It belongs on the
   `outcomes` line: `outcomes Pr[ c[cb, cb+n) = x ] = 1`.
 
-⚠⚠ **`MIX` IS DELETED — 17 sites — and separating the sorts is what made it unnecessary.**
+**`MIX` IS DELETED — 17 sites — and separating the sorts is what made it unnecessary.**
 `MIX c[0,n) of {{K}}` was trying to say *"the qubit answer is the same whatever the outcomes were"*.
 With the sorts separated that is:
 
@@ -303,7 +303,7 @@ constructor, and no uniformity claim quietly dropped, because uniformity was nev
 Where the record genuinely *is* correlated with a register (`|x⟩_q ⊗ |x⟩_c`, 2 Gidney sites), that
 is `outcomes Pr[ c[base,base+w) = x ] = 1` under the binder — which is what it always meant.
 
-⚠⚠ **`clean` IS DELETED — 109 sites.** Every `clean` line was a projector-support claim about a
+**`clean` IS DELETED — 109 sites.** Every `clean` line was a projector-support claim about a
 band, and so is `ensures {{ |0⟩_band }}`: **one relation, one object, two syntaxes.** Cleanliness is
 now an ordinary conjunct of `ensures`:
 
@@ -319,7 +319,7 @@ with nobody checking whether it was true.
 
 **All five present; omission is a parse error.** `none` / `none borrowed` are values, not absences.
 
-★ **BINDERS ARE HOISTED TO THE BLOCK.** Previously a basis-indexed precondition had to ride inside
+**BINDERS ARE HOISTED TO THE BLOCK.** Previously a basis-indexed precondition had to ride inside
 `ensures` as the first `{{…}}` of a triple, because `assumes` could not bind a variable — so
 `hLayerCollapsed` read `assumes none` while its actual precondition `{{ |v⟩_q[base] }}` sat in
 `ensures`. That was **two spellings of one concept**. With block binders, `assumes` is *always* the
@@ -379,7 +379,7 @@ The source-owned judgments read `SpecBlock.given` from the reflected source bloc
 `Block` theorem does not implement a present conditional clause. This extension adds no
 program interpreter and does not change the circuit channel.
 
-⚠⚠ **`ensures sprop ∧ {{K}}` IS ILLEGAL — 10 sites in `Gidney2025`.** `sprop` and `assert` are
+**`ensures sprop ∧ {{K}}` IS ILLEGAL — 10 sites in `Gidney2025`.** `sprop` and `assert` are
 different sorts (§6), `∧` at level 11 is propositional, and there is no production joining them.
 It was also load-bearing, which is the real problem: the functional content of `gOnePrime`,
 `gLoop2` and `gLoop3` sat in the propositional conjunct rather than the ket. Each such conjunct
@@ -391,7 +391,7 @@ goes to exactly one of three places, and which one is a content question worth f
 * **a fact about PARAMETERS** — it holds before and after, so it is a `requires`.
 * **a closed identity between numerals** — it is content-free and deleted (§8.12).
 
-⚠ **TWO FORMS, NOT FOUR.** `∀ basis f . {{|f⟩}} … {{|g(f)⟩}}` (**1 use** in 111 units) and
+**TWO FORMS, NOT FOUR.** `∀ basis f . {{|f⟩}} … {{|g(f)⟩}}` (**1 use** in 111 units) and
 `acts as channel of A → B` (**1 use**) are both **the ordinary form** once binders are hoisted and
 `assumes` carries the precondition:
 
@@ -410,7 +410,7 @@ against 212 uses of `{{ … }}` is the duplication ruling 6 forbids.
   none borrowed
 ```
 
-⚠⚠ **`¬ clean` IS DELETED** (54 sites). It appeared in two shapes and both were redundant:
+**`¬ clean` IS DELETED** (54 sites). It appeared in two shapes and both were redundant:
 
 * **implied by the line above it** — `q[n] returns |−⟩` then `¬ clean q[n] as |0⟩`. The repo says
   so itself: given the positive claim and `Tr ρ = 1`, `Tr(P₀ρP₀†) = ½ ≠ 1`, so the negative
@@ -428,7 +428,7 @@ version control's job, not the specification language's.
 `toffoli:` (headline) · `t:` · `rot:` · `meas:` · `clifford:` — the `Cost` record.
 `depth:` · `toffdepth:` · `width:` · `ops:` · `qubits:`.
 
-**Every key is a NUMBER.** ⚠⚠ **`records:` is deleted and `qubits:` is a COUNT, not a band.**
+**Every key is a NUMBER.** **`records:` is deleted and `qubits:` is a COUNT, not a band.**
 The band forms restated the gadget header verbatim —
 
 ```
@@ -442,13 +442,13 @@ carries cost. `meas:` already counts the measurements, so `records:` adds nothin
 write-once discipline it stood in for is a **correctness** property that belongs to the
 system-generated obligations (§8).
 
-★ `qubits:` is **not** redundant with the header: the header gives the declared **extent**, the key
+`qubits:` is **not** redundant with the header: the header gives the declared **extent**, the key
 gives the qubits actually **used**. `djOracle` touches `popCountBelow(n,a) + 1` wires inside a
 declared band of `n+1`. Where the count is data-dependent, that expression *is* the value.
 
-⚠ The relation forms `⊆` / `=` are withdrawn — they existed only because footprints were bands.
+The relation forms `⊆` / `=` are withdrawn — they existed only because footprints were bands.
 
-⚠⚠ **ONE KEY, ONE METRIC.** An audit found `depth:` carrying **two** metrics and `width:` **three**:
+**ONE KEY, ONE METRIC.** An audit found `depth:` carrying **two** metrics and `width:` **three**:
 
 | key | THE meaning, fixed |
 |---|---|
@@ -458,21 +458,21 @@ declared band of `n+1`. Where the count is data-dependent, that expression *is* 
 | `ops:` | total operation count |
 | `qubits:` | **a COUNT** — how many distinct wires the body touches. This is *not* `width:` — `MeasAdder` was reporting footprint size under `width:` |
 
-⚠⚠ **THIS BLOCK PREVIOUSLY CONTRADICTED ITSELF SIX WAYS AND NO CHECKER COULD BE WRITTEN.** In one
+**THIS BLOCK PREVIOUSLY CONTRADICTED ITSELF SIX WAYS AND NO CHECKER COULD BE WRITTEN.** In one
 section it said `qubits:` is a number *and* "a footprint, as a band"; that `⊆`/`=` are withdrawn
 *and* that "footprint keys take a relation"; that `records:` is deleted *and* listed it live twice;
 and §8.6 generated a "two-sidedness" obligation that is meaningless for a number. The corpus had
 already voted — 72 sites write `qubits: <count>`, zero write the band form — so the band paragraphs
 are deleted here and §8.6 is replaced. **One key, one sort: `qubits:` is a number.**
 
-- A **key may be omitted** when there is nothing to say. ⚠ **Except the five `Cost` keys**:
+- A **key may be omitted** when there is nothing to say. **Except the five `Cost` keys**:
   `Cost`'s fields default to `0`, so an omitted `toffoli:` reads as *a claim of zero*. The
   elaborator must distinguish "not claimed" from "claimed zero".
 - `toffoli:`/`meas:` are about the loop-symbolic object; `depth:`/`width:`/`ops:` the unrolled one.
 
-### ★★ WHAT A RESOURCE VALUE ASSERTS — one object, exact equality
+### WHAT A RESOURCE VALUE ASSERTS — one object, exact equality
 
-⚠⚠ **Every key is an EXACT count of GATE APPLICATIONS AS WRITTEN in the body** — the AST, after
+**Every key is an EXACT count of GATE APPLICATIONS AS WRITTEN in the body** — the AST, after
 loop unrolling and gadget inlining, and **before any decomposition into a lower gate set**. Not an
 upper bound, not an achievable value: equality.
 
@@ -488,9 +488,9 @@ Consequences, now checkable:
 
 - `CZ`, `CX`, `H`, `X`, `Z` are **one** gate application each. A Toffoli is one application and
   contributes to `toffoli:`, never to `clifford:`.
-- ★ **`ops: = toffoli: + clifford: + rot: + meas:`** must hold on every line. This single identity
+- **`ops: = toffoli: + clifford: + rot: + meas:`** must hold on every line. This single identity
   catches all four families above; it is the cross-key condition §7 previously could not express.
-- ⚠⚠ **`t:` IS NOT A CLASS — it is a DERIVED count, and it is exempt from the weld.** The four
+- **`t:` IS NOT A CLASS — it is a DERIVED count, and it is exempt from the weld.** The four
   weld keys **partition** the gate applications; `t:` counts something else entirely, namely how
   many T gates the Toffolis and rotations cost when decomposed:
 
@@ -523,9 +523,9 @@ Consequences, now checkable:
 8. **Callee preconditions.** At every call site, the caller's `requires` implies the callee's
    `requires` under the actual arguments and the placement map. Nothing generated this before, and
    `Shor`'s `modMulConst` calls `cAddModN` with `cst = 0` against the callee's `0 < cst`.
-9. ★ **`ensures` constrains every wire the body TOUCHES.** This replaces the deleted `clean` line.
+9. **`ensures` constrains every wire the body TOUCHES.** This replaces the deleted `clean` line.
 
-   ⚠⚠ **"Constrains" and the footprint are both defined here; previously neither was, and the
+   **"Constrains" and the footprint are both defined here; previously neither was, and the
    obligation fired nowhere.** It was stated against the declared `[q: W]` header, which is an
    *extent from wire 0* — so the 25 headers declaring `[q: dim]` or `[q: top]` could never be
    covered by any finite `ensures`, and `finalCxCascade[q: 3*n]` could leave its entire n-wire
@@ -557,10 +557,10 @@ Consequences, now checkable:
 
 ## §9 THE PROGRAM SUBLANGUAGE
 
-⚠⚠ **§§1–8 define the SPEC language and nothing else, and that was this document's largest hole.**
+**§§1–8 define the SPEC language and nothing else, and that was this document's largest hole.**
 The corpus depends on 141 gadget headers, 8 program headers, 118 `for` loops, 252 `@` placements,
 33 `when` blocks, 28 `measure` statements and 246 gate applications — for which this file previously
-had **zero productions**. The ★ test at the top failed on the first line of the first gadget body:
+had **zero productions**. The test at the top failed on the first line of the first gadget body:
 nothing here told a reader whether `CX(0, 1)` means control-0 or control-1, and `DJ`'s headline
 claim is true only under one of the two readings.
 
@@ -576,7 +576,7 @@ claim is true only under one of the two readings.
 means the unit writes no records. Formals are a binder (§4) and scope over the body **and** the
 unit's `spec`. Blocks are delimited by **indentation**; a nested block is indented strictly further.
 
-⚠ **`program` blocks are NAMED, and the name binds the spec.** `program <name>[q: W, c: K]:`.
+**`program` blocks are NAMED, and the name binds the spec.** `program <name>[q: W, c: K]:`.
 Previously `program[…]:` was anonymous, so `GE2021`'s two program blocks were bound to
 `spec program` and `spec programSemiclassical` by **adjacency**, and `Grover` attached
 `spec program.iterate` and `spec groverDiffusion` to bare, undeclared statement sequences. A `spec`
@@ -595,35 +595,35 @@ not a name.)
          | measure e -> c[e']               measure wire e in the Z basis, write slot e'
 ```
 
-- ⚠⚠ **THE PLACEMENT IS MANDATORY — OWNER RULING, 2026-08-22: "`@ map` is a must!! It cannot be
+- **THE PLACEMENT IS MANDATORY — OWNER RULING, 2026-08-22: "`@ map` is a must!! It cannot be
   omitted anywhere when calling a gadget."** §9.5 below briefly claimed the opposite ("`@ id()` may
   be omitted; a bare call means identity placement") and the corpus had been written against that
   reading; both are corrected. A bare call is a PARSE ERROR. The reason is the one §9.5 gives for
   placements existing at all: an unwritten placement is an UNCHECKED one, and a mis-landing would
   look like a correct program. 243 bare calls across the eight corpus files now write `@ id()`.
-- ⚠ `for` uses `≤` and `<` as written — Unicode `≤`, never ASCII `<=`. The rule at the top of this
+- `for` uses `≤` and `<` as written — Unicode `≤`, never ASCII `<=`. The rule at the top of this
   file ("no ASCII aliases") never reached the program sublanguage because the sublanguage did not
   exist; `<=` appears 75 times against `≤` 400, and `->` in `measure` is a **second arrow** unrelated
   to `→` at level 13. Both are now the Unicode form: `for 0 ≤ i < n:` and `measure e ↦ c[e']`.
 - `if` branches on an **elaboration-time** proposition — one over parameters, gadget formals and
   **enclosing loop variables**, all of which are known once the loops unroll. It is not a quantum
-  conditional; `ctrl` is the quantum conditional and `when` the classical one. ⚠ The loop-variable
+  conditional; `ctrl` is the quantum conditional and `when` the classical one. The loop-variable
   case is not an edge case: `djOracle`'s `if bit(a, i) = 1: CX(i, n)` is the corpus's canonical
   data-dependent footprint, and a parameters-only rule would outlaw it.
 - `ctrl e: stmt⁺` applies the controlled version of every gate in the body; a body containing
   `measure`, `when` or a `ctrl` on the same wire is an error.
-- `measure` writes **exactly one** slot. ⚠ A `measure` inside a `for` whose slot index does not
+- `measure` writes **exactly one** slot. A `measure` inside a `for` whose slot index does not
   mention the loop variable writes one slot `hi−lo` times, which is an error, not a claim.
 
 ### §9.3 Expressions in bodies
 
-Wire and slot indices are §1 arithmetic over parameters, formals and loop variables. ⚠ **Spec
+Wire and slot indices are §1 arithmetic over parameters, formals and loop variables. **Spec
 functions may not appear in a program body** — no `define`, no `bit`, no `Σ`. A body is a circuit,
 and a value that must be computed belongs in the `spec`. (`bit` in particular is a `define`, §1.)
 
 ### §9.4 The gate alphabet — arity, action, and cost class
 
-⚠⚠ **The Clifford/T/rotation classification was stated NOWHERE, which made all 110 `clifford:`,
+**The Clifford/T/rotation classification was stated NOWHERE, which made all 110 `clifford:`,
 `t:` and `rot:` values unfalsifiable in principle** — not merely unchecked.
 
 | gate | arity | action on basis states | class |
@@ -636,9 +636,9 @@ and a value that must be computed belongs in the `spec`. (`bit` in particular is
 | `CCX(c₁, c₂, t)` | 3 | **controls `c₁,c₂`, target `t`**: `\|u,v,w⟩ ↦ \|u,v, w ⊕ (u·v)⟩` | `toffoli:`, and `t: 7` each |
 | `Rz(q, j)` | 2 | `\|b⟩ ↦ ω(-b, 2^(j+1)) \|b⟩` — see below | `j ≤ 1`: `clifford:` · `j ≥ 2`: `rot:` |
 
-⚠ All indices are **wires**, and every wire in one application must be distinct.
+All indices are **wires**, and every wire in one application must be distinct.
 
-★ **`Rz`'s second argument is an INDEX, not an angle, and it is negative with a `+1` offset.** It
+**`Rz`'s second argument is an INDEX, not an angle, and it is negative with a `+1` offset.** It
 was undefined and load-bearing: `Rz(q, j)` = `diag(1, ω(-1, 2^(j+1)))`. So `Rz(q,0)` is `Z`,
 `Rz(q,1)` is `S†`, `Rz(q,2)` is `T†`, and `j ≥ 3` is a genuine small rotation. The reading is
 forced by three independent specs — `rzLadder` applies it `n` times for `ω(-n, 2^(j+1))`;
@@ -646,7 +646,7 @@ forced by three independent specs — `rzLadder` applies it `n` times for `ω(-n
 gives `ω(-k, 2^g)` — but it was written down nowhere, and the **sign alone** decides whether
 `Shor`'s `qftInv` is the QFT or its inverse.
 
-⚠⚠ **`ctrl` OVER `Rz` COSTS THREE ROTATIONS, NOT TWO — and the corpus consistently says two.**
+**`ctrl` OVER `Rz` COSTS THREE ROTATIONS, NOT TWO — and the corpus consistently says two.**
 The two-rotation CX-sandwich `Rz(t,j+1) · CX · Rz(t,j+1)⁻¹ · CX` realises a controlled
 **rotation**, `diag(1, 1, ω(1,2^(j+2)), ω(-1,2^(j+2)))` — which puts a phase on `|u=1, v=0⟩`. A
 controlled **phase**, `diag(1, 1, 1, ω(-1, 2^(j+1)))`, is what `rungCell`'s and `qftInv`'s `ensures`
@@ -658,7 +658,7 @@ actually demand, and it needs a third rotation **on the control wire**:
 ```
 
 So `ctrl` over one `Rz(q,j)` is **five** gate applications: `clifford: 2` (the two `CX`) and
-**three rotations at index `j+1`**, so `rot: 3` and `ops: 5`. ⚠ The **wires** are part of the
+**three rotations at index `j+1`**, so `rot: 3` and `ops: 5`. The **wires** are part of the
 ruling, because `depth:` depends on them: `Rz(a, j+1)` sits on the *control* and the other four
 applications all touch `b`, so ASAP gives `depth: 4` and `width: 2` (the control rotation
 parallelises with the first target rotation). `t:` picks up 1 for each of the three rotations when
@@ -682,13 +682,13 @@ per controlled-`Rz` cell, `n*(n-1)/2` cells) and `t:` must be `3*(n-1)` (the `n-
 never `f(a @ id())` — and does not nest with itself. A placement `m` maps each callee wire `w < W`
 (the callee's declared `[q: W]`) to caller wire `m(w)`.
 
-⚠ Obligations: `m` must be **injective on `[0, W)`**; nothing previously forbade
+Obligations: `m` must be **injective on `[0, W)`**; nothing previously forbade
 `map collapse()(i) = 0`, which would alias every wire of the callee onto one. The image must lie
-below the caller's own `[q: …]`. ⚠ **A placement acts on qubit wires only; record slots are
+below the caller's own `[q: …]`. **A placement acts on qubit wires only; record slots are
 absolute (§9.6) and pass through unchanged**, which is what makes cross-gadget feed-forward work.
 
-⚠ 236 of the 252 placements in the corpus are `@ id()`, and three files spell the identity
-differently (`id()(i) = i`, `id()(w) = w`, `shift(0)`). ⚠⚠ **THAT DOES NOT MAKE IT OMISSIBLE.**
+236 of the 252 placements in the corpus are `@ id()`, and three files spell the identity
+differently (`id()(i) = i`, `id()(w) = w`, `shift(0)`). **THAT DOES NOT MAKE IT OMISSIBLE.**
 This paragraph once continued "`@ id()` may be omitted; a bare call means identity placement" —
 contradicting §9.2 — and the reader was relaxed to match. **REVERSED by owner ruling 2026-08-22:
 `@ map` is mandatory everywhere a gadget is called.** The identity is COMMON, not implied: a
@@ -697,7 +697,7 @@ placement the author never wrote is a placement nobody checked, which is the who
 
 ### §9.6 The classical index space, and files
 
-⚠⚠ **THREE INCOMPATIBLE CONVENTIONS WERE LIVE.** Records were private-and-0-based in `DJ`;
+**THREE INCOMPATIBLE CONVENTIONS WERE LIVE.** Records were private-and-0-based in `DJ`;
 absolute and bounded by `dim` in `MeasAdder` (`requires 3*i+3 ≤ cb ∧ cb+1 ≤ dim`) and
 `Lookup`; and slot-equals-wire in `Gidney2025`. Two files used two of them in one program,
 which is how `MeasAdder`'s `program[q: 3*n, c: n]` came to call a gadget that writes `c[3n, 4n)`.
@@ -717,9 +717,9 @@ the qubit bands, and the base is resolved by the elaborator, never written here.
   `rec + n + n ≤ dim` are the two DJ clauses that exist precisely because the record band is
   `[rec+n, rec+2n)`. Wire-disjointness between the data band and the record band is a real
   precondition and the language must be able to state it.
-- ⚠ **Write-once.** A slot is written by at most one `measure` in a program (§8.10).
+- **Write-once.** A slot is written by at most one `measure` in a program (§8.10).
 
-⚠⚠ **THIS PARAGRAPH PREVIOUSLY RULED THE OPPOSITE** — "one flat record space, ABSOLUTE and DISJOINT
+**THIS PARAGRAPH PREVIOUSLY RULED THE OPPOSITE** — "one flat record space, ABSOLUTE and DISJOINT
 from the qubit space", with a reserved ambient `recDim`. That was wrong, and wrong in the direction
 that matters: the shipped system resolves `c[j]` to wire `qubits + j`, so a `recDim` bound is a
 claim about an object that does not exist, and `dj_W`'s `n < rec` / `rec + n + n ≤ dim` — the
@@ -727,7 +727,7 @@ clauses that keep the readout cell from aliasing the data band — become unstat
 language that cannot express a live precondition of the program it specifies has chosen the wrong
 model. The 0-based *surface* is kept, because that part was always right.
 
-★ **FILES AND `use`.** A file is not a closed world: 22 gadget names are declared in two files, and
+**FILES AND `use`.** A file is not a closed world: 22 gadget names are declared in two files, and
 two `define`s have **silently diverged** — `cliffPP` is `k + 1` in `GE2021` and
 `5*(2^k - k - 1) + 2*k + 2` in `Gidney2025` (4 versus 28 at `k = 3`, both feeding shipped
 `clifford:` keys), and `rev` takes `(width, value)` in `Shor` but `(value, width)` in

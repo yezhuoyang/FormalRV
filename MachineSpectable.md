@@ -260,12 +260,12 @@ Every column is a function in the tree, verified against current source.
 |---|---|---|---|---|---|---|---|
 | 1 | `gate1q g` | `H` / `S` / `X` / `Z` | `gate1q_ns` | `gates`, w.1 | 0 | — | `gate1q` |
 | 2 | `gate2q g` | `CNOT` / `CZ` | `gate2q_ns` | `gates`, w.1 | 0 | — | `gate2q` |
-| 3 | `measure b` | `measure basis=X` | `measure_ns` | **NONE** ⚠ §3.1 | 0 | **closes** its sites | `measures` |
-| 4 | `requestAncilla n` | `request_ancilla count=E  <band>` | `reset_ns` ⚠ §3.2b | **none** — latency-bound | 1 | **opens `count`** (or the run `hi`) | `ancillas` |
+| 3 | `measure b` | `measure basis=X` | `measure_ns` | **NONE** §3.1 | 0 | **closes** its sites | `measures` |
+| 4 | `requestAncilla n` | `request_ancilla count=E  <band>` | `reset_ns` §3.2b | **none** — latency-bound | 1 | **opens `count`** (or the run `hi`) | `ancillas` |
 | 4b | `releaseAncilla n` | `release_ancilla count=E  <band>` | `frame_update_ns` — a bookkeeping write, not 0 | **none** — declarative | 0 (it RETURNS) | **closes `count`** | — |
-| 5 | `route` | `route` | `route_latency_ns` ⚠ §3.3 | `routes`, w.1 | 0 | — | `routes` |
-| 6 | `ppmRotate e m r b` | `ppm_rotate angle=pi/2^e magic=E rounds=E bits=E` | `magic_state_latency_ns` | **NONE** ⚠⚠ §3.4 | 1 | — | `magic` |
-| 7 | `requestMagic s` | `<dest> request_magic state=T with <work>` | `magic_state_latency_ns` | `factories`, w.1 | 1 | **opens `work`** ⚠ §3.5 | `magic` |
+| 5 | `route` | `route` | `route_latency_ns` §3.3 | `routes`, w.1 | 0 | — | `routes` |
+| 6 | `ppmRotate e m r b` | `ppm_rotate angle=pi/2^e magic=E rounds=E bits=E` | `magic_state_latency_ns` | **NONE** §3.4 | 1 | — | `magic` |
+| 7 | `requestMagic s` | `<dest> request_magic state=T with <work>` | `magic_state_latency_ns` | `factories`, w.1 | 1 | **opens `work`** §3.5 | `magic` |
 | 8 | `decodeSyndrome r` | `decode_syndrome rounds=E` | `decoder_latency_ns` (NOT scaled by `rounds`) | `decoders` w.1 **+** readout ⁑ | 1 | — | `decodes` |
 | 9 | `pauliFrameUpdate` | `pauli_frame_update  <axis> <band>, …` | `frame_update_ns` (= `gate1q_ns`) | readout ⁑ | 0 | — | `frame_updates` |
 | 10 | `idleExtract p r` | `idle_extract patches=E rounds=E` | `max 1 r × (4·gate2q_ns + measure_ns + reset_ns)` | `decoders`, w. **`p`** — enters as BACKGROUND, not a task | 1 | — | `decodes` |
@@ -299,7 +299,7 @@ Ten keys. `QParamSpecSys/Spec.lean` (`machineSupply`, `machineTunables`), projec
 
 | key | `Machine` field | unit | demand column | produced by |
 |---|---|---|---|---|
-| `qubits` | `maxPatches` | logical patch slots ⚠ §3.6 | `peak_qubits` (`peakLive`) | 4 and 7 open; 3, 4b and `consumes` close |
+| `qubits` | `maxPatches` | logical patch slots §3.6 | `peak_qubits` (`peakLive`) | 4 and 7 open; 3, 4b and `consumes` close |
 | `factories` | `factoryCount` | factories | `peak_factories` (`wMagic`) | 7 |
 | `max_parallel_gates` | `maxParallelGates` | concurrent gates | `peak_gates` (`wGate`) | 1, 2 |
 
@@ -332,7 +332,7 @@ name.
 > **Proposed:** `decoder_count : Nat`. **Constrains** 8 and 10. Demand `peak_decoders` already
 > computed. Instruction 10 weighs `patches`, not 1 — that is the axis that actually binds.
 
-### 2. Qubits taken by one factory — ⚠ NOW URGENT, NOT MERELY MISSING
+### 2. Qubits taken by one factory — NOW URGENT, NOT MERELY MISSING
 **Already exists, not projected:** `Machine.factoryTilesEach` (`:111`), = 91 in `ge2021_d27`.
 Since the workspace landed, the compiler **emits** 861 workspace bands sized
 `factory_tiles × code.n` — 91 × 9 = **819 qubits per draw** — from a value **no artifact declares**
@@ -353,7 +353,7 @@ prepared ancilla is a different thing and has no field. (`Machine.requestLatency
 > **Proposed:** **`classical_data_bandwidth : Nat`**, unit **bits per microsecond (bits/µs)** —
 > *how much classical data the readout link can transmit per unit time.* Rename the demand column
 > `bandwidth_bits_us` to the same name so supply and demand share one word. **Constrains** 8 and 9.
-> ⚠ **Unit hazard:** `syndromeBandwidth` is documented *checks per cycle*; `opSyndromeRate` computes
+> **Unit hazard:** `syndromeBandwidth` is documented *checks per cycle*; `opSyndromeRate` computes
 > *bits per µs*. They coincide only at 1 check = 1 bit and 1 cycle = 1 µs. A rename is the moment to
 > decide which it is.
 
@@ -361,7 +361,7 @@ prepared ancilla is a different thing and has no field. (`Machine.requestLatency
 > **Proposed:** **`qubit_routing_bandwidth : Nat`**, unit **qubits per microsecond (qubits/µs)** —
 > *how many qubits can be moved per unit time.* **Constrains** 5.
 >
-> ⚠ **This is a semantic change, not a rename.** The removed `routes` was `routingBandwidth` =
+> **This is a semantic change, not a rename.** The removed `routes` was `routingBandwidth` =
 > *"corridors open at once"* — a **concurrency count**. A bandwidth is a **rate**. So the demand
 > side changes too: `peak_routes` (max simultaneous route ops) is replaced by a route's payload
 > over its hold — the qubit-width of its operands divided by `route_latency_ns` — peaked over the
@@ -403,7 +403,7 @@ The trajectory on `GE2021`, each step a distinct fix:
        108   release_ancilla emitted at last use   -- ancillas now genuinely transient
        828   + factory workspace opened (819 = 91 tiles x 9)
 
-**`peak_qubits` is a qubit count now, not just a safe ceiling.** ⚠ The 828 predates today's §3.11
+**`peak_qubits` is a qubit count now, not just a safe ceiling.** The 828 predates today's §3.11
 patch, which is expected to move nothing (0 measured Pauli-carrying last uses) but is unbuilt.
 
 **3.2b — STILL OPEN: instruction 4 is charged `reset_ns`, the PHYSICAL reset.** It is a system call
@@ -443,7 +443,7 @@ declares a `machine { }` block at all. A lower bound over zero axes is still a l
 only get *smaller*), so nothing is unsound — but the area half of `Bounds.lowerBound` contributes
 nothing whatever on these three listings. §5 is where that gets fixed.
 
-⚠ Related: the four listings that DO carry a block still write `decoders`, `bandwidth` and `routes`,
+Related: the four listings that DO carry a block still write `decoders`, `bandwidth` and `routes`,
 which `machineFits` no longer compares. Those keys are not inert — `capOf` still reads them — but
 supply-vs-demand ignores them. See §5a: the block has **three different consumer groups** and no key
 serves all three.
@@ -539,16 +539,16 @@ Grouped by what kind of thing each is. **Bold** = proposed, not implemented.
 
 | key | unit token | counts what | bounds | note |
 |---|---|---|---|---|
-| `qubits` | `total` | patch slots or physical qubits ⚠ §3.6 | `peak_qubits` | the §3.6 question blocks this one, and the unit token cannot resolve it — `total` says *a count*, not *a count of what* |
+| `qubits` | `total` | patch slots or physical qubits §3.6 | `peak_qubits` | the §3.6 question blocks this one, and the unit token cannot resolve it — `total` says *a count*, not *a count of what* |
 | `factories` | `total` | factories | `peak_factories` | also the runtime floor's divisor |
 | `decoders` | `total` | decoder instances | `peak_decoders` | present in 4 listings, read only by `capOf` |
 | `routes` *(today)* | `total` | corridors open at once | `peak_routes` | a **count**, not a rate — replaced by `qubit_routing_bandwidth` |
 | `max_parallel_gates` | `total` | gates in flight | `peak_gates` | |
-| **`factory_qubits`** | `total` | qubits one factory occupies | — | ⚠ §3.10: already emitted as 819, declared nowhere |
+| **`factory_qubits`** | `total` | qubits one factory occupies | — | §3.10: already emitted as 819, declared nowhere |
 | **`decoder_count`** | `total` | decoder instances | `peak_decoders` | your §2b.1 — a count, not `decoderService`'s rate |
 | **`qubit_routing_bandwidth`** | **`qubits/us`** | qubits moved per unit time | route payload ÷ hold, peaked | your §2b.5 — a rate, replacing the concurrency count |
 
-⚠ **`total` is deliberately uninformative about *what* is counted**, and that is a limit worth
+**`total` is deliberately uninformative about *what* is counted**, and that is a limit worth
 stating: it distinguishes a count from a rate or a duration, and nothing more. `qubits: 12788 total`
 is still ambiguous between logical patch slots and physical qubits — §3.6 — because that ambiguity
 is in the *quantity*, not in the dimension. Units catch a dimension error; only §3.6 catches this one.
@@ -560,8 +560,8 @@ is in the *quantity*, not in the dimension. Units catch a dimension error; only 
 | `gate1q_ns` | ns | instructions 1, 4b, 9 |
 | `gate2q_ns` | ns | 2, and 10 via the cycle |
 | `measure_ns` | ns | 3, 10 |
-| `reset_ns` | ns | 4 ⚠ §3.2b, 10 |
-| `route_latency_ns` | ns | 5 — constant in operand count ⚠ §3.3 |
+| `reset_ns` | ns | 4 §3.2b, 10 |
+| `route_latency_ns` | ns | 5 — constant in operand count §3.3 |
 | `decoder_latency_ns` | ns | 8 — not scaled by `rounds` |
 | `magic_state_latency_ns` | ns | 6, 7, and the runtime floor |
 | **`ancilla_prep_ns`** | ns | 4 — your §2b.3, separating the VM syscall from the physical reset |
@@ -570,7 +570,7 @@ is in the *quantity*, not in the dimension. Units catch a dimension error; only 
 
 | key | unit | means | bounds |
 |---|---|---|---|
-| `bandwidth` *(today)* | ⚠ **ambiguous** — declared *checks per cycle*, computed *bits per µs* | — | `bandwidth_bits_us`, and `capOf .bandwidth` |
+| `bandwidth` *(today)* | **ambiguous** — declared *checks per cycle*, computed *bits per µs* | — | `bandwidth_bits_us`, and `capOf .bandwidth` |
 | **`classical_data_bandwidth`** | **bits per microsecond (bits/µs)** | how much classical data can be transmitted per unit time | replaces `bandwidth` with a stated unit |
 | **`qubit_routing_bandwidth`** | **qubits per microsecond (qubits/µs)** | how many qubits can be moved per unit time | replaces `routes`; see §2b.5 — a rate, not a concurrency count |
 
@@ -602,7 +602,7 @@ schedule wearing an inequality. Filling those rows in would be the exact fraud t
 
 1. **No `machine { }` block** → `magicSupplyFloorOf` refuses (*"declares no `factories`"*), so
    `runtime_ns_min` cannot even be evaluated, and `unboundedAxes = 5`. §5b fixes this.
-2. **A `witness` that does not bind the loop bounds** → `scheduleIsVacuous` fires (⚠ all three papers DO carry a witness — see §6a, which corrects an earlier claim here): makespan 0 with non-zero resolved ops, and **every**
+2. **A `witness` that does not bind the loop bounds** → `scheduleIsVacuous` fires (all three papers DO carry a witness — see §6a, which corrects an earlier claim here): makespan 0 with non-zero resolved ops, and **every**
    declared bound is REFUSED rather than passed. (Measured on `Grover`: makespan 0 with 31,560
    ops.) A parameter point must be declared before any bound means anything.
 3. **The floor is the magic arm only.** Even once 1 and 2 are met, `runtime_ns_min` is bounded below
@@ -669,10 +669,10 @@ of routing headroom per patch.
 | `factoryTilesEach` | 91 | `:259` — **this is §3.10's undeclared 91** |
 | `factoryCount` | 28 | `:260` |
 | `factoryPeriodCycles` | 135 | `:261` |
-| `syndromeBandwidth` | 9309664 | `:262` — ⚠ marked **OURS**, = 12788 × 728 |
-| `decoderService` | 9309664 | `:263` — ⚠ **OURS** |
-| `routingBandwidth` | 1 | `:264` — ⚠ **OURS** |
-| `maxParallelGates` | 12788 | `:268` — ⚠ its comment: GE2021 QUOTES NO CONTROL LIMIT, so this is one gate per patch, the weakest bound that is not a fiction |
+| `syndromeBandwidth` | 9309664 | `:262` — marked **OURS**, = 12788 × 728 |
+| `decoderService` | 9309664 | `:263` — **OURS** |
+| `routingBandwidth` | 1 | `:264` — **OURS** |
+| `maxParallelGates` | 12788 | `:268` — its comment: GE2021 QUOTES NO CONTROL LIMIT, so this is one gate per patch, the weakest bound that is not a fiction |
 
 **The listing uses none of it.** d=3 not 27; factories 1 not 28; and the classical services the
 preset marks *OURS* are exactly the three keys §5a shows no supply check reads.
@@ -773,7 +773,7 @@ that explains it: a *resource-estimation* paper (our three) states a clock and a
 of the code cycle `t_c` — `t_l = d·t_c`, `t_r = 10·t_c`, `t_me <= 26·t_c` — never in absolute
 nanoseconds.
 
-⚠ **This is the gap, and §7a.1 settles which side of it moves.** `derivedCycleNs` derives the
+**This is the gap, and §7a.1 settles which side of it moves.** `derivedCycleNs` derives the
 *cycle* from the four atomic latencies: the datasheet is primitive, the cycle is a consequence.
 Every paper does the opposite. **The schema is right and the papers publish a consequence instead of
 a specification** — so the four latencies stay required, the cycle stays derived and undeclarable,
@@ -793,15 +793,15 @@ finding rather than a defect to design around.
 | `qubits: 12788` | `[repo]` 10240 register + 2548 factory bank, `Machine.lean:252` |
 | `factories: 28` | `[paper]` main.tex:800 (14 per addition piece, 28 total) |
 | `magic_state_latency_ns: 135000` | `[paper]` factory is 5 code distances deep: 5 × 27 × 1 µs |
-| `decoder_latency_ns: 10000` | `[paper]` reaction time 10 µs, main.tex:75 — ⚠ the paper *defines* it to include decoding, so this key is the reaction time, not a decoder |
+| `decoder_latency_ns: 10000` | `[paper]` reaction time 10 µs, main.tex:75 — the paper *defines* it to include decoding, so this key is the reaction time, not a decoder |
 | `gate1q/2q/measure/reset` | `[chosen]` 4×50 + 550 + 250 = 1000 ns = the paper's cycle |
 | `route_latency_ns: 1000` | `[chosen]` one cycle |
 | `max_parallel_gates: 12788` | `[repo]` one gate per patch — the preset's own comment says GE2021 quotes no control limit |
 | `decoders: 12788` | `[chosen]` one decoder per patch, the same "weakest bound that is not a fiction" reasoning |
 | `qubit_routing_bandwidth` | **omitted — not applicable.** GE2021 is planar: lattice surgery merges neighbouring patches and no qubit physically moves, so routing is paid in AREA (`routing_height = 6` is itemised in the paper), not in a movement rate. Charging a movement bandwidth here would double-count. |
-| `classical_data_bandwidth: 9309664` | **bits/µs.** `[repo]` 12788 patches × 728 checks/round at 1 round/µs — ⚠ but see §7c: this is the load the board *generates*, so as a ceiling it cannot bind |
+| `classical_data_bandwidth: 9309664` | **bits/µs.** `[repo]` 12788 patches × 728 checks/round at 1 round/µs — but see §7c: this is the load the board *generates*, so as a ceiling it cannot bind |
 
-⚠ **Recompile at `-d 27` before using this block.** At the CLI default d=3 it describes a different
+**Recompile at `-d 27` before using this block.** At the CLI default d=3 it describes a different
 machine, and `factory_qubits` would change with it.
 
 #### Gidney2025 — cycle 1 µs, reaction 10 µs, d = 25
@@ -814,15 +814,15 @@ machine, and `factory_qubits` would change with it.
 
 | key | source |
 |---|---|
-| `qubits: 897864` | `[paper]` main.tex:1174, the total the "<1M qubits" headline rounds — ⚠ **PHYSICAL qubits**, and the key is `maxPatches`, logical slots. See §3.6; at 1352 physical per hot patch this is ~664 patches |
+| `qubits: 897864` | `[paper]` main.tex:1174, the total the "<1M qubits" headline rounds — **PHYSICAL qubits**, and the key is `maxPatches`, logical slots. See §3.6; at 1352 physical per hot patch this is ~664 patches |
 | `factories: 6` | `[paper]` six CCZ factories, main.tex:1170, 1192 |
 | `magic_state_latency_ns: 150000` | `[paper]` 150 rounds per CCZ per factory. With `factories: 6` the floor `ceil(magic/6) × 150000` reproduces the paper's own system rate of one CCZ per 25 µs |
 | `decoder_latency_ns: 10000` | `[paper]` reaction time 10 µs |
 | `gate1q/2q/measure/reset` | `[chosen]` same cycle as GE2021, so the same profile |
 | `max_parallel_gates`, `decoders: 664` | `[chosen]` one per hot patch |
-| `classical_data_bandwidth: 414336` | **bits/µs.** `[derived]` 664 hot patches × 624 checks/round at 1 round/µs. ⚠ **Corrects an arithmetic error in an earlier draft of this table**, which used GE2021's 728 checks; at d=25 the rotated patch has d²−1 = 624. `qubit_routing_bandwidth` omitted, planar, as above. |
+| `classical_data_bandwidth: 414336` | **bits/µs.** `[derived]` 664 hot patches × 624 checks/round at 1 round/µs. **Corrects an arithmetic error in an earlier draft of this table**, which used GE2021's 728 checks; at d=25 the rotated patch has d²−1 = 624. `qubit_routing_bandwidth` omitted, planar, as above. |
 
-⚠ **The factory footprint is stated and we are not using it**: 3 × 4 hot patches = 16,224 physical
+**The factory footprint is stated and we are not using it**: 3 × 4 hot patches = 16,224 physical
 qubits per factory (main.tex:1170, 1186). That is the `factory_qubits` §2b.2 asks for, and it is
 1.4× larger than GE2021's whole bank per factory.
 
@@ -856,14 +856,14 @@ The paper explores a space/time family, so it needs **two** blocks. Both use the
 | `qubit_routing_bandwidth: ??` | **qubits/µs, and this is THE key quantity for this paper — stated nowhere.** CainXu is reconfigurable: atoms physically move, and :240 concedes transport governs by offering *"transport speeds potentially hundreds of times faster"*. Unlike the planar papers this cannot be omitted as paid-in-area. Tier 5. |
 | `classical_data_bandwidth: ??` | **bits/µs.** Derivable in principle from `(n−k)` checks per block over the 1 ms cycle, but its code is per-block qLDPC rather than per-patch surface, so the Tier 4 formula in §7b does not apply unchanged. |
 
-⚠⚠ **`derivedCycleNs` DOES NOT APPLY TO THIS PAPER.** `surfaceGateLayers = 4` is documented at
+**`derivedCycleNs` DOES NOT APPLY TO THIS PAPER.** `surfaceGateLayers = 4` is documented at
 `Machine.lean:288-293` as *"a property of the code, not of the machine — the standard surface
 syndrome round is four CNOT layers, one per corner of a weight-4 check … a code with a different
 check weight would need its own."* CainXu is a lifted-product qLDPC stack. So the four latencies
 above reproduce the right **cycle total** but their decomposition is fiction, and `cycle_is_derived`
 would be the wrong theorem to prove about this machine. This is a schema gap, not a value gap.
 
-⚠⚠⚠ **The repo's CainXu headline is wrong twice, and the paper says so plainly.**
+**The repo's CainXu headline is wrong twice, and the paper says so plainly.**
 `FormalRV/Audit/CainXu2026/Semantic/Reports/PreviousOverview.md:3` claims *"RSA-2048 in ~10,000 physical qubits, in ~1 week."*
 The paper's own macros (main.tex:79-84) read `\trsaspace = 4x10^4 days`, `\trsabalanced = 1x10^4
 days`, `\trsatime = 97 days`, and main.tex:164 says RSA-2048 *"constructions using 11,000 to 14,000
@@ -926,7 +926,7 @@ the readout, the classical link and the decoder —
 Neither may be declared. **A machine block states what the hardware IS; everything a code or a
 protocol makes of it is computed.**
 
-★ And the payoff is not tidiness. A declared `reaction_ns: 10000` is inert — a constant nobody can
+And the payoff is not tidiness. A declared `reaction_ns: 10000` is inert — a constant nobody can
 contradict, which is exactly how the papers use it. **Derived**, it makes `classical_data_bandwidth`
 bind: under-provision the link and the loop lengthens, and every reaction-limited operation with it.
 The rate discipline §7d wants arrives as a consequence of refusing to declare a derived quantity.
@@ -946,7 +946,7 @@ check weight would need its own."* CainXu's lifted-product blocks do not have we
 so: 20 CNOT layers at the 200 ns the paper quotes for today's experiments is 4 µs, **0.4% of its
 1 ms cycle**. A key that pins 0.4% of the quantity is not the one to make mandatory.
 
-⚠ **The corollary is a warning about our own wish list.** The six quantities §2b asks for would
+**The corollary is a warning about our own wish list.** The six quantities §2b asks for would
 force CainXu to declare a 200 ns number governing 0.4% of its runtime, while never once asking for
 the atom-rearrangement time that governs essentially all of it. A schema is platform-parochial
 exactly when it makes the fast platform's irrelevant number mandatory and has no field at all for
@@ -981,7 +981,7 @@ removed `d` deliberately); stated here so nothing re-adds it.
 | `factory_qubits` *(§2b.2)* | `total` | 91 tiles | 3×4 patches = 16 224 | 367 per block |
 | `magic_state_latency_ns` | `ns` | 135 000 | 150 000 | 120 000 000 |
 
-⚠⚠ **LOOK AT THE THREE RIGHT-HAND COLUMNS. Almost every machine primitive is "not stated" by every
+**LOOK AT THE THREE RIGHT-HAND COLUMNS. Almost every machine primitive is "not stated" by every
 paper — and that is the finding, not a problem with the table.** What the papers *do* state (a
 cycle, a reaction time) are **Tier 3 derived quantities**. A paper that gives a cycle and a reaction
 time has published two *consequences* of its machine without publishing the machine. That is the
@@ -1006,14 +1006,14 @@ all four — declare a defensible bound and say it is ours.
 | syndrome arrival rate | `patches × checksPerRound × 1000 / cycle` | **9 309 664** bits/µs |
 | factory rate | `factories / magic_state_latency_ns` | one CCZ per 4.8 µs |
 
-★ **The control-loop latency being derived is the load-bearing change.** As a declared constant it
+**The control-loop latency being derived is the load-bearing change.** As a declared constant it
 was inert — a number nobody could contradict. Derived from `measure_ns`, `classical_data_bandwidth`
 and `decoder_latency_ns`, it makes the classical link **bind**: an under-provisioned bandwidth
 lengthens the loop, the loop lengthens every reaction-limited operation, and the runtime moves. That
 is exactly the rate discipline §7d says the papers apply to factories and withhold from the decoder
 — and it arrives for free, as a consequence of refusing to let a derived quantity be declared.
 
-⚠ `gateLayers` must come from the `CodeSpec`, not the constant 4. `surfaceGateLayers = 4` is the
+`gateLayers` must come from the `CodeSpec`, not the constant 4. `surfaceGateLayers = 4` is the
 weight-4 surface value; a lifted-product block has its own, which is why the cycle formula gave a
 fiction for CainXu in §6e.
 
@@ -1021,7 +1021,7 @@ fiction for CainXu in §6e.
 
 | key | why it cannot be derived |
 |---|---|
-| **`decoder_bandwidth`** *(new)*, **bits per µs** — how much syndrome data the decoder can RETIRE per unit time | a property of the classical hardware and algorithm, not of the code. ⚠ Distinct from `classical_data_bandwidth`: that is the LINK's carrying capacity, this is the DECODER's processing capacity. Both are bits/µs and both are needed — a fast link feeding a slow decoder backs up exactly as badly as the reverse. |
+| **`decoder_bandwidth`** *(new)*, **bits per µs** — how much syndrome data the decoder can RETIRE per unit time | a property of the classical hardware and algorithm, not of the code. Distinct from `classical_data_bandwidth`: that is the LINK's carrying capacity, this is the DECODER's processing capacity. Both are bits/µs and both are needed — a fast link feeding a slow decoder backs up exactly as badly as the reverse. |
 | **`transport_ns`** *(new, reconfigurable platforms)* — time per rearrangement layer | a property of the atom optics; CainXu:240 concedes it governs, and quantifies nothing |
 
 ### §7c. Our own model repeats the asymmetry it would criticise
@@ -1041,10 +1041,10 @@ set to its own demand is not a ceiling.
 This is worth stating plainly in our own document, because it is the same shape as the gap in the
 papers: the quantity is named, given a number, and never made to carry a constraint.
 
-⚠ There is also a live units hazard, already documented at `Spec.lean:1036-1040`:
+There is also a live units hazard, already documented at `Spec.lean:1036-1040`:
 `syndromeBandwidth` is *checks per cycle*, `opSyndromeRate` computes *bits per µs*, and the two
 coincide only because one check is one bit and this corpus runs at 1 cycle = 1 µs. **CainXu runs at
-1 cycle = 1 ms** — ⚠ **precision: its LISTING does not.** All 30 `# cycle` lines in this corpus read
+1 cycle = 1 ms** — **precision: its LISTING does not.** All 30 `# cycle` lines in this corpus read
 `1000 ns`, `CainXu2026.sysprog:1` included, because every listing is compiled at the default
 (§6a). The 1 ms is the *paper's* machine. So the coincidence has not broken yet; it breaks the
 moment CainXu's real machine is declared, and every bandwidth comparison is then off by 1000×. **`classical_data_bandwidth`, in bits/µs** (§2b.4) must land before,
@@ -1072,7 +1072,7 @@ The same obligation for the decoder is one line of the same form — arrival rat
 against `decoder_bandwidth` (Tier 5, declared). **The technique is the authors' own; only the
 consumer is different.**
 
-⚠ **State the obligation carefully or it is a slogan.** "The backlog grows without bound" is a claim
+**State the obligation carefully or it is a slogan.** "The backlog grows without bound" is a claim
 about `arrival / service < 1`. But the loop latency is a **deadline**, not an average, so a mean-rate
 condition is necessary and not sufficient — a real statement needs the service-time tail, not just
 the mean. Until that is written, the honest form of the obligation is the weak one: *this listing
@@ -1141,7 +1141,7 @@ already exactly what `opSyndromeRate` does for the classical side (`bandBits o.r
 `opHoldNs`). The routing side needs the same function with the qubit-width of a `route`'s operands
 as the payload. One shape, two instances.
 
-⚠ **`qubit_routing_bandwidth` is per-architecture, and that is the point of §7a.3.**
+**`qubit_routing_bandwidth` is per-architecture, and that is the point of §7a.3.**
 
 * **Planar surface machines (GE2021, Gidney2025): omit it.** Lattice surgery merges neighbouring
   patches; no qubit physically moves. Routing is paid in **area** — GE2021 itemises
@@ -1187,7 +1187,7 @@ generic parse error:
 | `route_latency_ns: 1 us` | **accepted, converted to 1000** | same dimension, exact integer conversion |
 | `gate2q_ns: 1500 us` where ns precision is needed | **REFUSED — lossy conversion** | see below |
 
-**⚠ CONVERSION IS ALLOWED ONLY WHEN IT IS EXACT.** `us` → `ns` multiplies by 1000 and always is;
+**CONVERSION IS ALLOWED ONLY WHEN IT IS EXACT.** `us` → `ns` multiplies by 1000 and always is;
 `ns` → `us` divides and usually is not. A conversion that rounds is refused rather than truncated,
 because silent rounding is the same class of defect as the silent unit mismatch this whole change
 exists to prevent. If that proves annoying in practice the answer is to write `ns`, not to relax the
@@ -1196,7 +1196,7 @@ rule.
 **WHAT THIS BUYS, CONCRETELY.** `Spec.lean:1036-1040` already documents that `syndromeBandwidth` is
 *checks per cycle* while `opSyndromeRate` computes *bits per µs*, and that the two coincide only
 because one check is one bit and this corpus runs at 1 cycle = 1 µs. **Both halves stop being true
-at the 1 ms cycle CainXu's paper specifies** — ⚠ not at its listing, which is still compiled at the
+at the 1 ms cycle CainXu's paper specifies** — not at its listing, which is still compiled at the
 1 µs default like all 30 in the corpus (§6a), so the hazard is pending rather than live. Today nothing in the language can express the difference, so
 the mismatch lives in a docstring and is discovered by reading. With units in the syntax it is a
 refusal at parse time, on the listing that has the problem.
@@ -1258,7 +1258,7 @@ latencies stay **required**. Remaining work is mechanical: generalise `gateLayer
 `transport_ns` (§7b Tier 5) are the two quantities no paper states and none can derive; adding them
 is what makes the omission visible rather than assumed.
 
-⚠ **`physical_error_rate` is deleted, not deferred.** It is a property of the *physics and the code*
+**`physical_error_rate` is deleted, not deferred.** It is a property of the *physics and the code*
 — it is what sets the distance — and `d` is already deliberately excluded from this block for the
 same reason (`machineTunables`: *"a code distance is a QEC-layer parameter and the system layer
 knows hardware latencies and service capacities, not codes"*). Adding it would have reopened exactly

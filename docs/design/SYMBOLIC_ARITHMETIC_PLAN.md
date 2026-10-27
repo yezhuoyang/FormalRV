@@ -854,7 +854,7 @@ separate worktree with its own build cache, so nobody's build broke while it was
 - The layer methods (`prettyP freeVars arrSyms subst avoidsVar`) stay real definitions under
   `GExpr`, with their recursion written qualified, and get reducible aliases
   `_root_.FormalRV.Symbolic.NExpr.m` with an `NExpr`-typed binder: a pattern-bound subterm of
-  `.add a b` is typed `NExpr`, so `a.freeVars` looks up `NExpr.freeVars`.  ⚠ NO alias for
+  `.add a b` is typed `NExpr`, so `a.freeVars` looks up `NExpr.freeVars`.  NO alias for
   `pretty`: the `.qec` dialect has its own `IdxExpr.pretty`, so a `.pretty` on a subterm of
   unknown layer fails loudly and is qualified by hand rather than picking a dialect silently.
 - `simp only [GExpr.eval, …]` unfolds the abbreviation and stops; `scripts`-side rewriter
@@ -936,7 +936,7 @@ conflict hunk was read; the resolution is by file, recorded in `merge_to_main.py
   `System/Compile`): the worktree side — the main tree's uncommitted hunk there is another agent's
   `tableMax` constructor and its arms, which the one carrier already carries.  Their one-line
   print change (`fmt 31` on the right operand of `^`) is re-applied on top so that nothing of
-  theirs is lost; ⚠ it is out of step with the committed `RenderCheck` pin `2^k^2`, which is
+  theirs is lost; it is out of step with the committed `RenderCheck` pin `2^k^2`, which is
   therefore red in the main tree before and after the merge — their pin to update, not mine;
 - audit modules and `RelocAdderBasis`, where they changed the same lines (fuel bumps, `[]` →
   `aenv`, deleted blocks) and my side only respelled a `GExpr.eval` in a lemma list: their side,
@@ -955,7 +955,7 @@ added (`Core/Symbolic/ToExpr.lean`), one removed (`QParamQEC/NExprBridgePins.lea
 conflicts left.  The OCaml compiler builds and its test suite passes in the main tree
 (`opam exec --switch=4.14.1 -- dune build && dune test`).
 
-⚠ **An incident, fully reversed.**  `simp_only_augment.py` was first run over the main REPO ROOT
+**An incident, fully reversed.**  `simp_only_augment.py` was first run over the main REPO ROOT
 and touched 3,217 files, most of them other agents' SHA-pinned draft packages under `tmp/`; a
 verified inverse (`unaugment_tmp.py`: the v1 forward rewrite of the restored text must equal the
 current text byte for byte, with the committed blob as fallback for copies) put every one of them
@@ -981,7 +981,7 @@ stated).  Every `simp`/`simpa`/`simp_all`/`dsimp` list that spelled the twelve e
 1,664 lists in 812 files, most of them written by the migration's own rewriter — now says
 `simp only [nexpr_eval, …]` (`collapse_simpset.py`, innermost lists first).
 
-★ The set is EXACTLY the equations.  The companions that ride along in those lists
+The set is EXACTLY the equations.  The companions that ride along in those lists
 (`List.find?_cons`, `Option.getD_some`, `Nat.zero_add`, `GPred.eval`, `NExpr.subst`, measured at
 139/108/102/93/75 occurrences) were deliberately left out and left explicit: putting them in the
 set would have made 1,600 other lists rewrite further than they did, and the point of this step
@@ -1011,7 +1011,7 @@ audit modules are their owners' to retire.
 
 **B. The opt-in companion set `nexpr_env`** (`EvalSimpEnv.lean` registers it, `EvalSimpEnvSet.lean`
 tags the association-list lookup lemmas, the three `Nat` identities and the four lookup facts).
-⚠ Measured limit: putting it into an EXISTING `simp only` list rewrites further than the original
+Measured limit: putting it into an EXISTING `simp only` list rewrites further than the original
 did, and a `show` pattern downstream stops matching (two proofs in `Ex1_ParallelH`).  So the set is
 for new proofs and for lists with no shape-sensitive successor; the mechanical collapse stays at
 `nexpr_eval` exactly.  In the two Examples files with the most evaluation (`Grover/GadgetSpec`,
@@ -1025,7 +1025,7 @@ never been built — other lanes' untracked modules (`Audit/CompilationApproxima
 owners build them; the respellings are in place, the rest is unknown.  Registering a lane in the
 root import is the owner's call and is what would put it under the full build's guarantee.
 
-⚠ **Incident, and the rule it re-taught.**  A targeted `lake build` started while the full round 5
+**Incident, and the rule it re-taught.**  A targeted `lake build` started while the full round 5
 was running clobbered 15 oleans (`failed to open file … CircMzFragment.olean`); the round had to be
 repeated.  One lake build at a time on the shared cache.
 
@@ -1077,7 +1077,7 @@ a difference; the parse/print round trip is verified per row).  What remains rep
 authored text the compiler carries verbatim by contract (`define hIter … (1 - (n % 2))`, the
 rotation angle `pi/2^(j+1)`, `assumes |u⟩_q[base+1+k]`, `ensures ω(…, 2^(k+2))`) — the author's
 `.prog` spelling, not the compiler's; canonicalising spec text would change proof-pinned
-statements and is a separate ruling.  ★ Forms such as `1 - (1 - (n - 1))` and `b - cw + (cw - b)`
+statements and is a separate ruling.  Forms such as `1 - (1 - (n - 1))` and `b - cw + (cw - b)`
 in the regenerated listings are the normaliser's own residuals (the indicator of `n ≥ 2`, the
 indicator of `b ≠ cw`), not junk: `1 - (1 - (x - (x + 1) + 1))` DOES collapse to `1`.
 

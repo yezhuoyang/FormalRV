@@ -19,7 +19,7 @@ you prove it, and how does a reviewer tell mechanically that you did.
 | candidate | covers reversible arithmetic | covers QFT (`H`,`Rz`) | covers measurement (`measure`,`cif`) | verdict |
 |---|---|---|---|---|
 | `Circ.toGate?` → `Gate` | **yes** | **no** (`GateLang.lean:1039`) | **no** (`:1039`) | **helper + proved projection** |
-| `Circ.toBaseCom` → `BaseCom` | yes | yes | yes | **★ CANONICAL** |
+| `Circ.toBaseCom` → `BaseCom` | yes | yes | yes | **CANONICAL** |
 | `Circ.elab` → `List Instr` | yes (as data) | yes (as data) | yes (as data) | **DELETE — zero consumers** |
 
 `Circ.toGate?` returns `none` on `.H`, `.Rz`, `.measure`, `.cif`, `.call`, `.prim`, `.inv`
@@ -39,7 +39,7 @@ Two independent facts, both shipped:
    `match b.toGate? env aenv with … some (Com.embedU (Gate.toUCom dim (gateShift off g')))`.
    The allowlist already tags it `CANONICAL-HELPER` for this reason.
 
-2. **★ THE BRIDGE ALREADY EXISTS AND IS PROVED.** The earlier claim that `Gate`-level results were
+2. **THE BRIDGE ALREADY EXISTS AND IS PROVED.** The earlier claim that `Gate`-level results were
    stranded is refuted by
    `FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean`:
 
@@ -79,7 +79,7 @@ Two independent facts, both shipped:
 > and gains a second, documented role: *the reversible-classical projection of the canonical
 > lowering*, reached by `straightLine_collapses`. Nothing already proved on `Gate` is reproved.
 > `Circ.toGate` and `Circ.toGate!` remain **LEGACY** — they are the *total* variants, and totality
-> is the vacuity generator, not the `Gate` IR. ⚠ **CORRECTION 2026-08-13:** only `toGate!` was
+> is the vacuity generator, not the `Gate` IR. **CORRECTION 2026-08-13:** only `toGate!` was
 > retirable (zero consumers; deleted). `Circ.toGate` remains in use and is a migration, not a deletion.
 
 ### 0.3 `Circ.elab` — ✅ DELETED 2026-08-13. It had zero consumers. (Analysis below stands.)
@@ -118,7 +118,7 @@ call sites across four modules in the root build closure (`GidneyWeld.lean`, `GE
 `GidneyWeld.cmp:191` uses `a.length`/`b.length`/`a[i]?`, `Gidney2025Direct.xzOn:3605` uses
 `l.zip (Instr.X 0 :: l)`. Their four allowlist entries stay `LEGACY` and stay out of the proof path.
 
-⚠ Deleting `Elaborate.lean` also deletes `Circ.measSlots` (`:111`), `Circ.cifRecoheres` (`:176`) and
+Deleting `Elaborate.lean` also deletes `Circ.measSlots` (`:111`), `Circ.cifRecoheres` (`:176`) and
 `Circ.cifSlotSafe` (`:198`), which have zero theorems and only `#guard`s. If `measSlots` is wanted,
 restate it in `GateLang.lean` — `GateLang.lean:789` promises the name in prose already.
 
@@ -201,12 +201,12 @@ restate it in `GateLang.lean` — `GateLang.lean:789` promises the name in prose
 ### The one-call entry points
 
 ```lean
--- ★ CORRECTNESS, unitary fragment.  Lang/Unitary.lean:295.  elab ⨟ toBaseCom ⨟ comUnitary.
+-- CORRECTNESS, unitary fragment.  Lang/Unitary.lean:295.  elab ⨟ toBaseCom ⨟ comUnitary.
 noncomputable def circUnitary? (dim : Nat) (c : Circ)
     (env : VarEnv := []) (off : Nat := 0) (genv : GadgetEnv := []) (aenv : ArrEnv := [])
     (fuel : Nat := depth c) : Option (BaseUCom dim)
 
--- ★ RESOURCE.  Lang/Unitary.lean:700.  Fuel default is 0 — DELIBERATELY the opposite (see §D).
+-- RESOURCE.  Lang/Unitary.lean:700.  Fuel default is 0 — DELIBERATELY the opposite (see §D).
 def circCostSym? (c : Circ) (env : VarEnv := []) (genv : GadgetEnv := []) (aenv : ArrEnv := [])
     (fuel : Nat := 0) : Option CostExpr
 ```
@@ -230,7 +230,7 @@ groundness guard ❷ is needed for a different reason than people assume; see §
 not make `Circ.instantiate` partial.**
 
 ```lean
-/-- ★ THE CANONICAL LAYER-1 ENTRY POINT.  `some` iff elaboration actually FINISHED. -/
+/-- THE CANONICAL LAYER-1 ENTRY POINT.  `some` iff elaboration actually FINISHED. -/
 def elabG (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv) (c : Circ) : Option Circ :=
   let c' := elabAt genv aenv fuel env c
   if isGround c' then some c' else none
@@ -252,7 +252,7 @@ It does **not** primarily buy fuel-starvation detection, and saying so would be 
 `toBaseCom!` (the wrapper that turned that refusal into a theorem about the identity) was deleted
 today. What `elabG` buys is three things the guard set cannot give:
 
-1. **★ ENVIRONMENT INDEPENDENCE — the load-bearing one.** A ground circuit's indices are all `.lit`,
+1. **ENVIRONMENT INDEPENDENCE — the load-bearing one.** A ground circuit's indices are all `.lit`,
    so `GExpr.eval` ignores both environments. Therefore (gap **M2**)
 
    ```lean
@@ -296,7 +296,7 @@ Layering permits it: `Lang/Elab.lean` imports only `GateLang` + `ProofGate`, so 
 with the adapter column. The eight per-stage `rfl`s at `IdealQFT/Semantics.lean:291-307` extend at
 the same cost — `isGround` is one extra structural traversal.
 
-⚠ One honest asymmetry: `isGround` **accepts** `.prim` with literal args (`Elab.lean:337`), where the
+One honest asymmetry: `isGround` **accepts** `.prim` with literal args (`Elab.lean:337`), where the
 guard set refuses it twice over. So the strengthened conjunction is the right object; neither
 conjunct subsumes the other.
 
@@ -453,7 +453,7 @@ computed. Non-vacuity controls: `control_forRange_touches_twelve` `:404` /
 `rot`, `meas`) with no layering, and there is no `Circ → layers` function in the tree. A depth entry
 point cannot be a wrapper over `costSymN`: it needs a schedule, and a schedule needs `Circ.wires` per
 node plus a disjointness/`Nodup` rule. `WiresFootprint` supplies the wire side; the layering does
-not exist. ⚠ `SPEC_NORM.md` §4 makes depth mandatory in every `R` line, so **every R-spec in the tree
+not exist. `SPEC_NORM.md` §4 makes depth mandatory in every `R` line, so **every R-spec in the tree
 is currently incomplete on its depth clause**.
 
 ---
@@ -576,7 +576,7 @@ theorem circUnitary?_isSome_of_source' {dim : Nat} (c : Circ) (env off genv aenv
     (hl : lowerReady (elabAt genv aenv fuel env c) = true) :
     (circUnitary? dim c env off genv aenv fuel).isSome = true
 ```
-⚠ `lowerReady`'s `.ctrl` arm admits only `.Rz` bodies (`ctrlRz`, `CircBaseComBridge.lean:357`), so
+`lowerReady`'s `.ctrl` arm admits only `.Rz` bodies (`ctrlRz`, `CircBaseComBridge.lean:357`), so
 this covers the phase-ladder shape but not a general controlled gadget. Widening `lowerReady`'s
 `.ctrl` arm to "`toGate?`-able and `ctrlBy`-able" is noted as a local change at
 `CircBaseComBridge.lean:694-696`.

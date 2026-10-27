@@ -36,11 +36,11 @@ A transplanted row owes exactly four things. Two of them are now free.
 
 under the block's own binders. Nothing else.
 
-⚠ **`enc` is the state the GADGET's circuit is applied to — not the pipeline's input.** For
+**`enc` is the state the GADGET's circuit is applied to — not the pipeline's input.** For
 `majChainInv` the `assumes` is the MID state, so `enc = Gate.applyNat cuccaro_maj_chain (input_F …)`.
 Getting this wrong is the first thing that goes wrong.
 
-⚠ `enc` must be written as a function of the CONTEXT, because the binder values live there:
+`enc` must be written as a function of the CONTEXT, because the binder values live there:
 `fun c' => … (toN (SExpr.evalF de fuel c' (.var "u"))) …`. After `intro`, normalise it with one
 `have henc : … cc = …` proved by `simp only [valN_toN …]`, then `rw [henc]` **inside each branch** —
 `underBinders … []` is only defeq to its body, so a `rw` before the `refine ⟨_,_⟩` finds nothing.
@@ -62,16 +62,16 @@ Getting this wrong is the first thing that goes wrong.
 Then a `chain_eq_*Gate` lemma matches the loop's recursion to the old chain's. All three so far had
 the same content: `q + 2*(k+1) = (q+2) + 2*k`.
 
-⚠ **THREE loop shapes, THREE different inductions.** `unrollAsc` appends at the end
+**THREE loop shapes, THREE different inductions.** `unrollAsc` appends at the end
 (seed-independent); `unrollHead` prepends and SHIFTS (generalise the trip function); `unrollDown`
 changes the SEED (generalise the seed) — and if the old chain peels the *other* end, you also need
 `downGate_succ_outer`.
 
-⚠ **A `_lower` pin is FUEL-SPECIFIC.** Inside a composite the same call elaborates at a lower fuel.
+**A `_lower` pin is FUEL-SPECIFIC.** Inside a composite the same call elaborates at a lower fuel.
 State cell lemmas at `F + k` where `k` is the body's DEPTH (`call`, `seq`, `seq`, leaf ⇒ `F+4`);
 `F+3` does not reduce.
 
-⚠ **Staging.** The elaborator emits `0 + (base + 2*(0+k))`, and `0 + x` is **not** defeq to `x`.
+**Staging.** The elaborator emits `0 + (base + 2*(0+k))`, and `0 + x` is **not** defeq to `x`.
 Take the `rfl` pin at the emitted form, then `simp only [Nat.zero_add]`, then `rfl`.
 
 ---
@@ -83,15 +83,15 @@ Take the `rfl` pin at the emitted form, then `simp only [Nat.zero_add]`, then `r
 name is untouched). `basisOf (.tensor l r) f = basisOf r (basisOf l f)`, so a tensor is read
 right-to-left.
 
-⚠ **It must be a FUNCTION equality, not "agrees on the cells I care about".** Off the band both
+**It must be a FUNCTION equality, not "agrees on the cells I care about".** Off the band both
 sides must also agree, and there they only do because of the block's own binder bounds
 (`u, v < 2^n`): past the band the corpus writes `false` while the old encoding keeps reading
 `v.testBit …`. **Drop the binder bound and the lemma is FALSE, not merely unprovable.** This has
 been load-bearing in three separate lemmas.
 
-⚠ The bands must EXACTLY tile the range. If they do not, the `funext` has an uncovered case.
+The bands must EXACTLY tile the range. If they do not, the `funext` has an uncovered case.
 
-⚠ For a MID-pipeline gadget the bridge also needs the old design's FRAME lemmas
+For a MID-pipeline gadget the bridge also needs the old design's FRAME lemmas
 (`cuccaro_maj_chain_frame_below` / `_above`) to say the circuit did not touch anything off-band.
 
 ---
@@ -120,10 +120,10 @@ rather than assumed.
 ## Finding the prior proof
 
 * Grep `FormalRV/Arithmetic/` for the gadget's shape, not its name.
-* ⚠ **Check for a sibling FILE before concluding it does not exist.** `cuccaro_maj_chain` is in
+* **Check for a sibling FILE before concluding it does not exist.** `cuccaro_maj_chain` is in
   `CuccaroFull.lean`; `cuccaro_maj_chain_inv` is in `CuccaroSQIRStyle.lean`. The first grep for the
   inverse came up empty.
-* ⚠ Look for the **bitwise** form as well as the decoded one — `cuccaro_target_val_testBit` /
+* Look for the **bitwise** form as well as the decoded one — `cuccaro_target_val_testBit` /
   `_read_val_testBit` (in `Adder/Cuccaro.lean`) are what the corpus's cells actually need, and they
   already existed.
 
@@ -136,7 +136,7 @@ block meant, `cuccaro_maj_chain_inv_after_chain_eq_id` was the content, and §12
 lowered it. `umaChainRev` needed one new lemma (the mid-state bridge). `majChain` needed three
 `define` value chains and reused everything else.
 
-⚠ The one thing that is *not* mechanical: **choosing the loop invariant.** In `prepConst` the
+The one thing that is *not* mechanical: **choosing the loop invariant.** In `prepConst` the
 partial state after `k` steps is `u` with only bits `< k` flipped, which is **not** the `ensures`
 value `xorN k u C` (that one zeroes the bits above `k`). Running the induction on the `ensures`
 value is false at every intermediate step.
@@ -166,7 +166,7 @@ applications of one lemma and no new semantics. §13 `toBaseCom_seq` does the ma
 
 ### 2. Every pin must be ENV-, ARG- and FUEL-general
 
-⚠ **This is what stops a shelf pin from being quotable.** Inlining literalises the arguments
+**This is what stops a shelf pin from being quotable.** Inlining literalises the arguments
 (`elab_call_idM`), so the inner statement reads `call "adder" [lit bits, lit B]` — not
 `[var "n", var "base"]` — and it elaborates in the CALLER's env.
 
@@ -175,11 +175,11 @@ in their own envs reduce to the same term in one step. A pin stated at LITERAL a
 ARBITRARY env is therefore definitionally equal to every spelling, and the specific pins become
 `pin_G … _ _`.
 
-⚠ `.seq` DECREMENTS fuel (`elab_seq` is `f+1 ↦ f`) and bodies parse RIGHT-nested as `s₁ ⨾ (s₂ ⨾ s₃)`.
+`.seq` DECREMENTS fuel (`elab_seq` is `f+1 ↦ f`) and bodies parse RIGHT-nested as `s₁ ⨾ (s₂ ⨾ s₃)`.
 From an outer `F+11` the three statements sit at `F+9`, `F+8`, `F+8`. One fixed fuel cannot serve
 all three positions.
 
-⚠ `Nat.add 0 k` does not reduce at symbolic `k`. State a chain pin with the `0 + k` the unroller
+`Nat.add 0 k` does not reduce at symbolic `k`. State a chain pin with the `0 + k` the unroller
 actually emits.
 
 ### 3. `Gate` LOCALITY (§12d) — the fact everything was really stuck on
@@ -188,7 +188,7 @@ The prior design's theorems are stated at ONE encoding (`cuccaro_input_F q_start
 is `false` on every wire outside the block. A composite's `assumes` is not: `condAdd` carries a
 `flag` qubit the block never touches but the state must remember.
 
-⚠ **`Gate.applyNat_congr` cannot bridge that gap** — it demands agreement on ALL of `[0, dim)`, and
+**`Gate.applyNat_congr` cannot bridge that gap** — it demands agreement on ALL of `[0, dim)`, and
 the two states differ exactly at `flag`. This is not obvious from either side, and it is the reason
 "just reuse the old proof" does not compose.
 
@@ -222,7 +222,7 @@ s₂  after the reused gate  →  `update (old theorem's output) extra …`    (
 s₃  after the uncompute    →  read the ensures cells off it pointwise
 ```
 
-⚠ **The binder and `requires` bounds are load-bearing at every step.** `input_F_a_congr` says the
+**The binder and `requires` bounds are load-bearing at every step.** `input_F_a_congr` says the
 encoding does not depend on the `a` register off the `a`-band — but only because BOTH candidates
 (`0` and `f * cst`) fit in `2^bits`, which needs `cst < 2^bits` from `requires` AND `f < 2` from the
 binder. Drop either and the bridge is FALSE past the band, not merely unprovable. That is now five

@@ -19,7 +19,7 @@ refutation changed the design.
 ⇒ The two layers are **not** merged. The apparent syscall overlap (`QECStmt.request` vs
 `SysOpKind.requestAncilla`) is the same word over two different index spaces.
 
-⚠ **Resource at QEC is nonetheless PHYSICAL.** Virtual index space, physical cost model. The
+**Resource at QEC is nonetheless PHYSICAL.** Virtual index space, physical cost model. The
 QEC→System arrow is placement + scheduling, not "becoming physical".
 
 ---
@@ -28,7 +28,7 @@ QEC→System arrow is placement + scheduling, not "becoming physical".
 
 ```
 codes:                                  # STATIC. Nothing is allocated.
-  Luck : 10000 x rotatedSurface(30)     # ⚠ the CONSTRUCTION, not "surface(30,30)" — §4.2
+  Luck : 10000 x rotatedSurface(30)     # the CONSTRUCTION, not "surface(30,30)" — §4.2
   M    :     1 x lp39                   # [[39,7,·]] — SEVEN logical qubits in ONE block
 
 ancillas A : unbounded                  # one supply, never data, never declared per-use
@@ -60,7 +60,7 @@ Evaluated from the tree's own definitions.
 `patchPhysQubits surface27 = 1457`.
 **BB:** uniform weight-6 checks ⇒ `cx=6n`, `phys=2n`.
 
-★ **The owner's BB-code point, confirmed:** one `extract` instruction, 62× different gate cost at
+**The owner's BB-code point, confirmed:** one `extract` instruction, 62× different gate cost at
 d=3 scale, determined *only* by stabilizer structure. It is **not** derivable from `(n,k,d)` — the
 stabilizer group must be in the program and in the resource.
 
@@ -124,7 +124,7 @@ cwidth 6. But its six `Z̄⊗Z̄` surgeries have `w = w₁+w₂`, so on `lp39`:
 * best layout — all weight-4: `w=8` → 7 ancillas each → **42**
 * worst layout — via the weight-10: `w=16` → 15 ancillas each → **90**
 
-⚠ **Same PPM program, >2× spread in QEC ancillas**, decided by the layout, which PPM does not record.
+**Same PPM program, >2× spread in QEC ancillas**, decided by the layout, which PPM does not record.
 
 ⇒ `docs/history/refactoring/REFACTOR_PLAN_LOWER_LAYERS.md` §3.4's `AnchoredVia (φ : P_src → P_tgt)` is **impossible for this
 edge**. It must be `AnchoredVia (φ : Layout → P_ppm → P_qec)`.
@@ -147,7 +147,7 @@ surgery anc A[0 .. 102] rounds=7:        # ONE shared system
   ...                                     # up to 8 operators
 ```
 
-★ **An ancilla system has two kinds of qubit** — the paper's `54 data + 49 check` split. Ancilla
+**An ancilla system has two kinds of qubit** — the paper's `54 data + 49 check` split. Ancilla
 *data* carries the deformation chain; ancilla *check* measures the new stabilizers. Both physical,
 both counted. A flat `anc[i]` conflates them.
 
@@ -204,7 +204,7 @@ One layer down, `QECProg` — `skip | stmt | seq | forRange v lo hi body`
 
 ⇒ **Nothing here invents a resource model. It connects a surface to one that is built.**
 
-## 8.2 ⚠ THE CORRECTION: **ZERO** NEW CONSTRUCTORS, NOT THREE
+## 8.2 THE CORRECTION: **ZERO** NEW CONSTRUCTORS, NOT THREE
 
 **An earlier draft of this section said `QECProg` must gain `cond`, `ite` and `call`, mirroring
 `PPMSymN`. That was wrong, and it is worth recording why, because the mirror argument is seductive.**
@@ -232,7 +232,7 @@ Two things refute it:
      `Resource.stmtMerges` has always had its arm ("a `condMerge` opens exactly ONE seam"). There
      was never a missing node; there was a missing *production*.
 
-⚠ The `#`-prefixed binder is unwritable by construction: `#` opens a comment and `clean` strips it,
+The `#`-prefixed binder is unwritable by construction: `#` opens a comment and `clean` strips it,
 so no source line can name it and no user index can capture it — the same device as `.qppm`'s
 `idxVar = "#i"`.
 
@@ -246,7 +246,7 @@ so no source line can name it and no user index can capture it — the same devi
 (`QParamSpecQEC/Pins.lean:48`) still holds. The scoped form is what finally makes `allocs` a column
 that can read something other than 0.
 
-## 8.4 ⚠ FOUR MEASURED DEFECTS THIS EXPOSES — none of them the language
+## 8.4 FOUR MEASURED DEFECTS THIS EXPOSES — none of them the language
 
 1. **The QEC spec layer is outside the build graph.** `FormalRV/QEC.lean` imports neither
    `QParamSpecQEC.Spec`/`Pins` nor `QEC/Exercises/Corpus.lean`. Until `lake build FormalRV` reaches

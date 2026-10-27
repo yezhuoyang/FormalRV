@@ -44,7 +44,7 @@ and they go red, rather than the proof silently continuing to be about the old t
 **Write the pins first.** If a pin is not `rfl`, your reading of the parse is wrong and every
 downstream proof would have been built on it.
 
-### ⚠ Not everything pins by `rfl`
+### Not everything pins by `rfl`
 
 `shShorReq.outcomes = Outcomes.prPred shPred CmpOp.ge shBound` **is** `rfl`.
 `shPred.cBands = [(.lit 0, .var "m")]` **is not** — `cBands` recurses through `.app`'s argument

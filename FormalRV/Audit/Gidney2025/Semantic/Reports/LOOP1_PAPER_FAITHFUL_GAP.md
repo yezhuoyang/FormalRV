@@ -66,7 +66,7 @@ surgery unit (main.tex:1488). Lookup uncompute → X-measure ancillas → correc
 a **deferred** phaseup (main.tex:1563-1565).
 
 **Source cross-check — official Zenodo `facto/` read DIRECTLY** (`code.zip`, DOI
-10.5281/zenodo.15347487). ⚠ **Two incompatible Toffoli formulas coexist in the official code — a
+10.5281/zenodo.15347487). **Two incompatible Toffoli formulas coexist in the official code — a
 genuine unresolved inconsistency** (width convention or bug). Both are **preserved** (an earlier note
 of mine wrongly dismissed `black_box_costs` as "only a timing map" — it is not; it returns Toffoli
 counts):
