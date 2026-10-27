@@ -280,7 +280,7 @@ this example does not claim a completed noisy certificate for the saved ladder.
 Recheck those existing components from the repository root:
 
 ```sh
-lake build FormalRV.Examples.Primer.Proof FormalRV.Descent.Passes.LocatedNoise
+lake build FormalRV.Examples.Primer.Proof FormalRV.Descent.Passes.Noise.LocatedNoise
 ```
 
 ## Compilation pipeline

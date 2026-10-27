@@ -248,8 +248,8 @@ With the repository's pinned Lean toolchain and dependencies installed:
 ```sh
 lake build FormalRV.Examples.Primer.Proof FormalRV.Examples.Primer.Resource
 lake build FormalRV.Examples.Primer.MzPPMSpecSat
-lake build FormalRV.Compile.Passes.FusePassSound
-lake build FormalRV.Descent.Passes.LocatedNoise
+lake build FormalRV.Compile.Passes.Fuse.FusePassSound
+lake build FormalRV.Descent.Passes.Noise.LocatedNoise
 ```
 
 These targets check the stated proof components, not the hypothetical numeric

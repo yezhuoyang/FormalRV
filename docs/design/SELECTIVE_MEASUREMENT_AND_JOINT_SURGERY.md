@@ -186,9 +186,9 @@ selector's decode precedes the merge, through the existing `require_addressed_de
 
 ### 2.6 Lean: an additive leaf module
 
-`FormalRV/PPM/Semantics/SelectedMeasurement.lean` (namespace `FormalRV.PPM.Prog`) is not imported by the
-aggregator, so no existing module rebuilds. `lake build FormalRV.PPM.Semantics.SelectedMeasurement` succeeds
-(8 jobs, no warnings), and its theorems use only `propext` and `Quot.sound`:
+`FormalRV/PPM/Semantics/SelectedMeasurement.lean` (namespace `FormalRV.PPM.Prog`) was never imported by a
+build target and was archived with the other unbuilt modules in commit a3fb04978; restore it from there. Its
+theorems used only `propext` and `Quot.sound`:
 - `SelFactor`, `selectedProduct` and `stepSelected`: a selected measurement is the ground executor's own
   `measure` of the product selected by the outcomes recorded so far (§2.2).
 - `stepSelected_eq_measureSel`: with one selector group it steps exactly as `measureSel` (the X/Y readout of
