@@ -55,6 +55,13 @@ let () =
     Sysc_expand.explicit_maintenance := explicit;
     Gexpr.tight_division := true;
     replay_point i.Sysc.c5_units;
+    (* SYSC_REPLAY_C5_EXCEPT=a,b: C5 on every unit but these (a long paper C5 in parts) *)
+    (match Sys.getenv_opt "SYSC_REPLAY_C5_EXCEPT" with
+     | Some l ->
+         let skip = String.split_on_char ',' l in
+         Unix.putenv "SYSC_C5_UNITS" (String.concat "," (List.filter_map (fun (u : Sysc_ir.unit_) ->
+           if List.mem u.Sysc_ir.uname skip then None else Some u.Sysc_ir.uname) i.Sysc.c5_units))
+     | None -> ());
     let t0 = Unix.gettimeofday () in
     let r = Gexpr.with_physical_fold_cache (fun () -> Sysc.c5_run i) in
     Printf.printf "C5 allocation: %d separations proved, %d not proved, %.1f s\n" r.Sysc_keep.separations
@@ -126,14 +133,15 @@ let () =
    | Some out -> let oc = open_out_bin out in output_string oc (Sys_ast.render file); close_out oc
    | None -> ());
   (* SYSC_REPLAY_SPANS=a,b: only the span check on these units (a paper listing's full checks
-     take hours) *)
+     take hours); `program` in the selection checks the span arguments of the program's calls *)
   (match Sys.getenv_opt "SYSC_REPLAY_SPANS" with
    | Some l ->
        let only = if l = "*" then "program" :: List.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname) file.Sys_ast.gadgets
          else String.split_on_char ',' l in
        let sr = { Sysc_keep.span_proved = 0; span_not_compared = 0; span_open = [] } in
        let t0 = Unix.gettimeofday () in
-       Sysc_keep.c6_spans ~dur:(Sysc_keep.durations_of checked.Sysc.lmachine) ~only sr file.Sys_ast.gadgets;
+       Sysc_keep.c6_spans ~dur:(Sysc_keep.durations_of checked.Sysc.lmachine) ~only
+         ?program:(if List.mem "program" only then Some file.Sys_ast.body else None) sr file.Sys_ast.gadgets;
        Printf.printf "C6 spans (%s): %d proved, %d not compared, %d not proved, %.1f s\n" l
          sr.Sysc_keep.span_proved sr.Sysc_keep.span_not_compared (List.length sr.Sysc_keep.span_open)
          (Unix.gettimeofday () -. t0);
@@ -203,21 +211,28 @@ let () =
        List.iteri (fun i m -> if i < 3 then print_endline ("C6 VIOLATED: " ^ m)) (List.rev rep.Sysc_keep.c6_open);
        exit 3
    | None -> ());
-  (* SYSC_REPLAY_TRIPS=1 (every unit) or a,b (these units; `program` for the program): the
+  (* SYSC_REPLAY_TRIPS=1 (every unit), a,b (these units; `program` for the program) or -a,b (every
+     unit, the program included, but these): the
      cross-trip dependence check (F32), open items in full.  As in the compile, the span check
      of the same units runs first: it is what proves a declared-step loop's trips serial. *)
   (* under the physical fold cache, as the compile runs C6 (without it a replay of a
      sum-heavy unit took minutes where the compile took seconds) *)
   if Sys.getenv_opt "SYSC_REPLAY_TRIPS" <> None then Gexpr.with_physical_fold_cache (fun () ->
     let sel = Option.get (Sys.getenv_opt "SYSC_REPLAY_TRIPS") in
-    let only = if sel = "1" then None else Some (String.split_on_char ',' sel) in
+    let only = if sel = "1" then None
+      else if sel.[0] = '-' then
+        let skip = String.split_on_char ',' (String.sub sel 1 (String.length sel - 1)) in
+        Some (List.filter (fun n -> not (List.mem n skip))
+                ("program" :: List.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname) file.Sys_ast.gadgets))
+      else Some (String.split_on_char ',' sel) in
     let chosen n = match only with None -> true | Some l -> List.mem n l in
     let dur = Sysc_keep.durations_of checked.Sysc.lmachine in
     (let sr = { Sysc_keep.span_proved = 0; span_not_compared = 0; span_open = [] } in
      let t0 = Unix.gettimeofday () in
      (match only with
       | None -> Sysc_keep.c6_spans ~dur ~program:file.Sys_ast.body sr file.Sys_ast.gadgets
-      | Some l -> Sysc_keep.c6_spans ~dur ~only:l sr file.Sys_ast.gadgets);
+      | Some l -> Sysc_keep.c6_spans ~dur ~only:l
+                    ?program:(if List.mem "program" l then Some file.Sys_ast.body else None) sr file.Sys_ast.gadgets);
      Printf.printf "C6 spans (before trips): %d proved, %d not compared, %d not proved, %.1f s\n%!"
        sr.Sysc_keep.span_proved sr.Sysc_keep.span_not_compared (List.length sr.Sysc_keep.span_open)
        (Unix.gettimeofday () -. t0));
@@ -271,15 +286,25 @@ let () =
        [ Printf.sprintf "%d round-helper checks, %d representative alternatives"
            l.Sysc_listing.round_checks l.Sysc_listing.alternatives ])
    | None -> ());
+  (* SYSC_REPLAY_L2_EACH=1: L2 one unit at a time, each named on stdout before it runs (the
+     profile names a unit only when it ends: a unit that does not end shows here as the last) *)
+  let l2 only =
+    let d = Sysc_listing.demand ~only ~code:checked.Sysc.lcode ~data_family:checked.Sysc.lfamily
+        ~extent:checked.Sysc.lextent checked.Sysc.lqec file in
+    let line (u, k, h, w) = Printf.sprintf "`%s` %s: the listing has %s, the .qec demands %s" u k h w in
+    Printf.sprintf "%d units; %d entries equal the demand, %d exceed it, %d not proved, %d units without a demand"
+      d.Sysc_listing.units d.Sysc_listing.exact (List.length d.Sysc_listing.more)
+      (List.length d.Sysc_listing.unproved) (List.length d.Sysc_listing.unchecked)
+    :: List.map (fun x -> "NOT PROVED: " ^ line x) d.Sysc_listing.unproved in
   (match units "SYSC_REPLAY_L2" with
-   | Some only -> part "L2" only (fun () ->
-       let d = Sysc_listing.demand ~only ~code:checked.Sysc.lcode ~data_family:checked.Sysc.lfamily
-           ~extent:checked.Sysc.lextent checked.Sysc.lqec file in
-       let line (u, k, h, w) = Printf.sprintf "`%s` %s: the listing has %s, the .qec demands %s" u k h w in
-       Printf.sprintf "%d units; %d entries equal the demand, %d exceed it, %d not proved, %d units without a demand"
-         d.Sysc_listing.units d.Sysc_listing.exact (List.length d.Sysc_listing.more)
-         (List.length d.Sysc_listing.unproved) (List.length d.Sysc_listing.unchecked)
-       :: List.map (fun x -> "NOT PROVED: " ^ line x) d.Sysc_listing.unproved)
+   | Some only when Sys.getenv_opt "SYSC_REPLAY_L2_EACH" = Some "1" ->
+       part "L2" only (fun () -> List.concat_map (fun u ->
+         Printf.printf "L2 unit %s: started\n%!" u;
+         let t0 = Unix.gettimeofday () in
+         let r = l2 [ u ] in
+         Printf.printf "L2 unit %s: %.1f s\n%!" u (Unix.gettimeofday () -. t0);
+         List.map (fun l -> u ^ ": " ^ l) r) (List.filter (fun u -> List.mem u all_units) only))
+   | Some only -> part "L2" only (fun () -> l2 only)
    | None -> ());
   (* SYSC_REPLAY_L2B=a,b: the round-block check (L2b) on these units only.  SYSC_L2B_ALL=1 prints
      every call that is not proved, SYSC_L2B_TRACE=1 the operation it is not proved apart from *)
