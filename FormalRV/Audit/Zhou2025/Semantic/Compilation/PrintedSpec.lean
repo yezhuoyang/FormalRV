@@ -1,5 +1,5 @@
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.EndToEnd
-import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.ReadBaseEvent
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadBaseEvent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.PrintedSpec
 import FormalRV.Descent.Passes.Budget.RecycledReadoutBudget
 

@@ -1,7 +1,8 @@
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareLoadedPreparation
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTFamily
+import FormalRV.Audit.Semantic.Shared.Readout.Fourier.HoareIQFTFamily
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.HoareBindings
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
 
 /-!
 Coherent preparation contracts of the canonical GE2021 source. Both rows retain arbitrary

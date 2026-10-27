@@ -2,6 +2,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwVec
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Final
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRwCall
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.PrepareRunwaysRow
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -20,16 +21,6 @@ open GEFullStatePilot GEWordContract
 open Matrix
 
 /-! ### Bits of the register-triple words -/
-
-theorem rtw_bit (pb wb xw n ctrl PL : Nat) (t : Nat × Nat × Nat) (q : Nat) :
-    (rtwN pb wb xw n ctrl PL t).testBit q =
-      if ctrl ≤ q ∧ q < ctrl + 1 then true
-      else if xw ≤ q ∧ q < xw + n then t.1.testBit (q - xw)
-      else if wb ≤ q ∧ q < wb + PL then t.2.2.testBit (q - wb)
-      else if pb ≤ q ∧ q < pb + PL then t.2.1.testBit (q - pb) else false := by
-  unfold rtwN
-  simp only [testBit_setRegN, Nat.zero_testBit]
-  split_ifs <;> first | rfl | (simp; omega) | simp_all
 
 /-- the prepared word: coset `x.1.1` of `1`, coset `x.1.2` of `0`, exponent `x.2` -/
 def rwU4 (G cm P N pb wb xw n ctrl : Nat) (x : (Nat × Nat) × Nat) : Nat :=

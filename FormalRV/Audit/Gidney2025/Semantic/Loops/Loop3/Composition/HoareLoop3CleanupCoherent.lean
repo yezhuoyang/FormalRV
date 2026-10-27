@@ -1,4 +1,4 @@
-import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapSpectatorChain
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapSpectatorChain
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutFamily
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3RoundHandoff
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphCaller

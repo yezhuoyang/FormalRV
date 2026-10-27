@@ -1,7 +1,9 @@
-import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapContracts
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Cascade
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapContracts
 import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.PairSupport
+import FormalRV.Audit.Semantic.Shared.FullState.Arithmetic.Swap
+import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 
 /-! The full-register Gidney2025 `accYSwapG` row (the spectator form of GE2021 and CainXu2026,
 approved 2026-09-28), proved from the three parsed `cxCascade` rows alone.

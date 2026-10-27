@@ -1,7 +1,7 @@
 import FormalRV.Audit.Semantic.Shared.Lookup.FlatQROM
 import FormalRV.Audit.Semantic.Shared.Lookup.PhaseLeaf
 import FormalRV.Audit.Semantic.Shared.Lookup.UnaryReg
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.ParityRelease
+import FormalRV.Audit.Semantic.Shared.FullState.Core.ParityRelease
 import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 
 /-!

@@ -1,4 +1,5 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
+import FormalRV.Audit.Semantic.Shared.Lookup.PhaseAction
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

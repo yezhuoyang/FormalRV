@@ -1,6 +1,6 @@
 import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 import FormalRV.QParamSpec.Basis.Readout.ReadoutRecordFrame
-import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.SuccessEventBindings
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.SuccessEventBindings
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 
 /-!

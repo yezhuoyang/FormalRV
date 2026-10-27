@@ -65,8 +65,8 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareContrac
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareCoherent
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Compare
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LookupCompare
-import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapContracts
-import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapFullRow
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapContracts
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapFullRow
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareMzFramedRow
 import FormalRV.Audit.Gidney2025.Semantic.Preparation.HoarePrepContracts
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareForwardCallUse
@@ -77,7 +77,7 @@ import FormalRV.Audit.Semantic.Shared.Composition.HoareRules
 import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureSupport
 import FormalRV.QParamSpec.Hoare.Readout.Readout
 import FormalRV.Audit.Semantic.Shared.Composition.TableLayout
-import FormalRV.Audit.Semantic.Shared.Arithmetic.PhaseProducts.HoarePowerProductContracts
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoarePowerProductContracts
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.MaskedPhaseContractRegression
 import FormalRV.Audit.CainXu2026.Semantic.Bindings.HoareLayout
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFT
@@ -125,8 +125,10 @@ import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 import FormalRV.QParamSpec.Basis.Phase.PhaseTable
 import FormalRV.QParamSpec.Basis.Readout.IQFTUniform
 import FormalRV.Shor.EkeraHastad.NonzeroSuccess
-import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.SuccessEventBindings
-import FormalRV.Audit.Semantic.Shared.Preparation.CosetBoundary
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.SuccessEventBindings
+import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.SuccessEventBindings
+import FormalRV.Audit.CainXu2026.Semantic.Readout.Outcomes.SuccessEventBindings
+import FormalRV.Audit.Semantic.CrossPaper.Preparation.CosetBoundary
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
@@ -209,7 +211,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExpWriters
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareModExpPreparationHandoff
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTFamily
+import FormalRV.Audit.Semantic.Shared.Readout.Fourier.HoareIQFTFamily
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTPureBound
 import FormalRV.Audit.GidneyEkera2021.Semantic.Contracts.HoareContractChain
 import FormalRV.QParamSpec.Hoare.KrausForm
@@ -291,6 +293,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeResidueValue
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareRecordReuse
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.OutcomesChain
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3StepRow
+import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.TrivialCircuitFailsTheOutcomesColumn
 
 /-!
 # Build target `FormalRV.Targets.HoareContracts`

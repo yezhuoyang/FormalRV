@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Row
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedWords
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

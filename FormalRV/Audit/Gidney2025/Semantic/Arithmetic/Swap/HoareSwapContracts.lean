@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeContract
-import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapChain
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapChain
 
 /-! The two parsed swap rows are proved by consuming all three parsed cascade contracts.
 The intermediate coherent states and unchanged amplitudes are explicit. Since 2026-09-28 the

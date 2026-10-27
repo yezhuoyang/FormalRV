@@ -1,5 +1,5 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Composition.Requires
-import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Reference
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Semiclassical.Reference
 
 /-!
 # The multiplication of window `k`, at one runway piece

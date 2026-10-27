@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Readout.HoareLoop1ReadoutContract
-import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapCells
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapCells
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3OuterSyntax
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareAdderReadoutChain
 

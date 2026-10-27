@@ -9,7 +9,7 @@ Separate the post-measurement retained state from the probability assigned to ea
 [OutcomesChain](OutcomesChain.lean) reads the parsed `outcomes` event of the top row: the Ekerå–Håstad good-pair test at the two record words as recorded, the first nonzero (`source_event_iff`, `source_outcome_iff`). Since 2026-10-11 the program applies no `wordRev` to them (finding S14 of the [soundness audit](../../../../../../docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md)); `readout_reverse_eq` concerns the data wires of `gQftMeasure`, whose `ensures` keeps `wordRev`.
 
 <details>
-<summary>Proof modules (19)</summary>
+<summary>Proof modules (21)</summary>
 
 - [HoareAdderReadoutChain](HoareAdderReadoutChain.lean)
 - [HoareAnfReadoutRelease](HoareAnfReadoutRelease.lean)
@@ -30,6 +30,8 @@ Separate the post-measurement retained state from the probability assigned to ea
 - [HoareXReadoutWeights](HoareXReadoutWeights.lean)
 - [MzOutcomes](MzOutcomes.lean)
 - [OutcomesChain](OutcomesChain.lean)
+- [SuccessEventBindings](SuccessEventBindings.lean)
+- [TrivialCircuitFailsTheOutcomesColumn](TrivialCircuitFailsTheOutcomesColumn.lean)
 
 </details>
 

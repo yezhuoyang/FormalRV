@@ -1,6 +1,6 @@
 import FormalRV.Audit.Semantic.Shared.Preparation.SemiCoset.Step
 import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Hadamards
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Amplitudes
 
 /-!
 # The semiclassical coset preparation

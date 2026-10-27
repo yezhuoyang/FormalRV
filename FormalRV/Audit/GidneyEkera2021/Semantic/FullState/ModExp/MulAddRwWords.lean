@@ -1,6 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.PairAfter
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwWindow
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MarginalLoop
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -35,22 +36,9 @@ theorem rlaN_sum (P L g x y : Nat) : rlaN P L g x y = ∑ p ∈ Finset.range P,
   rw [list_sum_range]
   simp only [Nat.shiftRight_eq_div_pow]
 
-/-- window `k`'s entry of the pass's table, at the virtual word's window `k` -/
-def mrEnt (T : Nat → Nat) (P g L m pass nW tSize wE wM y e k : Nat) : Nat :=
-  T (((2 * m + pass) * nW + k) * tSize + e + 2 ^ wE * ((vwWordN P g L y >>> (k * wM)) % 2 ^ wM))
-
-/-- the target after the first `k` windows, each piece plus its share of the entries; at
-`k = numWinMul` the source define `rwPassSum` -/
-def mrAccN (T : Nat → Nat) (P g L m pass nW tSize wE wM x y e k : Nat) : Nat :=
-  ∑ p ∈ Finset.range P, ((x >>> (p * L)) % 2 ^ L + ∑ j ∈ Finset.range k,
-    (mrEnt T P g L m pass nW tSize wE wM y e j >>> (p * g)) % 2 ^ g) % 2 ^ L * 2 ^ (p * L)
-
 section Acc
 
 variable (T : Nat → Nat) (P g L m pass nW tSize wE wM x y e : Nat)
-
-theorem mrAcc_lt (k : Nat) : mrAccN T P g L m pass nW tSize wE wM x y e k < 2 ^ (P * L) :=
-  digits_lt (fun _ _ ↦ Nat.mod_lt _ (Nat.two_pow_pos L))
 
 theorem mrAcc_zero : mrAccN T P g L m pass nW tSize wE wM x y e 0 = x % 2 ^ (P * L) := by
   unfold mrAccN

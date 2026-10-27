@@ -1,5 +1,5 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Composition.Words
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Generic
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
 import FormalRV.Audit.Semantic.Shared.Preparation.SemiCoset.Loop
 
 /-!

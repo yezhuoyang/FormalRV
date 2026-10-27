@@ -1,6 +1,6 @@
 import FormalRV.QParamSpec.Hoare.MixAction
 import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
+import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
 
 /-!
 # From a measuring relabelling to a marginal action on words

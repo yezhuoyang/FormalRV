@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulAddRwCall2
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -19,17 +20,6 @@ open Matrix
 open scoped ComplexOrder
 
 section RMWords
-
-/-- the multiplication's `pBase` result (the source define `rwMulP`) -/
-def rmPN (T : Nat → Nat) (P g L wE wM x y e m nW tSize : Nat) : Nat :=
-  if m % 2 = 0 then
-    mrAccN T P g L m 1 nW tSize wE wM x (mrAccN T P g L m 0 nW tSize wE wM y x e nW) e nW
-  else mrAccN T P g L m 0 nW tSize wE wM x y e nW
-
-/-- the multiplication's `wBase` result (the source define `rwMulW`) -/
-def rmWN (T : Nat → Nat) (P g L wE wM x y e m nW tSize : Nat) : Nat :=
-  if m % 2 = 0 then mrAccN T P g L m 0 nW tSize wE wM y x e nW
-  else mrAccN T P g L m 1 nW tSize wE wM y (mrAccN T P g L m 0 nW tSize wE wM x y e nW) e nW
 
 def rmQN (T : Nat → Nat) (P g L pb wb ob az nZ ctrl eW m nW tSize wE wM z : Nat) : Nat :=
   setRegN (setRegN (mrClrN P L pb wb ob az nZ ctrl z) pb (P * L)

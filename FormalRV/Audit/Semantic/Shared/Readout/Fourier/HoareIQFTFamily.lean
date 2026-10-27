@@ -1,4 +1,3 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
 import FormalRV.QParamSpec.Basis.Coset.CosetReadout
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 import FormalRV.Verifier.ProofGate
@@ -34,7 +33,6 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (collectAmplitude sum_collectAmplitude)
 open Matrix
 

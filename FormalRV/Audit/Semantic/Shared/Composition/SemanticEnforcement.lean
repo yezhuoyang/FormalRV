@@ -1,16 +1,19 @@
-/-
-Regression controls for semantic contracts. A quantum-only cleanup assertion can
-hold for an idle circuit, so success must also be established through the parsed
-outcome column on normalized physical states. This file preserves that distinction
-and checks the actual nonzero-event shapes in all three source programs.
-
-GE2021's complete parsed semantic contract is now proved by
-`GidneyEkera2021.HoareSourceSemantic`; the controls here are not a current claim
-that its program outcome remains unproved.
--/
-import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
-import FormalRV.Audit.GidneyEkera2021.Semantic.Composition.SemanticProof
 import FormalRV.QParamSpec.Basis.Rail
+import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.ShorStatesAndHeadlineStatements
+import Mathlib.Algebra.Order.Ring.Star
+
+/-!
+# Regression controls: what an idle circuit satisfies
+
+A row whose `ensures` asks for the all-`|0⟩` register is satisfied by the empty circuit
+(`cskip_satisfies_allZero_row`), so a quantum-only cleanup assertion cannot establish success; the
+outcomes column on normalized states must. The multiplication contract stated as a circuit property is
+met by no identity (`no_identity_satisfies_MultiplyCircuitProperty`) and fixes the action
+(`MultiplyCircuitProperty_pins_the_action`); the all-zero Toffoli fails a Toffoli block
+(`zeroToff_fails_a_toffoli_block`). Gidney2025's top row as an instance is
+`Gidney2025/Semantic/Composition/SemanticEnforcement`; the three papers' outcomes shapes are checked in
+`Audit/Semantic/CrossPaper/Composition/SemanticEnforcement`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -23,7 +26,6 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open Matrix
-open FormalRV.Audit.Gidney2025.ResourceProof (gDefs gTopReq)
 
 /-! ## §1 A ROW WHOSE `ensures` IS ALL-`|0⟩` IS SATISFIED BY THE EMPTY CIRCUIT
 
@@ -55,7 +57,7 @@ theorem cskip_satisfies_allZero_row (b : SpecBlock) (de : DefEnv) (F : Nat) (c :
   rw [hbnd, hA, hE]
   exact key
 
-/-! ## §2 THE HEADLINE — INSTANTIATED AT `Gidney2025.prog`'s TOP-LEVEL BLOCK -/
+/-! ### Clearing wires keeps an all-zero assignment -/
 
 theorem setAt_false_fold : ∀ (ws : List Nat) (f : BasisFn), (∀ w, f w = false) →
     ∀ w, (ws.foldl (fun g u => setAt g u false) f) w = false
@@ -65,49 +67,6 @@ theorem setAt_false_fold : ∀ (ws : List Nat) (f : BasisFn), (∀ w, f w = fals
       by_cases hv : v = u
       · subst hv; simp [setAt]
       · simp [setAt, hv, hf v]
-
-/-- `gidney2025`'s `ensures` writer, as parsed. -/
-def gTopPost : Writer :=
-  .tensor
-    (.ketConst false (.strided .q
-      (((SExpr.var "dlogBase").add ((SExpr.lit 3).mul (.var "gradBits"))).add (.lit 1))
-      (((SExpr.var "dlogBase").add ((SExpr.lit 3).mul (.var "D"))).add (.lit 1)) (.lit 3)))
-    (.ketConst false (.strided .q ((SExpr.var "accBase").add (.lit 1))
-      (((SExpr.var "accBase").add ((SExpr.lit 3).mul ((SExpr.var "f").add (.lit 1)))).add (.lit 1))
-      (.lit 3)))
-
-/-- `gidney2025`'s `assumes` writer: the WHOLE register at `|0⟩`. -/
-def gTopPre : Writer := .ketConst false (.range .q (.lit 0) (.var "dim"))
-
-theorem gTop_binders : gTopReq.binders = [] := rfl
-theorem gTop_assumes : gTopReq.assumes = some { ket := .w gTopPre } := rfl
-theorem gTop_ensures : gTopReq.ensures = some { ket := .w gTopPost } := rfl
-
-/-- **THE EMPTY CIRCUIT SATISFIES `Gidney2025.prog`'s TOP-LEVEL ROW.**
-
-`hwires` is the ONLY hypothesis, and it is implied by the block's own `requires` (every wire
-the `ensures` names is a wire of the register).  Under it, `Com.cskip` — which computes NOTHING —
-discharges the semantic column of the paper's headline program.
-
-THIS IS NOT A DEFECT IN `specTriple`.  The obligation is exactly what the artifact wrote: the
-`ensures` names all-`|0⟩` bands and the `assumes` already put them at `|0⟩`.  **The artifact asks
-for cleanliness, so cleanliness is all a green row can mean.**  The algorithmic content lives in
-`outcomes` (`Pr[ehGoodPair(…)] ≥ 1/8`), which `specTriple` does not read — and in
-`MultiplyCircuitProperty`, which no `ensures` in the three papers currently names. -/
-theorem cskip_satisfies_the_gidney2025_row (F : Nat) (c : Ctx) (dim : Nat)
-    (hwires : ∀ p ∈ writerCells gDefs F c gTopPost, p.1 < dim) :
-    specTriple gTopReq gDefs F c dim Com.cskip := by
-  refine cskip_satisfies_allZero_row gTopReq gDefs F c dim gTopPre gTopPost
-    gTop_binders gTop_assumes gTop_ensures rfl rfl ?_ ?_
-  · funext w
-    exact setAt_false_fold _ (fun _ => false) (fun _ => rfl) w
-  · intro p hp
-    refine ⟨hwires p hp, ?_⟩
-    -- every cell of a `ketConst false` writer demands `false`, by construction
-    rcases List.mem_append.mp hp with h | h <;>
-      · simp only [writerCells, List.mem_map] at h
-        obtain ⟨q, _, rfl⟩ := h
-        rfl
 
 /-! ## §3 THE TARGET THAT **CANNOT** BE MET BY A CLEAN-BUT-IDLE CIRCUIT
 
@@ -188,46 +147,6 @@ theorem zeroToff_fails_a_toffoli_block (b : SpecBlock) (de : DefEnv) (fuel : Nat
   have hk := h ResKey.toffoli v hmem
   rw [hzero] at hk
   exact hpos (by exact_mod_cast hk.symm)
-
-/-! ## §6 WHAT REMAINS TRUE EVEN SO — the honest residue
-
-Folding `outcomes` in makes the obligation complete AS THE ARTIFACT STATES IT.  It does not make
-the artifact's own statement strong: `Gidney2025.prog`'s `outcomes` is
-`Pr[ehGoodPair(mx-my, my, ehLogD, …)] ≥ 1/8`, and `ehGoodPair(m, l, d, j, k)` is
-`bmodAbs(d*j + 2^m*k, 2^(l+m)) ≤ 2^(m-2)`, which at `j = k = 0` reads `0 ≤ 2^(m-2)` — TRUE.
-So an all-zeros measurement record is a "good pair", and the `outcomes` line alone does not force
-the circuit to compute anything either; it is the `resource` column that rejects `skip`.
-
-⇒ TWO SEPARATE STRENGTHENINGS ARE AVAILABLE, and they are the artifact's to make, not the
-prover's: (i) the `outcomes` predicate should exclude the trivial pair, and (ii) the modexp
-gadget's `ensures` should name `a^x mod N` so the value is pinned where it is computed — which in
-`Gidney2025.prog` it ALREADY IS, in `gLoop3`'s `powMod(gpAt(i), dlog, pAt(i))`. -/
-
-/-! ## §7 THE ARTIFACT SAYS WHAT WE THINK IT SAYS — three `rfl` pins
-
-**THE TOP-LEVEL `outcomes` LINE OF ALL THREE PAPERS WAS SATISFIED BY A CIRCUIT THAT OUTPUTS
-ZEROS**, and it was repaired on 2026-08-29 by adding a nonzero-first-word conjunct.  The reason:
-`ehGoodPair(m,l,d,j,k) = bmodAbs(d*j + 2^m*k, 2^(l+m)) ≤ 2^(m-2)` is TRUE at `j = k = 0`, so an
-all-zeros record was a "good pair" and `Pr[…] ≥ 1/8` held with probability ONE for a program that
-computes nothing.  MEASURED: 0 failures in 10,504 `(m,l,d)` settings, and `(0,0)` is the ONLY pair
-good for EVERY `d`; with the conjunct there is NO constant pair good for every `d` (checked at
-`(m,l) = (4,3), (5,2), (6,3)`), so no constant-output circuit can pass.
-
-THESE THREE `rfl`s ARE THE GUARD.  If anyone re-flattens an `outcomes` line back to a bare
-comparison, they FAIL — the repair cannot be silently undone. -/
-
-qparmspec_def g25Top  from "FormalRV/Audit/Gidney2025/Gidney2025.prog"      for "gidney2025"
-qparmspec_def ge21Top from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"     for "ge2021Ideal"
-qparmspec_def cx26Top from "FormalRV/Audit/CainXu2026/CainXu2026.prog"      for "cainxu2026"
-
-theorem g25_outcomes_is_a_conjunction :
-    ∃ l r op b, g25Top.outcomes = Outcomes.prPred (SProp'.and l r) op b := ⟨_, _, _, _, rfl⟩
-
-theorem ge21_outcomes_is_a_conjunction :
-    ∃ l r op b, ge21Top.outcomes = Outcomes.prPred (SProp'.and l r) op b := ⟨_, _, _, _, rfl⟩
-
-theorem cx26_outcomes_is_a_conjunction :
-    ∃ l r op b, cx26Top.outcomes = Outcomes.prPred (SProp'.and l r) op b := ⟨_, _, _, _, rfl⟩
 
 /-! The former source-shape checks for an accumulator-free GE2021 postcondition
 were retired after the source repair. The current coherent arithmetic columns are

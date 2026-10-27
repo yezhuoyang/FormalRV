@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.Binder
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.ParityRelease
+import FormalRV.Audit.Semantic.Shared.FullState.Core.ParityRelease
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.MaskedPhase
 
 set_option autoImplicit false

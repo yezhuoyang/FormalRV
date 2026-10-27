@@ -1,4 +1,4 @@
-import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.TrivialCircuitFailsTheOutcomesColumn
+import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.TrivialCircuitFailsTheOutcomesColumn
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureValues
 import FormalRV.Arithmetic.BitReverseVal
 import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent

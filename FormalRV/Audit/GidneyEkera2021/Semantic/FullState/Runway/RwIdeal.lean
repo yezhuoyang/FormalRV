@@ -1,5 +1,6 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwCount
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwCount
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareIdealOutcome
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -32,9 +33,6 @@ open FormalRV.Shor.EkeraHastad.EkeraEndToEnd (ehProb)
 open FormalRV.QParamSpec.CorpusShor (revN)
 
 /-! ### The coset encoding is injective -/
-
-theorem cosetEnc_lt (G cm P N r a : Nat) : cosetEnc G cm P N r a < 2 ^ (P * (G + cm)) :=
-  rwEnc_lt _ _ _ _ _
 
 theorem coset_value_lt {P G cm N r j : Nat} (hcap : N ≤ 2 ^ (P * G)) (hr : r < N)
     (hj : j < 2 ^ cm) : r + j * N < 2 ^ (P * G + cm) := by

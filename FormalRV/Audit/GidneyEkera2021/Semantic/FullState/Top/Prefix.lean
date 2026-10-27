@@ -1,4 +1,6 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Generic
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Amplitudes
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutSemantic
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -19,9 +21,6 @@ open Matrix
 /-- the prepared word -/
 def topU4 (bits N pb wb xw n ctrl e j j' : Nat) : Nat :=
   setRegN (setRegN (setRegN (setRegN 0 pb bits (1 + j * N)) wb bits (j' * N)) xw n e) ctrl 1 1
-
-/-- the prepared amplitude -/
-noncomputable def topB4 (cm n : Nat) : ℂ := hadS cm * hadS cm * hadS n
 
 /-- the index set of the prepared superposition: `((j, j'), e)` -/
 def topS4 (cm n : Nat) : Finset ((Nat × Nat) × Nat) :=

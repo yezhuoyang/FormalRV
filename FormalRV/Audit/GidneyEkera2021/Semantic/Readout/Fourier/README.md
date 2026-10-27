@@ -8,7 +8,6 @@ Fourier/readout lemmas connect the implemented transform and measurement to the 
 
 - [ChainIdealIQFT](ChainIdealIQFT.lean)
 - [HoareCosetIQFT](HoareCosetIQFT.lean)
-- [HoareIQFTFamily](HoareIQFTFamily.lean)
 - [HoareIQFTIsometry](HoareIQFTIsometry.lean)
 - [HoareIQFTPureBound](HoareIQFTPureBound.lean)
 - [HoareIQFTRead](HoareIQFTRead.lean)

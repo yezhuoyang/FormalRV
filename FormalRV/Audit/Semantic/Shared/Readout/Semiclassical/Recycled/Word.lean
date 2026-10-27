@@ -1,5 +1,6 @@
 import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Window
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
+import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
+import FormalRV.Audit.Semantic.Shared.Readout.Fourier.QftPhases
 
 /-!
 # The words of a recycled-window phase estimation
