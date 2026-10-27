@@ -15,10 +15,10 @@ open Qec_ast
 let check what b = if not b then (prerr_endline ("fuse_fanout_chain: " ^ what); exit 1)
 let has s sub = Prog.contains_sub sub s
 
-let cx_row extra =
+let cx_row ?(bit = "j") extra =
   String.concat "\n"
     ([ "  for 0 <= j < 3:"
-     ; "    if (T[0] >> j) % 2 = 1:"
+     ; "    if (T[0] >> " ^ bit ^ ") % 2 = 1:"
      ; "      prepare |Y+> -> anc[3·j]"
      ; "      measure Z q[0] X q[1+j] Z anc[3·j] -> m[6·j]"
      ; "      measure X anc[3·j] -> m[6·j+1]"
@@ -43,7 +43,7 @@ let cx_row extra =
      ; "        frame X q[1+j]"
      ; "      frame X q[1+j]" ] @ extra) ^ "\n"
 
-let text extra = "arrays  T\n\nprogram[q: 4, c: 4]:\n" ^ cx_row extra
+let text ?bit extra = "arrays  T\n\nprogram[q: 4, c: 4]:\n" ^ cx_row ?bit extra
 let row = Qppm_parse.parse_file (text [])
 (* the control is used once more in every trip: the body is not exactly the pattern *)
 let blocked = Qppm_parse.parse_file (text [ "      frame Z q[0]" ])
@@ -163,4 +163,34 @@ let () =
   let plain_on, _ = printed "gadget-read, no layout" (read (fun () -> compile ~chain:true ~fan:true row)) in
   check "no layout: the option changes nothing" (String.equal plain_on on);
   check "no layout: x was read out transversally already" (has on transversal);
-  print_endline "fuse_fanout_chain: fused in one family and under a two-family layout; three declines; gadget-read"
+
+  (* 7. the row read from its high bit, `(T[0] >> 2-j) % 2` (GE2021's QROM writes `W - (j + 1)`,
+     Beverland's PSSPC stage `W - 1 - j`): trip j reads bit 2 - j, so the trips read the bits
+     [0, 3) and the guard is the same window `T[0] % 8`; inside it the chain prints R1's bytes *)
+  let rev = Qppm_parse.parse_file (text ~bit:"2-j" []) in
+  let on7, n7 = printed "reversed bits" (compile ~chain:true ~fan:true rev) in
+  check "reversed bits: one fused loop" (n7 = 1 && !last_fans = [ "LogicData" ]);
+  check "reversed bits: the mask is the reversed table bit" (has on7
+    " * PROD j from 0 to 3 if T[0]/2^(2 - j)%2 . X[LogicData[j + 1][0]]");
+  check "reversed bits: the guard is the window of all three bits" (has on7 guard
+    && has on7 "  for 0 <= rv_e0 < 1 - (1 - (1 - T[0]%8)):");
+  let r1_7, _ = printed "reversed bits, R1" (compile ~chain:false ~fan:true rev) in
+  check "reversed bits: inside its guard the chain prints R1's bytes" (String.equal (unguard on7) r1_7);
+  (* the symbolic spellings of hi - 1 - v, and two masks that are not that bit *)
+  let open Gexpr in
+  let mask e = Mod (Div (Var "X", Pow (Lit 2, e)), Lit 2) in
+  let window = Some (Sub (Lit 1, Sub (Lit 1, Mod (Var "X", Pow (Lit 2, Sub (Var "W", Lit 0)))))) in
+  List.iter (fun (what, e) -> check ("reversed bits, symbolic: " ^ what)
+      (Lower_fuse.fan_guard "j" (Lit 0) (Var "W") (mask e) = window))
+    [ "W - 1 - j", Sub (Sub (Var "W", Lit 1), Var "j");
+      "W - j - 1", Sub (Sub (Var "W", Var "j"), Lit 1);
+      "W - (j + 1)", Sub (Var "W", Add (Var "j", Lit 1));
+      "W - (1 + j)", Sub (Var "W", Add (Lit 1, Var "j")) ];
+  check "reversed bits: W - j (bit W at trip 0) is not the window"
+    (Lower_fuse.fan_guard "j" (Lit 0) (Var "W") (mask (Sub (Var "W", Var "j"))) = None);
+  check "reversed bits: another bound is not the window"
+    (Lower_fuse.fan_guard "j" (Lit 0) (Var "W") (mask (Sub (Sub (Var "V", Lit 1), Var "j"))) = None);
+  check "reversed bits: a mask that names the binder is not the window"
+    (Lower_fuse.fan_guard "j" (Lit 0) (Var "W")
+       (Mod (Div (Var "j", Pow (Lit 2, Sub (Sub (Var "W", Lit 1), Var "j"))), Lit 2)) = None);
+  print_endline "fuse_fanout_chain: fused in one family and under a two-family layout; three declines; gadget-read; reversed bits"
