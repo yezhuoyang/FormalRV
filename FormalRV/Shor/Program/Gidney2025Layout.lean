@@ -181,18 +181,18 @@ def publishedQubits : List Nat := [742, 1074, 1399, 2043, 2692, 3978, 5261]
   rep s!"NEGATIVE CONTROL: tallyLoop1 = {table.map tallyLoop1} matches no published row"
     ((table.map tallyLoop1).zip publishedQubits |>.all (fun p => p.1 != p.2))
 
--- HOW THE PUBLISHED COLUMN RELATES TO THE PYTHON'S REGISTERS — stated exactly, not rounded.
+-- How the published column relates to the Python's registers, stated exactly.
 --
--- The python allocates `Q_helper` at `ℓ+1` (py:178).  The published column's fifth term is `f`.
+-- The Python allocates `Q_helper` at `ℓ+1` (py:178).  The published column's fifth term is `f`.
 -- They are not the same register: `m + 2f + 2ℓ + len m` decomposes as
 --     m  +  (ℓ + len m)  +  f  +  ℓ  +  f
---     exp     dlog        result residue  ONE f-WIDE SCRATCH
+--     exp     dlog        result residue  one f-wide scratch
 -- i.e. the table charges loop4's f-wide temporary (main.tex:1095, "loop4 … Temporary Qubits 2f")
 -- as the fifth band and lets `Q_helper` live inside it, which is sound exactly when `f ≥ ℓ+1`.
--- It also omits both `+1` wraparound qubits that the python allocates.
+-- It also omits both `+1` wraparound qubits that the Python allocates.
 --
--- So the difference is `f − ℓ − 3`, and it is NOT a constant across rows.  Recorded as an
--- identity rather than absorbed into either side.
+-- So the difference is `f − ℓ − 3`, and it is not a constant across rows; the guard states it as
+-- an identity rather than absorbing it into either side.
 #guard
   rep s!"tableQubits − fiveRegisterTotal = f − ℓ − 3 on every row: {table.map (fun r => (tableQubits r, (regsOf r).total, r.f - r.ell - 3))}"
     (table.all (fun r => tableQubits r + (r.ell + 3) == (regsOf r).total + r.f))

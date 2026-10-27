@@ -162,37 +162,18 @@ theorem windowed2LoadedInput_at_disjoint
     exact ih (fun k hk => h_p_ne_b0 k (Nat.lt_succ_of_lt hk))
              (fun k hk => h_p_ne_b1 k (Nat.lt_succ_of_lt hk))
 
-/-! ### Layout conflict: bridge to selected-add NOT YET CLOSED
+/-! ### Layout conflict with the selected-add
 
-The selected-add gate's Cuccaro workspace `[2, 2 + 2*bits + 1]`
-includes positions `[2, bits)` (when `bits ≥ 3`), which are also
-data-register positions in `encodeDataZeroAnc`. After the CX-based
-copy loader, those positions still hold `x`'s bits — NOT the
-`cuccaro_input_F`-formatted workspace expected by the selected-add.
+The selected-add gate's Cuccaro workspace `[2, 2 + 2*bits + 1]` includes positions `[2, bits)`
+(when `bits ≥ 3`), which are also data-register positions in `encodeDataZeroAnc`.  After the
+CX-based copy loader, those positions still hold `x`'s bits, not the `cuccaro_input_F`-formatted
+workspace the selected-add expects, so the selected-add would read stale `x`-bits as
+`c_in`/`a`/`b`, and `windowed2LoadedInput` does not compose with it.
 
-**This means the simple frame argument fails**:
-`Gate.applyNat (selectedAdd) (windowed2LoadedInput ...) ≠
- windowed2LoadedInput ((acc + a*x) % N) ...`
-because the selected-add reads stale `x`-bits as `c_in`/`a`/`b`,
-producing incorrect output.
-
-**Required for the bridge** (next ticks):
-- **R7d^xxix-D**: Build a SWAP-based loader
-  `windowedSwapLoadAdapter bits b0Idx b1Idx numWin` that MOVES
-  `x`'s bits from `encodeDataZeroAnc` data positions to window-bit
-  ancilla positions, leaving the data register zero.
-- **R7d^xxix-E**: Prove the SWAP loader's apply theorem:
-  `Gate.applyNat (windowedSwapLoadAdapter ...)
-   (encodeDataZeroAnc bits anc x)
-   = windowed2Input 0 b0Idx b1Idx (windowed2_b0_of_x x)
-     (windowed2_b1_of_x x) numWin`.
-  The output IS `windowed2Input`-shaped — so the existing selected-add
-  correctness (`toyWindowed2SelectedAddGate_state_mul_correct`) chains
-  directly.
-
-The current `windowed2LoadedInput` + readback lemmas remain useful as
-documentation of what the CX-loader produces, and may be reused as
-building blocks for the SWAP loader's invariants. -/
+The SWAP-based loader `windowedSwapLoadAdapter` below moves `x`'s bits from the data positions to
+the window-bit ancillas, leaving the data register zero.  Its output is `windowed2Input`-shaped,
+so the selected-add correctness (`toyWindowed2SelectedAddGate_state_mul_correct`) chains
+directly. -/
 
 /-! ## Phase R7d^xxix-D — SWAP-based loader construction
 

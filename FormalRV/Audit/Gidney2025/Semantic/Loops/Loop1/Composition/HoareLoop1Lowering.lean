@@ -5,13 +5,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoarePowerPro
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopLowering
 import FormalRV.QParamSpec.Hoare.LoweringEnv
 
-/-! # The first loop, lowered (repair A, 2026-09-15)
+/-! # The first loop, lowered
 
 The parsed `gLoop1` window is eight statements: the copy of the exponent slice, the power
 product, the ANF table into rail 0, the placed measured adder, the X-readout of rail 0, the
 vent (for every set readout bit `b`, a `Z` on every product wire whose cube entry has bit `b`),
-the release of the tree, and the uncopy.  Every statement is pinned off the parse and lowered at
-the loop's own call environment; the whole body is the canonical range fold. -/
+the release of the tree, and the uncopy.  Every statement is pinned off the parse
+(`iteration_shape`, `parsed_pp`, `parsed_table`, `parsed_vent`, `parsed_release`) and lowered at
+the loop's own call environment (`iteration_lower`); the whole body is the canonical range fold
+(`body_lower`). -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

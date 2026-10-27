@@ -8,10 +8,9 @@ This module proves the resource columns of the five Gidney 2025 leaf gadgets `cx
 `resource` block holds of the cost). §6 welds it to the elaborated call: `*_defines` pins against
 `gGadgets`, the pricing lemmas `*_elab_cost`, the columns `*_R_count_parsed_holds`, anti-vacuity witnesses
 at a nonzero point (`*_column_is_satisfiable`), the control that `Circ.cost?` refuses an un-inlined call
-(`*_unelaborated_call_refuses_to_price`) and a second control, `mx_and_mz_do_not_cost_the_same`. §7 is a
-table of the columns not proved in this module with their blockers, superseded by §11 of `Gradient` and kept
-for comparison. `specCostOK` is not conditioned on `requires`, so the anti-vacuity witnesses stay beside
-their columns.
+(`*_unelaborated_call_refuses_to_price`) and a second control, `mx_and_mz_do_not_cost_the_same`. §7 notes
+that the `resource` lines are worst-case bounds. `specCostOK` is not conditioned on `requires`, so the
+anti-vacuity witnesses stay beside their columns.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -501,91 +500,12 @@ theorem mx_and_mz_do_not_cost_the_same :
           (Circ.call "mzDescending" [.var "W", .lit 1, .lit 3, .lit 0] MapExpr.idM)) := by
   decide
 
-/-! ## §7 The twenty columns this file does not prove, and what each is blocked on
+/-! ## §7 The `resource` lines are worst-case bounds
 
-**2026-08-25 — RETRACTED IN FULL.  DO NOT QUOTE THE TABLE BELOW; IT IS STALE IN EVERY ROW.**
-This is the SECOND retraction of this section, and the second time for the same reason it names
-itself.  Since it was written: `gidneyCompare`, `gidneyModAddBack`, `gLoop2Step`, `gUnloop2Step`,
-`gLoop2`, `gUnloop2` and `gQftMeasure` have all closed, and **not one of them needed a new rule**.
-"Blocker C" — the `Σ` — never existed at all (§16's header, with the two lemmas named).  The
-`gQftMeasure` row's "nested `for 1 ≤ d < min(g, u+1)`" was not a rule either (§17's header).
-The section is kept, unedited below its two earlier retractions, because the pattern it documents
-is worth more than the list: **a blocker grouped by SYMPTOM outlives its own fix.**  The live,
-measured blocker is §19's, and it is not in this table.
-
-**2026-08-24 — THIS SECTION WAS WRITTEN WHEN ALL THREE BLOCKERS WERE OPEN.  TWO ARE NOW SHUT,
-AND ITS FRAMING SENTENCE IS RETRACTED.**  It read:
-
-    "Every one of the twenty is blocked on a MISSING COST RULE."
-
-That is no longer true, and one third of it was never true.  The failure mode is the one
-`GidneyEkera2021/ResourceProof.lean` §10.3 was retracted for a few hours earlier: **a blocker list
-grouped by SYMPTOM rather than by CAUSE**, which survives the arrival of its own fix because
-nobody re-reads it.  Corrected per blocker below.  Keep naming blockers — but date them, and
-re-measure before quoting one as current.
-
-**BLOCKER A — ✅ SHUT.  THE RULE EXISTS: `Grover.cost_unrollAsc_sum`.**
-The claim was that `cost_unrollAsc_const` needs a constant cell, `cost_unrollAsc_head_rest` handles
-one odd head, and nothing sees a cell whose cost is a function of `k`.  A varying-cell rule was
-derived 2026-08-24 and is DEMONSTRATED, not just stated: `GidneyEkera2021` §12 closes
-`powerProduct`, whose trip `i` runs `2^i − 1` Toffolis, on exactly it (`37e193fa`).
-⇒ `gLoop2`, `gUnloop2`, `gGradientPrep`, `powerProductRelease` are unblocked and are now ordinary
-work.  `gGradientPrep` keeps a real difficulty that is NOT the missing rule: `rzCost` is a
-four-way split (`Z`/`S`/`T`/`rot`) on the index `g−i−1`, so its cell is piecewise, not just varying.
-
-**BLOCKER B — ✅ SHUT BY A RULING, AND IT WAS NEVER A MISSING RULE.**  The section said so itself
-("No rule is missing for the arithmetic; what is missing is a decision about what the column should
-SAY") — so listing it under "missing cost rule" was wrong when written.  The decision has been
-made by the owner: **prove the worst case.**  And our lines ALREADY ARE the worst case:
-`gLoop4Step` declares its `c:` band counting the conditional block's slots UNCONDITIONALLY, and
-`Circ.costN?` charges a `cif` by its body, so the static count IS branch-taken.  ⇒ nothing to
-change; `gLoop4Step` and `gUnloop3Step` are ordinary work.
-AND THE ≈1.082× AGAINST GIDNEY'S PUBLISHED COLUMN IS NOT A GAP: a `resource` line is a WORST-CASE
-BOUND, his column is an EXPECTATION over 50 % measurement branches (`detailed:242-244`,
-`:290-292`, `:316-318`).  Two different quantities, both correct.  Against his WORST case our
-per-shot ratio is 1.0070 → 1.0026 across the seven cost-table widths — flat, so no wrong exponent.
-**Do not "fix" this by halving our lines**: that trades a provable bound for an unprovable average.
-
-**BLOCKER C — STILL OPEN, and it is the real one.**  `Σ`-shaped `resource` lines whose spec-rail
-evaluation needs `SExpr.evalF` of a `.sum`: `toffL2`, `cliffL2`, `toffU2`, `cliffU2`, `cliffL1`,
-`cliffL3`, `cliffL4`, `cliffU3`, `cxTable`, `czVent`.  `SExpr.evalF` lands in ℂ and `toN` is
-`noncomputable` (`QParamExpr.lean:113`), so these cannot be `#eval`'d and must be discharged
-symbolically.  ⇒ `gLoop1`, `gLoop2`, `gUnloop2`, `gLoop3`, `gLoop4`, `gUnloop3`, `gOnePrime`,
-`gApproxModexp`, `tailAfterPrimes`, `gidney2025`.
-START FROM `ResourceSumOver` / `resourceSumOver_of_scale` and `SpecCost.unrollAscSum` rather than
-from scratch — they are the `Σ` machinery this tree grew for the same problem on the CainXu rail.
-Whether they match `CostExpr.sum` exactly is UNMEASURED; measure before declaring a new rule needed.
-
-**THE TWENTY, ONE LINE EACH**
-
-| unit | blocked on |
-|---|---|
-| `gidney2025` | C (`toffApprox`/`measApprox`/`cliffApprox` are nested `Σ`) + B |
-| `gApproxModexp` | C + B |
-| `gOnePrime` | C |
-| `gLoop1` | A (per-`j` lookup width) + C |
-| `gLoop2Step` | — composable from `addConstNoCarry` + `conditionalAddPNC`, both of which reduce to `gidneyAddNoCarry`; blocked only on porting `MeasAdderResource`'s adder chain to `gGadgets` |
-| `gLoop2` | A + C |
-| `gUnloop2Step` | as `gLoop2Step` |
-| `gUnloop2` | A + C |
-| `gLoop3Step` | A (via `lookupPP`) |
-| `gLoop3` | A + C |
-| `gLoop4Step` | A + B |
-| `gLoop4` | A + B + C |
-| `gUnloop3Step` | A + B |
-| `gUnloop3` | A + B + C |
-| `lookupPP` | A (`powerProduct`'s inner `for 1 ≤ S < 2^i` and `powerProductRelease`'s `for 1 ≤ S < 2^(k−1−i)`) |
-| `gidneyModAddBack` | port of the adder chain, **and see §8** |
-| `gidneyCompare` | port of the adder chain |
-| `tailAfterPrimes` | A + C |
-| `gGradientPrep` | A (the `Rz`-index split) |
-| `gQftMeasure` | A + the nested `for 1 ≤ d < min(g, u+1)` |
-
-**`gLoop2Step`, `gUnloop2Step`, `gidneyCompare` AND `gidneyModAddBack` ARE THE CHEAPEST FOUR** —
-they need no new rule, only `MeasAdderResource.lean`'s `gidneyFirst`/`Interior`/`Last`/
-`ForwardProp`/`Forward`/`MeasReverse` chain re-stated against `gGadgets` instead of `genv`.  The
-BODIES are not identical across the two files (`Gidney2025.prog`'s `gidneyMeasReverse` guards
-its interior loop with `max(0, n−2)` and its `gidneyAddNoCarry` folds the first-segment reversal
-INTO the loop), so that is a re-derivation, not a copy. -/
+`Circ.costN?` charges a `cif` by its body, so a static count is the branch-taken count, and
+`gLoop4Step` declares its `c:` band counting the conditional block's slots unconditionally.  Gidney's
+published column is an expectation over 50 % measurement branches (`detailed:242-244`, `:290-292`,
+`:316-318`), a different quantity; halving the lines to match it would trade a provable bound for an
+average. -/
 
 end FormalRV.Audit.Gidney2025.ResourceProof

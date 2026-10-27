@@ -237,39 +237,33 @@ theorem mmConstGate_lower (dim bits N a : Nat) (env venv : List (String × Nat))
       rw [Nat.zero_add]
       exact mmStep_lower dim bits N a k _ venv) bits
 
-/-! ## §6 `mmInPlace` — ✅ the lowering is proved.  the fuel wall is gone.
+/-! ## §6 `mmInPlace` — the lowering is proved
 
-THE MATHEMATICS IS THE POINT OF THE FILE: multiply-accumulate by `a`, swap accumulator and
-multiplier, then multiply-accumulate by `(N - ainv) % N` — which UNDOES the multiplier register
-because `a * ainv ≡ 1 (mod N)`.  That is why the spec's `requires` carries `(a * ainv) % N = 1`;
-without it the third statement subtracts the wrong multiple and the block leaks.
+The mathematics: multiply-accumulate by `a`, swap accumulator and multiplier, then
+multiply-accumulate by `(N - ainv) % N`, which undoes the multiplier register because
+`a * ainv ≡ 1 (mod N)`.  That is why the spec's `requires` carries `(a * ainv) % N = 1`; without it
+the third statement subtracts the wrong multiple and the block leaks.
 
-**A CORRECTION, LEFT VISIBLE BECAUSE THE MISTAKE BLOCKED A ROW FOR A WHOLE SESSION.**  This
-section used to read *"the lowering is BLOCKED and the reason is structural, not effort"*, on the
-grounds that three statements put the callees at `G-2`, `G-3`, `G-3` while `mmConstGate_lower` is
-pinned to the numeral 22 and `mmSwapAccMult_lower` to 5 — and that the rail lemma which would lift
-a numeral pin **did not exist and had two FALSE formulations**.
+The three statements put the callees at fuel `G-2`, `G-3`, `G-3`, while `mmConstGate_lower` is
+pinned to the numeral 22 and `mmSwapAccMult_lower` to 5.  `QParam/Elab.lean` §7b
+`elab_ge_of_ground` lifts a numeral pin: if elaboration has reached the ground form at fuel `f`,
+every larger fuel gives the identical circuit, with no hypothesis on the circuit, so calls,
+recursion and placements are all in scope.  The hypothesis is that the result is ground; a
+hypothesis on the source is not enough, because a term can be a fixed point at fuel `f` merely
+because its subterms got fuel `0`.
 
-**The diagnosis was right and the conclusion was wrong.**  The lemma is `QParam/Elab.lean` §7b
-`elab_ge_of_ground`, added 2026-08-24: *if elaboration has REACHED the ground form at fuel `f`,
-every larger fuel gives the literally identical circuit* — with NO hypothesis on the circuit, so
-calls, recursion and placements are all in scope.  Both refuted shapes are refuted for the same
-reason (a term can be a fixed point at fuel `f` because its subterms got fuel `0`), and both are
-killed by the same repair: hypothesise that the RESULT is ground, not that the SOURCE is simple.
+Two routes reach the hypothesis, and the gadget decides which:
 
-**TWO ROUTES TO THE HYPOTHESIS, AND THE CHOICE IS FORCED BY THE GADGET, NOT BY TASTE:**
+* Composite — `elab_ge_of_groundAfter` with §7b′'s certificate, discharged by `rfl` at symbolic
+  `bits`, `N`, `a`.  `groundAfter` never evaluates an index, a loop bound or a predicate, so a
+  symbolic trip count cannot stall it.  `mmConstGate_lower_ge` is two lines.
+* Leaf — `mmSwapAccMult`'s cell is `mmQubitSwap`, whose params are its wire indices, so `substE`
+  grounds it as soon as it is inlined (ground at fuel 1).  `groundAfter` does not see
+  substitution and certifies it only at 6, so this one takes the direct `isGround` route through
+  `Elab.lean`'s `isGround_unrollAsc`.  The certificate is sound but incomplete by design.
 
-* **COMPOSITE** — `elab_ge_of_groundAfter` with §7b′'s certificate, discharged by `rfl` *at
-  symbolic `bits`, `N`, `a`*.  `groundAfter` never evaluates an index, a loop bound or a predicate,
-  so a symbolic trip count cannot stall it.  `mmConstGate_lower_ge` is two lines.
-* **LEAF** — `mmSwapAccMult`'s cell is `mmQubitSwap`, whose params ARE its wire indices, so
-  `substE` grounds it the moment it is inlined (measured: ground at fuel **1**).  `groundAfter` is
-  deliberately blind to substitution and only certifies it at 6, so this one takes the direct
-  `isGround` route through §6's `isGround_unrollAsc`.  Sound-but-incomplete, by design.
-
-MEASURED ground fuels for this file: `mmQubitSwap` 1, `mmSwapAccMult` 3, `mmStep` 16,
-`mmConstGate` 18, `mmInPlace` 21 — so every pin already written here (5, 20, 22) was ALREADY above
-its ground fuel.  Nothing had to be re-pinned; only lifted. -/
+Ground fuels for this file: `mmQubitSwap` 1, `mmSwapAccMult` 3, `mmStep` 16, `mmConstGate` 18,
+`mmInPlace` 21, so every pin written here (5, 20, 22) is above its ground fuel. -/
 
 def mmInPlaceG (bits N a ainv : Nat) : Gate :=
   Gate.seq (mmConstGateG bits N a)

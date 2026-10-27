@@ -212,20 +212,16 @@ private def dZ : List PFactorS := [⟨.var "d", PKind.z, .q⟩]
 /-! THE GADGET, WRITTEN OUT.  Pinning the SHAPE (not just a count) is what stops the pass from
 being "some block that mentions a magic state".
 
-THIS PIN CHANGED WHEN THE π/4 ARM WAS REPAIRED, and the OLD shape is the defect: it read
-`.cond m[0] (.frameC ⟨false, 2, …⟩)`, and `events`/`eventsIn` map `.frameC _ => []`, so **half of
-every T-injection lost its S-correction on the way to the ground layer**.  The correction is now
-the measurement gadget `quarterRot`, every piece of which survives lowering.
+The S-correction is the measurement gadget `quarterRot`, every piece of which survives lowering;
+a `.cond m[0] (.frameC ⟨false, 2, …⟩)` correction would be dropped, since `events`/`eventsIn` map
+`.frameC _ => []`.
 
-AND THE `measure X anc` MOVED AHEAD OF THE CORRECTION.  That measurement is what FREES the
-ancilla site.  Legal because the two commute on disjoint support -- validated, not asserted
-(`validate_ppm_quarter_arm.py` §C 360/360, §E worst entanglement defect 8.9e-16).
+The `measure X anc` comes ahead of the correction.  That measurement frees the ancilla site; the
+two commute on disjoint support.
 
-**THE "SO THE S-CORRECTION REUSES THE SITE" HALF OF THAT CLAIM IS WITHDRAWN (2026-08-31).**
-Freeing a site makes reuse legal ONLY if the site is RE-PREPARED before its next use -- and
-`events` maps `.prepMagic _ _ => []`, so on the ground rail it never is.  Reusing was therefore
-not an economy, it was a wrong program: measured in `Descent/NumericPPMCheck.lean`, a compiled
-`CX` carried `CX` on 0 of its 64 outcome branches.  Each injection now takes THREE distinct sites
+Freeing a site makes reuse legal only if the site is re-prepared before its next use, and `events`
+maps `.prepMagic _ _ => []`, so on the ground rail it never is (reusing it, a compiled `CX` carries
+`CX` on 0 of its 64 outcome branches).  Each injection therefore takes three distinct sites
 (`rotAncSlots`): the `|T>` and one `|Y+>` per S-correction. -/
 #guard (rotToPPM (.lit 0) t8) ==
   .app (.prepMagic .tState (.lit 0))

@@ -51,10 +51,8 @@ open FormalRV.Audit.Gidney2025.Loop2RowCorrect (writerCells_strided_const_mem)
 theorem gU2Row_is_a_full_triple :
     (gU2Row.assumes.isSome && gU2Row.ensures.isSome) = true := rfl
 
-/-! RETIRED (2026-09-16): the basis-lane loop row proof `gUnloop2_correct` (a `specTriple` on the
-old `∀ x0 < 2^D .` writer shape, read off the trips' channels) and its call-bound restatement are
-gone with the spec: `spec gUnloop2` is a coherent, spectator-scoped row at the gadget's declared
-`D+2`-cell register now, proved ONE TRIP AT A TIME FROM THE STEP ROW in `HoareUnloop2Coherent`
+/-! `spec gUnloop2` is a coherent, spectator-scoped row at the gadget's declared `D+2`-cell
+register, proved one trip at a time from the step row in `HoareUnloop2Coherent`
 (`parsed_contract`), the final label by `Loop2Inverse.pyUnloop2_inverts_pyLoop2`. -/
 
 end FormalRV.Audit.Gidney2025.Unloop2RowCorrect

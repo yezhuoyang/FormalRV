@@ -95,8 +95,8 @@ theorem gateRots_length (g : Gate) :
 
 /-! ## §3. Boundedness (the side condition of the semantic theorem). -/
 
-/-- NOT `private` SINCE 2026-08-30.  `GadgetLowering.lowerH_denote` needs exactly this side
-condition, and the alternative was a second copy of a six-line proof in another file. -/
+/-- Every rotation of `hGate q` has a strictly sorted axis of width at most `q + 1`.  Public
+because `GadgetLowering.lowerH_denote` needs exactly this side condition. -/
 theorem hGate_bounded (q : Nat) :
     ∀ r ∈ (hGate q).flatten,
       sortedStrict r.axis = true ∧ PauliProduct.width r.axis ≤ q + 1 := by

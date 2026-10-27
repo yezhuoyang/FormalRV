@@ -280,24 +280,23 @@ theorem gidney_adder_full_faithful_no_measurement_applyNat
       gidney_final_cx_cascade_applyNat,
       gidney_adder_forward_faithful_full_reverse_applyNat]
 
-/-! ## `Gate.applyNat` lift of the Iter 191 arithmetic-correctness theorems
+/-! ## `Gate.applyNat` lift of the arithmetic-correctness theorems
 
 The headline arithmetic-correctness theorem `gidney_classical_action_with_reverse`
-(Iter 207, 2026-05-13) is stated against the chained `post_state`
+is stated against the chained `post_state`
 expression
 `gidney_full_reverse_post_state n (gidney_final_cx_cascade_post_state n
   (gidney_forward_faithful_full_post_state n (adder_input_F n a b)))`.
 
-The Tick E wrapper `gidney_adder_full_faithful_no_measurement_applyNat`
+The wrapper `gidney_adder_full_faithful_no_measurement_applyNat`
 shows that this chained `post_state` equals `Gate.applyNat
 (gidney_adder_full_faithful_no_measurement n) (adder_input_F n a b)`.
 Combining the two gives `Gate.applyNat`-form correctness for the
-**target** and **read** registers (both already proved by the Iter 191+
-work in chained-post_state form).
+target and read registers (both proved in chained-post_state form).
 
-The matching **carry** statement is FALSE in general — see
-`gidney_adder_full_does_not_clear_carries_in_general` below.  This
-is the structural defect that blocks Tick D's modular adder. -/
+The matching carry statement is false in general — see
+`gidney_adder_full_does_not_clear_carries_in_general` below: this
+adder does not return its carry register to zero. -/
 
 /-- **`Gate.applyNat`-form arithmetic correctness, target register.**
 For `n ≥ 2`, the full faithful Gidney adder applied to the standard

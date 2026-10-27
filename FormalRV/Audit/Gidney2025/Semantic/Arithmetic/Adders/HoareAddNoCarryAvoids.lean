@@ -3,10 +3,10 @@ import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 
 /-! # The measured no-carry adder avoids every wire outside its rails and its record band
 
-`ComAvoids` certificates for `gidneyAddNoCarry`'s lowered command and its cells.  Moved out of
-`HoareTailRow` (2026-09-15) so that the coherent adder channel (`HoareAddNoCarryCoherent`) and
-the coherent first-loop row (`HoareLoop1Coherent`) can use them without importing the tail row,
-which itself consumes the first-loop row. -/
+`ComAvoids` certificates for `gidneyAddNoCarry`'s lowered command and its cells.  They live apart
+from `HoareTailRow` so that the coherent adder channel (`HoareAddNoCarryCoherent`) and the coherent
+first-loop row (`HoareLoop1Coherent`) can use them without importing the tail row, which itself
+consumes the first-loop row. -/
 
 set_option autoImplicit false
 

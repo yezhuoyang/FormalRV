@@ -249,24 +249,18 @@ theorem forRangeDown_blockProd_congr (aenv : ArrEnv) (env : VarEnv) (off : Nat)
   rw [hC]
   exact hE
 
-/-! ## §4b. THE **BOUNDED** RUNGS — a cell hypothesis only INSIDE the loop's own range
-
-ADDED 2026-07-31, and the reason is a DEFECT, not a generalisation for its own sake.
+/-! ## §4b. The bounded rungs — a cell hypothesis only inside the loop's own range
 
 §4's two rungs take `h : ∀ k, …`.  A caller whose per-cell channel needs a wire bound — and every
-channel theorem does, because `toBaseCom` must place the wire below `dim` — is then forced to assume
-that bound at EVERY `k`, including `k` beyond the loop.  When the cell's wire grows with `k` (the
-usual case: `ppBase + 1 + m`), `∀ k, wire k < dim` is **UNSATISFIABLE** — take `k := dim`.  The
-theorem verifies clean and proves nothing.
+channel theorem does, because `toBaseCom` must place the wire below `dim` — would then have to
+assume that bound at every `k`, including `k` beyond the loop.  When the cell's wire grows with `k`
+(the usual case: `ppBase + 1 + m`), `∀ k, wire k < dim` is unsatisfiable (take `k := dim`), and a
+theorem with that hypothesis is vacuous.  `#verify_clean` gates axioms only and cannot see this; a
+"the loop is non-empty" control cannot see it either, because the loop range is not what is empty.
 
-That is exactly what happened to `PhaseLayerSemantics`' §6/§7/§8, and it is the same shape as the
-`∀ ctrl, ctrl < dim` vacuity retracted from `QROM/Coherent` one session earlier.  `#verify_clean`
-gates axioms only and cannot see it; a "the loop is non-empty" control cannot see it either, because
-the loop range is not what is empty.
-
-⇒ §4b is the structural fix: the cell hypothesis is quantified over the loop's OWN index range, so a
-growing wire bound is satisfiable and the caller's obligation is the one the gadget actually incurs.
-§4's unbounded rungs are kept — they are strictly weaker to apply and remain correct.
+Here the cell hypothesis is quantified over the loop's own index range, so a growing wire bound is
+satisfiable and the caller's obligation is the one the gadget incurs.  §4's unbounded rungs remain:
+they are simpler to apply when the bound holds at every `k`.
 
 Both rungs go through `foldl_toBaseCom_of_mem`, which is the honest content: `toBaseCom`'s `forRange`
 arm only ever evaluates the body at indices drawn from its own `List.range`, so membership is all the
@@ -405,15 +399,15 @@ theorem blockProd_embedU_npar (hd : 0 < dim) (u : Nat → BaseUCom dim) (n : Nat
 
 /-! ## §5b. The bridge to `npar` for a conditional, doubly-nested sweep
 
-ADDED 2026-07-31.  §5's `blockProd_embedU_npar` requires every cell to be `Com.embedU (u k)` over
-`List.range n`.  The shipped `maskedPhaseFlips` is neither: it is a DOUBLY-nested loop whose cells
+§5's `blockProd_embedU_npar` requires every cell to be `Com.embedU (u k)` over
+`List.range n`.  The `maskedPhaseFlips` gadget is neither: it is a doubly-nested loop whose cells
 are `Circ.ite (table bit) (Circ.CZ …) Circ.skip`, so its density image is a nested `blockProd` with
-`Com.cskip` factors.  §5b supplies the four missing links, each generic:
+`Com.cskip` factors.  §5b supplies four generic links:
 
   `blockProd_append`  — the product splits along `++` (the `snoc` rule, generalised)
   `blockProd_map`     — reindexing along a map is syntactic `=`, so it rewrites anywhere
-  `cskip_c_equiv_embedU_ID` — a `cskip` cell IS an `embedU` cell, so §5 applies after `blockProd_congr`
-  `blockProd_nested`  — a nested product over `A × B` IS a flat product over `A * B`, row-major
+  `cskip_c_equiv_embedU_ID` — a `cskip` cell is an `embedU` cell, so §5 applies after `blockProd_congr`
+  `blockProd_nested`  — a nested product over `A × B` is a flat product over `A * B`, row-major
 
 ⇒ With these, the frozen gadget's lowered term reaches `Com.embedU (npar …)`, which is the shape
 `PhaseLayerSemantics` §14's mask-tolerant algebra consumes. -/

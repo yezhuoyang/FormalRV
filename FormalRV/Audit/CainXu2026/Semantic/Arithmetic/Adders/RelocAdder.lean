@@ -13,7 +13,7 @@ This module holds the Cain–Xu part of the relocated Cuccaro adder. The blocks 
 encoding facts live in the shared module `RelocAdderBasis`; a paper lane never imports another paper lane.
 What stays here is the binding `cxRelocAdderReq` and the three lowerings at `cxGadgets`,
 `relocMajChain_lower`, `relocUmaChainRev_lower` and `relocAdder_lower`, each the shared theorem plus the
-`rfl`s that hold only for this gadget table. The row itself (§12f) is not proved in this module.
+`rfl`s that hold only for this gadget table. The row itself is not proved in this module.
 -/
 
 set_option autoImplicit false
@@ -70,16 +70,4 @@ theorem relocAdder_lower (dim n accBase addBase F : Nat) (env venv : List (Strin
     (relocMajChain_lower dim n accBase addBase F env venv)
     (relocUmaChainRev_lower dim n accBase addBase F env venv)
 
-/-! ### §12f **THE ROW** — §12c's transplant, and it proves NO arithmetic
-
-Every arithmetic fact is QUOTED:
-  the SUM band  — `relocated_sumCorrect`, read per-bit through `decodeReg_testBit`;
-  the ADD band  — `relocated_addendRestored`, then `encReloc_add`;
-  the CARRY     — `relocated_ancRestored`.
-Unlike `Shor.prog`'s adder row, there is NO legacy encoding to hit: those three theorems take
-an ARBITRARY `f` with `f (addBase+n) = false`, so the corpus's own `assumes` assignment IS their
-`f`.  That is the whole reason this row needed no new mathematics. -/
-
 end FormalRV.Audit.CainXu2026.SemanticProof
-
--- reparse-2026-08-29

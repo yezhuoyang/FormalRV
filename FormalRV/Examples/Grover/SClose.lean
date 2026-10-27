@@ -282,24 +282,17 @@ theorem control_trip_body_premise_is_met (dim n k s anc rec i : Nat) :
         = some Cb :=
   FormalRV.Examples.Grover.Init.control_trip_body_lowers n k s anc rec i
 
-/-- CONTROL 3 — **THIS CONTROL USED TO ASSERT THE OPPOSITE, AND IT WAS RIGHT AT THE TIME.**
+/-- CONTROL 3 — **`GroverW` supplies the strict bound `anc + n < dim`.**
 
-    It read: *"`GroverW` supplies the non-strict bound while NOT supplying the strict one — at
-    `GroverW 4 2 1 3 2 2` the strict `anc + n < dim` FAILS.  That is why §1 exists."*  That point
-    is no longer `W`-admitted.  When the record band moved to `[rec+n, rec+2n)` (2026-08-18),
-    `GroverW.hdim` became `rec + n + n ≤ dim`, and together with `hrec : anc + (n−2) ≤ rec` and
-    `hn : 2 ≤ n` it now forces `anc + 3n − 2 ≤ dim`, hence `anc + n + 2 ≤ dim` — the strict bound,
-    with two wires to spare.  There is NO `W`-admitted corner where the two bounds differ: the
-    search is closed, not merely unlucky, because `dim = anc + n` with `rec + 2n ≤ dim` and
-    `anc + (n−2) ≤ rec` gives `n ≤ 1`, contradicting `hn`.
+    The record band is `[rec+n, rec+2n)`, so `GroverW.hdim` is `rec + n + n ≤ dim`; together with
+    `hrec : anc + (n−2) ≤ rec` and `hn : 2 ≤ n` it forces `anc + 3n − 2 ≤ dim`, hence
+    `anc + n + 2 ≤ dim` — the strict bound, with two wires to spare.  There is no `W`-admitted
+    corner where the strict and non-strict bounds differ: `dim = anc + n` with `rec + 2n ≤ dim`
+    and `anc + (n−2) ≤ rec` gives `n ≤ 1`, contradicting `hn`.
 
-    ⇒ It is REPLACED by its own negation, proved, rather than deleted: what the file needs on
-    record is the relationship between `W` and the bridge's hypothesis, and the relationship
-    changed.  CONSEQUENCE: §1–§3 — which exist ONLY to re-prove the shipped theorems with `<`
-    relaxed to `≤` — are now redundant scaffolding.  The shipped strict-bound versions in
-    `GroverDiffusion.lean` / `GroverBridge.lean` apply directly at every `W`-admitted point, via
-    this theorem.  Collapsing them onto the strict-bound versions needs only this theorem,
-    not a bound change in two frozen files; it is not done here. -/
+    So §1–§3, which re-prove the strict-bound theorems of `Grover/Diffusion.lean` /
+    `Grover/Bridge.lean` with `<` relaxed to `≤`, are redundant: those theorems apply directly at
+    every `W`-admitted point, via this theorem.  This file still keeps §1–§3. -/
 theorem groverW_supplies_the_strict_dim_bound (dim n k s anc rec : Nat)
     (hW : GroverW dim n k s anc rec) : anc + n < dim := by
   have hn := hW.hn
@@ -337,10 +330,8 @@ theorem control_S_at_the_sharp_two_qubit_point (k s : Nat) (hs : s < 4) (C : Bas
     program's OWN lowering EXISTS (from `grover_W_holds`, not assumed) and the record band reads
     the marked string `3` with probability EXACTLY `1`.  No hypothesis, no `∀ C … → …` escape.
 
-    `rec` MOVED 4 → 2 (2026-08-18) to stay on `grover_W_is_inhabited`'s own configuration under
-    the new `hdim`; the READ base is unchanged at `4` because it is now `rec + n = 2 + 2`, where
-    it used to be `rec = 4`.  The band read, the value and the certainty are identical — only the
-    parameter that names the band moved. -/
+    `rec = 2` is `grover_W_is_inhabited`'s own configuration; the read base `4` is
+    `rec + n = 2 + 2`. -/
 theorem control_grover_finds_the_marked_string_with_certainty :
     ∃ C : BaseCom 6,
       (elabAt groverGenv [] (groverFuel (groverEnv 2 1 3 2 2)) (groverEnv 2 1 3 2 2)
@@ -357,21 +348,15 @@ theorem control_grover_finds_the_marked_string_with_certainty :
   rw [grover_S_holds 6 (groverEnv 2 1 3 2 2) ⟨2, 1, 3, 2, 2, rfl, hW⟩ C hC 2 1 3 2 2 rfl hW, h1]
   norm_num
 
-/-! ## §8. `grover_R_count_symbolic` — discharged.  Grover is 6 of 6.
+/-! ## §8. `grover_R_count_symbolic` — discharged.
 
-**THE THREE PROSE LINES IN `Grover.lean` THAT CALL THIS OBLIGATION "FALSE" ARE STALE AND ARE
-REFUTED BY `grover_R_holds` BELOW** (`Grover.lean:1748`, `Grover.lean:2294`, and §6 of this file as
-it read before this commit).  They date from BEFORE the `.inv` widening of 2026-08-17, when
-`Circ.costSym` REFUSED Grover's uncompute and there was no `ce` at all — `Grover.lean` §7's own
-`grover_symbolic_cost_is_available` already recorded the reversal and §8's docstring already said
-"it is now REACHABLE there"; only the three downstream sentences were never updated.  Nothing is
-weakened here: `grover_R_count_symbolic` is the SHIPPED `def`, unedited, at `rknown := []`, and
-`groverRcount`'s `∀ n k s anc rec, 2 ≤ n` is intact — which is exactly the quantifier
-`Grover.lean` §8 names as "the only thing standing between this record and" a green-but-content-free
-`R_holds`.  `rknown` is NOT moved: this proof is at `rknown := []`, the honest point.
+`grover_R_holds` below proves `grover_R_count_symbolic`, the record's `def`, at `rknown := []`,
+with `groverRcount`'s `∀ n k s anc rec, 2 ≤ n` intact — the quantifier `Grover/GadgetSpec.lean` §8
+names as what stands between this record and a content-free `R_holds`.  `Circ.costSym` accepts
+Grover's `.inv` uncompute (`grover_symbolic_cost_is_available`).
 
-**THE PROOF SHAPE IS `MeasAdderResource`'s, NOT A NEW COST CALCULUS.**  Same four steps, same two
-imported fold lemmas:
+The proof shape is `MeasAdderResource`'s, not a new cost calculus: the same four steps and the
+same two imported fold lemmas.
 
   1. `grover_costSym_eq` — the shipped walk `Circ.costSym` on the shipped object
      `Circ.pevalAt groverGenv [] [] 64 groverProg`, written out and pinned by `rfl`.  It is the
@@ -379,7 +364,7 @@ imported fold lemmas:
      `sum` over `k`, two `iteE (nonzero (n−2))` (the oracle's `mcz` and the diffusion's), two
      `iteE (testBit s i)` X-masks, four `sum "j" 1 (n−2)` AND-chain legs and two `crzAt 0`.
      Delete `Circ.costSym` and the term below means nothing — it is an OUTPUT, not a model.
-  2. `mczCE_eval` — **ONE closed form covers BOTH branches of the compile-time `ite`.**  At
+  2. `mczCE_eval` — one closed form covers both branches of the compile-time `ite`.  At
      `n ≥ 3` the chain, the phase kick and the reversed uncompute are all live and cost
      `14(n−2)` T / `2(n−2)` Toffoli / `3` Clifford; at `n = 2` the `iteE` takes the chain-free
      `CZ` branch and `14·0 = 0` by the SAME ℕ-truncation.  That the two meet is the theorem —
@@ -393,8 +378,8 @@ imported fold lemmas:
      handles, and here it is discharged by `rfl` because the binder `"t"` is not `"n"`, `"k"` or
      `"s"`.
 
-**NOTHING BELOW MENTIONS `BaseCom`, `c_eval`, `pureOf` OR A MATRIX.**  `R` stays an independent
-column, exactly as `SPEC_NORM.md` §5 requires. -/
+Nothing below mentions `BaseCom`, `c_eval`, `pureOf` or a matrix, so `R` stays an independent
+column, as `SPEC_NORM.md` §5 requires. -/
 
 /-- The `mcz` sub-expression, shared verbatim by the oracle and the diffusion. -/
 private def mczCE : CostExpr :=

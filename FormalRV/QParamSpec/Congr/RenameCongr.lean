@@ -729,5 +729,3 @@ open FormalRV.QParamSpec.QParamSpec.RenameCongr
 #print axioms specTriple_rename
 
 end AxiomAudit
-
--- reparse-2026-08-29

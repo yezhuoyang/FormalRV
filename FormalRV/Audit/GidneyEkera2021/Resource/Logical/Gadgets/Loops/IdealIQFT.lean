@@ -694,8 +694,7 @@ theorem gIdealIQFT_column_is_satisfiable :
   gIdealIQFT_R_count_parsed_holds 64 4 8 [] 0
     (.lit 0) (.lit 8) (.lit 4) MapExpr.idM rfl rfl rfl
 
-/-- AND THE NUMBERS ARE NOT `0`.  `{ t := 12, cliff := 32, rot := 12 }` — the pair §10.5 measured
-    on 2026-08-25 (then as four windows of width 2); one read per bit is the same gate sequence. -/
+/-- The numbers are not `0`: `{ t := 12, cliff := 32, rot := 12 }`. -/
 theorem gIdealIQFT_circuit_costs_twelve_rotations :
     Circ.cost? [] []
       (elabAt geGadgets [] 20 []
@@ -741,7 +740,7 @@ theorem gIdealIQFT_refutes_eleven_rotations :
     ¬ specCostOK geIQFTReq geDefs 64 (geCtxIQ 64 4 8) { rot := 11 } :=
   gIdealIQFT_refutes_a_wrong_rot 64 4 8 { rot := 11 } (by decide)
 
--- §18 — the two nested varying-cell loops, and the first `rot` column (2026-08-25)
+-- §18 — the two nested varying-cell loops, and the first `rot` column
 #print axioms evalF_min_one
 #print axioms evalF_max_sub_one
 #print axioms ladder_reflect

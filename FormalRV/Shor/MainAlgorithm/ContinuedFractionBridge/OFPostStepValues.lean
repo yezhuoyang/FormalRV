@@ -12,8 +12,7 @@ the Shor case (`OF_post_step_one_shor`).
 
 namespace FormalRV.SQIRPort
 
-/-- **`OF_post_step` at step 0 is 1** (Phase 3 r_found_1 bridge, added
-2026-05-23): direct unfold of `cf_aux 1 o (2^m) 0 1 1 0`. Since `2^m ≠ 0`,
+/-- **`OF_post_step` at step 0 is 1**: direct unfold of `cf_aux 1 o (2^m) 0 1 1 0`. Since `2^m ≠ 0`,
 one cf_aux step yields `(a, 1)` and the depth-0 base case returns
 `(p_curr, q_curr) = (a, 1)`, giving denominator 1. -/
 theorem OF_post_step_zero (o m : Nat) : OF_post_step 0 o m = 1 := by
@@ -59,9 +58,8 @@ theorem OF_post_step_two_div (o m : Nat) (h_mod : o % (2^m) = 0) :
   unfold cf_aux
   simp [h_mod]
 
-/-- **`OF_post_step` for general n when divisible** (Phase 3 r_found_1,
-added 2026-05-24): if `o % 2^m = 0` then `OF_post_step n o m = 1` for
-ALL n. cf_aux unfolds once, then the inner state has `m = 0` which
+/-- **`OF_post_step` for general n when divisible**: if `o % 2^m = 0` then `OF_post_step n o m = 1`
+for all n. cf_aux unfolds once, then the inner state has `m = 0` which
 terminates with `q_curr = 1` at any depth ≥ 1. The depth-0 case
 specializes to `(cf_aux 0 ...).2 = q_curr = 1`. -/
 theorem OF_post_step_div_general (n o m : Nat) (h_mod : o % (2^m) = 0) :
@@ -77,9 +75,8 @@ theorem OF_post_step_div_general (n o m : Nat) (h_mod : o % (2^m) = 0) :
     unfold cf_aux
     simp
 
-/-- **`OF_post_step` step 1 specialized to `o < 2^m`** (Shor use case,
-added 2026-05-24 tick 62): when `o < 2^m` and `o > 0`, the cf_aux step-1
-output simplifies via `o % 2^m = o` to `OF_post_step 1 o m = 2^m / o`.
+/-- **`OF_post_step` step 1 specialized to `o < 2^m`** (Shor use case): when `o < 2^m` and `o > 0`,
+the cf_aux step-1 output simplifies via `o % 2^m = o` to `OF_post_step 1 o m = 2^m / o`.
 This is the typical case for s_closest (which is < 2^m). -/
 theorem OF_post_step_one_shor (o m : Nat) (h_o_pos : 0 < o)
     (h_o_lt : o < 2^m) :

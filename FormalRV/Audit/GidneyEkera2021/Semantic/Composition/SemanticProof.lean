@@ -14,9 +14,9 @@ import FormalRV.Examples.Lookup.Proof
 --   `DefEnv` congruences.  Imported HERE because the lakefile has no glob — an unimported module
 --   is never compiled (`unreachable-lean-files-are-never-compiled`).
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.SegCohTransport
--- 2026-09-04 — the three rows for the spec holes filled in `GE2021.prog`.
---   `powerProductRelease` and `ge2021UnlookPhaseup` are MEASURING blocks (their `cb` guards are
---   what makes them true); `gIdealIQFTRead` is the per-stage windowed inverse QFT.
+-- the rows of `powerProductRelease`, `ge2021UnlookPhaseup` and `gIdealIQFTRead`: the first two are
+--   measuring blocks (their `cb` guards are what makes them true); `gIdealIQFTRead` is the
+--   per-stage windowed inverse QFT.
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProductRelease
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead
@@ -46,5 +46,3 @@ measurement-based uncomputation (`ChainUnlookup`).
 
 -- …and its gate: the first chain link across measurement-based uncomputation, asked
 --   whether it really rests on its five callee rows.
-
--- reparse-2026-08-29

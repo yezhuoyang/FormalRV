@@ -26,12 +26,11 @@ open FormalRV.QParam (elabAt)
 
 /-! ## §21 `gLoop1` — the fifteenth column, and the first composite over `lookupPP`
 
-**2026-08-25.**  §19 named `lookupPP` "the gate for seven of the twelve columns still open".  §20
-opened it; this is the first one through.  `gLoop1` is the windowed-exponent loop: one `for
+`gLoop1` is the first composite over `lookupPP` (§20).  It is the windowed-exponent loop: one `for
 0 ≤ j < W1` whose cell is TWO `cxCascade`s, one `lookupPP`, one `gidneyAddNoCarry` under an
 `@ shift`, and one `mxDescending`.
 
-**NOTHING NEW WAS INVENTED.**  §15a's bounded `cost_call_forRange_sum_bdd` takes the loop, §14d's
+No new rule is needed.  §15a's bounded `cost_call_forRange_sum_bdd` takes the loop, §14d's
 `cost_embed` takes the `@ shift`, and the four callee cost lemmas (§6b `cxCascade`/`mxDescending`,
 §12c `gidneyAddNoCarry`, §20g `lookupPP`) are used AS SHIPPED.
 
@@ -48,7 +47,7 @@ per level: at cell fuel `f + 21`, `cxCascade` is at `f + 20`, `lookupPP` at `f +
 at `f + 18` with `gidneyAddNoCarry` at `f + 17`, `mxDescending` at `f + 17` and the closing
 `cxCascade` at `f + 17`.  The column is stated at `off + 23`.
 
-MEASURED FIRST (`scripts/ProbeG25Loop1Body.lean`), then proved: at
+At
 `W1 = 2, w1 = 2, m = 4, D = 3, tOff = 0, Tanf j = j` the elaborate prices to
 `t 42, toff 6, cliff 108, meas 12`, and `108 = 52 + 56` — the two trips DIFFER because trip `1`
 reads table rows `4..7` where trip `0` reads `0..3`.  `gLoop1_column_is_not_table_blind` is that
@@ -171,7 +170,7 @@ def l1Vent (w1 D pb tO rec : GExpr) : Circ :=
             (.var "b"))
           (Circ.Rz (GExpr.add pb (.var "S")) (.lit 0)) Circ.skip)))
 
-/-- the parsed cell of `gLoop1` (repair A, 2026-09-15): copy ; power product ; table ; measured
+/-- the parsed cell of `gLoop1`: copy ; power product ; table ; measured
     adder ; X-readout ; vent ; release ; uncopy.  `W1` does NOT appear in the cell — it is the
     trip COUNT and nothing else.  The record sub-bands follow the time order the checker demands:
     adder `D−1`, readout `D`, release `2^w1−w1−1`. -/

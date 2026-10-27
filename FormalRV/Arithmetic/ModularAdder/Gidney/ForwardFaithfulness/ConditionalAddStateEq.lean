@@ -127,10 +127,10 @@ theorem modAddConstGate_dirtyFlag_state_eq
         unfold adder_input_F
         rw [show (carry_idx (p/3)) % 3 = 2 from by unfold carry_idx; omega]
 
-/-- **Tick 5 HEADLINE — clean modular add-constant**.  Applied to
+/-- **Clean modular add-constant.**  Applied to
 `adder_input_F (bits + 1) 0 x`, the clean modular adder produces
 `adder_input_F (bits + 1) 0 ((x + c) mod N)` — full state-eq with
-target encoding the modular sum and ALL workspace (read, carry,
+target encoding the modular sum and all workspace (read, carry,
 internal flag) restored. -/
 theorem modAddConstGate_state_eq
     (bits N c x : Nat) (hbits : 1 ≤ bits) (hN_pos : 0 < N)

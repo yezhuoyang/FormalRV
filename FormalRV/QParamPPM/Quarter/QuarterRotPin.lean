@@ -1,44 +1,42 @@
 import FormalRV.QParamPPM.Quarter.QuarterRotEncapsulation
 
 /-!
-# `QuarterRotPin` — THE LEAF `mzIntoComC` IS NOT THE IDENTITY ON A DIRTY RECORD
+# The leaf `mzIntoComC` is not the identity on a dirty record
+
+This module proves that the first leaf of the quarter-rotation gadget, `mzIntoComC dim A rr`, is
+not the identity channel on every input (`mzInto_not_identity_on_dirty` at `dim = 2`,
+`mzInto_not_identity_on_dirty_general` at every `dim` and every pair `A ≠ rr`).
 
 `quarterRotZ_encapsulates` (in `QuarterRotEncapsulation.lean`) proves
 
   `EncapsulatesGateOn [M, rr, r0, r1] (quarterRotZComC dim Q A M rr r0 r1) (Rz (π/2) Q) qrJunk`
 
-— i.e. `c_eval Cp ρ = J (c_eval Cs ρ)` **only for inputs `ρ` that are `CleanOn` the ancilla and
-record wires**.  This file is its leaf-level companion: it proves, as a theorem, that the FIRST
-LEAF of the gadget, `mzIntoComC dim A rr`, is NOT the identity channel on every input
-(`¬ (∀ ρ, c_eval (mzIntoComC dim A rr) ρ = ρ)`).  That is the whole of what is proved here.
-The UNCONDITIONAL encapsulation of `quarterRotZComC` is NOT refuted as a theorem in this file
-(see below); that the `CleanOn` hypothesis of `quarterRotZ_encapsulates` cannot be dropped is an
-INFORMAL inference from the leaf statement, not a theorem here.
+— i.e. `c_eval Cp ρ = J (c_eval Cs ρ)` only for inputs `ρ` that are `CleanOn` the ancilla and
+record wires.  This file is its leaf-level companion.  The unconditional encapsulation of
+`quarterRotZComC` is not refuted as a theorem here; that the `CleanOn` hypothesis of
+`quarterRotZ_encapsulates` cannot be dropped is an informal inference from the leaf statement.
 
-The precondition enters at the very first leaf of the gadget, `mzIntoComC dim A rr`
+The precondition enters at the first leaf of the gadget, `mzIntoComC dim A rr`
 (`measure A → rr ; if rr then X A`), which the encapsulation proof uses as the identity channel
-on inputs that are clean on `rr`.  On an input that is DIRTY on `rr` (`rr = |1⟩`) and clean on
-`A` it is NOT the identity: it flips `A` (`mzInto_flips_A_on_dirty_rr`).  We refute at that leaf:
+on inputs that are clean on `rr`.  On an input that is dirty on `rr` (`rr = |1⟩`) and clean on
+`A` it is not the identity: it flips `A` (`mzInto_flips_A_on_dirty_rr`).  The refutation is at
+that leaf:
 
 * `mzInto_not_identity_on_dirty` — `¬ (∀ ρ : DensityMat 2, c_eval (mzIntoComC 2 0 1) ρ = ρ)`
-  (the required deliverable, `dim = 2`, wires `A = 0`, `rr = 1`);
+  (`dim = 2`, wires `A = 0`, `rr = 1`);
 * `mzInto_not_identity_on_dirty_general` — the same at every `dim` and every pair `A ≠ rr`.
 
 The witness is the basis state `|A = 0, rr = 1⟩` as `v * vᴴ` for `v = f_to_vec dim (· == rr)`.
-The inequality is shown at the SUPPORT level, not by matrix entries: the input is supported at
+The inequality is shown at the support level, not by matrix entries: the input is supported at
 `A = false`, the output at `A = true` (`suppAt_conjBy_flip_ft`), and a state supported on both
 branches of one wire is `0` (`suppAt_both_branches_zero`) — while `v * vᴴ` has a `1` on its
 diagonal (`f_to_vec_outer_ne_zero`).
 
-**Lifting to `quarterRotZComC` is NOT done here** (item (2) of the handoff): on a dirty `rr`
-both sides of the encapsulation run the SAME `mzIntoComC ⨾ prepYComC` on `A` (the junk channel
-`qrJunk` starts with it too), so the two sides differ only in the *phase* applied to `Q`
-(`S` vs `S†`), which is invisible on every single-wire marginal and needs the four branch
-lemmas re-proved for the wrong `prepY` eigenstate, or the 64×64 computation.  Neither is cheap;
-the leaf refutation above is where the precondition actually breaks.
-
-The artifact pin of `quarterRotZComC` against the current `.qppm` artifact is done per-trip in
-`FormalRV/Examples/Primer/NparHPin.lean` — it is NOT duplicated here.
+Lifting to `quarterRotZComC` is not done here: on a dirty `rr` both sides of the encapsulation
+run the same `mzIntoComC ⨾ prepYComC` on `A` (the junk channel `qrJunk` starts with it too), so
+the two sides differ only in the phase applied to `Q` (`S` vs `S†`), which is invisible on every
+single-wire marginal and needs the four branch lemmas re-proved for the wrong `prepY` eigenstate,
+or the 64×64 computation.
 -/
 
 namespace FormalRV.QParamPPM.QuarterRotPin

@@ -238,5 +238,3 @@ theorem cPrepMasked_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim ctrlIdx ad
     (fun k => cPrepMasked_cell_lower_gen genv dim ctrlIdx addBase cst k F env venv) n
 
 end FormalRV.QParamSpec.BasisConstPrep
-
--- reparse-2026-08-29

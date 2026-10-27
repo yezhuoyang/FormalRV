@@ -70,12 +70,9 @@ all-`|0⟩` state exactly one value carries weight — `v = 0` — and that is t
 `outcomes` predicate rejects.  So the sum is empty of mass: every term is `0`, for one of two
 DIFFERENT reasons, and neither reason covers the other. -/
 
-/-! **`eventWidth` USED TO BE DECLARED HERE, AND THAT IS WHY IT COULD DRIFT.**  It was a local
-`abbrev` restating `eventProb`'s window width — so a repair to `eventProb` left this copy behind
-and the two silently disagreed.  It now lives WITH the definition it describes, in
-`QParamSpec/QParamMeaning.lean` (`Meaning.eventWidth`), which this file already opens; there is one
-copy and it cannot fall out of step.  It is also no longer the band WIDTH: since 2026-09-04 the
-window is the maximum band EXTENT, so that a band written at a nonzero offset is inside it. -/
+/-! `eventWidth` is `Meaning.eventWidth` (`QParamSpec/QParam/QParamMeaning.lean`), declared beside
+`eventProb`, whose window it gives; this file opens it and keeps no copy.  The window is the maximum
+band extent, not the maximum band width, so a band written at a nonzero offset is inside it. -/
 
 open Classical in
 /-- **A CIRCUIT THAT OUTPUTS ZEROS GIVES THE EVENT PROBABILITY ZERO.** -/
@@ -183,12 +180,12 @@ private theorem elabAt_skip (genv : GadgetEnv) (aenv : ArrEnv) (efuel : Nat) (en
   cases efuel <;> rfl
 
 open Classical in
-/-- **A BLOCK WHOSE `outcomes` BOUND IS POSITIVE AND WHOSE EVENT REJECTS THE ALL-ZERO
-RECORD IS NOT SATISFIED BY THE TRIVIAL PROGRAM.**
+/-- A block whose `outcomes` bound is positive and whose event rejects the all-zero record is not
+satisfied by the trivial program.
 
 This is the counterweight to `cskip_satisfies_the_gidney2025_row`.  The state column cannot see the
-difference between the paper's circuit and `skip`; the OBLIGATION can, and the discriminating
-information is in the `outcomes` column the 2026-08-29 repair fixed. -/
+difference between the paper's circuit and `skip`; the obligation can, and the discriminating
+information is in the `outcomes` column. -/
 theorem trivial_program_fails_a_positive_outcomes_bound
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (genv : GadgetEnv) (aenv : ArrEnv) (efuel : Nat)
     (dim : Nat) (env : VarEnv) (pre : Writer) (pr : SProp') (bound : SExpr)
@@ -204,16 +201,16 @@ theorem trivial_program_fails_a_positive_outcomes_bound
       { blockCtx b de fuel dim env with regs := fun _ => false } pr)
     (hBoundIsPositive : 0 < (SExpr.evalF de fuel (blockCtx b de fuel dim env) bound).re)
     (hRequiresHolds : b.pre de fuel (blockCtx b de fuel dim env))
-    -- NEW 2026-08-31: `specOutcomesOf` now GUARDS its column on `b.requires.guard` (the
-    --   requires' ANTECEDENT).  The column is an implication, so a consumer must supply the
-    --   antecedent.  For a block whose `requires` is not an implication this is `.tt`
-    --   (`SProp'.guard_of_not_imp`) and §5 discharges it by `trivial` — no artifact changed.
+    -- `specOutcomesOf` guards its column on `b.requires.guard` (the requires' antecedent).
+    --   The column is an implication, so a consumer must supply the antecedent.  For a block
+    --   whose `requires` is not an implication this is `.tt` (`SProp'.guard_of_not_imp`) and §5
+    --   discharges it by `trivial`.
     (hGuardHolds : SProp'.holds de fuel (blockCtx b de fuel dim env) b.requires.guard) :
     ¬ specSat b de fuel genv aenv Circ.skip efuel := by
   intro hsat
-  -- EIGHT components since 2026-08-30: `specSat` gained a `specCregOf` conjunct AFTER
-  --   `specOutcomesOf`, so the trailing `-` is load-bearing — without it `hOutcomesOf` binds the
-  --   PAIR and the `≤` below no longer typechecks.
+  -- `specSat` has eight components, with a `specCregOf` conjunct after `specOutcomesOf`, so the
+  --   trailing `-` is load-bearing: without it `hOutcomesOf` binds the pair and the `≤` below no
+  --   longer typechecks.
   obtain ⟨C, hLowers, -, -, -, -, hOutcomesOf, -⟩ := hsat dim env hRequiresHolds
   -- (i) the trivial program elaborates to itself and lowers to the empty command.
   have hC : C = Com.cskip := by

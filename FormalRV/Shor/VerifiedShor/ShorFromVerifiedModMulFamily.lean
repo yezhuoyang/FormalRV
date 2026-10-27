@@ -194,14 +194,15 @@ theorem f_modmult_circuit_verified_bits_uc_well_typed
 
 /-- **Verified Shor probability bound — bits-parameterized.**
 
-If the user provides `BasicSetting a r N m bits` (which is generally
-INCOMPATIBLE with our sizing requirement `2 * N ≤ 2^bits` — see the
-documentation block above), the Shor success-probability bound holds
-for the verified family at dimension `bits + sqir_modmult_rev_anc bits`.
+Given `BasicSetting a r N m bits` (which is generally incompatible with
+the sizing requirement `2 * N ≤ 2^bits` — see the documentation block
+above), the Shor success-probability bound holds for the verified family
+at dimension `bits + sqir_modmult_rev_anc bits`.
 
-In practice, both hypotheses can be simultaneously satisfied ONLY when
-`2 * N = 2^bits` (i.e., `N` is a power of 2).  For general `N`, this
-theorem is vacuous — see Status D in PROGRESS.md / Tick 80 commit. -/
+Both hypotheses hold together only when `2 * N = 2^bits` (i.e., `N` is a
+power of 2), so for general `N` this theorem is vacuous;
+`Shor_correct_var_relaxed` (`RelaxedQPE_MMI.lean`) has no such
+restriction. -/
 theorem Shor_correct_with_sqir_verified_modmult_bits
     (a r N m bits ainv : Nat) (hbits : 1 ≤ bits)
     (h_basic : FormalRV.SQIRPort.BasicSetting a r N m bits)

@@ -153,10 +153,9 @@ theorem mzEnc_offBand (base stride W x cb i : Nat) (hi : i < W)
   rw [writeBits_stride_off base stride x W _ (cb + i)
     (fun k hk he => hsep k i hk hi he.symm)]
 
-/-! The prepared-input row `mzDescending_correct` and its witness `mzDescending_is_satisfiable`
-were removed on 2026-09-28 with the approved spectator-framed row, whose `assumes` names the whole
-register: `HoareMzFramedRow.block` proves that row from `mzChain`, and
-`HoareReadoutContracts.mz_semantic` adds its Born column. -/
+/-! The `mzDescending` row is the spectator-framed row, whose `assumes` names the whole register:
+`HoareMzFramedRow.block` proves it from `mzChain`, and `HoareReadoutContracts.mz_semantic` adds its
+Born column. -/
 
 /-! The parsed X-readout body and columns. Its universal reset proof lives in
 `HoareReadoutContracts`; the outcome-complete contract lives in `HoareXReadoutOutcomes`.
@@ -176,25 +175,18 @@ def mxLoop : Circ :=
       (Circ.mzInto ((GExpr.var "base").add ((GExpr.var "stride").mul (.var "k")))
         ((GExpr.var "cb").add (.var "k"))))
 
-/-! ## §5 The separation hypothesis is the block's own `requires` — not this lane's invention
+/-! ## §5 The separation hypothesis is the block's own `requires`
 
-**A DEFECT THIS LANE FOUND IN ITS OWN ROW, 2026-08-26.** The historical prepared-input
-wrappers for both readouts assumed
+The readout rows use
 
     hsep : ∀ a b, a < W → b < W → base + stride*a ≠ cb + b
 
-and when they were first written **the `.prog`'s `requires` did not say it.**  A row whose
-hypotheses exceed its block's `requires` is not a proof of that block: it is a proof of a
-*different*, stronger statement wearing the block's name.  The block was in fact FALSE as written —
-the counterexample is recorded in `Gidney2025.prog` above `spec mxDescending` and was
-kernel-checked at `W = 3, base = 0, stride = 2, cb = 0, dim = 8`, where 4 of the 8 inputs violate
-the `ensures`.
-
-THE `.prog` IS REPAIRED (the conjunct is now in both blocks and mirrored into the `.qppm`), and
-the two theorems below are what make that repair LOAD-BEARING rather than a comment:
-`mz_requires_is_the_parse` pins the conjunct as part of the parsed block, and
-`mz_requires_gives_hsep` derives the rows' hypothesis FROM it.  ⇒ the rows now assume exactly what
-`Gidney2025.prog` says. -/
+A row whose hypotheses exceed its block's `requires` is not a proof of that block but of a
+different, stronger statement under the block's name, and without this separation the block is
+false: at `W = 3, base = 0, stride = 2, cb = 0, dim = 8`, 4 of the 8 inputs violate the `ensures`.
+The conjunct is in the `requires` of both readout blocks and in the `.qppm`;
+`mz_requires_is_the_parse` pins it as part of the parsed block, and `mz_requires_gives_hsep`
+derives the rows' hypothesis from it, so the rows assume exactly what `Gidney2025.prog` says. -/
 
 /-- **THE `requires`, PINNED** — the separation conjunct is the last one, and it is IN THE
 PARSE.  Only `lake env lean` runs this line; a stale olean replays the old text

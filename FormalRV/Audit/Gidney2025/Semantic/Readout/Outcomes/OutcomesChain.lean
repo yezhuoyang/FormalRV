@@ -59,8 +59,8 @@ theorem gQftMeasure_has_state_columns :
 theorem gQftMeasure_binders :
     gQftMeasureReq.binders = [("r", some (.pow (.lit 2) (.var "w"))), ("α", none)] := rfl
 
-/-- 2026-09-30: the framed row is conditioned on its record (`given c[cb-top, cb+w-top) = r`)
-instead of stating a deterministic outcome column. -/
+/-- The framed row is conditioned on its record (`given c[cb-top, cb+w-top) = r`) instead of
+stating a deterministic outcome column. -/
 theorem gQftMeasure_given_record : ∃ g, gQftMeasureReq.given = some g := ⟨_, rfl⟩
 
 /-- The event reader reaches past the first nonempty record word's base.

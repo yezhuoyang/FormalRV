@@ -2,7 +2,7 @@ import FormalRV.Audit.Textbook.Semantic.Composition.RowClose
 -- the ANALYTIC core of the `outcomes` line: `Shor_correct_var_relaxed_invFact` proves
 --   `probability_of_success ≥ 4 / (π² · invFact N)` UNCONDITIONALLY, over `BasicSettingRelaxed`,
 --   which is byte-identical to this artifact's own `BasicSetting`.  (`invFact N` is the largest `k`
---   with `k! ≤ N`.  Until 2026-10-13 the row carried the textbook `κ / (log₂ N)⁴`, which the
+--   with `k! ≤ N`.  The row uses this bound rather than the textbook `κ / (log₂ N)⁴`, which the
 --   rotation synthesis error of the compiled program exceeds at RSA-2048.)
 import FormalRV.Shor.VerifiedShor.RelaxedQPEInvFact
 
@@ -340,26 +340,26 @@ theorem shor_correct_from_the_parsed_requires
 #print axioms shor_correct_from_the_parsed_requires
 
 
-/-! # §7  The `outcomes` guard — and the control that it has teeth
+/-! # §7  The `outcomes` guard, and a control that shows it removes a `j`
 
-**THE DEFECT (found 2026-08-31).**  `specOutcomesOf` applies `underBinders` to the block's
-`∀ r < N` **independently of the one `SpecBlock.pre` applies**, and `pre`'s consequent never
-mentions `r`.  So the parsed obligation was
+`specOutcomesOf` applies `underBinders` to the block's `∀ r < N` independently of the one
+`SpecBlock.pre` applies, and `pre`'s consequent never mentions `r`.  Unguarded, the parsed
+obligation would be
 
     ∀ j < N .  Pr[ ofPost(a, N, rev(m, ·), m) = j ]  ≥  4/(π²·invFact N)
 
-— the Born bound at EVERY `j`, not just at the order.  `ofPost` returns `0` or a genuine order, so
+— the Born bound at every `j`, not just at the order.  `ofPost` returns `0` or a genuine order, so
 at any `j` it never returns the probability is exactly `0` while the bound is strictly positive:
-**the column was FALSE, not merely strong.**  This is the same binder-distribution defect §11 found
-and repaired for `requires`, still present in `outcomes`.
+that column would be false, not merely strong.  This is the binder-distribution issue `ProgramRow`
+§11 addresses for `requires`.
 
-**THE REPAIR.**  `specOutcomesOf` now reads `SProp'.holds … b.requires.guard → …`.  The guard is
-the requires' ANTECEDENT, not the requires: §11 moved `BasicSetting` INTO the antecedent, so at a
-non-order `j` the implication `BasicSetting → …` is vacuously TRUE and guarding on it would admit
-every `j` and fix nothing.  `SProp'.guard` takes `.imp l _ ↦ l`.
+So `specOutcomesOf` reads `SProp'.holds … b.requires.guard → …`.  The guard is the requires'
+antecedent, not the requires: `BasicSetting` is the antecedent (`ProgramRow` §11), so at a
+non-order `j` the implication `BasicSetting → …` is vacuously true and guarding on it would admit
+every `j`.
+`SProp'.guard` takes `.imp l _ ↦ l`.
 
-**THE CONTROL.**  A repair that changed nothing would be worse than none, so §7b exhibits a `j` the
-guard actually removes. -/
+§7b exhibits a `j` the guard removes. -/
 
 /-- **THE GUARD IS THE ARTIFACT'S OWN `BasicSetting`** — by `rfl`, against the parse. -/
 theorem shor_guard_is_shAnt : shShorReq.requires.guard = shAnt := rfl

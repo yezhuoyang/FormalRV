@@ -11,7 +11,7 @@ algorithm (the masked flip, the controlled constant add, the multiply-accumulate
 modular-inverse cancellation) lives in the shared module `MulConstBasis`. What stays here are the lowerings
 at `cxGadgets`: `cxCascade_lower`, `accYSwapG_lower`, `ctrlAddConst_lower`, `mulAccConst_lower`,
 `mulAccConstLow_lower` and `mulFromLowConst_lower`, each the shared assembly lemma plus an `rfl` that checks
-`CainXu2026.prog` defines that gadget with that body. The two rows (§2, §3) are not proved in this module.
+`CainXu2026.prog` defines that gadget with that body. The two rows are not proved in this module.
 
 ## Fuel
 
@@ -238,11 +238,4 @@ theorem mulFromLowConst_lower (dim bits low cst cstInv regBase accBase addBase F
     (accYSwapG_lower dim bits regBase accBase (F + 8) env venv)
     (mulAccConst_lower dim bits ((2 ^ bits - cstInv) % 2 ^ bits) regBase accBase addBase F env venv)
 
-/-! ## §2 The two rows
-
-Both are the shared driver at `cxDefs`.  The `rfl`s check that `CainXu2026.prog`'s writers
-really are the shape the driver expects; the pins are the ordinary band-endpoint evaluations. -/
-
 end FormalRV.Audit.CainXu2026.SemanticProof
-
--- reparse-2026-08-29

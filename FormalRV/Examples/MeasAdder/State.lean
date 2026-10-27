@@ -123,16 +123,16 @@ theorem maFix_fixes_smul_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off 
 
 /-! ## §X3. The shipped release cell, at a real record slot — and it is a mixture
 
-`GidneyPrograms.measANDNRelease` gained a fourth argument on 2026-08-17 and now reads
+`GidneyPrograms.measANDNRelease r t c s` reads
 
-    H c ⨾ measure c s ⨾ cif s ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)          `GidneyPrograms.lean:145`
+    H c ⨾ measure c s ⨾ cif s ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)          (`GidneyPrograms.lean`)
 
-with `s = cb + i` a genuine record slot, no longer aliased to `c`.  `GateLangLower` honours the
-index, so at `off = 0` the cell lowers to
+with `s` a record slot distinct from `c`.  `GateLangLower` honours the index, so at `off = 0` the
+cell lowers to
 
     embedU (H c) ⨾ meas c (embedU (X s)) cskip ⨾ meas s (fixup ⨾ embedU (X c)) cskip.
 
-**THE CHANNEL IS COMPUTED BELOW AND IT IS NOT `pureOf`-VALUED.**  `H` puts wire `c` in an equal
+**The channel is computed below and it is not `pureOf`-valued.**  `H` puts wire `c` in an equal
 superposition, so the measurement outcome is genuinely 50/50; the outcome is written to `s`, and the
 `cif` clears `c` in the branch that read `1`.  Both branches therefore end with `c = 0` — but with
 DIFFERENT bits on `s`.  ⇒ the output is the honest two-term mixture
@@ -141,11 +141,11 @@ DIFFERENT bits on `s`.  ⇒ the output is the honest two-term mixture
 
 and `§X4` proves that no `pureOf` equals it.  This is the same phenomenon the `CircMzFragment`
 §6c records at `off ≠ 0` (its note 2): once the recorded wire and the measured wire are
-DIFFERENT, a `pureOf → pureOf` statement of an X-basis release is FALSE, not merely unproved.
-Under the OLD aliased cell the reset cleared the record too, both branches coincided, and the
-channel WAS pure — which is exactly why `StL_release` used to typecheck.
+different, a `pureOf → pureOf` statement of an X-basis release is false, not merely unproved.
+(If the record aliased the measured wire, the reset would clear the record too, both branches
+would coincide, and the channel would be pure.)
 
-**`f s = false` IS LOAD-BEARING AND IS NOW A HYPOTHESIS.**  A record write is `s := s XOR outcome`
+**`f s = false` is load-bearing and is a hypothesis.**  A record write is `s := s XOR outcome`
 (`GateLangLower.lean`, `.measure` arm).  On a state with `s` already set the two cancel: the guard
 reads `false` on the branch that measured `1`, the reset never fires, and the cell leaves the carry
 at `1` in half the weight.  Same hypothesis DJ's `recCell_minusAt` and Grover's `gN_recCell_pure`
@@ -656,20 +656,15 @@ theorem StL_finalCxCascade {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f :
   rw [show (0:Nat) + k = k from Nat.zero_add k]
   exact StL_CX _ _ (3*k) (3*k+1) rfl rfl (by have := hd k hk; omega) (hd k hk) (by omega)
 
-/-! ### §S4b. The three reverse-sweep cells have no `StL` entry any more
+/-! ### §S4b. The three reverse-sweep cells have no `StL` entry
 
-`StL_gidneyMeasLastRev` (`vMLast i`), `StL_gidneyMeasInteriorRev` (`vMInt i`) and
-`StL_gidneyMeasFirstRev` (`vMFirst`) each ended in `StL_release`.  `StL_release_refuted` (§S2b)
-proves that entry does not exist, so these three cannot be restated in `StL` either: each of them
-composes a `CX` prefix — whose channel IS pure — with a cell whose channel provably is not, and
-`StL_seq` would have to produce a pure output from a mixed one.
-
-⇒ They are REMOVED rather than weakened.  What replaces them is `release_channel`, which gives the
-cells' channels exactly, plus the two hypotheses the composite needs and `measAdder_W` does not
-supply (§S6a).  Their bit functions `vMLast` / `vMInt` / `vMFirst` / `vRevSeg` / `vAll` are KEPT
-(§S3): they are still the QUBIT half of the answer, they are what `measAdder_classical_S` is stated
-about, and §S7's handoff to `FormalRV.BQAlgo` is unaffected — what is gone is the claim that the
-density channel is `pureOf` of them. -/
+`gidneyMeasLastRev`, `gidneyMeasInteriorRev` and `gidneyMeasFirstRev` each end in a release, and
+`StL_release_refuted` (§S2b) proves the release has no `StL` entry: each cell composes a `CX`
+prefix, whose channel is pure, with a cell whose channel is not, and `StL_seq` would have to
+produce a pure output from a mixed one.  `release_channel` gives the cells' channels exactly, with
+the two hypotheses of §S6a.  The bit functions `vMLast` / `vMInt` / `vMFirst` / `vRevSeg` / `vAll`
+(§S3) are the qubit half of the answer, are what `measAdder_classical_S` is stated about, and are
+what §S7 hands to `FormalRV.BQAlgo`; the density channel is not `pureOf` of them. -/
 
 /-! ## §S5. The composite gadgets -/
 
@@ -760,52 +755,29 @@ theorem bandMix_one_is_the_release (dim cb : Nat) (g : Nat → Bool) :
   show ((1 : ℂ) / 2) • (pureOf dim g + pureOf dim (update g (cb + 0) true)) = _
   rw [smul_add]
 
-/-! ### §S6a. The two hypotheses the truth needs — and `measAdder_W` now supplies both
+/-! ### §S6a. The two hypotheses the release needs, supplied by `measAdder_W` and `Encodes`
 
-**THIS SECTION USED TO READ "AND `measAdder_W` SUPPLIES NEITHER".  IT WAS RIGHT, AND THE REPAIR
-LANDED IN `W` ON 2026-08-18** (`MeasAdder.lean` §1).  The release cell needs, per §X3:
+The release cell needs, per §X3:
 
-1. **`cb + i ≠ 3i+2` and `cb + i < dim`** — the slot is a real, in-range wire distinct from the
-   carry it releases; and
-2. **`f (cb + i) = false`** — the `|0⟩`-record contract, without which the reset never fires.
+1. the slot is a real, in-range wire distinct from the carry it releases (`cb + i ≠ 3i+2` and
+   `cb + i < dim`); and
+2. `f (cb + i) = false` — the `|0⟩`-record contract, without which the reset never fires.
 
-`W` now carries `3n ≤ cb` (separation ⇒ `cb + i ≥ 3n > 3i+2`) and `cb + n ≤ dim` (containment ⇒
-`cb + i < dim`), which is (1) in full; and `Encodes` now carries the record contract, which is (2).
-⇒ §S6b's composition below is UNCONDITIONAL at every `W`-admitted point, and the two theorems that
-follow are kept as the RECORD of why the strengthening was necessary rather than optional: they
-exhibit the configuration `env2 = [("n",2),("cb",0)]` that the old `W` admitted and at which the
-release is provably wrong.
-
-Both are still live facts about `env2`, they are simply no longer facts about a `W`-admitted
-point: `measAdder_Encodes_forces_dirty_record` now says that at `cb = 0` the `Encodes` precondition
-is CONTRADICTORY (it demands `f (cb+0) = false` and `f (read_idx 0) = a.testBit 0`, and `cb+0` IS
-`read_idx 0`), which is the sharpest possible statement that `cb = 0` had to go. -/
-
-/-! **THE COLLISION IS GONE, AND THESE THREE THEOREMS ARE WITHDRAWN AS FACTS AND KEPT AS
-HISTORY (2026-08-19).**
-
-`measAdder_record_band_collides_at_env2` said `cbOf env2 + 0 = read_idx 0` and
-`cbOf env2 + 1 = target_idx 0` — true when `env2` bound `("cb", 0)` and the record band sat ON the
-data band.  `measAdder_Encodes_forces_dirty_record` and `measAdder_Encodes_unsatisfiable_at_env2`
-were its consequences: at that base the `Encodes` precondition demanded `f (cb+0) = false` and
-`f (read_idx 0) = a.testBit 0` of the SAME wire.
-
-All three are now FALSE, and that is the repair landing rather than a regression: the program
-derives its record base from its own qubit width, so `cbOf env2 = 6` while `read_idx 0 = 0` and
-`target_idx 0 = 1`.  There is no `cb` a caller can choose to recreate the overlap.  What replaces
-them is the disjointness itself, pinned by `rfl` so that a base that ever descends into the data
-band breaks this file loudly. -/
+The record base is `cbOf = 3n`, so `cb + i ≥ 3n > 3i+2` (`measAdder_recSep`), and `measAdder_W`
+carries containment `cb + n ≤ dim`, so `cb + i < dim`: that is (1).  `Encodes` carries the record
+contract, which is (2).  So §S6b's composition below is unconditional at every `W`-admitted point.
+The record band and the data band are disjoint — at `env2`, `cbOf env2 = 6` while `read_idx 0 = 0`
+and `target_idx 0 = 1` — and the theorems below pin that by `rfl`, so a base that descends into
+the data band breaks this file. -/
 
 /-- **THE BANDS ARE DISJOINT AT `env2`** — the three numbers, measured. -/
 theorem measAdder_record_band_is_disjoint_at_env2 :
     cbOf env2 = 6 ∧ FormalRV.Arithmetic.read_idx 0 = 0 ∧ FormalRV.Arithmetic.target_idx 0 = 1 :=
   ⟨rfl, rfl, rfl⟩
 
-/-- **AND THEREFORE `Encodes env2` IS SATISFIABLE AGAIN.**  The contradiction the two
-    withdrawn theorems derived was that `Encodes`'s sixth clause (`f (cb+i) = false`, the
-    |0>-record contract) and its third (`f (read_idx 0) = a.testBit 0`) constrained the SAME
-    wire at `cb = 0`.  They are different wires now, and this is the one-line reason:
-    the record base clears the data band by construction. -/
+/-- `Encodes`'s sixth clause (`f (cb+i) = false`, the |0>-record contract) and its third
+    (`f (read_idx 0) = a.testBit 0`) constrain different wires at `env2`: the record base clears
+    the data band by construction. -/
 theorem measAdder_Encodes_record_and_read_are_different_wires :
     cbOf env2 + 0 ≠ FormalRV.Arithmetic.read_idx 0 := by
   rw [show cbOf env2 = 6 from rfl, show FormalRV.Arithmetic.read_idx 0 = 0 from rfl]
@@ -817,26 +789,20 @@ theorem measAdder_Encodes_record_and_read_are_different_wires :
 release has no such entry.  What the sweep does have is a value in `bandMix` — the uniform mixture
 over the record slots it writes, with ONE qubit content — and THAT composes.
 
-**WHY IT COMPOSES, AND WHY IT DID NOT BEFORE.**  The note this section replaces said the
-missing piece was "a frame condition"; the frame condition is exactly `measAdder_W`'s new
-`3n ≤ cb`.  Every gate of the program acts on a QUBIT `< 3n`, and every record slot is `≥ cb ≥ 3n`,
-so a cell running after a release neither reads nor writes that release's slot.  `Frames` below is
-that statement, one predicate for both halves (`Frames_fixes` derives "does not read" from "does
-not write" by instantiating the written value at the value already there).
+**Why it composes.**  The frame condition is `3n ≤ cb` (`measAdder_recSep`): every gate of the
+program acts on a qubit `< 3n`, and every record slot is `≥ cb ≥ 3n`, so a cell running after a
+release neither reads nor writes that release's slot.  `Frames` below is that statement, one
+predicate for both halves (`Frames_fixes` derives "does not read" from "does not write" by
+instantiating the written value at the value already there).
 
-**THE PEEL ORDERS DO *NOT* AGREE, AND THIS PARAGRAPH USED TO CLAIM THEY DID.**  It read:
-"`bandMix dim cb (m+1)` peels the TOP slot `cb + m`; the reverse sweep releases
-`gidneyMeasLastRev (n−1)` FIRST (slot `cb + n − 1`) … then `gidneyMeasFirstRev` (slot `cb`), so the
-temporal order of the releases is the outer-to-inner order of the mixture and `MxL_seq` is the
-shape the program actually has."  **THAT WAS WRITTEN FOR THE PRE-2026-08-19 ALLOCATION AND IS NOW
-FALSE.**  Since slots are allocated in TIME order, `gidneyMeasLastRev` runs first and writes the
-BOTTOM slot `cb`; `gidneyMeasFirstRev` runs last and writes the TOP slot `cb + n − 1`.  The
-temporal order is now the INNER-TO-OUTER order of the mixture, which is the OPPOSITE of what
-`MxL_seq` composes.  ⇒ `MxL_seq` is still true, but its hypotheses are UNSATISFIABLE at the shipped
-program — a green-and-dead rule.  What the program satisfies is `MxL_seq'` below ("a runs first and
-writes the BOTTOM `m` slots"), and it exists because `bandMix_succ_low` lets the band be peeled
-from the bottom at every width.  Both rules have the SAME conclusion; that is the order-blindness,
-and it is now a theorem rather than this paragraph's assertion. -/
+**The peel order and the time order are opposite.**  `bandMix dim cb (m+1)` peels the top slot
+`cb + m`, while slots are allocated in time order: `gidneyMeasLastRev` runs first and writes the
+bottom slot `cb`, and `gidneyMeasFirstRev` runs last and writes the top slot `cb + n − 1`.  So the
+temporal order of the releases is the inner-to-outer order of the mixture, the opposite of what
+`MxL_seq` composes, and `MxL_seq`'s hypotheses are unsatisfiable at the shipped program.  The
+program satisfies `MxL_seq'` below ("a runs first and writes the bottom `m` slots"), which exists
+because `bandMix_succ_low` lets the band be peeled from the bottom at every width.  Both rules have
+the same conclusion; that is the order-blindness. -/
 
 /- **`Frames` AND ITS FOUR COROLLARIES NOW LIVE ON THE RAIL** —
 `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §3, namespace `FormalRV.QParamSpec.BasisMeasChain`.
@@ -1321,15 +1287,13 @@ theorem MxL_measAdderProg {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (fu :
     (Frames_comp cb (vCas (j+2)) (vRev j)
       (Frames_vCas cb (j+2) (by omega)) (Frames_vRev cb j (by omega)))
 
-/-! ### §S6b. The replacement obligations — no longer open -/
+/-! ### §S6b. The lowering's channel, as a mixture -/
 
-/-- **THE REPLACEMENT FOR `measAdder_lowering_channel`, AND IT IS A THEOREM.**  For every
+/-- **The lowering's channel, proved.**  For every
 `dim`, every `env` with `n = j+2`, a separated and contained record band, EVERY lowering `C`, and
 every basis input whose record slots start at `0`: the channel carries `|f⟩⟨f|` to the uniform
-mixture over `[cb, cb+n)` with the single qubit content `vAll j f`.
-
-It was a `def … : Prop` marked OPEN until 2026-08-18; what closed it is `MxL` (§M) plus the two
-`W` clauses §S6a asked for. -/
+mixture over `[cb, cb+n)` with the single qubit content `vAll j f`.  The proof is `MxL` (§M)
+with the two hypotheses of §S6a. -/
 theorem measAdder_lowering_channel_mixture (dim : Nat) (env : VarEnv) (j : Nat)
     (hj : nOf env = j + 2) (hdim : 3 * nOf env ≤ dim)
     (hcbn : 3 * nOf env ≤ cbOf env) (hcbd : cbOf env + nOf env ≤ dim)
@@ -1355,23 +1319,21 @@ def measAdder_classical_S (j : Nat) : Prop :=
       ∧ FormalRV.Arithmetic.gidney_read_val (j+2) (vAll j f) = a
       ∧ ∀ k, 3*(j+2) <= k -> vAll j f k = f k
 
-/-! ### §S6c. `measAdder_hS_of_classical` is back, on the mixture `S`
+/-! ### §S6c. `measAdder_hS_of_classical`, on the mixture `S`
 
-It was REMOVED on 2026-08-17 because its quantum half (`measAdder_lowering_channel`, a
-`pureOf → pureOf` claim) is refuted by §X4, and keeping it would have let a downstream lane derive
-a FALSE conclusion from a TRUE premise.  ⇒ it is restored here against the RESTATED `measAdder_S`
-(`MeasAdder.lean` §2), whose first conjunct is the mixture; `measAdder_classical_S` is UNCHANGED,
-because it always was the qubit half — exactly the `vAll j f` sitting inside `bandMix`. -/
+`measAdder_S` (`GadgetSpec.lean` §2) states the output as a mixture, so its quantum half is
+`measAdder_lowering_channel_mixture`, not a `pureOf → pureOf` claim (which §X4 refutes).
+`measAdder_classical_S` is the qubit half — the `vAll j f` inside `bandMix`. -/
 
-/-- **`hS` IS AGAIN A CLASSICAL STATEMENT.**  Every quantum step of `measAdder_S` — the
-lowering, the `n`-fold X-basis measurement, the conditional phase fixups, and now the MIXTURE the
+/-- **`hS` is a classical statement.**  Every quantum step of `measAdder_S` — the
+lowering, the `n`-fold X-basis measurement, the conditional phase fixups, and the mixture the
 `n` recorded outcomes produce — is discharged here; what is left is arithmetic on `Nat → Bool`. -/
 theorem measAdder_hS_of_classical (hcl : ∀ j, measAdder_classical_S j) :
     ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
       ∀ C : BaseCom dim, lowerProg dim env = some C → measAdder_S dim env C := by
   intro dim env hw C hC a b f henc
   obtain ⟨ha, hb, hread, htgt, hcar, hrec⟩ := henc
-  -- 2026-08-20: THROUGH `.mp` — `W` is the parse of `MeasAdderLegacy.prog`'s `requires` line, and its
+  -- Through `.mp`: `W` is the parse of `MeasAdderLegacy.spec`'s `requires` line, and its
   -- hypotheses come out spelled `GExpr.eval (("dim", dim) :: env) …`, which `omega` and
   -- `measAdder_lowering_channel_mixture` do not match syntactically.
   obtain ⟨hn2, hband, hcont⟩ := (measAdder_W_eq dim env).mp hw
@@ -1466,9 +1428,9 @@ below lists only what is PROVED. -/
 #verify_clean FormalRV.Examples.MeasAdder.Spec.Frames_vAll
 #verify_clean FormalRV.QParamSpec.BasisMeasChain.MxL_push
 #verify_clean FormalRV.Examples.MeasAdder.Spec.MxL_seq
--- the ASCENDING pair — the rules the shipped program actually instantiates.  `MxL_seq` is
--- kept above only because its conclusion is the same one; its hypotheses are unsatisfiable at
--- `gidneyMeasReverse` since the 2026-08-19 time-order slot allocation.
+-- The ascending pair — the rules the shipped program instantiates.  `MxL_seq` has the same
+-- conclusion; its hypotheses are unsatisfiable at `gidneyMeasReverse`, which allocates slots in
+-- time order.
 #verify_clean FormalRV.QParamSpec.BasisMeasChain.MxL_push'
 #verify_clean FormalRV.Examples.MeasAdder.Spec.MxL_seq'
 #verify_clean FormalRV.Examples.MeasAdder.Spec.MxL_release

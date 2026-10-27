@@ -151,41 +151,6 @@ def trivialSpec (a N : Nat) : WindowedLookupModMulSpec a N where
   stepSpec := fun k acc v _ _ _ =>
     ⟨windowedStepSpec a N 1 k acc v, rfl⟩
 
-/-! ### Future work skeleton (R7d/R7e)
-
-A real `WindowedLookupModMulImpl` extending the spec with a circuit
-family would look approximately like:
-
-```
-structure WindowedLookupModMulImpl (a N bits anc : Nat)
-    extends WindowedLookupModMulSpec a N where
-  family : Nat → FormalRV.SQIRPort.BaseUCom (bits + anc)
-  familyCorrect : ...  -- ties the circuit family to stepSpec
-```
-
-The connection to `VerifiedModMulFamily` would be:
-
-```
-theorem WindowedLookupModMulImpl.toVerifiedModMulFamily
-    {a N bits anc : Nat}
-    (W : WindowedLookupModMulImpl a N bits anc) :
-    VerifiedModMulFamily a N bits anc :=
-  { family := W.family
-  , mmi := ...  -- derived from familyCorrect + per-iterate spec
-  , wellTyped := ...  -- circuit well-typedness
-  }
-```
-
-Missing pieces for this connection:
-* Toy lookup circuit construction (equality-test on w bits with
-  CCX cascade + reversible flag uncomputation; `2^w` controlled
-  modular-add applications composed in sequence).
-* Proof that the circuit family realizes `MultiplyCircuitProperty`
-  for `a^(2^i) mod N` at each QPE iterate (this requires linking
-  the per-window step proof to the full per-iterate multiplication).
-
-These are the next R7d/R7e targets. -/
-
 /-! ### R7d: toy windowed-lookup case-3 selected-add (windowSize = 2)
 
 A minimal **Route A** circuit-level demonstration that windowed-lookup

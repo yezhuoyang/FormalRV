@@ -25,13 +25,8 @@ open FormalRV.QParam (elabAt)
 
 /-! ## §29 `gUnloop3Step` — the vent ledger's third and last call site
 
-**THE PRE-FLIGHT WAS RUN FIRST** (2026-08-25):
-`--only gUnloop3Step --pin j=2,k=0,W3a=3,W3b=1,ell=2,modulus=3` → **AGREES**,
-`165 tried / 162 DISCARDED / 0 undecidable / 3 kept` at `w3 = 2, 3, 4`, all five keys, every point
-GROUND and fuel-stable.
-
-The current source has twenty-three statements; flattening the five-operation add-back
-block increased the spine by four. Compared with `gLoop4Step` there are six extra operations: two extra `cxCascade`s (this step
+The source has twenty-three statements; the five-operation add-back block is written at top
+level, so it is five links of the spine. Compared with `gLoop4Step` there are six extra operations: two extra `cxCascade`s (this step
 uncomputes BOTH the dlog and the residue address halves, where `gLoop4Step` has one address), three
 `when c[…]: X` fixups and one bare `measure`.  Those four are exactly the `+ 3` Cliffords and the
 `+ 1` measurement that separate `cliffU3Step`/`measU3Step` from `cliffL4Step`/`measL4Step`.
@@ -724,20 +719,17 @@ theorem gUnloop3Step_column_is_satisfiable :
     (.lit 2) (.lit 0) (.lit 69632) (.lit 16384) (.lit 4096) MapExpr.idM rfl rfl rfl rfl rfl rfl
     rfl (by norm_num) (by omega)
 
-/-- The strict width-three step costs 416 Cliffords: the comparator repair's 428 plus the two
-three-gate flip loops gave 434, and the two parity grids (`3·16` each, 2026-10-09) replace two
-per-bit vent bands that priced `114` together at these tables. The Toffoli, T and measurement
-counts remain 31, 217 and 39. -/
+/-- The strict width-three step costs 416 Cliffords, including the two record-parity grids
+(`3·16` each), and 31 Toffoli, 217 T and 39 measurements. -/
 theorem gUnloop3Step_witness_cost_is_nonzero :
     u3StepCost 2 1 3 69632 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)
       = { t := 217, toff := 31, cliff := 416, rot := 0, meas := 39 } := by
   simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT (2026-10-09).**  `Tanf ≡ 0` drops `clifford` by
-    `48` — the two `cxTable` terms inside the two `lookupPP`s.  `Tbar ≡ 0` changes nothing: the two
-    phaseups are record-parity grids, `3·16` Cliffords each whatever the table.  (The per-bit vent
-    bands they replaced priced `114` at these tables and `0` at `Tbar ≡ 0`.) -/
+/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT.**  `Tanf ≡ 0` drops `clifford` by `48` — the two
+    `cxTable` terms inside the two `lookupPP`s.  `Tbar ≡ 0` changes nothing: the two phaseups are
+    record-parity grids, `3·16` Cliffords each whatever the table. -/
 theorem gUnloop3Step_column_reads_Tanf_not_Tbar :
     (u3StepCost 2 1 3 69632 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 416
   ∧ (u3StepCost 2 1 3 69632 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 416

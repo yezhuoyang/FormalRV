@@ -29,8 +29,8 @@ open HoareLookupWriters (clearBand)
 open HoareConstAddCoherent (writeBits_ite1 writeBits_ite3)
 open ReadoutGraphSupport (Meets)
 
-/-- Settle an `if` chain one test at a time, each test by `omega`. `simp (disch := omega)` built
-proofs here that the kernel checked in over 3 GB a lemma, past the build's `-M 8000` (2026-10-09). -/
+/-- Settle an `if` chain one test at a time, each test by `omega`. `simp (disch := omega)` builds
+proofs here that the kernel checks in over 3 GB a lemma, past the build's `-M 8000`. -/
 local macro "ite_omega" : tactic =>
   `(tactic| (repeat (first | rw [if_pos (by omega)] | rw [if_neg (by omega)])
              try (first | rfl | (exfalso; omega))))

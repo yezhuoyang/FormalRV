@@ -38,13 +38,13 @@ Every hypothesis of `trivial_program_fails_a_positive_outcomes_bound` is dischar
 | `hBinders`, `hAssumes` | `gTop_binders`, `gTop_assumes` — `rfl` against the parse |
 | `hBasisWriter` | `rfl` — the `assumes` is `ketConst false` over the whole register |
 | `hAssumesIsAllZero` | `setAt_false_fold` — the shipped fold lemma |
-| `hEventRejectsAllZeroRecord` | `zeros_record_fails_the_event` — the 2026-08-29 repair |
+| `hEventRejectsAllZeroRecord` | `zeros_record_fails_the_event` — the event's `≠ 0` conjunct |
 | `hBoundIsPositive` | `evalF_one_eighth` — the bound really is `1/8` |
 
 What is left as a hypothesis is the block's `requires`: the record band lies inside the register
-by its layout clauses (§3f).  The first word of the event is the record band itself, as recorded
-(finding S14 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, 2026-10-11: the event applies no
-`wordRev` to it, so there is no width argument to account for). -/
+by its layout clauses (`g25_record_band_fits_the_register`).  The first word of the event is the
+record band itself, as recorded (finding S14 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md: the
+event applies no `wordRev` to it, so there is no width argument to account for). -/
 
 /-- The artifact's `outcomes` line, with BOTH the `≠ 0` conjunct on the first record band and the
 `1/8` bound, pinned by `rfl`.  If either is edited away, this stops compiling. -/
@@ -147,8 +147,8 @@ theorem g25_qWidth : gTopReq.qWidth = some (SExpr.var "top") := rfl
 
 /-! ### The two wire bounds, from the `requires` column
 
-These were hypotheses of the theorems below until 2026-08-30.  They are now consequences of four
-clauses a human can read in `Gidney2025.prog`. -/
+They are consequences of four clauses of `Gidney2025.prog`'s `requires`, not hypotheses of the
+theorems below. -/
 
 /-- The block has no binders, so its `requires` column reads directly. -/
 theorem g25_requires_holds (F dim : Nat) (env : VarEnv)
@@ -214,9 +214,9 @@ theorem g25_ensures_wires_fit_the_register (F dim : Nat) (env : VarEnv)
         ≤ dim := by simp only [toN]; omega
     omega
 
-/-- **THE WINDOW THE REPAIRED `eventProb` SAMPLES, COMPUTED OFF THE ARTIFACT'S OWN `cBands`.**
+/-- **The window `eventProb` samples, computed off the artifact's own `cBands`.**
 
-`eventWidth` is the maximum band EXTENT since 2026-09-04, so for `g25Pred` it is the larger of the
+`eventWidth` is the maximum band extent, so for `g25Pred` it is the larger of the
 two band tops — `cb + mx` and `base2 + my`.  Nothing here is assumed: `g25_cBands_are_mx_and_my` is
 the census of the predicate's own bands. -/
 theorem g25_eventWidth_le_the_larger_band_extent (F dim : Nat) (env : VarEnv) :
@@ -313,7 +313,7 @@ theorem trivial_program_fails_the_gidney2025_obligation
   · -- the `assumes` prepares the all-|0> assignment (`setAt_false_fold`, shipped)
     funext w
     exact setAt_false_fold _ (fun _ => false) (fun _ => rfl) w
-  · -- the artifact's own event REJECTS the all-zero record — the 2026-08-29 `≠ 0` repair
+  · -- the artifact's own event rejects the all-zero record, by its `≠ 0` conjunct
     exact zeros_record_fails_the_event gDefs (F + 2) _ _ (fun _ => rfl) Space.c
       (SExpr.var "cb") ((SExpr.var "cb").add (SExpr.var "mx")) (SExpr.lit 1)
   · -- the artifact's own bound is 1/8, which is positive

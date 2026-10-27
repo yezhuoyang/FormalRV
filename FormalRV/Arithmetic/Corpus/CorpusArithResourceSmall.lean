@@ -1094,15 +1094,14 @@ REFUTED means the number in the `.prog` is WRONG and the measurement says so.  D
 number is believed right and the STATEMENT SHAPE (or a missing rail rule) blocks the proof.  The
 two are not the same finding and are not mixed. -/
 
-/-! ### §4a Refuted — and repaired, 2026-08-24.  `cmaGidneyBackend` and `mrGidneyBackend`
+/-! ### §4a Refuted: the old `clifford` line of `cmaGidneyBackend` and `mrGidneyBackend`
 
-`ControlledModAdd/ctrlmodadd.prog` and `ModAddReg/modaddreg.prog` each carry ONE gadget, and the
-two are the same alias of `maCtrlModAddConst` with the same, byte-identical, `resource` block.  As
-FILED, that block read
+`ControlledModAdd/ctrlmodadd.prog` and `ModAddReg/modaddreg.prog` each carry one gadget, the same
+alias of `maCtrlModAddConst` with a byte-identical `resource` block.  The refuted block read
 
     toffoli: 10 * (bits + 1)     t: 70 * (bits + 1)     clifford: (40 * (bits + 1)) + 3
 
-**MEASURED, by `Circ.cost?` on the elaborated parse (`bits`, `N`, `cst`, `ctl`, `flag`):**
+`Circ.cost?` on the elaborated parse (`bits`, `N`, `cst`, `ctl`, `flag`) gives:
 
     bits=3 N=5  cst=3   →  toff  42   t 294   cliff 155      declared  40 / 280 / 163
     bits=4 N=7  cst=3   →  toff  52   t 364   cliff 199      declared  50 / 350 / 203
@@ -1111,29 +1110,22 @@ FILED, that block read
     bits=6 N=32 cst=1   →  toff  72   t 504   cliff 275      declared  70 / 490 / 283
     bits=7 N=21 cst=11  →  toff  82   t 574   cliff 333      declared  80 / 560 / 323
 
-The Toffoli count is `10*bits + 12`, not `10*(bits+1)` — SHORT BY TWO, i.e. by one Gidney AND
-pair, at every width.  `t` is `7 ×` that throughout, so it is short by 14.
-The Clifford key was worse than a constant offset: at `bits = 6` the SAME declared expression
-had to equal BOTH `293` and `275`, because the count depends on the POPCOUNTS of `N` and `cst`
-through `maPrepMasked` / the constant-prep layers.  **No expression in `bits` alone can do that.**
+The Toffoli count is `10*bits + 12`, not `10*(bits+1)`: short by two, one Gidney AND pair, at every
+width, and `t` is `7 ×` that.  The Clifford count depends on the popcounts of `N` and `cst` through
+`maPrepMasked` and the constant-prep layers, so at `bits = 6` the same expression would have to
+equal both `293` and `275`; no expression in `bits` alone can do that.
 
-✅ **REPAIRED — AND THE REPAIR WAS NOT A NUMBER.**  Both aliases now carry the callee's cell
-`ctrlCliff(bits + 1, N, cst)`, which is what their own margins always mandated (*"the alias carries
-the callee's contract VERBATIM"*); `ctrlCliff` is the exact sum of five `addCliff`s plus the flag
-`CX`, and `addCliff(n,c) = (8n - 6) + 2·popc(n,c)` is popcount-sensitive, so it reproduces all six
-points above.  `HANDOFF_RESOURCE.md` §3 calls this a *"two-number fix"*; it is a FOUR-key fix,
-and the `clifford`/`ops` half is the half that could not have been done by editing a numeral.
+Both aliases now carry the callee's cell `ctrlCliff(bits + 1, N, cst)`, as their own margins
+require (the alias carries the callee's contract verbatim).  `ctrlCliff` is the exact sum of five
+`addCliff`s plus the flag `CX`, and `addCliff(n,c) = (8n - 6) + 2·popc(n,c)` is popcount-sensitive,
+so it reproduces all six points above.  The fix changes four keys, and the `clifford`/`ops` half
+cannot be made by editing a numeral.
 
-**THE COLUMN AND ITS REGRESSION GUARDS NOW LIVE IN
-`Corpus/CorpusArithResourceModAddChain.lean` §9** — `cma_specCostOK` / `mr_specCostOK`, plus
-`cma_refutes_the_old_clifford_at_six_A` / `_B`, which re-run the predicate against the number this
-finding rejected: the OLD `283` is refused at `N=63, cst=31` (truth `293`, an UNDERcount) and again
-at `N=32, cst=1` (truth `275`, an OVERcount).  One expression, one width, two signs of error — that
-pair is what makes "no expression in `bits` alone" machine-checked rather than argued.
-
-WHAT REMAINS HERE is the anti-drift evidence: the two measurements, which are unchanged because
-only the SPEC was edited and never the body, and a pin that the repaired cell really is a
-popcount-sensitive `define` call rather than a re-guessed constant. -/
+The column and its regression controls are in `Corpus/CorpusArithResourceModAddChain.lean` §9:
+`cma_specCostOK` / `mr_specCostOK`, and `cma_refutes_the_old_clifford_at_six_A` / `_B`, which refuse
+the old `283` at `N=63, cst=31` (truth `293`, an undercount) and at `N=32, cst=1` (truth `275`, an
+overcount).  This section keeps the two measurements, which the spec edit did not change, and a pin
+that the repaired cell is a popcount-sensitive `define` call. -/
 
 prog_env cmaG from "FormalRV/Arithmetic/ControlledModAdd/ctrlmodadd.prog"
 qparmspec_defs cmaGD from "FormalRV/Arithmetic/ControlledModAdd/ctrlmodadd.prog"
@@ -1252,76 +1244,28 @@ theorem mr_clifford_cannot_be_a_function_of_bits_alone :
           = some { t := 504, toff := 72, cliff := 275, rot := 0, meas := 0 } :=
   ⟨by decide, mr_measured_at_six_A, mr_measured_at_six_B⟩
 
-/-! ### §4b The deferred list — re-tested 2026-08-24, and most of it was stale
+/-! ### §4b Rows not closed here
 
-**READ THIS BEFORE INHERITING ANY LABEL BELOW.**  Every cluster was re-measured against
-`Circ.cost?` at ≥3 parameter points plus a held-out fourth.  The section's old preamble — *"none is
-a suspected defect"* — was FALSE for three of them.  What follows is the re-measured state.
-
-**THE PATTERN, AND IT IS THE ONLY THING HERE WORTH GENERALISING.**  A refusal that names a
-missing lemma decays two ways, and BOTH happened on the same day:
-  * the lemma LANDS and the refusal is never re-read (`unrollDown_eq_unrollAsc_rev`);
-  * the row is filed as DEFERRED ("number right, shape wrong") when it was never measured at all,
-    and the number is simply WRONG.
-`grep` for the STATEMENT, and re-price the row, before quoting either.
-
-#### ✅ OVERTURNED — the recorded blocker is gone
-
-* **`ModularAdder/gidney_modadd.prog` — seven rows.**  `maAddConst`, `maSubConst`, `maCondAdd`,
-  `maModAddDirty`, `maFlagUncompute`, `maModAddConst`, `maCtrlModAddConst` are CLOSED in
-  `Corpus/CorpusArithResourceModAddChain.lean`.  The blocker (`gidAdder` descends into a DESCENDING
-  loop with no cost rule) never existed: `ExE.unrollDown_eq_unrollAsc_rev` is exactly the shape
-  bridge `CorpusArithResourceModAdd` §7 asked for, and `CorpusArithResourceB.gadder_cost` had
-  already used it to price the whole adder at all `n ≥ 2`.
-
-* **`UnaryLookup/unarylookup.prog` (33 gadgets), `Windowed/windowed.prog` (42),
-  `BabbushQROM/babbushqrom.prog` (30).**  `HANDOFF_RESOURCE.md` §3 records these as
-  *"NO FILE EXISTS; that cluster died on an API error"*.  **All three files exist, parse, and are
-  in `check_arith_progs.py`'s 16.**  Re-measured: every row surveyed AGREES with its declared
-  block.  ~26 rows that were written off are ordinary work.
-
-* **`Adder/transport.prog` — `adGidneyAt`.**  Declared forms match at seven widths.  BOTH recorded
-  blockers are dead — (ii) `gidAdder` is proved, and (i) "must be stated at `bits = m+2`" is a
-  statement shape, not an obstruction.  **BUT THERE IS A THIRD, PREVIOUSLY UNNAMED BLOCKER AND
-  IT IS THE REAL ONE**: the body is `gidAdder(bits) @ shift(base)`, whose `MapExpr.isId` is
-  `false`, so `elabAt` takes `elab_call_placed` (`Elab.lean:296`) — and EVERY cost lemma in this
-  tree is stated on the `idM` branch.  That is one honest rail gap, and it is not the one that was
-  filed for months.
-
-#### MISCLASSIFIED — filed DEFERRED, actually REFUTED
-
-* **`ModExp/modexp.prog` — `mxModMultShor`, `mxModMultFamily`.**  These agree at **ZERO** parameter
-  points on `toffoli`, `t` and `clifford`.  The file carries `20 * multBits * (bits + 1)`, which is
-  `2 * multBits *` the PRE-CORRECTION `10*(bits+1)` — i.e. it inherited `maCtrlModAddConst`'s two
-  unpriced `CCX`s, `2*multBits` times over.  Measured vs declared: `(2,3,2,2,2)` → `128/896/450`
-  vs `120/840/510`; `(4,13,5,8,4)` → `416/2912/1624` vs `400/2800/1660`.
-  AND `mxModMultFamily`'s `clifford` MEASURABLY MOVES WITH `i` at fixed `(bits,N,a,ainv,multBits)`
-  — the §4a defect again, one level out: no expression in the declared variables can be right.
-
-* **`ModMult/modmult.prog` — `mmInPlace`.**  `toffoli`/`t` match; `clifford` is short by
-  `90 / 134 / 232 / 330` at `bits = 3/4/5/6`.  The gap is localised exactly:
-  `cliff(mmInPlace) = cliff(mmConstGate(bits,N,a)) + cliff(mmConstGate(bits,N,(N-ainv)%N)) + 3*bits`,
-  and the two halves use DIFFERENT constants (at `bits=6, N=25` they measure `762` and `756`), so
-  one shared popcount term cannot serve both.
-  `mmStep` and `mmConstGate` DO agree at four points each, and are provable TODAY — the recorded
-  five-level-composite blocker is assembly work, not a rail hole.
-
-#### ✅ STANDS — the blocker is real, but its second half is dead
-
-* **`Phaseup/phaseup.prog` — all four rows** and **`MeasuredSqrtUnlookup/measuredsqrt.prog` — all
-  three.**  Numbers confirmed at 6–18 points each.  The blocker is genuine and precisely one thing:
-  these gadgets CALL THEMSELVES (`phPhaseWalkSkeleton` twice per level, `ulGrayWalk` likewise),
-  there is no loop constructor anywhere in them, and the tree has NO cost rule for self-recursion.
-  **THE SECOND, "INDEPENDENT" BLOCKER IS GONE**: the recorded need for `Nat.cast_sub` under
-  `1 ≤ 2^d` on `toffoli: 2*(2^d - 1)` is discharged by `BasisRail.valN_sub`, and the spec column
-  `specCostOK` for `phPhaseWalkSkeleton` is provable PARAMETRICALLY in `d` today.
-  CONCRETE-depth rows for both files close by plain `rfl` right now.
-
-NOT ATTEMPTED, and named so the next session does not re-survey: `mmQubitSwap`'s STATE column.
-§1 closes only its `resource` block.  The `max(x, y) + 1` header still blocks `specTriple`, because
-`ctxOf` reads `qWidth` and `SExpr.max` at symbolic `x`, `y` has no closed value.  The fix there is
-a statement shape — quantify the width `W` with `max(x,y)+1 = W` as a hypothesis — and it is a
-different row from the one proved here. -/
+* `ModularAdder/gidney_modadd.prog`: the seven `gidAdder`-based rows are closed in
+  `CorpusArithResourceModAddChain`, and `maModMultConst` / `maModMultInPlace` in
+  `CorpusArithResourceModMultFold`.
+* `UnaryLookup/unarylookup.prog`, `Windowed/windowed.prog`, `BabbushQROM/babbushqrom.prog`:
+  `CorpusArithResourceUnaryLookup`, `CorpusArithResourceUnaryLookupIter`,
+  `CorpusArithResourceGrayWalk`, `CorpusArithResourceWindowed` and
+  `CorpusArithResourceBabbushQROM`.
+* `Adder/transport.prog`'s `adGidneyAt`: `CorpusArithResourceTransport`.  Its body is
+  `gidAdder(bits) @ shift(base)`, whose `MapExpr.isId` is `false`, so `elabAt` takes the placed-call
+  branch rather than the `idM` branch the other cost lemmas are stated on.
+* `ModMult/modmult.prog`'s `mmStep`, `mmConstGate` and `mmInPlace`:
+  `CorpusArithResourceModMultStep`.
+* `Phaseup/phaseup.prog` and `MeasuredSqrtUnlookup/measuredsqrt.prog`: these gadgets call
+  themselves and contain no loop constructor; `CostSelfRec` gives the self-recursion rule, and
+  `CorpusArithResourcePhaseup` and `CorpusArithResourceMeasSqrt` price them.
+* `ModExp/modexp.prog`'s `mxModMultShor` and `mxModMultFamily` are not priced in Lean.
+* `mmQubitSwap`'s state column is not proved: §1 closes only its `resource` block, and the
+  `max(x, y) + 1` header blocks `specTriple`, because `ctxOf` reads `qWidth` and `SExpr.max` at
+  symbolic `x`, `y` has no closed value.  The statement shape that avoids this quantifies the width
+  `W` with `max(x,y)+1 = W` as a hypothesis. -/
 
 
 /-! ## §5 The gate -/

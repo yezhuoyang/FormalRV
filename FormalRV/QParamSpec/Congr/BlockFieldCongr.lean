@@ -125,5 +125,3 @@ theorem fields_congr_needs_hbnd (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   simp [SExpr.evalF, toN, toI] at hj
 
 end FormalRV.QParamSpec.QParamSpec.Meaning
-
--- reparse-2026-08-29

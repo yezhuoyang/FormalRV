@@ -279,12 +279,9 @@ TOTAL, WITH NO FALLBACK CASE — deliberately, and it is the `.qppm` printer's r
 constructor must be a COMPILE ERROR at the one place that has to decide how it reads, never a
 silently dropped line. -/
 def stmtItems (D : QecDecl) : QECStmt → List Item
-  -- AN `alloc` IS A FLAT STATEMENT.  Owner, 2026-08-24: *"I don't think we need indentation and
-  --    `:` when we allocate ancilla qubits."*  It was a scoped block whose closer `free` was
-  --    EMITTED rather than written, which bought balance-by-construction — but at the cost of a
-  --    block whose body is everything that follows, indenting the whole program under its own
-  --    ancilla.  The band `anc[lo,hi)` already SAYS what is allocated and for how long; the nesting
-  --    added no information.
+  -- An `alloc` is a flat statement, with no indentation and no `:`.  The band `anc[lo,hi)`
+  --    already says what is allocated; a scoped block would indent everything that follows under
+  --    its own ancilla and add no information.
   | .alloc r => [.leaf ("alloc " ++ ancRegionOf r)]
   -- `free` IS NOT PART OF THIS LANGUAGE (owner: *"`free` looks unnecessary, please remove it"*).
   --   With `alloc` flat there is no block for it to close, and the `anc:` header already states the

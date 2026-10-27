@@ -154,17 +154,17 @@ MSB-first weight at oracle index `i`. The `ModMulImpl`-style oracle family
 `f i = U^{2^i}` instead gives LSB-first weight `2^i` at oracle index `i`.
 The two conventions differ by an index reversal `i ↔ m - 1 - i`.
 
-This section defines `QPE_var_lsb m anc f` — a wrapper that pre-reverses
+`QPE_var_lsb m anc f` is a wrapper that pre-reverses
 the oracle family, so that the underlying MSB-first QPE machinery
 (`QPE_var_on_eigenstate_from_real_QFTinv`) can be applied to an
-LSB-first eigenvalue hypothesis. Together with the upcoming modular-
-multiplier eigenstate eigenvalue theorem in LSB form, this is the
-convention bridge that unblocks `QPE_MMI_correct`. -/
+LSB-first eigenvalue hypothesis.  With the modular-multiplier eigenstate
+eigenvalue theorem in LSB form, it is the convention bridge used by
+`QPE_MMI_correct`. -/
 
--- Note: `revIndex`, `revIndex_lt`, and `QPE_var_lsb` moved to
--- `Shor.lean` (2026-05-27) so `Shor_final_state` can be defined in
--- terms of `QPE_var_lsb`. They remain accessible here via the
--- `namespace FormalRV.SQIRPort` shared between files.
+-- `revIndex`, `revIndex_lt` and `QPE_var_lsb` are defined in
+-- `Shor/MainAlgorithm/QuantumAndContinuedFractions/QuantumPrimitives.lean`, so that
+-- `Shor_final_state` can be defined in terms of `QPE_var_lsb`; they are accessible here through
+-- the shared `namespace FormalRV.SQIRPort`.
 
 /-- **Eigenvalue bridge**: the framework's MSB-first `qpeEigenvalue m j θ`
 at reversed index `j = m - 1 - i` equals the natural LSB-first eigenvalue

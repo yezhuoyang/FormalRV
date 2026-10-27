@@ -331,12 +331,10 @@ theorem ff_guard_convention_matches_denote (aenv : ArrEnv) (dim recBase off : Na
   ⟨FormalRV.Shor.ProgramAdapters.CircBaseComFF.toBaseComFF_measure aenv dim recBase off env q c,
    FormalRV.Shor.ProgramAdapters.CircBaseComFF.toBaseComFF_cif aenv dim recBase off env c b b' hb⟩
 
-/-- **THE PLAIN RAIL NOW RECORDS AT THE SLOT INDEX.**  Since the record-indexed lowering
-    (2026-09-29, `GateLangLower`), `measure q c` writes its outcome onto wire `c` (unshifted) and
-    `cif c` reads that wire, so the plain rail links the measure to the guard at the same index, as
-    `denote` and the FF rail do.  The earlier control `plain_rail_discards_the_slot_index` described
-    the old lowering, where the slot argument was dropped; it no longer holds and was removed on
-    2026-09-30. -/
+/-- The plain rail records at the slot index.  Under the record-indexed lowering
+    (`GateLangLower`), `measure q c` writes its outcome onto wire `c` (unshifted) and `cif c` reads
+    that wire, so the plain rail links the measure to the guard at the same index, as `denote` and
+    the FF rail do. -/
 theorem plain_rail_records_the_slot (aenv : ArrEnv) (dim off : Nat) (env : VarEnv)
     (q c : GExpr) :
     (Circ.measure q c).toBaseCom aenv dim env off

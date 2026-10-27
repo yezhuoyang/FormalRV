@@ -75,8 +75,8 @@ against a remembered shape is a proof of the wrong thing. -/
 
 /-- `probe` opens with `∀ u < 2 . ∀ v < 2 .`, and BOTH binders are carried.
 
-This is the fact that was silently false until 2026-08-22: `specTriple` ignored `binders`, so the
-block MEANT only its `u = v = 0` instance.  60 of the corpus's 75 blocks open with a binder. -/
+`specTriple` reads `binders`, so the block means every `u, v < 2`, not only its `u = v = 0`
+instance.  60 of the corpus's 75 blocks open with a binder. -/
 theorem probe_binders :
     probeReq.binders = [("u", some (.lit 2)), ("v", some (.lit 2))] := rfl
 
@@ -1879,39 +1879,24 @@ guessed), which is `Circ.mzInto` unfolded, and `zeroAt_mzInto_cell` is stated at
 of `Com.meas`es.  So the whole mathematical content is borrowed and the row is the
 `satisfiesWriter` bookkeeping around it.
 
-**THE RECORD BASE `cb` IS A GADGET PARAMETER (2026-08-24), AND THAT CHANGED WHAT THIS ROW
-NEEDS.**  The block used to declare `[q: q0 + 1, c: 1](q0)` and write a bare `c[0]`.  Under the
-owner's convention — classical bits are 0-based PER UNIT, consecutive, and NEVER REUSED — a bare
-`c[0]` is reuse by construction: every instantiation targets slot `0`, so two uses in one program
-collide, and no `requires` conjunct can rescue an unplaceable slot.  The header is now
-`[q: q0 + 1, c: cb + 1](q0, cb)`, matching `gadgetPaper` (`e52e4aba`) and the ten corpus gadgets
-that already took a base.  The PROOF BODY below is unchanged apart from `0 ↦ CB`: it never
-evaluates an amplitude, so nothing about the superposition had to move.
+**The record base `cb` is a gadget parameter.**  Classical bits are 0-based per unit, consecutive,
+and never reused, so the header is `[q: q0 + 1, c: cb + 1](q0, cb)`, as in `gadgetPaper` and the
+other corpus gadgets that take a base: a bare `c[0]` would target slot `0` at every instantiation.
+The proof body never evaluates an amplitude.
 
-**THIS ROW PROVES THE `ensures` AND *NOT* THE `outcomes`.**  ONE of the two reasons recorded on
-2026-08-23 survives, and it is a READER defect rather than a defective spec:
+**This row proves the `ensures` and not the `outcomes`, because of a reader defect.**  `parseSlot`
+builds `c[cb]` as `#rec + cb`; `parseFile` substitutes the declared `q:` width for a program but
+`dropRecBase` deletes it for a gadget (`Parser.lean`), so the body's slot is the bare wire `cb` —
+which is what the `#eval` above shows.  The spec half has no counterpart: `ctxOf` sets
+`rbase :=` the declared width for every block, and `mzReq.qWidth` is `some (q0 + 1)`.  So
+`Pr[ c[cb] = … ]` reads wire `q0 + 1 + cb`, which this circuit never touches.  `c[cb]` is what
+`GRAMMAR.md` §9.6 prescribes for a gadget, so the defect is in the reader, not the spec.
 
-  **The spec reader adds a base the circuit half already removed.**  `parseSlot` builds `c[cb]` as
-  `#rec + cb`; `parseFile` substitutes the declared `q:` width for a PROGRAM but `dropRecBase`
-  DELETES it for a GADGET (`Parser.lean:956`/`:1701`), so the body's slot is the bare wire `cb` —
-  which is what the `#eval` above shows.  The spec half has no counterpart: `ctxOf` sets
-  `rbase :=` the declared width for EVERY block, and `mzReq.qWidth` is still `some (q0 + 1)`.  So
-  `Pr[ c[cb] = … ]` reads wire `q0 + 1 + cb`, which this circuit never touches.  That is a READER
-  defect — `c[cb]` is exactly what `GRAMMAR.md` §9.6 prescribes for a gadget — so "fix the spec,
-  never widen the language" does NOT apply to it.  It is §0′(A) of the handoff and is still open.
-
-**THE SECOND REASON IS GONE — IT IS WHAT THE `cb` EDIT BOUGHT.**  The old `requires` said only
-`q0 < dim ∧ 0 < phaseDen`, so `q0 = 0` was admitted; there the slot WAS the measured qubit, the
-lowering was `Com.meas 0 (X 0) cskip ⨾ Com.meas 0 (X 0) cskip` (measure-and-RESET), the `cif` never
-fired, and `Pr[c[0]=1] = 0 ≠ sin²θ`.  `requires` now carries `cb + 1 ≤ dim ∧ q0 + 1 ≤ cb`, which
-separates the record slot from the measured wire for EVERY instantiation, not just for the one the
-witness samples.
-
-Neither reason touches the `ensures`: it names `Space.q` only, so no `recBase` hypothesis appears
-below.  **AND `hQ0 : Q ≠ 0` IS GONE RATHER THAN REPLACED.**  It existed only because the slot was
-pinned to wire `0`, so "measured wire ≠ slot" had to be stated by hand; `q0 + 1 ≤ cb` now *implies*
-it.  `hQd : Q < dim` went with it, for the same reason — `Q + 1 ≤ CB` and `CB + 1 ≤ dim` give it —
-so the row's two arithmetic hypotheses are literally the two conjuncts the block gained. -/
+`requires` carries `cb + 1 ≤ dim ∧ q0 + 1 ≤ cb`, which separates the record slot from the measured
+wire for every instantiation (at `q0 = cb` the lowering would be a measure-and-reset whose `cif`
+never fires).  The `ensures` names `Space.q` only, so no `recBase` hypothesis appears below, and the
+row's two arithmetic hypotheses `Q + 1 ≤ CB` and `CB + 1 ≤ dim` are the two conjuncts of
+`requires`; they give `Q ≠ CB` and `Q < dim`. -/
 
 qparmspec_def mzReq from "FormalRV/Examples/Primer/primer.prog" for "mz"
 
@@ -1934,8 +1919,7 @@ theorem mz_assumes : mzReq.assumes
     Note the asymmetry, which is `toBaseCom`'s and not a typo: the QUBIT index carries `off`, the
     RECORD index does not (`GateLangLower.lean:108`).  It is the arm-for-arm image of `Circ.runAt`
     and is pinned by `EmbedIsAMap`'s `RecordFree`; it holds for programs and gadgets alike.
-    Since 2026-08-24 the record index is the caller-supplied `CB`, not the literal `0` — so the
-    asymmetry is now visible in the statement instead of being hidden by a coincidence. -/
+    The record index is the caller-supplied `CB`, so the asymmetry is visible in the statement. -/
 theorem mz_lower (dim Q CB off : Nat) :
     (FormalRV.QParam.elabAt primerGadgets [] 8 [("q0",Q),("cb",CB)]
         (Circ.call "mz" [GExpr.var "q0", GExpr.var "cb"] MapExpr.idM)).toBaseCom
@@ -2019,9 +2003,8 @@ theorem mz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim Q CB : Nat)
 
     **NOT SAMPLED AT A DEGENERATE POINT.**  `q0 = 1` rather than `0`, so the measured wire is not
     the ambient `0`; `cb = 2 ≠ q0`, so the record slot is a genuinely different wire and the `cif`
-    can fire; and `dim = 4 > cb + 1`, so the projector is not at the last wire.  Before
-    2026-08-24 the second of these had to be argued in prose because the slot was pinned to `0`;
-    it is now a conjunct of `requires` and `mz_correct` demands it. -/
+    can fire; and `dim = 4 > cb + 1`, so the projector is not at the last wire.  The second of
+    these is a conjunct of `requires`, and `mz_correct` demands it. -/
 theorem mz_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
     ∃ C : BaseCom 4,
       (FormalRV.QParam.elabAt primerGadgets [] 8 [("q0",1),("cb",2)]

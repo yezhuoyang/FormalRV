@@ -209,47 +209,34 @@ end FalsificationWitness
 
 `Circ.toBaseCom` lowers into `BaseCom = Com BaseUnitary`, whose measurement-free part
 is trees of `cskip` / `embedU` / `useq`.  The general `.ctrl` arm therefore needs a
-control compile at the `Com` level.  It is deliberately NOT "extract the composite
-unitary, control it, re-embed": the shipped extractor maps `Com.cskip` to `SKIP = ID 0`
-— a GATE AT WIRE 0 (QuantumGate.lean:138) — and every unrolled loop lowers with a
-`cskip` seed, so the whole-body route puts a phantom wire-0 into every loop's support
+control compile at the `Com` level.  It is deliberately not "extract the composite
+unitary, control it, re-embed": the extractor maps `Com.cskip` to `SKIP = ID 0`
+— a gate at wire 0 (`QuantumGate.lean`) — and every unrolled loop lowers with a
+`cskip` seed, so the whole-body route puts a phantom wire 0 into every loop's support
 and `control 0 SKIP` contains the degenerate `CNOT 0 0` (the §3 witness's non-unitary
-matrix).  Validated numerically: `.recycle_design/validate_ctrl_arm_rewire.py` (N1a/N1b:
-the whole-body route is NON-UNITARY at control wire 0 over any `cskip`-carrying body and
-agrees with the per-leaf compile everywhere else).
+matrix).
 
-So the compile is HOMOMORPHIC: `cskip ↦ cskip` (controlled nothing is nothing), each
-`embedU` payload goes through `BaseUCom.control` GUARDED by the adequacy hypothesis
+So the compile is homomorphic: `cskip ↦ cskip` (controlled nothing is nothing), each
+`embedU` payload goes through `BaseUCom.control` guarded by the adequacy hypothesis
 `c ∉ u.support` made syntactic (§3 exhibits the formula's failure on a support wire, so
-the guard is load-bearing, not defensive), `useq` maps through, and `meas` is REFUSED —
+the guard is load-bearing, not defensive), `useq` maps through, and `meas` is refused —
 a controlled measurement is not a controlled unitary.
 
-ADEQUACY IS OPEN, AND THE FILE THIS USED TO CITE DOES NOT EXIST.  The sentence here read
-"Adequacy (the projector formula for the compiled term) lives downstream where the extractor
-is visible (`FormalRV/QParam/CtrlRewire.lean`)".  Checked 2026-08-14: **`FormalRV/QParam/CtrlRewire.lean`
-has never existed**, and neither does the regression `FormalRV.QParam.ExD.ctrl_rewire_regression`
-that `GateLangLower.lean:134-135` cited beside it — the two strings occurred nowhere but in the
-two comments, each pointing at the other's subject.  This section is the compiler and its
-syntax-level lemmas, and that is ALL that is proved HERE.
-
-✅**ADEQUACY LANDED LATER — AMENDED 2026-08-29.**  The paragraph above ended *"no theorem
-anywhere says the term `Com.control? c C` MEANS the controlled channel of `C`.  Do not cite this
-compile as adequate."*  That was true when written and is now FALSE:
-`FormalRV/Audit/Vanilla/ControlMatrixLift.lean` proves it —
+This section is the compiler and its syntax-level lemmas.  Adequacy is proved downstream, in
+`FormalRV/Audit/Textbook/Semantic/Composition/ControlMatrixLift.lean`, outside `Core.*`:
 
     Com.control? q C = some C'  →  ∀ ρ, c_eval C' ρ = M ρ Mᴴ,
       M = pad_u dim q proj0 + pad_u dim q proj1 * comMat C
 
 (`comMat_control?`, `channelDecomp_control?`, `c_eval_control?_eq`), by induction over `BaseCom`
 bottoming out in `SQIRPort.control_compile_adequate` at the leaves.  Freshness (`q ∉ support`) and
-measurement-freeness are DERIVED from the compile, not assumed — the only hypotheses are `q < dim`,
+measurement-freeness are derived from the compile, not assumed — the only hypotheses are `q < dim`,
 the compile itself, and `Com.LeafWT C`.
 
-It is stated on `comMat`, NOT on `SignedCircBridge.comUnitary`, and that is load-bearing:
-`comUnitary Com.cskip = BaseUCom.SKIP = ID 0` is a gate AT WIRE 0, so freshness would be
-UNSATISFIABLE at `q = 0` over any `cskip`-carrying body — i.e. over every unrolled loop.
-`comMat Com.cskip = 1` names no wire.  (This is the trap §4's own note records at :228.)
-The layering rule that keeps the proof out of `Core.*` is unchanged; only this claim is. -/
+It is stated on `comMat`, not on `SignedCircBridge.comUnitary`, and that is load-bearing:
+`comUnitary Com.cskip = BaseUCom.SKIP = ID 0` is a gate at wire 0, so freshness would be
+unsatisfiable at `q = 0` over any `cskip`-carrying body — i.e. over every unrolled loop.
+`comMat Com.cskip = 1` names no wire. -/
 
 /-- Wire footprint of the `embedU` LEAVES of a `Com` (the wires a control compile must
     avoid).  Unlike the extracted unitary's support, a `cskip` contributes NOTHING —

@@ -322,8 +322,8 @@ theorem selfrec_matches_the_phaseup_block (d : Nat) :
 
 /-! ## §4 The Σ-leaf case
 
-`bqTree`'s `clifford` and `ulGrayWalk`'s are **not** of the constant-leaf form above: their leaf is
-a DIFFERENT table row per leaf, so the block reads
+`bqTree`'s `clifford` and `ulGrayWalk`'s are not of the constant-leaf form above: their leaf is
+a different table row per leaf, so the block reads
 `(2·(2^d − 1)) + (Σ k < 2^d . popc(nWord, T[tOff + v + k]))`.  §2c's
 `cost_selfrec_binary_leafsum_fueled` is that rule, with the index split `sum_range_two_mul_split`
 (§2c′); `CorpusArithResourceBabbushQROM.bqTree_cost` and

@@ -196,7 +196,7 @@ theorem controlled_step8_true
   rw [h_eq, Nat.add_mod_right]
   exact Nat.mod_eq_of_lt h_mod_lt_pow
 
-/-- **Tick 6p HEADLINE — `controlBit = true` branch**.  When the
+/-- **`controlBit = true` branch.**  When the
 control bit is `true`, the full 8-step pipeline produces target =
 `(x + c) % N` with all workspace restored. -/
 theorem controlledModAddConstGate_correct_true
@@ -247,7 +247,7 @@ theorem controlledModAddConstGate_correct_true
   rw [collapse_flag_false_update_at_high (bits + 1) flagIdx controlIdx ((x + c) % N) true
         h_3_succ_flag]
 
-/-- **Tick 6 HEADLINE — full `controlledModAddConstGate_correct`**.
+/-- **Full `controlledModAddConstGate_correct`.**
 For any `controlBit`, the 8-step pipeline produces target =
 `if controlBit then (x + c) % N else x` with all workspace restored. -/
 theorem controlledModAddConstGate_correct

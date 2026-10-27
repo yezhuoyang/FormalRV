@@ -127,8 +127,7 @@ induction below carries the three facts that make the step go through — piece 
 `p`'s add, and EVERY piece's carry — because dropping any one of them breaks the next step:
 the carry band is what `relocated_sumCorrect` and `relocated_ancRestored` both need as input. -/
 
--- `applyNat_ascGate_zero` / `_succ` MOVED to `BasisRail` §12b (2026-08-26): they are
---   generic `ascGate` facts, and `Corpus.MulConstBasis` needed them too.  Resolved
+-- `applyNat_ascGate_zero` / `_succ` are generic `ascGate` facts in `BasisRail` §12b, resolved
 --   below through this file's `open ... BasisRail`.
 
 set_option maxHeartbeats 1000000 in
@@ -346,5 +345,3 @@ theorem raCar_lt_top (runBase P pieceLen j : Nat) (hj : j < P) :
 
 
 end FormalRV.QParamSpec.BasisRunwayAdd
-
--- reparse-2026-08-29

@@ -307,7 +307,7 @@ theorem place_costN (aenv : ArrEnv) :
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | measure q c0 =>
       intro m c h n env
-      -- NO SPLIT ON `m.apply c0`: a placement does not move a record slot (2026-08-31).
+      -- No split on `m.apply c0`: a placement does not move a record slot.
       cases hq : m.apply q <;> rw [Circ.place, hq] at h <;>
         simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
@@ -319,11 +319,8 @@ theorem place_costN (aenv : ArrEnv) :
       cases hp : m.comp p <;> rw [Circ.place, hp] at h <;>
         simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
-  -- THIS ARM USED TO READ "`Circ.costN?` refuses every `.inv`, so both sides are `none`".  Since
-  -- the 2026-08-17 widening it does not: the arm charges the body's tally under `revCostOk`.  So
-  -- the case now needs the guard to SURVIVE PLACEMENT, which is exactly `Circ.revCostOk_place` —
-  -- the obligation the widening creates, discharged once in `GateLang.lean` §8b rather than
-  -- re-argued here.
+  -- `Circ.costN?` charges an `.inv`'s body tally under `revCostOk`, so this case needs the guard to
+  -- survive placement, which is `Circ.revCostOk_place` (`GateLang.lean` §8b).
   | cif c0 b ih =>
       intro m c h n env
       -- NO SPLIT ON `m.apply c0`: the guard is a record slot, and a placement leaves it alone.
@@ -517,7 +514,7 @@ theorem place_not_Rz : ∀ (b : Circ) (m : MapExpr) (c : Circ), Circ.place m b =
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | measure q c0 =>
       intro m c h _
-      -- NO SPLIT ON `m.apply c0`: a placement does not move a record slot (2026-08-31).
+      -- No split on `m.apply c0`: a placement does not move a record slot.
       cases hq : m.apply q <;> rw [Circ.place, hq] at h <;>
         simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
@@ -760,18 +757,10 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
               simp only [Option.some.injEq] at h; subst h
               simp only [Circ.toBaseCom, translate_eval hm ha env, translate_eval hm hb env,
                 translate_eval hm hc env, Nat.add_assoc]
-  -- **THIS ARM WAS A PROOF, BECAME A REFUSAL ON 2026-08-18, AND IS A PROOF AGAIN — 2026-08-31.**
-  --
-  -- The 2026-08-18 note read: "`toBaseCom` now emits `Com.meas (off + q) (embedU (X (c0.eval env
-  -- aenv))) cskip` — a REAL record write at an UNSHIFTED index — while `Circ.place` maps `c0` to
-  -- `c0'` with `c0'.eval = d env + c0.eval`.  The two sides therefore differ by `d env` in the
-  -- record wire."  That diagnosis was correct and it named the WRONG CULPRIT: the rail that had to
-  -- move was `Circ.place`, not the transport.  `Circ.place` no longer maps a record slot
-  -- (`GateLang.lean`, `Audit/PlacementFixesRecords.lean`), so `c0` is now LITERALLY THE SAME
-  -- EXPRESSION on both sides and only the measured WIRE translates.
-  --
-  -- The proof is the `X` arm's, character for character — which is the real content of the fix:
-  --   a measurement is a wire operation plus a slot the placement does not touch.
+  -- `toBaseCom` emits `Com.meas (off + q) (embedU (X (c0.eval env aenv))) cskip`, a record write at
+  -- an unshifted index, and `Circ.place` does not map a record slot (`GateLang.lean`), so `c0` is
+  -- the same expression on both sides and only the measured wire translates.  The proof is the `X`
+  -- arm's: a measurement is a wire operation plus a slot the placement does not touch.
   | measure q c0 =>
       intro m d c hm _ _ _ h env off
       cases hq : m.apply q with
@@ -791,11 +780,8 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
           rw [Circ.place, hp] at h
           simp only [Option.map_some, Option.some.injEq] at h; subst h
           rfl
-  -- **AND THE SAME REPAIR ON THE READ SIDE — 2026-08-31.**  The 2026-08-18 note said the old
-  -- proof "closed by `translate_eval hm hc env`, which is exactly the step that is now WRONG: it
-  -- rewrote the placed slot to `d env + c0.eval`".  That step is not merely avoidable now — it is
-  -- GONE, because `Circ.place` leaves a `cif`'s guard alone.  Both sides branch on `c0.eval env
-  -- aenv` and the whole arm is the induction hypothesis on the BODY.
+  -- The read side: `Circ.place` leaves a `cif`'s guard alone, so both sides branch on
+  -- `c0.eval env aenv` and the whole arm is the induction hypothesis on the body.
   | cif c0 b ih =>
       intro m d c hm hcf hst hd h env off
       cases hb : Circ.place m b with
@@ -1212,52 +1198,17 @@ theorem embedsCaptureFree_rejects_loop_capture :
   have h2 := h.2.1 "j" (by simp [Circ.loopBinders])
   exact h2 (by simp [FormalRV.Symbolic.NExpr.freeVars])
 
-/-! ## §6. What this licenses — the `embed` census, measured
+/-! ## §6. What §4 covers
 
-THE HEADLINE NUMBER IS NOT THE WORKLOAD, and I could not reproduce the figure 2199 by any
-counting rule.  What I measured myself (tracked `.lean` files, `.lake/` excluded, 2026-08-14):
-
-  | what                                        | count | note                                   |
-  |---------------------------------------------|-------|----------------------------------------|
-  | whole-word `embed` occurrences              |  1192 | `grep -ow embed`                       |
-  | `embedU` occurrences                        |  2701 | the TARGET IR's `Com.embedU` — UNAFFECTED |
-  | `Circ.embed` (qualified construction)       |   257 | across  59 files                       |
-  | `\| … .embed …` pattern-arm lines            |   274 | across 100 files                       |
-  | `pushEmbed` / `hasEmbed` / `embedOpaqueFree` | 132/12/17 | analyses built ONLY to reason about `embed` |
-  | `embed` in `.md` / `.py` prose              |   114 | documentation                          |
-
-Lines containing the substring `embed` at all: 4748.  Almost three quarters of every "embed" in
-the tree is `Com.embedU`, a constructor of the target IR that this refactor does not touch.
-
-### What §4 licenses outright
-
-  (a) The **257 `Circ.embed` constructions**, replaced by `Circ.place (MapExpr.shift o) b` with the
-      `Option` discharged at the definition site — WHEN the surrounding result lives on the
-      `toBaseCom` rail and the THREE side conditions hold.  §5 shows all three are syntactic.
-  (b) The **274 pattern-arm lines**, which disappear WITH the constructor and need no theorem: a
-      traversal that no longer has an `embed` case is not an equivalence claim.
-  (c) The **161 `pushEmbed`/`hasEmbed`/`embedOpaqueFree` mentions**, which exist only to REASON
-      about `embed` and are deleted rather than migrated.
-
-### The honest remainder, by class and by size
-
-  0. **A term containing a `measure` or a `cif`** is covered by §4 on the `toBaseCom` rail, since
-     `Circ.place` leaves record slots alone.
-  1. **33 of the 59 files that construct a `Circ.embed` also mention `runAt` or `denote`** (the
-     census count above).  §4 is a `toBaseCom` theorem; a result stated on a value rail needs its
-     own argument (§5's `runAt`/`denote` witnesses cover one program, not all).
-  2. **`ctrl _ (embed _ … (Rz _ _))`.**  `CtrlArmStable` rejects it and §5 says why.  There are
-     161 lines in which `ctrl` and `embed` co-occur; they need a targeted search, not an assumption
-     that the shape is absent.
-  3. **An `embed` over an OPAQUE `call`** — the frozen Shor stage 2.  §4 relates the two lowerings,
-     but BOTH are `none`, because `toBaseCom` refuses a `call`.  So the semantic half is
-     `none = none` there: real, checkable, and empty.  What carries content for stage 2 is §3, the
-     RESOURCE half, which is unconditional and does cover it.
-  4. **22 files mention both `Circ.embed` and `toBaseCom`** — the class §4 is actually about.
-     **20 files mention `Circ.embed` and NEITHER a value rail nor `toBaseCom`**: pure syntax and
-     resource, covered by §3 with no side condition at all.
-  5. `Circ.pushEmbed` and `FormalRV/QParamSpec/Core/Programs2.wireShiftC` are hand-rolled special cases of
-     `Circ.place`.  They should be DELETED and repointed, not migrated — migration theorem 2. -/
+§4 relates the two lowerings on the `toBaseCom` rail, so there `Circ.embed o b` can be replaced by
+`Circ.place (MapExpr.shift o) b` with the `Option` discharged at the definition site, when the
+three side conditions hold (§5 shows all three are syntactic).  A term containing a `measure` or a
+`cif` is covered, since `Circ.place` leaves record slots alone.  It does not cover:
+* a result stated on a value rail (`runAt`, `denote`), which needs its own argument (§5's
+  `runAt`/`denote` witnesses cover one program, not all);
+* `ctrl _ (embed _ … (Rz _ _))`, which `CtrlArmStable` rejects (§5 says why);
+* an `embed` over an opaque `call`: `toBaseCom` refuses a `call`, so both lowerings are `none` and
+  the semantic half is `none = none`.  The resource half (§3) is unconditional and covers it. -/
 
 
 /-! ## §7. THE GATE — every theorem above, axiom-checked -/

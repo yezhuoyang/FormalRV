@@ -1,13 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCoherent
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddSubPlacement
 
-/-! # `gidneyModAddSub` as a coherent leaf row at its placement (2026-09-16)
+/-! # `gidneyModAddSub` as a coherent leaf row at its placement
 
 The measured no-carry adder on two rails of the register placed at `base`: `spec gidneyModAddSub`
 is `∀ base < dim . ∀α .` over `Σ z < 2^dim . Σ a < 2^(bits+1) . Σ b < 2^(bits+1) .
-α(z + 2^dim*(a + 2^(bits+1)*b))` in ABSOLUTE coordinates — every wire named (the spectator word
+α(z + 2^dim*(a + 2^(bits+1)*b))` in absolute coordinates — every wire named (the spectator word
 `z` on the slices around the register and the record band), the `ensures` forgetting the record
-band only.  The row is proved from the LOWERED BODY (`addNoCarry_superposition`, the same channel
+band only.  The row is proved from the lowered body (`addNoCarry_superposition`, the same channel
 the constant adders and `gLoop2` rest on): this unit is an arithmetic primitive and its own
 callee's row (`gidneyAddNoCarry`, a per-basis row) is the boundary of the coherent chain.
 

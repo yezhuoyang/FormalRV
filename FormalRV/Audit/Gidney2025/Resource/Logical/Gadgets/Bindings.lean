@@ -154,10 +154,3 @@ def mzDescCost (W : Nat) : Cost := { cliff := W, meas := W }
 def ventCorrectCost (width : Nat) : Cost := { cliff := width }
 
 end FormalRV.Audit.Gidney2025.ResourceProof
-
--- reparse-2026-08-29: forces lake to re-elaborate after a `.prog` edit
-
--- reparse-2026-08-30: `gidney2025`.requires gained four wire-layout clauses (see the .prog).
--- reparse-2026-08-30b: `lookupPP`.requires gained `ppBase + 2^a <= cb` (see the .prog).
-
--- reparse-2026-08-30b: `.prog` comment updated (clause text unchanged).

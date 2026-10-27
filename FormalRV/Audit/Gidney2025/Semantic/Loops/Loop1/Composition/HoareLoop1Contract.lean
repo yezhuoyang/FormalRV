@@ -9,15 +9,18 @@ import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 
-/-! # THE `gLoop1` ROW (coherent, 2026-09-15)
+/-! # The coherent `gLoop1` row: parsed family and cells
 
-The parsed first-loop spec — `∀ i < P + 1 . ∀α .` over the family
-`Σ y < 2^m . Σ x0 < 2^D . α(y + 2^m·x0) · |…⟩` — as a `Block` bound to the parsed body.  The
-channel is `HoareLoop1Coherent.command_eval`: the window words enter rail 1 (their sum is the
-source's `pyLoop1`, through the parsed table law `HoareLoop1LookupAgreement.table_agreement`),
-every record leaves as a uniform mixture, and the `ensures` forgets exactly those records
-(`forgetRest_normalized_mix`).  The same channel at a single label gives the basis cells
-triple the tail row consumes (`command_cells`). -/
+The parsed first-loop spec is `∀ i < P + 1 . ∀α .` over the family
+`Σ y < 2^m . Σ x0 < 2^D . α(y + 2^m·x0) · |…⟩`.  This module states its parts: the source's
+window lookups and accumulated value (`increment`, `accumulator`, `dl_eq_accumulator`, §1; their
+sum is the source's `pyLoop1` through the parsed table law
+`HoareLoop1LookupAgreement.table_agreement`), the parsed writers and family (`input`, `output`,
+`family`, §2), the writers' cells, wires and basis functions (§3, §4), the family as a density
+(`family_density`, §5), the lowered body's locality (`command_avoids_outside`, §6), and the
+basis cells triple the tail row consumes, read off the parsed row at one label
+(`cells_of_block`, §7, §8).  The row itself, a `Block` bound to the parsed body, is
+`HoareLoop1Coherent.l1_block` (`Coherent/HoareLoop1CohRow`). -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

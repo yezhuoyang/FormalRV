@@ -1023,23 +1023,19 @@ theorem umaChainRev_lower (dim N B : Nat) :
           [] dim [("n", N), ("base", B)] 0
       = some (gateCom dim (cuccaro_uma_chain_reverse N B)) := umaChainRev_lower_F dim N B 0
 
-/-! ### §N.2 THE WRITER SIDE — the corpus's `assumes` assignment IS Cuccaro's input encoding
+/-! ### §N.2 The writer side: the corpus's `assumes` assignment is Cuccaro's input encoding
 
-This is the half `adder_lower` does NOT give.  `adder`'s `assumes` is a left-associated TENSOR of
+This is the half `adder_lower` does not give.  `adder`'s `assumes` is a left-associated tensor of
 three writers — `|0⟩_q[base]`, `|v⟩_q[base+1, base+2n : 2)`, `|u⟩_q[base+2, base+2n+1 : 2)` — and
 `basisOf (.tensor l r) f = basisOf r (basisOf l f)`, so reading a wire back means knowing which
-band owns it.  §9e's `writeBits_stride_at` / `_off` are exactly that, and no further machinery is
-needed.
+band owns it; §9e's `writeBits_stride_at` / `_off` give that.
 
-THE ENCODINGS ALREADY AGREE, which is the whole reason this is short: `cuccaro_input_F` puts the
-carry at offset `0`, `b` on the ODD offsets and `a` on the EVEN ones.  So Cuccaro's `b` is the
-corpus's `v` and Cuccaro's `a` is the corpus's `u`, wire for wire.
-
-`u < 2^n` and `v < 2^n` — the block's own binder bounds — are load-bearing OFF the band: past
+The encodings agree: `cuccaro_input_F` puts the carry at offset `0`, `b` on the odd offsets and `a`
+on the even ones, so Cuccaro's `b` is the corpus's `v` and Cuccaro's `a` is the corpus's `u`, wire
+for wire.  The binder bounds `u < 2^n` and `v < 2^n` are load-bearing off the band: past
 `base + 2*n` the corpus writes nothing (`false`) while `cuccaro_input_F` still reads
-`v.testBit ((i-1)/2)`, and only the bound makes those agree.
-`omega` does the parity/range arithmetic because the stride is the LITERAL `2`; at a symbolic
-stride it could not (see §9e). -/
+`v.testBit ((i-1)/2)`, and only the bound makes those agree.  `omega` does the parity and range
+arithmetic because the stride is the literal `2`; at a symbolic stride it could not (see §9e). -/
 
 /-! ## the three bands of `adder`, as wire lists -/
 
@@ -1152,21 +1148,20 @@ theorem adder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (B N u v : Nat)
               Nat.testBit_lt_two_pow (lt_of_lt_of_le hul (Nat.pow_le_pow_right (by omega)
                 (by omega)))]
 
-/-! ## §N.3 **THE `adder` ROW** — closed almost entirely out of existing proofs
+/-! ## §N.3 The `adder` row, assembled from existing proofs
 
-    ✅ CIRCUIT    `adder_lower`          the parse IS `cuccaro_n_bit_adder_full`
-    ✅ SEMANTICS  `c_eval_gateCom` (§12)  `Gate.applyNat` facts become `c_eval` facts
-    ✅ ASSUMES    `adder_basisOf`        the parsed assignment IS `cuccaro_input_F`
-    ✅ ENSURES    `cuccaro_adder_correct_full` + `cuccaro_{target,read}_val_testBit`
+    circuit    `adder_lower`          the parse is `cuccaro_n_bit_adder_full`
+    semantics  `c_eval_gateCom` (§12)  `Gate.applyNat` facts become `c_eval` facts
+    assumes    `adder_basisOf`        the parsed assignment is `cuccaro_input_F`
+    ensures    `cuccaro_adder_correct_full` + `cuccaro_{target,read}_val_testBit`
 
-The three `ensures` cell families come straight off the shelf: the CARRY wire from
-`cuccaro_adder_correct_full`'s fourth conjunct, the SUM band from `cuccaro_target_val_testBit`
-composed with `cuccaro_target_val … = (u+v) % 2^n`, and the READ band from
-`cuccaro_read_val_testBit` composed with `cuccaro_read_val … = u`.  **No arithmetic is proved
-here** — the row is an assembly.
+The three `ensures` cell families come from existing lemmas: the carry wire from
+`cuccaro_adder_correct_full`'s fourth conjunct, the sum band from `cuccaro_target_val_testBit`
+composed with `cuccaro_target_val … = (u+v) % 2^n`, and the read band from
+`cuccaro_read_val_testBit` composed with `cuccaro_read_val … = u`.  No arithmetic is proved here.
 
-`underBinders` at TWO binders costs one extra `intro` pair and nothing else; the bounds it
-hands over (`ju, jv < 2^n`) are exactly what `adder_basisOf` needs off the band. -/
+`underBinders` at two binders costs one extra `intro` pair; the bounds it hands over
+(`ju, jv < 2^n`) are what `adder_basisOf` needs off the band. -/
 
 /-! ## the pins -/
 
@@ -1309,19 +1304,16 @@ theorem adder_row_is_satisfiable (F : Nat) (c : Ctx)
 /-! ## §N.4 The `define` chains — `bit` and `xorN`
 
 `xorN` is `Shor.prog`'s most-reused `define`: `prepConst`, `prepMasked`, `majChain` and
-`umaChainRev` all state an `ensures` in terms of it.  Read through `BasisRail` §8 exactly as
-`MeasAdder`'s `vCas`/`vFwd` were (`recursive-defines-are-fuel-bounded`).
+`umaChainRev` all state an `ensures` in terms of it.  It is read through `BasisRail` §8 as
+`MeasAdder`'s `vCas`/`vFwd` are (`recursive-defines-are-fuel-bounded`).
 
-THE FUEL IS `F + (k+1)`, NOT `2*k+…`.  `vCas` cost TWO per level because its body nested a
-`cxV` call inside the recursive call; `xorN`'s recursive call sits at the SAME depth as its two
-`bit` calls, so the bound grows by ONE.  Reading the recurrence off the body is the whole method —
-guessing it costs a build.
+The fuel is `F + (k+1)`, not `2*k+…`.  `vCas` costs two per level because its body nests a
+`cxV` call inside the recursive call; `xorN`'s recursive call sits at the same depth as its two
+`bit` calls, so the bound grows by one.
 
-`testBit_xorNN` is what a ROW consumes: the corpus's `ensures` cells are BITWISE, so a value
-theorem alone is not enough.  Its proof is the `cuccaro_target_val_testBit` pattern —
-`Nat.testBit_two_pow_add_eq` / `_gt` over a value bounded by `2^k`.
-`bitN_xor_eq` is factored out because a `cases Nat.testBit x k` does NOT substitute into a
-hypothesis that mentions the same term; splitting in place left four unprovable-looking goals. -/
+A row consumes `testBit_xorNN` (`BasisRail` §8a′): the corpus's `ensures` cells are bitwise, so a
+value theorem alone is not enough.  `bitN_xor_eq` is factored out there because a
+`cases Nat.testBit x k` does not substitute into a hypothesis that mentions the same term. -/
 
 /-! ## `bit`, for `Shor.prog` -/
 
@@ -1339,13 +1331,10 @@ theorem sh_bit_unfold (F : Nat) (c : Ctx) (A K : SExpr) :
   rw [sh_bit_lookup]
   rfl
 
--- (the docstring for `bitN` went with it.)
--- `bitN` and `bit_value_gen` USED TO BE DEFINED HERE.  They moved to
--- `BasisRail` §8a on 2026-08-23 and resolve through this file's `open FormalRV.QParamSpec.BasisRail`
--- — the references below are unchanged.  They were always generic over the `DefEnv` ("one
--- derivation, two files"), and `primer`/`Grover`/`MeasAdder`/`Shor` all declare the
--- same `define bit(e, k) = (e >> k) % 2`, so the shared rail is their home.  Keeping them here
--- made them unreachable from `Corpus/Primer/Proof.lean`, which imports Rail and not this file.
+-- `bitN` and `bit_value_gen` are in `BasisRail` §8a and resolve through this file's
+-- `open FormalRV.QParamSpec.BasisRail`.  They are generic over the `DefEnv`, and
+-- `primer`/`Grover`/`MeasAdder`/`Shor` all declare the same `define bit(e, k) = (e >> k) % 2`,
+-- so the shared rail is their home.
 
 /-- `shDefs`'s `bit`, as the general lemma at this file's `DefEnv`. -/
 theorem sh_bit_value (F : Nat) (c : Ctx) (A K : SExpr) (a k : Nat)
@@ -1389,19 +1378,19 @@ theorem sh_xorN_value_is_satisfiable (c : Ctx) :
 
 /-! ## §N.5 `maj3`, `carryAt`, and the carry bridge
 
-THE FUEL RECURRENCES DIFFER PER DEFINE, and each must be read off its own body:
-`bit` → `F+1`; `maj3` → `F+1`; `xorN` → `F + (k+1)` (recursion at the SAME depth as its `bit`s);
-`carryAt` → `F + (2*k+1)` (recursion INSIDE a `maj3` call, so TWO per level, like `vCas`).
-Guessing costs a build; guessing LOW makes the claim false past the fuel.
+The fuel recurrences differ per define, and each is read off its own body:
+`bit` → `F+1`; `maj3` → `F+1`; `xorN` → `F + (k+1)` (recursion at the same depth as its `bit`s);
+`carryAt` → `F + (2*k+1)` (recursion inside a `maj3` call, so two per level, like `vCas`).
+A bound that is too low makes the claim false past the fuel.
 
-**THE CARRY BRIDGE.**  `carryAtN_eq_cuccaro_carry` is the last piece that made `majChain`'s
-`ensures` reachable out of existing work: the corpus's arithmetic `carryAt` IS
-`FormalRV/Arithmetic/`'s `cuccaro_carry` on `cuccaro_input_F`.  Its two halves were both already
-there — `maj3(u,v,w) = w ⊕ ((u⊕w)*(v⊕w))` is `Boolean.majority` on bits (`maj3N_eq_majority`, eight
-cases), and the register read-backs are `cuccaro_input_F_at_c_in` / `_at_b` / `_at_a`.
+The carry bridge.  `carryAtN_eq_cuccaro_carry` makes `majChain`'s `ensures` reachable from existing
+work: the corpus's arithmetic `carryAt` is `FormalRV/Arithmetic/`'s `cuccaro_carry` on
+`cuccaro_input_F`.  `maj3(u,v,w) = w ⊕ ((u⊕w)*(v⊕w))` is `Boolean.majority` on bits
+(`maj3N_eq_majority`, eight cases), and the register read-backs are `cuccaro_input_F_at_c_in` /
+`_at_b` / `_at_a`.
 
-The base case is NOT `rfl`: `cuccaro_input_F` opens with `if q < q_start`, and `B < B` does not
-reduce at a symbolic `B`.  `cuccaro_input_F_at_c_in` is what closes it. -/
+The base case is not `rfl`: `cuccaro_input_F` opens with `if q < q_start`, and `B < B` does not
+reduce at a symbolic `B`; `cuccaro_input_F_at_c_in` closes it. -/
 
 /-! ## `maj3` -/
 
@@ -1563,12 +1552,12 @@ theorem carryAtN_eq_cuccaro_carry (B u v : Nat) :
       rw [hb, ha, maj3N_eq_majority]
       rfl
 
-/-! ## §N.6 `majWord` — the Σ-define, and the last piece `majChain` was waiting on
+/-! ## §N.6 `majWord` — the Σ-define `majChain` reads
 
-`testBit_majWordN` says bit `j` of `majWord n u v 0` is `c_j ⊕ a_j` — which is EXACTLY what
+`testBit_majWordN` says bit `j` of `majWord n u v 0` is `c_j ⊕ a_j`, which is what
 `cuccaro_maj_chain_at_carry_a` says the even wires hold after the chain.  With
 `carryAtN_eq_cuccaro_carry` (§N.5) and `testBit_xorNN` (§N.4), all three of `majChain`'s `ensures`
-cell families now have both sides in the same form. -/
+cell families have both sides in the same form. -/
 
 /-! ## `majWord` -/
 
@@ -2329,46 +2318,26 @@ gadget prepConst[q: base + 2*bits + 1](bits, base, cst):
 ```
 
 The predicate parses to a dedicated `GPred.testBit (var "cst") (var "b")`, and `GPred.eval`
-makes it LITERALLY `Nat.testBit C k`.  At a symbolic `cst` it does not reduce — so unlike
-`gidneyLast` / `gidneyForwardProp`, no `cases` on the index helps.  The cell is instead DEFINED with
+makes it literally `Nat.testBit C k`.  At a symbolic `cst` it does not reduce, so unlike
+`gidneyLast` / `gidneyForwardProp`, no `cases` on the index helps.  The cell is instead defined with
 the same `if`, and `hg` goes through by `by_cases` + `elab_ite`.  That is the general recipe for a
-compile-time branch on a PARAMETER rather than on the loop index.
+compile-time branch on a parameter rather than on the loop index.
 
-`(if p then a else b).toBaseCom` is NOT `rfl`-equal to `if p then a.toBaseCom else b.toBaseCom`
-at a symbolic `p` — pushing a function through an `ite` needs the case split.  Do the `by_cases`
-FIRST, then `elab_ite`.
+`(if p then a else b).toBaseCom` is not `rfl`-equal to `if p then a.toBaseCom else b.toBaseCom`
+at a symbolic `p`: pushing a function through an `ite` needs the case split, so the `by_cases`
+comes first, then `elab_ite`.
 
-**2026-08-23 — THIS ROW WAS RE-DERIVED THROUGH `specTriple_of_gate_transplant` (§12c), WHICH
-UNTIL THAT DAY HAD ZERO CONSUMERS** (`PLAN_ARITHMETIC_PORT.md` §H0).  The measurement, because the
-whole `FormalRV/Arithmetic/` port is costed against it:
-
-| | hand-rolled | via §12c |
-|---|---:|---:|
-| row proof | 53 | 46 (40 of tactic + 6 of comment) |
-| loop-semantics machinery it needs | 50 — `pcAct` 2, `pcCell_basis` 10, `pc_fold` 38 | **0** |
-| **total, row-specific** | **103** | **46** |
-
-HONEST CAVEAT: `pcFold_eq_gateCom` (23 lines) is counted at ZERO because it ALREADY EXISTED —
-`compareConst` (§N.15) wrote it.  A row with no such bridge yet must write one, so the fair range
-for a FRESH transplant is **46–69 against 103**: a 33–55% reduction, and the floor is what a family
-pays once, not per row (one bridge serves every gadget over the same `Gate`).
-
-**AND THE 50 DELETED LINES ARE THE WHOLE POINT, NOT THE 7.**  The row proof barely moved; what
-vanished is the LOOP INDUCTION.  The hand-rolled version had to invent `xorLow` — the partial value
-after `k` steps — because the `ensures` value `xorN bits u C` is FALSE at every intermediate step
-(`xorN k` zeroes the bits above `k`; the partial state does not).  Choosing that invariant is the
-one part of a transplant `TRANSPLANT.md` calls *not mechanical*.  §12c deletes the question: the
-loop is lowered to ONE `Gate` by `pcFold_eq_gateCom`, and `cuccaro_prepareConstRead_at_read`
-(`CuccaroAddConst.lean:82`) — a theorem that already existed — is read per cell.
-
-What the row now owes is exactly `TRANSPLANT.md`'s two obligations and nothing else:
-  (A) the ENCODING BRIDGE — and it is `simp only [basisOf, wires_pc]`, ONE line, because
-      `basisOf`'s `.ketE` arm (`QParamMeaning.lean:90`) IS a `writeBits` of the same value;
-  (B) the OLD THEOREM per cell — 5 lines, of which 4 are index arithmetic.
-`Gate.WellTyped` came free off the shelf (`cuccaro_prepareConstRead_wellTyped`), and the SEMANTICS
-(obligation 2) never appears: no `c_eval` step survives into this file.
-
-`xorLow`/`testBit_xorLow` are NOT deleted — `prepMasked` (§N.11) still states its fold with them. -/
+The row goes through `specTriple_of_gate_transplant` (§12c), so it needs no loop induction: the
+`ensures` value `xorN bits u C` is false at every intermediate step (`xorN k` zeroes the bits above
+`k`; the partial state does not), and a hand-rolled proof would need the partial-value invariant
+`xorLow`.  Instead the loop is lowered to one `Gate` by `pcFold_eq_gateCom`, and
+`cuccaro_prepareConstRead_at_read` (`CuccaroAddConst.lean`) is read per cell.  What the row owes
+is `TRANSPLANT.md`'s two obligations:
+  (A) the encoding bridge, `simp only [basisOf, wires_pc]`, one line, because `basisOf`'s `.ketE`
+      arm is a `writeBits` of the same value;
+  (B) the existing theorem per cell, 5 lines, of which 4 are index arithmetic.
+`Gate.WellTyped` is `cuccaro_prepareConstRead_wellTyped`, and no `c_eval` step appears in this
+file.  `xorLow`/`testBit_xorLow` remain because `prepMasked` (§N.11) states its fold with them. -/
 
 /-! ## the cell, and the FOLD-IS-A-GATE bridge -/
 
@@ -2610,7 +2579,7 @@ theorem prepConst_row_is_satisfiable (F : Nat) (c : Ctx)
   prepConst_meets_its_spec F c 5 2 0 3 hnc hbc hcc (by omega) _
     (by rw [prepConst_lower 5 2 0 3, pcFold_eq_gateCom])
 
-/-! ## §N.11 **THE `prepMasked` ROW** — the FIRST row whose `assumes` is a TENSOR
+/-! ## §N.11 The `prepMasked` row, whose `assumes` is a tensor
 
 ```
 gadget prepMasked[q: base + 2*bits + 1](bits, base, cst, flag):
@@ -2619,23 +2588,21 @@ gadget prepMasked[q: base + 2*bits + 1](bits, base, cst, flag):
       CX(flag, base+2*b+2)
 ```
 
-`prepConst` (§N.10) with the `X` replaced by a `CX` off an EXTERNAL control.  Three things change,
+`prepConst` (§N.10) with the `X` replaced by a `CX` off an external control.  Three things differ,
 and all three are the general shape of a controlled gadget:
 
-1. **The base state is no longer `fun _ => false`.**  The `assumes` is
-   `|f⟩_q[flag] ⊗ |u⟩_band` and `basisOf (.tensor l r) = basisOf r ∘ basisOf l`, so the band write
-   sits ON TOP of the control write.  §9e's `update_writeBits_stride` was stated at the zero base;
-   it is now stated at an ARBITRARY base — nothing in its proof ever used the zero.
-2. **The control value must be shown INVARIANT.**  Every cell writes a band wire, and `flag` is off
-   the band by the block's own `requires` (`∀ i < bits . flag ≠ base + 2*i + 2`), so
-   `writeBits_stride_off` carries `init flag` through the whole fold.  **Drop that `requires` and
-   the row is FALSE, not merely unprovable** — a `flag` inside the band would be flipped by its own
-   cascade.
-3. **The loop's constant is the PRODUCT `f * cst`, not `cst`.**  Rather than case-split the whole
-   row on `f`, `pm_fold` takes the constant ABSTRACTLY with
+1. The base state is not `fun _ => false`.  The `assumes` is `|f⟩_q[flag] ⊗ |u⟩_band` and
+   `basisOf (.tensor l r) = basisOf r ∘ basisOf l`, so the band write sits on top of the control
+   write; §9e's `update_writeBits_stride` is stated at an arbitrary base.
+2. The control value is invariant.  Every cell writes a band wire, and `flag` is off the band by
+   the block's own `requires` (`∀ i < bits . flag ≠ base + 2*i + 2`), so `writeBits_stride_off`
+   carries `init flag` through the whole fold.  Without that `requires` the row is false, not
+   merely unprovable: a `flag` inside the band would be flipped by its own cascade.
+3. The loop's constant is the product `f * cst`, not `cst`.  Rather than case-split the whole row
+   on `f`, `pm_fold` takes the constant abstractly with
    `hCm : ∀ k, Nat.testBit Cm k = (Nat.testBit C k && init flag)` — one hypothesis that says
    "the branch fires iff the control is set".  The caller discharges it at `Cm := f * cst` by
-   `interval_cases f` (the binder gives `f < 2`), and the loop value is then LITERALLY the
+   `interval_cases f` (the binder gives `f < 2`), and the loop value is then literally the
    `xorN(bits, u, f * cst)` the spec asks for, with no second bridge. -/
 
 /-! ## the cell and its action -/
@@ -3506,7 +3473,7 @@ theorem condSub_row_is_satisfiable (F : Nat) (c : Ctx)
   condSub_meets_its_spec F c 6 2 0 3 5 hnc hbc hNc hfc (by omega) (by norm_num)
     (Or.inr (by omega)) (by omega) (by omega) 0 [] [] _ (condSub_lower_G 6 2 0 3 5 0 [] [])
 
-/-! ## §N.15 `compareConst` — the mathematics was already proved
+/-! ## §N.15 `compareConst` — the mathematics is in `CuccaroCompare`
 
 ```
 gadget compareConst[q: base + 2*bits + 1](bits, base, N, flag):
@@ -3522,22 +3489,22 @@ gadget compareConst[q: base + 2*bits + 1](bits, base, N, flag):
     cuccaro_compareConstForwardGate bits q N
       = seq (cuccaro_prepareConstRead bits q (2^bits - N)) (cuccaro_maj_chain bits q)
 
-which **IS** this gadget's first two statements, and proves `cuccaro_compareConstForward_top_carry`:
-the wire at `q + 2*bits` holds `decide (N ≤ x)`.  So the row needed NO new mathematics — not the
-two's-complement trick, not the carry-out identity.  Three BRIDGES make the fit exact:
+which is this gadget's first two statements, and proves `cuccaro_compareConstForward_top_carry`:
+the wire at `q + 2*bits` holds `decide (N ≤ x)`.  So the row needs no new mathematics — neither the
+two's-complement trick nor the carry-out identity.  Three bridges make the fit exact:
 
-* `pcFold_eq_gateCom` — the corpus's `pcCell` fold IS `gateCom dim (cuccaro_prepareConstRead …)`.
-  `cond` is a `match`, not an `if`: `rw [hb]` on the SCRUTINEE; `if_pos` does not fire.
+* `pcFold_eq_gateCom` — the corpus's `pcCell` fold is `gateCom dim (cuccaro_prepareConstRead …)`.
+  `cond` is a `match`, not an `if`: `rw [hb]` on the scrutinee; `if_pos` does not fire.
 * `prepareConstRead_involutive` — it is a wall of `X`s, so statement 5 undoes statement 1.
 * `prepareConstRead_within` — `gWithin`, so §12d applies to the whole forward gate.
 
-The state chain is four rewrites, and §12d does the work TWICE: the mid-body `CX` writes only
-`flag`, which `requires` puts OFF the block, so it rides through the forward gate AND through the
+The state chain is four rewrites, and §12d is used twice: the mid-body `CX` writes only `flag`,
+which `requires` puts off the block, so it rides through the forward gate and through the
 uncompute untouched.  `cuccaro_maj_chain_inv_after_chain_eq_id` then collapses statements 2 and 4,
-and involutivity collapses 1 and 5, leaving exactly `update (input) flag (f ⊕ decide (N ≤ u))`.
+and involutivity collapses 1 and 5, leaving `update (input) flag (f ⊕ decide (N ≤ u))`.
 
 The obligation's flag value is `f ⊕ cmpGE(u, N)`, and `Nat.testBit (cmpGEN u N) 0` is
-`decide (N ≤ u)` — the `define` and the prior theorem meet at the BIT, not at the number. -/
+`decide (N ≤ u)`: the `define` and the existing theorem meet at the bit, not at the number. -/
 
 /-! ## the three BRIDGES to `CuccaroCompare` -/
 
@@ -3857,7 +3824,7 @@ theorem compareConst_row_is_satisfiable (F : Nat) (c : Ctx)
   compareConst_meets_its_spec F c 6 2 0 3 5 hnc hbc hNc hfc (by omega) (by norm_num)
     (Or.inr (by omega)) (by omega) (by omega) 0 [] [] _ (compareConst_lower_G 6 2 0 3 5 0 [] [])
 
-/-! ## §N.16 **`ctrlCompare`** — `compareConst` with the prepare CONTROLLED
+/-! ## §N.16 `ctrlCompare` — `compareConst` with the prepare controlled
 
 ```
 gadget ctrlCompare[q: base + 2*bits + 1](bits, base, cst, ctrl, flag):
@@ -3868,24 +3835,24 @@ gadget ctrlCompare[q: base + 2*bits + 1](bits, base, cst, ctrl, flag):
   prepMasked(bits, base, 2^(bits)-cst, ctrl) @ id()
 ```
 
-**THE ROW NEEDS NO CASE SPLIT ON THE CONTROL** — which is the point worth keeping.  The naive
-reading is "if `d = 1` compare against `cst`, else do nothing", i.e. two different circuits and two
-proofs.  Instead, `pmF_eq_prep` says the controlled prepare IS the UNcontrolled
-`cuccaro_prepareConstRead` at a control-DEPENDENT constant:
+The row needs no case split on the control.  The naive reading is "if `d = 1` compare against
+`cst`, else do nothing", i.e. two different circuits and two proofs.  Instead, `pmF_eq_prep` says
+the controlled prepare is the uncontrolled `cuccaro_prepareConstRead` at a control-dependent
+constant:
 
     pmF B C ctrl bits g = Gate.applyNat (cuccaro_prepareConstRead bits B (if g ctrl then C else 0)) g
 
 and `(if d then 2^bits - cst else 0) = 2^bits - tcNeff`, where `tcNeff = if d then cst else 2^bits`.
-So the SAME prior theorem (`cuccaro_compareConstForward_top_carry`) applies to both branches, and
-the `d = 0` case comes out as "compare against `2^bits`", which every `u < 2^bits` fails — exactly
-the intended no-op.  The only case split left is the two-line `tcNeff_bit`.
+So the same theorem (`cuccaro_compareConstForward_top_carry`) applies to both branches, and the
+`d = 0` case comes out as "compare against `2^bits`", which every `u < 2^bits` fails — the intended
+no-op.  The only case split left is the two-line `tcNeff_bit`.
 
 `cuccaro_prepareConstRead bits B 0` is a wall of `cond false`, i.e. the identity, so the `d = 0`
-instance is not a degenerate abuse of the lemma — it is the same gate.
+instance is the same gate, not a degenerate use of the lemma.
 
-TWO off-block wires now ride through the block (`ctrl` AND `flag`), so §12d's
-`applyNat_update_out` is applied EIGHT times — twice per within-block gate.  `update_comm` is what
-lets the two updates be reordered so `update_update` can collapse the flag write. -/
+Two off-block wires ride through the block (`ctrl` and `flag`), so §12d's `applyNat_update_out` is
+applied eight times, twice per within-block gate.  `update_comm` lets the two updates be reordered
+so `update_update` can collapse the flag write. -/
 
 /-! ## `prepMasked`'s fold IS `prepareConstRead` at a CONTROL-DEPENDENT constant -/
 
@@ -4256,7 +4223,7 @@ theorem ctrlCompare_row_is_satisfiable (F : Nat) (c : Ctx)
     (Or.inr (by omega)) (Or.inr (by omega)) (by omega) (by omega) (by omega) (by omega)
     0 [] [] _ (ctrlCompare_lower_G 7 2 0 3 6 5 0 [] [])
 
-/-! ## §N.17 `revRegSwap` — and `rev` meets the prior design's bit-reversal
+/-! ## §N.17 `revRegSwap` — `rev` and `BitReverseVal`'s bit-reversal
 
 ```
 gadget revRegSwap[q: oA + oB + n](n, oA, oB):
@@ -4267,19 +4234,18 @@ gadget revRegSwap[q: oA + oB + n](n, oA, oB):
 The circuit half is §S's `swapFold` at `wa r = oA+r`, `wb r = oB+(n-1-r)`; the `requires`
 (`0 < n`, and the two registers disjoint) is exactly `swapFold_at`'s hypothesis set.
 
-The VALUE half reuses `FormalRV/Arithmetic/BitReverseVal.lean`: `bitReverseVal_testBit` already
-says bit `j` of the reversal is bit `n-1-j` of the input.  But the two recursions DO NOT MATCH —
-the corpus's `revBits` adds `bit(x,k) * 2^(w-1-k)` at a DESCENDING exponent while `funbool_to_nat`
-DOUBLES and appends at the bottom.  They agree only up to a factor, and the bridge that makes the
-induction go is
+The value half reuses `FormalRV/Arithmetic/BitReverseVal.lean`: `bitReverseVal_testBit` says bit
+`j` of the reversal is bit `n-1-j` of the input.  The two recursions differ: the corpus's `revBits`
+adds `bit(x,k) * 2^(w-1-k)` at a descending exponent while `funbool_to_nat` doubles and appends at
+the bottom.  They agree only up to a factor, and the bridge that makes the induction go is
 
     revBitsN k n x = 2^(n-k) * funbool_to_nat k (fun j => x.testBit j)      (for k ≤ n)
 
-— stating it WITHOUT the `2^(n-k)` fails at every step.  At `k = n` the factor is `1` and
-`revN n x = bitReverseVal n x`, so `testBit_revN` is the prior lemma, unchanged.
+— without the `2^(n-k)` the statement fails at every step.  At `k = n` the factor is `1` and
+`revN n x = bitReverseVal n x`, so `testBit_revN` is the existing lemma, unchanged.
 
-The two bands are read at `oA + 1*j` (`strideWires _ 1 _`), and `1 * j` does NOT reduce to `j`
-at a symbolic `j` — every band access needs an `omega`-backed `show`. -/
+The two bands are read at `oA + 1*j` (`strideWires _ 1 _`), and `1 * j` does not reduce to `j`
+at a symbolic `j`, so every band access needs an `omega`-backed `show`. -/
 
 /-! ## §R The `rev` value chain -/
 
@@ -4964,7 +4930,7 @@ theorem swapAccMult_row_is_satisfiable (F : Nat) (c : Ctx)
   swapAccMult_meets_its_spec F c 11 2 hnc (by omega) (by omega) 0 [] [] _
     (swapAccMult_lower_G 11 2 0 [] [])
 
-/-! ## §N.20 **`cAddModN`, OBLIGATION 1 OF 4** — the corpus's DEEPEST parse, discharged
+/-! ## §N.20 `cAddModN`, obligation 1 of 4 — the corpus's deepest parse
 
 ```
 gadget cAddModN[q: 4*bits + 3](bits, base, N, cst, ctrl, flag):
@@ -4976,25 +4942,24 @@ gadget cAddModN[q: 4*bits + 3](bits, base, N, cst, ctrl, flag):
     CX(ctrl, flag)
 ```
 
-FIVE statements, FOUR of them composites that are themselves multi-statement, under a
-COMPILE-TIME BRANCH — and the lowering is four `toBaseCom_seq` plus four pin quotes.  Every pin is
-one that already existed; nothing about this parse needed new machinery.  That is the whole return
-on making the pins ENV-, ARG- and FUEL-general back in `62c70414`.
+Five statements, four of them composites that are themselves multi-statement, under a
+compile-time branch; the lowering is four `toBaseCom_seq` plus four pin quotes.  Every pin is an
+existing one, general in environment, arguments and fuel, so this parse needs no new machinery.
 
-**THE FUEL BUDGET IS THE ONLY DELICATE PART.**  `.seq` decrements and the body is right-nested,
-so from an outer `F+19` the five statements land at `F+16, F+15, F+14, F+13, F+13` — and the
-`ite` costs one on top of the call.  `ctrlCompare` needs `+13` and `compareConst` `+13`, which is
-what forces `+19` rather than something smaller.
+The fuel budget is the only delicate part.  `.seq` decrements and the body is right-nested, so
+from an outer `F+19` the five statements land at `F+16, F+15, F+14, F+13, F+13`, and the `ite`
+costs one on top of the call.  `ctrlCompare` needs `+13` and `compareConst` `+13`, which is what
+forces `+19` rather than something smaller.
 
-The guard parses as `ite (isZero cst) skip (chain)` — the TRUE branch is the EMPTY circuit, so
-the two branches are `cskip` and the chain, in that order.  At a symbolic `cst` it does not reduce:
+The guard parses as `ite (isZero cst) skip (chain)`: the true branch is the empty circuit, so the
+two branches are `cskip` and the chain, in that order.  At a symbolic `cst` it does not reduce:
 `by_cases` then `elab_ite`, the `prepConst` recipe.
 
-This is obligation 1 of the four (CIRCUIT).  Obligation 2 (SEMANTICS) is free via §13.
-Obligations 3–4 need each sub-gadget's basis ACTION as a standalone lemma — a `specTriple` is NOT
-composable — plus the Beauregard uncompute argument.  See `TRANSPLANT.md`.
+This is obligation 1 of the four (circuit).  Obligation 2 (semantics) is free via §13.
+Obligations 3–4 (§N.21–§N.24) use each sub-gadget's basis action as a standalone lemma, since a
+`specTriple` is not composable, plus the Beauregard uncompute argument; see `TRANSPLANT.md`.
 
-`ccCX_lower` is REFOLDED onto `cxLit_lower_G`: it was that lemma at one fixed control. -/
+`ccCX_lower` is `cxLit_lower_G` at one fixed control. -/
 
 /-! ## the four sub-gadget commands, named -/
 
@@ -5077,18 +5042,15 @@ theorem cAddModN_lower_G (dim bits B N C CT FL F : Nat) (env venv : List (String
             (ctrlCompare_lower_G dim bits B C CT FL F env venv)
             (cxLit_lower_G dim CT FL (F+12) env venv))))
 
-/-! ## §N.21 **`cAddModN`'s MATHEMATICS** — obligation 3–4's content, ahead of its plumbing
+/-! ## §N.21 `cAddModN`'s mathematics — the content of obligations 3–4
 
-§N.20 discharged the CIRCUIT obligation.  This discharges the only part of the remaining two
-that is not plumbing: the Beauregard argument that the accumulator lands on `(u + d*cst) % N`
-**and the flag returns to ZERO**.  The second half is the whole point — a flag left dirty is not
-an uncompute, and it is the half that a hand-wave would get wrong.
+§N.20 discharges the circuit obligation.  This section proves the part of the remaining two that
+is not plumbing: the Beauregard argument that the accumulator lands on `(u + d*cst) % N` and the
+flag returns to zero.  The second half matters most: a flag left dirty is not an uncompute.
 
-What is still OWED is the state plumbing: each of the five statements' basis ACTION at the
-SHARED state shape `update (update (cuccaro_input_F B false 0 v) flag bf) ctrl bd`, since a
-`specTriple` is not composable (§13).  Every ingredient exists — `pmF_eq_prep`,
-`applyNat_update_out`, `cuccaro_adder_correct_full`, `cuccaro_compareConstForward_top_carry`,
-`prepareConstRead_involutive` — they have not been assembled. -/
+The state plumbing — each of the five statements' basis action at the shared state shape
+`update (update (cuccaro_input_F B false 0 v) flag bf) ctrl bd`, needed because a `specTriple` is
+not composable (§13) — is §N.22–§N.24. -/
 
 /-! ## the BEAUREGARD arithmetic — `cAddModN`'s only real mathematics -/
 
@@ -5536,25 +5498,25 @@ theorem cAddModN_chain (bits B N C CT FL u : Nat) (bd : Bool)
   simp only [hv2, hv1, Bool.false_xor, hA, hform]
   rw [hflag, hval]
 
-/-! ## §N.25 **THE `cAddModN` ROW** — the modular adder, CLOSED
+/-! ## §N.25 The `cAddModN` row — the modular adder
 
-Four obligations, all discharged: CIRCUIT (§N.20), SEMANTICS (§13), MATHEMATICS (§N.21) and the
-PLUMBING (§N.22–§N.24).  The body's five statements are state maps, they compose, and one
-`cAddModN_arith` closes both the accumulator and the flag.
+The four obligations are circuit (§N.20), semantics (§13), mathematics (§N.21) and plumbing
+(§N.22–§N.24).  The body's five statements are state maps, they compose, and one `cAddModN_arith`
+closes both the accumulator and the flag.
 
-**THE `assumes` HAS `|0⟩` AT THE FLAG — a `ketConst`, not the `|f⟩` every other row carries** — so
+The `assumes` has `|0⟩` at the flag — a `ketConst`, not the `|f⟩` every other row carries — so
 `condAdd_basisOf` does not apply and `cn_basisOf` redoes the bridge for this shape.  The flag being
-a CONSTANT rather than a binder is what makes the row's postcondition "the flag is clean" checkable
-at all: there is no `f` to hide behind.
+a constant rather than a binder is what makes the row's postcondition "the flag is clean"
+checkable: there is no `f` to hide behind.
 
 The `if cst = 0` guard never fires under the block's own `requires` (`0 < cst`), so the
 lowering's branch is discharged by `if_neg` rather than proved twice.
 
-`simp only [hs0, update_comm, hchain]` is WRONG: `simp` re-applies `update_comm` to the RESULT
+`simp only [hs0, update_comm, hchain]` does not work: `simp` re-applies `update_comm` to the result
 as well as the input, and the cells then read the two off-block wires in the wrong nesting.  Use
-`simp only [hs0]` then `rw [update_comm …, hchain]`, so the commute lands once.
-And `hchain` must be BETA-REDUCED first (`simp only [] at hchain`) — `simp only [hs0]` beta-reduces
-the goal, after which the chain's `(fun g => …) x` head no longer matches. -/
+`simp only [hs0]` then `rw [update_comm …, hchain]`, so the commute lands once.  `hchain` is
+beta-reduced first (`simp only [] at hchain`): `simp only [hs0]` beta-reduces the goal, after which
+the chain's `(fun g => …) x` head no longer matches. -/
 
 /-! ## the PINS -/
 
@@ -7896,14 +7858,12 @@ theorem modMulMCP_row_is_satisfiable (F : Nat) (c : Ctx)
 
 /-! ## §N `nparH` — the Σ row, at this file's block
 
-**`Shor.prog` AND `primer.prog` BOTH DECLARE `nparH`, AND THEY ARE DIFFERENT PARSES** —
-this one binds `v`, the primer's binds `x` — over different `DefEnv`s.  `CorpusPrimer.nparH_correct`
-therefore says NOTHING about this block, and for one day the survey claimed otherwise: closing the
-primer's row made the corpus total jump by TWO (fixed by an `ALIAS` entry on 2026-08-23, which this
-theorem now retires).
+`Shor.prog` and `primer.prog` both declare `nparH`, and they are different parses — this one
+binds `v`, the primer's binds `x` — over different `DefEnv`s.  `CorpusPrimer.nparH_correct`
+therefore says nothing about this block, and this section proves it separately.
 
-The driver is parametric in the binder name and lives in `BasisRail` §14d precisely so this row
-is an instantiation and not a second copy of the proof. -/
+The driver is parametric in the binder name and lives in `BasisRail` §14d so this row is an
+instantiation and not a second copy of the proof. -/
 
 theorem shNparH_binders : shNparHReq.binders = [] := rfl
 

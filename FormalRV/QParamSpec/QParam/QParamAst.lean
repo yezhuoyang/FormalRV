@@ -195,31 +195,24 @@ noncomputable def Ket.denote (de : DefEnv) (fuel : Nat) : Ctx → Ket → BasisF
 
 /-- `assert ::= {{ ket }}`, optionally `within ||.|| <= e`.
 
-## WHY `err` EXISTS — THE OBLIGATION USED TO BE STRONGER THAN THE TEXT IT CAME FROM
+## Why `err` exists
 
-Until 2026-08-25 this structure had ONE field, and `SpecParse.semanticLines` CUT the
-`within ||.|| <= e` suffix off a `.qppm` `ensures` line before `parseSpecBlock` ever saw it (it is an
-appended suffix, and `parseAssertion` requires the line to close on `}}`).  So an artifact that said
+`err` carries the `within ||.|| <= e` suffix of a `.qppm` `ensures` line, such as
 
     ensures {{ … }}  within ||.|| <= (n·synthEps[j+1])
 
-became a block asserting the EXACT ket, and `Obligation.ppmSpecSat` over it demanded an exact
-triple.  ⇒ every approximate unit carried an obligation STRICTLY STRONGER than its own source, and
-`¬ ppmSpecSat` for `rzLadder`/`rungCell` refuted the exact READING rather than the artifact's claim.
-There was nowhere to put the bound: `assertion_has_no_error_term` proved two assertions agreeing on
-their ket were EQUAL.
+Without it the block would assert the exact ket, and `Obligation.ppmSpecSat` over it would demand
+an exact triple — an obligation strictly stronger than the unit's own source, so that, for
+example, `¬ ppmSpecSat` for `rzLadder`/`rungCell` would refute the exact reading rather than the
+artifact's claim.  `none` is "exact", and the field defaults to it, so every `{ ket := … }`
+construction site means an exact claim.
 
-`none` is "exact", and the field DEFAULTS to it — so all 178 existing `{ ket := … }` construction
-sites (measured; zero positional `Assertion.mk`) are unchanged, and no already-proved row moves.
-
-**CARRYING THE BOUND IS NOT THE SAME AS CHECKING IT.**  `Meaning.specTriple`'s two arms are
-EQUALITIES; an approximate claim needs a NORM on `DensityMat`, which this layer does not have.  So
-this field is presently PARSED AND CARRIED and **not yet consumed** — exactly the split
-`Obligation.lean` already draws for `outcomes`.  Nothing may read a green row as evidence that an
-error bound was verified.
-And the bound must end up REAL-valued: `SynthError.nat_bound_unsound_or_trivial` proves an ℕ
-reading is either unsound (`0`, below the true error) or trivial (`≥ 1`, above the operator-norm
-diameter), with nothing in between. -/
+Carrying the bound is not the same as checking it.  `Meaning.specTriple`'s two arms are
+equalities; an approximate claim needs a norm on `DensityMat`, which this layer does not have, so
+a green `specTriple` row is not evidence that an error bound was verified.  The bound must be
+real-valued: `SynthError.nat_bound_unsound_or_trivial` proves an ℕ reading is either unsound (`0`,
+below the true error) or trivial (`≥ 1`, above the operator-norm diameter), with nothing in
+between. -/
 structure Assertion where
   ket : Ket
   /-- the `within ||.|| <= e` bound, if the source line carried one.  `none` = an EXACT claim. -/
@@ -306,22 +299,16 @@ noncomputable def underBinders (de : DefEnv) (fuel : Nat) :
 noncomputable def SpecBlock.pre (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) : Prop :=
   underBinders de fuel b.binders c (fun c' => SProp'.holds de fuel c' b.requires)
 
-/-! ## §5 THE WIRES AN ASSERTION **NAMES** — the primitive the `none` arm was missing
+/-! ## §5 The wires an assertion names — the primitive the `none` arm needs
 
-**WHY THIS EXISTS.**  `specTriple`'s `| none =>` arm is a FULL `dim`-wide density equality, and
-`Assertion.toVec` pads every UNNAMED wire with `|0⟩`.  A MEASURING block leaves a MIXTURE on its
-record band, so that equality is FALSE of it — not hard, false.  Confirmed numerically on
-`primer`'s `gadgetPaper` (2026-08-24): the DATA marginal matches the target exactly at
-`n = 1,2,3` for real and complex `α`, while the record wire comes back maximally mixed
-(`diag = [0.5, 0.5]`); a control reading `Rz(d+i,0)` as the identity instead of `Z` breaks the
-data marginal too, so the block's kickback cancellation is sound and it is the OBLIGATION that is
-wrong.  `QParamMeaning.lean` says the same in terms — it keeps `specTripleTooStrong` as a negative
-example, gives DJ as the identical evidence, and states the intent: *"A KET NAMES A BAND, AND A KET
-ASSERTION CONSTRAINS ONLY THAT BAND."*  The fix it points at, `specTripleStabilises`, was never
-written.
+`specTriple`'s `| none =>` arm is a full `dim`-wide density equality, and `Assertion.toVec` pads
+every unnamed wire with `|0⟩`.  A measuring block leaves a mixture on its record band, so that
+equality is false of it — not hard, false.  On `primer`'s `gadgetPaper` the data marginal matches
+the target exactly at `n = 1,2,3` for real and complex `α`, while the record wire comes back
+maximally mixed (`diag = [0.5, 0.5]`); `QParamMeaning.lean` keeps `specTripleTooStrong` as the
+negative example.  A ket names a band, and a ket assertion constrains only that band.
 
-**THE FIRST THING THE FIX NEEDS IS THIS FUNCTION**, under every candidate design: to say
-"stabilised on the wires the assertion names, free elsewhere" you must be able to COMPUTE that set.
+To say "stabilised on the wires the assertion names, free elsewhere" one must compute that set.
 `Band.wires` (§1) gives it for a band; these lift it to a writer and to a general ket.  Nothing
 here changes any existing meaning — it is additive, and `specTriple` is untouched. -/
 

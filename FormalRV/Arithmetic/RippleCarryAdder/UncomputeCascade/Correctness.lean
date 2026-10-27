@@ -19,13 +19,13 @@ open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 open FormalRV.BQCode
 
-/-! ## Patched full-adder correctness (Deliverables C + D)
+/-! ## Patched full-adder correctness
 
-Combine the cascade-level frame theorems with the existing Iter 191
-target/read correctness for the unpatched full adder, plus this
-session's arbitrary-n carry-clearance for the patched full adder. -/
+Combine the cascade-level frame theorems with the target/read
+correctness of the unpatched full adder and the arbitrary-n
+carry-clearance of the patched full adder. -/
 
-/-- **Patched full adder, target register correctness** (Deliverable C₁). -/
+/-- **Patched full adder, target register correctness**. -/
 theorem gidney_adder_full_faithful_no_measurement_patched_target_correct
     (n a b : Nat) (ha : a < 2^(n + 2)) (hb : b < 2^(n + 2)) :
     ∀ i, i < n + 2 →
@@ -52,7 +52,7 @@ theorem gidney_adder_full_faithful_no_measurement_patched_target_correct
                gidney_final_cx_cascade_applyNat]]
   exact h
 
-/-- **Patched full adder, read register preservation** (Deliverable C₂). -/
+/-- **Patched full adder, read register preservation**. -/
 theorem gidney_adder_full_faithful_no_measurement_patched_read_preserved
     (n a b : Nat) (ha : a < 2^(n + 2)) (hb : b < 2^(n + 2)) :
     ∀ i, i < n + 2 →
@@ -79,7 +79,7 @@ theorem gidney_adder_full_faithful_no_measurement_patched_read_preserved
                gidney_final_cx_cascade_applyNat]]
   exact h
 
-/-- **Full patched-adder correctness — packaged theorem** (Deliverable D).
+/-- **Full patched-adder correctness — packaged theorem**.
 For the Option-1 carry-clearing patched Gidney adder on `adder_input_F (n+2) a b`:
 1. The read register is preserved (= original `a` bits).
 2. The target register equals the classical sum bits.
@@ -104,13 +104,12 @@ theorem gidney_adder_full_faithful_no_measurement_patched_correct
 
 /-! ## Reusable patched-adder primitives (toward modular addition)
 
-Three primitives the modular-addition layer will call:
-1. A `bits`-parameter version of the packaged correctness theorem
-   (Deliverable A of the user's "primitive" tick).
+Primitives for the modular-addition layer:
+1. A `bits`-parameter version of the packaged correctness theorem.
 2. The natural-number decoding of the target register: after the
-   adder runs on `(a, b)`, the target register holds `(a + b) mod 2^bits`
-   (Deliverable B).
-3. (Future) `Gate.WellTyped` for the patched adder. -/
+   adder runs on `(a, b)`, the target register holds `(a + b) mod 2^bits`.
+
+`Gate.WellTyped` for the patched adder is in `WellTypedBackbone`. -/
 
 /-- Helper: `x % 2^(n+1) = x % 2^n + (testBit x n) * 2^n`.  Standard
 identity, not in mathlib in this exact form. -/
@@ -143,7 +142,7 @@ theorem gidney_target_val_eq_sum_when_bits_match
       unfold gidney_target_val
       rw [ih_inst, h_k, nat_mod_two_pow_succ_eq]
 
-/-- **Deliverable A**: bits-parameter wrapper of the packaged
+/-- **Bits-parameter wrapper** of the packaged
 correctness theorem.  For any `bits ≥ 2` and `a, b < 2^bits`, the
 patched full faithful no-measurement Gidney adder preserves the
 read register, writes the classical sum bits into the target
@@ -168,7 +167,7 @@ theorem gidney_adder_full_faithful_no_measurement_patched_correct_bits
   · intro i hi
     apply hc i; omega
 
-/-- **Deliverable B**: decoded target-register correctness.  After
+/-- **Decoded target-register correctness**.  After
 the patched full faithful no-measurement Gidney adder runs on
 `adder_input_F bits a b`, the target register decodes to
 `(a + b) mod 2^bits`. -/

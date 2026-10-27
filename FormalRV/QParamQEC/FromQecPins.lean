@@ -379,6 +379,5 @@ program[q: 2, c: 48, anc: 5] (Surface[2] P):
 
 end FormalRV.QParamQEC
 
--- source-binding controls run 2026-08-22: perturbing cnot_surface_d3.qec (c[0]->c[7]; deleting
--- one `extract`; widening a syndrome range) each BREAKS cnotQec_shape with exit 1, and restoring
--- makes it green. The binding is LIVE, not a cache replay.
+-- `cnotQec_shape` is bound to the source file: an edit to cnot_surface_d3.qec (moving a record,
+-- deleting an `extract`, widening a syndrome range) breaks it.

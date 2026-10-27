@@ -125,23 +125,19 @@ theorem gadget_resources_are_fully_meant :
 
 /-! ## §3 Each gadget's `R_count` column, proved as the parse
 
-**HEADER CORRECTED 2026-08-21.  IT PREVIOUSLY CLAIMED "each is the lane's own cost lemma …
-carried across.  Nothing is re-measured", AND THAT WAS FALSE AS SHIPPED.**  The theorems in this
-section prove `specCostOK <g>Req … (<g>Cost n …)` where `<g>Cost` is a **hand-written `def` in this
-file**, and `andChain_cost` / `mcz_cost` / `groverOracle_cost` appeared nowhere but in prose.
+The theorems in this section prove `specCostOK <g>Req … (<g>Cost n …)` where `<g>Cost` is a
+hand-written `def` in this file.  `specCostOK` takes a bare `Cost` and never mentions a `Circ`, so
+§3 alone says
 
-THE DISTINCTION IS THE WHOLE POINT OF THE COLUMN.  `specCostOK` takes a **bare `Cost`** and
-never mentions a `Circ` (`QParamMeaning.lean:449`).  So §3 alone says
+  *"the parsed block evaluates to these numbers"*
 
-  *"the parsed block EVALUATES to these numbers"*
+and not
 
-and NOT
-
-  *"the GADGET COSTS these numbers"*.
+  *"the gadget costs these numbers"*.
 
 Without §3b below, a `<g>Cost` `def` that drifted from the gadget would leave every theorem here
-green — the same shape as `specCostOK`'s empty-`resource` vacuity, one level up.  §3b is the weld,
-and it is where `andChain_cost`, `mcz_cost` and `groverOracle_cost` are actually consumed. -/
+green — the same shape as `specCostOK`'s empty-`resource` vacuity, one level up.  §3b ties the two
+together, and it is where `andChain_cost`, `mcz_cost` and `groverOracle_cost` are consumed. -/
 
 /-- The `Cost` a gadget's parsed block names.  Written as a `def` so §4 can state the
     composition over it rather than over an inline record literal. -/
@@ -393,23 +389,23 @@ theorem grover_composed_cost_is_groverCost (dim n k s anc rec : Nat) (hn : 2 ≤
 
 /-! ## §V What this file does not claim
 
-**ONLY THE `resource` COLUMN IS PORTED FOR THE GADGETS.**  Their `assumes`/`ensures` in
-`FormalRV/Examples/Grover/GroverLegacy.spec` are superposition kets over a DECLARED amplitude family (`∀α .`,
-`Σ x < 2^n . α(x) * …`), and `andChain`'s `ensures` cites `andChainOut` — a RECURSIVE `define`,
-hence fuel-bounded.  Those lines are expressible (a superposition IS rank-one, so `specTriple`'s
-general-ket branch applies) but each needs a real semantic proof, and `andChain`'s needs the fuel
-side condition made explicit.  Writing them unproved would be honest; writing them and letting the
-recursive call read `0` would not.
+Only the `resource` column is proved for the gadgets.  Their `assumes`/`ensures` in
+`FormalRV/Examples/Grover/GroverLegacy.spec` are superposition kets over a declared amplitude
+family (`∀α .`, `Σ x < 2^n . α(x) * …`), and `andChain`'s `ensures` cites `andChainOut` — a
+recursive `define`, hence fuel-bounded.  Those lines are expressible (a superposition is rank-one,
+so `specTriple`'s general-ket branch applies) but each needs a real semantic proof, and
+`andChain`'s needs the fuel side condition made explicit.
 
-**`groverDiffusion` IS NOT A UNIT OF THE SHIPPED FILE.**  The program inlines it, and
-`FormalRV.QParamSpec.Programs.groverDiffusion` is a Lean term PINNED to that sub-term by
+`groverDiffusion` is not a unit of the program file.  The program inlines it, and
+`FormalRV.QParamSpec.Programs.groverDiffusion` is a Lean term pinned to that sub-term by
 `grover_contains_the_diffusion` (`rfl`).  So the composition above eliminates it in favour of
-`4n·clifford + mcz` rather than citing a gadget block that does not exist.  If the file ever grows
-a `gadget groverDiffusion`, §4 should cite it instead.
+`4n·clifford + mcz` rather than citing a gadget block that does not exist; a
+`gadget groverDiffusion` in the file would be cited by §4 instead.
 
-**`R_depth` IS NOT COMPOSED.**  `Layering.toffoliDepth` is not additive over `⨾` in general (that
-is the whole content of a parallelism claim), so the program's `toffdepth` does NOT follow from the
-gadgets' by arithmetic. It stays `FormalRV.Examples.Grover.Parsed.grover_R_depth_parsed_holds`, proved directly. -/
+`R_depth` is not composed.  `Layering.toffoliDepth` is not additive over `⨾` in general (that is
+the content of a parallelism claim), so the program's `toffdepth` does not follow from the
+gadgets' by arithmetic.  It is `FormalRV.Examples.Grover.Parsed.grover_R_depth_parsed_holds`,
+proved directly. -/
 
 end FormalRV.Examples.Grover.Gadgets
 

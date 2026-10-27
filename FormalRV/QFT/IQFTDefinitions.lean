@@ -95,8 +95,7 @@ noncomputable def real_QFTinv2_candidate : BaseUCom 2 :=
 /-- **Phase ladder for inverse QFT on the `target`-th qubit.**
 
 SQIRPort-namespaced n-qubit version. Coexists with the
-`{dim}`-polymorphic `Framework.BaseUCom.inverse_qft_phase_ladder`
-(moved to the framework 2026-05-26 to support `QFTinv`'s replacement).
+`{dim}`-polymorphic `Framework.BaseUCom.inverse_qft_phase_ladder`.
 Equivalence between the two is established by
 `SQIRPort_inverse_qft_phase_ladder_eq_Framework`. -/
 noncomputable def inverse_qft_phase_ladder

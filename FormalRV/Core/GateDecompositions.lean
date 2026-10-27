@@ -54,7 +54,7 @@ theorem toffoliMatrix_mul_toffoliMatrix :
     SQIR proves this in `GateDecompositions.v` via heavy `gridify` +
     matrix algebra (~200 LOC). Sorried here. -/
 
-/-! ### `f_to_vec_CCX` — FAITHFUL translation of SQIR's CCX correctness theorem.
+/-! ### `f_to_vec_CCX` — translation of SQIR's CCX correctness theorem.
     SQIR/SQIR/UnitaryOps.v:
     ```coq
     Lemma f_to_vec_CCX : forall (dim a b c : nat) (f : nat -> bool),
@@ -63,7 +63,8 @@ theorem toffoliMatrix_mul_toffoliMatrix :
           = f_to_vec dim (update f c (f c ⊕ (f a && f b))).
     ```
     Applied to a basis state |f⟩, `CCX a b c` flips bit `c` iff bits `a`
-    and `b` are both 1. Proof in SQIR uses `gridify` — sorried here. -/
+    and `b` are both 1. `f_to_vec_CCX` below states it with SQIR's
+    signature and is proved by `PadAction`'s `f_to_vec_CCX_proved`. -/
 
 /-! ### G-T axioms: deferred to SQIR Coq proofs.
     Per CLAUDE.md: "intermediate Coq proofs are fine and will be cited from

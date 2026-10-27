@@ -8,8 +8,7 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCcx
 This module records how `qclaComputeInv` is to be proved from its three callees' parsed rows
 (`qclaCarryInv`, `qclaInitP`, `qclaInitG`) with `CellStep.seq` and `CellStep.ofRow`, so that a wrong callee
 `ensures` breaks the caller's proof. It proves only the bit lemma `testBit_clear_low_zero`; the pinned
-writers, cells, links and the row itself (§0-§3, §5-§7) are not proved in this module, and the section notes
-describe each step.
+writers, cells, links and the row itself are not proved in this module.
 
 ## The shape
 
@@ -54,29 +53,6 @@ open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §0  The two leaf BLOCKS' writers, pinned to the parse
-
-`QclaCarry` §1/§29 already NAMES `qcPre`/`qcPost`/`cmpPre`/`cmpPost`.  `qclaInitP` and `qclaInitG`
-were proved by `specTriple_of_basis_relabel`, which never names its writers — so the chain, which
-must read them AS CELLS, names them here.  Each pin is `rfl` against the parsed block: a change to
-the `.prog` text breaks the pin, not the proof below it. -/
-
-/-! ## §1  The band wires, once
-
-Every band in this file is one of five, and each reads through `wires_strided_q` / `wires_range_q`
-with the same three context lookups.  `Band.wires` computes the strided cell count as
-`(hi − lo + st − 1)/st`; `stride_cells` is what turns that into `n`, and it needs `0 < st`. -/
-
-/-! ## §2  The caller's cells
-
-One list, four bands, three of them fixed and the fourth (`qz`) carried as a BIT FAMILY — the three
-stages differ only in `pv` and `zb`, so every membership/consistency fact is proved once. -/
-
-/-! ## §3  DECODERS — the parsed writers, as `ciCells`
-
-THE FUEL IS DIFFERENT IN EVERY ROW, and that is fine: each decoder runs at ITS OWN row's fuel and
-produces the SAME fuel-free cell list.  What must NOT differ is the list. -/
-
 /-! ## §4  BIT ARITHMETIC — the three facts that join the rows
 
 Each is one line, and each is the reason a stage's `ensures` is the next stage's `assumes`.
@@ -88,31 +64,5 @@ theorem testBit_clear_low_zero (u : Nat) : Nat.testBit (u - u % 2) 0 = false := 
   rw [Nat.testBit_zero]
   simp only [decide_eq_false_iff_not]
   omega
-
-/-! ## §5  The wire sets of the three CALLEES' `assumes`
-
-`CellStep.ofRow` fixes the window to "the wires of `Lpre`".  These three lemmas are what turn that
-back into a band predicate — the form `gIn` proves locality at. -/
-
-/-! ## §6  THE THREE LINKS — one per callee row
-
-Each is `CellStep.ofRow` at that callee's `assumes`-cells, and each has the SAME five obligations:
-the pre-list sits inside the caller's (`hpre`), the callee's own post is what its row says
-(`hMc`, from `specTriple_meets`), and the caller's post splits by whether a wire is in the callee's
-window (`hM` / `hpostF`).  The `exfalso` branches are not padding: they are exactly the
-disjointness the artifact's `requires` states, and dropping any one of them makes the link false. -/
-
-/-! ### §6b  the index shift `qa + st·i = (qa+st) + st·(i−1)`
-
-`qclaInitP` is called at base `qa+st` and width `n−1`, so its index `k` is the caller's `k+1`.
-Every appearance of that is one of these two lines; `omega` cannot do it (`st·i` is a product of
-two variables) and `ring` needs the successor form. -/
-
-/-! ## §7  The row — `qclaComputeInv` from its three callees
-
-`specTriple_of_cellStep` takes the parsed `assumes` to the parsed `ensures`; the three links do the
-work; `CellStep.seq` twice is the whole composition.  `gateCom dim (Gate.seq g h)` IS
-`Com.useq (gateCom dim g) (gateCom dim h)` — definitionally — so the `show` below is free and no
-lowering lemma is needed to split the circuit. -/
 
 end FormalRV.Audit.CainXu2026.SemanticProof

@@ -925,48 +925,24 @@ theorem shorProgram_expandPrims_rotsH?_none (env : VarEnv) (aenv : ArrEnv) (off 
 
 end FrozenProgram
 
-/-! ### §3.5 What the repo ALREADY has for the approximate route — survey, no new code
+/-! ### §3.5 The approximate route, and what compiling `QFTinv` exactly would cost
 
-Everything below EXISTS and is cited exactly; §3 builds none of it.
+This file does not compile `QFTinv`.  The banded (cutoff-2) inverse QFT in this rotation IR is
+`aqft2Schedule` (`PauliRotation/Compiler/QFTLadder.lean`; T-count `aqft2Schedule_countPi8`), its
+semantics is `PauliRotation/Correctness/ShorEndToEnd.lean` (`shorQPE_rots_denote`), and its error
+budget is `compileLadder_error_budget` (`QFT/AQFTCompile.lean`): dropping every rung of distance
+`≥ c` costs at most `2π/2^c` in operator norm.  The semi-classical `scStage` gadgets
+(`Shor/Program/GidneyPrograms.lean`) replace `prim "QFTinv"` by measure-then-classically-controlled
+`Rz`; that removes the `ctrl` obstruction but not the `RAngle` one, since `Circ.cphaseC c b k`
+still needs the angle `π/2^(k+1)` (`Rz_representable_iff`).
 
-* **The banded (cutoff-2) inverse QFT, exactly in this rotation IR.**
-  `FormalRV/PauliRotation/Compiler/QFTLadder.lean`
-  - `csDagRots (t) : List Rot` (:45) — the kept `d = 1` rung (controlled-`S†` on the adjacent
-    pair) as THREE Z-type `π/8` rotations.
-  - `aqftLadderLow : Nat → List Rot` (:56), `aqft2Rots : Nat → List Rot` (:70),
-    `aqft2Schedule` (:74) — the whole banded inverse QFT.
-  - `aqft2Schedule_countPi8 (n) : countPi8 (aqft2Schedule (n+1)) = 3 * n` (:~110) — the
-    banded-IQFT T-count is `3·(m−1)`, exactly.
-  - `qpeRots (k) (oracle)` (:~133) and
-    `qpeSchedule_gate_countPi8 (n) (g) : countPi8 (qpeSchedule (n+1) (gateRots g))
-       = Gate.tcount g + 3 * n` (:~146) — QPE assembled, H-layer ++ oracle ++ banded IQFT.
-* **Its semantics.**  `FormalRV/PauliRotation/Correctness/ShorEndToEnd.lean`
-  - `ladderLow_denote (n) : ∀ t, t < n → seqDenote n (aqftLadderLow t)
-       = ((−i)·(√2/2)·phaseC (π/8))^t • ladderMat n t` (:~85).
-  - `bitRev_denote`, `swapRots_denote` (:~110) for the bit-reversal cascade; `shorQPE_rots_denote`
-    multiplies the blocks out with one explicit global phase.
-* **The error budget — DERIVED, not assumed.**  `FormalRV/QFT/AQFTCompile.lean`
-  - `compileLadder_isCliffordT (c) (hc : c ≤ 2) (rs) : IsCliffordT (compileLadder c rs)` (:108).
-  - `compileLadder_error_budget (c n : ℕ) (hcn : c ≤ n) :
-       ∑ m ∈ Finset.Ico c n, (Real.pi / 2 ^ m) ≤ 2 * Real.pi / 2 ^ c` (:138)
-    — the total operator-norm error of DROPPING every rung of distance `≥ c` is at most
-    `2π/2^c`.  Re-exported as `FormalRV/QFT/IQFTResource.lean:56`.
-  - Underneath: `ApproxQFT.dropRotationError_le` (per-rung `‖R_z(−π/2^m) − I‖ ≤ π/2^m`) and
-    `ApproxQFT.aqft_ladder_error_budget` (the geometric tail).
-* **The semi-classical route, which needs no coherent rung at all.**
-  `FormalRV/Shor/Program/GidneyPrograms.lean:192` — the `scStage`/`scIQFT` gadgets replace
-  `prim "QFTinv"` by measure-then-classically-controlled-`Rz`.  That moves the SAME angles into
-  `cif`-guarded `Rz`s: it removes the `ctrl` obstruction but NOT the `RAngle` one, since
-  `Circ.cphaseC c b k` still needs the angle `π/2^(k+1)` (`Rz_representable_iff`).
-
-**What compiling `QFTinv m` exactly would cost.**  Two independent things, neither of which is a
-small edit: (i) `RAngle` must gain unbounded `π/2^e` (it is a four-constructor enum threaded
-through `countPi8` = the T-count, `rotAnc`/`rotSlots`, `lowerRot`'s four branches and every
-`Rules.lean` merge law — i.e. the T-count would stop being a syntactic count); or (ii) each rung
-must be replaced by a Clifford+T SYNTHESIS of `Rz(π/2^e)` to accuracy `ε` (`Θ(log(1/ε))` T gates
-per rung, a Solovay–Kitaev/Ross–Selinger obligation the repo deliberately does not axiomatize —
-see the `rotation-tcount-aqft` note).  The banded route above avoids both by DROPPING the rungs
-and paying the proved `2π/2^c` error instead. -/
+Compiling `QFTinv m` exactly needs one of two changes, neither a small edit: (i) `RAngle` gains
+unbounded `π/2^e` (it is a four-constructor enum threaded through `countPi8` = the T-count,
+`rotAnc`/`rotSlots`, `lowerRot`'s four branches and every merge law, so the T-count would stop
+being a syntactic count); or (ii) each rung is replaced by a Clifford+T synthesis of `Rz(π/2^e)` to
+accuracy `ε` (`Θ(log(1/ε))` T gates per rung, a Solovay–Kitaev/Ross–Selinger obligation the repo
+does not axiomatize).  The banded route avoids both by dropping the rungs and paying the proved
+`2π/2^c` error instead. -/
 
 
 /-! ## §4. Axiom-cleanliness gates. -/

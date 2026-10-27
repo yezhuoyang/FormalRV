@@ -296,9 +296,9 @@ theorem bandMatW_on_zeros' (dim : Nat) (wire : Nat → Nat) (n : Nat)
 
 /-! ## §4 Normalisation
 
-MOVED HERE from `Ex1_ParallelH` §4 (2026-08-26) so the family version can use it; that file
-`export`s the three names back into `Ex1`, so `FormalRV.QParam.Ex1.sqrt2_half_pow` still resolves
-for its two outside callers.  Pure real analysis — nothing about bands. -/
+These three lemmas live here so the wire-family band can use them; `Ex1_ParallelH` `export`s
+them into `Ex1`, so `FormalRV.QParam.Ex1.sqrt2_half_pow` resolves for callers that cite it fully
+qualified.  Pure real analysis — nothing about bands. -/
 
 theorem sqrt_two_pow (n : Nat) : Real.sqrt ((2 : ℝ) ^ n) = (Real.sqrt 2) ^ n := by
   induction n with

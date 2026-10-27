@@ -125,14 +125,13 @@ theorem specOutcomes_deterministic_seq' (b : SpecBlock) (de : DefEnv) (F : Nat) 
 
 /-! ## §4  The `outcomes` column as A *reading* of the `ensures`.
 
-**THIS IS THE POINT OF NAMING THE CLASSICAL BAND IN `ensures` (2026-08-31).**  While no
-`ensures` in the three papers mentioned a `c[...]` band, the post-condition said nothing about the
-record, so `outcomes` was INDEPENDENT information and every Born column had to be re-derived from
-the circuit.  Once the `ensures` carries a factor `|v⟩_c[cb, cb+W)`, the Born read is that factor,
-evaluated as a probability — `born_reads_exactly_what_the_ket_denotes` says the two projectors are
-the SAME TERM.
+This is the point of naming the classical band in `ensures`.  An `ensures` that names no `c[...]`
+band says nothing about the record, so `outcomes` is independent information and its Born column
+must be derived from the circuit.  When the `ensures` carries a factor `|v⟩_c[cb, cb+W)`, the Born
+read is that factor, evaluated as a probability — `born_reads_exactly_what_the_ket_denotes` says the
+two projectors are the same term.
 
-So a block whose `ensures` names its record band owes NOTHING extra for its `outcomes`: the column
+So a block whose `ensures` names its record band owes nothing extra for its `outcomes`: the column
 follows from the post-condition it already proved.  And a CALLER that composes `ensures` chains
 carries the record forward, so its own `outcomes` follows from its callees' — which is the
 "line by line, then Born at the end" derivation, with the record inside the chain. -/

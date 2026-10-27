@@ -114,25 +114,20 @@ def denoteSequential (env : VarEnv) (aenv : ArrEnv) (inState : Cfg → DState) :
 /-- The honest static guard for this interpretation: `basisDefined` ALONE — `measure`, `cif` and
 array reads are inside this semantics' domain, unlike `applyNat`'s.  `basisDefined` is NOT a
 complete guard: its catch-all arm accepts `.Rz`, which `Circ.denote` erases (`.Rz _ _, s => s`).
-The guarded wrapper `Circ.denote?` that used to advertise this was deleted 2026-08-13 as dead
-code; the guard belongs at the call site, where the caller can also rule out `Rz`. -/
+There is no guarded wrapper; the guard belongs at the call site, where the caller can also rule out
+`Rz`. -/
 def denoteWellFormed : Cfg → Circ → Prop := fun _ c => c.basisDefined = true
 
 /-! ### §2b. THE LOOP RULE for the workspace column
 
-`Contract.Sequential` is BINARY (`Obligation.lean:363`), and until now there was no loop or fold
-rule for ANY ancilla obligation, in any IR — while every GE2021 gadget is a loop.  So the binary
-composition rules bought two-gadget composites and nothing more.
+`Contract.Sequential` is binary, so its composition rules give two-gadget composites only, while
+every GE2021 gadget is a loop.  This section gives the loop rule.
 
-UPDATED 2026-07-29.  The paragraph here used to say the gap closes in this module "rather than in
-`Transfer.lean`, because it is not a fact about the obligations: it is a fact about `Circ.denote`'s
-own `List.foldl`".  Half of that was right and half was wrong, and the wrong half cost a duplicate.
-What is `Circ`-specific is that all three loop constructors DENOTE as a left fold of the body's
-action over the trip range (`GateLang.lean:938–946`) — that part genuinely belongs here.  The
-induction over the fold is not `Circ`-specific at all, and GE2021 proved it a second time for the
-VALUE column, where an invariant is not the right shape.  Both inductions now live once in
-`Contract.Transfer` §4b (`invariant_foldRun`, `accumulates_foldRun`); this module supplies the
-`Circ`-side spelling and the three constructor arms.
+What is `Circ`-specific is that all three loop constructors denote as a left fold of the body's
+action over the trip range (`Circ.denote` in `GateLang.lean`), and that part belongs here.  The
+induction over the fold is not `Circ`-specific: it lives in `Contract.Transfer` §4b
+(`invariant_foldRun`, and `accumulates_foldRun` for the value column, where an invariant is not
+the right shape).  This module supplies the `Circ`-side spelling and the three constructor arms.
 
 Note what the step hypothesis demands: preservation **from an arbitrary state satisfying the
 invariant**, not merely from the loop's own entry state.  That is the price of a loop rule and it
@@ -509,26 +504,24 @@ theorem denote_frame_classical_needs_embedFree :
   · show (if (5 : Nat) = 5 then decide (0 + 100 = 100) else false) ≠ false
     simp
 
-/-! ### THE TARGET-ONLY FRAME — a register a circuit READS but never WRITES
+/-! ### The target-only frame — a register a circuit reads but never writes
 
-`denote_frame` is keyed on `Circ.wires`, which lists every wire a circuit MENTIONS — controls
+`denote_frame` is keyed on `Circ.wires`, which lists every wire a circuit mentions, controls
 included.  So it cannot express the commonest frame in a lookup-based circuit: *the address register
-is consulted as a CCX control and never driven, therefore it survives*.
+is consulted as a CCX control and never driven, therefore it survives*.  `Circ.writeWires`
+(`.CX _ b => [b]`, `.CCX _ _ c => [c]`, controls dropped) is that notion, and
+`denote_frame_qubit_of_writeWires` (below) is the frame keyed on it.  It is a sound
+over-approximation of the qubit writes:
 
-`Circ.writeWires` is exactly that notion (`.CX _ b => [b]`, `.CCX _ _ c => [c]`, controls dropped),
-and it is a SOUND OVER-APPROXIMATION of the qubit writes:
-
-* `.measure q _ => [q]` names the QUBIT, while `Circ.denote`'s measure arm writes only the classical
-  slot.  That is a known unsoundness of `writeWires` as a footprint key — and it points the SAFE
-  way here: `writeWires` claims MORE qubit writes than occur, so `p ∉ writeWires` still implies `p`
-  is undriven.  (It is exactly why the CLASSICAL half is false; `denote_frame_classical_needs_writeWires`
-  below exhibits that.)
+* `.measure q _ => [q]` names the qubit, while `Circ.denote`'s measure arm writes only the classical
+  slot.  As a qubit footprint this errs on the safe side: `p ∉ writeWires` still implies `p` is
+  undriven.  It is why the classical half is false; `denote_frame_classical_needs_writeWires`
+  exhibits that.
 * `.ctrl _ b => b.writeWires` over-approximates too: `denote` runs `b` only when the control is set.
 * `.H`, `.Rz`, `.prim`, `.call`, `.inv` are `[]` on both sides — `denote` sends all five to the
   identity.
 
-No `embedFree` guard is needed: the qubit component and `writeWires` shift together under `.embed`.
-That was only ever the classical half's problem. -/
+No `embedFree` guard is needed: the qubit component and `writeWires` shift together under `.embed`. -/
 
 /-! ### A frame through a load/act/unload palindrome
 

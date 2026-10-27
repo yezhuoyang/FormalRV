@@ -383,27 +383,25 @@ theorem composedModExp_toffoli (numMults w bits a numWin : Nat) :
             = numMults * (numWin * (4 * w * 2 ^ w + 2 * bits)) * 7 by ring,
       Nat.mul_div_cancel _ (by norm_num)]
 
-/-! ### Comparison with Gidney–Ekerå (1905.09749, abstract circuit model).
+/-! ### Comparison with Gidney–Ekerå (1905.09749, abstract circuit model)
 
-The paper reports (main.tex:78) — for factoring an `n`-bit integer —
-`0.3 n³ + 0.0005 n³ lg n` **Toffolis** and `3n + 0.002 n lg n` **logical qubits**.
+The paper reports (main.tex:78), for factoring an `n`-bit integer,
+`0.3 n³ + 0.0005 n³ lg n` Toffolis and `3n + 0.002 n lg n` logical qubits.
 
-Our verified count for ONE windowed product-addition `acc += a·y` of an `n`-bit operand
-(`bits = n`, `numWin = n/w` windows) is, by `windowedMulCircuit_toffoli`,
+The count proved here for one windowed product-addition `acc += a·y` of an `n`-bit
+operand (`bits = n`, `numWin = n/w` windows) is, by `windowedMulCircuit_toffoli`,
 
     toffoliCount = (n/w)·(4·w·2^w + 2n)  =  4n·2^w + 2n²/w   Toffolis.
 
-This is the **no-optimization upper bound**: the `2·w·2^w` per-table-read is the
-forward+reverse unary cascade WITHOUT Gray-code amortization (factor `w`) and WITHOUT
-the measurement-based uncompute (factor `~2`); the repo flags exactly this gap at
-`UnaryLookup/Defs.lean` ("the paper's claim of `2^w` Toffolis ... is an optimization
-factor of `2·w`").  Applying those two optimizations turns each read into `~2^w`, i.e.
-our `4n·2^w + 2n²/w` into the paper's windowed `O((n/w)(n + 2^w))` = `O(n²/lg n)` at
-`w = lg n`; the full modular exponentiation (`Θ(n)` multiplications) is then `O(n³/lg n)`,
-matching the paper's `0.3 n³`.  Crucially, the deferred factor IS the
-Gray-code/measurement-uncompute that the **PPM layer** supplies — so the comparison is
-not a discrepancy but a quantified hand-off boundary to the lower level.  The asymptotic
-scaling (`Θ(n²)` per multiplication up to the `lg n` optimization factor) matches the
-paper exactly. -/
+This is the no-optimization upper bound: the `2·w·2^w` per table read is the
+forward+reverse unary cascade without Gray-code amortization (factor `w`) and without
+the measurement-based uncompute (factor `~2`), the gap stated in
+`UnaryLookup/UnaryLookupDefinitions.lean`. With those two optimizations each read costs
+`~2^w`, which turns `4n·2^w + 2n²/w` into the paper's windowed `O((n/w)(n + 2^w))` =
+`O(n²/lg n)` at `w = lg n`; the full modular exponentiation (`Θ(n)` multiplications) is
+then `O(n³/lg n)`, matching the paper's `0.3 n³`. The difference from the paper is
+therefore the Gray-code and measurement-uncompute optimization, which this gate-level
+count does not include; the asymptotic scaling (`Θ(n²)` per multiplication up to the
+`lg n` optimization factor) matches the paper. -/
 
 end FormalRV.Shor.WindowedCircuit

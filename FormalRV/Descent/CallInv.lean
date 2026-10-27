@@ -374,10 +374,10 @@ theorem callsIdM_expand1 {genv : GadgetEnv} (hid : ∀ d ∈ genv, callsIdM d.bo
 /-- **THE DESCENT STEP.**  One `expand1` pass strictly lowers the rank ceiling of the calls that
 remain — and preserves definedness, so the argument can be iterated.
 
-RESTATED 2026-10-03: two hypotheses added, `callsIdM c` (identity placements) and `hnr`
-(no reversed gadget NAMES), because `Circ.expand1` gained placement and direction and the step is
-FALSE without them (§1c-0).  The conclusion is unchanged.  (The gadget-body guard `hid` is needed
-only to ITERATE the step, so it appears in `expand_hasCall_false_of_rank`, not here.) -/
+The hypotheses `callsIdM c` (identity placements) and `hnr` (no reversed gadget names) are needed
+because `Circ.expand1` handles placement and direction, and the step is false without them
+(§1c-0).  The gadget-body guard `hid` is needed only to iterate the step, so it appears in
+`expand_hasCall_false_of_rank`, not here. -/
 theorem expand1_rank {genv : GadgetEnv} {rank : String → Nat}
     (hs : Stratified genv rank) (hcl : GenvClosed genv)
     (hnr : ∀ d ∈ genv, isRev d.name = false) :
@@ -448,7 +448,7 @@ theorem expand1_rank {genv : GadgetEnv} {rank : String → Nat}
 rank is below `m`.  In particular: `m = 1 + max rank` always suffices, and the bound is a
 statement about the ENVIRONMENT's shape, not about any particular program's size.
 
-RESTATED 2026-10-03 with the same two guards as `expand1_rank` (§1c-0); conclusion unchanged. -/
+It carries the same two guards as `expand1_rank` (§1c-0). -/
 theorem expand_hasCall_false_of_rank {genv : GadgetEnv} {rank : String → Nat}
     (hs : Stratified genv rank) (hcl : GenvClosed genv)
     (hid : ∀ d ∈ genv, callsIdM d.body = true) (hnr : ∀ d ∈ genv, isRev d.name = false) :
@@ -518,7 +518,7 @@ theorem shorProgram_expand22 : (Circ.expand shorGadgets 22 shorProgram).hasCall 
     (by show ∀ n ∈ callNames shorProgram, libRank shorGadgets n < 22
         decide)
 
-/-! ### §1c-bis.  Why this is a SUFFICIENT criterion only.
+/-! ### §1c-bis.  Why this is a sufficient criterion only.
 
 The converse is false and must not be claimed: an environment can be non-stratified (even
 self-recursive) and still terminate on a particular program, because `ite` guards can cut the
@@ -1030,9 +1030,9 @@ This is the compositional statement `applyNat` alone cannot make (an un-inlined 
 identity by design), and it is what lets a gadget be verified ONCE, at its own parameters, and
 then used.
 
-RESTATED 2026-10-03: `hn : isRev n = false` added.  `Circ.expand1` now looks up `dropRev n`
-(and reverses the body) when `n` carries the reversal marker, so for a gadget literally NAMED
-`!rev!g` the old statement is false.  `!` is not a surface identifier character, so every parsed
+The hypothesis `hn : isRev n = false` is needed because `Circ.expand1` looks up `dropRev n` (and
+reverses the body) when `n` carries the reversal marker, so for a gadget literally named `!rev!g`
+the statement without it is false.  `!` is not a surface identifier character, so every parsed
 call discharges `hn` by `decide`.  A reversed call (`Circ.callRev`) is not covered here. -/
 theorem beta_call {genv : GadgetEnv} {n : String} {args : List GExpr} {d : GadgetDef}
     (hn : isRev n = false)
@@ -1068,13 +1068,7 @@ substituted argument may be a loop binder of the program being substituted into.
 impossible exactly then, and `q + 2·k` is fine as long as the callee does not itself bind `k`.
 §2h proves that this suffices, so §2c's rules fire all the way down. -/
 
--- Every loop binder a program introduces.
--- DE-DUPLICATED 2026-08-17 — canonical definition is `Circ.loopBinders` (`GateLang.lean` §8b).
--- 2026-08-23: the de-duplication deleted the `def` but LEFT ITS `/-- … -/` BEHIND, which is a
---   PARSE ERROR ("unexpected token '/--'; expected 'lemma'").  Demoted to a line comment;
---   `scripts/checks/check_orphan_docstring.py` now catches this class repo-wide.
--- ✓ 2026-10-03: the remaining API-drift breakage (the `expand1` call arm, `ifLt`'s left-nested
---   `freeVars`, the unbound `pm`, the deleted `Rot_denote_inv_mul` / `demoInvC`) is repaired.
+-- Every loop binder a program introduces is `Circ.loopBinders` (`GateLang.lean` §8b).
 
 /-- **CAPTURE-FREEDOM**: no argument mentions any of `vs`. -/
 def AvoidsB (σ : List (String × GExpr)) (vs : List String) : Prop :=
@@ -1220,7 +1214,7 @@ theorem substAtA : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv),
 /-- **THE β-RULE, COMPOSABLE FORM.**  The side condition is now decidable, hereditary, and
 satisfied by real gadget inlining: no argument may mention a loop binder of the CALLEE.
 
-RESTATED 2026-10-03 with `hn : isRev n = false`, for the reason given at `beta_call`. -/
+It carries `hn : isRev n = false`, for the reason given at `beta_call`. -/
 theorem beta_call_avoids {genv : GadgetEnv} {n : String} {args : List GExpr} {d : GadgetDef}
     (hn : isRev n = false)
     (hd : genv.find n = some d)

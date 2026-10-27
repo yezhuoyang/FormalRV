@@ -855,17 +855,16 @@ theorem windowedExpInPlace_correct_cuccaro (w bits numWin wE nE g e y : Nat)
   exact mulInputOf_low cuccaroAdder w bits numWin y _
     (by unfold ulookup_ctrl_idx; omega) (by omega)
 
-/-! ## Named next-stage obligation (NOT attempted here).
+/-! ## Not proved here: quantum-selected exponent windows
 
-**Quantum-selected exponent windows.**  `windowedExpInPlace` takes the
-exponent windows CLASSICALLY (`aₖ = g^((2^wE)^k·windowₖ(e))` for a fixed `e`).
-The full `WindowedExpCorrect` requires the QUANTUM version: each window value
-is read from an exponent REGISTER (an `expWindowPassOf`-style lookup selecting
-the multiplication constant per window), so that the circuit acts correctly on
-every basis state `|e⟩` simultaneously.  That needs (i) a lookup layer
-selecting among the `2^wE` constants `g^((2^wE)^k·v)` and their inverses, and
-(ii) a frame argument that the exponent register is preserved through each
-in-place round — both are layered ON TOP of the `MulReady`-composition proved
-here, which is exactly the per-basis-state engine that proof will fold. -/
+`windowedExpInPlace` takes the exponent windows classically
+(`aₖ = g^((2^wE)^k·windowₖ(e))` for a fixed `e`). The full `WindowedExpCorrect`
+requires the quantum version: each window value is read from an exponent register
+(a lookup selecting the multiplication constant per window), so that the circuit
+acts correctly on every basis state `|e⟩` simultaneously. That needs (i) a lookup
+layer selecting among the `2^wE` constants `g^((2^wE)^k·v)` and their inverses, and
+(ii) a frame argument that the exponent register is preserved through each in-place
+round. Both sit on top of the per-basis-state `MulReady` composition proved in this
+file. -/
 
 end FormalRV.Shor.WindowedCircuit

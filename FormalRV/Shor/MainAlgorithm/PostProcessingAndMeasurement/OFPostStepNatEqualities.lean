@@ -34,7 +34,7 @@ arithmetic lemmas of the exact-rational case `s_closest m k r · r = k · 2^m` w
 
 namespace FormalRV.SQIRPort
 
-/-- **Strict-at-`n` bridge variant** (added 2026-05-24): like
+/-- **Strict-at-`n` bridge variant**: like
 `mathlib_OF_post_step_nat_eq_OF_post_step_nonboundary` but requires only
 `¬ TerminatedAt n` (NOT `n+1`). The `+1` in the nonboundary version was
 an artifact of unifying the n=0 case through `terminated_stable`; here we
@@ -82,15 +82,8 @@ theorem mathlib_OF_post_step_nat_eq_OF_post_step_at_n
       exact_mod_cast h_lhs_R
     rw [h_eq_Nat, h_rhs]
 
--- (The OBSOLETE "general" theorem with boundary sorry has been DELETED 2026-05-24
---  per John's design recommendation. The non-boundary version above covers all
---  cases needed for r_found_1. The block-commented scaffolding that followed
---  has also been removed 2026-05-24 to eliminate the dead `sorry` text from
---  the source file. Git history preserves the prior scaffolding if needed.)
-
-/-- **Step-1 bridge between cf_aux-based and mathlib-based denominators**
-(Phase 3 r_found_1, added 2026-05-24): combines the four step-1 closed
-forms to show `mathlib_OF_post_step_nat 1 o m = OF_post_step 1 o m`. -/
+/-- **Step-1 bridge between cf_aux-based and mathlib-based denominators**: combines the four step-1
+closed forms to show `mathlib_OF_post_step_nat 1 o m = OF_post_step 1 o m`. -/
 theorem mathlib_OF_post_step_nat_eq_OF_post_step_one (o m : Nat) :
     mathlib_OF_post_step_nat 1 o m = OF_post_step 1 o m := by
   unfold mathlib_OF_post_step_nat
@@ -118,8 +111,7 @@ theorem mathlib_OF_post_step_nat_eq_OF_post_step_one (o m : Nat) :
     rw [OF_post_step_one_nondiv o m h_mod, ← h_int]
     rfl
 
-/-- **`mathlib_OF_post_step` at step 0 is 1** (Phase 3 r_found_1 bridge,
-added 2026-05-23): mathlib's `zeroth_den_eq_one` gives
+/-- **`mathlib_OF_post_step` at step 0 is 1**: mathlib's `zeroth_den_eq_one` gives
 `(GenContFract.of v).dens 0 = 1`, so the integer-valued analog is `1`. -/
 theorem mathlib_OF_post_step_zero (o m : Nat) :
     mathlib_OF_post_step 0 o m = 1 := by
@@ -148,7 +140,7 @@ theorem mathlib_OF_post_step_nat_eq_OF_post_step_zero (o m : Nat) :
     mathlib_OF_post_step_nat 0 o m = OF_post_step 0 o m := by
   rw [mathlib_OF_post_step_nat_zero, OF_post_step_zero]
 
-/-- **Arithmetic Lemma A** (added 2026-05-24, exact-rational foundation):
+/-- **Arithmetic Lemma A**:
 from `s_closest m k r * r = k * 2^m` and `gcd k r = 1`, deduce `r ∣ 2^m`.
 Used in the r > 1 subcase of `TODO_r_found_1_core_exact_rational`. -/
 lemma r_dvd_two_pow_of_exact
@@ -161,7 +153,7 @@ lemma r_dvd_two_pow_of_exact
     rw [← h_eq]; exact dvd_mul_left r (s_closest m k r)
   exact (Nat.Coprime.dvd_mul_left h_cop).mp h_r_dvd_km
 
-/-- **Arithmetic Lemma B** (added 2026-05-24, exact-rational foundation):
+/-- **Arithmetic Lemma B**:
 the reduced denominator. Under the exact-rational hypothesis,
 `gcd (s_closest m k r) (2^m) = 2^m / r`. -/
 lemma gcd_s_closest_two_pow_eq

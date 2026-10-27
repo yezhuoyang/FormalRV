@@ -26,17 +26,12 @@ qppm_file_def primerQppm from "FormalRV/Examples/Primer/primer.qppm"
 
 /-! ## §1 Why there is no `primer_artifact_is_the_compilation`
 
-`primer`'s `prog` is `.nop` on BOTH sides, so
+`primer`'s `prog` is `.nop` on both sides, so
 
     (compilePPM primerProgC).map railNorm = some primerQppm.prog
 
-would hold VACUOUSLY and say nothing about the twelve gadgets that carry the file's content.
-
-IT IS THEREFORE NOT STATED.  A vacuous `rfl` next to real theorems is how a corpus comes to look
-uniformly proved — the same trap the emitter labels `library-no-entry-point`, and the same one
-`cuccaro`, `gidney` and `modmult` fall into.  The two parses are still bound above, because the
-GADGET-LEVEL equation is owed and will be stated over exactly these two terms.
-
-The pair is bound, the obligation is named, and nothing here claims to have discharged it. -/
+would hold vacuously and say nothing about the twelve gadgets that carry the file's content, so it
+is not stated (the emitter labels this case `library-no-entry-point`).  The gadget-level equation
+over the two parses bound above is not proved here. -/
 
 end FormalRV.Examples.Primer.ArtifactIsTheCompilation

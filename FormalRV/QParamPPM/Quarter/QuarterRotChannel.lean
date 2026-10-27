@@ -287,87 +287,30 @@ theorem quarterRotX_amplitudes_differ : ((1 + I)/4 : ℂ) ≠ ((-1 + I)/4 : ℂ)
 
 /-! ## §5. The general axis — a derivation, not a theorem.
 
-**SUPERSEDED 2026-09-01 — `QParamPPM/QuarterRotGeneral.lean` PROVES THE GENERAL AXIS.**  Read
-that file, not this sketch, for what is established.  Two things below are now known to be wrong:
+§2 and §4 prove the gadget at the `Z` and `X` axes, which between them cover `H`.  The branches
+at an arbitrary axis are proved in `QuarterRotGeneral.lean` from five relations between the
+measured Pauli, the ancilla's `X` and the correction, with no tensor structure.  This section
+records, unchecked by Lean, why the correction is the XOR parity.
 
-  * "EVERY STEP BELOW WAS CHECKED NUMERICALLY" is still true, and the sketch is still only a
-    sketch — but the conclusion it works toward is a THEOREM now, at arbitrary dimension.
-  * THE CLOSING ESTIMATE IS WRONG.  It says a Lean proof needs `P⊗Z` and `I⊗X` "as matrices over
-    `Fin (2^(n+1))` with the high/low split".  **It needs no tensor structure at all.**  The four
-    branches follow from five EQUATIONS between the measured Pauli `A`, the ancilla `X` (`B`) and
-    the correction `C`, plus one equation pinning the prepared state — so the dimension, the number
-    of Pauli factors, and the high/low split never enter the proof.  What the tensor plumbing is
-    still needed for is discharging those five equations at a general `P ⊗ Z`; `QuarterRotGeneral`
-    §4 discharges them for the two axes below, which is the anti-vacuity, and the general instance
-    is the one remaining piece.
-
-THE SKETCH IS KEPT BECAUSE IT IS THE PHYSICS.  Step 3 explains WHY the parity is the right
-correction; the general theorem proves it, and does not replace the explanation.
-
-
-§2 and §4 prove the gadget at the `Z` and `X` axes, which between them cover `H`.  The MULTI-FACTOR
-axis (`Z⊗X`, what `cxRotsSym` emits and therefore what every `CX` needs) is **not proved** — it is
-validated numerically only (`validate_ppm_quarter_arm.py` §A, 680/680 at 1/2/3 data qubits, both
-signs).
-
-WHAT FOLLOWS IS THE ALGEBRA WORKED OUT BY HAND, recorded so the next session does not have to
-redo it.  IT IS A SKETCH.  Nothing below is checked by Lean; treat every line as a claim to be
-verified, not as an established fact.
-
-EVERY STEP BELOW WAS CHECKED NUMERICALLY at the axes `Z`, `X`, `Z⊗X`, `X⊗Y`, `Z⊗X⊗Z`, `Y⊗Z` —
-1, 2 and 3 data qubits, all four branches, INCLUDING the multi-factor axes the sketch exists for.
-AND THE FIRST RUN OF THAT CHECK REPORTED STEP 2 FAILING.  **The formula was right and the CHECK
-was wrong**: it compared the `|0⟩` COMPONENT, which is `(a + t·b)/2`, against `a + t·b` itself —
-off by exactly the factor 2 the prose states one line earlier.  Recorded because that factor is
-the easiest thing to lose here, and because a check disagreeing with a formula does not by itself
-say which of the two is at fault.  It is written down because the two concrete instances above
-strongly suggest the general case needs no new ideas — only tensor-product infrastructure.
-
-### The setup
-
-Let `P` be Hermitian on the data space with `P² = I` (any Pauli PRODUCT qualifies — that is the
-only property used, and it is why the axis size never enters).  Write `s = (-1)^m₀`, `t = (-1)^m₁`.
+Let `P` be Hermitian on the data space with `P² = I` (any Pauli product qualifies, and it is the
+only property used).  Write `s = (-1)^m₀`, `t = (-1)^m₁`.
 
     |ψ⟩ ⊗ |Y+⟩ = (1/√2)( |ψ⟩⊗|0⟩ + i|ψ⟩⊗|1⟩ )
 
-### Step 1 — the joint measurement `Π^{P⊗Z}_{m₀} = (1 + s·P⊗Z)/2`
-
-`P⊗Z` acts as `+P` on the `|0⟩` component and `−P` on the `|1⟩` component, so
+The joint measurement `Π^{P⊗Z}_{m₀} = (1 + s·P⊗Z)/2` gives
 
     Π^{m₀}(|ψ⟩⊗|Y+⟩) = (1/(2√2)) [ (|ψ⟩ + s·P|ψ⟩)⊗|0⟩ + i(|ψ⟩ − s·P|ψ⟩)⊗|1⟩ ]
 
-### Step 2 — the ancilla measurement `Π^{I⊗X}_{m₁} = (1 + t·I⊗X)/2`
-
-`X` swaps `|0⟩` and `|1⟩`, so with `a`, `b` the two components above the `|0⟩` component becomes
-`(a + t·b)/2`:
+and the ancilla measurement `Π^{I⊗X}_{m₁} = (1 + t·I⊗X)/2` leaves, with `a`, `b` the two
+components above, the `|0⟩` component `(a + t·b)/2`, where
 
     a + t·b = (1/(2√2)) [ (1 + t·i)|ψ⟩ + s(1 − t·i)·P|ψ⟩ ]
 
-### Step 3 — WHERE THE PARITY COMES FROM
-
 The target is `exp(−iπP/4)|ψ⟩ = (1/√2)(|ψ⟩ − i·P|ψ⟩)`, so the branch is right exactly when
-
-    s·(1 − t·i)/(1 + t·i) = −i
-
-and `(1 − i)/(1 + i) = −i` while `(1 + i)/(1 − i) = +i`, giving
-
-    t = +1  ⇒  need s = +1        t = −1  ⇒  need s = −1
-
-⇒ **the branch is already correct iff `s = t`, i.e. iff `m₀ = m₁`, i.e. iff `m₀ ⊕ m₁ = 0`** — and
-on the other two branches the result is `exp(+iπP/4)|ψ⟩` instead, which `P` repairs because
-`exp(−iπP/4)·P = −i·exp(+iπP/4)`.
-
-**THAT IS THE WHOLE REASON THE CORRECTION IS THE XOR PARITY**, and it drops out of `P² = I`
-alone — no property of the axis, and no dependence on how many factors it has.  It is also the
-physical content behind `QuarterRotAlgebra.condCorr_compose`, which proves the *algebra* of the two
-`when`s but not this.
-
-### WHAT A LEAN PROOF STILL NEEDS
-
-Only infrastructure, as far as this derivation shows: `P⊗Z` and `I⊗X` as matrices over
-`Fin (2^(n+1))` with the high/low split `Core/QuantumLib.lean` already uses for VECTORS
-(`kron_vec_high`/`kron_vec_low`), plus the two scalar identities `(1∓i)/(1±i) = ∓i`.
-Do NOT take that as an estimate — it is what the sketch above happens to use, and sketches
-omit exactly the cases that turn out to be hard. -/
+`s·(1 − t·i)/(1 + t·i) = −i`, i.e. when `s = t`, i.e. when `m₀ ⊕ m₁ = 0`.  On the other two
+branches the result is `exp(+iπP/4)|ψ⟩`, which `P` repairs because
+`exp(−iπP/4)·P = −i·exp(+iπP/4)`.  This uses only `P² = I`, so the number of Pauli factors never
+enters; it is the physical content behind `QuarterRotAlgebra.condCorr_compose`, which proves the
+algebra of the two `when`s. -/
 
 end FormalRV.QParamPPM.QuarterRotChannel

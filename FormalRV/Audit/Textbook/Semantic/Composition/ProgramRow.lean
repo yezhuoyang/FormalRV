@@ -631,38 +631,31 @@ theorem sh_lowers_at_the_smallest_legal_setting :
       ∧ 0 < FormalRV.QParamSpec.comOps C :=
   ⟨_, rfl, by decide⟩
 
-/-! # §11 ✅ a vacuity defect, found and repaired — `shor`'s `requires` used to be unsatisfiable
+/-! # §11 `shor`'s `requires` is satisfiable: the order condition is an antecedent
 
-**THE DEFECT.**  The block opens `∀ r < N .` and its `requires` USED TO READ
-`0 < m ∧ BasicSetting(a, r, N, m, bits) ∧ …`.  `BasicSetting` expands through `Order(a, r, N)`
-whose first conjunct is `0 < r`, and `SpecBlock.pre` applies the binder prefix to the WHOLE
-`requires` — so `pre` read *"for EVERY `r < N`: `0 < r` and …"*, which is FALSE at `r = 0`, at
-every `N > 0`, and `N > 0` is forced by the same line (`0 < a ∧ a < N`).
-⇒ `specSat shShorReq …`, whose shape is `∀ dim e, b.pre … → …`, was **VACUOUSLY TRUE**, and no
-proof of it said anything about the program.  A theorem `sh_pre_is_unsatisfiable` used to stand
-here and PROVED that.
-
-✅ **THE REPAIR (owner decision, 2026-08-25): fix the `.prog` text, not the language.**  The order
-condition is a HYPOTHESIS about `r`, not an assertion true of every `r`, so it is now the
-ANTECEDENT of an implication:
+The block opens `∀ r < N .`, and `SpecBlock.pre` applies the binder prefix to the whole
+`requires`.  `BasicSetting` expands through `Order(a, r, N)`, whose first conjunct is `0 < r`.  As a
+conjunct of the `requires`, `pre` would read *"for every `r < N`: `0 < r` and …"*, which is false at
+`r = 0` for every `N > 0` (and `N > 0` is forced by `0 < a ∧ a < N`), so `specSat shShorReq …`
+(shape `∀ dim e, b.pre … → …`) would be vacuously true.  The order condition is a hypothesis about
+`r`, not an assertion true of every `r`, so the `.prog` text writes it as the antecedent of an
+implication:
 
     requires   BasicSetting(a, r, N, m, bits)
                →  0 < m  ∧  CircuitSizing(N, bits)  ∧  …
 
-which is also what the block MEANT: *"if `r` is the order of `a` mod `N`, then …"* — Shor's theorem.
-The language already had `→` (`Parser.lean:902` parses it to `SProp'.imp`, `QParamExpr.lean:496`
-gives it implication semantics) and `Order` itself already used it, so this needed no language
-change and no new syntax.  Binder-scope was NOT changed: 60 of the design corpus's 75 blocks open
-with a binder and a `requires`-scoping change would silently reinterpret every one of them.
+which is what the block means: *"if `r` is the order of `a` mod `N`, then …"* — Shor's theorem.
+The language's `→` parses to `SProp'.imp`, which has implication semantics, and `Order` itself uses
+it, so this needs no new syntax.  Binder scope is unchanged: 60 of the design corpus's 75 blocks
+open with a binder, and a `requires`-scoping change would reinterpret every one of them.
 
-**AND THE REPAIR IS WHY THE WITNESS BELOW IS CHEAP.**  The consequent mentions `m`, `bits`, `N`,
-`a`, `ainv`, `rec`, `dim` — and **no `r`**.  So `pre` (a `∀ r < N` of an implication) follows from
-the consequent alone, at every `r`, whether or not the antecedent holds.  The old shape could not
-be discharged this way at any `r`, which is exactly what made it unsatisfiable.
+This is also why the witness below is cheap.  The consequent mentions `m`, `bits`, `N`, `a`,
+`ainv`, `rec`, `dim` and no `r`, so `pre` (a `∀ r < N` of an implication) follows from the
+consequent alone, at every `r`, whether or not the antecedent holds.
 
-`shor` is the ONLY block in `Shor.prog` whose `requires` constrained its own binder variable;
+`shor` is the only block in `Shor.prog` whose `requires` constrains its own binder variable;
 every other block's binder (`u`, `v`, `x`, `f`, `d`) is unmentioned by its `requires`.
-The `define`s are MACRO-EXPANDED by the reader, not stored: `shDefs.find? "Order"` and
+The `define`s are macro-expanded by the reader, not stored: `shDefs.find? "Order"` and
 `shDefs.find? "BasicSetting"` are both `none`, and the parsed `requires` carries
 `SProp'.imp (SProp'.and …) …` with `SProp'.cmp .lt (.lit 0) (.var "r")` inline in the antecedent. -/
 

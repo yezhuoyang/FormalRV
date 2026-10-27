@@ -103,38 +103,6 @@ theorem toyWindow2SelectedAddGate_qstart_preserves_data_outside_window
   exact toyWindow2SelectedAddGate_qstart_preserves_data_at_disjoint
     bits N a k acc x q hwin hq hq_ne_b0 hq_ne_b1
 
-/-! ### Status: R7d^xxix-L-3′ partial deliverable
-
-What landed:
-- Architecture D layout primitives:
-  `gidneyB0Idx`, `gidneyB1Idx`, `gidneyFlagPos`, `gidneyComputeInput`.
-- Readback lemmas: `_data`, `_b0`, `_b1`, `_at_flagPos`.
-- Shifted-layout arithmetic helpers (B0_lt_bits, B1_lt_bits,
-  B0_ne_B1, flag_above_workspace, flag_ne_data, flagPos_ne_b0/b1).
-- Primary deliverable: **data-position preservation theorem**
-  `toyWindow2SelectedAddGate_qstart_preserves_data_at_disjoint`
-  showing all non-active data positions are preserved.
-- Outside-window corollary
-  `toyWindow2SelectedAddGate_qstart_preserves_data_outside_window`.
-
-What is deferred to follow-up ticks (full single-window arithmetic
-correctness):
-- q_start-parametric versions of the Cuccaro internal helpers:
-  - `mod_add_state_eq_when_control_false_on_qstart_input`.
-  - `mod_add_above_layout_noop_on_F` at q_start.
-- q_start-parametric per-case state-eq theorems
-  (Case1/2/3 FF/FT/TF/TT no-op or fire branches).
-- The composed q_start selected-add state-equation theorem
-  `toyWindow2SelectedAddGate_qstart_state_eq_on_gidneyComputeInput`.
-
-Why deferred: the existing q_start = 2 state-eq theorems
-(`toyWindow2Case3Gate_state_eq_FF_noop`, etc.) span ~200 lines each
-because they unfold the Cuccaro adder internals at the specific
-positions of the q_start = 2 layout. A clean port to q_start
-requires ~6-8 helper lemmas to be ported first, each ~100-200
-lines. This is a multi-tick effort that should follow its own
-dedicated planning. -/
-
 /-! ## Phase R7d^xxix-L-3.5′ — q_start controlled-mod-add preservation
 
 This phase closes the q_start-parametric **frame-based**

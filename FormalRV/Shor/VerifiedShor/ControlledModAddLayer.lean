@@ -77,55 +77,22 @@ theorem correct_general_via_interface
   exact (verifiedSqirModMulFamily a ainv N bits h_sizing h_N_ge_2 h_inv).shorCorrect
     r m h_setting
 
-/-! ## Controlled modular addition layer (Phase R4b)
+/-! ## Controlled modular addition layer
 
-`VerifiedShor.ControlledModAdd` is the **first reusable contract**
-below `VerifiedModMulFamily`.  It exposes the controlled-modular-add
-primitive that the multiplier proof chain currently consumes via
-`sqir_style_controlledModAddConst_gate_clean`.
+`ControlledModAddImpl` (`MultiplierStepLayerIntro.lean`) is the reusable contract below
+`VerifiedModMulFamily` for the controlled-modular-add primitive; its SQIR/Cuccaro instance is
+`sqirCuccaroImpl`, built from `sqir_style_controlledModAddConst_gate_clean`.
 
-### Scope (R4b)
-This phase ONLY makes the contract visible.  The existing multiplier
-proof chain (`modmult_step_target_decode`,
-`modmult_inplace_candidate_state_eq`, etc.) still uses the
-SQIR-specific theorem directly.  A future tick (R4c) will refactor
-the multiplier proof to consume `ControlledModAddImpl` instead.
+The interface is Cuccaro-layout-specific: it exposes the `cuccaro_target_val` /
+`cuccaro_read_val` decoders and the hard-coded positions `1` (flag) / `2 + 2*bits` (top carry).
 
-### Design choice
-The `R4b` interface is **Cuccaro-layout-specific**: it exposes the
-existing `cuccaro_target_val` / `cuccaro_read_val` decoders and the
-hard-coded positions `1` (flag) / `2 + 2*bits` (top carry).
-Layout-agnosticism is reserved for a future `RegisterLayout`
-abstraction (Phase R5/R6).
+A new controlled modular adder (e.g. a Gidney-AND-based, QFT-adder-based, or windowed
+lookup-table variant) implements the gate construction returning a `Gate`, proves the six-conjunct
+`clean` bundle (well-typed, target decode, read zero, top carry false, flag false, control
+preserved), and packages it as a term of type `ControlledModAddImpl`.
 
-### For contributors
-**To add a new controlled modular adder** (e.g. a Gidney-AND-based,
-QFT-adder-based, or windowed lookup-table variant):
-1. Implement the gate construction returning a `Gate`.
-2. Prove the 6-conjunct `clean` bundle: well-typed + target decode +
-   read-zero + top-carry-false + flag-false + control-preserved.
-3. Package as a term of type `ControlledModAddImpl`.
-
-Once the multiplier-proof chain is refactored (R4c), any such instance
-will plug into `VerifiedModMulFamily.shorCorrect` without additional
-proofs.
-
-### What this interface does NOT support
-- **Different register layouts**: the decoders are Cuccaro-fixed in
-  R4b.  Use `RegisterLayout` (future R5/R6) for variants like reverse
-  bit-order or QFT-encoded targets.
-- **Measurement and qubit reuse**: the `gate` field returns a `Gate`
-  (deterministic, reversible).  Measurement-based adder variants
-  (e.g. Gidney's measurement-AND uncompute) require a future
-  `CircuitBackend` abstraction or must be compiled away upstream.
-
-### Layer position
-```
-VerifiedModMulFamily       (the Shor-level contract, Phase R3)
-  └── ControlledModAddImpl (this layer, Phase R4b)
-      └── (future) ModAddImpl   (Phase R5)
-          └── (future) AddConstImpl  (Phase R5)
-              └── (future) RegisterLayout / CircuitBackend (R6/R7)
-``` -/
+The interface does not support other register layouts (the decoders are Cuccaro-fixed), nor
+measurement and qubit reuse: the `gate` field returns a `Gate` (deterministic, reversible), so a
+measurement-based adder (e.g. Gidney's measurement-AND uncompute) must be compiled away upstream. -/
 
 end FormalRV.Shor.VerifiedShor

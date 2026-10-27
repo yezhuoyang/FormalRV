@@ -209,8 +209,8 @@ theorem mulInPlaceConst_defines :
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
--- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
--- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
+-- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
 -- theorem cosetPrepFromZero_defines :
 --     ∃ d : GadgetDef, GadgetEnv.find geGadgets "cosetPrepFromZero" = some d
 --       ∧ d.params = ["bits", "cm", "N", "Ninv", "k", "regBase", "accBase", "addBase"]
@@ -665,8 +665,8 @@ theorem mulInPlaceConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega | ring | simp
 
--- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
--- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
+-- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
 -- theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 --     (bitsE cmE nnE ninvE kE regBaseE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
 --     (bits cm nn ninv kv : Nat)

@@ -69,14 +69,13 @@ theorem gOnePrime_declared_band_is_meas_minus_persistent_fixups :
   decide
 
 set_option maxHeartbeats 8000000 in
-/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT (2026-10-09).**
+/-- `Tanf` is load-bearing; `Tbar` is not.
 
 Zeroing `Tanf` drops `clifford` by **6956** (the `cxTable` terms of the `lookupPP` cascades).
 Zeroing `Tbar` changes nothing: every phaseup is one record-parity grid, `czParity(n)` cells
-whatever the table. (The per-bit vent bands they replaced priced `59673` here; the grids price
-`9288`, so the witness fell from `183963` to `133578`.)  `gadget-slot-base-is-added-twice`'s
-sibling failure — a column that is TRUE and BLIND because its context carries one table and
-`Ctx.lookupArr` returns `fun _ => 0` for the missing one — is what the `Tanf` pair excludes. -/
+whatever the table; the grids price `9288` here. The `Tanf` pair excludes a column that is true
+but blind because its context carries one table and `Ctx.lookupArr` returns `fun _ => 0` for the
+missing one. -/
 theorem gOnePrime_column_reads_Tanf_not_Tbar :
     (onePrimeCost 1 2 2 17 16 2 8 8 15 2 1 1 4 35596 35597 0 3072 2048 4096
        (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 133578

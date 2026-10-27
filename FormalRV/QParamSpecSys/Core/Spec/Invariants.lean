@@ -498,17 +498,16 @@ def opSyndromeRate (P : SysParams) (env : String → Nat) (o : SysOp) : Nat :=
   let holdNs := opHoldNs P o.kind
   if holdNs == 0 then bits else (bits * 1000 + holdNs - 1) / holdNs
 
-/-! ### PEAK LIVE QUBITS — the one column that is not a plain window weight.
+/-! ### Peak live qubits — the one column that is not a plain window weight.
 
-**"HOW MANY QUBITS DOES THIS TOUCH AT ONCE" AND "HOW BIG A MACHINE DOES IT NEED" ARE DIFFERENT
-QUESTIONS, AND ONLY THE SECOND IS A SPEC.**  An instruction's `qubits` list is its instantaneous
-WIDTH; a qubit's LIFETIME runs from the `alloc_ancilla` that resets it to the `consumes` that
-retires it, and a listing may hold a hundred ancillas live while touching two.  Sizing a board by
+"How many qubits does this touch at once" and "how big a machine does it need" are different
+questions, and only the second is a spec.  An instruction's `qubits` list is its instantaneous
+width; a qubit's lifetime runs from the instruction that opens it (a `request_ancilla`, or a
+factory's `work`) to the one that retires it (a `measure`, a `release_ancilla`, or an explicit
+`consumes`), and a listing may hold a hundred ancillas live while touching two.  Sizing a board by
 the first under-counts by the whole idle population.
 
-THE PROGRAM SAYS BOTH, which is why both are computable here: `allocAncilla` names what it opens
-and `SysOp.consumes` names what it closes.  `SysOp.consumes`' own docstring is the argument for why
-the second exists — *"WHICH OPERAND DIES IS A PROPERTY OF THE PROGRAM, NOT OF THE OPCODE"*. -/
+The program states both the opening and the retiring instruction, so both are computable here. -/
 
 /-! ### `count=` and the run bound `hi` were both ignored, and `peak_qubits` was 41.7x too
 SMALL.**
@@ -579,10 +578,9 @@ def peakLiveTagged (env : String → Nat) (ws : List (Window × Bool)) : Nat :=
     | none   => fallback
   (evs.foldl (fun (acc : Nat × Nat) x =>
     let o := x.1.2.2
-    -- A FACTORY'S WORKSPACE IS LIVE FOR THE WHOLE DISTILLATION, and until the owner's
-    --   2026-09-04 ruling it was not counted at all: a `request_magic` named only its 9-qubit
-    --   OUTPUT patch, so an 819-qubit distillery cost the listing NOTHING.  `SysOp.work` is where
-    --   that space is stated, and this is where it enters the qubit count.
+    -- A factory's workspace is live for the whole distillation.  A `request_magic` names only
+    --   its 9-qubit output patch; `SysOp.work` states the workspace (819 qubits for one
+    --   distillery), and this is where it enters the qubit count.
     let opened : Nat :=
       (match o.kind with
        | .requestAncilla n => (o.qubits.map (fun q => width q (n.eval env))).foldl (· + ·) 0

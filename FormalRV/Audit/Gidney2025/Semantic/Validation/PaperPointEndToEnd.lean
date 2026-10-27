@@ -11,7 +11,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointMaskedState
 instantiates both at the paper point of the generalized `Gidney2025.prog`
 (`PaperPointTables.pctx`, the certified residue-system tables `TR`). The point's `dim` leaves room
 above the record register for the artifact's pool, and `paper_point_layout_satisfiable` shows the
-layout premises can all hold. Two premises are still not discharged at the point: that the
+layout premises can all hold. Two premises are not discharged at the point: that the
 artifact's computed footprint fits that pool; and the paper's Assumption 2, `Assumption2 uP`,
 stated on the instance's ideal masked state (`Composition/TopAssumption2`; the paper does not
 prove it; see `Semantic/README.md` and docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S1 and
@@ -325,9 +325,9 @@ theorem uP_dim : uP "dim" = 36893488148475443044 := rfl
 
 /-- **The layout premises of the two paper-point theorems are jointly satisfiable.** The data
 region is the program's own `[0, recTop)`; above it a pool of `2^64` ancilla sites and then `2^64`
-record slots fit below `dim`. (Before 2026-10-10 the point had `dim = recTop`, which made the
-premises `recTop ≤ D ≤ ab`, `ab + Bmax ≤ mb`, `mb + Rmax ≤ ma`, `ma < dim` contradictory, so both
-theorems held vacuously.) Not shown here: that the artifact's computed footprint fits the pool
+record slots fit below `dim`. (With `dim = recTop` the premises `recTop ≤ D ≤ ab`,
+`ab + Bmax ≤ mb`, `mb + Rmax ≤ ma`, `ma < dim` would be contradictory, and both theorems would
+hold vacuously.) Not shown here: that the artifact's computed footprint fits the pool
 (`sites ≤ Bmax`, `r ≤ Rmax`; the footprint is not evaluated at the paper point), nor
 `Assumption2 uP`. -/
 theorem paper_point_layout_satisfiable :

@@ -214,23 +214,19 @@ def nontrivialOK (g : SympGadget) : Bool :=
 /-- C10. Cain–Xu criterion (ii), on the honest per-qubit weight. -/
 def qldpcOK (g : SympGadget) : Bool := sympQldpc g.mergedN g.mergedS g.qldpcBound
 
-/-- C11 — RETAINED.  Every target commutes with every data stabilizer.
+/-- C11 — every target commutes with every data stabilizer.  Checked, not derived.
 
-**THE JUSTIFICATION PRINTED HERE UNTIL 2026-08-02 WAS FALSE** and is recorded so it is not
-reintroduced.  It read: "implied by C3 ∧ C4 ∧ C5, since both sides land in the isotropic
-`rowspace(mergedS)`".  A zero-padded data stabilizer does **not** in general lie in
-`rowspace(mergedS)` — this very file proves it, at `cohenSymp_is_deformed` and
-`lp15_data_check_is_deformed`: in the deformed class the data `Z`-checks are carried onto the
-ancilla, which is exactly Cain–Xu's `f_Z ≠ 0`.  That justification was a survivor of the retired
-`preservesOK` clause.
+It does not follow from C3 ∧ C4 ∧ C5 through the isotropic `rowspace(mergedS)`: a zero-padded data
+stabilizer does not in general lie in `rowspace(mergedS)` — this file proves it, at
+`cohenSymp_is_deformed` and `lp15_data_check_is_deformed`: in the deformed class the data
+`Z`-checks are carried onto the ancilla, which is Cain–Xu's `f_Z ≠ 0`.
 
-The clause IS derivable, but from a different route: if two merged-group elements both have
+The clause is derivable by a different route: if two merged-group elements both have
 vanishing ancilla part in the declared detachment basis, the ancilla contribution to the symplectic
 form cancels slot by slot, so merged isotropy descends to the data part.  `releaseOK`'s containment
 half puts `dataS ++ targets` in exactly that set.  Discharging it needs `dotBit` splitting over a
-concatenation plus bilinearity of `sympBit` — both now available
-(`SympCommBridge.dotBit_cons`, `LogicalGenuine`) — and would retire C2 and C11 together.
-Until that is written the clause is cheap and kept. -/
+concatenation plus bilinearity of `sympBit` (`SympCommBridge.dotBit_cons`, `LogicalGenuine`),
+and would retire C2 and C11 together; the clause is cheap to check, so it is kept. -/
 def targetsAreLogicalOK (g : SympGadget) : Bool :=
   g.targets.all (fun v => g.dataS.all (fun r => ! sympBit g.dataN v r))
 
@@ -495,23 +491,21 @@ theorem symp_rank_is_css_rank :
     ∧ (4 : Nat) - rank d422 = 2 := by
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-! ## §6. What is still open.
+/-! ## §6. What is not proved.
 
-* **`targetsAreLogicalOK` is retained, not derived.**  Mathematically it follows from C3 ∧ C4 ∧ C5:
-  `lift v` and `lift r` both lie in `rowspace(mergedS)`, which C3 makes isotropic, and the lift
-  preserves the form.  The repository cannot yet state that: `GF2Rank.inRowspace` has NO parametric
-  soundness lemma (`GF2Linearity.lean` proves the atom `dotBit_vec_xor` and lists steps 2–7 of the
-  chain as the documented continuation).  Closing `dotBit_row_combination` +
-  `reduceVec_sub_in_span` would let this clause be deleted rather than checked.
+* **`targetsAreLogicalOK` is checked, not derived**; its docstring gives the derivation route.
+  `GF2Rank.inRowspace` has no parametric soundness lemma (`GF2Linearity.lean` proves the atom
+  `dotBit_vec_xor`); `dotBit_row_combination` and `reduceVec_sub_in_span` would let the clause be
+  derived rather than checked.
 
-* **Distance is still not computed** — Cain–Xu criteria (i) `d̃ = Θ(d)` and (iii) `τ_s = Θ(d)` are
+* **Distance is not computed** — Cain–Xu criteria (i) `d̃ = Θ(d)` and (iii) `τ_s = Θ(d)` are
   out of scope here, by the project's own scoping.
 
 * **Subsystem merges.**  Cain–Xu note the merged code may be a SUBSYSTEM code with gauge qubits
   from the ancilla (`main.tex:435`).  `ancillaSaturatedOK` forbids that: a gauge qubit is precisely
   an unsaturated ancilla direction.  For a gauge-carrying gadget the clause must become
   `rank(ancillaBlock) + gaugeCount = ancillaN` with `gaugeCount` declared and the ledger becoming
-  `k_merged = k_data − t + gaugeCount`.  Stated, not implemented.
+  `k_merged = k_data − t + gaugeCount`.  Not implemented.
 -/
 
 /-! ## §7. The paper-faithful positive control — the gadget the old clauses rejected.

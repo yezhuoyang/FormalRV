@@ -19,11 +19,10 @@ frequency `r` itself: record bit `u` is bit `u` of the frequency, least signific
 is how `keyL`/`bitWord` read the records. (With `g < w` the stages `d ≥ g` are dropped; that is
 the approximation T7 bounds, and it does not reorder the bits.)
 
-**Finding S14.** The top's parsed `outcomes` event (`TopDist.goodM`, from
-`wordRev(mx, c[cb, cb + mx))` in `main.spec.prog`) evaluates the Ekerå–Håstad good-pair
-predicate at `bitReverseVal` of the two readout words, while `idealMass`/`ehProb` take the
-frequency itself. By this module the readout word is already the frequency, so the event is read
-bit-reversed. See docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S14.
+**Finding S14.** By this module the readout word is the frequency itself, which is what
+`idealMass`/`ehProb` take; so the top's parsed `outcomes` event (`TopDist.goodM`) evaluates the
+Ekerå–Håstad good-pair predicate at the two record words as recorded, with no bit reversal. See
+docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S14.
 -/
 
 set_option autoImplicit false

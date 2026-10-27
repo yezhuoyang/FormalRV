@@ -333,24 +333,20 @@ SOUND ONLY IF THE δᵢⱼ PAIRING HOLDS.  With a genuine symplectic basis, a no
 distinct basis elements is never in the stabilizer group, so GF(2) independence of the LOGICAL
 vectors IS independence modulo `S` — which is the statement `Σ k − t` needs.
 
-**AND WHERE THAT PREMISE COMES FROM DEPENDS ON WHICH PATH SUPPLIED THE BASIS.**  This used to
-read "`stabOK` has already forced it", and since §0d that is FALSE for half the register-backing
-types in the tree.  The two paths, stated separately because they have different status:
+Where that premise comes from depends on which path supplied the basis (§0d):
 
-* **A WRITTEN block** — `stabOK`'s last clause (the `logX.find?` over `logZ` above) COMPUTES the
-  pairing at parse time, on the exact operators the file wrote.  Unchanged.
-* **A `CodeRegistry` basis** (`LP16`/`LP20`/`LP24`/`LPProc`/`LPTiny`) — `stabOK` does NOT run:
-  there are no `stabs` to run it on, and the k² sweep would be ~20 h in the `PauliW` representation
-  anyway.  The pairing is ACCEPTED-NOT-PROVED, verified by the external GF(2) solver and recorded
-  in each `BasisImport` header (*"the symplectic pairing is EXACT: ⟨X̄ᵢ, Z̄ⱼ⟩ = δᵢⱼ over all 1224²
-  pairs"*), under the owner's ruling of 2026-08-25 quoted there.  `LPTiny` is the exception and is
-  the pin fixture for exactly that reason: its basis carries a kernel-checked certificate
-  (`LPTinyBasisFullCert.lean`).  `scripts/probes/ProbeRegistryK.lean` converts a BOUNDED part of the claim
-  back into a computed fact on demand.
+* A written block — `stabOK`'s last clause (the `logX.find?` over `logZ` above) computes the
+  pairing at parse time, on the exact operators the file wrote.
+* A `CodeRegistry` basis (`LP16`/`LP20`/`LP24`/`LPProc`/`LPTiny`) — `stabOK` does not run: there
+  are no `stabs` to run it on, and the k² sweep would be ~20 h in the `PauliW` representation.
+  The pairing is accepted, not proved: it is verified by the external GF(2) solver and recorded in
+  each `BasisImport` header (*"the symplectic pairing is EXACT: ⟨X̄ᵢ, Z̄ⱼ⟩ = δᵢⱼ over all 1224²
+  pairs"*).  `LPTiny` is the exception and is the pin fixture for that reason: its basis carries a
+  kernel-checked certificate (`LogicalBasis.valid` in `LPTinyBasisImport.lean`).
 
-So C12 is a real check on both paths, but it rests on a COMPUTATION on one and on RECORDED EXTERNAL
-DATA on the other.  If you extend `CodeRegistry` to a code whose header does not record that
-numeric δ-check, this paragraph stops being true of it.
+So C12 is a real check on both paths, but it rests on a computation on one and on recorded
+external data on the other; a `CodeRegistry` code whose header does not record that numeric
+δ-check is not covered by this paragraph.
 
 The coordinates are the batch's OWN distinct `(family, block, logical)` sites, in the order met —
 the same device `BatchRank.sitesOf` uses.  No file-level table is consulted, so this is correct in a

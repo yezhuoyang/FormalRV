@@ -155,14 +155,13 @@ theorem ppmSpecSat_of_resourceLocal
     --   its gadget calls before it can lower (`Circ.toBaseCom` refuses a `.call`), and `elabAt`
     --   substitutes the environment while doing so — so a fixed `Circ` could not name it.
     {src : VarEnv → Circ}
-    -- `J` IS INDEXED BY THE ENVIRONMENT AS WELL AS `dim`, AND EVERY HYPOTHESIS BELOW IS
-    --     GUARDED BY `b.pre`.  Both were free before 2026-09-03, and that made this interface
-    --     VACUOUS for `DJ`: at `dim = 0` an unguarded `∀ dim c, WriterAvoids …` demands
-    --     `w < 0` of the single wire a `Band.one` names
-    --     (`Examples/DJ/PPMProof.dj_hAvoid_unguarded_is_unsat`), and an unguarded `hLower` is
-    --     refuted by trace (one `J` cannot serve both an `n` whose compiled records fit and one
-    --     whose do not).  The junk a compilation leaves is `Θ(n)` wires wide, so it CANNOT be a
-    --     function of `dim` alone.  The proof below has `hpre` in scope from `intro`, so the
+    -- `J` is indexed by the environment as well as `dim`, and every hypothesis below is
+    --     guarded by `b.pre`.  Unguarded, this interface would be vacuous for `DJ`: at `dim = 0`
+    --     an unguarded `∀ dim c, WriterAvoids …` demands `w < 0` of the single wire a `Band.one`
+    --     names (`Examples/DJ/PPMProof.dj_hAvoid_unguarded_is_unsat`), and an unguarded `hLower`
+    --     is refuted by trace (one `J` cannot serve both an `n` whose compiled records fit and
+    --     one whose do not).  The junk a compilation leaves is `Θ(n)` wires wide, so it cannot
+    --     be a function of `dim` alone.  The proof below has `hpre` in scope from `intro`, so the
     --     guard costs nothing.
     (J : (dim : Nat) → VarEnv → DensityMat dim → DensityMat dim)
     -- (0) NO BINDER PREFIX.  `underBinders` introduces a `∀ j < e` and the junk argument would

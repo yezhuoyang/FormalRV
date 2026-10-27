@@ -114,13 +114,12 @@ theorem cainxu2026_outcomes_row_implies_recoverable_bound
 
 /-! ## The event excludes the trivial output
 
-THE DEFECT THIS PINS.  `ehGoodPair(m,l,d,j,k) = bmodAbs(d*j + 2^m*k, 2^(l+m)) ≤ 2^(m-2)` is TRUE
-at `j = k = 0`, so BEFORE the 2026-08-29 repair an all-zeros record was a "good pair" and every one
-of the three headline bounds held with probability ONE for a program that computes nothing.
-
-The repair added a `first word ≠ 0` conjunct.  The three theorems below are `rfl` against the
-PARSE, so they certify that the conjunct is in the artifact these headlines actually read — if it
-were ever removed, this file would stop compiling. -/
+`ehGoodPair(m,l,d,j,k) = bmodAbs(d*j + 2^m*k, 2^(l+m)) ≤ 2^(m-2)` is true at `j = k = 0`, so
+without a `first word ≠ 0` conjunct an all-zeros record would be a good pair, and every one of the
+three headline bounds would hold with probability one for a program that computes nothing.  The
+three theorems below are `rfl` against the parse: Gidney 2025's event carries the `≠ 0` conjunct,
+and the other two events are the recoverable test, which excludes a zero first word.  If either
+were changed, this file would stop compiling. -/
 
 /-- **GIDNEY 2025's EVENT CARRIES THE `≠ 0` CONJUNCT.** -/
 theorem g25_event_excludes_zero_first_word :
@@ -129,7 +128,7 @@ theorem g25_event_excludes_zero_first_word :
         = Outcomes.prPred (SProp'.and l (SProp'.cmp CmpOp.ne e (SExpr.lit 0))) CmpOp.ge bnd :=
   ⟨_, _, _, rfl⟩
 
-/-- **GIDNEY–EKERÅ 2021's EVENT IS THE RECOVERABLE TEST** `ehRecoverable(…)` (2026-09-28). -/
+/-- **Gidney–Ekerå 2021's event is the recoverable test** `ehRecoverable(…)`. -/
 theorem ge2021_event_is_the_recoverable_test :
     ∃ bnd : SExpr, geTopReq.outcomes = Outcomes.prPred eventRec CmpOp.ge bnd :=
   ⟨_, ge2021_bound_is_recoverable⟩
@@ -143,8 +142,7 @@ theorem cx_event_is_the_recoverable_test :
 
 `Shor.prog`'s block declares `4 / (π²·K(N))`, `K(N)` the largest `k` with `k! ≤ N`, printed as the
 count `Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)`: an order-finding bound
-that decays with `N`, not a constant.  (Until 2026-10-13 it was the textbook
-`4·e⁻² / (π²·(log₂ N)⁴)`.)  Pinned here so the contrast with the three papers' bounds is visible,
+that decays with `N`, not a constant.  Pinned here so the contrast with the three papers' bounds is visible,
 and so a later reader does not assume every version carries the same number. -/
 
 theorem vanillaShor_bound_is_the_inverse_factorial_expression :
@@ -154,14 +152,13 @@ theorem vanillaShor_bound_is_the_inverse_factorial_expression :
 
 /-! ## A zeros-output circuit fails the event
 
-§3 pins that the `≠ 0` conjunct is IN the parse.  This section shows it BITES: on an all-zero
-register the artifact's own first-word expression reads `0`, so the event is FALSE there.  Together
-with §2 that means the headline `≥ 1/8` cannot be met by a circuit that computes nothing — the
-exact defect `4070f5ab` repaired, now a theorem rather than a comment.
+The `≠ 0` conjunct bites: on an all-zero register the artifact's own first-word expression reads
+`0`, so the event is false there, and the headline `≥ 1/8` cannot be met by a circuit that
+computes nothing.
 
-Since 2026-10-11 the first word of Gidney 2025's event is the record band itself,
-`c[cb, cb + mx)`, as recorded (finding S14 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md: the
-event no longer applies `wordRev` to it). The pin and the zero-record theorem below are stated for
+The first word of Gidney 2025's event is the record band itself, `c[cb, cb + mx)`, as recorded
+(finding S14 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md: the event applies no `wordRev` to
+it). The pin and the zero-record theorem below are stated for
 that event: a band read of an all-zero register is `0` (`bandRead_zero_regs`). `wordRev_of_zero`
 is kept as a fact about the program's `wordRev` define; the event does not use it. -/
 

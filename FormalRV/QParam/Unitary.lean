@@ -720,10 +720,9 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
       | cif _ _ => exact absurd h (by simp [unitaryFrag])
       | cifPar _ _ _ _ _ => exact absurd h (by simp [unitaryFrag])
       | call n args m =>
-          -- THE DIRECTION SPLITS THIS ARM since 2026-08-17.  A call whose name `isRev` inlines
-          -- the FORWARD gadget and reverses the elaborated result, so the fragment must survive
-          -- reversal — which is exactly `unitaryFrag_reverse`, already in this file for the `.inv`
-          -- arm it was written for.
+          -- The direction splits this arm.  A call whose name `isRev` inlines the forward gadget
+          -- and reverses the elaborated result, so the fragment must survive reversal, which is
+          -- `unitaryFrag_reverse`.
           by_cases hrv : isRev n
           · show unitaryFrag (Circ.instantiate genv aenv _ env (Circ.call n args m)) = true
             simp only [Circ.instantiate, hrv, if_true]
@@ -958,44 +957,34 @@ theorem circCostSym?_call_eq_none (n : String) (args : List GExpr) (env : VarEnv
 
 /-! ## §7. What is and is not closed
 
-* **CLOSED.** `Ex1_ParallelH`'s defect **D6** ("the shipped lowering has no unitary-fragment
-  target", so every unitary gadget's Layer 2 is forced through density matrices and a bespoke
-  induction). `c_eval_hBandCom`'s hand induction and the private `conj_pure` are now instances of
-  `comUnitary` + `c_eval_pure_of_comUnitary`; the `n`-ary fusion D6 says Core lacks is
+* Closed: `Ex1_ParallelH`'s defect D6 (no unitary-fragment target for the lowering).
+  `comUnitary` + `c_eval_pure_of_comUnitary` give, for every unitary gadget, what
+  `c_eval_hBandCom` and `conj_pure` prove by hand for one; the `n`-ary fusion is
   `c_eval_of_comUnitary`.
 
-* **CLOSED.** The two-extractor split (§1.2). `comUnitary` and `flattenU` are proved to be one
+* Closed: the two-extractor split (§1.2). `comUnitary` and `flattenU` are proved to be one
   function on one fragment.
 
-* **NOT CLOSED — depth.** The R-spec of `SPECS.md` asks for gate counts **and DEPTH**, and depth is
-  where all the parallelism lives ("parallel H: `n` gates, DEPTH 1"). §5 delivers counts only:
-  `Cost` is a five-field tally (`t`, `toff`, `cliff`, `rot`, `meas`) with no layering, and there is
-  no `Circ → layers` function in the tree at all. A depth entry point cannot be a wrapper over
-  `costSymN`; it needs a schedule, and a schedule needs `Circ.wires` per node plus a
-  disjointness/`Nodup` rule. `WiresFootprint.lean` supplies the wire side; the layering does not
-  exist. ⇒ **PATH GAP, named, not worked around.**
+* Not covered here: depth. §5 delivers counts only — `Cost` is a five-field tally (`t`, `toff`,
+  `cliff`, `rot`, `meas`) with no layering. The ASAP depth is `circDepth?` in
+  `FormalRV/Shor/Program/Layering.lean`.
 
-* **NOT CLOSED — measured programs.** `comUnitary` is `none` at `Com.meas` by design, so §3 says
-  nothing about any gadget containing `.measure` or `.cif`. That is the correct split (the refusal
-  is what makes the `Option` mean something), but it means the measured column still has no
-  one-call entry point. `Ex3_MeasUncompute` routes through `nd_eval` for that reason and this
-  module does not change that.
+* Not covered: measured programs. `comUnitary` is `none` at `Com.meas` by design, so §3 says
+  nothing about a gadget containing `.measure` or `.cif`; the measured column goes through
+  `nd_eval`.
 
-* **NOT CLOSED — `.prim` and recursive gadget environments.** `toBaseCom` refuses `.prim`, and
-  `depth` cannot bound the fuel a recursive `GadgetEnv` needs (`Elab.elab_saturates`' own scope
-  note), so `circUnitary?`'s default fuel is sufficient only for the call-free fragment. Both are
-  pre-existing and both are visible as `none`, never as a wrong answer.
+* Not covered: `.prim` and recursive gadget environments. `toBaseCom` refuses `.prim`, and
+  `depth` cannot bound the fuel a recursive `GadgetEnv` needs (`Elab.elab_saturates`' scope note),
+  so `circUnitary?`'s default fuel suffices only for the call-free fragment. Both show as `none`,
+  never as a wrong answer.
 
-* **NOT CLOSED — the lowering's own totality.** Every §4 theorem still takes `hC`, i.e. the caller
-  must prove `toBaseCom … = some C`. `unitaryFrag` does NOT imply the lowering succeeds: the
-  general `.ctrl` arm (rewired 2026-08-13 through `Com.control?`, so `CCX`/`H`/`Rz`/loop bodies
-  are now IN range) still refuses a body that does not itself lower, a body whose lowering
-  carries a measurement, and a control wire inside one of the body's own leaves' supports —
-  and `.prim` fails outright. A `Circ → Bool` predicate implying totality of
-  `toBaseCom` would be the natural companion to `unitaryFrag`; it does not exist here. Because it
-  is missing, `circUnitary?_isSome_of_source`'s conclusion is `some (flattenU C)` rather than
-  `(circUnitary? …).isSome` — the caller names the lowered command, which is honest but is one
-  obligation more than "check the syntax". -/
+* Not proved: the lowering's totality. Every §4 theorem takes `hC`, i.e. the caller proves
+  `toBaseCom … = some C`. `unitaryFrag` does not imply the lowering succeeds: the general `.ctrl`
+  arm (through `Com.control?`, so `CCX`/`H`/`Rz`/loop bodies are in range) refuses a body that does
+  not itself lower, a body whose lowering carries a measurement, and a control wire inside one of
+  the body's own leaves' supports, and `.prim` fails outright. There is no `Circ → Bool` predicate
+  implying totality of `toBaseCom`, so `circUnitary?_isSome_of_source` concludes
+  `some (flattenU C)` and the caller names the lowered command. -/
 
 end FormalRV.QParam
 

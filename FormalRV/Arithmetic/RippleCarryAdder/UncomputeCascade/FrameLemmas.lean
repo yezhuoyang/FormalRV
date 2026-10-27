@@ -41,7 +41,7 @@ theorem unpatched_full_reverse_commute_update_at_c_above
   rw [unpatched_last_reverse_commute_update_at_c_above (n + 1) (by omega) g j (by omega) v]
   rw [unpatched_propagation_reverse_commute_update_at_c_above n _ v j (by omega)]
 
-/-- **Input-independence of the unpatched propagation cascade** (Deliverable A):
+/-- **Input-independence of the unpatched propagation cascade**:
 changing the input at `carry_idx (m+1)` (above the cascade's range)
 does not affect the output at any other position. -/
 theorem unpatched_propagation_reverse_indep_input_at_c_above
@@ -61,7 +61,7 @@ theorem unpatched_full_reverse_indep_input_at_c_above
   rw [unpatched_full_reverse_commute_update_at_c_above n g v (n + 2) (by omega)]
   rw [update_neq _ _ _ _ h_k]
 
-/-! ## Cascade-level "patched = unpatched at non-carry" theorems (Deliverable B) -/
+/-! ## Cascade-level "patched = unpatched at non-carry" theorems -/
 
 /-- Patched propagation cascade equals unpatched at `target_idx i`. -/
 theorem patched_unpatched_propagation_reverse_eq_at_target (m : Nat) :

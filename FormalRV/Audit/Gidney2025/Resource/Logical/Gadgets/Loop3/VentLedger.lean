@@ -44,8 +44,7 @@ two twins.  It is built ONCE here, at arbitrary widths and an arbitrary table.
 A phaseup cell emits `Circ.ctrl _ (Circ.Rz _ 0)`; MEASURED on the elaborate, one such gate prices
 to `{ cliff := 3 }` (`scripts/ProbeG25Cz.lean`).  `cliffVent`/`cliffL4Step`/`cliffU3Step` all carry
 the `3 *` in the artifact, and `gParityGrid_cost` below charges three a cell, so the two sides
-multiply by three in the same place.  (Until 2026-10-09 each phaseup was one `maskedPhaseFlips`
-pass per output bit, priced by a per-bit band of table cubes; the grid replaced it at every site.) -/
+multiply by three in the same place. -/
 
 /-- `cliffPPTotal(k)` — the power-product bracket, opened AND released. -/
 def cliffPPTotalN (k : Nat) : Nat := 5 * (2 ^ k - k - 1) + 2 * k + 2
@@ -61,7 +60,7 @@ theorem cost_cif_body {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (e : GExpr) 
     (elabAt gGadgets aenv (f + 1) env (Circ.cif e b)).costN? 0 lenv aenv = some c := by
   rw [FormalRV.QParam.elab_cif]; exact h
 
-/-! **ONE RECORD-PARITY GRID** (2026-10-09, `docs/design/GIDNEY2025_PHASEUP_PARITY.md`).  A phaseup
+/-! **One record-parity grid** (`docs/design/GIDNEY2025_PHASEUP_PARITY.md`).  A phaseup
 is one grid: cell `(mL, mH)` is `when ⊕ i < W . (c[…] ∧ bit): CZ(…)`.  The kept parity costs its CZ
 ONCE (`costN?_cifPar`), whatever the records and the mask: three Cliffords a cell. -/
 set_option maxHeartbeats 1000000 in
@@ -111,11 +110,8 @@ as a remark, that the artifact's INLINED `gidneyModAddBack` costs what the CALL 
     own next free slot.  `Circ.costN?` prices by CONSTRUCTOR and never by slot, so the vector is
     `gidneyModAddBack`'s unchanged.
 
-    **I DELETED THIS ON 2026-09-01 AS "DEAD" AND THAT WAS WRONG — RESTORED THE SAME DAY.**
-    `gLoop4Step`'s chain no longer uses it (the artifact flattened that block, so the five
-    statements are spine links and the chain carries five cells inline).  But `Tail.lean`'s
-    `gUnloop3Step` still does, and my grep for callers was truncated by a `head`.  A lemma with one
-    remaining caller is not duplication. -/
+    `gLoop4Step`'s chain does not use it: the artifact writes those five statements at top level,
+    so they are spine links and the chain carries five cells inline. -/
 theorem backInline_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (src tgt aW aflag ap acb slot : GExpr) (j pv : Nat)
     (hWE : aW.eval eenv aenv = j + 2) (hpE : ap.eval eenv aenv = pv) :
@@ -144,17 +140,11 @@ theorem backInline_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     an `@ shift`, and the `mxDescending` that releases it.  The guard is charged NOTHING and the
     body is charged IN FULL: `Circ.costN?` prices a `cif` by its body, which is what makes the
     `resource` line a WORST-CASE bound and not an expectation. -/
--- **FUEL RESTATED AS A BOUNDED VARIABLE, 2026-09-01 — THIS IS WHAT REMOVES THE FLOOR.**
---
--- It used to read `(f : Nat) … (elabAt … (f + 24) …)`.  That form can only be applied at a fuel
--- LITERALLY of the shape `f + 24`, so a caller whose spine hands this cell `f + 20` would have to
--- pass `f - 4` — which ℕ truncates, so it cannot.  That single obstruction is what forced
--- `gLoop4Step_elab_cost` to RAISE its own fuel by four, and the raise is what made the concrete
--- instantiations downstream explode (200 k → 1 M → 4 M heartbeats, still climbing).
---
--- `(F : Nat) (hF : 24 ≤ F)` says the same thing without the arithmetic straitjacket: the lemma
---   holds at EVERY sufficient fuel, and `omega` discharges the bound at each use.  The proof is
---   unchanged — one `obtain` recovers the old shape.
+-- The fuel is a bounded variable, `(F : Nat) (hF : 24 ≤ F)`, not a literal `f + 24`: a form
+-- `(elabAt … (f + 24) …)` applies only at a fuel literally of that shape, so a caller whose spine
+-- hands this cell `f + 20` would have to pass `f - 4`, which ℕ truncates.  The bounded form holds at
+-- every sufficient fuel, `omega` discharges the bound at each use, and one `obtain` recovers the
+-- literal shape inside the proof.
 theorem cmpBlock_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (F : Nat) (hF : 24 ≤ F)
     (lkA lkW lkAb lkPb lkPos lkPs lkT lkCb obase cmpN cmpCb mxW mxB mxS mxCb : GExpr)
     (av Wv tv j : Nat) (tanf : Nat → Nat)
@@ -192,21 +182,9 @@ THE FUEL FLOOR IS COMPUTED FROM THE PARSE, NOT RAISED UNTIL IT STOPPED MOVING.  
 ⇒ `F₀ − 6 ≥ 25`, i.e. `F₀ ≥ 31`; the call itself is one more.  Hence `f + 32`.
 A CALL PEEL IS A LEVEL OF ITS OWN ON TOP OF THE `.seq`. -/
 
--- **RE-SIGNED 2026-09-01 — THE ARTIFACT'S SYNTAX MOVED AND THIS PIN DID NOT.**
---
--- `Gidney2025.prog` used to write five of these statements as a BLOCK:
---     @ shift(accBase):
---       CX(3*f+1, 3*(f+1)+2)
---       conditionalAddPNC(...) @ id()
---       ...
--- which parses as ONE `Circ.embed` wrapped around a five-statement `seq`.  It now writes them at
--- top level with ABSOLUTE wire indices, and only `conditionalAddPNC` carries `@ shift(accBase)`.
---
--- THE CIRCUIT AND THE COST ARE UNCHANGED — this is a re-bracketing, which is why `l4StepCost`
---    and the `.prog`'s own `cliffL4Step` are untouched.  What changed is the TERM: those five
---    statements are no longer a subterm, they are five links of the top-level spine.
--- The break was LATENT: a `.prog` edit does not invalidate the olean that parses it, so this
---   stayed green as a REPLAY until a rebuild was forced.
+-- `Gidney2025.prog` writes the five statements of the inlined `gidneyModAddBack` at top level
+-- with absolute wire indices, and only `conditionalAddPNC` carries `@ shift(accBase)`, so they are
+-- five links of the top-level spine rather than one `Circ.embed` subterm.
 -- Transcribed from the compiler's own printout of the parse, not hand-written.  Note the
 --   parentheses: `⨾` is `infixr:25`, BELOW `=` at 50, so without them it swallows the equation.
 theorem gLoop4Step_defines :
@@ -392,11 +370,8 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       (gidneyModAddSub_elab_cost eenv lenv (f + 5) _ _ MapExpr.idM rfl e ?_))
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (mxDescending_elab_cost eenv lenv (f + 16) _ _ _ _ MapExpr.idM rfl (e + 2) ?_)
-    -- **EXPANDED 2026-09-01 — THE FIVE STATEMENTS ARE NO LONGER A SUBTERM.**
-    -- They used to sit inside one `@ shift(accBase):` block, i.e. one `Circ.embed` around a
-    -- five-statement `seq`, so `backInline_elab_cost` could cover them as ONE cell.  The artifact
-    -- now writes them at top level, so they are five links of the SPINE and the chain must have
-    -- five cells.  Same circuit, same total — only the bracketing moved.
+    -- The five statements of the inlined `gidneyModAddBack` are five links of the spine, so the
+    -- chain has five cells here rather than one `backInline_elab_cost` cell.
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (cost_embed eenv lenv (f + 24) _ _ _
@@ -406,8 +381,8 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (cost_cif_body lenv eenv (f + 20) _ _ _
-      -- the bounded fuel in use: the spine hands this cell `f + 20`, which the old `f + 24`
-      --   form could not accept without `f - 4`.  `omega` discharges `24 ≤ f + 20 + 4`.
+      -- the bounded fuel in use: the spine hands this cell `f + 20`, and `omega` discharges
+      --   `24 ≤ f + 20 + 4`.
       (cmpBlock_elab_cost eenv lenv (f + 20) (by omega) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
         w4v (e + 2) (tv + 2 ^ w4v) e tanf hanf ?_ ?_ ?_ (by omega) ?_ ?_))
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
@@ -480,9 +455,8 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w4v
     simpa using hwE
   · have hlk : w4v < 2 ^ w4v := pp_lt_two_pow w4v
-    -- `condAddCost` IS NEW IN THIS SET (2026-09-01).  While the five statements were covered by
-    --   `backInline_elab_cost` the sum mentioned only `backCost`; the expanded chain names the
-    --   conditional adder's own vector, so it has to be unfolded here too or `omega` sees an atom.
+    -- The chain names the conditional adder's own vector, so `condAddCost` is unfolded here too;
+    --   otherwise `omega` sees an atom.
     simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, l4StepCost, cxCascadeCost,
       mxDescCost, backCost, condAddCost, compareCost, lookupPPCost, ppCost, ppRelCost,
       cliffPPTotalN, toffVentN, Cost.mk.injEq, show e + 1 + 1 = e + 2 from rfl]

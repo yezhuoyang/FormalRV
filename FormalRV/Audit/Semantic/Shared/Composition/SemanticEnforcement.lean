@@ -102,38 +102,28 @@ theorem MultiplyCircuitProperty_pins_the_action (n anc a N : Nat) (c : BaseUCom 
 
 /-! ## §4 The contract, stated so it can be checked
 
-A paper lane has closed the QUANTUM-CIRCUIT part of Shor's semantic correctness exactly when it
-has produced, for its OWN `.prog` modexp family `f` lowered from the artifact:
+A paper lane closes the quantum-circuit part of Shor's semantic correctness when it produces, for
+its own `.prog` modexp family `f` lowered from the artifact,
 
     ModMulImpl a N n anc f          -- §3's obligation at every squared-power iterate
 
-from which `SQIRPort.Shor_correct_var` gives `probability_of_success ≥ κ/(log₂ N)⁴` and
-`NumberTheory.ShorFactoring.shor_factoring_succeeds_good_base` gives a nontrivial FACTOR.
+from which `SQIRPort.Shor_correct_var` gives `probability_of_success ≥ κ/(log₂ N)⁴`.  Three things
+are not that contract: every `specTriple` row holding (§1: `skip` passes the top-level one), every
+`resource` column holding (they price a circuit without reading it), and the ancillas returning to
+`|0⟩` (§1's `ensures`).  What each lane owes is that the `.prog`'s modexp gadget acts as
+multiplication by `a^(2^i)` mod `N`. -/
 
-THREE THINGS THAT ARE **NOT** THAT CONTRACT, EACH ALREADY A THEOREM SOMEWHERE IN THIS TREE:
-  * every `specTriple` row green — §2: `skip` passes the top-level one;
-  * every `resource` column green — 77 of them are, and they price a circuit without reading it;
-  * the ancillas returning to `|0⟩` — that is §2's `ensures`, verbatim.
+/-! ## §5 The whole obligation enforces it, with no extra theorem
 
-WHAT IS GENUINELY OWED, per lane: the `.prog`'s modexp gadget must be shown to ACT as
-multiplication by `a^(2^i)` mod `N`.  In `Gidney2025.prog` that content sits in `gLoop3`'s
-`ensures` (`powMod(gpAt(i), dlog, pAt(i))`) — the ONE open row in the Gidney lane whose `ensures`
-names the modular exponential itself. -/
+§1 holds because the row obligation is partial: `specTriple` is one of the four columns a `.prog`
+block declares (`assumes`/`ensures`, `resource`, `outcomes`, and lowering).  `Meaning.specSat` is
+the whole obligation, including the `outcomes` conjunct (`specOutcomesOf`), so "the spec is proved"
+means lowered ∧ `ensures` ∧ `resource` ∧ `outcomes`, and the algorithmic claim, which for all three
+papers lives in `outcomes`, is inside the obligation rather than beside it.
 
-/-! ## §5 The repair — the spec now *does* enforce it, and no extra theorem is needed
-
-§2 exists only because the ROW OBLIGATION was partial.  `specTriple` is ONE of the four columns
-a `.prog` block declares (`assumes`/`ensures`, `resource`, `outcomes`, and lowering), and the
-ledger counts it alone — so "122 of 146 proved" has always meant the STATE column.
-
-`Meaning.specSat` is the whole obligation, and on 2026-08-29 it gained the `outcomes` conjunct
-it had been documented as missing (`specOutcomesOf`).  With all four columns in, "the spec is
-proved" MEANS lowered ∧ `ensures` ∧ `resource` ∧ `outcomes` — and the algorithmic claim, which for
-all three papers lives in `outcomes`, is inside the obligation rather than beside it.
-
-AND THE COMPLETED OBLIGATION REJECTS THE EMPTY CIRCUIT.  §2's witness passes `specTriple`; it
-fails `specSat`, and the column that catches it is `resource`: a circuit that does nothing prices
-at zero Toffolis, and every block in the three papers declares a positive count. -/
+The whole obligation rejects the empty circuit.  §1's witness passes `specTriple`; it fails
+`specSat`, and the column that catches it is `resource`: a circuit that does nothing prices at
+zero Toffolis, and every block in the three papers declares a positive count. -/
 
 /-- **A ZERO-TOFFOLI COST FAILS ANY BLOCK THAT DECLARES A TOFFOLI.**  So `Circ.skip` —
 whose cost is zero in every key — cannot satisfy the `resource` column of any of the three papers'

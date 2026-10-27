@@ -44,9 +44,9 @@ open FormalRV.Framework.BaseCom (c_eval c_eval_embedU)
 open FormalRV.QParam
 open FormalRV.QParam.Ex1W
 
--- `sqrt_two_pow` / `sqrt2_half_eq_inv` / `sqrt2_half_pow` MOVED to `Ex1W` (2026-08-26) so
---   the wire-family band could use them.  `export` keeps `FormalRV.QParam.Ex1.<name>`
---   resolving for the two callers outside this file, which cite it fully qualified.
+-- `sqrt_two_pow` / `sqrt2_half_eq_inv` / `sqrt2_half_pow` live in `Ex1W` so the wire-family
+--   band can use them.  `export` makes `FormalRV.QParam.Ex1.<name>` resolve for callers
+--   that cite it fully qualified.
 export FormalRV.QParam.Ex1W (sqrt_two_pow sqrt2_half_eq_inv sqrt2_half_pow)
 
 /-! ## §1. THE GADGET — syntax only

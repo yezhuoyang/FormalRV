@@ -590,10 +590,10 @@ theorem toBaseCom_ctrl_arm {dim : Nat} (aenv' : ArrEnv) (q : GExpr) (b : Circ)
 
 Two theorems above say why lowering `.ctrl` through `control` loses nothing:
 
-* `ucomHasApp3_eq_false` — `control` is lossless on EVERY `BaseUCom`, so controlling on the TARGET
-  loses nothing (`baseUnitary_three_is_empty` is why: the lossy arm's argument type is empty);
-* `ctrlBy_eq_none_of_gateHasToffoli` — the `Gate` route is a total refusal on a Toffoli-carrying
-  body, so no theorem about it changes meaning because the arm does not use it. -/
+* `ucomHasApp3_eq_false` — `control` is lossless on every `BaseUCom`, so controlling on the target
+  loses nothing (`baseUnitary_three_is_empty`: the lossy arm's argument type is empty);
+* `ctrlBy_eq_none_of_gateHasToffoli` — the `Gate` route refuses every Toffoli-carrying body, so
+  the arm does not use it. -/
 
 /-! ### §3.5 `A` — the COHERENCE half, proved; the CLEANLINESS half, not proved here
 

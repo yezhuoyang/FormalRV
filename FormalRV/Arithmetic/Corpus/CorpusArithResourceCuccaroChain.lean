@@ -1719,21 +1719,20 @@ theorem ccCtrlModAddConst_costs_nothing_at_cst_zero :
 
 /-! ## §20 What this file does not close
 
-`cuccaro.prog`'s RESOURCE column is now complete — all 23 gadgets carry a discharged
-`specCostOK`.  Three things remain open and none of them is a resource row:
+All 23 `cuccaro.prog` gadgets carry a discharged `specCostOK`.  Three things remain open, and none
+of them is a resource row:
 
-  1. **The four DECORATION keys.**  `depth`, `toffdepth`, `ops`, `qubits` dispatch to `True` inside
-     `specCostOK`.  Every `trivial` above is a key that is *declared and unchecked*.  Closing them
-     is a change to `QParamSpec` itself, not to this lane, and it is real scoped work.
-  2. **The STATE column.**  `specTriple` for these fifteen is untouched here; the resource column
+  1. The four decoration keys.  `depth`, `toffdepth`, `ops`, `qubits` dispatch to `True` inside
+     `specCostOK`; every `trivial` above is a key that is declared and unchecked.  Closing them is
+     a change to `QParamSpec` itself.
+  2. The state column.  `specTriple` for these fifteen is not addressed here; the resource column
      is independent of it by construction (`Circ.cost?` walks the elaborated `Circ` directly, with
-     no `toBaseCom`, no `Gate`, no basis action), which is exactly why it was reachable first.
-  3. **`specSat`.**  Zero uses repo-wide.  A discharged `specCostOK` plus a discharged `specTriple`
-     is not yet the conjunction the obligation names.
+     no `toBaseCom`, no `Gate`, no basis action).
+  3. `specSat`.  A discharged `specCostOK` plus a discharged `specTriple` is not the conjunction
+     `specSat` names, and `specSat` for these rows is not proved here.
 
-AND ONE STANDING CAVEAT.  The `_resource_is_the_parse` pins are `rfl` against the olean's cached
-parse.  A `.prog` edit does NOT invalidate this olean.  If `cuccaro.prog` changes, touch this file
-or every claim above silently keeps the OLD text — that failure mode has already produced a
-green-and-wrong column elsewhere in this tree. -/
+The `_resource_is_the_parse` pins are `rfl` against the olean's cached parse, and a `.prog` edit
+does not invalidate this olean: if `cuccaro.prog` changes, change this file too, or the pins keep
+checking the old text. -/
 
 end FormalRV.QParamSpec.CorpusArithResourceCuccaroChain

@@ -134,8 +134,7 @@ theorem modmult_eigenstate_combined_eigen_lsb
     = Complex.exp
         (((2 * Real.pi * ((2^i : Nat) : ℝ) * (k.val : ℝ) / (r : ℝ) : ℝ) : ℂ) * Complex.I)
       • modmult_eigenstate_combined a r N n anc k := by
-  -- REFACTORED (2026-06-13): this is now a ONE-LINE instantiation of the
-  -- BASIS-GENERIC `fourierEigenstate_eigen_lsb`.  The orbit basis is
+  -- An instantiation of the basis-generic `fourierEigenstate_eigen_lsb`.  The orbit basis is
   -- `φ_j = |a^j mod N⟩|0⟩_anc`; the single encoding-specific fact is the orbit
   -- shift `uc_eval (f i) · φ_j = φ_{(2^i+j) mod r}` (= the verified
   -- `MultiplyCircuitProperty_acts_on_orbit_basis` + periodicity).  All the

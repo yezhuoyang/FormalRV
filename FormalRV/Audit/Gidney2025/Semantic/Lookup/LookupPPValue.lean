@@ -658,8 +658,8 @@ def lpPPW : Writer :=
 def lpRecEnd : SExpr :=
   SExpr.add (.var "cb") (.sub (.sub (.pow (.lit 2) (.var "a")) (.var "a")) (.lit 1))
 
-/-- SPECTATOR SCOPE (2026-09-16): the register word `z` on the two slices around the record
-band, written FIRST so that the three bands overwrite it (`writeBits` folds left to right). -/
+/-- Spectator scope: the register word `z` on the two slices around the record
+band, written first so that the three bands overwrite it (`writeBits` folds left to right). -/
 def lpSpectLo : Writer := .ketE (.var "z") (.range .q (.lit 0) (.var "cb"))
 def lpSpectHi : Writer := .ketE ((SExpr.var "z").shr lpRecEnd) (.range .q lpRecEnd (.var "dim"))
 def lpSpect : Writer := lpSpectLo.tensor lpSpectHi
@@ -864,14 +864,14 @@ def lpRequires : SProp' :=
 goes red before anything downstream does. -/
 theorem lp_requires : gLookupPPReq.requires = lpRequires := rfl
 
-/-- **THE SEPARATION CLAUSE IS INDEPENDENT OF THE OTHER SEVEN.**
+/-- The separation clause is independent of the other seven.
 
-`ppBase + 2^a ≤ cb` was added to `Gidney2025.prog` on 2026-08-30 because `MxLC_pure_seq` needs
-it.  This exhibits values satisfying every OTHER conjunct and violating it — so the edit changed the
-obligation rather than restating something already there, and a reviewer can see that in one line:
+`Gidney2025.prog`'s `requires` states `ppBase + 2^a ≤ cb` because `MxLC_pure_seq` needs it.  This
+exhibits values satisfying every other conjunct and violating it, so the clause adds to the
+obligation rather than restating something already there:
 `a = W = posStride = 1`, `posBase = 0`, `addrBase = 1`, `ppBase = 2`, `cb = 0`, `dim = 10`.
 
-Without the clause the row is FALSE, not merely unproved: the record band would sit inside the
+Without the clause the row is false, not merely unproved: the record band would sit inside the
 power-product register, and the release would be measuring wires the table loop still reads. -/
 theorem the_separation_clause_is_not_implied :
     ∃ a W addrBase ppBase posBase posStride cb dim : Nat,

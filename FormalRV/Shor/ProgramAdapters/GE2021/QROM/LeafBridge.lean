@@ -356,19 +356,12 @@ theorem toBaseCom_seq3_c_equiv {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off :
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.toBaseCom_seq3_c_equiv
 /-! ## §6. Loop lowering on the density rail
 
-`CircBaseComGateFragment.toGate_forRange_foldl` characterises a loop's `toGate?`.  The `toBaseCom`
-twin was absent, and every measured loop needs it — the shipped unlookup's X-basis measurement sweep
-and its outcome-conditioned reset are both `forRange`s that do NOT lower through `toGate?` at all
-(they contain `measure` / `cif`), so the `Gate` route is unavailable for them. -/
-
-/-! **DUPLICATES REMOVED 2026-07-30.**  This section used to define `toBaseCom_forRange_foldl` and
-`toBaseCom_forRangeDown_foldl`.  Both ALREADY EXISTED, with identical statements and the same proof
-shape, as `CircBaseComBridge.toBaseCom_forRange_foldl` (`CircBaseComBridge.lean:171`) and
-`CircBaseComBridge.toBaseCom_forRangeDown_foldl` (`:233`) — which this module transitively imports.
-
-I wrote the second copies without grepping first.  Use the `CircBaseComBridge` ones; they are the
-canonical home (that module owns the `Circ → BaseCom` lowering) and `CircBaseComGateFragment.lean:631`
-already depended on them. -/
+`CircBaseComGateFragment.toGate_forRange_foldl` characterises a loop's `toGate?`; the `toBaseCom`
+twins are `CircBaseComBridge.toBaseCom_forRange_foldl` and
+`CircBaseComBridge.toBaseCom_forRangeDown_foldl`, which this module imports transitively.  Every
+measured loop needs them: the unlookup's X-basis measurement sweep and its outcome-conditioned
+reset are both `forRange`s that do not lower through `toGate?` at all (they contain `measure` /
+`cif`). -/
 
 /-! ## §7. MEASUREMENT DEFERRAL — a gate that misses the measured wire commutes with it
 

@@ -8,8 +8,7 @@ This module proves that each level gate of the Cain–Xu carry-lookahead tree to
 `pLevelGate_gIn`, `gLevelGate_gIn` and `cLevelGate_gIn` are the `gIn` twins of the `*_wellTyped` lemmas of
 `QclaCarry`, the same walk with an arbitrary predicate in place of `· < dim` and the same band-fit
 hypotheses `hbf`/`hzf`/`hxf`. `WindowLocal.ofGIn` (`GateLocality`) turns any `gIn` into both halves of
-`WindowLocal`. The whole-tree, composite and `qclaInPlace` windows and the anti-vacuity check (§1, §3-§4)
-are not proved in this module.
+`WindowLocal`. The whole-tree, composite and `qclaInPlace` windows are not proved in this module.
 
 ## Why the window matters
 
@@ -32,13 +31,6 @@ open FormalRV.Arithmetic
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.QParamSpec.CallFrame
-
-/-! ## §1  The three bands as a window
-
-`qcWin n qb st qz qx` is the union of the carry tree's three bands, written per wire because they
-are three STRIDED/CONTIGUOUS ranges at unrelated bases and not one interval.  The `qz` band runs
-to `n` INCLUSIVE (it is `n+1` wires wide: the carry word has a top bit); the other two are strict.
-That off-by-one is the artifact's, and `qcEnc`/`qcZBand` both carry it. -/
 
 /-! ## §2  ONE LEVEL AT A TIME — the `gIn` twin of each `*_wellTyped` -/
 
@@ -176,24 +168,6 @@ theorem cLevelGate_gIn (P : Nat → Prop) (n qb st qz qx m : Nat)
       · rw [show qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k
             = qz + 2 ^ (t + 1) * (2 * (1 + k) + 1) from by rw [hpow]; ring]
         exact hzf _ hodd
-
-/-! ## §3b  THE COMPOSITES — `qclaCompute` / `qclaComputeInv` add the `qa` band to the window
-
-`computeGate` / `computeInvGate` are `carry ⨾ cxLevel ⨾ ccxLevel`, and the two `Level` stages read
-`qa`.  So their window is `qcWin` PLUS the `qa` band — which is what `qclaInPlace` (CX-2) needs in
-order to let its own extra wires ride. -/
-
-/-! ## §3c  `qclaInPlace` — eight stages, the same four bands
-
-Every stage is a level family or a composite already covered above, and every one of them runs at
-width `n` or `n − 1`, so the window is again `cmpWin`.  This is what CX-3 (`qclaPieceAddC`) needs:
-there the callee's four bands EXACTLY cover the caller's three, so the window is everything the
-caller names and nothing rides — but `hloc` is still required, and this is it. -/
-
-/-! ## §4  ANTI-VACUITY — the window is not everything
-
-If `qcWin` were `True` the locality lemma would say nothing.  It is not: with `n = 2`, `qb = 0`,
-`st = 1`, `qz = 10`, `qx = 20` the wire `5` is in no band. -/
 
 #verify_clean FormalRV.Audit.CainXu2026.SemanticProof.pLevelGate_gIn
 #verify_clean FormalRV.Audit.CainXu2026.SemanticProof.gLevelGate_gIn

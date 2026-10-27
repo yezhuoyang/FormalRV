@@ -799,7 +799,7 @@ theorem ge2021Unlookup_refutes_a_release_blind_meas (dim Wv wv tOffv : Nat)
   simp only [unlookCost, measUnlookN] at h2
   omega
 
--- §19 — the root of the remaining chain (2026-08-25)
+-- §19 — the root of the remaining chain
 #print axioms halfLo_value
 #print axioms halfHi_value
 #print axioms toffPP_value_gen
@@ -1452,7 +1452,7 @@ theorem gLaRunwayAt_refutes_a_qrom_table_blind_cost (dim wv Wv b g p tOffv : Nat
   simp only [laRunwayCost, cliffLookupAddN] at h2
   omega
 
--- §20 — the lookup addition, over TWO tables (2026-08-25)
+-- §20 — the lookup addition, over two tables
 #print axioms evalF_app6_unfold
 #print axioms toffQROM_value_gen
 #print axioms measQROM_value_gen
@@ -1859,14 +1859,6 @@ theorem gModExpIdealLoaded_resource_is_the_parse :
          .app "measLaChain"
            [.var "wExp", .var "wMul", .var "W", .var "numMults", .var "numWinMul"]) ] := rfl
 
-/-! ### §23g Concrete modular-exponentiation resource example
-
-At one multiplication and four windows, the resource calculation is exactly two passes:
-t = 616, toff = 88, cliff = 616, and meas = 48. The historical parameters use
-bits = 4, gSep = pieceLen = 2, ctrl = 54, and cb = 0; in particular they violate
-the current ctrl < cb requirement. These are nonzero resource-column witnesses, not
-semantic precondition certificates or correctness proofs for modular exponentiation. -/
-
 /-! ### §23h The negative controls -/
 
 theorem gModExpIdealLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
@@ -1883,7 +1875,7 @@ theorem gModExpIdealLoaded_sees_the_table :
     modExpCliffN 1 1 3 4 2 2 1 4 8 (fun j => (7 * j + 3) % 8) = 568
       ∧ modExpCliffN 1 1 3 4 2 2 1 4 8 (fun _ => 0) = 536 := ⟨by decide, by decide⟩
 
--- §23 — the modular-exponentiation chain (2026-08-25)
+-- §23 — the modular-exponentiation chain
 #print axioms evalF_app7_unfold
 #print axioms evalF_app9_unfold
 #print axioms gMultiplicationRwLoaded_defines
@@ -1894,5 +1886,3 @@ theorem gModExpIdealLoaded_sees_the_table :
 #print axioms gModExpIdealLoaded_sees_the_table
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
-
--- reparse-2026-08-29

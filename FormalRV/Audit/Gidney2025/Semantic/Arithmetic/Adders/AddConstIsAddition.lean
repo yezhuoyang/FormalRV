@@ -267,51 +267,13 @@ theorem condAddAll_eq_condAddGate_off_carry (J P flag : Nat)
 theorem gLoop2Step_flag_not_carry (n : Nat) : ∀ m, 3 * n + 1 ≠ carry_idx m := by
   intro m; unfold carry_idx; omega
 
-/-! ## §8 ✅ resolved (2026-08-28) — `BQAlgo.condAddGate_state_eq_tight`
+/-! ## §8 The Nat reading of §7
 
-WHAT FOLLOWS IS THE ORIGINAL BLOCKER NOTE, KEPT BECAUSE THE DIAGNOSIS WAS RIGHT AND THE ROUTE
-IT PREDICTED IS NOT THE ONE THAT WORKED.  The fix did NOT weaken the five lemmas under `hflagIdx`.
-It observed instead that at a KNOWN flag value the masked prep IS the unmasked one
-(`masked_is_const_flag_true` / `masked_is_id_flag_false`), which collapses the conditional gate
-onto `addConstGate` -- whose `_state_eq_general` carries no flag hypothesis at all.  The only
-place the tight `WellTyped (3*bits)` is needed is the final commute, and
-`RippleCarryAdder/UncomputeCascade/WellTypedTight.lean` supplies it (the adder's span is exactly
-`3*bits`, measured).  So "two of the five are unchecked" never had to be settled.
-
---- original note follows ---
-
-## §8 (was) THE NAT READING OF §7 IS **BLOCKED**, AND ON A HYPOTHESIS THAT IS OFF BY ONE
-
-§5 read `addConstGate`'s target register through `addConstGate_state_eq_general`, which carries no
-constraint beyond `x, D < 2^bits`.  The conditional mirror, `conditionalAddConstGate_state_eq`,
-carries one more:
-
-    hflagIdx : adder_n_qubits bits <= flagIdx        i.e.  3*bits + 2 <= flagIdx
-
-and `gLoop2Step` calls `conditionalAddPNC(n, 3*n+1, ...)`, so `bits = n` and `flagIdx = 3*n+1`.
-**ONE BELOW THE BOUND.**  That is not an accident of our port: the flag IS `target_idx n`, the very
-bit `l2fix` tests, so it necessarily sits inside `adder_n_qubits n`.
-
-THE BOUND LOOKS CONSERVATIVE, NOT NECESSARY -- but that is a hypothesis, not a finding:
-
-  * `conditionalAddConstGate_preserves_above_not_flag` already needs only `3 * bits <= p`.
-  * `prepareMaskedConstRead_yields_input_F` -- the substantive step, masked prep at a KNOWN flag
-    value IS the unmasked prep -- needs only `∀ j < bits, flagIdx ≠ read_idx j`, and `3*n+1` is
-    never `3*j`.
-  * `Gate.WellTyped (flagIdx + 1) ...`, the first conjunct of `conditionalAddConstGate_clean`,
-    holds at `flagIdx = 3*n+1` exactly (`3*n+2 = adder_n_qubits n`).
-
-So the route is: re-assemble `_state_eq` at `3*bits + 1 <= flagIdx` via
-`applyNat_commute_update_above_dim` + `addConstGate_state_eq_general`, which needs the patched
-adder at `Gate.WellTyped (3*bits)` -- TIGHTER than the shipped
-`gidney_adder_full_faithful_no_measurement_patched_wellTyped`, which is stated at
-`adder_n_qubits bits`.  Three sub-gate `wellTyped` lemmas would have to be restated.
-
-DO NOT ASSUME THE WEAKENING GOES THROUGH -- five lemmas carry `hflagIdx` and only three have
-been checked.  Numerical evidence is also NOT available by the usual route: `conditionalAddConstGate`
-is built from `gidney_adder_full_faithful_no_measurement_patched`, which `#eval` cannot compute in
-reasonable time (see the note in §V).  Test it through `maCondAddG` instead -- proved equal by
-`maCondAddG_applyNat` and built from the corpus `gidAdderG`, which does evaluate. -/
+The Nat reading is `FormalRV.Arithmetic.condAddGate_state_eq_tight` (`CondAddTightFlag`). At a known
+flag value the masked preparation is the unmasked one (`masked_is_const_flag_true` /
+`masked_is_id_flag_false`), which reduces the conditional gate to `addConstGate`, whose
+`_state_eq_general` carries no flag hypothesis; the tight `WellTyped (3*bits)` for the final commute
+comes from `RippleCarryAdder/UncomputeCascade/WellTypedTight.lean`. -/
 
 /-! ## §9 OFF THE **IN-BAND** CARRIES — the form a real flag placement needs
 

@@ -107,9 +107,9 @@ theorem compatibility_clause_of_callees (de : DefEnv) (F : Nat) (c : Ctx) :
          exact hp.2.2.2.2.2.2.2)
       | obtain ⟨hfield, hreq⟩ := hreq
 
-/-- Discharge the actual caller clause from the canonical top guard. Since 2026-09-30 the top
-guard states the clause itself (propagated verbatim from `spec gApproxModexp`, together with
-`W3a*w3 ≤ cl` in place of `cl ≤ W3a*w3`), so it is read off the per-prime conjunct. -/
+/-- Discharge the actual caller clause from the canonical top guard. The top guard states the
+clause itself (propagated verbatim from `spec gApproxModexp`, together with `W3a*w3 ≤ cl`), so it
+is read off the per-prime conjunct. -/
 theorem compatibility_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (_hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (htop : SProp'.holds gDefs

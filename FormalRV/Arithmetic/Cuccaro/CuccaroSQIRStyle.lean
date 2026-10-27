@@ -105,7 +105,7 @@ theorem sqir_modmult_anc_diff_from_lean_placeholder (n : Nat) :
 
 /-! ## Local at-position semantics for `cuccaro_MAJ_inv`.
 
-Analogous to the Tick 41 `cuccaro_MAJ_at_*` lemmas for `cuccaro_MAJ`. -/
+Analogous to the `cuccaro_MAJ_at_*` lemmas for `cuccaro_MAJ` (`CuccaroCorrectness`). -/
 
 /-- **MAJ_inv at the `a` wire.**  Composes CCX, CX c a, CX c b
 left-to-right; at position a only the CX c a step writes a new value. -/
@@ -765,36 +765,5 @@ theorem sqir_style_compareConst_candidate_wellTyped_sqir_dim
         (sqir_style_compareConst_candidate bits q_start N flagPos) :=
   sqir_style_compareConst_candidate_wellTyped bits q_start N flagPos
     (sqir_modmult_rev_anc bits) h_workspace h_flag h_distinct
-
-/-! ## Status note (Tick 49).
-
-Landed:
-- Discovery: SQIR's actual `modmult_rev_anc = 3 * n + 11`, much
-  larger than the Lean placeholder `2 * n + 1`. This means the
-  "exact-budget" framing of Ticks 41-48 was based on a too-tight
-  Lean placeholder.
-- `cuccaro_MAJ_inv`, `cuccaro_maj_chain_inv` definitions.
-- WellTyped for both.
-- `sqir_style_compareConst_candidate`: gate matching SQIR's
-  `comparator01` structure, parameterized by external flag position.
-- `sqir_style_compareConst_candidate_wellTyped`: WellTyped.
-
-NOT YET landed (next-tick work):
-- Local MAJ inverse identity: `MAJ ; MAJ_inv = id` (per position).
-  The proof requires either (a) computing the six-gate composition
-  symbolically with case analysis over (q, a, b, c) and Boolean
-  cases on `f a, f b, f c`, or (b) building `cuccaro_MAJ_inv_at_*`
-  lemmas analogous to `cuccaro_MAJ_at_*` from Tick 41.
-- Chain inverse identity (by induction on n using the local).
-- Workspace-restoration theorem for the SQIR-style candidate.
-- Flag-copy theorem.
-- Connection to the actual SQIR axiom dimension (would require
-  changing `modmult_rev_anc` Lean def to `3 * n + 11`, propagating
-  the change through `f_modmult_circuit`'s type).
-
-The current Lean infrastructure is now compatible with the SQIR
-construction once the budget mismatch is resolved at a higher
-level (either fix the Lean placeholder, or build a tighter custom
-modular multiplier). -/
 
 end FormalRV.Arithmetic

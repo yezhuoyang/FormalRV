@@ -304,13 +304,10 @@ ZERO when they do not. -/
 /-- **THE ANCHOR.**  `.cif` lowers to a `Com.meas` with an empty `else` branch — by `rfl`, so
     the leaf below is about the real language rather than a lookalike primitive.
 
-    **CLAIM RESTATED 2026-08-17 — THE GUARD WIRE LOST ITS `off`.**  The right-hand side used to
-    read `Com.meas (off + c.eval env aenv) B Com.cskip`.  `.cif`'s guard is a RECORD SLOT, and
-    `GateLangLower.lean`'s `.cif` arm no longer shifts it by `off` (matching `Circ.runAt`, whose
-    record reads are `rd s.c (c.eval env aenv)` while its qubit reads are `rd s.q (off + …)`).  The
-    guard index is therefore `c.eval env aenv`, FULL STOP — the body's wires still shift, the guard
-    does not.  ⇒ At `off = 0` the two readings coincide, which is why no downstream diagonal
-    theorem changed value; at `off ≠ 0` the old statement named the WRONG WIRE. -/
+    The guard index is `c.eval env aenv`, not shifted by `off`: `.cif`'s guard is a record slot,
+    and `GateLangLower.lean`'s `.cif` arm does not shift it (matching `Circ.runAt`, whose record
+    reads are `rd s.c (c.eval env aenv)` while its qubit reads are `rd s.q (off + …)`).  The body's
+    wires shift; the guard does not. -/
 theorem cif_lowers_to_meas (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (c : GExpr) (b : Circ) (B : BaseCom dim)
     (hb : b.toBaseCom aenv dim env off = some B) :
@@ -652,10 +649,8 @@ def ventCellCirc (mE tE : GExpr) : Circ := Circ.cif mE (Circ.Z tE)
 /-- The cell lowers to exactly `ventCellCom`.  `Circ.Z` is `Rz _ 0`, which the lowering sends to
     the angle `−π/2^0`; the `norm_num` is what identifies that with `−π`.
 
-    **CLAIM RESTATED 2026-08-17 — THE GUARD COORDINATE LOST ITS `off`** (`cif_lowers_to_meas`).
-    The pair used to be `(off + mE.eval, off + tE.eval)`; it is now `(mE.eval, off + tE.eval)`.
-    The vent's guard is a RECORD SLOT and its `Z` target is a QUBIT, and the two index spaces shift
-    differently — which is exactly the asymmetry the old statement hid by shifting both. -/
+    The pair is `(mE.eval, off + tE.eval)` (`cif_lowers_to_meas`): the vent's guard is a record
+    slot and its `Z` target is a qubit, and the two index spaces shift differently. -/
 theorem ventCellCirc_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (mE tE : GExpr) :
     (ventCellCirc mE tE).toBaseCom aenv dim env off
@@ -671,10 +666,8 @@ theorem ventCellCirc_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
   rw [hz]
   rfl
 
-/-- **THE LOOP LOWERS TO THE CHAIN**, via `toBaseCom_forRange_foldl_mem`.
-
-    CLAIM RESTATED 2026-08-17: the guard coordinate of every cell lost its `off`, inherited from
-    `ventCellCirc_toBaseCom`. -/
+/-- **The loop lowers to the chain**, via `toBaseCom_forRange_foldl_mem`.  As in
+    `ventCellCirc_toBaseCom`, the guard coordinate of every cell is not shifted by `off`. -/
 theorem ventLoop_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (vb : String) (hiE mE tE : GExpr) :
     (Circ.forRange vb (.lit 0) hiE (ventCellCirc mE tE)).toBaseCom aenv dim env off
@@ -699,9 +692,8 @@ theorem ventLoop_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat
     ⇒ This is the feed-forward tier's missing postcondition form, delivered at the gadget the paper
     calls optimization #4 (py:297-298 `qpu.cz(Q_helper, phase_mask)`).
 
-    CLAIM RESTATED 2026-08-17: the guard wire of each cell is `mE.eval …` (a RECORD SLOT, not
-    shifted by `off`) while the `Z` target stays `off + tE.eval …`.  The wire hypothesis moved with
-    it — it now demands `mE.eval … < dim`, which is a DIFFERENT condition, not a weaker one. -/
+    The guard wire of each cell is `mE.eval …` (a record slot, not shifted by `off`) while the `Z`
+    target is `off + tE.eval …`, so the wire hypothesis demands `mE.eval … < dim`. -/
 theorem ventLoop_pair (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (vb : String) (hiE mE tE : GExpr)
     (hwire : ∀ k, k < hiE.eval env aenv →
@@ -738,10 +730,9 @@ theorem update_false_of_false (f : Nat → Bool) (j : Nat) (h : f j = false) :
     lowering arms emit when the record slot IS the measured wire (`CircMeasuredRailBridge.resetCell`)
     — clears the wire on both sides and keeps the block exactly when the two labels agreed on it.
 
-    NEW (2026-08-17).  It exists because `Circ.measure q q` now lowers to this SINGLE node: the
-    reset used to live in the trailing `cif`, so the pair rail used to reach `mz` through
-    `measure_pair` + `cif_pair_channel`.  `measure_pair` is still true and still stated (it is the
-    bare `Com.meas n cskip cskip`), it is simply no longer the image of a `Circ` constructor. -/
+    `Circ.measure q q` lowers to this single node, so the pair rail reaches `mz` through this
+    cell.  `measure_pair` is about the bare `Com.meas n cskip cskip`, which is not the image of a
+    `Circ` constructor. -/
 theorem resetCell_pair (dim j : Nat) (hj : j < dim) (f g : Nat → Bool) :
     c_eval (FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.resetCell dim j)
         (outerOf dim f g)
@@ -897,46 +888,36 @@ theorem mzChan_mxChanX_agree_on_pairs (dim j : Nat) (hj : j < dim) (f g : Nat �
           (outerOf dim f g) := by
   rw [mxChanX_pair dim j hj f g, mzChan_pair dim j hj f g]
 
-/-! ## §6e. The `mx_rz` cell — closed, and the answer reversed on 2026-08-17
+/-! ## §6e. The `mx_rz` cell
 
-`mxRzCell q P = H q ; measure q q ; cif q (P ; X q)` is the paper's release with a DIAGONAL PHASE
-FIXUP `P` in the classical branch — the cell `lookupPP` and `ventPhaseup` actually use.
+`mxRzCell q P = H q ; measure q q ; cif q (P ; X q)` is the paper's release with a diagonal phase
+fixup `P` in the classical branch — the cell `lookupPP` and `ventPhaseup` use.
 
-Everything it needs already exists.  `dPhase_dFrag` and `pSafe_dSafe` are the two members of the
-`dPhase → …` family already in `CircMzFragment`; §6e adds the third (`dPhase_dRev`) and then reads
-the phase off §5.  No projector algebra, no new induction, and `mxRzCell_channel_pureOf`'s own proof
+`dPhase_dFrag` and `pSafe_dSafe` are two members of the `dPhase → …` family in `CircMzFragment`;
+§6e adds the third (`dPhase_dRev`) and reads the phase off §5.  `mxRzCell_channel_pureOf`'s proof
 skeleton is reused for the lowering.
 
-**CLAIM REVERSED — §6e USED TO SAY THE ANSWER DIFFERS FROM §6c/§6d.  IT NO LONGER DOES.**
-
-The old headline was: the coefficient is `½(1 + ε_f·ε_g·ω(f₁)·conj(ω(g₁)))`, vanishing only when `f`
-and `g` differ ONLY at the released wire, so the release carries a relative phase forward.  ⇒ **That
-statement is FALSE of the shipped cell under the current lowering, and it is false for a structural
-reason, not an arithmetic one.**
-
-`Circ.measure q c` now writes the outcome onto RECORD SLOT `c` (`GateLangLower.lean`'s `.measure`
+`Circ.measure q c` writes the outcome onto record slot `c` (`GateLangLower.lean`'s `.measure`
 arm).  `mxRzCell` aliases its slot to its own qubit (`measure q q`), so at `off = 0` the record wire
-IS the measured wire and the write is a RESET: the first node already drives the guard to `0`, and
-the trailing `cif q (P ; X q)` — fixup and all — **never fires**.  The cell's pair channel is
-therefore EXACTLY `mzChan`'s, `[f j = g j]·|f[j:=0]⟩⟨g[j:=0]|`, with no `ω` in it at all
-(`mxRzCell_pair`, `mxRzCell_pair_agrees_with_mzChan`).
+is the measured wire and the write is a reset: the first node drives the guard to `0`, and the
+trailing `cif q (P ; X q)`, fixup and all, never fires
+(`mxRzCell_fixup_is_guarded_by_its_own_reset`).  The cell's pair channel is that of `mzChan`,
+`[f j = g j]·|f[j:=0]⟩⟨g[j:=0]|`, with no `ω` in it.
 
-This is the pair-strength half of the divergence `CircMzFragment` §6c point 3 already records on the
-diagonal: `Circ.runAt` keeps its record in a separate classical store and DOES run the fixup, so the
-two rails disagree on this ALIASED cell.  The diagonal could not see the disagreement (`P` is a
-`dPhase` circuit and fixes every basis state either way); the pair rail can, and the answer is that
-on the `toBaseCom` rail the fixup contributes nothing.  ⇒ The honest ∀-record cell is
-`Circ.mzInto q rec`, and a phase-carrying release must be written with it.
+This is the pair-strength half of the divergence `CircMzFragment` §6c point 3 records on the
+diagonal: `Circ.runAt` keeps its record in a separate classical store and does run the fixup, so
+the two rails disagree on this aliased cell.  The diagonal cannot see the disagreement (`P` is a
+`dPhase` circuit and fixes every basis state either way); the pair rail can.  ⇒ A phase-carrying
+release must be written with `Circ.mzInto q rec`.
 
-**AND THE `off` ARGUMENT IS GONE.**  At `off ≠ 0` the qubit is `off + q` and the record slot is
-`q` — different wires — so the cell's output is a genuine two-label MIXTURE (see the closing remark
-of this section) and no `κ • |f'⟩⟨g'|` statement of any coefficient survives.  Stated at `off = 0`,
-which is the whole of its true domain, exactly as `CircMeasuredRailBridge` §4 does for `Circ.mz`.
+At `off ≠ 0` the qubit is `off + q` and the record slot is `q` — different wires — so the cell's
+output is a two-label mixture (see the closing remark of this section) and no `κ • |f'⟩⟨g'|`
+statement of any coefficient holds.  The cell is stated at `off = 0`, as `CircMeasuredRailBridge`
+§4 does for `Circ.mz`.
 
-The two coefficient theorems the old headline rested on (`mxRzCell_kills_wire_only_disagreement`,
-`mxRzCell_does_not_dephase_in_general`) are KEPT and are still true — they are facts about the
-`½(1 + ε_f·ε_g·ω·conj ω)` FORMULA.  They are simply no longer facts about the shipped aliased cell;
-they describe the channel a record-honest release (`mzInto`) would have. -/
+The two coefficient theorems `mxRzCell_kills_wire_only_disagreement` and
+`mxRzCell_does_not_dephase_in_general` are facts about the `½(1 + ε_f·ε_g·ω·conj ω)` formula, the
+channel a release with a separate record slot (`mzInto`) would have, not about the aliased cell. -/
 
 /-- A phase network is REVERSIBLE.  Mirrors `dPhase_dFrag` arm for arm; it is the member of that
     family the pair rail needs and the only one that was missing. -/

@@ -26,7 +26,7 @@ namespace FormalRV.BQCode
 
 open Matrix Complex
 
-/-! ## Pauli.toMatrix — single-qubit matrix interpretation (Iter 151, 2026-05-13)
+/-! ## Pauli.toMatrix — single-qubit matrix interpretation
 
     The four single-qubit Paulis as 2×2 complex matrices, using
     the standard textbook convention:
@@ -35,9 +35,7 @@ open Matrix Complex
     - Y = !![0, -i; i, 0] (bit-flip + phase)
     - Z = !![1, 0; 0, -1] (phase-flip)
 
-    Foundation for the operational tightening of `apply_PPM`
-    and `apply_surgery_with_corrections` (Iter 145-148
-    placeholders). Future Iter 153 lifts this to PauliString via
+    `PauliString.toMatrix` lifts this to a Pauli string by
     Kronecker product. -/
 
 /-- Single-qubit Pauli matrix interpretation in `Matrix (Fin 2) (Fin 2) ℂ`. -/
@@ -75,11 +73,10 @@ example :
   unfold Pauli.toMatrix
   refine ⟨rfl, rfl⟩
 
-/-! ## Pauli.mul ↔ matrix-mul consistency checks (Iter 152, 2026-05-13)
+/-! ## Pauli.mul ↔ matrix-mul consistency checks
 
-    Verify that the inductive `Pauli.mul` (Iter 30 area) agrees
-    with the matrix-multiplication of `Pauli.toMatrix` (Iter 151)
-    on specific entries. These act as structural consistency
+    Verify that the inductive `Pauli.mul` agrees with the
+    matrix-multiplication of `Pauli.toMatrix` on specific entries. These act as structural consistency
     checks: they confirm the inductive Pauli phase convention
     matches the standard textbook matrix convention.
 
@@ -134,12 +131,11 @@ example : (Pauli.toMatrix .Z * Pauli.toMatrix .X) 0 1 = 1 := by
   unfold Pauli.toMatrix
   simp [Matrix.mul_apply, Fin.sum_univ_two]
 
-/-! ### Y-involving consistency checks (Iter 155, 2026-05-13)
+/-! ### Y-involving consistency checks
 
-    Extends Iter 152's 8 entry-wise checks with Y-involving cases:
+    Extends the 8 entry-wise checks above with Y-involving cases:
     Y·Y = I (Pauli involution), Y·X = posI Z (i.e., +i Z),
-    Y·Z = posI X (i.e., +i X). These are the "missing" pairs from
-    the Iter 152 selection. -/
+    Y·Z = posI X (i.e., +i X). -/
 
 /-- **Y * Y = I at diagonal (0,0)**: Pauli involution `Y² = I`.
     Direct entry check via matrix-mul + Fin sum. Inductive: `Pauli.mul
@@ -189,7 +185,7 @@ example : (Pauli.toMatrix .Y * Pauli.toMatrix .Z) 0 1 = Complex.I := by
   unfold Pauli.toMatrix
   simp [Matrix.mul_apply, Fin.sum_univ_two]
 
-/-! ## PauliString.toMatrix — multi-qubit lift (Iter 153, 2026-05-13)
+/-! ## PauliString.toMatrix — multi-qubit lift
 
     Lift `Pauli.toMatrix` to a `PauliString` (= `List Pauli`) by
     iterated Kronecker product:
@@ -197,15 +193,12 @@ example : (Pauli.toMatrix .Y * Pauli.toMatrix .Z) 0 1 = Complex.I := by
           = Pauli.toMatrix P_0 ⊗ Pauli.toMatrix P_1 ⊗ ... ⊗ Pauli.toMatrix P_{n-1}
     yielding a `Matrix (Fin (2^n)) (Fin (2^n)) ℂ`.
 
-    **Status**: signature committed, body SORRIED. The
-    dependent-type issue is real — Mathlib's `Matrix.kroneckerMap`
-    produces `Matrix (m × m') (n × n')`, but we want
-    `Matrix (Fin (2^(k+1))) (Fin (2^(k+1)))` which requires a
-    `Fin (2 × 2^k) ↔ Fin (2^(k+1))` reindex. Future tick (likely
-    Iter 156 or later) implements via `Matrix.reindex` +
-    `finProdFinEquiv`. -/
+    Mathlib's `Matrix.kroneckerMap` produces `Matrix (m × m') (n × n')`,
+    and `Matrix (Fin (2^(k+1))) (Fin (2^(k+1)))` needs a
+    `Fin (2 × 2^k) ↔ Fin (2^(k+1))` reindex, done with `Matrix.reindex`
+    and `finProdFinEquiv`. -/
 
-/-- **Multi-qubit Pauli string as matrix** (Iter 274, 2026-05-14):
+/-- **Multi-qubit Pauli string as matrix**:
     a `Matrix (Fin (2^n)) (Fin (2^n)) ℂ` representing the iterated
     Kronecker product of single-qubit Pauli matrices.
 
@@ -218,8 +211,8 @@ example : (Pauli.toMatrix .Y * Pauli.toMatrix .Z) 0 1 = Complex.I := by
     either way; downstream operational claims compose with this
     convention.
 
-    Foundation for the operational tightening of `apply_PPM`
-    (currently a `rfl`-placeholder identity on `LogicalState_4_2_2_pair`). -/
+    `apply_PPM` is a placeholder identity on `LogicalState_4_2_2_pair`
+    and does not use it. -/
 noncomputable def PauliString.toMatrix : (P : PauliString) →
     Matrix (Fin (2 ^ P.length)) (Fin (2 ^ P.length)) ℂ
   | [] => 1
@@ -227,15 +220,15 @@ noncomputable def PauliString.toMatrix : (P : PauliString) →
     Matrix.reindex finProdFinEquiv finProdFinEquiv
       (Matrix.kroneckerMap (· * ·) (PauliString.toMatrix ps) p.toMatrix)
 
-/-! ### `PauliString.toMatrix` basic properties (Iter 275, 2026-05-14)
+/-! ### `PauliString.toMatrix` basic properties
 
     Sanity lemmas validating the recursive Kronecker definition:
     - Empty list gives the 1×1 identity matrix.
     - Cons unfolds to reindex(kroneckerMap(rest, head)).
 
-    These are `rfl`-proofs; their existence establishes that the
-    `noncomputable def` from Iter 274 is structurally well-formed
-    (no hidden universe / metavariable issues). -/
+    These are `rfl`-proofs; they show that the `noncomputable def`
+    `PauliString.toMatrix` is structurally well-formed (no hidden
+    universe / metavariable issues). -/
 
 /-- **Empty Pauli string is the 1×1 identity matrix.** -/
 theorem PauliString.toMatrix_nil :
@@ -251,7 +244,7 @@ theorem PauliString.toMatrix_cons (p : Pauli) (ps : PauliString) :
           (Matrix.kroneckerMap (· * ·) (PauliString.toMatrix ps) p.toMatrix) :=
   rfl
 
-/-- **Pauli.I as 2×2 matrix is the identity** (Iter 277, 2026-05-14).
+/-- **Pauli.I as 2×2 matrix is the identity**.
     Bridges the `Pauli.I` enum constructor to Mathlib's `(1 : Matrix
     (Fin 2) (Fin 2) ℂ)`. Useful for downstream proofs that need to
     fold strings of all-`Pauli.I` into the n-qubit identity. -/
@@ -260,12 +253,12 @@ theorem Pauli.toMatrix_I_eq_one :
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
 
-/-- **All-`Pauli.I` PauliString as matrix is the identity** (Iter 278).
+/-- **All-`Pauli.I` PauliString as matrix is the identity**.
     `PauliString.toMatrix (List.replicate n .I) = 1`, where the `1`'s
     type is the implied `Matrix (Fin (2^(List.replicate n .I).length))
     ... ℂ`. Proof by induction on `n`, using:
-    - `_nil` (Iter 275) for the base.
-    - `_cons` (Iter 275) + IH + `Pauli.toMatrix_I_eq_one` (Iter 277).
+    - `_nil` for the base.
+    - `_cons` + IH + `Pauli.toMatrix_I_eq_one`.
     - `Matrix.kroneckerMap_one_one`: kroneckerMap of two identities
       is identity (for multiplicative `f` with zero/one preservation).
     - `Matrix.submatrix_one`: submatrix of identity by an injective
@@ -281,7 +274,7 @@ theorem PauliString.toMatrix_replicate_I (n : Nat) :
     rw [Matrix.reindex_apply]
     exact Matrix.submatrix_one finProdFinEquiv.symm finProdFinEquiv.symm.injective
 
-/-- **Each Pauli matrix is an involution** (Iter 279): `P · P = I` for
+/-- **Each Pauli matrix is an involution**: `P · P = I` for
     every `p : Pauli`. Direct case analysis with `Matrix.mul_apply` +
     `Fin.sum_univ_two` to expand the 2×2 product and `simp` for the
     complex arithmetic (`Complex.I * Complex.I = -1`, etc.).
@@ -294,9 +287,9 @@ theorem Pauli.toMatrix_mul_self (p : Pauli) :
   cases p <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     simp [Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_two]
 
-/-- **PauliString is matrix-level involution** (Iter 280, 2026-05-14):
+/-- **PauliString is matrix-level involution**:
     `P.toMatrix * P.toMatrix = 1` for any `P : PauliString`. Lifts the
-    single-qubit Pauli involution (Iter 279) to n qubits via the
+    single-qubit Pauli involution (`Pauli.toMatrix_mul_self`) to n qubits via the
     `Matrix.kroneckerMap` recursion.
 
     **Why it matters**: the PPM projector `(I ± P)/2` is idempotent
@@ -308,7 +301,7 @@ theorem Pauli.toMatrix_mul_self (p : Pauli) :
 
     **Proof structure** (induction on the list):
     - Base `nil`: `toMatrix [] = 1`, so `1 * 1 = 1` by `one_mul`.
-    - Step `cons p ps`: unfold via `toMatrix_cons` (Iter 275) and
+    - Step `cons p ps`: unfold via `toMatrix_cons` and
       `reindex_apply`, then:
       - `Matrix.submatrix_mul_equiv` to combine the two submatrix
         products into a single submatrix of the inner product.
@@ -344,7 +337,7 @@ theorem PauliString.toMatrix_mul_self (P : PauliString) :
         Matrix.kroneckerMap_one_one (· * ·) zero_mul mul_zero (one_mul 1)]
     exact Matrix.submatrix_one _ finProdFinEquiv.symm.injective
 
-/-- **Single-qubit Pauli commutation at the matrix level** (Iter 281):
+/-- **Single-qubit Pauli commutation at the matrix level**:
     if `commutes p q = true` (Pauli-algebra commutation), then the
     matrix products commute: `p.toMatrix * q.toMatrix = q.toMatrix *
     p.toMatrix`. Proof by 16-case analysis (`cases p <;> cases q`).
@@ -370,14 +363,14 @@ theorem Pauli.toMatrix_comm_of_commutes (p q : Pauli)
     (ext i j; fin_cases i <;> fin_cases j <;>
       simp [Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_two])
 
-/-- **PPM projector idempotency (algebraic form, multi-qubit)** (Iter 282).
+/-- **PPM projector idempotency (algebraic form, multi-qubit)**.
     For any PauliString `P`, the unnormalized projector `1 + P.toMatrix`
     onto the `+1` eigenspace satisfies
     `(1 + P) * (1 + P) = 2 • (1 + P)`.
 
     **Algebraic content**: `(1 + P)² = 1 + 2P + P² = 1 + 2P + 1 =
     2(1 + P)`. The crucial step `P² = 1` is exactly
-    `PauliString.toMatrix_mul_self` (Iter 280); the rest is ring
+    `PauliString.toMatrix_mul_self`; the rest is ring
     distribution + abelian group manipulation.
 
     **Why it matters**: dividing both sides by `4` (over `ℂ`) gives
@@ -393,18 +386,18 @@ theorem PauliString.toMatrix_projector_idem_aux (P : PauliString) :
   simp [two_smul]
   abel
 
-/-- **PPM projector idempotency (algebraic form, `-1` eigenspace)** (Iter 283).
-    Sign-flipped twin of Iter 282: for any PauliString `P`, the
+/-- **PPM projector idempotency (algebraic form, `-1` eigenspace)**.
+    Sign-flipped twin of `PauliString.toMatrix_projector_idem_aux`: for any PauliString `P`, the
     unnormalized `-1`-eigenspace projector `1 - P.toMatrix` satisfies
     `(1 - P) * (1 - P) = 2 • (1 - P)`.
 
     **Algebraic content**: `(1 - P)² = 1·1 - 1·P - P·1 + P·P
-    = 1 - P - P + 1 = 2(1 - P)`. Identical proof shape to Iter 282,
+    = 1 - P - P + 1 = 2(1 - P)`. Identical proof shape to the `+1` case,
     swap `add_mul` → `sub_mul`, `mul_add` → `mul_sub`.
 
     **Why it matters**: dividing both sides by 4 over `ℂ` gives the
     normalized identity `((1 - P)/2)² = (1 - P)/2`, the idempotency
-    of the `-1`-eigenspace projector. With Iter 282 and this lemma
+    of the `-1`-eigenspace projector. With the `+1` case and this lemma
     together, both PPM measurement outcomes are characterized by
     well-defined projectors. The next algebraic step is orthogonality
     (`(1+P)(1-P) = 0`) and resolution of identity
@@ -415,22 +408,22 @@ theorem PauliString.toMatrix_projector_idem_aux_minus (P : PauliString) :
   simp [two_smul]
   abel
 
-/-- **PPM projector orthogonality** (Iter 284). For any PauliString
+/-- **PPM projector orthogonality**. For any PauliString
     `P`, the `+1` and `-1` eigenspace projectors annihilate each
     other: `(1 + P) * (1 - P) = 0` (and by an identical proof
     `(1 - P) * (1 + P) = 0`).
 
     **Algebraic content**: `(1 + P)(1 - P) = 1·1 - 1·P + P·1 - P·P
     = 1 - P + P - 1 = 0`. The crucial cancellation is `P² = 1`
-    (Iter 280), which sets the `-P²` cross term equal to `-1`,
+    (`PauliString.toMatrix_mul_self`), which sets the `-P²` cross term equal to `-1`,
     cancelling the leading `+1`. The remaining `-P + P` cancels by
     additive inverse.
 
     **Why it matters**: orthogonality is the second of three
     characterizing identities of a projection-valued measure (PVM):
-    1. Idempotency (Iter 282, 283). ✓
-    2. **Orthogonality (this lemma).** ✓
-    3. Resolution of identity (Iter 285 plan).
+    1. Idempotency (`PauliString.toMatrix_projector_idem_aux`, `_minus`).
+    2. **Orthogonality (this lemma).**
+    3. Resolution of identity (`PauliString.toMatrix_projector_resolution`).
 
     Together they certify that `Π₊` and `Π₋` form a complete PVM,
     so a PPM measurement decomposes the state space cleanly into
@@ -441,7 +434,7 @@ theorem PauliString.toMatrix_projector_orthogonality (P : PauliString) :
   rw [add_mul, mul_sub, mul_sub, PauliString.toMatrix_mul_self]
   simp
 
-/-- **PPM resolution of identity** (Iter 285). For any PauliString
+/-- **PPM resolution of identity**. For any PauliString
     `P`, the `+1` and `-1` unnormalized projectors sum to twice the
     identity matrix: `(1 + P) + (1 - P) = 2 • 1`. Dividing by 2 over
     `ℂ` gives the standard resolution-of-identity
@@ -453,24 +446,24 @@ theorem PauliString.toMatrix_projector_orthogonality (P : PauliString) :
 
     **Why it matters**: this is the third (and last) of the three
     PVM characterizing identities:
-    1. Idempotency `Π_±² = Π_±` (Iter 282, 283). ✓
-    2. Orthogonality `Π₊ · Π₋ = 0` (Iter 284). ✓
-    3. **Resolution of identity `Π₊ + Π₋ = 1` (this lemma).** ✓
+    1. Idempotency `Π_±² = Π_±` (`PauliString.toMatrix_projector_idem_aux`, `_minus`).
+    2. Orthogonality `Π₊ · Π₋ = 0` (`PauliString.toMatrix_projector_orthogonality`).
+    3. **Resolution of identity `Π₊ + Π₋ = 1` (this lemma).**
 
     With all three in hand, `{Π₊, Π₋}` is a complete PVM in the
     classical operator-algebra sense. A PPM measurement of `P` is
     now a well-defined operational primitive: decompose the state
     space into `Π₊ |ψ⟩ ⊕ Π₋ |ψ⟩` and return the outcome with
     probability proportional to the squared norm of the respective
-    component. The next step is to wire these matrix identities
-    into the operational `apply_PPM` definition (Iter 286+). -/
+    component.  `apply_PPM` is a placeholder and does not use these
+    identities. -/
 theorem PauliString.toMatrix_projector_resolution (P : PauliString) :
     (1 + P.toMatrix) + (1 - P.toMatrix)
       = (2 • 1 : Matrix (Fin (2^P.length)) (Fin (2^P.length)) ℂ) := by
   rw [two_smul]
   abel
 
-/-- **Pointwise commutation predicate** (Iter 286). An inductive
+/-- **Pointwise commutation predicate**. An inductive
     propositional predicate stating that two PauliStrings `P` and `Q`
     have equal length AND commute position-by-position in the
     underlying Pauli algebra.
@@ -487,7 +480,7 @@ inductive PointwisePauliCommutes : PauliString → PauliString → Prop
       Pauli.commutes p q = true → PointwisePauliCommutes ps qs →
       PointwisePauliCommutes (p :: ps) (q :: qs)
 
-/-- **Equal-length consequence of pointwise commutation** (Iter 286).
+/-- **Equal-length consequence of pointwise commutation**.
     If `P` and `Q` commute pointwise (as PauliStrings), they must have
     the same length. Proof by induction on the predicate: `nil` matches
     `[]` against `[]`; `cons` adds one to each side, preserving equality.
@@ -501,13 +494,13 @@ theorem PointwisePauliCommutes.length_eq :
   | _, _, .nil => rfl
   | _, _, .cons _ h => congrArg (· + 1) (PointwisePauliCommutes.length_eq h)
 
-/-- **Single-Pauli commutation is symmetric** (Iter 287). `commutes p q
+/-- **Single-Pauli commutation is symmetric**. `commutes p q
     = commutes q p` for any Paulis `p, q`. Proved by 16-case `decide`. -/
 theorem Pauli.commutes_comm (p q : Pauli) :
     Pauli.commutes p q = Pauli.commutes q p := by
   cases p <;> cases q <;> decide
 
-/-- **Every PauliString commutes pointwise with itself** (Iter 287).
+/-- **Every PauliString commutes pointwise with itself**.
     Reflexivity of `PointwisePauliCommutes`: any PauliString trivially
     commutes with itself position-by-position because each Pauli
     commutes with itself (`Pauli.commutes_self` in PPM.lean). -/
@@ -517,7 +510,7 @@ theorem PointwisePauliCommutes.self :
   | (p :: ps) =>
       .cons (Pauli.commutes_self p) (PointwisePauliCommutes.self ps)
 
-/-- **Pointwise commutation is symmetric** (Iter 287). If `P` commutes
+/-- **Pointwise commutation is symmetric**. If `P` commutes
     with `Q` pointwise, then `Q` commutes with `P` pointwise. Proven
     by recursion on the predicate; uses `Pauli.commutes_comm` for the
     head and the IH for the tail. -/
@@ -529,7 +522,7 @@ theorem PointwisePauliCommutes.symm :
       .cons (by rw [Pauli.commutes_comm]; exact hpq)
             (PointwisePauliCommutes.symm h)
 
-/-- **All-identity Pauli string commutes with anything (left)** (Iter 289).
+/-- **All-identity Pauli string commutes with anything (left)**.
     If `P` is `List.replicate Q.length Pauli.I` (all-`I` of the right
     length), it commutes pointwise with `Q`. Direct consequence of
     `Pauli.commutes_I_left` (PPM.lean line 128) applied at every
@@ -544,7 +537,7 @@ theorem PointwisePauliCommutes.replicate_I_left :
       exact PointwisePauliCommutes.cons (Pauli.commutes_I_left q)
         (PointwisePauliCommutes.replicate_I_left qs)
 
-/-- **All-identity Pauli string commutes with anything (right)** (Iter 289).
+/-- **All-identity Pauli string commutes with anything (right)**.
     Symmetric twin of `replicate_I_left`: any `P` commutes pointwise
     with `List.replicate P.length Pauli.I`. Useful when one logical
     operator acts trivially on a sub-register. -/
@@ -558,7 +551,7 @@ theorem PointwisePauliCommutes.replicate_I_right :
       exact PointwisePauliCommutes.cons (Pauli.commutes_I_right p)
         (PointwisePauliCommutes.replicate_I_right ps)
 
-/-- **Pointwise commutation composes via append** (Iter 290). Concatenation
+/-- **Pointwise commutation composes via append**. Concatenation
     of two pointwise-commuting pairs is pointwise-commuting:
     `P₁ ~ Q₁ → P₂ ~ Q₂ → (P₁ ++ P₂) ~ (Q₁ ++ Q₂)`.
 
@@ -580,7 +573,7 @@ theorem PointwisePauliCommutes.append :
       exact PointwisePauliCommutes.cons hpq
         (PointwisePauliCommutes.append h₁ h₂)
 
-/-- **Disjoint-support commutation pattern** (Iter 290). The canonical
+/-- **Disjoint-support commutation pattern**. The canonical
     instance for surgery schedules: an operator `P` on a left sub-register
     (with identity padding on the right) commutes pointwise with the
     "swapped" pattern (identity padding on the left, operator `Q` on the
@@ -600,7 +593,7 @@ theorem PointwisePauliCommutes.disjoint_left_right (P Q : PauliString) :
     (PointwisePauliCommutes.replicate_I_left Q)
 
 /-- **Pointwise commutation implies abstract Pauli-string commutation**
-    (Iter 291). The `PointwisePauliCommutes` predicate is a sufficient
+    The `PointwisePauliCommutes` predicate is a sufficient
     condition for the abstract symplectic `PauliString.commutes` (PPM.lean
     line 271): if every position commutes pointwise, then the parity of
     anti-commuting positions is zero (trivially even).
@@ -613,8 +606,8 @@ theorem PointwisePauliCommutes.disjoint_left_right (P Q : PauliString) :
     `PointwisePauliCommutes`.
 
     **Why this lemma**: bridges our predicate-level abstraction to the
-    pre-existing `PauliString.commutes` symplectic predicate already used
-    in PPM.lean's stabilizer-code proofs. Now any consumer that has a
+    `PauliString.commutes` symplectic predicate used in PPM.lean's
+    stabilizer-code proofs: any consumer that has a
     `PointwisePauliCommutes P Q` witness can also conclude
     `PauliString.commutes P Q = true`. -/
 theorem PauliString.commutes_of_pointwise :
@@ -628,7 +621,7 @@ theorem PauliString.commutes_of_pointwise :
       rw [hpq, ih]
 
 /-- **[[4,2,2]] left/right disjoint-patch stabilizers commute pointwise**
-    (Iter 292). Concrete application of the `disjoint_left_right`
+    Concrete application of the `disjoint_left_right`
     pattern to the 2-patch [[4,2,2]] system's stabilizer pair
     `XXXX_L` (acts on qubits 0-3) and `ZZZZ_R` (acts on qubits 4-7).
 
@@ -639,12 +632,10 @@ theorem PauliString.commutes_of_pointwise :
     least one identity, and pointwise commutation follows directly from
     `PointwisePauliCommutes.disjoint_left_right`.
 
-    **Why this matters as an review deliverable**: this is the FIRST
-    concrete application of the Iter 286-291 `PointwisePauliCommutes`
-    abstraction layer to a paper-defined surgery stabilizer. With the
-    pointwise witness in hand, `PauliString.commutes_of_pointwise`
-    (Iter 291) immediately gives `PauliString.commutes Code4Code4_XXXX_L
-    Code4Code4_ZZZZ_R = true`. This grounds the abstraction in the
+    This applies the `PointwisePauliCommutes` layer to a paper-defined
+    surgery stabilizer: with the pointwise witness,
+    `PauliString.commutes_of_pointwise` gives `PauliString.commutes
+    Code4Code4_XXXX_L Code4Code4_ZZZZ_R = true`. This grounds the abstraction in the
     actual surgery schedule's correctness chain. -/
 theorem Code4Code4_XXXX_L_pointwise_commutes_ZZZZ_R :
     PointwisePauliCommutes Code4Code4_XXXX_L Code4Code4_ZZZZ_R := by
@@ -654,8 +645,8 @@ theorem Code4Code4_XXXX_L_pointwise_commutes_ZZZZ_R :
   exact PointwisePauliCommutes.disjoint_left_right
     [Pauli.X, .X, .X, .X] [Pauli.Z, .Z, .Z, .Z]
 
-/-- **[[4,2,2]] disjoint-patch: `XXXX_L` commutes with `XXXX_R`** (Iter 293).
-    Same proof pattern as `XXXX_L_pointwise_commutes_ZZZZ_R` (Iter 292),
+/-- **[[4,2,2]] disjoint-patch: `XXXX_L` commutes with `XXXX_R`**.
+    Same proof pattern as `XXXX_L_pointwise_commutes_ZZZZ_R`,
     with `[Z,Z,Z,Z]` swapped to `[X,X,X,X]` on the right-patch side. -/
 theorem Code4Code4_XXXX_L_pointwise_commutes_XXXX_R :
     PointwisePauliCommutes Code4Code4_XXXX_L Code4Code4_XXXX_R := by
@@ -665,7 +656,7 @@ theorem Code4Code4_XXXX_L_pointwise_commutes_XXXX_R :
   exact PointwisePauliCommutes.disjoint_left_right
     [Pauli.X, .X, .X, .X] [Pauli.X, .X, .X, .X]
 
-/-- **[[4,2,2]] disjoint-patch: `ZZZZ_L` commutes with `XXXX_R`** (Iter 293). -/
+/-- **[[4,2,2]] disjoint-patch: `ZZZZ_L` commutes with `XXXX_R`**. -/
 theorem Code4Code4_ZZZZ_L_pointwise_commutes_XXXX_R :
     PointwisePauliCommutes Code4Code4_ZZZZ_L Code4Code4_XXXX_R := by
   show PointwisePauliCommutes
@@ -674,7 +665,7 @@ theorem Code4Code4_ZZZZ_L_pointwise_commutes_XXXX_R :
   exact PointwisePauliCommutes.disjoint_left_right
     [Pauli.Z, .Z, .Z, .Z] [Pauli.X, .X, .X, .X]
 
-/-- **[[4,2,2]] disjoint-patch: `ZZZZ_L` commutes with `ZZZZ_R`** (Iter 293).
+/-- **[[4,2,2]] disjoint-patch: `ZZZZ_L` commutes with `ZZZZ_R`**.
     Final entry in the disjoint-patch quadrant of the [[4,2,2]] 4×4
     stabilizer-commutation matrix. -/
 theorem Code4Code4_ZZZZ_L_pointwise_commutes_ZZZZ_R :
@@ -685,7 +676,7 @@ theorem Code4Code4_ZZZZ_L_pointwise_commutes_ZZZZ_R :
   exact PointwisePauliCommutes.disjoint_left_right
     [Pauli.Z, .Z, .Z, .Z] [Pauli.Z, .Z, .Z, .Z]
 
-/-- **Helper for cast threading in cons-case** (added 2026-05-23).
+/-- **Helper for cast threading in cons-case**.
     Pushes the outer length cast on `toMatrix (q :: qs)` through the
     `reindex finProdFinEquiv finProdFinEquiv (kron ...)` structure
     to expose an inner cast on `qs.toMatrix`. Proof: `subst` on the
@@ -704,8 +695,7 @@ private lemma toMatrix_cons_cast {q : Pauli} {qs ps : PauliString}
   subst hsym
   rfl
 
-/-- **PauliString commutation at the matrix level via pointwise**
-    (Iter 286, **closed 2026-05-23**).
+/-- **PauliString commutation at the matrix level via pointwise**.
     If every position of `P` and `Q` commutes (and lengths match —
     both implied by `PointwisePauliCommutes P Q`), then the n-qubit
     matrices commute as operators.
@@ -791,25 +781,22 @@ theorem PauliString.toMatrix_comm_of_pointwise :
     subspace.
 
     **Stub form**: the record carries a 256-dim vector + a placeholder
-    proof of codespace membership. Future iters will tighten the
-    `in_codespace` predicate once PauliString → Matrix conversion
-    is added. -/
+    proof of codespace membership; the `in_codespace` predicate is
+    `True`. -/
 
 /-- A 2^8 = 256-dimensional complex column vector. Concrete shape
     for the joint [[4,2,2]] ⊗ [[4,2,2]] 8-qubit system. -/
 abbrev JointStateVector := Matrix (Fin (2^8)) (Fin 1) ℂ
 
 /-- **Placeholder predicate** for "vector is in the +1 eigenspace
-    of all 4 extended stabilizers". Future iter 146 will tighten
-    this to an actual matrix-action constraint once
-    `PauliString.toMatrix` is available. For now it's abstract,
-    accepting any vector. -/
+    of all 4 extended stabilizers".  It is `True`, accepting any
+    vector; it is not an actual matrix-action constraint. -/
 def in_Code4Code4_codespace (_v : JointStateVector) : Prop := True
 
 /-- **LogicalState of the 2-patch [[4,2,2]] joint system**: a
     256-dim vector with a proof it lies in the joint codespace.
-    The codespace itself has dimension 16 (4 logical qubits).
-    Future iters will refine the `in_codespace` predicate. -/
+    The codespace itself has dimension 16 (4 logical qubits); the
+    `in_codespace` predicate is the placeholder `True`. -/
 structure LogicalState_4_2_2_pair where
   vector : JointStateVector
   in_codespace : in_Code4Code4_codespace vector
@@ -819,19 +806,17 @@ structure LogicalState_4_2_2_pair where
     holds, anchoring the stub at the right type. -/
 example (v : JointStateVector) : in_Code4Code4_codespace v := trivial
 
-/-- Constructor from a vector (using the trivial placeholder
-    predicate). After Iter 146 tightens the predicate, callers
-    must provide a real proof. -/
+/-- Constructor from a vector, using the trivial placeholder
+    predicate. -/
 def LogicalState_4_2_2_pair.mk_trivial (v : JointStateVector) :
     LogicalState_4_2_2_pair :=
   { vector := v, in_codespace := trivial }
 
-/-! ## Logical-gate actions on `LogicalState_4_2_2_pair` (Iter 295, 2026-05-14)
+/-! ## Logical-gate actions on `LogicalState_4_2_2_pair`
 
-    Per goal.md (refreshed 2026-05-14 by John): connect the abstract
-    `Gate` IR (used by arithmetic gadgets in BQAlgo) to the codespace
-    operational layer. The first concrete bridge is the logical
-    CNOT acting on the 2-patch [[4,2,2]] codespace.
+    Connects the abstract `Gate` IR (used by arithmetic gadgets in
+    BQAlgo) to the codespace layer, starting with the logical CNOT
+    acting on the 2-patch [[4,2,2]] codespace.
 
     **What "logical CNOT" means concretely**: for a state `|ψ⟩` in
     the joint codespace (a `+1`-eigenvector of all 4 extended
@@ -842,11 +827,10 @@ def LogicalState_4_2_2_pair.mk_trivial (v : JointStateVector) :
     eigenstate of `L_1`, and `X̄^{R_1}` is the logical X on `R_1`.
     Expanded: `CNOT = (1/2) · (I + Z̄_{L_1} + X̄^{R_1} − Z̄_{L_1} · X̄^{R_1})`.
 
-    This is the `apply_logical_gate (Gate.CX 0 1)` action that the
-    bridge theorem `surgery_CNOT_implements_gate_CX` (sub-deliverable 5
-    of the Iter 294 goal refresh) targets. -/
+    This is the `apply_logical_gate (Gate.CX 0 1)` action; no theorem
+    here equates it with the surgery schedule. -/
 
-/-- **Logical-CNOT unitary on the [[4,2,2]] 2-patch codespace** (Iter 295).
+/-- **Logical-CNOT unitary on the [[4,2,2]] 2-patch codespace**.
     The 256×256 complex matrix that implements the logical CNOT from
     `L1_left` (control) to `L1_right` (target). Built from:
 
@@ -871,19 +855,14 @@ noncomputable def Code4Code4_CNOT_L1L_R1_matrix :
     Code4Code4_X_L1_right.toMatrix
   (1/2 : ℂ) • (1 + Z_L1 + X_R1 - Z_L1 * X_R1)
 
-/-- **Apply an abstract logical gate to a `LogicalState_4_2_2_pair`** (Iter 295).
-    Pattern-matches on the `Gate` constructor. Currently only `Gate.CX 0 1`
+/-- **Apply an abstract logical gate to a `LogicalState_4_2_2_pair`.**
+    Pattern-matches on the `Gate` constructor. Only `Gate.CX 0 1`
     (logical CNOT from L1_left to L1_right) has a non-trivial action; all
-    other gates return the input state unchanged. Future iters extend
-    coverage to `Gate.X`, `Gate.CCX` (via magic-state injection at LP
-    scale), and other gates from the `Gate` IR.
+    other gates return the input state unchanged.
 
-    **Review role**: this is the LEFT side of the bridge theorem
-    `surgery_CNOT_implements_gate_CX`. The right side is the
-    `apply_PPM_schedule + classical_pauli_feedback` on
-    `Code4Code4_CNOT_surgery_schedule`. The bridge theorem (sub-deliverable
-    5 of Iter 294 goal refresh) is the load-bearing claim that these two
-    sides agree on the codespace. -/
+    This is the logical side of a surgery-to-gate correspondence whose
+    other side is the PPM schedule `Code4Code4_CNOT_surgery_schedule` with
+    Pauli feedback; no theorem in this file relates the two. -/
 noncomputable def apply_logical_gate (g : Framework.Gate)
     (s : LogicalState_4_2_2_pair) : LogicalState_4_2_2_pair :=
   match g with
@@ -892,9 +871,8 @@ noncomputable def apply_logical_gate (g : Framework.Gate)
       in_codespace := trivial }
   | _ => s
 
-/-! ## MeasurementOutcome and apply_PPM (Iter 146, 2026-05-13)
+/-! ## MeasurementOutcome and apply_PPM
 
-    Step 2/4 of the Phase B operational infrastructure build-up.
     A PPM (parallel Pauli-product measurement) on a state produces
     a binary outcome (±1) and projects the state onto the
     corresponding eigenspace. For PPMs that commute with all
@@ -908,9 +886,8 @@ inductive MeasurementOutcome
 
 /-- **Numerical eigenvalue** of a measurement outcome: `plus → 1`,
     `minus → -1`. Connects the inductive `MeasurementOutcome` to its
-    Complex-number interpretation, needed for any future tightening
-    of `apply_PPM` to its operational matrix definition (projector
-    `(I + λ·P)/2` for eigenvalue `λ`). -/
+    Complex-number interpretation, as in the projector `(I + λ·P)/2`
+    for eigenvalue `λ`. -/
 def MeasurementOutcome.toComplex : MeasurementOutcome → ℂ
   | .plus  => 1
   | .minus => -1
@@ -956,11 +933,9 @@ example :
   ring
 
 /-- **Apply a PPM to a LogicalState**: produces a measurement
-    outcome and a post-measurement state. Implementation requires
-    `PauliString.toMatrix` (projection operators `(I ± P)/2`),
-    which is sorried until a future tick adds that infrastructure.
+    outcome and a post-measurement state.
 
-    **Specification** (`TODO_apply_PPM_specification`):
+    **Specification** (`TODO_apply_PPM_specification`), not implemented:
     1. When the PPM operator commutes with all 4 extended
        stabilizers of `Code4Code4`, the post-state remains in
        the codespace (preserves `in_codespace`).
@@ -969,9 +944,9 @@ example :
     3. Outcome probabilities are determined by Born's rule on
        the input vector.
 
-    For now: returns `(plus, trivial-state)` regardless of input —
-    a placeholder that type-checks but has no operational
-    content. Future iter 147+ tightens this. -/
+    The definition returns `(plus, s)` regardless of input — a
+    placeholder that type-checks but has no operational content;
+    `apply_PPM_projector` is the matrix-level operation. -/
 def apply_PPM (s : LogicalState_4_2_2_pair) (_ppm : PPM) :
     MeasurementOutcome × LogicalState_4_2_2_pair :=
   -- TODO_apply_PPM_specification: implement via PauliString.toMatrix
@@ -979,7 +954,7 @@ def apply_PPM (s : LogicalState_4_2_2_pair) (_ppm : PPM) :
   -- by Born's rule sample (or refactored to be a relation, not function).
   (MeasurementOutcome.plus, s)
 
-/-- **Apply a PPM projector with given outcome** (Iter 296, 2026-05-14).
+/-- **Apply a PPM projector with given outcome.**
     Operational primitive for the PPM-arithmetic bridge: applies the
     `+1`- or `-1`-eigenspace projector of a Pauli measurement operator
     to the joint state vector.
@@ -988,12 +963,11 @@ def apply_PPM (s : LogicalState_4_2_2_pair) (_ppm : PPM) :
     than computing it from Born's rule. This decouples the projector
     application (deterministic matrix multiplication) from outcome
     selection (probabilistic, requires norm calculation). Downstream
-    proofs enumerate over outcomes via pattern match; for the bridge
-    theorem `surgery_CNOT_implements_gate_CX` (Iter 299 plan), the
-    correction function makes the per-outcome state match the logical
-    gate's action regardless of outcome.
+    proofs enumerate over outcomes via pattern match, and a correction
+    function can make the per-outcome state match the logical gate's
+    action regardless of outcome.
 
-    **Operator form** (from Iter 282-283 PVM characterization):
+    **Operator form** (the PVM characterization above):
     - `outcome = .plus`:  projector `(I + P)/2`
     - `outcome = .minus`: projector `(I - P)/2`
 
@@ -1004,9 +978,8 @@ def apply_PPM (s : LogicalState_4_2_2_pair) (_ppm : PPM) :
     elaboration.
 
     Codespace preservation: when `P` commutes with all stabilizers,
-    the projected state remains in the codespace. Currently
-    `in_codespace` is the trivial `True` predicate; future tightening
-    (Iter 298+) connects this lemma. -/
+    the projected state remains in the codespace.  `in_codespace` is
+    the trivial `True` predicate, so this is not proved here. -/
 noncomputable def apply_PPM_projector
     (s : LogicalState_4_2_2_pair)
     (P : Matrix (Fin (2^8)) (Fin (2^8)) ℂ)
@@ -1025,17 +998,15 @@ example : (MeasurementOutcome.plus = MeasurementOutcome.minus) = False := by dec
 /-- **Apply_PPM placeholder structural check**: applying a PPM to
     any logical state yields a result of type
     `MeasurementOutcome × LogicalState_4_2_2_pair`. Trivial type
-    sanity at this stage of the infrastructure build-up. -/
+    sanity for the placeholder. -/
 example (s : LogicalState_4_2_2_pair) (ppm : PPM) :
     let result := apply_PPM s ppm
     result.1 = MeasurementOutcome.plus := by rfl
 
-/-! ## apply_surgery_with_corrections (Iter 147, 2026-05-13)
+/-! ## apply_surgery_with_corrections
 
-    Step 3/4 of the Phase B operational infrastructure build-up.
-
-    **The picture**: a surgery schedule is a list of PPMs (Iter
-    41 / Code4Code4_CNOT_surgery_schedule). Applying it to a
+    **The picture**: a surgery schedule is a list of PPMs
+    (`Code4Code4_CNOT_surgery_schedule`). Applying it to a
     LogicalState yields:
     1. A sequence of measurement outcomes (one per PPM).
     2. A post-measurement state, before any classical post-
@@ -1056,7 +1027,7 @@ example (s : LogicalState_4_2_2_pair) (ppm : PPM) :
       additional Pauli correction is needed to align the split
       codes' logicals.
 
-    This iter defines the function TYPE for the corrected
+    This section defines the function type for the corrected
     surgery; the body is a placeholder. -/
 
 /-- **Correction function** for the 5-PPM CNOT surgery: maps the
@@ -1094,13 +1065,12 @@ def apply_schedule (s : LogicalState_4_2_2_pair) :
        `|ψ_L⟩ ⊗ |φ_R⟩`, the output represents
        `CNOT_L1,R1 (|ψ_L⟩ ⊗ |φ_R⟩)`.
     3. Outcome 1 above is the structural commitment; outcome 2
-       is the operational claim verified by Iter 148's
-       `Code4Code4_surgery_implements_logical_CNOT`.
+       is the operational claim that
+       `Code4Code4_surgery_implements_logical_CNOT` states.
 
-    For now: applies the schedule (collecting outcomes), then
-    returns the post-state UNCORRECTED — the correction-function
-    multiplication needs `PauliString.toMatrix` + matrix
-    multiplication, deferred. -/
+    The definition applies the schedule (collecting outcomes) and
+    returns the post-state uncorrected: the correction-function
+    multiplication is not implemented. -/
 def apply_surgery_with_corrections (s : LogicalState_4_2_2_pair)
     (schedule : List PPM)
     (_correction_fn : List MeasurementOutcome → PauliString) :
@@ -1124,18 +1094,16 @@ example (s : LogicalState_4_2_2_pair) :
 example (outs : List MeasurementOutcome) :
     Code4Code4_CNOT_correction_fn outs = PauliString.id 8 := rfl
 
-/-! ## Operational emergent-action theorem (Iter 148, 2026-05-13)
-
-    Step 4/4 of the Phase B operational infrastructure build-up.
+/-! ## Operational emergent-action theorem
 
     **The headline claim**: the 5-PPM CNOT surgery schedule, when
     applied to a tensor-product LogicalState with the standard
     Pauli correction function, implements a **logical CNOT** on
     the encoded logical qubits.
 
-    Stated using the Iter 145-147 infrastructure
-    (`LogicalState_4_2_2_pair`, `apply_surgery_with_corrections`,
-    `Code4Code4_CNOT_correction_fn`). The proof requires the
+    Stated using `LogicalState_4_2_2_pair`,
+    `apply_surgery_with_corrections` and
+    `Code4Code4_CNOT_correction_fn`. A proof with content requires the
     operational specifications of each placeholder
     (`TODO_apply_PPM_specification`,
     `TODO_apply_surgery_specification`,
@@ -1145,79 +1113,34 @@ example (outs : List MeasurementOutcome) :
 
 /-- **Abstract logical-CNOT image on the joint LogicalState**:
     placeholder for the function `|ψ⟩ ↦ CNOT_L1,R1 |ψ⟩` on
-    LogicalStates. Returns the input unchanged for now (a
-    placeholder identity). Real implementation requires the
-    logical-CNOT matrix on the 16-dim codespace. -/
+    LogicalStates. Returns the input unchanged (a placeholder
+    identity); `Code4Code4_CNOT_L1L_R1_matrix` is the logical-CNOT
+    matrix it does not use. -/
 def logical_CNOT_L1_R1 (s : LogicalState_4_2_2_pair) : LogicalState_4_2_2_pair :=
   -- TODO_logical_CNOT_specification: implement via codespace-restricted
   -- CNOT matrix on the 16-dim subspace of JointStateVector.
   s
 
-/-- **THE PHASE B OPERATIONAL EMERGENT-ACTION THEOREM** (Iter 148):
+/-- **The emergent-action statement for the CNOT surgery**:
     applying the 5-PPM CNOT surgery schedule with the standard
     correction function to a joint LogicalState yields the same
     state as applying the logical CNOT directly.
 
-    **Status**: stated using Iter 145-147 infrastructure. Holds
-    by `rfl` AT THE PLACEHOLDER LAYER — both
+    It holds by `rfl` at the placeholder layer — both
     `apply_surgery_with_corrections` and `logical_CNOT_L1_R1` are
-    currently identities on `s`, so they trivially agree.
-
-    The operational content emerges as the placeholders are
-    tightened to their real matrix-level definitions via
-    `PauliString.toMatrix` infrastructure. The theorem's
-    **structural shape** is now committed; future work fills in
-    the operational semantics underneath, after which this
-    theorem will be a real (non-trivial) claim. -/
+    identities on `s` — so it has no operational content until
+    those are defined at the matrix level. -/
 theorem Code4Code4_surgery_implements_logical_CNOT
     (s : LogicalState_4_2_2_pair) :
     apply_surgery_with_corrections s
         Code4Code4_CNOT_surgery_schedule
         Code4Code4_CNOT_correction_fn
       = logical_CNOT_L1_R1 s := by
-  -- Both sides are placeholders that return `s`. Holds by rfl;
-  -- becomes the real operational claim once placeholders tighten.
+  -- Both sides are placeholders that return `s`, so this holds by rfl.
   -- TODO_emergent_CNOT_operational: real proof requires
   --   (a) PauliString.toMatrix and matrix-level apply_PPM,
   --   (b) Pauli correction multiplication on JointStateVector,
   --   (c) reduction of the post-corrected schedule to logical_CNOT.
   rfl
-
-/-! ## Phase B operational infrastructure — STATUS after Iter 148
-
-    All 4 infrastructure pieces in place:
-    - `LogicalState_4_2_2_pair` (Iter 145)
-    - `MeasurementOutcome` + `apply_PPM` (Iter 146)
-    - `apply_schedule` + `apply_surgery_with_corrections` +
-      `Code4Code4_CNOT_correction_fn` (Iter 147)
-    - `logical_CNOT_L1_R1` + the emergent-action theorem (Iter 148, this)
-
-    **The Phase B operational claim is SCOPED**: the theorem
-    `Code4Code4_surgery_implements_logical_CNOT` is stated
-    precisely using all required infrastructure, and currently
-    holds by `rfl` at the placeholder layer. As infrastructure
-    tightens (via `PauliString.toMatrix`), the theorem becomes
-    progressively a real claim — at which point it may either
-    continue to hold (closing the Phase B emergent-action
-    direction) or fail (revealing a structural error to
-    investigate).
-
-    This is the **specification-first** completion pattern:
-    state the theorem with all dependencies, run the
-    rfl-proof, and let future infrastructure work tighten the
-    claim. -/
-
-/-! ## Operational infrastructure roadmap (Iter 145-148 plan)
-
-    | Iter | Deliverable |
-    |---|---|
-    | 145 (this) | `LogicalState_4_2_2_pair` type + abstract `in_codespace` predicate |
-    | 146 | `MeasurementOutcome` enum + `apply_PPM` (with `TODO_apply_PPM_specification`) |
-    | 147 | `apply_surgery_with_corrections` for the 5-PPM schedule (with `TODO_apply_surgery_specification`) |
-    | 148 | `Code4Code4_surgery_implements_logical_CNOT` operational theorem statement (likely sorried with `TODO_emergent_CNOT_operational`) |
-
-    After Iter 148, the Phase B operational claim is **scoped** —
-    all infrastructure defined, theorem stated precisely. The
-    proof itself remains open but the specification is complete. -/
 
 end FormalRV.BQCode

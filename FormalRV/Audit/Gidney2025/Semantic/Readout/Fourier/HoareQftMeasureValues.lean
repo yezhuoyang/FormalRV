@@ -61,9 +61,8 @@ def outWriter : Writer :=
 def outputKet : Ket := .sum "k" ((SExpr.lit 2).pow (.var "g")) (.smul outAmp (.w outWriter))
 
 theorem unit_pin : gQftReq.unit = "gQftMeasure" := rfl
-/-- 2026-09-30: the parsed row is now the spectator-framed coherent family (`∀ r < 2^w . ∀α`,
-a `given` record, `outcomes none`), proved in `QftFramedRow`; the earlier basis-level
-`assumes`/`ensures`/`outcomes` pins were removed. `inputKet`/`outputKet` describe one member. -/
+/-- The parsed row is the spectator-framed coherent family (`∀ r < 2^w . ∀α`, a `given` record,
+`outcomes none`), proved in `QftFramedRow`. `inputKet`/`outputKet` describe one member. -/
 theorem binders_shape :
     gQftReq.binders = [("r", some ((SExpr.lit 2).pow (.var "w"))), ("α", none)] := rfl
 theorem requires_shape : gQftReq.requires =

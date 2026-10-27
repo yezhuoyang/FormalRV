@@ -16,49 +16,6 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ### Status: R7d^xxix-L-3.5′ partial deliverable
-
-**Closed** (kernel-clean):
-- `sqir_modAdd_qstart_preserves_at_outside` (generic single-position
-  frame preservation).
-- `mod_add_above_layout_noop_on_F_qstart` (above-layout no-op on
-  cuccaro_input_F base, the prompt's Step 2 fallback shape).
-- `sqir_modAdd_qstart_preserves_data_on_gidneyComputeInput`
-  (Architecture D specialization at data positions).
-- `sqir_modAdd_qstart_preserves_above_flag_on_gidneyComputeInput`
-  (Architecture D specialization above flag).
-- `sqir_style_controlledModAddConst_gate_qstart_zero_noop` (c = 0
-  trivial no-op).
-
-**Deferred** (require q_start clean theorem port, multi-tick):
-- `sqir_style_controlledModAddConst_gate_qstart_noop_of_control_false`:
-  full-state no-op when the control bit is false. Requires the
-  q_start-parametric versions of
-  `ControlledModAdd.clean_controlPreserved`,
-  `ControlledModAdd.clean_flagFalse`,
-  `ControlledModAdd.clean_targetDecode` (with control = false),
-  and `ControlledModAdd.clean_readZero`. These all factor through
-  `sqir_style_controlledModAddConst_gate_clean` which is q_start
-  = 2 hard-coded.
-- `sqir_style_controlledModAddConst_gate_qstart_noop_on_gidneyComputeInput`
-  (the full Architecture-D specialization).
-- `toyWindow2SelectedAddGate_qstart_FF_noop_on_gidneyComputeInput`
-  (depends on the above).
-
-The deferred theorems are NOT structural — they're proof-engineering
-liabilities. The roadmap for porting them is:
-1. Port `sqir_style_controlledModAddConst_gate_clean` to parametric
-   q_start AND parametric flagPos (the latter being the harder
-   change). ~6 subordinate clean lemmas, each ~50-200 lines.
-2. Build q_start-parametric `ControlledModAddImpl` instance for
-   q_start = bits and the gidneyFlagPos convention.
-3. Extract `clean_*` projections.
-4. Port `mod_add_state_eq_when_control_false_on_Case3Input` to
-   parametric layout.
-5. Use to build FF / FT / TF / TT case state_eq theorems for
-   `toyWindow2CaseN_qstart`.
-6. Compose into full `toyWindow2SelectedAddGate_qstart_state_eq`. -/
-
 /-! ## Phase R7d^xxiv — per-window selected-add frame helper
 
 The frame helper for the toy windowSize=2 selected-add gate. Says that
@@ -197,54 +154,6 @@ theorem toyWindow2SelectedAddGate_commute_update_inactive
         (update s p v) = _
   exact applyNat_seq_commute_update _ _ s p v hCase1
           (fun f'' => applyNat_seq_commute_update _ _ f'' p v hCase2 hCase3)
-
-/-! ### Documentation: main multi-window theorem strategy
-
-The full main theorem
-```
-toyWindow2SelectedAddGate_on_windowed2Input : ∀ ... ,
-  Gate.applyNat (toyWindow2SelectedAddGate ... k ... (b0Idx k) (b1Idx k))
-      (windowed2Input acc b0Idx b1Idx b0 b1 numWin)
-    = windowed2Input
-        (windowedStepSpec a N 2 k acc (windowBits2_at b0 b1 k))
-        b0Idx b1Idx b0 b1 numWin
-```
-is proved by induction on `numWin`. Two cases per step (`numWin = n + 1`):
-
-**Case B (k < n, inactive newest):** The two outermost updates of
-`windowed2Input ... (n+1)` are at the inactive positions
-`(b0Idx n, b1Idx n)`. By cross-window distinctness, these positions
-satisfy the frame helper's "inactive" predicate
-(`p ≠ b0Idx k`, `p ≠ b1Idx k`, `p ≠ flagIdx`, `p ≥ 2 + 2*bits + 1`).
-Apply `toyWindow2SelectedAddGate_commute_update_inactive` twice to push
-the two outer updates outside the gate, then apply the inductive
-hypothesis on the inner `windowed2Input ... n`, then re-apply
-`windowed2Input_succ` to reconstruct the result.
-
-**Case A (k = n, active newest):** The outer two updates ARE the
-active layer `(b0Idx n, b1Idx n) = (b0Idx k, b1Idx k)`. Inside is
-`windowed2Input ... n` containing `n` inactive prefix layers. To apply
-`toyWindow2SelectedAddGate_state_eq_spec`, we need the inner state to
-be `cuccaro_input_F 2 false 0 acc` (i.e., no inactive prefix).
-Strategy: inner induction on `n` (the inactive prefix size).
-- Inner base `n = 0`: inner state IS `cuccaro_input_F`. State is a
-  literal `toyWindow2Case3Input`. Apply spec directly.
-- Inner step `n = j + 1`: the inner state has outer layer `(b0Idx j,
-  b1Idx j)`. Use `update_comm` (four times) to swap this layer past
-  the active `(b0Idx k, b1Idx k)` updates, bringing the inactive layer
-  outermost. Use the frame helper to commute the inactive layer through
-  the gate. Use inner IH on the stripped state. Then `update_comm` back.
-
-Hypotheses required: cross-window distinctness `b0Idx i ≠ b0Idx j`,
-`b1Idx i ≠ b1Idx j`, `b0Idx i ≠ b1Idx j` (for any i, j with i ≠ j),
-plus the existing single-window hypotheses. The four `update_comm`
-swaps need each pair (`b0Idx k`, `b1Idx k`) × (`b0Idx j`, `b1Idx j`)
-to be distinct — which is exactly the cross-window distinctness.
-
-This proof structure is mechanically clear but verbose (~150–200 lines
-total). Deferred to a follow-up tick to keep this commit focused on
-the reusable frame infrastructure. -/
-
 
 end Windowed
 end FormalRV.Shor.VerifiedShor

@@ -32,10 +32,8 @@ private def rep (name : String) (ok : Bool) : Bool :=
 
 /-! ## §1. Modular arithmetic helpers -/
 
--- 2026-08-03: `private` REMOVED.  It blocked the only thing that could give `powMod` a
--- specification: proving `powMod b e m = b^e % m` is an induction on THIS function's fuel, and a
--- private constant cannot be named from another module.  Making it visible changes no semantics and
--- nothing outside referenced it.  See `ProgramAdapters/Gidney2025/Program/PowModBridge.lean`.
+-- Public, because the specification `powMod b e m = b^e % m` is an induction on this function's
+-- fuel in another module (`powModAux_eq` in `Gidney2025ResidueCRT.lean`).
 def powModAux : Nat → Nat → Nat → Nat → Nat → Nat
   | 0,      _, _, _, acc => acc
   | fuel+1, b, e, m, acc =>
@@ -282,14 +280,11 @@ def cosetSum (g e N f : Nat) (P : List Nat) : Nat :=
 **Does.** The paper's approximate residue arithmetic — CRT decomposition into `|P|` per-prime
 residues, bit-decomposition of each residue, replacement of the product by a sum of precomputed
 truncated constants `C_{j,k}`, accumulation modulo `N ≫ t` — computes `g^e mod N` to within the
-stated modular deviation, on a non-degenerate instance, and does so BECAUSE of the `Δ_N(L) < 2^{-f}`
+stated modular deviation, on a non-degenerate instance, and does so because of the `Δ_N(L) < 2^{-f}`
 search criterion rather than incidentally.
 
-**Does not.** This is the CLASSICAL specification, not the circuit. `Gidney2025Full` implements the
-circuit's control flow and register discipline against fixture tables; nothing yet connects
-`approxModexp`'s `C_{j,k}` to that program's `ArrEnv`. That connection is the remaining half, and
-it is the reason `PAPER_MAP.md`'s residue-system row is still open. What has changed is that the
-target is now a checked object rather than a description.
+**Does not.** This is the classical specification, not the circuit. Nothing in this file connects
+`approxModexp`'s `C_{j,k}` to a program's `ArrEnv`.
 -/
 
 end FormalRV.Shor.Program.Gidney2025Residue

@@ -1,6 +1,13 @@
 import FormalRV.Descent.Passes.P2bContract.SrcChk
 
-/-! # `srcChk` is sound -/
+/-!
+# Soundness of the source checker `srcChk`
+
+This module proves `srcChk_sound`: when `srcChk` accepts a source circuit whose calls are defined
+(`callOK`), every wire of a lowered execution `C` (`GAt`) is in the checked wire list, and a
+control-free walk certifies that `C` is well typed (`ChkFacts`).  The helper lemmas `gateOK_one`,
+`gateOK_two` and `gateOK_three` decode the checker's per-gate bound and distinctness test.
+-/
 
 set_option autoImplicit false
 

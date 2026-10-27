@@ -87,9 +87,8 @@ theorem modMultInPlaceShor_correct
 /-- **HEADLINE: `modMultInPlaceShor` satisfies `MultiplyCircuitProperty`.**
 The compiled `BaseUCom (multBits + (adder_n_qubits (bits+1) + 1))` from
 `Gate.toUCom` satisfies the SQIR-shape modular-multiplication property
-required by `Shor_correct_var` / `Shor_correct`.  This is the structural
-Phase 6 obligation, blocked since Tick 10 (out-of-place vs in-place,
-layout mismatch) and now closed via path (A). -/
+required by `Shor_correct_var` / `Shor_correct`, bridging the in-place
+multiplier's layout to the SQIR encoding through the register swap. -/
 theorem modMultInPlaceShor_MultiplyCircuitProperty
     (bits N a ainv multBits : Nat)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2^bits)

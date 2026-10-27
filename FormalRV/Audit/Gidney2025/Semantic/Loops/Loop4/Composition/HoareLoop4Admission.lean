@@ -33,9 +33,9 @@ open ResourceProof (gDefs gGadgets gL4Req gL4StepReq gOnePrimeReq)
 open HoareUnloop3RecordSource (forwardBase loopWidth fourthWidth parentEnv)
 open HoarePrimeStepAdmission (recordWidth scratchWidth)
 
-/-! ## The two rows' `requires`: a table law, then the arithmetic guard (2026-09-15)
+/-! ## The two rows' `requires`: a table law, then the arithmetic guard
 
-Both rows ensure the LOGICAL contribution `lookup4Val`; the word the circuit adds is the ANF
+Both rows ensure the logical contribution `lookup4Val`; the word the circuit adds is the ANF
 table's, so each row's `requires` opens with the law binding the two (as `gLoop3`'s does). The
 arithmetic conjuncts are what the guards below read; the laws are read numerically by the rows'
 own proofs, at their own fuel. -/

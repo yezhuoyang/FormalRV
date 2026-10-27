@@ -12,8 +12,8 @@ artifact, in gadget order, then `spec program:`.  Each block is the source's blo
 name (the program's is the source's `spec <program name>:`, else `spec program:`) with
 
 * the source's `resource` column removed, and the artifact's own `resource` line added;
-* `  within ||Tr_anc(.)||_1 <= W` appended to the one `ensures` clause of EVERY row (v3, owner
-  decision 2026-10-03): a gadget `g` with formals `xs` and synthesis budget `E_g` states
+* `  within ||Tr_anc(.)||_1 <= W` appended to the one `ensures` clause of every row: a gadget `g`
+  with formals `xs` and synthesis budget `E_g` states
   `W = E_g + 2 * (L_g)` (`W = 2 * (L_g)` when `E_g = 0`), `L_g = pL * NL_g(xs) + pT * NT_g(xs) +
   pI * N_I` its own logical-error term, `g` spelled as an identifier (`!rev!` -> `rev_`, `!ctl!` ->
   `ctl_`, `countIdent`); the program states `W = E + 2 * (L)` with `L = pL * N_L + pT * N_T + pI * N_I`;

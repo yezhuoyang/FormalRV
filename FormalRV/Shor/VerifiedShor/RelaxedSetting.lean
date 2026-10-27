@@ -14,7 +14,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 
 /-- Relaxed `BasicSetting` (drops the unused `2^n ≤ 2N` bound).
-**Deprecated 2026-05-29:** `VerifiedShor.ShorSetting` is an `abbrev` for this. -/
+The public stable name is `VerifiedShor.ShorSetting`, an `abbrev` for this. -/
 def BasicSettingRelaxed (a r N m n : Nat) : Prop :=
   (0 < a ∧ a < N) ∧
   FormalRV.SQIRPort.Order a r N ∧
@@ -22,7 +22,7 @@ def BasicSettingRelaxed (a r N m n : Nat) : Prop :=
   N < 2 ^ n
 
 /-- Sizing predicate for the verified SQIR multiplier (`2N ≤ 2^bits`).
-**Deprecated 2026-05-29:** `VerifiedShor.CircuitSizing` is an `abbrev` for this. -/
+The public stable name is `VerifiedShor.CircuitSizing`, an `abbrev` for this. -/
 def VerifiedCircuitSizing (N bits : Nat) : Prop :=
   1 ≤ bits ∧ N ≤ 2 ^ bits ∧ 2 * N ≤ 2 ^ bits
 

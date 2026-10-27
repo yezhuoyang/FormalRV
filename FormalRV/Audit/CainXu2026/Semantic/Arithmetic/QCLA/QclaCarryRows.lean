@@ -7,8 +7,8 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.ChainQcla
 This module serves the proof of the parsed `qclaCarry` and `qclaCarryInv` rows by sequencing the parsed
 rounds rows (`qclaPRounds ⨾ qclaGRounds ⨾ qclaCRounds ⨾ qclaPRoundsInv`, and the inverse order). It proves
 the words at the seams (`bitWord_ext`, `cTreeWordN_top`, `cTreeWordN_bottom`) and defines the carry rows'
-layout `CarryLayout` with `CarryLayout.rounds` and `RGCtx.rounds`. The cell-step reading, the propagate
-rounds' locality and the two carry rows themselves (§1, §3, §4, §6, §7) are not proved in this module.
+layout `CarryLayout` with `CarryLayout.rounds` and `RGCtx.rounds`. The cell-step reading of the rounds
+rows, the propagate rounds' locality and the two carry rows themselves are not proved in this module.
 -/
 
 set_option autoImplicit false
@@ -118,10 +118,5 @@ theorem CarryLayout.rounds {dim n lg st qb qz qx : Nat} (L : CarryLayout dim n l
 theorem _root_.FormalRV.Audit.CainXu2026.QclaGCRoundsRow.RGCtx.rounds {c : Ctx}
     {dim n lg st qb qz qx : Nat} (h : RGCtx c dim n lg st qb qz qx) :
     RoundsCtx c dim n lg st qb qx := ⟨h.dim, h.n, h.lg, h.st, h.qb, h.qx⟩
-
-/-! ## §5b The rounds rows, read as cell steps at the carry's binder values.
-Each rounds step below is the parsed rounds row's `Block`, instantiated at the carry's `p`, `g`
-(and the propagate depth `lg - 1`), its guard discharged from the carry's layout, and read as a
-cell step through `cellStep_of_blockAt`. -/
 
 end FormalRV.Audit.CainXu2026.QclaCarryRows

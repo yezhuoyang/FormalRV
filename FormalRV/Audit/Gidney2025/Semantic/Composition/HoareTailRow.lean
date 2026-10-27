@@ -1633,9 +1633,8 @@ def tailOutput : Writer :=
   ((HoareLoop1Contract.exponentW.tensor (.ketConst false (HoareLoop1Contract.dataBand 1))).tensor
     HoareLoop1Contract.addressW).tensor HoareLoop1Contract.productW
 
-/-- 2026-09-30: the parsed row is now the spectator-framed coherent family (`∀α`, `Σ z`); its
-row is proved in `TailFramedRow`. The writers above describe one basis member and are kept for
-the cell lemmas; the earlier basis-level `assumes`/`ensures` pins were removed. -/
+/-- The parsed row is the spectator-framed coherent family (`∀α`, `Σ z`); its row is proved in
+`TailFramedRow`. The writers above describe one basis member and serve the cell lemmas. -/
 theorem binders_shape : tailReq.binders = [("α", none)] := rfl
 
 theorem input_cells (f : Nat) (c : Ctx) (v : String → Nat)

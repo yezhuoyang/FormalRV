@@ -151,10 +151,8 @@ qparmspec_def gL2SReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gLoo
 theorem gL2SReq_is_a_full_triple :
     (gL2SReq.assumes.isSome && gL2SReq.ensures.isSome) = true := rfl
 
-/-! RETIRED (2026-09-16): the basis-lane row proof `gLoop2Step_correct` (a `specTriple` on the
-old `∀ x < 2^(n+2) .` writer shape) is gone with the spec: `spec gLoop2Step` is a coherent,
-spectator-scoped row now, proved from the two leaf rows in `HoareLoop2StepCoherent`
-(`parsed_contract`).  The data-map lemmas above (`l2sBoth_state_at`, `l2Map_target`) are what
-the loop module still reuses. -/
+/-! `spec gLoop2Step` is a coherent, spectator-scoped row, proved from the two leaf rows in
+`HoareLoop2StepCoherent` (`parsed_contract`).  The loop module reuses the data-map lemmas above
+(`l2sBoth_state_at`, `l2Map_target`). -/
 
 end FormalRV.Audit.Gidney2025.Loop2StepRow

@@ -35,7 +35,7 @@ The arithmetic correctness is `z % 2^bits = (x + c) % N`.  This
 section proves that identity at the Nat level, then begins the
 gate-level chain via per-step idealized-input theorems. -/
 
-/-! ### Deliverable A — sum bounds -/
+/-! ### Sum bounds -/
 
 /-- After widened add, the sum fits in `bits + 1` bits. -/
 theorem modAdd_sum_bound
@@ -95,7 +95,7 @@ theorem modAddConstArithmeticSpec_correct
       rw [Nat.add_mod_right, Nat.mod_eq_of_lt h_sN_lt_N]
     rw [h_s_mod]
 
-/-! ### Deliverable C — low-bit version of the arithmetic correctness -/
+/-! ### Low-bit version of the arithmetic correctness -/
 
 /-- Bit-level form of `modAddConstArithmeticSpec_correct`: bit `i` of
 the pipeline result (for `i < bits`) equals bit `i` of `(x + c) % N`. -/
@@ -111,7 +111,7 @@ theorem modAddConstArithmeticSpec_low_bit_correct
     rw [Nat.testBit_mod_two_pow]; simp [hi]
   rw [← h_bit, h_main]
 
-/-! ### Deliverable D — per-step gate-level theorems (idealized inputs)
+/-! ### Per-step gate-level theorems (idealized inputs)
 
 Each gate step in the pipeline is decoded into target-register
 semantics, taking the *idealized* `adder_input_F` form as input.
@@ -182,18 +182,16 @@ For full gate-level composition, we need per-bit / per-position
 gate that promotes the comparison flag from the in-band
 `target_idx bits` to an out-of-band `flagIdx`.
 
-This section delivers:
-* per-bit target correctness for `addConstGate` (Deliverable A);
-* weak normal-form (working positions only) for step 1
-  (Deliverable B);
-* weak normal-form (working positions + flag bit) for step 2
-  (Deliverable C);
-* flag-copy gate + correctness + frame + WellTyped (Deliverable D).
+This section gives:
+* per-bit target correctness for `addConstGate`;
+* weak normal-form (working positions only) for step 1;
+* weak normal-form (working positions + flag bit) for step 2;
+* flag-copy gate + correctness + frame + WellTyped.
 
 The composed gate is decoded in `ForwardFaithfulness.AdderAndConstReadFrames`
 (`modAddConstGate_dirtyFlag_target_decode`); see the closing section. -/
 
-/-! ### Deliverable A — per-bit target correctness for `addConstGate` -/
+/-! ### Per-bit target correctness for `addConstGate` -/
 
 /-- Bit-level form of `addConstGate_clean`'s target-decode line:
 applied to `adder_input_F bits 0 x`, the gate's value at `target_idx i`
@@ -238,7 +236,7 @@ theorem addConstGate_target_bit_no_overflow
   rw [addConstGate_target_bit (bits+1) c x i hbits' h_c_lt h_x_lt hi]
   rw [Nat.mod_eq_of_lt h_xc_lt]
 
-/-! ### Deliverable B — weak normal-form for step 1 (`addConstGate`)
+/-! ### Weak normal-form for step 1 (`addConstGate`)
 
 Working-position state characterization for `addConstGate (bits + 1) c`
 applied to a clean `adder_input_F (bits + 1) 0 x`. -/
@@ -273,7 +271,7 @@ theorem addConstGate_modAdd_step1_state_normal
   intro i hi
   exact addConstGate_target_bit_no_overflow bits N c x i hbits hN hx hc hi
 
-/-! ### Deliverable C — weak normal-form for step 2 (`subConstGate`)
+/-! ### Weak normal-form for step 2 (`subConstGate`)
 
 Applied to a clean `adder_input_F (bits + 1) 0 s` (idealised input —
 NOT the actual post-step-1 state, but the structurally-clean version),
@@ -351,7 +349,7 @@ theorem copyTargetHighBitToFlag_wellTyped
   unfold adder_n_qubits target_idx at *
   refine ⟨?_, ?_, ?_⟩ <;> omega
 
-/-! ### Deliverable E — the composed gate
+/-! ### The composed gate
 
 The weak normal forms fix the working positions `0..3*bits + 2` only.  The ambient dimension
 `adder_n_qubits (bits + 1) = 3*bits + 5` also holds the gap positions

@@ -24,7 +24,7 @@ states that after `modmult_step_gate bits N a j` on `modmult_input_F bits m acc`
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## Deliverable B — Bridge: `modmult_input_F` as install over `F_j`. -/
+/-! ## Bridge: `modmult_input_F` as install over `F_j` -/
 
 /-- **`modmult_input_F` decomposes as `install_mult_bits_skip_j` applied
 to `update (cuccaro_input_F) controlIdx_j (m.testBit j)`.** -/
@@ -235,12 +235,13 @@ theorem mult_input_F_eq_install_with_j_qstart
       rw [h_lhs, update_neq _ _ _ _ h_q_ne_ctrl_j]
       exact (cuccaro_input_F_above_eq_false q_start bits acc q (by omega) hacc).symm
 
-/-! ## Deliverable C: One-step target decode. -/
+/-! ## One-step target decode -/
 
 /-- **`cuccaro_target_val` is invariant under installing multiplier bits
 on the gate-applied state.**  Each installed update is at position
-`controlIdx_k` (outside workspace), so by Deliverable A (commute with
-update) + `cuccaro_target_val_update_outside_workspace`, the target
+`controlIdx_k` (outside workspace), so by
+`style_controlledModAddConst_gate_commute_update_outside_fun` +
+`cuccaro_target_val_update_outside_workspace`, the target
 register's decoded value is unchanged. -/
 theorem cuccaro_target_val_through_install_mult
     (bits m j N c : Nat) (num_bits : Nat) (f : Nat → Bool) :
@@ -259,7 +260,7 @@ theorem cuccaro_target_val_through_install_mult
     · rw [if_pos h_kj]
       exact ih
     · rw [if_neg h_kj]
-      -- Apply Deliverable A to commute the gate with the update at controlIdx_k.
+      -- Commute the gate with the update at controlIdx_k.
       have h_out : mult_control_idx bits k < 2
             ∨ 2 + (2 * bits + 1) ≤ mult_control_idx bits k := by
         right; unfold mult_control_idx; omega
@@ -275,7 +276,7 @@ theorem cuccaro_target_val_through_install_mult
             (mult_control_idx bits k) (m.testBit k) _ h_out]
       exact ih
 
-/-- **Deliverable C — One-step modular-multiplier target decode.**
+/-- **One-step modular-multiplier target decode.**
 
 After applying `modmult_step_gate bits N a j` to
 `modmult_input_F bits m acc`, the decoded target register equals
@@ -289,7 +290,7 @@ theorem modmult_step_target_decode
           (modmult_input_F bits m acc))
       = if m.testBit j then (acc + (a * 2 ^ j) % N) % N else acc := by
   have hacc_lt : acc < 2 ^ bits := Nat.lt_of_lt_of_le hacc hN
-  -- Bridge modmult_input_F to install over F_j (Deliverable B).
+  -- Bridge modmult_input_F to install over F_j.
   rw [mult_input_F_eq_install_with_j bits m acc j hj hacc_lt]
   unfold modmult_step_gate
   -- Push gate through install (target_val invariant).

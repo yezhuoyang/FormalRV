@@ -5,8 +5,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.AccumulatorDeviation
 # The accumulator word at the RSA-2048 paper point (finding S2, stage 6, theorem T4)
 
 `Composition.AccumulatorDeviation.eA_near_eI_of_top` needs the parsed `requires` and nothing else:
-since 2026-10-11 the reconstruction law `CrtUnits` of the prime table is its 65th conjunct (finding
-S12).  At the paper point the `requires` is proved (`PaperPointRequires`), the law included:
+the reconstruction law `CrtUnits` of the prime table is its 65th conjunct (finding S12).  At the paper point the `requires` is proved (`PaperPointRequires`), the law included:
 
 * `paper_point_crtUnits` (declared in `PaperPointRequires`, which uses it for the 65th conjunct):
   the 21696 entries of `TR.pr` are primes (`prime_and_order`, the Lucas certificates) and pairwise

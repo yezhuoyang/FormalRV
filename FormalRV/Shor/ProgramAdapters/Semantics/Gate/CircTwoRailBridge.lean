@@ -177,21 +177,16 @@ theorem straightLine_refuses_H : straightLine (Circ.H (GExpr.lit 0)) = false := 
 /-- …and so is a measured release, the shape the whole G25 arithmetic column ends with. -/
 theorem straightLine_refuses_mz : straightLine (Circ.mz (GExpr.lit 0)) = false := rfl
 
-/-! ## §5. What is still not bridged
+/-! ## §5. What is not bridged
 
-Stated here rather than only in a report, because the surrounding development has a documented
-habit of reading a closed lemma as a closed column.
-
-* **The measured fragment.**  `Circ.toGate?` is `none` on `H`, `Rz`, `measure`, `cif` (`GateLang.lean:994`),
-  so §2 cannot reach any gadget containing them.  For G25 that is every measured adder and every
-  release.  The extension is plausible — a Z-basis measurement is the identity on a basis state, and
-  a diagonal phase cancels in `|f⟩⟨f|` — but it needs the classical register shown to mirror the
-  qubit register, since `Circ.denote`'s `cif` branches on a CLASSICAL slot while `Circ.toBaseCom`'s
-  branches on the QUANTUM wire.  That coherence condition is the content, and it is not proved here.
+* **The measured fragment.**  `Circ.toGate?` is `none` on `H`, `Rz`, `measure`, `cif`
+  (`GateLang.lean`), so §2 cannot reach any gadget containing them.  For G25 that is every measured adder and every
+  release.  An extension needs the classical register shown to mirror the qubit register, since
+  `Circ.denote`'s `cif` branches on a classical slot while `Circ.toBaseCom`'s branches on a wire;
+  that coherence condition is not proved here.
 * **Superpositions.**  §2 is about basis states.  The channel is linear, so it extends to mixtures,
-  but a statement over an arbitrary superposition needs the sum form used in
-  `Unlookup/ReleaseJoin.lean`, not this one.
-* **The levels above the stage loops** remain empty; nothing here says what `gShor` computes. -/
+  but a statement over an arbitrary superposition needs a sum form, not this one.
+* **The levels above the stage loops.**  Nothing here says what `gShor` computes. -/
 
 /-! ## §6. The bridge becomes universal
 

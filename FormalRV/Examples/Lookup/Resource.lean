@@ -599,17 +599,11 @@ theorem lookup_R_count_at_every_d_holds : lookup_R_count_at_every_d :=
 
 /-! ## §6. The slot-pin — five of seven fields supplied
 
-**THIS DOES NOT MAKE LOOKUP CLOSE, AND SAYING SO IS THE POINT OF THE NOTE.**  `hS` here
-is the SAME hypothesis `lookupSpec_fourSlotsFilled` takes, and it is UNPROVED at every point.  It
-is exactly one slot better than its predecessor and no better than that.
-
-**AND UNTIL 2026-08-20 IT WAS WORSE THAN UNPROVED — IT WAS REFUTED.**  This note read:
-*"`LookupStructure.lookupS_holds_is_refuted_at_demoTbl` PROVES it uninhabited at
-`(d, tbl) = (1, demoTbl)`.  So this is still a function that cannot be applied at that index."*
-That was true and it made the whole slot-pin — and `lookup_A_holds_of_S`'s discharge of `A_holds`
-inside it — VACUOUS.  `hS` now carries `lookupS_recorded` (`Lookup.lean` §4-bis), the record-sliced
-reading Gidney's X-basis release can actually meet, and the refutation no longer applies to it.
-The `S` line is still OPEN; it is now open rather than false. -/
+This does not make Lookup close.  `hS` here is the same hypothesis `lookupSpec_fourSlotsFilled`
+takes, and it is unproved at every point; this is one slot better than that and no better.  `hS`
+carries `lookupS_recorded` (`Examples/Lookup/GadgetSpec.lean` §4-bis), the record-sliced reading
+Gidney's X-basis release can meet, so the refutation `LookupStructure.lookupS_holds_is_refuted_at_demoTbl`
+(of the rank-one `lookupS`) does not apply to it.  The `S` line is open, not false. -/
 noncomputable def lookupSpec_fiveSlotsFilled (d : Nat) (tbl : List Nat)
     (hS : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
       (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
@@ -632,34 +626,26 @@ theorem hR_discharged (d : Nat) (tbl : List Nat) :
         lookupProg) = some ce ∧ lookupRcount d tbl ce :=
   lookup_R_count_holds d tbl
 
-/-! ## §6-bis. The one index at which `hS` *is* inhabited — and why taking it would be
-FRAUD
+/-! ## §6-bis. The one index at which `hS` *is* inhabited, and why it is worthless
 
-A reader looking for an index where the record DOES close will find exactly one, and it
-is the degeneracy `LookupW.hd` exists to exclude: at `d = 0` the premise `lookupW 0 tbl dim env`
-is FALSE at every `dim` and every `env`, so `hS` is inhabited VACUOUSLY and asserts nothing.
+The only index where the record closes is the degeneracy `LookupW.hd` exists to exclude: at
+`d = 0` the premise `lookupW 0 tbl dim env` is false at every `dim` and every `env`, so `hS` is
+inhabited vacuously and asserts nothing.
 
-**THIS SECTION OPENED WITH `lookupS_holds_is_refuted_at_demoTbl` UNTIL 2026-08-20, AND
-THAT SENTENCE IS RETIRED WITH THE CLAUSE IT WAS ABOUT.**  It read: *"`lookupS_holds_is_refuted_at_demoTbl`
-shows `hS` is UNINHABITED at `(d, tbl) = (1, demoTbl)`."*  True of the OLD `hS` (`lookupS`); the
-`hS` above is `lookupS_recorded` and no refutation of it exists at the shipped lowering.
-**THE `d = 0` TRAP BELOW IS UNCHANGED AND IS THE REASON THIS SECTION SURVIVES.**  The `S` field
-moved, the vacuity at `d = 0` did not: `lookupW_at_d_zero_is_empty` is a statement about the
-PREMISE and is blind to which postcondition sits under it.  ⇒ an inhabited Lookup `GadgetSpec`
-obtained at `d = 0` is still worth nothing, whichever `S` it carries.  That the CORRECTED `S`
-line has content at `d ≥ 1` is a separate fact and it is proved separately, by the negative control
-`Lookup.lean`'s `lookupS_recorded_fails_at_the_old_lowering` at `(d, tbl) = (1, demoTbl)`, an index
-`lookupW_is_inhabited` admits.
+No refutation of `lookupS_recorded` exists at the shipped lowering.  The `d = 0` trap below
+concerns the premise: `lookupW_at_d_zero_is_empty` is blind to which postcondition sits under it,
+so an inhabited Lookup `GadgetSpec` obtained at `d = 0` is worth nothing, whichever `S` it carries.
+That `lookupS_recorded` has content at `d ≥ 1` is a separate fact, proved separately by the
+negative control `lookupS_recorded_fails_at_the_old_lowering` (`Examples/Lookup/GadgetSpec.lean`)
+at `(d, tbl) = (1, demoTbl)`, an index `lookupW_is_inhabited` admits.
 
-It is proved here rather than left implicit for one reason: `lookupSpec_fiveSlotsFilled 0 tbl`
-now needs only `lookupRdepth 0 tbl`, and `lookupRdepth 0 tbl` is the EASY case of the depth
-obligation — at `d = 0` the elaborate contains no `CCX` at all, so `layerWidths` is `[]`,
-`toffoliDepth = 0 = 2^0 - 1` and `maxLayerWidth = 0 ≤ 1` hold for a completely uninformative
-reason (`Lookup.lean` §11 item 7 is the same trap, on the other side).  ⇒ **an inhabited
-`GadgetSpec` for Lookup is reachable at `d = 0` and would be worth nothing.**  Anyone assembling
-one must state that; this section is the statement.  `d_zero_is_a_real_degeneracy`
-(`Lookup.lean` §8) is the independent evidence that `d = 0` is a degeneracy of the PROGRAM and not
-merely of the precondition. -/
+It is proved here rather than left implicit because `lookupSpec_fiveSlotsFilled 0 tbl` needs only
+`lookupRdepth 0 tbl`, the easy case of the depth obligation — at `d = 0` the elaborate contains no
+`CCX` at all, so `layerWidths` is `[]`, and `toffoliDepth = 0 = 2^0 - 1` and
+`maxLayerWidth = 0 ≤ 1` hold for an uninformative reason.  So an inhabited `GadgetSpec` for Lookup
+is reachable at `d = 0` and would be worth nothing; this section states that.
+`d_zero_is_a_real_degeneracy` (`Examples/Lookup/GadgetSpec.lean` §8) is the independent evidence
+that `d = 0` is a degeneracy of the program and not merely of the precondition. -/
 theorem lookup_S_at_d_zero_is_vacuous (tbl : List Nat) : lookup_S 0 tbl := by
   intro dim env hw
   obtain ⟨W, addrBase, ancBase, posBase, posStride, ctrl, _, hW⟩ := hw

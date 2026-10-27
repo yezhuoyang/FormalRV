@@ -66,7 +66,7 @@ theorem prepareMaskedConstRead_wellTyped
       · simp [h_test]
         show 0 < flagIdx + 1; omega
 
-/-- **Deliverable A — read register restored.**  After the full
+/-- **Read register restored.**  After the full
 conditional add-back, every in-range read position is back to zero
 (the read register served only as a scratch space during the
 underlying adder). -/
@@ -103,7 +103,7 @@ theorem conditionalAddConstGate_read_restored
   | true => simp
   | false => simp [Nat.zero_testBit]
 
-/-- **Deliverable B — carry register cleared.**  Every in-range carry
+/-- **Carry register cleared.**  Every in-range carry
 position is `false` after the full conditional add-back (carries are
 fully cleared by the inner patched Gidney adder, and the outer prep
 cascade touches no carry positions). -/
@@ -143,7 +143,7 @@ theorem conditionalAddConstGate_carries_cleared
                             bits (if flag then N else 0) x hbits h_c_lt hx
   exact h_carry i hi
 
-/-- **Deliverable C — flag preserved.**  The flag bit at `flagIdx`
+/-- **Flag preserved.**  The flag bit at `flagIdx`
 survives the full conditional add-back unchanged.  Follows from the
 adder commuting past the flag update (by `WellTyped` framing) and
 both preps preserving positions outside the read range. -/
@@ -166,7 +166,7 @@ theorem conditionalAddConstGate_flag_preserved
   rw [prepareMaskedConstRead_preserves_outside bits N flagIdx _ flagIdx h_disj]
   rw [update_eq]
 
-/-- **Deliverable D — `WellTyped` at `flagIdx + 1`.**  The whole
+/-- **`WellTyped` at `flagIdx + 1`.**  The whole
 conditional add-back gate is `WellTyped` in the enlarged dimension
 that includes the out-of-band flag bit. -/
 theorem conditionalAddConstGate_wellTyped
@@ -185,7 +185,7 @@ theorem conditionalAddConstGate_wellTyped
     Gate.WellTyped.mono h_adder_base (by omega)
   exact ⟨h_prep, ⟨h_adder, h_prep⟩⟩
 
-/-- **Deliverable E — bundled clean primitive.**  The headline
+/-- **Bundled clean primitive.**  The headline
 characterisation of `conditionalAddConstGate`: WellTyped, correct
 target decode, read register restored, carries cleared, flag
 preserved.  This is the one theorem downstream consumers should call. -/

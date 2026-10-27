@@ -12,7 +12,7 @@ two directions are `eucl_terminated_of_mathlib_terminated` and
 
 namespace FormalRV.SQIRPort
 
-/-- **ℝ-version of `cf_of_div_succ_step`** (added 2026-05-24): the (n+1)-th
+/-- **ℝ-version of `cf_of_div_succ_step`**: the (n+1)-th
 stream entry of `GenContFract.of (o/m : ℝ)` equals the n-th of
 `GenContFract.of (m/(o%m) : ℝ)`. Same proof as the ℚ version. -/
 theorem cf_of_div_succ_step_R (o m n : Nat) (_h_mod_pos : 0 < o % m) :
@@ -22,7 +22,7 @@ theorem cf_of_div_succ_step_R (o m n : Nat) (_h_mod_pos : 0 < o % m) :
   congr 2
   rw [Int.fract_div_natCast_eq_div_natCast_mod, inv_div]
 
-/-- **Terminated at 0 when `o % m = 0`** (added 2026-05-24): when the
+/-- **Terminated at 0 when `o % m = 0`**: when the
 remainder is 0 (including the m = 0 case, where o % 0 = o ≠ 0 doesn't
 hold but v = 0/0 = 0 ℝ still gives terminated), mathlib's CF for v = o/m
 terminates at step 0. Extracted from the inline proof in
@@ -39,7 +39,7 @@ theorem terminated_at_0_when_mod_zero (o m : Nat) (h_om : o % m = 0) :
   rw [GenContFract.of_s_head_aux, h_stream_none]
   rfl
 
-/-- **Converse base case** (added 2026-05-24): when mathlib's CF terminates
+/-- **Converse base case**: when mathlib's CF terminates
 at step 0 for v=o/m with m > 0, then o%m = 0.
 
 This is the j=0 base case of the eventual `eucl_terminated_of_mathlib_terminated`
@@ -96,9 +96,8 @@ theorem mod_zero_of_terminated_at_0 (o m : Nat) (_h_m_pos : 0 < m)
       linarith
     exact_mod_cast this
 
-/-- **Converse direction: mathlib-terminated → Euclidean-terminated** (added
-2026-05-24): when mathlib's CF terminates at step j for v=o/m (m > 0),
-cf_aux's Euclidean iteration has hit `.2 = 0` by step j+1.
+/-- **Converse direction: mathlib-terminated → Euclidean-terminated**: when mathlib's CF terminates
+at step j for v=o/m (m > 0), cf_aux's Euclidean iteration has hit `.2 = 0` by step j+1.
 
 Proof: induction on j. Base via `mod_zero_of_terminated_at_0`. Succ uses
 `cf_of_div_succ_step_R` to shift mathlib's view + IH at (m, o%m). -/
@@ -137,7 +136,7 @@ theorem eucl_terminated_of_mathlib_terminated (o m : Nat) (h_m_pos : 0 < m)
       rw [if_neg h_m_pos.ne']
       exact h_ih
 
-/-- **Mathlib-terminated ↔ Euclidean-terminated bridge** (added 2026-05-24):
+/-- **Mathlib-terminated ↔ Euclidean-terminated bridge**:
 when cf_aux's Euclidean iteration hits `.2 = 0` at step `j+1`, mathlib's
 CF stream for `v = o/m` terminates at step `j`. This is the last piece
 needed to close the terminated-case bridge in `TODO_non_div_terminated_stable`.

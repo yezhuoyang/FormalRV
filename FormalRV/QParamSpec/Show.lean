@@ -83,8 +83,8 @@ partial def render (base : GExpr) (k : Nat) : Circ → List String
       else (ind k ++ "ctrl " ++ a.pretty ++ ":") :: render base (k + 1) (.Rz b e)
   | .ctrl c b          => (ind k ++ "ctrl " ++ c.pretty ++ ":") :: render base (k + 1) b
   -- A placed call `g(args) @ shift(o)` is parsed to `embed o (g(args) @ id())`, so that is the
-  -- one `embed` with a spelling.  The placed BLOCK `@ shift(o):` is not syntax (owner ruling
-  -- 2026-08-31, `Parser.lean`); any other `embed` gets the loud marker.
+  -- one `embed` with a spelling.  The placed block `@ shift(o):` is not syntax (`Parser.lean`);
+  -- any other `embed` gets the loud marker.
   | .embed o (.call n args m) =>
       if m.isId && !isRev n then
         [ind k ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ") @ shift("

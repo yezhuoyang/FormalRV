@@ -128,7 +128,7 @@ theorem modmult_const_gate_workspace_qstart
   · intro k hk
     exact mult_input_control_bit_qstart bits q_start m ((a * m) % N) k hk
 
-/-- **Deliverable G corollary — Full multiplier state equality.**
+/-- **Full multiplier state equality.**
 
 After the full multiplier, the state is `modmult_input_F bits m ((a*m)%N)`. -/
 theorem modmult_const_gate_state_eq
@@ -141,7 +141,7 @@ theorem modmult_const_gate_state_eq
   rw [modmult_prefix_state_eq bits N a m bits hbits hN_pos hN hN2 (le_refl _)]
   rw [modmult_acc_spec_eq_mul_mod bits N a m hN_pos hm]
 
-/-! ## Deliverable H: Clean multiplier bundle. -/
+/-! ## Clean multiplier bundle -/
 
 /-- **Step gate is WellTyped at `sqir_modmult_rev_anc bits`.** -/
 theorem modmult_step_gate_wellTyped
@@ -175,7 +175,7 @@ theorem modmult_prefix_gate_wellTyped
     · exact ih (by omega)
     · exact modmult_step_gate_wellTyped bits N a n hbits hN_pos hN hN2 (by omega)
 
-/-- **Deliverable H — Clean modular-multiplier bundle.**
+/-- **Clean modular-multiplier bundle.**
 
 For the full multiplier gate `modmult_const_gate bits N a`:
 - WellTyped at `sqir_modmult_rev_anc bits`.
@@ -218,9 +218,9 @@ theorem modmult_const_gate_clean
     rw [h_state]
     exact mult_input_control_bit bits m ((a * m) % N) k hk
 
-/-! ## Deliverable I: BasicSetting specialization. -/
+/-! ## BasicSetting specialization -/
 
-/-- **Deliverable I — BasicSetting specialization of the full
+/-- **BasicSetting specialization of the full
 multiplier clean bundle.**
 
 For BasicSetting parameters (which give `N ≤ 2^(n+1)` and `2*N ≤ 2^(n+1)`),

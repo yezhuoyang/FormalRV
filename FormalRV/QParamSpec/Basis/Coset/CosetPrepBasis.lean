@@ -335,5 +335,3 @@ theorem specTriple_of_cosetPrep
 
 
 end FormalRV.QParamSpec.BasisCosetPrep
-
--- reparse-2026-08-29

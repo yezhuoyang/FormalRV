@@ -891,11 +891,9 @@ theorem gRunwayAdd_unelaborated_call_refuses_to_price (env : VarEnv) :
 
 /-! ## §12 `powerProduct` — the first non-constant cell column in this file
 
-§10.3 RECORDS THIS UNIT AS BLOCKED: *"`powerProduct`'s inner bound is `2^i` … No such rule
-exists in the tree."*  **THE RULE EXISTS NOW** — `Grover.cost_unrollAsc_sum` (and its spec-side
-twin `SpecCost.unrollAscSum`) were re-derived on 2026-08-24 as the GENERAL form of which
-`cost_unrollAsc_const` is the constant instance.  §12 is this lane's first use of it, and it
-contributes no induction of its own.
+`powerProduct`'s inner bound is `2^i`, so its column uses `BasisCostAlgebra.cost_unrollAsc_sum`
+(and its spec-side twin `SpecCost.unrollAscSum`), the general form of which
+`cost_unrollAsc_const` is the constant instance.  §12 adds no loop induction of its own.
 
 ## WHY THE CELL IS NOT CONSTANT, CONCRETELY
 
@@ -1292,5 +1290,3 @@ theorem maskedPhaseParity_unelaborated_call_refuses_to_price (env : VarEnv) :
       = none := rfl
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
-
--- reparse-2026-08-29

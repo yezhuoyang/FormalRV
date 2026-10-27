@@ -231,9 +231,9 @@ theorem toffVent_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (toffLk_app_value F c1 _ (nv / 2) hlo)
     (toffLk_app_value F c1 _ (nv - nv / 2) hhi)
 
-/-- `czParity(n) = 2^(n//2) · 2^(n − n//2)`: the cells of one record-parity grid (2026-10-09),
-    each one guarded `CZ`.  It reads no table: the grid guards every cell by a record parity, so its
-    count does not depend on `Tbar` (the per-bit vent's `czVent` did). -/
+/-- `czParity(n) = 2^(n//2) · 2^(n − n//2)`: the cells of one record-parity grid, each one
+    guarded `CZ`.  It reads no table: the grid guards every cell by a record parity, so its count
+    does not depend on `Tbar`. -/
 theorem czParity_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (hn : SExpr.evalF gDefs F c nE = ((nv : ℕ) : ℂ)) :
     SExpr.evalF gDefs (F + 1) c (SExpr.app "czParity" [nE])
@@ -526,9 +526,9 @@ theorem czParity_app_value_is_sixteen (dim w4 f trunc tOff : Nat) (tanf tbar : N
   rw [show (64 : Nat) = 63 + 1 from rfl, czParity_app_value 63 _ _ 4 (evalF_lit_any _ _ _ _)]
   norm_num
 
-/-- AND THE `Tanf` CHANNEL IS STILL LOAD-BEARING: `cliffL4Step`'s two `cliffLk` cubes read `Tanf`,
-    and `l4StepCost` moves when `Tanf` does.  `Tbar` no longer moves it (2026-10-09): the vent is a
-    parity grid whose cell count reads no table. -/
+/-- The `Tanf` channel is load-bearing: `cliffL4Step`'s two `cliffLk` cubes read `Tanf`, and
+    `l4StepCost` moves when `Tanf` does.  `Tbar` does not move it: the vent is a parity grid whose
+    cell count reads no table. -/
 theorem l4StepCost_reads_Tanf_and_not_Tbar :
     (l4StepCost 4 1 0 3 (fun i => i) (fun _ => 0)).cliff
       ≠ (l4StepCost 4 1 0 3 (fun _ => 0) (fun _ => 0)).cliff
@@ -644,11 +644,10 @@ theorem gLoop4Step_R_count_parsed_holds (dim w4v e trv tv : Nat) (tanf tbar : Na
       `cb + 2*(2^w4−w4) + 5f + 2^(w4//2) + 2^(w4−w4//2) − w4 ≤ recTop`
                                                       → `0+24+10+4+4−4 = 38 ≤ 64`      ✓
       `recTop ≤ dim`                                  → `64 ≤ 256`                     ✓ -/
--- OFFSET 0 → 4 (2026-09-01).  `gLoop4Step_elab_cost` now carries `4 ≤ f`: the flattened
---   `@ shift(accBase):` block lengthened the spine by four links, and the deepest cell needs that
---   slack.  At `off = 0` the theorem is genuinely unavailable — `4 ≤ 0` is false — so this witness
---   moves to the first offset where it holds.  The FUEL is what it always effectively was
---   (`4 + 32 = 36`); only the bookkeeping is now honest about where the four came from.
+-- Offset `4`: `gLoop4Step_elab_cost` carries `4 ≤ f`, because the five top-level statements of
+--   the inlined `gidneyModAddBack` lengthen the spine by four links and the deepest cell needs that
+--   slack.  At `off = 0` the theorem is unavailable (`4 ≤ 0` is false), so this witness is at the
+--   first offset where it holds, fuel `4 + 32 = 36`.
 theorem gLoop4Step_column_is_satisfiable :
     SpecCost [] [("Tanf", fun i => i), ("Tbar", fun i => i)]
       (elabAt gGadgets [("Tanf", fun i => i), ("Tbar", fun i => i)] (4 + 32) []
@@ -673,7 +672,7 @@ theorem gLoop4Step_witness_cost_is_nonzero :
   simp only [l4StepCost, lookupPPCost, cxTableN, cliffPPTotalN, toffVentN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT (2026-10-09).**  `Tanf ≡ 0` drops `clifford` by
+/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT.**  `Tanf ≡ 0` drops `clifford` by
     `48` — the two `cxTable` terms, `Σ_{s<16} popCount(s,3) = 24` each.  `Tbar ≡ 0` changes nothing:
     the vent is a record-parity grid charged three Cliffords a cell whatever the table. -/
 theorem gLoop4Step_column_reads_Tanf_not_Tbar :

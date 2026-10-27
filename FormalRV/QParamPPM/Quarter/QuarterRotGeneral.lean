@@ -49,8 +49,8 @@ variable {D : ℕ}
 
 /-! ## §1 The one derived relation
 
-(2026-09-01) §1–§2 ARE STATED FOR `v : Matrix (Fin D) n ℂ` WITH `n` ARBITRARY, not for a column
-vector.  Nothing in the proofs is about `Fin 1`, and the DENSITY-level leaf
+§1–§2 are stated for `v : Matrix (Fin D) n ℂ` with `n` arbitrary, not for a column
+vector.  Nothing in the proofs is about `Fin 1`, and the density-level leaf
 (`QuarterRotEncapsulation.lean`) applies them to a SQUARE matrix — the padded preparation
 operator `W_A = pad_u A (S·H·P₀)` — so that the four branches collapse on the operator once and
 never per input state.  The `Fin 4` consumers in §4 unify at `n := Fin 1` unchanged.

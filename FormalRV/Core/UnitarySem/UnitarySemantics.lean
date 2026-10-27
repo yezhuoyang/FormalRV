@@ -14,7 +14,7 @@ namespace FormalRV.Framework
 open Matrix Complex
 open scoped Kronecker  -- enables `A ⊗ₖ B` notation for Matrix.kronecker
 
-/-! ## Helpers for `pad_u_disjoint_comm` (added 2026-05-23, closes the sorry)
+/-! ## Helpers for `pad_u_disjoint_comm`
 
 The architecture: a unified 5-block reindex `E_5 : T_5 ≃ Fin(2^dim)` lets
 both `pad_u dim m A` and `pad_u dim n B` (for `m < n < dim`) be expressed
@@ -272,8 +272,8 @@ private theorem pad_u_disjoint_comm_lt (dim m n : Nat)
       kron_5block_disjoint_comm_aux]
 
 -- SQIR/QuantumLib/Pad.v analog: `pad_A_B_commutes`.
-/-- Disjoint single-qubit `pad_u`'s commute under matrix multiplication
-    (closed 2026-05-23 via the 5-block reindex strategy). For `m ≠ n`,
+/-- Disjoint single-qubit `pad_u`'s commute under matrix multiplication,
+    by the 5-block reindex strategy. For `m ≠ n`,
     WLOG `m < n`; both pad_u's factor through the same unified 5-block
     reindex `E_5 : T_5 ≃ Fin(2^dim)`, where the 5-block matrices commute
     via `Matrix.mul_kronecker_mul` ×4 + identity collapses, and the

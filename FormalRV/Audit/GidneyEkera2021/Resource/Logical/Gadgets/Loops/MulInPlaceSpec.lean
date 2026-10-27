@@ -53,8 +53,8 @@ theorem toffMulInPlace_lookup :
               { params := ["bits"],
                 body := SExpr.mul (.lit 2) (.app "toffMulAccConst" [.var "bits"]) }) := rfl
 
--- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
--- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
+-- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
 -- theorem toffCosetPrep_lookup :
 --     geDefs.find? (fun p => p.1 == "toffCosetPrep")
 --       = some ("toffCosetPrep",
@@ -98,8 +98,8 @@ theorem cliffMulInPlace_lookup :
                              .mod (.sub (.pow (.lit 2) (.var "bits")) (.var "cstInv"))
                                   (.pow (.lit 2) (.var "bits"))]) }) := rfl
 
--- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
--- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
+-- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
 -- theorem cliffCosetPrep_lookup :
 --     geDefs.find? (fun p => p.1 == "cliffCosetPrep")
 --       = some ("cliffCosetPrep",
@@ -195,8 +195,8 @@ theorem toffMulInPlace_value (F : Nat) (c : Ctx) (B : SExpr) (bits : Nat)
   exact evalF_mul_nat geDefs (F + 2) c1 _ _ 2 (bits * (2 * bits))
     (evalF_lit_any geDefs (F + 2) c1 2) (toffMulAccConst_value F c1 _ bits l1)
 
--- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
--- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
+-- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
 -- theorem toffCosetPrep_value (F : Nat) (c : Ctx) (B : SExpr) (bits : Nat)
 --     (hB : ∀ f, SExpr.evalF geDefs f c B = ((bits : ℕ) : ℂ)) :
 --     SExpr.evalF geDefs (F + 4) c (SExpr.app "toffCosetPrep" [B])
@@ -314,8 +314,8 @@ theorem cliffMulInPlace_value (F : Nat) (c : Ctx) (B Cst CstInv : SExpr)
         (lb (F + 4))))
     (cliffMulAccConst_value F c1 _ _ bits ((2 ^ bits - cstInv) % 2 ^ bits) lb harg)
 
--- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
--- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
+-- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
 -- theorem cliffCosetPrep_value (F : Nat) (c : Ctx) (B Cm Nn Ninv K : SExpr)
 --     (bits cm nn ninv kv : Nat) (hle : ninv ≤ 2 ^ bits)
 --     (hB : ∀ f, SExpr.evalF geDefs f c B = ((bits : ℕ) : ℂ))
@@ -365,8 +365,8 @@ theorem mulInPlaceConst_resource_is_the_parse :
       , (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
       , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
 
--- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
--- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
+-- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
 -- theorem cosetPrepFromZero_resource_is_the_parse :
 --     geCosetReq.resource =
 --       [ (ResKey.toffoli, .app "toffCosetPrep" [.var "bits"])
@@ -418,8 +418,8 @@ theorem geCtxCoset_vars (dim bits cm nn ninv kv : Nat) :
       [("dim", ((dim : ℕ) : ℂ)), ("bits", ((bits : ℕ) : ℂ)), ("cm", ((cm : ℕ) : ℂ)),
        ("N", ((nn : ℕ) : ℂ)), ("Ninv", ((ninv : ℕ) : ℂ)), ("k", ((kv : ℕ) : ℂ))] := rfl
 
--- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
--- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
+-- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
 -- theorem cosetPrepFromZero_R_count_parsed (dim bits cm nn ninv kv : Nat)
 --     (hle : ninv ≤ 2 ^ bits) :
 --     specCostOK geCosetReq geDefs 64 (geCtxCoset dim bits cm nn ninv kv)
@@ -481,8 +481,8 @@ theorem mulInPlaceConst_R_count_parsed_holds (dim bits cst cstInv : Nat)
       bits cst cstInv hbits hcst hcstInv)
     (mulInPlaceConst_R_count_parsed dim bits cst cstInv hle)
 
--- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
--- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
+-- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
 -- theorem cosetPrepFromZero_R_count_parsed_holds (dim bits cm nn ninv kv : Nat)
 --     (hle : ninv ≤ 2 ^ bits) (env : VarEnv) (off : Nat)
 --     (bitsE cmE nnE ninvE kE regBaseE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -520,8 +520,8 @@ theorem mulInPlaceConst_column_is_satisfiable :
   mulInPlaceConst_R_count_parsed_holds 64 3 3 3 (by norm_num) [] 0
     (.lit 3) (.lit 3) (.lit 3) (.lit 0) (.lit 3) (.lit 6) MapExpr.idM rfl rfl rfl rfl
 
--- RETRACTED 2026-08-25 — see §14j.  `GE2021.prog` moved under this column at commit
--- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
+-- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
 -- theorem cosetPrepFromZero_column_is_satisfiable :
 --     SpecCost [] []
 --       (elabAt geGadgets [] (0 + 20) []
@@ -541,13 +541,8 @@ theorem mulInPlaceConst_circuit_costs_thirtysix_toffoli :
           [.lit 3, .lit 3, .lit 3, .lit 0, .lit 3, .lit 6] MapExpr.idM))
       = some { t := 252, toff := 36, cliff := 99 } := rfl
 
-/-- **RE-MEASURED 2026-08-25 AND THE NUMBER MOVED.**  This line used to read
-`{ t := 294, toff := 42, cliff := 115 }` and was named `…_fortytwo_toffoli`.  Commit `50b5e466`
-replaced `mulInPlaceConst` by `mulFromLowConst` inside `cosetPrepFromZero`, so the circuit is a
-different circuit and it costs `36` Toffolis, not `42`.  The `rfl` is the only reason this was
-caught: a `Circ.cost?` pin against the ARTIFACT moves when the artifact does — which is exactly what
-`cosetPrepFromZero`'s `resource` column (now retracted, §14j) failed to do, because its olean was
-never invalidated. -/
+/-- `cosetPrepFromZero` calls `mulFromLowConst`, and at this point it costs `36` Toffolis.  A
+`Circ.cost?` pin against the artifact fails when the artifact's circuit changes. -/
 theorem cosetPrepFromZero_circuit_costs_thirtysix_toffoli :
     Circ.cost? [] []
       (elabAt geGadgets [] 30 []
@@ -612,41 +607,20 @@ theorem mulInPlaceConst_refutes_ninetyeight :
 
 
 
-/-! ### §14j The `cosetPrepFromZero` column is retracted — 2026-08-25
+/-! ### §14j The `cosetPrepFromZero` column against `mulInPlaceConst`, commented out
 
-**IT WAS NOT DISPROVED.  ITS SUBJECT CIRCUIT CEASED TO EXIST.**  Commit `50b5e466` rewrote
-`cosetPrepFromZero` to call `mulFromLowConst` (a new gadget that runs `mulAccConstLow` over the low
-`cm` wires, then `accYSwapG`, then the full-width `mulAccConst`) instead of `mulInPlaceConst`, and
-took `GE2021.prog` from 33 gadgets to 35.  The ten declarations below are commented out, verbatim
-and in place, because deleting them would erase the evidence of what was claimed.
+`cosetPrepFromZero` calls `mulFromLowConst` (which runs `mulAccConstLow` over the low `cm` wires,
+then `accYSwapG`, then the full-width `mulAccConst`), not `mulInPlaceConst`.  The ten declarations
+commented out in this file and in `MulInPlaceCircuit` price it through `mulInPlaceConst` and do
+not hold for the artifact; its column is `MulFromLow` §17.  The circuit costs
+`{ t := 252, toff := 36, cliff := 101 }` at `(bits, cm, N, Ninv, k) = (3, 2, 5, 5, 1)`
+(`cosetPrepFromZero_circuit_costs_thirtysix_toffoli`).
 
-## HOW IT WENT UNDETECTED, WHICH IS THE PART WORTH KEEPING
+`lake` does not track `.prog` files, so an edit to the artifact does not invalidate this module's
+olean; the `rfl` pins against the parse (`*_defines`, `*_lookup`, `*_is_the_parse`) fail as soon
+as a re-parse is forced. -/
 
-`lake` does not track `.prog` files, so the commit that moved the artifact did not invalidate this
-module's olean.  The file kept reporting `Build completed successfully` against a CACHED parse.  The
-next edit to THIS file — §15's, about the QROM and touching nothing in §14 — forced the re-parse,
-and FIVE `rfl` pins failed at once:
-
-  `geGadgets_count` (33 -> 35) · `cosetPrepFromZero_defines` · `toffCosetPrep_lookup` ·
-  `cliffCosetPrep_lookup` · `cosetPrepFromZero_resource_is_the_parse`
-
-**THE PINS ARE WHAT SAID IT.**  A column whose obligation is `rfl` AGAINST THE PARSE cannot stay
-true about a stale circuit once anything forces a rebuild — which is exactly the property the
-`*_defines` / `*_lookup` / `*_is_the_parse` discipline is for.  It is also the argument for this
-file's REBUILD MARKER, which `50b5e466` did not bump.
-
-## WHAT WOULD RE-CLOSE IT, MEASURED
-
-The `resource` line moved too: `toffCosetPrep` now takes `(bits, cm)`, and the descent gains a
-level.  What is missing is `mulAccConstLow_elab_cost` (the `mulAccConst` proof at a `low`-bounded
-loop), `mulFromLowConst_elab_cost`, and the four `define` values `toffMulAccConstLow`,
-`cliffMulAccConstLow`, `toffMulFromLow`, `cliffMulFromLow`.  NO NEW RULE — §14's own
-`mulAccConst_elab_cost`, `accYSwapG_elab_cost` and `popCount_value` are the shapes needed.  The
-concrete circuit now costs `{ t := 252, toff := 36, cliff := 101 }` at
-`(bits, cm, N, Ninv, k) = (3, 2, 5, 5, 1)`, which
-`cosetPrepFromZero_circuit_costs_thirtysix_toffoli` pins live. -/
-
--- §14 — the popcount-Σ and the six-level descent (2026-08-25)
+-- §14 — the popcount-Σ and the six-level descent
 #print axioms cPrepMasked_defines
 #print axioms cPrepConst_defines
 #print axioms cxCascade_defines

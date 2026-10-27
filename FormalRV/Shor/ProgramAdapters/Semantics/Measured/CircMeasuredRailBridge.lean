@@ -35,40 +35,29 @@ rather than superpositions: on a superposition the same measurement genuinely mi
 release, the measured adder's carry release), so this is the primitive the measured column needs.
 Composing it into whole gadgets is a further step, not done here.
 
-## RESTATED 2026-08-17 — THE LOWERING OF `measure` AND `cif` CHANGED, AND SO DID THREE CLAIMS
+## The lowering of `measure` and `cif`
 
-`Circ.toBaseCom`'s two measured arms used to read
-
-    | .measure q _, env, off => some (Com.meas (off + q.eval env aenv) Com.cskip Com.cskip)
-    | .cif c b,     env, off => … Com.meas (off + c.eval env aenv) b' Com.cskip
-
-— the record index of `measure` was PATTERN-MATCHED AWAY, and a `cif` recovered the outcome by
-RE-MEASURING the source qubit at `off + c`.  They now read
+`Circ.toBaseCom`'s two measured arms read
 
     | .measure q c, env, off =>
         some (Com.meas (off + q.eval env aenv) (Com.embedU (BaseUCom.X (c.eval env aenv))) Com.cskip)
     | .cif c b,     env, off => … Com.meas (c.eval env aenv) b' Com.cskip
 
-so the record index is HONOURED (measure the qubit, flip the record wire on outcome 1) and is NOT
+so the record index is honoured (measure the qubit, flip the record wire on outcome 1) and is not
 shifted by `off`, matching `Circ.runAt`'s `rd s.c (c.eval env aenv)` against `rd s.q (off + …)`.
+Three consequences:
 
-Three consequences, all recorded in place below rather than papered over:
-
-1. **`Circ.mz q = measure q q ⨾ cif q (X q)` has a NEW LOWERED SHAPE but the SAME MEANING.**  The
-   FIRST arm is now already a measure-and-reset (`Com.meas j (X j) cskip`, at `off = 0` where
-   `j = q`), and the trailing `cif` reads a wire the reset drove to `0` and therefore SKIPS.  §3b/§4
-   below prove exactly that.  Nothing about the channel moved; the syntactic route did.
-2. **`mz`'s clearing claim is FALSE at `off ≠ 0`, and that is a real change, not a proof failure.**
-   At a nonzero offset `mz q` measures QUBIT `off + q` but writes RECORD SLOT `q` — two different
-   wires — and then resets the qubit from that slot.  The channel is still exactly computable
-   (`mz_channel_general`), but it is *not* "clear wire `off + q`": it also writes the slot, and
-   `mz_general_label_differs` proves the two output labels are genuinely different Bool vectors.
-   So §4 and everything downstream of it is stated at `off = 0`, which is where every measurement in
-   the tree actually sits (`GateLangLower.lean`: "zero measurements sit under an `embed` anywhere in
-   the five programs or their gadget closure").
-3. **The ∀-offset release is recovered by `Circ.mzInto q rec`**, the constructor built for a REAL
-   record: `mzInto_channel_pureOf` holds at every offset, and additionally says where the outcome
-   went.  That is a net gain over the aliased form, which could not express it at all.
+1. **`Circ.mz q = measure q q ⨾ cif q (X q)`.**  The first arm is already a measure-and-reset
+   (`Com.meas j (X j) cskip`, at `off = 0` where `j = q`), and the trailing `cif` reads a wire the
+   reset drove to `0` and therefore skips.  §3b/§4 below prove exactly that.
+2. **`mz` clears its wire only at `off = 0`.**  At a nonzero offset `mz q` measures qubit `off + q`
+   but writes record slot `q` — two different wires — and then resets the qubit from that slot.
+   The channel is still exactly computable (`mz_channel_general`), but it is not "clear wire
+   `off + q`": it also writes the slot, and `mz_general_label_differs` proves the two output
+   labels are different Bool vectors.  So §4 and everything downstream of it is stated at
+   `off = 0`.
+3. **The release at every offset is `Circ.mzInto q rec`**, the constructor with a separate record:
+   `mzInto_channel_pureOf` holds at every offset and also says where the outcome went.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge
@@ -210,23 +199,20 @@ theorem writeCell_pair_pureOf (dim j r : Nat) (hj : j < dim) (hr : r < dim) (hne
 
 /-! ## §3. The release primitive
 
-`Circ.mz q = measure q q ⨾ cif q (X q)` (`GateLang.lean:491`) is the gadget every G25 release is
+`Circ.mz q = measure q q ⨾ cif q (X q)` (`GateLang.lean`) is the gadget every G25 release is
 built from.
 
-**ITS LOWERED TERM CHANGED SHAPE (2026-08-17) AND ITS MEANING DID NOT.**  It used to lower to a
-bare collapse followed by a conditional `X`.  It now lowers to TWO write cells: `measure q q` writes
-its outcome onto the wire it measured — i.e. is already `resetCell` at `off = 0` — and the trailing
-`cif q (X q)` reads a wire the reset drove to 0 and SKIPS.  Both statements are proved below
-(`mz_toBaseCom` for the term, `mzChan_pureOf` for the channel); the channel is unchanged. -/
+It lowers to two write cells: `measure q q` writes its outcome onto the wire it measured — i.e. is
+already `resetCell` at `off = 0` — and the trailing `cif q (X q)` reads a wire the reset drove to 0
+and skips.  Both statements are proved below (`mz_toBaseCom` for the term, `mzChan_pureOf` for the
+channel). -/
 
 /-- The release primitive's explicit density image.
 
-CLAIM RESTATED.  The right-hand side was
-`Com.useq (Com.meas (off+q) cskip cskip) (Com.meas (off+q) (embedU (X (off+q))) cskip)`.
-Two things moved: the first `meas` now carries the RECORD WRITE `embedU (X q)` on its `|1⟩` branch
-(the record index of `measure q q` is `q`, unshifted), and the second `meas` reads the RECORD SLOT
-`q` rather than the qubit `off + q`.  At `off = 0` these coincide, which is the only place the
-channel theorems below are stated. -/
+The first `meas` carries the record write `embedU (X q)` on its `|1⟩` branch (the record index of
+`measure q q` is `q`, unshifted), and the second `meas` reads the record slot `q` rather than the
+qubit `off + q`.  At `off = 0` these coincide, which is the only place the channel theorems below
+are stated. -/
 theorem mz_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q : GExpr) :
     (Circ.mz q).toBaseCom aenv dim env off
       = some (Com.useq
@@ -432,16 +418,8 @@ def mzDescBody : Circ :=
       (GExpr.mul (GExpr.var "stride")
         (GExpr.sub (GExpr.sub (GExpr.var "W") (GExpr.lit 1)) (GExpr.var "k")))))
 
--- **NOT ANCHORED HERE.**  An earlier draft of this comment claimed `mzDescBody` "IS the shipped
--- body" and pointed at `Inline.lean`'s `mzDescendingBody_is_library`.  That was an OVERCLAIM: the
--- anchor names `mzDescendingBody`, a DIFFERENT constant, and no theorem identifies the two.  The
--- terms are character-identical, so `mzDescBody = Inline.mzDescendingBody := rfl` would close it in
--- one line.
---
--- ✅ **THAT LINE NOW EXISTS** (2026-07-31): `Gidney2025/Program/Release.lean` §9 proves
--- `mzDescBody_is_library_body` (`rfl`, axiom-free) and re-states §6 on the library object as
--- `mzDescendingBody_channel_clears`.  It is stated downstream because THIS file cannot import
--- `Inline` without a cycle.  §6 is no longer about a transcription.
+-- Not anchored here: no theorem in this file identifies `mzDescBody` with the library gadget's
+-- body, so §6 is about this transcription.
 
 /-- **THE RELEASE LOOP'S CHANNEL CLEARS THE BAND.**  At every width, stride and base, provided
 the band lies on the register, `mzDescending`'s density channel maps `|f⟩⟨f|` to the basis state with
@@ -636,51 +614,36 @@ theorem measure_then_cif_skips (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
       c_eval_meas_pureOf dim _ hr B Com.cskip f, if_neg (by simp [hrec])]
     rfl
 
-/-! ## §9. THE `H` FRAGMENT — the blocker is NARROWER than recorded, and here is exactly what it is
+/-! ## §9. The `H` fragment
 
-The development records that nine gadgets acquire an `H` once inlined and concludes (`Inline.lean:2676`)
-that no value theorem may be attempted for them.  For the `denote` rail that is right — `denote`
-sends `.H` to the identity, so it LIES about them.
-
-**But it does not follow that the DENSITY rail is blocked, and the received framing that "H breaks
-purity" is wrong for the pattern that actually occurs.**  Every `H` in those nine arrives as the
-X-basis release cell `H q ⨾ mz q` (`mxDescending`, `gidneyModAddBack`, `powerProductRelease`), and
-that composite is purity-PRESERVING:
+The `denote` rail sends `.H` to the identity, so no value theorem on that rail holds for a gadget
+that acquires an `H` once inlined.  The density rail is not blocked by this: every such `H` arrives
+as the X-basis release cell `H q ⨾ mz q` (`mxDescending`, `gidneyModAddBack`,
+`powerProductRelease`), and that composite preserves purity:
 
     ρ = |f⟩⟨f|                                   f q = b
     H q             ↦ (|0⟩ + (-1)^b|1⟩)/√2 on q
     measure q       ↦ two branches, each of weight 1/2
-    …with the outcome fed straight back as `X q`  ⇒ BOTH branches end with q = 0
+    …with the outcome fed back as `X q` on the `|1⟩` branch  ⇒ both branches end with q = 0
     ⇒ (1/2)|f[q↦0]⟩⟨f[q↦0]| + (1/2)|f[q↦0]⟩⟨f[q↦0]|  =  |f[q↦0]⟩⟨f[q↦0]|
 
-i.e. the same conclusion §4's `mz_channel_pureOf` reaches for the Z-basis release.  The superposition
-is created and then completely erased; it never escapes the cell.
-
-ONE LINE OF THIS PROSE CHANGED: the feed-back used to be the SECOND node (`cif q (X q)`) and is now
-the `|1⟩` branch of the FIRST (`measure q q` writing its own wire).  The physics, and the arithmetic
-below, are identical — the `X` still fires exactly on outcome 1.
-
-The ingredient is `H`'s action on a basis vector, and it ALREADY EXISTS:
+i.e. the same conclusion §4's `mz_channel_pureOf` reaches for the Z-basis release.  The ingredient
+is `H`'s action on a basis vector:
 
     f_to_vec_H_uc_eval / f_to_vec_H_proved
-      (`Core/PadAction/PadActionGateEntry/FToVecBridge.lean:39`)
+      (`Core/PadAction/PadActionGateEntry/FToVecBridge.lean`)
     pad_u dim n hMatrix * f_to_vec dim f
       = (√2/2) • f_to_vec dim (update f n false)
         + ((if f n then -1 else 1) * (√2/2)) • f_to_vec dim (update f n true)
 
-**AN EARLIER DRAFT OF THIS NOTE SAID THAT LEMMA WAS "NOT FOUND ANYWHERE IN THE TREE".  THAT WAS
-WRONG** — the grep behind it was too narrow (it matched only `CCXToffoliComplete`'s CONJUGATION
-identities).  `f_to_vec_H_uc_eval` has at least four consumers, including `Core/GidneyAND.lean:86`
-and `Audit/…/Loop4Coh/BorrowPhaseCircuit.lean:257`.  The claim is withdrawn.
-
-⇒ So nothing is missing; what remains is the COMPUTATION.  Write `H|f⟩ = a·v₀ + b·v₁` with
-`a = b = ±√2/2`, expand `|H f⟩⟨H f|` into four terms, and note §1's `proj_pureOf` kills both CROSS
-terms (`P_c (v₀v₁ᴴ) P_cᴴ = 0` either way) while the diagonal terms survive with weights `|a|², |b|²`.
-The reset then maps `v₁ ↦ v₀`, so the two branches recombine with total weight `|a|² + |b|² = 1`. -/
+Write `H|f⟩ = a·v₀ + b·v₁` with `a = b = ±√2/2`, expand `|H f⟩⟨H f|` into four terms, and §1's
+`proj_pureOf` kills both cross terms (`P_c (v₀v₁ᴴ) P_cᴴ = 0` either way) while the diagonal terms
+survive with weights `|a|², |b|²`.  The reset then maps `v₁ ↦ v₀`, so the two branches recombine
+with total weight `|a|² + |b|² = 1`. -/
 
 /-! ## §10. The X-basis release preserves purity
 
-§9 identified the computation; this is it.  `H q ⨾ mz q` — the X-basis release cell that every one of
+This is §9's computation.  `H q ⨾ mz q` — the X-basis release cell that every one of
 the nine H-bearing gadgets is built from — maps `|f⟩⟨f|` to `|f with q cleared⟩⟨…|`, exactly like the
 Z-basis release of §4.
 

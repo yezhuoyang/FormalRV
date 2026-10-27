@@ -671,11 +671,4 @@ theorem ppWhole_basis (dim addrBase ppBase k : Nat) (hk : 0 < k)
       ppOuterLoop_basis dim addrBase ppBase k hk hsep hdim _]
   rfl
 
-/-! ### §6h THE ROW — `BasisRail` §4's driver, and it proves no arithmetic
-
-Everything is quoted: the cells from `ppFold_bands`, the channel from `ppWhole_basis` and
-`pp_lower`, and the `ensures` value from `ge_ppSpec_value`. -/
-
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
-
--- reparse-2026-08-29

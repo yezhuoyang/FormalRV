@@ -58,8 +58,8 @@ def ccCVal : SExpr := (SExpr.var "x").mod ((SExpr.lit 2).pow (.var "n"))
 def ccPreT : SExpr := (SExpr.var "x").shr (.var "n")
 def ccPostT : SExpr := SExpr.app "bitXor" [.var "n", ccPreT, ccCVal]
 def ccBound : SExpr := (SExpr.lit 2).pow ((SExpr.lit 2).mul (.var "n"))
-/-- SPECTATOR SCOPE (2026-09-16): the outer sum runs over the whole register's word `z`, the
-amplitude is indexed by `z + 2^dim*x`, and `|z⟩_q[0, dim)` comes FIRST so that the two bands
+/-- Spectator scope: the outer sum runs over the whole register's word `z`, the
+amplitude is indexed by `z + 2^dim*x`, and `|z⟩_q[0, dim)` comes first so that the two bands
 overwrite it (`writeBits` folds left to right). -/
 def ccDimBound : SExpr := (SExpr.lit 2).pow (.var "dim")
 def ccAmpIdx : SExpr := (SExpr.var "z").add (ccDimBound.mul (.var "x"))
@@ -137,7 +137,7 @@ theorem ccEnc_step (n cB cS tB tS z : Nat) (hcS : 0 < cS) (htS : 0 < tS)
       hf, ccEnc, writeBits_stride_off tB tS _ n _ w (fun i hi he => hw' i hi he),
       writeBits_stride_off tB tS _ n _ w (fun i hi he => hw' i hi he)]
 
-/-- THE SAME ACTION ON ANY BASE ASSIGNMENT (2026-09-16).  The spectator-scoped family puts the
+/-- The same action on any base assignment.  The spectator-scoped family puts the
 register's word under the two bands; the cascade reads and writes the bands only, so the
 base `f` is carried through untouched. -/
 theorem ccEnc_step_on (n cB cS tB tS a b : Nat) (f : BasisFn) (hcS : 0 < cS) (htS : 0 < tS)
@@ -172,11 +172,11 @@ theorem ccEnc_step_on (n cB cS tB tS a b : Nat) (f : BasisFn) (hcS : 0 < cS) (ht
       cascActS_off cB cS tB tS g n w hw',
       hg, writeBits_stride_off tB tS _ n _ w hw', writeBits_stride_off tB tS _ n _ w hw']
 
-/-! ## §4 THE ROW — proved on the superposition in `HoareCascadeContract.block` (2026-09-16).
+/-! ## §4 The row
 
-The old `cxCascade_correct` was a `specTriple` on the two-band family; with the row at spectator
-scope the row IS `HoareCascadeContract.block`: `family_density` (the family's vector is the
-superposition of its members), `superOf_map` with `IsPairChannel.gateCom` (the gate acts on
-every member) and `ccEnc_step_on` (what it does to a member). -/
+The row at spectator scope is `HoareCascadeContract.block`, proved on the superposition from
+`family_density` (the family's vector is the superposition of its members), `superOf_map` with
+`IsPairChannel.gateCom` (the gate acts on every member) and `ccEnc_step_on` (what it does to a
+member). -/
 
 end FormalRV.Audit.Gidney2025.SemanticProof

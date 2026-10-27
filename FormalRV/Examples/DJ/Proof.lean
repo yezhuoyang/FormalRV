@@ -390,18 +390,14 @@ theorem djC_row_is_satisfiable (de : DefEnv) (F : Nat) :
 
 /-! ## §7 The `outcomes` column — `Pr[ c[0,n) = a ] = 1`
 
-**WHY THIS IS A SEPARATE THEOREM AND NOT PART OF `djC_correct`.**  `specTriple` conjoins
+**Why this is a separate theorem and not part of `djC_correct`.**  `specTriple` conjoins
 `requires`/`assumes`/`ensures` and stops; `outcomes` has its own predicate, `Meaning.specOutcomes`.
-So `djC_correct` — which is a `specTriple` — proves the STATE half of this block and says nothing
-about the measurement statistics, even though the statistics are the POINT of Deutsch–Jozsa.  I
-closed that row on 2026-08-23 without flagging the gap and caught it two turns later by counting
-`outcomes` lines; `scripts/surveys/survey_basis_rows.py` now prints the offenders by name.
+So `djC_correct` — which is a `specTriple` — proves the state half of this block and says nothing
+about the measurement statistics, even though the statistics are the point of Deutsch–Jozsa.
 
-**THE FIX IS THIS THEOREM, NOT A WIDER `specTriple`.**  Folding `specOutcomes` into `specTriple`
-is the owner's stated preference and is a live task, but it is a change to a shared core file with
-two `useq` composition rules over it (`QParamCompose:518`, `:583`), each of which would need a new
-`B.outcomes = B2.outcomes` side condition.  This theorem is what such a fold would CITE, so it is
-worth having either way, and the row's Born line stops being unproved today.
+Folding `specOutcomes` into `specTriple` would change a shared core file with two `useq`
+composition rules over it, each of which would need a new `B.outcomes = B2.outcomes` side
+condition; this theorem is what such a fold would cite.
 
 **THE ROUTE IS DJParsed's, TRANSPLANTED — SIX STEPS, EVERY ONE BORROWED.**  `djC_channel` for
 the state; `recBandAssign_rec` for what the record band picked up; `proj_minusAt_eq` for the
@@ -497,5 +493,3 @@ theorem djC_outcomes_is_satisfiable (de : DefEnv) (F : Nat) :
     simp [toN, toI]
 
 end FormalRV.Examples.DJ
-
--- reparse-2026-09-01b

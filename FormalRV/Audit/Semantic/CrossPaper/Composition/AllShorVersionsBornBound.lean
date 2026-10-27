@@ -126,20 +126,20 @@ theorem cainxu2026_row_is_a_born_bound
 /-! ## §5 VANILLA SHOR — `Shor.prog`, block `shor` (the `∀ r < N` one) -/
 
 open FormalRV.QParamSpec.CorpusShor (shShorReq) in
-/-- **VANILLA SHOR'S ROW IS A BORN BOUND AT EVERY `r` THE BLOCK'S OWN `requires` ADMITS.**
+/-- **Vanilla Shor's row is a Born bound at every `r` the block's own `requires` admits.**
 Its block carries the artifact's `∀ r < N`, so the one-binder form is used and the quantifier is
-respected rather than dropped — and since 2026-08-31 the block's `requires` GUARDS it, so "every
-admissible `r`" means every `r` satisfying `BasicSetting`, not every `r < N`. -/
+respected rather than dropped; the block's `requires` guards it, so "every admissible `r`" means
+every `r` satisfying `BasicSetting`, not every `r < N`. -/
 theorem vanillaShor_row_is_a_born_bound
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr) (v : String) (bd : SExpr)
     (hbind : shShorReq.binders = [(v, some bd)]) (hass : shShorReq.assumes = some pre)
     (hout : shShorReq.outcomes = Outcomes.prPred pr CmpOp.ge bound)
-    -- THE GUARD (2026-08-31).  `shShorReq.requires` is `BasicSetting(a,r,N,m,bits) → …`,
-    -- so `SProp'.guard` is that ANTECEDENT: the bound is claimed only at a `j` that really IS the
-    -- order of `a` mod `N`.  WITHOUT THIS the row demanded the bound at EVERY `j < N`, including
-    -- values `ofPost` never returns, where the probability is `0` against a positive bound — i.e.
-    -- the old statement was FALSE, not merely strong.  See `specOutcomesOf`.
+    -- The guard.  `shShorReq.requires` is `BasicSetting(a,r,N,m,bits) → …`, so `SProp'.guard`
+    -- is that antecedent: the bound is claimed only at a `j` that is the order of `a` mod `N`.
+    -- Without it the row would demand the bound at every `j < N`, including values `ofPost` never
+    -- returns, where the probability is `0` against a positive bound, and would be false.  See
+    -- `specOutcomesOf`.
     (hg : ∀ j : Nat, j < toN (SExpr.evalF de fuel c bd) →
       SProp'.holds de fuel (c.withVar v ((j : Nat) : ℂ)) shShorReq.requires.guard)
     (hrow : specOutcomesOf shShorReq de fuel c dim C) :

@@ -2,22 +2,20 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 
 /-! # `gUnloop3Round`: the cells
 
-`HalfA ⨾ ventCorrectAt ⨾ accYSwapG ⨾ HalfB`.  The two halves are their parsed ROWS
-(`HoareUnloop3HalfCells.half_cells_of_req`, the trip facts read from this row's own two
-`∀ k2 < W3b` blocks by `block_req`); the vent and the swap touch only wires this row leaves
-unnamed (the helper's accumulator rail, the residue rail), so they are frames: the swap by
-`ComAvoids` of its three cascades (§3), the vent by the basis-measurement frame (§2 — a
-computational-basis measurement of ANY wire and a diagonal gate on an unnamed wire preserve
-every cell support, so the vent's record address need not be located).
+`HalfA ⨾ ventCorrectAt ⨾ accYSwapG ⨾ HalfB`.  The two halves are their parsed rows (the trip
+facts read from this row's own two `∀ k2 < W3b` blocks by `HoareUnloop3HalfCells.block_req`);
+the vent and the swap touch only wires this row leaves unnamed (the helper's accumulator rail,
+the residue rail), so they are frames: the swap by `ComAvoids` of its three cascades (§4), the
+vent by the basis-measurement frame (§1, §2: a computational-basis measurement of any wire and a
+diagonal gate on an unnamed wire preserve every cell support, so the vent's record address need
+not be located).
 
-SOURCE (2026-09-14): this row's `requires` carries `resBase + 3*(ell+2) ≤ helpBase` (the
-residue rail the swap moves lies below the helper) and `cb + 2*W3b*S ≤ recBase` (every trip's
-fixup slot lies above the round's record band); both are `gUnloop3`'s own conjuncts.
+This row's `requires` carries `resBase + 3*(ell+2) ≤ helpBase` (the residue rail the swap moves
+lies below the helper) and `cb + 2*W3b*S ≤ recBase` (every trip's fixup slot lies above the
+round's record band); both are `gUnloop3`'s own conjuncts.
 
-RETIRED 2026-09-29: the basis row this file proved, and its `requires` readers, went with the
-old spec (the approved coherent loop-3 pair). The coherent row is
-`Loops/Unloop3/Coherent/HoareUnloop3RoundRow`; it reads its geometry through `geometry_of_pieces`
-and the frames kept here. -/
+The coherent row is `Loops/Unloop3/Coherent/HoareUnloop3RoundRow`; it reads its geometry through
+`geometry_of_pieces` and the frames here. -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

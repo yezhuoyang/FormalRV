@@ -123,7 +123,7 @@ theorem cuccaro_UMA_at_other
   simp only [Gate.applyNat_seq, Gate.applyNat_CX, Gate.applyNat_CCX, update]
   simp [h_qb, h_qa, h_qc]
 
-/-! ## Deliverable E: WellTyped for MAJ and UMA. -/
+/-! ## WellTyped for MAJ and UMA -/
 
 /-- **WellTyped for `cuccaro_MAJ`.** -/
 theorem cuccaro_MAJ_wellTyped
@@ -142,7 +142,7 @@ theorem cuccaro_UMA_wellTyped
   refine ⟨⟨ha, hb, hc, h_ab, h_ac, h_bc⟩, ⟨hc, ha, ?_⟩, ⟨ha, hb, h_ab⟩⟩
   · exact fun h => h_ac h.symm
 
-/-! ## Deliverable A — Cuccaro register-level input encoding.
+/-! ## Cuccaro register-level input encoding
 
 The standard Cuccaro layout for an n-bit adder uses `2n + 1` qubits:
 - pos 0: `c_0` — carry-in.
@@ -157,12 +157,12 @@ The standard Cuccaro layout for an n-bit adder uses `2n + 1` qubits:
 - pos `2n - 1`: `b_{n-1}`.
 - pos `2n`: `a_{n-1}`.
 
-This is EXACTLY the index pattern used by the existing `cuccaro_maj_chain`
+This is the index pattern of the `cuccaro_maj_chain`
 recursion (MAJ_i acts on positions `q_start + 2i, q_start + 2i + 1,
 q_start + 2i + 2`).
 
-Total qubit count `2n + 1` matches SQIR's `modmult_rev_anc n = 2n + 1`
-EXACTLY, making this the natural exact-budget layout. -/
+The total qubit count `2n + 1` equals SQIR's `modmult_rev_anc n = 2n + 1`,
+so this is the exact-budget layout. -/
 
 /-- **Cuccaro register-level input encoding.**  Given `a`, `b : Nat`
 (the two inputs as binary numbers) and `c_in : Bool` (the carry-in),

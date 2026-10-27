@@ -6,10 +6,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailWindow
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryCoherent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
 
-/-! # The first loop on a coherent family, with its vent (repair A, 2026-09-15)
+/-! # The first loop on a coherent family, with its vent
 
 The lowered parsed `gLoop1` body (`HoareLoop1Lowering.command`: `W1` windows of copy ; power
-product ; ANF table ; measured adder ; X-readout ; vent ; release ; uncopy) on ANY superposition
+product ; ANF table ; measured adder ; X-readout ; vent ; release ; uncopy) on any superposition
 of labels of the row's shape.  Every leaf is a maintained channel theorem: the copy
 (`HoareTailWindow.copy_family`), the power product (`HoarePowerProductCoh.whole_superposition`),
 the ANF table (`HoareLookupCoherent.table_pair`), the measured adder
@@ -17,17 +17,14 @@ the ANF table (`HoareLookupCoherent.table_pair`), the measured adder
 (`HoareXReadoutInstrument.chain_family`), the vent (`vent_step`: a diagonal `Z` row under each
 readout record) and the release (`HoarePPReleaseCoh.release_superposition`).
 
-THE VENT CANCELS THE READOUT'S PHASE.  The X-readout of the lookup word `a` with outcome `m`
+The vent cancels the readout's phase.  The X-readout of the lookup word `a` with outcome `m`
 marks its branch with `(-1)^{popcount(m ∧ a)}` (`chain_family`'s `phase`).  On the live one-hot
 tree `pp[S] = [S ⊆ addr]` the vent's `Z`s apply, for every set outcome bit `b`,
 `(-1)^{#{S ⊆ addr : bit b of the cube entry T_S}}`, and bit `b` of the ANF word `a` is exactly
 that count mod 2 (`TableLoop.tblAcc_eq_anfFold_bit`), so the two signs cancel (`phase_cancel`).
 After the window the readout branches differ only in their record wires, so their sum is the
-record MIXTURE (`sum_branch_mix`): a window is `state j ↦ (1/2)^stride · mix (its records)
-(state (j+1))` with NO phase left on the exponent register (`window_eval`), and the whole body
-chains through the accumulating mixture (`command_eval`).  Before the repair
-(`tmp/HoareLoop1Coherent.lean.v1`, validated 2026-09-15) the same development ended in the
-sign `sgn D m (tv j y)` on every branch — the compiled form of the source's "OPEN FINDING".
+record mixture (`sum_branch_mix`): a window is `state j ↦ (1/2)^stride · mix (its records)
+(state (j+1))` with no phase left on the exponent register.
 
 No `sorry`, no `axiom`, no `native_decide`. -/
 

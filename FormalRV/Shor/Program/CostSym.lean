@@ -68,27 +68,22 @@ private def xCtrlSym (n : Nat) : Option CostExpr := (xCtrlCost n).map CostExpr.l
 
 /-- Lift `hCtrlCost`'s `Option Cost` to an `Option CostExpr`.
 
-    The `.X`/`.CX`/`.CCX` widening of 2026-08-20 needed NO edit in this file — it rides in
-    through `xCtrlSym`, which is the structural reason the depth-keyed interface was kept instead
-    of computing a control's cost from its body's `CostExpr` (that would have needed a new
-    `CostExpr` constructor, i.e. a spec-adjacent change).  The `.H` arm needs this twin only
-    because it was an `if n == 0` rather than a lifted table. -/
+    A control's cost is keyed by its depth (`xCtrlSym`, `hCtrlSym`) rather than computed from
+    its body's `CostExpr`, which would need a new `CostExpr` constructor.  The `.H` arm needs
+    this twin because `H` has its own depth table, `hCtrlCost`. -/
 private def hCtrlSym (n : Nat) : Option CostExpr := (hCtrlCost n).map CostExpr.lit
 
-/-- **THE PARAMETRIC AST WALK.**  `costSymN n c` is the resource cost of `c` under `n`
-    accumulated quantum controls, AS AN EXPRESSION IN THE PARAMETERS.
+/-- **The parametric AST walk.**  `costSymN n c` is the resource cost of `c` under `n`
+    accumulated quantum controls, as an expression in the parameters.
 
     One rule per constructor, matching `Circ.costN?` case for case.  `none` exactly where
     `costN?` gives `none`: a `prim`, an un-inlined `call`, an unresolved `inv`, or a `measure`/
     `cif` under a quantum control.
 
-    **2026-08-20 — THE CONTROL-DEPTH REFUSALS ARE GONE, IN LOCKSTEP WITH `costN?`.**  `H` under
-    a control, `Rz` under two, and `X`/`CX`/`CCX` past `Gate`'s three-gate ceiling all have prices
-    now, because `Circ.toBaseCom` lowers them (per-`embedU`-leaf `BaseUCom.control`; `GateLang`
-    §9a).  Both walks were widened at the SAME three arms in the SAME shape — that is what keeps
-    `costSymN_sound` a theorem rather than a false statement, exactly as the 2026-08-17 `.inv`
-    widening did.  Both new prices are CONSTANTS in `n`, so both are `CostExpr.lit`s: no new
-    `CostExpr` constructor was added and the spec syntax is untouched. -/
+    `H` under a control, `Rz` under two, and `X`/`CX`/`CCX` past three gates all have prices,
+    because `Circ.toBaseCom` lowers them (per-`embedU`-leaf `BaseUCom.control`; `GateLang` §9a).
+    The two walks agree on these arms, which is what makes `costSymN_sound` hold.  These prices
+    are constants in `n`, so they are `CostExpr.lit`s. -/
 def Circ.costSymN : Nat → Circ → Option CostExpr
   | _, .skip        => some (.lit {})
   | n, .X _         => xCtrlSym n
@@ -167,16 +162,14 @@ theorem costSymN_sound (aenv : ArrEnv) :
       simp only [Circ.costSymN, xCtrlSym, Option.map_eq_some_iff] at h
       obtain ⟨x, hx, rfl⟩ := h
       simp [Circ.costN?, hx, CostExpr.eval]
-  -- 2026-08-20: this case USED to discharge by `simp … at h` producing `False` for `n ≠ 0`.
-  -- Now `.H` has a price at every depth, so it is the same three-line shape as `X`/`CX`/`CCX`:
+  -- `.H` has a price at every depth, so this is the same three-line shape as `X`/`CX`/`CCX`:
   -- destructure the `Option.map`, then the two walks agree by `rfl` on the lifted literal.
   | H q =>
       intro n ce env h
       simp only [Circ.costSymN, hCtrlSym, Option.map_eq_some_iff] at h
       obtain ⟨x, hx, rfl⟩ := h
       simp [Circ.costN?, hx, CostExpr.eval]
-  -- 2026-08-20: the `m + 2` arm used to be the vacuous `simp … at h`; it is now a real case,
-  -- and it closes by `rfl` because `rzCtrlCost m` is a LITERAL on both sides.
+  -- Every arm closes by `rfl`: for `m + 2`, `rzCtrlCost m` is a literal on both sides.
   | Rz q k =>
       intro n ce env h
       match n with

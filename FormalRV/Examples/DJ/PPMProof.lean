@@ -315,22 +315,21 @@ theorem dj_ppmSpecSat_of_junk_fragment
     (fun dim env hpre =>
       resourceLocal_writerProj_c_eval de F _ djW (Jc dim env) (hAvoid dim env hpre))
 
-/-- **WHY BOTH HYPOTHESES ARE GUARDED: THE UNGUARDED `hAvoid` IS UNSATISFIABLE, SO
-THE ROW WAS VACUOUS UNTIL 2026-09-03.**
+/-- **Why both hypotheses are guarded: the unguarded `hAvoid` is unsatisfiable.**
 
-Until then this theorem asked for `∀ (dim : Nat) (c : Ctx), WriterAvoids de F c (Jc dim) djW` —
+Unguarded, `hAvoid` would read `∀ (dim : Nat) (c : Ctx), WriterAvoids de F c (Jc dim) djW` —
 `dim` and `c` both free, no `pre` guard.  `djW`'s right component is `.ketMinus (.one .q n)`, and
-`Band.one`'s wire list is a SINGLETON at every context (`QParamAst.lean:90`), never empty; the
-`.ketMinus` arm of `WriterAvoids` demands `w < dim` of each of its members
-(`LoweringComposition.lean:767`).  At `dim = 0` that is `w < 0`.  So the hypothesis was FALSE for
-EVERY `Jc`, and `dj_ppmSpecSat_of_junk_fragment` proved `False → ppmSpecSat djProgram …`.
+`Band.one`'s wire list is a singleton at every context, never empty; the `.ketMinus` arm of
+`WriterAvoids` demands `w < dim` of each of its members.  At `dim = 0` that is `w < 0`.  So the
+hypothesis is false for every `Jc`, and `dj_ppmSpecSat_of_junk_fragment` would prove
+`False → ppmSpecSat djProgram …`.
 
-This theorem is kept, stated about the SHAPE rather than about the old signature, because it is
-what stops the guard from being dropped again.  The unguarded `hLower` was false too, and for an
-independent reason: `Jc` fixed before `env` means ONE junk fragment must serve every `n` at a given
-`dim`, while the compiled residue is `Θ(n)` wires wide — at an `n` whose records overflow `dim` the
-compiled channel is `0` (`WriterArmVacuity.meas_out_of_range_is_zero`) and at `n = 0` it is
-trace-preserving.  That is why `Jc` is now indexed by `env`. -/
+This theorem is stated about that shape, so the guard cannot be dropped silently.  An unguarded
+`hLower` is false too, for an independent reason: `Jc` fixed before `env` means one junk fragment
+must serve every `n` at a given `dim`, while the compiled residue is `Θ(n)` wires wide — at an `n`
+whose records overflow `dim` the compiled channel is `0`
+(`WriterArmVacuity.meas_out_of_range_is_zero`) and at `n = 0` it is trace-preserving.  That is why
+`Jc` is indexed by `env`. -/
 theorem dj_hAvoid_unguarded_is_unsat (de : DefEnv) (F : Nat) (Jc : (dim : Nat) → BaseCom dim) :
     ¬ (∀ (dim : Nat) (c : Ctx), WriterAvoids de F c (Jc dim) djW) := by
   intro h
@@ -399,5 +398,3 @@ theorem dj_hAvoid_of_fresh_on_band (de : DefEnv) (F : Nat)
     exact ⟨by omega, hfresh dim env _ (by omega)⟩
 
 end FormalRV.Examples.DJ.PPMProof
-
--- reparse-2026-09-01c — `DJ.prog`'s `requires` gained the record and compiler bands.

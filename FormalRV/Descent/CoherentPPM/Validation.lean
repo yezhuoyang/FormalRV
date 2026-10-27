@@ -118,16 +118,15 @@ a non-`Rz` body all give `none` rather than a silently empty program. -/
 -- AND `.prim` IS STILL REFUSED -- the refusal set shrank by exactly one constructor, not two.
 #guard (Circ.toQParamPPMAST (.prim "QFTinv" [])).isNone
 
-/-! ### §7d′. The sign of a parametric rotation survives compilation — defect R1.
+/-! ### §7d′. The sign of a parametric rotation survives compilation.
 
-`.ppmRot` carried NO sign field until 2026-08-29, and `ppmRotSynth` dropped `r.neg` on the floor.
-`rzRotSym` always sets `neg := true`, so **every parametric `Rz` in the corpus compiled to its
-ADJOINT**, unrecoverably — the renderer printed no sign and the reader had none to read.
+`.ppmRot` carries a sign field, and `ppmRotSynth` copies `r.neg` into it.  `rzRotSym` always sets
+`neg := true`, so without the field every parametric `Rz` in the corpus would compile to its
+adjoint, unrecoverably.
 
-THESE TWO GUARDS ARE WHY THE FIELD CANNOT GO INERT AGAIN, and they are the only things in the
-tree that observe the bit.  The first was FALSE before the repair — it IS the defect, written as
-an equation.  Nothing else would have caught a "fix" that threaded a hardcoded `false` in place of
-`r.neg`: every other pin stays green under one, and the corpus stays byte-identical. -/
+These two guards are the only things in the tree that observe the bit.  The first says the sign
+reaches the emitted rotation; nothing else would catch a hardcoded `false` in place of `r.neg`,
+since every other pin stays green under one and the corpus stays byte-identical. -/
 #guard (rotToPPM (.lit 0) ⟨true,  .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩)
     != (rotToPPM (.lit 0) ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩)
 

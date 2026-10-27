@@ -205,17 +205,13 @@ theorem lkLookup_record_wire_is_dim :
   · rfl
   · rfl
 
-/-- ✅ **REPAIRED 2026-08-25 — AND THIS IS THE PROOF THE REPAIR BITES.**
+/-- **`lookup`'s `requires` excludes the overflow point.**
 
-This theorem used to be `lkLookup_requires_admits_the_overflow`: it PROVED that `lookup`'s own
-`requires` admitted the point above, where the record wire IS `dim`.  The missing clause was
-`ctlW + 2^d ≤ dim`; the file wrote `ctlW < dim ∧ 2^d - 1 ≤ dim`, and `4 < 5 ∧ 1 ≤ 5` both hold —
-the `cb` that both CALLEES carry had been dropped by the CALLER.
-
-The `.prog` now reads `∧ ctlW + 2^d ≤ dim`, and at the overflow point that conjunct evaluates to
-`4 + 2 = 6 ≤ 5`, which is FALSE — so the point is no longer admitted and the row is no longer
-false there.  Keep this as the pin: if the clause is ever weakened again, `6 = 6` stops holding
-and this line goes RED. -/
+The record band needs the clause `ctlW + 2^d ≤ dim`; the weaker `ctlW < dim ∧ 2^d - 1 ≤ dim`
+(`4 < 5 ∧ 1 ≤ 5`) would admit the point above, where the record wire is `dim`.  The `.prog` reads
+`∧ ctlW + 2^d ≤ dim`, and at the overflow point that conjunct evaluates to `4 + 2 = 6 ≤ 5`, which
+is false — so the point is not admitted.  This is the pin: if the clause is weakened, `6 = 6`
+stops holding and this line fails. -/
 theorem lkLookup_repair_excludes_the_overflow :
     ((GExpr.var "ctlW").add ((GExpr.lit 2).pow (GExpr.var "d"))).eval lkOverflowEnv [] = 6
       ∧ lkRecSlot.eval lkOverflowEnv [] = 5 := ⟨rfl, rfl⟩

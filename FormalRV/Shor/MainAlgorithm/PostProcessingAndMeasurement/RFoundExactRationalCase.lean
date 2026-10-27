@@ -12,7 +12,7 @@ at `k/r`), the post-processor `OF_post a N (s_closest m k r) m` returns `r`. The
 
 namespace FormalRV.SQIRPort
 
-/-- **Positivity of `.1` under minimality** (added 2026-05-24): if `o > 0`
+/-- **Positivity of `.1` under minimality**: if `o > 0`
 and the Euclidean iteration's second component is non-zero at every
 depth `d' < d`, then the first component at depth `d` is positive.
 Used to invoke `cf_aux_full_q_bound` at intermediate depths inside the

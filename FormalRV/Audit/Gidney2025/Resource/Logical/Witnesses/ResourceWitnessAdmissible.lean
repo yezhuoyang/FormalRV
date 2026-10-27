@@ -51,14 +51,10 @@ open FormalRV.Shor.Witness (winProd)
 
 /-! ## §2 How many conjuncts there are, and what is not among them
 
-THE COUNT IS A GUARD, NOT DECORATION.  The number also appears in `ResourceProof.lean` §33f's
-docstring and in the prober's verdict line, and in both places it is PROSE.  Here it is the parse
--- which is why THIS line, and only this line, went red when the `.prog` gained four clauses
-(55 on 2026-09-20; 59 after the 2026-09-30 table-law and requires-propagation edits; 60 after the
-2026-10-01 generalization appended `1 ≤ Mtrunc(modN, shT)`; 64 after the 2026-10-10 repair of
-finding S2 appended `trunc = Mtrunc(modN, shT)`, the two conditions on `resProd(P)` and the
-relation of the two bases; 65 after the 2026-10-11 decision on finding S12 appended the
-residue-system clause `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1`). -/
+The count is a guard: it is computed from the parse, so `gidney2025_requires_conjunct_count` fails
+when the `.prog` gains or loses a clause. Among the 65 conjuncts are `1 ≤ Mtrunc(modN, shT)`,
+`trunc = Mtrunc(modN, shT)`, the two conditions on `resProd(P)`, the relation of the two bases,
+and the residue-system clause `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1`. -/
 
 /-- leaves of the `∧` spine of a parsed proposition. -/
 def andLeaves : SProp' → Nat

@@ -305,11 +305,10 @@ theorem shPred_cBands : shPred.cBands = [(SExpr.lit 0, SExpr.var "m")] := by
 
 /-- the window `eventProb` reads off `shPred` is `m`.
 
-2026-09-04: `Meaning.eventWidth` is the maximum band EXTENT (`hi`), not the maximum band WIDTH
-(`hi - lo`) — the repair that made an OFFSET band readable at all.  `shPred`'s only `c`-band is
-`c[0, m)`, whose `lo` is the literal `0`, so this theorem proves the SAME NUMBER it proved before;
-`Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero` is that fact in general, and it is
-why this file's `outcomes` row is untouched by the repair. -/
+`Meaning.eventWidth` is the maximum band extent (`hi`), not the maximum band width (`hi - lo`), so
+that an offset band is readable.  `shPred`'s only `c`-band is `c[0, m)`, whose `lo` is the literal
+`0`, so the two readings give the same number here;
+`Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero` is that fact in general. -/
 theorem shPred_width (de : DefEnv) (F : Nat) (c : Ctx) (m : Nat)
     (hm : SExpr.evalF de F c (SExpr.var "m") = (m : ℂ)) :
     eventWidth de F c shPred = m := by
@@ -317,10 +316,10 @@ theorem shPred_width (de : DefEnv) (F : Nat) (c : Ctx) (m : Nat)
   rw [shPred_cBands]
   simp [SExpr.evalF, hm, toN, toI]
 
-/-- **AND THE OLD READING GAVE THE SAME NUMBER HERE** — the no-op, instantiated at the one
-`outcomes` row this repository has actually proved.  `shPred`'s band starts at the literal `0`, so
-`Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero` applies and the Born sum
-`vanillaShor_outcomes_via_chain` bounds is TERM FOR TERM the sum it bounded before 2026-09-04. -/
+/-- The maximum-band-width reading gives the same event probability here.  `shPred`'s band starts
+at the literal `0`, so `Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero` applies and
+the Born sum `vanillaShor_outcomes_via_chain` bounds is, term for term, the sum at the
+maximum-band-width window (`eventWidthByMaxBandWidth`). -/
 theorem shor_outcomes_is_untouched_by_the_extent_repair
     (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (ρ : FormalRV.Framework.DensityMat dim) :
     eventProbAtWidth de F c dim ρ shPred (eventWidthByMaxBandWidth de F c shPred)

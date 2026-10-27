@@ -361,21 +361,18 @@ parameter point.  A synthesis policy — Ross–Selinger at a stated ε, an exac
 decides what they are; this file must not, because a T-count invented in the IR is a resource
 estimate with no source.  Naming the unknown is honest; guessing it is not.
 
-**`r.neg` USED TO BE DROPPED HERE — DEFECT R1, FIXED 2026-08-29.**  `.ppmRot` carried no sign
-field, so this line read `.ppmRot r.axis r.exp …` and threw the direction away.  `rzRotSym` always
-sets `neg := true`, so **every parametric `Rz` in the corpus compiled to its ADJOINT**, and neither
-the renderer (which printed no sign) nor the reader (which had none to read) could recover it.
-
-THE SIGN IS COPIED, NOT DERIVED.  It is `RotSym.neg` verbatim; `ppmRotSynth` is the one place it
-enters a `.ppmRot`, and `QParamPPM/Ast.lean`'s `substE` is the one place it must survive re-emission
-when the compiler inlines a gadget call.  §7d′'s two guards are the only things in the tree that
-observe the bit — without them a repair that threaded a hardcoded `false`, or `!r.neg`, would leave
+The sign is `r.neg`, copied, not derived.  `rzRotSym` always sets `neg := true`, so a `.ppmRot`
+without it would compile every parametric `Rz` in the corpus to its adjoint, and neither the
+renderer nor the reader could recover the direction.  `ppmRotSynth` is the one place the sign
+enters a `.ppmRot`, and `QParamPPM/Ast.lean`'s `substE` is the one place it must survive
+re-emission when the compiler inlines a gadget call.  §7d′'s two guards (`Validation.lean`) are
+the only things in the tree that observe the bit: a hardcoded `false`, or `!r.neg`, would leave
 every other pin green and the corpus byte-identical.
 
-THE RESOURCE FIELDS BELOW DO NOT TAKE A SIGN INDEX.  The adjoint of a Clifford+T sequence is a
+The resource fields below take no sign index.  The adjoint of a Clifford+T sequence is a
 Clifford+T sequence of the same T-count, ancilla count and bit count, so `tSynth[e]`, `synthAnc[e]`
-and `synthBits[e]` are shared by both directions.  14 of the corpus's 19 `ppmrot` lines gained a
-leading `-`; the other 5 are `cpRungSym`'s two-factor rung, which really is positive. -/
+and `synthBits[e]` are shared by both directions.  14 of the corpus's 19 `ppmrot` lines carry a
+leading `-`; the other 5 are `cpRungSym`'s two-factor rung, which is positive. -/
 def ppmRotSynth (r : RotSym) : QParamPPMAST :=
   .ppmRot r.neg r.axis r.exp
     (.idx "tSynth" r.exp)
@@ -519,11 +516,10 @@ own leaves declared. -/
 structure PendingRun where
   rots     : List RotSym
   distinct : PauliAlgebra.DistinctWires
-  /-- THE NEXT FREE RESOURCE SITE.  ADDED 2026-08-31, AND ITS ABSENCE WAS A LIVE DEFECT:
-  every `quarterRot`/`injectTRot` named site `anc[0]`, so a program's rotations all teleported
-  through ONE site, which is legitimate only if the site is re-prepared between uses — and
-  `prepMagic` emits no ground event, so it never was.  Measured before the fix: 0 of 64 outcome
-  branches of a compiled `CX` carried `CX` on the data register. -/
+  /-- The next free resource site.  Each rotation gets its own site: if every
+  `quarterRot`/`injectTRot` named `anc[0]`, a program's rotations would all teleport through one
+  site, which is legitimate only if the site is re-prepared between uses, and `prepMagic` emits
+  no ground event. -/
   ancNext  : GExpr
 
 def PendingRun.emptyAt (e : GExpr) : PendingRun := ⟨[], [], e⟩

@@ -1,10 +1,6 @@
 import FormalRV.QParam.Unitary
--- 2026-08-20 — for `measFree`, the CANONICAL measurement-free predicate on `BaseCom`
--- (`CircBaseComMeasFragment.lean:51`).  Imported rather than re-declared: §1b.3's totality proof
--- needs it and a second copy would be a second rail.  This is NOT the module the header's "one
--- copied definition" note is about — that is `SignedLoweringCert`, whose closure reaches the RED
--- `CircBaseComCongr.lean`.  This one's closure is `Core.DensitySem` + `Verifier.ProofGate` and it
--- builds green on its own.
+-- For `measFree`, the canonical measurement-free predicate on `BaseCom`
+-- (`CircBaseComMeasFragment.lean`), which §1b.3's totality proof needs.
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComMeasFragment
 import FormalRV.Verifier.ProofGate
 
@@ -237,9 +233,9 @@ theorem toBaseCom_isSome_of_comReady_ctrlFree {dim : Nat} (aenv : ArrEnv) :
       intro h1 h2 env off
       obtain ⟨b', hb⟩ := Option.isSome_iff_exists.mp
         (ih (by simpa [Circ.comReady] using h1) (by simpa [ctrlFree] using h2) env off)
-      -- 2026-08-18: the guard index is the RECORD index and is **NOT** shifted by `off`
+      -- The guard index is the record index and is not shifted by `off`
       -- (`GateLangLower.lean`'s `.cif` arm reads `c.eval env aenv`, matching `Circ.runAt`'s
-      -- `rd s.c (c.eval env aenv)`).  This `show` used to write `off + cq.eval env aenv`.
+      -- `rd s.c (c.eval env aenv)`).
       show (match b.toBaseCom aenv dim env off with
             | some b' => some (Com.meas (cq.eval env aenv) b' Com.cskip)
             | none => none).isSome = true
@@ -345,9 +341,8 @@ theorem lower_cif {c : GExpr} {b : Circ} {env : VarEnv} {off : Nat}
     (hb : (b.toBaseCom aenv dim env off).isSome = true) :
     ((Circ.cif c b).toBaseCom aenv dim env off).isSome = true := by
   obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp hb
-  -- 2026-08-18: `c` is a RECORD index, not a qubit index, so it is NOT offset by `off`.
-  -- The lowering arm emits `Com.meas (c.eval env aenv) …`; this `show` used to write
-  -- `off + c.eval env aenv`.  Only the written-out term changed — the rule is the same rule.
+  -- `c` is a record index, not a qubit index, so it is not offset by `off`: the lowering arm
+  -- emits `Com.meas (c.eval env aenv) …`.
   show (match b.toBaseCom aenv dim env off with
         | some b' => some (Com.meas (c.eval env aenv) b' Com.cskip) | none => none).isSome = true
   rw [hy]; rfl
@@ -686,28 +681,21 @@ theorem lower_unrollAsc_eq {dim : Nat} {aenv : ArrEnv} {g : Nat → Circ} {cell 
         List.range_succ, List.foldl_append]
       rfl
 
-/-! ### §1b.3 The two analyses now agree about their domain
+/-! ### §1b.3 The two analyses agree about their domain
 
-`SPEC_NORM` makes correctness and resource INDEPENDENT: they share the elaborator and nothing else,
+`SPEC_NORM` makes correctness and resource independent: they share the elaborator and nothing else,
 and §2's record enforces that structurally (`S`/`A` never mention `Cost`; `R` never mentions
-`BaseCom`).  Independent is not the same as unrelated.  **A term the compiler ACCEPTS must have a
-cost** — otherwise the resource line is silently a statement about a SMALLER language than the
-semantics line, and no reader can tell which one a program was checked against.
+`BaseCom`).  Independent is not the same as unrelated: a term the compiler accepts must have a
+cost, otherwise the resource line is a statement about a smaller language than the semantics line.
 
-**THIS SECTION USED TO CONTAIN THE REFUTATION.**  It shipped `cost_is_not_total_on_lowerable`,
-whose witness was `ctrl 0 (H 1)` — a term `Circ.toBaseCom` accepts and the cost walk refused,
-because the cost walk's control arms were pinned to `Gate.ctrlBy`'s three-gate domain while the
-LOWERING had moved to the per-leaf `Com.control?` compile on 2026-08-13.  On 2026-08-20 the cost
-model was widened to price what the lowering actually emits (`GateLang` §9a), and the obligation
-is a THEOREM.  `cost_is_total_on_lowerable` below REPLACES that refutation, and with it
-`FormalRV.Examples.Shor.R.controlled_toffoli_refutes_CostTotalOnLowerable` and
-`FormalRV.Examples.Shor.Slots.shor_R_blocker_is_the_cost_model`.
+The cost model prices what the lowering emits — the per-leaf `Com.control?` compile, `GateLang`
+§9a — so `cost_is_total_on_lowerable` below proves the obligation, including at `ctrl 0 (H 1)`.
 
-**IT IS AN INCLUSION AND CANNOT BE AN EQUALITY.**  `Com.control?` refuses one more thing than
-the cost model can see: a control wire lying inside a leaf's `support`.  `Circ.costSymN` takes no
-`VarEnv`/`ArrEnv`, so it cannot evaluate a wire to test that, and no widening of the cost model
-could.  That side condition is a `W`-level obligation and stays there (`lower_ctrl_of_fresh`, §1b).
-The theorem below is therefore "lowers ⇒ costed", never the converse. -/
+It is an inclusion and cannot be an equality.  `Com.control?` refuses one more thing than the cost
+model can see: a control wire lying inside a leaf's `support`.  `Circ.costSymN` takes no
+`VarEnv`/`ArrEnv`, so it cannot evaluate a wire to test that.  That side condition is a `W`-level
+obligation (`lower_ctrl_of_fresh`, §1b).  The theorem below is therefore "lowers ⇒ costed", never
+the converse. -/
 
 /-- **THE COHERENCE PROPERTY THE TWO PATHS OWE EACH OTHER**, at one term. -/
 def CostTotalOnLowerable (aenv : ArrEnv) (dim : Nat) (c : Circ) (env : VarEnv) (off : Nat) : Prop :=
@@ -1088,14 +1076,11 @@ theorem costN?_isSome_of_lowers :
           (by simpa using ‹k ∈ (List.range (hi.eval env aenv)).reverse›)
       exact ih n ((v, k) :: env) off Ck hCk (hn.imp id hm)
 
-/-- **A TERM THE COMPILER ACCEPTS HAS A COST.**
+/-- A term the compiler accepts has a cost.
 
-    This is `cost_is_not_total_on_lowerable` with the sign flipped, and the flip is the whole point
-    of the 2026-08-20 cost-model repair.  The old witness — `ctrl 0 (H 1)`, a controlled Hadamard —
-    now costs `{ cliff := 2, rot := 4 }`: the `controlled_R` block `BaseUCom.control` really emits.
-
-    ⇒ The resource line and the semantics line are statements about the SAME language.  A reader of
-    a `GadgetSpec` no longer has to ask which of the two a program was checked against. -/
+    For example `ctrl 0 (H 1)`, a controlled Hadamard, costs `{ cliff := 2, rot := 4 }`: the
+    `controlled_R` block `BaseUCom.control` emits.  So the resource line and the semantics line of
+    a `GadgetSpec` are statements about the same language. -/
 theorem cost_is_total_on_lowerable :
     ∀ (aenv : ArrEnv) (dim : Nat) (c : Circ) (env : VarEnv) (off : Nat),
       CostTotalOnLowerable aenv dim c env off := by

@@ -103,8 +103,7 @@ theorem emCell_basis (dim q c t : Nat) (hq : q < dim) (hc : c < dim) (ht : t < d
 /-! ## §3 What the cell does, from a clean slot
 
 The three facts a row reads off, each stated at the hypothesis it actually needs.  `hs : f c =
-false` is the RECORD-SLOT cleanliness the `.prog`'s own `requires` supplies (and which four paper
-blocks were missing until 2026-08-26 — see the notes in the three `.prog`s). -/
+false` is the record-slot cleanliness the `.prog`'s own `requires` supplies. -/
 
 /-- the RECORD slot ends holding the measured bit. -/
 theorem emAct_slot (q c t : Nat) (f : BasisFn) (hs : f c = false) (hqc : q ≠ c) (hct : c ≠ t) :
@@ -154,8 +153,7 @@ theorem emFold_succ (EW CB RB m : Nat) (f : BasisFn) :
 band is released, and BOTH the record band and the target band carry the bit — while the indices
 from `m` on are still exactly as they started.
 
-THE THREE SEPARATIONS ARE THE BLOCK'S OWN `requires`, and two of them were MISSING from the
-`.prog` until 2026-08-26 (`cb` was not mentioned at all).  Without `hEC`/`hRC` this is FALSE, not
+The three separations are the block's own `requires`.  Without `hEC`/`hRC` this is false, not
 merely unprovable: at `CB = EW` the record write resets the wire it measured and the `when` never
 fires. -/
 theorem emFold_bands (EW CB RB N e : Nat) (f : BasisFn)
@@ -456,5 +454,3 @@ theorem specTriple_of_expMeasure (b : SpecBlock) (genv : GadgetEnv)
     exact emLoop_basis dim EW CB RB N hEd hCd hRd (fun k hk => hER k k hk hk) enc
 
 end FormalRV.QParamSpec.BasisMeasBasis
-
--- reparse-2026-08-29

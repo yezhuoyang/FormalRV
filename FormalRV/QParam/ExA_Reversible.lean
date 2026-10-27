@@ -55,14 +55,11 @@ open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open Matrix
 
 /-! ############################################################################################
-    ## §1. LAYER 1 — PURE STRUCTURE.  `Circ = Circ`.
+    ## §1. Layer 1 — pure structure: `Circ = Circ`
 
-    No matrix, no state, no ket, no `dim` appears in this section. Every statement here is an
-    equation or a disequation between `Circ`s.
-
-    The five elaboration rules this exercise needs are ALREADY PROVED in `FormalRV/QParam/Elab.lean`
-    (`elab_skip`, `elab_X`, `elab_CX`, `elab_CCX`, `elab_seq`) and are used, not restated — §1 adds
-    only what those rules do not say.
+    No matrix, state, ket or `dim` appears in this section; every statement is an equation or a
+    disequation between `Circ`s. The elaboration rules `elab_skip`, `elab_X`, `elab_CX`,
+    `elab_CCX` and `elab_seq` (`FormalRV/QParam/Elab.lean`) are used, not restated.
     ############################################################################################ -/
 
 /-! ### §1.1 `A2.S`, first half: the unit laws are **syntactically FALSE**
@@ -153,11 +150,10 @@ theorem reverseOk_CX_self (q : GExpr) : Circ.reverseOk (Circ.CX q q) = true := r
 theorem reverseOk_CCX_self (q : GExpr) : Circ.reverseOk (Circ.CCX q q q) = true := rfl
 
 /-! ############################################################################################
-    ## §2. LAYER 2 — PURE TARGET.
+    ## §2. Layer 2 — pure target
 
-    **`Circ` does not appear anywhere in §2.** Every statement is about `BaseCom` / `BaseUCom` /
-    `Gate` and their own semantics; the section would still typecheck if the language did not
-    exist. That separation is the design under test.
+    `Circ` does not appear in this section: every statement is about `BaseCom` / `BaseUCom` /
+    `Gate` and their own semantics, so the section is independent of the language.
     ############################################################################################ -/
 
 /-! ### §2.1 The one leaf rule, at an abstract reversible gate -/
@@ -319,11 +315,11 @@ theorem pureOf_ne_of_flip {dim w : Nat} (hw : w < dim) (f : Nat → Bool) :
   exact zero_ne_one h1
 
 /-! ############################################################################################
-    ## §3. COMPOSITION — **THE C-SPEC.**
+    ## §3. Composition — the C-spec
 
-    One theorem per constructor, joining §1 and §2 through the shipped one-call entry point
-    `Lang.circUnitary?` (`elab → lower → extract`). Every statement is ∀ `dim`, ∀ index
-    EXPRESSION, ∀ environment, ∀ offset, ∀ gadget library, ∀ fuel above the floor.
+    One theorem per constructor, joining §1 and §2 through the one-call entry point
+    `circUnitary?` (`elab → lower → extract`). Every statement holds for all `dim`, index
+    expressions, environments, offsets, gadget libraries and fuel above the floor.
     ############################################################################################ -/
 
 /-! ### §3.1 The extraction values — what each constructor lowers to -/
@@ -536,10 +532,10 @@ theorem seq_X_X_identity {dim : Nat} (hd : 0 < dim) (q : GExpr) (env : VarEnv) (
   rw [uc_eval_seq_target, Matrix.mul_assoc, h1, h2, hinv]
 
 /-! ############################################################################################
-    ## §4. RESOURCE — **THE R-SPEC.**
+    ## §4. Resource — the R-spec
 
-    Independent of §1-§3: nothing below mentions a state, a matrix or a `BaseCom`. Three
-    quantities, exactly as `SPEC_NORM.md` §4 requires: **count**, **depth**, **space**.
+    Independent of §1-§3: nothing below mentions a state, a matrix or a `BaseCom`. The three
+    quantities of `SPEC_NORM.md` §4: count, depth and space.
     ############################################################################################ -/
 
 /-! ### §4.1 COUNT — through the shipped walks
@@ -998,39 +994,30 @@ theorem seq_call_cost_none (q : GExpr) (n : String) (args : List GExpr) (env : V
     Circ.cost? env aenv (Circ.X q ⨾ Circ.call n args MapExpr.idM) = none := rfl
 
 /-! ############################################################################################
-    ## §6. WHAT IS AND IS NOT CLOSED
+    ## §6. What is and is not closed
 
-    * **CLOSED — `A1`, `A2`, `A3`,** `W`/`S`/`A`/`R`/`N`, ∀-parametric, on the canonical path.
-      `A` is `none borrowed` for all three constructors: no theorem above introduces a workspace
-      wire, and `Circ.wires` of each leaf (§4.3) is exactly its declared operands, so there is no
-      wire to return to `|0⟩`. That is `none` in the spec's sense, stated rather than omitted.
+    * Closed: `A1`, `A2`, `A3` and `W`/`S`/`A`/`R`/`N`, parametric, on the canonical path. `A` is
+      `none borrowed` for all three constructors: no theorem above introduces a workspace wire,
+      and `Circ.wires` of each leaf (§4.3) is exactly its declared operands.
 
-    * **CLOSED — the depth entry point for the reversible fragment.** `circDepth?` is the ASAP
-      depth over `Layering.opSupports`, with the concatenation bound proved at abstract operation
-      lists (`asapDepth_append_le`), so it applies to every gadget, not to these five constructors.
+    * Closed: the depth entry point for the reversible fragment. `circDepth?` is the ASAP depth
+      over `Layering.opSupports`, with the concatenation bound proved at abstract operation lists
+      (`asapDepth_append_le`), so it applies to every gadget.
 
-    * **NOT CLOSED — `asapDepth` is not proved MINIMAL.** Every depth theorem above is an exact
-      statement about the ASAP number; that no wire-disjoint layering of the same gate list is
-      shorter is a standard greedy-scheduling fact and is not proved here. It would need a
-      `ValidLayering` predicate (a layer list whose concatenation is the gate list and whose layers
-      are pairwise wire-disjoint) plus a lower-bound induction. Nothing above depends on it: the
-      `≤` composition law, the `= 1` leaves and the D-A2-R refutation are all statements about the
-      same defined quantity on both sides.
+    * Not proved: that `asapDepth` is minimal. Every depth theorem above is about the ASAP number;
+      that no wire-disjoint layering of the same gate list is shorter would need a `ValidLayering`
+      predicate and a lower-bound induction. Nothing above depends on it.
 
-    * **NOT CLOSED — depth under REORDERING.** ASAP schedules a FIXED gate order. Two gates on
-      disjoint wires commute, so a compiler that reorders can beat these numbers; `circDepth?` is
-      the depth of the circuit AS WRITTEN, which is the object the R-spec prices. Proving the
-      reordering bound needs a commutation theorem on `BaseCom`, which is a Layer-2 fact and does
-      not exist in the tree.
+    * Not proved: depth under reordering. ASAP schedules a fixed gate order, so `circDepth?` is
+      the depth of the circuit as written, which is what the R-spec prices; a reordering bound
+      needs a commutation theorem on `BaseCom`.
 
-    * **NOT CLOSED — `space` as a NUMBER for composites.** §4.3 gives the union law for `seq` and
-      exact `Nodup`/`length` for the leaves. A cardinality for a composite needs
-      `(wires a ++ wires b).eraseDups.length`, i.e. an inclusion-exclusion rule the repo does not
-      have; `G1`'s ancilla-reuse claim is the same missing rule, and `SPECS.md` says so.
+    * Not proved: `space` as a number for composites. §4.3 gives the union law for `seq` and exact
+      `Nodup`/`length` for the leaves; a composite's cardinality needs an inclusion-exclusion rule
+      on `(wires a ++ wires b).eraseDups.length`, the same rule `G1`'s ancilla-reuse claim needs.
 
-    * **PATH GAP (unchanged by this exercise) — `Circ.ctrl` over a `CCX`.** `Gate.ctrlBy` has no
-      three-control gate, so `toBaseCom` refuses it. Nothing here needs it; recorded because a
-      reader may expect `A3` to compose with `D1`.
+    * Path gap: `Circ.ctrl` over a `CCX`. `Gate.ctrlBy` has no three-control gate, so
+      `toBaseCom` refuses it, and `A3` does not compose with `D1`.
     ############################################################################################ -/
 
 end FormalRV.QParam.ExA

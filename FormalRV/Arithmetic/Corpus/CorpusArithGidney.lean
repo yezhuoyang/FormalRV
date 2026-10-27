@@ -65,16 +65,15 @@ qparmspec_defs gidDefs from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
 qparmspec_def gidFinalCxReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidFinalCxCascade"
 qparmspec_def gidAdderReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidAdder"
 
-/-! ### §1b The four cascade rows, bound (2026-08-24)
+/-! ### §1b The four cascade rows, bound
 
-These four gadgets carried a `spec` but no binding, so their obligations could not be STATED —
-the survey counts a spec, the ledger counts a `qparmspec_def`, and only the second is an
-obligation.  Binding them first turns "text that parses" into "a `Prop` a proof can target".
+Binding these four gadgets' specs with `qparmspec_def` turns each spec into a `Prop` a proof can
+target; the ledger counts a `qparmspec_def`, not a parsed spec, as an obligation.
 
-THE LOWERINGS FOR ALL FOUR ALREADY EXIST in §6–§9 (`gidForwardProp_lower_G`,
-`gidForwardFull_lower_G`, `gidPropRevPatched_lower_G`, `gidForwardFullRevPatched_lower_G`), as do
-their `applyNat` bridges to the legacy cascades and their `WellTyped` facts.  So the CIRCUIT half
-of every one of these rows is already discharged; what each still owes is the SPEC half. -/
+The lowerings for all four are in §6–§9 (`gidForwardProp_lower_G`, `gidForwardFull_lower_G`,
+`gidPropRevPatched_lower_G`, `gidForwardFullRevPatched_lower_G`), with their `applyNat` bridges to
+the legacy cascades and their `WellTyped` facts, so the circuit half of each row is discharged
+there; the spec half of these four rows is not proved in this file. -/
 
 qparmspec_def gidFwdPropReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidForwardProp"
 qparmspec_def gidFwdFullReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidForwardFull"
@@ -99,8 +98,7 @@ theorem gid_defs_carry_the_carry_chain :
 
 /-- the file declares the SAME `define bit` / `define xorN` as `Shor.prog`, so the generalised
     value chain serves it unchanged — no `gidDefs` copy is written.
-    MOVED ABOVE §1c on 2026-08-24: `gCarry_value_is_satisfiable` instantiates the `bit` lookup,
-    so it has to be in scope before the carry chain, not after it. -/
+    It sits above §1c because `gCarry_value_is_satisfiable` instantiates the `bit` lookup. -/
 theorem gid_bit_lookup : gidDefs.find? (fun p => p.1 == "bit")
     = some ("bit", { params := ["e","k"],
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl

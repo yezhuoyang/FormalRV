@@ -495,5 +495,3 @@ theorem copyWindow_fold_eq (dim w yBase j addrBase jf : Nat)
       exact testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two jf _) hk
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
-
--- reparse-2026-08-29

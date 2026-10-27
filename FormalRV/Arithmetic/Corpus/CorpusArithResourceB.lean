@@ -679,36 +679,27 @@ example : Circ.cost? [] [] (FormalRV.QParam.elabAt gbG [] 17 []
   = some { t := 56, toff := 8, cliff := 26, rot := 0, meas := 0 } := rfl
 
 
-/-! ## §11 WHAT THIS FILE DOES **NOT** CLOSE — read before quoting a row
+/-! ## §11 What this file does not close
 
-**NOTHING IN THIS CLUSTER IS REFUTED.**  All seven declared `toffoli` / `t` / `clifford` numbers
-agree with `Circ.cost?` at every width the row's own `requires` admits.  The `.prog`'s own comment
-— *"the four `resource` lines sum exactly to `gidAdder`'s shipped line, checked at every
-`2 ≤ n ≤ 8`"* — is now a THEOREM at all `n ≥ 2` (`gadder_cost`) rather than a spot check.  The
-three gaps below are about COVERAGE, not about a wrong number, and none of them is a defect in
-`gidney.prog`.
+No row in this cluster is refuted: all seven declared `toffoli` / `t` / `clifford` numbers agree
+with `Circ.cost?` at every width the row's `requires` admits, and the `.prog`'s comment that the
+four `resource` lines sum to `gidAdder`'s line is the theorem `gadder_cost` at all `n ≥ 2`.  The
+gaps below are about coverage, not a wrong number, and none is a defect in `gidney.prog`.
 
-**FIVE KEYS OF SEVEN — `ops` AND `qubits` ARE STILL UNPROVED CLAIMS.**  `specCostOK` matches
-`toffoli`/`t`/`clifford`/`rot`/`meas`; every row here also declares `ops` (`(4*n)-1`, `(4*n)-3`,
-`(5*n)-1`, `(5*n)-3`, `(10*n)-6`, `2`) and `qubits` (`(3*n)+2`, `4`), and both dispatch to `True`.
-DEFERRED, not refuted: `Circ.cost?` carries neither an op counter nor a width, so closing them
-needs a SECOND WALK over the elaborate, not a second proof over this one.
-
-**THE COLUMN IS NOT WELDED TO `specSat`.**  `specCostOK` takes a BARE `Cost`, so a green column
-is "there EXISTS a cost the block accepts, and here is one the parse really prices".  Each pair
-`<g>_cost` / `<g>_specCostOK` above is stated at the SAME `Cost` term precisely so that the weld is
-a plumbing step — but the `∃`-witness form `specSat` wants is not built here.
-
-**THE WIDTH IS WRITTEN `m+1` / `m+2`, NOT `n` UNDER A HYPOTHESIS.**  `∀ m, P (m+1)` and
-`∀ n, 1 ≤ n → P n` are the same claim, so no generality is lost — but a caller holding
-`hn : 1 ≤ n` must `obtain ⟨m, rfl⟩` first.  The shape is FORCED, not chosen: `elabAt` decides both
-the loop's head cell and `gidLast`'s `if i ≠ 0` guard STRUCTURALLY, and at a symbolic `n` there is
-no closed term to price at all.  `glast_cost_at_zero_is_one_less` is the measurement that shows
-the restriction is real and not tidiness.
-
-**`gidFinalCxCascade` IS NOT CLAIMED AS A ROW HERE.**  `gfc_cost` exists only because
-`gidAdder`'s middle statement needs it; the six pieces for that gadget are `CorpusArithGidney`
-§5b, over that file's own `prog_env`. -/
+* `ops` and `qubits` are unproved.  `specCostOK` matches `toffoli`/`t`/`clifford`/`rot`/`meas`;
+  every row here also declares `ops` (`(4*n)-1`, `(4*n)-3`, `(5*n)-1`, `(5*n)-3`, `(10*n)-6`, `2`)
+  and `qubits` (`(3*n)+2`, `4`), and both dispatch to `True`.  `Circ.cost?` carries neither an op
+  counter nor a width, so closing them needs a second walk over the elaborated circuit.
+* The column is not tied to `specSat`.  `specCostOK` takes a bare `Cost`, so a proved column says
+  that the block accepts a cost the parse really prices.  Each `<g>_cost` / `<g>_specCostOK` pair
+  is stated at the same `Cost` term so that connecting them is plumbing, but the `∃`-witness form
+  `specSat` wants is not built here.
+* The width is written `m+1` / `m+2`, not `n` under a hypothesis.  The two forms state the same
+  claim, but a caller holding `hn : 1 ≤ n` must `obtain ⟨m, rfl⟩` first.  `elabAt` decides the
+  loop's head cell and `gidLast`'s `if i ≠ 0` guard structurally, so at a symbolic `n` there is no
+  closed term to price; `glast_cost_at_zero_is_one_less` shows the restriction matters.
+* `gidFinalCxCascade` is not claimed as a row here.  `gfc_cost` exists because `gidAdder`'s middle
+  statement needs it; that gadget's row is `CorpusArithGidney` §5b. -/
 
 /-! ## §12 THE AXIOM CHECK — every column, `propext / Classical.choice / Quot.sound` only -/
 

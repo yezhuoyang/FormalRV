@@ -109,36 +109,26 @@ theorem resourceSumOver_of_scale {de : DefEnv} {fuel : Nat} {c : Ctx} {m : Nat}
 
 /-! ### §2b The `Σ`-fold rule — a `Σ` that sits behind a `define`
 
-**MEASURED FIRST, 2026-08-24, BECAUSE TWO OF TODAY'S THREE "MISSING RULE" BLOCKERS ALREADY HAD
-THEIR RULES.**  This one did not.  `Gidney2025/ResourceProof.lean` §7 BLOCKER C names ten Σ-shaped
-`resource` lines (`toffL2`, `cliffL2`, `toffU2`, `cliffU2`, `cliffL1`, `cliffL3`, `cliffL4`,
-`cliffU3`, `cxTable`, `czVent`) and says to start from `ResourceSumOver` / `resourceSumOver_of_scale`
-/ `SpecCost.unrollAscSum`.  Those DO exist and ARE the right frame — but the ONE side-condition
-producer this tree had for them, `Corpus/Rail.lean`'s `resourceSumOver_of_sum_line`, **cannot reach
-a single one of the ten.**  Two independent reasons, both measured against `Gidney2025.prog`:
+Σ-shaped `resource` lines such as `Gidney2025.prog`'s `toffL2`, `cliffL2`, `toffU2`, `cliffU2`,
+`cliffL1`, `cliffL3`, `cliffL4`, `cliffU3`, `cxTable` and `czVent` are framed by `ResourceSumOver`
+/ `resourceSumOver_of_scale` / `SpecCost.unrollAscSum`, but the syntactic side-condition producer
+`resourceSumOver_of_sum_line` (`Basis/Rail.lean`) cannot reach them, for two reasons:
 
-1. **THE COMPOSITE'S LINE IS AN `.app`, NOT A `.sum`.**  `resourceSumOver_of_sum_line`'s `hmem`
-   demands `e = SExpr.sum v bd bo` *syntactically*.  `gLoop2`'s line is
-   `toffoli: toffL2(D, cl)` — a `SExpr.app "toffL2" [.var "D", .var "cl"]`.  The `Σ` is in the
-   `define`'s BODY, one `.app` unfold away, and the grammar gives a lane no way to inline it.
-   And `t: 7*toffL2(D, cl)` is not even an `.app` at the head.
-2. **THE CELL'S LINE IS A DIFFERENT EXPRESSION FROM THE `Σ`'s BODY.**  `hmem` also demands
-   `(k, bo) ∈ B1.resource` — the cell's parsed line must BE the summand.  `gLoop2Step`'s line is
+1. The composite's line is an `.app`, not a `.sum`.  `resourceSumOver_of_sum_line`'s `hmem`
+   demands `e = SExpr.sum v bd bo` syntactically.  `gLoop2`'s line is `toffoli: toffL2(D, cl)` —
+   a `SExpr.app "toffL2" [.var "D", .var "cl"]`.  The `Σ` is in the `define`'s body, one `.app`
+   unfold away, and the grammar gives a lane no way to inline it.  And `t: 7*toffL2(D, cl)` is not
+   even an `.app` at the head.
+2. The cell's line is a different expression from the `Σ`'s body.  `hmem` also demands
+   `(k, bo) ∈ B1.resource` — the cell's parsed line must be the summand.  `gLoop2Step`'s line is
    `toffoli: 2*n - 1` read at `n = D-1-u`; the summand is `2*(DW-1-u) - 1` read at `DW = D`.
-   Same NUMBER, different SYNTAX, different CONTEXT.  A syntactic rule can never join them.
+   Same number, different syntax, different context.  A syntactic rule cannot join them.
 
-⇒ **A NEW RULE WAS NEEDED, AND IT IS A VALUE-LEVEL ONE.**  `ResourceSumOver` is already a statement
-about what two lines READ TO, so the rule below asks the two halves to meet at the natural number
-`g i` and at nothing else.  It is stated PER KEY (`resourceSumOver_of_sum_line` is not), which is
-what lets a ragged block price `toffoli: toffL2(D,cl)`, `t: 7*toffL2(D,cl)`, `rot: 0` and
-`clifford: cliffL2(D,cl,modulus)` with four different value functions in one application.
-
-MEASUREMENT THAT SETTLED "does the existing machinery suffice": `ResourceSumOver`,
-`resourceSumOver_of_scale`, `resourceSumOver_of_sum_line` and `SpecCost.unrollAscSum` have
-**zero consumers** across `Audit/{Gidney2025,GidneyEkera2021,CainXu2026}/ResourceProof.lean` and
-`Arithmetic/Corpus/CorpusArithResourceSmall.lean` — every occurrence of those four names in those
-four files is a COMMENT.  The frame was built and never spent, and the reason it was never spent is
-(1)+(2) above. -/
+So the rule below is value-level.  `ResourceSumOver` is already a statement about what two lines
+read to, so the rule asks the two halves to meet at the natural number `g i` and at nothing else.
+It is stated per key (`resourceSumOver_of_sum_line` is not), which lets a ragged block price
+`toffoli: toffL2(D,cl)`, `t: 7*toffL2(D,cl)`, `rot: 0` and `clifford: cliffL2(D,cl,modulus)` with
+four different value functions in one application. -/
 
 /-- **THE CONTEXT AN `.app` EVALUATES ITS CALLEE'S BODY IN.**
 
@@ -302,8 +292,8 @@ theorem SpecCost.unrollAscSum {env : VarEnv} {aenv : ArrEnv} {g : Nat → Circ} 
 Stated over `FormalRV.QParam.unrollAsc`, because that is what `elabAt` turns a `for` into — the
 lanes never meet a `Circ.forRange` on the resource rail.
 
-**RE-DERIVED 2026-08-24 AS THE CONSTANT INSTANCE OF `SpecCost.unrollAscSum`.**  Statement
-unchanged; the two loop rules on this rail are now one induction, one side-condition family. -/
+It is the constant instance of `SpecCost.unrollAscSum`, so the two loop rules on this rail are one
+induction, one side-condition family. -/
 theorem SpecCost.unrollAsc {env : VarEnv} {aenv : ArrEnv} {g : Nat → Circ} {B1 B : SpecBlock}
     {de : DefEnv} {fuel : Nat} {ctx : Ctx} {x : Cost} (m : Nat)
     (hcell : ∀ k, Circ.cost? env aenv (g k) = some x)
@@ -631,21 +621,19 @@ theorem unrollAscSum_fires_at_a_varying_cell (de : DefEnv) (c : Ctx)
 
 /-! ## §Vb The Σ-fold rule (§2b): sanity at three widths, and three negative controls
 
-**NEITHER HALF CAN BE `#eval`'d, AND THAT IS THE WHOLE REASON BLOCKER C WAS A BLOCKER.**
-`SExpr.evalF` lands in ℂ and `toN` is `noncomputable` (`QParamExpr.lean:113`), so a Σ-valued
-`resource` line has no decision procedure at all.  Everything below is therefore SYMBOLIC on the ℂ
-side; the `decide`s are on the ℕ side only, where they cross-check the closed form.
+Neither half can be `#eval`'d: `SExpr.evalF` lands in ℂ and `toN` is `noncomputable`
+(`QParamExpr.lean`), so a Σ-valued `resource` line has no decision procedure.  Everything below is
+therefore symbolic on the ℂ side; the `decide`s are on the ℕ side only, where they cross-check the
+closed form.
 
-**AND THE SUBJECT IS NOT A FICTION.**  `toffL2Defn` below is the MEASURED parse: it was `#eval`'d
-out of `qparmspec_defs … "FormalRV/Audit/Gidney2025/Gidney2025.prog"` on 2026-08-24 and is
-constructor-for-constructor what the parser produces for line 129,
+`toffL2Defn` below is, constructor for constructor, what the parser produces from
+`qparmspec_defs … "FormalRV/Audit/Gidney2025/Gidney2025.prog"` for
 
     define toffL2(DW, clW) = Σ u < DW - clW . (2*(DW - 1 - u) - 1)
 
-(`a-tally-is-not-a-text-and-a-selftest-can-test-a-fiction`).  It is duplicated here rather than
-imported because `Audit/Gidney2025/ResourceProof.lean` is DOWNSTREAM of this file — the pin that
-makes the duplication honest is `toffL2_matches_paper_closed_form`, which checks the Σ against the
-closed form `(D-cl)*(D+cl-2)` that `Gidney2025.prog:378` declares for `gLoop2`. -/
+It is duplicated here rather than imported because the Gidney 2025 resource proofs are downstream
+of this file; `toffL2_matches_paper_closed_form` checks the Σ against the closed form
+`(D-cl)*(D+cl-2)` that `Gidney2025.prog` declares for `gLoop2`. -/
 
 /-- THE MEASURED PARSE of `Gidney2025.prog:129`; see §Vb's header. -/
 def toffL2Defn : Defn :=

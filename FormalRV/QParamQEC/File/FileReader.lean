@@ -296,19 +296,17 @@ def checkHeader (S : FState) (pts : List WPoint) : Except String Unit :=
 
 /-! ## §15. `resolve` — the cost identity, kept, while the representation stays parametric.
 
-**Owner, 2026-08-24:** *"Don't inline call! This makes the proof non-parametricable!"*
+Calls are not inlined, so the proofs stay parametric.  `QECProg.call` carries a name and
+arguments and no body, so the printed program is finite and parameter-independent.  But fifteen
+cost columns walk a `QECProg` with no gadget table, and a column that cannot see a body would
+charge a call zero — which is what a dropped gadget also looks like.
 
-`QECProg.call` carries a NAME and arguments and no body, so the printed program is finite and
-parameter-independent.  But fifteen cost columns walk a `QECProg` with no gadget table, and a
-column that cannot see a body charges a call ZERO — which is what a dropped gadget also looks like.
+The two concerns are therefore separated.  `.call` is how a call is represented.  `callProg` —
+`k` one-trip `forRange`s binding the formals under `k` more that snapshot the arguments — is what a
+call means to a cost column, and `resolve` is the one function that goes from the first to the
+second.  The cost columns take no gadget-environment parameter.
 
-⇒ **The two concerns are separated rather than traded off.**  `.call` is how a call is REPRESENTED.
-`callProg` — `k` one-trip `forRange`s binding the formals under `k` more that snapshot the
-arguments — remains what a call MEANS to a cost column, and `resolve` is the one function that goes
-from the first to the second.  Every existing column keeps its definition, its proofs and its
-signature; nothing gained a gadget-environment parameter.
-
-**AND IT NEEDS NO FUEL.**  A gadget's body is resolved against the gadgets declared BEFORE it,
+`resolve` needs no fuel.  A gadget's body is resolved against the gadgets declared before it,
 so the environment is built by a fold over the declaration list and the recursion is structural.
 That is the same C8 argument the reader already relies on: the table holds only gadgets already
 read, so a call can never name a gadget declared later. -/

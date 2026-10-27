@@ -22,8 +22,8 @@ ancilla band `anzBase` clear. Its spec is that text with the control named `ctrl
 read with that band clear. The row is checked on CainXu's own define table, whose `regWidth` is
 `pieceCount·(2·pieceLen + 1)`; the words' defines are GE2021's.
 
-**The lookup is the decoded one (`decodedQROMSegCoh`, owner decision 2026-10-11).** The row is
-proved from the rows of its three calls, as it was over the unary lookup: the lookup's row gives
+The lookup is the decoded one (`decodedQROMSegCoh`). The row is proved from the rows of its
+three calls: the lookup's row gives
 the step from the row's input to the word with the entry in the output area (`lax_decPre`,
 `lax_decOut`: the lookup's flag and copy band lies in the adder's clear ancilla band), and
 GE2021's chain `la_chainS` composes that step with the runway adder and `cxUnlookup`. The

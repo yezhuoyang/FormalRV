@@ -526,43 +526,28 @@ theorem maPrepMasked_refutes_five_at_five_twentyone (F : Nat) (c : Ctx)
   maPrepMasked_refutes_a_wrong_clifford F c 5 21 hb hN { cliff := 5 } (by decide)
 
 
-/-! ## §7 The nine rows this file does not close — ✅ seven of them are now closed
-    elsewhere, and the blocker below was already dead when it was written
+/-! ## §7 The nine `gidAdder`-based rows, closed in other files
 
-NOTHING BELOW IS REFUTED.  Every one of the nine declared blocks was re-measured against
-`Circ.cost?` on the elaborated call at the parameter points listed, and every one AGREES.  The
-obstruction is a STATEMENT-SHAPE / RAIL problem, not a number problem, so each is DEFERRED.
+This file does not close the nine rows built on `gidAdder`.  Seven of them — `maAddConst`,
+`maSubConst`, `maCondAdd`, `maModAddDirty`, `maFlagUncompute`, `maModAddConst`,
+`maCtrlModAddConst` — are closed in `CorpusArithResourceModAddChain` as `cost_seq` compositions
+over §5/§6 and `gadder_cost`.  `maModMultConst` and `maModMultInPlace` are closed in
+`CorpusArithResourceModMultFold` (`mmc_specCostOK`, `mmip_specCostOK`).
 
-**UPDATE 2026-08-24 — THE BLOCKER STATED BELOW DOES NOT EXIST, AND THE FIX IT ASKS FOR WAS
-ALREADY IN THE TREE.**  The paragraph asks for *"a shape bridge
-`unrollDown g n = unrollAsc (fun k => g (n-1-k)) n`"*.  That is
-`FormalRV.QParam.ExE.unrollDown_eq_unrollAsc_rev` (`ExE_Loops.lean:163`), in those characters,
-and it predates this refusal.  `CorpusArithResourceB` §7–§9 had ALREADY used it to price
-`gidPropRevPatched`, `gidForwardFullRevPatched` and `gidAdder` parametrically at all `n ≥ 2`
-(`gadder_cost`, `:581`).  ⇒ Seven of the nine rows — `maAddConst`, `maSubConst`, `maCondAdd`,
-`maModAddDirty`, `maFlagUncompute`, `maModAddConst`, `maCtrlModAddConst` — are closed in
-`Corpus/CorpusArithResourceModAddChain.lean`, exactly as the last line of this section predicted
-(`cost_seq` compositions over §5/§6).  Only `maModMultConst` and `maModMultInPlace` remain, on the
-`Σ`-bridge noted below.
-
-**THE LESSON, AND IT IS THE ONE WORTH KEEPING.**  This refusal was accurate about the SHAPE it
-needed and wrong about whether the tree had it.  A refusal that names a missing lemma must be
-re-tested against the tree before it is inherited — `grep` for the statement, not for the prose.
-Two other refusals in this campaign were stale in the same way on the same day.
-
-HISTORICAL, kept because §7b pins it: the chain is
+`gidAdder`'s chain contains a descending loop:
 
     gidAdder(n)                  = gidForwardFull(n) ⨾ gidFinalCxCascade(n)
                                      ⨾ gidForwardFullRevPatched(n)
     gidForwardFullRevPatched(n)  = gidLastRevPatched(n-1) ⨾ gidPropRevPatched(n-1)
-    gidPropRevPatched(n)         = `for n > j ≥ 0:` …                   ← DESCENDING
+    gidPropRevPatched(n)         = `for n > j ≥ 0:` …                   ← descending
 
-and `elabAt` does compile a descending loop to `FormalRV.QParam.unrollDown` (`Elab.lean:356,379`).
-What was false is the next clause — that no rule walks it.  `Audit/CainXu2026/ResourceProof.lean:1229`
-records the same hole independently and is stale for the same reason.
+and `elabAt` compiles it to `FormalRV.QParam.unrollDown` (§7b pins both facts).
+`FormalRV.QParam.ExE.unrollDown_eq_unrollAsc_rev` reflects it onto the ascending rule, which is how
+`CorpusArithResourceB` §7–§9 price `gidPropRevPatched`, `gidForwardFullRevPatched` and `gidAdder`
+parametrically at all `n ≥ 2` (`gadder_cost`).
 
-THE MEASUREMENTS, so the next agent does not re-derive them.  `Circ.cost? [] [] (elabAt maG []
-<fuel> [] (Circ.call n <args> MapExpr.idM))`, and `gidAdder(n)` itself for reference:
+Every declared block agrees with `Circ.cost? [] [] (elabAt maG [] <fuel> [] (Circ.call n <args>
+MapExpr.idM))` at these points (`gidAdder(n)` for reference):
 
 | gadget              | args                          | toff | t    | cliff |
 |---------------------|-------------------------------|------|------|-------|
@@ -582,27 +567,22 @@ THE MEASUREMENTS, so the next agent does not re-derive them.  `Circ.cost? [] [] 
 | `maModMultConst`    | bits=2 N=3 a=2 mb=2           | 64   | 448  | 216   |
 | `maModMultInPlace`  | bits=2 N=3 a=2 ainv=2 mb=2    | 128  | 896  | 438   |
 
-⇒ `gidAdder(n)` is `toffoli 2n`, `t 14n`, `clifford 8n − 6` — which is what its own `resource`
-line already claims, and what `addCliff(n,c) = (8n − 6) + 2·popc(n,c)` is built out of.  Every
-`maModAddConst` / `maCtrlModAddConst` / `maModMultConst` / `maModMultInPlace` figure above is
-EXACTLY the (corrected, 2026-08-24) `.prog` line.  In particular the two `CCX`s of
-`maCtrlModAddConst` are visible here as the `+2` toffoli / `+14` t against `maModAddConst` at
-equal `bits`, and the `−2` clifford — the two rows are NOT interchangeable and the corrected
-blocks say so.
+So `gidAdder(n)` is `toffoli 2n`, `t 14n`, `clifford 8n − 6` — its own `resource` line, and the
+base of `addCliff(n,c) = (8n − 6) + 2·popc(n,c)`.  Every `maModAddConst` / `maCtrlModAddConst` /
+`maModMultConst` / `maModMultInPlace` figure above is exactly the `.prog` line.  The two `CCX`s of
+`maCtrlModAddConst` show up as the `+2` toffoli / `+14` t against `maModAddConst` at equal `bits`,
+with `−2` clifford, so the two rows are not interchangeable.
 
-SECOND, INDEPENDENT SHAPE OBSTRUCTION, recorded because it survives the rail fix.
-`maModMultConst`'s `clifford` / `ops` are `Σ k < multBits . ctrlCliff(bits+1, N, (a·2^k) % N)` —
-a parsed `Σ` over a `define` call whose argument moves with `k`.  §0b's `popc_app_eval` is the
-two-level instance of exactly this and generalises (`evalF_sum_nat` is already fuel- and
-binder-general), but the *cost* side needs `cost_unrollAsc_sum` at a cell that is itself a
-`maCtrlModAddConst` call — i.e. it needs the nine rows above first.  It is not an extra hole,
-only an extra step.
+`maModMultConst`'s `clifford` / `ops` are `Σ k < multBits . ctrlCliff(bits+1, N, (a·2^k) % N)`, a
+parsed `Σ` over a `define` call whose argument moves with `k`; the cost side needs
+`cost_unrollAsc_sum` at a cell that is a `maCtrlModAddConst` call, which
+`CorpusArithResourceModMultFold` supplies through `CostCallLoop`.
 
-THIRD: `maPrepMasked`, `maCondAdd`, `maCopyFlag`, `maModAddDirty`, `maFlagUncompute`,
+`maPrepMasked`, `maCondAdd`, `maCopyFlag`, `maModAddDirty`, `maFlagUncompute`,
 `maCtrlModAddConst`, `maMultTargetSwap`, `maModMultInPlace`, `maRegSwap`, `maRevRegSwap` all carry
-a `max(…)` in their `[q: …]` header.  That does NOT block a COST row — `Circ.cost?` never reads
-the header — and §1–§4/§6 above are the proof that it does not.  It blocks a `toBaseCom` / state
-row, which is a different obligation and a different file. -/
+a `max(…)` in their `[q: …]` header.  That does not block a cost row — `Circ.cost?` never reads
+the header, as §1–§4/§6 show — but it blocks a `toBaseCom` / state row, which is a different
+obligation and a different file. -/
 
 /-! ### §7b THE REFUSAL, PINNED — so it is a MACHINE-CHECKED claim, not a prose one
 

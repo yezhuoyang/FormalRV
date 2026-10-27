@@ -92,21 +92,6 @@ theorem ccx_under_one_control_costs (a b d : GExpr) :
     Circ.costSymN 1 (Circ.CCX a b d)
       = some (CostExpr.lit { t := 42, toff := 6, cliff := 18, rot := 36 }) := rfl
 
-/-! #### `costSymN_eq_none_of_hasToffoli` was here and is deleted (2026-08-20).
-
-    It read: *"∀ `c`, `hasToffoli c = true → ∀ n, Circ.costSymN (n + 1) c = none"* — no SYMBOLIC
-    cost, for any Toffoli-carrying body, under any control depth ≥ 1 — and it was the symbolic
-    mirror of `FormalRV.QParam.ExJK.costN?_eq_none_of_hasToffoli`, which is deleted for the same
-    reason.  Its `.CCX` arm was `rfl` on `xCtrlCost (n + 3) = none`, and `xCtrlCost` is now TOTAL.
-
-    **AND NO POSITIVE THEOREM OF THAT SHAPE IS TRUE**, which is why it is deleted rather than
-    inverted: `hasToffoli (CCX a b c ⨾ call "f" [] idM) = true` while the `.call` still refuses, so
-    "Toffoli-carrying ⇒ costed" is false.  The honest statements are per-ARM
-    (`ccx_has_a_symbolic_cost_under_any_control` above) plus the composition rules, and the
-    composition is done once and for all by `FormalRV.QParamSpec.cost_is_total_on_lowerable`: **a term
-    the compiler accepts has a cost.**  The `hasToffoli` detector is not needed by the `R` column
-    any more; it survives only as the non-vacuity witness `ExJK.hasToffoli_majCellGround`. -/
-
 /-! ### §1.2 Loop transparency — the trip count is irrelevant to a `none`
 
 **AND THIS IS WHY THE `R` COLUMN'S REFUSAL IS NOT A ZERO-TRIP ARTEFACT.**  `Circ.costSymN`'s
@@ -136,38 +121,27 @@ theorem costSymN_ctrl (n : Nat) (q : GExpr) (b : Circ) :
 theorem costSymN_embed (n : Nat) (o : GExpr) (b : Circ) :
     Circ.costSymN n (Circ.embed o b) = Circ.costSymN n b := rfl
 
-/-! **THE `R2`/`R3` CLAUSES ARE STATED OVER THE CONTROLLED MULTIPLIER.**
+/-! **The `R2`/`R3` clauses are stated over the controlled multiplier.**
 
-**THE RE-DERIVATION, AND WHY ITS CONSTANTS ARE NOT FITTED.**  `FormalRV/Examples/Shor/GadgetSpec.lean` §6 now
-carries `modMulCnot bits := 44·bits² + 15·bits` and
+Their constants are not fitted.  `FormalRV/Examples/Shor/GadgetSpec.lean` §6 carries
+`modMulCnot bits := 44·bits² + 15·bits` and
 `modMulToffoliCtrl bits := 6·modMulToffoli bits + modMulCnot bits`, both read off
 `FormalRV/Examples/Shor/ShorLegacy.prog`'s gadget tree by the SAME walk that yields `modMulToffoli`'s
-`16·bits²` — which is the evidence the table is the program's.  `R3` became a SANDWICH because
-`shor_R_count` does NOT receive `W`, so `cAddModN`'s `if not c = 0` guard is live at `a = 0` and
-an EQUALITY is refutable there; the two halves are *the inverse QFT's rotations are all present*
-and *the only others are the control's 36 per Toffoli*.
+`16·bits²` — which is the evidence the table is the program's.  `R3` is a sandwich because
+`shor_R_count` does not receive `W`, so `cAddModN`'s `if not c = 0` guard is live at `a = 0` and
+an equality is refutable there; the two halves are *the inverse QFT's rotations are all present*
+and *the only others are the control's 36 per Toffoli*.  `3675` Toffolis and `15554` rotations at
+`m = bits = 3` are the program's counts (§1's table); the uncontrolled forms (`432`, `2`) are
+refuted by `FormalRV.Examples.Shor.Spec.shor_R_count_uncontrolled_is_false`.
 
-**WHAT §1's TABLE STILL SAYS, CORRECTLY.**  `3675` Toffolis and `15554` rotations at
-`m = bits = 3` are the program's REAL counts and are unchanged.  What changed is that they are no
-longer being compared against `432` and `2`.  The refutation of the OLD clauses survives verbatim
-as `FormalRV.Examples.Shor.Spec.shor_R_count_uncontrolled_is_false`.
+`shor_R_holds` is open: nothing below discharges it.
+`FormalRV.Examples.Shor.Spec.shor_R_count_controlled_holds_at_pin` (one point, kernel `rfl`) and
+`GadgetSpec.lean` §11's 4 320-environment sweep are satisfiability evidence for a `∀ env`
+claim. -/
 
-**`shor_R_holds` IS OPEN, NOT PROVED.**  Nothing below discharges it, and no theorem in this
-tree does.  `FormalRV.Examples.Shor.Spec.shor_R_count_controlled_holds_at_pin` (one point, kernel `rfl`) and
-`GadgetSpec.lean` §11's 4 320-environment sweep are SATISFIABILITY evidence for a `∀ env` claim, which is
-exactly what a `#guard` is never allowed to be mistaken for. -/
-
-/-- **A RESTATEMENT OF `shor_R_count` IS NOW EXACTLY WHAT IS NEEDED.**
-
-    **THIS THEOREM WAS `no_R_count_can_rescue_R_holds` AND SAID THE OPPOSITE.**  It read
-    `¬ ∃ ce, Circ.costSym (…) = some ce ∧ P ce`, ∀ `P` — *"the EXISTENCE fails before any COUNT is
-    read"*.  It was TRUE, of the pre-2026-08-20 cost walk, and it is the sharpest single statement
-    of what the repair changed: the existence now HOLDS, ∀ `P` that the real numbers satisfy, so
-    the `R` column's fate is decided entirely by the COUNT clauses.
-
-    ⇒ the repair a reader is most likely to try first — restate `R2`/`R3` over the CONTROLLED cell
-    — is now the RIGHT one, and this theorem is what says so: any `P` true of the program's actual
-    cost expression yields the existential. -/
+/-- **The `R` column is decided by the count clauses.**  Any `P` true of the program's cost
+    expression `shorCE` yields `∃ ce, Circ.costSym (…) = some ce ∧ P ce`: the existence of a
+    symbolic cost holds, so only the count clauses decide `shor_R_holds`. -/
 theorem an_R_count_can_now_be_reached (P : CostExpr → Prop)
     (hP : P (FormalRV.Examples.Shor.Spec.shorCE)) :
     ∃ ce : CostExpr,
@@ -176,73 +150,56 @@ theorem an_R_count_can_now_be_reached (P : CostExpr → Prop)
   ⟨FormalRV.Examples.Shor.Spec.shorCE, FormalRV.Examples.Shor.Spec.shor_costSym_eq, hP⟩
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
-## §2. THE VERDICT: THE COST WALK DISAGREES WITH THE LOWERING, ON THE SAME TERM
+## §2. The cost walk and the lowering, on the same term
 
-### §2.1 THE SEPARATING EXPERIMENT, AT THE SMALLEST POSSIBLE TERM
+### §2.1 The separating experiment, at the smallest possible term
 
-The whole dispute is one constructor deep: `Circ.ctrl c (Circ.CCX x y z)`.  Four facts about that
-one term, three of them below and the fourth cited, all ∀-parametric in the wires:
+The question is one constructor deep: `Circ.ctrl c (Circ.CCX x y z)`.  Four facts about that one
+term, three of them below and the fourth cited, all ∀-parametric in the wires:
 
 | walk | arm | verdict |
 |------|-----|---------|
-| `Circ.toGate?` → `Gate.ctrlBy` | `.CCX ↦ none` (`GateLang.lean:1507`) | **REFUSES** — §2.1 `toGate_refuses_the_controlled_toffoli` |
-| `Circ.toBaseCom` → `Com.control?` | per-`embedU`-leaf `BaseUCom.control` over `{R, CNOT}` | **ACCEPTS** — `FormalRV.Examples.Shor.Slots.controlled_toffoli_lowers`, ∀ `dim` |
-| `Circ.cost?` → `xCtrlCost 3` | ~~`_ ↦ none`~~ → the block recursion (`GateLang` §9a) | **PRICES** — §2.1 `cost_prices_the_controlled_toffoli` |
-| `Circ.costSym` → `xCtrlSym 3` | same | **PRICES** — §2.1 `costSym_prices_the_controlled_toffoli` |
+| `Circ.toGate?` → `Gate.ctrlBy` | `.CCX ↦ none` (`GateLang.lean`) | refuses — `toGate_refuses_the_controlled_toffoli` |
+| `Circ.toBaseCom` → `Com.control?` | per-`embedU`-leaf `BaseUCom.control` over `{R, CNOT}` | accepts — `FormalRV.Examples.Shor.Slots.controlled_toffoli_lowers`, ∀ `dim` |
+| `Circ.cost?` → `xCtrlCost 3` | the block recursion (`GateLang` §9a) | prices — `cost_prices_the_controlled_toffoli` |
+| `Circ.costSym` → `xCtrlSym 3` | same | prices — `costSym_prices_the_controlled_toffoli` |
 
-ROW 1 AND ROW 2 ARE THE POINT.  They are two lowerings of the SAME term with OPPOSITE verdicts,
-which is only possible because they are on DIFFERENT RAILS — and only row 2 is the correctness
-rail.  `xCtrlCost`'s docstring (*"Exactly `Gate.ctrlBy`'s domain"*) aligned the cost model with
-row 1: **the dead one**.
+Rows 1 and 2 are two lowerings of the same term with opposite verdicts, which is possible because
+they are on different rails; only row 2 is the correctness rail, and rows 3 and 4 price what
+`Com.control?` → `BaseUCom.control` emits per `embedU` leaf.  Row 1 is the witness that the two
+rails are different objects. -/
 
-✅ **ROWS 3 AND 4 FLIPPED ON 2026-08-20** — the cost model was re-pointed at row 2 and now prices
-what `Com.control?` → `BaseUCom.control` emits per `embedU` leaf.  **ROW 1 IS UNCHANGED AND MUST
-STAY THAT WAY**: `toGate_refuses_the_controlled_toffoli` is the anti-vacuity witness that the two
-rails were genuinely different objects and not the same object seen twice.  A future edit that
-makes row 1 agree with row 2 destroys the evidence that this defect existed. -/
-
-/-- **THE DEAD RAIL REFUSES.**  `Circ.toGate?` — `Gate.ctrlBy`'s only caller — is `none` on a
-    controlled Toffoli, ∀ wires, ∀ env, ∀ aenv.  This is the fact `xCtrlCost`'s docstring cites.
-    `Circ.toGate?` is NOT on the correctness rail: `Circ.toBaseCom`'s `.ctrl` arm stopped calling
-    it on 2026-08-13 (`GateLangLower.lean:150`), and its remaining live consumers are the PPM /
-    contract-IR modules `Contract/Instances/CompilerIR.lean` and
-    `Audit/GidneyEkera2021/ParametricPPMSurgery.lean`. -/
+/-- **The PPM rail refuses.**  `Circ.toGate?` — `Gate.ctrlBy`'s only caller — is `none` on a
+    controlled Toffoli, ∀ wires, ∀ env, ∀ aenv.  `Circ.toGate?` is not on the correctness rail:
+    `Circ.toBaseCom`'s `.ctrl` arm does not call it (`GateLangLower.lean`); its consumers are the
+    PPM / contract-IR modules. -/
 theorem toGate_refuses_the_controlled_toffoli
     (env : VarEnv) (aenv : ArrEnv) (c x y z : GExpr) :
     Circ.toGate? env aenv (Circ.ctrl c (Circ.CCX x y z)) = none := rfl
 
-/-- **THE COST WALK NOW PRICES IT**, concretely, ∀ wires, ∀ env, ∀ aenv.
-
-    **THIS WAS `cost_refuses_the_controlled_toffoli` (`= none`) UNTIL 2026-08-20.**  Row 3 of
-    the table above has flipped, and it flipped because rows 1 and 2 were a genuine disagreement
-    that this file diagnosed correctly: the cost model was aligned with the DEAD rail. -/
+/-- **The cost walk prices it**, concretely, ∀ wires, ∀ env, ∀ aenv — row 3 of the table above,
+    aligned with the correctness rail (row 2). -/
 theorem cost_prices_the_controlled_toffoli
     (env : VarEnv) (aenv : ArrEnv) (c x y z : GExpr) :
     Circ.cost? env aenv (Circ.ctrl c (Circ.CCX x y z))
       = some { t := 42, toff := 6, cliff := 18, rot := 36 } := rfl
 
-/-- **AND SO DOES ITS SYMBOLIC TWIN**, ∀ wires — the two walks stayed arm-for-arm identical
-    through the repair, which is what keeps `costSymN_sound` a theorem.  (`costSym` takes no
+/-- **And so does its symbolic twin**, ∀ wires — the two walks are arm-for-arm identical,
+    which is what keeps `costSymN_sound` a theorem.  (`costSym` takes no
     environment at all, so this is the whole of what the `R` column can see.) -/
 theorem costSym_prices_the_controlled_toffoli (c x y z : GExpr) :
     Circ.costSym (Circ.ctrl c (Circ.CCX x y z))
       = some (CostExpr.lit { t := 42, toff := 6, cliff := 18, rot := 36 }) := rfl
 
-/-- **THE AGREEMENT, AS ONE THEOREM: THE COMPILER ACCEPTS AND THE COST MODEL PRICES,
-    AT FOUR ABSTRACT WIRES AND EVERY `dim`.**
+/-- **The agreement as one theorem: the compiler accepts and the cost model prices, at four
+    abstract wires and every `dim`.**
 
-    **THIS THEOREM WAS `controlled_toffoli_refutes_CostTotalOnLowerable` AND ASSERTED THE
-    NEGATION.**  It was TRUE, it was the sharpest form of this file's thesis, and the repair it
-    demanded landed on 2026-08-20.  The statement is kept in the positive at the SAME term and the
-    same four abstract wires, so the file records the close where it recorded the defect.
+    A consequence of `FormalRV.QParamSpec.cost_is_total_on_lowerable`, which proves the property
+    ∀ `Circ`, ∀ `env`, ∀ `off`, ∀ `dim`, so this instance needs no wire hypotheses.  `h1 h2 h3` are
+    kept, unused: they are the syntactic form of `Com.control?`'s per-leaf freshness test, the one
+    thing the cost model cannot see.
 
-    IT IS NOW A CONSEQUENCE, NOT A SPECIAL CASE.  `FormalRV.QParamSpec.cost_is_total_on_lowerable`
-    proves the property ∀ `Circ`, ∀ `env`, ∀ `off`, ∀ `dim` — so this instance needs no wire
-    hypotheses at all.  The three `h1 h2 h3` are RETAINED, unused, on purpose: they are the
-    syntactic form of `Com.control?`'s per-leaf freshness test, and keeping them in the signature
-    keeps the reader's attention on the one thing the cost model still cannot see.
-
-    THE SIDE CONDITION IS NOT SLACK, AND THAT IS WHY THIS IS AN INCLUSION AND NOT AN EQUIVALENCE.
+    The side condition is why this is an inclusion and not an equivalence.
     With the control ON a support wire the LOWERING refuses (`Core/ControlCompile.lean` §3 exhibits
     the projector formula failing there) while the cost model still returns a number.  `costSymN`
     takes no `VarEnv`/`ArrEnv` and can never test it; that obligation is `W`-level and stays
@@ -285,64 +242,36 @@ theorem shor_modexp_cell_lowers_and_costs (dim : Nat) :
     ∧ (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 shorModexpBody)).isSome = true :=
   ⟨FormalRV.Examples.Shor.Slots.shor_modexp_cell_lowers, shor_every_stage_costs.1⟩
 
-/-! ### §2.3 What the repair is, and why it is not made here
+/-! ### §2.3 The decomposition the cost model prices
 
-**IT IS NOT A WIDENING.  IT IS A DECOMPOSITION CHOICE.**  `Com.control?` does not emit "a
-3-controlled X"; it emits `BaseUCom.control c` applied to the `CCX` gate TREE — every `CNOT` leaf
-becomes a `CCX` (the proved 15-gate tree) and every `R` leaf becomes `controlled_R` (the
-Barenco/Nielsen–Chuang ABC decomposition, six gates, with the control-wire phase).  A cost for
-`xCtrlCost 3` is therefore a claim about a specific synthesis, and it drags in an `H`-under-control
-arm and an `Rz`-under-≥2-controls arm as well (`GateLang.lean:1454,1456`; `CostSym.lean:110,112`).
-No number is honest until that decomposition is chosen and sourced.
+Pricing a controlled gate is a decomposition choice.  `Com.control?` does not emit "a 3-controlled
+X"; it emits `BaseUCom.control c` applied to the `CCX` gate tree — every `CNOT` leaf becomes a `CCX`
+(the proved 15-gate tree) and every `R` leaf becomes `controlled_R` (the Barenco/Nielsen–Chuang ABC
+decomposition, six gates, with the control-wire phase).  The cost model prices that expansion
+(`xCtrlCost`, `GateLang` §9a), with an `H`-under-control arm and an `Rz`-under-≥2-controls arm.
 
-**AND THE TREE ALREADY HAS A SECOND, CHEAPER, SOUND ANSWER — WHICH IS THE TRAP.**  `FormalRV/
-Descent/CtrlElim.lean`'s `Circ.ctrlOne anc cw : Circ → Option Circ` exists precisely because
-`Gate.ctrlBy .CCX = none`, and its `R_CtrlCCX` gives a controlled Toffoli as **THREE `CCX`s over
-one borrowed ancilla** — `CCX cw a anc ⨾ CCX anc b t ⨾ CCX cw a anc` — with `CtrlSound` proved by
-`rfl`.  A lane hunting for "the" controlled-Toffoli cost will find `toff := 3, t := 21` there and
-be tempted.  **DO NOT TAKE IT WITHOUT CHANGING THE LOWERING TOO.**  `Circ.toBaseCom` does NOT
-call `ctrlOne`; costing the program at `ctrlOne`'s decomposition while lowering it through
-`Com.control?`'s would put a NUMBER on one circuit and a MEANING on another — the two-rail failure
-this file exists to remove, re-created inside the cost model.  The two honest options are (i) cost
-`Com.control?`'s expansion, or (ii) route the correctness rail's `.ctrl` arm through `ctrlOne`
-first and cost THAT — and (ii) is a real proposal, because `ctrlOne` is ancilla-borrowing and
-`Cost` has no space field, so (ii) also owes an `A` (ancilla) obligation that (i) does not.
+`FormalRV/Descent/CtrlElim.lean`'s `Circ.ctrlOne anc cw` gives a controlled Toffoli as three `CCX`s
+over one borrowed ancilla (`R_CtrlCCX`: `toff := 3, t := 21`, `CtrlSound` by `rfl`), but
+`Circ.toBaseCom` does not call `ctrlOne`.  Costing the program at `ctrlOne`'s decomposition while
+lowering it through `Com.control?` would put a number on one circuit and a meaning on another.
+Routing the correctness rail's `.ctrl` arm through `ctrlOne` would be a different design, and it
+would owe an `A` (ancilla) obligation, since `Cost` has no space field.
 
-**AND THE TWO DOMAINS CAN NEVER BE MADE EQUAL.**  `Com.control?` refuses when the control wire
-lies in a leaf's support (`Core/ControlCompile.lean` §3 shows the projector formula is FALSE
-there).  `Circ.costSymN` takes NO `VarEnv` and NO `ArrEnv` — it cannot evaluate a wire, so it
-cannot express that test.  ⇒ "make `costSymN`'s `.ctrl` arm agree with what `toBaseCom` accepts" is
-not achievable as an EQUALITY of domains.  The achievable and correct target is the INCLUSION
-`FormalRV.QParamSpec.CostTotalOnLowerable` — every term the compiler accepts has a cost — which is
-exactly what §2.1 refutes, and it is a strictly weaker and strictly right-shaped obligation.
+The two domains cannot be made equal.  `Com.control?` refuses when the control wire lies in a
+leaf's support (`Core/ControlCompile.lean` §3 shows the projector formula is false there), and
+`Circ.costSymN` takes no `VarEnv` and no `ArrEnv`, so it cannot express that test.  The target is
+the inclusion `FormalRV.QParamSpec.CostTotalOnLowerable` — every term the compiler accepts has a
+cost — which §2.1 states at the controlled Toffoli.
 
-**THE EDIT IS IN THE FROZEN LAYER AND IT IS PAIRED.**  `costSymN_sound` (`CostSym.lean:160`)
-holds only because `costN?` and `costSymN` are arm-for-arm identical; widening one alone makes it
-FALSE rather than unproved.  So the change is simultaneous in `GateLang.lean` (`xCtrlCost`,
-`Circ.costN?`) and `CostSym.lean` (`xCtrlSym`, `Circ.costSymN`), shared with the GE2021 / Gidney /
-CainXu columns, and it FLIPS at minimum: `FormalRV.QParamSpec.three_controls_have_no_cost`,
-`controlled_toffoli_has_no_symbolic_cost`, `embed_does_not_shield_the_control`,
-`shor_costSym_is_none`, `shor_R_holds_is_false`, `shor_modexp_body_is_the_only_uncosted_stage`,
-`FormalRV.Examples.Shor.NF4.shorSpec_fifth_slot_is_unfillable`, `FormalRV.Examples.Shor.NF4.no_shorSpec_can_be_assembled`,
-`FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Cost.xCtrlCost_meas` — **and §1 of this file**
-(`ccx_has_no_symbolic_cost_under_any_control`, `costSymN_eq_none_of_hasToffoli`, `hR_slot_is_false`).
+`costSymN_sound` (`CostSym.lean`) holds because `costN?` and `costSymN` are arm-for-arm identical,
+so `xCtrlCost`/`Circ.costN?` (`GateLang.lean`) and `xCtrlSym`/`Circ.costSymN` (`CostSym.lean`)
+change together; they are shared with the GE2021 / Gidney / CainXu columns.
 
-✅ **DONE, 2026-08-20.**  This paragraph read *"NOT DONE, AND DECLARED.  This file reports the
-verdict and states it as a theorem; it does not make the frozen-layer change."*  The frozen-layer
-change was made, and the flip list above was accurate — every entry on it has been inverted or
-deleted, and `xCtrlCost`'s docstring is rewritten.  Option **(i)** was taken: cost `Com.control?`'s
-expansion.  Option (ii) (route the `.ctrl` arm through `ctrlOne`) was NOT, and the warning against
-mixing them stands as written — it is the reason a controlled Toffoli costs 6 Toffolis here and
-not `ctrlOne`'s 3.
-
-**ONE THING §2.3 GOT SLIGHTLY WRONG, RECORDED FOR HONESTY.**  It says a cost for `xCtrlCost 3`
-"drags in an `H`-under-control arm and an `Rz`-under-≥2-controls arm as well".  True — both were
-added — but it under-states the residual: the single `xCtrlCost` number serves THREE call sites
-(`.X ↦ n`, `.CX ↦ n+1`, `.CCX ↦ n+2`) which are NOT the same circuit.  The recursion is exact for
-the `.CX`/`.CCX` lineage (`control (CNOT m n) = CCX q m n` definitionally) and UNDER-COUNTS the
-`.X`-at-depth-`n` lineage by ≈3.5× at `n = 3`.  That divergence is PRE-EXISTING — it already
-existed at `n = 1` and `n = 2`, whose values are frozen by every cost theorem in the tree — and it
-is recorded as a named dated defect beside `xCtrlCost` itself, not fixed. -/
+One `xCtrlCost` number serves three call sites (`.X ↦ n`, `.CX ↦ n+1`, `.CCX ↦ n+2`) that are not
+the same circuit.  The recursion is exact for the `.CX`/`.CCX` lineage
+(`control (CNOT m n) = CCX q m n` definitionally) and under-counts the `.X`-at-depth-`n` lineage by
+≈3.5× at `n = 3`; the same divergence exists at `n = 1` and `n = 2`, and it is recorded beside
+`xCtrlCost`. -/
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §3. THE TWO FOLD COMPUTATIONS THE `R` COLUMN WILL NEED

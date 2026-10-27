@@ -44,11 +44,11 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet)
 open Matrix
 
-/-! ## §0. The transport algebra moved out — `Basis/BasisAct.lean`
+/-! ## §0. The transport algebra is in `Basis/BasisAct.lean`
 
 `BasisAct` and its algebra are not about Grover: a matrix acting on basis states by a
-permutation with a phase is the shape of every exact basis-permuting gate.  Opened below, so
-every use in §1 onward reads exactly as it did. -/
+permutation with a phase is the shape of every exact basis-permuting gate.  Its namespace
+`FormalRV.QParamSpec.BasisTransport` is opened above. -/
 
 
 /-! ## §1. The oracle half -/

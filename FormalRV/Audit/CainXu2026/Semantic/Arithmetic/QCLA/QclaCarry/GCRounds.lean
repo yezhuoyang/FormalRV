@@ -6,8 +6,7 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCarry.PRounds
 One G level lowered and what it computes (`gLevel_one_value`, `gLevel_up_value`), the G rounds
 lowered (`qclaGRounds_lower`) and their invariant: after `m` levels every multiple of `2^m` holds
 its width-`2^m` generate. One C level lowered and what it computes, both arms being
-`gSpan_C_step`; the ν-bridge, after any `M ≥ e` G levels an odd multiple of `2^e` still holds its
-width-`2^e` generate; and the C rounds, the first descending loop (`qclaCRounds_lower`,
+`gSpan_C_step`; and the C rounds, the first descending loop (`qclaCRounds_lower`,
 `applyNat_cRun_succ`), with their invariant: every multiple of `2^s` holds `cPG`.
 -/
 
@@ -219,17 +218,6 @@ theorem gLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
       (pSpan p (2 ^ (t + 1) * (2 * k + 1)) (2 ^ (t + 1)))]
   exact gSpan_G_step p g (t + 1) k
 
-/-! ### §9b ANTI-VACUITY — the G level really PROPAGATES a carry
-
-`n = 8`, `qb = 0`, `st = 2`, `qz = 100`, `g = 1` (a carry born at position 0), and the propagate
-word switched between `p = 2` (`p₁ = 1`) and `p = 0`.
-
-    gSpan p g 0 2  =  g₁ ⊕ (p₁ && g₀)  =  0 ⊕ (p₁ && 1)
-
-so the merged wire is `true` exactly when `p₁` is set: at `p = 2` the carry travels through
-position 1, at `p = 0` it dies there.  A level that dropped the `&&`, or read the wrong `qb`
-wire, would give the same answer to both. -/
-
 /-! ## §10 The G rounds, lowered
 
 `qclaGRounds` is `for 1 ≤ s < lg + 1`, so it runs `lg` levels and its cell at index `k` is level
@@ -305,18 +293,6 @@ theorem gRounds_off (n qb st qz qx : Nat) (f : BasisFn) (w : Nat) :
       rw [applyNat_ascGate_succ,
         gLevelGate_off n qb st qz qx M _ w (fun k hk => hw M (by omega) k hk),
         ih (fun t ht k hk => hw t (by omega) k hk)]
-
-/-! ### §11b ANTI-VACUITY — a carry really travels the WHOLE tree
-
-`n = 4`, `qb = 0`, `st = 2`, `qz = 100`, `qx = 20`, `g = 1` (a carry born at position 0), two G
-levels.  Wire `qz + 4` then holds the carry OUT of `[0, 4)`, and switching one propagate bit
-switches it:
-
-    p = 0b1110   c₁=1, c₂=1, c₃=1, c₄=1   the carry crosses all four positions
-    p = 0b1010   c₁=1, c₂=1, c₃=0, c₄=0   it dies at position 2, where p₂ = 0
-
-This is the FULL round induction, not one level: the answer at `qz + 4` is produced by level 2
-reading what level 1 left at `qz + 2`, and by the P tree's block at `qx + 1`. -/
 
 /-! ## §12 One C level, lowered
 
@@ -485,17 +461,6 @@ theorem cLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
       rw [pow_succ]; ring,
     Bool.and_comm]
   exact gSpan_C_step p g (t + 1) (1 + k)
-
-/-! ## §14 THE ν-BRIDGE — what the G rounds leave at a wire of valuation EXACTLY `e`
-
-**§11 IS NOT ENOUGH FOR §13, AND THIS IS THE GAP.**  §11 says: after `m` levels, every multiple
-of `2^m` holds its width-`2^m` generate.  A C level at `s = e` reads the wire `qz + 2^e u` with `u`
-ODD — whose valuation is exactly `e` — and asks what it holds after ALL `lg` G levels, not after
-`e` of them.
-
-THE ANSWER IS THAT NOTHING ABOVE LEVEL `e` TOUCHES IT.  G level `t` writes only multiples of
-`2^(t+1)`, and an odd multiple of `2^e` is not one of those once `t ≥ e`.  So the value is still
-what §11 established at `m = e`, and this section is that argument. -/
 
 /-! ## §15 The C rounds, lowered — the first descending loop in this file
 

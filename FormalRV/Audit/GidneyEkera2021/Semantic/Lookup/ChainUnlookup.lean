@@ -30,10 +30,10 @@ plus the density argument (`ofCallRW_via_meets`).
 
 ## Scope
 
-The sections for the parse, the five callee calls, the caller's chain and the row (§1, §2, §5–§9) hold
-no declarations in this module. The chain they describe needs one hypothesis the source does not state,
-`0 < w / 2`: `powerProduct`'s `requires` opens with `0 < k` while `ge2021Unlookup`'s says only `0 < w`,
-so at `w = 1` the low half is empty and the callee's precondition is not entailed.
+This module does not prove the chain through the five callee rows or the row `spec ge2021Unlookup`.
+That chain needs one hypothesis the source does not state, `0 < w / 2`: `powerProduct`'s `requires`
+opens with `0 < k` while `ge2021Unlookup`'s says only `0 < w`, so at `w = 1` the low half is empty and
+the callee's precondition is not entailed.
 -/
 
 set_option autoImplicit false
@@ -161,60 +161,6 @@ the same proposition, so no second path was introduced. -/
 theorem ofCallRW_is_a_meets_ofRW_instance :
     @FormalRV.QParamSpec.CallFrame.CellStep.ofCallRW
       = @FormalRV.Audit.GidneyEkera2021.SemanticProof.ofCallRW_via_meets := rfl
-
-/-! ## §5 One `powerProduct` call, consumed from `powerProduct_correct`
-
-The callee's row lives over its OWN `Ctx` and its OWN two binders `a < 2^k`, `S < 2^k`; the caller
-supplies the instance `a := av` (the address bits its own `assumes` names on `[addrBase,
-addrBase+k)`) and reads the answer at each selector `S`.
-
-**THE ROW IS OPENED WITH `specTriple_meets_mx` AT `k = 0`, NOT WITH `specTriple_meets`.**  A
-`MxLC dim base 0 C F` unfolds to `c_eval C (pureOf f) = bandMix dim base 0 (F f) = pureOf (F f)`
-(`bandMix_zero`), which is EXACTLY `ppWhole_basis` — so the unitary callee needs no
-`IsPairChannel` derivation at all, and the two side conditions of `specTriple_meets_mx` about the
-record band are vacuous at width `0`. -/
-
-/-! ## §6 One `powerProductRelease` call, consumed from `ppr_correct`
-
-The second measuring callee.  It is opened with the SAME arrow as the phase-up loop —
-`specTriple_meets_mx`, at the release's own record band `[cbc, cbc + 2^k - k - 1)` — and its two
-windows are the same pair as `powerProduct`'s, because the two gadgets touch the same two bands. -/
-
-/-! ## §7 The measuring phase-up call, consumed from `ge2021UnlookPhaseup_correct`
-
-THE STATEMENT `SpecTripleCallFrame.lean` CANNOT TOUCH.  Three of the callee's five
-statements MEASURE, so no `IsPairChannel` rule can open its row; `specTriple_meets_mx` opens it
-through the callee's own `MxLC_phLoop` ledger instead.
-
-The READ window here is EMPTY: `phAct` writes `false` on every position wire whatever the input
-is (`phAct_at`), so the congruence half of `WindowLocalRW` is unconditional and the caller needs no
-agreement with the callee's canonical state.  The WRITE window is the position band, and it is the
-ROW — not `phAct_at` — that says the caller's `|0⟩_q[posWire(…, i)]` is met.
-
-The callee's three value binders are instantiated at `b = u = v = 0`, and that is not a weakening:
-the only cell of the caller's post INSIDE the write window is the position wire, the row's claim
-about it is `|0⟩` at every instance, and the empty read window makes the transport to the caller's
-actual state unconditional.  The caller's `ppLow` / `ppHigh` cells are OUTSIDE the write window and
-RIDE (`hMF`). -/
-
-/-! ## §8 The caller's own cells, and the five-step chain -/
-
-/-! ### §8b The five-step chain
-
-Two `MxStep.pureSeq`s for the unitary prefix, then two `MxStep.seq`s across the three ADJACENT
-record bands `[cb, cb+W)`, `[cb+W, cb+W+r₁)`, `[cb+W+r₁, cb+W+r₁+r₂)`.
-
-**THE ONE EXTRA HYPOTHESIS IS `0 < w/2`.**  `spec powerProduct`'s `requires` opens with `0 < k`,
-and the caller's `requires` says only `0 < w` — at `w = 1` the LOW half is empty and the callee's
-own precondition is not entailed.  The gap is in the artifact, not in the proof; it is carried here
-explicitly rather than hidden. -/
-
-/-! ## §9 The row — `spec ge2021Unlookup`, from the five callee rows
-
-Every hypothesis below except `hkL` is a conjunct of the block's own parsed `requires`
-(`geUnlookupReq.requires`, printed in §1's `#print`), read off the artifact and restated over the
-naturals the `Ctx` pins.  `hkL : 0 < w / 2` is the ONE thing the artifact does not say and
-`powerProduct`'s own `requires` does. -/
 
 /-! ## §10 The gate -/
 

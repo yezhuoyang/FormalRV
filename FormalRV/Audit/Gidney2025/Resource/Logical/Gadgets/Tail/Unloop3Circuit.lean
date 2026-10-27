@@ -27,22 +27,11 @@ open FormalRV.QParam (elabAt)
 
 /-! ## §30 `gUnloop3` — the twenty-second column, and the first with a reflected Σ
 
-**THE PRE-FLIGHT WAS RUN FIRST** (2026-08-26), and at TWO live points, not one:
-
-    `--only gUnloop3 --pin W3a=3,W3b=2,ell=2,modulus=3,w3=2` → **AGREES**,
-      `3 tried / 0 DISCARDED / 0 undecidable / 3 kept`;  toffoli 126 · t 882 · clifford 1844 ·
-      rot 0 · meas 164.  Outer loop **1 trip**, so **4** `gUnloop3Step` bodies.
-    `--only gUnloop3 --pin W3a=4,W3b=2,ell=2,modulus=3,w3=2` → **AGREES**, `3 / 0 / 0 / 3`;
-      toffoli 250 · t 1750 · clifford 3592 · rot 0 · meas 320.  Outer loop **2 trips**, **8** step
-      bodies.
-    `--zerotables` at `W3a = 3`: clifford **1139**, i.e. the tables carry **705** of the 1844.
-
 **THE DEGENERATE POINT IS `W3a = 2`, AND IT IS FORBIDDEN HERE.**  `gUnloop3Rounds` runs
-`for 0 ≤ u2 < W3a - 2`, so at `W3a = 2` BOTH loop levels run zero trips and every number above
-reduces to the ten-statement TAIL alone — the Σs are empty and the `Finset.sum_range_reflect` that
-is the whole content of this column is never exercised.  A clearance read there was published once
-and retracted.  Both points above have `W3a ≥ 3` on purpose, and
-`gUnloop3_column_is_satisfiable` is stated at `W3a = 3`.
+`for 0 ≤ u2 < W3a - 2`, so at `W3a = 2` both loop levels run zero trips and every count reduces
+to the ten-statement tail alone — the Σs are empty and the `Finset.sum_range_reflect` that is the
+whole content of this column is never exercised.  `gUnloop3_column_is_satisfiable` is therefore
+stated at `W3a = 3`.
 
 **THE ONE PIECE OF MATHEMATICS IS A DOUBLE `Finset.sum_range_reflect`, AND IT IS FORCED BY THE
 ARTIFACT, NOT CHOSEN.**  `cliffU3`'s two Σs are written FORWARD, over `(u+2)` and `k`:

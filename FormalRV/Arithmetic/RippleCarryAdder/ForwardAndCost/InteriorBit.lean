@@ -21,17 +21,14 @@ open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 open FormalRV.BQCode
 
-/-! ## Correctness theorems (Iter 52, 2026-05-12)
+/-! ## Correctness theorems
 
-    **First real semantic-correctness theorems for the review** —
-    proving that the Lean Gate IR construction actually computes the
-    function it claims to. Per CLAUDE.md hard rule "arithmetic-only
-    verifications don't count": these are the review upgrades from
-    "scaffolded" (count-only) to "verified" (count + semantics).
+    Semantic-correctness theorems for the adder's bit steps: on a
+    classical basis state, the Gate IR construction computes the
+    function it claims to, not only the gate count.
 
     Uses the reusable bridge `gate_ccx_acts_on_basis` (and `_cx_`,
-    `_seq_`) from
-    [BQAlgo/Correctness.lean](BQAlgo/Correctness.lean). -/
+    `_seq_`) from `FormalRV/Arithmetic/Correctness.lean`. -/
 
 /-- **`gidney_adder_bit_step 0` correctness**: on a classical basis
     state, the i=0 step XORs `(read[0] ∧ target[0])` into `carry[0]`.

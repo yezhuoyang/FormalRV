@@ -182,14 +182,11 @@ def gidneyGadgets : GadgetEnv :=
                 ⨾ CX (add (mul n3 (v "i")) n2) (mul n3 (add (v "i") n1)))
                 ⨾ CX (add (mul n3 (v "i")) n2) (add (mul n3 (add (v "i") n1)) n1) }
 
-    -- TRUNCATION GUARD (fixed 2026-08-14).  `3·(i-1)+2` is `Nat` subtraction, so at `i = 0` it
-    -- TRUNCATES to `2`, which is the SAME wire as `3·i+2` — and this gadget IS called at `i = 0`,
-    -- namely by `gidneyForward` at `n = 1`.  The shipped term therefore emitted `CX(2, 2)`, a CNOT
-    -- whose control is its target (`FormalRV/QParamSpec/Core/WireCensus.lean:342`, `Disjoint.lean` §8.3).
-    -- `ite (nz i)` is not a patch over a symptom: at `i = 0` there is genuinely NO incoming carry
-    -- to XOR in — `c₀ = 0` — so the correct `n = 1` forward sweep is the bare `CCX(0,1,2)`.
-    -- For every `i ≥ 1` the emitted list is unchanged, so the `gidneyForward` welds at n = 5/12/24
-    -- are untouched.
+    -- Truncation guard.  `3·(i-1)+2` is `Nat` subtraction, so at `i = 0` it truncates to `2`, the
+    -- same wire as `3·i+2`, and this gadget is called at `i = 0` (by `gidneyForward` at `n = 1`);
+    -- unguarded, it would emit `CX(2, 2)`, a CNOT whose control is its target.  At `i = 0` there is
+    -- no incoming carry to XOR in (`c₀ = 0`), so the `n = 1` forward sweep is the bare
+    -- `CCX(0,1,2)`.  For every `i ≥ 1` the guard selects the `CX`.
   , { name := "gidneyLast", params := ["i"]
     , body := CCX (mul n3 (v "i")) (add (mul n3 (v "i")) n1) (add (mul n3 (v "i")) n2)
                 ⨾ ite (nz (v "i"))
@@ -206,31 +203,24 @@ def gidneyGadgets : GadgetEnv :=
   , { name := "finalCxCascade", params := ["n"]
     , body := forRange "i" n0 (v "n") (CX (mul n3 (v "i")) (add (mul n3 (v "i")) n1)) }
 
-    -- THE MEASURED CARRY RELEASE — CORRECTED 2026-08-14.
+    -- The measured carry release.
     --
-    -- These three cells used to end in `Circ.mz (3i+2)`, and the comment that stood here claimed
-    -- that "`mz` is DERIVED (measure ; cif ; X) — which is exactly what Gidney's measured uncompute
-    -- physically is".  THAT WAS FALSE, and it was the headline defect of `FormalRV/QParamSpec/SPECS.md` §3
-    -- `A`, which says each AND ancilla is released by "X-basis measurement + a conditional phase
-    -- fixup".  `Circ.mz q = measure q q ⨾ cif q (X q)` (`GateLang.lean:226`) is a
-    -- COMPUTATIONAL-BASIS measure-and-reset: no `H`, no `CZ`, no phase fixup at all.
+    -- Gidney's adder releases each AND ancilla by an X-basis measurement plus a conditional phase
+    -- fixup.  `Circ.mz q = measure q q ⨾ cif q (X q)` (`GateLang.lean`) is a computational-basis
+    -- measure-and-reset, with no `H`, no `CZ` and no phase fixup, and it is a different channel: a
+    -- `Com.meas` sends |f₁⟩⟨f₂| to 0 when the branches disagree on the measured wire, and two
+    -- branches can both satisfy the carry constraint `c = r ∧ ¬t` while disagreeing on the carry.
+    -- A Z-basis release computes `a+b` correctly on every computational-basis input and is wrong
+    -- on superpositions.
     --
-    -- It is wrong, not merely suspect: a `Com.meas` sends |f₁⟩⟨f₂| to 0 when the branches
-    -- disagree on the measured wire, and two branches can BOTH satisfy the carry constraint
-    -- `c = r ∧ ¬t` while DISAGREEING on the carry, so the Z-basis release and the physical channel
-    -- are DIFFERENT CHANNELS.
-    -- The adder still computed `a+b` correctly on every COMPUTATIONAL-BASIS input and was wrong on
-    -- superpositions: the canonical invisible-to-value-tests defect.  That is exactly why the fix
-    -- had to be a PROGRAM change (owner-authorised) and not a weakened spec.
-    --
-    -- The release is now `measANDNRelease read target carry` (§2.0), i.e. Gidney's X-basis measured
-    -- AND-uncompute with the NEGATED-input Clifford fixup `X t ; CZ r t ; X t`.  See §2.0 for the
+    -- The release is `measANDNRelease read target carry` (§2.0), Gidney's X-basis measured
+    -- AND-uncompute with the negated-input Clifford fixup `X t ; CZ r t ; X t`.  See §2.0 for the
     -- paper quotes, for why the fixup is negated-input rather than a bare `CZ`, for why it is
-    -- spelled `Circ.CZ` rather than `H ; CX ; H`, and for the load-bearing parenthesisation.
-    -- CLIFFORD ONLY: Toffoli and T counts are unchanged, so no resource claim moves.
+    -- spelled `Circ.CZ` rather than `H ; CX ; H`, and for the parenthesisation.  The fixup is
+    -- Clifford, so it adds no Toffoli or T gate.
   , { name := "gidneyMeasLastRev", params := ["i","cb"]
       -- same `3·(i-1)+2` truncation guard as `gidneyLast`, and for the same reason: this cell is
-      -- called at `i = n-1`, so `n = 1` reaches `i = 0` and used to emit the second `CX(2, 2)`.
+      -- called at `i = n-1`, so `n = 1` reaches `i = 0`, where an unguarded term emits `CX(2, 2)`.
     , body := ite (nz (v "i"))
                   (CX (add (mul n3 (sub (v "i") n1)) n2) (add (mul n3 (v "i")) n2)) skip
                 ⨾ measANDNRelease (mul n3 (v "i")) (add (mul n3 (v "i")) n1)
@@ -252,14 +242,10 @@ def gidneyGadgets : GadgetEnv :=
 
   , { name := "gidneyMeasReverse", params := ["n","cb"]
     , doc := "Last(n-1) ; Interior(n-2..1) descending ; First — Toffoli-free"
-      -- **SLOTS ARE ALLOCATED IN TIME ORDER, NOT BY CELL INDEX** (2026-08-19).  The
-      -- reverse pass runs cell `n-1` FIRST and cell `0` LAST, but every cell used to write
-      -- `cb + i` with `i` its OWN index -- so the first measurement in time wrote the LAST
-      -- slot and `Circ.measSlots` came out DESCENDING (measured: `[11,10,9]` at n = 3).
-      -- The owner's rule is that the index grows 0,1,2 in TIME order, first come first serve,
-      -- so the caller now hands each cell the slot it is to write and the cells take a SLOT
-      -- rather than a base.  Slot k is written by cell `n-1-k`: Last gets `cb`, the interior
-      -- trip `k` gets `cb+1+k`, First gets `cb+n-1`.
+      -- Slots are allocated in time order, not by cell index.  The reverse pass runs cell `n-1`
+      -- first and cell `0` last, and the record index grows 0,1,2 in time order, so the caller
+      -- hands each cell the slot it writes (not a base).  Slot k is written by cell `n-1-k`:
+      -- Last gets `cb`, the interior trip `k` gets `cb+1+k`, First gets `cb+n-1`.
     , body := gc "gidneyMeasLastRev" [sub (v "n") n1, v "cb"]
                 ⨾ forRange "k" n0 (sub (v "n") n2)
                     (gc "gidneyMeasInteriorRev"
@@ -306,37 +292,15 @@ def gidneyGadgets : GadgetEnv :=
                 , v "segLen", v "segStride"
                 , add (v "ancBase") (sub (v "d") n1), v "base", v "tOff", v "cb" ]
             ⨾ CX (v "ctrl") (add (v "ancBase") (sub (v "d") n1))
-            -- **FATAL SEMANTIC DEFECT, CONFIRMED AT SOURCE 2026-07-30.**
-            --
-            -- At this point the ancilla holds `ctrl AND addr_{d-1}`: the `CCX` above wrote it, the
-            -- two `CX ctrl` restored it.  `Circ.mz` is a COMPUTATIONAL-BASIS measure-and-reset
-            -- (`GateLang.lean:209` -- `measure ; cif -> X`, no Hadamard).  Measuring an
-            -- address-DEPENDENT wire in the Z basis MEASURES THE ADDRESS BIT and collapses the
-            -- superposition the windowed construction exists to maintain.
-            --
-            -- This repo already states the principle, about the OTHER measured release, at
-            -- `:569-572` above: "the output register is ENTANGLED with the address after a lookup,
-            -- so a Z-basis measurement COLLAPSES the address -- the same fatal bug the power-product
-            -- release had."  The unlookup was repaired; the READ was not.
-            --
-            -- THE CORRECT GADGET, and it is already proved in this repo on ARBITRARY superpositions:
-            --   `MeasuredANDUncompute.measANDUncompute dim a b c = H c ; meas c (CZ a b ; X c) skip`
-            --   `measANDUncompute_perfect` (`Shor/MeasuredANDUncompute.lean:244`): on
-            --   `sum_i alpha_i |g i>` with `g i c = g i a && g i b`, the channel gives the PURE
-            --   density of `sum_i alpha_i |g i with c cleared>` -- coefficients and every
-            --   cross-branch coherence intact.  Clifford only: ZERO Toffoli change.
-            -- Here `a := ctrl`, `b := addrBase + d - 1`, `c := ancBase + d - 1`, so the repair is
-            --   H c ; measure c c ; cif c (CZ ctrl (addrBase+d-1) ; X c)
-            -- which is expressible in this language (`Circ.CZ`, `GateLang.lean:202`, lowers through
-            -- `toBaseCom`'s dedicated `.ctrl (.Rz _)` arm, `GateLangLower.lean:101`).
-            --
-            -- WHY IT IS NOT EDITED IN THIS COMMIT: the whole QROM adapter column lowers this
-            -- gadget to `EGate` (`Shor/MeasUncomputeAt.unaryQROMAt`), and `EGate` has `mz` but no
-            -- `H` and no `CZ` -- so the corrected body does not lower to `EGate` at all.  The fix
-            -- is a RAIL MIGRATION onto the density channel, where the coherent reader already
-            -- exists and is proved at every depth, layout and superposition:
-            -- `Shor/MeasuredBabbushReadChannel.unaryQROMPosCoh` + `unaryQROMPosCoh_channel`.
-            -- Editing the body alone would break the column without moving it.
+            -- Z-basis release.  Here the ancilla holds `ctrl AND addr_{d-1}` (the `CCX` above wrote
+            -- it, the two `CX ctrl` restored it), and `Circ.mz` is a computational-basis
+            -- measure-and-reset (`measure ; cif -> X`, no Hadamard).  Measuring this
+            -- address-dependent wire in the Z basis measures the address bit and collapses the
+            -- address superposition.  `unaryQROMSegCoh` below is this gadget with the X-basis
+            -- release `H c ; measure c c ; cif c (CZ ctrl addr_{d-1} ; X c)`, which
+            -- `MeasuredANDUncompute.measANDUncompute_perfect` (`Shor/MeasuredANDUncompute.lean`)
+            -- proves coherent on arbitrary superpositions.  This body lowers to `EGate`
+            -- (`Shor/MeasUncomputeAt.unaryQROMAt`), which has `mz` but no `H` and no `CZ`.
             ⨾ Circ.mz (add (v "ancBase") (sub (v "d") n1)) )
           -- leaf: emit the word CNOTs for the covered constant `base`.
           -- DESCENDING j: the repo's `cx_gates_from_indices` is
@@ -352,7 +316,7 @@ def gidneyGadgets : GadgetEnv :=
                          (mul (v "posStride")
                               (mod (sub (sub (v "W") n1) (v "j")) (v "segLen"))))) skip) ) }
 
-    -- THE CORRECTED READ — Gidney's ACTUAL measured AND-uncompute.
+    -- The coherent read: Gidney's measured AND-uncompute.
     --
     -- Identical to `unaryQROMSeg` except for the ancilla release, which is the X-basis
     -- measurement-based AND-uncompute of `gidney2018addition` (the paper GE2021 cites) instead of
@@ -360,21 +324,11 @@ def gidneyGadgets : GadgetEnv :=
     --
     --     H c ⨾ measure c c ⨾ cif c (CZ ctrl addr_{d-1} ⨾ X c)      where c = ancBase + d - 1
     --
-    -- The ancilla holds `ctrl AND addr_{d-1}`, so the Z-basis reset in `unaryQROMSeg` MEASURES THE
-    -- ADDRESS.  `ProgramAdapters/GE2021/QROM/ReleaseDefect.lean` proves both halves: the Z-basis
-    -- release's coherence hypothesis FAILS at two admissible branches, and
-    -- `MeasuredANDUncompute.measANDUncompute_perfect` preserves exactly those branches with all
-    -- coefficients and cross-branch coherence intact.
-    --
-    -- CLIFFORD ONLY: `H`, `CZ`, `X` and a measurement.  Toffoli and T counts are unchanged, so no
-    -- resource claim moves.
-    --
-    -- NOT YET ON THE LIVE PATH.  `gLaRunwayAt` still calls `unaryQROMSeg`, because the QROM adapter
-    -- column lowers the reader to `EGate` (`Shor/MeasUncompute.lean:42` — `{base, mz, seq}`, no `H`,
-    -- no `CZ`) and this body does not lower there at all.  Switching the call is the second half of
-    -- the migration onto the density rail, where the coherent reader is already proved:
-    -- `Shor/MeasuredBabbushReadChannel.unaryQROMPosCoh_channel`.  Shipping the corrected gadget FIRST
-    -- means the correct object exists, is anchored and is checked, before anything is re-pointed.
+    -- The ancilla holds `ctrl AND addr_{d-1}`, so the Z-basis reset in `unaryQROMSeg` measures the
+    -- address; `MeasuredANDUncompute.measANDUncompute_perfect` shows that this release keeps every
+    -- coefficient and cross-branch coherence.  The release is Clifford (`H`, `CZ`, `X` and a
+    -- measurement), so it adds no Toffoli or T gate.  This body does not lower to `EGate`
+    -- (`Shor/MeasUncompute.lean`: `{base, mz, seq}`, no `H`, no `CZ`).
   , { name := "unaryQROMSegCoh"
     , params := ["d","W","addrBase","ancBase","posBase","posStride","segLen","segStride"
                 ,"ctrl","base","tOff","cb"]
@@ -403,26 +357,24 @@ def gidneyGadgets : GadgetEnv :=
             ⨾ CX (v "ctrl") (add (v "ancBase") (sub (v "d") n1))
             -- the repair, in place of `Circ.mz`
             ⨾ H (add (v "ancBase") (sub (v "d") n1))
-            -- RECORDS INTO A REAL SLOT (2026-08-18).  This used to measure into its OWN wire,
-            -- because the lowering discarded the record index.  The slot is `cb + (d-1)`, and it
-            -- is the RIGHT index under first-come-first-serve: the recursion descends BEFORE this
-            -- release, so level `d` is the `(d-1)`-th measurement to run.
+            -- Records into slot `cb + 2^d - 2`: the two subtrees run first and fill
+            -- `[cb, cb + 2^d - 2)`, so this release is the last of the level's `2^d - 1`
+            -- measurements.
             ⨾ measure (add (v "ancBase") (sub (v "d") n1))
                         (sub (add (v "cb") (pow n2 (v "d"))) n2)
-            -- the CZ correction, written as the framework's OWN definition of CZ
-            --   (`Core/QuantumGate.lean:171`: `CZ m n := H n ; CNOT m n ; H n`), NOT as
+            -- the CZ correction, written as the framework's own definition of CZ
+            --   (`Core/QuantumGate.lean`: `CZ m n := H n ; CNOT m n ; H n`), not as
             --   `Circ.CZ = ctrl (Rz 0)`.  Both are the same operator, but `Circ.CZ` lowers through
             --   `toBaseCom`'s `.ctrl (.Rz _)` arm to a five-gate `controlled_Rz` at `lam = -pi`,
-            --   and identifying THAT with `BaseUCom.CZ` is an extra `uc_eval` obligation.  Written
+            --   and identifying that with `BaseUCom.CZ` is an extra `uc_eval` obligation.  Written
             --   this way the lowering collapses to `embedU (BaseUCom.CZ ctrl addr)` by two uses of
             --   `DensitySem.c_equiv_useq_embedU_embedU` — the residual disappears by construction.
-            -- THE PARENTHESES ARE LOAD-BEARING.  `⨾` is `infixr:25` (`GateLang.lean:195`), so
-            --   `H ⨾ CX ⨾ H ⨾ X` is `seq H (seq CX (seq H X))` — fully right-nested — whereas the
+            -- The parentheses matter.  `⨾` is `infixr:25` (`GateLang.lean`), so
+            --   `H ⨾ CX ⨾ H ⨾ X` is `seq H (seq CX (seq H X))`, fully right-nested, whereas the
             --   adapter's `measStep q body` builds `cif q (seq body (X q))` with
-            --   `body = seq H (seq CX H)`, i.e. LEFT-nested at the top.  Those are different terms,
-            --   and a `c_equiv` proof about the adapter's shape would have been a proof about a
-            --   LOOKALIKE.  Found 2026-07-30 after exactly that mistake was made and reported.
-            --   `Unlookup/MeasuredRelease.qromSegCohRelease_is_measStep` pins this by `rfl`.
+            --   `body = seq H (seq CX H)`, left-nested at the top.  Those are different terms; the
+            --   release below is written in the adapter's shape, which
+            --   `Unlookup/MeasuredRelease.qromSegCohBody_is_library` pins by `rfl`.
             ⨾ cif (sub (add (v "cb") (pow n2 (v "d"))) n2)
                   ( ( H (add (v "addrBase") (sub (v "d") n1))
                       ⨾ CX (v "ctrl") (add (v "addrBase") (sub (v "d") n1))
@@ -466,15 +418,9 @@ def gidneyGadgets : GadgetEnv :=
     -- control on the remaining rotations.  Only expressible because `measure`/`cif` exist.
   , { name := "scStage", params := ["base","w","k","cb"]
     , doc := "classically-controlled phase rungs into base+k, then H, then measure into slot cb+k"
-      -- DEFECT FOUND AND FIXED 2026-08-18, by the record discipline replacing the alias.
-      -- The measurement used to record into `base+k` — ITS OWN WIRE — while the phase rungs
-      -- control on `cb+j` (`cphaseC c b k = cif c (Rz b k)`, a CLASSICAL control).  Read band and
-      -- write band therefore DID NOT MEET: every stage of the semi-classical IQFT controlled on
-      -- slots that nothing had ever written.  Under the old aliased lowering that was invisible,
-      -- because `cif c` re-measured wire `c` and a never-written wire simply read 0 — so the
-      -- phase rungs silently did NOTHING and the guard could not see it.
-      -- Stage `k` now writes `cb+k`; stages run k = w-1 .. 0 (`scIQFT`), and stage `k` reads
-      -- `cb+j` for j > k, which the EARLIER stages wrote.  Read and write now meet.
+      -- Stage `k` measures `base+k` into slot `cb+k`, and its phase rungs are classically
+      -- controlled on `cb+j` for `j > k` (`cphaseC c b k = cif c (Rz b k)`).  Stages run
+      -- k = w-1 .. 0 (`scIQFT`), so every slot a stage reads was written by an earlier stage.
     , body := forRange "j" (add (v "k") n1) (v "w")
                 (Circ.cphaseC (add (v "cb") (v "j")) (add (v "base") (v "k")) (sub (v "j") (v "k")))
                 ⨾ H (add (v "base") (v "k"))
@@ -621,38 +567,17 @@ def gidneyGadgets : GadgetEnv :=
                     (Circ.ctrl (add (v "ppLow") (v "mL")) (Circ.Z (add (v "ppHigh") (v "mH"))))
                     skip)) }
 
-    -- CORRECTED 2026-07-30.  The 23-line warning that stood here said this gadget's RELEASE is a
-    -- Z-BASIS `Circ.mz` with no corrections, hence "not diagonal, hence not a phaseup".  That was
-    -- TRUE of an earlier `powerProductRelease` and is FALSE of the one shipped at `:318`, which is
+    -- The power-product phaseup: Gidney2025's construction (2505.15917 main.tex:1455-1459: split
+    -- into halves, expand each into its "power product", then masked phase flips), the only
+    -- phaseup family either paper describes.  Its release, `powerProductRelease`, is the paper's
+    -- (main.tex:1502 circuit, :1514/:1520): `H` on the |S|>=2 ancillas, measurement in the X basis
+    -- and outcome-conditioned CZ corrections, layer by layer,
     --     forRangeDown i < k. forRange S in [1, 2^i). H(pp+S+2^i) ; measure ; cif -> (CZ ; X)
-    -- i.e. X-basis, outcome-conditioned, layer by layer -- exactly what the paper requires.  A stale
-    -- warning that OVERSTATES a defect costs what one that hides it costs: it was one step from being
-    -- reported to the owner as a live defect.  Keep the paragraph below, which is still true.
+    -- so the address is never measured.
     --
-    -- This is Gidney2025's construction
-    -- (2505.15917 main.tex:1455-1459: split into halves, expand each into its "power product",
-    -- then masked phase flips) and it is the ONLY phaseup family either paper describes.  Its
-    -- compute and flip stages match.  Its RELEASE does not:
-    --
-    --   paper (main.tex:1502 circuit, :1514/:1520): H on the |S|>=2 ancillas -> MEASURE IN THE
-    --     X BASIS -> outcome-conditioned CZ corrections, in TWO layers.  "Only the uncomputation
-    --     needs to be corrected layer by layer."  The address is never measured.
-    --   ours (`powerProductRelease`): `forRange S in [0,2^k). Circ.mz (ppBase+S)`, and
-    --     `Circ.mz = measure ; cif -> X` is a Z-BASIS measure-and-reset.  No Hadamard anywhere in
-    --     this file.  No corrections at all.
-    --
-    -- The power products INCLUDE the singleton entries, i.e. copies of the live address bits, so a
-    -- Z-basis measurement of all 2^k wires projectively measures the address register the phaseup
-    -- exists to leave in superposition.  The gadget is therefore not diagonal, hence not a phaseup.
-    -- Cf. Gidney2025Full.lean's docstring calling this "release the products by measuring them in
-    -- the X basis", which the code it calls contradicts.
-    --
-    -- NOT deleted, because unlike the select-swap record above it is the right family and repairing
-    -- the release is a bounded change; but it must not be labelled the paper's phaseup until it is.
-    -- Also note GE2021 (1905.09749) has NO phaseup: `gLaRunwayAt` calling this imports
-    -- Gidney2025's gadget into GE2021's program, and GE2021 main.tex:597-598 charges ZERO net
-    -- ancillae because its fixup recycles the measured output register, whereas this allocates
-    -- 2^(n/2) + 2^(n-n/2) fresh wires.
+    -- GE2021 (1905.09749) has no phaseup.  A GE2021 program calling this imports Gidney2025's
+    -- gadget, and GE2021 main.tex:597-598 charges zero net ancillae because its fixup recycles the
+    -- measured output register, whereas this allocates 2^(n/2) + 2^(n-n/2) fresh wires.
   , { name := "phaseupPP", params := ["n","addrBase","ppLow","ppHigh","tOff"]
     , doc := "Gidney2025 power-product phaseup (UNREACHABLE; see the corrected note above)"
     , body :=
@@ -665,31 +590,6 @@ def gidneyGadgets : GadgetEnv :=
         ⨾ gc "powerProductRelease" [sub (v "n") (div (v "n") n2)
                                    , add (v "addrBase") (div (v "n") n2), v "ppHigh"] }
 
-    -- ═══ DELETED 2026-07-27: the SELECT-SWAP `phaseup` gadget ═══
-    --
-    -- It was `oneHotRead ; phaseWalkSkel ; oneHotRead` -- one-hot the high half, walk the low
-    -- half, un-one-hot reversibly.  Deleted under the standing rule "PAPER-FAITHFUL PROGRAMS
-    -- ONLY; a resource gap is a DEFECT, delete the program, never a caveat in a passing #guard."
-    --
-    -- It is not either paper's object:
-    --  * Gidney2025 (2505.15917) main.tex:1455-1459 defines the phaseup as POWER PRODUCTS plus
-    --    masked phase flips, and at :1524 calls select-swap merely "reminiscent" -- an analogy,
-    --    not the construction.  Cost 4(2^w1-1)+2(2^w2-1) = 42 at n=6 against the paper's 8.
-    --  * GE2021 (1905.09749) contains NO phaseup at all (zero occurrences of phaseup / power
-    --    product / masked phase).  It uses measurement-based uncomputation citing
-    --    berry2019qubitization, at 2*sqrt(2^(gmul+gexp)) Toffoli and, per main.tex:597-598,
-    --    max(0, sqrt(2^..) - n) ancillae -- "always zero for the reasonable values" -- because the
-    --    fixup RECYCLES the measured output register rather than allocating fresh workspace.
-    --
-    -- It had ZERO call sites in any program body; its only consumers were four `#guard`s in
-    -- GidneyWeld.lean, TWO OF WHICH ASSERTED `ourT != repoT` -- a passing guard whose message was
-    -- "phaseup DEVIATES".  Those are deleted with it.
-    --
-    -- The CIRCUIT-level select-swap theory is NOT deleted and must not be: `splitPhaseLookup`,
-    -- `czRow_diagonal`, `czPhaseWalk_diagonal`, `phaseupPos_diagonal` are true theorems and are
-    -- Gidney2019's family (1905.07682:205), which is what GE2021 actually cites.  What was wrong
-    -- was the CLAIM that this DSL record was a paper's phaseup, not the mathematics.
-
     -- ═══ coset representation prep — was `prim "cosetPrep"` ═══
   , { name := "cosetPrep", params := ["base","cm","N","flag"]
     , doc := "Hadamards on the runway band, then a controlled modular offset load"
@@ -698,27 +598,6 @@ def gidneyGadgets : GadgetEnv :=
                     (ctrl (add (v "base") (v "i"))
                       (forRange "b" n0 (v "cm")
                         (ite (bitOf (v "N") (v "b")) (X (add (v "flag") (v "b"))) skip))) }
-
-    -- ═══ windowed multiplication (GE2021) — REMOVED 2026-07-25 ═══
-    --
-    -- `lookupAdd`, `ehWindowStepAdHoc`, `ehWindowPassAdHoc`, `accYSwap` and `ehWindowRound` were
-    -- deleted because they are NOT the paper's construction and cannot be repaired in place:
-    --
-    --   * `lookupAdd` took NO table parameter and passed `tOff = 0, base = 0, ctrl = 0` to
-    --     `unaryQROM`, so every window of every exponent bit read table row 0.  A windowed
-    --     modular multiplier must read window `j` of `g^(2^k)`; this had no table, no `g` and
-    --     no `N` anywhere in it.
-    --   * `ehWindowRound`'s "compute ; swap ; uncompute" passed BYTE-IDENTICAL arguments to
-    --     `ehWindowPassAdHoc` either side of the swap, so the second pass added again instead
-    --     of clearing.
-    --   * the round was applied under `ctrl eWire` — one CONTROLLED multiplication per exponent
-    --     BIT — where main.tex:590 says windowing makes the multiplications UNCONTROLLED
-    --     (`ℓ_exp / g_exp` of them) with the exponent entering as LOOKUP ADDRESS qubits
-    --     (main.tex:1015).  That is the construction the paper replaces, not the one it uses.
-    --
-    -- The paper-faithful GE2021 multiplier is `Shor/Program/GE2021Paper.lean`, a translation of
-    -- `Shor.WindowedComposedAt.modExpAt` welded at four composition levels and hitting that
-    -- object's proven 2,578,993,152 Toffoli exactly.
 
     -- ═══ Gidney 2025 ═══
     -- Cuccaro adder (the repo's other adder; GE2021's Bennett lookup-add uses it)
@@ -860,53 +739,31 @@ def gidneyGadgets : GadgetEnv :=
     --
     -- Output layout is segment-major, matching what `unaryQROMSeg` wrote: wire `i` lives at
     -- `posBase + segStride*(i/segLen) + posStride'*(i%segLen)`.
-    -- **PAPER DEVIATION, CONFIRMED 2026-07-30 AGAINST THE PAPER AND ITS SHIPPED CODE.**
-    --
-    -- This gadget's fixup (stages 2-4 below) is Gidney2025's POWER-PRODUCT phaseup.  GE2021
-    -- (1905.09749) does not contain it, and the deviation is in SPACE, which is the quantity that
-    -- paper exists to bound.
+    -- Paper deviation.  This gadget's fixup (stages 2-4 below) is Gidney2025's power-product
+    -- phaseup.  GE2021 (1905.09749) does not contain it, and the deviation is in space, the
+    -- quantity that paper bounds.
     --
     --   main.tex:595  "Using measurement-based uncomputation (appendix C of berry2019qubitization),
     --                  uncomputing each table lookup has a Toffoli count and measurement depth of
     --                  2 sqrt(2^(gmul+gexp))"
     --   main.tex:597  "The measurement-based uncomputation uses max(0, sqrt(2^(gmul+gexp)) - n)
-    --                  ancillae (IT STARTS BY MEASURING AWAY n LOGICAL QUBITS OF THE LOOKUP OUTPUT
-    --                  REGISTER)."
-    --   main.tex:598  "This ancillae count is ALWAYS ZERO for the reasonable values ... we consider."
+    --                  ancillae (it starts by measuring away n logical qubits of the lookup output
+    --                  register)."
+    --   main.tex:598  "This ancillae count is always zero for the reasonable values ... we consider."
     --   anc/estimate_costs.py:292-293   lookup_depth = 2**(exp_window+mul_window) - 1
     --                                   unlookup_depth = 2 * math.sqrt(lookup_depth)
-    --   grep main.tex for "power product" / "masked phase" / "phaseup" : ZERO hits.
+    --   main.tex has no occurrence of "power product", "masked phase" or "phaseup".
     --
     -- | | paper | here |
     -- |---|---|---|
     -- | Toffoli | 2*sqrt(2^w) | 2*(2^(w/2) - w/2 - 1) -- matches to leading order |
-    -- | ancillae | max(0, sqrt(2^w) - n) = 0 at the paper's parameters | 2^floor(w/2) + 2^ceil(w/2) FRESH |
+    -- | ancillae | max(0, sqrt(2^w) - n) = 0 at the paper's parameters | 2^floor(w/2) + 2^ceil(w/2) fresh |
     --
-    -- **RESOLVED 2026-07-30: THE PAPER-FAITHFUL OBJECT EXISTS AND IS PROVED.**
-    --
-    -- The correct construction is NOT a repair of the power-product phaseup.  It is Berry appendix
-    -- C's SELECT-SWAP (sqrt-cost) word release, and this repo already has it, as a `BaseCom`, with
-    -- its channel theorem:
-    --
-    --   `Arithmetic/MeasuredSqrtUnlookup/MeasuredLookupAddUnarySplitPC.sharedWordReleaseSplitPC`
-    --     "measure all W word bits, then ONE combined SELECT-SWAP `phaseupPos` fixup whose one-hot
-    --      register is the FREED WORD positions (`posSel = pos`).  ZERO extra ancillae -- the
-    --      paper's construction (main.tex:594-598)."
-    --   `sharedWordReleaseSplitPC_perfect` (`:330`) -- on every lookup-computed `GoodState` family
-    --     the release CLEARS the word register, coefficients and ALL coherences intact, at the
-    --     paper's sqrt-cost, "with the one-hot reusing the just-measured word qubits".
-    --
-    -- ⇒ That is exactly GE2021's recycling: `max(0, sqrt(2^w) - n)` ancillae, zero at the paper's
-    -- parameters, because the one-hot register IS the just-freed output register.  The module cites
-    -- the same `main.tex` lines this note does.
-    --
-    -- ⇒ SO THE REPAIR IS THE SAME SHAPE AS THE QROM READ'S: ship a corrected gadget whose release is
-    -- the select-swap `phaseupPos` on the freed word positions, and bridge it to
-    -- `sharedWordReleaseSplitPC` -- NOT re-site `ppLow`/`ppHigh`, which was the wrong repair because
-    -- it kept the wrong construction.  The earlier note here proposed exactly that wrong repair.
-    --
-    -- Recorded HERE, on the live gadget, rather than beside the unreachable `phaseupPP` where the
-    -- only note about this family used to sit.
+    -- GE2021's construction is Berry appendix C's select-swap (sqrt-cost) word release: measure
+    -- all W word bits, then one select-swap `phaseupPos` fixup whose one-hot register is the freed
+    -- word positions.  That one-hot register is the just-measured output register, hence
+    -- `max(0, sqrt(2^w) - n)` ancillae, zero at the paper's parameters.  This gadget is not that
+    -- construction.
   , { name := "ge2021Unlookup"
     , params := ["W","posBase","posStride","segLen","segStride","w","addrBase","ppLow","ppHigh"
                 ,"tOff"]
@@ -1545,62 +1402,32 @@ Two exponent registers of variable per-window widths.  The widths and the regist
 ARRAY PARAMETERS (`w[·]`, `off[·]`) — a prefix sum is just another array supplied by the
 environment, which is why no summation operator is needed in the language. -/
 
-/- **GE2021 -- Ekera-Hastad order finding with an INTERLEAVED, RECYCLED semi-classical QFT.**
+/- **GE2021 -- Ekera-Hastad order finding with an interleaved, recycled semi-classical QFT.**
 
     main.tex:478  two exponents of lengths 2m and m
     main.tex:485  each register initialized to a uniform superposition
-    main.tex:528  "the QFT can be implemented semi-classically and INTERLEAVED with the
+    main.tex:528  "the QFT can be implemented semi-classically and interleaved with the
                    controlled modular multiplications"
     main.tex:1013 "the exponent qubits must be phased according to measurements on previous
                    exponent qubits"
-    main.tex:572/608  the exponent qubits are RECYCLED -- only O(lg n) are live at a time
+    main.tex:572/608  the exponent qubits are recycled -- only O(lg n) are live at a time
 
-    So the exponent register is NOT held whole and QFT'd at the end.  One recycled wire per
+    So the exponent register is not held whole and QFT'd at the end.  One recycled wire per
     register is prepared in |+>, used as the control for its multiplication round, phased from
     the already-measured higher bits, then H'd and measured.  That recycling is what buys the
     20M-qubit figure, so a trailing-QFT version would misrepresent the paper's headline claim.
+    The multiplications are uncontrolled and per window, with the exponent entering the lookups
+    as address qubits (main.tex:590, :1015, Fig. 2).
 
-    An earlier version of this file did exactly that (hadamards ; rounds ; scIQFT ; scIQFT).
+    The Griffiths-Niu stage gadgets (`scPhaseFromPrior`, `scRecycledStage`) are the paper's
+    semi-classical recycled read (main.tex:528/1013); they record each outcome on its own wire
+    via `Circ.mzRecord`, so the reset does not destroy it. -/
 
-    REMOVED 2026-07-25 along with the ad-hoc multiplier it drove.  `ehRecycledRegister` folded
-    `H eWire ; ctrl eWire (ehWindowRound …) ; scRecycledStage …` over the exponent BITS.  The
-    per-bit fold and the quantum `ctrl` are both wrong for this paper — main.tex:590 makes the
-    multiplications UNCONTROLLED and per-WINDOW, with the exponent entering the lookups as
-    ADDRESS qubits (main.tex:1015, Fig. 2) — and `GE2021StageWeld.lean` had already recorded
-    that the repo's object for Fig. 2 is `interleavedPerWindowRecycledFF`, not a per-bit fold.
+/-! ## §4. No top-level programs
 
-    The Griffiths-Niu stage gadgets it called (`scPhaseFromPrior`, `scRecycledStage`) are KEPT:
-    they are the paper's semi-classical recycled read (main.tex:528/1013), they now record each
-    outcome on its own wire via `Circ.mzRecord` so the reset does not destroy it, and they are
-    correct independently of the multiplier that used to drive them. -/
-
-/-! ## §4. The two top-level programs — deleted
-
-
-**Gidney 2025.**  Its resource count is ~94x the paper's, and the cause is STRUCTURAL, not a
-choice of constants — at the paper's OWN shape (`l=21, w1=6, w3=3, w4=5, m=1280, |P|=20806`,
-main.tex:1166) loop3 costs 166,992 Toffoli per prime against the paper's 1,778.  Two defects:
-
-  1. `lookupReadAt` is the ENUMERATION QROM — it walks all `2^w` addresses, each with a `w`-deep
-     AND cascade, costing `w * 2^w` Toffoli.  The paper uses BABBUSH UNARY ITERATION, `2^w - 1`
-     (main.tex:1204 quotes `2^6 - 6 - 1 = 57` CCZ for a 6-qubit lookup, citing babbush2018).
-  2. Every loop3 BODY step used address width `2*w3`.  tbl:subroutine-tallies gives address `w3`
-     for the body; `2*w3` appears only in loop3 STARTUP and unloop3 CLEANUP.
-
-  The program welded gate-for-gate to `ourModexpBranchEGate`, so the repo's object carries the
-  same two defects.  The weld was evidence of agreeing with that object — never evidence of
-  agreeing with the paper, and it was a mistake to present it as reassurance while the resource
-  gap was known.
-
-**GE2021.**  Per exponent BIT with a QUANTUM-CONTROLLED multiply, where main.tex:590 makes the
-multiplications UNCONTROLLED and :1015 uses the exponent qubits as ADDRESS qubits.  It lowered to
-`Com.cskip`, its multiplier hardcoded `tOff = 0`, and its compute and uncompute passes took
-byte-identical arguments.
-
-What survives is the GADGET LIBRARY above — individually welded to repo objects, and the raw
-material for a correct program.  The acceptance criterion any replacement must meet is in
-`Gidney2025PaperCost.lean`: the paper's own tbl:subroutine-tallies, evaluated at the paper's
-parameters.  Do not re-introduce a top-level program without meeting it. -/
+This file holds the gadget library only, with no top-level Gidney 2025 or GE2021 program.  A
+top-level program must meet the acceptance criterion in `Gidney2025PaperCost.lean`: the paper's
+own tbl:subroutine-tallies, evaluated at the paper's parameters. -/
 
 /-! ## §5. Tests -/
 
@@ -1738,15 +1565,11 @@ def arrs : ArrEnv :=
 
 -- Every measurement in the library stores into its OWN wire's slot (`c = q`).
 --
--- REWRITTEN 2026-08-18.  This pin used to read `measure q c ⇒ c = q` and the note above it
--- explained why the ALIAS was mandatory: `toBaseCom` discarded the record index and `cif c`
--- re-measured wire `c`, so an outcome survived only on the qubit it came from.  The lowering now
--- HONOURS the second index, so the alias is gone and `classicalOK` checks the two things that can
--- actually go wrong with a register that starts at 0 and cannot be cleared:
---   WRITE-ONCE        a write is `rec := rec XOR outcome` — one assigns, two cancel;
---   READ-AFTER-WRITE  a `when` on an unwritten slot is a branch that can never be taken.
--- The release cells now record into a real slot (`measANDNRelease … s`), so they PASS the new
--- check for a reason, not by aliasing.
+-- The lowering honours the record index, so `classicalOK` checks the two things that can go
+-- wrong with a register that starts at 0 and cannot be cleared:
+--   write-once        a write is `rec := rec XOR outcome` — one assigns, two cancel;
+--   read-after-write  a `when` on an unwritten slot is a branch that can never be taken.
+-- The release cells record into a real slot (`measANDNRelease … s`).
 #guard
   -- `classicalOK` is opaque on `call`, so a gadget whose body is calls would be REJECTED, not
   -- silently passed.  Filter on the LEAF gadgets (those whose bodies contain no call), which is
@@ -1762,23 +1585,20 @@ def arrs : ArrEnv :=
   chk! s!"all {leaves.length} leaf gadgets (of {gidneyGadgets.length}) write each record slot AT MOST ONCE (offenders: {bad.map (·.name)})"
     bad.isEmpty
 
-/-! ### Regression pins for the corrected carry release (2026-08-14)
+/-! ### Regression pins for the carry release
 
-Two independent things changed in §2, and each gets its own pin plus its own ATTRIBUTABLE negative
-control:
+Two properties of §2 each get a pin and an attributable negative control:
 
- (1) the `3·(i-1)+2` truncation, which made `gidneyAddMeasured 1` emit `CX(2, 2)` TWICE
+ (1) the `3·(i-1)+2` truncation guard: without it, `gidneyAddMeasured 1` emits `CX(2, 2)` twice
      (`gidneyLast 0` and `gidneyMeasLastRev 0`);
- (2) the release cell, which was a Z-basis `Circ.mz` and is now Gidney's X-basis measured
-     AND-uncompute with the `X t ⨾ CZ r t ⨾ X t` phase fixup (§2.0).
+ (2) the release cell is Gidney's X-basis measured AND-uncompute with the `X t ⨾ CZ r t ⨾ X t`
+     phase fixup (§2.0), not a Z-basis `Circ.mz`.
 
-NEITHER change is visible to ANY value-level test, which is precisely why the defects survived
-five shipped guards, three fuzz corpora and three syntactic welds.  `runAt` sends `H` to the
-identity and `X t ⨾ CZ r t ⨾ X t` to the identity (`GateLang.lean:949`), so the corrected adder has
-bit-for-bit the SAME bit-value semantics as the defective one; and `CX(q, q)` is a no-op on bit
-values too.  Hence the pins below are SYNTACTIC, and each is accompanied by a control showing the
-detector actually fires on the superseded object — a checker that reports "clean" on everything
-would pass here for free. -/
+Neither is visible to a value-level test.  `runAt` sends `H` to the identity and
+`X t ⨾ CZ r t ⨾ X t` to the identity (`GateLang.lean`), so the X-basis and Z-basis releases have the
+same bit-value semantics, and `CX(q, q)` is a no-op on bit values too.  Hence the pins below are
+syntactic, and each comes with a control showing the detector fires on the Z-basis or unguarded
+object; a checker that reports "clean" on everything would otherwise pass here. -/
 
 /-- Gates of an INSTANTIATED circuit whose wire arguments are not pairwise distinct.  After
     `instantiate` every index is a literal, so `==` on `GExpr` is wire equality. -/
@@ -2009,42 +1829,34 @@ private def readAcc (out : List Bool) (q reg : Nat) : Nat :=
 /-- Cost of an instantiated gadget. -/
 def costOf (env : VarEnv) (c : Circ) : Cost := (inst gidneyGadgets arrs env c).cost [] arrs
 
-/-! ### The re-derived cost column for the corrected adder — 2026-08-14
+/-! ### The cost column of the measured adder
 
-The correction of §2.0 is **CLIFFORD-ONLY**, and this is where that is measured rather than
-asserted.  Per release cell the tally moves by exactly `+6` Clifford and by nothing else:
+The X-basis release of §2.0 is Clifford, and this is where that is measured rather than asserted.
+Per release cell, against a Z-basis `Circ.mz` release, the tally differs by exactly `+6` Clifford
+and by nothing else:
 
-    OLD  `Circ.mz c`  =  `measure c c ⨾ cif c (X c)`                     → meas 1, cliff 1
-    NEW               =  `H c ⨾ measure c c ⨾ cif c ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)`
+    Z-basis  `Circ.mz c`  =  `measure c c ⨾ cif c (X c)`                     → meas 1, cliff 1
+    X-basis               =  `H c ⨾ measure c c ⨾ cif c ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)`
                                                                           → meas 1, cliff 7
                          (`H` 1, `X t` 1, `CZ` 3, `X t` 1, `X c` 1;
-                          `crzCost 0 = {cliff := 3}` — `CZ` is `H·CX·H`, `:1436`)
+                          `crzCost 0 = {cliff := 3}` — `CZ` is `H·CX·H`)
 
-`gidneyAddMeasured n` releases exactly `n` carries for `n ≥ 2`, so `cliff` moves by `+6n`:
+`gidneyAddMeasured n` releases exactly `n` carries for `n ≥ 2`, so `cliff` differs by `+6n`:
 
     ┌──────────┬──────────────┬──────────────┬─────────────────────────────────────────┐
-    │          │  OLD         │  NEW         │                                          │
+    │          │  Z-basis     │  X-basis     │                                          │
     ├──────────┼──────────────┼──────────────┼─────────────────────────────────────────┤
-    │ `t`      │  `7n`        │  `7n`        │ UNCHANGED — the papers' headline       │
-    │ `toff`   │  `n`         │  `n`         │ UNCHANGED — the papers' headline       │
-    │ `rot`    │  `0`         │  `0`         │ UNCHANGED — `Rz _ 0` under one control │
+    │ `t`      │  `7n`        │  `7n`        │ equal — the papers' headline           │
+    │ `toff`   │  `n`         │  `n`         │ equal — the papers' headline           │
+    │ `rot`    │  `0`         │  `0`         │ equal — `Rz _ 0` under one control     │
     │          │              │              │   is `crzCost 0`, Clifford, not a `rot`  │
-    │ `meas`   │  `n`         │  `n`         │ UNCHANGED                              │
-    │ `cliff`  │  `8n − 6`    │  `14n − 6`   │ MOVED, by exactly `+6n`                │
+    │ `meas`   │  `n`         │  `n`         │ equal                                  │
+    │ `cliff`  │  `8n − 6`    │  `14n − 6`   │ differs by exactly `+6n`               │
     └──────────┴──────────────┴──────────────┴─────────────────────────────────────────┘
 
-⇒ NO TOFFOLI CLAIM ANYWHERE IN THE REPO MOVES.  `Gidney2025/Program/Cost.lean` is stated in
-`bodyToff`/`toffOf` and is parametric in the loop, `Gidney2025PaperCost.lean`'s `lookupCost` /
-`addCost` / `phaseupCost` are Toffoli models, and `Resource/` counts Toffolis — none of them can
-see a Clifford.  The one column that moves is `cliff`, and it moves for the honest reason: the
-program gained the phase fixup the paper always specified and the shipped term never had.
-
-THE `8n − 6` FIGURE IS QUOTED IN TWO PLACES OUTSIDE THIS MODULE — `FormalRV/QParamSpec/SPECS.md` §3 `R`
-and `FormalRV/QParamSpec/MeasAdder.lean` (`measAdder_R_count`, and three `#guard`s).  Both are updated
-to `14n − 6`.  The DEPTH figures in the same `R` line (`7n − 4` ASAP depth against `10n − 6`
-operations) also move and are NOT re-derived here: `circDepth`/`opWires` come from
-`FormalRV.QParam.ExH`, which does not currently compile (a concurrent lane's `Circ.call` placement
-field).  They are flagged there, not silently left. -/
+So no Toffoli count depends on the release: `Gidney2025PaperCost.lean`'s `lookupCost` /
+`addCost` / `phaseupCost` are Toffoli models, and `Resource/` counts Toffolis; none of them can see
+a Clifford.  The one column that differs is `cliff`, by the phase fixup the paper specifies. -/
 
 -- PIN (3d) — THE FROZEN COPY OF `gidneyLast`'s BODY IS RE-SYNCED.
 -- `GE2021/StraightLineLeafSemantics.gidneyLastL` is a written-out copy of this body, pinned there
@@ -2108,13 +1920,11 @@ private def measAdderCost (n : Nat) : Cost :=
   let c := (Circ.ctrl (lit 0) (Circ.X (lit 1))).cost [] []
   chk! s!"ctrl(X) stays Clifford: t={c.t}, cliff={c.cliff}" (c.t == 0 && c.cliff == 1)
 
--- INVERTED 2026-08-20.  This guard read *"ctrl(CCX) has no cost — a 3-control gate needs an
--- ancilla and `Gate` has none"*.  `Gate`'s ceiling stopped being the LOWERING's ceiling on
--- 2026-08-13: `Circ.toBaseCom`'s `.ctrl` arm calls `Com.control?`, which controls each `embedU`
--- LEAF with `BaseUCom.control`, and `{R, CNOT}` is closed under one control.  So a controlled
--- Toffoli is emitted, with no ancilla, and it costs **6 Toffolis + 9 controlled rotations** — the
--- 15-leaf `CCX` tree with each of its 6 CNOTs promoted to a `CCX` tree and each of its 9
--- single-qubit gates to a `controlled_R` block.  `GateLang` §9a.
+-- A controlled Toffoli has a cost.  `Circ.toBaseCom`'s `.ctrl` arm calls `Com.control?`, which
+-- controls each `embedU` leaf with `BaseUCom.control`, and `{R, CNOT}` is closed under one
+-- control.  So a controlled Toffoli is emitted, with no ancilla, and it costs 6 Toffolis + 9
+-- controlled rotations: the 15-leaf `CCX` tree with each of its 6 CNOTs promoted to a `CCX` tree
+-- and each of its 9 single-qubit gates to a `controlled_R` block.  `GateLang` §9a.
 #guard
   let c := (Circ.ctrl (lit 0) (Circ.CCX (lit 1) (lit 2) (lit 3))).cost [] []
   chk! s!"ctrl(CCX) is 6 Toffolis + 9 controlled rotations: toff={c.toff} t={c.t} cliff={c.cliff} rot={c.rot}"
@@ -2138,13 +1948,9 @@ private def measAdderCost (n : Nat) : Cost :=
   chk! "nested ctrl(ctrl(X)) = CCX: lowers AND costs (7 T)"
     ((Circ.toGate? [] [] c).isSome && (c.cost [] []).t == 7)
 
--- INVERTED 2026-08-20 — AND THIS ONE IS THE WHOLE DEFECT IN ONE LINE.  It read *"3 controls:
--- toGate? and costDefined BOTH refuse"*, and the two halves came apart the day the `.ctrl` arm was
--- rewired.  `toGate?` still refuses — it is the PPM / contract-IR rail and `Gate` really is
--- `{I, X, CX, CCX}`.  `costDefined` must NOT, because `toBaseCom` — the CORRECTNESS rail — emits
--- the term.  Keeping the two halves welded is what pinned the cost model to a dead rail for
--- seven days.  The `toGate?` half is retained deliberately: it is the anti-vacuity witness that
--- the two rails were genuinely different, not the same rail seen twice.
+-- Three controls: `toGate?` refuses, because it is the PPM / contract-IR rail and `Gate` is
+-- `{I, X, CX, CCX}`; `costDefined` accepts, because `toBaseCom`, the correctness rail, emits the
+-- term.  The `toGate?` half is the anti-vacuity witness that the two rails differ here.
 #guard
   let c := Circ.ctrl (lit 0) (Circ.ctrl (lit 1) (Circ.ctrl (lit 2) (Circ.X (lit 3))))
   chk! s!"3 controls: toGate? refuses (DEAD rail) but the cost is real: {repr (c.cost? [] [])}"
@@ -2220,10 +2026,9 @@ private def measAdderCost (n : Nat) : Cost :=
 /-! ### The three loop forms — same action, three `seq` association shapes.
 
 `forRangeH` (head-first) and `forRangeDown` (descending) exist so that vanilla Shor's
-`Circ.toGate ≡ repo Gate` capstone (`Equiv.modMulMCP_toGate`) is a TERM equality rather than a
-semantic one.  The Gidney programs below use only `forRange`, so these checks are what pin the
-OTHER two arms of every function that matches on `Circ` — added with the 2026-07-25 language
-merge, which is when `toGate?` / `reverse` / `runAt` / `instantiate` first grew them. -/
+`Circ.toGate ≡ repo Gate` capstone (`Equiv.modMulMCP_toGate`) is a term equality rather than a
+semantic one.  The Gidney programs below use only `forRange`, so these checks pin the other two
+arms of every function that matches on `Circ` (`toGate?`, `reverse`, `runAt`, `instantiate`). -/
 
 private def loopCell : Circ := X (add (v "q") (v "k"))
 private def loopEnv : VarEnv := [("q", 0)]
@@ -2428,10 +2233,9 @@ private def unlProbe : Circ :=
     (Circ.call "ge2021Unlookup"
       [lit 4, lit 2, lit 2, lit 2, lit 7, lit 3, lit 40, lit 100, lit 200, lit 0] MapExpr.idM)
 
--- REPAIRED 2026-08-03: the loop arms were missing (so a measurement inside a `forRange` was
--- invisible) and `.embed` dropped its offset while the reported value is a QUBIT wire.  The consumer
--- below asserts an ABSENCE (`no address wire is ever measured`), which is exactly the shape that
--- passes for the wrong reason when the collector is blind.
+-- The collector descends into every loop arm and shifts by `.embed`'s offset, because the
+-- reported value is a qubit wire.  The consumer below asserts an absence (`no address wire is
+-- ever measured`), which passes for the wrong reason if the collector misses a measurement.
 private def measTargets : Circ → List Nat
   | .measure q _ => [q.eval [] arrs]
   | .seq a b => measTargets a ++ measTargets b

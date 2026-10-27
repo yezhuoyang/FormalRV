@@ -201,7 +201,7 @@ theorem controlledCompareConst_commute_update_outside_fun
   rw [sqir_prepareMaskedConstRead_commute_update_outside_workspace bits q_start (2^bits - c)
         controlIdx updateIdx v _ hupdate_out hupdate_ne_ctrl]
 
-/-- **Deliverable A — controlled modular add-constant gate commutes
+/-- **Controlled modular add-constant gate commutes
 with `update` at outside positions (distinct from flag and controlIdx).** -/
 theorem style_controlledModAddConst_gate_commute_update_outside_fun
     (bits N c controlIdx updateIdx : Nat) (v : Bool) (f : Nat → Bool)

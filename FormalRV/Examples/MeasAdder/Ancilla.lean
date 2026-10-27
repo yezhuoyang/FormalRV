@@ -94,8 +94,8 @@ theorem oneAt_embedU_fresh (dim q : Nat) (u : BaseUCom dim) (hfr : BaseUCom.is_f
 
 /-! ### §0a. The projector algebra the recorded release needs
 
-These five are new on 2026-08-18 and they exist because the release cell now measures ONE wire
-(`qc`) and conditions on ANOTHER (the record slot `sl`).  Every statement is ONE-SIDED
+These five exist because the release cell measures one wire (`qc`) and conditions on another (the
+record slot `sl`).  Every statement is ONE-SIDED
 (`proj q v * ρ = ρ`), which is what `ZeroAt` / `OneAt` are, so nothing here needs `ρ` positive. -/
 
 /-- "wire `q` reads `v`" is transported by conjugation with anything that commutes with the
@@ -347,25 +347,18 @@ theorem oneAt_maFix (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off q : Nat) (r 
 
 /-! ## §2. The clearing predicate
 
-**`CZc` GREW A SECOND WIRE ON 2026-08-18, AND THAT IS A SPEC-LEVEL CHANGE, NOT A PROOF DETAIL.**
-It used to read "`c` drives wire `q` to `|0⟩` FROM EVERY input state".  That is FALSE of the
-shipped release now that the lowering honours `Circ.measure`'s record index: on an input whose
-record slot already holds `1` the release's two branches swap and the carry ends at `|1⟩`
-(`zeroAt_release_into`'s docstring).  ⇒ the predicate carries the RECORD SLOT `sl` its release
-writes, and its inputs are the states that are clean there.  Everything downstream — `A2`, and the
-`A` line of `SPECS.md` §3 — is restated to match. -/
+`CZc` carries a second wire, the record slot `sl` its release writes, and this is a spec-level
+fact.  "`c` drives wire `q` to `|0⟩` from every input state" is false of the release, because the
+lowering honours `Circ.measure`'s record index: on an input whose record slot already holds `1`
+the release's two branches swap and the carry ends at `|1⟩` (`zeroAt_release_into`'s docstring).
+So the inputs are the states that are clean at `sl`, and `A2` and the `A` line of `SPECS.md` §3
+are stated to match. -/
 
 /-- `c` drives wire `q` to `|0⟩` from every input whose RECORD SLOT `sl` starts at `|0⟩`.
 
-**THIS IS NOW `FormalRV.Examples.Grover.Ancilla.EZ` AT `off := 0`, AND THAT MERGE WAS OWED.**  An adversarial audit
-found `EZ` (added 2026-08-21) and `CZc` were CHARACTER-IDENTICAL bodies — two live rails for one
-judgment, which `ONE CANONICAL PROOF PATH` forbids.  The author of `EZ` had the memory that says
-*find the parametric calculus first* and did not apply it.
-
-`EZ` is the general form because it carries the placement offset `off`, matching `KZ`'s signature;
-`CZc` pinned it to `0`.  So the merge keeps the STRONGER statement and makes `CZc` a definitional
-specialisation — `CZc … c` and `EZ … 0 c` are the same proposition up to delta, so every existing
-`intro`/`show` against `CZc` still elaborates unchanged. -/
+It is `EZ` at `off := 0`, so there is one rail for the judgment.  `EZ` is the general form
+because it carries the placement offset `off`, matching `KZ`'s signature; `CZc … c` and
+`EZ … 0 c` are the same proposition up to delta, so `intro`/`show` against `CZc` elaborates. -/
 def CZc (dim q sl : Nat) (aenv : ArrEnv) (lenv : VarEnv) (c : Circ) : Prop :=
   EZ dim q sl aenv lenv 0 c
 
@@ -390,17 +383,15 @@ theorem cz_unrollAsc {dim q sl : Nat} {aenv : ArrEnv} {lenv : VarEnv} {g : Nat �
       (∀ k, k < k0 → KZ dim sl aenv lenv 0 (g k)) →
       (∀ k, k0 < k → k < m → KZ dim q aenv lenv 0 (g k)) →
         CZc dim q sl aenv lenv (FormalRV.QParam.unrollAsc g m) :=
-  -- THE MERGE: this WAS a 12-line induction character-identical to `ez_unrollAsc_release`'s.
-  -- It is now that rule, with the two preservation premises supplied in the other order —
-  -- `ez_unrollAsc_release` takes (cell, AFTER, BEFORE); `cz_unrollAsc` took (cell, BEFORE, AFTER).
+  -- `ez_unrollAsc_release`, with the two preservation premises supplied in the other order —
+  -- `ez_unrollAsc_release` takes (cell, AFTER, BEFORE); `cz_unrollAsc` takes (cell, BEFORE, AFTER).
   fun m k0 hk0 hcell hbefore hafter =>
     ez_unrollAsc_release m k0 hk0 hcell hafter hbefore
 
 /-! ## §3. The release cell, both ways
 
 The cell is `mxIntoCell` now, not `mxRzCell`: `H c ⨾ (measure c s ⨾ cif s (P ⨾ X c))` with `s` a
-REAL record slot.  `mxRzCell` is the `s := c` aliased special case and is what the pre-2026-08-18
-program emitted. -/
+REAL record slot.  `mxRzCell` is the `s := c` aliased special case. -/
 
 theorem mxIntoCell_maFix_toBaseCom (dim : Nat) (aenv : ArrEnv) (lenv : VarEnv)
     (qc sl qr qt : Nat) :
@@ -520,11 +511,11 @@ theorem kz_release {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ## §4b. The forward sweep at a foreign wire
 
-NEW 2026-08-18, AND IT IS THE PRICE OF THE RECORD.  Before, `cz_measAdderProg` could skip the
-whole measurement-free prefix with `cz_seq_right`, which asked nothing of it.  `CZc` now carries a
-record slot and the prefix has to PRESERVE that slot's `|0⟩` — so the prefix needs its own `KZ`
-ledger.  Every gadget below is the `KZ` mirror of `MeasAdderState`'s `StL` entry, at the same fuel,
-with one uniform side condition: the wire is above the gadget's own footprint. -/
+This is the price of the record.  `CZc` carries a record slot, so `cz_measAdderProg` cannot skip
+the measurement-free prefix with `cz_seq_right` alone: the prefix has to preserve that slot's `|0⟩`,
+so it needs its own `KZ` ledger.  Every gadget below is the `KZ` mirror of `MeasAdderState`'s
+`StL` entry, at the same fuel, with one uniform side condition: the wire is above the gadget's own
+footprint. -/
 
 theorem kz_gidneyFirst {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (args : List GExpr) (mp : MapExpr) (hm : mp.isId = true) (hq : 4 < q) :
@@ -639,32 +630,18 @@ theorem kz_finalCxCascade {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
 
 /-! ## §5. The per-gadget ledger
 
-## 2026-08-19 — **THE THREE CELLS TAKE A SLOT, NOT A BASE.  EVERY `cb + i` BELOW IS GONE.**
+The three cells take a slot, not a base.  The caller `gidneyMeasReverse` hands each cell the slot
+it is to write — `cb` to `gidneyMeasLastRev`, `cb+1+k` to interior trip `k`, `(cb+n)−1` to
+`gidneyMeasFirstRev` — and every cell writes the bare `.var "cb"` it was handed.  So slot `cb + k`
+is written by cell `n − 1 − k` (`Spec.gidneyMeasReverse_defines` (`MeasAdder/Structure.lean`)' note, and the
+`measSlots` guards of `MeasAdder.lean` §7).  Hence `cz_gidneyMeasInteriorRev` /
+`cz_gidneyMeasLastRev` claim `CZc dim (3i+2) cb` — the cell clears its carry given its handed slot
+clean — and `kz_gidneyMeasInteriorRev` / `kz_gidneyMeasLastRev` have the side condition `q ≠ cb`.
+These lemmas are ∀-parametric in `cb`, which is a parameter of the gadgets though not of
+`MeasAdderLegacy.prog`'s `params`. -/
 
-`GidneyPrograms.lean:245-284` changed under this file: each release cell used to compute its own
-slot as `cb + i` from ITS OWN CELL INDEX, and the caller `gidneyMeasReverse` handed all three the
-same base `cb`.  It now hands each cell THE SLOT IT IS TO WRITE — `cb` to `gidneyMeasLastRev`,
-`cb+1+k` to interior trip `k`, `(cb+n)−1` to `gidneyMeasFirstRev` — and every cell writes the bare
-`.var "cb"` it was handed.  ⇒ **slot `cb + k` is written by cell `n − 1 − k`**, the REVERSE of the
-previous allocation (`MeasAdderStructure.gidneyMeasReverse_defines`' own note; MEASURED there and
-in `MeasAdder.lean` §7's `measSlots` guards).
-
-WHAT THAT MOVES HERE, and it is a STATEMENT change in each case, not a proof detail:
-* `cz_gidneyMeasInteriorRev` / `cz_gidneyMeasLastRev` claimed `CZc dim (3i+2) (cb + i)`.  They now
-  claim `CZc dim (3i+2) cb` — the cell clears its carry given ITS HANDED SLOT clean.  The `+ i` was
-  the cell's own arithmetic and the cell no longer does any.
-* `kz_gidneyMeasInteriorRev` / `kz_gidneyMeasLastRev`'s side condition `q ≠ cb + i` becomes `q ≠ cb`
-  for the same reason.
-* `cz_gidneyMeasFirstRev` **DID NOT MOVE** — it always took a bare slot (`measANDNRelease 0 1 2
-  (.var "cb")`, cell `0`, so `cb + 0 = cb`).  Recorded so that "all three cells changed" is not
-  inferred from the box above.  What moved is its CALLER: it is now handed `(cb+n)−1`, not `cb`.
-None of these five is a PIN on the program: they are ∀-parametric in `cb`, and `cb` is still a
-real parameter of the GADGETS even though it left `MeasAdderLegacy.prog`'s `params`.  They moved because
-the GADGET moved, which is the only reason a parametric lemma may move. -/
-
-/-- The cell that releases carry `0` — and the ONE release lemma the 2026-08-19 slot reversal did
-not touch, because this cell never offset its slot by an index.  Its CALLER changed: it used to
-be handed the record base `cb` and is now handed the TOP slot `(cb+n)−1`, since it measures LAST. -/
+/-- The cell that releases carry `0`.  It never offsets its slot by an index; its caller hands it
+the top slot `(cb+n)−1`, since it measures last. -/
 theorem cz_gidneyMeasFirstRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (cb : Nat)
     (hcb : cbE.eval eenv aenv = cb) (hbnd : 4 < cb) :
@@ -695,10 +672,9 @@ theorem kz_gidneyMeasFirstRev {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv)
     (kz_seq (kzCX aenv lenv _ _ 2 3 rfl rfl (by omega) (by omega))
       (kz_release eenv lenv f _ _ _ _ 0 cb rfl rfl rfl rfl (by omega) (by omega) (by omega) hqs))
 
-/-- **`cb` IS THIS CELL'S SLOT, NOT A BASE IT OFFSETS** (2026-08-19).  The conclusion was
-`CZc dim (3i+2) (cb + i)`; the `+ i` was arithmetic the cell did on its own index and the cell no
-longer does any — `gidneyMeasReverse` hands it `cb+1+k` at trip `k` instead.  `hbnd` is unchanged:
-it is what makes the handed slot foreign to the four wires this cell touches. -/
+/-- **`cb` IS THIS CELL'S SLOT, NOT A BASE IT OFFSETS.**  The cell does no arithmetic on its own
+index; `gidneyMeasReverse` hands it `cb+1+k` at trip `k`.  `hbnd` makes the handed slot foreign to
+the four wires this cell touches. -/
 theorem cz_gidneyMeasInteriorRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (iE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i cb : Nat)
     (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) (hbnd : 3*i+4 < cb) :
@@ -734,9 +710,8 @@ theorem kz_gidneyMeasInteriorRev {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarE
         (kz_release eenv lenv f _ _ _ _ i cb rfl rfl rfl rfl
           (by omega) (by omega) (by omega) hqs)))
 
-/-- **`cb` IS THIS CELL'S SLOT, NOT A BASE IT OFFSETS** (2026-08-19) — the same change as
-`cz_gidneyMeasInteriorRev`.  This cell measures FIRST in time, so `gidneyMeasReverse` hands it the
-BOTTOM slot `cb` itself; the conclusion was `CZc dim (3i+2) (cb + i)` and the `+ i` is gone. -/
+/-- **`cb` IS THIS CELL'S SLOT, NOT A BASE IT OFFSETS**, as for `cz_gidneyMeasInteriorRev`.
+This cell measures first in time, so `gidneyMeasReverse` hands it the bottom slot `cb` itself. -/
 theorem cz_gidneyMeasLastRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (iE cbE : GExpr) (mp : MapExpr) (hm : mp.isId = true) (i cb : Nat)
     (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) (hbnd : 3*i+2 < cb) :
@@ -775,17 +750,15 @@ theorem kz_gidneyMeasLastRev {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) 
 
 /-! ## §6. The reverse sweep, at every carry
 
-## 2026-08-19 — **THE SLOT IS NOW `cb + (n − 1 − i)`, AND THIS IS WHERE IT IS DECIDED**
-
-`gidneyMeasReverse` is the ONE gadget that does the slot arithmetic (`GidneyPrograms.lean:268-284`,
-transcribed at `MeasAdderStructure.gidneyMeasReverse_defines`).  It runs cell `n−1` FIRST and cell
-`0` LAST, and it now allocates in TIME order:
+The slot is `cb + (n − 1 − i)`, and this is where it is decided.  `gidneyMeasReverse` is the one
+gadget that does the slot arithmetic (`GidneyPrograms.lean`, transcribed at
+`Spec.gidneyMeasReverse_defines` in `MeasAdder/Structure.lean`).  It runs cell `n−1` first and cell
+`0` last, and allocates in time order:
 
   `gidneyMeasLastRev (n−1)` ← slot `cb` │ interior trip `k` (cell `n−2−k`) ← slot `cb+1+k`
   │ `gidneyMeasFirstRev` (cell `0`) ← slot `(cb+n)−1`
 
-Read against the cell index in the same line that is `slot(i) = cb + (n − 1 − i)`, the REVERSE of
-the `slot(i) = cb + i` this theorem used to claim.
+Read against the cell index that is `slot(i) = cb + (n − 1 − i)`.
 
 **THE SLOT IS CARRIED AS A VARIABLE `sl` WITH THE SUBTRACTION-FREE EQUATION `sl + i = cb + j + 1`
 (`= cb + n − 1`), NOT AS THE ℕ-SUBTRACTION EXPRESSION.**  Two reasons, both load-bearing: `omega`
@@ -904,21 +877,18 @@ theorem cz_gidneyMeasReverse {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f
 
 /-! ## §7. The whole program
 
-## 2026-08-19 — **`∀ cb` IS GONE, AND KEEPING IT WOULD HAVE BEEN THE VACUITY TRAP**
-
-This theorem used to take `(cb : Nat)` with `hcb : (GExpr.var "cb").eval eenv aenv = cb` and
-`hcbn : 3*j+6 ≤ cb`.  `cb` LEFT `MeasAdderLegacy.prog`'s `params` on 2026-08-19 — a program's slot `c[j]`
-IS record wire `qubits + j`, so the base it hands its callee must be its own declared width — and
-`FormalRV.QParamSpec.Programs.measAdder` is now
+The theorem takes no `cb`.  A program's slot `c[j]` is record wire `qubits + j`, so the base it
+hands its callee is its own declared width, and `cb` is not among `MeasAdderLegacy.prog`'s
+`params`: `FormalRV.QParamSpec.Programs.measAdder` is
 `Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM`
-(`FormalRV.Examples.MeasAdder.Spec.measAdder_is_the_call`, a `rfl` pin, used below so this proof inherits its loud
-failure).
+(`FormalRV.Examples.MeasAdder.Spec.measAdder_is_the_call`, a `rfl` pin, used below so this proof
+inherits its loud failure).
 
-Had `hcb` been left in place, `GExpr.eval`'s var arm returns `0` for an UNBOUND variable, so at
-every environment the program is actually elaborated in it would force `cb = 0` and then `hcbn`
-would read `3j+6 ≤ 0` — CONTRADICTORY.  The theorem would have stayed green, been applied nowhere,
-and any *use* of it would have been vacuous.  ⇒ the base is DERIVED (`3·(j+2)`), not quantified,
-and the only free datum left is the carry index `i` and its slot `sl`. -/
+A hypothesis `hcb : (GExpr.var "cb").eval eenv aenv = cb` with `hcbn : 3*j+6 ≤ cb` would be
+contradictory: `GExpr.eval`'s var arm returns `0` for an unbound variable, so at every environment
+the program is elaborated in it would force `cb = 0` and `3j+6 ≤ 0`, and the theorem would be
+vacuous.  So the base is derived (`3·(j+2)`), not quantified, and the only free datum is the carry
+index `i` and its slot `sl`. -/
 
 theorem cz_measAdderProg {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j : Nat)
     (hn : (GExpr.var "n").eval eenv aenv = j + 2)
@@ -947,20 +917,16 @@ theorem cz_measAdderProg {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : N
 
 /-! ## §8. `A2`, `A`, and the inhabited record
 
-**`A2`'s `∀ ρ` WITH NO PRECONDITION IS FALSE OF THE SHIPPED PROGRAM, AND THAT IS A SPEC
-CHANGE, RECORDED HERE AND IN `MeasAdder.lean` §3.**  It was TRUE while the lowering discarded
-`Circ.measure`'s record index: the release measured the carry INTO ITSELF, so the reset was
-conditioned on the wire it reset and nothing about the input mattered.  With a real record slot the
-reset is conditioned on the SLOT — and on a state whose slot already reads `1` the write XORs back
-to `0`, the guard selects the other branch, and the carry ends at `|1⟩` in ALL of the weight.
+`A2` with `∀ ρ` and no precondition is false of the program.  The release has a real record slot,
+so the reset is conditioned on the slot — and on a state whose slot already reads `1` the write
+XORs back to `0`, the guard selects the other branch, and the carry ends at `|1⟩` in all of the
+weight.
 
-⇒ `A2` carries the record contract, as `ZeroAt dim (cb+i) ρ` — the density-level form of "RECORDS
-DEFAULT TO 0", written out as `proj (cb+i) dim false * ρ = ρ` so that `MeasAdder.lean` need not
-import Grover for it.  IT IS STILL A CHANNEL CLAIM: `ρ` is an arbitrary density matrix, not a
-basis state and not a pure state, so `A2` remains strictly stronger than `A1` and remains true at a
+So `A2` carries the record contract, as `ZeroAt dim (cb+i) ρ` — the density-level form of "records
+default to 0", written out as `proj (cb+i) dim false * ρ = ρ` so that `MeasAdder.lean` need not
+import Grover for it.  It is still a channel claim: `ρ` is an arbitrary density matrix, not a basis
+state and not a pure state, so `A2` remains strictly stronger than `A1` and remains true at a
 strength where `S` is false.  What it is not is a claim about states the language itself forbids. -/
--- these three `open`s were inserted INSIDE the doc comment above by a line-based sweep that read
---   the prose line `import Grover for it.` as an `import`; moved out 2026-09-01 (`GadgetSpec` was unknown).
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
@@ -976,25 +942,23 @@ open FormalRV.Examples.MeasAdder.Spec (measAdder_W measAdder_W_eq measAdder_A nO
 at `|0⟩` — and no other precondition on `ρ` at all — and ∀ carry `i < n`: the outcome-`1` component
 of carry `i` has zero weight.
 
-**THE SLOT IN THE PRECONDITION MOVED FROM `cb + i` TO `cb + (n − 1 − i)` ON 2026-08-19, AND
-THAT IS A CONTENT CHANGE, NOT A RENAMING.**  `gidneyMeasReverse` allocates record slots in TIME
-order now, and it releases carry `n−1` FIRST and carry `0` LAST — so the cell that releases carry
-`i` writes slot `cb + n − 1 − i` (`cz_gidneyMeasReverse`, §6; `GidneyPrograms.lean:268-284`;
-MEASURED at `n = 2` in §M below and at `n = 3` by the program lane).  The old statement asked for
-the WRONG slot to be clean at every `i` with `2i ≠ n−1`, and a hypothesis about the wrong wire is
-not a weaker hypothesis — it is a false theorem.  See the box above `measAdder_A_holds`. -/
+The slot in the precondition is `cb + (n − 1 − i)`.  `gidneyMeasReverse` allocates record slots
+in time order and releases carry `n−1` first and carry `0` last, so the cell that releases carry
+`i` writes slot `cb + n − 1 − i` (`cz_gidneyMeasReverse`, §6; checked at `n = 2` in §M below).  A
+hypothesis at slot `cb + i` concerns the wrong wire at every `i` with `2i ≠ n−1`, and that
+statement is false, not weaker; see §8a. -/
 theorem measAdder_A2_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
     (C : BaseCom dim) (hC : lowerProg dim env = some C) :
     ∀ (ρ : DensityMat dim) (i : Nat), i < nOf env →
       proj (cbOf env + (nOf env - 1 - i)) dim false * ρ = ρ →
         proj (carry_idx i) dim true * c_eval C ρ * (proj (carry_idx i) dim true)ᴴ = 0 := by
   intro ρ i hi hrec
-  -- 2026-08-19: `measAdder_W` HAS THREE CONJUNCTS.  The `obtain` used to read
-  -- `⟨hn2, hband, hsep, hcont⟩`; the separation clause left `W` (it became `3n ≤ 3n`) and is now
-  -- `measAdder_recSep`.  Nothing below needs it: the base is DERIVED from the program.
-  -- 2026-08-20: THROUGH `.mp`.  `W` is now the `holds` of the `requires` line parsed out of
-  -- `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog`, so a bare `obtain … := hw` states `hn2` in terms of
-  -- `GExpr.eval (("dim", dim) :: env) …` — defeq to `nOf env`, but `omega` matches SYNTACTICALLY.
+  -- `measAdder_W` has three conjuncts; the record separation is `measAdder_recSep`, and nothing
+  -- below needs it: the base is derived from the program.  The `obtain` goes through `.mp`
+  -- because `W` is the `holds` of the `requires` line parsed out of
+  -- `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog`, so a bare `obtain … := hw` states `hn2` in
+  -- terms of `GExpr.eval (("dim", dim) :: env) …` — defeq to `nOf env`, but `omega` matches
+  -- syntactically.
   obtain ⟨hn2, -, -⟩ := (measAdder_W_eq dim env).mp hw
   obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by omega⟩
   have hcb : cbOf env = 3 * (j + 2) := by rw [FormalRV.Examples.MeasAdder.Spec.cbOf_eq, hj]
@@ -1017,69 +981,25 @@ theorem measAdder_A2_holds_band (dim : Nat) (env : VarEnv) (hw : measAdder_W dim
   obtain ⟨hn2, -, -⟩ := (measAdder_W_eq dim env).mp hw
   omega
 
-/-! ### ✅§8a. the withdrawal is lifted, 2026-08-20 — the one-token upstream fix landed.
+/-! ### §8a. Why `A2` is indexed at slot `cb + (n − 1 − i)`
 
-Everything below the next rule was written to DIAGNOSE a false spec clause, and the diagnosis was
-right.  `FormalRV/QParamSpec/MeasAdder.lean`'s `measAdder_A` now conditions `A2` on
-`proj (cbOf env + (nOf env − 1 − i))` — option **(a)**, the STRONGER of the two repairs this section
-offered — so `measAdder_A2_holds` discharges it verbatim and `measAdder_A1_holds` is unaffected, as
-predicted.  `measAdder_A_holds` and `measAdderSpecProved` are RESTORED at the end of this section,
-unchanged from the forms named below.
+`measAdder_A` (`Examples/MeasAdder/GadgetSpec.lean`) conditions `A2` on
+`proj (cbOf env + (nOf env − 1 − i))`, which `measAdder_A2_holds` discharges verbatim.  The release
+of carry `i` writes slot `cb + (n − 1 − i)` (§6), so a clause indexed by the carry,
+`proj (cbOf env + i)`, would condition the conclusion on a slot that release never touches, and it
+is false.  Take `n = 2`, `dim = 8` (`measAdder_W_inhabited`), `cb = cbOf = 6`, `i = 0`.  Carry `0`
+is released last, by `gidneyMeasFirstRev`, into slot `cb + n − 1 = 7`.  Let `ρ` be the basis state
+whose slot `6` reads `0` and whose slot `7` reads `1`.  The hypothesis `proj (6 + 0) dim false * ρ = ρ`
+holds.  But on a dirty slot the release inverts: the outcome-`1` branch XORs the slot back to `0`
+so the `cif` guard reads `false` and the reset never fires, and the outcome-`0` branch leaves the
+slot at `1` so the guard fires and `X` drives the carry to `|1⟩` — in all of the weight
+(`zeroAt_release_into`'s docstring; `mxInto_chan_mixture`'s `hf` is the same hypothesis).  The
+same argument refutes every `i` with `2i ≠ n − 1`.  `measAdder_A2_slot_map_is_not_the_identity`
+(§9, control 4) is the compiled residue.
 
-**THE DIAGNOSIS IS KEPT VERBATIM**, because the refuting configuration is the durable content:
-it is what makes the new index a measured fact rather than a preference, and
-`measAdder_A2_slot_map_is_not_the_identity` (§9, CONTROL 4) is its compiled residue.
-
-────────────────────────────────────────────────────────────────────────────────────────────────
-
-### THE DIAGNOSIS, AS WRITTEN ON 2026-08-19 — **`measAdder_A`'s
-`A2` CLAUSE IS NOW FALSE, AND I COULD NOT REPAIR IT FROM THIS FILE.**
-
-`MeasAdder.lean:749-751` states `A2` as
-
-  `∀ (ρ : DensityMat dim) (i : Nat), i < nOf env →`
-  `  proj (cbOf env + i) dim false * ρ = ρ →`
-  `    proj (carry_idx i) dim true * c_eval C ρ * (proj (carry_idx i) dim true)ᴴ = 0`
-
-— the record slot is indexed BY THE CARRY INDEX `i`, in the same clause.  That was correct while
-every release cell computed its own slot as `cb + i`.  Since 2026-08-19 the cell that releases carry
-`i` writes slot `cb + (n − 1 − i)` (§6, and `MeasAdderStructure.gidneyMeasReverse_defines`' own
-note), so the clause conditions the conclusion on a slot the release of carry `i` NEVER TOUCHES.
-
-**IT IS FALSE, NOT MERELY UNPROVED, AND HERE IS THE CONFIGURATION.**  Take `n = 2`, `dim = 8`
-(`measAdder_W_inhabited`), `cb = cbOf = 6`, `i = 0`.  Carry `0` is released LAST, by
-`gidneyMeasFirstRev`, into slot `cb + n − 1 = 7`.  Let `ρ` be the basis state whose slot `6` reads
-`0` and whose slot `7` reads `1`.  The hypothesis `proj (6 + 0) dim false * ρ = ρ` HOLDS.  But on a
-dirty slot the release inverts: the outcome-`1` branch XORs the slot back to `0` so the `cif` guard
-reads `false` and the reset never fires, and the outcome-`0` branch leaves the slot at `1` so the
-guard fires and `X` DRIVES the carry to `|1⟩` — the carry ends at `|1⟩` in ALL of the weight
-(`zeroAt_release_into`'s docstring; `MeasAdderState.mxInto_chan_mixture`'s `hf` is the same
-hypothesis).  ⇒ the conclusion fails at `i = 0`.  The same argument refutes every `i` with
-`2i ≠ n − 1`.
-
-⇒ `measAdder_A dim env` is UNINHABITED at every `W`-admitted point, so
-`measAdderSpec_nineSlotsFilled` cannot be applied and `measAdderSpecProved : GadgetSpec` — the
-"MeasAdder is 10/10" claim — **is withdrawn**.  It is not deleted quietly and it is not replaced
-by a weaker record: `measAdder_A2_holds` above is the TRUE theorem at full channel strength, and it
-is strictly stronger than the false clause in every direction except the index it is stated at.
-
-**THE FIX IS ONE TOKEN AND IT IS NOT IN THIS FILE.**  In `MeasAdder.lean`'s `measAdder_A`, replace
-`proj (cbOf env + i)` by either
-  (a) `proj (cbOf env + (nOf env - 1 - i))`  — strongest, and it makes `A2` the one clause in the
-      spec that PINS the slot allocation, which the root's own note says nothing in §1–§6 does; or
-  (b) `(∀ k, k < nOf env → proj (cbOf env + k) dim false * ρ = ρ)` — position-blind, matching the
-      root's stated intent that every record-facing clause be a `∀` over the band.
-`measAdder_A2_holds` discharges (a) verbatim and `measAdder_A2_holds_band` discharges (b) verbatim;
-`measAdder_A1_holds` is unaffected either way (`bandMix` is peel-order-blind at every width,
-`bandMix_succ_low`).
-The moment either lands, `measAdder_A_holds` is
-`fun dim env hw C hC => ⟨measAdder_A1_holds dim env hw C hC, measAdder_A2_holds dim env hw C hC⟩`
-and `measAdderSpecProved` comes back unchanged.  Reported upstream rather than reached across:
-`MeasAdder.lean` is another lane's file.
-
-✅ **(a) LANDED, 2026-08-20.**  The prediction above is discharged LITERALLY — the term below is the
-one this paragraph names, character for character, and it typechecks only because `A2`'s new index
-is exactly `measAdder_A2_holds`'s. -/
+The position-blind form `(∀ k, k < nOf env → proj (cbOf env + k) dim false * ρ = ρ)` is
+`measAdder_A2_holds_band`.  `measAdder_A1_holds` does not depend on the index (`bandMix` is
+peel-order-blind at every width, `bandMix_succ_low`). -/
 
 /-! ### §8b. `measAdder_A`, discharged — both conjuncts, at every `W`-admitted point -/
 
@@ -1093,9 +1013,7 @@ theorem measAdder_A_holds :
 
 /-- **THE DELIVERABLE — `FormalRV/QParamSpec/SPECS.md` §3 AS AN INHABITED `GadgetSpec`.**
     A `def` with ZERO arguments: every W/S/A/R/N field is a discharged theorem, and if any one of
-    the ten were a weakened restatement this would be a TYPE ERROR.
-    WITHDRAWN 2026-08-19 (§8a) and restored here — not re-derived: the withdrawal was a false
-    clause upstream, and the repair is the one §8a prescribed. -/
+    the ten were a weakened restatement this would be a TYPE ERROR. -/
 noncomputable def measAdderSpecProved : GadgetSpec :=
   measAdderSpec_nineSlotsFilled measAdder_A_holds
 
@@ -1110,9 +1028,7 @@ theorem measAdderSpecProved_pins :
 
 /-- CONTROL 1.  `A2` is guarded by `∀ C, lowerProg … = some C → …`; at EVERY `W`-admitted point
 that lowering EXISTS, so the implication is discharged against a real `C`, never against `none`.
-Re-pointed 2026-08-18 from `StL_measAdderProg`, which was DELETED when `MeasAdderState` refuted
-the pure-state ledger for the release; `measAdder_lowers_holds` is the shipped structural
-witness. -/
+`measAdder_lowers_holds` is the structural witness. -/
 theorem measAdder_A_premise_is_satisfiable (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env) :
     ∃ C : BaseCom dim, lowerProg dim env = some C := by
   obtain ⟨C, hC, _⟩ := measAdder_lowers_holds dim env hw
@@ -1122,14 +1038,9 @@ theorem measAdder_A_premise_is_satisfiable (dim : Nat) (env : VarEnv) (hw : meas
 `adder_input_F n a b` is `false` at every wire `≥ 3n`, and `measAdder_recSep` puts the whole record
 band there.  ⇒ the hypothesis does not empty the claim.
 
-**TWO THINGS MOVED HERE ON 2026-08-19, AND BOTH MAKE IT STRONGER.**
-* The SLOT is now `cbOf env + (nOf env − 1 − i)`, tracking `measAdder_A2_holds`.  Stating the
-  control at the OLD slot would have left a green control guarding a clause nothing uses.
-* The `hd : cbOf env + i < dim` HYPOTHESIS IS GONE — it is DERIVED from `W`'s containment clause
-  (`cbOf env + nOf env ≤ dim`) and `hi`.  That is what makes `hw` load-bearing here: the old proof
-  used `hw.2.2.1` for the band bound, which is the conjunct `W` LOST, and after the arity change
-  `hw` would otherwise have been an unused hypothesis — the "clause never instantiated" shape this
-  file is supposed to catch, not commit. -/
+The slot is `cbOf env + (nOf env − 1 − i)`, tracking `measAdder_A2_holds`.  The bound
+`cbOf env + i < dim` is not a hypothesis: it is derived from `W`'s containment clause
+(`cbOf env + nOf env ≤ dim`) and `hi`, which is what makes `hw` load-bearing here. -/
 theorem measAdder_A2_precondition_holds_at_the_encoder (dim : Nat) (env : VarEnv)
     (hw : measAdder_W dim env) (a b i : Nat) (hi : i < nOf env) :
     proj (cbOf env + (nOf env - 1 - i)) dim false
@@ -1153,11 +1064,11 @@ theorem measAdder_A2_zero_born_at_every_carry (dim : Nat) (env : VarEnv) (hw : m
   measAdder_A2_gives_zero_born_probability (carry_idx i) (c_eval C ρ)
     (measAdder_A2_holds dim env hw C hC ρ i hi hrec)
 
-/-- CONTROL 4 — **NEW, AND IT IS WHAT KEEPS §8a's REFUTATION FROM BEING A MATTER OF OPINION.**
+/-- CONTROL 4 — **what keeps §8a's refutation from being a matter of opinion.**
 The two slot maps DISAGREE somewhere `W` admits: at `n = 2` the release of carry `0` writes slot
 `cbOf + 1`, not `cbOf + 0`.  Stated as arithmetic on the two index functions so that it is a claim
-a reader can check against `Circ.measSlots` without reading a proof: if the old `A2` and the new one
-agreed, this would be unprovable. -/
+a reader can check against `Circ.measSlots` without reading a proof: if the carry-indexed and the
+time-ordered slot maps agreed, this would be unprovable. -/
 theorem measAdder_A2_slot_map_is_not_the_identity :
     ∃ n i : Nat, 2 ≤ n ∧ i < n ∧ n - 1 - i ≠ i :=
   ⟨2, 0, by omega, by omega, by omega⟩
@@ -1189,7 +1100,7 @@ end FormalRV.Examples.MeasAdder.Ancilla
 #verify_clean FormalRV.Framework.proj_X_swap
 -- the two-wire release: the carry is cleared, and it needs the record contract
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.zeroAt_release_into
--- the FORWARD sweep at a foreign wire — new, and the price of the record
+-- the FORWARD sweep at a foreign wire — the price of the record
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.kz_gidneyFirst
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.kz_gidneyInterior
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.kz_gidneyLast
@@ -1207,10 +1118,7 @@ end FormalRV.Examples.MeasAdder.Ancilla
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.cz_gidneyMeasFirstRev
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.cz_gidneyMeasReverse
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.cz_measAdderProg
--- the deliverables.  `measAdder_A_holds`, `measAdderSpecProved` and
--- `measAdderSpecProved_pins` were WITHDRAWN on 2026-08-19 — `measAdder_A`'s `A2` clause was false
--- at the shipped slot allocation — and are RESTORED here, unchanged, by the one-token upstream
--- repair §8a prescribed and §8b applies.
+-- the deliverables.
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.measAdder_A2_holds
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.measAdder_A2_holds_band
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.measAdder_A_holds

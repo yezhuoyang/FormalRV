@@ -121,14 +121,13 @@ properties decompose into two layers:
    into a pointwise-disjoint family.
 
 This section establishes layer (1) — the abstract character-vector
-orthonormality — independent of the modular-orbit structure. Layer
-(2) and the final eigenstate assembly are deferred to later ticks.
+orthonormality — independent of the modular-orbit structure; the next
+section handles layer (2) and the eigenstate assembly.
 
-This tick (2026-05-24 16:35) closes the **diagonal case** `k = k'`:
-each character vector has unit ℓ²-norm. The proof reduces to
-`|exp(iθ)| = 1` plus the trivial sum `r · (1/r) = 1`. The
-off-diagonal case (`k ≠ k'` ⟹ `⟨e_k|e_k'⟩ = 0`) reduces to
-`fourier_orthogonality_fin` above and is the next-tick deliverable. -/
+The diagonal case `k = k'` (`character_vector_diagonal_norm_sum`): each
+character vector has unit ℓ²-norm, from `|exp(iθ)| = 1` and the sum
+`r · (1/r) = 1`. The off-diagonal case (`k ≠ k'` ⟹ `⟨e_k|e_k'⟩ = 0`,
+`character_vector_orthogonality`) reduces to `fourier_orthogonality_fin`. -/
 
 /-- **Character vector** `e_k(j) := (1/√r) · exp(-2πi·jk/r)`.
 This is the `j`-th component of the `k`-th Shor character vector,
@@ -343,10 +342,10 @@ theorem character_vector_orthogonality (r : Nat) (h_r : 0 < r)
     rw [fourier_orthogonality_fin_neg r h_r ⟨d, h_d_lt⟩]
     simp [h_d_pos.ne']
 
-/-! ## Modular-multiplier eigenstate construction (Phase 4.A)
+/-! ## Modular-multiplier eigenstate construction
 
-With the abstract character-vector orthonormality (`character_vector_*`
-lemmas above) now in place, we assemble the Shor eigenstate
+From the abstract character-vector orthonormality (`character_vector_*`
+lemmas above) we assemble the Shor eigenstate
 
     ψ_k(y)  =  (1/√r) · ∑_{j<r}  exp(-2πi·jk/r) · [y = a^j mod N]
             =  ∑_{j<r}  character_vector r k j · [y = a^j mod N]
@@ -361,18 +360,15 @@ reduces to two pieces:
 1. **Character orthonormality** (`character_vector_diagonal_norm_sum`
    + `character_vector_orthogonality`): the coefficient family
    `{e_k(·) : k : Fin r}` is orthonormal as a family of `ℂ`-valued
-   functions on `Fin r`. — *Closed in earlier ticks (2026-05-24 16:28
-   and 16:44).*
-2. **Orbit distinctness**: the modular orbit `{a^j mod N : j : Fin r}`
-   consists of `r` distinct elements when `Order a r N` and
-   `gcd(a, N) = 1` hold. — *Future tick.*
+   functions on `Fin r`.
+2. **Orbit distinctness** (`modmult_orbit_injective`): the modular orbit
+   `{a^j mod N : j : Fin r}` consists of `r` distinct elements when
+   `Order a r N` and `gcd(a, N) = 1` hold.
 
-This tick (2026-05-24 16:48) delivers piece (0): the **definition**
-of `modmult_eigenstate` and its trivial **off-orbit support** lemma
-— `ψ_k(y) = 0` whenever `y` is not in the orbit, regardless of
-orbit-distinctness. Two future ticks will (a) prove orbit distinctness
-from `Order a r N`, (b) combine with character orthonormality to
-deliver the headline `modmult_eigenstate_orthonormal` theorem. -/
+This section defines `modmult_eigenstate`, proves the off-orbit support
+lemma `modmult_eigenstate_off_orbit_zero` (`ψ_k(y) = 0` whenever `y` is
+not in the orbit, regardless of orbit distinctness), and combines the
+two pieces into `modmult_eigenstate_orthonormal`. -/
 
 /-- **Modular-multiplier (Shor) eigenstate** `ψ_k` on the `n`-qubit
 data register.

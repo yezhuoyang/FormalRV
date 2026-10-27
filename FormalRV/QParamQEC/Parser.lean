@@ -232,7 +232,6 @@ def parseRounds (s : String) : Option Nat :=
 
 /-! ## §5. The program section lives in `ParserProgram.lean`.
 
-An earlier `parseFile` lived here and is DELETED, not kept alongside: `parseProgram` supersedes
-it, and two file parsers for one grammar is precisely the duplication the one-home rule forbids. -/
+`parseProgram` there is the one file parser for this grammar. -/
 
 end FormalRV.QParamQEC.Parser

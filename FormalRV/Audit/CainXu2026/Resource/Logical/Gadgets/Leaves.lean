@@ -8,8 +8,7 @@ This module proves the resource columns of the Cain–Xu leaf gadgets: `qclaInit
 For each gadget, `*_R_count_parsed` states that the parsed `resource` block holds of the cost, `*_defines`
 pins the body against `cxGadgets`, `*_elab_cost` prices the elaborated call, and `*_R_count_parsed_holds`
 welds the two, so the subject is the elaborated call and not a look-alike. §5 states what is not proved
-here, and §8 records a refutation of a resource line and its resolution (the circuit moved, the lines did
-not).
+here, and §8 says how the QCLA composite columns follow Draper and where they are proved.
 
 ## Anti-vacuity witnesses and negative controls
 
@@ -93,20 +92,18 @@ theorem hadamards_R_count_parsed (dim n : Nat) :
   · trivial
   · trivial
 
-/-! ## §5 What is not proved here, said plainly
+/-! ## §5 What is not proved here
 
-§4 is the SPEC half: the artifact's own `resource` line evaluates to the stated cost.  It is a
-statement about the parsed BLOCK.
+§4 is the spec half: the artifact's own `resource` line evaluates to the stated cost. It is a
+statement about the parsed block and is not by itself tied to the circuit. The full column is
+`SpecCost`, i.e. `∃ cost, Circ.cost? env aenv <the elaborated gadget call> = some cost ∧ specCostOK …`;
+the weld makes the column a fact about the program rather than about a list of `SExpr`s.
+`SpecCost.intro` closes it from §4 plus one pricing lemma per gadget; §6 does this for all three
+gadgets, consuming §4's lemmas verbatim.
 
-ON ITS OWN IT IS NOT WELDED TO THE CIRCUIT.  The full column is `SpecCost`, i.e.
-`∃ cost, Circ.cost? env aenv <the elaborated gadget call> = some cost ∧ specCostOK …`, and the weld
-is what makes the column a fact about the PROGRAM rather than about a list of `SExpr`s.
-`SpecCost.intro` closes it from §4 plus one pricing lemma per gadget — **§6 does all three**, and
-§4's lemmas are consumed there verbatim rather than restated.
-
-AND `depth` / `width` / `ops` / `qubits` ARE NOT PROVED BY ANY OF IT: `specCostOK` reads them as
-`True`.  `depth` is `specLayeringOK`'s key (`FormalRV.Examples.MeasAdder.Parsed.ma_R_depth_parsed_holds` is the
-worked example); the other three have no checker in the tree today. -/
+`depth`, `width`, `ops` and `qubits` are not proved by any of it: `specCostOK` reads them as `True`.
+`depth` is `specLayeringOK`'s key (`FormalRV.Examples.MeasAdder.Parsed.ma_R_depth_parsed_holds` is the
+worked example); the other three have no checker. -/
 
 /-! ## §6 The weld — the subject is the elaborated call, not a look-alike
 
@@ -207,15 +204,12 @@ cannot move the vector.  A hypothesis pinning them would have hidden that. -/
     `n` trips of one `CCX`, and `xCtrlCost 2 = some { t := 7, toff := 1 }` is FROZEN
     (`GateLang.lean:2081`) — the leaf cost is quoted, not re-derived.
 
-    **RETROFITTED 2026-08-24 ONTO `Grover.cost_call_forRange_const`** — the ONE named consumer
-    proving that rule usable.  The `call → forRange → leaf` descent (a `show` at `f+2+1`, the
-    `elab_call_idM` rewrite, the `Circ.substE` `simp`, a second `show` transcribing the unrolled
-    cell, `Nat.sub_zero`) is no longer written here; what is left is exactly the two lane facts —
-    `hsub`, the gadget's own substituted body, and `fun k => rfl`, the leaf's price.  The STATEMENT
-    is unchanged, so `qclaInitG_R_count_parsed_holds` and `qclaInitG_column_is_satisfiable` are
-    untouched.  The six sibling lemmas below are DELIBERATELY left in the old style: they belong
-    to lanes other agents are editing concurrently, and one retrofit is what the rule needs to be
-    proved usable. -/
+    The proof goes through `BasisCostAlgebra.cost_call_forRange_const`, which performs the
+    `call → forRange → leaf` descent (a `show` at `f+2+1`, the `elab_call_idM` rewrite, the
+    `Circ.substE` `simp`, a second `show` transcribing the unrolled cell, `Nat.sub_zero`); what is
+    left here is exactly the two lane facts — `hsub`, the gadget's own substituted body, and
+    `fun k => rfl`, the leaf's price.  The sibling `*_elab_cost` lemmas below write the descent
+    out by hand. -/
 theorem qclaInitG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE qaE qbE stE qzE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
     (hnE : nE.eval eenv aenv = nv) :
@@ -675,83 +669,15 @@ theorem qclaNotB_column_is_satisfiable :
   qclaNotB_R_count_parsed_holds 64 5 [("n", 5)] 0 (.var "n") (.lit 7) (.lit 2)
     MapExpr.idM rfl rfl
 
-/-! ## §8 ✅✅✅ the refutation, and its resolution — the circuit moved, the lines did not
+/-! ## §8 The QCLA composite columns
 
-This section is the RESULT of the lane, not its residue.  `CainXu2026.prog` §0 carries DRAPER's
-closed forms as its QCLA `resource` lines (the owner's method: the paper's number goes in FIRST, and
-the proof — or the measurement — is the discriminator).  Two of those columns REFUTED our circuit.
-Both refutations have now been discharged BY CHANGING THE CIRCUIT.  **No `resource` line was relaxed
-at any point**; the closed forms in the `.prog` today are byte-for-byte the ones that failed.
-
-## §8a WHAT WAS MEASURED, AND ON WHICH RAIL
-
-`scripts/probes/ProbeCainXuDraperGap.lean` prices `Circ.cost? [] [] (elabAt cxGadgets [] 400 [] <the CALL>)`
-— the elaboration of the real parse of the real file, by the frozen leaf costs — at EVERY width in
-the gadget's own admitted domain, and prints the SET of `(ours − Draper)` gaps.  That is the CIRCUIT
-rail.  The SPEC rail cannot be `#eval`'d: `SExpr.evalF` lands in ℂ and `toN` is `noncomputable`
-(`QParamExpr.lean:113`), and `QParamExpr.lean` §4 ships exactly one interpreter by design.  So the
-spec rail is discharged SYMBOLICALLY — §4/§7c above — and the two rails meet only where a
-`specCostOK` theorem exists.  **Say which rail a number came from; §8b is all circuit-rail.**
-
-`scripts/probes/ProbeCainXuSemantics.lean` is the second, independent harness and the one that licensed the
-edit: every gate in the QCLA family is `X`/`CX`/`CCX`, so the elaborated circuit is a permutation of
-the computational basis and can be checked EXACTLY by enumerating all `2^n × 2^n` input pairs.
-
-## §8b THE COLUMNS AND THEIR VERDICTS — BEFORE AND AFTER
-
-| gadget | key | Draper (`log-adder.tex`) | gap BEFORE | gap AFTER |
-|---|---|---|---|---|
-| `qclaCarry` | `toffoli` | `4n − 3w(n) − 3⌊log n⌋ − 1` (`:423-426`) | `{0}` | `{0}` |
-| `qclaOutOfPlace` | `toffoli` | `5n − 3w(n) − 3⌊log n⌋ − 1` (`:521`) | `{0}` | `{0}` |
-| `qclaOutOfPlace` | `clifford` | `3n − 1` (`:523`) | **`{+1}`, flat** | **`{0}` ✅** |
-| `qclaInPlace` | `toffoli` | `10n − 6w(n−1) − 6⌊log(n−1)⌋ − 12` (`:654`) | **`{+4…+34}`, GROWS** | **`{0}` ✅** |
-| `qclaInPlace` | `clifford` | `(4n−5) + (2n−2) = 6n − 7` (`:655`) | **`{+7}`, flat** | **`{0}` ✅** |
-
-**A FLAT GAP AND A GROWING GAP ARE DIFFERENT DIAGNOSES, WHICH IS WHY BOTH RAILS WERE RUN AT EVERY
-WIDTH RATHER THAN AT ONE.**  A percentage at a single width would have read as "≈1% off" and "≈6%
-off" and would have hidden that the first was one redundant gate (rung 4) and the second Θ(log n) of
-missing optimisation (rung 2).  The two lived in the SAME gadget.
-
-## §8c THE ATTRIBUTION LADDER, RUNG BY RUNG — AND WHAT EACH RUNG COST TO FIX
-
-* **wrong section?**  No.  Every form is cited by `\label` (`reversible-carry-status-sec`,
-  `oop-qcla-sec`, `mod-2n-sec`), never by number — the arXiv source and the published paper number
-  these 3/4.1/4.2/5.1 vs 4/5.1/5.2/6.1.
-* **wrong variant?**  **YES, for `qclaInPlace`'s Toffoli column, and it was OURS.**  `mod-2n-sec` runs
-  the **(n−1)-bit** carry circuit and stops step 1 at `i = n−2`; the old body ran `qclaCompute` /
-  `qclaComputeInv` at the FULL width n, computing the high carry `c_n` and then un-computing it.  The
-  gap was exactly `6k − 2` at `n = 2^k` — the (n vs n−1) carry-tree saving, taken twice.
-  ✅ FIXED: `qclaInPlace` is now `mod-2n-sec`'s ten steps verbatim.
-* **different cost model?**  No.  Both sides count Toffolis; `xCtrlCost 2` is frozen and Draper
-  "count[s] only Toffoli gates" (`:1044`) for the tables while quoting CNOTs and negations separately
-  in the section text, which is what the Clifford rows use.
-* **our transcription?**  **YES, for both FLAT gaps.**  Draper's out-of-place steps 2 and 5 run
-  `1 ≤ i < n` and repair `Z[0]` with a single `Z[0] ⊕= A[0]`; the old body called `qclaInitP` twice at
-  full width and let the two `i = 0` CNOTs cancel.  ✅ FIXED, and the fix EXPOSED A FIFTH DEFECT that
-  no counting could have found:
-
-## §8d THE DEFECT THE FIX UNCOVERED — AN OVER-STRONG `requires`
-
-Running Draper's step 2 from `i = 1` leaves `B[0] = v₀` instead of `u₀ ⊕ v₀`, and `qclaCarry`'s
-`requires` demanded `∀ i < n . bit(p,i) * bit(g,i) = 0` — which `p₀ = v₀`, `g₀ = u₀v₀` violates.  The
-hypothesis was **strictly stronger than the circuit needs**: `qclaPLevel` loops `1 ≤ r`, `qclaGLevel`
-reads only `B[2r+1]`, `qclaCLevel` loops `1 ≤ r`, so **`B[0]` is never read**, and
-`cFromPG(1,p,g) = bit(g,0) ⊕ (bit(p,0) * 0)` does not mention `p₀` either.  Draper says so outright —
-*"This sets B[i] = p[i,i+1] **for i > 0**"* (`:504`).  The `requires` now runs from index 1.
-**AN OVER-STRONG PRECONDITION IS INVISIBLE TO EVERY GREEN SIGNAL** — it makes theorems easier, not
-harder — and it was what had been forcing the redundant gate.  It surfaced only because the paper's
-number was written in first and the circuit had to move to meet it.
-
-## §8e WHAT IS **NOT** DONE, SAID PLAINLY
-
-1. **THE EXACT COLUMNS ARE MEASURED, NOT PROVED IN LEAN.**  `carryToff`, `oopToff`, `ipToff` and
-   `ipCliffD` agree with Draper at every width in the gadget's admitted domain on the circuit rail,
-   and the circuits are exhaustively verified semantically — but a `specCostOK` for them still needs
-   (a) the identity `Σ_{i≥1} ⌊n/2^i⌋ = n − w(n)` (`log-adder.tex:137-138`, eq. `wn-eqn`) inside
-   `SExpr.evalF`, and (b) an `unrollAsc` rule for a cell whose cost VARIES with the index.  Neither
-   existed in this file's dependencies when the lane ran.  **They are numeric agreement plus exact
-   semantics, not theorems.**
-2. `depth` / `width` / `ops` / `qubits` remain `specCostOK`-`True` for every column in this file. -/
+The QCLA `resource` lines in `CainXu2026.prog` are Draper's closed forms (`log-adder.tex`), and the
+circuit follows Draper: `qclaOutOfPlace` runs the propagate step from `i = 1` (`qclaInitP(n - 1, …)`) and
+repairs `Z[0]` with a single `CX`, and `qclaInPlace` follows `mod-2n-sec`, with the carry circuit at
+width `n − 1`. The columns are proved by `qclaCarry_R_count_parsed_holds`
+(`Loops/CarryTree.lean`), `qclaOutOfPlace_R_count_parsed_holds` (`Loops/OutOfPlace.lean`) and
+`qclaInPlace_R_count_parsed_holds` (`Loops/InPlace.lean`). As in §5, `depth`, `width`, `ops` and `qubits`
+are `True` under `specCostOK`. -/
 
 /-! ## §9 Two more welded columns — `cuccaroMAJ`, `cuccaroUMA`
 
@@ -920,5 +846,3 @@ theorem cuccaroMAJ_unelaborated_call_refuses_to_price (env : VarEnv) :
       = none := rfl
 
 end FormalRV.Audit.CainXu2026.ResourceProof
-
--- reparse-2026-08-29

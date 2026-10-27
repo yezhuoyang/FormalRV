@@ -19,16 +19,6 @@ namespace FormalRV.QEC.Parametric
 
 open FormalRV.PPM.Prog
 
-/-! ## §1. Symbolic index expressions — MOVED to `FormalRV/QParamQEC/IdxExpr.lean`.
-
-The `.qec` language owns its index algebra (owner's rule: everything for that language lives in
-`QParamQEC/`).  `IdxExpr` is a LEAF module with zero imports, so this file importing it creates no
-cycle — see that file's header.  `IdxExpr`, `IdxArrEnv`, `eval`, `fmt` and `pretty` arrive via the
-namespace `FormalRV.QEC.Parametric`, which that file still declares — only its FILE moved. -/
-
-
-
-
 /-! ## §2. The parametric QEC statement.
 
 Each PPM statement becomes ONE logical operation plus its syndrome extraction — a BOUNDED block.

@@ -59,9 +59,8 @@ because a `cuccaro_prepareConstRead` GATE exists to transplant from.  Cain–Xu'
 `Gate`-level twin (`FormalRV/Shor/Program/QCLA.lean` validates by `#guard`, not by theorem), so this
 row goes through §4 + §5 directly.  The `if` handling transfers; the transplant does not. -/
 
--- `constFlip_fold_eq` MOVED TO `Corpus.ConstPrepBasis` (2026-08-26): `cPrepConst` is
---   BYTE-IDENTICAL in `GE2021.prog`, and both papers' `mulInPlaceConst` reaches this
---   family.  Resolved below through this file's `open ... BasisConstPrep`.
+-- `constFlip_fold_eq` is in `ConstPrepBasis` (opened above as `BasisConstPrep`): `cPrepConst` is
+--   byte-identical in `GE2021.prog`, and both papers' `mulInPlaceConst` reaches this family.
 
 /-! ### §6a THE CIRCUIT — the `if` must be split BEFORE `elab_ite`
 
@@ -103,8 +102,7 @@ is exactly the shape Rail §9e's `update_writeBits_stride` docstring records
 THE CONTROL IS READ ON EVERY TRIP, THROUGH THE BAND WRITE.  `ctrlIdx ≠ addBase + i` is what makes
 that read stable; without it the `k`-th trip could read a wire an earlier trip had flipped. -/
 
--- `ctrlFlip_fold_eq` MOVED TO `Corpus.ConstPrepBasis` (2026-08-26), with
---   `constFlip_fold_eq` and for the same reason.
+-- `ctrlFlip_fold_eq` is in `ConstPrepBasis` as well, for the same reason.
 
 /-! ### §7a The circuit -/
 
@@ -120,5 +118,3 @@ theorem cPrepMasked_lower (dim ctrlIdx addBase cst n F : Nat) (env venv : List (
   cPrepMasked_lower_gen cxGadgets dim ctrlIdx addBase cst n F env venv rfl
 
 end FormalRV.Audit.CainXu2026.SemanticProof
-
--- reparse-2026-08-29

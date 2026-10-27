@@ -930,49 +930,34 @@ theorem gadgetPaper_refutes_the_missing_X (F : Nat) (c : Ctx)
   gadgetPaper_refutes_a_wrong_clifford F c 3 hn { cliff := 7 } (by decide)
 
 
-/-! ## §9 `rungCell` — closed 2026-08-25.  the `.prog` line was the suspect after all
+/-! ## §9 `rungCell`
 
-`rungCell` is `ctrl (base+1+k): Rz(base, k+1)`.  `Circ.cost?` reaches ONE arm and only one: `.ctrl`
-costs its body at one more control, and `costN? 1` on an `.Rz` is `crzCost` of the `Rz`'s OWN index
-— here `k + 1`.  Since `k + 1 ≠ 0`, `crzCost`'s `CZ` arm is UNREACHABLE from this gadget:
+`rungCell` is `ctrl (base+1+k): Rz(base, k+1)`.  `Circ.cost?` reaches one arm only: `.ctrl` costs
+its body at one more control, and `costN? 1` on an `.Rz` is `crzCost` of the `Rz`'s own index —
+here `k + 1`.  Since `k + 1 ≠ 0`, `crzCost`'s `CZ` arm is unreachable from this gadget:
 
     crzCost (k+1) = rzCost (k+2) + rzCost (k+2) + { cliff := 2 }
 
     k = 0 → rzCost 2 = { t := 1 },   twice  ⇒  { t := 2, cliff := 2 }
     k ≥ 1 → rzCost (k+2), k+2 ≥ 3           ⇒  { rot := 2, cliff := 2 }
 
-**THIS SECTION USED TO READ "THE ROW IS RIGHT AND THE COST MODEL IS WRONG".  RETRACTED.**  It
-shipped `rungCell_circuit_refutes_the_declared_rot`, now DELETED, because the statement it refuted
-is no longer in the `.prog`.  The old line was
+Under the three-rotation emission of `rzCtrlCost`'s docstring (a single `embedU` holding the
+5-leaf term `Rz(λ/2) cq ⨾ CNOT ⨾ Rz(−λ/2) ct ⨾ CNOT ⨾ Rz(λ/2) ct` — 3 `app1` + 2 `app2`), the three
+`app1`s carry the halved angle, index `k + 2`, and `rzCost` classifies by index, so the row would be
 
-    t: (if k = 0 then 3 else 0),   clifford: 2,   rot: 3
-
-and the defence was that `3` is the true EMISSION: `rzCtrlCost`'s docstring census, *"a single
-`embedU` holding the 5-leaf term `Rz(λ/2) cq ⨾ CNOT ⨾ Rz(−λ/2) ct ⨾ CNOT ⨾ Rz(λ/2) ct` — 3 `app1`
-+ 2 `app2`"*, against `crzCost`'s two rotations (the filed defect
-`crzCost-undercounts-by-one-rotation`).
-
-**THE DEFENCE DOES NOT SURVIVE `k = 0`, AND THE OLD SECTION NEVER MEASURED THAT POINT.**  The
-three `app1`s carry the HALVED angle — index `(k+1) + 1 = k + 2` — and `rzCost` classifies BY
-INDEX (that is its entire purpose).  So under the three-rotation model the row is
-
-    k = 0 → 3 × rzCost 2       = { t := 3 }    + { cliff := 2 }   ⇒  rot 0, NOT 3
+    k = 0 → 3 × rzCost 2       = { t := 3 }    + { cliff := 2 }   ⇒  rot 0
     k ≥ 1 → 3 × rzCost (k+2)   = { rot := 3 }  + { cliff := 2 }   ⇒  t   0
 
-— and the old line declared `t: 3` **and** `rot: 3` at the SAME point `k = 0`: **six
-rotation-class leaves out of a five-leaf term that has three.**  No model in this tree produces
-that number.  The line was not "the emission"; it was the emission's `k ≥ 1` arm with an
-unconditional `rot` that double-counts the `k = 0` arm.  `§9b`'s
-`the_old_line_double_counted_at_k_zero` is that argument as arithmetic.
+A line declaring `t: 3` and `rot: 3` at the same point `k = 0` therefore counts six rotation-class
+leaves out of a five-leaf term that has three (§9b, `the_old_line_double_counted_at_k_zero`).
 
-**WHAT DID NOT MOVE.**  `crzCost` and `rzCost` are frozen leaf prices — `crzCost 0 = 3` is read
-by every `CZ`/`cphase` in the tree, and the last time a `CZ` price moved it moved nineteen columns.
-This row closed with the leaf prices untouched.  The `crzCost`-vs-`rzCtrlCost` disagreement is
-REAL, is NOT repaired here, and is still shipped as arithmetic in §9c.
+`crzCost` and `rzCost` are fixed leaf prices — `crzCost 0 = 3` is read by every `CZ`/`cphase` in
+the tree — and the row is met with them.  The `crzCost`-vs-`rzCtrlCost` disagreement is real and is
+stated as arithmetic in §9c.
 
-`ops: 5` and `depth: 4` are still written against the five-leaf form and are NOT corrected here.
-`specCostOK` dispatches both to `True` — they belong to `specLayeringOK`, a separate obligation —
-so they are DECORATION in this file and no claim below rests on them.  Flagged, not repaired. -/
+`ops: 5` and `depth: 4` are written against the five-leaf form.  `specCostOK` dispatches both to
+`True` — they belong to `specLayeringOK`, a separate obligation — so no claim below rests on
+them. -/
 
 qparmspec_def rungCellR from
   "FormalRV/Examples/Primer/primer.prog" for "rungCell"

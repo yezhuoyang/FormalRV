@@ -99,10 +99,8 @@ No additional control-qubit phase is needed because P(0)|0⟩ = |0⟩ has
 no relative phase contribution. -/
 
 /-- **Controlled-Rz (controlled-phase) decomposition.** SQIRPort-namespaced
-local copy; the `{dim}`-polymorphic version
-`FormalRV.Framework.BaseUCom.controlled_Rz` was moved into the
-framework 2026-05-26 to support `QFTinv`'s replacement. Both have
-identical bodies; references inside this file go through the local
+local copy of `FormalRV.Framework.BaseUCom.controlled_Rz`, with an
+identical body; references inside this file go through the local
 copy. -/
 noncomputable def controlled_Rz {dim : Nat} (q t : Nat) (lam : ℝ) : BaseUCom dim :=
   UCom.seq (BaseUCom.Rz (lam/2) q)
@@ -376,12 +374,11 @@ theorem rotation_eq_exp_smul_ABXBXC (θ φ lam : ℝ) :
               (Complex.cos (↑θ/4)^2 - Complex.sin (↑θ/4)^2) from by ring]
     rw [h_pc2, h_phi_lam]
 
-/-! ## Step 9: `controlled_R` definition (Task 3)
+/-! ## Step 9: `controlled_R` definition
 
-The `controlled_R` definition lives in `Core/UnitaryOps.lean`
-(near `control`), whose `app1` branch uses it. We re-export
-it here via `open FormalRV.Framework.BaseUCom` (already in scope at
-the top of this file). -/
+`controlled_R` is defined in `Core/UnitaryOps.lean` (near `control`,
+whose `app1` branch uses it) and is in scope here through
+`open FormalRV.Framework.BaseUCom`. -/
 
 /-! ## Step 10: the route to `uc_eval_controlled_R_eq_pad_ctrl`
 
@@ -397,11 +394,10 @@ the control-side phase `pad_u q (rotation 0 0 ((φ+λ)/2))` is absorbed by
 
 /-! ## Step 11: helpers toward `uc_eval_controlled_R_eq_pad_ctrl`
 
-Per the user's staged plan: build the matrix-equality lift from the
-2×2 algebraic identity via reusable helper lemmas. This pass closes
-the projector-phase identities and the **control-phase absorption**
-lemma (Task 2 in the user's plan). The remaining 5-gate-collapse
-lemma (Task 3 / `pad_ctrl_circuit_collapse`) is the next block.
+The matrix-equality lift from the 2×2 algebraic identity, through
+reusable helper lemmas: the projector-phase identities and the
+**control-phase absorption** lemma here, and the 5-gate-collapse
+lemma `pad_ctrl_circuit_collapse` in the next block.
 
 `UCom.seq` order (verified by inspection of `Framework/UnitarySem.lean:1191`):
 `uc_eval (UCom.seq c₁ c₂) = uc_eval c₂ * uc_eval c₁`. Right-to-left

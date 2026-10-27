@@ -877,10 +877,10 @@ def Circ.elimCtrl (sup : Nat → GExpr) : Nat → Circ → Option Circ
 /-- The QPE skeleton: a `prim`, a `forRange` whose body is `ctrl (var "j") <Toffoli chain>`,
 then two more `prim`s.  Wires 0..3 are the work register, wire 4 is the QPE control (`j` is
 bound to it by the trivial loop `4 ..< 5`), wire 5 is the single shared ancilla. -/
--- WARNING (audit 2026-07-28): this is a ONE-ITERATION shape (`forRange "j" 4 5`) over two
--- Toffolis, with no `embed` and no arithmetic.  It reproduces exactly one structural feature of
--- `shorProgram` -- the control wire IS the loop binder -- and nothing else.  It is NOT the frozen
--- program, and `shorProgram` itself still does not compile (its `ctrl` wraps an `embed`; see §0).
+-- This is a one-iteration shape (`forRange "j" 4 5`) over two Toffolis, with no `embed` and no
+-- arithmetic.  It reproduces exactly one structural feature of `shorProgram` -- the control wire
+-- is the loop binder -- and nothing else.  It is not the frozen program, and `shorProgram` itself
+-- is refused by this pass (its `ctrl` wraps an `embed`; see §0).
 def qpeShape : Circ :=
   .seq (.seq (.prim "npar_H" [.lit 1])
              (.forRange "j" (.lit 4) (.lit 5)

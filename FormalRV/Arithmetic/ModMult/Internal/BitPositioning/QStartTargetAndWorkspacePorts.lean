@@ -129,7 +129,7 @@ theorem modmult_step_target_decode_qstart
       h_workspace h_ctrl_lt_dim h_flag_lt_dim
   exact h_tgt
 
-/-! ## Deliverable D: One-step workspace preservation. -/
+/-! ## One-step workspace preservation -/
 
 /-- **Read register invariant through install.** -/
 theorem cuccaro_read_val_through_install_mult
@@ -224,7 +224,7 @@ theorem applyNat_modmult_through_install_at_j
       rw [update_neq _ _ _ _ (Ne.symm h_ne_ctrl_j)]
       exact ih
 
-/-- **Deliverable D — One-step workspace preservation.**
+/-- **One-step workspace preservation.**
 
 After applying the step gate, the read register is 0, the top carry is
 false, the flag bit is false, and the multiplier control bit `j` is

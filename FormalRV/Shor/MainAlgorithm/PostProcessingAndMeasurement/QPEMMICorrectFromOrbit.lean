@@ -13,7 +13,7 @@ the orbit form `(1/√r) ∑ⱼ qpe_phase_state m (j/r) ⊗ βⱼ` with orthonor
 
 namespace FormalRV.SQIRPort
 
-/-- **`QPE_MMI_correct_from_orbit`** (added 2026-05-24): state-
+/-- **`QPE_MMI_correct_from_orbit`**: state-
 factorization conditional form of `QPE_MMI_correct`. Given an
 orthonormal eigenstate family `β j` (for the unmeasured register) and
 the orbit-state superposition shape
@@ -76,7 +76,7 @@ theorem QPE_MMI_correct_from_orbit
     mul_le_mul_of_nonneg_left h_sum_ge (by positivity)
   linarith
 
-/-- **`QPE_MMI_correct_from_orbit_state_eq`** (added 2026-05-24):
+/-- **`QPE_MMI_correct_from_orbit_state_eq`**:
 the state-equality form of `QPE_MMI_correct_from_orbit`. Given an
 `actual_state` at the natural `Matrix (Fin (2^(m+q))) (Fin 1) ℂ`
 type and an equality hypothesis showing that this state is exactly
@@ -113,7 +113,7 @@ theorem QPE_MMI_correct_from_orbit_state_eq
   rw [h_state]
   exact QPE_MMI_correct_from_orbit k h_k_lt h_r_pos h_s_lt β h_orth
 
-/-- **`QPE_MMI_correct_from_Shor_orbit_state`** (added 2026-05-24):
+/-- **`QPE_MMI_correct_from_Shor_orbit_state`**:
 the Shor-shaped wrapper around `QPE_MMI_correct_from_orbit_state_eq`.
 Takes the Shor-specific parameters and `BasicSetting`/`ModMulImpl`/
 well-typed hypotheses (mirroring `QPE_MMI_correct`'s signature), plus
@@ -161,9 +161,8 @@ theorem QPE_MMI_correct_from_Shor_orbit_state
   exact QPE_MMI_correct_from_orbit_state_eq k h_k_lt h_r_pos h_s_lt
     β h_orth actual_state h_state
 
-/-- **`QPE_MMI_correct_assuming_orbit_factorization`** (added
-2026-05-24): the maximal closure of the QPE_MMI_correct axiom that
-this codebase currently supports.
+/-- **`QPE_MMI_correct_assuming_orbit_factorization`**: the maximal closure of the QPE_MMI_correct
+axiom that this codebase currently supports.
 
 Replaces the entire QPE semantic chain with a SINGLE existential
 hypothesis `h_orbit_exists`: "there exist orthonormal eigenstates β

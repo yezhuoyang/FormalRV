@@ -342,7 +342,7 @@ theorem unaryQROM_elab_cost {aenv : ArrEnv} (tb : Nat → Nat)
       simp only [qromCost, qromLeafSum_succ, Option.some_inj, Cost.mk.injEq, hpp]
       and_intros <;> first | trivial | omega
 
--- §15 — the recursive column, circuit half (2026-08-25)
+-- §15 — the recursive column, circuit half
 #print axioms unaryQROMSegCoh_defines
 #print axioms qrom_subst
 #print axioms qrom_leaf_cost
@@ -645,7 +645,7 @@ theorem unaryQROMSegCoh_refutes_a_table_blind_cost (dim dv Wv base tOff : Nat) (
   simp only [qromCost] at h2
   omega
 
--- §15a/b/c — the recursive column, spec half and weld (2026-08-25)
+-- §15a/b/c — the recursive column, spec half and weld
 #print axioms evalF_app4_unfold
 #print axioms toffQROM_value
 #print axioms measQROM_value

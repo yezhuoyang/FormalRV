@@ -2,16 +2,18 @@ import FormalRV.QParamPPM.HLoopEncapsulation
 import FormalRV.QParamSpec.QParam.QParamMeaning
 
 /-!
-# THE JUNK IS INVISIBLE TO `forgetRest`
+# The `H`-loop junk is invisible to `forgetRest`
 
-The Σ-arm of a spec (`satisfiesKetStab`) compares two states only AFTER `forgetRest` over the
+This module proves that `forgetRest` over a spec's rest wires absorbs the junk of a compiled `H`
+loop (`forgetRest_hLoopJunk`), so the Σ-arm of the compiled program is the Σ-arm of the source.
+
+The Σ-arm of a spec (`satisfiesKetStab`) compares two states only after `forgetRest` over the
 rest wires `rs` — every wire the `ensures` does not name.  The PPM lowering of an `H` loop
 (`hLoop_lowers`) equals the source channel up to the junk
-`junkFoldL (hCellJ dim A R) (List.range n) id`, which acts only on the loop's PRIVATE wires
-(rotation ancillas `A i j`, records `R i m`) — all of which lie in `rs`.  This file proves that
-`forgetRest rs` absorbs that junk, so the Σ-arm of the compiled program is the Σ-arm of the source.
+`junkFoldL (hCellJ dim A R) (List.range n) id`, which acts only on the loop's private wires
+(rotation ancillas `A i j`, records `R i m`) — all of which lie in `rs`.
 
-Owner's rule: no reasoning about `2^k` branches.  Every fact is local to ONE leaf and composed:
+No reasoning is done about `2^k` branches.  Every fact is local to one leaf and composed:
 
 | step | what it says |
 |---|---|
@@ -19,7 +21,7 @@ Owner's rule: no reasoning about `2^k` branches.  Every fact is local to ONE lea
 | `forgetRest_conjBy_pad_clean` | the same through a whole `forgetRest` containing `A` |
 | `forgetRest_conjBy_padX_mem` | `forgetRest` is blind to an `X` on any of its wires |
 | `junkWeight_sum` | the two Kraus weights of the `X_A`-measurement of `|Y+⟩` sum to `1` |
-| `forgetRest_qrJunk` | ONE quarter-rotation's junk is absorbed |
+| `forgetRest_qrJunk` | one quarter-rotation's junk is absorbed |
 | `forgetRest_hCellJ` | the `H` cell's three junks are absorbed |
 | `forgetRest_junkFoldL` | the generic fold |
 | `forgetRest_hLoopJunk` | the loop's junk is absorbed, from `LoopWires` |

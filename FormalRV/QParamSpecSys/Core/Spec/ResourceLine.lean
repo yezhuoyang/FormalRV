@@ -357,29 +357,27 @@ def paramsOfMachine (M : FormalRV.System.Machine.Machine) : SysParams :=
     magicLatencyNs := M.factoryPeriodCycles * M.cycleTimeNs,
     frameUpdateNs := M.gate1qNs }
 
-/-! ### Three supply keys were removed by the owner, 2026-09-04, and the reason is in
-`Machine.lean` ITSELF.**
+/-! ### Three `Machine` fields are not supply keys
 
 `decoderService`, `syndromeBandwidth` and `routingBandwidth` each carry the same annotation on their
-own declaration:
+own declaration in `Machine.lean`:
 
     /-- OURS, not the papers': checks per cycle the decoder retires. -/
     /-- OURS: checks per cycle the readout link carries. -/
     /-- OURS: corridors open at once. -/
 
-They are this repository's inventions, not quantities either paper states, and a `machine { … }`
-block projecting them invited every listing to be judged against three numbers nobody derived.  The
-owner's instruction is that the block carry only supply the papers actually name.
+They are this repository's quantities, not ones either paper states, so the `machine { … }` block
+carries only the supply the papers name and a listing is not judged against them.
 
-WHAT THIS COSTS, STATED RATHER THAN HIDDEN.  `machineFits` now compares three axes instead of six,
-so a listing oversubscribing the decoder farm or the readout link is no longer refused — it is
-simply not asked.  `Schedule.capOf` returns `none` for those axes, so `Schedule.unboundedAxes`
-reports **3**, and the area half of `Bounds.lowerBound` loses three of its five constraints.  A
-lower bound over fewer axes is still a lower bound (it can only get SMALLER), so nothing becomes
-unsound — it becomes weaker, and `unboundedAxes` is the companion that says by how much.
+What this costs.  `machineFits` compares three axes, not six, so a listing oversubscribing the
+decoder farm or the readout link is not refused — it is not asked.  `Schedule.capOf` returns
+`none` for those axes, so `Schedule.unboundedAxes` reports 3, and the area half of
+`Bounds.lowerBound` uses two of five constraints.  A lower bound over fewer axes is still a lower
+bound (it can only get smaller), so it is weaker, not unsound, and `unboundedAxes` says by how
+much.
 
-THE `Machine` FIELDS SURVIVE.  Other modules read them; what is retired is their PROJECTION into
-the artifact, which is the only place they were being used to judge a listing. -/
+The `Machine` fields remain; other modules read them.  Only their projection into the artifact is
+absent. -/
 
 /-- The supply a `Machine` offers, in the `machine { … }` block's own keys.
 

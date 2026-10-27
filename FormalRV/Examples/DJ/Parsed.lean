@@ -472,14 +472,12 @@ theorem dj_R_depth_parsed_holds (dim : Nat) (env : VarEnv)
 
 /-! ## §V What this binding does not claim
 
-`dj_A` (`DJ.lean:499`) has THREE clauses; the parsed `ensures` expresses TWO.  The third — `A3`,
-the honesty clause that the target is *not* `|0⟩` — is a NEGATIVE claim, and no `ensures` writer can
-state one.  So `dj_A_parsed` is strictly weaker than `dj_A`, and this file BINDS the two rather
-than renaming one to the other.
-
-THE HONEST CONSEQUENCE: under the law, `A3` needs a `.prog` line of its own before it can be an
-obligation at all.  `GRAMMAR.md` has no negative-assertion form, so that is a question for the
-owner (rule R3: no new spec syntax without approval) — not something to invent here. -/
+`dj_A` (`Examples/DJ/GadgetSpec.lean`) has three clauses; the parsed `ensures` expresses two.  The
+third — `A3`, the clause that the target is *not* `|0⟩` — is a negative claim, and no `ensures`
+writer can state one.  So `dj_A_parsed` is strictly weaker than `dj_A`, and this file binds the two
+rather than renaming one to the other.  `A3` would need a `.prog` line of its own to be an
+obligation, and `GRAMMAR.md` has no negative-assertion form (new spec syntax needs the owner's
+approval, rule R3). -/
 
 /-! ## §F The gadget frame obligation — `spec djOracle:` of `FormalRV/Examples/DJ/DJLegacy.spec`
 

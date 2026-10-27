@@ -309,22 +309,21 @@ theorem lookup_resource_refutes_a_table_blind_cost (dim : Nat) (tbl : List Nat)
 
 /-! ## §V What this file does not claim
 
-**`toffdepth` IS PARSED AND NOT PROVED.**  `FormalRV.Examples.Lookup.Spec.lookupRdepth` asserts
-`toffoliDepth = 2^d − 1` and `maxLayerWidth ≤ 1` on the real `lookupElab`, and NOTHING in the tree
-discharges it: `FormalRV/QParamSpec/LookupDepth.lean` builds the missing scheduler rung (`RippleC`, a
-Clifford that CARRIES the frontier) and proves `Ripple` cannot do Lookup — but it stops at a
-three-operation demonstration, not at the unary tree.  So this file leaves `specLayeringOK` for the
-`toffdepth` key OPEN, and says so rather than shipping a `toffdepth` no one checks.
+`toffdepth` is parsed and not proved.  `FormalRV.Examples.Lookup.Spec.lookupRdepth` asserts
+`toffoliDepth = 2^d − 1` and `maxLayerWidth ≤ 1` on the real `lookupElab`, and nothing in the tree
+discharges it: `FormalRV/Examples/Lookup/Depth.lean` builds the scheduler rung (`RippleC`, a
+Clifford that carries the frontier) and proves `Ripple` cannot do Lookup, but does not reach the
+unary tree.  So this file leaves `specLayeringOK` for the `toffdepth` key open.
 
-**`assumes`/`ensures` ARE NOT PORTED.**  Lookup's `ensures` is a SUPERPOSITION over table rows
-(`Σ k < 2^d . α(k) * (|k⟩ ⊗ |xorLow(W, y, T[k])⟩ ⊗ |0⟩ ⊗ |1⟩)`), and `Lookup.lean`'s own
-`lookup_S` is a MIXTURE — `specTriple`'s general-ket branch demands a RANK-ONE `v * vᴴ`.  That is a
-language gap, not a proof gap; the `define`s the two lines need (`xorLow`, `posAt`, `posSeg`) ARE
-parsed above, so the port is blocked only on the meaning function.
+`assumes`/`ensures` are not ported.  Lookup's `ensures` is a superposition over table rows
+(`Σ k < 2^d . α(k) * (|k⟩ ⊗ |xorLow(W, y, T[k])⟩ ⊗ |0⟩ ⊗ |1⟩)`), while the program's output is a
+mixture over record patterns (`lookupS_recorded`) and `specTriple`'s general-ket branch demands a
+rank-one `v * vᴴ`.  That is a language gap, not a proof gap; the `define`s the two lines need
+(`xorLow`, `posAt`, `posSeg`) are parsed above, so the port is blocked only on the meaning function.
 
-**THE TWO GADGETS CARRY NO SPEC BLOCK.**  `unaryQROMCoh` and `unaryQROMSegCoh` have `resource`
-lines in `FormalRV/QParamSpec/QParam/Lookup.prog`; they are not ported, because neither has a per-gadget cost lemma
-in `LookupResource.lean` to weld to — that file proves the cost of the WHOLE tree by induction
-(`seg_ConvC`) on the symbolic rail, never a standalone `unaryQROMSegCoh` `Cost`. -/
+The two gadgets carry no spec block.  `unaryQROMCoh` and `unaryQROMSegCoh` have `resource` lines in
+`FormalRV/QParamSpec/QParam/Lookup.prog`; they are not ported, because neither has a per-gadget cost
+lemma in `Examples/Lookup/Resource.lean` to tie to — that file proves the cost of the whole tree by
+induction (`seg_ConvC`) on the symbolic rail, never a standalone `unaryQROMSegCoh` `Cost`. -/
 
 end FormalRV.Examples.Lookup.Parsed

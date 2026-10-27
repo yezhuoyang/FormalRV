@@ -70,14 +70,11 @@ def roLoop : Circ :=
 theorem ro_is_the_parse :
     (GadgetEnv.find geGadgets "readout").map (·.body) = some roLoop := rfl
 
-/-! ### §4b The row — relocated 2026-08-31
+/-! ### §4b The row
 
-`readout_correct` proved the OLD `ensures` (quantum band only) through a `BitAt` route whose
-hypothesis EXCLUDED the record slots (`hq : q ≠ cb + x`) — so it cannot be extended to the repaired
-column, by construction.  The row is now proved in
-`FormalRV/Audit/GidneyEkera2021/Semantic/ReadoutOutcomes.lean` from the loop's CHANNEL, which
-carries the record slots as ordinary wires; and the Born column falls out of the SAME support fact.
--/
+The row is proved in `Semantic/Readout/Outcomes/ReadoutOutcomes.lean` from the loop's channel,
+which carries the record slots as ordinary wires; the Born column follows from the same support
+fact. -/
 
 /-! ### §4c The three `define`s `regWidth` stands on
 
@@ -93,5 +90,3 @@ They are rewritten into the evaluations below exactly as before. -/
 CainXu2026's `cxExpMeasure` also copies it to a register. -/
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
-
--- reparse-2026-08-29

@@ -61,20 +61,17 @@ theorem gidney_adder_forward_faithful_full_reverse_correct
         * f_to_vec dim f = f_to_vec dim f
   rw [hinv, Matrix.one_mul]
 
-/-! ## Full adder structural unfolding theorem (Iter 87, 2026-05-12)
+/-! ## Full adder structural unfolding theorem
 
-    Compose the three per-leg correctness theorems
-    (Iter 80 forward, Iter 85 final CX, Iter 86 reverse) via
-    `gate_seq_acts_on_basis` to give a **structural unfolding** of
-    the full adder's action on basis states.
+    Compose the three per-leg correctness theorems (forward, final CX,
+    reverse) via `gate_seq_acts_on_basis` to give a structural
+    unfolding of the full adder's action on basis states.
 
-    The unfolding **stops just before the reverse step**, leaving
+    The unfolding stops just before the reverse step, leaving
     `uc_eval(reverse) * f_to_vec(cx_post(forward_post f))` on the
-    RHS. To convert this to a final closed-form post-state, one
-    would need to express how the reverse cascade acts on the
-    cx-modified state — which depends on the arithmetic
-    interpretation (a + b mod 2^n on the target register). That
-    closed-form is the **Iter 88-89 capstone** task. -/
+    RHS. The closed-form post-state of the reverse cascade on the
+    cx-modified state (a + b mod 2^n on the target register) is not
+    derived in this file. -/
 
 /-- **Full faithful adder structural unfolding** on classical basis
     states. The action of `gidney_adder_full_faithful_no_measurement`

@@ -38,9 +38,9 @@ theorem update_input_F_controlIdx_false_eq_F
     exact (cuccaro_input_F_at_controlIdx_outside_eq_false bits x controlIdx hx hcontrol_out).symm
   · rw [update_neq _ _ _ _ hq]
 
-/-! ## Deliverable C: control=false candidate state_eq. -/
+/-! ## control=false candidate state_eq -/
 
-/-- **HEADLINE Deliverable C — control = false state equality for the
+/-- **control = false state equality for the
 controlled mod-N add candidate.** -/
 theorem sqir_style_controlledModAddConst_candidate_control_false_state_eq
     (bits N c x controlIdx : Nat)
@@ -105,7 +105,8 @@ theorem sqir_style_controlledModAddConst_candidate_control_false_state_eq
     simp [Nat.add_zero]
   rw [h_stage3]
   -- Stage 4: ctrlCompare with input[controlIdx]=false → identity on F.
-  -- Use Tick 67's theorem, bridging F ↔ update F controlIdx false.
+  -- Use `sqir_controlledCompareConst_at_control_false_on_input_F_eq_id_fun`,
+  -- bridging F ↔ update F controlIdx false.
   have h_stage4 : Gate.applyNat (sqir_controlledCompareConst bits 2 c controlIdx 1)
         (cuccaro_input_F 2 false 0 x) = cuccaro_input_F 2 false 0 x := by
     rw [show cuccaro_input_F 2 false 0 x

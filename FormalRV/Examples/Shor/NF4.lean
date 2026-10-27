@@ -86,19 +86,17 @@ theorem ofPost_at_zero (a N m : Nat) :
 
 /-! §B  Reading the record band off the input state.
 
-**THE HYPOTHESIS IS `LayoutOK`, NOT `shor_W` — CHANGED 2026-08-16, AND ON PURPOSE.**  The Born
-read-off consumes exactly three of `W`'s clauses (`W1`'s `0 < bits` and `W4`'s two bounds).  Since
-`W6` now EXCLUDES the degenerate base, a lemma stated on `shor_W` could no longer be applied AT the
-excluded point — and the whole value of §F is that it exhibits what was excluded, with its Born
-number intact.  Weakening the hypothesis to what the proof uses is also `read-the-hypothesis-the-
-proof-uses` hygiene: nothing here needs `Order`, `a`, `ainv` or `N`. -/
+The hypothesis is `LayoutOK`, not `shor_W`.  The Born read-off consumes exactly three of `W`'s
+clauses (`W1`'s `0 < bits` and `W4`'s two bounds).  `W6` excludes the degenerate base, so a lemma
+stated on `shor_W` could not be applied at the excluded point, and §F exhibits that point with its
+Born number.  Nothing here needs `Order`, `a`, `ainv` or `N`. -/
 
 /-- The three `W` clauses the record-band read-off actually consumes. -/
 def LayoutOK (dim : Nat) (env : VarEnv) : Prop :=
   0 < look env "bits"
   ∧ look env "m" + arithWidth (look env "bits") ≤ look env "rec"
-  -- 2026-08-18: the record band is `[rec+m, rec+2m)`, so containment needs the
-  -- second `+ m`.  This is `shor_W`'s W4 verbatim; `layoutOK_of_W` still just projects.
+  -- The record band is `[rec+m, rec+2m)`, so containment needs the second `+ m`.  This is
+  -- `shor_W`'s W4 verbatim; `layoutOK_of_W` just projects.
   ∧ look env "rec" + look env "m" + look env "m" ≤ dim
 
 theorem layoutOK_of_W (dim : Nat) (env : VarEnv) (hw : shor_W dim env) : LayoutOK dim env :=
@@ -258,10 +256,9 @@ theorem shor_S_cskip_iff (dim : Nat) (env : VarEnv) (hw : shor_W dim env) :
     rw [hone, div_le_one hpowpos]
     exact le_trans kappa_le_one hpow
 
-/-! §F  **THE EXCLUDED CONFIGURATION, EXHIBITED.**  A narrowing of a precondition is only honest
-if you can say what it threw away.  This is it, in full, with the Born number it scored. -/
+/-! §F  **The excluded configuration, exhibited**, in full, with the Born number it scores. -/
 
-/-- The point `W6` excludes.  It was `W`-ADMITTED before 2026-08-16 — that is the defect. -/
+/-- The point `W6` excludes: it satisfies `W1`–`W5`. -/
 def witnessEnv : VarEnv :=
   [("m", 3), ("bits", 2), ("N", 2), ("a", 1), ("ainv", 1), ("rec", 14)]
 
@@ -273,9 +270,8 @@ theorem witnessEnv_is_degenerate : look witnessEnv "a" % look witnessEnv "N" = 1
     failing for some second reason.  ⇒ `W6` is SEPARATING: `W1`–`W5` do not imply it. -/
 theorem witnessEnv_satisfies_W1_through_W5 :
     0 < look witnessEnv "m" ∧ 0 < look witnessEnv "bits"
-    -- 2026-08-20: the bound `r < 2^m` came in with the `.prog`-sourced `W` (`SProp` has only
-    --    BOUNDED quantifiers).  Carried here too, so "clears every OTHER clause" stays TRUE of
-    --    `shor_W` as it now stands rather than of the version it had in 2026-08-16.
+    -- The bound `r < 2^m` is the one the parsed `W` carries (`SProp` has only bounded
+    -- quantifiers), so "clears every other clause" is true of `shor_W` as stated.
     ∧ (∃ r : Nat, r < 2 ^ look witnessEnv "m" ∧
           FormalRV.Arithmetic.BasicSettingRelaxed (look witnessEnv "a") r
             (look witnessEnv "N") (look witnessEnv "m") (look witnessEnv "bits"))
@@ -381,30 +377,12 @@ theorem shorSpec_nRefutedFilled_carries_the_circuit
       ∧ (shorSpec_nRefutedFilled hLow hLoops hS hA hR hRd hN).N_refuted = shor_N_refuted_holds :=
   ⟨rfl, rfl⟩
 
-/-! §H  ✅**THE RECORD IS NO LONGER UNINHABITABLE — THE FIFTH SLOT IS OPEN, NOT FALSE.** -/
+/-! §H  The fifth slot is open.
 
-/-! **`shorSpec_fifth_slot_is_unfillable` AND `no_shorSpec_can_be_assembled` ARE RETRACTED,
-2026-08-20.**  Both were `_ → False` off `Shor.lean`'s `shor_R_holds_is_false`, and that theorem is
-gone because the clauses it refuted are gone.
-
-**THE HISTORY IS THE CONTENT, SO IT IS KEPT.**  The residual was re-attributed THREE times, and
-only the third attribution survived contact with the repair:
-
-| date | verdict | fate |
-|---|---|---|
-| 2026-08-16 | the PROGRAM is at fault (a 3-controlled `X` is not emittable) | WITHDRAWN — `Gate` is not the correctness rail's target set |
-| 2026-08-16 (2) | the COST MODEL is at fault (`xCtrlCost`'s DOMAIN) | RIGHT — repaired 2026-08-20, `GateLang` §9a |
-| 2026-08-20 | the SPEC is at fault (`R2`/`R3` price the UNCONTROLLED multiplier) | RIGHT — repaired 2026-08-20, `Shor.lean` §6 |
-
-⇒ what these two theorems asserted — *"`shorSpec` cannot be assembled, ever, and here is the slot"* —
-is FALSE of the current spec.  Restating them would be restating a refuted claim; weakening them to
-"`hR` is still open" would be a `Prop` with no content, since every unfilled argument is open by
-definition.  They are deleted, and the numbers that justified them survive in `Shor.lean` §9a as
-`shor_R_count_uncontrolled_is_false`.
-
-**WHAT IS STILL TRUE AND MUST NOT BE READ AS CLOSED.**  `shor_R_holds` is UNPROVED.  §11's
-4 320-environment sweep and `shor_R_count_controlled_holds_at_pin` are evidence of satisfiability;
-`shor_R_count` is a `∀ env` and neither is a proof of it. -/
+`shor_R_holds` is not proved.  `GadgetSpec.lean` §11's 4 320-environment sweep and
+`shor_R_count_controlled_holds_at_pin` are evidence that it is satisfiable; `shor_R_count` is a
+`∀ env` and neither is a proof of it.  The uncontrolled `R2`/`R3` forms are refuted by
+`shor_R_count_uncontrolled_is_false` (`GadgetSpec.lean` §9a). -/
 
 #print axioms ofPost_at_zero
 #print axioms shor_S_cskip_iff

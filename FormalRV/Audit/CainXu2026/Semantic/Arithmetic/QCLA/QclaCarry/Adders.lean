@@ -5,12 +5,12 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCarry.CarryTree
 
 `qclaCompute = InitG ; InitP ; Carry` lowered (`qclaInitG_lower_gate`, `qclaInitP_lower_gate`) and
 what it computes (`cmpP`, `cmpG`, `cPG_cmp_eq_carryAtB`); the value chains for `carryAt` and
-`carryWord` (`cx_carryAt_value`, `cx_carryWord_value`); its row, weld and witness, and the wire the
-`requires` column was missing. `qclaComputeInv`, the three stages reversed
-(`qclaComputeInv_lower`); `qclaOutOfPlace`, whose row ensures `|u + v⟩`; `qclaInPlace`, eight
-stages lowered (`qclaInPlace_lower`), with the width idiom `lgIn` and the complemented sum, and its
-row ensuring `|(u + v) % 2^n⟩` on the operand band; and the adder as the identity on an all-zero
-block.
+`carryWord` (`cx_carryAt_value`, `cx_carryWord_value`); the parsed blocks `cxComputeReq`,
+`cxComputeInvReq`, `cxOutOfPlaceReq` and `cxInPlaceReq`, and why their `requires` column separates the
+operand bands from the whole `qz` band. `qclaComputeInv`, the three stages reversed
+(`qclaComputeInv_lower`); `qclaInPlace`, eight stages lowered (`qclaInPlace_lower`), with the width
+idiom `lgIn` (`lgIn_bounds`) and the complemented sum `ipW`. The rows themselves are not proved in this
+module.
 -/
 
 set_option autoImplicit false
@@ -365,51 +365,23 @@ bands — so unlike §21 there is no second encoding to build and no `funext` ov
 qparmspec_def cxComputeReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaCompute"
 
-/-! ## §35 **THE `qclaCompute` ROW**
+/-! ## §37 The `requires` column covers the whole `qz` band
 
-Same driver as §23.  THE FUEL IS `F + (2n + 2)`, AND IT IS THE `carryWord` CHAIN THAT SETS IT
-(§33): `xorN` would have been happy with `n + 1`.  A writer's values are all read at the SAME fuel
-as its bands, so the whole row is priced by its most deeply nested `define`. -/
+`qclaInitG` writes the band `q[qz + 1, qz + n + 1)`, and for that band
+`∀ i < n . ∀ j < n . qX + st*i ≠ qz + j + 1` is the right separation.  Four blocks own the
+carry-in, so their `qz` band is one wire wider, `q[qz, qz + n + 1)`, and their `requires` say
+`∀ j < n + 1 . … ≠ qz + j` and `∀ i < n + 1 . qz + i ≠ qx + j`, the form the callers
+`qclaOutOfPlace`/`qclaInPlace` state.
 
-/-! ## §36 The weld and the witness for `qclaCompute`
+The separation is needed for the row to be true, not only provable.  Two bands demanding opposite
+bits at one wire make `Writer.proj` a product containing `proj w true * proj w false = 0`, so the
+whole projector vanishes and `satisfiesWriter` reads `0 = ρ`
+(`BasisRail.satisfiesWriter_wire_collision_forces_zero`).  For example, `qb + st*0 = qz + 0` would
+force `p`'s bit 0 to `false` in the `assumes` (the `|2g⟩` band is written last), while the
+`ensures` demands both `bit(p,0)` and `bit(cWordPG …, 0) = false` there.
 
-§35 is about `computeGate`.  THE WELD is what says `computeGate` is the circuit the `.prog`
-actually elaborates to — without it the row would be a true theorem about a Lean definition. -/
-
-/-! ## §37 The `requires` column was one wire short — what was wrong and why
-
-`qclaInitG` writes the band `q[qz + 1, qz + n + 1)`, and for THAT band
-`∀ i < n . ∀ j < n . qX + st*i ≠ qz + j + 1` is exactly right.  Four blocks whose `qz` band is one
-wire WIDER — `q[qz, qz + n + 1)`, because they own the carry-IN — copied the clause verbatim, and
-so never separated their operand bands from `qz + 0`.  A second copy of the same slip left
-`∀ i < n . ∀ j < n . qz + i ≠ qx + j` one wire short at the TOP of the same band.
-
-THAT IS NOT A MISSING CONVENIENCE — IT MAKES THE ROW **FALSE**, NOT MERELY UNPROVABLE.  Two
-bands demanding opposite bits at one wire make `Writer.proj` a PRODUCT containing
-`proj w true * proj w false = 0`, so the whole projector vanishes and `satisfiesWriter` reads
-`0 = ρ`.  `BasisRail.satisfiesWriter_wire_collision_forces_zero` is that argument, machine-checked
-and general.  Concretely: `qb + st*0 = qz + 0` forces `p`'s bit 0 to `false` in the `assumes`
-(the `|2g⟩` band is written last), while the `ensures` demands both `bit(p,0)` and
-`bit(cWordPG …, 0) = false` there.
-
-THE ARTIFACT IS REPAIRED: all four blocks now say `∀ j < n + 1 . … ≠ qz + j` and
-`∀ i < n + 1 . qz + i ≠ qx + j`, which is the form `qclaOutOfPlace`/`qclaInPlace`
-— the CALLERS — had been stating all along.  The file was inconsistent with itself.
-NO PROVED ROW MOVES: §23/§28/§35 were always stated with the honest `∀ j ≤ n` hypotheses, so the
-repair CLOSES the gap between what the rows consume and what the blocks promise rather than
-changing either.
-
-THE REMAINING GAP, NAMED: a row's hypotheses are still written by hand beside the block instead
-of being DERIVED from `SpecBlock.pre`, so nothing but this section stops the two drifting again.
-Deriving them needs `SProp'.holds` elimination lemmas and is a corpus-wide change, not a CainXu
-one. -/
-
-/-! ## §38 `qclaComputeInv` — the second encoding, and the composite's frame
-
-THE INVERSE ROW IS THE ONE THAT NEEDS `computeGate_enc` (a `BasisFn` equality at EVERY wire),
-where §35 needed only the CELLS: its `act` is `computeInvGate` applied to the POST encoding, and
-the only cheap way to know that state is to say the forward circuit produced it.  §21 is the same
-argument one band narrower. -/
+A row's hypotheses are written by hand beside the block, not derived from `SpecBlock.pre`;
+deriving them needs `SProp'.holds` elimination lemmas. -/
 
 /-! ## §39 `qclaComputeInv` — the three stages reversed
 
@@ -468,24 +440,17 @@ qparmspec_def cxComputeInvReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
     CX(qa, qz)                                  repairs bit 0, which `qclaInitP` never touched
     qclaInitP(n - 1, qa + st, qb + st, st)      qb ⟵ v again
 
-⭐ **THIS IS THE ROW THE WHOLE LANE WAS FOR**: `ensures |u + v⟩`, a real addition, not a word named
-after one.  §32's value chain gave `carryWord`; `CarryAddBridge` is what says that word IS the
-ripple carry, and therefore that `c_j ⊕ u_j ⊕ v_j` IS `testBit (u + v) j`.
+Its row `ensures |u + v⟩`.  §32's value chain gives `carryWord`, and `CarryAddBridge` says that
+word is the ripple carry, so that `c_j ⊕ u_j ⊕ v_j` is `testBit (u + v) j`.
 
-THE `CX(qa, qz)` IS NOT AN AFTERTHOUGHT.  `qclaInitP` runs from index 1, so `qb` bit 0 keeps
-`v₀` and never becomes `u₀ ⊕ v₀`; this single CX is where `u₀` finally reaches the sum, and it is
-the whole reason the artifact's `ensures` on `qclaCompute` says `xorN(n, u − u%2, v)`. -/
-
-/-! ## §42 What `qclaOutOfPlace` computes
-
-**THE SUM BIT IS `c ⊕ u ⊕ v` AND THE TOP BIT IS THE CARRY-OUT** — `CarryAddBridge` is where
-those become `Nat.testBit (u + v)`, and it does so by meeting `Adder.carry`, which the Arithmetic
-rail already tied to addition.  NO NEW ARITHMETIC HAPPENS HERE. -/
+`qclaInitP` runs from index 1, so `qb` bit 0 keeps `v₀` and never becomes `u₀ ⊕ v₀`; the single
+`CX(qa, qz)` is where `u₀` reaches the sum, and it is why the artifact's `ensures` on
+`qclaCompute` says `xorN(n, u − u%2, v)`. -/
 
 /-! ## §43 **THE `qclaOutOfPlace` ROW** — `ensures |u + v⟩`
 
-THE FUEL DROPS BACK TO `F + 2`.  §35 needed `F + (2n + 2)` because its `ensures` named
-`carryWord`; this one names `u + v`, which is an SExpr `add` and costs no fuel at all.  ⇒ A ROW'S
+THE FUEL DROPS BACK TO `F + 2`.  `qclaCompute`'s row needs `F + (2n + 2)` because its `ensures`
+names `carryWord`; this one names `u + v`, which is an SExpr `add` and costs no fuel at all.  ⇒ A ROW'S
 FUEL IS A PROPERTY OF ITS `ensures` TEXT, NOT OF ITS CIRCUIT — the circuit here is strictly bigger
 than `qclaCompute`'s. -/
 
@@ -666,30 +631,9 @@ theorem testBit_ipW (n s i : Nat) :
     Nat.testBit (ipW n s) i = xor (Nat.testBit s i) (decide (i < n - 1)) := by
   rw [ipW, Nat.testBit_xor, Nat.testBit_two_pow_sub_one]
 
-/-! ## §46 WHAT `qclaInPlace` COMPUTES — one encoding equality, eight stages
-
-⭐ **THE ANSWER IS ALREADY THERE AFTER STAGE 4.**  Stages 5–8 exist only to clear `qz`, and they
-must do it WITHOUT `v`, which stage 4 overwrote.  §7 of `CarryTreeBasis` is why that is possible;
-here it is spent, once, in `hZW`.
-
-STAGE 7 IS THE ONLY ONE THAT CANNOT BE TRACKED BAND BY BAND.  `computeInvGate` is known only
-through `computeInv_cancels`, which is an equality of WHOLE STATES — so this proof must produce a
-full `BasisFn` equality (`hC`) at that point, and that is why every intermediate needs an `off`
-fact and not just four band facts. -/
-
 /-! ## §47 The `qclaInPlace` row — `ensures |(u + v) % 2^n⟩` on the operand band -/
 
 qparmspec_def cxInPlaceReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaInPlace"
-
-/-! ## §48 The adder is the identity on an all-zero block
-
-⭐ **THIS IS WHAT MAKES A RUNWAY LOOP TRACTABLE WITHOUT A FRAME LEMMA.**  `qclaRunwayAdd` runs the
-piece adder on EVERY piece, but its row names only ONE piece's bands — and `basisOf` pads every
-wire the writer does not name with `|0⟩`.  So every OTHER trip runs on a block that is entirely
-zero, where the adder computes `(0 + 0) mod 2ⁿ = 0` and writes back what was already there.
-
-No frame lemma, no locality argument: the other trips are literally the identity ON THIS INPUT,
-which `ascGate_only_trip` then turns into "the loop IS its `p`-th trip". -/
 
 end FormalRV.Audit.CainXu2026.SemanticProof

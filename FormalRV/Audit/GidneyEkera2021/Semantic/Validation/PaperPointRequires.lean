@@ -60,8 +60,8 @@ def recSlots : Nat :=
 
 /- `dim` is `ctrl + 1 + recSlots + 2·2^64 + 1`: above the data region `[0, ctrl + 1 + recSlots)`
 the lowered artifact gets a pool of `2^64` sites and then `2^64` record slots (`layout_satisfiable`).
-The parsed `requires` only bound `dim` from below. Until 2026-10-10 `dim` was the data region's end,
-which made the layout premises of `Compilation.artifact_meets_spec_e2e` contradictory. -/
+The parsed `requires` only bounds `dim` from below; with `dim` at the data region's end the layout
+premises of `Compilation.artifact_meets_spec_e2e` would be contradictory. -/
 /-- every parameter of `ge2021Ideal` that its `requires` reads -/
 def params : List (String × Nat) :=
   [("dim", 46607 + 1 + recSlots + 2 * 2 ^ 64 + 1), ("bits", 2048), ("cm", 38),

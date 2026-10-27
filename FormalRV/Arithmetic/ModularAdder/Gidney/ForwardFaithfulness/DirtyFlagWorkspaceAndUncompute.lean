@@ -63,7 +63,7 @@ theorem modAddConstGate_dirtyFlag_after_three_steps_eq
   rw [Gate.applyNat_CX]
   rw [h_input_at_flag, h_input_at_tbits, h_y_high_bit, Bool.false_xor]
 
-/-- **Tick 3 HEADLINE — dirty-flag workspace theorem**.  The
+/-- **Dirty-flag workspace theorem.**  The
 `modAddConstGate_dirtyFlag` is WellTyped at the enlarged dimension
 `flagIdx + 1`, restores the read register to zero, clears the carry
 register, and places the comparison flag `decide ((x + c) < N)` at
@@ -246,7 +246,7 @@ theorem subConstGate_state_eq_general
   rw [addConstGate_state_eq_general bits (2^bits - N) x hbits hc hx]
   rfl
 
-/-- **Tick 4 HEADLINE — flag uncomputation correctness**.  Given a state
+/-- **Flag uncomputation correctness.**  Given a state
 of the form `update (adder_input_F (bits+1) 0 m) flagIdx (decide (m ≥ c))`
 (target encoding `m < 2^bits`, flag stored at out-of-band `flagIdx`),
 the flag-uncompute gate restores the state to a clean

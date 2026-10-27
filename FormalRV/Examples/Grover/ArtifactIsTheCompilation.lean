@@ -12,9 +12,7 @@ The artifact on disk is the output of the verified `.prog` → `.qppm` pass chai
 disk. Both sides are parses of the files: `prog_def`/`prog_env` on the `.prog`,
 `qppm_file_def` on the `.qppm`; the kernel checks the two equations.
 
-Until 2026-10-03 this module pinned the artifact to the retired single-traversal compiler
-`compilePPM`, which no longer produces the artifacts (the production compiler is the pass chain,
-`docs/design/PROG_TO_QPPM_PASSES.md`).
+The production compiler is the pass chain (`docs/design/PROG_TO_QPPM_PASSES.md`).
 -/
 
 set_option autoImplicit false

@@ -176,45 +176,4 @@ theorem seq_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
   rw [seq_requires]
   simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI, toN]
 
-/-! ## §7 A defect in `PauliLoop` / `PauliCond` as I wrote them — recorded, not fixed
-
-Their `ensures` cites `xorN`, a **RECURSIVE `define`**.  `SExpr.evalF`'s `.app` arm is the only
-fuel-consuming one and a recursive define burns a unit per step, so `xorN(n, …)` needs `fuel > n`:
-past the fuel the recursion bottoms out at `0` and the clause silently reads `= 0`.
-
-⇒ **THOSE TWO SPECS ARE TRUE ONLY FOR `n < fuel`**, and every consumer passes `fuel := 64`.  That is
-a hidden bound inside a numeral — exactly what this tree's own rule forbids.
-
-THE FIX IS A FUEL-FREE SPELLING, and `Σ` consumes NO fuel:
-* `PauliLoop` — the complement of an `n`-bit `v` is plain arithmetic: `2^n - 1 - v`.  No define
-  at all.
-* `PauliCond` — `Σ i < n . 2^i * ((bit(v,i) + bit(cst,i)) % 2)`.
-
-NOT APPLIED YET, AND DELIBERATELY.  Editing a `.prog` obliges re-emitting its `.qppm`, and the
-emitter currently **segfaults** (exit 139) against the half-refactored `QParamPPM/File.lean` another
-session left in the tree.  Changing the source without re-emitting would leave the artifact stale
-against it — the precise hazard `EmitQppmExamples.lean`'s own docstring names.  So the two `.prog`
-files are left alone and the defect is written down here instead. -/
-
-/-! ## §8 Rung 4 — `PauliCond`, the compile-time conditional
-
-§7's RECORDED DEFECT IS STALE FOR THIS RUNG, AND THE `rfl` PINS BELOW ARE THE EVIDENCE.  §7 says
-`PauliLoop`/`PauliCond`'s `ensures` cite `xorN` — a recursive `define`, hence fuel-bounded —
-and that the fuel-free respelling was "NOT APPLIED YET".  It HAS been applied: `92` now reads
-`v ⊕ (2^n - 1)` and `93` reads `v ⊕ cst`, neither of which calls a define.  `cond_ensures` is `rfl`
-against the current parse, so if the old spelling were still there this section would not compile.
-
-This rung is `PauliLoop` with an `if` inside the loop body, and it is the general form of the
-four pure-frame gadgets already in the corpus (`ccPrepareConstRead`, `prepConst`, `cPrepConst`):
-load a CONSTANT into a register by flipping the wires whose bit is set.
-
-**THE `if` IS RESOLVED AT ELABORATION, NOT ON THE DEVICE.**  `Circ.ite`'s predicate is a `GPred`
-over the environment, so a trip contributes an `X` or a `cskip` — the cell family is
-`fun k => if Nat.testBit CST k then … else …` and BOTH arms are real.  Proving only the `then`
-arm would be sound exactly when `cst` has every bit set, i.e. at the one degenerate constant; the
-case split below is what stops that, and it is why `condflip_lt`/`condflip_ge` each carry it.
-
-THE ROW IS THE SAME DRIVER AS RUNG 3 — `BasisRail.specTriple_of_range_row`, fed a different
-cell action.  Nothing new was added to the rail for the conditional. -/
-
 end FormalRV.Examples.PauliSeq

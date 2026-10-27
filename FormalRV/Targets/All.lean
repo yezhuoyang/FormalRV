@@ -17,6 +17,5 @@ import FormalRV.Targets.Gidney2025Fixed
 # Build target `FormalRV.Targets.All`
 
 Everything: the default target (language stack, compiler proofs, Shor, Arithmetic, QEC), the examples and every paper audit.
-This is what `lake build` built before the target split of 2026-10-02. Use it for the shared full build and for CI:
-`lake build FormalRV.Targets.All`.
+Use it for the shared full build and for CI: `lake build FormalRV.Targets.All`.
 -/

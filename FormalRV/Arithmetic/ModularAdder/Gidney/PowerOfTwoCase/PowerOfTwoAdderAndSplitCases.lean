@@ -164,7 +164,7 @@ theorem subConstPow2WideSpec_high_bit
   · rw [decide_eq_false (by omega)]
     exact subConstPow2WideSpec_high_bit_of_le bits N x hN hx (by omega)
 
-/-- **Gate-level underflow flag theorem** (Deliverable C).
+/-- **Gate-level underflow flag theorem.**
 Instantiating the patched Gidney adder at width `bits + 1` with
 `read = 2^(bits + 1) - N`, the target bit at position `bits` is
 exactly `decide (x < N)`. -/
@@ -214,7 +214,7 @@ theorem testBit_add_two_pow_below
     exact Nat.mul_mod_left (2^(n - i - 1)) 2
   rw [Nat.add_mod, h_2pow_even, Nat.add_zero, Nat.mod_mod]
 
-/-- **Gate-level low-bits theorem** (Deliverable D).  At the widened
+/-- **Gate-level low-bits theorem.**  At the widened
 adder, the lower `bits` target positions decode to the bits of
 `subConstPow2Spec bits N x` — i.e., they hold the wraparound
 subtraction value (mod `2^bits`) just as the narrow adder would. -/
@@ -242,7 +242,7 @@ theorem patched_adder_sub_const_low_bits
   rw [h_rearrange]
   exact testBit_add_two_pow_below _ i bits hi
 
-/-! ### Deliverable B — preservation / read-idx action lemmas -/
+/-! ### Preservation / read-idx action lemmas -/
 
 /-- Outside the read register's `[0, bits)` window, `prepareMaskedConstRead`
 acts as the identity (in particular: target, carry, and `flagIdx` are
@@ -402,9 +402,7 @@ theorem prepareMaskedConstRead_yields_input_F
       rw [adder_input_F_eq_outside_read_in_range bits 0 x k h_k_read',
           ← adder_input_F_eq_outside_read_in_range bits (if flag then N else 0) x k h_k_read']
 
-/-! ### Deliverable D — target decode theorem
-
-The headline correctness theorem of this iteration. -/
+/-! ### Target decode theorem -/
 
 /-- **Conditional add-back target decode.**  Applied to
 `update (adder_input_F bits 0 x) flagIdx flag` (read register zero,

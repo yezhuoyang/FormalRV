@@ -8,7 +8,7 @@ left fold of the step's lowered command at the trip values (§2, §3): every tri
 `HoareUnloop3StepLowering.call_lower` at the trip's environment, moved to the parent environment
 by the groundness certificate of the step call (§3).
 
-THE FIXUP SLOT (2026-09-14).  The step reads `c[cb + rOff]` with ITS OWN `cb`; the halves pass
+The fixup slot.  The step reads `c[cb + rOff]` with its own `cb`; the halves pass
 `rOff := slot - (cb + k2*S)`, so the trip's `cb + rOff` is the absolute slot: the spare record
 `recBase + (W3a-2)*W3b` for HalfA and the forward trip's `recBase + (j-2)*W3b + k` for HalfB. -/
 

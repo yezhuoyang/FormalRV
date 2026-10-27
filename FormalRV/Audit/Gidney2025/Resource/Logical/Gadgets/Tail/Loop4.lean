@@ -25,11 +25,7 @@ open FormalRV.QParam (elabAt)
 
 /-! ## §28 `gLoop4` — the twentieth column, and `gLoop4Step` summed
 
-**THE PRE-FLIGHT WAS RUN FIRST** (2026-08-25):
-`--only gLoop4 --pin W4=2,ell=2,f=21,trunc=2000000,P=1` → **AGREES**, `3 tried / 0 DISCARDED /
-0 undecidable / 3 kept` at `w4 = 2, 3, 4`, all five keys, every point GROUND and fuel-stable.
-
-THE PIN IS NOT COSMETIC.  `gLoop4`'s `requires` carries `trunc ≤ 2^f` AND
+The anti-vacuity point is forced by the `requires`.  `gLoop4`'s `requires` carries `trunc ≤ 2^f` and
 `P·W4·(Mtrunc(765770679491,20) − 1) < trunc`.  With `Mtrunc − 1 = 730294` and `W4 = P = 1·2`, the
 second forces `trunc > 1460588` and the first then forces `f ≥ 21` — which is why the anti-vacuity
 point below is at `f = 21` and not at `gLoop4Step`'s `f = 2`.  `gLoop4Step` has no `trunc ≤ 2^f`
@@ -112,8 +108,8 @@ theorem gLoop4_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (hwE : wE.eval eenv aenv = w4v) (hW4E : W4E.eval eenv aenv = W4v)
     (hfE : fE.eval eenv aenv = e + 1) (htrE : trE.eval eenv aenv = trv)
     (htE : tE.eval eenv aenv = tv) (hw : 2 ≤ w4v) :
-    -- f+34 -> f+38 (2026-09-01): its trip cell is `gLoop4Step_elab_cost`, whose fuel rose by four
-    --   when the artifact flattened a `@ shift(accBase):` block into five spine links.
+    -- Fuel `f + 38`: the trip cell is `gLoop4Step_elab_cost`, whose spine carries the inlined
+    --   `gidneyModAddBack` as five top-level links.
     (elabAt gGadgets aenv (f + 38) eenv
         (Circ.call "gLoop4" [wE, W4E, fE, trE, rbE, abE, adE, pbE, tE, cbE] mm)).costN?
           0 lenv aenv
@@ -398,9 +394,8 @@ theorem gLoop4_column_is_satisfiable :
     (.lit 4) (.lit 2) (.lit 21) (.lit 2000000) (.lit 0) (.lit 16384) (.lit 24576) (.lit 28672)
     (.lit 12288) (.lit 8192) MapExpr.idM rfl rfl rfl rfl rfl rfl rfl rfl (by norm_num)
 
-/-- The witness costs 2,468 Cliffords: the comparator repair's 3,860 (its two width-22 comparisons
-each removed 44 incorrect X gates from 3,948), less the per-bit vent bands' `1584`, plus the four
-parity grids' `4·48` (2026-10-09). Other resource keys are unchanged. -/
+/-- The witness cost vector is nonzero on every key it constrains: 2,468 Cliffords, of which the
+four record-parity grids contribute `4·48`. -/
 theorem gLoop4_witness_cost_is_nonzero :
     l4Total 4 2 20 2000000 12288 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)
       = { t := 1232, toff := 176, cliff := 2468, rot := 0, meas := 266 } := by
@@ -408,9 +403,9 @@ theorem gLoop4_witness_cost_is_nonzero :
     Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT (2026-10-09).**  `Tanf ≡ 0` costs `96`; `Tbar ≡ 0`
-    costs nothing, because each step's two phaseups are record-parity grids (`3·16` Cliffords each,
-    whatever the table).  The per-bit vent bands they replaced cost `1584` at these tables. -/
+/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT.**  `Tanf ≡ 0` costs `96`; `Tbar ≡ 0` costs nothing,
+    because each step's two phaseups are record-parity grids (`3·16` Cliffords each, whatever the
+    table). -/
 theorem gLoop4_column_reads_Tanf_not_Tbar :
     (l4Total 4 2 20 2000000 12288 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff
       = 2468

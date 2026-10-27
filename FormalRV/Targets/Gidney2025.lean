@@ -51,14 +51,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.FullSemanticCorrectness
 /-!
 # Build target `FormalRV.Targets.Gidney2025`
 
-The Gidney 2025 paper audit: the modules of `FormalRV/Audit/Gidney2025` that `FormalRV.lean` listed before the target split of 2026-10-02,
-plus the lane's compilation and validation tops, which no aggregator imported before.
+The Gidney 2025 paper audit: the modules of `FormalRV/Audit/Gidney2025`, plus the lane's compilation and validation tops,
+which no other aggregator imports.
 
-Since 2026-10-10 it also builds the compilation and validation modules that the paper's Compilation README lists as
-checked guarantees (`EndToEnd` through `PrintedSpec`, `SpecText`, `ArtifactMeetsSpecCT`) and its paper point, which no
-aggregator imported before (docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S5).
+It also builds the compilation and validation modules that the paper's Compilation README lists as checked guarantees
+(`EndToEnd` through `PrintedSpec`, `SpecText`, `ArtifactMeetsSpecCT`) and its paper point, which no other aggregator
+imports.
 
-Since 2026-10-11 it also builds the derivation of the S2 repair's stage 6 (docs/design/GIDNEY2025_S2_REPAIR.md, §4c): the general
+It also builds the derivation of the S2 repair's stage 6 (docs/design/GIDNEY2025_S2_REPAIR.md, §4c): the general
 residue arithmetic `FormalRV.Shor.Program.Gidney2025Residue{CRT,Distance,Deviation}` (theorems T2 and T3) and the window residues
 `Primes/HoareResidueWindowWord` (theorem T1, with `FormalRV.Shor.Witness.WindowProductWord`) and the accumulator word against the ideal word
 `Composition/AccumulatorDeviation` (theorem T4 modulo `Primes/HoareResidueReconstruction.CrtUnits`) with its paper point

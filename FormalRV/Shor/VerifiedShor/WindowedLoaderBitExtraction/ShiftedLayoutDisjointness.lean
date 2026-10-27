@@ -169,24 +169,5 @@ theorem shifted_swap_src_ne_dst
     bits + 2 * k + 1 ≠ bits - 1 - k := by
   omega
 
-/-! ### End of R7d^xxix-L-1 q_start-parametric layout
-
-What landed in L-1:
-- `windowed2Input_qstart` def + simp unfolds.
-- `windowed2Input_eq_qstart_2` bridge to old layout.
-- `windowed2Input_qstart_zero_at_disjoint` (private).
-- `windowed2Input_qstart_read_b0_bounded` /
-  `windowed2Input_qstart_read_b1_bounded` (bounded readbacks).
-- Shifted-layout arithmetic (b_pos_ge, b_above_data, b_ne_data,
-  data_ne_b, swap_src_ne_dst).
-
-Deferred to L-2 / L-3:
-- q_start-parametric selected-add gate + frame lemma.
-- K-stage at q_start = bits.
-- target-decode for the q_start-parametric layout (not strictly
-  needed by L-2; can be deferred indefinitely if not used
-  downstream). -/
-
-
 end Windowed
 end FormalRV.Shor.VerifiedShor

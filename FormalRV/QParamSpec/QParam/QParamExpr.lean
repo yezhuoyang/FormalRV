@@ -345,12 +345,10 @@ it rather than after it. -/
     `zeroBits(k+1,s)` — so evaluation is FUEL-BOUNDED rather than structural.  Fuel exhaustion
     yields `0`, never a stuck term.
 
-    **`Lean.ToExpr` IS LOAD-BEARING, NOT CONVENIENCE.**  Without it a `DefEnv` cannot be
-    REFLECTED into a Lean constant, and a `DefEnv` that cannot be reflected is a `DefEnv` that never
-    leaves the parser.  That was the state of this tree until 2026-08-21: `parseSpecFile` computed
-    the value-level environment and then DISCARDED it, every consumer passed `de := []`, and
-    `SExpr.evalF`'s `.app` arm returned `0` for every user-declared function — silently.  A parsed
-    `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` therefore MEANT `Pr[…] = 0`. -/
+    `Lean.ToExpr` is load-bearing: without it a `DefEnv` cannot be reflected into a Lean
+    constant, so consumers would pass `de := []`, and `SExpr.evalF`'s `.app` arm would return `0`
+    for every user-declared function — a parsed `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)`
+    would mean `Pr[…] = 0`. -/
 structure Defn where
   params : List String
   second : List String := []
@@ -491,14 +489,13 @@ noncomputable def SProp'.holds (de : DefEnv) (fuel : ℕ) : Ctx → SProp' → P
 
 /-! ## §4a The guard a `requires` puts on the block's other columns
 
-**WHY THE ANTECEDENT AND NOT THE WHOLE `requires`.**  `Shor.prog`'s `spec shor` opens
-`∀ r < N .` and its `requires` is `BasicSetting(a,r,N,m,bits) → …` — an IMPLICATION, because the
-2026-08-25 repair (`ProgramRow` §11) moved `BasicSetting` into the antecedent to stop `pre` being
-unsatisfiable.  That repair is correct for `pre`, and it makes `requires` USELESS as a guard: at a
-`j` that is NOT the order, the antecedent is false, so `holds (imp ant cons)` is TRUE.  Guarding a
-column on `requires` itself therefore admits every `j` and constrains nothing.
+Why the antecedent and not the whole `requires`.  `Shor.prog`'s `spec shor` opens `∀ r < N .` and
+its `requires` is `BasicSetting(a,r,N,m,bits) → …` — an implication, so that `pre` is satisfiable
+(`ProgramRow` §11).  That makes `requires` useless as a guard: at a `j` that is not the order, the
+antecedent is false, so `holds (imp ant cons)` is true, and guarding a column on `requires` itself
+would admit every `j` and constrain nothing.
 
-THE ANTECEDENT IS THE GUARD.  `∀ r < N . P(r) → Q` means "for every `r` that satisfies `P`", and
+The antecedent is the guard.  `∀ r < N . P(r) → Q` means "for every `r` that satisfies `P`", and
 `P` is exactly what the other columns may assume about `r`.  A block whose `requires` is not an
 implication guards on `.tt`, so nothing already stated changes shape. -/
 

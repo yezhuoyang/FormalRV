@@ -29,7 +29,7 @@ The instance is data of the context. The witness takes the 40-bit fixture as its
 (`admParams`), the prime/generator tables `Pmod = pAtN`, `Gpr = gpAtN`, and the window
 discrete-logarithm table `DLW` holding the logarithms of the window products at the witness
 indices `i < P = 6`, `j < W1 = 2`, `a < 2^w1 = 4` (`dwW`; `admArrs`). `admTables` packages them.
-All six fixture primes are used (2026-10-10, finding S2): their product is at least `modN^W1`
+All six fixture primes are used: their product is at least `modN^W1`
 and is within `modN / 2^f` of a multiple of `modN`, and `trunc = modN // 2^shT = 730295`.
 -/
 

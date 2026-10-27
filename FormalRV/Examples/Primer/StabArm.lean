@@ -553,22 +553,6 @@ theorem underBinders_mono (de : DefEnv) (fuel : Nat) :
   | (_, none) :: bs,    _, P, Q, h, hp =>
       fun g => underBinders_mono de fuel bs _ P Q h (hp g)
 
-/-! ### §I-c ✅ the arm is flipped — this section's content moved into the tree
-
-`specTripleStabilises`, the bridge `specTripleStabilises_of_specTriple`, the two corrected Rail
-wrappers and the `nparH` carry-across all lived here while the corrected arm was a PROPOSAL.  The
-arm is now `QParamMeaning.specTriple`'s own `| none =>` line, so every one of them had become a
-synonym for something the tree already proves, and they are deleted rather than kept as a second
-vocabulary for one notion.  The repaired drivers are `BasisRail.specTriple_of_phase_eigen` and
-`BasisRail.specTriple_of_conjugation`; `resetAt` / `resetChain` / `forgetRest` /
-`satisfiesKetStab` / `satisfiesKetStab_eq_full` / `satisfiesKetStab_of_eq` are in
-`QParamMeaning.lean` §1c′.  What REMAINS here is what the tree does not have elsewhere: the
-blindness lemmas above and the two-branch driver below.
-
-The blast-radius note this section used to carry said "EXACTLY TWO producers, nothing else."
-That was wrong twice over: a hand-written `:= rfl` copy of `specTriple`'s body had to change with it, and
-sequential composition now needs the blindness hypothesis of `SpecTriple.seqBlind`. -/
-
 /-! ### §I-d The driver a one-bit-record measuring lane owes -/
 
 /-- **TWO BRANCHES DIFFERING BY AN `X` ON A FORGOTTEN WIRE.**  Needs NO fact about the

@@ -59,9 +59,9 @@ def sbHi : SExpr :=
   ((SExpr.var "accBase").add ((SExpr.lit 3).mul (.var "maskBits"))).add (.lit 1)
 def sbBand : Band := .strided .q sbLo sbHi (.lit 3)
 
-/-- 2026-09-30: the parsed row is now the spectator-framed coherent family (`∀α`); its row is
-proved in `ScatterBandFramed.block`. The earlier basis-level pins and row theorems were
-removed; the band, the lowering and the basis-level action below are shared with it. -/
+/-- The parsed row is the spectator-framed coherent family (`∀α`); its row is proved in
+`ScatterBandFramed.block`. The band, the lowering and the basis-level action below are shared
+with it. -/
 theorem sb_binders : gScatterReq.binders = [("α", none)] := rfl
 
 /-! ## §2 The lowering

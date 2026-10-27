@@ -303,24 +303,6 @@ theorem decoder_load_exceeds_assumed_service :
   rw [decoder_load_2048]
   exact ⟨by decide, by decide⟩
 
-/-! ### Retracted: `vanilla_infeasible_on_assumed_decoder`.
-
-An earlier revision proved
-
-    ∀ M S env budget (p : QECProg), ¬ Feasible M ge2021HW S env 27 (checksPerRoundAt 10240 27) budget p
-
-and named it "Vanilla Shor at RSA-2048 is infeasible on this decoder".  It is CHEATING, three ways:
-
-* `p` never appears in the proof — five of `Feasible`'s six conjuncts are discarded.  Instantiate
-  `p := .skip` and it says the EMPTY program is infeasible.  The statement carries exactly one bit:
-  `7454720 > 4000000`.
-* The name attributes to Vanilla Shor a fact that mentions no program.
-* The budget it fails is our own invented constant.
-
-Deleted rather than renamed.  What remains defensible is `decoder_load_exceeds_assumed_service`
-above — a comparison of two numbers, labelled as such — and the program-independent REQUIREMENT in
-`SystemGaps`. -/
-
 /-! ## §5. What is not proved, named.
 
 * `iqftSeamsN R = Resource.progMerges (compileK L d iqftI)` — the loop-summation over the triangular

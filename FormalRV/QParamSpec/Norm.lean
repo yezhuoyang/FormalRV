@@ -221,32 +221,19 @@ theorem probeSpec_guards_are_real {dim : Nat} :
 
 /-! ## §5. The three residuals the lanes inherit — stated, not implied
 
-**(a) `S` FOR A MEASURED PROGRAM HAS NO HELPER YET.**  `§1 DJ`, `§3 MeasAdder` and `§5 Shor` all
-measure, so their `S` is a probability statement over `c_eval` on a density operator, not a ket
-equation.  `circUnitary?` returns `none` on them BY DESIGN (`Unitary.lean:781`, `:789` — `.cif`
-lowers to `Com.meas`).  The `S` field's type admits it (`c_eval` is a channel), but `FormalRV/QParam/`
-ships no probability read-off, so the S-lane must build one AS A MERGE.
+**(a) `S` for a measured program.**  `§1 DJ`, `§3 MeasAdder` and `§5 Shor` all measure, so their
+`S` is a probability statement over `c_eval` on a density operator, not a ket equation.
+`circUnitary?` returns `none` on them by design (`Unitary.lean` — `.cif` lowers to `Com.meas`).
+The `S` field's type admits it (`c_eval` is a channel), but `FormalRV/QParam/` has no probability
+read-off; that is `QParamMeaning`'s `eventProb` / `bandReadsProb`.
 
-**(b) ✅ CLOSED 2026-08-17 — `R` IS NO LONGER BLOCKED BY `.inv`.**  This residual used to read:
-*"`Circ.costSymN` returns `none` on `.inv`, so `Circ.costSym (Circ.pevalAt …) = none` for Grover at
-every `rknown`/`rfuel`"* — Grover's `mcz` uncomputes its AND chain with `Circ.inv`
-(`FormalRV/QParamSpec/Oracles.lean`).  That refusal is GONE: `Circ.costN?`, `Circ.costSymN` and
-`Layering.opSupports` now charge an `.inv` its BODY'S tally, in lockstep, under the single guard
-`Circ.revCostOk` (`GateLang.lean` §8b).  `costSymN_sound` is re-proved through the paired arm, so
-the two walks still agree.
+**(b) Uncomputation is not a residual for `R`.**  An uncompute is a reversed call
+(`Circ.callRev`), which `Circ.instantiate` and `Circ.peval1` resolve by reversing the substituted
+body, so the cost walks see ordinary gates.
 
-THE PAIRING IS THE WHOLE POINT: widening one side alone would have made `costSymN_sound` FALSE,
-not merely unproved.  And the guard is load-bearing rather than decorative — a NESTED `.inv` fails
-it (`Circ.reverse` PEELS the node, so the tallies genuinely differ), which
-`nested_inv_still_blocks_the_symbolic_cost` compiles.
-
-`Circ.peval1` STILL PRESERVES `.inv` (`GateLang.lean:493`), and that is now a feature rather than
-the blocker: the node survives partial evaluation and is COSTED where it stands, instead of having
-to be unrolled by `Circ.instantiate` first.
-
-**(c) ALL FIVE PROGRAMS HAVE `Circ.costSym = none` AS WRITTEN**, because `costSymN` refuses `.call`
-and all five are call-based — which is exactly why `R_holds` is stated on `Circ.pevalAt … prog` and
-not on `prog`. -/
+**(c) All five programs have `Circ.costSym = none` as written**, because `costSymN` refuses `.call`
+and all five are call-based — which is why `R_holds` is stated on `Circ.pevalAt … prog` and not on
+`prog`. -/
 
 /-- **RESIDUAL (c), AS A COMPILED FACT.**  A `.call` has no symbolic cost, so `R` must be stated
 downstream of `pevalAt` — the reason the record carries `rknown` and `rfuel` at all. -/

@@ -298,18 +298,17 @@ theorem toBaseCom_composite_record_is_base_free
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.toBaseCom_composite_record_is_base_free
 
-/-- **WHERE THE TWO RAILS STILL PART: THE GENERAL `.ctrl` ARM.**
+/-- **Where the two rails part: the general `.ctrl` arm.**
 
-    The classical arms have converged (up to `recBase`), but §1's general `.ctrl` arm is the RETIRED
-    route — `Circ.toGate?` + `Gate.ctrlBy` — which is `none` on every body outside `{I, X, CX}`,
-    while `Circ.toBaseCom` was rewired (2026-08-13) to lower the body and hand the result to
-    `Com.control?` (`GateLangLower.lean:177-180`).  On a controlled `H` the two sides are visibly
-    different objects: FF REFUSES, the canonical rail routes an `H` leaf into the control compiler.
+    The classical arms agree (up to `recBase`), but §1's general `.ctrl` arm is the `Gate` route —
+    `Circ.toGate?` + `Gate.ctrlBy` — which is `none` on every body outside `{I, X, CX}`, while
+    `Circ.toBaseCom` lowers the body and hands the result to `Com.control?` (`GateLangLower.lean`).
+    On a controlled `H` the two sides are visibly different objects: FF refuses, the canonical rail
+    routes an `H` leaf into the control compiler.
 
-    Stated as two equations, not as a disequality: whether `Com.control?` SUCCEEDS on that leaf
-    depends on its per-leaf adequacy guard, and `GateLangLower.lean:162-176` records that the
-    semantic adequacy of that arm is OPEN.  Claiming `none ≠ some …` here would be claiming something
-    about `Com.control?` that this file has not checked. -/
+    Stated as two equations, not as a disequality: whether `Com.control?` succeeds on that leaf
+    depends on its per-leaf adequacy guard, and claiming `none ≠ some …` here would be claiming
+    something about `Com.control?` that this file does not check. -/
 theorem rails_diverge_at_general_ctrl (aenv : ArrEnv) (dim recBase off : Nat) (env : VarEnv)
     (q t : GExpr) :
     toBaseComFF aenv dim recBase (Circ.ctrl q (Circ.H t)) env off = none
@@ -593,32 +592,22 @@ theorem lowerReady_soundFF (aenv : ArrEnv) (dim recBase : Nat) :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.lowerReady_soundFF
 
-/-! ## §6. The wire auditor — now an auditor of the old offset discipline
+/-! ## §6. The wire auditor — source-level offset hygiene
 
-**SCOPE CORRECTION (2026-08-18).**  This section's prose used to say that both collectors thread
-`off` through `Circ.embed` *"exactly as `Circ.toBaseCom` does … they report the wires the frozen
-lowering actually touches"*.  **That is now false for `cifGuardWires`.**  `Circ.toBaseCom`'s `cif`
-arm branches on the BARE record index `c` (`GateLangLower.lean:104`), with no `off`; `cifGuardWires`
-still adds `off`.  `measWires` is unaffected — the measured QUANTUM wire is still `off + q`
-(`GateLangLower.lean:97-98`).
+`measWires` and `cifGuardWires` thread `off` through `Circ.embed`.  For `measWires` this is the
+wire `Circ.toBaseCom` measures (`off + q`).  For `cifGuardWires` it is not: `Circ.toBaseCom`'s `cif`
+arm branches on the bare record index `c`, with no `off`.  The two theorems below answer a question
+about the source text: does this program name a `cif` guard slot at an `off` different from the
+`mz` that writes it?  A nonempty `orphanGuards` means the program relies on the record index being
+offset-free, which the lowering guarantees; it does not mean the emitted `Com` misreads.
 
-The definitions are deliberately LEFT AS THEY ARE, and so are the two theorems below, because they
-are still exactly right for the question they were built for: *does this source program name a `cif`
-guard slot at an `off` different from the `mz` that writes it?*  That is a property of the SOURCE
-text's naming hygiene, and it is what `Gidney2025/Program/DensityFF.lean`'s `rfl` audits report.
-What changed is the CONSEQUENCE: on the old rail a nonempty `orphanGuards` meant the emitted `Com`
-branched on an unwritten wire; on today's rail it means only that the program relies on the record
-index being offset-free, which the lowering now guarantees.
+The auditor of the classical slots a program writes, offset-free, is `Circ.measSlots`
+(`Shor/Program/Elaborate.lean`): `#guard Circ.measSlots (.embed (.lit 100) (.measure (.lit 0)
+(.lit 3))) [] [] = [3]` is the `embed`-transparency of the `.measure` arm.  A record-side orphan
+check belongs there, against a matching offset-free `cif`-slot collector, not in this file. -/
 
-The auditor that matches TODAY's rail already exists and is NOT re-created here (one canonical
-path): `Circ.measSlots` (`Shor/Program/Elaborate.lean:62`) collects the classical slots a program
-WRITES, offset-free — `#guard Circ.measSlots (.embed (.lit 100) (.measure (.lit 0) (.lit 3))) [] []
-= [3]` (`Elaborate.lean:113`) is precisely the `embed`-transparency the new `.measure` arm has.  A
-record-side orphan check belongs there, against a matching offset-free `cif`-slot collector, not in
-this file. -/
-
-/-- Every wire a program's `.measure`s measure.  Still matches `Circ.toBaseCom`'s measured wire
-    (`off + q`) after the 2026-08-18 change. -/
+/-- Every wire a program's `.measure`s measure; this matches `Circ.toBaseCom`'s measured wire
+    (`off + q`). -/
 def measWires (aenv : ArrEnv) : Circ → VarEnv → Nat → List Nat
   | .measure q _, env, off => [off + q.eval env aenv]
   | .cif _ b,   env, off => measWires aenv b env off
@@ -641,10 +630,9 @@ def measWires (aenv : ArrEnv) : Circ → VarEnv → Nat → List Nat
         (fun k => measWires aenv b ((v, k) :: env) off)
   | _, _, _ => []
 
-/-- Every wire a program's `.cif`s BRANCH on, under the OLD (pre-2026-08-18) `toBaseCom` offset
-    discipline.  `Circ.toBaseCom` no longer adds `off` here — it branches on the bare record index
-    `c`.  Read this as "the guard slot, shifted to the site's embed offset", which is the quantity
-    the orphan audit below is about. -/
+/-- Every guard slot a program's `.cif`s branch on, shifted to the site's embed offset.
+    `Circ.toBaseCom` does not add `off` here — it branches on the bare record index `c` — so this
+    is the quantity the orphan audit below is about, not a lowered wire. -/
 def cifGuardWires (aenv : ArrEnv) : Circ → VarEnv → Nat → List Nat
   | .cif c b,   env, off => (off + c.eval env aenv) :: cifGuardWires aenv b env off
   | .cifPar v n c q b, env, off =>
@@ -668,16 +656,13 @@ def cifGuardWires (aenv : ArrEnv) : Circ → VarEnv → Nat → List Nat
         (fun k => cifGuardWires aenv b ((v, k) :: env) off)
   | _, _, _ => []
 
-/-- **ORPHAN GUARDS** — the shifted guard slots a program branches on that are not among the wires
+/-- **Orphan guards** — the shifted guard slots a program branches on that are not among the wires
     it measures.
 
-    The old docstring continued: *"On the `toBaseCom` rail each of these is a conditional reading a
-    wire no measurement ever wrote: at best stale data, at worst a live data wire of another
-    register."*  **Withdrawn as of 2026-08-18** — `Circ.toBaseCom`'s `cif` reads the record index
-    unshifted, so a nonempty list no longer implies the emitted `Com` misreads.  It now says: this
-    program contains a `cif` whose guard slot is written under a DIFFERENT embed offset, i.e. a
-    program that would have been misread by the old lowering and is only correct because the record
-    index is offset-free.  That is still worth flagging, and it is still decidable. -/
+    A nonempty list means the program contains a `cif` whose guard slot is written under a
+    different embed offset, so it is correct only because the record index is offset-free.
+    `Circ.toBaseCom`'s `cif` reads the record index unshifted, so the emitted `Com` does not
+    misread; the condition is still worth flagging, and it is decidable. -/
 def orphanGuards (aenv : ArrEnv) (c : Circ) (env : VarEnv) (off : Nat) : List Nat :=
   (cifGuardWires aenv c env off).filter (fun w => !((measWires aenv c env off).contains w))
 
@@ -700,11 +685,10 @@ theorem mz_has_no_orphan (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q : GExpr) 
     Together with `mz_has_no_orphan` this shows `orphanGuards` separates the two cases rather than
     always firing.
 
-    The word "defective" has been removed from this docstring.  Since 2026-08-18 this pattern
-    lowers CORRECTLY — `toBaseCom_composite_records_and_reads_one_slot` (§3) shows the record index
-    is `w` on both sides.  What the nonempty list now reports is that the program's `cif` and its
-    `mz` sit at different embed offsets, i.e. that the program DEPENDS on the record index being
-    offset-free.  The theorem's content is unchanged; only what it licenses you to conclude is. -/
+    This pattern lowers correctly: `toBaseCom_composite_records_and_reads_one_slot` (§3) shows
+    the record index is `w` on both sides.  The nonempty list reports that the program's `cif` and
+    its `mz` sit at different embed offsets, i.e. that the program depends on the record index
+    being offset-free. -/
 theorem embedded_mz_then_bare_cif_orphans (aenv : ArrEnv) (env : VarEnv) (off : Nat) (base w : GExpr)
     (hbase : 0 < base.eval env aenv) :
     orphanGuards aenv (Circ.seq (Circ.embed base (Circ.mz w)) (Circ.cif w Circ.skip)) env off
@@ -767,30 +751,24 @@ end
 
 /-! ## §ff-H. The feed-forward Hoare triple
 
-**THE MOTIVATION IN THIS PARAGRAPH IS HISTORICAL, AND THE CORRECTION IS PART OF THE RECORD.**
-It used to read: *"`HoareDensity.HTriple` is hardwired to `Circ.toBaseCom`, whose `.measure` arm
-**discards the classical slot** — `GateLangLower.lean:78` is literally `| .measure q _, env, off =>
-…`.  So no assertion `HTriple` can state mentions a measurement OUTCOME."*  As of 2026-08-18 that
-arm is `| .measure q c, env, off => Com.meas (off + q) (embedU (X c)) cskip` — the slot is kept, and
-`HTriple` is no longer blind to outcomes for THAT reason.
-
-What survives, and is why §FF-H still has content: `HTriple`'s and `HTripleFF`'s assertions have type
-`DensityMat dim → Prop`, which has no slot for a record whatever the lowering does (§FF-H.3), and the
-canonical rail lays its records at bare `c`, i.e. inside the qubit index space — the `recBase = 0`
-case that `recBandDisjoint_fails_at_zero` (§FF-H.2) shows is not satisfiable for `measure q q`.
+`HoareDensity.HTriple` is stated over `Circ.toBaseCom`, whose `.measure` arm is
+`| .measure q c, env, off => Com.meas (off + q) (embedU (X c)) cskip`, so the slot is kept.
+Two limits remain, and they are why §FF-H has content: `HTriple`'s and `HTripleFF`'s assertions
+have type `DensityMat dim → Prop`, which has no slot for a record whatever the lowering does
+(§FF-H.3), and the canonical rail lays its records at bare `c`, i.e. inside the qubit index space —
+the `recBase = 0` case that `recBandDisjoint_fails_at_zero` (§FF-H.2) shows is not satisfiable for
+`measure q q`.
 
 `HTripleFF` is the same judgement over `toBaseComFF`, which copies each outcome onto a record wire
 `recBase + c` that `Circ.embed` cannot shift and that a caller can place OFF the computational band.
 
-The three structural rules re-prove VERBATIM from `HoareDensity`: `skip`, `seq` and `conseq` use
-only `c_eval_useq` and composition of the lowering, and neither knows WHICH lowering it is.  That is
-the whole reason this tier is cheap to start.
+The three structural rules re-prove verbatim from `HoareDensity`: `skip`, `seq` and `conseq` use
+only `c_eval_useq` and composition of the lowering, and neither depends on which lowering it is.
 
-What this does NOT yet carry, stated so nobody quotes it as more: the record band's side
-conditions (`recBase` disjoint from the computational band, record wires starting in `|0⟩`) are not
-assumed or discharged here, and no assertion below is INDEXED by the record — so a postcondition
-still cannot say "conditioned on record `m`, the phase is `(−1)^{f m}`".  Those are the next two
-steps, and they are where the tier's real content is. -/
+Not carried here: the record band's side conditions (`recBase` disjoint from the computational
+band, record wires starting in `|0⟩`) are neither assumed nor discharged, and no assertion below is
+indexed by the record, so a postcondition cannot say "conditioned on record `m`, the phase is
+`(−1)^{f m}`". -/
 
 section FFHoare
 
@@ -1097,18 +1075,14 @@ theorem ff_measure_grows_the_record_pair (dim recBase off : Nat) (aenv : ArrEnv)
   · simp [cifKappa, hfg]
   · simp [cifKappa, hfg]
 
-/-! ### §FF-H.7 `Circ.mz` ON THE FF RAIL — the record SURVIVES the reset
+/-! ### §FF-H.7 `Circ.mz` on the FF rail — the record survives the reset
 
 `Circ.mz q = .seq (.measure q q) (.cif q (.X q))`.
 
-This paragraph used to say: *"On the PLAIN rail its outcome is lost: the `.measure` arm discards
-the slot and the `.cif` re-reads the DATA wire, which the reset then clears."*  **Withdrawn
-2026-08-18** — the canonical `.measure` arm keeps the slot, so on the plain rail `mz q` now records
-at index `q` and the `cif` reads index `q`.  The outcome is NOT lost there any more.
-
-But note what `mz q` becomes on the canonical rail, because it is the sharpest illustration of the
-`recBase` gap: the source aliases data wire and slot (`measure q q`), so at `recBase = 0` the record
-index `q` IS the measured wire's index.  On the FF rail at `recBase ≠ 0` the outcome lands on
+On the canonical rail the `.measure` arm keeps the slot, so `mz q` records at index `q` and the
+`cif` reads index `q`.  This is the sharpest illustration of the `recBase` gap: the source aliases
+data wire and slot (`measure q q`), so at `recBase = 0` the record index `q` is the measured wire's
+index.  On the FF rail at `recBase ≠ 0` the outcome lands on
 `recBase + q` — a wire the reset cannot touch, so the two `update`s in
 `ff_mz_records_and_resets`'s conclusion are at genuinely different indices.
 

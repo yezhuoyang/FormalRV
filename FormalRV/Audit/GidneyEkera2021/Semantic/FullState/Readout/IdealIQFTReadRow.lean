@@ -13,8 +13,8 @@ set_option maxHeartbeats 1000000
 
 /-! ## GE2021's `gIdealIQFTRead` row, an instance of the generic read row
 
-Written for GE2021 at its request (2026-09-25). The spec is the approved full-state text in
-GE2021's proposed source. Everything about the circuit and the columns comes from `CxIQFT`. -/
+The spec is the full-state text in GE2021's source. Everything about the circuit and the columns
+comes from `CxIQFT`. -/
 
 namespace GEFullStatePilot
 

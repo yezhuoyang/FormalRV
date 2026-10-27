@@ -206,5 +206,3 @@ classically-conditioned body, this column would be `none` rather than wrong. -/
 def expMeasCost (M : Nat) : Cost := { cliff := M, meas := M }
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
-
--- reparse-2026-08-29

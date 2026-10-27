@@ -264,7 +264,7 @@ theorem cuccaro_n_bit_adder_full_carry_in_decode
       (cuccaro_input_F q_start c_in a b)]
   exact cuccaro_input_F_at_c_in q_start c_in a b
 
-/-! ## Packaged exact-budget Cuccaro adder primitive (Deliverable E).
+/-! ## Packaged exact-budget Cuccaro adder primitive
 
 Bundles WellTyped + target decode + read restored + carry-in restored
 into a single theorem so downstream consumers (controlled add-constant,

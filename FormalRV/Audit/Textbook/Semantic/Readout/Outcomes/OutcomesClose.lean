@@ -42,17 +42,15 @@ open Matrix   -- `ᴴ`, as `RequiresDecode` opens it
 /-! ## §1  The width the predicate asks for
 
 `eventProb` reads its window width off the predicate's own `cBands`; for `shPred` the only `c`-band
-is `c[0,m)`.  A `rfl` pin on `shPred.cBands` does NOT hold definitionally — `cBands` recurses
-through `.app`'s argument LIST, and that fold does not reduce at a variable-free-but-symbolic
+is `c[0,m)`.  A `rfl` pin on `shPred.cBands` does not hold definitionally — `cBands` recurses
+through `.app`'s argument list, and that fold does not reduce at a variable-free-but-symbolic
 `SProp'`.  The width is therefore taken as a hypothesis (`hw`) and discharged at the call site,
 where the `evalF` readings are available.
 
-**2026-09-04 — THE WINDOW IS THE BAND EXTENT NOW, AND THIS ROW IS THE PLACE IT DOES NOT MATTER.**
-`Meaning.eventWidth` was the maximum band WIDTH (`hi - lo`) and is now the maximum band EXTENT
-(`hi`), because at any nonzero `lo` the old window did not contain the slots the band names — see
-the definition's own docstring, and `Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero`
-for the general no-op.  `Shor.prog:161` writes `c[0, m)`, so `hi - lo = hi = m` and every number
-below is the number it was; `hw` merely names the definition instead of restating its body. -/
+`Meaning.eventWidth` is the maximum band extent (`hi`), not the maximum band width (`hi - lo`),
+so that the window contains the slots a band at nonzero `lo` names.  `Shor.prog` writes
+`c[0, m)`, so here `hi - lo = hi = m` and the two readings agree
+(`Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero` is the general statement). -/
 
 /-! ## §2  The filtered sum is the weighted sum
 
@@ -68,11 +66,9 @@ Hypotheses, in order: the width reading (`m`), the per-outcome Born read (from
 latter are proved elsewhere and are passed in so this file states only the JOINT. -/
 theorem eventProb_shPred_eq_weighted
     (de : DefEnv) (F : Nat) (c : Ctx) (dim m r aa N : Nat) (ρ : DensityMat dim)
-    -- 2026-09-04: the window is `Meaning.eventWidth` — the maximum band EXTENT — and no longer
-    --   the maximum band WIDTH.  For `shPred` the two are the SAME NUMBER (`c[0,m)` has `lo = 0`,
-    --   and `eventProb_is_unchanged_when_every_band_starts_at_zero` is the general statement of
-    --   that), so this row reads exactly the value it read before; only the SPELLING of the
-    --   hypothesis moved, and it now names the definition instead of restating it.
+    -- the window is `Meaning.eventWidth`, the maximum band extent.  For `shPred` it equals the
+    --   maximum band width (`c[0,m)` has `lo = 0`; `eventProb_is_unchanged_when_every_band_starts_at_zero`
+    --   is the general statement).
     (hw : eventWidth de F c shPred = m)
     (hterm : ∀ v, v < 2 ^ m →
       (if SProp'.holds de F { c with regs := fun k => Nat.testBit v k } shPred
@@ -154,8 +150,8 @@ theorem vanillaShor_outcomes_closed
     (hN0 : 0 < N)
     (hbound : ∀ j : Nat, (SExpr.evalF de F (c.withVar "r" ((j : Nat) : ℂ)) bound).re
       = 4 / (Real.pi ^ 2 * (invFact N : ℝ)))
-    -- 2026-09-04: `Meaning.eventWidth`, the maximum band EXTENT.  `c[0,m)` starts at `0`, so
-    --   this is the same number the old maximum-band-WIDTH reading gave.
+    -- `Meaning.eventWidth`, the maximum band extent.  `c[0,m)` starts at `0`, so this equals
+    --   the maximum band width.
     (hw : ∀ j : Nat, eventWidth de F (c.withVar "r" ((j : Nat) : ℂ)) shPred = m)
     -- THE ONE CIRCUIT FACT.  Everything else below is a theorem.
     (hterm : ∀ j : Nat, j < N → ∀ v, v < 2 ^ m →

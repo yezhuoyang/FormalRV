@@ -34,8 +34,7 @@ This module proves `dens_eq_r_at_convs_eq_kr`: when the `n`-th convergent of `v`
 
 namespace FormalRV.SQIRPort
 
-/-- **Denominator equals `r` at the Khinchin-recovered step** (Phase 3
-r_found_1 slice 4b sub-step 3, added 2026-05-23): if `convs n = (k/r : ℚ)`
+/-- **Denominator equals `r` at the Khinchin-recovered step**: if `convs n = (k/r : ℚ)`
 (in ℝ) at a non-terminated step with `gcd(k, r) = 1` and `r > 0`, then
 `dens n = (r : ℝ)`. Proof: extract integer-valued `a = nums n`,
 `b = dens n`; show `b > 0` via Fibonacci lower bound; coprimality from
@@ -93,7 +92,7 @@ theorem dens_eq_r_at_convs_eq_kr (v : ℝ) (n : Nat) (k r : Nat)
   rw [hb, h_b_eq_r]
   push_cast; rfl
 
-/-- **Fibonacci step bound** (Phase 3, r_found_1 prep, added 2026-05-23):
+/-- **Fibonacci step bound**:
 direct restatement of mathlib's `GenContFract.succ_nth_fib_le_of_nth_den` —
 if the `N_step`-th denominator of `GenContFract.of v` equals `r`, then
 `fib (N_step + 1) ≤ r`. Used downstream to bound `N_step ≤ 2m+1` once we
@@ -106,8 +105,7 @@ theorem dens_eq_fib_bound (v : ℝ) (r N_step : Nat)
   rw [h_dens] at h
   exact h
 
-/-- **Fibonacci grows at least as fast as `2^m`** (Phase 3 r_found_1 slice
-4c, added 2026-05-23): `2^m ≤ Nat.fib (2m + 2)`. Proven by induction;
+/-- **Fibonacci grows at least as fast as `2^m`**: `2^m ≤ Nat.fib (2m + 2)`. Proven by induction;
 inductive step uses `fib_add_two` + monotonicity `fib_lt_fib_succ`. -/
 theorem pow_two_le_fib (m : Nat) : 2 ^ m ≤ Nat.fib (2 * m + 2) := by
   induction m with
@@ -123,8 +121,7 @@ theorem pow_two_le_fib (m : Nat) : 2 ^ m ≤ Nat.fib (2 * m + 2) := by
       _ ≤ 2 * Nat.fib (2 * k + 2) := by omega
       _ ≤ Nat.fib (2 * k + 2) + Nat.fib (2 * k + 2 + 1) := by omega
 
-/-- **Step bound from Fibonacci** (Phase 3 r_found_1 slice 4c, added
-2026-05-23): if `fib(N_step + 1) ≤ r < 2^m`, then `N_step ≤ 2m + 1`.
+/-- **Step bound from Fibonacci**: if `fib(N_step + 1) ≤ r < 2^m`, then `N_step ≤ 2m + 1`.
 Proof: contradiction; if N_step ≥ 2m + 2, monotonicity gives
 `fib(N_step + 1) ≥ fib(2m + 2) ≥ 2^m > r`, contradicting `fib ≤ r`. -/
 theorem fib_step_bound (N_step r m : Nat)
@@ -137,7 +134,7 @@ theorem fib_step_bound (N_step r m : Nat)
   have h_pow : 2 ^ m ≤ Nat.fib (2 * m + 2) := pow_two_le_fib m
   omega
 
-/-- **Assembled step bound** (Phase 3 r_found_1 slice 4c, added 2026-05-23):
+/-- **Assembled step bound**:
 if `(GenContFract.of v).dens N_step = (r : ℝ)` (with non-termination), and
 `r < 2^m`, then `N_step ≤ 2m + 1`. Combines `dens_eq_fib_bound` with the
 elementary Fib growth `pow_two_le_fib`. -/
@@ -150,9 +147,8 @@ theorem N_step_le_2m_plus_1 (v : ℝ) (N_step r m : Nat)
   have h_fib : Nat.fib (N_step + 1) ≤ r := by exact_mod_cast h_fib_R
   exact fib_step_bound N_step r m h_fib h_r_lt
 
-/-- **Order-divides-exponent iff `modexp = 1`** (Phase 3 r_found_1 prep,
-added 2026-05-23): standard number-theory fact, `a^d ≡ 1 (mod N) ↔ r ∣ d`,
-where `r` is the multiplicative order of `a` mod `N`. Proven elementarily
+/-- **Order-divides-exponent iff `modexp = 1`**: standard number-theory fact,
+`a^d ≡ 1 (mod N) ↔ r ∣ d`, where `r` is the multiplicative order of `a` mod `N`. Proven elementarily
 using division-with-remainder (`d = r * q + s`, `0 ≤ s < r`); the (⇒)
 direction uses minimality of `r` to force `s = 0`. Needed downstream for
 the OF_post' walking argument: it says the FIRST positive denominator
@@ -189,9 +185,8 @@ theorem modexp_eq_one_iff_dvd (a N d : Nat) (h_pos : 0 < a) (h_lt : a < N)
     rw [Nat.pow_mod, h_r_one, one_pow]
     exact Nat.one_mod_eq_one.mpr (by omega)
 
-/-- **`OF_post'` returns 0 or a valid denominator** (Phase 3 r_found_1
-prep, added 2026-05-23): structural induction on `OF_post'`'s walk. Says:
-either `OF_post' step a N o m = 0`, or its value `d` satisfies
+/-- **`OF_post'` returns 0 or a valid denominator**: structural induction on `OF_post'`'s walk.
+Says: either `OF_post' step a N o m = 0`, or its value `d` satisfies
 `modexp a d N = 1`. By design of the walk: any nonzero return path goes
 through an `if modexp a ... = 1` check. This is independent of the
 cf_aux ↔ mathlib bridge — pure structural property of the walk. -/
@@ -212,8 +207,7 @@ theorem OF_post'_zero_or_modexp (step a N o m : Nat) :
       · exact absurd hpre0 h_pre
       · right; exact hmod
 
-/-- **`OF_post'` returns 0 or a multiple of `r`** (Phase 3 r_found_1
-prep, added 2026-05-23): one-line corollary combining
+/-- **`OF_post'` returns 0 or a multiple of `r`**: one-line corollary combining
 `OF_post'_zero_or_modexp` with `modexp_eq_one_iff_dvd`. Any nonzero
 return value of `OF_post'` must be a multiple of the order `r`. Combined
 with the denominator bound `≤ r` (from monotonicity at the right step),
@@ -225,7 +219,7 @@ theorem OF_post'_dvd_r (step a N o m : Nat)
   · left; exact hzero
   · right; exact (modexp_eq_one_iff_dvd a N _ h_pos h_lt r h_ord).mp hmod
 
-/-- **`OF_post'_nonzero_pre`** (added 2026-05-24, port of SQIR `Shor.v:989`):
+/-- **`OF_post'_nonzero_pre`** (port of SQIR `Shor.v:989`):
 if `OF_post' step` is nonzero, then it equals `OF_post_step x o m` for some
 `x < step` (the walk found a step where modexp passed). By induction on step. -/
 theorem OF_post'_nonzero_pre (step a N o m : Nat)
@@ -260,9 +254,8 @@ theorem OF_post'_nonzero_pre (step a N o m : Nat)
       obtain ⟨x, h_x_lt, h_x_eq⟩ := ih h_ne
       exact ⟨x, by omega, h_x_eq⟩
 
-/-- **`OF_post'` stable once nonzero** (added 2026-05-24, port of SQIR
-`Shor.v:979`): once `OF_post'` is nonzero at some depth `step`, it stays
-equal for all higher depths `x + step`. By induction on x: the def's
+/-- **`OF_post'` stable once nonzero** (port of SQIR `Shor.v:979`): once `OF_post'` is nonzero at
+some depth `step`, it stays equal for all higher depths `x + step`. By induction on x: the def's
 "if pre = 0 then check else pre" guard preserves the nonzero value. -/
 theorem OF_post'_nonzero_equal (x step a N o m : Nat)
     (h_ne : OF_post' step a N o m ≠ 0) :

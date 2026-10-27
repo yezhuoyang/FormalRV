@@ -117,5 +117,3 @@ theorem cosetPrepFromZero_lower (dim bits cm N Ninv kOff regBase accBase addBase
       (addConstInto_lower dim bits kOff regBase addBase (F + 5) env venv))
 
 end FormalRV.Audit.CainXu2026.SemanticProof
-
--- reparse-2026-08-29

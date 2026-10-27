@@ -4,13 +4,13 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCarry.GCRounds
 # Draper's carry-lookahead tree: the P inverse, the composite and `qclaCarryInv`
 
 The P inverse returns the ancilla to `|0⟩` because each level is an involution
-(`pLevelGate_involutive`); the composite lowered (`carryGate`, `qclaCarry_lower`); the frame for
-the P inverse; the composite's action, the four stages chained (`applyNat_carryGate`); the
-encoding; well-typedness, six conditions per `CCX` across the level families
-(`pLevelGate_wellTyped`, `gLevelGate_wellTyped`, `cLevelGate_wellTyped`); the row and its weld.
-Then `qclaCarryInv`: the G and C levels are involutions too (`gLevelGate_involutive`,
-`cLevelGate_involutive`), `qclaCarryInv` undoes `qclaCarry`, its lowering
-(`qclaCRoundsInv_lower`, `qclaGRoundsInv_lower`, `qclaCarryInv_lower`) and the inverse row.
+(`pLevelGate_involutive`); the composite lowered (`carryGate`, `qclaCarry_lower`); the
+composite's action, the four stages chained (`applyNat_carryGate`); the encoding; well-typedness,
+six conditions per `CCX` across the level families (`pLevelGate_wellTyped`, `gLevelGate_wellTyped`,
+`cLevelGate_wellTyped`). Then `qclaCarryInv`: the G and C levels are involutions too
+(`gLevelGate_involutive`, `cLevelGate_involutive`), `qclaCarryInv` undoes `qclaCarry`, its lowering
+(`qclaCRoundsInv_lower`, `qclaGRoundsInv_lower`, `qclaCarryInv_lower`) and the parsed inverse block
+`cxCarryInvReq`. The rows themselves are not proved in this module.
 -/
 
 set_option autoImplicit false
@@ -198,16 +198,9 @@ theorem applyNat_carryGate (n lg qb st qz qx : Nat) (f : BasisFn) :
             (Gate.applyNat (ascGate (gLevelGate n qb st qz qx) lg)
               (Gate.applyNat (ascGate (pLevelGate n qb st qx) (lg - 1)) f))) := rfl
 
-/-! ## §19 THE FRAME FOR THE P INVERSE — the last obligation before the row
-
-§17 restores `qx` from the state THE P ROUNDS LEFT.  In `qclaCarry` the uncompute's actual
-input is that state after the G and C rounds have run: it AGREES with it on `qb ∪ qx` (those rounds
-write only `qz`) without being EQUAL to it.  Turning agreement-before into agreement-after is what
-`Rail.downGate_frame` does, and `pFrame` is the relation it is instantiated at. -/
-
 /-! ## §20 THE COMPOSITE'S ACTION — the four stages, chained
 
-NOTHING NEW IS PROVED HERE.  Every band fact comes from §7/§14/§16/§19 and every "this stage
+NOTHING NEW IS PROVED HERE.  Every band fact comes from §7/§14/§16 and every "this stage
 left that band alone" from the corresponding `_off`.  What the section supplies is the ORDER and
 the bookkeeping that lets each stage's output be the next one's hypothesis. -/
 
@@ -221,17 +214,6 @@ theorem pInvTree_off (n qb st qx lg : Nat) (w : Nat)
       | zero => rfl
       | succ j => exact pLevelGate_off n qb st qx j h w (fun m hm => hw j m hm))
     lg Gate.I (fun _ => rfl) f
-
-/-! ### §20b ANTI-VACUITY — the WHOLE tree, end to end
-
-`n = 4`, `lg = 2`, `qb = 0`, `st = 2`, `qz = 100`, `qx = 20`, `g = 1` (a carry born at position
-0), and the propagate word switched between `p = 0b1110` and `p = 0b1010`.  All four stages run.
-
-    p = 0b1110   c₄ = 1   the carry crosses all four positions
-    p = 0b1010   c₄ = 0   it dies at position 2, where p₂ = 0
-
-AND THE ANCILLA COMES BACK in both cases — which is the claim §17/§19 exist for, checked here on
-a run that actually used it. -/
 
 /-! ## §21 THE ENCODING — from three band facts to ONE function equality
 
@@ -461,19 +443,6 @@ theorem cLevelGate_wellTyped (dim n qb st qz qx m : Nat) (hst : 0 < st) (h0d : 0
           show qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k
             = qz + 2 ^ (t + 1) * (2 * (1 + k) + 1) from by rw [hpow]; ring]
         exact hqxz _ hxfit _ hodd
-
-/-! ## §23 THE ROW
-
-`specTriple_of_basis_relabel` is the right arm: BOTH `assumes` and `ensures` are basis writers,
-so neither the `.smul` phase driver nor the Σ driver applies.  It asks for two things — that the
-channel RELABELS, and that the relabelled assignment matches the `ensures` cells — and §20/§21/§22
-have both. -/
-
-/-! ## §24 The weld and the witness
-
-§23 is about `carryGate`.  THE WELD is what says `carryGate` is the circuit the `.prog` actually
-elaborates to — without it the row would be a true theorem about a Lean definition and not about
-`CainXu2026.prog`. -/
 
 /-! ## §25 The G and C levels are involutions too
 
@@ -718,8 +687,7 @@ theorem qclaCarryInv_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
 
 /-! ## §28 The inverse row
 
-`qclaCarryInv`'s `assumes` IS `qclaCarry`'s `ensures` and vice versa, so this is §23 with the
-two writers swapped and `carryInvGate_enc` in place of `carryGate_enc`. -/
+`qclaCarryInv`'s `assumes` IS `qclaCarry`'s `ensures` and vice versa. -/
 
 qparmspec_def cxCarryInvReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaCarryInv"

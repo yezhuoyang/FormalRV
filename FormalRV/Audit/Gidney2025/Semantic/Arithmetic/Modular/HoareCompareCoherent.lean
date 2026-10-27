@@ -1,16 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCoherent
 
-/-! # `gidneyCompare` as a coherent leaf row at its placement (2026-09-16)
+/-! # `gidneyCompare` as a coherent leaf row at its placement
 
 The measured comparator on the register placed at `base`: `spec gidneyCompare` is
-`∀ base < dim . ∀α .` over `Σ z < 2^dim . Σ x < 2^(2*n) . α(z + 2^dim*x)` in ABSOLUTE
+`∀ base < dim . ∀α .` over `Σ z < 2^dim . Σ x < 2^(2*n) . α(z + 2^dim*x)` in absolute
 coordinates — every wire named on entry (the register word `z` on the slice below the record band
 and on the slice above it, the two operand rails, the carry rail, the flag and the clean record
 band), the record band — measured by the release — unnamed on exit, the comparison sign
-`(-1)^cmpCarry(n, x%2^n, x>>n)` on the coefficient.  The row is proved from the LOWERED BODY
-(`HoareCompareSweep.compare_family`, the channel the old relative-coordinate row rested on): this
-unit is an arithmetic primitive and the boundary of the coherent chain.
+`(-1)^cmpCarry(n, x%2^n, x>>n)` on the coefficient.  The row is proved from the lowered body
+(`HoareCompareSweep.compare_family`): this unit is an arithmetic primitive and the boundary of the
+coherent chain.
 
 §1 the row;  §2 the label;  §3 the channel;  §4 the family as a density;  §5 the row at its
 placement (`placed`, `placed_row`, `parsed_at`);  §6 the cells reading the per-basis consumers

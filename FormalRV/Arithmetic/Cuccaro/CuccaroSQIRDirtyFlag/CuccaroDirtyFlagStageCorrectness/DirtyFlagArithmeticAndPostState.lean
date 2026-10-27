@@ -18,9 +18,9 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Deliverable A — Arithmetic theorem for dirty-flag modular reduction. -/
+/-! ## Arithmetic theorem for dirty-flag modular reduction -/
 
-/-- **HEADLINE Deliverable A — dirty-flag modular reduction arithmetic.**
+/-- **Dirty-flag modular reduction arithmetic.**
 For `x, c < N` and `2*N ≤ 2^bits`,
 `(x + c + (if decide (N ≤ x+c) then 2^bits - N else 0)) % 2^bits = (x + c) % N`. -/
 theorem sqir_dirty_modadd_arith
@@ -49,9 +49,9 @@ theorem sqir_dirty_modadd_arith
     rw [Nat.mod_eq_of_lt h_xc_lt]
     rw [Nat.mod_eq_of_lt h]
 
-/-! ## Deliverable B — Function-level equality: post-addConst state. -/
+/-! ## Function-level equality: post-addConst state -/
 
-/-- **HEADLINE — post-addConst function equality.**  Applying
+/-- **Post-addConst function equality.**  Applying
 `cuccaro_addConstGate bits q_start c` to `cuccaro_input_F q_start false 0 x`
 gives `cuccaro_input_F q_start false 0 (x+c)` as a function, provided
 `x + c < 2^bits`. -/
@@ -136,13 +136,13 @@ theorem cuccaro_addConstGate_output_eq_cuccaro_input_F
           rw [cuccaro_input_F_at_a q_start j false 0 (x + c)]
           simp [Nat.zero_testBit]
 
-/-! ## Deliverable A: post-add state with external flag.
+/-! ## Post-add state with external flag
 
 Combines `cuccaro_addConstGate_commute_update_outside_workspace`
-(Tick 57) with the function equality (this file) to derive the
+(`CuccaroSQIRCondAdd`) with the function equality above to derive the
 post-add state on an `update`-form input. -/
 
-/-- **HEADLINE Deliverable A — post-add state with external flag.** -/
+/-- **Post-add state with external flag.** -/
 theorem sqir_dirty_modadd_after_add_state_eq
     (bits q_start N c x flagPos : Nat)
     (hbits : 1 ≤ bits)
@@ -205,9 +205,9 @@ theorem sqir_style_compareConst_candidate_frame_outside
     rw [cuccaro_maj_chain_frame_above bits q_start _ q h_q_above]
     exact cuccaro_prepareConstRead_at_other bits q_start (2^bits - N) q h_q_not_read f
 
-/-! ## Deliverable B: post-compare state. -/
+/-! ## Post-compare state -/
 
-/-- **HEADLINE Deliverable B — post-compare state with external flag.** -/
+/-- **Post-compare state with external flag.** -/
 theorem sqir_dirty_modadd_after_compare_state_eq
     (bits q_start N c x flagPos : Nat)
     (hbits : 1 ≤ bits)
@@ -247,9 +247,9 @@ theorem sqir_dirty_modadd_after_compare_state_eq
       exact sqir_style_compareConst_candidate_frame_outside bits q_start N flagPos
         _ q hq h_q_outside
 
-/-! ## Deliverables C+D: dirty-flag target theorem. -/
+/-! ## Dirty-flag target theorem -/
 
-/-- **HEADLINE Deliverable D — dirty-flag mod-N target decode.** -/
+/-- **Dirty-flag mod-N target decode.** -/
 theorem sqir_style_modAddConst_dirtyFlag_target_decode
     (bits q_start N c x flagPos : Nat)
     (hbits : 1 ≤ bits)
@@ -270,7 +270,7 @@ theorem sqir_style_modAddConst_dirtyFlag_target_decode
                    (sqir_conditionalSubConstGate bits q_start N flagPos)))
         (update (cuccaro_input_F q_start false 0 x) flagPos false)) = _
   simp only [Gate.applyNat_seq]
-  -- Apply Deliverables A and B to simplify the state.
+  -- Apply the post-add and post-compare state equalities to simplify the state.
   have hflag_out : flagPos < q_start ∨ q_start + 2 * bits + 1 ≤ flagPos :=
     Or.inr h_flag_above
   rw [sqir_dirty_modadd_after_add_state_eq bits q_start N c x flagPos
@@ -288,10 +288,10 @@ theorem sqir_style_modAddConst_dirtyFlag_target_decode
 
 After the candidate, the read register and carry-in are restored to
 zero, and the flag holds `decide (N ≤ x + c)`.  These follow by
-composing Tick 59 Deliverables A and B with the SQIR-style
+composing the post-add and post-compare state equalities with the SQIR-style
 conditionalAdd's workspace/flag lemmas (with `K := 2^bits - N`). -/
 
-/-- **HEADLINE Deliverable A — read register restored after the
+/-- **Read register restored after the
 dirty-flag candidate.** -/
 theorem sqir_style_modAddConst_dirtyFlag_read_decode
     (bits q_start N c x flagPos : Nat)
@@ -322,7 +322,7 @@ theorem sqir_style_modAddConst_dirtyFlag_read_decode
   exact sqir_conditionalAddConstGate_read_decode bits q_start (2^bits - N) (x + c) flagPos
       (decide (N ≤ x + c)) hbits (by omega) (by omega) h_flag_distinct hflag_out
 
-/-- **HEADLINE Deliverable A (continued) — carry-in restored.** -/
+/-- **Carry-in restored.** -/
 theorem sqir_style_modAddConst_dirtyFlag_carry_in_restored
     (bits q_start N c x flagPos : Nat)
     (hbits : 1 ≤ bits)
@@ -350,7 +350,7 @@ theorem sqir_style_modAddConst_dirtyFlag_carry_in_restored
   exact sqir_conditionalAddConstGate_carry_in_restored bits q_start (2^bits - N) (x + c) flagPos
       (decide (N ≤ x + c)) hbits (by omega) (by omega) h_flag_distinct hflag_out
 
-/-- **HEADLINE Deliverable A (continued) — flag holds `decide (N ≤ x + c)`.**
+/-- **Flag holds `decide (N ≤ x + c)`.**
 The flag is DIRTY: it stores the comparison result, not the input
 `false`.  Naming the field `dirtyFlag` is mandatory; do not advertise
 this as clean modular addition. -/
@@ -381,9 +381,9 @@ theorem sqir_style_modAddConst_dirtyFlag_flag_value
   exact sqir_conditionalAddConstGate_flag_preserved bits q_start (2^bits - N) (x + c) flagPos
       (decide (N ≤ x + c)) h_flag_distinct hflag_out
 
-/-! ## Deliverable B: WellTyped at SQIR-faithful dimension. -/
+/-! ## WellTyped at SQIR-faithful dimension -/
 
-/-- **HEADLINE Deliverable B — WellTyped at the SQIR-faithful dimension
+/-- **WellTyped at the SQIR-faithful dimension
 `sqir_modmult_rev_anc bits = 3 * bits + 11`.** -/
 theorem sqir_style_modAddConst_dirtyFlag_candidate_wellTyped_sqir_dim
     (bits q_start N c flagPos : Nat) (hbits : 1 ≤ bits)
@@ -396,9 +396,9 @@ theorem sqir_style_modAddConst_dirtyFlag_candidate_wellTyped_sqir_dim
   sqir_style_modAddConst_dirtyFlag_candidate_wellTyped bits q_start N c flagPos
     (sqir_modmult_rev_anc bits) h_workspace h_flag h_flag_distinct h_flag_distinct_top
 
-/-! ## Deliverable C: clean-except-flag bundle. -/
+/-! ## Clean-except-flag bundle -/
 
-/-- **HEADLINE Deliverable C — packaged dirty-flag mod-N add bundle.**
+/-- **Packaged dirty-flag mod-N add bundle.**
 Provides WellTyped, target decode, read restored, carry restored,
 and the dirty flag value, all under the dirty-flag precondition set
 (2*N ≤ 2^bits, x < N, c < N, flagPos above workspace). -/

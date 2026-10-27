@@ -75,5 +75,3 @@ theorem qclaPieceAddC_lower (dim n lg accBase addBase qanc F : Nat) (env venv : 
   exact qclaInPlace_lower dim n lg addBase accBase 1 qanc (qanc + n + 1) F env venv
 
 end FormalRV.Audit.CainXu2026.SemanticProof
-
--- reparse-2026-08-29

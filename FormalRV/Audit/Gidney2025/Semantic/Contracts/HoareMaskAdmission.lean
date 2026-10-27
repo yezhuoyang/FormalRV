@@ -58,8 +58,8 @@ theorem truncated_modulus_value (F : Nat) (c : Ctx) (n t : Nat)
     (valN_pow _ _ _ _ _ 2 t (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
     (Nat.two_pow_pos t)
 
-/-- The `requires` conjunct `1 ≤ Mtrunc(modN, shT)` (appended 2026-10-01 to the rows of
-`gidney2025`, `gApproxModexp`, `gPrimes` and `gOnePrime`). -/
+/-- The `requires` conjunct `1 ≤ Mtrunc(modN, shT)` of the rows of `gidney2025`,
+`gApproxModexp`, `gPrimes` and `gOnePrime`. -/
 def mtruncPos : SProp' := .cmp .le (.lit 1) modulusTrunc
 
 /-- The conjunct, decoded: `0 < modN / 2^shT`. -/
@@ -105,7 +105,7 @@ theorem mtrunc_pos_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
   tauto
 
 /-- The `requires` conjunct `Mtrunc(modN, shT) ≤ trunc` of the rows of `gApproxModexp`, `gPrimes`
-and `gOnePrime` (2026-10-10, finding S2): the accumulator modulus is at least the truncated
+and `gOnePrime`: the accumulator modulus is at least the truncated
 modulus, so every table contribution, a residue of `Mtrunc(modN, shT)`, is a residue of `trunc`. -/
 def mtruncLe : SProp' := .cmp .le modulusTrunc (.var "trunc")
 
@@ -135,7 +135,7 @@ theorem mtrunc_le_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
   tauto
 
 /-- The top row pins the accumulator modulus to the truncated modulus:
-`trunc = Mtrunc(modN, shT)` (2026-10-10, finding S2; the paper's accumulator modulo `N >> t`). -/
+`trunc = Mtrunc(modN, shT)` (the paper's accumulator modulo `N >> t`). -/
 theorem trunc_eq_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (htop : SProp'.holds gDefs (F + 1) c gTopReq.requires) :

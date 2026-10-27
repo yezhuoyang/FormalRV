@@ -209,18 +209,15 @@ theorem czBody_c_equiv_embedU_CZ (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off
     (c_equiv_useq_embedU_embedU _ _)) ?_
   exact c_equiv_useq_embedU_embedU _ _
 
-/-! ## §4. THE ANCHOR — the theorem that would have caught the lookalike
+/-! ## §4. The anchor: the release is `measStep ∘ czBody`
 
-§3 proves things about `measStep anc (czBody ctrl addr)`.  That is worth nothing unless the frozen
-gadget's release IS that term, and on 2026-07-30 it was NOT: `⨾` is `infixr:25`
-(`GateLang.lean:195`), so `H ⨾ CX ⨾ H ⨾ X` is `seq H (seq CX (seq H X))` — fully right-nested —
-while `measStep q body` builds `cif q (seq body (X q))` with `body = seq H (seq CX H)`, i.e. LEFT-nested
-at the top.  Two different `Circ`s, and `toBaseCom`'s `.seq` arm maps `.seq` to `Com.useq` verbatim, so
-they lower to two different `BaseCom`s.
-
-The proof was correct and the CLAIM about it was false — the exact failure this repo's anti-lookalike
-rule exists to prevent, committed while writing an anti-lookalike anchor for a different gadget.  The
-gadget now carries explicit parentheses, and §4 pins them by `rfl` so they cannot drift again. -/
+§3 proves things about `measStep anc (czBody ctrl addr)`, which says something about the program
+only if the frozen gadget's release is that term.  `⨾` is `infixr:25` (`GateLang.lean`), so
+`H ⨾ CX ⨾ H ⨾ X` is `seq H (seq CX (seq H X))` — fully right-nested — while `measStep q body`
+builds `cif q (seq body (X q))` with `body = seq H (seq CX H)`, left-nested at the top.  These are
+two different `Circ`s, and `toBaseCom`'s `.seq` arm maps `.seq` to `Com.useq` verbatim, so they
+lower to two different `BaseCom`s.  The gadget carries explicit parentheses, and §4 pins them by
+`rfl`. -/
 
 /-- **THE FROZEN CORRECTED READER'S BODY, WITH ITS RELEASE AS `measStep ∘ czBody`.**
 
@@ -321,18 +318,10 @@ def unlkResetAll (WE posBaseE posStrideE segLenE segStrideE : GExpr) : Circ :=
     (Circ.cif (unlkPos posBaseE posStrideE segLenE segStrideE)
       (Circ.X (unlkPos posBaseE posStrideE segLenE segStrideE)))
 
-/-- The `Tbar` ROW BASE the fixup reads at outcome bit `i`: `tOff·(W·2^⌊w/2⌋) + i·2^⌊w/2⌋`.
+/-- The `Tbar` row base the fixup reads at outcome bit `i`: `tOff·(W·2^⌊w/2⌋) + i·2^⌊w/2⌋`.
 
-**THE `tOff` TERM IS THE 2026-08-12 MEASURED-UNLOOKUP SLICE REPAIR** — the fixup is a
-function of THE TABLE THAT WAS READ, and this expression used to be `i·2^⌊w/2⌋` alone, i.e. slice 0
-for every window.
-
-THIS EXPRESSION EXISTS TWICE in the column — here and as `Unlookup/Bodies.flipRowBase`, which
-`Bodies` needs because it expands `maskedPhaseFlips` one level further.  The two modules do not
-import each other, so nothing states their equality directly; what keeps them together is that BOTH
-are `rfl` against the same frozen `ge2021Unlookup` body (`ge2021Unlookup_shape` here,
-`unlkAt_is_expansion` there).  Change the program and both break; change one copy and it breaks
-alone.  Do not add a third. -/
+The `tOff` term makes the fixup a function of the table slice the read used.  The expression is
+`rfl` against the frozen `ge2021Unlookup` body (`ge2021Unlookup_shape`). -/
 def unlkRowBase (WE wE tOffE : GExpr) : GExpr :=
   .add (.mul tOffE (.mul WE (.pow (.lit 2) (.div wE (.lit 2)))))
        (.mul (.var "i") (.pow (.lit 2) (.div wE (.lit 2))))
@@ -376,15 +365,9 @@ theorem ge2021Unlookup_shape :
 
 /-- **The three `call` factors are exactly why the whole gadget needs `Circ.instantiate` first.**
 
-`toBaseCom`'s `.call` arm is `none` (`GateLangLower.lean:146`), so the middle five factors do not
-lower at all until expanded.  The two stages §5b characterises are the two that DO lower as written —
-and they are the ones carrying the measurement semantics.
-
-**UPDATE 2026-07-31 — "until expanded" now has a resolution, so read this as "expand first", NOT
-as "these factors are out of reach".**  `CircBaseComCongr.beta_call_instantiate_toBaseCom` steps a
-`Circ.call` to its callee body with parameters bound, on the density rail;
-`GE2021/CallFactorsLower.lean` applies it to these three callees by name.  This theorem stays because
-it is still TRUE of the un-instantiated call — both facts hold at once. -/
+`toBaseCom`'s `.call` arm is `none` (`GateLangLower.lean`), so the middle five factors do not
+lower until expanded.  The two stages §5b characterises are the two that do lower as written, and
+they are the ones carrying the measurement semantics. -/
 theorem unlk_middle_needs_expansion :
     ((Circ.call "powerProduct"
       [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"] MapExpr.idM).toBaseCom [] 8 [] 0).isNone

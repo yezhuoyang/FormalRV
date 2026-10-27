@@ -80,20 +80,17 @@ def elabQParamDef : CommandElab := fun stx => do
 
 /-! ## §2 `qparmspec_defs` — the `define` table, as A Lean constant
 
-**WITHOUT THIS COMMAND EVERY USER-DECLARED FUNCTION IN A `.prog` FILE EVALUATES TO `0`.**
+Without this command every user-declared function in a `.prog` file evaluates to `0`.
+`SExpr.evalF` takes a `DefEnv` and its `.app` arm is `| none => 0` (`QParamExpr.lean`);
+`parseAtom` emits `.app f ps` for any name, declared or not (`QParamParser.lean`).  So against
+`de := []` a `.prog` line reading `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` would parse
+cleanly and mean `Pr[…] = 0`, with no error and no warning.
 
-`SExpr.evalF` takes a `DefEnv` and its `.app` arm is `| none => 0` (`QParamExpr.lean:439`);
-`parseAtom` emits `.app f ps` for ANY name, declared or not (`QParamParser.lean:358`).  Until
-2026-08-21 `parseSpecFile` computed the `DefEnv` and DISCARDED it, `qparmspec_def` reflected the
-`SpecBlock` alone, and consequently all ~20 call sites passed `de := []`.  A `.prog` line reading
-`outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` therefore parsed cleanly and MEANT `Pr[…] = 0` —
-a false claim wearing the corpus's words, with no error and no warning.
-
-THE PAIRING IS THE RISK THIS COMMAND CREATES, so name it: a consumer that writes
-`specOutcomes groverReq lookupDefs …` is reading one file's line against another file's functions.
-Nothing here can prevent that. `FormalRV/QParamSpec/QParamBinding.lean` §0b carries a `rfl` control per
-lane pinning each `DefEnv` to a distinguishing member of its own file, which is what makes a
-mismatch go red rather than go unnoticed. -/
+The pairing is the risk this command creates: a consumer that writes
+`specOutcomes groverReq lookupDefs …` is reading one file's line against another file's functions,
+and nothing here can prevent that.  `FormalRV/QParamSpec/QParam/QParamBinding.lean` §0c pins each
+lane's `DefEnv` to a distinguishing member of its own file with a `rfl` control, so a mismatch
+fails the build. -/
 
 /-- `qparmspec_defs groverDefs from "FormalRV/Examples/Grover/GroverLegacy.prog"` — declare `groverDefs : DefEnv`
     as the folded `define` table of that file.  Same reader, same file, same trust boundary as

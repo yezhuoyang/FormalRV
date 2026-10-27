@@ -154,35 +154,26 @@ operator (`SPEC_NORM.md` §1).  The language cannot state any of them. -/
 * the ordered band layout — inputs `[0,n)`, then ancillas `[anc, anc+n−2)`, then records
   `[rec+n, rec+2n)`, all inside `dim` (sharpening 1).
 
-**`hdim` CHANGED FROM `rec + n ≤ dim` TO `rec + n + n ≤ dim`, AND IT IS A CORRECTION, NOT A
-  TIGHTENING FOR CONVENIENCE.**  The surface now declares the program's classical register
-  PRIVATELY and 0-BASED (`program[q: rec + n, c: n]` in `FormalRV/Examples/Grover/GroverLegacy.prog`), and the
-  parser resolves record slot `c[i]` to the physical wire `<program qubits> + i` = `(rec + n) + i`.
-  So the record BAND is `[rec+n, rec+2n)`, not `[rec, rec+n)`: `rec` is now the top of the QUBIT
-  band minus `n`, and the old clause no longer says "the record band fits inside `dim`".  Left
-  unchanged it would be FALSE as a statement of what it names, and `gN_recCell_pure`'s `hr : r < dim`
-  would no longer follow from `W`.  `hrec` is deliberately NOT relaxed to the weakest sufficient
-  `anc + (n−2) ≤ rec + n`: relaxing a `W` clause STRENGTHENS every obligation guarded by it, which
-  is not a repair this pass is entitled to make.
+`hdim` is `rec + n + n ≤ dim`.  The surface declares the program's classical register privately
+  and 0-based (`program[q: rec + n, c: n]` in `FormalRV/Examples/Grover/GroverLegacy.prog`), and
+  the parser resolves record slot `c[i]` to the physical wire `<program qubits> + i` =
+  `(rec + n) + i`.  So the record band is `[rec+n, rec+2n)`, and `hdim` says it fits inside `dim`,
+  which is what `gN_recCell_pure`'s `hr : r < dim` needs.  `hrec` is deliberately not relaxed to
+  the weakest sufficient `anc + (n−2) ≤ rec + n`: relaxing a `W` clause strengthens every
+  obligation guarded by it.
 
-`k` is deliberately UNCONSTRAINED: `k = 0` is a true and empty point of `S`, not a bad one.
+`k` is deliberately unconstrained: `k = 0` is a true and empty point of `S`, not a bad one.
 
-**THE FIVE CLAUSES ARE NOT WRITTEN HERE ANY MORE — 2026-08-20.**  They are the `requires` line
-of `FormalRV/Examples/Grover/GroverLegacy.prog`'s `spec program:` block, and `grover_requires` below IS that
-line's parse (`spec_def`, the same mechanism, the same file and the same `parseChecked` as
-`prog_def grover`).  `GroverW` is the `holds` of it, under the ONE interpreter, at this lane's own
-parameter point `groverEnv n k s anc rec`.  So the precondition and the circuit it is a
-precondition FOR now come from one text, and the copy that could drift is gone.
+The five clauses are not written in Lean.  They are the `requires` line of `GroverLegacy.spec`'s
+`spec program:` block, and `grover_requires` below is that line's parse (`spec_def`, the same
+mechanism and the same `parseChecked` as `prog_def grover`).  `GroverW` is the `holds` of it, under
+the one interpreter, at this lane's parameter point `groverEnv n k s anc rec`, so the precondition
+and the circuit it is a precondition for come from one text.
 
-**`GroverW` IS NO LONGER A `structure`, AND THE FIVE FIELD NAMES SURVIVE AS THEOREMS.**  A
-`structure` cannot be re-sourced — its fields ARE the arithmetic — so the arithmetic moved to the
-`.prog` and `GroverW.hn` … `GroverW.hdim` (§2b) became one-line projections through
-`GroverW_eq`.  Dot notation is unchanged: `hW.hn` still elaborates, at the SAME type it had.  What
-changed is that the five types are now DERIVED from the file rather than declared here.
-
-ONE CONSTRUCTION SITE PER FILE HAD TO MOVE: `{ hn := …, hs := … }` structure-instance syntax
-does not apply to a `def`, so the three sites that used it now call `GroverW.mk` (§2b), which takes
-the same five proofs in the same order. -/
+`GroverW` is a `def`, not a `structure`, and the five field names are theorems: `GroverW.hn` …
+`GroverW.hdim` (§2b) are one-line projections through `GroverW_eq`, so `hW.hn` elaborates as dot
+notation.  Structure-instance syntax does not apply to a `def`, so construction sites call
+`GroverW.mk` (§2b), which takes the five proofs in order. -/
 spec_def grover_requires from "FormalRV/Examples/Grover/GroverLegacy.spec" for "program"
 
 /-- **THE PRECONDITIONS**, on the NUMBERS — the `holds` of the parsed `requires` at this lane's
@@ -322,15 +313,11 @@ diffusion's); `4(n−2)` Toffoli per iteration at `7` T each; `n` measurements.
 The `(n−2)` factors are ℕ-truncated ON PURPOSE: at `n = 2` `mcz` has no AND chain and the same
 formula gives `0` Toffoli, so ONE expression covers `n ≥ 2`.  Pinned at five points in §7.
 
-**`cliff` FELL FROM `3n + k·(…)` TO `2n + k·(…)` — EXACTLY ONE CLIFFORD PER RELEASED QUBIT, AND
-IT IS THE RECORD MIGRATION MEASURED, NOT A WEAKENING.**  The readout cell was
-`Circ.mzRecord i (rec+i)` = `measure i i ⨾ cif i (CX i (rec+i) ⨾ X i)`, whose `CX` COPIED the
-outcome onto a durable wire — a copy that existed only because `Circ.toBaseCom` discarded
-`measure`'s record index.  The lowering now honours it, so the cell is
-`Circ.mzInto i ((rec+n)+i)` = `measure i ((rec+n)+i) ⨾ cif ((rec+n)+i) (X i)` and the copy is
-gone (the SLOT moved to `(rec+n)+i` separately, on 2026-08-18): the record
-loop costs `n` Clifford where it cost `2n`.  Re-measured at eleven parameter points (§7) and proved
-at abstract `n`, `k`, `s` by `groverProg_cost` (§13.7) — not adjusted to fit. -/
+The record loop costs `n` Clifford, one per released qubit: the lowering honours `measure`'s
+record index, so the readout cell is
+`Circ.mzInto i ((rec+n)+i)` = `measure i ((rec+n)+i) ⨾ cif ((rec+n)+i) (X i)`, with no `CX` copy.
+Checked at eleven parameter points (§7) and proved at abstract `n`, `k`, `s` by `groverProg_cost`
+(§13.7). -/
 def groverCost (n k s : Nat) : Cost :=
   { t     := 28 * k * (n - 2)
   , toff  := 4 * k * (n - 2)
@@ -400,13 +387,13 @@ def groverNfalse_R_blind : Prop :=
 /-- **SIX NAMED CONFIGURATIONS WHERE THE SPEC IS FALSE**, as a DISJUNCTION — so `N_refuted` must
 refute ALL SIX, not merely the easiest.
 
-**2026-08-14, ADVERSARIAL PASS: disjuncts 4–6 were ADDED because 1–3 do not guard the spec.**
-Disjuncts 1 and 2 are non-identities between REFERENCE VALUES and mention no circuit; disjunct 3 is
-a syntactic fact about `groverProg` already discharged in §7.  The deletion test they all fail:
-replace `groverProb n k` by `groverProb n (k+1)` inside `groverS` — wrong at every `k` — and
-`grover_N` is unchanged and still true.  Disjuncts 4–6 are the repair: each names a configuration
-at which `groverS`, `groverA`'s band, or `grover_R_count` is false, and each mentions the LOWERING
-or the ELABORATE, so none of them survives deleting the circuit.
+Disjuncts 1–3 alone do not guard the spec.  Disjuncts 1 and 2 are non-identities between
+reference values and mention no circuit; disjunct 3 is a syntactic fact about `groverProg` already
+discharged in §7.  The deletion test they all fail: replace `groverProb n k` by
+`groverProb n (k+1)` inside `groverS` — wrong at every `k` — and `grover_N` is unchanged and still
+true.  Disjuncts 4–6 each name a configuration at which `groverS`, `groverA`'s band, or
+`grover_R_count` is false, and each mentions the lowering or the elaborate, so none of them
+survives deleting the circuit.
 
 1. **THE LOOP IS LOAD-BEARING (on the VALUE).**  `groverProb 2 1 = groverProb 2 0` says one
    iteration changes nothing.  False: `1 ≠ 1/4`.  (This is what `SPECS.md` §2's "false at `k = 0`"
@@ -435,15 +422,10 @@ def groverNfalse : Prop :=
 Every one of these is a fact the statements above depend on.  They are compiled so that the
 resource closed form, the fuel choice and the two residuals cannot drift into prose. -/
 
-/-- **RESIDUAL (a), AS A FACT ABOUT GROVER — AND ONLY AT THESE TWO `rknown`.**  Partial
-evaluation inlines EVERY call (`hasCall = false`) and the symbolic cost is STILL `none`; the blocker
-was the `.inv` with which `mcz` uncomputes its AND chain.
-
-**CLOSED 2026-08-17, AND THIS THEOREM IS THE REVERSAL.**  It used to be
-`grover_symbolic_cost_is_blocked` and assert `isNone = true`.  `Circ.costN?`, `Circ.costSymN` and
-`Layering.opSupports` now charge an `.inv` its BODY'S tally, in lockstep, under
-`Circ.revCostOk` (`GateLang.lean` §8b) — so the walk that refused Grover's uncompute no longer
-does.  Measured at the same two points the old theorem refused at. -/
+/-- **The symbolic cost of Grover is available, at both `rknown`.**  Partial evaluation inlines
+every call (`hasCall = false`), and the symbolic cost is `some`: `Circ.costN?`, `Circ.costSymN`
+and `Layering.opSupports` charge an `.inv` its body's tally, in lockstep, under `Circ.revCostOk`
+(`GateLang.lean` §8b), so the walk accepts the `.inv` with which `mcz` uncomputes its AND chain. -/
 theorem grover_symbolic_cost_is_available :
     (Circ.pevalAt groverGenv [] [] 64 groverProg).hasCall = false
       ∧ (Circ.costSym (Circ.pevalAt groverGenv [] [] 64 groverProg)).isSome = true
@@ -540,14 +522,10 @@ theorem grover_W_is_inhabited_with_a_live_chain :
     GroverW.mk (by omega) (by norm_num) (by omega) (by omega) (by omega)
   ⟨h, ⟨4, 1, 9, 4, 8, rfl, h⟩⟩
 
-/-- **…AND IT IS NOT `True`.**  **2026-08-14: EXTENDED FROM THREE CLAUSES TO FIVE.**  The
-previous version separated `hn`, `hs`, `hanc` and advertised itself as "one per clause that could
-have been dropped"; `hrec` and `hdim` had none, and `hs` is DECORATIVE
-(`grover_hs_is_decorative`), so only ONE of the three separated a clause any obligation needs.
-Five configurations now, one per field:
-`n = 1` (`mcz` reads the out-of-band wire `1`); an `s` too wide for the input band (kept, but see
-the on `GroverW.hs`); an ancilla band colliding with the input band; a record base BELOW the top
-of the ancilla band; and a record band running off the end of `dim`. -/
+/-- **…and it is not `True`.**  Five configurations, one per field of `GroverW`:
+`n = 1` (`mcz` reads the out-of-band wire `1`); an `s` too wide for the input band (`hs` is
+decorative, see `GroverW.hs`); an ancilla band colliding with the input band; a record base below
+the top of the ancilla band; and a record band running off the end of `dim`. -/
 theorem grover_W_separates :
     ¬ GroverW 6 1 1 1 1 2 ∧ ¬ GroverW 6 2 1 4 2 4 ∧ ¬ GroverW 8 3 1 7 2 5
       ∧ ¬ GroverW 9 3 1 5 4 4 ∧ ¬ GroverW 5 2 1 3 2 2 :=
@@ -1631,10 +1609,9 @@ The pieces that are NOT routine, in the order they compose:
 redundant with `grover_R_count_holds` and are kept only as a cheap regression tripwire.
 This section does NOT touch `grover_R_count_symbolic`: the two are different statements about
 different objects — the concrete walk on the ELABORATE versus a single `CostExpr` witnessing it
-symbolically — and nothing HERE makes the latter true.  **BUT THE LATTER IS TRUE AND PROVED**,
-in `FormalRV/QParamSpec/FormalRV.Examples.Grover.SClose.lean` §8 (`grover_R_holds`), by re-walking the SYMBOLIC object with
-the same fold lemmas.  This sentence used to end "…which §8 records as FALSE at `rknown := []`",
-which was stale from 2026-08-17 (the `.inv` widening) and is now refuted by proof.
+symbolically — and nothing here makes the latter true.  The latter is proved in
+`FormalRV/Examples/Grover/SClose.lean` §8 (`grover_R_holds`), by re-walking the symbolic object
+with the same fold lemmas.
 -/
 
 /-! #### §13.1-§13.3a The cost algebra moved out — `Basis/CostAlgebra.lean`
@@ -2475,48 +2452,23 @@ theorem lower_ctrl_Rz_eq :
 
 /-! ## §17. `hk0` is discharged — the `k = 0` record-band marginal is exactly `1/4`.
 
-INDEPENDENT RE-RUN, 2026-08-15.  Every declaration below was re-elaborated VERBATIM, as ONE
-snippet, by `lean_multi_attempt` at `FormalRV/QParamSpec/Grover.lean:2517` — i.e. immediately before
-`end FormalRV.Examples.Grover.Spec` (:2519) and therefore after `open Matrix` (:1429), which the `ᴴ`
-notation needs.  Result: zero errors, zero warnings.  `#verify_clean` ACCEPTS both public
-theorems, axioms `[propext, Quot.sound, Classical.choice]` — no `sorryAx`.  No `sorry`, no
-`decide`, no `native_decide`, no second semantics: the path is
-`Circ --elabAt--> Circ --toBaseCom--> BaseCom --c_eval--> DensityMat`, read off with §3's
-`readsProb`.
+The path is `Circ --elabAt--> Circ --toBaseCom--> BaseCom --c_eval--> DensityMat`, read off with
+§3's `readsProb`; there is no second semantics, and the value is computed, not assumed.
 
-NEGATIVE CONTROL (attributable).  The identical block with the final constant changed
-`1/4 → 1/3` FAILS, and it fails at the last step: after `simp only [.., gTrTerm]; norm_num` the
-residual goal is literally `⊢ False`.  The value is COMPUTED here, not assumed.
-
-NON-VACUITY.  The hypothesis `groverLower 6 2 0 3 2 2 = some C` is satisfiable and satisfied —
-`gN_lower` (§15) exhibits the term, `gN_k0_exists` the existential — so no `∀ C, refused → _`
-vacuity.  The record band is genuinely written: if it were not, the marginal would be `0`
+Non-vacuity.  The hypothesis `groverLower 6 2 0 3 2 2 = some C` is satisfiable and satisfied —
+`gN_lower` (§15) exhibits the term, `gN_k0_exists` the existential — so there is no
+`∀ C, refused → _` vacuity.  The record band is written: if it were not, the marginal would be `0`
 (both record projectors would kill every label), not `1/4`.
 
-SCOPE, STATED HONESTLY.  `(dim, n, k, s, anc, rec) = (6, 2, 0, 3, 2, 2)` is `groverNmoves`'s
-own configuration and satisfies `GroverW` (its five fields are `k`-independent; cf.
-`grover_W_is_inhabited` at `k = 1`).  It is nevertheless thin in two directions the file already
-flags: at `n = 2` the AND chain, the `.inv` and every Toffoli are compiled away, and at `k = 0`
-the Grover loop makes ZERO trips.  What is verified is exactly `H 0 ⨾ H 1` followed by the two
-`mzInto` cells at `(0,4)` and `(1,5)` — the uniform distribution measured into the record band.
-That IS `hk0`, and it does refute `groverNfalse_S_shifted` (`1/4 ≠ 1 = groverProb 2 1`), but it
-consumes NO oracle, NO diffusion and NO `mcz`.  All of those live in the surviving obligation
-`hk1` (the `k = 1` marginal `= 1`), which is untouched.
-
-CORRECTION to the draft this section came from.  Its `gF` docstring called wires `2` and `3`
-"the two AND-chain ancillas".  They are not: at `n = 2` the ancilla band is
-`[anc, anc + (n−2)) = [2, 2)`, EMPTY, and wires `2`, `3` are simply never touched.
-
-CORRECTION 2.  The draft's `grover_N_of_k1` carried a caveat saying the composition had only
-been elaborated with `hk0` supplied as a local hypothesis rather than as the named theorem.  That
-caveat is REFUTED and has been deleted: `grover_N_of_k0_and_k1 gN_k0_reads hk1` was elaborated
-here with the actual named `gN_k0_reads`, and `#verify_clean` accepts the result.
-
-PLACEMENT: inside `namespace FormalRV.Examples.Grover.Spec`, after `open Matrix` (:1429); verified at
-:2517.  EXACTLY WHAT WAS RUN, so the lead can audit the claim: (i) the code below, verbatim and
-in one snippet, clean; (ii) every comment line below, verbatim, followed by a probe theorem,
-clean.  Only `--` and `/-! -/` comments appear and NO doc-comment is attached to any declaration,
-so the comments cannot interact with elaboration. -/
+Scope.  `(dim, n, k, s, anc, rec) = (6, 2, 0, 3, 2, 2)` is `groverNmoves`'s own configuration and
+satisfies `GroverW` (its five fields are `k`-independent; cf. `grover_W_is_inhabited` at `k = 1`).
+It is thin in two directions: at `n = 2` the AND chain, the `.inv` and every Toffoli are compiled
+away, and at `k = 0` the Grover loop makes zero trips.  What is verified is exactly `H 0 ⨾ H 1`
+followed by the two `mzInto` cells at `(0,4)` and `(1,5)` — the uniform distribution measured into
+the record band.  That is `hk0`, and it refutes `groverNfalse_S_shifted`
+(`1/4 ≠ 1 = groverProb 2 1`), but it consumes no oracle, no diffusion and no `mcz`; those are in
+`hk1` (the `k = 1` marginal `= 1`, the next §17).  At `n = 2` the ancilla band
+`[anc, anc + (n−2)) = [2, 2)` is empty, and wires `2`, `3` are never touched. -/
 
 -- The only basis labels the `k = 0` run ever visits: inputs `0`, `1` and records `4`, `5`.
 -- Wires `2` and `3` stay `false` throughout because nothing in the `k = 0` elaborate touches
@@ -3355,16 +3307,15 @@ theorem opSupports_countP_fold :
     `crzCost`, a five-case function of the ROTATION INDEX.  `crzCost_toff_zero` is what makes them
     agree, and it is a fact about the cost model, not about the extractor.
 
-    **2026-08-20 — FIVE ARMS OF THIS PROOF CHANGED AND THE STATEMENT DID NOT.**  The cost model
-    was widened to price what `Circ.toBaseCom` actually emits under a quantum control (per-`embedU`
-    -leaf `BaseUCom.control`; `GateLang` §9a), so `.X` past 2 controls, `.CX` past 1, `.CCX` past
-    0, `.H` past 0 and `.Rz` past 1 all have prices where they used to be `none`.  Those five arms
-    used to close by `rfl` on `none = none`; they now close by `Layering.countP_blockSupports`,
-    the single lemma saying the tagged-op count of a block census is its `Cost.toff`.
+    The cost model prices what `Circ.toBaseCom` emits under a quantum control (per-`embedU`-leaf
+    `BaseUCom.control`; `GateLang` §9a), so `.X` past 2 controls, `.CX` past 1, `.CCX` past 0,
+    `.H` past 0 and `.Rz` past 1 all have prices.  Those five arms close by
+    `Layering.countP_blockSupports`, the single lemma saying the tagged-op count of a block census
+    is its `Cost.toff`.
 
-    **THAT THIS THEOREM STILL HOLDS IS THE SAFETY ARGUMENT FOR THE WIDENING.**  Widening
-    `costN?` alone would have refuted it at `ctrl w (CCX a b c)` — `none` on the left against
-    `some 6` on the right.  Same lockstep the 2026-08-17 `.inv` widening needed. -/
+    This theorem is what keeps the two walks in lockstep: pricing a controlled leaf in `costN?`
+    alone would refute it at `ctrl w (CCX a b c)` — `none` on the left against `some 6` on the
+    right.  The `.inv` arms need the same lockstep. -/
 theorem opSupports_countP_eq_costN_toff :
     ∀ (c : Circ) (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat),
       (FormalRV.Shor.Program.Layering.opSupports env aenv off ctrls deps c).map
@@ -3464,11 +3415,9 @@ theorem opSupports_countP_eq_costN_toff :
         (fun k => Circ.costN? ctrls.length ((v, (GExpr.lit 0).eval env aenv + k) :: env) aenv bd)
         (fun k => ih _ aenv off ctrls _)
         (some []) (some ({} : Cost)) rfl
-  -- THIS ARM USED TO BE `rfl`, BECAUSE BOTH WALKS RETURNED `none` ON EVERY `.inv`.  Since the
-  -- 2026-08-17 widening both RECURSE instead, under the same guard `Circ.revCostOk` — so the arm
-  -- is now the induction hypothesis on the guard's true branch and `none = none` on its false one.
-  -- That the two walks were widened IN LOCKSTEP is exactly what keeps this theorem true; widening
-  -- `costN?` alone would have refuted it at `.inv (.CCX a b d)`.
+  -- On `.inv` both walks recurse under the same guard `Circ.revCostOk`, so the arm is the
+  -- induction hypothesis on the guard's true branch and `none = none` on its false one.  Recursing
+  -- in `costN?` alone would refute this theorem at `.inv (.CCX a b d)`.
 
 /-- **THE LAYERING WALK REFUSES EXACTLY WHERE THE COST WALK REFUSES.**  `Layering.lean`'s header
     asserts this in prose ("returns `none` in exactly the same places"); here it is a theorem.
@@ -3646,26 +3595,20 @@ theorem groverRdepthFixed_sups_half :
 -/
 
 
-/-! ## §20. The depth conjunct reduces to the width conjunct — and `Layering`'s own
-header claim becomes a THEOREM.
+/-! ## §20. The depth conjunct reduces to the width conjunct
 
-`Layering.lean:35` asserts that `layerWidths_sum_eq_toffCount` says the histogram's total is the
-Toffoli count, "(checked per program, not assumed)" — i.e. it existed ONLY as a `#guard`
-(`Layering.lean:308`), and the norm says instantiation is never the claim.  `layerWidthsOf_sum`
-below proves it, ∀ `bound`, ∀ support list.
+`layerWidthsOf_sum` proves, ∀ `bound` and ∀ support list, that the layer-width histogram's total
+is the Toffoli count.  With `layerWidthsOf_pos` (every layer holds at least one operation),
+`length = sum` exactly when no layer holds two, so `depth_of_width` reduces a depth equation to a
+width bound at every `Circ`, and `grover_depth_of_width` instantiates it.  So `groverRdepth`'s two
+conjuncts are one: prove `maxLayerWidth ≤ 1` and the depth equation follows, because §19's
+`grover_supports_toffCount` pins the count at `4·k·(n−2)`.  The depth conjunct itself is
+`grover_R_depth_holds` (`Grover/Depth.lean`).
 
-With `layerWidthsOf_pos` (every layer holds at least one operation) it follows that
-`length = sum` EXACTLY when no layer holds two — so `depth_of_width` reduces a depth EQUATION to a
-width BOUND at every `Circ`, and `grover_depth_of_width` instantiates it.  ⇒ `groverRdepth`'s two
-conjuncts are ONE: prove `maxLayerWidth ≤ 1` and the depth equation follows, because §19's
-`grover_supports_toffCount` already pins the count at `4·k·(n−2)`.
-
-**THE RESIDUAL IS TRUE, NOT MERELY UNPROVED.**  The four `grover_R_depth_at_*` controls compute
-`(toffoliDepth, maxLayerWidth)` at `(n,k) = (2,1),(3,1),(3,2),(4,1)` and get `(0,0),(4,1),(8,1),(8,1)`.
-So `groverRdepth` is not a false spec; the gap is a proof gap.
-They need `set_option maxRecDepth 100000`: at `n ≥ 3` the concrete walk exceeds the default depth.
-That is a COMPUTATION limit, not a counterexample — the same blow-up occurs on a deliberately absurd
-target.
+The four `grover_R_depth_at_*` controls compute `(toffoliDepth, maxLayerWidth)` at
+`(n,k) = (2,1),(3,1),(3,2),(4,1)` and get `(0,0),(4,1),(8,1),(8,1)`.  They need
+`set_option maxRecDepth 100000`: at `n ≥ 3` the concrete walk exceeds the default depth, a
+computation limit, not a counterexample.
 -/
 
 
@@ -4149,25 +4092,22 @@ theorem grover_maxWidth_4_1_degenerate :
 -/
 
 
-/-! ## §22. **`grover_A` REDUCED TO ONE COMMUTATION** — a route that stops short; `grover_A` is proved in `Grover/Ancilla.lean`.
+/-! ## §22. `grover_A` reduced to one commutation — a route that stops short; `grover_A` is proved in `Grover/Ancilla.lean`.
 
-**THE BLOCKER MOVED, AND §16'S DIAGNOSIS WAS INCOMPLETE.**  §16 said the obstacle was the `mcz`
-phase kick, because `zeroAt_conj` needs FULL commutation and the kick is controlled on a wire INSIDE
-the band.  `zeroAt_mcz_kick` below settles that half: the kick is DIAGONAL in the computational
-basis, so it preserves `ZeroAt` at every wire with NO commutation hypothesis.  The kick is not the
-problem.
+The `mcz` phase kick is not the obstacle.  `zeroAt_conj` needs full commutation and the kick is
+controlled on a wire inside the band, but `zeroAt_mcz_kick` below shows the kick is diagonal in the
+computational basis, so it preserves `ZeroAt` at every wire with no commutation hypothesis.
 
-**THE REAL OBSTACLE IS THE AND CHAIN.**  Its `CCX`s have their TARGETS inside the band
-(`Circ.CCX 0 1 anc`, then `Circ.CCX (j+1) (anc+j−1) (anc+j)` — `FormalRV/QParamSpec/Oracles.lean:53-57`), so no
-per-gate rule can hold there: the chain deliberately DIRTIES the ancillas.  Cleanliness comes only
-from the `Circ.inv` uncompute putting them back.  `proj_comm_uncompute` reduces the whole
+The obstacle is the AND chain.  Its `CCX`s have their targets inside the band
+(`Circ.CCX 0 1 anc`, then `Circ.CCX (j+1) (anc+j−1) (anc+j)` — `FormalRV/QParamSpec/Oracles.lean`),
+so no per-gate rule can hold there: the chain deliberately dirties the ancillas, and cleanliness
+comes only from the `Circ.inv` uncompute.  `proj_comm_uncompute` reduces the whole
 `andChain ⨾ kick ⨾ inv(andChain)` block to exactly one residual commutation, and this route stops
 there.  `grover_A_holds` (`FormalRV.Examples.Grover.Ancilla`) takes the other route: the block's
 basis action is diagonal (`mcz_body_basisAct`).
 
-**AND A VACUITY FACT ABOUT THE SPEC ITSELF**: `groverA_band_is_empty_at_n_two` — at `n = 2` the
-band `j < n − 2` is `j < 0`, so `groverA` says NOTHING there.  That is not a criticism of the spec
-(at `n = 2` `mcz` has no chain and no ancilla, so there is nothing to be clean), but it does mean
+`groverA_band_is_empty_at_n_two`: at `n = 2` the band `j < n − 2` is `j < 0`, so `groverA` says
+nothing there.  At `n = 2` `mcz` has no chain and no ancilla, so there is nothing to be clean, but
 `A` carries content only from `n ≥ 3`, and any `#guard` pinned at `n = 2` would be vacuous.
 -/
 

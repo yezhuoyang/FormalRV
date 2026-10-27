@@ -78,18 +78,15 @@ def shProgCtrlFree : Circ := (elimCtrlG shSlots shAnc shProgC).getD .skip
 #guard shProgCtrlFree.hasCall = true
 #guard ctrlPPMReady shProgCtrlFree = true
 
-/-! ## §2b. **THE TWIN CLOSURE — the guard §2 was missing.**
+/-! ## §2b. The twin closure
 
-**§2's `toQParamPPMAST` GUARD IS GREEN OVER A DANGLING CALL, AND THAT IS NOT A NITPICK.**
-`Circ.toQParamPPMAST : Circ → Option QParamPPMAST` has NO gadget environment in its signature — it
-compiles a `.call` by name pass-through and never looks the callee up.  So `elimCtrlG` rewriting the
-controlled call to `!ctl!modMulMCP` satisfies it whether or not that twin exists.  Measured before
-this section was written: `CALLED BUT NOT DEFINED : [!ctl!modMulMCP]`, with §2 fully green.
+§2's `toQParamPPMAST` guard passes over a dangling call.  `Circ.toQParamPPMAST : Circ → Option
+QParamPPMAST` has no gadget environment in its signature: it compiles a `.call` by name
+pass-through and never looks the callee up.  So `elimCtrlG` rewriting the controlled call to
+`!ctl!modMulMCP` satisfies it whether or not that twin exists.
 
-THE MISSING OBLIGATION IS "EVERY GADGET THE RESULT CALLS IS DEFINED", and `ctlClose` is what
-supplies the definitions.  It could not, until 2026-08-31: it recursed on `calledNames t.body` where
-`t` is ALREADY the twin, so the next lookup asked for `!ctl!!ctl!leaf` and it returned `none` at
-every fuel.  With that fixed the closure builds, and this section is the control that says so. -/
+The obligation this section adds is that every gadget the result calls is defined; `ctlClose`
+supplies the definitions, and the guards below check that the closure builds and covers every call. -/
 
 /-! `Shor`'s gadget environment.  A SECOND `prog_env` ON THE SAME FILE, deliberately:
 `Proof.lean` binds one at `:77`, but importing 8 000 lines of semantic proof to reach a name would

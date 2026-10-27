@@ -1,6 +1,5 @@
--- EXPLICIT SINCE 2026-08-29.  `alloc`, `refusals` and `callRefusals` are COMPILER functions.
--- They used to arrive for free because `QParamPPM/Ast.lean` imported `Descent.CoherentPPM` to get
--- its own syntax; with the language no longer depending on the compiler, the spec layer must ask.
+-- `alloc`, `refusals` and `callRefusals` are compiler functions; the language does not depend on
+-- the compiler, so the spec layer imports them explicitly.
 import FormalRV.Descent.CoherentPPM
 import FormalRV.QParamPPM.File
 import FormalRV.Resource.PPMCount
@@ -116,9 +115,9 @@ partial def frameRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) :
 def refusalsAt (f : QppmFile) (env : VarEnv) : Nat :=
   refusals (QParamPPMAST.eventsIn f.gadgets env [] 0 f.prog)
     + QParamPPMAST.callRefusals f.gadgets env [] f.prog
-    -- THE THIRD MEMBER, ADDED 2026-08-23.  Without it a Clifford-bearing program lowered to a
-    --   measurement skeleton reported ZERO refusals and its resource line was checked against the
-    --   remains.  See `frameRefusals`.
+    -- The third member: without it a Clifford-bearing program lowered to a measurement skeleton
+    --   would report zero refusals and its resource line would be checked against the remains.
+    --   See `frameRefusals`.
     + frameRefusals f.gadgets env [] f.prog
 
 /-- Look up a declared key. -/

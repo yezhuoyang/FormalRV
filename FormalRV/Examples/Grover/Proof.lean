@@ -275,7 +275,7 @@ theorem gr_acOut_value (F : Nat) (c : Ctx) (M X Y : SExpr) (m x y : Nat)
     (fun f => valN_var _ _ _ _ _ rfl) (fun f => valN_var _ _ _ _ _ rfl)
     (fun f => valN_var _ _ _ _ _ rfl)
 
-/-! ## **THE `andChain` ROW** — Grover's first, and the corpus's first NON-ZERO-LOWER-BOUND loop
+/-! ## The `andChain` row — a loop with a nonzero lower bound
 
 ```
 gadget andChain[q: anc + n - 2](n, anc):
@@ -284,19 +284,19 @@ gadget andChain[q: anc + n - 2](n, anc):
     CCX(j+1, anc+j-1, anc+j)
 ```
 
-A leading cell, then a loop whose lower bound is **1, not 0** — and that needed no new machinery:
+A leading cell, then a loop whose lower bound is 1, not 0, which needs no new machinery:
 `elab_forRange` emits cells at `lo + k` with trip count `hi - lo`, so §10's `toBaseCom_unrollAsc`
 applies unchanged and the trip count comes out `n-2-1`.
-`n-2-1` is NOT definitionally `n-3` at a symbolic `n`; the lowering rewrites it once.
+`n-2-1` is not definitionally `n-3` at a symbolic `n`; the lowering rewrites it once.
 
-The state argument is POINTWISE and needs BOTH directions at each step: cell `k` reads
-`anc+k` (the previous ancilla, by the induction hypothesis) and `k+2` (an INPUT wire, untouched
+The state argument is pointwise and needs both directions at each step: cell `k` reads
+`anc+k` (the previous ancilla, by the induction hypothesis) and `k+2` (an input wire, untouched
 because every target is `≥ anc ≥ n`), and writes `anc+k+1` (fresh, untouched by earlier cells).
 `acFold_off` supplies the two untouched halves.
 
-**THE `1*j` TRAP, AGAIN.**  A contiguous band is `strideWires _ 1 _`, so a read is at `a + 1*j`.
-Rewriting `i = 0 + 1*i` with a bare `rw` hits the `Nat.testBit jx i` on the RIGHT as well and the
-goal stops being provable — `conv_lhs` is what confines it. -/
+The `1*j` trap.  A contiguous band is `strideWires _ 1 _`, so a read is at `a + 1*j`.  Rewriting
+`i = 0 + 1*i` with a bare `rw` hits the `Nat.testBit jx i` on the right as well and the goal stops
+being provable; `conv_lhs` confines it. -/
 
 /-! ## the CCX cell -/
 
@@ -1317,9 +1317,8 @@ theorem toVec_sumN (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   rw [toVec_sum]
   exact congrArg List.sum (map_flatMap_singleton _ _ _)
 
--- `mul_list_sum` MOVED to `BasisRail` (2026-08-26): a two-line matrix fact that
---   `Gidney2025.prog`'s `cxCascade` needed too.  Resolved through this file's
---   `open … BasisRail`.
+-- `mul_list_sum` is in `BasisRail` (`Gidney2025.prog`'s `cxCascade` uses it too), resolved
+--   through this file's `open … BasisRail`.
 
 /-! ## §M10b THE `mcz` MATRIX ON THE INPUT BAND — the whole physical content, once -/
 

@@ -46,17 +46,13 @@ def gK : Circ := Circ.forRange "t" n0 (v "k")
 
 /-- The record band.
 
-    **THE CELL MIGRATED — `Circ.mzRecord` → `Circ.mzInto`.**  The lowering now honours
-    `Circ.measure`'s record index, so the program's own readout cell is
-    `mzInto i r = measure i r ⨾ cif r (X i)` in place of
-    `mzRecord i r = measure i i ⨾ cif i (CX i r ⨾ X i)`; the `CX` copy is gone.  This `def` is
-    pinned to the program by `groverProg_split`'s `rfl`, so it had to move with it.
+    The lowering honours `Circ.measure`'s record index, so the program's readout cell is
+    `mzInto i r = measure i r ⨾ cif r (X i)`, with no `CX` copy.
 
-    **AND THE SLOT MOVED TO `(rec + n) + i` (2026-08-18).**  A program's surface slot `c[j]` is
-    record wire `qubits + j` under the 0-based private-record convention, and `grover` declares
-    `q: rec + n`.  `groverProg_split` is `rfl`, so this `def` cannot drift from the program
-    silently — write the old base here and the module stops compiling, which is why the pin is
-    kept in this shape rather than as a lookalike stated inline. -/
+    The slot is `(rec + n) + i`: a program's surface slot `c[j]` is record wire `qubits + j` under
+    the 0-based private-record convention, and `grover` declares `q: rec + n`.  This `def` is
+    pinned to the program by `groverProg_split`'s `rfl`, so it cannot drift from the program
+    silently: a different base here stops the module compiling. -/
 def gR : Circ := Circ.forRange "i" n0 (v "n")
   (Circ.mzInto (v "i") (GExpr.add (GExpr.add (v "rec") (v "n")) (v "i")))
 

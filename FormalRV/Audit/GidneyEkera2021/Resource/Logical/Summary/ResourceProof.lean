@@ -48,7 +48,7 @@ keys: `hadamards` and `holdCtrl` declare 9, `copyWindowTo` 8, `gExpAllMeasure` 6
                           their anti-vacuity witnesses and negative controls
     Composites   §8-§13   the gRunwayAdd deviation and its retraction, readout, gRunwayAdd,
                           powerProduct, maskedPhaseParity
-    Status       §10″/§10′/§10   the status sections and the #print axioms block for §1-§13
+    Status       §10      what the lane does not prove, and the #print axioms block for §1-§13
     Loops        §14-§18  mulInPlaceConst, unaryQROMSegCoh, mulFromLowConst,
                           cosetPrepFromZero (retracted in §14j, re-closed in §17), gIdealIQFT
     Chain        §19-§23  ge2021Unlookup → gLaRunwayAt → gLaRwAtLoaded →
@@ -65,5 +65,3 @@ Lake does not track the elaborators' external `.prog` reads. After source edits,
 `python3 scripts/build/build_hoare.py` from the repository root to refresh reachable bindings, then build
 this resource target normally.
 -/
-
--- reparse-2026-08-29

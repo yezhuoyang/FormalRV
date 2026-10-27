@@ -46,8 +46,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.CorpusShorRow.Modexp
 
--- `ctrlRelabel` — the ONE spelling of the controlled relabel, previously duplicated here
---   as `ctrlAct` (removed 2026-08-31).
+-- `ctrlRelabel` — the one spelling of the controlled relabel.
 open FormalRV.QParamSpec.CorpusShorRow.ControlLift (ctrlRelabel)
 
 open FormalRV.Framework
@@ -208,13 +207,6 @@ theorem modexpAcc_lt (m N a : Nat) (hN : 1 < N) (x : Nat) : ∀ k, modexpAcc m N
       by_cases h : Nat.testBit x k
       · rw [if_pos h]; exact Nat.mod_lt _ (by omega)
       · rw [if_neg h]; exact ih
-
--- A LOCAL `ctrlAct` WAS DELETED HERE ON 2026-08-31.  It was `ControlLift.ctrlRelabel`
---   VERBATIM, restated "only so this file's induction does not depend on that module" — a reason
---   that had gone stale (`ControlLift` is landed, `RowClose` already imported both).  This file now
---   imports it and uses the one canonical spelling.
---   that duplicate's docstring cited `theorem ctrlAct_eq … := rfl` as CHECKED and axiom-free;
---   no such theorem has ever existed in this tree.
 
 /-- the `j`-th trip's placed gate: `@ shift(m): modMulMCP(bits, N, cst_j, cstinv_j)`. -/
 def mcpTripG (m bits N a ainv j : Nat) : Gate :=

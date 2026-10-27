@@ -221,11 +221,6 @@ theorem QPE_MMI_correct_relaxed
     h_basic_r h_mmi h_wt h_k_lt
   exact qpe_semantics_measurement_eq_from_lsb_relaxed a r N m n anc k f h_basic_r h_mmi h_wt
 
-/-! ### Task 7 — Fully relaxed parametric Shor theorem.
-
-Re-proves the body of `Shor_correct_var_conditional` with sub-lemma
-calls replaced by their `_relaxed` variants. -/
-
 /-! ### Task 7a — the SAME assembly, OBJECT-GENERIC.
 
 `Shor_correct_var_relaxed` below concludes about `probability_of_success`, which is hard-wired to

@@ -53,10 +53,10 @@ transitive closure of every gadget its program calls, so one file tells you exac
 prog_def dj        from "FormalRV/Examples/DJ/DJLegacy.prog"
 prog_def grover    from "FormalRV/Examples/Grover/GroverLegacy.prog"
 prog_def measAdder from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog"
--- 2026-08-16: `LookupLegacy.prog` calls `unaryQROMCoh` / `unaryQROMSegCoh` (Gidney's X-basis
--- measured AND-uncompute release) instead of `unaryQROM` / `unaryQROMSeg` (the Z-basis `Circ.mz`
--- release, which MEASURES THE ADDRESS BIT and destroys the coherent load).  Same gadget parameter
--- lists, same recursion, same Toffoli/T/measurement counts; only the release changes.
+-- `LookupLegacy.prog` calls `unaryQROMCoh` / `unaryQROMSegCoh` (Gidney's X-basis measured
+-- AND-uncompute release), not `unaryQROM` / `unaryQROMSeg` (the Z-basis `Circ.mz` release, which
+-- measures the address bit and destroys the coherent load).  Same gadget parameter lists, same
+-- recursion, same Toffoli/T/measurement counts; only the release differs.
 prog_def lookup    from "FormalRV/Examples/Lookup/LookupLegacy.prog"
 prog_def shor      from "FormalRV/Examples/Shor/ShorLegacy.prog"
 

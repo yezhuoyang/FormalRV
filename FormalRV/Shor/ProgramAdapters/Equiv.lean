@@ -119,18 +119,14 @@ theorem majChain_represents (n q : Nat) :
   simpa using h
 
 
-/-! ## From here on: SYNTACTIC equality, bottom-up to `modmult_MCP_gate`.
+/-! ## Syntactic equality, bottom-up to `modmult_MCP_gate`
 
-The rest of this file replaces the semantic route above with term-level equalities
-(`Circ.toGate env c = g`), in the dependency order
-loop rules → chains → adder → constant reads → add-constant family → comparators → `cAddModN` →
-`modMulConst` → `modMulInPlace` → `encodeAdapter` → `modMulMCP`.
+The rest of this file proves term-level equalities (`Circ.toGate env c = g`), in the dependency
+order loop rules → chains → adder → constant reads → add-constant family → comparators →
+`cAddModN` → `modMulConst` → `modMulInPlace` → `encodeAdapter` → `modMulMCP`.
 
 The `ctrl` constructor never appears inside the arithmetic gadgets (the repo's `controlled_powers`
-applies control at the `BaseUCom` level, above `Gate`), so no `ctrl` rule is needed for this transfer.
--/
-
-
+applies control at the `BaseUCom` level, above `Gate`), so no `ctrl` rule is needed. -/
 
 /-! ## General accumulate-loop rule (each accumulate gadget is then a 3-line application). -/
 
@@ -860,20 +856,15 @@ example : Circ.expand shorGadgets 16 (.call "adder" [.lit 3, .lit 2] MapExpr.idM
 example : Circ.expand shorGadgets 16 (.call "modMulInPlace" [.lit 2, .lit 3, .lit 2, .lit 2] MapExpr.idM)
         = cModMulInPlaceG 2 (.lit 3) (.lit 2) (.lit 2) := by decide
 
-/-! ## Status
+/-! ## Summary
 
-PROVED SYNTACTICALLY (as `Gate` terms, `toGate` of the AST = the repo object):
+Proved syntactically (as `Gate` terms, `toGate` of the AST = the repo object):
 `prepConst`, `prepMasked`, `majChain` (`forRangeH` form), `majChainInv`, `umaChainRev`, `adder`,
 `qubitSwap`, `swapAccMult`, `revRegSwap`, `encodeAdapter`, `addConst`, `condAdd`, `condSub`,
 `compareConst`, `ctrlCompare`, `cAddModN`, `modMulConst`, `modMulInPlace`, and the capstone
-`modMulMCP` (`modMulMCP_toGate`).
-
-OPEN / KNOWN DIFFERENCE: `shorGadgets`'s `majChain` is `forRange` where it should be `forRangeH`
-(a one-constructor change in `Gadgets.lean`, which this file is not allowed to make). With that one
-change, `Circ.expand shorGadgets fuel (call "modMulMCP" […])` is byte-identical to `cModMulMCP`
-(verified by `decide` at bits = 2, 3, 4). Until then, `cModMulMCP` is the `forRangeH` variant of the
-library program, and the library's own `forRange` variant is covered SEMANTICALLY by
-`majChain_represents`. -/
+`modMulMCP` (`modMulMCP_toGate`).  `shorGadgets`'s `majChain` is the `forRangeH` form, so
+`Circ.expand shorGadgets fuel (call "modMulMCP" […])` is `cModMulMCP` (checked by `decide` above);
+the `forRange` variant of the chain is covered semantically by `majChain_represents`. -/
 
 end FormalRV.Shor.ProgramAdapters.Equiv
 #verify_clean FormalRV.Shor.ProgramAdapters.Equiv.modMulMCP_toGate

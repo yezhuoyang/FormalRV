@@ -74,9 +74,8 @@ open FormalRV.QParamSpec.BasisRail
 
 
 
--- UNBLOCKED 2026-08-22 by `bea24fc0` (`Circ.rebaseRecArgs`): a program-level record-base
--- ARGUMENT is a SURFACE offset, and the elaborator adds the caller's surface base.  The checker had
--- implemented the legacy absolute reading and refused this file; `parseChecked` is now 6/6.
+-- A program-level record-base argument is a surface offset, and the elaborator adds the caller's
+-- surface base (`Circ.rebaseRecArgs`); `parseChecked` accepts this file.
 prog_env maGadgets from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 qparmspec_defs maDefs from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
@@ -3356,10 +3355,11 @@ theorem gmfrFix_release (dim : Nat) (h0 : (0:Nat) < dim) (h1 : (1:Nat) < dim) (h
           (proj_comm_crz dim 2 0 1 h2 h0 h1 (by omega) true _) _
         (readsAt_embedU_fresh dim 2 true (BaseUCom.X 1) n21 σ h)))
 
-/-! ### §15e the driver this row needs is §12b's `specTriple_of_basis_support` — the channel is
-NOT unitary, so `specTriple_of_basis_relabel` does not apply: the output is a MIXTURE over the two
-measurement outcomes and the record wire `CB` carries the outcome.  What survives is
-`satisfiesWriter`'s ONE-SIDED support on the band the `ensures` names, which is exactly
+/-! ### §15e The driver: §12b's `specTriple_of_basis_support`
+
+The channel is not unitary, so `specTriple_of_basis_relabel` does not apply: the output is a
+mixture over the two measurement outcomes and the record wire `CB` carries the outcome.  What
+holds is `satisfiesWriter`'s one-sided support on the band the `ensures` names, which is
 `satisfiesWriter_of_support`. -/
 
 /-! ### §15f The row -/
@@ -3824,39 +3824,19 @@ theorem measANDNRelease_output_is_not_pure (dim R T A S : Nat)
   rw [marCell_channel dim R T A S hR hT hRT hA hS hAS f hf]
   exact FormalRV.Examples.MeasAdder.Spec.mxInto_output_not_pureOf dim A S hS hAS f hf g
 
-/-! ## §17 `vRevSeg` AS A VALUE — the last `define` in this file with no `Nat` model
+/-! ## §17 `vRevSeg` as a value
 
 Every other `v*` define here has a `*Nat` companion and a fuel-bounded `ma_*_value` lemma;
-`vRevSeg` and `vAll` were the two that did not, and they are exactly the two the OPEN rows
-(`gidneyMeasReverse`, `gidneyAddMeasured`) name in their `ensures`.  This closes the first.
+`vRevSeg` and `vAll` are the two that the rows `gidneyMeasReverse` and `gidneyAddMeasured` name in
+their `ensures`, and this section gives `vRevSeg` its value chain, which §18 consumes.
 
-**RETRACTED 2026-08-25 — THE PARAGRAPH THAT STOOD HERE WAS FALSE, AND `gidneyMeasReverse`,
-`gidneyAddMeasured` AND `measAdder` ARE ALL CLOSED IN §18 BELOW.**
-
-It claimed: "There is no composition rule in this lane, and the asymmetry is structural rather than
-an oversight … there is no `vMIntAct`/`vMLastAct`/`vMFirstAct` for the reverse ones … the blocker is
-the same one `gadgetPaper` has: THE CORPUS CANNOT CARRY A STATEMENT THROUGH A MEASUREMENT.  What is
-owed is a frame rule … or `specTriple`'s `none` arm restated … both changes to `QParamMeaning.lean`."
-
-Every clause of that is wrong, and each was refuted by CHECKING rather than reasoning:
-* **These rows never sat on the `none` arm at all.**  `#eval` of
-  `(Req.ensures.bind Assertion.asWriter).isSome` is `true` for all three — they take the SOUND
-  writer/stabilisation arm.  `asWriter` returns `none` iff the ket is a Σ-SUM, NOT because a block
-  measures.  So the shared-blocker-with-`gadgetPaper` claim was a category error.
-* **The composition calculus already EXISTS, is PROVED, is circuit-parametric, and this lane
-  ALREADY IMPORTS IT**: `MeasAdderState.MxL` / `MxL_push'` / `MxL_seq'` / `Frames_*`,
-  `FormalRV.Examples.MeasAdder.Spec.bandMix` / `bandMix_succ_low`, and `vMLast`/`vMInt`/`vMFirst`/`vRevSeg`/`vAll` as
-  BasisFn actions — i.e. the very `vM*Act`s it says do not exist, under different names.
-* **NOTHING in `QParamMeaning.lean` had to change and no frame rule was needed.**  The writer's
-  projector distributes over the mixture (`bandMix_support`) because every branch differs ONLY on
-  record slots, and those sit above the data band by the block's own `3*n ≤ cb`.
-* And `specTriple_of_basis_mixture` (§16f) was ALREADY built for exactly this — a measuring row
-  whose output is a mixture — with `measANDNRelease_correct` (§16h) as its worked example.
-
-⇒ **A "STRUCTURAL" BLOCKER IN A DOCSTRING IS A HYPOTHESIS.**  Grep the lemma's STATEMENT and `#eval`
-the row's arm before believing one — including one written here.
-
-The value chain below is genuine and is consumed by §18. -/
+These rows take the writer arm of `specTriple` (`(Req.ensures.bind Assertion.asWriter).isSome` is
+`true`; `asWriter` returns `none` only when the ket is a Σ-sum), and no frame rule is needed: the
+writer's projector distributes over the mixture (`bandMix_support`) because every branch differs
+only on record slots, which sit above the data band by the block's own `3*n ≤ cb`.  The
+composition goes through `MxL` / `MxL_push'` / `MxL_seq'` (`State.lean`, `Basis/MeasChainBasis.lean`),
+`bandMix` / `bandMix_succ_low`, and `specTriple_of_basis_mixture` (§16f), with
+`measANDNRelease_correct` (§16h) as its worked example. -/
 
 /-- the Nat reading of the file's `vRevSeg`.  `vRevSeg(m+1,j,x) = vMInt(j - m, vRevSeg(m,j,x))`,
     so the recursion applies `vMInt` at a DESCENDING index and the innermost application is at

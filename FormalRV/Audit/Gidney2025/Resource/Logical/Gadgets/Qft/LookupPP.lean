@@ -29,43 +29,30 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §19 `lookupPP` — the cost model is measured and exact.  the blocker is the array
-channel, and it would make the column *hollow*, not false.
+/-! ## §19 `lookupPP` — the cost model, and why the table needs its own channel
 
-**DATED 2026-08-25.  RE-MEASURE BEFORE QUOTING.**
-
-`lookupPP` is the gate for seven of the twelve columns still open (`gLoop1`, `gLoop3Step`,
-`gLoop4Step`, `gUnloop3Step` and the three loops over them), so it is the next one to close and
-this section is what the next agent should start from.  **The obstacle is NOT a missing loop
-rule and NOT the arithmetic.**  Both are measured below and both come out exact:
+The cost model is measured and exact:
 
     powerProduct(k)         cliff = k + 1                 toff = 2^k − k − 1 = toffLk(k)
     powerProductRelease(k)  cliff = 5·(2^k − k − 1) + k+1 meas = 2^k − k − 1
     ⇒ lookupPP(a) cliff    = cliffPPTotal(a) + cxTable(a, W, tOff)   = cliffLk(a, W, tOff)
 
 with `cliffPPTotal(k) = 5·(2^k − k − 1) + 2k + 2` — the artifact's own `define`, matched at four
-widths in `lookupPP_cliffPPTotal_at_four_widths` below with **no table**, and at three widths WITH
-a table in `lookupPP_cxTable_is_the_only_table_term`.
+widths in `lookupPP_cliffPPTotal_at_four_widths` below with no table, and at three widths with a
+table in `lookupPP_cxTable_is_the_only_table_term`.
 
-**WHAT ACTUALLY BLOCKS IT: `ctxOf` HAS NO ARRAY CHANNEL.**  `cxTable(a, W, tOff)` is
-`Σ s < 2^a . popCountBelow(W, Tanf[tOff + s])` — the ONLY `resource` term in this file that reads
-an ARRAY.  The spec side reads it through `Ctx.lookupArr`, the circuit side through the
-elaborator's `ArrEnv`, and `ctxOf` (`QParamBinding.lean:140`) builds a `Ctx` with
-`arrs := []` — there is no argument by which a table can enter.  `ctxOf_has_no_array_channel`
-below is that, as a theorem.
+`ctxOf` has no array channel.  `cxTable(a, W, tOff)` is
+`Σ s < 2^a . popCountBelow(W, Tanf[tOff + s])`, the only `resource` term in this file that reads an
+array.  The spec side reads it through `Ctx.lookupArr`, the circuit side through the elaborator's
+`ArrEnv`, and `ctxOf` builds a `Ctx` with `arrs := []` (`ctxOf_has_no_array_channel`).
 
-**AND THAT IS WHY A COLUMN PROVED AT A `ctxOf` CONTEXT WOULD BE GREEN AND WORTHLESS.**  With
-`arrs = []` the spec's `Tanf[·]` reads `0`, so `cxTable` reads `0`; with `aenv = []` the circuit's
-`GExpr.idx "Tanf" _` also reads `0`, so `Nat.testBit 0 j` is false and **not one CX of the table
-fires**.  Both sides agree — on the empty table.  `lookupPP_table_is_load_bearing` measures the
-gap that agreement hides: at `a = 3, W = 5, tOff = 0` a real table costs **40** Cliffords where the
-empty one costs **28**, and `Σ_{s<8} popCount(s,5) = 12` is exactly the difference.
-
-⇒ THE NEXT AGENT SHOULD NOT PROVE `lookupPP` AT `ctxOf`.  Either extend `ctxOf` with an array
-argument (rail work, `QParamBinding.lean`, not this file's to edit), or state the column at
-`{ ctxOf … with arrs := [("Tanf", …)] }` **paired with the matching `ArrEnv`**, and ship a control
-that the two channels carry the same table.  A column that does neither is the
-`green-and-dead` pattern with extra steps. -/
+So a column proved at a plain `ctxOf` context would hold and say nothing.  With `arrs = []` the
+spec's `Tanf[·]` reads `0`, so `cxTable` reads `0`; with `aenv = []` the circuit's
+`GExpr.idx "Tanf" _` also reads `0`, so `Nat.testBit 0 j` is false and no CX of the table fires.
+Both sides agree on the empty table.  `lookupPP_table_is_load_bearing` measures the gap that
+agreement hides: at `a = 3, W = 5, tOff = 0` a real table costs 40 Cliffords where the empty one
+costs 28, and `Σ_{s<8} popCount(s,5) = 12` is the difference.  §20 therefore states the column at
+`{ ctxOf … with arrs := [("Tanf", …)] }`, paired with the matching `ArrEnv`. -/
 
 /-- `powerProduct`'s cliffords are `k+1` and its Toffolis are `toffLk(k) = 2^k − k − 1`, at four
     widths.  MEASURED ON THE ELABORATE, not asserted from the `.prog` text. -/
@@ -163,28 +150,17 @@ theorem lookupPP_cxTable_is_the_only_table_term :
 
 
 /-! ## §20 `lookupPP` — the fourteenth column, and the first with a real table on both
-channels.  §19's blocker is dissolved without touching `ctxOf`.
+channels
 
-**2026-08-25.**  §19 above measured this gadget's cost model exactly and named the obstacle:
-`Binding.ctxOf` builds `arrs := []`, so a column proved at a plain `ctxOf` context reads
-`Tanf[·] = 0` on the SPEC side; with `aenv = []` the CIRCUIT's `GExpr.idx` reads `0` too, and the
-two agree ON THE EMPTY TABLE.  `lookupPP_table_is_load_bearing` measured the `12` Cliffords that
-agreement hides.
+The column is stated at `{ ctxOf … with arrs := [("Tanf", …)] }` paired with the matching
+`ArrEnv`, both generated from one `tb : ℕ → ℕ`, with no change to `ctxOf`.
+`gLookupPP_channels_carry_one_table` is the control that the ℂ-valued spec channel and the ℕ-valued
+circuit channel carry the same table — two obligations, deliberately not one — and
+`gLookupPP_column_is_not_table_blind` is the numeric proof that the claim moves with the table (`40`
+against `28` at `a = 3, W = 5, tOff = 0`).
 
-**THE ROUTE TAKEN IS THE SECOND ONE §19 NAMES**, and it needs no rail edit: the column is stated
-at `{ ctxOf … with arrs := [("Tanf", …)] }` PAIRED with the matching `ArrEnv`, both generated from
-ONE `tb : ℕ → ℕ`.  `gLookupPP_channels_carry_one_table` is the control that the ℂ-valued spec
-channel and the ℕ-valued circuit channel carry the SAME table — two obligations, deliberately not
-one — and `gLookupPP_column_is_not_table_blind` is the numeric proof that the claim MOVES with the
-table (`40` against `28` at `a = 3, W = 5, tOff = 0`).
-
-**NOTHING IN §19's MEASUREMENT IS RETRACTED.**  The arithmetic came out exactly as §19 said it
-would; what §19 did not see is that the `arrs` field is writable AT THE LANE, so `ctxOf`'s hole
-never had to be filled to state the column honestly.  A `ctxOf`-only column would still have been
-green and worthless; that verdict stands, and §19's numbers stay as the evidence for it.
-
-`powerProduct` and `powerProductRelease` are proved at **ABSTRACT** width here, not at the four
-literal widths §19 pinned — each is a NESTED loop whose INNER bound is `2^i`, priced by §15a's
+`powerProduct` and `powerProductRelease` are proved at **ABSTRACT** width here, not only at the
+four literal widths §19 pins — each is a NESTED loop whose INNER bound is `2^i`, priced by §15a's
 BOUNDED rule twice over with the geometric sums `ppGeomFwd` / `ppGeomRev` in between.  **No new
 induction**: `cost_unrollAsc_sum_bdd` carries both levels, and §12b's `gMaskCell` /
 `gSum_testBit_eq_popCount` are the table loop's cell and sum unchanged.

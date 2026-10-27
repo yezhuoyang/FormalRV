@@ -350,9 +350,8 @@ theorem qclaPieceAddC_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §17e The `define` values -/
 
--- NOT `private`: `mulInPlaceConst`'s Σ (§19, now `Resource/MulSigma.lean`) spends this lemma,
---   and a `private` cannot cross a module boundary.  The split of 2026-08-26 is what made that
---   visible; nothing else about it changed.
+-- Not `private`: `mulInPlaceConst`'s Σ (§19, in `Gadgets/MulSigma.lean`) uses this lemma, and a
+--   `private` declaration cannot cross a module boundary.
 theorem look_n1p (c : Ctx) (v : ℂ) :
     ({ c with vars := ("n", v) :: c.vars } : Ctx).lookupVar "n" = v := by simp [Ctx.lookupVar]
 

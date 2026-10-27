@@ -13,8 +13,7 @@ steps (`mathlib_OF_post_step_nat_pos`).
 
 namespace FormalRV.SQIRPort
 
-/-- **Mathlib-side OF_post_step** (Phase 3 r_found_1 bridge target, added
-2026-05-23): integer-valued analog of our `OF_post_step` (which uses
+/-- **Mathlib-side OF_post_step**: integer-valued analog of our `OF_post_step` (which uses
 `cf_aux`-based `ContinuedFraction`), defined via mathlib's `GenContFract.of`
 with `dens_int_valued`. Bridges to our `OF_post_step` will be the
 remaining work. -/
@@ -46,8 +45,8 @@ theorem mathlib_OF_post_step_nat_int (step o m : Nat) :
   unfold mathlib_OF_post_step_nat
   exact Int.toNat_of_nonneg (mathlib_OF_post_step_nonneg step o m)
 
-/-- **Monotonicity of integer-valued `mathlib_OF_post_step`** (Phase 3
-r_found_1, added 2026-05-24): direct from mathlib's `of_den_mono`. -/
+/-- **Monotonicity of integer-valued `mathlib_OF_post_step`**: direct from mathlib's
+`of_den_mono`. -/
 theorem mathlib_OF_post_step_mono (step o m : Nat) :
     mathlib_OF_post_step step o m ≤ mathlib_OF_post_step (step+1) o m := by
   have h_mono := GenContFract.of_den_mono
@@ -83,8 +82,7 @@ theorem mathlib_OF_post_step_nat_mono_le (o m i j : Nat) (h : i ≤ j) :
     · have h_le_k : i ≤ k := by omega
       exact Nat.le_trans (ih h_le_k) (mathlib_OF_post_step_nat_mono k o m)
 
-/-- **Fibonacci lower bound on `mathlib_OF_post_step`** (Phase 3 r_found_1
-infrastructure, added 2026-05-24): direct restatement of mathlib's
+/-- **Fibonacci lower bound on `mathlib_OF_post_step`**: direct restatement of mathlib's
 `succ_nth_fib_le_of_nth_den` in terms of our integer-valued
 `mathlib_OF_post_step`. When the continued fraction has not terminated
 before step `n`, the n-th convergent denominator is at least `fib(n+1)`. -/

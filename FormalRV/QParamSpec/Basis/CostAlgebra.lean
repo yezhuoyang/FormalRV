@@ -150,10 +150,8 @@ theorem cost_unrollAsc_sum (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat →
 /-- The cost of an unrolled loop whose every cell costs the SAME — the `unrollAsc` form, which
     is what `elabAt` produces (going through the raw `List.range` fold is unnecessary).
 
-    **RE-DERIVED 2026-08-24 AS THE CONSTANT INSTANCE OF `cost_unrollAsc_sum`.**  The STATEMENT
-    is byte-identical to what it always was — every consumer (`andChain_cost`,
-    `MeasAdderResource`, all seven `*_elab_cost` lemmas in `Audit/CainXu2026/ResourceProof.lean`)
-    is untouched — but there is now ONE loop induction on this rail instead of two. -/
+    It is the constant instance of `cost_unrollAsc_sum`, so there is one loop induction on this
+    rail. -/
 theorem cost_unrollAsc_const (env : VarEnv) (aenv : ArrEnv) (n : Nat) (c : Cost)
     {g : Nat → Circ} (hg : ∀ k, (g k).costN? n env aenv = some c) :
     ∀ m, (FormalRV.QParam.unrollAsc g m).costN? n env aenv

@@ -12,7 +12,7 @@ Mathlib, that `k/r` is a convergent of `s_closest m k r / 2^m` when `gcd(k, r) =
 
 namespace FormalRV.SQIRPort
 
-/-! ### Phase-3 building blocks for `r_found_1` (added 2026-05-23)
+/-! ### Building blocks for `r_found_1`
 
 These two private lemmas establish that `s_closest m k r / 2^m` is a
 sufficiently-close rational approximation of `k / r` to satisfy
@@ -86,9 +86,8 @@ theorem khinchin_precond (r N m : Nat) (h_r_pos : 0 < r)
   apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
   linarith
 
-/-- **Khinchin precondition fully assembled** (Phase 3, r_found_1 prep,
-added 2026-05-23): under `BasicSetting`, the rational `s_closest m k r / 2^m`
-approximates `k/r` strictly better than `1/(2r²)`. This is exactly the
+/-- **Khinchin precondition fully assembled**: under `BasicSetting`, the rational
+`s_closest m k r / 2^m` approximates `k/r` strictly better than `1/(2r²)`. This is exactly the
 hypothesis of mathlib's `Real.exists_convs_eq_rat` (Khinchin). Combining
 `s_closest_close_to_k_over_r` (`≤ 1/(2·2^m)`) with the strict
 `2^m > r²` from BasicSetting+Order_r_lt_N. -/
@@ -112,8 +111,7 @@ theorem khinchin_applies_to_s_closest
     linarith
   linarith
 
-/-- **Khinchin recovery: `k/r` is a convergent of `s_closest/2^m`** (Phase
-3, r_found_1 prep, added 2026-05-23): direct application of
+/-- **Khinchin recovery: `k/r` is a convergent of `s_closest/2^m`**: direct application of
 `Real.exists_convs_eq_rat` using `khinchin_applies_to_s_closest` as the
 hypothesis. The denominator handling: `((k:ℚ)/r).den = r` when `gcd(k,r)=1`
 (via `Rat.den_div_eq_of_coprime`). Now we know some convergent of mathlib's

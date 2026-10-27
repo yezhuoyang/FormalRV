@@ -241,10 +241,8 @@ theorem Shor_correct_var
       QPE_MMI_correct a' r' N' m' n' anc' k' f' h_b h_m h_w h_k)
     (fun r' N' h_pos h_le => phi_n_over_n_lowerbound r' N' h_pos h_le)
 
--- (removed 2026-06-09) Deprecated `theorem Shor_correct` deleted together with
--- the placeholder axioms `f_modmult_circuit{,_MMI,_uc_well_typed}` it consumed.
 -- The verified, axiom-free headline is
--- `FormalRV.BQAlgo.Shor_correct_verified_no_modmult_axioms` (SQIR-faithful
+-- `FormalRV.Arithmetic.Shor_correct_verified_no_modmult_axioms` (SQIR-faithful
 -- modular multiplier); the oracle-parametric statement is `Shor_correct_var`.
 
 end FormalRV.SQIRPort

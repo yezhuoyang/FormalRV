@@ -65,9 +65,9 @@ def gpBand : Band := .strided .q gpLo gpHi (.lit 3)
 def gpNorm : SExpr := (SExpr.lit 1).div (((SExpr.lit 2).pow (.var "g")).sqrt)
 def gpOmega : SExpr := SExpr.omega ((SExpr.var "k").neg) ((SExpr.lit 2).pow (.var "g"))
 
-/-- 2026-09-30: the parsed row is now the spectator-framed coherent family (`∀α`); its row is
-proved in `GradientPrepFramed.block`. The earlier basis-level pins and row theorems were
-removed; the band, the coefficient, the lowering and the basis-level action are shared. -/
+/-- The parsed row is the spectator-framed coherent family (`∀α`); its row is proved in
+`GradientPrepFramed.block`. The band, the coefficient, the lowering and the basis-level action
+are shared with it. -/
 theorem gp_binders : gGradReq.binders = [("α", none)] := rfl
 
 /-! ## §2 The lowering -/

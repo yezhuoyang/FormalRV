@@ -70,5 +70,3 @@ def gePieceCountBody : SExpr := SExpr.app "ceilDiv" [.var "bits", .var "gSep"]
 def geCeilDivBody : SExpr := (((SExpr.var "x").add (.var "y")).sub (.lit 1)).fdiv (.var "y")
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
-
--- reparse-2026-08-29

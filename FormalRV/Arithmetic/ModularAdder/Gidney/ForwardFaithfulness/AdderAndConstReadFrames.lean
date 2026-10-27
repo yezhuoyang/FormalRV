@@ -147,12 +147,12 @@ theorem subConstGate_preserves_gap_target
   apply subConstGate_preserves_above_actual
   unfold target_idx; omega
 
-/-! ### Strengthened state normalization (Tick 1 Deliverable C)
+/-! ### Strengthened state normalization
 
-With the gap-position frame closed, the per-position state assertions
-now extend to FULL extensional equality between the post-gate state
-and the canonical `adder_input_F` form of the new value.  This is the
-strong normal-form required to chain into the next gate. -/
+With the gap-position frame, the per-position state assertions extend
+to full extensional equality between the post-gate state and the
+canonical `adder_input_F` form of the new value.  This is the strong
+normal form required to chain into the next gate. -/
 
 /-- **Strong normal-form for step 1**: `addConstGate (bits + 1) c`
 applied to the clean input `adder_input_F (bits + 1) 0 x` produces a
@@ -300,7 +300,7 @@ theorem conditionalAddConstGate_target_bit
                               bits (if flag then N else 0) y hbits h_c_lt hy
   rw [h_target i hi, Nat.add_comm]
 
-/-- **Tick 2 HEADLINE**: the dirty-flag modular add-constant gate
+/-- **Dirty-flag target decode**: the dirty-flag modular add-constant gate
 decodes its target register (low `bits` bits) to `(x + c) mod N`. -/
 theorem modAddConstGate_dirtyFlag_target_decode
     (bits N c x flagIdx : Nat) (hbits : 1 ≤ bits) (hN_pos : 0 < N)

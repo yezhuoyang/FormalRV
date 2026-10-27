@@ -70,14 +70,9 @@ theorem place_refuses_a_prim :
 
 -- §3  THE TRANSPORT: a shift-placed body lowers at a SHIFTED OFFSET.
 --
--- STATEMENT CHANGED AGAIN 2026-08-31 — `hrf : RecordFree b` REMOVED, nothing else moved.  The
--- 2026-08-18 note read: "`Circ.place` moves a `measure`'s / `cif`'s slot by `o` and `toBaseCom`
--- does not move it back, so a record-carrying `b` separates the two sides by exactly `o`."  That
--- was a true statement about a DEFECT in `Circ.place`, not a fact about placements: a placement
--- addresses QUBITS and the record namespace is flat.  `Circ.place` was fixed
--- (`Audit/PlacementFixesRecords.lean`), so the equation holds on EVERY body and the fragment
--- restriction is gone.  The last sentence of the old note — "a placed measurement keeps its slot
--- BY DESIGN" — is now enforced by the code rather than worked around by a hypothesis.
+-- No `RecordFree` hypothesis: a placement addresses qubits and the record namespace is flat, so
+-- `Circ.place` leaves a `measure`'s / `cif`'s slot alone (`PlacementFixesRecords.lean`) and the
+-- equation holds on every body; a placed measurement keeps its slot.
 theorem shift_placed_lowers_at_shifted_offset {dim : Nat} (aenv : ArrEnv)
     (b c : Circ) (o : GExpr) (ho : idxVar ∉ o.freeVars [])
     (hcf : EmbedsCaptureFree b) (hcs : CtrlArmStable b)
@@ -89,14 +84,12 @@ theorem shift_placed_lowers_at_shifted_offset {dim : Nat} (aenv : ArrEnv)
   place_toBaseCom aenv dim b (MapExpr.shift o) (fun env => o.eval env aenv) c
     (shift_translates aenv o ho) hcf hcs hloop hp
 
-/-- **RE-SIGNED 2026-08-31 — THIS WAS `mzInto_is_outside_the_transport`, AND IT IS NOW THE
-    WITNESS THAT THE RELEASE CELL IS *INSIDE* IT.**
+/-- The release cell is inside the transport.
 
     `Circ.mzInto q r = measure q r ⨾ cif r (X q)` is the release cell every Exercise program uses,
-    and it hits BOTH constructors the old `RecordFree` hypothesis excluded.  It was the sharpest
-    evidence that the fragment restriction was in the wrong place: the suite's most common measuring
-    cell could not be placed.  The transport now applies to it, and the three surviving hypotheses
-    are discharged by `trivial` because none of them says anything about records. -/
+    and it uses both record-carrying constructors (`measure`, `cif`) that a `RecordFree` hypothesis
+    would exclude.  The transport applies to it, and its three hypotheses are discharged by
+    `trivial` because none of them says anything about records. -/
 theorem mzInto_is_inside_the_transport {dim : Nat} (aenv : ArrEnv) (q r : GExpr)
     (o : GExpr) (ho : idxVar ∉ o.freeVars [])
     (c : Circ) (hp : Circ.place (MapExpr.shift o) (Circ.mzInto q r) = some c) :

@@ -36,39 +36,28 @@ def resolveProgPath (p : String) : IO System.FilePath := do
   throw <| IO.userError s!"no such `.prog` file: tried `{p}` and `FormalRV/Examples/{p}`, both relative to \
     the repo root (the CWD `lake` runs in).  Give a repo-root-relative path."
 
-/-- **`use <file>` — `GRAMMAR.md`'s CROSS-FILE PRODUCTION, IMPLEMENTED.**
-
-The grammar has ruled on this since 2026-08-19:
+/-- `use <file>` — the cross-file production of `GRAMMAR.md`:
 
     use <file>                     at the top of a file, before any declaration
 
 > `use` makes another file's `define`s and gadgets visible. **A name declared in two files in scope
 > is an error**, not a shadowing.
 
-**IT WAS NEVER IMPLEMENTED.**  The keyword sits in `QParamParser.logicalLines`' terminator list,
-so a `use` line correctly ENDED a wrapped `define` — and nothing anywhere ever opened the file it
-names.  A `use` line was read as a NO-OP, silently.
+This expands each `use` line into the named file's text.  An unresolved name parses as `.app`, and
+`SExpr.evalF`'s `.app` arm returns `0` for a name it cannot find, so an inert `use` would make a
+block that relies on an imported `define` (as `DJ.prog` takes `popCountBelow` from
+`use primer.prog`) mean a different number silently.
 
-**AND IT WAS ALREADY COSTING THE CORPUS A SILENT FALSE NUMBER.**  `FormalRV/Examples/DJ/DJLegacy.prog`
-records the damage in its own margin: `FormalRV/QParamSpec/QParam/DJ.prog` opens with
-`use primer.prog` and takes `popCountBelow` from there, so with `use` inert that block MEANT
-`clifford: 3*n + 2 + 0` and `depth: 4` — an undeclared name parses as `.app`, and `SExpr.evalF`'s
-`.app` arm returns `0` for a name it cannot find.  DJ's shipped file had to INLINE the two functions
-to avoid importing that vacuity.  Measured after implementing it: `DJ.prog` goes from **1** define
-in scope to **7**, and `popCountBelow` resolves.
-
-**AND IT IS WHAT LETS A SPEC LIVE IN ITS OWN FILE.**  `parseSpecFile` needs exactly three things
-out of the text handed to it — the `params`/`amps` header, the `define` table, and, through
-`parseQWidth`, the unit's `program[q: …]` / `gadget X[q: …]` DECLARATION LINE, which fixes the
+Textual inclusion also lets a spec live in its own file.  `parseSpecFile` needs three things out
+of the text handed to it — the `params`/`amps` header, the `define` table, and, through
+`parseQWidth`, the unit's `program[q: …]` / `gadget X[q: …]` declaration line, which fixes the
 record base.  A spec split into its own file has none of the three, and `parseQWidth`'s failure is
-SILENT (`Option` ⇒ `qWidth = none` ⇒ record base 0, i.e. the DATA band).  Textual inclusion supplies
-all three at once, which is why the split needs no change to either parser.
+silent (`Option` ⇒ `qWidth = none` ⇒ record base 0, i.e. the data band).  Inclusion supplies all
+three at once, so neither parser changes.
 
-**PATHS RESOLVE RELATIVE TO THE USING FILE'S DIRECTORY FIRST**, then the repo root.  The corpus
-writes the bare `use primer.prog` from inside `FormalRV/QParamSpec/QParam/`, which is the
-convention every include system uses and the only one under which the corpus means what it says.
-A cycle or a runaway chain is REFUSED, never silently truncated — a truncated include is exactly
-the silent under-read this function exists to end. -/
+Paths resolve relative to the using file's directory first, then the repo root; the corpus writes
+the bare `use primer.prog` from inside `FormalRV/QParamSpec/QParam/`.  A cycle or a runaway chain
+is refused, never silently truncated. -/
 partial def expandUses (fuel : Nat) (seen : List String) (p : String) : IO String := do
   if fuel == 0 then
     throw <| IO.userError s!"`use` chain too deep at `{p}` — cycle, or more than 8 files deep"

@@ -6,9 +6,7 @@ Each half is `for 0 ≤ k2 < W3b` over the step. A trip's block of the step's ow
 conjuncts at the trip's arguments (`blockBody`) is read by `block_req` (the two slot conjuncts at
 ℤ, everything else at ℕ) into the step layout `StepReq`; `half_geometry` fits the half band and puts
 every trip's slot above it. The halves' rows themselves are the coherent rows of
-`Loops/Unloop3/Coherent` (the approved coherent loop-3 pair, 2026-09-28), which read their
-`requires` through these cells; the basis rows this file used to prove were retired with the old
-spec on 2026-09-29. -/
+`Loops/Unloop3/Coherent`, which read their `requires` through these cells. -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -25,9 +25,9 @@ This module proves `modmult_step_state_eq`: one step `modmult_step_gate bits N a
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## Deliverable D: One-step state equality. -/
+/-! ## One-step state equality -/
 
-/-- **Deliverable D — One-step state equality (function-level).**
+/-- **One-step state equality (function-level).**
 
 After applying the step gate to `modmult_input_F bits m acc`, the
 state is exactly `modmult_input_F bits m acc'` where
@@ -259,9 +259,9 @@ theorem modmult_step_state_eq_qstart
               rw [cuccaro_input_F_at_a q_start ((q - q_start - 2) / 2) false 0 acc']
               exact (Nat.zero_testBit _).symm
 
-/-! ## Deliverables E/F: Prefix invariant + target decode. -/
+/-! ## Prefix invariant and target decode -/
 
-/-- **Deliverable E — Prefix state equality.**
+/-- **Prefix state equality.**
 
 By induction on `k`, the prefix gate's output on `modmult_input_F bits m 0`
 equals `modmult_input_F bits m (acc_spec ... k)`.  Uses
@@ -289,7 +289,7 @@ theorem modmult_prefix_state_eq
     -- Both sides are def-eq via the `acc_spec` recurrence.
     rfl
 
-/-- **Deliverable F — Prefix target decode (corollary of E).**
+/-- **Prefix target decode (corollary of `modmult_prefix_state_eq`).**
 
 The decoded target after applying the prefix gate equals the
 accumulator spec at `k`. -/
@@ -305,9 +305,9 @@ theorem modmult_prefix_target_decode
     Nat.lt_of_lt_of_le (modmult_acc_spec_lt N a m k hN_pos) hN
   exact mult_input_target_decode bits m (modmult_acc_spec N a m k) h_lt
 
-/-! ## Deliverable G: Full modular multiplier target theorem. -/
+/-! ## Full modular multiplier target theorem -/
 
-/-- **Deliverable G — Full modular multiplier target theorem.**
+/-- **Full modular multiplier target theorem.**
 
 After applying `modmult_const_gate bits N a` to
 `modmult_input_F bits m 0`, the target register decodes to `(a*m) % N`. -/

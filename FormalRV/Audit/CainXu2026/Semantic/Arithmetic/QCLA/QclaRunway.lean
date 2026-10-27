@@ -7,7 +7,7 @@ import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Loops
 This module binds the parsed runway adders of `CainXu2026.prog` as `cxRunwayAddReq` and `cxRunwayAddCReq`,
 defines the runway loop's block width and trip count (`rwW`, `rwCount`) and the contiguous runway's cell and
 gate (`runwayCCell`, `runwayCGate`), and proves the lowering `qclaRunwayAddC_lower`. The block arithmetic,
-the `qclaRunwayAdd` row and its weld (§1, §3, §4) are not proved in this module.
+the `qclaRunwayAdd` row and its weld are not proved in this module.
 
 ## The runway loop
 
@@ -38,11 +38,6 @@ open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 open Matrix FormalRV.Arithmetic
-
-/-! ## §1 BLOCK ARITHMETIC — the two facts `omega` cannot reach
-
-Both multiply two variables, which `omega` refuses; both come straight from
-`Nat.mul_le_mul_right` once the successor is exposed. -/
 
 /-! ## §2 `qclaRunwayAdd` — the loop, as a gate -/
 
@@ -111,5 +106,3 @@ qparmspec_def cxRunwayAddCReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaRunwayAddC"
 
 end FormalRV.Audit.CainXu2026.SemanticProof
-
--- reparse-2026-08-29

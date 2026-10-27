@@ -292,8 +292,8 @@ def macSum (bits cst x v : Nat) : Nat → Nat
   | T + 1 => (macSum bits cst x v T + (if Nat.testBit x T then (cst * 2 ^ T) % 2 ^ bits else 0))
                % 2 ^ bits
 
--- `mod_two_pow_succ` MOVED to `BasisRail` (2026-08-27): a generic `Nat` fact that
---   `Corpus.PhaseBandBasis` needed too.  Resolved through this file's `open … BasisRail`.
+-- `mod_two_pow_succ` is a generic `Nat` fact in `BasisRail`, resolved through this file's
+--   `open … BasisRail`.
 
 /-- **THE RUNNING SUM IS THE TRUNCATED PRODUCT OF THE LOW `T` BITS.**  This is the whole
 arithmetic content of `mulAccConst`, and it holds at EVERY `T` — which is what lets `mulFromLowConst`
@@ -1456,5 +1456,3 @@ theorem acCom_eq_gateCom (dim bits cst accBase addBase : Nat) :
 
 
 end FormalRV.QParamSpec.BasisMulConst
-
--- reparse-2026-08-29

@@ -162,13 +162,13 @@ def compositeCode (L : BlockLayout) : CSSCode :=
 def ppmTargetsLogical (L : BlockLayout) (p : VirtualPPM) : Bool :=
   (L.compositeCode.toStabilizers).all (fun g => g.commutes (L.jointPauli p))
 
-/-! ## Uniform allocation with the NAIVE sequential map
+/-! ## Uniform allocation with the naive sequential map
 
-    For papers that give no concrete logical layout (the audit convention,
-    John 2026-06-10): allocate identical code blocks and label virtual
-    logical `i` as block `i / k`, in-block index `i % k`.  Structural
-    well-formedness is proven PARAMETRICALLY — no `decide` — so the same
-    theorem covers the lpTiny demo and an RSA-scale demand alike. -/
+    For papers that give no concrete logical layout (the audit convention):
+    allocate identical code blocks and label virtual logical `i` as block
+    `i / k`, in-block index `i % k`.  Structural well-formedness is proved
+    parametrically — no `decide` — so the same theorem covers the lpTiny
+    demo and an RSA-scale demand alike. -/
 
 /-- Blocks allocated for a demand of `Q` logical qubits at `k` per block:
     `Q / k + 1` (always sufficient; may include one spare block when

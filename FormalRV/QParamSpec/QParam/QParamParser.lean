@@ -936,16 +936,12 @@ structure SpecFile where
   amps    : List String
   params  : List String
   defines : List RawDefine
-  /-- **THE FOLDED `define` TABLE — THE THING THAT USED TO BE THROWN AWAY.**
+  /-- **THE FOLDED `define` TABLE** — the value-level environment `collectDefines` computes.
 
-  Until 2026-08-21 this field did not exist and `parseSpecFile` wrote
-  `let (_, pde) ← collectDefines …`, discarding the value-level environment on the spot.  Only the
-  RAW text survived, in `defines` above.  The consequence was not a missing feature but a SILENTLY
-  FALSE READING: every consumer passed `de := []` to `SExpr.evalF`, whose `.app` arm is
-  `| none => 0` (`QParamExpr.lean:439`), and `parseAtom` emits `.app f ps` for ANY name without
-  checking it is declared.  So `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` parsed cleanly and
-  meant `Pr[…] = 0` — with no error and no warning.  Same class as the floored `outcomes`
-  comparison and the guessed record base. -/
+  Consumers evaluate against it.  Against `de := []`, `SExpr.evalF`'s `.app` arm is
+  `| none => 0` (`QParamExpr.lean`), and `parseAtom` emits `.app f ps` for any name without
+  checking it is declared, so `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` would parse cleanly and
+  mean `Pr[…] = 0` — with no error and no warning. -/
   defenv  : DefEnv
   /-- The proposition-valued `define`s.  These are EXPANDED at parse time (§8b), so unlike
       `defenv` they never needed to reach Lean — which is exactly why the value-level half's
@@ -1050,5 +1046,3 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
          , defenv := de, pdefenv := pde, specs := specs }
 
 end FormalRV.QParamSpec.QParamSpec.Parser
-
--- reparse-2026-08-29

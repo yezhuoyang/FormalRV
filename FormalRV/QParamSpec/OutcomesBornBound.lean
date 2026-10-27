@@ -56,8 +56,8 @@ theorem specOutcomesOf_born_bound_nil (b : SpecBlock)
     (pre : Assertion) (pr : SProp') (bound : SExpr)
     (hbind : b.binders = []) (hass : b.assumes = some pre)
     (hout : b.outcomes = Outcomes.prPred pr CmpOp.ge bound)
-    -- THE GUARD the block's own `requires` grants this column (2026-08-31).  A block whose
-    --   `requires` is not an implication guards on `tt`, so this is `trivial` for it.
+    -- The guard the block's own `requires` grants this column.  A block whose `requires` is
+    --   not an implication guards on `tt`, so this is `trivial` for it.
     (hg : SProp'.holds de fuel c b.requires.guard)
     (hrow : specOutcomesOf b de fuel c dim C) :
     (SExpr.evalF de fuel c bound).re
@@ -76,9 +76,9 @@ theorem specOutcomesOf_born_bound_one (b : SpecBlock)
     (pre : Assertion) (pr : SProp') (bound : SExpr) (v : String) (bd : SExpr)
     (hbind : b.binders = [(v, some bd)]) (hass : b.assumes = some pre)
     (hout : b.outcomes = Outcomes.prPred pr CmpOp.ge bound)
-    -- AT EACH INSTANTIATION.  For `Shor.prog` this is `BasicSetting(a, j, N, m, bits)` —
-    --    i.e. the bound is claimed only at a `j` that really is the order, which is the whole
-    --    content of the 2026-08-31 guard.  The unguarded reading was FALSE; see `specOutcomesOf`.
+    -- At each instantiation.  For `Shor.prog` this is `BasicSetting(a, j, N, m, bits)` —
+    --    i.e. the bound is claimed only at a `j` that really is the order; the unguarded
+    --    reading is false (see `specOutcomesOf`).
     (hg : ∀ j : Nat, j < toN (SExpr.evalF de fuel c bd) →
       SProp'.holds de fuel (c.withVar v ((j : Nat) : ℂ)) b.requires.guard)
     (hrow : specOutcomesOf b de fuel c dim C) :
@@ -100,13 +100,6 @@ without it the lemma would be claiming a bound from a block that states none. -/
 theorem none_outcomes_carries_no_bound (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (ρ : DensityMat dim) :
     outcomesHolds de fuel c dim ρ Outcomes.none := trivial
-
-/-! ## §3  The `≥`-shape rules — moved here 2026-09-04
-
-Written first in `Audit/CainXu2026/Semantic/OutcomesChain.lean`, and moved because they are general
-in `b : SpecBlock` and THREE lanes owe the same shape.  This file already carries the `≤` direction
-(`specOutcomesOf_born_bound_nil`), so the two directions of the `outcomes` column now sit together.
--/
 
 /-! ## §3  The missing composition rule — the `Pr[P] ≥ β` shape
 

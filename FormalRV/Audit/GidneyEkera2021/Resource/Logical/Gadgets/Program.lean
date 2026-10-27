@@ -201,9 +201,9 @@ def geTopT : Nat → Nat := fun j => (7 * j + 3) % 8
 def geTopB : Nat → Nat := fun j => (5 * j + 1) % 8
 def geTopTables : ArrEnv := [("T", geTopT), ("Tbar", geTopB)]
 
--- Migration 2026-09-04: the following is a historical cost witness. The current top
--- requires tSize = 2^(wExp+wMul), so its (2,2,4) values fail (the stride must be 16).
--- See Audit.TableLayout.ge_historical_witness_rejected; the counts remain historical.
+-- The following is a cost witness at a point the top `requires` rejects: it requires
+-- tSize = 2^(wExp+wMul), so its (2,2,4) values fail (the stride must be 16); see
+-- Audit.TableLayout.ge_historical_witness_rejected.
 /-- The historical resource point, as the elaboration `VarEnv` — a `program` block's parameters arrive
 this way, not as `Circ.call` arguments. -/
 def geTopEnv : VarEnv :=
@@ -237,7 +237,7 @@ theorem ge2021Ideal_sees_the_table :
       ∧ (topCost 4 1 15 15 2 2 2 2 2 2 2 4 4 (fun _ => 0)).cliff = 1901 :=
   ⟨by decide, by decide⟩
 
--- §24 — the whole-program column (2026-08-25)
+-- §24 — the whole-program column
 #print axioms ge2021Ideal_is_not_a_gadget
 #print axioms geProgC_has_calls
 #print axioms regWidth_value_gen
@@ -248,5 +248,3 @@ theorem ge2021Ideal_sees_the_table :
 #print axioms ge2021Ideal_sees_the_table
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
-
--- reparse-2026-08-29

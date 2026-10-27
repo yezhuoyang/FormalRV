@@ -56,7 +56,7 @@ private theorem Adder_carry_top_eq_testBit_sum
   simp only [Adder.sumfb, ha_top, hb_top, Bool.toNat, Nat.add_zero] at h_sumfb
   simpa using h_sumfb
 
-/-! ## Deliverable D — arithmetic carry-out helper. -/
+/-! ## Arithmetic carry-out helper -/
 
 /-- **HEADLINE arithmetic helper**: the carry-out of adding the
 two's-complement constant `2^bits - N` to `x` equals `decide (N ≤ x)`. -/
@@ -77,7 +77,7 @@ theorem add_twos_complement_carry_out_eq
     have hlt : 2^bits - N + x < 2^bits := by omega
     simp [Nat.not_le.mpr h, Nat.not_le.mpr hlt]
 
-/-! ## Deliverable A — comparison-forward gate definition. -/
+/-! ## Comparison-forward gate definition -/
 
 /-- **Forward-only Cuccaro comparison gate.**  Prepares the
 two's-complement constant `K := 2^bits - N` in the read register,
@@ -91,7 +91,7 @@ def cuccaro_compareConstForwardGate (bits q_start N : Nat) : Gate :=
   seq (cuccaro_prepareConstRead bits q_start (2^bits - N))
       (cuccaro_maj_chain bits q_start)
 
-/-! ## Deliverable B — top-carry theorem. -/
+/-! ## Top-carry theorem -/
 
 /-- **HEADLINE — top-carry of the forward comparator = `decide (N ≤ x)`.**
 After running `cuccaro_compareConstForwardGate bits q_start N` on
@@ -164,7 +164,7 @@ theorem cuccaro_compareConstForward_top_carry
   -- Apply the arithmetic helper.
   exact add_twos_complement_carry_out_eq bits N x hN_pos hN hx
 
-/-! ## Deliverable C — underflow (negated) version. -/
+/-! ## Underflow (negated) version -/
 
 /-- **Underflow version**: the negation of the top carry equals
 `decide (x < N)`. -/
@@ -180,7 +180,7 @@ theorem cuccaro_compareConstForward_underflow
   · push_neg at h
     simp [h.le, h, Nat.not_le.mpr h]
 
-/-! ## Deliverable B — WellTyped for the forward comparator. -/
+/-! ## WellTyped for the forward comparator -/
 
 /-- **WellTyped: the forward comparator fits in `q_start + 2*bits + 1`
 qubits.** -/
@@ -191,53 +191,14 @@ theorem cuccaro_compareConstForwardGate_wellTyped
   · exact cuccaro_prepareConstRead_wellTyped bits q_start (2^bits - N) dim h
   · exact cuccaro_maj_chain_wellTyped bits q_start dim h
 
-/-! ## Deliverable E — analysis of exact-budget flag-use strategy.
+/-! ## Packaged comparator and use of the flag
 
-We now have:
-- `cuccaro_compareConstForward_top_carry`: the flag IS at position
-  `q_start + 2 * bits` of the forward comparator's output state, in
-  the exact-budget `2*bits + 1` qubits.
-- Caveat: the workspace BELOW this position is in a "dirty"
-  intermediate state (XOR'd values from the MAJ chain).
-
-**Tick-47 conclusion (exact-budget flag-use viability)**:
-
-Within the exact `2*bits + 1` budget, the forward comparator's top
-qubit DOES hold the comparison flag. However:
-
-(i) The flag's position coincides with what would be the top a-bit
-    in the layout. Using this flag as a control for a subsequent
-    operation is straightforward in principle (e.g., as a control
-    for a CCX gate).
-
-(ii) After the forward comparator runs, the rest of the workspace
-    holds intermediate XOR'd values. Any subsequent operation must
-    eventually uncompute these to return to a clean state.
-
-(iii) The standard "reversible computation" trick: use the flag,
-    then run the REVERSE of the forward MAJ chain (the "uncompute"
-    pass) to restore the input state. The flag itself remains in
-    the top qubit after uncomputation.
-
-This gives a viable exact-budget design:
-  forward-MAJ ; copy-flag-to-flagPos ; reverse-MAJ
-But "copy-flag-to-flagPos" requires an EXTRA qubit `flagPos`. Without
-one, the flag and the workspace are entangled and any uncompute will
-either destroy the flag or leave residual workspace.
-
-Therefore the exact-budget forward comparator's top carry is a USABLE
-flag ONLY IF:
-- it's consumed (used as a control) BEFORE any uncompute pass, AND
-- the subsequent uncompute is carefully designed to restore the
-  workspace without destroying the flag-using operation's net effect.
-
-This matches strategy (a) from QUESTIONS.md: a temporary in-place
-use of the flag before any external "borrow a qubit" step.
-
-The next-tick deliverable (Tick 48+) is to design such a usage:
-the controlled-modular-add-back step that uses this flag as a
-control directly (without copying it to another qubit), then runs
-the appropriate uncompute. -/
+Within the exact `2*bits + 1` budget the forward comparator's top qubit `q_start + 2*bits` holds
+the comparison flag (`cuccaro_compareConstForward_top_carry`), but the workspace below it holds the
+intermediate XOR'd values of the MAJ chain.  Uncomputing with the reverse MAJ chain restores the
+workspace, and copying the flag out first (`forward-MAJ ; copy-flag ; reverse-MAJ`) needs an extra
+qubit.  Without one, the flag is usable only as a control consumed before any uncompute pass, with
+the uncompute designed so that it does not undo the controlled operation's effect. -/
 
 /-- **Packaged exact-budget comparator forward gate.** -/
 theorem cuccaro_compareConstForwardGate_primitive

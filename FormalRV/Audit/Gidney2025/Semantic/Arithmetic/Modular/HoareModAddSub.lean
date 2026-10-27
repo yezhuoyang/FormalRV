@@ -33,11 +33,10 @@ def input : Writer := .tensor (dataWriter (.var "b"))
   (.ketConst false (.range .q (.var "cb") (.add (.var "cb") (.var "bits"))))
 def output : Writer := dataWriter (.mod (.add (.var "a") (.var "b")) (.pow (.lit 2) width))
 
-/-! RETIRED (2026-09-16): the pins `source_fields`, the basis-lane `block`/`parsed` and
-`child_coverage` are gone with the spec — `spec gidneyModAddSub` is a coherent row at its
-placement now, proved from the lowered body in `HoareModAddSubCoherent` (`placed_row`,
-`parsed_at`).  The writers `input`/`output` below are the OLD per-basis shape, kept as plain
-definitions because `input_cells`/`output_cells` describe the cells the readout chain reads. -/
+/-! `spec gidneyModAddSub` is a coherent row at its placement, proved from the lowered body in
+`HoareModAddSubCoherent` (`placed_row`, `parsed_at`).  The writers `input`/`output` above are the
+per-basis shape, kept as plain definitions because `input_cells`/`output_cells` describe the cells
+the readout chain reads. -/
 
 theorem width_value (F bits : Nat) (c : Ctx) (hb : c.lookupVar "bits" = (bits : ℂ)) :
     SExpr.evalF gDefs F c width = ((bits+1 : Nat) : ℂ) :=

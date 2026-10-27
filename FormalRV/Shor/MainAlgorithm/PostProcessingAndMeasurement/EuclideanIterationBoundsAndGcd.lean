@@ -14,9 +14,8 @@ Lamé's theorem for the iteration, giving the depth bound `eucl_iter_le_two_m_pl
 
 namespace FormalRV.SQIRPort
 
-/-- **cf_aux_full denominator invariant** (added 2026-05-24, exact-rational
-foundation): the quantity `q_curr · o + q_prev · m` is invariant across
-cf_aux_full's iterations. After N steps starting from
+/-- **cf_aux_full denominator invariant**: the quantity `q_curr · o + q_prev · m` is invariant
+across cf_aux_full's iterations. After N steps starting from
 `(o₀, m₀, p_prev, p_curr, q_prev, q_curr)`, the state's
 `(q_curr_N, q_prev_N)` and Euclidean state `(o_N, m_N) = euclidean_iter N o₀ m₀`
 satisfy:
@@ -81,8 +80,7 @@ theorem cf_aux_full_q_inv :
       rw [show q_curr * o = q_curr * ((o/m)*m + o%m) from by rw [h_div_mod]]
       ring
 
-/-- **Lamé's theorem for cf_aux's Euclidean iteration** (added 2026-05-24,
-exact-rational foundation): if the Euclidean iteration `euclidean_iter`
+/-- **Lamé's theorem for cf_aux's Euclidean iteration**: if the Euclidean iteration `euclidean_iter`
 on `(o, m)` (with `m > 0`) terminates at the smallest index `j`, then the
 Fibonacci bound `Nat.fib (j + 1) ≤ m` holds.
 
@@ -214,7 +212,7 @@ theorem eucl_iter_fib_bound :
                 ≤ o % m + m % (o % m) := by omega
               _ ≤ m := h_m_ge
 
-/-- **Euclidean depth bound `j ≤ 2 * m_exp + 1`** (added 2026-05-24):
+/-- **Euclidean depth bound `j ≤ 2 * m_exp + 1`**:
 combines `eucl_iter_fib_bound` with `pow_two_le_fib` and `Nat.fib`
 strict monotonicity to bound the Euclidean termination index of
 `(o, 2^m_exp)` by `2 * m_exp + 1`. -/
@@ -239,7 +237,7 @@ theorem eucl_iter_le_two_m_plus_one
   have h_pow_le := pow_two_le_fib m_exp
   omega
 
-/-- **gcd preservation by `euclidean_iter`** (added 2026-05-24): the gcd
+/-- **gcd preservation by `euclidean_iter`**: the gcd
 of the state pair is invariant under the Euclidean step. By induction
 on the iteration depth `d`, peeling one step at a time. -/
 theorem eucl_iter_gcd_preserved :
@@ -264,7 +262,7 @@ theorem eucl_iter_gcd_preserved :
       rw [Nat.gcd_comm m (o % m), Nat.gcd_comm o m]
       exact (Nat.gcd_rec m o).symm
 
-/-- **q_curr bound from cf_aux_full_q_inv** (added 2026-05-24): at any
+/-- **q_curr bound from cf_aux_full_q_inv**: at any
 depth `d` where the Euclidean iteration's first component is positive,
 the terminal `q_curr` from `cf_aux_full d o m_arg 0 1 1 0` satisfies
 `gcd(o, m_arg) * q_curr ≤ m_arg`. Combines `cf_aux_full_q_inv`
@@ -298,7 +296,7 @@ theorem cf_aux_full_q_bound (d o m_arg : Nat)
     _ ≤ q_f * s.1 := Nat.mul_le_mul_left q_f h_s1_ge_g
     _ ≤ m_arg := h_q_s1_le
 
-/-- **Peel-from-right Euclidean step** (added 2026-05-24): if the
+/-- **Peel-from-right Euclidean step**: if the
 Euclidean state at depth `d` has positive second component, then at
 depth `d+1` the first component equals that previous second component.
 This is the "step from the right" view of `euclidean_iter`. By

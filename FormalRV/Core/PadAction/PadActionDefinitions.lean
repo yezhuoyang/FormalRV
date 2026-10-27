@@ -64,28 +64,4 @@ noncomputable def tdagMatrix : Matrix (Fin 2) (Fin 2) ℂ :=
 def nat_to_funbool (n : Nat) (j : Nat) : Nat → Bool :=
   fun i => (j / 2^(n - 1 - i)) % 2 = 1
 
-/-! ## Status / next steps
-
-    What's proven above is sufficient to express how `pad_u dim n M` acts
-    on a single basis state `f_to_vec dim f`. Specifically the chain
-    `f_to_vec_eq_basis_padEquiv` + `pad_u_σx_on_basis_vector_padEquiv`
-    + `padEquiv_val_formula` + `funbool_to_nat_split` shows
-    `pad_u dim n σx * f_to_vec dim f` is the basis state at the integer
-    obtained by flipping bit at qubit-`n` position.
-
-    The next milestones (not closed in this iteration):
-
-    1. `funbool_to_nat_update_negate`: relate `funbool_to_nat dim (update f n (!f n))`
-       back to `funbool_to_nat dim f` with the middle bit flipped. Requires
-       a lemma `funbool_to_nat_congr : (∀ i < n, f i = g i) → funbool_to_nat n f = funbool_to_nat n g`
-       (induction on n).
-    2. Lift to `f`-coordinates: `pad_u_σx_on_f_to_vec`,
-       `pad_u_proj0_on_f_to_vec`, `pad_u_proj1_on_f_to_vec`.
-    3. Compose for `pad_ctrl`: case-split on `f i` and combine.
-    4. Conclude `f_to_vec_CNOT`.
-
-    Each is < 50 LOC of Lean. Total remaining: ~200 LOC for `f_to_vec_CNOT`.
-    Then per-gate work for `f_to_vec_H/T/TDAG` (similar size) + chaining
-    for `f_to_vec_CCX`. -/
-
 end FormalRV.Framework

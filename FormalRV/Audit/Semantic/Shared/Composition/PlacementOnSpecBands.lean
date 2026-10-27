@@ -40,11 +40,11 @@ open FormalRV.QParamSpec.BasisRail (valN_add valN_toN)
 
 /-! ## §1  The band shift. -/
 
-/-- **A PLACEMENT MOVES QUBIT BANDS AND FIXES RECORD BANDS.**
+/-- **A placement moves qubit bands and fixes record bands.**
 
 The `Space.c` arms are deliberately the identity, not `off + …`: the record namespace is global and
 a gadget's record base arrives as a parameter, already in the caller's frame.  Same rule as
-`Circ.place`'s `measure`/`cif` arms after 2026-08-31. -/
+`Circ.place`'s `measure`/`cif` arms. -/
 def Band.shiftQ (off : SExpr) : Band → Band
   | .range Space.q lo hi     => .range Space.q (off.add lo) (off.add hi)
   | .strided Space.q lo hi s => .strided Space.q (off.add lo) (off.add hi) s

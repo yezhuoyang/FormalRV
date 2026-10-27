@@ -99,7 +99,7 @@ from the adder's working register (`adder_n_qubits bits ≤ flagIdx`).
 This places the flag above the natural adder range and avoids
 collisions with read / target / carry positions.
 
-### Deliverable A — `prepareMaskedConstRead`
+### `prepareMaskedConstRead`
 
 Cascade of CXs from `flagIdx` into each `read_idx k` (for `k < bits`)
 guarded by whether `N.testBit k` is set. -/
@@ -113,7 +113,7 @@ def prepareMaskedConstRead : Nat → Nat → Nat → Gate
       Gate.seq (prepareMaskedConstRead k N flagIdx)
                (if N.testBit k then Gate.CX flagIdx (read_idx k) else Gate.I)
 
-/-! ### Deliverable C — `conditionalAddConstGate` -/
+/-! ### `conditionalAddConstGate` -/
 
 /-- Conditional add-back gate: prepare the read register with the
 masked constant `flag ∧ N`, run the patched Gidney adder, un-prepare
@@ -169,7 +169,7 @@ equals `(x - N) mod 2^bits` over the two's-complement view. -/
 def subConstGate (bits N : Nat) : Gate :=
   addConstGate bits (2^bits - N)
 
-/-! ### Deliverable B — arithmetic pipeline spec and correctness -/
+/-! ### Arithmetic pipeline spec -/
 
 /-- Arithmetic-level spec for the widened modular-addition pipeline at
 width `bits + 1`.  Composes: subtract-`N` after add-`c`, conditionally
@@ -178,7 +178,7 @@ def modAddConstArithmeticSpec (bits N c x : Nat) : Nat :=
   (subConstPow2WideSpec bits N (x + c)
     + (if decide ((x + c) < N) then N else 0)) % 2^(bits + 1)
 
-/-! ### Deliverable D — flag-copy gate
+/-! ### Flag-copy gate
 
 The single `CX (target_idx bits) flagIdx` that moves the comparison
 flag from in-band `target_idx bits` to out-of-band `flagIdx`, suitable
@@ -367,13 +367,12 @@ single-step WellTyped theorem under the family. -/
 def f_modmult_gate_family (bits N a multBits : Nat) : Nat → Gate :=
   f_modmult_step_gate bits N a multBits
 
-/-! ### Two-qubit SWAP primitive (path A foundation).
+/-! ### Two-qubit SWAP primitive
 
 A SWAP between two qubits, expressed as the standard three-CNOT
 decomposition `CX a b ; CX b a ; CX a b`.  This is the smallest
 building block for the in-place modular multiplier wrapper
-(`OOPmul(a) ; SWAP ; OOPmul^(-1)(a⁻¹)`) — see QUESTIONS.md
-2026-05-28 03:24 path (A). -/
+(`OOPmul(a) ; SWAP ; OOPmul^(-1)(a⁻¹)`). -/
 
 /-- Two-qubit SWAP: exchanges the values at qubits `a` and `b` via the
 standard three-CNOT decomposition. -/

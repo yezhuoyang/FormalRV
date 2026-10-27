@@ -408,23 +408,16 @@ channel carries `|f⟩⟨f|` to `bandMix dim cb n g` — the uniform mixture ove
 ONE qubit content `g` — whose target register holds `(a+b) mod 2ⁿ`, whose read register still
 holds `a`, and which agrees with `f` on every wire outside the band.
 
-**THIS DOCSTRING SAID "to a PURE basis state" UNTIL 2026-08-18, AND THAT WAS FALSE OF THE
-SHIPPED PROGRAM.**  `MeasAdderState` §X3/§X4 compute the release cell's channel and prove no
-`pureOf` equals it: the outcome is written to a real record slot now and nothing clears it.  The
-mixture form is STRICTLY STRONGER, not a retreat — it asserts the SAME `g` describes the qubits in
-every one of the `2^n` measurement branches, where the pure form could only ever have spoken about
-one.  `bandMix dim cb 0 = pureOf dim`, so the old reading is literally its `n = 0` instance.
+The output is a mixture, not a pure basis state.  `MeasAdderState` §X3/§X4 compute the release
+cell's channel and prove no `pureOf` equals it: the outcome is written to a real record slot and
+nothing clears it.  The mixture form is strictly stronger than a pure-state form — it asserts the
+same `g` describes the qubits in every one of the `2^n` measurement branches.  `bandMix dim cb 0 =
+pureOf dim`, so the pure reading is its `n = 0` instance.
 
-**2026-08-19 — `W` LOST ITS SEPARATION CLAUSE, AND THIS DOCSTRING USED TO NAME FOUR.**  It read
-"`2 ≤ n`, `3n ≤ dim`, **and** the two record-band clauses `3n ≤ cb`, `cb + n ≤ dim`".  `cb` left
-`MeasAdderLegacy.prog`'s `params` and the record base is now the program's own qubit width (`cbOf env =
-3 * nOf env`, `cbOf_eq`), so `3n ≤ cb` became `3n ≤ 3n` — true at every environment, refutable at
-none — and the root DELETED it from `W`, restating it as the unconditional `measAdder_recSep`.
-THE STATEMENT OF `measAdder_hS_holds` IS UNCHANGED (it names `measAdder_W`, which is a PIN on the
-root's definition, and the root moved the definition).  What changed is that it now assumes STRICTLY
-LESS.  Nothing here was weakened to compile: the fact `3n ≤ cb` is still used inside, and it is now
-supplied by a theorem instead of by a hypothesis — see `measAdder_A1_holds` below, where the same
-substitution is spelled out at the `obtain`. -/
+`W` has three clauses.  The record base is the program's own qubit width (`cbOf env =
+3 * nOf env`, `cbOf_eq`), so the separation `3n ≤ cb` holds at every environment and is the
+unconditional theorem `measAdder_recSep`, not a clause of `W`; it is used inside, supplied by that
+theorem (see `measAdder_A1_holds` below, where the substitution is spelled out at the `obtain`). -/
 theorem measAdder_hS_holds :
     ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
       ∀ C : BaseCom dim, lowerProg dim env = some C → measAdder_S dim env C :=
@@ -447,12 +440,11 @@ the record's own definition.  The output density is `bandMix dim cb n g`: the `2
 branches differ ONLY in the record slots and share the single qubit content `g`, whose every carry
 is at `|0⟩`.
 
-**RE-PROVED 2026-08-18 ON THE MIXTURE FORM.**  It used to read `c_eval C (pureOf dim f) =
-pureOf dim g` and be discharged by `measAdder_lowering_channel`, which `MeasAdderState` §X4
-REFUTES for the shipped release: the outcome is recorded now, so the output is classical-quantum.
-The new form is strictly stronger — it does not assume one branch carries all the weight, it says
-the carry is clean in EVERY branch — and its proof is `measAdder_lowering_channel_mixture`, the
-same `vAll` witness through a mixture-valued ledger.
+It is stated on the mixture form.  A pure-state form `c_eval C (pureOf dim f) = pureOf dim g`
+is refuted for the release by `MeasAdderState` §X4: the outcome is recorded, so the output is
+classical-quantum.  The mixture form does not assume one branch carries all the weight; it says
+the carry is clean in every branch, and its proof is `measAdder_lowering_channel_mixture`, the
+`vAll` witness through a mixture-valued ledger.
 
 This is `A1` ONLY.  `measAdder_A` is a CONJUNCTION, and its second conjunct `A2` — the
 outcome-averaged channel clause, `∀ ρ`, with no precondition on `ρ` at all — is NOT proved here
@@ -465,18 +457,13 @@ theorem measAdder_A1_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
       ∃ g : Nat → Bool, c_eval C (pureOf dim f) = bandMix dim (cbOf env) (nOf env) g
         ∧ ∀ i, i < nOf env → g (carry_idx i) = false := by
   intro a b f henc
-  -- 2026-08-19: `measAdder_W` HAS THREE CONJUNCTS, NOT FOUR.  The `obtain` below used to read
-  -- `⟨hn2, hband, hsep, hcont⟩`; the separation clause `3 * nOf env ≤ cbOf env` left `W` when `cb`
-  -- left `params` (it became `3n ≤ 3n`, refutable at no environment).  It is supplied to
-  -- `measAdder_lowering_channel_mixture` from `measAdder_recSep`, which is the SAME fact at the
-  -- SAME strength — so this theorem's hypotheses got strictly WEAKER and its conclusion did not
-  -- move.  The arity change is what made this site fail loudly rather than silently inherit a
-  -- vacuous hypothesis; that is the point of the root's decision, working as intended.
-  -- 2026-08-20: THROUGH `.mp`.  `W` is now the `holds` of the `requires` line parsed out of
-  -- `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog`, so a bare `obtain … := hw` states its three hypotheses in
-  -- terms of `GExpr.eval (("dim", dim) :: env) …` — defeq to `nOf env` / `cbOf env`, but `omega`
-  -- matches atoms SYNTACTICALLY and `measAdder_lowering_channel_mixture` is stated in the lane's
-  -- accessors.
+  -- `measAdder_W` has three conjuncts.  The separation `3 * nOf env ≤ cbOf env` is supplied to
+  -- `measAdder_lowering_channel_mixture` from `measAdder_recSep`, the same fact at the same
+  -- strength.  The `obtain` goes through `.mp` because `W` is the `holds` of the `requires` line
+  -- parsed out of `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog`, so a bare `obtain … := hw`
+  -- states its three hypotheses in terms of `GExpr.eval (("dim", dim) :: env) …` — defeq to
+  -- `nOf env` / `cbOf env`, but `omega` matches atoms syntactically and
+  -- `measAdder_lowering_channel_mixture` is stated in the lane's accessors.
   obtain ⟨hn2, hband, hcont⟩ := (measAdder_W_eq dim env).mp hw
   obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by omega⟩
   refine ⟨vAll j f,
@@ -488,31 +475,24 @@ theorem measAdder_A1_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
 /-- **`A1` IS NOT VACUOUS — ITS THREE PRECONDITIONS HOLD AT ONE NAMED POINT, AND THE RECORD
 BASE IS PINNED AS A LITERAL.**
 
-WHY THIS EXISTS, 2026-08-19.  `measAdder_A1_holds` is
-`measAdder_W dim env → lowerProg dim env = some C → Encodes env a b f → …`.  Both `measAdder_W` and
-`cbOf` MOVED on 2026-08-19, and a predicate that moves is a predicate that can lose its inhabitants:
-had the root left `cbOf` reading `"cb"` out of the environment, `GExpr.eval`'s unbound-variable arm
-would have made it `0`, `W`'s old separation clause `3n ≤ cb` would have read `3n ≤ 0`, `W` would
-have had NO inhabitant, and `measAdder_A1_holds` — together with `measAdder_hS_holds` and
-`measAdder_N_moves_holds` above — would have been VACUOUSLY TRUE with a green build, no `sorry` and
-no error anywhere in the column.  The root proves `W` inhabited (`measAdder_W_inhabited`) and
-`Encodes` inhabited (`measAdder_Encodes_at_the_encoder`) SEPARATELY; neither says they hold at the
-SAME point, and neither reaches the lowering.  This does all three at once and instantiates the
-conclusion, so the vacuity cannot come back silently HERE either.
+`measAdder_A1_holds` is
+`measAdder_W dim env → lowerProg dim env = some C → Encodes env a b f → …`.  If `W` had no
+inhabitant, `measAdder_A1_holds` — together with `measAdder_hS_holds` and
+`measAdder_N_moves_holds` above — would be vacuously true with a green build.  (A `cbOf` that read
+`"cb"` out of the environment would do exactly that: `GExpr.eval`'s unbound-variable arm makes it
+`0`, and a separation clause `3n ≤ cb` would read `3n ≤ 0`.)  The root proves `W` inhabited
+(`measAdder_W_inhabited`) and `Encodes` inhabited (`measAdder_Encodes_at_the_encoder`)
+separately; neither says they hold at the same point, and neither reaches the lowering.  This does
+all three at once and instantiates the conclusion.
 
-**THE LITERALS ARE THE MEASUREMENT.**  `bandMix 8 6 2` has `cbOf [("n", 2)] = 6` and
-`nOf [("n", 2)] = 2` baked in as numerals, and the final `exact` closes ONLY because both are
-`rfl`.  MEASURED, on a temporary probe module against the shipped root: `cbOf [("n", 2)] = 6 := rfl`
-and `nOf [("n", 2)] = 2 := rfl` both compile, and this proof body compiles verbatim against stubs
-carrying the exact statements of `measAdder_lowers_holds` and `measAdder_A1_holds`.  At the OLD
-`cbOf` — the one that read `"cb"` out of the environment — the base at this env is `0`, so `6` is
-not the base and the `exact` fails (the types still match, `DensityMat 8` either way; it is the
-definitional check that breaks).  ⇒ a future edit that moves the record base breaks THIS LINE
-instead of quietly re-aiming the spec at a different band.
+The literals pin the record base.  `bandMix 8 6 2` has `cbOf [("n", 2)] = 6` and
+`nOf [("n", 2)] = 2` baked in as numerals, and the final `exact` closes only because both are
+`rfl`.  A `cbOf` that put the base at `0` at this env would make the `exact` fail (the types still
+match, `DensityMat 8` either way; it is the definitional check that breaks), so an edit that moves
+the record base breaks this line instead of quietly re-aiming the spec at a different band.
 
-The lowering half rides `measAdder_lowers_holds` (`MeasAdderStructure`), which is where the
-existence of `C` is proved; this file does not re-prove it, and if THAT ever became vacuous this
-theorem would go with it. -/
+The lowering half rides `measAdder_lowers_holds`, which is where the existence of `C` is proved;
+this file does not re-prove it, and if that ever became vacuous this theorem would go with it. -/
 theorem measAdder_A1_at_the_inhabited_point (a b : Nat) (ha : a < 4) (hb : b < 4) :
     ∃ (C : BaseCom 8) (g : Nat → Bool),
       lowerProg 8 [("n", 2)] = some C

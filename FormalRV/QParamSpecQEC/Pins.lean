@@ -104,8 +104,7 @@ which is why the `resource` line was added there rather than anywhere else. -/
 
 end FormalRV.QParamSpecQEC
 
--- resource-binding control run 2026-08-24: perturbing cnot_surface_d3.qec `merges: 2`->`3`
--- (with a content change here, per the staleness trap) breaks §1's identity guard AND §2's
--- obligation, exit 1; restoring makes it green.  Before `qec_resource_def` the same perturbation
--- changed NOTHING, because the numbers were transcribed into this file by hand.
+-- The resource numbers are read from cnot_surface_d3.qec by `qec_resource_def`, not transcribed:
+-- changing its `merges: 2` to `3` (with a content change here, since Lake does not track the file)
+-- breaks §1's identity guard and §2's obligation.
 

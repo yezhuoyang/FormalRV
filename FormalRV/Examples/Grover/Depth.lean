@@ -737,24 +737,19 @@ set_option maxRecDepth 40000
 
 /-! ## §13.2′  `Circ.reverse` reverses the supports list.  (foundation lane, bonus rung) -/
 
-/-- **NARROWED 2026-08-20 — `ctrls` IS NOW PINNED TO `[]`, AND THE ∀-`ctrls` FORM IS FALSE.**
+/-- **`ctrls` is pinned to `[]`; the ∀-`ctrls` form is false.**
 
-    The statement used to quantify over an arbitrary accumulated control list.  That was sound only
-    because every leaf emitted a ONE-ELEMENT supports list at every control depth (past `Gate`'s
-    three-gate ceiling the walk returned `none`, and `none = none.map reverse` by `rfl`).  Since
-    the 2026-08-20 cost/layering widening a leaf under `n` controls emits one entry PER EMITTED
-    BLOCK — `blockSupports s (ctrlBlocks …)`, which is `replicate x (true, s) ++ replicate r
-    (false, s)` — and that list is not equal to its own reverse whenever `r > 0` and `x > 0`.
+    A leaf under `n` controls emits one entry per emitted block — `blockSupports s (ctrlBlocks …)`,
+    which is `replicate x (true, s) ++ replicate r (false, s)` — and that list is not equal to its
+    own reverse whenever `r > 0` and `x > 0`.  Counterexample to the ∀-`ctrls` form:
+    `c = Circ.CCX a b d`, `ctrls = [w]`.  `c.reverse = c`, so the left side is
+    `blockSupports s (6, 9)` — six `true` then nine `false` — and the right side is its reverse,
+    nine `false` then six `true`.
 
-    CONCRETE COUNTEREXAMPLE to the old statement: `c = Circ.CCX a b d`, `ctrls = [w]`.
-    `c.reverse = c`, so the left side is `blockSupports s (6, 9)` — six `true` then nine `false` —
-    and the right side is its reverse, nine `false` then six `true`.  Different lists.
-
-    AND THE NARROWING COSTS NOTHING.  `cRev` is `false` on `.ctrl` (see the refuted group at the
-    end of the induction), so `ctrls` NEVER GROWS inside this induction — it is a constant, and the
-    only call site (`mcz_supports_*`, below) already passes `[]`.  The general-`ctrls` form was
-    strictly unused generality that happened to be true.  `deps` stays universally quantified: it
-    grows only at `.cif`, which `cRev` also refuses, but it costs nothing to keep. -/
+    Pinning costs nothing.  `cRev` is `false` on `.ctrl` (see the refuted group at the end of the
+    induction), so `ctrls` never grows inside this induction, and the only call site
+    (`mcz_supports_*`, below) passes `[]`.  `deps` stays universally quantified: it grows only at
+    `.cif`, which `cRev` also refuses, but it costs nothing to keep. -/
 theorem opSupports_reverse (env : VarEnv) (aenv : ArrEnv) :
     ∀ (c : Circ) (off : Nat) (deps : List Nat), cRev c = true →
       opSupports env aenv off [] deps c.reverse
@@ -973,23 +968,11 @@ theorem andChain_supports_countP_eq_cost_toff (aenv : ArrEnv) (env : VarEnv) (f 
   rw [andChain_supports aenv env f nE ancE 0 [], andChain_cost aenv env f nE ancE hn] at h
   simpa using h
 
-/-! **`andChain_supports_refused_under_ctrl` WAS HERE AND IS DELETED (2026-08-20).**
-
-It read `opSupports env aenv off (c :: ctrls) deps (elabAt … (call "andChain" …)) = none` — the AND
-chain has no layer structure under a quantum control — and it was `rfl`, because a `CCX` under
-`n ≥ 1` accumulated controls was outside `xCtrlCost`'s domain and therefore outside this walk's.
-
-Both were re-pointed on 2026-08-20 at what `Circ.toBaseCom` actually emits (`GateLang` §9a;
-`Layering.blockSupports`), so the chain HAS a supports list and a real Toffoli depth under a
-control — 6 Toffoli blocks per `CCX` instead of 1.
-
-It is DELETED rather than inverted because it had zero consumers and its content was entirely the
-refusal: the positive statement is `FormalRV.Examples.Grover.Spec.opSupports_isSome_iff_costN_isSome`
-composed with `xCtrlCost`'s totality, which is general and already proved.  Note what this
-closes: `supportsOf` is `(opSupports …).getD []`, so a controlled AND chain used to report
-`toffoliDepth = 0` — the `supportsof-getd-makes-every-depth-claim-refusal-satisfiable` vacuity, on
-a shipped lane.  Any depth number read off a CONTROLLED Grover block before this date was that
-vacuous zero. -/
+/-! Under a quantum control the AND chain has a supports list and a real Toffoli depth: 6 Toffoli
+blocks per `CCX` (`Layering.blockSupports`, matching what `Circ.toBaseCom` emits).  The general
+statement is `FormalRV.Examples.Grover.Spec.opSupports_isSome_iff_costN_isSome` composed with
+`xCtrlCost`'s totality, so a controlled Grover block does not report the vacuous
+`toffoliDepth = 0` that `supportsOf`'s `(opSupports …).getD []` gives on a refused walk. -/
 
 theorem andChain_ripple_needs_bound :
     Ripple 5 none (andChainSups 0 4 2 []) ∧ ¬ Ripple 2 none (andChainSups 0 4 2 [])
@@ -1493,16 +1476,13 @@ theorem groverDiffusion_ripple (bound : Nat) (aenv : ArrEnv) (env : VarEnv) (f o
   exact ⟨A ++ (M ++ B), hS, (Ripple_cliff_wrap bound A M B p hAc hBc).mpr hrip,
     lastTagged_cliff_wrap A M B p hAc hBc⟩
 
-/-- **INVERTED 2026-08-20 — was `band_ctrls_negative_control`, `… = none`.**
+/-- **A controlled `H` is one untagged block.**
 
-    A controlled `H` used to be refused by both cost walks and by this one.  `Circ.toBaseCom`
-    emits it — one `controlled_R` block, `{ cliff := 2, rot := 4 }` — so the layering walk emits
-    one untagged (non-Toffoli) operation for it.
-
-    IT IS STILL AN ATTRIBUTABLE NEGATIVE CONTROL, and a sharper one: the control does not add a
-    Toffoli LAYER (the block is tagged `false`), but it DOES add the control wire to the support,
-    so the `H` now serialises against anything touching wire `q`.  The old version could only say
-    "refused"; this one says what the control costs in the schedule. -/
+    `Circ.toBaseCom` emits a controlled `H` as one `controlled_R` block,
+    `{ cliff := 2, rot := 4 }`, so the layering walk emits one untagged (non-Toffoli) operation for
+    it.  This is an attributable negative control: the control does not add a Toffoli layer (the
+    block is tagged `false`), but it does add the control wire to the support, so the `H`
+    serialises against anything touching wire `q`. -/
 theorem band_ctrls_H_is_one_untagged_block (env : VarEnv) (aenv : ArrEnv) (off q : Nat)
     (deps : List Nat) :
     opSupports env aenv off [q] deps (Circ.H (.lit 0))
@@ -1519,7 +1499,7 @@ theorem groverIterBody_eq :
       = (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
           ⨾ FormalRV.QParamSpec.Programs.groverDiffusion) := rfl
 
-/-- **THE RECORD SLOT IS `(rec + n) + i`, NOT `rec + i`** (2026-08-17: the classical register is
+/-- **THE RECORD SLOT IS `(rec + n) + i`, NOT `rec + i`** (the classical register is
     PRIVATE and 0-BASED at the surface, and `FormalRV/QParamSpec/Parser.lean` resolves a PROGRAM's `c[k]` to
     the physical wire `<program qubits> + k`; Grover's program width is `rec + n`, so the record
     band sits immediately above the data band).  This `rfl` is the drift detector against the
@@ -1748,10 +1728,9 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
           · rcases List.mem_append.mp h3 with h' | h'
             · exact Or.inr (Or.inl h')
             · exact Or.inr (Or.inr h')
-  -- 2026-08-20: the support shape here CHANGED.  `opSupports`' `.H` arm used to be defined only
-  -- at `ctrls = []` (support `q :: deps`); it is now total, and above depth 0 the accumulated
-  -- controls appear in the support like every other gate's.  `[] ++ deps` is `deps`, so the
-  -- uniform `ctrls ++ deps` covers the old case too.
+  -- `opSupports`' `.H` arm is total: above depth 0 the accumulated controls appear in the support
+  -- like every other gate's, and `[] ++ deps` is `deps`, so the uniform `ctrls ++ deps` covers
+  -- the uncontrolled case.
   | H q =>
       intro _ off ctrls deps L hL e he w hw
       have hs : e.2 = (off + q.eval env aenv) :: (ctrls ++ deps) := by
@@ -2244,29 +2223,29 @@ theorem grover_R_depth_unfolded (n k s anc rec : Nat) (hn : 2 ≤ n) :
       ∧ maxLayerWidth (groverEnv n k s anc rec) [] (groverElab n k s anc rec) ≤ 1 :=
   grover_R_depth_holds n k s anc rec hn
 
-/-! ### §24.10  The depth column, routed onto the canonical walk.  (2026-08-16)
+/-! ### §24.10  The depth column, routed onto the canonical walk.
 
-**WHAT THIS SECTION DOES AND, JUST AS IMPORTANTLY, WHAT IT CANNOT DO.**
+What this section does, and what it cannot do.
 
 `FormalRV/QParam/DepthOne.lean` establishes ONE depth path and names `Layering.circDepth?` canonical
 *because it REFUSES*: `toffoliDepth`, `maxLayerWidth` and `supportsOf` all end in `.getD []`, so on a
 program the walk cannot analyse they read `0`, `0` and `[]` — the `supportsof-getd` class.
 
-For MeasAdder that is fully repairable, and it is repaired: `measAdder_R_depth_canonical`
-(`MeasAdderDepth.lean` §D5) states the depth as `circDepth? … = some (12n − 5)` and the shipped
-`ExH.circDepth` equation is derived from it.
+For MeasAdder, `measAdder_R_depth_canonical` (`MeasAdder/Depth.lean` §D5) states the depth as
+`circDepth? … = some (12n − 5)` and the `ExH.circDepth` equation is derived from it.
 
-**FOR GROVER IT IS NOT, AND THE REASON IS THE METRIC, NOT AN OVERSIGHT.**  `groverRdepth`'s
-number is TOFFOLI depth — Cliffords propagate ready-times but occupy no layer — while `circDepth?`
-is the ALL-GATE depth.  They are two READINGS OF ONE WALK (`Layering` §2 versus §5), not two walks,
-and `Layering` ships no refusing reading of the Toffoli metric.  Restating `4k(n−2)` on `circDepth?`
-would be a FALSE claim about a different number, and defining a refusing Toffoli depth here would
-fork the depth layer — exactly what `DepthOne` exists to prevent.
+For Grover that is not possible, because of the metric.  `groverRdepth`'s number is Toffoli
+depth — Cliffords propagate ready-times but occupy no layer — while `circDepth?` is the all-gate
+depth.  They are two readings of one walk (`Layering` §2 versus §5), and `Layering` has no
+refusing reading of the Toffoli metric.  Restating `4k(n−2)` on `circDepth?` would be a false claim
+about a different number, and defining a refusing Toffoli depth here would fork the depth layer,
+which `DepthOne` exists to prevent.
 
-⇒ what is routed here is the part that is common to both readings: THE WALK. `grover_supportsOf_is_the_accepted_walk`
-shows the `.getD []` in `toffoliDepth`/`maxLayerWidth` never fires, and `grover_circDepth_canonical`
-shows the canonical refusing object accepts this program and computes the ASAP depth of that SAME
-list.  No depth number is re-proved and none is added. -/
+So what is routed here is the part common to both readings: the walk.
+`grover_supportsOf_is_the_accepted_walk` shows the `.getD []` in `toffoliDepth`/`maxLayerWidth`
+never fires, and `grover_circDepth_canonical` shows the canonical refusing object accepts this
+program and computes the ASAP depth of that same list.  No depth number is re-proved and none is
+added. -/
 
 /-- **THE `.getD []` NEVER FIRES ON GROVER.**  `supportsOf` is what `toffoliDepth` and
     `maxLayerWidth` fold, and here it IS the walk's value, not the `[]` default — so both shipped

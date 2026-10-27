@@ -165,7 +165,7 @@ theorem conditionalAddConstGate_identity_when_flag_false_with_outer
   show (x + 0) % 2^bits = x
   rw [Nat.add_zero, Nat.mod_eq_of_lt hx]
 
-/-- **Tick 6g HEADLINE — `controlBit = false` branch of `controlledModAddConstGate_correct`**.
+/-- **`controlBit = false` branch of `controlledModAddConstGate_correct`.**
 When the control bit is `false`, the entire 8-step controlled
 modular-add pipeline is identity: target / read / carry / flag all
 unchanged.  Proved by chaining 8 identity rewrites. -/

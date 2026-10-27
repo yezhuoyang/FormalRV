@@ -63,7 +63,7 @@ theorem mulInputOf_eq_encodeReg (A : Adder) (w bits numWin y p : Nat)
 /-! ## §2. Decoding a register holding the bits of `M`: `decodeReg = M % 2^n`.
 
 `decodeReg_eq_mod_of_testBit` and `decodeReg_eq_zero` live beside `decodeReg` in
-`Arithmetic/Adder.lean` (namespace `FormalRV.BQAlgo`, opened here). -/
+`Arithmetic/Adder.lean` (namespace `FormalRV.Arithmetic`, opened here). -/
 
 /-! ## §3. The window-step invariant. -/
 

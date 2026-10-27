@@ -671,32 +671,29 @@ theorem satisfiesWriter_ketE_of_support (de : DefEnv) (fuel : Nat) (c : Ctx) (di
       (Nat.testBit (toN (SExpr.evalF de fuel c e)) j)) _
     (c_eval_conjTranspose C ρ hρ) hcell
 
-/-! ## §1c THE SUBSYSTEM PROJECTOR — what a GENERAL ket means on the wires it names
+/-! ## §1c The subsystem projector — what a general ket means on the wires it names
 
-**THIS EXISTS BECAUSE `specTriple`'s `| none =>` ARM IS FALSE OF EVERY MEASURING BLOCK.**  That
-arm is a FULL `dim`-wide density equality and `Assertion.toVec` pads every UNNAMED wire with `|0⟩`,
-so a block that measures — leaving a MIXTURE on its record band — cannot satisfy it.
-`specTripleTooStrong` below already records this in terms, with DJ as the evidence, and states the
-intent: *"A KET NAMES A BAND, AND A KET ASSERTION CONSTRAINS ONLY THAT BAND."*  The fix it points
-at, `specTripleStabilises`, was never written.
+`specTriple`'s `| none =>` arm cannot be a full `dim`-wide density equality: `Assertion.toVec`
+pads every unnamed wire with `|0⟩`, so a block that measures — leaving a mixture on its record
+band — could not satisfy it.  `specTripleTooStrong` below records this with DJ as the evidence: a
+ket names a band, and a ket assertion constrains only that band.
 
-**CONFIRMED NUMERICALLY, NOT ARGUED** (2026-08-24).  `primer`'s `gadgetPaper`, simulated as a
-density matrix exactly as `toBaseCom` lowers it: at `n = 1,2,3` with real and complex `α` the DATA
-marginal matches the target EXACTLY, while the record wire comes back maximally mixed
-(`diag = [0.5, 0.5]`).  A control reading `Rz(d+i,0)` as the identity instead of `Z` breaks the
-data marginal too — so the block's kickback cancellation is load-bearing, the CIRCUIT is right, and
-it is the OBLIGATION that is wrong.
+On `primer`'s `gadgetPaper`, simulated as a density matrix exactly as `toBaseCom` lowers it, at
+`n = 1,2,3` with real and complex `α` the data marginal matches the target exactly, while the
+record wire comes back maximally mixed (`diag = [0.5, 0.5]`).  A control reading `Rz(d+i,0)` as
+the identity instead of `Z` breaks the data marginal too, so the block's kickback cancellation is
+load-bearing: the circuit is right, and the full equality is the wrong obligation.
 
-**THE CONSTRUCTION, AND WHY IT NEEDS NO PARTIAL-TRACE THEORY.**  `Assertion.toVec` yields
-`v = ψ ⊗ |0…0⟩` on (named, unnamed).  Flipping the unnamed wires by a mask `k` sends `v` to
-`ψ ⊗ |k⟩`, and those are orthonormal across `k`, so
+The construction needs no partial-trace theory.  `Assertion.toVec` yields `v = ψ ⊗ |0…0⟩` on
+(named, unnamed).  Flipping the unnamed wires by a mask `k` sends `v` to `ψ ⊗ |k⟩`, and those are
+orthonormal across `k`, so
 
     Pψ ⊗ I  =  Σ_k  X_k |v⟩⟨v| X_k          (k over assignments to the unnamed wires)
 
-which is built entirely from `padBand`.  A naive RANK-ONE projector would NOT do: it cannot
-stabilise a mixture.  It is specifically the `⊗ I` on the unnamed wires that makes the record
-band harmless, which is the same thing `Writer.proj` already achieves for a bare writer — and why
-the `some w` arm has always worked for measuring blocks like `mz`. -/
+which is built entirely from `padBand`.  A rank-one projector would not do: it cannot stabilise a
+mixture.  It is the `⊗ I` on the unnamed wires that makes the record band harmless, which is the
+same thing `Writer.proj` achieves for a bare writer — and why the `some w` arm works for measuring
+blocks like `mz`. -/
 
 /-- the wires of `[0,dim)` an assertion does NOT name. -/
 noncomputable def restWires (dim : Nat) (ws : List Nat) : List Nat :=
@@ -941,17 +938,11 @@ noncomputable def specTripleTooStrong (b : SpecBlock) (de : DefEnv) (fuel : Nat)
     by the `ensures` writer's projector.  Not equal to it — see `specTripleTooStrong` for why
     equality is false of DJ, and §1b for why stabilisation is the shape that scales.
 
-    **AN OMITTED `ensures` IS `False`, NOT `True`.**  §7 lets a line be omitted, but a spec
-    that promises nothing must not READ as satisfied: `triple_is_vacuous_without_assumes` was the
-    compiled proof that the `True` default silently made every shipped lane pass.  The default is
-    inverted here, so a missing `ensures` FAILS loudly and the lane must append the line.
-    **THIS LINE USED TO SAY that a `ket` which is not a bare writer "also lands in the `False`
-    branch".  IT IS FALSE OF THE CODE BELOW and has been since the `none` arm was written.**  A
-    non-writer `ket` lands in the STATE-EQUALITY arm (`| none =>`), which is a real obligation, not
-    a refusal.  Corrected 2026-08-22 after a corpus survey read this docstring and reported all
-    thirteen phase/Σ rows as "unprovable by construction" — they are not; they are unproved.
-    The stale-docstring-as-blocker pattern has now cost this tree three separate false verdicts
-    (`e81a87eb` Shor's cost, `bbf37297` Grover ×3).  READ THE CODE. -/
+    An omitted `ensures` is `False`, not `True`.  §7 lets a line be omitted, but a spec that
+    promises nothing must not read as satisfied (a `True` default would make every lane pass
+    vacuously), so a missing `ensures` fails and the lane must append the line.  A `ket` that is
+    not a bare writer lands in the `| none =>` arm, which is a real obligation, not a refusal:
+    phase and Σ rows are unproved, not unprovable. -/
 noncomputable def specTriple (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (C : BaseCom dim) : Prop :=
   -- **THE BLOCK'S `∀` PREFIX IS PART OF THE CLAIM, AND IT WAS BEING IGNORED.**
@@ -971,18 +962,11 @@ noncomputable def specTriple (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx
       -- a bare WRITER names a BAND, so it constrains that band and nothing else.
       | some w => satisfiesWriter de fuel c dim w (c_eval C ρin)
       -- a general KET names a BAND too, so it constrains that band AFTER FORGETTING the rest.
-      -- **THIS LINE USED TO BE A FULL `dim`-WIDE DENSITY EQUALITY, AND THAT WAS WRONG.**
-      --   `Assertion.toVec` pads every wire the assertion does NOT name with `|0⟩` — including the
-      --   RECORD band — so for any block that MEASURES the equality is false: the record wires end
-      --   in a MIXTURE.  Measured on `gadgetPaper` (2026-08-24): the DATA marginal matches the
-      --   target exactly at `n = 1,2,3`, real and complex `α`, while the record wire comes back
-      --   `diag = [0.5, 0.5]`.  `StabArm.gp_strict_arm_is_false` is the COMPILED refutation, at
-      --   every `n`, on every non-zero input.  The circuits were right; the obligation was not.
-      -- THE OLD SHAPE IS NOT LOST — it is kept, under its honest name, as
-      --   `specTripleTooStrong` above, whose docstring has carried "DO NOT BUILD ON IT" and named
-      --   this replacement for months.
-      -- THE CHANGE IS A WEAKENING (`satisfiesKetStab_of_eq`), so no already-proved row becomes
-      --   false; the eleven proved rows that sat on this arm re-route by one `refine` line each.
+      -- Not a full `dim`-wide density equality: `Assertion.toVec` pads every wire the assertion
+      --   does not name with `|0⟩` — including the record band — so for any block that measures
+      --   the equality is false (§1c; `StabArm.gp_strict_arm_is_false` refutes it at every `n`,
+      --   on every non-zero input).  The equality form is `specTripleTooStrong` above, and this
+      --   arm is weaker than it (`satisfiesKetStab_of_eq`).
       | none   => satisfiesKetStab de fuel c dim post.ket (c_eval C ρin)
   | _, _ => False)
 
@@ -1001,9 +985,8 @@ noncomputable def specCostOK (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx
     | .meas     => (cost.meas  : ℤ) = toI (SExpr.evalF de fuel c v)
     | _         => True
 
-/-! `specSat` — THE WHOLE OBLIGATION — now lives AFTER `specOutcomes` (§3), because it reads
-the `outcomes` column and that column's checker is defined there.  Moved 2026-08-29 with the
-`outcomes` conjunct; see its docstring for the compiled counterexample that forced it. -/
+/-! `specSat` — the whole obligation — is in `ProgramSatisfiesItsSpec.lean`.  It reads the
+`outcomes` column, whose checker is §3 below; its docstring says why that conjunct is needed. -/
 
 /-! ## §3 `outcomes` — the Born read-off, and it is the majority case
 
@@ -1060,23 +1043,19 @@ theorem born_reads_exactly_what_the_ket_denotes (de : DefEnv) (fuel : Nat) (c : 
 
 /-- **THE RECORD SLOTS A `Pr[ P ]` LINE SAMPLES — THE MAXIMUM BAND *EXTENT*.**
 
-**THIS WAS THE MAXIMUM BAND *WIDTH* (`hi - lo`) UNTIL 2026-09-04, AND THAT MADE EVERY OFFSET
-BAND READ `0`.**  The window `eventProb` samples is `[recBase, recBase + w)` and the predicate is
-evaluated at `regs := Nat.testBit v ·`, so a band written `c[lo, hi)` reads BIT `lo + st*j` of `v`
-(`SExpr.evalF`'s `.bandRead` arm uses `lo` RAW, with no `recBase` shift).  With `w = hi - lo`, a
-band whose base reached its own width addressed bits `v` does not have: `v < 2 ^ w` forces them all
-`false`, the predicate rejected EVERY reading, and `eventProb` was identically `0` — which is what
-`Audit/CainXu2026/Semantic/OutcomesChain.lean` and `Audit/Gidney2025/Semantic/OutcomesChain.lean`
-measured when they refuted two shipped `outcomes` rows FOR EVERY LOWERING.
+The window `eventProb` samples is `[recBase, recBase + w)` and the predicate is evaluated at
+`regs := Nat.testBit v ·`, so a band written `c[lo, hi)` reads bit `lo + st*j` of `v`
+(`SExpr.evalF`'s `.bandRead` arm uses `lo` raw, with no `recBase` shift).  So `w` is the extent,
+the maximum over the predicate's own `c`-bands of `hi`, not the width `hi - lo`: with the width, a
+band whose base reaches its own width would address bits `v` does not have, `v < 2 ^ w` would force
+them all `false`, and `eventProb` would be identically `0` (`eventWidthByMaxBandWidth` below is
+that reading).
 
-THE FIX IS THE EXTENT: `w` = max over the predicate's own `c`-bands of `hi`.  Then every slot any
-band NAMES is inside the window (`eventWidth_covers_every_slot_a_nonempty_band_names`), and — the
-other half of the same statement — the window's wire at position `lo + j` is exactly the wire
-`Band.wires` gives that band in the SISTER arm `Outcomes.prCmp`
-(`eventProb_window_contains_the_prCmp_wires`).  The two arms of `outcomes` now read one register.
-
-IT IS A NO-OP AT `lo = 0`: see `eventProb_is_unchanged_when_every_band_starts_at_zero`, which is
-why `Shor.prog`'s proved row (`c[0, m)`) is untouched. -/
+With the extent every slot any band names is inside the window
+(`eventWidth_covers_every_slot_a_nonempty_band_names`), and the window's wire at position `lo + j`
+is exactly the wire `Band.wires` gives that band in the sister arm `Outcomes.prCmp`
+(`eventProb_window_contains_the_prCmp_wires`), so the two arms of `outcomes` read one register.
+At `lo = 0` the two readings agree (`eventProb_is_unchanged_when_every_band_starts_at_zero`). -/
 noncomputable def eventWidth (de : DefEnv) (fuel : Nat) (c : Ctx) (pr : SProp') : Nat :=
   (pr.cBands.map (fun b => toN (SExpr.evalF de fuel c b.2))).foldl Nat.max 0
 
@@ -1152,9 +1131,9 @@ theorem le_eventWidth_of_mem (de : DefEnv) (fuel : Nat) (c : Ctx) (pr : SProp')
         · exact ih _ hmem'
   exact hgen pr.cBands 0 hb
 
-/-- **EVERY SLOT A NONEMPTY BAND NAMES IS INSIDE THE WINDOW.**  This is the whole content of
-the 2026-09-04 repair: under the old `hi - lo` reading a band based at `lo ≥ hi - lo` named slots
-the window did not contain, and the predicate read `false` at every one of them. -/
+/-- **EVERY SLOT A NONEMPTY BAND NAMES IS INSIDE THE WINDOW.**  Under the `hi - lo` reading
+(`eventWidthByMaxBandWidth`) a band based at `lo ≥ hi - lo` would name slots the window does not
+contain, and the predicate would read `false` at every one of them. -/
 theorem eventWidth_covers_every_slot_a_nonempty_band_names (de : DefEnv) (fuel : Nat) (c : Ctx)
     (pr : SProp') (b : SExpr × SExpr) (hb : b ∈ pr.cBands)
     (hne : toN (SExpr.evalF de fuel c b.1) < toN (SExpr.evalF de fuel c b.2)) :
@@ -1436,13 +1415,12 @@ noncomputable def specOutcomes (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : C
 noncomputable def specOutcomesOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (C : BaseCom dim) : Prop :=
   underBinders de fuel b.binders c (fun c' =>
-    -- **THE BLOCK'S OWN `requires` GUARDS THIS COLUMN (2026-08-31).**
-    -- WITHOUT IT THIS COLUMN WAS FALSE, NOT MERELY WEAK.  `underBinders` re-quantifies the
-    --   block's `∀ r < N` here, INDEPENDENTLY of the one `SpecBlock.pre` applies — and `pre`'s
-    --   consequent never mentions `r`, so it says nothing about any particular `r`.  The obligation
-    --   was therefore "for EVERY j < N, Pr[ ofPost(…) = j ] ≥ 4e⁻²/(π²(log₂N)⁴)", and `ofPost`
-    --   returns `0` or a genuine order, so at any unattained `j` the probability is exactly `0`
-    --   against a strictly positive bound.  `outcomes_needs_its_requires_guard` is the control.
+    -- The block's own `requires` guards this column; without it the column is false, not
+    --   merely weak.  `underBinders` re-quantifies the block's `∀ r < N` here, independently of
+    --   the one `SpecBlock.pre` applies — and `pre`'s consequent never mentions `r`.  Unguarded,
+    --   the obligation would be "for every j < N, Pr[ ofPost(…) = j ] ≥ 4e⁻²/(π²(log₂N)⁴)", and
+    --   `ofPost` returns `0` or a genuine order, so at any unattained `j` the probability is
+    --   exactly `0` against a strictly positive bound.
     -- `.guard` is the requires' ANTECEDENT, not the requires: see `SProp'.guard`'s docstring for
     --   why the whole implication has no teeth here.  A block whose `requires` is not an
     --   implication guards on `tt`, so no already-stated row changes shape.
@@ -1456,11 +1434,10 @@ noncomputable def specOutcomesOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c :
 
 /-! ### The classical column — `c[lo, hi) = e`, and why it is its own column
 
-**A RECORD IS NOT A QUANTUM STATE.**  Until 2026-08-31 the only way a column could say what the
-classical register holds was to write it as a ket (`|v⟩_c[…]`).  That denotes the right object — a
+A record is not a quantum state.  Writing it as a ket (`|v⟩_c[…]`) denotes the right object — a
 projector onto the computational-basis subspace where those wires read `v` — but the notation
 signals a superposition that a classical register cannot be in, and it puts a classical fact inside
-the quantum assertion.  `Assertion.creg` is the separate, EQUATIONAL column; this is its meaning.
+the quantum assertion.  `Assertion.creg` is the separate, equational column; this is its meaning.
 
 Its content is a SUPPORT statement, which is exactly what a Born read consumes
 (`bandReadsProb_of_support`) — so a block that states its record in `ensures` owes nothing extra
@@ -1581,5 +1558,3 @@ theorem tensorIx_two_is_binary (de : DefEnv) (fuel : Nat) (f : BasisFn) :
         Ctx.lookupVar, toN_zeroC, toN_twoC, toN_natCast, List.range_succ]
 
 end FormalRV.QParamSpec.QParamSpec.Meaning
-
--- reparse-2026-08-29

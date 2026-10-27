@@ -513,14 +513,12 @@ theorem recordBand_lowers_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g 
 
 /-- AT GROVER'S OWN ENVIRONMENT the record band IS `recLoop dim (rec + n) n`.
 
-    **THE BAND BASE IS `rec + n`, NOT `rec` (2026-08-18).**  Under the 0-based private-record
-    convention a program's surface slot `c[j]` denotes record wire `qubits + j`, and `grover`
-    declares `q: rec + n` — so its readout cell is `mzInto i ((rec + n) + i)`.  Stating this at
-    `rec` was not merely a weaker claim: `(GExpr.var "rec").add (.var "i")` is a DIFFERENT term
-    from the program's, so `hC` could not be discharged at `FormalRV.QParamSpec.Programs.grover` at all and
-    the lane below was unreachable while still compiling.  That is the vacuity shape this file
-    exists to rule out, so it is fixed here rather than worked around at the call sites.
-    `recordBand_lowers_eq` needed no change — it was already parametric in `recE`. -/
+    The band base is `rec + n`, not `rec`.  Under the 0-based private-record convention a
+    program's surface slot `c[j]` denotes record wire `qubits + j`, and `grover` declares
+    `q: rec + n` — so its readout cell is `mzInto i ((rec + n) + i)`.  At base `rec` the cell
+    `(GExpr.var "rec").add (.var "i")` would be a different term from the program's, so `hC` could
+    not be discharged at `FormalRV.QParamSpec.Programs.grover` and the lane below would be
+    unreachable while still compiling.  `recordBand_lowers_eq` is parametric in `recE`. -/
 theorem grover_recordBand_is_recLoop (dim n k s anc rec : Nat) (g : Nat) :
     (elabAt groverGenv [] (g + 5) (groverEnv n k s anc rec)
         (Circ.forRange "i" (.lit 0) (.var "n")

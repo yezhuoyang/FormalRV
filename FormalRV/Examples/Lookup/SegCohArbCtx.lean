@@ -37,12 +37,12 @@ open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 
-/-! ## §1 The polarity flip — promoted, not deleted
+/-! ## §1 The polarity flip
 
-`lookupVar_off_keys`, `CoversOn` and `specTriple_of_agreeOn` mention no corpus block, so they now
-live beside the rest of the congruence family in `FormalRV/QParamSpec/QParamCtxCongr.lean` §5
+`lookupVar_off_keys`, `CoversOn` and `specTriple_of_agreeOn` mention no corpus block, so they live
+beside the rest of the congruence family in `FormalRV/QParamSpec/QParam/QParamCtxCongr.lean` §5
 (namespace `FormalRV.QParamSpec.QParamSpec.CtxCongr`, `open`ed above).  Everything below is the
-Lookup lane's USE of them. -/
+Lookup lane's use of them. -/
 
 /-! ## §2 The covering list for `Lookup.prog`'s three blocks -/
 

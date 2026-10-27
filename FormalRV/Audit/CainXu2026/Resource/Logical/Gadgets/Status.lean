@@ -40,21 +40,6 @@ open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
 subject is `elabAt cxGadgets` of the gadget's own CALL at polymorphic fuel, and the obligation is the
 artifact's own `resource` line read off disk by `qparmspec_def`.
 
-**AND THIS PASS DID NOT ONLY ADD A COLUMN — IT RE-CLOSED §19 AND §21.**  `00143407` narrowed
-`cosetPrepFromZero`'s first multiply-accumulate loop and `cc420f0f` (§21) was written on TOP of a
-STALE `ProgramProof` olean, so seven `rfl` pins in this file were about a `.prog` that no longer
-exists: `cosetPrepFromZero_defines`, `toffCosetPrep_lookup`, `cliffCosetPrep_lookup`,
-`cosetPrepFromZero_resource_is_the_parse`, `cosetPrepFromZero_at_twenty_peels_reads_the_vector`,
-`cainxu2026_program_prices_at_forty_peels` and `cainxu2026_resource_is_the_parse`.  The FILE WAS
-RED, not green-and-hollow, and every one of the seven has been re-measured against the artifact on
-disk.  `a-prog-edit-does-not-invalidate-the-olean` is the memory hook, and this is its third
-instance: **a `.prog` edit does not rebuild the module that parses it**, so §21's numbers replayed
-for hours against a parse that had been superseded.  The numbers that moved:
-`toffCosetPrep(b) = 4b² + 2b` → `toffCosetPrep(b, cmm) = 2b(cmm + b + 1)`;
-`cosetPrepFromZero` at `(3,2)` `42 → 36` Toffoli and `115 → 101` Clifford; the whole program
-`910/130/349` → `826/118/321`.  S2 (2026-10-05) moved the Clifford key again, `321` → `345`:
-`cxPhaseFixup` now applies its phase grid once, as `maskedPhaseParity`, charged at every table.
-
 **`cainxu2026` (§21) — CLOSED AT ONE POINT.**  `cainxu2026_R_count_parsed_holds` is the weld:
 `Circ.cost? cxProgEnv [] (elabAt cxGadgets [] 40 cxProgEnv cxProgC)` returns a vector and the
 artifact's own five-key `resource` block reads to it.  THREE THINGS MUST BE READ WITH IT:
@@ -379,8 +364,7 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms cainxu2026_point_violates_its_own_requires
 #print axioms cainxu2026_point_subcounts
 
--- §21j — the admissibility question, the two divergences it exposed, and their discharge
--- (measured 2026-08-25 · discharged 2026-08-25 by the `.prog` fix)
+-- §21j — the admissible point and the two parameter axes
 #print axioms evalF_max_sub_one
 #print axioms cainxu2026_prices_at_the_admissible_point
 #print axioms cxTopCost_at_the_admissible_point
@@ -399,14 +383,14 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms three_has_no_nontrivial_factor_pair
 #print axioms nine_has_a_nontrivial_factor_pair
 
--- §21k — the anti-vacuity certificate at the ADMISSIBLE point (2026-08-25)
+-- §21k — the anti-vacuity witness at the admissible point
 #print axioms ehDiscriminant_at_the_admissible_point
 #print axioms cainxu2026_admissible_point_satisfies_its_requires
 #print axioms cainxu2026_admissible_point_subcounts
 #print axioms cainxu2026_column_is_satisfiable
 #print axioms cainxu2026_admissible_cost_is_nonzero
 
--- §19a′–§19g — the `low`-wide family, and the re-closed coset preparation (2026-08-25)
+-- §19a′–§19g — the `low`-wide family and the coset preparation
 #print axioms mulAccConstLow_defines
 #print axioms mulFromLowConst_defines
 #print axioms mulAccConstLow_elab_cost
@@ -434,5 +418,3 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms cosetPrep_toff_at_two_widths
 
 end FormalRV.Audit.CainXu2026.ResourceProof
-
--- reparse-2026-08-29

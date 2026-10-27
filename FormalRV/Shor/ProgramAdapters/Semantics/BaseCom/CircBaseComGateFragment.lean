@@ -64,42 +64,13 @@ open FormalRV.Arithmetic (Gate.toUCom)
 
 set_option autoImplicit false
 
-/-! ## §0. Three reuse findings, assessed from source
+/-! ## §0. One fold pattern at three types
 
-An audit raised three claims that this module duplicates existing work.  I read each target rather than
-accepting or dismissing it; the verdicts differ, and the reasons are recorded so the next reader does not
-re-raise them.
-
-**(a) "`toGate_seq_split` is the inversion of `Contract.CompilerIR.toGate?_compilesSeq` (`:277`)."**
-**TRUE as a description, DECLINED as a change.**  That theorem is the FORWARD direction — the compiler is
-a sequencing morphism, `toGate? (a ⨾ b) = match toGate? a, toGate? b with …`.  §2b needs the INVERSION
-(from `= some g`, both halves are `some`), whose content is the two-`Option` case analysis plus an
-injection; the forward equation is only its first line.  Citing it would replace one definitional `have`
-with a `rw` **and add a `Contract.Instances.CompilerIR` import** to this two-import module.  More
-coupling for one line is not an improvement — but the reader can disagree, which is why it is written down
-rather than silently dropped.
-
-**(b) "`Descent.foldl_some_bridge` (`Parametric.lean:123`) is a third copy of the Option-fold collapse."**
-**REAL, remedy identified, DEFERRED.**  That lemma is at `List Rot` with `++`; `toGate_forRange_foldl` is
-at `Gate` with `Gate.seq`; `CircBaseComBridge.toBaseCom_forRange_foldl` at `BaseCom` with `Com.useq`.
-Three instantiations of one pattern at three types — genuine duplication.  The remedy is a lemma
-abstracted over the STEP FUNCTION, exactly like `foldl_pair_some` below, because a version written with
-the match inline does not unify across declarations (see the match-auxiliary note in the module docstring — four
-designs failed on it, which is plausibly *why* nobody generalised this before).  Deferred because its home
-is shared and re-pointing `Descent/Parametric.lean` belongs to that arc, not this one.
-
-**(c) "`circGrammar` + `circGenerated` + `CompilerRules.sound` already does the 18-constructor walk once
-per IR, so the three inductions here are redundant."**  **REFUTED, with evidence.**  `circGenerated`
-(`CompilerIR.lean:137`) sends `H`, `Rz`, `measure`, `cif`, `prim`, `call`, `inv` and `ctrl` to
-`Generated.leaf trivial` — the grammar accepts them as leaves with a *trivial* side condition.  So
-`Generated` is a COVERAGE fact for assembling compiler soundness over all of `Circ`; it cannot express
-"this fragment excludes `H`", and it cannot carry `toGate? = some g` into a leaf.  Routing §2c/§3 through
-it would require inventing a fragment-indexed grammar — strictly more work than the inductions it would
-replace.
-
-What (c) *is* good for, and worth a pointer: if someone later wants this collapse for a different PAIR
-of compilers out of `Circ`, `CompilerRules.sound` is the reusable route.  That is an argument for the
-grammar, not against these three inductions. -/
+`Descent.foldl_some_bridge` (at `List Rot` with `++`), `toGate_forRange_foldl` (at `Gate` with
+`Gate.seq`) and `CircBaseComBridge.toBaseCom_forRange_foldl` (at `BaseCom` with `Com.useq`) are
+three instantiations of one Option-fold collapse.  A common lemma has to be abstracted over the step
+function, like `foldl_pair_some` below, because a version written with the match inline does not
+unify across declarations (see the match-auxiliary note in the module docstring). -/
 
 /-! ## §1. The fragment -/
 
@@ -655,21 +626,13 @@ theorem straightLine_collapses (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : C
   obtain ⟨g, hg⟩ := straightLine_translates aenv c hfrag env
   exact ⟨g, hg, toBaseCom_c_equiv_embedU_toGate dim hd aenv c hfrag env off g hg⟩
 
-/-! ## §4. Non-vacuity, and the honest limit
+/-! ## §4. Non-vacuity, and the limit
 
-A collapse lemma for a fragment nobody's program lies in proves nothing.  §4 says both halves of that:
-the fragment is inhabited and the theorem fires on an instance.
-
-**CORRECTED 2026-07-30.**  This paragraph used to end "**and it does NOT yet reach any GE2021
-arithmetic gadget**, because every one of them is a `forRange`".  That was wrong twice over:
-`straightLine` ACCEPTS `forRange` (`:175`), as `straightLine_accepts_all_three_loops` (`:783`) in this
-very section proves.  `GE2021/StraightLineLeafSemantics.lean` now uses this theorem to give
-`gidneyFirst`, `gidneyInterior`, `gidneyLast` and `powerProduct` — the adder's carry cells and the
-power-product builder, the last a DOUBLY-nested `forRange` — their density-rail channels.
-
-⇒ The limit was never the fragment; it was that nobody had written the two-line join (a `rfl` anchor
-to `gidneyGadgets` plus a `decide`).  A stale "we cannot reach X" note is expensive: it discourages
-exactly the work that was already possible. -/
+A collapse lemma for a fragment nobody's program lies in proves nothing.  §4 shows that the
+fragment is inhabited and that the theorem fires on an instance.  `straightLine` accepts `forRange`
+(`straightLine_accepts_all_three_loops`), so the fragment covers looped straight-line gadgets such
+as `gidneyFirst`, `gidneyInterior`, `gidneyLast` and `powerProduct` (the last a doubly-nested
+`forRange`); the join to one of them is a `rfl` anchor to `gidneyGadgets` plus a `decide`. -/
 
 /-- The fragment is inhabited by real straight-line reversible circuits. -/
 theorem straightLine_is_inhabited :
@@ -702,9 +665,8 @@ theorem collapse_fires_on_a_loop (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (env
           (((Circ.forRange "i" (.lit 0) hiE (Circ.CX (.lit 0) (.var "i"))).toBaseCom aenv dim env
             off).getD Com.cskip)
           (Com.embedU (Gate.toUCom dim (gateShift off g))) :=
-  -- CORRECTED: the first version took `toGate? = some g` as a HYPOTHESIS, so it assumed the very
-  -- witness it was presented as exhibiting — an audit caught that.  Going through
-  -- `straightLine_collapses` DERIVES it, which is what makes this a non-vacuity result.
+  -- Going through `straightLine_collapses` derives the `toGate? = some g` witness rather than
+  -- assuming it, which is what makes this a non-vacuity result.
   -- `rfl`, not `decide`: `straightLine` of a `forRange` never inspects the bound, so the free
   -- `hiE` is no obstacle — but `decide` needs a CLOSED proposition and refuses.
   straightLine_collapses dim hd aenv _ rfl env off

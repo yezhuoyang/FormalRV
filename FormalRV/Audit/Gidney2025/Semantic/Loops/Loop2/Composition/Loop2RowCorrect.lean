@@ -64,10 +64,8 @@ theorem writerCells_strided_const_mem (de : FormalRV.QParamSpec.QParamSpec.DefEn
   simp only [List.getElem_map, List.getElem_range] at hget
   simp [hget]
 
-/-! RETIRED (2026-09-16): the basis-lane loop row proof `gLoop2_correct` (a `specTriple` on the
-old `∀ x0 < modulus * 2^(D-cl) .` writer shape, read off the trips' channels) and its two
-call-bound restatements are gone with the spec: `spec gLoop2` is a coherent, spectator-scoped
-row at the gadget's declared `D+2`-cell register now, proved ONE TRIP AT A TIME FROM THE STEP ROW
-in `HoareLoop2Coherent` (`parsed_contract`).  §3 above stays: the reverse loop reuses it. -/
+/-! `spec gLoop2` is a coherent, spectator-scoped row at the gadget's declared `D+2`-cell
+register, proved one trip at a time from the step row in `HoareLoop2Coherent`
+(`parsed_contract`).  The reverse loop reuses §3 above. -/
 
 end FormalRV.Audit.Gidney2025.Loop2RowCorrect

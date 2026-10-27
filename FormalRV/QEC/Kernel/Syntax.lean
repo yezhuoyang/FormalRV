@@ -144,27 +144,23 @@ abbrev LTarget := List LFactor
 needs.  The logical indices and Pauli kinds are invisible to it by design. -/
 def LTarget.patches (t : LTarget) : List IdxExpr := t.map LFactor.patch
 
-/-! ## §1b. THE SURFACE FIELDS — which BITS and which ANCILLAS, stated in the program.
+/-! ## §1b. The surface fields — which bits and which ancillas, stated in the program.
 
-**Owner, 2026-08-24:** *"there should be explicit specification which set of classical bits store
-syndrome data, which set of Ancilla qubits help Lattice Merge."*
-
-`QECStmt` held `extract (rounds)` and nothing else, while the surface writes
+The program states which classical bits store syndrome data and which ancilla qubits help a
+lattice merge.  The surface writes
 
     mergedSurface[[18,1,3]] T0 = merge Z[P[0][0]] Z[P[1][0]] with anc[0,5)
       extract T0[0][0] rounds=3 -> c[0,48)
       decode  rounds=3         c[0,48)
 
-so five surface fields existed in the TEXT and nowhere in the term.  The reader checked them and
-threw them away, the printer could not write them back, and nothing holding a `QECStmt` could say
-which bits a syndrome landed in.  These four types are those fields.
+and these four types carry those fields in the term, so the reader keeps them, the printer writes
+them back, and a holder of a `QECStmt` can say which bits a syndrome lands in.
 
-**EVERY ONE IS AN `Option`, AND THAT IS THE DESIGN, NOT A CONVENIENCE.**  88 sites in 41 files
-CONSTRUCT these statements — the resource proofs, the Shor board, the audit layers — and none has a
-syndrome band to state.  A default `⟨.lit 0, .lit 0⟩` would put a FABRICATED bit range into every
-one of them, which is the plausible-number defect this repo keeps paying for.  `none` means **this
-layer does not state it**; `Render` prints an unwritable marker rather than inventing one; and only
-a reader that actually parsed the range, or an allocator that actually assigned it, makes a `some`. -/
+**Every one is an `Option`, by design.**  88 sites in 41 files construct these statements — the
+resource proofs, the Shor board, the audit layers — and none has a syndrome band to state.  A
+default `⟨.lit 0, .lit 0⟩` would put a fabricated bit range into every one of them.  `none` means
+**this layer does not state it**; `Render` prints an unwritable marker rather than inventing one;
+and only a reader that parsed the range, or an allocator that assigned it, makes a `some`. -/
 
 /-- A half-open band `[lo, hi)` — a syndrome range `c[lo,hi)` or an ancilla range `anc[lo,hi)`. -/
 structure Band where
@@ -197,11 +193,9 @@ structure MergedBlk where
 
 /-- What a `split` YIELDS: the block being split, and the logical operators it comes apart into.
 
-SYMMETRIC TO THE MERGE, deliberately.  A merge reads `<Type> T0 = merge Z[…] X[…] with anc[…)`;
-a split reads `Z[…] X[…] = split T0`.  Owner, 2026-08-24: *"You split which logical qubit into what
-set of logical qubits?"*  A bare `split` named neither, so the text said a seam closed without
-saying what came out of it — and "a split must yield exactly what was merged" was a property no
-reader could even state, let alone check. -/
+Symmetric to the merge: a merge reads `<Type> T0 = merge Z[…] X[…] with anc[…)`; a split reads
+`Z[…] X[…] = split T0`, naming which logical qubit is split into which set of logical qubits, so
+that "a split yields exactly what was merged" can be stated and checked. -/
 structure SplitSite where
   /-- The block being split — the `T0` a merge bound. -/
   blk    : String
@@ -342,14 +336,10 @@ inductive QECProg where
   | forRange (v : String) (lo hi : IdxExpr) (body : QECProg)
   /-- `g(e₁, …, e_k)` — A CALL, BY NAME.
 
-  **THE BODY IS NOT IN THIS NODE, AND THAT IS THE WHOLE POINT.**
-
-  **Owner, 2026-08-24:** *"Don't inline call! This makes the proof non-parametricable!"*
-
-  A call used to be encoded as `k` nested one-trip `forRange`s binding the formals under `k` more
-  that snapshot the arguments (`QParamQEC.File.callProg`).  That needs no fuel and it costs exactly
-  right — and it is still INLINING, because the callee's body is spliced at the call site.  The
-  consequence is not stylistic: **the size of the program then depends on its parameters**, so
+  **The body is not in this node.**  Encoding a call as `k` nested one-trip `forRange`s binding
+  the formals under `k` more that snapshot the arguments (`QParamQEC.File.callProg`) needs no fuel
+  and costs exactly right, but it is inlining: the callee's body is spliced at the call site, so
+  **the size of the program then depends on its parameters**, so
   there is no finite syntax to induct over and nothing about the program can be stated once and for
   all.  `modmult`'s twenty-eight gadgets expand to a megabyte of text at ONE parameter point; at a
   symbolic point they do not expand at all.
@@ -358,10 +348,9 @@ inductive QECProg where
   — and a property of a gadget is proved ONCE and instantiated at each call site, which is what
   "parametric" means.
 
-  `callProg` IS NOT DELETED.  It stops being how a call is REPRESENTED and stays what it always
-  was semantically: the COST identity.  `QECProg.resolve` (`QParamQEC/File.lean` §15) rewrites
-  `.call` to exactly that encoding against a gadget environment, so every existing cost column
-  keeps its meaning and its proofs without a signature change. -/
+  `callProg` is the cost identity: `QECProg.resolve` (`QParamQEC/File.lean` §15) rewrites `.call`
+  to exactly that encoding against a gadget environment, so every cost column keeps its meaning and
+  its proofs. -/
   | call (name : String) (args : List IdxExpr)
   deriving Repr, Inhabited
 

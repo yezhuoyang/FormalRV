@@ -181,7 +181,7 @@ theorem modmult_step_carry_in_restored
 /-- **Step gate's output at target bit `i` equals `acc'.testBit i`.**
 
 Uses the per-bit converse `cuccaro_target_val_eq_implies_bits_match`
-plus the Tick 74 `modmult_step_target_decode`. -/
+plus `modmult_step_target_decode`. -/
 theorem modmult_step_target_bit
     (bits N a j m acc i : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)

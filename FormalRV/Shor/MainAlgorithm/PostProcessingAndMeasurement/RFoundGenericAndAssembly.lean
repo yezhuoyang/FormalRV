@@ -183,12 +183,11 @@ theorem TODO_r_found_1_core_generic
   exact h_walk_succ
 
 /-- **r_found_1_core**: the operational claim — `OF_post` equals `r` on
-the `s_closest` input. The `r_found_1` axiom follows by unfolding `r_found`
-as an indicator.
+the `s_closest` input. `r_found_1` follows by unfolding `r_found` as an
+indicator.
 
-Refactored 2026-05-24 per John's recommendation into a case split on
-`s_closest m k r * r = k * 2^m`, dispatching to the exact-rational or
-generic helper. -/
+The proof is a case split on `s_closest m k r * r = k * 2^m`, dispatching
+to the exact-rational or generic helper. -/
 theorem TODO_r_found_1_core
     (a r N m n k : Nat)
     (h_basic : BasicSetting a r N m n)
@@ -199,7 +198,7 @@ theorem TODO_r_found_1_core
   · exact TODO_r_found_1_core_exact_rational a r N m n k h_basic h_k_lt h_coprime h_eq
   · exact TODO_r_found_1_core_generic a r N m n k h_basic h_k_lt h_coprime h_eq
 
-/-- **`r_found_1`** (closed 2026-05-24): The post-processor `r_found`
+/-- **`r_found_1`**: the post-processor `r_found`
 returns 1 (i.e., recovers the order `r`) when the measurement outcome
 is `s_closest m k r` — the integer nearest `k · 2^m / r`.
 
@@ -217,15 +216,13 @@ theorem r_found_1
   unfold r_found
   rw [if_pos h_core]
 
-/-- **`phi_n_over_n_lowerbound`** (Coq: `EulerTotient.v`; Lean closure
-2026-05-24). Euler's totient lower bound: `ϕ(r) / r ≥ exp(−2) / (log₂ N)^4`
-whenever `r ≤ N` and `r > 0`.
+/-- **`phi_n_over_n_lowerbound`** (Coq: `EulerTotient.v`). Euler's totient
+lower bound: `ϕ(r) / r ≥ exp(−2) / (log₂ N)^4` whenever `r ≤ N` and `r > 0`.
 
-**CLOSED** by an elementary distinct-prime-factor argument (no
+Proved by an elementary distinct-prime-factor argument (no
 Mertens-third-theorem needed). The full proof lives in
-`SQIRPort/TotientLowerBound.lean` as `phi_n_over_n_lowerbound_proved`;
-this is the thin re-export keeping the original name so existing
-references resolve. -/
+`Shor/OrderFinding/TotientLowerBound.lean` as `phi_n_over_n_lowerbound_proved`;
+this is a re-export under the Coq name. -/
 theorem phi_n_over_n_lowerbound (r N : Nat) (h_r_pos : 0 < r) (h_le : r ≤ N) :
     ((Nat.totient r : ℝ) / (r : ℝ))
       ≥ Real.exp (-2) / (Nat.log2 N : ℝ)^4 :=
@@ -233,8 +230,7 @@ theorem phi_n_over_n_lowerbound (r N : Nat) (h_r_pos : 0 < r) (h_le : r ≤ N) :
 
 /-- Probabilities are non-negative.
 
-**Closed 2026-05-24 as a theorem.** Direct consequence of the
-operational definition: a sum of `Complex.normSq` values, each of which
+Direct consequence of the operational definition: a sum of `Complex.normSq` values, each of which
 is non-negative; the `else 0` branch is also non-negative. -/
 theorem prob_partial_meas_nonneg {m_dim full_dim : Nat}
     (ψ : QState m_dim) (φ : QState full_dim) : 0 ≤ prob_partial_meas ψ φ := by

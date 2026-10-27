@@ -67,15 +67,14 @@ theorem testBit_revN_revN (n x i : Nat) (hi : i < n) :
 theorem testBit_revN_zero (n i : Nat) (hi : i < n) : Nat.testBit (revN n 0) i = false := by
   rw [testBit_revN n 0 i hi, Nat.zero_testBit]
 
-/-! ## §1  Locality: `gIn` now lives on the general rail
+/-! ## §1  Locality: `gIn` lives on the general rail
 
-MOVED 2026-09-03 to `FormalRV/QParamSpec/GateLocality.lean` §1: `gIn` and
-`WindowLocal.ofGIn` are the locality predicate EVERY chain link's `hloc` goes through — the
-paper lanes need them too — and an example-named home made them invisible.  They resolve here
-unqualified through this file's `open FormalRV.QParamSpec.CallFrame`.
+`gIn` and `WindowLocal.ofGIn` (`FormalRV/QParamSpec/GateLocality.lean` §1) are the locality
+predicate every chain link's `hloc` goes through, and the paper lanes use them too.  They resolve
+here unqualified through this file's `open FormalRV.QParamSpec.CallFrame`.
 
-`gWithin_shift` STAYS: `Gate.shift` is an `Arithmetic/ModMult` definition, and the general
-rail sits UNDER that layer. -/
+`gWithin_shift` is proved here: `Gate.shift` is an `Arithmetic/ModMult` definition, and the general
+rail sits under that layer. -/
 
 /-- `gWithin` transports along `Gate.shift`. -/
 theorem gWithin_shift (off lo hi : Nat) :

@@ -271,26 +271,22 @@ theorem loadAt_le_peakSpec (w : SysOp → Nat) (ws : List Window) (t : Nat) :
         le_foldl_max (ws.map (fun z : Window => loadAt w ws z.1)) 0 (loadAt w ws x.1) hmem
       exact Nat.le_trans hsum hle
 
-/-! ## §3b. What is *still* not proved, stated plainly.
+/-! ## §3b. What is not proved.
 
-`loadAt_le_peakSpec` is the soundness of the SPECIFICATION.  It does **not** yet say that the
-`peakOf` a listing's `spec { … }` block declares bounds the load, because that needs
+`loadAt_le_peakSpec` is the soundness of the specification.  It does not say that the `peakOf` a
+listing's `spec { … }` block declares bounds the load, because that needs
 
     peakOf w ws = peakSpec w ws
 
-— that the SWEEP computes the semantic maximum.  This section named three prerequisites for it:
-`sortBy` a permutation, `sortBy` sorted by the key, and the running-sum invariant that keeps `Nat`
-subtraction from truncating when an end is processed before its start.
+— that the sweep computes the semantic maximum.  Its prerequisites are `sortBy` a permutation,
+`sortBy` sorted by the key, and the running-sum invariant that keeps `Nat` subtraction from
+truncating when an end is processed before its start.
 
-**THE FIRST TWO ARE NOW PROVED (§3c), AND THE THIRD TURNS OUT TO BE A HYPOTHESIS RATHER THAN A
-LEMMA (§3d).**  The truncation is not an artefact to be argued away: it is REACHABLE, and where it
-is reached the sweep genuinely disagrees with the load.  §3d exhibits that, proves the exact
-hypothesis that excludes it, and proves the corpus satisfies the hypothesis.
-
-⇒ **SO THE CHAIN IS: `peakSpec` PROVED SOUND (§3); `sortBy` PROVED A SORTED PERMUTATION (§3c); the
-non-degeneracy side-condition PROVED TO HOLD ON EVERY LISTING AT `d ≥ 1` (§3d); and the final
-`peakOf = peakSpec` STILL CHECKED, NOT PROVED.**  What remains is the fold invariant alone.
-Nothing below claims otherwise. -/
+The first two are proved (§3c).  The third is a hypothesis rather than a lemma (§3d): the
+truncation is reachable, and where it is reached the sweep disagrees with the load
+(`peakOf_ne_peakSpec_on_degenerate`); §3d proves the hypothesis that excludes it and that every
+listing satisfies it at `d ≥ 1`.  The final `peakOf = peakSpec` is checked, not proved: what
+remains is the fold invariant alone. -/
 
 /-! ## §3c. `sortBy` IS A SORTED PERMUTATION — the two prerequisites §3b named.
 

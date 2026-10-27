@@ -2,16 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 
 /-! # `gUnloop3Rounds`: the cells
 
-`for 0 ≤ u2 < W3a - 2` over the round.  Each trip is the round's parsed ROW
-(`HoareUnloop3RoundCells.round_cells`), its geometry read from this row's own `∀ u2` block by
-`geometry_of_pieces` at the round's record base `cb + u2*(2*W3b*S)`; the trips fold by
-`Triple.range` over "address, products, flag, carry clean; the rounds not yet run have their bands
-clean", the later bands riding through a round by `round_avoids`.
-
-RETIRED 2026-09-29: the basis row this file proved, and its `requires` reader, went with the old
-spec (the approved coherent loop-3 pair). The coherent row is
-`Loops/Unloop3/Coherent/HoareUnloop3RoundsRow`; the trip values `withU2` and the geometry
-`Geometry'` kept here serve it and `HoareUnloop3TopCells`. -/
+`for 0 ≤ u2 < W3a - 2` over the round.  This module gives the trip values (`withU2`,
+`u2_values`) and the geometry `Geometry'` read from this row's own `∀ u2` block at the round's
+record base `cb + u2*(2*W3b*S)` (§1), the cell state the trips fold over: address, products,
+flag and carry clean, the rounds not yet run with their bands clean (`state`, `rest`,
+`rest_split`, `band_rec`, §2), and the cells of the parsed row (`input_cells`, §3), with
+`no_rounds` for the empty fold.  The coherent row is
+`Loops/Unloop3/Coherent/HoareUnloop3RoundsRow`; the trip values and `Geometry'` serve it and
+`HoareUnloop3TopCells`. -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

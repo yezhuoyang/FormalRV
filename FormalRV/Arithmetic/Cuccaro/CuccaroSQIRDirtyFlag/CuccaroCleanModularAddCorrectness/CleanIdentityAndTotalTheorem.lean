@@ -19,7 +19,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-- **HEADLINE Deliverable D — clean-candidate flag restoration.**  At
+/-- **Clean-candidate flag restoration.**  At
 `flagPos`, the clean candidate restores the input flag value `false`. -/
 theorem sqir_style_modAddConst_clean_candidate_flag_restored
     (bits N c x : Nat)
@@ -124,7 +124,7 @@ theorem sqir_style_modAddConst_clean_candidate_target_decode_qstart
   rw [h_eq]
   exact Nat.mod_eq_of_lt h_xc_mod_N_lt
 
-/-- **HEADLINE Deliverable E — clean candidate target preservation.**
+/-- **Clean candidate target preservation.**
 The clean candidate's decoded target equals `(x + c) % N`. -/
 theorem sqir_style_modAddConst_clean_candidate_target_decode
     (bits N c x : Nat)
@@ -168,7 +168,7 @@ theorem sqir_style_modAddConst_clean_candidate_target_decode
   rw [h_eq]
   exact Nat.mod_eq_of_lt h_xc_mod_N_lt
 
-/-- **HEADLINE Deliverable F — clean candidate full bundle.**
+/-- **Clean candidate full bundle.**
 WellTyped + target = (x+c)%N + read restored + top-carry restored + flag restored. -/
 theorem sqir_style_modAddConst_clean_candidate_clean
     (bits N c x : Nat)
@@ -268,7 +268,7 @@ theorem sqir_style_modAddConst_clean_gate_zero_eq
     sqir_style_modAddConst_clean_gate bits N 0 = Gate.I := by
   unfold sqir_style_modAddConst_clean_gate; simp
 
-/-- **Deliverable B — c = 0 bundle.**  At `c = 0` the gate is the
+/-- **c = 0 bundle.**  At `c = 0` the gate is the
 identity, so all 5 conjuncts (WellTyped + target = x + read = 0 +
 top carry = false + flag = false) reduce to facts about the input
 encoding. -/
@@ -336,9 +336,9 @@ theorem sqir_style_modAddConst_clean_gate_zero_clean
     rw [Gate.applyNat_I]
     exact update_eq _ _ _
 
-/-! ## Deliverable C: total clean theorem. -/
+/-! ## Total clean theorem -/
 
-/-- **HEADLINE Deliverable C — total clean modular add-constant theorem.**
+/-- **Total clean modular add-constant theorem.**
 
 For all `c < N` (including `c = 0`), the wrapper's output satisfies:
 WellTyped + target = `(x+c) % N` + read = 0 + top carry = false +
@@ -388,9 +388,9 @@ theorem sqir_style_modAddConst_clean_gate_clean
     exact sqir_style_modAddConst_clean_candidate_clean bits N c x
       hbits hN_pos hN hN2 hc_pos hc hx
 
-/-! ## Deliverable D: `BasicSetting`-derived wrapper. -/
+/-! ## `BasicSetting`-derived wrapper -/
 
-/-- **HEADLINE Deliverable D — BasicSetting-derived total clean
+/-- **BasicSetting-derived total clean
 mod-add-constant theorem.**  At `bits := n + 1`, the SQIR-faithful
 sizing `2*N ≤ 2^(n+1)` follows from `BasicSetting`, removing the
 explicit `hN`, `hN2`, `hN_pos` preconditions. -/

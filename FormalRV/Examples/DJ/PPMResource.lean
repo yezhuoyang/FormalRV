@@ -126,21 +126,20 @@ CLIFFORD — every rotation is π/2 or π/4 — so zero is the fact. -/
 #guard (costOf (lowerAt exDJ (pt 3 7 1) 64)).magicT == 0
 #guard (costOf (lowerAt exDJ (pt 3 7 1) 64)).magicCCZ == 0
 
-/-! ## §3 WHAT IS KERNEL-CHECKED — and it is the answer to the QUESTION
+/-! ## §3 What is kernel-checked
 
-The cost side above is compiler-checked.  What follows is proved in the kernel, and it is the part
-that settles "can you fully prove this spec": **the semantic columns are not there to prove.**
-Since P8 v3 (2026-10-03) each block also carries `ensures unspecified within 2 * (L_u)`: an error
-bound with no state to bound the distance to. -/
+The cost side above is compiler-checked.  What follows is proved in the kernel, and it settles
+"can you fully prove this spec": the semantic columns are not there to prove.  Each block carries
+`ensures unspecified within 2 * (L_u)`: an error bound with no state to bound the distance to. -/
 
-/-- **THE `program` SPEC BLOCK IS `ensures unspecified` WITH ITS ERROR BOUND, THEN ONE
-`resource` LINE, AND NOTHING ELSE.**
+/-- **The `program` spec block is `ensures unspecified` with its error bound, then one `resource`
+line, and nothing else.**
 
-THIS IS THE WHOLE OBLIGATION THE ARTIFACT CARRIES.  No `requires`, no `assumes`, no `outcomes`,
-and the only `ensures` is `unspecified` (P8 v3, 2026-10-03: a unit with no source spec prints
+This is the whole obligation the artifact carries.  No `requires`, no `assumes`, no `outcomes`,
+and the only `ensures` is `unspecified` (a unit with no source spec prints
 `ensures unspecified within E_u + 2 * (L_u)`) — it names a logical-error bound for a state it does
-not specify, so `ppmSpecSat` is still unstatable for it.  Held to the parsed text rather than
-asserted in prose. -/
+not specify, so `ppmSpecSat` is unstatable for it.  Held to the parsed text rather than asserted
+in prose. -/
 theorem exDJ_program_spec_is_unspecified_and_resource :
     (exDJ.specs.find? (fun s => s.1 == "program")).map Prod.snd
       = some ["  ensures    unspecified  within ||Tr_anc(.)||_1 <= \

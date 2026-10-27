@@ -388,24 +388,18 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
   --   request an arbitrary distance down the `seq` spine, exactly as `free` is for `alloc`.  The
   --   scoped `request …:` form covers the case where it happens to nest; this covers the case the
   --   lowering actually produces, and `Render.stmtItems` already prints both as leaves.
-  -- **ROUTING IS NOT PART OF THIS LANGUAGE.**  Owner, 2026-08-24: *"There is no need to
-  --    consider routing at QEC layer, please delete all `request route[…)` and `release`.  They
-  --    are illegal."*  A corridor is a FLOORPLAN concern; a `.qec` says which logical operators are
-  --    measured and on which blocks, and the router that realises them is the system VM's problem
-  --    — the same division `magic |T> xN` already draws (where the state came from is not stated
-  --    here either).  `QECStmt.request`/`.release` remain KERNEL constructors: the reference
-  --    monitor still models grants, and `ResourceKernel.canMerge` still demands one.  What is
-  --    refused is a `.qec` FILE containing them.
-  -- `<count> magic <species> -> anc[lo,hi)`.  Owner, 2026-08-25: the count reads FIRST.
+  -- Routing is not part of this language: `request route[…)` and `release` are refused in a
+  --    `.qec` file.  A corridor is a floorplan concern; a `.qec` says which logical operators are
+  --    measured and on which blocks, and the router that realises them is the system VM's
+  --    concern — the same division the `magic` line draws (where the state came from is not
+  --    stated here either).  `QECStmt.request`/`.release` remain kernel constructors: the
+  --    reference monitor still models grants, and `ResourceKernel.canMerge` still demands one.
+  -- `<count> magic <species> -> anc[lo,hi)`: the count reads first, as in the
+  --   `ppmrotQEC … with E magic states` production.
   --
-  -- THE OLD FORM WAS `magic |T> xN -> anc[lo,hi)`, and the `x` was a bare token whose only job
-  --   was to keep the species from running into the number.  It had to be explained twice, which
-  --   is the argument against it: `3 magic |T>` needs no explaining, and it matches the
-  --   `ppmrotQEC … with E magic states` production, which already puts the count first.
-  --
-  -- DISPATCH: this arm is now AFTER `ppmrotQEC(`, deliberately.  A `ppmrot` line contains
-  --   ` magic ` too (`with E magic states`), so a test on ` magic ` alone would swallow it — the
-  --   same "dispatch order is the hazard" this section opens with.
+  -- Dispatch: this arm comes after `ppmrotQEC(`.  A `ppmrot` line contains ` magic ` too
+  --   (`with E magic states`), so a test on ` magic ` alone would swallow it — the same
+  --   "dispatch order is the hazard" this section opens with.
   else if (l.splitOn " magic ").length == 2 && (l.splitOn "->").length == 2 then
     match l.splitOn "->" with
     | [lhs, ancS] =>
@@ -556,11 +550,11 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
         | _ => .error s!"line {ln}: expected `<Type> <name> = merge …`"
       | _ => .error s!"line {ln}: expected `<Type> <name> = merge …`"
     | _ => .error s!"line {ln}: expected `… with anc[lo,hi)`"
-  -- `release_ancilla` IS A **SYSTEM-LAYER** INSTRUCTION AND HAS NO `.qec` SPELLING (owner,
-  --   2026-09-04).  The `.qec` states what is allocated and what is done with it; WHEN the
-  --   qubits stop being live is the VM layer's question, and R2 derives it there from the magic
-  --   injection it is already lowering.  Keeping it out of this language is what lets
-  --   `LogicalAncilla` stay a purely logical declaration.
+  -- `release_ancilla` is a system-layer instruction and has no `.qec` spelling.  The `.qec`
+  --   states what is allocated and what is done with it; when the qubits stop being live is the
+  --   VM layer's question, and R2 derives it there from the magic injection it is already
+  --   lowering.  Keeping it out of this language lets `LogicalAncilla` stay a purely logical
+  --   declaration.
   else if l == "free" || l.startsWith "release_ancilla" then
     .error s!"line {ln}: `free`/`release_ancilla` is not part of this language — `alloc` is a flat declaration and the `anc:` header states the total.  Liveness is stated at the SYSTEM layer, where `release_ancilla count=N ancilla[b]` is an instruction.  Remove it."
   else if False then

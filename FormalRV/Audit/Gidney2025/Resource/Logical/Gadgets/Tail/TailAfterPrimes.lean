@@ -29,17 +29,6 @@ open FormalRV.QParam (elabAt)
 /-! ## §27 `tailAfterPrimes` — the nineteenth column, and the first gadget whose free
 names are program `param`s
 
-**THE PRE-FLIGHT WAS RUN FIRST** (2026-08-25, owner's standing instruction):
-
-  `--only tailAfterPrimes`                → **AGREES**, 813 tried / 810 discarded / **0 undecidable**
-                                             / 3 kept, all five keys, every point GROUND and
-                                             fuel-stable
-  `--only tailAfterPrimes --zerotables`   → **AGREES**, same three points
-
-and the two runs DISAGREE with each other on `clifford` — `120`/`122`/`388` against `88`/`90`/`279`
-— which is the machine-checked form of "this column reads the tables".  A column whose two rails
-printed the same number would be table-blind before a line of Lean was written.
-
 **THIS GADGET TAKES ONE PARAMETER AND MENTIONS TEN FREE NAMES.**  `tailAfterPrimes(cb)` is the
 only column so far whose body reads `W1`, `w1`, `m`, `D`, `expBase`, `dlogBase`, `addrBase`,
 `ppBase`, `P`, `primeStride` as PROGRAM `param`s rather than as gadget arguments.  `substE` touches
@@ -777,9 +766,9 @@ theorem measTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v Dv : Nat)
 
 set_option maxHeartbeats 1000000 in
 /-- **`cliffTail(tOff)` — THE ONLY LINE OF THIS COLUMN THAT READS A TABLE.**
-    `cliffL1 → cliffLk → cxTable → Tanf[·]`.  The `Σ j < W1`'s `cliffVent(w1)` reads none (2026-10-09:
-    each window's phaseup is one record-parity grid, `czParity(w1)` cells).  THE `Σ`'s CELL IS
-    STILL NOT CONSTANT IN `j` — the last window's copy is clipped to `min(w1, m − j·w1)` — so this
+    `cliffL1 → cliffLk → cxTable → Tanf[·]`.  The `Σ j < W1`'s `cliffVent(w1)` reads none (each
+    window's phaseup is one record-parity grid, `czParity(w1)` cells).  The `Σ`'s cell is not
+    constant in `j` — the last window's copy is clipped to `min(w1, m − j·w1)` — so this
     is the one key that cannot collapse to a product, on either side.
 
 `tOff` IS LIVE HERE, unlike in `toffTail`/`measTail`: `cliffL1`'s fifth argument IS `tOff`, so
@@ -1040,13 +1029,12 @@ theorem tailAfterPrimes_witness_cost_is_nonzero :
     cxTableN, cliffPPTotalN, toffVentN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT (2026-10-09).**
+/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT.**
 
   `Tanf ≡ 0` drops `clifford` by `16` — the two windows' `cxTable` terms inside `gLoop1`'s
   `lookupPP`s, `8` each.
   `Tbar ≡ 0` changes nothing: each window's phaseup is one record-parity grid, `3·2·2 = 12`
-  Cliffords whatever the table.  (The per-bit vent it replaced also priced `12` per window at
-  these tables, so the witness count `126` did not move.) -/
+  Cliffords whatever the table. -/
 theorem tailAfterPrimes_column_reads_Tanf_not_Tbar :
     (tailCost 2 2 3 2 3 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 126
   ∧ (tailCost 2 2 3 2 3 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 126

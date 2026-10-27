@@ -68,7 +68,7 @@ theorem Adder.testBit_add_zero (a b : Nat) :
   rcases ha with ha | ha <;> rcases hb with hb | hb <;> rcases hab with hab | hab <;>
     simp_all <;> omega
 
-/-- **Carry-shift auxiliary lemma** (Iter 199, 2026-05-13). Relates
+/-- **Carry-shift auxiliary lemma**. Relates
     `Adder.carry b₀ (k+1)` on (a, b) to `Adder.carry initial k` on
     (a/2, b/2), where `initial = Adder.carry b₀ 1 a b = MAJ(a_0, b_0, b₀)`.
 
@@ -91,16 +91,15 @@ lemma Adder.carry_shift_one (b₀ : Bool) (a b k : Nat) :
               = _ from Adder.carry_succ _ m _ _,
           ih, Nat.testBit_add_one a m, Nat.testBit_add_one b m]
 
-/-- **Strengthened classical-correctness bridge with carry-in**
-    (Iter 196, 2026-05-13). Generalizes `Adder.sumfb_eq_testBit_add`
-    by adding a carry-in parameter `b₀ : Bool`, which lets the
-    inductive step thread through `Nat.testBit_add_one` + `Nat.add_div`
-    decomposition cleanly.
+/-- **Strengthened classical-correctness bridge with carry-in**.
+    Generalizes `Adder.sumfb_eq_testBit_add` by adding a carry-in
+    parameter `b₀ : Bool`, which lets the inductive step thread through
+    `Nat.testBit_add_one` + `Nat.add_div` decomposition cleanly.
 
-    Base case (i=0) is the existing `Adder.testBit_add_zero` analog
-    extended with b₀; succ case is named-sorried per Iter 190's
-    strategy doc (uses the gen IH applied to a/2, b/2, new carry-in
-    derived from `Nat.add_div` decomposition). -/
+    The base case (i=0) is a mod-2 case split on `a`, `b` and `b₀`; the
+    succ case applies the IH to a/2, b/2 with the carry-in
+    `Adder.carry b₀ 1 a b` (from the `Nat.add_div` decomposition) and
+    `Adder.carry_shift_one`. -/
 theorem Adder.sumfb_eq_testBit_add_gen (b₀ : Bool) (a b i : Nat) :
     Adder.sumfb b₀ (fun k => a.testBit k) (fun k => b.testBit k) i
       = (a + b + b₀.toNat).testBit i := by
@@ -218,12 +217,9 @@ example :
   | 2, _ => refine ⟨?_, ?_, ?_⟩ <;> decide
   | _ + 3, h => omega
 
-/- **`TODO_gidney_forward_cascade_invariant` REMOVED (Iter 214,
-   2026-05-13)**. Originally sorried at this location (Iter 159), the
-   theorem `forward_cascade_post_invariant` was superseded by Iter 188-189's
-   `Gidney.post_last_bit_invariant_holds`, which is FULLY PROVEN
-   parametrically and captures the same content (modulo the predicate
-   choice). The `Gidney.forward_cascade_post_invariant` def above
-   remains as historical record of the original Iter 159 attempt. -/
+/- The predicate `Gidney.forward_cascade_post_invariant` is checked here
+   only at small instances. The parametric forward-cascade invariant is
+   `Gidney.post_last_bit_invariant_holds`
+   (`DecideWitnesses/ForwardInvariant.lean`). -/
 
 end FormalRV.Arithmetic

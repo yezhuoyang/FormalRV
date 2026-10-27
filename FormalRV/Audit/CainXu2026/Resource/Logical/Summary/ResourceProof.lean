@@ -61,5 +61,3 @@ The anti-vacuity witnesses and negative controls stay beside the column each one
 conditioned on `requires`, so a column can be true and vacuous, and the only place to check that it is not
 is next to the statement.
 -/
-
--- reparse-2026-08-29

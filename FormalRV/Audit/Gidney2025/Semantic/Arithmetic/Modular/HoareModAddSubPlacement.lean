@@ -22,10 +22,10 @@ open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.SeqBasisWriter
 open ResourceProof (gDefs gGadgets)
 open HoareModAddSub HoareAddNoCarryPlacement
 
-/-! RETIRED (2026-09-16): `requires_of_layout` discharged the OLD per-basis `requires`; the
-coherent row's `requires` (at the placement binder) is `HoareModAddSubCoherent.requires_of_layout`.
-`source_contract` below never depended on this unit's row: it is the ADDER's placed contract read
-through this wrapper's cells, and stays as the readout chain's interface. -/
+/-! The coherent row's `requires` (at the placement binder) is discharged by
+`HoareModAddSubCoherent.requires_of_layout`.  `source_contract` below does not depend on this
+unit's row: it is the adder's placed contract read through this wrapper's cells, and is the readout
+chain's interface. -/
 
 theorem source_contract (F dim off bits cb a b : Nat) (c : Ctx)
     (hw : c.lookupVar "bits" = (bits : ℂ)) (hc : c.lookupVar "cb" = (cb : ℂ))

@@ -352,10 +352,8 @@ qparmspec_def gU2SReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnl
 theorem gU2SReq_is_a_full_triple :
     (gU2SReq.assumes.isSome && gU2SReq.ensures.isSome) = true := rfl
 
-/-! RETIRED (2026-09-16): the basis-lane row proof `gUnloop2Step_correct` (a `specTriple` on the
-old `∀ x < 2^(n+2) .` writer shape, which named the data rail only) is gone with the spec:
-`spec gUnloop2Step` is a coherent, spectator-scoped row now — the two work rails named clean —
-proved from the two leaf rows in `HoareUnloop2StepCoherent` (`parsed_contract`).  The data-map
-lemmas above (`u2sBoth_state_at`, `u2Map_target`) are what the loop module still reuses. -/
+/-! `spec gUnloop2Step` is a coherent, spectator-scoped row, with the two work rails named clean,
+proved from the two leaf rows in `HoareUnloop2StepCoherent` (`parsed_contract`).  The loop module
+reuses the data-map lemmas above (`u2sBoth_state_at`, `u2Map_target`). -/
 
 end FormalRV.Audit.Gidney2025.Unloop2StepRow

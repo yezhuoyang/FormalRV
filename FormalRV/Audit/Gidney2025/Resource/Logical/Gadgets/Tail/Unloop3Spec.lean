@@ -528,14 +528,12 @@ theorem gUnloop3_witness_table_free_keys (tanf tbar : Nat → Nat) :
     · simp only [u3Total_toff_eq, u3Total_t_eq, u3Total_meas_eq, u3Total_rot_eq]
       try decide
 
-/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT (2026-10-09).**  Zeroing `Tanf` drops `clifford` by
-    **192** (the `cxTable` terms inside the steps' eight `lookupPP`s).  Zeroing `Tbar` changes
-    nothing: the four steps' eight phaseups and the tail's one are record-parity grids, `3·16`
-    Cliffords each whatever the table.  (The per-bit vent bands they replaced priced `513` at these
-    tables; the grids price `432`.)
+/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT.**  Zeroing `Tanf` drops `clifford` by **192** (the
+    `cxTable` terms inside the steps' eight `lookupPP`s).  Zeroing `Tbar` changes nothing: the four
+    steps' eight phaseups and the tail's one are record-parity grids, `3·16` Cliffords each
+    whatever the table; together the grids price `432`.
 
-The two corners are 1,763 and 1,571: the strict-comparison totals 1,844 and 1,652 less `513`, plus
-`432`. -/
+The two corners are 1,763 and 1,571. -/
 theorem gUnloop3_column_reads_Tanf_not_Tbar :
     (u3Total 2 3 2 1 3 4096 2 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 1763
   ∧ (u3Total 2 3 2 1 3 4096 2 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 1763

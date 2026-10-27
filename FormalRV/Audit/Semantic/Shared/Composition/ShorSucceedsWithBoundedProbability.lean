@@ -35,13 +35,10 @@ theorem evalF_one_eighth (de : DefEnv) (fuel : Nat) (c : Ctx) :
 
 /-! ## §3 The event excludes the trivial output
 
-THE DEFECT THIS PINS.  `ehGoodPair(m,l,d,j,k) = bmodAbs(d*j + 2^m*k, 2^(l+m)) ≤ 2^(m-2)` is TRUE
-at `j = k = 0`, so BEFORE the 2026-08-29 repair an all-zeros record was a "good pair" and every one
-of the three headline bounds held with probability ONE for a program that computes nothing.
-
-The repair added a `first word ≠ 0` conjunct.  The three theorems below are `rfl` against the
-PARSE, so they certify that the conjunct is in the artifact these headlines actually read — if it
-were ever removed, this file would stop compiling. -/
+`ehGoodPair(m,l,d,j,k) = bmodAbs(d*j + 2^m*k, 2^(l+m)) ≤ 2^(m-2)` is true at `j = k = 0`, so
+without a `first word ≠ 0` conjunct an all-zeros record would be a good pair, and every one of the
+three headline bounds would hold with probability one for a program that computes nothing.  The
+recoverable event excludes a zero first word on its own (`not_recoverable_zero_first_word`). -/
 
 /-- **THE RECOVERABLE EVENT EXCLUDES A ZERO FIRST WORD.** At `j = 0` the vector `a = 1` of the
 lattice `L_0` has residue `0`, so the no-short-vector clause fails for every `r₀ ≥ 2`: an all-zero
@@ -57,8 +54,7 @@ theorem not_recoverable_zero_first_word (ℓ m d A r₀ k : ℕ) (hr : 2 ≤ r�
 
 `Shor.prog`'s block declares `4 / (π²·K(N))`, `K(N)` the largest `k` with `k! ≤ N`, printed as the
 count `Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)`: an order-finding bound
-that decays with `N`, not a constant.  (Until 2026-10-13 it was the textbook
-`4·e⁻² / (π²·(log₂ N)⁴)`.)  Pinned here so the contrast with the three papers' bounds is visible,
+that decays with `N`, not a constant.  Pinned here so the contrast with the three papers' bounds is visible,
 and so a later reader does not assume every version carries the same number. -/
 
 /-- The bound of `Shor.prog`'s `outcomes` row, as parsed. -/
@@ -83,14 +79,13 @@ theorem the_bounds_are_not_all_equal :
 
 /-! ## §5 A zeros-output circuit provably fails the event
 
-§3 pins that the `≠ 0` conjunct is IN the parse.  This section shows it BITES: on an all-zero
-register the artifact's own first-word expression reads `0`, so the event is FALSE there.  Together
-with §2 that means the headline `≥ 1/8` cannot be met by a circuit that computes nothing — the
-exact defect `4070f5ab` repaired, now a theorem rather than a comment.
+The `≠ 0` conjunct bites: on an all-zero register the artifact's own first-word expression reads
+`0`, so the event is false there, and the headline `≥ 1/8` cannot be met by a circuit that
+computes nothing.
 
-Since 2026-10-11 the first word of Gidney 2025's event is the record band itself,
-`c[cb, cb + mx)`, as recorded (finding S14 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md: the
-event no longer applies `wordRev` to it). The pin and the zero-record theorem below are stated for
+The first word of Gidney 2025's event is the record band itself, `c[cb, cb + mx)`, as recorded
+(finding S14 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md: the event applies no `wordRev` to
+it). The pin and the zero-record theorem below are stated for
 that event: a band read of an all-zero register is `0` (`bandRead_zero_regs`). `wordRev_of_zero`
 is kept as a fact about the program's `wordRev` define; the event does not use it. -/
 

@@ -57,12 +57,6 @@ theorem mpf_cell_count (T u v i j : Nat) :
   simp only [bitN]
   cases Nat.testBit T j <;> cases Nat.testBit u i <;> cases Nat.testBit v j <;> rfl
 
-/-! ## §4 The exponent, as the artifact writes it
-
-`harr` is the clause that makes this about `Tbar` AND NOT ABOUT AN EMPTY TABLE: `Ctx.lookupArr`
-returns the constant `0` family for a name it does not carry, so without it every `bit(Tbar[..])`
-would evaluate to `0` and the exponent would be `0` — green, and about nothing. -/
-
 /-! ## §6 The anti-vacuity witnesses -/
 
 /-- the probe table: row `0` is `3 = 11₂`, every other row empty.  Chosen so that SOME `(u, v)`
@@ -86,5 +80,3 @@ theorem mpf_witness_sign_is_negative :
   norm_num
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
-
--- reparse-2026-08-29

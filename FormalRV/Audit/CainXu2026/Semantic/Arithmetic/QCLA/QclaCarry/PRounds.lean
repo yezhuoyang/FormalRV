@@ -12,8 +12,7 @@ The artifact as parsed; the value chain for the recursive `cFromPG` and `cWordPG
 `0`; the ancilla layout (`pBase`); one P level lowered at both of the artifact's branches
 (`qclaPLevel_lower_one`, `qclaPLevel_lower_up`) and what it computes (`pLevel_one_value`,
 `pLevel_up_value`); and the P rounds lowered (`qclaPRounds_lower`) with their invariant: after `m`
-levels every block below `m` holds its propagate. Anti-vacuity checks that a level reads `p` and
-that the rounds merge.
+levels every block below `m` holds its propagate.
 -/
 
 set_option autoImplicit false
@@ -384,12 +383,6 @@ theorem pLevel_up_value (n qx p t : Nat) (f : BasisFn)
     show (2 : Nat) ^ (t + 1) * (2 * (1 + k)) = 2 ^ (t + 1) * (2 * (1 + k)) from rfl]
   exact pSpan_P_step p (t + 1) (1 + k)
 
-/-! ### §5b ANTI-VACUITY — the level is not constant, and it reads `p`
-
-`n = 8`, `qb = 0`, `st = 2`, `qx = 20`, `p = 207 = 0b11001111`.  The three width-2 blocks
-`[2,4)`, `[4,6)`, `[6,8)` read `11`, `00`, `11`, so level 1 must write `true`, `false`, `true` —
-a level that ignored `p`, or read the wrong wire, could not produce all three. -/
-
 /-! ## §6 The P rounds, lowered
 
 `qclaPRounds` is `for 1 ≤ s < lg: qclaPLevel(…, s)`, so its cell at loop index `k` is level
@@ -490,19 +483,5 @@ theorem pRounds_off (n qb st qx : Nat) (f : BasisFn) (w : Nat) :
       rw [applyNat_ascGate_succ,
         pLevelGate_off n qb st qx M _ w (fun k hk => hw M (by omega) k hk),
         ih (fun t ht k hk => hw t (by omega) k hk)]
-
-/-! ### §7b ANTI-VACUITY — the ROUNDS really merge
-
-`n = 8`, `qb = 0`, `st = 2`, `qx = 20`, `p = 243 = 0b11110011`, two levels run.
-
-    width-2 blocks   [2,4) = 00 → false      [4,6) = 11 → true    [6,8) = 11 → true
-    width-4 block    [4,8) = 1111 → true
-
-So ONE run of the rounds leaves `false` at level 1's first block and `true` at level 2's — the
-level-2 value is the AND of the two level-1 values above it, which is exactly the merge.  A tree
-that never ran its second level, or that read the wrong child block, could not produce both.
-
-`qx + pBase 8 1 + 1 = 20 + 4 + 1 = 25` is the wire the CONCRETE elaboration of `qclaPLevel` at
-`s = 2` targets — the same `25` that appears in the `#eval` this file's §4 was read off. -/
 
 end FormalRV.Audit.CainXu2026.SemanticProof

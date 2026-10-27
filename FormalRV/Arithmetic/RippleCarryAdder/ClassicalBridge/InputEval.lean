@@ -17,25 +17,17 @@ open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 open FormalRV.BQCode
 
-/-! ### Per-bit-step preservation lemma skeletons (Iter 160, 2026-05-13)
+/-! ### Input-state evaluation for the per-bit-step induction
 
-    Per the proof decomposition in AutoScript/goal.md, the
-    SQIR-style induction over n requires per-bit-step preservation
-    lemmas. Three step types (first / interior / last), each takes
-    a step-i invariant + the corresponding gate-step's classical
-    action (`gidney_first_bit_post_state`, etc.) and produces the
-    step-(i+1) invariant.
-
-    This tick STATES the three preservation lemmas as named
-    placeholders. Future ticks prove each (likely via case analysis
-    on `a_i`, `b_i`, `c_i` — each `Bool` has 2 values, so 8 inner
-    cases per step type, decide-able once unfolded).
-
-    These follow SQIR's MAJseq'_correct induction structure:
-    base case = first-bit-step preservation (analog of MAJ at i=0);
-    inductive step = interior-bit preservation (analog of MAJ at i+1).
-    Last-bit step is the n=n termination, no analog needed in SQIR
-    because Cuccaro is uniform. -/
+    The SQIR-style induction over `n` uses per-bit-step preservation
+    lemmas for three step types (first / interior / last); each takes a
+    step-`i` invariant and the gate step's classical action
+    (`gidney_first_bit_post_state`, etc.) and produces the step-`(i+1)`
+    invariant.  This follows SQIR's `MAJseq'_correct` induction: the
+    base case is the first-bit step (MAJ at `i = 0`) and the inductive
+    step the interior bits; the last-bit step has no SQIR analog
+    because Cuccaro is uniform.  The lemmas below evaluate the input
+    state these invariants start from. -/
 
 /-- **Preliminary lemma** (partial — bottom 3 positions only):
     `adder_input_F n a b` evaluates as expected at qubit indices

@@ -91,5 +91,3 @@ theorem cosetPrepFromZero_lower {aenv : ArrEnv} (dim bits cm N Ninv kOff regBase
 -- the source lowering used by that proof and by the preparation implementation.
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
-
--- reparse-2026-08-29

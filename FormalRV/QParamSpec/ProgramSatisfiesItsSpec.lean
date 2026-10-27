@@ -30,17 +30,15 @@ LOWERS; its channel takes `assumes` to `ensures`; its priced cost matches the `r
 five `Cost` keys AND its two scheduler keys; every key it writes is one something CHECKS; and its
 measurement statistics match `outcomes`.
 
-THE `outcomes` CONJUNCT (2026-08-29) exists because `SemanticEnforcement.
-cskip_satisfies_the_gidney2025_row` proves the EMPTY CIRCUIT satisfies Gidney 2025's top-level
-`specTriple` — that block's `ensures` is ancilla cleanliness and its ALGORITHMIC claim lives in
-`outcomes`.
+The `outcomes` conjunct is needed because the empty circuit satisfies Gidney 2025's top-level
+`specTriple` (`SemanticEnforcement.cskip_satisfies_the_gidney2025_row`) — that block's `ensures`
+is ancilla cleanliness and its algorithmic claim lives in `outcomes`.
 
-THE `specLayeringOK` AND `resourceIsFullyMeant` CONJUNCTS (2026-08-30) exist because without them
-a reviewer reads `depth:`/`qubits:` lines in the artifact that no obligation touches.
+The `specLayeringOK` and `resourceIsFullyMeant` conjuncts make every `depth:`/`qubits:` line in
+the artifact an obligation.
 
-`blockCtx` derives the context from the block AND the elaboration environment: its `vars` from
-`env`, its record base from the unit's declared `q:` width.  Both halves were absent and both were
-defects — see `blockCtx`'s docstring. -/
+`blockCtx` derives the context from the block and the elaboration environment: its `vars` from
+`env`, its record base from the unit's declared `q:` width — see `blockCtx`'s docstring. -/
 -- A source `given` clause selects both postcondition columns; outcomes stay unconditional.
 noncomputable def specSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
     (genv : GadgetEnv) (aenv : ArrEnv) (prog : Circ) (efuel : Nat) : Prop :=
@@ -55,9 +53,9 @@ noncomputable def specSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
             (elabAt genv aenv efuel env prog)
         ∧ resourceIsFullyMeant b
         ∧ specOutcomesOf b de fuel (blockCtx b de fuel dim env) dim C
-        -- 2026-08-31 — THE CLASSICAL COLUMN.  `ensures` may now say what the RECORD holds,
-        -- as an EQUATION (`c[lo,hi) = e`), not as a ket.  A block naming no record has
-        -- `creg = []`, so this conjunct is vacuous for it and nothing already proved is disturbed.
+        -- The classical column.  `ensures` may say what the record holds, as an equation
+        -- (`c[lo,hi) = e`), not as a ket.  A block naming no record has `creg = []`, so this
+        -- conjunct is vacuous for it.
         ∧ sourceClassicalColumn b de fuel (blockCtx b de fuel dim env) dim C
 
 /-! ## §2 The `resource` column is closed in both directions

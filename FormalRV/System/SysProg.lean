@@ -123,35 +123,16 @@ def Time.toNs (env : String → Nat) (t : Time) : Nat :=
   | .ms => t.value.eval env * 1000000
   | .sec => t.value.eval env * 1000000000
 
-/-! ## Four constructors were deleted here on the owner's instruction, 2026-09-04.
+/-! ## Resource returns, merges and injections at the system layer
 
-`releaseRoute`, `freePatch`, `seam` and `injectState` do not belong at the SYSTEM layer.  What
-each was, and what it cost to remove it:
-
-* **`releaseRoute` / `freePatch`** — resource RETURNS.  Their own docstrings claimed *"WITHOUT IT
-  `peak_routes` NEVER COMES DOWN"* and *"WITHOUT IT `peak_qubits` NEVER COMES DOWN"*, and BOTH
-  were false: `peakLive` closes a site on `SysOp.consumes`, never on an opcode, and a route's
-  contribution to `peakOf wRoute` ends when its WINDOW closes, never on an opcode.  Neither was
-  load-bearing for the quantity it claimed to control.  8 lines each in the whole corpus, both
-  in one hand-written listing.
-
-* **`seam`** — a lattice-surgery merge held as one opaque instruction.  Emitted for
-  `Qec_ast.MergeBatch`, it produced **ZERO lines in every artifact in the tree**, so nothing was
-  ever priced through it.  R2 now emits a `route` over the same patches — which is what a
-  corridor IS, and what `opHoldNs` was already charging a seam anyway (`routeLatencyNs`).
-
-* **`injectState`** — a magic state arriving on a port patch.  This one carried information and
-  it has been MOVED, not dropped: R2 emitted the pair `request_magic factory=k` (no sites) then
-  `inject_state kind=|T> ancilla[i]` (the site), so the patch a state lands on existed ONLY on
-  the injection line.  `request_magic` now carries the sites.  Deleting it without that move
-  would have erased every magic state's occupancy from `peakLive` and `siteExclusive` — and
-  `progLogicalQubits`' own note already records that the VM counts `request_magic` as bringing a
-  patch online, so the merged form is the one the VM agreed with all along.  861 lines across 20
-  artifacts. -/
+No instruction returns a route or a patch: `peakLive` closes a site on `SysOp.consumes`, never on
+an opcode, and a route's contribution to `peakOf wRoute` ends when its window closes.  A
+lattice-surgery merge is a `route` over the merged patches.  A magic state's landing patch is a
+site of its `request_magic`, so every magic state's occupancy reaches `peakLive` and
+`siteExclusive`, as the VM counts `request_magic` as bringing a patch online. -/
 
 /-- The code-agnostic calls — the FTQ-VM's `SysCallKind`.  A Clifford gate set is a TABLE
-(`gate : Nat`), not a constructor list, so adding `S` or `CZ` does not change this type.
-TEN CONSTRUCTORS now, not fourteen — see the deletion note above. -/
+(`gate : Nat`), not a constructor list, so adding `S` or `CZ` does not change this type. -/
 inductive SysOpKind where
   | gate1q (gate : Nat)
   | gate2q (gate : Nat)
@@ -202,21 +183,12 @@ inductive SysOpKind where
   /-- `request_magic  state=|T>` — the factory delivers one distilled state onto the logical
   patch this instruction names.
 
-  THE STATE USED TO HAVE NO CARRIER AND THE FACTORY FIELD WAS WEARING ITS VALUE.  The OCaml
-  producer wrote `match k with MTState -> 0 | MCczState -> 1` into the field labelled `factory`,
-  while THIS side's producers wrote a real bank index (`k % F`) and `ftq_vm` enforced
-  `0 <= f < factory_count`.  Three readers, one field, and all 862 shipped lines printed `0` — so
-  kind-0 and position-0 agreed by coincidence and the first `|CCZ>` would have been refused as
-  `FactoryOutOfRange` against a bank of one.
-  AND THE FIELD IS THE STATE, NOT A FACTORY.  Owner, 2026-09-04: *"There is no need for
-    `factory=0`, factory are just virtual resource!"*  A factory INDEX is a placement, and nothing
-    at this layer places anything — `route` is deliberately mechanism-free and an ancilla is drawn
-    from an unbounded supply rather than assigned a cell.  A magic draw is the same.
-  THE SUPPLY IS STILL MODELLED, as a COUNT where a supply belongs: `machine { factories: N }`
-    against `peakOf wMagic`, compared by `machineFits`.  Both are index-blind — `wMagic` matches
-    `.requestMagic _` — so the bank position never fed a reported number.  `twoFactories` peaks at
-    2 because its two draws OVERLAP IN TIME, not because they were numbered 0 and 1.
-  `state` IS A CODE HERE AND A NAME IN THE ARTIFACT (`|T>`, `|CCZ>`), exactly as `basis` is. -/
+  The field is the state, not a factory index.  A factory index is a placement, and nothing at
+  this layer places anything: `route` is mechanism-free and an ancilla is drawn from an unbounded
+  supply rather than assigned a cell; a magic draw is the same.  The supply is modelled as a count:
+  `machine { factories: N }` against `peakOf wMagic`, compared by `machineFits`.  Both are
+  index-blind (`wMagic` matches `.requestMagic _`), so a peak of 2 means two draws overlap in time.
+  `state` is a code here and a name in the artifact (`|T>`, `|CCZ>`), as `basis` is. -/
   | requestMagic (state : Nat)
   | decodeSyndrome (rounds : IdxExpr)
   /-- One atomic decoder job with an explicit positive input-transfer interval, in ns.
@@ -258,19 +230,12 @@ def CReg.pretty : CReg → String
   | .syndrome => "syndrome"
   | .c        => "c"
 
-/-- **A RUN OF CLASSICAL MEASUREMENT RECORDS**, `base .. hi`, INCLUSIVE AT BOTH ENDS.
+/-- **A run of classical measurement records**, `base .. hi`, inclusive at both ends.
 
-THE SECOND COMPONENT IS THE LAST INDEX, exactly as a site run's is.  [owner, 2026-09-04]
+The second component is the last index, as a site run's is: the smaller index is on the left and
+the larger on the right.  `[a:b]` is `a .. b`, ascending, everywhere in the artifact.
 
-Owner: *"parametric indexing should follow the convention where smaller index is put on the left
-side, larger index put on the right side."*
-
-IT USED TO BE A LENGTH, AND THAT MADE ONE SYNTAX MEAN TWO THINGS.  `syndrome[168:6]` was six
-bits starting at 168 while `data[168:6]` on the same line was a descending run of qubits; this
-file's own note said so and called it "the compiler's grammar rather than a choice here".  It is
-now one grammar: `[a:b]` is `a .. b`, ascending, everywhere in the artifact.
-
-THE ENDPOINT IS STORED, NOT DERIVED, and it has to be.  `IdxExpr` carries no normaliser, so
+The endpoint is stored, not derived, and it has to be.  `IdxExpr` carries no normaliser, so
 recomputing `base + len - 1` at print time could not reproduce the compiler's folded spelling and
 `#sys_roundtrip` — which demands the reader print back the bytes it was given — would fail on
 every band.  Storing what the text says makes the reader and the printer exact inverses. -/
@@ -338,16 +303,14 @@ structure Site where
   /-- The LAST index of a consecutive run, when the printer collapsed one.  LAST, with a
   default, so every existing `⟨reg, idx⟩` still elaborates. -/
   hi : Option IdxExpr := none
-  /-- **WHICH PAULI ACTS HERE** — `0` = X, `1` = Y, `2` = Z.  [owner, 2026-09-04]
+  /-- **Which Pauli acts here** — `0` = X, `1` = Y, `2` = Z.
 
-  A FRAME UPDATE IS A PAULI PRODUCT AND THE AXIS DIFFERS PER FACTOR.  The `.qec` writes
-  `frame on c[0] Z[LogicData[0][0]] X[LogicData[1][0]]`; the system layer used to print
-  `pauli_frame_update data[0:17]` — which qubits, never which operator, and the two patches
-  merged into ONE run so `Z ⊗ X` and `X ⊗ Z` were the same text.  8,615 `Z` factors and 1,847 `X`
-  in the corpus, **318 statements mixing them in one product**.
-  ON THE SITE, NOT ON THE OP: an op-level field could not express `Z[a] X[b]` at all — the same
-  argument that put the REGISTER on the site.  `none` for every other opcode's operands; a
-  measurement's `basis` stays on the instruction because it has exactly one. -/
+  A frame update is a Pauli product and the axis differs per factor.  The `.qec` writes
+  `frame on c[0] Z[LogicData[0][0]] X[LogicData[1][0]]`; without a per-site axis, `Z ⊗ X` and
+  `X ⊗ Z` print as the same text.  The axis is on the site, not on the op: an op-level field could
+  not express `Z[a] X[b]` at all, the same argument that put the register on the site.  `none` for
+  every other opcode's operands; a measurement's `basis` stays on the instruction because it has
+  exactly one. -/
   pauli : Option Nat := none
   deriving DecidableEq, Repr
 
@@ -434,19 +397,14 @@ structure SysOp where
   its own register mid-computation) or destroy nothing.  The VM's blanket
   `ALLOC_CONSUMING = {"measure"}` was the first of those and is retired. -/
   consumes : List Site := []
-  /-- **THE WORKSPACE THIS INSTRUCTION BURNS WHILE IT RUNS.**  Owner, 2026-09-04: a T factory
-  *"consumes many many ancilla qubits, and these ancilla qubits should be taken into account, and
-  explicitly expressed in the syntax"*.
+  /-- **The workspace this instruction burns while it runs.**  A T factory consumes many ancilla
+  qubits, and the syntax states them.  At `factoryTilesEach = 91` tiles of `code.n = 9` qubits
+  that is 819 qubits per concurrent draw, so the factory workspace can dominate the qubit count.
 
-  UNTIL NOW A `request_magic` NAMED ONLY ITS OUTPUT PATCH, so a distillery cost a listing ZERO
-  space.  At `Machine.factoryTilesEach = 91` tiles of `code.n = 9` qubits that is **819 qubits per
-  concurrent draw**, against a whole-program `peak_qubits` of 108 on `GE2021`: the factory does
-  not adjust the qubit count, it dominates it.
-
-  SEPARATE FROM `qubits`, NOT FOLDED INTO IT, because the two have different LIFETIMES — the
+  Separate from `qubits`, not folded into it, because the two have different lifetimes — the
   result outlives the instruction and the workspace does not.  One list would leave `peakLive`
-  unable to tell a 9-qubit output from an 819-qubit distillery.
-  LAST, WITH A DEFAULT, so every existing `SysOp` literal still elaborates. -/
+  unable to tell a 9-qubit output from an 819-qubit distillery.  Last, with a default, so every
+  `SysOp` literal elaborates. -/
   work : List Site := []
   deriving Repr
 

@@ -221,8 +221,8 @@ theorem approx_requires_of_top (F : Nat) (c : Ctx) (v : String → Nat)
 
 /-- Admission includes the row's universal amplitude binder, as required by the
 shared SemanticAt interface. It does not constrain the caller's amplitudes: the top guard is
-taken at every amplitude-extended context (2026-09-30: the former whole-guard `simp` that moved
-it across the amplitude list no longer closes on the guard with its table laws). -/
+taken at every amplitude-extended context, since a whole-guard `simp` that moves it across the
+amplitude list does not close on the guard with its table laws. -/
 theorem approx_pre_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ)) (T : HoareDlogTables.Tables) (hT : T.At c)
     (htop : ∀ a : Nat → ℂ, SProp'.holds gDefs (admissionFuel F v)

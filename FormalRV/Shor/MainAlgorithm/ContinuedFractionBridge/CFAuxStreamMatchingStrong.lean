@@ -13,7 +13,7 @@ shows that the depth-`(n+2)` output of `cf_aux_full` on `(o, m, 0, 1, 1, 0)` equ
 
 namespace FormalRV.SQIRPort
 
-/-- **Eucl iter ↔ mathlib stream correspondence** (added 2026-05-24):
+/-- **Eucl iter ↔ mathlib stream correspondence**:
 For `v = o/m` with `m > 0`, mathlib's `s.get? i = some ⟨1, x⟩` where
 `x = quotient of the (i+1)-th Euclidean iterate of (o, m)`. By induction
 on i using `cf_of_div_succ_step_R` and the i=0 case from `of_s_head` +
@@ -96,8 +96,7 @@ theorem eucl_iter_match_stream (o m : Nat) (h_m_pos : 0 < m) (i : Nat)
       rw [if_neg h_m_pos.ne']
     rw [h_shift]
 
-/-- **`cf_aux_full_matches_mathlib_strong`** (Phase 3 r_found_1, added
-2026-05-24 via bridge-consolidation tick): cf_aux_full's depth-(n+2) output
+/-- **`cf_aux_full_matches_mathlib_strong`**: cf_aux_full's depth-(n+2) output
 on `(o, m, 0, 1, 1, 0)` matches mathlib's `(nums n, nums (n+1), dens n,
 dens (n+1))` for `v = o/m`.
 

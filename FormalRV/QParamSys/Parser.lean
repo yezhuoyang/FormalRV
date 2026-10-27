@@ -110,16 +110,13 @@ private def unbracket (s : String) : Option String :=
   let t := tr s
   if t.startsWith "[" && t.endsWith "]" then some (tr (dpe 1 (drp 1 t))) else none
 
-/-- **ONE SITE** — `data[E]`, `ancilla[E]`, `syndrome[E]`, or a collapsed RUN `data[lo:hi]`.
+/-- **One site** — `data[E]`, `ancilla[E]`, `syndrome[E]`, or a collapsed run `data[lo:hi]`.
 
-THE REGISTER IS A WORD, NOT A LETTER, and there are no wrapping brackets around the list.
-`[a[0], d[1]]` was the older spelling; the compiler`s own note records the owner`s ruling —
-*"ONE NAME PER REGISTER, SPELLED OUT"* — and that the abbreviation `anc` is banned outright.
+The register is a word, not a letter, and there are no wrapping brackets around the list: one name
+per register, spelled out; the abbreviation `anc` is not accepted.
 
-THE SECOND ENDPOINT OF A RUN IS THE LAST INDEX — and so is a `RecordBand`s, since 2026-09-04.
-IT WAS A LENGTH THERE, and reading either as the other was a silent off-by-a-whole-band.  One
-  reading now covers both, so `parseSite` and `parseBand` differ only in which registers they
-  accept. -/
+The second endpoint of a run is the last index, as is a `RecordBand`'s, so `parseSite` and
+`parseBand` differ only in which registers they accept. -/
 def parseSite (t0 : String) : Option Site := do
   let t0 := tr t0
   -- AN OPTIONAL LEADING PAULI: `Z data[0:8]`.  Only a frame operand carries one, but the
@@ -882,8 +879,8 @@ def machineField (src : String) (name unit : String) : Option Nat :=
   ((machineEntries src).find? (fun e => e.1 == name && e.2.2 == unit)).map (·.2.1)
 
 /-- The eight primitive durations of a listing written WITHOUT the `# holds` comment, read from its
-`machine { … }` declaration (owner decision 2026-10-02: program files carry no `#` comments by
-default, and a reader must accept both forms).  Each hold is the declaration's nanosecond field of
+`machine { … }` declaration (program files carry no `#` comments by default, and a reader must
+accept both forms).  Each hold is the declaration's nanosecond field of
 the same primitive: `gate1q_ns`, `gate2q_ns`, `measure_ns`, `reset_ns` (`request_ancilla`),
 `route_latency_ns` (`transit`), `decoder_latency_ns` (`decode_syndrome`), `magic_state_latency_ns`
 (`request_magic`) and `pauli_frame_update_ns`; a field written in any other unit is not read.  A

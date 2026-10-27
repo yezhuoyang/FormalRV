@@ -161,7 +161,5 @@ def parseIdx (s : String) : Option IdxExpr := parseIdxChars s.toList
 
 end FormalRV.QParamQEC
 
--- reader-move control run 2026-08-24: breaking `opInfo`s `*` precedence 20 -> 5 turns
--- `QParamSys/RoundTrip.lean` RED at three pins (exit 1); restoring makes it green (exit 0).
--- The System round-trip really is what holds this reader to `IdxExpr.fmt`, and the move to
--- `QEC/Parametric/` did not disconnect it.
+-- The system round-trip (`QParamSys/RoundTrip.lean`) holds this reader to `IdxExpr.fmt`: changing
+-- `opInfo`'s `*` precedence breaks three of its pins.

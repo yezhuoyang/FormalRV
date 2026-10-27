@@ -372,12 +372,12 @@ def patchE (fs : List FamilyE) (a : AddrE) : IdxExpr :=
 
 /-! ### Addressing against a unit's own registers (§0b)
 
-A unit — the program, or one gadget — addresses only the registers ITS OWN signature declares.  The
-flat patch index of `P[b][l]` is therefore `base(P) + b`, where `base` is:
+A unit — the program, or one gadget — addresses only the registers its own signature declares.
+The flat patch index of `P[b][l]` is `base(P) + b`, where `base` is:
 
-* for the PROGRAM, the prefix sum over its register declarations — the program is the root, so its
-  registers ARE the file's patches and the layout is theirs;
-* for a GADGET, the SYMBOLIC formal `Pbase`, supplied by the caller.  A gadget body is compiled
+* for the program, the prefix sum over its register declarations — the program is the root, so its
+  registers are the file's patches;
+* for a gadget, the symbolic formal `Pbase`, supplied by the caller.  A gadget body is compiled
   once and called from several sites, so its addresses cannot be a fixed prefix sum. -/
 
 /-! ### §0d.  A known basis the file does not have to write.

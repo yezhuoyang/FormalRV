@@ -75,11 +75,11 @@ set_option maxHeartbeats 200000
 
 namespace FormalRV.Examples.Grover.Ancilla
 
-/-! ## §1-§2.3 The per-wire transport calculus moved out — `Basis/AncillaFreshness.lean`
+/-! ## §1-§2.3 The per-wire transport calculus is in `Basis/AncillaFreshness.lean`
 
-`PZ`/`KZ`, `BitAt`/`PB`/`KB`, the loop RELEASE rule and leaf FRESHNESS are general: they say
+`PZ`/`KZ`, `BitAt`/`PB`/`KB`, the loop release rule and leaf freshness are general: they say
 whether a circuit keeps a wire at `|0>`, which every ancilla-cleanliness obligation in the tree
-is written in.  Seventeen `Audit/` sites already reached them through this file.  Opened above. -/
+is written in.  The module is opened above. -/
 
 
 /-! ## §3. The `mcz` block keeps every wire clean — both arms of its compile-time `ite`. -/
@@ -506,5 +506,3 @@ end FormalRV.Examples.Grover.Ancilla
 #verify_clean FormalRV.QParamSpec.BasisAncillaFreshness.kf_ctrl_general
 #verify_clean FormalRV.QParamSpec.BasisAncillaFreshness.kf_ctrl_Rz
 #verify_clean FormalRV.QParamSpec.BasisAncillaFreshness.kz_ctrl_Rz
-
--- reparse-2026-08-29

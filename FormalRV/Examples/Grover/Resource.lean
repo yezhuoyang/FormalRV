@@ -282,8 +282,8 @@ theorem mcz_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
   rw [← toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- **THE GUARD THAT RE-REFUSES THE NUMBER THAT WAS THERE.**  The block carried
-    `clifford: 1` until 2026-08-25. -/
+/-- **The column rejects `clifford: 1`.**  The `mcz` block's Clifford count is `3`, so the value `1`
+    is refused. -/
 theorem mcz_refutes_the_old_one_as_a_column (F : Nat) (c : Ctx) (m : Nat)
     (hn : c.lookupVar "n" = (((m + 2) : ℕ) : ℂ)) :
     ¬ specCostOK czMczR grDefs F c { cliff := 1 } :=

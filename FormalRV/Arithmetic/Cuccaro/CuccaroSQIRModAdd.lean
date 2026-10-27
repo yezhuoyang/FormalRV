@@ -32,7 +32,7 @@ open FormalRV.Framework.Gate
 
 /-! ## Skeleton definition. -/
 
-/-- **Skeleton modular add-constant** (Tick 53).  Composes the clean
+/-- **Skeleton modular add-constant.**  Composes the clean
 add-const + clean compare-const primitives.  The result has the target
 register holding `(x + c) mod 2^bits` and the external flag at `flagPos`
 holding `decide (N ≤ x + c)`. -/
@@ -57,12 +57,11 @@ theorem sqir_style_modAddConst_skeleton_wellTyped
 
 /-! ## Workspace bit-level theorems for the skeleton.
 
-These bit-level theorems characterize what the skeleton does WITHOUT
-the full flag theorem (which is deferred). The skeleton is the
-composition addConst + compare; per Tick 51-52's results, each
-component cleanly restores its workspace AND the compare doesn't
-touch the target. So the skeleton's overall effect on the workspace
-is precisely the addConst's effect. -/
+These bit-level theorems characterize the skeleton's workspace without
+a flag theorem. The skeleton is the composition addConst + compare;
+each component restores its workspace and the compare does not touch
+the target, so the skeleton's effect on the workspace is the
+addConst's effect. -/
 
 /-- **Target bit after the skeleton.**  At each target position
 `q_start + 2*i + 1` for `i < bits`, the output equals `(x+c).testBit i`. -/
@@ -163,10 +162,10 @@ theorem sqir_style_modAddConst_skeleton_read_decode
 
 /-! ## Packaged skeleton primitive. -/
 
-/-- **HEADLINE — packaged skeleton primitive.**  Bundles WellTyped +
-target decode + read restored + carry-in restored.  The flag-behavior
-theorem is DEFERRED to Tick 54 (requires the input-state equivalence
-argument and is needed for the controlled-sub-N step). -/
+/-- **Packaged skeleton primitive.**  Bundles WellTyped +
+target decode + read restored + carry-in restored.  The flag value is
+not part of this bundle; for the full dirty-flag candidate it is
+`sqir_style_modAddConst_dirtyFlag_flag_value`. -/
 theorem sqir_style_modAddConst_skeleton_clean
     (bits q_start N c x flagPos dim : Nat)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hc : c < 2^bits) (hx : x < 2^bits)

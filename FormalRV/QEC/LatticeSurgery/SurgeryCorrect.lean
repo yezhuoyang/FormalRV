@@ -610,30 +610,19 @@ example :
         [false, true]
       = signedXRow true [true, true, false] := by decide
 
-/-! ##########################################################################
-    ## Z-TYPE MIRROR
-    ##########################################################################
+/-! ## Z-type mirror
 
-    Everything below is the exact dual of the X-type development above,
-    obtained by the substitution `xBit ↦ zBit`, `xRow ↦ zRow`,
-    `merged_hx ↦ merged_hz`, and (for the readout/eigenvalue statements)
-    the gadget's stored X-kernel `span_witness / target_pauli /
-    targets_logical_correctly` ↦ explicit Z-parameters `zwitness /
-    ztarget` with the Z-kernel identity `row_combination zwitness
-    merged_hz = ztarget` supplied as a hypothesis (the gadget stores
-    only the X-kernel).
-
-    The duality is exact at the single-qubit-algebra level: Z/I Paulis
-    have the identical multiplication / commutation / phase table to X/I
-    (`Z·Z = +I`, `Z·I = +Z`, `I·Z = +Z`, `I·I = +I`; all phases `+`; any
-    two Z/I strings commute).  Z-type logical measurement reads from the
-    merged Z-checks `g.merged_hz` instead of the X-checks `g.merged_hx`.
-
-    Many supporting lemmas (`PPMUpdate.mul_ops`, `foldl_mul_snd`,
-    `foldl_mul_fst`, `foldl_phase_plus`, `apply_PPM_pos_preserves_mem_of_commutes`,
-    `measureChecks`, `mem_measureChecks_of_commutesAll`, `vec_xor_length`,
-    `row_combination_length`) are already letter-generic and are REUSED
-    verbatim below — only the X-specific lowerings are re-proved for Z. -/
+    Everything below is the dual of the X-type development above, by the substitution
+    `xBit ↦ zBit`, `xRow ↦ zRow`, `merged_hx ↦ merged_hz`, and (for the readout/eigenvalue
+    statements) the gadget's stored X-kernel `span_witness / target_pauli /
+    targets_logical_correctly` ↦ explicit Z-parameters `zwitness / ztarget`, with the Z-kernel
+    identity `row_combination zwitness merged_hz = ztarget` supplied as a hypothesis (the gadget
+    stores only the X-kernel).  Z/I Paulis have the same multiplication / commutation / phase table
+    as X/I, and Z-type logical measurement reads from `g.merged_hz`.  The letter-generic lemmas
+    (`PPMUpdate.mul_ops`, `foldl_mul_snd`, `foldl_mul_fst`, `foldl_phase_plus`,
+    `apply_PPM_pos_preserves_mem_of_commutes`, `measureChecks`,
+    `mem_measureChecks_of_commutesAll`, `vec_xor_length`, `row_combination_length`) are reused;
+    only the X-specific lowerings are re-proved for Z. -/
 
 /-! ## Lowering Z-support bitvectors to Pauli strings -/
 

@@ -82,11 +82,8 @@ end FormalRV.QParamPPM
 
 /-! ## §2. The denotation.
 
-DECLARED IN `QParamPPMAST`'s OWN NAMESPACE, not this file's.  `QParamPPMAST` lives in
-`FormalRV.QParamPPM` — the AST's OWN namespace, so `b.denote` resolves there and nowhere
-else.  Until 2026-08-29 this said `FormalRV.Descent.CoherentPPM`: the QParamPPM SEMANTICS was
-being declared into the compiler lane's namespace. —
-declaring it under `FormalRV.QParamPPM` compiles to a name the recursive calls cannot see. -/
+Declared in `FormalRV.QParamPPM`, the namespace of `QParamPPMAST`, so `b.denote` resolves
+there. -/
 
 namespace FormalRV.QParamPPM
 

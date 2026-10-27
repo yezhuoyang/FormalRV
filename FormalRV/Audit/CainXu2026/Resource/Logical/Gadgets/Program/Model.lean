@@ -28,77 +28,35 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
   draperPSum draperGSum draperCSum toN_cast)
 
-/-! ## §20 The whole-program column `cainxu2026` — what it is blocked on, measured
+/-! ## §20 The whole-program column `cainxu2026`: subject and test point
 
-THE SUBJECT IS NOT A `Circ.call`.  `cainxu2026` is a `program` block, so it is **ABSENT from
-`cxGadgets`** (`scripts/probes/ProbeCxProgramReach.lean`: 61 gadgets, and the program is not one of them).
-`prog_env` binds GADGETS only — the memory hook is
-`measadder-is-a-program-block-so-its-row-is-unstatable`.  Here that does NOT block the row,
-because `ProgramProof.lean` ALSO ships `prog_def cxProgC`, so the subject is
-`elabAt cxGadgets aenv F env cxProgC` rather than `elabAt … (Circ.call "cainxu2026" …)`.  A future
-agent must NOT reach for the `.call` shape: there is nothing to find.
+The subject is not a `Circ.call`. `cainxu2026` is a `program` block, so it is absent from
+`cxGadgets` (`cainxu2026_is_not_a_gadget`); `prog_env` binds gadgets only. `ProgramProof.lean`
+also ships `prog_def cxProgC`, so the subject is `elabAt cxGadgets aenv F env cxProgC` rather than
+`elabAt … (Circ.call "cainxu2026" …)`.
 
-AND THE CIRCUIT PRICES.  At `bits=3, cm=2, N=Ninv=3, gSep=4, pieceLen=5, lgPiece=2,
+The circuit prices. At `bits=3, cm=2, N=Ninv=3, gSep=4, pieceLen=5, lgPiece=2,
 wExp=wMul=W=numMults=numWinMul=1, tSize=2, nA=1` and `aenv = []`, the whole program refuses at
-30 peels and reads `{ t := 826, toff := 118, cliff := 361, rot := 0, meas := 20 }` at 40.
-That is `§20a` below, and it is the machine-checked half.
+30 peels and reads `{ t := 826, toff := 118, cliff := 361, rot := 0, meas := 20 }` at 40 (§20a).
+The `resource` line reads the same five numbers at that point; §21 proves this from the parse.
 
-THOSE NUMBERS MOVED at `00143407`: they were `910 / 130 / 349` before the coset-prep narrowing.
-The program runs `cosetPrepFromZero` TWICE, each `−6` Toffoli and `−14` Clifford, so
-`130 − 12 = 118` and `349 − 28 = 321`; `t` is `7·toffoli` here because the `Σ tIdealRead` term is
-`0` at this point.
-
-`clifford` MOVED AGAIN at S2 (2026-10-05): `cxPhaseFixup` applies its phase grid once, as
-`maskedPhaseParity` (one record-parity-guarded `CZ` per cell, charged once), so each unlookup
-charges `3·2^halfLo(w)·2^halfHi(w) = 12` Cliffords whatever `Tbar` holds; two unlookups here give
-`321 + 24 = 345`.
-
-AND AGAIN WITH THE DECODED LOOKUP (2026-10-11): `decodedQROMSegCoh` charges `9·(2^d − 1) + 2`
-Cliffords besides the table bits, where the unary lookup it replaces charged `7·(2^d − 1)`:
-`2^(d+1)` more per lookup, and nothing on the other four keys.  Two lookups at `d = 2` give
-`345 + 16 = 361`.
-
-**AND THE `resource` LINE READS THE SAME FIVE NUMBERS AT THAT POINT** — `t = 826`,
-`toffoli = 118`, `clifford = 321` (`345` since S2, `361` with the decoded lookup), `rot = 0`,
-`meas = 20`, computed key by key from
-`toffCosetPrep` / `toffLaChain` / `cliffCosetPrep` / `cliffLaChain` / `measLaChain` /
-`tIdealRead` / `rotIdealRead` / `cliffIdealRead`.  **THAT HALF IS A HAND COMPUTATION, NOT A
-THEOREM** — `SExpr.evalF` is ℂ-valued and therefore `noncomputable`, so the line cannot be `#eval`'d
-and `decide` cannot see it; it was reproduced independently outside Lean and is recorded here as a
-SIGNAL, not as evidence.  `a-tally-is-not-a-text` applies: do not cite it as a proof.
-
-⇒ **THE VERDICT FOR THE NEXT AGENT: `cainxu2026` IS BLOCKED ON BOOKKEEPING, NOT ON A DIVERGENCE.**
-The line and the circuit agree on all five constrained keys at the point tested, so the remaining
-work is symbolic pricing lemmas for the fourteen gadgets between `cxProgC` and the priced leaves,
-NONE of which exists today at `cxGadgets`:
+The column is welded only at that point. Pricing it at symbolic arguments needs symbolic pricing
+lemmas at `cxGadgets` for the fourteen gadgets between `cxProgC` and the priced leaves:
 
     cxModExp · cxMultiplication · cxMultiplyAdd · cxLaAt · cxLaRunwayAt · cxUnlookup ·
     cxPhaseFixup · decodedQROMSegCoh · powerProduct · powerProductRelease · maskedPhaseParity ·
     copyWindowTo · cxIQFT · cxIQFTRead
 
-THREE OF THOSE ARE PRICED IN `Audit/GidneyEkera2021/ResourceProof.lean` (`copyWindowTo`,
-`powerProduct`, `maskedPhaseParity`) — **but against `geGadgets`, a DIFFERENT `GadgetEnv`**, so they
-are TEMPLATES and not lemmas that can be applied here.  Restating them at `cxGadgets` is three of
-the fourteen.
+Three of those (`copyWindowTo`, `powerProduct`, `maskedPhaseParity`) are priced in
+`Audit/GidneyEkera2021/Resource/Logical/Gadgets/` against `geGadgets`, a different `GadgetEnv`, so
+they are templates rather than lemmas that apply here.
 
-TWO OF THE FOURTEEN ARE NOT MERE COMPOSITION AND SHOULD BE COSTED FIRST:
-* `maskedPhaseParity` / `cxPhaseFixup` — until S2 (2026-10-05) the grid was the per-bit
-  `maskedPhaseFlips`, whose cell cost read `Tbar[tOff + mL]`, so the `clifford` column was
-  DATA-DEPENDENT and `aenv = []` (both rails reading `0`) was a DEGENERATE point.  The parity
-  gadget's `cifPar` cell is charged once whatever the table holds, so neither rail reads `Tbar`
-  now (`czUnlookup = 2^halfLo(w)·2^halfHi(w)`).
-* `cxIQFTRead` — the inner ladder runs `(m·wExp // nA)·nA ≤ u < m·wExp + i`, so the `rot` trip count
-  is `ladderLen(wExp, nA, m, i)`, a `//`-valued bound.  At the point tested it is `0` for every
-  `(m, i)`, which is why `rot = 0` above; that too is degenerate and the symbolic column needs
-  `evalF_fdiv_nat` at the ladder, not the numeral.
-  **RETRACTED 2026-08-25 — THE `//`-VALUED TRIP COUNT WAS THE WRONG SUSPECT.**  This bullet is
-  right that the point is degenerate and right that `evalF_fdiv_nat` is needed; it is WRONG in
-  naming `ladderLen` as the HAZARD.  When the readout columns were later measured off the degenerate
-  point they did diverge — but `ladderLen` was correct at every point, both rails compute the trip
-  count with the SAME `ladderLen`, and `cliffIdealRead = wExp + 2·Σ L`, a pure function of that same
-  count, AGREED on every row where `t` and `rot` diverged.  The defect was in the PER-TRIP PRICE
-  (`3` where `crzCost` charges `2`, and the `d = 1` site double-billed under `rot` and `t`), and it
-  was fixed in `CainXu2026.prog`.  See §21j and `ladderLen_was_never_the_hazard`. -/
+The test point is degenerate for the readout: `cxIQFTRead`'s inner ladder runs
+`(m·wExp // nA)·nA ≤ u < m·wExp + i`, so its `rot` trip count `ladderLen(wExp, nA, m, i)` is `0`
+for every `(m, i)` there, which is why `rot = 0`; the symbolic column needs `evalF_fdiv_nat` at
+the ladder. `ladderLen` itself is the same on both rails (`ladderLen_was_never_the_hazard`). The
+`clifford` column does not read the table: `cxPhaseFixup` applies its phase grid once, as
+`maskedPhaseParity`, whose cell is charged whatever `Tbar` holds. -/
 
 /-! ### §20a THE MACHINE-CHECKED HALF — the program's own circuit, priced -/
 
@@ -299,10 +257,8 @@ def halfLoN (w : Nat) : Nat := w / 2
 def halfHiN (w : Nat) : Nat := w - w / 2
 def toffPPN (k : Nat) : Nat := 2 ^ k - k - 1
 def cliffPPN (k : Nat) : Nat := k + 1
-/-- `5`, NOT `3` — the release cell is `H ⨾ measure ⨾ when(CZ ⨾ X)` and `CZ` is THREE Cliffords
-    (`crzCost 0 = { cliff := 3 }`, `CZ = H·CX·H`), so the cell is `1 + 3 + 1 = 5`.  The `.prog`
-    line read `3*toffPP(k)` until 2026-08-25 and was refuted by its own circuit; `CainXu2026.prog`
-    §`cliffPPRelease` records the five measured points. -/
+/-- `5`, not `3` — the release cell is `H ⨾ measure ⨾ when(CZ ⨾ X)` and `CZ` is three Cliffords
+    (`crzCost 0 = { cliff := 3 }`, `CZ = H·CX·H`), so the cell is `1 + 3 + 1 = 5`. -/
 def cliffPPReleaseN (k : Nat) : Nat := 5 * toffPPN k + k + 1
 def measPPReleaseN (k : Nat) : Nat := toffPPN k
 def qromN (d : Nat) : Nat := 2 ^ d - 1
@@ -315,7 +271,7 @@ def toffLookupAddN (w b sep plen lg : Nat) : Nat :=
 def toffLaChainN (we wm b sep plen lg nm nwm : Nat) : Nat :=
   2 * nm * nwm * toffLookupAddN (we + wm) b sep plen lg
 
-/-- the decoded lookup's Cliffords (`decodedQROMSegCoh`, 2026-10-11): two `CX` on the control
+/-- the decoded lookup's Cliffords (`decodedQROMSegCoh`): two `CX` on the control
     flag, `2^d − 1` per copy fan and its inverse, `2^d − 1` in the levels, `6·(2^d − 1)` in the
     measured unlevels, and one `CX` per set table bit -/
 def cliffDecQROMN (tf : ℕ → ℕ) (d ww base tOff : Nat) : Nat :=
@@ -326,10 +282,9 @@ def cliffDecQROMN (tf : ℕ → ℕ) (d ww base tOff : Nat) : Nat :=
 /-- the phase grid's `CZ` count: one parity-guarded `CZ` per cell, no table (S2) -/
 def czUnlookupN (w : Nat) : Nat := 2 ^ halfLoN w * 2 ^ halfHiN w
 
-/-- THE `3 *` ON `czUnlookupN` IS THE SECOND HALF OF THE 2026-08-25 CZ CORRECTION.  It was
-    **LATENT AT `Tbar ≡ 0`** while the grid read the table — exactly where §20/§21h took their
-    measurements.  Since S2 the grid is table-free, so the term is charged at every point.
-    `czUnlookup` counts CZ GATES; the Clifford column must charge `crzCost 0 = 3` for each. -/
+/-- The `3 *` on `czUnlookupN`: `czUnlookup` counts CZ gates, and the Clifford column charges
+    `crzCost 0 = 3` for each. The phase grid is table-free, so the term is charged at every
+    point. -/
 def cliffUnlookupN (ww w : Nat) : Nat :=
   ((((2 * ww + cliffPPN (halfLoN w)) + cliffPPN (halfHiN w)) + cliffPPReleaseN (halfLoN w))
       + cliffPPReleaseN (halfHiN w)) + 3 * czUnlookupN w
@@ -354,20 +309,18 @@ def regWidthN (b sep plen : Nat) : Nat := pieceCountN b sep * (2 * plen + 1)
 
 def ladderLenN (we na m i : Nat) : Nat := (m * we + i) - (m * we / na) * na
 
-/-! THE TWO READOUT COLUMNS MOVED AT 2026-08-25, THE TRIP COUNT DID NOT.  `cxIQFTRead`'s inner
-trip `k` sits at `u = lo + k`, so its `Rz` index is `d = L − k` with `L = ladderLen(we, na, m, i)`:
-the indices enumerate `L, L−1, …, 1` and **NEVER `0`**.  `crzCost` splits them in exactly one place —
-`crzCost 1 = { t := 2, cliff := 2 }`, `crzCost (j+2) = { rot := 2, cliff := 2 }` — so per inner loop
-`t = 2·min(L,1)`, `rot = 2·max(L−1,0)`, `cliff = 2·L`.
+/-! The readout columns.  `cxIQFTRead`'s inner trip `k` sits at `u = lo + k`, so its `Rz` index is
+`d = L − k` with `L = ladderLen(we, na, m, i)`: the indices enumerate `L, L−1, …, 1` and never `0`.
+`crzCost` splits them in exactly one place — `crzCost 1 = { t := 2, cliff := 2 }`,
+`crzCost (j+2) = { rot := 2, cliff := 2 }` — so per inner loop `t = 2·min(L,1)`,
+`rot = 2·max(L−1,0)`, `cliff = 2·L`.
 
-* `tIdealReadN`'s multiplier was `3`, transcribed from `GRAMMAR.md` §9.4's THREE-rotation ruling
-  for a `ctrl Rz`; the frozen COST MODEL charges `2` (the filed defect
-  `crzCost-undercounts-by-one-rotation`), and a `resource` line is an obligation about `Circ.cost?`.
-* `rotIdealReadN` was `3 * Σ L`, which billed the `d = 1` site as a rotation — but `rzCost 2` files
-  it under `t`, where `tIdealRead` ALSO charged it.  That half is wrong under BOTH cost models.
-  ℕ-monus `L - 1` is the `max(L − 1, 0)` the parsed body writes; the `max` is load-bearing, since
-  `L = 0` genuinely happens (at `i = 0` with `m·we % na = 0`).
-* `cliffIdealReadN` is UNCHANGED — the Clifford column was right all along. -/
+* `tIdealReadN`'s multiplier is `2`, the frozen cost model's charge, although `GRAMMAR.md` §9.4
+  rules three rotations for a `ctrl Rz`: a `resource` line is an obligation about `Circ.cost?`.
+* `rotIdealReadN` does not bill the `d = 1` site, which `rzCost 2` files under `t`.  ℕ-monus
+  `L - 1` is the `max(L − 1, 0)` the parsed body writes; the `max` is load-bearing, since `L = 0`
+  happens (at `i = 0` with `m·we % na = 0`).
+* `cliffIdealReadN` is `we + 2·Σ L`. -/
 
 def tIdealReadN (we na m : Nat) : Nat := 2 * ∑ i ∈ Finset.range we, min (ladderLenN we na m i) 1
 def rotIdealReadN (we na m : Nat) : Nat := 2 * ∑ i ∈ Finset.range we, (ladderLenN we na m i - 1)

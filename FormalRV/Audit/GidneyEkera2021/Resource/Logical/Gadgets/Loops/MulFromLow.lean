@@ -31,7 +31,7 @@ open FormalRV.QParam (elabAt)
 
 `50b5e466` added a SECOND multiply-accumulate family (`mulAccConstLow` / `mulFromLowConst`) whose
 first loop runs to `low` rather than to `bits`, because `cosetPrepFromZero` feeds it a register that
-holds `x < 2^cm`.  §14j named exactly what was missing to price it: `mulAccConstLow_elab_cost`,
+holds `x < 2^cm`.  Pricing it takes `mulAccConstLow_elab_cost`,
 `mulFromLowConst_elab_cost`, and the four `define` values `toffMulAccConstLow`,
 `cliffMulAccConstLow`, `toffMulFromLow`, `cliffMulFromLow`.  This section is those six and nothing
 else — **NO NEW RULE**; the fuel is `f + 17`, the SAME as `mulInPlaceConst`, because the descent has
@@ -577,7 +577,7 @@ theorem mulFromLowConst_refutes_the_full_width_clifford :
         | norm_num [mulInPlaceCliffN, mulFromLowCliffN, mulAccLowCliffN, mulAccCliffN,
             FormalRV.QParamSpec.BasisCostAlgebra.popcN, Finset.sum_range_succ])
 
--- §16 — the narrow-loop family (2026-08-25)
+-- §16 — the narrow-loop family
 #print axioms mulAccConstLow_defines
 #print axioms mulFromLowConst_defines
 #print axioms mulAccConstLow_elab_cost
@@ -596,17 +596,12 @@ theorem mulFromLowConst_refutes_the_full_width_clifford :
 #print axioms mulFromLowConst_refutes_eightyfour
 #print axioms mulFromLowConst_refutes_the_full_width_clifford
 
-/-! ## §17 ✅ `cosetPrepFromZero` — the retracted column, re-closed against the current artifact
+/-! ## §17 `cosetPrepFromZero` — the column against the artifact
 
-§14j retracted this column on 2026-08-25 because commit `50b5e466` replaced `mulInPlaceConst` by
-`mulFromLowConst` inside the gadget: the subject CIRCUIT ceased to exist, and five `rfl` pins failed
-at once as soon as anything forced a re-parse.  §16 supplies the four `define` values and the two
-pricing lemmas §14j named as missing, so the column is re-stated here **about the circuit that is
-actually shipped** — the commented-out §14 declarations are left in place as the record of what was
-claimed about the old one.
-
-THE `resource` LINE MOVED TOO: `toffCosetPrep` now takes `(bits, cm)` and `cliffCosetPrep`
-delegates to `cliffMulFromLow`.  Both lookups below are `rfl` against the CURRENT parse. -/
+`cosetPrepFromZero` calls `mulFromLowConst`, not `mulInPlaceConst` (§14j).  §16 supplies the four
+`define` values and the two pricing lemmas the column needs, so it is stated here about the
+circuit the artifact contains.  In the `resource` line `toffCosetPrep` takes `(bits, cm)` and
+`cliffCosetPrep` delegates to `cliffMulFromLow`; both lookups below are `rfl` against the parse. -/
 
 theorem cosetPrepFromZero_defines :
     ∃ d : GadgetDef, GadgetEnv.find geGadgets "cosetPrepFromZero" = some d
@@ -848,7 +843,7 @@ theorem cosetPrepFromZero_column_is_satisfiable :
     (.lit 3) (.lit 2) (.lit 5) (.lit 5) (.lit 1) (.lit 0) (.lit 3) (.lit 6) MapExpr.idM rfl
     rfl rfl rfl rfl rfl
 
--- §17 — the re-closed coset-prep column (2026-08-25)
+-- §17 — the coset-prep column
 #print axioms cosetPrepFromZero_defines
 #print axioms cosetPrepFromZero_elab_cost
 #print axioms toffCosetPrep_lookup

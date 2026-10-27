@@ -259,9 +259,9 @@ def giqftBandFull : Band := .range .q (SExpr.var "expWire") giqftHI
 def giqftBandLow : Band := .range .q (SExpr.var "expWire") giqftMID
 def giqftBandHigh : Band := .range .q giqftMID giqftHI
 
-/-! ### §5a The coherent row's syntax (2026-09-07)
+/-! ### §5a The coherent row's syntax
 
-The row is now `∀α .` over a full-register family: the binder `z` supplies every wire outside
+The row is `∀α .` over a full-register family: the binder `z` supplies every wire outside
 the exponent band (`|z⟩_q[0, expWire)` and `|z >> (expWire + numMults*wExp)⟩_q[…, dim)`), `e`
 is the exponent word, and the amplitude is `α(z + 2^dim*e)`.  A basis-input row cannot fix the
 relative phases between different `e`, so it could not be substituted inside the coherent Shor

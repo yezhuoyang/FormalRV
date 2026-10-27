@@ -33,64 +33,20 @@ it defines the ancilla count `modmult_rev_anc`, the modular inverse `modinv` and
 
 namespace FormalRV.SQIRPort
 
-/-- **`Shor_correct_var_conditional`** (added 2026-05-24; expanded
-2026-05-24 18:55 with structural-blocker note): the fully-conditional
-form of `Shor_correct_var`. Takes the two remaining deep obligations
-(`QPE_MMI_correct` and `phi_n_over_n_lowerbound`) as explicit
-universally-quantified hypotheses, so the theorem's own axiom
-dependence is exactly the standard kernel (`propext`,
-`Classical.choice`, `Quot.sound`).
+/-- **`Shor_correct_var_conditional`**: the fully-conditional
+form of `Shor_correct_var`. Takes `QPE_MMI_correct` and
+`phi_n_over_n_lowerbound` as explicit universally-quantified hypotheses,
+so the theorem's own axiom dependence is exactly the standard kernel
+(`propext`, `Classical.choice`, `Quot.sound`).
 
 This is the right shape for callers who can supply weaker, problem-
 specific versions of the two hypotheses (e.g., a smaller `r` range
 where the totient bound is decidable, or an alternative QPE
-correctness theorem). It is also the cleanest separation of the
-quantum + post-processing chain (Lean-proved here) from the two
-external deep results (QPE 4/π² distribution and Mertens-style
-totient density).
-
-`Shor_correct_var` (below) recovers the original axiom-using
-statement by instantiating these hypotheses with the corresponding
-axioms.
-
-## Why the two hypotheses are NOT mere "missing-tactic" gaps
-
-**`h_QPE_MMI_correct`** is not a closeable Lean lemma in the current
-framework. It depends on the correctness of *controlled single-qubit
-gates*, but `Framework/UnitaryOps.lean:972` defines
-
-  `control q (UCom.app1 _ _) = SKIP`
-
-as a deliberate `TODO(BQAlgo)` placeholder. This stub erases every
-single-qubit gate inside a controlled circuit. Because QPE's phase
-kickback works precisely by inserting controlled-U at each
-precision-bit position, the stub makes
-`uc_eval (controlled_powers (lifted f) m)` independent of `f`'s
-eigenphase — exactly the dependence QPE_var_on_eigenstate's
-conclusion needs. Closing this hypothesis requires:
-
-  1. defining `controlled_R q n θ φ λ` as the standard 2-CNOT +
-     3-rotation decomposition;
-  2. replacing the `app1` SKIP case with `controlled_R`;
-  3. proving `uc_eval_controlled_R_correct` (the 4×4 block-matrix
-     equality, ~200–500 LOC);
-  4. reviewing ~110 existing references to `control` for theorems
-     that silently relied on the SKIP behavior.
-
-See `notes/control-stub-fix-scope.md` for the full enumeration.
-
-**`h_phi_n_over_n_lowerbound`** is not arithmetic automation. It is
-the Mertens-third-theorem-style lower bound
-
-  `φ(r)/r ≥ exp(-2) / (log₂ N)^4` for `r ≤ N`.
-
-Mathlib currently provides only upper bounds on `Nat.totient`
-(`Nat.totient_le`, `Nat.totient_lt`, plus algebraic identities like
-`Nat.totient_mul`); no Mertens-style lower bound is available in
-usable form. The trivial weakening `φ(r)/r ≥ 1/r` is arithmetically
-insufficient (requires `r ≤ e²·(log₂ N)^4`, fails for `r` near `N`).
-SQIR's own proof routes through an external Coq `euler` library
-(see `notes/shor-remaining-axioms.md` for the full roadmap). -/
+correctness theorem). It separates the quantum + post-processing chain
+proved here from the two deep results (the QPE 4/π² distribution and
+the totient density bound). `Shor_correct_var` in
+`Shor/PostQFT/PostQFTCompletion.lean` discharges both hypotheses with
+the theorems `QPE_MMI_correct` and `phi_n_over_n_lowerbound`. -/
 theorem Shor_correct_var_conditional
     (a r N m n anc : Nat) (u : Nat → BaseUCom (n + anc))
     (h_basic : BasicSetting a r N m n)
@@ -233,8 +189,7 @@ for `Shor_correct_var_conditional`. Same statement, more descriptive
 name making the two external assumptions explicit. Kernel-clean
 (no new axioms; identical proof obligations).
 
-See `Shor_correct_var_conditional` above for the full docstring
-including the structural-blocker analysis. -/
+See `Shor_correct_var_conditional` above for the full docstring. -/
 theorem Shor_correct_var_from_QPE_and_totient
     (a r N m n anc : Nat) (u : Nat → BaseUCom (n + anc))
     (h_basic : BasicSetting a r N m n)
@@ -257,34 +212,30 @@ theorem Shor_correct_var_from_QPE_and_totient
   Shor_correct_var_conditional a r N m n anc u h_basic h_modmul h_wt
     h_QPE_MMI_correct h_phi_n_over_n_lowerbound
 
--- `Shor_correct_var` moved to `PostQFT.lean` (2026-05-27) so it can use
--- the new `theorem QPE_MMI_correct` (proved via the LSB pipeline) in
--- place of the deleted axiom of the same name.
+-- `Shor_correct_var` is proved in `Shor/PostQFT/PostQFTCompletion.lean`, where the theorem
+-- `QPE_MMI_correct` (proved via the LSB pipeline) is available.
 
 /-! ## §5. The specialised version (Coq: `Shor.v:1295`).
 
-`Shor_correct` is `Shor_correct_var` instantiated at the concrete
-modular-multiplication circuit family that SQIR builds from RCIR.
-TIER1 records the statement; the specific `f_modmult_circuit` is
-axiomatised pending the RCIR port.
+This section defines the ancilla count, modular inverse and order function
+of the specialised statement. Its instantiation at a verified modular
+multiplier is `FormalRV.Arithmetic.Shor_correct_verified_no_modmult_axioms`.
 -/
 
 /-- Ancilla qubit count used by the reversible modular-multiplication
 circuit (Coq: `ModMult.v` `modmult_rev_anc`).
-**Closed 2026-05-23**: realized as `2*n + 1` — a generic upper bound
+Realized as `2*n + 1` — a generic upper bound
 sufficient for downstream typing. The specific RCIR implementation
 in Coq uses a similar linear-in-n count. -/
 def modmult_rev_anc (n : Nat) : Nat := 2 * n + 1
 
--- (removed 2026-06-09) Deprecated placeholder `axiom f_modmult_circuit` deleted.
--- Use the constructive `FormalRV.BQAlgo.f_modmult_circuit_verified_bits`; for
--- end-to-end Shor correctness cite
--- `FormalRV.BQAlgo.Shor_correct_verified_no_modmult_axioms`.
+-- The constructive modular-multiplication circuit is
+-- `FormalRV.Arithmetic.f_modmult_circuit_verified_bits`; end-to-end Shor correctness is
+-- `FormalRV.Arithmetic.Shor_correct_verified_no_modmult_axioms`.
 
 /-- The modular inverse of `a` mod `N`
 (Coq: `NumTheory.v` `modinv`).
 
-**Closed 2026-05-23 as a constructive def** (Phase 2 axiom #4):
 Defined via mathlib's `Nat.gcdA` (extended Euclidean algorithm):
 Bezout gives `a * Nat.gcdA a N + N * Nat.gcdB a N = gcd(a, N)`.
 When `a` is coprime to `N`, the first coefficient is the inverse
@@ -295,7 +246,6 @@ def modinv (a N : Nat) : Nat :=
 /-- The multiplicative order of `a` mod `N` as a function
 (Coq: `NumTheory.v` `ord`).
 
-**Closed 2026-05-23 as a constructive def** (Phase 2 axioms #2+#3):
 Defined as `Nat.find` over the predicate `0 < k ∧ a^k % N = 1` when
 that set is non-empty (which it is for `a` coprime to `N` via Euler);
 returns 0 otherwise. `noncomputable` because the existence check

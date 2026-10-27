@@ -42,10 +42,10 @@ inductive Event where
   | meas (q c : Nat)
   /-- Run the block, gated on the source program's classical bit `c`. -/
   | cond (c : Nat) (body : List Event)
-  /-- Measure a Pauli PRODUCT into the source program's classical bit `c`.  ADDED 2026-08-22:
-  `meas` above is single-wire Z, so a product had no elaborated form. -/
+  /-- Measure a Pauli PRODUCT into the source program's classical bit `c`.  `meas` above is
+  single-wire Z, so a product needs its own event. -/
   | measP (P : PauliProduct) (c : Nat)
-  /-- A Pauli-frame update.  ADDED 2026-08-22. -/
+  /-- A Pauli-frame update. -/
   | frameP (P : PauliProduct)
   deriving Repr
 
@@ -57,11 +57,10 @@ is what makes this definition STRUCTURAL on the term: every arm but `.call` recu
 subterm, and `.call` hands the callee's body to `recCall` instead.  `eventsInAt` below closes the
 loop by supplying `recCall` at one less unit of call fuel.
 
-IT WAS `partial` UNTIL 2026-08-30, AND A `partial def` HAS NO EQUATIONS.  Nothing about the
-gadget-call route could be stated, let alone proved — the call rule in
-`Descent/PPMLoopCallRules.lean` is exactly what that blocked.  Splitting the recursion into
-"one level" (here) and "how many levels" (`eventsInAt`) makes both halves structural, so the kernel
-still reduces them and the `#guard`s that ride on this route still evaluate. -/
+It is not `partial`, because a `partial def` has no equations and nothing about the gadget-call
+route could be stated.  Splitting the recursion into "one level" (here) and "how many levels"
+(`eventsInAt`) makes both halves structural, so the kernel reduces them and the `#guard`s that
+ride on this route evaluate. -/
 def QParamPPMAST.eventsStep (genv : PPMGadgetEnv)
     (recCall : VarEnv → ArrEnv → Nat → QParamPPMAST → List Event)
     (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ancBase : Nat) :
@@ -340,16 +339,10 @@ def condStmt (s flag : Nat) : PPMStmt → Option PPMStmt
 `|0⟩` wire, allocated once by `lower` below and never written, so `condStmt`'s skip branch is
 deterministic.
 
-**IT WAS `partial` UNTIL 2026-08-31, AND IT NEVER NEEDED TO BE.**  A `partial def` has no
-equations, so NOTHING could be proved about the ground path: `lower` routes through here, which is
-why every matrix-level theorem in the tree is about `lowerFlat` rather than about the program the
-compiler actually emits — and why `Descent/NumericPPMCheck.lean` had to check the emitter by
-EXECUTION instead.
-
-THE SUPPOSED OBSTACLE WAS `Event.cond`, which carries a `List Event`, so the recursion goes
-through a NESTED inductive.  Lean accepts that: it is still structural, and it still REDUCES in the
-kernel (a `termination_by` definition would type-check and then fail every `#guard`).  Measured
-before committing to it — the two `#guard`s that stood beside the probe evaluated. -/
+It is structural, not `partial`: a `partial def` has no equations, and `lower` routes through
+here, so the ground path needs them.  `Event.cond` carries a `List Event`, so the recursion goes
+through a nested inductive; Lean accepts that as structural, and it still reduces in the kernel
+(a `termination_by` definition would type-check and then fail every `#guard`). -/
 def alloc (flag : Nat) (st : Alloc) : List Event → PPMProg × Alloc
   | [] => ([], st)
   | .rot r :: es =>
@@ -393,8 +386,7 @@ def alloc (flag : Nat) (st : Alloc) : List Event → PPMProg × Alloc
           (gated ++ rest, st'')
 
 /-- Statements `alloc` would DROP: the refused arm, counted so the compilation cannot lie by
-omission.  Pair every use of `lower` with `#guard lowerRefusals … = 0`.  `partial` until
-2026-08-31 for the same non-reason as `alloc`. -/
+omission.  Pair every use of `lower` with `#guard lowerRefusals … = 0`. -/
 def refusals : List Event → Nat
   | [] => 0
   | .rot _ :: es | .meas _ _ :: es | .measP _ _ :: es | .frameP _ :: es => refusals es
@@ -449,9 +441,8 @@ def poolTake (poolBase poolSize cur k : Nat) : Nat × Nat :=
 window rather than from an ever-rising counter.  Classical slots are still monotone — an outcome slot
 is classical memory, it is not a patch, and `PPMStmt.wfAt` forces `dst` to be the next unbound one.
 
-`partial` UNTIL 2026-08-31, FOR THE SAME NON-REASON AS `alloc`: the recursion into a `cond`'s
-body goes through `Event`'s nested `List Event`, which Lean's structural recursion accepts and which
-still reduces in the kernel. -/
+It is structural, as `alloc` is: the recursion into a `cond`'s body goes through `Event`'s nested
+`List Event`, which Lean's structural recursion accepts and which still reduces in the kernel. -/
 def allocPool (flag poolBase poolSize : Nat) (cur : Nat) (st : Alloc) :
     List Event → PPMProg × Alloc × Nat
   | [] => ([], st, cur)
@@ -577,10 +568,8 @@ def rotsCensus (rs : List RotSym) : Census :=
 
 /-- **THE ROTATION CENSUS OF A SOURCE PROGRAM.**
 
-IT USED TO READ THE COMPILER'S OWN SCRATCH PAPER.  `census` ran over the `.rot` leaves that
-`toQParamPPMAST` emitted *before* `injectT` redeemed them — so it could only ever agree with the
-compiler, and the moment that intermediate stopped existing it measured nothing at all.  Reading
-the SOURCE `Circ` through the leaf rules makes §7d independent evidence instead of a tautology.
+It reads the source `Circ` through the leaf rules, not the compiler's intermediate `.rot` leaves
+(which could only agree with the compiler), so §7d is independent evidence instead of a tautology.
 
 It refuses exactly where the compiler refuses (`prim`, and a quantum control over a non-`Rz`
 body), so "the refused arms refuse" is still pinned by the same figures.

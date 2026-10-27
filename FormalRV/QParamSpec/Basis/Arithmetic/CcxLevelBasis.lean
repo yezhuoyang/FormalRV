@@ -390,5 +390,3 @@ theorem xLevel_is_not_the_identity :
   · rw [xLevel_off 0 2 _ 6 3 (fun k hk => by omega)]
 
 end FormalRV.QParamSpec.BasisCcxLevel
-
--- reparse-2026-08-29

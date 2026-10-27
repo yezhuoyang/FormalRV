@@ -424,27 +424,19 @@ noncomputable def inVec (jy ju : Nat) (g : ℕ → ℂ) : Matrix (Fin (2 ^ 10)) 
 noncomputable def outVec (jy ju : Nat) (g : ℕ → ℂ) : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ :=
   Ket.toVec lkDefs 64 (ctxAt jy ju g) 10 lkSegKet
 
-/-! **TWO THEOREMS WERE DELETED FROM HERE ON 2026-08-25: THEY WERE VACUOUS.**
+/-! The `unaryQROMSegCoh` row at `d = 2` is reduced to a run hypothesis in
+`SegCohD2.lkSeg_row_at_d2_of_run_bounded`, whose hypothesis is restricted to `∀ jy < 4, ∀ ju < 2`,
+the bounds of `specTriple`'s prefix `∀ y < 2^W . ∀ u < 2 . ∀α`.  The bounds are needed: the
+`assumes` writes `|u⟩_q[ctlW]` — one wire — so it only sees `Nat.testBit u 0`, while the `ensures`
+writes `|xorLow(W, y, u*T[…])⟩`, which reads bit 1 of `u` too.  So `inVec jy 0 g = inVec jy 2 g`
+exactly while the two targets differ, and the unbounded hypothesis has no model:
+`SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable` proves `∀ C, ¬ h`.  The bounded form costs two
+arithmetic facts (`lkSeg_ybound`, `lkSeg_ubound`); on that range the equation holds numerically
+against the real lowering (worst residual `1.8e-16` over 40 points and `3.1e-15` over 240
+random-complex-α points).
 
-`lkSeg_row_at_d2_of_branches` and `lkSeg_row_at_d2_of_run` reduced the `unaryQROMSegCoh` row at
-`d = 2` to a hypothesis quantified `∀ (jy ju : Nat)` — **UNBOUNDED**, because their proofs opened
-`specTriple`'s prefix with `intro jy _ ju _ g` and THREW THE BOUNDS AWAY. `specTriple`'s prefix is
-`∀ y < 2^W . ∀ u < 2 . ∀α`.
-
-That is not a cosmetic slip. The `assumes` writes `|u⟩_q[ctlW]` — ONE wire — so it only ever sees
-`Nat.testBit u 0`, while the `ensures` writes `|xorLow(W, y, u*T[…])⟩`, which reads bit 1 of `u`
-too. So `inVec jy 0 g = inVec jy 2 g` EXACTLY, while the two targets differ by `1.25e-01`:
-the hypothesis pinned one channel output against two different targets and **no `C` satisfied it**.
-`SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable` PROVES `∀ C, ¬ h`, axiom-clean.
-
-✅ The replacement is `SegCohD2.lkSeg_row_at_d2_of_run_bounded` — identical conclusion, hypothesis
-restricted to `∀ jy < 4, ∀ ju < 2`. It costs exactly two arithmetic facts (`lkSeg_ybound`,
-`lkSeg_ubound`), and on that range the equation is TRUE against the REAL lowering: worst residual
-`1.8e-16` over 40 points and `3.1e-15` over 240 random-complex-α points, with eleven controls.
-
-THE LESSON, AND IT COST A COMMIT: this file shipped `lkSeg_branch_core_always_exists` as its
-anti-vacuity check — but that only witnessed the SECOND CONJUNCT of the hypothesis, not that the
-hypothesis as a whole had a MODEL. **An anti-vacuity witness must be about the WHOLE hypothesis.** -/
+An anti-vacuity witness must be about the whole hypothesis: `lkSeg_branch_core_always_exists`
+below witnesses only its second conjunct. -/
 
 /-- **THE SECOND CONJUNCT CARRIES NO CONTENT ON ITS OWN** — `A := ¼·2⁻¹ · target` solves it for
     any target whatsoever.  So `h` above is an equation on `C` ALONE, and the reduction has not
@@ -470,10 +462,9 @@ theorem lkSeg_branch_core_always_exists (M : DensityMat 10) :
 
 end FormalRV.Examples.Lookup.ListDriverLane
 
-/-! ## §6 The same gap on a shipped lane — moved to the lane it is about
+/-! ## §6 The same gap on Grover
 
-§5c′ found that `comReady = true` is not a witness that elaboration finished.  The same gap is on
-`Grover.prog`'s shipped readiness pin (three fuel short), and that finding is about Grover, not
-Lookup — so it lives beside `Grover.prog`, as
-`FormalRV/QParamSpec/Basis/Grover/FuelPin.lean` (`grover_comReady_is_not_ground`, and
-`grover_shipped_fuel_is_ground` discharging it).  Grover itself is SAFE. -/
+§5c′ shows that `comReady = true` is not a witness that elaboration finished.  The same gap is on
+`Grover.prog`'s readiness pin (three fuel short); it is in `FormalRV/Examples/Grover/FuelPin.lean`
+(`grover_comReady_is_not_ground`, with `grover_shipped_fuel_is_ground` showing Grover's own fuel is
+ground). -/

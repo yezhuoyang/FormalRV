@@ -1569,9 +1569,9 @@ theorem maRegSwapG_and_reverse_differ :
 
 /-! ## §16 Two of `GidneySubtractFixup`'s five "port" rows are duplicate definitions
 
-Found while working the last item of the Arithmetic-port list.  `GidneySubtractFixup/Def.lean`
-declares `loadConst` and `prepareMaskedP`; `ModularAdder/Gidney/Def.lean` declares
-`prepareConstRead` and `prepareMaskedConstRead`.  **They are the same two functions.**  Compare:
+`GidneySubtractFixup/Def.lean` declares `loadConst` and `prepareMaskedP`;
+`ModularAdder/Gidney/Def.lean` declares `prepareConstRead` and `prepareMaskedConstRead`.
+They are the same two functions.  Compare:
 
     loadConst           | 0,_ => I | k+1, d => seq (loadConst k d)           (if d.testBit k then X (read_idx k) else I)
     prepareConstRead    | 0,_ => I | k+1, c => seq (prepareConstRead k c)    (if c.testBit k then X (read_idx k) else I)
@@ -1579,26 +1579,18 @@ declares `loadConst` and `prepareMaskedP`; `ModularAdder/Gidney/Def.lean` declar
 — identical but for the name and the binder letter; and `prepareMaskedP` is
 `prepareMaskedConstRead` with its arguments permuted (`flagIdx` curried first instead of last).
 
-**THE LEDGER COUNTS THE SAME CIRCUIT TWICE — once CARRIED, once OWED.**
-`prepareConstRead` and `prepareMaskedConstRead` are `ALREADY-CARRIED` (pinned by
-`prepareConstRead_eq_ascGate` / `prepareMaskedConstRead_eq_ascGate` above); `loadConst` and
-`prepareMaskedP` sit in `PORT`.  So two of the five rows the port list calls new work are **not new
-work at all**: the `.prog` already contains this circuit, as `maPrepConst` and `maPrepMasked`.
+`prepareConstRead` and `prepareMaskedConstRead` are already carried (pinned by
+`prepareConstRead_eq_ascGate` / `prepareMaskedConstRead_eq_ascGate` above), so the two port rows
+for `loadConst` and `prepareMaskedP` are not new work: the `.prog` already contains this circuit,
+as `maPrepConst` and `maPrepMasked`.
 
-**NO NEW GADGET IS ADDED HERE, AND THAT IS THE POINT.**  Writing `maLoadConst` would put a third
-copy of the same X-wall in the tree.  What is added is the two equalities, so the duplication is a
-CHECKED fact rather than an observation — and so a future session cannot "port" these two rows by
-writing the circuit a third time.
+No new gadget is added here.  Writing `maLoadConst` would put a third copy of the same X-wall in
+the tree; the two equalities below make the duplication a checked fact instead.
 
-**DELETING THE LEGACY DUPLICATES IS NOT A BUG FIX — MEASURED, AND MY FIRST ESTIMATE WAS WRONG.**
-This banner first said the consumers were "inside `GidneySubtractFixup/Correctness.lean`".  Counted:
-the two names occur across **31 files**, and `loadConst` anchors a whole certificate family in the
-Gidney-2025 signed column — `loadConstSpec`, `loadConstCert`, `loadConstClosed`, `loadConstRealized`,
-`loadConstAtom`, `loadConstCircuitCert`, `loadConstFree`, plus `"loadConst"` as a STRING in the
-gadget censuses.  (There is exactly ONE `def` of each, so the duplication is real; it is the
-reference base that is large.)  So deletion is a cross-column design change, not the tidy-up it
-looked like.  What WAS a defect is the ledger counting these as OWED work — fixed 2026-08-24 in
-`build_arith_ledger.py`, which now credits them through the equalities below. -/
+The legacy definitions stay: `loadConst` and `prepareMaskedP` are used by the `PauliCall` and
+`PauliCond` examples, `PauliLadder` and `Shor/Program/GidneyPrograms.lean`, and `"loadConst"`
+appears as a string in gadget censuses, so deleting them is a cross-file change rather than a
+local tidy-up.  There is exactly one `def` of each. -/
 
 -- SELECTIVE `open`, and it is load-bearing for the LEDGER as well as for readability:
 --   `build_arith_ledger.py`'s name match excludes a DOTTED occurrence, so the fully-qualified

@@ -63,8 +63,8 @@ def wsTop (s : String) : List String :=
 
 /-! ## §0c. The stabilizer group and logical basis, written down.
 
-**Owner, 2026-08-25:** *"design a syntax that allows the user to specify the Stabilizer group and
-Logical basis of the code.  The syntax should be very basic Stabilizer with index, e.g. `X[1]Z[2]`."*
+A file may state a code's stabilizer group and logical basis, one Pauli operator per line in the
+form `X[1]Z[2]`:
 
     codes:
       Surface [[9,1,3]]:
@@ -73,31 +73,30 @@ Logical basis of the code.  The syntax should be very basic Stabilizer with inde
         logX[0] X[0]X[3]X[6]
         logZ[0] Z[0]Z[1]Z[2]
 
-THE INDEX IS A **PHYSICAL QUBIT**, not `family[block][logical]`.  A stabilizer lives inside ONE
-code block, so the two-level address the program surface uses has nothing to address here.
+The index is a physical qubit, not `family[block][logical]`.  A stabilizer lives inside one code
+block, so the two-level address the program surface uses has nothing to address here.
 
-## WHY THIS IS NOT `CSSCode`
+## Why this is not `CSSCode`
 
-`CSSCode` is `n`, `hx`, `hz` — its generators are matrix ROWS, so each is pure-X or pure-Z.  The
-owner's own example `X[1]Z[2]` is MIXED and no row can hold it.  A declared group is therefore its
-own object, and CSS is the CHECKABLE SPECIAL CASE: when every generator is homogeneous, the
-declaration can be compared against the registry's matrices.
+`CSSCode` is `n`, `hx`, `hz` — its generators are matrix rows, so each is pure-X or pure-Z.  A
+mixed generator such as `X[1]Z[2]` fits no row.  A declared group is therefore its own object,
+and CSS is the checkable special case: when every generator is homogeneous, the declaration can be
+compared against the registry's matrices.
 
-## WHAT MAKES THIS A CLAIM RATHER THAN A COMMENT
+## What makes this a claim rather than a comment
 
-A stabilizer group nobody checks is decoration, and this file has paid for decoration repeatedly.
 `stabOK` refuses a declaration that is not a stabilizer group:
 
   · every index is `< n`;
-  · generators COMMUTE pairwise — mixed factors make this a real symplectic test, not a formality;
-  · every logical COMMUTES with every generator;
-  · `logX[j]` ANTICOMMUTES with `logZ[j]`, and COMMUTES with `logZ[i]` for `i ≠ j` — this is what
-    makes the pair a BASIS rather than two arbitrary operators;
+  · generators commute pairwise — mixed factors make this a real symplectic test;
+  · every logical commutes with every generator;
+  · `logX[j]` anticommutes with `logZ[j]`, and commutes with `logZ[i]` for `i ≠ j` — this is what
+    makes the pair a basis rather than two arbitrary operators;
   · exactly `k` of each logical are declared, and `n - k` generators.
 
-INDEPENDENCE IS **NOT** CHECKED.  `n - k` generators that are not independent generate a smaller
+Independence is not checked.  `n - k` generators that are not independent generate a smaller
 group, and deciding that needs GF(2) rank over a symplectic representation this section does not
-build.  The count is checked, the independence is not, and that is stated rather than implied. -/
+build; the count is checked, the independence is not. -/
 
 /-- One Pauli factor on a PHYSICAL qubit — `X[1]`. -/
 abbrev PFac := PKind × Nat
@@ -447,17 +446,9 @@ def stabOK (ty : String) (n k : Nat) (d : StabDecl) : Option String :=
 
 /-! ## §0b. Typed registers — `codes:` lists types, and every unit declares its own blocks.
 
-**Owner, 2026-08-24:** *"Gadget shouldn't be able to call the global logical qubit block. In Code,
-only specify code types, but not naming anything … in each gadget declaration, add a parameter,
-declare what code type is used, and how many of them, what is the name of them."*
-
-`codes:` used to read `P : 2*n x rotatedSurface[[9,1,3]]` — a NAME, a COUNT and a type — and a
-gadget body then wrote `P[a][0]`, naming a register it never declared and could not be handed a
-different one.  **A gadget was not parametric in its qubits at all**, which is the same defect as
-inlining one layer up: the unit's meaning depended on a global its signature did not mention.
-
-So `codes:` names nothing — it is the file's registry of TYPES — and a unit declares the blocks it
-owns in its own signature:
+A gadget cannot address a global logical block.  `codes:` names nothing — it is the file's
+registry of types — and a unit declares the blocks it owns in its own signature, so its meaning
+does not depend on a global its signature does not mention:
 
     codes:
       Surface [[9,1,3]]
@@ -465,15 +456,14 @@ owns in its own signature:
     gadget seam(a, b, abase, cbase, Surface[2*n] P):
     program[q: 2*n, c: 48*n, anc: 5*n] (Surface[2*n] P):
 
-**A REGISTER FORMAL IS A PATCH BASE.**  A gadget body is compiled ONCE and called from several
-sites, so `P[a][0]` cannot denote a fixed patch: the CALLER's argument supplies P's offset and the
+A register formal is a patch base.  A gadget body is compiled once and called from several sites,
+so `P[a][0]` cannot denote a fixed patch: the caller's argument supplies P's offset and the
 gadget's addresses are relative to it.  That is structurally identical to `abase` for the ancilla
-band (`AncBand.lean`), which is why the two sit side by side.  A register argument is passed BY
-NAME; the callee selects within it with ordinary index formals.
+band (`AncBand.lean`), which is why the two sit side by side.  A register argument is passed by
+name; the callee selects within it with ordinary index formals.
 
-`q:` is redundant with the program's own register declaration and is KEPT as a CROSS-CHECK
-rather than deleted — it must equal `Σ count × k` over the program's registers.  Redundancy that
-is checked is a gate; redundancy that is not is how two numbers drift apart. -/
+`q:` is redundant with the program's own register declaration and is kept as a cross-check — it
+must equal `Σ count × k` over the program's registers. -/
 
 /-- One entry of `codes:` — a TYPE, with no name and no count. -/
 structure CodeType where

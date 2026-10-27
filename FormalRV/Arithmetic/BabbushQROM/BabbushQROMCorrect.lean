@@ -151,9 +151,9 @@ theorem qromTree_frame (addr word anc : Nat → Nat) (nWord : Nat) (T : Nat → 
 
 /-! ## Value at `sel` and address wires is preserved by the whole tree
 
-`sel` and every address wire are only ever used as CONTROLS (never targets), so
-the tree preserves them.  These follow from `qromTree_frame` once we know
-`sel` / `addr t` are outside the word register and the anc block. -/
+`sel` and every address wire are used only as controls, never as targets, so
+the tree preserves them: this is `qromTree_frame` at positions outside the word
+register and the ancilla block. -/
 
 /-! ## The address-read decomposition helper -/
 
