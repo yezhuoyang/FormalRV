@@ -1,6 +1,6 @@
 import FormalRV.Compile.Source.SourceComposition
 import FormalRV.Compile.Preparation.CanonicalPreparation
-import FormalRV.Compile.Execution.DynamicFileScope
+import FormalRV.Compile.Execution.Dynamic.DynamicFileScope
 
 /-! Lift local source obligations through the retained source syntax. Calls use the actual
 callee lookup and placement. Loop obligations quantify over trips; no expanded-tree check is

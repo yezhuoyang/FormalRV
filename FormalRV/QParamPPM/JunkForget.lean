@@ -1,5 +1,5 @@
 import FormalRV.QParamPPM.HLoopEncapsulation
-import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.QParam.QParamMeaning
 
 /-!
 # THE JUNK IS INVISIBLE TO `forgetRest`

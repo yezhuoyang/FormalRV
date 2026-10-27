@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutDischarge
-import FormalRV.QParamSpec.Hoare.BasisOutcome
+import FormalRV.QParamSpec.Hoare.Basis.BasisOutcome
 
 /-! Consume the actual readout row on a coherent caller with fresh physical records.
 This module uses the parsed row's classical postcondition and validity, not the readout

@@ -41,7 +41,7 @@
   Verify:  `LEAN_NUM_THREADS=2 lake build FormalRV.Audit.Vanilla.ChainAdder`
 -/
 import FormalRV.Audit.Textbook.Semantic.Composition.Proof
-import FormalRV.QParamSpec.SpecTripleSeqBasisWriter
+import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -1,5 +1,5 @@
 import FormalRV.Compile.Preparation.PreparationPositivity
-import FormalRV.QParamPPM.TInjectionAlgebra
+import FormalRV.QParamPPM.T.TInjectionAlgebra
 
 /-! External classical records for the two-measurement injection prefix. The first outcome
 survives the second write exactly when the record slots differ. Quantum branches are the

@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSupport
 import FormalRV.QParamSpec.Hoare.MarginalComposition
-import FormalRV.QParamSpec.Hoare.ResetFrame
-import FormalRV.QParamSpec.SpecTripleSeqBasisWriter
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
+import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
 import FormalRV.Examples.Lookup.RealiserGeneric
 
 /-!

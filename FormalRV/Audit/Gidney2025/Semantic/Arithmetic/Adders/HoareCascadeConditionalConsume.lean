@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
-import FormalRV.QParamSpec.Hoare.RecordChannelFrame
-import FormalRV.QParamSpec.Hoare.RecordPartition
+import FormalRV.QParamSpec.Hoare.Record.RecordChannelFrame
+import FormalRV.QParamSpec.Hoare.Record.RecordPartition
 
 /-! Consume a coherent cascade after a selected record branch, retaining only
 the marginal promised by the preceding row. This transports the final address

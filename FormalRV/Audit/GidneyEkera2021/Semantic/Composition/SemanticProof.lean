@@ -41,7 +41,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.Readout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProduct
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.CosetPrep
-import FormalRV.QParamSpec.Basis.RunwayAddBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.RunwayAddBasis
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.MaskedPhaseFlips
 import FormalRV.Examples.Lookup.Proof
 -- ★ the SPEC-SIDE half of the `unaryQROMSegCoh` transport, discharged: `Lookup.prog`'s proved

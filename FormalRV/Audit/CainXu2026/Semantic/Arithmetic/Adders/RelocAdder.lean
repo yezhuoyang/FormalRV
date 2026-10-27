@@ -19,7 +19,7 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCcx
 -- ★ §12–§12e, shared with `GE2021.prog`.  It in turn quotes `RelocatedTransport` (the
 --   SEPARATED-band adder) and `BabbushLookupAddValue` (the register decode) — both
 --   `#verify_clean` where they live, so neither is re-proved anywhere.
-import FormalRV.QParamSpec.Basis.RelocAdderBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -38,7 +38,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.CostSelfRec
+import FormalRV.QParamSpec.Cost.CostSelfRec
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
 open FormalRV.QParamSpec.BasisCostAlgebra
 

@@ -1,4 +1,4 @@
-import FormalRV.QParamPPM.GenericQuarterChannel
+import FormalRV.QParamPPM.Quarter.GenericQuarterChannel
 
 /-! # Resource junk after assembling the four recorded branches -/
 

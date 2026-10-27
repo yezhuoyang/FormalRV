@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.QParamAst
+import FormalRV.QParamSpec.QParam.QParamAst
 import FormalRV.Verifier.ProofGate
 
 /-! Decidable equality for checking parsed specification transformations. -/

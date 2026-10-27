@@ -1,8 +1,8 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutCore
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeContract
-import FormalRV.QParamSpec.Hoare.BasisToCoherent
-import FormalRV.QParamSpec.Hoare.ExpMeasure
-import FormalRV.QParamSpec.Hoare.BasisSupport
+import FormalRV.QParamSpec.Hoare.Basis.BasisToCoherent
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 
 /-! The spectator-framed `mzDescending` row approved on 2026-09-28: the same circuit, with the
 rest of the machine carried coherently (`Σ z < 2^dim . α(z) * |z⟩_q[0, dim) ⊗ …`), the measured

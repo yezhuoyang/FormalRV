@@ -34,7 +34,7 @@
   three.  This file imports `QParamAst` (which pulls `QParamExpr`) and nothing else, so it cannot
   create a cycle.
 -/
-import FormalRV.QParamSpec.QParamAst
+import FormalRV.QParamSpec.QParam.QParamAst
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.QParamSpec.QParamSpec

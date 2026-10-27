@@ -1,5 +1,5 @@
 import FormalRV.Shor.EkeraHastad.EkeraHastad
-import FormalRV.QParamSpec.QParamEval
+import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.Verifier.ProofGate
 import Mathlib.Tactic.NormNum
 

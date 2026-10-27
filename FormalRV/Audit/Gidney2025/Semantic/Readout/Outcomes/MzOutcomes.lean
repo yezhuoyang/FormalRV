@@ -29,9 +29,9 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Gidney2025.Semantic.Composition.SemanticProof
-import FormalRV.QParamSpec.QParamBridge
+import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.QParamSpec.Hoare
-import FormalRV.QParamSpec.Basis.MxLCFold
+import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

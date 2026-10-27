@@ -1,5 +1,5 @@
 import FormalRV.QParamSpecPPM.Semantics.ApproximateSource
-import FormalRV.QParamSpec.QParamEval
+import FormalRV.QParamSpec.QParam.QParamEval
 
 /-!
 Parsed specification transformation for local compilation certificates. The supplied compiler

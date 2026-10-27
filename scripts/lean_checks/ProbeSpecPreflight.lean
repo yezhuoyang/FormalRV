@@ -66,7 +66,7 @@
 -/
 import FormalRV.QParam.Elab
 import FormalRV.QParamSpec.Parser
-import FormalRV.QParamSpec.QParamParser
+import FormalRV.QParamSpec.QParam.QParamParser
 import FormalRV.QParamSpec.Core.SourceLoad
 
 set_option autoImplicit false

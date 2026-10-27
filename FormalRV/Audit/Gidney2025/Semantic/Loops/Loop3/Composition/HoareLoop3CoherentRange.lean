@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3InnerFamilyStep
-import FormalRV.QParamSpec.Hoare.RecordPackedSequence
+import FormalRV.QParamSpec.Hoare.Record.RecordPackedSequence
 
 /-! The actual third-loop inner range, composed from its conditional coherent child rows. -/
 

@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutBranches
-import FormalRV.QParamSpec.Hoare.RecordNormalization
+import FormalRV.QParamSpec.Hoare.Record.RecordNormalization
 
 /-!
 The actual X-readout branches have weights determined by their phase-bearing family, and

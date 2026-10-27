@@ -1,9 +1,9 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.CopyWindow
-import FormalRV.QParamSpec.Hoare.UnitaryFrame
+import FormalRV.QParamSpec.Hoare.Frame.UnitaryFrame
 import FormalRV.Examples.Lookup.SegCohGeneric
 import FormalRV.Core.PadAction.CCXToffoliComplete
-import FormalRV.QParamSpec.Basis.MulConstBasis
-import FormalRV.QParamSpec.Hoare.ExpMeasure
+import FormalRV.QParamSpec.Basis.Arithmetic.MulConstBasis
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 
 /-!
 Address copies preserve arbitrary input coherences at every window width. The proofs

@@ -40,9 +40,9 @@ columns on one run.
 -/
 
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
-import FormalRV.QParamSpec.QParamBinding
+import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 -- for `ez_recordBandAtWires`, the readout-band release at an ARBITRARY wire family.  ⚠ The
 -- contiguous `ez_recordBandAt` that Shor's `measurePhase` uses cannot serve here: its `hQ` is

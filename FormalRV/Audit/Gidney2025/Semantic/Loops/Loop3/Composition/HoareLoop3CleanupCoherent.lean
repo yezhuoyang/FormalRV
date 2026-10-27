@@ -3,7 +3,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutFamily
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3RoundHandoff
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphCaller
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSemantic
-import FormalRV.QParamSpec.Hoare.RecordPackedSelection
+import FormalRV.QParamSpec.Hoare.Record.RecordPackedSelection
 
 /-! Coherent swap and readout cleanup through the existing Hoare assertions. -/
 

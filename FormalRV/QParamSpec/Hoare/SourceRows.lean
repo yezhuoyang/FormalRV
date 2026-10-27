@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Hoare.RecordColumns
+import FormalRV.QParamSpec.Hoare.Record.RecordColumns
 
 /-!
 Source-owned row judgments. Every condition comes from the reflected SpecBlock itself.

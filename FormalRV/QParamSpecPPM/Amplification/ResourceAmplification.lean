@@ -1,5 +1,5 @@
 import FormalRV.QParamSpecPPM.Certificates.ExactChannelBounds
-import FormalRV.QParamPPM.QuarterRotEncapsulation
+import FormalRV.QParamPPM.Quarter.QuarterRotEncapsulation
 
 /-! Global continuity of concrete resource maps. These bounds use the actual
 matrix norm and BaseCom bound interpreter, including reset and measurement.

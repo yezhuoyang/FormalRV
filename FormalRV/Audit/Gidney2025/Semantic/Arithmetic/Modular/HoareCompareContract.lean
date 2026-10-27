@@ -2,8 +2,8 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareSource
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareWriters
 import FormalRV.QParamSpec.Hoare.GateAvoids
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
-import FormalRV.QParamSpec.Hoare.PreparedFrame
-import FormalRV.QParamSpec.Basis.MixedEventDistance
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 
 /-! The comparator's lowered body avoids every wire it does not own.
 

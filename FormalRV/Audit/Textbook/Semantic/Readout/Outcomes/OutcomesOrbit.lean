@@ -55,8 +55,8 @@ import FormalRV.Shor.OrderFinding.Eigenstate
 import FormalRV.QPE.QPEAmplitude
 -- Shared band projection and coherent readout algebra; the old theorem names below are
 -- compatibility wrappers, so this owner no longer imports the audit hierarchy for them.
-import FormalRV.QParamSpec.Basis.FourierReadout
-import FormalRV.QParamSpec.QParamBridge
+import FormalRV.QParamSpec.Basis.Readout.FourierReadout
+import FormalRV.QParamSpec.QParam.QParamBridge
 open FormalRV.QParamSpec.BasisTransport
 
 namespace FormalRV.QParamSpec.CorpusShorRow.OutcomesOrbit

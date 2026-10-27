@@ -30,7 +30,7 @@
   count, not a claim: the table has to ride into the artifact.
 -/
 import FormalRV.QParamPPM.File
-import FormalRV.QParamSpec.QParamParser
+import FormalRV.QParamSpec.QParam.QParamParser
 import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamSpecPPM.Surface.SpecParse
 import FormalRV.QParamSpec.Core.SourceLoad

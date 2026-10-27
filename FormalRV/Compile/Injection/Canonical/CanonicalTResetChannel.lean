@@ -1,5 +1,5 @@
 import FormalRV.Compile.Injection.Canonical.CanonicalQuarterDiscard
-import FormalRV.QParamPPM.TProjectionBridge
+import FormalRV.QParamPPM.T.TProjectionBridge
 
 /-! The corrected T-prefix channel for the complete canonical reset, including old-one
 storage. The Y carrier is a mathematical reference on the same wire, not an emitted service. -/

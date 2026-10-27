@@ -1,7 +1,7 @@
 import FormalRV.Examples.MeasAdder.Proof
-import FormalRV.QParamSpec.Hoare.BasisSupport
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.GateLocality
-import FormalRV.QParamSpec.Hoare.ExpMeasureSupport
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureSupport
 
 /-! Reuse the measured-adder mixture action for local contracts with an explicit clean record.
 Only support is lifted: this interface makes no claim about relative phases between input words. -/

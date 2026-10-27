@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromWords
-import FormalRV.QParamSpec.Hoare.RecordCovariance
+import FormalRV.QParamSpec.Hoare.Record.RecordCovariance
 import FormalRV.QParamSpec.Hoare.MixAction
 import FormalRV.Examples.Lookup.SegCohSpecSide
 

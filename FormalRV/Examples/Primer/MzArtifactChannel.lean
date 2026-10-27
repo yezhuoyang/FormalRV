@@ -1,5 +1,5 @@
 import FormalRV.Examples.Primer.MzPPMSpecSat
-import FormalRV.QParamPPM.PauliMeasurementChannel
+import FormalRV.QParamPPM.Pauli.PauliMeasurementChannel
 import FormalRV.QParamSpecPPM.Capsules.MeasurementCapsule
 import FormalRV.QParamSpecPPM.ScopedPackets.SingleZMeasurement
 

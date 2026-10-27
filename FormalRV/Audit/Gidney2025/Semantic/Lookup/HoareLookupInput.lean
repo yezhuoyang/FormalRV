@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupCoherentUse
-import FormalRV.QParamSpec.Hoare.CoherentReindex
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 
 /-! Consume the parsed lookup contract with arbitrary coherent spectators.  The row names every
 wire on entry, so any basis input carrying the source's state on the owned wires is a family

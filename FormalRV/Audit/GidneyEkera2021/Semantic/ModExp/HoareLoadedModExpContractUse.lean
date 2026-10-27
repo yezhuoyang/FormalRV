@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExpWriters
-import FormalRV.QParamSpec.Hoare.CoherentReindex
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 
 /-!

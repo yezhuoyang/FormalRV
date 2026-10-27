@@ -1,5 +1,5 @@
 import FormalRV.Compile.Source.SourceComposition
-import FormalRV.Compile.Execution.DynamicReplayProducer
+import FormalRV.Compile.Execution.Dynamic.DynamicReplayProducer
 
 /-! Construct source composition receipts by traversing the actual source AST. Intermediate
 cursors and loop summaries are computed, not arguments to this traversal. The independent atom

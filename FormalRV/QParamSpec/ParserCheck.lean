@@ -67,7 +67,7 @@ import FormalRV.QParamSpec.Show
 import FormalRV.QParamSpec.GadgetLibrary
 -- ⚠ ADDED 2026-08-21.  §15 now pins the HANDOFF between the two readers: what this one skips,
 -- that one must read.  A control that only checked the skip would be a control for a hole.
-import FormalRV.QParamSpec.QParamParser
+import FormalRV.QParamSpec.QParam.QParamParser
 import FormalRV.QParamSpec.Core.ProgramStr
 
 namespace Exercise.ParserCheck

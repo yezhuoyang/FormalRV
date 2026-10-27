@@ -2,17 +2,17 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.HoareBindings
 import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.SegCohTransport
-import FormalRV.QParamSpec.Hoare.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCopyWindow
-import FormalRV.QParamSpec.Hoare.MeasuredUncompute
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.QParamSpec.Hoare.PairSupport
-import FormalRV.QParamSpec.Hoare.UnitaryFrame
+import FormalRV.QParamSpec.Hoare.Frame.UnitaryFrame
 import FormalRV.Examples.Lookup.SegCohGeneric
 import FormalRV.Examples.Lookup.SegCohLowering
-import FormalRV.QParamSpec.Basis.RunwayAddBasis
-import FormalRV.QParamSpec.SpecTripleSeqBasisWriter
+import FormalRV.QParamSpec.Basis.Arithmetic.RunwayAddBasis
+import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.ZeroTable.ZeroTableWitness
-import FormalRV.QParamSpec.Hoare.ExpMeasureSupport
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureSupport
 
 /-!
 The zero-table source loop keeps its reusable arithmetic and QROM ancillas clean and

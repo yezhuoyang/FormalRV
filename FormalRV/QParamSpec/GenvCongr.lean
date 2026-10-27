@@ -3,9 +3,9 @@
   same gadget bodies, spec text and defines: the gadget-table half (`instantiate_genv_congr`), the
   define-table half (`block_defEnv_congr`) and the two together (`parsedCall_transport`).
 -/
-import FormalRV.QParamSpec.DefEnvCongr
-import FormalRV.QParamSpec.DefEnvHoldsCongr
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.Congr.DefEnvCongr
+import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.QParamSpec.Hoare.Parsed
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParam.Elab

@@ -1,5 +1,5 @@
 import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.Pair
-import FormalRV.QParamSpec.Basis.CarryAddBridge
+import FormalRV.QParamSpec.Basis.Arithmetic.CarryAddBridge
 
 /-!
 # A constant carry chain: the forward sweep

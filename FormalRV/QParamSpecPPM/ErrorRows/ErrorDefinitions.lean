@@ -1,5 +1,5 @@
 import FormalRV.QParamSpecPPM.Semantics.ApproximateSpec
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.Verifier.ProofGate
 
 /-!

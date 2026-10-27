@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CleanupCoherent
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3InnerFamilyStep
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2OuterInvariant
-import FormalRV.QParamSpec.Hoare.RecordPackedSequence
+import FormalRV.QParamSpec.Hoare.Record.RecordPackedSequence
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.Loop3SavedRecordOrder
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.Loop3SavedRecordSource
 

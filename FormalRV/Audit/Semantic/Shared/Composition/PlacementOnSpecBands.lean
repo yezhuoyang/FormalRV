@@ -29,7 +29,7 @@
   `straightLine`, which is FALSE for `.measure`/`.cif` — so a MEASURING callee still has no channel
   transport.  That gap is real and is named here rather than papered over.
 -/
-import FormalRV.QParamSpec.QParamAst
+import FormalRV.QParamSpec.QParam.QParamAst
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Verifier.ProofGate
 

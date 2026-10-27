@@ -1,6 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 import FormalRV.QParamSpec.Hoare.Semantic
-import FormalRV.QParamSpec.Basis.ReadoutEvent
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 import FormalRV.QParam.Ex1_ParallelH
 
 /-!

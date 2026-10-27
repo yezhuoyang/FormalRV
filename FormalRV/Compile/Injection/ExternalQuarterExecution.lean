@@ -1,7 +1,7 @@
 import FormalRV.Compile.Injection.ExternalInjectionBranches
-import FormalRV.QParamPPM.GenericQuarterBranch
-import FormalRV.QParamPPM.GenericTChannel
-import FormalRV.QParamPPM.GenericQuarterPhysical
+import FormalRV.QParamPPM.Quarter.GenericQuarterBranch
+import FormalRV.QParamPPM.T.GenericTChannel
+import FormalRV.QParamPPM.Quarter.GenericQuarterPhysical
 
 /-! The quarter capsule's actual measurement and correction order with external records.
 Both outcomes and the negative sign are retained before applying the quantum algebra. -/

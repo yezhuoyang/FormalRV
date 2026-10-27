@@ -1,5 +1,5 @@
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.SuccessEventBindings
-import FormalRV.QParamSpec.Basis.ReadoutEvent
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 import FormalRV.Verifier.ProofGate
 
 /-!

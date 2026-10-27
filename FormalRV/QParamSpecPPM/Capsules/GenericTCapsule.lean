@@ -1,4 +1,4 @@
-import FormalRV.QParamPPM.GenericTNegative
+import FormalRV.QParamPPM.T.GenericTNegative
 import FormalRV.QParamSpecPPM.Capsules.GenericTLayout
 
 /-!

@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Hoare.RecordCovariance
+import FormalRV.QParamSpec.Hoare.Record.RecordCovariance
 
 /-!
 # Measuring commands that relabel basis pairs and mix their records

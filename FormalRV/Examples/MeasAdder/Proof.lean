@@ -46,7 +46,7 @@
 
 import FormalRV.QParamSpec.Basis.Rail
 
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 
 import FormalRV.QParamSpec.FromProg
 

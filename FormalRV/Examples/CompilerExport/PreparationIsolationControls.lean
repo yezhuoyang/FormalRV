@@ -1,4 +1,4 @@
-import FormalRV.Compile.Register.CursorPreparationIsolation
+import FormalRV.Compile.Register.Cursor.CursorPreparationIsolation
 import FormalRV.Examples.CompilerExport.InventoryLayoutControls
 
 /-! Two active logical indices in the same high-rate block are distinct, but resetting one

@@ -2,10 +2,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphTranspo
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSourceConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3AddBackFamily
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StepCells
-import FormalRV.QParamSpec.Hoare.CoherentPairs
-import FormalRV.QParamSpec.Hoare.RecordMixtureConsume
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Record.RecordMixtureConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddSubActionConsume
-import FormalRV.QParamSpec.Hoare.CoherentCells
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareConsume
 

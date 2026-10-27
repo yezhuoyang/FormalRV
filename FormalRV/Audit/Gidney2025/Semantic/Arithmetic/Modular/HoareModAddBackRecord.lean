@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPlacement
-import FormalRV.QParamSpec.Hoare.RecordMeasurement
+import FormalRV.QParamSpec.Hoare.Record.RecordMeasurement
 
 /-!
 The actual persistent-record add-back command reconstructs as a classical record mixture.

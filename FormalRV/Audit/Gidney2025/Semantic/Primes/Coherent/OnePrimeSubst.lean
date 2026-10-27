@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
 /-!
 A callee's clause read at the callee's context is the caller's clause read at the caller's

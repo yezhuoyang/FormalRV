@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProductRelease
-import FormalRV.QParamSpec.Hoare.MeasuredUncompute
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.Examples.Lookup.SegCohGeneric
 import FormalRV.QParamSpec.Basis.ForgetBasis
 import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.FoldAlgebra

@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Hoare.RecordMeasurementFrame
+import FormalRV.QParamSpec.Hoare.Record.RecordMeasurementFrame
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Parameters
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentCopies
 

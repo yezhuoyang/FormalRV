@@ -1,4 +1,4 @@
-import FormalRV.QParamPPM.QuarterRotEncapsulation
+import FormalRV.QParamPPM.Quarter.QuarterRotEncapsulation
 import FormalRV.QParamSpecPPM.Semantics.CleanLowering
 
 /-!

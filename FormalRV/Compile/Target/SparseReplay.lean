@@ -1,4 +1,4 @@
-import FormalRV.Compile.Execution.DynamicReplaySimulation
+import FormalRV.Compile.Execution.Dynamic.DynamicReplaySimulation
 
 /-! Replay with unused allocation slots. Administrative reservations change neither physical
 execution nor source observation. Existing consecutive-allocation receipts remain unchanged. -/

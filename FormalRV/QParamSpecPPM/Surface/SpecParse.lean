@@ -40,7 +40,7 @@
   propagates the refusal.  A vacuous spec cannot become a Lean constant on this rail.
 -/
 import FormalRV.QParamPPM.File
-import FormalRV.QParamSpec.QParamParser
+import FormalRV.QParamSpec.QParam.QParamParser
 import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.QParamSpecPPM.Surface.CompilationChecks
 import FormalRV.QParamSpecPPM.Surface.OutcomeErrorSurface

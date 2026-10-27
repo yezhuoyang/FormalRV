@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup
-import FormalRV.QParamSpec.Hoare.MeasuredUncompute
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.Examples.Lookup.SegCohGeneric
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTablePacking
 

@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Basis.CosetBoundary
+import FormalRV.QParamSpec.Basis.Coset.CosetBoundary
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.CosetPrep
 import FormalRV.Audit.CainXu2026.Semantic.Preparation.CosetPrep
 

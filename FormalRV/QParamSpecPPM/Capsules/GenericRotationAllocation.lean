@@ -1,7 +1,7 @@
-import FormalRV.QParamPPM.PauliBasisPin
+import FormalRV.QParamPPM.Pauli.PauliBasisPin
 import FormalRV.QParamSpecPPM.GateDictionary.FrameDictionary
 import FormalRV.QParamSpecPPM.Capsules.BuiltinRotationCapsules
-import FormalRV.QParamPPM.TInjectionPin
+import FormalRV.QParamPPM.T.TInjectionPin
 
 /-!
 # Arbitrary-axis rotation gadgets at the actual SSA allocator boundary

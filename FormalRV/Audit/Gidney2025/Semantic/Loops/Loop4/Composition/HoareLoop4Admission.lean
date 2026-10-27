@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeRecordPrefix
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionBounds
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.Audit.Gidney2025.Semantic.Bindings.HoareSourceFields
 
 /-! Admission for the actual fourth-loop calls. The accumulator is a word modulo

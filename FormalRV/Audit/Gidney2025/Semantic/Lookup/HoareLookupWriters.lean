@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupCoherent
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.QParamSpec.Basis.BasisAct
 
 /-! Interpret the coherent lookup's actual source writers using the maintained ANF evaluator.

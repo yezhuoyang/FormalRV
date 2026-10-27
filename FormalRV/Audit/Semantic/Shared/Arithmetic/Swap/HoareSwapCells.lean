@@ -1,6 +1,6 @@
 import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapContracts
 import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapFullRow
-import FormalRV.QParamSpec.Hoare.CoherentCells
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 
 /-! Fixed-register consequences of the shared coherent swap source interface.
 The source Block, including its three child contracts, remains the proof owner. -/

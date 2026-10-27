@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.Noise.NoisySpec
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
 /-!
 # A row read with the noise rates in its context

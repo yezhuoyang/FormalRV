@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.RenameCongr
+import FormalRV.QParamSpec.Congr.RenameCongr
 import FormalRV.QParamSpec.Parser
 import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.Verifier.ProofGate

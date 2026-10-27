@@ -1,5 +1,5 @@
-import FormalRV.QParamPPM.PauliMeasurementChannel
-import FormalRV.QParamPPM.PauliBasisPin
+import FormalRV.QParamPPM.Pauli.PauliMeasurementChannel
+import FormalRV.QParamPPM.Pauli.PauliBasisPin
 import FormalRV.QParamSpecPPM.ScopedPackets.MeasurementPacket
 import FormalRV.QParamSpecPPM.Regions.ApproximateTargetCongruence
 

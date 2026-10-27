@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3HalfCells
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StepRow
-import FormalRV.QParamSpec.DefEnvHoldsCongr
+import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 
 /-!
 The approved coherent loop-3 pair rows (user decision 2026-09-28), parsed from the source, and the

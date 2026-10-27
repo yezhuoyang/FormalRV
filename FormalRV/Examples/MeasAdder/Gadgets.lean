@@ -47,11 +47,11 @@
   incoming-carry `CX` sits behind an `i ≠ 0` compile-time guard.  Both conditions are in the
   shipped `requires` lines, and both are consumed below.
 -/
-import FormalRV.QParamSpec.QParamBinding
-import FormalRV.QParamSpec.QParamEval
-import FormalRV.QParamSpec.QParamLayering
+import FormalRV.QParamSpec.QParam.QParamBinding
+import FormalRV.QParamSpec.QParam.QParamEval
+import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.Examples.MeasAdder.Parsed
-import FormalRV.QParamSpec.QParamCompose
+import FormalRV.QParamSpec.QParam.QParamCompose
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

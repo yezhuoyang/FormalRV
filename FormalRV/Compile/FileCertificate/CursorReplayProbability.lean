@@ -1,5 +1,5 @@
 import FormalRV.Compile.FileCertificate.CursorReachability
-import FormalRV.Compile.Register.CursorObservationFamily
+import FormalRV.Compile.Register.Cursor.CursorObservationFamily
 import FormalRV.Compile.Execution.ExecutionObservation
 
 /-! Branch-dependent decoding preserves each physical branch weight and every event on

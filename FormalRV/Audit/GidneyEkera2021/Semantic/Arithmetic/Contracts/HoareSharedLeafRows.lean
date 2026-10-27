@@ -1,7 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Multiplication.MulConst
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.CxCascade
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeFamily
-import FormalRV.QParamSpec.Hoare.BasisToCoherent
+import FormalRV.QParamSpec.Hoare.Basis.BasisToCoherent
 import FormalRV.QParamSpec.Hoare.ActionOfCellStep
 import FormalRV.QParamSpec.Hoare.Cells
 import FormalRV.QParamSpec.GateLocality

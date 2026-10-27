@@ -1,5 +1,5 @@
 import FormalRV.QParamSpecPPM.GateDictionary.GateDictionaryPauli
-import FormalRV.QParamPPM.QuarterRotEncapsulation
+import FormalRV.QParamPPM.Quarter.QuarterRotEncapsulation
 import FormalRV.QParamPPM.ToCirc
 
 /-!

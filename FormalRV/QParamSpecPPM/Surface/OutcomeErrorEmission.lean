@@ -1,5 +1,5 @@
 import FormalRV.QParamSpecPPM.Surface.OutcomeErrorSurface
-import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.QParam.QParamMeaning
 
 /-! Conservative probability-budget emission. This produces proof obligations: the eventual
 certificate must prove the input density norm bound and the readout width bound. -/

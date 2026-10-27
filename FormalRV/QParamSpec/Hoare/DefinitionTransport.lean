@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Hoare.Parsed
-import FormalRV.QParamSpec.DefEnvCongr
+import FormalRV.QParamSpec.Congr.DefEnvCongr
 
 /-! Transport universal source contracts across agreeing reachable definitions.
 Numeric guards and both assertion columns are checked separately. -/

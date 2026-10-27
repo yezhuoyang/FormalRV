@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpec
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Values
-import FormalRV.QParamSpec.DefEnvHoldsCongr
+import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 
 /-!

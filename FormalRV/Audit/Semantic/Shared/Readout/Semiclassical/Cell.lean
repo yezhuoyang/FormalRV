@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Hoare.ExpMeasure
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 
 /-!

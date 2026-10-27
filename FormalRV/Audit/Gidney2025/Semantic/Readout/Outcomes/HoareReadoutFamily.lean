@@ -1,8 +1,8 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutFrame
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeContract
-import FormalRV.QParamSpec.Hoare.RecordMeasurement
-import FormalRV.QParamSpec.Hoare.RecordFrame
-import FormalRV.QParamSpec.Hoare.RecordPackedSelection
+import FormalRV.QParamSpec.Hoare.Record.RecordMeasurement
+import FormalRV.QParamSpec.Hoare.Record.RecordFrame
+import FormalRV.QParamSpec.Hoare.Record.RecordPackedSelection
 
 /-! Measured families and classical records, reusing the existing readout channels. -/
 

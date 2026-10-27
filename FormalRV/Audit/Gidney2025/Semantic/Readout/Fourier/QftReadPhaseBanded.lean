@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftReadPhaseKernel
-import FormalRV.QParamSpec.Basis.AdaptiveReadout
+import FormalRV.QParamSpec.Basis.Readout.AdaptiveReadout
 
 /-!
 # The banded readout is close to the exact Fourier transform (Finding S2, stage 6: theorem T7)

@@ -32,7 +32,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.CostEnvCongr
+import FormalRV.QParamSpec.Cost.CostEnvCongr
 import FormalRV.Examples.Grover.GadgetSpec
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro

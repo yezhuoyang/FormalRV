@@ -4,7 +4,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareMaskAdmission
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopCompatibility
 import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareReductionAdmission
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogAdmission
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
 /-! Caller admission for the coherent gOnePrime row. Every iteration's guard is
 derived from the parsed gPrimes guard, with its actual index and record offset. -/

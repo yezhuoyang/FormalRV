@@ -1,4 +1,4 @@
-import FormalRV.Compile.Execution.ParametricExpansion
+import FormalRV.Compile.Execution.Parametric.ParametricExpansion
 
 /-! Compositional decoding receipts for the actual retained target syntax. Each constructor
 consumes a complete protocol or instruction and accounts for its continuation. Loop children

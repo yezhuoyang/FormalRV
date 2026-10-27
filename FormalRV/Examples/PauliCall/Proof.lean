@@ -40,9 +40,9 @@
   the duplication this repo forbids, and reusing the shipped one is also the evidence that the
   small ladder is on the SAME rail as the corpus rather than beside it.
 -/
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
-import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.QParam.QParamMeaning
 -- ⚠ `GroverMcz` FOR `c_eval_embedU_pure`, and **NOT** `Corpus.Rail`.  `Corpus.Rail` pulls in
 --   `QParamCompose`, which another session had open and broken (uncommitted) while this was
 --   written — importing it would make this file hostage to someone else's half-finished edit.

@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4AccAvoidance
-import FormalRV.QParamSpec.Hoare.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 
 /-!
 The framed `gLoop4Step` row consumed by a caller: on any superposition of its members, on the pair

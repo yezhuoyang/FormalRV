@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohTripLoop
-import FormalRV.QParamSpec.Hoare.RecordOrderSelection
+import FormalRV.QParamSpec.Hoare.Record.RecordOrderSelection
 
 /-!
 The coherent `gLoop3` row's `given` band against the stage order. The given band lists

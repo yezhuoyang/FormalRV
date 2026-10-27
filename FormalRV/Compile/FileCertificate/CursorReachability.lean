@@ -1,4 +1,4 @@
-import FormalRV.Compile.Register.CursorRebinding
+import FormalRV.Compile.Register.Cursor.CursorRebinding
 import FormalRV.Compile.FileCertificate.DynamicFileStructure
 
 /-! Every reachable branch has a generated cursor layout. Executed preparations rebind only

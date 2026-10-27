@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3ReqFacts
-import FormalRV.QParamSpec.Hoare.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSupport
 
 /-!

@@ -26,7 +26,7 @@
   `TrivialCircuitFailsTheOutcomesColumn` — the same lemma, reused.
 -/
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.TrivialCircuitFailsTheOutcomesColumn
-import FormalRV.QParamSpec.QParamBridge
+import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.Examples.MeasAdder.GadgetSpec
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

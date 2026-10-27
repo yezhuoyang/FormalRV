@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.QParamAst
+import FormalRV.QParamSpec.QParam.QParamAst
 
 /-! Shared extraction of named state fields from parsed Gidney source writers.
 Callers certify the extracted expressions against the actual source with equality lemmas. -/

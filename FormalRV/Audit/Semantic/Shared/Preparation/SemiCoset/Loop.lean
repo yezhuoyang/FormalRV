@@ -1,5 +1,5 @@
 import FormalRV.Audit.Semantic.Shared.Preparation.SemiCoset.Step
-import FormalRV.QParamSpec.Hoare.PreparedFrame
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Hadamards
 
 /-!

@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Hoare.ExpMeasure
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 
 /-! Coherent basis-pair composition through the existing bounded Hoare loop rule. -/
 

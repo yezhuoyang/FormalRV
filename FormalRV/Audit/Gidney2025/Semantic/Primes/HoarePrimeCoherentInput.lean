@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeAccumulatorBounds
-import FormalRV.QParamSpec.Hoare.CoherentReindex
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 import FormalRV.QParamSpec.Hoare.Parsed
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
 /-! Instantiate the actual coherent gOnePrime input with a masked prime-loop prefix.
 The amplitude collection preserves cross terms; it is not a mixture of basis inputs. -/

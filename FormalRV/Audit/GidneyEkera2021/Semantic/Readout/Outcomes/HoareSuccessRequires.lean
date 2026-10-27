@@ -1,7 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareIdealOutcome
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.PaddingRegression
-import FormalRV.QParamSpec.Basis.PermutationOverlap
-import FormalRV.QParamSpec.Basis.PureEventDistance
+import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
+import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
 import FormalRV.Shor.EkeraHastad.ArithmeticBudget
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareTableRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Runway.HoareRunwayValue

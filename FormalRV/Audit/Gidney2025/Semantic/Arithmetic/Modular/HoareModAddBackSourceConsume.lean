@@ -1,5 +1,5 @@
-import FormalRV.QParamSpec.Hoare.CoherentPairs
-import FormalRV.QParamSpec.Hoare.RecordMixtureConsume
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Record.RecordMixtureConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSourceCells
 
 /-! A coherent parent applies the canonical conditional row at its fiber amplitude. -/

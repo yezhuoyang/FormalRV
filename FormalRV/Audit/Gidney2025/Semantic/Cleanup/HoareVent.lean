@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.BitAndValue
-import FormalRV.QParamSpec.Hoare.PreparedFrame
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
 /-! The actual vent source contract, `∀ mr ∀α`: the full-register family
 `Σ z α(z) (|z⟩_q[0,dim) ⊗ |mr⟩ on the records)` becomes the same family with every amplitude

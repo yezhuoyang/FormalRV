@@ -4,9 +4,9 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseCell
 import FormalRV.Examples.Lookup.SegCohLowering
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.DeterministicOutcomes
 import FormalRV.QParamSpec.Basis.BandProjBasis
-import FormalRV.QParamSpec.SpecTripleMeasFrame
-import FormalRV.QParamSpec.QParamFromProg
-import FormalRV.QParamSpec.QParamLayering
+import FormalRV.QParamSpec.Triple.SpecTripleMeasFrame
+import FormalRV.QParamSpec.QParam.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamLayering
 
 /-!
 # `ge2021UnlookPhaseup`'s parsed body, and the masked-phase helpers other papers share

@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareModularIQFT
-import FormalRV.QParamSpec.Basis.CosetBornProbability
+import FormalRV.QParamSpec.Basis.Coset.CosetBornProbability
 
 /-!
 Physical Born probabilities for the ideal modular Fourier state with both finite cosets.

@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphInsertion
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphMask
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

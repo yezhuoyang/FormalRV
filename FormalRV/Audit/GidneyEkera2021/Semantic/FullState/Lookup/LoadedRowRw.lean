@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedChainRw
-import FormalRV.QParamSpec.DefEnvHoldsCongr
+import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

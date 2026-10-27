@@ -32,10 +32,10 @@
   would have proved a false cost with no visible symptom.
 -/
 import FormalRV.Examples.Lookup.Resource
-import FormalRV.QParamSpec.QParamBinding
-import FormalRV.QParamSpec.QParamCompose
-import FormalRV.QParamSpec.QParamLayering
-import FormalRV.QParamSpec.QParamEval
+import FormalRV.QParamSpec.QParam.QParamBinding
+import FormalRV.QParamSpec.QParam.QParamCompose
+import FormalRV.QParamSpec.QParam.QParamLayering
+import FormalRV.QParamSpec.QParam.QParamEval
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

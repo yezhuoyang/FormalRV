@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaTreeWords
-import FormalRV.QParamSpec.Basis.RelocAdderBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
 import FormalRV.Arithmetic.Cuccaro.CuccaroDecoded
 
 /-! The relocated Cuccaro adder's half-chain words, as the source `define`s state them.

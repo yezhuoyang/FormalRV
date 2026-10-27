@@ -1,6 +1,6 @@
 import FormalRV.Compile.Injection.Canonical.CanonicalPaddedOperator
 import FormalRV.Compile.Register.WireObservationOperators
-import FormalRV.QParamPPM.PauliBasisConjugation
+import FormalRV.QParamPPM.Pauli.PauliBasisConjugation
 
 /-! Exact index conversion for the canonical source Pauli operators. A source wire `i`
 is the older circuit wire `width - i - 1`; no basis-state relabeling is left implicit. -/

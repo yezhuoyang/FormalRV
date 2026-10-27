@@ -33,7 +33,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.QParam.QParamMeaning
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

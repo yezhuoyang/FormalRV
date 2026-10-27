@@ -42,7 +42,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.CostSelfRec
+import FormalRV.QParamSpec.Cost.CostSelfRec
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceGrayWalk
 open FormalRV.QParamSpec.BasisCostAlgebra

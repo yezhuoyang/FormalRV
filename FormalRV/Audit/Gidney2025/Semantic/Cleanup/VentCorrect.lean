@@ -7,7 +7,7 @@ The source states a full-register family `Σ z α(z) (|z⟩_q[0,dim) ⊗ |mr⟩ 
 import FormalRV.Audit.Gidney2025.Semantic.Composition.SemanticProof
 import FormalRV.QParamSpec.Basis.ForgetBasis
 import FormalRV.QParamSpec.Basis.StridedBand
-import FormalRV.QParamSpec.Basis.MxLCFold
+import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 import FormalRV.QParamSpec.Hoare.Parsed
 import FormalRV.QParamSpec.Hoare.Semantic
 open FormalRV.QParamSpec.BasisTransport

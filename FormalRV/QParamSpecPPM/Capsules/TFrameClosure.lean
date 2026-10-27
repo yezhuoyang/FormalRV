@@ -1,5 +1,5 @@
 import FormalRV.QParamSpecPPM.Capsules.ConditionalFrameClosure
-import FormalRV.QParamPPM.GenericQuarterProduction
+import FormalRV.QParamPPM.Quarter.GenericQuarterProduction
 
 /-!
 # Applied-frame closure of the complete T resource channel

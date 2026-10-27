@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.HoareUnloop2Coherent
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.HoareUnloop2StepSource
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphTransport
-import FormalRV.QParamSpec.Hoare.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.QParamSpec.Hoare.SourceRows
 
 /-!

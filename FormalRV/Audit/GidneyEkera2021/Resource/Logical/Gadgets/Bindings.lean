@@ -14,11 +14,11 @@
   The top contract now binds modular/phase tables and excludes unsupported encodings.
 -/
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
-import FormalRV.QParamSpec.QParamBinding
-import FormalRV.QParamSpec.QParamEval
-import FormalRV.QParamSpec.QParamCompose
+import FormalRV.QParamSpec.QParam.QParamBinding
+import FormalRV.QParamSpec.QParam.QParamEval
+import FormalRV.QParamSpec.QParam.QParamCompose
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

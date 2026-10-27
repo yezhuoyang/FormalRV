@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentInnerCall
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2InnerInvariant
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3StepClassical
-import FormalRV.QParamSpec.Hoare.RecordMarginalRow
+import FormalRV.QParamSpec.Hoare.Record.RecordMarginalRow
 
 /-! Apply the actual coherent inner-call row with previously used scratch still present. -/
 

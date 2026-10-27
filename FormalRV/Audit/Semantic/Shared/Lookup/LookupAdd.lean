@@ -1,5 +1,5 @@
 import FormalRV.Audit.Semantic.Shared.Lookup.Unlookup
-import FormalRV.QParamSpec.Hoare.MeasuringRow
+import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
 
 /-!
 # The lookup addition: look an entry up, add it, measure it away

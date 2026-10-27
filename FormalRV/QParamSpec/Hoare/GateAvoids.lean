@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Hoare.ResetFrame
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 import FormalRV.QParamSpec.GateLocality
 
 /-! Reuse a reversible gate's existing footprint in the shared command frame rule.

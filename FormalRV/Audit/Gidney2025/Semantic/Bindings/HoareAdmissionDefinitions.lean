@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.DefEnvHoldsCongr
+import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Approx
 
 /-! Checked source-definition closure for rebasing arithmetic guards.

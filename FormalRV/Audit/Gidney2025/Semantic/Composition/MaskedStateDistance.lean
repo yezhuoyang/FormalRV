@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.AccumulatorDeviation
 import FormalRV.Shor.Program.Gidney2025ResidueInterval
-import FormalRV.QParamSpec.Basis.PermutationOverlap
+import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
 
 /-!
 The masked state of the program against the ideal masked state (finding S2, stage 6, theorem T5).

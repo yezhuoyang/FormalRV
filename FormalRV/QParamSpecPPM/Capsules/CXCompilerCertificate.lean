@@ -1,6 +1,6 @@
 import FormalRV.QParamSpecPPM.Capsules.CXCompilerSyntax
 import FormalRV.QParamSpecPPM.Capsules.HCompilerCertificate
-import FormalRV.QParamPPM.TRecordAllocation
+import FormalRV.QParamPPM.T.TRecordAllocation
 
 /-! The production CX certificate assembled from its three exact quarter leaves. The
 symbolic allocation cursor is retained, including its existing classical name map. -/

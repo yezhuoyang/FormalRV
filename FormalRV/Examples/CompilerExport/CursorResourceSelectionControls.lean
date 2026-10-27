@@ -1,4 +1,4 @@
-import FormalRV.Compile.Register.CursorResourceSelection
+import FormalRV.Compile.Register.Cursor.CursorResourceSelection
 import FormalRV.Examples.CompilerExport.InventoryResourceChartControls
 
 /-! A common register includes a sparse source, every logical slot of a high-rate CCZ

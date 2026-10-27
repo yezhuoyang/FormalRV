@@ -15,10 +15,10 @@ for the listing evaluators the sources under ftq_vm/) and compares them with the
 
   concept                 home, or what a site is
   ----------------------- ---------------------------------------------------------------
-  band projector          FormalRV/QParamSpec/QParamMeaning.lean  `padBand`
-  |+>/|-> projector       FormalRV/QParamSpec/QParamMeaning.lean  `pmProj` / `pmMat`
-  Born read-off           FormalRV/QParamSpec/QParamMeaning.lean  `bandReadsProb`
-  band -> wires           FormalRV/QParamSpec/QParamAst.lean      `Band.wires`
+  band projector          FormalRV/QParamSpec/QParam/QParamMeaning.lean  `padBand`
+  |+>/|-> projector       FormalRV/QParamSpec/QParam/QParamMeaning.lean  `pmProj` / `pmMat`
+  Born read-off           FormalRV/QParamSpec/QParam/QParamMeaning.lean  `bandReadsProb`
+  band -> wires           FormalRV/QParamSpec/QParam/QParamAst.lean      `Band.wires`
   Hoare triple            FormalRV/QParamSpec/Hoare.lean          `Triple`, the ONLY home; a site is a
                           triple-like definition that is NOT defined from it
   cost of <IR>            one cost function beside each syntax; a site is a `def` named

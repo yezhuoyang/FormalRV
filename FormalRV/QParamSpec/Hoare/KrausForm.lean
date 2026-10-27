@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Hoare.ResetFrame
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 import FormalRV.Shor.ProgramAdapters.BaseComCPTP
 import FormalRV.Verifier.ProofGate
 import Mathlib.Analysis.Matrix.Order

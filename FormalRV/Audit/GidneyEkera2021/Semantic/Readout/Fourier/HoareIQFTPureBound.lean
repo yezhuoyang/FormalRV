@@ -6,8 +6,8 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareModExpError
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTIsometry
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticReference
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareIdealOutcome
-import FormalRV.QParamSpec.Basis.PureEventDistance
-import FormalRV.QParamSpec.Basis.ReadoutEvent
+import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 
 /-!
 The GE2021 good-pair bound for the PURE readout state `iqftKet`, proved directly at

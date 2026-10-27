@@ -2,9 +2,9 @@
   FormalRV.Audit.CainXu2026.Semantic.Bindings — the artifact, bound — `prog_env`, `qparmspec_defs`, and the census pin.
 -/
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
-import FormalRV.QParamSpec.QParamBinding
+import FormalRV.QParamSpec.QParam.QParamBinding
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

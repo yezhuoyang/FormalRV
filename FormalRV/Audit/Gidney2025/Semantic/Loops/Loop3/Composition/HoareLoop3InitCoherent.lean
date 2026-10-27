@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3InitFrame
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2InnerInvariant
-import FormalRV.QParamSpec.Hoare.ResetFrameCells
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 
 /-! The parsed initialization on coherent families, with retained scratch. -/
 

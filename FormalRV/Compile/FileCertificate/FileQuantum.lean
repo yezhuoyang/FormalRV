@@ -1,6 +1,6 @@
 import FormalRV.Compile.FileCertificate.FileExecution
 import FormalRV.Compile.FileCertificate.DynamicFileQuantum
-import FormalRV.Compile.Register.CursorDeclaredInput
+import FormalRV.Compile.Register.Cursor.CursorDeclaredInput
 import FormalRV.Compile.FileCertificate.InventoryExecutionProperties
 
 /-! Automatic quantum evidence for complete files with initially unallocated source scratch.

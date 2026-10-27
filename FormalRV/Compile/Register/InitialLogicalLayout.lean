@@ -1,4 +1,4 @@
-import FormalRV.Compile.Register.CursorLogicalLayout
+import FormalRV.Compile.Register.Cursor.CursorLogicalLayout
 
 /-! Generate the initial canonical source mapping from declared data blocks. No ancilla is
 initially allocated. Data coordinates are injective for every positive code dimension k;

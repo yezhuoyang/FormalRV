@@ -1,8 +1,8 @@
 import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
-import FormalRV.QParamSpec.Hoare.Outcomes
-import FormalRV.QParamSpec.Hoare.ExpMeasure
-import FormalRV.QParamSpec.Hoare.Readout
-import FormalRV.QParamSpec.Hoare.ExpMeasureSupport
+import FormalRV.QParamSpec.Hoare.Readout.Outcomes
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
+import FormalRV.QParamSpec.Hoare.Readout.Readout
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureSupport
 
 /-! Actual program stages and their density-semantic composition. Each stage below is
 extracted from the checked source binding. The equality pin fixes all eight statements,

@@ -1,4 +1,4 @@
-import FormalRV.Compile.Register.DisjointLogicalChart
+import FormalRV.Compile.Register.Disjoint.DisjointLogicalChart
 import FormalRV.Compile.Injection.Canonical.CanonicalHelperDiscard
 import FormalRV.Compile.Register.CanonicalPreparationChart
 

@@ -2,7 +2,7 @@
    ppmc.ml — **`.prog` → `.qppm`, IN OCaml.**
 
    Mirrors  FormalRV/Descent/CoherentPPM.lean   (the rules and the emitter)
-            FormalRV/QParamPPM/PauliAlgebra.lean (the commutation decision)
+            FormalRV/QParamPPM/Pauli/PauliAlgebra.lean (the commutation decision)
             FormalRV/QParamPPM/RotMerge.lean     (the Clifford merge)
             FormalRV/QParamPPM/Render.lean       (the printer)
             scripts/emitters/EmitQppmExamples.lean        (the file assembly)

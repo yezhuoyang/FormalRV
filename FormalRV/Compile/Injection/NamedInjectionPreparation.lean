@@ -1,5 +1,5 @@
-import FormalRV.Compile.Execution.PreparationExecution
-import FormalRV.QParamPPM.TPreparation
+import FormalRV.Compile.Execution.Preparation.PreparationExecution
+import FormalRV.QParamPPM.T.TPreparation
 
 /-! The canonical named T/Y service kets are exactly the prepared columns used by the
 existing injection algebra. Normalization and phases are equal, not assumed up to phase. -/

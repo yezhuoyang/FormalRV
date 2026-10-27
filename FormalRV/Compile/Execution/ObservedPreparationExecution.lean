@@ -1,5 +1,5 @@
-import FormalRV.Compile.Execution.PreparationMatch
-import FormalRV.Compile.Execution.PreparationObservation
+import FormalRV.Compile.Execution.Preparation.PreparationMatch
+import FormalRV.Compile.Execution.Preparation.PreparationObservation
 import FormalRV.Compile.Code.EncodingIsometry
 
 /-!

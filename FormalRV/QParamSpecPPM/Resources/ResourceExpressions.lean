@@ -1,5 +1,5 @@
 import FormalRV.QParamSpecPPM.Resources.ResourceUsage
-import FormalRV.QParamSpec.QParamEval
+import FormalRV.QParamSpec.QParam.QParamEval
 
 /-!
 Resource expressions use the existing specification language. Loop counts are differences of

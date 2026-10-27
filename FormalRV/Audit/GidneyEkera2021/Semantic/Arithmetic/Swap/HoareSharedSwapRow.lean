@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareSharedLeafRows
-import FormalRV.QParamSpec.Hoare.CoherentCells
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 
 /-! ★ **THE GE2021 `accYSwapG` ROW FROM GE2021's `cxCascade` ROW.**  GE2021's shared file states

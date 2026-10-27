@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPrepared
-import FormalRV.QParamSpec.Hoare.RecordRelativePlacement
+import FormalRV.QParamSpec.Hoare.Record.RecordRelativePlacement
 
 /-!
 The proposed clause's relative endpoints denote the actual persistent record only at the

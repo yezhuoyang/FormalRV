@@ -1,5 +1,5 @@
 import FormalRV.Compile.Target.SparseReplayCoverage
-import FormalRV.Compile.Execution.ParametricExpansion
+import FormalRV.Compile.Execution.Parametric.ParametricExpansion
 
 /-! Constructed cursor histories for preparation loops with a fixed allocation pitch.
 Every iteration may choose its own species, destination and offset inside the pitch. The

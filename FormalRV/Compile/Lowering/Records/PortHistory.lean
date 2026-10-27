@@ -1,4 +1,4 @@
-import FormalRV.Compile.Execution.GuardedPreparationCursor
+import FormalRV.Compile.Execution.Guarded.GuardedPreparationCursor
 
 /-! Actual active-port histories, newest first. Reserved but skipped preparations contribute no
 bindings. A multi-port delivery writes all its ports; a later partial overwrite changes only

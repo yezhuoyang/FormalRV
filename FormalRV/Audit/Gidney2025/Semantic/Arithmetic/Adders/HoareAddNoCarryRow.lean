@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryChain
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import Mathlib.Data.Finset.Dedup
-import FormalRV.QParamSpec.Hoare.CoherentCells
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 
 /-! `gidneyAddNoCarry`'s placed coherent spectator-framed row (placed form approved 2026-09-29)
 

@@ -52,7 +52,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2StepRow
-import FormalRV.QParamSpec.Basis.MxLCFold
+import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 -- ⚠ for `elab_call_lit_args`: a call's arguments may be replaced by their literalisation, which
 -- is what lets the loop body (args mentioning `u`) meet `gLoop2Step_lower` (stated at literals).
 -- The shared bridge avoids importing the resource derivation of `gOnePrime`.

@@ -1,12 +1,12 @@
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpInputLayout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Contracts.HoareContractChain
-import FormalRV.QParamSpec.Hoare.MeasuringRow
-import FormalRV.QParamSpec.Basis.ReadoutEventFrame
+import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEventFrame
 import FormalRV.QParamSpec.ExprLemmas
 import FormalRV.QParamSpec.Hoare.Semantic
-import FormalRV.QParamSpec.Hoare.ExpMeasureContract
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureContract
 import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
-import FormalRV.QParamSpec.DefEnvCongr
+import FormalRV.QParamSpec.Congr.DefEnvCongr
 
 /-! Terminal measurement admission from the parsed CainXu top guard. The command,
 positive-state lifting rule and measurement-row consumer are the maintained shared ones. -/

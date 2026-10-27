@@ -27,7 +27,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.QParamLayering
+import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.QParamSpec.Hoare.SourceRows
 
 set_option autoImplicit false

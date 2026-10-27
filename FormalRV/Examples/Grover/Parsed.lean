@@ -36,12 +36,12 @@
   expressions are evaluated in ℂ and shown equal to `groverCost`'s ℕ fields.  The one real step is
   `evalF_popcount` (§2), because the shipped file inlines `zeroBits` as a `Σ`.
 -/
-import FormalRV.QParamSpec.QParamBinding
-import FormalRV.QParamSpec.QParamEval
-import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.QParam.QParamBinding
+import FormalRV.QParamSpec.QParam.QParamEval
+import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.Examples.Grover.GadgetSpec
 import FormalRV.Examples.Grover.Depth
-import FormalRV.QParamSpec.QParamLayering
+import FormalRV.QParamSpec.QParam.QParamLayering
 -- ★★★ 2026-08-22: the per-wire release facts for the WHOLE `ensures` band `[0, rec+n)`.  This
 -- import is what lets the `A` column be discharged HERE rather than described here.
 import FormalRV.Examples.Grover.Readout

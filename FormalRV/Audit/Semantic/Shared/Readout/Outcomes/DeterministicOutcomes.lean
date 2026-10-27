@@ -22,9 +22,9 @@
   papers are of that shape; the other three are `Pr[ehGoodPair …] ≥ 1/8`, a genuine probabilistic
   bound over a measurement record, and they need `OutcomesBornBound`'s machinery instead.
 -/
-import FormalRV.QParamSpec.QParamBridge
+import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 
 set_option autoImplicit false

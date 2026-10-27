@@ -35,8 +35,8 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.SpecTripleCallFrame
-import FormalRV.QParamSpec.Basis.CcxLevelBasis
+import FormalRV.QParamSpec.Triple.SpecTripleCallFrame
+import FormalRV.QParamSpec.Basis.Arithmetic.CcxLevelBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

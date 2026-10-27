@@ -50,7 +50,7 @@
     because `GExpr` is ℕ-valued.  The approximate units are therefore not targets.
 -/
 import FormalRV.QParamSpecPPM.Surface.SpecParse
-import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.QParamPPM.ToCirc
 
 set_option autoImplicit false

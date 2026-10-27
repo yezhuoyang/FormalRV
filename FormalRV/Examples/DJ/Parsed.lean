@@ -39,11 +39,11 @@
   those two shapes, so the lane's proof is carried across unchanged rather than rewritten — which
   is the only way a migration of this size is affordable.
 -/
-import FormalRV.QParamSpec.QParamBinding
-import FormalRV.QParamSpec.QParamEval
-import FormalRV.QParamSpec.QParamBridge
-import FormalRV.QParamSpec.QParamLayering
-import FormalRV.QParamSpec.QParamCompose
+import FormalRV.QParamSpec.QParam.QParamBinding
+import FormalRV.QParamSpec.QParam.QParamEval
+import FormalRV.QParamSpec.QParam.QParamBridge
+import FormalRV.QParamSpec.QParam.QParamLayering
+import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.QParamSpec.ExprLemmas
 open FormalRV.QParamSpec
 

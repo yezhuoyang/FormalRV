@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphDensity
 import FormalRV.QParamSpec.Hoare.SourceRows
-import FormalRV.QParamSpec.Hoare.RecordRelativePlacement
+import FormalRV.QParamSpec.Hoare.Record.RecordRelativePlacement
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

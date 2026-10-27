@@ -1,7 +1,7 @@
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFTAdmission
 import FormalRV.Audit.CainXu2026.Semantic.Composition.FrameInEnsures
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTIsometry
-import FormalRV.QParamSpec.Hoare.ResetFrame
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 
 /-! The actual modexp postcondition feeds the coherent IQFT row. Old measurement records
 are retained in the real run and forgotten only in the assertion's comparison. -/

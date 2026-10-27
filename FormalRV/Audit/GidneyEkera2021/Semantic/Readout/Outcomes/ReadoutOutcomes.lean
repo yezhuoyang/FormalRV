@@ -25,9 +25,9 @@
   does not name with `|0⟩`, and the block's own `requires` separates the record band from the data
   band (`∀ i j < N . pBase + (numMults%2)*(wBase-pBase) + i ≠ cb + j`).
 -/
-import FormalRV.QParamSpec.Basis.Readout
+import FormalRV.QParamSpec.Basis.Readout.Readout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.Readout
-import FormalRV.QParamSpec.QParamBridge
+import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.DeterministicOutcomes
 import FormalRV.Examples.MeasAdder.Proof
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMeasuredRailBridge

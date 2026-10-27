@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareIdealOutcome
-import FormalRV.QParamSpec.Hoare.BasisOutcome
+import FormalRV.QParamSpec.Hoare.Basis.BasisOutcome
 import FormalRV.Shor.EkeraHastad.Recover
 
 /-!

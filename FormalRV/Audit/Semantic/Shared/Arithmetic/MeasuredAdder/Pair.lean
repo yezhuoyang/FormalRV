@@ -1,8 +1,8 @@
 import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.Command
 import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.Labels
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
-import FormalRV.QParamSpec.QParamBridge
-import FormalRV.QParamSpec.Hoare.RecordCovariance
+import FormalRV.QParamSpec.QParam.QParamBridge
+import FormalRV.QParamSpec.Hoare.Record.RecordCovariance
 import FormalRV.QParamSpec.Hoare.MixAction
 
 /-!

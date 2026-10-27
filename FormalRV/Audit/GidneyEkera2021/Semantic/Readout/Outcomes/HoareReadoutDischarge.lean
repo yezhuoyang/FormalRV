@@ -1,6 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadoutOutcomes
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
-import FormalRV.QParamSpec.Hoare.ReadoutContract
+import FormalRV.QParamSpec.Hoare.Readout.ReadoutContract
 
 /-! The parsed residue readout contract, including its classical equation and Born outcome.
 The source guard supplies all geometry; the existing loop theorem handles arbitrary spectators. -/

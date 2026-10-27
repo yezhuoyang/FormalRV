@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Runway.HoareRunwayValue
-import FormalRV.QParamSpec.Basis.PhaseBandBasis
+import FormalRV.QParamSpec.Basis.Phase.PhaseBandBasis
 import FormalRV.Arithmetic.Windowed.WindowedArith
 
 /-!

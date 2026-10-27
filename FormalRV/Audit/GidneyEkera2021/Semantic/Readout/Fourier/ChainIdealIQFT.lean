@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead
-import FormalRV.QParamSpec.Basis.CosetReadout
+import FormalRV.QParamSpec.Basis.Coset.CosetReadout
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false

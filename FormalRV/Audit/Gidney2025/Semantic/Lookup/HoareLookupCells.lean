@@ -1,8 +1,8 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupContract
-import FormalRV.QParamSpec.Hoare.BasisSupport
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.PairSupport
-import FormalRV.QParamSpec.Hoare.ResetFrameCells
-import FormalRV.QParamSpec.Hoare.MeasuringRow
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
+import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
 
 /-! The coherent lookup source row at fixed operand values.  The row names every wire on
 entry (spectator scope), so a per-basis consumer reads its cells off the row ONE BASIS INPUT AT

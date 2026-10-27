@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackFootprint
-import FormalRV.QParamSpec.Hoare.RecordNormalization
+import FormalRV.QParamSpec.Hoare.Record.RecordNormalization
 
 /-!
 The actual placed command maps the proposed prepared input to its selected source ket,

@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Hoare.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddSubConsume
 
 /-! Consume the placed subtraction row in the caller's existing label-action

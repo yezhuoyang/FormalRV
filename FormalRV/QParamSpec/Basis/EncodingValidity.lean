@@ -1,5 +1,5 @@
-import FormalRV.QParamSpec.Basis.CosetPrepBasis
-import FormalRV.QParamSpec.Basis.RunwayAddBasis
+import FormalRV.QParamSpec.Basis.Coset.CosetPrepBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.RunwayAddBasis
 
 /-!
 # Finite coset encoding validity

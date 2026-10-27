@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.MeasAdderShared
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareRelClassCore
 import FormalRV.Arithmetic.GateShift
 import FormalRV.QParamSpec.Hoare.PlacedRow
-import FormalRV.QParamSpec.DefEnvCongr
+import FormalRV.QParamSpec.Congr.DefEnvCongr
 
 /-!
 Machine words at a placement. A placed full-register row writes `z % 2^base + 2^base * e(z >> base)`

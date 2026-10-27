@@ -1,6 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwError
-import FormalRV.QParamSpec.Basis.PermutationOverlap
-import FormalRV.QParamSpec.Basis.UniformSupport
+import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
+import FormalRV.QParamSpec.Basis.Probability.UniformSupport
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

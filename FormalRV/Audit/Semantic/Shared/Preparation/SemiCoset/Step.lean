@@ -1,5 +1,5 @@
 import FormalRV.Audit.Semantic.Shared.Arithmetic.ConstCarry.Compare
-import FormalRV.QParamSpec.Basis.MixedEventDistance
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 import FormalRV.Audit.Semantic.Shared.Composition.MixMargAction
 
 /-!

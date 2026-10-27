@@ -1,5 +1,5 @@
 import FormalRV.Compile.Execution.ExecutionMatch
-import FormalRV.Compile.Execution.DynamicFileScope
+import FormalRV.Compile.Execution.Dynamic.DynamicFileScope
 
 /-! The eight-instruction R1 measurement template, before arithmetic printing. The proof covers
 arbitrary code parameters, target operands and allocation bases. Parent extraction uses its

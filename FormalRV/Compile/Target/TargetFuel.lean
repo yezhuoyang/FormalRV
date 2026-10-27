@@ -1,4 +1,4 @@
-import FormalRV.Compile.Execution.GuardedTargetExecution
+import FormalRV.Compile.Execution.Guarded.GuardedTargetExecution
 
 /-! Additional syntax and call budgets preserve every successful independent QEC expansion. -/
 namespace FormalRV.Compile.TargetFuel

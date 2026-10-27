@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
-import FormalRV.QParamSpec.Basis.FourierReadout
+import FormalRV.QParamSpec.Basis.Readout.FourierReadout
 import FormalRV.Shor.EkeraHastad.ModularFourier
 
 /-!

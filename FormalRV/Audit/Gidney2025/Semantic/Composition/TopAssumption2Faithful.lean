@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopAssumption2
 import FormalRV.Shor.EkeraHastad.ModularFourier
-import FormalRV.QParamSpec.Basis.AdaptiveReadout
+import FormalRV.QParamSpec.Basis.Readout.AdaptiveReadout
 
 /-!
 ★★ Faithfulness of the ideal masked mass (finding S2, stage 6: theorem T8).

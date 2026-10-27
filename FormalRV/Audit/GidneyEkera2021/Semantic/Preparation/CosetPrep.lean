@@ -4,7 +4,7 @@ with the existing coset backbone; HoareCoherentPrepRows owns the canonical coher
 -/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Multiplication.MulConst
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.SmallRows
-import FormalRV.QParamSpec.Basis.CosetPrepBasis
+import FormalRV.QParamSpec.Basis.Coset.CosetPrepBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

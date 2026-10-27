@@ -2,8 +2,8 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedNormalization
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.HoareBindings
 import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadoutOutcomes
-import FormalRV.QParamSpec.Hoare.ExpMeasureSupport
-import FormalRV.QParamSpec.Hoare.Readout
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureSupport
+import FormalRV.QParamSpec.Hoare.Readout.Readout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.CosetPrep
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead
 

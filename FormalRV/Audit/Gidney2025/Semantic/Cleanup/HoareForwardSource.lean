@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.MeasAdderShared
 import FormalRV.QParamSpec.Hoare.RangeBasisContract
-import FormalRV.QParamSpec.BlockFieldCongr
-import FormalRV.QParamSpec.DefEnvCongr
+import FormalRV.QParamSpec.Congr.BlockFieldCongr
+import FormalRV.QParamSpec.Congr.DefEnvCongr
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareRelClassCore
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.PlacedWords
 

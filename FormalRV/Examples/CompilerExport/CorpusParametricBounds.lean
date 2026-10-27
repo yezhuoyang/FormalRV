@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.CorpusParametricFixtures
-import FormalRV.Compile.Execution.DynamicFileScope
+import FormalRV.Compile.Execution.Dynamic.DynamicFileScope
 import FormalRV.Compile.Execution.CheckedExecution
 
 /-! Bounds of actual parsed Examples/QParamPPM programs for every parameter valuation.

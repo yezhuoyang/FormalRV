@@ -7,7 +7,7 @@ root. Lake does not track the elaborators' external file reads. The Hoare progra
 imports this module so that the refresh script covers this binding and its consumers.
 -/
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 
 namespace FormalRV.Audit.CainXu2026.ProgramProof

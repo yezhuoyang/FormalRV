@@ -1,4 +1,4 @@
-import FormalRV.Compile.Register.InventoryPhysicalLayout
+import FormalRV.Compile.Register.Inventory.InventoryPhysicalLayout
 
 /-! Derive the finite inventory layout check from bounded, injective virtual placement.
 Every physical coordinate of each code block is included, even outside logical support. -/

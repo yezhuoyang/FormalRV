@@ -1,6 +1,6 @@
-import FormalRV.Compile.Register.LogicalSubsystemObservation
-import FormalRV.Compile.Register.LogicalSubsystemReset
-import FormalRV.Compile.Register.PartialLogicalShadowObservation
+import FormalRV.Compile.Register.Logical.LogicalSubsystemObservation
+import FormalRV.Compile.Register.Logical.LogicalSubsystemReset
+import FormalRV.Compile.Register.Partial.PartialLogicalShadowObservation
 
 /-! Different spectator completions must give the same observation. Sparse source holes
 have their own proof-only zero slots, while existing physical bindings keep their coordinates. -/

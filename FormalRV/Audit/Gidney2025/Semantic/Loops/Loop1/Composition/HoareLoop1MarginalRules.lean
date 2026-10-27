@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Coherent
 import FormalRV.QParamSpec.Hoare.MarginalComposition
-import FormalRV.QParamSpec.Hoare.PreparedFrame
-import FormalRV.QParamSpec.Basis.MixedEventDistance
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 
 /-! Record forgetting and locality for chaining the first loop's source rows. -/
 

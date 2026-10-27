@@ -12,7 +12,7 @@
   Split out of `GidneyEkera2021/ResourceProof.lean` on 2026-08-26; content byte-identical.
 -/
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Leaves
-import FormalRV.QParamSpec.CostEnvCongr
+import FormalRV.QParamSpec.Cost.CostEnvCongr
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false

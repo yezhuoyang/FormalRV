@@ -25,7 +25,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Preparation.HoarePrepLoops
 import FormalRV.QParamSpec.Hoare.SourceRows
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureValues
 import FormalRV.QParamSpec.Hoare.Parsed
-import FormalRV.QParamSpec.Basis.PhaseBandBasis
+import FormalRV.QParamSpec.Basis.Phase.PhaseBandBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

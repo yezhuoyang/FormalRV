@@ -1,4 +1,4 @@
-import FormalRV.Compile.Register.CursorPreparationReplay
+import FormalRV.Compile.Register.Cursor.CursorPreparationReplay
 import FormalRV.Compile.FileCertificate.CursorReachability
 
 /-! Generate quantum local laws from finite source/target checks and reachable cursors.

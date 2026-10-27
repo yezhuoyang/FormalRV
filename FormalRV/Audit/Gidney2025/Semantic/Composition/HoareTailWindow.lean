@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.CxCascade
 import FormalRV.QParamSpec.Basis.BasisAct
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
 /-! The tail copies the same clipped exponent window as gLoop1. The source guard
 admits both calls, and the existing cascade action proves their zero extension. -/

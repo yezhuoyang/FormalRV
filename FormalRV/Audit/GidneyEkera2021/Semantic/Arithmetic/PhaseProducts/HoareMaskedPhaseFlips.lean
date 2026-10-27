@@ -1,6 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup
-import FormalRV.QParamSpec.Hoare.PreparedFrame
-import FormalRV.QParamSpec.Hoare.MeasuredOrder
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredOrder
 
 /-! The coherent masked-phase source row as a universal local Hoare contract.  At spectator
 scope (2026-09-16) the family names every wire — `|z⟩_q[0, dim)` first, the two bands after

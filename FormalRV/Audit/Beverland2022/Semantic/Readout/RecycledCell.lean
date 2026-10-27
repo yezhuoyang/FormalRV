@@ -1,5 +1,5 @@
 import FormalRV.Audit.Beverland2022.Semantic.Bindings.Source
-import FormalRV.QParamSpec.Hoare.ExpMeasure
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 
 /-!
 # The actual Beverland readout suffix

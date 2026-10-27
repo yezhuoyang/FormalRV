@@ -1,8 +1,8 @@
-import FormalRV.QParamSpec.SpecTripleMeasFrame
-import FormalRV.QParamSpec.Basis.MxLCFold
+import FormalRV.QParamSpec.Triple.SpecTripleMeasFrame
+import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 import FormalRV.QParamSpec.CallFrameTwoWindow
-import FormalRV.QParamSpec.SpecTripleConseq
-import FormalRV.QParamSpec.SpecTripleLoop
+import FormalRV.QParamSpec.Triple.SpecTripleConseq
+import FormalRV.QParamSpec.Triple.SpecTripleLoop
 
 /-!
 # Compatibility helpers for prepared and measurement proofs

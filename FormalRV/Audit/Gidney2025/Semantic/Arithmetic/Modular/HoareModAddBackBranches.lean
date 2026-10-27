@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackRecord
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutBranches
-import FormalRV.QParamSpec.Hoare.RecordFrame
+import FormalRV.QParamSpec.Hoare.Record.RecordFrame
 
 /-!
 The flag release selects the actual X-readout branch even when the preceding callee gives

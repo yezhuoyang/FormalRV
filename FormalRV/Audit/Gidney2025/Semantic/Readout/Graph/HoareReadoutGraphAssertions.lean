@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphValues
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSyntax
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphFamily
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
-import FormalRV.QParamSpec.Hoare.BasisToCoherent
+import FormalRV.QParamSpec.Hoare.Basis.BasisToCoherent
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

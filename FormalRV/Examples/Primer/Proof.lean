@@ -20,9 +20,9 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
-import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.QParam.QParamMeaning
 -- ★★★★★★ THE ONE PROOF PATH.  `c_eval_pure_of_basis_action` and its gate corollaries live there,
 -- NOT here — a row that re-derives them is building a second rail.
 import FormalRV.QParamSpec.Basis.Rail

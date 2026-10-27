@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureValues
-import FormalRV.QParamSpec.Hoare.PreparedFrame
-import FormalRV.QParamSpec.Basis.MixedEventDistance
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 
 /-! Retained source interfaces, lowering, geometry and label algebra.
 

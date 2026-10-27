@@ -40,8 +40,8 @@
   `assumes = ensures` pin is therefore FALSE by design and has been replaced; the frame over
   `anzBase`/`addrZone` is now a consequence of the spectator slice `|z⟩_q[0, expWire)`.
 -/
-import FormalRV.QParamSpec.QParamFromProg
-import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.QParam.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false

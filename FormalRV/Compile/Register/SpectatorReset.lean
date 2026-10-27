@@ -1,4 +1,4 @@
-import FormalRV.Compile.Register.EncodedBlockReset
+import FormalRV.Compile.Register.Encoded.EncodedBlockReset
 
 /-! Reset commutes with adjoining an arbitrary spectator operator. This includes the zero
 source shadows used to represent unbound source ports, without a separability assumption on

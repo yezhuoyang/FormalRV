@@ -1,6 +1,6 @@
 import FormalRV.Compile.Passes.Encoding.EncodingInstance
-import FormalRV.Compile.Register.BlockRegisterChecks
-import FormalRV.Compile.Register.BlockRegisterOperators
+import FormalRV.Compile.Register.Block.BlockRegisterChecks
+import FormalRV.Compile.Register.Block.BlockRegisterOperators
 import FormalRV.Verifier.ProofGate
 
 /-!

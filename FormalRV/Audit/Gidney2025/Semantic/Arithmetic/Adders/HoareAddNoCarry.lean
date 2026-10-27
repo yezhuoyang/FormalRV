@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.CarryClean
-import FormalRV.QParamSpec.Hoare.BasisSupport
-import FormalRV.QParamSpec.SpecTripleMeasFrame
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
+import FormalRV.QParamSpec.Triple.SpecTripleMeasFrame
 
 /-! The carry-free measured adder's arithmetic on basis cells, from its maintained mixture
 ledger and the measured-adder arithmetic theorem, and the binding of its parsed row. The row is

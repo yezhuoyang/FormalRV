@@ -42,9 +42,9 @@
   `andChain` agreeing EXACTLY is the control: the corpus is not randomly wrong, it has one wrong
   price, and the gadget hierarchy propagates it.
 -/
-import FormalRV.QParamSpec.QParamBinding
-import FormalRV.QParamSpec.QParamEval
-import FormalRV.QParamSpec.QParamLayering
+import FormalRV.QParamSpec.QParam.QParamBinding
+import FormalRV.QParamSpec.QParam.QParamEval
+import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.Examples.Grover.Parsed
 open FormalRV.QParamSpec
 set_option autoImplicit false

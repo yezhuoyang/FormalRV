@@ -1,5 +1,5 @@
 import FormalRV.QParamPPM.CczTeleport.Kraus
-import FormalRV.QParamPPM.GenericTProduction
+import FormalRV.QParamPPM.T.GenericTProduction
 import FormalRV.QParamSpecPPM.Capsules.ResourceCommutation
 
 /-!

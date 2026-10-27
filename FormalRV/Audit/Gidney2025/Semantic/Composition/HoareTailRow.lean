@@ -11,7 +11,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoarePowerPro
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.ChainUnlookup
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup
-import FormalRV.QParamSpec.Hoare.BasisSupport
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.PairSupport
 
 /-!

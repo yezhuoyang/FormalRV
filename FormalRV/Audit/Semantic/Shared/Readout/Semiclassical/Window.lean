@@ -1,6 +1,6 @@
 import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Cell
-import FormalRV.QParamSpec.Basis.AdaptiveReadout
-import FormalRV.QParamSpec.Hoare.ResetFrame
+import FormalRV.QParamSpec.Basis.Readout.AdaptiveReadout
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 
 /-!
 # A window of semiclassical stages, on a superposition

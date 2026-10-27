@@ -3,9 +3,9 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Cohe
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Locality.HoareLoop1Frame
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.State.HoareLoop1Value
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1LookupAgreement
-import FormalRV.QParamSpec.Hoare.PreparedFrame
-import FormalRV.QParamSpec.Basis.MixedEventDistance
-import FormalRV.QParamSpec.Hoare.BasisSupport
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 

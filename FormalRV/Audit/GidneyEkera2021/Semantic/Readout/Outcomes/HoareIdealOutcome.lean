@@ -1,8 +1,8 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareCosetIQFT
-import FormalRV.QParamSpec.Basis.ExpMeasureReadout
+import FormalRV.QParamSpec.Basis.Readout.ExpMeasureReadout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.Readout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutEvent
-import FormalRV.QParamSpec.Basis.ReadoutEventFrame
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEventFrame
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadoutOutcomes
 import FormalRV.Shor.EkeraHastad.NonzeroSuccess
 

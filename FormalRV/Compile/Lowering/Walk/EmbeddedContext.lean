@@ -1,5 +1,5 @@
 import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringContext
-import FormalRV.Compile.Execution.DynamicReplay
+import FormalRV.Compile.Execution.Dynamic.DynamicReplay
 
 /-! Enter and leave a source embedding without changing ancilla or record namespaces.
 Every replay exit has an entry; an empty input cannot manufacture branch cursors. -/

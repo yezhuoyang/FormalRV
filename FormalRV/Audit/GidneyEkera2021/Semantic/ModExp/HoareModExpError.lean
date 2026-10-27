@@ -1,8 +1,8 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareModExpSupport
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExp
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.PaddingRegression
-import FormalRV.QParamSpec.Basis.PermutationOverlap
-import FormalRV.QParamSpec.Basis.PureEventDistance
+import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
+import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
 import FormalRV.Shor.EkeraHastad.ArithmeticBudget
 /-!
 The complete modular-exponentiation support bound for the actual source loop.

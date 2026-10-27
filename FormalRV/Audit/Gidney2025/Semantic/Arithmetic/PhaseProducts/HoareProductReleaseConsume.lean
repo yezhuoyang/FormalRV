@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductFamilyConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeFamily
-import FormalRV.QParamSpec.Hoare.CoherentFrame
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentFrame
 
 /-! Retain future fresh wires when consuming the local coherent product-release row. -/
 

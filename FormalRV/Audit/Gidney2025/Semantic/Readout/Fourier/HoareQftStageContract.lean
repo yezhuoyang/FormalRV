@@ -1,8 +1,8 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutContracts
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Qft
-import FormalRV.QParamSpec.Hoare.ResetFrame
-import FormalRV.QParamSpec.Hoare.RecordRelativePlacement
-import FormalRV.QParamSpec.Hoare.ResetFrameCells
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
+import FormalRV.QParamSpec.Hoare.Record.RecordRelativePlacement
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 import FormalRV.QParamSpec.Basis.ForgetBasis
 import FormalRV.QParam.Ex1_ParallelH
 import FormalRV.Core.PadAction.PadActionGateEntry.FToVecBridge

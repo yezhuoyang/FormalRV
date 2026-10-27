@@ -161,10 +161,10 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaBands
-import FormalRV.QParamSpec.Basis.CarryTreeBasis
-import FormalRV.QParamSpec.Basis.CarryAddBridge
-import FormalRV.QParamSpec.Basis.CcxLevelBasis
-import FormalRV.QParamSpec.Basis.ReadoutEvent
+import FormalRV.QParamSpec.Basis.Arithmetic.CarryTreeBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.CarryAddBridge
+import FormalRV.QParamSpec.Basis.Arithmetic.CcxLevelBasis
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

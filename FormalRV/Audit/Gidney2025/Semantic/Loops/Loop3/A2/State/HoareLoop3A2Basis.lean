@@ -1,8 +1,8 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Delta
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Condition
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Footprint
-import FormalRV.QParamSpec.Hoare.BasisSupport
-import FormalRV.QParamSpec.Hoare.ResetFrameCells
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 
 /-! Consume both readings of the candidate row to recover a support contract.
 The parent must prove its concrete input and output cell admissions separately. -/

@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopFamChain
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow3
-import FormalRV.QParamSpec.Basis.PureEventSqrt
+import FormalRV.QParamSpec.Basis.Probability.PureEventSqrt
 
 /-!
 ★★★ Completeness of the top's readout (finding S2, stage 6, towards theorem T6).

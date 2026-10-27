@@ -2,7 +2,7 @@ import FormalRV.Shor.ProgramAdapters.BaseComCPTP
 import FormalRV.QParamSpecPPM.Capsules.ConditionalCapsule
 import FormalRV.QParamSpecPPM.Semantics.ResourceLocal
 import FormalRV.QParamSpecPPM.Semantics.LoweringComposition
-import FormalRV.QParamPPM.GenericQuarterChannel
+import FormalRV.QParamPPM.Quarter.GenericQuarterChannel
 
 /-!
 # Observable error

@@ -1,6 +1,6 @@
-import FormalRV.Compile.Register.BlockObservation
+import FormalRV.Compile.Register.Block.BlockObservation
 import FormalRV.Compile.System.Protocol.SystemTensorPermutation
-import FormalRV.Compile.Register.PartialLogicalShadow
+import FormalRV.Compile.Register.Partial.PartialLogicalShadow
 
 /-! Partial trace depends on the selected source wires, not the chosen spectator coordinates.
 Charts may use nested source/resource products; only their exact bit laws are required. -/

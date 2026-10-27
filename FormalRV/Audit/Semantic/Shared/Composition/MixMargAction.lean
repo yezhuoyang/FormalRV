@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Hoare.MixAction
-import FormalRV.QParamSpec.Basis.MixedEventDistance
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
 
 /-!

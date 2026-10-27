@@ -13,11 +13,11 @@
 
   Everything downstream imports this.
 -/
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
-import FormalRV.QParamSpec.QParamBinding
-import FormalRV.QParamSpec.QParamEval
-import FormalRV.QParamSpec.QParamCompose
+import FormalRV.QParamSpec.QParam.QParamBinding
+import FormalRV.QParamSpec.QParam.QParamEval
+import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.Examples.MeasAdder.Resource
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

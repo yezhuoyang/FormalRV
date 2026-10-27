@@ -1,11 +1,11 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTRow
 import FormalRV.QParamSpec.FromProg
 import FormalRV.Audit.GidneyEkera2021.Semantic.Contracts.HoareContractChain
-import FormalRV.QParamSpec.Hoare.MeasuringRow
-import FormalRV.QParamSpec.Basis.ReadoutEventFrame
+import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEventFrame
 import FormalRV.QParamSpec.ExprLemmas
 import FormalRV.QParamSpec.Hoare.Semantic
-import FormalRV.QParamSpec.Hoare.ExpMeasureContract
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureContract
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExpDischarge
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutRow
 

@@ -2,10 +2,10 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExpWriters
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPass
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareLookupAddWriters
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTableContract
-import FormalRV.QParamSpec.SpecTripleSeqBasisWriter
+import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareSourceLayoutValue
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
-import FormalRV.QParamSpec.Hoare.PreparedFrame
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 
 /-! ★ **GE2021's `gMultiplyAddRwLoaded` ROW (one windowed pass of the loaded arithmetic) AS A

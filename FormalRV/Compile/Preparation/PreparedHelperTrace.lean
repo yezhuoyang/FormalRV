@@ -1,4 +1,4 @@
-import FormalRV.Compile.Execution.PreparationObservation
+import FormalRV.Compile.Execution.Preparation.PreparationObservation
 import FormalRV.Compile.Preparation.PreparationStates
 import FormalRV.Compile.Preparation.PreparationPositivity
 

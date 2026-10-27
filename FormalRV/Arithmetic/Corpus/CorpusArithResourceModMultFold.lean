@@ -43,7 +43,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceModAddChain
-import FormalRV.QParamSpec.CostCallLoop
+import FormalRV.QParamSpec.Cost.CostCallLoop
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceModMultFold

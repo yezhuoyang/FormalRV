@@ -1,6 +1,6 @@
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpInput
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateSource
-import FormalRV.QParamSpec.DefEnvCongr
+import FormalRV.QParamSpec.Congr.DefEnvCongr
 
 /-! The actual parsed output tensor and the existing finite-register recurrence.
 The source evaluator and arithmetic recurrence are reused, with no circuit hypothesis. -/

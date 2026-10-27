@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.QParamExpr
+import FormalRV.QParamSpec.QParam.QParamExpr
 
 /-!
 Input presence for approximation bounds in the existing specification expression language.

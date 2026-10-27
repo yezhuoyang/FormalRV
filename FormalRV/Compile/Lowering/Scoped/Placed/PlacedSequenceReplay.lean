@@ -1,6 +1,6 @@
 import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceConditions
 import FormalRV.Compile.Lowering.Scoped.Placed.PlacedMeasurementReplay
-import FormalRV.Compile.Execution.DynamicReplayProducer
+import FormalRV.Compile.Execution.Dynamic.DynamicReplayProducer
 
 /-! Sequence replay propagates readiness of the actual placed allocation bands. This is the
 common proof for nested-region callers and unrelocated root continuations; neither intermediate

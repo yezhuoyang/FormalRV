@@ -40,7 +40,7 @@
   Verify:  `LEAN_NUM_THREADS=2 lake build FormalRV.Audit.Vanilla.ChainCondAdd`
 -/
 import FormalRV.Audit.Textbook.Semantic.Arithmetic.Adders.ChainAdder
-import FormalRV.QParamSpec.SpecTripleCallFrame
+import FormalRV.QParamSpec.Triple.SpecTripleCallFrame
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

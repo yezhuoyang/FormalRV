@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureSteps
-import FormalRV.QParamSpec.Hoare.RecordRelativePlacement
+import FormalRV.QParamSpec.Hoare.Record.RecordRelativePlacement
 
 /-! # `gQftMeasure`'s PARSED COLUMNS, EVALUATED
 

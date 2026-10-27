@@ -1,6 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedLoop
-import FormalRV.QParamSpec.Hoare.MeasuredRange
-import FormalRV.QParamSpec.Basis.MxLCFold
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredRange
+import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 
 /-!
 The source multiplication pass, using the exact loaded-cell channel and the canonical

@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Hoare.Parsed
-import FormalRV.QParamSpec.QParamBinding
+import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.Basis.Rail
 
 /-!

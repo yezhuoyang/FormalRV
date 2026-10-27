@@ -1,8 +1,8 @@
 import FormalRV.Descent.Passes.TraceNormSpec
 import FormalRV.Descent.Passes.Budget.RequestCount
 import FormalRV.Descent.Passes.Budget.RequestBudget
-import FormalRV.QParamSpec.QParamEval
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamEval
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.QParamSpec.Basis.Rail
 
 /-!

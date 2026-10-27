@@ -1,6 +1,6 @@
 import FormalRV.Compile.Preparation.CanonicalPreparation
 import FormalRV.Compile.Register.WireObservationChart
-import FormalRV.Compile.Register.PartialLogicalShadow
+import FormalRV.Compile.Register.Partial.PartialLogicalShadow
 
 /-! Exact bit laws for the independently defined contiguous source reset partition.
 The low and high source wires are spectators; the middle destination is the active port. -/

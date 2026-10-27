@@ -3,7 +3,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogAdmission
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopCompatibility
 import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareReductionAdmission
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareRecordAdmission
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
 /-! Admission of the actual gApproxModexp call. The record slot is rebased once;
 all arithmetic laws are derived from the top .prog guard. -/

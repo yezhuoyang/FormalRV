@@ -1,22 +1,22 @@
-import FormalRV.QParamSpec.Hoare.CoherentPairs
-import FormalRV.QParamSpec.Hoare.BasisToCoherent
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Basis.BasisToCoherent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTFamily
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareLookupAddWriters
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
 import FormalRV.Arithmetic.BitReverseVal
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.CopyWindow
 import FormalRV.QPE.ControlledGates
-import FormalRV.QParamSpec.Hoare.CoherentFrame
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentFrame
 import FormalRV.QParamSpec.Hoare.PairSupport
-import FormalRV.QParamSpec.Hoare.ExpMeasure
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 import FormalRV.QParamSpec.Hoare.MarginalComposition
-import FormalRV.QParamSpec.SpecTripleSeqBasisWriter
+import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
 import FormalRV.Arithmetic.Correctness
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.HoareSharedRelocChains
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.CopyWindow
-import FormalRV.QParamSpec.DefEnvCongr
-import FormalRV.QParamSpec.Basis.CarryAddBridge
+import FormalRV.QParamSpec.Congr.DefEnvCongr
+import FormalRV.QParamSpec.Basis.Arithmetic.CarryAddBridge
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Multiplication.MulConst
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCoherentPrepRows
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.SmallRows
@@ -24,14 +24,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.MaskedPh
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductCoh
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.ChainUnlookup
-import FormalRV.QParamSpec.DefEnvHoldsCongr
+import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTableSource
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.SegCohTransport
 import FormalRV.Shor.MeasuredANDUncompute
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateValue
-import FormalRV.QParamSpec.Hoare.BasisOutcome
-import FormalRV.QParamSpec.Basis.ExpMeasureReadout
-import FormalRV.QParamSpec.Hoare.ReadoutContract
+import FormalRV.QParamSpec.Hoare.Basis.BasisOutcome
+import FormalRV.QParamSpec.Basis.Readout.ExpMeasureReadout
+import FormalRV.QParamSpec.Hoare.Readout.ReadoutContract
 
 /-! Whole-machine contracts, consumed only through their parsed pre/post conditions.
 

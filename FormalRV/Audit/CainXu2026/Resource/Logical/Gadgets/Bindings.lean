@@ -14,9 +14,9 @@
   Everything downstream imports this.
 -/
 import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
-import FormalRV.QParamSpec.QParamBinding
-import FormalRV.QParamSpec.QParamEval
-import FormalRV.QParamSpec.QParamCompose
+import FormalRV.QParamSpec.QParam.QParamBinding
+import FormalRV.QParamSpec.QParam.QParamEval
+import FormalRV.QParamSpec.QParam.QParamCompose
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -1,8 +1,8 @@
 import FormalRV.Compile.Injection.Canonical.CanonicalInjectionAxes
 import FormalRV.Compile.Injection.Canonical.CanonicalInjectionReset
-import FormalRV.QParamPPM.PauliMeasurementChannel
-import FormalRV.QParamPPM.PauliProductResources
-import FormalRV.QParamPPM.GenericQuarterBranch
+import FormalRV.QParamPPM.Pauli.PauliMeasurementChannel
+import FormalRV.QParamPPM.Pauli.PauliProductResources
+import FormalRV.QParamPPM.Quarter.GenericQuarterBranch
 
 /-! Injection algebra laws derived from bounded distinct source axes and a fresh helper.
 These hypotheses concern wire names; none is a supplied quantum operator equation. -/

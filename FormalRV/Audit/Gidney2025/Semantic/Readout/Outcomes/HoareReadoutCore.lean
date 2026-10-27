@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareOutcomes
-import FormalRV.QParamSpec.Hoare.ExpMeasureContract
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureContract
 import FormalRV.QParamSpec.Hoare.Physical
-import FormalRV.QParamSpec.Hoare.BasisSupport
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 
 /-! Universal parsed measurement contracts. Fresh physical records are now part of the
 source assumes column. The existing measured-loop and support proofs supply the semantics.

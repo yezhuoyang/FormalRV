@@ -1,5 +1,5 @@
-import FormalRV.Compile.Register.EncodedResourceReset
-import FormalRV.Compile.Register.EncodedBlockReset
+import FormalRV.Compile.Register.Encoded.EncodedResourceReset
+import FormalRV.Compile.Register.Encoded.EncodedBlockReset
 
 /-! Fresh resource blocks may contain additional logical slots. Rebinding keeps the requested
 joint resource, traces the old source ports and the fresh unused slots, and implements exactly

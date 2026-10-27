@@ -86,7 +86,7 @@ import FormalRV.QParamSpec.PathResolveCheck
 -- deletion of the outdated `GadgetSpec` record.  Imported by `Norm.lean`, so no lane changed.
 import FormalRV.QParamSpec.LoweringDomain
 import FormalRV.QParamSpec.Norm
-import FormalRV.QParamSpec.CostEnvCongr
+import FormalRV.QParamSpec.Cost.CostEnvCongr
 -- ⚠⚠⚠ ADDED 2026-08-25.  `Grover.prog` COUNTED ITS `CZ` AS ONE GATE AND SIX ROWS CARRIED IT.
 -- The parse pins in here are the anti-drift guard: if anyone puts `clifford: 1` back, they go RED.
 import FormalRV.QParamSpec.Placement
@@ -135,16 +135,16 @@ import FormalRV.QParamSpec.Placement
 -- the recursion and a convergence algebra (`Reach`) for `Circ.pevalAt`.
 -- ⚠ ADDED 2026-08-21.  Both files were GREEN but DEAD: they built as standalone targets and
 -- were never in the root graph, so `lake build Exercise` never covered them.
-import FormalRV.QParamSpec.QParamBridge
+import FormalRV.QParamSpec.QParam.QParamBridge
 -- ⚠ ADDED 2026-08-21.  The evaluator arms + popcount, shared by DJ and Grover — one home, so a
 -- second lane does not grow a second evaluator.
-import FormalRV.QParamSpec.QParamEval
+import FormalRV.QParamSpec.QParam.QParamEval
 -- ⚠ ADDED 2026-08-21.  The SECOND parsed obligation column, and the FIRST on the resource rail:
 -- until `FormalRV/Examples/Grover/GroverLegacy.prog` carried a `resource` line, `Meaning.specCostOK` had no
 -- consumer anywhere in the tree, and Grover's R column was VACUOUSLY TRUE (`∀ (k,v) ∈ []`).
 -- ⚠ ADDED 2026-08-21.  `specLayeringOK` — the `R_depth` half of the `resource` column, and the
 -- `resourceIsFullyMeant` gate that keeps the three unbacked keys out of shipped files.
-import FormalRV.QParamSpec.QParamLayering
+import FormalRV.QParamSpec.QParam.QParamLayering
 -- ⚠ ADDED 2026-08-21.  THE GADGETS' OWN SPECS, and the program's `resource` column PROVED FROM
 -- THEM.  Until this file `GroverLegacy.prog` carried ONE spec block, so the three gadgets it DEFINES had
 -- no obligation at all and the program's cost was an unexplained closed form.
@@ -158,8 +158,8 @@ import FormalRV.QParamSpec.QParamLayering
 -- analogue and friends, stated ONCE over arbitrary circuits and blocks.  Owner: "there should be
 -- Meta rule ... such that these rule apply to all Scenario, and the prover doesn't need to invent
 -- a new theorem just for one specific case."
-import FormalRV.QParamSpec.QParamCompose
-import FormalRV.QParamSpec.SpecTripleConseq
+import FormalRV.QParamSpec.QParam.QParamCompose
+import FormalRV.QParamSpec.Triple.SpecTripleConseq
 -- ★★★★★★ ADDED 2026-08-22.  THE CANONICAL PROOF PATH, and the corpus rows proved along it.
 -- `BasisRail` states `Circ → elabAt → toBaseCom → c_eval` ONCE: one rule
 -- (`c_eval_pure_of_basis_action`) with a two-line corollary per gate, plus the ONE way to read a
@@ -170,8 +170,8 @@ import FormalRV.QParamSpec.Basis.Rail
 -- ★★★★★★★★ ADDED 2026-09-01.  THE SEQUENCE RULE FOR A BASIS-WRITER MIDDLE — `weakenPost`+`seqBlind`
 -- chains NO adjacent pair in the corpus (every arithmetic middle is a writer; `hblind` is not
 -- dischargeable for a unitary C2).  Pair-channel side condition, two delete-the-hypothesis controls.
-import FormalRV.QParamSpec.SpecTripleSeqBasisWriter
-import FormalRV.QParamSpec.SpecTripleCallFrame
+import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
+import FormalRV.QParamSpec.Triple.SpecTripleCallFrame
 -- ★★★★★★ 2026-09-03 — THE LOCALITY RAIL the call rule's `hloc`/`hW` go through: `gIn` (the
 --   union-of-intervals window), its family combinators (`ascGate`/`downGate`/the three levels),
 --   the `gateCom (ascGate …) = foldl …` bridge between the two shapes a lowered loop is written
@@ -183,7 +183,7 @@ import FormalRV.QParamSpec.CallFrameTwoWindow
 -- ★ the MEASURING twin of the call rail: `MxStep` (+ `.seq`/`.pureSeq`/`.ofMxLC`),
 --   `specTriple_of_mxStep` and `specTriple_meets_mx`.  Every `CellStep` rule needs
 --   `IsPairChannel`, which a `Com.meas` is not; this is what composes a measuring callee.
-import FormalRV.QParamSpec.SpecTripleMeasFrame
+import FormalRV.QParamSpec.Triple.SpecTripleMeasFrame
 -- Canonical state-predicate rules and retained prepared/measurement compatibility helpers.
 import FormalRV.QParamSpec.Hoare
 import FormalRV.QParamSpec.Hoare.PreparedComposition
@@ -273,11 +273,11 @@ import FormalRV.Arithmetic.Corpus.CorpusArithModMult
 -- `CostCallLoop` re-states `Grover.cost_call_forRange_sum` with `hcell` at the cell's OWN
 -- environment, which is the shape every `<g>_cost` lemma in this tree has; `ModMultFold` is the
 -- first lane to spend it (`maModMultConst`, `maModMultInPlace`, `maMultTargetSwap`).
-import FormalRV.QParamSpec.CostCallLoop
+import FormalRV.QParamSpec.Cost.CostCallLoop
 -- ★★★★★★ THE SELF-RECURSION RULE.  Every loop rule in this tree walks a `forRange`; a whole family
 -- of gadgets (Phaseup, MeasuredSqrtUnlookup, ulGrayWalk, bqTree, and everything downstream —
 -- SEVENTEEN rows, measured) has no loop constructor at all and recurses by calling itself twice.
-import FormalRV.QParamSpec.CostSelfRec
+import FormalRV.QParamSpec.Cost.CostSelfRec
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceModMultFold
 -- ★ THE SECOND LANE ON THE CALL-CELL RAIL, and the FIRST Lean binding of `unarylookup.prog` — it
 -- parsed and was "surveyed" for a year, but no `prog_env` for it existed, so nothing had ever
@@ -337,21 +337,21 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
 -- it mentions no corpus block, and both polarities live here — `CtxAgreeOff` (agreement OUTSIDE a
 -- finite list, §0–§4f) and `CoversOn` / `specTriple_of_agreeOn` (agreement ON a covering list, §5,
 -- which is the one a `<block>_correct` at an ARBITRARY `c : Ctx` needs).
-import FormalRV.QParamSpec.QParamCtxCongr
-import FormalRV.QParamSpec.DefEnvCongr
-import FormalRV.QParamSpec.RenameCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
+import FormalRV.QParamSpec.Congr.DefEnvCongr
+import FormalRV.QParamSpec.Congr.RenameCongr
 
 -- ★★★★★★ THE SEMANTIC **LOOP** RULE.  `QParamCompose` §S/§F gave the semantic column a SEQUENCE
 -- rule and a FRAME lemma; the loop form was missing on that column while the RESOURCE column has
 -- had `SpecCost.unrollAsc`/`unrollAscSum` all along.  That asymmetry is what left every `Loop`
 -- gadget of `Gidney2025.prog` unstatable.  Indexed invariant, symbolic trip count, no unrolling.
-import FormalRV.QParamSpec.SpecTripleLoop
+import FormalRV.QParamSpec.Triple.SpecTripleLoop
 
 -- ★★★★★★ THE FOURTH CONGRUENCE — two artifacts whose blocks differ only in COLUMNS `specTriple`
 -- DOES NOT READ (`requires`, `resource`, `outcomes`, `unit`).  The other three transport a WHOLE
 -- `SpecBlock`, so none of them composes across `Lookup`/`GE2021`'s `unaryQROMSegCoh`, whose
 -- `assumes`/`ensures` agree byte for byte while their `requires` do not.
-import FormalRV.QParamSpec.BlockFieldCongr
+import FormalRV.QParamSpec.Congr.BlockFieldCongr
 
 -- ★★★★★★ THE THREE `Lookup.prog` ROWS, at an arbitrary `c : Ctx`, generic in `d`, `W`, all four
 -- band bases, `posStride`, both slack parameters, the record base, `dim` and the table.

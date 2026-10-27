@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentRange
-import FormalRV.QParamSpec.Hoare.RecordPackedMarginal
+import FormalRV.QParamSpec.Hoare.Record.RecordPackedMarginal
 
 /-! Retained source interfaces, lowering, geometry and label algebra.
 

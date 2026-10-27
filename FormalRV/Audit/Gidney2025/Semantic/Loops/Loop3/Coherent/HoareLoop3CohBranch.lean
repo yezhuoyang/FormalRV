@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohTools
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsChain
-import FormalRV.QParamSpec.Hoare.RecordPackedSequence
+import FormalRV.QParamSpec.Hoare.Record.RecordPackedSequence
 
 /-!
 Record branches carried through a chain of callee rows without framing any callee.

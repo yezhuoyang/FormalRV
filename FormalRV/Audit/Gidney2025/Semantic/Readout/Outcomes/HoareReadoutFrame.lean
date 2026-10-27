@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutContracts
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarry
-import FormalRV.QParamSpec.Hoare.ResetFrameCells
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 
 /-! X-readout locality and retention of the accumulator and carry rails.
 These facts reuse the shared cell frame rule and the maintained readout command. -/

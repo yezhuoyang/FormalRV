@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutCore
-import FormalRV.QParamSpec.Hoare.MeasuredUncompute
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.QParam.Ex1_HBandWires
-import FormalRV.QParamSpec.Basis.ExpMeasureReadout
+import FormalRV.QParamSpec.Basis.Readout.ExpMeasureReadout
 
 /-! Exact record-dependent phases of the existing X-readout loop.
 The uniform Born column is derived from this channel proof in `HoareXReadoutOutcomes`.

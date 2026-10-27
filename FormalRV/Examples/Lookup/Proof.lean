@@ -13,8 +13,8 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.QParamSpec.QParamFromProg
-import FormalRV.QParamSpec.QParamBridge
+import FormalRV.QParamSpec.QParam.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.Programs
 open FormalRV.QParamSpec

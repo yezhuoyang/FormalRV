@@ -37,7 +37,7 @@
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
-import FormalRV.QParamSpec.CostSelfRec
+import FormalRV.QParamSpec.Cost.CostSelfRec
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec

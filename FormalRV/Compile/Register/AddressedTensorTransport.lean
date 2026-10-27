@@ -1,4 +1,4 @@
-import FormalRV.Compile.Register.BlockRegisterOperators
+import FormalRV.Compile.Register.Block.BlockRegisterOperators
 import FormalRV.Compile.Register.PlacedBlockEncoding
 
 /-! Padding and permuting an already addressed Pauli equals direct interpretation at the

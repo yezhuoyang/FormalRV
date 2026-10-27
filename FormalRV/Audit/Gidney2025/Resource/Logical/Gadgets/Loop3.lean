@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.ModAddLeaves
 import FormalRV.Audit.Gidney2025.Resource.Logical.Loop3A2.HoareLoop3A2ResourceArguments
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Qft
-import FormalRV.QParamSpec.CostEnvCongr
+import FormalRV.QParamSpec.Cost.CostEnvCongr
 
 /-! Resource claims for the repaired third loop and the fourth-loop vents. -/
 

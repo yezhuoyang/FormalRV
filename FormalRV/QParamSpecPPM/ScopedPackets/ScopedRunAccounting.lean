@@ -1,5 +1,5 @@
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedRunAllocation
-import FormalRV.QParamPPM.TRecordAllocation
+import FormalRV.QParamPPM.T.TRecordAllocation
 
 /-! Parametric cursor accounting for compact scoped runs. Classical record
 allocation advances three slots for each actual preparation, including reset

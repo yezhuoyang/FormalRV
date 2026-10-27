@@ -41,7 +41,7 @@
 -/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaroChain
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
-import FormalRV.QParamSpec.CostCallLoop
+import FormalRV.QParamSpec.Cost.CostCallLoop
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec

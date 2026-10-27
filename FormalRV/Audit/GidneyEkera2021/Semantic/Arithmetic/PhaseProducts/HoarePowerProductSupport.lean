@@ -1,6 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductCoh
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProductRelease
-import FormalRV.QParamSpec.Hoare.MeasuredOrder
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredOrder
 
 /-! Shared footprints of the maintained power-product compute and release commands. -/
 

@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Specialize
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
-import FormalRV.QParamSpec.Hoare.CoherentFrame
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentFrame
 
 /-! Consume the fourth-step row on a finite coherent caller family by summing its fibers. -/
 

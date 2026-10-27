@@ -1,4 +1,4 @@
-import FormalRV.Compile.Register.InventoryDeliveryModel
+import FormalRV.Compile.Register.Inventory.InventoryDeliveryModel
 import FormalRV.Compile.FileCertificate.DynamicFileStructure
 
 /-! Codespace, positivity and total branch mass for the generated inventory service and

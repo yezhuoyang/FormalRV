@@ -26,7 +26,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.Arithmetic.Correctness
 -- ⚠ for `decodeReg_eq_mod_of_testBit` / `decodeReg_succ_eq`, which `mod_two_pow_succ` below is
 --   derived from rather than re-proved by hand against `Nat.testBit`.
@@ -43,7 +43,7 @@ import FormalRV.QParam.Unitary
 -- list (`QParam.Elab`, `GateLangLower`, `Core.DensitySem`) is already in this file's closure.
 import FormalRV.QParam.Ex1_ParallelH
 -- for `underBinders_mp1`, the ONLY existing way to reason under a block's `∀` prefix.
-import FormalRV.QParamSpec.QParamCompose
+import FormalRV.QParamSpec.QParam.QParamCompose
 -- ★ §8b′ ONLY: `Nat.sub_one_mul_sum_log_div_pow_eq_sub_sum_digits`, which IS Draper's `wn-eqn`
 --   (`Σ_{i≥1} ⌊n/2ⁱ⌋ = n − w(n)`) at `p = 2`.  Checked BEFORE writing an induction: Mathlib has
 --   the arithmetic, so §8b′ builds only the stationary-bound generalisation and the transport.

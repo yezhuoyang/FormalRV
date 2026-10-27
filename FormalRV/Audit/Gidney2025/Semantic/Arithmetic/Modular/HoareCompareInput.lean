@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareCoherentUse
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareCoherent
-import FormalRV.QParamSpec.Hoare.CoherentReindex
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 
 /-! Every admitted coherent input family through the comparator's parsed row.  The row
 (`spec gidneyCompare`, `∀ base < dim . ∀α .` at spectator scope, `HoareCompareCoherent`) names

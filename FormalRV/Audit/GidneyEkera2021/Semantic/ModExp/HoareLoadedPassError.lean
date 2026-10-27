@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedNormalization
-import FormalRV.QParamSpec.Basis.PermutationOverlap
+import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
 
 /-!
 One actual loaded arithmetic pass: its physical action is the same ascending fold

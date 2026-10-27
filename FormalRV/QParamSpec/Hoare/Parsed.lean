@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Hoare
-import FormalRV.QParamSpec.SpecTripleConseq
+import FormalRV.QParamSpec.Triple.SpecTripleConseq
 
 /-!
 # Parsed assertions as Hoare predicates

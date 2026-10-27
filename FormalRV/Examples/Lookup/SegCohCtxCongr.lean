@@ -21,7 +21,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.Examples.Lookup.LookupGeneric
 import FormalRV.Examples.Lookup.SegCohD2Run
 open FormalRV.QParamSpec

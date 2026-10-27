@@ -1,8 +1,8 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.ZeroTable.ZeroTableWitness
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.CosetPrep
-import FormalRV.QParamSpec.Basis.CosetPrepBasis
+import FormalRV.QParamSpec.Basis.Coset.CosetPrepBasis
 import FormalRV.QParamSpec.GateLocality
-import FormalRV.QParamSpec.Hoare.UnitaryFrame
+import FormalRV.QParamSpec.Hoare.Frame.UnitaryFrame
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.Examples.Lookup.SegCohGeneric
 

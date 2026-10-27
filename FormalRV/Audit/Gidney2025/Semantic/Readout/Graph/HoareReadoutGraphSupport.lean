@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Hoare.RecordFrame
+import FormalRV.QParamSpec.Hoare.Record.RecordFrame
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphBasis
 
 set_option autoImplicit false

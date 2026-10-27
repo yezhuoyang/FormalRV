@@ -32,9 +32,9 @@
   `measAdder_corpus_clifford_is_refuted` (§4) is the compiled proof that a verbatim port would have
   been FALSE.
 -/
-import FormalRV.QParamSpec.QParamBinding
-import FormalRV.QParamSpec.QParamEval
-import FormalRV.QParamSpec.QParamLayering
+import FormalRV.QParamSpec.QParam.QParamBinding
+import FormalRV.QParamSpec.QParam.QParamEval
+import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.Examples.MeasAdder.Resource
 import FormalRV.Examples.MeasAdder.Depth
 open FormalRV.QParamSpec

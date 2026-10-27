@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohTools
-import FormalRV.QParamSpec.QParamFromProg
-import FormalRV.QParamSpec.DefEnvHoldsCongr
+import FormalRV.QParamSpec.QParam.QParamFromProg
+import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 
 /-!
 The approved coherent `gLoop3` block, bound from the source: its binders,

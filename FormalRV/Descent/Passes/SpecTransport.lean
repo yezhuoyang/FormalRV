@@ -1,7 +1,7 @@
 import FormalRV.Descent.Passes.Observable.ObsCapsule
 import FormalRV.Descent.Passes.Ground.GroundSource
 import FormalRV.QParamSpec.Hoare.Semantic
-import FormalRV.QParamSpec.Basis.ReadoutEvent
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 
 /-!
 # Specifications transport through an observable capsule

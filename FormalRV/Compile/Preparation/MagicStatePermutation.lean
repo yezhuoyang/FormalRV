@@ -1,5 +1,5 @@
 import FormalRV.Compile.System.Protocol.SystemTensorPermutation
-import FormalRV.Compile.Execution.PreparationExecution
+import FormalRV.Compile.Execution.Preparation.PreparationExecution
 
 /-! Named one-port resources and the joint CCZ ket are invariant under port permutations.
 This permits explicit conversion between tensor ordering and source destination bit ordering. -/

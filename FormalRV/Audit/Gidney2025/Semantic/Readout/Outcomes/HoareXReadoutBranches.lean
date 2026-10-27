@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutInstrument
-import FormalRV.QParamSpec.Hoare.RecordFamily
+import FormalRV.QParamSpec.Hoare.Record.RecordFamily
 import FormalRV.QParamSpec.Basis.BasisAct
 
 /-!

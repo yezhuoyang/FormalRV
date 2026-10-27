@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ScatterBand
-import FormalRV.QParamSpec.Hoare.BasisToCoherent
+import FormalRV.QParamSpec.Hoare.Basis.BasisToCoherent
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 
 /-!

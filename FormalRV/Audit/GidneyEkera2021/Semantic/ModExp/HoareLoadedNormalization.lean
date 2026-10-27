@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedSupport
-import FormalRV.QParamSpec.Basis.UniformSupport
+import FormalRV.QParamSpec.Basis.Probability.UniformSupport
 
 /-!
 The explicit two-coset family has exactly the uniform coefficients and unit norm used

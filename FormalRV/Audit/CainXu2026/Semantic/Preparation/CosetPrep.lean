@@ -14,13 +14,13 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Multiplication.MulConst
-import FormalRV.QParamSpec.Basis.CosetPrepBasis
+import FormalRV.QParamSpec.Basis.Coset.CosetPrepBasis
 import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTRead
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCoherentPrepRows
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoarePreparationRequires
-import FormalRV.QParamSpec.BlockFieldCongr
-import FormalRV.QParamSpec.RenameCongr
+import FormalRV.QParamSpec.Congr.BlockFieldCongr
+import FormalRV.QParamSpec.Congr.RenameCongr
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

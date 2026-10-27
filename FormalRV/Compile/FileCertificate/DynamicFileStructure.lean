@@ -1,7 +1,7 @@
-import FormalRV.Compile.Execution.DynamicReplaySimulation
-import FormalRV.Compile.Register.SignedDelivery
+import FormalRV.Compile.Execution.Dynamic.DynamicReplaySimulation
+import FormalRV.Compile.Register.Signed.SignedDelivery
 import FormalRV.Compile.Preparation.PreparationDeliveryLayout
-import FormalRV.Compile.Execution.DynamicFileScope
+import FormalRV.Compile.Execution.Dynamic.DynamicFileScope
 
 /-! File-level structural production for dynamic execution. This stage generates code and
 replay evidence and validates physical resource bounds. Quantum layout/observation evidence

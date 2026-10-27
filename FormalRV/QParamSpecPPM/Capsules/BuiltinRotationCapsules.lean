@@ -1,6 +1,6 @@
 import FormalRV.QParamSpecPPM.GateDictionary.RzDictionary
 import FormalRV.QParamSpecPPM.Allocator.ContextualAllocation
-import FormalRV.QParamPPM.QuarterRotEncapsulation
+import FormalRV.QParamPPM.Quarter.QuarterRotEncapsulation
 import FormalRV.QParamPPM.JunkForget
 
 /-!

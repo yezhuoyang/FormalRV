@@ -35,7 +35,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 -- ★★ THE RELEASE CALCULUS.  `measurePhase` (§17) is a measure-and-fix-up band, which is exactly
 --    what `FormalRV.Examples.Grover.Readout.ez_recordBandAt` is about.  ⚠ Do NOT re-derive it here — the same import

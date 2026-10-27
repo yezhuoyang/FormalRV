@@ -1,6 +1,6 @@
 import FormalRV.QParamSpecPPM.Capsules.GenericTCapsule
 import FormalRV.QParamSpecPPM.Capsules.GenericQuarterSupport
-import FormalRV.QParamPPM.TResourceComposition
+import FormalRV.QParamPPM.T.TResourceComposition
 
 /-! T-injection support at an exact local boundary. Freshness and locality are derived
 from the actual T resource map, so larger runs need no enclosing channel assumption. -/

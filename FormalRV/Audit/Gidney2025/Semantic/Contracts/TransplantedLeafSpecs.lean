@@ -1,6 +1,6 @@
-import FormalRV.QParamSpec.QParamFromProg
-import FormalRV.QParamSpec.BlockFieldCongr
-import FormalRV.QParamSpec.DefEnvCongr
+import FormalRV.QParamSpec.QParam.QParamFromProg
+import FormalRV.QParamSpec.Congr.BlockFieldCongr
+import FormalRV.QParamSpec.Congr.DefEnvCongr
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProduct
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.QParamSpec.Hoare.Parsed

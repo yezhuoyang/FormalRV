@@ -9,9 +9,9 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
-import FormalRV.QParamSpec.QParamBinding
+import FormalRV.QParamSpec.QParam.QParamBinding
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupWriters
-import FormalRV.QParamSpec.Hoare.PreparedFrame
-import FormalRV.QParamSpec.Basis.MixedEventDistance
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 
 /-! The coherent lookup source row AT SPECTATOR SCOPE (2026-09-16): every wire named on entry,
 every wire but the measured record band named on exit, bound to the actual parsed gadget body.

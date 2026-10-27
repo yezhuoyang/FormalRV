@@ -43,7 +43,7 @@
   an `S` — but this file does NOT decide whether to apply it there.  `mergeRotsAtDepth` takes the
   depth it is allowed to touch, so the caller states it, and `#guard`s below pin both behaviours.
 -/
-import FormalRV.QParamPPM.PauliAlgebra
+import FormalRV.QParamPPM.Pauli.PauliAlgebra
 
 namespace FormalRV.QParamPPM.RotMerge
 

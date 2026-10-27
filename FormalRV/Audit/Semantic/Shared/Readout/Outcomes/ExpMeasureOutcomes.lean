@@ -33,7 +33,7 @@ import FormalRV.QParamSpec.OutcomesBornBound
 import FormalRV.QParamSpec.Hoare.PreparedComposition
 import FormalRV.QParamSpec.Basis.AncillaFreshness
 import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
-import FormalRV.QParamSpec.QParamBridge
+import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.DeterministicOutcomes
 import FormalRV.QParamSpec.Basis.MeasBasis
 

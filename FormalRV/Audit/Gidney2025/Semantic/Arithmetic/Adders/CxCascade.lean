@@ -22,7 +22,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Gidney2025.Semantic.Composition.SemanticProof
-import FormalRV.QParamSpec.Basis.CascadeBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.CascadeBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -1,5 +1,5 @@
 import FormalRV.QParamSpecPPM.Resources.ResourceColumn
-import FormalRV.QParamSpec.QParamEval
+import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpecPPM.Semantics.ApproximateSpec
 
 /-!

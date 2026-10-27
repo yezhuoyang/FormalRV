@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductSourceConsume
-import FormalRV.QParamSpec.Hoare.CoherentPairs
-import FormalRV.QParamSpec.Hoare.BasisSpectator
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Basis.BasisSpectator
 
 /-! Consume the local product-release row while retaining arbitrary future spectators.
 Polarization obtains cross terms from the universal amplitude row. Structural locality

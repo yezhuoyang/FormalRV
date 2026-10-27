@@ -1,4 +1,4 @@
-import FormalRV.Compile.Execution.DynamicFileScope
+import FormalRV.Compile.Execution.Dynamic.DynamicFileScope
 import Mathlib.Data.Finset.Lattice.Fold
 
 /-! Uniform resource schedules for finite parametric loops. Demands may be arbitrary table

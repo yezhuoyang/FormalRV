@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftAdmission
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Approx
-import FormalRV.QParamSpec.DefEnvCongr
+import FormalRV.QParamSpec.Congr.DefEnvCongr
 
 /-! The rows bound the accumulator modulus `trunc`: the mask fits below it
 (`2^maskBits ≤ trunc`), it fits the `f`-bit register (`trunc ≤ 2^f`), and it is at least the

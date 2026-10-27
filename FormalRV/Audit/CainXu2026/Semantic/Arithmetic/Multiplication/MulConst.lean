@@ -22,7 +22,7 @@
 -/
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocAdder
 import FormalRV.QParamSpec.Basis.MeasBasis
-import FormalRV.QParamSpec.Basis.MulConstBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.MulConstBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

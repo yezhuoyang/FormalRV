@@ -1,6 +1,6 @@
 import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapContracts
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Cascade
-import FormalRV.QParamSpec.Hoare.BasisSupport
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.PairSupport
 
 /-! The full-register Gidney2025 `accYSwapG` row (the spectator form of GE2021 and CainXu2026,

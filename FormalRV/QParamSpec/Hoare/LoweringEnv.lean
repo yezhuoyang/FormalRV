@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.CostEnvCongr
+import FormalRV.QParamSpec.Cost.CostEnvCongr
 import FormalRV.Shor.Program.GateLangLower
 
 /-! Final lowering of a ground circuit is independent of the variable environment.

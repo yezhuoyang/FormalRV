@@ -1,5 +1,5 @@
 import FormalRV.QParamSpecPPM.Capsules.QuarterFrameClosure
-import FormalRV.QParamPPM.TResourceComposition
+import FormalRV.QParamPPM.T.TResourceComposition
 
 /-! Resource closure for parametric loops, reusing the existing junk fold. -/
 

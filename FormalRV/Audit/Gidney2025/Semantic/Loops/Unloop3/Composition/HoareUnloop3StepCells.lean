@@ -14,7 +14,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareAdderReadoutChai
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPlacement
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareCoherentUse
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareCoherent
-import FormalRV.QParamSpec.Hoare.CoherentCells
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 
 /-!
 # `gUnloop3Step`: parsed assertions and partial composition

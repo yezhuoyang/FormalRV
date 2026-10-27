@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Basis.RelocAdderBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
 
 /-! Finite diagnostics for the newly exposed arithmetic middle state. The circuits and input
 encoding are the existing separated Cuccaro owners. These checks are not a general proof of

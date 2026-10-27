@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.QParamCompose
+import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.QParamSpecPPM.Semantics.KetStabTransport
 import FormalRV.QParamSpecPPM.Semantics.Approximation
 import FormalRV.QParamSpecPPM.Surface.ErrorInputs

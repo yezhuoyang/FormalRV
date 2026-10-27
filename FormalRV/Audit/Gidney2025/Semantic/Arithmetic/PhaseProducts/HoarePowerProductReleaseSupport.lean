@@ -1,7 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
 import FormalRV.Audit.Gidney2025.Semantic.Contracts.TransplantedLeafSpecs
 import FormalRV.QParamSpec.Hoare.PairSupport
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
 /-!
 Numeric support for the coherent release-row implementation. Numeric facts retain

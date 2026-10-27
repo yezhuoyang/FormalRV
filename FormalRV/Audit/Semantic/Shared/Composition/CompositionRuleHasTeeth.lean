@@ -26,7 +26,7 @@
   ★ The pair is the point — `seqWriter_hpres_is_satisfiable` (upstream) and
   `seqWriter_hpres_has_teeth` (here) bracket the hypothesis from both sides.
 -/
-import FormalRV.QParamSpec.QParamCompose
+import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.TrivialCircuitFailsTheOutcomesColumn
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 import FormalRV.Verifier.ProofGate

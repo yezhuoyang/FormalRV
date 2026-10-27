@@ -97,7 +97,7 @@ import FormalRV.QParamSpec.Core.SpecAst
 -- malformed assertion in a shipped `.prog` was invisible on this rail.
 -- ⚠ NO CYCLE: `QParamParser → QParamAst → QParamExpr → Mathlib`, and none of the three names this
 --   module.  A second ket AST here would be exactly the duplicate rail the one-grammar rule forbids.
-import FormalRV.QParamSpec.QParamParser
+import FormalRV.QParamSpec.QParam.QParamParser
 
 namespace Exercise.Parser
 

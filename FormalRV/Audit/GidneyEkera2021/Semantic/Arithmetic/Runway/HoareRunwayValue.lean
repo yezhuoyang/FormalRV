@@ -1,6 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareLookupAddContract
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
-import FormalRV.QParamSpec.Basis.RunwayAddBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.RunwayAddBasis
 /-!
 The value of the source-authored packed runway addition, using the existing expression
 interpreter and existing relocated-adder fold. The single-piece corollary is the specialization

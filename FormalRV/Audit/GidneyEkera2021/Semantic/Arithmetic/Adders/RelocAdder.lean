@@ -16,7 +16,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
-import FormalRV.QParamSpec.Basis.RelocAdderBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

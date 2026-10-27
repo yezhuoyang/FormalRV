@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Basis.PhaseTablePacking
+import FormalRV.QParamSpec.Basis.Phase.PhaseTablePacking
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProduct
 
 /-!

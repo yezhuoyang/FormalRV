@@ -2,7 +2,7 @@ import FormalRV.Audit.Semantic.Shared.Lookup.FlatQROM
 import FormalRV.Audit.Semantic.Shared.Lookup.PhaseLeaf
 import FormalRV.Audit.Semantic.Shared.Lookup.UnaryReg
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.ParityRelease
-import FormalRV.QParamSpec.Basis.MxLCFold
+import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 
 /-!
 # The measured unlookup with a unary phase lookup

@@ -1,8 +1,8 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeCells
-import FormalRV.QParamSpec.Hoare.CoherentReindex
-import FormalRV.QParamSpec.Hoare.ResetFrame
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 import FormalRV.QParamSpec.Basis.ForgetBasis
-import FormalRV.QParamSpec.Hoare.ExpMeasure
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 
 /-! Consume the parsed coherent cascade row on arbitrary finite amplitude families of the TWO
 BANDS.  The row names every wire (spectator scope); the band marginal of a state is carried

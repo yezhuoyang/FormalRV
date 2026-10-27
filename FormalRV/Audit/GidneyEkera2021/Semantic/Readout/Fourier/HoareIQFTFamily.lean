@@ -1,6 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
-import FormalRV.QParamSpec.Basis.CosetReadout
-import FormalRV.QParamSpec.Hoare.CoherentReindex
+import FormalRV.QParamSpec.Basis.Coset.CosetReadout
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 import FormalRV.Verifier.ProofGate
 
 set_option autoImplicit false

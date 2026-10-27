@@ -13,10 +13,10 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 -- §7's Born column: `recWires` + `bandProj_recWires_support` — the record-band fold both lanes
 -- had written by hand.  Imported for the `outcomes` proof, not for the `specTriple` one.
-import FormalRV.QParamSpec.QParamBridge
+import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.Programs
 -- for `djOracle_lower` — `DJ.prog` `use`s the primer, so its oracle IS the primer's.

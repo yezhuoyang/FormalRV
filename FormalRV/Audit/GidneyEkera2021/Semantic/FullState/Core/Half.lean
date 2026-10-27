@@ -1,7 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.Positions
-import FormalRV.QParamSpec.Basis.ReadoutRecordFrame
+import FormalRV.QParamSpec.Basis.Readout.ReadoutRecordFrame
 import FormalRV.QParamSpec.Basis.RecordStateValidity
-import FormalRV.QParamSpec.Hoare.ResetFrame
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

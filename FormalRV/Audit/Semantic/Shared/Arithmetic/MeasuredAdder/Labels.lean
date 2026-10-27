@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Basis.CarryAddBridge
+import FormalRV.QParamSpec.Basis.Arithmetic.CarryAddBridge
 import FormalRV.Examples.MeasAdder.State
 
 /-!

@@ -4,7 +4,7 @@ import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.ChainOutcomes
 import FormalRV.Descent.Passes.Ground.GroundChannel
 import FormalRV.QParamSpec.Hoare.Semantic
 
-import FormalRV.QParamSpec.Hoare.BasisCover
+import FormalRV.QParamSpec.Hoare.Basis.BasisCover
 
 /-!
 # Textbook Shor: the source row is a contract of the control-eliminated program

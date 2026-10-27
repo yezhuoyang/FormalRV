@@ -3,7 +3,7 @@
 -/
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaBands
 -- ★ the two constant-mask preps, shared with `GE2021.prog`.
-import FormalRV.QParamSpec.Basis.ConstPrepBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.ConstPrepBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
