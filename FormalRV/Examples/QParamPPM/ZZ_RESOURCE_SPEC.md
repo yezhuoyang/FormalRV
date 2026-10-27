@@ -17,16 +17,3 @@ The original 64 bits/us assumption fails: the final two-bit feedback read during
 a 25 ns frame operation requires 80 bits/us under the reservation model. The
 example now explicitly assumes 128 bits/us. This is a provisional engineering
 choice, not a literature value. No magic request runs in this program.
-
-## What was repaired
-
-R2 previously started distinct parent-code extractions concurrently, solely
-because their sites were disjoint. This violated the one-gate machine capacity.
-It now places each distinct parent after its predecessor and delays decoding until
-all parents finish. Symbolic aliases share the existing distinct-parent prefix
-calculation. OCaml controls cover distinct and aliased parents and reject a
-return to the previous chronology inversion.
-
-The shared machine binding also accepts positive explicit cycle metadata other
-than 1 ns, while rejecting a conflicting printed `cycle_ns`. Instruction holds
-remain bound to the machine's nanosecond fields.

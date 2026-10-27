@@ -164,44 +164,15 @@ a source proof for the other 180 rows. The strict same-file parser accepts 233 r
 the 162 resource-only rows lacking `requires`. These are parsing/declaration checks, not 233
 completed quantum proofs.
 
-## Concrete examples
+## Concrete example: Primer `rzLadder`
 
-### Primer `nparH`
-
-`Examples/Primer/NparHPin.lean` now reads the current SSA artifact and also pins the parsed
-source gadget through the existing compiler and `toCircFresh` normalization to the existing
-physical-cell proof. The symbolic loop is retained. `NparHApproximateSpec.lean` checks the
-source/target clauses and obtains the target's zero-error quantum row from the existing exact
-encapsulation proof, including successful lowering and a satisfiable source precondition.
-
-The underlying exact proof models a shared measurement-ladder helper. This work does not turn
-that semantic helper into a proof that every non-data VM allocation follows a fresh SSA policy.
-That resource-allocation obligation must not be inferred from the quantum theorem.
-
-### Primer `rzLadder`
-
-`Examples/Primer/RzLadderCheckedCompilation.lean` is the strict same-file endpoint. Its
-`qppm_compilation_def` reads the target specification and all eight declared obligations from
-`primer.qppm`. `verified` proves their fixed interpretations using the existing source
-theorem, local Rz rule and loop certificate. `artifact_spec` concludes the approximation row
-for the printed target's actual interpretation. `Verified.frame_applied` separately states
-that forgetting the resource wires leaves the corrected source data unchanged.
-
-`Examples/Primer/RzLadderApproximation.lean` reads the actual source gadget and target gadget,
-checks the existing compiler on the symbolic body, and reads the target spec directly from
-`Examples/Primer/primer.qppm`. Its existing obligation is:
-
-```text
-ensures ... within ||.|| <= (n·synthEps[j+1])
-```
-
-The demonstrator uses the truncation policy already discussed in `SynthError.lean`: implement
+The demonstrator uses the truncation policy already discussed in `Surface/SynthError.lean`: implement
 an opaque requested rotation by `nop`. `QParamPPM/Synthesis.lean` supplies only these opaque
 leaf implementations and then calls the existing `ppmDenote`. It preserves the enclosing
 loop, calls, bounds, and parameter expressions. It is an explicit policy-relative
 interpretation; this does not assert that an external production synthesizer uses truncation.
 
-`RzDropApproximation.lean` proves the local estimate from the actual `BaseUCom.Rz` matrix and
+`Examples/Primer/RzDropApproximation.lean` proves the local estimate from the actual `BaseUCom.Rz` matrix and
 the existing `Descent.ApproxError.rotationMat_sub_one_norm_le`, proves the necessary channel
 contraction, and composes it with the clean-loop theorem. The source command in the result is
 the existing `ExB.rzChainCom`, so `CorpusPrimer.rzLadder_correct` is used directly.
@@ -211,67 +182,9 @@ For source angle `−π/2^j`, the density-channel budget is `n · 2|−π/2^j|`.
 two and the exponent shift are checked in Lean. This binding should not be confused with the
 older scalar/unitary `SynthError.synthEps` bound.
 
-The final theorem has successful source and policy-relative target denotations as conclusions,
-together with source and target quantum specifications. It is parametric in `n`, `j`, the
-data-wire address, and register dimension. The local channel theorem covers every full-register
-input matrix, including entangled spectators. The parsed precondition is separately exhibited
-at `n=1, j=3`, with a positive error budget. A further control proves that this admitted instance
-changes the plus-state density, so it has nonzero semantic error. The policy consumes no auxiliary
-resources.
+## Reverse calls
 
-`Examples/Primer/RzLadderCertificate.lean` additionally derives the actual parsed target row
-through `StructuralCertificate.Derivation.sound`: its only semantic leaves are single
-`Rz`-to-`skip` rules, and its loop case constructs the parent error from those leaves. It
-does not assume the completed ladder bound.
-
-`Examples/Primer/RzLadderPendingCertificate.lean` now instantiates the production pending
-compiler endpoint itself. `RzDictionary.ideal_rz` proves the actual symbolic gate recipe,
-including basis reversal and cancellation of its global phase. Its single-rotation truncation
-certificate closes each body run. `Certificate.forRange` derives the ladder's error with both
-actual compiler passes present; empty incoming and outgoing runs add no error. The combined
-`certified_compilation` theorem invokes `PendingCertifiedSpec.compiler_correct`, supplies the
-actual source and allocator pins, and concludes both raw and printed target denotations, the
-derived full-register approximation, the reused source row, and the parsed target row. No
-whole-ladder approximation theorem is used. Parameters `dim`, `q`, `n`, and `j` remain arbitrary
-subject to `q < dim`; in particular the proof includes zero-trip loops.
-
-### Repaired call capture and its negative control
-
-`Audit/CompilationApproximation_2026_09_05/CallCapture.lean` retains the former defect as an
-explicitly named legacy fixture:
-
-```text
-g(k) := for i in [0,2) { X(k) }
-caller environment: i = 3
-call g(i)
-
-source elaboration: X(3); X(3)
-legacy target:      X(0); X(1)
-repaired target:    X(3); X(3)
-```
-
-The repaired production substitution avoids capture and preserves binder shadowing. The existing
-inliner also protects symbolic placement offsets. A further source bug was repaired:
-`Circ.instantiate` froze arguments but not a caller's placement map, so a callee's loop could
-capture that offset. It now freezes free map parameters in the caller environment too.
-
-The negative fixture proves the old quantum channels differ. Separate positive regressions pin
-the repaired source elaborator, target inliner, allocator and `BaseCom` interpretations, then
-prove channel equality for arbitrary caller wire values and dimensions. The concrete zero-error
-identity-junk obligation now succeeds.
-
-This example has no ancillas, records, measurements, or synthesis. The `X` frame is actually
-applied by the allocator. Freshness constraints and local frame correction therefore do not
-remove the mismatch. Local gate correctness alone cannot prove an unrestricted call theorem.
-
-The second substitution discrepancy, `g(k) := for k in [0,2) { X(k) }` called with `g(3)`, is
-also repaired. See `Audit/CompilationApproximation_2026_09_05/CallRepair.md` for the exact source
-call-step theorem migration: their placement equations now name the frozen map instead of
-reasserting the demonstrated bug.
-
-### Reverse calls
-
-`ReverseGadgets.lean` materializes each demanded inverse from the reversed **source** body
+`Surface/ReverseGadgets.lean` materializes each demanded inverse from the reversed **source** body
 before local lowering. The PPM inliner resolves its exact `!rev!` name; reversing a lowered
 measurement/preparation sequence is not a source inverse. The Lean reader now parses
 `uncompute g(...)` as that marked name, retaining placement and subsequent instructions.
@@ -377,73 +290,6 @@ The new proof modules use no `sorry`, custom axioms, or `native_decide`. Entry-p
 checks are included in the Lean files. Rebuild the targeted example modules after refreshing
 external-file parse dependencies: Lake does not automatically track `.prog`/`.qppm` reads.
 
-## Earlier capsule validation on 2026-09-05
-
-This section records the earlier checkpoint. The semantic extension and later corpus checks
-supersede it; current results and scope are in
-[SemanticTransfer.md](../Audit/CompilationApproximation_2026_09_05/SemanticTransfer.md) and
-[PROGRESS.md](../Audit/CompilationApproximation_2026_09_05/PROGRESS.md).
-
-The combined audit entry point is:
-
-```text
-lake build FormalRV.Audit.CompilationApproximation_2026_09_05.Verification
-```
-
-It imports the compiler and local-rule proofs, both signs of generic quarter/T capsules,
-their data-frame closure theorems, the strict same-file Primer proof, substitution regressions,
-and parser refusal controls. The final integrated build passed **3921 jobs**
-(`verification-final-build.log`), with standard-axiom checks at the public proof endpoints.
-The preceding 3913-job checkpoint is retained in `verification-build.log`.
-
-Targeted Lake builds pass with `LEAN_NUM_THREADS=2`. The strict same-file specification proof,
-source dictionary and initial physical library were checked together (3879 jobs):
-
-```text
-lake build FormalRV.Examples.Primer.RzLadderCheckedCompilation \
-  FormalRV.QParamSpecPPM.MeasurementCapsule \
-  FormalRV.QParamSpecPPM.FrameDictionary \
-  FormalRV.QParamSpecPPM.XRotationCapsules FormalRV.QParamPPM.TInjectionPin
-```
-
-The log is `Audit/CompilationApproximation_2026_09_05/checked-final-build.log`. The supported
-source dictionaries and general T branch/preparation/reset proofs were also integrated
-(3854 jobs, `gate-t-integration-build.log`):
-
-```text
-lake build FormalRV.QParamSpecPPM.GateDictionary \
-  FormalRV.QParamPPM.GenericTPhysical FormalRV.QParamPPM.FrameResourceSupport
-```
-
-The generic T capsule's four public entries passed direct main Lean checks
-(`generic-t-capsule-main.log`). Its resource/prefix/allocation dependencies passed an integrated
-3875-job build (`t-resource-allocation-integration-build.log`). The generic quarter library
-passed 3861 jobs (`generic-quarter-capsule-main.log`). The shared
-frame/conditional/record/strong-closure library passed 3859 jobs
-(`local-capsule-integration-build.log`). The earlier source/call integration passed 3815 jobs
-(`call-repair-main-build.log`), and the
-strict parser/library integration passed 3847 jobs (`checks-library-build.log`). Direct Lean
-checks additionally cover `GenericFrameCapsule`, `ConditionalCapsule`, `TRecordAllocation`
-and `QuarterFrameClosure`. Exported proof gates accept only standard axioms.
-
-`checks-artifacts-final.log` records 22 artifacts with 395 complete declaration sets.
-`checks-clause-transfer-final.log` records exact preservation of source clauses for all 395
-units. `checks-strict-spec-final.log` records 233 strict parses and five refused negative
-controls, with 162 resource-only rows still refused. `ocaml-final-calls.log` records passing
-call/reverse/substitution regressions; `ocaml-final-corpus.log` records 22 byte-identical
-fresh OCaml compilations, zero differences and zero refusals.
-
 Start at `PendingCertifiedSpec.compiler_correct` for the general compiler endpoint and
-`PendingCertifiedSpec.spec_of_certificates` for source-spec reuse. For a completed parsed
-example, use `RzLadderCheckedCompilation.artifact_spec`. The same-file obligation interpretation
-is `CheckedCompilation.Verified.sound`, and its separate data-marginal endpoint is
-`Verified.frame_applied`. These entry-point axiom audits report only `propext`,
-`Classical.choice`, and `Quot.sound`.
-
-This targeted validation does not claim that all unrelated examples or the unchanged false
-DJ raw-syntax theorem build.
-
-
-## Source-to-target semantic extension
-
-The compiler now transports quantum postconditions, classical equations, and outcome probabilities with explicit approximation bounds. Start at [SemanticTransfer.md](../Audit/CompilationApproximation_2026_09_05/SemanticTransfer.md) for the combined theorem, same-file probability syntax, checked examples, and remaining scope limits.
+`PendingCertifiedSpec.spec_of_certificates` for source-spec reuse. The same-file obligation
+interpretation is `CheckedCompilation.Verified.sound`.

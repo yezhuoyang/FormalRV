@@ -6,7 +6,7 @@ Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 
 This component uses the exact code from `Audit/Resource/PaperInputs/GE2021/program.qec` and
-the unchanged component machine. `compiler/test/ge2021_round.ml` emits its inputs; the
+the unchanged component machine. `compiler/tools/ge2021_round.ml` emits its inputs; the
 production `qec_sys` compiler emits `round.sysprog`. Both active extraction and idle
 maintenance in the real GE2021 readout use this `surfaceRound` implementation.
 

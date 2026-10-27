@@ -153,7 +153,7 @@ dune runtest --root ftq_vm/ocaml
 lake build FormalRV.Examples.LocalGadgetScaling.IndexCancellation FormalRV.Examples.LocalGadgetScaling.LastUseOutputs FormalRV.Examples.LocalGadgetScaling.ClockOutputs
 ```
 
-`compiler/test/profile_lowering.ml` reports phase timings without writing paper artifacts.
+
 Set `FORMALRV_PROFILE=1` for per-gadget R2 diagnostics. Its default code, when the input omits a
 code declaration, is explicitly reported as diagnostic surface distance 3. The supplied example
 machine is not an authenticated specification for any of the audited papers.

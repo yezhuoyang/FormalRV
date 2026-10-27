@@ -2,7 +2,6 @@
 
 The one-page map a fresh agent (or reviewer) reads **first**. It states the layers, the allowed
 dependency directions, and the frozen boundaries. Detail lives in
-[REFACTOR_PLAN_SPEC_DRIVEN.md](../history/refactoring/REFACTOR_PLAN_SPEC_DRIVEN.md) (the migration plan) and
 [GLOSSARY.md](GLOSSARY.md) (the controlled vocabulary). Headline theorems are indexed in
 [API_INDEX.md](API_INDEX.md); paper claims in `claims.yaml`; known debt in `docs/maintenance/TECHNICAL_DEBT.md`.
 

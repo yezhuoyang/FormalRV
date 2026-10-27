@@ -55,6 +55,6 @@ That command uses the **paper-root** QEC and current machine/contracts, not this
 
 The September 15 text-reader audit ran direct-reader tests and small canonical-surgery regressions (surface d=3, Steane and five-qubit codes) with a Python driver and the Python VM. It was tied to a **33-gadget snapshot** of the source; the catalog's `program.qec` currently contains **45 gadgets**, read through the shared stage reader. The driver and its record are not kept, and no current command reproduces its figures.
 
-Later preparation records replaced the September source with straddled/partial exponent windows, per-bit inverse-QFT readout, Ekerå offset reduction, shared address workspace and record-parity unlookup. The [generation report](../../Reports/GENERATION_STATUS.json) and paper resource reports retain their own dates and hashes. A source or compiler change requires a new check; an old `PASS` does not transfer automatically.
+Later preparation records replaced the September source with straddled/partial exponent windows, per-bit inverse-QFT readout, Ekerå offset reduction, shared address workspace and record-parity unlookup. The generation report and paper resource reports retain their own dates and hashes. A source or compiler change requires a new check; an old `PASS` does not transfer automatically.
 
 </details>

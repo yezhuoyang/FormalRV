@@ -559,19 +559,10 @@ listed above remain open.
 
 ## Specifications in the existing DJ system artifact
 
-The user's requested `FormalRV/Examples/DJ/DJ.sysprog` now directly contains the machine,
-factory, whole-program and all fourteen named gadget specifications. It also states the
-small witness `theta=0, phaseNum=0, phaseDen=1, n=2, a=1`. The machine retains the actual
-compiler-default test timings in the existing schedule, rather than attaching incompatible
-RSA-profile latencies. Its capacities are provisional: 9,739 physical qubits, one factory,
-one gate, five decoders, 64 bits/us and 16 qubits/us. Factory workspace is the emitted 91 tiles
-of nine physical qubits, with a separate nine-qubit output and assumed internal reservations.
-
-The whole-program target of 9,739 qubits and one second, and thirteen gadget targets of
-9,739 qubits and 100 ms,
-are authored obligations, not proven bounds. No instructions,
-timestamps, or quantum semantics were changed to insert specifications. See SYSTEM_SPEC.md
-in the DJ folder.
+The saved `FormalRV/Examples/DJ/DJ.sysprog` contains the machine block and a `spec factory`
+contract, but no program or gadget resource specification and no parameter witness; the VM
+rejects it with `missing required declarations: spec program`. Its current obligations are in
+[the DJ system specification guide](../Examples/DJ/SYSTEM_SPEC.md).
 
 ## Compiled resource corpus
 
@@ -1165,90 +1156,3 @@ the final focused three-test audit also passes after text normalization and the 
 gate-count/frame-latency controls. The Lean reader requires the compiler's double-space
 field separators; fixtures now use that canonical format. Production compiler and
 VM implementations are unchanged in this checkpoint.
-
-## Local mixed ordering and paper input review (2026-09-12)
-
-The actual sparse files declare one billion
-inactive ancilla identities and four live data qubits. The five focused VM tests pass, including an
-entangled shifted input and a detected wrong-offset result.
-
-The user has redirected further work to the three paper programs, starting from their
-QEC and machine inputs. The legacy paper
-snapshots are not the correct architecture implementations: they retain surface d=3
-and provisional machines. In particular, the Cain–Xu time-efficient point leaves
-concrete code blocks unspecified, and its logical parallelism/five factory blocks
-cannot be copied as physical service slots. Direct QEC text compilation, the required
-heterogeneous protocols, complete gadget contracts and paper resource proofs remain
-the active work. The stopped old QPPM regeneration produced no accepted paper output.
-
-## 2026-09-12: direct QEC text and actual paper-distance component audit
-
-Added compiler/bin/qec_sys.ml and strict Qec_text_input: supplied code declarations,
-parameters, bounded program/gadget signatures, extraction/readout/decoding, loops,
-and calls enter R2 directly without QPPM/R1 or code substitution. The accepted text
-fragment is explicitly limited; unsupported merged/heterogeneous/ownership/guard
-forms and legacy summaries are errors. Machine inputs and named program/all-emitted-
-gadget contracts are mandatory, even after scheduler expansion fallback. Refusal
-preserves existing output; concurrent source/target changes are checked before replacement.
-
-Generated and directly compiled one/two-round components using Gidney25 d25,
-GE2021 d27, and CainXu26 cultivation surface d7. Machines distinguish paper capacities
-from explicitly assumed primitive timings/bandwidths. Independent VM matches hand
-bounds: d25 626 qubits / 1261000 or 2512000 ns; d27 730 / 2144000 or 4276000 ns;
-d7 50 / 96400000 or 191800000 ns. Ancillas are released; all files have machine,
-gadget and program specifications. These are components, not whole algorithms,
-factories, heterogeneous architectures, or achieved paper cycle times.
-
-Sensitivity tests independently reduce all six used capacities and lengthen all six
-used primitive latencies. CLI controls reject damaged code, missing units, missing
-program/helper contracts and unsupported text without replacing output. Existing
-stabilizer regression checks passed 128 pullbacks, 1868 preserved observables and
-392 rejected circuit mutations; scalar-scope controls include 100000 calls.
-
-Concrete remaining limits: OCaml resource_schedule's 4096-node expansion fallback
-retains sequential d25/d27 schedules. Lean successfully round-trips the 10422-line
-d25 SysProg but its source-completion prerequisite at fixed fuel 4096 is false;
-certificate construction stops, and no resource theorem is claimed. See
-FormalRV/Audit/Resource/PaperInputs/components/{README.md,LEAN_PROBE.json}.
-Full paper resource certificates remain 0/3. The next local proof task is long
-helper admission/composition; the next compiler tasks include complete canonical
-QEC text reconstruction, heterogeneous code/protocol lowering and local scheduling.
-
-## 2026-09-12: local scheduling and explicit two-sided resource claims
-
-The direct QEC CLI now requires program qubits_min/runtime_min alongside the upper
-qubits/runtime fields, with explicit units. QParamSpecSys reads the same named
-clauses. The independent VM checks causal/work evidence and refuses unsupported minima.
-
-Resource_schedule now uses a ready queue, a service-event sweep, cached local call
-summaries, and a 200000-node local safety bound. Generated extraction helpers are
-scheduled under both machine supply and their own authored service reservations;
-callers retain opaque exclusion/reservation and use the resulting helper spans.
-The 100000-instruction causal-chain regression and 26 scheduler cases pass.
-
-VM testing exposed and fixed route-bundle invalidation across otherwise independent
-quantum streams, including after source release. The d3 compiled parallel schedule
-now passes the VM at 16725 ns / 17 physical qubits.
-The focused CLI/VM suite
-passes 17 tests; a negative route mutation is rejected independently.
-
-The d25 fast component uses the baseline code/machine with larger gadget reservations.
-VM result: 212175 ns / 1133 peak qubits, compared with 1261000 ns / 626 before; routing
-work lower 189000 ns. These remain engineering-assumption component results.
-The fixed 4096 Lean traversal limit is replaced by source-derived cached numeral fuel,
-with all original kernel admission equations retained. A full d25 proof attempt was
-stopped after 756 seconds near 8 GB working memory without producing a certificate.
-Large local proof construction and automatic caller composition remain unresolved;
-the faster VM result is not a Lean theorem. Full paper resource proofs remain 0/3,
-and universal QEC/SSA correctness is not claimed by these resource certificates.
-
-Further profiling closed source loading: SharedSource reflects the identical parsed
-tree into bounded transparent constants. Definitional-equality tests for long d7
-helpers and parametric nested calls/loops pass with no axioms. The d25 fast listing
-loads with a Lean memory limit of 3000 MB; the canonical resource command now uses
-this reader. The full proof still
-fails earlier than physical admission: isolated SourceCompletion.check exceeds the
-kernel memory limit even with cached literal timing/budget tables linked to the text.
-No large certificate is accepted. Mixed opaque calls plus primitive routing retain
-their input order until route-protocol summaries are available; resource summaries
-alone do not authorize guessing private route state.

@@ -7,8 +7,8 @@ It fixes two of the five identified paper-point entry conflicts on top of the
 unchanged while other tasks build their source-bound proofs. **No full-paper
 resource admission or new formal proof is claimed.**
 
-The primary source is the local paper's `eh_rsa` function in
-[`estimate_costs.py`](../../../../../Library/1905.09749/source/anc/estimate_costs.py):
+The primary source is the `eh_rsa` function in `anc/estimate_costs.py` of the paper's source
+(arXiv:1905.09749):
 `ehM=1023`, `ehL=1003`, `nA=ehM+ehL=2026`, and `nE=ehM+2*ehL=3029`.
 The audit extracts these values from that function, and records its SHA-256.
 The lookup width stays five; this repair does not round either register length.

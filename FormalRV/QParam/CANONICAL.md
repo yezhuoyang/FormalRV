@@ -80,8 +80,7 @@ Two independent facts, both shipped:
 > lowering*, reached by `straightLine_collapses`. Nothing already proved on `Gate` is reproved.
 > `Circ.toGate` and `Circ.toGate!` remain **LEGACY** — they are the *total* variants, and totality
 > is the vacuity generator, not the `Gate` IR. ⚠ **CORRECTION 2026-08-13:** only `toGate!` was
-> retirable (zero consumers; deleted). `Circ.toGate` has **174 code uses in 19 live files** — see
-> the re-graded §E.
+> retirable (zero consumers; deleted). `Circ.toGate` remains in use and is a migration, not a deletion.
 
 ### 0.3 `Circ.elab` — ✅ DELETED 2026-08-13. It had zero consumers. (Analysis below stands.)
 
@@ -456,62 +455,6 @@ point cannot be a wrapper over `costSymN`: it needs a schedule, and a schedule n
 node plus a disjointness/`Nodup` rule. `WiresFootprint` supplies the wire side; the layering does
 not exist. ⚠ `SPEC_NORM.md` §4 makes depth mandatory in every `R` line, so **every R-spec in the tree
 is currently incomplete on its depth clause**.
-
----
-
-## §E. WHAT THE PATH RETIRES
-
-⚠ **EXECUTED / RE-GRADED 2026-08-13.** Now: **39** allowlist entries, checker EXIT=0,
-`ALLOWLIST_BUDGET = 39` (budget lowered to the exact count — the free slot is gone, so a new rail
-is a violation the moment it is written). Tier 0 and half of Tier 1 landed; the OTHER half was
-**refuted by a comment-stripped census** and is re-graded below. Retirement counts in this file
-were produced by a grep that could not tell a docstring from code; the census script is
-`scratchpad/refcheck.py` (strips `--` and nested `/- -/`, preserves line numbers).
-
-### TIER 0 — ✅ DONE (1 entry, −1)
-
-| entry | outcome |
-|---|---|
-| `Elaborate::Circ.elab` | ✅ **DELETED** 2026-08-13, with `Elaborate.Instr`, `Instr.operands/shiftQ/rev?`, `optAll`, `elab_H_band` and its §5.1/§5.2 guards. `elab_H_band` is superseded by `Ex1_ParallelH` (same ∀-base band statement, and it REACHES A STATE: `hBandCom_makes_uniform`). ⚠ The file was **NOT** deleted: `Circ.measSlots` and `Circ.cifSlotSafe` (the `cif`-re-coherence guard, with positive AND negative controls) live there, return `List Nat`/`Bool`, are not rails, and were not licensed. `Elaborate.lean` is now `git add`-ed and **imported from `FormalRV.lean`**, so its 12 `#guard`s run in CI for the first time. |
-
-### TIER 1 — ⚠ ONE DONE, THREE REFUTED (was "4 entries, small migration")
-
-| entry | re-graded verdict (census 2026-08-13) |
-|---|---|
-| `GateLang::Circ.toGate!` | ✅ **DELETED**, −1. Census found **1** hit repo-wide: its own definition. "6 files" was doc-comment noise. |
-| `GateLang::Circ.toGate` | ❌ **REFUTED — NOT retirable, and the count was wrong.** **174 CODE uses in 19 live files**, not "28 files" of prose: `CircGateBridge.applyNat_eq_toGate` (28), `ProgramAdapters/Equiv` (48), `Descent/CtrlElim` (44), `GE2021/QROM/LeafBridge` (12), the Coset/Runway/Adder anchors, `LibraryAnchor`, `SpecTransplant`, `Descent/OracleFaithful`. This is a **migration**, not a deletion — and `Ex4_CtrlInvEmbed` §A.1's five refutation theorems must therefore SURVIVE, since they refute a rail that is still live. |
-| `DenoteU::denoteU` | ❌ **REFUTED — `circUnitary?` does NOT cover it.** `denoteU` is not a plain `Circ → BaseUCom` extractor: it is the Shor-skeleton reading (`matchShorProgram` / `splitMeasure` / Born sum) that the **vanilla capstone chain runs on**. Deleting it breaks `VanillaFactoring.denoteFactorU` → `shorProgram_factors_N` (★ "the FROZEN PROGRAM factors N"), `VanillaRelaxed.shorProgram_succeedsU_relaxed` / `shorProgram_succeeds_at_15` (★ the odd-modulus canary), and `VanillaManifest.vanillaManifest_holds` / `_witness` — all `#verify_clean`-gated. |
-| `DenoteU::denoteProbU` | ❌ **REFUTED — same chain.** 59 code hits in 4 files; 3 of them outside `DenoteU.lean`. What `circUnitary?` retires is the *missing `Com → BaseUCom` extractor* that was `denoteU`'s excuse for existing — not `denoteU`'s Shor-specific scoring. The honest replacement is: restate the vanilla capstones on `circUnitary?`, THEN delete. That work is not done. |
-
-### TIER 2 — retirable by MERGE, blocked on a named lemma or a named decision (11 entries)
-
-`Circ.applyNat`, `Circ.denote`, `Circ.runAt`, `Circ.runOn`, `Circ.runOn?`, `Circ.runOnC`, `dSem`,
-`dSemR`, `toEGate`, `toBaseComFF`, `forRangeChannel`.
-
-* `applyNat` (79 files) is subsumed by `straightLine_collapses` + `uc_eval_toUCom_acts_on_basis`.
-  Large but mechanical.
-* ⚠ **The `runAt` family is BLOCKED on a design decision, not on a proof.** `runAt` does **not**
-  shift a classical slot under `.embed`; `toBaseCom` **does** — same program, slot **2** vs address
-  **7**, proved in `FormalRV/Shor/ProgramAdapters/SignedSlotConvention.lean`
-  (`the_two_rails_name_the_same_conditional_differently:89`,
-  `the_frozen_program_is_in_the_hazard_zone:117` — the frozen program has four non-zero embeds).
-  `Ex4_CtrlInvEmbed` §C.4-§C.6 adjudicates: **shift both; `runAt` is the wrong one.** Until that
-  adjudication is executed in code, retiring `runAt` moves a proved divergence rather than closing
-  it.
-* `dSem`/`dSemR`/`toEGate`/`toBaseComFF` are the measured/record column; they need gap **M8** (a
-  measured one-call entry point) before there is anywhere for them to go.
-
-### TIER 3 — the path CANNOT retire these (22 entries)
-
-| group | entries | why not |
-|---|---|---|
-| PPM / lattice surgery | 13 (`toPPM?`, `toPPMI?`, `toPPMH?`, `toPPMNE?`, `lower`, `lowerPooled`, `oldRoute`, `newRoute`, `rots?`, `rotsI?`, `rotsH?`, `toPPMSym`, `toPPMSymN`) | owner: *"we only care about LOGIC level semantics, not lowering to PPM"*. Different concern; listed so they cannot grow. |
-| other program IRs | 2 (`lowerCirc`, `circuitToCainXuLProg`) | system / qLDPC layers, below the logic level. |
-| weld harnesses | 4 (`flatC`, `ours`, `oursG`, `oursP`) | ~40 live call sites in four root-closure modules, and they genuinely need flatness (`length`, `[i]?`, `zip`). Keep as a **test** column, never a proof rail. |
-| probability rails | 3 (`denoteShorProgram`, `denoteFactorU`, `progOutcomeDist`) | `progOutcomeDist` is already built ON `toBaseCom` and is closest to canonical; the other two are syntactic-skeleton matchers that would need their own specs first. |
-
-**Net: 38 LEGACY → 22 achievable floor**, of which 1 is free today, 4 are cheap, and 11 are a real
-programme with one blocking adjudication.
 
 ---
 

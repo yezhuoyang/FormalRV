@@ -1,7 +1,6 @@
 # Checked artifact association
 
-The guarded-overwrite raw-file example is certified by
-`GuardedOverwriteArtifact.raw_guarded_overwrite_correct`. `ArtifactGuardedRead` proves exact
+`ArtifactGuardedRead` proves exact
 reader equations for the real sixth compiler artifact pair. The target reader handles `when`
 blocks, parses selector-list commas separately from record-band commas, and preserves loop
 binding depth inside guards. The parsed target's independent execution tree is proved equal
@@ -54,8 +53,8 @@ premise, at the file's witness `n=2`.
 From `compiler/`, with its OCaml environment active:
 
 ```text
-dune exec ./test/artifact_export_tests.exe -- --write C:/Users/yezhu/Documents/FormalRV
-dune exec ./test/artifact_export_tests.exe -- --check C:/Users/yezhu/Documents/FormalRV
+dune exec ./tools/artifact_export_tests.exe -- --write <repository root>
+dune exec ./tools/artifact_export_tests.exe -- --check <repository root>
 ```
 
 The write command changes only `ArtifactFixtures.lean` and
@@ -67,36 +66,17 @@ After building the new module imports, run from the repository root:
 ```text
 lake env lean -M3000 compiler/test/generate_parsed_artifacts.lean
 lake env lean -M8000 FormalRV/Examples/CompilerExport/ArtifactParsedFixtures.lean
-lake env lean -M8000 FormalRV/Examples/CompilerExport/ArtifactEncodedRead.lean
-lake env lean -M8000 FormalRV/Examples/CompilerExport/ArtifactPreparationRead.lean
-lake env lean -M8000 FormalRV/Examples/CompilerExport/ArtifactHeaderControls.lean
-lake env lean -M8000 FormalRV/Examples/CompilerExport/ArtifactEncodedReceipt.lean
-lake env lean -M8000 FormalRV/Examples/CompilerExport/ArtifactExportReceipt.lean
 lake env lean -M8000 FormalRV/Examples/CompilerExport/ArtifactControls.lean
-lake env lean -M8000 FormalRV/Examples/CompilerExport/EncodedArtifactControls.lean
-lake env lean -M8000 FormalRV/Examples/CompilerExport/ArtifactReadControls.lean
-lake env lean -M8000 FormalRV/Examples/CompilerExport/DecodedArtifactControls.lean
-lake env lean -M8000 FormalRV/Examples/CompilerExport/DecodedArtifactMutationControls.lean
 ```
 
 The parsed-fixture generator runs only when regenerating. It writes explicit AST candidates,
-using Lean's executable reader, to one fixed file. This execution is not a proof. The separate
-`ArtifactEncodedRead` and `ArtifactPreparationRead` modules prove complete equations between
-the independently embedded raw strings and those candidate ASTs. Ordinary review leaves the
-candidates unchanged and rechecks these equations, so source or output drift is detected.
-Publish the candidate, raw-read, and encoded-receipt modules with `-o` before directly checking
-their dependents. The explicit encoded receipt separates checked surface, metadata, execution,
-rank, and encoder fields, avoiding repeated reduction of the complete dependent producer.
-`ArtifactExportReceipt` independently checks the actual OCaml-exported ASTs and the same raw
-pair. `ExecutionCertification` proves that an explicit certificate is returned by the matching
+using Lean's executable reader, to one fixed file. This execution is not a proof.
+`ExecutionCertification` proves that an explicit certificate is returned by the matching
 producer when it receives the certificate's exact rank and encoder witnesses. This reuses
 checked fields and does not assert acceptance for arbitrary inputs or witnesses.
 `ArtifactCertification` extends this completeness result through the surface and independent
 reader wrappers. Its dependent-match proof reuses the exact read equations, instead of
 re-running the entire decoder while comparing concrete certificate proof fields.
-The decoded mutation module separately checks exact parsed source-operator, target-operator,
-and code-dimension mutations. Their refusal follows from the structural certificate condition;
-the missing-plus-preparation control follows from total decoder refusal.
 
 `ArtifactIndexParse` checks the independent total index reader as a left inverse of printing
 for every accepted expression. `same_render_same_value` proves that two checked expressions
@@ -133,11 +113,6 @@ its internal lines and substrings as character lists and uses the same index rea
 `parseIdxChars` entry point; it creates Strings only for AST names. Raw text is embedded as
 `String.ofList` of its exact decoded characters, and `String.toList_ofList` removes a redundant
 UTF8 roundtrip in proofs. No custom evaluator or native-evaluation axiom is used.
-
-A source-renderer review found that a nested `return` skipped the code, parameter, and witness
-headers whenever a program body existed. The branch now uses `pure`, and four header controls
-check complete-file acceptance plus omitted-header and wrong-witness refusal. The direct raw
-reader receipts contain the complete files, including those headers.
 
 The rendered-only API remains an artifact relation; the decoded API removes the exported-AST
 trust for its accepted grammar. Neither API proves the OCaml executable correct for every

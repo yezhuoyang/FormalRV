@@ -7,7 +7,7 @@ targeted checks after input changes; they are not a fresh whole-suite verdict.
 
 This directory compiles and certifies the actual `cPrepConst` gadget from the GE2021 paper
 input. The source body, scalar formals and declared totals are copied exactly by
-`compiler/test/ge2021_component.ml`; only the enclosing family extents are specialized to a
+`compiler/tools/ge2021_component.ml`; only the enclosing family extents are specialized to a
 standalone caller. The copied code is checked as the distance-27 surface code.
 
 The witness is `addBase=0, cst=5, n=3, dataBlocks=3`. The machine is copied unchanged from

@@ -1,8 +1,7 @@
 # Full-program compilation continuation
 
 The 2026-09-24 checkpoint adds conservative loop record preservation and repairs
-a verified-normalization rendering slowdown. See the
-[current executable receipt](../../FormalRV/Audit/Resource/Reports/LOOP_RECORD_PRESERVATION_CONTINUATION.json).
+a verified-normalization rendering slowdown.
 All three fresh QPPM generations repeat, but still differ from stored snapshots;
 full-paper resource admissions remain **0/3**. Earlier results below retain
 their original scope and compiler versions.

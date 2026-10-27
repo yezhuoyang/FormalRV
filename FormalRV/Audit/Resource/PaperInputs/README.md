@@ -23,7 +23,6 @@ For example, two components may each fit a machine separately but exceed its dec
 | [LP24 / BB18](components/CainXu2026Codes/README.md) | Actual code constructions and their protection limits |
 | [GE2021 input history](GE2021/README.md) | Dated preparation, capacity and execution-input investigations |
 | [Architecture profiles](profiles.json) | Source-backed roles and parameters, not complete machine certificates |
-| [Earlier resource-status report](OCAML_RESOURCE_STATUS.md) | Historical component/protocol scope |
 
 ## Reproduce a catalog check
 

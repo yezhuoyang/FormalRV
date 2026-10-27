@@ -511,5 +511,4 @@ The actual Cain–Xu LP24/BB18 code extraction audit is in
 complete physical check matrices and logical bases, direct native compilation,
 repeated-loop admission and invalid-input controls; the BB18 listings and their seven
 controls are cases of `ftq_vm/ocaml/test/cases/cainxu_code_blocks.cases`.
-Full three-paper status and the broader test-suite failures are
-recorded in `FormalRV/Audit/Resource/PaperInputs/OCAML_RESOURCE_STATUS.md`.
+Each paper's current resource status is in its guide under `FormalRV/Audit/<Paper>/README.md`.

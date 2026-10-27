@@ -752,13 +752,9 @@ a third denominator of "111 units" elsewhere in this file. Counted: 110. `DJ` we
 `djOracle` was deduplicated against `primer` under §9.6's `use`; `Grover` went 7 → 8 when its
 two bare, undeclared statement blocks were given `gadget` declarations under §9.1.)
 
-⚠⚠ **[`AUDIT.md`](AUDIT.md), [`GAPS.md`](GAPS.md) and
-[`GAPS_raw.md`](GAPS_raw.md) PREDATE this document and are superseded.** They are kept as a
-record of how the design was arrived at, not as instructions. Reading them as current is actively
-misleading: `GAPS.md`'s "fix this first" item asks for a refusal form for `clean`, a line this
-grammar deletes outright, and its headline gaps — no strided band, no `min`, `qubits:` as an
-interval, one-band `Pr[…]`, no conditional resource values — are every one of them resolved or
-deliberately reversed above. The previous closing line of this file sent every reader to them.
+The earlier gap census that preceded this grammar (no strided band, no `min`, `qubits:` as an
+interval, one-band `Pr[…]`, no conditional resource values, a refusal form for `clean`) is
+superseded: every item is resolved or deliberately reversed above.
 
 
 ## Ordered mapped bands

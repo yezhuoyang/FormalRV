@@ -189,7 +189,7 @@ this is remaining scheduling slack, distinct from primitive execution time.
 
 ## Reproduction
 
-Build `test/ge2021_component.exe`, `test/index_equivalence.exe`,
+Build `tools/ge2021_component.exe`, `test/index_equivalence.exe`,
 `test/extraction_targets.exe`, and `bin/qec_sys.exe` in the compiler's
 `_build_guard_schedule` build directory. Generate this source with:
 

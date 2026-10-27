@@ -15,4 +15,4 @@ A useful example is the frame principle: if a command changes register `a` and i
 
 For a concrete example, [the full swap row](Shared/Arithmetic/Swap/HoareSwapFullRow.lean) composes three parsed controlled-X cascades; [its spectator chain](Shared/Arithmetic/Swap/HoareSwapSpectatorChain.lean) tracks the surrounding state.
 
-Paper-specific proofs live in their own Semantic branches. Existing declaration namespaces are preserved. [Historical reports](Reports) describe earlier states of the proof chain and do not replace checking today's theorem statements.
+Paper-specific proofs live in their own Semantic branches. Existing declaration namespaces are preserved.

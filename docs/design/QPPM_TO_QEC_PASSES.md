@@ -294,7 +294,7 @@ The pass chain is implemented additively, beside the unchanged production path.
 - L4 never raises. A refused factor, leaf or structural node becomes VQEC data, and L5 raises
   it at the position where R1's walk would. So refusal messages match as well as outputs.
 
-Oracle: `compiler/test/r1_corpus_oracle.exe DIR [--chain] [--against DIR] [--out DIR]`.
+Oracle: `compiler/tools/r1_corpus_oracle.exe DIR [--chain] [--against DIR] [--out DIR]`.
 
 | Corpus | Result |
 |---|---|

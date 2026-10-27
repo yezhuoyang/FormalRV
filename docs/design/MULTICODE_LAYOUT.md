@@ -58,7 +58,7 @@ Full-paper resource validation remains 0/3.
 
 ## Transfer using existing PPM
 
-[`Ppm_transfer.move_and_reset`](../../compiler/lib/ppm_transfer.mli) composes
+[`Ppm_transfer.move_and_reset`](../../compiler/lib/qppm_passes/ppm_transfer.mli) composes
 ordinary PPM measurements and conditional Pauli frames. The
 [authored example](../../compiler/examples/multicode/transfer.qppm) contains the
 same sequence as retained gadgets: transfer memory to processor, apply logical

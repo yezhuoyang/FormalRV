@@ -8,7 +8,7 @@ staged source repair, not a new full-paper resource admission or formal proof.
 
 Review the [source patch](WORKSPACE_REUSE_SOURCE.patch),
 [hash-bound receipt](WORKSPACE_REUSE_AUDIT.json), and
-[reproduction tool](../Tools/check_workspace_reuse.py).
+reproduction tool.
 
 ## What changes
 

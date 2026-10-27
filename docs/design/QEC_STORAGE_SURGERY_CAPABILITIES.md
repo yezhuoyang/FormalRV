@@ -18,7 +18,7 @@ PPM-first design below: some can be compiled from existing operations.
 
 This conclusion concerns `qec_sys` -> `Qec_text_input` -> `Rules2` -> `.sysprog`.
 The authoritative ASTs are
-[`compiler/lib/qec_ast.ml`](../../compiler/lib/qec_ast.ml) and its Lean mirror
+[`compiler/lib/qec_ast.ml`](../../compiler/lib/syntax/qec_ast.ml) and its Lean mirror
 [`FormalRV/QParamQEC/Syntax.lean`](../../FormalRV/QParamQEC/Syntax.lean).
 Older QEC resource readers and standalone Lean circuit constructors have
 different capabilities; their acceptance is not acceptance by this pipeline.
@@ -49,23 +49,23 @@ The remaining paper-specific protocol gaps below are unchanged.
 
 Key implementation boundaries:
 
-* [`code_layout.ml`](../../compiler/lib/code_layout.ml) resolves fixed PPM wire
-  ranges. [`qec_families.ml`](../../compiler/lib/qec_families.ml) validates typed
+* [`code_layout.ml`](../../compiler/lib/inputs/code_layout.ml) resolves fixed PPM wire
+  ranges. [`qec_families.ml`](../../compiler/lib/qec_admission/qec_families.ml) validates typed
   QEC bindings and computes disjoint physical bases. `qec_sys` now accepts
   multiple supplied codes; `Rules2` selects the code of each operand.
-* [`qec_call_arguments.ml`](../../compiler/lib/qec_call_arguments.ml) validates
+* [`qec_call_arguments.ml`](../../compiler/lib/qec_admission/qec_call_arguments.ml) validates
   each family's declared code. Calls currently preserve fixed global bindings;
   general family relocation and dynamic placement are not implemented.
-* [`qec_text_input.ml`](../../compiler/lib/qec_text_input.ml) accepts only the
+* [`qec_text_input.ml`](../../compiler/lib/syntax/qec_text_input.ml) accepts only the
   exact `canonical_product` template: one surgery data ancilla, parent checks,
   `P*X[a]` and `X[a]`, and Z detachment. Its metadata are fixed syntax, not
   user-editable check definitions. A named base still requires matching operand types; `operand_codes`
   selects each operand family's actual code. Split operands must equal the original factors.
-* [`qec_surgery_completion.ml`](../../compiler/lib/qec_surgery_completion.ml)
+* [`qec_surgery_completion.ml`](../../compiler/lib/qec_admission/qec_surgery_completion.ml)
   enforces one complete canonical region with parent extraction, syndrome
   decoding, connection-outcome decoding, and split, at the selected canonical
   round policy. An open merge cannot span a loop, guard, or gadget call.
-* [`rules2.ml`](../../compiler/lib/rules2.ml) implements that construction.
+* [`rules2.ml`](../../compiler/lib/legacy_r2/rules2.ml) implements that construction.
   `MeasLogical` also refuses destructive readout for `k != 1`; it cannot be used
   to simulate a transfer by destructively reading one logical in an LP/BB block.
 
@@ -73,7 +73,7 @@ Key implementation boundaries:
 
 ### Gidney 2025 cold storage
 
-The [local paper source](../../Library/2505.15917/source/main.tex), physical
+The paper's source (arXiv:2505.15917), physical
 layout discussion, uses hot distance-25 surface patches and cold surface codes
 concatenated below a two-dimensional parity-check code. Yoke measurements share
 workspace with Z-splitting operations that stream correlated copies of cold
@@ -101,7 +101,7 @@ not a code declaration or an executable extraction/streaming program.
 
 ### Cain–Xu 2026 heterogeneous surgery
 
-The [local paper source](../../Library/2603.28627/source/main.tex), Appendix
+The paper's source (arXiv:2603.28627), Appendix
 `app:surgery` and `app:surgery_concrete`, requires memory/processor/factory
 operators with different code types. Its low-rate construction supplies ancilla
 checks and connection matrices, prepares the ancilla system, measures deformed
@@ -282,6 +282,5 @@ PPM tests cover the implemented path. Current executable test commands and
 semantic/resource scope are recorded in [MULTICODE_LAYOUT.md](MULTICODE_LAYOUT.md).
 No new Lean proof is claimed for mapped compilation.
 
-Full-paper validation remains **0/3**, and stored-generation reconciliation
-remains a separate issue. See the
-[current resource status](../../FormalRV/Audit/Resource/PaperInputs/OCAML_RESOURCE_STATUS.md).
+Stored-generation reconciliation remains a separate issue. Each paper's current
+resource status is in its guide under `FormalRV/Audit/<Paper>/README.md`.

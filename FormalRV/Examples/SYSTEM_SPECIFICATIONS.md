@@ -5,11 +5,11 @@ System lowering is a function of the code, the QEC program **and the machine**:
 The `qec` and `sys` CLI commands currently run the combined QPPM → QEC → system pipeline;
 they require the machine before producing the system schedule.
 
-Every one of the 29 `.sysprog` files under `FormalRV/Examples` contains a machine declaration,
-a program budget, factory assumptions, and a budget for each named gadget (313 total).
-There are 24 sibling `.machine` files for the 24 listings with a `.qppm` source. The two FTQVM
-and three SystemDemos listings are hand-authored. `FormalRV/Audit`, compiler test fixtures,
-and the legacy `ftq_vm` tree are separate from this example coverage claim.
+A complete `.sysprog` listing under `FormalRV/Examples` contains a machine declaration, a
+program budget, factory assumptions, and a budget for each named gadget. A listing compiled from
+a `.qppm` source has a sibling `.machine` input. A listing without these contracts, such as the
+saved DJ listing (see [DJ/SYSTEM_SPEC.md](DJ/SYSTEM_SPEC.md)), is not an admitted resource result.
+`FormalRV/Audit`, compiler test fixtures and the `ftq_vm` tree are separate from this convention.
 
 ## Required compiler input
 
@@ -118,14 +118,14 @@ The current declaration schema does not provide a classical-memory capacity boun
 Run from the repository root:
 
 ```powershell
-lake build FormalRV.QParamSpecSys.AuthoredResourceSpec
-lake build FormalRV.QParamSpecSys.MachineUnitsTests
-lake build FormalRV.QParamSpecSys.NamedResourceSpecTests
+lake build FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec
+lake build FormalRV.QParamSpecSys.Tests.MachineUnitsTests
+lake build FormalRV.QParamSpecSys.Tests.NamedResourceSpecTests
 lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean
 ```
 
 The Lean sweep uses the actual
-QParamSys header and QParamSpecSys contract readers on all 29 files / 313 gadgets. It checks
+QParamSys header and QParamSpecSys contract readers on the example listings. It checks
 declaration readability; it does not parse and prove every instruction body or admit every
 program budget.
 
@@ -133,14 +133,14 @@ program budget.
 Gadget prefixes remain only in that internal representation, preserving the existing proof
 connection and avoiding a second resource ledger. Indented resource clauses do not contribute
 to the file's top-level compiler resource report.
-`QParamSpecSys/AuthoredResourceSpec.lean` connects authored budgets to the existing verified
+`QParamSpecSys/Certificate/AuthoredResourceSpec.lean` connects authored budgets to the existing verified
 resource ledger and schedule windows. Full extraction/surgery semantic
 composition, factory encoding/fidelity and complete program admission remain separate proof
 obligations.
 
 ## Program entry points and empty libraries
 
-Every listing carries exactly one `spec program:` with explicit qubit and runtime
+A complete listing carries exactly one `spec program:` with explicit qubit and runtime
 units. For an explicit `program[...]`, this specification is placed immediately
 before its body; compiler regeneration preserves that placement and the authored
 values. The three implicit-body listings retain their program specification in

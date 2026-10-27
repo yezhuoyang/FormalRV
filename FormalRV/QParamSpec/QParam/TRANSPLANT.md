@@ -8,7 +8,9 @@ and reads its obligations out of a `.prog` parse.
 
 **This file is the recipe for the join, and the definition of not cheating.** It was extracted
 after six transplants (`adder`, `majChain`, `umaChainRev`, `majChainInv`, and the two chain
-lowerings); every claim below is discharged somewhere in `CorpusShor.lean`.
+lowerings). The rail lemmas cited below as `CorpusRail` §n now live in
+`FormalRV/QParamSpec/Basis/Rail.lean`; the arithmetic transplants that use them are in
+`FormalRV/Arithmetic/Corpus/`.
 
 ---
 
@@ -117,8 +119,7 @@ rather than assumed.
 
 ## Finding the prior proof
 
-* `scripts/surveys/survey_basis_rows.py` — which rows are even reachable by the basis rail.
-* Then grep `FormalRV/Arithmetic/` for the gadget's shape, not its name.
+* Grep `FormalRV/Arithmetic/` for the gadget's shape, not its name.
 * ⚠ **Check for a sibling FILE before concluding it does not exist.** `cuccaro_maj_chain` is in
   `CuccaroFull.lean`; `cuccaro_maj_chain_inv` is in `CuccaroSQIRStyle.lean`. The first grep for the
   inverse came up empty.
@@ -226,48 +227,3 @@ encoding does not depend on the `a` register off the `a`-band — but only becau
 (`0` and `f * cst`) fit in `2^bits`, which needs `cst < 2^bits` from `requires` AND `f < 2` from the
 binder. Drop either and the bridge is FALSE past the band, not merely unprovable. That is now five
 separate lemmas where this has been the case.
-
-### Still open, and the shape of the remaining work  (as of 2026-08-23, PROVING 30/75)
-
-**Closed since this file was written:** `condAdd`, `condSub`, `compareConst`, `ctrlCompare`,
-`revRegSwap`, `encodeAdapter`, `swapAccMult`, `andChain`, `andChainRev`.  `primer` (4/4),
-`Grover` (2/2) and `MeasAdder` (6/6) have their whole basis columns closed; `Shor` is
-18/22.  **Every one of them reused a prior theorem or an existing rule; none needed new
-mathematics about arithmetic.**
-
-**The four habits that paid for themselves, in order of value:**
-
-1. **SEARCH THE OLD TREE BEFORE PROVING.**  `compareConst`'s forward gate AND its carry theorem
-   were already in `CuccaroCompare.lean`; `rev`'s bit lemma was already in `BitReverseVal.lean`.
-   Both would have been re-derived by anyone who started writing instead of grepping.
-2. **STATE SHAPE LEMMAS OVER SLOTS, NOT VARIABLE NAMES.**  `condSub` and `encodeAdapter` each cost
-   NO new proof, because `condAdd_shape_correct` opens the `cst` SLOT and `revSwap_shape_correct`
-   opens the four band-endpoint expressions.
-3. **STATE FOLD LEMMAS OVER ARBITRARY WIRE MAPS.**  §S's `swapFold_at` takes `wa`/`wb` abstractly
-   with injectivity + disjointness — exactly what a `requires` supplies — and three rows share it.
-4. **GENERALISE A `define` LEMMA OVER THE `DefEnv`.**  `bit_value_gen` serves both `Shor` and
-   `Grover`, which declare the same `define bit(e,k)`.
-
-**What is left is `cAddModN` and the three `modMul*` downstream of it — four rows, one chunk.**
-
-`cAddModN`'s four obligations stand at **2 of 4 done**:
-
-* CIRCUIT — done (§N.20).  Five statements, four of them composites, under a compile-time branch;
-  four `toBaseCom_seq` and four pin quotes, no new machinery.
-* SEMANTICS — free via §13.
-* MATHEMATICS — done (§N.21, `cAddModN_arith`): the accumulator lands on `(u + d*cst) % N` and the
-  flag returns to ZERO.  ⚠ The flag half is the subtle one and every hypothesis is load-bearing:
-  `2*N ≤ 2^bits` stops the first addition wrapping, and `cst < N` with `u < N` is what makes the
-  flag cancel — at `cst ≥ N` the `ctrlCompare` step reads the wrong side and the flag SURVIVES.
-* PLUMBING — **OWED.**  Each of the five statements' basis ACTION at the SHARED state shape
-  `update (update (cuccaro_input_F B false 0 v) flag bf) ctrl bd`, since a `specTriple` is not
-  composable (§13).  Note the two off-block wires swap roles: `condAdd` is controlled by `ctrl`
-  with `flag` a spectator, `condSub` is `condAdd` controlled by `flag` with `ctrl` a spectator —
-  so the action lemma must take the control and the spectator as PARAMETERS, not fix them.
-  Every ingredient exists (`pmF_eq_prep`, `applyNat_update_out`, `cuccaro_adder_correct_full`,
-  `cuccaro_compareConstForward_top_carry`, `prepareConstRead_involutive`); they are not assembled.
-
-⚠ **THE 29 NON-BASIS-REACHABLE BLOCKS ARE A DIFFERENT PROBLEM.**  They need the
-PHASE/SUM/MEASUREMENT layer — `H` creates superposition and `CZ` is diagonal-with-phase, so neither
-can have a `gate_*_acts_on_basis` and no amount of this machinery reaches them.  Do not read
-"30/75" as "40% of the way through the same work".

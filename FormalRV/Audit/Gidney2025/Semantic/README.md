@@ -83,12 +83,9 @@ This explicit target includes the paper-point certificate and compiler-specifica
 <details>
 <summary>Historical investigations and repair evidence</summary>
 
-- [Contract-chain progress log](Reports/CONTRACT_CHAIN_GAP_MAP.md) and [older history](Reports/CONTRACT_CHAIN_GAP_MAP_HISTORY_2026_09_09.md).
-- [Earlier faithfulness map](Reports/GIDNEY25_FAITHFULNESS_GAP_MAP.md): different earlier circuit objects, superseded by the installed source composition.
 - [Loop-1 investigation](Reports/LOOP1_PAPER_FAITHFUL_GAP.md): retains the unresolved reference cost-formula discrepancy.
 - Earlier source repairs included the strict-comparison boundary and the missing third-loop ANF vent. Current [reverse-loop composition](Loops/Unloop3/Composition/README.md) and [repair candidate](Loops/Loop3/A2/Composition/README.md) distinguish installed source results from candidate evidence.
-- [Earlier overview](Reports/PreviousOverview.md), [reorganization record](Reports/REORG_PLAN.md) and [early reused-register investigation](Reports/REUSED_MODEXP_AUTORESEARCH.md).
 
-These documents preserve their dated findings, including failed attempts. Their progress counts and old path references are not present-day certification statements.
+The Loop-1 note preserves its dated findings, including failed attempts. Its progress counts and old path references are not present-day certification statements. Earlier progress logs and gap maps are in git history.
 
 </details>

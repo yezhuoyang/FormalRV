@@ -99,7 +99,7 @@ register's blocks (Lean repaired, `bdd1c8cc`).
 ([`Counterfactual_q1500k_parity`](../Inputs/Counterfactual_q1500k_parity/README.md)): listing md5 `f807fada`,
 validated by the installed VM `9dabe3ba` at 2,455,618,125,564,004 ns and 1,116,399 peak qubits on the paper
 machine with 1,500,000 qubits. Runtime terms are the listing's own declared times, read by
-[`Tools/GapStudy`](../Tools/GapStudy/): its tables reproduce one prime's span and the program's end to the
+`Tools/GapStudy`: its tables reproduce one prime's span and the program's end to the
 nanosecond. They are the times the VM admitted, not a lower bound on any schedule. No term below comes from
 a counterfactual compile yet (section 6).
 

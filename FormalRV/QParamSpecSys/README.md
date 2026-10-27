@@ -84,8 +84,7 @@ Entry points: `Core/Spec`, `Core/Laws`, `Execution/Lifetimes`, `Execution/Protoc
 
 - New `.sysprog` syntax or reader changes: `FormalRV/QParamSys` and `FormalRV/System/SysProg.lean`.
 - Proofs about `.qec` to `.sysprog` passes: `FormalRV/Compile/SysPasses`.
-- Notes at this root: `VM_CERTIFICATES.md`, `CALLER_SCOPE_AUDIT.md`, `QUANTIFIED_FAMILIES.md`
-  describe proof paths, not a file map.
+- The note at this root, [VM_CERTIFICATES.md](VM_CERTIFICATES.md), describes proof paths, not a file map.
 
 Per-folder purposes: the `QParamSpecSys/<Folder>` entries
 in `docs/codemap/areas.json`. System design: `docs/design/SYSTEM_LAYER_DESIGN.md`,

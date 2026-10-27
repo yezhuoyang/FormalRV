@@ -295,8 +295,7 @@ allocation scope, no-borrowed-release, and windows from the existing callee cert
 independent VM additionally rejects caller use after a physical gate completes but before the
 owning gadget returns.
 
-The later [scalable interface checkpoint](../FormalRV/Examples/CallMemory/SCALABLE_INTERFACES.md)
-supersedes the older open-composition notes above. It adds automatic actual-record interfaces and
+A later increment supersedes the older open-composition notes above. It adds automatic actual-record interfaces and
 an interval sweep for VM call ownership, checked against an independent all-pairs predicate.
 Register declarations for ancillas and records bound SSA addresses; they do not preallocate all
 those identities. `--max-ops` still bounds operation/operand expansion and persistent input-data

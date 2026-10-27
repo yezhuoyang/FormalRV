@@ -26,6 +26,6 @@ status are stated there.
 <details>
 <summary>Additional modules in this directory</summary>
 
-[ApproxError](ApproxError.lean), [CallInv](CallInv.lean), [CtrlElim](CtrlElim.lean), [CtrlGadget](CtrlGadget.lean), [DictionaryLeg](DictionaryLeg.lean), [EmitterGadgetSoundness](EmitterGadgetSoundness.lean), [ExactQFTInPPM](ExactQFTInPPM.lean), [LadderProd](LadderProd.lean), [LowerFlatNDenote](LowerFlatNDenote.lean), [LowerRotN](LowerRotN.lean), [MeasureStage](MeasureStage.lean), [Parametric](Parametric.lean), [PPMCompile](PPMCompile.lean), [PPMLoopCallRules](PPMLoopCallRules.lean), [Prims](Prims.lean), [PushEmbed](PushEmbed.lean), [RealDictionary](RealDictionary.lean), [RotN](RotN.lean), [SuccessBound](SuccessBound.lean).
+[ApproxError](ApproxError.lean), [CallInv](CallInv.lean), [CtrlElim](CtrlElim.lean), [CtrlGadget](CtrlGadget.lean), [DictionaryLeg](DictionaryLeg.lean), [EmitterGadgetSoundness](EmitterGadgetSoundness.lean), [ExactQFTInPPM](ExactQFTInPPM.lean), [LadderProd](LadderProd.lean), [LowerRotN](LowerRotN.lean), [Parametric](Parametric.lean), [PPMCompile](PPMCompile.lean), [Prims](Prims.lean), [RealDictionary](RealDictionary.lean), [RotN](RotN.lean).
 
 </details>

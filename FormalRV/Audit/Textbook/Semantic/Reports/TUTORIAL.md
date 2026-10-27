@@ -225,7 +225,7 @@ a tutorial that ends "and then it was closed" teaches the wrong habit. **Name wh
 It is closed now — but not on that route. `ChainOutcomes.vanillaShor_outcomes_via_chain_at_blockCtx`
 discharges all three (`shBound_re`, `shPred_width`, `shor_hterm_via_chain`) **and** has the chained
 `modMulMCP` row underneath instead of the arithmetic-layer equation. The legacy theorem is left in
-place, un-cited, so that [ChainGate.lean](ChainGate.lean) can assert it is not used. The method is
+place, un-cited, so that ChainGate.lean can assert it is not used. The method is
 in [CHAIN_METHOD.md](CHAIN_METHOD.md).
 
 Two live illustrations of why, both found in this repo:

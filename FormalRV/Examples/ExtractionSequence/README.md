@@ -36,7 +36,7 @@ Python VM (`RECORD_NOT_READY`); the resource VM validates that listing and count
 `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. They are executable audits, not quantum
 or compiler-correctness proofs.
 
-Regenerate with `compiler/test/extraction_sequence.exe <machine> <output-base>`. The fixture
+Regenerate with `compiler/tools/extraction_sequence.exe <machine> <output-base>`. The fixture
 generator hand-counts the code's circuits and supplies the contracts before compilation.
 
 Validation on 2026-09-10: the independent VM suite passed 239 tests; the expanded active-latency controls also passed
@@ -69,7 +69,7 @@ During two overlapping decoder jobs and a helper call, classical reservations su
 `1 + 1 + 2 = 4 bits/us`. The VM rejects both a one-decoder machine and a 3 bits/us machine.
 These are concrete schedule upper bounds and exact observations, not proofs of optimality.
 
-Regenerate with `compiler/test/extraction_loops.exe <machine> <output-base> [--steane]`.
+Regenerate with `compiler/tools/extraction_loops.exe <machine> <output-base> [--steane]`.
 The resource VM validates the three output files at the peaks and finish times of the table
 (`ftq_vm/ocaml/test/cases/extraction_loops.cases`).
 

@@ -1620,7 +1620,7 @@ and proves `group_exact`, `read_bit_written_once`, `written_bit_read_once` and `
 (`propext`, `Classical.choice`, `Quot.sound` only).
 
 **Development tools.** `SYSC_DUMP_LISTING=path` writes the listing and the checkers' inputs;
-`compiler/test/sysc_listing_replay path` re-runs L1-L3 on it (GE2021: 2.4 s instead of a 25 minute
+`compiler/tools/sysc_listing_replay path` re-runs L1-L3 on it (GE2021: 2.4 s instead of a 25 minute
 compile), and `sysc_listing_mutants --dump path` runs the mutation controls on it.
 `SYSC_PROVE_TRACE=1` prints the open leaves of a failed proof; `SYSC_LISTING_REPORT_ONLY=1` prints
 the full L3 report without refusing.
@@ -1645,7 +1645,7 @@ monomial is summed monomial by monomial (formalrv-8e, for CainXu's `qclaInitG`).
 the run. 2026-10-02: GE2021, 174,986 evaluations; the corpus under explicit and no maintenance with
 every pass; no counterexample. Verdicts under a context (inside a case split) are not covered by it.
 
-**Mutation controls** (`compiler/test/sysc_listing_mutants.ml`). One fault is planted in the
+**Mutation controls** (`compiler/tools/sysc_listing_mutants.ml`). One fault is planted in the
 listing and the checks are re-run; an accepted mutant fails the control.
 
 | Example | Mutants refused |

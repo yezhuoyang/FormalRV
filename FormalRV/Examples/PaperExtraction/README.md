@@ -6,7 +6,7 @@ Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 
 These fixtures use the actual `Rules2.compile` entry point, with an explicit machine and
-independent gadget/program contracts. `compiler/test/paper_extraction.ml` builds the source
+independent gadget/program contracts. `compiler/tools/paper_extraction.ml` builds the source
 and outputs. The declared code is an illustrative Surface [[9,1,3]] component. It does not
 stand in for the distinct code families or full workloads of the three papers.
 This is local compiler evidence, not universal compiler correctness or a paper theorem.
