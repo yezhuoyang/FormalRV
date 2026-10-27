@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneApproxRun
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LanePrimesLower
 
 /-!
-# ★★ The lane approximate modular exponentiation's row
+# The lane approximate modular exponentiation's row
 
 `gApproxModexpL`'s parsed row holds at its body's lowering, the mask, the lane prime loop and the
 tail (`a_blockAtL`, `a_rowL`): the `assumes` family is the lane input family, the run carries it
@@ -262,7 +262,7 @@ theorem a_restL (q : Nat) (hq : q ∈ tR (tv u) ++ ((Concrete.trips u).Bin (Conc
   · exact this.2 h
 
 include ht hb hT in
-/-- ★★ the lane approximate row at one context, from its callees -/
+/-- the lane approximate row at one context, from its callees -/
 theorem a_blockAtL : BlockAt arowL gDefs (aFuel F u) c (u "dim") (aCmdL TB u aenv tb) := by
   intro ρ hρ
   have hin : ρ = superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labAL u x.1 x.2 0 0) := by
@@ -293,7 +293,7 @@ theorem a_blockAtL : BlockAt arowL gDefs (aFuel F u) c (u "dim") (aCmdL TB u aen
 
 end row
 
-/-- ★★★ the lane approximate row at its body's lowering -/
+/-- the lane approximate row at its body's lowering -/
 theorem a_rowL (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

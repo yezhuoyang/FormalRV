@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneTabs
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneRowBasis
 
 /-!
-# ★★ The lane prime loop's spec row at its command
+# The lane prime loop's spec row at its command
 
 `gPrimesL`'s parsed row holds at the lane prime loop's command (`p_blockAtL`, `p_rowL`): the
 `assumes` family is the first trip's master family with every lane at a fresh register; the trips
@@ -91,7 +91,7 @@ theorem mem_tail_lrecs (u : String → Nat) (hu : LaneFacts u) (q : Nat) :
     simp only [LaneSys.vk_cb, LaneSys.stride_vk]
     exact hq
 
-/-- ★ every record the lane prime loop forgets lies in the prime records' band or the record band -/
+/-- every record the lane prime loop forgets lies in the prime records' band or the record band -/
 theorem B_band (u : String → Nat) (hu : LaneFacts u) (q : Nat)
     (hq : q ∈ (trips u).Bin (rest u) (u "P" / u "K") ++ (trips u).tail.lrecs (u "W1") 0) :
     q < u "dim" ∧ ((u "cb" ≤ q ∧ q < u "cb" + u "P" * pW u) ∨
@@ -147,7 +147,7 @@ variable (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) 
   (hr : SProp'.holds gDefs (pFuel F u) c prowL.requires)
 
 include hu ht hb hT hr in
-/-- ★ every lane's rest context at every trip, from the row's `requires` -/
+/-- every lane's rest context at every trip, from the row's `requires` -/
 noncomputable def laneCs (t : Nat) (htt : t < u "P" / u "K") (k : Nat) (hk : k < u "K") :
     RestCtx TB ((lanes u).vr (rest u) k t) aenv tb :=
   restCtxOf (F + 2 * (u "P" - (k * (u "P" / u "K") + t))) (cL c u k t) TB _ aenv tb
@@ -227,7 +227,7 @@ theorem B_restL (q : Nat)
   omega
 
 include hu ht hb hT hr in
-/-- ★★ the lane prime loop's row at one context, from the prime loop -/
+/-- the lane prime loop's row at one context, from the prime loop -/
 theorem p_blockAtL :
     BlockAt prowL gDefs (pFuel F u) c (u "dim")
       ((trips u).primesCmd (rest u) TB (u "bufBase") aenv tb) := by
@@ -300,7 +300,7 @@ theorem p_blockAtL :
 
 end row
 
-/-- ★★ the lane prime loop's spec block -/
+/-- the lane prime loop's spec block -/
 theorem p_blockL (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -313,7 +313,7 @@ theorem p_blockL (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : 
   exact p_blockAtL F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hu s)
     (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n) hT hr
 
-/-- ★★★ the lane prime loop's row at its command -/
+/-- the lane prime loop's row at its command -/
 theorem p_rowL (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

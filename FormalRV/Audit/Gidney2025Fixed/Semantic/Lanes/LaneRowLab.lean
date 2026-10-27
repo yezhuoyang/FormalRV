@@ -116,7 +116,7 @@ theorem mlab_fresh_owned (L : LaneSys) (LG : LaneGeo L) (tanf : Nat → Nat) (sp
     · rfl
   · exact mlab_lane_clean L LG tanf sp _ y _ k q ho hd
 
-/-- ★ before the prime loop, the row label is the first trip's master label with every lane's
+/-- before the prime loop, the row label is the first trip's master label with every lane's
 register fresh -/
 theorem labL_in (tanf : Nat → Nat) (z y e : Nat) (q : Nat) :
     labL u z y 0 e q =
@@ -177,7 +177,7 @@ theorem spE_owned_tail (z e q k : Nat) (ho : (trips u).tail.own q = some k) :
   · rw [if_pos (Or.inr (Or.inl ⟨by omega, by omega⟩))]
   · rw [if_pos (Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩)))]
 
-/-- ★ after the prime loop, the row label holding the last lane's dlog word is the tail's master
+/-- after the prime loop, the row label holding the last lane's dlog word is the tail's master
 label: every lane's register clean but the last, the main register -/
 theorem labL_out (tanf : Nat → Nat) (z y e : Nat) (x0 : Nat → Nat)
     (hx0 : ∀ k, k + 1 < u "K" → x0 k = 0) (hdD : x0 (u "K" - 1) < 2 ^ u "D") (q : Nat) :

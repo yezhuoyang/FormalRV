@@ -94,7 +94,7 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (u : String → Nat)
   (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hr : SProp'.holds gDefs FL c arowL.requires)
 include hFL hu hr
 
-/-- ★ the lane prime loop's `requires`, from the row's -/
+/-- the lane prime loop's `requires`, from the row's -/
 theorem a_prowL : SProp'.holds gDefs FL c prowL.requires := by
   have VC (s : String) := valN_var gDefs FL c s (u s) (hu s)
   have L (n : Nat) := valN_lit gDefs FL c n

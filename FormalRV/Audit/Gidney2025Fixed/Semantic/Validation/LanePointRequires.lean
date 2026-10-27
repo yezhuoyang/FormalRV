@@ -55,7 +55,7 @@ theorem pW_uL : OnePrimeFramed.pW uL = 84876 := by
 /-- no definition of the program reads a name of the lanes' layout -/
 theorem envOK_layout : OnePrimeFramed.Subst.envOK gDefs layoutNames = true := by decide
 
-/-- ★ a conjunct of Gidney2025's parsed top `requires` that reads no name of the lanes' layout holds
+/-- a conjunct of Gidney2025's parsed top `requires` that reads no name of the lanes' layout holds
 at the lane point: it holds at Gidney2025Fixed's point, whose context agrees with the lane point's
 off those names. -/
 theorem serial_at (F i : Nat)
@@ -66,7 +66,7 @@ theorem serial_at (F i : Nat)
   exact (PrimesFramed.holds_agree layoutNames envOK_layout _ _ hok pctx pctxL ag_pctxL).mp
     (OnePrimeFramed.holds_conj _ _ _ i _ h)
 
-/-- ★★★ **EVERY CONJUNCT OF THE LANE PROGRAM'S PARSED TOP `requires` HOLDS AT THE LANE POINT**,
+/-- **EVERY CONJUNCT OF THE LANE PROGRAM'S PARSED TOP `requires` HOLDS AT THE LANE POINT**,
 with the certified residue-system tables, at every fuel above `101028`. -/
 theorem lane_point_satisfies_requires (F : Nat) :
     SProp'.holds gAdmDefs (F + 101028) pctxL Lanes.trowL.requires := by

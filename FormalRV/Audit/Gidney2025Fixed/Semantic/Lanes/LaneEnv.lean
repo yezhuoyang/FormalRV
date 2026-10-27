@@ -55,7 +55,7 @@ theorem g25Names_closed : ∀ n ∈ g25Names, ∀ d, GadgetEnv.find lGadgets n =
     <;> (conv at hd => lhs; whnf) <;> cases hd <;>
     simp_all [callNames, g25Names, resolved, isRev, dropRev] <;> tauto
 
-/-- ★ the Gidney2025 gadgets the lane program uses are Gidney2025's, recursively -/
+/-- the Gidney2025 gadgets the lane program uses are Gidney2025's, recursively -/
 theorem lane_g25_environment : GenvAgree lGadgets gGadgets g25Names where
   find := g25Names_find
   closed := g25Names_closed
@@ -66,7 +66,7 @@ theorem lane_g25_environment : GenvAgree lGadgets gGadgets g25Names where
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl <;> decide
 
-/-- ★ a body that calls only Gidney2025's gadgets elaborates as in Gidney2025 -/
+/-- a body that calls only Gidney2025's gadgets elaborates as in Gidney2025 -/
 theorem lane_g25_elab (aenv : ArrEnv) (fuel : Nat) (env : VarEnv) (body : Circ)
     (hbody : ∀ name ∈ callNames body, name ∈ g25Names) :
     elabAt lGadgets aenv fuel env body = elabAt gGadgets aenv fuel env body := by

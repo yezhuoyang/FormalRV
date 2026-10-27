@@ -252,7 +252,7 @@ theorem cores_lower (G : Nat) (venv : VarEnv) (j tB tS cS cb : Nat) (hD1 : 1 ≤
     rfl
 
 include hv hK in
-/-- ★ one window: the copy, the fan-out, every lane's core, the fan-out and the copy -/
+/-- one window: the copy, the fan-out, every lane's core, the fan-out and the copy -/
 theorem win_cell_lower (G : Nat) (venv : VarEnv) (j tB tS cS cb : Nat) (hD1 : 1 ≤ L.v "D")
     (hdl : ∀ k < L.K, L.dl k = L.v "dlogBase" + (L.K - 1 - k) * L.v "dlogStride")
     (had : ∀ k < L.K, L.ad k = L.v "addrBase" + (L.K - 1 - k) * L.v "restStride")
@@ -282,7 +282,7 @@ theorem win_cell_lower (G : Nat) (venv : VarEnv) (j tB tS cS cb : Nat) (hD1 : 1 
   exact casc_lower L aenv env hv (G + 29) venv j
 
 include hv hK in
-/-- ★★ the parsed call `gWin(tBase, tStride, cStride, cb)` lowers to the lanes' trip command -/
+/-- the parsed call `gWin(tBase, tStride, cStride, cb)` lowers to the lanes' trip command -/
 theorem win_call_lower (G : Nat) (args : List GExpr) (tB tS cS cb : Nat)
     (hargs : args.map (fun e ↦ e.eval env aenv) = [tB, tS, cS, cb]) (hD1 : 1 ≤ L.v "D")
     (hdl : ∀ k < L.K, L.dl k = L.v "dlogBase" + (L.K - 1 - k) * L.v "dlogStride")

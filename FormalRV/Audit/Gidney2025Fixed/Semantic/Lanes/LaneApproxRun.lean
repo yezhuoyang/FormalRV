@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneApproxBridge
 
 /-!
-# ★★ The lane approximate run on the input family
+# The lane approximate run on the input family
 
 The mask (`scatter_stepL`), the lane prime loop (`Concrete.prime_loop`, entered at the first trip's
 master label and left at the tail's) and Gidney2025's tail (`t_stage`), on the lane input family:
@@ -63,7 +63,7 @@ theorem a_layL : ALay u := by
   exact ⟨G, p38, p33, p31⟩
 
 include ht hb hT in
-/-- ★★ the lane run on the input family -/
+/-- the lane run on the input family -/
 theorem approx_runL :
     forgetRest (u "dim") (tR (tv u) ++ ((Concrete.trips u).Bin (Concrete.rest u) (u "P" / u "K") ++
         (Concrete.trips u).tail.lrecs (u "W1") 0))

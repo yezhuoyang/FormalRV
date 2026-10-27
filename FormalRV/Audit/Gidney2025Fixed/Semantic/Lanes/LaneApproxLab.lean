@@ -43,7 +43,7 @@ theorem zc_testBit_high (u : String → Nat) (z q : Nat) (hq : u "dim" ≤ q) :
 def labAL (u : String → Nat) (z y d e : Nat) (q : Nat) : Bool :=
   if inLane u q then false else labA u z y d e q
 
-/-- ★ on a member below `2^dim`, the lane label is Gidney2025's at the cleared spectator word -/
+/-- on a member below `2^dim`, the lane label is Gidney2025's at the cleared spectator word -/
 theorem labAL_eq (u : String → Nat) (hres : u "resBase" ≤ u "dim")
     (hexp : u "expBase" + u "m" ≤ u "dlogBase")
     (hac : u "dlogBase" + 3 * (u "D" + 2) ≤ u "accBase")

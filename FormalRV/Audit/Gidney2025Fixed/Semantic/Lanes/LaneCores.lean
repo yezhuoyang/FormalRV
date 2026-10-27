@@ -134,7 +134,7 @@ variable (F : Nat) (c : Ctx) (hv : ∀ s, c.lookupVar s = (L.v s : ℂ)) (aenv :
   (hfbc : ∀ k, k < L.K → fb ≤ L.rc k)
 
 include LG F hv hfb hfbc in
-/-- ★ one lane's core, on the master label: lane `k` moves one window, its window records
+/-- one lane's core, on the master label: lane `k` moves one window, its window records
 forgotten with the caller's `E` -/
 theorem lane_step (j : Nat) (hj : j < L.v "W1") (k : Nat) (hk : k < L.K) (E : List Nat)
     (hE : ∀ w ∈ E, w < L.v "dim" ∧ fb ≤ w ∧
@@ -202,7 +202,7 @@ theorem lrec_band (j : Nat) (hj : j < L.v "W1") (n k' : Nat) (w : Nat)
   constructor <;> omega
 
 include LG F hv hfb hfbc in
-/-- ★ one window's lane cores: from every lane at window `j` to every lane at window `j + 1`,
+/-- one window's lane cores: from every lane at window `j` to every lane at window `j + 1`,
 each lane's window-`j` records forgotten -/
 theorem lane_cores (j : Nat) (hj : j < L.v "W1") (B : List Nat)
     (hB : ∀ w ∈ B, w < L.v "dim" ∧ fb ≤ w ∧

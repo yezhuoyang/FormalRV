@@ -32,7 +32,7 @@ open HoareLoop1Value (windowSum)
 open AnfFold (anfFoldN)
 open scoped BigOperators
 
-/-- ★ when every window's ANF fold is a one-prime table delta, the dlog word after `n` windows is
+/-- when every window's ANF fold is a one-prime table delta, the dlog word after `n` windows is
 the input word plus the window sum -/
 theorem dl_tables (v : String → Nat) (tanf : Nat → Nat) (G : Geo v) (T : Tables) (P i : Nat)
     (htab : ∀ j < v "W1", ∀ a < 2 ^ v "w1",
@@ -53,7 +53,7 @@ theorem dl_tables (v : String → Nat) (tanf : Nat → Nat) (G : Geo v) (T : Tab
     rw [Finset.sum_range_succ, Nat.mod_add_mod, Nat.add_mod_mod, Nat.add_assoc]
     rfl
 
-/-- ★ the serial tables of prime `i`: from the previous prime's word, the next prime's -/
+/-- the serial tables of prime `i`: from the previous prime's word, the next prime's -/
 theorem dl_serial (v : String → Nat) (tanf : Nat → Nat) (G : Geo v) (T : Tables) (P i : Nat)
     (htab : ∀ j < v "W1", ∀ a < 2 ^ v "w1",
       anfFoldN tanf (v "w1") (v "D") (v "tOff" + j * 2 ^ v "w1") a (2 ^ v "w1") =
@@ -69,7 +69,7 @@ theorem dl_serial (v : String → Nat) (tanf : Nat → Nat) (G : Geo v) (T : Tab
 def tablesFromRow (T : Tables) (W1 w i : Nat) : Tables :=
   ⟨T.pr, T.gr, fun n ↦ T.dw (n + i * W1 * 2 ^ w)⟩
 
-/-- ★ the first trip's tables of prime `i`, the row `i` itself: from a fresh register, the next
+/-- the first trip's tables of prime `i`, the row `i` itself: from a fresh register, the next
 prime's word -/
 theorem dl_first (v : String → Nat) (tanf : Nat → Nat) (G : Geo v) (T : Tables) (P i : Nat)
     (hi : i < P)
@@ -103,7 +103,7 @@ theorem dl_first (v : String → Nat) (tanf : Nat → Nat) (G : Geo v) (T : Tabl
   unfold weightedWindows
   simp only [hrow]
 
-/-- ★ the tail tables after prime `i - 1`, minus that row: from that prime's word, a clean
+/-- the tail tables after prime `i - 1`, minus that row: from that prime's word, a clean
 register -/
 theorem dl_tail (v : String → Nat) (tanf : Nat → Nat) (G : Geo v) (T : Tables) (P i : Nat)
     (hi : 0 < i) (hiP : i ≤ P)

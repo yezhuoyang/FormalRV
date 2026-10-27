@@ -69,7 +69,7 @@ open FormalRV.Audit.GidneyEkera2021.Compilation (zeroCtx success_probability_fau
 /-- One block-round of a `d = 31` surface block. -/
 noncomputable def fxRateBlock : ℝ := 1 / 10 ^ 17
 
-/-- ★ GE2021's per-cell law `0.1·(100p)^{(d+1)/2}` at `p = 10⁻³`, `d = 31`. -/
+/-- GE2021's per-cell law `0.1·(100p)^{(d+1)/2}` at `p = 10⁻³`, `d = 31`. -/
 theorem rate_block_law : fxRateBlock = (1 / 10) * (100 * (1 / 1000 : ℝ)) ^ ((31 + 1) / 2) := by
   unfold fxRateBlock; norm_num
 
@@ -91,7 +91,7 @@ noncomputable def fxL2 : ℝ := 1000 * (1 / 10) * (1 / 10) ^ 16 + 28 * fxL1 ^ 2
 /-- One CCZ-type or `|T>` state. -/
 noncomputable def fxRateMagic : ℝ := 102 / 10 ^ 14
 
-/-- ★ **The factory's output error at `(d₁, d₂) = (17, 31)` is at most the charged rate.** -/
+/-- **The factory's output error at `(d₁, d₂) = (17, 31)` is at most the charged rate.** -/
 theorem factory_law : fxL2 ≤ fxRateMagic := by
   have h1 : Real.sqrt ((3162 / 1000) ^ 2) ≤ Real.sqrt 10 := Real.sqrt_le_sqrt (by norm_num)
   rw [Real.sqrt_sq (by norm_num)] at h1
@@ -127,7 +127,7 @@ theorem synthesis_at_point : (3029 * (3 * (29 / 10 ^ 9 + 1 / 2 ^ 28)) : ℝ) ≤
   norm_num
 
 set_option exponentiation.threshold 5000 in
-/-- ★ **The exact part of the bound at the point**: `1 − ehTail(1003, 1023, 2^1030, 2^1006) − 2^{−8}`,
+/-- **The exact part of the bound at the point**: `1 − ehTail(1003, 1023, 2^1030, 2^1006) − 2^{−8}`,
 less the certified bound on the readout's synthesis budget, is at least `0.9916`. -/
 theorem noiseless_at_point :
     (9916 / 10000 : ℝ) ≤ 1 - FormalRV.Shor.EkeraHastad.Recover.ehTail 1003 1023 (2 ^ 1030)
@@ -135,7 +135,7 @@ theorem noiseless_at_point :
   simp only [FormalRV.Shor.EkeraHastad.Recover.ehTail]
   norm_num
 
-/-- ★★ **The printed synthesis budget at the point is at most `3029·3·(29·10⁻⁹ + 2⁻²⁸)`**, with
+/-- **The printed synthesis budget at the point is at most `3029·3·(29·10⁻⁹ + 2⁻²⁸)`**, with
 the context's `synthEps` table the certified per-depth error. -/
 theorem printed_budget_at_point (fuel : Nat) (c : Ctx)
     (hL : c.lookupVar "ehL" = ((1003 : ℕ) : ℂ)) (hA : c.lookupVar "nA" = ((2026 : ℕ) : ℂ))
@@ -172,7 +172,7 @@ theorem fx_value (s : ℝ) (hs : 9916 / 10000 ≤ s) :
     (9423 : ℝ) / 10 ^ 4 ≤ Real.exp (-(50992 / 1000000)) * s :=
   le_exp_neg_mul_of_exp_le exp_budget_le (by norm_num) (by norm_num) hs
 
-/-- ★★★★★★★ **The success probability at the GidneyEkera2021Fixed point.**  At GE2021's Ekerå–Håstad numbers
+/-- **The success probability at the GidneyEkera2021Fixed point.**  At GE2021's Ekerå–Håstad numbers
 (`ℓ = 1003`, `m = 1023`, `A = 2^1030`, `r₀ = 2^1006`) with `ehB = 8`, and the context's `synthEps`
 table the certified per-depth error, every realisation of `GE2021Fixed.qppm` whose locations' fault
 budget is at most `0.050992` (`fx_budget`: the System row at the rates above) recovers the period's

@@ -14,9 +14,9 @@ phase cutoff `A = 2^1030` and the separation `r₀ = 2^1006` (as GidneyEkera2021
   values that agree with the point's on the instance (`instNames`): `√0.887 ≤ 0.94181`, the
   readout gap `2π·3033/2^32 ≤ 5·10⁻⁶`, the masked-state distance `√(2·388853/2^30) ≤ 0.02692`,
   and their sum `0.968735` is below `√((1 − 2^30/19015457861)(1 − ehTail(1005, 1023, 2^1030, 2^1006))) ≈ 0.96968`;
-* ★ `point_rec_mass`: under the paper's Assumption 2 for the recoverable event, the program recovers
+* `point_rec_mass`: under the paper's Assumption 2 for the recoverable event, the program recovers
   with probability at least `0.887`;
-* ★★ `point_success_fault`: every realisation of the compiled artifact under independent stochastic
+* `point_success_fault`: every realisation of the compiled artifact under independent stochastic
   faults of budget `Λ` recovers with probability at least `exp(−Λ)·(0.887 − 2·10⁻⁹·32)`.
 
 The hypotheses left are the paper's Assumption 2 for the event, and the artifact-level facts every
@@ -121,7 +121,7 @@ theorem topFuel_ge_of (F : Nat) (u : String → Nat) (h : ∀ s ∈ instNames, u
 
 theorem topFuel_ge (F : Nat) : F + 101028 ≤ topFuel F uS := topFuel_ge_of F uS (fun _ _ ↦ rfl)
 
-/-- ★ **The parsed top `requires` holds at the point at the top row's own fuel.** -/
+/-- **The parsed top `requires` holds at the point at the top row's own fuel.** -/
 theorem point_requires_at_top_fuel (F : Nat) :
     SProp'.holds gDefs (topFuel F uS) pctx trow.requires := by
   obtain ⟨G, hG⟩ : ∃ G, topFuel F uS = G + 101028 :=
@@ -156,7 +156,7 @@ theorem ehTail_point : ehTail 1005 1023 (2 ^ 1030) (2 ^ 1006) ≤ 3458 / 1000000
   norm_num
 
 set_option exponentiation.threshold 5000 in
-/-- ★★ **The recoverable margin of `b = 0.887`** at any program values that agree with the point's
+/-- **The recoverable margin of `b = 0.887`** at any program values that agree with the point's
 on `instNames` (the point's own, and the lane program's at the same instance). -/
 theorem rec_margin_of (u : String → Nat) (h : ∀ s ∈ instNames, u s = uS s) :
     RecMargin (2 ^ 1030) (2 ^ 1006) u (887 / 1000) := by
@@ -189,13 +189,13 @@ theorem rec_margin_of (u : String → Nat) (h : ∀ s ∈ instNames, u s = uS s)
   unfold RecMargin
   linarith
 
-/-- ★★ **The recoverable margin of `b = 0.887` at the point.** -/
+/-- **The recoverable margin of `b = 0.887` at the point.** -/
 theorem rec_margin_point : RecMargin (2 ^ 1030) (2 ^ 1006) uS (887 / 1000) :=
   rec_margin_of uS (fun _ _ ↦ rfl)
 
 /-! ## §4  The success of a run at the point -/
 
-/-- ★★★ **The recoverable mass at the point.** Under the paper's Assumption 2 for the recoverable
+/-- **The recoverable mass at the point.** Under the paper's Assumption 2 for the recoverable
 event, the program recovers the logarithm with probability at least `0.887`. -/
 theorem point_rec_mass (hA2 : Assumption2On (recEv (2 ^ 1030) (2 ^ 1006) uS) uS) :
     (887 / 1000 : ℝ) ≤ progMassOn (wordEv (recEv (2 ^ 1030) (2 ^ 1006) uS) uS) TR uS :=
@@ -208,7 +208,7 @@ theorem point_rec_mass (hA2 : Assumption2On (recEv (2 ^ 1030) (2 ^ 1006) uS) uS)
         exact ehTail_point.trans (by norm_num))
     (residue_fuel_le (0 + 1) uS) hA2 (887 / 1000) rec_margin_point
 
-/-- ★★★★ **A run of `Gidney2025Fixed.qppm` at the point, under independent stochastic faults.**
+/-- **A run of `Gidney2025Fixed.qppm` at the point, under independent stochastic faults.**
 Every realisation `N` of the artifact with stochastic faults at rates `qs` below one and budget
 `Σ q/(1 − q) ≤ Λ` recovers the logarithm with probability at least `exp(−Λ)·(0.887 − 2·10⁻⁹·32)`,
 from every admitted input, under the paper's Assumption 2 for the recoverable event. -/

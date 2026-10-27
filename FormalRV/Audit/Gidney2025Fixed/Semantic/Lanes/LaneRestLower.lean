@@ -1198,7 +1198,7 @@ variable (hu : Concrete.LaneFacts u)
   (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
 
 include hv hu hT in
-/-- ★ lane `k`'s rest at trip `t` lowers to the unit's five later calls at the lane valuation -/
+/-- lane `k`'s rest at trip `t` lowers to the unit's five later calls at the lane valuation -/
 theorem rest_cell_lower (G : Nat) (t cbR k : Nat) (hk : k < u "K") (ht : t < u "P" / u "K")
     (hcbR : cbR = (Concrete.rest u).sl 0 t + u "W1" * recordStride u)
     (hPm1 : arrAt aenv "Pm1" (k * (u "P" / u "K") + t) = TB.pr (k * (u "P" / u "K") + t) - 1)
@@ -1310,7 +1310,7 @@ noncomputable def restCmdsR (u : String → Nat) (TB : Tables) (aenv : ArrEnv) (
     (restBodyR TB ((Concrete.lanes u).vr (Concrete.rest u) k t) aenv tb : BaseCom (u "dim"))) .cskip
 
 include hv hu hT in
-/-- ★★ the parsed call `gRestL(t, cb)` lowers to every lane's rest at trip `t` -/
+/-- the parsed call `gRestL(t, cb)` lowers to every lane's rest at trip `t` -/
 theorem rest_call_lower (G : Nat) (args : List GExpr) (t cbR : Nat)
     (hargs : args.map (fun e ↦ e.eval env aenv) = [t, cbR]) (ht : t < u "P" / u "K")
     (hcbR : cbR = (Concrete.rest u).sl 0 t + u "W1" * recordStride u)

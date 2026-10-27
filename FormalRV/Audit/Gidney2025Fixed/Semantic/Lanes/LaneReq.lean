@@ -63,7 +63,7 @@ variable (FL : Nat) (hFL : 1 ≤ FL) (c : Ctx) (u : String → Nat)
   (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hr : SProp'.holds gDefs FL c prowL.requires)
 include hFL hu hr
 
-/-- ★ the lane prime loop's `requires`, in naturals -/
+/-- the lane prime loop's `requires`, in naturals -/
 theorem lane_facts : Concrete.LaneFacts u := by
   have H (n : Nat) := holds_conj _ _ _ n _ hr
   have hp1 : 2 ≤ u "w1" := le_of_holds _ _ _ _ _ _ _ (by valn hu, hu) (by valn hu, hu) (H 1)

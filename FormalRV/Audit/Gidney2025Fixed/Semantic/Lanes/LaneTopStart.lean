@@ -48,7 +48,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrow : SourceRow arowL gDefs (aFuel F (uA u)) (cA c u) (u "dim") C)
 include hu hTab N hra hrow
 
-/-- ★ after the Hadamards and the approximate modexp, with its records forgotten -/
+/-- after the Hadamards and the approximate modexp, with its records forgotten -/
 theorem start_invL :
     BrInv [] (RAw u) (S2 u) (fun _ _ ↦ c0 u) (fun _ x ↦ L2 u x.1 (eA T u x))
       (c_eval C (ψ1 u * (ψ1 u)ᴴ)) := by

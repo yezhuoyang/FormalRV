@@ -910,7 +910,7 @@ theorem trips_shift (u : String → Nat) (TB : Tables) (aenv : ArrEnv) (tb : Nat
     simp only [ExE.comAsc, c_eval_useq]
     rw [Nat.add_comm 1 m]
 
-/-- ★ the lane prime loop in the parsed order evaluates as the lane prime loop -/
+/-- the lane prime loop in the parsed order evaluates as the lane prime loop -/
 theorem primesCmdR_eval (u : String → Nat) (hu : Concrete.LaneFacts u) (TB : Tables) (aenv : ArrEnv)
     (tb : Nat → Nat) (ρ : DensityMat (u "dim")) :
     c_eval (primesCmdR u TB aenv tb) ρ =
@@ -960,7 +960,7 @@ theorem primes_subst (cb : Nat) : primesDef.body.substE (primesDef.params.zip [.
   rw [primes_body, primesBodyP_shape]; rfl
 
 include hu hT hv hPm1 hPmod in
-/-- ★★★ the parsed call `gPrimesL(cb)` lowers to the lane prime loop in the parsed order -/
+/-- the parsed call `gPrimesL(cb)` lowers to the lane prime loop in the parsed order -/
 theorem primes_call_lower (G : Nat) (cbE : GExpr) (hcb : cbE.eval env aenv = u "cb") :
     (elabAt lGadgets aenv (G + 68) env (.call "gPrimesL" [cbE] .idM)).toBaseCom aenv (u "dim") env 0 =
       some (primesCmdR u TB aenv tb) := by

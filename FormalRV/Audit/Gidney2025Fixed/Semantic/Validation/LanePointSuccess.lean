@@ -14,9 +14,9 @@ does (`uL_inst`), so its top row's fuel and its recoverable margin of `b = 0.887
 
 * `lane_requires_at_top_fuel`: the lane program's parsed `requires` holds at the point at the top
   row's fuel;
-* ★ `lane_rec_mass`: under the paper's Assumption 2 for the recoverable event, the program recovers
+* `lane_rec_mass`: under the paper's Assumption 2 for the recoverable event, the program recovers
   with probability at least `0.887`;
-* ★★ `lane_point_success_fault`: every realisation of the compiled lane artifact under independent
+* `lane_point_success_fault`: every realisation of the compiled lane artifact under independent
   stochastic faults of budget `Λ` recovers with probability at least `exp(−Λ)·(0.887 − 2·10⁻⁹·32)`.
 -/
 
@@ -62,7 +62,7 @@ theorem lane_layout_satisfiable :
   ⟨uL "recTop", 2 ^ 64, 2 ^ 64, uL "recTop", uL "recTop" + 2 ^ 64, uL "recTop" + 2 ^ 64 + 2 ^ 64,
     le_rfl, le_rfl, le_rfl, le_rfl, by rw [uL_recTop, uL_dim]; norm_num, rfl, rfl⟩
 
-/-- ★ the lane point sets the instance's values as Gidney2025Fixed's point does -/
+/-- the lane point sets the instance's values as Gidney2025Fixed's point does -/
 theorem uL_inst : ∀ s ∈ instNames, uL s = uS s := by decide
 
 theorem hrb_L : pctxL.recBase = uL "top" := rfl
@@ -85,7 +85,7 @@ theorem hv_L : ∀ s, (GExpr.var s).eval paramsL aenvS = uL s := fun _ ↦ rfl
 
 /-! ## §2  The top row's fuel -/
 
-/-- ★ **The lane program's parsed top `requires` holds at the point at the top row's own fuel.** -/
+/-- **The lane program's parsed top `requires` holds at the point at the top row's own fuel.** -/
 theorem lane_requires_at_top_fuel (F : Nat) :
     SProp'.holds gDefs (topFuel F uL) pctxL trowL.requires := by
   obtain ⟨G, hG⟩ : ∃ G, topFuel F uL = G + 101028 :=
@@ -103,7 +103,7 @@ theorem serial_requires_at_top_fuel (F : Nat) :
 
 /-! ## §3  The success of a run at the point -/
 
-/-- ★★★ **The recoverable mass at the lane point.** Under the paper's Assumption 2 for the
+/-- **The recoverable mass at the lane point.** Under the paper's Assumption 2 for the
 recoverable event, the program recovers the logarithm with probability at least `0.887`. -/
 theorem lane_rec_mass (hA2 : Assumption2On (recEv (2 ^ 1030) (2 ^ 1006) uL) uL) :
     (887 / 1000 : ℝ) ≤ progMassOn (wordEv (recEv (2 ^ 1030) (2 ^ 1006) uL) uL) TR uL :=
@@ -116,7 +116,7 @@ theorem lane_rec_mass (hA2 : Assumption2On (recEv (2 ^ 1030) (2 ^ 1006) uL) uL) 
         exact ehTail_point.trans (by norm_num))
     (residue_fuel_le (0 + 1) uL) hA2 (887 / 1000) (rec_margin_of uL uL_inst)
 
-/-- ★★★★ **A run of `Gidney2025FixedLanes.qppm` at the point, under independent stochastic faults.**
+/-- **A run of `Gidney2025FixedLanes.qppm` at the point, under independent stochastic faults.**
 Every realisation `N` of the artifact with stochastic faults at rates `qs` below one and budget
 `Σ q/(1 − q) ≤ Λ` recovers the logarithm with probability at least `exp(−Λ)·(0.887 − 2·10⁻⁹·32)`,
 from every admitted input, under the paper's Assumption 2 for the recoverable event. -/

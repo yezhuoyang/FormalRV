@@ -33,7 +33,7 @@ variable (FL : Nat) (hFL : 1 ≤ FL) (c : Ctx) (u : String → Nat)
   (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (L : LaneFacts u) (x : Nat × Nat × Nat)
 include hFL hu L
 
-/-- ★ the `assumes` writer at a member writes the row label with a clean main dlog register -/
+/-- the `assumes` writer at a member writes the row label with a clean main dlog register -/
 theorem in_basisL (hz : x.1 < 2 ^ u "dim") (hs : x.2.2 < 2 ^ u "maskBits") :
     basisOf gDefs FL (pctx c x) pInL (fun _ ↦ false) = labL u x.1 x.2.1 0 x.2.2 := by
   have hD := L.D2; have hcl := L.clD; have ha := L.W3a2
@@ -163,7 +163,7 @@ theorem in_basisL (hz : x.1 < 2 ^ u "dim") (hs : x.2.2 < 2 ^ u "maskBits") :
   · pl_branch hhigh, hsh, q
   pl_branch hhigh, hsh, q
 
-/-- ★ the `ensures` writer at a member writes the row label with the last dlog word and the
+/-- the `ensures` writer at a member writes the row label with the last dlog word and the
 accumulated residue -/
 theorem out_basisL (TB : Tables) (hT : TB.At c) (hF : 2 * u "P" + u "W1" + u "w1" + u "w4" + 21 ≤ FL)
     (hz : x.1 < 2 ^ u "dim") :

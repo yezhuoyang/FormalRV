@@ -103,13 +103,13 @@ theorem pre_cv (TB : Tables) (y : Nat) :
 variable {u} (hu : LaneFacts u)
 include hu
 
-/-- ★ after every trip the accumulator holds the input word plus Gidney2025's residue prefix over
+/-- after every trip the accumulator holds the input word plus Gidney2025's residue prefix over
 all `P` primes -/
 theorem eIn_pre (TB : Tables) (y s : Nat) (hs : s < u "trunc") (hp : ∀ i < u "P", 1 < TB.pr i) :
     (trips u).eIn (rest u) TB y s (u "P" / u "K") = (s + pre TB u (u "P") y) % u "trunc" := by
   rw [eIn_cv u TB y s hs, Finset.sum_comm, sum_blocks, hu.KP, pre_cv u TB y _ hp]
 
-/-- ★ the last lane's dlog word after the tail is Gidney2025's `dlogAfter(P, y)` -/
+/-- the last lane's dlog word after the tail is Gidney2025's `dlogAfter(P, y)` -/
 theorem x0Out_last (TB : Tables) (y : Nat) :
     (trips u).x0Out (rest u) TB y (u "K" - 1) = dAf TB (vk u (u "P")) y := by
   have hK := hu.K_pos
@@ -141,7 +141,7 @@ theorem x0Out_clean (TB : Tables) (y k : Nat) (hk : k + 1 < u "K") :
   unfold LaneTrips.x0Out
   exact if_pos hk
 
-/-- ★ after the prime loop, the tail's master label is the row label of the `ensures` writer:
+/-- after the prime loop, the tail's master label is the row label of the `ensures` writer:
 the last dlog word and the input word plus every prime's contributions -/
 theorem out_lab (TB : Tables) (tanf : Nat → Nat) (z y s : Nat) (hs : s < u "trunc")
     (hp : ∀ i < u "P", 1 < TB.pr i) :

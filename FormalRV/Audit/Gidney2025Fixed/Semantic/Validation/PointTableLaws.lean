@@ -47,7 +47,7 @@ open FormalRV.Audit.Gidney2025
 
 /-! ## §1  The evaluator and the value lemmas at fuel `F + 101014` -/
 
-/-- ★ evaluate a fuel-free arithmetic `SExpr` in a context of the point to a natural number: every
+/-- evaluate a fuel-free arithmetic `SExpr` in a context of the point to a natural number: every
 subtraction is discharged as a natural one by `omega`, then the two sides compare in `ℕ`. -/
 macro "evp" : tactic => `(tactic| (simp (disch := first | omega | decide) only [evalF_add_any,
     evalF_mul_any, evalF_sub_any, evalF_var_any, evalF_lit_any, ev_pow, evalF_fdiv_any,
@@ -66,7 +66,7 @@ theorem fuelL1 : anfFuel 6 33 (2 ^ 6) + 2 ≤ 101014 := by unfold anfFuel; norm_
 theorem fuelL3 : anfFuel 6 22 (2 ^ 6) + 2 ≤ 101014 := by unfold anfFuel; norm_num
 theorem fuelL4 : anfFuel 5 36 (2 ^ 5) + 2 ≤ 101014 := by unfold anfFuel; norm_num
 
-/-- ★ a `lookupVal` over a block holding `anfTab a W g` reads back `g addr % 2^W`. -/
+/-- a `lookupVal` over a block holding `anfTab a W g` reads back `g addr % 2^W`. -/
 theorem lv_read (F : Nat) (c : Ctx) (harr : ∀ j, c.lookupArr "Tanf" j = ((tanfR j : Nat) : ℂ))
     (a W tOff addr : Nat) (g : Nat → Nat) (hF : anfFuel a W (2 ^ a) + 2 ≤ 101014)
     (htab : ∀ s, s < 2 ^ a → tanfR (tOff + s) = anfTab a W g s) (haddr : addr < 2 ^ a)
@@ -146,7 +146,7 @@ theorem lookup4_K (F : Nat) (c : Ctx) (hc : GoodAt tanfR tbarR TR c) (W I J A : 
     FormalRV.Shor.Witness.RSA2048.N 2013 hP hN ht (hW _) (hI _) (hJ _) (hA _)
   rwa [show F + 101004 + 5 + 5 = F + 101014 by omega] at h
 
-/-- ★ the transposed-table bit law at a block `base` whose split multiplier is `m = 2^h`. -/
+/-- the transposed-table bit law at a block `base` whose split multiplier is `m = 2^h`. -/
 theorem bit_law (F : Nat) (c : Ctx) (hc : GoodAt tanfR tbarR TR c) (TbE TaE bE mHE : SExpr)
     (base b mL mH m : Nat) (hm : 2 ^ hOfR base = m) (hmL : mL < m)
     (hr : b * m + mL < 4096) (hmH : mH < 8)
@@ -414,7 +414,7 @@ theorem cL3bK2_holds (F i u2 : Nat) (hi : i < 50064) (hu2 : u2 < 5) :
         (cRd_holds F i u2 k2 (13 - k2) hi hu2 (by omega) eB2 (fun a f => by evp))
         (cTb_holds F i u2 k2 (13 - k2) hu2 (by omega) eB2 (fun _ _ _ _ f => by evp))))))
 
-/-- ★★★ **LEAF 57 HOLDS AT THE POINT**: every per-prime table law of the parsed top
+/-- **LEAF 57 HOLDS AT THE POINT**: every per-prime table law of the parsed top
 `requires` (loop-1, loop-3 forward/negated/coherent-pair, loop-4 blocks, and the transposed phase
 tables), for all `50064` primes, at every fuel above `101014`. -/
 theorem leaf57_holds (F : Nat) :
@@ -427,7 +427,7 @@ theorem leaf57_holds (F : Nat) :
       (holds_and (cT3c_holds F i) (holds_allLt _ _ _ _ _ _ 5 (by evp)
         (fun u2 hu2 => holds_and (cL3bK_holds F i u2 hi hu2) (cL3bK2_holds F i u2 hi hu2)))))))
 
-/-- ★★★ **LEAF 58 HOLDS AT THE POINT**: the top table (`i := P = 50064`) reads back
+/-- **LEAF 58 HOLDS AT THE POINT**: the top table (`i := P = 50064`) reads back
 `lookup1(P, mx, D, w1, P, j, addr)`. -/
 theorem leaf58_holds (F : Nat) :
     SProp'.holds gAdmDefs (F + 101014) pctx (leaf 58) := by

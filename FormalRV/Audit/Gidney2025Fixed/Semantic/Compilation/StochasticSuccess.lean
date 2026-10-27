@@ -63,14 +63,14 @@ open FormalRV.Audit.Gidney2025Fixed.PointSuccess (uS aenvS point_success_fault)
 /-- One round of a hot `d = 27` surface block. -/
 noncomputable def gfRateHot : ℝ := 1 / 10 ^ 16
 
-/-- ★ Gidney 2025's `10⁻¹⁵` at `d = 25`, one tenth per two more units of distance. -/
+/-- Gidney 2025's `10⁻¹⁵` at `d = 25`, one tenth per two more units of distance. -/
 theorem rate_hot_law : gfRateHot = (1 / 10 ^ 15) * (1 / 10) ^ ((27 - 25) / 2) := by
   unfold gfRateHot; norm_num
 
 /-- One round of a cold `[[48841, 194, 52]]` block (inner distance 13). -/
 noncomputable def gfRateCold : ℝ := 194 / 10 ^ 15 / 2500
 
-/-- ★ Gidney 2025's `194·10⁻¹⁵` for its inner-distance-11 block, one fiftieth per unit of inner
+/-- Gidney 2025's `194·10⁻¹⁵` for its inner-distance-11 block, one fiftieth per unit of inner
 distance. -/
 theorem rate_cold_law : gfRateCold = (194 / 10 ^ 15) * (1 / 50) ^ (13 - 11) := by
   unfold gfRateCold; norm_num
@@ -113,7 +113,7 @@ theorem gf_value (s : ℝ) (hs : 887 / 1000 - 2 / 10 ^ 9 * 32 ≤ s) :
     (7796 / 10 ^ 4 : ℝ) ≤ Real.exp (-(129 / 1000)) * s :=
   le_exp_neg_mul_of_exp_le exp_lambda_le (by norm_num) (by norm_num) hs
 
-/-- ★★★★★ **The success probability at the Gidney2025Fixed point.** Under the paper's Assumption 2
+/-- **The success probability at the Gidney2025Fixed point.** Under the paper's Assumption 2
 for the recoverable event, every realisation of the compiled artifact whose locations' fault budget
 is at most `0.129` (`gf_budget`: the System row at the rates above) recovers the logarithm with
 probability at least `0.7796` per run, from every admitted input. -/

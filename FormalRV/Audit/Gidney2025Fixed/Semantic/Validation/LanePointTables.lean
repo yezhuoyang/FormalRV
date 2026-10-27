@@ -53,7 +53,7 @@ open FormalRV.Audit.Gidney2025Fixed.PointTables (TR tanfR tbarR fl tab_first tab
 
 /-! ## §1  The lane layout and its context -/
 
-/-- ★ every variable of the lane point: Gidney2025Fixed's instance (`PointTables.params`) with the
+/-- every variable of the lane point: Gidney2025Fixed's instance (`PointTables.params`) with the
 lanes' layout, the execution inputs `Gidney2025FixedLanes.inputs` and the specialization
 `lanes.spec.args`. -/
 def paramsL : List (String × Nat) :=
@@ -72,7 +72,7 @@ def paramsL : List (String × Nat) :=
     -- (2^64 sites, then 2^64 records), as at the paper point.
   , ("dim", 36893488159904233508) ]
 
-/-- ★ THE LANE POINT'S CONTEXT: the lane point's variables, `PointTables`' tables, and the record
+/-- THE LANE POINT'S CONTEXT: the lane point's variables, `PointTables`' tables, and the record
 base at the lane program's declared width `q: top = 8164`. -/
 noncomputable def pctxL : Ctx := pointCtx paramsL tanfR tbarR TR 8164
 
@@ -137,7 +137,7 @@ def layoutNames : List String :=
     "restStride", "recBase", "recTop", "dim"]
 
 set_option exponentiation.threshold 2048 in
-/-- ★ the lane point's context agrees with Gidney2025Fixed's off the lanes' layout -/
+/-- the lane point's context agrees with Gidney2025Fixed's off the lanes' layout -/
 theorem ag_pctxL : OnePrimeFramed.Subst.Ag layoutNames pctx pctxL :=
   ag_pointCtx layoutNames (by decide)
 
@@ -146,7 +146,7 @@ theorem goodL : GoodAt tanfR tbarR TR pctxL := goodAt_pointCtx paramsL tanfR tba
 
 /-! ## §2  The lanes' tables -/
 
-/-- ★ evaluate a fuel-free arithmetic `SExpr` in a context of the point to a natural number: every
+/-- evaluate a fuel-free arithmetic `SExpr` in a context of the point to a natural number: every
 subtraction is discharged as a natural one by `omega`, then the two sides compare in `ℕ`. -/
 macro "evpL" : tactic => `(tactic| (simp (disch := first | omega | decide) only [evalF_add_any,
     evalF_mul_any, evalF_sub_any, evalF_var_any, evalF_lit_any, ev_pow, evalF_fdiv_any,
@@ -158,7 +158,7 @@ macro "evpL" : tactic => `(tactic| (simp (disch := first | omega | decide) only 
     eP16, eT, eB1, eB2, Nat.reduceAdd, Nat.reduceMul, Nat.reduceSub, Nat.reduceDiv,
     Nat.reducePow, Nat.reduceEqDiff, reduceIte] <;> omega))
 
-/-- ★★ lane `k`'s first-trip tables at the point: block `P + K + 1 + k` reads back the window
+/-- lane `k`'s first-trip tables at the point: block `P + K + 1 + k` reads back the window
 logarithm of the lane's first prime `k·Lp` -/
 theorem cLF_holds (F : Nat) :
     SProp'.holds gDefs (F + 101014) pctxL (OnePrimeFramed.conj 69 Lanes.trowL.requires) := by
@@ -176,7 +176,7 @@ theorem cLF_holds (F : Nat) :
         (by evpL) (by evpL) (by evpL) (by evpL) (by evpL)) (by evpL) (by positivity)
   · unfold fl; rw [Nat.mod_mod]
 
-/-- ★★ lane `k`'s tail tables at the point, `k < K - 1`: block `P + 1 + k` reads back
+/-- lane `k`'s tail tables at the point, `k < K - 1`: block `P + 1 + k` reads back
 `lookup1(P', mx, D, w1, P', j, ·)` at `P' = (k + 1)·Lp` -/
 theorem cLT_holds (F : Nat) :
     SProp'.holds gDefs (F + 101014) pctxL (OnePrimeFramed.conj 70 Lanes.trowL.requires) := by
@@ -195,7 +195,7 @@ theorem cLT_holds (F : Nat) :
       (fun f => by evpL) (fun f => by evpL) (fun f => by evpL)
   · rfl
 
-/-- ★★ the last lane's tail table at the point: block `P + K` reads back `0` -/
+/-- the last lane's tail table at the point: block `P + K` reads back `0` -/
 theorem cLZ_holds (F : Nat) :
     SProp'.holds gDefs (F + 101014) pctxL (OnePrimeFramed.conj 71 Lanes.trowL.requires) := by
   refine holds_allLt _ _ _ _ _ _ 506 (by evpL) (fun j hj => ?_)

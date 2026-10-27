@@ -71,7 +71,7 @@ variable (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)
 include hu ht hr
 
 include hT in
-/-- ★ lane `k`'s first-trip table is the window row of its first prime -/
+/-- lane `k`'s first-trip table is the window row of its first prime -/
 theorem tab_first : ∀ k < u "K", ∀ j < u "W1", ∀ a < 2 ^ u "w1",
     anfFoldN (arrAt aenv "Tanf") (u "w1") (u "D")
       ((u "P" + u "K" + 1 + k) * u "primeStride" + u "offL1" + j * 2 ^ u "w1") a (2 ^ u "w1") =
@@ -123,7 +123,7 @@ theorem tab_first : ∀ k < u "K", ∀ j < u "W1", ∀ a < 2 ^ u "w1",
   exact_mod_cast h3
 
 include hT in
-/-- ★ lane `k`'s tail table is the serial step into the next lane's first prime -/
+/-- lane `k`'s tail table is the serial step into the next lane's first prime -/
 theorem tab_tail : ∀ k, k + 1 < u "K" → ∀ j < u "W1", ∀ a < 2 ^ u "w1",
     anfFoldN (arrAt aenv "Tanf") (u "w1") (u "D")
       ((u "P" + 1 + k) * u "primeStride" + u "offL1" + j * 2 ^ u "w1") a (2 ^ u "w1") =
@@ -177,7 +177,7 @@ theorem tab_tail : ∀ k, k + 1 < u "K" → ∀ j < u "W1", ∀ a < 2 ^ u "w1",
   exact_mod_cast h3
 
 omit hT in
-/-- ★ the slot the last lane's tail reads is zero -/
+/-- the slot the last lane's tail reads is zero -/
 theorem tab_zero : ∀ j < u "W1", ∀ a < 2 ^ u "w1",
     anfFoldN (arrAt aenv "Tanf") (u "w1") (u "D")
       ((u "P" + 1 + (u "K" - 1)) * u "primeStride" + u "offL1" + j * 2 ^ u "w1") a

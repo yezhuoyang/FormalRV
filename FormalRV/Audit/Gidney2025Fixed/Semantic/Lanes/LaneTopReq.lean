@@ -41,7 +41,7 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (u : String → Nat)
   (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hr : SProp'.holds gDefs FL c trowL.requires)
 include hFL hu hr
 
-/-- ★ Gidney2025's top `requires`, from the lane top's -/
+/-- Gidney2025's top `requires`, from the lane top's -/
 theorem top_req_ofL : SProp'.holds gDefs FL c TopFramed.trow.requires := by
   have H (n : Nat) := holds_conj _ _ _ n _ hr
   have VC (s : String) := valN_var gDefs FL c s (u s) (hu s)
@@ -127,7 +127,7 @@ theorem top_req_ofL : SProp'.holds gDefs FL c TopFramed.trow.requires := by
   · rw [show conj 63 TopFramed.trow.requires = conj 76 trowL.requires from rfl]; exact H 76
   · rw [show conj 64 TopFramed.trow.requires = conj 77 trowL.requires from rfl]; exact H 77
 
-/-- ★ the lane approximate modexp's `requires` at its call context, from the lane top's -/
+/-- the lane approximate modexp's `requires` at its call context, from the lane top's -/
 theorem top_req_approxL : SProp'.holds gDefs FL (cA c u) arowL.requires := by
   have ha := TopFramed.top_req_approx FL hFL c u hu (top_req_ofL FL hFL c u hu hr)
   have T (i : Nat) (h : OnePrimeFramed.Subst.okP gDefs ["cb"] [] [] (conj i trowL.requires) = true) :

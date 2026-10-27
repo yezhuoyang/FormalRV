@@ -225,7 +225,7 @@ theorem laneLab_exp (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat �
     exact hlab
 
 include LG in
-/-- ★ the master label is lane `k`'s window label over itself -/
+/-- the master label is lane `k`'s window label over itself -/
 theorem mlab_view (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat → Nat)
     (cp : Option Nat) (hcp : ∀ jw, cp = some jw → jw < L.v "W1") (k : Nat) (hk : k < L.K) :
     L.laneLab tanf (L.mlab tanf sp x0 y jv cp) x0 y jv cp k = L.mlab tanf sp x0 y jv cp := by
@@ -242,7 +242,7 @@ theorem mlab_view (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat →
   · exact laneLab_off L LG tanf _ x0 y jv cp hcp k q hk hr he
 
 include LG in
-/-- ★ lane `k`'s window label over the master label, at another window count or copy state,
+/-- lane `k`'s window label over the master label, at another window count or copy state,
 is the master label with lane `k` moved -/
 theorem mlab_move (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat → Nat)
     (cp : Option Nat) (hcp : ∀ jw, cp = some jw → jw < L.v "W1") (k : Nat) (hk : k < L.K)

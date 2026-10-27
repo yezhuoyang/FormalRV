@@ -132,7 +132,7 @@ theorem via_globL (k t j n : Nat) (hj : conj j oprow.requires = conj n prowL.req
   exact (holds_free FL S9 _ hok (cL c u k t) c (ag9 c u k t)).mpr (holds_conj _ _ _ n _ hr)
 
 include hFL hu hr in
-/-- ★ lane `k`'s one-prime requirement at its rest valuation at trip `t` -/
+/-- lane `k`'s one-prime requirement at its rest valuation at trip `t` -/
 theorem lane_req (k t : Nat) (hk : k < u "K") (ht : t < u "P" / u "K") :
     SProp'.holds gDefs FL (cL c u k t) oprow.requires := by
   have LF := lane_facts FL hFL c u hu hr

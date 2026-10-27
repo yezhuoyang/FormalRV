@@ -164,7 +164,7 @@ noncomputable def l1Com (dim : Nat) (aenv : ArrEnv) (j dl ad pp tO cb w1 D : Nat
     (2 ^ w1)) (.useq (addNoCarryComAt dim dl D cb) (.useq (mxChain dim dl 3 (cb + (D - 1)) D)
       (.useq (ventL dim aenv tO j pp cb w1 D) (ppReleaseCom dim w1 ad pp (cb + (2 * D - 1)) lamCZ)))))
 
-/-- ★ the parsed call `gL1Core(...)` lowers to the window core at its arguments' values -/
+/-- the parsed call `gL1Core(...)` lowers to the window core at its arguments' values -/
 theorem l1_call_lower (G dim : Nat) (aenv : ArrEnv) (env : VarEnv) (args : List GExpr)
     (j dl ad pp tO cb w1 D : Nat)
     (hargs : args.map (fun e ↦ e.eval env aenv) = [j, dl, ad, pp, tO, cb])

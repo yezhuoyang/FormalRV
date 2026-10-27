@@ -163,7 +163,7 @@ noncomputable def LaneSys.accAfter (TB : Tables) (k y e : Nat) : Nat :=
     TB.pr (k * R.Lp + t)) (L.v "W4")) % L.v "trunc"
 
 include LG RG in
-/-- ★ lane `k`'s rest of prime `k*Lp + t` on the lanes' master family: with lane `k` holding the
+/-- lane `k`'s rest of prime `k*Lp + t` on the lanes' master family: with lane `k` holding the
 next prime's dlog word, the five calls move every member's accumulator word by the prime's
 contributions, and the prime's band is forgotten -/
 theorem lane_rest (TB : Tables) (aenv : ArrEnv) (tb : Nat → Nat) (k : Nat) (hk : k < L.K)
@@ -296,7 +296,7 @@ theorem oR_off (k' k : Nat) (hkk : k' < k) (hk : k < L.K) (x : Nat) (hx : x ∈ 
   rcases hb with h | h <;> omega
 
 include LG RG in
-/-- ★ the rests of a trip's `K` lanes, `gRestL`, on the lanes' master family: with every lane
+/-- the rests of a trip's `K` lanes, `gRestL`, on the lanes' master family: with every lane
 holding its next prime's dlog word, each lane's rest moves every member's accumulator word by its
 prime's contributions, and each prime's band is forgotten -/
 theorem lane_rests (TB : Tables) (aenv : ArrEnv) (tb : Nat → Nat)

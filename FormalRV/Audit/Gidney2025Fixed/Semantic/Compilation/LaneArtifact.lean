@@ -29,12 +29,12 @@ open FormalRV.Audit.Gidney2025Fixed.Lanes (lGadgets lProgC)
 
 qppm_file_def lArtifact from "FormalRV/Audit/Gidney2025Fixed/Gidney2025FixedLanes.qppm"
 
-/-- ★★★ every gadget of the lane artifact is the compilation of the lane source's gadget -/
+/-- every gadget of the lane artifact is the compilation of the lane source's gadget -/
 theorem lane_gadgets_are_the_compilation :
     compileGadgetsW false .autoOpen lGadgets = some lArtifact.gadgets := by
   qppm_kernel_rfl
 
-/-- ★★★ the lane artifact's program body is the compilation of the lane source program -/
+/-- the lane artifact's program body is the compilation of the lane source program -/
 theorem lane_program_is_the_compilation :
     (compileKW false .autoOpen lProgC).map printed = some lArtifact.prog := by
   qppm_kernel_rfl
@@ -46,7 +46,7 @@ theorem lane_shift_free :
     rawShiftFree lProgC = true ∧ lGadgets.all (fun d ↦ rawShiftFree d.body) = true := by
   decide +kernel
 
-/-- ★★★ the lane artifact's pins -/
+/-- the lane artifact's pins -/
 theorem lane_pins : ArtifactPins lGadgets lProgC lArtifact :=
   ⟨lane_gadgets_are_the_compilation, lane_program_is_the_compilation, lane_gadgets_ok,
     lane_shift_free⟩
@@ -64,7 +64,7 @@ theorem lane_program_countE :
         (.loop "i" (.lit 0) (.var "g") (.lit 1))) := by
   qppm_kernel_rfl
 
-/-- ★★ the instantiated lane artifact has `gradBits` synthesis requests -/
+/-- the instantiated lane artifact has `gradBits` synthesis requests -/
 theorem lane_requests (aenv : ArrEnv) (f : Nat) (env : VarEnv) (u : String → Nat)
     (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
     {Gp : List QParamPPMAST} (hinst : inst lArtifact.gadgets aenv f env lArtifact.prog = some Gp) :

@@ -44,19 +44,19 @@ theorem source_gadgets_eq : fxSourceGadgets = geSourceGadgets := rfl
 /-- The source's program is GE2021's. -/
 theorem source_program_eq : fxSourceProgram = geSourceProgram := rfl
 
-/-- ★ The parsed artifact is GE2021's. -/
+/-- The parsed artifact is GE2021's. -/
 theorem artifact_eq : fxArtifact = geArtifact := rfl
 
-/-- ★ The artifact's printed `program` row is GE2021's. -/
+/-- The artifact's printed `program` row is GE2021's. -/
 theorem row_eq : fxRow = geRow := rfl
 
 /-- The row's definitions are GE2021's. -/
 theorem row_defs_eq : fxRow_defs = geRow_defs := rfl
 
-/-- ★ The artifact's `noise` block is GE2021's. -/
+/-- The artifact's `noise` block is GE2021's. -/
 theorem noise_eq : fxNoise = geNoise := rfl
 
-/-- ★★ **`GE2021Fixed.qppm` is the pass chain's compilation of `GE2021Fixed.prog`**, with `S-ACCX` and
+/-- **`GE2021Fixed.qppm` is the pass chain's compilation of `GE2021Fixed.prog`**, with `S-ACCX` and
 `S-ACCX-OPEN`: every gadget and the program body (GE2021's theorems, through the equalities). -/
 theorem artifact_is_the_compilation :
     compileGadgetsW false .autoOpen fxSourceGadgets = some fxArtifact.gadgets ∧

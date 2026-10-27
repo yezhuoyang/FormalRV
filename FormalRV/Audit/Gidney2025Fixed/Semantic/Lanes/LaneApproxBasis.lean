@@ -32,7 +32,7 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (u : String → Nat)
   (ha : 2 ≤ u "W3a")
 include hFL hu L hD hcl ha
 
-/-- ★ the `assumes` writer at an input member writes the lane label -/
+/-- the `assumes` writer at an input member writes the lane label -/
 theorem ain_basisL (x : Nat × Nat) (hz : x.1 < 2 ^ u "dim") :
     basisOf gDefs FL (actx c x) aInL (fun _ ↦ false) = labAL u x.1 x.2 0 0 := by
   set cx := actx c x with hcx
@@ -157,7 +157,7 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : HoareDlogTables.Tables) (u 
   (ha : 2 ≤ u "W3a") (x : Nat × Nat × Nat)
 include hFL hu hT L hD hcl ha
 
-/-- ★ the `ensures` writer at a member writes the lane label with the accumulated residue -/
+/-- the `ensures` writer at a member writes the lane label with the accumulated residue -/
 theorem aout_basisL (hF : 2 * u "P" + u "W1" + u "w1" + u "w4" + 21 ≤ FL)
     (hz : x.1 < 2 ^ u "dim") :
     basisOf gDefs FL (pctx c x) aOutL (fun _ ↦ false) =

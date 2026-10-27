@@ -36,7 +36,7 @@ namespace FormalRV.Audit.Gidney2025Fixed.PointRequires
 
 open FormalRV.Audit.Gidney2025
 
-/-- ★ **The point's prime table satisfies the reconstruction law**: its 50064 entries are primes
+/-- **The point's prime table satisfies the reconstruction law**: its 50064 entries are primes
 (`prime_and_order`, the Lucas certificates) and pairwise distinct (`primes_getD_inj`). It
 discharges the 65th conjunct of `point_satisfies_parsed_requires` (finding S12). -/
 theorem point_crtUnits :
@@ -155,7 +155,7 @@ theorem mtruncVal (F : Nat) :
 
 /-! ## §4 Every conjunct of the parsed `requires` at the paper point -/
 
-/-- ★★★ **EVERY CONJUNCT OF THE ACTUAL PARSED `requires` OF `spec gidney2025` HOLDS AT THE
+/-- **EVERY CONJUNCT OF THE ACTUAL PARSED `requires` OF `spec gidney2025` HOLDS AT THE
 `s = 1` RSA-2048 POINT**, with the certified residue-system tables, at every fuel above `101028`. -/
 theorem point_satisfies_parsed_requires (F : Nat) :
     SProp'.holds gAdmDefs (F + 101028) pctx gAdmTopReq.requires := by
@@ -432,11 +432,11 @@ theorem point_satisfies_parsed_requires (F : Nat) :
   all_goals norm_num [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any, evalF_add_any,
     evalF_sub_any, evalF_mul_any, evalF_pow_any, evalF_fdiv_any, toI, (by decide : Int.fdiv 5 2 = 2), (by decide : Int.fdiv 6 2 = 3)]
 
-/-- ★ the point's context carries the certified instance tables
+/-- the point's context carries the certified instance tables
 (`HoareDlogTables.Tables`, `⟨primes, gens, dwT⟩`), as `EndToEnd`/`PrintedSpec` consume. -/
 theorem point_tables : TR.At pctx := pointCtx_tables
 
-/-- ★ the tables are the certificates' lists and the window logarithm table, entry by entry -/
+/-- the tables are the certificates' lists and the window logarithm table, entry by entry -/
 theorem point_tables_are_the_certificates :
     TR = ⟨fun n => FormalRV.Shor.Witness.RSA2048ResidueL16.primes.getD n 0,
       fun n => FormalRV.Shor.Witness.RSA2048ResidueL16.gens.getD n 0,

@@ -226,7 +226,7 @@ theorem mlab_rec_clean (z e : Nat) (x0 : Nat → Nat) (y : Nat) (jv : Nat → Na
   rw [if_neg (by omega), if_pos (Or.inr (Or.inr (Or.inr h)))]
 
 include LG RG in
-/-- ★ at lane `k`'s rest, the one-prime label at `vr k t` read over the master label's own bits,
+/-- at lane `k`'s rest, the one-prime label at `vr k t` read over the master label's own bits,
 holding lane `k`'s dlog word and an accumulator word `e'`, is the master label with the
 accumulator word `e'` -/
 theorem oneLab_mlab (k : Nat) (hk : k < L.K) (z y e e' d : Nat) (x0 : Nat → Nat) (jv : Nat → Nat)
@@ -342,7 +342,7 @@ theorem words_mlab (k : Nat) (hk : k < L.K) (z y e : Nat) (x0 : Nat → Nat) (jv
     Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt he]
 
 include LG RG in
-/-- ★ the rest's input label at a master label is the master label, when lane `k` holds the first
+/-- the rest's input label at a master label is the master label, when lane `k` holds the first
 loop's output word -/
 theorem rIn_mlab (TB : Tables) (aenv : ArrEnv) (k : Nat) (hk : k < L.K)
     (hp : 2 ≤ TB.pr (k * R.Lp + t)) (z y e : Nat) (x0 : Nat → Nat) (jv : Nat → Nat)
@@ -359,7 +359,7 @@ theorem rIn_mlab (TB : Tables) (aenv : ArrEnv) (k : Nat) (hk : k < L.K)
   exact oneLab_mlab L LG R t RG tanf k hk z y e e _ x0 jv hd hdD q hq
 
 include LG RG in
-/-- ★ the rest's output label at a master label is the master label with the accumulator word
+/-- the rest's output label at a master label is the master label with the accumulator word
 moved by the prime's contributions, when lane `k` holds the next prime's dlog word -/
 theorem rOut_mlab (TB : Tables) (k : Nat) (hk : k < L.K) (z y e : Nat) (x0 : Nat → Nat)
     (jv : Nat → Nat) (hd : dl (L.vk k) tanf (jv k) (x0 k) y = dAf1 TB (L.vr R k t) y) (q : Nat)

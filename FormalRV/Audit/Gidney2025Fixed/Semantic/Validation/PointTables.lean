@@ -74,11 +74,11 @@ def prR (n : Nat) : Nat := primes.getD n 0
 /-- their primitive roots -/
 def grR (n : Nat) : Nat := gens.getD n 0
 
-/-- ★ the instance tables: `Pmod = primes`, `Gpr = gens`, `DLW = dwT` (one logarithm per prime,
+/-- the instance tables: `Pmod = primes`, `Gpr = gens`, `DLW = dwT` (one logarithm per prime,
 loop-1 window and address) -/
 noncomputable def TR : Tables := ⟨prR, grR, dwT⟩
 
-/-- ★ every variable of the `s = 1` point: the execution inputs `Gidney2025Fixed.inputs` (`P`,
+/-- every variable of the `s = 1` point: the execution inputs `Gidney2025Fixed.inputs` (`P`,
 `trunc = modN // 2^shT`, `shT = 2013`, `cb`, `recBase`, `recTop`, the table offsets) and the
 specialization `spec.args`'s widths and bases; `modN = RSA2048.N`, `baseH = RSA2048Residue.baseH`,
 `ehLogD = RSA2048.ehD` (the literals are `PaperPointRequires`'s `modN_value`, `baseH_value`,
@@ -140,7 +140,7 @@ noncomputable def f4 (i q a : Nat) : Nat :=
     (2 ^ 36 - (19015457861 - wc4 i (q / 2) a) % 19015457861) % 2 ^ 36
   else 2 ^ 36 - (19015457861 - (19015457861 - wc4 i (q / 2) a) % 19015457861)
 
-/-- ★ offset `r` of prime `i`'s stride: the ANF word of the block `r` falls in, or `0`. -/
+/-- offset `r` of prime `i`'s stride: the ANF word of the block `r` falls in, or `0`. -/
 noncomputable def tanfAt (i r : Nat) : Nat :=
   if r < 32384 then anfTab 6 33 (f1 i (r / 64)) (r % 64)
   else if 32384 ≤ r ∧ r < 32448 then anfTab 6 22 (f3c TR i) (r - 32384)
@@ -165,7 +165,7 @@ noncomputable def laneAt (i r : Nat) : Nat :=
      else 0)
   else 0
 
-/-- ★ THE POINT'S `Tanf`: entry `x` is offset `x % 65536` of block `x / 65536`: a prime's stride
+/-- THE POINT'S `Tanf`: entry `x` is offset `x % 65536` of block `x / 65536`: a prime's stride
 up to the tail block `P`, a lane block past it. -/
 noncomputable def tanfR (x : Nat) : Nat :=
   if x / 65536 ≤ 50064 then tanfAt (x / 65536) (x % 65536) else laneAt (x / 65536) (x % 65536)
@@ -173,7 +173,7 @@ noncomputable def tanfR (x : Nat) : Nat :=
 /-- the split width of a phase block: `w4 // 2 = 2` for the loop-4 bases, `w3 = 3` otherwise -/
 def hOfR (base : Nat) : Nat := if 50112 ≤ base % 65536 then 2 else 3
 
-/-- ★ THE POINT'S `Tbar`: the transposed phase table over `tanfR`. -/
+/-- THE POINT'S `Tbar`: the transposed phase table over `tanfR`. -/
 noncomputable def tbarR : Nat → Nat := tbarOf hOfR 8 tanfR
 
 theorem tanfR_at (i r : Nat) (hi : i ≤ 50064) (hr : r < 65536) :
@@ -291,7 +291,7 @@ theorem hOfR_lo (base : Nat) (h : base % 65536 < 50112) : 2 ^ hOfR base = 8 := b
 theorem hOfR_hi (base : Nat) (h : 50112 ≤ base % 65536) : 2 ^ hOfR base = 4 := by
   unfold hOfR; rw [if_pos h]; rfl
 
-/-- ★ THE POINT'S CONTEXT: the point's variables, the constructed tables, the instance arrays,
+/-- THE POINT'S CONTEXT: the point's variables, the constructed tables, the instance arrays,
 and the record base at the program's declared width `q: top = 3457`. -/
 noncomputable def pctx : Ctx := pointCtx params tanfR tbarR TR 3457
 
